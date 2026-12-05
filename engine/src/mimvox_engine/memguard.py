@@ -1,12 +1,14 @@
-"""Host memory guard: a Windows Job Object caps the commit of the engine and its workers; on Linux a systemd scope caps
-their RAM, without swap, so a model that does not fit is stopped alone instead of slowing the computer down.
-
-Under WDDM every GPU allocation is charged to commit too (measured: 2 GB of VRAM commits 3.6 GB), so the cap comes
-from the system commit limit, not from the RAM.
+"""Host memory guard. Mimvox does not decide how much memory there is or how much a model needs: the operating system
+does. Linux: while the kernel's pressure stall information says tasks wait for memory and Mimvox's workers grow, the
+largest worker is stopped and reported as out of memory; a systemd scope without swap is the kernel's backstop.
+Windows: a Job Object caps the engine and its workers at the commit the other programs leave (under WDDM GPU memory is
+charged to commit too). Its low-memory notification is no use here: it fires on ordinary paging (measured on an 8 GB
+laptop, where Chatterbox and Whisper still finished at that point).
 """
 
 from __future__ import annotations
 
+import collections
 import functools
 import logging
 import os
@@ -14,21 +16,27 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 log = logging.getLogger("mimvox.memory")
 
-RESERVE_SHARE = 0.03
-RESERVE_MIN_GB = 1.5
-LOW_CAP_GB = 12.0
+WATCH_S = 0.2
+# Share of the last second in which some task waited for memory (PSI). Measured on Debian with 13 GB: a normal 5 GB
+# model load peaked at 0.12, a real shortage stayed at 0.7-0.9 while 5.5 GB went to swap.
+STALL_WINDOW_S, STALL_SHARE = 1.0, 0.3
 LINUX_OOM_SCORE_ADJ = 500  # raising it needs no privileges
 SCOPED = "MIMVOX_MEMORY_SCOPE"
 # Exit codes of a Windows process whose allocation failed in native code (measured: VoxCPM2 under the job cap).
 WIN_ALLOC_CRASH = {0xC0000005, 0xC0000017, 0xC0000409}
 
-_job: dict[str, object] = {}
+_job: dict[str, object] = {"kills": 0}
+_wake = threading.Event()
+_psi: collections.deque[tuple[float, int]] = collections.deque()
+_stopped: set[int] = set()  # stopped by the watcher and not gone yet
 
 
 def enter_scope() -> None:
@@ -54,14 +62,17 @@ def setup() -> None:
             _setup_windows()
         elif sys.platform.startswith("linux"):
             _setup_linux()
+            threading.Thread(target=_watch, name="memory-watch", daemon=True).start()
     except Exception:
         log.exception("could not set up the memory guard")
 
 
 def refresh() -> None:
-    if "cgroup" in _job:
-        _refresh_linux()
-        return
+    """Before each worker request: growth from here on counts for the watcher."""
+    try:
+        _job["base"] = sum(_size(p) for p in _children())
+    except Exception:
+        log.debug("could not read the workers' memory", exc_info=True)
     if "handle" not in _job or os.environ.get("MIMVOX_RAM_LIMIT_GB"):
         return
     try:
@@ -86,31 +97,111 @@ def peak_gb() -> float | None:
     return None if info is None else info.PeakJobMemoryUsed / 2**30
 
 
-def cap_gb() -> float | None:
-    """The memory Mimvox may use now, or None without a cap."""
-    return float(_job["limit"]) / 2**30 if "limit" in _job else None
-
-
 def mark() -> int:
     """Taken when a worker starts; ``ran_out`` compares against it."""
-    if "cgroup" in _job:
-        return _oom_kills()
-    peak = peak_gb()
-    return 0 if peak is None else int(peak * 2**30)
+    _wake.set()
+    return _stops()
 
 
 def ran_out(since: int, code: int | None) -> bool:
-    """Whether a worker that exited with ``code`` was stopped for want of memory."""
+    """Whether a worker that exited with ``code`` was stopped for want of memory: by the watcher, by the kernel's OOM
+    killer, or (Windows) at the job's cap."""
     if sys.platform.startswith("linux"):
         if code != -signal.SIGKILL:
             return False
-        return _oom_kills() > since if "cgroup" in _job else True
-    if sys.platform == "win32" and "limit" in _job:
+        return _stops() > since if "cgroup" in _job else True
+    if sys.platform == "win32":
         peak = peak_gb()
-        if peak is None or peak * 2**30 < 0.97 * float(_job["limit"]):
-            return False
-        return peak * 2**30 > since or (code is not None and code & 0xFFFFFFFF in WIN_ALLOC_CRASH)
+        return (
+            "limit" in _job
+            and peak is not None
+            and peak * 2**30 >= 0.97 * float(_job["limit"])
+            and code is not None
+            and code & 0xFFFFFFFF in WIN_ALLOC_CRASH
+        )
     return False
+
+
+def _stops() -> int:
+    return int(_job["kills"]) + (_oom_kills() if "cgroup" in _job else 0)
+
+
+def over(ours: int, base: int, short: bool) -> bool:
+    """Whether the largest worker must stop: the system is short of memory while Mimvox grows."""
+    return short and ours > base
+
+
+def _watch() -> None:
+    while True:
+        _wake.clear()
+        pids = _children()
+        _stopped.intersection_update(pids)
+        if not pids:
+            _wake.wait()
+            continue
+        try:
+            sizes = {p: _size(p) for p in pids if p not in _stopped}
+            ours = sum(sizes.values())
+            if sizes and over(ours, int(_job.get("base", ours)), _stall() >= STALL_SHARE):
+                pid = max(sizes, key=lambda p: sizes[p])
+                _job["kills"] = int(_job["kills"]) + 1
+                _stopped.add(pid)
+                os.kill(pid, signal.SIGKILL)
+                _job["base"] = ours - sizes[pid]
+                log.warning(
+                    "stopped pid %d (%.1f GB) for want of memory: the computer ran short while Mimvox grew to %.1f GB",
+                    pid,
+                    sizes[pid] / 2**30,
+                    ours / 2**30,
+                )
+        except Exception:
+            log.debug("memory watch failed", exc_info=True)
+        time.sleep(WATCH_S)
+
+
+def _children() -> list[int]:
+    """The engine's worker processes (and theirs); Linux only."""
+    if not sys.platform.startswith("linux"):
+        return []
+    out, todo = [], [os.getpid()]
+    while todo:
+        for task in Path(f"/proc/{todo.pop()}/task").glob("*/children"):
+            try:
+                kids = [int(c) for c in task.read_text(encoding="ascii").split()]
+            except OSError:
+                continue
+            out += kids
+            todo += kids
+    return out
+
+
+def _size(pid: int) -> int:
+    """RAM held by ``pid``; 0 once it has gone."""
+    try:
+        for line in Path(f"/proc/{pid}/status").read_text(encoding="ascii").splitlines():
+            if line.startswith("VmRSS:"):
+                return int(line.split()[1]) * 1024
+    except OSError:
+        pass
+    return 0
+
+
+def _stall() -> float:
+    """Share of the last STALL_WINDOW_S in which some task waited for memory (PSI); 0 until a window has passed."""
+    try:
+        line = Path("/proc/pressure/memory").read_text(encoding="ascii").splitlines()[0]
+        total = int(line.rsplit("total=", 1)[1])
+    except (OSError, IndexError, ValueError):
+        return 0.0
+    now = time.monotonic()
+    seen = _psi
+    seen.append((now, total))
+    while len(seen) > 2 and now - seen[1][0] >= STALL_WINDOW_S:
+        seen.popleft()
+    then, before = seen[0]
+    if now - then < STALL_WINDOW_S:
+        return 0.0
+    return (total - before) / 1e6 / (now - then)
 
 
 def report(when: str) -> None:
@@ -273,11 +364,8 @@ def _disk_free(path: str) -> int:
         return 0
 
 
-def _job_commit() -> int:
+def _job_pids() -> list[int]:
     ctypes, wintypes, _, _ = _structs()
-    k32 = _k32()
-    psapi = ctypes.WinDLL("psapi", use_last_error=True)
-    psapi.GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD]
 
     class PidList(ctypes.Structure):
         _fields_ = [  # noqa: RUF012
@@ -285,6 +373,24 @@ def _job_commit() -> int:
             ("NumberOfProcessIdsInList", wintypes.DWORD),
             ("ProcessIdList", ctypes.c_size_t * 256),
         ]
+
+    ids = PidList()
+    if not _k32().QueryInformationJobObject(
+        _job["handle"], JOB_OBJECT_BASIC_PROCESS_ID_LIST, ctypes.byref(ids), ctypes.sizeof(ids), None
+    ):
+        raise OSError(ctypes.get_last_error(), "QueryInformationJobObject failed")
+    return [int(p) for p in ids.ProcessIdList[: ids.NumberOfProcessIdsInList]]
+
+
+def _job_commit() -> int:
+    return sum(_private(p) for p in _job_pids())
+
+
+def _private(pid: int) -> int:
+    ctypes, wintypes, _, _ = _structs()
+    k32 = _k32()
+    psapi = ctypes.WinDLL("psapi", use_last_error=True)
+    psapi.GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD]
 
     class Counters(ctypes.Structure):
         _fields_ = [  # noqa: RUF012
@@ -306,24 +412,15 @@ def _job_commit() -> int:
             ],
         ]
 
-    ids = PidList()
-    if not k32.QueryInformationJobObject(
-        _job["handle"], JOB_OBJECT_BASIC_PROCESS_ID_LIST, ctypes.byref(ids), ctypes.sizeof(ids), None
-    ):
-        raise OSError(ctypes.get_last_error(), "QueryInformationJobObject failed")
-    total = 0
-    for pid in ids.ProcessIdList[: ids.NumberOfProcessIdsInList]:
-        h = k32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
-        if not h:
-            continue
-        try:
-            c = Counters()
-            c.cb = ctypes.sizeof(c)
-            if psapi.GetProcessMemoryInfo(h, ctypes.byref(c), c.cb):
-                total += c.PrivateUsage
-        finally:
-            k32.CloseHandle(h)
-    return total
+    h = k32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
+    if not h:
+        return 0
+    try:
+        c = Counters()
+        c.cb = ctypes.sizeof(c)
+        return int(c.PrivateUsage) if psapi.GetProcessMemoryInfo(h, ctypes.byref(c), c.cb) else 0
+    finally:
+        k32.CloseHandle(h)
 
 
 def _set_limit(limit: int) -> None:
@@ -357,20 +454,13 @@ def _setup_windows() -> None:
         commit_limit / 2**30,
         committed / 2**30,
     )
-    if limit < LOW_CAP_GB * 2**30:
-        log.warning(
-            "little memory is free (%.1f GB for Mimvox): close other programs or enlarge the page file, "
-            "or longer jobs may stop with 'not enough free memory'",
-            limit / 2**30,
-        )
 
 
 def _limit_bytes(commit_limit: int, others: int) -> int:
     override = os.environ.get("MIMVOX_RAM_LIMIT_GB")
     if override:
         return int(float(override) * 2**30)
-    reserve = max(RESERVE_MIN_GB * 2**30, RESERVE_SHARE * commit_limit)
-    return int(max(2**30, commit_limit - others - reserve))
+    return max(0, commit_limit - others)
 
 
 def _query() -> Any:
@@ -396,21 +486,6 @@ def _own_cgroup() -> Path | None:
     return None
 
 
-def _meminfo() -> dict[str, int]:
-    out = {}
-    for line in Path("/proc/meminfo").read_text(encoding="ascii").splitlines():
-        key, _, rest = line.partition(":")
-        out[key] = int(rest.split()[0]) * 1024
-    return out
-
-
-def _anon(cgroup: Path) -> int:
-    for line in (cgroup / "memory.stat").read_text(encoding="ascii").splitlines():
-        if line.startswith("anon "):
-            return int(line.split()[1])
-    return 0
-
-
 def _oom_kills() -> int:
     try:
         for line in (Path(str(_job["cgroup"])) / "memory.events").read_text(encoding="ascii").splitlines():
@@ -421,35 +496,16 @@ def _oom_kills() -> int:
     return 0
 
 
-def _refresh_linux() -> None:
-    try:
-        cgroup = Path(str(_job["cgroup"]))
-        info = _meminfo()
-        total = info["MemTotal"]
-        others = max(0, total - info["MemAvailable"] - _anon(cgroup))
-        limit = _limit_bytes(total, others)
-        if limit != _job.get("limit"):
-            (cgroup / "memory.max").write_text(str(limit), encoding="ascii")
-            old = int(_job.get("limit") or 0)
-            _job["limit"] = limit
-            if abs(limit - old) >= 2**30:
-                log.info(
-                    "memory cap now %.1f GB (other programs use %.1f GB of the %.1f GB of RAM)",
-                    limit / 2**30,
-                    others / 2**30,
-                    total / 2**30,
-                )
-    except Exception:
-        log.debug("could not refresh the memory cap", exc_info=True)
-
-
 def _setup_linux() -> None:
     cgroup = _own_cgroup() if os.environ.get(SCOPED) else None
     if cgroup is not None:
         _job["cgroup"] = str(cgroup)
-        _refresh_linux()
+        override = os.environ.get("MIMVOX_RAM_LIMIT_GB")
+        if override:
+            (cgroup / "memory.max").write_text(str(int(float(override) * 2**30)), encoding="ascii")
+            log.info("memory cap %s GB (MIMVOX_RAM_LIMIT_GB)", override)
     else:
-        log.warning("no systemd scope for the engine: its memory is not capped")
+        log.warning("no systemd scope for the engine: its memory is watched, but nothing stops it swapping")
     path = Path("/proc/self/oom_score_adj")
     current = int(path.read_text(encoding="ascii").strip() or 0)
     if current >= LINUX_OOM_SCORE_ADJ:
