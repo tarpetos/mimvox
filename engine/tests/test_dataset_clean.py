@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 from mimvox_engine import speech, voices
-from mimvox_engine.audio_util import write_wav
+from mimvox_engine.audio_util import AI_TAG, write_wav
 from mimvox_engine.dataset import store
 from mimvox_engine.dataset._audio import read_audio
 from mimvox_engine.registry import EngineError
@@ -73,6 +73,8 @@ def test_the_copy_without_noise_takes_the_part_and_the_recording_comes_back(tmp_
     assert store._original_path(vdir, 1).read_bytes() == recorded
     assert dataset_parts(vdir / "dataset") == [store._part_path(vdir, 1)]
     assert not list((tmp_path / "data" / "tmp").glob("clean-*"))
+    with sf.SoundFile(store._part_path(vdir, 1)) as f:
+        assert AI_TAG not in (f.comment or "")
     meta = store._load_meta(vdir)["parts"]["1"]
     assert meta["snr_db"] > meta["original"]["snr_db"]
     assert "some_noise" in meta["original"]["issues"] or "noisy" in meta["original"]["issues"]
