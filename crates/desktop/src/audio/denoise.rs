@@ -49,10 +49,15 @@ fn resample(x: &[f32], from: u32, to: u32) -> anyhow::Result<Vec<f32>> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use std::f32::consts::{PI, TAU};
+    use std::sync::Mutex;
 
     use super::*;
+
+    /// Held by these tests and by timing tests: on a Windows runner the seek strip drew 0-7 frames in half a second
+    /// while these ran beside it.
+    pub(crate) static CPU: Mutex<()> = Mutex::new(());
 
     fn noise(len: usize) -> Vec<f32> {
         let mut seed = 1u32;
@@ -89,6 +94,7 @@ mod tests {
 
     #[test]
     fn noise_goes_and_speech_stays() {
+        let _cpu = CPU.lock();
         let len = RATE as usize * 2;
         let settled = RATE as usize / 2..len;
         let hiss = noise(len);
@@ -101,6 +107,7 @@ mod tests {
 
     #[test]
     fn a_file_keeps_its_rate_and_length_and_the_original_stays() {
+        let _cpu = CPU.lock();
         let dir = std::env::temp_dir().join(format!("mimvox-denoise-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let (input, output) = (dir.join("take.wav"), dir.join("take.clean.wav"));
