@@ -77,6 +77,11 @@ def _part_path(vdir: str | Path, n: int) -> Path:
     return _ddir(vdir) / f"part{n}.wav"
 
 
+def _original_path(vdir: str | Path, n: int) -> Path:
+    """A part's recording with its background noise while the part holds a copy without it."""
+    return Path(vdir) / "original" / f"part{n}.wav"
+
+
 def _meta_path(vdir: str | Path) -> Path:
     return _ddir(vdir) / "meta.json"
 
@@ -302,6 +307,7 @@ def _summary(vdir: str | Path, meta: dict[str, Any]) -> dict[str, Any]:
                 "duration_s": round(dur, 2),
                 "verdict": info.get("verdict", "ok"),
                 "issues": quality.issue_texts(info.get("issues", [])),
+                "clean": _original_path(vdir, n).is_file(),
             }
         )
     stale = [k for k in meta["parts"] if int(k) not in {p["index"] for p in parts}]
@@ -390,6 +396,7 @@ def dataset_add(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
             _set_language(vdir, params["language"])
         _ddir(vdir).mkdir(parents=True, exist_ok=True)
         write_wav(_part_path(vdir, n), y, sr)
+        _original_path(vdir, n).unlink(missing_ok=True)
         meta = _load_meta(vdir)
         others = {k: v for k, v in meta["parts"].items() if k != str(n)}
         meta["parts"][str(n)] = {
@@ -397,6 +404,7 @@ def dataset_add(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
             "issues": issues,
             "snr_db": round(m1["snr_db"], 1),
             "clipping_pct": round(m1["clipping_pct"], 3),
+            **({"expected_s": float(expected)} if isinstance(expected, (int, float)) else {}),
             **pace.analyse_part(y, sr, pace.voice_median_rate(others)),
         }
         _refresh_reference(vdir, meta, changed_part=n)
@@ -408,6 +416,65 @@ def dataset_add(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
             "duration_s": round(len(y) / sr, 2),
             "verdict": verdict,
             "issues": quality.issue_texts(issues),
+            "clean": False,
+        },
+        "summary": summary,
+    }
+
+
+_KEPT = ("verdict", "issues", "snr_db", "clipping_pct")
+
+
+@method("dataset.clean")
+def dataset_clean(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
+    """With ``path`` (the app's copy of the part without its background noise) the copy takes the part's place and
+    the recording is kept aside; without it the recording comes back."""
+    vdir = _voice_dir(ctx, params)
+    n = _part_index(params)
+    path = params.get("path")
+    with _LOCK:
+        part, original = _part_path(vdir, n), _original_path(vdir, n)
+        meta = _load_meta(vdir)
+        info = meta["parts"].get(str(n))
+        if not part.is_file() or info is None:
+            raise EngineError("not_found", t("dataset.audio_gone"), f"No part {n}")
+        if path is None:
+            if original.is_file():
+                original.replace(part)
+                kept = info.pop("original", None)
+                if isinstance(kept, dict):
+                    info.update(kept)
+            y, sr = read_audio(part)
+        else:
+            y, sr = read_audio(path)
+            y = normalise(y, quality.measure(y, sr))
+            if not original.is_file():
+                original.parent.mkdir(exist_ok=True)
+                part.replace(original)
+                info["original"] = {k: info[k] for k in _KEPT if k in info}
+            write_wav(part, y, sr)
+            m = quality.measure(y, sr)
+            verdict, issues = quality.assess(m, info.get("expected_s"))
+            info.update(verdict=verdict, issues=issues, snr_db=round(m["snr_db"], 1))
+            info["clipping_pct"] = round(m["clipping_pct"], 3)
+        others = {k: v for k, v in meta["parts"].items() if k != str(n)}
+        info.update(pace.analyse_part(y, sr, pace.voice_median_rate(others)))
+        cur = meta.get("reference")
+        if isinstance(cur, dict) and cur.get("manual") and cur.get("part") == n:
+            extra = {k: v for k, v in cur.items() if k not in ("part", "start_s", "end_s", "duration_s")}
+            write_reference(vdir, meta, n, cur["start_s"], cur["end_s"], **extra)
+            _refresh_reference(vdir, meta)
+        else:
+            _refresh_reference(vdir, meta, changed_part=n)
+        _save_meta(vdir, meta)
+        summary = _summary(vdir, meta)
+    return {
+        "part": {
+            "index": n,
+            "duration_s": round(len(y) / sr, 2),
+            "verdict": info.get("verdict", "ok"),
+            "issues": quality.issue_texts(info.get("issues", [])),
+            "clean": _original_path(vdir, n).is_file(),
         },
         "summary": summary,
     }
@@ -418,9 +485,8 @@ def dataset_remove(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
     vdir = _voice_dir(ctx, params)
     n = _part_index(params)
     with _LOCK:
-        path = _part_path(vdir, n)
-        if path.is_file():
-            path.unlink()
+        _part_path(vdir, n).unlink(missing_ok=True)
+        _original_path(vdir, n).unlink(missing_ok=True)
         meta = _load_meta(vdir)
         meta["parts"].pop(str(n), None)
         _refresh_reference(vdir, meta, changed_part=n)
