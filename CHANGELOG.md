@@ -25,9 +25,10 @@
 * **The README in 15 languages:** besides English, it is in Ukrainian, Russian, German, French, Spanish, Italian,
   Japanese, Simplified Chinese, Brazilian Portuguese, Korean, Hindi, Turkish, Polish and Indonesian, each with its own
   download buttons; a language bar under the title switches between them.
-* **A video's picture stays out of the way:** it draws under menus and dialogs, hides on other screens and comes
-  back on its own screen or with the video button at the size it had, shows again at once (a finished video shows
-  its last frame), and keeps even margins at full size.
+* **A video plays in the player bar:** its picture is a thumbnail beside the title on every screen. A click shows it
+  large; Esc, a click beside it or another tab puts it back. A double-click (or the expand button) takes the window full
+  screen with only the picture; Esc leaves it.
+* **Edit without a voice:** the line that asks you to add a voice wraps instead of running under the main button.
 * **Train in 15 languages:** the Train screen follows the language picked in the top bar.
 * **Speak in 15 languages:** the Speak screen follows the language picked in the top bar.
 * **Redub in 15 languages:** the Redub screen, its four modes and the results follow the language picked in the top bar.
