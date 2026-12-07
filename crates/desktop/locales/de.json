@@ -1826,5 +1826,6 @@
   "dialog.filter_images": "Bilder",
   "record.noise_original": "Original",
   "record.noise_removed": "Ohne Rauschen",
+  "record.noise_removing": "Rauschen wird entfernt…",
   "record.noise_not_removed": "Das Rauschen ließ sich nicht entfernen. Die Aufnahme bleibt, wie sie war."
 }

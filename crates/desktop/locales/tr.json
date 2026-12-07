@@ -1826,5 +1826,6 @@
   "dialog.filter_images": "Görseller",
   "record.noise_original": "Orijinal",
   "record.noise_removed": "Gürültüsüz",
+  "record.noise_removing": "Gürültü gideriliyor…",
   "record.noise_not_removed": "Gürültü temizlenemedi. Kayıt olduğu gibi kaldı."
 }

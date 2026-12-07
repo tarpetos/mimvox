@@ -244,7 +244,7 @@ enum Pending {
     Check { part: usize, path: PathBuf },
     Add { part: usize, dest: PathBuf },
     Combine { part: usize },
-    Clean { part: usize, copy: Option<PathBuf>, resume: Option<f32> },
+    Clean { part: usize, resume: Option<f32> },
     Summary,
 }
 
@@ -425,7 +425,7 @@ impl RecordState {
                 self.creating_voice = false;
                 self.files.stage = FilesStage::Failed { message: t("record.engine_not_running") };
             }
-            Pending::Clean { part, copy, .. } => self.clean_failed(part, copy, &t("record.engine_not_running")),
+            Pending::Clean { part, .. } => self.clean_failed(part, &t("record.engine_not_running")),
             Pending::Summary => {}
         }
     }
@@ -703,10 +703,7 @@ impl RecordState {
         self.request("recording.check", json!({ "path": path, "expected_s": expected }), Pending::Check { part, path });
     }
 
-    fn clean_failed(&mut self, part: usize, copy: Option<PathBuf>, msg: &str) {
-        if let Some(c) = copy {
-            let _ = std::fs::remove_file(c);
-        }
+    fn clean_failed(&mut self, part: usize, msg: &str) {
         if let Some(t) = self.takes.get_mut(part) {
             t.cleaning = false;
         }
@@ -928,10 +925,7 @@ impl RecordState {
                     }
                 }
             }
-            (Pending::Clean { part, copy, resume }, Ok(v)) => {
-                if let Some(c) = copy {
-                    let _ = std::fs::remove_file(c);
-                }
+            (Pending::Clean { part, resume }, Ok(v)) => {
                 if let Some(t) = self.takes.get_mut(part) {
                     t.cleaning = false;
                     t.clean = v.pointer("/part/clean").and_then(Value::as_bool).unwrap_or(t.clean);
@@ -948,8 +942,8 @@ impl RecordState {
                 }
                 self.resume = resume.map(|pos| (part, pos));
             }
-            (Pending::Clean { part, copy, .. }, Err(e)) => {
-                self.clean_failed(part, copy, &errors::say_or(e, &t("record.noise_not_removed")))
+            (Pending::Clean { part, .. }, Err(e)) => {
+                self.clean_failed(part, &errors::say_or(e, &t("record.noise_not_removed")))
             }
             (Pending::Summary, Ok(v)) => {
                 let s = parse_summary(v.get("summary").unwrap_or(v));
@@ -1200,26 +1194,8 @@ pub fn use_clean(s: &mut AppState, clean: bool) {
     if let Some(t) = s.record.takes.get_mut(part) {
         t.cleaning = true;
     }
-    let params = json!({"voice_id": voice, "part_index": part + 1});
-    if !clean {
-        s.record.request("dataset.clean", params, Pending::Clean { part, copy: None, resume });
-        return;
-    }
-    let copy = s.record.data_dir.join("tmp").join(format!("clean-{voice}-part{}.wav", part + 1));
-    std::thread::spawn(move || {
-        let done = crate::audio::denoise::clean_file(&path, &copy);
-        events::post(move |s| match done {
-            Ok(()) => {
-                let mut params = params;
-                params["path"] = json!(copy);
-                s.record.request("dataset.clean", params, Pending::Clean { part, copy: Some(copy), resume });
-            }
-            Err(e) => {
-                let text = errors::logged(&t("record.noise_not_removed"), format!("{e:#}"));
-                s.record.clean_failed(part, None, &text);
-            }
-        });
-    });
+    let params = json!({"voice_id": voice, "part_index": part + 1, "clean": clean});
+    s.record.request("dataset.clean", params, Pending::Clean { part, resume });
 }
 
 pub fn toggle_play(s: &mut AppState) {
@@ -1600,7 +1576,7 @@ mod language_tests {
         use_clean(&mut s, false);
         let (method, params, what) = s.record.outbox.pop().unwrap();
         assert_eq!(method, "dataset.clean");
-        assert_eq!(params, json!({"voice_id": "huyang", "part_index": 1}));
+        assert_eq!(params, json!({"voice_id": "huyang", "part_index": 1, "clean": false}));
         assert!(s.record.takes[0].cleaning);
         use_clean(&mut s, false);
         assert!(s.record.outbox.is_empty());

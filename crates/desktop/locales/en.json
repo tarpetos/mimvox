@@ -1826,5 +1826,6 @@
   "dialog.filter_images": "Images",
   "record.noise_original": "Original",
   "record.noise_removed": "No noise",
+  "record.noise_removing": "Removing noise…",
   "record.noise_not_removed": "The noise could not be removed. The recording stays as it was."
 }

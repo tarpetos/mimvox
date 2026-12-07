@@ -550,9 +550,10 @@ part. **Play take** plays back what you recorded.
 ### Remove background noise from a take
 
 Next to **Play take**, a saved take has a switch: **Original | No noise**. **No noise** makes a copy of the take
-without the background noise (fan, hum, street, people talking nearby; it takes about a second, on the CPU) and uses
-it instead: training, the reference clip cut from your recordings and Speak all take the copy. **Original** brings the
-recording back as it was. Switch while the take plays to compare: playback goes on at the same place.
+without the background noise (fan, hum, street, people talking nearby) and uses it instead: training, the reference
+clip cut from your recordings and Speak all take the copy. With a graphics card it takes a few seconds; on a computer
+without one, about three seconds for each second of the take. **Original** brings the recording back as it was. Switch
+while the take plays to compare: playback goes on at the same place.
 
 The take is checked again on each switch, so a background-noise note can go away. The copy can sound slightly flatter
 than the recording; on a clean recording keep **Original**. A take too noisy to be saved (*Please record again*) has

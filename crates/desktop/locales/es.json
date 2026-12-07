@@ -1826,5 +1826,6 @@
   "dialog.filter_images": "Imágenes",
   "record.noise_original": "Original",
   "record.noise_removed": "Sin ruido",
+  "record.noise_removing": "Quitando el ruido…",
   "record.noise_not_removed": "No se pudo quitar el ruido. La grabación queda como estaba."
 }

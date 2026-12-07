@@ -2183,7 +2183,7 @@
     {
       "name": "dataset.clean",
       "summary": "Use a part's copy without background noise, or its recording",
-      "description": "With path (a copy of dataset/part<N>.wav without its background noise, same length) the copy is normalised and becomes the part, and the recording moves to original/part<N>.wav; without path the recording comes back. The verdict, issues and reference clip follow the file in place (a manual reference keeps its window). A new dataset.add of the part or dataset.remove drops the kept recording. not_found for a missing part.",
+      "description": "clean true: the engine removes the background noise from dataset/part<N>.wav with Inworld Voice Isolator (on the GPU; on a CPU about 3 s for each second of audio), the copy is normalised and becomes the part, and the recording moves to original/part<N>.wav; clean false: the recording comes back. Asking for the side already in place changes nothing. The verdict, issues and reference clip follow the file in place (a manual reference keeps its window). A new dataset.add of the part or dataset.remove drops the kept recording. not_found for a missing part; not_ready when setup has not installed the noise removal model.",
       "job": false,
       "params": {
         "type": "object",
@@ -2197,14 +2197,15 @@
             "description": "Part number (from 1)",
             "minimum": 1
           },
-          "path": {
-            "type": "string",
-            "description": "Absolute path of the copy without background noise; leave out to bring the recording back"
+          "clean": {
+            "type": "boolean",
+            "description": "true: use the copy without background noise; false: use the recording"
           }
         },
         "required": [
           "voice_id",
-          "part_index"
+          "part_index",
+          "clean"
         ]
       },
       "result": {
