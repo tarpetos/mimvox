@@ -12,6 +12,7 @@ use anyhow::{Context, anyhow};
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{FromSample, SampleFormat, SizedSample};
 
+pub mod denoise;
 pub mod stretch;
 use stretch::{Flow, Stretcher};
 
