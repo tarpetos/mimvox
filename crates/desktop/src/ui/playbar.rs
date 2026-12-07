@@ -59,6 +59,9 @@ pub struct PlaybarState {
     pub looped: bool,
     pub speed: f32,
     pub speed_menu: bool,
+    /// 0..1, kept between runs; `muted` keeps the level to come back to.
+    pub volume: f32,
+    pub muted: bool,
     /// The picture covers the screen between the header and the bar; otherwise it is a thumbnail in the bar.
     pub video_big: bool,
     /// The big picture took the window full screen; `video_full_seen`: the window has been full screen since.
@@ -76,6 +79,10 @@ impl Default for PlaybarState {
             looped: false,
             speed: 1.0,
             speed_menu: false,
+            volume: super::onboarding::setting("player_volume")
+                .and_then(|v| v.as_f64())
+                .map_or(1.0, |v| (v as f32).clamp(0.0, 1.0)),
+            muted: super::onboarding::setting("player_muted").and_then(|v| v.as_bool()).unwrap_or(false),
             video_big: false,
             video_full: false,
             video_full_seen: false,
@@ -101,10 +108,11 @@ fn start(s: &mut AppState, path: &Path, title: String, what: String, source: Sou
     if s.player.as_ref().is_some_and(|p| shell::guard(|| p.error()).ok().flatten().is_some()) {
         shell::restart_audio(s);
     }
-    let (looped, speed) = (s.playbar.looped, s.playbar.speed);
+    let (looped, speed, volume) = (s.playbar.looped, s.playbar.speed, gain(s));
     let (track, len_s) = player_call(s, |p| {
         p.set_loop(looped);
         p.set_speed(speed);
+        p.set_volume(volume);
         p.play(path, live)
     })?;
     s.playbar.now = Some(Now {
@@ -376,6 +384,99 @@ pub fn seek(s: &mut AppState, pos_s: f32) {
 pub fn set_loop(s: &mut AppState, on: bool) {
     s.playbar.looped = on;
     player_do(s, |p| p.set_loop(on));
+}
+
+fn gain(s: &AppState) -> f32 {
+    if s.playbar.muted { 0.0 } else { s.playbar.volume }
+}
+
+/// `keep`: write it to the settings (at the end of a drag, not on every move).
+pub fn set_volume(s: &mut AppState, volume: f32, keep: bool) {
+    s.playbar.volume = volume.clamp(0.0, 1.0);
+    s.playbar.muted = false;
+    let v = gain(s);
+    player_do(s, |p| p.set_volume(v));
+    if keep {
+        save_volume(s);
+    }
+}
+
+fn toggle_mute(s: &mut AppState) {
+    if s.playbar.volume <= 0.0 {
+        (s.playbar.volume, s.playbar.muted) = (1.0, false);
+    } else {
+        s.playbar.muted = !s.playbar.muted;
+    }
+    let v = gain(s);
+    player_do(s, |p| p.set_volume(v));
+    save_volume(s);
+}
+
+fn save_volume(s: &AppState) {
+    if s.shell.scripted() {
+        return;
+    }
+    super::onboarding::save_setting("player_volume", serde_json::json!(s.playbar.volume));
+    super::onboarding::save_setting("player_muted", serde_json::json!(s.playbar.muted));
+}
+
+const VOLUME_W: f32 = 72.0;
+const VOLUME_STEP: f32 = 0.05;
+
+fn volume(s: &AppState, p: Palette) -> El {
+    const TRACK: f32 = 4.0;
+    const KNOB: f32 = 12.0;
+    let v = gain(s);
+    let off = v <= 0.0;
+    let icon = round_button(
+        p,
+        "pb-mute",
+        if off { &VOLUME_OFF } else { &icons::VOLUME },
+        &if off { t("playbar.unmute") } else { t("playbar.mute") },
+        false,
+        toggle_mute,
+    );
+    let inner = VOLUME_W - KNOB;
+    let fill = el()
+        .key("pb-volume-fill")
+        .h(TRACK)
+        .w(inner * v + KNOB / 2.0)
+        .radius(TRACK / 2.0)
+        .gradient(p.accent_top, p.accent);
+    let knob = el()
+        .key("pb-volume-knob")
+        .size(KNOB, KNOB)
+        .pin(Some(inner * v), Some((TRACK - KNOB) / 2.0), None, None)
+        .radius(KNOB / 2.0)
+        .fill(Color::WHITE.alpha(0.85))
+        .border(1.0, p.accent.alpha(0.6));
+    let track = el().w_full().h(TRACK).radius(TRACK / 2.0).fill(p.well).border(1.0, p.well_rim).child(fill).child(knob);
+    let pct = format!("{:.0} %", v * 100.0);
+    let slider = col()
+        .key("pb-volume")
+        .role("slider")
+        .label(t("playbar.volume"))
+        .help(tf("playbar.volume_value", &[("value", &pct)]))
+        .w(VOLUME_W)
+        .h(28.0)
+        .justify_center()
+        .range_value(f64::from(v), 0.0, 1.0)
+        .a11y_value(pct)
+        .focusable(true)
+        .cursor(rune::Cursor::Pointer)
+        .child(track)
+        .on_step(move |s: &mut AppState, steps, _| set_volume(s, v + steps as f32 * VOLUME_STEP, true))
+        .on_drag(move |s: &mut AppState, d: &mut Drag, tx| {
+            if d.cancelled() {
+                return;
+            }
+            let at = ((d.x - KNOB / 2.0) / (d.w - KNOB).max(1.0)).clamp(0.0, 1.0);
+            if d.phase == Phase::Move {
+                tx.instant();
+            }
+            set_volume(s, at, d.phase == Phase::Up);
+        });
+    row().gap(2.0).center_y().child(icon).child(slider)
 }
 
 pub fn set_speed(s: &mut AppState, speed: f32) {
@@ -827,7 +928,7 @@ pub fn view(s: &AppState, p: Palette, rail: Option<[f32; 4]>, scale: f32, covere
     let play = accent_glass(p, play);
     let title = col()
         .key("pb-title")
-        .w(230.0)
+        .max_w(230.0)
         .min_w(0.0)
         .gap(1.0)
         .child(text(n.title.clone()).key("pb-name").font(ty::LABEL).color(p.text).truncate())
@@ -884,6 +985,7 @@ pub fn view(s: &AppState, p: Palette, rail: Option<[f32; 4]>, scale: f32, covere
         .child(text(elapsed(n)).font(ty::NUM).color(p.text_dim))
         .child(seek_bar(p, n, native))
         .child(text(total).font(ty::NUM).color(p.text_dim).min_w(24.0))
+        .child(volume(s, p))
         .child(loop_b)
         .child(chip)
         .child(close);
@@ -1096,7 +1198,7 @@ fn video_panel(s: &AppState, p: Palette) -> Vec<El> {
             dark(round_button(p, "pb-video-full", glyph, &help, false, |_| {}))
                 .on_press_tx(|s: &mut AppState, tx| toggle_full(s, tx)),
         )
-        .child(dark(round_button(p, "pb-video-small", &icons::CHEVRON_DOWN, &t("playbar.video_to_bar"), false, |s| {
+        .child(dark(round_button(p, "pb-video-small", &icons::CLOSE, &t("playbar.video_to_bar"), false, |s| {
             s.playbar.video_big = false;
         })));
     let play = dark(round_button(
@@ -1191,6 +1293,12 @@ static LOOP: rune::Icon = rune::Icon {
     name: "loop",
     view: 16.0,
     body: r#"<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 7.4V6.6A2.4 2.4 0 0 1 5.2 4.2H12.4M10.6 2.4L12.4 4.2L10.6 6"/><path d="M13.2 8.6V9.4A2.4 2.4 0 0 1 10.8 11.8H3.6M5.4 10L3.6 11.8L5.4 13.6"/></g>"#,
+};
+
+static VOLUME_OFF: rune::Icon = rune::Icon {
+    name: "volume-off",
+    view: 16.0,
+    body: r#"<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 6.2H5L8.2 3.4V12.6L5 9.8H2.6Z" stroke-width="1.3"/><path d="M10.6 6.2L13.6 9.8M13.6 6.2L10.6 9.8"/></g>"#,
 };
 
 #[allow(clippy::too_many_arguments)]
@@ -1541,6 +1649,19 @@ mod tests {
             }
         }
         writer.join().unwrap();
+    }
+
+    #[test]
+    fn mute_keeps_the_level_and_a_silent_slider_comes_back_full() {
+        let mut s = AppState::default();
+        set_volume(&mut s, 0.4, false);
+        toggle_mute(&mut s);
+        assert_eq!((gain(&s), s.playbar.volume), (0.0, 0.4));
+        toggle_mute(&mut s);
+        assert_eq!(gain(&s), 0.4);
+        set_volume(&mut s, 0.0, false);
+        toggle_mute(&mut s);
+        assert_eq!(gain(&s), 1.0);
     }
 
     #[test]
