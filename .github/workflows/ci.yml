@@ -68,9 +68,9 @@ jobs:
           files=$(git diff --name-only HEAD^1 HEAD)
           echo "$files"
           check() { if grep -qE "$2" <<< "$files"; then echo "$1=true" >> "$GITHUB_OUTPUT"; fi; }
-          check python '\.py$|^pyproject\.toml$|^\.github/workflows/(ci|lint)\.yml$'
-          check engine '^engine/.*\.py$|^(pyproject\.toml|uv\.lock)$|^\.github/workflows/(ci|test)\.yml$'
-          check rust '^crates/|(^|/)(Cargo\.toml|Cargo\.lock|rustfmt\.toml)$|^\.github/workflows/(ci|lint|test)\.yml$'
+          check python '\.py$|^pyproject\.toml$|^\.github/workflows/lint\.yml$'
+          check engine '^engine/.*\.py$|^(pyproject\.toml|uv\.lock)$|^\.github/workflows/test\.yml$'
+          check rust '^crates/|(^|/)(Cargo\.toml|Cargo\.lock|rustfmt\.toml)$|^\.github/workflows/(lint|test)\.yml$'
 
   lint:
     name: Lint
