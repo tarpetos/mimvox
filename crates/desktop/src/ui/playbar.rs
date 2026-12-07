@@ -1236,6 +1236,7 @@ fn video_panel(s: &AppState, p: Palette) -> Vec<El> {
     let scrim = el()
         .key("pb-video-scrim")
         .pin(Some(0.0), Some(top), Some(0.0), Some(bottom))
+        .fill(p.bg_bottom)
         .on_press(|s: &mut AppState| s.playbar.video_big = false);
     vec![scrim, panel.pin(Some(VIDEO_GAP), Some(top + VIDEO_GAP), Some(VIDEO_GAP), Some(bottom + VIDEO_GAP))]
 }
