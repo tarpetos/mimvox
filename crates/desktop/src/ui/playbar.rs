@@ -61,8 +61,9 @@ pub struct PlaybarState {
     pub speed_menu: bool,
     /// The picture covers the screen between the header and the bar; otherwise it is a thumbnail in the bar.
     pub video_big: bool,
-    /// The big picture took the window full screen.
+    /// The big picture took the window full screen; `video_full_seen`: the window has been full screen since.
     video_full: bool,
+    video_full_seen: bool,
 }
 
 impl Default for PlaybarState {
@@ -77,6 +78,7 @@ impl Default for PlaybarState {
             speed_menu: false,
             video_big: false,
             video_full: false,
+            video_full_seen: false,
         }
     }
 }
@@ -134,12 +136,18 @@ pub fn settle(s: &mut AppState, tx: &mut rune::Tx) -> bool {
     SPEED.store(s.playbar.speed.to_bits(), Relaxed);
     let video = n.is_some_and(|n| n.video.is_some());
     // Whatever put the big picture away (Esc, a tab, the player's ×) also ends the full screen it took.
+    let full_now = super::winplace::full_screen();
     if s.playbar.video_full && !(video && s.playbar.video_big) {
         s.playbar.video_full = false;
-        if super::winplace::full_screen() {
+        if full_now {
             tx.toggle_full_screen();
         }
     }
+    // Left full screen some other way (the window manager's key): the picture leaves it too.
+    if s.playbar.video_full && s.playbar.video_full_seen && !full_now {
+        s.playbar.video_full = false;
+    }
+    s.playbar.video_full_seen = s.playbar.video_full && full_now;
     let show = video && !s.shell.scripted();
     let size = if s.playbar.video_big { super::video::BIG } else { super::video::SMALL };
     super::video::follow(n.and_then(|n| {
@@ -714,9 +722,8 @@ fn on_ended(s: &mut AppState, track: u64) -> bool {
 
 fn on_key(s: &mut AppState, ev: &rune::KeyEvent, tx: &mut rune::Tx) -> bool {
     if ev.key == Key::Escape && s.playbar.video_big && s.playbar.now.as_ref().is_some_and(|n| n.video.is_some()) {
-        if s.playbar.video_full && super::winplace::full_screen() {
-            s.playbar.video_full = false;
-            tx.toggle_full_screen();
+        if s.playbar.video_full {
+            toggle_full(s, tx);
         } else {
             s.playbar.video_big = false;
         }
@@ -1067,8 +1074,10 @@ fn thumbnail(s: &AppState, p: Palette) -> El {
 }
 
 fn toggle_full(s: &mut AppState, tx: &mut rune::Tx) {
-    s.playbar.video_full = !super::winplace::full_screen();
-    tx.toggle_full_screen();
+    s.playbar.video_full = !s.playbar.video_full;
+    if s.playbar.video_full != super::winplace::full_screen() {
+        tx.toggle_full_screen();
+    }
 }
 
 /// The big picture, while its sound plays: over the screen between the header and the bar, or over the whole window
@@ -1076,23 +1085,20 @@ fn toggle_full(s: &mut AppState, tx: &mut rune::Tx) {
 fn video_panel(s: &AppState, p: Palette) -> Vec<El> {
     let Some(n) = s.playbar.now.as_ref().filter(|n| n.video.is_some() && s.playbar.video_big) else { return vec![] };
     let Some(pixels) = super::video::pixels() else { return vec![] };
-    let full = s.playbar.video_full && super::winplace::full_screen();
+    let full = s.playbar.video_full;
     let dark = |b: El| b.fill(rune::oklcha(0.25, 0.02, 255.0, 0.85)).border(1.0, Color::WHITE.alpha(0.2));
     let on = n.status == Status::Playing;
-    let corner = if full {
-        dark(round_button(p, "pb-video-full", &icons::SHRINK, &t("playbar.video_full_exit"), false, |_| {}))
-            .on_press_tx(|s: &mut AppState, tx| toggle_full(s, tx))
-    } else {
-        row()
-            .gap(6.0)
-            .child(
-                dark(round_button(p, "pb-video-full", &icons::EXPAND, &t("playbar.video_full"), false, |_| {}))
-                    .on_press_tx(|s: &mut AppState, tx| toggle_full(s, tx)),
-            )
-            .child(dark(round_button(p, "pb-video-small", &icons::SHRINK, &t("playbar.video_to_bar"), false, |s| {
-                s.playbar.video_big = false;
-            })))
-    };
+    let (glyph, help) =
+        if full { (&icons::SHRINK, t("playbar.video_full_exit")) } else { (&icons::EXPAND, t("playbar.video_full")) };
+    let corner = row()
+        .gap(6.0)
+        .child(
+            dark(round_button(p, "pb-video-full", glyph, &help, false, |_| {}))
+                .on_press_tx(|s: &mut AppState, tx| toggle_full(s, tx)),
+        )
+        .child(dark(round_button(p, "pb-video-small", &icons::CHEVRON_DOWN, &t("playbar.video_to_bar"), false, |s| {
+            s.playbar.video_big = false;
+        })));
     let play = dark(round_button(
         p,
         "pb-video-play",
@@ -1114,7 +1120,8 @@ fn video_panel(s: &AppState, p: Palette) -> Vec<El> {
         .transition(rune::Transition::none())
         .focusable(true)
         .on_key(on_key)
-        .on_press(|_: &mut AppState| {})
+        .cursor(rune::Cursor::Pointer)
+        .on_press(toggle_pause)
         .on_double_press_tx(|s: &mut AppState, tx| toggle_full(s, tx))
         // The picture in a layer of its own: drawn fitted, it would clip the buttons to its own width.
         .child(el().pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).pixels_fit(&pixels, rune::SurfaceFit::Fit))

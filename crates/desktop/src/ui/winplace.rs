@@ -53,7 +53,7 @@ pub fn keep(window: &rune::WindowHandle) {
 
 /// UI thread.
 pub fn full_screen() -> bool {
-    WINDOW.with_borrow(|w| w.as_ref().and_then(rune::WindowHandle::placement)).is_some_and(|p| p.full_screen)
+    WINDOW.with_borrow(|w| w.as_ref().is_some_and(rune::WindowHandle::is_full_screen))
 }
 
 /// UI thread, when the window closes.

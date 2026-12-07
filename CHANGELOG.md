@@ -26,8 +26,8 @@
   Japanese, Simplified Chinese, Brazilian Portuguese, Korean, Hindi, Turkish, Polish and Indonesian, each with its own
   download buttons; a language bar under the title switches between them.
 * **A video plays in the player bar:** its picture is a thumbnail beside the title on every screen. A click shows it
-  large; Esc, a click beside it or another tab puts it back. A double-click (or the expand button) takes the window full
-  screen with only the picture; Esc leaves it.
+  large, where a click pauses or resumes; Esc, a click beside it or another tab puts it back. A double-click (or the
+  full screen button) shows only the picture over the whole screen; Esc leaves it.
 * **Edit without a voice:** the line that asks you to add a voice wraps instead of running under the main button.
 * **Train in 15 languages:** the Train screen follows the language picked in the top bar.
 * **Speak in 15 languages:** the Speak screen follows the language picked in the top bar.
