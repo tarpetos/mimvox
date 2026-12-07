@@ -890,6 +890,7 @@ async def voices_warm(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     if not has_ref:
         raise EngineError("not_found", t("tts.no_recording"))
     check_speech_ready()
+    watermark.warm()
     if OMNIVOICE.status() == "missing":
         if (await aio.run_io(reflang.detected, ref))[0] is not None:
             return {"warming": False, "reason": "already_warm"}
