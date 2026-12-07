@@ -81,6 +81,9 @@ SEP_OVERLAP = 0.25
 # Inworld Voice Isolator: setup downloads the offline checkpoint on a GPU and the realtime one on a CPU.
 DENOISE_DIR = Path(args.models_root) / "voice-isolator"
 DENOISE_FILES = (("denoiser.safetensors", "offline"), ("denoiser_realtime.safetensors", "streaming"))
+# The offline model's default 8 s pieces peaked at 6.4 GB VRAM (7.3 GB RAM on a CPU); 2 s pieces at 1.8 GB (2.5 GB),
+# as fast and the same to the ear.
+DENOISE_CHUNK_S = 2.0
 SPLIT_OVER_CHARS = 160  # NLLB drops content of long inputs
 MERGE_MIN_CHARS = 50
 JOIN_MAX_TEXTS = 4
@@ -969,7 +972,8 @@ def op_denoise(req):
     t1 = time.time()
     try:
         with torch.inference_mode():
-            out = slot.obj.isolate(y, sr)
+            pieces = {"chunk_seconds": DENOISE_CHUNK_S} if slot.obj.mode == "offline" else {}
+            out = slot.obj.isolate(y, sr, **pieces)
     except torch.cuda.OutOfMemoryError:
         unload(DENOISE)
         raise
