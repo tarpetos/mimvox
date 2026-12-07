@@ -83,11 +83,19 @@ def test_the_copy_without_noise_takes_the_part_and_the_recording_comes_back(tmp_
     assert again["part"] == cleaned["part"]
     assert store._original_path(vdir, 1).read_bytes() == recorded
 
+    without_noise = store._part_path(vdir, 1).read_bytes()
     back = clean(ctx, vid, 1, on=False)
     assert back["part"]["clean"] is False
     assert store._part_path(vdir, 1).read_bytes() == recorded
     assert not store._original_path(vdir, 1).exists()
     assert "original" not in store._load_meta(vdir)["parts"]["1"]
+    assert dataset_parts(vdir / "dataset") == [store._part_path(vdir, 1)]
+
+    again = clean(ctx, vid, 1)
+    assert len(worker.calls) == 1
+    assert again["part"] == cleaned["part"]
+    assert store._part_path(vdir, 1).read_bytes() == without_noise
+    assert not store._clean_path(vdir, 1).exists()
 
 
 def test_a_new_take_or_removing_the_part_drops_the_kept_recording(tmp_path, worker):
@@ -97,11 +105,16 @@ def test_a_new_take_or_removing_the_part_drops_the_kept_recording(tmp_path, work
         store.dataset_add(ctx, {"voice_id": vid, "part_index": n, "path": take})
         clean(ctx, vid, n)
 
+    clean(ctx, vid, 1, on=False)
     again = store.dataset_add(ctx, {"voice_id": vid, "part_index": 1, "path": take})
     assert again["part"]["clean"] is False
     assert not store._original_path(vdir, 1).exists()
+    assert not store._clean_path(vdir, 1).exists()
+    clean(ctx, vid, 2, on=False)
+    assert store._clean_path(vdir, 2).exists()
     store.dataset_remove(ctx, {"voice_id": vid, "part_index": 2})
     assert not store._original_path(vdir, 2).exists()
+    assert not store._clean_path(vdir, 2).exists()
 
 
 def test_a_manual_reference_keeps_its_window_and_takes_the_copy(tmp_path, worker):
