@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 import shutil
 import threading
@@ -10,7 +11,7 @@ from typing import Any
 import numpy as np
 import soundfile as sf
 
-from .. import paths
+from .. import aio, config, paths, speech
 from ..i18n import t
 from ..registry import EngineError, method
 from . import pace, quality
@@ -26,6 +27,7 @@ MAX_RATE = 48000
 MEDIA_POOL = "reference_media.wav"
 FILES_PART_MIN = 1000  # the app numbers a recording added from files 1000 + a timestamp, away from reading parts
 
+log = logging.getLogger("mimvox.dataset")
 _LOCK = threading.RLock()
 _ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$")
 _PART_RE = re.compile(r"^part(\d+)\.wav$")
@@ -426,18 +428,57 @@ _KEPT = ("verdict", "issues", "snr_db", "clipping_pct")
 
 
 @method("dataset.clean")
-def dataset_clean(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
-    """With ``path`` (the app's copy of the part without its background noise) the copy takes the part's place and
-    the recording is kept aside; without it the recording comes back."""
+async def dataset_clean(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
+    """``clean`` true: the part's copy without background noise takes its place and the recording is kept aside;
+    false: the recording comes back."""
     vdir = _voice_dir(ctx, params)
     n = _part_index(params)
-    path = params.get("path")
+    if not isinstance(params.get("clean"), bool):
+        raise EngineError("bad_request", "Missing or invalid 'clean'.")
+    if not params["clean"] or await aio.run_io(_original_path(vdir, n).is_file):
+        return await aio.run_io(_swap_clean, vdir, n, None if not params["clean"] else False)
+    data = config.data_dir(ctx)
+    if speech.denoiser_path(data.root) is None:
+        raise EngineError("not_ready", t("dataset.denoise_missing"))
+    part = _part_path(vdir, n)
+    if not await aio.run_io(part.is_file):
+        raise EngineError("not_found", t("dataset.audio_gone"), f"No part {n}")
+    from .. import tts
+
+    backend = config.backend(ctx.runtime)
+    gpu = backend if backend in ("cuda", "mps") and "paused" not in tts.models_status().values() else None
+    out = data.tmp / f"clean-{vdir.name}-part{n}.wav"
+    await aio.run_io(out.parent.mkdir, parents=True, exist_ok=True)
+    try:
+        seconds = await aio.run_io(lambda: sf.info(part).duration)
+        worker = speech.get(ctx.runtime, data.root)
+        try:
+            await worker.denoise(part, out, seconds, gpu)
+        except speech.SpeechError as exc:
+            if gpu is None or exc.code not in ("no_vram", "no_memory"):
+                raise
+            log.warning("no room on the graphics card to remove noise: using the CPU")
+            await worker.denoise(part, out, seconds, None)
+        return await aio.run_io(_swap_clean, vdir, n, out)
+    except speech.SpeechError as exc:
+        raise exc.engine_error() from None
+    except speech.Cancelled:
+        raise EngineError("cancelled", t("dataset.noise_not_removed")) from None
+    finally:
+        await aio.run_io(out.unlink, missing_ok=True)
+
+
+def _swap_clean(vdir: Path, n: int, path: Path | bool | None) -> dict[str, Any]:
+    """``path``: the copy without noise to use, None to bring the recording back, False to change nothing."""
     with _LOCK:
         part, original = _part_path(vdir, n), _original_path(vdir, n)
         meta = _load_meta(vdir)
         info = meta["parts"].get(str(n))
         if not part.is_file() or info is None:
             raise EngineError("not_found", t("dataset.audio_gone"), f"No part {n}")
+        if path is False:
+            y, sr = read_audio(part)
+            return _clean_result(vdir, meta, n, info, len(y) / sr)
         if path is None:
             if original.is_file():
                 original.replace(part)
@@ -467,16 +508,19 @@ def dataset_clean(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
         else:
             _refresh_reference(vdir, meta, changed_part=n)
         _save_meta(vdir, meta)
-        summary = _summary(vdir, meta)
+        return _clean_result(vdir, meta, n, info, len(y) / sr)
+
+
+def _clean_result(vdir: Path, meta: dict[str, Any], n: int, info: dict[str, Any], seconds: float) -> dict[str, Any]:
     return {
         "part": {
             "index": n,
-            "duration_s": round(len(y) / sr, 2),
+            "duration_s": round(seconds, 2),
             "verdict": info.get("verdict", "ok"),
             "issues": quality.issue_texts(info.get("issues", [])),
             "clean": _original_path(vdir, n).is_file(),
         },
-        "summary": summary,
+        "summary": _summary(vdir, meta),
     }
 
 

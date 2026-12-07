@@ -1890,5 +1890,6 @@
   "dialog.filter_images": "Obrazy",
   "record.noise_original": "Oryginał",
   "record.noise_removed": "Bez szumu",
+  "record.noise_removing": "Usuwanie szumu…",
   "record.noise_not_removed": "Nie udało się usunąć szumu. Nagranie zostało bez zmian."
 }

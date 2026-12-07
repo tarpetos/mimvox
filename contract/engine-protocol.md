@@ -279,6 +279,10 @@ the quick check, and only then delete the old directory.
 <data>/runtime/models/demucs/hdemucs_high_trained.pt  # Hybrid Demucs (torchaudio HDEMUCS_HIGH_MUSDB_PLUS, 335 MB, SHA-256
                                              #  a004b279...7816) for remove_music; fetched by setup over HTTPS (resumable
                                              #  .part file next to it); never auto-downloaded, missing -> music not removed
+<data>/runtime/models/voice-isolator/        # Inworld Voice Isolator v1 for dataset.clean: denoiser.safetensors (offline, 256 MB)
+                                             #  with a GPU, denoiser_realtime.safetensors (233 MB) on a CPU; fetched by setup
+                                             #  over HTTPS at a pinned revision with its SHA-256; never auto-downloaded
+<data>/tmp/clean-<voice_id>-part<N>.wav      # the copy without noise while dataset.clean writes it
 <data>/tmp/separate-<job>/                   # mix.npy / vocals.npy of the file being separated (deleted after each file)
 <data>/runtime/engine/.venv/                 # the engine environment (setup): engine, OmniVoice worker, speech worker
 <data>/runtime/models/omnivoice/             # OmniVoice weights k2-fsa/OmniVoice (3.3 GB), fetched by setup with `hf download`; never auto-downloaded
@@ -771,12 +775,14 @@ Errors: `not_found` (no such file), `bad_request` (unreadable or empty audio).
   -> `{"part":{"index","duration_s","verdict","issues","clean"},"summary":{...}}`. `bad_request` for takes under 0.3 s
   or below 16 kHz; `not_found` for an unknown voice or file.
 - `dataset.remove {"voice_id","part_index"}` -> `{"summary":{...}}` (removing a missing part is not an error).
-- `dataset.clean {"voice_id","part_index","path"?}`: with `path` (the app's copy of `part<N>.wav` without its
-  background noise, same length) the copy is normalised and becomes `part<N>.wav`, and the recording moves to
-  `original/part<N>.wav`; without `path` the recording comes back. The part's verdict, issues and reference windows
+- `dataset.clean {"voice_id","part_index","clean"}`: with `"clean":true` the speech worker removes the background noise
+  from `part<N>.wav` (Inworld Voice Isolator: the offline checkpoint on a GPU, the realtime one on a CPU, about 3 s for
+  each second of audio; the request returns when it is done), the copy is normalised and becomes `part<N>.wav`, and the
+  recording moves to `original/part<N>.wav`; with `false` the recording comes back. Asking for the side already in
+  place changes nothing. The part's verdict, issues and reference windows
   follow the file in place, and `reference.wav` is cut again from it (a manual choice keeps its window). A new
   `dataset.add` of the part or `dataset.remove` drops the kept recording. -> as `dataset.add`; `not_found` for a missing
-  part.
+  part, `not_ready` when setup has not installed the noise removal model.
 - `dataset.summary {"voice_id"}` -> `{"total_minutes","usable_minutes","parts":[{"index","duration_s","verdict","issues","clean"}],
   "level":"too_short|zero_shot|trainable|great","message","recommended_epochs","has_reference","reference"?}`
   - `usable_minutes` counts only parts whose verdict is not `bad`; `level` is computed from it (under 0.5 min

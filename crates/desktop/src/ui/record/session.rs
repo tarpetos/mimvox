@@ -207,6 +207,9 @@ fn recorder_card(r: &RecordState, p: Pal) -> El {
 }
 
 fn noise_switch(p: Pal, take: &Take) -> El {
+    if take.cleaning {
+        return txt(t("record.noise_removing"), 13.0, 600.0, p.text_dim);
+    }
     let (original, removed) = (t("record.noise_original"), t("record.noise_removed"));
     crate::ui::components::segmented(
         p,

@@ -25,10 +25,6 @@ toml = "0.8"
 dirs = "6"
 cpal = "0.15"
 hound = "3"
-# Removes background noise from recordings with DeepFilterNet3 on the CPU (see src/audio/denoise.rs).
-deep-filter-rt = "0.2"
-ndarray = "0.17"
-rubato = "5.1.0"
 # Native folder picker for the install location (onboarding).
 rfd = "0.15"
 # Self-update from the signed installers of each GitHub release (see src/update.rs).

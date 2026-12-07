@@ -1890,5 +1890,6 @@
   "dialog.filter_images": "Изображения",
   "record.noise_original": "Оригинал",
   "record.noise_removed": "Без шума",
+  "record.noise_removing": "Удаляем шум…",
   "record.noise_not_removed": "Не удалось убрать шум. Запись осталась как была."
 }

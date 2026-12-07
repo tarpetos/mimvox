@@ -1826,5 +1826,6 @@
   "dialog.filter_images": "इमेज",
   "record.noise_original": "मूल",
   "record.noise_removed": "बिना शोर",
+  "record.noise_removing": "शोर हटाया जा रहा है…",
   "record.noise_not_removed": "शोर हटाया नहीं जा सका। रिकॉर्डिंग पहले जैसी ही है।"
 }
