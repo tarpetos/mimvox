@@ -11,6 +11,8 @@ mod fit_tests;
 pub mod formats;
 pub mod history;
 pub mod lang;
+#[cfg(test)]
+mod language_tests;
 pub mod marks;
 pub mod modules;
 pub mod onboarding;
