@@ -306,6 +306,16 @@ def test_without_a_model_the_first_installed_designer_speaks(tmp_path, ctx, monk
     assert err.value.code == "not_ready"
 
 
+def test_auto_designs_hebrew_with_voxcpm2_and_german_with_omnivoice(tmp_path, ctx, monkeypatch):
+    probe(install(tmp_path, "voxcpm"))
+    calls = []
+    monkeypatch.setattr(clone.VOXCPM, "design", fake_design(calls))
+    monkeypatch.setattr(OMNIVOICE, "design", fake_design(calls))
+    monkeypatch.setattr(OMNIVOICE, "status", lambda: "ready")
+    assert run(ctx, language="he", text="שלום.")["model"] == "voxcpm"
+    assert run(ctx, language="de", text="Guten Tag.")["model"] == "omnivoice"
+
+
 def test_clearing_every_take_spares_the_one_being_made(ctx):
     making = design.folder(design.config.data_dir(ctx)) / "20990101-000000-1"
     making.mkdir(parents=True)

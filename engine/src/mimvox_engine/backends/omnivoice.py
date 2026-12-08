@@ -110,7 +110,17 @@ LANGS: dict[str, str] = {
     "ne": "npi",
     # Under 100 h but tested: 13 % of words wrong, against 22 % for Polish and 39 % for Hungarian.
     "ro": "ro",
+    # Under 100 h, characters wrong (VoxCPM2 in brackets): ms 0.3 % (1.7), tl 0.4 % (0), he 13 % (0), lo 12 % (5),
+    # km 23 % (5), my 36 % (14).
+    "ms": "ms",
+    "tl": "fil",
+    "he": "he",
+    "lo": "lo",
+    "km": "km",
+    "my": "my",
 }
+# Auto takes VoxCPM2 for these when it is installed (the numbers above).
+SECOND_CHOICE = frozenset({"he", "lo", "km", "my"})
 
 
 def omnivoice_python(runtime: dict[str, Any]) -> Path:
@@ -153,6 +163,7 @@ class OmniVoiceBackend(TtsBackend):
     name = "omnivoice"
     label = "OmniVoice"
     languages = frozenset(LANGS)
+    second_choice = SECOND_CHOICE
     designs = True
     marks = frozenset(marks.SOUNDS + marks.SPEEDS)
 

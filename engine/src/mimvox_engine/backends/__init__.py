@@ -1,4 +1,5 @@
-"""Text-to-speech backends: the first registered backend that speaks a language and is ``available()`` wins."""
+"""Text-to-speech backends: the first registered backend that speaks a language and is ``available()`` wins, after
+those that do not list it in ``second_choice``."""
 
 from __future__ import annotations
 
@@ -28,6 +29,7 @@ class TtsBackend(abc.ABC):
     name: str = "?"
     label: str = "?"
     languages: frozenset[str] = frozenset()
+    second_choice: frozenset[str] = frozenset()  # Auto takes another installed model for these first
     designs: bool = False
     marks: frozenset[str] = frozenset(marks.SPEEDS)
     ran_short = False  # ran out of memory: Auto tries the other models first until it is named again
@@ -93,6 +95,7 @@ def selectable() -> list[TtsBackend]:
 def for_language(lang: str, skip: tuple[str, ...] = ()) -> TtsBackend | None:
     lang = (lang or "").lower()
     found = [b for b in all_backends() if b.name not in skip and lang in b.languages and b.available()]
+    found.sort(key=lambda b: lang in b.second_choice)
     return next((b for b in found if not b.ran_short), found[0] if found else None)
 
 
