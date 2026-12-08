@@ -81,15 +81,22 @@ def test_an_unknown_or_missing_model(tmp_path):
     assert e.value.code == "not_ready"
 
 
-def test_auto_keeps_omnivoice_and_adds_the_languages_it_lacks(tmp_path):
-    assert "he" not in backends.languages()
-    with pytest.raises(EngineError):
-        tts.speech_language({"language": "he"})
+def test_auto_keeps_omnivoice_but_takes_voxcpm2_where_it_speaks_more_clearly(tmp_path):
+    assert tts.speech_language({"language": "he"})[1].name == "omnivoice"
     probe(install(tmp_path, "voxcpm", "chatterbox"))
     assert tts.speech_language({"language": "en"})[1].name == "omnivoice"
-    assert tts.speech_language({"language": "he"})[1] is clone.VOXCPM
-    assert "he" in backends.languages()
+    assert tts.speech_language({"language": "ms"})[1].name == "omnivoice"
+    for lang in ("he", "km", "lo", "my"):
+        assert tts.speech_language({"language": lang})[1] is clone.VOXCPM
+    assert tts.speech_language({"language": "he", "model": "omnivoice"})[1].name == "omnivoice"
     assert [b.name for b in backends.selectable()][-2:] == ["voxcpm", "chatterbox"]
+
+
+def test_omnivoice_calls_tagalog_by_its_own_code():
+    from mimvox_engine.backends import omnivoice
+
+    assert omnivoice.LANGS["tl"] == "fil"
+    assert omnivoice.SECOND_CHOICE.issubset(omnivoice.OMNIVOICE.languages)
 
 
 def test_setup_installs_what_the_engine_looks_for():

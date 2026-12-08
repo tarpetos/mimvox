@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+* **OmniVoice speaks six more languages:** Hebrew, Malay, Tagalog, Khmer, Lao and Burmese, so they work without
+  VoxCPM2 or Chatterbox. When VoxCPM2 is installed, Auto and Design still pick it for Hebrew, Khmer, Lao and Burmese,
+  where it speaks more clearly.
 * **The release notes follow a language switch too:** the Updates window showed the notes in the language the app
   started in until a restart. Player titles, recording notes, setup and training messages and the API port error now
   change at once as well.
