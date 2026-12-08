@@ -7,6 +7,10 @@
 * **Install location on Windows:** a data folder whose path is too long for Windows (over 80 characters, with long
   paths off) is refused at once with a plain sentence, instead of setup failing halfway; quotes around a pasted
   location are dropped, and the app starts its engine from a folder with `;` in its path.
+* **Intel GPUs, new and not tested on real hardware yet:** Intel Arc cards and Core Ultra processors with Arc graphics
+  run Mimvox on the GPU on Windows and Linux. If you have one, please tell how it went in
+  [#233](https://github.com/tarpetos/mimvox/issues/233).
+* **Setup takes `--backend cuda|rocm|xpu|cpu`** for a card it does not find by itself.
 
 ## 0.10.4
 
