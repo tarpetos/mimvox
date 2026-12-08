@@ -37,7 +37,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          n=$(gh api --paginate "repos/${{ github.repository }}/releases" \
+          n=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
             --jq '.[] | select(.draft | not) | .assets[] | select(.name | test("[.](json|txt|sig)$|[.]app[.]tar[.]gz$") | not) | .download_count' \
             | awk '{ s += $1 } END { print s + 0 }')
           message=$(awk -v n="$n" 'BEGIN { if (n < 1000) print n; else { m = sprintf("%.1fk", int(n / 100) / 10); sub(/\.0k$/, "k", m); print m } }')
