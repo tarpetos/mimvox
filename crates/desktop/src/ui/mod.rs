@@ -13,6 +13,9 @@ pub mod history;
 pub mod lang;
 #[cfg(test)]
 mod language_tests;
+/// Rendering every scene starves a test that counts frames on a 4-core CI runner.
+#[cfg(test)]
+pub(crate) static CPU_HEAVY: std::sync::RwLock<()> = std::sync::RwLock::new(());
 pub mod marks;
 pub mod modules;
 pub mod onboarding;

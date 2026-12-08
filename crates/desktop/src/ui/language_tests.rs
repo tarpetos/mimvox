@@ -22,6 +22,7 @@ fn texts(state: AppState) -> Vec<String> {
 /// from the start has no such text.
 #[test]
 fn switching_the_language_leaves_no_text_in_the_old_one() {
+    let _heavy = super::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
     let render = |lang: Lang, apply: fn(&mut AppState)| {
         i18n::set_for_thread(lang);
         let mut s = AppState::default();
