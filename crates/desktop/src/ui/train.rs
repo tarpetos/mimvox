@@ -550,6 +550,15 @@ fn fmt_dur(secs: f32) -> String {
     }
 }
 
+/// The CUDA estimate stands for every graphics card: nothing was measured on ROCm or XPU yet.
+fn estimate(backend: Option<&str>, epochs: u32) -> String {
+    match backend {
+        Some("mps") => t("train.estimate_mps"),
+        Some("cpu") => t("train.estimate_cpu"),
+        _ => tf("train.estimate_cuda", &[("time", &fmt_dur(epochs as f32 * SECONDS_PER_EPOCH_CUDA))]),
+    }
+}
+
 fn level_label(level: &str) -> (String, Tone) {
     match level {
         "great" => (t("train.level_great"), Tone::Success),
@@ -694,12 +703,7 @@ fn setup_view(s: &AppState, p: &Palette) -> El {
     out = out.child(epochs_card(s, p));
 
     let epochs = if tr.manual { tr.epochs } else { sum.map_or(tr.epochs, |x| x.recommended_epochs.max(1)) };
-    let est = match crate::ui::onboarding::backend(s) {
-        Some("cuda") => tf("train.estimate_cuda", &[("time", &fmt_dur(epochs as f32 * SECONDS_PER_EPOCH_CUDA))]),
-        Some("mps") => t("train.estimate_mps"),
-        Some("cpu") => t("train.estimate_cpu"),
-        _ => tf("train.estimate_cuda", &[("time", &fmt_dur(epochs as f32 * SECONDS_PER_EPOCH_CUDA))]),
-    };
+    let est = estimate(crate::ui::onboarding::backend(s), epochs);
     let book = s.book.running() || super::book::finding_speakers(s);
     out.child(
         col()
@@ -1294,4 +1298,19 @@ pub fn scenes() -> &'static [super::Scene] {
         ("train-done", scene_done),
         ("train-error", scene_error),
     ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::estimate;
+
+    #[test]
+    fn every_graphics_card_gets_the_cuda_estimate() {
+        let cuda = estimate(Some("cuda"), 300);
+        assert_eq!(estimate(Some("rocm"), 300), cuda);
+        assert_eq!(estimate(Some("xpu"), 300), cuda);
+        assert_eq!(estimate(None, 300), cuda);
+        assert_ne!(estimate(Some("cpu"), 300), cuda);
+        assert_ne!(estimate(Some("mps"), 300), cuda);
+    }
 }
