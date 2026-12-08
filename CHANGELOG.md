@@ -3,8 +3,8 @@
 ## Unreleased
 
 * **Intel GPUs, new and not tested on real hardware yet:** Intel Arc cards and Core Ultra processors with Arc graphics
-  run Mimvox on the GPU on Windows and Linux. If you have one, please tell how it went in
-  [#233](https://github.com/tarpetos/mimvox/issues/233).
+  run speech and Edit on the GPU on Windows and Linux; voice training (RVC) stays on the processor for now.
+  If you have one, please tell how it went in [#233](https://github.com/tarpetos/mimvox/issues/233).
 * **Setup takes `--backend cuda|rocm|xpu|cpu`** for a card it does not find by itself.
 * **OmniVoice speaks six more languages:** Hebrew, Malay, Tagalog, Khmer, Lao and Burmese, so they work without
   VoxCPM2 or Chatterbox. When VoxCPM2 is installed, Auto and Design still pick it for Hebrew, Khmer, Lao and Burmese,

@@ -152,7 +152,7 @@ CMU ARCTIC 录音的版权为 Copyright (c) 2003 Carnegie Mellon University；�
 | --- | --- |
 | **显卡** | **建议使用 8 GB 或以上显存的 NVIDIA 显卡**（Windows 和 Linux）。本项目在配备 12 GB 显存的 RTX 4070 上开发和测量。各模型的占用见[平台与硬件](#平台与硬件)。 |
 | **AMD 显卡** | **仅限 Linux，新增功能，测试较少。** 需要 PyTorch 的 ROCm 版本所支持的 Radeon 显卡（RDNA2 或更新是稳妥的选择），显存 8 GB 或以上。安装程序会识别它并安装 ROCm 版 PyTorch；无需另外安装 ROCm。你的用户需要有 `/dev/kfd` 的访问权限（`render` 和 `video` 用户组）。已在 RX 9070 XT 上测试。在 Windows 上使用 AMD 显卡时，计算由 CPU 完成。 |
-| **Intel 显卡** | **新增功能，尚未在真实硬件上测试。** Intel Arc 显卡（A 或 B 系列）或带 Arc 显卡的 Core Ultra 处理器，Windows 或 Linux 均可。安装程序会识别它并安装 XPU 版 PyTorch。请保持 Intel 显卡驱动为最新版本；在 Linux 上，如果缺少 Level Zero 软件包，安装程序会给出需要安装的软件包名称。 |
+| **Intel 显卡** | **新增功能，尚未在真实硬件上测试。** Intel Arc 显卡（A 或 B 系列）或带 Arc 显卡的 Core Ultra 处理器，Windows 或 Linux 均可。安装程序会识别它并安装 XPU 版 PyTorch。请保持 Intel 显卡驱动为最新版本；在 Linux 上，如果缺少 Level Zero 软件包，安装程序会给出需要安装的软件包名称。 RVC（声音训练和训练好的声音）目前在处理器上运行，因此训练需要很多小时。 |
 | **macOS** | Apple Silicon，通过 MPS 运行，已在搭载 M5 Pro 的 MacBook Pro 上验证。不支持 Intel 芯片的 Mac。 |
 | **仅处理器** | 能用，但很慢：一个短句约需 1-4 分钟。OmniVoice 约需 12 GB 内存，VoxCPM2 约需 16 GB（仅供参考，见上表）；8 GB 内存时可以用 Chatterbox 朗读（见[平台与硬件](#平台与硬件)）。 |
 | **磁盘空间** | 运行环境约需 **30 GB**（语音引擎含 Whisper 约 9.3 GB，OmniVoice 约 3.3 GB，Applio/RVC 约 12 GB：两个各自带有 PyTorch 的 Python 环境；另外还有用于编辑的 Whisper 和翻译模型约 4.5 GB、去除音乐的模型约 0.3 GB，以及为未训练声音提供母语口音的零样本声音转换器约 2 GB，`--no-zero-shot-vc` 可以不装它），每个声音另需约 0.1 GB。有 NVIDIA 或 AMD 显卡时，安装程序还会为编辑添加更好的翻译模型（NLLB-200 1.3B，下载 5.5 GB，保存后占 2.7 GB；`--better-translation no` 可以不装它），总计约 **33 GB**。声音克隆模型有 OmniVoice、VoxCPM2（6 GB）和 Chatterbox（4.3 GB）；至少安装一个，另外两个可选。安装程序会询问安装位置（默认：本地应用数据文件夹），显示剩余空间，低于 34 GB 时拒绝安装（使用更好的翻译模型时为 40 GB，因为转换期间还要容纳下载的文件），除非加上 `--force`；`setup --move-to <dir>` 可以移动现有的安装。旧安装中的 `runtime/index-tts`（IndexTTS，约 19 GB）已不再使用：安装程序会提示删除它（`--remove-indextts`）。 |
