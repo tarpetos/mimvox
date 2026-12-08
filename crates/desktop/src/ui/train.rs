@@ -703,7 +703,7 @@ fn setup_view(s: &AppState, p: &Palette) -> El {
     out = out.child(epochs_card(s, p));
 
     let epochs = if tr.manual { tr.epochs } else { sum.map_or(tr.epochs, |x| x.recommended_epochs.max(1)) };
-    let est = estimate(crate::ui::onboarding::backend(s), epochs);
+    let est = estimate(crate::ui::onboarding::training_backend(s), epochs);
     let book = s.book.running() || super::book::finding_speakers(s);
     out.child(
         col()
@@ -1160,6 +1160,7 @@ fn base(s: &mut AppState) {
         vram_gb: Some(12.0),
         version: None,
         vendor: None,
+        cpu_fallback: Vec::new(),
     });
 }
 
