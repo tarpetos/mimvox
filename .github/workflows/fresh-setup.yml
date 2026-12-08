@@ -21,9 +21,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: Linux, os: ubuntu-latest }
-          - { name: Windows, os: windows-latest }
-          - { name: macOS, os: macos-latest }
+          - { name: Linux, os: ubuntu-latest, backend: cpu }
+          - { name: Windows, os: windows-latest, backend: cpu }
+          - { name: macOS, os: macos-latest, backend: cpu }
+          - { name: Windows XPU, os: windows-latest, backend: xpu }
+          - { name: Linux XPU, os: ubuntu-latest, backend: xpu }
     defaults:
       run:
         shell: bash
@@ -50,8 +52,8 @@ jobs:
             macOS) export HOME="$profile"; location="$profile/Library/Application Support/mimvox/location.toml" ;;
             Windows) export LOCALAPPDATA="$profile"; location="$profile/mimvox/location.toml" ;;
           esac
-          uv run --no-project --python 3.12 python tools/setup/setup.py --data-dir "$RUNNER_TEMP/data dir" --cpu --yes \
-            --skip-toolchain --skip-models --force \
+          uv run --no-project --python 3.12 python tools/setup/setup.py --data-dir "$RUNNER_TEMP/data dir" --yes \
+            --backend ${{ matrix.backend }} --skip-toolchain --skip-models --force \
             --components speech,omnivoice,training,translation,native_accent,music_removal,ukrainian,voxcpm,chatterbox,cast
           if [[ ! -f "$location" ]]; then echo "::error::setup wrote no $location"; exit 1; fi
 
@@ -67,7 +69,12 @@ jobs:
           }
           status=0
           check() {
-            local py="$runtime/$1/.venv/$python" unlocked
+            local py="$runtime/$1/.venv/$python" unlocked build=${{ matrix.backend }}
+            if [[ "$build:$1" == xpu:applio ]]; then build=cpu; fi
+            if [[ "$RUNNER_OS" != macOS ]] && ! "$py" -c "import sys, torch; sys.exit('+$build' not in torch.__version__)"; then
+              echo "::error::$1 does not have the $build build of torch"
+              status=1
+            fi
             unlocked=$(comm -23 <(uv pip freeze --python "$py" | pins) <(pins < "tools/setup/locks/$1.txt"))
             if [[ -n "$unlocked" ]]; then
               echo "::error::$1 has packages that are not in tools/setup/locks/$1.txt:"
