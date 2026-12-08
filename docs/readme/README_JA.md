@@ -41,11 +41,11 @@ Mimvox が動作する環境と、何で計算するかを示します。音声�
 
 | システム | NVIDIA GPU | AMD GPU | Apple GPU | Intel GPU | CPU のみ（Intel または AMD） |
 | --- | --- | --- | --- | --- | --- |
-| **Windows** x64 | **対応**（CUDA、RTX 4070 で開発） | CPU のみ（0.11.0 で対応予定） | 対象外 | CPU のみ（0.11.0 で対応予定） | 対応（低速） |
-| **Linux** x64 | **対応**（CUDA） | **対応**（ROCm、新しく対応、RX 9070 XT でテスト済み） | 対象外 | CPU のみ（0.11.0 で対応予定） | 対応（低速） |
+| **Windows** x64 | **対応**（CUDA、RTX 4070 で開発） | CPU のみ（0.11.0 で対応予定） | 対象外 | **対応**（XPU、新しく対応、実機の GPU では未テスト） | 対応（低速） |
+| **Linux** x64 | **対応**（CUDA） | **対応**（ROCm、新しく対応、RX 9070 XT でテスト済み） | 対象外 | **対応**（XPU、新しく対応、実機の GPU では未テスト） | 対応（低速） |
 | **macOS** Apple Silicon（M1 以降） | 対象外 | 対象外 | **対応**（MPS、M5 Pro 搭載の MacBook Pro で検証済み） | 対象外 | 対象外 |
 
-Windows の AMD カード（[#204](https://github.com/tarpetos/mimvox/issues/204)）と、Windows・Linux の Intel Arc および Core Ultra グラフィックス（[#233](https://github.com/tarpetos/mimvox/issues/233)）の GPU 対応は 0.11.0 で予定しています。これらの GPU をお持ちの方にテストしていただいています。Intel GPU をお持ちの方は [#233](https://github.com/tarpetos/mimvox/issues/233) をご覧ください。
+Intel GPU は 0.11.0 で新しく対応しました。Intel Arc カードと Core Ultra グラフィックスはまだ実機でテストされていません。お持ちの方は、動作の結果を [#233](https://github.com/tarpetos/mimvox/issues/233) でお知らせください。古い Intel グラフィックス（Iris Xe、UHD）では CPU を使います。Windows の AMD カード（[#204](https://github.com/tarpetos/mimvox/issues/204)）の GPU 対応は 0.11.0 で予定しています。
 
 Intel Mac には対応していません。Intel Mac 向けの公式 PyTorch ビルドは 2.2 で終了しており、音声エンジンには 2.11 以降が必要です。ARM64 版の Windows と Linux（Snapdragon 搭載ノート PC、ARM ボード）向けにはビルドしていません。これらの GPU は PyTorch でサポートされていないため、すべてが CPU で実行されることになり、しかも誰も試していません。
 
@@ -152,6 +152,7 @@ CMU ARCTIC の録音は Copyright (c) 2003 Carnegie Mellon University です。�
 | --- | --- |
 | **GPU** | **VRAM 8 GB 以上の NVIDIA GPU を推奨**（Windows と Linux）。12 GB の RTX 4070 で開発・測定しました。各モデルの使用量は[プラットフォームとハードウェア](#プラットフォームとハードウェア)にあります。 |
 | **AMD GPU** | **Linux のみ。新しく対応したもので、テストは十分ではありません。** PyTorch の ROCm ビルドが対応する Radeon カード（RDNA2 以降なら確実です）で、VRAM 8 GB 以上。セットアップがカードを検出し、PyTorch の ROCm ビルドをインストールします。ROCm を別途インストールする必要はありません。ユーザーには `/dev/kfd` へのアクセス権（`render` と `video` グループ）が必要です。RX 9070 XT でテスト済み。AMD GPU を搭載した Windows では CPU を使います。 |
+| **Intel GPU** | **新しく対応したもので、まだ実機ではテストされていません。** Windows または Linux で、Intel Arc カード（A シリーズまたは B シリーズ）、または Arc グラフィックス搭載の Core Ultra プロセッサー。セットアップが GPU を検出し、PyTorch の XPU ビルドをインストールします。Intel グラフィックスドライバーを最新に保ってください。Linux では、Level Zero パッケージがない場合、インストールすべきパッケージ名をセットアップが表示します。 |
 | **macOS** | MPS 経由の Apple Silicon。M5 Pro 搭載の MacBook Pro で検証済み。Intel Mac には対応していません。 |
 | **CPU のみ** | 動作しますが低速です。短い文で約 1-4 分かかります。RAM は OmniVoice で約 12 GB、VoxCPM2 で 16 GB（目安です。表を参照）。8 GB なら Chatterbox で読み上げられます（[プラットフォームとハードウェア](#プラットフォームとハードウェア)を参照）。 |
 | **ディスク容量** | ランタイムに約 **30 GB**（Whisper を含む音声エンジン ~9.3 GB、OmniVoice ~3.3 GB、Applio/RVC ~12 GB：それぞれ独自の PyTorch を持つ 2 つの Python 環境。さらに編集用の Whisper と翻訳モデル ~4.5 GB、音楽除去モデル ~0.3 GB、未学習の声のネイティブアクセント用のゼロショット声質変換器 ~2 GB。`--no-zero-shot-vc` で除外できます）、加えて声 1 つにつき ~0.1 GB。NVIDIA または AMD GPU がある場合、セットアップは編集用のより高品質な翻訳モデル（NLLB-200 1.3B、ダウンロードは 5.5 GB で保存時は 2.7 GB。`--better-translation no` で除外できます）も追加し、合計で約 **33 GB** になります。音声クローンモデルは OmniVoice、VoxCPM2（6 GB）、Chatterbox（4.3 GB）で、少なくとも 1 つがインストールされ、残りの 2 つはオプションです。セットアップはインストール先を尋ね（デフォルト：ローカルのアプリデータフォルダー）、空き容量を表示し、34 GB 未満（より高品質な翻訳モデルを含める場合は 40 GB。変換中にダウンロード分の容量が必要なため）では `--force` を付けない限りインストールを拒否します。`setup --move-to <dir>` で既存のインストールを移動できます。古いインストールの `runtime/index-tts`（IndexTTS、~19 GB）はもう使われません。セットアップが削除を提案します（`--remove-indextts`）。 |
