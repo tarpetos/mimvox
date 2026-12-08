@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+* **Intel GPUs, new and not tested on real hardware yet:** Intel Arc cards and Core Ultra processors with Arc graphics
+  run Mimvox on the GPU on Windows and Linux. If you have one, please tell how it went in
+  [#233](https://github.com/tarpetos/mimvox/issues/233).
+* **Setup takes `--backend cuda|rocm|xpu|cpu`** for a card it does not find by itself.
+
 ## 0.10.2
 
 * **Setup works from folders with spaces:** installing the speech engine and the voice models failed with

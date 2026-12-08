@@ -49,14 +49,14 @@ one; without one they run on the processor, which works but is several times slo
 
 | System | NVIDIA GPU | AMD GPU | Apple GPU | Intel GPU | Processor only (Intel or AMD) |
 | --- | --- | --- | --- | --- | --- |
-| **Windows** x64 | **Yes** (CUDA; developed on an RTX 4070) | Processor only (planned for 0.11.0) | n/a | Processor only (planned for 0.11.0) | Yes, slow |
-| **Linux** x64 | **Yes** (CUDA) | **Yes** (ROCm, new; tested on an RX 9070 XT) | n/a | Processor only (planned for 0.11.0) | Yes, slow |
+| **Windows** x64 | **Yes** (CUDA; developed on an RTX 4070) | Processor only (planned for 0.11.0) | n/a | **Yes** (XPU, new; not tested on a real GPU yet) | Yes, slow |
+| **Linux** x64 | **Yes** (CUDA) | **Yes** (ROCm, new; tested on an RX 9070 XT) | n/a | **Yes** (XPU, new; not tested on a real GPU yet) | Yes, slow |
 | **macOS** Apple Silicon (M1 and later) | n/a | n/a | **Yes** (MPS; validated on a MacBook Pro with M5 Pro) | n/a | n/a |
 
-GPU support for AMD cards on Windows ([#204](https://github.com/tarpetos/mimvox/issues/204)) and for Intel Arc and Core
-Ultra graphics on Windows and Linux ([#233](https://github.com/tarpetos/mimvox/issues/233)) is planned for 0.11.0. It is
-tested by people who own these GPUs: if you have an Intel GPU, see
-[#233](https://github.com/tarpetos/mimvox/issues/233).
+Intel GPUs are new in 0.11.0. Intel Arc cards and Core Ultra graphics have not been tested on real hardware yet: if
+you have one, please tell how it went in [#233](https://github.com/tarpetos/mimvox/issues/233). Older Intel graphics
+(Iris Xe, UHD) use the processor. GPU support for AMD cards on Windows
+([#204](https://github.com/tarpetos/mimvox/issues/204)) is planned for 0.11.0.
 
 Intel Macs are not supported: the official PyTorch builds for them stopped at 2.2, and the speech engine needs 2.11 or
 newer. ARM64 Windows and Linux (Snapdragon laptops, ARM boards) are not built: their GPUs are not supported by
@@ -202,6 +202,7 @@ More: [docs/architecture.md](docs/architecture.md).
 | --- | --- |
 | **GPU** | **NVIDIA GPU with 8 GB of VRAM or more recommended** (Windows and Linux). It was developed and measured on an RTX 4070 with 12 GB. What each model takes is in [Platforms and hardware](#platforms-and-hardware). |
 | **AMD GPU** | **Linux only, new and less tested.** A Radeon card that the ROCm builds of PyTorch support (RDNA2 or newer is the safe choice), with 8 GB of VRAM or more. Setup finds it and installs the ROCm builds of PyTorch; a separate ROCm install is not needed. Your user needs access to `/dev/kfd` (the `render` and `video` groups). Tested on an RX 9070 XT. Windows with an AMD GPU uses the CPU. |
+| **Intel GPU** | **New, not tested on real hardware yet.** An Intel Arc card (A or B series) or a Core Ultra processor with Arc graphics, on Windows or Linux. Setup finds it and installs the XPU builds of PyTorch. Keep the Intel graphics driver up to date; on Linux setup names the Level Zero package to install when it is missing. |
 | **macOS** | Apple Silicon through MPS, validated on a MacBook Pro with M5 Pro. Intel Macs are not supported. |
 | **Processor only** | Works, slowly: a short sentence takes about 1-4 minutes. about 12 GB of RAM for OmniVoice and 16 GB for VoxCPM2 (a guide, see the table); with 8 GB Chatterbox speaks (see [Platforms and hardware](#platforms-and-hardware)). |
 | **Disk space** | About **30 GB** for the runtime (speech engine ~9.3 GB with Whisper, OmniVoice ~3.3 GB, Applio/RVC ~12 GB: two Python environments with their own PyTorch, plus Whisper and the translation model for Edit ~4.5 GB, the music-removal model ~0.3 GB and the zero-shot voice converter for the native accent of untrained voices ~2 GB, `--no-zero-shot-vc` leaves it out), plus ~0.1 GB per voice. With an NVIDIA or AMD GPU setup also adds the better translation model for Edit (NLLB-200 1.3B, a 5.5 GB download kept as 2.7 GB; `--better-translation no` leaves it out), about **33 GB** in all. The voice-cloning models are OmniVoice, VoxCPM2 (6 GB) and Chatterbox (4.3 GB); at least one is installed, the other two are optional. Setup asks where to install (default: the local app data folder), shows the free space and refuses below 34 GB (40 GB with the better translation model, which needs room for the download while it is converted) unless `--force`; `setup --move-to <dir>` moves an existing install. An older install's `runtime/index-tts` (IndexTTS, ~19 GB) is no longer used: setup offers to delete it (`--remove-indextts`). |
