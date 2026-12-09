@@ -42,7 +42,14 @@ fn add_entry(image: &Path, data: &Path) -> std::io::Result<()> {
 }
 
 fn show_icon(image: &Path, data: &Path) {
-    let uri = format!("file://{}", icon_path(data).display());
+    let mut uri = String::from("file://");
+    for b in icon_path(data).as_os_str().as_encoded_bytes() {
+        if b.is_ascii_alphanumeric() || b"/-._~".contains(b) {
+            uri.push(*b as char);
+        } else {
+            uri.push_str(&format!("%{b:02X}"));
+        }
+    }
     let shown = std::process::Command::new("gio").args(["info", "-a", "metadata::custom-icon"]).arg(image).output();
     if shown.is_ok_and(|shown| !String::from_utf8_lossy(&shown.stdout).contains(&uri)) {
         let _ = std::process::Command::new("gio")
@@ -70,6 +77,9 @@ fn desktop_entry(image: &Path) -> String {
     for c in image.to_string_lossy().chars() {
         if matches!(c, '"' | '`' | '$' | '\\') {
             quoted.push('\\');
+        }
+        if c == '%' {
+            quoted.push('%');
         }
         quoted.push(c);
     }
@@ -118,8 +128,8 @@ mod tests {
 
     #[test]
     fn an_exec_path_is_quoted() {
-        let entry = desktop_entry(Path::new("/home/a\"b/$x/Mimvox.AppImage"));
-        assert!(entry.contains("Exec=\"/home/a\\\"b/\\$x/Mimvox.AppImage\"\n"));
+        let entry = desktop_entry(Path::new("/home/a\"b/$x/50%x/Mimvox.AppImage"));
+        assert!(entry.contains("Exec=\"/home/a\\\"b/\\$x/50%%x/Mimvox.AppImage\"\n"));
     }
 
     #[test]

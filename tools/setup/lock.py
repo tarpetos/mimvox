@@ -125,7 +125,7 @@ def compile_for(
             "--python-platform",
             target,
             "-c",
-            constraints,
+            constraints.absolute().as_uri(),
             inputs,
             cwd=cwd,
             env=env,
