@@ -322,6 +322,7 @@
   "speak.open_failed": "It could not be opened.",
   "speak.estimate.one": "{n} word · about {time} of speech",
   "speak.estimate.other": "{n} words · about {time} of speech",
+  "speak.estimate_make": "{time} to make",
   "speak.open_file": "Open text file…",
   "speak.open_file_help": "TXT, Markdown, HTML, EPUB, DOCX, ODT, RTF, FB2, PDF or subtitles. A long text opens in Book mode.",
   "speak.undo": "Undo ({keys})",
@@ -1403,6 +1404,7 @@
   "book.ready_no_m4b": "The book is ready: {len} of audio. The M4B could not be made (it needs ffmpeg with AAC).",
   "book.stopped_error": "The book stopped because of an error. Resume it to try again.",
   "book.len_hours": "{h} h {min} min",
+  "book.len_whole_hours": "{h} h",
   "book.len_minutes": "{min} min",
   "book.len_seconds": "{s} s",
   "book.opening": "Opening…",
@@ -1830,5 +1832,10 @@
   "record.noise_original": "Original",
   "record.noise_removed": "No noise",
   "record.noise_removing": "Removing noise…",
-  "record.noise_not_removed": "The noise could not be removed. The recording stays as it was."
+  "record.noise_not_removed": "The noise could not be removed. The recording stays as it was.",
+  "waitlist.book": "Coming: a one-time licence that reads long books faster, in the cloud. Mimvox itself stays free.",
+  "waitlist.offer": "Coming: a one-time licence that adds extra features. Mimvox itself stays free.",
+  "waitlist.join": "Join the waitlist",
+  "waitlist.hide": "Don't show this again",
+  "speed.about_here": "About {time} on this computer."
 }

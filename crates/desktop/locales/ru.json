@@ -329,6 +329,7 @@
   "speak.estimate.one": "{n} слово · примерно {time} речи",
   "speak.estimate.few": "{n} слова · примерно {time} речи",
   "speak.estimate.many": "{n} слов · примерно {time} речи",
+  "speak.estimate_make": "{time} на создание",
   "speak.open_file": "Открыть текстовый файл…",
   "speak.open_file_help": "TXT, Markdown, HTML, EPUB, DOCX, ODT, RTF, FB2, PDF или субтитры. Длинный текст открывается в режиме «Книга».",
   "speak.undo": "Отменить ({keys})",
@@ -1459,6 +1460,7 @@
   "book.ready_no_m4b": "Книга готова: {len} аудио. Не удалось создать M4B (нужен ffmpeg с AAC).",
   "book.stopped_error": "Книга остановилась из-за ошибки. Продолжите чтение, чтобы попробовать снова.",
   "book.len_hours": "{h} ч {min} мин",
+  "book.len_whole_hours": "{h} ч",
   "book.len_minutes": "{min} мин",
   "book.len_seconds": "{s} с",
   "book.opening": "Открытие…",
@@ -1894,5 +1896,10 @@
   "record.noise_original": "Оригинал",
   "record.noise_removed": "Без шума",
   "record.noise_removing": "Удаляем шум…",
-  "record.noise_not_removed": "Не удалось убрать шум. Запись осталась как была."
+  "record.noise_not_removed": "Не удалось убрать шум. Запись осталась как была.",
+  "waitlist.book": "Скоро: лицензия с разовой оплатой, которая читает длинные книги быстрее, в облаке. Сам Mimvox остаётся бесплатным.",
+  "waitlist.offer": "Скоро: лицензия с разовой оплатой и дополнительными функциями. Сам Mimvox остаётся бесплатным.",
+  "waitlist.join": "Записаться в лист ожидания",
+  "waitlist.hide": "Больше не показывать",
+  "speed.about_here": "Около {time} на этом компьютере."
 }

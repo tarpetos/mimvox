@@ -315,6 +315,7 @@
   "speak.generation_failed": "생성하지 못했습니다. 다시 시도하십시오.",
   "speak.open_failed": "열 수 없습니다.",
   "speak.estimate.other": "{n}단어 · 약 {time} 분량의 음성",
+  "speak.estimate_make": "생성에 {time}",
   "speak.open_file": "텍스트 파일 열기…",
   "speak.open_file_help": "TXT, Markdown, HTML, EPUB, DOCX, ODT, RTF, FB2, PDF 또는 자막. 긴 텍스트는 오디오북 모드에서 열립니다.",
   "speak.undo": "실행 취소({keys})",
@@ -1347,6 +1348,7 @@
   "book.ready_no_m4b": "책이 완성되었습니다: 오디오 {len}. M4B는 만들 수 없었습니다(AAC를 지원하는 ffmpeg가 필요합니다).",
   "book.stopped_error": "오류로 책 읽기가 중지되었습니다. 다시 시도하려면 재개하십시오.",
   "book.len_hours": "{h}시간 {min}분",
+  "book.len_whole_hours": "{h}시간",
   "book.len_minutes": "{min}분",
   "book.len_seconds": "{s}초",
   "book.opening": "여는 중…",
@@ -1766,5 +1768,10 @@
   "record.noise_original": "원본",
   "record.noise_removed": "잡음 제거",
   "record.noise_removing": "소음 제거 중…",
-  "record.noise_not_removed": "잡음을 제거하지 못했습니다. 녹음은 그대로입니다."
+  "record.noise_not_removed": "잡음을 제거하지 못했습니다. 녹음은 그대로입니다.",
+  "waitlist.book": "출시 예정: 긴 책을 클라우드에서 더 빨리 읽어 주는 일회성 결제 라이선스. Mimvox 자체는 계속 무료입니다.",
+  "waitlist.offer": "출시 예정: 추가 기능을 제공하는 일회성 결제 라이선스. Mimvox 자체는 계속 무료입니다.",
+  "waitlist.join": "대기 명단에 등록",
+  "waitlist.hide": "다시 표시하지 않기",
+  "speed.about_here": "이 컴퓨터에서 약 {time} 걸립니다."
 }

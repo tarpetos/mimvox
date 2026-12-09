@@ -600,6 +600,9 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
             if let (Some(id), Some(l)) = (id, ev.data.get("reference_language")) {
                 set_reference_language(s, id, l);
             }
+            if let Some(rtf) = ev.data.get("rtf").and_then(Value::as_f64) {
+                super::book::note_test(s, rtf as f32);
+            }
         }
         EngineMsg::Event(ev) if ev.event == "train.done" => reset_warm(s),
         EngineMsg::Exited { code, stderr_tail } => {
@@ -646,6 +649,9 @@ fn ensure_warm(s: &mut AppState) -> bool {
     if let Some(v) = super::speak::warm_accent(s) {
         params["accent"] = json!("native-us");
         params["native_voice"] = json!(v.as_str());
+    }
+    if super::book::wants_test(s) {
+        params["speed"] = json!(true);
     }
     s.shell.warm_req = request(s, "voices.warm", params);
     if s.shell.warm_req.is_some() {

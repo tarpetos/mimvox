@@ -322,6 +322,7 @@
   "speak.open_failed": "इसे खोला नहीं जा सका।",
   "speak.estimate.one": "{n} शब्द · लगभग {time} की स्पीच",
   "speak.estimate.other": "{n} शब्द · लगभग {time} की स्पीच",
+  "speak.estimate_make": "बनने में {time}",
   "speak.open_file": "टेक्स्ट फ़ाइल खोलें…",
   "speak.open_file_help": "TXT, Markdown, HTML, EPUB, DOCX, ODT, RTF, FB2, PDF या सबटाइटल। लंबा टेक्स्ट ऑडियोबुक मोड में खुलता है।",
   "speak.undo": "पूर्ववत करें ({keys})",
@@ -1403,6 +1404,7 @@
   "book.ready_no_m4b": "किताब तैयार है: {len} ऑडियो। M4B नहीं बन सकी (इसके लिए AAC वाला ffmpeg चाहिए)।",
   "book.stopped_error": "किताब एक गड़बड़ी की वजह से रुक गई। दोबारा कोशिश करने के लिए उसे फिर शुरू करें।",
   "book.len_hours": "{h} घं {min} मि",
+  "book.len_whole_hours": "{h} घं",
   "book.len_minutes": "{min} मि",
   "book.len_seconds": "{s} से",
   "book.opening": "खुल रही है…",
@@ -1830,5 +1832,10 @@
   "record.noise_original": "मूल",
   "record.noise_removed": "बिना शोर",
   "record.noise_removing": "शोर हटाया जा रहा है…",
-  "record.noise_not_removed": "शोर हटाया नहीं जा सका। रिकॉर्डिंग पहले जैसी ही है।"
+  "record.noise_not_removed": "शोर हटाया नहीं जा सका। रिकॉर्डिंग पहले जैसी ही है।",
+  "waitlist.book": "जल्द आ रहा है: एक बार के भुगतान वाला लाइसेंस, जो लंबी किताबें क्लाउड में ज़्यादा तेज़ी से पढ़ता है। Mimvox मुफ़्त ही रहेगा।",
+  "waitlist.offer": "जल्द आ रहा है: एक बार के भुगतान वाला लाइसेंस, अतिरिक्त सुविधाओं के साथ। Mimvox मुफ़्त ही रहेगा।",
+  "waitlist.join": "प्रतीक्षा सूची में शामिल हों",
+  "waitlist.hide": "इसे फिर न दिखाएँ",
+  "speed.about_here": "इस कंप्यूटर पर लगभग {time}।"
 }

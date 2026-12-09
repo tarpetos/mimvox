@@ -605,6 +605,31 @@ fn source_is_video(r: &RedubState) -> bool {
     f.path.extension().and_then(|e| e.to_str()).is_some_and(|e| VIDEO_EXTS.iter().any(|x| x.eq_ignore_ascii_case(e)))
 }
 
+/// From the last results of this kind: their work time for a second of the source, taken at the median.
+fn make_estimate(s: &AppState) -> Option<String> {
+    let total = source_duration(s);
+    let mut rates: Vec<f32> = s
+        .redub
+        .history
+        .iter()
+        .filter(|r| r.mode == Some(s.redub.mode) && r.duration_s >= 10.0)
+        .filter_map(|r| r.elapsed_s.map(|e| e / r.duration_s))
+        .take(5)
+        .collect();
+    if rates.is_empty() || total <= 0.0 {
+        return None;
+    }
+    rates.sort_by(f32::total_cmp);
+    Some(tf("speed.about_here", &[("time", &super::book::fmt_len(total * rates[rates.len() / 2]))]))
+}
+
+fn with_estimate(s: &AppState, ready: String) -> String {
+    match make_estimate(s) {
+        Some(est) => format!("{ready} {est}"),
+        None => ready,
+    }
+}
+
 fn source_duration(s: &AppState) -> f32 {
     match s.redub.file.as_ref().map(|f| &f.probe) {
         Some(Probe::Ready(p)) => p.duration_s,
@@ -2823,7 +2848,10 @@ fn action_bar(s: &AppState, p: Palette) -> El {
             col().gap(2.0).child(text(t("redub.subtitles_line")).font(ty::LABEL).color(p.text)).child(
                 block
                     .as_ref()
-                    .map_or_else(|| text(t("redub.ready_video")).font(ty::CAPTION).color(p.text_faint), caption)
+                    .map_or_else(
+                        || text(with_estimate(s, t("redub.ready_video"))).font(ty::CAPTION).color(p.text_faint),
+                        caption,
+                    )
                     .wrap(),
             )
         }
@@ -2857,11 +2885,11 @@ fn action_bar(s: &AppState, p: Palette) -> El {
                     None if s.redub.mode == RedubMode::Dub && !s.redub.reviewing => text(if s.redub.review_first {
                         tf("redub.ready_review", &[("lang", &lang_name(&s.redub.to))])
                     } else {
-                        tf("redub.ready_dub", &[("lang", &lang_name(&s.redub.to))])
+                        with_estimate(s, tf("redub.ready_dub", &[("lang", &lang_name(&s.redub.to))]))
                     })
                     .font(ty::CAPTION)
                     .color(p.text_faint),
-                    None => text(t("redub.ready_render")).font(ty::CAPTION).color(p.text_faint),
+                    None => text(with_estimate(s, t("redub.ready_render"))).font(ty::CAPTION).color(p.text_faint),
                 }
                 .wrap(),
             ),

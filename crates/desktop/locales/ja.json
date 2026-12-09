@@ -315,6 +315,7 @@
   "speak.generation_failed": "生成に失敗しました。もう一度お試しください。",
   "speak.open_failed": "開けませんでした。",
   "speak.estimate.other": "{n}語 · 約{time}の音声",
+  "speak.estimate_make": "作成に{time}",
   "speak.open_file": "テキストファイルを開く…",
   "speak.open_file_help": "TXT、Markdown、HTML、EPUB、DOCX、ODT、RTF、FB2、PDF、または字幕。長いテキストはブックモードで開きます。",
   "speak.undo": "取り消す（{keys}）",
@@ -1347,6 +1348,7 @@
   "book.ready_no_m4b": "本ができました：音声{len}。M4Bは作成できませんでした（AAC対応のffmpegが必要です）。",
   "book.stopped_error": "エラーのため本の読み上げが停止しました。「再開」でもう一度お試しください。",
   "book.len_hours": "{h}時間{min}分",
+  "book.len_whole_hours": "{h}時間",
   "book.len_minutes": "{min}分",
   "book.len_seconds": "{s}秒",
   "book.opening": "開いています…",
@@ -1766,5 +1768,10 @@
   "record.noise_original": "元の録音",
   "record.noise_removed": "ノイズなし",
   "record.noise_removing": "ノイズを除去中…",
-  "record.noise_not_removed": "ノイズを除去できませんでした。録音は元のままです。"
+  "record.noise_not_removed": "ノイズを除去できませんでした。録音は元のままです。",
+  "waitlist.book": "近日公開：長い本をクラウドでより速く読み上げる買い切りライセンス。Mimvox本体は無料のままです。",
+  "waitlist.offer": "近日公開：追加機能を使える買い切りライセンス。Mimvox本体は無料のままです。",
+  "waitlist.join": "ウェイトリストに登録",
+  "waitlist.hide": "今後表示しない",
+  "speed.about_here": "このコンピューターで約{time}。"
 }

@@ -315,6 +315,7 @@
   "speak.generation_failed": "生成失败。请重试。",
   "speak.open_failed": "无法打开。",
   "speak.estimate.other": "{n} 个词 · 约 {time} 的语音",
+  "speak.estimate_make": "制作约需 {time}",
   "speak.open_file": "打开文本文件…",
   "speak.open_file_help": "TXT、Markdown、HTML、EPUB、DOCX、ODT、RTF、FB2、PDF 或字幕。长文本会在有声书模式中打开。",
   "speak.undo": "撤销（{keys}）",
@@ -1347,6 +1348,7 @@
   "book.ready_no_m4b": "这本书已完成：音频时长 {len}。无法制作 M4B（需要支持 AAC 的 ffmpeg）。",
   "book.stopped_error": "这本书因出错而停止。按“继续”可重试。",
   "book.len_hours": "{h}小时{min}分",
+  "book.len_whole_hours": "{h}小时",
   "book.len_minutes": "{min}分钟",
   "book.len_seconds": "{s}秒",
   "book.opening": "正在打开…",
@@ -1766,5 +1768,10 @@
   "record.noise_original": "原始录音",
   "record.noise_removed": "去除噪音",
   "record.noise_removing": "正在去除噪声…",
-  "record.noise_not_removed": "无法去除噪音。录音保持原样。"
+  "record.noise_not_removed": "无法去除噪音。录音保持原样。",
+  "waitlist.book": "即将推出：一次性付费的许可证，在云端更快地朗读长篇书籍。Mimvox 本身仍然免费。",
+  "waitlist.offer": "即将推出：一次性付费的许可证，解锁更多功能。Mimvox 本身仍然免费。",
+  "waitlist.join": "加入候补名单",
+  "waitlist.hide": "不再显示",
+  "speed.about_here": "在这台电脑上约需 {time}。"
 }

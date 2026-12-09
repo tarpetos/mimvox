@@ -322,6 +322,7 @@
   "speak.open_failed": "Açılamadı.",
   "speak.estimate.one": "{n} sözcük · yaklaşık {time} konuşma",
   "speak.estimate.other": "{n} sözcük · yaklaşık {time} konuşma",
+  "speak.estimate_make": "oluşturma {time}",
   "speak.open_file": "Metin dosyası aç…",
   "speak.open_file_help": "TXT, Markdown, HTML, EPUB, DOCX, ODT, RTF, FB2, PDF veya altyazı. Uzun bir metin Kitap modunda açılır.",
   "speak.undo": "Geri al ({keys})",
@@ -1403,6 +1404,7 @@
   "book.ready_no_m4b": "Kitap hazır: {len} ses. M4B oluşturulamadı (AAC destekli ffmpeg gerekir).",
   "book.stopped_error": "Kitap bir hata nedeniyle durdu. Tekrar denemek için sürdürün.",
   "book.len_hours": "{h} sa {min} dk",
+  "book.len_whole_hours": "{h} sa",
   "book.len_minutes": "{min} dk",
   "book.len_seconds": "{s} sn",
   "book.opening": "Açılıyor…",
@@ -1830,5 +1832,10 @@
   "record.noise_original": "Orijinal",
   "record.noise_removed": "Gürültüsüz",
   "record.noise_removing": "Gürültü gideriliyor…",
-  "record.noise_not_removed": "Gürültü temizlenemedi. Kayıt olduğu gibi kaldı."
+  "record.noise_not_removed": "Gürültü temizlenemedi. Kayıt olduğu gibi kaldı.",
+  "waitlist.book": "Yakında: uzun kitapları bulutta daha hızlı okuyan tek seferlik bir lisans. Mimvox'un kendisi ücretsiz kalıyor.",
+  "waitlist.offer": "Yakında: ek özellikler sunan tek seferlik bir lisans. Mimvox'un kendisi ücretsiz kalıyor.",
+  "waitlist.join": "Bekleme listesine katıl",
+  "waitlist.hide": "Bir daha gösterme",
+  "speed.about_here": "Bu bilgisayarda yaklaşık {time}."
 }
