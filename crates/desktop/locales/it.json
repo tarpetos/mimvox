@@ -322,6 +322,7 @@
   "speak.open_failed": "Non è stato possibile aprirlo.",
   "speak.estimate.one": "{n} parola · circa {time} di parlato",
   "speak.estimate.other": "{n} parole · circa {time} di parlato",
+  "speak.estimate_make": "{time} di lavoro",
   "speak.open_file": "Apri file di testo…",
   "speak.open_file_help": "TXT, Markdown, HTML, EPUB, DOCX, ODT, RTF, FB2, PDF o sottotitoli. Un testo lungo si apre nella modalità Libro.",
   "speak.undo": "Annulla ({keys})",
@@ -1403,6 +1404,7 @@
   "book.ready_no_m4b": "Il libro è pronto: {len} di audio. Impossibile creare l'M4B (serve ffmpeg con AAC).",
   "book.stopped_error": "Il libro si è fermato per un errore. Riprendilo per riprovare.",
   "book.len_hours": "{h} h {min} min",
+  "book.len_whole_hours": "{h} h",
   "book.len_minutes": "{min} min",
   "book.len_seconds": "{s} s",
   "book.opening": "Apertura…",
@@ -1830,5 +1832,10 @@
   "record.noise_original": "Originale",
   "record.noise_removed": "Senza rumore",
   "record.noise_removing": "Rimozione del rumore…",
-  "record.noise_not_removed": "Non è stato possibile rimuovere il rumore. La registrazione resta com'era."
+  "record.noise_not_removed": "Non è stato possibile rimuovere il rumore. La registrazione resta com'era.",
+  "waitlist.book": "In arrivo: una licenza a pagamento unico che legge i libri lunghi più in fretta, nel cloud. Mimvox resta gratuito.",
+  "waitlist.offer": "In arrivo: una licenza a pagamento unico con funzioni aggiuntive. Mimvox resta gratuito.",
+  "waitlist.join": "Iscriviti alla lista d'attesa",
+  "waitlist.hide": "Non mostrare più",
+  "speed.about_here": "Circa {time} su questo computer."
 }

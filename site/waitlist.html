@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimvox licence: join the waitlist</title>
+<meta name="description" content="Mimvox stays free. A one-time licence that adds extra features is planned. Say you want it with one click.">
+<link rel="icon" href="icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/waitlist">
+<style>
+:root{--bg:#081426;--panel:#0e2038;--rim:#1d3654;--ink:#eaf2fb;--dim:#9db2c9;--accent:#3f9be0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:48px 20px 80px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h2{font-size:22px;margin:0 0 10px}
+p{margin:0 0 12px}
+.lede{color:var(--dim);font-size:19px;max-width:60ch}
+.card{margin:32px 0;background:var(--panel);border:1px solid var(--rim);border-radius:14px;padding:22px}
+.card ul{margin:0;padding-left:1.1em}.card li{margin-bottom:8px}
+.plain{border-left:3px solid var(--accent);padding:4px 0 4px 16px;margin:28px 0;color:var(--dim)}
+iframe{display:block;width:100%;max-width:520px;height:190px;border:0;border-radius:14px;background:#fff}
+small{color:var(--dim)}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <h1>A Mimvox licence: pay once, keep the extras for good</h1>
+  <p class="lede">Mimvox stays free, and nothing is taken out of the free app. A paid licence is planned that adds features on top. It is not built yet. Press the button to say you want it; an email is optional.</p>
+
+  <section class="card">
+    <h2>What the licence would add</h2>
+    <ul>
+      <li>One payment, no subscription, and the features stay unlocked.</li>
+      <li>The right to sell what you make, with the models whose licences allow it.</li>
+      <li>Tools for volume: a queue for many books or files, one cast of voices across a series, a check that finds misread sentences.</li>
+      <li>Export ready for audiobook stores.</li>
+      <li>Faster processing in the cloud, for long books and training.</li>
+    </ul>
+  </section>
+
+  <p class="plain">This list is a plan and may change.</p>
+
+  <h2>I want this</h2>
+  <iframe id="form" title="Waitlist form" data-form="YjQyjd"></iframe>
+  <p><small>An email is optional. If you leave one, it is used for one message only: to tell you when the licence opens.</small></p>
+</main>
+<script>
+{
+  const frame = document.getElementById('form');
+  const from = new URLSearchParams(location.search).get('from') || 'site';
+  const tag = /^[a-z]{1,12}$/.test(from) ? from : 'site';
+  frame.src = 'https://tally.so/embed/' + frame.dataset.form + '?hideTitle=1&from=' + tag;
+}
+</script>
+</body>
+</html>

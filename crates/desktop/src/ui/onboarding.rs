@@ -623,7 +623,11 @@ fn engine_card(p: &Palette, s: &AppState) -> El {
         rows = rows.child(kv(p, &t("onboarding.backend"), backend));
         card = card.child(rows);
         match d.backend.as_deref() {
-            Some("cpu") => card = card.child(kit::notice(p, Tone::Warning, &t("onboarding.no_gpu"))),
+            Some("cpu") => {
+                card = card
+                    .child(kit::notice(p, Tone::Warning, &t("onboarding.no_gpu")))
+                    .children(super::waitlist::teaser(s, *p, "setup", t("waitlist.offer")));
+            }
             Some("mps") => card = card.child(kit::notice(p, Tone::Warning, &t("onboarding.mps"))),
             _ => {
                 if d.vram_gb.is_some_and(|v| v < 6.0) {

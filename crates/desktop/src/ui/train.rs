@@ -108,6 +108,8 @@ pub struct TrainState {
     pub pct: f32,
     pub eta_s: Option<f32>,
     pub elapsed_s: f32,
+    /// Seconds an epoch took in the last full training on this computer.
+    epoch_s: Option<f32>,
     started: Option<Instant>,
     pub confirm_cancel: bool,
     pub pausing: bool,
@@ -139,6 +141,10 @@ impl Default for TrainState {
             pct: 0.0,
             eta_s: None,
             elapsed_s: 0.0,
+            epoch_s: super::onboarding::setting("train_epoch_s")
+                .and_then(|v| v.as_f64())
+                .map(|v| v as f32)
+                .filter(|v| *v > 0.0),
             started: None,
             confirm_cancel: false,
             pausing: false,
@@ -490,7 +496,12 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
                         tr.elapsed_s = st.elapsed().as_secs_f32();
                     }
                     tr.pct = 100.0;
-                    tr.phase = Phase::Done { epochs, elapsed_s: elapsed.unwrap_or(tr.elapsed_s) };
+                    let elapsed_s = elapsed.unwrap_or(tr.elapsed_s);
+                    if !tr.resuming && epochs > 0 && elapsed_s > 0.0 {
+                        tr.epoch_s = Some(elapsed_s / epochs as f32);
+                        super::onboarding::save_setting("train_epoch_s", json!((elapsed_s / epochs as f32).round()));
+                    }
+                    tr.phase = Phase::Done { epochs, elapsed_s };
                     tr.job = None;
                     tr.note = None;
                     tr.pausing = false;
@@ -694,12 +705,18 @@ fn setup_view(s: &AppState, p: &Palette) -> El {
     out = out.child(epochs_card(s, p));
 
     let epochs = if tr.manual { tr.epochs } else { sum.map_or(tr.epochs, |x| x.recommended_epochs.max(1)) };
-    let est = match crate::ui::onboarding::backend(s) {
-        Some("cuda") => tf("train.estimate_cuda", &[("time", &fmt_dur(epochs as f32 * SECONDS_PER_EPOCH_CUDA))]),
-        Some("mps") => t("train.estimate_mps"),
-        Some("cpu") => t("train.estimate_cpu"),
-        _ => tf("train.estimate_cuda", &[("time", &fmt_dur(epochs as f32 * SECONDS_PER_EPOCH_CUDA))]),
+    let backend = crate::ui::onboarding::backend(s);
+    let (est, est_s) = match (tr.epoch_s, backend) {
+        (Some(e), _) => (tf("speed.about_here", &[("time", &fmt_dur(epochs as f32 * e))]), Some(epochs as f32 * e)),
+        (None, Some("mps")) => (t("train.estimate_mps"), None),
+        (None, Some("cpu")) => (t("train.estimate_cpu"), None),
+        (None, _) => {
+            let secs = epochs as f32 * SECONDS_PER_EPOCH_CUDA;
+            (tf("train.estimate_cuda", &[("time", &fmt_dur(secs))]), Some(secs))
+        }
     };
+    let slow = est_s.map_or(matches!(backend, Some("mps" | "cpu")), |secs| secs > super::waitlist::LONG_JOB_S);
+    let tease = slow.then(|| super::waitlist::teaser(s, *p, "train", t("waitlist.offer"))).flatten();
     let book = s.book.running() || super::book::finding_speakers(s);
     out.child(
         col()
@@ -710,7 +727,8 @@ fn setup_view(s: &AppState, p: &Palette) -> El {
             .child(kit::big_button(p, &t("train.start"), can_train && !book, start))
             .children(book.then(|| text(t("train.book_holds_gpu")).font(ty::CAPTION).color(p.warn)))
             .child(text(est).font(ty::CAPTION).color(p.text_dim))
-            .child(text(t("train.keep_using")).font(ty::CAPTION).color(p.text_faint)),
+            .child(text(t("train.keep_using")).font(ty::CAPTION).color(p.text_faint))
+            .children(tease),
     )
 }
 

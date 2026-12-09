@@ -7163,6 +7163,11 @@
               "female"
             ],
             "default": "auto"
+          },
+          "speed": {
+            "type": "boolean",
+            "description": "Also measure the speed: voice.warm then carries rtf (not on the CPU)",
+            "default": false
           }
         },
         "required": [
@@ -7478,6 +7483,10 @@
               "null"
             ],
             "description": "Detected language of reference.wav (ok true)"
+          },
+          "rtf": {
+            "type": "number",
+            "description": "Seconds of work for a second of speech (ok true, speed asked for)"
           },
           "message": {
             "type": "string",

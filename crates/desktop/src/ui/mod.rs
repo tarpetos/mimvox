@@ -32,6 +32,7 @@ pub mod settings;
 pub mod setuprun;
 pub mod shell;
 pub mod speak;
+pub mod speed;
 pub mod stats;
 pub mod theme;
 pub mod train;
@@ -40,6 +41,7 @@ pub mod update;
 pub mod video;
 pub mod voiceimport;
 pub mod voices;
+pub mod waitlist;
 pub mod winplace;
 
 use crate::state::AppState;

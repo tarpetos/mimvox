@@ -125,7 +125,7 @@ making a voice). Other errors have no `reason`.
 | --- | --- | --- |
 | `ready` | the `hello` result | once, at start |
 | `models` | `{"tts":"ready|loading|paused|missing","rvc":"ready|loading|paused|missing"}` | every time a model state changes (start-up, training hand-over, reload) |
-| `voice.warm` | `{"id","ok":true,"elapsed_s","reference_language"}` or `{"id","ok":false,"message"}` | a `voices.warm` finished (`reference_language`: see [Reference language](#reference-language)) |
+| `voice.warm` | `{"id","ok":true,"elapsed_s","reference_language","rtf"?}` or `{"id","ok":false,"message"}` | a `voices.warm` finished (`reference_language`: see [Reference language](#reference-language)) |
 
 `paused` means the models were unloaded on purpose while a voice trains (the GPU and host RAM are handed to Applio); `tts.generate` and redub answer `not_ready` until both are `ready` again after `train.done`/`train.error`.
 A speech model that did not fit at start is left unloaded and loads with its next request; it says then whether it
@@ -508,6 +508,10 @@ reloaded (the `models` event shows `ready` again after a training), because the 
 only transcribes the clip (the first time) and builds the voice prompt, which the first generation needs anyway: no
 warm-up sentence and no RVC model load, each of which takes minutes there and would hold up a generation sent meanwhile.
 A warm-up that fails ends with `{"ok":false,"message"}`, the message in plain words (e.g. the `no_memory` one).
+`"speed":true` also measures this computer: after the warm-up OmniVoice speaks one fixed text of about 12 s at `best`
+quality, the file is deleted, and `voice.warm` carries `rtf` (seconds of work for a second of speech; no RVC and no
+chunk joins, so a book is somewhat slower). With it a warm voice is warmed again instead of answering `already_warm`.
+Ignored on the CPU, where the text takes minutes, and when OmniVoice is not installed: `rtf` is then absent.
 Errors: `not_found` (voice, or no `reference.wav` yet), `not_ready` (speech model not loaded or handed over to
 training), `no_memory` (the speech model did not fit).
 

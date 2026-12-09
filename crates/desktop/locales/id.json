@@ -315,6 +315,7 @@
   "speak.generation_failed": "Pembuatan gagal. Coba lagi.",
   "speak.open_failed": "Tidak dapat dibuka.",
   "speak.estimate.other": "{n} kata · sekitar {time} ucapan",
+  "speak.estimate_make": "{time} untuk dibuat",
   "speak.open_file": "Buka file teks…",
   "speak.open_file_help": "TXT, Markdown, HTML, EPUB, DOCX, ODT, RTF, FB2, PDF, atau subtitle. Teks panjang dibuka di mode Buku.",
   "speak.undo": "Urungkan ({keys})",
@@ -1347,6 +1348,7 @@
   "book.ready_no_m4b": "Buku sudah siap: {len} audio. M4B tidak dapat dibuat (perlu ffmpeg dengan AAC).",
   "book.stopped_error": "Buku berhenti karena terjadi kesalahan. Lanjutkan untuk mencoba lagi.",
   "book.len_hours": "{h} j {min} mnt",
+  "book.len_whole_hours": "{h} j",
   "book.len_minutes": "{min} mnt",
   "book.len_seconds": "{s} dtk",
   "book.opening": "Membuka…",
@@ -1766,5 +1768,10 @@
   "record.noise_original": "Asli",
   "record.noise_removed": "Tanpa derau",
   "record.noise_removing": "Menghapus derau…",
-  "record.noise_not_removed": "Derau tidak bisa dihapus. Rekaman tetap seperti semula."
+  "record.noise_not_removed": "Derau tidak bisa dihapus. Rekaman tetap seperti semula.",
+  "waitlist.book": "Segera hadir: lisensi sekali bayar yang membacakan buku panjang lebih cepat, di cloud. Mimvox sendiri tetap gratis.",
+  "waitlist.offer": "Segera hadir: lisensi sekali bayar dengan fitur tambahan. Mimvox sendiri tetap gratis.",
+  "waitlist.join": "Gabung daftar tunggu",
+  "waitlist.hide": "Jangan tampilkan lagi",
+  "speed.about_here": "Sekitar {time} di komputer ini."
 }

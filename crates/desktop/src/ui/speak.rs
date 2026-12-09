@@ -513,6 +513,9 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
                     }),
                     created: super::history::now_unix(),
                 };
+                if let Some(e) = take.elapsed_s.filter(|_| done.duration_s >= SPEED_SAMPLE_S && default_model(s)) {
+                    super::book::note_speed(s, e / done.duration_s);
+                }
                 playbar::finish_live(s, Some((&take.play, one_line(&take.text))));
                 s.speak.takes.insert(0, take);
                 s.speak.gen_ = Gen::Idle;
@@ -781,10 +784,28 @@ pub fn replace_text(t: &mut TextEdit, text: &str) {
     t.focused = true;
 }
 
-/// The word count and about how long reading the text takes, at 2.6 words a second.
+const WORDS_PER_S: f32 = 2.6;
+/// A take shorter than this is mostly start-up time: it says little about the speed.
+const SPEED_SAMPLE_S: f32 = 30.0;
+/// Speech shorter than this is made in seconds on any computer that has a measured speed.
+const MAKE_HINT_S: f32 = 60.0;
+
+/// The word count and about how long reading the text takes.
 pub fn speech_estimate(text: &str) -> Option<String> {
     let words = text.split_whitespace().count();
-    (words > 0).then(|| tn("speak.estimate", words as u64, &[("time", &fmt_time((words as f32 / 2.6).round()))]))
+    (words > 0)
+        .then(|| tn("speak.estimate", words as u64, &[("time", &fmt_time((words as f32 / WORDS_PER_S).round()))]))
+}
+
+/// The speed Book measures is OmniVoice's: the other models are several times slower.
+fn default_model(s: &AppState) -> bool {
+    matches!(model_for(s, &language(s)).as_str(), "auto" | "omnivoice") && !exact_ukrainian(s)
+}
+
+fn make_estimate(s: &AppState) -> Option<String> {
+    let speech_s = s.speak.text.text.split_whitespace().count() as f32 / WORDS_PER_S / s.speak.speed.max(0.5);
+    let rate = super::book::make_rate(s).filter(|_| speech_s >= MAKE_HINT_S && default_model(s))?;
+    Some(tf("speak.estimate_make", &[("time", &rate.label(speech_s))]))
 }
 
 fn text_panel(s: &AppState, p: Palette, cx: &mut Cx<AppState>) -> El {
@@ -977,9 +998,10 @@ fn hint_line(s: &AppState, p: Palette, block: Option<&str>) -> El {
             .child(text(t("speak.preparing")).font(ty::CAPTION).color(p.text_dim));
     }
     // Here, not in the head row: the head's buttons left it no room in a window of the default size.
-    let hint = match speech_estimate(&s.speak.text.text) {
-        Some(meta) => format!("{} · {meta}", t("speak.shortcut_hint")),
-        None => t("speak.shortcut_hint"),
+    let hint = match (speech_estimate(&s.speak.text.text), make_estimate(s)) {
+        (Some(meta), Some(make)) => format!("{} · {meta} · {make}", t("speak.shortcut_hint")),
+        (Some(meta), None) => format!("{} · {meta}", t("speak.shortcut_hint")),
+        (None, _) => t("speak.shortcut_hint"),
     };
     text(hint).font(ty::CAPTION).color(p.text_faint)
 }

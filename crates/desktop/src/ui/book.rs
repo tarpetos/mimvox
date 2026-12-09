@@ -170,7 +170,9 @@ pub struct BookState {
     /// Files with a draft kept (and their titles), for Your books.
     drafts: Vec<(PathBuf, String)>,
     /// Generation seconds per audio second this computer has measured, for Best and for Fast.
-    measured_rtf: [Option<f32>; 2],
+    pub(crate) measured_rtf: [Option<f32>; 2],
+    /// From the engine's speed test, at Best quality; used until a real job is measured.
+    tested_rtf: Option<f32>,
     picking: bool,
     importing: Option<(u64, Purpose)>,
     pub draft: Option<Draft>,
@@ -230,6 +232,7 @@ impl Default for BookState {
             shown: false,
             drafts: Vec::new(),
             measured_rtf: [None, None],
+            tested_rtf: None,
             picking: false,
             importing: None,
             draft: None,
@@ -2008,10 +2011,8 @@ fn on_event(s: &mut AppState, name: &str, data: &Value) {
         "book.chapter" if shown => {
             let Ok(ch) = serde_json::from_value::<BookChapterDone>(data.clone()) else { return };
             let totals = serde_json::from_value(data.clone()).unwrap_or_default();
-            if let Some(r) = ch.rtf.filter(|r| *r > 0.0) {
-                let slot = &mut s.book.measured_rtf[usize::from(s.speak.quality == protocol::Quality::Fast)];
-                *slot = Some(slot.map_or(r, |old| old * 0.7 + r * 0.3));
-                s.book.settings_dirty = true;
+            if let Some(r) = ch.rtf {
+                note_speed(s, r);
             }
             let p = s.book.project.as_mut().expect("shown");
             p.totals = totals;
@@ -2266,6 +2267,7 @@ pub fn settle(s: &mut AppState) -> bool {
                 super::onboarding::setting(key).and_then(|v| v.as_f64()).map(|v| v as f32).filter(|v| *v > 0.0)
             };
             s.book.measured_rtf = [rtf("book_rtf_best"), rtf("book_rtf_fast")];
+            s.book.tested_rtf = rtf("speed_test_rtf");
             changed = true;
         } else if s.book.settings_dirty {
             s.book.settings_dirty = false;
@@ -2278,7 +2280,8 @@ pub fn settle(s: &mut AppState) -> bool {
             super::onboarding::save_setting("book_voices", json!(s.book.voices));
             super::onboarding::save_setting("book_second", json!(s.book.second.id()));
             super::onboarding::save_setting("book_cast", json!(s.book.cast_mode.as_str()));
-            for (key, v) in ["book_rtf_best", "book_rtf_fast"].iter().zip(s.book.measured_rtf) {
+            let saved = ["book_rtf_best", "book_rtf_fast", "speed_test_rtf"];
+            for (key, v) in saved.iter().zip(s.book.measured_rtf.into_iter().chain([s.book.tested_rtf])) {
                 if let Some(v) = v {
                     super::onboarding::save_setting(key, json!((v * 1000.0).round() / 1000.0));
                 }
@@ -2289,6 +2292,32 @@ pub fn settle(s: &mut AppState) -> bool {
         }
     }
     changed
+}
+
+pub fn note_speed(s: &mut AppState, rtf: f32) {
+    if rtf <= 0.0 {
+        return;
+    }
+    let slot = &mut s.book.measured_rtf[usize::from(s.speak.quality == protocol::Quality::Fast)];
+    *slot = Some(slot.map_or(rtf, |old| old * 0.7 + rtf * 0.3));
+    s.book.settings_dirty = true;
+}
+
+pub fn wants_test(s: &AppState) -> bool {
+    s.book.tested_rtf.is_none() && s.book.measured_rtf[0].is_none()
+}
+
+pub fn note_test(s: &mut AppState, rtf: f32) {
+    if rtf > 0.0 {
+        s.book.tested_rtf = Some(rtf);
+        s.book.settings_dirty = true;
+    }
+}
+
+pub fn make_rate(s: &AppState) -> Option<super::speed::Rate> {
+    let fast = s.speak.quality == protocol::Quality::Fast;
+    let b = &s.book;
+    super::speed::rate(b.measured_rtf[usize::from(fast)], b.tested_rtf, s.onboarding.device.as_ref(), fast)
 }
 
 /// "3 h 05 min", "12 min", "40 s".
@@ -2411,8 +2440,7 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
     let words: u32 = inc.iter().map(|c| c.words).sum();
     let speed = s.speak.speed.max(0.5);
     let audio = inc.iter().map(|c| c.est_s).sum::<f32>() / speed;
-    let measured = s.book.measured_rtf[usize::from(s.speak.quality == protocol::Quality::Fast)];
-    let make = measured.map(|r| audio * r);
+    let make = make_rate(s);
     let stat = |value: String, what: String| {
         col()
             .grow(1.0)
@@ -2432,9 +2460,13 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
         .child(stat(group(words), tn("book.stat_words", words.into(), &[])))
         .child(stat(format!("~{}", fmt_len(audio)), t("book.stat_audio")))
         .child(match make {
-            Some(m) => stat(format!("~{}", fmt_len(m)), t("book.stat_make")),
+            Some(rate) => stat(rate.label(audio), t("book.stat_make")),
             None => stat(t("book.stat_after_first"), t("book.stat_make_time")),
         });
+    let tease = make
+        .filter(|rate| rate.typical() * audio > super::waitlist::LONG_JOB_S)
+        .and_then(|_| super::waitlist::teaser(s, p, "book", t("waitlist.book")))
+        .map(|line| line.pt(8.0).border_sides([1.0, 0.0, 0.0, 0.0], p.well_rim));
     let totals = col()
         .key("book-totals")
         .w_full()
@@ -2445,7 +2477,8 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
         .fill(p.well)
         .border(1.0, p.well_rim)
         .child(stats)
-        .children(split_line(p, d));
+        .children(split_line(p, d))
+        .children(tease);
     let list = col().key("book-chapter-rows").w_full().gap(2.0).growth(GrowthSpec::default()).virtual_rows(
         d.chapters.len(),
         40.0,

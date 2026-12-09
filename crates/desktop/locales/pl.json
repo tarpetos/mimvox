@@ -329,6 +329,7 @@
   "speak.estimate.one": "{n} słowo · około {time} mowy",
   "speak.estimate.few": "{n} słowa · około {time} mowy",
   "speak.estimate.many": "{n} słów · około {time} mowy",
+  "speak.estimate_make": "{time} na tworzenie",
   "speak.open_file": "Otwórz plik tekstowy…",
   "speak.open_file_help": "TXT, Markdown, HTML, EPUB, DOCX, ODT, RTF, FB2, PDF lub napisy. Długi tekst otwiera się w trybie Książka.",
   "speak.undo": "Cofnij ({keys})",
@@ -1459,6 +1460,7 @@
   "book.ready_no_m4b": "Książka jest gotowa: {len} audio. Nie udało się utworzyć pliku M4B (potrzebny jest ffmpeg z AAC).",
   "book.stopped_error": "Książka zatrzymała się z powodu błędu. Wznów ją, aby spróbować ponownie.",
   "book.len_hours": "{h} h {min} min",
+  "book.len_whole_hours": "{h} h",
   "book.len_minutes": "{min} min",
   "book.len_seconds": "{s} s",
   "book.opening": "Otwieranie…",
@@ -1894,5 +1896,10 @@
   "record.noise_original": "Oryginał",
   "record.noise_removed": "Bez szumu",
   "record.noise_removing": "Usuwanie szumu…",
-  "record.noise_not_removed": "Nie udało się usunąć szumu. Nagranie zostało bez zmian."
+  "record.noise_not_removed": "Nie udało się usunąć szumu. Nagranie zostało bez zmian.",
+  "waitlist.book": "Wkrótce: jednorazowa licencja, która czyta długie książki szybciej, w chmurze. Sam Mimvox pozostaje darmowy.",
+  "waitlist.offer": "Wkrótce: jednorazowa licencja z dodatkowymi funkcjami. Sam Mimvox pozostaje darmowy.",
+  "waitlist.join": "Dołącz do listy oczekujących",
+  "waitlist.hide": "Nie pokazuj więcej",
+  "speed.about_here": "Około {time} na tym komputerze."
 }
