@@ -72,6 +72,8 @@ _REMUX: dict[str, tuple[set[str] | None, set[str] | None]] = {
     "webm": ({"vp8", "vp9", "av1"}, {"opus", "vorbis"}),
 }
 _FASTSTART = {"mp4", "mov"}
+# A photo is read as one file: the image2 reader otherwise takes %d anywhere in its path for a frame number.
+PHOTO_INPUT = ["-f", "image2", "-pattern_type", "none"]
 _STILL = ["-r", "1000", "-f", "yuv4mpegpipe"]  # the concat demuxer times a still in its rate: 1/25 s steps by default
 
 _running: set[str] = set()
@@ -302,7 +304,7 @@ def composite_command(exe: str | Path, src: str | Path, dst: str | Path) -> list
         "[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1,format=yuv420p[v]"
     )
     out = ["-map", "[v]", "-frames:v", "1", *_STILL, dst]
-    return [exe, "-nostdin", "-v", "error", "-y", "-i", src, "-filter_complex", graph, *out]
+    return [exe, "-nostdin", "-v", "error", "-y", *PHOTO_INPUT, "-i", src, "-filter_complex", graph, *out]
 
 
 def black_command(exe: str | Path, dst: str | Path) -> list[str | Path]:

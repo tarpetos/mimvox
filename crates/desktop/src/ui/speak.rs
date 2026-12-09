@@ -696,6 +696,13 @@ pub fn open_file(path: &Path) -> Result<(), String> {
     let mut c = std::process::Command::new("open");
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
     let mut c = std::process::Command::new("xdg-open");
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        // Explorer splits its command line at commas unless the path is in quotes.
+        c.raw_arg(format!("\"{}\"", path.display()));
+    }
+    #[cfg(not(target_os = "windows"))]
     c.arg(path);
     spawn(c)
 }
@@ -703,8 +710,10 @@ pub fn open_file(path: &Path) -> Result<(), String> {
 pub fn reveal_file(path: &Path) -> Result<(), String> {
     #[cfg(target_os = "windows")]
     {
+        use std::os::windows::process::CommandExt;
         let mut c = std::process::Command::new("explorer");
-        c.arg(format!("/select,{}", path.display()));
+        // Quoted by Rust as a whole, "/select,..." is not read as /select (rust-lang/rust#29494).
+        c.raw_arg(format!("/select,\"{}\"", path.display()));
         spawn(c)
     }
     #[cfg(target_os = "macos")]

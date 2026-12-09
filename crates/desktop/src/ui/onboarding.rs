@@ -169,7 +169,15 @@ pub(crate) fn free_bytes(path: &str) -> Option<u64> {
         use std::os::windows::process::CommandExt;
         let script = format!(
             "[System.IO.DriveInfo]::new((Get-Item -LiteralPath '{}').PSDrive.Root).AvailableFreeSpace",
-            p.display().to_string().replace('\'', "''")
+            // PowerShell also ends a '...' string at a typographic single quote: each one is doubled.
+            p.display()
+                .to_string()
+                .chars()
+                .flat_map(|c| {
+                    let n = if matches!(c, '\'' | '\u{2018}' | '\u{2019}' | '\u{201A}' | '\u{201B}') { 2 } else { 1 };
+                    std::iter::repeat_n(c, n)
+                })
+                .collect::<String>()
         );
         let out = Command::new("powershell")
             .args(["-NoProfile", "-Command", &script])

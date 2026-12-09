@@ -2988,7 +2988,7 @@ class Setup:
         if not (app / "Cargo.toml").is_file():
             return [*lines[:-1], "Go back to the Mimvox window: it notices the finished setup by itself."]
         if binary.exists():
-            lines.append(f"  {binary}")
+            lines.append(f'  "{binary}"' if self.plat == "windows" else f"  {shlex_quote(str(binary))}")
         elif self.plat == "windows":
             lines.append(f'  cd /d "{app}" && cargo run --release')
         else:

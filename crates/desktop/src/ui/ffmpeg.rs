@@ -55,9 +55,9 @@ pub fn thumbnail(src: &Path) -> Option<PathBuf> {
     std::fs::create_dir_all(&dir).ok()?;
     let fit = "scale=192:108:force_original_aspect_ratio=increase,crop=192:108";
     let ok = command()?
-        .args(["-v", "error", "-y", "-i"])
+        .args(["-v", "error", "-y", "-f", "image2", "-pattern_type", "none", "-i"])
         .arg(src)
-        .args(["-frames:v", "1", "-vf", fit])
+        .args(["-frames:v", "1", "-update", "1", "-vf", fit])
         .arg(&dst)
         .stdout(Stdio::null())
         .status()

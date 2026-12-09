@@ -251,7 +251,8 @@ class Server:
         self.port = _free_port()
         args = [
             str(self.binary),
-            *("-m", str(self.model), "--host", "127.0.0.1", "--port", str(self.port)),
+            # By name from its folder: llama.cpp on Windows opens a model path with non-ASCII letters as ANSI.
+            *("-m", self.model.name, "--host", "127.0.0.1", "--port", str(self.port)),
             *("-ngl", "999", "--fit", "off", "-c", str(CTX), "-np", "1", "-fa", "on"),
             *("-ctk", "q8_0", "-ctv", "q8_0", "--no-webui", "--reasoning", "off"),
         ]
@@ -262,6 +263,7 @@ class Server:
             stdin=asyncio.subprocess.DEVNULL,
             stdout=asyncio.subprocess.DEVNULL,
             stderr=asyncio.subprocess.PIPE,
+            cwd=self.model.parent,
             env=_env(),
         )
         try:

@@ -422,6 +422,42 @@ begin
     if CompareText(ParamStr(I), '/VERYSILENT') = 0 then Result := True;
 end;
 
+{ location.toml is UTF-8; a plain String() cast would read it in the ANSI code page. }
+function Utf8ToString(const S: AnsiString): String;
+var
+  I, N, C: Integer;
+begin
+  Result := '';
+  I := 1;
+  N := Length(S);
+  while I <= N do
+  begin
+    C := Ord(S[I]);
+    if (C >= $F0) and (I + 3 <= N) then
+    begin
+      C := (((C and $07) shl 18) or ((Ord(S[I + 1]) and $3F) shl 12) or ((Ord(S[I + 2]) and $3F) shl 6)
+        or (Ord(S[I + 3]) and $3F)) - $10000;
+      Result := Result + Chr($D800 + (C shr 10)) + Chr($DC00 + (C and $3FF));
+      I := I + 4;
+    end
+    else if (C >= $E0) and (I + 2 <= N) then
+    begin
+      Result := Result + Chr(((C and $0F) shl 12) or ((Ord(S[I + 1]) and $3F) shl 6) or (Ord(S[I + 2]) and $3F));
+      I := I + 3;
+    end
+    else if (C >= $C0) and (I + 1 <= N) then
+    begin
+      Result := Result + Chr(((C and $1F) shl 6) or (Ord(S[I + 1]) and $3F));
+      I := I + 2;
+    end
+    else
+    begin
+      Result := Result + Chr(C);
+      I := I + 1;
+    end;
+  end;
+end;
+
 { The data folder, as the app finds it: MIMVOX_DATA, else location.toml's data_dir, else the default. }
 function DataDir(): String;
 var
@@ -441,7 +477,7 @@ begin
   Text := Copy(Text, First + 1, Length(Text));
   Last := Pos('"', Text);
   if Last <= 1 then exit;
-  Value := String(Copy(Text, 1, Last - 1));
+  Value := Utf8ToString(Copy(Text, 1, Last - 1));
   StringChangeEx(Value, '\\', '\', True);  { TOML escapes each backslash }
   Result := Value;
   PointerUsed := True;

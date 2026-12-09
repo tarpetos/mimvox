@@ -5,6 +5,10 @@
 * **Setup works from folders with spaces:** installing the speech engine and the voice models failed with
   "File not found" when Mimvox or its data folder was in a path with a space, such as `D:\Program Files`. Fixed on
   Windows, macOS and Linux.
+* **Other paths with unusual characters:** photos with `%` in their name or folder now show and go into videos;
+  **Show in folder** on Windows selects the file when its path has spaces or commas; the uninstaller finds a data
+  folder with non-ASCII letters, such as `D:\Тарас\mimvox`; character voices start from such folders too; the Linux
+  menu entry of the AppImage starts when the home folder has a `%` in its name.
 * **OmniVoice speaks six more languages:** Hebrew, Malay, Tagalog, Khmer, Lao and Burmese, so they work without
   VoxCPM2 or Chatterbox. When VoxCPM2 is installed, Auto and Design still pick it for Hebrew, Khmer, Lao and Burmese,
   where it speaks more clearly.
