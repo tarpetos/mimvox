@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.10.2
+
 * **Setup works from folders with spaces:** installing the speech engine and the voice models failed with
   "File not found" when Mimvox or its data folder was in a path with a space, such as `D:\Program Files`. Fixed on
   Windows, macOS and Linux.

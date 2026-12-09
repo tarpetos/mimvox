@@ -1,5 +1,22 @@
 # Registro de cambios
 
+## 0.10.2
+
+* **La instalación funciona en carpetas con espacios:** instalar el motor de voz y los modelos de voz fallaba con
+  «File not found» cuando Mimvox o su carpeta de datos estaba en una ruta con un espacio, como `D:\Program Files`.
+  Corregido en Windows, macOS y Linux.
+* **Otras rutas con caracteres poco habituales:** las fotos con `%` en el nombre o en la carpeta ahora se muestran y
+  entran en los vídeos; **Mostrar en la carpeta** en Windows selecciona el archivo aunque su ruta tenga espacios o
+  comas; el desinstalador encuentra una carpeta de datos con letras que no son ASCII, como `D:\Тарас\mimvox`; las
+  voces de personajes también arrancan desde esas carpetas; la entrada de la AppImage en el menú de Linux abre la
+  aplicación aunque la carpeta personal tenga un `%` en el nombre.
+* **OmniVoice habla seis idiomas más:** hebreo, malayo, tagalo, jemer, lao y birmano, que así funcionan sin VoxCPM2 ni
+  Chatterbox. Si VoxCPM2 está instalado, Auto y Diseñar siguen eligiéndolo para hebreo, jemer, lao y birmano, porque
+  en ellos habla con más claridad.
+* **Las notas de la versión también siguen el cambio de idioma:** la ventana Actualizaciones mostraba las notas en el
+  idioma con el que se abrió la aplicación hasta reiniciarla. Los títulos del reproductor, las notas de grabación, los
+  mensajes de la instalación y del entrenamiento y el error del puerto de la API ahora también cambian al momento.
+
 ## 0.10.1
 
 * **Quitar el ruido de fondo de una toma grabada:** una toma guardada tiene un selector **Original | Sin ruido** junto a

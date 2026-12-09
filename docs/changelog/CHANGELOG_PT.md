@@ -1,5 +1,22 @@
 # Registro de alterações
 
+## 0.10.2
+
+* **A instalação funciona em pastas com espaços:** instalar o motor de fala e os modelos de voz falhava com
+  "File not found" quando o Mimvox ou a pasta de dados dele ficava em um caminho com espaço, como `D:\Program Files`.
+  Corrigido no Windows, no macOS e no Linux.
+* **Outros caminhos com caracteres incomuns:** fotos com `%` no nome ou na pasta agora aparecem e entram nos vídeos;
+  no Windows, **Mostrar na pasta** seleciona o arquivo mesmo quando o caminho tem espaços ou vírgulas; o desinstalador
+  encontra uma pasta de dados com letras fora do ASCII, como `D:\Тарас\mimvox`; as vozes de personagens também iniciam
+  a partir dessas pastas; a entrada do AppImage no menu do Linux abre o aplicativo mesmo quando a pasta pessoal tem um
+  `%` no nome.
+* **O OmniVoice fala mais seis idiomas:** hebraico, malaio, tagalo, khmer, laosiano e birmanês, que agora funcionam
+  sem o VoxCPM2 ou o Chatterbox. Com o VoxCPM2 instalado, o Auto e o Design continuam escolhendo o VoxCPM2 para
+  hebraico, khmer, laosiano e birmanês, idiomas em que ele fala com mais clareza.
+* **As notas da versão também acompanham a troca de idioma:** até reiniciar, a janela Atualizações mostrava as notas
+  no idioma em que o aplicativo tinha sido aberto. Os títulos do player, as observações de gravação, as mensagens da
+  instalação e do treinamento e o erro da porta da API agora também mudam na hora.
+
 ## 0.10.1
 
 * **Remover o ruído de fundo de um take gravado:** um take salvo tem um seletor **Original | Sem ruído** ao lado de

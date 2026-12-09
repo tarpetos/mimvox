@@ -1,5 +1,21 @@
 # Catatan perubahan
 
+## 0.10.2
+
+* **Instalasi berjalan di folder yang namanya berisi spasi:** pemasangan mesin ucapan dan model suara gagal dengan
+  "File not found" jika Mimvox atau folder datanya berada di jalur yang berisi spasi, seperti `D:\Program Files`.
+  Sudah diperbaiki di Windows, macOS, dan Linux.
+* **Jalur lain dengan karakter yang tidak biasa:** foto dengan `%` di nama atau foldernya kini tampil dan bisa masuk
+  ke video; **Tampilkan di folder** di Windows memilih file meski jalurnya berisi spasi atau koma; program uninstal
+  menemukan folder data dengan huruf non-ASCII, seperti `D:\Тарас\mimvox`; suara karakter juga bisa dimulai dari
+  folder seperti itu; baris AppImage di menu Linux menjalankan aplikasi meski nama folder home berisi `%`.
+* **OmniVoice kini berbicara dalam enam bahasa lagi:** Ibrani, Melayu, Tagalog, Khmer, Laos, dan Burma, sehingga
+  bahasa-bahasa ini bisa dipakai tanpa VoxCPM2 atau Chatterbox. Jika VoxCPM2 terpasang, Otomatis dan Desain tetap
+  memilihnya untuk bahasa Ibrani, Khmer, Laos, dan Burma, karena dalam bahasa-bahasa itu ucapannya lebih jelas.
+* **Catatan rilis juga ikut berganti bahasa:** jendela Pembaruan menampilkan catatan dalam bahasa saat aplikasi
+  dibuka, sampai aplikasi dimulai ulang. Judul di pemutar, catatan rekaman, pesan instalasi dan pelatihan, serta galat
+  port API kini juga langsung berganti.
+
 ## 0.10.1
 
 * **Menghapus derau latar dari rekaman:** rekaman yang tersimpan punya sakelar **Asli | Tanpa derau** di samping
