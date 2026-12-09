@@ -1,5 +1,33 @@
 # Lista zmian
 
+## 0.10.2
+
+* **Instalacja działa w folderach ze spacjami:** instalowanie silnika mowy i modeli głosu kończyło się błędem
+  „File not found”, gdy Mimvox lub jego folder danych leżał w ścieżce ze spacją, na przykład `D:\Program Files`.
+  Naprawione w systemach Windows, macOS i Linux.
+* **Inne ścieżki z nietypowymi znakami:** zdjęcia z `%` w nazwie pliku lub folderu są teraz wyświetlane i trafiają do
+  filmów; **Pokaż w folderze** na Windowsie zaznacza plik także wtedy, gdy jego ścieżka zawiera spacje lub przecinki;
+  deinstalator znajduje folder danych z literami spoza ASCII, na przykład `D:\Тарас\mimvox`; głosy postaci też
+  uruchamiają się z takich folderów; wpis AppImage w menu Linuksa uruchamia aplikację, nawet gdy nazwa folderu
+  domowego zawiera `%`.
+* **ffmpeg na Linuksie pochodzi z GitHuba:** gdy ffmpeg nie jest zainstalowany, instalacja pobiera jego przenośną
+  wersję. Strona, z której pochodziła, często nie odpowiadała na czas, więc ten krok kończył się błędem; teraz
+  instalacja bierze te same wersje co na Windowsie.
+* **Ile potrwa zadanie, jeszcze przed startem:** „Książka” pokazuje czas tworzenia wybranych rozdziałów, najpierw na
+  podstawie karty graficznej lub procesora, a gdy jeden rozdział zostanie przeczytany, na podstawie rzeczywistej
+  szybkości tego komputera. „Mowa” pokazuje go obok liczby słów, gdy mowy jest więcej niż na minutę, „Trening” mówi,
+  ile trwał trening na tym komputerze, a „Montaż” podaje go przed dubbingiem na podstawie wcześniejszych wyników.
+* **Lista oczekujących na planowaną jednorazową licencję:** „Książka” (przy pracy dłuższej niż 30 minut), „Trening” i
+  komunikat „Nie znaleziono GPU” mają wiersz z przyciskiem **Dołącz do listy oczekujących**, który otwiera stronę
+  internetową; sama aplikacja niczego nie wysyła. **Nie pokazuj więcej** ukrywa ten wiersz na stałe. Sam Mimvox
+  pozostaje darmowy.
+* **OmniVoice mówi w sześciu kolejnych językach:** hebrajskim, malajskim, tagalskim, khmerskim, laotańskim i
+  birmańskim, więc działają one bez VoxCPM2 i Chatterboxa. Gdy VoxCPM2 jest zainstalowany, Auto i „Tworzenie” nadal
+  wybierają go dla hebrajskiego, khmerskiego, laotańskiego i birmańskiego, bo w tych językach mówi wyraźniej.
+* **Informacje o wydaniu też zmieniają język razem z aplikacją:** okno Aktualizacje aż do ponownego uruchomienia
+  pokazywało informacje w języku, w którym aplikacja wystartowała. Tytuły w odtwarzaczu, uwagi do nagrań, komunikaty
+  instalacji i treningu oraz błąd portu API też zmieniają się teraz od razu.
+
 ## 0.10.1
 
 * **Usuwanie szumu tła z nagranego ujęcia:** zapisane ujęcie ma obok **Odtwórz** przełącznik **Oryginał | Bez szumu**.

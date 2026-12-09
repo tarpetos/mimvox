@@ -1,5 +1,36 @@
 # Journal des modifications
 
+## 0.10.2
+
+* **L'installation fonctionne dans des dossiers avec des espaces :** l'installation du moteur de parole et des modèles
+  de voix échouait avec « File not found » quand Mimvox ou son dossier de données se trouvait dans un chemin contenant
+  un espace, comme `D:\Program Files`. Corrigé sous Windows, macOS et Linux.
+* **Autres chemins avec des caractères inhabituels :** les photos avec un `%` dans leur nom ou leur dossier
+  s'affichent désormais et entrent dans les vidéos ; sous Windows, **Afficher dans le dossier** sélectionne le fichier
+  même quand son chemin contient des espaces ou des virgules ; le programme de désinstallation trouve un dossier de
+  données avec des lettres hors ASCII, comme `D:\Тарас\mimvox` ; les voix des personnages démarrent aussi depuis ces
+  dossiers ; la ligne de l'AppImage dans le menu Linux lance l'application même quand le dossier personnel a un `%`
+  dans son nom.
+* **Sous Linux, ffmpeg vient de GitHub :** quand ffmpeg n'est pas installé, l'installation télécharge une version
+  portable. Le site d'où elle venait ne répondait souvent pas à temps, et cette étape échouait ; l'installation prend
+  désormais les mêmes versions que sous Windows.
+* **La durée d'une tâche, avant qu'elle commence :** « Livre » affiche le temps nécessaire pour les chapitres choisis,
+  d'abord d'après la carte graphique ou le processeur puis, dès qu'un chapitre est lu, d'après la vitesse réelle de
+  cet ordinateur. « Parler » l'affiche à côté du nombre de mots au-delà d'une minute de parole, « Entraîner » indique
+  combien de temps un entraînement a pris sur cet ordinateur, et « Montage » le donne avant un doublage, d'après les
+  résultats précédents.
+* **Une liste d'attente pour une licence à paiement unique prévue :** « Livre » (pour un travail de plus de 30
+  minutes), « Entraîner » et l'avis « Aucun GPU trouvé » ont une ligne avec **Rejoindre la liste d'attente**, qui
+  ouvre une page web ; l'application elle-même n'envoie rien. **Ne plus afficher** masque la ligne définitivement.
+  Mimvox reste gratuit.
+* **OmniVoice parle six langues de plus :** l'hébreu, le malais, le tagalog, le khmer, le lao et le birman, qui
+  fonctionnent donc sans VoxCPM2 ni Chatterbox. Quand VoxCPM2 est installé, « Auto » et « Créer » le choisissent
+  toujours pour l'hébreu, le khmer, le lao et le birman, qu'il prononce plus distinctement.
+* **Les notes de version suivent aussi le changement de langue :** jusqu'au redémarrage, la fenêtre « Mises à jour »
+  affichait les notes dans la langue avec laquelle l'application avait démarré. Les titres du lecteur, les notes
+  d'enregistrement, les messages d'installation et d'entraînement et l'erreur sur le port de l'API changent désormais
+  eux aussi tout de suite.
+
 ## 0.10.1
 
 * **Supprimer le bruit de fond d'une prise enregistrée :** une prise sauvegardée a un sélecteur **Original | Sans

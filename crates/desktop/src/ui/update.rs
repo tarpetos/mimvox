@@ -924,6 +924,7 @@ fn action(s: &AppState, p: Palette, v: &str, kind: Kind) -> El {
 const NOTES_030: &str = "\n* **Romanian:** Speak, Book and Redub now offer Romanian. Record has Romanian reading texts too (Quick,\n  Standard and Pro), so a voice can be recorded and trained in Romanian from start to finish.\n* **A voice from recordings you already have:** Record's start page now begins with a card for audio or video\n  files of one person: no reading and no preset.\n* **Player:** no Stop button any more (pause, the knob and Close cover it).\n";
 const NOTES_020: &str = "\n* **Installers for every platform:** Windows x64 (setup .exe), Linux x64 (AppImage and .deb) and macOS on Apple\n  Silicon (.dmg), built by GitHub Actions for every release.\n* **Updates from inside the app:** a new version shows a banner under the header.\n* **Install only what you need:** the welcome screen lists the parts of the runtime with their sizes.\n";
 
+const NOTES_0102: &str = "\n* **Setup works from folders with spaces,** such as `D:\\Program Files`, on every system.\n* **OmniVoice speaks Hebrew, Malay, Tagalog, Khmer, Lao and Burmese.**\n* **How long a job takes** shows before it starts, in Book, Speak, Train and Edit.\n";
 const NOTES_0101: &str = "\n* **Background noise is removed while you record:** each take gets an Original | No noise switch,\n  ready when you stop, even without a graphics card.\n* **Generated speech is marked as AI-made** with an inaudible watermark.\n* **Training is no longer stopped on Linux when memory is plentiful.**\n";
 const NOTES_0100: &str = "\n* **The app in 15 languages:** pick one with the flag in the top bar; the first start picks the\n  system's language.\n* **Speech marks for every model:** `[laugh]`, `[whisper]`, `[slow]` and more, from the Marks menu on Speak.\n* **Four tabs** (Voice, Speak, Edit, Design), and the video plays in the player bar.\n";
 const NOTES_094: &str = "\n* **A model that does not fit says so instead of crashing,** and it is stopped before the computer\n  freezes; the app keeps running.\n* **The app is ready in seconds on a small graphics card.**\n* **Resuming a training works on non-English Windows.**\n";
@@ -949,10 +950,11 @@ fn demo(s: &mut AppState, newer: bool) {
     let current = env!("CARGO_PKG_VERSION");
     let mut list = Vec::new();
     if newer {
-        list.push(Release::new("0.10.2", "2026-12-09", "\n* **Updates window:** every version with its notes; install any of them, older ones too.\n* **Check for updates** whenever you like, from the version in the header.\n"));
+        list.push(Release::new("0.10.3", "2026-12-10", "\n* **Updates window:** every version with its notes; install any of them, older ones too.\n* **Check for updates** whenever you like, from the version in the header.\n"));
     }
-    list.push(Release::new(current, "2026-12-08", NOTES_0101));
+    list.push(Release::new(current, "2026-12-09", NOTES_0102));
     for (version, date, notes) in [
+        ("0.10.1", "2026-12-08", NOTES_0101),
         ("0.10.0", "2026-12-07", NOTES_0100),
         ("0.9.4", "2026-12-06", NOTES_094),
         ("0.9.3", "2026-12-05", NOTES_093),

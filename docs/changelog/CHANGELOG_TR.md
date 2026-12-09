@@ -1,5 +1,32 @@
 # Değişiklik günlüğü
 
+## 0.10.2
+
+* **Kurulum boşluk içeren klasörlerde çalışıyor:** Mimvox ya da veri klasörü `D:\Program Files` gibi boşluk içeren bir
+  yoldayken konuşma motorunun ve ses modellerinin kurulumu "File not found" hatasıyla başarısız oluyordu. Windows,
+  macOS ve Linux'ta düzeltildi.
+* **Alışılmadık karakterler içeren diğer yollar:** adında ya da klasöründe `%` bulunan fotoğraflar artık görünüyor ve
+  videolara giriyor; Windows'ta **Klasörde göster**, yolunda boşluk ya da virgül olan dosyayı da seçiyor; kaldırma
+  programı `D:\Тарас\mimvox` gibi ASCII dışı harfler içeren bir veri klasörünü de buluyor; karakter sesleri de böyle
+  klasörlerden başlıyor; AppImage'ın Linux menüsündeki satırı, ev klasörünün adında `%` olsa da uygulamayı başlatıyor.
+* **Linux'ta ffmpeg artık GitHub'dan geliyor:** ffmpeg kurulu değilse kurulum taşınabilir bir sürümünü indirir.
+  İndirildiği site sık sık zaman aşımına uğruyordu, bu yüzden bu adım başarısız oluyordu; kurulum artık
+  Windows'takiyle aynı sürümleri alıyor.
+* **Bir işin ne kadar süreceği, başlamadan önce:** Kitap, seçilen bölümlerin hazırlanma süresini önce ekran kartına ya
+  da işlemciye göre, bir bölüm okunduktan sonra da bu bilgisayarın gerçek hızına göre gösterir. Konuşma, bir dakikadan
+  uzun konuşmalarda süreyi kelime sayısının yanında gösterir; Eğitim, bir eğitimin bu bilgisayarda ne kadar sürdüğünü
+  söyler; Düzenleme ise bir seslendirmeden önce süreyi önceki sonuçlara göre verir.
+* **Planlanan tek seferlik lisans için bekleme listesi:** Kitap (30 dakikadan uzun işlerde), Eğitim ve "GPU
+  bulunamadı" bildiriminde, bir web sayfası açan **Bekleme listesine katıl** düğmesiyle bir satır var; uygulamanın
+  kendisi hiçbir şey göndermez. **Bir daha gösterme** bu satırı kalıcı olarak gizler. Mimvox'un kendisi ücretsiz
+  kalıyor.
+* **OmniVoice altı dil daha konuşuyor:** İbranice, Malayca, Tagalogca, Kmerce, Laoca ve Birmanca artık VoxCPM2 ya da
+  Chatterbox olmadan da çalışıyor. VoxCPM2 kuruluysa Otomatik ve Tasarım, İbranice, Kmerce, Laoca ve Birmanca için
+  yine VoxCPM2'yi seçer, çünkü bu dillerde o daha anlaşılır konuşuyor.
+* **Sürüm notları da dil değişikliğini izliyor:** Güncellemeler penceresi notları, yeniden başlatılana kadar
+  uygulamanın açıldığı dilde gösteriyordu. Oynatıcı başlıkları, kayıt notları, kurulum ve eğitim mesajları ile API
+  portu hatası da artık hemen değişiyor.
+
 ## 0.10.1
 
 * **Kaydedilen çekimden arka plan gürültüsünü giderme:** kaydedilmiş bir çekimde **Kaydı dinle** düğmesinin yanında bir

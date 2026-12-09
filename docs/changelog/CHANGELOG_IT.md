@@ -1,5 +1,32 @@
 # Registro delle modifiche
 
+## 0.10.2
+
+* **L'installazione funziona in cartelle con spazi:** l'installazione del motore vocale e dei modelli vocali falliva
+  con «File not found» quando Mimvox o la sua cartella dei dati si trovava in un percorso con uno spazio, come
+  `D:\Program Files`. Corretto su Windows, macOS e Linux.
+* **Altri percorsi con caratteri insoliti:** le foto con `%` nel nome o nella cartella ora si vedono ed entrano nei
+  video; **Mostra nella cartella** su Windows seleziona il file anche quando il percorso contiene spazi o virgole; il
+  programma di disinstallazione trova una cartella dei dati con lettere non ASCII, come `D:\Тарас\mimvox`; anche le
+  voci dei personaggi partono da cartelle del genere; la voce dell'AppImage nel menu di Linux avvia l'app anche quando
+  la cartella home ha un `%` nel nome.
+* **Su Linux ffmpeg arriva da GitHub:** se ffmpeg non è installato, l'installazione scarica una build portatile. Il
+  sito da cui arrivava spesso non rispondeva in tempo e quel passaggio falliva; ora l'installazione usa le stesse
+  build di Windows.
+* **Quanto dura un lavoro, prima che inizi:** Libro mostra il tempo per creare i capitoli scelti, prima in base alla
+  scheda grafica o al processore e, appena un capitolo è stato letto, in base alla velocità reale di questo computer.
+  Parla lo mostra accanto al numero di parole quando il parlato supera un minuto, Addestra dice quanto è durato un
+  addestramento su questo computer e Modifica lo indica prima di un doppiaggio in base ai risultati precedenti.
+* **Una lista d'attesa per una licenza a pagamento unico in arrivo:** Libro (per lavori di oltre 30 minuti), Addestra
+  e l'avviso «Nessuna GPU trovata» hanno una riga con **Iscriviti alla lista d'attesa**, che apre una pagina web;
+  l'app di per sé non invia nulla. **Non mostrare più** nasconde la riga per sempre. Mimvox resta gratuito.
+* **OmniVoice parla sei lingue in più:** ebraico, malese, tagalog, khmer, lao e birmano, che quindi funzionano senza
+  VoxCPM2 o Chatterbox. Se VoxCPM2 è installato, Auto e Design lo scelgono comunque per ebraico, khmer, lao e birmano,
+  perché in queste lingue parla in modo più chiaro.
+* **Anche le note di rilascio seguono il cambio di lingua:** fino al riavvio, la finestra Aggiornamenti mostrava le
+  note nella lingua con cui l'app era stata avviata. Ora cambiano subito anche i titoli nel lettore, le note di
+  registrazione, i messaggi del setup e dell'addestramento e l'errore sulla porta dell'API.
+
 ## 0.10.1
 
 * **Rimuovere il rumore di fondo da una ripresa registrata:** una ripresa salvata ha un selettore **Originale | Senza

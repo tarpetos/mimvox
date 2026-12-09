@@ -1,5 +1,33 @@
 # Änderungsprotokoll
 
+## 0.10.2
+
+* **Die Einrichtung funktioniert in Ordnern mit Leerzeichen:** Die Installation der Sprach-Engine und der Stimmmodelle
+  brach mit „File not found“ ab, wenn Mimvox oder sein Datenordner in einem Pfad mit Leerzeichen lag, etwa
+  `D:\Program Files`. Behoben unter Windows, macOS und Linux.
+* **Weitere Pfade mit ungewöhnlichen Zeichen:** Fotos mit `%` im Namen oder im Ordner werden jetzt angezeigt und
+  kommen in Videos; **Im Ordner anzeigen** markiert unter Windows die Datei auch dann, wenn ihr Pfad Leerzeichen oder
+  Kommas enthält; das Deinstallationsprogramm findet einen Datenordner mit Nicht-ASCII-Buchstaben wie
+  `D:\Тарас\mimvox`; auch die Figurenstimmen starten aus solchen Ordnern; der Eintrag des AppImage im Linux-Menü
+  startet die App, auch wenn der Name des Home-Ordners ein `%` enthält.
+* **ffmpeg unter Linux kommt von GitHub:** Ist ffmpeg nicht installiert, lädt die Einrichtung eine portable Version
+  herunter. Die Seite, von der sie bisher kam, antwortete oft nicht rechtzeitig, sodass dieser Schritt fehlschlug;
+  jetzt nimmt die Einrichtung dieselben Builds wie unter Windows.
+* **Wie lange eine Aufgabe dauert, schon vor dem Start:** „Buch“ zeigt die Zeit für die gewählten Kapitel, zuerst
+  geschätzt nach Grafikkarte oder Prozessor und, sobald ein Kapitel gelesen ist, nach der tatsächlichen
+  Geschwindigkeit dieses Computers. „Sprechen“ zeigt sie ab mehr als einer Minute Sprache neben der Wortzahl,
+  „Training“ sagt, wie lange ein Training auf diesem Computer gedauert hat, und „Bearbeitung“ nennt sie vor einer
+  Neuvertonung anhand früherer Ergebnisse.
+* **Eine Warteliste für eine geplante einmalige Lizenz:** „Buch“ (bei Arbeiten über 30 Minuten), „Training“ und der
+  Hinweis „Keine GPU gefunden“ haben eine Zeile mit **Auf die Warteliste**, die eine Webseite öffnet; die App selbst
+  sendet nichts. **Nicht mehr anzeigen** blendet die Zeile dauerhaft aus. Mimvox selbst bleibt kostenlos.
+* **OmniVoice spricht sechs weitere Sprachen:** Hebräisch, Malaiisch, Tagalog, Khmer, Laotisch und Birmanisch, die
+  damit ohne VoxCPM2 oder Chatterbox funktionieren. Ist VoxCPM2 installiert, wählen „Auto“ und „Gestaltung“ für
+  Hebräisch, Khmer, Laotisch und Birmanisch weiterhin VoxCPM2, da es diese Sprachen deutlicher spricht.
+* **Auch die Versionshinweise folgen einem Sprachwechsel:** Das Fenster „Updates“ zeigte die Hinweise bis zu einem
+  Neustart in der Sprache, in der die App gestartet war. Titel im Player, Aufnahmehinweise, Meldungen von Einrichtung
+  und Training sowie der Fehler zum API-Port wechseln jetzt ebenfalls sofort.
+
 ## 0.10.1
 
 * **Hintergrundrauschen aus einer Aufnahme entfernen:** Eine gespeicherte Aufnahme hat neben **Anhören** einen

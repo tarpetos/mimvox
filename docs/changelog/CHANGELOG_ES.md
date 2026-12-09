@@ -1,5 +1,34 @@
 # Registro de cambios
 
+## 0.10.2
+
+* **La instalación funciona en carpetas con espacios:** instalar el motor de voz y los modelos de voz fallaba con
+  «File not found» cuando Mimvox o su carpeta de datos estaba en una ruta con un espacio, como `D:\Program Files`.
+  Corregido en Windows, macOS y Linux.
+* **Otras rutas con caracteres poco habituales:** las fotos con `%` en el nombre o en la carpeta ahora se muestran y
+  entran en los vídeos; **Mostrar en la carpeta** en Windows selecciona el archivo aunque su ruta tenga espacios o
+  comas; el desinstalador encuentra una carpeta de datos con letras que no son ASCII, como `D:\Тарас\mimvox`; las
+  voces de personajes también arrancan desde esas carpetas; la entrada de la AppImage en el menú de Linux abre la
+  aplicación aunque la carpeta personal tenga un `%` en el nombre.
+* **ffmpeg en Linux se descarga de GitHub:** si ffmpeg no está instalado, la instalación descarga una versión
+  portable. El sitio del que venía a menudo no respondía a tiempo y ese paso fallaba; ahora la instalación usa las
+  mismas versiones que en Windows.
+* **Cuánto tarda un trabajo, antes de empezar:** Libro muestra el tiempo que llevará crear los capítulos elegidos,
+  primero según la tarjeta gráfica o el procesador y, en cuanto se ha leído un capítulo, según la velocidad real de
+  este ordenador. Hablar lo muestra junto al número de palabras cuando hay más de un minuto de voz, Entrenar indica
+  cuánto tardó un entrenamiento en este ordenador y Editar lo da antes de un doblaje a partir de resultados
+  anteriores.
+* **Una lista de espera para una licencia de pago único prevista:** Libro (para trabajos de más de 30 minutos),
+  Entrenar y el aviso «No se encontró ninguna GPU» tienen una línea con **Unirse a la lista de espera**, que abre una
+  página web; la aplicación en sí no envía nada. **No volver a mostrar** oculta la línea para siempre. Mimvox sigue
+  siendo gratis.
+* **OmniVoice habla seis idiomas más:** hebreo, malayo, tagalo, jemer, lao y birmano, que así funcionan sin VoxCPM2 ni
+  Chatterbox. Si VoxCPM2 está instalado, Auto y Diseñar siguen eligiéndolo para hebreo, jemer, lao y birmano, porque
+  en ellos habla con más claridad.
+* **Las notas de la versión también siguen el cambio de idioma:** la ventana Actualizaciones mostraba las notas en el
+  idioma con el que se abrió la aplicación hasta reiniciarla. Los títulos del reproductor, las notas de grabación, los
+  mensajes de la instalación y del entrenamiento y el error del puerto de la API ahora también cambian al momento.
+
 ## 0.10.1
 
 * **Quitar el ruido de fondo de una toma grabada:** una toma guardada tiene un selector **Original | Sin ruido** junto a
