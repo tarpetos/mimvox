@@ -13,6 +13,13 @@
 * **Su Linux ffmpeg arriva da GitHub:** se ffmpeg non è installato, l'installazione scarica una build portatile. Il
   sito da cui arrivava spesso non rispondeva in tempo e quel passaggio falliva; ora l'installazione usa le stesse
   build di Windows.
+* **Quanto dura un lavoro, prima che inizi:** Libro mostra il tempo per creare i capitoli scelti, prima in base alla
+  scheda grafica o al processore e, appena un capitolo è stato letto, in base alla velocità reale di questo computer.
+  Parla lo mostra accanto al numero di parole quando il parlato supera un minuto, Addestra dice quanto è durato un
+  addestramento su questo computer e Modifica lo indica prima di un doppiaggio in base ai risultati precedenti.
+* **Una lista d'attesa per una licenza a pagamento unico in arrivo:** Libro (per lavori di oltre 30 minuti), Addestra
+  e l'avviso «Nessuna GPU trovata» hanno una riga con **Iscriviti alla lista d'attesa**, che apre una pagina web;
+  l'app di per sé non invia nulla. **Non mostrare più** nasconde la riga per sempre. Mimvox resta gratuito.
 * **OmniVoice parla sei lingue in più:** ebraico, malese, tagalog, khmer, lao e birmano, che quindi funzionano senza
   VoxCPM2 o Chatterbox. Se VoxCPM2 è installato, Auto e Design lo scelgono comunque per ebraico, khmer, lao e birmano,
   perché in queste lingue parla in modo più chiaro.

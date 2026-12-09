@@ -13,6 +13,15 @@
 * **ffmpeg en Linux se descarga de GitHub:** si ffmpeg no está instalado, la instalación descarga una versión
   portable. El sitio del que venía a menudo no respondía a tiempo y ese paso fallaba; ahora la instalación usa las
   mismas versiones que en Windows.
+* **Cuánto tarda un trabajo, antes de empezar:** Libro muestra el tiempo que llevará crear los capítulos elegidos,
+  primero según la tarjeta gráfica o el procesador y, en cuanto se ha leído un capítulo, según la velocidad real de
+  este ordenador. Hablar lo muestra junto al número de palabras cuando hay más de un minuto de voz, Entrenar indica
+  cuánto tardó un entrenamiento en este ordenador y Editar lo da antes de un doblaje a partir de resultados
+  anteriores.
+* **Una lista de espera para una licencia de pago único prevista:** Libro (para trabajos de más de 30 minutos),
+  Entrenar y el aviso «No se encontró ninguna GPU» tienen una línea con **Unirse a la lista de espera**, que abre una
+  página web; la aplicación en sí no envía nada. **No volver a mostrar** oculta la línea para siempre. Mimvox sigue
+  siendo gratis.
 * **OmniVoice habla seis idiomas más:** hebreo, malayo, tagalo, jemer, lao y birmano, que así funcionan sin VoxCPM2 ni
   Chatterbox. Si VoxCPM2 está instalado, Auto y Diseñar siguen eligiéndolo para hebreo, jemer, lao y birmano, porque
   en ellos habla con más claridad.

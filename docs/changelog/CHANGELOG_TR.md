@@ -12,6 +12,14 @@
 * **Linux'ta ffmpeg artık GitHub'dan geliyor:** ffmpeg kurulu değilse kurulum taşınabilir bir sürümünü indirir.
   İndirildiği site sık sık zaman aşımına uğruyordu, bu yüzden bu adım başarısız oluyordu; kurulum artık
   Windows'takiyle aynı sürümleri alıyor.
+* **Bir işin ne kadar süreceği, başlamadan önce:** Kitap, seçilen bölümlerin hazırlanma süresini önce ekran kartına ya
+  da işlemciye göre, bir bölüm okunduktan sonra da bu bilgisayarın gerçek hızına göre gösterir. Konuşma, bir dakikadan
+  uzun konuşmalarda süreyi kelime sayısının yanında gösterir; Eğitim, bir eğitimin bu bilgisayarda ne kadar sürdüğünü
+  söyler; Düzenleme ise bir seslendirmeden önce süreyi önceki sonuçlara göre verir.
+* **Planlanan tek seferlik lisans için bekleme listesi:** Kitap (30 dakikadan uzun işlerde), Eğitim ve "GPU
+  bulunamadı" bildiriminde, bir web sayfası açan **Bekleme listesine katıl** düğmesiyle bir satır var; uygulamanın
+  kendisi hiçbir şey göndermez. **Bir daha gösterme** bu satırı kalıcı olarak gizler. Mimvox'un kendisi ücretsiz
+  kalıyor.
 * **OmniVoice altı dil daha konuşuyor:** İbranice, Malayca, Tagalogca, Kmerce, Laoca ve Birmanca artık VoxCPM2 ya da
   Chatterbox olmadan da çalışıyor. VoxCPM2 kuruluysa Otomatik ve Tasarım, İbranice, Kmerce, Laoca ve Birmanca için
   yine VoxCPM2'yi seçer, çünkü bu dillerde o daha anlaşılır konuşuyor.

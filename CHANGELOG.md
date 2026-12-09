@@ -13,6 +13,13 @@
   menu entry of the AppImage starts when the home folder has a `%` in its name.
 * **ffmpeg on Linux comes from GitHub:** when ffmpeg is not installed, setup downloads a portable build. The site it
   came from often timed out, so that step failed; setup now takes the same builds as on Windows.
+* **How long a job takes, before it starts:** Book shows the time to make the chosen chapters, first from the
+  graphics card or processor and, once a chapter is read, from this computer's own speed. Speak shows it next to the
+  word count for more than a minute of speech, Train says how long a training took on this computer, and Edit gives
+  it before a dub from earlier results.
+* **A waitlist for a planned one-time licence:** Book (for work of more than 30 minutes), Train and the "No GPU
+  found" notice have a line with **Join the waitlist**, which opens a web page; the app itself sends nothing.
+  **Don't show this again** hides the line for good. Mimvox itself stays free.
 * **OmniVoice speaks six more languages:** Hebrew, Malay, Tagalog, Khmer, Lao and Burmese, so they work without
   VoxCPM2 or Chatterbox. When VoxCPM2 is installed, Auto and Design still pick it for Hebrew, Khmer, Lao and Burmese,
   where it speaks more clearly.

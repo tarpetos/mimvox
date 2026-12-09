@@ -3,7 +3,7 @@
 ## 0.10.2
 
 * **Instalasi berjalan di folder yang namanya berisi spasi:** pemasangan mesin ucapan dan model suara gagal dengan
-  "File not found" jika Mimvox atau folder datanya berada di jalur yang berisi spasi, seperti `D:\Program Files`.
+  “File not found” jika Mimvox atau folder datanya berada di jalur yang berisi spasi, seperti `D:\Program Files`.
   Sudah diperbaiki di Windows, macOS, dan Linux.
 * **Jalur lain dengan karakter yang tidak biasa:** foto dengan `%` di nama atau foldernya kini tampil dan bisa masuk
   ke video; **Tampilkan di folder** di Windows memilih file meski jalurnya berisi spasi atau koma; program uninstal
@@ -12,6 +12,14 @@
 * **ffmpeg di Linux kini diambil dari GitHub:** jika ffmpeg belum terpasang, instalasi mengunduh build portabel. Situs
   asalnya sering tidak merespons tepat waktu, sehingga langkah itu gagal; kini instalasi memakai build yang sama
   seperti di Windows.
+* **Lama sebuah pekerjaan, sebelum dimulai:** Buku menampilkan waktu untuk membuat bab yang dipilih, mula-mula
+  berdasarkan kartu grafis atau prosesor, lalu setelah satu bab dibacakan, berdasarkan kecepatan nyata komputer ini.
+  Bicara menampilkannya di samping jumlah kata jika ucapannya lebih dari satu menit, Latih memberi tahu berapa lama
+  pelatihan berlangsung di komputer ini, dan Sunting menyebutkannya sebelum sulih suara berdasarkan hasil sebelumnya.
+* **Daftar tunggu untuk lisensi sekali bayar yang direncanakan:** Buku (untuk pekerjaan lebih dari 30 menit), Latih,
+  dan pemberitahuan “GPU tidak ditemukan” punya baris dengan **Gabung daftar tunggu**, yang membuka halaman web;
+  aplikasinya sendiri tidak mengirim apa pun. **Jangan tampilkan lagi** menyembunyikan baris itu untuk seterusnya.
+  Mimvox sendiri tetap gratis.
 * **OmniVoice kini berbicara dalam enam bahasa lagi:** Ibrani, Melayu, Tagalog, Khmer, Laos, dan Burma, sehingga
   bahasa-bahasa ini bisa dipakai tanpa VoxCPM2 atau Chatterbox. Jika VoxCPM2 terpasang, Otomatis dan Desain tetap
   memilihnya untuk bahasa Ibrani, Khmer, Laos, dan Burma, karena dalam bahasa-bahasa itu ucapannya lebih jelas.
