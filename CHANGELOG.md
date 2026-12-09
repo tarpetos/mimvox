@@ -11,6 +11,8 @@
   **Show in folder** on Windows selects the file when its path has spaces or commas; the uninstaller finds a data
   folder with non-ASCII letters, such as `D:\Тарас\mimvox`; character voices start from such folders too; the Linux
   menu entry of the AppImage starts when the home folder has a `%` in its name.
+* **ffmpeg on Linux comes from GitHub:** when ffmpeg is not installed, setup downloads a portable build. The site it
+  came from often timed out, so that step failed; setup now takes the same builds as on Windows.
 * **OmniVoice speaks six more languages:** Hebrew, Malay, Tagalog, Khmer, Lao and Burmese, so they work without
   VoxCPM2 or Chatterbox. When VoxCPM2 is installed, Auto and Design still pick it for Hebrew, Khmer, Lao and Burmese,
   where it speaks more clearly.

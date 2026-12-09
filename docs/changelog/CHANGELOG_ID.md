@@ -9,6 +9,9 @@
   ke video; **Tampilkan di folder** di Windows memilih file meski jalurnya berisi spasi atau koma; program uninstal
   menemukan folder data dengan huruf non-ASCII, seperti `D:\Тарас\mimvox`; suara karakter juga bisa dimulai dari
   folder seperti itu; baris AppImage di menu Linux menjalankan aplikasi meski nama folder home berisi `%`.
+* **ffmpeg di Linux kini diambil dari GitHub:** jika ffmpeg belum terpasang, instalasi mengunduh build portabel. Situs
+  asalnya sering tidak merespons tepat waktu, sehingga langkah itu gagal; kini instalasi memakai build yang sama
+  seperti di Windows.
 * **OmniVoice kini berbicara dalam enam bahasa lagi:** Ibrani, Melayu, Tagalog, Khmer, Laos, dan Burma, sehingga
   bahasa-bahasa ini bisa dipakai tanpa VoxCPM2 atau Chatterbox. Jika VoxCPM2 terpasang, Otomatis dan Desain tetap
   memilihnya untuk bahasa Ibrani, Khmer, Laos, dan Burma, karena dalam bahasa-bahasa itu ucapannya lebih jelas.

@@ -10,6 +10,9 @@
   Kommas enthält; das Deinstallationsprogramm findet einen Datenordner mit Nicht-ASCII-Buchstaben wie
   `D:\Тарас\mimvox`; auch die Figurenstimmen starten aus solchen Ordnern; der Eintrag des AppImage im Linux-Menü
   startet die App, auch wenn der Name des Home-Ordners ein `%` enthält.
+* **ffmpeg unter Linux kommt von GitHub:** Ist ffmpeg nicht installiert, lädt die Einrichtung eine portable Version
+  herunter. Die Seite, von der sie bisher kam, antwortete oft nicht rechtzeitig, sodass dieser Schritt fehlschlug;
+  jetzt nimmt die Einrichtung dieselben Builds wie unter Windows.
 * **OmniVoice spricht sechs weitere Sprachen:** Hebräisch, Malaiisch, Tagalog, Khmer, Laotisch und Birmanisch, die
   damit ohne VoxCPM2 oder Chatterbox funktionieren. Ist VoxCPM2 installiert, wählen „Auto“ und „Gestaltung“ für
   Hebräisch, Khmer, Laotisch und Birmanisch weiterhin VoxCPM2, da es diese Sprachen deutlicher spricht.

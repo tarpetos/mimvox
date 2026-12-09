@@ -10,6 +10,9 @@
   encontra uma pasta de dados com letras fora do ASCII, como `D:\Тарас\mimvox`; as vozes de personagens também iniciam
   a partir dessas pastas; a entrada do AppImage no menu do Linux abre o aplicativo mesmo quando a pasta pessoal tem um
   `%` no nome.
+* **O ffmpeg no Linux vem do GitHub:** quando o ffmpeg não está instalado, a instalação baixa uma versão portátil. O
+  site de onde ela vinha muitas vezes não respondia a tempo, e essa etapa falhava; agora a instalação usa as mesmas
+  versões que no Windows.
 * **O OmniVoice fala mais seis idiomas:** hebraico, malaio, tagalo, khmer, laosiano e birmanês, que agora funcionam
   sem o VoxCPM2 ou o Chatterbox. Com o VoxCPM2 instalado, o Auto e o Design continuam escolhendo o VoxCPM2 para
   hebraico, khmer, laosiano e birmanês, idiomas em que ele fala com mais clareza.

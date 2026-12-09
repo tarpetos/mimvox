@@ -9,6 +9,9 @@
   videolara giriyor; Windows'ta **Klasörde göster**, yolunda boşluk ya da virgül olan dosyayı da seçiyor; kaldırma
   programı `D:\Тарас\mimvox` gibi ASCII dışı harfler içeren bir veri klasörünü de buluyor; karakter sesleri de böyle
   klasörlerden başlıyor; AppImage'ın Linux menüsündeki satırı, ev klasörünün adında `%` olsa da uygulamayı başlatıyor.
+* **Linux'ta ffmpeg artık GitHub'dan geliyor:** ffmpeg kurulu değilse kurulum taşınabilir bir sürümünü indirir.
+  İndirildiği site sık sık zaman aşımına uğruyordu, bu yüzden bu adım başarısız oluyordu; kurulum artık
+  Windows'takiyle aynı sürümleri alıyor.
 * **OmniVoice altı dil daha konuşuyor:** İbranice, Malayca, Tagalogca, Kmerce, Laoca ve Birmanca artık VoxCPM2 ya da
   Chatterbox olmadan da çalışıyor. VoxCPM2 kuruluysa Otomatik ve Tasarım, İbranice, Kmerce, Laoca ve Birmanca için
   yine VoxCPM2'yi seçer, çünkü bu dillerde o daha anlaşılır konuşuyor.

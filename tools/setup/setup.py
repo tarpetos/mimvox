@@ -404,7 +404,7 @@ STEP_COMPONENTS = {
     **{f"{name}_{part}": name for name in CLONE_MODELS for part in ("env", "models")},
 }
 # Portable ffmpeg for Windows when Applio (which brings one) is not installed.
-FFMPEG_WINDOWS_URL = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-{}-gpl.zip"
+FFMPEG_URL = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-{}-gpl.{}"
 UV_HTTP_TIMEOUT = "600"
 UV_HTTP_RETRIES = "5"
 # Records the commit of a source tree that came as an archive (no git).
@@ -1664,7 +1664,7 @@ class Setup:
         return self.runtime / "ffmpeg"
 
     def _portable_ffmpeg(self) -> None:
-        """On PATH or in the runtime, else a static build on Linux, Homebrew's on macOS when Homebrew is there."""
+        """On PATH or in the runtime, else a portable build on Linux, Homebrew's on macOS when Homebrew is there."""
         exe = ".exe" if self.plat == "windows" else ""
         if self.plat == "windows" and "training" in self.components:
             return  # Applio's prerequisites bring ffmpeg.exe / ffprobe.exe
@@ -1674,7 +1674,7 @@ class Setup:
             say("ffmpeg: present (portable).")
             return
         if self.plat == "windows":
-            url = FFMPEG_WINDOWS_URL.format("winarm64" if self.arch == "arm64" else "win64")
+            url = FFMPEG_URL.format("winarm64" if self.arch == "arm64" else "win64", "zip")
             say(f"ffmpeg: downloading a portable build ({url})...")
             with tempfile.TemporaryDirectory() as tmp:
                 archive = Path(tmp) / "ffmpeg.zip"
@@ -1699,8 +1699,7 @@ class Setup:
                     "(https://brew.sh), run 'brew install ffmpeg', then run setup again."
                 )
             return
-        arch = "arm64" if self.arch == "arm64" else "amd64"
-        url = f"https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-{arch}-static.tar.xz"
+        url = FFMPEG_URL.format("linuxarm64" if self.arch == "arm64" else "linux64", "tar.xz")
         say(f"ffmpeg: downloading a portable build ({url})...")
         with tempfile.TemporaryDirectory() as tmp:
             archive = Path(tmp) / "ffmpeg.tar.xz"

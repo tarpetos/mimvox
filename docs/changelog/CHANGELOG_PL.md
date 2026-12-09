@@ -10,6 +10,9 @@
   deinstalator znajduje folder danych z literami spoza ASCII, na przykład `D:\Тарас\mimvox`; głosy postaci też
   uruchamiają się z takich folderów; wpis AppImage w menu Linuksa uruchamia aplikację, nawet gdy nazwa folderu
   domowego zawiera `%`.
+* **ffmpeg na Linuksie pochodzi z GitHuba:** gdy ffmpeg nie jest zainstalowany, instalacja pobiera jego przenośną
+  wersję. Strona, z której pochodziła, często nie odpowiadała na czas, więc ten krok kończył się błędem; teraz
+  instalacja bierze te same wersje co na Windowsie.
 * **OmniVoice mówi w sześciu kolejnych językach:** hebrajskim, malajskim, tagalskim, khmerskim, laotańskim i
   birmańskim, więc działają one bez VoxCPM2 i Chatterboxa. Gdy VoxCPM2 jest zainstalowany, Auto i „Tworzenie” nadal
   wybierają go dla hebrajskiego, khmerskiego, laotańskiego i birmańskiego, bo w tych językach mówi wyraźniej.
