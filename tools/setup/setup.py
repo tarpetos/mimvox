@@ -40,9 +40,14 @@ APP_DIR_NAME = "mimvox"
 LOCKS = Path(__file__).with_name("locks")  # written by lock.py from a working runtime
 
 
+def constraint_args(path: Path) -> list[str]:
+    # uv before 0.13 cuts a -c path at its first space; a file URI has none (astral-sh/uv#12639)
+    return ["-c", path.absolute().as_uri()]
+
+
 def lock_args(env: str) -> list[str]:
     """Every package of that environment at the version it was tested with."""
-    return ["-c", str(LOCKS / f"{env}.txt")]
+    return constraint_args(LOCKS / f"{env}.txt")
 
 
 def canonical_name(name: str) -> str:
@@ -1979,7 +1984,7 @@ class Setup:
         new = venv.with_name(venv.name + ".new")
         if not (
             self._runtime_python(label, version, cwd)
-            and self._build_from_cache(label, new, version, install, ["-c", str(constraints)] if pins else [], cwd)
+            and self._build_from_cache(label, new, version, install, constraint_args(constraints) if pins else [], cwd)
         ):
             if new.exists():
                 _rmtree(new)

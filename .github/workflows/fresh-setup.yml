@@ -27,8 +27,11 @@ jobs:
     defaults:
       run:
         shell: bash
+        working-directory: app dir
     steps:
       - uses: actions/checkout@v7
+        with:
+          path: app dir
 
       - uses: astral-sh/setup-uv@v10.3.3
         with:
@@ -47,7 +50,7 @@ jobs:
             macOS) export HOME="$profile"; location="$profile/Library/Application Support/mimvox/location.toml" ;;
             Windows) export LOCALAPPDATA="$profile"; location="$profile/mimvox/location.toml" ;;
           esac
-          uv run --no-project --python 3.12 python tools/setup/setup.py --data-dir "$RUNNER_TEMP/data" --cpu --yes \
+          uv run --no-project --python 3.12 python tools/setup/setup.py --data-dir "$RUNNER_TEMP/data dir" --cpu --yes \
             --skip-toolchain --skip-models --force \
             --components speech,omnivoice,training,translation,native_accent,music_removal,ukrainian,voxcpm,chatterbox,cast
           if [[ ! -f "$location" ]]; then echo "::error::setup wrote no $location"; exit 1; fi
@@ -55,7 +58,7 @@ jobs:
       - name: Check the runtime
         run: |
           export LC_ALL=C
-          runtime="$RUNNER_TEMP/data/runtime"
+          runtime="$RUNNER_TEMP/data dir/runtime"
           if [[ "$RUNNER_OS" == Windows ]]; then python=Scripts/python.exe; llama=llama-server.exe; else python=bin/python; llama=llama-server; fi
           pins() {
             tr -d '\r' | grep -E '^[A-Za-z0-9][^ ]*==' | sed -E 's/\+[^;[:space:]]*$//' \
@@ -85,4 +88,4 @@ jobs:
         if: always()
         run: |
           df -h "$RUNNER_TEMP"
-          du -sh "$RUNNER_TEMP/data" "$RUNNER_TEMP/data"/* "$RUNNER_TEMP/data/runtime"/* 2>/dev/null || true
+          du -sh "$RUNNER_TEMP/data dir" "$RUNNER_TEMP/data dir"/* "$RUNNER_TEMP/data dir/runtime"/* 2>/dev/null || true

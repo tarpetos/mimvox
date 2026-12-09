@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+* **Setup works from folders with spaces:** installing the speech engine and the voice models failed with
+  "File not found" when Mimvox or its data folder was in a path with a space, such as `D:\Program Files`. Fixed on
+  Windows, macOS and Linux.
 * **OmniVoice speaks six more languages:** Hebrew, Malay, Tagalog, Khmer, Lao and Burmese, so they work without
   VoxCPM2 or Chatterbox. When VoxCPM2 is installed, Auto and Design still pick it for Hebrew, Khmer, Lao and Burmese,
   where it speaks more clearly.
