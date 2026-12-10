@@ -1,6 +1,6 @@
 name: CI
 
-# Entry point for every pull request check: lint.yml and test.yml run from here.
+# Entry point for every pull request check: lint.yml, test.yml and fresh-setup.yml run from here.
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
@@ -56,6 +56,7 @@ jobs:
     outputs:
       python: ${{ steps.diff.outputs.python }}
       engine: ${{ steps.diff.outputs.engine }}
+      setup: ${{ steps.diff.outputs.setup }}
       rust: ${{ steps.diff.outputs.rust }}
     steps:
       - uses: actions/checkout@v7
@@ -69,7 +70,8 @@ jobs:
           echo "$files"
           check() { if grep -qE "$2" <<< "$files"; then echo "$1=true" >> "$GITHUB_OUTPUT"; fi; }
           check python '\.py$|^pyproject\.toml$|^\.github/workflows/lint\.yml$'
-          check engine '^engine/.*\.py$|^(pyproject\.toml|uv\.lock)$|^\.github/workflows/test\.yml$'
+          check engine '^(engine|tools/setup)/.*\.py$|^(pyproject\.toml|uv\.lock)$|^\.github/workflows/test\.yml$'
+          check setup '^tools/setup/|^crates/engine-client/|^crates/desktop/src/ui/setuprun\.rs$|^scripts/build/stage_resources\.py$|^\.github/workflows/fresh-setup\.yml$'
           check rust '^crates/|(^|/)(Cargo\.toml|Cargo\.lock|rustfmt\.toml)$|^\.github/workflows/(lint|test)\.yml$'
 
   lint:
@@ -87,3 +89,9 @@ jobs:
     with:
       rust: ${{ needs.changes.outputs.rust == 'true' }}
       engine: ${{ needs.changes.outputs.engine == 'true' }}
+
+  setup:
+    name: Fresh setup
+    needs: changes
+    if: needs.changes.outputs.setup == 'true'
+    uses: ./.github/workflows/fresh-setup.yml

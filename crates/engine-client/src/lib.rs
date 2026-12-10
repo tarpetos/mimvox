@@ -84,11 +84,11 @@ pub fn find_resources() -> Option<PathBuf> {
     if let Some(p) = env_path("MIMVOX_RESOURCES") {
         return Some(p);
     }
-    let exe = std::env::current_exe().ok();
-    // Windows' canonical form is a \\?\ path, which setup and Python tools cannot all take.
-    #[cfg(unix)]
-    let exe = exe.map(|p| p.canonicalize().unwrap_or(p));
-    let exe_dir = exe.and_then(|p| p.parent().map(Path::to_path_buf));
+    // dunce: Windows' own canonical form is a \\?\ path, which setup's file URIs and other tools cannot take.
+    let exe_dir = std::env::current_exe()
+        .ok()
+        .map(|p| dunce::canonicalize(&p).unwrap_or(p))
+        .and_then(|p| p.parent().map(Path::to_path_buf));
 
     let mut candidates: Vec<PathBuf> = Vec::new();
     if let Some(dir) = &exe_dir {
@@ -607,6 +607,15 @@ fn parse_line(line: &str) -> Result<Option<EngineMsg>, ()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_resources_folder_is_a_plain_path() {
+        if std::env::var_os("MIMVOX_RESOURCES").is_some() {
+            return;
+        }
+        let res = find_resources().expect("the checkout's resources");
+        assert!(!res.to_string_lossy().starts_with(r"\\?\"), "{}", res.display());
+    }
 
     #[test]
     fn one_lock_per_data_dir() {

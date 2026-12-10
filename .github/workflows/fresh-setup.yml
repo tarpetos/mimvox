@@ -3,6 +3,7 @@ name: Fresh setup
 on:
   push:
     branches: ["chore/release-*"]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -35,6 +36,7 @@ jobs:
 
       - uses: astral-sh/setup-uv@v10.3.3
         with:
+          version: "0.12.18"
           enable-cache: false
 
       - name: Free space before

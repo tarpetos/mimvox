@@ -27,7 +27,7 @@ STAGE = REPO / "crates" / "desktop" / "target" / "bundle-resources"
 
 REQUIRED_DIRS = ["engine/src", "presets", "tools/setup", "contract"]
 OPTIONAL_FILES = ["DISCLAIMER.md", "THIRD_PARTY_NOTICES.md", "LICENSE", "LICENSE.md"]
-# The uv the installers carry (keep it equal to UV_VERSION in setup.sh / setup.cmd).
+# The uv the installers carry (keep it equal to UV_VERSION in setup.sh / setup.cmd and the one fresh-setup.yml uses).
 UV_VERSION = "0.12.18"
 UV_RELEASES = f"https://github.com/astral-sh/uv/releases/download/{UV_VERSION}"
 IGNORE = shutil.ignore_patterns(

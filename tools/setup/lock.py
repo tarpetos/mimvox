@@ -8,6 +8,7 @@ Windows or macOS install, at the versions they resolve to under those pins. Setu
 
 from __future__ import annotations
 
+import functools
 import importlib.util
 import os
 import re
@@ -27,6 +28,7 @@ LINE = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==([^\s;+]+)")
 BUILD = re.compile(r"^(nvidia-|cuda-|triton$|pytorch-triton)")
 
 
+@functools.cache
 def setup_module() -> types.ModuleType:
     spec = importlib.util.spec_from_file_location("mimvox_setup_lock", HERE / "setup.py")
     module = importlib.util.module_from_spec(spec)
@@ -125,7 +127,7 @@ def compile_for(
             "--python-platform",
             target,
             "-c",
-            constraints.absolute().as_uri(),
+            setup_module().file_uri(constraints),
             inputs,
             cwd=cwd,
             env=env,
