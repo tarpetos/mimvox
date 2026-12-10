@@ -5,7 +5,7 @@
 # runtime.toml, and ends with the command that starts the app. Safe to run again: it resumes where it stopped.
 # Options: --data-dir DIR  --skip-toolchain  --skip-models  --cpu  --yes  --quick-check  (see tools/setup/setup.py)
 set -eu
-UV_VERSION=0.12.18
+UV_VERSION=0.13.13
 cd "$(dirname "$0")"
 if ! command -v uv >/dev/null 2>&1; then
     echo "[setup] Installing uv $UV_VERSION..."
