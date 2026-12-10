@@ -190,7 +190,7 @@ files and setup's `.mimvox-setup-ok` stamp there. Runtimes of earlier versions h
 
 ## Where the data directory is
 
-The runtime alone is about 30 GB, so it can live on any drive. Setup asks where (default below) and the app finds it
+The runtime takes 13 to 52 GB, depending on the parts installed, so it can live on any drive. Setup asks where (default below) and the app finds it
 in this order:
 
 1. `MIMVOX_DATA` environment variable (an absolute path);
@@ -210,9 +210,9 @@ existing runtime in the chosen directory reuses it and only fills in what is mis
 ### Setup and moving the install (subprocess interface)
 
 `setup.cmd` / `./setup.sh` take `--data-dir DIR`, `--yes`, `--force` and others (`--help`). Before anything is
-downloaded setup prints the install location, the free space there and the size (about 30 GB: engine + OmniVoice ~11 GB,
-Applio/RVC ~12 GB, Redub models ~4.5 GB, music removal ~0.3 GB, zero-shot native accent ~2 GB, plus ~0.1 GB per voice), or "Existing runtime found, nothing big to download". It
-refuses when the drive has under 34 GB free unless `--force`. `--no-zero-shot-vc` leaves out Seed-VC (see
+downloaded setup prints the install location, the free space there and the size of the chosen parts (`COMPONENTS` in
+setup.py: 13 GB for the engine and Chatterbox, 52 GB for everything, plus ~0.1 GB per voice), or "Existing runtime found, nothing big to download". It
+refuses when the drive has less than that plus 4 GB free unless `--force`. `--no-zero-shot-vc` leaves out Seed-VC (see
 [Native accent](#native-accent-accent)). An existing `runtime/index-tts` (IndexTTS-2.5 of earlier
 versions, ~19 GB) is deleted only with `--remove-indextts` or a "y" at the prompt in an interactive terminal; with `--yes`
 setup only prints a hint. Without `--yes` it asks (interactive; the app opens a terminal running plain

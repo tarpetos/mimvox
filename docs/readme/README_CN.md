@@ -41,9 +41,9 @@ Mimvox 能在哪些系统上运行，以及用什么硬件计算。只要有受�
 
 | 系统 | NVIDIA 显卡 | AMD 显卡 | Apple GPU | Intel 显卡 | 仅处理器（Intel 或 AMD） |
 | --- | --- | --- | --- | --- | --- |
-| **Windows** x64 | **支持**（CUDA；在 RTX 4070 上开发） | 仅处理器（计划在 0.11.0 支持） | 不适用 | 仅处理器（计划在 0.11.0 支持） | 支持，较慢 |
-| **Linux** x64 | **支持**（CUDA） | **支持**（ROCm，新增；在 RX 9070 XT 上测试） | 不适用 | 仅处理器（计划在 0.11.0 支持） | 支持，较慢 |
-| **macOS** Apple Silicon（M1 及更新） | 不适用 | 不适用 | **支持**（MPS；在搭载 M5 Pro 的 MacBook Pro 上验证） | 不适用 | 不适用 |
+| **Windows** x64 | **支持**（CUDA） | 不支持（计划在 0.11.0 支持） | — | 不支持（计划在 0.11.0 支持） | 支持，较慢 |
+| **Linux** x64 | **支持**（CUDA） | **支持**（ROCm） | — | 不支持（计划在 0.11.0 支持） | 支持，较慢 |
+| **macOS** Apple Silicon（M1 及更新） | — | — | **支持**（MPS） | — | — |
 
 Windows 上的 AMD 显卡（[#204](https://github.com/tarpetos/mimvox/issues/204)）以及 Windows 和 Linux 上的 Intel Arc 与 Core Ultra 显卡（[#233](https://github.com/tarpetos/mimvox/issues/233)）的 GPU 支持计划在 0.11.0 推出。由拥有这些 GPU 的用户进行测试：如果你有 Intel GPU，请查看 [#233](https://github.com/tarpetos/mimvox/issues/233)。
 
@@ -154,7 +154,7 @@ CMU ARCTIC 录音的版权为 Copyright (c) 2003 Carnegie Mellon University；�
 | **AMD 显卡** | **仅限 Linux，新增功能，测试较少。** 需要 PyTorch 的 ROCm 版本所支持的 Radeon 显卡（RDNA2 或更新是稳妥的选择），显存 8 GB 或以上。安装程序会识别它并安装 ROCm 版 PyTorch；无需另外安装 ROCm。你的用户需要有 `/dev/kfd` 的访问权限（`render` 和 `video` 用户组）。已在 RX 9070 XT 上测试。在 Windows 上使用 AMD 显卡时，计算由 CPU 完成。 |
 | **macOS** | Apple Silicon，通过 MPS 运行，已在搭载 M5 Pro 的 MacBook Pro 上验证。不支持 Intel 芯片的 Mac。 |
 | **仅处理器** | 能用，但很慢：一个短句约需 1-4 分钟。OmniVoice 约需 12 GB 内存，VoxCPM2 约需 16 GB（仅供参考，见上表）；8 GB 内存时可以用 Chatterbox 朗读（见[平台与硬件](#平台与硬件)）。 |
-| **磁盘空间** | 运行环境约需 **30 GB**（语音引擎含 Whisper 约 9.3 GB，OmniVoice 约 3.3 GB，Applio/RVC 约 12 GB：两个各自带有 PyTorch 的 Python 环境；另外还有用于编辑的 Whisper 和翻译模型约 4.5 GB、去除音乐的模型约 0.3 GB，以及为未训练声音提供母语口音的零样本声音转换器约 2 GB，`--no-zero-shot-vc` 可以不装它），每个声音另需约 0.1 GB。有 NVIDIA 或 AMD 显卡时，安装程序还会为编辑添加更好的翻译模型（NLLB-200 1.3B，下载 5.5 GB，保存后占 2.7 GB；`--better-translation no` 可以不装它），总计约 **33 GB**。声音克隆模型有 OmniVoice、VoxCPM2（6 GB）和 Chatterbox（4.3 GB）；至少安装一个，另外两个可选。安装程序会询问安装位置（默认：本地应用数据文件夹），显示剩余空间，低于 34 GB 时拒绝安装（使用更好的翻译模型时为 40 GB，因为转换期间还要容纳下载的文件），除非加上 `--force`；`setup --move-to <dir>` 可以移动现有的安装。旧安装中的 `runtime/index-tts`（IndexTTS，约 19 GB）已不再使用：安装程序会提示删除它（`--remove-indextts`）。 |
+| **磁盘空间** | **13 到 52 GB**，取决于安装的内容：语音引擎加一个语音模型约 13 GB，全部安装约 52 GB，每个声音另需约 0.1 GB。安装界面会列出每个部分及其大小。安装程序会询问安装位置（默认：本地应用数据文件夹），并需要再多 4 GB 的可用空间（`--force` 跳过检查）；`setup --move-to <dir>` 可移动现有安装。旧安装中的 `runtime/index-tts`（IndexTTS，约 19 GB）已不再使用：安装程序会提示删除（`--remove-indextts`）。 |
 | **麦克风** | 任何像样的麦克风都可以；耳机麦克风或距离嘴巴 15-20 cm 的桌面麦克风都行。参见[录音指南](../../docs/recording-guide.md)。 |
 | **网络** | 只在安装时需要一次，用于下载工具链、运行环境和模型（从 Hugging Face 下载数 GB）。 |
 | **语言** | 支持英语、乌克兰语以及另外约 60 种语言的语音（文本的语言可在设置中选择）。你可以用英语录音；若想在另一种语言中获得最自然的口音，提供一段该语言的简短参考音频会有帮助。 |

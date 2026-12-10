@@ -211,7 +211,7 @@
         <a data-asset=".AppImage" href="https://github.com/tarpetos/mimvox/releases/latest">Linux<span>.AppImage</span></a>
         <a data-asset=".deb" href="https://github.com/tarpetos/mimvox/releases/latest">Debian, Ubuntu<span>.deb</span></a>
       </div>
-      <div class="meta">The app is the first step: on its first start it installs the speech engine and models (about 30 GB).</div>
+      <div class="meta">The app is the first step: on its first start it installs the speech engine and the models you choose (13 to 52 GB).</div>
     </div>
 
     <div class="shot"><img src="demo.gif" alt="Mimvox: setup, a voice from your recordings or a reading, training, speaking, an audiobook and dubbing in your own voice" width="1100" height="683"></div>
@@ -272,14 +272,14 @@
     <div class="panel">
       <table>
         <tr><th>System</th><th>NVIDIA</th><th>AMD</th><th>Apple</th><th>Processor only</th></tr>
-        <tr><td><b>Windows</b> x64</td><td class="yes">Yes (CUDA)</td><td class="no">Processor</td><td class="no">n/a</td><td class="slow">Yes, slow</td></tr>
-        <tr><td><b>Linux</b> x64</td><td class="yes">Yes (CUDA)</td><td class="yes">Yes (ROCm, new)</td><td class="no">n/a</td><td class="slow">Yes, slow</td></tr>
-        <tr><td><b>macOS</b> M1 and later</td><td class="no">n/a</td><td class="no">n/a</td><td class="yes">Yes (MPS)</td><td class="no">n/a</td></tr>
+        <tr><td><b>Windows</b> x64</td><td class="yes">Yes (CUDA)</td><td class="no">No (planned for 0.11.0)</td><td class="no">—</td><td class="slow">Yes, slow</td></tr>
+        <tr><td><b>Linux</b> x64</td><td class="yes">Yes (CUDA)</td><td class="yes">Yes (ROCm)</td><td class="no">—</td><td class="slow">Yes, slow</td></tr>
+        <tr><td><b>macOS</b> M1 and later</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes (MPS)</td><td class="no">—</td></tr>
       </table>
     </div>
     <div class="reqs">
       <div class="panel"><b>8 GB</b><span>of video memory recommended; 12 GB runs every model.</span></div>
-      <div class="panel"><b>About 30 GB</b><span>of disk for the speech engine and models, downloaded once.</span></div>
+      <div class="panel"><b>13 to 52 GB</b><span>of disk for the speech engine and the models you choose, downloaded once.</span></div>
       <div class="panel"><b>Any microphone</b><span>A headset or a desk microphone 15-20 cm away. Or no microphone: use recordings you have.</span></div>
     </div>
     <p class="note">Intel Macs are not supported. What each model takes: <a href="https://github.com/tarpetos/mimvox#platforms-and-hardware">Platforms and hardware</a>.</p>

@@ -479,10 +479,8 @@ the clearest symptom), which is why the app does not use them.
 
 ## Disk and memory
 
-- About 30 GB for the runtime and the models: the engine environment with OmniVoice ~11 GB, Applio/RVC ~12 GB (two
-  Python environments with their own PyTorch), Whisper and NLLB 600M for Redub ~4.5 GB, Hybrid Demucs for music removal
-  ~0.3 GB, Seed-VC for the native accent of untrained voices ~2 GB. With an NVIDIA GPU setup adds NLLB 1.3B (2.7 GB in
-  fp16, a 5.5 GB download): about 33 GB.
+- 13 to 52 GB for the runtime and the models, depending on the parts installed (sizes in `COMPONENTS` in
+  tools/setup/setup.py). A full install measured 50 GB on Linux with an NVIDIA GPU (2026-12-10).
 - OmniVoice peaks at 4.5 GB of VRAM with the 7-12 s reference cut; the RVC worker adds ~1-2 GB, the zero-shot
   converter (Seed-VC, only while an untrained voice uses the native accent) ~1.6 GB. On a graphics card OmniVoice and
   the converter take turns instead of overlapping. 8 GB or more is recommended and 12 GB was used in testing; what

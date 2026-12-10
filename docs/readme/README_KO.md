@@ -41,9 +41,9 @@ Mimvox가 실행되는 환경과 연산에 사용하는 하드웨어입니다. �
 
 | 시스템 | NVIDIA GPU | AMD GPU | Apple GPU | Intel GPU | CPU만(Intel 또는 AMD) |
 | --- | --- | --- | --- | --- | --- |
-| **Windows** x64 | **지원**(CUDA, RTX 4070에서 개발) | CPU만(0.11.0에서 지원 예정) | 해당 없음 | CPU만(0.11.0에서 지원 예정) | 지원, 느림 |
-| **Linux** x64 | **지원**(CUDA) | **지원**(ROCm, 새로 추가, RX 9070 XT에서 테스트) | 해당 없음 | CPU만(0.11.0에서 지원 예정) | 지원, 느림 |
-| **macOS** Apple Silicon(M1 이상) | 해당 없음 | 해당 없음 | **지원**(MPS, M5 Pro 탑재 MacBook Pro에서 검증) | 해당 없음 | 해당 없음 |
+| **Windows** x64 | **지원**(CUDA) | 미지원(0.11.0에서 지원 예정) | — | 미지원(0.11.0에서 지원 예정) | 지원, 느림 |
+| **Linux** x64 | **지원**(CUDA) | **지원**(ROCm) | — | 미지원(0.11.0에서 지원 예정) | 지원, 느림 |
+| **macOS** Apple Silicon(M1 이상) | — | — | **지원**(MPS) | — | — |
 
 Windows의 AMD 그래픽카드([#204](https://github.com/tarpetos/mimvox/issues/204))와 Windows·Linux의 Intel Arc 및 Core Ultra 그래픽([#233](https://github.com/tarpetos/mimvox/issues/233))에 대한 GPU 지원은 0.11.0에서 예정되어 있습니다. 이 GPU를 가진 분들이 테스트합니다. Intel GPU가 있다면 [#233](https://github.com/tarpetos/mimvox/issues/233)를 확인해 주세요.
 
@@ -154,7 +154,7 @@ CMU ARCTIC 녹음은 Copyright (c) 2003 Carnegie Mellon University이며, 라이
 | **AMD GPU** | **Linux 전용이며, 새로 추가되어 테스트가 덜 되었습니다.** PyTorch ROCm 빌드가 지원하는 Radeon 카드(RDNA2 이상이 안전한 선택)와 8 GB 이상의 VRAM. 설치 과정에서 카드를 찾아 PyTorch ROCm 빌드를 설치하므로 ROCm을 따로 설치할 필요가 없습니다. 사용자 계정에 `/dev/kfd` 접근 권한(`render` 및 `video` 그룹)이 필요합니다. RX 9070 XT에서 테스트했습니다. AMD GPU가 있는 Windows는 CPU를 사용합니다. |
 | **macOS** | MPS를 통한 Apple Silicon, M5 Pro 탑재 MacBook Pro에서 검증했습니다. Intel Mac은 지원하지 않습니다. |
 | **CPU만** | 작동하지만 느립니다. 짧은 문장 하나에 약 1-4분이 걸립니다. RAM은 OmniVoice에 약 12 GB, VoxCPM2에 16 GB(참고치, 표 참조)가 필요하며, 8 GB에서는 Chatterbox로 말할 수 있습니다([플랫폼과 하드웨어](#플랫폼과-하드웨어) 참조). |
-| **디스크 공간** | 런타임에 약 **30 GB**(Whisper를 포함한 음성 엔진 ~9.3 GB, OmniVoice ~3.3 GB, Applio/RVC ~12 GB: 각자 PyTorch를 갖춘 두 개의 Python 환경, 여기에 편집용 Whisper와 번역 모델 ~4.5 GB, 음악 제거 모델 ~0.3 GB, 학습하지 않은 목소리의 원어민 억양용 제로샷 음성 변환기 ~2 GB가 더해지며, `--no-zero-shot-vc`로 제외 가능), 그리고 목소리 하나당 ~0.1 GB가 필요합니다. NVIDIA 또는 AMD GPU가 있으면 설치 과정에서 편집용 고품질 번역 모델(NLLB-200 1.3B, 5.5 GB를 내려받아 2.7 GB로 보관, `--better-translation no`로 제외 가능)도 추가되어 모두 약 **33 GB**가 됩니다. 음성 복제 모델은 OmniVoice, VoxCPM2(6 GB), Chatterbox(4.3 GB)이며, 최소 하나가 설치되고 나머지 둘은 선택 사항입니다. 설치 프로그램은 설치 위치를 묻고(기본값: 로컬 앱 데이터 폴더), 남은 공간을 보여 주며, `--force`를 쓰지 않으면 34 GB 미만(고품질 번역 모델을 포함하면 40 GB, 변환하는 동안 다운로드 파일을 둘 공간이 필요하기 때문)에서는 설치를 거부합니다. `setup --move-to <dir>`는 기존 설치를 옮깁니다. 이전 설치의 `runtime/index-tts`(IndexTTS, ~19 GB)는 더 이상 사용하지 않으며, 설치 프로그램이 삭제를 제안합니다(`--remove-indextts`). |
+| **디스크 공간** | **13~52 GB**, 설치하는 항목에 따라 다릅니다: 음성 엔진과 음성 모델 하나는 약 13 GB, 전부 설치하면 52 GB, 목소리마다 약 0.1 GB가 더 필요합니다. 설정 화면에 각 항목과 크기가 표시됩니다. 설정은 설치 위치를 묻고(기본값: 로컬 앱 데이터 폴더) 그만큼에 4 GB의 여유 공간이 더 필요합니다(`--force`는 확인을 건너뜀). `setup --move-to <dir>`로 기존 설치를 옮길 수 있습니다. 이전 설치의 `runtime/index-tts`(IndexTTS, 약 19 GB)는 더 이상 쓰이지 않으며, 설정이 삭제를 제안합니다(`--remove-indextts`). |
 | **마이크** | 쓸 만한 마이크면 무엇이든 됩니다. 헤드셋이나 입에서 15-20 cm 떨어진 탁상 마이크면 충분합니다. [녹음 가이드](../../docs/recording-guide.md)를 참고하세요. |
 | **네트워크** | 설치하는 동안 한 번, 툴체인, 런타임, 모델(Hugging Face에서 수 GB)을 내려받는 데 필요합니다. |
 | **언어** | 영어, 우크라이나어 및 약 60개의 다른 언어로 말합니다(텍스트 언어는 설정에서 고릅니다). 영어로 녹음해도 되지만, 다른 언어에서 가장 자연스러운 억양을 원하면 그 언어로 된 짧은 참조 클립이 도움이 됩니다. |
