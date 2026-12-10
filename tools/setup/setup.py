@@ -40,9 +40,13 @@ APP_DIR_NAME = "mimvox"
 LOCKS = Path(__file__).with_name("locks")  # written by lock.py from a working runtime
 
 
+def file_args(flag: str, path: Path) -> list[str]:
+    # uv before 0.13 cuts the path of -c or --excludes at its first space; a file URI has none (astral-sh/uv#12639)
+    return [flag, path.absolute().as_uri()]
+
+
 def constraint_args(path: Path) -> list[str]:
-    # uv before 0.13 cuts a -c path at its first space; a file URI has none (astral-sh/uv#12639)
-    return ["-c", path.absolute().as_uri()]
+    return file_args("-c", path)
 
 
 def lock_args(env: str) -> list[str]:
@@ -2275,7 +2279,7 @@ class Setup:
         if self.plat == "windows" and self.gpu.backend == "xpu":
             excludes = self.temp_dir() / "applio-excludes.txt"
             excludes.write_text("".join(f"{name}\n" for name in APPLIO_WINDOWS_CUDA), encoding="utf-8")
-            command += ["--excludes", str(excludes), ONNXRUNTIME]
+            command += [*file_args("--excludes", excludes), ONNXRUNTIME]
         command += self._torch_args(self.applio_backend)
         self.must(command, "Installing the Applio requirements", cwd=self.applio)
         return True
