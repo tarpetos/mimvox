@@ -29,6 +29,11 @@ Opening a pull request means you agree to these terms.
 - A change that makes setup install something new the app or engine depends on (a Python package, a model, the Applio
   commit) also bumps `tools/setup/runtime_version.txt`: installed apps that update to it then ask the user to run setup
   again.
+- A path that the user typed, or that goes to another program (uv, git, Python, a file URI, a variable such as
+  `PYTHONPATH`), goes through `tools/setup/mimvox_paths.py` in setup and `crates/paths` in Rust. Each function there
+  returns the form its consumer takes or a refusal with a stable key, and both follow `tools/setup/path_cases.json`.
+  A test refuses `as_uri()`, `os.pathsep` and `\\?\` handling elsewhere in `tools/setup`, and Clippy refuses
+  `canonicalize` outside `crates/paths`.
 - The app must stay usable for its purpose only: cloning your own voice, or a voice you have explicit permission for
   (see [DISCLAIMER.md](DISCLAIMER.md)).
 

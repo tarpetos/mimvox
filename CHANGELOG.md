@@ -7,6 +7,10 @@
 * **Install location on Windows:** a data folder whose path is too long for Windows (over 80 characters, with long
   paths off) is refused at once with a plain sentence, instead of setup failing halfway; quotes around a pasted
   location are dropped, and the app starts its engine from a folder with `;` in its path.
+* **Install location names:** a location Windows cannot create is refused at once with a plain sentence, in the app
+  and in setup: a folder named `CON`, `NUL` or another name Windows keeps for itself, a name with one of
+  `< > : " | ? *`, or one that ends in a dot or a space. A location typed as `~/Mimvox`, or pasted in single quotes,
+  is understood.
 
 ## 0.10.4
 
