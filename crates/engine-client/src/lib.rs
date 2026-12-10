@@ -600,8 +600,12 @@ fn parse_line(line: &str) -> Result<Option<EngineMsg>, ()> {
 
 /// The engine's sources first, then any PYTHONPATH already set.
 fn engine_pythonpath(engine_src: &Path, existing: Option<OsString>) -> OsString {
-    let Some(existing) = existing.filter(|v| !v.is_empty()) else { return engine_src.into() };
-    // A folder with the list separator in its name cannot join a list: the sources alone still start the engine.
+    let sep = if cfg!(windows) { ';' } else { ':' };
+    // A folder with the list separator in its name cannot join a list (Windows would quote it, which Python does not
+    // read): the sources alone still start the engine.
+    let Some(existing) = existing.filter(|v| !v.is_empty() && !engine_src.to_string_lossy().contains(sep)) else {
+        return engine_src.into();
+    };
     std::env::join_paths(std::iter::once(engine_src.to_path_buf()).chain(std::env::split_paths(&existing)))
         .unwrap_or_else(|_| engine_src.into())
 }
