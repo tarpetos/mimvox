@@ -218,13 +218,16 @@ def test_real_tools_take_a_folder_with_this_name(entry, tmp_path):
         assert compiled.returncode == 0, compiled.stderr
         assert run([*compile_with, paths.uri(given / "missing.txt")], paths.plain(given)).returncode != 0
 
-    if WINDOWS:
-        deep = folder / ("d" * 120)
-        Path(paths.long(deep / ("e" * 120) / "f")).mkdir(parents=True)
-        assert len(str(deep / ("e" * 120) / "f")) > 260
-        removed = run(["cmd", "/c", "rmdir", "/s", "/q", paths.long(deep)], str(root))
-        assert removed.returncode == 0, removed.stderr
-        assert not Path(paths.long(deep)).exists()
+
+@pytest.mark.skipif(not WINDOWS, reason="only Windows has the long form")
+def test_rmdir_takes_a_folder_deeper_than_260_characters_in_the_long_form(tmp_path):
+    deep = paths.real(tmp_path) / "Program Files" / ("d" * 120)
+    leaf = deep / ("e" * 120) / "f"
+    Path(paths.long(leaf)).mkdir(parents=True)
+    assert len(str(leaf)) > 260
+    removed = run(f'cmd /c rmdir /s /q "{paths.long(deep)}"', tmp_path)
+    assert removed.returncode == 0, removed.stderr
+    assert not Path(paths.long(deep)).exists()
 
 
 def test_resolved_follows_links_and_stays_plain(tmp_path):
