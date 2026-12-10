@@ -34,36 +34,18 @@ from datetime import UTC, datetime
 from pathlib import Path
 from types import ModuleType
 
+import mimvox_paths
+from mimvox_paths import PathProblem
+
 APP_DIR_NAME = "mimvox"
 
 
 LOCKS = Path(__file__).with_name("locks")  # written by lock.py from a working runtime
 
 
-def plain(path: Path) -> str:
-    text = str(path)
-    if text.startswith("\\\\?\\UNC\\"):
-        return "\\\\" + text[8:]
-    if text.startswith("\\\\?\\"):
-        return text[4:]
-    return text
-
-
-def real(path: Path) -> Path:
-    # Windows' resolve() turns a mapped drive into \\server\share and can keep \\?\ past 260 characters.
-    if os.name == "nt":
-        return Path(os.path.normpath(Path(plain(path)).absolute()))
-    return path.resolve()
-
-
-def file_uri(path: Path) -> str:
-    # as_uri() reads Windows' \\?\D:\ form as a server named "?": file://%3F/D%3A/...
-    return Path(plain(path.absolute())).as_uri()
-
-
 def constraint_args(path: Path) -> list[str]:
     # uv before 0.13 cuts a -c path at its first space; a file URI has none (astral-sh/uv#12639)
-    return ["-c", file_uri(path)]
+    return ["-c", mimvox_paths.uri(path.absolute())]
 
 
 def lock_args(env: str) -> list[str]:
@@ -531,6 +513,48 @@ class SetupError(RuntimeError):
     def __init__(self, message: str, kind: str | None = None) -> None:
         super().__init__(message)
         self.kind = kind
+
+
+PATH_PROBLEMS = {
+    "path.empty": "no folder was given",
+    "path.not_absolute": "please give a full path (for example D:\\Voice or /data/voice)",
+    "path.not_unicode": "the folder's path has characters that cannot be read",
+    "path.device": "please give the folder's usual path (for example D:\\Voice), not a device path",
+    "path.forbidden_char": 'a folder name cannot hold a control character or, on Windows, any of < > : " | ? *',
+    "path.reserved_name": "Windows keeps the names CON, PRN, AUX, NUL, COM1 to COM9 and LPT1 to LPT9 for itself",
+    "path.trailing_dot": "a folder name cannot end with a dot on Windows",
+    "path.trailing_space": "a folder name cannot end with a space on Windows",
+    "path.too_long": "the folder's path is too long",
+    "path.list_separator": "the folder's path holds the character that separates the folders of a list",
+}
+
+
+def refused(problem: PathProblem) -> SetupError:
+    told = PATH_PROBLEMS[problem.key]
+    shown = problem.path.encode(errors="backslashreplace").decode()
+    return SetupError(f"{told}: {shown}" if shown else told)
+
+
+def real(path: Path) -> Path:
+    try:
+        return mimvox_paths.real(path)
+    except PathProblem as problem:
+        raise refused(problem) from problem
+
+
+def typed_folder(text: str, *, from_cwd: bool = False) -> Path:
+    """A folder the user named, as a full path; ``from_cwd`` takes a relative one from the working directory, as a
+    command line does."""
+    try:
+        try:
+            folder = mimvox_paths.clean(text)
+        except PathProblem as problem:
+            if not from_cwd or problem.key != "path.not_absolute":
+                raise
+            folder = mimvox_paths.clean(Path.cwd() / problem.path)
+        return mimvox_paths.real(folder)
+    except PathProblem as problem:
+        raise refused(problem) from problem
 
 
 def failure_kind(error: BaseException, free_gb: float) -> str:
@@ -1536,23 +1560,22 @@ class Setup:
                 if not interactive:
                     return
                 try:
-                    answer = input("[setup] Continue? [Y/n, or type another folder] ").strip().strip('"')
+                    answer = input("[setup] Continue? [Y/n, or type another folder] ").strip()
                 except EOFError:
                     raise SystemExit("[setup] Cancelled.") from None
                 if answer.lower() in ("", "y", "yes"):
                     return
             if answer.lower() in ("n", "no"):
                 try:
-                    answer = input("[setup] Install into which folder (empty to cancel)? ").strip().strip('"')
+                    answer = input("[setup] Install into which folder (empty to cancel)? ").strip()
                 except EOFError:
                     answer = ""
                 if not answer:
                     raise SystemExit("[setup] Cancelled.")
-            path = Path(answer).expanduser()
-            if not path.is_absolute():
-                say("Please give a full path (for example D:\\Voice or /data/voice).")
-                continue
-            self.data_dir = real(path)
+            try:
+                self.data_dir = typed_folder(answer)
+            except SetupError as error:
+                say(f"{error}.")
 
     def toolchains(self) -> None:
         if self.skip_toolchain:
@@ -1581,7 +1604,7 @@ class Setup:
             self.run([*WINGET, "Git.Git"])
             for candidate in (r"C:\Program Files\Git\cmd", r"C:\Program Files (x86)\Git\cmd"):
                 if Path(candidate, "git.exe").exists():
-                    os.environ["PATH"] = candidate + os.pathsep + os.environ["PATH"]
+                    os.environ["PATH"] = mimvox_paths.env_list([candidate], existing=os.environ["PATH"])
         elif self.plat == "linux":
             self._linux_install()  # the package set holds git
         if not shutil.which("git"):
@@ -1751,7 +1774,8 @@ class Setup:
             return found
         candidate = Path.home() / ".cargo" / "bin" / ("cargo.exe" if self.plat == "windows" else "cargo")
         if candidate.exists():
-            os.environ["PATH"] = str(candidate.parent) + os.pathsep + os.environ["PATH"]
+            with contextlib.suppress(PathProblem):  # a folder PATH cannot hold; cargo still runs by its full path
+                os.environ["PATH"] = mimvox_paths.env_list([candidate.parent], existing=os.environ["PATH"])
             return str(candidate)
         return None
 
@@ -3234,7 +3258,7 @@ def choose_data_dir(args: argparse.Namespace, plat: str) -> Path:
     explicit = args.data_dir or os.environ.get(DATA_ENV)
     default = real((read_location(plat) or default_data_dir(plat)).expanduser())
     if explicit:
-        chosen = real(Path(explicit.strip().strip('"')).expanduser())
+        chosen = typed_folder(explicit, from_cwd=True)
     elif args.quick_check or args.runtime_toml_only or args.remove:
         chosen = default
     elif not args.yes and sys.stdin.isatty():
@@ -3261,12 +3285,18 @@ def long_paths_enabled() -> bool:
 
 
 def check_path_length(data_dir: Path, plat: str) -> None:
-    if plat == "windows" and len(str(data_dir)) > LONG_DATA_DIR and not long_paths_enabled():
+    if plat != "windows":
+        return
+    try:
+        mimvox_paths.check_length(data_dir, LONG_DATA_DIR)
+    except PathProblem:
+        if long_paths_enabled():
+            return
         raise SetupError(
             f"the data folder's path is {len(str(data_dir))} characters long, and Windows allows only about "
             f"{LONG_DATA_DIR} here: choose a folder with a shorter path, for example C:\\Mimvox",
             kind="path_long",
-        )
+        ) from None
 
 
 def ask_data_dir(plat: str, default: Path) -> Path:
@@ -3277,19 +3307,16 @@ def ask_data_dir(plat: str, default: Path) -> Path:
     say(f"Default: {default}")
     while True:
         try:
-            answer = input("[setup] Data directory (Enter for the default): ").strip().strip('"')
+            answer = input("[setup] Data directory (Enter for the default): ").strip()
         except EOFError:
             raise SetupError("no install location chosen (no input)") from None
-        chosen = Path(answer).expanduser() if answer else default
-        if not chosen.is_absolute():
-            say("Please give a full path (for example D:\\Voice or /data/voice).")
-            continue
         try:
-            check_path_length(real(chosen), plat)
+            chosen = typed_folder(answer) if answer else default
+            check_path_length(chosen, plat)
         except SetupError as error:
             say(f"{error}.")
             continue
-        return real(chosen)
+        return chosen
 
 
 def _rmtree(path: Path) -> None:
@@ -3430,10 +3457,13 @@ def run_move(args: argparse.Namespace) -> int:
     plat = host_platform()
     windows = plat == "windows"
     explicit = args.data_dir or os.environ.get(DATA_ENV)
-    current = Path(explicit).expanduser() if explicit else (read_location(plat) or default_data_dir(plat))
-    new = real(Path(args.move_to).expanduser())
     try:
-        old, resume, same = mv.prepare(real(current), new, windows, args.force)
+        if explicit:
+            current = typed_folder(explicit, from_cwd=True)
+        else:
+            current = real(read_location(plat) or default_data_dir(plat))
+        new = typed_folder(args.move_to, from_cwd=True)
+        old, resume, same = mv.prepare(current, new, windows, args.force)
         mv.move_files(old, new, resume, same, args.force)
         fixer = mv.fix_venv_paths(new, old, windows)
         mv.out(f"Updated {len(fixer.fixed)} file(s) that held the old path")
@@ -3465,7 +3495,7 @@ def run_move(args: argparse.Namespace) -> int:
             setup.write_location()  # the old folder may have held location.toml (the default dir is the config dir too)
         mv.out("done")
         return 0
-    except mv.MoveError as error:
+    except (mv.MoveError, SetupError) as error:
         mv.out(f"failed: {error}")
         return 1
     except OSError as error:

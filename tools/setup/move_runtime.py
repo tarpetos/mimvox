@@ -17,6 +17,8 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from urllib.parse import quote
 
+import mimvox_paths
+
 MARKER = ".mimvox-move.json"
 GB = 1e9
 TEXT_LIMIT = 2_000_000
@@ -254,8 +256,8 @@ def _link_target(path: Path) -> str | None:
     if not (path.is_symlink() or junction):
         return None
     try:
-        return str(path.readlink()).removeprefix("\\\\?\\")
-    except OSError:
+        return mimvox_paths.plain(path.readlink())
+    except (OSError, mimvox_paths.PathProblem):
         return None
 
 

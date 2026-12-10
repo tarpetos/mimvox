@@ -21,13 +21,16 @@ TORCH_CPU = '{"torch": "2.11.0+cpu", "cuda": false, "mps": false, "name": "", "h
 
 
 def _load(name, filename):
+    if name in sys.modules:
+        return sys.modules[name]
     spec = importlib.util.spec_from_file_location(name, TOOLS / filename)
     module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module  # setup.run_move imports move_runtime by this name
+    sys.modules[name] = module  # setup.py imports mimvox_paths and move_runtime by these names
     spec.loader.exec_module(module)
     return module
 
 
+mimvox_paths = _load("mimvox_paths", "mimvox_paths.py")
 setup = _load("mimvox_setup", "setup.py")
 move_runtime = _load("move_runtime", "move_runtime.py")
 
@@ -244,25 +247,47 @@ def test_a_long_data_folder_is_refused_on_windows_without_long_paths(monkeypatch
     setup.check_path_length(long, "windows")
 
 
-def test_a_quoted_data_folder_is_taken_without_its_quotes(tmp_path, monkeypatch):
+@pytest.fixture
+def no_location(tmp_path, monkeypatch):
+    """Neither this computer's location.toml nor its default data folder is looked at."""
     monkeypatch.delenv("MIMVOX_DATA", raising=False)
+    monkeypatch.setattr(setup, "location_file", lambda plat: tmp_path / "config" / "location.toml")
+    monkeypatch.setattr(setup, "default_data_dir", lambda plat: tmp_path / "default")
+
+
+def test_a_quoted_data_folder_is_taken_without_its_quotes(tmp_path, no_location):
     args = setup.parse_args(["--data-dir", f'"{tmp_path / "data"}"', "--yes"])
     assert setup.choose_data_dir(args, "linux") == (tmp_path / "data").resolve()
 
 
-def test_the_windows_verbatim_prefix_comes_off_every_form():
-    assert setup.plain(Path("\\\\?\\D:\\Program Files\\Mimvox")) == "D:\\Program Files\\Mimvox"
-    assert setup.plain(Path("\\\\?\\UNC\\srv\\share\\x")) == "\\\\srv\\share\\x"
-    assert setup.plain(Path("/opt/mimvox")) == str(Path("/opt/mimvox"))
+def test_a_relative_data_folder_on_the_command_line_is_taken_from_the_working_folder(
+    tmp_path, monkeypatch, no_location
+):
+    monkeypatch.chdir(tmp_path)
+    args = setup.parse_args(["--data-dir", "voice data", "--yes"])
+    assert setup.choose_data_dir(args, "linux") == setup.real(tmp_path / "voice data")
 
 
-@pytest.mark.skipif(sys.platform != "win32", reason="Windows paths")
-def test_a_constraint_file_in_a_verbatim_windows_folder_is_a_plain_file_uri(tmp_path):
+def test_a_folder_setup_cannot_use_is_refused_in_words(tmp_path, no_location):
+    assert set(setup.PATH_PROBLEMS) == mimvox_paths.KEYS
+    for typed, told in (
+        ("voice data", "full path"),
+        (f"{tmp_path}{os.sep}a\tb", "control character"),
+        ('""', "no folder"),
+    ):
+        with pytest.raises(setup.SetupError, match=told):
+            setup.typed_folder(typed)
+    args = setup.parse_args(["--data-dir", f"{tmp_path}{os.sep}a\tb", "--yes"])
+    with pytest.raises(setup.SetupError, match="control character"):
+        setup.choose_data_dir(args, "linux")
+
+
+def test_a_constraint_file_is_passed_as_a_file_uri(tmp_path):
     lock = tmp_path / "Program Files" / "chatterbox.txt"
-    assert setup.constraint_args(Path("\\\\?\\" + str(lock))) == ["-c", lock.as_uri()]
-    assert lock.as_uri().startswith("file:///")
-    assert setup.file_uri(Path("\\\\?\\UNC\\srv\\share\\a b.txt")) == "file://srv/share/a%20b.txt"
-    assert str(setup.real(Path("\\\\?\\" + str(lock)))) == str(lock)
+    assert setup.constraint_args(lock) == ["-c", lock.as_uri()]
+    if sys.platform == "win32":
+        assert setup.constraint_args(Path("\\\\?\\" + str(lock))) == ["-c", lock.as_uri()]
+        assert str(setup.real(Path("\\\\?\\" + str(lock)))) == str(lock)
 
 
 def test_a_venv_on_an_older_python_is_made_again_on_the_new_one(fake_uv, capsys):
