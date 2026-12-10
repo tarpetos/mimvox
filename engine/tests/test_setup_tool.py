@@ -234,7 +234,7 @@ def on_older_python(s, version="3.11"):
 def test_the_windows_verbatim_prefix_comes_off_every_form():
     assert setup.plain(Path("\\\\?\\D:\\Program Files\\Mimvox")) == "D:\\Program Files\\Mimvox"
     assert setup.plain(Path("\\\\?\\UNC\\srv\\share\\x")) == "\\\\srv\\share\\x"
-    assert setup.plain(Path("/opt/mimvox")) == "/opt/mimvox"
+    assert setup.plain(Path("/opt/mimvox")) == str(Path("/opt/mimvox"))
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows paths")
