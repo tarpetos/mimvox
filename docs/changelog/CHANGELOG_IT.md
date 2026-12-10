@@ -1,5 +1,20 @@
 # Registro delle modifiche
 
+## 0.10.5
+
+* **uv 0.13.13:** gli installer e `setup.sh` / `setup.cmd` includono ora uv 0.13.13 invece di 0.12.18, l'ultima di una
+  serie precedente che tagliava ancora i percorsi con spazi in alcuni argomenti.
+* **Percorso di installazione su Windows:** una cartella dati con un percorso troppo lungo per Windows (oltre 80
+  caratteri, con i percorsi lunghi disattivati) viene rifiutata subito con una frase chiara, invece di far fallire
+  l'installazione a metà; le virgolette attorno a un percorso incollato vengono tolte, e l'app avvia il suo motore anche
+  da una cartella con `;` nel percorso.
+* **I libri lunghi non esauriscono più la memoria:** la filigrana impercettibile tratteneva circa 20 MB di memoria per
+  ogni pezzo di voce marcato, quindi un libro lungo poteva riempire tutta la memoria del computer in poche ore; su
+  Windows il desktop poteva smettere di rispondere. Ora la filigrana resta sotto 1 GB, per quanto lungo sia il libro.
+* **La protezione della memoria su Windows conta solo il file di paging che Windows può davvero ingrandire:** supponeva
+  che un file di paging gestito da Windows potesse arrivare al triplo della RAM, ma Windows lo ferma a un ottavo del suo
+  disco, quindi la protezione poteva lasciare che Mimvox usasse più memoria di quella del computer.
+
 ## 0.10.4
 
 * **L'installazione funziona di nuovo su Windows:** nella 0.10.2 e nella 0.10.3 l'app installata non riusciva a

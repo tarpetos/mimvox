@@ -1,5 +1,22 @@
 # Journal des modifications
 
+## 0.10.5
+
+* **uv 0.13.13 :** les installateurs et `setup.sh` / `setup.cmd` embarquent désormais uv 0.13.13 au lieu de 0.12.18, la
+  dernière d'une ancienne série qui coupait encore les chemins avec des espaces dans certains arguments.
+* **Emplacement d'installation sous Windows :** un dossier de données dont le chemin est trop long pour Windows (plus de
+  80 caractères, chemins longs désactivés) est refusé tout de suite avec une phrase claire, au lieu que l'installation
+  échoue à mi-chemin ; les guillemets autour d'un emplacement collé sont retirés, et l'app démarre son moteur même
+  depuis un dossier dont le chemin contient `;`.
+* **Les longs livres n'épuisent plus la mémoire :** le filigrane inaudible gardait environ 20 MB de mémoire pour chaque
+  morceau de voix marqué, si bien qu'un long livre pouvait remplir toute la mémoire de l'ordinateur en quelques heures ;
+  sous Windows, le bureau pouvait cesser de répondre. Le filigrane reste maintenant sous 1 GB, quelle que soit la
+  longueur du livre.
+* **La protection de la mémoire sous Windows ne compte que le fichier d'échange que Windows peut vraiment agrandir :**
+  elle supposait qu'un fichier d'échange géré par Windows pouvait atteindre trois fois la RAM, mais Windows l'arrête à
+  un huitième de son disque, si bien que la protection pouvait laisser Mimvox utiliser plus de mémoire que l'ordinateur
+  n'en avait.
+
 ## 0.10.4
 
 * **L'installation fonctionne de nouveau sous Windows :** dans la 0.10.2 et la 0.10.3, l'application installée ne pouvait

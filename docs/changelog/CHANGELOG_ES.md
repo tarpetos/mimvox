@@ -1,5 +1,22 @@
 # Registro de cambios
 
+## 0.10.5
+
+* **uv 0.13.13:** los instaladores y `setup.sh` / `setup.cmd` traen ahora uv 0.13.13 en lugar de 0.12.18, la última de
+  una serie anterior que todavía cortaba las rutas con espacios en algunos argumentos.
+* **Ubicación de instalación en Windows:** una carpeta de datos cuya ruta es demasiado larga para Windows (más de 80
+  caracteres, con las rutas largas desactivadas) se rechaza al instante con una frase clara, en lugar de que la
+  instalación falle a medio camino; se quitan las comillas alrededor de una ubicación pegada, y la app arranca su motor
+  también desde una carpeta con `;` en la ruta.
+* **Los libros largos ya no agotan la memoria:** la marca de agua inaudible retenía unos 20 MB de memoria por cada
+  fragmento de voz que marcaba, así que un libro largo podía llenar toda la memoria del ordenador en pocas horas; en
+  Windows el escritorio podía dejar de responder. Ahora la marca de agua se queda por debajo de 1 GB, por largo que sea
+  el libro.
+* **La protección de memoria en Windows cuenta solo el archivo de paginación que Windows puede ampliar de verdad:**
+  suponía que un archivo de paginación administrado por Windows podía llegar al triple de la RAM, pero Windows lo
+  detiene en una octava parte de su disco, así que la protección podía dejar que Mimvox usara más memoria de la que
+  tenía el ordenador.
+
 ## 0.10.4
 
 * **La instalación vuelve a funcionar en Windows:** en 0.10.2 y 0.10.3 la aplicación instalada no podía instalar el
