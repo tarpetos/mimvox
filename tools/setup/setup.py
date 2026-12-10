@@ -380,6 +380,9 @@ OMNIVOICE_REQUIRED = (
 )
 
 MIN_RUST = (1, 97)
+# The deepest files under the data folder (venv packages, uv's cache) are about 175 characters below it, and Windows
+# without long paths allows 260 in all.
+LONG_DATA_DIR = 80
 OMNIVOICE_GB = 3.3
 APPLIO_GB = 12
 SPEECH_GB = 4.5  # Whisper turbo (1.6 GB) + the NLLB-200 translation model (2.5 GB) for Redub
@@ -3231,7 +3234,7 @@ def choose_data_dir(args: argparse.Namespace, plat: str) -> Path:
     explicit = args.data_dir or os.environ.get(DATA_ENV)
     default = real((read_location(plat) or default_data_dir(plat)).expanduser())
     if explicit:
-        chosen = real(Path(explicit).expanduser())
+        chosen = real(Path(explicit.strip().strip('"')).expanduser())
     elif args.quick_check or args.runtime_toml_only or args.remove:
         chosen = default
     elif not args.yes and sys.stdin.isatty():
@@ -3242,7 +3245,28 @@ def choose_data_dir(args: argparse.Namespace, plat: str) -> Path:
             "GB, so the place is never chosen silently), or run it in a terminal "
             "without --yes to be asked."
         )
+    if explicit and not (args.quick_check or args.runtime_toml_only or args.remove):
+        check_path_length(chosen, plat)
     return chosen
+
+
+def long_paths_enabled() -> bool:
+    import winreg  # noqa: PLC0415
+
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\FileSystem") as key:
+            return winreg.QueryValueEx(key, "LongPathsEnabled")[0] == 1
+    except OSError:
+        return False
+
+
+def check_path_length(data_dir: Path, plat: str) -> None:
+    if plat == "windows" and len(str(data_dir)) > LONG_DATA_DIR and not long_paths_enabled():
+        raise SetupError(
+            f"the data folder's path is {len(str(data_dir))} characters long, and Windows allows only about "
+            f"{LONG_DATA_DIR} here: choose a folder with a shorter path, for example C:\\Mimvox",
+            kind="path_long",
+        )
 
 
 def ask_data_dir(plat: str, default: Path) -> Path:
@@ -3259,6 +3283,11 @@ def ask_data_dir(plat: str, default: Path) -> Path:
         chosen = Path(answer).expanduser() if answer else default
         if not chosen.is_absolute():
             say("Please give a full path (for example D:\\Voice or /data/voice).")
+            continue
+        try:
+            check_path_length(real(chosen), plat)
+        except SetupError as error:
+            say(f"{error}.")
             continue
         return real(chosen)
 
