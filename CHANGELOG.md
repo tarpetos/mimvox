@@ -4,6 +4,9 @@
 
 * **uv 0.13.13:** the installers and `setup.sh` / `setup.cmd` now carry uv 0.13.13 instead of 0.12.18, the last of an
   older line that still cut paths with spaces in some arguments.
+* **Install location on Windows:** a data folder whose path is too long for Windows (over 80 characters, with long
+  paths off) is refused at once with a plain sentence, instead of setup failing halfway; quotes around a pasted
+  location are dropped, and the app starts its engine from a folder with `;` in its path.
 
 ## 0.10.4
 
