@@ -45,9 +45,11 @@ uv run --group test pytest
 `uvx ruff@0.17.5 format .`, `uvx ruff@0.17.5 check --fix .` and `cargo fmt` fix most findings; code is formatted by them, never by hand. Python uses `pathlib` for paths. Ruff's rules are in `pyproject.toml`, rustfmt's in
 `rustfmt.toml`.
 
-Every push to a release branch (`chore/release-x.y.z`) also runs **Fresh setup** (`.github/workflows/fresh-setup.yml`):
-`tools/setup/setup.py` on an empty data folder on Windows, Linux and macOS, without models, then a check of each
-environment against `tools/setup/locks`. Its checks show on the release pull request. Merge a release pull request
+Every push to a release branch (`chore/release-x.y.z`), and every pull request that changes setup (`tools/setup/`,
+`crates/engine-client/`, `setuprun.rs`, the uv the installers carry), also runs **Fresh setup**
+(`.github/workflows/fresh-setup.yml`): `tools/setup/setup.py` on an empty data folder on Windows, Linux and macOS,
+with the uv the app ships and, on Windows, by the `\\?\` path the installed app uses, without models, then a check of
+each environment against `tools/setup/locks`. Its checks show on the release pull request. Merge a release pull request
 only after Fresh setup is green on its last commit; to run it again, push an empty commit
 (`git commit --allow-empty -m "chore(release): run fresh setup again"`). On another branch, start it by hand with
 `gh workflow run fresh-setup.yml --ref <branch>` once the workflow is on `master`.

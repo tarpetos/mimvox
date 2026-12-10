@@ -3,6 +3,7 @@ name: Fresh setup
 on:
   push:
     branches: ["chore/release-*"]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -35,6 +36,7 @@ jobs:
 
       - uses: astral-sh/setup-uv@v10.3.3
         with:
+          version: "0.12.18"
           enable-cache: false
 
       - name: Free space before
@@ -50,7 +52,9 @@ jobs:
             macOS) export HOME="$profile"; location="$profile/Library/Application Support/mimvox/location.toml" ;;
             Windows) export LOCALAPPDATA="$profile"; location="$profile/mimvox/location.toml" ;;
           esac
-          uv run --no-project --python 3.12 python tools/setup/setup.py --data-dir "$RUNNER_TEMP/data dir" --cpu --yes \
+          script=tools/setup/setup.py
+          if [[ $RUNNER_OS == Windows ]]; then script="\\\\?\\$(cygpath -w "$PWD")\\tools\\setup\\setup.py"; fi
+          uv run --no-project --python 3.12 python "$script" --data-dir "$RUNNER_TEMP/data dir" --cpu --yes \
             --skip-toolchain --skip-models --force \
             --components speech,omnivoice,training,translation,native_accent,music_removal,ukrainian,voxcpm,chatterbox,cast
           if [[ ! -f "$location" ]]; then echo "::error::setup wrote no $location"; exit 1; fi

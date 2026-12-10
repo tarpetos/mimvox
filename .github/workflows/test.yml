@@ -83,3 +83,7 @@ jobs:
         env:
           UV_PYTHON: "3.14"
         run: uv run --group test pytest
+
+      - name: Setup tests on the Python setup runs on
+        if: inputs.engine
+        run: uv run --no-project --python 3.12 --with pytest pytest --noconftest -p no:cacheprovider engine/tests/test_setup_tool.py

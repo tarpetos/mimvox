@@ -40,9 +40,30 @@ APP_DIR_NAME = "mimvox"
 LOCKS = Path(__file__).with_name("locks")  # written by lock.py from a working runtime
 
 
+def plain(path: Path) -> str:
+    text = str(path)
+    if text.startswith("\\\\?\\UNC\\"):
+        return "\\\\" + text[8:]
+    if text.startswith("\\\\?\\"):
+        return text[4:]
+    return text
+
+
+def real(path: Path) -> Path:
+    # Windows' resolve() turns a mapped drive into \\server\share and can keep \\?\ past 260 characters.
+    if os.name == "nt":
+        return Path(os.path.normpath(Path(plain(path)).absolute()))
+    return path.resolve()
+
+
+def file_uri(path: Path) -> str:
+    # as_uri() reads Windows' \\?\D:\ form as a server named "?": file://%3F/D%3A/...
+    return Path(plain(path.absolute())).as_uri()
+
+
 def constraint_args(path: Path) -> list[str]:
     # uv before 0.13 cuts a -c path at its first space; a file URI has none (astral-sh/uv#12639)
-    return ["-c", path.absolute().as_uri()]
+    return ["-c", file_uri(path)]
 
 
 def lock_args(env: str) -> list[str]:
@@ -1527,7 +1548,7 @@ class Setup:
             if not path.is_absolute():
                 say("Please give a full path (for example D:\\Voice or /data/voice).")
                 continue
-            self.data_dir = path.resolve()
+            self.data_dir = real(path)
 
     def toolchains(self) -> None:
         if self.skip_toolchain:
@@ -2756,7 +2777,7 @@ class Setup:
     def write_location(self) -> None:
         """``location.toml`` names the data dir only when it is not the default one; a stale pointer is removed."""
         path = location_file(self.plat)
-        if self.data_dir == default_data_dir(self.plat).resolve():
+        if self.data_dir == real(default_data_dir(self.plat)):
             try:
                 path.unlink()
                 say(f"Removed {path} (the data directory is the default again).")
@@ -2981,7 +3002,7 @@ class Setup:
     def ready_lines(self) -> list[str]:
         binary = self.root / "target" / "release" / (BIN_NAME + (".exe" if self.plat == "windows" else ""))
         lines = ["Start the app with:"]
-        if self.data_dir != default_data_dir(self.plat).resolve():
+        if self.data_dir != real(default_data_dir(self.plat)):
             lines.insert(0, f"The app finds the data directory {self.data_dir} through {location_file(self.plat)}.")
         app = self.root / "crates" / "desktop"
         if not (app / "Cargo.toml").is_file():
@@ -3207,9 +3228,9 @@ def choose_data_dir(args: argparse.Namespace, plat: str) -> Path:
     """``--data-dir`` > ``$MIMVOX_DATA`` > ask: a full setup never picks a place silently. Only ``--quick-check`` and
     ``--runtime-toml-only`` fall back to location.toml or the default directory."""
     explicit = args.data_dir or os.environ.get(DATA_ENV)
-    default = (read_location(plat) or default_data_dir(plat)).expanduser().resolve()
+    default = real((read_location(plat) or default_data_dir(plat)).expanduser())
     if explicit:
-        chosen = Path(explicit).expanduser().resolve()
+        chosen = real(Path(explicit).expanduser())
     elif args.quick_check or args.runtime_toml_only or args.remove:
         chosen = default
     elif not args.yes and sys.stdin.isatty():
@@ -3238,7 +3259,7 @@ def ask_data_dir(plat: str, default: Path) -> Path:
         if not chosen.is_absolute():
             say("Please give a full path (for example D:\\Voice or /data/voice).")
             continue
-        return chosen.resolve()
+        return real(chosen)
 
 
 def _rmtree(path: Path) -> None:
@@ -3335,7 +3356,7 @@ def remove_components(setup: Setup, value: str) -> int:
 @functools.cache
 def _texts() -> ModuleType:
     """The engine's texts (its ``i18n.py``, standard library only) in the app's language, ``MIMVOX_LANG``."""
-    path = Path(__file__).resolve().parents[2] / "engine" / "src" / "mimvox_engine" / "i18n.py"
+    path = real(Path(__file__)).parents[2] / "engine" / "src" / "mimvox_engine" / "i18n.py"
     spec = importlib.util.spec_from_file_location("mimvox_i18n", path)
     texts = importlib.util.module_from_spec(spec)  # type: ignore[arg-type]
     spec.loader.exec_module(texts)  # type: ignore[union-attr]
@@ -3355,7 +3376,7 @@ def build_setup(args: argparse.Namespace) -> Setup:
         args.yes = True
         args.skip_toolchain = True
     plat = host_platform()
-    root = Path(__file__).resolve().parents[2]
+    root = real(Path(__file__)).parents[2]
     data_dir = choose_data_dir(args, plat)
     return Setup(
         root=root,
@@ -3380,15 +3401,15 @@ def run_move(args: argparse.Namespace) -> int:
     windows = plat == "windows"
     explicit = args.data_dir or os.environ.get(DATA_ENV)
     current = Path(explicit).expanduser() if explicit else (read_location(plat) or default_data_dir(plat))
-    new = Path(args.move_to).expanduser().resolve()
+    new = real(Path(args.move_to).expanduser())
     try:
-        old, resume, same = mv.prepare(current.resolve(), new, windows, args.force)
+        old, resume, same = mv.prepare(real(current), new, windows, args.force)
         mv.move_files(old, new, resume, same, args.force)
         fixer = mv.fix_venv_paths(new, old, windows)
         mv.out(f"Updated {len(fixer.fixed)} file(s) that held the old path")
         gpu = recorded_gpu(new) or Gpu("cuda")
         setup = Setup(
-            root=Path(__file__).resolve().parents[2],
+            root=real(Path(__file__)).parents[2],
             plat=plat,
             arch=host_arch(),
             data_dir=new,

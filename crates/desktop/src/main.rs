@@ -73,10 +73,8 @@ fn keep_appimage_fds_to_self() {
 /// `mimvox serve ...` / `mimvox mcp ...`: the mimvox-server / mimvox-mcp next to this binary, with the remaining
 /// arguments. An AppImage starts only its main binary, so this is how the bundled ones are reached.
 fn run_sibling(name: &str, args: impl Iterator<Item = std::ffi::OsString>) -> ! {
-    let exe = std::env::current_exe().ok();
-    // macOS reports a symlink's own path; Windows' canonical form would be a \\?\ path.
-    #[cfg(unix)]
-    let exe = exe.map(|p| p.canonicalize().unwrap_or(p));
+    // macOS reports a symlink's own path; dunce keeps Windows' canonical form free of \\?\.
+    let exe = std::env::current_exe().ok().map(|p| dunce::canonicalize(&p).unwrap_or(p));
     let dir = exe.and_then(|p| p.parent().map(std::path::Path::to_path_buf)).unwrap_or_default();
     let bin = dir.join(format!("{name}{}", std::env::consts::EXE_SUFFIX));
     if !bin.is_file() {

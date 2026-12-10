@@ -11,6 +11,7 @@ serde.workspace = true
 serde_json.workspace = true
 toml = "0.8"
 dirs = "6"
+dunce = "1"
 
 [target.'cfg(unix)'.dependencies]
 # Hands the data dir lock to the engine (see spawn_with in src/lib.rs).

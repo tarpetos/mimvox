@@ -231,6 +231,21 @@ def on_older_python(s, version="3.11"):
     (s.engine_venv / "old-file").write_bytes(b"")
 
 
+def test_the_windows_verbatim_prefix_comes_off_every_form():
+    assert setup.plain(Path("\\\\?\\D:\\Program Files\\Mimvox")) == "D:\\Program Files\\Mimvox"
+    assert setup.plain(Path("\\\\?\\UNC\\srv\\share\\x")) == "\\\\srv\\share\\x"
+    assert setup.plain(Path("/opt/mimvox")) == str(Path("/opt/mimvox"))
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows paths")
+def test_a_constraint_file_in_a_verbatim_windows_folder_is_a_plain_file_uri(tmp_path):
+    lock = tmp_path / "Program Files" / "chatterbox.txt"
+    assert setup.constraint_args(Path("\\\\?\\" + str(lock))) == ["-c", lock.as_uri()]
+    assert lock.as_uri().startswith("file:///")
+    assert setup.file_uri(Path("\\\\?\\UNC\\srv\\share\\a b.txt")) == "file://srv/share/a%20b.txt"
+    assert str(setup.real(Path("\\\\?\\" + str(lock)))) == str(lock)
+
+
 def test_a_venv_on_an_older_python_is_made_again_on_the_new_one(fake_uv, capsys):
     s, uv = fake_uv
     on_older_python(s)
