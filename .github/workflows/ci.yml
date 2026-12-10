@@ -93,5 +93,5 @@ jobs:
   setup:
     name: Fresh setup
     needs: changes
-    if: needs.changes.outputs.setup == 'true'
+    if: needs.changes.outputs.setup == 'true' || startsWith(github.head_ref, 'chore/release-')
     uses: ./.github/workflows/fresh-setup.yml
