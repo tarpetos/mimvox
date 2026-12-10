@@ -49,9 +49,9 @@ one; without one they run on the processor, which works but is several times slo
 
 | System | NVIDIA GPU | AMD GPU | Apple GPU | Intel GPU | Processor only (Intel or AMD) |
 | --- | --- | --- | --- | --- | --- |
-| **Windows** x64 | **Yes** (CUDA; developed on an RTX 4070) | Processor only (planned for 0.11.0) | n/a | Processor only (planned for 0.11.0) | Yes, slow |
-| **Linux** x64 | **Yes** (CUDA) | **Yes** (ROCm, new; tested on an RX 9070 XT) | n/a | Processor only (planned for 0.11.0) | Yes, slow |
-| **macOS** Apple Silicon (M1 and later) | n/a | n/a | **Yes** (MPS; validated on a MacBook Pro with M5 Pro) | n/a | n/a |
+| **Windows** x64 | **Yes** (CUDA) | Planned for 0.11.0 | — | Planned for 0.11.0 | Yes, slow |
+| **Linux** x64 | **Yes** (CUDA) | **Yes** (ROCm) | — | Planned for 0.11.0 | Yes, slow |
+| **macOS** Apple Silicon (M1 and later) | — | — | **Yes** (MPS) | — | — |
 
 GPU support for AMD cards on Windows ([#204](https://github.com/tarpetos/mimvox/issues/204)) and for Intel Arc and Core
 Ultra graphics on Windows and Linux ([#233](https://github.com/tarpetos/mimvox/issues/233)) is planned for 0.11.0. It is
@@ -204,7 +204,7 @@ More: [docs/architecture.md](docs/architecture.md).
 | **AMD GPU** | **Linux only, new and less tested.** A Radeon card that the ROCm builds of PyTorch support (RDNA2 or newer is the safe choice), with 8 GB of VRAM or more. Setup finds it and installs the ROCm builds of PyTorch; a separate ROCm install is not needed. Your user needs access to `/dev/kfd` (the `render` and `video` groups). Tested on an RX 9070 XT. Windows with an AMD GPU uses the CPU. |
 | **macOS** | Apple Silicon through MPS, validated on a MacBook Pro with M5 Pro. Intel Macs are not supported. |
 | **Processor only** | Works, slowly: a short sentence takes about 1-4 minutes. about 12 GB of RAM for OmniVoice and 16 GB for VoxCPM2 (a guide, see the table); with 8 GB Chatterbox speaks (see [Platforms and hardware](#platforms-and-hardware)). |
-| **Disk space** | About **30 GB** for the runtime (speech engine ~9.3 GB with Whisper, OmniVoice ~3.3 GB, Applio/RVC ~12 GB: two Python environments with their own PyTorch, plus Whisper and the translation model for Edit ~4.5 GB, the music-removal model ~0.3 GB and the zero-shot voice converter for the native accent of untrained voices ~2 GB, `--no-zero-shot-vc` leaves it out), plus ~0.1 GB per voice. With an NVIDIA or AMD GPU setup also adds the better translation model for Edit (NLLB-200 1.3B, a 5.5 GB download kept as 2.7 GB; `--better-translation no` leaves it out), about **33 GB** in all. The voice-cloning models are OmniVoice, VoxCPM2 (6 GB) and Chatterbox (4.3 GB); at least one is installed, the other two are optional. Setup asks where to install (default: the local app data folder), shows the free space and refuses below 34 GB (40 GB with the better translation model, which needs room for the download while it is converted) unless `--force`; `setup --move-to <dir>` moves an existing install. An older install's `runtime/index-tts` (IndexTTS, ~19 GB) is no longer used: setup offers to delete it (`--remove-indextts`). |
+| **Disk space** | **13 to 52 GB**, depending on what you install: about 13 GB for the speech engine and one voice model, 52 GB with everything, plus ~0.1 GB per voice. The setup screen shows each part with its size. Setup asks where to install (default: the local app data folder) and needs that much plus 4 GB free (`--force` skips the check); `setup --move-to <dir>` moves an existing install. An older install's `runtime/index-tts` (IndexTTS, ~19 GB) is no longer used: setup offers to delete it (`--remove-indextts`). |
 | **Microphone** | Any decent microphone; a headset or a desk microphone 15-20 cm from your mouth works. See the [recording guide](docs/recording-guide.md). |
 | **Network** | Needed once, during setup, to download the toolchains, the runtime and the models (several GB from Hugging Face). |
 | **Language** | Speech in English, Ukrainian and about 60 more languages (the language of the text is a setting). You can record in English; for the most natural accent in another language, a short reference clip in that language helps. |

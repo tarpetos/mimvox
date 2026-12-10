@@ -380,7 +380,6 @@ OMNIVOICE_REQUIRED = (
 )
 
 MIN_RUST = (1, 97)
-RUNTIME_GB = 30
 OMNIVOICE_GB = 3.3
 APPLIO_GB = 12
 SPEECH_GB = 4.5  # Whisper turbo (1.6 GB) + the NLLB-200 translation model (2.5 GB) for Redub
@@ -405,6 +404,8 @@ COMPONENTS = {
     "cast": CAST_GB,  # Gemma 4 12B and llama.cpp: Book mode reads each character's lines in a man's or woman's voice
 }
 SPEECH_MODELS = ("omnivoice", "voxcpm", "chatterbox")
+SMALLEST_GB = round(COMPONENTS["speech"] + min(COMPONENTS[m] for m in SPEECH_MODELS))
+EVERYTHING_GB = round(sum(COMPONENTS.values()))
 STEP_COMPONENTS = {
     "applio_source": "training",
     "engine_env": "speech",
@@ -770,7 +771,7 @@ def host_arch() -> str:
 
 
 def platform_data_dir(plat: str) -> Path:
-    """On Windows the *local* app data: the runtime is about 28 GB and the roaming profile can be synced or copied."""
+    """On Windows the *local* app data: the runtime is up to 52 GB and the roaming profile can be synced."""
     home = Path.home()
     if plat == "windows":
         return Path(os.environ.get("LOCALAPPDATA") or home / "AppData" / "Local")
@@ -3237,15 +3238,15 @@ def choose_data_dir(args: argparse.Namespace, plat: str) -> Path:
         chosen = ask_data_dir(plat, default)
     else:
         raise SetupError(
-            "no install location given: pass --data-dir DIR (a full setup needs about "
-            f"{RUNTIME_GB} GB, so the place is never chosen silently), or run it in a terminal "
+            f"no install location given: pass --data-dir DIR (setup needs {SMALLEST_GB} to {EVERYTHING_GB} "
+            "GB, so the place is never chosen silently), or run it in a terminal "
             "without --yes to be asked."
         )
     return chosen
 
 
 def ask_data_dir(plat: str, default: Path) -> Path:
-    say(f"Where should the voice runtime go? It needs about {RUNTIME_GB} GB (models and two Python environments).")
+    say(f"Where should the voice runtime go? It needs {SMALLEST_GB} to {EVERYTHING_GB} GB, by what you install.")
     say("Free space per volume:")
     for root, free in volumes(plat):
         say(f"  {root:<28} {free:7.0f} GB free")

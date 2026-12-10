@@ -32,7 +32,8 @@ see [architecture.md](architecture.md) and [performance.md](performance.md); for
   the README's [Platforms and hardware](../README.md#platforms-and-hardware). On a Mac, Apple Silicon works
   through MPS (validated on a MacBook Pro with M5 Pro). Without a supported GPU the app still runs on the CPU, but training a voice takes many
   hours and speech is generated several times slower than real time. Intel Macs are not supported.
-- About **32 GB of free disk space** on the drive you install to (the runtime itself is about 30 GB).
+- Free disk space on the drive you install to: about **13 GB** for the speech engine and one voice model, about
+  **52 GB** for everything, plus 4 GB to spare. The setup screen shows the size of each part.
 - A microphone, and an internet connection for the one-time setup. After setup the app works offline.
 
 ### Install the app
@@ -67,8 +68,8 @@ It removes only what Mimvox made in the data folder. A scripted `unins000.exe /V
 
 ### First launch: setup in the app
 
-The installer holds only the app (about 15-30 MB). The speech engine and its models (about 33 GB) are installed by
-the app itself on the first start, in its window; there is no script to run and no terminal.
+The installer holds only the app (about 15-30 MB). The speech engine and the models you choose (13 to 52 GB) are
+installed by the app itself on the first start, in its window; there is no script to run and no terminal.
 
 ![The welcome screen and the engine status](screenshots/usage-onboarding.png)
 
@@ -1419,7 +1420,7 @@ Everything the app makes lives in one folder (the one you chose during setup; se
   api/token, api/uploads/        the local API's token and the files sent to it (uploads go after 24 hours)
   books/                         each audiobook's progress, so it can be paused and resumed
   engine.lock                    held while an engine runs, so the app and mimvox-server never share the folder
-  runtime/, runtime.toml         the installed engine and models (about 30 GB)
+  runtime/, runtime.toml         the installed engine and models (13 to 52 GB)
 ```
 
 The id of a voice folder is made from its name: lower case, with letters of other scripts transliterated (for example
