@@ -3864,6 +3864,21 @@ mod draft_tests {
     use super::*;
 
     #[test]
+    fn a_holos_speed_leaves_an_omnivoice_book_to_the_guess() {
+        let mut s = AppState::default();
+        s.onboarding.device = Some(super::super::onboarding::DeviceInfo {
+            backend: Some("cuda".into()),
+            name: Some("NVIDIA GeForce RTX 4070".into()),
+            vram_gb: Some(12.0),
+            version: None,
+            vendor: Some("nvidia".into()),
+        });
+        s.book.rates.insert("book holos Best  uk 1".into(), 0.019);
+        let Some(crate::ui::speed::Rate::Guess { lo, hi }) = make_rate(&s, Job::Book) else { panic!() };
+        assert!(lo * 57_900.0 > 3600.0 && hi < 0.5, "{lo} {hi}");
+    }
+
+    #[test]
     fn a_speed_holds_only_for_its_own_preset() {
         let mut s = AppState::default();
         let best = preset(&s, Job::Book);
