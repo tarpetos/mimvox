@@ -1,5 +1,5 @@
 use crate::i18n::{Lang, t, tf};
-use cargo_packager_updater::semver::Version;
+pub use cargo_packager_updater::semver::Version;
 use cargo_packager_updater::{Config, Update, UpdaterBuilder, WindowsConfig, WindowsUpdateInstallMode, reqwest};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

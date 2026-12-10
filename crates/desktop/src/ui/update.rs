@@ -921,70 +921,54 @@ fn action(s: &AppState, p: Palette, v: &str, kind: Kind) -> El {
     )
 }
 
-const NOTES_030: &str = "\n* **Romanian:** Speak, Book and Redub now offer Romanian. Record has Romanian reading texts too (Quick,\n  Standard and Pro), so a voice can be recorded and trained in Romanian from start to finish.\n* **A voice from recordings you already have:** Record's start page now begins with a card for audio or video\n  files of one person: no reading and no preset.\n* **Player:** no Stop button any more (pause, the knob and Close cover it).\n";
-const NOTES_020: &str = "\n* **Installers for every platform:** Windows x64 (setup .exe), Linux x64 (AppImage and .deb) and macOS on Apple\n  Silicon (.dmg), built by GitHub Actions for every release.\n* **Updates from inside the app:** a new version shows a banner under the header.\n* **Install only what you need:** the welcome screen lists the parts of the runtime with their sizes.\n";
+const CHANGELOG: &str = include_str!("../../../../CHANGELOG.md");
 
-const NOTES_0105: &str = "\n* **Long books no longer use up the memory:** the watermark now stays small however long the book is.\n* **Install folders on Windows:** a folder with a path too long for Windows is refused at once.\n";
-const NOTES_0104: &str = "\n* **Setup works on Windows again:** the speech engine and the voice models install as they should.\n* **The waitlist note shows for a long book** before the first chapter is read.\n";
-const NOTES_0103: &str = "\n* **The time to make a book is right again** after a book read by another model.\n* **The app keeps its menu entry after an update** and always opens again after the restart.\n";
-const NOTES_0102: &str = "\n* **Setup works from folders with spaces,** such as `D:\\Program Files`, on every system.\n* **OmniVoice speaks Hebrew, Malay, Tagalog, Khmer, Lao and Burmese.**\n* **How long a job takes** shows before it starts, in Book, Speak, Train and Edit.\n";
-const NOTES_0101: &str = "\n* **Background noise is removed while you record:** each take gets an Original | No noise switch,\n  ready when you stop, even without a graphics card.\n* **Generated speech is marked as AI-made** with an inaudible watermark.\n* **Training is no longer stopped on Linux when memory is plentiful.**\n";
-const NOTES_0100: &str = "\n* **The app in 15 languages:** pick one with the flag in the top bar; the first start picks the\n  system's language.\n* **Speech marks for every model:** `[laugh]`, `[whisper]`, `[slow]` and more, from the Marks menu on Speak.\n* **Four tabs** (Voice, Speak, Edit, Design), and the video plays in the player bar.\n";
-const NOTES_094: &str = "\n* **A model that does not fit says so instead of crashing,** and it is stopped before the computer\n  freezes; the app keeps running.\n* **The app is ready in seconds on a small graphics card.**\n* **Resuming a training works on non-English Windows.**\n";
-const NOTES_093: &str = "\n* **Setup finishes even when an optional part does not install:** the app says which one and\n  why in plain words, with Retry.\n* **Plain messages everywhere:** no more technical errors on screen.\n* **Character voices install again,** and speech works on 4 GB graphics cards.\n";
-const NOTES_092: &str = "\n* **OmniVoice loads again on new installs:** a new transformers release had broken it; run setup\n  once more when the app asks.\n* **Every package setup installs has a fixed version,** so a new library release cannot break an install.\n";
-const NOTES_091: &str = "\n* **Subtitles as files:** Save subtitles… in Redub and Export as… save the timed text as SRT, WebVTT\n  or SBV, to upload to YouTube or open in a player.\n* **MCP:** books read in character voices, and a tool that finds who speaks each line.\n";
-const NOTES_090: &str = "\n* **Books in three voices:** the narrator, the men and the women each read in their own voice; a local model\n  finds who says each line, and each role's voice is yours or generated in one click.\n* **Every book has its own draft** in Book, with the chapters read marked and more read into the same book.\n* **HolosTTS is picked in the Model menu** for Ukrainian, and reading texts come in all 67 languages.\n";
-const NOTES_080: &str = "\n* **Videos with subtitles:** Redub's new mode puts any audio or video on screen with its words, over\n  photos if you like; Export as makes a video of any result.\n* **The player shows video,** and Redub keeps each mode's work after a restart.\n* **Design takes at one loudness,** number ranges read as ranges, and MCP tools for most of the app.\n";
-const NOTES_070: &str = "\n* **Design, a new tab:** makes a voice with no recording, from a few choices or your own words; keep the\n  take you like as a voice for Speak and Redub.\n* **Text language** is told by fastText in 176 languages: Design warns when the text is in another one.\n* **API and MCP:** programs and AI assistants can make, keep and delete Design takes.\n";
-const NOTES_063: &str = "\n* **AMD GPUs on Linux** read new text about eight times faster.\n* **Voices made from files** are in the language spoken or sung in them.\n* **Redub's transcript** scrolls while a line is being edited (Wayland).\n";
-const NOTES_062: &str = "\n* **One running copy on Linux and macOS:** starting Mimvox again brings its window forward.\n* **Linux:** files can be dropped on the window on Wayland.\n* **Redub** speaks with the model picked, and **setup's progress** counts what it really downloads.\n";
-const NOTES_061: &str = "\n* **Choose the voice-cloning models:** OmniVoice is optional like VoxCPM2 and Chatterbox; at least one is\n  installed. With a model picked, Speak lists only its languages.\n* **4 GB GPUs:** a model that does not fit runs on the processor instead of failing.\n* **Linux:** no second title bar on GNOME, rounded corners, and the AppImage adds itself to the app list.\n";
-const NOTES_060: &str = "\n* **More voice-cloning models:** VoxCPM2 and Chatterbox, optional parts you choose per text in Speak and\n  Book.\n* **A newer speech engine** on Python 3.14 and PyTorch 2.11.\n* **Moving the data folder on Windows** no longer breaks the speech engine.\n";
-const NOTES_050: &str = "\n* **Local API and MCP:** Settings > API serves an OpenAI-compatible speech endpoint and every engine method,\n  with docs at /docs; mimvox-mcp lets Claude and other AI assistants use your voices.\n* **One status button** opens Settings: Modules, Data folder and API.\n* **Import an RVC model,** undo and redo in Speak, a steady player, and CPU speech that checks memory first.\n";
-const NOTES_043: &str = "\n* **Updates download on a slow connection:** they were cut off after 30 seconds.\n* **Settings survive a crash** while they are saved.\n* **Setup and engine fixes:** moving a partial runtime, the portable ffmpeg, very long input.\n";
-const NOTES_042: &str = "\n* **Modules:** the status pill opens every optional part: install it, turn it off or on, or remove it.\n* **Ukrainian with exact stress keeps the voice,** and books stay at full speed.\n* **Speak keeps your text** after a restart, with a button to clear it.\n";
-const NOTES_041: &str = "\n* **macOS: the microphone works.** macOS now asks for microphone access, so recordings are no longer\n  silent.\n* **Book languages:** Russian, Belarusian and Bulgarian books are no longer taken for Ukrainian ones.\n";
-const NOTES_040: &str = "\n* **Change a book's voice:** read every chapter again with another voice, or only the rest; any finished\n  chapter can be read again.\n* **Exact Ukrainian stress:** a new optional part reads every Ukrainian word with dictionary stress.\n* **Faster speech,** Roman numerals read as words, and a book that keeps going when memory runs short.\n";
-const NOTES_031: &str = "\n* **Updates window:** the version next to the app's name in the header opens it. It lists every version from\n  0.2.0 on with its notes. **Check for updates** asks for the newest version at any time.\n* **The update check runs on the welcome screen too.**\n";
+/// Each released version in `CHANGELOG.md` from 0.2.0 on, newest first, with its notes.
+fn changelog_releases() -> Vec<(update::Version, String)> {
+    let first = update::Version::new(0, 2, 0);
+    let mut out = Vec::new();
+    let mut lines = CHANGELOG.lines().peekable();
+    while let Some(line) = lines.next() {
+        let Some(version) = line.strip_prefix("## ").and_then(|h| update::Version::parse(h.trim()).ok()) else {
+            continue;
+        };
+        let mut notes = String::from("\n");
+        while let Some(l) = lines.next_if(|l| !l.starts_with("## ")) {
+            notes.push_str(l);
+            notes.push('\n');
+        }
+        if version >= first {
+            out.push((version, notes.trim_end().to_owned() + "\n"));
+        }
+    }
+    out
+}
+
+/// `2026-12-11` minus `back` days.
+fn demo_date(back: u32) -> String {
+    // days from 1970-01-01, then back to a civil date (Howard Hinnant's algorithm)
+    let z = 20_798 - i64::from(back) + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + i64::from(m <= 2);
+    format!("{y:04}-{m:02}-{d:02}")
+}
 
 fn demo(s: &mut AppState, newer: bool) {
     super::speak::scene_idle(s);
-    let current = env!("CARGO_PKG_VERSION");
+    let current = update::Version::parse(env!("CARGO_PKG_VERSION")).expect("valid package version");
     let mut list = Vec::new();
     if newer {
-        list.push(Release::new("0.10.6", "2026-12-12", "\n* **Updates window:** every version with its notes; install any of them, older ones too.\n* **Check for updates** whenever you like, from the version in the header.\n"));
+        let next = update::Version::new(current.major, current.minor, current.patch + 1);
+        list.push(Release::new(next.to_string(), demo_date(0), "\n* **Updates window:** every version with its notes; install any of them, older ones too.\n* **Check for updates** whenever you like, from the version in the header.\n"));
     }
-    list.push(Release::new(current, "2026-12-11", NOTES_0105));
-    for (version, date, notes) in [
-        ("0.10.4", "2026-12-10", NOTES_0104),
-        ("0.10.3", "2026-12-10", NOTES_0103),
-        ("0.10.2", "2026-12-09", NOTES_0102),
-        ("0.10.1", "2026-12-08", NOTES_0101),
-        ("0.10.0", "2026-12-07", NOTES_0100),
-        ("0.9.4", "2026-12-06", NOTES_094),
-        ("0.9.3", "2026-12-05", NOTES_093),
-        ("0.9.2", "2026-12-05", NOTES_092),
-        ("0.9.1", "2026-12-01", NOTES_091),
-        ("0.9.0", "2026-12-01", NOTES_090),
-        ("0.8.0", "2026-11-29", NOTES_080),
-        ("0.7.0", "2026-11-29", NOTES_070),
-        ("0.6.3", "2026-11-28", NOTES_063),
-        ("0.6.2", "2026-11-27", NOTES_062),
-        ("0.6.1", "2026-11-27", NOTES_061),
-        ("0.6.0", "2026-11-26", NOTES_060),
-        ("0.5.0", "2026-11-20", NOTES_050),
-        ("0.4.3", "2026-11-18", NOTES_043),
-        ("0.4.2", "2026-11-16", NOTES_042),
-        ("0.4.1", "2026-11-15", NOTES_041),
-        ("0.4.0", "2026-11-15", NOTES_040),
-        ("0.3.1", "2026-11-14", NOTES_031),
-        ("0.3.0", "2026-11-14", NOTES_030),
-        ("0.2.0", "2026-11-13", NOTES_020),
-    ] {
-        if version != current {
-            list.push(Release::new(version, date, notes));
-        }
+    for (i, (version, notes)) in changelog_releases().into_iter().filter(|(v, _)| *v <= current).enumerate() {
+        list.push(Release::new(version.to_string(), demo_date(i as u32 + 1), notes));
     }
     s.update.list = List::Loaded(list);
     s.update.dialog = true;
@@ -1074,7 +1058,19 @@ mod tests {
 
     #[test]
     fn summary_is_the_first_bullet() {
-        assert_eq!(summary(NOTES_030).as_deref().map(|s| s.starts_with("Romanian: Speak, Book and Redub")), Some(true));
+        let notes =
+            "\n* **Romanian:** Speak, Book and Redub now offer Romanian.\n* **Player:** no Stop button any more.\n";
+        assert_eq!(summary(notes).as_deref().map(|s| s.starts_with("Romanian: Speak, Book and Redub")), Some(true));
         assert_eq!(inline("a [b](c) [d e"), "a b [d e");
+    }
+
+    #[test]
+    fn the_demo_lists_every_release_in_the_changelog() {
+        assert_eq!(demo_date(0), "2026-12-11");
+        assert_eq!(demo_date(11), "2026-11-30");
+        let releases = changelog_releases();
+        assert!(releases.iter().any(|(v, n)| v.to_string() == "0.3.1" && n.contains("**Updates window:**")));
+        assert!(releases.iter().all(|(v, _)| *v >= update::Version::new(0, 2, 0)));
+        assert!(releases.windows(2).all(|w| w[0].0 > w[1].0));
     }
 }
