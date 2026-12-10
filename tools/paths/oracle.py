@@ -206,7 +206,7 @@ class Windows:
 
     @staticmethod
     def whole(text: str) -> str:
-        # ctypes hands a text over only up to its first zero character on some versions of Python.
+        # A zero character ends the text for Windows, which would then be asked about another path.
         if "\0" in text:
             raise ValueError("a zero character")
         return text
@@ -871,6 +871,10 @@ def as_recorded(run: Run, folder: str, system: str, summary: dict[str, Any]) -> 
     run.claim("as-recorded", f"This system does what is recorded for {system}.", broken, 1)
 
 
+def plain(text: str) -> str:
+    return "".join(letter if " " <= letter <= "~" else ascii(letter)[1:-1] for letter in text)
+
+
 def table(result: dict[str, Any]) -> list[str]:
     """The summary as lines of plain ASCII, for a log."""
     summary = result["summary"]
@@ -878,17 +882,18 @@ def table(result: dict[str, Any]) -> list[str]:
     lines = [f"system: {system}", "python: " + result["python"].split()[0]]
     lines += [
         "",
-        "names (raw: created as written; open, full, create: what a program gets by the full path; bare: by the name)",
+        "names (raw: created as written; open, full, create: a program asking by the full path; bare: by the name)",
     ]
     for key, line in summary["names"].items():
         name = ascii(result["names"][key]["name"])
-        rest = "  ".join(f"{column} {ascii(value)[1:-1]}" for column, value in line.items())
+        rest = "  ".join(f"{column} {plain(value)}" for column, value in line.items())
         lines.append(f"  {name:<24} {rest}")
-    lines += ["", "paths (python_real: what os.path.realpath of this Python makes of the path; no part of a record)"]
+    real = result["python_real"]
+    lines += ["", "paths" + (" (python_real: os.path.realpath of this Python; no part of a record)" if real else "")]
     for key, line in summary["paths"].items():
-        written = ascii(result["paths"][key]["written"])
-        shown = dict(line, python_real=result["python_real"][key]) if key in result["python_real"] else line
-        rest = "  ".join(f"{column} {ascii(value)[1:-1]}" for column, value in shown.items())
+        written = "'" + plain(result["paths"][key]["written"]) + "'"
+        shown = dict(line, python_real=real[key]) if key in real else line
+        rest = "  ".join(f"{column} {plain(value)}" for column, value in shown.items())
         lines.append(f"  {written:<24} {rest}")
     lines += ["", "the longest names (open: by its full path in this folder; no part of a record)"]
     for key, line in summary["lengths"].items():

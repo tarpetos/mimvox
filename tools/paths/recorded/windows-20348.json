@@ -1,0 +1,683 @@
+{
+ "summary": {
+  "lengths": {
+   "ascii-255": {
+    "listed": "exact",
+    "raw": "ok"
+   },
+   "ascii-256": {
+    "listed": "absent",
+    "raw": "E123"
+   },
+   "cyrillic-127": {
+    "listed": "exact",
+    "raw": "ok"
+   },
+   "cyrillic-128": {
+    "listed": "exact",
+    "raw": "ok"
+   },
+   "cyrillic-255": {
+    "listed": "exact",
+    "raw": "ok"
+   },
+   "emoji-127": {
+    "listed": "exact",
+    "raw": "ok"
+   },
+   "emoji-63": {
+    "listed": "exact",
+    "raw": "ok"
+   },
+   "emoji-64": {
+    "listed": "exact",
+    "raw": "ok"
+   }
+  },
+  "links": {
+   "hard": "ok",
+   "link": "ok"
+  },
+  "names": {
+   "apostrophe": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "aux": {
+    "bare": "\\\\.\\aux",
+    "create": "none",
+    "full": "\\\\.\\aux",
+    "listed": "exact",
+    "open": "none",
+    "raw": "ok"
+   },
+   "aux-space": {
+    "bare": "\\\\.\\aux",
+    "create": "none",
+    "full": "\\\\.\\aux",
+    "listed": "exact",
+    "open": "none",
+    "raw": "ok"
+   },
+   "aux-wav": {
+    "bare": "\\\\.\\aux",
+    "create": "none",
+    "full": "\\\\.\\aux",
+    "listed": "exact",
+    "open": "none",
+    "raw": "ok"
+   },
+   "backtick": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "bang": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "bar": {
+    "bare": "same",
+    "create": "none",
+    "full": "same",
+    "listed": "absent",
+    "open": "none",
+    "raw": "E123"
+   },
+   "brackets": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "caret": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "cjk": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "colon": {
+    "bare": "A:\\b",
+    "create": "as:a",
+    "full": "same",
+    "listed": "absent",
+    "open": "this",
+    "raw": "ok"
+   },
+   "com-superscript": {
+    "bare": "\\\\.\\COM\u00b9",
+    "create": "none",
+    "full": "\\\\.\\COM\u00b9",
+    "listed": "exact",
+    "open": "none",
+    "raw": "ok"
+   },
+   "com0": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "com1": {
+    "bare": "\\\\.\\COM1",
+    "create": "none",
+    "full": "\\\\.\\COM1",
+    "listed": "exact",
+    "open": "none",
+    "raw": "ok"
+   },
+   "com1-txt": {
+    "bare": "\\\\.\\COM1",
+    "create": "none",
+    "full": "\\\\.\\COM1",
+    "listed": "exact",
+    "open": "none",
+    "raw": "ok"
+   },
+   "composed": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "con": {
+    "bare": "\\\\.\\CON",
+    "create": "none",
+    "full": "\\\\.\\CON",
+    "listed": "exact",
+    "open": "none",
+    "raw": "ok"
+   },
+   "con-air": {
+    "bare": "\\\\.\\Con",
+    "create": "none",
+    "full": "\\\\.\\Con",
+    "listed": "exact",
+    "open": "none",
+    "raw": "ok"
+   },
+   "con-dot": {
+    "bare": "\\\\.\\CON",
+    "create": "none",
+    "full": "\\\\.\\CON",
+    "listed": "exact",
+    "open": "none",
+    "raw": "ok"
+   },
+   "con-wide": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "conin": {
+    "bare": "\\\\.\\conin$",
+    "create": "none",
+    "full": "\\\\.\\conin$",
+    "listed": "exact",
+    "open": "none",
+    "raw": "ok"
+   },
+   "conout": {
+    "bare": "\\\\.\\CONOUT$",
+    "create": "none",
+    "full": "\\\\.\\CONOUT$",
+    "listed": "exact",
+    "open": "none",
+    "raw": "ok"
+   },
+   "control": {
+    "bare": "same",
+    "create": "none",
+    "full": "same",
+    "listed": "absent",
+    "open": "none",
+    "raw": "E123"
+   },
+   "cyrillic": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "dash": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "decomposed": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "delete": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "dollar": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "dot-first": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "dot-last": {
+    "bare": "{cwd}\\Voice",
+    "create": "as:Voice",
+    "full": "{dir}\\n\\Voice",
+    "listed": "exact",
+    "open": "word",
+    "raw": "ok"
+   },
+   "dot-space-last": {
+    "bare": "{cwd}\\Voice",
+    "create": "as:Voice",
+    "full": "{dir}\\n\\Voice",
+    "listed": "exact",
+    "open": "word",
+    "raw": "ok"
+   },
+   "dots-last": {
+    "bare": "{cwd}\\Voice",
+    "create": "as:Voice",
+    "full": "{dir}\\n\\Voice",
+    "listed": "exact",
+    "open": "word",
+    "raw": "ok"
+   },
+   "emoji": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "greater": {
+    "bare": "same",
+    "create": "none",
+    "full": "same",
+    "listed": "absent",
+    "open": "none",
+    "raw": "E123"
+   },
+   "half-pair": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "hash": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "isolate": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "less": {
+    "bare": "same",
+    "create": "none",
+    "full": "same",
+    "listed": "absent",
+    "open": "none",
+    "raw": "E123"
+   },
+   "line": {
+    "bare": "same",
+    "create": "none",
+    "full": "same",
+    "listed": "absent",
+    "open": "none",
+    "raw": "E123"
+   },
+   "lower": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "lpt1": {
+    "bare": "\\\\.\\LPT1",
+    "create": "none",
+    "full": "\\\\.\\LPT1",
+    "listed": "exact",
+    "open": "none",
+    "raw": "ok"
+   },
+   "next-line": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "nul": {
+    "bare": "\\\\.\\nul",
+    "create": "none",
+    "full": "\\\\.\\nul",
+    "listed": "exact",
+    "open": "none",
+    "raw": "ok"
+   },
+   "nul-txt": {
+    "bare": "\\\\.\\nul",
+    "create": "none",
+    "full": "\\\\.\\nul",
+    "listed": "exact",
+    "open": "none",
+    "raw": "ok"
+   },
+   "only-dots": {
+    "bare": "{cwd}\\",
+    "create": "none",
+    "full": "{dir}\\n\\",
+    "listed": "exact",
+    "open": "dir",
+    "raw": "ok"
+   },
+   "only-space": {
+    "bare": "E123",
+    "create": "none",
+    "full": "{dir}\\n\\",
+    "listed": "exact",
+    "open": "dir",
+    "raw": "ok"
+   },
+   "percent": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "plain": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "prn": {
+    "bare": "\\\\.\\PRN",
+    "create": "none",
+    "full": "\\\\.\\PRN",
+    "listed": "exact",
+    "open": "none",
+    "raw": "ok"
+   },
+   "prn-two": {
+    "bare": "\\\\.\\prn",
+    "create": "none",
+    "full": "\\\\.\\prn",
+    "listed": "exact",
+    "open": "none",
+    "raw": "ok"
+   },
+   "question": {
+    "bare": "same",
+    "create": "none",
+    "full": "same",
+    "listed": "absent",
+    "open": "none",
+    "raw": "E123"
+   },
+   "quote": {
+    "bare": "same",
+    "create": "none",
+    "full": "same",
+    "listed": "absent",
+    "open": "none",
+    "raw": "E123"
+   },
+   "right-to-left": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "semicolon": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "share": {
+    "bare": "same",
+    "create": "as:smb-share",
+    "full": "same",
+    "listed": "absent",
+    "open": "this",
+    "raw": "ok"
+   },
+   "space-dot-last": {
+    "bare": "{cwd}\\Voice",
+    "create": "as:Voice",
+    "full": "{dir}\\n\\Voice",
+    "listed": "exact",
+    "open": "word",
+    "raw": "ok"
+   },
+   "space-first": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "space-inside": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "space-last": {
+    "bare": "{cwd}\\Voice",
+    "create": "as:Voice",
+    "full": "{dir}\\n\\Voice",
+    "listed": "exact",
+    "open": "word",
+    "raw": "ok"
+   },
+   "star": {
+    "bare": "same",
+    "create": "none",
+    "full": "same",
+    "listed": "absent",
+    "open": "none",
+    "raw": "E123"
+   },
+   "tab": {
+    "bare": "same",
+    "create": "none",
+    "full": "same",
+    "listed": "absent",
+    "open": "none",
+    "raw": "E123"
+   },
+   "tilde": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "tilde-user": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "upper": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "absent",
+    "open": "lower",
+    "raw": "E80"
+   },
+   "word": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
+   "zero": {
+    "bare": "X:ValueError",
+    "create": "none",
+    "full": "none",
+    "listed": "absent",
+    "open": "none",
+    "raw": "X:ValueError"
+   },
+   "zero-width": {
+    "bare": "same",
+    "create": "exact",
+    "full": "same",
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   }
+  },
+  "paths": {
+   "dot": {
+    "full": "{dir}\\p\\sub\\inner",
+    "named": "{dir}\\p\\sub\\inner",
+    "open": "sub/inner"
+   },
+   "doubled": {
+    "full": "{dir}\\p\\sub\\inner",
+    "named": "{dir}\\p\\sub\\inner",
+    "open": "sub/inner"
+   },
+   "file-dot": {
+    "full": "{dir}\\p\\present",
+    "named": "{dir}\\p\\present",
+    "open": "present"
+   },
+   "file-dot-last": {
+    "full": "{dir}\\p\\sub\\inner",
+    "named": "{dir}\\p\\sub\\inner",
+    "open": "sub/inner"
+   },
+   "file-slash": {
+    "full": "same",
+    "named": "none",
+    "open": "none"
+   },
+   "folder-dot": {
+    "full": "{dir}\\p\\sub",
+    "named": "{dir}\\p\\sub",
+    "open": "dir"
+   },
+   "folder-dot-last": {
+    "full": "{dir}\\p\\sub\\inner",
+    "named": "{dir}\\p\\sub\\inner",
+    "open": "sub/inner"
+   },
+   "folder-slash": {
+    "full": "same",
+    "named": "{dir}\\p\\sub",
+    "open": "dir"
+   },
+   "folder-space-last": {
+    "full": "same",
+    "named": "none",
+    "open": "none"
+   },
+   "hard-link": {
+    "full": "same",
+    "named": "{dir}\\p\\hard",
+    "open": "present"
+   },
+   "link": {
+    "full": "same",
+    "named": "{dir}\\p\\elsewhere\\deep",
+    "open": "dir"
+   },
+   "other-case": {
+    "full": "same",
+    "named": "{dir}\\p\\sub\\inner",
+    "open": "sub/inner"
+   },
+   "other-form": {
+    "full": "same",
+    "named": "none",
+    "open": "none"
+   },
+   "other-separator": {
+    "full": "{dir}\\p\\sub\\inner",
+    "named": "{dir}\\p\\sub\\inner",
+    "open": "sub/inner"
+   },
+   "through-file": {
+    "full": "{dir}\\p\\present",
+    "named": "{dir}\\p\\present",
+    "open": "present"
+   },
+   "through-folder": {
+    "full": "{dir}\\p\\present",
+    "named": "{dir}\\p\\present",
+    "open": "present"
+   },
+   "through-link-flat": {
+    "full": "{dir}\\p\\present",
+    "named": "{dir}\\p\\present",
+    "open": "present"
+   },
+   "through-link-up": {
+    "full": "{dir}\\p\\sibling",
+    "named": "none",
+    "open": "none"
+   },
+   "through-missing": {
+    "full": "{dir}\\p\\present",
+    "named": "{dir}\\p\\present",
+    "open": "present"
+   },
+   "up-and-back": {
+    "full": "{dir}\\p\\sub\\inner",
+    "named": "{dir}\\p\\sub\\inner",
+    "open": "sub/inner"
+   }
+  }
+ },
+ "system": "windows-20348"
+}
