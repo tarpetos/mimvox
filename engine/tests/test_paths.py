@@ -160,13 +160,14 @@ def test_a_path_that_is_not_unicode_is_refused_by_every_function():
 
 
 def test_a_list_keeps_what_is_already_there_as_it_is():
-    foreign = os.fsdecode(b"/opt/\xff/bin")
+    foreign = b"/opt/\xff/bin".decode("utf-8", "surrogateescape")
     kept = f"rel{os.pathsep}{os.pathsep}{foreign}{os.pathsep} "
     root = "D:\\src" if WINDOWS else "/src"
     assert paths.env_list([root], existing=kept) == f"{root}{os.pathsep}{kept}"
     assert paths.env_list([], existing=kept) == kept
     assert paths.env_entries(kept) == ["rel", foreign, " "]
-    assert paths.env_entries(os.fsencode(kept)) == ["rel", foreign, " "]
+    assert paths.env_entries(kept.encode("utf-8", "surrogateescape")) == ["rel", foreign, " "]
+    assert paths.env_list([root], existing=kept.encode("utf-8", "surrogateescape")) == f"{root}{os.pathsep}{kept}"
 
 
 def test_real_is_full_normalized_and_plain(tmp_path, monkeypatch):
@@ -390,7 +391,11 @@ def test_a_program_in_a_folder_with_the_list_separator_is_not_found_through_path
     shell = [shutil.which("cmd" if WINDOWS else "sh"), "/c" if WINDOWS else "-c"]
     assert shutil.which("mimvox-probe", path=listed) is None
     assert run([*shell, "mimvox-probe"], tmp_path, PATH=listed).stdout.strip() != "found"
-    assert run([str(program)], tmp_path).stdout.strip() == "found"
+    if WINDOWS:
+        ran = subprocess.run(f'"{program}"', shell=True, capture_output=True, text=True, check=False)
+    else:
+        ran = run([str(program)], tmp_path)
+    assert ran.stdout.strip() == "found", ran.stderr
     assert run([*shell, "mimvox-probe" if WINDOWS else "./mimvox-probe"], folder).stdout.strip() == "found"
 
 

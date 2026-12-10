@@ -9,6 +9,7 @@ it is this computer's: ``~`` and the working folder are asked for when the text 
 from __future__ import annotations
 
 import os
+import sys
 from collections.abc import Callable, Iterable
 from pathlib import Path
 from urllib.parse import quote
@@ -415,6 +416,13 @@ def check_separator(path: AnyPath, *, windows: bool | None = None) -> None:
         raise PathProblem("path.list_separator", text)
 
 
+def _opaque(value: AnyPath) -> str:
+    """A list as text, with a byte that is not Unicode kept the way ``os.environ`` keeps it. ``os.fsdecode`` refuses
+    such a byte on Windows."""
+    value = os.fspath(value)
+    return value.decode(sys.getfilesystemencoding(), "surrogateescape") if isinstance(value, bytes) else value
+
+
 def env_list(paths: Iterable[AnyPath], *, existing: AnyPath | None = None, windows: bool | None = None) -> str:
     """The value of a variable such as ``PYTHONPATH``: the paths, then the list already there, which is kept as it
     is. Each path has to be a full normalized one, and without the separator: the readers of a list split it even
@@ -432,14 +440,14 @@ def env_list(paths: Iterable[AnyPath], *, existing: AnyPath | None = None, windo
         check_separator(text, windows=windows)
         entries.append(text)
     if existing:
-        entries.append(os.fsdecode(existing))
+        entries.append(_opaque(existing))
     return separator.join(entries)
 
 
 def env_entries(value: AnyPath, *, windows: bool | None = None) -> list[str]:
     """The entries of a variable such as ``PATH``, each as it is written there, also one that is not Unicode. On
     Windows quotes keep a ``;`` inside an entry and are not part of it, as cmd and Rust's ``split_paths`` read."""
-    text = os.fsdecode(value)
+    text = _opaque(value)
     if not _host(windows):
         return [entry for entry in text.split(":") if entry]
     entries = [""]
