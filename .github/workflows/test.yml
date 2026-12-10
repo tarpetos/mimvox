@@ -86,4 +86,4 @@ jobs:
 
       - name: Setup tests on the Python setup runs on
         if: inputs.engine
-        run: uv run --no-project --python 3.12 --with pytest pytest --noconftest -p no:cacheprovider engine/tests/test_setup_tool.py engine/tests/test_paths.py
+        run: uv run --no-project --python 3.12 --with pytest --with hypothesis pytest --noconftest -p no:cacheprovider engine/tests/test_setup_tool.py engine/tests/test_paths.py engine/tests/test_path_properties.py
