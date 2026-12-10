@@ -47,11 +47,14 @@ I am also open to work: Rust, Python and speech ML. If your team is hiring, writ
 Where Mimvox runs, and what it computes on. Speech, training and Edit all run on the GPU when there is a supported
 one; without one they run on the processor, which works but is several times slower (training a voice takes many hours).
 
-| System | NVIDIA GPU | AMD GPU | Apple GPU | Intel GPU | Processor only (Intel or AMD) |
-| --- | --- | --- | --- | --- | --- |
-| **Windows** x64 | **Yes** (CUDA) | No (planned for 0.11.0) | — | No (planned for 0.11.0) | Yes, slow |
-| **Linux** x64 | **Yes** (CUDA) | **Yes** (ROCm) | — | No (planned for 0.11.0) | Yes, slow |
-| **macOS** Apple Silicon (M1 and later) | — | — | **Yes** (MPS) | — | — |
+| System | NVIDIA GPU | AMD GPU | Intel GPU | Processor only (Intel or AMD) |
+| --- | --- | --- | --- | --- |
+| **Windows** x64 | **Yes** (CUDA) | No (planned for 0.11.0) | No (planned for 0.11.0) | Yes, slow |
+| **Linux** x64 | **Yes** (CUDA) | **Yes** (ROCm) | No (planned for 0.11.0) | Yes, slow |
+
+| System | Apple Silicon (M1 and later) | Intel |
+| --- | --- | --- |
+| **macOS** | **Yes** (MPS) | No |
 
 GPU support for AMD cards on Windows ([#204](https://github.com/tarpetos/mimvox/issues/204)) and for Intel Arc and Core
 Ultra graphics on Windows and Linux ([#233](https://github.com/tarpetos/mimvox/issues/233)) is planned for 0.11.0. It is

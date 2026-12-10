@@ -271,10 +271,15 @@
     <p class="sub">Speech, training and dubbing run on the graphics card when there is a supported one. Without one they run on the processor: it works, several times slower.</p>
     <div class="panel">
       <table>
-        <tr><th>System</th><th>NVIDIA</th><th>AMD</th><th>Apple</th><th>Processor only</th></tr>
-        <tr><td><b>Windows</b> x64</td><td class="yes">Yes (CUDA)</td><td class="no">No (planned for 0.11.0)</td><td class="no">—</td><td class="slow">Yes, slow</td></tr>
-        <tr><td><b>Linux</b> x64</td><td class="yes">Yes (CUDA)</td><td class="yes">Yes (ROCm)</td><td class="no">—</td><td class="slow">Yes, slow</td></tr>
-        <tr><td><b>macOS</b> M1 and later</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes (MPS)</td><td class="no">—</td></tr>
+        <tr><th>System</th><th>NVIDIA</th><th>AMD</th><th>Processor only</th></tr>
+        <tr><td><b>Windows</b> x64</td><td class="yes">Yes (CUDA)</td><td class="no">No (planned for 0.11.0)</td><td class="slow">Yes, slow</td></tr>
+        <tr><td><b>Linux</b> x64</td><td class="yes">Yes (CUDA)</td><td class="yes">Yes (ROCm)</td><td class="slow">Yes, slow</td></tr>
+      </table>
+    </div>
+    <div class="panel" style="margin-top: 16px">
+      <table>
+        <tr><th>System</th><th>Apple Silicon (M1 and later)</th><th>Intel</th></tr>
+        <tr><td><b>macOS</b></td><td class="yes">Yes (MPS)</td><td class="no">No</td></tr>
       </table>
     </div>
     <div class="reqs">

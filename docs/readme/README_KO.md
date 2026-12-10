@@ -39,11 +39,14 @@ Mimvox는 개인 용도로 무료입니다. 광고도, 계정도, 원격 측정�
 
 Mimvox가 실행되는 환경과 연산에 사용하는 하드웨어입니다. 음성 생성, 학습, 편집은 지원되는 GPU가 있으면 모두 GPU에서 실행됩니다. 없으면 CPU에서 실행되며, 작동은 하지만 몇 배 느립니다(목소리 학습에 여러 시간이 걸립니다).
 
-| 시스템 | NVIDIA GPU | AMD GPU | Apple GPU | Intel GPU | CPU만(Intel 또는 AMD) |
-| --- | --- | --- | --- | --- | --- |
-| **Windows** x64 | **지원**(CUDA) | 미지원(0.11.0에서 지원 예정) | — | 미지원(0.11.0에서 지원 예정) | 지원, 느림 |
-| **Linux** x64 | **지원**(CUDA) | **지원**(ROCm) | — | 미지원(0.11.0에서 지원 예정) | 지원, 느림 |
-| **macOS** Apple Silicon(M1 이상) | — | — | **지원**(MPS) | — | — |
+| 시스템 | NVIDIA GPU | AMD GPU | Intel GPU | CPU만(Intel 또는 AMD) |
+| --- | --- | --- | --- | --- |
+| **Windows** x64 | **지원**(CUDA) | 미지원(0.11.0에서 지원 예정) | 미지원(0.11.0에서 지원 예정) | 지원, 느림 |
+| **Linux** x64 | **지원**(CUDA) | **지원**(ROCm) | 미지원(0.11.0에서 지원 예정) | 지원, 느림 |
+
+| 시스템 | Apple Silicon(M1 이상) | Intel |
+| --- | --- | --- |
+| **macOS** | **지원**(MPS) | 미지원 |
 
 Windows의 AMD 그래픽카드([#204](https://github.com/tarpetos/mimvox/issues/204))와 Windows·Linux의 Intel Arc 및 Core Ultra 그래픽([#233](https://github.com/tarpetos/mimvox/issues/233))에 대한 GPU 지원은 0.11.0에서 예정되어 있습니다. 이 GPU를 가진 분들이 테스트합니다. Intel GPU가 있다면 [#233](https://github.com/tarpetos/mimvox/issues/233)를 확인해 주세요.
 

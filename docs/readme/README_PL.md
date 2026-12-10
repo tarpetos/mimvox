@@ -47,11 +47,14 @@ Jestem też otwarty na ofertę pracy: Rust, Python i ML mowy. Jeśli twój zesp�
 Gdzie działa Mimvox i na czym liczy. Mowa, trening i Montaż działają na GPU, jeśli w komputerze jest obsługiwana
 karta graficzna; bez niej korzystają z procesora, co działa, ale kilka razy wolniej (trening głosu trwa wiele godzin).
 
-| System | GPU NVIDIA | GPU AMD | GPU Apple | GPU Intel | Tylko procesor (Intel lub AMD) |
-| --- | --- | --- | --- | --- | --- |
-| **Windows** x64 | **Tak** (CUDA) | Nie (planowane w 0.11.0) | — | Nie (planowane w 0.11.0) | Tak, wolno |
-| **Linux** x64 | **Tak** (CUDA) | **Tak** (ROCm) | — | Nie (planowane w 0.11.0) | Tak, wolno |
-| **macOS** Apple Silicon (M1 i nowsze) | — | — | **Tak** (MPS) | — | — |
+| System | GPU NVIDIA | GPU AMD | GPU Intel | Tylko procesor (Intel lub AMD) |
+| --- | --- | --- | --- | --- |
+| **Windows** x64 | **Tak** (CUDA) | Nie (planowane w 0.11.0) | Nie (planowane w 0.11.0) | Tak, wolno |
+| **Linux** x64 | **Tak** (CUDA) | **Tak** (ROCm) | Nie (planowane w 0.11.0) | Tak, wolno |
+
+| System | Apple Silicon (M1 i nowsze) | Intel |
+| --- | --- | --- |
+| **macOS** | **Tak** (MPS) | Nie |
 
 Obsługa kart AMD w Windows ([#204](https://github.com/tarpetos/mimvox/issues/204)) oraz grafiki Intel Arc i Core Ultra w Windows i Linux ([#233](https://github.com/tarpetos/mimvox/issues/233)) jest planowana w 0.11.0. Testują ją posiadacze tych kart: jeśli masz kartę Intel, zajrzyj do [#233](https://github.com/tarpetos/mimvox/issues/233).
 

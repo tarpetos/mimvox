@@ -48,11 +48,14 @@ yardım eder.
 Mimvox nerede çalışır ve hesaplamayı neyle yapar. Konuşma, eğitim ve Düzenleme, desteklenen bir GPU varsa GPU'da çalışır;
 yoksa işlemcide çalışır; bu da işe yarar ama birkaç kat daha yavaştır (bir sesi eğitmek saatlerce sürer).
 
-| Sistem | NVIDIA GPU | AMD GPU | Apple GPU | Intel GPU | Yalnızca işlemci (Intel veya AMD) |
-| --- | --- | --- | --- | --- | --- |
-| **Windows** x64 | **Evet** (CUDA) | Hayır (0.11.0 için planlandı) | — | Hayır (0.11.0 için planlandı) | Evet, yavaş |
-| **Linux** x64 | **Evet** (CUDA) | **Evet** (ROCm) | — | Hayır (0.11.0 için planlandı) | Evet, yavaş |
-| **macOS** Apple Silicon (M1 ve sonrası) | — | — | **Evet** (MPS) | — | — |
+| Sistem | NVIDIA GPU | AMD GPU | Intel GPU | Yalnızca işlemci (Intel veya AMD) |
+| --- | --- | --- | --- | --- |
+| **Windows** x64 | **Evet** (CUDA) | Hayır (0.11.0 için planlandı) | Hayır (0.11.0 için planlandı) | Evet, yavaş |
+| **Linux** x64 | **Evet** (CUDA) | **Evet** (ROCm) | Hayır (0.11.0 için planlandı) | Evet, yavaş |
+
+| Sistem | Apple Silicon (M1 ve sonrası) | Intel |
+| --- | --- | --- |
+| **macOS** | **Evet** (MPS) | Hayır |
 
 Windows'ta AMD kartları ([#204](https://github.com/tarpetos/mimvox/issues/204)) ve Windows ile Linux'ta Intel Arc ve Core Ultra grafikleri ([#233](https://github.com/tarpetos/mimvox/issues/233)) için GPU desteği 0.11.0 için planlandı. Bu GPU'lara sahip kişiler tarafından test ediliyor: Intel GPU'nuz varsa [#233](https://github.com/tarpetos/mimvox/issues/233) sayfasına bakın.
 

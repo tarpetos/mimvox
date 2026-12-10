@@ -39,11 +39,14 @@ Mimvox は個人利用なら無料です。広告もアカウントもテレメ�
 
 Mimvox が動作する環境と、何で計算するかを示します。音声生成、学習、編集は、対応する GPU があればすべて GPU で実行されます。ない場合は CPU で実行されます。動作はしますが数倍遅くなります（声の学習には何時間もかかります）。
 
-| システム | NVIDIA GPU | AMD GPU | Apple GPU | Intel GPU | CPU のみ（Intel または AMD） |
-| --- | --- | --- | --- | --- | --- |
-| **Windows** x64 | **対応**（CUDA） | 非対応（0.11.0 で対応予定） | — | 非対応（0.11.0 で対応予定） | 対応（低速） |
-| **Linux** x64 | **対応**（CUDA） | **対応**（ROCm） | — | 非対応（0.11.0 で対応予定） | 対応（低速） |
-| **macOS** Apple Silicon（M1 以降） | — | — | **対応**（MPS） | — | — |
+| システム | NVIDIA GPU | AMD GPU | Intel GPU | CPU のみ（Intel または AMD） |
+| --- | --- | --- | --- | --- |
+| **Windows** x64 | **対応**（CUDA） | 非対応（0.11.0 で対応予定） | 非対応（0.11.0 で対応予定） | 対応（低速） |
+| **Linux** x64 | **対応**（CUDA） | **対応**（ROCm） | 非対応（0.11.0 で対応予定） | 対応（低速） |
+
+| システム | Apple Silicon（M1 以降） | Intel |
+| --- | --- | --- |
+| **macOS** | **対応**（MPS） | 非対応 |
 
 Windows の AMD カード（[#204](https://github.com/tarpetos/mimvox/issues/204)）と、Windows・Linux の Intel Arc および Core Ultra グラフィックス（[#233](https://github.com/tarpetos/mimvox/issues/233)）の GPU 対応は 0.11.0 で予定しています。これらの GPU をお持ちの方にテストしていただいています。Intel GPU をお持ちの方は [#233](https://github.com/tarpetos/mimvox/issues/233) をご覧ください。
 
