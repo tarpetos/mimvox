@@ -24,6 +24,7 @@ INP, OUT = kit.open_channels()
 
 import numpy as np  # noqa: E402
 import soundfile as sf  # noqa: E402
+import torch  # noqa: E402
 
 MIN_S = 0.1  # Perth fails on clips under about 0.03 s: a clip this short has no speech to mark
 _state = {"marker": None}
@@ -58,7 +59,9 @@ def op_mark(req):
     x, sr = sf.read(path, dtype="float32", always_2d=True)
     marker = _marker()
     if len(x) >= MIN_S * sr:
-        x = np.stack([_fit(marker.apply_watermark(x[:, c], sample_rate=sr), len(x)) for c in range(x.shape[1])], 1)
+        # Perth runs its model with autograd on and keeps about 20 MB per call (measured); a book ran to 70+ GB
+        with torch.inference_mode():
+            x = np.stack([_fit(marker.apply_watermark(x[:, c], sample_rate=sr), len(x)) for c in range(x.shape[1])], 1)
     part = path.with_name(f"{path.name}.wm-{os.getpid()}")
     with sf.SoundFile(part, "w", sr, x.shape[1], info.subtype, format=info.format) as out:
         if req.get("comment"):
