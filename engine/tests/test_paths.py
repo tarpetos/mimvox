@@ -11,8 +11,10 @@ from urllib.request import urlopen
 
 import pytest
 
-TOOLS = Path(__file__).resolve().parents[2] / "tools" / "setup"
-CASES = json.loads((TOOLS / "path_cases.json").read_text(encoding="utf-8"))
+HERE = Path(__file__).absolute().parent
+REPO = HERE.parents[1]
+MODULE = REPO / "engine" / "src" / "mimvox_engine" / "pathrules.py"
+CASES = json.loads((HERE / "path_cases.json").read_text(encoding="utf-8"))
 WINDOWS = os.name == "nt"
 HOST = "windows" if WINDOWS else "posix"
 
@@ -20,7 +22,7 @@ HOST = "windows" if WINDOWS else "posix"
 def _load():
     if "mimvox_paths" in sys.modules:
         return sys.modules["mimvox_paths"]
-    spec = importlib.util.spec_from_file_location("mimvox_paths", TOOLS / "mimvox_paths.py")
+    spec = importlib.util.spec_from_file_location("mimvox_paths", MODULE)
     module = importlib.util.module_from_spec(spec)
     sys.modules["mimvox_paths"] = module
     spec.loader.exec_module(module)
@@ -67,9 +69,31 @@ def test_clean(case):
             assert Path(path).as_uri() == case["uri"]
 
 
+@pytest.mark.parametrize("case", CASES["normal"], ids=ids("normal"))
+def test_normal(case):
+    assert outcome(paths.normal, case["input"], windows=case["windows"]) == expected(case, "path")
+
+
+@pytest.mark.parametrize("case", CASES["clean_from"], ids=ids("clean_from"))
+def test_clean_takes_a_relative_path_from_the_base(case):
+    windows = case["windows"]
+    got = outcome(paths.clean, case["input"], windows=windows, home=home(windows), base=case["base"])
+    assert got == expected(case, "path")
+
+
 @pytest.mark.parametrize("case", CASES["uri"], ids=ids("uri"))
 def test_uri(case):
     assert outcome(paths.uri, case["input"], windows=case["windows"]) == expected(case, "uri")
+
+
+@pytest.mark.parametrize("case", CASES["long"], ids=ids("long"))
+def test_long(case):
+    assert outcome(paths.long, case["input"], windows=case["windows"]) == expected(case, "path")
+
+
+@pytest.mark.parametrize("case", CASES["env_entries"], ids=ids("env_entries"))
+def test_env_entries(case):
+    assert outcome(paths.env_entries, case["input"], windows=case["windows"]) == expected(case, "value")
 
 
 @pytest.mark.parametrize("case", CASES["env_list"], ids=ids("env_list", "paths"))
@@ -93,7 +117,8 @@ def test_a_folder_name_by_the_rules_of_each_system(entry):
 
 def test_every_key_has_a_case():
     assert set(CASES["keys"]) == paths.KEYS
-    seen = {case.get("problem") for key in CASES if key not in {"keys", "home", "names"} for case in CASES[key]}
+    apart = {"keys", "home", "names", "corpus"}
+    seen = {case.get("problem") for key in CASES if key not in apart for case in CASES[key]}
     seen |= {entry[system] for entry in CASES["names"] for system in ("windows", "posix")}
     assert seen - {None} == paths.KEYS - {"path.not_unicode"}
 
@@ -193,12 +218,53 @@ def test_real_tools_take_a_folder_with_this_name(entry, tmp_path):
         assert compiled.returncode == 0, compiled.stderr
         assert run([*compile_with, paths.uri(given / "missing.txt")], paths.plain(given)).returncode != 0
 
+    if WINDOWS:
+        deep = folder / ("d" * 120)
+        Path(paths.long(deep / ("e" * 120) / "f")).mkdir(parents=True)
+        assert len(str(deep / ("e" * 120) / "f")) > 260
+        removed = run(["cmd", "/c", "rmdir", "/s", "/q", paths.long(deep)], str(root))
+        assert removed.returncode == 0, removed.stderr
+        assert not Path(paths.long(deep)).exists()
 
-def test_setup_tools_leave_paths_to_the_module():
-    banned = (".as_uri(", "pathsep", "\\\\?\\")
-    for file in sorted(TOOLS.glob("*.py")):
-        if file.name == "mimvox_paths.py":
+
+def test_resolved_follows_links_and_stays_plain(tmp_path):
+    root = paths.resolved(tmp_path)
+    assert paths.resolved(tmp_path / "a" / ".." / "b c") == root / "b c"
+    assert outcome(paths.resolved, "") == {"problem": "path.empty"}
+    if WINDOWS:
+        assert str(paths.resolved("\\\\?\\" + str(root / "Program Files"))) == str(root / "Program Files")
+    else:
+        (tmp_path / "link").symlink_to(tmp_path / "target")
+        assert paths.resolved(tmp_path / "link" / "x") == root / "target" / "x"
+
+
+BANNED = (
+    ".as_uri(",
+    "pathsep",
+    "\\\\?\\",
+    "file://",
+    ".resolve(",
+    "realpath(",
+    "expanduser(",
+    "abspath(",
+    "normpath(",
+)
+# Each place that still handles a path itself, with the reason it is not the module's work.
+KEPT = {
+    ("engine/src/mimvox_engine/textimport.py", "normpath("): "names inside an EPUB archive, not paths on a disk",
+}
+
+
+def test_python_code_leaves_paths_to_the_module():
+    files = [*(REPO / "tools").rglob("*.py"), *(REPO / "engine" / "src").rglob("*.py")]
+    assert len(files) > 50
+    found = []
+    for file in sorted(files):
+        if file == MODULE:
             continue
+        name = file.relative_to(REPO).as_posix()
         text = file.read_text(encoding="utf-8")
-        found = [needle for needle in banned if needle in text]
-        assert not found, f"{file.name} handles {found} itself: use mimvox_paths"
+        found += [(name, needle) for needle in BANNED if needle in text and (name, needle) not in KEPT]
+    assert not found, f"these handle a path themselves, use pathrules: {found}"
+    gone = [spot for spot in KEPT if spot[1] not in (REPO / spot[0]).read_text(encoding="utf-8")]
+    assert not gone, f"no longer there, take out of KEPT: {gone}"

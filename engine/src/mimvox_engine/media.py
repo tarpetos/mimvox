@@ -17,7 +17,7 @@ import numpy as np
 import soundfile as sf
 
 from . import audio_util as au
-from . import config
+from . import config, pathrules
 from .i18n import t
 from .registry import EngineError, method
 
@@ -106,9 +106,8 @@ def configure(runtime: dict[str, Any]) -> None:
 
 
 def _find(name: str) -> Path | None:
-    env = os.environ.get("MIMVOX_FFMPEG")
-    if env:  # a folder, or the ffmpeg file itself (its siblings are used)
-        given = Path(env)
+    given = config.env_path("MIMVOX_FFMPEG")
+    if given:  # a folder, or the ffmpeg file itself (its siblings are used)
         folder = given if given.is_dir() else given.parent
         cand = folder / (name + _EXE)
         if cand.is_file():
@@ -142,8 +141,12 @@ def add_to_path() -> None:
     exe = ffmpeg_path()
     if exe:
         folder = str(exe.absolute().parent)
-        if folder not in os.environ.get("PATH", "").split(os.pathsep):
-            os.environ["PATH"] = folder + os.pathsep + os.environ.get("PATH", "")
+        listed = os.environ.get("PATH", "")
+        try:
+            if folder not in pathrules.env_entries(listed):
+                os.environ["PATH"] = pathrules.env_list([folder], existing=listed)
+        except pathrules.PathProblem as problem:
+            log.warning("the ffmpeg folder is not put on PATH: %s", problem)
 
 
 def require_ffmpeg() -> Path:
@@ -179,6 +182,14 @@ def _tail(err: bytes) -> str:
 def _no_audio(err: bytes) -> bool:
     text = err.decode("utf-8", errors="replace")
     return "matches no streams" in text or "does not contain any stream" in text
+
+
+def resolved(path: str | Path, name: str = "path") -> Path:
+    """Where ``path`` is once every link is followed; one that cannot be a path is the request's mistake."""
+    try:
+        return pathrules.resolved(path)
+    except pathrules.PathProblem as problem:
+        raise EngineError("bad_request", f"'{name}' cannot be used as a path", str(problem)) from problem
 
 
 def _check_file(path: Any) -> Path:
@@ -665,7 +676,7 @@ def export(
             raise EngineError("bad_request", "'dest' must be an absolute file path")
         if dest.is_dir():
             raise EngineError("bad_request", "'dest' must be a file path, not a folder")
-    if dest.resolve() == path.resolve():
+    if resolved(dest, "dest") == resolved(path):
         raise EngineError("bad_request", "'dest' must differ from the source file")
     dest.parent.mkdir(parents=True, exist_ok=True)
     if ai_generated is None:
@@ -819,7 +830,7 @@ def save_result(
 
 def _inside(path: str | Path, folder: str | Path) -> bool:
     """``path`` (already resolved) lies inside ``folder`` (resolved here), not ``folder`` itself."""
-    root = Path(folder).resolve()
+    root = resolved(folder)
     p = Path(path)
     return p != root and p.is_relative_to(root)
 
@@ -832,7 +843,7 @@ def delete_outputs(data: config.DataDir, paths: list[Any]) -> dict[str, Any]:
     for p in paths:
         if not isinstance(p, str) or not p or not Path(p).is_absolute():
             raise EngineError("bad_request", "'path' must be an absolute file path")
-        real = Path(p).resolve()
+        real = resolved(p)
         if not any(_inside(real, d) for d in allowed):
             raise EngineError("bad_request", t("media.only_results"), f"not a result: {real}")
         if real.is_dir():
@@ -845,8 +856,8 @@ def delete_outputs(data: config.DataDir, paths: list[Any]) -> dict[str, Any]:
             try:
                 for sib in real.parent.iterdir():
                     same = sib.stem == stem or sib.name == stem + ".result.json"
-                    if same and sib.is_file() and _inside(sib.resolve(), data.outputs):
-                        checked.append(sib.resolve())
+                    if same and sib.is_file() and _inside(resolved(sib), data.outputs):
+                        checked.append(resolved(sib))
             except OSError:
                 pass
     deleted: list[Path] = []

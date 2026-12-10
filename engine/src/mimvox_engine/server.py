@@ -20,7 +20,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, BinaryIO
 
-from . import __version__, aio, config, i18n, media, memguard, paths, textlang
+from . import __version__, aio, config, i18n, media, memguard, pathrules, paths, textlang
 from .i18n import t
 from .registry import EngineError, failure, handlers, method, methods
 
@@ -476,14 +476,22 @@ def _import_cli(args: argparse.Namespace) -> int:
     return 0
 
 
+def _given(text: str) -> str:
+    """A path of the command line, taken from the working folder when it is not a full one."""
+    try:
+        return pathrules.clean(text, base=Path.cwd())
+    except pathrules.PathProblem as problem:
+        raise argparse.ArgumentTypeError(problem.key) from problem
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="mimvox_engine")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sp = sub.add_parser("serve", help="run the JSON-lines engine on stdin/stdout")
-    sp.add_argument("--runtime", required=True, help="path to runtime.toml")
-    sp.add_argument("--data-dir", required=True, help="data directory")
+    sp.add_argument("--runtime", required=True, type=_given, help="path to runtime.toml")
+    sp.add_argument("--data-dir", required=True, type=_given, help="data directory")
     ip = sub.add_parser("import", help="create a voice from existing recordings / RVC model and print it as JSON")
-    ip.add_argument("--data-dir", required=True, help="data directory")
+    ip.add_argument("--data-dir", required=True, type=_given, help="data directory")
     ip.add_argument("--name", required=True, help="voice name")
     ip.add_argument("--reference", help="reference clip (becomes reference.wav)")
     ip.add_argument("--dataset-dir", help="folder with part<N>.wav files")

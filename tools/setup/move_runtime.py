@@ -17,7 +17,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from urllib.parse import quote
 
-import mimvox_paths
+import mimvox_paths  # the engine's pathrules.py, which setup.py loads under this name
 
 MARKER = ".mimvox-move.json"
 GB = 1e9

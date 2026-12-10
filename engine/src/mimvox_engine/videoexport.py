@@ -713,7 +713,7 @@ def request(params: dict[str, Any]) -> Request:
     images, starts = parse_images(params.get("images"), from_zero=joined is None)
     if path is None:
         parts = parse_parts(joined)
-        if any(out.resolve() == p.path.resolve() for p in parts):
+        if any(media.resolved(out, "dest") == media.resolved(p.path) for p in parts):
             raise EngineError("bad_request", "'dest' must differ from the source files")
         media.require_ffmpeg()
         if fmt not in containers(media._ffmpeg_lists()[2]):
@@ -735,7 +735,7 @@ def request(params: dict[str, Any]) -> Request:
             transitions(params),
             any(media.is_ai_generated(p.path) for p in parts),
         )
-    if out.resolve() == path.resolve():
+    if media.resolved(out, "dest") == media.resolved(path):
         raise EngineError("bad_request", "'dest' must differ from the source file")
     lines, source = given_lines(params)
     sidecar = _sidecar(params)

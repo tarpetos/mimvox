@@ -1,5 +1,6 @@
 //! Every path in the form its consumer takes, or a [`Problem`] with a stable key; never anything in between. The
-//! rules are those of `tools/setup/mimvox_paths.py`, and both are tested with `tools/setup/path_cases.json`.
+//! rules are those of `engine/src/mimvox_engine/pathrules.py`, and both are tested with
+//! `engine/tests/path_cases.json`.
 
 pub mod rules;
 
@@ -70,13 +71,34 @@ pub fn plain(path: &Path) -> Result<PathBuf, Problem> {
     rules::plain(text(path)?, WINDOWS).map(PathBuf::from)
 }
 
-/// A folder a person typed or pasted, as a full normalized path: without the spaces and the one pair of quotes around
-/// it, with `~` as the user's own folder.
-pub fn clean(typed: &str) -> Result<PathBuf, Problem> {
-    let home = std::env::home_dir();
-    rules::clean(typed, home.as_deref().and_then(Path::to_str), WINDOWS).map(PathBuf::from)
+fn typed(text: &OsStr) -> Result<&str, Problem> {
+    text.to_str().ok_or(Problem::NotUnicode)
 }
 
+fn own_folder() -> Option<String> {
+    std::env::home_dir().and_then(|home| home.to_str().map(str::to_owned))
+}
+
+/// A full path as it is written once `.`, `..` and doubled separators are gone; nothing on disk is read.
+pub fn normal(path: &Path) -> Result<PathBuf, Problem> {
+    rules::normal(text(path)?, WINDOWS).map(PathBuf::from)
+}
+
+/// A folder a person typed or pasted, as a full normalized path: without the spaces and the one pair of quotes around
+/// it, with `~` as the user's own folder.
+pub fn clean(text: impl AsRef<OsStr>) -> Result<PathBuf, Problem> {
+    rules::clean(typed(text.as_ref())?, own_folder().as_deref(), None, WINDOWS).map(PathBuf::from)
+}
+
+/// [`clean`] for a path from a command line or the environment: one that is not full is taken from the working folder.
+pub fn given(text: impl AsRef<OsStr>) -> Result<PathBuf, Problem> {
+    let base = std::env::current_dir().ok().and_then(|folder| folder.to_str().map(str::to_owned));
+    rules::clean(typed(text.as_ref())?, own_folder().as_deref(), Some(base.as_deref().unwrap_or_default()), WINDOWS)
+        .map(PathBuf::from)
+}
+
+// The one place a path is made full by the system itself; the caller normalizes or follows what comes back.
+#[allow(clippy::disallowed_methods)]
 fn absolute(path: &Path) -> Result<PathBuf, Problem> {
     let path = plain(path)?;
     if path.as_os_str().is_empty() {
@@ -116,7 +138,7 @@ pub fn resolved(path: &Path) -> Result<PathBuf, Problem> {
     plain(&found)
 }
 
-/// The full normalized path, never in Windows' `\\?\` form, as `real()` of `mimvox_paths.py` gives it: links are
+/// The full normalized path, never in Windows' `\\?\` form, as `real()` of `pathrules.py` gives it: links are
 /// followed except on Windows, where that turns a mapped drive into `\\server\share`.
 pub fn real(path: &Path) -> Result<PathBuf, Problem> {
     if WINDOWS { plain(&absolute(path)?) } else { resolved(path) }
@@ -136,8 +158,58 @@ where
 {
     let paths: Vec<P> = paths.into_iter().collect();
     let texts = paths.iter().map(|path| text(path.as_ref())).collect::<Result<Vec<_>, _>>()?;
-    let existing = existing.map(|list| list.to_str().ok_or(Problem::NotUnicode)).transpose()?;
+    let existing = existing.map(typed).transpose()?;
     rules::env_list(&texts, existing, WINDOWS).map(OsString::from)
+}
+
+/// Each entry of a list variable as it is written, and the folder it names.
+fn listed(value: &OsStr) -> Vec<(OsString, PathBuf)> {
+    #[cfg(windows)]
+    {
+        use std::os::windows::ffi::{OsStrExt, OsStringExt};
+        let units: Vec<u16> = value.encode_wide().collect();
+        units
+            .split(|unit| *unit == u16::from(b';'))
+            .map(|entry| {
+                let named: Vec<u16> = entry.iter().copied().filter(|unit| *unit != u16::from(b'"')).collect();
+                (OsString::from_wide(entry), PathBuf::from(OsString::from_wide(&named)))
+            })
+            .filter(|(_, folder)| !folder.as_os_str().is_empty())
+            .collect()
+    }
+    #[cfg(not(windows))]
+    {
+        use std::os::unix::ffi::OsStrExt;
+        value
+            .as_bytes()
+            .split(|byte| *byte == b':')
+            .filter(|entry| !entry.is_empty())
+            .map(|entry| (OsStr::from_bytes(entry).to_owned(), PathBuf::from(OsStr::from_bytes(entry))))
+            .collect()
+    }
+}
+
+/// The entries of a variable such as `PATH`, split where its readers split it; every value has an answer. Windows
+/// has entries in quotes and no name there holds one, so the quotes are left out.
+pub fn env_entries(value: &OsStr) -> Vec<PathBuf> {
+    listed(value).into_iter().map(|(_, folder)| folder).collect()
+}
+
+/// The list in `value` with only the entries `keep` takes, each as it was written.
+pub fn env_kept(value: &OsStr, keep: impl Fn(&Path) -> bool) -> OsString {
+    let mut list = OsString::new();
+    for (written, _) in listed(value).iter().filter(|(_, folder)| keep(folder)) {
+        if !list.is_empty() {
+            list.push(if WINDOWS { ";" } else { ":" });
+        }
+        list.push(written);
+    }
+    list
+}
+
+/// A full path in Windows' `\\?\` form, which alone lets some programs take more than 260 characters.
+pub fn long(path: &Path) -> Result<PathBuf, Problem> {
+    rules::long(text(path)?, WINDOWS).map(PathBuf::from)
 }
 
 /// Refuses a path longer than `limit`, counted as Windows counts it (UTF-16 units).
@@ -194,7 +266,7 @@ mod tests {
     #[test]
     fn the_host_functions_follow_the_rules_of_this_system() {
         let root = scratch("host");
-        let folder = clean(&format!("  \"{}\"  ", root.join("O'Neil 100%").join(".").display())).unwrap();
+        let folder = clean(format!("  \"{}\"  ", root.join("O'Neil 100%").join(".").display())).unwrap();
         assert_eq!(folder, root.join("O'Neil 100%"));
         assert_eq!(plain(&folder).unwrap(), folder);
         assert!(uri(&folder).unwrap().ends_with("/O%27Neil%20100%25"));

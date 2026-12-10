@@ -8,6 +8,7 @@ publish = false
 
 [dependencies]
 mimvox-engine-client.workspace = true
+mimvox-paths.workspace = true
 mimvox-api.workspace = true
 anyhow.workspace = true
 serde_json.workspace = true

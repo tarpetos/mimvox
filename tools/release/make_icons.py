@@ -10,9 +10,9 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
-OUT = Path(__file__).resolve().parent / "icons"
+OUT = Path(__file__).absolute().parent / "icons"
 PNG_SIZES = (16, 32, 48, 64, 128, 256, 512, 1024)
-FONT = Path(__file__).resolve().parents[2] / "crates" / "desktop" / "assets" / "fonts" / "NotoSans-Bold.ttf"
+FONT = Path(__file__).absolute().parents[2] / "crates" / "desktop" / "assets" / "fonts" / "NotoSans-Bold.ttf"
 # name: (label, font size as a share of the side, whether an .ico is made)
 LABELS = {"api": ("API", 0.24, False), "mcp": ("MCP", 0.24, True), "server": ("SERVER", 0.16, True)}
 LABEL_SIZES = (16, 24, 32, 48, 64, 256)

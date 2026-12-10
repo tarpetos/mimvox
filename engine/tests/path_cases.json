@@ -17,7 +17,30 @@
     {"windows": true, "input": "\\\\.\\pipe\\mimvox", "problem": "path.device"},
     {"windows": true, "input": "\\\\.\\C:\\Mimvox", "problem": "path.device"},
     {"windows": false, "input": "\\\\?\\D:\\Mimvox", "path": "\\\\?\\D:\\Mimvox"},
-    {"windows": false, "input": "/opt/mimvox", "path": "/opt/mimvox"}
+    {"windows": false, "input": "/opt/mimvox", "path": "/opt/mimvox"},
+    {"windows": true, "input": "\\\\?\\UNC\\?\\C:\\x", "problem": "path.device"},
+    {"windows": true, "input": "\\\\?\\UNC\\.\\pipe\\x", "problem": "path.device"},
+    {"windows": true, "input": "\\\\?\\UNC\\?x\\share", "path": "\\\\?x\\share"},
+    {"windows": true, "input": "D:\\a\u0000b", "problem": "path.forbidden_char"},
+    {"windows": false, "input": "/a\u0000b", "problem": "path.forbidden_char"}
+  ],
+  "normal": [
+    {"windows": true, "input": "D:/a/./b//c/../d", "path": "D:\\a\\b\\d"},
+    {"windows": true, "input": "\\\\?\\D:\\a\\..\\..\\b ", "path": "D:\\b "},
+    {"windows": true, "input": "\\\\server\\share", "path": "\\\\server\\share\\"},
+    {"windows": true, "input": "\\\\?\\UNC\\server\\share\\x\\..", "path": "\\\\server\\share\\"},
+    {"windows": true, "input": "D:\\CON\\a*b.", "path": "D:\\CON\\a*b."},
+    {"windows": true, "input": "D:x", "problem": "path.not_absolute"},
+    {"windows": true, "input": "\\x", "problem": "path.not_absolute"},
+    {"windows": true, "input": "x\\y", "problem": "path.not_absolute"},
+    {"windows": true, "input": "\\\\.\\C:\\x", "problem": "path.device"},
+    {"windows": true, "input": "", "problem": "path.empty"},
+    {"windows": false, "input": "/a/./b//c/../d/", "path": "/a/b/d"},
+    {"windows": false, "input": "//a", "path": "/a"},
+    {"windows": false, "input": "/../..", "path": "/"},
+    {"windows": false, "input": "/ a /b\\c", "path": "/ a /b\\c"},
+    {"windows": false, "input": "a/b", "problem": "path.not_absolute"},
+    {"windows": false, "input": "", "problem": "path.empty"}
   ],
   "clean": [
     {"windows": true, "input": "C:\\Mimvox", "path": "C:\\Mimvox", "uri": "file:///C:/Mimvox"},
@@ -130,6 +153,43 @@
     {"windows": false, "input": "/data/a\nb/x", "problem": "path.forbidden_char"},
     {"windows": false, "input": "/data/a\u0000b", "problem": "path.forbidden_char"}
   ],
+  "clean_from": [
+    {"windows": true, "base": "D:\\work dir", "input": "data", "path": "D:\\work dir\\data"},
+    {"windows": true, "base": "D:\\work dir", "input": " '.\\data\\..\\voices' ", "path": "D:\\work dir\\voices"},
+    {"windows": true, "base": "D:\\work dir", "input": "..\\..\\..\\x", "path": "D:\\x"},
+    {"windows": true, "base": "D:\\work dir", "input": "\\rooted\\x", "path": "D:\\rooted\\x"},
+    {"windows": true, "base": "D:\\work dir", "input": "/rooted", "path": "D:\\rooted"},
+    {"windows": true, "base": "\\\\server\\share\\work", "input": "\\rooted", "path": "\\\\server\\share\\rooted"},
+    {"windows": true, "base": "\\\\server\\share\\work", "input": "data", "path": "\\\\server\\share\\work\\data"},
+    {"windows": true, "base": "\\\\?\\D:\\work", "input": "data", "path": "D:\\work\\data"},
+    {"windows": true, "base": "D:\\work dir", "input": "E:\\full", "path": "E:\\full"},
+    {"windows": true, "base": "D:\\work dir", "input": "\\\\server\\share\\x", "path": "\\\\server\\share\\x"},
+    {"windows": true, "base": "D:\\work dir", "input": "~\\x", "path": "C:\\Users\\Дані\\x"},
+    {"windows": true, "base": "D:\\work dir", "input": "~x", "path": "D:\\work dir\\~x"},
+    {"windows": true, "base": "D:\\work dir", "input": "E:x", "problem": "path.not_absolute"},
+    {"windows": true, "base": "D:\\work dir", "input": "D:", "problem": "path.not_absolute"},
+    {"windows": true, "base": "D:\\work dir", "input": "\\\\server", "problem": "path.not_absolute"},
+    {"windows": true, "base": "D:\\work dir", "input": "", "problem": "path.empty"},
+    {"windows": true, "base": "D:\\work dir", "input": "  ", "problem": "path.empty"},
+    {"windows": true, "base": "D:\\work dir", "input": "nul", "problem": "path.reserved_name"},
+    {"windows": true, "base": "D:\\work dir", "input": "a?b", "problem": "path.forbidden_char"},
+    {"windows": true, "base": "", "input": "data", "problem": "path.not_absolute"},
+    {"windows": true, "base": "work", "input": "data", "problem": "path.not_absolute"},
+    {"windows": true, "base": "\\\\.\\C:\\work", "input": "data", "problem": "path.device"},
+    {"windows": true, "base": "\\\\.\\C:\\work", "input": "E:\\full", "path": "E:\\full"},
+    {"windows": false, "base": "/work dir", "input": "data", "path": "/work dir/data"},
+    {"windows": false, "base": "/work dir", "input": " \"./data/../voices\" ", "path": "/work dir/voices"},
+    {"windows": false, "base": "/work dir", "input": "../../x", "path": "/x"},
+    {"windows": false, "base": "/work dir", "input": "/full", "path": "/full"},
+    {"windows": false, "base": "/work dir", "input": "~/x", "path": "/home/дані/x"},
+    {"windows": false, "base": "/work dir", "input": "~x", "path": "/work dir/~x"},
+    {"windows": false, "base": "/work dir", "input": "C:\\x", "path": "/work dir/C:\\x"},
+    {"windows": false, "base": "/", "input": "data", "path": "/data"},
+    {"windows": false, "base": "/work dir", "input": "", "problem": "path.empty"},
+    {"windows": false, "base": "", "input": "data", "problem": "path.not_absolute"},
+    {"windows": false, "base": "work", "input": "data", "problem": "path.not_absolute"},
+    {"windows": false, "base": "/work dir", "input": "a\tb", "problem": "path.forbidden_char"}
+  ],
   "uri": [
     {"windows": true, "input": "\\\\?\\D:\\Program Files\\Mimvox\\locks\\engine.txt", "uri": "file:///D:/Program%20Files/Mimvox/locks/engine.txt"},
     {"windows": true, "input": "\\\\?\\UNC\\srv\\share\\a b.txt", "uri": "file://srv/share/a%20b.txt"},
@@ -143,6 +203,19 @@
     {"windows": false, "input": "/opt//app/./x/../locks/", "uri": "file:///opt/app/locks"},
     {"windows": false, "input": "locks/engine.txt", "problem": "path.not_absolute"},
     {"windows": false, "input": "", "problem": "path.empty"}
+  ],
+  "long": [
+    {"windows": true, "input": "D:\\Program Files\\Mimvox", "path": "\\\\?\\D:\\Program Files\\Mimvox"},
+    {"windows": true, "input": "D:/a/./b/../c", "path": "\\\\?\\D:\\a\\c"},
+    {"windows": true, "input": "D:\\", "path": "\\\\?\\D:\\"},
+    {"windows": true, "input": "\\\\server\\share\\dir", "path": "\\\\?\\UNC\\server\\share\\dir"},
+    {"windows": true, "input": "\\\\?\\D:\\already\\.\\long", "path": "\\\\?\\D:\\already\\long"},
+    {"windows": true, "input": "\\\\?\\UNC\\server\\share", "path": "\\\\?\\UNC\\server\\share\\"},
+    {"windows": true, "input": "D:relative", "problem": "path.not_absolute"},
+    {"windows": true, "input": "\\\\.\\pipe\\x", "problem": "path.device"},
+    {"windows": true, "input": "", "problem": "path.empty"},
+    {"windows": false, "input": "/opt//app/./x", "path": "/opt/app/x"},
+    {"windows": false, "input": "opt", "problem": "path.not_absolute"}
   ],
   "env_list": [
     {"windows": true, "paths": ["C:\\a b", "D:\\c"], "value": "C:\\a b;D:\\c"},
@@ -159,7 +232,23 @@
     {"windows": false, "paths": [], "value": ""},
     {"windows": false, "paths": [], "existing": "/old", "value": "/old"},
     {"windows": false, "paths": ["/opt/app:folder/src"], "problem": "path.list_separator"},
-    {"windows": false, "paths": [""], "problem": "path.empty"}
+    {"windows": false, "paths": [""], "problem": "path.empty"},
+    {"windows": true, "paths": ["D:\\a\"b"], "problem": "path.forbidden_char"},
+    {"windows": false, "paths": ["/a\"b"], "value": "/a\"b"},
+    {"windows": true, "paths": ["D:\\a\u0000"], "problem": "path.forbidden_char"},
+    {"windows": false, "paths": ["/a"], "existing": "/b\u0000", "problem": "path.forbidden_char"}
+  ],
+  "env_entries": [
+    {"windows": true, "input": "C:\\a b;D:\\c", "value": ["C:\\a b", "D:\\c"]},
+    {"windows": true, "input": ";;C:\\a;;D:\\c:d;", "value": ["C:\\a", "D:\\c:d"]},
+    {"windows": true, "input": "\"C:\\a;b\"", "value": ["C:\\a", "b"]},
+    {"windows": true, "input": "\"C:\\Program Files\\Git\\cmd\";\"\";C:\\b", "value": ["C:\\Program Files\\Git\\cmd", "C:\\b"]},
+    {"windows": false, "input": "\"/a\":/b", "value": ["\"/a\"", "/b"]},
+    {"windows": true, "input": "", "value": []},
+    {"windows": false, "input": "/a b:/c;d", "value": ["/a b", "/c;d"]},
+    {"windows": false, "input": ":/a::", "value": ["/a"]},
+    {"windows": false, "input": "", "value": []},
+    {"windows": false, "input": "/a\u0000:/b", "problem": "path.forbidden_char"}
   ],
   "check_length": [
     {"input": "C:\\Mimvox", "limit": 80},
@@ -214,5 +303,14 @@
     {"name": "aux", "windows": "path.reserved_name", "posix": null},
     {"name": "dot.", "windows": "path.trailing_dot", "posix": null},
     {"name": "space ", "windows": "path.trailing_space", "posix": null}
-  ]
+  ],
+  "corpus": {
+    "seed": 20261210,
+    "count": 100000,
+    "longest": 10,
+    "limit": 48,
+    "base": {"windows": "D:\\work dir", "posix": "/work dir"},
+    "tokens": ["\\", "/", "\\\\", "//", ":", ";", ".", "..", "...", " ", "  ", "\t", "\n", "\r", "\"", "'", "~", "~\\", "~/", "C:", "d:", "C:\\", "Z:/", "\\\\?\\", "\\\\.\\", "//?/", "//./", "?", "UNC", "unc\\", "UNC/", "\\\\server\\share", "//srv/sh", "*", "<", ">", "|", "%", "%20", "%5C", "#", "&", "+", "=", "@", "[", "]", "{", "}", "(", ")", "!", "$", "^", "`", ",", "CON", "nul", "com1", "LPT9.txt", "aux ", "PRN.", "COM0", "CONIN$", "a", "B", "name", "x.", "y ", ".hidden", "\u0414\u0430\u043d\u0456", "\u65e5\u672c", "\ud83c\udfa4", "\u00e9", "e\u0301", "\u017f", "\u0131", "\u212a", "\uff0e", "\uff3c", "\u00a0", "\u2028", "\ufeff", "\u0000", "\u0001", "\u001f", "\u007f", "\udbff\udfff", "0", "9"],
+    "digests": {"inputs": 2369424807, "windows": {"plain": 1845774981, "normal": 1883002524, "clean": 3287048443, "clean_from": 3882982303, "uri": 2663909808, "long": 1844598790, "env_list": 3618946840, "env_list_existing": 261513510, "env_entries": 3861472680, "check_length": 660934778}, "posix": {"plain": 2761605675, "normal": 357376581, "clean": 2856667318, "clean_from": 1815099676, "uri": 3366961424, "long": 357376581, "env_list": 3691460937, "env_list_existing": 1144437732, "env_entries": 3225605800, "check_length": 660934778}}
+  }
 }

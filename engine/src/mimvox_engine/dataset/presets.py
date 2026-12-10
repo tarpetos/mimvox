@@ -4,11 +4,11 @@ paragraphs separated by blank lines (hand-parsed, no YAML dependency).
 
 from __future__ import annotations
 
-import os
 import re
 from pathlib import Path
 from typing import Any
 
+from .. import config, pathrules
 from ..i18n import t
 from ..registry import EngineError, method
 from . import lang
@@ -18,10 +18,10 @@ PRESET_ORDER = ["quick", "standard", "pro"]
 
 
 def presets_dir() -> Path:
-    env = os.environ.get("MIMVOX_PRESETS")
+    env = config.env_path("MIMVOX_PRESETS")
     if env:
-        return Path(env)
-    here = Path(__file__).resolve()
+        return env
+    here = pathrules.resolved(__file__)
     for parent in here.parents:
         cand = parent / "presets"
         if cand.is_dir() and (any(cand.glob("*/*.md")) or any(cand.glob("*.md"))):

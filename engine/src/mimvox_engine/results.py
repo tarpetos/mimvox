@@ -265,7 +265,7 @@ def outputs_list(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
 def playable(data: config.DataDir, path: Any) -> dict[str, str]:
     if not isinstance(path, str) or not path or not Path(path).is_absolute():
         raise EngineError("bad_request", "'path' must be an absolute file path")
-    real = Path(path).resolve()
+    real = media.resolved(path)
     if not media._inside(real, data.outputs):
         raise EngineError("bad_request", "only results in the outputs folder can be played this way")
     if not real.is_file():

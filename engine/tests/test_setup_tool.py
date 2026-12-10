@@ -25,13 +25,13 @@ def _load(name, filename):
         return sys.modules[name]
     spec = importlib.util.spec_from_file_location(name, TOOLS / filename)
     module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module  # setup.py imports mimvox_paths and move_runtime by these names
+    sys.modules[name] = module  # setup.py takes move_runtime by this name
     spec.loader.exec_module(module)
     return module
 
 
-mimvox_paths = _load("mimvox_paths", "mimvox_paths.py")
 setup = _load("mimvox_setup", "setup.py")
+mimvox_paths = setup.mimvox_paths
 move_runtime = _load("move_runtime", "move_runtime.py")
 
 
@@ -280,6 +280,36 @@ def test_a_folder_setup_cannot_use_is_refused_in_words(tmp_path, no_location):
     args = setup.parse_args(["--data-dir", f"{tmp_path}{os.sep}a\tb", "--yes"])
     with pytest.raises(setup.SetupError, match="control character"):
         setup.choose_data_dir(args, "linux")
+
+
+def test_a_pointer_that_names_no_usable_folder_counts_as_none(tmp_path, monkeypatch):
+    pointer = tmp_path / "location.toml"
+    monkeypatch.setattr(setup, "location_file", lambda plat: pointer)
+    found = setup.real(tmp_path) / "data"
+    for written, read in (
+        ("data_dir = 'relative/place'", None),
+        ("data_dir = ''", None),
+        ("data_dir = 7", None),
+        (f"data_dir = ' {setup.real(tmp_path) / 'a' / '..' / 'data'} '", found),
+    ):
+        pointer.write_text(written, encoding="utf-8")
+        assert setup.read_location("linux") == read
+    monkeypatch.setattr(setup, "default_data_dir", lambda plat: tmp_path / "default")
+    monkeypatch.delenv("MIMVOX_DATA", raising=False)
+    pointer.write_text("data_dir = 'relative/place'", encoding="utf-8")
+    args = setup.parse_args(["--data-dir", str(tmp_path / "chosen"), "--yes"])
+    assert setup.choose_data_dir(args, "linux") == setup.real(tmp_path / "chosen")
+
+
+def test_the_uv_the_app_names_is_used_only_when_it_is_a_usable_path(tmp_path, monkeypatch):
+    uv = tmp_path / "bin dir" / "uv"
+    uv.parent.mkdir()
+    uv.write_bytes(b"")
+    monkeypatch.setattr(setup.shutil, "which", lambda name: "uv on PATH")
+    monkeypatch.setenv("MIMVOX_UV", f'"{uv}"')
+    assert setup.find_uv() == str(uv)
+    monkeypatch.setenv("MIMVOX_UV", f"{tmp_path}{os.sep}a\tb")
+    assert setup.find_uv() == "uv on PATH"
 
 
 def test_a_constraint_file_is_passed_as_a_file_uri(tmp_path):

@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from . import aio, components, memguard, narration, workerproc
+from . import aio, components, memguard, narration, pathrules, workerproc
 from .i18n import t
 from .registry import EngineError
 
@@ -212,7 +212,10 @@ def _library_dirs() -> list[str]:
 def _env() -> dict[str, str]:
     env = dict(os.environ)
     key = "PATH" if sys.platform == "win32" else "DYLD_LIBRARY_PATH" if sys.platform == "darwin" else "LD_LIBRARY_PATH"
-    env[key] = os.pathsep.join([*_library_dirs(), *([env[key]] if env.get(key) else [])])
+    try:
+        env[key] = pathrules.env_list(_library_dirs(), existing=env.get(key))
+    except pathrules.PathProblem as problem:
+        log.warning("the libraries that came with torch are not put on %s: %s", key, problem)
     return env
 
 

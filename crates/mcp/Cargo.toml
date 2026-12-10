@@ -24,6 +24,7 @@ base64 = "0.23.1"
 dirs = "6"
 
 [dev-dependencies]
+mimvox-paths.workspace = true
 tempfile = "3.27.0"
 tokio = { workspace = true, features = ["rt-multi-thread", "macros", "process", "io-util", "time"] }
 

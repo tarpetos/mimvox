@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import os
 import re
 import tomllib
@@ -8,10 +9,23 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from . import pathrules
 from .registry import EngineError
+
+log = logging.getLogger("mimvox.config")
 
 MIOPEN_FIND_MODE = "MIOPEN_FIND_MODE"
 MIOPEN_FIND_WITHOUT_TIMING = "FAST"
+
+
+def env_path(name: str) -> Path | None:
+    """The path in the variable ``name``; one that cannot be used is logged and counts as not given."""
+    try:
+        found = pathrules.from_env(name)
+    except pathrules.PathProblem as problem:
+        log.warning("%s is not used: %s", name, problem)
+        return None
+    return Path(found) if found else None
 
 
 def load_runtime(path: str | Path) -> dict[str, Any]:

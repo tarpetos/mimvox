@@ -35,18 +35,24 @@ from pathlib import Path
 from types import ModuleType
 
 
-def _beside(name: str) -> ModuleType:
-    """A module of this folder. The folder is not on the import path when this file is loaded by its path or Python
-    runs with ``-P``."""
+def _module(name: str, path: Path) -> ModuleType:
     if name not in sys.modules:
-        spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(f"{name}.py"))
+        spec = importlib.util.spec_from_file_location(name, path)
         module = importlib.util.module_from_spec(spec)  # type: ignore[arg-type]
         sys.modules[name] = module
         spec.loader.exec_module(module)  # type: ignore[union-attr]
     return sys.modules[name]
 
 
-mimvox_paths = _beside("mimvox_paths")
+def _beside(name: str) -> ModuleType:
+    """A module of this folder. The folder is not on the import path when this file is loaded by its path or Python
+    runs with ``-P``."""
+    return _module(name, Path(__file__).with_name(f"{name}.py"))
+
+
+ENGINE = Path(__file__).absolute().parents[2] / "engine" / "src" / "mimvox_engine"
+# The engine's path rules (standard library only), under the name move_runtime.py imports them by.
+mimvox_paths = _module("mimvox_paths", ENGINE / "pathrules.py")
 PathProblem = mimvox_paths.PathProblem
 
 APP_DIR_NAME = "mimvox"
@@ -554,17 +560,18 @@ def real(path: Path) -> Path:
         raise refused(problem) from problem
 
 
+def resolved(path: Path) -> Path:
+    try:
+        return mimvox_paths.resolved(path)
+    except PathProblem as problem:
+        raise refused(problem) from problem
+
+
 def typed_folder(text: str, *, from_cwd: bool = False) -> Path:
     """A folder the user named, as a full path; ``from_cwd`` takes a relative one from the working directory, as a
     command line does."""
     try:
-        try:
-            folder = mimvox_paths.clean(text)
-        except PathProblem as problem:
-            if not from_cwd or problem.key != "path.not_absolute":
-                raise
-            folder = mimvox_paths.clean(Path.cwd() / problem.path)
-        return mimvox_paths.real(folder)
+        return mimvox_paths.real(mimvox_paths.clean(text, base=Path.cwd() if from_cwd else None))
     except PathProblem as problem:
         raise refused(problem) from problem
 
@@ -844,7 +851,10 @@ def read_location(plat: str) -> Path | None:
         value = tomllib.loads(location_file(plat).read_text(encoding="utf-8")).get("data_dir")
     except (OSError, ValueError, ImportError):
         return None
-    return Path(value) if isinstance(value, str) and value.strip() else None
+    try:
+        return Path(mimvox_paths.clean(value)) if isinstance(value, str) else None
+    except PathProblem:  # not a folder setup wrote there: as good as no pointer, which is what the app makes of it
+        return None
 
 
 def previous_components(data_dir: Path) -> set[str] | None:
@@ -1028,7 +1038,7 @@ def amd_gpu_name(dev: Path) -> str:
     except (OSError, subprocess.SubprocessError):
         pass
     try:
-        slot = dev.resolve().name
+        slot = resolved(dev).name
         out = subprocess.run(
             ["lspci", "-mm", "-s", slot], capture_output=True, text=True, timeout=10, check=False
         ).stdout
@@ -1036,7 +1046,7 @@ def amd_gpu_name(dev: Path) -> str:
         match = re.search(r"\[(.+)\]", fields[2]) if len(fields) > 2 else None
         if match:
             return f"AMD {match.group(1)}"
-    except (OSError, subprocess.SubprocessError):
+    except (OSError, subprocess.SubprocessError, SetupError):
         pass
     return "AMD GPU"
 
@@ -1887,7 +1897,7 @@ class Setup:
                     if not parts or member.issym() or member.islnk():
                         continue
                     target = dest.joinpath(*parts)
-                    if not target.resolve().is_relative_to(dest.resolve()):
+                    if not resolved(target).is_relative_to(resolved(dest)):
                         raise SetupError(f"The {name} archive holds a path outside its folder: {member.name}")
                     if member.isdir():
                         target.mkdir(parents=True, exist_ok=True)
@@ -1952,7 +1962,7 @@ class Setup:
         """Whether the venv's base Python (pyvenv.cfg ``home``) is one of <runtime>/python; runtimes set up before
         those were there use uv's default folder, which deleting the data folder leaves behind."""
         home = venv_home(venv)
-        return home is None or _inside(home.resolve(), self.python_dir.resolve())
+        return home is None or _inside(resolved(home), resolved(self.python_dir))
 
     def _venv_step(
         self,
@@ -3256,8 +3266,11 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
 
 def find_uv() -> str:
     installed = os.environ.get(UV_ENV)
-    if installed and Path(installed).exists():
-        return installed
+    if installed:
+        with contextlib.suppress(PathProblem):
+            named = mimvox_paths.clean(installed, base=Path.cwd())
+            if Path(named).exists():
+                return named
     found = shutil.which("uv")
     if found:
         return found
@@ -3268,7 +3281,7 @@ def choose_data_dir(args: argparse.Namespace, plat: str) -> Path:
     """``--data-dir`` > ``$MIMVOX_DATA`` > ask: a full setup never picks a place silently. Only ``--quick-check`` and
     ``--runtime-toml-only`` fall back to location.toml or the default directory."""
     explicit = args.data_dir or os.environ.get(DATA_ENV)
-    default = real((read_location(plat) or default_data_dir(plat)).expanduser())
+    default = real(read_location(plat) or default_data_dir(plat))
     if explicit:
         chosen = typed_folder(explicit, from_cwd=True)
     elif args.quick_check or args.runtime_toml_only or args.remove:
