@@ -25,20 +25,41 @@ fn link_path(data: &Path) -> PathBuf {
     data.join(APPIMAGE_ID).join("mimvox")
 }
 
+/// An update renamed the AppImage: the menu entry starts it under its new name at once, not after the next start.
+pub fn follow(image: &Path) {
+    let Some(data) = dirs::data_dir() else { return };
+    if let Err(e) = follow_in(image, &data) {
+        eprintln!("mimvox: the menu entry still points at the old AppImage: {e}");
+    }
+}
+
+fn follow_in(image: &Path, data: &Path) -> std::io::Result<()> {
+    let link = link_path(data);
+    if std::fs::symlink_metadata(&link).is_err() {
+        return Ok(());
+    }
+    relink(image, &link)
+}
+
 fn add_entry(image: &Path, data: &Path) -> std::io::Result<()> {
     write_if_changed(&icon_path(data), crate::ICON_PNG)?;
     let link = link_path(data);
-    if std::fs::read_link(&link).ok().as_deref() != Some(image) {
-        if let Some(folder) = link.parent() {
-            std::fs::create_dir_all(folder)?;
-        }
-        let fresh = link.with_extension("new");
-        let _ = std::fs::remove_file(&fresh);
-        std::os::unix::fs::symlink(image, &fresh)?;
-        std::fs::rename(&fresh, &link)?;
-    }
+    relink(image, &link)?;
     let entry = data.join("applications").join(format!("{APPIMAGE_ID}.desktop"));
     write_if_changed(&entry, desktop_entry(&link).as_bytes())
+}
+
+fn relink(image: &Path, link: &Path) -> std::io::Result<()> {
+    if std::fs::read_link(link).ok().as_deref() == Some(image) {
+        return Ok(());
+    }
+    if let Some(folder) = link.parent() {
+        std::fs::create_dir_all(folder)?;
+    }
+    let fresh = link.with_extension("new");
+    let _ = std::fs::remove_file(&fresh);
+    std::os::unix::fs::symlink(image, &fresh)?;
+    std::fs::rename(&fresh, link)
 }
 
 fn show_icon(image: &Path, data: &Path) {
@@ -123,6 +144,23 @@ mod tests {
         add_entry(&moved, &data).unwrap();
         assert_eq!(std::fs::read_link(&link).unwrap(), moved);
         assert_eq!(std::fs::read_to_string(data.join("applications/mimvox-appimage.desktop")).unwrap(), entry);
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn a_renamed_appimage_moves_the_entry_link_only_when_there_is_one() {
+        let folder = std::env::temp_dir().join(format!("mimvox-follow-{}", std::process::id()));
+        let data = folder.join("share");
+        let old = folder.join("Mimvox_0.10.1_x86_64.AppImage");
+        let new = folder.join("Mimvox_0.10.2_x86_64.AppImage");
+        follow_in(&new, &data).unwrap();
+        assert!(std::fs::symlink_metadata(link_path(&data)).is_err());
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::write(&old, b"").unwrap();
+        add_entry(&old, &data).unwrap();
+        std::fs::rename(&old, &new).unwrap();
+        follow_in(&new, &data).unwrap();
+        assert_eq!(std::fs::read_link(link_path(&data)).unwrap(), new);
         std::fs::remove_dir_all(&folder).unwrap();
     }
 

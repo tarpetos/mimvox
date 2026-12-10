@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+* **Restart after an update:** the AppImage's menu entry points at the new version as soon as it is installed, also
+  when the update is installed on quit, and the restarted app waits for the old one to close instead of sometimes
+  not opening.
+
 ## 0.10.2
 
 * **Setup works from folders with spaces:** installing the speech engine and the voice models failed with
