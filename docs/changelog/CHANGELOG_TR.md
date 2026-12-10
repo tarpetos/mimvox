@@ -1,5 +1,16 @@
 # Değişiklik günlüğü
 
+## 0.10.4
+
+* **Kurulum Windows'ta yeniden çalışıyor:** 0.10.2 ve 0.10.3'te yüklü uygulama Windows'ta konuşma motorunu ve ses
+  modellerini kuramıyordu ("invalid value ... for '--constraints'"). Uygulama klasörünü kuruluma Windows'un uzun
+  `\\?\D:\...` biçiminde veriyordu ve kurulum bunu hatalı bir dosya adresine çeviriyordu. Linux ve macOS etkilenmedi.
+* **Uzun bir kitapta bekleme listesi notu en baştan görünüyor:** Kitap, buluttaki daha hızlı okuma notunu yalnızca
+  oluşturma süresi bilindiğinde gösteriyordu; bu yüzden Mac'te ve hız tahmini olmayan modellerde not ancak ilk bölümden
+  sonra görünüyordu. Hız henüz bilinmiyorsa not artık, kitap bilgisayarın ulaşabileceği her hız için uzunsa görünüyor:
+  Mac'te ya da işlemcide yarım saatten uzun ses, ekran kartında beş saatten uzun ses. Oluşturma süresi yine yalnızca
+  bilindiğinde görünüyor.
+
 ## 0.10.3
 
 * **Kitap oluşturma süresi yeniden doğru:** 0.10.2 her okuma biçimi için tek bir ölçülmüş hız tutuyordu; bu yüzden
