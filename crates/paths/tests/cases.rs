@@ -59,21 +59,30 @@ fn clean() {
     for case in section("clean") {
         let windows = windows(&case);
         let home = home(windows);
-        assert_eq!(got(rules::clean(input(&case), Some(&home), None, windows)), expected(&case, "path"), "{case}");
+        assert_eq!(got(rules::clean(input(&case), Some(&home), windows)), expected(&case, "path"), "{case}");
         if let Some(path) = case.get("path").and_then(Value::as_str) {
-            assert_eq!(rules::clean(path, None, None, windows).as_deref(), Ok(path), "{case}");
+            assert_eq!(rules::exact(path, None, None, windows).as_deref(), Ok(path), "{case}");
             assert_eq!(got(rules::uri(path, windows)), Ok(case["uri"].clone()), "{case}");
         }
     }
 }
 
 #[test]
-fn clean_takes_a_relative_path_from_the_base() {
-    for case in section("clean_from") {
+fn exact() {
+    for case in section("exact") {
         let windows = windows(&case);
         let home = home(windows);
-        let cleaned = rules::clean(input(&case), Some(&home), case["base"].as_str(), windows);
-        assert_eq!(got(cleaned), expected(&case, "path"), "{case}");
+        assert_eq!(got(rules::exact(input(&case), Some(&home), None, windows)), expected(&case, "path"), "{case}");
+    }
+}
+
+#[test]
+fn exact_takes_a_relative_path_from_the_base() {
+    for case in section("exact_from") {
+        let windows = windows(&case);
+        let home = home(windows);
+        let found = rules::exact(input(&case), Some(&home), case["base"].as_str(), windows);
+        assert_eq!(got(found), expected(&case, "path"), "{case}");
     }
 }
 
@@ -103,7 +112,7 @@ fn env_list() {
 #[test]
 fn env_entries() {
     for case in section("env_entries") {
-        assert_eq!(got(rules::env_entries(input(&case), windows(&case))), expected(&case, "value"), "{case}");
+        assert_eq!(Value::from(rules::env_entries(input(&case), windows(&case))), case["value"], "{case}");
     }
 }
 
@@ -112,6 +121,13 @@ fn check_length() {
     for case in section("check_length") {
         let limit = usize::try_from(case["limit"].as_u64().unwrap()).unwrap();
         assert_eq!(got(rules::check_length(input(&case), limit)), expected(&case, "value"), "{case}");
+    }
+}
+
+#[test]
+fn check_separator() {
+    for case in section("check_separator") {
+        assert_eq!(got(rules::check_separator(input(&case), windows(&case))), expected(&case, "value"), "{case}");
     }
 }
 
@@ -125,7 +141,7 @@ fn a_folder_name_by_the_rules_of_each_system() {
                 Some(key) => Err(key.to_owned()),
                 None => Ok(Value::from(typed.clone())),
             };
-            assert_eq!(got(rules::clean(&typed, None, None, windows)), wanted, "{entry}");
+            assert_eq!(got(rules::clean(&typed, None, windows)), wanted, "{entry}");
         }
     }
 }

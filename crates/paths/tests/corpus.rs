@@ -52,16 +52,15 @@ fn record(answer: Result<String, Problem>) -> Vec<u8> {
     bytes
 }
 
-fn entries(answer: Result<Vec<String>, Problem>) -> Vec<u8> {
-    match answer {
-        Ok(found) => {
-            let mut bytes = vec![b'+'];
-            bytes.extend_from_slice(&found.iter().map(|entry| entry.as_bytes()).collect::<Vec<_>>().join(&0xFE));
-            bytes.push(0xFF);
-            bytes
-        }
-        Err(problem) => record(Err(problem)),
-    }
+fn entries(found: Vec<String>) -> Vec<u8> {
+    let mut bytes = vec![b'+'];
+    bytes.extend_from_slice(&found.iter().map(|entry| entry.as_bytes()).collect::<Vec<_>>().join(&0xFE));
+    bytes.push(0xFF);
+    bytes
+}
+
+fn done(answer: Result<(), Problem>) -> Vec<u8> {
+    record(answer.map(|()| String::new()))
 }
 
 #[test]
@@ -88,14 +87,16 @@ fn the_corpus_gives_what_the_python_module_gives() {
             let answers = [
                 ("plain", record(rules::plain(&first, windows))),
                 ("normal", record(rules::normal(&first, windows))),
-                ("clean", record(rules::clean(&first, home, None, windows))),
-                ("clean_from", record(rules::clean(&first, home, base, windows))),
+                ("clean", record(rules::clean(&first, home, windows))),
+                ("exact", record(rules::exact(&first, home, None, windows))),
+                ("exact_from", record(rules::exact(&first, home, base, windows))),
                 ("uri", record(rules::uri(&first, windows))),
                 ("long", record(rules::long(&first, windows))),
                 ("env_list", record(rules::env_list(&[&first, &second], None, windows))),
                 ("env_list_existing", record(rules::env_list(&[&first], Some(&second), windows))),
                 ("env_entries", entries(rules::env_entries(&first, windows))),
-                ("check_length", record(rules::check_length(&first, limit).map(|()| String::new()))),
+                ("check_length", done(rules::check_length(&first, limit))),
+                ("check_separator", done(rules::check_separator(&first, windows))),
             ];
             let seen = &mut found[usize::from(!windows)];
             for (name, bytes) in answers {
