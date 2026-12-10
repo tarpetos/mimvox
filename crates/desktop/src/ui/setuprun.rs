@@ -56,6 +56,7 @@ pub enum Phase {
 /// What the app says when setup ended without its final report; the log keeps the details.
 pub fn stopped_message(kind: Option<&str>) -> Said {
     match kind.map(str::to_owned) {
+        Some(kind) if kind == "path_long" => Said::key("setup.stopped_path_long"),
         Some(kind) => Said::new(move || tf("setup.stopped_because", &[("reason", &plain_reason(&kind))])),
         None => Said::key("setup.stopped_early"),
     }

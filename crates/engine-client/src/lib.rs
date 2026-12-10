@@ -285,13 +285,7 @@ impl EngineClient {
             .with_context(|| format!("cannot create data dir {}", cfg.data_dir.display()))?;
         let lock = lock_data_dir(&cfg.data_dir)?;
 
-        let mut pythonpath = OsString::from(&cfg.engine_src);
-        if let Some(existing) = std::env::var_os("PYTHONPATH").filter(|v| !v.is_empty()) {
-            let joined =
-                std::env::join_paths(std::env::split_paths(&pythonpath).chain(std::env::split_paths(&existing)))
-                    .context("cannot build PYTHONPATH")?;
-            pythonpath = joined;
-        }
+        let pythonpath = engine_pythonpath(&cfg.engine_src, std::env::var_os("PYTHONPATH"));
 
         let mut cmd = Command::new(&python);
         if std::env::var_os("MIMVOX_PRESETS").is_none_or(|v| v.is_empty()) {
@@ -604,9 +598,28 @@ fn parse_line(line: &str) -> Result<Option<EngineMsg>, ()> {
     Ok(Some(EngineMsg::Response { id, result }))
 }
 
+/// The engine's sources first, then any PYTHONPATH already set.
+fn engine_pythonpath(engine_src: &Path, existing: Option<OsString>) -> OsString {
+    let Some(existing) = existing.filter(|v| !v.is_empty()) else { return engine_src.into() };
+    // A folder with the list separator in its name cannot join a list: the sources alone still start the engine.
+    std::env::join_paths(std::iter::once(engine_src.to_path_buf()).chain(std::env::split_paths(&existing)))
+        .unwrap_or_else(|_| engine_src.into())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_engine_folder_stays_whole_in_pythonpath() {
+        let sep = if cfg!(windows) { ';' } else { ':' };
+        let odd = PathBuf::from(format!("app{sep}folder")).join("engine").join("src");
+        assert_eq!(engine_pythonpath(&odd, None), odd.as_os_str());
+        assert_eq!(engine_pythonpath(&odd, Some(OsString::from("extra"))), odd.as_os_str());
+        let plain = PathBuf::from("app").join("src");
+        let joined = engine_pythonpath(&plain, Some(OsString::from("extra")));
+        assert_eq!(std::env::split_paths(&joined).collect::<Vec<_>>(), [plain, PathBuf::from("extra")]);
+    }
 
     #[test]
     fn the_resources_folder_is_a_plain_path() {

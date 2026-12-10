@@ -231,6 +231,25 @@ def on_older_python(s, version="3.11"):
     (s.engine_venv / "old-file").write_bytes(b"")
 
 
+def test_a_long_data_folder_is_refused_on_windows_without_long_paths(tmp_path, monkeypatch):
+    long = tmp_path / ("x" * (setup.LONG_DATA_DIR + 1))
+    monkeypatch.setattr(setup, "long_paths_enabled", lambda: False)
+    with pytest.raises(setup.SetupError) as refused:
+        setup.check_path_length(long, "windows")
+    assert refused.value.kind == "path_long"
+    assert setup.failure_kind(refused.value, float("inf")) == "path_long"
+    setup.check_path_length(long, "linux")
+    setup.check_path_length(tmp_path / "Mimvox", "windows")
+    monkeypatch.setattr(setup, "long_paths_enabled", lambda: True)
+    setup.check_path_length(long, "windows")
+
+
+def test_a_quoted_data_folder_is_taken_without_its_quotes(tmp_path, monkeypatch):
+    monkeypatch.delenv("MIMVOX_DATA", raising=False)
+    args = setup.parse_args(["--data-dir", f'"{tmp_path / "data"}"', "--yes"])
+    assert setup.choose_data_dir(args, "linux") == (tmp_path / "data").resolve()
+
+
 def test_the_windows_verbatim_prefix_comes_off_every_form():
     assert setup.plain(Path("\\\\?\\D:\\Program Files\\Mimvox")) == "D:\\Program Files\\Mimvox"
     assert setup.plain(Path("\\\\?\\UNC\\srv\\share\\x")) == "\\\\srv\\share\\x"
