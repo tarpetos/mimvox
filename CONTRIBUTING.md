@@ -30,10 +30,15 @@ Opening a pull request means you agree to these terms.
   commit) also bumps `tools/setup/runtime_version.txt`: installed apps that update to it then ask the user to run setup
   again.
 - A path that the user typed, or that goes to another program (uv, git, Python, a file URI, a variable such as
-  `PYTHONPATH`), goes through `tools/setup/mimvox_paths.py` in setup and `crates/paths` in Rust. Each function there
-  returns the form its consumer takes or a refusal with a stable key, and both follow `tools/setup/path_cases.json`.
-  A test refuses `as_uri()`, `os.pathsep` and `\\?\` handling elsewhere in `tools/setup`, and Clippy refuses
-  `canonicalize` outside `crates/paths`.
+  `PYTHONPATH`), or that comes from the environment or a command line, goes through
+  `engine/src/mimvox_engine/pathrules.py` in Python (setup loads that same file) and `crates/paths` in Rust. Each
+  function there returns the form its consumer takes or a refusal with a stable key. Both follow
+  `engine/tests/path_cases.json`: its cases, and a seeded set of generated inputs whose answers both must give.
+  Property tests (`engine/tests/test_path_properties.py`, `crates/paths/tests/properties.rs`) hold every function to
+  its guarantees on arbitrary text. A test refuses `as_uri()`, `os.pathsep`, `resolve()`, `expanduser()` and `\\?\`
+  handling elsewhere in `tools` and `engine/src`, and Clippy refuses `canonicalize`, `std::path::absolute`,
+  `split_paths` and `join_paths` outside `crates/paths`. A rule changed in one language is changed in the other, and
+  the `digests` of the cases file are replaced by the ones the failing Python test then prints.
 - The app must stay usable for its purpose only: cloning your own voice, or a voice you have explicit permission for
   (see [DISCLAIMER.md](DISCLAIMER.md)).
 

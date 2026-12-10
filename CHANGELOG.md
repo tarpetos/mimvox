@@ -10,7 +10,13 @@
 * **Install location names:** a location Windows cannot create is refused at once with a plain sentence, in the app
   and in setup: a folder named `CON`, `NUL` or another name Windows keeps for itself, a name with one of
   `< > : " | ? *`, or one that ends in a dot or a space. A location typed as `~/Mimvox`, or pasted in single quotes,
-  is understood.
+  is understood. A location whose last folder name ends in a space is refused on every system.
+* **Paths in settings of the computer:** a path in `MIMVOX_DATA`, `MIMVOX_RUNTIME`, `MIMVOX_RESOURCES`,
+  `MIMVOX_ENGINE_SRC`, `MIMVOX_FFMPEG`, `MIMVOX_UV` or `MIMVOX_PRESETS`, and the one after `--data-dir` of
+  `mimvox-server`, is read as a typed location: quotes around it are dropped, `~` is the user's folder, and one that
+  is not full is taken from the working folder. One that cannot be used is no longer passed on as it is: the app
+  says which setting to correct, and `mimvox-server` and `mimvox-mcp` stop with its name.
+* **`PATH` entries in quotes:** the app finds uv, ffmpeg and Python in a `PATH` folder that Windows lists in quotes.
 
 ## 0.10.4
 
