@@ -456,17 +456,17 @@ def _system_commit() -> tuple[int, int]:
         raise OSError(ctypes.get_last_error(), "GetPerformanceInfo failed")
     growth = 0
     try:
-        growth = page_file_growth(_paging_files(), pi.PhysicalTotal * pi.PageSize, _file_size, _disk_free)
+        growth = page_file_growth(_paging_files(), pi.PhysicalTotal * pi.PageSize, _file_size, _disk_usage)
     except Exception:
         log.debug("could not read the page file settings", exc_info=True)
     return pi.CommitLimit * pi.PageSize + growth, pi.CommitTotal * pi.PageSize
 
 
 def page_file_growth(
-    entries: list[str], phys_total: int, file_size: Callable[[str], int], disk_free: Callable[[str], int]
+    entries: list[str], phys_total: int, file_size: Callable[[str], int], disk_usage: Callable[[str], tuple[int, int]]
 ) -> int:
     """``entries``: ``PagingFiles`` registry lines, "path initial_mb max_mb"; ``0 0``, no numbers or a ``?:`` path
-    mean system-managed, which may reach three times the RAM."""
+    mean system-managed: three times the RAM (4 GB at least), but no more than an eighth of its disk."""
     total = 0
     for entry in entries:
         parts = entry.split()
@@ -476,9 +476,13 @@ def page_file_growth(
         if path.startswith("?"):
             path = os.environ.get("SYSTEMDRIVE", "C:") + path[2:]
         nums = [int(n) for n in parts[1:3] if n.isdigit()]
-        maximum = nums[1] * 2**20 if len(nums) == 2 and nums[1] > 0 else 3 * phys_total
+        disk_total, disk_free = disk_usage(path)
+        if len(nums) == 2 and nums[1] > 0:
+            maximum = nums[1] * 2**20
+        else:  # learn.microsoft.com: "how to determine the appropriate page file size"
+            maximum = min(max(3 * phys_total, 4 * 2**30), disk_total // 8)
         current = file_size(path)
-        total += max(0, min(maximum, current + disk_free(path)) - current)
+        total += max(0, min(maximum, current + disk_free) - current)
     return total
 
 
@@ -499,13 +503,14 @@ def _file_size(path: str) -> int:
         return 0
 
 
-def _disk_free(path: str) -> int:
+def _disk_usage(path: str) -> tuple[int, int]:
     import shutil
 
     try:
-        return shutil.disk_usage(Path(path).drive + "\\").free
+        usage = shutil.disk_usage(Path(path).drive + "\\")
     except OSError:
-        return 0
+        return 0, 0
+    return usage.total, usage.free
 
 
 def _job_pids() -> list[int]:

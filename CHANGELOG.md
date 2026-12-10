@@ -7,6 +7,12 @@
 * **Install location on Windows:** a data folder whose path is too long for Windows (over 80 characters, with long
   paths off) is refused at once with a plain sentence, instead of setup failing halfway; quotes around a pasted
   location are dropped, and the app starts its engine from a folder with `;` in its path.
+* **Long books no longer use up the memory:** the inaudible watermark kept about 20 MB of memory for every piece of
+  speech it marked, so a long book could fill all of the computer's memory after a few hours; on Windows the desktop
+  could stop responding. It now stays at under 1 GB however long the book is.
+* **The memory guard on Windows counts only the page file Windows can grow:** it assumed a page file managed by
+  Windows could reach three times the RAM, but Windows stops it at an eighth of its disk, so the guard could let
+  Mimvox use more memory than the computer had.
 
 ## 0.10.4
 
