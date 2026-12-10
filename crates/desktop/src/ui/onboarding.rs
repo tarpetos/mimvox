@@ -824,6 +824,9 @@ mod tests {
         assert_eq!(location_problem(&format!("\"{}\"", full.display())), None);
         assert_eq!(location_problem("Mimvox data"), Some(t("onboarding.location_not_full")));
         assert_eq!(location_problem("  "), None);
+        let long = std::env::temp_dir().join("x".repeat(LONG_LOCATION)).display().to_string();
+        let refused = cfg!(windows) && !long_paths_enabled();
+        assert_eq!(location_problem(&long), refused.then(|| t("onboarding.location_too_long")));
     }
 
     #[test]
