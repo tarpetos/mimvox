@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::time::Duration;
 
-use mimvox_engine_client::EngineConfig;
+use mimvox_engine_client::BadPath;
 use serde::Deserialize;
 use tokio::process::Command;
 
@@ -29,31 +29,31 @@ fn file_in(folder: &Path) -> Option<PathBuf> {
 
 /// Where the engine looks for ffmpeg (contract, "Audio formats"): `MIMVOX_FFMPEG`, Applio's copy, the portable one in
 /// `<runtime>/ffmpeg`, then `PATH`.
-pub fn find(data_dir: &Path) -> Option<PathBuf> {
-    if let Some(env) = mimvox_engine_client::env_path_or_none("MIMVOX_FFMPEG") {
+///
+/// A path among these that cannot be used is an error: the next place is not looked in instead.
+pub fn find(data_dir: &Path) -> Result<Option<PathBuf>, BadPath> {
+    if let Some(env) = mimvox_engine_client::env_path("MIMVOX_FFMPEG")? {
         let folder = if env.is_dir() { Some(env.as_path()) } else { env.parent() };
         if let Some(found) = folder.and_then(file_in) {
-            return Some(found);
+            return Ok(Some(found));
         }
     }
-    let runtime_toml = EngineConfig::discover_in(Some(data_dir.to_path_buf())).ok().map(|c| c.runtime_toml);
-    if let Some(runtime_toml) = runtime_toml {
-        let paths = std::fs::read_to_string(&runtime_toml)
-            .ok()
-            .and_then(|text| toml::from_str::<RuntimeToml>(&text).ok())
-            .unwrap_or_default()
-            .paths;
-        let base = runtime_toml.parent().unwrap_or(Path::new(""));
-        let applio = paths.applio.map(|p| base.join(p));
-        let root = match &applio {
-            Some(applio) => applio.parent().map(Path::to_path_buf),
-            None => paths.omnivoice_model.and_then(|m| base.join(m).parent()?.parent().map(Path::to_path_buf)),
-        };
-        if let Some(found) = [applio, root.map(|r| r.join("ffmpeg"))].iter().flatten().find_map(|f| file_in(f)) {
-            return Some(found);
-        }
+    let runtime_toml = mimvox_engine_client::runtime_toml(data_dir)?;
+    let paths = std::fs::read_to_string(&runtime_toml)
+        .ok()
+        .and_then(|text| toml::from_str::<RuntimeToml>(&text).ok())
+        .unwrap_or_default()
+        .paths;
+    let written = |path: Option<String>| path.map(|p| mimvox_engine_client::written_in(&runtime_toml, &p)).transpose();
+    let applio = written(paths.applio)?;
+    let root = match &applio {
+        Some(applio) => applio.parent().map(Path::to_path_buf),
+        None => written(paths.omnivoice_model)?.and_then(|m| m.parent()?.parent().map(Path::to_path_buf)),
+    };
+    if let Some(found) = [applio, root.map(|r| r.join("ffmpeg"))].iter().flatten().find_map(|f| file_in(f)) {
+        return Ok(Some(found));
     }
-    mimvox_paths::env_entries(&std::env::var_os("PATH").unwrap_or_default()).into_iter().find_map(|d| file_in(&d))
+    Ok(mimvox_paths::env_entries(&std::env::var_os("PATH").unwrap_or_default()).into_iter().find_map(|d| file_in(&d)))
 }
 
 /// The AAC track of an MP4 file as a raw ADTS stream, copied without re-encoding.

@@ -13,7 +13,7 @@ pub fn path() -> Option<PathBuf> {
 }
 
 fn find() -> Option<PathBuf> {
-    if let Some(given) = crate::engine::env_path_or_none("MIMVOX_FFMPEG") {
+    if let Some(given) = super::told::told().ffmpeg.clone() {
         let folder = if given.is_dir() { given } else { given.parent()?.to_path_buf() };
         let exe = folder.join(EXE);
         if exe.is_file() {

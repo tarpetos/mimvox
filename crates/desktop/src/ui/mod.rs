@@ -35,6 +35,7 @@ pub mod speak;
 pub mod speed;
 pub mod stats;
 pub mod theme;
+pub mod told;
 pub mod train;
 pub mod trash;
 pub mod update;

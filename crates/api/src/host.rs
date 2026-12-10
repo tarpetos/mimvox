@@ -93,7 +93,8 @@ async fn serve(hub: &Hub, listen: Listen) -> Result<(Running, SocketAddr), Strin
     let stop = CancellationToken::new();
     let (closed_tx, closed) = oneshot::channel();
     let listener = Closing { inner: listener, _closed: closed_tx };
-    let app = crate::router(hub.clone(), listen.config, stop.clone());
+    let app = crate::router(hub.clone(), listen.config, stop.clone())
+        .map_err(|_| "The data folder cannot be used for the API.".to_owned())?;
     tokio::spawn(axum::serve(listener, app).with_graceful_shutdown(stop.clone().cancelled_owned()).into_future());
     Ok((Running { stop, closed }, addr))
 }

@@ -138,6 +138,8 @@ pub struct ShellState {
     icon_cache: Option<rune::ImageCache>,
     pub toasts: Vec<Toast>,
     pub audio_error: Option<String>,
+    /// The engine said, before it stopped, that a path it was told to use cannot be used.
+    pub path_refused: bool,
     pub data_dir: PathBuf,
     pub preparing: Option<String>,
     /// So a voice is warmed once per engine start.
@@ -220,11 +222,8 @@ impl Default for ShellState {
             icon_cache: None,
             toasts: Vec::new(),
             audio_error: None,
-            data_dir: if cfg!(test) {
-                super::onboarding::data_dir()
-            } else {
-                crate::engine::default_data_dir().ok().flatten().unwrap_or_else(std::env::temp_dir)
-            },
+            path_refused: false,
+            data_dir: super::onboarding::data_dir(),
             preparing: None,
             warm_for: None,
             warm_req: None,
@@ -350,9 +349,9 @@ pub fn restart_engine(s: &mut AppState) {
     if let Some(old) = super::api::detach(s) {
         let _ = guard(|| old.shutdown());
     }
-    if let Err(bad) = crate::engine::default_data_dir() {
-        let reason = super::errors::logged(&tf("engine.bad_env_path", &[("name", &bad.variable)]), &bad);
-        s.shell.engine = EngineStatus::Unavailable { reason };
+    if let Err(problem) = mimvox_paths::check_separator(&super::onboarding::data_dir()) {
+        let sentence = tf("engine.folder_separator", &[("char", &mimvox_paths::LIST_SEPARATOR)]);
+        s.shell.engine = EngineStatus::Unavailable { reason: super::errors::logged(&sentence, problem) };
         return;
     }
     if !super::onboarding::runtime_toml_path().is_file() {
@@ -360,11 +359,12 @@ pub fn restart_engine(s: &mut AppState) {
         return;
     }
     s.shell.engine = EngineStatus::Starting { since: clock_now(s) };
+    s.shell.path_refused = false;
     let cfg = match guard(EngineConfig::discover) {
         Ok(Ok(cfg)) => cfg,
         Ok(Err(e)) => {
             let sentence = match e.downcast_ref::<crate::engine::BadPath>() {
-                Some(bad) => tf("engine.bad_env_path", &[("name", &bad.variable)]),
+                Some(bad) => super::told::sentence(bad),
                 None => t("engine.part_missing"),
             };
             let reason = super::errors::logged(&sentence, e);
@@ -611,6 +611,10 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
             }
         }
         EngineMsg::Event(ev) if ev.event == "train.done" => reset_warm(s),
+        EngineMsg::Event(ev) if ev.event == "failed" => {
+            s.shell.path_refused =
+                ev.data.get("reason").and_then(Value::as_str).is_some_and(|r| r.starts_with("path."));
+        }
         EngineMsg::Exited { code, stderr_tail } => {
             s.engine = None;
             reset_warm(s);
@@ -619,7 +623,8 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
                 "mimvox: the engine stopped ({code:?}): {}",
                 tail.into_iter().rev().collect::<Vec<_>>().join(" | ")
             );
-            s.shell.engine = EngineStatus::Stopped { code: *code, detail: Said::default() };
+            let detail = if s.shell.path_refused { Said::key("paths.bad_setting") } else { Said::default() };
+            s.shell.engine = EngineStatus::Stopped { code: *code, detail };
             toast(s, Tone::Danger, t("engine.stopped_title"));
         }
         _ => {}

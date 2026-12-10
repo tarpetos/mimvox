@@ -81,8 +81,8 @@ fn cut(s: &str, max: usize) -> &str {
     &s[..end]
 }
 
-/// `path` with `.` and `..` resolved without touching the filesystem; `None` unless it is a full path, and for a
-/// Windows device path.
+/// `path` in its normal form, found without touching the filesystem; `None` unless it is a full path the path rules
+/// take, so for a Windows device path and for `..` after a name where a link may stand before it.
 fn lexical(path: &Path) -> Option<PathBuf> {
     mimvox_paths::normal(path).ok()
 }
@@ -272,7 +272,7 @@ mod tests {
         assert_eq!(p("relative/x"), None);
         #[cfg(unix)]
         {
-            assert_eq!(p("/data/outputs/../secret"), Some(PathBuf::from("/data/secret")));
+            assert_eq!(p("/data/outputs/../secret"), None);
             assert_eq!(p("/data/./outputs/a.wav"), Some(PathBuf::from("/data/outputs/a.wav")));
             assert_eq!(p("/../../etc/passwd"), Some(PathBuf::from("/etc/passwd")));
         }

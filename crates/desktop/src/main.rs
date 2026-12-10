@@ -74,9 +74,19 @@ fn keep_appimage_fds_to_self() {
 /// `mimvox serve ...` / `mimvox mcp ...`: the mimvox-server / mimvox-mcp next to this binary, with the remaining
 /// arguments. An AppImage starts only its main binary, so this is how the bundled ones are reached.
 fn run_sibling(name: &str, args: impl Iterator<Item = std::ffi::OsString>) -> ! {
-    // macOS reports a symlink's own path.
-    let exe = std::env::current_exe().ok().map(|p| mimvox_paths::resolved(&p).unwrap_or(p));
-    let dir = exe.and_then(|p| p.parent().map(std::path::Path::to_path_buf)).unwrap_or_default();
+    // With links followed: macOS reports a symlink's own path.
+    let dir = match engine::program() {
+        Ok(Some(exe)) => exe.parent().map(std::path::Path::to_path_buf),
+        Ok(None) => None,
+        Err(bad) => {
+            eprintln!("mimvox: {bad}");
+            std::process::exit(2);
+        }
+    };
+    let Some(dir) = dir else {
+        eprintln!("mimvox: the system does not say where this program is, so {name} cannot be found");
+        std::process::exit(2);
+    };
     let bin = dir.join(format!("{name}{}", std::env::consts::EXE_SUFFIX));
     if !bin.is_file() {
         eprintln!("mimvox: {} not found", bin.display());
@@ -114,6 +124,19 @@ fn tiling_wm() -> bool {
         })
 }
 
+/// A window that only says why Mimvox cannot open.
+fn refuse(bad: &engine::BadPath) {
+    i18n::set(i18n::chosen(None));
+    ui::told::refuse(bad);
+    let _ = rune::set_app_icon(ICON_PNG);
+    let spec = AppSpec::<ui::told::Refused> {
+        fonts: &[NOTO_REGULAR, NOTO_BOLD],
+        families: ("Noto Sans", "Noto Sans"),
+        ..AppSpec::new("Mimvox", (560.0, 200.0), ui::told::refused, ui::told::view)
+    };
+    App::new(spec).run();
+}
+
 fn main() {
     leave_appimage_env();
     let mut args = std::env::args_os().skip(1).peekable();
@@ -133,6 +156,10 @@ fn main() {
         }
         #[cfg(windows)]
         engine::hold_app_mutex();
+    }
+    // Before any folder is used: a path Mimvox was told to use and cannot is said, and nothing stands in for it.
+    if let Err(bad) = ui::told::read() {
+        return refuse(&bad);
     }
     let saved = ui::onboarding::setting(i18n::SAVED_KEY);
     // Snapshots stay English unless MIMVOX_LANG asks for another language.

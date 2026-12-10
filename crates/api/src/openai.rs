@@ -191,13 +191,17 @@ pub async fn speech(
 
     // OpenAI's aac is raw ADTS; the engine only writes AAC in MP4.
     let adts = match response_format {
-        "aac" => Some(crate::ffmpeg::find(&st.cfg.data_dir).ok_or_else(|| {
-            ApiError::new(
-                StatusCode::SERVICE_UNAVAILABLE,
-                "not_ready",
-                "response_format aac needs ffmpeg, which was not found (re-run setup, or install ffmpeg)",
-            )
-        })?),
+        "aac" => {
+            let unavailable = |message: &str| ApiError::new(StatusCode::SERVICE_UNAVAILABLE, "not_ready", message);
+            let found = crate::ffmpeg::find(&st.cfg.data_dir).map_err(|bad| {
+                let message =
+                    "response_format aac needs ffmpeg, and a folder Mimvox was told to look in cannot be used";
+                ApiError { detail: Some(bad.to_string()), ..unavailable(message) }
+            })?;
+            Some(found.ok_or_else(|| {
+                unavailable("response_format aac needs ffmpeg, which was not found (re-run setup, or install ffmpeg)")
+            })?)
+        }
         _ => None,
     };
 

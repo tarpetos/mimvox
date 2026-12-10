@@ -97,9 +97,10 @@ struct AppState {
     stop: CancellationToken,
 }
 
-/// `stop` ends the open `/events` streams, so a graceful shutdown does not wait for them.
-pub fn router(hub: Hub, mut cfg: ApiConfig, stop: CancellationToken) -> Router {
-    cfg.data_dir = mimvox_paths::given(&cfg.data_dir).unwrap_or(cfg.data_dir);
+/// `stop` ends the open `/events` streams, so a graceful shutdown does not wait for them. The data folder has to be
+/// a full path the path rules take: the served folders are compared with it.
+pub fn router(hub: Hub, mut cfg: ApiConfig, stop: CancellationToken) -> Result<Router, mimvox_paths::Problem> {
+    cfg.data_dir = mimvox_paths::exact(&cfg.data_dir)?;
     let state = AppState { hub, cfg: Arc::new(cfg), speech: Arc::default(), stop };
     let mut app = Router::new()
         .route("/health", get(health))
@@ -116,7 +117,7 @@ pub fn router(hub: Hub, mut cfg: ApiConfig, stop: CancellationToken) -> Router {
     for &(path, png) in docs::ICONS {
         app = app.route(path, get(move || async move { docs::icon(png) }));
     }
-    app.layer(middleware::from_fn_with_state(state.clone(), guard)).with_state(state)
+    Ok(app.layer(middleware::from_fn_with_state(state.clone(), guard)).with_state(state))
 }
 
 #[derive(Debug)]

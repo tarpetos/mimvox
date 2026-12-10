@@ -14,18 +14,11 @@ use crate::ui::theme::{self, Palette, radius, ty};
 use crate::ui::voices::kit::{self, BtnKind};
 
 pub fn data_dir() -> PathBuf {
-    // Tests write settings and drafts: never into the user's data folder.
-    if cfg!(test) {
-        return crate::engine::env_path("MIMVOX_DATA")
-            .ok()
-            .flatten()
-            .unwrap_or_else(|| std::env::temp_dir().join(format!("mimvox-test-{}", std::process::id())));
-    }
-    crate::engine::default_data_dir().ok().flatten().unwrap_or_else(|| PathBuf::from("."))
+    super::told::told().data_dir.clone()
 }
 
 pub fn runtime_toml_path() -> PathBuf {
-    crate::engine::env_path("MIMVOX_RUNTIME").ok().flatten().unwrap_or_else(|| data_dir().join("runtime.toml"))
+    super::told::told().runtime.clone().unwrap_or_else(|| data_dir().join("runtime.toml"))
 }
 
 fn settings_path() -> PathBuf {
@@ -245,7 +238,7 @@ pub fn recheck(s: &mut AppState) -> bool {
 /// `tools/setup/runtime_version.txt`, the file setup also reads.
 fn required_runtime() -> Option<u32> {
     let text = std::fs::read_to_string(
-        crate::engine::find_resources()?.join("tools").join("setup").join("runtime_version.txt"),
+        super::told::told().resources.as_ref()?.join("tools").join("setup").join("runtime_version.txt"),
     )
     .ok()?;
     text.lines().map(str::trim).find(|l| !l.is_empty() && !l.starts_with('#'))?.parse().ok()
@@ -429,9 +422,16 @@ fn pick_location(s: &mut AppState) {
     });
 }
 
+/// The typed folder as a full path, when it is one the programs of Mimvox can be found in.
+fn location(typed: &str) -> Result<PathBuf, mimvox_paths::Problem> {
+    let path = mimvox_paths::clean(typed)?;
+    mimvox_paths::check_separator(&path)?;
+    Ok(path)
+}
+
 /// The typed location as setup takes it; empty while it is not a folder setup can use.
 fn clean_location(typed: &str) -> String {
-    mimvox_paths::clean(typed).map(|path| path.display().to_string()).unwrap_or_default()
+    location(typed).map(|path| path.display().to_string()).unwrap_or_default()
 }
 
 // Setup's own limit: the deepest files go about 175 characters below the data folder, and Windows without long paths
@@ -441,16 +441,23 @@ const LONG_LOCATION: usize = 80;
 /// Why setup cannot use the typed location, as a sentence for under the field.
 fn location_problem(typed: &str) -> Option<String> {
     use mimvox_paths::Problem;
-    let problem = match mimvox_paths::clean(typed) {
+    let problem = match location(typed) {
         Ok(path) if cfg!(windows) && !long_paths_enabled() => mimvox_paths::check_length(&path, LONG_LOCATION).err()?,
         Ok(_) | Err(Problem::Empty) => return None,
         Err(problem) => problem,
     };
-    Some(t(match problem {
-        Problem::NotAbsolute => "onboarding.location_not_full",
-        Problem::TooLong => "onboarding.location_too_long",
-        _ => "onboarding.location_bad_name",
-    }))
+    Some(refusal(problem))
+}
+
+/// Why a folder cannot hold the data of Mimvox, as a sentence.
+pub fn refusal(problem: mimvox_paths::Problem) -> String {
+    use mimvox_paths::Problem;
+    match problem {
+        Problem::NotAbsolute => t("onboarding.location_not_full"),
+        Problem::TooLong => t("onboarding.location_too_long"),
+        Problem::ListSeparator => tf("onboarding.location_separator", &[("char", &mimvox_paths::LIST_SEPARATOR)]),
+        _ => t("onboarding.location_bad_name"),
+    }
 }
 
 #[cfg(windows)]
@@ -831,6 +838,11 @@ mod tests {
         let reserved = cfg!(windows).then(|| t("onboarding.location_bad_name"));
         assert_eq!(location_problem(&full.join("CON").join("data").display().to_string()), reserved);
         assert_eq!(location_problem("  "), None);
+        let listed = full.join(format!("a{}b", mimvox_paths::LIST_SEPARATOR)).display().to_string();
+        let said = location_problem(&listed).expect("a folder that a list cannot hold");
+        assert_eq!(said, tf("onboarding.location_separator", &[("char", &mimvox_paths::LIST_SEPARATOR)]));
+        assert!(said.contains(mimvox_paths::LIST_SEPARATOR) && !crate::ui::errors::technical(&said), "{said}");
+        assert_eq!(clean_location(&listed), "");
         let long = std::env::temp_dir().join("x".repeat(LONG_LOCATION)).display().to_string();
         let refused = cfg!(windows) && !long_paths_enabled();
         assert_eq!(location_problem(&long), refused.then(|| t("onboarding.location_too_long")));

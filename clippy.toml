@@ -5,5 +5,10 @@ disallowed-methods = [
     { path = "dunce::canonicalize", reason = "it keeps the \\\\?\\ form for a long path or a reserved name: use mimvox_paths::resolved or mimvox_paths::real", allow-invalid = true },
     { path = "std::env::split_paths", reason = "its answer is not the one other readers of the list give (quotes, empty entries): use mimvox_paths::env_entries" },
     { path = "std::env::join_paths", reason = "it writes quotes that the readers of a list do not take away: use mimvox_paths::env_list or mimvox_paths::env_kept" },
+    { path = "std::env::current_dir", reason = "only a path that is not full is taken from the working folder, and one that is gone has to be said: use mimvox_paths::given" },
+    { path = "std::process::Command::current_dir", reason = "the folder a program starts in is held to the rules first: use mimvox_paths::start_in" },
+    { path = "tokio::process::Command::current_dir", reason = "the folder a program starts in is held to the rules first: use mimvox_paths::start_in", allow-invalid = true },
+    { path = "std::fs::read_link", reason = "a link can lead to any name, and the answer has to be held to the rules: use mimvox_paths::resolved" },
+    { path = "std::path::Path::read_link", reason = "a link can lead to any name, and the answer has to be held to the rules: use mimvox_paths::resolved" },
     { path = "std::path::absolute", reason = "it keeps the \\\\?\\ form and, except on Windows, `..`: use mimvox_paths::given, mimvox_paths::normal or mimvox_paths::real" },
 ]

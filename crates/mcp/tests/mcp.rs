@@ -102,7 +102,7 @@ async fn api(token: Option<&str>) -> Api {
         .expect("the fake engine did not get ready");
     let stop = CancellationToken::new();
     let config = ApiConfig { data_dir: data.clone(), token: token.map(str::to_string), max_upload_bytes: 1 << 20 };
-    let app = mimvox_api::router(hub, config, stop.clone());
+    let app = mimvox_api::router(hub, config, stop.clone()).unwrap();
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}", listener.local_addr().unwrap());
     tokio::spawn(axum::serve(listener, app).with_graceful_shutdown(stop.clone().cancelled_owned()).into_future());

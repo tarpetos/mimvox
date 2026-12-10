@@ -12,7 +12,7 @@ pub static TIMERS: AtomicU64 = AtomicU64::new(0);
 
 fn target() -> Option<&'static (std::path::PathBuf, Instant)> {
     static T: OnceLock<Option<(std::path::PathBuf, Instant)>> = OnceLock::new();
-    T.get_or_init(|| crate::engine::env_path_or_none("MIMVOX_FRAME_STATS").map(|p| (p, Instant::now()))).as_ref()
+    T.get_or_init(|| super::told::told().frame_stats.clone().map(|p| (p, Instant::now()))).as_ref()
 }
 
 #[inline]

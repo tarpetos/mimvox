@@ -9,6 +9,7 @@ publish = false
 [dependencies]
 mimvox-engine-client.workspace = true
 mimvox-api.workspace = true
+mimvox-paths.workspace = true
 anyhow.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -24,7 +25,6 @@ base64 = "0.23.1"
 dirs = "6"
 
 [dev-dependencies]
-mimvox-paths.workspace = true
 tempfile = "3.27.0"
 tokio = { workspace = true, features = ["rt-multi-thread", "macros", "process", "io-util", "time"] }
 

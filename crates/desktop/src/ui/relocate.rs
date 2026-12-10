@@ -124,11 +124,15 @@ fn cancel(s: &mut AppState) {
 
 fn blocked(s: &AppState, target: &Path) -> Option<String> {
     let cur = &s.shell.data_dir;
-    if target == cur.as_path() {
-        return Some(t("data.same_folder"));
-    }
-    if target.starts_with(cur) {
-        return Some(t("data.inside"));
+    let compared = mimvox_paths::exact(target).and_then(|target| {
+        mimvox_paths::check_separator(&target)?;
+        Ok((mimvox_paths::same(&target, cur)?, mimvox_paths::inside(&target, cur)?))
+    });
+    match compared {
+        Ok((true, _)) => return Some(t("data.same_folder")),
+        Ok((_, true)) => return Some(t("data.inside")),
+        Ok(_) => {}
+        Err(problem) => return Some(super::onboarding::refusal(problem)),
     }
     if std::env::var_os("MIMVOX_DATA").is_some_and(|v| !v.is_empty()) {
         return Some(t("data.fixed"));
@@ -387,4 +391,31 @@ pub fn scene_running(s: &mut AppState) {
 pub fn scene_failed(s: &mut AppState) {
     super::settings::scene_data(s);
     s.relocate.phase = Phase::Failed("The move failed: Not enough free space on the target drive.".into());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_folder_the_data_is_in_is_known_under_another_name() {
+        let root = std::env::temp_dir().join(format!("mimvox-relocate-{}", std::process::id()));
+        let data = root.join("data");
+        std::fs::create_dir_all(data.join("inner")).unwrap();
+        let mut s = AppState::default();
+        s.shell.data_dir = mimvox_paths::resolved(&data).unwrap();
+        assert_eq!(blocked(&s, &data), Some(t("data.same_folder")));
+        assert_eq!(blocked(&s, &data.join("inner")), Some(t("data.inside")));
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink(&data, root.join("link")).unwrap();
+            assert_eq!(blocked(&s, &root.join("link")), Some(t("data.same_folder")));
+            assert_eq!(blocked(&s, &root.join("link").join("new")), Some(t("data.inside")));
+        }
+        let listed = root.join(format!("a{}b", mimvox_paths::LIST_SEPARATOR));
+        let said = tf("onboarding.location_separator", &[("char", &mimvox_paths::LIST_SEPARATOR)]);
+        assert_eq!(blocked(&s, &listed), Some(said));
+        assert_eq!(blocked(&s, Path::new("relative")), Some(t("onboarding.location_not_full")));
+        let _ = std::fs::remove_dir_all(&root);
+    }
 }

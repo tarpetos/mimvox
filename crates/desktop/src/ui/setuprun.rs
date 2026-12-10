@@ -10,7 +10,7 @@ use serde_json::Value;
 use std::collections::VecDeque;
 use std::ffi::OsString;
 use std::io::{BufRead, BufReader};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::Mutex;
 
@@ -186,10 +186,11 @@ static RUNNING: Mutex<Option<u32>> = Mutex::new(None);
 
 fn uv_path() -> Option<PathBuf> {
     let exe = if cfg!(windows) { "uv.exe" } else { "uv" };
-    if let Some(p) = crate::engine::env_path_or_none("MIMVOX_UV").filter(|p| p.is_file()) {
-        return Some(p);
+    // The uv Mimvox was told to use is the one that runs: no other is looked for in its place.
+    if let Some(p) = &super::told::told().uv {
+        return Some(p.clone());
     }
-    let res = crate::engine::find_resources();
+    let res = super::told::told().resources.clone();
     if let Some(p) = res.as_ref().map(|r| r.join("bin").join(exe)).filter(|p| p.is_file()) {
         return Some(p);
     }
@@ -262,7 +263,9 @@ fn engine_text(code: &str, key: &str) -> Option<String> {
     static TABLES: Mutex<Vec<(String, Option<Value>)>> = Mutex::new(Vec::new());
     let mut tables = TABLES.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     if !tables.iter().any(|(c, _)| c == code) {
-        let path = crate::engine::find_resources()
+        let path = super::told::told()
+            .resources
+            .as_ref()
             .map(|res| res.join("engine/src/mimvox_engine/locales").join(format!("{code}.json")));
         let table = path.and_then(|p| std::fs::read_to_string(p).ok()).and_then(|t| serde_json::from_str(&t).ok());
         tables.push((code.to_owned(), table));
@@ -272,7 +275,9 @@ fn engine_text(code: &str, key: &str) -> Option<String> {
 }
 
 pub fn command(args: &[OsString]) -> Result<Command, String> {
-    let res = crate::engine::find_resources()
+    let res = super::told::told()
+        .resources
+        .clone()
         .ok_or("The app's setup files are missing (engine, tools). Reinstall Mimvox.")?;
     let script = res.join("tools").join("setup").join("setup.py");
     if !script.is_file() {
@@ -280,10 +285,11 @@ pub fn command(args: &[OsString]) -> Result<Command, String> {
     }
     let uv = uv_path().ok_or("uv (the Python installer setup runs with) was not found. Reinstall Mimvox.")?;
     let mut cmd = Command::new(&uv);
+    mimvox_paths::start_in(&mut cmd, &res)
+        .map_err(|problem| format!("Setup cannot start in {}: {problem}", res.display()))?;
     cmd.args(["run", "--no-project", "--python", SETUP_PYTHON, "python", "-u"])
         .arg(&script)
         .args(args)
-        .current_dir(&res)
         .env("MIMVOX_UV", &uv)
         .env("PYTHONUNBUFFERED", "1")
         // No __pycache__ next to the installed sources.
@@ -350,9 +356,9 @@ pub fn remove(s: &mut AppState, id: &str) {
 
 fn base_args(data_dir: &str) -> Vec<OsString> {
     let mut args: Vec<OsString> = vec!["--gui".into()];
-    if !data_dir.trim().is_empty() {
+    if !data_dir.is_empty() {
         args.push("--data-dir".into());
-        args.push(data_dir.trim().into());
+        args.push(data_dir.into());
     }
     args
 }
@@ -379,17 +385,17 @@ fn start_with(s: &mut AppState, args: Vec<OsString>, adding: Option<String>, dat
         missing,
         ..Default::default()
     };
-    let cache = PathBuf::from(data_dir.trim()).join("cache").join("uv");
+    let cache = Path::new(data_dir).join("cache").join("uv");
     let spawned = command(&args).and_then(|mut c| {
-        if !data_dir.trim().is_empty() {
+        if !data_dir.is_empty() {
             if std::env::var_os("UV_CACHE_DIR").is_none() {
                 c.env("UV_CACHE_DIR", &cache);
             }
             // The Python this runs on stays in the data folder too, next to the ones setup.py installs there.
             if std::env::var_os("UV_PYTHON_INSTALL_DIR").is_none() {
-                c.env("UV_PYTHON_INSTALL_DIR", PathBuf::from(data_dir.trim()).join("runtime").join("python"));
+                c.env("UV_PYTHON_INSTALL_DIR", Path::new(data_dir).join("runtime").join("python"));
             }
-            c.env("PYTHONPYCACHEPREFIX", PathBuf::from(data_dir.trim()).join("cache").join("pycache"));
+            c.env("PYTHONPYCACHEPREFIX", Path::new(data_dir).join("cache").join("pycache"));
         }
         c.spawn().map_err(|e| format!("Setup could not start: {e}"))
     });

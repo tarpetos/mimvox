@@ -2087,10 +2087,8 @@ mod text_tests {
 
     #[test]
     fn text_comes_back_after_a_restart() {
-        let dir = std::env::temp_dir().join(format!("mimvox-speak-text-{}", std::process::id()));
+        let dir = crate::ui::onboarding::data_dir();
         std::fs::create_dir_all(&dir).unwrap();
-        // SAFETY: the only test in this binary that reads MIMVOX_DATA.
-        unsafe { std::env::set_var("MIMVOX_DATA", &dir) };
         std::fs::write(dir.join("speak-text.txt"), "Доброго ранку!").unwrap();
         let mut s = AppState::default();
         assert!(keep_text(&mut s));
@@ -2104,7 +2102,7 @@ mod text_tests {
             std::thread::sleep(std::time::Duration::from_millis(20));
         }
         assert_eq!(std::fs::read_to_string(dir.join("speak-text.txt")).unwrap(), "Нічого");
-        let _ = std::fs::remove_dir_all(&dir);
+        let _ = std::fs::remove_file(dir.join("speak-text.txt"));
     }
 }
 

@@ -634,7 +634,8 @@ fn finish_pick(s: &mut AppState, job: Job, mut dest: PathBuf) {
     let audio = if job.menu.audio.is_file() { job.menu.audio } else { job.menu.src };
     let audio_is_wav = audio.extension().is_some_and(|e| e.to_string_lossy().eq_ignore_ascii_case("wav"));
     if job.format == "wav" && audio_is_wav {
-        if same_file(&audio, &dest) {
+        let Some(same) = same_file(s, &audio, &dest) else { return };
+        if same {
             shell::toast(s, Tone::Success, tf("formats.already_there", &[("file", &file_name(&dest))]));
             return;
         }
@@ -666,7 +667,8 @@ fn subtitles_params(m: &Menu, format: &str, dest: &Path) -> Value {
 }
 
 fn start_video(s: &mut AppState, menu: Menu, format: &str, v: &VideoJob, dest: PathBuf) {
-    if same_file(&v.path, &dest) {
+    let Some(same) = same_file(s, &v.path, &dest) else { return };
+    if same {
         if v.subtitles.is_some() {
             shell::toast(s, Tone::Warning, t("formats.over_itself"));
         } else {
@@ -685,13 +687,13 @@ fn start_video(s: &mut AppState, menu: Menu, format: &str, v: &VideoJob, dest: P
     }
 }
 
-// Only compared: whether two paths that exist name one file.
-#[allow(clippy::disallowed_methods)]
-fn same_file(a: &Path, b: &Path) -> bool {
-    match (a.canonicalize(), b.canonicalize()) {
-        (Ok(x), Ok(y)) => x == y,
-        _ => false,
+/// Whether the two name one file; `None`, and said, for a path that cannot be used: nothing is written then.
+fn same_file(s: &mut AppState, a: &Path, b: &Path) -> Option<bool> {
+    let same = mimvox_paths::same(a, b);
+    if let Err(problem) = same {
+        shell::toast(s, Tone::Danger, super::errors::logged(&t("formats.not_saved"), problem));
     }
+    same.ok()
 }
 
 fn chip_grid(p: Palette, cur: &str, formats: &[&(&str, &str)]) -> El {

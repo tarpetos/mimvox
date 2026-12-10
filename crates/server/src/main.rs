@@ -144,7 +144,8 @@ async fn serve(cli: Cli, data_dir: PathBuf) -> anyhow::Result<()> {
     let stop = CancellationToken::new();
     let api =
         ApiConfig { data_dir: data_dir.clone(), token, max_upload_bytes: cli.max_upload_mb.saturating_mul(1 << 20) };
-    let app = mimvox_api::router(hub.clone(), api, stop.clone());
+    let app = mimvox_api::router(hub.clone(), api, stop.clone())
+        .map_err(|problem| anyhow!("the data folder cannot be used ({problem})"))?;
     let mut server =
         tokio::spawn(axum::serve(listener, app).with_graceful_shutdown(stop.clone().cancelled_owned()).into_future());
     let mut supervisor = tokio::spawn(supervise(hub.clone(), cfg, exits, stop.clone()));

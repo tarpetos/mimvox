@@ -7,14 +7,17 @@ pub fn app_id() -> &'static str {
 const APPIMAGE_ID: &str = "mimvox-appimage";
 
 pub fn integrate() {
-    let (Some(image), Some(data)) = (std::env::var_os("APPIMAGE").map(PathBuf::from), dirs::data_dir()) else {
+    let (Some(image), Some(data)) = (std::env::var_os("APPIMAGE"), dirs::data_dir()) else {
         return;
     };
-    if let Err(e) = add_entry(&image, &data) {
+    let folders = mimvox_paths::exact(&image).and_then(|image| Ok((image, mimvox_paths::exact(&data)?)));
+    let added = match &folders {
+        Ok((image, data)) => add_entry(image, data).and_then(|()| show_icon(image, data)),
+        Err(problem) => Err(std::io::Error::other(problem.key())),
+    };
+    if let Err(e) = added {
         eprintln!("mimvox: the AppImage was not added to the list of apps: {e}");
-        return;
     }
-    show_icon(&image, &data);
 }
 
 fn icon_path(data: &Path) -> PathBuf {
@@ -28,7 +31,11 @@ fn link_path(data: &Path) -> PathBuf {
 /// An update renamed the AppImage: the menu entry starts it under its new name at once, not after the next start.
 pub fn follow(image: &Path) {
     let Some(data) = dirs::data_dir() else { return };
-    if let Err(e) = follow_in(image, &data) {
+    let followed = match mimvox_paths::exact(&data) {
+        Ok(data) => follow_in(image, &data),
+        Err(problem) => Err(std::io::Error::other(problem.key())),
+    };
+    if let Err(e) = followed {
         eprintln!("mimvox: the menu entry still points at the old AppImage: {e}");
     }
 }
@@ -49,6 +56,8 @@ fn add_entry(image: &Path, data: &Path) -> std::io::Result<()> {
     write_if_changed(&entry, desktop_entry(&link).as_bytes())
 }
 
+// Only what the link says is compared with what it should say; nothing is reached through it.
+#[allow(clippy::disallowed_methods)]
 fn relink(image: &Path, link: &Path) -> std::io::Result<()> {
     if std::fs::read_link(link).ok().as_deref() == Some(image) {
         return Ok(());
@@ -62,8 +71,8 @@ fn relink(image: &Path, link: &Path) -> std::io::Result<()> {
     std::fs::rename(&fresh, link)
 }
 
-fn show_icon(image: &Path, data: &Path) {
-    let Ok(uri) = mimvox_paths::uri(&icon_path(data)) else { return };
+fn show_icon(image: &Path, data: &Path) -> std::io::Result<()> {
+    let uri = mimvox_paths::uri(&icon_path(data)).map_err(|problem| std::io::Error::other(problem.key()))?;
     let shown = std::process::Command::new("gio").args(["info", "-a", "metadata::custom-icon"]).arg(image).output();
     if shown.is_ok_and(|shown| !String::from_utf8_lossy(&shown.stdout).contains(&uri)) {
         let _ = std::process::Command::new("gio")
@@ -72,6 +81,7 @@ fn show_icon(image: &Path, data: &Path) {
             .args(["metadata::custom-icon", &uri])
             .status();
     }
+    Ok(())
 }
 
 fn write_if_changed(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
@@ -110,6 +120,8 @@ fn desktop_entry(image: &Path) -> String {
 }
 
 #[cfg(test)]
+// The tests read what a link says to compare it, as `relink` does.
+#[allow(clippy::disallowed_methods)]
 mod tests {
     use super::*;
 

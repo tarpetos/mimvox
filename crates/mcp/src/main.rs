@@ -67,6 +67,7 @@ fn api_token(cli: &Cli) -> anyhow::Result<(Option<String>, String)> {
         return Ok((Some(t), format!(", token from {}", token::TOKEN_ENV)));
     }
     if let Some(path) = &cli.token_file {
+        let path = &mimvox_paths::given(path).map_err(|problem| anyhow!("--token-file cannot be used ({problem})"))?;
         let text = std::fs::read_to_string(path).with_context(|| format!("cannot read {}", path.display()))?;
         let t = text.trim();
         if t.is_empty() {

@@ -40,7 +40,11 @@ pub enum Kind {
 }
 
 pub fn kind() -> Kind {
-    if crate::engine::find_resources().is_some_and(|r| r.join("crates").join("desktop").join("Cargo.toml").is_file()) {
+    if crate::ui::told::told()
+        .resources
+        .as_ref()
+        .is_some_and(|r| r.join("crates").join("desktop").join("Cargo.toml").is_file())
+    {
         return Kind::Never;
     }
     if cfg!(target_os = "linux") {
@@ -53,7 +57,7 @@ pub fn kind() -> Kind {
 }
 
 fn app_bundle() -> Option<PathBuf> {
-    let exe = mimvox_paths::resolved(&std::env::current_exe().ok()?).ok()?;
+    let exe = crate::ui::told::told().program.as_ref()?;
     exe.ancestors().find(|a| a.extension().is_some_and(|e| e == "app")).map(PathBuf::from)
 }
 
@@ -344,7 +348,13 @@ pub fn install_pending() {
         eprintln!("mimvox: the update could not be installed: {e}");
         return;
     }
-    let appimage = std::env::var_os("APPIMAGE").map(PathBuf::from).map(|path| rename_appimage(path, &new_version));
+    let appimage = match mimvox_paths::from_env("APPIMAGE") {
+        Ok(image) => image.map(|path| rename_appimage(path, &new_version)),
+        Err(problem) => {
+            eprintln!("mimvox: the AppImage keeps its name: its path cannot be used ({problem})");
+            None
+        }
+    };
     #[cfg(target_os = "linux")]
     if let Some(image) = &appimage {
         crate::desktop::follow(image);
