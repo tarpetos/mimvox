@@ -2347,6 +2347,19 @@ pub fn make_rate(s: &AppState, job: Job) -> Option<super::speed::Rate> {
     super::speed::rate(s.book.rates.get(&preset(s, job)).copied(), device, fast)
 }
 
+fn long_to_make(s: &AppState, make: Option<super::speed::Rate>, audio: f32) -> bool {
+    match make {
+        Some(rate) => rate.typical() * audio > super::waitlist::LONG_JOB_S,
+        // No speed yet: every model but HolosTTS reads slower than real time on Apple chips and the processor and
+        // takes at least a tenth of the audio's length on a graphics card (RTF 0.1-0.3 on an RTX 4070).
+        None if model_id(s, &book_language(s)) == "holos" => false,
+        None => {
+            let floor = if matches!(super::onboarding::backend(s), Some("mps" | "cpu")) { 1.0 } else { 0.1 };
+            floor * audio > super::waitlist::LONG_JOB_S
+        }
+    }
+}
+
 /// "3 h 05 min", "12 min", "40 s".
 pub fn fmt_len(secs: f32) -> String {
     let t = secs.max(0.0).round() as u64;
@@ -2491,9 +2504,9 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
             None if inc.is_empty() => stat("—".into(), t("book.stat_make")),
             None => stat(t("book.stat_after_first"), t("book.stat_make_time")),
         });
-    let tease = make
-        .filter(|rate| rate.typical() * audio > super::waitlist::LONG_JOB_S)
-        .and_then(|_| super::waitlist::teaser(s, p, "book", t("waitlist.book")))
+    let tease = long_to_make(s, make, audio)
+        .then(|| super::waitlist::teaser(s, p, "book", t("waitlist.book")))
+        .flatten()
         .map(|line| line.pt(8.0).border_sides([1.0, 0.0, 0.0, 0.0], p.well_rim));
     let totals = col()
         .key("book-totals")
@@ -3876,6 +3889,25 @@ mod draft_tests {
         s.book.rates.insert("book holos Best  uk 1".into(), 0.019);
         let Some(crate::ui::speed::Rate::Guess { lo, hi }) = make_rate(&s, Job::Book) else { panic!() };
         assert!(lo * 57_900.0 > 3600.0 && hi < 0.5, "{lo} {hi}");
+    }
+
+    #[test]
+    fn a_long_book_offers_the_waitlist_before_any_speed_is_known() {
+        let mut s = AppState::default();
+        let on = |backend: &str| super::super::onboarding::DeviceInfo {
+            backend: Some(backend.into()),
+            name: None,
+            vram_gb: None,
+            version: None,
+            vendor: None,
+        };
+        s.onboarding.device = Some(on("mps"));
+        assert!(long_to_make(&s, None, 5.0 * 3600.0));
+        assert!(!long_to_make(&s, None, 10.0 * 60.0));
+        s.onboarding.device = Some(on("cuda"));
+        assert!(long_to_make(&s, None, 5.5 * 3600.0));
+        assert!(!long_to_make(&s, None, 2.0 * 3600.0));
+        assert!(long_to_make(&s, Some(crate::ui::speed::Rate::Measured(0.15)), 5.0 * 3600.0));
     }
 
     #[test]

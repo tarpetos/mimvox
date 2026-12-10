@@ -6,6 +6,11 @@
   and the voice models on Windows ("invalid value ... for '--constraints'"). The app passed its folder to setup in
   Windows' long `\\?\D:\...` form, which setup turned into a broken file address. Linux and macOS were not
   affected.
+* **The waitlist note shows for a long book from the start:** Book showed the note about faster cloud reading only
+  once a time to make was known, so on a Mac, and for models without a speed guess, it appeared only after the first
+  chapter. With no speed yet it now shows when the book is long for any speed the computer can reach: more than half
+  an hour of audio on a Mac or the processor, more than five hours on a graphics card. The time to make still appears
+  only once it is known.
 
 ## 0.10.3
 
