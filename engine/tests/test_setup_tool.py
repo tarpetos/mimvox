@@ -231,15 +231,15 @@ def on_older_python(s, version="3.11"):
     (s.engine_venv / "old-file").write_bytes(b"")
 
 
-def test_a_long_data_folder_is_refused_on_windows_without_long_paths(tmp_path, monkeypatch):
-    long = tmp_path / ("x" * (setup.LONG_DATA_DIR + 1))
+def test_a_long_data_folder_is_refused_on_windows_without_long_paths(monkeypatch):
+    long = Path("C:\\" + "x" * setup.LONG_DATA_DIR)
     monkeypatch.setattr(setup, "long_paths_enabled", lambda: False)
     with pytest.raises(setup.SetupError) as refused:
         setup.check_path_length(long, "windows")
     assert refused.value.kind == "path_long"
     assert setup.failure_kind(refused.value, float("inf")) == "path_long"
     setup.check_path_length(long, "linux")
-    setup.check_path_length(tmp_path / "Mimvox", "windows")
+    setup.check_path_length(Path("C:\\Mimvox"), "windows")
     monkeypatch.setattr(setup, "long_paths_enabled", lambda: True)
     setup.check_path_length(long, "windows")
 
