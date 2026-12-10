@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/desktop", "crates/engine-client", "crates/api", "crates/server", "crates/mcp", "crates/release-check"]
+members = ["crates/desktop", "crates/engine-client", "crates/api", "crates/server", "crates/mcp", "crates/release-check", "crates/path-view"]
 exclude = ["crates/desktop/vendor"]
 
 [workspace.dependencies]

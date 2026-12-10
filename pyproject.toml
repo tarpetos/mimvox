@@ -66,6 +66,7 @@ ignore = [
 "engine/src/mimvox_engine/backends/omnivoice_stress.py" = ["ANN", "T201"]
 "engine/src/mimvox_engine/backends/*_fast.py" = ["ANN", "T201"]
 "tools/**" = ["INP001", "T201", "S310"]
+"tools/paths/oracle.py" = ["PTH"]
 "scripts/**" = ["INP001", "T201"]
 "scripts/build/inno.py" = ["E501"]
 "crates/desktop/examples/*.py" = ["INP001", "T201", "ANN"]

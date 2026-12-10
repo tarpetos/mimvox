@@ -34,7 +34,7 @@ Opening a pull request means you agree to these terms.
 
 ## Checks
 
-Pull requests run one workflow, `.github/workflows/ci.yml`: the title check, the linters (`.github/workflows/lint.yml`) and the tests (`.github/workflows/test.yml`). Editing the title or text runs every check again. Run the linters and tests locally before pushing:
+Pull requests run one workflow, `.github/workflows/ci.yml`: the title check, the linters (`.github/workflows/lint.yml`), the tests (`.github/workflows/test.yml`) and **Paths** (below). Editing the title or text runs every check again. Run the linters and tests locally before pushing:
 
 ```
 uvx ruff@0.17.5 format --check . && uvx ruff@0.17.5 check .
@@ -53,6 +53,16 @@ each environment against `tools/setup/locks`. Its checks show on the release pul
 only after Fresh setup is green on its last commit; to run it again, push an empty commit
 (`git commit --allow-empty -m "chore(release): run fresh setup again"`). On another branch, start it by hand with
 `gh workflow run fresh-setup.yml --ref <branch>` once the workflow is on `master`.
+
+Every pull request also runs **Paths** on Linux, macOS, Windows Server 2022 and Windows Server 2025.
+`tools/paths/oracle.py` creates files with hostile names (`aux.wav`, `Voice.`, a control character, a name too long) in
+a new temporary folder, through the calls that take a name as it is written. It then asks the system what a program
+gets under each name and each path (`..`, links, another case), and checks that Python 3.12 and 3.14 and Rust's
+standard library (`crates/path-view`) get the same. What each system did is kept in
+`tools/paths/recorded/<system>.json`; a job fails when its system does something else, and its log then holds the new
+record. The script needs Python 3.10 or newer and nothing else, removes what it made and writes all it saw to one file,
+so it runs on any computer: `python tools/paths/oracle.py --out result.json`. It calls `os` directly, because `pathlib`
+rewrites the paths it is asked about.
 
 At release, the version's section of `CHANGELOG.md` is also translated into each `docs/changelog/CHANGELOG_<XX>.md`
 (the suffixes of `docs/readme`), where the app reads its notes in the app's language.

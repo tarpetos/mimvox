@@ -2530,6 +2530,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "mimvox-path-view"
+version = "0.0.0"
+
+[[package]]
 name = "mimvox-release-check"
 version = "0.10.5"
 dependencies = [
