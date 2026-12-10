@@ -18,6 +18,7 @@ use crate::state::{AppState, Screen};
 use rune::{Align, El, GrowthSpec, ScrollSpec, TextEdit, col, el, row, text};
 use serde_json::{Value, json};
 use std::borrow::Cow;
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
@@ -169,10 +170,10 @@ pub struct BookState {
     pub shown: bool,
     /// Files with a draft kept (and their titles), for Your books.
     drafts: Vec<(PathBuf, String)>,
-    /// Generation seconds per audio second this computer has measured, for Best and for Fast.
-    pub(crate) measured_rtf: [Option<f32>; 2],
-    /// From the engine's speed test, at Best quality; used until a real job is measured.
-    tested_rtf: Option<f32>,
+    /// Seconds of work per second of speech, per preset (see `preset`).
+    pub(crate) rates: HashMap<String, f32>,
+    /// The preset of the book being read, for its chapter timings.
+    run_preset: Option<String>,
     picking: bool,
     importing: Option<(u64, Purpose)>,
     pub draft: Option<Draft>,
@@ -231,8 +232,8 @@ impl Default for BookState {
         BookState {
             shown: false,
             drafts: Vec::new(),
-            measured_rtf: [None, None],
-            tested_rtf: None,
+            rates: HashMap::new(),
+            run_preset: None,
             picking: false,
             importing: None,
             draft: None,
@@ -1049,6 +1050,7 @@ fn start(s: &mut AppState) {
     if import_samples(s) {
         return;
     }
+    s.book.run_preset = Some(preset(s, Job::Book));
     let (Some(d), Some(voice)) = (s.book.draft.as_ref(), role_voice(s, Role::Narrator)) else { return };
     let lang = book_language(s);
     let out = super::formats::output_format(s);
@@ -1337,6 +1339,7 @@ fn read_book(s: &mut AppState) {
         shell::toast(s, Tone::Warning, why);
         return;
     }
+    s.book.run_preset = Some(preset(s, Job::Book));
     let Some(id) = s.book.draft.as_ref().and_then(|d| d.book_id.clone()) else { return };
     let chapters: Vec<Value> = new_chapters(s)
         .into_iter()
@@ -2012,7 +2015,8 @@ fn on_event(s: &mut AppState, name: &str, data: &Value) {
             let Ok(ch) = serde_json::from_value::<BookChapterDone>(data.clone()) else { return };
             let totals = serde_json::from_value(data.clone()).unwrap_or_default();
             if let Some(r) = ch.rtf {
-                note_speed(s, r);
+                let preset = s.book.run_preset.clone().unwrap_or_else(|| preset(s, Job::Book));
+                note_speed(s, preset, r);
             }
             let p = s.book.project.as_mut().expect("shown");
             p.totals = totals;
@@ -2263,11 +2267,10 @@ pub fn settle(s: &mut AppState) -> bool {
             s.book.cast_mode = super::onboarding::setting("book_cast")
                 .and_then(|v| serde_json::from_value(v).ok())
                 .unwrap_or_default();
-            let rtf = |key: &str| {
-                super::onboarding::setting(key).and_then(|v| v.as_f64()).map(|v| v as f32).filter(|v| *v > 0.0)
-            };
-            s.book.measured_rtf = [rtf("book_rtf_best"), rtf("book_rtf_fast")];
-            s.book.tested_rtf = rtf("speed_test_rtf");
+            s.book.rates = super::onboarding::setting(RATES_KEY)
+                .and_then(|v| serde_json::from_value::<HashMap<String, f32>>(v).ok())
+                .unwrap_or_default();
+            s.book.rates.retain(|_, r| *r > 0.0);
             changed = true;
         } else if s.book.settings_dirty {
             s.book.settings_dirty = false;
@@ -2280,12 +2283,9 @@ pub fn settle(s: &mut AppState) -> bool {
             super::onboarding::save_setting("book_voices", json!(s.book.voices));
             super::onboarding::save_setting("book_second", json!(s.book.second.id()));
             super::onboarding::save_setting("book_cast", json!(s.book.cast_mode.as_str()));
-            let saved = ["book_rtf_best", "book_rtf_fast", "speed_test_rtf"];
-            for (key, v) in saved.iter().zip(s.book.measured_rtf.into_iter().chain([s.book.tested_rtf])) {
-                if let Some(v) = v {
-                    super::onboarding::save_setting(key, json!((v * 1000.0).round() / 1000.0));
-                }
-            }
+            let rates: HashMap<&String, f32> =
+                s.book.rates.iter().map(|(k, v)| (k, (v * 1000.0).round() / 1000.0)).collect();
+            super::onboarding::save_setting(RATES_KEY, json!(rates));
         }
         if !s.book.listed && shell::engine_ready(s) {
             request_list(s);
@@ -2294,30 +2294,57 @@ pub fn settle(s: &mut AppState) -> bool {
     changed
 }
 
-pub fn note_speed(s: &mut AppState, rtf: f32) {
+// 0.10.2 kept one speed for every model, so a HolosTTS book (about 50x real time) set the time for OmniVoice ones.
+const RATES_KEY: &str = "speech_rates";
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Job {
+    Speak,
+    Book,
+}
+
+/// What a measured speed holds for: the same job, model, quality, voice, language and number of voices.
+pub fn preset(s: &AppState, job: Job) -> String {
+    let (lang, voice, voices) = match job {
+        Job::Book => (book_language(s), role_voice(s, Role::Narrator), s.book.voices),
+        Job::Speak => (super::speak::language(s), shell::active_voice(s), 1),
+    };
+    format!(
+        "{} {} {:?} {} {} {voices}",
+        if job == Job::Book { "book" } else { "speak" },
+        model_id(s, &lang),
+        s.speak.quality,
+        voice.map_or(String::new(), |v| format!("{}{}", v.id, if v.trained { "+rvc" } else { "" })),
+        lang,
+    )
+}
+
+/// The model that reads `lang`: HolosTTS for Ukrainian with exact stress, else the Model choice.
+fn model_id(s: &AppState, lang: &str) -> String {
+    let model = super::speak::model_for(s, lang);
+    let holos = lang == "uk"
+        && super::setuprun::has(s, "ukrainian")
+        && s.speak.exact_stress
+        && matches!(model.as_str(), "auto" | "omnivoice");
+    if holos { "holos".into() } else { model }
+}
+
+pub fn note_speed(s: &mut AppState, preset: String, rtf: f32) {
     if rtf <= 0.0 {
         return;
     }
-    let slot = &mut s.book.measured_rtf[usize::from(s.speak.quality == protocol::Quality::Fast)];
-    *slot = Some(slot.map_or(rtf, |old| old * 0.7 + rtf * 0.3));
+    let slot = s.book.rates.entry(preset).or_insert(rtf);
+    *slot = *slot * 0.7 + rtf * 0.3;
     s.book.settings_dirty = true;
 }
 
-pub fn wants_test(s: &AppState) -> bool {
-    s.book.tested_rtf.is_none() && s.book.measured_rtf[0].is_none()
-}
-
-pub fn note_test(s: &mut AppState, rtf: f32) {
-    if rtf > 0.0 {
-        s.book.tested_rtf = Some(rtf);
-        s.book.settings_dirty = true;
-    }
-}
-
-pub fn make_rate(s: &AppState) -> Option<super::speed::Rate> {
+/// The measured speed of this preset; before one, a guess from the hardware for OmniVoice only.
+pub fn make_rate(s: &AppState, job: Job) -> Option<super::speed::Rate> {
     let fast = s.speak.quality == protocol::Quality::Fast;
-    let b = &s.book;
-    super::speed::rate(b.measured_rtf[usize::from(fast)], b.tested_rtf, s.onboarding.device.as_ref(), fast)
+    let lang = if job == Job::Book { book_language(s) } else { super::speak::language(s) };
+    let omnivoice = matches!(model_id(s, &lang).as_str(), "auto" | "omnivoice");
+    let device = s.onboarding.device.as_ref().filter(|_| omnivoice);
+    super::speed::rate(s.book.rates.get(&preset(s, job)).copied(), device, fast)
 }
 
 /// "3 h 05 min", "12 min", "40 s".
@@ -2440,7 +2467,7 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
     let words: u32 = inc.iter().map(|c| c.words).sum();
     let speed = s.speak.speed.max(0.5);
     let audio = inc.iter().map(|c| c.est_s).sum::<f32>() / speed;
-    let make = make_rate(s);
+    let make = make_rate(s, Job::Book).filter(|_| audio > 0.0);
     let stat = |value: String, what: String| {
         col()
             .grow(1.0)
@@ -2461,6 +2488,7 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
         .child(stat(format!("~{}", fmt_len(audio)), t("book.stat_audio")))
         .child(match make {
             Some(rate) => stat(rate.label(audio), t("book.stat_make")),
+            None if inc.is_empty() => stat("—".into(), t("book.stat_make")),
             None => stat(t("book.stat_after_first"), t("book.stat_make_time")),
         });
     let tease = make
@@ -3834,6 +3862,21 @@ pub fn scenes() -> &'static [super::Scene] {
 #[cfg(test)]
 mod draft_tests {
     use super::*;
+
+    #[test]
+    fn a_speed_holds_only_for_its_own_preset() {
+        let mut s = AppState::default();
+        let best = preset(&s, Job::Book);
+        note_speed(&mut s, best.clone(), 0.02);
+        assert_eq!(make_rate(&s, Job::Book), Some(crate::ui::speed::Rate::Measured(0.02)));
+        s.speak.quality = protocol::Quality::Fast;
+        assert_ne!(preset(&s, Job::Book), best);
+        assert!(!matches!(make_rate(&s, Job::Book), Some(crate::ui::speed::Rate::Measured(_))));
+        s.speak.quality = protocol::Quality::Best;
+        s.book.voices = 3;
+        assert_ne!(preset(&s, Job::Book), best);
+        assert_ne!(preset(&s, Job::Speak), best);
+    }
 
     fn sample() -> Draft {
         let one = |t: &str, text: &str| DraftChapter {

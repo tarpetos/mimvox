@@ -61,14 +61,8 @@ pub fn guess(d: &DeviceInfo, fast: bool) -> Option<Rate> {
     Some(Rate::Guess { lo, hi })
 }
 
-/// `tested` is the engine's speed test at Best quality: one sentence with no RVC and no chunk joins, so real work
-/// is taken as up to half slower.
-pub fn rate(measured: Option<f32>, tested: Option<f32>, device: Option<&DeviceInfo>, fast: bool) -> Option<Rate> {
-    let tested = tested.filter(|r| *r > 0.0).map(|r| {
-        let r = if fast { r * CUDA_FAST / CUDA_BEST } else { r };
-        Rate::Guess { lo: r, hi: r * 1.5 }
-    });
-    measured.filter(|r| *r > 0.0).map(Rate::Measured).or(tested).or_else(|| device.and_then(|d| guess(d, fast)))
+pub fn rate(measured: Option<f32>, device: Option<&DeviceInfo>, fast: bool) -> Option<Rate> {
+    measured.filter(|r| *r > 0.0).map(Rate::Measured).or_else(|| device.and_then(|d| guess(d, fast)))
 }
 
 impl Rate {
@@ -181,10 +175,9 @@ mod tests {
     #[test]
     fn a_measurement_wins_over_the_guess() {
         let d = device("cuda", "nvidia", "NVIDIA GeForce RTX 4070");
-        assert_eq!(rate(Some(0.2), Some(0.5), Some(&d), false), Some(Rate::Measured(0.2)));
-        assert_eq!(rate(None, Some(0.5), Some(&d), false), Some(Rate::Guess { lo: 0.5, hi: 0.75 }));
-        assert!(matches!(rate(None, None, Some(&d), false), Some(Rate::Guess { .. })));
-        assert_eq!(rate(None, None, None, false), None);
+        assert_eq!(rate(Some(0.2), Some(&d), false), Some(Rate::Measured(0.2)));
+        assert!(matches!(rate(None, Some(&d), false), Some(Rate::Guess { .. })));
+        assert_eq!(rate(None, None, false), None);
     }
 
     #[test]
