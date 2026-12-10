@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+* **uv 0.13.13:** the installers and `setup.sh` / `setup.cmd` now carry uv 0.13.13 instead of 0.12.18, the last of an
+  older line that still cut paths with spaces in some arguments.
+
 ## 0.10.4
 
 * **Setup works on Windows again:** in 0.10.2 and 0.10.3 the installed app could not install the speech engine

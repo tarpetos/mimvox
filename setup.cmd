@@ -7,7 +7,7 @@ rem Without --yes or --data-dir it asks where to install (default: %LOCALAPPDATA
 rem remembered in %LOCALAPPDATA%\mimvox\location.toml for the app.
 rem Options: --data-dir DIR  --skip-toolchain  --skip-models  --cpu  --yes  --quick-check  (see tools\setup\setup.py)
 setlocal
-set UV_VERSION=0.12.18
+set UV_VERSION=0.13.13
 cd /d "%~dp0"
 where uv >nul 2>&1 && goto run
 echo [setup] Installing uv %UV_VERSION%...
