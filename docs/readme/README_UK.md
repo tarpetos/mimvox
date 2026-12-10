@@ -53,9 +53,9 @@ Mimvox безкоштовний для особистого використан
 | **Windows** x64 | **Так** (CUDA) | Ні (заплановано в 0.11.0) | Ні (заплановано в 0.11.0) | Так, повільно |
 | **Linux** x64 | **Так** (CUDA) | **Так** (ROCm) | Ні (заплановано в 0.11.0) | Так, повільно |
 
-| Система | Графічний процесор Apple |
-| --- | --- |
-| **macOS** Apple Silicon (M1 і новіші) | **Так** (MPS) |
+| Система | Apple Silicon (M1 і новіші) | Intel |
+| --- | --- | --- |
+| **macOS** | **Так** (MPS) | Ні |
 
 Підтримку відеокарт AMD у Windows ([#204](https://github.com/tarpetos/mimvox/issues/204)) і графіки Intel Arc та Core Ultra у Windows і Linux ([#233](https://github.com/tarpetos/mimvox/issues/233)) заплановано в 0.11.0. Її перевіряють власники цих відеокарт: якщо у вас відеокарта Intel, перегляньте [#233](https://github.com/tarpetos/mimvox/issues/233).
 

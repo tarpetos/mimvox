@@ -52,9 +52,9 @@ karta graficzna; bez niej korzystają z procesora, co działa, ale kilka razy wo
 | **Windows** x64 | **Tak** (CUDA) | Nie (planowane w 0.11.0) | Nie (planowane w 0.11.0) | Tak, wolno |
 | **Linux** x64 | **Tak** (CUDA) | **Tak** (ROCm) | Nie (planowane w 0.11.0) | Tak, wolno |
 
-| System | GPU Apple |
-| --- | --- |
-| **macOS** Apple Silicon (M1 i nowsze) | **Tak** (MPS) |
+| System | Apple Silicon (M1 i nowsze) | Intel |
+| --- | --- | --- |
+| **macOS** | **Tak** (MPS) | Nie |
 
 Obsługa kart AMD w Windows ([#204](https://github.com/tarpetos/mimvox/issues/204)) oraz grafiki Intel Arc i Core Ultra w Windows i Linux ([#233](https://github.com/tarpetos/mimvox/issues/233)) jest planowana w 0.11.0. Testują ją posiadacze tych kart: jeśli masz kartę Intel, zajrzyj do [#233](https://github.com/tarpetos/mimvox/issues/233).
 

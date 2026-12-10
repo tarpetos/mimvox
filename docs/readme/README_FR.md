@@ -54,9 +54,9 @@ y en a un pris en charge ; sans lui, ils tournent sur le processeur, ce qui fonc
 | **Windows** x64 | **Oui** (CUDA) | Non (prévu pour la 0.11.0) | Non (prévu pour la 0.11.0) | Oui, lent |
 | **Linux** x64 | **Oui** (CUDA) | **Oui** (ROCm) | Non (prévu pour la 0.11.0) | Oui, lent |
 
-| Système | GPU Apple |
-| --- | --- |
-| **macOS** Apple Silicon (M1 et ultérieurs) | **Oui** (MPS) |
+| Système | Apple Silicon (M1 et ultérieurs) | Intel |
+| --- | --- | --- |
+| **macOS** | **Oui** (MPS) | Non |
 
 La prise en charge des cartes AMD sous Windows ([#204](https://github.com/tarpetos/mimvox/issues/204)) et des graphiques Intel Arc et Core Ultra sous Windows et Linux ([#233](https://github.com/tarpetos/mimvox/issues/233)) est prévue pour la 0.11.0. Elle est testée par des personnes qui possèdent ces GPU : si vous avez un GPU Intel, voir [#233](https://github.com/tarpetos/mimvox/issues/233).
 

@@ -55,9 +55,9 @@ ist (das Training einer Stimme dauert viele Stunden).
 | **Windows** x64 | **Ja** (CUDA) | Nein (geplant für 0.11.0) | Nein (geplant für 0.11.0) | Ja, langsam |
 | **Linux** x64 | **Ja** (CUDA) | **Ja** (ROCm) | Nein (geplant für 0.11.0) | Ja, langsam |
 
-| System | Apple-GPU |
-| --- | --- |
-| **macOS** Apple Silicon (M1 und neuer) | **Ja** (MPS) |
+| System | Apple Silicon (M1 und neuer) | Intel |
+| --- | --- | --- |
+| **macOS** | **Ja** (MPS) | Nein |
 
 GPU-Unterstützung für AMD-Karten unter Windows ([#204](https://github.com/tarpetos/mimvox/issues/204)) und für Intel-Arc- und Core-Ultra-Grafik unter Windows und Linux ([#233](https://github.com/tarpetos/mimvox/issues/233)) ist für 0.11.0 geplant. Getestet wird sie von Besitzern dieser GPUs: Wenn Sie eine Intel-GPU haben, siehe [#233](https://github.com/tarpetos/mimvox/issues/233).
 
