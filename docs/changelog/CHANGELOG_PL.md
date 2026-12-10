@@ -1,5 +1,17 @@
 # Lista zmian
 
+## 0.10.3
+
+* **Czas tworzenia książki znów się zgadza:** wersja 0.10.2 zapamiętywała jedną zmierzoną szybkość dla wszystkich
+  sposobów czytania, więc po ukraińskiej książce przeczytanej przez HolosTTS, około 50 razy szybciej niż w czasie
+  rzeczywistym, angielska książka czytana przez OmniVoice pokazywała minuty zamiast godzin. Zmierzona szybkość
+  obowiązuje teraz tylko dla tego samego modelu, jakości, głosu, języka i liczby głosów; przy innych ustawieniach
+  „Książka” pokazuje szacunek na podstawie karty graficznej, dopóki nie zostanie przeczytany jeden rozdział. Gdy nie
+  wybrano żadnego rozdziału, nie pokazuje czasu.
+* **Ponowne uruchomienie po aktualizacji:** wpis AppImage w menu wskazuje nową wersję, gdy tylko zostanie zainstalowana,
+  także gdy aktualizacja instaluje się przy zamykaniu, a ponownie uruchomiona aplikacja czeka, aż stara się zamknie,
+  zamiast czasem się nie otwierać.
+
 ## 0.10.2
 
 * **Instalacja działa w folderach ze spacjami:** instalowanie silnika mowy i modeli głosu kończyło się błędem

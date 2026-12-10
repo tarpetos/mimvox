@@ -1,5 +1,16 @@
 # Registro delle modifiche
 
+## 0.10.3
+
+* **Il tempo per creare un libro è di nuovo giusto:** la 0.10.2 teneva una sola velocità misurata per ogni modo di
+  leggere, così dopo un libro in ucraino letto da HolosTTS, circa 50 volte più veloce del tempo reale, un libro in
+  inglese letto da OmniVoice mostrava minuti invece di ore. Ora una velocità misurata vale solo per lo stesso modello,
+  la stessa qualità, voce e lingua e lo stesso numero di voci; con altre impostazioni Libro mostra la stima in base alla
+  scheda grafica finché non è stato letto un capitolo. Senza capitoli scelti non mostra alcun tempo.
+* **Riavvio dopo un aggiornamento:** la voce dell'AppImage nel menu punta alla nuova versione appena è installata, anche
+  quando l'aggiornamento si installa alla chiusura, e l'app riavviata aspetta che la vecchia si chiuda invece di non
+  aprirsi, come succedeva a volte.
+
 ## 0.10.2
 
 * **L'installazione funziona in cartelle con spazi:** l'installazione del motore vocale e dei modelli vocali falliva

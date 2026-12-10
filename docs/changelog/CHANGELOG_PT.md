@@ -1,5 +1,16 @@
 # Registro de alterações
 
+## 0.10.3
+
+* **O tempo para gerar um livro voltou a ser correto:** a 0.10.2 guardava uma única velocidade medida para todas as
+  formas de leitura, então, depois de um livro em ucraniano lido pelo HolosTTS, cerca de 50 vezes mais rápido que o
+  tempo real, um livro em inglês lido pelo OmniVoice mostrava minutos em vez de horas. Agora uma velocidade medida só
+  vale para o mesmo modelo, qualidade, voz, idioma e número de vozes; com outras configurações, Livro mostra a
+  estimativa com base na placa de vídeo até que um capítulo seja lido. Sem nenhum capítulo escolhido, não mostra tempo.
+* **Reinício depois de uma atualização:** a entrada do AppImage no menu aponta para a nova versão assim que ela é
+  instalada, também quando a atualização é instalada ao fechar, e o aplicativo reiniciado espera o antigo fechar em vez
+  de, às vezes, não abrir.
+
 ## 0.10.2
 
 * **A instalação funciona em pastas com espaços:** instalar o motor de fala e os modelos de voz falhava com

@@ -1,5 +1,16 @@
 # Catatan perubahan
 
+## 0.10.3
+
+* **Waktu untuk membuat buku kembali tepat:** 0.10.2 menyimpan satu kecepatan terukur untuk semua cara membaca, sehingga
+  setelah buku berbahasa Ukraina dibacakan oleh HolosTTS, sekitar 50 kali lebih cepat dari waktu nyata, buku berbahasa
+  Inggris yang dibacakan oleh OmniVoice menampilkan menit, bukan jam. Kini kecepatan terukur hanya berlaku untuk model,
+  kualitas, suara, bahasa, dan jumlah suara yang sama; dengan pengaturan lain, Buku menampilkan perkiraan berdasarkan
+  kartu grafis sampai satu bab dibacakan. Jika tidak ada bab yang dipilih, Buku tidak menampilkan waktu.
+* **Mulai ulang setelah pembaruan:** baris AppImage di menu mengarah ke versi baru begitu versi itu terpasang, juga jika
+  pembaruan dipasang saat aplikasi ditutup, dan aplikasi yang dimulai ulang menunggu aplikasi lama tertutup, alih-alih
+  kadang tidak terbuka.
+
 ## 0.10.2
 
 * **Instalasi berjalan di folder yang namanya berisi spasi:** pemasangan mesin ucapan dan model suara gagal dengan

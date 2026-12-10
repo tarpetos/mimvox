@@ -1,12 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.10.3
 
 * **The time to make a book is right again:** 0.10.2 kept one measured speed for every way of reading, so after a
   Ukrainian book read by HolosTTS, about 50 times faster than real time, an English book read by OmniVoice showed
   minutes instead of hours. A measured speed now holds only for the same model, quality, voice, language and number
   of voices; with other settings Book shows the guess from the graphics card until a chapter is read. With no
   chapter picked it shows no time.
+* **Restart after an update:** the AppImage's menu entry points at the new version as soon as it is installed, also
+  when the update is installed on quit, and the restarted app waits for the old one to close instead of sometimes
+  not opening.
 
 ## 0.10.2
 

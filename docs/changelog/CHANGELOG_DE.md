@@ -1,5 +1,16 @@
 # Änderungsprotokoll
 
+## 0.10.3
+
+* **Die Zeit für ein Buch stimmt wieder:** 0.10.2 behielt eine gemessene Geschwindigkeit für jede Art des Vorlesens,
+  sodass nach einem ukrainischen Buch, das HolosTTS etwa 50-mal schneller als Echtzeit las, ein englisches Buch mit
+  OmniVoice Minuten statt Stunden anzeigte. Eine gemessene Geschwindigkeit gilt jetzt nur noch für dasselbe Modell,
+  dieselbe Qualität, Stimme und Sprache und dieselbe Anzahl an Stimmen; bei anderen Einstellungen zeigt „Buch“ die
+  Schätzung nach der Grafikkarte, bis ein Kapitel gelesen ist. Ist kein Kapitel ausgewählt, zeigt es keine Zeit.
+* **Neustart nach einem Update:** Der Menüeintrag des AppImage verweist auf die neue Version, sobald sie installiert
+  ist, auch wenn das Update beim Beenden installiert wird, und die neu gestartete App wartet, bis die alte geschlossen
+  ist, statt manchmal gar nicht zu starten.
+
 ## 0.10.2
 
 * **Die Einrichtung funktioniert in Ordnern mit Leerzeichen:** Die Installation der Sprach-Engine und der Stimmmodelle

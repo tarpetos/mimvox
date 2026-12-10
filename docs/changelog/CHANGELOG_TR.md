@@ -1,5 +1,16 @@
 # Değişiklik günlüğü
 
+## 0.10.3
+
+* **Kitap oluşturma süresi yeniden doğru:** 0.10.2 her okuma biçimi için tek bir ölçülmüş hız tutuyordu; bu yüzden
+  HolosTTS'nin gerçek zamandan yaklaşık 50 kat hızlı okuduğu Ukraynaca bir kitaptan sonra, OmniVoice ile okunan
+  İngilizce bir kitap saatler yerine dakikalar gösteriyordu. Ölçülmüş hız artık yalnızca aynı model, kalite, ses, dil ve
+  ses sayısı için geçerli; başka ayarlarla Kitap, bir bölüm okunana kadar ekran kartına göre tahmini gösteriyor. Hiç
+  bölüm seçilmemişse süre göstermiyor.
+* **Güncellemeden sonra yeniden başlatma:** AppImage'ın menüdeki satırı, yeni sürüm kurulur kurulmaz onu gösteriyor;
+  güncelleme kapanışta kurulduğunda da öyle. Yeniden başlatılan uygulama da bazen açılmamak yerine eskisinin kapanmasını
+  bekliyor.
+
 ## 0.10.2
 
 * **Kurulum boşluk içeren klasörlerde çalışıyor:** Mimvox ya da veri klasörü `D:\Program Files` gibi boşluk içeren bir
