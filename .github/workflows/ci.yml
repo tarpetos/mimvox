@@ -95,3 +95,53 @@ jobs:
     needs: changes
     if: needs.changes.outputs.setup == 'true' || startsWith(github.head_ref, 'chore/release-')
     uses: ./.github/workflows/fresh-setup.yml
+
+  paths:
+    name: Paths (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux, os: ubuntu-latest }
+          - { name: macOS, os: macos-latest }
+          - { name: Windows Server 2022, os: windows-2022 }
+          - { name: Windows Server 2025, os: windows-2025 }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: astral-sh/setup-uv@v10.3.3
+
+      - name: Build the Rust side
+        run: cargo build --locked -p mimvox-path-view
+
+      - name: Ask the system
+        run: |
+          failed=0
+          for python in 3.12 3.14; do
+            uv run --no-project --python "$python" tools/paths/oracle.py --view target/debug/mimvox-path-view \
+              --recorded tools/paths/recorded --record now --out "oracle-$python.json" | tee -a oracle.txt || failed=1
+          done
+          exit $failed
+
+      - name: What this system did
+        if: always()
+        run: |
+          { echo '```'; cat oracle.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          echo "::group::The record of this system, for tools/paths/recorded"
+          cat now/*.json
+          echo "::endgroup::"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: paths-${{ matrix.os }}
+          path: |
+            oracle-*.json
+            now/*.json
