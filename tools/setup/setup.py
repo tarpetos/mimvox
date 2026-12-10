@@ -34,8 +34,20 @@ from datetime import UTC, datetime
 from pathlib import Path
 from types import ModuleType
 
-import mimvox_paths
-from mimvox_paths import PathProblem
+
+def _beside(name: str) -> ModuleType:
+    """A module of this folder. The folder is not on the import path when this file is loaded by its path or Python
+    runs with ``-P``."""
+    if name not in sys.modules:
+        spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(f"{name}.py"))
+        module = importlib.util.module_from_spec(spec)  # type: ignore[arg-type]
+        sys.modules[name] = module
+        spec.loader.exec_module(module)  # type: ignore[union-attr]
+    return sys.modules[name]
+
+
+mimvox_paths = _beside("mimvox_paths")
+PathProblem = mimvox_paths.PathProblem
 
 APP_DIR_NAME = "mimvox"
 
@@ -3452,8 +3464,7 @@ def build_setup(args: argparse.Namespace) -> Setup:
 
 def run_move(args: argparse.Namespace) -> int:
     """``--move-to`` (move_runtime.py); exit code 0 only when everything went through."""
-    import move_runtime as mv
-
+    mv = _beside("move_runtime")
     plat = host_platform()
     windows = plat == "windows"
     explicit = args.data_dir or os.environ.get(DATA_ENV)
