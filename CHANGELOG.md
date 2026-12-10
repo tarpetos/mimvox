@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.10.5
 
 * **uv 0.13.13:** the installers and `setup.sh` / `setup.cmd` now carry uv 0.13.13 instead of 0.12.18, the last of an
   older line that still cut paths with spaces in some arguments.

@@ -1,5 +1,21 @@
 # Değişiklik günlüğü
 
+## 0.10.5
+
+* **uv 0.13.13:** Yükleyiciler ve `setup.sh` / `setup.cmd` artık 0.12.18 yerine uv 0.13.13 içeriyor; 0.12.18, bazı
+  argümanlarda boşluk içeren yolları hâlâ kesen eski bir serinin son sürümüydü.
+* **Windows'ta kurulum konumu:** Yolu Windows için fazla uzun olan bir veri klasörü (uzun yollar kapalıyken 80
+  karakterden fazla), kurulumun yarıda başarısız olması yerine artık hemen açık bir cümleyle reddediliyor; yapıştırılan
+  konumun etrafındaki tırnaklar atılıyor ve uygulama motorunu yolunda `;` olan bir klasörden de başlatıyor.
+* **Uzun kitaplar artık belleği tüketmiyor:** Duyulmayan filigran, işaretlediği her konuşma parçası için yaklaşık 20 MB
+  bellek tutuyordu; bu yüzden uzun bir kitap birkaç saat içinde bilgisayarın tüm belleğini doldurabiliyordu ve
+  Windows'ta masaüstü yanıt vermez hâle gelebiliyordu. Filigran artık kitap ne kadar uzun olursa olsun 1 GB'ın altında
+  kalıyor.
+* **Windows'taki bellek koruması yalnızca Windows'un gerçekten büyütebileceği disk belleği dosyasını sayıyor:**
+  Windows'un yönettiği bir disk belleği dosyasının RAM'in üç katına çıkabileceğini varsayıyordu, ancak Windows onu
+  diskinin sekizde birinde durduruyor; bu yüzden koruma, Mimvox'un bilgisayarda olandan fazla bellek kullanmasına izin
+  verebiliyordu.
+
 ## 0.10.4
 
 * **Kurulum Windows'ta yeniden çalışıyor:** 0.10.2 ve 0.10.3'te yüklü uygulama Windows'ta konuşma motorunu ve ses

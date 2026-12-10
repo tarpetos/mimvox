@@ -1,5 +1,20 @@
 # Lista zmian
 
+## 0.10.5
+
+* **uv 0.13.13:** instalatory oraz `setup.sh` / `setup.cmd` zawierają teraz uv 0.13.13 zamiast 0.12.18, ostatniej wersji
+  starszej linii, która w niektórych argumentach wciąż ucinała ścieżki ze spacjami.
+* **Miejsce instalacji w Windows:** folder danych, którego ścieżka jest za długa dla Windows (ponad 80 znaków przy
+  wyłączonych długich ścieżkach), jest od razu odrzucany z jasnym wyjaśnieniem, zamiast przerywać instalację w połowie;
+  cudzysłowy wokół wklejonej lokalizacji są usuwane, a aplikacja uruchamia silnik także z folderu, którego ścieżka
+  zawiera `;`.
+* **Długie książki nie zajmują już całej pamięci:** niesłyszalny znak wodny zatrzymywał około 20 MB pamięci na każdy
+  oznaczony fragment mowy, więc długa książka mogła w kilka godzin zapełnić całą pamięć komputera; w Windows pulpit mógł
+  przestać odpowiadać. Teraz znak wodny zajmuje mniej niż 1 GB, niezależnie od długości książki.
+* **Ochrona pamięci w Windows liczy tylko plik stronicowania, który Windows naprawdę może powiększyć:** zakładała, że
+  plik stronicowania zarządzany przez Windows może urosnąć do trzykrotności RAM, ale Windows zatrzymuje go na jednej
+  ósmej dysku, więc ochrona mogła pozwolić Mimvox użyć więcej pamięci, niż miał komputer.
+
 ## 0.10.4
 
 * **Instalacja znów działa w systemie Windows:** w wersjach 0.10.2 i 0.10.3 zainstalowana aplikacja nie mogła

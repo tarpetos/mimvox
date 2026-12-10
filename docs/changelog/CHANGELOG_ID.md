@@ -1,5 +1,21 @@
 # Catatan perubahan
 
+## 0.10.5
+
+* **uv 0.13.13:** penginstal serta `setup.sh` / `setup.cmd` kini membawa uv 0.13.13, bukan 0.12.18, versi terakhir dari
+  seri lama yang masih memotong jalur berspasi di beberapa argumen.
+* **Lokasi instalasi di Windows:** folder data yang jalurnya terlalu panjang untuk Windows (lebih dari 80 karakter,
+  dengan jalur panjang dimatikan) kini langsung ditolak dengan kalimat yang jelas, alih-alih penyiapan gagal di tengah
+  jalan; tanda kutip di sekitar lokasi yang ditempel dibuang, dan aplikasi juga menjalankan mesinnya dari folder yang
+  jalurnya memuat `;`.
+* **Buku panjang tidak lagi menghabiskan memori:** tanda air yang tak terdengar menahan sekitar 20 MB memori untuk
+  setiap potongan ucapan yang ditandainya, sehingga buku panjang bisa memenuhi seluruh memori komputer dalam beberapa
+  jam; di Windows desktop bisa berhenti merespons. Kini tanda air tetap di bawah 1 GB, sepanjang apa pun bukunya.
+* **Pelindung memori di Windows hanya menghitung file paging yang benar-benar bisa diperbesar Windows:** pelindung itu
+  mengira file paging yang dikelola Windows bisa mencapai tiga kali RAM, padahal Windows menghentikannya pada
+  seperdelapan disknya, sehingga pelindung bisa membiarkan Mimvox memakai lebih banyak memori daripada yang dimiliki
+  komputer.
+
 ## 0.10.4
 
 * **Penyiapan kembali berjalan di Windows:** di 0.10.2 dan 0.10.3 aplikasi yang terpasang tidak bisa memasang mesin

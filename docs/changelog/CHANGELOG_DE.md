@@ -1,5 +1,21 @@
 # Änderungsprotokoll
 
+## 0.10.5
+
+* **uv 0.13.13:** Die Installationsprogramme und `setup.sh` / `setup.cmd` bringen jetzt uv 0.13.13 statt 0.12.18 mit,
+  der letzten Version einer älteren Reihe, die Pfade mit Leerzeichen in manchen Argumenten noch abschnitt.
+* **Installationsort unter Windows:** Ein Datenordner, dessen Pfad für Windows zu lang ist (über 80 Zeichen bei
+  ausgeschalteten langen Pfaden), wird jetzt sofort mit einem verständlichen Satz abgelehnt, statt dass die Einrichtung
+  auf halbem Weg scheitert; Anführungszeichen um einen eingefügten Ort werden entfernt, und die App startet ihre Engine
+  auch aus einem Ordner mit `;` im Pfad.
+* **Lange Bücher verbrauchen nicht mehr den ganzen Speicher:** Das unhörbare Wasserzeichen behielt für jedes markierte
+  Sprachstück etwa 20 MB Speicher, sodass ein langes Buch nach einigen Stunden den ganzen Speicher des Computers füllen
+  konnte; unter Windows konnte der Desktop nicht mehr reagieren. Jetzt bleibt das Wasserzeichen unter 1 GB, egal wie
+  lang das Buch ist.
+* **Der Speicherschutz unter Windows zählt nur die Auslagerungsdatei, die Windows wirklich vergrößern kann:** Er nahm
+  an, eine von Windows verwaltete Auslagerungsdatei könne auf das Dreifache des RAM wachsen, doch Windows begrenzt sie
+  auf ein Achtel ihres Laufwerks, sodass der Schutz Mimvox mehr Speicher nutzen lassen konnte, als der Computer hatte.
+
 ## 0.10.4
 
 * **Die Installation funktioniert unter Windows wieder:** In 0.10.2 und 0.10.3 konnte die installierte App unter Windows
