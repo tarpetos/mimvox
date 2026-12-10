@@ -2350,11 +2350,12 @@ pub fn make_rate(s: &AppState, job: Job) -> Option<super::speed::Rate> {
 fn long_to_make(s: &AppState, make: Option<super::speed::Rate>, audio: f32) -> bool {
     match make {
         Some(rate) => rate.typical() * audio > super::waitlist::LONG_JOB_S,
-        // With no speed yet: on Apple chips and the processor every model but HolosTTS reads slower than real time.
+        // No speed yet: every model but HolosTTS reads slower than real time on Apple chips and the processor and
+        // takes at least a tenth of the audio's length on a graphics card (RTF 0.1-0.3 on an RTX 4070).
+        None if model_id(s, &book_language(s)) == "holos" => false,
         None => {
-            audio > super::waitlist::LONG_JOB_S
-                && matches!(super::onboarding::backend(s), Some("mps" | "cpu"))
-                && model_id(s, &book_language(s)) != "holos"
+            let floor = if matches!(super::onboarding::backend(s), Some("mps" | "cpu")) { 1.0 } else { 0.1 };
+            floor * audio > super::waitlist::LONG_JOB_S
         }
     }
 }
@@ -3891,7 +3892,7 @@ mod draft_tests {
     }
 
     #[test]
-    fn a_long_book_on_a_mac_offers_the_waitlist_before_any_speed_is_known() {
+    fn a_long_book_offers_the_waitlist_before_any_speed_is_known() {
         let mut s = AppState::default();
         let on = |backend: &str| super::super::onboarding::DeviceInfo {
             backend: Some(backend.into()),
@@ -3904,7 +3905,8 @@ mod draft_tests {
         assert!(long_to_make(&s, None, 5.0 * 3600.0));
         assert!(!long_to_make(&s, None, 10.0 * 60.0));
         s.onboarding.device = Some(on("cuda"));
-        assert!(!long_to_make(&s, None, 5.0 * 3600.0));
+        assert!(long_to_make(&s, None, 5.5 * 3600.0));
+        assert!(!long_to_make(&s, None, 2.0 * 3600.0));
         assert!(long_to_make(&s, Some(crate::ui::speed::Rate::Measured(0.15)), 5.0 * 3600.0));
     }
 
