@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from .. import aio, components, config, marks, media, reflang
+from .. import aio, components, config, gpu_fallback, marks, media, reflang, worker_kit
 from .. import audio_util as au
 from ..i18n import t
 from ..registry import EngineError
@@ -48,6 +48,7 @@ class WorkerBackend(TtsBackend):
         self._status = "missing"
         self._loaded = False
         self._cpu = False
+        self._client_device = ""
         self.last_load: dict[str, Any] = {}
 
     def python(self, runtime: dict[str, Any]) -> Path | None:
@@ -84,10 +85,9 @@ class WorkerBackend(TtsBackend):
         return self._status in ("idle", "ready")
 
     def _device(self) -> str:
-        if self._cpu:
+        if self._cpu or gpu_fallback.on_cpu(gpu_fallback.SPEECH):
             return "cpu"
-        device = config.backend(self._runtime)
-        return device if device in ("cuda", "mps", "cpu") else "cuda"
+        return config.torch_device(self._runtime)
 
     def _ensure_client(self) -> WorkerClient:
         if self._client is None:
@@ -109,6 +109,7 @@ class WorkerBackend(TtsBackend):
             )
             self._client = WorkerClient(self.name, argv, env, start_timeout=240.0)
             self._client.on_release.append(self._unloaded)
+            self._client_device = argv[-1]
         return self._client
 
     def _unloaded(self) -> None:
@@ -144,7 +145,9 @@ class WorkerBackend(TtsBackend):
             try:
                 return await client.call(op, params, **limits)
             except WorkerError as exc:
-                if exc.code != "no_vram" or self._device() != "cuda":
+                if gpu_fallback.speech_failed(self._client_device, exc):
+                    gpu_fallback.fall_back(gpu_fallback.SPEECH, f"{self.label} {op}: {exc.english}")
+                elif exc.code != "no_vram" or self._device() not in worker_kit.GPUS:
                     raise
                 return await self._on_cpu(op, params)
         except WorkerCancelled as exc:
@@ -216,7 +219,7 @@ class WorkerBackend(TtsBackend):
             return await super().design(text, lang, description, out_path)
         lang = (lang or "").lower()
         self._check_ready(lang)
-        if not self._loaded and self._device() == "cuda":
+        if not self._loaded and self._device() in worker_kit.GPUS:
             # Loading beside OmniVoice, HolosTTS and RVC ran out of VRAM twice before it freed them (37 s on 12 GB).
             await stop_idle(self._ensure_client())
         await self._ensure_loaded()

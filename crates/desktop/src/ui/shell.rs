@@ -526,12 +526,17 @@ pub fn on_engine_msg(s: &mut AppState, client: u64, m: EngineMsg) {
     super::history::on_engine(s, &m);
 }
 
+/// A graphics card with memory of its own: NVIDIA (`cuda`), AMD (`rocm`) or Intel (`xpu`).
+pub fn is_gpu(backend: &str) -> bool {
+    ["cuda", "rocm", "xpu"].iter().any(|b| backend.eq_ignore_ascii_case(b))
+}
+
 pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
     match msg {
         EngineMsg::Ready(hello) => {
             send_language(s);
             let device = (!hello.device.name.is_empty()).then(|| hello.device.name.clone());
-            s.shell.gpu = hello.device.backend.eq_ignore_ascii_case("cuda");
+            s.shell.gpu = is_gpu(&hello.device.backend);
             s.shell.engine = EngineStatus::Ready {
                 device,
                 tts: Some(hello.models.tts.as_str().to_owned()),
@@ -710,6 +715,9 @@ pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
         body = body.child(b);
     }
     if let Some(b) = engine_banner(s, p) {
+        body = body.child(b);
+    }
+    if let Some(b) = super::onboarding::gpu_fallback_banner(s, p) {
         body = body.child(b);
     }
     let fade = rune::Transition::opacity().springs(rune::SpringPair::new(motion::SCREEN, motion::SCREEN_EXIT));
@@ -1546,4 +1554,19 @@ fn engine_banner(s: &AppState, p: Palette) -> Option<El> {
             Button::new("Retry").small().icon(&icons::REFRESH).key("banner-retry").on_press(restart_engine).build(p),
         );
     Some(el().w_full().px(16.0).child(glass_card(p).w_full().child(row_)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_gpu;
+
+    #[test]
+    fn nvidia_amd_and_intel_cards_count_as_a_gpu_but_apple_and_the_cpu_do_not() {
+        for backend in ["cuda", "rocm", "xpu", "CUDA"] {
+            assert!(is_gpu(backend), "{backend}");
+        }
+        for backend in ["mps", "cpu", ""] {
+            assert!(!is_gpu(backend), "{backend}");
+        }
+    }
 }

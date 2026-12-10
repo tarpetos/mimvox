@@ -1,6 +1,6 @@
 """HolosTTS worker: Ukrainian speech with exact word stress. Standalone: imports nothing from ``mimvox_engine``.
 
-    python -I holos_worker.py --model-dir <data>/runtime/models/holos [--device cuda|cpu|mps]
+    python -I holos_worker.py --model-dir <data>/runtime/models/holos [--device cuda|xpu|cpu|mps]
 
 Ops (wire format: ``worker_kit.py``):
   load     {}                                -> {"load_s","device","vram_gb"}
@@ -75,19 +75,15 @@ def _log(msg):
 
 
 def _vram_gb():
-    if torch.cuda.is_available():
-        free, total = torch.cuda.mem_get_info()
+    api = kit.accel(torch)
+    if api is not None:
+        free, total = api.mem_get_info()
         return round((total - free) / 2**30, 2)
     return 0.0
 
 
 def _device():
-    want = args.device
-    if want == "cuda" and not torch.cuda.is_available():
-        want = "cpu"
-    if want == "mps" and not (getattr(torch.backends, "mps", None) and torch.backends.mps.is_available()):
-        want = "cpu"
-    return want
+    return kit.pick_device(torch, args.device)
 
 
 def op_load(_req=None):
@@ -116,8 +112,7 @@ def op_release(_req=None):
     import gc
 
     gc.collect()
-    if torch.cuda.is_available():
-        torch.cuda.empty_cache()
+    kit.gpu_release_cache()
     return {}
 
 

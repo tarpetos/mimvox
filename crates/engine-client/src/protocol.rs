@@ -137,15 +137,19 @@ pub enum TrainStage {
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Device {
+    /// `cuda` (NVIDIA), `rocm` (AMD), `xpu` (Intel), `mps` (Apple silicon) or `cpu`.
     #[serde(default)]
     pub backend: String,
     #[serde(default)]
     pub name: String,
     #[serde(default, deserialize_with = "de::f32_or_zero")]
     pub vram_gb: f32,
-    /// `nvidia` or `amd` for the `cuda` backend, else empty.
+    /// `nvidia`, `amd`, `intel` or `apple`; empty on the CPU.
     #[serde(default)]
     pub vendor: String,
+    /// Parts on the processor although an Intel GPU was found: `all`, `speech`, `voice_training`.
+    #[serde(default)]
+    pub cpu_fallback: Vec<String>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]

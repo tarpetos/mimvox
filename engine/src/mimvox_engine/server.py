@@ -20,7 +20,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, BinaryIO
 
-from . import __version__, aio, config, i18n, media, memguard, paths, textlang
+from . import __version__, aio, config, gpu_fallback, i18n, media, memguard, paths, textlang, workerproc
 from .i18n import t
 from .registry import EngineError, failure, handlers, method, methods
 
@@ -231,9 +231,12 @@ def _device_info(runtime: dict[str, Any]) -> dict[str, Any]:
     info: dict[str, Any] = {"backend": backend, "name": backend.upper(), "vram_gb": 0.0}
     if vendor:
         info["vendor"] = vendor
-    if backend == "cuda" and vendor == "amd":
+    if backend in ("rocm", "xpu"):
         device = runtime.get("device", {})
-        info.update(name=str(device.get("name") or "AMD GPU"), vram_gb=round(float(device.get("vram_gb", 0.0)), 1))
+        info.update(
+            name=str(device.get("name") or ("AMD GPU" if backend == "rocm" else "Intel GPU")),
+            vram_gb=round(float(device.get("vram_gb", 0.0)), 1),
+        )
     elif backend == "cuda":
         try:
             out = (
@@ -251,7 +254,7 @@ def _device_info(runtime: dict[str, Any]) -> dict[str, Any]:
             )
             name, mem = [p.strip() for p in out.split(",")]
             info.update(name=name, vram_gb=round(float(mem) / 1024.0, 1))
-            # Setup writes vram_gb only for AMD; the models' fit rules read it from the runtime.
+            # Setup before 0.11.0 wrote vram_gb only for AMD; the models' fit rules read it from the runtime.
             runtime.setdefault("device", {}).setdefault("vram_gb", info["vram_gb"])
         except Exception:
             info["name"] = "NVIDIA GPU"
@@ -340,7 +343,7 @@ def hello_info(ctx: Server) -> dict[str, Any]:
     off = [c for c in found if components.off(c)]
     return {
         "version": __version__,
-        "device": ctx.device,
+        "device": {**ctx.device, "cpu_fallback": gpu_fallback.parts()},
         "models": _models(),
         "languages": speech_languages(),
         "translators": _translators(ctx),
@@ -402,8 +405,10 @@ def _prepare_data_dir(data: config.DataDir) -> None:
 async def serve(runtime_path: str, data_dir: str, out: BinaryIO, inp: BinaryIO) -> int:
     runtime = config.load_runtime(runtime_path)
     config.skip_miopen_timing(runtime)
+    workerproc.NVIDIA = config.backend(runtime) == "cuda"
     data = config.DataDir(await aio.run_io(Path(data_dir).absolute))
     server = Server(out, runtime, data.root)
+    gpu_fallback.configure(runtime, server.emit)
     await aio.run_io(_prepare_data_dir, data)
     from . import components
 

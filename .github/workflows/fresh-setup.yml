@@ -22,9 +22,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: Linux, os: ubuntu-latest }
-          - { name: Windows, os: windows-latest }
-          - { name: macOS, os: macos-latest }
+          - { name: Linux, os: ubuntu-latest, backend: cpu }
+          - { name: Windows, os: windows-latest, backend: cpu }
+          - { name: macOS, os: macos-latest, backend: cpu }
+          - { name: Windows XPU, os: windows-latest, backend: xpu }
+          - { name: Linux XPU, os: ubuntu-latest, backend: xpu }
     defaults:
       run:
         shell: bash
@@ -54,7 +56,8 @@ jobs:
           esac
           script=tools/setup/setup.py
           if [[ $RUNNER_OS == Windows ]]; then script="\\\\?\\$(cygpath -w "$PWD")\\tools\\setup\\setup.py"; fi
-          uv run --no-project --python 3.12 python "$script" --data-dir "$RUNNER_TEMP/data dir" --cpu --yes \
+          uv run --no-project --python 3.12 python "$script" --data-dir "$RUNNER_TEMP/data dir" --yes \
+            --backend ${{ matrix.backend }} \
             --skip-toolchain --skip-models --force \
             --components speech,omnivoice,training,translation,native_accent,music_removal,ukrainian,voxcpm,chatterbox,cast
           if [[ ! -f "$location" ]]; then echo "::error::setup wrote no $location"; exit 1; fi
@@ -67,11 +70,15 @@ jobs:
           pins() {
             tr -d '\r' | grep -E '^[A-Za-z0-9][^ ]*==' | sed -E 's/\+[^;[:space:]]*$//' \
               | awk -F'==' '{ n = tolower($1); gsub(/[-_.]+/, "-", n); print n "==" $2 }' \
-              | grep -vE '^(nvidia-|cuda-|triton==|pytorch-triton==)' | sort -u
+              | grep -vE '^(nvidia-|cuda-|triton==|pytorch-triton==|intel-|dpcpp-|impi-|mkl==|oneccl|onemkl-|pyelftools==|tbb==|tcmlib==|triton-xpu==|umf==)' | sort -u
           }
           status=0
           check() {
-            local py="$runtime/$1/.venv/$python" unlocked
+            local py="$runtime/$1/.venv/$python" unlocked build=${{ matrix.backend }}
+            if [[ "$RUNNER_OS" != macOS ]] && ! "$py" -c "import sys, torch; sys.exit('+$build' not in torch.__version__)"; then
+              echo "::error::$1 does not have the $build build of torch"
+              status=1
+            fi
             unlocked=$(comm -23 <(uv pip freeze --python "$py" | pins) <(pins < "tools/setup/locks/$1.txt"))
             if [[ -n "$unlocked" ]]; then
               echo "::error::$1 has packages that are not in tools/setup/locks/$1.txt:"

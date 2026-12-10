@@ -40,30 +40,69 @@ NO_COMMIT = (
 )
 
 
-def _cuda_torch(start=False):
+GPUS = ("cuda", "xpu")  # torch devices with memory of their own; ROCm builds use "cuda"
+
+
+def torch_device(backend):
+    """The torch device of a runtime.toml backend (a torch device name gives itself)."""
+    name = str(backend or "").lower()
+    if name in ("cuda", "rocm"):
+        return "cuda"
+    return name if name in ("xpu", "mps") else "cpu"
+
+
+def accel(torch):
+    """``torch.cuda`` (NVIDIA and ROCm builds) or ``torch.xpu`` (Intel), whichever has a device, else None."""
+    for name in GPUS:
+        api = getattr(torch, name, None)
+        try:
+            if api is not None and api.is_available():
+                return api
+        except Exception:
+            pass
+    return None
+
+
+def gpu_device(torch):
+    """The torch device of :func:`accel`: ``"cuda"``, ``"xpu"`` or None."""
+    api = accel(torch)
+    if api is None:
+        return None
+    return "xpu" if api is getattr(torch, "xpu", None) else "cuda"
+
+
+def pick_device(torch, want):
+    """``want`` (a backend or a torch device) when this torch can use it, else ``"cpu"``."""
+    dev = torch_device(want)
+    if dev == "mps":
+        mps = getattr(torch.backends, "mps", None)
+        return dev if mps is not None and mps.is_available() else "cpu"
+    return dev if dev in GPUS and gpu_device(torch) == dev else "cpu"
+
+
+def _gpu_api(start=False):
     torch = sys.modules.get("torch")
     if torch is None:
         return None
     try:
-        if not torch.cuda.is_available():
-            return None
-        if not start and not torch.cuda.is_initialized():
+        api = accel(torch)
+        if api is None or (not start and not api.is_initialized()):
             return None
     except Exception:
         return None
-    return torch
+    return api
 
 
 def gpu_fence(start=False):
     """Call it with ``start=True`` right before a model is first loaded onto the GPU. Returns the cap in GB."""
-    torch = _cuda_torch(start)
-    if torch is None:
+    api = _gpu_api(start)
+    if api is None:
         return None
     try:
-        free, total = torch.cuda.mem_get_info()
-        held = torch.cuda.memory_reserved()
+        free, total = api.mem_get_info()
+        held = api.memory_reserved()
         allow = held + free
-        torch.cuda.set_per_process_memory_fraction(max(0.01, min(1.0, allow / total)))
+        api.set_per_process_memory_fraction(max(0.01, min(1.0, allow / total)))
         return allow / 2**30
     except Exception:
         return None
@@ -84,20 +123,86 @@ def is_vram_error(exc):
         m in text
         for m in (
             "CUDA out of memory",
+            "HIP out of memory",
+            "XPU out of memory",
             "CUBLAS_STATUS_ALLOC_FAILED",
             "cudaErrorMemoryAllocation",
             "MPS backend out of memory",
+            "OUT_OF_DEVICE_MEMORY",
         )
     )
+
+
+DEVICE_ERRORS = (
+    "xpu",
+    "sycl",
+    "level zero",
+    "level_zero",
+    "ze_result",
+    "ur_result",
+    "pi_error",
+    "native api",
+    "onednn",
+    "dnnl",
+    "fp64",
+    "device lost",
+)
+
+
+def is_device_error(exc):
+    """An Intel GPU (XPU) failing at something, not running out of memory: the processor can do it instead."""
+    return not is_vram_error(exc) and any(m in str(exc).lower() for m in DEVICE_ERRORS)
+
+
+PROBE_TOLERANCE = 1e-2
+
+
+def _probe_ops(torch, device):
+    """Small versions of what RVC runs, on ``device``; the results and gradients come back on the CPU."""
+    torch.manual_seed(0)
+    conv1 = torch.nn.Conv1d(4, 4, 3, padding=1)
+    conv2 = torch.nn.Conv2d(2, 2, 3, padding=1)
+    gru = torch.nn.GRU(8, 8, batch_first=True, bidirectional=True)
+    x1, x2, x3, wave = torch.randn(1, 4, 64), torch.randn(1, 2, 16, 16), torch.randn(1, 10, 8), torch.randn(2048)
+    window = torch.hann_window(256)
+    layers = [m.to(device) for m in (conv1, conv2, gru)]
+    out1 = layers[0](x1.to(device))
+    out2 = layers[1](x2.to(device))
+    out3, _ = layers[2](x3.to(device))
+    spec = torch.stft(wave.to(device), 256, hop_length=64, window=window.to(device), return_complex=True).abs()
+    (out1.square().mean() + out2.square().mean() + out3.square().mean() + spec.mean()).backward()
+    grads = [p.grad for m in layers for p in m.parameters()]
+    found = [("conv1d", out1), ("conv2d", out2), ("gru", out3), ("stft", spec)]
+    found += [(f"gradient {i}", g) for i, g in enumerate(grads)]
+    return [(name, t.detach().cpu()) for name, t in found]
+
+
+def probe_device(torch, device, ops=_probe_ops):
+    """None when ``device`` gives the processor's results on :func:`_probe_ops`, else what went wrong."""
+    try:
+        want = ops(torch, "cpu")
+        got = ops(torch, device)
+        if [n for n, _ in want] != [n for n, _ in got]:
+            return "the probe returned other results"
+        for (name, a), (_, b) in zip(want, got):
+            if tuple(a.shape) != tuple(b.shape):
+                return f"{name}: shape {tuple(b.shape)} instead of {tuple(a.shape)}"
+            if not bool(torch.isfinite(b).all()):
+                return f"{name}: not a finite number"
+            if not bool(torch.allclose(a, b, rtol=PROBE_TOLERANCE, atol=PROBE_TOLERANCE)):
+                return f"{name}: differs from the processor's result"
+    except Exception as exc:
+        return f"{type(exc).__name__}: {exc}"
+    return None
 
 
 def gpu_release_cache():
     """Under WDDM cached GPU blocks still count against the system commit limit (measured: a freed 2 GB block still
     committed 2 GB)."""
-    torch = _cuda_torch()
-    if torch is not None:
+    api = _gpu_api()
+    if api is not None:
         with contextlib.suppress(Exception):
-            torch.cuda.empty_cache()
+            api.empty_cache()
 
 
 # Loading a model leaves pages in the working set that are not used again (measured: the RVC worker holds 2.0 GB after

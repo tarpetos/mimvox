@@ -8,8 +8,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from . import worker_kit
 from .registry import EngineError
 
+GPU_BACKENDS = ("cuda", "rocm", "xpu")
 MIOPEN_FIND_MODE = "MIOPEN_FIND_MODE"
 MIOPEN_FIND_WITHOUT_TIMING = "FAST"
 
@@ -44,16 +46,33 @@ def rvc_python(runtime: dict[str, Any]) -> Path | None:
 
 
 def backend(runtime: dict[str, Any]) -> str:
-    return str(runtime.get("device", {}).get("backend", "cuda")).lower()
+    """``cuda``, ``rocm``, ``xpu``, ``mps`` or ``cpu``; setup before 0.11.0 wrote AMD as ``cuda`` + vendor ``amd``."""
+    name = str(runtime.get("device", {}).get("backend", "cuda")).lower()
+    return "rocm" if name == "cuda" and vendor(runtime) == "amd" else name
 
 
 def vendor(runtime: dict[str, Any]) -> str:
-    """ROCm torch also uses the ``cuda`` backend: this tells ``nvidia`` from ``amd`` (else ``""``)."""
+    """``nvidia``, ``amd``, ``intel``, ``apple`` or ``""``."""
     return str(runtime.get("device", {}).get("vendor", "")).lower()
 
 
+def cpu_fallback(runtime: dict[str, Any]) -> list[str]:
+    """``[device] cpu_fallback``: what setup put on the CPU although it found an Intel GPU."""
+    parts = runtime.get("device", {}).get("cpu_fallback", [])
+    return [str(p) for p in parts] if isinstance(parts, list) else []
+
+
+def gpu(runtime: dict[str, Any]) -> bool:
+    """A graphics card with memory of its own: not Apple silicon, whose GPU shares the RAM."""
+    return backend(runtime) in GPU_BACKENDS
+
+
+def torch_device(runtime: dict[str, Any]) -> str:
+    return worker_kit.torch_device(backend(runtime))
+
+
 def skip_miopen_timing(runtime: dict[str, Any], environ: MutableMapping[str, str] = os.environ) -> None:
-    if backend(runtime) == "cuda" and vendor(runtime) == "amd":
+    if backend(runtime) == "rocm":
         environ.setdefault(MIOPEN_FIND_MODE, MIOPEN_FIND_WITHOUT_TIMING)
 
 
