@@ -29,16 +29,23 @@ Opening a pull request means you agree to these terms.
 - A change that makes setup install something new the app or engine depends on (a Python package, a model, the Applio
   commit) also bumps `tools/setup/runtime_version.txt`: installed apps that update to it then ask the user to run setup
   again.
-- A path that the user typed, or that goes to another program (uv, git, Python, a file URI, a variable such as
-  `PYTHONPATH`), or that comes from the environment or a command line, goes through
-  `engine/src/mimvox_engine/pathrules.py` in Python (setup loads that same file) and `crates/paths` in Rust. Each
-  function there returns the form its consumer takes or a refusal with a stable key. Both follow
-  `engine/tests/path_cases.json`: its cases, and a seeded set of generated inputs whose answers both must give.
+- Every path goes through `engine/src/mimvox_engine/pathrules.py` in Python (setup loads that same file) and
+  `crates/paths` in Rust: one the user typed (`clean`: spaces and one pair of quotes around it are dropped, `~` is
+  the user's folder), one from a variable, a command line, a request or a file (`exact`, `given`, `from_env`: taken
+  as it is written, nothing dropped), and one that goes to another program (uv, git, Python, a file URI, a variable
+  such as `PYTHONPATH`). Each function there returns the form its consumer takes or a refusal with a stable key.
+  A refusal stops what asked for the path and is said in a plain sentence: no other folder, tool or default is used
+  in its place. Both languages follow `engine/tests/path_cases.json`: its cases, the rows both run on a real disk
+  (links, `..`, a working folder that is gone), and a seeded set of generated inputs whose answers both must give.
   Property tests (`engine/tests/test_path_properties.py`, `crates/paths/tests/properties.rs`) hold every function to
-  its guarantees on arbitrary text. A test refuses `as_uri()`, `os.pathsep`, `resolve()`, `expanduser()` and `\\?\`
-  handling elsewhere in `tools` and `engine/src`, and Clippy refuses `canonicalize`, `std::path::absolute`,
-  `split_paths` and `join_paths` outside `crates/paths`. A rule changed in one language is changed in the other, and
-  the `digests` of the cases file are replaced by the ones the failing Python test then prints.
+  its guarantees on arbitrary text and compare it with outside judges (`ntpath.isreserved`, `os.path.realpath`,
+  `std::env::split_paths`, `std::fs::canonicalize`). A test reads the syntax tree of `tools`, `engine/src` and
+  `scripts` and refuses `resolve()`, `absolute()`, `cwd()`, `expanduser()`, `home()`, `as_uri()`, `readlink()`, the
+  `os.path` forms of these, `os.pathsep`, a list variable put together by hand and a `file:` or `\\?\` text
+  elsewhere; Clippy refuses `canonicalize`, `std::path::absolute`, `split_paths`, `join_paths`, `current_dir` and
+  `read_link` outside `crates/paths`. Each exception carries its reason in one line. A rule changed in one language
+  is changed in the other, and the `digests` of the cases file are replaced by the ones the failing Python test then
+  prints.
 - The app must stay usable for its purpose only: cloning your own voice, or a voice you have explicit permission for
   (see [DISCLAIMER.md](DISCLAIMER.md)).
 
