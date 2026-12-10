@@ -3251,7 +3251,7 @@ def choose_data_dir(args: argparse.Namespace, plat: str) -> Path:
 
 
 def long_paths_enabled() -> bool:
-    import winreg  # noqa: PLC0415
+    import winreg
 
     try:
         with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\FileSystem") as key:
