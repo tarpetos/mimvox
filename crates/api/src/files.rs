@@ -279,7 +279,8 @@ mod tests {
         #[cfg(windows)]
         {
             assert_eq!(p(r"C:\data\outputs\..\secret"), Some(PathBuf::from(r"C:\data\secret")));
-            assert_eq!(p(r"\\?\C:\data\outputs\..\a.wav"), Some(PathBuf::from(r"C:\data\a.wav")));
+            assert_eq!(p(r"\\?\C:\data\outputs\a.wav"), Some(PathBuf::from(r"C:\data\outputs\a.wav")));
+            assert_eq!(p(r"\\?\C:\data\outputs\..\a.wav"), None);
             assert!(!p(r"\\?\UNC\host\share\a.wav").unwrap().starts_with(r"C:\data\outputs"));
             assert_eq!(p(r"\\?\GLOBALROOT\Device\x"), None);
             assert_eq!(p(r"\\.\pipe\x"), None);
