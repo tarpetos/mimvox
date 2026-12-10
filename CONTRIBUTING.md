@@ -54,8 +54,16 @@ only after Fresh setup is green on its last commit; to run it again, push an emp
 (`git commit --allow-empty -m "chore(release): run fresh setup again"`). On another branch, start it by hand with
 `gh workflow run fresh-setup.yml --ref <branch>` once the workflow is on `master`.
 
-At release, the version's section of `CHANGELOG.md` is also translated into each `docs/changelog/CHANGELOG_<XX>.md`
-(the suffixes of `docs/readme`), where the app reads its notes in the app's language.
+A pull request that adds lines under `## Unreleased` in `CHANGELOG.md` adds the same lines, translated, under
+`## Unreleased` in each `docs/changelog/CHANGELOG_<XX>.md` (the suffixes of `docs/readme`), where the app reads its
+notes in the app's language; a test checks that every file has as many entries there.
+
+A release is one command from `origin/master`: `cargo xtask release X.Y.Z`. It makes the branch
+`chore/release-X.Y.Z`, sets the version in every crate and `Packager.toml`, turns `## Unreleased` into `## X.Y.Z` in
+all changelogs, renders `docs/screenshots` and `docs/demo.gif` again when the app's screens changed since the last
+version (`--shots` or `--no-shots` to decide), and opens the pull request. Merge it when every check is green, then
+tag the merge commit `vX.Y.Z` and push the tag: that builds the installers and publishes the release.
+`cargo xtask shots` renders the screenshots alone.
 
 ## Comments
 

@@ -175,7 +175,9 @@ fn write_gif(frames: &[RgbImage], path: &Path) -> Result<()> {
     let mut encoder = gif::Encoder::new(file, w as u16, h as u16, &palette)?;
     encoder.set_repeat(gif::Repeat::Infinite)?;
     let mut put = |im: &RgbImage, delay: u16| -> Result<()> {
-        let indices: Vec<u8> = im.pixels().map(|p| quant.index_of(&[p[0], p[1], p[2], 255]) as u8).collect();
+        // Six bits a channel: 4.9 MB instead of 7 MB with no visible banding; five bits band the background (measured).
+        let indices: Vec<u8> =
+            im.pixels().map(|p| quant.index_of(&[p[0] & 0xFC, p[1] & 0xFC, p[2] & 0xFC, 255]) as u8).collect();
         let frame =
             gif::Frame { width: w as u16, height: h as u16, delay, buffer: indices.into(), ..Default::default() };
         encoder.write_frame(&frame)?;

@@ -30,12 +30,15 @@ enum Task {
         #[arg(long)]
         local: bool,
     },
+    /// Render the screenshots and demo.gif with the release build in target/release.
+    Shots,
 }
 
 fn main() -> Result<()> {
     let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize()?;
     match Cli::parse().task {
         Task::Release { version, shots, no_shots, local } => release(&repo, &version, shots, no_shots, local),
+        Task::Shots => shots::render(&repo),
     }
 }
 
