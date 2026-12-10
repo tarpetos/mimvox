@@ -48,7 +48,7 @@ Di mana Mimvox berjalan, dan dengan perangkat apa ia menghitung. Ucapan, pelatih
 di GPU bila ada GPU yang didukung; tanpa itu, semuanya berjalan di prosesor, yang tetap bisa dipakai tetapi beberapa
 kali lebih lambat (melatih satu suara memakan waktu berjam-jam).
 
-| Sistem | GPU NVIDIA | GPU AMD | GPU Intel | Hanya prosesor (Intel atau AMD) |
+| Sistem | GPU NVIDIA | GPU AMD | GPU Intel | CPU |
 | --- | --- | --- | --- | --- |
 | **Windows** x64 | **Ya** (CUDA) | Tidak (direncanakan untuk 0.11.0) | Tidak (direncanakan untuk 0.11.0) | Ya, lambat |
 | **Linux** x64 | **Ya** (CUDA) | **Ya** (ROCm) | Tidak (direncanakan untuk 0.11.0) | Ya, lambat |

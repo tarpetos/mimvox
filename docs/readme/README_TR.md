@@ -48,7 +48,7 @@ yardım eder.
 Mimvox nerede çalışır ve hesaplamayı neyle yapar. Konuşma, eğitim ve Düzenleme, desteklenen bir GPU varsa GPU'da çalışır;
 yoksa işlemcide çalışır; bu da işe yarar ama birkaç kat daha yavaştır (bir sesi eğitmek saatlerce sürer).
 
-| Sistem | NVIDIA GPU | AMD GPU | Intel GPU | Yalnızca işlemci (Intel veya AMD) |
+| Sistem | NVIDIA GPU | AMD GPU | Intel GPU | CPU |
 | --- | --- | --- | --- | --- |
 | **Windows** x64 | **Evet** (CUDA) | Hayır (0.11.0 için planlandı) | Hayır (0.11.0 için planlandı) | Evet, yavaş |
 | **Linux** x64 | **Evet** (CUDA) | **Evet** (ROCm) | Hayır (0.11.0 için planlandı) | Evet, yavaş |
