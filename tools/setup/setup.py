@@ -63,7 +63,10 @@ LOCKS = Path(__file__).with_name("locks")  # written by lock.py from a working r
 
 def constraint_args(path: Path) -> list[str]:
     # uv before 0.13 cuts a -c path at its first space; a file URI has none (astral-sh/uv#12639)
-    return ["-c", mimvox_paths.uri(path.absolute())]
+    try:
+        return ["-c", mimvox_paths.uri(mimvox_paths.given(path))]
+    except PathProblem as problem:
+        raise refused(problem) from problem
 
 
 def lock_args(env: str) -> list[str]:
@@ -533,24 +536,30 @@ class SetupError(RuntimeError):
         self.kind = kind
 
 
+WINDOWS = os.name == "nt"
+# What each refusal of the path rules means, said for this system only: the last four happen on Windows alone.
 PATH_PROBLEMS = {
     "path.empty": "no folder was given",
-    "path.not_absolute": "please give a full path (for example D:\\Voice or /data/voice)",
+    "path.not_absolute": "please give a full path (for example {})".format("D:\\Voice" if WINDOWS else "/data/voice"),
     "path.not_unicode": "the folder's path has characters that cannot be read",
-    "path.device": "please give the folder's usual path (for example D:\\Voice), not a device path",
-    "path.forbidden_char": 'a folder name cannot hold a control character or, on Windows, any of < > : " | ? *',
-    "path.reserved_name": "Windows keeps the names CON, PRN, AUX, NUL, COM1 to COM9 and LPT1 to LPT9 for itself",
-    "path.trailing_dot": "a folder name cannot end with a dot on Windows",
-    "path.trailing_space": "a folder name cannot end with a space on Windows",
+    "path.not_normal": "the folder's path cannot be followed: a link in it leads back to itself",
+    "path.forbidden_char": "a folder name cannot hold a control character"
+    + (' or any of < > : " | ? *' if WINDOWS else ""),
     "path.too_long": "the folder's path is too long",
-    "path.list_separator": "the folder's path holds the character that separates the folders of a list",
+    "path.list_separator": "the folder's path cannot hold the character {} : it separates the folders in the lists "
+    "the system keeps, so the programs in such a folder would not be found".format(";" if WINDOWS else ":"),
+    "path.device": "please give the folder's usual path (for example D:\\Voice), not a device path",
+    "path.reserved_name": "Windows keeps this name for itself, like CON, PRN, AUX, NUL, COM1 to COM9 and LPT1 to LPT9",
+    "path.trailing_dot": "a folder name cannot end with a dot",
+    "path.trailing_space": "a folder name cannot end with a space",
 }
 
 
-def refused(problem: PathProblem) -> SetupError:
+def refused(problem: PathProblem, source: str = "") -> SetupError:
+    """What setup stops with when the path rules refuse a path; ``source`` says where the path came from."""
     told = PATH_PROBLEMS[problem.key]
     shown = problem.path.encode(errors="backslashreplace").decode()
-    return SetupError(f"{told}: {shown}" if shown else told)
+    return SetupError((f"{source}: " if source else "") + (f"{told}: {shown}" if shown else told))
 
 
 def real(path: Path) -> Path:
@@ -567,11 +576,58 @@ def resolved(path: Path) -> Path:
         raise refused(problem) from problem
 
 
-def typed_folder(text: str, *, from_cwd: bool = False) -> Path:
-    """A folder the user named, as a full path; ``from_cwd`` takes a relative one from the working directory, as a
-    command line does."""
+def typed_folder(text: str) -> Path:
+    """A folder typed at a prompt, as a full path: the spaces and quotes around it are not part of it."""
     try:
-        return mimvox_paths.real(mimvox_paths.clean(text, base=Path.cwd() if from_cwd else None))
+        return mimvox_paths.real(mimvox_paths.clean(text))
+    except PathProblem as problem:
+        raise refused(problem) from problem
+
+
+def given_folder(text: str, source: str = "") -> Path:
+    """A folder of the command line or a variable, taken as it is written; one that is not full is taken from the
+    working directory."""
+    try:
+        return mimvox_paths.real(mimvox_paths.given(text))
+    except PathProblem as problem:
+        raise refused(problem, source) from problem
+
+
+def env_folder(name: str) -> Path | None:
+    """The folder the variable ``name`` holds, None when it holds nothing; one that cannot be used stops setup."""
+    try:
+        found = mimvox_paths.from_env(name)
+    except PathProblem as problem:
+        raise refused(problem, name) from problem
+    return Path(found) if found else None
+
+
+def own_folder() -> Path:
+    try:
+        return Path(mimvox_paths.clean("~"))
+    except PathProblem as problem:
+        raise refused(problem, "the user's own folder") from problem
+
+
+def same_folder(first: Path, second: Path) -> bool:
+    try:
+        return mimvox_paths.same(first, second)
+    except PathProblem as problem:
+        raise refused(problem) from problem
+
+
+def check_data_folder(folder: Path) -> None:
+    """Stops setup for a data folder whose programs could not be put on PATH."""
+    try:
+        mimvox_paths.check_separator(folder)
+    except PathProblem as problem:
+        raise refused(problem) from problem
+
+
+def put_on_path(folder: Path | str) -> None:
+    """Puts ``folder`` first on PATH of this process; what is there already stays as it is."""
+    try:
+        os.environ["PATH"] = mimvox_paths.env_list([folder], existing=os.environ.get("PATH", ""))
     except PathProblem as problem:
         raise refused(problem) from problem
 
@@ -818,12 +874,11 @@ def host_arch() -> str:
 
 def platform_data_dir(plat: str) -> Path:
     """On Windows the *local* app data: the runtime is up to 52 GB and the roaming profile can be synced."""
-    home = Path.home()
     if plat == "windows":
-        return Path(os.environ.get("LOCALAPPDATA") or home / "AppData" / "Local")
+        return env_folder("LOCALAPPDATA") or own_folder() / "AppData" / "Local"
     if plat == "macos":
-        return home / "Library" / "Application Support"
-    return Path(os.environ.get("XDG_DATA_HOME") or home / ".local" / "share")
+        return own_folder() / "Library" / "Application Support"
+    return env_folder("XDG_DATA_HOME") or own_folder() / ".local" / "share"
 
 
 def default_data_dir(plat: str) -> Path:
@@ -832,12 +887,11 @@ def default_data_dir(plat: str) -> Path:
 
 def config_dir(plat: str) -> Path:
     """Fixed per-user folder of the pointer file ``location.toml`` (the app looks here for a custom data dir)."""
-    home = Path.home()
     if plat == "windows":
-        return Path(os.environ.get("LOCALAPPDATA") or home / "AppData" / "Local") / APP_DIR_NAME
+        return (env_folder("LOCALAPPDATA") or own_folder() / "AppData" / "Local") / APP_DIR_NAME
     if plat == "macos":
-        return home / "Library" / "Application Support" / APP_DIR_NAME
-    return Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config") / APP_DIR_NAME
+        return own_folder() / "Library" / "Application Support" / APP_DIR_NAME
+    return (env_folder("XDG_CONFIG_HOME") or own_folder() / ".config") / APP_DIR_NAME
 
 
 def location_file(plat: str) -> Path:
@@ -845,16 +899,27 @@ def location_file(plat: str) -> Path:
 
 
 def read_location(plat: str) -> Path | None:
-    try:
-        import tomllib
+    """The data folder location.toml remembers, None when there is no such file. A file that is there and names no
+    usable folder stops setup: the default folder is not the one the user chose."""
+    import tomllib
 
-        value = tomllib.loads(location_file(plat).read_text(encoding="utf-8")).get("data_dir")
-    except (OSError, ValueError, ImportError):
-        return None
+    path = location_file(plat)
     try:
-        return Path(mimvox_paths.clean(value)) if isinstance(value, str) else None
-    except PathProblem:  # not a folder setup wrote there: as good as no pointer, which is what the app makes of it
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
         return None
+    except (OSError, ValueError) as error:
+        raise SetupError(f"{path} cannot be read ({error}): delete it, or pass --data-dir") from error
+    try:
+        value = tomllib.loads(text).get("data_dir")
+    except ValueError as error:
+        raise SetupError(f"{path} cannot be read ({error}): delete it, or pass --data-dir") from error
+    if not isinstance(value, str):
+        raise SetupError(f"{path} names no data folder: delete it, or pass --data-dir")
+    try:
+        return Path(mimvox_paths.exact(value))
+    except PathProblem as problem:
+        raise refused(problem, f"the data folder in {path}") from problem
 
 
 def previous_components(data_dir: Path) -> set[str] | None:
@@ -905,7 +970,7 @@ def volumes(plat: str) -> list[tuple[str, float]]:
     if plat == "windows":
         roots = [f"{c}:\\" for c in "CDEFGHIJKLMNOPQRSTUVWXYZ" if _drive_exists(f"{c}:\\")]
     else:
-        roots = ["/", str(Path.home())]
+        roots = ["/", str(own_folder())]
         for base in ("/mnt", "/media", "/run/media", "/Volumes"):
             try:
                 for entry in sorted(Path(base).iterdir()):
@@ -964,8 +1029,10 @@ def _is_junction(path: Path) -> bool:
 
 
 def _inside(child: Path, parent: Path) -> bool:
-    c, p = os.path.normcase(str(child)), os.path.normcase(str(parent)).rstrip("\\/")
-    return c == p or c.startswith(p + os.sep)
+    try:
+        return mimvox_paths.inside(child, parent)
+    except PathProblem as problem:
+        raise refused(problem) from problem
 
 
 def swap_venv(venv: Path, new: Path) -> None:
@@ -1595,7 +1662,9 @@ class Setup:
                 if not answer:
                     raise SystemExit("[setup] Cancelled.")
             try:
-                self.data_dir = typed_folder(answer)
+                chosen = typed_folder(answer)
+                check_data_folder(chosen)
+                self.data_dir = chosen
             except SetupError as error:
                 say(f"{error}.")
 
@@ -1626,7 +1695,7 @@ class Setup:
             self.run([*WINGET, "Git.Git"])
             for candidate in (r"C:\Program Files\Git\cmd", r"C:\Program Files (x86)\Git\cmd"):
                 if Path(candidate, "git.exe").exists():
-                    os.environ["PATH"] = mimvox_paths.env_list([candidate], existing=os.environ["PATH"])
+                    put_on_path(candidate)
         elif self.plat == "linux":
             self._linux_install()  # the package set holds git
         if not shutil.which("git"):
@@ -1794,10 +1863,9 @@ class Setup:
         found = shutil.which("cargo")
         if found:
             return found
-        candidate = Path.home() / ".cargo" / "bin" / ("cargo.exe" if self.plat == "windows" else "cargo")
+        candidate = own_folder() / ".cargo" / "bin" / ("cargo.exe" if self.plat == "windows" else "cargo")
         if candidate.exists():
-            with contextlib.suppress(PathProblem):  # a folder PATH cannot hold; cargo still runs by its full path
-                os.environ["PATH"] = mimvox_paths.env_list([candidate.parent], existing=os.environ["PATH"])
+            put_on_path(candidate.parent)
             return str(candidate)
         return None
 
@@ -2827,7 +2895,7 @@ class Setup:
     def write_location(self) -> None:
         """``location.toml`` names the data dir only when it is not the default one; a stale pointer is removed."""
         path = location_file(self.plat)
-        if self.data_dir == real(default_data_dir(self.plat)):
+        if same_folder(self.data_dir, default_data_dir(self.plat)):
             try:
                 path.unlink()
                 say(f"Removed {path} (the data directory is the default again).")
@@ -3052,7 +3120,7 @@ class Setup:
     def ready_lines(self) -> list[str]:
         binary = self.root / "target" / "release" / (BIN_NAME + (".exe" if self.plat == "windows" else ""))
         lines = ["Start the app with:"]
-        if self.data_dir != real(default_data_dir(self.plat)):
+        if not same_folder(self.data_dir, default_data_dir(self.plat)):
             lines.insert(0, f"The app finds the data directory {self.data_dir} through {location_file(self.plat)}.")
         app = self.root / "crates" / "desktop"
         if not (app / "Cargo.toml").is_file():
@@ -3265,12 +3333,13 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
 
 
 def find_uv() -> str:
-    installed = os.environ.get(UV_ENV)
-    if installed:
-        with contextlib.suppress(PathProblem):
-            named = mimvox_paths.clean(installed, base=Path.cwd())
-            if Path(named).exists():
-                return named
+    """The uv ``MIMVOX_UV`` names, else the one on PATH. A variable that names no usable file stops setup: another
+    uv is not run in its place."""
+    named = env_folder(UV_ENV)
+    if named:
+        if not named.is_file():
+            raise SetupError(f"{UV_ENV} names a file that is not there: {named}")
+        return str(named)
     found = shutil.which("uv")
     if found:
         return found
@@ -3280,23 +3349,30 @@ def find_uv() -> str:
 def choose_data_dir(args: argparse.Namespace, plat: str) -> Path:
     """``--data-dir`` > ``$MIMVOX_DATA`` > ask: a full setup never picks a place silently. Only ``--quick-check`` and
     ``--runtime-toml-only`` fall back to location.toml or the default directory."""
-    explicit = args.data_dir or os.environ.get(DATA_ENV)
-    default = real(read_location(plat) or default_data_dir(plat))
-    if explicit:
-        chosen = typed_folder(explicit, from_cwd=True)
-    elif args.quick_check or args.runtime_toml_only or args.remove:
-        chosen = default
+    existing = args.quick_check or args.runtime_toml_only or args.remove
+    if args.data_dir:
+        chosen = given_folder(args.data_dir, "--data-dir")
+    elif os.environ.get(DATA_ENV):
+        chosen = given_folder(os.environ[DATA_ENV], DATA_ENV)
+    elif existing:
+        chosen = remembered_data_dir(plat)
     elif not args.yes and sys.stdin.isatty():
-        chosen = ask_data_dir(plat, default)
+        return ask_data_dir(plat, remembered_data_dir(plat))
     else:
         raise SetupError(
             f"no install location given: pass --data-dir DIR (setup needs {SMALLEST_GB} to {EVERYTHING_GB} "
             "GB, so the place is never chosen silently), or run it in a terminal "
             "without --yes to be asked."
         )
-    if explicit and not (args.quick_check or args.runtime_toml_only or args.remove):
+    if not existing:
+        check_data_folder(chosen)
         check_path_length(chosen, plat)
     return chosen
+
+
+def remembered_data_dir(plat: str) -> Path:
+    """The data folder location.toml remembers, else the default one."""
+    return real(read_location(plat) or default_data_dir(plat))
 
 
 def long_paths_enabled() -> bool:
@@ -3314,7 +3390,9 @@ def check_path_length(data_dir: Path, plat: str) -> None:
         return
     try:
         mimvox_paths.check_length(data_dir, LONG_DATA_DIR)
-    except PathProblem:
+    except PathProblem as problem:
+        if problem.key != "path.too_long":
+            raise refused(problem) from problem
         if long_paths_enabled():
             return
         raise SetupError(
@@ -3337,6 +3415,7 @@ def ask_data_dir(plat: str, default: Path) -> Path:
             raise SetupError("no install location chosen (no input)") from None
         try:
             chosen = typed_folder(answer) if answer else default
+            check_data_folder(chosen)
             check_path_length(chosen, plat)
         except SetupError as error:
             say(f"{error}.")
@@ -3480,13 +3559,15 @@ def run_move(args: argparse.Namespace) -> int:
     mv = _beside("move_runtime")
     plat = host_platform()
     windows = plat == "windows"
-    explicit = args.data_dir or os.environ.get(DATA_ENV)
     try:
-        if explicit:
-            current = typed_folder(explicit, from_cwd=True)
+        if args.data_dir:
+            current = given_folder(args.data_dir, "--data-dir")
+        elif os.environ.get(DATA_ENV):
+            current = given_folder(os.environ[DATA_ENV], DATA_ENV)
         else:
-            current = real(read_location(plat) or default_data_dir(plat))
-        new = typed_folder(args.move_to, from_cwd=True)
+            current = remembered_data_dir(plat)
+        new = given_folder(args.move_to, "--move-to")
+        check_data_folder(new)
         old, resume, same = mv.prepare(current, new, windows, args.force)
         mv.move_files(old, new, resume, same, args.force)
         fixer = mv.fix_venv_paths(new, old, windows)
@@ -3528,6 +3609,14 @@ def run_move(args: argparse.Namespace) -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    try:
+        return run_setup(argv)
+    except PathProblem as problem:
+        say(f"Failed: {refused(problem)}")
+        return 1
+
+
+def run_setup(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     if args.move_to:
         return run_move(args)

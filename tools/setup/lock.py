@@ -113,7 +113,7 @@ def compile_for(
     with tempfile.TemporaryDirectory() as tmp:
         inputs = Path(tmp) / "requirements.in"
         if requirements[:1] == ["-r"]:
-            inputs = (cwd or Path.cwd()) / requirements[1]
+            inputs = cwd / requirements[1] if cwd else Path(requirements[1])
         else:
             inputs.write_text("".join(f"{r}\n" for r in requirements), encoding="utf-8")
         return uv(
@@ -139,7 +139,7 @@ def main() -> int:
         return 2
     s = setup_module()
     try:
-        runtime = s.typed_folder(sys.argv[1], from_cwd=True)
+        runtime = s.given_folder(sys.argv[1])
     except s.SetupError as error:
         print(error, file=sys.stderr)
         return 2

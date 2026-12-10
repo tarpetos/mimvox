@@ -255,9 +255,112 @@ def no_location(tmp_path, monkeypatch):
     monkeypatch.setattr(setup, "default_data_dir", lambda plat: tmp_path / "default")
 
 
-def test_a_quoted_data_folder_is_taken_without_its_quotes(tmp_path, no_location):
-    args = setup.parse_args(["--data-dir", f'"{tmp_path / "data"}"', "--yes"])
-    assert setup.choose_data_dir(args, "linux") == (tmp_path / "data").resolve()
+def test_a_data_folder_of_the_command_line_is_taken_as_it_is_written(tmp_path, monkeypatch, no_location):
+    quoted = setup.parse_args(["--data-dir", f'"{tmp_path / "data"}"', "--yes"])
+    with pytest.raises(setup.SetupError, match="--data-dir: please give a full path"):
+        setup.choose_data_dir(quoted, "linux")
+    monkeypatch.setenv("MIMVOX_DATA", f" {tmp_path / 'data'}")
+    with pytest.raises(setup.SetupError, match="MIMVOX_DATA: please give a full path"):
+        setup.choose_data_dir(setup.parse_args(["--yes"]), "linux")
+    assert setup.typed_folder(f'  "{tmp_path / "data"}"  ') == setup.real(tmp_path / "data")
+    if sys.platform != "win32":
+        spaced = f"{setup.real(tmp_path)}/My Voices "
+        args = setup.parse_args(["--data-dir", spaced, "--yes"])
+        assert str(setup.choose_data_dir(args, "linux")) == spaced
+        assert str(setup.typed_folder(spaced)) == spaced.rstrip()
+
+
+def test_a_data_folder_that_a_list_cannot_hold_is_refused(tmp_path, monkeypatch, no_location):
+    folder = setup.real(tmp_path) / f"voice{os.pathsep}2"
+    args = setup.parse_args(["--data-dir", str(folder), "--yes"])
+    with pytest.raises(setup.SetupError, match="separates the folders"):
+        setup.choose_data_dir(args, "linux")
+    answers = iter([str(folder), str(folder.with_name("voice 2"))])
+    monkeypatch.setattr("builtins.input", lambda prompt: next(answers))
+    monkeypatch.setattr(setup, "volumes", lambda plat: [])
+    assert setup.ask_data_dir("linux", tmp_path) == folder.with_name("voice 2")
+    moved = setup.parse_args(["--data-dir", str(tmp_path / "old"), "--move-to", str(folder)])
+    assert setup.run_move(moved) != 0
+    assert not folder.exists()
+    # A runtime that is there already is still read, to check it or to take it away.
+    check = setup.parse_args(["--data-dir", str(folder), "--quick-check"])
+    assert setup.choose_data_dir(check, "linux") == folder
+
+
+def test_the_words_for_a_refusal_are_those_of_this_system():
+    assert set(setup.PATH_PROBLEMS) == mimvox_paths.KEYS
+    everywhere = {key: told for key, told in setup.PATH_PROBLEMS.items() if "Windows" not in told}
+    assert set(setup.PATH_PROBLEMS) - set(everywhere) == {"path.reserved_name"}
+    if sys.platform != "win32":
+        folder = "/data/CON/dot./My Voices /x"
+        assert str(setup.given_folder(folder)) == folder
+        assert "<" not in setup.PATH_PROBLEMS["path.forbidden_char"]
+        assert "/data/voice" in setup.PATH_PROBLEMS["path.not_absolute"]
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="a working folder that is gone, and one that is not Unicode")
+def test_the_working_folder_is_asked_for_only_by_a_path_that_is_not_full(tmp_path, monkeypatch, no_location):
+    foreign = os.fsencode(tmp_path) + b"/\xff"
+    gone = tmp_path / "gone"
+    gone.mkdir()
+    places = [gone]
+    try:
+        Path(os.fsdecode(foreign)).mkdir()
+        places.append(foreign)
+    except OSError:
+        pass
+    uv = tmp_path / "uv"
+    uv.write_bytes(b"")
+    for place in places:
+        monkeypatch.chdir(place)
+        if place is gone:
+            gone.rmdir()
+        assert setup.given_folder(str(tmp_path / "data")) == setup.real(tmp_path / "data")
+        args = setup.parse_args(["--data-dir", str(tmp_path / "data"), "--yes"])
+        assert setup.choose_data_dir(args, "linux") == setup.real(tmp_path / "data")
+        monkeypatch.setenv("MIMVOX_UV", str(uv))
+        assert setup.find_uv() == str(uv)
+        monkeypatch.delenv("MIMVOX_UV")
+        monkeypatch.setattr(setup.shutil, "which", lambda name: "uv on PATH")
+        assert setup.find_uv() == "uv on PATH"
+        with pytest.raises(setup.SetupError, match=r"full path|cannot be read"):
+            setup.given_folder("data")
+        monkeypatch.setenv("MIMVOX_UV", "uv")
+        with pytest.raises(setup.SetupError, match="MIMVOX_UV"):
+            setup.find_uv()
+        monkeypatch.delenv("MIMVOX_UV")
+    if len(places) > 1:
+        with pytest.raises(setup.SetupError, match="cannot be read"):
+            setup.constraint_args(Path(os.fsdecode(foreign)) / "lock.txt")
+        assert setup.main(["--data-dir", "data", "--yes"]) == 1
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="links for everyone, and a name that ends in a space")
+def test_a_typed_link_to_a_folder_whose_name_ends_in_a_space_is_remembered_as_that_folder(tmp_path, monkeypatch):
+    target = setup.real(tmp_path) / "My Voices "
+    target.mkdir()
+    (tmp_path / "link").symlink_to(target)
+    chosen = setup.typed_folder(f" {tmp_path / 'link'} ")
+    assert chosen == target
+    monkeypatch.setattr(setup, "location_file", lambda plat: tmp_path / "config" / "location.toml")
+    monkeypatch.setattr(setup, "default_data_dir", lambda plat: tmp_path / "default")
+    make(chosen).write_location()
+    assert setup.read_location("linux") == target
+    assert str(setup.read_location("linux")).endswith(" ")
+
+
+def test_a_list_keeps_an_entry_that_is_not_unicode(tmp_path, monkeypatch):
+    if sys.platform == "win32":
+        before = 'C:\\Windows;"C:\\a;b";relative'
+        monkeypatch.setenv("PATH", before)
+    else:
+        before = os.fsdecode(b"/usr/bin:/opt/\xff/bin:relative")
+        monkeypatch.setitem(os.environb, b"PATH", os.fsencode(before))
+    setup.put_on_path(setup.real(tmp_path) / "bin dir")
+    assert os.environ["PATH"] == f"{setup.real(tmp_path) / 'bin dir'}{os.pathsep}{before}"
+    with pytest.raises(setup.SetupError, match="separates the folders"):
+        setup.put_on_path(setup.real(tmp_path) / f"a{os.pathsep}b")
+    assert os.environ["PATH"].endswith(before)
 
 
 def test_a_relative_data_folder_on_the_command_line_is_taken_from_the_working_folder(
@@ -282,34 +385,67 @@ def test_a_folder_setup_cannot_use_is_refused_in_words(tmp_path, no_location):
         setup.choose_data_dir(args, "linux")
 
 
-def test_a_pointer_that_names_no_usable_folder_counts_as_none(tmp_path, monkeypatch):
+def test_a_pointer_that_names_no_usable_folder_stops_setup(tmp_path, monkeypatch):
     pointer = tmp_path / "location.toml"
     monkeypatch.setattr(setup, "location_file", lambda plat: pointer)
-    found = setup.real(tmp_path) / "data"
-    for written, read in (
-        ("data_dir = 'relative/place'", None),
-        ("data_dir = ''", None),
-        ("data_dir = 7", None),
-        (f"data_dir = ' {setup.real(tmp_path) / 'a' / '..' / 'data'} '", found),
-    ):
-        pointer.write_text(written, encoding="utf-8")
-        assert setup.read_location("linux") == read
     monkeypatch.setattr(setup, "default_data_dir", lambda plat: tmp_path / "default")
     monkeypatch.delenv("MIMVOX_DATA", raising=False)
-    pointer.write_text("data_dir = 'relative/place'", encoding="utf-8")
-    args = setup.parse_args(["--data-dir", str(tmp_path / "chosen"), "--yes"])
-    assert setup.choose_data_dir(args, "linux") == setup.real(tmp_path / "chosen")
+    assert setup.read_location("linux") is None
+    found = setup.real(tmp_path) / "data"
+    pointer.write_text(f"data_dir = {setup.toml_str(found)}\n", encoding="utf-8")
+    assert setup.read_location("linux") == found
+    for written, told in (
+        ("data_dir = 'relative/place'", "full path"),
+        ("data_dir = ''", "no folder was given"),
+        ("data_dir = 7", "names no data folder"),
+        ("other = 'x'", "names no data folder"),
+        ("data_dir = ", "cannot be read"),
+        (f"data_dir = ' {found} '", "full path"),
+        (f'data_dir = "{found}\\ta"' if sys.platform != "win32" else 'data_dir = "D:\\\\a\\tb"', "control character"),
+    ):
+        pointer.write_text(written, encoding="utf-8")
+        with pytest.raises(setup.SetupError, match=told):
+            setup.read_location("linux")
+        with pytest.raises(setup.SetupError, match=told):
+            setup.choose_data_dir(setup.parse_args(["--quick-check"]), "linux")
+        with pytest.raises(setup.SetupError, match=told):
+            setup.remembered_data_dir("linux")
+        assert setup.main(["--quick-check"]) == 1
+        # The folder named on the command line is taken before the pointer is looked at.
+        args = setup.parse_args(["--data-dir", str(tmp_path / "chosen"), "--yes"])
+        assert setup.choose_data_dir(args, "linux") == setup.real(tmp_path / "chosen")
+    pointer.write_bytes(b"data_dir = '/data/\xff'")
+    with pytest.raises(setup.SetupError, match="cannot be read"):
+        setup.read_location("linux")
 
 
-def test_the_uv_the_app_names_is_used_only_when_it_is_a_usable_path(tmp_path, monkeypatch):
-    uv = tmp_path / "bin dir" / "uv"
+def test_the_uv_the_app_names_is_the_one_that_runs_or_setup_stops(tmp_path, monkeypatch):
+    uv = setup.real(tmp_path) / "bin dir" / "uv"
     uv.parent.mkdir()
     uv.write_bytes(b"")
     monkeypatch.setattr(setup.shutil, "which", lambda name: "uv on PATH")
-    monkeypatch.setenv("MIMVOX_UV", f'"{uv}"')
-    assert setup.find_uv() == str(uv)
-    monkeypatch.setenv("MIMVOX_UV", f"{tmp_path}{os.sep}a\tb")
+    monkeypatch.delenv("MIMVOX_UV", raising=False)
     assert setup.find_uv() == "uv on PATH"
+    monkeypatch.setenv("MIMVOX_UV", str(uv))
+    assert setup.find_uv() == str(uv)
+    for named, told in (
+        (f'"{uv}"', "MIMVOX_UV: please give a full path"),
+        (f"{tmp_path}{os.sep}a\tb", "MIMVOX_UV: a folder name cannot hold a control character"),
+        (str(uv.with_name("missing")), "MIMVOX_UV names a file that is not there"),
+    ):
+        monkeypatch.setenv("MIMVOX_UV", named)
+        with pytest.raises(setup.SetupError, match=told):
+            setup.find_uv()
+
+
+def test_only_a_path_that_is_too_long_is_called_too_long(monkeypatch):
+    monkeypatch.setattr(setup, "long_paths_enabled", lambda: False)
+    with pytest.raises(setup.SetupError, match="characters long") as stopped:
+        setup.check_path_length(Path("C:\\" + "x" * 200), "windows")
+    assert stopped.value.kind == "path_long"
+    with pytest.raises(setup.SetupError, match="cannot be read"):
+        setup.check_path_length(Path("C:\\\udcff"), "windows")
+    setup.check_path_length(Path("C:\\Mimvox"), "windows")
 
 
 def test_a_constraint_file_is_passed_as_a_file_uri(tmp_path):

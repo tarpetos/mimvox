@@ -257,8 +257,10 @@ def _link_target(path: Path) -> str | None:
         return None
     try:
         return mimvox_paths.plain(path.readlink())
-    except (OSError, mimvox_paths.PathProblem):
+    except OSError:
         return None
+    except mimvox_paths.PathProblem as problem:
+        raise MoveError(f"the link {path} leads to a path that cannot be used ({problem})") from problem
 
 
 def fix_link(path: Path, old: Path, new: Path, fixer: PathFixer) -> None:
@@ -312,7 +314,11 @@ def prepare(old: Path | None, new: Path, windows: bool, force: bool) -> tuple[Pa
         out(f"Resuming an interrupted move from {old}")
     if old is None:
         raise MoveError("no current data directory found; pass --data-dir <current dir>")
-    if _inside(new, old) or _inside(old, new):
+    try:
+        nested = mimvox_paths.inside(new, old) or mimvox_paths.inside(old, new)
+    except mimvox_paths.PathProblem as problem:
+        raise MoveError(f"a folder of the move cannot be used ({problem})") from problem
+    if nested:
         raise MoveError("the new folder must not be inside the old one (or the other way round)")
     if not resume:
         if not (old / "runtime").is_dir() and not (old / "runtime.toml").is_file():
