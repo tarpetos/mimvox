@@ -97,7 +97,7 @@ pub fn given(text: impl AsRef<OsStr>) -> Result<PathBuf, Problem> {
         .map(PathBuf::from)
 }
 
-// The one place a path is made full by the system itself; the caller normalizes or follows what comes back.
+// The one place the system makes a path full; its answer is still held to the rules (Windows makes `*:\` of `*:`).
 #[allow(clippy::disallowed_methods)]
 fn absolute(path: &Path) -> Result<PathBuf, Problem> {
     let path = plain(path)?;
@@ -113,11 +113,12 @@ fn followed(path: &Path) -> Option<PathBuf> {
     std::fs::canonicalize(path).ok()
 }
 
-/// The full path with every link followed, never in Windows' `\\?\` form. What is not on disk stays as written.
+/// The full normalized path with every link followed, never in Windows' `\\?\` form. What is not on disk stays as
+/// written.
 pub fn resolved(path: &Path) -> Result<PathBuf, Problem> {
     let full = absolute(path)?;
     if let Some(found) = followed(&full) {
-        return plain(&found);
+        return normal(&found);
     }
     let mut found = PathBuf::new();
     let mut on_disk = true;
@@ -135,13 +136,13 @@ pub fn resolved(path: &Path) -> Result<PathBuf, Problem> {
             other => found.push(other),
         }
     }
-    plain(&found)
+    normal(&found)
 }
 
 /// The full normalized path, never in Windows' `\\?\` form, as `real()` of `pathrules.py` gives it: links are
 /// followed except on Windows, where that turns a mapped drive into `\\server\share`.
 pub fn real(path: &Path) -> Result<PathBuf, Problem> {
-    if WINDOWS { plain(&absolute(path)?) } else { resolved(path) }
+    if WINDOWS { normal(&absolute(path)?) } else { resolved(path) }
 }
 
 /// The `file:` URI of a full path, as Python's `Path.as_uri()` writes it for the plain form.

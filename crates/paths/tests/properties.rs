@@ -319,6 +319,7 @@ proptest! {
         for found in [mimvox_paths::real(Path::new(&text)), mimvox_paths::resolved(Path::new(&text))].into_iter().flatten() {
             prop_assert!(found.is_absolute(), "{found:?}");
             prop_assert!(!(cfg!(windows) && is_device(&found.to_string_lossy())), "{found:?}");
+            prop_assert_eq!(mimvox_paths::normal(&found), Ok(found.clone()));
         }
     }
 }

@@ -214,31 +214,27 @@ def _own_folder() -> str:
         return ""
 
 
+def _on_this_computer(path: AnyPath, *, follow: bool) -> Path:
+    text = _plain(_text(path), os.name == "nt")
+    if not text:
+        raise PathProblem("path.empty", text)
+    try:
+        found = os.path.realpath(text) if follow else os.fspath(Path(text).absolute())
+    except OSError:
+        raise PathProblem("path.not_absolute", text) from None
+    # The system's answer is held to the rules too: Windows makes `*:\` of `*:`.
+    return Path(normal(found))
+
+
 def real(path: AnyPath) -> Path:
     r"""The full normalized path on this computer, never in the ``\\?\`` form. Links are followed except on Windows,
     where that turns a mapped drive into ``\\server\share``."""
-    windows = os.name == "nt"
-    text = _plain(_text(path), windows)
-    if not text:
-        raise PathProblem("path.empty", text)
-    try:
-        if windows:
-            return Path(_plain(os.path.normpath(Path(text).absolute()), windows))
-        return Path(os.path.realpath(text))
-    except OSError:
-        raise PathProblem("path.not_absolute", text) from None
+    return _on_this_computer(path, follow=os.name != "nt")
 
 
 def resolved(path: AnyPath) -> Path:
-    r"""The full path on this computer with every link followed, never in the ``\\?\`` form."""
-    windows = os.name == "nt"
-    text = _plain(_text(path), windows)
-    if not text:
-        raise PathProblem("path.empty", text)
-    try:
-        return Path(_plain(os.path.realpath(text), windows))
-    except OSError:
-        raise PathProblem("path.not_absolute", text) from None
+    r"""The full normalized path on this computer with every link followed, never in the ``\\?\`` form."""
+    return _on_this_computer(path, follow=True)
 
 
 def uri(path: AnyPath, *, windows: bool | None = None) -> str:

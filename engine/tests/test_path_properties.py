@@ -351,3 +351,4 @@ def test_a_path_on_this_computer_is_full_and_plain_or_refused(tmp_path_factory, 
             if ok:
                 assert out.is_absolute()
                 assert not (WINDOWS and DEVICE.match(str(out)))
+                assert paths.normal(out) == str(out)
