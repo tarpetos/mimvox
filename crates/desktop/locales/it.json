@@ -1277,6 +1277,7 @@
   "onboarding.folder_new": "Questa cartella non esiste ancora: l'installazione la crea.",
   "onboarding.location_not_full": "Scrivi il percorso completo della cartella o scegli una cartella.",
   "onboarding.location_too_long": "Questo percorso è troppo lungo per Windows. Scegli una cartella con un percorso più corto, per esempio C:\\Mimvox.",
+  "onboarding.location_bad_name": "Questo percorso contiene un nome di cartella che non può essere usato. Scegli un'altra cartella.",
   "onboarding.engine_title": "Motore e dispositivo",
   "onboarding.badge_setting_up": "Installazione",
   "onboarding.engine_installing": "Installazione del motore vocale e dei suoi modelli.",

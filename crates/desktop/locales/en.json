@@ -1277,6 +1277,7 @@
   "onboarding.folder_new": "This folder does not exist yet: setup creates it.",
   "onboarding.location_not_full": "Type the folder's full path, or pick a folder.",
   "onboarding.location_too_long": "This path is too long for Windows. Pick a folder with a shorter path, for example C:\\Mimvox.",
+  "onboarding.location_bad_name": "This path has a folder name that cannot be used. Pick another folder.",
   "onboarding.engine_title": "Engine and device",
   "onboarding.badge_setting_up": "Setting up",
   "onboarding.engine_installing": "Installing the speech engine and its models.",

@@ -181,6 +181,8 @@ pub struct DownloadQuery {
     path: String,
 }
 
+// Links are followed only to compare where a file really is with the served folders.
+#[allow(clippy::disallowed_methods)]
 pub async fn download(State(st): State<AppState>, Query(q): Query<DownloadQuery>) -> Result<Response, ApiError> {
     let requested = Path::new(&q.path);
     if !requested.is_absolute() {

@@ -1277,6 +1277,7 @@
   "onboarding.folder_new": "Ce dossier n'existe pas encore : l'installation le crée.",
   "onboarding.location_not_full": "Saisissez le chemin complet du dossier, ou choisissez un dossier.",
   "onboarding.location_too_long": "Ce chemin est trop long pour Windows. Choisissez un dossier avec un chemin plus court, par exemple C:\\Mimvox.",
+  "onboarding.location_bad_name": "Ce chemin contient un nom de dossier qui ne peut pas être utilisé. Choisissez un autre dossier.",
   "onboarding.engine_title": "Moteur et périphérique",
   "onboarding.badge_setting_up": "Installation",
   "onboarding.engine_installing": "Installation du moteur vocal et de ses modèles.",

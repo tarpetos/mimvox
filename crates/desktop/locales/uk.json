@@ -1315,6 +1315,7 @@
   "onboarding.folder_new": "Цієї теки ще немає: встановлення її створить.",
   "onboarding.location_not_full": "Введіть повний шлях до теки або виберіть теку.",
   "onboarding.location_too_long": "Цей шлях задовгий для Windows. Виберіть теку з коротшим шляхом, наприклад C:\\Mimvox.",
+  "onboarding.location_bad_name": "У цьому шляху є назва теки, яку не можна використати. Виберіть іншу теку.",
   "onboarding.engine_title": "Рушій і пристрій",
   "onboarding.badge_setting_up": "Встановлення",
   "onboarding.engine_installing": "Встановлення мовленнєвого рушія та його моделей.",

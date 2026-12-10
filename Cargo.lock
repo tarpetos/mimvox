@@ -2451,13 +2451,13 @@ dependencies = [
  "cargo-packager-updater",
  "cpal",
  "dirs 6.0.0",
- "dunce",
  "fasttext",
  "flate2",
  "hound",
  "libc",
  "mimvox-api",
  "mimvox-engine-client",
+ "mimvox-paths",
  "rfd",
  "rune",
  "serde",
@@ -2498,8 +2498,8 @@ version = "0.10.4"
 dependencies = [
  "anyhow",
  "dirs 6.0.0",
- "dunce",
  "libc",
+ "mimvox-paths",
  "serde",
  "serde_json",
  "toml 0.8.23",
@@ -2527,6 +2527,13 @@ dependencies = [
  "tokio",
  "tokio-util",
  "winresource",
+]
+
+[[package]]
+name = "mimvox-paths"
+version = "0.10.4"
+dependencies = [
+ "serde_json",
 ]
 
 [[package]]

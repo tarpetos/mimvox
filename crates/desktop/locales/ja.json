@@ -1239,6 +1239,7 @@
   "onboarding.folder_new": "このフォルダはまだ存在しません：セットアップで作成されます。",
   "onboarding.location_not_full": "フォルダのフルパスを入力するか、フォルダを選んでください。",
   "onboarding.location_too_long": "このパスは Windows には長すぎます。C:\\Mimvox のような短いパスのフォルダを選んでください。",
+  "onboarding.location_bad_name": "このパスには使えないフォルダ名が含まれています。別のフォルダを選んでください。",
   "onboarding.engine_title": "エンジンとデバイス",
   "onboarding.badge_setting_up": "セットアップ中",
   "onboarding.engine_installing": "音声エンジンとそのモデルをインストールしています。",

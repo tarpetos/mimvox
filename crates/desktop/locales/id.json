@@ -1239,6 +1239,7 @@
   "onboarding.folder_new": "Folder ini belum ada: penyiapan akan membuatnya.",
   "onboarding.location_not_full": "Ketik jalur lengkap folder, atau pilih folder.",
   "onboarding.location_too_long": "Jalur ini terlalu panjang untuk Windows. Pilih folder dengan jalur yang lebih pendek, misalnya C:\\Mimvox.",
+  "onboarding.location_bad_name": "Jalur ini memuat nama folder yang tidak dapat digunakan. Pilih folder lain.",
   "onboarding.engine_title": "Mesin dan perangkat",
   "onboarding.badge_setting_up": "Menyiapkan",
   "onboarding.engine_installing": "Memasang mesin suara dan modelnya.",

@@ -1315,6 +1315,7 @@
   "onboarding.folder_new": "Этой папки ещё нет: установка её создаст.",
   "onboarding.location_not_full": "Введите полный путь к папке или выберите папку.",
   "onboarding.location_too_long": "Этот путь слишком длинный для Windows. Выберите папку с более коротким путём, например C:\\Mimvox.",
+  "onboarding.location_bad_name": "В этом пути есть имя папки, которое нельзя использовать. Выберите другую папку.",
   "onboarding.engine_title": "Движок и устройство",
   "onboarding.badge_setting_up": "Установка",
   "onboarding.engine_installing": "Установка речевого движка и его моделей.",

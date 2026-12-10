@@ -1315,6 +1315,7 @@
   "onboarding.folder_new": "Ten folder jeszcze nie istnieje: instalacja go utworzy.",
   "onboarding.location_not_full": "Wpisz pełną ścieżkę folderu albo wybierz folder.",
   "onboarding.location_too_long": "Ta ścieżka jest za długa dla Windows. Wybierz folder z krótszą ścieżką, na przykład C:\\Mimvox.",
+  "onboarding.location_bad_name": "Ta ścieżka zawiera nazwę folderu, której nie można użyć. Wybierz inny folder.",
   "onboarding.engine_title": "Silnik i urządzenie",
   "onboarding.badge_setting_up": "Instalacja",
   "onboarding.engine_installing": "Instalowanie silnika mowy i jego modeli.",

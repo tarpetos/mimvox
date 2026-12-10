@@ -428,9 +428,9 @@ fn pick_location(s: &mut AppState) {
     });
 }
 
-/// The typed location without the spaces and quotes a pasted path often brings.
+/// The typed location as setup takes it; empty while it is not a folder setup can use.
 fn clean_location(typed: &str) -> String {
-    typed.trim().trim_matches('"').trim().to_owned()
+    mimvox_paths::clean(typed).map(|path| path.display().to_string()).unwrap_or_default()
 }
 
 // Setup's own limit: the deepest files go about 175 characters below the data folder, and Windows without long paths
@@ -439,15 +439,17 @@ const LONG_LOCATION: usize = 80;
 
 /// Why setup cannot use the typed location, as a sentence for under the field.
 fn location_problem(typed: &str) -> Option<String> {
-    let path = clean_location(typed);
-    if path.is_empty() {
-        return None;
-    }
-    if !Path::new(&path).is_absolute() {
-        return Some(t("onboarding.location_not_full"));
-    }
-    (cfg!(windows) && path.chars().count() > LONG_LOCATION && !long_paths_enabled())
-        .then(|| t("onboarding.location_too_long"))
+    use mimvox_paths::Problem;
+    let problem = match mimvox_paths::clean(typed) {
+        Ok(path) if cfg!(windows) && !long_paths_enabled() => mimvox_paths::check_length(&path, LONG_LOCATION).err()?,
+        Ok(_) | Err(Problem::Empty) => return None,
+        Err(problem) => problem,
+    };
+    Some(t(match problem {
+        Problem::NotAbsolute => "onboarding.location_not_full",
+        Problem::TooLong => "onboarding.location_too_long",
+        _ => "onboarding.location_bad_name",
+    }))
 }
 
 #[cfg(windows)]
@@ -823,6 +825,10 @@ mod tests {
         assert_eq!(clean_location(&format!("  \"{}\" ", full.display())), full.display().to_string());
         assert_eq!(location_problem(&format!("\"{}\"", full.display())), None);
         assert_eq!(location_problem("Mimvox data"), Some(t("onboarding.location_not_full")));
+        assert_eq!(clean_location("Mimvox data"), "");
+        assert_eq!(location_problem(&format!("{}\tdata", full.display())), Some(t("onboarding.location_bad_name")));
+        let reserved = cfg!(windows).then(|| t("onboarding.location_bad_name"));
+        assert_eq!(location_problem(&full.join("CON").join("data").display().to_string()), reserved);
         assert_eq!(location_problem("  "), None);
         let long = std::env::temp_dir().join("x".repeat(LONG_LOCATION)).display().to_string();
         let refused = cfg!(windows) && !long_paths_enabled();

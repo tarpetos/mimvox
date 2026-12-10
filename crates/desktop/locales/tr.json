@@ -1277,6 +1277,7 @@
   "onboarding.folder_new": "Bu klasör henüz yok: kurulum onu oluşturur.",
   "onboarding.location_not_full": "Klasörün tam yolunu yazın veya bir klasör seçin.",
   "onboarding.location_too_long": "Bu yol Windows için fazla uzun. Daha kısa yollu bir klasör seçin, örneğin C:\\Mimvox.",
+  "onboarding.location_bad_name": "Bu yolda kullanılamayan bir klasör adı var. Başka bir klasör seçin.",
   "onboarding.engine_title": "Motor ve aygıt",
   "onboarding.badge_setting_up": "Kuruluyor",
   "onboarding.engine_installing": "Konuşma motoru ve modelleri yükleniyor.",

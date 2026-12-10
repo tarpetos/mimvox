@@ -1,0 +1,10 @@
+[package]
+name = "mimvox-paths"
+version = "0.10.4"
+edition = "2024"
+description = "Every path in the form its consumer takes, or a refusal with a stable key"
+license = "PolyForm-Noncommercial-1.0.0"
+publish = false
+
+[dev-dependencies]
+serde_json.workspace = true

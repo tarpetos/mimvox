@@ -83,10 +83,9 @@ pub fn find_resources() -> Option<PathBuf> {
     if let Some(p) = env_path("MIMVOX_RESOURCES") {
         return Some(p);
     }
-    // dunce: Windows' own canonical form is a \\?\ path, which setup's file URIs and other tools cannot take.
     let exe_dir = std::env::current_exe()
         .ok()
-        .map(|p| dunce::canonicalize(&p).unwrap_or(p))
+        .map(|p| mimvox_paths::resolved(&p).unwrap_or(p))
         .and_then(|p| p.parent().map(Path::to_path_buf));
 
     let mut candidates: Vec<PathBuf> = Vec::new();
@@ -596,15 +595,11 @@ fn parse_line(line: &str) -> Result<Option<EngineMsg>, ()> {
 fn engine_command(python: &Path, engine_src: &Path) -> Command {
     let mut cmd = Command::new(python);
     cmd.arg("-m").arg("mimvox_engine");
-    let sep = if cfg!(windows) { ';' } else { ':' };
-    if engine_src.to_string_lossy().contains(sep) {
-        // Python splits PYTHONPATH at the separator even inside a folder name; `-m` puts the working folder first.
-        cmd.current_dir(engine_src);
-        return cmd;
-    }
-    let existing = std::env::var_os("PYTHONPATH").filter(|v| !v.is_empty());
-    let paths = std::iter::once(engine_src.to_path_buf()).chain(existing.iter().flat_map(std::env::split_paths));
-    cmd.env("PYTHONPATH", std::env::join_paths(paths).unwrap_or_else(|_| engine_src.into()));
+    match mimvox_paths::env_list([engine_src], std::env::var_os("PYTHONPATH").as_deref()) {
+        Ok(list) => cmd.env("PYTHONPATH", list),
+        // PYTHONPATH cannot hold this folder (its name has the separator); `-m` puts the working folder first.
+        Err(_) => cmd.current_dir(engine_src),
+    };
     cmd
 }
 

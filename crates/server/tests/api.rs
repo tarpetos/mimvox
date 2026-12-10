@@ -237,6 +237,8 @@ async fn events_reach_every_subscriber() {
     }
 }
 
+// Links are followed only to compare the upload's folder with the uploads folder.
+#[allow(clippy::disallowed_methods)]
 #[tokio::test]
 async fn files_up_and_down() {
     let setup = Setup::new();

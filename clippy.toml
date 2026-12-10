@@ -1,0 +1,6 @@
+disallowed-methods = [
+    { path = "std::fs::canonicalize", reason = "Windows answers in the \\\\?\\ form that uv, git and file URIs cannot take: use mimvox_paths::resolved or mimvox_paths::real" },
+    { path = "std::path::Path::canonicalize", reason = "Windows answers in the \\\\?\\ form that uv, git and file URIs cannot take: use mimvox_paths::resolved or mimvox_paths::real" },
+    { path = "tokio::fs::canonicalize", reason = "Windows answers in the \\\\?\\ form that uv, git and file URIs cannot take: use mimvox_paths::resolved or mimvox_paths::real", allow-invalid = true },
+    { path = "dunce::canonicalize", reason = "it keeps the \\\\?\\ form for a long path or a reserved name: use mimvox_paths::resolved or mimvox_paths::real", allow-invalid = true },
+]

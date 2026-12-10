@@ -1277,6 +1277,7 @@
   "onboarding.folder_new": "यह फ़ोल्डर अभी मौजूद नहीं है: सेटअप इसे बना देगा।",
   "onboarding.location_not_full": "फ़ोल्डर का पूरा पाथ लिखें, या कोई फ़ोल्डर चुनें।",
   "onboarding.location_too_long": "यह पाथ Windows के लिए बहुत लंबा है। छोटे पाथ वाला फ़ोल्डर चुनें, जैसे C:\\Mimvox।",
+  "onboarding.location_bad_name": "इस पाथ में ऐसा फ़ोल्डर नाम है जिसका इस्तेमाल नहीं किया जा सकता। कोई दूसरा फ़ोल्डर चुनें।",
   "onboarding.engine_title": "इंजन और डिवाइस",
   "onboarding.badge_setting_up": "सेटअप हो रहा है",
   "onboarding.engine_installing": "स्पीच इंजन और उसके मॉडल इंस्टॉल हो रहे हैं।",

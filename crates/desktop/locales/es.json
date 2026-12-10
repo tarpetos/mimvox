@@ -1277,6 +1277,7 @@
   "onboarding.folder_new": "Esta carpeta aún no existe: la instalación la creará.",
   "onboarding.location_not_full": "Escribe la ruta completa de la carpeta o elige una carpeta.",
   "onboarding.location_too_long": "Esta ruta es demasiado larga para Windows. Elige una carpeta con una ruta más corta, por ejemplo C:\\Mimvox.",
+  "onboarding.location_bad_name": "Esta ruta tiene un nombre de carpeta que no se puede usar. Elige otra carpeta.",
   "onboarding.engine_title": "Motor y dispositivo",
   "onboarding.badge_setting_up": "Instalando",
   "onboarding.engine_installing": "Instalando el motor de voz y sus modelos.",

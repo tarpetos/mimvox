@@ -1277,6 +1277,7 @@
   "onboarding.folder_new": "Dieser Ordner existiert noch nicht: Die Installation legt ihn an.",
   "onboarding.location_not_full": "Geben Sie den vollständigen Pfad des Ordners ein oder wählen Sie einen Ordner.",
   "onboarding.location_too_long": "Dieser Pfad ist für Windows zu lang. Wählen Sie einen Ordner mit kürzerem Pfad, zum Beispiel C:\\Mimvox.",
+  "onboarding.location_bad_name": "Dieser Pfad enthält einen Ordnernamen, der nicht verwendet werden kann. Wählen Sie einen anderen Ordner.",
   "onboarding.engine_title": "Engine und Gerät",
   "onboarding.badge_setting_up": "Installation",
   "onboarding.engine_installing": "Die Sprach-Engine und ihre Modelle werden installiert.",

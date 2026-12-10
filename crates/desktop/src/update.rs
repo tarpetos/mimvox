@@ -53,7 +53,7 @@ pub fn kind() -> Kind {
 }
 
 fn app_bundle() -> Option<PathBuf> {
-    let exe = std::env::current_exe().ok()?.canonicalize().ok()?;
+    let exe = mimvox_paths::resolved(&std::env::current_exe().ok()?).ok()?;
     exe.ancestors().find(|a| a.extension().is_some_and(|e| e == "app")).map(PathBuf::from)
 }
 

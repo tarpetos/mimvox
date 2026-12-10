@@ -685,6 +685,8 @@ fn start_video(s: &mut AppState, menu: Menu, format: &str, v: &VideoJob, dest: P
     }
 }
 
+// Only compared: whether two paths that exist name one file.
+#[allow(clippy::disallowed_methods)]
 fn same_file(a: &Path, b: &Path) -> bool {
     match (a.canonicalize(), b.canonicalize()) {
         (Ok(x), Ok(y)) => x == y,

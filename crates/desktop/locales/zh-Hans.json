@@ -1239,6 +1239,7 @@
   "onboarding.folder_new": "此文件夹尚不存在：安装程序会创建它。",
   "onboarding.location_not_full": "请输入文件夹的完整路径，或选择一个文件夹。",
   "onboarding.location_too_long": "此路径对 Windows 来说太长。请选择路径更短的文件夹，例如 C:\\Mimvox。",
+  "onboarding.location_bad_name": "此路径中有无法使用的文件夹名称。请选择其他文件夹。",
   "onboarding.engine_title": "引擎和设备",
   "onboarding.badge_setting_up": "正在安装",
   "onboarding.engine_installing": "正在安装语音引擎及其模型。",

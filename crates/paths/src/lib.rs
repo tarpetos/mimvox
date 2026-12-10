@@ -1,0 +1,228 @@
+//! Every path in the form its consumer takes, or a [`Problem`] with a stable key; never anything in between. The
+//! rules are those of `tools/setup/mimvox_paths.py`, and both are tested with `tools/setup/path_cases.json`.
+
+pub mod rules;
+
+use std::ffi::{OsStr, OsString};
+use std::fmt;
+use std::path::{Component, Path, PathBuf};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Problem {
+    Empty,
+    NotAbsolute,
+    NotUnicode,
+    Device,
+    ForbiddenChar,
+    ReservedName,
+    TrailingDot,
+    TrailingSpace,
+    TooLong,
+    ListSeparator,
+}
+
+impl Problem {
+    pub const ALL: [Problem; 10] = [
+        Problem::Empty,
+        Problem::NotAbsolute,
+        Problem::NotUnicode,
+        Problem::Device,
+        Problem::ForbiddenChar,
+        Problem::ReservedName,
+        Problem::TrailingDot,
+        Problem::TrailingSpace,
+        Problem::TooLong,
+        Problem::ListSeparator,
+    ];
+
+    pub fn key(&self) -> &'static str {
+        match self {
+            Problem::Empty => "path.empty",
+            Problem::NotAbsolute => "path.not_absolute",
+            Problem::NotUnicode => "path.not_unicode",
+            Problem::Device => "path.device",
+            Problem::ForbiddenChar => "path.forbidden_char",
+            Problem::ReservedName => "path.reserved_name",
+            Problem::TrailingDot => "path.trailing_dot",
+            Problem::TrailingSpace => "path.trailing_space",
+            Problem::TooLong => "path.too_long",
+            Problem::ListSeparator => "path.list_separator",
+        }
+    }
+}
+
+impl fmt::Display for Problem {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.key())
+    }
+}
+
+impl std::error::Error for Problem {}
+
+const WINDOWS: bool = cfg!(windows);
+
+fn text(path: &Path) -> Result<&str, Problem> {
+    path.to_str().ok_or(Problem::NotUnicode)
+}
+
+/// The path without Windows' `\\?\` or `\\?\UNC\` prefix, which uv, git and file URIs cannot take.
+pub fn plain(path: &Path) -> Result<PathBuf, Problem> {
+    rules::plain(text(path)?, WINDOWS).map(PathBuf::from)
+}
+
+/// A folder a person typed or pasted, as a full normalized path: without the spaces and the one pair of quotes around
+/// it, with `~` as the user's own folder.
+pub fn clean(typed: &str) -> Result<PathBuf, Problem> {
+    let home = std::env::home_dir();
+    rules::clean(typed, home.as_deref().and_then(Path::to_str), WINDOWS).map(PathBuf::from)
+}
+
+fn absolute(path: &Path) -> Result<PathBuf, Problem> {
+    let path = plain(path)?;
+    if path.as_os_str().is_empty() {
+        return Err(Problem::Empty);
+    }
+    std::path::absolute(path).map_err(|_| Problem::NotAbsolute)
+}
+
+// The one place the workspace follows links for a path it keeps; Windows answers in the `\\?\` form.
+#[allow(clippy::disallowed_methods)]
+fn followed(path: &Path) -> Option<PathBuf> {
+    std::fs::canonicalize(path).ok()
+}
+
+/// The full path with every link followed, never in Windows' `\\?\` form. What is not on disk stays as written.
+pub fn resolved(path: &Path) -> Result<PathBuf, Problem> {
+    let full = absolute(path)?;
+    if let Some(found) = followed(&full) {
+        return plain(&found);
+    }
+    let mut found = PathBuf::new();
+    let mut on_disk = true;
+    for part in full.components() {
+        match part {
+            Component::CurDir => {}
+            Component::ParentDir => {
+                found.pop();
+            }
+            Component::Normal(name) if on_disk => {
+                let next = found.join(name);
+                on_disk = next.symlink_metadata().is_ok();
+                found = followed(&next).unwrap_or(next);
+            }
+            other => found.push(other),
+        }
+    }
+    plain(&found)
+}
+
+/// The full normalized path, never in Windows' `\\?\` form, as `real()` of `mimvox_paths.py` gives it: links are
+/// followed except on Windows, where that turns a mapped drive into `\\server\share`.
+pub fn real(path: &Path) -> Result<PathBuf, Problem> {
+    if WINDOWS { plain(&absolute(path)?) } else { resolved(path) }
+}
+
+/// The `file:` URI of a full path, as Python's `Path.as_uri()` writes it for the plain form.
+pub fn uri(path: &Path) -> Result<String, Problem> {
+    rules::uri(text(path)?, WINDOWS)
+}
+
+/// The value of a variable such as `PYTHONPATH`: the paths, then the list already there. Its readers split it at the
+/// separator even inside a folder name, so a path that holds one is refused.
+pub fn env_list<I, P>(paths: I, existing: Option<&OsStr>) -> Result<OsString, Problem>
+where
+    I: IntoIterator<Item = P>,
+    P: AsRef<Path>,
+{
+    let paths: Vec<P> = paths.into_iter().collect();
+    let texts = paths.iter().map(|path| text(path.as_ref())).collect::<Result<Vec<_>, _>>()?;
+    let existing = existing.map(|list| list.to_str().ok_or(Problem::NotUnicode)).transpose()?;
+    rules::env_list(&texts, existing, WINDOWS).map(OsString::from)
+}
+
+/// Refuses a path longer than `limit`, counted as Windows counts it (UTF-16 units).
+pub fn check_length(path: &Path, limit: usize) -> Result<(), Problem> {
+    rules::check_length(text(path)?, limit)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    fn scratch(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("mimvox-paths-{name}-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        resolved(&dir).unwrap()
+    }
+
+    #[test]
+    fn real_and_resolved_are_full_normalized_and_plain() {
+        let root = scratch("real");
+        for path in [real(&root).unwrap(), resolved(&root.join("missing").join("..").join("b c")).unwrap()] {
+            assert!(path.is_absolute());
+            assert!(!path.to_string_lossy().starts_with(r"\\?\"), "{}", path.display());
+        }
+        assert_eq!(real(&root.join("a").join("..").join("b c")).unwrap(), root.join("b c"));
+        assert_eq!(resolved(&root.join("missing").join("..").join("b c")).unwrap(), root.join("b c"));
+        assert_eq!(
+            real(Path::new("relative")).unwrap(),
+            real(&std::env::current_dir().unwrap().join("relative")).unwrap()
+        );
+        assert_eq!(real(Path::new("")), Err(Problem::Empty));
+        assert_eq!(resolved(Path::new("")), Err(Problem::Empty));
+        #[cfg(windows)]
+        {
+            let verbatim = PathBuf::from(format!(r"\\?\{}", root.join("Program Files").display()));
+            assert_eq!(real(&verbatim).unwrap(), root.join("Program Files"));
+            assert_eq!(resolved(&verbatim).unwrap(), root.join("Program Files"));
+        }
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn links_are_followed_as_far_as_the_path_is_on_disk() {
+        let root = scratch("links");
+        fs::create_dir_all(root.join("target")).unwrap();
+        std::os::unix::fs::symlink(root.join("target"), root.join("link")).unwrap();
+        assert_eq!(resolved(&root.join("link")).unwrap(), root.join("target"));
+        assert_eq!(real(&root.join("link").join("new").join("x")).unwrap(), root.join("target").join("new").join("x"));
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn the_host_functions_follow_the_rules_of_this_system() {
+        let root = scratch("host");
+        let folder = clean(&format!("  \"{}\"  ", root.join("O'Neil 100%").join(".").display())).unwrap();
+        assert_eq!(folder, root.join("O'Neil 100%"));
+        assert_eq!(plain(&folder).unwrap(), folder);
+        assert!(uri(&folder).unwrap().ends_with("/O%27Neil%20100%25"));
+        assert_eq!(clean("~").unwrap(), clean(std::env::home_dir().unwrap().to_str().unwrap()).unwrap());
+        assert_eq!(clean("Mimvox data"), Err(Problem::NotAbsolute));
+
+        let separator = if WINDOWS { ";" } else { ":" };
+        let listed = env_list([&folder, &root], Some(OsStr::new("already"))).unwrap();
+        assert_eq!(
+            listed,
+            OsString::from(format!("{}{separator}{}{separator}already", folder.display(), root.display()))
+        );
+        assert_eq!(env_list([root.join(format!("a{separator}b"))], None), Err(Problem::ListSeparator));
+
+        assert_eq!(check_length(&folder, folder.to_str().unwrap().len()), Ok(()));
+        assert_eq!(check_length(&folder, 3), Err(Problem::TooLong));
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_path_that_is_not_unicode_is_refused() {
+        use std::os::unix::ffi::OsStrExt;
+        let broken = Path::new(OsStr::from_bytes(b"/data/\xff"));
+        assert_eq!(plain(broken), Err(Problem::NotUnicode));
+        assert_eq!(real(broken), Err(Problem::NotUnicode));
+        assert_eq!(uri(broken), Err(Problem::NotUnicode));
+        assert_eq!(env_list([broken], None), Err(Problem::NotUnicode));
+        assert_eq!(check_length(broken, 80), Err(Problem::NotUnicode));
+    }
+}
