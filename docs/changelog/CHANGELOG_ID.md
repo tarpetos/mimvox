@@ -1,5 +1,17 @@
 # Catatan perubahan
 
+## 0.10.4
+
+* **Penyiapan kembali berjalan di Windows:** di 0.10.2 dan 0.10.3 aplikasi yang terpasang tidak bisa memasang mesin
+  suara dan model suara di Windows ("invalid value ... for '--constraints'"). Aplikasi memberikan foldernya ke penyiapan
+  dalam bentuk panjang Windows `\\?\D:\...`, yang diubah penyiapan menjadi alamat file yang salah. Linux dan macOS tidak
+  terdampak.
+* **Catatan daftar tunggu muncul sejak awal untuk buku yang panjang:** Buku hanya menampilkan catatan tentang pembacaan
+  lebih cepat di cloud setelah waktu pembuatan diketahui, jadi di Mac, dan untuk model tanpa perkiraan kecepatan,
+  catatan itu baru muncul setelah bab pertama. Selama kecepatan belum diketahui, catatan kini muncul bila buku tergolong
+  panjang untuk kecepatan apa pun yang bisa dicapai komputer: lebih dari setengah jam audio di Mac atau prosesor, lebih
+  dari lima jam di kartu grafis. Waktu pembuatan tetap baru muncul setelah diketahui.
+
 ## 0.10.3
 
 * **Waktu untuk membuat buku kembali tepat:** 0.10.2 menyimpan satu kecepatan terukur untuk semua cara membaca, sehingga

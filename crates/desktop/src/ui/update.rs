@@ -924,6 +924,7 @@ fn action(s: &AppState, p: Palette, v: &str, kind: Kind) -> El {
 const NOTES_030: &str = "\n* **Romanian:** Speak, Book and Redub now offer Romanian. Record has Romanian reading texts too (Quick,\n  Standard and Pro), so a voice can be recorded and trained in Romanian from start to finish.\n* **A voice from recordings you already have:** Record's start page now begins with a card for audio or video\n  files of one person: no reading and no preset.\n* **Player:** no Stop button any more (pause, the knob and Close cover it).\n";
 const NOTES_020: &str = "\n* **Installers for every platform:** Windows x64 (setup .exe), Linux x64 (AppImage and .deb) and macOS on Apple\n  Silicon (.dmg), built by GitHub Actions for every release.\n* **Updates from inside the app:** a new version shows a banner under the header.\n* **Install only what you need:** the welcome screen lists the parts of the runtime with their sizes.\n";
 
+const NOTES_0104: &str = "\n* **Setup works on Windows again:** the speech engine and the voice models install as they should.\n* **The waitlist note shows for a long book** before the first chapter is read.\n";
 const NOTES_0103: &str = "\n* **The time to make a book is right again** after a book read by another model.\n* **The app keeps its menu entry after an update** and always opens again after the restart.\n";
 const NOTES_0102: &str = "\n* **Setup works from folders with spaces,** such as `D:\\Program Files`, on every system.\n* **OmniVoice speaks Hebrew, Malay, Tagalog, Khmer, Lao and Burmese.**\n* **How long a job takes** shows before it starts, in Book, Speak, Train and Edit.\n";
 const NOTES_0101: &str = "\n* **Background noise is removed while you record:** each take gets an Original | No noise switch,\n  ready when you stop, even without a graphics card.\n* **Generated speech is marked as AI-made** with an inaudible watermark.\n* **Training is no longer stopped on Linux when memory is plentiful.**\n";
@@ -951,10 +952,11 @@ fn demo(s: &mut AppState, newer: bool) {
     let current = env!("CARGO_PKG_VERSION");
     let mut list = Vec::new();
     if newer {
-        list.push(Release::new("0.10.4", "2026-12-11", "\n* **Updates window:** every version with its notes; install any of them, older ones too.\n* **Check for updates** whenever you like, from the version in the header.\n"));
+        list.push(Release::new("0.10.5", "2026-12-11", "\n* **Updates window:** every version with its notes; install any of them, older ones too.\n* **Check for updates** whenever you like, from the version in the header.\n"));
     }
-    list.push(Release::new(current, "2026-12-10", NOTES_0103));
+    list.push(Release::new(current, "2026-12-10", NOTES_0104));
     for (version, date, notes) in [
+        ("0.10.3", "2026-12-10", NOTES_0103),
         ("0.10.2", "2026-12-09", NOTES_0102),
         ("0.10.1", "2026-12-08", NOTES_0101),
         ("0.10.0", "2026-12-07", NOTES_0100),

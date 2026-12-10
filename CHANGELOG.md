@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.10.4
 
 * **Setup works on Windows again:** in 0.10.2 and 0.10.3 the installed app could not install the speech engine
   and the voice models on Windows ("invalid value ... for '--constraints'"). The app passed its folder to setup in

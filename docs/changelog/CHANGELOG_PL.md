@@ -1,5 +1,17 @@
 # Lista zmian
 
+## 0.10.4
+
+* **Instalacja znów działa w systemie Windows:** w wersjach 0.10.2 i 0.10.3 zainstalowana aplikacja nie mogła
+  zainstalować silnika mowy ani modeli głosu w systemie Windows („invalid value ... for '--constraints'”). Aplikacja
+  przekazywała instalacji swój folder w długiej postaci Windows `\\?\D:\...`, którą instalacja zamieniała na błędny
+  adres pliku. Linux i macOS nie były objęte problemem.
+* **Informacja o liście oczekujących pokazuje się od razu przy długiej książce:** Książka pokazywała informację o
+  szybszym czytaniu w chmurze dopiero wtedy, gdy znany był czas tworzenia, więc na Macu i przy modelach bez szacunku
+  szybkości pojawiała się dopiero po pierwszym rozdziale. Dopóki szybkość nie jest znana, pojawia się teraz, gdy książka
+  jest długa dla każdej szybkości, jaką komputer może osiągnąć: ponad pół godziny audio na Macu lub procesorze, ponad
+  pięć godzin na karcie graficznej. Czas tworzenia nadal pojawia się dopiero wtedy, gdy jest znany.
+
 ## 0.10.3
 
 * **Czas tworzenia książki znów się zgadza:** wersja 0.10.2 zapamiętywała jedną zmierzoną szybkość dla wszystkich

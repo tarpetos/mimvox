@@ -1,5 +1,17 @@
 # Registro delle modifiche
 
+## 0.10.4
+
+* **L'installazione funziona di nuovo su Windows:** nella 0.10.2 e nella 0.10.3 l'app installata non riusciva a
+  installare il motore vocale e i modelli di voce su Windows («invalid value ... for '--constraints'»). L'app passava la
+  sua cartella all'installazione nella forma lunga di Windows `\\?\D:\...`, che l'installazione trasformava in un
+  indirizzo di file sbagliato. Linux e macOS non erano interessati.
+* **La nota sulla lista d'attesa compare subito per un libro lungo:** Libro mostrava la nota sulla lettura più veloce
+  nel cloud solo quando il tempo per crearlo era già noto, quindi su un Mac, e con i modelli senza stima della velocità,
+  compariva solo dopo il primo capitolo. Finché la velocità non è nota, ora compare quando il libro è lungo per
+  qualsiasi velocità che il computer può raggiungere: più di mezz'ora di audio su un Mac o sul processore, più di cinque
+  ore su una scheda grafica. Il tempo per crearlo compare sempre solo quando è noto.
+
 ## 0.10.3
 
 * **Il tempo per creare un libro è di nuovo giusto:** la 0.10.2 teneva una sola velocità misurata per ogni modo di

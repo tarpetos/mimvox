@@ -1,5 +1,18 @@
 # Registro de alterações
 
+## 0.10.4
+
+* **A instalação volta a funcionar no Windows:** na 0.10.2 e na 0.10.3 o app instalado não conseguia instalar o
+  mecanismo de fala nem os modelos de voz no Windows ("invalid value ... for '--constraints'"). O app passava sua pasta
+  para a instalação na forma longa do Windows `\\?\D:\...`, que a instalação transformava em um endereço de arquivo
+  errado. Linux e macOS não foram afetados.
+* **O aviso da lista de espera aparece desde o início em um livro longo:** Livro mostrava o aviso sobre a leitura mais
+  rápida na nuvem só quando o tempo para gerar já era conhecido, então no Mac, e com modelos sem estimativa de
+  velocidade, ele aparecia só depois do primeiro capítulo. Enquanto a velocidade não é conhecida, agora ele aparece
+  quando o livro é longo para qualquer velocidade que o computador consiga atingir: mais de meia hora de áudio no Mac ou
+  no processador, mais de cinco horas em uma placa de vídeo. O tempo para gerar continua aparecendo só quando é
+  conhecido.
+
 ## 0.10.3
 
 * **O tempo para gerar um livro voltou a ser correto:** a 0.10.2 guardava uma única velocidade medida para todas as

@@ -1,5 +1,18 @@
 # Änderungsprotokoll
 
+## 0.10.4
+
+* **Die Installation funktioniert unter Windows wieder:** In 0.10.2 und 0.10.3 konnte die installierte App unter Windows
+  die Sprach-Engine und die Stimmmodelle nicht installieren („invalid value ... for '--constraints'“). Die App übergab
+  der Installation ihren Ordner in der langen Windows-Form `\\?\D:\...`, aus der die Installation eine falsche
+  Dateiadresse machte. Linux und macOS waren nicht betroffen.
+* **Der Hinweis zur Warteliste erscheint bei einem langen Buch sofort:** „Buch“ zeigte den Hinweis auf schnelleres
+  Vorlesen in der Cloud erst, wenn die Zeit zum Erstellen bekannt war, auf einem Mac und bei Modellen ohne
+  Geschwindigkeitsschätzung also erst nach dem ersten Kapitel. Solange keine Geschwindigkeit bekannt ist, erscheint er
+  jetzt, wenn das Buch für jede Geschwindigkeit lang ist, die der Computer erreichen kann: mehr als eine halbe Stunde
+  Audio auf einem Mac oder dem Prozessor, mehr als fünf Stunden auf einer Grafikkarte. Die Zeit zum Erstellen erscheint
+  weiterhin erst, wenn sie bekannt ist.
+
 ## 0.10.3
 
 * **Die Zeit für ein Buch stimmt wieder:** 0.10.2 behielt eine gemessene Geschwindigkeit für jede Art des Vorlesens,
