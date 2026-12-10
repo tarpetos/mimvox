@@ -51,8 +51,8 @@ richiede molte ore).
 
 | Sistema | GPU NVIDIA | GPU AMD | GPU Apple | GPU Intel | Solo processore (Intel o AMD) |
 | --- | --- | --- | --- | --- | --- |
-| **Windows** x64 | **Sì** (CUDA) | Previsto per la 0.11.0 | — | Previsto per la 0.11.0 | Sì, lento |
-| **Linux** x64 | **Sì** (CUDA) | **Sì** (ROCm) | — | Previsto per la 0.11.0 | Sì, lento |
+| **Windows** x64 | **Sì** (CUDA) | No (previsto per la 0.11.0) | — | No (previsto per la 0.11.0) | Sì, lento |
+| **Linux** x64 | **Sì** (CUDA) | **Sì** (ROCm) | — | No (previsto per la 0.11.0) | Sì, lento |
 | **macOS** Apple Silicon (M1 e successivi) | — | — | **Sì** (MPS) | — | — |
 
 Il supporto GPU per le schede AMD su Windows ([#204](https://github.com/tarpetos/mimvox/issues/204)) e per la grafica Intel Arc e Core Ultra su Windows e Linux ([#233](https://github.com/tarpetos/mimvox/issues/233)) è previsto per la 0.11.0. Lo provano persone che hanno queste GPU: se hai una GPU Intel, vedi [#233](https://github.com/tarpetos/mimvox/issues/233).

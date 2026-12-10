@@ -49,8 +49,8 @@ one; without one they run on the processor, which works but is several times slo
 
 | System | NVIDIA GPU | AMD GPU | Apple GPU | Intel GPU | Processor only (Intel or AMD) |
 | --- | --- | --- | --- | --- | --- |
-| **Windows** x64 | **Yes** (CUDA) | Planned for 0.11.0 | — | Planned for 0.11.0 | Yes, slow |
-| **Linux** x64 | **Yes** (CUDA) | **Yes** (ROCm) | — | Planned for 0.11.0 | Yes, slow |
+| **Windows** x64 | **Yes** (CUDA) | No (planned for 0.11.0) | — | No (planned for 0.11.0) | Yes, slow |
+| **Linux** x64 | **Yes** (CUDA) | **Yes** (ROCm) | — | No (planned for 0.11.0) | Yes, slow |
 | **macOS** Apple Silicon (M1 and later) | — | — | **Yes** (MPS) | — | — |
 
 GPU support for AMD cards on Windows ([#204](https://github.com/tarpetos/mimvox/issues/204)) and for Intel Arc and Core

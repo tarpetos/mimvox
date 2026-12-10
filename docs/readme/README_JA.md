@@ -41,8 +41,8 @@ Mimvox が動作する環境と、何で計算するかを示します。音声�
 
 | システム | NVIDIA GPU | AMD GPU | Apple GPU | Intel GPU | CPU のみ（Intel または AMD） |
 | --- | --- | --- | --- | --- | --- |
-| **Windows** x64 | **対応**（CUDA） | 0.11.0 で対応予定 | — | 0.11.0 で対応予定 | 対応（低速） |
-| **Linux** x64 | **対応**（CUDA） | **対応**（ROCm） | — | 0.11.0 で対応予定 | 対応（低速） |
+| **Windows** x64 | **対応**（CUDA） | 非対応（0.11.0 で対応予定） | — | 非対応（0.11.0 で対応予定） | 対応（低速） |
+| **Linux** x64 | **対応**（CUDA） | **対応**（ROCm） | — | 非対応（0.11.0 で対応予定） | 対応（低速） |
 | **macOS** Apple Silicon（M1 以降） | — | — | **対応**（MPS） | — | — |
 
 Windows の AMD カード（[#204](https://github.com/tarpetos/mimvox/issues/204)）と、Windows・Linux の Intel Arc および Core Ultra グラフィックス（[#233](https://github.com/tarpetos/mimvox/issues/233)）の GPU 対応は 0.11.0 で予定しています。これらの GPU をお持ちの方にテストしていただいています。Intel GPU をお持ちの方は [#233](https://github.com/tarpetos/mimvox/issues/233) をご覧ください。

@@ -41,8 +41,8 @@ Mimvox 能在哪些系统上运行，以及用什么硬件计算。只要有受�
 
 | 系统 | NVIDIA 显卡 | AMD 显卡 | Apple GPU | Intel 显卡 | 仅处理器（Intel 或 AMD） |
 | --- | --- | --- | --- | --- | --- |
-| **Windows** x64 | **支持**（CUDA） | 计划在 0.11.0 支持 | — | 计划在 0.11.0 支持 | 支持，较慢 |
-| **Linux** x64 | **支持**（CUDA） | **支持**（ROCm） | — | 计划在 0.11.0 支持 | 支持，较慢 |
+| **Windows** x64 | **支持**（CUDA） | 不支持（计划在 0.11.0 支持） | — | 不支持（计划在 0.11.0 支持） | 支持，较慢 |
+| **Linux** x64 | **支持**（CUDA） | **支持**（ROCm） | — | 不支持（计划在 0.11.0 支持） | 支持，较慢 |
 | **macOS** Apple Silicon（M1 及更新） | — | — | **支持**（MPS） | — | — |
 
 Windows 上的 AMD 显卡（[#204](https://github.com/tarpetos/mimvox/issues/204)）以及 Windows 和 Linux 上的 Intel Arc 与 Core Ultra 显卡（[#233](https://github.com/tarpetos/mimvox/issues/233)）的 GPU 支持计划在 0.11.0 推出。由拥有这些 GPU 的用户进行测试：如果你有 Intel GPU，请查看 [#233](https://github.com/tarpetos/mimvox/issues/233)。

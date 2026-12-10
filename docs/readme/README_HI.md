@@ -50,8 +50,8 @@ Mimvox कहाँ चलता है और किस हार्डवे�
 
 | सिस्टम | NVIDIA GPU | AMD GPU | Apple GPU | Intel GPU | सिर्फ़ प्रोसेसर (Intel या AMD) |
 | --- | --- | --- | --- | --- | --- |
-| **Windows** x64 | **हाँ** (CUDA) | 0.11.0 में योजना | — | 0.11.0 में योजना | हाँ, धीमा |
-| **Linux** x64 | **हाँ** (CUDA) | **हाँ** (ROCm) | — | 0.11.0 में योजना | हाँ, धीमा |
+| **Windows** x64 | **हाँ** (CUDA) | नहीं (0.11.0 में योजना) | — | नहीं (0.11.0 में योजना) | हाँ, धीमा |
+| **Linux** x64 | **हाँ** (CUDA) | **हाँ** (ROCm) | — | नहीं (0.11.0 में योजना) | हाँ, धीमा |
 | **macOS** Apple Silicon (M1 और बाद के) | — | — | **हाँ** (MPS) | — | — |
 
 Windows पर AMD कार्ड ([#204](https://github.com/tarpetos/mimvox/issues/204)) और Windows व Linux पर Intel Arc और Core Ultra ग्राफ़िक्स ([#233](https://github.com/tarpetos/mimvox/issues/233)) के लिए GPU सपोर्ट 0.11.0 में आने की योजना है। इसे इन GPU वाले लोग टेस्ट करते हैं: अगर आपके पास Intel GPU है, तो [#233](https://github.com/tarpetos/mimvox/issues/233) देखें।

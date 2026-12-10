@@ -51,8 +51,8 @@ una voz lleva muchas horas).
 
 | Sistema | GPU NVIDIA | GPU AMD | GPU Apple | GPU Intel | Solo procesador (Intel o AMD) |
 | --- | --- | --- | --- | --- | --- |
-| **Windows** x64 | **Sí** (CUDA) | Previsto para 0.11.0 | — | Previsto para 0.11.0 | Sí, lento |
-| **Linux** x64 | **Sí** (CUDA) | **Sí** (ROCm) | — | Previsto para 0.11.0 | Sí, lento |
+| **Windows** x64 | **Sí** (CUDA) | No (previsto para 0.11.0) | — | No (previsto para 0.11.0) | Sí, lento |
+| **Linux** x64 | **Sí** (CUDA) | **Sí** (ROCm) | — | No (previsto para 0.11.0) | Sí, lento |
 | **macOS** Apple Silicon (M1 y posteriores) | — | — | **Sí** (MPS) | — | — |
 
 El soporte de GPU para tarjetas AMD en Windows ([#204](https://github.com/tarpetos/mimvox/issues/204)) y para los gráficos Intel Arc y Core Ultra en Windows y Linux ([#233](https://github.com/tarpetos/mimvox/issues/233)) está previsto para la 0.11.0. Lo prueban personas que tienen estas GPU: si tienes una GPU Intel, consulta [#233](https://github.com/tarpetos/mimvox/issues/233).
