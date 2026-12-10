@@ -6,6 +6,10 @@
   and the voice models on Windows ("invalid value ... for '--constraints'"). The app passed its folder to setup in
   Windows' long `\\?\D:\...` form, which setup turned into a broken file address. Linux and macOS were not
   affected.
+* **The waitlist note shows for a long book from the start:** on a Mac or a computer without a graphics card, Book
+  showed the note about faster cloud reading only after the first chapter was read. These machines read slower than
+  real time with every model but HolosTTS, so a book with more than half an hour of audio now shows it at once. The
+  time to make still appears only once it is measured.
 
 ## 0.10.3
 
