@@ -2,7 +2,8 @@ use crate::i18n::{Lang, t, tf};
 use cargo_packager_updater::semver::Version;
 use cargo_packager_updater::{Config, Update, UpdaterBuilder, WindowsConfig, WindowsUpdateInstallMode, reqwest};
 use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -344,15 +345,36 @@ pub fn install_pending() {
         return;
     }
     let appimage = std::env::var_os("APPIMAGE").map(PathBuf::from).map(|path| rename_appimage(path, &new_version));
+    #[cfg(target_os = "linux")]
+    if let Some(image) = &appimage {
+        crate::desktop::follow(image);
+    }
     if relaunch {
         let started = if cfg!(target_os = "macos") {
-            app_bundle().map(|app| std::process::Command::new("open").arg("-n").arg(app).spawn())
+            app_bundle().map(|app| relaunch_command(&app, true).spawn())
         } else {
-            appimage.map(|image| std::process::Command::new(image).spawn())
+            appimage.map(|image| relaunch_command(&image, false).spawn())
         };
         if let Some(Err(e)) = started {
             eprintln!("mimvox: the updated app could not be started: {e}");
         }
+    }
+}
+
+/// Rune's single-instance check in the new process waits for this pid to exit; without it the new process could
+/// hand its launch to this exiting one and quit.
+const RELAUNCH_AFTER: &str = "RUNE_RELAUNCH_AFTER";
+
+fn relaunch_command(target: &Path, bundle: bool) -> Command {
+    let after = std::process::id().to_string();
+    if bundle {
+        let mut open = Command::new("open");
+        open.arg("-n").arg(target).arg("--env").arg(format!("{RELAUNCH_AFTER}={after}"));
+        open
+    } else {
+        let mut app = Command::new(target);
+        app.env(RELAUNCH_AFTER, after);
+        app
     }
 }
 
@@ -404,6 +426,19 @@ mod tests {
     }
 
     const CHANGELOG: &str = "# Changelog\n\n## 0.10.01\n\n* Hundertundeins.\n\n## 0.10.0\n\n* Hundert.\n\n### Details\n\n* Mehr.\n\n## 0.9.4\n\n* Neun.\n";
+
+    #[test]
+    fn a_relaunched_app_waits_for_this_one_to_exit() {
+        let pid = std::process::id().to_string();
+        let image = relaunch_command(Path::new("/opt/Mimvox_0.10.3_x86_64.AppImage"), false);
+        assert_eq!(image.get_program(), "/opt/Mimvox_0.10.3_x86_64.AppImage");
+        let envs: Vec<_> = image.get_envs().collect();
+        assert_eq!(envs, [(std::ffi::OsStr::new(RELAUNCH_AFTER), Some(std::ffi::OsStr::new(&pid)))]);
+        let bundle = relaunch_command(Path::new("/Applications/Mimvox.app"), true);
+        assert_eq!(bundle.get_program(), "open");
+        let args: Vec<_> = bundle.get_args().collect();
+        assert_eq!(args, ["-n", "/Applications/Mimvox.app", "--env", &format!("RUNE_RELAUNCH_AFTER={pid}")]);
+    }
 
     #[test]
     fn a_section_runs_from_its_heading_to_the_next_one() {
