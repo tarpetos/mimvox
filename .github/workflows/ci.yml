@@ -70,7 +70,7 @@ jobs:
           echo "$files"
           check() { if grep -qE "$2" <<< "$files"; then echo "$1=true" >> "$GITHUB_OUTPUT"; fi; }
           check python '\.py$|^pyproject\.toml$|^\.github/workflows/lint\.yml$'
-          check engine '^(engine|tools/setup)/.*\.py$|^engine/tests/path_cases\.json$|^(pyproject\.toml|uv\.lock)$|^\.github/workflows/test\.yml$'
+          check engine '^(engine|tools|scripts)/.*\.py$|^engine/tests/path_cases\.json$|^(pyproject\.toml|uv\.lock)$|^\.github/workflows/test\.yml$'
           check setup '^tools/setup/|^engine/src/mimvox_engine/pathrules\.py$|^crates/engine-client/|^crates/desktop/src/ui/setuprun\.rs$|^scripts/build/stage_resources\.py$|^\.github/workflows/fresh-setup\.yml$'
           check rust '^crates/|^engine/tests/path_cases\.json$|^engine/src/mimvox_engine/pathrules\.py$|(^|/)(Cargo\.toml|Cargo\.lock|rustfmt\.toml|clippy\.toml)$|^\.github/workflows/(lint|test)\.yml$'
 

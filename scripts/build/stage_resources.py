@@ -22,7 +22,7 @@ import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).absolute().parents[2]
 STAGE = REPO / "crates" / "desktop" / "target" / "bundle-resources"
 
 REQUIRED_DIRS = ["engine/src", "presets", "tools/setup", "contract"]

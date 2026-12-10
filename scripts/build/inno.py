@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import subprocess
 import sys
 import tempfile
@@ -15,7 +16,10 @@ from pathlib import Path
 
 from stage_resources import fetch
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).absolute().parents[2]
+_rules = importlib.util.spec_from_file_location("pathrules", REPO / "engine" / "src" / "mimvox_engine" / "pathrules.py")
+pathrules = importlib.util.module_from_spec(_rules)
+_rules.loader.exec_module(pathrules)
 ICON_PNG = REPO / "tools" / "release" / "icons" / "icon_512x512.png"
 ICON_ICO = REPO / "tools" / "release" / "icons" / "icon.ico"
 FONT_BOLD = REPO / "crates" / "desktop" / "assets" / "fonts" / "NotoSans-Bold.ttf"
@@ -736,6 +740,14 @@ def uninstall_code(app_id: str) -> str:
     )
 
 
+def folder(written: Path) -> Path:
+    """The folder of the command line as the full path Inno Setup is given."""
+    try:
+        return pathrules.real(pathrules.given(written))
+    except pathrules.PathProblem as problem:
+        sys.exit(f"{written} cannot be used as a folder ({problem.key})")
+
+
 def iss(
     version: str, arch: str, stage: Path, out: Path, banners: list[Path], smalls: list[Path], app_id: str = APP
 ) -> str:
@@ -977,7 +989,7 @@ def main() -> int:
         banners, smalls = draw_images(Path(tmp) / "images")
         script = Path(tmp) / "mimvox.iss"
         script.write_text(
-            iss(args.version, args.arch, args.stage.resolve(), args.out.resolve(), banners, smalls, args.app_id),
+            iss(args.version, args.arch, folder(args.stage), folder(args.out), banners, smalls, args.app_id),
             encoding="utf-8-sig",
         )
         iscc = ensure_iscc(args.cache)
