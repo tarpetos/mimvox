@@ -402,7 +402,7 @@ def _prepare_data_dir(data: config.DataDir) -> None:
 async def serve(runtime_path: str, data_dir: str, out: BinaryIO, inp: BinaryIO) -> int:
     runtime = config.load_runtime(runtime_path)
     config.skip_miopen_timing(runtime)
-    data = config.DataDir(await aio.run_io(Path(data_dir).absolute))
+    data = config.DataDir(Path(data_dir))
     server = Server(out, runtime, data.root)
     await aio.run_io(_prepare_data_dir, data)
     from . import components
@@ -454,7 +454,7 @@ class _CliContext:
 
 def _import_cli(args: argparse.Namespace) -> int:
     logging.basicConfig(stream=sys.stderr, level=logging.WARNING)
-    data = config.DataDir(Path(args.data_dir).absolute())
+    data = config.DataDir(Path(args.data_dir))
     data.ensure()
     with contextlib.suppress(OSError, ValueError):
         media.configure(config.load_runtime(data.root / "runtime.toml"))
@@ -477,11 +477,19 @@ def _import_cli(args: argparse.Namespace) -> int:
 
 
 def _given(text: str) -> str:
-    """A path of the command line, taken from the working folder when it is not a full one."""
+    """A path of the command line as it is written, taken from the working folder when it is not a full one."""
     try:
-        return pathrules.clean(text, base=Path.cwd())
+        return pathrules.given(text)
     except pathrules.PathProblem as problem:
-        raise argparse.ArgumentTypeError(problem.key) from problem
+        raise argparse.ArgumentTypeError(f"{t('path.refused')} ({problem.key})") from problem
+
+
+def _failed(error: EngineError) -> bytes:
+    """The line that tells the app why the engine cannot start."""
+    cause = error.__cause__
+    reason = cause.key if isinstance(cause, pathrules.PathProblem) else error.code
+    line = {"event": "failed", "job": None, "data": {"reason": reason, "message": error.message}}
+    return json.dumps(line, ensure_ascii=False).encode() + b"\n"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -493,10 +501,10 @@ def main(argv: list[str] | None = None) -> int:
     ip = sub.add_parser("import", help="create a voice from existing recordings / RVC model and print it as JSON")
     ip.add_argument("--data-dir", required=True, type=_given, help="data directory")
     ip.add_argument("--name", required=True, help="voice name")
-    ip.add_argument("--reference", help="reference clip (becomes reference.wav)")
-    ip.add_argument("--dataset-dir", help="folder with part<N>.wav files")
-    ip.add_argument("--rvc-model", help="trained RVC .pth")
-    ip.add_argument("--rvc-index", help="matching RVC .index")
+    ip.add_argument("--reference", type=_given, help="reference clip (becomes reference.wav)")
+    ip.add_argument("--dataset-dir", type=_given, help="folder with part<N>.wav files")
+    ip.add_argument("--rvc-model", type=_given, help="trained RVC .pth")
+    ip.add_argument("--rvc-index", type=_given, help="matching RVC .index")
     ip.add_argument(
         "--language",
         default=None,
@@ -518,6 +526,9 @@ def main(argv: list[str] | None = None) -> int:
     code = 1
     try:
         code = asyncio.run(serve(args.runtime, args.data_dir, out, inp))
+    except EngineError as error:
+        log.error("the engine cannot start: %s (%s)", error.message, error.detail)
+        out.write(_failed(error))
     except BaseException:
         log.exception("engine failed")
         from .training import proc

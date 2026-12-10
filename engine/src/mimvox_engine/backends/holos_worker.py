@@ -37,7 +37,7 @@ kit = _load_by_path("mimvox_worker_kit", HERE.parent / "worker_kit.py")
 INP, OUT = kit.open_channels()  # before torch / stanza: they print, also from C code
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--model-dir", required=True)
+ap.add_argument("--model-dir", required=True, type=kit.given_path)
 ap.add_argument("--device", default="cuda")
 ap.add_argument("--voice-cache", type=int, default=4)
 args = ap.parse_args()
@@ -123,7 +123,7 @@ def op_release(_req=None):
 
 def _sig(path):
     st = Path(path).stat()
-    return (Path(path).absolute(), st.st_mtime_ns, st.st_size)
+    return (Path(path), st.st_mtime_ns, st.st_size)
 
 
 def _voice(ref):
@@ -226,7 +226,7 @@ def op_synth(req):
     peak = float(np.abs(audio).max())
     if peak > 0.99:
         audio = audio * (0.99 / peak)
-    Path(out).absolute().parent.mkdir(parents=True, exist_ok=True)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
     sf.write(out, audio, SR, subtype="PCM_16")
     return {
         "out": out,

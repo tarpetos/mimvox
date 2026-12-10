@@ -61,7 +61,7 @@ _wh_spec.loader.exec_module(whisper_half)
 INP, OUT = kit.open_channels()  # protocol on private descriptors; library prints go to stderr
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--models-root", required=True)
+ap.add_argument("--models-root", required=True, type=kit.given_path)
 args = ap.parse_args()
 
 UNLOAD_S = float(os.environ.get("MIMVOX_SPEECH_UNLOAD_S", "180"))

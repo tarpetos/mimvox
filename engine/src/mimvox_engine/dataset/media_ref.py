@@ -468,7 +468,7 @@ def _paths(params: dict[str, Any]) -> list[Path]:
         raise EngineError("bad_request", t("media_ref.too_many_files", count=MAX_FILES))
     seen, out = set(), []
     for p in paths:
-        a = Path(p).absolute()
+        a = config.full_path(p, "paths")
         if a not in seen:
             seen.add(a)
             out.append(a)

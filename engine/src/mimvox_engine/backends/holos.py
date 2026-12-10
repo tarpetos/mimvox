@@ -232,7 +232,7 @@ def _sig(path: str | Path) -> tuple | None:
         st = path.stat()
     except OSError:
         return None
-    return (path.absolute(), st.st_mtime_ns, st.st_size)
+    return (path, st.st_mtime_ns, st.st_size)
 
 
 HOLOS = HolosBackend()

@@ -35,7 +35,7 @@ kit = load_by_path("mimvox_worker_kit", HERE.parent / "worker_kit.py")
 
 def parse_args():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model-dir", required=True)
+    ap.add_argument("--model-dir", required=True, type=kit.given_path)
     ap.add_argument("--device", default="cuda")
     args = ap.parse_args()
     os.environ.setdefault("HF_HUB_OFFLINE", "1")
@@ -113,7 +113,7 @@ def run(name, inp, out, args, load, speak, release=None, design=None):
             raise kit.OpError("not_found", "The recording of this voice is missing. Record or add it again.")
         op_load()
         lang = str(req.get("lang") or "en").lower()
-        Path(out_path).absolute().parent.mkdir(parents=True, exist_ok=True)
+        Path(out_path).parent.mkdir(parents=True, exist_ok=True)
         clip = prompt_clip(req, Path(out_path))
         t0 = time.time()
         try:
@@ -149,7 +149,7 @@ def run(name, inp, out, args, load, speak, release=None, design=None):
             raise kit.OpError("bad_request", "design needs 'text' and 'out'")
         op_load()
         lang = str(req.get("lang") or "en").lower()
-        Path(out_path).absolute().parent.mkdir(parents=True, exist_ok=True)
+        Path(out_path).parent.mkdir(parents=True, exist_ok=True)
         t0 = time.time()
         with torch.inference_mode():
             audio, sr = design(

@@ -9,6 +9,7 @@ from typing import Any
 import numpy as np
 import soundfile as sf
 
+from .. import config
 from ..i18n import t
 from ..registry import EngineError, method
 from . import pace, store
@@ -336,7 +337,7 @@ def add_reference(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
         raise EngineError("bad_request", "'path' must be an audio file path")
     if tts.is_busy():
         raise tts.busy_error(t("busy.add_reference"))
-    y, sr = read_audio(Path(path).absolute())
+    y, sr = read_audio(config.full_path(path))
     if len(y) == 0:
         raise EngineError("bad_request", t("dataset.audio_empty"))
     if sr > store.MAX_RATE:

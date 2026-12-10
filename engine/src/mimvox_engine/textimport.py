@@ -2491,6 +2491,7 @@ def text_import(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
     given = Path(path)
     if not given.is_absolute():
         raise EngineError("bad_request", "'path' must be an absolute path")
+    given = config.full_path(path)
     if not given.exists():
         raise EngineError("bad_request", t("textimport.file_gone"), f"not found: {path}")
     if given.is_dir():

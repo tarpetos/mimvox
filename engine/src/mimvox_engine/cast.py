@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from . import aio, components, memguard, narration, pathrules, workerproc
+from . import aio, components, config, memguard, narration, pathrules, workerproc
 from .i18n import t
 from .registry import EngineError
 
@@ -215,7 +215,7 @@ def _env() -> dict[str, str]:
     try:
         env[key] = pathrules.env_list(_library_dirs(), existing=env.get(key))
     except pathrules.PathProblem as problem:
-        log.warning("the libraries that came with torch are not put on %s: %s", key, problem)
+        raise config.stopped(problem, key) from problem
     return env
 
 

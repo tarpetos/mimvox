@@ -96,7 +96,7 @@ def _inference(model, cap):
 def speak(model, text, lang, prompt, req):
     exaggeration = round(max(0.25, min(1.0, 0.5 * float(req.get("expressiveness") or 0.8) / 0.8)), 3)
     st = Path(prompt["wav"]).stat()
-    key = (Path(req["ref"]).absolute(), req.get("start"), req.get("end"), st.st_size, exaggeration)
+    key = (Path(req["ref"]), req.get("start"), req.get("end"), st.st_size, exaggeration)
     if _conds["key"] != key:
         model.prepare_conditionals(prompt["wav"], exaggeration=exaggeration)
         _conds["key"] = key

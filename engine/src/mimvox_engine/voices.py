@@ -386,7 +386,7 @@ def _existing_file(params: dict[str, Any], key: str, required: bool = False) -> 
         return None
     if not isinstance(value, str):
         raise EngineError("bad_request", f"'{key}' must be a path string")
-    path = Path(value).absolute()
+    path = config.full_path(value, key)
     if not path.is_file():
         raise EngineError("not_found", t("voices.file_gone"), f"{key}: file not found: {path}")
     return path
@@ -431,7 +431,7 @@ def import_voice(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
                 t("voices.folder_gone"),
                 f"dataset_dir: folder not found: {ds_dir!r}",
             )
-        for entry in Path(ds_dir).absolute().iterdir():
+        for entry in config.full_path(ds_dir, "dataset_dir").iterdir():
             m = _PART_FILE.match(entry.name)
             if m:
                 parts.append((int(m.group(1)), entry))

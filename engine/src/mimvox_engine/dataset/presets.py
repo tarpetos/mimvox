@@ -21,7 +21,10 @@ def presets_dir() -> Path:
     env = config.env_path("MIMVOX_PRESETS")
     if env:
         return env
-    here = pathrules.resolved(__file__)
+    try:
+        here = pathrules.resolved(__file__)
+    except pathrules.PathProblem as problem:
+        raise config.stopped(problem, "presets") from problem
     for parent in here.parents:
         cand = parent / "presets"
         if cand.is_dir() and (any(cand.glob("*/*.md")) or any(cand.glob("*.md"))):

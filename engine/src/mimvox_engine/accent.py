@@ -126,7 +126,7 @@ def clip_f0(path: str | Path) -> float | None:
         st = path.stat()
     except OSError:
         return None
-    key = (path.absolute(), st.st_mtime_ns, st.st_size)
+    key = (path, st.st_mtime_ns, st.st_size)
     with _F0_LOCK:
         if key in _F0_CACHE:
             return _F0_CACHE[key]
@@ -149,7 +149,7 @@ def peek_native(user_reference: str | Path, choice: str = "auto") -> tuple[bool,
         st = user_reference.stat()
     except OSError:
         return False, None
-    key = (user_reference.absolute(), st.st_mtime_ns, st.st_size)
+    key = (user_reference, st.st_mtime_ns, st.st_size)
     with _F0_LOCK:
         if key not in _F0_CACHE:
             return False, None

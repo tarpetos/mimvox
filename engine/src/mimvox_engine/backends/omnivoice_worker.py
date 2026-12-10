@@ -45,8 +45,8 @@ kit = _load_by_path("mimvox_worker_kit", HERE.parent / "worker_kit.py")
 INP, OUT = kit.open_channels()  # before torch / transformers: they print, also from C code
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--model-dir", required=True)
-ap.add_argument("--whisper-dir", default="")
+ap.add_argument("--model-dir", required=True, type=kit.given_path)
+ap.add_argument("--whisper-dir", type=kit.given_path)
 ap.add_argument("--device", default="cuda")
 ap.add_argument("--unload-after", type=float, default=0.0)
 ap.add_argument("--exit-after", type=float, default=0.0)
@@ -224,7 +224,7 @@ def _idle_unload():
 
 def _sig(path):
     st = Path(path).stat()
-    return [Path(path).absolute(), st.st_mtime_ns, st.st_size]
+    return [Path(path), st.st_mtime_ns, st.st_size]
 
 
 def _load_mono(path):
@@ -462,7 +462,7 @@ def _save(out, audio, t0, text):
     if torch.cuda.is_available():
         torch.cuda.empty_cache()  # the RVC worker shares the card
     sr = int(_state["model"].sampling_rate)
-    Path(out).absolute().parent.mkdir(parents=True, exist_ok=True)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
     sf.write(out, np.clip(audio, -1.0, 1.0), sr, subtype="PCM_16")
     return {"out": out, "sr": sr, "duration_s": round(len(audio) / sr, 3), "gen_s": round(gen_s, 3), "text": text}
 

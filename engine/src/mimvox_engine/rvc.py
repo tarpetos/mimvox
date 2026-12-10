@@ -84,7 +84,7 @@ def model_sig(pth: str | Path) -> tuple | None:
         st = pth.stat()
     except OSError:
         return None
-    return (pth.absolute(), st.st_mtime_ns, st.st_size)
+    return (pth, st.st_mtime_ns, st.st_size)
 
 
 _WORKER: RvcWorker | None = None

@@ -2,15 +2,34 @@
 uses the standard library only. Protocol: one JSON object per line each way; ``cancel`` and ``quit`` get no reply.
 """
 
+import argparse
 import asyncio
 import concurrent.futures
 import contextlib
+import importlib.util
 import json
 import os
 import re
 import sys
 import threading
 import traceback
+from pathlib import Path
+
+
+def _path_rules():
+    spec = importlib.util.spec_from_file_location("mimvox_pathrules", Path(__file__).with_name("pathrules.py"))
+    rules = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rules)
+    return rules
+
+
+def given_path(text):
+    """For argparse: a folder of the command line, held to the path rules as the engine holds it."""
+    rules = _path_rules()
+    try:
+        return rules.given(text)
+    except rules.PathProblem as problem:
+        raise argparse.ArgumentTypeError(f"this path cannot be used ({problem.key})") from problem
 
 
 class Cancelled(Exception):

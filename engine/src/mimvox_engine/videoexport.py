@@ -159,7 +159,7 @@ def parse_images(value: Any, from_zero: bool = True) -> tuple[list[Path], list[f
             isinstance(start, bool) or not isinstance(start, (int, float)) or not math.isfinite(start) or start < 0
         ):
             raise EngineError("bad_request", f"the start of image {k} must be a number of seconds")
-        paths.append(Path(item["path"]))
+        paths.append(config.full_path(item["path"], f"image {k}"))
         starts.append(None if start is None else float(start))
     given = [s for s in starts if s is not None]
     if given and len(given) != len(starts):
@@ -671,7 +671,7 @@ def _dest(params: dict[str, Any], fmt: str) -> Path:
     dest = params.get("dest")
     if not isinstance(dest, str) or not Path(dest).is_absolute():
         raise EngineError("bad_request", "'dest' must be an absolute file path")
-    out = Path(dest)
+    out = config.full_path(dest, "dest")
     if out.suffix.lower() != f".{fmt}":
         raise EngineError("bad_request", f"'dest' must end in .{fmt}")
     if out.is_dir():

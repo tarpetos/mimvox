@@ -45,7 +45,7 @@ def _path(params: dict[str, Any]) -> Path:
     p = params.get("path")
     if not isinstance(p, str) or not p:
         raise EngineError("bad_request", "'path' must be a file path")
-    path = Path(p).absolute()
+    path = config.full_path(p)
     if not path.is_file():
         raise EngineError("not_found", t("redub.file_gone"), f"file not found: {path}")
     return path

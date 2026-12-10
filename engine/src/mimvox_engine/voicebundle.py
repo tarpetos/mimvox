@@ -71,6 +71,8 @@ def _sha256_file(path: Path) -> str:
 def export_voice(data: config.DataDir, voice_id: str, dest: Any) -> dict[str, Any]:
     if dest not in (None, "") and (not isinstance(dest, str) or not Path(dest).is_absolute()):
         raise EngineError("bad_request", "'dest' must be an absolute file path")
+    if dest:
+        dest = str(config.full_path(dest, "dest"))
     if dest and Path(dest).is_dir():
         raise EngineError("bad_request", f"'dest' is a folder: {dest}")
     meta = {k: v for k, v in voices.read_meta(data, voice_id).items() if k not in _VOLATILE}
@@ -111,7 +113,7 @@ def export_voice(data: config.DataDir, voice_id: str, dest: Any) -> dict[str, An
             )
             zf.writestr(_zipinfo(MANIFEST, len(manifest)), manifest)
         digest = _sha256_file(part)
-        path = Path(dest).absolute() if dest else out_dir / f"{voice_id}-{digest[:12]}.mimvoice"
+        path = config.full_path(dest, "dest") if dest else out_dir / f"{voice_id}-{digest[:12]}.mimvoice"
         part.replace(path)
     except BaseException:
         part.unlink(missing_ok=True)

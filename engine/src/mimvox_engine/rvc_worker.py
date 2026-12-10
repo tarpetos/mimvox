@@ -30,10 +30,10 @@ kit = _load_kit()
 INP, OUT = kit.open_channels()  # before Applio's imports: they print a lot, also from C code
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--applio", required=True)
+ap.add_argument("--applio", required=True, type=kit.given_path)
 args = ap.parse_args()
 
-APPLIO = Path(args.applio).absolute()
+APPLIO = Path(args.applio)
 os.chdir(APPLIO)
 sys.path.insert(0, str(APPLIO))
 
@@ -47,7 +47,7 @@ _index_cache = {}
 
 def _cached_read_index(path, *a, **kw):
     st = Path(path).stat()
-    key = (Path(path).absolute(), st.st_mtime_ns, st.st_size)
+    key = (Path(path), st.st_mtime_ns, st.st_size)
     if key not in _index_cache:
         _index_cache.clear()
         _index_cache[key] = _orig_read_index(path, *a, **kw)
@@ -70,7 +70,7 @@ def safe_index(path):
         return path
     _safe_dir.mkdir(parents=True, exist_ok=True)
     st = Path(path).stat()
-    key = hashlib.sha1(f"{Path(path).absolute()}{st.st_mtime_ns}".encode(), usedforsecurity=False).hexdigest()[:16]
+    key = hashlib.sha1(f"{Path(path)}{st.st_mtime_ns}".encode(), usedforsecurity=False).hexdigest()[:16]
     dst = _safe_dir / (key + ".index")
     if not dst.exists():
         shutil.copyfile(path, dst)

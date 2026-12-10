@@ -197,7 +197,6 @@ class OmniVoiceBackend(TtsBackend):
     def _ensure_client(self, runtime: dict[str, Any]) -> WorkerClient:
         if self._client is None:
             py, model = omnivoice_python(runtime), omnivoice_model_dir(runtime)
-            whisper_dir = model.parent / "whisper" if model else ""
             device = "cpu" if self._cpu else config.backend(runtime)
             self._device = device if device in ("cuda", "mps", "cpu") else "cuda"
             argv = [
@@ -206,8 +205,7 @@ class OmniVoiceBackend(TtsBackend):
                 WORKER,
                 "--model-dir",
                 model,
-                "--whisper-dir",
-                whisper_dir,
+                *(["--whisper-dir", model.parent / "whisper"] if model else []),
                 "--device",
                 self._device,
                 "--prompt-cache",
@@ -447,7 +445,7 @@ def _sig(path: str | Path) -> tuple | None:
         st = path.stat()
     except OSError:
         return None
-    return (path.absolute(), st.st_mtime_ns, st.st_size)
+    return (path, st.st_mtime_ns, st.st_size)
 
 
 OMNIVOICE = OmniVoiceBackend()

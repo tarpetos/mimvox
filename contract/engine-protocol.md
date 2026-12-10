@@ -124,6 +124,7 @@ making a voice). Other errors have no `reason`.
 | Event | Data | When |
 | --- | --- | --- |
 | `ready` | the `hello` result | once, at start |
+| `failed` | `{"reason","message"}` | instead of `ready`, when the engine cannot start; it exits right after. `reason` is the key of the path rules (`path.list_separator`, ...) for a folder or file the engine was told to use and cannot, else the error code |
 | `models` | `{"tts":"ready|loading|paused|missing","rvc":"ready|loading|paused|missing"}` | every time a model state changes (start-up, training hand-over, reload) |
 | `voice.warm` | `{"id","ok":true,"elapsed_s","reference_language","rtf"?}` or `{"id","ok":false,"message"}` | a `voices.warm` finished (`reference_language`: see [Reference language](#reference-language)) |
 
@@ -202,6 +203,12 @@ in this order:
 | Windows | `%LOCALAPPDATA%\mimvox` (never Roaming) | `%LOCALAPPDATA%\mimvox\location.toml` |
 | macOS | `~/Library/Application Support/mimvox` | `~/Library/Application Support/mimvox/location.toml` |
 | Linux | `$XDG_DATA_HOME` or `~/.local/share`, plus `/mimvox` | `${XDG_CONFIG_HOME:-~/.config}/mimvox/location.toml` |
+
+Each of these paths is taken exactly as it is written and held to the path rules
+(`engine/src/mimvox_engine/pathrules.py`, `crates/paths`). One that the rules refuse, or a `location.toml` that is
+there and cannot be read, is not skipped for the next source: the app, setup, `mimvox-server` and `mimvox-mcp` stop
+and say so. A data directory whose path has the separator of `PATH` (`;` on Windows, `:` elsewhere) is refused. A
+path in a request (`path`, `dest`, a folder) that the rules refuse is `bad_request` with a plain message.
 
 Setup writes `location.toml` only when the chosen data directory is not the default one (and removes a stale one when
 it is the default again). `runtime.toml` always lives in the data directory itself. Running setup again with an

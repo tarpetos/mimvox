@@ -28,16 +28,16 @@ if not HOST:
     INP, OUT = kit.open_channels()
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--seed-vc", required=True)
-ap.add_argument("--models", required=True)
+ap.add_argument("--seed-vc", required=True, type=kit.given_path)
+ap.add_argument("--models", required=True, type=kit.given_path)
 ap.add_argument("--device", default="cuda")
 ap.add_argument(
     "--unload-after", type=float, default=float(os.environ.get("MIMVOX_ZSVC_UNLOAD_S", "0"))
 )  # 0: exit instead
 args = ap.parse_args(HOST["argv"] if HOST else None)
 
-SEED_VC = Path(args.seed_vc).absolute()
-MODELS = Path(args.models).absolute()
+SEED_VC = Path(args.seed_vc)
+MODELS = Path(args.models)
 SR = 22050  # the speech model's rate (mel hop 256)
 HOP = 256
 REF_MAX_S = 20.0  # reference used (Seed-VC allows 25 s, but prompt + source share a 30 s context)
@@ -224,7 +224,7 @@ def _load(path, max_s=None):
 
 def _prompt(m, ref):
     st = Path(ref).stat()
-    key = (Path(ref).absolute(), st.st_mtime_ns, st.st_size)
+    key = (Path(ref), st.st_mtime_ns, st.st_size)
     if key in _prompts:
         _prompts.move_to_end(key)
         return _prompts[key]
@@ -305,7 +305,7 @@ def op_convert(req):
     prompt = _prompt(m, ref)
     worker.check_cancel()
     y = _convert(m, _load(src), prompt, steps, cfg)
-    Path(out).absolute().parent.mkdir(parents=True, exist_ok=True)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
     sf.write(out, y, SR, subtype="PCM_16")
     return {"elapsed": round(time.time() - t0, 3), "duration_s": round(len(y) / SR, 3), "sr": SR}
 

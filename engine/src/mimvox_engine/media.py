@@ -140,13 +140,13 @@ def add_to_path() -> None:
     """Put the ffmpeg folder first on PATH of this process (libraries that shell out to ``ffmpeg`` then find it)."""
     exe = ffmpeg_path()
     if exe:
-        folder = str(exe.absolute().parent)
         listed = os.environ.get("PATH", "")
         try:
+            folder = str(Path(pathrules.given(exe)).parent)
             if folder not in pathrules.env_entries(listed):
                 os.environ["PATH"] = pathrules.env_list([folder], existing=listed)
         except pathrules.PathProblem as problem:
-            log.warning("the ffmpeg folder is not put on PATH: %s", problem)
+            raise config.stopped(problem, "PATH") from problem
 
 
 def require_ffmpeg() -> Path:
@@ -187,15 +187,15 @@ def _no_audio(err: bytes) -> bool:
 def resolved(path: str | Path, name: str = "path") -> Path:
     """Where ``path`` is once every link is followed; one that cannot be a path is the request's mistake."""
     try:
-        return pathrules.resolved(path)
+        return pathrules.resolved(pathrules.given(path))
     except pathrules.PathProblem as problem:
-        raise EngineError("bad_request", f"'{name}' cannot be used as a path", str(problem)) from problem
+        raise EngineError("bad_request", t("path.refused"), f"{name}: {problem}") from problem
 
 
 def _check_file(path: Any) -> Path:
     if not isinstance(path, (str, Path)) or path == "":
         raise EngineError("bad_request", "'path' must be a file path")
-    path = Path(path).absolute()
+    path = config.full_path(path)
     if not path.is_file():
         raise EngineError("not_found", t("media.file_gone"), f"file not found: {path}")
     return path
@@ -671,9 +671,9 @@ def export(
     elif not isinstance(dest, (str, Path)):
         raise EngineError("bad_request", "'dest' must be an absolute file path")
     else:
-        dest = Path(dest)
-        if not dest.is_absolute():
+        if not Path(dest).is_absolute():
             raise EngineError("bad_request", "'dest' must be an absolute file path")
+        dest = config.full_path(dest, "dest")
         if dest.is_dir():
             raise EngineError("bad_request", "'dest' must be a file path, not a folder")
     if resolved(dest, "dest") == resolved(path):

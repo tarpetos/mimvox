@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from . import pathrules
+from .i18n import t
 from .registry import EngineError
 
 log = logging.getLogger("mimvox.config")
@@ -18,14 +19,30 @@ MIOPEN_FIND_MODE = "MIOPEN_FIND_MODE"
 MIOPEN_FIND_WITHOUT_TIMING = "FAST"
 
 
+def stopped(problem: pathrules.PathProblem, what: str) -> EngineError:
+    """The error for a folder of Mimvox itself that the path rules refuse. Nothing else is used in its place."""
+    if problem.key == "path.list_separator":
+        return EngineError("not_ready", t("path.separator", char=pathrules.LIST_SEPARATOR), f"{what}: {problem}")
+    return EngineError("not_ready", t("path.bad_setting"), f"{what}: {problem}")
+
+
 def env_path(name: str) -> Path | None:
-    """The path in the variable ``name``; one that cannot be used is logged and counts as not given."""
+    """The path in the variable ``name``, None when it holds nothing. One that cannot be used stops the caller."""
     try:
         found = pathrules.from_env(name)
     except pathrules.PathProblem as problem:
-        log.warning("%s is not used: %s", name, problem)
-        return None
+        raise stopped(problem, name) from problem
     return Path(found) if found else None
+
+
+def full_path(value: object, what: str = "path") -> Path:
+    """The full path a request names, as it is written; one the path rules refuse is the request's mistake."""
+    if not isinstance(value, (str, Path)) or not str(value):
+        raise EngineError("bad_request", f"'{what}' must be a path")
+    try:
+        return Path(pathrules.given(value))
+    except pathrules.PathProblem as problem:
+        raise EngineError("bad_request", t("path.refused"), f"{what}: {problem}") from problem
 
 
 def load_runtime(path: str | Path) -> dict[str, Any]:
@@ -35,7 +52,12 @@ def load_runtime(path: str | Path) -> dict[str, Any]:
 
 def runtime_path(runtime: dict[str, Any], section: str, key: str) -> Path | None:
     value = runtime.get(section, {}).get(key)
-    return Path(value).absolute() if value else None
+    if not value:
+        return None
+    try:
+        return Path(pathrules.given(value))
+    except pathrules.PathProblem as problem:
+        raise stopped(problem, f"runtime.toml {section}.{key}") from problem
 
 
 def applio_dir(runtime: dict[str, Any]) -> Path | None:
@@ -108,4 +130,4 @@ class DataDir:
 
 
 def data_dir(ctx: Any) -> DataDir:
-    return DataDir(Path(ctx.data_dir).absolute())
+    return DataDir(Path(ctx.data_dir))
