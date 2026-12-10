@@ -411,6 +411,8 @@ L'emplacement de vos données (voix, jeux de données, modèles entraînés, aud
 | **L'export MP3 sonne faux ou échoue.** | RVC produit de l'audio à 40 kHz, que le MP3 ne peut pas stocker. L'application rééchantillonne d'abord à 44,1 kHz ; si vous exportez vous-même, faites de même. |
 | **Le résultat ne me ressemble pas assez.** | Utilisez le préréglage **Standard** ou **Pro** (le préréglage Rapide est uniquement zero-shot), gardez la même pièce et le même micro pour toutes les parties, et augmentez *Ressemblance vocale*. Voir le [guide d'enregistrement](../../docs/recording-guide.md). |
 
+Autre chose ? Posez votre question dans [Discussions](https://github.com/tarpetos/mimvox/discussions), ou [ouvrez une issue](https://github.com/tarpetos/mimvox/issues/new/choose) pour un bug.
+
 ---
 
 ## Documentation

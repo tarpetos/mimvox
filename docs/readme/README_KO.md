@@ -313,6 +313,8 @@ docs/                  아키텍처, 녹음 가이드, 성능, 스크린샷
 | **MP3 내보내기 소리가 이상하거나 실패합니다.** | RVC는 40 kHz 오디오를 만드는데, MP3는 이를 저장할 수 없습니다. 앱은 먼저 44.1 kHz로 리샘플링합니다. 직접 내보낼 때도 똑같이 하세요. |
 | **결과가 나와 충분히 닮지 않았습니다.** | **표준** 또는 **프로** 프리셋을 사용하고(빠른 프리셋은 제로샷 전용), 모든 파트에서 방과 마이크를 똑같이 유지하고, *목소리 일치도*를 높이세요. [녹음 가이드](../../docs/recording-guide.md)를 참고하세요. |
 
+다른 문제가 있나요? [Discussions](https://github.com/tarpetos/mimvox/discussions)에서 질문하거나, 버그는 [issue를 여세요](https://github.com/tarpetos/mimvox/issues/new/choose).
+
 ---
 
 ## 문서

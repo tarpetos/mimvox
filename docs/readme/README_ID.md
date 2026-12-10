@@ -408,6 +408,8 @@ Tempat data Anda disimpan (suara, dataset, model terlatih, audio yang dihasilkan
 | **Ekspor MP3 terdengar salah atau gagal.** | RVC menghasilkan audio 40 kHz, yang tidak dapat disimpan oleh MP3. Aplikasi melakukan resampling ke 44,1 kHz terlebih dahulu; jika Anda mengekspor sendiri, lakukan hal yang sama. |
 | **Hasilnya kurang mirip dengan suara saya.** | Gunakan preset **Standar** atau **Pro** (preset Cepat hanya zero-shot), gunakan ruangan dan mikrofon yang sama untuk semua bagian, dan naikkan *Kemiripan suara*. Lihat [panduan merekam](../../docs/recording-guide.md). |
 
+Ada hal lain? Tanyakan di [Discussions](https://github.com/tarpetos/mimvox/discussions), atau [buka issue](https://github.com/tarpetos/mimvox/issues/new/choose) untuk bug.
+
 ---
 
 ## Dokumentasi

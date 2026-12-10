@@ -403,6 +403,8 @@ Verilerinizin (sesler, veri kümeleri, eğitilmiş modeller, üretilen sesler) n
 | **MP3 dışa aktarımı yanlış çalıyor ya da başarısız oluyor.** | RVC 40 kHz ses üretir, MP3 ise bunu saklayamaz. Uygulama önce 44,1 kHz'e yeniden örnekler; kendiniz dışa aktarıyorsanız siz de aynısını yapın. |
 | **Sonuç bana yeterince benzemiyor.** | **Standart** veya **Pro** hazır ayarını kullanın (Hızlı hazır ayar yalnızca zero-shot'tır), tüm bölümler için odayı ve mikrofonu aynı tutun ve *Ses eşleşmesi* ayarını yükseltin. Bkz. [kayıt kılavuzu](../../docs/recording-guide.md). |
 
+Başka bir şey mi? [Discussions](https://github.com/tarpetos/mimvox/discussions) bölümünde sorun ya da bir hata için [issue açın](https://github.com/tarpetos/mimvox/issues/new/choose).
+
 ---
 
 ## Belgeler
