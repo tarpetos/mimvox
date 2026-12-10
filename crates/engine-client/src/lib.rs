@@ -5,7 +5,6 @@
 pub mod protocol;
 
 use std::collections::VecDeque;
-use std::ffi::OsString;
 use std::fs::{self, File};
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
@@ -285,23 +284,18 @@ impl EngineClient {
             .with_context(|| format!("cannot create data dir {}", cfg.data_dir.display()))?;
         let lock = lock_data_dir(&cfg.data_dir)?;
 
-        let pythonpath = engine_pythonpath(&cfg.engine_src, std::env::var_os("PYTHONPATH"));
-
-        let mut cmd = Command::new(&python);
+        let mut cmd = engine_command(&python, &cfg.engine_src);
         if std::env::var_os("MIMVOX_PRESETS").is_none_or(|v| v.is_empty()) {
             let presets = cfg.engine_src.parent().and_then(Path::parent).map(|r| r.join("presets"));
             if let Some(dir) = presets.filter(|d| d.is_dir()) {
                 cmd.env("MIMVOX_PRESETS", dir);
             }
         }
-        cmd.arg("-m")
-            .arg("mimvox_engine")
-            .arg("serve")
+        cmd.arg("serve")
             .arg("--runtime")
             .arg(&cfg.runtime_toml)
             .arg("--data-dir")
             .arg(&cfg.data_dir)
-            .env("PYTHONPATH", pythonpath)
             // Bytecode caches in the data folder: an installed app's folder may be read-only, and its uninstaller should
             // find only the files it installed.
             .env("PYTHONPYCACHEPREFIX", cfg.data_dir.join("cache").join("pycache"))
@@ -598,16 +592,20 @@ fn parse_line(line: &str) -> Result<Option<EngineMsg>, ()> {
     Ok(Some(EngineMsg::Response { id, result }))
 }
 
-/// The engine's sources first, then any PYTHONPATH already set.
-fn engine_pythonpath(engine_src: &Path, existing: Option<OsString>) -> OsString {
+/// `python -m mimvox_engine` with the engine's sources first on the import path.
+fn engine_command(python: &Path, engine_src: &Path) -> Command {
+    let mut cmd = Command::new(python);
+    cmd.arg("-m").arg("mimvox_engine");
     let sep = if cfg!(windows) { ';' } else { ':' };
-    // A folder with the list separator in its name cannot join a list (Windows would quote it, which Python does not
-    // read): the sources alone still start the engine.
-    let Some(existing) = existing.filter(|v| !v.is_empty() && !engine_src.to_string_lossy().contains(sep)) else {
-        return engine_src.into();
-    };
-    std::env::join_paths(std::iter::once(engine_src.to_path_buf()).chain(std::env::split_paths(&existing)))
-        .unwrap_or_else(|_| engine_src.into())
+    if engine_src.to_string_lossy().contains(sep) {
+        // Python splits PYTHONPATH at the separator even inside a folder name; `-m` puts the working folder first.
+        cmd.current_dir(engine_src);
+        return cmd;
+    }
+    let existing = std::env::var_os("PYTHONPATH").filter(|v| !v.is_empty());
+    let paths = std::iter::once(engine_src.to_path_buf()).chain(existing.iter().flat_map(std::env::split_paths));
+    cmd.env("PYTHONPATH", std::env::join_paths(paths).unwrap_or_else(|_| engine_src.into()));
+    cmd
 }
 
 #[cfg(test)]
@@ -615,14 +613,26 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_engine_folder_stays_whole_in_pythonpath() {
+    fn the_engine_starts_from_a_folder_with_the_path_separator() {
+        let python = if cfg!(windows) { "python" } else { "python3" };
+        if Command::new(python).arg("--version").output().is_err() {
+            return;
+        }
         let sep = if cfg!(windows) { ';' } else { ':' };
-        let odd = PathBuf::from(format!("app{sep}folder")).join("engine").join("src");
-        assert_eq!(engine_pythonpath(&odd, None), odd.as_os_str());
-        assert_eq!(engine_pythonpath(&odd, Some(OsString::from("extra"))), odd.as_os_str());
-        let plain = PathBuf::from("app").join("src");
-        let joined = engine_pythonpath(&plain, Some(OsString::from("extra")));
-        assert_eq!(std::env::split_paths(&joined).collect::<Vec<_>>(), [plain, PathBuf::from("extra")]);
+        for name in [format!("app{sep}folder"), "app folder".to_owned()] {
+            let src = std::env::temp_dir().join(format!("mimvox-start-{}", std::process::id())).join(name).join("src");
+            fs::create_dir_all(src.join("mimvox_engine")).unwrap();
+            fs::write(src.join("mimvox_engine").join("__init__.py"), "").unwrap();
+            fs::write(src.join("mimvox_engine").join("__main__.py"), "print('started')").unwrap();
+            let out = engine_command(Path::new(python), &src).output().unwrap();
+            assert_eq!(
+                String::from_utf8_lossy(&out.stdout).trim(),
+                "started",
+                "{}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+        }
+        let _ = fs::remove_dir_all(std::env::temp_dir().join(format!("mimvox-start-{}", std::process::id())));
     }
 
     #[test]
