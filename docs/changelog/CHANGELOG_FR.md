@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## 0.10.3
+
+* **La durée de création d'un livre est de nouveau juste :** la 0.10.2 gardait une seule vitesse mesurée pour toutes les
+  façons de lire, si bien qu'après un livre ukrainien lu par HolosTTS, environ 50 fois plus vite que le temps réel, un
+  livre anglais lu par OmniVoice affichait des minutes au lieu d'heures. Une vitesse mesurée ne vaut désormais que pour
+  le même modèle, la même qualité, la même voix, la même langue et le même nombre de voix ; avec d'autres réglages,
+  « Livre » affiche l'estimation d'après la carte graphique jusqu'à ce qu'un chapitre soit lu. Sans chapitre choisi, il
+  n'affiche aucune durée.
+* **Redémarrage après une mise à jour :** l'entrée de l'AppImage dans le menu pointe vers la nouvelle version dès
+  qu'elle est installée, y compris quand la mise à jour s'installe à la fermeture, et l'application redémarrée attend
+  que l'ancienne se ferme au lieu de parfois ne pas s'ouvrir.
+
 ## 0.10.2
 
 * **L'installation fonctionne dans des dossiers avec des espaces :** l'installation du moteur de parole et des modèles
