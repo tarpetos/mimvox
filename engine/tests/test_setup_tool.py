@@ -231,6 +231,13 @@ def on_older_python(s, version="3.11"):
     (s.engine_venv / "old-file").write_bytes(b"")
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows paths")
+def test_a_constraint_file_in_a_verbatim_windows_folder_is_a_plain_file_uri(tmp_path):
+    lock = tmp_path / "Program Files" / "chatterbox.txt"
+    assert setup.constraint_args(Path("\\\\?\\" + str(lock))) == ["-c", lock.as_uri()]
+    assert lock.as_uri().startswith("file:///")
+
+
 def test_a_venv_on_an_older_python_is_made_again_on_the_new_one(fake_uv, capsys):
     s, uv = fake_uv
     on_older_python(s)

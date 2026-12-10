@@ -84,10 +84,11 @@ pub fn find_resources() -> Option<PathBuf> {
     if let Some(p) = env_path("MIMVOX_RESOURCES") {
         return Some(p);
     }
-    let exe_dir = std::env::current_exe()
-        .ok()
-        .and_then(|p| p.canonicalize().ok().or(Some(p)))
-        .and_then(|p| p.parent().map(Path::to_path_buf));
+    let exe = std::env::current_exe().ok();
+    // Windows' canonical form is a \\?\ path, which setup and Python tools cannot all take.
+    #[cfg(unix)]
+    let exe = exe.map(|p| p.canonicalize().unwrap_or(p));
+    let exe_dir = exe.and_then(|p| p.parent().map(Path::to_path_buf));
 
     let mut candidates: Vec<PathBuf> = Vec::new();
     if let Some(dir) = &exe_dir {

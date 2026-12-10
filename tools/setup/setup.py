@@ -40,9 +40,19 @@ APP_DIR_NAME = "mimvox"
 LOCKS = Path(__file__).with_name("locks")  # written by lock.py from a working runtime
 
 
+def file_uri(path: Path) -> str:
+    # as_uri() reads Windows' \\?\D:\ form as a server named "?": file://%3F/D%3A/...
+    text = str(path.absolute())
+    if text.startswith("\\\\?\\UNC\\"):
+        text = "\\\\" + text[8:]
+    elif text.startswith("\\\\?\\"):
+        text = text[4:]
+    return Path(text).as_uri()
+
+
 def constraint_args(path: Path) -> list[str]:
     # uv before 0.13 cuts a -c path at its first space; a file URI has none (astral-sh/uv#12639)
-    return ["-c", path.absolute().as_uri()]
+    return ["-c", file_uri(path)]
 
 
 def lock_args(env: str) -> list[str]:
