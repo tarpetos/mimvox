@@ -372,7 +372,7 @@ pub fn settle(s: &mut AppState) -> bool {
     }
     let now = s.shell.now;
     let o = &mut s.onboarding;
-    let path = o.location.text.trim().to_owned();
+    let path = clean_location(&o.location.text);
     if path == o.free_asked {
         o.free_due = None;
         return false;
@@ -428,8 +428,57 @@ fn pick_location(s: &mut AppState) {
     });
 }
 
+/// The typed location without the spaces and quotes a pasted path often brings.
+fn clean_location(typed: &str) -> String {
+    typed.trim().trim_matches('"').trim().to_owned()
+}
+
+// Setup's own limit: the deepest files go about 175 characters below the data folder, and Windows without long paths
+// allows 260.
+const LONG_LOCATION: usize = 80;
+
+/// Why setup cannot use the typed location, as a sentence for under the field.
+fn location_problem(typed: &str) -> Option<String> {
+    let path = clean_location(typed);
+    if path.is_empty() {
+        return None;
+    }
+    if !Path::new(&path).is_absolute() {
+        return Some(t("onboarding.location_not_full"));
+    }
+    (cfg!(windows) && path.chars().count() > LONG_LOCATION && !long_paths_enabled())
+        .then(|| t("onboarding.location_too_long"))
+}
+
+#[cfg(windows)]
+fn long_paths_enabled() -> bool {
+    use windows_sys::Win32::System::Registry::{HKEY_LOCAL_MACHINE, RRF_RT_REG_DWORD, RegGetValueW};
+    let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
+    let (key, name) = (wide(r"SYSTEM\CurrentControlSet\Control\FileSystem"), wide("LongPathsEnabled"));
+    let mut value = 0u32;
+    let mut size = std::mem::size_of::<u32>() as u32;
+    // SAFETY: both strings end in NUL, and `value` holds the DWORD whose size `size` gives.
+    let status = unsafe {
+        RegGetValueW(
+            HKEY_LOCAL_MACHINE,
+            key.as_ptr(),
+            name.as_ptr(),
+            RRF_RT_REG_DWORD,
+            std::ptr::null_mut(),
+            (&raw mut value).cast(),
+            &mut size,
+        )
+    };
+    status == 0 && value == 1
+}
+
+#[cfg(not(windows))]
+fn long_paths_enabled() -> bool {
+    true
+}
+
 fn run_setup(s: &mut AppState) {
-    let location = s.onboarding.location.text.clone();
+    let location = clean_location(&s.onboarding.location.text);
     s.onboarding.setup_started = true;
     super::setuprun::start(s, &location);
 }
@@ -498,7 +547,7 @@ fn step(p: &Palette, n: u32, title: &str, sub: &str) -> El {
 fn location_block(p: &Palette, o: &OnboardingState, needed_gb: f32) -> El {
     let free = o.free_space.clone();
     let (line, tone_ok) = match free {
-        Some((path, Some(b))) if path == o.location.text.trim() => {
+        Some((path, Some(b))) if path == clean_location(&o.location.text) => {
             let ok = b as f64 / 1e9 >= f64::from(needed_gb);
             let free = format!("{:.1}", b as f64 / 1e9);
             let line = if ok {
@@ -508,7 +557,7 @@ fn location_block(p: &Palette, o: &OnboardingState, needed_gb: f32) -> El {
             };
             (line, ok)
         }
-        Some((path, None)) if path == o.location.text.trim() => (t("onboarding.free_unknown"), true),
+        Some((path, None)) if path == clean_location(&o.location.text) => (t("onboarding.free_unknown"), true),
         _ => (t("onboarding.free_checking"), true),
     };
     col()
@@ -532,10 +581,14 @@ fn location_block(p: &Palette, o: &OnboardingState, needed_gb: f32) -> El {
                 .color(if tone_ok { p.text_faint } else { p.warn })
                 .wrap(),
         )
-        .children(
-            (!o.location.text.trim().is_empty() && !std::path::Path::new(o.location.text.trim()).is_dir())
-                .then(|| text(t("onboarding.folder_new")).font(ty::CAPTION).color(p.text_dim).wrap()),
-        )
+        .children(match location_problem(&o.location.text) {
+            Some(problem) => Some(text(problem).font(ty::CAPTION).color(p.warn).wrap()),
+            None => {
+                let path = clean_location(&o.location.text);
+                (!path.is_empty() && !Path::new(&path).is_dir())
+                    .then(|| text(t("onboarding.folder_new")).font(ty::CAPTION).color(p.text_dim).wrap())
+            }
+        })
 }
 
 fn engine_card(p: &Palette, s: &AppState) -> El {
@@ -586,7 +639,8 @@ fn engine_card(p: &Palette, s: &AppState) -> El {
                 buttons.child(kit::button(p, &t("onboarding.cancel"), BtnKind::Glass, true, super::setuprun::cancel));
         } else if !o.runtime_present || !matches!(run.phase, super::setuprun::Phase::Finished(true)) {
             let label = if o.setup_started { t("onboarding.run_setup_again") } else { t("onboarding.run_setup") };
-            buttons = buttons.child(kit::button(p, &label, BtnKind::Primary, true, run_setup));
+            let ok = location_problem(&o.location.text).is_none();
+            buttons = buttons.child(kit::button(p, &label, BtnKind::Primary, ok, run_setup));
         }
         if !run.log.is_empty() {
             let label = if run.show_log { t("onboarding.hide_details") } else { t("onboarding.show_details") };
@@ -762,6 +816,18 @@ pub fn scenes() -> &'static [super::Scene] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_pasted_location_loses_its_quotes_and_a_relative_one_is_refused() {
+        let full = std::env::temp_dir().join("Mimvox");
+        assert_eq!(clean_location(&format!("  \"{}\" ", full.display())), full.display().to_string());
+        assert_eq!(location_problem(&format!("\"{}\"", full.display())), None);
+        assert_eq!(location_problem("Mimvox data"), Some(t("onboarding.location_not_full")));
+        assert_eq!(location_problem("  "), None);
+        let long = std::env::temp_dir().join("x".repeat(LONG_LOCATION)).display().to_string();
+        let refused = cfg!(windows) && !long_paths_enabled();
+        assert_eq!(location_problem(&long), refused.then(|| t("onboarding.location_too_long")));
+    }
 
     #[test]
     fn writing_settings_leaves_no_tmp_behind_and_the_file_parses() {
