@@ -30,7 +30,7 @@ fn file_in(folder: &Path) -> Option<PathBuf> {
 /// Where the engine looks for ffmpeg (contract, "Audio formats"): `MIMVOX_FFMPEG`, Applio's copy, the portable one in
 /// `<runtime>/ffmpeg`, then `PATH`.
 pub fn find(data_dir: &Path) -> Option<PathBuf> {
-    if let Some(env) = std::env::var_os("MIMVOX_FFMPEG").filter(|v| !v.is_empty()).map(PathBuf::from) {
+    if let Some(env) = mimvox_engine_client::env_path_or_none("MIMVOX_FFMPEG") {
         let folder = if env.is_dir() { Some(env.as_path()) } else { env.parent() };
         if let Some(found) = folder.and_then(file_in) {
             return Some(found);
@@ -53,7 +53,7 @@ pub fn find(data_dir: &Path) -> Option<PathBuf> {
             return Some(found);
         }
     }
-    std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()).find_map(|d| file_in(&d))
+    mimvox_paths::env_entries(&std::env::var_os("PATH").unwrap_or_default()).into_iter().find_map(|d| file_in(&d))
 }
 
 /// The AAC track of an MP4 file as a raw ADTS stream, copied without re-encoding.
@@ -85,8 +85,9 @@ mod tests {
 
     #[tokio::test]
     async fn m4a_becomes_adts() {
-        let Some(ffmpeg) =
-            std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()).find_map(|d| file_in(&d))
+        let Some(ffmpeg) = mimvox_paths::env_entries(&std::env::var_os("PATH").unwrap_or_default())
+            .into_iter()
+            .find_map(|d| file_in(&d))
         else {
             eprintln!("skipped: no ffmpeg on PATH");
             return;

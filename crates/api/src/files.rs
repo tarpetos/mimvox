@@ -1,4 +1,4 @@
-use std::path::{Component, Path, PathBuf, Prefix};
+use std::path::{Component, Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use axum::Json;
@@ -81,23 +81,10 @@ fn cut(s: &str, max: usize) -> &str {
     &s[..end]
 }
 
-/// `path` with `.` and `..` resolved without touching the filesystem; `None` unless it is absolute, and for Windows
-/// verbatim (`\\?\`) and device (`\\.\`) paths.
+/// `path` with `.` and `..` resolved without touching the filesystem; `None` unless it is a full path, and for a
+/// Windows device path.
 fn lexical(path: &Path) -> Option<PathBuf> {
-    let mut out = PathBuf::new();
-    for component in path.components() {
-        match component {
-            Component::Prefix(p) if matches!(p.kind(), Prefix::Disk(_) | Prefix::UNC(..)) => out.push(component),
-            Component::Prefix(_) => return None,
-            Component::RootDir => out.push(component),
-            Component::CurDir => {}
-            Component::ParentDir => {
-                out.pop();
-            }
-            Component::Normal(name) => out.push(name),
-        }
-    }
-    out.is_absolute().then_some(out)
+    mimvox_paths::normal(path).ok()
 }
 
 pub fn content_type(path: &Path) -> &'static str {
@@ -292,8 +279,9 @@ mod tests {
         #[cfg(windows)]
         {
             assert_eq!(p(r"C:\data\outputs\..\secret"), Some(PathBuf::from(r"C:\data\secret")));
-            assert_eq!(p(r"\\?\C:\data\outputs\a.wav"), None);
-            assert_eq!(p(r"\\?\UNC\host\share\a.wav"), None);
+            assert_eq!(p(r"\\?\C:\data\outputs\..\a.wav"), Some(PathBuf::from(r"C:\data\a.wav")));
+            assert!(!p(r"\\?\UNC\host\share\a.wav").unwrap().starts_with(r"C:\data\outputs"));
+            assert_eq!(p(r"\\?\GLOBALROOT\Device\x"), None);
             assert_eq!(p(r"\\.\pipe\x"), None);
             assert!(!p(r"\\attacker\s\x").unwrap().starts_with(r"C:\data\outputs"));
         }

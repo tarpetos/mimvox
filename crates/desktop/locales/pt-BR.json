@@ -81,6 +81,7 @@
   "data.still_there": "Seus dados continuam no local antigo e funcionando normalmente.",
   "data.stopped": "A movimentação parou antes de terminar. Tente novamente: ela continua de onde parou.",
   "data.training": "Uma voz está sendo treinada. Aguarde terminar e depois mova os dados.",
+  "engine.bad_env_path": "A configuração {name} indica um caminho que não pode ser usado. Corrija-a e abra o Mimvox de novo.",
   "engine.connection_broke": "A conexão com o mecanismo caiu.",
   "engine.conversion": "Conversão de voz: {state}",
   "engine.conversion_missing": "não instalada (o treinamento de vozes não faz parte desta instalação)",

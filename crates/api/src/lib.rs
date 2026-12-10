@@ -99,7 +99,7 @@ struct AppState {
 
 /// `stop` ends the open `/events` streams, so a graceful shutdown does not wait for them.
 pub fn router(hub: Hub, mut cfg: ApiConfig, stop: CancellationToken) -> Router {
-    cfg.data_dir = std::path::absolute(&cfg.data_dir).unwrap_or(cfg.data_dir);
+    cfg.data_dir = mimvox_paths::given(&cfg.data_dir).unwrap_or(cfg.data_dir);
     let state = AppState { hub, cfg: Arc::new(cfg), speech: Arc::default(), stop };
     let mut app = Router::new()
         .route("/health", get(health))

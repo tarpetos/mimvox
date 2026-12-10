@@ -223,7 +223,7 @@ impl Default for ShellState {
             data_dir: if cfg!(test) {
                 super::onboarding::data_dir()
             } else {
-                crate::engine::default_data_dir().unwrap_or_else(std::env::temp_dir)
+                crate::engine::default_data_dir().ok().flatten().unwrap_or_else(std::env::temp_dir)
             },
             preparing: None,
             warm_for: None,
@@ -350,6 +350,11 @@ pub fn restart_engine(s: &mut AppState) {
     if let Some(old) = super::api::detach(s) {
         let _ = guard(|| old.shutdown());
     }
+    if let Err(bad) = crate::engine::default_data_dir() {
+        let reason = super::errors::logged(&tf("engine.bad_env_path", &[("name", &bad.variable)]), &bad);
+        s.shell.engine = EngineStatus::Unavailable { reason };
+        return;
+    }
     if !super::onboarding::runtime_toml_path().is_file() {
         s.shell.engine = EngineStatus::Unavailable { reason: NOT_INSTALLED.into() };
         return;
@@ -358,7 +363,11 @@ pub fn restart_engine(s: &mut AppState) {
     let cfg = match guard(EngineConfig::discover) {
         Ok(Ok(cfg)) => cfg,
         Ok(Err(e)) => {
-            let reason = super::errors::logged(&t("engine.part_missing"), e);
+            let sentence = match e.downcast_ref::<crate::engine::BadPath>() {
+                Some(bad) => tf("engine.bad_env_path", &[("name", &bad.variable)]),
+                None => t("engine.part_missing"),
+            };
+            let reason = super::errors::logged(&sentence, e);
             s.shell.engine = EngineStatus::Unavailable { reason };
             return;
         }

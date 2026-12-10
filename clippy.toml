@@ -3,4 +3,7 @@ disallowed-methods = [
     { path = "std::path::Path::canonicalize", reason = "Windows answers in the \\\\?\\ form that uv, git and file URIs cannot take: use mimvox_paths::resolved or mimvox_paths::real" },
     { path = "tokio::fs::canonicalize", reason = "Windows answers in the \\\\?\\ form that uv, git and file URIs cannot take: use mimvox_paths::resolved or mimvox_paths::real", allow-invalid = true },
     { path = "dunce::canonicalize", reason = "it keeps the \\\\?\\ form for a long path or a reserved name: use mimvox_paths::resolved or mimvox_paths::real", allow-invalid = true },
+    { path = "std::env::split_paths", reason = "its answer is not the one other readers of the list give (quotes, empty entries): use mimvox_paths::env_entries" },
+    { path = "std::env::join_paths", reason = "it writes quotes that the readers of a list do not take away: use mimvox_paths::env_list or mimvox_paths::env_kept" },
+    { path = "std::path::absolute", reason = "it keeps the \\\\?\\ form and, except on Windows, `..`: use mimvox_paths::given, mimvox_paths::normal or mimvox_paths::real" },
 ]

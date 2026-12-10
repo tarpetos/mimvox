@@ -162,10 +162,12 @@ impl<'a> Remote<'a> {
                  kill -9 \"${{p#/proc/}}\";; esac; done; rm -rf \"$t\" && test ! -e \"$t\"",
                 dir = self.quote(&dir)
             ),
-            // `\\?\` lets rmdir delete paths longer than 260 characters (inside the virtual environments).
+            // rmdir deletes paths longer than 260 characters (inside the virtual environments) in the long form only.
             Os::Windows => format!(
                 "powershell -NoProfile -Command \"Get-Process | Where-Object {{ $_.Path -like '{dir}\\*' }} | \
-                 Stop-Process -Force\" & if exist \"{dir}\" rmdir /s /q \"\\\\?\\{dir}\" & if exist \"{dir}\" exit 1"
+                 Stop-Process -Force\" & if exist \"{dir}\" rmdir /s /q \"{long}\" & if exist \"{dir}\" exit 1",
+                long = mimvox_paths::rules::long(&dir, true)
+                    .map_err(|problem| anyhow::anyhow!("the test folder {dir} cannot be used ({problem})"))?
             ),
         };
         self.output(&script).with_context(|| format!("deleting {dir}"))?;

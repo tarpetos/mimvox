@@ -35,12 +35,13 @@ fn leave_appimage_env() {
         "PYTHONHOME",
     ] {
         let Some(value) = std::env::var_os(var) else { continue };
-        let kept: Vec<_> = std::env::split_paths(&value).filter(|p| !p.as_os_str().is_empty() && !inside(p)).collect();
+        let kept = mimvox_paths::env_kept(&value, |p| !inside(p));
         // SAFETY: called first thing in `main`, before any other thread exists.
         unsafe {
-            match std::env::join_paths(&kept) {
-                Ok(joined) if !kept.is_empty() => std::env::set_var(var, joined),
-                _ => std::env::remove_var(var),
+            if kept.is_empty() {
+                std::env::remove_var(var);
+            } else {
+                std::env::set_var(var, kept);
             }
         }
     }

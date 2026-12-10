@@ -81,6 +81,7 @@
   "data.still_there": "Verileriniz hâlâ eski konumunda ve çalışmaya devam ediyor.",
   "data.stopped": "Taşıma bitmeden durdu. Tekrar deneyin: kaldığı yerden devam eder.",
   "data.training": "Bir ses eğitiliyor. Bitmesini bekleyin, ardından verileri taşıyın.",
+  "engine.bad_env_path": "{name} ayarı kullanılamayan bir yol gösteriyor. Ayarı düzeltin ve Mimvox'u yeniden başlatın.",
   "engine.connection_broke": "Motorla bağlantı koptu.",
   "engine.conversion": "Ses dönüştürme: {state}",
   "engine.conversion_missing": "yüklü değil (ses eğitimi bu kurulumun parçası değil)",

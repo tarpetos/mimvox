@@ -81,6 +81,7 @@
   "data.still_there": "データは元の場所にあり、引き続き使用できます。",
   "data.stopped": "移動は完了する前に停止しました。もう一度お試しください。停止したところから再開します。",
   "data.training": "声を学習中です。完了してからデータを移動してください。",
+  "engine.bad_env_path": "{name}の設定に使えないパスが指定されています。修正してからMimvoxを起動し直してください。",
   "engine.connection_broke": "エンジンとの接続が切れました。",
   "engine.conversion": "声質変換：{state}",
   "engine.conversion_missing": "未インストール（このインストールには声の学習が含まれていません）",

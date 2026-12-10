@@ -63,14 +63,7 @@ fn relink(image: &Path, link: &Path) -> std::io::Result<()> {
 }
 
 fn show_icon(image: &Path, data: &Path) {
-    let mut uri = String::from("file://");
-    for b in icon_path(data).as_os_str().as_encoded_bytes() {
-        if b.is_ascii_alphanumeric() || b"/-._~".contains(b) {
-            uri.push(*b as char);
-        } else {
-            uri.push_str(&format!("%{b:02X}"));
-        }
-    }
+    let Ok(uri) = mimvox_paths::uri(&icon_path(data)) else { return };
     let shown = std::process::Command::new("gio").args(["info", "-a", "metadata::custom-icon"]).arg(image).output();
     if shown.is_ok_and(|shown| !String::from_utf8_lossy(&shown.stdout).contains(&uri)) {
         let _ = std::process::Command::new("gio")

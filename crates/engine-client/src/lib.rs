@@ -5,6 +5,7 @@
 pub mod protocol;
 
 use std::collections::VecDeque;
+use std::ffi::OsString;
 use std::fs::{self, File};
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
@@ -29,8 +30,41 @@ pub struct EngineConfig {
     pub data_dir: PathBuf,
 }
 
-fn env_path(name: &str) -> Option<PathBuf> {
-    std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from)
+/// A path named in the environment that cannot be used.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BadPath {
+    pub variable: &'static str,
+    pub problem: mimvox_paths::Problem,
+}
+
+impl std::fmt::Display for BadPath {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} names a path that cannot be used ({})", self.variable, self.problem)
+    }
+}
+
+impl std::error::Error for BadPath {}
+
+fn named(variable: &'static str, value: Option<OsString>) -> Result<Option<PathBuf>, BadPath> {
+    let Some(value) = value.filter(|value| !value.is_empty()) else { return Ok(None) };
+    match mimvox_paths::given(&value) {
+        Ok(path) => Ok(Some(path)),
+        Err(mimvox_paths::Problem::Empty) => Ok(None),
+        Err(problem) => Err(BadPath { variable, problem }),
+    }
+}
+
+/// The path in the variable `name`, read as one typed on a command line; `None` when the variable holds nothing.
+pub fn env_path(name: &'static str) -> Result<Option<PathBuf>, BadPath> {
+    named(name, std::env::var_os(name))
+}
+
+/// [`env_path`] for a path its reader can do without: one that cannot be used is said on stderr and left out.
+pub fn env_path_or_none(name: &'static str) -> Option<PathBuf> {
+    env_path(name).unwrap_or_else(|bad| {
+        eprintln!("mimvox: {bad}");
+        None
+    })
 }
 
 /// The fixed per-user folder of the pointer file (it never moves, so the data dir can).
@@ -55,18 +89,18 @@ struct LocationToml {
     data_dir: String,
 }
 
-/// `MIMVOX_DATA`, else `data_dir` from the `location.toml` pointer written by setup, else the platform default.
-pub fn default_data_dir() -> Option<PathBuf> {
-    if let Some(p) = env_path("MIMVOX_DATA") {
-        return Some(p);
+/// `MIMVOX_DATA`, else `data_dir` from the `location.toml` pointer written by setup, else the platform default. A
+/// pointer that names no usable full path counts as none, as setup reads it.
+pub fn default_data_dir() -> Result<Option<PathBuf>, BadPath> {
+    if let Some(p) = env_path("MIMVOX_DATA")? {
+        return Ok(Some(p));
     }
     let pointed = pointer_base()
         .map(|b| b.join(APP_DIR).join("location.toml"))
         .and_then(|f| fs::read_to_string(f).ok())
         .and_then(|text| toml::from_str::<LocationToml>(&text).ok())
-        .map(|l| PathBuf::from(l.data_dir.trim()))
-        .filter(|p| p.is_absolute());
-    pointed.or_else(|| platform_data_dir().map(|d| d.join(APP_DIR)))
+        .and_then(|l| mimvox_paths::clean(l.data_dir).ok());
+    Ok(pointed.or_else(|| platform_data_dir().map(|d| d.join(APP_DIR))))
 }
 
 fn is_engine_src(dir: &Path) -> bool {
@@ -80,8 +114,11 @@ fn is_resources_root(dir: &Path) -> bool {
 /// The folder that holds `engine/`, `presets/`, `tools/`, `contract/`; the layouts must match
 /// `crates/desktop/Packager.toml`.
 pub fn find_resources() -> Option<PathBuf> {
-    if let Some(p) = env_path("MIMVOX_RESOURCES") {
-        return Some(p);
+    match env_path("MIMVOX_RESOURCES") {
+        Ok(Some(p)) => return Some(p),
+        Ok(None) => {}
+        // Named, but not a path that can be used: `EngineConfig::discover` says so, and no other folder stands in.
+        Err(_) => return None,
     }
     let exe_dir = std::env::current_exe()
         .ok()
@@ -110,11 +147,11 @@ impl EngineConfig {
         let data_dir = match data_dir {
             Some(dir) => dir,
             None => {
-                default_data_dir().ok_or_else(|| anyhow!("cannot determine the data directory; set MIMVOX_DATA"))?
+                default_data_dir()?.ok_or_else(|| anyhow!("cannot determine the data directory; set MIMVOX_DATA"))?
             }
         };
 
-        let runtime_toml = match env_path("MIMVOX_RUNTIME") {
+        let runtime_toml = match env_path("MIMVOX_RUNTIME")? {
             Some(p) => p,
             None => {
                 let in_data = data_dir.join("runtime.toml");
@@ -131,7 +168,8 @@ impl EngineConfig {
             }
         };
 
-        let engine_src = match env_path("MIMVOX_ENGINE_SRC") {
+        env_path("MIMVOX_RESOURCES")?;
+        let engine_src = match env_path("MIMVOX_ENGINE_SRC")? {
             Some(p) => p,
             None => find_resources().map(|r| r.join("engine").join("src")).ok_or_else(|| {
                 anyhow!(
@@ -631,6 +669,21 @@ mod tests {
     }
 
     #[test]
+    fn a_path_from_the_environment_is_cleaned_or_refused_by_name() {
+        const NAME: &str = "MIMVOX_DATA";
+        let named = |value: &str| named(NAME, Some(value.into()));
+        assert_eq!(super::named(NAME, None), Ok(None));
+        assert_eq!(named(""), Ok(None));
+        assert_eq!(named("  "), Ok(None));
+        let here = mimvox_paths::normal(&std::env::current_dir().unwrap()).unwrap();
+        assert_eq!(named(" \"voice data\" "), Ok(Some(here.join("voice data"))));
+        assert_eq!(named(here.join("a").join("..").join("b").to_str().unwrap()), Ok(Some(here.join("b"))));
+        let bad = named("a\tb").unwrap_err();
+        assert_eq!(bad, BadPath { variable: NAME, problem: mimvox_paths::Problem::ForbiddenChar });
+        assert_eq!(bad.to_string(), "MIMVOX_DATA names a path that cannot be used (path.forbidden_char)");
+    }
+
+    #[test]
     fn the_resources_folder_is_a_plain_path() {
         if std::env::var_os("MIMVOX_RESOURCES").is_some() {
             return;
@@ -666,7 +719,8 @@ while not (data / "release").exists():
 
     fn python() -> PathBuf {
         let path = std::env::var_os("PATH").unwrap_or_default();
-        std::env::split_paths(&path)
+        mimvox_paths::env_entries(&path)
+            .into_iter()
             .flat_map(|d| ["python3", "python", "python.exe"].map(|n| d.join(n)))
             // The first one that starts: on Windows PATH can list a Store alias that does not.
             .filter(|p| p.is_file())

@@ -54,7 +54,8 @@ const TOOLS: [&str; 32] = [
 
 fn python() -> PathBuf {
     let path = std::env::var_os("PATH").unwrap_or_default();
-    std::env::split_paths(&path)
+    mimvox_paths::env_entries(&path)
+        .into_iter()
         .flat_map(|d| ["python3", "python", "python.exe"].map(|n| d.join(n)))
         // The first one that starts, as the tests write it: on Windows PATH can list a Store alias that does not.
         .filter(|p| p.is_file())

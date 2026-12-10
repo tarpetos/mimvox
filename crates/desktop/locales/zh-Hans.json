@@ -81,6 +81,7 @@
   "data.still_there": "你的数据仍在原位置，可以继续使用。",
   "data.stopped": "移动在完成前停止了。请重试：将从停止的地方继续。",
   "data.training": "正在训练声音。请等待训练完成后再移动数据。",
+  "engine.bad_env_path": "{name} 设置指定了无法使用的路径。请更正后重新启动 Mimvox。",
   "engine.connection_broke": "与引擎的连接已断开。",
   "engine.conversion": "声音转换：{state}",
   "engine.conversion_missing": "未安装（本次安装不包含声音训练）",

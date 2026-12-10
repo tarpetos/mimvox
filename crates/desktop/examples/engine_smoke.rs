@@ -49,7 +49,7 @@ fn parse_args() -> anyhow::Result<Args> {
 
 fn find_python() -> anyhow::Result<PathBuf> {
     let path = std::env::var_os("PATH").unwrap_or_default();
-    for dir in std::env::split_paths(&path) {
+    for dir in mimvox_paths::env_entries(&path) {
         for name in ["python3", "python", "python.exe"] {
             let p = dir.join(name);
             if p.is_file() {

@@ -81,6 +81,7 @@
   "data.still_there": "Dane pozostały w dotychczasowej lokalizacji i nadal działają.",
   "data.stopped": "Przenoszenie zatrzymało się przed końcem. Spróbuj ponownie: będzie kontynuowane od miejsca, w którym się zatrzymało.",
   "data.training": "Trwa trenowanie głosu. Poczekaj, aż się zakończy, a potem przenieś dane.",
+  "engine.bad_env_path": "Ustawienie {name} wskazuje ścieżkę, której nie można użyć. Popraw je i uruchom Mimvox ponownie.",
   "engine.connection_broke": "Połączenie z nim zostało przerwane.",
   "engine.conversion": "Model konwersji głosu: {state}",
   "engine.conversion_missing": "niezainstalowany (trenowanie głosu nie wchodzi w skład tej instalacji)",

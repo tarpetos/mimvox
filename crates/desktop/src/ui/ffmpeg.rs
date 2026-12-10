@@ -13,7 +13,7 @@ pub fn path() -> Option<PathBuf> {
 }
 
 fn find() -> Option<PathBuf> {
-    if let Some(given) = std::env::var_os("MIMVOX_FFMPEG").map(PathBuf::from) {
+    if let Some(given) = crate::engine::env_path_or_none("MIMVOX_FFMPEG") {
         let folder = if given.is_dir() { given } else { given.parent()?.to_path_buf() };
         let exe = folder.join(EXE);
         if exe.is_file() {
@@ -27,7 +27,7 @@ fn find() -> Option<PathBuf> {
         return Some(exe);
     }
     let dirs = std::env::var_os("PATH")?;
-    std::env::split_paths(&dirs).map(|d| d.join(EXE)).find(|e| e.is_file())
+    mimvox_paths::env_entries(&dirs).into_iter().map(|d| d.join(EXE)).find(|e| e.is_file())
 }
 
 /// Quiet, without a console window on Windows.

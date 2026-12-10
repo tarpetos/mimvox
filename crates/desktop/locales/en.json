@@ -81,6 +81,7 @@
   "data.still_there": "Your data is still in its old location and keeps working.",
   "data.stopped": "The move stopped before it finished. Try again: it goes on where it stopped.",
   "data.training": "A voice is training. Wait for it to finish, then move the data.",
+  "engine.bad_env_path": "The {name} setting names a path that cannot be used. Correct it and start Mimvox again.",
   "engine.connection_broke": "The connection to it broke.",
   "engine.conversion": "Voice conversion: {state}",
   "engine.conversion_missing": "not installed (voice training is not part of this install)",

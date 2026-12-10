@@ -72,8 +72,8 @@ fn main() -> ExitCode {
 
 fn run(cli: Cli) -> anyhow::Result<()> {
     let data_dir = match &cli.data_dir {
-        Some(dir) => std::path::absolute(dir)?,
-        None => mimvox_engine_client::default_data_dir()
+        Some(dir) => mimvox_paths::given(dir).map_err(|problem| anyhow!("--data-dir cannot be used ({problem})"))?,
+        None => mimvox_engine_client::default_data_dir()?
             .ok_or_else(|| anyhow!("cannot determine the data directory; pass --data-dir or set MIMVOX_DATA"))?,
     };
     match cli.command {

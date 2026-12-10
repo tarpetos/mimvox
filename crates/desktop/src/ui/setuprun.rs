@@ -186,7 +186,7 @@ static RUNNING: Mutex<Option<u32>> = Mutex::new(None);
 
 fn uv_path() -> Option<PathBuf> {
     let exe = if cfg!(windows) { "uv.exe" } else { "uv" };
-    if let Some(p) = std::env::var_os("MIMVOX_UV").map(PathBuf::from).filter(|p| p.is_file()) {
+    if let Some(p) = crate::engine::env_path_or_none("MIMVOX_UV").filter(|p| p.is_file()) {
         return Some(p);
     }
     let res = crate::engine::find_resources();
@@ -199,7 +199,7 @@ fn uv_path() -> Option<PathBuf> {
         return Some(p);
     }
     let path = std::env::var_os("PATH").unwrap_or_default();
-    if let Some(p) = std::env::split_paths(&path).map(|d| d.join(exe)).find(|p| p.is_file()) {
+    if let Some(p) = mimvox_paths::env_entries(&path).into_iter().map(|d| d.join(exe)).find(|p| p.is_file()) {
         return Some(p);
     }
     let home = dirs::home_dir()?;

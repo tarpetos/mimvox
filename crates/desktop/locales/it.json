@@ -81,6 +81,7 @@
   "data.still_there": "I tuoi dati sono ancora nella posizione precedente e continuano a funzionare.",
   "data.stopped": "Lo spostamento si è interrotto prima di finire. Riprova: riprenderà da dove si è fermato.",
   "data.training": "Addestramento di una voce in corso. Attendi che finisca, poi sposta i dati.",
+  "engine.bad_env_path": "L'impostazione {name} indica un percorso che non può essere usato. Correggila e riavvia Mimvox.",
   "engine.connection_broke": "La connessione con il motore si è interrotta.",
   "engine.conversion": "Conversione vocale: {state}",
   "engine.conversion_missing": "non installata (l'addestramento delle voci non fa parte di questa installazione)",

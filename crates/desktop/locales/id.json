@@ -81,6 +81,7 @@
   "data.still_there": "Data masih berada di lokasi lama dan tetap berfungsi.",
   "data.stopped": "Pemindahan berhenti sebelum selesai. Coba lagi: pemindahan akan berlanjut dari titik terakhir.",
   "data.training": "Suara sedang dilatih. Tunggu sampai selesai, lalu pindahkan data.",
+  "engine.bad_env_path": "Pengaturan {name} berisi jalur yang tidak dapat digunakan. Perbaiki, lalu buka Mimvox lagi.",
   "engine.connection_broke": "Koneksi ke mesin terputus.",
   "engine.conversion": "Konversi suara: {state}",
   "engine.conversion_missing": "belum terpasang (pelatihan suara tidak termasuk dalam instalasi ini)",

@@ -81,6 +81,7 @@
   "data.still_there": "Tus datos siguen en su ubicación anterior y funcionan con normalidad.",
   "data.stopped": "El traslado se detuvo antes de terminar. Inténtalo de nuevo: continuará donde se quedó.",
   "data.training": "Se está entrenando una voz. Espera a que termine y luego mueve los datos.",
+  "engine.bad_env_path": "El ajuste {name} indica una ruta que no se puede usar. Corrígelo y vuelve a abrir Mimvox.",
   "engine.connection_broke": "Se perdió la conexión con el motor.",
   "engine.conversion": "Conversión de voz: {state}",
   "engine.conversion_missing": "sin instalar (el entrenamiento de voces no forma parte de esta instalación)",

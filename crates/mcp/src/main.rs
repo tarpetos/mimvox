@@ -78,7 +78,7 @@ fn api_token(cli: &Cli) -> anyhow::Result<(Option<String>, String)> {
         let h = h.trim_start_matches('[').trim_end_matches(']');
         h.eq_ignore_ascii_case("localhost") || h.parse::<std::net::IpAddr>().is_ok_and(|ip| ip.is_loopback())
     });
-    if loopback && let Some(data) = mimvox_engine_client::default_data_dir() {
+    if loopback && let Some(data) = mimvox_engine_client::default_data_dir()? {
         let path = token::token_path(&data);
         if let Ok(text) = std::fs::read_to_string(&path)
             && !text.trim().is_empty()

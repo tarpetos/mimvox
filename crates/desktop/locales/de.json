@@ -81,6 +81,7 @@
   "data.still_there": "Ihre Daten liegen weiterhin am alten Ort und funktionieren wie bisher.",
   "data.stopped": "Das Verschieben wurde vorzeitig beendet. Versuchen Sie es erneut: Es wird dort fortgesetzt, wo es aufgehört hat.",
   "data.training": "Eine Stimme wird trainiert. Warten Sie, bis das Training fertig ist, und verschieben Sie dann die Daten.",
+  "engine.bad_env_path": "Die Einstellung {name} nennt einen Pfad, der nicht verwendet werden kann. Korrigieren Sie sie und starten Sie Mimvox neu.",
   "engine.connection_broke": "Die Verbindung zu ihr ist abgebrochen.",
   "engine.conversion": "Stimmumwandlung: {state}",
   "engine.conversion_missing": "nicht installiert (Stimmtraining ist nicht Teil dieser Installation)",

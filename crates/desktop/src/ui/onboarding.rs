@@ -16,15 +16,16 @@ use crate::ui::voices::kit::{self, BtnKind};
 pub fn data_dir() -> PathBuf {
     // Tests write settings and drafts: never into the user's data folder.
     if cfg!(test) {
-        return std::env::var_os("MIMVOX_DATA")
-            .map(PathBuf::from)
+        return crate::engine::env_path("MIMVOX_DATA")
+            .ok()
+            .flatten()
             .unwrap_or_else(|| std::env::temp_dir().join(format!("mimvox-test-{}", std::process::id())));
     }
-    crate::engine::default_data_dir().unwrap_or_else(|| PathBuf::from("."))
+    crate::engine::default_data_dir().ok().flatten().unwrap_or_else(|| PathBuf::from("."))
 }
 
 pub fn runtime_toml_path() -> PathBuf {
-    std::env::var_os("MIMVOX_RUNTIME").map(PathBuf::from).unwrap_or_else(|| data_dir().join("runtime.toml"))
+    crate::engine::env_path("MIMVOX_RUNTIME").ok().flatten().unwrap_or_else(|| data_dir().join("runtime.toml"))
 }
 
 fn settings_path() -> PathBuf {
