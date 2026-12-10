@@ -78,6 +78,8 @@ struct Active {
     /// The voice id and the language spoken (to record the detected reference language from `tts.done`).
     voice_id: String,
     lang: String,
+    /// `book::preset` when it started: its timing counts only for that preset.
+    preset: String,
     /// The foreign-reference warning was shown already (from the answer; the end event then stays quiet).
     warned: bool,
     /// Stop pressed before the job id arrived: cancel as soon as it does.
@@ -102,6 +104,7 @@ impl Active {
             text,
             voice,
             voice_id: String::new(),
+            preset: String::new(),
             lang: String::new(),
             warned: false,
             cancel: false,
@@ -382,6 +385,7 @@ pub fn generate(s: &mut AppState) {
     };
     let mut a = Active::new(req, shell::clock_now(s), text, voice.name);
     (a.voice_id, a.lang) = (voice.id, lang);
+    a.preset = super::book::preset(s, super::book::Job::Speak);
     s.speak.gen_ = Gen::Active(a);
 }
 
@@ -513,8 +517,8 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
                     }),
                     created: super::history::now_unix(),
                 };
-                if let Some(e) = take.elapsed_s.filter(|_| done.duration_s >= SPEED_SAMPLE_S && default_model(s)) {
-                    super::book::note_speed(s, e / done.duration_s);
+                if let Some(e) = take.elapsed_s.filter(|_| done.duration_s >= SPEED_SAMPLE_S) {
+                    super::book::note_speed(s, a.preset.clone(), e / done.duration_s);
                 }
                 playbar::finish_live(s, Some((&take.play, one_line(&take.text))));
                 s.speak.takes.insert(0, take);
@@ -806,14 +810,9 @@ pub fn speech_estimate(text: &str) -> Option<String> {
         .then(|| tn("speak.estimate", words as u64, &[("time", &fmt_time((words as f32 / WORDS_PER_S).round()))]))
 }
 
-/// The speed Book measures is OmniVoice's: the other models are several times slower.
-fn default_model(s: &AppState) -> bool {
-    matches!(model_for(s, &language(s)).as_str(), "auto" | "omnivoice") && !exact_ukrainian(s)
-}
-
 fn make_estimate(s: &AppState) -> Option<String> {
     let speech_s = s.speak.text.text.split_whitespace().count() as f32 / WORDS_PER_S / s.speak.speed.max(0.5);
-    let rate = super::book::make_rate(s).filter(|_| speech_s >= MAKE_HINT_S && default_model(s))?;
+    let rate = super::book::make_rate(s, super::book::Job::Speak).filter(|_| speech_s >= MAKE_HINT_S)?;
     Some(tf("speak.estimate_make", &[("time", &rate.label(speech_s))]))
 }
 

@@ -715,9 +715,6 @@ pub struct VoiceWarm {
     pub ok: bool,
     #[serde(default, deserialize_with = "de::f32_or_zero")]
     pub elapsed_s: f32,
-    /// Only after `"speed": true`, and never on the CPU.
-    #[serde(default)]
-    pub rtf: Option<f32>,
     #[serde(default)]
     pub message: Option<String>,
 }

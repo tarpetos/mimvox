@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+* **The time to make a book is right again:** 0.10.2 kept one measured speed for every way of reading, so after a
+  Ukrainian book read by HolosTTS, about 50 times faster than real time, an English book read by OmniVoice showed
+  minutes instead of hours. A measured speed now holds only for the same model, quality, voice, language and number
+  of voices; with other settings Book shows the guess from the graphics card until a chapter is read. With no
+  chapter picked it shows no time.
+
 ## 0.10.2
 
 * **Setup works from folders with spaces:** installing the speech engine and the voice models failed with

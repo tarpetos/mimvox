@@ -411,19 +411,6 @@ def _prewarm_redub() -> None:
 
 
 _WARM_TEXT = {"en": "Warming up the voice engine.", "uk": "Розігріваю голосовий рушій."}
-_SPEED_TEXT = (
-    "The morning train left the station a few minutes late, and nobody on the platform seemed to mind. "
-    "By the time it reached the river, the fog had lifted and the far bank was clear."
-)
-
-
-async def _speed_test(ref: str | Path, lang: str, out: Path) -> float | None:
-    """Seconds of work for a second of speech, on a voice that is already warm; None when nothing was spoken."""
-    t0 = time.time()
-    src = await OMNIVOICE.synthesize(_SPEED_TEXT, lang, ref, SynthParams(out_path=out, warm_up=True))
-    elapsed = time.time() - t0
-    spoken = au.duration_s(*await aio.run_io(au.read_mono, src))
-    return round(elapsed / spoken, 3) if spoken > 1.0 else None
 
 
 def _voice_language(data: config.DataDir, voice_id: str) -> str:
@@ -904,7 +891,6 @@ async def voices_warm(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
         raise EngineError("not_found", t("tts.no_recording"))
     check_speech_ready()
     watermark.warm()
-    speed = params.get("speed") is True and OMNIVOICE.status() != "missing" and not OMNIVOICE.on_cpu()
     if OMNIVOICE.status() == "missing":
         if (await aio.run_io(reflang.detected, ref))[0] is not None:
             return {"warming": False, "reason": "already_warm"}
@@ -932,14 +918,14 @@ async def voices_warm(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     else:
         native_warm = True
     warm = OMNIVOICE.is_warm(ref) and (worker is None or worker.loaded_model == rvc.model_sig(pth)) and native_warm
-    if warm and not speed:
+    if warm:
         return {"warming": False, "reason": "already_warm"}
     if _ACTIVE[0] is not None:
         return {"warming": False, "reason": "busy"}
     if vid in _WARMING:
         return {"warming": True}
     _WARMING.add(vid)
-    aio.spawn(_warm(ctx, data, vid, ref, lang, worker, pth, idx, choice, zs_worker, speed), name=f"warm-{vid}")
+    aio.spawn(_warm(ctx, data, vid, ref, lang, worker, pth, idx, choice, zs_worker), name=f"warm-{vid}")
     return {"warming": True}
 
 
@@ -954,10 +940,8 @@ async def _warm(
     idx: str | Path,
     choice: accent.Choice | None = None,
     zs_worker: zsvc.ZsvcWorker | None = None,
-    speed: bool = False,
 ) -> None:
     t0 = time.time()
-    rtf = None
     warm_dir = data.tmp / f"_warm_{vid}"
     try:
         await aio.run_io(warm_dir.mkdir, parents=True, exist_ok=True)
@@ -976,10 +960,6 @@ async def _warm(
                 )
                 if worker is not None:  # load the voice's RVC model and index too (about 16 s cold, 1.7 s warm)
                     await worker.convert(src, warm_dir / "out.wav", pth, idx, 1.0)
-                if speed:
-                    rtf = await _speed_test(
-                        ref, "en" if "en" in OMNIVOICE.languages else speak_lang, warm_dir / "speed.wav"
-                    )
         if lang == "uk" and HOLOS.available():  # Ukrainian with exact stress: the voice's style vector (~0.2 s)
             await HOLOS.warm(ref)
         if choice is not None and choice.accent == "native-us":
@@ -1001,7 +981,6 @@ async def _warm(
                 "ok": True,
                 "elapsed_s": round(time.time() - t0, 2),
                 "reference_language": reflang.norm(ref_lang),
-                **({"rtf": rtf} if rtf else {}),
             },
         )
     except asyncio.CancelledError:
