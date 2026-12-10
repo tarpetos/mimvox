@@ -397,6 +397,8 @@ Where your data lives (voices, datasets, trained models, generated audio) is des
 | **MP3 export sounds wrong or fails.** | RVC produces 40 kHz audio, which MP3 cannot store. The app resamples to 44.1 kHz first; if you export yourself, do the same. |
 | **The result does not sound enough like me.** | Use the **Standard** or **Pro** preset (the Quick preset is zero-shot only), keep the room and the microphone the same for all parts, and raise *Voice match*. See the [recording guide](docs/recording-guide.md). |
 
+Something else? Ask in [Discussions](https://github.com/tarpetos/mimvox/discussions), or [open an issue](https://github.com/tarpetos/mimvox/issues/new/choose) for a bug.
+
 ---
 
 ## Documentation

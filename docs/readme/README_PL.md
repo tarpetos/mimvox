@@ -405,6 +405,8 @@ Gdzie przechowywane są twoje dane (głosy, zbiory danych, wytrenowane modele, w
 | **Eksport do MP3 brzmi źle lub się nie udaje.** | RVC generuje dźwięk 40 kHz, którego MP3 nie potrafi zapisać. Aplikacja najpierw przepróbkowuje go do 44,1 kHz; jeśli eksportujesz samodzielnie, zrób to samo. |
 | **Wynik nie brzmi wystarczająco jak ja.** | Użyj zestawu **Standardowy** lub **Pro** (zestaw Szybki to tylko zero-shot), zachowaj to samo pomieszczenie i mikrofon dla wszystkich części i zwiększ *Podobieństwo głosu*. Zobacz [poradnik nagrywania](../../docs/recording-guide.md). |
 
+Coś innego? Zapytaj w [Discussions](https://github.com/tarpetos/mimvox/discussions) albo [zgłoś issue](https://github.com/tarpetos/mimvox/issues/new/choose), jeśli to błąd.
+
 ---
 
 ## Dokumentacja

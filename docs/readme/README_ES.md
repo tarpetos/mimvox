@@ -405,6 +405,8 @@ Dónde se guardan tus datos (voces, conjuntos de datos, modelos entrenados, audi
 | **La exportación a MP3 suena mal o falla.** | RVC produce audio a 40 kHz, que MP3 no puede almacenar. La aplicación primero lo remuestrea a 44,1 kHz; si exportas por tu cuenta, haz lo mismo. |
 | **El resultado no se parece lo suficiente a mí.** | Usa el preajuste **Estándar** o **Pro** (el preajuste Rápido es solo zero-shot), mantén la misma sala y el mismo micrófono en todas las partes y sube *Similitud de voz*. Consulta la [guía de grabación](../../docs/recording-guide.md). |
 
+¿Otra cosa? Pregunta en [Discussions](https://github.com/tarpetos/mimvox/discussions) o [abre un issue](https://github.com/tarpetos/mimvox/issues/new/choose) si es un error.
+
 ---
 
 ## Documentación
