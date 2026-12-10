@@ -48,11 +48,14 @@ Di mana Mimvox berjalan, dan dengan perangkat apa ia menghitung. Ucapan, pelatih
 di GPU bila ada GPU yang didukung; tanpa itu, semuanya berjalan di prosesor, yang tetap bisa dipakai tetapi beberapa
 kali lebih lambat (melatih satu suara memakan waktu berjam-jam).
 
-| Sistem | GPU NVIDIA | GPU AMD | GPU Apple | GPU Intel | Hanya prosesor (Intel atau AMD) |
-| --- | --- | --- | --- | --- | --- |
-| **Windows** x64 | **Ya** (CUDA) | Tidak (direncanakan untuk 0.11.0) | — | Tidak (direncanakan untuk 0.11.0) | Ya, lambat |
-| **Linux** x64 | **Ya** (CUDA) | **Ya** (ROCm) | — | Tidak (direncanakan untuk 0.11.0) | Ya, lambat |
-| **macOS** Apple Silicon (M1 dan yang lebih baru) | — | — | **Ya** (MPS) | — | — |
+| Sistem | GPU NVIDIA | GPU AMD | GPU Intel | Hanya prosesor (Intel atau AMD) |
+| --- | --- | --- | --- | --- |
+| **Windows** x64 | **Ya** (CUDA) | Tidak (direncanakan untuk 0.11.0) | Tidak (direncanakan untuk 0.11.0) | Ya, lambat |
+| **Linux** x64 | **Ya** (CUDA) | **Ya** (ROCm) | Tidak (direncanakan untuk 0.11.0) | Ya, lambat |
+
+| Sistem | GPU Apple |
+| --- | --- |
+| **macOS** Apple Silicon (M1 dan yang lebih baru) | **Ya** (MPS) |
 
 Dukungan GPU untuk kartu AMD di Windows ([#204](https://github.com/tarpetos/mimvox/issues/204)) dan grafis Intel Arc serta Core Ultra di Windows dan Linux ([#233](https://github.com/tarpetos/mimvox/issues/233)) direncanakan untuk 0.11.0. Dukungan ini diuji oleh pemilik GPU tersebut: jika Anda punya GPU Intel, lihat [#233](https://github.com/tarpetos/mimvox/issues/233).
 
