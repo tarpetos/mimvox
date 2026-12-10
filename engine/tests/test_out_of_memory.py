@@ -533,3 +533,26 @@ def test_finding_the_speakers_with_a_model_larger_than_the_card(monkeypatch, tmp
         "Character voices (Gemma) cannot run on this computer: its language model is larger than the graphics card's "
         "memory. Read the book in one voice."
     )
+
+
+GB = 2**30
+
+
+def _growth(entry, ram, disk_total, disk_free, current=0):
+    return memguard.page_file_growth(
+        [entry], ram * GB, lambda _p: current * GB, lambda _p: (disk_total * GB, disk_free * GB)
+    )
+
+
+def test_a_system_managed_page_file_grows_no_further_than_an_eighth_of_its_disk():
+    # 64 GB of RAM on a 1 TB disk with 600 GB free: three times the RAM would be 192 GB, Windows stops at 125
+    assert _growth("?:\\pagefile.sys", 64, 1000, 600, current=10) == 115 * GB
+
+
+def test_a_system_managed_page_file_on_a_big_disk_stops_at_three_times_the_ram():
+    assert _growth("C:\\pagefile.sys 0 0", 32, 4000, 3000) == 96 * GB
+
+
+def test_a_page_file_grows_no_further_than_the_free_disk_or_its_own_maximum():
+    assert _growth("?:\\pagefile.sys", 64, 1000, 20, current=10) == 20 * GB
+    assert _growth("C:\\pagefile.sys 4096 16384", 64, 1000, 600, current=4) == 12 * GB
