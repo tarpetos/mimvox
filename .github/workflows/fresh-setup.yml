@@ -1,8 +1,6 @@
 name: Fresh setup
 
 on:
-  push:
-    branches: ["chore/release-*"]
   workflow_call:
   workflow_dispatch:
 
