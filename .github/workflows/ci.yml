@@ -58,6 +58,7 @@ jobs:
       engine: ${{ steps.diff.outputs.engine }}
       setup: ${{ steps.diff.outputs.setup }}
       rust: ${{ steps.diff.outputs.rust }}
+      paths: ${{ steps.diff.outputs.paths }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -73,6 +74,7 @@ jobs:
           check engine '^(engine|tools/setup)/.*\.py$|^(pyproject\.toml|uv\.lock)$|^\.github/workflows/test\.yml$'
           check setup '^tools/setup/|^crates/engine-client/|^crates/desktop/src/ui/setuprun\.rs$|^scripts/build/stage_resources\.py$|^\.github/workflows/fresh-setup\.yml$'
           check rust '^crates/|(^|/)(Cargo\.toml|Cargo\.lock|rustfmt\.toml)$|^\.github/workflows/(lint|test)\.yml$'
+          check paths '^tools/paths/|^crates/path-view/|^\.github/workflows/ci\.yml$'
 
   lint:
     name: Lint
@@ -98,6 +100,8 @@ jobs:
 
   paths:
     name: Paths (${{ matrix.name }})
+    needs: changes
+    if: needs.changes.outputs.paths == 'true' || startsWith(github.head_ref, 'chore/release-')
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
