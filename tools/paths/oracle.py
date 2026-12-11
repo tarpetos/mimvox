@@ -376,6 +376,7 @@ def shapes(inside: str, long: str, pipe: str, mapped: str = "", volume: str = ""
         ("verbatim", VERBATIM + inside + "\\present", ""),
         ("verbatim-dots", VERBATIM + inside + "\\sub\\..\\present", ""),
         ("verbatim-dot-last", VERBATIM + inside + "\\sub\\inner.", ""),
+        ("verbatim-space-last", VERBATIM + inside + "\\t\\space ", ""),
         ("verbatim-slash", VERBATIM + inside + "/present", ""),
         ("verbatim-aux", VERBATIM + inside + "\\aux", ""),
         ("verbatim-nul", VERBATIM + "nul", ""),
