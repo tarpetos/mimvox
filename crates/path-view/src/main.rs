@@ -15,7 +15,7 @@ const MARK_SIZE: u64 = 200;
 #[cfg(windows)]
 fn text(units: &[u8]) -> OsString {
     use std::os::windows::ffi::OsStringExt;
-    let wide: Vec<u16> = units.chunks_exact(2).map(|pair| u16::from_le_bytes([pair[0], pair[1]])).collect();
+    let wide: Vec<u16> = units.as_chunks::<2>().0.iter().map(|pair| u16::from_le_bytes(*pair)).collect();
     OsString::from_wide(&wide)
 }
 
