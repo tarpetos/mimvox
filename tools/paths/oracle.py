@@ -1358,7 +1358,11 @@ class Run:
                     found[section][key] = line(record, "named")
                     if section == "shapes":
                         found[section][key]["text"] = self.short(record["text"])
-        found["links"] = dict(self.links)
+        optional = set(NEEDS.values())
+        found["links"] = {
+            key: made if made == "ok" or key not in optional else f"{NOT_MEASURED}: {made}"
+            for key, made in self.links.items()
+        }
         found["rust"] = self.rust_facts()
         return found
 
@@ -1422,15 +1426,28 @@ class Run:
         }
 
 
-def differences(known: Any, found: Any, where: str, skipped: list[str], compared: list[int]) -> list[str]:
+def unmeasured(summary: dict[str, Any]) -> set[str]:
+    """The cases a summary could not measure, as the facts of Rust and Python name them."""
+    return {
+        f"{section}:{key}"
+        for section in SECTIONS
+        for key, line in summary[section].items()
+        if isinstance(line, str) and line.startswith(NOT_MEASURED)
+    }
+
+
+def differences(
+    known: Any, found: Any, where: str, skipped: list[str], compared: list[int], without: set[str]
+) -> list[str]:
+    """Where ``found`` is not what is ``known``, leaving out what either side could not measure."""
     for side in (known, found):
         if isinstance(side, str) and side.startswith(NOT_MEASURED):
             skipped.append(f"{where.rstrip('.')}: {side}")
             return []
     if isinstance(known, dict) and isinstance(found, dict):
         lines = []
-        for key in sorted({*known, *found}):
-            lines += differences(known.get(key), found.get(key), f"{where}{key}.", skipped, compared)
+        for key in sorted({*known, *found} - without):
+            lines += differences(known.get(key), found.get(key), f"{where}{key}.", skipped, compared, without)
         return lines
     compared[0] += 1
     return [] if known == found else [f"{where.rstrip('.')}: recorded {known!r}, now {found!r}"]
@@ -1445,11 +1462,12 @@ def as_recorded(run: Run, folder: str, result: dict[str, Any]) -> str:
         return f"nothing is recorded for {system}"
     skipped: list[str] = []
     compared = [0]
-    broken = differences(known["summary"], result["summary"], "", skipped, compared)
+    without = unmeasured(known["summary"]) | unmeasured(result["summary"])
+    broken = differences(known["summary"], result["summary"], "", skipped, compared, without)
     of_the_system = compared[0]
     facts = known.get("python", {}).get(version)
     if facts is not None:
-        broken += differences(facts, result["python_facts"], f"python {version}.", skipped, compared)
+        broken += differences(facts, result["python_facts"], f"python {version}.", skipped, compared, without)
     says = f"This system does what is recorded for {system}" + (f" and Python {version}." if facts else ".")
     run.claim("as-recorded", says, broken, of_the_system)
     run.notes["not compared"] = skipped
