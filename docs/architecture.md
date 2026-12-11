@@ -25,8 +25,11 @@ The Rust side is one Cargo workspace (`Cargo.toml` at the root):
 | `crates/api` | | the HTTP API as a library (axum): routes, token, OpenAI-compatible speech, `/docs` and `/openapi.json`, and `host`, which the app serves it with |
 | `crates/server` | `mimvox-server` | the HTTP API without the window: finds the data folder as the app does, starts and restarts the engine |
 | `crates/mcp` | `mimvox-mcp` | the MCP server (`rmcp`), over stdio or streamable HTTP, a client of the HTTP API |
+| `crates/xtask` | | `cargo xtask release X.Y.Z` and `cargo xtask shots`: the release branch, versions, changelogs, screenshots |
+| `crates/release-check` | `mimvox-release-check` | a fresh install and a speech check on the test machines over SSH, before a tag |
+| `crates/path-view` | `mimvox-path-view` | what Rust's standard library does with the paths `tools/paths/oracle.py` asks about |
 
-All three binaries ship in every installer. The engine stays Python (`engine/`), for the ML work.
+The first three binaries ship in every installer; the last three crates are tools for development and CI. The engine stays Python (`engine/`), for the ML work.
 
 ## Overview
 
