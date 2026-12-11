@@ -71,13 +71,15 @@ built with the Rust version the job names) the same and checks that they get wha
 another error than the system, as under a device path, the record has each to the letter. One thing is not in a record:
 what a port or the console answers. A text whose full path is `\\.\aux`, `\\.\COM1`, `\\.\con` or `\\.\conin$` opens the
 port where the computer has one, and the console where the process has one, so a record holds `of this computer` there,
-and Python and Rust are only checked to reach no file and no folder; `nul` and pipes are the same on every computer and
-stay to the letter. A record holds how many cases each claim checked, and a run must check as many. A job also fails
-when anything could not be measured (exit code 4, a partial run), such as the Rust side, a link that could not be made,
-or a mapped drive: the job maps `Z:` to `\\localhost\C$` and `Y:` to `\\LOCALHOST\c$` first. The script calls `os`
-directly, because `pathlib` rewrites the paths it is asked about; what `pathlib` and `os.path` make of each text is
-measured and recorded. The job has no path filter: a new image or a patch release of Python that changes an answer fails
-the job in every open pull request until the record is refreshed, which is how the change is seen on the day it comes.
+also where a path function of Python goes to such a path by its own reading of the text (`realpath` of `.\aux` on Python
+3.13 and 3.14), and Python and Rust are only checked to reach no file and no folder; `nul` and pipes are the same on
+every computer and stay to the letter. A record holds how many cases each claim checked, and a run must check as many. A
+job also fails when anything could not be measured (exit code 4, a partial run), such as the Rust side, a link that
+could not be made, or a mapped drive: the job maps `Z:` to `\\localhost\C$` and `Y:` to `\\LOCALHOST\c$` first. The
+script calls `os` directly, because `pathlib` rewrites the paths it is asked about; what `pathlib` and `os.path` make of
+each text is measured and recorded. The job has no path filter: a new image or a patch release of Python that changes an
+answer fails the job in every open pull request until the record is refreshed, which is how the change is seen on the
+day it comes.
 
 What each system did is kept in `tools/paths/recorded/<system>.json`, named by the system (on Windows with its build,
 on macOS with the major version of its kernel, which is 25 for macOS 26), its file system, whether case tells names

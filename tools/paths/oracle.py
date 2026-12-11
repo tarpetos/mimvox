@@ -1171,9 +1171,20 @@ class Run:
             return view["kind"] not in REACHED
         return same(system, view, python)
 
-    def reach(self, text: str) -> tuple[str, str]:
-        look = self.system.look(text)
-        return self.where(look), LOCAL if look["kind"] not in REACHED and self.local(text) else self.tell(look)
+    def place(self, look: dict[str, Any], local: bool) -> str:
+        """``where``, with one word for all that a port or the console answers: two such answers never differ."""
+        return LOCAL if local and look["kind"] not in REACHED else self.where(look)
+
+    def went(self, record: dict[str, Any], said: dict[str, Any]) -> bool:
+        """Whether a function that opens what it is asked about went to a port or the console with this text.
+
+        It did where it gives such a path. Where it raised, it went to the path it makes of the text itself, which
+        is not always the system's full path: what realpath, resolve and abspath give for the text tells.
+        """
+        if "gives" in said:
+            return self.local(said["gives"])
+        made = [record["paths"].get(name, {}).get("gives") for name in ("realpath", "resolve", "abspath")]
+        return of_this_computer(record.get("full")) or any(self.local(path) for path in made)
 
     def said(self, record: dict[str, Any], result: str) -> dict[str, Any]:
         """A path a function made of the text of ``record``, and whether it reaches what the text reaches.
@@ -1188,8 +1199,11 @@ class Run:
             word = "same"
         elif word == self.short(record.get("full")):
             word = "full"
-        where, told = self.reach(result)
-        return {"gives": result, "reaches": where, "says": word if where == record["where"] else f"{word} -> {told}"}
+        look = self.system.look(result)
+        here = self.place(look, self.local(result))
+        there = self.place(record["look"], of_this_computer(record.get("full")))
+        told = LOCAL if here == LOCAL else self.tell(look)
+        return {"gives": result, "reaches": self.where(look), "says": word if here == there else f"{word} -> {told}"}
 
     def seen(self, text: str) -> dict[str, Any]:
         """Every way ``text`` is asked about: the system, what the system makes of the text, and Python."""
@@ -1907,8 +1921,8 @@ class Run:
             for name, said in record["paths"].items():
                 says = said["says"]
                 # These three open what they are asked about, and a port or the console answers as it does here.
-                if name in OPENING and of_this_computer(record.get("full")):
-                    says = LOCAL if "gives" not in said or self.local(said["gives"]) else says
+                if name in OPENING and self.went(record, said):
+                    says = LOCAL
                 if says != "same":
                     facts[name][key] = says
         return facts
