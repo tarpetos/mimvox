@@ -313,6 +313,12 @@ def strict(value: Any) -> Any:
     return value
 
 
+def padded(total: int) -> str:
+    r"""A text of ``total`` units for the file `present` of the folder it is asked from: `.\` over and over."""
+    odd = (total - 7) % 2
+    return ".\\" * ((total - 7 - 7 * odd) // 2) + "sub\\..\\" * odd + "present"
+
+
 def shapes(inside: str, long: str, pipe: str) -> list[tuple[str, str, str]]:
     """Texts that are not a full path of the usual form, asked from ``inside``: (key, text, what it needs).
 
@@ -331,9 +337,13 @@ def shapes(inside: str, long: str, pipe: str) -> list[tuple[str, str, str]]:
         return [*found, ("above-root", "/../.." + inside + "/present", "")]
     drive, rest = inside[:2], inside[2:]
     share = "\\\\localhost\\" + drive[0] + "$" + rest
+    room = LIMIT - width(inside) - 1
     return [
         *found,
         ("relative-long", "..\\l\\" + long, ""),
+        ("relative-joined-259", padded(room), ""),
+        ("relative-joined-260", padded(room + 1), ""),
+        ("full-dots-260", inside + "\\" + padded(room + 1), ""),
         ("above-root", drive + "\\..\\.." + rest + "\\present", ""),
         ("drive-relative", drive + "sub\\inner", ""),
         ("drive-relative-aux", drive + "aux", ""),
@@ -823,18 +833,26 @@ def python_view(text: str, read: bool) -> dict[str, Any]:
 
 
 def agrees(
-    system: dict[str, Any], view: dict[str, Any], device: bool, python: bool = False, entry: str | None = None
+    system: dict[str, Any],
+    view: dict[str, Any],
+    device: bool,
+    python: bool = False,
+    entry: str | None = None,
+    pipe: bool = False,
 ) -> bool:
     """Whether ``view`` gives what the system gives: the same file with the same words in it, or the same folder.
 
     Where the system reaches nothing, the same error; under a device path anything but a file or a folder, because
     the error of a device differs from one computer to the next. With ``entry``, what the folder lists under the
     name, a view may say that instead where the system denies the open: os.stat and fs::metadata read the listing
-    then, and have no number and no words for what they found.
+    then, and have no number and no words for what they found. With ``pipe``, a view may call a pipe a file that
+    it does not read: fs::metadata does.
     """
     kind = system["kind"]
     if kind not in REACHED:
         if device or kind == "device":
+            if pipe and view["kind"] == "file":
+                return "mark" not in view and "read" not in view
             return view["kind"] not in REACHED
         if kind in DENIED and entry is not None and view["kind"] == entry:
             return view.get("identity") in (None, "0:0") and "mark" not in view and "read" not in view
@@ -964,6 +982,7 @@ class Run:
             self.swaps.append(("localhost/" + drive[0] + "$", "{share}"))
             self.swaps += [(root[2:], "{rooted}") for root in roots]
             self.swaps += [(root[2:].replace("\\", "/"), "{rooted/}") for root in roots]
+            self.swaps += [(root[3:], "{below}") for root in roots]
             self.swaps.append((drive, "{drive}"))
         self.swaps.append((self.root.rpartition(SEP)[2], "{name}"))
         self.swaps.append(
@@ -1039,8 +1058,17 @@ class Run:
                 record["paths"][name] = {"says": code(error)}
         return record
 
+    def joined(self, text: str) -> int:
+        """How long ``text`` is with what Windows puts before it, and before `.` and `..` are taken out of it."""
+        if on_a_drive(text) or text[:2] in ("\\\\", "//"):
+            return width(text)
+        if text[1:2] == ":":
+            return width(self.inside) + width(text) - 1
+        return width(text) + (2 if text[:1] in ("\\", "/") else width(self.inside) + 1)
+
     def fits(self, record: dict[str, Any]) -> bool:
-        return self.long_paths or width(record.get("full") or record["text"]) <= LIMIT
+        """Whether a plain open may reach ``record``: see the claim the-path-limit."""
+        return self.long_paths or max(self.joined(record["text"]), width(record.get("full") or "")) <= LIMIT
 
     def records(self) -> list[tuple[str, dict[str, Any]]]:
         return [
@@ -1155,9 +1183,13 @@ class Run:
             found["share"] = "ok" if kind == "dir" else f"the share of the drive gives {kind}"
             made = tried(self.system.pipe, pipe)
             found["pipe"] = "ok" if made == "ok" else f"no pipe ({made})"
-        for key, text, needs in shapes(self.inside, self.long, pipe):
+        asked = shapes(self.inside, self.long, pipe)
+        # How long these texts are differs with the folder, so a record holds a word in their place.
+        dots = [(text.rpartition(SEP)[0] + SEP, key) for key, text, _ in asked if key.startswith("relative-joined")]
+        self.swaps += [(text, "{dots of " + key + "}") for text, key in sorted(dots, key=lambda one: -len(one[0]))]
+        for key, text, needs in asked:
             if found[needs] == "ok":
-                self.cases["shapes"][key] = self.seen(text)
+                self.cases["shapes"][key] = {**self.seen(text), "pipe": needs == "pipe"}
             else:
                 self.cases["shapes"][key] = {"skipped": f"{NOT_MEASURED}: {found[needs]}"}
 
@@ -1264,11 +1296,19 @@ class Run:
                 broken.append(f"{key}: the \\\\?\\ form gives {record['exact']}")
             if self.fits(record) != (record["look"].get("mark") == record["own"]) or record["look"]["kind"] == "device":
                 broken.append(f"{key}: {record['path']} units, and the plain path gives {record['look']}")
+        for key in ("relative-joined-259", "relative-joined-260", "full-dots-260", "relative-past-limit"):
+            record = self.cases["shapes"][key]
+            checked += 1
+            if record["exact"].get("mark") != "p/present":
+                broken.append(f"{key}: the \\\\?\\ form of the full path gives {record['exact']}")
+            if self.fits(record) != (record["look"].get("mark") == "p/present"):
+                broken.append(f"{key}: {self.joined(record['text'])} units, and the text gives {record['look']}")
         self.claim(
             "the-path-limit",
-            f"A file that is there is opened through the \\\\?\\ form whatever the length of its path. By its plain "
-            f"path it is opened when that is at most {LIMIT} units long or long paths are on for the process, and "
-            "is not opened otherwise.",
+            f"A file that is there is opened through the \\\\?\\ form whatever the length of its path. By a plain "
+            f"text it is opened when long paths are on for the process, or when the text is at most {LIMIT} units "
+            "long together with the folder Windows puts before it, counted before `.` and `..` are taken out of it; "
+            "it is not opened otherwise, even where its full path is short.",
             broken,
             checked,
         )
@@ -1449,7 +1489,8 @@ class Run:
         for key, record in self.records():
             checked += 1
             rust, full = record["rust"], record.get("full")
-            if not agrees(self.reference(record), rust, record["device"], entry=record.get("entry")):
+            allowed = {"entry": record.get("entry"), "pipe": record.get("pipe", False)}
+            if not agrees(self.reference(record), rust, record["device"], **allowed):
                 broken.append(f"{key}: the system gives {self.reference(record)}, Rust {rust}")
             if full is not None and not record["text"].startswith(VERBATIM) and rust.get("absolute") != full:
                 broken.append(f"{key}: the system makes {full!r} of the text, std::path::absolute {rust}")
@@ -1463,7 +1504,8 @@ class Run:
             "(by its number), the error and the names that the system gives"
             + (
                 " for the \\\\?\\ form of the full path, also beyond the limit of a plain path (and, where the system "
-                "denies the open, what the folder lists under that name, without a number for it); and "
+                "denies the open, what the folder lists under that name, without a number for it; and a pipe is "
+                "a file for fs::metadata: the record has each such path); and "
                 "std::path::absolute gives what GetFullPathNameW gives for a text not yet in the \\\\?\\ form."
                 if WINDOWS
                 else "."
