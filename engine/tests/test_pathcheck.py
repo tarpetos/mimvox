@@ -25,9 +25,7 @@ def test_a_file_to_read_is_a_file_the_system_opens(tmp_path):
     assert refused(pathcheck.existing_file, tmp_path / "gone.wav") == pathcheck.MISSING
     assert refused(pathcheck.existing_file, tmp_path) == pathcheck.NOT_A_FILE
     assert refused(pathcheck.existing_file, tmp_path / "voice.wav" / "inner") == pathcheck.MISSING
-    # Windows answers "not found" for a name longer than any it can hold.
-    too_long = pathcheck.MISSING if pathcheck.WINDOWS else pathcheck.TOO_LONG
-    assert refused(pathcheck.existing_file, tmp_path / ("a" * 300)) == too_long
+    assert refused(pathcheck.existing_file, tmp_path / ("a" * 300)) == pathcheck.TOO_LONG
 
 
 @windows

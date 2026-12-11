@@ -105,7 +105,7 @@ def usable_folder(path: Path | str) -> Path:
                 continue
             except OSError as error:
                 # Its parent is there: on Windows a path that is not found is then one past the limit.
-                raise Refused(system.key(error, TOO_LONG if WINDOWS else NOT_A_FOLDER), folder, error) from None
+                raise Refused(system.key(error, TOO_LONG if WINDOWS else NOT_A_FOLDER, folder), folder, error) from None
             made.append(folder)
         if system.kind(path, NOT_A_FOLDER) != FOLDER:
             raise Refused(NOT_A_FOLDER, path)
@@ -209,7 +209,7 @@ def _identity(path: Path) -> tuple[object, ...]:
 
 class _Posix:
     @staticmethod
-    def key(error: OSError, missing: str) -> str:
+    def key(error: OSError, missing: str, _path: Path | None = None) -> str:
         if error.errno in (errno.ENOENT, errno.ENOTDIR):
             return missing
         if error.errno == errno.ENAMETOOLONG:
@@ -352,6 +352,9 @@ class _Windows:
         code = getattr(error, "winerror", None)
         if code == self.TOO_LONG_NAME:
             return TOO_LONG
+        # A name over 255 units is "not found" on Windows 11 and "invalid" on Server 2025; no file system holds one.
+        if code in (self.NOT_FOUND, self.PATH_NOT_FOUND, self.BAD_NAME) and path is not None and _overlong(path):
+            return TOO_LONG
         if code in (self.NOT_FOUND, self.PATH_NOT_FOUND):
             # With long paths off a path of 260 units or more is not found by its plain text.
             return TOO_LONG if path is not None and self._there_in_full(path) else missing
@@ -438,7 +441,7 @@ class _Windows:
             # CREATE_NEW over a folder answers "access denied", not "exists".
             if not exists and not self._opens(str(path)):
                 # The folder is there, so a path that is not found is one past the limit.
-                raise Refused(self.key(error, TOO_LONG), path, error) from None
+                raise Refused(self.key(error, TOO_LONG, path), path, error) from None
             kind = self.kind(path, NO_FOLDER)
             if kind != FILE:
                 raise Refused(NOT_A_FILE if kind == FOLDER else RENAMED, path, kind) from None
@@ -450,6 +453,10 @@ class _Windows:
             self.k.CloseHandle(handle)
         if listed != PureWindowsPath(full).name:
             raise Refused(RENAMED, path, listed or kind)
+
+
+def _overlong(path: Path) -> bool:
+    return any(len(name.encode("utf-16-le")) > 510 for name in PureWindowsPath(str(path)).parts[1:])
 
 
 def _unprefixed(text: str) -> str:
