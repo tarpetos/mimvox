@@ -25,7 +25,15 @@ impl FullPath {
 
     /// A path given on a command line or by a tool's caller: a relative one is in the folder the program runs in.
     pub fn given(path: impl AsRef<Path>) -> Result<Self, Refused> {
-        let path = path.as_ref();
+        let checked = Self::as_written(path.as_ref())?;
+        // Once checked, Windows' own folding of `.` and `..` names the same file.
+        if cfg!(windows) {
+            return Ok(std::path::absolute(&checked.0).map(Self).unwrap_or(checked));
+        }
+        Ok(checked)
+    }
+
+    fn as_written(path: &Path) -> Result<Self, Refused> {
         if path.is_absolute() {
             return Self::full(path);
         }
