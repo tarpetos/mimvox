@@ -1,5 +1,11 @@
 # Registro de alterações
 
+## Unreleased
+
+* **A desinstalação remove uma pasta de dados com nome não inglês ou caminho longo:** no Windows, remover o mecanismo de
+  fala e seus modelos, ou tudo, deixava a pasta de dados intacta quando o caminho tinha letras como as cirílicas
+  (`D:\Мої голоси\дані`) ou passava de 260 caracteres, e dezenas de gigabytes ficavam no disco.
+
 ## 0.10.5
 
 * **uv 0.13.13:** os instaladores e `setup.sh` / `setup.cmd` agora trazem o uv 0.13.13 em vez do 0.12.18, a última de

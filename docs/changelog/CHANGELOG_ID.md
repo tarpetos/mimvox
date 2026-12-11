@@ -1,5 +1,11 @@
 # Catatan perubahan
 
+## Unreleased
+
+* **Pencopotan menghapus folder data bernama non-Inggris atau berjalur panjang:** di Windows, menghapus mesin suara
+  beserta modelnya, atau semuanya, tidak menyentuh folder data jika jalurnya berisi huruf seperti Kiril
+  (`D:\Мої голоси\дані`) atau lebih dari 260 karakter, sehingga puluhan gigabita tetap ada di disk.
+
 ## 0.10.5
 
 * **uv 0.13.13:** penginstal serta `setup.sh` / `setup.cmd` kini membawa uv 0.13.13, bukan 0.12.18, versi terakhir dari

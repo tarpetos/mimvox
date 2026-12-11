@@ -1,5 +1,11 @@
 # Lista zmian
 
+## Unreleased
+
+* **Odinstalowanie usuwa folder danych z nieangielską nazwą lub długą ścieżką:** w systemie Windows usunięcie silnika
+  mowy z modelami albo wszystkiego nie ruszało folderu danych, gdy jego ścieżka zawierała litery takie jak cyrylica
+  (`D:\Мої голоси\дані`) lub miała ponad 260 znaków, więc na dysku zostawały dziesiątki gigabajtów.
+
 ## 0.10.5
 
 * **uv 0.13.13:** instalatory oraz `setup.sh` / `setup.cmd` zawierają teraz uv 0.13.13 zamiast 0.12.18, ostatniej wersji
