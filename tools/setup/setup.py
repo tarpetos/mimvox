@@ -3486,7 +3486,14 @@ def build_setup(args: argparse.Namespace) -> Setup:
     )
 
 
-def put_back(plat: str, old: Path, new: Path, renamed: bool, recorded: bytes | None) -> None:
+def remake_launchers(setup: Setup) -> None:
+    import move_runtime as mv
+
+    for venv in setup.refresh_venv_launchers():
+        mv.out(f"warning: could not make the launchers of {venv} again")
+
+
+def put_back(plat: str, old: Path, new: Path, renamed: bool, recorded: bytes | None, uv_path: str) -> None:
     """After a move that failed, the location pointer names the old folder, the one that works: a renamed folder goes
     back there first. Only when that fails it names the new one, which then holds everything."""
     import move_runtime as mv
@@ -3511,6 +3518,8 @@ def put_back(plat: str, old: Path, new: Path, renamed: bool, recorded: bytes | N
     if recorded is not None:
         (old / "runtime.toml").write_bytes(recorded)
     mv.fix_venv_paths(old, new, plat == "windows")
+    if plat == "windows":
+        remake_launchers(Setup(root=checkout(), plat=plat, arch=host_arch(), data_dir=old, uv_path=uv_path))
     mv.out(f"Put the folder back in {old}")
     mv.out("undone")
 
@@ -3529,6 +3538,7 @@ def run_move(args: argparse.Namespace) -> int:
             raise SetupError(f"{args.move_to}: give a full path (for example D:\\Voice or /data/voice).", kind="path")
         new = usable_data_dir(real(target), moved_to=True)
         old, resume, same = mv.prepare(current, new, windows, args.force)
+        uv = find_uv() if windows else ""
         mv.move_files(old, new, resume, same, args.force)
         renamed = not ((old / "runtime").is_dir() or (old / "runtime.toml").is_file())
         runtime_toml = new / "runtime.toml"
@@ -3541,13 +3551,12 @@ def run_move(args: argparse.Namespace) -> int:
                 data_dir=new,
                 gpu=recorded_gpu(new) or Gpu("cuda"),
                 components=previous_components(new) or set(COMPONENTS),
-                uv_path=find_uv() if windows else "",
+                uv_path=uv,
             )
             fixer = mv.fix_venv_paths(new, old, windows)
             mv.out(f"Updated {len(fixer.fixed)} file(s) that held the old path")
             if windows:
-                for venv in setup.refresh_venv_launchers():
-                    mv.out(f"warning: could not make the launchers of {venv} again")
+                remake_launchers(setup)
             setup.write_runtime_toml()  # also writes (or removes) location.toml
             mv.out("Rewrote runtime.toml and the location pointer")
             if not args.no_check:
@@ -3556,7 +3565,7 @@ def run_move(args: argparse.Namespace) -> int:
                     raise mv.MoveError("the moved runtime failed the quick check: " + "; ".join(problems))
                 mv.out("Quick check passed")
         except (mv.MoveError, SetupError, OSError):
-            put_back(plat, old, new, renamed, recorded)
+            put_back(plat, old, new, renamed, recorded, uv)
             raise
         (new / mv.MARKER).unlink(missing_ok=True)
         if old.exists():
@@ -3567,6 +3576,11 @@ def run_move(args: argparse.Namespace) -> int:
         return 0
     except (mv.MoveError, SetupError) as error:
         mv.out(f"failed: {error}")
+        return 1
+    except PermissionError as error:
+        mv.out(str(error))
+        check = _pathcheck()
+        mv.out(f"failed: {check.said(check.DENIED, t)}")
         return 1
     except OSError as error:
         mv.out(f"failed: {error}. Run the same command again to resume.")

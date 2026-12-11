@@ -414,11 +414,19 @@ def prepare(old: Path | None, new: Path, windows: bool, force: bool) -> tuple[Pa
     return old, resume, same
 
 
+def _copied_nothing(new: Path) -> bool:
+    return all(
+        link is None or rel.as_posix() == MARKER or rel.name.endswith(".mimvox-part")
+        for rel, link in _walk_files(_long(new))
+    )
+
+
 def move_files(old: Path, new: Path, resume: bool, same_volume: bool, force: bool) -> None:
     if not old.exists():
         if not (new / MARKER).is_file():
             raise MoveError(f"{old} does not exist")
         return  # renamed earlier; only the fix-up is left
+    made = not new.exists()
     marker_data = json.dumps({"from": str(old), "to": str(new)})
     if same_volume and not resume:
         (old / MARKER).write_text(marker_data, encoding="utf-8")
@@ -450,7 +458,16 @@ def move_files(old: Path, new: Path, resume: bool, same_volume: bool, force: boo
             out(f"{pct}% {done / GB:.1f}/{total / GB:.1f} GB")
 
     out(f"Copying {total / GB:.1f} GB from {old} to {new}")
-    copy_tree(old, new, old, total, progress)
+    try:
+        copy_tree(old, new, old, total, progress)
+    except OSError:
+        if _copied_nothing(new):
+            for child in [new] if made else list(new.iterdir()):
+                if child.is_dir():
+                    remove_tree(child)
+                else:
+                    child.unlink()
+        raise
     out("Verifying the copy")
     verify_tree(old, new)
     out("Copy verified")

@@ -1254,6 +1254,64 @@ def test_a_move_that_fails_leaves_the_pointer_on_the_folder_that_works(
     assert setup.toml_str(new) in location.read_text(encoding="utf-8")
 
 
+def test_a_rename_put_back_on_windows_makes_the_launchers_again_in_the_old_folder(tmp_path, monkeypatch, own_home):
+    old, new = tmp_path / "old", tmp_path / "new"
+    venv = new / "runtime" / "engine" / ".venv"
+    venv.mkdir(parents=True)
+    (venv / "pyvenv.cfg").write_text(f"home = {new / 'runtime' / 'python'}\n", encoding="utf-8")
+    remade = []
+    monkeypatch.setattr(setup.Setup, "refresh_venv_launchers", lambda self: remade.append(self) or [])
+    setup.put_back("windows", old, new, True, None, "uv")
+    assert [(s.data_dir, s.uv_path) for s in remade] == [(old, "uv")]
+    back = old / "runtime" / "engine" / ".venv" / "pyvenv.cfg"
+    assert back.read_text(encoding="utf-8") == f"home = {old / 'runtime' / 'python'}\n"
+
+
+@pytest.mark.skipif(os.name != "nt", reason="uv's launchers hold the path of their Python only on Windows")
+def test_a_move_undone_on_windows_makes_the_launchers_again_where_the_data_stays(
+    tmp_path, monkeypatch, own_home, interpreters, capsys
+):
+    old, new = (tmp_path / "old").resolve(), (tmp_path / "new").resolve()
+    an_install(old, "windows")
+    remade = []
+    monkeypatch.setattr(setup.Setup, "refresh_venv_launchers", lambda self: remade.append(self.data_dir) or [])
+    monkeypatch.setattr(setup.Setup, "quick_check", lambda self: ["the engine does not start"])
+    assert setup.run_move(setup.parse_args(["--data-dir", str(old), "--move-to", str(new)])) == 1
+    assert "[move] undone\n" in capsys.readouterr().out
+    assert remade == [new, old]
+
+
+@pytest.mark.parametrize("chosen", [False, True], ids=["new-folder", "empty-folder"])
+def test_a_file_held_open_at_the_start_of_a_copy_is_told_plainly_and_leaves_the_target_as_it_was(
+    tmp_path, monkeypatch, own_home, interpreters, capsys, chosen
+):
+    monkeypatch.setenv("MIMVOX_MOVE_FORCE_COPY", "1")
+    plat = setup.host_platform()
+    old, new = (tmp_path / "old").resolve(), (tmp_path / "new").resolve()
+    _, location = an_install(old, plat)
+    if chosen:
+        new.mkdir()
+    before, pointer = files(old), location.read_text(encoding="utf-8")
+    real = Path.open
+
+    def opened(self, mode="r", *args, **kwargs):
+        if mode == "rb" and self.name == "runtime.toml" and self.parent.name == "old":
+            raise PermissionError(errno.EACCES, os.strerror(errno.EACCES), str(self))
+        return real(self, mode, *args, **kwargs)
+
+    args = setup.parse_args(["--data-dir", str(old), "--move-to", str(new)])
+    with monkeypatch.context() as held:
+        held.setattr(Path, "open", opened)
+        assert setup.run_move(args) == 1
+    assert capsys.readouterr().out.splitlines()[-1] == f"[move] failed: {setup.t('path.denied')}"
+    assert new.exists() == chosen
+    assert not chosen or list(new.iterdir()) == []
+    assert files(old) == before
+    assert location.read_text(encoding="utf-8") == pointer
+    assert setup.run_move(args) == 0
+    assert files(new)["voices/anna/reference.wav"] == before["voices/anna/reference.wav"]
+
+
 def test_a_runtime_kept_outside_the_data_folder_is_not_moved_away_from(tmp_path, own_home, interpreters, capsys):
     """runtime.toml names an interpreter in another folder: the moved folder has none, so the rename is undone."""
     plat = setup.host_platform()
