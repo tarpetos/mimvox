@@ -348,6 +348,18 @@ fn base_args(data_dir: &Path, more: Vec<OsString>) -> Vec<OsString> {
     args
 }
 
+/// The data folder setup is handed: with links followed, as setup notes it, so the Pythons uv puts in it name it the
+/// same way (else moving the folder leaves them pointing through the link to where it was); one Mimvox cannot write in
+/// is refused.
+fn handed_dir(data_dir: &Path) -> Result<Option<FullPath>, Refused> {
+    if data_dir.as_os_str().is_empty() {
+        return Ok(None);
+    }
+    let dir = FullPath::full(path::followed(&FullPath::full(data_dir)?.plain()?))?;
+    path::writable(&dir)?;
+    Ok(Some(dir))
+}
+
 /// Does nothing while one runs.
 fn start_with(s: &mut AppState, more: Vec<OsString>, adding: Option<String>, data_dir: &Path) {
     if running(s) || s.shell.scripted() {
@@ -370,16 +382,7 @@ fn start_with(s: &mut AppState, more: Vec<OsString>, adding: Option<String>, dat
         missing,
         ..Default::default()
     };
-    // With links followed, as setup notes the folder: the Pythons uv puts in it must name it the same way, or moving
-    // the folder leaves them pointing through the link to where it was.
-    let handed = if data_dir.as_os_str().is_empty() {
-        Ok(None)
-    } else {
-        FullPath::full(data_dir)
-            .and_then(|dir| FullPath::full(path::followed(&dir.plain()?)))
-            .and_then(|dir| path::writable(&dir).map(|()| Some(dir)))
-    };
-    let data_dir = match handed {
+    let data_dir = match handed_dir(data_dir) {
         Ok(dir) => dir,
         Err(refused) => {
             s.setup.log.push_back(refused.to_string());
@@ -1199,14 +1202,26 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("mimvox-setup-read-only-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o555)).unwrap();
-        // root writes anywhere, and setup would then start
+        // root writes anywhere
         if std::fs::write(dir.join("probe"), b"").is_err() {
-            let mut s = AppState::default();
-            start(&mut s, &dir.join("mimvox").display().to_string());
-            assert!(s.setup.phase == Phase::Error(t("paths.save_denied").into()));
+            let refused = handed_dir(&dir.join("mimvox")).unwrap_err();
+            assert_eq!(super::super::onboarding::folder_refused(&refused), t("paths.save_denied"));
             assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 0);
         }
         std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn setup_is_handed_a_data_folder_with_its_links_followed() {
+        let dir = std::env::temp_dir().join(format!("mimvox-setup-link-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("real place")).unwrap();
+        std::os::unix::fs::symlink(dir.join("real place"), dir.join("link")).unwrap();
+        let real = std::fs::canonicalize(dir.join("real place")).unwrap();
+        let handed = handed_dir(&dir.join("link")).unwrap().unwrap();
+        assert_eq!(handed.as_path(), real);
+        assert_eq!(handed_dir(Path::new("")).unwrap(), None);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
