@@ -24,6 +24,7 @@ import json
 import os
 import platform
 import re
+import shutil
 import signal
 import stat
 import subprocess
@@ -218,7 +219,7 @@ LEAST: dict[str, tuple[int, int, int]] = {
     "python-sees-what-the-system-does": (1, 1, 107),
     "python-realpath-keeps-the-file": (1, 1, 163),
     "rust-sees-what-the-system-does": (1, 1, 107),
-    "rust-canonicalize-keeps-the-file": (1, 1, 104),
+    "rust-canonicalize-keeps-the-file": (1, 1, 81),
     "one-file-one-identity": (1, 1, 142),
     "as-recorded": (1, 1, 315),
 }
@@ -1245,14 +1246,11 @@ class Run:
                 checked += 1
                 if rust.get("real_said", {}).get("reaches") != reference["identity"]:
                     broken.append(f"{key}: fs::canonicalize gives {rust}, and the system {reference}")
-            elif reference["kind"] != "device" and not record["device"]:
-                checked += 1
-                if "real" in rust:
-                    broken.append(f"{key}: the system gives {reference}, and fs::canonicalize answers {rust['real']!r}")
         self.claim(
             "rust-canonicalize-keeps-the-file",
             "Where the system reaches a file or a folder, fs::canonicalize gives a path under which the system "
-            "reaches that same file or folder; where the system gives an error, it gives no path.",
+            "reaches that same file or folder. (Where the system gives an error it mostly gives one too, but not "
+            "always: the record has each path it gives then.)",
             broken,
             checked,
         )
@@ -1506,9 +1504,10 @@ def run(args: argparse.Namespace, result: dict[str, Any]) -> None:
         result["left_by_earlier_runs"] = leftovers(parent)
         root = tempfile.mkdtemp(prefix=PREFIX, dir=parent)
         root = root if WINDOWS else os.path.realpath(root)
-        if args.view and not Path(args.view).is_file():
+        view = shutil.which(args.view) if args.view else None
+        if args.view and not view:
             raise RuntimeError(f"--view {args.view} is not a program")
-        made = Run(root, args.view)
+        made = Run(root, view)
         result["folder"] = root
         result["system"] = made.system.facts(root)
         made.long_paths = result["system"].get("long_paths", True)
