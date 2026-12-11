@@ -137,6 +137,7 @@ jobs:
           failed=0
           if [ "$RUNNER_OS" = Windows ]; then
             MSYS_NO_PATHCONV=1 net use Z: '\\localhost\C$'
+            MSYS_NO_PATHCONV=1 net use Y: '\\LOCALHOST\c$'
             mkdir /c/o
           fi
           ask as-it-is
@@ -149,6 +150,7 @@ jobs:
             MSYS_NO_PATHCONV=1 reg add 'HKLM\SYSTEM\CurrentControlSet\Control\FileSystem' /v LongPathsEnabled /t REG_DWORD /d 0 /f
             ask long-paths-off
             ask long-paths-off-short --dir 'C:\o'
+            ask long-paths-off-root --dir 'C:\'
             ls now/*-longpaths-on.json now/*-longpaths-off.json
           fi
           exit $failed
@@ -174,6 +176,7 @@ jobs:
           fi
           if [ "$RUNNER_OS" = Windows ]; then
             uv run --no-project --python 3.14 tools/paths/oracle.py --leftovers --dir 'C:\o'
+            uv run --no-project --python 3.14 tools/paths/oracle.py --leftovers --dir 'C:\'
           fi
 
       - name: What this system did

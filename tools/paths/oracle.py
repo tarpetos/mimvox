@@ -5,8 +5,9 @@ r"""What this computer does with file names and paths, asked of the system itsel
 Needs Python 3.10 or newer and nothing else, and asks nothing. Its files are made in a new folder under the temporary
 folder (``--dir`` names another place) and removed again. SIGINT, SIGTERM, SIGHUP and SIGBREAK are noted and obeyed at
 the next question, with the folder removed; one that comes after the last question changes nothing. While Python is
-still starting, a signal ends the script as it ends any other: nothing is made, no file is written, and the exit code
-is Python's own (1 for SIGINT). An end that cannot be caught leaves the folder, and the next run says so.
+still starting, a signal ends the script as it ends any other: nothing is made, no file is written, and the script dies
+by that signal (SIGINT can come out as exit code 1 instead, while Python imports its own modules). An end that cannot
+be caught leaves the folder, and the next run says so.
 
 Exit code 0: every claim held. 1: one did not, or a folder that no running oracle holds is still there. 2: the run
 failed or was stopped, and the file says why. 3: every claim held, and nothing is recorded for this system or this
@@ -50,6 +51,11 @@ TIMES_PAST_LIMIT = 600
 NOT_MEASURED = "not measured"
 # ERROR_ACCESS_DENIED and ERROR_SHARING_VIOLATION.
 DENIED = ("E5", "E32")
+# What a record holds where the answer is that of a port or of the console: one computer has a COM1 and the next has
+# not, and a process has a console or not. The result file has what this computer gave.
+LOCAL = "of this computer"
+# CreateDirectoryW keeps room for an 8.3 name: MAX_PATH less 12, with the closing zero.
+FOLDER_LIMIT = 247
 VIEW_SECONDS = 300
 GATE_SECONDS = 10
 # Every open of the pipe takes one, and a text is opened by the system, Python and Rust some twenty times.
@@ -230,8 +236,11 @@ LINKS = {
     "device-link": "nullink",
     "folder-symlink": "dirlink",
     "fifo": "fifo",
+    "pipe-link": "pipelink",
+    "pipe-folder-link": "pipedir",
 }
 
+OPENING = ("realpath", "realpath-strict", "resolve")
 PYTHON_PATHS = {
     "abspath": os.path.abspath,
     "realpath": os.path.realpath,
@@ -262,6 +271,10 @@ LEAST: dict[str, tuple[int, int, int]] = {
 
 class Stopped(BaseException):
     pass
+
+
+class Refused(RuntimeError):
+    """The run cannot be made here as it was asked for: the words say why, and no traceback is needed."""
 
 
 STOP: list[str] = []
@@ -314,6 +327,13 @@ def on_a_drive(text: str) -> bool:
     return re.match(r"[A-Za-z]:\\", text) is not None
 
 
+def of_this_computer(full: str | None) -> bool:
+    r"""Whether ``full`` is ``\\.\name`` for a name other than `nul`: a port (`aux`, `COM1`) or the console."""
+    if not full or not full.startswith(DEVICES) or SEP in full[4:]:
+        return False
+    return full[4:].rstrip(":").casefold() != "nul"
+
+
 def strict(value: Any) -> Any:
     """``value`` with every half of a pair, and every byte that is not UTF-8, spelled out: strict JSON can hold it."""
     if isinstance(value, str):
@@ -333,12 +353,15 @@ def padded(total: int) -> str:
     return ".\\" * ((total - 7) // 2) + "\\" * ((total - 7) % 2) + "present"
 
 
-def shapes(inside: str, long: str, pipe: str, mapped: str = "", volume: str = "") -> list[tuple[str, str, str]]:
+def shapes(
+    inside: str, long: str, pipe: str, mapped: str = "", volume: str = "", edge: str = ""
+) -> list[tuple[str, str, str]]:
     """Texts that are not a full path of the usual form, asked from ``inside``: (key, text, what it needs).
 
-    ``long`` is the name of a file whose path is past the limit, ``pipe`` the name of a pipe that is there, ``mapped``
-    a drive letter that stands for the share of this drive, ``volume`` the name of the volume without a letter. A key
-    that ends in a number is a text of so many units, as the-path-limit counts them, for the file `present`.
+    ``long`` is the name of a file whose path is past the limit and ``edge`` of one whose path is at it, ``pipe`` the
+    name of a pipe that is there, ``mapped`` a drive letter that stands for the share of this drive, ``volume`` the
+    name of the volume without a letter. A key that ends in a number is a text of so many units, as the-path-limit
+    counts them.
     """
     found = [
         ("relative", f"sub{SEP}inner", ""),
@@ -364,7 +387,16 @@ def shapes(inside: str, long: str, pipe: str, mapped: str = "", volume: str = ""
         ]
     return [
         *found,
+        ("relative-nul", "nul", ""),
+        ("relative-con", "con", ""),
+        ("relative-conin", "conin$", ""),
         ("relative-long", "..\\l\\" + long, ""),
+        ("last-dot-260", inside[:-1] + "l\\" + edge + ".", ""),
+        ("last-space-260", inside[:-1] + "l\\" + edge + " ", ""),
+        ("full-forward", inside.replace("\\", "/") + "/present", ""),
+        ("folder-nul-colon", inside + "\\nul:", ""),
+        ("folder-aux-stream", inside + "\\aux:x", ""),
+        ("folder-com1-colon", inside + "\\COM1:", ""),
         *[(f"relative-joined-{LIMIT + more}", padded(room + more), "") for more in (-1, 0, 1, 2)],
         *[(f"full-dots-{LIMIT + more}", inside + "\\" + padded(room + more), "") for more in (0, 1, 2)],
         *at_the_limit,
@@ -398,7 +430,9 @@ def shapes(inside: str, long: str, pipe: str, mapped: str = "", volume: str = ""
         ("share-dot-last", share + "\\sub.\\inner", "share"),
         ("share-aux", share + "\\aux", "share"),
         ("share-slashes", share.replace("\\", "/") + "/present", "share"),
-        ("share-pipe", "\\\\localhost\\pipe\\" + pipe, "pipe"),
+        ("share-pipe", "\\\\localhost\\pipe\\" + pipe, "share and pipe"),
+        ("pipe-link", inside + "\\pipelink", "pipe-link"),
+        ("pipe-folder-link", inside + "\\pipedir\\" + pipe, "pipe-folder-link"),
         ("mapped", mapped + rest + "\\present", "mapped"),
         ("mapped-dots", mapped + rest + "\\sub\\..\\present", "mapped"),
         ("mapped-aux", mapped + rest + "\\aux", "mapped"),
@@ -551,6 +585,10 @@ class Windows:
         if not self.k.CreateDirectoryW(self.exact(path), None):
             raise self.failure()
 
+    def make_folder(self, text: str) -> str:
+        """An ordinary program making the folder ``text``."""
+        return "ok" if self.k.CreateDirectoryW(self.whole(text), None) else code(self.failure())
+
     def raw_create(self, folder: str, name: str, mark: str) -> None:
         self._write(self.exact(folder + SEP + name), mark, self.CREATE_NEW)
 
@@ -605,7 +643,7 @@ class Windows:
         The file is gone with its handle (FILE_FLAG_DELETE_ON_CLOSE), also when the process is ended. Error 5 is a
         file that another handle is still letting go of. After GATE_SECONDS the run goes on without the gate.
         """
-        path, ends = self.exact(parent + SEP + GATE), time.monotonic() + GATE_SECONDS
+        path, ends = self.exact(os.path.join(parent, GATE)), time.monotonic() + GATE_SECONDS
         while True:
             handle = self.k.CreateFileW(path, self.WRITE | self.DELETE, 0, None, self.OPEN_ALWAYS, 0x04000000, None)
             if handle != self.no_handle and handle is not None:
@@ -662,7 +700,7 @@ class Windows:
         named = self.look(folder).get("named") or ""
         bare = named[4:]
         if named.startswith(VERBATIM + "UNC\\") or not on_a_drive(bare + SEP) or self.remote(bare):
-            raise RuntimeError(f"{folder} is not on a disk of this computer ({named!r}): give another --dir")
+            raise Refused(f"{folder} is not on a disk of this computer ({named!r}): give another --dir")
         return bare
 
     def look(self, text: str) -> dict[str, Any]:
@@ -998,6 +1036,9 @@ def rust_views(program: str, root: str, asked: list[tuple[str, bool]], folders: 
             done.kill()
             done.communicate()
     if done.returncode != 0:
+        # A signal to the whole group (Ctrl+C) ends the program first; this process notes its own a moment later.
+        time.sleep(0.2)
+        go_on()
         raise RuntimeError(f"{program} ended with {done.returncode}: {said.strip()}")
     lines = answers.read_text(encoding="ascii").splitlines()
     questions.unlink()
@@ -1033,17 +1074,18 @@ class Run:
         self.inside = root + SEP + "p"
         self.swaps = [(root, "{dir}")]
         self.long_paths = True
-        self.long = ""
+        self.long, self.edge = "", ""
         self.cases: dict[str, dict[str, dict[str, Any]]] = {section: {} for section in SECTIONS}
         self.listings: dict[str, dict[str, Any]] = {}
         self.links: dict[str, str] = {}
+        self.creates: dict[str, str] = {}
         self.notes: dict[str, Any] = {}
         self.claims: list[dict[str, Any]] = []
 
     def short(self, text: str | None) -> str | None:
         if isinstance(text, str):
             for old, new in self.swaps:
-                text = text.replace(old, new)
+                text = old.sub(new, text) if isinstance(old, re.Pattern) else text.replace(old, new)
         return text
 
     @staticmethod
@@ -1064,9 +1106,10 @@ class Run:
         roots = [named, self.root] if named != self.root else [self.root]
         self.swaps = [(root, "{dir}") for root in roots]
         if WINDOWS:
-            drive = self.root[:2]
-            self.swaps.append(("localhost\\" + drive[0] + "$", "{share}"))
-            self.swaps.append(("localhost/" + drive[0] + "$", "{share}"))
+            drive, name = self.root[:2], self.root.rpartition(SEP)[2]
+            # Before the others: in a folder at the root of a drive the name of the pipe is {rooted} and {below} too.
+            self.swaps = [(f"{word}\\{name}", f"{word}\\{{name}}") for word in ("pipe", "pipedir")] + self.swaps
+            self.swaps.append((re.compile(r"localhost[\\/]" + drive[0] + r"\$", re.IGNORECASE), "{share}"))
             self.swaps += [(root[2:], "{rooted}") for root in roots]
             self.swaps += [(root[2:].replace("\\", "/"), "{rooted/}") for root in roots]
             self.swaps += [(root[3:], "{below}") for root in roots]
@@ -1087,16 +1130,38 @@ class Run:
         if kind == "file":
             mark = seen.get("mark")
             if mark is None:
-                return "file unread " + seen.get("read", "")
+                return "file unread" + (" " + seen["read"] if "read" in seen else "")
             return "this" if mark == own else "file " + mark
         if kind == "dir":
             named = self.short(seen.get("named"))
             return "dir " + named if named else "dir"
         return kind
 
+    def local(self, text: str | None) -> bool:
+        """Whether Windows makes a port or the console of ``text``: what it gives then is of this computer."""
+        if not WINDOWS or text is None:
+            return False
+        try:
+            return of_this_computer(self.system.full(text))
+        except Exception:
+            return False
+
+    def outcome(self, record: dict[str, Any], seen: dict[str, Any]) -> str:
+        """``tell`` for a record: where its text is a port or the console and reaches no file, only that."""
+        if of_this_computer(record.get("full")) and seen["kind"] not in REACHED:
+            return LOCAL
+        return self.tell(seen, record.get("own"))
+
+    def alike(self, record: dict[str, Any], view: dict[str, Any], python: bool = False) -> bool:
+        """Whether ``view`` gives to the letter what the system gives; of a port or the console, only no file."""
+        system = record["look"]
+        if of_this_computer(record.get("full")) and system["kind"] not in REACHED:
+            return view["kind"] not in REACHED
+        return same(system, view, python)
+
     def reach(self, text: str) -> tuple[str, str]:
         look = self.system.look(text)
-        return self.where(look), self.tell(look)
+        return self.where(look), LOCAL if look["kind"] not in REACHED and self.local(text) else self.tell(look)
 
     def said(self, record: dict[str, Any], result: str) -> dict[str, Any]:
         """A path a function made of the text of ``record``, and whether it reaches what the text reaches.
@@ -1193,6 +1258,10 @@ class Run:
         links["device-link"] = tried(os.symlink, DEVICES + "nul" if WINDOWS else "/dev/null", folder + SEP + "nullink")
         if WINDOWS:
             links["folder-symlink"] = tried(os.symlink, deep, folder + SEP + "dirlink", target_is_directory=True)
+            # To the pipe of make_shapes, through the share: a link on this disk that leads off it.
+            pipes = "\\\\localhost\\pipe"
+            links["pipe-link"] = tried(os.symlink, pipes + SEP + self.root.rpartition(SEP)[2], folder + "\\pipelink")
+            links["pipe-folder-link"] = tried(os.symlink, pipes, folder + "\\pipedir", target_is_directory=True)
         else:
             links["fifo"] = tried(os.mkfifo, folder + SEP + "fifo")
         cases = [(key, written.replace("/", SEP)) for key, written, where in PATHS if here(where)]
@@ -1242,17 +1311,21 @@ class Run:
         cases = [(key, name, folder, folder) for key, name in LENGTHS]
         lengths = self.cases["lengths"]
         if WINDOWS:
-            if len(folder) > 120:
-                raise RuntimeError(f"{folder} is too long to measure the limit of a path: give a shorter --dir")
+            if width(folder) > 120:
+                raise Refused(f"{folder} is too long to measure the limit of a path: give a shorter --dir")
             totals = (LIMIT + 2, LIMIT + 1, LIMIT)
-            cases += [(f"path-{total}", "p" * (total - len(folder) - 1), folder, folder) for total in totals]
-            self.long = cases[-3][1]
+            cases += [(f"path-{total}", "p" * (total - width(folder) - 1), folder, folder) for total in totals]
+            self.long, self.edge = cases[-3][1], cases[-1][1]
+            for total in (FOLDER_LIMIT, FOLDER_LIMIT + 1, FOLDER_LIMIT + 2):
+                self.creates[f"folder-{total}"] = system.make_folder(folder + SEP + "d" * (total - width(folder) - 1))
+            for total in (LIMIT, LIMIT + 1):
+                self.creates[f"file-{total}"] = system.make(folder + SEP + "f" * (total - width(folder) - 1), "made")
             # A folder asked by its short name: the text is shorter than the path the system names the file by.
             there = folder + SEP + SHORT_FOLDER
             system.raw_folder(there)
             asked = folder + SEP + system.short_name(there)
             for total in totals[1:]:
-                names = {"named": "n" * (total - len(there) - 1), "given": "g" * (total - len(asked) - 1)}
+                names = {"named": "n" * (total - width(there) - 1), "given": "g" * (total - width(asked) - 1)}
                 for which, name in names.items():
                     if asked == there:
                         lengths[f"alias-{which}-{total}"] = {"skipped": f"{NOT_MEASURED}: no short names here"}
@@ -1271,6 +1344,7 @@ class Run:
 
     def make_shapes(self) -> None:
         found = {"": "ok", "share": "ok", "pipe": "ok", "mapped": "ok", "volume": "ok"}
+        found.update({"share and pipe": "ok", "pipe-link": "ok", "pipe-folder-link": "ok"})
         pipe, mapped, volume = self.root.rpartition(SEP)[2], "", ""
         if WINDOWS:
             drive = self.root[:2]
@@ -1279,6 +1353,10 @@ class Run:
             found["share"] = "ok" if kind == "dir" else f"the share of the drive gives {kind}"
             made = tried(self.system.pipe, pipe)
             found["pipe"] = "ok" if made == "ok" else f"no pipe ({made})"
+            found["share and pipe"] = found["pipe"] if found["pipe"] != "ok" else found["share"]
+            for link in ("pipe-link", "pipe-folder-link"):
+                made = self.links[link]
+                found[link] = found["share and pipe"] if made == "ok" else f"no link ({made})"
             mapped = self.system.mapped(drive) or ""
             if not mapped:
                 found["mapped"] = f"no drive letter stands for {share} (net use Z: {share})"
@@ -1290,13 +1368,13 @@ class Run:
                 self.swaps.insert(0, (mapped + self.root[2:], "{mapped}{rooted}"))
             if volume:
                 self.swaps.insert(0, (volume, "{volume}"))
-        asked = shapes(self.inside, self.long, pipe, mapped, volume)
+        asked = shapes(self.inside, self.long, pipe, mapped, volume, self.edge)
         # How long these runs of dots are differs with the folder, so a record holds a word in their place.
         runs = {dots.group() for _, text, _ in asked if (dots := re.search(r"(\.\\){9,}\\?(?=present$)", text))}
         self.swaps += [(run, "{dots}") for run in sorted(runs, key=len, reverse=True)]
         for key, text, needs in asked:
             if found[needs] == "ok":
-                self.cases["shapes"][key] = {**self.seen(text), "pipe": needs == "pipe"}
+                self.cases["shapes"][key] = {**self.seen(text), "pipe": "pipe" in needs}
             else:
                 self.cases["shapes"][key] = {"skipped": f"{NOT_MEASURED}: {found[needs]}"}
 
@@ -1384,14 +1462,14 @@ class Run:
             if record["full"] is None or record["text"].startswith((VERBATIM, NT_FORM)) or not self.fits(record):
                 continue
             checked += 1
-            if not agrees(record["exact"], record["look"], record["device"]):
+            if not same(record["exact"], record["look"]):
                 broken.append(f"{key}: the text gives {record['look']}, its full path as written {record['exact']}")
         self.claim(
             "open-follows-full-path",
             "A program that opens a text not yet in the \\\\?\\ or the \\??\\ form, which is within the limit of a "
             "path as the-path-limit counts it and whose full path is too, reaches what the \\\\?\\ form of "
-            "GetFullPathNameW(text) names: the same file or folder, the same error, or a device, which is not "
-            "looked into further.",
+            "GetFullPathNameW(text) names: the same file or folder, the same error, or a device both ways, also "
+            "under a device path.",
             broken,
             checked,
         )
@@ -1408,20 +1486,30 @@ class Run:
             if "skipped" in record or not re.search(r"^relative-(long|past-limit)$|-2\d\d$", key):
                 continue
             checked += 1
-            own = "l/path-261" if key == "relative-long" else "p/present"
+            own = {"relative-long": "l/path-261", "last-dot-260": "l/path-259", "last-space-260": "l/path-259"}
+            own = own.get(key, "p/present")
             if record["exact"].get("mark") != own:
                 broken.append(f"{key}: the \\\\?\\ form of the full path gives {record['exact']}")
             if self.fits(record) != (record["look"].get("mark") == own):
                 broken.append(f"{key}: {self.joined(record['text'])} units, and the text gives {record['look']}")
+        for key, made in self.creates.items():
+            checked += 1
+            kind, _, total = key.partition("-")
+            fitting = self.long_paths or int(total) <= (FOLDER_LIMIT if kind == "folder" else LIMIT)
+            if (made == ("ok" if kind == "folder" else "file")) != fitting:
+                broken.append(f"{key}: creating it by a plain text of {total} units gives {made}")
         self.claim(
             "the-path-limit",
-            f"A file that is there is opened through the \\\\?\\ form whatever the length of its path. By a plain "
-            f"text it is opened when long paths are on for the process, or when the text is at most {LIMIT} units "
-            "long together with what Windows puts before it (the current folder for a relative text and for "
-            "C:name, the drive for a text that starts with one \\\\, nothing for a full path, for a share and for "
-            "\\\\.\\), counted before `.` and `..` are taken out of it. It is not opened otherwise, even where its "
-            "full path is short. The path the system names the file by does not count: a text that fits through "
-            "the short name of a folder opens a file whose own path is past the limit.",
+            f"A file that is there is opened through the \\\\?\\ form also where its path is past the limit (the "
+            f"longest here is a name of 255 units in the folder of the run). By a plain text it is opened when long "
+            f"paths are on for the process, or when the text is at most {LIMIT} units long together with what "
+            "Windows puts before it (the current folder for a relative text and for C:name, the drive for a text "
+            "that starts with one \\\\, nothing for a full path, for a share and for \\\\.\\), counted before `.` "
+            "and `..` are taken out of it and before a last dot or space is dropped. It is not opened otherwise, "
+            "even where its full path is short. The path the system names the file by does not count: a text that "
+            "fits through the short name of a folder opens a file whose own path is past the limit. By a plain "
+            f"full path a file is created up to {LIMIT} units and a folder up to {FOLDER_LIMIT}, and with long "
+            "paths on both beyond that.",
             broken,
             checked,
         )
@@ -1597,8 +1685,9 @@ class Run:
                     broken.append(f"{key}: {name} gives {record['paths'][name]}, and the text {record['look']}")
         self.claim(
             "python-realpath-keeps-the-file",
-            "Where the system reaches a file or a folder under a text that starts at the root (of a drive or a "
-            "share, on Windows), os.path.realpath and Path.resolve give a path under which the system reaches that "
+            "Where the system reaches a file or a folder under a text that is a full path (on Windows: one that "
+            "starts with a drive letter and a separator, or with two separators; not \\rooted or C:name), "
+            "os.path.realpath and Path.resolve give a path under which the system reaches that "
             "same file or folder. (What they give for another text, what abspath and Path.absolute give, and what "
             "all of them give for a text that reaches nothing, is in the record of each Python.)",
             broken,
@@ -1684,8 +1773,9 @@ class Run:
         ]
         self.claim(
             "one-file-one-identity",
-            "Two paths reach the same file exactly when the system gives them the same volume and file number, and "
-            "two paths have the same number for the system exactly when they have the same st_dev and st_ino.",
+            "On the disk of this run, two paths reach the same file exactly when the system gives them the same "
+            "volume and file number, and two paths have the same number for the system exactly when they have the "
+            "same st_dev and st_ino.",
             broken,
             len(files) + len(places),
         )
@@ -1703,13 +1793,13 @@ class Run:
 
         def line(record: dict[str, Any], *more: str) -> dict[str, Any]:
             look = record["look"]
-            found = {"open": self.tell(look, record.get("own"))}
+            found = {"open": self.outcome(record, look)}
             if "named" in more:
                 found["named"] = self.short(look.get("named")) or "none"
             if WINDOWS:
                 found["full"] = full(record)
                 exact = record.get("exact")
-                found["exact"] = "none" if exact is None else self.tell(exact, record.get("own"))
+                found["exact"] = "none" if exact is None else self.outcome(record, exact)
             return found
 
         names: dict[str, Any] = {}
@@ -1721,7 +1811,8 @@ class Run:
                 if record["made"] == "file":
                     made = "exact" if left == [record["name"]] else "as:" + "|".join(left)
                 else:
-                    made = record["made"] + (" leaving " + "|".join(left) if left else "")
+                    made = LOCAL if of_this_computer(record.get("full")) else record["made"]
+                    made += " leaving " + "|".join(left) if left else ""
                 names[key].update(bare=bare, create=made)
         found: dict[str, Any] = {"names": names}
         for section in ("paths", "shapes", "aliases", "lengths"):
@@ -1741,7 +1832,9 @@ class Run:
                     found[section][key] = line(record, "named")
                     if section == "shapes":
                         found[section][key]["text"] = self.short(record["text"])
-        optional = set(NEEDS.values())
+        if WINDOWS:
+            found["creates"] = dict(self.creates)
+        optional = {*NEEDS.values(), "pipe-link", "pipe-folder-link"}
         found["links"] = {
             key: made if made == "ok" or key not in optional else f"{NOT_MEASURED}: {made}"
             for key, made in self.links.items()
@@ -1773,21 +1866,29 @@ class Run:
             said = rust.get("real_said", {}).get("says", rust.get("real_error"))
             if rust.get("real") is not None and rust["real"] == look.get("named"):
                 said = "named"
-            if said not in ("named", look["kind"]):
+            kind = look["kind"]
+            if of_this_computer(record.get("full")):
+                said = LOCAL if "real" not in rust or self.local(rust["real"]) else said
+                kind = LOCAL if kind not in REACHED else kind
+            if said not in ("named", kind):
                 real[key] = said
-            if not same(look, rust):
-                opened[key] = self.tell(rust, record.get("own"))
+            if not self.alike(record, rust):
+                opened[key] = self.outcome(record, rust)
         return {"absolute": absolute, "real": real, "open": opened}
 
     def python_facts(self) -> dict[str, Any]:
         """Where os.stat gives something else than the open, and a path function something else than its text."""
         facts: dict[str, Any] = {"os.stat": {}, **{name: {} for name in PYTHON_PATHS}}
         for key, record in self.records():
-            if not same(record["look"], record["python"], python=True):
-                facts["os.stat"][key] = self.tell(record["python"], record.get("own"))
+            if not self.alike(record, record["python"], python=True):
+                facts["os.stat"][key] = self.outcome(record, record["python"])
             for name, said in record["paths"].items():
-                if said["says"] != "same":
-                    facts[name][key] = said["says"]
+                says = said["says"]
+                # These three open what they are asked about, and a port or the console answers as it does here.
+                if name in OPENING and of_this_computer(record.get("full")):
+                    says = LOCAL if "gives" not in said or self.local(said["gives"]) else says
+                if says != "same":
+                    facts[name][key] = says
         return facts
 
     def go(self) -> dict[str, Any]:
@@ -1923,6 +2024,9 @@ def table(result: dict[str, Any]) -> list[str]:
             rest = line if isinstance(line, str) else "  ".join(f"{column} {value}" for column, value in line.items())
             lines.append(f"  {shown:<34} {rest}")
     lines += ["", "links: " + ", ".join(f"{key} {note}" for key, note in summary["links"].items())]
+    if summary.get("creates"):
+        made = ", ".join(f"{key} {note}" for key, note in summary["creates"].items())
+        lines += ["", "created by a plain full path of so many units: " + made]
     views = [("rust (where it differs from the text and the plain open)", summary["rust"])]
     views.append(
         (f"python {result['python']['version']} (where a path function changes the text)", result["python_facts"])
@@ -1936,7 +2040,7 @@ def table(result: dict[str, Any]) -> list[str]:
 
 def leftovers(parent: str, system: Any) -> list[str]:
     """The folders in ``parent`` that an oracle made and that no running oracle holds. Ask it inside the gate."""
-    found = sorted(str(path) for path in Path(parent).glob(PREFIX + "*"))
+    found = sorted(str(path) for path in Path(parent).glob(PREFIX + "*") if path.is_dir() and not path.is_symlink())
     return [path for path in found if not system.running(path) and os.path.lexists(path)]
 
 
@@ -1981,14 +2085,17 @@ def run(args: argparse.Namespace, result: dict[str, Any]) -> None:
     parent = os.path.abspath(args.dir) if args.dir else tempfile.gettempdir()
     root, held, before = None, None, os.getcwd()
     try:
-        if WINDOWS and not on_a_drive(parent + SEP):
-            raise RuntimeError(f"{parent} is not under a drive letter: give another --dir")
+        encoding = sys.getfilesystemencoding()
+        if not WINDOWS and encoding.lower().replace("-", "") != "utf8":
+            raise Refused(f"this Python takes file names as {encoding}, not as UTF-8: run it with -X utf8")
+        if WINDOWS and not on_a_drive(parent.rstrip(SEP) + SEP):
+            raise Refused(f"{parent} is not under a drive letter: give another --dir")
         root, held, result["left_by_earlier_runs"], result["locks"] = born(system, parent)
         given, root = root, system.home(root)
         programs = (args.view, f"{args.view}.exe") if args.view else ()
         view = next((path for path in programs if Path(path).is_file()), None)
         if args.view and not view:
-            raise RuntimeError(f"--view {args.view} is not a program")
+            raise Refused(f"--view {args.view} is not a program")
         made = Run(root, view, system, given)
         result["folder"] = root
         result["system"] = system.facts(root)
@@ -2015,7 +2122,11 @@ def run(args: argparse.Namespace, result: dict[str, Any]) -> None:
         )
     except BaseException as error:
         result["verdict"] = f"the run was stopped by {error}" if isinstance(error, Stopped) else "the run failed"
-        result["error"] = "".join(traceback.format_exception(type(error), error, error.__traceback__))
+        result["error"] = (
+            f"refused: {error}\n"
+            if isinstance(error, Refused)
+            else "".join(traceback.format_exception(type(error), error, error.__traceback__))
+        )
     finally:
         left = []
         with contextlib.suppress(OSError):
@@ -2059,7 +2170,7 @@ def main(argv: list[str] | None = None) -> int:
         on_a_signal(stop)
         version = f"{sys.version_info.major}.{sys.version_info.minor}"
         result: dict[str, Any] = {"oracle": 3, "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-        result["python"] = {"version": version, "full": sys.version}
+        result["python"] = {"version": version, "full": sys.version, "names": sys.getfilesystemencoding()}
         result["platform"] = platform.platform()
         run(args, result)
         Path(args.out).write_text(json.dumps(strict(result), indent=1) + "\n", encoding="utf-8", newline="\n")
@@ -2079,7 +2190,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.record and not result.get("record_written"):
             print(f"nothing is written to {args.record}: a record is of a whole run whose claims about the system held")
         left = [*result["left_behind"], *result.get("left_by_earlier_runs", [])]
-        recorded = result.get("recorded", "not asked (--recorded)")
+        unasked = "not compared: the run did not get that far" if args.recorded else "not asked (--recorded)"
+        recorded = result.get("recorded", unasked)
         print(f"{result['verdict']}; recorded: {recorded}; left behind: {plain(str(left or 'nothing'))}")
         print(f"written to {args.out}")
         if "error" in result:
