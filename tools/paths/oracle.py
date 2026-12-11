@@ -230,22 +230,23 @@ PYTHON_PATHS = {
     "resolve": lambda text: str(Path(text).resolve()),
 }
 
-# The fewest cases a claim must have checked to hold: on Windows, on macOS, on Linux.
+# The fewest cases a claim checked on a recorded system: on Windows, on macOS, on Linux. A whole run that checks
+# fewer breaks the claim. The record of a system holds its own counts, and those are compared to the case.
 LEAST: dict[str, tuple[int, int, int]] = {
-    "open-follows-full-path": (110, 0, 0),
-    "the-path-limit": (10, 0, 0),
-    "unchanged-text-is-no-device": (70, 0, 0),
-    "unchanged-name-is-kept": (56, 0, 0),
-    "changed-text-is-another-name": (8, 0, 0),
-    "a-name-is-kept": (0, 57, 60),
-    "another-spelling-is-that-file-or-none": (10, 9, 9),
-    "the-system-names-what-is-open": (78, 93, 81),
-    "python-sees-what-the-system-does": (125, 107, 107),
-    "python-realpath-keeps-the-file": (120, 170, 153),
-    "rust-sees-what-the-system-does": (125, 107, 107),
-    "rust-canonicalize-keeps-the-file": (80, 93, 81),
-    "one-file-one-identity": (90, 160, 142),
-    "as-recorded": (600, 315, 315),
+    "open-follows-full-path": (138, 0, 0),
+    "the-path-limit": (17, 0, 0),
+    "unchanged-text-is-no-device": (78, 0, 0),
+    "unchanged-name-is-kept": (63, 0, 0),
+    "changed-text-is-another-name": (9, 0, 0),
+    "a-name-is-kept": (0, 64, 67),
+    "another-spelling-is-that-file-or-none": (12, 10, 10),
+    "the-system-names-what-is-open": (94, 104, 91),
+    "python-sees-what-the-system-does": (163, 122, 122),
+    "python-realpath-keeps-the-file": (170, 196, 170),
+    "rust-sees-what-the-system-does": (163, 122, 122),
+    "rust-canonicalize-keeps-the-file": (105, 104, 91),
+    "one-file-one-identity": (101, 178, 158),
+    "as-recorded": (998, 380, 378),
 }
 
 
@@ -1284,9 +1285,10 @@ class Run:
                 broken.append(f"{key}: the text gives {record['look']}, its full path as written {record['exact']}")
         self.claim(
             "open-follows-full-path",
-            "A program that opens a text not yet in the \\\\?\\ or the \\??\\ form, whose full path is within the "
-            "limit of a path, reaches what the \\\\?\\ form of GetFullPathNameW(text) names: the same file or "
-            "folder, the same error, or a device, which is not looked into further.",
+            "A program that opens a text not yet in the \\\\?\\ or the \\??\\ form, which is within the limit of a "
+            "path as the-path-limit counts it and whose full path is too, reaches what the \\\\?\\ form of "
+            "GetFullPathNameW(text) names: the same file or folder, the same error, or a device, which is not "
+            "looked into further.",
             broken,
             checked,
         )
@@ -1950,10 +1952,10 @@ def main(argv: list[str] | None = None) -> int:
     except BaseException:
         traceback.print_exc()
         return 2
+    finally:
+        # The run has ended and said how: a signal that comes this late must not turn its exit code into "killed".
+        on_a_signal(signal.SIG_IGN)
 
 
 if __name__ == "__main__":
-    ENDED = main()
-    # The run has ended and said how: a signal that comes this late must not turn its exit code into "killed".
-    on_a_signal(signal.SIG_IGN)
-    sys.exit(ENDED)
+    sys.exit(main())

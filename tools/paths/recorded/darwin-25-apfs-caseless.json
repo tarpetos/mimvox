@@ -13,6 +13,7 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/{sub/.. 600 times}present",
     "shapes:relative-up": "{dir}/p/../p/present"
    },
    "abspath": {
@@ -36,11 +37,13 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/present -> file p/present",
     "shapes:relative-up": "{dir}/p/present"
    },
    "os.stat": {},
    "realpath": {
     "names:zero": "X:ValueError",
+    "paths:dangling": "{dir}/p/missing",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -63,6 +66,7 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/present -> file p/present",
     "shapes:relative-up": "{dir}/p/present"
    },
    "realpath-strict": {
@@ -71,6 +75,7 @@
     "lengths:ascii-256": "ENAMETOOLONG",
     "names:not-utf8": "ENOENT",
     "names:zero": "X:ValueError",
+    "paths:dangling": "ENOENT",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -79,6 +84,7 @@
     "paths:folder-dot": "{dir}/p/sub",
     "paths:folder-slash": "{dir}/p/sub",
     "paths:link": "{dir}/p/elsewhere/deep",
+    "paths:loop": "ELOOP",
     "paths:through-dangling": "ENOENT",
     "paths:through-file": "{dir}/p/present -> file p/present",
     "paths:through-folder": "{dir}/p/present",
@@ -93,10 +99,12 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/present -> file p/present",
     "shapes:relative-up": "{dir}/p/present"
    },
    "resolve": {
     "names:zero": "X:ValueError",
+    "paths:dangling": "{dir}/p/missing",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -105,6 +113,7 @@
     "paths:folder-dot": "{dir}/p/sub",
     "paths:folder-slash": "{dir}/p/sub",
     "paths:link": "{dir}/p/elsewhere/deep",
+    "paths:loop": "X:RuntimeError",
     "paths:through-dangling": "{dir}/p/present -> file p/present",
     "paths:through-file": "{dir}/p/present -> file p/present",
     "paths:through-folder": "{dir}/p/present",
@@ -119,6 +128,7 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/present -> file p/present",
     "shapes:relative-up": "{dir}/p/present"
    }
   },
@@ -135,6 +145,7 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/{sub/.. 600 times}present",
     "shapes:relative-up": "{dir}/p/../p/present"
    },
    "abspath": {
@@ -158,11 +169,13 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/present -> file p/present",
     "shapes:relative-up": "{dir}/p/present"
    },
    "os.stat": {},
    "realpath": {
     "names:zero": "X:ValueError",
+    "paths:dangling": "{dir}/p/missing",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -185,6 +198,7 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/present -> file p/present",
     "shapes:relative-up": "{dir}/p/present"
    },
    "realpath-strict": {
@@ -193,6 +207,7 @@
     "lengths:ascii-256": "ENAMETOOLONG",
     "names:not-utf8": "ENOENT",
     "names:zero": "X:ValueError",
+    "paths:dangling": "ENOENT",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -201,6 +216,7 @@
     "paths:folder-dot": "{dir}/p/sub",
     "paths:folder-slash": "{dir}/p/sub",
     "paths:link": "{dir}/p/elsewhere/deep",
+    "paths:loop": "ELOOP",
     "paths:through-dangling": "ENOENT",
     "paths:through-file": "{dir}/p/present -> file p/present",
     "paths:through-folder": "{dir}/p/present",
@@ -215,10 +231,12 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/present -> file p/present",
     "shapes:relative-up": "{dir}/p/present"
    },
    "resolve": {
     "names:zero": "X:ValueError",
+    "paths:dangling": "{dir}/p/missing",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -227,6 +245,7 @@
     "paths:folder-dot": "{dir}/p/sub",
     "paths:folder-slash": "{dir}/p/sub",
     "paths:link": "{dir}/p/elsewhere/deep",
+    "paths:loop": "X:RuntimeError",
     "paths:through-dangling": "{dir}/p/present -> file p/present",
     "paths:through-file": "{dir}/p/present -> file p/present",
     "paths:through-folder": "{dir}/p/present",
@@ -241,6 +260,7 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/present -> file p/present",
     "shapes:relative-up": "{dir}/p/present"
    }
   },
@@ -257,6 +277,7 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/{sub/.. 600 times}present",
     "shapes:relative-up": "{dir}/p/../p/present"
    },
    "abspath": {
@@ -280,11 +301,13 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/present -> file p/present",
     "shapes:relative-up": "{dir}/p/present"
    },
    "os.stat": {},
    "realpath": {
     "names:zero": "X:ValueError",
+    "paths:dangling": "{dir}/p/missing",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -307,6 +330,7 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/present -> file p/present",
     "shapes:relative-up": "{dir}/p/present"
    },
    "realpath-strict": {
@@ -315,6 +339,7 @@
     "lengths:ascii-256": "ENAMETOOLONG",
     "names:not-utf8": "ENOENT",
     "names:zero": "X:ValueError",
+    "paths:dangling": "ENOENT",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -323,6 +348,7 @@
     "paths:folder-dot": "{dir}/p/sub",
     "paths:folder-slash": "{dir}/p/sub",
     "paths:link": "{dir}/p/elsewhere/deep",
+    "paths:loop": "ELOOP",
     "paths:through-dangling": "ENOENT",
     "paths:through-file": "{dir}/p/present -> file p/present",
     "paths:through-folder": "{dir}/p/present",
@@ -337,10 +363,12 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/present -> file p/present",
     "shapes:relative-up": "{dir}/p/present"
    },
    "resolve": {
     "names:zero": "X:ValueError",
+    "paths:dangling": "{dir}/p/missing",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -349,6 +377,7 @@
     "paths:folder-dot": "{dir}/p/sub",
     "paths:folder-slash": "{dir}/p/sub",
     "paths:link": "{dir}/p/elsewhere/deep",
+    "paths:loop": "X:RuntimeError",
     "paths:through-dangling": "{dir}/p/present -> file p/present",
     "paths:through-file": "{dir}/p/present -> file p/present",
     "paths:through-folder": "{dir}/p/present",
@@ -363,6 +392,7 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/present -> file p/present",
     "shapes:relative-up": "{dir}/p/present"
    }
   },
@@ -379,6 +409,7 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/{sub/.. 600 times}present",
     "shapes:relative-up": "{dir}/p/../p/present"
    },
    "abspath": {
@@ -402,11 +433,13 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/present -> file p/present",
     "shapes:relative-up": "{dir}/p/present"
    },
    "os.stat": {},
    "realpath": {
     "names:zero": "X:ValueError",
+    "paths:dangling": "{dir}/p/missing",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -429,6 +462,7 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/present -> file p/present",
     "shapes:relative-up": "{dir}/p/present"
    },
    "realpath-strict": {
@@ -437,6 +471,7 @@
     "lengths:ascii-256": "ENAMETOOLONG",
     "names:not-utf8": "ENOENT",
     "names:zero": "X:ValueError",
+    "paths:dangling": "ENOENT",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "ENOTDIR",
@@ -445,6 +480,7 @@
     "paths:folder-dot": "{dir}/p/sub",
     "paths:folder-slash": "{dir}/p/sub",
     "paths:link": "{dir}/p/elsewhere/deep",
+    "paths:loop": "ELOOP",
     "paths:through-dangling": "ENOENT",
     "paths:through-file": "ENOTDIR",
     "paths:through-folder": "{dir}/p/present",
@@ -459,10 +495,12 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/present -> file p/present",
     "shapes:relative-up": "{dir}/p/present"
    },
    "resolve": {
     "names:zero": "X:ValueError",
+    "paths:dangling": "{dir}/p/missing",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -485,6 +523,7 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/present -> file p/present",
     "shapes:relative-up": "{dir}/p/present"
    }
   },
@@ -501,6 +540,7 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/{sub/.. 600 times}present",
     "shapes:relative-up": "{dir}/p/../p/present"
    },
    "abspath": {
@@ -524,11 +564,13 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/present -> file p/present",
     "shapes:relative-up": "{dir}/p/present"
    },
    "os.stat": {},
    "realpath": {
     "names:zero": "X:ValueError",
+    "paths:dangling": "{dir}/p/missing",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -551,6 +593,7 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/present -> file p/present",
     "shapes:relative-up": "{dir}/p/present"
    },
    "realpath-strict": {
@@ -559,6 +602,7 @@
     "lengths:ascii-256": "ENAMETOOLONG",
     "names:not-utf8": "ENOENT",
     "names:zero": "X:ValueError",
+    "paths:dangling": "ENOENT",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "ENOTDIR",
@@ -567,6 +611,7 @@
     "paths:folder-dot": "{dir}/p/sub",
     "paths:folder-slash": "{dir}/p/sub",
     "paths:link": "{dir}/p/elsewhere/deep",
+    "paths:loop": "ELOOP",
     "paths:through-dangling": "ENOENT",
     "paths:through-file": "ENOTDIR",
     "paths:through-folder": "{dir}/p/present",
@@ -581,10 +626,12 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/present -> file p/present",
     "shapes:relative-up": "{dir}/p/present"
    },
    "resolve": {
     "names:zero": "X:ValueError",
+    "paths:dangling": "{dir}/p/missing",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -607,6 +654,7 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/present -> file p/present",
     "shapes:relative-up": "{dir}/p/present"
    }
   }
@@ -683,6 +731,16 @@
     "named": "{dir}/a/9/\u00e9.wav",
     "open": "this"
    }
+  },
+  "checked": {
+   "a-name-is-kept": 64,
+   "another-spelling-is-that-file-or-none": 10,
+   "one-file-one-identity": 178,
+   "python-realpath-keeps-the-file": 196,
+   "python-sees-what-the-system-does": 122,
+   "rust-canonicalize-keeps-the-file": 104,
+   "rust-sees-what-the-system-does": 122,
+   "the-system-names-what-is-open": 104
   },
   "lengths": {
    "ascii-255": {
@@ -1076,6 +1134,10 @@
    }
   },
   "paths": {
+   "dangling": {
+    "named": "none",
+    "open": "ENOENT"
+   },
    "dot": {
     "named": "{dir}/p/sub/inner",
     "open": "file p/sub/inner"
@@ -1111,6 +1173,10 @@
    "link": {
     "named": "{dir}/p/elsewhere/deep",
     "open": "dir {dir}/p/elsewhere/deep"
+   },
+   "loop": {
+    "named": "none",
+    "open": "ELOOP"
    },
    "other-case": {
     "named": "{dir}/p/sub/inner",
@@ -1180,6 +1246,7 @@
     "shapes:relative-dot": "{dir}/p/present",
     "shapes:relative-dot-aux": "{dir}/p/aux",
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
+    "shapes:relative-past-limit": "{dir}/p/{sub/.. 600 times}present",
     "shapes:relative-up": "{dir}/p/../p/present"
    },
    "open": {},
@@ -1221,6 +1288,11 @@
     "open": "file p/sub/aux.wav",
     "text": "sub/aux.wav"
    },
+   "relative-past-limit": {
+    "named": "none",
+    "open": "ENAMETOOLONG",
+    "text": "{sub/.. 600 times}present"
+   },
    "relative-up": {
     "named": "{dir}/p/present",
     "open": "file p/present",
@@ -1228,5 +1300,5 @@
    }
   }
  },
- "system": "darwin-apfs-caseless"
+ "system": "darwin-25-apfs-caseless"
 }
