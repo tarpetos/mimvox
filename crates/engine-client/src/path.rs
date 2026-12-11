@@ -328,6 +328,15 @@ mod sys {
         if full == given {
             return Ok(full);
         }
+        // Where `.` or `..` are taken out, only the last name can be compared, as long as it names no device.
+        let (dot, dots) = ([u16::from(b'.')], [u16::from(b'.'), u16::from(b'.')]);
+        let folded = given.split(|&c| c == SEPARATOR).any(|n| n == dot || n == dots);
+        let last =
+            |text: &[u16]| text.split(|&c| c == SEPARATOR).rfind(|n| !n.is_empty() && *n != dot).map(<[u16]>::to_vec);
+        let device: Vec<u16> = r"\\.\".encode_utf16().collect();
+        if folded && last(&given) == last(&full) && !full.starts_with(&device) {
+            return Ok(full);
+        }
         let read = OsString::from_wide(&full);
         Err(Refused::new(Refusal::Changed, format!("the system reads {} as {}", path.display(), read.display())))
     }
@@ -598,11 +607,12 @@ mod tests {
     #[test]
     fn a_name_the_system_changes_is_refused() {
         let dir = scratch("names");
-        for name in ["Voice.", "Voice ", "a\\..\\b.wav", "a:b"] {
+        for name in ["Voice.", "Voice ", "a:b", "a\\..\\Voice.", "a\\..\\nul"] {
             // Joined as text: a path reads `a:b` alone as one on the drive A:.
             let path = PathBuf::from(format!("{}\\{name}", dir.display()));
             assert_eq!(refusal(save_file(&path)), Refusal::Changed, "{name}");
         }
+        assert!(save_file(&PathBuf::from(format!("{}\\a\\..\\b.wav", dir.display()))).is_ok());
         assert!(full(Path::new(&dir.display().to_string().replace('\\', "/"))).is_ok());
         let _ = fs::remove_dir_all(&dir);
     }
