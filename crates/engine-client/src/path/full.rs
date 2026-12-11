@@ -332,7 +332,8 @@ mod tests {
         {
             let dir = std::env::temp_dir();
             assert_eq!(FullPath::given(dir.join("take.wav")).unwrap().as_path(), dir.join("take.wav"));
-            for name in ["Voice.", "Voice ", "nul", r"a\..\b"] {
+            assert_eq!(FullPath::given(dir.join(r"a\..\b")).unwrap().as_path(), dir.join("b"));
+            for name in ["Voice.", "Voice ", "nul", r"a\..\Voice."] {
                 assert!(FullPath::given(dir.join(name)).is_err(), "{name}");
                 assert!(FullPath::given(name).is_err(), "{name}");
                 assert!(FullPath::given(format!(r".\{name}")).is_err(), "{name}");
