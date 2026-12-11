@@ -99,13 +99,13 @@ jobs:
   paths:
     name: Paths (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: Linux, os: ubuntu-latest }
-          - { name: macOS, os: macos-latest }
+          - { name: Linux, os: ubuntu-26.04 }
+          - { name: macOS, os: macos-26 }
           - { name: Windows Server 2022, os: windows-2022 }
           - { name: Windows Server 2025, os: windows-2025 }
     defaults:
@@ -120,23 +120,39 @@ jobs:
 
       - name: Build the Rust side
         run: cargo build --locked -p mimvox-path-view
+        env:
+          RUSTFLAGS: ${{ runner.os == 'Windows' && '-C target-feature=+crt-static' || '' }}
 
       - name: Ask the system
         run: |
+          ask() {
+            for python in 3.10 3.11 3.12 3.13 3.14; do
+              uv run --no-project --python "$python" tools/paths/oracle.py --view target/debug/mimvox-path-view \
+                --recorded tools/paths/recorded --record now --out "oracle-$python-$1.json" | tee -a oracle.txt || failed=1
+            done
+          }
           failed=0
-          for python in 3.12 3.14; do
-            uv run --no-project --python "$python" tools/paths/oracle.py --view target/debug/mimvox-path-view \
-              --recorded tools/paths/recorded --record now --out "oracle-$python.json" | tee -a oracle.txt || failed=1
-          done
+          ask as-it-is
+          if [ "$RUNNER_OS" = Windows ]; then
+            MSYS_NO_PATHCONV=1 reg add 'HKLM\SYSTEM\CurrentControlSet\Control\FileSystem' /v LongPathsEnabled /t REG_DWORD /d 0 /f
+            ask long-paths-off
+            ls now/*-longpaths-on.json now/*-longpaths-off.json
+          fi
           exit $failed
+
+      - name: Nothing is left behind
+        if: always()
+        run: uv run --no-project --python 3.14 tools/paths/oracle.py --leftovers
 
       - name: What this system did
         if: always()
         run: |
           { echo '```'; cat oracle.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          echo "::group::The record of this system, for tools/paths/recorded"
-          cat now/*.json
-          echo "::endgroup::"
+          for file in now/*.json; do
+            echo "::group::The record $file, for tools/paths/recorded"
+            cat "$file"
+            echo "::endgroup::"
+          done
 
       - uses: actions/upload-artifact@v7
         if: always()
@@ -145,3 +161,4 @@ jobs:
           path: |
             oracle-*.json
             now/*.json
+            target/debug/mimvox-path-view.exe

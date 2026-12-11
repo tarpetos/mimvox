@@ -54,15 +54,27 @@ only after Fresh setup is green on its last commit; to run it again, push an emp
 (`git commit --allow-empty -m "chore(release): run fresh setup again"`). On another branch, start it by hand with
 `gh workflow run fresh-setup.yml --ref <branch>` once the workflow is on `master`.
 
-Every pull request also runs **Paths** on Linux, macOS, Windows Server 2022 and Windows Server 2025.
-`tools/paths/oracle.py` creates files with hostile names (`aux.wav`, `Voice.`, a control character, a name too long) in
-a new temporary folder, through the calls that take a name as it is written. It then asks the system what a program
-gets under each name and each path (`..`, links, another case), and checks that Python 3.12 and 3.14 and Rust's
-standard library (`crates/path-view`) get the same. What each system did is kept in
-`tools/paths/recorded/<system>.json`; a job fails when its system does something else, and its log then holds the new
-record. The script needs Python 3.10 or newer and nothing else, removes what it made and writes all it saw to one file,
-so it runs on any computer: `python tools/paths/oracle.py --out result.json`. It calls `os` directly, because `pathlib`
-rewrites the paths it is asked about.
+Every pull request also runs **Paths** on Linux, macOS, Windows Server 2022 and Windows Server 2025, the last two
+once as the image is and once with long paths turned off. `tools/paths/oracle.py` creates files with hostile names
+(`aux.wav`, `Voice.`, a control character, a name too long) in a new temporary folder, through the calls that take a
+name as it is written. It then asks the system what a program gets under each name, each path (`..`, links, another
+case, a short name, a path past 260 characters) and each other shape of a text (relative, `C:name`, `\\?\`, a share),
+and checks its claims about that; it asks Python 3.10 to 3.14 and Rust's standard library (`crates/path-view`) the same
+and checks that they get what the system gives. Every claim must have checked a least number of cases, and a job fails
+when the Rust side cannot be asked. The script calls `os` directly, because `pathlib` rewrites the paths it is asked
+about; what `pathlib` and `os.path` make of each text is measured and recorded.
+
+What each system did is kept in `tools/paths/recorded/<system>.json`, named by the system, its file system, whether
+case tells names apart and, on Windows, whether long paths are on. A job fails when its system does something else
+than its record, and also when there is no record for it (exit code 3, "nothing is recorded"), which is what a new
+image, a new Windows build or a new Python looks like; the job names its images by version (`ubuntu-26.04`,
+`macos-26`) so that this happens in a pull request that changes them. To refresh a record, take the file from the
+job's log (the groups "The record ...") or from its `paths-<image>` artifact, read what changed against the old file,
+and commit it to `tools/paths/recorded` in a pull request that says what the system now does differently.
+
+The script needs Python 3.10 or newer and nothing else, removes what it made (also when it is stopped), reports a
+folder an earlier killed run left, and writes all it saw to one file, so it runs on any computer:
+`python tools/paths/oracle.py --out result.json --recorded tools/paths/recorded`.
 
 A pull request that adds lines under `## Unreleased` in `CHANGELOG.md` adds the same lines, translated, under
 `## Unreleased` in each `docs/changelog/CHANGELOG_<XX>.md` (the suffixes of `docs/readme`), where the app reads its
