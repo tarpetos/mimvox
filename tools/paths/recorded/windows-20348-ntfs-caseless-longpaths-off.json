@@ -132,7 +132,8 @@
     "shapes:verbatim-dot-last": "full -> file p/sub/inner",
     "shapes:verbatim-dots": "full -> file p/present",
     "shapes:verbatim-forward": "full",
-    "shapes:verbatim-slash": "full -> file p/present"
+    "shapes:verbatim-slash": "full -> file p/present",
+    "shapes:verbatim-space-last": "full -> dir \\\\?\\{dir}\\p\\t\\space"
    },
    "os.stat": {
     "names:con": "device",
@@ -605,7 +606,8 @@
     "shapes:verbatim-dot-last": "full -> file p/sub/inner",
     "shapes:verbatim-dots": "full -> file p/present",
     "shapes:verbatim-forward": "full",
-    "shapes:verbatim-slash": "full -> file p/present"
+    "shapes:verbatim-slash": "full -> file p/present",
+    "shapes:verbatim-space-last": "full -> dir \\\\?\\{dir}\\p\\t\\space"
    },
    "os.stat": {
     "names:con": "device",
@@ -1080,7 +1082,8 @@
     "shapes:verbatim-dot-last": "full -> file p/sub/inner",
     "shapes:verbatim-dots": "full -> file p/present",
     "shapes:verbatim-forward": "full",
-    "shapes:verbatim-slash": "full -> file p/present"
+    "shapes:verbatim-slash": "full -> file p/present",
+    "shapes:verbatim-space-last": "full -> dir \\\\?\\{dir}\\p\\t\\space"
    },
    "os.stat": {
     "names:con": "device",
@@ -1554,7 +1557,8 @@
     "shapes:verbatim-dot-last": "full -> file p/sub/inner",
     "shapes:verbatim-dots": "full -> file p/present",
     "shapes:verbatim-forward": "full",
-    "shapes:verbatim-slash": "full -> file p/present"
+    "shapes:verbatim-slash": "full -> file p/present",
+    "shapes:verbatim-space-last": "full -> dir \\\\?\\{dir}\\p\\t\\space"
    },
    "os.stat": {
     "names:con": "device",
@@ -2034,7 +2038,8 @@
     "shapes:verbatim-dot-last": "full -> file p/sub/inner",
     "shapes:verbatim-dots": "full -> file p/present",
     "shapes:verbatim-forward": "full",
-    "shapes:verbatim-slash": "full -> file p/present"
+    "shapes:verbatim-slash": "full -> file p/present",
+    "shapes:verbatim-space-last": "full -> dir \\\\?\\{dir}\\p\\t\\space"
    },
    "os.stat": {
     "names:con": "device",
@@ -2496,14 +2501,14 @@
   "checked": {
    "another-spelling-is-that-file-or-none": 12,
    "changed-text-is-another-name": 24,
-   "one-file-one-identity": 107,
+   "one-file-one-identity": 108,
    "open-follows-full-path": 155,
-   "python-realpath-keeps-the-file": 194,
-   "python-sees-what-the-system-does": 188,
-   "rust-canonicalize-keeps-the-file": 124,
-   "rust-sees-what-the-system-does": 188,
+   "python-realpath-keeps-the-file": 196,
+   "python-sees-what-the-system-does": 189,
+   "rust-canonicalize-keeps-the-file": 125,
+   "rust-sees-what-the-system-does": 189,
    "the-path-limit": 31,
-   "the-system-names-what-is-open": 108,
+   "the-system-names-what-is-open": 109,
    "unchanged-name-is-kept": 63,
    "unchanged-text-is-no-device": 84
   },
@@ -3964,6 +3969,13 @@
     "named": "none",
     "open": "E123",
     "text": "\\\\?\\{dir}\\p/present"
+   },
+   "verbatim-space-last": {
+    "exact": "dir \\\\?\\{dir}\\p\\t\\space",
+    "full": "\\\\?\\{dir}\\p\\t\\space",
+    "named": "\\\\?\\{dir}\\p\\t\\space ",
+    "open": "dir \\\\?\\{dir}\\p\\t\\space ",
+    "text": "\\\\?\\{dir}\\p\\t\\space "
    },
    "verbatim-volume": {
     "exact": "file p/present",

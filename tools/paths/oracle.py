@@ -5,8 +5,8 @@ r"""What this computer does with file names and paths, asked of the system itsel
 Needs Python 3.10 or newer and nothing else, and asks nothing. Its files are made in a new folder under the temporary
 folder (``--dir`` names another place) and removed again. SIGINT, SIGTERM, SIGHUP and SIGBREAK are noted and obeyed at
 the next question, with the folder removed; one that comes after the last question changes nothing. While Python is
-still starting, a signal ends the script as it ends any other, with nothing made. An end that cannot be caught leaves
-the folder, and the next run says so.
+still starting, a signal ends the script as it ends any other: nothing is made, no file is written, and the exit code
+is Python's own (1 for SIGINT). An end that cannot be caught leaves the folder, and the next run says so.
 
 Exit code 0: every claim held. 1: one did not, or a folder that no running oracle holds is still there. 2: the run
 failed or was stopped, and the file says why. 3: every claim held, and nothing is recorded for this system or this
@@ -243,20 +243,20 @@ PYTHON_PATHS = {
 # The fewest cases a claim checked on a recorded system: on Windows, on macOS, on Linux. A whole run that checks
 # fewer breaks the claim. The record of a system holds its own counts, and those are compared to the case.
 LEAST: dict[str, tuple[int, int, int]] = {
-    "open-follows-full-path": (138, 0, 0),
-    "the-path-limit": (17, 0, 0),
-    "unchanged-text-is-no-device": (78, 0, 0),
+    "open-follows-full-path": (155, 0, 0),
+    "the-path-limit": (31, 0, 0),
+    "unchanged-text-is-no-device": (84, 0, 0),
     "unchanged-name-is-kept": (63, 0, 0),
-    "changed-text-is-another-name": (9, 0, 0),
-    "a-name-is-kept": (0, 64, 67),
+    "changed-text-is-another-name": (10, 0, 0),
+    "a-name-is-kept": (0, 65, 68),
     "another-spelling-is-that-file-or-none": (12, 10, 10),
-    "the-system-names-what-is-open": (94, 104, 91),
-    "python-sees-what-the-system-does": (163, 122, 122),
-    "python-realpath-keeps-the-file": (170, 196, 170),
-    "rust-sees-what-the-system-does": (163, 122, 122),
-    "rust-canonicalize-keeps-the-file": (105, 104, 91),
-    "one-file-one-identity": (101, 178, 158),
-    "as-recorded": (998, 380, 378),
+    "the-system-names-what-is-open": (109, 105, 92),
+    "python-sees-what-the-system-does": (189, 126, 126),
+    "python-realpath-keeps-the-file": (196, 198, 172),
+    "rust-sees-what-the-system-does": (189, 126, 126),
+    "rust-canonicalize-keeps-the-file": (125, 105, 92),
+    "one-file-one-identity": (108, 180, 160),
+    "as-recorded": (1149, 402, 400),
 }
 
 
@@ -2073,7 +2073,9 @@ def main(argv: list[str] | None = None) -> int:
             print("not compared: " + plain(line))
         for lock, state in result.get("locks", {}).items():
             if state not in ("taken", "held"):
-                print(f"the lock on the folder ({lock}) was {state}: a run beside this one may take it for left behind")
+                print(
+                    f"the lock {lock!r} was {state}: a run beside this one may take this run's folder for left behind"
+                )
         if args.record and not result.get("record_written"):
             print(f"nothing is written to {args.record}: a record is of a whole run whose claims about the system held")
         left = [*result["left_behind"], *result.get("left_by_earlier_runs", [])]
