@@ -5,6 +5,9 @@
 * **La desinstalación borra una carpeta de datos con nombre no inglés o ruta larga:** en Windows, quitar el motor de voz
   y sus modelos, o todo, dejaba intacta la carpeta de datos cuando su ruta tenía letras como las cirílicas
   (`D:\Мої голоси\дані`) o superaba los 260 caracteres, así que decenas de gigabytes seguían en el disco.
+* **Actualizaciones en una carpeta de datos con `:` en la ruta:** en Linux y macOS la app no podía actualizar una
+  instalación cuya carpeta de datos tiene un `:` en la ruta (como `~/old:install`): la configuración se detenía al
+  instante y la app solo mostraba un fallo general. Ahora la app actualiza esa instalación igual que `setup.sh`.
 
 ## 0.10.5
 

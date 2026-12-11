@@ -5,6 +5,9 @@
 * **A desinstalação remove uma pasta de dados com nome não inglês ou caminho longo:** no Windows, remover o mecanismo de
   fala e seus modelos, ou tudo, deixava a pasta de dados intacta quando o caminho tinha letras como as cirílicas
   (`D:\Мої голоси\дані`) ou passava de 260 caracteres, e dezenas de gigabytes ficavam no disco.
+* **Atualizações numa pasta de dados com `:` no caminho:** no Linux e no macOS o app não conseguia atualizar uma
+  instalação cuja pasta de dados tem um `:` no caminho (como `~/old:install`): a configuração parava na hora e o app
+  mostrava apenas uma falha genérica. Agora o app atualiza essa instalação do mesmo jeito que o `setup.sh`.
 
 ## 0.10.5
 

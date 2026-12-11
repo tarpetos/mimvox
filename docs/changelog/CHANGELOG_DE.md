@@ -6,6 +6,9 @@
   Datenordner beim Entfernen der Sprach-Engine und ihrer Modelle oder von allem unberührt, wenn sein Pfad Buchstaben wie
   Kyrillisch enthielt (`D:\Мої голоси\дані`) oder länger als 260 Zeichen war, sodass Dutzende Gigabyte auf der
   Festplatte blieben.
+* **Updates in einem Datenordner mit `:` im Pfad:** Unter Linux und macOS konnte die App eine Installation nicht
+  aktualisieren, deren Datenordner ein `:` im Pfad hat (etwa `~/old:install`): Die Einrichtung brach sofort ab, und die
+  App zeigte nur einen allgemeinen Fehler. Jetzt aktualisiert die App eine solche Installation so wie `setup.sh`.
 
 ## 0.10.5
 

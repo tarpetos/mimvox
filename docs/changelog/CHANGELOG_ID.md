@@ -5,6 +5,10 @@
 * **Pencopotan menghapus folder data bernama non-Inggris atau berjalur panjang:** di Windows, menghapus mesin suara
   beserta modelnya, atau semuanya, tidak menyentuh folder data jika jalurnya berisi huruf seperti Kiril
   (`D:\Мої голоси\дані`) atau lebih dari 260 karakter, sehingga puluhan gigabita tetap ada di disk.
+* **Pembaruan di folder data dengan `:` pada jalurnya:** di Linux dan macOS aplikasi tidak bisa memperbarui instalasi
+  yang folder datanya memiliki `:` pada jalurnya (misalnya `~/old:install`): penyiapan langsung berhenti dan aplikasi
+  hanya menampilkan kegagalan umum. Kini aplikasi memperbarui instalasi seperti itu dengan cara yang sama seperti
+  `setup.sh`.
 
 ## 0.10.5
 
