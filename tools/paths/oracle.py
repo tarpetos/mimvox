@@ -806,10 +806,18 @@ class Run:
         return self.where(look, device), self.tell(look, device=device)
 
     def said(self, record: dict[str, Any], result: str) -> dict[str, Any]:
-        """A path a function made of the text of ``record``, and whether it reaches what the text reaches."""
+        """A path a function made of the text of ``record``, and whether it reaches what the text reaches.
+
+        The folder as it was given and as the system names it count as one: which of them a function gives differs
+        from one computer to the next.
+        """
         if result == record["text"]:
             return {"gives": result, "reaches": record["where"], "says": "same"}
-        word = "full" if result == record.get("full") else self.short(result)
+        word = self.short(result)
+        if word == self.short(record["text"]):
+            word = "same"
+        elif word == self.short(record.get("full")):
+            word = "full"
         where, told = self.reach(result)
         return {"gives": result, "reaches": where, "says": word if where == record["where"] else f"{word} -> {told}"}
 
