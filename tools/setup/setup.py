@@ -3496,8 +3496,11 @@ def put_back(plat: str, old: Path, new: Path, renamed: bool, recorded: bytes | N
 
     if not renamed:
         point_to(old)
+        mv.out("undone")
         return
     try:
+        if old.exists() and all(entry.name in mv.NOT_MOVED for entry in old.iterdir()):
+            mv.remove_tree(old)  # the bytecode cache this run made again there (PYTHONPYCACHEPREFIX)
         new.rename(old)
     except OSError as error:
         mv.out(f"The folder stays in {new}: it cannot go back to {old} ({error})")
@@ -3509,6 +3512,7 @@ def put_back(plat: str, old: Path, new: Path, renamed: bool, recorded: bytes | N
         (old / "runtime.toml").write_bytes(recorded)
     mv.fix_venv_paths(old, new, plat == "windows")
     mv.out(f"Put the folder back in {old}")
+    mv.out("undone")
 
 
 def run_move(args: argparse.Namespace) -> int:
@@ -3526,7 +3530,7 @@ def run_move(args: argparse.Namespace) -> int:
         new = usable_data_dir(real(target), moved_to=True)
         old, resume, same = mv.prepare(current, new, windows, args.force)
         mv.move_files(old, new, resume, same, args.force)
-        renamed = not old.exists()
+        renamed = not ((old / "runtime").is_dir() or (old / "runtime.toml").is_file())
         runtime_toml = new / "runtime.toml"
         recorded = runtime_toml.read_bytes() if renamed and runtime_toml.is_file() else None
         try:

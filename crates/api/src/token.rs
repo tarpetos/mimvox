@@ -70,19 +70,25 @@ fn write_private(path: &FullPath, token: &str) -> io::Result<()> {
     dir.create_dir_with(&builder)?;
 
     let tmp = dir.join(".token.tmp");
-    let mut opts = fs::OpenOptions::new();
-    opts.write(true).create(true).truncate(true);
-    #[cfg(unix)]
-    std::os::unix::fs::OpenOptionsExt::mode(&mut opts, 0o600);
-    let mut file = tmp.open_with(&opts)?;
-    // The mode above applies only to a new file.
-    #[cfg(unix)]
-    file.set_permissions(std::os::unix::fs::PermissionsExt::from_mode(0o600))?;
-    file.write_all(token.as_bytes())?;
-    file.write_all(b"\n")?;
-    file.sync_all()?;
-    drop(file);
-    tmp.rename(path)
+    let written = (|| {
+        let mut opts = fs::OpenOptions::new();
+        opts.write(true).create(true).truncate(true);
+        #[cfg(unix)]
+        std::os::unix::fs::OpenOptionsExt::mode(&mut opts, 0o600);
+        let mut file = tmp.open_with(&opts)?;
+        // The mode above applies only to a new file.
+        #[cfg(unix)]
+        file.set_permissions(std::os::unix::fs::PermissionsExt::from_mode(0o600))?;
+        file.write_all(token.as_bytes())?;
+        file.write_all(b"\n")?;
+        file.sync_all()?;
+        drop(file);
+        tmp.rename(path)
+    })();
+    if written.is_err() {
+        let _ = tmp.remove_file();
+    }
+    written
 }
 
 #[cfg(test)]
@@ -118,6 +124,16 @@ mod tests {
             let mode = fs::metadata(token_path(&dir)).unwrap().permissions().mode();
             assert_eq!(mode & 0o777, 0o600);
         }
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_token_that_cannot_be_written_leaves_no_part_behind() {
+        let dir = FullPath::full(std::env::temp_dir().join(format!("mimvox-token-{}", uuid::Uuid::new_v4()))).unwrap();
+        // A folder in the token's place: the rename fails, as a full disk fails the write.
+        fs::create_dir_all(token_path(&dir).join("held")).unwrap();
+        assert!(rotate(&dir).is_err());
+        assert!(!dir.join(".token.tmp").exists());
         fs::remove_dir_all(&dir).unwrap();
     }
 }

@@ -1234,10 +1234,15 @@ def test_a_move_that_fails_leaves_the_pointer_on_the_folder_that_works(
     s, location = an_install_through_a_link(tmp_path, plat)
     old, new = s.data_dir, (tmp_path / "moved" / "mimvox").resolve()
     voice, runtime_toml = (old / "voices" / "anna" / "reference.wav").read_bytes(), s.runtime_toml.read_bytes()
+
+    def broken_check(self):
+        (old / "cache" / "pycache").mkdir(parents=True, exist_ok=True)  # as the app's PYTHONPYCACHEPREFIX makes it
+        return ["the engine does not start"]
+
     with monkeypatch.context() as broken:
-        broken.setattr(setup.Setup, "quick_check", lambda self: ["the engine does not start"])
+        broken.setattr(setup.Setup, "quick_check", broken_check)
         assert setup.run_move(setup.parse_args(["--move-to", str(new)])) == 1
-    assert "[move] failed: " in capsys.readouterr().out
+    assert "[move] undone\n[move] failed: " in capsys.readouterr().out
     assert setup.toml_str(old) in location.read_text(encoding="utf-8")
     assert (old / "voices" / "anna" / "reference.wav").read_bytes() == voice
     assert s.runtime_toml.read_bytes() == runtime_toml
@@ -1247,3 +1252,20 @@ def test_a_move_that_fails_leaves_the_pointer_on_the_folder_that_works(
     assert setup.run_move(setup.parse_args(["--move-to", str(new)])) == 0
     assert make(new, plat=plat).engine_python().resolve().is_relative_to(new)
     assert setup.toml_str(new) in location.read_text(encoding="utf-8")
+
+
+def test_a_runtime_kept_outside_the_data_folder_is_not_moved_away_from(tmp_path, own_home, interpreters, capsys):
+    """runtime.toml names an interpreter in another folder: the moved folder has none, so the rename is undone."""
+    plat = setup.host_platform()
+    old, new = (tmp_path / "old").resolve(), (tmp_path / "new").resolve()
+    s, location = an_install(old, plat)
+    elsewhere = tmp_path / "shared" / "python"
+    elsewhere.parent.mkdir()
+    s.engine_python().rename(elsewhere)
+    s.runtime_toml.write_text(f"[python]\nengine = {setup.toml_str(elsewhere)}\n", encoding="utf-8")
+    before = files(old)
+    assert setup.run_move(setup.parse_args(["--move-to", str(new)])) == 1
+    assert "[move] undone\n[move] failed: " in capsys.readouterr().out
+    assert not new.exists()
+    assert files(old) == before
+    assert setup.toml_str(old) in location.read_text(encoding="utf-8")

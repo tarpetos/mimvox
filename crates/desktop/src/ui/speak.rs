@@ -627,10 +627,7 @@ fn keep_text(s: &mut AppState) -> bool {
             let _ = path.remove_file();
             return;
         }
-        let tmp = path.with_extension("txt.tmp");
-        if tmp.write(text).is_ok() {
-            let _ = tmp.rename(&path);
-        }
+        let _ = path.write_whole(text);
     });
     false
 }

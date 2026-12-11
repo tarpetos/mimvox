@@ -90,13 +90,22 @@ pub(crate) fn update_settings(f: impl FnOnce(&mut Value)) {
     }
     f(&mut v);
     if let Err(e) = write_settings(&path, &v) {
-        let said = super::errors::logged(&t("paths.settings_not_saved"), e);
+        let said = super::errors::logged(&settings_not_saved(&e), e);
         events::post(move |s| {
             if !s.shell.toasts.iter().any(|shown| shown.text == said) {
                 super::shell::toast(s, Tone::Warning, said);
             }
         });
     }
+}
+
+fn settings_not_saved(e: &std::io::Error) -> String {
+    use std::io::ErrorKind::{QuotaExceeded, StorageFull};
+    t(if matches!(e.kind(), StorageFull | QuotaExceeded) {
+        "paths.settings_not_saved"
+    } else {
+        "paths.settings_not_saved_denied"
+    })
 }
 
 pub fn setting(key: &str) -> Option<Value> {
@@ -981,6 +990,12 @@ mod tests {
         let _ = std::fs::remove_dir_all(&base);
     }
 
+    #[test]
+    fn settings_on_a_full_disk_ask_for_free_space() {
+        let full = std::io::Error::from(std::io::ErrorKind::StorageFull);
+        assert_eq!(settings_not_saved(&full), t("paths.settings_not_saved"));
+    }
+
     #[cfg(unix)]
     #[test]
     fn settings_the_system_does_not_let_be_written_stay_as_they_were() {
@@ -993,7 +1008,8 @@ mod tests {
         std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o555)).unwrap();
         // A user the system lets write anywhere (root) cannot meet this case.
         if std::fs::write(dir.join("probe"), b"").is_err() {
-            assert!(write_settings(&path, &json!({"speed": 0.9})).is_err());
+            let refused = write_settings(&path, &json!({"speed": 0.9})).unwrap_err();
+            assert_eq!(settings_not_saved(&refused), t("paths.settings_not_saved_denied"));
             let got: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
             assert_eq!(got, json!({"speed": 1.25}));
             assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1);

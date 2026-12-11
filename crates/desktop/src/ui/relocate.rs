@@ -37,7 +37,8 @@ enum Phase {
     Running {
         shared: Shared,
     },
-    Failed(String),
+    /// The sentence, and whether the data is still in the folder it was in.
+    Failed(String, bool),
 }
 
 #[derive(Default)]
@@ -160,7 +161,7 @@ fn run(s: &mut AppState) {
     let mut cmd = match super::setuprun::command(&["--move-to".into(), target.into_os_string(), "--yes".into()]) {
         Ok(c) => c,
         Err(e) => {
-            s.relocate.phase = Phase::Failed(super::errors::logged(&t("data.part_missing"), e));
+            s.relocate.phase = Phase::Failed(super::errors::logged(&t("data.part_missing"), e), true);
             return;
         }
     };
@@ -218,8 +219,11 @@ fn parse_progress(line: &str) -> Option<(f32, String)> {
 }
 
 fn fail(s: &mut AppState, why: String) {
+    let old = s.shell.data_dir.clone();
     shell::restart_engine(s);
-    s.relocate.phase = Phase::Failed(why);
+    // Setup notes in location.toml where the data is after a failed move: almost always where it was.
+    let still_there = super::onboarding::data_dir() == old;
+    s.relocate.phase = Phase::Failed(why, still_there);
 }
 
 fn on_line(s: &mut AppState, line: String) {
@@ -247,7 +251,9 @@ fn on_exit(s: &mut AppState, code: Option<i32>) {
     }
     eprintln!("mimvox: the data move ended with {code:?}: {}", shared.tail.join(" | "));
     let reason = shared.tail.last().and_then(|l| l.strip_prefix("[move] failed: ")).map(str::trim);
+    let undone = shared.tail.iter().any(|l| l.trim() == "[move] undone");
     let why = match reason.filter(|r| !r.is_empty() && !super::errors::technical(r)) {
+        _ if undone => t("data.undone"),
         Some(r) => tf("data.failed_why", &[("why", &shell::sentence(r))]),
         None => t("data.stopped"),
     };
@@ -341,9 +347,9 @@ pub fn overlay(s: &AppState, p: &Palette) -> Option<El> {
                 )
                 .child(text(t("data.keep_open")).font(ty::CAPTION).color(p.text_faint).wrap())
         }
-        Phase::Failed(msg) => dialog(p, &t("data.failed_title"))
+        Phase::Failed(msg, still_there) => dialog(p, &t("data.failed_title"))
             .child(kit::notice(p, Tone::Danger, msg))
-            .child(text(t("data.still_there")).font(ty::BODY).color(p.text_dim).wrap())
+            .children(still_there.then(|| text(t("data.still_there")).font(ty::BODY).color(p.text_dim).wrap()))
             .child(row().w_full().justify_end().child(kit::button(
                 p,
                 &t("data.close"),
@@ -394,7 +400,7 @@ pub fn scene_running(s: &mut AppState) {
 
 pub fn scene_failed(s: &mut AppState) {
     super::settings::scene_data(s);
-    s.relocate.phase = Phase::Failed("The move failed: Not enough free space on the target drive.".into());
+    s.relocate.phase = Phase::Failed("The move failed: Not enough free space on the target drive.".into(), true);
 }
 
 #[cfg(test)]
@@ -414,12 +420,19 @@ mod tests {
                 t("data.stopped"),
             ),
             (failed.as_str(), tf("data.failed_why", &[("why", &shell::sentence(plain))])),
+            (
+                "[move] undone\n[move] failed: runtime.toml not written: the engine interpreter \
+                 /mnt/usb/mimvox/runtime/engine/.venv/bin/python does not exist.",
+                t("data.undone"),
+            ),
         ] {
             s.relocate.phase = Phase::Running { shared: Shared::default() };
             on_line(&mut s, "[move] 42% 8.1/19.3 GB".into());
-            on_line(&mut s, last.into());
+            for line in last.lines() {
+                on_line(&mut s, line.into());
+            }
             on_exit(&mut s, Some(1));
-            assert!(matches!(&s.relocate.phase, Phase::Failed(msg) if *msg == said), "{last}");
+            assert!(matches!(&s.relocate.phase, Phase::Failed(msg, true) if *msg == said), "{last}");
             assert_eq!(s.shell.data_dir, old);
         }
     }

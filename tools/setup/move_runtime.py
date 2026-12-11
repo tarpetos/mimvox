@@ -1,7 +1,8 @@
 """Move the data directory: ``setup.py --move-to <new dir>``. Standard library only.
 
 The app parses the output: ``[move] 37% 11.4/31.0 GB`` while copying, then ``[move] done`` (exit code 0) or
-``[move] failed: <reason>`` (non-zero); anything else is ``[move] <text>``.
+``[move] failed: <reason>`` (non-zero), after ``[move] undone`` when the data stays in the old folder, which works;
+anything else is ``[move] <text>``.
 """
 
 from __future__ import annotations
