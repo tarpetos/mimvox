@@ -58,23 +58,31 @@ Every pull request also runs **Paths** on Linux, macOS, Windows Server 2022 and 
 once as the image is and once with long paths turned off. `tools/paths/oracle.py` creates files with hostile names
 (`aux.wav`, `Voice.`, a control character, a name too long) in a new temporary folder, through the calls that take a
 name as it is written. It then asks the system what a program gets under each name, each path (`..`, links, another
-case, a short name, a path past 260 characters) and each other shape of a text (relative, `C:name`, `\\?\`, a share),
-and checks its claims about that; it asks Python 3.10 to 3.14 and Rust's standard library (`crates/path-view`) the same
-and checks that they get what the system gives. Every claim must have checked a least number of cases, and a job fails
-when the Rust side cannot be asked. The script calls `os` directly, because `pathlib` rewrites the paths it is asked
-about; what `pathlib` and `os.path` make of each text is measured and recorded.
+case, a short name, a path past 260 characters) and each other shape of a text (relative, `C:name`, `\\?\`, `\??\`,
+a share, a pipe), and checks its claims about that; it asks Python 3.10 to 3.14 and Rust's standard library
+(`crates/path-view`) the same and checks that they get what the system gives. A record holds how many cases each claim
+checked, and a run must check as many. A job also fails when anything could not be measured (exit code 4, a partial
+run), such as the Rust side or a link that could not be made. The script calls `os` directly, because `pathlib`
+rewrites the paths it is asked about; what `pathlib` and `os.path` make of each text is measured and recorded.
 
-What each system did is kept in `tools/paths/recorded/<system>.json`, named by the system, its file system, whether
-case tells names apart and, on Windows, whether long paths are on. A job fails when its system does something else
-than its record, and also when there is no record for it (exit code 3, "nothing is recorded"), which is what a new
-image, a new Windows build or a new Python looks like; the job names its images by version (`ubuntu-26.04`,
-`macos-26`) so that this happens in a pull request that changes them. To refresh a record, take the file from the
-job's log (the groups "The record ...") or from its `paths-<image>` artifact, read what changed against the old file,
-and commit it to `tools/paths/recorded` in a pull request that says what the system now does differently.
+What each system did is kept in `tools/paths/recorded/<system>.json`, named by the system (on Windows with its build,
+on macOS with the major version of its kernel, which is 25 for macOS 26), its file system, whether case tells names
+apart and, on Windows, whether long paths are on. Each file has a part for each Python from 3.10 to 3.14. A job fails
+when there is no record for its system or its Python (exit code 3, "nothing is recorded"): that is what a new Windows
+build, a new macOS, another file system or a new minor version of Python looks like. What changes under the same name
+fails the job with a broken `as-recorded` claim (exit code 1), which names each line that differs: an update of an
+image, a patch release of Python, or a new Linux kernel, which is not in the name because Linux takes a name as bytes
+whatever its version. The job names its images by version (`ubuntu-26.04`, `macos-26`) so that both happen in a pull
+request that changes them. To refresh a record, take the file from the job's log (the groups "The record ...") or from
+its `paths-<image>` artifact, read what changed against the old file, and commit it to `tools/paths/recorded` in a
+pull request that says what the system now does differently.
 
-The script needs Python 3.10 or newer and nothing else, removes what it made (also when it is stopped), reports a
-folder an earlier killed run left, and writes all it saw to one file, so it runs on any computer:
-`python tools/paths/oracle.py --out result.json --recorded tools/paths/recorded`.
+The script needs Python 3.10 or newer and nothing else, and writes all it saw to one file, so it runs on any computer:
+`python tools/paths/oracle.py --out result.json --recorded tools/paths/recorded --view <mimvox-path-view>`. Without
+`--view`, or where a symlink cannot be made, the run is partial: it says what it did not measure, ends with exit code
+4 and writes no record. It removes what it made, also when SIGINT, SIGTERM or SIGHUP stops it. A run that is killed
+outright leaves its folder; the next run reports that folder (exit code 1) and tells it from the folder of a run that
+is still going, which `tools/paths/beside.py` checks on each system.
 
 A pull request that adds lines under `## Unreleased` in `CHANGELOG.md` adds the same lines, translated, under
 `## Unreleased` in each `docs/changelog/CHANGELOG_<XX>.md` (the suffixes of `docs/readme`), where the app reads its
