@@ -1,5 +1,11 @@
 # Registro delle modifiche
 
+## Unreleased
+
+* **La disinstallazione rimuove una cartella dati con un nome non inglese o un percorso lungo:** su Windows, rimuovere
+  il motore vocale e i suoi modelli, o tutto, lasciava intatta la cartella dati quando il suo percorso conteneva lettere
+  come quelle cirilliche (`D:\Мої голоси\дані`) o superava i 260 caratteri, così decine di gigabyte restavano sul disco.
+
 ## 0.10.5
 
 * **uv 0.13.13:** gli installer e `setup.sh` / `setup.cmd` includono ora uv 0.13.13 invece di 0.12.18, l'ultima di una

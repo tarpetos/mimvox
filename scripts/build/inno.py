@@ -422,40 +422,21 @@ begin
     if CompareText(ParamStr(I), '/VERYSILENT') = 0 then Result := True;
 end;
 
+function MultiByteToWideChar(CodePage, Flags: Longword; const Text: AnsiString; TextLength: Integer;
+  Wide: String; WideLength: Integer): Integer;
+  external 'MultiByteToWideChar@kernel32.dll stdcall';
+
+const
+  Utf8CodePage = 65001;
+
 { location.toml is UTF-8; a plain String() cast would read it in the ANSI code page. }
 function Utf8ToString(const S: AnsiString): String;
 var
-  I, N, C: Integer;
+  Wide: String;
 begin
-  Result := '';
-  I := 1;
-  N := Length(S);
-  while I <= N do
-  begin
-    C := Ord(S[I]);
-    if (C >= $F0) and (I + 3 <= N) then
-    begin
-      C := (((C and $07) shl 18) or ((Ord(S[I + 1]) and $3F) shl 12) or ((Ord(S[I + 2]) and $3F) shl 6)
-        or (Ord(S[I + 3]) and $3F)) - $10000;
-      Result := Result + Chr($D800 + (C shr 10)) + Chr($DC00 + (C and $3FF));
-      I := I + 4;
-    end
-    else if (C >= $E0) and (I + 2 <= N) then
-    begin
-      Result := Result + Chr(((C and $0F) shl 12) or ((Ord(S[I + 1]) and $3F) shl 6) or (Ord(S[I + 2]) and $3F));
-      I := I + 3;
-    end
-    else if (C >= $C0) and (I + 1 <= N) then
-    begin
-      Result := Result + Chr(((C and $1F) shl 6) or (Ord(S[I + 1]) and $3F));
-      I := I + 2;
-    end
-    else
-    begin
-      Result := Result + Chr(C);
-      I := I + 1;
-    end;
-  end;
+  SetLength(Wide, MultiByteToWideChar(Utf8CodePage, 0, S, Length(S), Wide, 0));
+  MultiByteToWideChar(Utf8CodePage, 0, S, Length(S), Wide, Length(Wide));
+  Result := Wide;
 end;
 
 { The data folder, as the app finds it: MIMVOX_DATA, else location.toml's data_dir, else the default. }
@@ -661,6 +642,15 @@ begin
     MsgBox('The uninstaller could not continue. Run it again from Settings > Apps.', mbError, MB_OK);
 end;
 
+{ The \\?\ form reaches a data folder whose own path is over 260 characters. }
+function LongForm(Path: String): String;
+begin
+  StringChangeEx(Path, '/', '\', True);
+  if Copy(Path, 1, 4) = '\\?\' then Result := Path
+  else if Copy(Path, 1, 2) = '\\' then Result := '\\?\UNC\' + Copy(Path, 3, Length(Path))
+  else Result := '\\?\' + Path;
+end;
+
 procedure RemoveEntry(Dir, Name: String);
 var
   Path: String;
@@ -681,7 +671,7 @@ var
   Data: String;
 begin
   if RemoveChoice = 0 then exit;
-  Data := DataDir();
+  Data := LongForm(DataDir());
   { Only a folder Mimvox set up (it holds runtime.toml, a runtime or voices), and only what Mimvox made in it. }
   if not (FileExists(AddBackslash(Data) + 'runtime.toml') or DirExists(AddBackslash(Data) + 'runtime')
           or DirExists(AddBackslash(Data) + 'voices')) then

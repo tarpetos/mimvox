@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## Unreleased
+
+* **La desinstalación borra una carpeta de datos con nombre no inglés o ruta larga:** en Windows, quitar el motor de voz
+  y sus modelos, o todo, dejaba intacta la carpeta de datos cuando su ruta tenía letras como las cirílicas
+  (`D:\Мої голоси\дані`) o superaba los 260 caracteres, así que decenas de gigabytes seguían en el disco.
+
 ## 0.10.5
 
 * **uv 0.13.13:** los instaladores y `setup.sh` / `setup.cmd` traen ahora uv 0.13.13 en lugar de 0.12.18, la última de

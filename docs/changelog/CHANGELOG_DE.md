@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## Unreleased
+
+* **Die Deinstallation entfernt einen Datenordner mit nicht englischem Namen oder langem Pfad:** Unter Windows blieb der
+  Datenordner beim Entfernen der Sprach-Engine und ihrer Modelle oder von allem unberührt, wenn sein Pfad Buchstaben wie
+  Kyrillisch enthielt (`D:\Мої голоси\дані`) oder länger als 260 Zeichen war, sodass Dutzende Gigabyte auf der
+  Festplatte blieben.
+
 ## 0.10.5
 
 * **uv 0.13.13:** Die Installationsprogramme und `setup.sh` / `setup.cmd` bringen jetzt uv 0.13.13 statt 0.12.18 mit,

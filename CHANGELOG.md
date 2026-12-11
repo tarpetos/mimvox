@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+* **Uninstalling removes a data folder with a non-English name or a long path:** on Windows, removing the speech engine
+  and its models, or everything, left the data folder untouched when its path had letters such as Cyrillic
+  (`D:\Мої голоси\дані`) or was over 260 characters long, so tens of gigabytes stayed on the disk.
+
 ## 0.10.5
 
 * **uv 0.13.13:** the installers and `setup.sh` / `setup.cmd` now carry uv 0.13.13 instead of 0.12.18, the last of an

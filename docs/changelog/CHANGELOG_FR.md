@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## Unreleased
+
+* **La désinstallation supprime un dossier de données au nom non anglais ou au chemin long :** sous Windows, retirer le
+  moteur vocal et ses modèles, ou tout, laissait le dossier de données intact quand son chemin contenait des lettres
+  comme le cyrillique (`D:\Мої голоси\дані`) ou dépassait 260 caractères, si bien que des dizaines de gigaoctets
+  restaient sur le disque.
+
 ## 0.10.5
 
 * **uv 0.13.13 :** les installateurs et `setup.sh` / `setup.cmd` embarquent désormais uv 0.13.13 au lieu de 0.12.18, la

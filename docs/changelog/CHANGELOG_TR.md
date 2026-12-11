@@ -1,5 +1,11 @@
 # Değişiklik günlüğü
 
+## Unreleased
+
+* **Kaldırma, adı İngilizce olmayan veya yolu uzun bir veri klasörünü siliyor:** Windows'ta konuşma motorunu ve
+  modellerini ya da her şeyi kaldırmak, yolunda Kiril gibi harfler olan (`D:\Мої голоси\дані`) veya 260 karakterden uzun
+  olan veri klasörüne dokunmuyordu; bu yüzden diskte onlarca gigabayt kalıyordu.
+
 ## 0.10.5
 
 * **uv 0.13.13:** Yükleyiciler ve `setup.sh` / `setup.cmd` artık 0.12.18 yerine uv 0.13.13 içeriyor; 0.12.18, bazı
