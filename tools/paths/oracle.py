@@ -10,7 +10,8 @@ next run says so. Everything the run saw goes into the one file.
 Exit code 0: every claim held. 1: one did not, or a folder that no running oracle holds is still there. 2: the run
 itself failed, and the file says why. 3: every claim held, and nothing is recorded for this system or this Python
 (``--recorded``). 4: every claim held, but the run is partial: something could not be measured here (no ``--view``, no
-right to make a symlink, no share, no short names), so it was not compared, and ``--record`` writes nothing.
+right to make a symlink, no share, no short names), so it was not compared. ``--record`` writes what a run saw only
+when the run was whole and every claim about the system held.
 
 Who is asked. On Windows the system is kernel32, called through ctypes: a name is created and listed in the ``\\?\``
 form, which Windows takes as it is written, and opened the way any program opens it. Elsewhere the system is asked
@@ -314,9 +315,11 @@ def strict(value: Any) -> Any:
 
 
 def padded(total: int) -> str:
-    r"""A text of ``total`` units for the file `present` of the folder it is asked from: `.\` over and over."""
-    odd = (total - 7) % 2
-    return ".\\" * ((total - 7 - 7 * odd) // 2) + "sub\\..\\" * odd + "present"
+    r"""A text of ``total`` units for the file `present` of the folder it is asked from: `.\` over and over.
+
+    Where that leaves one unit, the last separator is doubled. Two totals next to each other show that it is all one.
+    """
+    return ".\\" * ((total - 7) // 2) + "\\" * ((total - 7) % 2) + "present"
 
 
 def shapes(inside: str, long: str, pipe: str) -> list[tuple[str, str, str]]:
@@ -341,9 +344,8 @@ def shapes(inside: str, long: str, pipe: str) -> list[tuple[str, str, str]]:
     return [
         *found,
         ("relative-long", "..\\l\\" + long, ""),
-        ("relative-joined-259", padded(room), ""),
-        ("relative-joined-260", padded(room + 1), ""),
-        ("full-dots-260", inside + "\\" + padded(room + 1), ""),
+        *[(f"relative-joined-{LIMIT + more}", padded(room + more), "") for more in (-1, 0, 1, 2)],
+        *[(f"full-dots-{LIMIT + more}", inside + "\\" + padded(room + more), "") for more in (1, 2)],
         ("above-root", drive + "\\..\\.." + rest + "\\present", ""),
         ("drive-relative", drive + "sub\\inner", ""),
         ("drive-relative-aux", drive + "aux", ""),
@@ -563,7 +565,7 @@ class Windows:
         """One run at a time makes or removes its folder in ``parent``, or looks which folders are there.
 
         The file is gone with its handle (FILE_FLAG_DELETE_ON_CLOSE), also when the process is ended. Error 5 is a
-        file that another handle is still letting go of.
+        file that another handle is still letting go of. After GATE_SECONDS the run goes on without the gate.
         """
         path, ends = self.exact(parent + SEP + GATE), time.monotonic() + GATE_SECONDS
         while True:
@@ -582,7 +584,7 @@ class Windows:
         return handle
 
     def running(self, folder: str) -> bool:
-        """Whether a running oracle holds ``folder``."""
+        """Whether a running oracle holds ``folder``, or another program has it open without FILE_SHARE_DELETE."""
         handle = self.k.CreateFileW(
             self.exact(folder), self.DELETE, self.SHARE_ALL, None, self.OPEN_EXISTING, self.ANY_KIND, None
         )
@@ -1186,7 +1188,8 @@ class Run:
         asked = shapes(self.inside, self.long, pipe)
         # How long these texts are differs with the folder, so a record holds a word in their place.
         dots = [(text.rpartition(SEP)[0] + SEP, key) for key, text, _ in asked if key.startswith("relative-joined")]
-        self.swaps += [(text, "{dots of " + key + "}") for text, key in sorted(dots, key=lambda one: -len(one[0]))]
+        dots.sort(key=lambda one: -len(one[0]))
+        self.swaps += [(text, "{dots to " + key.rpartition("-")[2] + "}") for text, key in dots]
         for key, text, needs in asked:
             if found[needs] == "ok":
                 self.cases["shapes"][key] = {**self.seen(text), "pipe": needs == "pipe"}
@@ -1296,8 +1299,9 @@ class Run:
                 broken.append(f"{key}: the \\\\?\\ form gives {record['exact']}")
             if self.fits(record) != (record["look"].get("mark") == record["own"]) or record["look"]["kind"] == "device":
                 broken.append(f"{key}: {record['path']} units, and the plain path gives {record['look']}")
-        for key in ("relative-joined-259", "relative-joined-260", "full-dots-260", "relative-past-limit"):
-            record = self.cases["shapes"][key]
+        for key, record in self.cases["shapes"].items():
+            if not key.startswith(("relative-joined-", "full-dots-", "relative-past-limit")):
+                continue
             checked += 1
             if record["exact"].get("mark") != "p/present":
                 broken.append(f"{key}: the \\\\?\\ form of the full path gives {record['exact']}")
@@ -1861,7 +1865,9 @@ def run(args: argparse.Namespace, result: dict[str, Any]) -> None:
             result["recorded"] = as_recorded(made, args.recorded, result)
         every = made.settle(result["partial"])
         result["claims"] = made.claims
-        if args.record and not result["partial"]:
+        sound = all(claim["holds"] for claim in made.claims if claim["claim"] != "as-recorded")
+        result["record_written"] = bool(args.record) and sound and not result["partial"]
+        if result["record_written"]:
             write_record(args.record, result)
         result["verdict"] = (
             "a claim is broken"
@@ -1927,8 +1933,8 @@ def main(argv: list[str] | None = None) -> int:
                 print("          " + plain(line))
         for line in result.get("not_measured", []):
             print("not compared: " + plain(line))
-        if args.record and result.get("partial"):
-            print(f"nothing is written to {args.record}: a record is of a whole run")
+        if args.record and not result.get("record_written"):
+            print(f"nothing is written to {args.record}: a record is of a whole run whose claims about the system held")
         left = [*result["left_behind"], *result.get("left_by_earlier_runs", [])]
         recorded = result.get("recorded", "not asked (--recorded)")
         print(f"{result['verdict']}; recorded: {recorded}; left behind: {plain(str(left or 'nothing'))}")
