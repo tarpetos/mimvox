@@ -222,7 +222,7 @@ LEAST: dict[str, tuple[int, int, int]] = {
     "rust-sees-what-the-system-does": (125, 107, 107),
     "rust-canonicalize-keeps-the-file": (80, 93, 81),
     "one-file-one-identity": (90, 160, 142),
-    "as-recorded": (1, 1, 315),
+    "as-recorded": (600, 315, 315),
 }
 
 
