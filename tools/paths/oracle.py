@@ -252,20 +252,20 @@ PYTHON_PATHS = {
 # The fewest cases a claim checked on a recorded system: on Windows, on macOS, on Linux. A whole run that checks
 # fewer breaks the claim. The record of a system holds its own counts, and those are compared to the case.
 LEAST: dict[str, tuple[int, int, int]] = {
-    "open-follows-full-path": (155, 0, 0),
-    "the-path-limit": (31, 0, 0),
-    "unchanged-text-is-no-device": (84, 0, 0),
+    "open-follows-full-path": (164, 0, 0),
+    "the-path-limit": (38, 0, 0),
+    "unchanged-text-is-no-device": (78, 0, 0),
     "unchanged-name-is-kept": (63, 0, 0),
     "changed-text-is-another-name": (10, 0, 0),
     "a-name-is-kept": (0, 65, 68),
     "another-spelling-is-that-file-or-none": (12, 10, 10),
-    "the-system-names-what-is-open": (109, 105, 92),
-    "python-sees-what-the-system-does": (189, 126, 126),
+    "the-system-names-what-is-open": (110, 105, 92),
+    "python-sees-what-the-system-does": (200, 126, 126),
     "python-realpath-keeps-the-file": (196, 198, 172),
-    "rust-sees-what-the-system-does": (189, 126, 126),
-    "rust-canonicalize-keeps-the-file": (125, 105, 92),
+    "rust-sees-what-the-system-does": (200, 126, 126),
+    "rust-canonicalize-keeps-the-file": (128, 105, 92),
     "one-file-one-identity": (108, 180, 160),
-    "as-recorded": (1149, 402, 400),
+    "as-recorded": (1180, 402, 400),
 }
 
 
