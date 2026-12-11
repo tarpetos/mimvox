@@ -24,7 +24,7 @@ fn run() -> anyhow::Result<()> {
         println!("{:4.1}s  {:<40} peak {:.2}", rec.elapsed_s(), bars, rec.peak());
         std::thread::sleep(Duration::from_millis(250));
     }
-    let path = std::env::temp_dir().join("mimvox-audio-smoke.wav");
+    let path = mimvox_engine_client::path::FullPath::full(std::env::temp_dir().join("mimvox-audio-smoke.wav"))?;
     let info = rec.stop(&path)?;
     println!("saved {} ({:.2} s, peak {:.2})", info.path.display(), info.duration_s, info.peak);
 

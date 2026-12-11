@@ -10,8 +10,10 @@ use serde_json::Value;
 use std::collections::VecDeque;
 use std::ffi::OsString;
 use std::io::{BufRead, BufReader};
-use std::path::PathBuf;
+use std::path::Path;
 use std::process::{Command, Stdio};
+
+use crate::engine::path::{self, FullPath, PathArgs, Refused};
 use std::sync::Mutex;
 
 const SETUP_PYTHON: &str = "3.12";
@@ -57,6 +59,7 @@ pub enum Phase {
 pub fn stopped_message(kind: Option<&str>) -> Said {
     match kind.map(str::to_owned) {
         Some(kind) if kind == "path_long" => Said::key("setup.stopped_path_long"),
+        Some(kind) if kind == "path" => Said::key("setup.stopped_path"),
         Some(kind) => Said::new(move || tf("setup.stopped_because", &[("reason", &plain_reason(&kind))])),
         None => Said::key("setup.stopped_early"),
     }
@@ -184,51 +187,49 @@ pub fn has(s: &AppState, id: &str) -> bool {
 
 static RUNNING: Mutex<Option<u32>> = Mutex::new(None);
 
-fn uv_path() -> Option<PathBuf> {
+fn uv_path() -> Option<FullPath> {
     let exe = if cfg!(windows) { "uv.exe" } else { "uv" };
-    if let Some(p) = std::env::var_os("MIMVOX_UV").map(PathBuf::from).filter(|p| p.is_file()) {
+    if let Some(p) = crate::engine::env_path("MIMVOX_UV") {
         return Some(p);
     }
     let res = crate::engine::find_resources();
     if let Some(p) = res.as_ref().map(|r| r.join("bin").join(exe)).filter(|p| p.is_file()) {
         return Some(p);
     }
-    if let Some(p) =
-        res.as_ref().map(|r| r.join("bin").join("uv.gz")).filter(|p| p.is_file()).and_then(|gz| unpack_uv(&gz))
-    {
+    if let Some(p) = res.as_ref().map(|r| r.join("bin/uv.gz")).filter(|p| p.is_file()).and_then(|gz| unpack_uv(&gz)) {
         return Some(p);
     }
     let path = std::env::var_os("PATH").unwrap_or_default();
-    if let Some(p) = std::env::split_paths(&path).map(|d| d.join(exe)).find(|p| p.is_file()) {
+    if let Some(p) =
+        std::env::split_paths(&path).filter_map(|d| FullPath::full(d).ok()).map(|d| d.join(exe)).find(|p| p.is_file())
+    {
         return Some(p);
     }
-    let home = dirs::home_dir()?;
-    [home.join(".local").join("bin").join(exe), home.join(".cargo").join("bin").join(exe)]
-        .into_iter()
-        .find(|p| p.is_file())
+    let home = FullPath::full(dirs::home_dir()?).ok()?;
+    [home.join(".local/bin").join(exe), home.join(".cargo/bin").join(exe)].into_iter().find(|p| p.is_file())
 }
 
 /// The Linux installers carry uv gzipped (the AppImage tool would rewrite a bare one and break it): unpacked once into
 /// the user's cache folder, under a name that changes with the packed file.
-fn unpack_uv(gz: &std::path::Path) -> Option<PathBuf> {
-    let size = std::fs::metadata(gz).ok()?.len();
-    let dir = dirs::cache_dir()?.join("mimvox").join(format!("uv-{size}"));
+fn unpack_uv(gz: &FullPath) -> Option<FullPath> {
+    let size = gz.metadata().ok()?.len();
+    let dir = FullPath::full(dirs::cache_dir()?).ok()?.join("mimvox").child(format!("uv-{size}")).ok()?;
     let target = dir.join("uv");
     if target.is_file() {
         return Some(target);
     }
-    std::fs::create_dir_all(&dir).ok()?;
+    dir.create_dir_all().ok()?;
     let tmp = dir.join("uv.part");
-    let mut reader = flate2::read::GzDecoder::new(std::fs::File::open(gz).ok()?);
-    let mut out = std::fs::File::create(&tmp).ok()?;
+    let mut reader = flate2::read::GzDecoder::new(gz.open().ok()?);
+    let mut out = tmp.create().ok()?;
     std::io::copy(&mut reader, &mut out).ok()?;
-    drop(out);
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o755)).ok()?;
+        out.set_permissions(std::fs::Permissions::from_mode(0o755)).ok()?;
     }
-    std::fs::rename(&tmp, &target).ok()?;
+    drop(out);
+    tmp.rename(&target).ok()?;
     Some(target)
 }
 
@@ -263,8 +264,8 @@ fn engine_text(code: &str, key: &str) -> Option<String> {
     let mut tables = TABLES.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     if !tables.iter().any(|(c, _)| c == code) {
         let path = crate::engine::find_resources()
-            .map(|res| res.join("engine/src/mimvox_engine/locales").join(format!("{code}.json")));
-        let table = path.and_then(|p| std::fs::read_to_string(p).ok()).and_then(|t| serde_json::from_str(&t).ok());
+            .and_then(|res| res.join("engine/src/mimvox_engine/locales").child(format!("{code}.json")).ok());
+        let table = path.and_then(|p| p.read_to_string().ok()).and_then(|t| serde_json::from_str(&t).ok());
         tables.push((code.to_owned(), table));
     }
     let table = tables.iter().find(|(c, _)| c == code)?.1.as_ref()?;
@@ -274,20 +275,24 @@ fn engine_text(code: &str, key: &str) -> Option<String> {
 pub fn command(args: &[OsString]) -> Result<Command, String> {
     let res = crate::engine::find_resources()
         .ok_or("The app's setup files are missing (engine, tools). Reinstall Mimvox.")?;
-    let script = res.join("tools").join("setup").join("setup.py");
+    let script = res.join("tools/setup/setup.py");
     if !script.is_file() {
-        return Err(format!("The setup program is missing: {}. Reinstall Mimvox.", script.display()));
+        return Err(format!("The setup program is missing: {script}. Reinstall Mimvox."));
     }
     let uv = uv_path().ok_or("uv (the Python installer setup runs with) was not found. Reinstall Mimvox.")?;
-    let mut cmd = Command::new(&uv);
+    let refused = |refused: Refused| refused.to_string();
+    let uv_plain = uv.plain().map_err(refused)?;
+    let mut cmd = uv.command().map_err(refused)?;
     cmd.args(["run", "--no-project", "--python", SETUP_PYTHON, "python", "-u"])
-        .arg(&script)
+        .path_arg(&script)
+        .map_err(refused)?
         .args(args)
-        .current_dir(&res)
-        .env("MIMVOX_UV", &uv)
+        .run_in(&res)
+        .map_err(refused)?
+        .env("MIMVOX_UV", &uv_plain)
         .env("PYTHONUNBUFFERED", "1")
         // No __pycache__ next to the installed sources.
-        .env("PYTHONPYCACHEPREFIX", super::onboarding::data_dir().join("cache").join("pycache"))
+        .env("PYTHONPYCACHEPREFIX", super::onboarding::data_dir().join("cache/pycache"))
         .env("PYTHONIOENCODING", "utf-8")
         .env("MIMVOX_LANG", crate::i18n::lang().code())
         .stdin(Stdio::null())
@@ -313,52 +318,38 @@ pub fn running(s: &AppState) -> bool {
 pub fn start(s: &mut AppState, data_dir: &str) {
     let chosen: Vec<&str> =
         COMPONENTS.iter().map(|c| c.id).filter(|id| !s.setup.left_out.iter().any(|x| x == id)).collect();
-    let mut args = base_args(data_dir);
-    args.push("--components".into());
-    args.push(chosen.join(",").into());
-    start_with(s, args, None, data_dir);
+    let more = vec!["--components".into(), chosen.join(",").into()];
+    start_with(s, more, None, Path::new(data_dir.trim()));
 }
 
 pub fn update_runtime(s: &mut AppState) {
-    let dir = super::onboarding::data_dir().display().to_string();
-    start_with(s, base_args(&dir), None, &dir);
+    start_with(s, Vec::new(), None, &super::onboarding::data_dir());
 }
 
 pub fn install(s: &mut AppState, id: &str) {
-    let dir = super::onboarding::data_dir().display().to_string();
-    start_with(s, install_args(&dir, id), Some(id.to_owned()), &dir);
-}
-
-fn install_args(data_dir: &str, id: &str) -> Vec<OsString> {
-    let mut args = base_args(data_dir);
-    args.push("--add".into());
-    args.push(id.into());
-    args
+    start_with(s, vec!["--add".into(), id.into()], Some(id.to_owned()), &super::onboarding::data_dir());
 }
 
 pub fn remove(s: &mut AppState, id: &str) {
     if running(s) || s.shell.scripted() {
         return;
     }
-    let dir = super::onboarding::data_dir().display().to_string();
-    let mut args = base_args(&dir);
-    args.push("--remove".into());
-    args.push(id.into());
-    start_with(s, args, None, &dir);
+    start_with(s, vec!["--remove".into(), id.into()], None, &super::onboarding::data_dir());
     s.setup.removing = Some(id.to_owned());
 }
 
-fn base_args(data_dir: &str) -> Vec<OsString> {
+fn base_args(data_dir: &Path, more: Vec<OsString>) -> Vec<OsString> {
     let mut args: Vec<OsString> = vec!["--gui".into()];
-    if !data_dir.trim().is_empty() {
+    if !data_dir.as_os_str().is_empty() {
         args.push("--data-dir".into());
-        args.push(data_dir.trim().into());
+        args.push(data_dir.into());
     }
+    args.extend(more);
     args
 }
 
 /// Does nothing while one runs.
-fn start_with(s: &mut AppState, args: Vec<OsString>, adding: Option<String>, data_dir: &str) {
+fn start_with(s: &mut AppState, more: Vec<OsString>, adding: Option<String>, data_dir: &Path) {
     if running(s) || s.shell.scripted() {
         return;
     }
@@ -379,19 +370,32 @@ fn start_with(s: &mut AppState, args: Vec<OsString>, adding: Option<String>, dat
         missing,
         ..Default::default()
     };
-    let cache = PathBuf::from(data_dir.trim()).join("cache").join("uv");
+    let handed = if data_dir.as_os_str().is_empty() {
+        Ok(None)
+    } else {
+        FullPath::full(data_dir).and_then(|dir| FullPath::full(dir.plain()?)).map(Some)
+    };
+    let data_dir = match handed {
+        Ok(dir) => dir,
+        Err(refused) => {
+            s.setup.log.push_back(refused.to_string());
+            s.setup.phase = Phase::Error(Said::new(move || super::onboarding::folder_refused(&refused)));
+            return;
+        }
+    };
+    let args = base_args(data_dir.as_deref().unwrap_or(Path::new("")), more);
     let spawned = command(&args).and_then(|mut c| {
-        if !data_dir.trim().is_empty() {
+        if let Some(data_dir) = &data_dir {
             if std::env::var_os("UV_CACHE_DIR").is_none() {
-                c.env("UV_CACHE_DIR", &cache);
+                c.env("UV_CACHE_DIR", data_dir.join("cache/uv"));
             }
             // The Python this runs on stays in the data folder too, next to the ones setup.py installs there, unless
             // the folder cannot go into PATH (":" on Linux, macOS): uv run adds that Python's folder there and fails.
-            let python = PathBuf::from(data_dir.trim()).join("runtime").join("python");
+            let python = data_dir.join("runtime/python");
             if std::env::var_os("UV_PYTHON_INSTALL_DIR").is_none() && std::env::join_paths([&python]).is_ok() {
                 c.env("UV_PYTHON_INSTALL_DIR", python);
             }
-            c.env("PYTHONPYCACHEPREFIX", PathBuf::from(data_dir.trim()).join("cache").join("pycache"));
+            c.env("PYTHONPYCACHEPREFIX", data_dir.join("cache/pycache"));
         }
         c.spawn().map_err(|e| format!("Setup could not start: {e}"))
     });
@@ -641,11 +645,11 @@ pub fn stop_on_exit() {
     {
         use std::os::windows::process::CommandExt;
         let _ =
-            Command::new("taskkill").args(["/PID", &pid.to_string(), "/T", "/F"]).creation_flags(0x0800_0000).status();
+            path::program("taskkill").args(["/PID", &pid.to_string(), "/T", "/F"]).creation_flags(0x0800_0000).status();
     }
     #[cfg(unix)]
     {
-        let _ = Command::new("kill").args(["-TERM", "--", &format!("-{pid}")]).status();
+        let _ = path::program("kill").args(["-TERM", "--", &format!("-{pid}")]).status();
     }
 }
 
@@ -1180,6 +1184,11 @@ mod tests {
     }
 
     #[test]
+    fn a_location_the_system_cannot_use_is_said_plainly() {
+        assert_eq!(stopped_message(Some("path")), Said::key("setup.stopped_path"));
+    }
+
+    #[test]
     fn progress_follows_the_running_step_and_skips_steps_already_done() {
         let mut s = AppState::default();
         s.setup.phase = Phase::Running;
@@ -1320,7 +1329,8 @@ mod tests {
                 "Ukrainian speech did not install: something went wrong while installing it.",
             ]
         );
-        assert_eq!(install_args("/data", "cast"), ["--gui", "--data-dir", "/data", "--add", "cast"]);
+        let args = base_args(Path::new("/data"), vec!["--add".into(), "cast".into()]);
+        assert_eq!(args, ["--gui", "--data-dir", "/data", "--add", "cast"]);
 
         s.setup.phase = Phase::Running;
         s.setup.adding = Some("cast".into());

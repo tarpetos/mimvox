@@ -18,7 +18,7 @@ import tempfile
 import types
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).absolute().parent
 LOCKS = HERE / "locks"
 PLATFORMS = ("x86_64-manylinux_2_28", "x86_64-pc-windows-msvc", "aarch64-apple-darwin")
 # crates/desktop/Packager.toml minimum-system-version, then the first one an environment's own pins have wheels for.
@@ -138,8 +138,8 @@ def main() -> int:
     if len(sys.argv) != 2:
         print(__doc__.strip(), file=sys.stderr)
         return 2
-    runtime = Path(sys.argv[1]).expanduser().resolve()
     s = setup_module()
+    runtime = s.real(Path(sys.argv[1]).expanduser())
     LOCKS.mkdir(exist_ok=True)
     for name, (venv, python, requirements, cwd) in environments(s, runtime).items():
         try:

@@ -16,7 +16,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
-from . import config, media, paths
+from . import config, media, pathcheck, paths
 from .i18n import t
 from .registry import EngineError, method
 
@@ -132,7 +132,7 @@ def _pick(files: list[tuple[Path, os.stat_result]], name: str | None = None) -> 
         return None
     if name:
         for f in files:
-            if os.path.normcase(f[0].name) == os.path.normcase(name):
+            if pathcheck.same(f[0], Path(f[0].parent, name)):
                 return f
     return min(files, key=lambda f: (f[1].st_mtime, f[0]))
 
@@ -265,7 +265,7 @@ def outputs_list(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
 def playable(data: config.DataDir, path: Any) -> dict[str, str]:
     if not isinstance(path, str) or not path or not Path(path).is_absolute():
         raise EngineError("bad_request", "'path' must be an absolute file path")
-    real = Path(path).resolve()
+    real = pathcheck.full(path)
     if not media._inside(real, data.outputs):
         raise EngineError("bad_request", "only results in the outputs folder can be played this way")
     if not real.is_file():

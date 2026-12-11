@@ -5,6 +5,7 @@ use super::components::{
 };
 use super::theme::{self, Palette, motion, radius, ty};
 use crate::audio::Player;
+use crate::engine::path::FullPath;
 use crate::engine::protocol::PausedTraining;
 use crate::engine::{EngineClient, EngineConfig, EngineMsg};
 use crate::i18n::{self, Lang, Said, t, tf};
@@ -138,7 +139,7 @@ pub struct ShellState {
     icon_cache: Option<rune::ImageCache>,
     pub toasts: Vec<Toast>,
     pub audio_error: Option<String>,
-    pub data_dir: PathBuf,
+    pub data_dir: FullPath,
     pub preparing: Option<String>,
     /// So a voice is warmed once per engine start.
     warm_for: Option<String>,
@@ -220,11 +221,7 @@ impl Default for ShellState {
             icon_cache: None,
             toasts: Vec::new(),
             audio_error: None,
-            data_dir: if cfg!(test) {
-                super::onboarding::data_dir()
-            } else {
-                crate::engine::default_data_dir().unwrap_or_else(std::env::temp_dir)
-            },
+            data_dir: super::onboarding::data_dir(),
             preparing: None,
             warm_for: None,
             warm_req: None,
@@ -245,6 +242,36 @@ pub fn clock_now(s: &AppState) -> f64 {
         Some(e) => e.elapsed().as_secs_f64().max(s.shell.now),
         None => s.shell.now,
     }
+}
+
+/// The files the system opens as files; the first that it does not is said, and those are left out.
+pub fn openable(s: &mut AppState, files: Vec<PathBuf>) -> Vec<FullPath> {
+    if s.shell.scripted() {
+        return files.into_iter().filter_map(|file| FullPath::given(file).ok()).collect();
+    }
+    let mut kept = Vec::with_capacity(files.len());
+    let mut said = false;
+    for file in files {
+        match FullPath::input_file(file) {
+            Ok(file) => kept.push(file),
+            Err(refused) if !said => {
+                said = true;
+                toast(s, Tone::Warning, super::errors::logged(&super::errors::cannot_open(&refused), refused));
+            }
+            Err(refused) => eprintln!("mimvox: {refused}"),
+        }
+    }
+    kept
+}
+
+/// A path the app got from elsewhere, as the system takes it; one it does not take is said as a file that cannot be
+/// opened.
+pub fn checked(s: &mut AppState, path: &std::path::Path) -> Option<FullPath> {
+    FullPath::full(path)
+        .map_err(|refused| {
+            toast(s, Tone::Warning, super::errors::logged(&super::errors::cannot_open(&refused), refused));
+        })
+        .ok()
 }
 
 pub fn toast(s: &mut AppState, tone: Tone, text: impl Into<String>) {
@@ -358,8 +385,11 @@ pub fn restart_engine(s: &mut AppState) {
     let cfg = match guard(EngineConfig::discover) {
         Ok(Ok(cfg)) => cfg,
         Ok(Err(e)) => {
-            let reason = super::errors::logged(&t("engine.part_missing"), e);
-            s.shell.engine = EngineStatus::Unavailable { reason };
+            let sentence = match e.downcast_ref::<crate::engine::BadPath>().filter(|bad| bad.remembered) {
+                Some(bad) => super::onboarding::remembered_sentence(bad),
+                None => t("engine.part_missing"),
+            };
+            s.shell.engine = EngineStatus::Unavailable { reason: super::errors::logged(&sentence, e) };
             return;
         }
         Err(_) => {
@@ -368,7 +398,7 @@ pub fn restart_engine(s: &mut AppState) {
         }
     };
     s.shell.data_dir = cfg.data_dir.clone();
-    s.record.data_dir = cfg.data_dir.clone();
+    s.record.data_dir = Some(cfg.data_dir.clone());
     let sink = super::api::engine_sink(s);
     match guard(|| EngineClient::spawn(&cfg, sink)) {
         Ok(Ok(c)) => super::api::attach(s, c),
@@ -379,6 +409,27 @@ pub fn restart_engine(s: &mut AppState) {
         }
         Err(_) => s.shell.engine = EngineStatus::Unavailable { reason: t("engine.no_client") },
     }
+}
+
+/// The app goes on in the same window as a start with the data folder as it is now: its settings, its screen and
+/// the engine, which `settle` starts.
+pub fn start_again(s: &mut AppState) {
+    i18n::use_saved();
+    let old = std::mem::take(s);
+    s.player = old.player;
+    s.update = old.update;
+    // The API's host keeps the hub it was started with.
+    s.api.hub = old.api.hub;
+    let (shell, kept) = (&mut s.shell, old.shell);
+    shell.now = kept.now;
+    shell.epoch = kept.epoch;
+    shell.clock_due = kept.clock_due;
+    shell.icon = kept.icon;
+    shell.flags = kept.flags;
+    shell.icon_cache = kept.icon_cache;
+    shell.toasts = kept.toasts;
+    shell.next_toast = kept.next_toast;
+    shell.audio_error = kept.audio_error;
 }
 
 /// After sleep or a device change the old stream stays open but never asks for sound: reopen the default device.
@@ -602,6 +653,12 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
             }
         }
         EngineMsg::Event(ev) if ev.event == "train.done" => reset_warm(s),
+        // Sent instead of `ready` when the data folder cannot be used; the engine then exits.
+        EngineMsg::Event(ev) if ev.event == "failed" && ev.job.is_none() => {
+            let reason = ev.data.get("reason").and_then(Value::as_str).unwrap_or("");
+            eprintln!("mimvox: the engine cannot use the data folder ({reason})");
+            s.shell.engine = EngineStatus::Stopped { code: Some(1), detail: Said::key("paths.bad_remembered") };
+        }
         EngineMsg::Exited { code, stderr_tail } => {
             s.engine = None;
             reset_warm(s);
@@ -610,7 +667,11 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
                 "mimvox: the engine stopped ({code:?}): {}",
                 tail.into_iter().rev().collect::<Vec<_>>().join(" | ")
             );
-            s.shell.engine = EngineStatus::Stopped { code: *code, detail: Said::default() };
+            let detail = match &s.shell.engine {
+                EngineStatus::Stopped { detail, .. } => detail.clone(),
+                _ => Said::default(),
+            };
+            s.shell.engine = EngineStatus::Stopped { code: *code, detail };
             toast(s, Tone::Danger, t("engine.stopped_title"));
         }
         _ => {}
@@ -902,7 +963,7 @@ fn header(s: &AppState, p: Palette, insets: ChromeInsets, fit: HeaderFit) -> El 
         .center_y()
         .window_drag()
         .child(language_pill(s, p))
-        .child(engine_pill(s, p, fit.tight))
+        .children((!super::onboarding::folder_missing(s)).then(|| engine_pill(s, p, fit.tight)))
         .children((s.screen != Screen::Onboarding).then(|| voice_pill(s, p)));
     col()
         .key("header")
@@ -1546,4 +1607,22 @@ fn engine_banner(s: &AppState, p: Palette) -> Option<El> {
             Button::new("Retry").small().icon(&icons::REFRESH).key("banner-retry").on_press(restart_engine).build(p),
         );
     Some(el().w_full().px(16.0).child(glass_card(p).w_full().child(row_)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_engine_that_cannot_use_the_data_folder_says_why_after_it_exits() {
+        let mut s = AppState::default();
+        let data = json!({ "reason": "path.denied", "message": "Mimvox cannot use its data folder." });
+        on_engine(
+            &mut s,
+            &EngineMsg::Event(crate::engine::protocol::Event { event: "failed".into(), job: None, data }),
+        );
+        on_engine(&mut s, &EngineMsg::Exited { code: Some(1), stderr_tail: String::new() });
+        let detail = Said::key("paths.bad_remembered");
+        assert_eq!(s.shell.engine, EngineStatus::Stopped { code: Some(1), detail });
+    }
 }

@@ -3,10 +3,14 @@ plain ``def`` handlers run on the IO pool. Only ``server.py`` may write to stdou
 
 from __future__ import annotations
 
+import errno
 import inspect
 import logging
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterator
 from typing import Any, Protocol
+
+from . import pathcheck
+from .i18n import t
 
 Handler = Callable[["Context", dict[str, Any]], dict[str, Any] | Awaitable[dict[str, Any]]]
 _METHODS: dict[str, Handler] = {}
@@ -45,20 +49,47 @@ def failure(exc: BaseException, message: str) -> dict[str, str]:
     if short is not None:
         log.warning("%s: %s", message, exc)
         return short
+    refused = system_error(exc)
+    if refused is not None:
+        log.warning("%s: %s", message, refused.detail)
+        return refused.payload()
     log.error("%s", message, exc_info=exc)
     return {"code": "internal", "message": message, "detail": f"{type(exc).__name__}: {exc}"}
 
 
-def _out_of_memory(exc: BaseException) -> dict[str, str] | None:
-    """A worker's out-of-memory sentence anywhere in the chain of causes."""
+def _causes(exc: BaseException) -> Iterator[BaseException]:
     seen: set[int] = set()
     e: BaseException | None = exc
     while e is not None and id(e) not in seen:
         seen.add(id(e))
+        yield e
+        e = e.__cause__ or e.__context__
+
+
+def _out_of_memory(exc: BaseException) -> dict[str, str] | None:
+    """A worker's out-of-memory sentence anywhere in the chain of causes."""
+    for e in _causes(exc):
         code, text = getattr(e, "code", None), getattr(e, "message", None)
         if code in ("no_memory", "no_vram") and isinstance(text, str):
             return {"code": "no_memory", "message": text}
-        e = e.__cause__ or e.__context__
+    return None
+
+
+def system_error(exc: BaseException) -> EngineError | None:
+    """A full disk, a file or folder the system refused (locked, read-only, no permission), or a path a check refused,
+    anywhere in the chain of causes, as its sentence."""
+    for e in _causes(exc):
+        if isinstance(e, pathcheck.Refused) and e.key != pathcheck.MISSING:
+            return EngineError("bad_request", pathcheck.said(e.key, t), str(e), reason=e.key)
+        if getattr(e, "code", None) == "disk_full":
+            return EngineError("internal", t("path.disk_full"), str(e))
+        if not isinstance(e, OSError):
+            continue
+        detail = f"{type(e).__name__}: {e}"
+        if e.errno == errno.ENOSPC:
+            return EngineError("internal", t("path.disk_full"), detail)
+        if e.filename is not None and (isinstance(e, PermissionError) or e.errno == errno.EROFS):
+            return EngineError("bad_request", t("path.denied"), detail, reason=pathcheck.DENIED)
     return None
 
 

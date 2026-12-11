@@ -9,6 +9,7 @@ use super::shell::{self, EngineStatus, VoiceInfo};
 use super::theme::{Palette, motion, radius, ty};
 use super::voices::kit;
 use crate::engine::EngineMsg;
+use crate::engine::path::FullPath;
 use crate::engine::protocol::{
     self, BookCast, BookCastProgress, BookChapterDone, BookChapterIn, BookChapterRow, BookDone, BookParams,
     BookProgress, BookStarted, BookSummary, CastMode, CastVoices, TextImport,
@@ -302,20 +303,20 @@ pub fn choose_file(s: &mut AppState, book: bool) {
             .pick_file();
         crate::ui::events::post(move |s| {
             s.book.picking = false;
-            if let Some(path) = choice {
+            if let Some(path) = choice.and_then(|path| shell::openable(s, vec![path]).pop()) {
                 import(s, path, purpose);
             }
         });
     });
 }
 
-pub fn drop_file(s: &mut AppState, path: PathBuf) {
+pub fn drop_file(s: &mut AppState, path: FullPath) {
     let purpose = if s.screen == Screen::Speak && s.book.shown { Purpose::Book } else { Purpose::Auto };
     shell::set_screen(s, Screen::Speak);
     import(s, path, purpose);
 }
 
-fn import(s: &mut AppState, path: PathBuf, purpose: Purpose) {
+fn import(s: &mut AppState, path: FullPath, purpose: Purpose) {
     if !shell::engine_ready(s) {
         shell::toast(s, Tone::Warning, t("book.wait_engine_open"));
         return;
@@ -1000,7 +1001,8 @@ fn role_audio(s: &AppState, role: Role) -> Option<PathBuf> {
     let v = role_voice(s, role)?;
     let lang = book_language(s);
     let file = if v.references.contains(&lang) { format!("reference_{lang}.wav") } else { "reference.wav".into() };
-    Some(super::onboarding::data_dir().join("voices").join(&v.id).join(file))
+    let voices = super::onboarding::data_dir().join("voices");
+    voices.child(&v.id).and_then(|voice| voice.child(file)).ok().map(|path| path.to_path_buf())
 }
 
 fn take_playing(s: &AppState, path: &Path) -> bool {
@@ -1296,7 +1298,9 @@ fn send_settings(s: &mut AppState) {
 
 /// A chapter of the draft's book is read and its file is there.
 fn has_files(s: &AppState) -> bool {
-    linked(s).is_some_and(|b| b.chapter_list.iter().any(|c| c.path.as_ref().is_some_and(|p| p.is_file())))
+    linked(s).is_some_and(|b| {
+        b.chapter_list.iter().any(|c| c.path.as_ref().is_some_and(|p| FullPath::full(p).is_ok_and(|p| p.is_file())))
+    })
 }
 
 /// While the draft's book is read, its chapters and voices stay as they are: Pause unlocks them.
@@ -1479,24 +1483,28 @@ fn picked_line(d: &Draft) -> String {
     tn("book.entry_picked", d.chapters.len() as u64, &[("picked", &picked)])
 }
 
-fn slot_dir() -> PathBuf {
-    super::onboarding::data_dir().join("book-drafts")
+fn slot_dir() -> Option<FullPath> {
+    super::onboarding::data_dir_in_use().map(|dir| dir.join("book-drafts"))
 }
 
 /// Where the draft of a file is kept while another book is open.
-fn slot_path(path: &Path) -> PathBuf {
-    slot_dir().join(format!("{:016x}.json", text_key(&path.to_string_lossy())))
+fn slot_path(path: &Path) -> Option<FullPath> {
+    slot_dir()?.child(format!("{:016x}.json", text_key(&path.to_string_lossy()))).ok()
 }
 
 fn save_drafts_index(drafts: &[(PathBuf, String)]) {
-    let _ = std::fs::create_dir_all(slot_dir());
+    let Some(dir) = slot_dir() else { return };
+    let _ = dir.create_dir_all();
     if let Ok(b) = serde_json::to_vec(drafts) {
-        let _ = std::fs::write(slot_dir().join("index.json"), b);
+        let _ = dir.join("index.json").write(b);
     }
 }
 
 fn load_drafts_index() -> Vec<(PathBuf, String)> {
-    std::fs::read(slot_dir().join("index.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+    slot_dir()
+        .and_then(|dir| dir.join("index.json").read().ok())
+        .and_then(|b| serde_json::from_slice(&b).ok())
+        .unwrap_or_default()
 }
 
 #[cfg(test)]
@@ -1520,15 +1528,17 @@ fn stash_current(s: &mut AppState) {
         return;
     }
     let saved = Saved { draft: d.clone(), cast: saved_now(s), shown: true };
-    if let Ok(b) = serde_json::to_vec(&saved) {
-        let _ = std::fs::create_dir_all(slot_dir());
-        let _ = std::fs::write(slot_path(&d.file.path), b);
+    if let (Ok(b), Some(dir)) = (serde_json::to_vec(&saved), slot_dir()) {
+        let _ = dir.create_dir_all();
+        if let Some(slot) = slot_path(&d.file.path) {
+            let _ = slot.write(b);
+        }
     }
     save_drafts_index(&s.book.drafts);
 }
 
 fn read_slot(path: &Path) -> Option<Saved> {
-    std::fs::read(slot_path(path)).ok().and_then(|b| serde_json::from_slice::<Saved>(&b).ok())
+    slot_path(path)?.read().ok().and_then(|b| serde_json::from_slice::<Saved>(&b).ok())
 }
 
 /// Opens a book of the list in the workspace: its kept draft, else its file read again.
@@ -1557,11 +1567,11 @@ fn open_entry(s: &mut AppState, path: Option<PathBuf>, book: Option<String>) {
         link_book(s);
         return;
     }
-    if !path.is_file() {
+    let Some(file) = FullPath::full(&path).ok().filter(|file| file.is_file()) else {
         shell::toast(s, Tone::Warning, tf("book.file_moved", &[("file", &path.display())]));
         return;
-    }
-    import(s, path, Purpose::Book);
+    };
+    import(s, file, Purpose::Book);
 }
 
 /// Takes a book off the list: its draft, and the engine's record of it (the audio files stay).
@@ -1572,7 +1582,9 @@ fn remove_entry(s: &mut AppState, path: Option<PathBuf>, book: Option<String>) {
     if let Some(path) = path {
         s.book.drafts.retain(|(p, _)| *p != path);
         if !s.shell.scripted() {
-            let _ = std::fs::remove_file(slot_path(&path));
+            if let Some(slot) = slot_path(&path) {
+                let _ = slot.remove_file();
+            }
             save_drafts_index(&s.book.drafts);
         }
         if s.book.draft.as_ref().is_some_and(|d| d.file.path == path) {
@@ -1606,7 +1618,8 @@ fn close(s: &mut AppState) {
 
 fn open_folder(s: &mut AppState) {
     let Some(folder) = s.book.project.as_ref().and_then(|p| p.folder.clone()) else { return };
-    let target = if folder.is_dir() { folder } else { folder.parent().map(Path::to_path_buf).unwrap_or(folder) };
+    let Some(folder) = shell::checked(s, &folder) else { return };
+    let target = if folder.is_dir() { folder.clone() } else { folder.parent().unwrap_or_else(|| folder.clone()) };
     if let Err(e) = super::speak::open_file(&target) {
         shell::toast(s, Tone::Danger, e);
     }
@@ -2163,8 +2176,8 @@ fn saved_fingerprint(s: &AppState) -> Option<u64> {
     Some(h.finish())
 }
 
-fn draft_path() -> std::path::PathBuf {
-    super::onboarding::data_dir().join("book-draft.json")
+fn draft_path() -> Option<FullPath> {
+    super::onboarding::data_dir_in_use().map(|dir| dir.join("book-draft.json"))
 }
 
 fn fingerprint(d: &Draft) -> u64 {
@@ -2183,7 +2196,8 @@ fn keep_draft(s: &mut AppState) -> bool {
         s.book.draft_restored = true;
         s.book.drafts = load_drafts_index();
         if s.book.draft.is_none() {
-            let restored = std::fs::read(draft_path()).ok().and_then(|b| serde_json::from_slice::<Saved>(&b).ok());
+            let restored =
+                draft_path().and_then(|path| path.read().ok()).and_then(|b| serde_json::from_slice::<Saved>(&b).ok());
             if let Some(saved) = restored {
                 if saved.cast.file.as_deref() == Some(saved.draft.file.path.as_path()) {
                     restore_cast(&mut s.book.cast, saved.cast);
@@ -2203,17 +2217,17 @@ fn keep_draft(s: &mut AppState) -> bool {
     s.book.draft_saved = now;
     let saved = s.book.draft.clone().map(|draft| Saved { draft, cast: saved_now(s), shown: s.book.shown });
     std::thread::spawn(move || {
-        let path = draft_path();
+        let Some(path) = draft_path() else { return };
         match saved {
             Some(d) => {
                 let tmp = path.with_extension("json.tmp");
-                let ok = serde_json::to_vec(&d).ok().is_some_and(|b| std::fs::write(&tmp, b).is_ok());
+                let ok = serde_json::to_vec(&d).ok().is_some_and(|b| tmp.write(b).is_ok());
                 if ok {
-                    let _ = std::fs::rename(&tmp, &path);
+                    let _ = tmp.rename(&path);
                 }
             }
             None => {
-                let _ = std::fs::remove_file(&path);
+                let _ = path.remove_file();
             }
         }
     });

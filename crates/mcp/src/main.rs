@@ -10,6 +10,7 @@ use std::sync::Arc;
 use anyhow::{Context, anyhow};
 use clap::Parser;
 use mimvox_api::token;
+use mimvox_engine_client::path::FullPath;
 use rmcp::ServiceExt;
 use rmcp::transport::streamable_http_server::session::local::LocalSessionManager;
 use rmcp::transport::streamable_http_server::{StreamableHttpServerConfig, StreamableHttpService};
@@ -67,7 +68,10 @@ fn api_token(cli: &Cli) -> anyhow::Result<(Option<String>, String)> {
         return Ok((Some(t), format!(", token from {}", token::TOKEN_ENV)));
     }
     if let Some(path) = &cli.token_file {
-        let text = std::fs::read_to_string(path).with_context(|| format!("cannot read {}", path.display()))?;
+        let text = FullPath::given(path)
+            .map_err(anyhow::Error::from)
+            .and_then(|p| Ok(p.read_to_string()?))
+            .with_context(|| format!("cannot read {}", path.display()))?;
         let t = text.trim();
         if t.is_empty() {
             return Err(anyhow!("{} is empty", path.display()));
@@ -78,9 +82,9 @@ fn api_token(cli: &Cli) -> anyhow::Result<(Option<String>, String)> {
         let h = h.trim_start_matches('[').trim_end_matches(']');
         h.eq_ignore_ascii_case("localhost") || h.parse::<std::net::IpAddr>().is_ok_and(|ip| ip.is_loopback())
     });
-    if loopback && let Some(data) = mimvox_engine_client::default_data_dir() {
+    if loopback && let Some(data) = mimvox_engine_client::default_data_dir()? {
         let path = token::token_path(&data);
-        if let Ok(text) = std::fs::read_to_string(&path)
+        if let Ok(text) = path.read_to_string()
             && !text.trim().is_empty()
         {
             return Ok((Some(text.trim().to_string()), format!(", token from {}", path.display())));

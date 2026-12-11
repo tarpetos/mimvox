@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import contextlib
+import errno
 import json
 import logging
 import os
@@ -17,7 +18,7 @@ import numpy as np
 import soundfile as sf
 
 from . import audio_util as au
-from . import config
+from . import config, pathcheck
 from .i18n import t
 from .registry import EngineError, method
 
@@ -107,20 +108,20 @@ def configure(runtime: dict[str, Any]) -> None:
 
 def _find(name: str) -> Path | None:
     env = os.environ.get("MIMVOX_FFMPEG")
-    if env:  # a folder, or the ffmpeg file itself (its siblings are used)
+    if env:  # a folder, or the ffmpeg file itself (its siblings are used); nothing else is looked at
         given = Path(env)
-        folder = given if given.is_dir() else given.parent
-        cand = folder / (name + _EXE)
-        if cand.is_file():
-            return cand
+        with contextlib.suppress(pathcheck.Refused):
+            cand = pathcheck.existing_folder(given if given.is_dir() else given.parent) / (name + _EXE)
+            if cand.is_file():
+                return cand
+        return None
     # Applio's own copies (Windows), then the portable build setup puts in <runtime>/ffmpeg when the system has none
     applio = config.applio_dir(_runtime) if _runtime else None
     root = config.runtime_root(_runtime) if _runtime else None
     for folder in (applio, root / "ffmpeg" if root else None):
         if folder and (cand := folder / (name + _EXE)).is_file():
             return cand
-    found = shutil.which(name)
-    return Path(found) if found else None
+    return pathcheck.program(name)
 
 
 def ffmpeg_path() -> Path | None:
@@ -141,9 +142,11 @@ def add_to_path() -> None:
     """Put the ffmpeg folder first on PATH of this process (libraries that shell out to ``ffmpeg`` then find it)."""
     exe = ffmpeg_path()
     if exe:
-        folder = str(exe.absolute().parent)
-        if folder not in os.environ.get("PATH", "").split(os.pathsep):
-            os.environ["PATH"] = folder + os.pathsep + os.environ.get("PATH", "")
+        folder = exe.absolute().parent
+        try:
+            os.environ["PATH"] = pathcheck.env_list([folder], os.environ.get("PATH"))
+        except pathcheck.Refused as refused:
+            log.error("ffmpeg's folder cannot go on PATH; it is run by its full path only: %s", refused)
 
 
 def require_ffmpeg() -> Path:
@@ -163,6 +166,7 @@ def _run(
 ) -> subprocess.CompletedProcess[bytes]:
     """``data`` is fed to stdin, otherwise stdin is closed."""
     stdin: dict[str, Any] = {"stdin": subprocess.DEVNULL} if data is None else {"input": data}
+    cmd = config.arguments(cmd)
     try:
         return subprocess.run(cmd, capture_output=True, timeout=timeout, creationflags=_FLAGS, check=False, **stdin)
     except subprocess.TimeoutExpired as exc:
@@ -176,18 +180,19 @@ def _tail(err: bytes) -> str:
     return lines[-1] if lines else "unknown error"
 
 
+def no_room(err: bytes, path: Path) -> None:
+    """A full disk, which ffmpeg tells only in its messages."""
+    if b"No space left on device" in err:
+        raise OSError(errno.ENOSPC, os.strerror(errno.ENOSPC), str(path))
+
+
 def _no_audio(err: bytes) -> bool:
     text = err.decode("utf-8", errors="replace")
     return "matches no streams" in text or "does not contain any stream" in text
 
 
 def _check_file(path: Any) -> Path:
-    if not isinstance(path, (str, Path)) or path == "":
-        raise EngineError("bad_request", "'path' must be a file path")
-    path = Path(path).absolute()
-    if not path.is_file():
-        raise EngineError("not_found", t("media.file_gone"), f"file not found: {path}")
-    return path
+    return config.input_file(path, "path", t("media.file_gone"))
 
 
 def probe(path: str | Path) -> dict[str, Any]:
@@ -660,12 +665,8 @@ def export(
     elif not isinstance(dest, (str, Path)):
         raise EngineError("bad_request", "'dest' must be an absolute file path")
     else:
-        dest = Path(dest)
-        if not dest.is_absolute():
-            raise EngineError("bad_request", "'dest' must be an absolute file path")
-        if dest.is_dir():
-            raise EngineError("bad_request", "'dest' must be a file path, not a folder")
-    if dest.resolve() == path.resolve():
+        dest = config.output_file(dest, "dest")
+    if pathcheck.same(dest, path):
         raise EngineError("bad_request", "'dest' must differ from the source file")
     dest.parent.mkdir(parents=True, exist_ok=True)
     if ai_generated is None:
@@ -729,6 +730,7 @@ def _encode_ffmpeg(src: Path, dst: Path, fmt: str, spec: dict[str, Any], quality
     res = _run(cmd)
     if res.returncode != 0 or not dst.is_file():
         msg = _tail(res.stderr)
+        no_room(res.stderr, dst)
         if _no_audio(res.stderr):
             raise EngineError("bad_request", t("media.no_audio_track"))
         raise EngineError("bad_request", t("media.save_failed", format=fmt.upper()), msg)
@@ -742,10 +744,14 @@ def _encode_soundfile(src: Path, dst: Path, fmt: str, ai_generated: bool) -> Non
         )
     data, sr = sf.read(src, dtype="float32", always_2d=True)
     sub = {"wav": "PCM_16", "flac": "PCM_16", "aiff": "PCM_16"}.get(fmt)
-    with sf.SoundFile(dst, "w", sr, data.shape[1], sub, format=kinds[fmt]) as out:
-        if ai_generated:
-            out.comment = au.AI_TAG
-        out.write(data)
+    try:
+        with sf.SoundFile(dst, "w", sr, data.shape[1], sub, format=kinds[fmt]) as out:
+            if ai_generated:
+                out.comment = au.AI_TAG
+            out.write(data)
+    except sf.LibsndfileError as exc:
+        au.no_room(dst, data.size * 2, exc)
+        raise
 
 
 @method("audio.export")
@@ -818,10 +824,8 @@ def save_result(
 
 
 def _inside(path: str | Path, folder: str | Path) -> bool:
-    """``path`` (already resolved) lies inside ``folder`` (resolved here), not ``folder`` itself."""
-    root = Path(folder).resolve()
-    p = Path(path)
-    return p != root and p.is_relative_to(root)
+    """``path`` lies inside ``folder``, by the system's identity of the folders, and is not ``folder`` itself."""
+    return pathcheck.within(path, folder) and not pathcheck.same(path, folder)
 
 
 def delete_outputs(data: config.DataDir, paths: list[Any]) -> dict[str, Any]:
@@ -832,7 +836,7 @@ def delete_outputs(data: config.DataDir, paths: list[Any]) -> dict[str, Any]:
     for p in paths:
         if not isinstance(p, str) or not p or not Path(p).is_absolute():
             raise EngineError("bad_request", "'path' must be an absolute file path")
-        real = Path(p).resolve()
+        real = pathcheck.full(p)
         if not any(_inside(real, d) for d in allowed):
             raise EngineError("bad_request", t("media.only_results"), f"not a result: {real}")
         if real.is_dir():
@@ -845,8 +849,8 @@ def delete_outputs(data: config.DataDir, paths: list[Any]) -> dict[str, Any]:
             try:
                 for sib in real.parent.iterdir():
                     same = sib.stem == stem or sib.name == stem + ".result.json"
-                    if same and sib.is_file() and _inside(sib.resolve(), data.outputs):
-                        checked.append(sib.resolve())
+                    if same and sib.is_file() and _inside(sib, data.outputs):
+                        checked.append(pathcheck.full(sib))
             except OSError:
                 pass
     deleted: list[Path] = []

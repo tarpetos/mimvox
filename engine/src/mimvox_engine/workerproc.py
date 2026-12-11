@@ -50,6 +50,8 @@ class WorkerError(Exception):
         """Keeps the worker's own sentence where a person can act on it (memory, an unusable clip or text)."""
         if self.code in ("no_memory", "no_vram"):
             return EngineError("no_memory", self.message)  # the protocol has one code for both
+        if self.code == "disk_full":
+            return EngineError("internal", self.message, self.english)
         if self.code == "bad_request":
             return EngineError(self.code, self.message)
         return EngineError("not_found" if self.code == "not_found" else "internal", message, self.message)
@@ -60,6 +62,7 @@ def worker_sentence(reason: str | None) -> str | None:
         "no_vram": t("worker.no_vram"),
         "no_ram": t("worker.no_ram"),
         "no_commit": t("worker.no_commit"),
+        "disk_full": t("path.disk_full"),
         "native_accent_missing": t("worker.native_accent_missing"),
         "too_short_to_convert": t("worker.too_short_to_convert"),
         "description_unclear": t("worker.description_unclear"),

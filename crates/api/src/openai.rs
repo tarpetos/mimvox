@@ -1,4 +1,4 @@
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::time::Duration;
 
 use axum::Json;
@@ -6,6 +6,7 @@ use axum::extract::State;
 use axum::extract::rejection::JsonRejection;
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
+use mimvox_engine_client::path::FullPath;
 use mimvox_engine_client::protocol::EngineError;
 use rubato::audioadapter_buffers::direct::InterleavedSlice;
 use rubato::{Fft, FixedSync, Resampler};
@@ -223,7 +224,7 @@ async fn run_job(
     hub: Hub,
     params: Value,
     format: &str,
-    adts: Option<PathBuf>,
+    adts: Option<FullPath>,
     _turn: OwnedMutexGuard<()>,
     mut tx: oneshot::Sender<JobResult>,
 ) {
@@ -277,13 +278,17 @@ async fn run_job(
         Ok(done) => {
             let path = done["path"].as_str().unwrap_or_default().to_string();
             let mut saved = done["format"].as_str().unwrap_or(format).to_string();
-            let audio = match (gave_up, adts) {
-                (Some(e), _) => Err(e),
-                (None, Some(ffmpeg)) if saved == "m4a" => {
+            let file = FullPath::full(&path).map_err(ApiError::internal);
+            let audio = match (gave_up, adts, file) {
+                (Some(e), _, _) | (None, _, Err(e)) => Err(e),
+                (None, Some(ffmpeg), Ok(file)) if saved == "m4a" => {
                     saved = "aac".into();
-                    crate::ffmpeg::mp4_to_adts(&ffmpeg, Path::new(&path)).await
+                    crate::ffmpeg::mp4_to_adts(&ffmpeg, &file).await
                 }
-                (None, _) => tokio::fs::read(&path).await.map_err(ApiError::internal),
+                (None, _, Ok(file)) => match tokio::task::spawn_blocking(move || file.read()).await {
+                    Ok(read) => read.map_err(ApiError::internal),
+                    Err(e) => Err(ApiError::internal(e)),
+                },
             };
             let mut delete = json!({ "path": path });
             if let Some(play) = done["path_play"].as_str().filter(|p| *p != path) {

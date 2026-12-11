@@ -18,7 +18,7 @@ from typing import Any
 
 import numpy as np
 
-from . import aio, book, config, media, results
+from . import aio, book, config, media, pathcheck, results
 from .i18n import t, tn
 from .redub import langs, subtitles, video
 from .registry import Context, EngineError, failure, method
@@ -170,9 +170,7 @@ def parse_images(value: Any, from_zero: bool = True) -> tuple[list[Path], list[f
         for k, (a, b) in enumerate(itertools.pairwise(given), 2):
             if b <= a:
                 raise EngineError("bad_request", f"image {k} must start after image {k - 1}")
-    for p in paths:
-        if not p.is_file():
-            raise EngineError("not_found", t("video.picture_gone"), f"image not found: {p}")
+    paths = [config.input_file(p, "image", t("video.picture_gone")) for p in paths]
     return paths, (given or None)
 
 
@@ -608,9 +606,7 @@ def _segments_file(value: Any, where: str) -> list[subtitles.Line]:
     """A book's segment file or a result sidecar: its ``segments``."""
     if not isinstance(value, str):
         raise EngineError("bad_request", f"{where}'segments_path' must be a file path")
-    path = Path(value)
-    if not path.is_file():
-        raise EngineError("not_found", t("video.file_gone"), f"file not found: {path}")
+    path = config.input_file(value, f"{where}segments_path", t("video.file_gone"))
     side = _read_side(path)
     if not isinstance(side.get("segments"), list):
         raise EngineError("bad_request", f"{where}{path.name} has no 'segments' list")
@@ -646,9 +642,7 @@ def parse_parts(value: Any) -> list[Part]:
         elif not isinstance(image, str):
             raise EngineError("bad_request", f"part {k}: 'image' must be a file path")
         else:
-            image = Path(image)
-            if not image.is_file():
-                raise EngineError("not_found", t("video.picture_gone"), f"image not found: {image}")
+            image = config.input_file(image, f"part {k}: image", t("video.picture_gone"))
         items.append((path, image, *given_lines(item, f"part {k}: ")))
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
         infos = list(pool.map(media.probe, [p for p, *_ in items]))
@@ -671,12 +665,9 @@ def _dest(params: dict[str, Any], fmt: str) -> Path:
     dest = params.get("dest")
     if not isinstance(dest, str) or not Path(dest).is_absolute():
         raise EngineError("bad_request", "'dest' must be an absolute file path")
-    out = Path(dest)
-    if out.suffix.lower() != f".{fmt}":
+    if Path(dest).suffix.lower() != f".{fmt}":
         raise EngineError("bad_request", f"'dest' must end in .{fmt}")
-    if out.is_dir():
-        raise EngineError("bad_request", "'dest' must be a file path, not a folder")
-    return out
+    return config.output_file(dest, "dest")
 
 
 def _sidecar(params: dict[str, Any]) -> Path | None:
@@ -685,9 +676,7 @@ def _sidecar(params: dict[str, Any]) -> Path | None:
         return None
     if not isinstance(side, str):
         raise EngineError("bad_request", "'sidecar' must be a file path")
-    if not Path(side).is_file():
-        raise EngineError("not_found", t("video.file_gone"), f"file not found: {side}")
-    return Path(side)
+    return config.input_file(side, "sidecar", t("video.file_gone"))
 
 
 def request(params: dict[str, Any]) -> Request:
@@ -713,7 +702,7 @@ def request(params: dict[str, Any]) -> Request:
     images, starts = parse_images(params.get("images"), from_zero=joined is None)
     if path is None:
         parts = parse_parts(joined)
-        if any(out.resolve() == p.path.resolve() for p in parts):
+        if any(pathcheck.same(out, p.path) for p in parts):
             raise EngineError("bad_request", "'dest' must differ from the source files")
         media.require_ffmpeg()
         if fmt not in containers(media._ffmpeg_lists()[2]):
@@ -735,7 +724,7 @@ def request(params: dict[str, Any]) -> Request:
             transitions(params),
             any(media.is_ai_generated(p.path) for p in parts),
         )
-    if out.resolve() == path.resolve():
+    if pathcheck.same(out, path):
         raise EngineError("bad_request", "'dest' must differ from the source file")
     lines, source = given_lines(params)
     sidecar = _sidecar(params)
@@ -815,7 +804,7 @@ def _keep(part: Path, dest: Path) -> bool:
 def _clean(part: Path, work: Path) -> None:
     with contextlib.suppress(OSError):
         part.unlink(missing_ok=True)
-    shutil.rmtree(work, ignore_errors=True)
+    pathcheck.remove_tree(work, ignore_errors=True)
 
 
 async def _write(
@@ -833,6 +822,7 @@ async def _write(
         if code == 0 and await aio.run_io(_keep, part, dest):
             log.info("video %s encoded with %s", dest.name, picture[0])
             return
+        media.no_room(err, dest)
         if k + 1 < len(pictures):
             log.warning(
                 "%s could not encode %s (%s); trying %s", picture[0], dest.name, media._tail(err), pictures[k + 1][0]
@@ -869,10 +859,12 @@ async def _slideshow(req: Request, work: Path, part: Path, subs: Subs, ass: Path
         names[None] = "black.y4m"
         res = await aio.run_io(media._run, black_command(exe, work / names[None]), 120)
         if res.returncode != 0:
+            media.no_room(res.stderr, work)
             raise EngineError("internal", t("video.write_failed"), f"black picture: {media._tail(res.stderr)}")
     for k, img in enumerate(unique):
         res = await aio.run_io(media._run, composite_command(exe, img, work / names[img]), 300)
         if res.returncode != 0 or not (work / names[img]).is_file():
+            media.no_room(res.stderr, work)
             raise EngineError("bad_request", t("video.picture_unreadable", name=img.name), media._tail(res.stderr))
         progress("prepare", 30.0 + 70.0 * (k + 1) / len(unique))
     shown = [names[p] for p in req.images] or [names[None]]
@@ -916,6 +908,7 @@ async def _from_video(req: Request, part: Path, ass: Path | None, progress: Prog
         )
         if code == 0 and await aio.run_io(_keep, part, req.dest):
             return False
+        media.no_room(err, req.dest)
         log.warning("remux of %s to %s failed (%s); encoding it", req.path.name, req.fmt, media._tail(err))
     encoders = media._ffmpeg_lists()[2]
     pictures = await aio.run_io(pictures_for, req.fmt, encoders)
@@ -1048,8 +1041,12 @@ def save_subtitles(params: dict[str, Any]) -> dict[str, Any]:
         raise EngineError("bad_request", t("video.no_line_text_length"))
     dest.parent.mkdir(parents=True, exist_ok=True)
     part = dest.with_name(f"{dest.name}.part-{os.getpid()}")
-    part.write_text(subtitles.WRITERS[fmt](items), encoding="utf-8")
-    part.replace(dest)
+    try:
+        part.write_text(subtitles.WRITERS[fmt](items), encoding="utf-8")
+        part.replace(dest)
+    finally:
+        with contextlib.suppress(OSError):
+            part.unlink(missing_ok=True)
     return {"path": str(dest), "cues": len(items), "source": source, "size_bytes": dest.stat().st_size}
 
 

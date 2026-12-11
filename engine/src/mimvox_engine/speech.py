@@ -54,6 +54,8 @@ class SpeechError(Exception):
     def engine_error(self) -> EngineError:
         if self.code in ("no_memory", "no_vram"):
             return EngineError("no_memory", self.message)
+        if self.code == "disk_full":
+            return EngineError("internal", self.message)
         if self.code in ("model_missing", "bad_request"):
             return EngineError("not_ready" if self.code == "model_missing" else self.code, self.message)
         return EngineError("internal", t("speech.unprocessable"), self.message)

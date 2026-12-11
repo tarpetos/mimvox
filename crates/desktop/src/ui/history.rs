@@ -8,6 +8,7 @@ use super::speak::Take;
 use super::theme::Palette;
 use super::trash::Kind;
 use crate::engine::EngineMsg;
+use crate::engine::path::FullPath;
 use crate::engine::protocol::{self, OutputEntry, OutputsPage};
 use crate::i18n::{t, tf};
 use crate::state::AppState;
@@ -146,7 +147,7 @@ pub fn settle(s: &mut AppState) -> bool {
 }
 
 fn playable_now(play: &Path) -> bool {
-    play.extension().is_some_and(|e| e.eq_ignore_ascii_case("wav")) && play.is_file()
+    play.extension().is_some_and(|e| e.eq_ignore_ascii_case("wav")) && FullPath::full(play).is_ok_and(|p| p.is_file())
 }
 
 /// When the result has no WAV to play (playback WAVs are emptied at every engine start), asks the engine for one
@@ -155,15 +156,15 @@ pub fn fetch_play(s: &mut AppState, kind: Kind, id: u64, file: &Path, play: &Pat
     if playable_now(play) {
         return false;
     }
-    if !file.is_file() && !s.shell.scripted() {
+    let Some(file) = FullPath::full(file).ok().filter(|f| f.is_file() || s.shell.scripted()) else {
         drop_result(s, kind, id);
         shell::toast(s, Tone::Warning, t("history.file_deleted"));
         return true;
-    }
+    };
     if s.history.play.iter().any(|(_, k, i)| *k == kind && *i == id) {
         return true;
     }
-    let (m, p) = protocol::outputs_play(file);
+    let (m, p) = protocol::outputs_play(&file);
     match shell::request(s, m, p) {
         Some(req) => s.history.play.push((req, kind, id)),
         None => shell::toast(s, Tone::Danger, t("history.play_no_engine")),
@@ -269,7 +270,7 @@ pub fn apply(s: &mut AppState, kind: Kind, page: OutputsPage, older: bool) {
         Kind::Speak => {
             let mut list = std::mem::take(&mut s.speak.takes);
             if !older {
-                list.retain(|t| t.path.is_file() || s.shell.scripted());
+                list.retain(|t| FullPath::full(&t.path).is_ok_and(|p| p.is_file()) || s.shell.scripted());
             }
             for e in page.results {
                 if !list.iter().any(|t| same_file(&t.path, &e.path)) {
@@ -283,7 +284,7 @@ pub fn apply(s: &mut AppState, kind: Kind, page: OutputsPage, older: bool) {
         Kind::Redub => {
             let mut list = std::mem::take(&mut s.redub.history);
             if !older {
-                list.retain(|r| r.path.is_file() || s.shell.scripted());
+                list.retain(|r| FullPath::full(&r.path).is_ok_and(|p| p.is_file()) || s.shell.scripted());
             }
             for e in page.results {
                 if !list.iter().any(|r| same_file(&r.path, &e.path)) {

@@ -8,6 +8,33 @@
 * **Aktualizacje w folderze danych z `:` w ścieżce:** w systemach Linux i macOS aplikacja nie mogła zaktualizować
   instalacji, której folder danych ma `:` w ścieżce (np. `~/old:install`): instalator od razu się zatrzymywał, a
   aplikacja pokazywała tylko ogólny błąd. Teraz aplikacja aktualizuje taką instalację tak samo jak `setup.sh`.
+* **Ścieżki sprawdza system:** plik, folder lub nazwa pliku, których nie da się użyć (folder tam, gdzie potrzebny jest
+  plik, nazwa, którą Windows by zmienił, na przykład z kropką na końcu, ścieżka za długa dla Windows, folder, którego
+  nie ma), są teraz odrzucane zrozumiałym zdaniem zamiast błędu technicznego, awarii lub pliku zapisanego w innym
+  folderze.
+* **`MIMVOX_FFMPEG` i `MIMVOX_UV` są ścisłe:** gdy jedna z nich jest ustawiona i nie wskazuje żadnego ffmpeg lub uv,
+  Mimvox mówi o tym i się nie uruchamia, zamiast po cichu użyć innej kopii; pozostałe ustawienia folderów i plików
+  `MIMVOX_*` są sprawdzane tak samo.
+* **Uszkodzony zapis miejsca instalacji otwiera ekran startowy:** gdy `location.toml`, który zapisuje, gdzie
+  zainstalowano Mimvox, nie daje się odczytać lub wskazuje folder, którego nie da się użyć, aplikacja otwiera ekran
+  startowy z ostrzeżeniem, by ponownie wybrać miejsce instalacji, a instalacja się zatrzymuje, zamiast żeby obie brały
+  folder domyślny.
+* **Ścieżki docierają do innych programów bez zmian:** ffmpeg, uv, silnik i menedżer plików dostają ścieżkę, którą
+  czytają jako ten sam plik; Twoje własne wpisy `PATH` i `PYTHONPATH` pozostają bez zmian; przenoszenie danych, usuwanie
+  środowiska i odinstalowanie działają w folderach głębszych niż 260 znaków. Folder, którego nazwa zawiera `;` (Windows)
+  lub `:` (Linux, macOS), jest przy wyborze odrzucany jednym zdaniem, bo programy w nim nie zostałyby znalezione.
+* **Pełny dysk, zajęty plik lub zaginiony folder danych są jasno opisane:** gdy dysk się zapełni, inny program trzyma
+  plik, folder jest tylko do odczytu albo dysk folderu danych zniknie w trakcie pracy Mimvox, aplikacja mówi o tym
+  jasnym zdaniem zamiast „Coś poszło nie tak”, a przerwany wynik, eksport czy napisy nie zostają, jakby były gotowe.
+  Eksport do WAV na pełny dysk zachowuje plik, który już tam był, a gdy ustawień nie da się zapisać (pełny dysk, dysk
+  tylko do odczytu), aplikacja mówi o tym ostrzeżeniem, a poprzednie ustawienia zostają bez zmian.
+* **Zatrzymane przenoszenie danych można uruchomić ponownie:** przenoszenie folderu danych, które stanie przez pełny
+  dysk albo zostanie zatrzymane, kończy się po ponownym uruchomieniu i żaden plik środowiska nie zostaje ucięty;
+  usuwanie części na dysku tylko do odczytu kończy się komunikatem zamiast błędu technicznego.
+* **Głos, którego usuwanie się zatrzymało, zostaje na liście:** gdy inny program trzyma plik głosu, który usuwasz, głos
+  zostaje na liście, a aplikacja mówi dlaczego, dopóki nie da się go usunąć.
+* **Pliki wskazane przez silnik też są sprawdzane:** wynik lub inny plik z odpowiedzi silnika jest sprawdzany przez
+  system, zanim aplikacja go użyje, a taki, którego nie da się użyć, jest odrzucany ze zdaniem wyjaśnienia.
 
 ## 0.10.5
 

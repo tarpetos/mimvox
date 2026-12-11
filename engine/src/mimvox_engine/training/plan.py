@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-import shutil
 import subprocess
 import sys
 import wave
 from pathlib import Path
+
+from .. import pathcheck
 
 # The validated reference run: 300 epochs on 6.4 minutes of speech (about 7200 steps at batch 8).
 REF_MINUTES = 6.4
@@ -40,12 +41,9 @@ def dataset_parts(dataset_dir: Path) -> list[Path]:
 
 def free_vram_gb() -> tuple[float | None, float | None]:
     """(free, total) GiB of GPU 0 from nvidia-smi."""
-    exe = shutil.which("nvidia-smi")
+    exe = pathcheck.program("nvidia-smi")
     if exe is None and sys.platform != "win32":
-        for cand in ("/usr/lib/wsl/lib/nvidia-smi", "/usr/bin/nvidia-smi"):
-            if Path(cand).exists():
-                exe = cand
-                break
+        exe = pathcheck.program("/usr/lib/wsl/lib/nvidia-smi") or pathcheck.program("/usr/bin/nvidia-smi")
     if exe is None:
         return None, None
     try:

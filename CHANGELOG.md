@@ -8,6 +8,30 @@
 * **Updates in a data folder with `:` in its path:** on Linux and macOS the app could not update an install whose
   data folder has a `:` in its path (such as `~/old:install`): setup stopped at once and the app showed only a general
   failure. The app now updates such an install the way `setup.sh` does.
+* **Paths are checked with the system:** a file, folder or file name that cannot be used (a folder where a file is
+  expected, a name Windows would change, such as one ending in a dot, a path too long for Windows, a folder that is not
+  there) is now refused with a plain sentence, instead of a technical error, a crash or a file saved in another folder.
+* **`MIMVOX_FFMPEG` and `MIMVOX_UV` are strict:** when one is set and names no ffmpeg or uv, Mimvox says so and does not
+  start, instead of quietly using another copy; the other `MIMVOX_*` folder and file settings are checked the same way.
+* **A damaged install location note opens the start screen:** when `location.toml`, which notes where Mimvox is
+  installed, cannot be read or names a folder that cannot be used, the app opens the start screen with a warning to
+  choose the install location again, and setup stops, instead of both using the default folder.
+* **Paths reach other programs as they are:** ffmpeg, uv, the engine and the file manager get a path they read as the
+  same file; your own `PATH` and `PYTHONPATH` entries are kept unchanged; moving data, removing the runtime and
+  uninstalling work in folders deeper than 260 characters. A folder whose name has `;` (Windows) or `:` (Linux, macOS)
+  is refused with a sentence when you choose it, because programs in it could not be found.
+* **A full disk, a busy file or a lost data folder is said plainly:** when the disk fills up, another program holds a
+  file, a folder is read-only or the data folder's drive goes away while Mimvox works, it says so in a plain sentence
+  instead of "Something went wrong", and a result, an export or subtitles cut short are not left behind looking
+  finished. Export as WAV on a full disk keeps the file that was already there, and settings that cannot be saved (a
+  full disk, a read-only drive) are told in a warning while the old settings stay as they were.
+* **A stopped data move can be run again:** a move of the data folder that stops, on a full disk or because it was
+  stopped, finishes when you run it again, with no file of the runtime left cut short; removing a part on a read-only
+  drive ends with a message instead of a technical error.
+* **A voice whose delete was stopped stays listed:** when another program holds a file of a voice you delete, the voice
+  stays in the list and the app says why, until it can be deleted.
+* **Files the engine names are checked too:** a result or another file the engine answers with is checked with the
+  system before the app uses it, and one that cannot be used is refused with a sentence.
 
 ## 0.10.5
 

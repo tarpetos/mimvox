@@ -1,9 +1,8 @@
-use std::path::PathBuf;
-
 use rune::{El, col, el, row, text};
 use serde_json::{Value, json};
 
 use crate::engine::EngineMsg;
+use crate::engine::path::FullPath;
 use crate::engine::protocol::EngineError;
 use crate::i18n::{t, tf, tn};
 use crate::state::{AppState, Screen};
@@ -128,14 +127,15 @@ pub fn pick_files(s: &mut AppState) {
             .pick_files();
         super::events::post(move |s| {
             m(s).picking = false;
-            if let Some(paths) = choice.filter(|p| !p.is_empty()) {
+            let paths = shell::openable(s, choice.unwrap_or_default());
+            if !paths.is_empty() {
                 start(s, paths);
             }
         });
     });
 }
 
-pub fn drop_files(s: &mut AppState, files: &[PathBuf]) {
+pub fn drop_files(s: &mut AppState, files: &[FullPath]) {
     if files.is_empty() {
         return;
     }
@@ -146,7 +146,7 @@ pub fn drop_files(s: &mut AppState, files: &[PathBuf]) {
     start(s, files.to_vec());
 }
 
-fn start(s: &mut AppState, paths: Vec<PathBuf>) {
+fn start(s: &mut AppState, paths: Vec<FullPath>) {
     let Some(id) = s.shell.active_voice.clone() else { return };
     if m(s).busy() {
         shell::toast(s, Tone::Warning, t("refmedia.already_running"));

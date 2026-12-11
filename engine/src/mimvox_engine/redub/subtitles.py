@@ -11,6 +11,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path, PurePath
 
+from .. import config
 from . import langs
 
 Line = tuple[float, float, str]
@@ -695,7 +696,8 @@ def write(plan: Plan, items: list[Cue], width_px: int, height_px: int) -> tuple[
 def filter_path(path: str | PurePath, windows: bool = os.name == "nt") -> str:
     """``path`` as a value of a filter option inside a filtergraph: escaped once for the option parser and once for
     the graph parser. Windows paths get forward slashes, so only the drive colon needs escaping."""
-    s = str(path).replace("\\", "/") if windows else str(path)
+    s = config.plain(path) if windows == (os.name == "nt") else str(path)
+    s = s.replace("\\", "/") if windows else s
     for ch in "\\':":
         s = s.replace(ch, "\\" + ch)
     for ch in "\\'[],;":

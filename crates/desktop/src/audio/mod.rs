@@ -11,6 +11,7 @@ use std::thread::{self, JoinHandle};
 use anyhow::{Context, anyhow};
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{FromSample, SampleFormat, SizedSample};
+use mimvox_engine_client::path::FullPath;
 
 pub mod stretch;
 use stretch::{Flow, Stretcher};
@@ -90,7 +91,7 @@ fn alsa_label(name: &str) -> Option<String> {
     let spec = name.strip_prefix("plughw:").or_else(|| name.strip_prefix("hw:"))?;
     let field = |key: &str| spec.split(',').find_map(|kv| kv.strip_prefix(key)).map(str::to_owned);
     let (card, dev) = (field("CARD=")?, field("DEV=").unwrap_or_else(|| "0".into()));
-    let cards = std::fs::read_to_string("/proc/asound/cards").ok()?;
+    let cards = FullPath::full("/proc/asound/cards").ok()?.read_to_string().ok()?;
     // " 2 [Generic        ]: HDA-Intel - HD-Audio Generic"
     let (index, card_name) = cards.lines().find_map(|line| {
         let (num, rest) = line.trim_start().split_once(' ')?;
@@ -100,7 +101,7 @@ fn alsa_label(name: &str) -> Option<String> {
     let card_name = card_name.unwrap_or(card);
     let pcm = index.and_then(|i| {
         let dev: u32 = dev.parse().ok()?;
-        let pcm = std::fs::read_to_string("/proc/asound/pcm").ok()?;
+        let pcm = FullPath::full("/proc/asound/pcm").ok()?.read_to_string().ok()?;
         // "02-00: ALC897 Analog : ALC897 Analog : playback 1 : capture 1"
         let prefix = format!("{i:02}-{dev:02}:");
         pcm.lines().find_map(|l| l.strip_prefix(&prefix).and_then(|r| r.split(':').nth(1)).map(|n| n.trim().to_owned()))
@@ -341,7 +342,7 @@ impl Recorder {
     }
 
     /// Stops and writes a mono 16-bit WAV at the device rate.
-    pub fn stop(mut self, path: &Path) -> anyhow::Result<RecInfo> {
+    pub fn stop(mut self, path: &FullPath) -> anyhow::Result<RecInfo> {
         self.halt();
         let samples = std::mem::take(&mut *lock(&self.shared.buffer));
         if samples.is_empty() {
@@ -350,8 +351,8 @@ impl Recorder {
                 None => anyhow!("nothing was recorded: the microphone delivered no audio"),
             });
         }
-        if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
-            std::fs::create_dir_all(dir).with_context(|| format!("cannot create {}", dir.display()))?;
+        if let Some(dir) = path.parent() {
+            dir.create_dir_all().with_context(|| format!("cannot create {dir}"))?;
         }
         write_wav(path, &samples, self.sample_rate)?;
         let peak = samples.iter().fold(0.0f32, |m, s| m.max(s.abs())).min(1.0);
@@ -366,10 +367,11 @@ impl Drop for Recorder {
 }
 
 /// Writes mono 16-bit PCM.
-pub fn write_wav(path: &Path, samples: &[f32], sample_rate: u32) -> anyhow::Result<()> {
+pub fn write_wav(path: &FullPath, samples: &[f32], sample_rate: u32) -> anyhow::Result<()> {
     let spec =
         hound::WavSpec { channels: 1, sample_rate, bits_per_sample: 16, sample_format: hound::SampleFormat::Int };
-    let mut w = hound::WavWriter::create(path, spec).with_context(|| format!("cannot write {}", path.display()))?;
+    let file = path.create().with_context(|| format!("cannot write {path}"))?;
+    let mut w = hound::WavWriter::new(std::io::BufWriter::new(file), spec)?;
     for s in samples {
         w.write_sample((s.clamp(-1.0, 1.0) * 32767.0).round() as i16)?;
     }
@@ -378,8 +380,9 @@ pub fn write_wav(path: &Path, samples: &[f32], sample_rate: u32) -> anyhow::Resu
 }
 
 /// Reads any PCM/float WAV as mono f32 (channels averaged). Returns the samples and the file's sample rate.
-pub fn read_wav_mono(path: &Path) -> anyhow::Result<(Vec<f32>, u32)> {
-    let mut reader = hound::WavReader::open(path).with_context(|| format!("cannot open {}", path.display()))?;
+pub fn read_wav_mono(path: &FullPath) -> anyhow::Result<(Vec<f32>, u32)> {
+    let file = path.open().with_context(|| format!("cannot open {path}"))?;
+    let mut reader = hound::WavReader::new(std::io::BufReader::new(file))?;
     let spec = reader.spec();
     let channels = spec.channels.max(1) as usize;
     let interleaved: Vec<f32> = match spec.sample_format {
@@ -719,7 +722,7 @@ impl Player {
     }
 
     fn load(&self, path: &Path) -> anyhow::Result<Vec<f32>> {
-        let (mono, rate) = read_wav_mono(path)?;
+        let (mono, rate) = read_wav_mono(&FullPath::full(path)?)?;
         let out = resample_linear(&mono, rate, self.sample_rate);
         if out.is_empty() {
             return Err(anyhow!("{} contains no audio", path.display()));

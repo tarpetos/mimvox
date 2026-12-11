@@ -114,6 +114,17 @@ version (`--shots` or `--no-shots` to decide), and opens the pull request. Merge
 tag the merge commit `vX.Y.Z` and push the tag: that builds the installers and publishes the release.
 `cargo xtask shots` renders the screenshots alone.
 
+## Paths
+
+Every path that comes from outside the program (a request, a setting, an environment variable, a command line, a
+file dialog) is asked of the operating system before it is used: whether it is there, what it is, the full path the
+system makes of it (on Windows by `GetFullPathNameW`), and what a handle opened on it says. The system decides; there
+are no tables of forbidden names or characters. The checks are in `engine/src/mimvox_engine/pathcheck.py` (standard
+library only: setup loads the same file) and in `crates/engine-client/src/path.rs` and `path/full.rs`. A refusal has a
+`path.*` key, which the app, the engine and setup each turn into a plain sentence.
+
+What each system does with a path is checked by the **Paths** job (see [Checks](#checks)).
+
 ## Comments
 
 Code explains itself through names, types and structure. A comment is the exception, written only when it is

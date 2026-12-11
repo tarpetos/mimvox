@@ -24,3 +24,18 @@ def test_stretch_filters_read_from_both_listings(monkeypatch, listing):
     monkeypatch.setattr(media, "_cache", {})
     assert media.stretch_filters() == ["rubberband", "atempo"]
     assert "anullsrc" in media._ffmpeg_filters()
+
+
+def test_mimvox_ffmpeg_is_the_only_place_looked_at_when_set(monkeypatch, tmp_path):
+    on_path = tmp_path / "bin"
+    on_path.mkdir()
+    for folder in (tmp_path, on_path):
+        exe = folder / f"ffmpeg{media._EXE}"
+        exe.write_bytes(b"")
+        exe.chmod(0o755)
+    monkeypatch.setenv("PATH", str(on_path))
+    monkeypatch.setenv("MIMVOX_FFMPEG", str(tmp_path))
+    assert media._find("ffmpeg") == tmp_path / f"ffmpeg{media._EXE}"
+    (tmp_path / "empty").mkdir()
+    monkeypatch.setenv("MIMVOX_FFMPEG", str(tmp_path / "empty"))
+    assert media._find("ffmpeg") is None

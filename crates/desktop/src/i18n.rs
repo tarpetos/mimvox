@@ -227,6 +227,15 @@ pub fn chosen(saved: Option<&str>) -> Lang {
     saved.unwrap_or_else(system)
 }
 
+/// The language saved in the data folder, as at start.
+pub fn use_saved() {
+    let saved = crate::ui::onboarding::setting(SAVED_KEY);
+    // Snapshots stay English unless MIMVOX_LANG asks for another language.
+    let saved = if rune::is_headless() { Some("en") } else { saved.as_ref().and_then(|v| v.as_str()) };
+    set(chosen(saved));
+    name_rune_labels();
+}
+
 /// `None` follows the system's language.
 pub fn choose(choice: Option<Lang>) {
     FOLLOWS_SYSTEM.store(choice.is_none(), Ordering::Relaxed);

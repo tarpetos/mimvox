@@ -9,6 +9,37 @@
 * **Updates in einem Datenordner mit `:` im Pfad:** Unter Linux und macOS konnte die App eine Installation nicht
   aktualisieren, deren Datenordner ein `:` im Pfad hat (etwa `~/old:install`): Die Einrichtung brach sofort ab, und die
   App zeigte nur einen allgemeinen Fehler. Jetzt aktualisiert die App eine solche Installation so wie `setup.sh`.
+* **Pfade prüft das System:** Eine Datei, ein Ordner oder ein Dateiname, die sich nicht verwenden lassen (ein Ordner, wo
+  eine Datei erwartet wird, ein Name, den Windows ändern würde, etwa mit einem Punkt am Ende, ein für Windows zu langer
+  Pfad, ein Ordner, den es nicht gibt), werden jetzt mit einem verständlichen Satz abgelehnt statt mit einem technischen
+  Fehler, einem Absturz oder einer Datei in einem anderen Ordner.
+* **`MIMVOX_FFMPEG` und `MIMVOX_UV` sind streng:** Ist eine davon gesetzt und nennt kein ffmpeg oder uv, sagt Mimvox das
+  und startet nicht, statt still eine andere Kopie zu nehmen; die übrigen Ordner- und Dateieinstellungen `MIMVOX_*`
+  werden genauso geprüft.
+* **Ein beschädigter Vermerk zum Installationsort öffnet den Startbildschirm:** Lässt sich `location.toml`, das
+  festhält, wo Mimvox installiert ist, nicht lesen oder nennt es einen Ordner, der sich nicht verwenden lässt, öffnet
+  die App den Startbildschirm mit einem Hinweis, den Installationsort neu zu wählen, und die Installation hält an, statt
+  dass beide den Standardordner nehmen.
+* **Pfade kommen unverändert bei anderen Programmen an:** ffmpeg, uv, die Engine und der Dateimanager erhalten einen
+  Pfad, den sie als dieselbe Datei lesen; Ihre eigenen Einträge in `PATH` und `PYTHONPATH` bleiben unverändert; Daten
+  verschieben, die Laufzeitumgebung entfernen und Deinstallieren funktionieren in Ordnern, die tiefer als 260 Zeichen
+  liegen. Ein Ordner mit `;` (Windows) oder `:` (Linux, macOS) im Namen wird bei der Auswahl mit einem Satz abgelehnt,
+  weil Programme darin nicht gefunden würden.
+* **Volle Festplatte, belegte Datei oder verschwundener Datenordner werden klar gesagt:** Wird die Festplatte voll,
+  belegt ein anderes Programm eine Datei, ist ein Ordner schreibgeschützt oder verschwindet das Laufwerk des
+  Datenordners, während Mimvox arbeitet, sagt es das in einem verständlichen Satz statt „Etwas ist schiefgelaufen“, und
+  ein abgebrochenes Ergebnis, ein Export oder Untertitel bleiben nicht wie fertig liegen. Beim Export als WAV auf eine
+  volle Festplatte bleibt die vorhandene Datei erhalten, und lassen sich die Einstellungen nicht speichern (volle
+  Festplatte, schreibgeschütztes Laufwerk), sagt eine Warnung das, und die alten Einstellungen bleiben, wie sie waren.
+* **Ein angehaltenes Verschieben der Daten lässt sich wiederholen:** Hält das Verschieben des Datenordners an, weil die
+  Festplatte voll ist oder es gestoppt wurde, wird es beim nächsten Aufruf fertig, und keine Datei der Laufzeitumgebung
+  bleibt abgeschnitten zurück; das Entfernen eines Teils auf einem schreibgeschützten Laufwerk endet mit einer Meldung
+  statt mit einem technischen Fehler.
+* **Eine Stimme, deren Löschen angehalten wurde, bleibt in der Liste:** Belegt ein anderes Programm eine Datei einer
+  Stimme, die Sie löschen, bleibt die Stimme in der Liste und die App sagt warum, bis sie sich löschen lässt.
+* **Dateien, die die Engine nennt, werden ebenfalls geprüft:** Ein Ergebnis oder eine andere Datei aus einer Antwort der
+  Engine wird vom System geprüft, bevor die App sie verwendet, und eine, die sich nicht verwenden lässt, wird mit einem
+  Satz abgelehnt.
 
 ## 0.10.5
 

@@ -101,7 +101,7 @@ def run(name, inp, out, args, load, speak, release=None, design=None):
         a, b = int(float(start) * info.samplerate), int(float(end) * info.samplerate)
         x, sr = sf.read(ref, start=a, stop=b, dtype="float32", always_2d=True)
         clip = out_path.with_name(out_path.stem + "_prompt.wav")
-        sf.write(clip, x.mean(axis=1), sr, subtype="PCM_16")
+        kit.write_audio(sf, clip, x.mean(axis=1), sr, subtype="PCM_16")
         return clip
 
     def op_synth(req):
@@ -138,7 +138,7 @@ def run(name, inp, out, args, load, speak, release=None, design=None):
         peak = float(np.abs(audio).max())
         if peak > 0.99:
             audio = audio * (0.99 / peak)
-        sf.write(out_path, audio, sr, subtype="PCM_16")
+        kit.write_audio(sf, out_path, audio, sr, subtype="PCM_16")
         return {"out": out_path, "sr": sr, "duration_s": round(len(audio) / sr, 3), "gen_s": round(time.time() - t0, 3)}
 
     def op_design(req):

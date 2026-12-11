@@ -6,6 +6,7 @@ mod audio;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
+use engine::path::FullPath;
 use engine::protocol::{self, EngineEvent};
 use engine::{EngineClient, EngineConfig, EngineMsg};
 use mimvox_engine_client as engine;
@@ -73,17 +74,21 @@ fn build_config(a: &Args) -> anyhow::Result<EngineConfig> {
             .engine_src
             .clone()
             .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("examples/fake_engine_src"));
-        return Ok(EngineConfig { runtime_toml: runtime, engine_src, data_dir });
+        return Ok(EngineConfig {
+            runtime_toml: FullPath::given(runtime)?,
+            engine_src: FullPath::given(engine_src)?,
+            data_dir: FullPath::given(data_dir)?,
+        });
     }
     let mut cfg = EngineConfig::discover()?;
     if let Some(p) = &a.runtime {
-        cfg.runtime_toml = p.clone();
+        cfg.runtime_toml = FullPath::given(p)?;
     }
     if let Some(p) = &a.data_dir {
-        cfg.data_dir = p.clone();
+        cfg.data_dir = FullPath::given(p)?;
     }
     if let Some(p) = &a.engine_src {
-        cfg.engine_src = p.clone();
+        cfg.engine_src = FullPath::given(p)?;
     }
     Ok(cfg)
 }

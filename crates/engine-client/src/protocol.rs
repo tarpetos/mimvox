@@ -893,11 +893,11 @@ pub fn text_analyze(text: &str) -> Request {
     ("text.analyze", json!({ "text": text }))
 }
 
-pub fn recording_check(path: &std::path::Path) -> Request {
+pub fn recording_check(path: &crate::path::FullPath) -> Request {
     ("recording.check", json!({ "path": path }))
 }
 
-pub fn dataset_add(voice_id: &str, part_index: u32, path: &std::path::Path) -> Request {
+pub fn dataset_add(voice_id: &str, part_index: u32, path: &crate::path::FullPath) -> Request {
     ("dataset.add", json!({ "voice_id": voice_id, "part_index": part_index, "path": path }))
 }
 
@@ -1037,7 +1037,7 @@ pub fn shutdown() -> Request {
     ("shutdown", json!({}))
 }
 
-pub fn redub_probe(path: &std::path::Path) -> Request {
+pub fn redub_probe(path: &crate::path::FullPath) -> Request {
     ("redub.probe", json!({ "path": path }))
 }
 
@@ -1055,13 +1055,13 @@ pub fn redub_transcribe(
 }
 
 /// Preloads models for `path`; `separate` also splits voice and background. Failures are harmless.
-pub fn redub_prepare(path: &std::path::Path, separate: bool) -> Request {
+pub fn redub_prepare(path: &crate::path::FullPath, separate: bool) -> Request {
     ("redub.prepare", json!({ "path": path, "separate": separate }))
 }
 
 #[derive(Clone, Debug)]
 pub struct RedubDubParams<'a> {
-    pub path: &'a std::path::Path,
+    pub path: &'a crate::path::FullPath,
     pub voice_id: &'a str,
     /// `"auto"` or a language code.
     pub source_language: &'a str,
@@ -1237,8 +1237,8 @@ pub struct VideoImage {
 #[derive(Clone, Debug)]
 pub struct VideoExportParams<'a> {
     /// The result file, or a Redub result's video.
-    pub path: &'a std::path::Path,
-    pub dest: &'a std::path::Path,
+    pub path: &'a crate::path::FullPath,
+    pub dest: &'a crate::path::FullPath,
     /// `mp4`, `mkv`, `webm` or `mov`.
     pub format: &'a str,
     pub subtitles: Option<SubtitlePosition>,
@@ -1325,7 +1325,7 @@ pub struct TextParts {
     pub chapters: Vec<TextChapter>,
 }
 
-pub fn text_import(path: &std::path::Path) -> Request {
+pub fn text_import(path: &crate::path::FullPath) -> Request {
     ("text.import", json!({ "path": path }))
 }
 
@@ -1716,6 +1716,6 @@ pub fn outputs_list(kind: &str, limit: u32, before: Option<f64>) -> Request {
 }
 
 /// Answers `{path, path_play}`.
-pub fn outputs_play(path: &std::path::Path) -> Request {
+pub fn outputs_play(path: &crate::path::FullPath) -> Request {
     ("outputs.play", json!({ "path": path }))
 }

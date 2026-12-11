@@ -4,7 +4,6 @@ import asyncio
 import hashlib
 import json
 import logging
-import shutil
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -13,7 +12,7 @@ from typing import Any
 
 import numpy as np
 
-from .. import aio, components, config, media, speech
+from .. import aio, components, config, media, pathcheck, speech
 from ..i18n import t
 from ..registry import Context, EngineError
 from . import langs, subtitles
@@ -207,7 +206,7 @@ def _drop_others(data: config.DataDir, keep: str) -> None:
     for entry in entries:
         name = entry.name
         if name.startswith(SEP_PREFIX) and name != SEP_PREFIX + keep and name[len(SEP_PREFIX) :] not in _RUNS:
-            shutil.rmtree(entry, ignore_errors=True)
+            pathcheck.remove_tree(entry, ignore_errors=True)
             _DONE.pop(name[len(SEP_PREFIX) :], None)
 
 
@@ -252,7 +251,7 @@ async def _separate(ctx: Context, data: config.DataDir, path: str | Path, key: s
         )
         return stems
     except BaseException:
-        await asyncio.shield(aio.run_io(shutil.rmtree, folder, True))
+        await asyncio.shield(aio.run_io(pathcheck.remove_tree, folder, ignore_errors=True))
         raise
     finally:
         _RUNS.pop(key, None)
@@ -558,4 +557,5 @@ def mux(
         last = media._tail(res.stderr)
         log.warning("mux %s failed (%s): %s", dest.name, last, attempt)
         part.unlink(missing_ok=True)
+        media.no_room(res.stderr, dest)
     raise EngineError("internal", t("redub.video_not_written"), last)

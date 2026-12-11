@@ -1,5 +1,6 @@
 use std::path::{Path, PathBuf};
-use std::process::Command;
+
+use crate::engine::path::FullPath;
 
 use rune::{Cx, El, TextEdit, col, el, row, text};
 use serde_json::{Value, json};
@@ -13,50 +14,89 @@ use crate::ui::shell::EngineStatus as ShellEngine;
 use crate::ui::theme::{self, Palette, radius, ty};
 use crate::ui::voices::kit::{self, BtnKind};
 
-pub fn data_dir() -> PathBuf {
+/// Set by a test that runs in a process with a home of its own, so it can use the real lookup.
+const OWN_HOME_TEST: &str = "MIMVOX_TEST_OWN_HOME";
+
+fn found_data_dir() -> Result<FullPath, crate::engine::BadPath> {
     // Tests write settings and drafts: never into the user's data folder.
-    if cfg!(test) {
-        return std::env::var_os("MIMVOX_DATA")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| std::env::temp_dir().join(format!("mimvox-test-{}", std::process::id())));
+    if cfg!(test) && std::env::var_os(OWN_HOME_TEST).is_none() {
+        let dir = match std::env::var_os("MIMVOX_DATA") {
+            Some(dir) => FullPath::full(dir),
+            None => FullPath::full(std::env::temp_dir())
+                .and_then(|tmp| tmp.child(format!("mimvox-test-{}", std::process::id()))),
+        };
+        return Ok(dir.expect("a full test folder"));
     }
-    crate::engine::default_data_dir().unwrap_or_else(|| PathBuf::from("."))
+    crate::engine::default_data_dir().map(|dir| dir.unwrap_or_else(own_or_here))
 }
 
-pub fn runtime_toml_path() -> PathBuf {
-    std::env::var_os("MIMVOX_RUNTIME").map(PathBuf::from).unwrap_or_else(|| data_dir().join("runtime.toml"))
+fn own_or_here() -> FullPath {
+    crate::engine::own_data_dir().or_else(|| FullPath::given(".").ok()).expect("a folder for Mimvox's data")
 }
 
-fn settings_path() -> PathBuf {
+pub fn data_dir() -> FullPath {
+    // A pointer that cannot be used keeps onboarding open and the engine off (`pointer_problem`).
+    found_data_dir().unwrap_or_else(|_| own_or_here())
+}
+
+/// The data folder for the app's own files (settings, drafts, caches); none while the folder setup noted cannot be
+/// used, so nothing is made in the default one meanwhile.
+pub fn data_dir_in_use() -> Option<FullPath> {
+    found_data_dir().ok()
+}
+
+#[derive(Debug, PartialEq)]
+struct Pointer {
+    said: String,
+    /// The folder is only not there, as on a drive that is not connected: no setup is offered in its place.
+    missing: bool,
+}
+
+/// Why the data folder that setup noted cannot be used.
+fn pointer_problem() -> Option<Pointer> {
+    let bad = found_data_dir().err().filter(|bad| bad.remembered)?;
+    let missing = bad.missing;
+    Some(Pointer { said: super::errors::logged(&remembered_sentence(&bad), bad), missing })
+}
+
+pub fn remembered_sentence(bad: &crate::engine::BadPath) -> String {
+    t(if bad.missing { "paths.remembered_missing" } else { "paths.bad_remembered" })
+}
+
+pub fn runtime_toml_path() -> FullPath {
+    crate::engine::env_path("MIMVOX_RUNTIME").unwrap_or_else(|| data_dir().join("runtime.toml"))
+}
+
+fn settings_path() -> FullPath {
     data_dir().join("settings.json")
 }
 
 pub(crate) fn read_settings() -> Value {
-    std::fs::read_to_string(settings_path())
-        .ok()
-        .and_then(|t| serde_json::from_str(&t).ok())
-        .unwrap_or_else(|| json!({}))
+    settings_path().read_to_string().ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_else(|| json!({}))
 }
 
-fn write_settings(path: &Path, v: &Value) {
+fn write_settings(path: &FullPath, v: &Value) -> std::io::Result<()> {
     if let Some(dir) = path.parent() {
-        let _ = std::fs::create_dir_all(dir);
+        let _ = dir.create_dir_all();
     }
-    if let Ok(t) = serde_json::to_string_pretty(v) {
-        let tmp = path.with_extension("json.tmp");
-        if std::fs::write(&tmp, t).is_ok() {
-            let _ = std::fs::rename(&tmp, path);
-        }
-    }
+    path.write_whole(serde_json::to_string_pretty(v)?)
 }
 
 pub(crate) fn update_settings(f: impl FnOnce(&mut Value)) {
+    let Some(path) = data_dir_in_use().map(|dir| dir.join("settings.json")) else { return };
     let mut v = read_settings();
     if !v.is_object() {
         v = json!({});
     }
     f(&mut v);
-    write_settings(&settings_path(), &v);
+    if let Err(e) = write_settings(&path, &v) {
+        let said = super::errors::logged(&t("paths.settings_not_saved"), e);
+        events::post(move |s| {
+            if !s.shell.toasts.iter().any(|shown| shown.text == said) {
+                super::shell::toast(s, Tone::Warning, said);
+            }
+        });
+    }
 }
 
 pub fn setting(key: &str) -> Option<Value> {
@@ -142,6 +182,7 @@ impl DeviceInfo {
 
 pub struct OnboardingState {
     pub runtime_present: bool,
+    pointer: Option<Pointer>,
     pub runtime_outdated: bool,
     pub device: Option<DeviceInfo>,
     pub setup_note: Option<(Tone, String)>,
@@ -157,48 +198,17 @@ pub struct OnboardingState {
 }
 
 /// Measured on `path` or its nearest existing parent.
-pub(crate) fn free_bytes(path: &str) -> Option<u64> {
-    let mut p = PathBuf::from(path);
-    while !p.exists() {
-        if !p.pop() {
-            return None;
-        }
-    }
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        let script = format!(
-            "[System.IO.DriveInfo]::new((Get-Item -LiteralPath '{}').PSDrive.Root).AvailableFreeSpace",
-            // PowerShell also ends a '...' string at a typographic single quote: each one is doubled.
-            p.display()
-                .to_string()
-                .chars()
-                .flat_map(|c| {
-                    let n = if matches!(c, '\'' | '\u{2018}' | '\u{2019}' | '\u{201A}' | '\u{201B}') { 2 } else { 1 };
-                    std::iter::repeat_n(c, n)
-                })
-                .collect::<String>()
-        );
-        let out = Command::new("powershell")
-            .args(["-NoProfile", "-Command", &script])
-            .creation_flags(0x0800_0000)
-            .output()
-            .ok()?;
-        String::from_utf8_lossy(&out.stdout).trim().parse().ok()
-    }
-    #[cfg(not(windows))]
-    {
-        let out = Command::new("df").args(["-Pk"]).arg(&p).output().ok()?;
-        let text = String::from_utf8_lossy(&out.stdout).into_owned();
-        let kib: u64 = text.lines().nth(1)?.split_whitespace().nth(3)?.parse().ok()?;
-        Some(kib * 1024)
-    }
+pub(crate) fn free_bytes(path: &Path) -> Option<u64> {
+    let path = FullPath::full(path).ok()?;
+    crate::engine::path::free_space(&std::iter::successors(Some(path), FullPath::parent).find(|p| p.is_dir())?)
 }
 
 impl Default for OnboardingState {
     fn default() -> Self {
+        let pointer = pointer_problem();
         OnboardingState {
-            runtime_present: runtime_toml_path().is_file(),
+            runtime_present: pointer.is_none() && runtime_toml_path().is_file(),
+            pointer,
             runtime_outdated: runtime_outdated(),
             device: None,
             setup_note: None,
@@ -221,7 +231,23 @@ pub fn backend(s: &AppState) -> Option<&str> {
     s.onboarding.device.as_ref().and_then(|d| d.backend.as_deref())
 }
 
+/// The data folder setup noted is not there, as on a drive that is not connected: only that is said.
+pub fn folder_missing(s: &AppState) -> bool {
+    s.onboarding.pointer.as_ref().is_some_and(|pointer| pointer.missing)
+        && !s.onboarding.runtime_present
+        && s.setup.phase == super::setuprun::Phase::Idle
+}
+
 pub fn recheck(s: &mut AppState) -> bool {
+    if folder_missing(s) {
+        let pointer = pointer_problem();
+        if pointer.as_ref().is_some_and(|pointer| pointer.missing) {
+            s.onboarding.pointer = pointer;
+            return false;
+        }
+        super::shell::start_again(s);
+        return true;
+    }
     let was_outdated = s.onboarding.runtime_outdated;
     s.onboarding.runtime_outdated = runtime_outdated();
     if was_outdated && !s.onboarding.runtime_outdated {
@@ -231,28 +257,27 @@ pub fn recheck(s: &mut AppState) -> bool {
         return true;
     }
     let was = s.onboarding.runtime_present;
-    s.onboarding.runtime_present = runtime_toml_path().is_file();
+    s.onboarding.pointer = pointer_problem();
+    s.onboarding.runtime_present = s.onboarding.pointer.is_none() && runtime_toml_path().is_file();
     if s.onboarding.runtime_present && !was {
         // Setup may have moved the data dir (location.toml pointer): follow it.
         let dir = data_dir();
         s.shell.data_dir = dir.clone();
-        s.record.data_dir = dir;
+        s.record.data_dir = Some(dir);
     }
     s.onboarding.runtime_present != was
 }
 
 /// `tools/setup/runtime_version.txt`, the file setup also reads.
 fn required_runtime() -> Option<u32> {
-    let text = std::fs::read_to_string(
-        crate::engine::find_resources()?.join("tools").join("setup").join("runtime_version.txt"),
-    )
-    .ok()?;
+    let text = crate::engine::find_resources()?.join("tools/setup/runtime_version.txt").read_to_string().ok()?;
     text.lines().map(str::trim).find(|l| !l.is_empty() && !l.starts_with('#'))?.parse().ok()
 }
 
 /// Runtimes set up before the version was recorded count as 1.
 fn installed_runtime() -> u32 {
-    std::fs::read_to_string(runtime_toml_path())
+    runtime_toml_path()
+        .read_to_string()
         .ok()
         .and_then(|t| t.parse::<toml::Table>().ok())
         .and_then(|t| t.get("setup")?.get("runtime_version")?.as_integer())
@@ -357,10 +382,9 @@ pub fn runtime_banner(s: &AppState, p: Palette) -> Option<El> {
     Some(el().w_full().px(16.0).child(glass_card(p).w_full().child(row_)))
 }
 
-pub fn on_focus(s: &mut AppState) {
-    if (!s.onboarding.runtime_present || s.onboarding.runtime_outdated) && !s.shell.scripted() {
-        recheck(s);
-    }
+/// True when the state changed.
+pub fn on_focus(s: &mut AppState) -> bool {
+    (!s.onboarding.runtime_present || s.onboarding.runtime_outdated) && !s.shell.scripted() && recheck(s)
 }
 
 const FREE_DEBOUNCE_S: f64 = 0.4;
@@ -387,7 +411,7 @@ pub fn settle(s: &mut AppState) -> bool {
             o.free_due = None;
             o.free_asked = path.clone();
             std::thread::spawn(move || {
-                let bytes = free_bytes(&path);
+                let bytes = free_bytes(Path::new(&path));
                 events::post(move |s| s.onboarding.free_space = Some((path, bytes)));
             });
         }
@@ -415,7 +439,8 @@ fn pick_location(s: &mut AppState) {
     let start = PathBuf::from(s.onboarding.location.text.trim());
     std::thread::spawn(move || {
         let mut dialog = rfd::FileDialog::new().set_title(crate::i18n::t("dialog.install_location_title"));
-        if let Some(dir) = Some(start).filter(|d| d.is_dir()).or_else(dirs::home_dir) {
+        let start = FullPath::full(start).ok().filter(|d| d.is_dir()).map(|d| d.to_path_buf());
+        if let Some(dir) = start.or_else(dirs::home_dir) {
             dialog = dialog.set_directory(dir);
         }
         let choice = dialog.pick_folder();
@@ -443,38 +468,30 @@ fn location_problem(typed: &str) -> Option<String> {
     if path.is_empty() {
         return None;
     }
-    if !Path::new(&path).is_absolute() {
-        return Some(t("onboarding.location_not_full"));
+    if let Err(refused) = handed_folder(Path::new(&path)) {
+        return Some(folder_refused(&refused));
     }
-    (cfg!(windows) && path.chars().count() > LONG_LOCATION && !long_paths_enabled())
+    (cfg!(windows) && path.chars().count() > LONG_LOCATION && !crate::engine::path::long_paths_enabled())
         .then(|| t("onboarding.location_too_long"))
 }
 
-#[cfg(windows)]
-fn long_paths_enabled() -> bool {
-    use windows_sys::Win32::System::Registry::{HKEY_LOCAL_MACHINE, RRF_RT_REG_DWORD, RegGetValueW};
-    let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
-    let (key, name) = (wide(r"SYSTEM\CurrentControlSet\Control\FileSystem"), wide("LongPathsEnabled"));
-    let mut value = 0u32;
-    let mut size = std::mem::size_of::<u32>() as u32;
-    // SAFETY: both strings end in NUL, and `value` holds the DWORD whose size `size` gives.
-    let status = unsafe {
-        RegGetValueW(
-            HKEY_LOCAL_MACHINE,
-            key.as_ptr(),
-            name.as_ptr(),
-            RRF_RT_REG_DWORD,
-            std::ptr::null_mut(),
-            (&raw mut value).cast(),
-            &mut size,
-        )
-    };
-    status == 0 && value == 1
+/// A folder for Mimvox's data that setup and the engine can be handed and can put on `PATH`.
+pub fn handed_folder(path: &Path) -> Result<(), crate::engine::path::Refused> {
+    use crate::engine::path;
+    path::folder(path)?;
+    path::listable(path)?;
+    path::plain(path).map(drop)
 }
 
-#[cfg(not(windows))]
-fn long_paths_enabled() -> bool {
-    true
+/// Why a folder cannot hold Mimvox's data, as a sentence.
+pub fn folder_refused(refused: &crate::engine::path::Refused) -> String {
+    use crate::engine::path::{LIST_SEPARATOR, Refusal};
+    match refused.refusal {
+        Refusal::NotFull => t("onboarding.location_not_full"),
+        Refusal::NotFolder => t("onboarding.location_not_folder"),
+        Refusal::Listed => tf("onboarding.location_separator", &[("char", &LIST_SEPARATOR)]),
+        _ => t("onboarding.location_bad_name"),
+    }
 }
 
 fn run_setup(s: &mut AppState) {
@@ -510,6 +527,9 @@ pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
     let mut page = col().w_full().gap(18.0).child(kit::panel(&p).gap(18.0).child(hero).child(intro).child(steps));
     page = page.child(engine_card(&p, s));
 
+    if folder_missing(s) {
+        return kit::page(page);
+    }
     let ready = o.runtime_present;
     let hint = if !o.runtime_present { t("onboarding.hint_setup_first") } else { t("onboarding.hint_ready") };
     page = page.child(
@@ -585,7 +605,7 @@ fn location_block(p: &Palette, o: &OnboardingState, needed_gb: f32) -> El {
             Some(problem) => Some(text(problem).font(ty::CAPTION).color(p.warn).wrap()),
             None => {
                 let path = clean_location(&o.location.text);
-                (!path.is_empty() && !Path::new(&path).is_dir())
+                (!path.is_empty() && !FullPath::full(&path).is_ok_and(|dir| dir.is_dir()))
                     .then(|| text(t("onboarding.folder_new")).font(ty::CAPTION).color(p.text_dim).wrap())
             }
         })
@@ -594,6 +614,9 @@ fn location_block(p: &Palette, o: &OnboardingState, needed_gb: f32) -> El {
 fn engine_card(p: &Palette, s: &AppState) -> El {
     let o = &s.onboarding;
     let mut card = kit::card(p).gap(14.0).child(text(t("onboarding.engine_title")).font(ty::TITLE).color(p.text));
+    if let Some(pointer) = o.pointer.as_ref().filter(|_| folder_missing(s)) {
+        return card.child(kit::notice(p, Tone::Warning, &pointer.said));
+    }
 
     let (badge, line) = if super::setuprun::running(s) {
         (kit::badge(p, &t("onboarding.badge_setting_up"), Tone::Accent), t("onboarding.engine_installing"))
@@ -609,6 +632,9 @@ fn engine_card(p: &Palette, s: &AppState) -> El {
     let running = super::setuprun::running(s);
     if !o.runtime_present || running || run.phase != super::setuprun::Phase::Idle {
         if !o.runtime_present && run.phase == super::setuprun::Phase::Idle {
+            if let Some(pointer) = &o.pointer {
+                card = card.child(kit::notice(p, Tone::Warning, &pointer.said));
+            }
             card = card
                 .child(text(t("onboarding.setup_intro")).font(ty::CAPTION).color(p.text_dim).wrap())
                 .child(super::setuprun::chooser(s, *p))
@@ -714,6 +740,7 @@ fn base(s: &mut AppState) {
     s.shell.set_engine(ShellEngine::Unavailable { reason: super::shell::NOT_INSTALLED.into() });
     s.onboarding = OnboardingState {
         runtime_present: false,
+        pointer: None,
         device: None,
         setup_note: None,
         setup_started: false,
@@ -825,21 +852,126 @@ mod tests {
         assert_eq!(location_problem("Mimvox data"), Some(t("onboarding.location_not_full")));
         assert_eq!(location_problem("  "), None);
         let long = std::env::temp_dir().join("x".repeat(LONG_LOCATION)).display().to_string();
-        let refused = cfg!(windows) && !long_paths_enabled();
+        let refused = cfg!(windows) && !crate::engine::path::long_paths_enabled();
         assert_eq!(location_problem(&long), refused.then(|| t("onboarding.location_too_long")));
+        let sep = crate::engine::path::LIST_SEPARATOR;
+        let listed = std::env::temp_dir().join(format!("Voices{sep} old")).join("Mimvox");
+        let said = tf("onboarding.location_separator", &[("char", &sep)]);
+        assert_eq!(location_problem(&listed.display().to_string()), Some(said.clone()));
+        assert!(said.contains(sep) && !crate::ui::errors::technical(&said), "{said}");
     }
 
     #[test]
     fn writing_settings_leaves_no_tmp_behind_and_the_file_parses() {
         let dir = std::env::temp_dir().join(format!("mimvox-settings-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("settings.json");
-        // a stale tmp the atomic writer leaves by crashing between write and rename
-        std::fs::write(path.with_extension("json.tmp"), "{\"spe").unwrap();
-        write_settings(&path, &json!({"speed": 1.25}));
+        let path = FullPath::full(dir.join("settings.json")).unwrap();
+        // a stale part the writer leaves by crashing between write and rename
+        let part = dir.join("settings.json.part");
+        std::fs::write(&part, "{\"spe").unwrap();
+        write_settings(&path, &json!({"speed": 1.25})).unwrap();
         let got: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
         assert_eq!(got, json!({"speed": 1.25}));
-        assert!(!path.with_extension("json.tmp").exists());
+        assert!(!part.exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    // The pointer file and the default folder are found through HOME, which only a process of its own can be given.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_data_drive_that_is_not_connected_is_asked_for_and_nothing_is_made_in_its_place() {
+        const NAME: &str =
+            "ui::onboarding::tests::a_data_drive_that_is_not_connected_is_asked_for_and_nothing_is_made_in_its_place";
+        if let Some(chosen) = std::env::var_os(OWN_HOME_TEST) {
+            let chosen = FullPath::full(chosen).unwrap();
+            let asked = || Some(Pointer { said: t("paths.remembered_missing"), missing: true });
+            let mut s = AppState::default();
+            assert_eq!(s.onboarding.pointer, asked());
+            assert!(needed(&s));
+            let shown = crate::ui::language_tests::texts(AppState::default());
+            assert!(shown.contains(&t("paths.remembered_missing")), "{shown:?}");
+            let contradicting = [
+                "onboarding.setup_intro",
+                "onboarding.run_setup",
+                "onboarding.location",
+                "onboarding.badge_missing",
+                "onboarding.engine_missing",
+                "onboarding.hint_setup_first",
+                "onboarding.get_started",
+                "engine.not_installed_short",
+                "engine.starting",
+            ];
+            for said in contradicting {
+                assert!(!shown.contains(&t(said)), "{said}: {shown:?}");
+            }
+            save_speed(1.1);
+            let picture = chosen.parent().unwrap().parent().unwrap().join("photo.png");
+            picture.write(b"png").unwrap();
+            assert!(crate::ui::ffmpeg::thumbnail(&picture).is_none());
+            assert!(!recheck(&mut s));
+            assert_eq!(s.onboarding.pointer, asked());
+
+            chosen.create_dir_all().unwrap();
+            chosen
+                .join("runtime.toml")
+                .write("[python]\nengine = \"python\"\n[setup]\nruntime_version = 999\n")
+                .unwrap();
+            chosen.join("settings.json").write(r#"{"screen": "speak"}"#).unwrap();
+            chosen.join("voices/mine").create_dir_all().unwrap();
+            chosen.join("voices/mine/voice.json").write("{}").unwrap();
+            assert!(recheck(&mut s));
+            assert_eq!(s.onboarding.pointer, None);
+            assert_eq!((&s.shell.data_dir, s.record.data_dir.as_ref()), (&chosen, Some(&chosen)));
+            // As a start with the folder there: its saved screen, and an engine `settle` starts.
+            assert!(!needed(&s));
+            assert_eq!(s.screen, Screen::Speak);
+            assert!(matches!(s.shell.engine, ShellEngine::Idle));
+            save_speed(1.1);
+            assert!(chosen.join("settings.json").is_file());
+            return;
+        }
+        let base = std::env::temp_dir().join(format!("mimvox-unplugged-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let (home, chosen) = (base.join("home"), base.join("drive").join("mimvox"));
+        std::fs::create_dir_all(home.join(".config/mimvox")).unwrap();
+        let line = format!("data_dir = {}\n", toml::Value::String(chosen.display().to_string()));
+        std::fs::write(home.join(".config/mimvox/location.toml"), line).unwrap();
+        let out = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", NAME])
+            .env(OWN_HOME_TEST, &chosen)
+            .env("MIMVOX_LANG", "en")
+            .env("HOME", &home)
+            .env_remove("XDG_CONFIG_HOME")
+            .env_remove("XDG_DATA_HOME")
+            .env_remove("XDG_CACHE_HOME")
+            .env_remove("MIMVOX_DATA")
+            .env_remove("MIMVOX_RUNTIME")
+            .output()
+            .unwrap();
+        let said = String::from_utf8_lossy(&out.stdout);
+        assert!(out.status.success() && said.contains("1 passed"), "{said}{}", String::from_utf8_lossy(&out.stderr));
+        assert!(!home.join(".local/share/mimvox").exists());
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn settings_the_system_does_not_let_be_written_stay_as_they_were() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("mimvox-settings-denied-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = FullPath::full(dir.join("settings.json")).unwrap();
+        write_settings(&path, &json!({"speed": 1.25})).unwrap();
+        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o555)).unwrap();
+        // A user the system lets write anywhere (root) cannot meet this case.
+        if std::fs::write(dir.join("probe"), b"").is_err() {
+            assert!(write_settings(&path, &json!({"speed": 0.9})).is_err());
+            let got: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+            assert_eq!(got, json!({"speed": 1.25}));
+            assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1);
+        }
+        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).unwrap();
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

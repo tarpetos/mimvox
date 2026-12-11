@@ -8,6 +8,34 @@
 * **Atualizações numa pasta de dados com `:` no caminho:** no Linux e no macOS o app não conseguia atualizar uma
   instalação cuja pasta de dados tem um `:` no caminho (como `~/old:install`): a configuração parava na hora e o app
   mostrava apenas uma falha genérica. Agora o app atualiza essa instalação do mesmo jeito que o `setup.sh`.
+* **O sistema verifica os caminhos:** um arquivo, uma pasta ou um nome de arquivo que não podem ser usados (uma pasta
+  onde se espera um arquivo, um nome que o Windows mudaria, como um terminado em ponto, um caminho longo demais para o
+  Windows, uma pasta que não existe) agora são recusados com uma frase clara, em vez de um erro técnico, um travamento
+  ou um arquivo salvo em outra pasta.
+* **`MIMVOX_FFMPEG` e `MIMVOX_UV` são estritas:** quando uma está definida e não indica nenhum ffmpeg ou uv, o Mimvox
+  avisa e não abre, em vez de usar outra cópia sem dizer nada; as outras configurações de pastas e arquivos `MIMVOX_*`
+  são verificadas da mesma forma.
+* **Uma anotação danificada do local de instalação abre a tela inicial:** quando o `location.toml`, que anota onde o
+  Mimvox está instalado, não pode ser lido ou indica uma pasta que não pode ser usada, o app abre a tela inicial com um
+  aviso para escolher de novo o local de instalação, e a instalação para, em vez de ambos usarem a pasta padrão.
+* **Os caminhos chegam intactos a outros programas:** ffmpeg, uv, o motor e o gerenciador de arquivos recebem um caminho
+  que leem como o mesmo arquivo; suas próprias entradas de `PATH` e `PYTHONPATH` ficam inalteradas; mover os dados,
+  remover o ambiente e desinstalar funcionam em pastas com mais de 260 caracteres de profundidade. Uma pasta cujo nome
+  tem `;` (Windows) ou `:` (Linux, macOS) é recusada com uma frase ao ser escolhida, porque os programas nela não seriam
+  encontrados.
+* **Disco cheio, arquivo em uso ou pasta de dados perdida são ditos com clareza:** quando o disco enche, outro programa
+  está com um arquivo aberto, uma pasta é somente leitura ou a unidade da pasta de dados some enquanto o Mimvox
+  trabalha, ele diz isso em uma frase clara em vez de "Algo deu errado", e um resultado, uma exportação ou legendas
+  cortadas não ficam para trás como se estivessem prontos. Exportar como WAV em um disco cheio mantém o arquivo que já
+  estava lá, e configurações que não podem ser salvas (disco cheio, unidade somente leitura) são avisadas, enquanto as
+  configurações anteriores ficam como estavam.
+* **Uma mudança de dados interrompida pode ser executada de novo:** uma mudança da pasta de dados que para, por disco
+  cheio ou porque foi interrompida, termina quando você a executa de novo, sem deixar nenhum arquivo do ambiente
+  cortado; remover uma parte em uma unidade somente leitura termina com uma mensagem em vez de um erro técnico.
+* **Uma voz cuja exclusão parou continua na lista:** quando outro programa está com um arquivo de uma voz que você
+  exclui, a voz continua na lista e o app diz por quê, até que possa ser excluída.
+* **Os arquivos que o motor indica também são verificados:** um resultado ou outro arquivo de uma resposta do motor é
+  verificado pelo sistema antes de o app usá-lo, e um que não pode ser usado é recusado com uma frase.
 
 ## 0.10.5
 

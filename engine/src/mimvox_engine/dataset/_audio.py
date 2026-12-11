@@ -8,6 +8,7 @@ from typing import Any
 import numpy as np
 import soundfile as sf
 
+from .. import config
 from ..i18n import t
 from ..registry import EngineError
 
@@ -22,9 +23,7 @@ def read_audio(path: str | Path) -> tuple[np.ndarray, int]:
 
     if not isinstance(path, (str, Path)) or not path:
         raise EngineError("bad_request", t("dataset.audio_path_missing"))
-    if not Path(path).is_file():
-        raise EngineError("not_found", t("dataset.audio_gone"), f"Audio file not found: {path}")
-    return media.read_audio(path)
+    return media.read_audio(config.input_file(path, "path", t("dataset.audio_gone")))
 
 
 def write_wav(path: str | Path, y: np.ndarray, sr: int) -> None:

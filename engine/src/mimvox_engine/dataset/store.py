@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 import logging
 import re
-import shutil
 import threading
 from pathlib import Path
 from typing import Any
@@ -11,7 +10,7 @@ from typing import Any
 import numpy as np
 import soundfile as sf
 
-from .. import aio, config, denoise, paths, speech
+from .. import aio, config, denoise, pathcheck, paths, speech
 from ..i18n import t
 from ..registry import EngineError, method
 from . import live, pace, quality
@@ -377,7 +376,7 @@ def _start_over(vdir: Path, language: Any) -> None:
         old = json.load(f)
     for p in vdir.iterdir():
         if p.is_dir():
-            shutil.rmtree(p)
+            pathcheck.remove_tree(p)
         elif p != meta_path:
             p.unlink()
     meta = {k: old[k] for k in ("id", "name", "created") if k in old}

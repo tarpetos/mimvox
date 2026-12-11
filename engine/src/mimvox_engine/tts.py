@@ -5,7 +5,6 @@ import contextlib
 import logging
 import os
 import re
-import shutil
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from pathlib import Path
@@ -21,6 +20,7 @@ from . import (
     config,
     marks,
     media,
+    pathcheck,
     reflang,
     results,
     rvc,
@@ -389,7 +389,7 @@ async def _warm_up(data: config.DataDir) -> None:
     except Exception:
         log.exception("speech model warm-up failed")
     finally:
-        await aio.run_io(shutil.rmtree, warm_dir, ignore_errors=True)
+        await aio.run_io(pathcheck.remove_tree, warm_dir, ignore_errors=True)
 
 
 def _prewarm_redub() -> None:
@@ -865,7 +865,7 @@ def _gc_tmp(data: config.DataDir) -> None:
     try:
         for p in data.tmp.iterdir():
             if p.name.startswith("job-") and p.is_dir() and time.time() - p.stat().st_mtime > 3600:
-                shutil.rmtree(p, ignore_errors=True)
+                pathcheck.remove_tree(p, ignore_errors=True)
     except OSError:
         pass
 
@@ -990,7 +990,7 @@ async def _warm(
         ctx.emit("voice.warm", {"id": vid, "ok": False, **failure(exc, t("tts.warm_failed"))})
     finally:
         _WARMING.discard(vid)
-        await aio.run_io(shutil.rmtree, warm_dir, ignore_errors=True)
+        await aio.run_io(pathcheck.remove_tree, warm_dir, ignore_errors=True)
 
 
 async def release_gpu(ctx: Context, holder: str | None = None) -> None:

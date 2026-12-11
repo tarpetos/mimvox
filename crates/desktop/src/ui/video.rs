@@ -3,6 +3,8 @@
 
 use std::io::Read;
 use std::path::{Path, PathBuf};
+
+use crate::engine::path::{FullPath, PathArgs};
 use std::process::{Child, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::Relaxed};
 use std::sync::{Arc, Mutex};
@@ -61,7 +63,11 @@ pub fn follow(want: Option<Want>) {
     );
     let (p, px, st, sh, a) = (w.path.to_path_buf(), pixels.clone(), stop.clone(), shown.clone(), at.clone());
     let (track, size) = (w.track, w.size);
-    std::thread::spawn(move || run(&p, track, size, &px, &st, &sh, &a));
+    std::thread::spawn(move || {
+        if let Ok(p) = FullPath::full(p) {
+            run(&p, track, size, &px, &st, &sh, &a);
+        }
+    });
     *viewer = Some(Viewer { path: w.path.to_path_buf(), track, size, pixels, stop, shown, at });
 }
 
@@ -105,15 +111,17 @@ pub fn pixels() -> Option<rune::Pixels> {
 }
 
 /// `seek`: ffmpeg's input options for where to start.
-fn spawn(path: &Path, seek: &[&str], (w, h): (u32, u32)) -> Option<Child> {
+fn spawn(path: &FullPath, seek: &[&str], (w, h): (u32, u32)) -> Option<Child> {
     let fit = format!(
         "fps={FPS},scale={w}:{h}:force_original_aspect_ratio=decrease,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,format=rgba"
     );
     super::ffmpeg::command()?
         .args(["-v", "error"])
         .args(seek)
-        .arg("-i")
-        .arg(path)
+        .args(["-i"])
+        .path_arg(path)
+        .map_err(super::ffmpeg::logged)
+        .ok()?
         .args(["-an", "-sn", "-vf", &fit, "-f", "rawvideo", "-"])
         .stdout(Stdio::piped())
         .spawn()
@@ -121,7 +129,7 @@ fn spawn(path: &Path, seek: &[&str], (w, h): (u32, u32)) -> Option<Child> {
 }
 
 /// The video's last frame: a finished track asks for a time past it, where ffmpeg has none.
-fn last_frame(path: &Path, (w, h): (u32, u32)) -> Option<Vec<u8>> {
+fn last_frame(path: &FullPath, (w, h): (u32, u32)) -> Option<Vec<u8>> {
     let mut child = Some(spawn(path, &["-sseof", "-1"], (w, h))?);
     let (mut last, mut frame) = (None, vec![0u8; (w * h * 4) as usize]);
     while child.as_mut().and_then(|c| c.stdout.as_mut()).is_some_and(|out| out.read_exact(&mut frame).is_ok()) {
@@ -139,7 +147,7 @@ fn end(child: &mut Option<Child>) {
 }
 
 fn run(
-    path: &Path,
+    path: &FullPath,
     track: u64,
     (w, h): (u32, u32),
     pixels: &rune::Pixels,
@@ -215,7 +223,7 @@ mod tests {
         let Some(mut make) = super::super::ffmpeg::command() else { return };
         let dir = std::env::temp_dir().join(format!("mimvox-video-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let clip = dir.join("clip.mkv");
+        let clip = FullPath::full(dir.join("clip.mkv")).unwrap();
         let ok = make
             .args(["-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=320x240:r=25:d=2", "-c:v", "ffv1"])
             .arg(&clip)

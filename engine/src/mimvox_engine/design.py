@@ -9,7 +9,6 @@ import json
 import logging
 import math
 import re
-import shutil
 import time
 from pathlib import Path
 from typing import Any
@@ -17,7 +16,7 @@ from typing import Any
 import numpy as np
 import soundfile as sf
 
-from . import aio, backends, config, dubmix, reflang, tts, watermark
+from . import aio, backends, config, dubmix, pathcheck, reflang, tts, watermark
 from .backends import SynthParams, names
 from .backends.holos import HOLOS
 from .backends.omnivoice import OMNIVOICE
@@ -88,7 +87,7 @@ def _new_take(root: Path) -> Path:
 def _prune(root: Path) -> None:
     takes = sorted((p for p in root.iterdir() if p.is_dir()), key=lambda p: p.name, reverse=True)
     for old in takes[KEEP:]:
-        shutil.rmtree(old, ignore_errors=True)
+        pathcheck.remove_tree(old, ignore_errors=True)
 
 
 def _read(take: Path) -> dict[str, Any] | None:
@@ -296,7 +295,7 @@ async def _make(
         }
         return await aio.run_io(_save, take, meta)
     except BaseException:
-        await aio.run_io(shutil.rmtree, take, True)
+        await aio.run_io(pathcheck.remove_tree, take, ignore_errors=True)
         raise
 
 
@@ -322,7 +321,7 @@ def voices_design_delete(ctx: Context, params: dict[str, Any]) -> dict[str, Any]
             raise EngineError("not_found", t("design.take_gone"), f"no design take {take!r}")
         doomed = [root / take]
     for p in doomed:
-        shutil.rmtree(p, ignore_errors=True)
+        pathcheck.remove_tree(p, ignore_errors=True)
     return {"takes": _takes(data)}
 
 
