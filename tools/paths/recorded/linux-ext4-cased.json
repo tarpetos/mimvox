@@ -44,6 +44,7 @@
    "realpath": {
     "names:zero": "X:ValueError",
     "paths:dangling": "{dir}/p/missing",
+    "paths:device-link": "/dev/null",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -87,6 +88,7 @@
     "lengths:emoji-64": "ENAMETOOLONG",
     "names:zero": "X:ValueError",
     "paths:dangling": "ENOENT",
+    "paths:device-link": "/dev/null",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -118,6 +120,7 @@
    "resolve": {
     "names:zero": "X:ValueError",
     "paths:dangling": "{dir}/p/missing",
+    "paths:device-link": "/dev/null",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -189,6 +192,7 @@
    "realpath": {
     "names:zero": "X:ValueError",
     "paths:dangling": "{dir}/p/missing",
+    "paths:device-link": "/dev/null",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -232,6 +236,7 @@
     "lengths:emoji-64": "ENAMETOOLONG",
     "names:zero": "X:ValueError",
     "paths:dangling": "ENOENT",
+    "paths:device-link": "/dev/null",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -263,6 +268,7 @@
    "resolve": {
     "names:zero": "X:ValueError",
     "paths:dangling": "{dir}/p/missing",
+    "paths:device-link": "/dev/null",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -334,6 +340,7 @@
    "realpath": {
     "names:zero": "X:ValueError",
     "paths:dangling": "{dir}/p/missing",
+    "paths:device-link": "/dev/null",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -377,6 +384,7 @@
     "lengths:emoji-64": "ENAMETOOLONG",
     "names:zero": "X:ValueError",
     "paths:dangling": "ENOENT",
+    "paths:device-link": "/dev/null",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -408,6 +416,7 @@
    "resolve": {
     "names:zero": "X:ValueError",
     "paths:dangling": "{dir}/p/missing",
+    "paths:device-link": "/dev/null",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -479,6 +488,7 @@
    "realpath": {
     "names:zero": "X:ValueError",
     "paths:dangling": "{dir}/p/missing",
+    "paths:device-link": "/dev/null",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -522,6 +532,7 @@
     "lengths:emoji-64": "ENAMETOOLONG",
     "names:zero": "X:ValueError",
     "paths:dangling": "ENOENT",
+    "paths:device-link": "/dev/null",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "ENOTDIR",
@@ -553,6 +564,7 @@
    "resolve": {
     "names:zero": "X:ValueError",
     "paths:dangling": "{dir}/p/missing",
+    "paths:device-link": "/dev/null",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -623,6 +635,7 @@
    "realpath": {
     "names:zero": "X:ValueError",
     "paths:dangling": "{dir}/p/missing",
+    "paths:device-link": "/dev/null",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -666,6 +679,7 @@
     "lengths:emoji-64": "ENAMETOOLONG",
     "names:zero": "X:ValueError",
     "paths:dangling": "ENOENT",
+    "paths:device-link": "/dev/null",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "ENOTDIR",
@@ -697,6 +711,7 @@
    "resolve": {
     "names:zero": "X:ValueError",
     "paths:dangling": "{dir}/p/missing",
+    "paths:device-link": "/dev/null",
     "paths:dot": "{dir}/p/sub/inner",
     "paths:doubled": "{dir}/p/sub/inner",
     "paths:file-dot": "{dir}/p/present -> file p/present",
@@ -798,14 +813,14 @@
    }
   },
   "checked": {
-   "a-name-is-kept": 67,
+   "a-name-is-kept": 68,
    "another-spelling-is-that-file-or-none": 10,
-   "one-file-one-identity": 158,
-   "python-realpath-keeps-the-file": 170,
-   "python-sees-what-the-system-does": 122,
-   "rust-canonicalize-keeps-the-file": 91,
-   "rust-sees-what-the-system-does": 122,
-   "the-system-names-what-is-open": 91
+   "one-file-one-identity": 160,
+   "python-realpath-keeps-the-file": 172,
+   "python-sees-what-the-system-does": 126,
+   "rust-canonicalize-keeps-the-file": 92,
+   "rust-sees-what-the-system-does": 126,
+   "the-system-names-what-is-open": 92
   },
   "lengths": {
    "ascii-255": {
@@ -851,10 +866,21 @@
   },
   "links": {
    "dangling": "ok",
+   "device-link": "ok",
+   "fifo": "ok",
    "file-symlink": "ok",
    "hard": "ok",
    "link": "ok",
    "loop": "ok"
+  },
+  "listed": {
+   "dangling": "yes",
+   "device-link": "yes",
+   "fifo": "yes",
+   "file-symlink": "yes",
+   "hard": "yes",
+   "link": "yes",
+   "loop": "yes"
   },
   "names": {
    "apostrophe": {
@@ -1077,6 +1103,11 @@
     "open": "this",
     "raw": "ok"
    },
+   "nul-dot": {
+    "listed": "exact",
+    "open": "this",
+    "raw": "ok"
+   },
    "nul-txt": {
     "listed": "exact",
     "open": "this",
@@ -1203,6 +1234,10 @@
     "named": "none",
     "open": "ENOENT"
    },
+   "device-link": {
+    "named": "none",
+    "open": "device"
+   },
    "dot": {
     "named": "{dir}/p/sub/inner",
     "open": "file p/sub/inner"
@@ -1210,6 +1245,10 @@
    "doubled": {
     "named": "{dir}/p/sub/inner",
     "open": "file p/sub/inner"
+   },
+   "fifo": {
+    "named": "none",
+    "open": "device"
    },
    "file-dot": {
     "named": "none",
@@ -1265,7 +1304,7 @@
    },
    "raw-space-folder-itself": {
     "named": "{dir}/p/t/space ",
-    "open": "dir {dir}/p/t/space"
+    "open": "dir {dir}/p/t/space "
    },
    "through-dangling": {
     "named": "none",
@@ -1317,6 +1356,9 @@
    "open": {},
    "real": {
     "names:zero": "X:refused",
+    "paths:device-link": "/dev/null",
+    "paths:fifo": "same",
+    "shapes:device-null": "same",
     "shapes:relative-past-limit": "{dir}/p/present -> file p/present"
    }
   },
@@ -1325,6 +1367,11 @@
     "named": "{dir}/p/present",
     "open": "file p/present",
     "text": "/../..{dir}/p/present"
+   },
+   "device-null": {
+    "named": "none",
+    "open": "device",
+    "text": "/dev/null"
    },
    "relative": {
     "named": "{dir}/p/sub/inner",
