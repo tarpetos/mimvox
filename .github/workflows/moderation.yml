@@ -1,0 +1,86 @@
+name: Remove malware posts
+
+on:
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created, edited]
+  discussion:
+    types: [created, edited]
+  discussion_comment:
+    types: [created, edited]
+  workflow_dispatch:
+    inputs:
+      text:
+        description: Text to check (nothing is removed)
+        required: true
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+  discussions: write
+
+jobs:
+  check:
+    name: Check the post
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'),
+        github.event.comment.author_association || github.event.issue.author_association || github.event.discussion.author_association)
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/moderation
+
+      - name: Check and remove
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          DISPATCHED: ${{ inputs.text }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          COMMENT_NODE: ${{ github.event.comment.node_id }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE: ${{ github.event.issue.number }}
+          DISCUSSION_TITLE: ${{ github.event.discussion.title }}
+          DISCUSSION_BODY: ${{ github.event.discussion.body }}
+          DISCUSSION_NODE: ${{ github.event.discussion.node_id }}
+          AUTHOR: ${{ github.event.comment.user.login || github.event.issue.user.login || github.event.discussion.user.login }}
+        run: |
+          case "$EVENT" in
+            workflow_dispatch) text=$DISPATCHED ;;
+            issues) text="$ISSUE_TITLE"$'\n'"$ISSUE_BODY" ;;
+            discussion) text="$DISCUSSION_TITLE"$'\n'"$DISCUSSION_BODY" ;;
+            *) text=$COMMENT_BODY ;;
+          esac
+          if reason=$(printf '%s' "$text" | .github/moderation/check.sh); then
+            echo "Nothing to remove."
+            exit 0
+          fi
+          echo "Found: $reason"
+          [ "$EVENT" = workflow_dispatch ] && exit 0
+
+          warning="A post by $AUTHOR was removed: it asked readers to run a $reason. Please do not run commands or open files from it. @tarpetos"
+          removed="This text was removed: it asked readers to run a $reason."
+          case "$EVENT" in
+            issue_comment)
+              gh api -X DELETE "repos/$REPO/issues/comments/$COMMENT_ID"
+              gh api "repos/$REPO/issues/$ISSUE/comments" -f body="$warning" --silent ;;
+            issues)
+              gh api -X PATCH "repos/$REPO/issues/$ISSUE" -f title="Removed" -f body="$removed" -f state=closed -f state_reason=not_planned --silent
+              gh api -X PUT "repos/$REPO/issues/$ISSUE/lock" -f lock_reason=spam --silent
+              gh api "repos/$REPO/issues/$ISSUE/comments" -f body="$warning" --silent ;;
+            discussion_comment)
+              gh api graphql -f query='mutation($id: ID!) { deleteDiscussionComment(input: {id: $id}) { clientMutationId } }' -f id="$COMMENT_NODE" --silent
+              gh api graphql -f query='mutation($id: ID!, $body: String!) { addDiscussionComment(input: {discussionId: $id, body: $body}) { clientMutationId } }' -f id="$DISCUSSION_NODE" -f body="$warning" --silent ;;
+            discussion)
+              gh api graphql -f query='mutation($id: ID!, $body: String!) { updateDiscussion(input: {discussionId: $id, title: "Removed", body: $body}) { clientMutationId } }' -f id="$DISCUSSION_NODE" -f body="$removed" --silent
+              gh api graphql -f query='mutation($id: ID!) { lockLockable(input: {lockableId: $id, lockReason: SPAM}) { clientMutationId } }' -f id="$DISCUSSION_NODE" --silent
+              gh api graphql -f query='mutation($id: ID!, $body: String!) { addDiscussionComment(input: {discussionId: $id, body: $body}) { clientMutationId } }' -f id="$DISCUSSION_NODE" -f body="$warning" --silent ;;
+          esac
+          echo "Removed."
