@@ -486,6 +486,8 @@ class Windows:
             w.LPWSTR,
             w.DWORD,
         )
+        k.GetFileAttributesW.restype = w.DWORD
+        k.GetFileAttributesW.argtypes = (w.LPCWSTR,)
         k.GetDriveTypeW.restype = w.UINT
         k.GetDriveTypeW.argtypes = (w.LPCWSTR,)
         k.GetVolumeNameForVolumeMountPointW.argtypes = (w.LPCWSTR, w.LPWSTR, w.DWORD)
@@ -675,6 +677,16 @@ class Windows:
     def remote(self, drive: str) -> bool:
         """Whether Windows says that ``drive`` (``Z:``) is a share of another computer, or of this one, mapped."""
         return self.k.GetDriveTypeW(drive[:2] + SEP) == self.DRIVE_REMOTE
+
+    def linked(self, path: str) -> bool:
+        """Whether a name in the full ``path`` is a link (a reparse point): the path then leads where the link does."""
+        parts = path.split(SEP)
+        for upto in range(2, len(parts) + 1):
+            found = self.k.GetFileAttributesW(self.exact(SEP.join(parts[:upto])))
+            # INVALID_FILE_ATTRIBUTES: nothing is there under this name.
+            if found != 0xFFFFFFFF and found & self.REPARSE:
+                return True
+        return False
 
     def mapped(self, drive: str) -> str | None:
         r"""A drive letter that stands for the share of ``drive`` on this computer (``net use Z: \\localhost\C$``)."""
@@ -1194,6 +1206,7 @@ class Run:
             if record["full"] is not None:
                 record["device"] = record["full"].startswith(DEVICES)
                 record["remote"] = on_a_drive(record["full"]) and system.remote(record["full"])
+                record["linked"] = on_a_drive(record["full"]) and system.linked(record["full"])
                 record["exact"] = system.look(system.exact(record["full"]))
                 if look["kind"] in DENIED or record["exact"]["kind"] in DENIED:
                     record["entry"] = system.entry(record["full"])
@@ -1517,14 +1530,19 @@ class Run:
         for key, record in records:
             if record["full"] != record["text"] or not on_a_drive(record["text"]) or record.get("remote"):
                 continue
+            if record.get("linked"):
+                continue
             checked += 1
             found = (record["look"]["kind"], record["exact"]["kind"], record.get("made"))
             if "device" in found:
                 broken.append(f"{key}: GetFullPathNameW leaves the text as it is, and it is a device: {found}")
         self.claim(
             "unchanged-text-is-no-device",
-            "A full path on a disk of this computer (a drive letter that GetDriveTypeW does not call remote) that "
-            "GetFullPathNameW leaves as it is never opens or creates a device. (A text that starts with \\\\ can, "
+            "A full path on a disk of this computer (a drive letter that GetDriveTypeW does not call remote), in "
+            "which no name is a link (a reparse point, for GetFileAttributesW), that GetFullPathNameW leaves as it "
+            "is never opens or creates a device. A link leads where it says, also off the disk: a symlink to "
+            "\\\\localhost\\pipe\\<name>, and a name under a folder symlink to \\\\localhost\\pipe, open that pipe "
+            "(pipe-link and pipe-folder-link in the shapes). (A text that starts with \\\\ can be a device too, "
             "also one that is left as it is: see the shapes for \\\\.\\, \\\\?\\ and the pipe of a server. A drive "
             "letter that stands for a share is a share: see the shapes for a mapped drive.)",
             broken,
