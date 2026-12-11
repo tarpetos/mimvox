@@ -5,6 +5,9 @@
 * **Odinstalowanie usuwa folder danych z nieangielską nazwą lub długą ścieżką:** w systemie Windows usunięcie silnika
   mowy z modelami albo wszystkiego nie ruszało folderu danych, gdy jego ścieżka zawierała litery takie jak cyrylica
   (`D:\Мої голоси\дані`) lub miała ponad 260 znaków, więc na dysku zostawały dziesiątki gigabajtów.
+* **Aktualizacje w folderze danych z `:` w ścieżce:** w systemach Linux i macOS aplikacja nie mogła zaktualizować
+  instalacji, której folder danych ma `:` w ścieżce (np. `~/old:install`): instalator od razu się zatrzymywał, a
+  aplikacja pokazywała tylko ogólny błąd. Teraz aplikacja aktualizuje taką instalację tak samo jak `setup.sh`.
 
 ## 0.10.5
 

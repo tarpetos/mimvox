@@ -6,6 +6,10 @@
   moteur vocal et ses modèles, ou tout, laissait le dossier de données intact quand son chemin contenait des lettres
   comme le cyrillique (`D:\Мої голоси\дані`) ou dépassait 260 caractères, si bien que des dizaines de gigaoctets
   restaient sur le disque.
+* **Mises à jour dans un dossier de données avec `:` dans son chemin :** sous Linux et macOS, l'application ne pouvait
+  pas mettre à jour une installation dont le dossier de données a un `:` dans son chemin (comme `~/old:install`) :
+  l'installation s'arrêtait aussitôt et l'application n'affichait qu'un échec général. L'application met désormais à
+  jour une telle installation comme le fait `setup.sh`.
 
 ## 0.10.5
 

@@ -5,6 +5,9 @@
 * **Kaldırma, adı İngilizce olmayan veya yolu uzun bir veri klasörünü siliyor:** Windows'ta konuşma motorunu ve
   modellerini ya da her şeyi kaldırmak, yolunda Kiril gibi harfler olan (`D:\Мої голоси\дані`) veya 260 karakterden uzun
   olan veri klasörüne dokunmuyordu; bu yüzden diskte onlarca gigabayt kalıyordu.
+* **Yolunda `:` olan bir veri klasöründe güncellemeler:** Linux ve macOS'ta uygulama, veri klasörünün yolunda `:`
+  olan bir kurulumu (örneğin `~/old:install`) güncelleyemiyordu: kurulum hemen duruyor ve uygulama yalnızca genel bir
+  hata gösteriyordu. Uygulama artık böyle bir kurulumu `setup.sh` ile aynı şekilde güncelliyor.
 
 ## 0.10.5
 

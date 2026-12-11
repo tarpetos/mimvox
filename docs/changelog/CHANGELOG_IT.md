@@ -5,6 +5,9 @@
 * **La disinstallazione rimuove una cartella dati con un nome non inglese o un percorso lungo:** su Windows, rimuovere
   il motore vocale e i suoi modelli, o tutto, lasciava intatta la cartella dati quando il suo percorso conteneva lettere
   come quelle cirilliche (`D:\Мої голоси\дані`) o superava i 260 caratteri, così decine di gigabyte restavano sul disco.
+* **Aggiornamenti in una cartella dati con `:` nel percorso:** su Linux e macOS l'app non riusciva ad aggiornare
+  un'installazione la cui cartella dati ha un `:` nel percorso (come `~/old:install`): la configurazione si fermava
+  subito e l'app mostrava solo un errore generico. Ora l'app aggiorna un'installazione del genere come fa `setup.sh`.
 
 ## 0.10.5
 
