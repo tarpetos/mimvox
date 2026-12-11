@@ -9,6 +9,8 @@ use rune::{El, col, el, row, text};
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 
+use crate::engine::path::FullPath;
+
 #[derive(Default)]
 struct Shared {
     /// `(percent 0..=100, "a/b GB")` from the latest `[move] NN% ...` line.
@@ -29,7 +31,7 @@ enum Phase {
     Idle,
     Picking,
     Confirm {
-        target: PathBuf,
+        target: FullPath,
         facts: Facts,
     },
     Running {
@@ -42,7 +44,7 @@ enum Phase {
 pub struct RelocateState {
     phase: Phase,
     /// (folder it was measured for, bytes free on its drive).
-    free: Option<(PathBuf, Option<u64>)>,
+    free: Option<(FullPath, Option<u64>)>,
 }
 
 impl RelocateState {
@@ -56,7 +58,7 @@ pub fn start(s: &mut AppState) {
         return;
     }
     s.relocate.phase = Phase::Picking;
-    let start = s.shell.data_dir.parent().map(Path::to_path_buf).filter(|d| d.is_dir());
+    let start = s.shell.data_dir.parent().filter(|d| d.is_dir()).map(|d| d.to_path_buf());
     std::thread::spawn(move || {
         let mut dialog = rfd::FileDialog::new().set_title(t("data.pick_title"));
         if let Some(dir) = start {
@@ -81,32 +83,35 @@ pub fn measure_free(s: &mut AppState) {
     }
     let dir = s.shell.data_dir.clone();
     std::thread::spawn(move || {
-        let bytes = super::onboarding::free_bytes(&dir.display().to_string());
+        let bytes = super::onboarding::free_bytes(&dir);
         events::post(move |s| s.relocate.free = Some((dir, bytes)));
     });
 }
 
-fn dir_size(dir: &Path) -> u64 {
-    let Ok(rd) = std::fs::read_dir(dir) else { return 0 };
-    rd.flatten()
-        .map(|e| match e.file_type() {
-            Ok(t) if t.is_dir() => dir_size(&e.path()),
-            Ok(t) if t.is_file() => e.metadata().map_or(0, |m| m.len()),
-            _ => 0,
-        })
-        .sum()
+fn dir_size(dir: &FullPath) -> u64 {
+    let Ok(rd) = dir.read_dir() else { return 0 };
+    rd.map(|(path, e)| match e.file_type() {
+        Ok(t) if t.is_dir() => dir_size(&path),
+        Ok(t) if t.is_file() => e.metadata().map_or(0, |m| m.len()),
+        _ => 0,
+    })
+    .sum()
 }
 
-fn final_target(chosen: &Path) -> PathBuf {
-    if chosen.file_name().is_some_and(|n| n == "mimvox") { chosen.to_path_buf() } else { chosen.join("mimvox") }
+fn final_target(chosen: &FullPath) -> FullPath {
+    if chosen.file_name().is_some_and(|n| n == "mimvox") { chosen.clone() } else { chosen.join("mimvox") }
 }
 
 fn begin_confirm(s: &mut AppState, chosen: PathBuf) {
+    let Ok(chosen) = FullPath::full(chosen) else {
+        s.relocate.phase = Phase::Idle;
+        return;
+    };
     let target = final_target(&chosen);
-    let (from, probe, for_target) = (s.shell.data_dir.clone(), chosen.display().to_string(), target.clone());
+    let (from, for_target) = (s.shell.data_dir.clone(), target.clone());
     std::thread::spawn(move || {
         let size = dir_size(&from);
-        let free = super::onboarding::free_bytes(&probe);
+        let free = super::onboarding::free_bytes(&chosen);
         events::post(move |s| {
             if let Phase::Confirm { target, facts } = &mut s.relocate.phase
                 && *target == for_target
@@ -124,11 +129,14 @@ fn cancel(s: &mut AppState) {
 
 fn blocked(s: &AppState, target: &Path) -> Option<String> {
     let cur = &s.shell.data_dir;
-    if target == cur.as_path() {
+    if crate::engine::path::same(target, cur) {
         return Some(t("data.same_folder"));
     }
-    if target.starts_with(cur) {
+    if crate::engine::path::within(target, cur) {
         return Some(t("data.inside"));
+    }
+    if let Err(refused) = super::onboarding::handed_folder(target) {
+        return Some(super::onboarding::folder_refused(&refused));
     }
     if std::env::var_os("MIMVOX_DATA").is_some_and(|v| !v.is_empty()) {
         return Some(t("data.fixed"));
@@ -148,8 +156,8 @@ fn run(s: &mut AppState) {
     if blocked(s, &target).is_some() {
         return;
     }
-    let mut cmd = match super::setuprun::command(&["--move-to".into(), target.clone().into_os_string(), "--yes".into()])
-    {
+    let Ok(target) = target.plain() else { return };
+    let mut cmd = match super::setuprun::command(&["--move-to".into(), target.into_os_string(), "--yes".into()]) {
         Ok(c) => c,
         Err(e) => {
             s.relocate.phase = Phase::Failed(super::errors::logged(&t("data.part_missing"), e));
@@ -368,14 +376,14 @@ fn dialog(p: &Palette, title: &str) -> El {
 }
 
 pub fn demo(s: &mut AppState) {
-    s.shell.data_dir = PathBuf::from("/home/me/.local/share/mimvox");
+    s.shell.data_dir = FullPath::given("/home/me/.local/share/mimvox").expect("a full path");
     s.relocate.free = Some((s.shell.data_dir.clone(), Some(84_600_000_000)));
 }
 
 pub fn scene_confirm(s: &mut AppState) {
     super::settings::scene_data(s);
     let facts = Facts { size: Some(31_400_000_000), free: Some(212_000_000_000), done: true };
-    s.relocate.phase = Phase::Confirm { target: PathBuf::from("/mnt/d/Voices/mimvox"), facts };
+    s.relocate.phase = Phase::Confirm { target: FullPath::given("/mnt/d/Voices/mimvox").expect("a full path"), facts };
 }
 
 pub fn scene_running(s: &mut AppState) {
@@ -387,4 +395,32 @@ pub fn scene_running(s: &mut AppState) {
 pub fn scene_failed(s: &mut AppState) {
     super::settings::scene_data(s);
     s.relocate.phase = Phase::Failed("The move failed: Not enough free space on the target drive.".into());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_move_that_stops_half_way_leaves_mimvox_on_the_old_folder() {
+        let mut s = AppState::default();
+        let old = s.shell.data_dir.clone();
+        let plain = "There is not enough free space on the new drive";
+        let failed = format!("[move] failed: {plain}");
+        for (last, said) in [
+            (
+                "[move] failed: [Errno 28] No space left on device: '/mnt/usb/mimvox/voices/anna/model.pth'. Run the \
+                 same command again to resume.",
+                t("data.stopped"),
+            ),
+            (failed.as_str(), tf("data.failed_why", &[("why", &shell::sentence(plain))])),
+        ] {
+            s.relocate.phase = Phase::Running { shared: Shared::default() };
+            on_line(&mut s, "[move] 42% 8.1/19.3 GB".into());
+            on_line(&mut s, last.into());
+            on_exit(&mut s, Some(1));
+            assert!(matches!(&s.relocate.phase, Phase::Failed(msg) if *msg == said), "{last}");
+            assert_eq!(s.shell.data_dir, old);
+        }
+    }
 }

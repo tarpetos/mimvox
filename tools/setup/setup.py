@@ -50,15 +50,24 @@ def plain(path: Path) -> str:
 
 
 def real(path: Path) -> Path:
-    # Windows' resolve() turns a mapped drive into \\server\share and can keep \\?\ past 260 characters.
-    if os.name == "nt":
-        return Path(os.path.normpath(Path(plain(path)).absolute()))
-    return path.resolve()
+    return _pathcheck().full(path)
 
 
 def file_uri(path: Path) -> str:
-    # as_uri() reads Windows' \\?\D:\ form as a server named "?": file://%3F/D%3A/...
-    return Path(plain(path.absolute())).as_uri()
+    check = _pathcheck()
+    try:
+        return check.uri(path)
+    except check.Refused as refused:
+        raise SetupError(f"{path}: {check.said(refused.key, t)}", kind=_kind(refused)) from None
+
+
+def put_on_path(folder: Path | str) -> None:
+    """``folder`` first on PATH of this process; what is there already stays as it is."""
+    check = _pathcheck()
+    try:
+        os.environ["PATH"] = check.env_list([folder], os.environ.get("PATH"))
+    except check.Refused as refused:
+        raise SetupError(f"{folder}: {check.said(refused.key, t)}", kind=_kind(refused)) from None
 
 
 def constraint_args(path: Path) -> list[str]:
@@ -802,13 +811,20 @@ def location_file(plat: str) -> Path:
 
 
 def read_location(plat: str) -> Path | None:
-    try:
-        import tomllib
+    """The data folder location.toml names; None without that file. A file that names none stops setup: the default
+    folder is not the one the user chose."""
+    import tomllib
 
-        value = tomllib.loads(location_file(plat).read_text(encoding="utf-8")).get("data_dir")
-    except (OSError, ValueError, ImportError):
+    path = location_file(plat)
+    try:
+        value = tomllib.loads(path.read_text(encoding="utf-8")).get("data_dir")
+    except FileNotFoundError:
         return None
-    return Path(value) if isinstance(value, str) and value.strip() else None
+    except (OSError, ValueError) as error:
+        raise SetupError(f"{path} cannot be read ({error}): delete it, or pass --data-dir", kind="path") from error
+    if not isinstance(value, str) or not value.strip():
+        raise SetupError(f"{path} names no data folder: delete it, or pass --data-dir", kind="path")
+    return Path(value)
 
 
 def previous_components(data_dir: Path) -> set[str] | None:
@@ -917,11 +933,6 @@ def _is_junction(path: Path) -> bool:
     return getattr(path, "is_junction", lambda: False)()
 
 
-def _inside(child: Path, parent: Path) -> bool:
-    c, p = os.path.normcase(str(child)), os.path.normcase(str(parent)).rstrip("\\/")
-    return c == p or c.startswith(p + os.sep)
-
-
 def swap_venv(venv: Path, new: Path) -> None:
     old = venv.with_name(venv.name + ".old")
     if old.exists():
@@ -983,7 +994,7 @@ def amd_gpu() -> Gpu | None:
 
 
 def amd_gpu_name(dev: Path) -> str:
-    rocminfo = shutil.which("rocminfo") or "/opt/rocm/bin/rocminfo"
+    rocminfo = _pathcheck().program("rocminfo") or _pathcheck().program("/opt/rocm/bin/rocminfo") or "rocminfo"
     try:
         out = subprocess.run([rocminfo], capture_output=True, text=True, timeout=10, check=False).stdout
         names = re.findall(r"Marketing Name:\s*(.*(?:Radeon|Instinct).*)", out)
@@ -992,7 +1003,7 @@ def amd_gpu_name(dev: Path) -> str:
     except (OSError, subprocess.SubprocessError):
         pass
     try:
-        slot = dev.resolve().name
+        slot = real(dev).name
         out = subprocess.run(
             ["lspci", "-mm", "-s", slot], capture_output=True, text=True, timeout=10, check=False
         ).stdout
@@ -1355,7 +1366,7 @@ class Setup:
     def _detect_gpu(self) -> Gpu:
         if self.plat == "macos":
             return Gpu("mps") if self.arch == "arm64" else Gpu("cpu")
-        smi = shutil.which("nvidia-smi")
+        smi = _pathcheck().program("nvidia-smi")
         if smi:
             out = self.read([smi, "--query-gpu=name,memory.total", "--format=csv,noheader,nounits"]).strip()
             if out:
@@ -1536,23 +1547,22 @@ class Setup:
                 if not interactive:
                     return
                 try:
-                    answer = input("[setup] Continue? [Y/n, or type another folder] ").strip().strip('"')
+                    answer = input("[setup] Continue? [Y/n, or type another folder] ")
                 except EOFError:
                     raise SystemExit("[setup] Cancelled.") from None
-                if answer.lower() in ("", "y", "yes"):
+                if answer.strip().lower() in ("", "y", "yes"):
                     return
-            if answer.lower() in ("n", "no"):
+            if answer.strip().lower() in ("n", "no"):
                 try:
-                    answer = input("[setup] Install into which folder (empty to cancel)? ").strip().strip('"')
+                    answer = input("[setup] Install into which folder (empty to cancel)? ")
                 except EOFError:
                     answer = ""
-                if not answer:
+                if not answer.strip():
                     raise SystemExit("[setup] Cancelled.")
-            path = Path(answer).expanduser()
-            if not path.is_absolute():
-                say("Please give a full path (for example D:\\Voice or /data/voice).")
-                continue
-            self.data_dir = real(path)
+            try:
+                self.data_dir = usable_data_dir(real(typed_folder(answer)))
+            except SetupError as error:
+                say(f"{error}")
 
     def toolchains(self) -> None:
         if self.skip_toolchain:
@@ -1581,7 +1591,7 @@ class Setup:
             self.run([*WINGET, "Git.Git"])
             for candidate in (r"C:\Program Files\Git\cmd", r"C:\Program Files (x86)\Git\cmd"):
                 if Path(candidate, "git.exe").exists():
-                    os.environ["PATH"] = candidate + os.pathsep + os.environ["PATH"]
+                    put_on_path(candidate)
         elif self.plat == "linux":
             self._linux_install()  # the package set holds git
         if not shutil.which("git"):
@@ -1681,7 +1691,12 @@ class Setup:
 
     def temp_dir(self) -> Path:
         path = self.data_dir / "tmp" / "setup"
-        path.mkdir(parents=True, exist_ok=True)
+        try:
+            path.mkdir(parents=True, exist_ok=True)
+        except OSError as error:
+            check = _pathcheck()
+            said = t("path.disk_full") if error.errno == errno.ENOSPC else check.said(check.DENIED, t)
+            raise SetupError(f"{self.data_dir}: {said}", kind="path") from error
         return path
 
     def ffmpeg_dir(self) -> Path:
@@ -1751,7 +1766,7 @@ class Setup:
             return found
         candidate = Path.home() / ".cargo" / "bin" / ("cargo.exe" if self.plat == "windows" else "cargo")
         if candidate.exists():
-            os.environ["PATH"] = str(candidate.parent) + os.pathsep + os.environ["PATH"]
+            put_on_path(candidate.parent)
             return str(candidate)
         return None
 
@@ -1851,7 +1866,7 @@ class Setup:
                     if not parts or member.issym() or member.islnk():
                         continue
                     target = dest.joinpath(*parts)
-                    if not target.resolve().is_relative_to(dest.resolve()):
+                    if not real(target).is_relative_to(real(dest)):
                         raise SetupError(f"The {name} archive holds a path outside its folder: {member.name}")
                     if member.isdir():
                         target.mkdir(parents=True, exist_ok=True)
@@ -1916,7 +1931,7 @@ class Setup:
         """Whether the venv's base Python (pyvenv.cfg ``home``) is one of <runtime>/python; runtimes set up before
         those were there use uv's default folder, which deleting the data folder leaves behind."""
         home = venv_home(venv)
-        return home is None or _inside(home.resolve(), self.python_dir.resolve())
+        return home is None or _pathcheck().within(home, self.python_dir)
 
     def _venv_step(
         self,
@@ -2256,7 +2271,7 @@ class Setup:
             )
         say("Better translation model: storing it in fp16 (about a minute)...")
         tmp = target / ".fp16"
-        shutil.rmtree(tmp, ignore_errors=True)
+        _pathcheck().remove_tree(tmp, ignore_errors=True)
         self.must(
             [py, "-I", "-c", NLLB_FP16_SCRIPT, target, tmp],
             "Converting the better translation model",
@@ -2266,7 +2281,7 @@ class Setup:
         if not (tmp / "model.safetensors").is_file():
             raise SetupError(f"Converting the better translation model wrote no model.safetensors in {tmp}.")
         (tmp / "model.safetensors").replace(target / "model.safetensors")
-        shutil.rmtree(tmp, ignore_errors=True)
+        _pathcheck().remove_tree(tmp, ignore_errors=True)
         fp32.unlink(missing_ok=True)
         if not self.has_better_translation():
             raise SetupError("The better translation model is incomplete; run this again.")
@@ -2781,7 +2796,7 @@ class Setup:
     def write_location(self) -> None:
         """``location.toml`` names the data dir only when it is not the default one; a stale pointer is removed."""
         path = location_file(self.plat)
-        if self.data_dir == real(default_data_dir(self.plat)):
+        if _pathcheck().same(self.data_dir, real(default_data_dir(self.plat))):
             try:
                 path.unlink()
                 say(f"Removed {path} (the data directory is the default again).")
@@ -2818,7 +2833,7 @@ class Setup:
                 say("Kept it. Run setup with --remove-indextts to delete it later.")
                 return
         say(f"Deleting {legacy}...")
-        shutil.rmtree(legacy, ignore_errors=True)
+        _pathcheck().remove_tree(legacy, ignore_errors=True)
         if legacy.exists():
             warn(f"Could not delete everything in {legacy} (a file in use?); delete the rest by hand.")
         else:
@@ -3006,7 +3021,7 @@ class Setup:
     def ready_lines(self) -> list[str]:
         binary = self.root / "target" / "release" / (BIN_NAME + (".exe" if self.plat == "windows" else ""))
         lines = ["Start the app with:"]
-        if self.data_dir != real(default_data_dir(self.plat)):
+        if not _pathcheck().same(self.data_dir, real(default_data_dir(self.plat))):
             lines.insert(0, f"The app finds the data directory {self.data_dir} through {location_file(self.plat)}.")
         app = self.root / "crates" / "desktop"
         if not (app / "Cargo.toml").is_file():
@@ -3220,11 +3235,9 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
 
 def find_uv() -> str:
     installed = os.environ.get(UV_ENV)
-    if installed and Path(installed).exists():
-        return installed
-    found = shutil.which("uv")
+    found = (installed and _pathcheck().program(installed)) or _pathcheck().program("uv")
     if found:
-        return found
+        return str(found)
     raise SetupError("uv was not found; run setup.sh / setup.cmd, which installs it.")
 
 
@@ -3232,13 +3245,12 @@ def choose_data_dir(args: argparse.Namespace, plat: str) -> Path:
     """``--data-dir`` > ``$MIMVOX_DATA`` > ask: a full setup never picks a place silently. Only ``--quick-check`` and
     ``--runtime-toml-only`` fall back to location.toml or the default directory."""
     explicit = args.data_dir or os.environ.get(DATA_ENV)
-    default = real((read_location(plat) or default_data_dir(plat)).expanduser())
     if explicit:
-        chosen = real(Path(explicit.strip().strip('"')).expanduser())
+        chosen = usable_data_dir(real(typed_folder(explicit)))
     elif args.quick_check or args.runtime_toml_only or args.remove:
-        chosen = default
+        chosen = remembered_data_dir(plat)
     elif not args.yes and sys.stdin.isatty():
-        chosen = ask_data_dir(plat, default)
+        chosen = ask_data_dir(plat, remembered_data_dir(plat))
     else:
         raise SetupError(
             f"no install location given: pass --data-dir DIR (setup needs {SMALLEST_GB} to {EVERYTHING_GB} "
@@ -3248,6 +3260,57 @@ def choose_data_dir(args: argparse.Namespace, plat: str) -> Path:
     if explicit and not (args.quick_check or args.runtime_toml_only or args.remove):
         check_path_length(chosen, plat)
     return chosen
+
+
+def remembered_data_dir(plat: str) -> Path:
+    """The folder location.toml names, else the default one, read when it is used."""
+    return usable_data_dir(real((read_location(plat) or default_data_dir(plat)).expanduser()))
+
+
+def _pathcheck() -> ModuleType:
+    """The engine's checks of a path with the system (its ``pathcheck.py``, standard library only), under the name
+    move_runtime.py finds it by."""
+    if "mimvox_pathcheck" not in sys.modules:
+        path = Path(__file__).absolute().parents[2] / "engine" / "src" / "mimvox_engine" / "pathcheck.py"
+        spec = importlib.util.spec_from_file_location("mimvox_pathcheck", path)
+        module = importlib.util.module_from_spec(spec)  # type: ignore[arg-type]
+        spec.loader.exec_module(module)  # type: ignore[union-attr]
+        sys.modules["mimvox_pathcheck"] = module
+    return sys.modules["mimvox_pathcheck"]
+
+
+def checkout() -> Path:
+    """The folder setup was started from, as the system completes it."""
+    return real(Path(__file__)).parents[2]
+
+
+def _kind(refused: Exception) -> str:
+    return "path_long" if getattr(refused, "key", None) == _pathcheck().TOO_LONG else "path"
+
+
+def usable_data_dir(folder: Path, moved_to: bool = False) -> Path:
+    """``folder`` when the system has it as a folder or makes it by exactly this name; else setup stops, with no other
+    folder in its place. The list separator is refused only in a folder chosen for a new install or a move: an
+    installed one keeps working, as in the app."""
+    check = _pathcheck()
+    try:
+        check.usable_folder(folder)
+        if moved_to or not has_runtime(folder):
+            check.listable(folder)
+    except check.Refused as refused:
+        raise SetupError(f"{folder}: {check.said(refused.key, t)}", kind=_kind(refused)) from None
+    return folder
+
+
+def typed_folder(text: str) -> Path:
+    """A folder as typed or given. One with a space at either end, or without its full path, is refused instead of
+    being taken as another folder: Windows drops a last space, and a relative path is read from the working folder."""
+    if text != text.strip():
+        raise SetupError(f"{text!r} begins or ends with a space: give the folder without it.", kind="path")
+    path = Path(text.strip('"')).expanduser()
+    if not path.is_absolute():
+        raise SetupError(f"{text}: give a full path (for example D:\\Voice or /data/voice).", kind="path")
+    return path
 
 
 def long_paths_enabled() -> bool:
@@ -3264,7 +3327,7 @@ def check_path_length(data_dir: Path, plat: str) -> None:
     if plat == "windows" and len(str(data_dir)) > LONG_DATA_DIR and not long_paths_enabled():
         raise SetupError(
             f"the data folder's path is {len(str(data_dir))} characters long, and Windows allows only about "
-            f"{LONG_DATA_DIR} here: choose a folder with a shorter path, for example C:\\Mimvox",
+            f"{LONG_DATA_DIR} here: choose a folder with a shorter path, for example C:\\Mimvox.",
             kind="path_long",
         )
 
@@ -3277,28 +3340,28 @@ def ask_data_dir(plat: str, default: Path) -> Path:
     say(f"Default: {default}")
     while True:
         try:
-            answer = input("[setup] Data directory (Enter for the default): ").strip().strip('"')
+            answer = input("[setup] Data directory (Enter for the default): ")
         except EOFError:
             raise SetupError("no install location chosen (no input)") from None
-        chosen = Path(answer).expanduser() if answer else default
-        if not chosen.is_absolute():
-            say("Please give a full path (for example D:\\Voice or /data/voice).")
-            continue
         try:
-            check_path_length(real(chosen), plat)
+            chosen = usable_data_dir(real(typed_folder(answer) if answer else default))
+            check_path_length(chosen, plat)
         except SetupError as error:
-            say(f"{error}.")
+            say(f"{error}")
             continue
-        return real(chosen)
+        return chosen
 
 
 def _rmtree(path: Path) -> None:
-    """Deletes a folder; a symlink or junction is removed as a link and its target stays."""
-    if path.is_symlink():
-        path.unlink()
+    """Deletes a folder, also past 260 units on Windows; a symlink or junction is removed as a link and its target
+    stays."""
+    check = _pathcheck()
+    link = Path(check.long(path))
+    if link.is_symlink():
+        link.unlink()
         return
-    if path.is_junction():
-        path.rmdir()
+    if link.is_junction():
+        link.rmdir()
         return
 
     def writable(func, target, exc) -> None:  # noqa: ANN001 - shutil's callback
@@ -3308,7 +3371,7 @@ def _rmtree(path: Path) -> None:
         Path(target).chmod(0o700)
         func(target)
 
-    shutil.rmtree(path, onexc=writable)
+    check.remove_tree(path, onexc=writable)
 
 
 def remove_components(setup: Setup, value: str) -> int:
@@ -3376,7 +3439,7 @@ def remove_components(setup: Setup, value: str) -> int:
     try:
         setup.write_runtime_toml()
         event(event="step", id="runtime_toml", state="ok")
-    except SetupError as error:
+    except (SetupError, OSError) as error:
         failed.append(str(error))
         event(event="step", id="runtime_toml", state="fail", message=str(error))
     event(event="done", ok=not failed, **({"failed": failed} if failed else {}))
@@ -3386,7 +3449,7 @@ def remove_components(setup: Setup, value: str) -> int:
 @functools.cache
 def _texts() -> ModuleType:
     """The engine's texts (its ``i18n.py``, standard library only) in the app's language, ``MIMVOX_LANG``."""
-    path = real(Path(__file__)).parents[2] / "engine" / "src" / "mimvox_engine" / "i18n.py"
+    path = checkout() / "engine" / "src" / "mimvox_engine" / "i18n.py"
     spec = importlib.util.spec_from_file_location("mimvox_i18n", path)
     texts = importlib.util.module_from_spec(spec)  # type: ignore[arg-type]
     spec.loader.exec_module(texts)  # type: ignore[union-attr]
@@ -3406,7 +3469,7 @@ def build_setup(args: argparse.Namespace) -> Setup:
         args.yes = True
         args.skip_toolchain = True
     plat = host_platform()
-    root = real(Path(__file__)).parents[2]
+    root = checkout()
     data_dir = choose_data_dir(args, plat)
     return Setup(
         root=root,
@@ -3430,16 +3493,19 @@ def run_move(args: argparse.Namespace) -> int:
     plat = host_platform()
     windows = plat == "windows"
     explicit = args.data_dir or os.environ.get(DATA_ENV)
-    current = Path(explicit).expanduser() if explicit else (read_location(plat) or default_data_dir(plat))
-    new = real(Path(args.move_to).expanduser())
     try:
-        old, resume, same = mv.prepare(real(current), new, windows, args.force)
+        current = usable_data_dir(real(typed_folder(explicit))) if explicit else remembered_data_dir(plat)
+        target = Path(args.move_to).expanduser()
+        if not target.is_absolute():
+            raise SetupError(f"{args.move_to}: give a full path (for example D:\\Voice or /data/voice).", kind="path")
+        new = usable_data_dir(real(target), moved_to=True)
+        old, resume, same = mv.prepare(current, new, windows, args.force)
         mv.move_files(old, new, resume, same, args.force)
         fixer = mv.fix_venv_paths(new, old, windows)
         mv.out(f"Updated {len(fixer.fixed)} file(s) that held the old path")
         gpu = recorded_gpu(new) or Gpu("cuda")
         setup = Setup(
-            root=real(Path(__file__)).parents[2],
+            root=checkout(),
             plat=plat,
             arch=host_arch(),
             data_dir=new,
@@ -3465,7 +3531,7 @@ def run_move(args: argparse.Namespace) -> int:
             setup.write_location()  # the old folder may have held location.toml (the default dir is the config dir too)
         mv.out("done")
         return 0
-    except mv.MoveError as error:
+    except (mv.MoveError, SetupError) as error:
         mv.out(f"failed: {error}")
         return 1
     except OSError as error:
@@ -3475,6 +3541,22 @@ def run_move(args: argparse.Namespace) -> int:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
+    check = _pathcheck()
+    try:
+        check.usable_folder(location_file(host_platform()).parent)
+        return run_setup(args)
+    except check.Refused as refused:
+        print(f"[setup] {refused}", file=sys.stderr, flush=True)
+        try:
+            said = t("path.no_folder") if refused.key == check.MISSING else check.said(refused.key, t)
+        except Exception:  # the texts are files too: setup still ends with its one line
+            said = refused.key
+        say(f"Failed: {refused.path}: {said}")
+        event(event="stopped", kind=_kind(refused))
+        return 1
+
+
+def run_setup(args: argparse.Namespace) -> int:
     if args.move_to:
         return run_move(args)
 
@@ -3521,7 +3603,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         event(event="stopped", kind=failure_kind(stop.__cause__ or stop, float("inf")))
         raise
     # This process's own temporary files (downloaded archives) go there too.
-    tempfile.tempdir = str(setup.temp_dir())
+    try:
+        tempfile.tempdir = str(setup.temp_dir())
+    except SetupError as error:
+        return stopped(error)
     failed: list[str] = []
     broken: dict[str, tuple[str, str]] = {}
     models = not args.skip_models

@@ -1,4 +1,6 @@
 use std::path::{Component, Path, PathBuf, Prefix};
+
+use mimvox_engine_client::path::FullPath;
 use std::time::{Duration, SystemTime};
 
 use axum::Json;
@@ -17,12 +19,18 @@ use crate::{ApiError, AppState};
 pub const UPLOAD_MAX_AGE: Duration = Duration::from_secs(24 * 60 * 60);
 const NAME_MAX_BYTES: usize = 200;
 
-pub fn uploads_dir(data_dir: &Path) -> PathBuf {
-    data_dir.join("api").join("uploads")
+pub fn uploads_dir(data_dir: &FullPath) -> FullPath {
+    data_dir.join("api/uploads")
 }
 
-fn served_roots(data_dir: &Path) -> [PathBuf; 4] {
+fn served_roots(data_dir: &FullPath) -> [FullPath; 4] {
     [data_dir.join("outputs"), data_dir.join("tmp"), uploads_dir(data_dir), data_dir.join("design")]
+}
+
+/// The name the system gives `path` with every link followed.
+async fn real_name(path: &FullPath) -> Option<FullPath> {
+    let path = path.clone();
+    tokio::task::spawn_blocking(move || path.canonicalize().ok()).await.ok().flatten()
 }
 
 /// `<books>/<book id>/segments/<NNN>.json`, a finished chapter's segment timing; nothing else under `books`.
@@ -43,18 +51,18 @@ fn is_segment_timing(path: &Path, books: &Path) -> bool {
     id_ok && dir == "segments" && number.len() >= 3 && number.bytes().all(|b| b.is_ascii_digit())
 }
 
-pub fn prune_uploads(data_dir: &Path) {
-    let Ok(entries) = std::fs::read_dir(uploads_dir(data_dir)) else {
+pub fn prune_uploads(data_dir: &FullPath) {
+    let Ok(entries) = uploads_dir(data_dir).read_dir() else {
         return;
     };
     let Some(cutoff) = SystemTime::now().checked_sub(UPLOAD_MAX_AGE) else {
         return;
     };
-    for entry in entries.flatten() {
+    for (path, entry) in entries {
         let old =
             entry.metadata().ok().filter(|m| m.is_file()).and_then(|m| m.modified().ok()).is_some_and(|t| t < cutoff);
         if old {
-            let _ = std::fs::remove_file(entry.path());
+            let _ = path.remove_file();
         }
     }
 }
@@ -147,9 +155,11 @@ pub async fn upload(
         return Err(too_large());
     }
     let dir = uploads_dir(&st.cfg.data_dir);
-    tokio::fs::create_dir_all(&dir).await.map_err(ApiError::internal)?;
-    let path = dir.join(format!("{}-{}", uuid::Uuid::new_v4(), safe_name(q.name.as_deref().unwrap_or(""))));
-    let mut file = tokio::fs::File::create(&path).await.map_err(ApiError::internal)?;
+    dir.create_dir_all().map_err(ApiError::internal)?;
+    let path = dir
+        .child(format!("{}-{}", uuid::Uuid::new_v4(), safe_name(q.name.as_deref().unwrap_or(""))))
+        .map_err(|refused| ApiError::bad_request(refused.to_string()))?;
+    let mut file = tokio::fs::File::from_std(path.create().map_err(ApiError::internal)?);
 
     let mut size = 0u64;
     let mut stream = body.into_data_stream();
@@ -167,7 +177,7 @@ pub async fn upload(
     .await;
     drop(file);
     if let Err(e) = written {
-        let _ = tokio::fs::remove_file(&path).await;
+        let _ = path.remove_file();
         return Err(e);
     }
 
@@ -201,29 +211,30 @@ pub async fn download(State(st): State<AppState>, Query(q): Query<DownloadQuery>
     let path = lexical(requested).ok_or_else(forbidden)?;
     let mut real_roots = Vec::new();
     for root in &roots {
-        if let Ok(real) = tokio::fs::canonicalize(root).await {
-            real_roots.push(real);
+        if let Some(real) = real_name(root).await {
+            real_roots.push(real.to_path_buf());
         }
     }
-    let real_books = tokio::fs::canonicalize(&books).await.ok();
+    let real_books = real_name(&books).await.map(|b| b.to_path_buf());
     let lexical_roots: Vec<PathBuf> = roots.iter().filter_map(|r| lexical(r)).collect();
     if !lexical_roots.iter().chain(&real_roots).any(|r| path.starts_with(r))
         && !lexical(&books).iter().chain(&real_books).any(|b| is_segment_timing(&path, b))
     {
         return Err(forbidden());
     }
-    let real = tokio::fs::canonicalize(&path).await.map_err(|_| not_found())?;
+    let path = FullPath::full(path).map_err(|_| not_found())?;
+    let real = real_name(&path).await.ok_or_else(not_found)?;
     if !real_roots.iter().any(|r| real.starts_with(r))
         && !real_books.as_deref().is_some_and(|b| is_segment_timing(&real, b))
     {
         return Err(forbidden());
     }
     // Before opening: Windows cannot open a folder as a file.
-    let meta = tokio::fs::metadata(&real).await.map_err(|_| not_found())?;
+    let meta = real.metadata().map_err(|_| not_found())?;
     if !meta.is_file() {
         return Err(ApiError::bad_request("not a file"));
     }
-    let file = tokio::fs::File::open(&real).await.map_err(|_| not_found())?;
+    let file = tokio::fs::File::from_std(real.open().map_err(|_| not_found())?);
     let headers =
         [(header::CONTENT_TYPE, content_type(&real).to_string()), (header::CONTENT_LENGTH, meta.len().to_string())];
     Ok((headers, Body::from_stream(ReaderStream::new(file))).into_response())

@@ -5,6 +5,34 @@
 * **Pencopotan menghapus folder data bernama non-Inggris atau berjalur panjang:** di Windows, menghapus mesin suara
   beserta modelnya, atau semuanya, tidak menyentuh folder data jika jalurnya berisi huruf seperti Kiril
   (`D:\Мої голоси\дані`) atau lebih dari 260 karakter, sehingga puluhan gigabita tetap ada di disk.
+* **Jalur diperiksa oleh sistem:** file, folder, atau nama file yang tidak dapat dipakai (folder di tempat yang
+  membutuhkan file, nama yang akan diubah Windows, misalnya yang berakhir dengan titik, jalur yang terlalu panjang untuk
+  Windows, folder yang tidak ada) kini ditolak dengan kalimat yang jelas, bukan dengan galat teknis, aplikasi yang
+  tertutup mendadak, atau file yang tersimpan di folder lain.
+* **`MIMVOX_FFMPEG` dan `MIMVOX_UV` ketat:** jika salah satunya diatur dan tidak menunjuk ffmpeg atau uv, Mimvox memberi
+  tahu dan tidak berjalan, alih-alih diam-diam memakai salinan lain; pengaturan folder dan file `MIMVOX_*` lainnya
+  diperiksa dengan cara yang sama.
+* **Catatan lokasi pemasangan yang rusak membuka layar awal:** jika `location.toml`, yang mencatat tempat Mimvox
+  dipasang, tidak dapat dibaca atau menunjuk folder yang tidak dapat dipakai, aplikasi membuka layar awal dengan
+  peringatan untuk memilih lagi lokasi pemasangan, dan penyiapan berhenti, alih-alih keduanya memakai folder bawaan.
+* **Jalur sampai ke program lain apa adanya:** ffmpeg, uv, mesin, dan pengelola berkas menerima jalur yang mereka baca
+  sebagai berkas yang sama; entri `PATH` dan `PYTHONPATH` milik Anda tetap tidak berubah; memindahkan data, menghapus
+  lingkungan, dan mencopot pemasangan berfungsi di folder yang lebih dalam dari 260 karakter. Folder yang namanya memuat
+  `;` (Windows) atau `:` (Linux, macOS) ditolak dengan satu kalimat saat dipilih, karena program di dalamnya tidak akan
+  ditemukan.
+* **Disk penuh, file yang sedang dipakai, atau folder data yang hilang dijelaskan dengan jelas:** saat disk penuh,
+  program lain memegang sebuah file, sebuah folder hanya-baca, atau drive folder data hilang ketika Mimvox bekerja,
+  Mimvox menyampaikannya dengan kalimat yang jelas alih-alih “Terjadi kesalahan”, dan hasil, ekspor, atau subtitel yang
+  terpotong tidak tertinggal seolah sudah selesai. Ekspor sebagai WAV ke disk penuh mempertahankan file yang sudah ada,
+  dan pengaturan yang tidak bisa disimpan (disk penuh, drive hanya-baca) diberitahukan lewat peringatan, sementara
+  pengaturan lama tetap seperti semula.
+* **Pemindahan data yang terhenti bisa dijalankan lagi:** pemindahan folder data yang berhenti, karena disk penuh atau
+  karena dihentikan, selesai saat Anda menjalankannya lagi, tanpa ada file runtime yang tertinggal terpotong; menghapus
+  sebuah bagian di drive hanya-baca berakhir dengan pesan, bukan kesalahan teknis.
+* **Suara yang penghapusannya terhenti tetap ada di daftar:** saat program lain memegang file dari suara yang Anda
+  hapus, suara itu tetap ada di daftar dan aplikasi menjelaskan sebabnya, sampai suara itu bisa dihapus.
+* **File yang disebut mesin juga diperiksa:** hasil atau file lain dari jawaban mesin diperiksa oleh sistem sebelum
+  aplikasi memakainya, dan file yang tidak bisa dipakai ditolak dengan sebuah kalimat.
 
 ## 0.10.5
 

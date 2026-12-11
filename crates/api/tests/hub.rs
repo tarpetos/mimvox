@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use mimvox_api::Hub;
+use mimvox_engine_client::path::FullPath;
 use mimvox_engine_client::{EngineClient, EngineConfig};
 use serde_json::json;
 
@@ -25,10 +26,12 @@ fn config() -> EngineConfig {
     std::fs::create_dir_all(dir.join("data")).unwrap();
     let python = python().display().to_string().replace('\\', "/");
     std::fs::write(dir.join("runtime.toml"), format!("[python]\nengine = \"{python}\"\n")).unwrap();
+    let full = |p: &Path| FullPath::full(p).unwrap();
     EngineConfig {
-        runtime_toml: dir.join("runtime.toml"),
-        engine_src: Path::new(env!("CARGO_MANIFEST_DIR")).join("../desktop/examples/fake_engine_src"),
-        data_dir: dir.join("data"),
+        runtime_toml: full(&dir.join("runtime.toml")),
+        engine_src: full(Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap())
+            .join("desktop/examples/fake_engine_src"),
+        data_dir: full(&dir.join("data")),
     }
 }
 

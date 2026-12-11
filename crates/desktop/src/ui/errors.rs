@@ -1,3 +1,4 @@
+use crate::engine::path::{Refusal, Refused};
 use crate::engine::protocol::EngineError;
 use crate::i18n::t;
 use serde_json::Value;
@@ -8,6 +9,25 @@ pub fn no_mic() -> String {
 
 pub fn not_saved() -> String {
     t("errors.not_saved")
+}
+
+/// Why a file the user gave cannot be read, as a sentence.
+pub fn cannot_open(refused: &Refused) -> String {
+    match refused.refusal {
+        Refusal::Missing | Refusal::Denied => t("paths.open_failed"),
+        Refusal::TooLong => t("paths.open_too_long"),
+        _ => t("paths.open_not_file"),
+    }
+}
+
+/// Why a file cannot be saved where and as the user chose, as a sentence.
+pub fn cannot_save(refused: &Refused) -> String {
+    match refused.refusal {
+        Refusal::Missing => t("paths.save_no_folder"),
+        Refusal::TooLong => t("paths.save_too_long"),
+        Refusal::Denied => t("paths.save_denied"),
+        _ => t("paths.save_bad_name"),
+    }
 }
 
 /// The sentence for a code when the engine's own message cannot be shown.
@@ -156,6 +176,18 @@ mod tests {
             "The book is too long: it has 2,500,000 characters, and at most 2,000,000 can be read.",
         ] {
             assert!(!technical(text), "flagged: {text}");
+        }
+    }
+
+    #[test]
+    fn a_refused_path_is_said_plainly() {
+        use Refusal::*;
+        for refusal in [NotFull, Changed, Missing, NotFile, NotFolder, TooLong, Denied, Listed] {
+            let refused = Refused { refusal, detail: String::new() };
+            let folder = crate::ui::onboarding::folder_refused(&refused);
+            for said in [cannot_open(&refused), cannot_save(&refused), folder] {
+                assert!(said.ends_with('.') && !technical(&said), "{refusal:?}: {said}");
+            }
         }
     }
 

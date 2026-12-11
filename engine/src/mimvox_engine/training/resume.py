@@ -7,12 +7,13 @@ import json
 import logging
 import os
 import re
-import shutil
 import subprocess
 import sys
 import zipfile
 from pathlib import Path
 from typing import Any
+
+from .. import pathcheck
 
 log = logging.getLogger("mimvox.training")
 
@@ -98,6 +99,24 @@ def features_ready(logdir: Path) -> bool:
     return True
 
 
+def relocate(logdir: Path) -> None:
+    """Applio's filelist names its files in full: after the data folder moved, they are taken by their names from
+    ``logs`` on."""
+    filelist = logdir / "filelist.txt"
+    text = filelist.read_text(encoding="utf-8")
+
+    def moved(field: str) -> str:
+        parts = Path(field).parts
+        at = [i for i, name in enumerate(parts[:-1]) if name == "logs"]
+        return str(logdir.parent.joinpath(*parts[at[-1] + 1 :])) if Path(field).is_absolute() and at else field
+
+    lines = "".join("|".join(map(moved, line.split("|"))) + "\n" for line in text.splitlines())
+    if lines != text:
+        part = filelist.with_name(filelist.name + ".part")
+        part.write_text(lines, encoding="utf-8")
+        part.replace(filelist)
+
+
 def _pid_is_applio(pid: int) -> bool:
     try:
         if sys.platform == "win32":
@@ -146,4 +165,4 @@ def discard_logdir(runtime: dict[str, Any], voice_id: str) -> None:
     if logdir is None or not logdir.exists():
         return
     kill_orphans(logdir)
-    shutil.rmtree(logdir, ignore_errors=True)
+    pathcheck.remove_tree(logdir, ignore_errors=True)

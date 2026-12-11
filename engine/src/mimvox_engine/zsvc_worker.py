@@ -306,7 +306,7 @@ def op_convert(req):
     worker.check_cancel()
     y = _convert(m, _load(src), prompt, steps, cfg)
     Path(out).absolute().parent.mkdir(parents=True, exist_ok=True)
-    sf.write(out, y, SR, subtype="PCM_16")
+    kit.write_audio(sf, out, y, SR, subtype="PCM_16")
     return {"elapsed": round(time.time() - t0, 3), "duration_s": round(len(y) / SR, 3), "sr": SR}
 
 

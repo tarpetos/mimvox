@@ -1,9 +1,9 @@
 //! The Mimvox HTTP API as this server uses it (contract/engine-protocol.md, "HTTP API").
 
 use std::fmt;
-use std::path::Path;
 use std::time::Duration;
 
+use mimvox_engine_client::path::FullPath;
 use reqwest::{Client, Method, RequestBuilder, Response, StatusCode, Url};
 use serde_json::{Value, json};
 
@@ -158,9 +158,10 @@ impl Api {
     }
 
     /// `POST /files`: streams a local file to the API's uploads folder.
-    pub async fn upload(&self, local: &Path) -> Result<Value, ApiError> {
-        let file = tokio::fs::File::open(local)
-            .await
+    pub async fn upload(&self, local: &FullPath) -> Result<Value, ApiError> {
+        let file = local
+            .open()
+            .map(tokio::fs::File::from_std)
             .map_err(|e| ApiError::new("bad_request", format!("cannot open {}: {e}", local.display())))?;
         let len = file.metadata().await.map(|m| m.len()).unwrap_or(0);
         let name = local.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "upload".into());

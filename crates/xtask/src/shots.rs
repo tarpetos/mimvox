@@ -103,7 +103,7 @@ pub fn render(repo: &Path) -> Result<()> {
     std::fs::create_dir_all(&data)?;
     // Scenes read the installed runtime.toml; a copy keeps the real data folder untouched.
     if let Some(runtime) =
-        mimvox_engine_client::default_data_dir().map(|d| d.join("runtime.toml")).filter(|p| p.is_file())
+        mimvox_engine_client::default_data_dir()?.map(|d| d.join("runtime.toml")).filter(|p| p.is_file())
     {
         std::fs::copy(&runtime, data.join("runtime.toml"))?;
     }

@@ -5,6 +5,35 @@
 * **La desinstalación borra una carpeta de datos con nombre no inglés o ruta larga:** en Windows, quitar el motor de voz
   y sus modelos, o todo, dejaba intacta la carpeta de datos cuando su ruta tenía letras como las cirílicas
   (`D:\Мої голоси\дані`) o superaba los 260 caracteres, así que decenas de gigabytes seguían en el disco.
+* **El sistema comprueba las rutas:** un archivo, una carpeta o un nombre de archivo que no se pueden usar (una carpeta
+  donde se espera un archivo, un nombre que Windows cambiaría, como uno que termina en punto, una ruta demasiado larga
+  para Windows, una carpeta que no existe) se rechazan ahora con una frase clara, en lugar de un error técnico, un
+  cierre inesperado o un archivo guardado en otra carpeta.
+* **`MIMVOX_FFMPEG` y `MIMVOX_UV` son estrictas:** si una está definida y no indica ningún ffmpeg o uv, Mimvox lo dice y
+  no se inicia, en lugar de usar otra copia sin avisar; los demás ajustes de carpetas y archivos `MIMVOX_*` se
+  comprueban igual.
+* **Una nota dañada del lugar de instalación abre la pantalla de inicio:** si `location.toml`, que anota dónde está
+  instalado Mimvox, no se puede leer o indica una carpeta que no se puede usar, la app abre la pantalla de inicio con un
+  aviso para elegir de nuevo el lugar de instalación, y la instalación se detiene, en lugar de que ambas usen la carpeta
+  predeterminada.
+* **Las rutas llegan intactas a otros programas:** ffmpeg, uv, el motor y el gestor de archivos reciben una ruta que
+  leen como el mismo archivo; sus propias entradas de `PATH` y `PYTHONPATH` se mantienen sin cambios; mover los datos,
+  quitar el entorno y desinstalar funcionan en carpetas de más de 260 caracteres de profundidad. Una carpeta cuyo nombre
+  tiene `;` (Windows) o `:` (Linux, macOS) se rechaza con una frase al elegirla, porque los programas que contiene no se
+  encontrarían.
+* **Un disco lleno, un archivo ocupado o una carpeta de datos perdida se dicen con claridad:** cuando el disco se llena,
+  otro programa tiene un archivo abierto, una carpeta es de solo lectura o la unidad de la carpeta de datos desaparece
+  mientras Mimvox trabaja, lo dice con una frase clara en lugar de «Algo salió mal», y un resultado, una exportación o
+  unos subtítulos cortados no se quedan como si estuvieran terminados. Exportar como WAV en un disco lleno conserva el
+  archivo que ya estaba, y si los ajustes no se pueden guardar (disco lleno, unidad de solo lectura) un aviso lo dice y
+  los ajustes anteriores se quedan como estaban.
+* **Un traslado de datos detenido se puede volver a ejecutar:** si el traslado de la carpeta de datos se detiene, por un
+  disco lleno o porque se paró, termina al ejecutarlo de nuevo, sin dejar cortado ningún archivo del entorno; quitar una
+  parte en una unidad de solo lectura termina con un mensaje en lugar de un error técnico.
+* **Una voz cuyo borrado se detuvo sigue en la lista:** cuando otro programa tiene abierto un archivo de una voz que
+  borras, la voz sigue en la lista y la app dice por qué, hasta que se pueda borrar.
+* **Los archivos que nombra el motor también se comprueban:** un resultado u otro archivo de una respuesta del motor se
+  comprueba con el sistema antes de que la app lo use, y uno que no se puede usar se rechaza con una frase.
 
 ## 0.10.5
 

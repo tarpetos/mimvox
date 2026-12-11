@@ -25,6 +25,7 @@ pub mod record;
 pub mod redub;
 pub mod refclip;
 pub mod refmedia;
+pub mod refusal;
 pub mod relocate;
 #[cfg(windows)]
 pub mod seekstrip;
@@ -146,9 +147,10 @@ pub fn all_scenes() -> &'static [Scene] {
     })
 }
 
-pub fn on_focus(s: &mut AppState, focused: bool, _tx: &mut Tx) {
-    if focused {
-        onboarding::on_focus(s);
+pub fn on_focus(s: &mut AppState, focused: bool, tx: &mut Tx) {
+    if focused && onboarding::on_focus(s) {
+        // `settle` starts the engine of a start that found its folder.
+        tx.wake_at(s.shell.now);
     }
 }
 

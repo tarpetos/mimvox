@@ -9,6 +9,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from .. import pathcheck
 from ..i18n import t
 from ..registry import EngineError, method
 from . import lang
@@ -20,7 +21,7 @@ PRESET_ORDER = ["quick", "standard", "pro"]
 def presets_dir() -> Path:
     env = os.environ.get("MIMVOX_PRESETS")
     if env:
-        return Path(env)
+        return pathcheck.existing_folder(env)
     here = Path(__file__).resolve()
     for parent in here.parents:
         cand = parent / "presets"

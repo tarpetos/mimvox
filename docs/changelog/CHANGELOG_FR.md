@@ -6,6 +6,37 @@
   moteur vocal et ses modèles, ou tout, laissait le dossier de données intact quand son chemin contenait des lettres
   comme le cyrillique (`D:\Мої голоси\дані`) ou dépassait 260 caractères, si bien que des dizaines de gigaoctets
   restaient sur le disque.
+* **Le système vérifie les chemins :** un fichier, un dossier ou un nom de fichier inutilisable (un dossier là où un
+  fichier est attendu, un nom que Windows changerait, par exemple terminé par un point, un chemin trop long pour
+  Windows, un dossier qui n'existe pas) est désormais refusé avec une phrase claire, au lieu d'une erreur technique,
+  d'un plantage ou d'un fichier enregistré dans un autre dossier.
+* **`MIMVOX_FFMPEG` et `MIMVOX_UV` sont stricts :** si l'une est définie et ne désigne aucun ffmpeg ou uv, Mimvox le dit
+  et ne démarre pas, au lieu de prendre une autre copie sans rien dire ; les autres réglages de dossiers et de fichiers
+  `MIMVOX_*` sont vérifiés de la même façon.
+* **Une note d'emplacement d'installation abîmée ouvre l'écran d'accueil :** si `location.toml`, qui note où Mimvox est
+  installé, ne peut pas être lu ou désigne un dossier inutilisable, l'app ouvre l'écran d'accueil avec un avertissement
+  pour choisir de nouveau l'emplacement d'installation, et l'installation s'arrête, au lieu que les deux prennent le
+  dossier par défaut.
+* **Les chemins arrivent intacts aux autres programmes:** ffmpeg, uv, le moteur et le gestionnaire de fichiers reçoivent
+  un chemin qu'ils lisent comme le même fichier ; vos propres entrées `PATH` et `PYTHONPATH` restent inchangées ;
+  déplacer les données, retirer l'environnement et désinstaller fonctionnent dans des dossiers à plus de 260 caractères
+  de profondeur. Un dossier dont le nom contient `;` (Windows) ou `:` (Linux, macOS) est refusé par une phrase quand
+  vous le choisissez, car les programmes qu'il contient seraient introuvables.
+* **Un disque plein, un fichier occupé ou un dossier de données disparu sont dits clairement :** quand le disque se
+  remplit, qu'un autre programme tient un fichier, qu'un dossier est en lecture seule ou que le lecteur du dossier de
+  données disparaît pendant que Mimvox travaille, il le dit en une phrase claire au lieu de « Une erreur s'est produite
+  », et un résultat, un export ou des sous-titres coupés ne restent pas comme s'ils étaient terminés. L'export en WAV
+  sur un disque plein garde le fichier déjà présent, et des réglages qui ne peuvent pas être enregistrés (disque plein,
+  lecteur en lecture seule) sont signalés par un avertissement, les anciens réglages restant tels quels.
+* **Un déplacement des données arrêté peut être relancé :** un déplacement du dossier de données qui s'arrête, sur un
+  disque plein ou parce qu'il a été arrêté, se termine quand vous le relancez, sans laisser de fichier de
+  l'environnement coupé ; retirer une partie sur un lecteur en lecture seule se termine par un message au lieu d'une
+  erreur technique.
+* **Une voix dont la suppression a été arrêtée reste dans la liste :** quand un autre programme tient un fichier d'une
+  voix que vous supprimez, la voix reste dans la liste et l'application dit pourquoi, jusqu'à ce qu'elle puisse être
+  supprimée.
+* **Les fichiers que nomme le moteur sont vérifiés aussi :** un résultat ou un autre fichier d'une réponse du moteur est
+  vérifié par le système avant que l'application l'utilise, et un fichier inutilisable est refusé avec une phrase.
 
 ## 0.10.5
 

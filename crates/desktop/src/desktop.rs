@@ -1,4 +1,6 @@
-use std::path::{Path, PathBuf};
+use std::path::Path;
+
+use crate::engine::path::{self, FullPath, PathArgs};
 
 pub fn app_id() -> &'static str {
     if std::env::var_os("APPIMAGE").is_some() { APPIMAGE_ID } else { "mimvox" }
@@ -7,7 +9,8 @@ pub fn app_id() -> &'static str {
 const APPIMAGE_ID: &str = "mimvox-appimage";
 
 pub fn integrate() {
-    let (Some(image), Some(data)) = (std::env::var_os("APPIMAGE").map(PathBuf::from), dirs::data_dir()) else {
+    let image = std::env::var_os("APPIMAGE").and_then(|image| FullPath::full(image).ok());
+    let (Some(image), Some(data)) = (image, dirs::data_dir().and_then(|data| FullPath::full(data).ok())) else {
         return;
     };
     if let Err(e) = add_entry(&image, &data) {
@@ -17,52 +20,52 @@ pub fn integrate() {
     show_icon(&image, &data);
 }
 
-fn icon_path(data: &Path) -> PathBuf {
-    data.join("icons/hicolor/512x512/apps").join(format!("{APPIMAGE_ID}.png"))
+fn icon_path(data: &FullPath) -> FullPath {
+    data.join("icons/hicolor/512x512/apps/mimvox-appimage.png")
 }
 
-fn link_path(data: &Path) -> PathBuf {
-    data.join(APPIMAGE_ID).join("mimvox")
+fn link_path(data: &FullPath) -> FullPath {
+    data.join("mimvox-appimage/mimvox")
 }
 
 /// An update renamed the AppImage: the menu entry starts it under its new name at once, not after the next start.
-pub fn follow(image: &Path) {
-    let Some(data) = dirs::data_dir() else { return };
+pub fn follow(image: &FullPath) {
+    let Some(data) = dirs::data_dir().and_then(|data| FullPath::full(data).ok()) else { return };
     if let Err(e) = follow_in(image, &data) {
         eprintln!("mimvox: the menu entry still points at the old AppImage: {e}");
     }
 }
 
-fn follow_in(image: &Path, data: &Path) -> std::io::Result<()> {
+fn follow_in(image: &FullPath, data: &FullPath) -> std::io::Result<()> {
     let link = link_path(data);
-    if std::fs::symlink_metadata(&link).is_err() {
+    if link.symlink_metadata().is_err() {
         return Ok(());
     }
     relink(image, &link)
 }
 
-fn add_entry(image: &Path, data: &Path) -> std::io::Result<()> {
+fn add_entry(image: &FullPath, data: &FullPath) -> std::io::Result<()> {
     write_if_changed(&icon_path(data), crate::ICON_PNG)?;
     let link = link_path(data);
     relink(image, &link)?;
-    let entry = data.join("applications").join(format!("{APPIMAGE_ID}.desktop"));
+    let entry = data.join("applications/mimvox-appimage.desktop");
     write_if_changed(&entry, desktop_entry(&link).as_bytes())
 }
 
-fn relink(image: &Path, link: &Path) -> std::io::Result<()> {
-    if std::fs::read_link(link).ok().as_deref() == Some(image) {
+fn relink(image: &FullPath, link: &FullPath) -> std::io::Result<()> {
+    if link.read_link().ok().as_deref() == Some(image.as_path()) {
         return Ok(());
     }
     if let Some(folder) = link.parent() {
-        std::fs::create_dir_all(folder)?;
+        folder.create_dir_all()?;
     }
     let fresh = link.with_extension("new");
-    let _ = std::fs::remove_file(&fresh);
-    std::os::unix::fs::symlink(image, &fresh)?;
-    std::fs::rename(&fresh, link)
+    let _ = fresh.remove_file();
+    fresh.symlink_to(image)?;
+    fresh.rename(link)
 }
 
-fn show_icon(image: &Path, data: &Path) {
+fn show_icon(image: &FullPath, data: &FullPath) {
     let mut uri = String::from("file://");
     for b in icon_path(data).as_os_str().as_encoded_bytes() {
         if b.is_ascii_alphanumeric() || b"/-._~".contains(b) {
@@ -71,26 +74,26 @@ fn show_icon(image: &Path, data: &Path) {
             uri.push_str(&format!("%{b:02X}"));
         }
     }
-    let shown = std::process::Command::new("gio").args(["info", "-a", "metadata::custom-icon"]).arg(image).output();
-    if shown.is_ok_and(|shown| !String::from_utf8_lossy(&shown.stdout).contains(&uri)) {
-        let _ = std::process::Command::new("gio")
-            .args(["set", "-t", "string"])
-            .arg(image)
-            .args(["metadata::custom-icon", &uri])
-            .status();
+    let mut info = path::program("gio");
+    let Ok(info) = info.args(["info", "-a", "metadata::custom-icon"]).path_arg(image) else { return };
+    if info.output().is_ok_and(|shown| !String::from_utf8_lossy(&shown.stdout).contains(&uri)) {
+        let mut set = path::program("gio");
+        if let Ok(set) = set.args(["set", "-t", "string"]).path_arg(image) {
+            let _ = set.args(["metadata::custom-icon", &uri]).status();
+        }
     }
 }
 
-fn write_if_changed(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    if std::fs::read(path).is_ok_and(|old| old == bytes) {
+fn write_if_changed(path: &FullPath, bytes: &[u8]) -> std::io::Result<()> {
+    if path.read().is_ok_and(|old| old == bytes) {
         return Ok(());
     }
     if let Some(folder) = path.parent() {
-        std::fs::create_dir_all(folder)?;
+        folder.create_dir_all()?;
     }
     let fresh = path.with_extension("new");
-    std::fs::write(&fresh, bytes)?;
-    std::fs::rename(&fresh, path)
+    fresh.write(bytes)?;
+    fresh.rename(path)
 }
 
 fn desktop_entry(image: &Path) -> String {
@@ -120,13 +123,17 @@ fn desktop_entry(image: &Path) -> String {
 mod tests {
     use super::*;
 
+    fn full(path: std::path::PathBuf) -> FullPath {
+        FullPath::full(path).unwrap()
+    }
+
     #[test]
     fn an_appimage_adds_its_icon_and_its_entry() {
         let folder = std::env::temp_dir().join(format!("mimvox-desktop-{}", std::process::id()));
-        let image = folder.join("my apps").join("Mimvox_0.6.0_x86_64.AppImage");
+        let image = full(folder.join("my apps").join("Mimvox_0.6.0_x86_64.AppImage"));
         std::fs::create_dir_all(image.parent().unwrap()).unwrap();
         std::fs::write(&image, b"").unwrap();
-        let data = folder.join("share");
+        let data = full(folder.join("share"));
         add_entry(&image, &data).unwrap();
         let entry = std::fs::read_to_string(data.join("applications/mimvox-appimage.desktop")).unwrap();
         let link = data.join("mimvox-appimage/mimvox");
@@ -134,15 +141,15 @@ mod tests {
         assert!(entry.contains("StartupWMClass=mimvox-appimage"));
         assert!(entry.contains("\nComment[uk]=Клонуйте власний голос"));
         assert_eq!(entry.matches("\nComment[").count(), 14);
-        assert_eq!(std::fs::read_link(&link).unwrap(), image);
+        assert_eq!(std::fs::read_link(&link).unwrap(), image.as_path());
         assert_eq!(
             std::fs::read(data.join("icons/hicolor/512x512/apps/mimvox-appimage.png")).unwrap(),
             crate::ICON_PNG
         );
-        let moved = image.with_file_name("Mimvox_0.6.1_x86_64.AppImage");
+        let moved = image.with_file_name("Mimvox_0.6.1_x86_64.AppImage").unwrap();
         std::fs::rename(&image, &moved).unwrap();
         add_entry(&moved, &data).unwrap();
-        assert_eq!(std::fs::read_link(&link).unwrap(), moved);
+        assert_eq!(std::fs::read_link(&link).unwrap(), moved.as_path());
         assert_eq!(std::fs::read_to_string(data.join("applications/mimvox-appimage.desktop")).unwrap(), entry);
         std::fs::remove_dir_all(&folder).unwrap();
     }
@@ -150,9 +157,9 @@ mod tests {
     #[test]
     fn a_renamed_appimage_moves_the_entry_link_only_when_there_is_one() {
         let folder = std::env::temp_dir().join(format!("mimvox-follow-{}", std::process::id()));
-        let data = folder.join("share");
-        let old = folder.join("Mimvox_0.10.1_x86_64.AppImage");
-        let new = folder.join("Mimvox_0.10.2_x86_64.AppImage");
+        let data = full(folder.join("share"));
+        let old = full(folder.join("Mimvox_0.10.1_x86_64.AppImage"));
+        let new = full(folder.join("Mimvox_0.10.2_x86_64.AppImage"));
         follow_in(&new, &data).unwrap();
         assert!(std::fs::symlink_metadata(link_path(&data)).is_err());
         std::fs::create_dir_all(&folder).unwrap();
@@ -160,7 +167,7 @@ mod tests {
         add_entry(&old, &data).unwrap();
         std::fs::rename(&old, &new).unwrap();
         follow_in(&new, &data).unwrap();
-        assert_eq!(std::fs::read_link(link_path(&data)).unwrap(), new);
+        assert_eq!(std::fs::read_link(link_path(&data)).unwrap(), new.as_path());
         std::fs::remove_dir_all(&folder).unwrap();
     }
 

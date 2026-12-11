@@ -13,6 +13,7 @@ use super::shell;
 use super::theme;
 use crate::audio::{CaptureEvent, MeterSink, Recorder};
 use crate::engine::EngineMsg;
+use crate::engine::path::FullPath;
 use crate::i18n::{Said, t, tf, tn};
 use crate::state::{AppState, Screen};
 use rune::{Cx, El, Key, KeyEvent, TextEdit, Tx, col, el};
@@ -254,7 +255,7 @@ enum Pending {
 /// The samples of a recording go to the engine about once a second, so the take is without noise when it stops.
 struct Live {
     id: String,
-    path: PathBuf,
+    path: FullPath,
     sent: usize,
     on: bool,
 }
@@ -279,7 +280,8 @@ pub struct RecordState {
     /// `None` = system default; persisted as `microphone` in settings.json.
     pub input_device: Option<String>,
     pub mic: mic::MicState,
-    pub data_dir: PathBuf,
+    /// Set with the app's data folder as soon as the state is made.
+    pub data_dir: Option<FullPath>,
 
     pub phase: Phase,
     /// `""` until the saved choice is read.
@@ -380,6 +382,10 @@ fn parse_summary(v: &Value) -> Summary {
 }
 
 impl RecordState {
+    fn data_dir(&self) -> FullPath {
+        self.data_dir.clone().unwrap_or_else(super::onboarding::data_dir)
+    }
+
     pub fn part(&self) -> Option<&PartText> {
         self.plan.as_ref().and_then(|p| p.parts.get(self.current))
     }
@@ -569,7 +575,7 @@ impl RecordState {
             let path = self.tmp_path(a.part);
             let _ = guard(|| r.stop(&path));
             if let Some(live) = a.live {
-                let _ = std::fs::remove_file(live.path);
+                let _ = live.path.remove_file();
             }
         }
     }
@@ -584,10 +590,9 @@ impl RecordState {
         }
         let new = rec.samples_from(live.sent);
         let bytes: Vec<u8> = new.iter().flat_map(|v| v.to_le_bytes()).collect();
-        let written = std::fs::OpenOptions::new()
-            .create(true)
-            .append(true)
-            .open(&live.path)
+        let written = live
+            .path
+            .open_with(std::fs::OpenOptions::new().create(true).append(true))
             .and_then(|mut f| std::io::Write::write_all(&mut f, &bytes));
         if let Err(e) = written {
             eprintln!("mimvox: live noise removal stopped: {e}");
@@ -602,11 +607,11 @@ impl RecordState {
         self.request("recording.live", params, Pending::Live { id });
     }
 
-    fn tmp_path(&self, part: usize) -> PathBuf {
+    fn tmp_path(&self, part: usize) -> FullPath {
         let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis());
-        let dir = self.data_dir.join("tmp");
-        let _ = std::fs::create_dir_all(&dir);
-        dir.join(format!("record-part{}-{stamp}.wav", part + 1))
+        let dir = self.data_dir().join("tmp");
+        let _ = dir.create_dir_all();
+        dir.child(format!("record-part{}-{stamp}.wav", part + 1)).unwrap_or_else(|_| dir.join("record.wav"))
     }
 
     pub fn toggle_recording(&mut self) {
@@ -684,7 +689,7 @@ impl RecordState {
     }
 
     /// `remove_music` as remembered on the Voices screen; never set, the engine decides (`"auto"`).
-    fn import_many(&mut self, paths: Vec<PathBuf>) {
+    fn import_many(&mut self, paths: Vec<FullPath>) {
         if self.active.is_some() || self.importing {
             return;
         }
@@ -706,7 +711,6 @@ impl RecordState {
     }
 
     fn on_combined(&mut self, part: usize, v: &Value) {
-        let path = PathBuf::from(st(v, "path"));
         let used = v.get("files").and_then(Value::as_array).map_or(0, Vec::len);
         let skipped: Vec<String> = v
             .get("skipped")
@@ -716,6 +720,13 @@ impl RecordState {
         if self.current != part || self.active.is_some() {
             return; // the user moved on meanwhile
         }
+        let path = match FullPath::full(st(v, "path")) {
+            Ok(path) => path,
+            Err(refused) => {
+                self.set_take_failed(part, &super::errors::cannot_open(&refused));
+                return;
+            }
+        };
         self.import_take(path);
         let mins = format!("{:.1}", f(v, "duration_s") / 60.0);
         let music = v.get("music_files").and_then(Value::as_u64).unwrap_or(0);
@@ -740,7 +751,7 @@ impl RecordState {
         self.notice = Some((text, tone));
     }
 
-    fn import_take(&mut self, path: PathBuf) {
+    fn import_take(&mut self, path: FullPath) {
         if self.active.is_some() {
             return;
         }
@@ -758,11 +769,20 @@ impl RecordState {
         }
         let name = path.file_name().map(|n| n.to_string_lossy().into_owned());
         if let Some(t) = self.takes.get_mut(part) {
-            *t = Take { status: TakeStatus::Checking, path: Some(path.clone()), imported: name, ..Take::default() };
+            *t = Take {
+                status: TakeStatus::Checking,
+                path: Some(path.to_path_buf()),
+                imported: name,
+                ..Take::default()
+            };
         }
         self.notice = None;
         let expected = self.plan.as_ref().and_then(|pl| pl.parts.get(part)).map(|x| x.est_seconds).filter(|e| *e > 0.0);
-        self.request("recording.check", json!({ "path": path, "expected_s": expected }), Pending::Check { part, path });
+        self.request(
+            "recording.check",
+            json!({ "path": path, "expected_s": expected }),
+            Pending::Check { part, path: path.to_path_buf() },
+        );
     }
 
     fn clean_failed(&mut self, part: usize, msg: &str) {
@@ -823,7 +843,9 @@ impl RecordState {
         let stored = |this: &Self, n: u32| {
             this.voice_id
                 .as_ref()
-                .map(|v| this.data_dir.join("voices").join(v).join("dataset").join(format!("part{n}.wav")))
+                .and_then(|v| this.data_dir().join("voices").child(v).ok())
+                .and_then(|voice| voice.join("dataset").child(format!("part{n}.wav")).ok())
+                .map(|path| path.to_path_buf())
         };
         for p in &sum.parts {
             let path = stored(self, p.index);
@@ -1048,7 +1070,11 @@ impl RecordState {
             self.set_take_failed(part, &t("record.no_voice_to_save"));
             return;
         };
-        let dest = self.data_dir.join("voices").join(&voice).join("dataset").join(format!("part{}.wav", part + 1));
+        let dataset = self.data_dir().join("voices").child(&voice).map(|voice| voice.join("dataset"));
+        let Ok(dest) = dataset.and_then(|d| d.child(format!("part{}.wav", part + 1))).map(|d| d.to_path_buf()) else {
+            self.set_take_failed(part, &t("record.no_voice_to_save"));
+            return;
+        };
         let expected = self.plan.as_ref().and_then(|pl| pl.parts.get(part)).map(|x| x.est_seconds).filter(|e| *e > 0.0);
         let mut params = json!({"voice_id": voice, "part_index": part + 1, "path": path, "expected_s": expected});
         params["language"] = json!(self.plan.as_ref().map_or_else(|| self.lang().to_owned(), |p| p.language.clone()));
@@ -1177,13 +1203,14 @@ pub fn import_file(s: &mut AppState) {
         let choice = dialog.pick_files().unwrap_or_default();
         events::post(move |s| {
             s.record.importing = false;
+            let choice = shell::openable(s, choice);
             import_paths(s, choice);
         });
     });
 }
 
 /// While a reading is open the files become the current part's take; on the start page a dialog asks whose voice.
-pub fn import_dropped(s: &mut AppState, files: Vec<PathBuf>) {
+pub fn import_dropped(s: &mut AppState, files: Vec<FullPath>) {
     s.record.import_over = false;
     if matches!(s.record.phase, Phase::Session | Phase::Summary) && s.record.plan.is_some() {
         shell::stop_audio(s);
@@ -1193,10 +1220,10 @@ pub fn import_dropped(s: &mut AppState, files: Vec<PathBuf>) {
     offer_files(s, files);
 }
 
-fn offer_files(s: &mut AppState, files: Vec<PathBuf>) {
+fn offer_files(s: &mut AppState, files: Vec<FullPath>) {
     let fresh_active = shell::active_voice(s).is_some_and(|v| v.parts == 0 && !v.trained);
     s.record.phase = Phase::Pick;
-    s.record.files_offer(files, fresh_active);
+    s.record.files_offer(files.iter().map(|f| f.to_path_buf()).collect(), fresh_active);
 }
 
 pub fn choose_files(s: &mut AppState) {
@@ -1212,6 +1239,7 @@ pub fn choose_files(s: &mut AppState) {
         let choice = dialog.pick_files().unwrap_or_default();
         events::post(move |s| {
             s.record.files.picking = false;
+            let choice = shell::openable(s, choice);
             offer_files(s, choice);
         });
     });
@@ -1233,7 +1261,7 @@ pub fn start_new_voice(s: &mut AppState) {
     shell::set_screen(s, Screen::Record);
 }
 
-fn import_paths(s: &mut AppState, mut paths: Vec<PathBuf>) {
+fn import_paths(s: &mut AppState, mut paths: Vec<FullPath>) {
     match paths.len() {
         0 => {}
         1 => s.record.import_take(paths.remove(0)),
@@ -1665,7 +1693,8 @@ mod language_tests {
     #[test]
     fn the_engine_saying_no_stops_the_live_pieces() {
         let mut s = state(0);
-        let live = Live { id: "a".into(), path: PathBuf::from("/t/a.f32"), sent: 48000, on: true };
+        let path = FullPath::full(std::env::temp_dir()).unwrap().join("a.f32");
+        let live = Live { id: "a".into(), path, sent: 48000, on: true };
         s.record.active = Some(Active {
             recorder: None,
             live: Some(live),

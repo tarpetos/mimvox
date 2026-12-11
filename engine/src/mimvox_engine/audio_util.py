@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import errno
 import math
+import os
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -46,14 +49,32 @@ def concat(parts: list[np.ndarray], gap_ms: float = 0.0, sr: int = OUT_SR) -> np
 
 
 def write_wav(path: str | Path, data: np.ndarray, sr: int = OUT_SR, ai_generated: bool = False) -> None:
-    """``ai_generated``: the file carries ``AI_TAG`` as its comment."""
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    """``ai_generated``: the file carries ``AI_TAG`` as its comment. A write that fails leaves no file at ``path``."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
     frames = data.T if data.ndim == 2 else data
     channels = 1 if frames.ndim == 1 else frames.shape[1]
-    with sf.SoundFile(path, "w", sr, channels, "PCM_16", format="WAV") as out:
-        if ai_generated:
-            out.comment = AI_TAG
-        out.write(np.clip(frames, -1.0, 1.0))
+    part = path.with_name(f"{path.name}.part-{os.getpid()}")
+    # libsndfile names no cause: Python's own open tells a refused folder, the free space a full disk.
+    part.open("wb").close()
+    try:
+        with sf.SoundFile(part, "w", sr, channels, "PCM_16", format="WAV") as out:
+            if ai_generated:
+                out.comment = AI_TAG
+            out.write(np.clip(frames, -1.0, 1.0))
+        part.replace(path)
+    except sf.LibsndfileError as exc:
+        no_room(path, frames.size * 2, exc)
+        raise
+    finally:
+        part.unlink(missing_ok=True)
+
+
+def no_room(path: Path, size: int, exc: BaseException) -> None:
+    """Libsndfile names no cause: a write that failed where the disk has less room than its ``size`` bytes ran out of
+    space."""
+    if shutil.disk_usage(path.parent).free < size:
+        raise OSError(errno.ENOSPC, os.strerror(errno.ENOSPC), str(path)) from exc
 
 
 def duration_s(data: np.ndarray, sr: int = OUT_SR) -> float:

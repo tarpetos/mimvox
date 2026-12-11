@@ -2,6 +2,7 @@
 
 #![allow(dead_code)]
 
+pub mod path;
 pub mod protocol;
 
 use std::collections::VecDeque;
@@ -9,6 +10,8 @@ use std::fs::{self, File};
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
+
+use path::{FullPath, PathArgs};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver};
 use std::sync::{Arc, Mutex};
@@ -20,17 +23,103 @@ use serde::Deserialize;
 use serde_json::Value;
 
 const APP_DIR: &str = "mimvox";
+pub const FFMPEG: &str = if cfg!(windows) { "ffmpeg.exe" } else { "ffmpeg" };
 const STDERR_TAIL_LINES: usize = 200;
 
 #[derive(Clone, Debug)]
 pub struct EngineConfig {
-    pub runtime_toml: PathBuf,
-    pub engine_src: PathBuf,
-    pub data_dir: PathBuf,
+    pub runtime_toml: FullPath,
+    pub engine_src: FullPath,
+    pub data_dir: FullPath,
 }
 
-fn env_path(name: &str) -> Option<PathBuf> {
-    std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from)
+/// A path the environment or the pointer file tells Mimvox to use that cannot be used: nothing stands in for it.
+#[derive(Debug)]
+pub struct BadPath {
+    /// The variable or the pointer file that names the path.
+    pub source: String,
+    /// The pointer file named it, not the environment.
+    pub remembered: bool,
+    /// The pointer names a folder that is not there, as on a drive that is not connected.
+    pub missing: bool,
+    /// Why it cannot be used, for the log.
+    pub problem: String,
+}
+
+impl std::fmt::Display for BadPath {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} names a path that cannot be used ({})", self.source, self.problem)
+    }
+}
+
+impl std::error::Error for BadPath {}
+
+/// Set and not empty; [`check_env`] has held it to what it names.
+pub fn env_path(name: &str) -> Option<FullPath> {
+    std::env::var_os(name).filter(|v| !v.is_empty()).and_then(|v| FullPath::full(v).ok())
+}
+
+#[derive(Clone, Copy)]
+enum Named {
+    /// A folder, or nothing yet.
+    Folder,
+    PresentFolder,
+    File,
+    /// A file, or nothing yet.
+    LaterFile,
+    /// A folder or a file beside which ffmpeg is.
+    Ffmpeg,
+}
+
+const NAMED: [(&str, Named); 6] = [
+    ("MIMVOX_DATA", Named::Folder),
+    ("MIMVOX_RUNTIME", Named::LaterFile),
+    ("MIMVOX_RESOURCES", Named::PresentFolder),
+    ("MIMVOX_ENGINE_SRC", Named::PresentFolder),
+    ("MIMVOX_FFMPEG", Named::Ffmpeg),
+    ("MIMVOX_UV", Named::File),
+];
+
+fn usable(given: &Path, named: Named) -> Result<(), path::Refused> {
+    match named {
+        Named::Folder => path::folder(given).map(|_| ()),
+        Named::PresentFolder if path::folder(given)? => Ok(()),
+        Named::PresentFolder => {
+            Err(path::Refused { refusal: path::Refusal::Missing, detail: format!("{} is not there", given.display()) })
+        }
+        Named::File => path::input_file(given),
+        Named::LaterFile if FullPath::full(given)?.exists() => path::input_file(given),
+        Named::LaterFile => Ok(()),
+        Named::Ffmpeg => {
+            let given = FullPath::full(given)?;
+            let folder = if given.is_dir() { Some(given) } else { given.parent() };
+            let ffmpeg = folder.map(|f| f.join(FFMPEG));
+            path::input_file(ffmpeg.as_deref().unwrap_or(Path::new("")))
+        }
+    }
+}
+
+fn told(name: &str, given: &Path, named: Named) -> Result<(), BadPath> {
+    usable(given, named).map_err(|refused| BadPath {
+        source: name.to_owned(),
+        remembered: false,
+        missing: false,
+        problem: refused.to_string(),
+    })
+}
+
+fn check_vars(var: impl Fn(&str) -> Option<std::ffi::OsString>) -> Result<(), BadPath> {
+    for (name, named) in NAMED {
+        if let Some(given) = var(name).filter(|v| !v.is_empty()) {
+            told(name, Path::new(&given), named)?;
+        }
+    }
+    Ok(())
+}
+
+/// The paths a program of Mimvox is started with, each what it has to be; a program checks them before it uses any.
+pub fn check_env() -> Result<(), BadPath> {
+    check_vars(|name| std::env::var_os(name))
 }
 
 /// The fixed per-user folder of the pointer file (it never moves, so the data dir can).
@@ -50,55 +139,88 @@ fn platform_data_dir() -> Option<PathBuf> {
     return dirs::data_dir();
 }
 
+/// The data folder when neither `MIMVOX_DATA` nor the pointer file names one.
+pub fn own_data_dir() -> Option<FullPath> {
+    platform_data_dir().and_then(|d| FullPath::full(d).ok()).map(|d| d.join(APP_DIR))
+}
+
 #[derive(Deserialize)]
 struct LocationToml {
     data_dir: String,
 }
 
-/// `MIMVOX_DATA`, else `data_dir` from the `location.toml` pointer written by setup, else the platform default.
-pub fn default_data_dir() -> Option<PathBuf> {
-    if let Some(p) = env_path("MIMVOX_DATA") {
-        return Some(p);
+fn pointed(file: &Path, text: &str) -> Result<FullPath, BadPath> {
+    let bad =
+        |problem: String| BadPath { source: file.display().to_string(), remembered: true, missing: false, problem };
+    let location: LocationToml = toml::from_str(text).map_err(|e| bad(e.to_string()))?;
+    let dir = FullPath::folder(location.data_dir).map_err(|refused| BadPath {
+        missing: refused.refusal == path::Refusal::Missing,
+        ..bad(refused.to_string())
+    })?;
+    if dir.is_dir() { Ok(dir) } else { Err(BadPath { missing: true, ..bad(format!("{dir} is not there")) }) }
+}
+
+/// `MIMVOX_DATA`, else `data_dir` from the `location.toml` pointer written by setup, else the platform default. A
+/// pointer that is there and names no folder that can be used is an error: the default is not the folder chosen.
+pub fn default_data_dir() -> Result<Option<FullPath>, BadPath> {
+    if let Some(dir) = std::env::var_os("MIMVOX_DATA").filter(|v| !v.is_empty()) {
+        told("MIMVOX_DATA", Path::new(&dir), Named::Folder)?;
+        return Ok(env_path("MIMVOX_DATA"));
     }
-    let pointed = pointer_base()
-        .map(|b| b.join(APP_DIR).join("location.toml"))
-        .and_then(|f| fs::read_to_string(f).ok())
-        .and_then(|text| toml::from_str::<LocationToml>(&text).ok())
-        .map(|l| PathBuf::from(l.data_dir.trim()))
-        .filter(|p| p.is_absolute());
-    pointed.or_else(|| platform_data_dir().map(|d| d.join(APP_DIR)))
+    if let Some(file) =
+        pointer_base().and_then(|b| FullPath::full(b).ok()).map(|b| b.join(APP_DIR).join("location.toml"))
+    {
+        match file.read_to_string() {
+            Ok(text) => return pointed(&file, &text).map(Some),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => {
+                return Err(BadPath {
+                    source: file.display().to_string(),
+                    remembered: true,
+                    missing: false,
+                    problem: e.to_string(),
+                });
+            }
+        }
+    }
+    Ok(own_data_dir())
 }
 
-fn is_engine_src(dir: &Path) -> bool {
-    dir.join("mimvox_engine").join("__init__.py").is_file()
+fn is_engine_src(dir: &FullPath) -> bool {
+    dir.join("mimvox_engine/__init__.py").is_file()
 }
 
-fn is_resources_root(dir: &Path) -> bool {
-    is_engine_src(&dir.join("engine").join("src"))
+fn is_resources_root(dir: &FullPath) -> bool {
+    is_engine_src(&dir.join("engine/src"))
 }
 
 /// The folder that holds `engine/`, `presets/`, `tools/`, `contract/`; the layouts must match
 /// `crates/desktop/Packager.toml`.
-pub fn find_resources() -> Option<PathBuf> {
+pub fn find_resources() -> Option<FullPath> {
     if let Some(p) = env_path("MIMVOX_RESOURCES") {
         return Some(p);
     }
     // dunce: Windows' own canonical form is a \\?\ path, which setup's file URIs and other tools cannot take.
     let exe_dir = std::env::current_exe()
         .ok()
-        .map(|p| dunce::canonicalize(&p).unwrap_or(p))
-        .and_then(|p| p.parent().map(Path::to_path_buf));
+        .and_then(|p| FullPath::full(p).ok())
+        .map(|p| p.canonicalize().unwrap_or(p))
+        .and_then(|p| p.parent());
 
-    let mut candidates: Vec<PathBuf> = Vec::new();
+    let ancestors = |dir: &FullPath| std::iter::successors(Some(dir.clone()), FullPath::parent).collect::<Vec<_>>();
+    let mut candidates: Vec<FullPath> = Vec::new();
     if let Some(dir) = &exe_dir {
-        for rel in ["", "../Resources", "../lib/mimvox", "resources"] {
-            candidates.push(if rel.is_empty() { dir.clone() } else { dir.join(rel) });
+        candidates.push(dir.clone());
+        if let Some(up) = dir.parent() {
+            candidates.extend([up.join("Resources"), up.join("lib/mimvox")]);
         }
-        candidates.extend(dir.ancestors().map(Path::to_path_buf));
+        candidates.push(dir.join("resources"));
+        candidates.extend(ancestors(dir));
     }
-    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
-    candidates.extend(manifest.ancestors().map(Path::to_path_buf));
-    candidates.into_iter().find(|c| is_resources_root(c))
+    if let Ok(manifest) = FullPath::full(env!("CARGO_MANIFEST_DIR")) {
+        candidates.extend(ancestors(&manifest));
+    }
+    candidates.into_iter().find(is_resources_root)
 }
 
 impl EngineConfig {
@@ -107,11 +229,11 @@ impl EngineConfig {
     }
 
     /// [`EngineConfig::discover`] with `data_dir` in place of the usual data directory lookup when given.
-    pub fn discover_in(data_dir: Option<PathBuf>) -> anyhow::Result<Self> {
+    pub fn discover_in(data_dir: Option<FullPath>) -> anyhow::Result<Self> {
         let data_dir = match data_dir {
             Some(dir) => dir,
             None => {
-                default_data_dir().ok_or_else(|| anyhow!("cannot determine the data directory; set MIMVOX_DATA"))?
+                default_data_dir()?.ok_or_else(|| anyhow!("cannot determine the data directory; set MIMVOX_DATA"))?
             }
         };
 
@@ -125,7 +247,8 @@ impl EngineConfig {
                     // Portable layouts: runtime.toml next to the executable.
                     let beside_exe = std::env::current_exe()
                         .ok()
-                        .and_then(|p| p.parent().map(|d| d.join("runtime.toml")))
+                        .and_then(|p| FullPath::full(p).ok()?.parent())
+                        .map(|d| d.join("runtime.toml"))
                         .filter(|p| p.is_file());
                     beside_exe.unwrap_or(in_data)
                 }
@@ -134,7 +257,7 @@ impl EngineConfig {
 
         let engine_src = match env_path("MIMVOX_ENGINE_SRC") {
             Some(p) => p,
-            None => find_resources().map(|r| r.join("engine").join("src")).ok_or_else(|| {
+            None => find_resources().map(|r| r.join("engine/src")).ok_or_else(|| {
                 anyhow!(
                     "engine sources not found (looked next to the executable, in bundle resources and in \
                      engine/src of a repo checkout); set MIMVOX_RESOURCES or MIMVOX_ENGINE_SRC"
@@ -145,8 +268,8 @@ impl EngineConfig {
         Ok(Self { runtime_toml, engine_src, data_dir })
     }
 
-    pub fn log_path(&self) -> PathBuf {
-        self.data_dir.join("logs").join("engine.log")
+    pub fn log_path(&self) -> FullPath {
+        self.data_dir.join("logs/engine.log")
     }
 }
 
@@ -161,16 +284,19 @@ struct RuntimePython {
 }
 
 /// Reads `[python] engine` from runtime.toml (relative paths resolve against the file's directory).
-fn read_engine_python(runtime_toml: &Path) -> anyhow::Result<PathBuf> {
-    let text = fs::read_to_string(runtime_toml).with_context(|| {
+fn read_engine_python(runtime_toml: &FullPath) -> anyhow::Result<FullPath> {
+    let text = runtime_toml.read_to_string().with_context(|| {
         format!("cannot read {} (run the setup script first, or set MIMVOX_RUNTIME)", runtime_toml.display())
     })?;
     let parsed: RuntimeToml = toml::from_str(&text).with_context(|| {
         format!("invalid runtime.toml at {}: expected [python] engine = \"...\"", runtime_toml.display())
     })?;
-    let python = PathBuf::from(&parsed.python.engine);
-    let python =
-        if python.is_relative() { runtime_toml.parent().map(|d| d.join(&python)).unwrap_or(python) } else { python };
+    let given = Path::new(&parsed.python.engine);
+    let python = match runtime_toml.parent() {
+        Some(dir) => dir.resolve(given),
+        None => FullPath::full(given),
+    }
+    .with_context(|| format!("invalid [python] engine in {}", runtime_toml.display()))?;
     if !python.is_file() {
         return Err(anyhow!(
             "engine interpreter from runtime.toml does not exist: {} (re-run the setup script)",
@@ -223,8 +349,8 @@ pub fn hold_app_mutex() {
 /// Locked while an engine runs on a data dir, so the app and mimvox-server never run two engines on it.
 pub const LOCK_FILE: &str = "engine.lock";
 
-fn lock_data_dir(data_dir: &Path) -> anyhow::Result<Option<File>> {
-    let Ok(file) = fs::OpenOptions::new().create(true).write(true).truncate(false).open(data_dir.join(LOCK_FILE))
+fn lock_data_dir(data_dir: &FullPath) -> anyhow::Result<Option<File>> {
+    let Ok(file) = data_dir.join(LOCK_FILE).open_with(fs::OpenOptions::new().create(true).write(true).truncate(false))
     else {
         return Ok(None);
     };
@@ -258,7 +384,7 @@ pub struct EngineClient {
     exited: Mutex<Receiver<()>>,
     next_id: AtomicU64,
     stderr_tail: StderrTail,
-    log_path: PathBuf,
+    log_path: FullPath,
     shut_down: AtomicBool,
     _lock: Option<File>,
     #[cfg(windows)]
@@ -274,31 +400,30 @@ impl EngineClient {
         static NEXT_CLIENT: AtomicU64 = AtomicU64::new(1);
         let client_id = NEXT_CLIENT.fetch_add(1, Ordering::Relaxed);
         let python = read_engine_python(&cfg.runtime_toml)?;
+        let pycache = cfg.data_dir.join("cache/pycache").plain()?;
         if !is_engine_src(&cfg.engine_src) {
             return Err(anyhow!(
                 "engine sources not found at {} (expected mimvox_engine/__init__.py inside)",
                 cfg.engine_src.display()
             ));
         }
-        fs::create_dir_all(&cfg.data_dir)
-            .with_context(|| format!("cannot create data dir {}", cfg.data_dir.display()))?;
+        cfg.data_dir.create_dir_all().with_context(|| format!("cannot create data dir {}", cfg.data_dir.display()))?;
         let lock = lock_data_dir(&cfg.data_dir)?;
 
-        let mut cmd = engine_command(&python, &cfg.engine_src);
+        let mut cmd = engine_command(&python, &cfg.engine_src)?;
         if std::env::var_os("MIMVOX_PRESETS").is_none_or(|v| v.is_empty()) {
-            let presets = cfg.engine_src.parent().and_then(Path::parent).map(|r| r.join("presets"));
+            let presets = cfg.engine_src.parent().and_then(|src| src.parent()).map(|r| r.join("presets"));
             if let Some(dir) = presets.filter(|d| d.is_dir()) {
-                cmd.env("MIMVOX_PRESETS", dir);
+                cmd.env("MIMVOX_PRESETS", dir.plain()?);
             }
         }
-        cmd.arg("serve")
-            .arg("--runtime")
-            .arg(&cfg.runtime_toml)
-            .arg("--data-dir")
-            .arg(&cfg.data_dir)
+        cmd.args(["serve", "--runtime"])
+            .path_arg(&cfg.runtime_toml)?
+            .args(["--data-dir"])
+            .path_arg(&cfg.data_dir)?
             // Bytecode caches in the data folder: an installed app's folder may be read-only, and its uninstaller should
             // find only the files it installed.
-            .env("PYTHONPYCACHEPREFIX", cfg.data_dir.join("cache").join("pycache"))
+            .env("PYTHONPYCACHEPREFIX", pycache)
             .env("PYTHONUNBUFFERED", "1")
             .env("PYTHONIOENCODING", "utf-8")
             .env("PYTHONUTF8", "1")
@@ -354,10 +479,8 @@ impl EngineClient {
             thread::Builder::new()
                 .name("engine-stderr".into())
                 .spawn(move || {
-                    let mut log = log_path
-                        .parent()
-                        .and_then(|d| fs::create_dir_all(d).ok())
-                        .and_then(|_| File::create(&log_path).ok());
+                    let mut log =
+                        log_path.parent().and_then(|d| d.create_dir_all().ok()).and_then(|_| log_path.create().ok());
                     for line in BufReader::new(stderr).split(b'\n') {
                         let Ok(line) = line else { break };
                         let line = String::from_utf8_lossy(&line).trim_end_matches(['\r', '\n']).to_string();
@@ -478,7 +601,7 @@ impl EngineClient {
     }
 
     /// Truncated at every start.
-    pub fn log_path(&self) -> &Path {
+    pub fn log_path(&self) -> &FullPath {
         &self.log_path
     }
 
@@ -593,19 +716,15 @@ fn parse_line(line: &str) -> Result<Option<EngineMsg>, ()> {
 }
 
 /// `python -m mimvox_engine` with the engine's sources first on the import path.
-fn engine_command(python: &Path, engine_src: &Path) -> Command {
-    let mut cmd = Command::new(python);
-    cmd.arg("-m").arg("mimvox_engine");
-    let sep = if cfg!(windows) { ';' } else { ':' };
-    if engine_src.to_string_lossy().contains(sep) {
-        // Python splits PYTHONPATH at the separator even inside a folder name; `-m` puts the working folder first.
-        cmd.current_dir(engine_src);
-        return cmd;
-    }
-    let existing = std::env::var_os("PYTHONPATH").filter(|v| !v.is_empty());
-    let paths = std::iter::once(engine_src.to_path_buf()).chain(existing.iter().flat_map(std::env::split_paths));
-    cmd.env("PYTHONPATH", std::env::join_paths(paths).unwrap_or_else(|_| engine_src.into()));
-    cmd
+fn engine_command(python: &FullPath, engine_src: &FullPath) -> Result<Command, path::Refused> {
+    let mut cmd = python.command()?;
+    cmd.args(["-m", "mimvox_engine"]);
+    match path::listed_first(&engine_src.plain()?, std::env::var_os("PYTHONPATH").as_deref()) {
+        Ok(list) => cmd.env("PYTHONPATH", list),
+        // `-m` puts the working folder first on the import path.
+        Err(_) => cmd.run_in(engine_src)?,
+    };
+    Ok(cmd)
 }
 
 #[cfg(test)]
@@ -614,17 +733,14 @@ mod tests {
 
     #[test]
     fn the_engine_starts_from_a_folder_with_the_path_separator() {
-        let python = if cfg!(windows) { "python" } else { "python3" };
-        if Command::new(python).arg("--version").output().is_err() {
-            return;
-        }
+        let python = FullPath::full(python()).unwrap();
         let sep = if cfg!(windows) { ';' } else { ':' };
         for name in [format!("app{sep}folder"), "app folder".to_owned()] {
             let src = std::env::temp_dir().join(format!("mimvox-start-{}", std::process::id())).join(name).join("src");
             fs::create_dir_all(src.join("mimvox_engine")).unwrap();
             fs::write(src.join("mimvox_engine").join("__init__.py"), "").unwrap();
             fs::write(src.join("mimvox_engine").join("__main__.py"), "print('started')").unwrap();
-            let out = engine_command(Path::new(python), &src).output().unwrap();
+            let out = engine_command(&python, &FullPath::full(&src).unwrap()).unwrap().output().unwrap();
             assert_eq!(
                 String::from_utf8_lossy(&out.stdout).trim(),
                 "started",
@@ -633,6 +749,58 @@ mod tests {
             );
         }
         let _ = fs::remove_dir_all(std::env::temp_dir().join(format!("mimvox-start-{}", std::process::id())));
+    }
+
+    #[test]
+    fn a_pointer_names_a_folder_that_is_there_or_is_refused() {
+        let base = std::env::temp_dir().join(format!("mimvox-pointer-{}", std::process::id()));
+        let data = base.join("voice data");
+        fs::create_dir_all(&data).unwrap();
+        fs::write(base.join("file"), b"").unwrap();
+        let file = base.join("location.toml");
+        let line = |dir: &Path| format!("data_dir = {}\n", toml::Value::String(dir.display().to_string()));
+        assert_eq!(pointed(&file, &line(&data)).unwrap().as_path(), data);
+        assert!(pointed(&file, &line(&base.join("gone"))).unwrap_err().missing);
+        for text in [
+            line(&base.join("file")),
+            line(Path::new("relative")),
+            "data_dir = 7".to_owned(),
+            "other = 1".to_owned(),
+            "data_dir = ".to_owned(),
+        ] {
+            let bad = pointed(&file, &text).unwrap_err();
+            assert!(bad.remembered && !bad.missing, "{text}");
+        }
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn a_path_the_program_is_started_with_is_what_it_has_to_be() {
+        let base = std::env::temp_dir().join(format!("mimvox-told-{}", std::process::id()));
+        let tools = base.join("tools");
+        fs::create_dir_all(&tools).unwrap();
+        let ffmpeg = tools.join(format!("ffmpeg{}", std::env::consts::EXE_SUFFIX));
+        fs::write(&ffmpeg, b"").unwrap();
+        let given = |vars: Vec<(&'static str, PathBuf)>| {
+            check_vars(move |name| vars.iter().find(|(n, _)| *n == name).map(|(_, p)| p.clone().into_os_string()))
+        };
+        assert!(given(vec![]).is_ok());
+        assert!(given(vec![("MIMVOX_DATA", base.join("new")), ("MIMVOX_FFMPEG", tools.clone())]).is_ok());
+        assert!(given(vec![("MIMVOX_FFMPEG", ffmpeg.clone()), ("MIMVOX_UV", ffmpeg.clone())]).is_ok());
+        for (name, path) in [
+            ("MIMVOX_DATA", PathBuf::from("data")),
+            ("MIMVOX_DATA", ffmpeg.clone()),
+            ("MIMVOX_RESOURCES", base.join("gone")),
+            ("MIMVOX_ENGINE_SRC", ffmpeg.clone()),
+            ("MIMVOX_FFMPEG", base.clone()),
+            ("MIMVOX_UV", tools.clone()),
+            ("MIMVOX_UV", base.join("uv")),
+            ("MIMVOX_RUNTIME", tools.clone()),
+        ] {
+            let bad = given(vec![(name, path.clone())]).unwrap_err();
+            assert_eq!((bad.source.as_str(), bad.remembered), (name, false), "{}", path.display());
+        }
+        let _ = fs::remove_dir_all(&base);
     }
 
     #[test]
@@ -646,7 +814,7 @@ mod tests {
 
     #[test]
     fn one_lock_per_data_dir() {
-        let dir = std::env::temp_dir().join(format!("mimvox-lock-{}", std::process::id()));
+        let dir = FullPath::full(std::env::temp_dir().join(format!("mimvox-lock-{}", std::process::id()))).unwrap();
         fs::create_dir_all(&dir).unwrap();
         let first = lock_data_dir(&dir).unwrap();
         assert!(first.is_some());
@@ -686,7 +854,12 @@ while not (data / "release").exists():
         fs::write(src.join("mimvox_engine").join("__main__.py"), LINGERING_ENGINE).unwrap();
         let python = python().display().to_string().replace('\\', "/");
         fs::write(base.join("runtime.toml"), format!("[python]\nengine = \"{python}\"\n")).unwrap();
-        EngineConfig { runtime_toml: base.join("runtime.toml"), engine_src: src, data_dir: base.join("data") }
+        let full = |p: PathBuf| FullPath::full(p).unwrap();
+        EngineConfig {
+            runtime_toml: full(base.join("runtime.toml")),
+            engine_src: full(src),
+            data_dir: full(base.join("data")),
+        }
     }
 
     fn wait_for(what: &str, mut done: impl FnMut() -> bool) {
@@ -745,6 +918,36 @@ while not (data / "release").exists():
             assert_eq!(ended, WAIT_OBJECT_0, "the engine outlived its killed client");
         }
         wait_for("the lock to be free", || lock_data_dir(&cfg.data_dir).is_ok_and(|l| l.is_some()));
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    // The pointer file is found through XDG_CONFIG_HOME, which only a process of its own can be given.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_data_folder_gone_since_the_last_start_is_said_and_not_made_again() {
+        if std::env::var_os("MIMVOX_TEST_GONE_DATA").is_some() {
+            let bad = EngineConfig::discover().unwrap_err();
+            assert!(bad.downcast_ref::<BadPath>().is_some_and(|bad| bad.remembered && bad.missing), "{bad:#}");
+            assert!(default_data_dir().is_err());
+            return;
+        }
+        let base = std::env::temp_dir().join(format!("mimvox-gone-data-{}", std::process::id()));
+        let (drive, config) = (base.join("drive"), base.join("config"));
+        fs::create_dir_all(drive.join("mimvox")).unwrap();
+        fs::create_dir_all(config.join(APP_DIR)).unwrap();
+        let line = format!("data_dir = {}\n", toml::Value::String(drive.join("mimvox").display().to_string()));
+        fs::write(config.join(APP_DIR).join("location.toml"), line).unwrap();
+        fs::remove_dir_all(&drive).unwrap();
+        let out = Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "tests::a_data_folder_gone_since_the_last_start_is_said_and_not_made_again"])
+            .env("MIMVOX_TEST_GONE_DATA", "1")
+            .env("XDG_CONFIG_HOME", &config)
+            .env_remove("MIMVOX_DATA")
+            .output()
+            .unwrap();
+        let said = String::from_utf8_lossy(&out.stdout);
+        assert!(out.status.success() && said.contains("1 passed"), "{said}{}", String::from_utf8_lossy(&out.stderr));
+        assert!(!drive.exists());
         let _ = fs::remove_dir_all(&base);
     }
 }

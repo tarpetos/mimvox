@@ -15,7 +15,7 @@ from pathlib import Path
 
 from stage_resources import fetch
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).absolute().parents[2]
 ICON_PNG = REPO / "tools" / "release" / "icons" / "icon_512x512.png"
 ICON_ICO = REPO / "tools" / "release" / "icons" / "icon.ico"
 FONT_BOLD = REPO / "crates" / "desktop" / "assets" / "fonts" / "NotoSans-Bold.ttf"
@@ -655,7 +655,7 @@ procedure RemoveEntry(Dir, Name: String);
 var
   Path: String;
 begin
-  Path := AddBackslash(Dir) + Name;
+  Path := LongForm(AddBackslash(Dir) + Name);
   if DirExists(Path) then
   begin
     if DelTree(Path, True, True, True) then Log('Removed ' + Path) else Log('Could not remove ' + Path);
@@ -967,7 +967,7 @@ def main() -> int:
         banners, smalls = draw_images(Path(tmp) / "images")
         script = Path(tmp) / "mimvox.iss"
         script.write_text(
-            iss(args.version, args.arch, args.stage.resolve(), args.out.resolve(), banners, smalls, args.app_id),
+            iss(args.version, args.arch, args.stage.absolute(), args.out.absolute(), banners, smalls, args.app_id),
             encoding="utf-8-sig",
         )
         iscc = ensure_iscc(args.cache)

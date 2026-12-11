@@ -11,7 +11,6 @@ import json
 import logging
 import os
 import re
-import shutil
 import subprocess
 import threading
 import time
@@ -19,7 +18,7 @@ import unicodedata
 from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePath, PurePosixPath
 from typing import Any
 
 import numpy as np
@@ -33,6 +32,7 @@ from . import (
     marks,
     media,
     narration,
+    pathcheck,
     paths,
     reflang,
     rvc,
@@ -121,7 +121,46 @@ def _load(data: config.DataDir, book_id: str) -> tuple[dict[str, Any], dict[str,
     chs = state.setdefault("chapters", [])
     while len(chs) < n:
         chs.append(_new_chapter_state())
+    book["folder"] = _found(data, book.get("folder"), book_id)
+    state["m4b"] = _found(data, state.get("m4b"), book_id)
+    for cs in chs:
+        for key in _CHAPTER_PATHS:
+            cs[key] = _found(data, cs.get(key), book_id)
     return book, state
+
+
+_CHAPTER_PATHS = ("path", "segments_path")
+
+
+def _stored(data: config.DataDir, value: Any) -> Any:
+    """A path in the data folder as its names below it: the book reads on after the data folder moved."""
+    if not isinstance(value, (str, PurePath)) or not Path(value).is_absolute():
+        return value
+    path = Path(value)
+    return path.relative_to(data.root).as_posix() if path.is_relative_to(data.root) else str(path)
+
+
+def _found(data: config.DataDir, value: Any, book_id: str) -> Any:
+    """A stored path as it is in the data folder now. 0.10.5 and earlier stored full paths: one is taken by its names
+    from ``outputs/books`` or ``books/<id>`` on, never by the text of a folder that may have moved."""
+    if not isinstance(value, str) or not value:
+        return value
+    path = Path(value)
+    names = PurePosixPath(value).parts
+    if path.is_absolute():
+        parts = path.parts
+        starts = [i for i in range(len(parts) - 1) if parts[i : i + 2] in (("outputs", "books"), ("books", book_id))]
+        if not starts:
+            return value
+        names = parts[starts[-1] :]
+    found = data.root
+    for name in names:
+        found /= name
+    return str(found)
+
+
+def _write_book(data: config.DataDir, book_id: str, book: dict[str, Any]) -> None:
+    _write_json(book_dir(data, book_id) / "book.json", {**book, "folder": _stored(data, book.get("folder"))})
 
 
 def _new_chapter_state() -> dict[str, Any]:
@@ -153,7 +192,12 @@ def _new_state(book: dict[str, Any]) -> dict[str, Any]:
 def _save_state(data: config.DataDir, book_id: str, state: dict[str, Any]) -> None:
     with _LOCK:
         state["updated"] = time.time()
-        _write_json(book_dir(data, book_id) / "state.json", state)
+        chapters = [
+            {**cs, **{key: _stored(data, cs[key]) for key in _CHAPTER_PATHS if key in cs}}
+            for cs in state.get("chapters") or []
+        ]
+        stored = {**state, "m4b": _stored(data, state.get("m4b")), "chapters": chapters}
+        _write_json(book_dir(data, book_id) / "state.json", stored)
 
 
 _BAD_NAME = re.compile(r'[<>:"/\\|?*\x00-\x1f]+')
@@ -500,9 +544,8 @@ def _create(
     }
     if ref is not None:
         book["ref"] = ref
-    d = books_dir(data) / bid
-    (d / "work").mkdir(parents=True, exist_ok=True)
-    _write_json(d / "book.json", book)
+    (books_dir(data) / bid / "work").mkdir(parents=True, exist_ok=True)
+    _write_book(data, bid, book)
     _save_state(data, bid, _new_state(book))
     return book
 
@@ -536,7 +579,7 @@ def _add_chapters(
         book["words"] = sum(int(c["words"]) for c in book["chapters"])
         state["chapters"] += [_new_chapter_state() for _ in new]
         state["status"] = "paused" if state.get("status") == "done" else state.get("status")
-        _write_json(book_dir(data, bid) / "book.json", book)
+        _write_book(data, bid, book)
         _save_state(data, bid, state)
         return len(new)
 
@@ -549,7 +592,7 @@ def _folder_taken(data: config.DataDir, folder: Path) -> list[bool]:
         return out
     for d in dirs:
         b = _read_json(d / "book.json")
-        out.append(bool(b) and os.path.normcase(str(b.get("folder"))) == os.path.normcase(folder))
+        out.append(bool(b) and pathcheck.same(str(_found(data, b.get("folder"), d.name)), folder))
     return out
 
 
@@ -620,7 +663,7 @@ async def _start_new(ctx: Context, data: config.DataDir, params: dict[str, Any],
     try:
         job = _start(ctx, data, book["id"], vs)
     except EngineError:  # another job took the slot while the project was written
-        await aio.run_io(shutil.rmtree, book_dir(data, book["id"]), ignore_errors=True)
+        await aio.run_io(pathcheck.remove_tree, book_dir(data, book["id"]), ignore_errors=True)
         raise
     return {
         "id": book["id"],
@@ -779,7 +822,7 @@ def _set_settings(data: config.DataDir, bid: str, overrides: dict[str, Any]) -> 
     with _LOCK:
         book, _ = _load(data, bid)
         if _apply(book, overrides):
-            _write_json(book_dir(data, bid) / "book.json", book)
+            _write_book(data, bid, book)
         return book
 
 
@@ -883,7 +926,7 @@ def _drop_partial(data: config.DataDir, bid: str, state: dict[str, Any], status:
             cs.update(_new_chapter_state())
             with contextlib.suppress(OSError):
                 _timing_path(data, bid, k).unlink()
-    shutil.rmtree(_work(data, bid), ignore_errors=True)
+    pathcheck.remove_tree(_work(data, bid), ignore_errors=True)
     _work(data, bid).mkdir(parents=True, exist_ok=True)
     state["status"] = status
     _save_state(data, bid, state)
@@ -932,7 +975,7 @@ async def book_delete(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
         raise EngineError("busy", t("book.reading_pause_or_cancel"))
     if not await aio.run_io(d.is_dir):
         raise EngineError("not_found", t("book.not_found"), f"book {bid!r} does not exist")
-    await aio.run_io(shutil.rmtree, d, ignore_errors=True)
+    await aio.run_io(pathcheck.remove_tree, d, ignore_errors=True)
     return {}
 
 
@@ -976,7 +1019,7 @@ def _reread(
 ) -> None:
     with _LOCK:
         if _apply(book, overrides):
-            _write_json(book_dir(data, bid) / "book.json", book)
+            _write_book(data, bid, book)
         for k in chapters:
             cs = state["chapters"][k]
             state["audio_s"] = max(0.0, float(state.get("audio_s") or 0.0) - float(cs.get("audio_s") or 0.0))
@@ -1222,11 +1265,17 @@ def _finish_chapter(
     for x in blocks():
         meter.feed(x)
     gain = meter.gain()
-    with sf.SoundFile(part, "w", SR, 1, "PCM_16", format="RF64" if size > WAV_LIMIT else "WAV") as out:
-        out.comment = au.AI_TAG
-        for x in blocks():
-            out.write(np.clip(x * gain, -1.0, 1.0))
-    part.replace(wav)
+    try:
+        with sf.SoundFile(part, "w", SR, 1, "PCM_16", format="RF64" if size > WAV_LIMIT else "WAV") as out:
+            out.comment = au.AI_TAG
+            for x in blocks():
+                out.write(np.clip(x * gain, -1.0, 1.0))
+        part.replace(wav)
+    except sf.LibsndfileError as exc:
+        au.no_room(wav, size, exc)
+        raise
+    finally:
+        part.unlink(missing_ok=True)
     loud_in = meter.loudness()
     level = {
         "lufs_in": round(loud_in, 2) if loud_in is not None else None,
@@ -1413,6 +1462,7 @@ def _ffmpeg_with_progress(
     cmd: list[str | Path], total_s: float, on_progress: Any, stop: threading.Event | None
 ) -> tuple[int, bytes]:
     """Runs ffmpeg with ``-progress pipe:1``: ``on_progress(pct, eta_s)`` about once a second; ``stop`` kills it."""
+    cmd = config.arguments(cmd)
     try:
         proc = subprocess.Popen(
             cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=media._FLAGS
@@ -1969,7 +2019,7 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
                 raise
         state["status"] = "done"
         await aio.run_io(_save_state, data, bid, state)
-        await aio.run_io(shutil.rmtree, _work(data, bid), ignore_errors=True)
+        await aio.run_io(pathcheck.remove_tree, _work(data, bid), ignore_errors=True)
         log.info("book %s done in %.1fs (this session: %.1fs of audio)", bid, time.time() - t_start, session["audio_s"])
         end(
             "book.done",
@@ -2008,7 +2058,7 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
         _RUNNING.pop(bid, None)
         _STOP.pop(bid, None)
         tts.release_job(job)
-        await aio.run_io(shutil.rmtree, jobdir, ignore_errors=True)
+        await aio.run_io(pathcheck.remove_tree, jobdir, ignore_errors=True)
 
 
 def _short_of_memory(exc: BaseException | None) -> bool:

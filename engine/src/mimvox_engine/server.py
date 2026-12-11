@@ -12,7 +12,6 @@ import json
 import logging
 import os
 import re
-import shutil
 import subprocess
 import sys
 import traceback
@@ -20,9 +19,9 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, BinaryIO
 
-from . import __version__, aio, config, i18n, media, memguard, paths, textlang
+from . import __version__, aio, config, i18n, media, memguard, pathcheck, paths, textlang
 from .i18n import t
-from .registry import EngineError, failure, handlers, method, methods
+from .registry import EngineError, failure, handlers, method, methods, system_error
 
 log = logging.getLogger("mimvox.server")
 
@@ -114,7 +113,8 @@ class Server:
             if not self._closing:
                 log.info("job %s cancelled", job)
         except Exception as exc:
-            self.emit("job.error", failure(exc, t("errors.task_failed")), job=job)
+            error = config.refused(exc) if isinstance(exc, pathcheck.Refused) else exc
+            self.emit("job.error", failure(error, t("errors.task_failed")), job=job)
         finally:
             self._jobs.pop(job, None)
             self._cancelled.discard(job)
@@ -163,6 +163,7 @@ class Server:
             handler = handlers().get(name)
             if handler is None:
                 raise EngineError("not_found", t("errors.unknown_request"), f"unknown method {name!r}")
+            await aio.run_io(self._data_folder_there)
             if inspect.iscoroutinefunction(handler):
                 result = await handler(self, params)
             else:
@@ -170,14 +171,25 @@ class Server:
             self._result(rid, result if isinstance(result, dict) else {})
         except EngineError as exc:
             self._error(rid, exc)
+        except pathcheck.Refused as refusal:
+            self._error(rid, config.refused(refusal))
         except ValueError as exc:
             self._error(rid, EngineError("bad_request", t("errors.invalid_request"), f"invalid request: {exc}"))
         except asyncio.CancelledError:
             self._error(rid, EngineError("cancelled", t("errors.shutting_down")))
             raise
         except Exception as exc:
-            log.error("request failed: %s", traceback.format_exc())
-            self._error(rid, EngineError("internal", t("errors.internal"), f"{type(exc).__name__}: {exc}"))
+            refused = system_error(exc)
+            if refused is None:
+                log.error("request failed: %s", traceback.format_exc())
+            self._error(rid, refused or EngineError("internal", t("errors.internal"), f"{type(exc).__name__}: {exc}"))
+
+    def _data_folder_there(self) -> None:
+        """The engine made its data folder at start: one not there now is on a drive or in a folder that went away."""
+        try:
+            pathcheck.existing_folder(self.data_dir)
+        except pathcheck.Refused as refused:
+            raise EngineError("not_ready", t("path.data_folder"), str(refused), reason=refused.key) from None
 
     def request_shutdown(self) -> None:
         if not self.stopped.done():
@@ -395,14 +407,14 @@ def _load_handlers() -> None:
 
 def _prepare_data_dir(data: config.DataDir) -> None:
     data.ensure()
-    shutil.rmtree(data.tmp, ignore_errors=True)  # scratch only
+    pathcheck.remove_tree(data.tmp, ignore_errors=True)  # scratch only
     data.tmp.mkdir(parents=True, exist_ok=True)
 
 
-async def serve(runtime_path: str, data_dir: str, out: BinaryIO, inp: BinaryIO) -> int:
-    runtime = config.load_runtime(runtime_path)
+async def serve(runtime_path: str, data_dir: Path, out: BinaryIO, inp: BinaryIO) -> int:
+    runtime = config.load_runtime(await aio.run_io(pathcheck.existing_file, runtime_path))
     config.skip_miopen_timing(runtime)
-    data = config.DataDir(await aio.run_io(Path(data_dir).absolute))
+    data = config.DataDir(data_dir)
     server = Server(out, runtime, data.root)
     await aio.run_io(_prepare_data_dir, data)
     from . import components
@@ -452,9 +464,22 @@ class _CliContext:
         pass
 
 
+def _data_folder(text: str) -> Path | EngineError:
+    """The data folder, or why it cannot be used, asked of the system before anything is made in it."""
+    try:
+        return pathcheck.usable_folder(text)
+    except pathcheck.Refused as refused:
+        log.error("the data folder cannot be used: %s", refused)
+        return EngineError("not_ready", t("path.data_folder"), str(refused), reason=refused.key)
+
+
 def _import_cli(args: argparse.Namespace) -> int:
     logging.basicConfig(stream=sys.stderr, level=logging.WARNING)
-    data = config.DataDir(Path(args.data_dir).absolute())
+    folder = _data_folder(args.data_dir)
+    if isinstance(folder, EngineError):
+        sys.stderr.write(json.dumps({"error": folder.payload()}) + "\n")
+        return 1
+    data = config.DataDir(folder)
     data.ensure()
     with contextlib.suppress(OSError, ValueError):
         media.configure(config.load_runtime(data.root / "runtime.toml"))
@@ -469,8 +494,9 @@ def _import_cli(args: argparse.Namespace) -> int:
     }
     try:
         result = methods()["voices.import"](_CliContext(data.root), params)  # type: ignore[arg-type]
-    except EngineError as exc:
-        sys.stderr.write(json.dumps({"error": exc.payload()}) + "\n")
+    except (EngineError, pathcheck.Refused) as exc:
+        error = config.refused(exc) if isinstance(exc, pathcheck.Refused) else exc
+        sys.stderr.write(json.dumps({"error": error.payload()}) + "\n")
         return 1
     sys.stdout.write(json.dumps(result, ensure_ascii=False, default=paths.json_default) + "\n")
     return 0
@@ -509,7 +535,12 @@ def main(argv: list[str] | None = None) -> int:
     memguard.setup()  # before any worker starts: they inherit the memory cap
     code = 1
     try:
-        code = asyncio.run(serve(args.runtime, args.data_dir, out, inp))
+        folder = _data_folder(args.data_dir)
+        if isinstance(folder, EngineError):
+            failed = {"reason": folder.reason, "message": folder.message}
+            out.write(json.dumps({"event": "failed", "job": None, "data": failed}, ensure_ascii=False).encode() + b"\n")
+        else:
+            code = asyncio.run(serve(args.runtime, folder, out, inp))
     except BaseException:
         log.exception("engine failed")
         from .training import proc

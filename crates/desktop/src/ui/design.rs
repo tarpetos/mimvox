@@ -1,6 +1,7 @@
 //! Design: a new voice from a description instead of a recording. Each take is kept; the one you save becomes the
 //! voice's reference clip.
 
+use crate::engine::path::FullPath;
 use std::path::PathBuf;
 
 use rune::{Color, El, TextEdit, col, el, row, text};
@@ -338,9 +339,10 @@ fn lid() -> Option<&'static fasttext::FastText> {
 
 /// `[python] engine` is `<runtime>/engine/.venv/bin/python`.
 fn lid_path() -> Option<PathBuf> {
-    let toml: toml::Value = std::fs::read_to_string(super::onboarding::runtime_toml_path()).ok()?.parse().ok()?;
-    let engine = PathBuf::from(toml.get("python")?.get("engine")?.as_str()?);
-    Some(engine.ancestors().nth(4)?.join("models").join("lid").join("lid.176.ftz"))
+    let toml: toml::Value = super::onboarding::runtime_toml_path().read_to_string().ok()?.parse().ok()?;
+    let engine = FullPath::full(toml.get("python")?.get("engine")?.as_str()?).ok()?;
+    let runtime = std::iter::successors(Some(engine), FullPath::parent).nth(4)?;
+    Some(runtime.join("models/lid/lid.176.ftz").to_path_buf())
 }
 
 /// Languages short texts are easily taken for one another.
@@ -923,7 +925,7 @@ fn take_row(s: &AppState, p: &Palette, clip: &Take) -> El {
         audio: clip.path.clone(),
         video: None,
         duration_s: clip.duration,
-        sidecar: clip.path.parent().map(|d| d.join("take.json")),
+        sidecar: FullPath::full(&clip.path).ok().and_then(|p| p.parent()).map(|d| d.join("take.json").to_path_buf()),
         lines: None,
     };
     r = r.child(super::formats::export_button(*p, menu, false)).child(super::components::icon_button(

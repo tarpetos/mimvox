@@ -4,13 +4,12 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import uuid
 import zipfile
 from pathlib import Path
 from typing import Any
 
-from . import __version__, config, paths, reflang, voices
+from . import __version__, config, pathcheck, paths, reflang, voices
 from .i18n import t
 from .registry import Context, EngineError
 
@@ -69,10 +68,10 @@ def _sha256_file(path: Path) -> str:
 
 
 def export_voice(data: config.DataDir, voice_id: str, dest: Any) -> dict[str, Any]:
-    if dest not in (None, "") and (not isinstance(dest, str) or not Path(dest).is_absolute()):
-        raise EngineError("bad_request", "'dest' must be an absolute file path")
-    if dest and Path(dest).is_dir():
-        raise EngineError("bad_request", f"'dest' is a folder: {dest}")
+    if dest not in (None, ""):
+        if not isinstance(dest, str):
+            raise EngineError("bad_request", "'dest' must be an absolute file path")
+        dest = config.output_file(dest, "dest")
     meta = {k: v for k, v in voices.read_meta(data, voice_id).items() if k not in _VOLATILE}
     voice_json = _canonical(meta)
     vdir = data.voice(voice_id)
@@ -271,5 +270,5 @@ def import_bundle(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
             voices._write_json(stage / "voice.json", meta)
             stage.rename(data.voice(vid))
     finally:
-        shutil.rmtree(stage, ignore_errors=True)
+        pathcheck.remove_tree(stage, ignore_errors=True)
     return {"voice": voices.describe(data, vid)}

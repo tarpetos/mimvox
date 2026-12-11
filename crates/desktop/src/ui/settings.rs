@@ -582,7 +582,7 @@ fn demo_state(s: &mut AppState) {
     s.api.prefs_read = true;
     s.api.token = Some((
         "q3Vt0bWm9xR2kLs7YdFh4NcJ8uPzA1eGiOwT6yHrBvE".into(),
-        TokenSource::File(s.shell.data_dir.join("api").join("token")),
+        TokenSource::File(s.shell.data_dir.join("api/token")),
     ));
 }
 

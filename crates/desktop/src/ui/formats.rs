@@ -14,6 +14,8 @@ use rune::{Align, Color, El, Icon, ScrollSpec, Side, col, el, row, text};
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 
+use crate::engine::path::FullPath;
+
 /// (wire name = file extension, label).
 pub const EXPORT_ALL: [(&str, &str); 7] = [
     ("wav", "WAV"),
@@ -99,7 +101,7 @@ pub struct Menu {
 
 #[derive(Clone, Debug)]
 struct VideoJob {
-    path: PathBuf,
+    path: FullPath,
     subtitles: Option<SubtitlePosition>,
     images: Vec<VideoImage>,
     transitions: bool,
@@ -118,7 +120,7 @@ struct Job {
 struct VideoRun {
     req: u64,
     job: Option<String>,
-    dest: PathBuf,
+    dest: FullPath,
     stage: String,
     pct: f32,
     /// Cancel pressed before the job id arrived.
@@ -132,7 +134,7 @@ enum Phase {
     Picking(Box<Job>),
     Exporting {
         req: u64,
-        dest: PathBuf,
+        dest: FullPath,
     },
     Video(VideoRun),
 }
@@ -262,16 +264,14 @@ pub fn import_hint(s: &AppState) -> String {
     tf("formats.import_hint", &[("formats", &shown.join(&t("common.list_separator")))])
 }
 
-fn settings_path() -> PathBuf {
+fn settings_path() -> FullPath {
     super::onboarding::data_dir().join("settings.json")
 }
 
 fn read_settings(s: &mut AppState) {
     s.formats.settings_read = true;
-    let v: Value = std::fs::read_to_string(settings_path())
-        .ok()
-        .and_then(|t| serde_json::from_str(&t).ok())
-        .unwrap_or_else(|| json!({}));
+    let v: Value =
+        settings_path().read_to_string().ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_else(|| json!({}));
     if let Some(f) = v.get("export_format").and_then(Value::as_str)
         && known(f)
     {
@@ -294,25 +294,12 @@ fn read_settings(s: &mut AppState) {
 }
 
 fn write_settings(f: &FormatsState) {
-    let path = settings_path();
-    let mut v: Value =
-        std::fs::read_to_string(&path).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_else(|| json!({}));
-    if !v.is_object() {
-        v = json!({});
-    }
-    v["export_format"] = json!(f.format);
-    v["export_quality"] = json!(f.quality.as_str());
-    v["export_subtitles"] = json!(f.subtitles);
-    v["export_subtitle_position"] = json!(position(f).as_str());
-    if let Some(dir) = path.parent() {
-        let _ = std::fs::create_dir_all(dir);
-    }
-    if let Ok(t) = serde_json::to_string_pretty(&v) {
-        let tmp = path.with_extension("json.tmp");
-        if std::fs::write(&tmp, t).is_ok() {
-            let _ = std::fs::rename(&tmp, &path);
-        }
-    }
+    super::onboarding::update_settings(|v| {
+        v["export_format"] = json!(f.format);
+        v["export_quality"] = json!(f.quality.as_str());
+        v["export_subtitles"] = json!(f.subtitles);
+        v["export_subtitle_position"] = json!(position(f).as_str());
+    });
 }
 
 fn ext_list(v: Option<&Value>) -> Vec<String> {
@@ -440,7 +427,7 @@ fn on_video_event(s: &mut AppState, ev: &protocol::Event) {
 }
 
 fn video_done(s: &mut AppState, done: VideoDone) {
-    let size = std::fs::metadata(&done.dest).ok().map(|m| m.len());
+    let size = FullPath::full(&done.dest).ok().and_then(|dest| dest.metadata().ok()).map(|m| m.len());
     shell::toast(s, Tone::Success, exported(&done.dest, size));
     if let Some(note) = done.subtitle_note.filter(|n| !n.trim().is_empty()) {
         shell::toast(s, Tone::Warning, note);
@@ -547,7 +534,8 @@ const PHOTOS: photos::Owner = photos::Owner { key: "export", photos: menu_photos
 fn video_job(f: &FormatsState, m: &Menu) -> Result<VideoJob, String> {
     let images = if m.video.is_none() { f.photos.chosen(m.duration_s)? } else { Vec::new() };
     Ok(VideoJob {
-        path: m.video.clone().unwrap_or_else(|| m.src.clone()),
+        path: FullPath::full(m.video.clone().unwrap_or_else(|| m.src.clone()))
+            .map_err(|refused| super::errors::logged(&super::errors::cannot_open(&refused), refused))?,
         subtitles: f.subtitles.then(|| position(f)),
         transitions: m.video.is_none() && f.photos.fades(),
         images,
@@ -555,7 +543,7 @@ fn video_job(f: &FormatsState, m: &Menu) -> Result<VideoJob, String> {
     })
 }
 
-fn video_request(v: &VideoJob, dest: &Path, format: &str) -> protocol::Request {
+fn video_request(v: &VideoJob, dest: &FullPath, format: &str) -> protocol::Request {
     protocol::video_export(&VideoExportParams {
         path: &v.path,
         dest,
@@ -599,7 +587,8 @@ fn start_export(s: &mut AppState) {
         _ if video.is_some() => crate::i18n::t("dialog.export_video"),
         _ => crate::i18n::t("dialog.export_audio"),
     };
-    let dir = menu.src.parent().map(Path::to_path_buf).filter(|d| d.is_dir());
+    let dir =
+        FullPath::full(&menu.src).ok().and_then(|src| src.parent()).filter(|d| d.is_dir()).map(|d| d.to_path_buf());
     s.formats.phase = Phase::Picking(Box::new(Job { menu, format, quality: s.formats.quality, video }));
     std::thread::spawn(move || {
         let mut dialog = rfd::FileDialog::new().set_title(title).set_file_name(name).add_filter(label, &[ext]);
@@ -618,6 +607,13 @@ fn finish_pick(s: &mut AppState, job: Job, mut dest: PathBuf) {
         name.push(&job.format);
         dest = PathBuf::from(name);
     }
+    let dest = match FullPath::save_file(dest) {
+        Ok(dest) => dest,
+        Err(refused) => {
+            shell::toast(s, Tone::Danger, super::errors::logged(&super::errors::cannot_save(&refused), refused));
+            return;
+        }
+    };
     if let Some(v) = &job.video {
         start_video(s, job.menu.clone(), &job.format, v, dest);
         return;
@@ -631,15 +627,27 @@ fn finish_pick(s: &mut AppState, job: Job, mut dest: PathBuf) {
         return;
     }
     // tmp is emptied when the engine starts, so the playback WAV may be gone.
-    let audio = if job.menu.audio.is_file() { job.menu.audio } else { job.menu.src };
+    let audio = match FullPath::full(&job.menu.audio) {
+        Ok(audio) if audio.is_file() => audio,
+        _ => match FullPath::input_file(&job.menu.src) {
+            Ok(src) => src,
+            Err(refused) => {
+                shell::toast(s, Tone::Danger, super::errors::logged(&super::errors::cannot_open(&refused), refused));
+                return;
+            }
+        },
+    };
     let audio_is_wav = audio.extension().is_some_and(|e| e.to_string_lossy().eq_ignore_ascii_case("wav"));
     if job.format == "wav" && audio_is_wav {
-        if same_file(&audio, &dest) {
+        if crate::engine::path::same(&audio, &dest) {
             shell::toast(s, Tone::Success, tf("formats.already_there", &[("file", &file_name(&dest))]));
             return;
         }
-        match std::fs::copy(&audio, &dest) {
+        match audio.copy_whole(&dest) {
             Ok(n) => shell::toast(s, Tone::Success, exported(&dest, Some(n))),
+            Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => {
+                shell::toast(s, Tone::Danger, super::errors::logged(&t("paths.save_denied"), e));
+            }
             Err(e) => shell::toast(s, Tone::Danger, super::errors::logged(&t("formats.not_saved"), e)),
         }
         return;
@@ -665,8 +673,8 @@ fn subtitles_params(m: &Menu, format: &str, dest: &Path) -> Value {
     params
 }
 
-fn start_video(s: &mut AppState, menu: Menu, format: &str, v: &VideoJob, dest: PathBuf) {
-    if same_file(&v.path, &dest) {
+fn start_video(s: &mut AppState, menu: Menu, format: &str, v: &VideoJob, dest: FullPath) {
+    if crate::engine::path::same(&v.path, &dest) {
         if v.subtitles.is_some() {
             shell::toast(s, Tone::Warning, t("formats.over_itself"));
         } else {
@@ -682,13 +690,6 @@ fn start_video(s: &mut AppState, menu: Menu, format: &str, v: &VideoJob, dest: P
             s.formats.menu = Some(menu);
         }
         None => shell::toast(s, Tone::Danger, t("formats.no_engine_video")),
-    }
-}
-
-fn same_file(a: &Path, b: &Path) -> bool {
-    match (a.canonicalize(), b.canonicalize()) {
-        (Ok(x), Ok(y)) => x == y,
-        _ => false,
     }
 }
 
@@ -924,6 +925,8 @@ pub fn window_drops(root: El, s: &AppState) -> El {
 
 fn on_window_drop(s: &mut AppState, files: &[PathBuf]) {
     s.formats.over = false;
+    let files = shell::openable(s, files.to_vec());
+    let files = files.as_slice();
     let Some(path) = files.first().cloned() else { return };
     if super::book::is_text_path(&path) {
         if s.screen != Screen::Onboarding {
@@ -1118,7 +1121,12 @@ mod tests {
     }
 
     fn sent(f: &FormatsState, m: &Menu) -> (&'static str, Value) {
-        video_request(&video_job(f, m).unwrap(), Path::new("/out/take.webm"), "webm")
+        let m = Menu { src: tmp("take.wav"), video: m.video.as_ref().map(|_| tmp("take.mp4")), ..m.clone() };
+        video_request(&video_job(f, &m).unwrap(), &FullPath::full(tmp("take.webm")).unwrap(), "webm")
+    }
+
+    fn tmp(name: &'static str) -> PathBuf {
+        FullPath::full(std::env::temp_dir()).unwrap().join(name).to_path_buf()
     }
 
     #[test]
@@ -1132,8 +1140,8 @@ mod tests {
         assert_eq!(
             p,
             json!({
-                "path": "/o/take.wav",
-                "dest": "/out/take.webm",
+                "path": tmp("take.wav"),
+                "dest": tmp("take.webm"),
                 "format": "webm",
                 "subtitles": {"position": "top"},
                 "images": [
@@ -1153,9 +1161,95 @@ mod tests {
         assert!(p.get("sidecar").is_none());
 
         let (_, p) = sent(&f, &menu(Some("/o/take.mp4"), None));
-        assert_eq!((p["path"].as_str(), p["images"].clone()), (Some("/o/take.mp4"), json!([])));
+        assert_eq!((p["path"].clone(), p["images"].clone()), (json!(tmp("take.mp4")), json!([])));
 
         f.photos.on = false;
         assert_eq!(sent(&f, &menu(None, None)).1["images"], json!([]));
+    }
+
+    mod faults {
+        use super::*;
+        use std::fs;
+
+        fn scratch(name: &str) -> PathBuf {
+            let dir = std::env::temp_dir().join(format!("mimvox-export-{name}-{}", std::process::id()));
+            let _ = fs::remove_dir_all(&dir);
+            fs::create_dir_all(&dir).unwrap();
+            dir
+        }
+
+        fn export_wav(s: &mut AppState, src: &Path, dest: &Path) {
+            let menu = Menu { src: src.to_path_buf(), audio: src.to_path_buf(), ..Menu::default() };
+            let job = Job { menu, format: "wav".into(), quality: ExportQuality::default(), video: None };
+            finish_pick(s, job, dest.to_path_buf());
+        }
+
+        fn said(s: &AppState) -> Vec<String> {
+            s.shell.toasts.iter().map(|toast| toast.text.clone()).collect()
+        }
+
+        fn names(dir: &Path) -> Vec<String> {
+            let mut names: Vec<String> =
+                fs::read_dir(dir).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
+            names.sort();
+            names
+        }
+
+        #[test]
+        fn a_result_deleted_before_its_export_is_said_and_nothing_is_saved() {
+            let (from, to) = (scratch("gone-from"), scratch("gone-to"));
+            let take = from.join("take.wav");
+            fs::write(&take, b"RIFF").unwrap();
+            fs::remove_file(&take).unwrap();
+            let mut s = AppState::default();
+            export_wav(&mut s, &take, &to.join("take.wav"));
+            assert_eq!(said(&s), [t("paths.open_failed")]);
+            assert!(names(&to).is_empty());
+            let _ = (fs::remove_dir_all(&from), fs::remove_dir_all(&to));
+        }
+
+        #[cfg(unix)]
+        #[test]
+        fn a_folder_that_takes_no_new_file_keeps_the_file_there() {
+            use std::os::unix::fs::PermissionsExt;
+            let (from, to) = (scratch("denied-from"), scratch("denied-to"));
+            let take = from.join("take.wav");
+            fs::write(&take, b"RIFF take").unwrap();
+            fs::write(to.join("export.wav"), b"RIFF old").unwrap();
+            fs::set_permissions(&to, fs::Permissions::from_mode(0o555)).unwrap();
+            // A user the system lets write anywhere (root) cannot meet this case.
+            if fs::write(to.join("probe"), b"").is_err() {
+                let mut s = AppState::default();
+                export_wav(&mut s, &take, &to.join("new.wav"));
+                export_wav(&mut s, &take, &to.join("export.wav"));
+                assert_eq!(said(&s), [t("paths.save_denied"), t("paths.save_denied")]);
+                assert_eq!(fs::read(to.join("export.wav")).unwrap(), b"RIFF old");
+                assert_eq!(names(&to), ["export.wav"]);
+            }
+            fs::set_permissions(&to, fs::Permissions::from_mode(0o755)).unwrap();
+            let _ = (fs::remove_dir_all(&from), fs::remove_dir_all(&to));
+        }
+
+        #[cfg(windows)]
+        #[test]
+        fn a_file_another_program_holds_is_kept_as_it_was() {
+            use std::os::windows::fs::OpenOptionsExt;
+            let dir = scratch("held");
+            let (take, export) = (dir.join("take.wav"), dir.join("export.wav"));
+            fs::write(&take, b"RIFF take").unwrap();
+            fs::write(&export, b"RIFF old").unwrap();
+            let held = fs::OpenOptions::new().read(true).share_mode(0).open(&export).unwrap();
+            let mut s = AppState::default();
+            export_wav(&mut s, &take, &export);
+            drop(held);
+            let shown = said(&s);
+            assert_eq!(shown.len(), 1);
+            assert!([t("paths.save_denied"), t("formats.not_saved")].contains(&shown[0]), "{shown:?}");
+            assert_eq!(fs::read(&export).unwrap(), b"RIFF old");
+            assert_eq!(names(&dir), ["export.wav", "take.wav"]);
+            export_wav(&mut s, &take, &export);
+            assert_eq!(fs::read(&export).unwrap(), b"RIFF take");
+            let _ = fs::remove_dir_all(&dir);
+        }
     }
 }

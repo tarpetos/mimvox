@@ -21,7 +21,7 @@ The Rust side is one Cargo workspace (`Cargo.toml` at the root):
 | Crate | Binary | What it is |
 | --- | --- | --- |
 | `crates/desktop` | `mimvox` | the desktop app: Rune UI, audio, setup runner, updater; `mimvox serve` and `mimvox mcp` run the two binaries below |
-| `crates/engine-client` | | starts the engine process, speaks its JSON lines, holds `engine.lock`; the protocol types (`protocol.rs`) |
+| `crates/engine-client` | | starts the engine process, speaks its JSON lines, holds `engine.lock`; the protocol types (`protocol.rs`); `path.rs` and `path/full.rs` ask the system about every path |
 | `crates/api` | | the HTTP API as a library (axum): routes, token, OpenAI-compatible speech, `/docs` and `/openapi.json`, and `host`, which the app serves it with |
 | `crates/server` | `mimvox-server` | the HTTP API without the window: finds the data folder as the app does, starts and restarts the engine |
 | `crates/mcp` | `mimvox-mcp` | the MCP server (`rmcp`), over stdio or streamable HTTP, a client of the HTTP API |
@@ -126,6 +126,7 @@ The engine never polls: no `while True`, no sleep loops, no "check every N ms". 
 | GPU | One single-thread executor (`aio.GPU`) for in-process model calls (none today: OmniVoice, RVC and Whisper/NLLB run in workers whose request queues serialize their calls). Training's hand-over is two awaited steps: release the speech backend (its worker exits) + stop the other workers (exits awaited), then a background reload when the job ends. The `models` events are unchanged. |
 | Workers | `workerproc.WorkerClient`: one owner task per worker consumes a request queue, starts the process when needed (asyncio subprocess streams), writes one request `{"id","op",...}` and awaits its reply. A reader task resolves replies by `id` and turns `progress` lines into callbacks; at EOF it awaits the exit and fails every pending future, and the next request restarts the process. Timeouts are timers on the awaited reply. Worker side (`worker_kit.py`): stdin reader thread -> loop -> one op thread; idle unload / exit are `call_later` timers. |
 | Training | Applio steps are asyncio subprocesses; progress events come from their output lines; cancel = task cancellation + process-tree kill (`taskkill /T` on Windows, the process group elsewhere), awaited; pause = the line watcher stops the tree right after a checkpoint is on disk (or when a `call_later` patience timer fires). |
+| Paths | `pathcheck.py` asks the system about each path a request, a setting or the command line gives, before it is used. Setup loads the same file. |
 | Shutdown | `shutdown` / stdin EOF: requests in flight answer, Applio's tree is stopped (the run stays resumable), jobs are cancelled, workers get `quit` and their exits are awaited. |
 
 **Why stdin is detached.** On Windows every anonymous pipe is a synchronous file object, and Windows serializes all I/O

@@ -158,6 +158,14 @@ fn submit(s: &mut AppState) {
     if s.voiceimport.pending.is_some() || !can_import(&f) {
         return;
     }
+    let refused = [f.model, f.index, f.reference]
+        .into_iter()
+        .filter(|p| !p.is_empty())
+        .find_map(|p| crate::engine::path::input_file(Path::new(p)).err());
+    if let Some(refused) = refused {
+        s.voiceimport.error = Some(super::errors::logged(&super::errors::cannot_open(&refused), refused));
+        return;
+    }
     let mut params = serde_json::json!({
         "name": f.name,
         "rvc_model": f.model,
@@ -431,5 +439,23 @@ mod tests {
         assert_eq!(name_from_model("/m/mimvox_taras_320e_6720s.pth"), "mimvox_taras");
         assert_eq!(name_from_model("/m/Narrator.pth"), "Narrator");
         assert_eq!(name_from_model("/m/v2_e_s.pth"), "v2_e_s");
+    }
+
+    #[test]
+    fn a_model_moved_after_it_was_picked_is_said_before_the_import_starts() {
+        let dir = std::env::temp_dir().join(format!("mimvox-import-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let (model, clip) = (dir.join("anna.pth"), dir.join("clip.wav"));
+        std::fs::write(&model, b"pth").unwrap();
+        std::fs::write(&clip, b"RIFF").unwrap();
+        let mut s = AppState::default();
+        set_path(&mut s, Field::Model, model.clone());
+        set_path(&mut s, Field::Reference, clip);
+        s.voiceimport.consent = true;
+        std::fs::rename(&model, dir.join("anna-old.pth")).unwrap();
+        submit(&mut s);
+        assert_eq!(s.voiceimport.error, Some(t("paths.open_failed")));
+        assert_eq!(s.voiceimport.pending, None);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

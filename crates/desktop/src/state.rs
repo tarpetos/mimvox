@@ -77,7 +77,7 @@ impl Default for AppState {
     fn default() -> Self {
         let shell = ShellState::default();
         let mut record = RecordState::default();
-        record.data_dir = shell.data_dir.clone();
+        record.data_dir = Some(shell.data_dir.clone());
         let onboarding = OnboardingState::default();
         let screen = if onboarding.runtime_present && !crate::ui::shell::headless_run() {
             if has_voices(&shell.data_dir) {
@@ -122,9 +122,11 @@ fn last_screen(saved: Option<&serde_json::Value>) -> Screen {
     saved.and_then(serde_json::Value::as_str).and_then(Screen::from_key).unwrap_or(Screen::Speak)
 }
 
-fn has_voices(data_dir: &std::path::Path) -> bool {
-    std::fs::read_dir(data_dir.join("voices"))
-        .map(|dir| dir.flatten().any(|e| e.path().join("voice.json").is_file()))
+fn has_voices(data_dir: &crate::engine::path::FullPath) -> bool {
+    data_dir
+        .join("voices")
+        .read_dir()
+        .map(|mut dir| dir.any(|(voice, _)| voice.join("voice.json").is_file()))
         .unwrap_or(false)
 }
 

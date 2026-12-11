@@ -9,6 +9,7 @@ use std::time::Duration;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64;
 use mimvox_api::{ApiConfig, Hub};
+use mimvox_engine_client::path::FullPath;
 use mimvox_engine_client::{EngineClient, EngineConfig};
 use serde_json::{Value, json};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
@@ -87,10 +88,12 @@ async fn api(token: Option<&str>) -> Api {
     std::fs::create_dir_all(&data).unwrap();
     let python = python().display().to_string().replace('\\', "/");
     std::fs::write(dir.path().join("runtime.toml"), format!("[python]\nengine = \"{python}\"\n")).unwrap();
+    let full = |p: &Path| FullPath::full(p).unwrap();
     let cfg = EngineConfig {
-        runtime_toml: dir.path().join("runtime.toml"),
-        engine_src: Path::new(env!("CARGO_MANIFEST_DIR")).join("../desktop/examples/fake_engine_src"),
-        data_dir: data.clone(),
+        runtime_toml: full(&dir.path().join("runtime.toml")),
+        engine_src: full(Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap())
+            .join("desktop/examples/fake_engine_src"),
+        data_dir: full(&data),
     };
     let (hub, _exits) = Hub::new();
     let mut events = hub.subscribe();
@@ -100,7 +103,7 @@ async fn api(token: Option<&str>) -> Api {
         .await
         .expect("the fake engine did not get ready");
     let stop = CancellationToken::new();
-    let config = ApiConfig { data_dir: data.clone(), token: token.map(str::to_string), max_upload_bytes: 1 << 20 };
+    let config = ApiConfig { data_dir: full(&data), token: token.map(str::to_string), max_upload_bytes: 1 << 20 };
     let app = mimvox_api::router(hub, config, stop.clone());
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}", listener.local_addr().unwrap());

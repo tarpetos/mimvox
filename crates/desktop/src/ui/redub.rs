@@ -22,6 +22,8 @@ use rune::{Cx, El, ScrollSpec, TextEdit, col, edit_access, el, row, text, text_i
 use serde_json::json;
 use std::path::{Path, PathBuf};
 
+use crate::engine::path::FullPath;
+
 fn lang_name(code: &str) -> String {
     lang::name(code)
 }
@@ -473,8 +475,8 @@ struct SavedSeg {
     words: Vec<(f32, f32, String)>,
 }
 
-fn session_path() -> PathBuf {
-    super::onboarding::data_dir().join("redub-session.json")
+fn session_path() -> Option<FullPath> {
+    super::onboarding::data_dir_in_use().map(|dir| dir.join("redub-session.json"))
 }
 
 fn session(r: &RedubState) -> Option<Session> {
@@ -509,7 +511,7 @@ fn session(r: &RedubState) -> Option<Session> {
 
 /// False when the file is gone.
 fn restore_session(r: &mut RedubState, saved: Session) -> bool {
-    if !saved.file.is_file() {
+    if !FullPath::full(&saved.file).is_ok_and(|file| file.is_file()) {
         return false;
     }
     let name =
@@ -520,7 +522,10 @@ fn restore_session(r: &mut RedubState, saved: Session) -> bool {
     r.transcript_lang = saved.language;
     r.transcript_from = saved.from;
     r.transcript_translated = saved.translated;
-    r.photos.restore(saved.photos_on, saved.photos.into_iter().filter(|(p, _)| p.is_file()).collect());
+    r.photos.restore(
+        saved.photos_on,
+        saved.photos.into_iter().filter(|(p, _)| FullPath::full(p).is_ok_and(|p| p.is_file())).collect(),
+    );
     (r.photos.fade, r.photos.black) = (saved.photos_fade, saved.photos_black);
     for (key, t) in saved.others {
         let Some(mode) = mode_from_key(&key).filter(|m| *m != r.mode) else { continue };
@@ -563,8 +568,8 @@ fn fingerprint(r: &RedubState) -> u64 {
 fn keep_session(r: &mut RedubState) -> bool {
     let Some(saved) = r.session else {
         let restored = r.file.is_none()
-            && std::fs::read_to_string(session_path())
-                .ok()
+            && session_path()
+                .and_then(|path| path.read_to_string().ok())
                 .and_then(|t| serde_json::from_str::<Session>(&t).ok())
                 .is_some_and(|v| restore_session(r, v));
         r.session = Some(fingerprint(r));
@@ -577,16 +582,16 @@ fn keep_session(r: &mut RedubState) -> bool {
     r.session = Some(now);
     let body = session(r).and_then(|v| serde_json::to_string(&v).ok());
     std::thread::spawn(move || {
-        let path = session_path();
+        let Some(path) = session_path() else { return };
         match body {
             Some(b) => {
                 let tmp = path.with_extension("json.tmp");
-                if std::fs::write(&tmp, b).is_ok() {
-                    let _ = std::fs::rename(&tmp, &path);
+                if tmp.write(b).is_ok() {
+                    let _ = tmp.rename(&path);
                 }
             }
             None => {
-                let _ = std::fs::remove_file(&path);
+                let _ = path.remove_file();
             }
         }
     });
@@ -1144,7 +1149,7 @@ pub fn set_to(s: &mut AppState, code: &str) {
     s.redub.persist();
 }
 
-pub fn set_file(s: &mut AppState, path: PathBuf) {
+pub fn set_file(s: &mut AppState, path: FullPath) {
     if s.redub.busy() {
         shell::toast(s, Tone::Warning, t("redub.wait_job"));
         return;
@@ -1157,7 +1162,7 @@ pub fn set_file(s: &mut AppState, path: PathBuf) {
     stop_play(s);
     let name = path.file_name().map_or_else(|| path.display().to_string(), |n| n.to_string_lossy().into_owned());
     let r = &mut s.redub;
-    r.file = Some(Source { path, name, probe: Probe::Pending, prepared: false });
+    r.file = Some(Source { path: path.to_path_buf(), name, probe: Probe::Pending, prepared: false });
     r.photos.clear();
     r.clear_text();
     r.others.clear();
@@ -1186,7 +1191,13 @@ pub fn choose_file(s: &mut AppState) {
     }
     s.redub.picking = true;
     let exts = formats::import_extensions(s);
-    let start = s.redub.file.as_ref().and_then(|f| f.path.parent().map(Path::to_path_buf)).filter(|d| d.is_dir());
+    let start = s
+        .redub
+        .file
+        .as_ref()
+        .and_then(|f| FullPath::full(&f.path).ok()?.parent())
+        .filter(|d| d.is_dir())
+        .map(|d| d.to_path_buf());
     let (title, filter) = (t("redub.pick_title"), t("redub.pick_filter"));
     std::thread::spawn(move || {
         let mut dialog = rfd::FileDialog::new().set_title(title).add_filter(filter, &exts);
@@ -1196,7 +1207,7 @@ pub fn choose_file(s: &mut AppState) {
         let choice = dialog.pick_file();
         crate::ui::events::post(move |s| {
             s.redub.picking = false;
-            if let Some(path) = choice {
+            if let Some(path) = choice.and_then(|path| shell::openable(s, vec![path]).pop()) {
                 set_file(s, path);
             }
         });
@@ -1266,8 +1277,9 @@ fn start_dub(s: &mut AppState) {
     }
     let (Some(src), Some(voice)) = (s.redub.file.clone(), shell::active_voice(s).cloned()) else { return };
     let out = formats::output_format(s);
+    let Some(path) = shell::checked(s, &src.path) else { return };
     let (method, mut params) = protocol::redub_dub(&RedubDubParams {
-        path: &src.path,
+        path: &path,
         voice_id: &voice.id,
         source_language: &s.redub.from,
         target_language: &s.redub.to,
@@ -1765,9 +1777,10 @@ pub fn settle(s: &mut AppState) -> bool {
         && !s.shell.scripted()
         && matches!(s.redub.file.as_ref().map(|f| &f.probe), Some(Probe::Pending))
     {
-        let path = s.redub.file.as_ref().map(|f| f.path.clone()).unwrap_or_default();
-        let (method, params) = protocol::redub_probe(&path);
-        if let Some(req) = shell::request(s, method, params) {
+        let path = s.redub.file.as_ref().and_then(|f| FullPath::full(&f.path).ok());
+        if let Some((method, params)) = path.map(|path| protocol::redub_probe(&path))
+            && let Some(req) = shell::request(s, method, params)
+        {
             if let Some(f) = s.redub.file.as_mut() {
                 f.probe = Probe::Asking(req);
             }
@@ -1784,9 +1797,9 @@ pub fn settle(s: &mut AppState) -> bool {
         && !super::train::is_training(s)
         && !s.speak.is_generating()
     {
-        let path = s.redub.file.as_ref().map(|f| f.path.clone()).unwrap_or_default();
-        let (method, params) = protocol::redub_prepare(&path, wants_separation(&s.redub));
-        if shell::request(s, method, params).is_some()
+        let path = s.redub.file.as_ref().and_then(|f| FullPath::full(&f.path).ok());
+        if let Some((method, params)) = path.map(|path| protocol::redub_prepare(&path, wants_separation(&s.redub)))
+            && shell::request(s, method, params).is_some()
             && let Some(f) = s.redub.file.as_mut()
         {
             f.prepared = true;

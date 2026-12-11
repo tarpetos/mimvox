@@ -5,6 +5,30 @@
 * **Kaldırma, adı İngilizce olmayan veya yolu uzun bir veri klasörünü siliyor:** Windows'ta konuşma motorunu ve
   modellerini ya da her şeyi kaldırmak, yolunda Kiril gibi harfler olan (`D:\Мої голоси\дані`) veya 260 karakterden uzun
   olan veri klasörüne dokunmuyordu; bu yüzden diskte onlarca gigabayt kalıyordu.
+* **Yolları sistem denetliyor:** kullanılamayan bir dosya, klasör ya da dosya adı (dosya beklenen yerde bir klasör,
+  Windows'un değiştireceği bir ad, örneğin sonu noktayla biten, Windows için fazla uzun bir yol, var olmayan bir klasör)
+  artık teknik bir hata, çökme ya da başka bir klasöre kaydedilen bir dosya yerine açık bir cümleyle reddediliyor.
+* **`MIMVOX_FFMPEG` ve `MIMVOX_UV` katı:** biri ayarlıysa ve hiçbir ffmpeg ya da uv göstermiyorsa Mimvox bunu söyler ve
+  başlamaz, sessizce başka bir kopyayı kullanmaz; diğer `MIMVOX_*` klasör ve dosya ayarları da aynı şekilde denetlenir.
+* **Bozuk bir kurulum konumu kaydı başlangıç ekranını açar:** Mimvox'un nereye kurulduğunu kaydeden `location.toml`
+  okunamıyorsa ya da kullanılamayan bir klasör gösteriyorsa, uygulama kurulum konumunu yeniden seçmek için bir uyarıyla
+  başlangıç ekranını açar ve kurulum durur; ikisi de varsayılan klasörü kullanmaz.
+* **Yollar diğer programlara olduğu gibi ulaşır:** ffmpeg, uv, motor ve dosya yöneticisi aynı dosya olarak okudukları
+  bir yol alır; kendi `PATH` ve `PYTHONPATH` girdileriniz değişmeden kalır; verileri taşımak, çalışma ortamını kaldırmak
+  ve programı kaldırmak 260 karakterden derin klasörlerde de çalışır. Adında `;` (Windows) veya `:` (Linux, macOS) olan
+  bir klasör seçildiğinde bir cümleyle reddedilir, çünkü içindeki programlar bulunamaz.
+* **Dolu disk, kullanımdaki dosya veya kaybolan veri klasörü açıkça söylenir:** Mimvox çalışırken disk dolduğunda, başka
+  bir program bir dosyayı tuttuğunda, bir klasör salt okunur olduğunda veya veri klasörünün sürücüsü kaybolduğunda bunu
+  "Bir şeyler ters gitti" yerine anlaşılır bir cümleyle söyler; yarıda kesilen bir sonuç, dışa aktarım veya altyazı
+  bitmiş gibi geride kalmaz. Dolu bir diske WAV olarak dışa aktarmak, orada zaten olan dosyayı korur; ayarlar
+  kaydedilemediğinde (dolu disk, salt okunur sürücü) bir uyarı bunu söyler ve eski ayarlar olduğu gibi kalır.
+* **Duran bir veri taşıma yeniden çalıştırılabilir:** Disk dolduğu için ya da durdurulduğu için duran bir veri klasörü
+  taşıması, yeniden çalıştırıldığında tamamlanır ve çalışma ortamının hiçbir dosyası yarım kalmaz; salt okunur bir
+  sürücüde bir parçayı kaldırmak teknik bir hata yerine bir mesajla biter.
+* **Silinmesi duran bir ses listede kalır:** Sildiğiniz bir sesin dosyasını başka bir program tuttuğunda ses,
+  silinebilene kadar listede kalır ve uygulama nedenini söyler.
+* **Motorun belirttiği dosyalar da denetlenir:** Motorun yanıtındaki bir sonuç veya başka bir dosya, uygulama
+  kullanmadan önce sistemce denetlenir; kullanılamayan bir dosya bir cümleyle reddedilir.
 
 ## 0.10.5
 

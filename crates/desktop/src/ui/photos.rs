@@ -1,5 +1,6 @@
 use super::components::{Button, icon_button, icon_el, icons, segmented, switch};
 use super::theme::{Palette, motion, radius, ty};
+use crate::engine::path::FullPath;
 use crate::engine::protocol::VideoImage;
 use crate::i18n::{t, tf};
 use crate::state::AppState;
@@ -244,7 +245,7 @@ pub fn settle(s: &mut AppState, o: Owner) {
     }
     std::thread::spawn(move || {
         for (id, path) in todo {
-            let thumb = super::ffmpeg::thumbnail(&path);
+            let thumb = FullPath::full(&path).ok().and_then(|p| super::ffmpeg::thumbnail(&p));
             crate::ui::events::post(move |s| {
                 let image = thumb.and_then(|t| super::shell::image_cache(s).map(|c| c.file(&t, 48.0, 2.0)));
                 if let Some(p) = (o.photos)(s).list.iter_mut().find(|p| p.id == id && p.path == path) {
@@ -276,7 +277,10 @@ fn pick(s: &mut AppState, o: Owner) {
             .add_filter(crate::i18n::t("dialog.filter_images"), &IMAGE_EXTS[..])
             .pick_files()
             .unwrap_or_default();
-        crate::ui::events::post(move |s| on_picked(s, o, files));
+        crate::ui::events::post(move |s| {
+            let files = super::shell::openable(s, files);
+            on_picked(s, o, files);
+        });
     });
 }
 
@@ -291,10 +295,11 @@ fn pick_replacement(s: &mut AppState, o: Owner, id: u64) {
             .add_filter(crate::i18n::t("dialog.filter_images"), &IMAGE_EXTS[..])
             .pick_file();
         crate::ui::events::post(move |s| {
+            let file = file.and_then(|path| super::shell::openable(s, vec![path]).pop());
             let f = (o.photos)(s);
             f.picking = false;
             if let Some(path) = file {
-                f.replace(id, path);
+                f.replace(id, path.to_path_buf());
             }
         });
     });
@@ -331,7 +336,7 @@ fn drag_photo(s: &mut AppState, o: Owner, id: u64, d: &mut Drag) {
 
 const ROW_H: f32 = 38.0;
 
-fn on_picked(s: &mut AppState, o: Owner, files: Vec<PathBuf>) {
+fn on_picked(s: &mut AppState, o: Owner, files: Vec<FullPath>) {
     let duration = (o.duration)(s);
     let f = (o.photos)(s);
     f.picking = false;
@@ -341,7 +346,7 @@ fn on_picked(s: &mut AppState, o: Owner, files: Vec<PathBuf>) {
         }
         return;
     }
-    f.add(files, duration);
+    f.add(files.iter().map(|f| f.to_path_buf()).collect(), duration);
     f.on = true;
 }
 

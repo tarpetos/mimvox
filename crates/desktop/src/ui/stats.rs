@@ -10,10 +10,11 @@ pub static FRAMES: AtomicU64 = AtomicU64::new(0);
 pub static EVENTS: AtomicU64 = AtomicU64::new(0);
 pub static TIMERS: AtomicU64 = AtomicU64::new(0);
 
-fn target() -> Option<&'static (std::path::PathBuf, Instant)> {
-    static T: OnceLock<Option<(std::path::PathBuf, Instant)>> = OnceLock::new();
+fn target() -> Option<&'static (crate::engine::path::FullPath, Instant)> {
+    static T: OnceLock<Option<(crate::engine::path::FullPath, Instant)>> = OnceLock::new();
     T.get_or_init(|| {
-        std::env::var_os("MIMVOX_FRAME_STATS").filter(|v| !v.is_empty()).map(|p| (p.into(), Instant::now()))
+        let path = std::env::var_os("MIMVOX_FRAME_STATS").filter(|v| !v.is_empty())?;
+        crate::engine::path::FullPath::given(path).ok().map(|p| (p, Instant::now()))
     })
     .as_ref()
 }
@@ -36,7 +37,7 @@ pub fn write() {
         EVENTS.load(Ordering::Relaxed),
         TIMERS.load(Ordering::Relaxed),
     );
-    let _ = std::fs::write(path, line);
+    let _ = path.write(line);
 }
 
 /// `MIMVOX_FRAME_STATS_SECS=<n>`: quit after `n` seconds on the app clock, writing the counts.

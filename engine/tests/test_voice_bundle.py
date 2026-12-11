@@ -136,6 +136,7 @@ def test_two_exports_have_the_same_hash(tmp_path):
     data = make_voice(tmp_path / "a")
     first = export(data)
     os.utime(data.voice("anna") / "rvc" / "model.pth")
+    (tmp_path / "out").mkdir()
     second = export(data, dest=str(tmp_path / "out" / "copy.mimvoice"))
     assert second["path"] == tmp_path / "out" / "copy.mimvoice"
     assert first["sha256"] == second["sha256"] and first["bytes"] == second["bytes"]

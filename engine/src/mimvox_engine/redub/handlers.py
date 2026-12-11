@@ -20,6 +20,7 @@ from .. import (
     config,
     dubmix,
     media,
+    pathcheck,
     reflang,
     results,
     rvc,
@@ -45,10 +46,7 @@ def _path(params: dict[str, Any]) -> Path:
     p = params.get("path")
     if not isinstance(p, str) or not p:
         raise EngineError("bad_request", "'path' must be a file path")
-    path = Path(p).absolute()
-    if not path.is_file():
-        raise EngineError("not_found", t("redub.file_gone"), f"file not found: {path}")
-    return path
+    return config.input_file(p, "path", t("redub.file_gone"))
 
 
 def _num(params: dict[str, Any], key: str, default: float, lo: float, hi: float) -> float:
@@ -266,7 +264,7 @@ async def redub_transcribe(ctx: Context, params: dict[str, Any]) -> dict[str, An
                 path, lang, translate_to, workdir, emit, speech.get(ctx.runtime, data.root), translator
             )
         finally:
-            await aio.run_io(shutil.rmtree, workdir, ignore_errors=True)
+            await aio.run_io(pathcheck.remove_tree, workdir, ignore_errors=True)
         log.info("job %s: transcript with %d segment(s) in %.1fs", job, len(result["segments"]), time.time() - t0)
         finish("redub.transcript", result)
 
@@ -701,7 +699,7 @@ async def redub_dub(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
                 },
             )
         finally:
-            await aio.run_io(shutil.rmtree, workdir, ignore_errors=True)
+            await aio.run_io(pathcheck.remove_tree, workdir, ignore_errors=True)
 
     start = {} if review else {**choice.fields(), **await voice.ref_fields(choice, target)}
     return {"job": _reg_job(ctx, work, speech_job=True), **start}
@@ -847,7 +845,7 @@ async def redub_render(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
                 },
             )
         finally:
-            await aio.run_io(shutil.rmtree, workdir, ignore_errors=True)
+            await aio.run_io(pathcheck.remove_tree, workdir, ignore_errors=True)
 
     start = {**choice.fields(), **await voice.ref_fields(choice, lang)} if mode == "respeak" else {}
     return {"job": _reg_job(ctx, work, speech_job=separate), **start}
@@ -958,7 +956,7 @@ async def _subtitles_only(ctx: Context, data: config.DataDir, path: Path, params
                 done["subtitle_note"] = subs.note
             finish("redub.done", done)
         finally:
-            await aio.run_io(shutil.rmtree, workdir, ignore_errors=True)
+            await aio.run_io(pathcheck.remove_tree, workdir, ignore_errors=True)
 
     # ffmpeg only: the speech worker keeps its GPU memory, and a book being read goes on.
     return {"job": _reg_job(ctx, work, speech_job=True, exclusive=False)}

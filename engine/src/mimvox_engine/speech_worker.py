@@ -983,7 +983,7 @@ def op_denoise(req):
     elapsed = time.time() - t1
     dest = Path(req["out"])
     part = dest.with_name(dest.name + ".part")
-    sf.write(part, out, sr, format="WAV", subtype="FLOAT")
+    kit.write_audio(sf, part, out, sr, format="WAV", subtype="FLOAT")
     part.replace(dest)
     mode = slot.obj.mode
     log(f"removed noise from {len(y) / sr:.1f}s of audio in {elapsed:.1f}s on {slot.device} ({mode})")

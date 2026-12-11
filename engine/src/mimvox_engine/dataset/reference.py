@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import shutil
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import soundfile as sf
 
+from .. import pathcheck
 from ..i18n import t
 from ..registry import EngineError, method
 from . import pace, store
@@ -161,7 +161,7 @@ def reference_candidates(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
     current = _current(vdir, meta, titles, median)
 
     pdir = Path(ctx.data_dir) / "tmp" / "refcand" / vid
-    shutil.rmtree(pdir, ignore_errors=True)
+    pathcheck.remove_tree(pdir, ignore_errors=True)
     pdir.mkdir(parents=True, exist_ok=True)
     audio: dict[int, tuple[np.ndarray, int]] = {}
     out = []
