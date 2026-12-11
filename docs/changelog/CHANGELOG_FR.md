@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## Unreleased
+
+* **Mises à jour dans un dossier de données avec `:` dans son chemin :** sous Linux et macOS, l'application ne pouvait
+  pas mettre à jour une installation dont le dossier de données a un `:` dans son chemin (comme `~/old:install`) :
+  l'installation s'arrêtait aussitôt et l'application n'affichait qu'un échec général. L'application met désormais à
+  jour une telle installation comme le fait `setup.sh`.
+
 ## 0.10.5
 
 * **uv 0.13.13 :** les installateurs et `setup.sh` / `setup.cmd` embarquent désormais uv 0.13.13 au lieu de 0.12.18, la

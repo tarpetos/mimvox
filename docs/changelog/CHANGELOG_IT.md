@@ -1,5 +1,11 @@
 # Registro delle modifiche
 
+## Unreleased
+
+* **Aggiornamenti in una cartella dati con `:` nel percorso:** su Linux e macOS l'app non riusciva ad aggiornare
+  un'installazione la cui cartella dati ha un `:` nel percorso (come `~/old:install`): la configurazione si fermava
+  subito e l'app mostrava solo un errore generico. Ora l'app aggiorna un'installazione del genere come fa `setup.sh`.
+
 ## 0.10.5
 
 * **uv 0.13.13:** gli installer e `setup.sh` / `setup.cmd` includono ora uv 0.13.13 invece di 0.12.18, l'ultima di una

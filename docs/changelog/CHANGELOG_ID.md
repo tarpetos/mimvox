@@ -1,5 +1,12 @@
 # Catatan perubahan
 
+## Unreleased
+
+* **Pembaruan di folder data dengan `:` pada jalurnya:** di Linux dan macOS aplikasi tidak bisa memperbarui instalasi
+  yang folder datanya memiliki `:` pada jalurnya (misalnya `~/old:install`): penyiapan langsung berhenti dan aplikasi
+  hanya menampilkan kegagalan umum. Kini aplikasi memperbarui instalasi seperti itu dengan cara yang sama seperti
+  `setup.sh`.
+
 ## 0.10.5
 
 * **uv 0.13.13:** penginstal serta `setup.sh` / `setup.cmd` kini membawa uv 0.13.13, bukan 0.12.18, versi terakhir dari

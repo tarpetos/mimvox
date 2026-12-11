@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+* **Updates in a data folder with `:` in its path:** on Linux and macOS the app could not update an install whose
+  data folder has a `:` in its path (such as `~/old:install`): setup stopped at once and the app showed only a general
+  failure. The app now updates such an install the way `setup.sh` does.
+
 ## 0.10.5
 
 * **uv 0.13.13:** the installers and `setup.sh` / `setup.cmd` now carry uv 0.13.13 instead of 0.12.18, the last of an

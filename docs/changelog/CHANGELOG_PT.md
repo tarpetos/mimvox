@@ -1,5 +1,11 @@
 # Registro de alterações
 
+## Unreleased
+
+* **Atualizações numa pasta de dados com `:` no caminho:** no Linux e no macOS o app não conseguia atualizar uma
+  instalação cuja pasta de dados tem um `:` no caminho (como `~/old:install`): a configuração parava na hora e o app
+  mostrava apenas uma falha genérica. Agora o app atualiza essa instalação do mesmo jeito que o `setup.sh`.
+
 ## 0.10.5
 
 * **uv 0.13.13:** os instaladores e `setup.sh` / `setup.cmd` agora trazem o uv 0.13.13 em vez do 0.12.18, a última de

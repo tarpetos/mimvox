@@ -1,5 +1,11 @@
 # Lista zmian
 
+## Unreleased
+
+* **Aktualizacje w folderze danych z `:` w ścieżce:** w systemach Linux i macOS aplikacja nie mogła zaktualizować
+  instalacji, której folder danych ma `:` w ścieżce (np. `~/old:install`): instalator od razu się zatrzymywał, a
+  aplikacja pokazywała tylko ogólny błąd. Teraz aplikacja aktualizuje taką instalację tak samo jak `setup.sh`.
+
 ## 0.10.5
 
 * **uv 0.13.13:** instalatory oraz `setup.sh` / `setup.cmd` zawierają teraz uv 0.13.13 zamiast 0.12.18, ostatniej wersji

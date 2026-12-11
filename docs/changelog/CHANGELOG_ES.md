@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## Unreleased
+
+* **Actualizaciones en una carpeta de datos con `:` en la ruta:** en Linux y macOS la app no podía actualizar una
+  instalación cuya carpeta de datos tiene un `:` en la ruta (como `~/old:install`): la configuración se detenía al
+  instante y la app solo mostraba un fallo general. Ahora la app actualiza esa instalación igual que `setup.sh`.
+
 ## 0.10.5
 
 * **uv 0.13.13:** los instaladores y `setup.sh` / `setup.cmd` traen ahora uv 0.13.13 en lugar de 0.12.18, la última de

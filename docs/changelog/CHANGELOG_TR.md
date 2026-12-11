@@ -1,5 +1,11 @@
 # Değişiklik günlüğü
 
+## Unreleased
+
+* **Yolunda `:` olan bir veri klasöründe güncellemeler:** Linux ve macOS'ta uygulama, veri klasörünün yolunda `:`
+  olan bir kurulumu (örneğin `~/old:install`) güncelleyemiyordu: kurulum hemen duruyor ve uygulama yalnızca genel bir
+  hata gösteriyordu. Uygulama artık böyle bir kurulumu `setup.sh` ile aynı şekilde güncelliyor.
+
 ## 0.10.5
 
 * **uv 0.13.13:** Yükleyiciler ve `setup.sh` / `setup.cmd` artık 0.12.18 yerine uv 0.13.13 içeriyor; 0.12.18, bazı

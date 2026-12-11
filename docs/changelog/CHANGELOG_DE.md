@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## Unreleased
+
+* **Updates in einem Datenordner mit `:` im Pfad:** Unter Linux und macOS konnte die App eine Installation nicht
+  aktualisieren, deren Datenordner ein `:` im Pfad hat (etwa `~/old:install`): Die Einrichtung brach sofort ab, und die
+  App zeigte nur einen allgemeinen Fehler. Jetzt aktualisiert die App eine solche Installation so wie `setup.sh`.
+
 ## 0.10.5
 
 * **uv 0.13.13:** Die Installationsprogramme und `setup.sh` / `setup.cmd` bringen jetzt uv 0.13.13 statt 0.12.18 mit,
