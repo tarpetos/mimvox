@@ -34,7 +34,7 @@ Opening a pull request means you agree to these terms.
 
 ## Checks
 
-Pull requests run one workflow, `.github/workflows/ci.yml`: the title check, the linters (`.github/workflows/lint.yml`) and the tests (`.github/workflows/test.yml`). Editing the title or text runs every check again. Run the linters and tests locally before pushing:
+Pull requests run one workflow, `.github/workflows/ci.yml`: the title check, the linters (`.github/workflows/lint.yml`), the tests (`.github/workflows/test.yml`) and **Paths** (below). Editing the title or text runs every check again. Run the linters and tests locally before pushing:
 
 ```
 uvx ruff@0.17.5 format --check . && uvx ruff@0.17.5 check .
@@ -53,6 +53,55 @@ each environment against `tools/setup/locks`. Its checks show on the release pul
 only after Fresh setup is green on its last commit; to run it again, push an empty commit
 (`git commit --allow-empty -m "chore(release): run fresh setup again"`). On another branch, start it by hand with
 `gh workflow run fresh-setup.yml --ref <branch>` once the workflow is on `master`.
+
+Every pull request also runs **Paths** on Linux, macOS, Windows Server 2022 and Windows Server 2025. On Linux it runs in
+the temporary folder (ext4) and in `/dev/shm` (tmpfs). On Windows it runs as the image is and with long paths turned
+off, each time in the temporary folder, which the image gives by a short name (`RUNNER~1`), and in `C:\o`, which has
+none, and with long paths off also at the root of the drive (`C:\`): every folder must give the one record.
+`tools/paths/oracle.py` creates files with hostile names (`aux.wav`, `Voice.`, a control character, a name too long) in
+a new folder, through the calls that take a name as it is written. It works in that folder by the name the system gives
+it, so no text of a run depends on how the folder was given, and it refuses a folder on a share or a mapped drive, and a
+Python that does not take file names as UTF-8 (exit code 2, with one line that says why). It then asks the system what a
+program gets under each name, each path (`..`, links, a link to a device, a link to a pipe of a share, another case, a
+short name, a path past 260 characters) and each other shape of a text (relative, `C:name`, `C:/x/y`, `\\?\`, `\??\`, a
+volume by its GUID, a share, a mapped drive, a pipe, a bare `nul`, a text that is at the limit only with its dots or
+with a last dot or space), and what the plain path creates at the limit (a folder of 247 to 249 units, a file of 259 and
+260), and checks its claims about that; it asks Python 3.10 to 3.14 and Rust's standard library (`crates/path-view`,
+built with the Rust version the job names) the same and checks that they get what the system gives. Where they give
+another error than the system, as under a device path, the record has each to the letter. One thing is not in a record:
+what a port or the console answers. A text whose full path is `\\.\aux`, `\\.\COM1`, `\\.\con` or `\\.\conin$` opens the
+port where the computer has one, and the console where the process has one, so a record holds `of this computer` there,
+also where a path function of Python goes to such a path by its own reading of the text (`realpath` of `.\aux` on Python
+3.13 and 3.14), and Python and Rust are only checked to reach no file and no folder; `nul` and pipes are the same on
+every computer and stay to the letter. A record holds how many cases each claim checked, and a run must check as many. A
+job also fails when anything could not be measured (exit code 4, a partial run), such as the Rust side, a link that
+could not be made, or a mapped drive: the job maps `Z:` to `\\localhost\C$` and `Y:` to `\\LOCALHOST\c$` first. The
+script calls `os` directly, because `pathlib` rewrites the paths it is asked about; what `pathlib` and `os.path` make of
+each text is measured and recorded. The job has no path filter: a new image or a patch release of Python that changes an
+answer fails the job in every open pull request until the record is refreshed, which is how the change is seen on the
+day it comes.
+
+What each system did is kept in `tools/paths/recorded/<system>.json`, named by the system (on Windows with its build,
+on macOS with the major version of its kernel, which is 25 for macOS 26), its file system, whether case tells names
+apart and, on Windows, whether long paths are on. Each file has a part for each Python from 3.10 to 3.14. A job fails
+when there is no record for its system or its Python (exit code 3, "nothing is recorded"): that is what a new Windows
+build, a new macOS, another file system or a new minor version of Python looks like. What changes under the same name
+fails the job with a broken `as-recorded` claim (exit code 1), which names each line that differs: an update of an
+image, a patch release of Python, a new Rust version in the job (the lines under `rust`), or a new Linux kernel, which
+is not in the name because Linux takes a name as bytes whatever its version. The job names its images by version
+(`ubuntu-26.04`, `macos-26`) so that both happen in a pull request that changes them. To refresh a record, take the
+file from the job's log (the groups "The record ...") or from its `paths-<image>` artifact, read what changed against
+the old file, and commit it to `tools/paths/recorded` in a pull request that says what the system now does differently.
+
+The script needs Python 3.10 or newer and nothing else, and writes all it saw to one file, so it runs on any computer:
+`python tools/paths/oracle.py --out result.json --recorded tools/paths/recorded --view <mimvox-path-view>`. Without
+`--view`, where a symlink cannot be made, or on Windows without a drive letter mapped to a share of this computer (`net
+use Z: \\localhost\C$`), the run is partial: it says what it did not measure, ends with exit code 4 and writes no record
+(`--record` writes one only for a whole run whose claims about the system held). It removes what it made, also when
+SIGINT, SIGTERM or SIGHUP stops it (exit code 2); a signal that comes while Python is still starting ends the script as
+it ends any other, with nothing made. A run that is killed outright leaves its folder; the next run reports that folder
+(exit code 1) and tells it from the folder of a run that is still going. `tools/paths/beside.py` checks that on each
+system, and that a run stopped by SIGTERM says so and leaves nothing.
 
 A pull request that adds lines under `## Unreleased` in `CHANGELOG.md` adds the same lines, translated, under
 `## Unreleased` in each `docs/changelog/CHANGELOG_<XX>.md` (the suffixes of `docs/readme`), where the app reads its
