@@ -25,7 +25,8 @@
   un chemin qu'ils lisent comme le même fichier ; vos propres entrées `PATH` et `PYTHONPATH` restent inchangées ;
   déplacer les données, retirer l'environnement et désinstaller fonctionnent dans des dossiers à plus de 260 caractères
   de profondeur. Un dossier dont le nom contient `;` (Windows) ou `:` (Linux, macOS) est refusé par une phrase quand
-  vous le choisissez, car les programmes qu'il contient seraient introuvables.
+  vous le choisissez, car les programmes qu'il contient seraient introuvables. Un dossier de données atteint par un lien
+  (symlink) se déplace désormais comme les autres, et un déplacement qui échoue laisse Mimvox sur l'ancien dossier.
 * **Un disque plein, un fichier occupé ou un dossier de données disparu sont dits clairement :** quand le disque se
   remplit, qu'un autre programme tient un fichier, qu'un dossier est en lecture seule ou que le lecteur du dossier de
   données disparaît pendant que Mimvox travaille, il le dit en une phrase claire au lieu de « Une erreur s'est produite

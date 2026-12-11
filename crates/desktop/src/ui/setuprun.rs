@@ -370,10 +370,14 @@ fn start_with(s: &mut AppState, more: Vec<OsString>, adding: Option<String>, dat
         missing,
         ..Default::default()
     };
+    // With links followed, as setup notes the folder: the Pythons uv puts in it must name it the same way, or moving
+    // the folder leaves them pointing through the link to where it was.
     let handed = if data_dir.as_os_str().is_empty() {
         Ok(None)
     } else {
-        FullPath::full(data_dir).and_then(|dir| FullPath::full(dir.plain()?)).map(Some)
+        FullPath::full(data_dir)
+            .and_then(|dir| FullPath::full(path::followed(&dir.plain()?)))
+            .and_then(|dir| path::writable(&dir).map(|()| Some(dir)))
     };
     let data_dir = match handed {
         Ok(dir) => dir,
@@ -1188,6 +1192,24 @@ mod tests {
         assert_eq!(stopped_message(Some("path")), Said::key("setup.stopped_path"));
     }
 
+    #[cfg(unix)]
+    #[test]
+    fn a_location_mimvox_cannot_write_in_is_refused_before_setup_starts() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("mimvox-setup-read-only-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o555)).unwrap();
+        // root writes anywhere, and setup would then start
+        if std::fs::write(dir.join("probe"), b"").is_err() {
+            let mut s = AppState::default();
+            start(&mut s, &dir.join("mimvox").display().to_string());
+            assert!(s.setup.phase == Phase::Error(t("paths.save_denied").into()));
+            assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 0);
+        }
+        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     #[test]
     fn progress_follows_the_running_step_and_skips_steps_already_done() {
         let mut s = AppState::default();
@@ -1361,7 +1383,9 @@ mod tests {
         assert!(
             s.setup.phase
                 == Phase::Error(
-                    "Setup stopped before it finished. Run it again; nothing installed so far is lost.".into()
+                    "Setup stopped before it finished. Check the internet connection and the install location, then run \
+                     it again."
+                        .into()
                 )
         );
     }

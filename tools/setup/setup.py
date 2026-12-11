@@ -3486,6 +3486,31 @@ def build_setup(args: argparse.Namespace) -> Setup:
     )
 
 
+def put_back(plat: str, old: Path, new: Path, renamed: bool, recorded: bytes | None) -> None:
+    """After a move that failed, the location pointer names the old folder, the one that works: a renamed folder goes
+    back there first. Only when that fails it names the new one, which then holds everything."""
+    import move_runtime as mv
+
+    def point_to(folder: Path) -> None:
+        Setup(root=checkout(), plat=plat, arch=host_arch(), data_dir=folder).write_location()
+
+    if not renamed:
+        point_to(old)
+        return
+    try:
+        new.rename(old)
+    except OSError as error:
+        mv.out(f"The folder stays in {new}: it cannot go back to {old} ({error})")
+        point_to(new)
+        return
+    point_to(old)
+    (old / mv.MARKER).unlink(missing_ok=True)
+    if recorded is not None:
+        (old / "runtime.toml").write_bytes(recorded)
+    mv.fix_venv_paths(old, new, plat == "windows")
+    mv.out(f"Put the folder back in {old}")
+
+
 def run_move(args: argparse.Namespace) -> int:
     """``--move-to`` (move_runtime.py); exit code 0 only when everything went through."""
     import move_runtime as mv
@@ -3501,29 +3526,34 @@ def run_move(args: argparse.Namespace) -> int:
         new = usable_data_dir(real(target), moved_to=True)
         old, resume, same = mv.prepare(current, new, windows, args.force)
         mv.move_files(old, new, resume, same, args.force)
-        fixer = mv.fix_venv_paths(new, old, windows)
-        mv.out(f"Updated {len(fixer.fixed)} file(s) that held the old path")
-        gpu = recorded_gpu(new) or Gpu("cuda")
-        setup = Setup(
-            root=checkout(),
-            plat=plat,
-            arch=host_arch(),
-            data_dir=new,
-            gpu=gpu,
-            components=previous_components(new) or set(COMPONENTS),
-            uv_path=find_uv() if windows else "",
-        )
-        if windows:
-            for venv in setup.refresh_venv_launchers():
-                mv.out(f"warning: could not make the launchers of {venv} again")
-        setup.write_runtime_toml()  # also writes (or removes) location.toml
-        mv.out("Rewrote runtime.toml and the location pointer")
-        if not args.no_check:
-            problems = setup.quick_check()
-            if problems:
-                kept = ", the old copy was kept" if old.exists() else ""
-                raise mv.MoveError(f"the moved runtime failed the quick check{kept}: " + "; ".join(problems))
-            mv.out("Quick check passed")
+        renamed = not old.exists()
+        runtime_toml = new / "runtime.toml"
+        recorded = runtime_toml.read_bytes() if renamed and runtime_toml.is_file() else None
+        try:
+            setup = Setup(
+                root=checkout(),
+                plat=plat,
+                arch=host_arch(),
+                data_dir=new,
+                gpu=recorded_gpu(new) or Gpu("cuda"),
+                components=previous_components(new) or set(COMPONENTS),
+                uv_path=find_uv() if windows else "",
+            )
+            fixer = mv.fix_venv_paths(new, old, windows)
+            mv.out(f"Updated {len(fixer.fixed)} file(s) that held the old path")
+            if windows:
+                for venv in setup.refresh_venv_launchers():
+                    mv.out(f"warning: could not make the launchers of {venv} again")
+            setup.write_runtime_toml()  # also writes (or removes) location.toml
+            mv.out("Rewrote runtime.toml and the location pointer")
+            if not args.no_check:
+                problems = setup.quick_check()
+                if problems:
+                    raise mv.MoveError("the moved runtime failed the quick check: " + "; ".join(problems))
+                mv.out("Quick check passed")
+        except (mv.MoveError, SetupError, OSError):
+            put_back(plat, old, new, renamed, recorded)
+            raise
         (new / mv.MARKER).unlink(missing_ok=True)
         if old.exists():
             mv.out(f"Deleting the old copy {old}")

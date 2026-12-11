@@ -231,14 +231,17 @@ def remove_tree(path: Path) -> None:
     _pathcheck().remove_tree(path, onexc=onexc)
 
 
-def _forms(old: Path, new: Path) -> list[tuple[bytes, bytes]]:
-    o, n = str(old), str(new)
-    pairs = [
-        (o.replace("\\", "\\\\"), n.replace("\\", "\\\\")),
-        (o, n),
-        (old.as_posix(), new.as_posix()),
-        (quote(old.as_posix(), safe=":/"), quote(new.as_posix(), safe=":/")),
-    ]
+def _forms(olds: list[Path], new: Path) -> list[tuple[bytes, bytes]]:
+    n = str(new)
+    pairs = []
+    for old in sorted(olds, key=lambda o: len(str(o)), reverse=True):
+        o = str(old)
+        pairs += [
+            (o.replace("\\", "\\\\"), n.replace("\\", "\\\\")),
+            (o, n),
+            (old.as_posix(), new.as_posix()),
+            (quote(old.as_posix(), safe=":/"), quote(new.as_posix(), safe=":/")),
+        ]
     seen: set[str] = set()
     result = []
     for a, b in pairs:
@@ -249,8 +252,8 @@ def _forms(old: Path, new: Path) -> list[tuple[bytes, bytes]]:
 
 
 class PathFixer:
-    def __init__(self, old: Path, new: Path, windows: bool) -> None:
-        self.pairs = _forms(old, new)
+    def __init__(self, olds: list[Path], new: Path, windows: bool) -> None:
+        self.pairs = _forms(olds, new)
         flags = re.IGNORECASE if windows else 0
         self.rx = [(re.compile(re.escape(a), flags), b) for a, b in self.pairs]
         self.fixed: list[str] = []
@@ -300,10 +303,11 @@ def _link_target(path: Path) -> str | None:
         return None
 
 
-def fix_link(path: Path, old: Path, new: Path, fixer: PathFixer) -> None:
+def fix_link(path: Path, olds: list[Path], new: Path, fixer: PathFixer) -> None:
     """A link into the old folder dangles once that was renamed (a copy already re-pointed it)."""
     target = _link_target(path)
-    if target is None or not Path(target).is_relative_to(old):
+    old = next((o for o in olds if target is not None and Path(target).is_relative_to(o)), None)
+    if target is None or old is None:
         return
     moved = str(new) + target[len(str(old)) :]
     if path.is_symlink():
@@ -317,16 +321,53 @@ def fix_link(path: Path, old: Path, new: Path, fixer: PathFixer) -> None:
     fixer.fixed.append(str(path))
 
 
+def _venvs(root: Path) -> list[Path]:
+    return sorted(root.glob("runtime/*/.venv")) + sorted(root.glob("runtime/*/venv"))
+
+
+def _venv_home(venv: Path) -> str | None:
+    try:
+        text = (venv / "pyvenv.cfg").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    for line in text.splitlines():
+        key, _, value = line.partition("=")
+        if key.strip() == "home":
+            return value.strip()
+    return None
+
+
+def other_names(root: Path, old: Path) -> list[Path]:
+    """Names of the old folder through a link that the environments hold: the app handed uv the folder as chosen,
+    while setup notes it with every link followed."""
+    held = [_link_target(entry) for entry in root.glob("runtime/python/*")]
+    for venv in _venvs(root):
+        held.append(_venv_home(venv))
+        for sub in ("Scripts", "bin"):
+            held += [_link_target(f) for f in sorted((venv / sub).glob("*"))] if (venv / sub).is_dir() else []
+    found: list[Path] = []
+    for text in filter(None, held):
+        parts = Path(text).parts
+        at = next((i for i in range(len(parts) - 2, 0, -1) if parts[i : i + 2] == ("runtime", "python")), None)
+        if at is None:
+            continue
+        name, rest = Path(*parts[:at]), Path(*parts[at:])
+        if name not in (old, root, *found) and (root / rest).exists(follow_symlinks=False):
+            found.append(name)
+    return found
+
+
 def fix_venv_paths(root: Path, old: Path, windows: bool) -> PathFixer:
-    fixer = PathFixer(old, root, windows)
+    olds = [old, *other_names(root, old)]
+    fixer = PathFixer(olds, root, windows)
     # uv's Pythons (setup.py UV_PYTHON_DIR): absolute links to the patch release each venv's home goes through.
     for entry in sorted(root.glob("runtime/python/*")):
-        fix_link(entry, old, root, fixer)
-    for venv in sorted(root.glob("runtime/*/.venv")) + sorted(root.glob("runtime/*/venv")):
+        fix_link(entry, olds, root, fixer)
+    for venv in _venvs(root):
         fixer.text_file(venv / "pyvenv.cfg")
         for sub in ("Scripts", "bin"):
             for f in sorted((venv / sub).glob("*")) if (venv / sub).is_dir() else []:
-                fix_link(f, old, root, fixer)
+                fix_link(f, olds, root, fixer)
                 if f.is_file() and not f.is_symlink():
                     fixer.text_file(f)
         sites = list(venv.glob("Lib/site-packages")) + list(venv.glob("lib/python*/site-packages"))

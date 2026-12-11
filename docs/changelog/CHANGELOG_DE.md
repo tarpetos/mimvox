@@ -24,7 +24,8 @@
   Pfad, den sie als dieselbe Datei lesen; Ihre eigenen Einträge in `PATH` und `PYTHONPATH` bleiben unverändert; Daten
   verschieben, die Laufzeitumgebung entfernen und Deinstallieren funktionieren in Ordnern, die tiefer als 260 Zeichen
   liegen. Ein Ordner mit `;` (Windows) oder `:` (Linux, macOS) im Namen wird bei der Auswahl mit einem Satz abgelehnt,
-  weil Programme darin nicht gefunden würden.
+  weil Programme darin nicht gefunden würden. Ein Datenordner, der über einen Link (Symlink) erreicht wird, lässt sich
+  jetzt wie jeder andere verschieben, und ein fehlgeschlagenes Verschieben lässt Mimvox beim alten Ordner.
 * **Volle Festplatte, belegte Datei oder verschwundener Datenordner werden klar gesagt:** Wird die Festplatte voll,
   belegt ein anderes Programm eine Datei, ist ein Ordner schreibgeschützt oder verschwindet das Laufwerk des
   Datenordners, während Mimvox arbeitet, sagt es das in einem verständlichen Satz statt „Etwas ist schiefgelaufen“, und

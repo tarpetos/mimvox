@@ -23,7 +23,8 @@
   leggono come lo stesso file; le tue voci di `PATH` e `PYTHONPATH` restano invariate; spostare i dati, rimuovere
   l'ambiente e disinstallare funzionano in cartelle più profonde di 260 caratteri. Una cartella il cui nome contiene `;`
   (Windows) o `:` (Linux, macOS) viene rifiutata con una frase quando la scegli, perché i programmi al suo interno non
-  verrebbero trovati.
+  verrebbero trovati. Una cartella dei dati raggiunta tramite un collegamento (symlink) ora si sposta come le altre, e
+  uno spostamento che fallisce lascia Mimvox sulla cartella precedente.
 * **Un disco pieno, un file occupato o una cartella dei dati scomparsa vengono detti chiaramente:** quando il disco si
   riempie, un altro programma tiene aperto un file, una cartella è di sola lettura o l'unità della cartella dei dati
   scompare mentre Mimvox lavora, lo dice con una frase chiara invece di «Qualcosa è andato storto», e un risultato,

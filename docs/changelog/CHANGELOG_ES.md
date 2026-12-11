@@ -23,7 +23,8 @@
   leen como el mismo archivo; sus propias entradas de `PATH` y `PYTHONPATH` se mantienen sin cambios; mover los datos,
   quitar el entorno y desinstalar funcionan en carpetas de más de 260 caracteres de profundidad. Una carpeta cuyo nombre
   tiene `;` (Windows) o `:` (Linux, macOS) se rechaza con una frase al elegirla, porque los programas que contiene no se
-  encontrarían.
+  encontrarían. Una carpeta de datos a la que se llega por un enlace (symlink) ahora se mueve como cualquier otra, y un
+  traslado que falla deja a Mimvox usando la carpeta anterior.
 * **Un disco lleno, un archivo ocupado o una carpeta de datos perdida se dicen con claridad:** cuando el disco se llena,
   otro programa tiene un archivo abierto, una carpeta es de solo lectura o la unidad de la carpeta de datos desaparece
   mientras Mimvox trabaja, lo dice con una frase clara en lugar de «Algo salió mal», y un resultado, una exportación o

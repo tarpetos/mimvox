@@ -1198,7 +1198,7 @@
   "setup.stopped": "Installazione interrotta. Avviala di nuovo per riprendere da dove si è fermata.",
   "setup.could_not_start": "Impossibile avviare l'installazione. Reinstalla Mimvox se continua a succedere.",
   "setup.stopped_because": "Installazione interrotta: {reason}. Avviala di nuovo; nulla di ciò che è già installato va perso.",
-  "setup.stopped_early": "L'installazione si è fermata prima di finire. Avviala di nuovo; nulla di ciò che è già installato va perso.",
+  "setup.stopped_early": "L'installazione si è fermata prima di finire. Controlla la connessione a internet e il percorso di installazione, poi avviala di nuovo.",
   "setup.stopped_path_long": "Installazione interrotta: il percorso di installazione è troppo lungo per Windows. Scegli una cartella con un percorso più corto, per esempio C:\\Mimvox.",
   "setup.stopped_path": "Installazione interrotta: il sistema non può usare il percorso di installazione. Scegli un'altra cartella.",
   "setup.engine_paused": "Fermo durante l'installazione.",

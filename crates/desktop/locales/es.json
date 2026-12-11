@@ -1198,7 +1198,7 @@
   "setup.stopped": "Se detuvo la instalación. Vuelve a ejecutarla para continuar donde se quedó.",
   "setup.could_not_start": "No se pudo iniciar la instalación. Reinstala Mimvox si sigue ocurriendo.",
   "setup.stopped_because": "La instalación se detuvo: {reason}. Vuelve a ejecutarla; no se pierde nada de lo ya instalado.",
-  "setup.stopped_early": "La instalación se detuvo antes de terminar. Vuelve a ejecutarla; no se pierde nada de lo ya instalado.",
+  "setup.stopped_early": "La instalación se detuvo antes de terminar. Comprueba la conexión a internet y la ubicación de la instalación, y vuelve a ejecutarla.",
   "setup.stopped_path_long": "La instalación se detuvo: la ruta de la ubicación de la instalación es demasiado larga para Windows. Elige una carpeta con una ruta más corta, por ejemplo C:\\Mimvox.",
   "setup.stopped_path": "La instalación se detuvo: el sistema no puede usar la ubicación de la instalación. Elige otra carpeta.",
   "setup.engine_paused": "Detenido mientras se ejecuta la instalación.",

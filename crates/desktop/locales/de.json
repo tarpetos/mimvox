@@ -1198,7 +1198,7 @@
   "setup.stopped": "Die Installation wurde angehalten. Starten Sie sie erneut, um dort fortzufahren, wo sie angehalten hat.",
   "setup.could_not_start": "Die Installation konnte nicht starten. Installieren Sie Mimvox neu, wenn das wiederholt passiert.",
   "setup.stopped_because": "Die Installation wurde angehalten: {reason}. Starten Sie sie erneut; bisher Installiertes geht nicht verloren.",
-  "setup.stopped_early": "Die Installation wurde vor dem Ende angehalten. Starten Sie sie erneut; bisher Installiertes geht nicht verloren.",
+  "setup.stopped_early": "Die Installation wurde vor dem Ende angehalten. Prüfen Sie die Internetverbindung und den Installationsort und starten Sie sie dann erneut.",
   "setup.stopped_path_long": "Die Installation wurde angehalten: Der Pfad des Installationsorts ist für Windows zu lang. Wählen Sie einen Ordner mit kürzerem Pfad, zum Beispiel C:\\Mimvox.",
   "setup.stopped_path": "Die Installation wurde angehalten: Das System kann den Installationsort nicht verwenden. Wählen Sie einen anderen Ordner.",
   "setup.engine_paused": "Angehalten, solange die Installation läuft.",

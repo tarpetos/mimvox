@@ -1160,7 +1160,7 @@
   "setup.stopped": "安装已停止。再次运行即可从停止处继续。",
   "setup.could_not_start": "安装程序无法启动。如果此问题反复出现，请重新安装 Mimvox。",
   "setup.stopped_because": "安装已停止：{reason}。请再次运行；已安装的内容不会丢失。",
-  "setup.stopped_early": "安装在完成前停止了。请再次运行；已安装的内容不会丢失。",
+  "setup.stopped_early": "安装在完成前停止了。请检查网络连接和安装位置，然后再次运行。",
   "setup.stopped_path_long": "安装已停止：安装位置的路径对 Windows 来说太长。请选择路径更短的文件夹，例如 C:\\Mimvox。",
   "setup.stopped_path": "安装已停止：系统无法使用安装位置。请选择其他文件夹。",
   "setup.engine_paused": "安装期间已停止。",

@@ -194,6 +194,8 @@ pub struct OnboardingState {
     free_asked: String,
     free_due: Option<f64>,
     free_seen: String,
+    /// The location as typed when the system did not let Mimvox make a file there.
+    unwritable: Option<String>,
     picking: bool,
 }
 
@@ -218,6 +220,7 @@ impl Default for OnboardingState {
             free_asked: String::new(),
             free_due: None,
             free_seen: String::new(),
+            unwritable: None,
             picking: false,
         }
     }
@@ -412,7 +415,12 @@ pub fn settle(s: &mut AppState) -> bool {
             o.free_asked = path.clone();
             std::thread::spawn(move || {
                 let bytes = free_bytes(Path::new(&path));
-                events::post(move |s| s.onboarding.free_space = Some((path, bytes)));
+                let denied = crate::engine::path::writable(Path::new(&path))
+                    .is_err_and(|refused| refused.refusal == crate::engine::path::Refusal::Denied);
+                events::post(move |s| {
+                    s.onboarding.unwritable = denied.then(|| path.clone());
+                    s.onboarding.free_space = Some((path, bytes));
+                });
             });
         }
         _ => {}
@@ -475,6 +483,13 @@ fn location_problem(typed: &str) -> Option<String> {
         .then(|| t("onboarding.location_too_long"))
 }
 
+/// [`location_problem`], or that the system did not let Mimvox write there.
+fn typed_location_problem(o: &OnboardingState) -> Option<String> {
+    location_problem(&o.location.text).or_else(|| {
+        (o.unwritable.as_deref() == Some(clean_location(&o.location.text).as_str())).then(|| t("paths.save_denied"))
+    })
+}
+
 /// A folder for Mimvox's data that setup and the engine can be handed and can put on `PATH`.
 pub fn handed_folder(path: &Path) -> Result<(), crate::engine::path::Refused> {
     use crate::engine::path;
@@ -490,6 +505,7 @@ pub fn folder_refused(refused: &crate::engine::path::Refused) -> String {
         Refusal::NotFull => t("onboarding.location_not_full"),
         Refusal::NotFolder => t("onboarding.location_not_folder"),
         Refusal::Listed => tf("onboarding.location_separator", &[("char", &LIST_SEPARATOR)]),
+        Refusal::Denied => t("paths.save_denied"),
         _ => t("onboarding.location_bad_name"),
     }
 }
@@ -601,7 +617,7 @@ fn location_block(p: &Palette, o: &OnboardingState, needed_gb: f32) -> El {
                 .color(if tone_ok { p.text_faint } else { p.warn })
                 .wrap(),
         )
-        .children(match location_problem(&o.location.text) {
+        .children(match typed_location_problem(o) {
             Some(problem) => Some(text(problem).font(ty::CAPTION).color(p.warn).wrap()),
             None => {
                 let path = clean_location(&o.location.text);
@@ -665,7 +681,7 @@ fn engine_card(p: &Palette, s: &AppState) -> El {
                 buttons.child(kit::button(p, &t("onboarding.cancel"), BtnKind::Glass, true, super::setuprun::cancel));
         } else if !o.runtime_present || !matches!(run.phase, super::setuprun::Phase::Finished(true)) {
             let label = if o.setup_started { t("onboarding.run_setup_again") } else { t("onboarding.run_setup") };
-            let ok = location_problem(&o.location.text).is_none();
+            let ok = typed_location_problem(o).is_none();
             buttons = buttons.child(kit::button(p, &label, BtnKind::Primary, ok, run_setup));
         }
         if !run.log.is_empty() {
@@ -859,6 +875,17 @@ mod tests {
         let said = tf("onboarding.location_separator", &[("char", &sep)]);
         assert_eq!(location_problem(&listed.display().to_string()), Some(said.clone()));
         assert!(said.contains(sep) && !crate::ui::errors::technical(&said), "{said}");
+    }
+
+    #[test]
+    fn a_location_the_system_does_not_let_mimvox_write_in_holds_install_back() {
+        let place = std::env::temp_dir().join("Mimvox").display().to_string();
+        let mut o = OnboardingState { location: TextEdit::new(place.clone()), ..OnboardingState::default() };
+        assert_eq!(typed_location_problem(&o), None);
+        o.unwritable = Some(place);
+        assert_eq!(typed_location_problem(&o), Some(t("paths.save_denied")));
+        o.location = TextEdit::new(std::env::temp_dir().join("Other").display().to_string());
+        assert_eq!(typed_location_problem(&o), None);
     }
 
     #[test]

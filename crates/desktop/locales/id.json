@@ -1160,7 +1160,7 @@
   "setup.stopped": "Penyiapan dihentikan. Jalankan lagi untuk melanjutkan dari titik berhentinya.",
   "setup.could_not_start": "Penyiapan tidak dapat dimulai. Instal ulang Mimvox jika ini terus terjadi.",
   "setup.stopped_because": "Penyiapan berhenti: {reason}. Jalankan lagi; apa yang sudah terpasang tidak hilang.",
-  "setup.stopped_early": "Penyiapan berhenti sebelum selesai. Jalankan lagi; apa yang sudah terpasang tidak hilang.",
+  "setup.stopped_early": "Penyiapan berhenti sebelum selesai. Periksa koneksi internet dan lokasi pemasangan, lalu jalankan lagi.",
   "setup.stopped_path_long": "Penyiapan berhenti: jalur lokasi pemasangan terlalu panjang untuk Windows. Pilih folder dengan jalur yang lebih pendek, misalnya C:\\Mimvox.",
   "setup.stopped_path": "Penyiapan berhenti: sistem tidak dapat menggunakan lokasi pemasangan. Pilih folder lain.",
   "setup.engine_paused": "Dihentikan selama penyiapan berjalan.",

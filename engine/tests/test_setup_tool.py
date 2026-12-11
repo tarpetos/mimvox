@@ -1173,3 +1173,77 @@ def test_the_app_moves_the_data_folder_python_keeps_its_cache_in(tmp_path, own_h
     assert not old.exists()
     assert (new / "voices" / "anna" / "reference.wav").read_bytes() == reference
     assert setup.toml_str(new) in location.read_text(encoding="utf-8")
+
+
+def an_install_through_a_link(tmp_path, plat):
+    """Its environments name the folder through a link, as uv made them when the app handed setup the link."""
+    real, link = (tmp_path / "real place" / "дані").resolve(), tmp_path / "link"
+    s, location = an_install(real, plat)
+    link.symlink_to(real, target_is_directory=True)
+    pythons = link / "runtime" / "python"
+    release = s.runtime / "python" / "cpython-3.14.8"
+    (release / "bin").mkdir(parents=True)
+    (release / "bin" / "python3.14").write_bytes(b"")
+    (s.runtime / "python" / "cpython-3.14").symlink_to(pythons / "cpython-3.14.8", target_is_directory=True)
+    s.engine_python().unlink()
+    s.engine_python().symlink_to(pythons / "cpython-3.14.8" / "bin" / "python3.14")
+    (s.engine_venv / "pyvenv.cfg").write_text(f"home = {pythons / 'cpython-3.14.8' / 'bin'}\n", encoding="utf-8")
+    return s, location
+
+
+@pytest.mark.skipif(os.name == "nt", reason="a symlink needs a privilege on Windows")
+@pytest.mark.parametrize("copy", [False, True], ids=["rename", "copy"])
+def test_a_data_folder_set_up_through_a_link_moves(tmp_path, monkeypatch, own_home, interpreters, copy):
+    if copy:
+        monkeypatch.setenv("MIMVOX_MOVE_FORCE_COPY", "1")
+    plat = setup.host_platform()
+    s, location = an_install_through_a_link(tmp_path, plat)
+    old, new = s.data_dir, (tmp_path / "moved" / "mimvox").resolve()
+    assert setup.run_move(setup.parse_args(["--move-to", str(new)])) == 0
+    assert not old.exists()
+    moved = make(new, plat=plat)
+    assert moved.engine_python().resolve() == new / "runtime" / "python" / "cpython-3.14.8" / "bin" / "python3.14"
+    assert (new / "runtime" / "python" / "cpython-3.14").resolve() == new / "runtime" / "python" / "cpython-3.14.8"
+    home = (moved.engine_venv / "pyvenv.cfg").read_text(encoding="utf-8")
+    assert home == f"home = {new / 'runtime' / 'python' / 'cpython-3.14.8' / 'bin'}\n"
+    assert setup.toml_str(new) in location.read_text(encoding="utf-8")
+
+
+@pytest.mark.skipif(os.name == "nt", reason="a symlink needs a privilege on Windows")
+def test_a_move_an_earlier_version_left_half_done_finishes(tmp_path, monkeypatch, own_home, interpreters):
+    """Renamed, while the environments still named the old folder through a link and the pointer the old folder."""
+    plat = setup.host_platform()
+    s, location = an_install_through_a_link(tmp_path, plat)
+    old, new = s.data_dir, (tmp_path / "moved" / "mimvox").resolve()
+    new.parent.mkdir()
+    (old / move_runtime.MARKER).write_text(json.dumps({"from": str(old), "to": str(new)}), encoding="utf-8")
+    old.rename(new)
+    assert setup.run_move(setup.parse_args(["--move-to", str(new)])) == 0
+    assert make(new, plat=plat).engine_python().resolve().is_relative_to(new)
+    assert setup.toml_str(new) in location.read_text(encoding="utf-8")
+
+
+@pytest.mark.skipif(os.name == "nt", reason="a symlink needs a privilege on Windows")
+@pytest.mark.parametrize("copy", [False, True], ids=["rename", "copy"])
+def test_a_move_that_fails_leaves_the_pointer_on_the_folder_that_works(
+    tmp_path, monkeypatch, own_home, interpreters, capsys, copy
+):
+    if copy:
+        monkeypatch.setenv("MIMVOX_MOVE_FORCE_COPY", "1")
+    plat = setup.host_platform()
+    s, location = an_install_through_a_link(tmp_path, plat)
+    old, new = s.data_dir, (tmp_path / "moved" / "mimvox").resolve()
+    voice, runtime_toml = (old / "voices" / "anna" / "reference.wav").read_bytes(), s.runtime_toml.read_bytes()
+    with monkeypatch.context() as broken:
+        broken.setattr(setup.Setup, "quick_check", lambda self: ["the engine does not start"])
+        assert setup.run_move(setup.parse_args(["--move-to", str(new)])) == 1
+    assert "[move] failed: " in capsys.readouterr().out
+    assert setup.toml_str(old) in location.read_text(encoding="utf-8")
+    assert (old / "voices" / "anna" / "reference.wav").read_bytes() == voice
+    assert s.runtime_toml.read_bytes() == runtime_toml
+    assert s.engine_python().resolve().is_relative_to(old)
+    assert not (old / move_runtime.MARKER).exists()
+    assert new.exists() == copy
+    assert setup.run_move(setup.parse_args(["--move-to", str(new)])) == 0
+    assert make(new, plat=plat).engine_python().resolve().is_relative_to(new)
+    assert setup.toml_str(new) in location.read_text(encoding="utf-8")

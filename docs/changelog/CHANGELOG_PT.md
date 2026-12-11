@@ -22,7 +22,8 @@
   que leem como o mesmo arquivo; suas próprias entradas de `PATH` e `PYTHONPATH` ficam inalteradas; mover os dados,
   remover o ambiente e desinstalar funcionam em pastas com mais de 260 caracteres de profundidade. Uma pasta cujo nome
   tem `;` (Windows) ou `:` (Linux, macOS) é recusada com uma frase ao ser escolhida, porque os programas nela não seriam
-  encontrados.
+  encontrados. Uma pasta de dados acessada por um link (symlink) agora é movida como qualquer outra, e uma movimentação
+  que falha deixa o Mimvox usando a pasta antiga.
 * **Disco cheio, arquivo em uso ou pasta de dados perdida são ditos com clareza:** quando o disco enche, outro programa
   está com um arquivo aberto, uma pasta é somente leitura ou a unidade da pasta de dados some enquanto o Mimvox
   trabalha, ele diz isso em uma frase clara em vez de "Algo deu errado", e um resultado, uma exportação ou legendas

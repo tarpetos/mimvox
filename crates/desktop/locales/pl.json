@@ -1236,7 +1236,7 @@
   "setup.stopped": "Instalacja została zatrzymana. Uruchom ją ponownie, aby kontynuować od miejsca, w którym się zatrzymała.",
   "setup.could_not_start": "Nie udało się uruchomić instalacji. Jeśli to się powtarza, zainstaluj Mimvox ponownie.",
   "setup.stopped_because": "Instalacja się zatrzymała: {reason}. Uruchom ją ponownie; nic z dotąd zainstalowanego nie przepadnie.",
-  "setup.stopped_early": "Instalacja zatrzymała się przed końcem. Uruchom ją ponownie; nic z dotąd zainstalowanego nie przepadnie.",
+  "setup.stopped_early": "Instalacja zatrzymała się przed końcem. Sprawdź połączenie z internetem i lokalizację instalacji, a potem uruchom ją ponownie.",
   "setup.stopped_path_long": "Instalacja się zatrzymała: ścieżka lokalizacji instalacji jest za długa dla Windows. Wybierz folder z krótszą ścieżką, na przykład C:\\Mimvox.",
   "setup.stopped_path": "Instalacja się zatrzymała: system nie może użyć lokalizacji instalacji. Wybierz inny folder.",
   "setup.engine_paused": "Zatrzymany na czas instalacji.",

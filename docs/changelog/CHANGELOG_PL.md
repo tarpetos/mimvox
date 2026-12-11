@@ -22,7 +22,9 @@
 * **Ścieżki docierają do innych programów bez zmian:** ffmpeg, uv, silnik i menedżer plików dostają ścieżkę, którą
   czytają jako ten sam plik; Twoje własne wpisy `PATH` i `PYTHONPATH` pozostają bez zmian; przenoszenie danych, usuwanie
   środowiska i odinstalowanie działają w folderach głębszych niż 260 znaków. Folder, którego nazwa zawiera `;` (Windows)
-  lub `:` (Linux, macOS), jest przy wyborze odrzucany jednym zdaniem, bo programy w nim nie zostałyby znalezione.
+  lub `:` (Linux, macOS), jest przy wyborze odrzucany jednym zdaniem, bo programy w nim nie zostałyby znalezione. Folder
+  danych dostępny przez dowiązanie (symlink) da się teraz przenieść jak każdy inny, a nieudane przeniesienie zostawia
+  Mimvox przy starym folderze.
 * **Pełny dysk, zajęty plik lub zaginiony folder danych są jasno opisane:** gdy dysk się zapełni, inny program trzyma
   plik, folder jest tylko do odczytu albo dysk folderu danych zniknie w trakcie pracy Mimvox, aplikacja mówi o tym
   jasnym zdaniem zamiast „Coś poszło nie tak”, a przerwany wynik, eksport czy napisy nie zostają, jakby były gotowe.

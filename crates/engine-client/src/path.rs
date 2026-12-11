@@ -143,6 +143,30 @@ pub fn within(path: &Path, folder: &Path) -> bool {
     real.ancestors().any(|p| same(p, folder))
 }
 
+/// `path` with every link on the way followed, as setup notes a data folder; the names not made yet stay as written.
+/// Windows: as written, since setup takes the path by `GetFullPathNameW`, which follows no link.
+pub fn followed(path: &Path) -> PathBuf {
+    if cfg!(windows) {
+        return path.to_path_buf();
+    }
+    let Some(there) = path.ancestors().find(|p| p.exists()) else { return path.to_path_buf() };
+    match (fs::canonicalize(there), path.strip_prefix(there)) {
+        (Ok(real), Ok(rest)) if rest.as_os_str().is_empty() => real,
+        (Ok(real), Ok(rest)) => real.join(rest),
+        _ => path.to_path_buf(),
+    }
+}
+
+/// The system lets this user make a file in `folder`, or, while it is not there yet, in the folder it would be made
+/// in. The file this makes to ask is removed again.
+pub fn writable(folder: &Path) -> Result<(), Refused> {
+    full(folder)?;
+    let Some(there) = folder.ancestors().find(|p| p.is_dir()) else {
+        return Err(Refused::new(Refusal::Missing, format!("no folder of {} is there", folder.display())));
+    };
+    save_file(&there.join(format!(".mimvox-write-check-{}", std::process::id())))
+}
+
 /// The bytes this user can still write on the drive of `folder`.
 pub fn free_space(folder: &Path) -> Option<u64> {
     sys::free_space(folder)
@@ -565,6 +589,41 @@ mod tests {
             assert!(within(&dir.join("link").join("mimvox"), &data));
         }
         assert!(free_space(&dir).is_some_and(|free| free > 0));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_folder_is_writable_when_the_system_makes_a_file_in_it_and_nothing_is_left() {
+        let dir = scratch("writable");
+        assert!(writable(&dir).is_ok());
+        assert!(writable(&dir.join("new").join("mimvox")).is_ok());
+        assert_eq!(fs::read_dir(&dir).unwrap().count(), 0);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let shut = dir.join("read-only");
+            fs::create_dir(&shut).unwrap();
+            fs::set_permissions(&shut, fs::Permissions::from_mode(0o555)).unwrap();
+            // root writes anywhere
+            if save_file(&shut.join("probe")).is_err() {
+                assert_eq!(refusal(writable(&shut)), Refusal::Denied);
+                assert_eq!(refusal(writable(&shut.join("mimvox"))), Refusal::Denied);
+            }
+            fs::set_permissions(&shut, fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_data_folder_through_a_link_is_named_as_setup_notes_it() {
+        let dir = scratch("followed");
+        let real = dir.join("real place");
+        fs::create_dir(&real).unwrap();
+        std::os::unix::fs::symlink(&real, dir.join("link")).unwrap();
+        let real = fs::canonicalize(&real).unwrap();
+        assert_eq!(followed(&dir.join("link")), real);
+        assert_eq!(followed(&dir.join("link").join("new").join("mimvox")), real.join("new").join("mimvox"));
         let _ = fs::remove_dir_all(&dir);
     }
 

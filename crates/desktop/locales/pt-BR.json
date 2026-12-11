@@ -1198,7 +1198,7 @@
   "setup.stopped": "A instalação foi interrompida. Execute-a de novo para continuar de onde parou.",
   "setup.could_not_start": "Não foi possível iniciar a instalação. Reinstale o Mimvox se isso continuar acontecendo.",
   "setup.stopped_because": "A instalação parou: {reason}. Execute-a de novo; nada do que já foi instalado se perde.",
-  "setup.stopped_early": "A instalação parou antes de terminar. Execute-a de novo; nada do que já foi instalado se perde.",
+  "setup.stopped_early": "A instalação parou antes de terminar. Verifique a conexão com a internet e o local de instalação e execute-a de novo.",
   "setup.stopped_path_long": "A instalação parou: o caminho do local de instalação é longo demais para o Windows. Escolha uma pasta com um caminho mais curto, por exemplo C:\\Mimvox.",
   "setup.stopped_path": "A instalação parou: o sistema não consegue usar o local de instalação. Escolha outra pasta.",
   "setup.engine_paused": "Parado durante a instalação.",

@@ -19,7 +19,8 @@
 * **Paths reach other programs as they are:** ffmpeg, uv, the engine and the file manager get a path they read as the
   same file; your own `PATH` and `PYTHONPATH` entries are kept unchanged; moving data, removing the runtime and
   uninstalling work in folders deeper than 260 characters. A folder whose name has `;` (Windows) or `:` (Linux, macOS)
-  is refused with a sentence when you choose it, because programs in it could not be found.
+  is refused with a sentence when you choose it, because programs in it could not be found. A data folder reached
+  through a link (symlink) now moves like any other, and a move that fails leaves Mimvox using the old folder.
 * **A full disk, a busy file or a lost data folder is said plainly:** when the disk fills up, another program holds a
   file, a folder is read-only or the data folder's drive goes away while Mimvox works, it says so in a plain sentence
   instead of "Something went wrong", and a result, an export or subtitles cut short are not left behind looking

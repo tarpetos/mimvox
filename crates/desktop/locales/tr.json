@@ -1198,7 +1198,7 @@
   "setup.stopped": "Kurulum durduruldu. Kaldığı yerden devam etmek için yeniden çalıştırın.",
   "setup.could_not_start": "Kurulum başlatılamadı. Bu tekrarlanırsa Mimvox'u yeniden yükleyin.",
   "setup.stopped_because": "Kurulum durdu: {reason}. Yeniden çalıştırın; şimdiye kadar yüklenenler kaybolmaz.",
-  "setup.stopped_early": "Kurulum bitmeden durdu. Yeniden çalıştırın; şimdiye kadar yüklenenler kaybolmaz.",
+  "setup.stopped_early": "Kurulum bitmeden durdu. İnternet bağlantısını ve kurulum konumunu kontrol edin, ardından yeniden çalıştırın.",
   "setup.stopped_path_long": "Kurulum durdu: kurulum konumunun yolu Windows için fazla uzun. Daha kısa yollu bir klasör seçin, örneğin C:\\Mimvox.",
   "setup.stopped_path": "Kurulum durdu: sistem kurulum konumunu kullanamıyor. Başka bir klasör seçin.",
   "setup.engine_paused": "Kurulum sürerken durduruldu.",

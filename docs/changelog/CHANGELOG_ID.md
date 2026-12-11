@@ -23,7 +23,8 @@
   sebagai berkas yang sama; entri `PATH` dan `PYTHONPATH` milik Anda tetap tidak berubah; memindahkan data, menghapus
   lingkungan, dan mencopot pemasangan berfungsi di folder yang lebih dalam dari 260 karakter. Folder yang namanya memuat
   `;` (Windows) atau `:` (Linux, macOS) ditolak dengan satu kalimat saat dipilih, karena program di dalamnya tidak akan
-  ditemukan.
+  ditemukan. Folder data yang dicapai lewat tautan (symlink) kini dapat dipindahkan seperti folder lain, dan pemindahan
+  yang gagal membuat Mimvox tetap memakai folder lama.
 * **Disk penuh, file yang sedang dipakai, atau folder data yang hilang dijelaskan dengan jelas:** saat disk penuh,
   program lain memegang sebuah file, sebuah folder hanya-baca, atau drive folder data hilang ketika Mimvox bekerja,
   Mimvox menyampaikannya dengan kalimat yang jelas alih-alih “Terjadi kesalahan”, dan hasil, ekspor, atau subtitel yang

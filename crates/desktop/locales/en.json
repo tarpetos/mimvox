@@ -1198,7 +1198,7 @@
   "setup.stopped": "Setup was stopped. Run it again to continue where it stopped.",
   "setup.could_not_start": "Setup could not start. Reinstall Mimvox if this keeps happening.",
   "setup.stopped_because": "Setup stopped: {reason}. Run it again; nothing installed so far is lost.",
-  "setup.stopped_early": "Setup stopped before it finished. Run it again; nothing installed so far is lost.",
+  "setup.stopped_early": "Setup stopped before it finished. Check the internet connection and the install location, then run it again.",
   "setup.stopped_path_long": "Setup stopped: the install location's path is too long for Windows. Pick a folder with a shorter path, for example C:\\Mimvox.",
   "setup.stopped_path": "Setup stopped: the system cannot use the install location. Pick another folder.",
   "setup.engine_paused": "Stopped while setup runs.",

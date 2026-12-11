@@ -19,7 +19,8 @@
 * **Yollar diğer programlara olduğu gibi ulaşır:** ffmpeg, uv, motor ve dosya yöneticisi aynı dosya olarak okudukları
   bir yol alır; kendi `PATH` ve `PYTHONPATH` girdileriniz değişmeden kalır; verileri taşımak, çalışma ortamını kaldırmak
   ve programı kaldırmak 260 karakterden derin klasörlerde de çalışır. Adında `;` (Windows) veya `:` (Linux, macOS) olan
-  bir klasör seçildiğinde bir cümleyle reddedilir, çünkü içindeki programlar bulunamaz.
+  bir klasör seçildiğinde bir cümleyle reddedilir, çünkü içindeki programlar bulunamaz. Bir bağlantı (symlink) üzerinden
+  ulaşılan veri klasörü artık diğerleri gibi taşınır ve başarısız bir taşıma Mimvox'u eski klasörde bırakır.
 * **Dolu disk, kullanımdaki dosya veya kaybolan veri klasörü açıkça söylenir:** Mimvox çalışırken disk dolduğunda, başka
   bir program bir dosyayı tuttuğunda, bir klasör salt okunur olduğunda veya veri klasörünün sürücüsü kaybolduğunda bunu
   "Bir şeyler ters gitti" yerine anlaşılır bir cümleyle söyler; yarıda kesilen bir sonuç, dışa aktarım veya altyazı
