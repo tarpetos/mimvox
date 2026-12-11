@@ -24,7 +24,6 @@ import json
 import os
 import platform
 import re
-import shutil
 import signal
 import stat
 import subprocess
@@ -46,6 +45,8 @@ VERBATIM, DEVICES = "\\\\?\\", "\\\\.\\"
 # MAX_PATH is 260 units with the closing zero.
 LIMIT = 259
 NOT_MEASURED = "not measured"
+# ERROR_ACCESS_DENIED and ERROR_SHARING_VIOLATION.
+DENIED = ("E5", "E32")
 VIEW_SECONDS = 300
 SECTIONS = ("names", "paths", "lengths", "shapes", "aliases")
 HALF_PAIR, NOT_UTF8 = chr(0xD800), chr(0xDCFF)
@@ -208,19 +209,19 @@ PYTHON_PATHS = {
 
 # The fewest cases a claim must have checked to hold: on Windows, on macOS, on Linux.
 LEAST: dict[str, tuple[int, int, int]] = {
-    "open-follows-full-path": (1, 0, 0),
-    "the-path-limit": (1, 0, 0),
-    "unchanged-text-is-no-device": (1, 0, 0),
-    "unchanged-name-is-kept": (1, 0, 0),
-    "changed-text-is-another-name": (1, 0, 0),
-    "a-name-is-kept": (0, 1, 60),
-    "another-spelling-is-that-file-or-none": (1, 1, 9),
-    "the-system-names-what-is-open": (1, 1, 81),
-    "python-sees-what-the-system-does": (1, 1, 107),
-    "python-realpath-keeps-the-file": (1, 1, 163),
-    "rust-sees-what-the-system-does": (1, 1, 107),
-    "rust-canonicalize-keeps-the-file": (1, 1, 81),
-    "one-file-one-identity": (1, 1, 142),
+    "open-follows-full-path": (110, 0, 0),
+    "the-path-limit": (10, 0, 0),
+    "unchanged-text-is-no-device": (70, 0, 0),
+    "unchanged-name-is-kept": (56, 0, 0),
+    "changed-text-is-another-name": (8, 0, 0),
+    "a-name-is-kept": (0, 57, 60),
+    "another-spelling-is-that-file-or-none": (10, 9, 9),
+    "the-system-names-what-is-open": (78, 93, 81),
+    "python-sees-what-the-system-does": (125, 107, 107),
+    "python-realpath-keeps-the-file": (120, 170, 153),
+    "rust-sees-what-the-system-does": (125, 107, 107),
+    "rust-canonicalize-keeps-the-file": (80, 93, 81),
+    "one-file-one-identity": (90, 160, 142),
     "as-recorded": (1, 1, 315),
 }
 
@@ -249,6 +250,11 @@ def refusal(kind: str) -> str:
 
 def width(text: str) -> int:
     return len(text.encode("utf-16-le", "surrogatepass")) // 2
+
+
+def rooted(text: str) -> bool:
+    """Whether ``text`` starts at the root: on Windows of a drive or of a share, which ``C:name`` does not."""
+    return text[1:3] == ":\\" or text.startswith("\\\\") if WINDOWS else text.startswith("/")
 
 
 def strict(value: Any) -> Any:
@@ -650,16 +656,21 @@ def python_view(text: str, read: bool) -> dict[str, Any]:
     return seen
 
 
-def agrees(system: dict[str, Any], view: dict[str, Any], device: bool, python: bool = False) -> bool:
+def agrees(
+    system: dict[str, Any], view: dict[str, Any], device: bool, python: bool = False, to_the_letter: bool = False
+) -> bool:
     """Whether ``view`` gives what the system gives: the same file with the same words in it, or the same folder.
 
     Where the system reaches nothing, the same error; under a device path anything but a file or a folder, because
-    the error of a device differs from one computer to the next.
+    the error of a device differs from one computer to the next. Where the system denies the open, a view may also
+    say what the folder lists, unless it is held ``to_the_letter``: os.stat and fs::metadata then read the listing.
     """
     kind = system["kind"]
     if kind not in REACHED:
         if device or kind == "device":
             return view["kind"] not in REACHED
+        if kind in DENIED and view["kind"] in REACHED and not to_the_letter:
+            return "mark" not in view and "read" not in view
         return refusal(view["kind"]) == refusal(kind)
     identity = system["identity"].partition(":")[2] if python and WINDOWS else system["identity"]
     return (
@@ -1187,7 +1198,8 @@ class Run:
             "os.stat, open and os.listdir give the file (by its number and the words in it), the folder (by its "
             "number), the error and the names that the system gives. "
             + (
-                "The system is asked through kernel32 in this same process."
+                "Where the system denies the open (E5, E32), os.stat may say what the folder lists instead: the "
+                "record has each such path. The system is asked through kernel32 in this same process."
                 if WINDOWS
                 else "Here both are the same system calls, asked twice: this says they are steady, and no more."
             ),
@@ -1196,7 +1208,7 @@ class Run:
         )
         broken, checked = [], 0
         for key, record in self.records():
-            if record["look"]["kind"] not in REACHED:
+            if record["look"]["kind"] not in REACHED or not rooted(record["text"]):
                 continue
             for name in ("realpath", "resolve"):
                 checked += 1
@@ -1204,9 +1216,10 @@ class Run:
                     broken.append(f"{key}: {name} gives {record['paths'][name]}, and the text {record['look']}")
         self.claim(
             "python-realpath-keeps-the-file",
-            "Where the system reaches a file or a folder under a text, os.path.realpath and Path.resolve give a path "
-            "under which the system reaches that same file or folder. (What abspath and Path.absolute give, and "
-            "what all of them give for a text that reaches nothing, is in the record of each Python.)",
+            "Where the system reaches a file or a folder under a text that starts at the root (of a drive or a "
+            "share, on Windows), os.path.realpath and Path.resolve give a path under which the system reaches that "
+            "same file or folder. (What they give for another text, what abspath and Path.absolute give, and what "
+            "all of them give for a text that reaches nothing, is in the record of each Python.)",
             broken,
             checked,
         )
@@ -1231,7 +1244,8 @@ class Run:
             "fs::metadata, File::open and fs::read_dir give the file (by its number and the words in it), the folder "
             "(by its number), the error and the names that the system gives"
             + (
-                " for the \\\\?\\ form of the full path, also beyond the limit of a plain path; and "
+                " for the \\\\?\\ form of the full path, also beyond the limit of a plain path (and, where the system "
+                "denies the open, what the folder lists); and "
                 "std::path::absolute gives what GetFullPathNameW gives for a text not yet in the \\\\?\\ form."
                 if WINDOWS
                 else "."
@@ -1355,14 +1369,16 @@ class Run:
                 said = "named"
             if said not in ("named", look["kind"]):
                 real[key] = said
-            if not agrees(look, rust, record["device"]):
+            if not agrees(look, rust, record["device"], to_the_letter=True):
                 opened[key] = self.tell(rust, record.get("own"))
         return {"absolute": absolute, "real": real, "open": opened}
 
     def python_facts(self) -> dict[str, Any]:
-        """Where a path function of this Python gives something else than the text it was given."""
-        facts: dict[str, Any] = {name: {} for name in PYTHON_PATHS}
+        """Where os.stat gives something else than the open, and a path function something else than its text."""
+        facts: dict[str, Any] = {"os.stat": {}, **{name: {} for name in PYTHON_PATHS}}
         for key, record in self.records():
+            if not agrees(record["look"], record["python"], record["device"], python=True, to_the_letter=True):
+                facts["os.stat"][key] = self.tell(record["python"], record.get("own"))
             for name, said in record["paths"].items():
                 if said["says"] != "same":
                     facts[name][key] = said["says"]
@@ -1504,7 +1520,8 @@ def run(args: argparse.Namespace, result: dict[str, Any]) -> None:
         result["left_by_earlier_runs"] = leftovers(parent)
         root = tempfile.mkdtemp(prefix=PREFIX, dir=parent)
         root = root if WINDOWS else os.path.realpath(root)
-        view = shutil.which(args.view) if args.view else None
+        given = (args.view, f"{args.view}.exe") if args.view else ()
+        view = next((path for path in given if Path(path).is_file()), None)
         if args.view and not view:
             raise RuntimeError(f"--view {args.view} is not a program")
         made = Run(root, view)

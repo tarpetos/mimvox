@@ -38,6 +38,7 @@
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
     "shapes:relative-up": "{dir}/p/present"
    },
+   "os.stat": {},
    "realpath": {
     "names:zero": "X:ValueError",
     "paths:dot": "{dir}/p/sub/inner",
@@ -172,6 +173,7 @@
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
     "shapes:relative-up": "{dir}/p/present"
    },
+   "os.stat": {},
    "realpath": {
     "names:zero": "X:ValueError",
     "paths:dot": "{dir}/p/sub/inner",
@@ -306,6 +308,7 @@
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
     "shapes:relative-up": "{dir}/p/present"
    },
+   "os.stat": {},
    "realpath": {
     "names:zero": "X:ValueError",
     "paths:dot": "{dir}/p/sub/inner",
@@ -440,6 +443,7 @@
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
     "shapes:relative-up": "{dir}/p/present"
    },
+   "os.stat": {},
    "realpath": {
     "names:zero": "X:ValueError",
     "paths:dot": "{dir}/p/sub/inner",
@@ -574,6 +578,7 @@
     "shapes:relative-folder-aux": "{dir}/p/sub/aux.wav",
     "shapes:relative-up": "{dir}/p/present"
    },
+   "os.stat": {},
    "realpath": {
     "names:zero": "X:ValueError",
     "paths:dot": "{dir}/p/sub/inner",
