@@ -6,8 +6,8 @@ Needs Python 3.10 or newer and nothing else, and asks nothing. Its files are mad
 folder (``--dir`` names another place) and removed again. SIGINT, SIGTERM, SIGHUP and SIGBREAK are noted and obeyed at
 the next question, with the folder removed; one that comes after the last question changes nothing. While Python is
 still starting, a signal ends the script as it ends any other: nothing is made, no file is written, and the script dies
-by that signal (SIGINT can come out as exit code 1 instead, while Python imports its own modules). An end that cannot
-be caught leaves the folder, and the next run says so.
+by that signal (SIGINT, while Python imports its own modules, can also print Python's KeyboardInterrupt lines and come
+out as exit code 1). An end that cannot be caught leaves the folder, and the next run says so.
 
 Exit code 0: every claim held. 1: one did not, or a folder that no running oracle holds is still there. 2: the run
 failed or was stopped, and the file says why. 3: every claim held, and nothing is recorded for this system or this
@@ -265,7 +265,7 @@ LEAST: dict[str, tuple[int, int, int]] = {
     "rust-sees-what-the-system-does": (200, 126, 126),
     "rust-canonicalize-keeps-the-file": (128, 105, 92),
     "one-file-one-identity": (108, 180, 160),
-    "as-recorded": (1180, 402, 400),
+    "as-recorded": (1228, 402, 400),
 }
 
 
@@ -1683,7 +1683,9 @@ class Run:
             "is held only to give no file and no folder. "
             + (
                 "The same under a device path, which is a text GetFullPathNameW turns into \\\\.\\...: the errors "
-                "differ there, and the record has what each gives, to the letter. The pipe this script makes is a "
+                "differ there, and the record has what each gives, to the letter, but for a port or the console "
+                "(\\\\.\\aux, \\\\.\\COM1, \\\\.\\con, \\\\.\\conin$): what those answer is of this computer, and "
+                "the record says only that. The pipe this script makes, by its name and through a link, is a "
                 "device for both. Where the system denies the open (E5, E32), os.stat may say what the folder lists "
                 "under that name, without a number for it: the record has each such path. The system is asked "
                 "through kernel32 in this same process."
@@ -1737,7 +1739,9 @@ class Run:
             + (
                 " The system is here the \\\\?\\ form of the full path, also beyond the limit of a plain path. Under "
                 "a device path, which is a text GetFullPathNameW turns into \\\\.\\..., the errors differ, and the "
-                "record has what each gives, to the letter. The pipe this script makes is a device for the system "
+                "record has what each gives, to the letter, but for a port or the console (\\\\.\\aux, \\\\.\\COM1, "
+                "\\\\.\\con, \\\\.\\conin$): what those answer is of this computer, and the record says only that. "
+                "The pipe this script makes, by its name and through a link, is a device for the system "
                 "and a file that is not read for fs::metadata. Where the system denies the open (E5, E32), "
                 "fs::metadata may say what the folder lists under that name, without a number for it: the record "
                 "has each such path. std::path::absolute gives what GetFullPathNameW gives for a text not yet in "

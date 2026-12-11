@@ -182,7 +182,7 @@ jobs:
       - name: What this system did
         if: always()
         run: |
-          { echo '```'; cat oracle.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo '```'; grep -v '^  [^ ]' oracle.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           for file in now/*.json; do
             echo "::group::The record $file, for tools/paths/recorded"
             cat "$file"
