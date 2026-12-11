@@ -54,8 +54,9 @@ only after Fresh setup is green on its last commit; to run it again, push an emp
 (`git commit --allow-empty -m "chore(release): run fresh setup again"`). On another branch, start it by hand with
 `gh workflow run fresh-setup.yml --ref <branch>` once the workflow is on `master`.
 
-Every pull request also runs **Paths** on Linux, macOS, Windows Server 2022 and Windows Server 2025. On Linux it runs in
-the temporary folder (ext4) and in `/dev/shm` (tmpfs). On Windows it runs as the image is and with long paths turned
+Every release pull request, and every pull request that changes `tools/paths/`, `crates/path-view/` or
+`.github/workflows/ci.yml`, also runs **Paths** on Linux, macOS, Windows Server 2022 and Windows Server 2025. On
+Linux it runs in the temporary folder (ext4) and in `/dev/shm` (tmpfs). On Windows it runs as the image is and with long paths turned
 off, each time in the temporary folder, which the image gives by a short name (`RUNNER~1`), and in `C:\o`, which has
 none, and with long paths off also at the root of the drive (`C:\`): every folder must give the one record.
 `tools/paths/oracle.py` creates files with hostile names (`aux.wav`, `Voice.`, a control character, a name too long) in
@@ -77,9 +78,8 @@ every computer and stay to the letter. A record holds how many cases each claim 
 job also fails when anything could not be measured (exit code 4, a partial run), such as the Rust side, a link that
 could not be made, or a mapped drive: the job maps `Z:` to `\\localhost\C$` and `Y:` to `\\LOCALHOST\c$` first. The
 script calls `os` directly, because `pathlib` rewrites the paths it is asked about; what `pathlib` and `os.path` make of
-each text is measured and recorded. The job has no path filter: a new image or a patch release of Python that changes an
-answer fails the job in every open pull request until the record is refreshed, which is how the change is seen on the
-day it comes.
+each text is measured and recorded. A new image or a patch release of Python that changes an answer fails the job on
+the next release pull request, before the release, until the record is refreshed.
 
 What each system did is kept in `tools/paths/recorded/<system>.json`, named by the system (on Windows with its build,
 on macOS with the major version of its kernel, which is 25 for macOS 26), its file system, whether case tells names
