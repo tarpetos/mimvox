@@ -145,7 +145,7 @@
   "path.no_folder": "Folderu, w którym ma zostać zapisany plik, nie ma. Wybierz istniejący folder.",
   "path.not_a_file": "To jest folder lub urządzenie, a nie plik. Wybierz plik.",
   "path.not_a_folder": "To jest plik lub urządzenie, a nie folder. Wybierz inny folder.",
-  "path.renamed": "System nie zachowałby tej nazwy w niezmienionej postaci. Wybierz inną nazwę, na przykład bez kropki lub spacji na końcu.",
+  "path.renamed": "System nie zachowałby tej nazwy w niezmienionej postaci. Wybierz inną nazwę.",
   "path.too_long": "Ta ścieżka jest za długa dla systemu. Wybierz folder z krótszą ścieżką lub krótszą nazwę.",
   "presets.missing": "Brakuje tekstów do czytania na głos. Zainstaluj Mimvox ponownie, aby je dodać.",
   "presets.no_texts_in_language": "Nie ma jeszcze tekstów do czytania na głos w tym języku: {language}.",

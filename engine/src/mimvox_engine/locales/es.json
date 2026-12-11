@@ -143,7 +143,7 @@
   "path.no_folder": "La carpeta donde guardar no existe. Elige una carpeta que exista.",
   "path.not_a_file": "Esto es una carpeta o un dispositivo, no un archivo. Elige un archivo.",
   "path.not_a_folder": "Esto es un archivo o un dispositivo, no una carpeta. Elige otra carpeta.",
-  "path.renamed": "El sistema no mantendría este nombre tal cual. Elige otro nombre, por ejemplo sin punto ni espacio al final.",
+  "path.renamed": "El sistema no mantendría este nombre tal cual. Elige otro nombre.",
   "path.too_long": "Esta ruta es demasiado larga para el sistema. Elige una carpeta con una ruta más corta o un nombre más corto.",
   "presets.missing": "Faltan los textos para leer en voz alta. Reinstala Mimvox para añadirlos.",
   "presets.no_texts_in_language": "Aún no hay textos para leer en voz alta en {language}.",

@@ -143,7 +143,7 @@
   "path.no_folder": "The folder to save into is not there. Choose a folder that exists.",
   "path.not_a_file": "This is a folder or a device, not a file. Choose a file.",
   "path.not_a_folder": "This is a file or a device, not a folder. Choose another folder.",
-  "path.renamed": "The system would not keep this name as it is. Choose another name, for example one without a dot or a space at the end.",
+  "path.renamed": "The system would not keep this name as it is. Choose another name.",
   "path.too_long": "This path is too long for the system. Choose a folder with a shorter path, or a shorter name.",
   "presets.missing": "The texts to read aloud are missing. Reinstall Mimvox to add them.",
   "presets.no_texts_in_language": "There are no texts to read aloud in {language} yet.",

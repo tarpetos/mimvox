@@ -143,7 +143,7 @@
   "path.no_folder": "Kaydedilecek klasör yok. Var olan bir klasör seçin.",
   "path.not_a_file": "Bu bir dosya değil, bir klasör veya aygıt. Bir dosya seçin.",
   "path.not_a_folder": "Bu bir klasör değil, bir dosya veya aygıt. Başka bir klasör seçin.",
-  "path.renamed": "Sistem bu adı olduğu gibi korumaz. Başka bir ad seçin, örneğin sonunda nokta veya boşluk olmayan bir ad.",
+  "path.renamed": "Sistem bu adı olduğu gibi korumaz. Başka bir ad seçin.",
   "path.too_long": "Bu yol sistem için çok uzun. Daha kısa yollu bir klasör veya daha kısa bir ad seçin.",
   "presets.missing": "Sesli okunacak metinler eksik. Eklemek için Mimvox'u yeniden yükleyin.",
   "presets.no_texts_in_language": "{language} için henüz sesli okunacak metin yok.",

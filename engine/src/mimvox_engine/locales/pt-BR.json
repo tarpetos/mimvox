@@ -143,7 +143,7 @@
   "path.no_folder": "A pasta onde salvar não existe. Escolha uma pasta que exista.",
   "path.not_a_file": "Isto é uma pasta ou um dispositivo, não um arquivo. Escolha um arquivo.",
   "path.not_a_folder": "Isto é um arquivo ou um dispositivo, não uma pasta. Escolha outra pasta.",
-  "path.renamed": "O sistema não manteria este nome como está. Escolha outro nome, por exemplo sem ponto ou espaço no final.",
+  "path.renamed": "O sistema não manteria este nome como está. Escolha outro nome.",
   "path.too_long": "Este caminho é longo demais para o sistema. Escolha uma pasta com um caminho mais curto ou um nome mais curto.",
   "presets.missing": "Os textos para ler em voz alta estão faltando. Reinstale o Mimvox para adicioná-los.",
   "presets.no_texts_in_language": "Ainda não há textos para ler em voz alta em {language}.",

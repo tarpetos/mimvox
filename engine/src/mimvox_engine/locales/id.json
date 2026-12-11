@@ -141,7 +141,7 @@
   "path.no_folder": "Folder tempat menyimpan tidak ada. Pilih folder yang ada.",
   "path.not_a_file": "Ini adalah folder atau perangkat, bukan file. Pilih sebuah file.",
   "path.not_a_folder": "Ini adalah file atau perangkat, bukan folder. Pilih folder lain.",
-  "path.renamed": "Sistem tidak akan mempertahankan nama ini apa adanya. Pilih nama lain, misalnya tanpa titik atau spasi di akhir.",
+  "path.renamed": "Sistem tidak akan mempertahankan nama ini apa adanya. Pilih nama lain.",
   "path.too_long": "Jalur ini terlalu panjang untuk sistem. Pilih folder dengan jalur yang lebih pendek, atau nama yang lebih pendek.",
   "presets.missing": "Teks untuk dibacakan tidak ada. Instal ulang Mimvox untuk menambahkannya.",
   "presets.no_texts_in_language": "Belum ada teks untuk dibacakan dalam bahasa {language}.",

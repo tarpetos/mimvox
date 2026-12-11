@@ -143,7 +143,7 @@
   "path.no_folder": "Der Ordner zum Speichern ist nicht vorhanden. Wählen Sie einen vorhandenen Ordner.",
   "path.not_a_file": "Das ist ein Ordner oder ein Gerät, keine Datei. Wählen Sie eine Datei.",
   "path.not_a_folder": "Das ist eine Datei oder ein Gerät, kein Ordner. Wählen Sie einen anderen Ordner.",
-  "path.renamed": "Das System würde diesen Namen nicht unverändert übernehmen. Wählen Sie einen anderen Namen, zum Beispiel ohne Punkt oder Leerzeichen am Ende.",
+  "path.renamed": "Das System würde diesen Namen nicht unverändert übernehmen. Wählen Sie einen anderen Namen.",
   "path.too_long": "Dieser Pfad ist für das System zu lang. Wählen Sie einen Ordner mit kürzerem Pfad oder einen kürzeren Namen.",
   "presets.missing": "Die Texte zum Vorlesen fehlen. Installieren Sie Mimvox neu, um sie hinzuzufügen.",
   "presets.no_texts_in_language": "Es gibt noch keine Texte zum Vorlesen auf {language}.",

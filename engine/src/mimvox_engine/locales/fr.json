@@ -143,7 +143,7 @@
   "path.no_folder": "Le dossier où enregistrer n'existe pas. Choisissez un dossier existant.",
   "path.not_a_file": "Ceci est un dossier ou un périphérique, pas un fichier. Choisissez un fichier.",
   "path.not_a_folder": "Ceci est un fichier ou un périphérique, pas un dossier. Choisissez un autre dossier.",
-  "path.renamed": "Le système ne garderait pas ce nom tel quel. Choisissez un autre nom, par exemple sans point ni espace à la fin.",
+  "path.renamed": "Le système ne garderait pas ce nom tel quel. Choisissez un autre nom.",
   "path.too_long": "Ce chemin est trop long pour le système. Choisissez un dossier au chemin plus court, ou un nom plus court.",
   "presets.missing": "Les textes à lire à voix haute sont manquants. Réinstallez Mimvox pour les ajouter.",
   "presets.no_texts_in_language": "Il n'y a pas encore de textes à lire à voix haute en {language}.",

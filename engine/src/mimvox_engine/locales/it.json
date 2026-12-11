@@ -143,7 +143,7 @@
   "path.no_folder": "La cartella in cui salvare non esiste. Scegli una cartella esistente.",
   "path.not_a_file": "Questa è una cartella o un dispositivo, non un file. Scegli un file.",
   "path.not_a_folder": "Questo è un file o un dispositivo, non una cartella. Scegli un'altra cartella.",
-  "path.renamed": "Il sistema non manterrebbe questo nome così com'è. Scegli un altro nome, per esempio senza punto o spazio alla fine.",
+  "path.renamed": "Il sistema non manterrebbe questo nome così com'è. Scegli un altro nome.",
   "path.too_long": "Questo percorso è troppo lungo per il sistema. Scegli una cartella con un percorso più corto o un nome più corto.",
   "presets.missing": "Mancano i testi da leggere ad alta voce. Reinstalla Mimvox per aggiungerli.",
   "presets.no_texts_in_language": "Non ci sono ancora testi da leggere ad alta voce in {language}.",
