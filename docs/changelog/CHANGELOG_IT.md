@@ -6,6 +6,10 @@
   nativo si fermava mentre i suoi file venivano estratti (Annulla, app chiusa, arresto improvviso), ogni tentativo
   successivo falliva in un secondo e l'app mostrava solo «qualcosa è andato storto durante l'installazione». Ora la
   configurazione completa il modulo sopra ciò che era rimasto.
+* **I moduli si installano anche con un altro git per primo nel PATH:** su Windows l'aggiunta di Addestramento vocale o
+  Accento nativo falliva subito quando il git di un altro programma (come quello di devkitPro) veniva prima di Git for
+  Windows nel `PATH` e non riusciva a verificare il certificato di GitHub. Ora, se git non riesce a scaricare il codice
+  sorgente del modulo, la configurazione lo scarica come archivio.
 * **L'installazione tiene un registro:** tutto ciò che l'installazione scrive mentre installa, aggiorna o sposta la
   cartella dati viene ora salvato in `logs/setup.log` nella cartella dati (nella cartella delle impostazioni di Mimvox
   se la cartella dati non è utilizzabile), e un'installazione o un modulo che fallisce mostra il pulsante Apri il

@@ -6,6 +6,10 @@
   işlem durduğunda (İptal, uygulamanın kapanması, çökme), sonraki her deneme bir saniye içinde başarısız oluyor ve
   uygulama yalnızca "yüklenirken bir sorun oluştu" gösteriyordu. Kurulum artık modülü kalan dosyaların üzerine
   tamamlıyor.
+* **Modüller, PATH'te önce başka bir git olsa da kurulur:** Windows'ta başka bir programın git'i (örneğin
+  devkitPro'nunki) `PATH` içinde Git for Windows'tan önce geldiğinde ve GitHub'ın sertifikasını doğrulayamadığında Ses
+  eğitimi veya Anadil aksanı eklemek hemen başarısız oluyordu. Git modülün kaynak kodunu indiremezse kurulum artık onu
+  arşiv olarak indiriyor.
 * **Kurulum bir günlük tutuyor:** kurulumun yüklerken, güncellerken veya veri klasörünü taşırken yazdığı her şey artık
   veri klasöründeki `logs/setup.log` dosyasına yazılıyor (veri klasörü kullanılamıyorsa Mimvox'un ayar klasörüne),
   başarısız bir kurulum ya da modül yüklemesi de nedenin okunabilmesi için Günlüğü aç düğmesini gösteriyor.
