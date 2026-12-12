@@ -23,7 +23,7 @@ Mimvox 是一款桌面应用。你可以拖入已有的录音，或对着麦克�
   <img src="../../docs/demo.gif" alt="Mimvox：安装、用你的录音或朗读生成声音、训练、朗读、有声书，以及用你自己的声音配音" width="880">
 </p>
 
-想看整个应用如何工作，请观看 7 分钟的指南：首次启动时的安装、用你的录音制作声音、训练它，以及用这个声音朗读任意文本。
+在这个视频里，我们会走一遍整个应用：安装、录制声音、训练、朗读、有声书、配音，以及设计新声音。
 
 <p align="center">
   <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="YouTube 上的 Mimvox 教程" width="880"></a>

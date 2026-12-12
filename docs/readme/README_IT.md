@@ -26,7 +26,7 @@ tuoi modelli vocali e il parlato generato non vengono mai caricati da nessuna pa
   <img src="../../docs/demo.gif" alt="Mimvox: installazione, una voce dalle tue registrazioni o da una lettura, addestramento, sintesi vocale, un audiolibro e un doppiaggio con la tua voce" width="880">
 </p>
 
-Per vedere tutta l'app all'opera, guarda la guida di 7 minuti: l'installazione al primo avvio, una voce dalle tue registrazioni, il suo addestramento e la lettura di qualsiasi testo con quella voce.
+In questo video vedremo tutta l'app: installazione, registrazione di una voce, addestramento, sintesi vocale, audiolibri, doppiaggio e creazione di nuove voci.
 
 <p align="center">
   <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="Tutorial di Mimvox su YouTube" width="880"></a>

@@ -26,7 +26,7 @@ modelos de voz y el habla generada nunca se suben a ninguna parte.
   <img src="../../docs/demo.gif" alt="Mimvox: instalación, una voz a partir de tus grabaciones o de una lectura, entrenamiento, habla, un audiolibro y doblaje con tu propia voz" width="880">
 </p>
 
-Para ver toda la aplicación en acción, mira la guía de 7 minutos: la instalación al primer inicio, una voz a partir de tus grabaciones, su entrenamiento y la lectura de cualquier texto con esa voz.
+En este vídeo recorreremos toda la app: la instalación, grabar una voz, el entrenamiento, hablar, los audiolibros, el doblaje y el diseño de voces nuevas.
 
 <p align="center">
   <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="Tutorial de Mimvox en YouTube" width="880"></a>

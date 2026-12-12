@@ -26,7 +26,7 @@ berjalan di komputer Anda: rekaman, model suara, dan ucapan yang dihasilkan tida
   <img src="../../docs/demo.gif" alt="Mimvox: instalasi, suara dari rekaman Anda atau dari bacaan, pelatihan, berbicara, buku audio, dan sulih suara dengan suara Anda sendiri" width="880">
 </p>
 
-Untuk melihat seluruh aplikasi bekerja, tonton panduan 7 menit: penyiapan saat pertama dibuka, suara dari rekaman Anda, pelatihannya, dan membacakan teks apa pun dengan suara itu.
+Di video ini, kita akan menjelajahi seluruh aplikasi: penyiapan, merekam suara, pelatihan, berbicara, buku audio, sulih suara, dan mendesain suara baru.
 
 <p align="center">
   <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="Tutorial Mimvox di YouTube" width="880"></a>

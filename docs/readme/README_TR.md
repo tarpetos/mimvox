@@ -26,7 +26,7 @@ modelleriniz ve üretilen konuşma hiçbir yere yüklenmez.
   <img src="../../docs/demo.gif" alt="Mimvox: kurulum, kayıtlarınızdan ya da okumanızdan bir ses, eğitim, konuşma, bir sesli kitap ve kendi sesinizle dublaj" width="880">
 </p>
 
-Uygulamanın tamamını iş başında görmek için 7 dakikalık rehberi izleyin: ilk açılıştaki kurulum, kayıtlarınızdan bir ses, bu sesin eğitimi ve herhangi bir metnin bu sesle okunması.
+Bu videoda uygulamanın tamamını gezeceğiz: kurulum, ses kaydı, eğitim, konuşma, sesli kitaplar, seslendirme ve yeni ses tasarımı.
 
 <p align="center">
   <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="YouTube'da Mimvox eğitimi" width="880"></a>

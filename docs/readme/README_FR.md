@@ -26,7 +26,7 @@ votre ordinateur : vos enregistrements, vos modèles de voix et la parole géné
   <img src="../../docs/demo.gif" alt="Mimvox : installation, une voix tirée de vos enregistrements ou d'une lecture, entraînement, parole, un livre audio et un doublage avec votre propre voix" width="880">
 </p>
 
-Pour voir toute l'application à l'œuvre, regardez le guide de 7 minutes : l'installation au premier lancement, une voix à partir de vos enregistrements, son entraînement et la lecture de n'importe quel texte avec cette voix.
+Dans cette vidéo, nous allons parcourir toute l'appli : l'installation, l'enregistrement d'une voix, l'entraînement, la parole, les livres audio, le doublage et la création de nouvelles voix.
 
 <p align="center">
   <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="Tutoriel Mimvox sur YouTube" width="880"></a>
