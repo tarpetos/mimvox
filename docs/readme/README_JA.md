@@ -23,14 +23,10 @@ Mimvox はデスクトップアプリです。手持ちの録音をドロップ�
   <img src="../../docs/demo.gif" alt="Mimvox：セットアップ、録音または朗読からの声の作成、学習、読み上げ、オーディオブック、あなた自身の声での吹き替え" width="880">
 </p>
 
-> [!WARNING]
-> **初期バージョンのため、バグがあるものと考えてください。** これは活発に開発中の趣味のプロジェクトです。機能が動かない、うまく動かない、あるいはバージョン間で変わることがあり、試されていないシステムではセットアップが失敗することもあります。大切な録音は自分でもコピーを保管してください。バグ報告は歓迎します。issue を作成してください。
-
-## 動画ガイド
+アプリ全体の動きは 7 分のガイド動画で確認できます。初回起動時のセットアップ、録音からの声の作成、その学習、そしてその声で任意のテキストを読み上げるまでを紹介しています。
 
 <p align="center">
-  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="YouTube の Mimvox チュートリアル" width="880"></a><br>
-  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc">▶ YouTube の完全ガイド：セットアップ、声、学習、読み上げ（7 分）</a>
+  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="YouTube の Mimvox チュートリアル" width="880"></a>
 </p>
 
 ## Mimvox を支援する

@@ -26,17 +26,10 @@ Computer: Deine Aufnahmen, deine Stimmmodelle und die erzeugte Sprache werden ni
   <img src="../../docs/demo.gif" alt="Mimvox: Einrichtung, eine Stimme aus deinen Aufnahmen oder einem vorgelesenen Text, Training, Sprechen, ein Hörbuch und eine Synchronisation mit deiner eigenen Stimme" width="880">
 </p>
 
-> [!WARNING]
-> **Frühe Version: Rechne mit Fehlern.** Dies ist ein Hobbyprojekt in aktiver Entwicklung. Funktionen können
-> ausfallen, schlecht funktionieren oder sich zwischen Versionen ändern, und die Einrichtung kann auf Systemen
-> scheitern, auf denen sie nicht ausprobiert wurde. Bewahre eigene Kopien von Aufnahmen auf, die dir wichtig sind.
-> Fehlerberichte sind willkommen: Eröffne ein Issue.
-
-## Video-Anleitung
+Die ganze App in Aktion zeigt die 7-minütige Anleitung: Einrichtung beim ersten Start, eine Stimme aus Ihren Aufnahmen, ihr Training und beliebiger Text, gesprochen mit dieser Stimme.
 
 <p align="center">
-  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="Mimvox-Anleitung auf YouTube" width="880"></a><br>
-  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc">▶ Vollständige Anleitung auf YouTube: Einrichtung, Stimme, Training und Sprechen (7 Min.)</a>
+  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="Mimvox-Anleitung auf YouTube" width="880"></a>
 </p>
 
 ## Mimvox unterstützen

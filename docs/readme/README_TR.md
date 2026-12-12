@@ -26,16 +26,10 @@ modelleriniz ve üretilen konuşma hiçbir yere yüklenmez.
   <img src="../../docs/demo.gif" alt="Mimvox: kurulum, kayıtlarınızdan ya da okumanızdan bir ses, eğitim, konuşma, bir sesli kitap ve kendi sesinizle dublaj" width="880">
 </p>
 
-> [!WARNING]
-> **Erken sürüm: hatalarla karşılaşabilirsiniz.** Bu, aktif olarak geliştirilen bir hobi projesidir. Özellikler
-> çalışmayabilir, kötü çalışabilir ya da sürümler arasında değişebilir; kurulum da denenmediği sistemlerde başarısız
-> olabilir. Önemli kayıtlarınızın kendi kopyalarını saklayın. Hata bildirimlerine açığız: bir issue açın.
-
-## Video rehberi
+Uygulamanın tamamını iş başında görmek için 7 dakikalık rehberi izleyin: ilk açılıştaki kurulum, kayıtlarınızdan bir ses, bu sesin eğitimi ve herhangi bir metnin bu sesle okunması.
 
 <p align="center">
-  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="YouTube'da Mimvox eğitimi" width="880"></a><br>
-  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc">▶ YouTube'da tam rehber: kurulum, ses, eğitim ve seslendirme (7 dk)</a>
+  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="YouTube'da Mimvox eğitimi" width="880"></a>
 </p>
 
 ## Mimvox'u destekleyin
