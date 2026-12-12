@@ -6,6 +6,10 @@
   akcentu zatrzymało się podczas rozpakowywania plików (Anuluj, zamknięta aplikacja, awaria), każda kolejna próba
   kończyła się błędem w sekundę, a aplikacja pokazywała tylko „podczas instalacji coś poszło nie tak”. Teraz instalator
   kończy moduł na tym, co zostało.
+* **Instalacja zapisuje dziennik:** wszystko, co instalacja wypisuje podczas instalowania, aktualizowania lub
+  przenoszenia folderu danych, trafia teraz do `logs/setup.log` w folderze danych (do folderu ustawień Mimvox, gdy
+  folderu danych nie można użyć), a nieudana instalacja lub moduł pokazuje przycisk Otwórz dziennik, aby można było
+  przeczytać przyczynę.
 * **Odinstalowanie usuwa folder danych z nieangielską nazwą lub długą ścieżką:** w systemie Windows usunięcie silnika
   mowy z modelami albo wszystkiego nie ruszało folderu danych, gdy jego ścieżka zawierała litery takie jak cyrylica
   (`D:\Мої голоси\дані`) lub miała ponad 260 znaków, więc na dysku zostawały dziesiątki gigabajtów.

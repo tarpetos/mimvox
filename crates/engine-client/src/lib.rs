@@ -132,6 +132,11 @@ fn pointer_base() -> Option<PathBuf> {
     return dirs::config_dir();
 }
 
+/// The fixed per-user folder `location.toml` lives in; the app's logs go to its `logs` when the data folder is no use.
+pub fn config_dir() -> Option<FullPath> {
+    pointer_base().and_then(|b| FullPath::full(b).ok()).map(|b| b.join(APP_DIR))
+}
+
 fn platform_data_dir() -> Option<PathBuf> {
     #[cfg(target_os = "windows")]
     return dirs::data_local_dir();

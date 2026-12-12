@@ -1189,6 +1189,7 @@
   "setup.card_missing_title": "{name} 未安装",
   "setup.last_attempt": "上次尝试已停止：{reason}。",
   "setup.try_again": "重试",
+  "setup.open_log": "打开日志",
   "setup.install_size": "安装 · {size} GB",
   "setup.busy_help": "另一个安装正在进行；完成后才能开始。",
   "setup.line_off": "{what}：{name} 已关闭。",

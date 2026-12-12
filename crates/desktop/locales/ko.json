@@ -1189,6 +1189,7 @@
   "setup.card_missing_title": "{name}이(가) 설치되어 있지 않습니다",
   "setup.last_attempt": "마지막 시도가 중단됨: {reason}.",
   "setup.try_again": "다시 시도",
+  "setup.open_log": "로그 열기",
   "setup.install_size": "설치 · {size} GB",
   "setup.busy_help": "다른 설치가 진행 중입니다. 끝나면 시작할 수 있습니다.",
   "setup.line_off": "{what}: {name}이(가) 꺼져 있습니다.",

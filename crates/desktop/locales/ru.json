@@ -1265,6 +1265,7 @@
   "setup.card_missing_title": "Модуль «{name}» не установлен",
   "setup.last_attempt": "Последняя попытка прервалась: {reason}.",
   "setup.try_again": "Повторить",
+  "setup.open_log": "Открыть журнал",
   "setup.install_size": "Установить · {size} GB",
   "setup.busy_help": "Уже идёт другая установка; эту можно будет запустить, когда она закончится.",
   "setup.line_off": "{what}: {name} — выключено.",

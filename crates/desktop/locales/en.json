@@ -1227,6 +1227,7 @@
   "setup.card_missing_title": "{name} is not installed",
   "setup.last_attempt": "The last attempt stopped: {reason}.",
   "setup.try_again": "Try again",
+  "setup.open_log": "Open log",
   "setup.install_size": "Install · {size} GB",
   "setup.busy_help": "Another setup is running; this can start when it is done.",
   "setup.line_off": "{what}: {name} is turned off.",

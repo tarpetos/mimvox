@@ -6,6 +6,9 @@
   Aksen asli berhenti ketika filenya sedang dibongkar (Batal, aplikasi ditutup, aplikasi tertutup mendadak), setiap
   percobaan berikutnya gagal dalam satu detik dan aplikasi hanya menampilkan "terjadi kesalahan saat memasangnya". Kini
   penyiapan menyelesaikan modul di atas apa yang tertinggal.
+* **Setup menyimpan log:** semua yang dicetak setup saat memasang, memperbarui, atau memindahkan folder data kini
+  ditulis ke `logs/setup.log` di folder data (di folder pengaturan Mimvox jika folder data tidak bisa dipakai), dan
+  setup atau pemasangan modul yang gagal menampilkan tombol Buka log, sehingga penyebabnya bisa dibaca.
 * **Pencopotan menghapus folder data bernama non-Inggris atau berjalur panjang:** di Windows, menghapus mesin suara
   beserta modelnya, atau semuanya, tidak menyentuh folder data jika jalurnya berisi huruf seperti Kiril
   (`D:\Мої голоси\дані`) atau lebih dari 260 karakter, sehingga puluhan gigabita tetap ada di disk.

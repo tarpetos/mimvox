@@ -1189,6 +1189,7 @@
   "setup.card_missing_title": "{name}はインストールされていません",
   "setup.last_attempt": "前回の試行は停止しました：{reason}。",
   "setup.try_again": "再試行",
+  "setup.open_log": "ログを開く",
   "setup.install_size": "インストール · {size} GB",
   "setup.busy_help": "別のセットアップを実行中です。完了後に開始できます。",
   "setup.line_off": "{what}：{name}がオフになっています。",
