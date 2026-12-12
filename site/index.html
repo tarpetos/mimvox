@@ -99,11 +99,9 @@
 
   .shot { margin: 56px auto 0; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--panel-line); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); }
   .shot img { display: block; width: 100%; height: auto; }
-  .video { position: relative; aspect-ratio: 16 / 9; }
+  .video { position: relative; aspect-ratio: 16 / 9; margin-top: 0; }
   .video a, .video iframe { display: block; width: 100%; height: 100%; border: 0; }
   .video img { height: 100%; object-fit: cover; }
-  .vcap { margin: 14px 0 0; text-align: center; color: var(--dim); }
-  .vcap a { color: inherit; }
 
   section { padding: 72px 0 8px; }
   h2 { font-size: 32px; margin: 0 0 10px; letter-spacing: -0.01em; }
@@ -220,9 +218,13 @@
     </div>
 
     <div class="shot"><img src="https://tarpetos.github.io/mimvox/demo.gif" alt="Mimvox: setup, a voice from your recordings or a reading, training, speaking, an audiobook and dubbing in your own voice" width="1100" height="683"></div>
-    <div class="shot video"><a id="tutorial" href="https://www.youtube.com/watch?v=0MXfSNpmuOc" aria-label="Play the Mimvox tutorial"><img src="https://tarpetos.github.io/mimvox/tutorial.jpg" alt="Mimvox tutorial: clone your voice on your own computer" width="1280" height="720" loading="lazy"></a></div>
-    <p class="vcap"><a href="https://www.youtube.com/watch?v=0MXfSNpmuOc">Full guide on YouTube: setup, a voice, training and speaking (7 min)</a></p>
   </div>
+
+  <section id="guide">
+    <h2>Video guide</h2>
+    <p class="sub">Setup, a voice, training and speaking, in 7 minutes.</p>
+    <div class="shot video"><a id="tutorial" href="https://www.youtube.com/watch?v=0MXfSNpmuOc" aria-label="Play the Mimvox tutorial"><img src="https://tarpetos.github.io/mimvox/tutorial.jpg" alt="Mimvox tutorial: clone your voice on your own computer" width="1280" height="720" loading="lazy"></a></div>
+  </section>
 
   <section id="listen">
     <h2>Listen</h2>

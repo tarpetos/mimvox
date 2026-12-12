@@ -26,16 +26,18 @@ tuoi modelli vocali e il parlato generato non vengono mai caricati da nessuna pa
   <img src="../../docs/demo.gif" alt="Mimvox: installazione, una voce dalle tue registrazioni o da una lettura, addestramento, sintesi vocale, un audiolibro e un doppiaggio con la tua voce" width="880">
 </p>
 
-<p align="center">
-  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="Tutorial di Mimvox su YouTube" width="880"></a><br>
-  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc">▶ Guida completa su YouTube: installazione, voce, addestramento e lettura (7 min)</a>
-</p>
-
 > [!WARNING]
 > **Versione iniziale: aspettati dei bug.** È un progetto amatoriale in sviluppo attivo. Le funzionalità potrebbero non
 > funzionare, funzionare male o cambiare da una versione all'altra, e l'installazione potrebbe fallire su sistemi su cui
 > non è stata provata. Conserva copie delle registrazioni a cui tieni. Le segnalazioni di bug sono benvenute: apri una
 > issue.
+
+## Guida video
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="Tutorial di Mimvox su YouTube" width="880"></a><br>
+  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc">▶ Guida completa su YouTube: installazione, voce, addestramento e lettura (7 min)</a>
+</p>
 
 ## Sostieni Mimvox
 

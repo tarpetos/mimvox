@@ -26,15 +26,17 @@ berjalan di komputer Anda: rekaman, model suara, dan ucapan yang dihasilkan tida
   <img src="../../docs/demo.gif" alt="Mimvox: instalasi, suara dari rekaman Anda atau dari bacaan, pelatihan, berbicara, buku audio, dan sulih suara dengan suara Anda sendiri" width="880">
 </p>
 
-<p align="center">
-  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="Tutorial Mimvox di YouTube" width="880"></a><br>
-  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc">▶ Panduan lengkap di YouTube: penyiapan, suara, pelatihan, dan pembacaan (7 mnt)</a>
-</p>
-
 > [!WARNING]
 > **Versi awal: bug masih mungkin muncul.** Ini adalah proyek hobi yang sedang aktif dikembangkan. Fitur bisa saja
 > tidak berfungsi, berfungsi dengan buruk, atau berubah dari versi ke versi, dan instalasi bisa gagal pada sistem yang
 > belum pernah dicoba. Simpan salinan sendiri dari rekaman yang penting. Laporan bug sangat diterima: buka issue.
+
+## Panduan video
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="Tutorial Mimvox di YouTube" width="880"></a><br>
+  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc">▶ Panduan lengkap di YouTube: penyiapan, suara, pelatihan, dan pembacaan (7 mnt)</a>
+</p>
 
 ## Dukung Mimvox
 
