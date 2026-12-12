@@ -6,6 +6,10 @@
   nativo se detenía mientras se desempaquetaban sus archivos (Cancelar, la app cerrada, un cierre inesperado), cada
   intento posterior fallaba en un segundo y la app solo mostraba «algo salió mal al instalarlo». Ahora la configuración
   termina el módulo sobre lo que quedó.
+* **Los módulos se instalan aunque otro git esté primero en el PATH:** en Windows, añadir Entrenamiento de voz o Acento
+  nativo fallaba al instante cuando el git de otro programa (como el de devkitPro) estaba antes que Git for Windows en
+  el `PATH` y no podía comprobar el certificado de GitHub. Ahora, si git no puede descargar el código fuente del módulo,
+  la configuración lo descarga como archivo comprimido.
 * **La instalación guarda un registro:** todo lo que escribe la instalación al instalar, actualizar o mover la carpeta
   de datos se guarda ahora en `logs/setup.log` dentro de la carpeta de datos (en la carpeta de ajustes de Mimvox si la
   carpeta de datos no se puede usar), y una instalación o un módulo que falla muestra el botón Abrir el registro, para

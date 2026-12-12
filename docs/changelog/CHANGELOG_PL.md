@@ -6,6 +6,10 @@
   akcentu zatrzymało się podczas rozpakowywania plików (Anuluj, zamknięta aplikacja, awaria), każda kolejna próba
   kończyła się błędem w sekundę, a aplikacja pokazywała tylko „podczas instalacji coś poszło nie tak”. Teraz instalator
   kończy moduł na tym, co zostało.
+* **Moduły instalują się, gdy w PATH pierwszy jest inny git:** w Windows dodawanie Trenowania głosu lub Rodzimego
+  akcentu od razu kończyło się błędem, gdy git innego programu (np. devkitPro) był w `PATH` przed Git for Windows i nie
+  mógł sprawdzić certyfikatu GitHub. Teraz, gdy git nie może pobrać kodu źródłowego modułu, instalator pobiera go jako
+  archiwum.
 * **Instalacja zapisuje dziennik:** wszystko, co instalacja wypisuje podczas instalowania, aktualizowania lub
   przenoszenia folderu danych, trafia teraz do `logs/setup.log` w folderze danych (do folderu ustawień Mimvox, gdy
   folderu danych nie można użyć), a nieudana instalacja lub moduł pokazuje przycisk Otwórz dziennik, aby można było

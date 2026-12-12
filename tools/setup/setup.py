@@ -1833,6 +1833,15 @@ class Setup:
         if not shutil.which("git") or marker.is_file():
             self._fetch_archive(name, url, commit, dest)
             return
+        try:
+            self._fetch_git(name, url, commit, dest)
+        except SetupError as error:
+            # Another git first on PATH (devkitPro, MSYS) can fail on its own certificates.
+            say(f"{name}: {error} Downloading the archive instead...")
+            _rmtree(dest / ".git")
+            self._fetch_archive(name, url, commit, dest)
+
+    def _fetch_git(self, name: str, url: str, commit: str, dest: Path) -> None:
         say(f"{name}: fetching {url} @ {commit[:9]}...")
         dest.mkdir(parents=True, exist_ok=True)
         # A git killed half-way leaves its lock files, and only setup uses this checkout.

@@ -6,6 +6,10 @@
   Muttersprachlicher Akzent ab, während seine Dateien entpackt wurden (Abbrechen, App geschlossen, Absturz), scheiterte
   jeder weitere Versuch innerhalb einer Sekunde, und die App zeigte nur „beim Installieren ist etwas schiefgegangen“.
   Jetzt installiert die Einrichtung das Modul über dem Zurückgebliebenen fertig.
+* **Module installieren sich auch, wenn ein anderes git zuerst im PATH steht:** Unter Windows scheiterte das Hinzufügen
+  von Stimmtraining oder Muttersprachlicher Akzent sofort, wenn das git eines anderen Programms (etwa von devkitPro) vor
+  Git for Windows im `PATH` stand und das Zertifikat von GitHub nicht prüfen konnte. Kann git den Quellcode des Moduls
+  nicht laden, lädt die Einrichtung ihn jetzt als Archiv.
 * **Das Setup führt ein Protokoll:** alles, was das Setup beim Installieren, Aktualisieren oder Verschieben des
   Datenordners ausgibt, wird jetzt in `logs/setup.log` im Datenordner gespeichert (im Einstellungsordner von Mimvox,
   wenn der Datenordner nicht nutzbar ist). Nach einem fehlgeschlagenen Setup oder Modul-Install erscheint die

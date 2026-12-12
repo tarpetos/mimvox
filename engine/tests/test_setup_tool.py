@@ -767,6 +767,20 @@ def test_a_source_an_older_setup_left_half_unpacked_is_fetched_over(source_archi
     assert (dest / ".venv" / "pyvenv.cfg").read_bytes() == b"venv"
 
 
+GIT = shutil.which("git")
+
+
+@pytest.mark.skipif(not GIT, reason="needs git")
+def test_a_source_git_cannot_fetch_comes_as_an_archive(source_archive, monkeypatch, tmp_path):
+    s, dest = source_archive
+    monkeypatch.setattr(setup.shutil, "which", lambda name: GIT if name == "git" else None)
+    s.root.mkdir()
+    s.ensure_repo("Seed-VC", str(tmp_path / "unreachable"), "c0ffee", dest)
+    assert unpacked(dest) == SOURCE
+    assert not (dest / ".git").exists()
+    assert (dest / setup.ARCHIVE_MARKER).read_text(encoding="utf-8") == "c0ffee"
+
+
 @pytest.mark.skipif(not shutil.which("git"), reason="needs git")
 @pytest.mark.parametrize("left", ["init", "files"])
 def test_a_source_checkout_stopped_half_way_is_finished_on_the_next_run(tmp_path, left):

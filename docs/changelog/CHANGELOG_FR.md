@@ -6,6 +6,10 @@
   s'arrêtait pendant la décompression de ses fichiers (Annuler, application fermée, plantage), chaque essai suivant
   échouait en une seconde et l'application n'affichait que « un problème est survenu pendant l'installation ».
   L'installation termine désormais le module par-dessus ce qui restait.
+* **Les modules s'installent même quand un autre git passe en premier dans le PATH :** sous Windows, l'ajout
+  d'Entraînement de voix ou d'Accent natif échouait aussitôt quand le git d'un autre programme (comme celui de
+  devkitPro) passait avant Git for Windows dans le `PATH` et ne pouvait pas vérifier le certificat de GitHub. Quand git
+  ne peut pas récupérer le code source du module, l'installation le télécharge désormais sous forme d'archive.
 * **L'installation garde un journal :** tout ce que l'installation affiche en installant, mettant à jour ou déplaçant le
   dossier de données est désormais écrit dans `logs/setup.log` du dossier de données (dans le dossier de réglages de
   Mimvox si le dossier de données est inutilisable), et une installation ou un module qui échoue affiche un bouton

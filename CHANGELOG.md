@@ -5,6 +5,9 @@
 * **A module that stopped half-way installs on the next try:** when adding Voice training or Native accent stopped while
   its files were being unpacked (Cancel, the app closed, a crash), every later try failed within a second and the app
   showed only "something went wrong while installing it". Setup now finishes the module over what was left.
+* **Modules install with another git first on PATH:** on Windows, adding Voice training or Native accent failed at once
+  when another program's git (such as devkitPro's) came before Git for Windows on `PATH` and could not check GitHub's
+  certificate. Setup now downloads the module's source as an archive when git cannot fetch it.
 * **Setup keeps a log:** everything setup prints while it installs, updates or moves the data folder is now written to
   `logs/setup.log` in the data folder (in Mimvox's settings folder when the data folder cannot be used), and a failed
   setup or module install shows an Open log button, so the reason can be read.

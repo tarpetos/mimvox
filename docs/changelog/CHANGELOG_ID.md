@@ -6,6 +6,10 @@
   Aksen asli berhenti ketika filenya sedang dibongkar (Batal, aplikasi ditutup, aplikasi tertutup mendadak), setiap
   percobaan berikutnya gagal dalam satu detik dan aplikasi hanya menampilkan "terjadi kesalahan saat memasangnya". Kini
   penyiapan menyelesaikan modul di atas apa yang tertinggal.
+* **Modul terpasang meski git lain berada lebih dulu di PATH:** di Windows, menambahkan Pelatihan suara atau Aksen asli
+  langsung gagal saat git milik program lain (seperti milik devkitPro) berada sebelum Git for Windows di `PATH` dan
+  tidak dapat memeriksa sertifikat GitHub. Kini, jika git tidak dapat mengambil kode sumber modul, penyiapan
+  mengunduhnya sebagai arsip.
 * **Setup menyimpan log:** semua yang dicetak setup saat memasang, memperbarui, atau memindahkan folder data kini
   ditulis ke `logs/setup.log` di folder data (di folder pengaturan Mimvox jika folder data tidak bisa dipakai), dan
   setup atau pemasangan modul yang gagal menampilkan tombol Buka log, sehingga penyebabnya bisa dibaca.
