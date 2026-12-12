@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+* **Un módulo que se detuvo a medias se instala en el siguiente intento:** si añadir Entrenamiento de voz o Acento
+  nativo se detenía mientras se desempaquetaban sus archivos (Cancelar, la app cerrada, un cierre inesperado), cada
+  intento posterior fallaba en un segundo y la app solo mostraba «algo salió mal al instalarlo». Ahora la configuración
+  termina el módulo sobre lo que quedó.
 * **La desinstalación borra una carpeta de datos con nombre no inglés o ruta larga:** en Windows, quitar el motor de voz
   y sus modelos, o todo, dejaba intacta la carpeta de datos cuando su ruta tenía letras como las cirílicas
   (`D:\Мої голоси\дані`) o superaba los 260 caracteres, así que decenas de gigabytes seguían en el disco.

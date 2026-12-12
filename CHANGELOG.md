@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+* **A module that stopped half-way installs on the next try:** when adding Voice training or Native accent stopped while
+  its files were being unpacked (Cancel, the app closed, a crash), every later try failed within a second and the app
+  showed only "something went wrong while installing it". Setup now finishes the module over what was left.
 * **Uninstalling removes a data folder with a non-English name or a long path:** on Windows, removing the speech engine
   and its models, or everything, left the data folder untouched when its path had letters such as Cyrillic
   (`D:\Мої голоси\дані`) or was over 260 characters long, so tens of gigabytes stayed on the disk.

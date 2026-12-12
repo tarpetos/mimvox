@@ -714,6 +714,92 @@ def test_llama_build_follows_the_gpu(tmp_path, nvidia):
     )
 
 
+SOURCE = {"app.py": b"app", "configs/base.yml": b"base", "run.sh": b"run"}
+
+
+@pytest.fixture
+def source_archive(tmp_path, monkeypatch):
+    """A module source from a GitHub archive, with no git on the machine."""
+    built = tmp_path / "source.tar.gz"
+    with tarfile.open(built, "w:gz") as tar:
+        for name, data in SOURCE.items():
+            info = tarfile.TarInfo(f"seed-vc-c0ffee/{name}")
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+    monkeypatch.setattr(setup.Setup, "_download", staticmethod(lambda url, target: shutil.copy(built, target)))
+    monkeypatch.setattr(setup.shutil, "which", lambda name: None)
+    s = make(tmp_path / "data")
+    return s, s.runtime / "seed-vc"
+
+
+def unpacked(dest):
+    return {name: (dest / name).read_bytes() for name in SOURCE}
+
+
+def test_a_source_unpack_stopped_half_way_is_finished_on_the_next_run(source_archive, monkeypatch):
+    s, dest = source_archive
+    extract = tarfile.TarFile.extractfile
+    calls = []
+
+    def stopped(self, member):
+        calls.append(member)
+        if len(calls) == 2:
+            raise KeyboardInterrupt
+        return extract(self, member)
+
+    with monkeypatch.context() as held:
+        held.setattr(tarfile.TarFile, "extractfile", stopped)
+        with pytest.raises(KeyboardInterrupt):
+            s.ensure_repo("Seed-VC", setup.SEEDVC_URL, "c0ffee", dest)
+    assert (dest / "app.py").is_file()
+    s.ensure_repo("Seed-VC", setup.SEEDVC_URL, "c0ffee", dest)
+    assert unpacked(dest) == SOURCE
+    assert (dest / setup.ARCHIVE_MARKER).read_text(encoding="utf-8") == "c0ffee"
+
+
+def test_a_source_an_older_setup_left_half_unpacked_is_fetched_over(source_archive):
+    s, dest = source_archive
+    (dest / ".venv").mkdir(parents=True)
+    (dest / ".venv" / "pyvenv.cfg").write_bytes(b"venv")
+    (dest / "app.py").write_bytes(b"ap")
+    s.ensure_repo("Seed-VC", setup.SEEDVC_URL, "c0ffee", dest)
+    assert unpacked(dest) == SOURCE
+    assert (dest / ".venv" / "pyvenv.cfg").read_bytes() == b"venv"
+
+
+@pytest.mark.skipif(not shutil.which("git"), reason="needs git")
+@pytest.mark.parametrize("left", ["init", "files"])
+def test_a_source_checkout_stopped_half_way_is_finished_on_the_next_run(tmp_path, left):
+    """``init``: git was killed after ``git init``, before the remote, holding its locks; ``files``: an older setup
+    unpacked part of an archive there."""
+    upstream = tmp_path / "upstream"
+    upstream.mkdir()
+    author = ["-c", "user.name=t", "-c", "user.email=t@t"]
+    for name, data in SOURCE.items():
+        (upstream / name).parent.mkdir(parents=True, exist_ok=True)
+        (upstream / name).write_bytes(data)
+    for command in (["init", "-q"], ["add", "-A"], [*author, "commit", "-q", "-m", "x"]):
+        subprocess.run(["git", *command], cwd=upstream, check=True)
+    commit = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=upstream, check=True, capture_output=True, text=True
+    ).stdout.strip()
+    s = make(tmp_path / "data")
+    s.root.mkdir()
+    dest = s.runtime / "seed-vc"
+    (dest / ".venv").mkdir(parents=True)
+    (dest / ".venv" / "pyvenv.cfg").write_bytes(b"venv")
+    if left == "init":
+        subprocess.run(["git", "init", "-q", dest], check=True)
+        for lock in ("shallow.lock", "index.lock", "config.lock"):
+            (dest / ".git" / lock).write_bytes(b"")
+    else:
+        (dest / "app.py").write_bytes(b"ap")
+    s.ensure_repo("Seed-VC", str(upstream), commit, dest)
+    assert unpacked(dest) == SOURCE
+    assert (dest / ".venv" / "pyvenv.cfg").read_bytes() == b"venv"
+    assert s.read(s.git("rev-parse", "HEAD"), dest).strip() == commit
+
+
 def test_rmtree_skips_a_missing_path_and_leaves_a_links_target(tmp_path):
     setup._rmtree(tmp_path / "never-made")
     target = tmp_path / "models-on-another-drive"

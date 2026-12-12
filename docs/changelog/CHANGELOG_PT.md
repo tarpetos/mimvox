@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+* **Um módulo que parou no meio se instala na próxima tentativa:** quando adicionar Treinamento de voz ou Sotaque nativo
+  parava enquanto seus arquivos eram descompactados (Cancelar, o app fechado, um travamento), cada nova tentativa
+  falhava em um segundo e o app mostrava apenas "algo deu errado durante a instalação". Agora a configuração termina o
+  módulo por cima do que ficou.
 * **A desinstalação remove uma pasta de dados com nome não inglês ou caminho longo:** no Windows, remover o mecanismo de
   fala e seus modelos, ou tudo, deixava a pasta de dados intacta quando o caminho tinha letras como as cirílicas
   (`D:\Мої голоси\дані`) ou passava de 260 caracteres, e dezenas de gigabytes ficavam no disco.

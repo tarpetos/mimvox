@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+* **Modul yang berhenti di tengah jalan terpasang pada percobaan berikutnya:** saat menambahkan Pelatihan suara atau
+  Aksen asli berhenti ketika filenya sedang dibongkar (Batal, aplikasi ditutup, aplikasi tertutup mendadak), setiap
+  percobaan berikutnya gagal dalam satu detik dan aplikasi hanya menampilkan "terjadi kesalahan saat memasangnya". Kini
+  penyiapan menyelesaikan modul di atas apa yang tertinggal.
 * **Pencopotan menghapus folder data bernama non-Inggris atau berjalur panjang:** di Windows, menghapus mesin suara
   beserta modelnya, atau semuanya, tidak menyentuh folder data jika jalurnya berisi huruf seperti Kiril
   (`D:\Мої голоси\дані`) atau lebih dari 260 karakter, sehingga puluhan gigabita tetap ada di disk.
