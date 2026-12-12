@@ -26,16 +26,18 @@ votre ordinateur : vos enregistrements, vos modèles de voix et la parole géné
   <img src="../../docs/demo.gif" alt="Mimvox : installation, une voix tirée de vos enregistrements ou d'une lecture, entraînement, parole, un livre audio et un doublage avec votre propre voix" width="880">
 </p>
 
-<p align="center">
-  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="Tutoriel Mimvox sur YouTube" width="880"></a><br>
-  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc">▶ Guide complet sur YouTube : installation, voix, entraînement et lecture (7 min)</a>
-</p>
-
 > [!WARNING]
 > **Version précoce : attendez-vous à des bugs.** C'est un projet de loisir en développement actif. Des fonctionnalités
 > peuvent ne pas marcher, mal marcher ou changer d'une version à l'autre, et l'installation peut échouer sur des systèmes
 > où elle n'a pas été essayée. Gardez vos propres copies des enregistrements qui comptent. Les rapports de bugs sont les
 > bienvenus : ouvrez une issue.
+
+## Guide vidéo
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="Tutoriel Mimvox sur YouTube" width="880"></a><br>
+  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc">▶ Guide complet sur YouTube : installation, voix, entraînement et lecture (7 min)</a>
+</p>
 
 ## Soutenir Mimvox
 

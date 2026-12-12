@@ -26,15 +26,17 @@ Mimvox — це настільний застосунок. Ви додаєте �
   <img src="../../docs/demo.gif" alt="Mimvox: встановлення, голос із ваших записів або з читання, навчання, озвучення тексту, аудіокнига й дубляж вашим власним голосом" width="880">
 </p>
 
-<p align="center">
-  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="Посібник Mimvox на YouTube" width="880"></a><br>
-  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc">▶ Повний посібник на YouTube: встановлення, голос, навчання й озвучення (7 хв)</a>
-</p>
-
 > [!WARNING]
 > **Рання версія: можливі помилки.** Це хобі-проєкт в активній розробці. Функції можуть не працювати, працювати
 > погано або змінюватися між версіями, а встановлення може не вдатися на системах, де його не випробовували. Зберігайте
 > власні копії важливих записів. Повідомлення про помилки вітаються: створіть issue.
+
+## Відеопосібник
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="Посібник Mimvox на YouTube" width="880"></a><br>
+  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc">▶ Повний посібник на YouTube: встановлення, голос, навчання й озвучення (7 хв)</a>
+</p>
 
 ## Підтримати Mimvox
 

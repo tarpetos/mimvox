@@ -26,15 +26,17 @@ on your computer: your recordings, your voice models and the generated speech ar
   <img src="docs/demo.gif" alt="Mimvox: setup, a voice from your recordings or a reading, training, speaking, an audiobook and dubbing in your own voice" width="880">
 </p>
 
-<p align="center">
-  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="docs/tutorial.jpg" alt="Mimvox tutorial on YouTube" width="880"></a><br>
-  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc">▶ Full guide on YouTube: setup, a voice, training and speaking (7 min)</a>
-</p>
-
 > [!WARNING]
 > **Early version: expect bugs.** This is a hobby project in active development. Features may not work, may work
 > badly, or may change between versions, and setup may fail on systems it was not tried on. Keep your own copies of
 > recordings that matter. Bug reports are welcome: open an issue.
+
+## Video guide
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="docs/tutorial.jpg" alt="Mimvox tutorial on YouTube" width="880"></a><br>
+  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc">▶ Full guide on YouTube: setup, a voice, training and speaking (7 min)</a>
+</p>
 
 ## Support Mimvox
 

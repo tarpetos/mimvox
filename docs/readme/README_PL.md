@@ -26,15 +26,17 @@ twoim komputerze: twoje nagrania, modele głosu i wygenerowana mowa nigdy nie s�
   <img src="../../docs/demo.gif" alt="Mimvox: instalacja, głos z twoich nagrań lub z czytania, trening, mowa, audiobook i dubbing twoim własnym głosem" width="880">
 </p>
 
-<p align="center">
-  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="Poradnik Mimvox na YouTube" width="880"></a><br>
-  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc">▶ Pełny poradnik na YouTube: instalacja, głos, trening i czytanie (7 min)</a>
-</p>
-
 > [!WARNING]
 > **Wczesna wersja: spodziewaj się błędów.** To hobbystyczny projekt w aktywnym rozwoju. Funkcje mogą nie działać,
 > działać źle albo zmieniać się między wersjami, a instalacja może się nie udać na systemach, na których jej nie
 > wypróbowano. Zachowuj własne kopie ważnych nagrań. Zgłoszenia błędów są mile widziane: otwórz zgłoszenie (issue).
+
+## Poradnik wideo
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="Poradnik Mimvox na YouTube" width="880"></a><br>
+  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc">▶ Pełny poradnik na YouTube: instalacja, głos, trening i czytanie (7 min)</a>
+</p>
 
 ## Wesprzyj Mimvox
 
