@@ -1227,6 +1227,7 @@
   "setup.card_missing_title": "Módulo sin instalar: {name}",
   "setup.last_attempt": "El último intento se detuvo: {reason}.",
   "setup.try_again": "Reintentar",
+  "setup.open_log": "Abrir el registro",
   "setup.install_size": "Instalar · {size} GB",
   "setup.busy_help": "Hay otra instalación en curso; esta podrá empezar cuando termine.",
   "setup.line_off": "{what}: el módulo {name} está desactivado.",

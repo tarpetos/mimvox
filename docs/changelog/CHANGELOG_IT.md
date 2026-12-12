@@ -6,6 +6,10 @@
   nativo si fermava mentre i suoi file venivano estratti (Annulla, app chiusa, arresto improvviso), ogni tentativo
   successivo falliva in un secondo e l'app mostrava solo «qualcosa è andato storto durante l'installazione». Ora la
   configurazione completa il modulo sopra ciò che era rimasto.
+* **L'installazione tiene un registro:** tutto ciò che l'installazione scrive mentre installa, aggiorna o sposta la
+  cartella dati viene ora salvato in `logs/setup.log` nella cartella dati (nella cartella delle impostazioni di Mimvox
+  se la cartella dati non è utilizzabile), e un'installazione o un modulo che fallisce mostra il pulsante Apri il
+  registro, così il motivo si può leggere.
 * **La disinstallazione rimuove una cartella dati con un nome non inglese o un percorso lungo:** su Windows, rimuovere
   il motore vocale e i suoi modelli, o tutto, lasciava intatta la cartella dati quando il suo percorso conteneva lettere
   come quelle cirilliche (`D:\Мої голоси\дані`) o superava i 260 caratteri, così decine di gigabyte restavano sul disco.

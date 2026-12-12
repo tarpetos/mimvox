@@ -1227,6 +1227,7 @@
   "setup.card_missing_title": "{name} yüklü değil",
   "setup.last_attempt": "Son deneme durdu: {reason}.",
   "setup.try_again": "Yeniden dene",
+  "setup.open_log": "Günlüğü aç",
   "setup.install_size": "Yükle · {size} GB",
   "setup.busy_help": "Başka bir kurulum sürüyor; bu, o bitince başlayabilir.",
   "setup.line_off": "{what}: {name} kapalı.",

@@ -1227,6 +1227,7 @@
   "setup.card_missing_title": "{name} इंस्टॉल नहीं है",
   "setup.last_attempt": "पिछली कोशिश रुक गई: {reason}।",
   "setup.try_again": "दोबारा कोशिश करें",
+  "setup.open_log": "लॉग खोलें",
   "setup.install_size": "इंस्टॉल करें · {size} GB",
   "setup.busy_help": "एक और सेटअप चल रहा है; उसके पूरा होने पर यह शुरू हो सकता है।",
   "setup.line_off": "{what}: {name} बंद है।",

@@ -2,6 +2,7 @@
 
 use super::components::{Tone, icon_el, icons, progress_bar, status_dot};
 use super::events;
+use super::setuplog;
 use super::theme::{Palette, ty};
 use crate::i18n::{Said, t, tf};
 use crate::state::AppState;
@@ -78,6 +79,8 @@ pub struct SetupRunState {
     pub missing: Vec<(String, String)>,
     /// Setup's kind of failure when it stopped before its steps.
     pub stopped_kind: Option<String>,
+    /// Where this run's output went: what "Open log" opens.
+    pub log_file: Option<FullPath>,
 }
 
 impl Default for SetupRunState {
@@ -92,6 +95,7 @@ impl Default for SetupRunState {
             left_out: ASKED_FOR.iter().map(|&id| id.to_owned()).collect(),
             missing: Vec::new(),
             stopped_kind: None,
+            log_file: None,
         }
     }
 }
@@ -385,12 +389,19 @@ fn start_with(s: &mut AppState, more: Vec<OsString>, adding: Option<String>, dat
     let data_dir = match handed_dir(data_dir) {
         Ok(dir) => dir,
         Err(refused) => {
+            let log = setuplog::SetupLog::begin(None, &more);
+            setuplog::line(&log, &refused.to_string());
+            setuplog::end(&log, None, None);
+            s.setup.log_file = log.lock().unwrap_or_else(|e| e.into_inner()).path();
             s.setup.log.push_back(refused.to_string());
             s.setup.phase = Phase::Error(Said::new(move || super::onboarding::folder_refused(&refused)));
             return;
         }
     };
     let args = base_args(data_dir.as_deref().unwrap_or(Path::new("")), more);
+    let log_dir = data_dir.clone().unwrap_or_else(super::onboarding::data_dir);
+    let log = setuplog::SetupLog::begin(Some(&log_dir), &args);
+    s.setup.log_file = log.lock().unwrap_or_else(|e| e.into_inner()).path();
     let spawned = command(&args).and_then(|mut c| {
         if let Some(data_dir) = &data_dir {
             if std::env::var_os("UV_CACHE_DIR").is_none() {
@@ -409,6 +420,8 @@ fn start_with(s: &mut AppState, more: Vec<OsString>, adding: Option<String>, dat
     let mut child = match spawned {
         Ok(c) => c,
         Err(e) => {
+            setuplog::line(&log, &e);
+            setuplog::end(&log, None, None);
             s.setup.log.push_back(e);
             s.setup.phase = Phase::Error(Said::key("setup.could_not_start"));
             return;
@@ -425,12 +438,14 @@ fn start_with(s: &mut AppState, more: Vec<OsString>, adding: Option<String>, dat
     let readers: Vec<_> = streams
         .into_iter()
         .map(|stream| {
+            let log = log.clone();
             std::thread::spawn(move || {
                 // Progress bars rewrite a line with \r: only the last piece is kept.
                 for line in BufReader::new(stream).split(b'\n').map_while(Result::ok) {
                     let line = String::from_utf8_lossy(&line).into_owned();
                     let line = line.rsplit('\r').find(|p| !p.trim().is_empty()).unwrap_or("").trim_end().to_owned();
                     if !line.is_empty() {
+                        setuplog::line(&log, &line);
                         events::post(move |s| on_line(s, line));
                     }
                 }
@@ -445,13 +460,8 @@ fn start_with(s: &mut AppState, more: Vec<OsString>, adding: Option<String>, dat
         *RUNNING.lock().unwrap_or_else(|e| e.into_inner()) = None;
         let code = status.as_ref().ok().and_then(|s| s.code());
         // A process killed by a signal has no exit code: say which one (Cancel sends SIGTERM).
-        #[cfg(unix)]
-        let signal = {
-            use std::os::unix::process::ExitStatusExt;
-            status.as_ref().ok().and_then(|s| s.signal())
-        };
-        #[cfg(not(unix))]
-        let signal: Option<i32> = None;
+        let signal = status.as_ref().ok().and_then(setuplog::signal);
+        setuplog::end(&log, code, signal);
         events::post(move |s| on_exit(s, code, signal));
     });
 }
@@ -752,6 +762,14 @@ pub fn panel(s: &AppState, p: Palette) -> El {
     c
 }
 
+/// Opens the file the last run wrote its output to; the failure is told in a toast.
+pub fn open_log(s: &mut AppState) {
+    let Some(file) = s.setup.log_file.clone() else { return };
+    if let Err(e) = super::speak::open_file(&file) {
+        super::shell::toast(s, Tone::Danger, e);
+    }
+}
+
 pub fn toggle_log(s: &mut AppState) {
     s.setup.show_log = !s.setup.show_log;
 }
@@ -1012,6 +1030,18 @@ pub fn install_card(s: &AppState, p: Palette, id: &str, needed_for: &str) -> El 
             let why = plain_reason(kind.as_deref().unwrap_or("other"));
             info =
                 info.child(text(tf("setup.last_attempt", &[("reason", &why)])).font(ty::CAPTION).color(p.bad).wrap());
+            if s.setup.log_file.is_some() && !running(s) {
+                info = info.child(
+                    row().child(
+                        Button::new(t("setup.open_log"))
+                            .ghost()
+                            .small()
+                            .key(format!("install-{id}-log"))
+                            .on_press(open_log)
+                            .build(p),
+                    ),
+                );
+            }
         } else if stopped {
             info = info.child(text(t("setup.stopped")).font(ty::CAPTION).color(p.text_dim).wrap());
         }

@@ -6,6 +6,9 @@
   işlem durduğunda (İptal, uygulamanın kapanması, çökme), sonraki her deneme bir saniye içinde başarısız oluyor ve
   uygulama yalnızca "yüklenirken bir sorun oluştu" gösteriyordu. Kurulum artık modülü kalan dosyaların üzerine
   tamamlıyor.
+* **Kurulum bir günlük tutuyor:** kurulumun yüklerken, güncellerken veya veri klasörünü taşırken yazdığı her şey artık
+  veri klasöründeki `logs/setup.log` dosyasına yazılıyor (veri klasörü kullanılamıyorsa Mimvox'un ayar klasörüne),
+  başarısız bir kurulum ya da modül yüklemesi de nedenin okunabilmesi için Günlüğü aç düğmesini gösteriyor.
 * **Kaldırma, adı İngilizce olmayan veya yolu uzun bir veri klasörünü siliyor:** Windows'ta konuşma motorunu ve
   modellerini ya da her şeyi kaldırmak, yolunda Kiril gibi harfler olan (`D:\Мої голоси\дані`) veya 260 karakterden uzun
   olan veri klasörüne dokunmuyordu; bu yüzden diskte onlarca gigabayt kalıyordu.

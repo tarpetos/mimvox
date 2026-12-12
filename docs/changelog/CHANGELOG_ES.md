@@ -6,6 +6,10 @@
   nativo se detenía mientras se desempaquetaban sus archivos (Cancelar, la app cerrada, un cierre inesperado), cada
   intento posterior fallaba en un segundo y la app solo mostraba «algo salió mal al instalarlo». Ahora la configuración
   termina el módulo sobre lo que quedó.
+* **La instalación guarda un registro:** todo lo que escribe la instalación al instalar, actualizar o mover la carpeta
+  de datos se guarda ahora en `logs/setup.log` dentro de la carpeta de datos (en la carpeta de ajustes de Mimvox si la
+  carpeta de datos no se puede usar), y una instalación o un módulo que falla muestra el botón Abrir el registro, para
+  poder leer el motivo.
 * **La desinstalación borra una carpeta de datos con nombre no inglés o ruta larga:** en Windows, quitar el motor de voz
   y sus modelos, o todo, dejaba intacta la carpeta de datos cuando su ruta tenía letras como las cirílicas
   (`D:\Мої голоси\дані`) o superaba los 260 caracteres, así que decenas de gigabytes seguían en el disco.

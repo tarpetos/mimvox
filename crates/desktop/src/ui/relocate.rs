@@ -158,7 +158,9 @@ fn run(s: &mut AppState) {
         return;
     }
     let Ok(target) = target.plain() else { return };
-    let mut cmd = match super::setuprun::command(&["--move-to".into(), target.into_os_string(), "--yes".into()]) {
+    // Not the data folder: it is what moves.
+    let args: Vec<std::ffi::OsString> = vec!["--move-to".into(), target.into_os_string(), "--yes".into()];
+    let mut cmd = match super::setuprun::command(&args) {
         Ok(c) => c,
         Err(e) => {
             s.relocate.phase = Phase::Failed(super::errors::logged(&t("data.part_missing"), e), true);
@@ -172,9 +174,12 @@ fn run(s: &mut AppState) {
     s.shell.engine = EngineStatus::Starting { since: shell::clock_now(s) };
     s.shell.preparing = None;
 
+    let log = super::setuplog::SetupLog::begin_config(&args);
     let mut child = match cmd.spawn() {
         Ok(c) => c,
         Err(e) => {
+            super::setuplog::line(&log, &format!("Setup could not start: {e}"));
+            super::setuplog::end(&log, None, None);
             fail(s, super::errors::logged(&t("data.no_start"), e));
             return;
         }
@@ -188,23 +193,27 @@ fn run(s: &mut AppState) {
     .into_iter()
     .flatten()
     {
+        let log = log.clone();
         readers.push(std::thread::spawn(move || {
             for line in BufReader::new(stream).split(b'\n').flatten() {
                 // Progress bars rewrite one line with \r: look at the last piece.
                 let line = String::from_utf8_lossy(&line).into_owned();
                 let line = line.rsplit('\r').next().unwrap_or("").trim().to_owned();
                 if !line.is_empty() {
+                    super::setuplog::line(&log, &line);
                     events::post(move |s| on_line(s, line));
                 }
             }
         }));
     }
     std::thread::spawn(move || {
-        let code = child.wait().ok().and_then(|st| st.code());
+        let status = child.wait().ok();
+        let code = status.as_ref().and_then(|st| st.code());
         // Every line is posted before the exit, so the error message sees the last of them.
         for r in readers {
             let _ = r.join();
         }
+        super::setuplog::end(&log, code, status.as_ref().and_then(super::setuplog::signal));
         events::post(move |s| on_exit(s, code));
     });
     s.relocate.phase = Phase::Running { shared: Shared::default() };

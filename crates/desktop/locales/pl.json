@@ -1265,6 +1265,7 @@
   "setup.card_missing_title": "Moduł „{name}” nie jest zainstalowany",
   "setup.last_attempt": "Ostatnia próba została przerwana: {reason}.",
   "setup.try_again": "Ponów",
+  "setup.open_log": "Otwórz dziennik",
   "setup.install_size": "Zainstaluj · {size} GB",
   "setup.busy_help": "Trwa już inna instalacja; tę można uruchomić, gdy się zakończy.",
   "setup.line_off": "{what}: wyłączono {name}.",

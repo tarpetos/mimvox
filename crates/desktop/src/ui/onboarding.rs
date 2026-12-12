@@ -693,6 +693,11 @@ fn engine_card(p: &Palette, s: &AppState) -> El {
             let ok = typed_location_problem(o).is_none();
             buttons = buttons.child(kit::button(p, &label, BtnKind::Primary, ok, run_setup));
         }
+        let failed = matches!(run.phase, super::setuprun::Phase::Error(_) | super::setuprun::Phase::Finished(false));
+        if failed && run.log_file.is_some() {
+            buttons =
+                buttons.child(kit::button(p, &t("setup.open_log"), BtnKind::Glass, true, super::setuprun::open_log));
+        }
         if !run.log.is_empty() {
             let label = if run.show_log { t("onboarding.hide_details") } else { t("onboarding.show_details") };
             buttons = buttons.child(kit::button(p, &label, BtnKind::Glass, true, super::setuprun::toggle_log));

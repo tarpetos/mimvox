@@ -6,6 +6,10 @@
   parava enquanto seus arquivos eram descompactados (Cancelar, o app fechado, um travamento), cada nova tentativa
   falhava em um segundo e o app mostrava apenas "algo deu errado durante a instalação". Agora a configuração termina o
   módulo por cima do que ficou.
+* **A instalação guarda um registro:** tudo o que a instalação escreve ao instalar, atualizar ou mover a pasta de dados
+  agora é gravado em `logs/setup.log` na pasta de dados (na pasta de configurações do Mimvox quando a pasta de dados não
+  pode ser usada), e uma instalação ou um módulo que falha mostra o botão Abrir o registro, para que o motivo possa ser
+  lido.
 * **A desinstalação remove uma pasta de dados com nome não inglês ou caminho longo:** no Windows, remover o mecanismo de
   fala e seus modelos, ou tudo, deixava a pasta de dados intacta quando o caminho tinha letras como as cirílicas
   (`D:\Мої голоси\дані`) ou passava de 260 caracteres, e dezenas de gigabytes ficavam no disco.

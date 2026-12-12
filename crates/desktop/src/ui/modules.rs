@@ -124,6 +124,16 @@ pub fn section(s: &AppState, p: Palette) -> El {
     }
     if setuprun::running(s) || matches!(s.setup.phase, setuprun::Phase::Error(_) | setuprun::Phase::Finished(false)) {
         body = body.child(setuprun::panel(s, p));
+        if let setuprun::Phase::Error(said) = &s.setup.phase {
+            body = body.child(super::voices::kit::notice(&p, Tone::Danger, &said.get()));
+        }
+        if s.setup.log_file.is_some()
+            && matches!(s.setup.phase, setuprun::Phase::Error(_) | setuprun::Phase::Finished(false))
+        {
+            body = body.child(row().child(
+                Button::new(t("setup.open_log")).small().key("modules-open-log").on_press(setuprun::open_log).build(p),
+            ));
+        }
     }
     for c in COMPONENTS.iter().filter(|c| c.id != "speech") {
         body = body.child(module_row(s, p, c));

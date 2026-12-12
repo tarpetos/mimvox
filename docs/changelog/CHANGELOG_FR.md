@@ -6,6 +6,10 @@
   s'arrêtait pendant la décompression de ses fichiers (Annuler, application fermée, plantage), chaque essai suivant
   échouait en une seconde et l'application n'affichait que « un problème est survenu pendant l'installation ».
   L'installation termine désormais le module par-dessus ce qui restait.
+* **L'installation garde un journal :** tout ce que l'installation affiche en installant, mettant à jour ou déplaçant le
+  dossier de données est désormais écrit dans `logs/setup.log` du dossier de données (dans le dossier de réglages de
+  Mimvox si le dossier de données est inutilisable), et une installation ou un module qui échoue affiche un bouton
+  Ouvrir le journal, pour pouvoir lire la raison.
 * **La désinstallation supprime un dossier de données au nom non anglais ou au chemin long :** sous Windows, retirer le
   moteur vocal et ses modèles, ou tout, laissait le dossier de données intact quand son chemin contenait des lettres
   comme le cyrillique (`D:\Мої голоси\дані`) ou dépassait 260 caractères, si bien que des dizaines de gigaoctets

@@ -1189,6 +1189,7 @@
   "setup.card_missing_title": "{name} belum terpasang",
   "setup.last_attempt": "Percobaan terakhir berhenti: {reason}.",
   "setup.try_again": "Coba lagi",
+  "setup.open_log": "Buka log",
   "setup.install_size": "Instal · {size} GB",
   "setup.busy_help": "Penyiapan lain sedang berjalan; yang ini bisa dimulai setelah itu selesai.",
   "setup.line_off": "{what}: {name} dinonaktifkan.",

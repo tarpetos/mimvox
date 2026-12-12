@@ -2449,6 +2449,7 @@ version = "0.10.5"
 dependencies = [
  "anyhow",
  "cargo-packager-updater",
+ "chrono",
  "cpal",
  "dirs 6.0.0",
  "dunce",

@@ -30,6 +30,7 @@ pub mod relocate;
 #[cfg(windows)]
 pub mod seekstrip;
 pub mod settings;
+pub mod setuplog;
 pub mod setuprun;
 pub mod shell;
 pub mod speak;

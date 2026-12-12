@@ -1227,6 +1227,7 @@
   "setup.card_missing_title": "Das Modul „{name}“ ist nicht installiert",
   "setup.last_attempt": "Der letzte Versuch wurde abgebrochen: {reason}.",
   "setup.try_again": "Wiederholen",
+  "setup.open_log": "Protokoll öffnen",
   "setup.install_size": "Installieren · {size} GB",
   "setup.busy_help": "Eine andere Installation läuft; diese kann starten, wenn sie fertig ist.",
   "setup.line_off": "{what}: Das Modul „{name}“ ist ausgeschaltet.",

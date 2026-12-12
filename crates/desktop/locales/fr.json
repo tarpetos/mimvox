@@ -1227,6 +1227,7 @@
   "setup.card_missing_title": "Le module « {name} » n'est pas installé",
   "setup.last_attempt": "La dernière tentative s'est arrêtée : {reason}.",
   "setup.try_again": "Réessayer",
+  "setup.open_log": "Ouvrir le journal",
   "setup.install_size": "Installer · {size} GB",
   "setup.busy_help": "Une autre installation est en cours ; celle-ci pourra démarrer une fois qu'elle sera terminée.",
   "setup.line_off": "{what} : le module « {name} » est désactivé.",
