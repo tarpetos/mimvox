@@ -26,7 +26,7 @@ twoim komputerze: twoje nagrania, modele głosu i wygenerowana mowa nigdy nie s�
   <img src="../../docs/demo.gif" alt="Mimvox: instalacja, głos z twoich nagrań lub z czytania, trening, mowa, audiobook i dubbing twoim własnym głosem" width="880">
 </p>
 
-Całą aplikację w działaniu pokazuje 7-minutowy poradnik: instalacja przy pierwszym uruchomieniu, głos z Twoich nagrań, jego trening i czytanie dowolnego tekstu tym głosem.
+W tym filmie przejdziemy przez całą aplikację: instalację, nagrywanie głosu, trening, mowę, audiobooki, dubbing i tworzenie nowych głosów.
 
 <p align="center">
   <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="Poradnik Mimvox na YouTube" width="880"></a>
