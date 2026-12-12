@@ -1,8 +1,8 @@
+use crate::engine::path::{self, FullPath, PathArgs, Refused};
 use crate::i18n::{Lang, t, tf};
 pub use cargo_packager_updater::semver::Version;
 use cargo_packager_updater::{Config, Update, UpdaterBuilder, WindowsConfig, WindowsUpdateInstallMode, reqwest};
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -40,7 +40,7 @@ pub enum Kind {
 }
 
 pub fn kind() -> Kind {
-    if crate::engine::find_resources().is_some_and(|r| r.join("crates").join("desktop").join("Cargo.toml").is_file()) {
+    if crate::engine::find_resources().is_some_and(|r| r.join("crates/desktop/Cargo.toml").is_file()) {
         return Kind::Never;
     }
     if cfg!(target_os = "linux") {
@@ -52,9 +52,9 @@ pub fn kind() -> Kind {
     Kind::Auto
 }
 
-fn app_bundle() -> Option<PathBuf> {
-    let exe = std::env::current_exe().ok()?.canonicalize().ok()?;
-    exe.ancestors().find(|a| a.extension().is_some_and(|e| e == "app")).map(PathBuf::from)
+fn app_bundle() -> Option<FullPath> {
+    let exe = FullPath::full(std::env::current_exe().ok()?).ok()?.canonicalize().ok()?;
+    std::iter::successors(Some(exe), FullPath::parent).find(|a| a.extension().is_some_and(|e| e == "app"))
 }
 
 pub fn release_page(version: &str) -> String {
@@ -344,16 +344,18 @@ pub fn install_pending() {
         eprintln!("mimvox: the update could not be installed: {e}");
         return;
     }
-    let appimage = std::env::var_os("APPIMAGE").map(PathBuf::from).map(|path| rename_appimage(path, &new_version));
+    let appimage = std::env::var_os("APPIMAGE")
+        .and_then(|path| FullPath::full(path).ok())
+        .map(|path| rename_appimage(path, &new_version));
     #[cfg(target_os = "linux")]
     if let Some(image) = &appimage {
         crate::desktop::follow(image);
     }
     if relaunch {
         let started = if cfg!(target_os = "macos") {
-            app_bundle().map(|app| relaunch_command(&app, true).spawn())
+            app_bundle().map(|app| start_again(&app, true))
         } else {
-            appimage.map(|image| relaunch_command(&image, false).spawn())
+            appimage.map(|image| start_again(&image, false))
         };
         if let Some(Err(e)) = started {
             eprintln!("mimvox: the updated app could not be started: {e}");
@@ -365,28 +367,32 @@ pub fn install_pending() {
 /// hand its launch to this exiting one and quit.
 const RELAUNCH_AFTER: &str = "RUNE_RELAUNCH_AFTER";
 
-fn relaunch_command(target: &Path, bundle: bool) -> Command {
+fn relaunch_command(target: &FullPath, bundle: bool) -> Result<Command, Refused> {
     let after = std::process::id().to_string();
     if bundle {
-        let mut open = Command::new("open");
-        open.arg("-n").arg(target).arg("--env").arg(format!("{RELAUNCH_AFTER}={after}"));
-        open
+        let mut open = path::program("open");
+        open.args(["-n"]).path_arg(target)?.args(["--env".to_owned(), format!("{RELAUNCH_AFTER}={after}")]);
+        Ok(open)
     } else {
-        let mut app = Command::new(target);
+        let mut app = target.command()?;
         app.env(RELAUNCH_AFTER, after);
-        app
+        Ok(app)
     }
 }
 
+fn start_again(target: &FullPath, bundle: bool) -> std::io::Result<std::process::Child> {
+    relaunch_command(target, bundle)?.spawn()
+}
+
 /// A name carrying the old version (as downloaded) changes to the new one; any other name stays.
-fn rename_appimage(path: PathBuf, new_version: &str) -> PathBuf {
+fn rename_appimage(path: FullPath, new_version: &str) -> FullPath {
     let old = format!("_{}_", env!("CARGO_PKG_VERSION"));
     let Some(name) = path.file_name().and_then(|n| n.to_str()).filter(|n| n.contains(&old)) else { return path };
-    let renamed = path.with_file_name(name.replacen(&old, &format!("_{new_version}_"), 1));
+    let Ok(renamed) = path.with_file_name(name.replacen(&old, &format!("_{new_version}_"), 1)) else { return path };
     if renamed.exists() {
         return path; // never overwrite another file
     }
-    match std::fs::rename(&path, &renamed) {
+    match path.rename(&renamed) {
         Ok(()) => renamed,
         Err(e) => {
             eprintln!("mimvox: the updated AppImage keeps its old name ({e})");
@@ -430,14 +436,17 @@ mod tests {
     #[test]
     fn a_relaunched_app_waits_for_this_one_to_exit() {
         let pid = std::process::id().to_string();
-        let image = relaunch_command(Path::new("/opt/Mimvox_0.10.3_x86_64.AppImage"), false);
-        assert_eq!(image.get_program(), "/opt/Mimvox_0.10.3_x86_64.AppImage");
+        let target = FullPath::full(std::env::temp_dir().join("Mimvox_0.10.3_x86_64.AppImage")).unwrap();
+        let image = relaunch_command(&target, false).unwrap();
+        assert_eq!(image.get_program(), target.as_os_str());
         let envs: Vec<_> = image.get_envs().collect();
         assert_eq!(envs, [(std::ffi::OsStr::new(RELAUNCH_AFTER), Some(std::ffi::OsStr::new(&pid)))]);
-        let bundle = relaunch_command(Path::new("/Applications/Mimvox.app"), true);
+        let app = FullPath::full(std::env::temp_dir().join("Mimvox.app")).unwrap();
+        let bundle = relaunch_command(&app, true).unwrap();
         assert_eq!(bundle.get_program(), "open");
         let args: Vec<_> = bundle.get_args().collect();
-        assert_eq!(args, ["-n", "/Applications/Mimvox.app", "--env", &format!("RUNE_RELAUNCH_AFTER={pid}")]);
+        let after = format!("RUNE_RELAUNCH_AFTER={pid}");
+        assert_eq!(args, [std::ffi::OsStr::new("-n"), app.as_os_str(), "--env".as_ref(), after.as_ref()]);
     }
 
     #[test]

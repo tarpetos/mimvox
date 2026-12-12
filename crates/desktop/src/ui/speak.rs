@@ -19,6 +19,8 @@ use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
+use crate::engine::path::{self, FullPath, Refused};
+
 #[derive(Clone, Debug)]
 #[allow(dead_code)]
 pub struct Take {
@@ -598,14 +600,14 @@ fn flush_held(s: &mut AppState, a: &mut Active) {
     }
 }
 
-fn text_path() -> std::path::PathBuf {
-    super::onboarding::data_dir().join("speak-text.txt")
+fn text_path() -> Option<FullPath> {
+    super::onboarding::data_dir_in_use().map(|dir| dir.join("speak-text.txt"))
 }
 
 /// The text survives a restart: read once at start, written in the background when it changes.
 fn keep_text(s: &mut AppState) -> bool {
     let Some(saved) = s.speak.text_saved.as_ref() else {
-        let text = std::fs::read_to_string(text_path()).unwrap_or_default();
+        let text = text_path().and_then(|path| path.read_to_string().ok()).unwrap_or_default();
         let restore = s.speak.text.text.is_empty() && !text.is_empty();
         if restore {
             s.speak.text = TextEdit::new(&text);
@@ -620,15 +622,12 @@ fn keep_text(s: &mut AppState) -> bool {
     let text = s.speak.text.text.clone();
     s.speak.text_saved = Some(text.clone());
     std::thread::spawn(move || {
-        let path = text_path();
+        let Some(path) = text_path() else { return };
         if text.is_empty() {
-            let _ = std::fs::remove_file(&path);
+            let _ = path.remove_file();
             return;
         }
-        let tmp = path.with_extension("txt.tmp");
-        if std::fs::write(&tmp, text).is_ok() {
-            let _ = std::fs::rename(&tmp, &path);
-        }
+        let _ = path.write_whole(text);
     });
     false
 }
@@ -696,43 +695,49 @@ fn spawn(mut cmd: std::process::Command) -> Result<(), String> {
     cmd.spawn().map(|_| ()).map_err(|e| super::errors::logged(&t("speak.open_failed"), e))
 }
 
+fn not_handed(refused: Refused) -> String {
+    super::errors::logged(&t("speak.open_failed"), refused)
+}
+
 pub fn open_file(path: &Path) -> Result<(), String> {
+    let path = FullPath::full(path).map_err(not_handed)?;
     #[cfg(target_os = "windows")]
-    let mut c = std::process::Command::new("explorer");
+    let mut c = path::program("explorer");
     #[cfg(target_os = "macos")]
-    let mut c = std::process::Command::new("open");
+    let mut c = path::program("open");
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
-    let mut c = std::process::Command::new("xdg-open");
+    let mut c = path::program("xdg-open");
     #[cfg(target_os = "windows")]
     {
         use std::os::windows::process::CommandExt;
         // Explorer splits its command line at commas unless the path is in quotes.
-        c.raw_arg(format!("\"{}\"", path.display()));
+        c.raw_arg(format!("\"{}\"", path.plain().map_err(not_handed)?.display()));
     }
     #[cfg(not(target_os = "windows"))]
-    c.arg(path);
+    path::PathArgs::path_arg(&mut c, &path).map_err(not_handed)?;
     spawn(c)
 }
 
 pub fn reveal_file(path: &Path) -> Result<(), String> {
+    let path = FullPath::full(path).map_err(not_handed)?;
     #[cfg(target_os = "windows")]
     {
         use std::os::windows::process::CommandExt;
-        let mut c = std::process::Command::new("explorer");
+        let mut c = path::program("explorer");
         // Quoted by Rust as a whole, "/select,..." is not read as /select (rust-lang/rust#29494).
-        c.raw_arg(format!("/select,\"{}\"", path.display()));
+        c.raw_arg(format!("/select,\"{}\"", path.plain().map_err(not_handed)?.display()));
         spawn(c)
     }
     #[cfg(target_os = "macos")]
     {
-        let mut c = std::process::Command::new("open");
-        c.arg("-R").arg(path);
+        let mut c = path::program("open");
+        path::PathArgs::path_arg(c.args(["-R"]), &path).map_err(not_handed)?;
         spawn(c)
     }
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
     {
-        let mut c = std::process::Command::new("xdg-open");
-        c.arg(path.parent().unwrap_or(path));
+        let mut c = path::program("xdg-open");
+        path::PathArgs::path_arg(&mut c, &path.parent().unwrap_or_else(|| path.clone())).map_err(not_handed)?;
         spawn(c)
     }
 }

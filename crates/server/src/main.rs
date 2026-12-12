@@ -1,5 +1,5 @@
 use std::net::SocketAddr;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -8,6 +8,7 @@ use anyhow::{Context, anyhow};
 use clap::{Parser, Subcommand};
 use mimvox_api::token::{self, TokenSource};
 use mimvox_api::{ApiConfig, EngineExit, Hub};
+use mimvox_engine_client::path::FullPath;
 use mimvox_engine_client::{EngineClient, EngineConfig, SpawnOptions};
 use tokio::sync::mpsc::UnboundedReceiver;
 use tokio_util::sync::CancellationToken;
@@ -71,9 +72,14 @@ fn main() -> ExitCode {
 }
 
 fn run(cli: Cli) -> anyhow::Result<()> {
+    mimvox_engine_client::check_env()?;
     let data_dir = match &cli.data_dir {
-        Some(dir) => std::path::absolute(dir)?,
-        None => mimvox_engine_client::default_data_dir()
+        Some(dir) => {
+            let dir = FullPath::given(dir).with_context(|| format!("--data-dir {}", dir.display()))?;
+            mimvox_engine_client::path::folder(&dir).with_context(|| format!("--data-dir {dir}"))?;
+            dir
+        }
+        None => mimvox_engine_client::default_data_dir()?
             .ok_or_else(|| anyhow!("cannot determine the data directory; pass --data-dir or set MIMVOX_DATA"))?,
     };
     match cli.command {
@@ -85,7 +91,7 @@ fn run(cli: Cli) -> anyhow::Result<()> {
     tokio::runtime::Builder::new_multi_thread().enable_all().build()?.block_on(serve(cli, data_dir))
 }
 
-fn show_token(data_dir: &Path) -> anyhow::Result<()> {
+fn show_token(data_dir: &FullPath) -> anyhow::Result<()> {
     let (token, source) = token::load_or_create(data_dir).context("cannot read or create the token")?;
     println!("{token}");
     match source {
@@ -95,7 +101,7 @@ fn show_token(data_dir: &Path) -> anyhow::Result<()> {
     Ok(())
 }
 
-fn new_token(data_dir: &Path) -> anyhow::Result<()> {
+fn new_token(data_dir: &FullPath) -> anyhow::Result<()> {
     let token = token::rotate(data_dir).context("cannot write the token")?;
     println!("{token}");
     eprintln!("(written to {})", token::token_path(data_dir).display());
@@ -106,7 +112,7 @@ fn new_token(data_dir: &Path) -> anyhow::Result<()> {
 }
 
 /// Off loopback the token must exist beforehand, so it is never made up on a reachable address unseen.
-fn api_token(cli: &Cli, data_dir: &Path) -> anyhow::Result<Option<String>> {
+fn api_token(cli: &Cli, data_dir: &FullPath) -> anyhow::Result<Option<String>> {
     if cli.bind.ip().is_loopback() {
         if !cli.require_token {
             return Ok(None);
@@ -126,7 +132,7 @@ fn spawn_engine(cfg: &EngineConfig, hub: &Hub) -> anyhow::Result<EngineClient> {
     EngineClient::spawn_with(cfg, hub.sink(), SpawnOptions { own_process_group: true })
 }
 
-async fn serve(cli: Cli, data_dir: PathBuf) -> anyhow::Result<()> {
+async fn serve(cli: Cli, data_dir: FullPath) -> anyhow::Result<()> {
     let token = api_token(&cli, &data_dir)?;
     let cfg = EngineConfig::discover_in(Some(data_dir.clone()))?;
     let listener =
@@ -220,6 +226,9 @@ async fn log_engine(hub: Hub) {
                 eprintln!("mimvox-server: engine {version} ready on {device}");
             }
             Ok(ev) if ev.event == "models" => eprintln!("mimvox-server: models {}", ev.data),
+            Ok(ev) if ev.event == "failed" => {
+                eprintln!("mimvox-server: the engine cannot start: {}", ev.data["message"].as_str().unwrap_or("?"));
+            }
             Ok(_) | Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => {}
             Err(tokio::sync::broadcast::error::RecvError::Closed) => return,
         }

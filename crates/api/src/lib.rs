@@ -10,7 +10,6 @@ pub mod token;
 
 use std::convert::Infallible;
 use std::net::SocketAddr;
-use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -23,6 +22,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use futures_util::Stream;
+use mimvox_engine_client::path::FullPath;
 use mimvox_engine_client::protocol::EngineError;
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -39,7 +39,7 @@ const SPEECH_BODY_LIMIT: usize = 1 << 20;
 const HEALTH_TIMEOUT: Duration = Duration::from_secs(10);
 
 pub struct ApiConfig {
-    pub data_dir: PathBuf,
+    pub data_dir: FullPath,
     /// Asked of every request when set; without it only loopback clients that are not web pages get in.
     pub token: Option<String>,
     pub max_upload_bytes: u64,
@@ -98,8 +98,7 @@ struct AppState {
 }
 
 /// `stop` ends the open `/events` streams, so a graceful shutdown does not wait for them.
-pub fn router(hub: Hub, mut cfg: ApiConfig, stop: CancellationToken) -> Router {
-    cfg.data_dir = std::path::absolute(&cfg.data_dir).unwrap_or(cfg.data_dir);
+pub fn router(hub: Hub, cfg: ApiConfig, stop: CancellationToken) -> Router {
     let state = AppState { hub, cfg: Arc::new(cfg), speech: Arc::default(), stop };
     let mut app = Router::new()
         .route("/health", get(health))

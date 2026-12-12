@@ -12,7 +12,7 @@ from typing import Any
 
 import soundfile as sf
 
-from . import config, media, paths, rvcfile
+from . import config, media, pathcheck, paths, rvcfile
 from .i18n import t
 from .registry import Context, EngineError, method
 
@@ -362,7 +362,16 @@ def voices_delete(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     vid = str(params.get("id"))
     with _LOCK:
         read_meta(data, vid)  # not_found if missing
-        shutil.rmtree(data.voice(vid))
+        folder = data.voice(vid)
+        # A file the system holds stops the delete: the voice stays listed, to be deleted again, until the rest is gone.
+        for entry in folder.iterdir():
+            if entry.name == "voice.json":
+                continue
+            if entry.is_dir(follow_symlinks=False):
+                pathcheck.remove_tree(entry)
+            else:
+                entry.unlink()
+        pathcheck.remove_tree(folder)
     try:  # a paused training keeps GBs of features and checkpoints in Applio's log folder
         from .training.resume import discard_logdir
 
@@ -386,10 +395,7 @@ def _existing_file(params: dict[str, Any], key: str, required: bool = False) -> 
         return None
     if not isinstance(value, str):
         raise EngineError("bad_request", f"'{key}' must be a path string")
-    path = Path(value).absolute()
-    if not path.is_file():
-        raise EngineError("not_found", t("voices.file_gone"), f"{key}: file not found: {path}")
-    return path
+    return config.input_file(value, key, t("voices.file_gone"))
 
 
 def _atomic_copy(src: Path, dst: Path) -> None:
@@ -425,13 +431,9 @@ def import_voice(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     ds_dir = params.get("dataset_dir")
     parts: list[tuple[int, Path]] = []
     if ds_dir not in (None, ""):
-        if not isinstance(ds_dir, str) or not Path(ds_dir).is_dir():
-            raise EngineError(
-                "not_found",
-                t("voices.folder_gone"),
-                f"dataset_dir: folder not found: {ds_dir!r}",
-            )
-        for entry in Path(ds_dir).absolute().iterdir():
+        if not isinstance(ds_dir, str):
+            raise EngineError("not_found", t("voices.folder_gone"), f"dataset_dir: not a folder: {ds_dir!r}")
+        for entry in config.input_folder(ds_dir, "dataset_dir", t("voices.folder_gone")).iterdir():
             m = _PART_FILE.match(entry.name)
             if m:
                 parts.append((int(m.group(1)), entry))
@@ -487,7 +489,7 @@ def import_voice(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
                 meta.update(book)
                 _write_json(vdir / "voice.json", meta)
     except BaseException:
-        shutil.rmtree(vdir, ignore_errors=True)
+        pathcheck.remove_tree(vdir, ignore_errors=True)
         raise
     return {"voice": describe(data, vid)}
 

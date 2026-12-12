@@ -1,20 +1,24 @@
 """Move the data directory: ``setup.py --move-to <new dir>``. Standard library only.
 
 The app parses the output: ``[move] 37% 11.4/31.0 GB`` while copying, then ``[move] done`` (exit code 0) or
-``[move] failed: <reason>`` (non-zero); anything else is ``[move] <text>``.
+``[move] failed: <reason>`` (non-zero), after ``[move] undone`` when the data stays in the old folder, which works;
+anything else is ``[move] <text>``.
 """
 
 from __future__ import annotations
 
 import contextlib
+import importlib.util
 import json
 import os
 import re
 import shutil
 import stat
 import subprocess
+import sys
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from types import ModuleType
 from urllib.parse import quote
 
 MARKER = ".mimvox-move.json"
@@ -30,8 +34,24 @@ def out(line: str) -> None:
     print(f"[move] {line}", flush=True)
 
 
+def _pathcheck() -> ModuleType:
+    """The engine's pathcheck.py, under the name setup.py loads it by."""
+    if "mimvox_pathcheck" not in sys.modules:
+        path = Path(__file__).absolute().parents[2] / "engine" / "src" / "mimvox_engine" / "pathcheck.py"
+        spec = importlib.util.spec_from_file_location("mimvox_pathcheck", path)
+        module = importlib.util.module_from_spec(spec)  # type: ignore[arg-type]
+        spec.loader.exec_module(module)  # type: ignore[union-attr]
+        sys.modules["mimvox_pathcheck"] = module
+    return sys.modules["mimvox_pathcheck"]
+
+
+def _long(path: Path) -> Path:
+    """``path`` for this process's own file calls, past 260 units too."""
+    return Path(_pathcheck().long(path))
+
+
 def running_processes(old: Path, windows: bool) -> list[str]:
-    needle = os.path.normcase(str(old)).rstrip("\\/")
+    needle = str(old).rstrip("\\/")
     found: list[str] = []
     me = os.getpid()
     if windows:
@@ -56,7 +76,7 @@ def running_processes(old: Path, windows: bool) -> list[str]:
         for pid, exe, cmd in rows:
             if not pid.strip().isdigit() or int(pid) == me:
                 continue
-            if (exe and os.path.normcase(exe).startswith(needle)) or "mimvox_engine" in cmd:
+            if (exe and Path(exe).is_relative_to(old)) or "mimvox_engine" in cmd:
                 found.append(f"pid {pid.strip()}: {(exe or cmd)[:100]}")
     else:
         for entry in Path("/proc").glob("[0-9]*") if Path("/proc").is_dir() else []:
@@ -67,7 +87,7 @@ def running_processes(old: Path, windows: bool) -> list[str]:
                 cmd = (entry / "cmdline").read_bytes().replace(b"\0", b" ").decode("utf-8", "replace")
             except OSError:
                 continue
-            if exe.startswith(needle) or "mimvox_engine" in cmd:
+            if Path(exe).is_relative_to(old) or "mimvox_engine" in cmd:
                 found.append(f"pid {entry.name}: {(exe or cmd)[:100]}")
         if not Path("/proc").is_dir():  # macOS
             try:
@@ -100,47 +120,57 @@ def _prune_top(root: Path, dirpath: Path, dirs: list[str], files: list[str]) -> 
         files[:] = [f for f in files if f not in NOT_MOVED or not (root / f).is_dir()]
 
 
-def tree_size(root: Path) -> int:
-    total = 0
+def _walk(root: Path) -> Iterator[tuple[Path, list[str], list[str]]]:
+    """``root.walk()`` that lists a junction with the files, as it lists a symlink: Python 3.12 walks into one."""
     for dirpath, dirs, files in root.walk():
         _prune_top(root, dirpath, dirs, files)
+        junctions = [d for d in dirs if (dirpath / d).is_junction()]
+        dirs[:] = [d for d in dirs if d not in junctions]
+        yield dirpath, dirs, files + junctions
+
+
+def tree_size(root: Path) -> int:
+    root = _long(root)
+    total = 0
+    for dirpath, _dirs, files in _walk(root):
         for name in files:
             with contextlib.suppress(OSError):
                 total += (dirpath / name).lstat().st_size
     return total
 
 
-def _inside(child: Path, parent: Path) -> bool:
-    c, p = os.path.normcase(str(child)), os.path.normcase(str(parent))
-    return c == p or c.startswith(p.rstrip("\\/") + os.sep)
-
-
 def _walk_files(root: Path) -> Iterator[tuple[Path, bool | None]]:
     """``(rel, is_symlink)`` of every file and symlink; directories as ``(rel, None)``."""
-    for dirpath, dirs, files in root.walk():
-        _prune_top(root, dirpath, dirs, files)
+    for dirpath, _dirs, files in _walk(root):
         rel_dir = dirpath.relative_to(root)
         yield rel_dir, None
         for name in files:
-            yield rel_dir / name, (dirpath / name).is_symlink()
+            yield rel_dir / name, (dirpath / name).is_symlink() or (dirpath / name).is_junction()
 
 
 def copy_tree(src: Path, dst: Path, old: Path, total: int, progress: Callable[[int], None]) -> None:
     """Files are written as ``name.mimvox-part`` and renamed, so a half copy never looks complete."""
-    dst.mkdir(parents=True, exist_ok=True)
+    long_src, long_dst = _long(src), _long(dst)
+    long_dst.mkdir(parents=True, exist_ok=True)
     done = 0
-    for rel, link in _walk_files(src):
-        s, d = src / rel, dst / rel
+    junctions: list[tuple[str, Path]] = []
+    for rel, link in _walk_files(long_src):
+        s, d = long_src / rel, long_dst / rel
         if link is None:
             d.mkdir(parents=True, exist_ok=True)
             continue
         if link:
-            target = str(s.readlink())
-            if os.path.normcase(target).startswith(os.path.normcase(str(src))):
-                target = str(dst) + target[len(str(src)) :]
-            if d.exists(follow_symlinks=False):
+            target = str(s.readlink()).removeprefix("\\\\?\\")
+            if Path(target).is_relative_to(src):
+                target = str(dst / Path(target).relative_to(src))
+            if d.is_junction():
+                d.rmdir()
+            elif d.exists(follow_symlinks=False):
                 d.unlink()
-            d.symlink_to(target, target_is_directory=s.is_dir())
+            if s.is_junction():
+                junctions.append((target, d))
+            else:
+                d.symlink_to(target, target_is_directory=s.is_dir())
             continue
         size = s.stat().st_size
         if d.is_file() and d.stat().st_size == size:
@@ -158,18 +188,24 @@ def copy_tree(src: Path, dst: Path, old: Path, total: int, progress: Callable[[i
                 progress(done)
         shutil.copystat(s, tmp)
         tmp.replace(d)
+    if junctions:
+        import _winapi
+
+        # A junction can only be made to a folder that is there.
+        for target, d in junctions:
+            _winapi.CreateJunction(target, str(d))
     progress(total)
 
 
 def verify_tree(src: Path, dst: Path) -> None:
     want = {
-        rel.as_posix(): (None if link else (src / rel).stat().st_size)
-        for rel, link in _walk_files(src)
+        rel.as_posix(): (None if link else (_long(src) / rel).stat().st_size)
+        for rel, link in _walk_files(_long(src))
         if link is not None
     }
     have = {
-        rel.as_posix(): (None if link else (dst / rel).stat().st_size)
-        for rel, link in _walk_files(dst)
+        rel.as_posix(): (None if link else (_long(dst) / rel).stat().st_size)
+        for rel, link in _walk_files(_long(dst))
         if link is not None
     }
     have.pop(MARKER, None)
@@ -193,17 +229,20 @@ def remove_tree(path: Path) -> None:
         except OSError:
             pass
 
-    shutil.rmtree(path, onexc=onexc)
+    _pathcheck().remove_tree(path, onexc=onexc)
 
 
-def _forms(old: Path, new: Path) -> list[tuple[bytes, bytes]]:
-    o, n = str(old), str(new)
-    pairs = [
-        (o.replace("\\", "\\\\"), n.replace("\\", "\\\\")),
-        (o, n),
-        (old.as_posix(), new.as_posix()),
-        (quote(old.as_posix(), safe=":/"), quote(new.as_posix(), safe=":/")),
-    ]
+def _forms(olds: list[Path], new: Path) -> list[tuple[bytes, bytes]]:
+    n = str(new)
+    pairs = []
+    for old in sorted(olds, key=lambda o: len(str(o)), reverse=True):
+        o = str(old)
+        pairs += [
+            (o.replace("\\", "\\\\"), n.replace("\\", "\\\\")),
+            (o, n),
+            (old.as_posix(), new.as_posix()),
+            (quote(old.as_posix(), safe=":/"), quote(new.as_posix(), safe=":/")),
+        ]
     seen: set[str] = set()
     result = []
     for a, b in pairs:
@@ -214,8 +253,8 @@ def _forms(old: Path, new: Path) -> list[tuple[bytes, bytes]]:
 
 
 class PathFixer:
-    def __init__(self, old: Path, new: Path, windows: bool) -> None:
-        self.pairs = _forms(old, new)
+    def __init__(self, olds: list[Path], new: Path, windows: bool) -> None:
+        self.pairs = _forms(olds, new)
         flags = re.IGNORECASE if windows else 0
         self.rx = [(re.compile(re.escape(a), flags), b) for a, b in self.pairs]
         self.fixed: list[str] = []
@@ -241,7 +280,13 @@ class PathFixer:
             data.decode("utf-8")
         except UnicodeDecodeError:
             return
-        path.write_bytes(self.replace(data))
+        part = path.with_name(f"{path.name}.mimvox-part")
+        try:
+            part.write_bytes(self.replace(data))
+            shutil.copymode(path, part)
+            part.replace(path)
+        finally:
+            part.unlink(missing_ok=True)
         self.fixed.append(str(path))
 
 
@@ -259,10 +304,11 @@ def _link_target(path: Path) -> str | None:
         return None
 
 
-def fix_link(path: Path, old: Path, new: Path, fixer: PathFixer) -> None:
+def fix_link(path: Path, olds: list[Path], new: Path, fixer: PathFixer) -> None:
     """A link into the old folder dangles once that was renamed (a copy already re-pointed it)."""
     target = _link_target(path)
-    if target is None or not _inside(Path(target), old):
+    old = next((o for o in olds if target is not None and Path(target).is_relative_to(o)), None)
+    if target is None or old is None:
         return
     moved = str(new) + target[len(str(old)) :]
     if path.is_symlink():
@@ -276,16 +322,53 @@ def fix_link(path: Path, old: Path, new: Path, fixer: PathFixer) -> None:
     fixer.fixed.append(str(path))
 
 
+def _venvs(root: Path) -> list[Path]:
+    return sorted(root.glob("runtime/*/.venv")) + sorted(root.glob("runtime/*/venv"))
+
+
+def _venv_home(venv: Path) -> str | None:
+    try:
+        text = (venv / "pyvenv.cfg").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    for line in text.splitlines():
+        key, _, value = line.partition("=")
+        if key.strip() == "home":
+            return value.strip()
+    return None
+
+
+def other_names(root: Path, old: Path) -> list[Path]:
+    """Names of the old folder through a link that the environments hold: the app handed uv the folder as chosen,
+    while setup notes it with every link followed."""
+    held = [_link_target(entry) for entry in root.glob("runtime/python/*")]
+    for venv in _venvs(root):
+        held.append(_venv_home(venv))
+        for sub in ("Scripts", "bin"):
+            held += [_link_target(f) for f in sorted((venv / sub).glob("*"))] if (venv / sub).is_dir() else []
+    found: list[Path] = []
+    for text in filter(None, held):
+        parts = Path(text).parts
+        at = next((i for i in range(len(parts) - 2, 0, -1) if parts[i : i + 2] == ("runtime", "python")), None)
+        if at is None:
+            continue
+        name, rest = Path(*parts[:at]), Path(*parts[at:])
+        if name not in (old, root, *found) and (root / rest).exists(follow_symlinks=False):
+            found.append(name)
+    return found
+
+
 def fix_venv_paths(root: Path, old: Path, windows: bool) -> PathFixer:
-    fixer = PathFixer(old, root, windows)
+    olds = [old, *other_names(root, old)]
+    fixer = PathFixer(olds, root, windows)
     # uv's Pythons (setup.py UV_PYTHON_DIR): absolute links to the patch release each venv's home goes through.
     for entry in sorted(root.glob("runtime/python/*")):
-        fix_link(entry, old, root, fixer)
-    for venv in sorted(root.glob("runtime/*/.venv")) + sorted(root.glob("runtime/*/venv")):
+        fix_link(entry, olds, root, fixer)
+    for venv in _venvs(root):
         fixer.text_file(venv / "pyvenv.cfg")
         for sub in ("Scripts", "bin"):
             for f in sorted((venv / sub).glob("*")) if (venv / sub).is_dir() else []:
-                fix_link(f, old, root, fixer)
+                fix_link(f, olds, root, fixer)
                 if f.is_file() and not f.is_symlink():
                     fixer.text_file(f)
         sites = list(venv.glob("Lib/site-packages")) + list(venv.glob("lib/python*/site-packages"))
@@ -304,13 +387,13 @@ def prepare(old: Path | None, new: Path, windows: bool, force: bool) -> tuple[Pa
     resume = marker.is_file()
     if resume:
         try:
-            old = Path(json.loads(marker.read_text(encoding="utf-8"))["from"])
-        except (OSError, ValueError, KeyError):
+            old = _pathcheck().usable_folder(json.loads(marker.read_text(encoding="utf-8"))["from"])
+        except (OSError, ValueError, KeyError, TypeError):
             raise MoveError(f"{marker} is unreadable; remove the unfinished folder {new} and start again") from None
         out(f"Resuming an interrupted move from {old}")
     if old is None:
         raise MoveError("no current data directory found; pass --data-dir <current dir>")
-    if _inside(new, old) or _inside(old, new):
+    if _pathcheck().within(new, old) or _pathcheck().within(old, new):
         raise MoveError("the new folder must not be inside the old one (or the other way round)")
     if not resume:
         if not (old / "runtime").is_dir() and not (old / "runtime.toml").is_file():
@@ -331,11 +414,19 @@ def prepare(old: Path | None, new: Path, windows: bool, force: bool) -> tuple[Pa
     return old, resume, same
 
 
+def _copied_nothing(new: Path) -> bool:
+    return all(
+        link is None or rel.as_posix() == MARKER or rel.name.endswith(".mimvox-part")
+        for rel, link in _walk_files(_long(new))
+    )
+
+
 def move_files(old: Path, new: Path, resume: bool, same_volume: bool, force: bool) -> None:
     if not old.exists():
         if not (new / MARKER).is_file():
             raise MoveError(f"{old} does not exist")
         return  # renamed earlier; only the fix-up is left
+    made = not new.exists()
     marker_data = json.dumps({"from": str(old), "to": str(new)})
     if same_volume and not resume:
         (old / MARKER).write_text(marker_data, encoding="utf-8")
@@ -367,7 +458,16 @@ def move_files(old: Path, new: Path, resume: bool, same_volume: bool, force: boo
             out(f"{pct}% {done / GB:.1f}/{total / GB:.1f} GB")
 
     out(f"Copying {total / GB:.1f} GB from {old} to {new}")
-    copy_tree(old, new, old, total, progress)
+    try:
+        copy_tree(old, new, old, total, progress)
+    except OSError:
+        if _copied_nothing(new):
+            for child in [new] if made else list(new.iterdir()):
+                if child.is_dir():
+                    remove_tree(child)
+                else:
+                    child.unlink()
+        raise
     out("Verifying the copy")
     verify_tree(old, new)
     out("Copy verified")

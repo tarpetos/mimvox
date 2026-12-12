@@ -227,7 +227,7 @@ def op_synth(req):
     if peak > 0.99:
         audio = audio * (0.99 / peak)
     Path(out).absolute().parent.mkdir(parents=True, exist_ok=True)
-    sf.write(out, audio, SR, subtype="PCM_16")
+    kit.write_audio(sf, out, audio, SR, subtype="PCM_16")
     return {
         "out": out,
         "sr": SR,

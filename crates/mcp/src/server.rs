@@ -1,12 +1,12 @@
 //! The MCP tools and resources.
 
-use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64;
 use futures_util::StreamExt;
+use mimvox_engine_client::path::{self, FullPath};
 use rmcp::handler::server::router::tool::ToolRouter;
 use rmcp::handler::server::wrapper::Parameters;
 use rmcp::model::{
@@ -2120,10 +2120,13 @@ impl Mimvox {
         if name.is_empty() {
             return Err(ApiError::new("bad_request", "path names no file"));
         }
-        let dest = match args.dest.map(PathBuf::from) {
-            Some(d) if d.is_dir() => d.join(name),
+        let refused = |refused: path::Refused| ApiError::new("bad_request", refused.to_string());
+        let dest = match args.dest.map(FullPath::given).transpose().map_err(refused)? {
+            Some(d) if d.is_dir() => d.child(name).map_err(refused)?,
             Some(d) => d,
-            None => dirs::download_dir().unwrap_or_else(std::env::temp_dir).join(name),
+            None => FullPath::full(dirs::download_dir().unwrap_or_else(std::env::temp_dir))
+                .and_then(|d| d.child(name))
+                .map_err(refused)?,
         };
         if dest.exists() && !args.overwrite.unwrap_or(false) {
             return Err(ApiError::new(
@@ -2137,11 +2140,12 @@ impl Mimvox {
     }
 
     async fn upload_inner(&self, args: UploadArgs) -> Result<Value, ApiError> {
-        let local = Path::new(&args.local_path);
+        let local =
+            FullPath::given(&args.local_path).map_err(|refused| ApiError::new("bad_request", refused.to_string()))?;
         if !local.is_file() {
-            return Err(ApiError::new("not_found", format!("no file {}", local.display())));
+            return Err(ApiError::new("not_found", format!("no file {local}")));
         }
-        self.api.upload(local).await
+        self.api.upload(&local).await
     }
 
     async fn resources(&self) -> Result<Vec<Resource>, ApiError> {
@@ -2182,10 +2186,11 @@ enum Fetched {
     TooLarge(Option<u64>),
 }
 
-async fn write_stream(res: reqwest::Response, dest: &Path) -> Result<u64, ApiError> {
-    let io = |e: std::io::Error| ApiError::new("io_error", format!("{}: {e}", dest.display()));
+async fn write_stream(res: reqwest::Response, dest: &FullPath) -> Result<u64, ApiError> {
+    let io = |e: std::io::Error| ApiError::new("io_error", format!("{dest}: {e}"));
     let part = dest.with_file_name(format!("{}.part", dest.file_name().unwrap_or_default().to_string_lossy()));
-    let mut file = tokio::fs::File::create(&part).await.map_err(io)?;
+    let part = part.map_err(|refused| io(refused.into()))?;
+    let mut file = tokio::fs::File::from_std(part.create().map_err(io)?);
     let mut size = 0u64;
     let mut stream = res.bytes_stream();
     while let Some(chunk) = stream.next().await {
@@ -2193,7 +2198,7 @@ async fn write_stream(res: reqwest::Response, dest: &Path) -> Result<u64, ApiErr
             Ok(c) => c,
             Err(e) => {
                 drop(file);
-                let _ = tokio::fs::remove_file(&part).await;
+                let _ = part.remove_file();
                 return Err(ApiError::new("http_error", format!("download interrupted: {e}")));
             }
         };
@@ -2202,7 +2207,7 @@ async fn write_stream(res: reqwest::Response, dest: &Path) -> Result<u64, ApiErr
     }
     file.sync_all().await.map_err(io)?;
     drop(file);
-    tokio::fs::rename(&part, dest).await.map_err(io)?;
+    part.rename(dest).map_err(io)?;
     Ok(size)
 }
 

@@ -1,24 +1,21 @@
 //! ffmpeg found as the engine finds it, for the app's own small jobs: photo previews and video frames.
 
 use std::hash::{Hash, Hasher};
-use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::OnceLock;
 
-const EXE: &str = if cfg!(windows) { "ffmpeg.exe" } else { "ffmpeg" };
+use crate::engine::FFMPEG as EXE;
+use crate::engine::path::{FullPath, PathArgs, Refused};
 
-pub fn path() -> Option<PathBuf> {
-    static FOUND: OnceLock<Option<PathBuf>> = OnceLock::new();
+pub fn path() -> Option<FullPath> {
+    static FOUND: OnceLock<Option<FullPath>> = OnceLock::new();
     FOUND.get_or_init(find).clone()
 }
 
-fn find() -> Option<PathBuf> {
-    if let Some(given) = std::env::var_os("MIMVOX_FFMPEG").map(PathBuf::from) {
-        let folder = if given.is_dir() { given } else { given.parent()?.to_path_buf() };
-        let exe = folder.join(EXE);
-        if exe.is_file() {
-            return Some(exe);
-        }
+fn find() -> Option<FullPath> {
+    if let Some(given) = crate::engine::env_path("MIMVOX_FFMPEG") {
+        let folder = if given.is_dir() { given } else { given.parent()? };
+        return Some(folder.join(EXE)).filter(|exe| exe.is_file());
     }
     let runtime = super::onboarding::data_dir().join("runtime");
     if let Some(exe) =
@@ -27,12 +24,12 @@ fn find() -> Option<PathBuf> {
         return Some(exe);
     }
     let dirs = std::env::var_os("PATH")?;
-    std::env::split_paths(&dirs).map(|d| d.join(EXE)).find(|e| e.is_file())
+    std::env::split_paths(&dirs).filter_map(|d| FullPath::full(d).ok()).map(|d| d.join(EXE)).find(|e| e.is_file())
 }
 
 /// Quiet, without a console window on Windows.
 pub fn command() -> Option<Command> {
-    let mut cmd = Command::new(path()?);
+    let mut cmd = path()?.command().map_err(logged).ok()?;
     cmd.stdin(Stdio::null()).stderr(Stdio::null());
     #[cfg(windows)]
     {
@@ -42,23 +39,32 @@ pub fn command() -> Option<Command> {
     Some(cmd)
 }
 
+/// A path ffmpeg would read as another file is left out, with why in the log.
+pub fn logged(refused: Refused) {
+    eprintln!("mimvox: {refused}");
+}
+
 /// Blocking: a 192x108 preview of a picture, kept in the cache folder by path, size and time of change.
-pub fn thumbnail(src: &Path) -> Option<PathBuf> {
-    let meta = std::fs::metadata(src).ok()?;
+pub fn thumbnail(src: &FullPath) -> Option<FullPath> {
+    let meta = src.metadata().ok()?;
     let mut h = std::collections::hash_map::DefaultHasher::new();
     (src, meta.len(), meta.modified().ok()).hash(&mut h);
-    let dir = super::onboarding::data_dir().join("cache").join("thumbs");
-    let dst = dir.join(format!("{:016x}.png", h.finish()));
+    let dir = super::onboarding::data_dir_in_use()?.join("cache/thumbs");
+    let dst = dir.child(format!("{:016x}.png", h.finish())).ok()?;
     if dst.is_file() {
         return Some(dst);
     }
-    std::fs::create_dir_all(&dir).ok()?;
+    dir.create_dir_all().ok()?;
     let fit = "scale=192:108:force_original_aspect_ratio=increase,crop=192:108";
     let ok = command()?
         .args(["-v", "error", "-y", "-f", "image2", "-pattern_type", "none", "-i"])
-        .arg(src)
+        .path_arg(src)
+        .map_err(logged)
+        .ok()?
         .args(["-frames:v", "1", "-update", "1", "-vf", fit])
-        .arg(&dst)
+        .path_arg(&dst)
+        .map_err(logged)
+        .ok()?
         .stdout(Stdio::null())
         .status()
         .ok()?

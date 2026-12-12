@@ -1,4 +1,6 @@
 import base64
+import errno
+import os
 import zipfile
 from pathlib import Path
 
@@ -154,3 +156,38 @@ def odt(path, blocks, meta=None):
 def text_file(path, text, encoding="utf-8"):
     Path(path).write_bytes(text.encode(encoding))
     return str(path)
+
+
+class FullDisk:
+    """A file being written that runs out of disk after ``room`` bytes."""
+
+    def __init__(self, handle, room):
+        self.handle, self.room = handle, room
+
+    def write(self, chunk):
+        if len(chunk) > self.room:
+            self.handle.write(chunk[: self.room])
+            self.room = 0
+            raise OSError(errno.ENOSPC, os.strerror(errno.ENOSPC))
+        self.room -= len(chunk)
+        return self.handle.write(chunk)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.handle.close()
+
+    def __getattr__(self, name):
+        return getattr(self.handle, name)
+
+
+def disk_fills(monkeypatch, marker, room=8):
+    """Every file opened for writing whose name holds ``marker`` runs out of disk after ``room`` bytes."""
+    real = Path.open
+
+    def opened(self, mode="r", *args, **kwargs):
+        handle = real(self, mode, *args, **kwargs)
+        return FullDisk(handle, room) if "w" in mode and marker in self.name else handle
+
+    monkeypatch.setattr(Path, "open", opened)

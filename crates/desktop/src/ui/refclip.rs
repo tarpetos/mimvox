@@ -1,5 +1,6 @@
 //! "Reference clip" section of the active voice card (Voices screen).
 
+use crate::engine::path::FullPath;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
@@ -271,11 +272,11 @@ fn cancel_adding(s: &mut AppState) {
     }
 }
 
-fn adding_tmp(s: &AppState, code: &str) -> PathBuf {
+fn adding_tmp(s: &AppState, code: &str) -> FullPath {
     let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis());
     let dir = s.shell.data_dir.join("tmp");
-    let _ = std::fs::create_dir_all(&dir);
-    dir.join(format!("reference-{code}-{stamp}.wav"))
+    let _ = dir.create_dir_all();
+    dir.child(format!("reference-{code}-{stamp}.wav")).unwrap_or_else(|_| dir.join("reference.wav"))
 }
 
 fn toggle_capture(s: &mut AppState) {
@@ -363,8 +364,8 @@ fn import_take(s: &mut AppState) {
             if let Some(a) = s.voices.refclip.adding.as_mut() {
                 a.importing = false;
             }
-            if let Some(path) = choice {
-                check_take(s, path);
+            if let Some(path) = choice.and_then(|path| shell::openable(s, vec![path]).pop()) {
+                check_take(s, path.to_path_buf());
             }
         });
     });
@@ -418,7 +419,8 @@ fn on_capture(s: &mut AppState, seq: u64, ev: CaptureEvent) -> bool {
 }
 
 fn ref_path(s: &AppState, id: &str, code: &str) -> PathBuf {
-    s.shell.data_dir.join("voices").join(id).join(format!("reference_{code}.wav"))
+    let voice = s.shell.data_dir.join("voices").child(id);
+    voice.and_then(|v| v.child(format!("reference_{code}.wav"))).map(|p| p.to_path_buf()).unwrap_or_default()
 }
 
 fn friendly(e: &crate::engine::protocol::EngineError) -> String {

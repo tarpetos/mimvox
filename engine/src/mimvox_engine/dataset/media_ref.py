@@ -6,7 +6,6 @@ import asyncio
 import contextlib
 import logging
 import math
-import shutil
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -15,7 +14,7 @@ from typing import Any
 import numpy as np
 import soundfile as sf
 
-from .. import aio, components, config, media, reflang, speech
+from .. import aio, components, config, media, pathcheck, reflang, speech
 from ..i18n import t, tn
 from ..registry import Context, EngineError, failure, method
 from . import pace, quality, store
@@ -96,8 +95,10 @@ def _cut_at_pause(y: np.ndarray, sr: int, m: dict[str, Any], limit_s: float) -> 
 
 def _decode(path: Path, room_s: float) -> dict[str, Any]:
     """IO thread. Returns ``{"y", "truncated", "snr_db"}``; raises ``_Skip``."""
-    if not path.is_file():
-        raise _Skip(t("media_ref.skip.not_found"))
+    try:
+        config.input_file(path, "paths", t("media_ref.skip.not_found"))
+    except EngineError as exc:
+        raise _Skip(exc.message.rstrip(".")) from None
     limit = room_s + DECODE_SLACK_S
     try:
         y, sr = media.read_audio(path, sr=SR, max_s=limit)
@@ -249,7 +250,7 @@ class _Separator:
         return vocals
 
     def close(self) -> None:
-        shutil.rmtree(self.workdir, ignore_errors=True)
+        pathcheck.remove_tree(self.workdir, ignore_errors=True)
 
 
 def _music_reason(code: str | None) -> str | None:

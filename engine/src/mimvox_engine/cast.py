@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from . import aio, components, memguard, narration, workerproc
+from . import aio, components, memguard, narration, pathcheck, workerproc
 from .i18n import t
 from .registry import EngineError
 
@@ -212,7 +212,12 @@ def _library_dirs() -> list[str]:
 def _env() -> dict[str, str]:
     env = dict(os.environ)
     key = "PATH" if sys.platform == "win32" else "DYLD_LIBRARY_PATH" if sys.platform == "darwin" else "LD_LIBRARY_PATH"
-    env[key] = os.pathsep.join([*_library_dirs(), *([env[key]] if env.get(key) else [])])
+    try:
+        env[key] = pathcheck.env_list(_library_dirs(), env.get(key))
+    except pathcheck.Refused as refused:
+        raise EngineError(
+            "not_ready", pathcheck.said(refused.key, t), f"{key}: {refused}", reason=refused.key
+        ) from None
     return env
 
 

@@ -463,7 +463,7 @@ def _save(out, audio, t0, text):
         torch.cuda.empty_cache()  # the RVC worker shares the card
     sr = int(_state["model"].sampling_rate)
     Path(out).absolute().parent.mkdir(parents=True, exist_ok=True)
-    sf.write(out, np.clip(audio, -1.0, 1.0), sr, subtype="PCM_16")
+    kit.write_audio(sf, out, np.clip(audio, -1.0, 1.0), sr, subtype="PCM_16")
     return {"out": out, "sr": sr, "duration_s": round(len(audio) / sr, 3), "gen_s": round(gen_s, 3), "text": text}
 
 

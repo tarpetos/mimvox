@@ -5,12 +5,15 @@ uses the standard library only. Protocol: one JSON object per line each way; ``c
 import asyncio
 import concurrent.futures
 import contextlib
+import errno
 import json
 import os
 import re
+import shutil
 import sys
 import threading
 import traceback
+from pathlib import Path
 
 
 class Cancelled(Exception):
@@ -25,6 +28,31 @@ class OpError(Exception):
         self.code = code
         self.permanent = permanent
         self.reason = reason
+
+
+def write_audio(sf, path, data, sr, **kw):
+    """``sf.write`` of ``soundfile`` that leaves no file at ``path`` when it fails. libsndfile names no cause: a write
+    that failed where the disk has less room than the audio takes ran out of space."""
+    try:
+        sf.write(path, data, sr, **kw)
+    except Exception as exc:
+        path = Path(path)
+        with contextlib.suppress(OSError):
+            path.unlink(missing_ok=True)
+        if shutil.disk_usage(path.absolute().parent).free < getattr(data, "nbytes", 0):
+            raise OSError(errno.ENOSPC, os.strerror(errno.ENOSPC), str(path)) from exc
+        raise
+
+
+def no_room(exc):
+    """A full disk anywhere in the chain of causes."""
+    seen = set()
+    while exc is not None and id(exc) not in seen:
+        seen.add(id(exc))
+        if isinstance(exc, OSError) and exc.errno == errno.ENOSPC:
+            return True
+        exc = exc.__cause__ or exc.__context__
+    return False
 
 
 # On Windows the NVIDIA "CUDA sysmem fallback" (default since driver 536.40) moves an allocation that does not fit
@@ -352,6 +380,9 @@ class Worker:
                 self.send({"id": rid, "ok": False, "code": "no_vram", "error": said, "reason": reason})
                 return
             self.log(f"op {req.get('op')} failed: {traceback.format_exc()}")
+            if no_room(exc):
+                self.send({"id": rid, "ok": False, "code": "disk_full", "error": str(exc), "reason": "disk_full"})
+                return
             self.send({"id": rid, "ok": False, "code": "internal", "error": f"{type(exc).__name__}: {exc}"})
         finally:
             gpu_release_cache()

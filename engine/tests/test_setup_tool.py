@@ -4,6 +4,7 @@ import io
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tarfile
 import time
@@ -15,6 +16,7 @@ from urllib.parse import urlparse
 from urllib.request import url2pathname
 
 import pytest
+from factories import disk_fills
 
 TOOLS = Path(__file__).resolve().parents[2] / "tools" / "setup"
 TORCH_CPU = '{"torch": "2.11.0+cpu", "cuda": false, "mps": false, "name": "", "hip": false}'
@@ -155,6 +157,7 @@ class FakeUv:
             venv_python.write_bytes(b"")
             version = argv[argv.index("--python") + 1]
             home = self.s.python_dir / f"cpython-{version}-linux-x86_64-gnu" / "bin"
+            home.mkdir(parents=True, exist_ok=True)
             (venv / "pyvenv.cfg").write_text(f"home = {home}\nversion_info = {version}.0\n", encoding="utf-8")
         return 0
 
@@ -226,6 +229,7 @@ def test_a_venv_from_outside_the_runtime_is_made_again_with_its_packages(tmp_pat
 def on_older_python(s, version="3.11"):
     """The engine venv as an earlier version of setup made it: in <runtime>/python, on an older Python."""
     home = s.python_dir / f"cpython-{version}-linux-x86_64-gnu" / "bin"
+    home.mkdir(parents=True, exist_ok=True)
     (s.engine_venv / "pyvenv.cfg").write_text(f"home = {home}\nversion_info = {version}.15\n", encoding="utf-8")
     (s.engine_venv / ".mimvox-setup-ok").write_text("torch==2.8.0 torchaudio==2.8.0 cpu linux", encoding="utf-8")
     (s.engine_venv / "old-file").write_bytes(b"")
@@ -248,6 +252,38 @@ def test_a_quoted_data_folder_is_taken_without_its_quotes(tmp_path, monkeypatch)
     monkeypatch.delenv("MIMVOX_DATA", raising=False)
     args = setup.parse_args(["--data-dir", f'"{tmp_path / "data"}"', "--yes"])
     assert setup.choose_data_dir(args, "linux") == (tmp_path / "data").resolve()
+
+
+def test_a_data_folder_the_system_cannot_make_stops_setup(tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("MIMVOX_DATA", raising=False)
+    monkeypatch.setattr(setup, "location_file", lambda plat: tmp_path / "config" / "location.toml")
+    (tmp_path / "file").write_bytes(b"")
+    inside = str(tmp_path / "file" / "data")
+    with pytest.raises(setup.SetupError) as stopped:
+        setup.choose_data_dir(setup.parse_args(["--data-dir", inside, "--yes"]), "linux")
+    assert stopped.value.kind == "path"
+    assert setup.main(["--data-dir", inside, "--yes"]) == 1
+    assert setup.main(["--data-dir", str(tmp_path / "old"), "--move-to", inside]) == 1
+    out = capsys.readouterr().out
+    assert "Failed: " in out
+    assert "failed: " in out
+    assert "Traceback" not in out
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["file"]
+
+
+def test_a_location_file_that_names_no_folder_stops_setup(tmp_path, monkeypatch):
+    monkeypatch.delenv("MIMVOX_DATA", raising=False)
+    pointer = tmp_path / "location.toml"
+    monkeypatch.setattr(setup, "location_file", lambda plat: pointer)
+    monkeypatch.setattr(setup, "default_data_dir", lambda plat: tmp_path / "default")
+    args = setup.parse_args(["--quick-check"])
+    assert setup.choose_data_dir(args, "linux") == (tmp_path / "default").resolve()
+    for text in ("data_dir = [", 'other = "x"', 'data_dir = ""'):
+        pointer.write_text(text, encoding="utf-8")
+        with pytest.raises(setup.SetupError):
+            setup.choose_data_dir(args, "linux")
+    pointer.write_text(f"data_dir = {setup.toml_str(tmp_path / 'chosen')}", encoding="utf-8")
+    assert setup.choose_data_dir(args, "linux") == (tmp_path / "chosen").resolve()
 
 
 def test_the_windows_verbatim_prefix_comes_off_every_form():
@@ -824,6 +860,7 @@ def test_a_full_disk_is_told_whatever_failed():
 
 
 def test_too_little_space_before_the_steps_tells_the_app_why(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(setup, "location_file", lambda plat: tmp_path / "config" / "location.toml")
     monkeypatch.setattr(setup, "GUI", True)
     s = make(tmp_path / "data")
     s.gpu = setup.Gpu("cuda", "GeForce RTX 4070", 12.0, "nvidia")  # runs every part: these tests are about failures
@@ -869,3 +906,424 @@ def test_macos_13_installs_everything_but_the_noise_removal_model(run_steps, cap
     monkeypatch.setattr(setup, "onnx_runs", lambda: False)
     assert run("omnivoice", {"denoise_model"}) == 0
     assert "missing" not in done_event(capsys.readouterr().out)
+
+
+def test_a_data_folder_with_the_list_separator_stops_setup(tmp_path, monkeypatch):
+    monkeypatch.delenv("MIMVOX_DATA", raising=False)
+    inside = str(tmp_path / f"a{os.pathsep}b")
+    with pytest.raises(setup.SetupError) as stopped:
+        setup.choose_data_dir(setup.parse_args(["--data-dir", inside, "--yes"]), "linux")
+    assert stopped.value.kind == "path"
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_an_installed_data_folder_with_the_list_separator_keeps_working(tmp_path, monkeypatch):
+    monkeypatch.delenv("MIMVOX_DATA", raising=False)
+    inside = tmp_path / f"a{os.pathsep}b"
+    inside.mkdir()
+    (inside / "runtime.toml").write_text("", encoding="utf-8")
+    for extra in (["--quick-check"], ["--yes"]):
+        chosen = setup.choose_data_dir(setup.parse_args(["--data-dir", str(inside), *extra]), "linux")
+        assert chosen == inside
+
+
+def test_a_move_to_a_folder_with_the_list_separator_is_refused(tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("MIMVOX_DATA", raising=False)
+    monkeypatch.setattr(setup, "location_file", lambda plat: tmp_path / "config" / "location.toml")
+    old = tmp_path / "old"
+    (old / "runtime").mkdir(parents=True)
+    new = tmp_path / f"a{os.pathsep}b"
+    assert setup.main(["--data-dir", str(old), "--move-to", str(new)]) == 1
+    assert "failed" in capsys.readouterr().out
+    assert not new.exists()
+
+
+def test_a_path_a_check_refuses_stops_setup_with_one_line(tmp_path, monkeypatch, capsys):
+    check = setup._pathcheck()
+    monkeypatch.setattr(setup, "location_file", lambda plat: tmp_path / "config" / "location.toml")
+
+    def refused(args):
+        raise check.Refused(check.DENIED, tmp_path / "given.wav", "EACCES")
+
+    monkeypatch.setattr(setup, "run_setup", refused)
+    assert setup.main(["--data-dir", str(tmp_path / "data"), "--yes"]) == 1
+    out, err = capsys.readouterr()
+    assert out == f"[setup] Failed: {tmp_path / 'given.wav'}: {check.said(check.DENIED, setup.t)}\n"
+    assert "EACCES" in err
+    assert "Traceback" not in out + err
+
+
+def test_a_data_folder_with_a_space_at_an_end_or_without_its_full_path_is_refused(tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("MIMVOX_DATA", raising=False)
+    monkeypatch.setattr(setup, "GUI", False)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(setup, "location_file", lambda plat: tmp_path / "config" / "location.toml")
+    typed = tmp_path / "typed data"
+    for given in (f"{typed} ", f" {typed}", "rel data"):
+        with pytest.raises(setup.SetupError) as stopped:
+            setup.choose_data_dir(setup.parse_args(["--data-dir", given, "--yes"]), "linux")
+        assert stopped.value.kind == "path"
+        assert setup.main(["--gui", "--data-dir", given]) == 1
+        assert events(capsys.readouterr().out)[-1] == {"event": "stopped", "kind": "path"}
+    assert setup.main(["--data-dir", str(typed), "--move-to", "rel data", "--yes"]) == 1
+    assert "failed: " in capsys.readouterr().out
+    answers = iter([f"{typed} ", "rel data", str(typed)])
+    monkeypatch.setattr("builtins.input", lambda prompt: next(answers))
+    assert setup.ask_data_dir("linux", tmp_path / "default") == setup.real(typed)
+    assert sorted(p.name for p in tmp_path.iterdir()) == []
+
+
+@pytest.mark.skipif(sys.platform == "win32" or os.geteuid() == 0, reason="POSIX permissions, not root")
+def test_a_data_folder_setup_cannot_write_in_stops_it_with_one_line(tmp_path, monkeypatch, capsys):
+    folder = tmp_path / "data"
+    folder.mkdir()
+    s = make(folder)
+    monkeypatch.setattr(setup, "GUI", True)
+    monkeypatch.setattr(setup, "build_setup", lambda args: s)
+    for name in ("detect", "resolve_components", "confirm"):
+        monkeypatch.setattr(setup.Setup, name, lambda self, *args: None)
+    folder.chmod(0o555)
+    try:
+        assert setup.run_setup(setup.parse_args(["--gui", "--data-dir", str(folder)])) == 1
+    finally:
+        folder.chmod(0o755)
+    out = capsys.readouterr().out
+    assert f"[setup] Failed: {folder}: {setup.t('path.denied')}" in out
+    assert events(out)[-1] == {"event": "stopped", "kind": "path"}
+    assert "Traceback" not in out
+    assert list(folder.iterdir()) == []
+
+
+def test_a_folder_goes_first_on_path_and_the_rest_stays(tmp_path, monkeypatch):
+    monkeypatch.setenv("PATH", f"/usr/bin{os.pathsep}{os.pathsep}x")
+    setup.put_on_path(tmp_path)
+    assert os.environ["PATH"] == f"{tmp_path}{os.pathsep}/usr/bin{os.pathsep}{os.pathsep}x"
+    with pytest.raises(setup.SetupError):
+        setup.put_on_path(tmp_path / f"a{os.pathsep}b")
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="a symlink needs a privilege on Windows")
+def test_the_new_folder_of_a_move_inside_the_old_one_is_asked_of_the_system(tmp_path):
+    old = tmp_path / "old"
+    (old / "runtime").mkdir(parents=True)
+    (tmp_path / "alias").symlink_to(old, target_is_directory=True)
+    with pytest.raises(move_runtime.MoveError):
+        move_runtime.prepare(old, tmp_path / "alias" / "new", False, False)
+
+
+@pytest.fixture
+def own_home(tmp_path, monkeypatch):
+    """Setup's per-user folders, location.toml among them, in the test's own folder."""
+    home = tmp_path / "home"
+    for name in ("HOME", "USERPROFILE", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "LOCALAPPDATA", "APPDATA"):
+        monkeypatch.setenv(name, str(home))
+    monkeypatch.delenv(setup.DATA_ENV, raising=False)
+    monkeypatch.setattr(move_runtime, "running_processes", lambda old, windows: [])
+    monkeypatch.setattr(setup.Setup, "refresh_venv_launchers", lambda self: [])
+    return home
+
+
+def files(root):
+    return {p.relative_to(root).as_posix(): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
+
+
+def events(out):
+    return [json.loads(line[9:]) for line in out.splitlines() if line.startswith("@@mimvox ")]
+
+
+def test_a_full_disk_at_runtime_toml_keeps_the_one_that_works(run_steps, capsys, monkeypatch):
+    s, run = run_steps
+    s.data_dir.mkdir(parents=True)
+    s.runtime_toml.write_text("# the runtime that works\n", encoding="utf-8")
+    disk_fills(monkeypatch, ".toml.tmp")
+    assert run("omnivoice", set()) == 1
+    out = capsys.readouterr().out
+    failed = [e for e in events(out) if e.get("id") == "runtime_toml" and e.get("state") == "fail"]
+    assert failed[0]["kind"] == "disk"
+    assert done_event(out)["ok"] is False
+    assert s.runtime_toml.read_text(encoding="utf-8") == "# the runtime that works\n"
+
+
+def an_install(old, plat):
+    s = make(old, plat=plat, components={"speech"})
+    fake_runtime(s)
+    voice = old / "voices" / "anna" / "reference.wav"
+    voice.parent.mkdir(parents=True)
+    voice.write_bytes(os.urandom(200_000))
+    location = setup.location_file(plat)
+    location.parent.mkdir(parents=True)
+    location.write_text(f"data_dir = {setup.toml_str(old)}\n", encoding="utf-8")
+    return s, location
+
+
+def test_a_copy_the_full_disk_stops_leaves_the_old_folder_in_use_and_resumes(
+    tmp_path, monkeypatch, own_home, interpreters, capsys
+):
+    monkeypatch.setenv("MIMVOX_MOVE_FORCE_COPY", "1")
+    plat = setup.host_platform()
+    old, new = (tmp_path / "old").resolve(), (tmp_path / "new").resolve()
+    _, location = an_install(old, plat)
+    before, pointer = files(old), location.read_text(encoding="utf-8")
+    args = setup.parse_args(["--data-dir", str(old), "--move-to", str(new)])
+    with monkeypatch.context() as full:
+        disk_fills(full, ".mimvox-part", room=100_000)
+        assert setup.run_move(args) == 1
+    assert "[move] failed: " in capsys.readouterr().out
+    assert files(old) == before
+    assert location.read_text(encoding="utf-8") == pointer
+    assert not (new / "voices" / "anna" / "reference.wav").exists()
+    assert setup.run_move(args) == 0
+    assert not old.exists()
+    assert files(new)["voices/anna/reference.wav"] == before["voices/anna/reference.wav"]
+    assert setup.toml_str(new) in location.read_text(encoding="utf-8")
+
+
+def test_a_rename_stopped_before_the_paths_were_fixed_is_finished_by_running_it_again(
+    tmp_path, monkeypatch, own_home, interpreters, capsys
+):
+    plat = setup.host_platform()
+    old, new = (tmp_path / "old").resolve(), (tmp_path / "new").resolve()
+    s, location = an_install(old, plat)
+    venv = s.engine_python().parents[1]
+    (venv / "pyvenv.cfg").write_text(f"home = {old / 'runtime' / 'python'}\nversion = 3.14.7\n", encoding="utf-8")
+    args = setup.parse_args(["--data-dir", str(old), "--move-to", str(new)])
+    with monkeypatch.context() as full:
+        disk_fills(full, "pyvenv.cfg")
+        assert setup.run_move(args) == 1
+    assert "Run the same command again to resume." in capsys.readouterr().out
+    assert setup.run_move(args) == 0
+    moved = new / venv.relative_to(old) / "pyvenv.cfg"
+    assert moved.read_text(encoding="utf-8") == f"home = {new / 'runtime' / 'python'}\nversion = 3.14.7\n"
+    assert setup.toml_str(new) in location.read_text(encoding="utf-8")
+
+
+def test_a_runtime_toml_the_system_refuses_after_a_removal_is_told(tmp_path, monkeypatch, own_home, capsys):
+    monkeypatch.setattr(setup, "GUI", True)
+    s = make(tmp_path / "data", components={"speech", "omnivoice", "cast"})
+    fake_runtime(s, components=("speech", "omnivoice", "cast"))
+    before = s.runtime_toml.read_text(encoding="utf-8")
+    real = Path.open
+
+    def opened(self, mode="r", *args, **kwargs):
+        if "w" in mode and self.name.endswith(".toml.tmp"):
+            raise OSError(errno.EROFS, os.strerror(errno.EROFS), str(self))
+        return real(self, mode, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", opened)
+    assert setup.remove_components(s, "cast") == 1
+    assert done_event(capsys.readouterr().out)["ok"] is False
+    assert s.runtime_toml.read_text(encoding="utf-8") == before
+
+
+@pytest.mark.skipif(os.name == "nt", reason="a link to a folder takes rights on Windows")
+def test_setup_started_through_a_link_to_the_checkout_runs(tmp_path):
+    link, other = tmp_path / "checkout", tmp_path / "other"
+    link.symlink_to(TOOLS.parents[1], target_is_directory=True)
+    other.mkdir()
+    env = {k: v for k, v in os.environ.items() if k not in ("MIMVOX_DATA", "MIMVOX_LANG")}
+    home = str(tmp_path / "home")
+    env.update(HOME=home, XDG_CONFIG_HOME=str(tmp_path / "config"), XDG_DATA_HOME=home, TMPDIR=str(other))
+    done = subprocess.run(
+        [
+            sys.executable,
+            str(link / "tools" / "setup" / "setup.py"),
+            "--quick-check",
+            "--data-dir",
+            str(tmp_path / "d"),
+        ],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=300,
+        check=False,
+    )
+    assert "Quick check found" in done.stdout
+    assert "Traceback" not in done.stderr
+
+
+@pytest.mark.skipif(os.name == "nt", reason="the engine's Python is a shell script here")
+@pytest.mark.parametrize("copy", [False, True], ids=["rename", "copy"])
+def test_the_app_moves_the_data_folder_python_keeps_its_cache_in(tmp_path, own_home, copy):
+    """As the app runs it: by --move-to alone, with the bytecode cache of setup's own code in the folder it moves."""
+    old, new = (tmp_path / "old").resolve(), (tmp_path / "new").resolve()
+    s, location = an_install(old, setup.host_platform())
+    s.engine_python().write_text(f"#!/bin/sh\ncase \"$*\" in *torch*) echo '{TORCH_CPU}' ;; *) echo 1.0 ;; esac\n")
+    s.engine_python().chmod(0o755)
+    reference = (old / "voices" / "anna" / "reference.wav").read_bytes()
+    env = {k: v for k, v in os.environ.items() if k not in ("MIMVOX_DATA", "PYTHONDONTWRITEBYTECODE")}
+    if copy:
+        env["MIMVOX_MOVE_FORCE_COPY"] = "1"
+    env.update(
+        PYTHONPYCACHEPREFIX=str(old / "cache" / "pycache"),
+        PYTHONUNBUFFERED="1",
+        PYTHONIOENCODING="utf-8",
+        MIMVOX_LANG="en",
+    )
+    done = subprocess.run(
+        [sys.executable, "-u", str(TOOLS / "setup.py"), "--move-to", str(new), "--yes"],
+        cwd=TOOLS.parents[1],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=300,
+        check=False,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "[move] done" in done.stdout
+    assert not old.exists()
+    assert (new / "voices" / "anna" / "reference.wav").read_bytes() == reference
+    assert setup.toml_str(new) in location.read_text(encoding="utf-8")
+
+
+def an_install_through_a_link(tmp_path, plat):
+    """Its environments name the folder through a link, as uv made them when the app handed setup the link."""
+    real, link = (tmp_path / "real place" / "дані").resolve(), tmp_path / "link"
+    s, location = an_install(real, plat)
+    link.symlink_to(real, target_is_directory=True)
+    pythons = link / "runtime" / "python"
+    release = s.runtime / "python" / "cpython-3.14.8"
+    (release / "bin").mkdir(parents=True)
+    (release / "bin" / "python3.14").write_bytes(b"")
+    (s.runtime / "python" / "cpython-3.14").symlink_to(pythons / "cpython-3.14.8", target_is_directory=True)
+    s.engine_python().unlink()
+    s.engine_python().symlink_to(pythons / "cpython-3.14.8" / "bin" / "python3.14")
+    (s.engine_venv / "pyvenv.cfg").write_text(f"home = {pythons / 'cpython-3.14.8' / 'bin'}\n", encoding="utf-8")
+    return s, location
+
+
+@pytest.mark.skipif(os.name == "nt", reason="a symlink needs a privilege on Windows")
+@pytest.mark.parametrize("copy", [False, True], ids=["rename", "copy"])
+def test_a_data_folder_set_up_through_a_link_moves(tmp_path, monkeypatch, own_home, interpreters, copy):
+    if copy:
+        monkeypatch.setenv("MIMVOX_MOVE_FORCE_COPY", "1")
+    plat = setup.host_platform()
+    s, location = an_install_through_a_link(tmp_path, plat)
+    old, new = s.data_dir, (tmp_path / "moved" / "mimvox").resolve()
+    assert setup.run_move(setup.parse_args(["--move-to", str(new)])) == 0
+    assert not old.exists()
+    moved = make(new, plat=plat)
+    assert moved.engine_python().resolve() == new / "runtime" / "python" / "cpython-3.14.8" / "bin" / "python3.14"
+    assert (new / "runtime" / "python" / "cpython-3.14").resolve() == new / "runtime" / "python" / "cpython-3.14.8"
+    home = (moved.engine_venv / "pyvenv.cfg").read_text(encoding="utf-8")
+    assert home == f"home = {new / 'runtime' / 'python' / 'cpython-3.14.8' / 'bin'}\n"
+    assert setup.toml_str(new) in location.read_text(encoding="utf-8")
+
+
+@pytest.mark.skipif(os.name == "nt", reason="a symlink needs a privilege on Windows")
+def test_a_move_an_earlier_version_left_half_done_finishes(tmp_path, monkeypatch, own_home, interpreters):
+    """Renamed, while the environments still named the old folder through a link and the pointer the old folder."""
+    plat = setup.host_platform()
+    s, location = an_install_through_a_link(tmp_path, plat)
+    old, new = s.data_dir, (tmp_path / "moved" / "mimvox").resolve()
+    new.parent.mkdir()
+    (old / move_runtime.MARKER).write_text(json.dumps({"from": str(old), "to": str(new)}), encoding="utf-8")
+    old.rename(new)
+    assert setup.run_move(setup.parse_args(["--move-to", str(new)])) == 0
+    assert make(new, plat=plat).engine_python().resolve().is_relative_to(new)
+    assert setup.toml_str(new) in location.read_text(encoding="utf-8")
+
+
+@pytest.mark.skipif(os.name == "nt", reason="a symlink needs a privilege on Windows")
+@pytest.mark.parametrize("copy", [False, True], ids=["rename", "copy"])
+def test_a_move_that_fails_leaves_the_pointer_on_the_folder_that_works(
+    tmp_path, monkeypatch, own_home, interpreters, capsys, copy
+):
+    if copy:
+        monkeypatch.setenv("MIMVOX_MOVE_FORCE_COPY", "1")
+    plat = setup.host_platform()
+    s, location = an_install_through_a_link(tmp_path, plat)
+    old, new = s.data_dir, (tmp_path / "moved" / "mimvox").resolve()
+    voice, runtime_toml = (old / "voices" / "anna" / "reference.wav").read_bytes(), s.runtime_toml.read_bytes()
+
+    def broken_check(self):
+        (old / "cache" / "pycache").mkdir(parents=True, exist_ok=True)  # as the app's PYTHONPYCACHEPREFIX makes it
+        return ["the engine does not start"]
+
+    with monkeypatch.context() as broken:
+        broken.setattr(setup.Setup, "quick_check", broken_check)
+        assert setup.run_move(setup.parse_args(["--move-to", str(new)])) == 1
+    assert "[move] undone\n[move] failed: " in capsys.readouterr().out
+    assert setup.toml_str(old) in location.read_text(encoding="utf-8")
+    assert (old / "voices" / "anna" / "reference.wav").read_bytes() == voice
+    assert s.runtime_toml.read_bytes() == runtime_toml
+    assert s.engine_python().resolve().is_relative_to(old)
+    assert not (old / move_runtime.MARKER).exists()
+    assert new.exists() == copy
+    assert setup.run_move(setup.parse_args(["--move-to", str(new)])) == 0
+    assert make(new, plat=plat).engine_python().resolve().is_relative_to(new)
+    assert setup.toml_str(new) in location.read_text(encoding="utf-8")
+
+
+def test_a_rename_put_back_on_windows_makes_the_launchers_again_in_the_old_folder(tmp_path, monkeypatch, own_home):
+    old, new = tmp_path / "old", tmp_path / "new"
+    venv = new / "runtime" / "engine" / ".venv"
+    venv.mkdir(parents=True)
+    (venv / "pyvenv.cfg").write_text(f"home = {new / 'runtime' / 'python'}\n", encoding="utf-8")
+    remade = []
+    monkeypatch.setattr(setup.Setup, "refresh_venv_launchers", lambda self: remade.append(self) or [])
+    setup.put_back("windows", old, new, True, None, "uv")
+    assert [(s.data_dir, s.uv_path) for s in remade] == [(old, "uv")]
+    back = old / "runtime" / "engine" / ".venv" / "pyvenv.cfg"
+    assert back.read_text(encoding="utf-8") == f"home = {old / 'runtime' / 'python'}\n"
+
+
+@pytest.mark.skipif(os.name != "nt", reason="uv's launchers hold the path of their Python only on Windows")
+def test_a_move_undone_on_windows_makes_the_launchers_again_where_the_data_stays(
+    tmp_path, monkeypatch, own_home, interpreters, capsys
+):
+    old, new = (tmp_path / "old").resolve(), (tmp_path / "new").resolve()
+    an_install(old, "windows")
+    remade = []
+    monkeypatch.setattr(setup.Setup, "refresh_venv_launchers", lambda self: remade.append(self.data_dir) or [])
+    monkeypatch.setattr(setup.Setup, "quick_check", lambda self: ["the engine does not start"])
+    assert setup.run_move(setup.parse_args(["--data-dir", str(old), "--move-to", str(new)])) == 1
+    assert "[move] undone\n" in capsys.readouterr().out
+    assert remade == [new, old]
+
+
+@pytest.mark.parametrize("chosen", [False, True], ids=["new-folder", "empty-folder"])
+def test_a_file_held_open_at_the_start_of_a_copy_is_told_plainly_and_leaves_the_target_as_it_was(
+    tmp_path, monkeypatch, own_home, interpreters, capsys, chosen
+):
+    monkeypatch.setenv("MIMVOX_MOVE_FORCE_COPY", "1")
+    plat = setup.host_platform()
+    old, new = (tmp_path / "old").resolve(), (tmp_path / "new").resolve()
+    _, location = an_install(old, plat)
+    if chosen:
+        new.mkdir()
+    before, pointer = files(old), location.read_text(encoding="utf-8")
+    real = Path.open
+
+    def opened(self, mode="r", *args, **kwargs):
+        if mode == "rb" and self.name == "runtime.toml" and self.parent.name == "old":
+            raise PermissionError(errno.EACCES, os.strerror(errno.EACCES), str(self))
+        return real(self, mode, *args, **kwargs)
+
+    args = setup.parse_args(["--data-dir", str(old), "--move-to", str(new)])
+    with monkeypatch.context() as held:
+        held.setattr(Path, "open", opened)
+        assert setup.run_move(args) == 1
+    assert capsys.readouterr().out.splitlines()[-1] == f"[move] failed: {setup.t('path.denied')}"
+    assert new.exists() == chosen
+    assert not chosen or list(new.iterdir()) == []
+    assert files(old) == before
+    assert location.read_text(encoding="utf-8") == pointer
+    assert setup.run_move(args) == 0
+    assert files(new)["voices/anna/reference.wav"] == before["voices/anna/reference.wav"]
+
+
+def test_a_runtime_kept_outside_the_data_folder_is_not_moved_away_from(tmp_path, own_home, interpreters, capsys):
+    """runtime.toml names an interpreter in another folder: the moved folder has none, so the rename is undone."""
+    plat = setup.host_platform()
+    old, new = (tmp_path / "old").resolve(), (tmp_path / "new").resolve()
+    s, location = an_install(old, plat)
+    elsewhere = tmp_path / "shared" / "python"
+    elsewhere.parent.mkdir()
+    s.engine_python().rename(elsewhere)
+    s.runtime_toml.write_text(f"[python]\nengine = {setup.toml_str(elsewhere)}\n", encoding="utf-8")
+    before = files(old)
+    assert setup.run_move(setup.parse_args(["--move-to", str(new)])) == 1
+    assert "[move] undone\n[move] failed: " in capsys.readouterr().out
+    assert not new.exists()
+    assert files(old) == before
+    assert setup.toml_str(old) in location.read_text(encoding="utf-8")

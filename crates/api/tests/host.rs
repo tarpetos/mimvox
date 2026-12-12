@@ -8,6 +8,7 @@ use std::time::Duration;
 
 use mimvox_api::host::{Host, HostStatus, Listen};
 use mimvox_api::{ApiConfig, Hub};
+use mimvox_engine_client::path::FullPath;
 use mimvox_engine_client::{EngineClient, EngineConfig, EngineMsg};
 use reqwest::StatusCode;
 use serde_json::{Value, json};
@@ -32,10 +33,12 @@ fn config(dir: &Path) -> EngineConfig {
     std::fs::create_dir_all(dir.join("data")).unwrap();
     let python = python().display().to_string().replace('\\', "/");
     std::fs::write(dir.join("runtime.toml"), format!("[python]\nengine = \"{python}\"\n")).unwrap();
+    let full = |p: &Path| FullPath::full(p).unwrap();
     EngineConfig {
-        runtime_toml: dir.join("runtime.toml"),
-        engine_src: Path::new(env!("CARGO_MANIFEST_DIR")).join("../desktop/examples/fake_engine_src"),
-        data_dir: dir.join("data"),
+        runtime_toml: full(&dir.join("runtime.toml")),
+        engine_src: full(Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap())
+            .join("desktop/examples/fake_engine_src"),
+        data_dir: full(&dir.join("data")),
     }
 }
 
@@ -60,7 +63,7 @@ impl Ui {
 }
 
 struct Hosted {
-    data: PathBuf,
+    data: FullPath,
     hub: Hub,
     engine: Arc<EngineClient>,
     ui: Ui,

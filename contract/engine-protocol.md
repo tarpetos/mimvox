@@ -119,11 +119,31 @@ still loading) or `paused` (a voice trains), and `busy` from the one generation 
 or Redub job), `book` (a book is being read), `cast` (the speakers of a book are being found) or `design` (Design is
 making a voice). Other errors have no `reason`.
 
+Paths in requests are checked with the operating system before they are used. A file to read must be one the system
+opens as a file on a disk: not a folder, a device or a pipe (`not_found` with the method's own sentence when nothing is
+there). A file to write (`dest`) must be in a folder that is there, and the system must create it by exactly that name
+or have a file of that name already. Any other answer is `bad_request` with one of these `reason`s, and `message` is
+its sentence:
+
+| `reason` | When |
+| --- | --- |
+| `path.not_a_file` | a file to read or write is a folder, a device or a pipe |
+| `path.not_a_folder` | a folder is a file or a device |
+| `path.no_folder` | the folder to write into is not there |
+| `path.renamed` | the system would not keep the name as written: it would drop a last dot or space, take the name for a device, or read a colon as a stream |
+| `path.too_long` | the path is longer than the system takes |
+| `path.denied` | the system refuses the file or folder: permissions, a read-only drive, a file another program holds; also when that happens while a job writes |
+| `path.listed` | a folder that must go on a list such as `PATH` has the list's separator in its path (`not_ready`, from `cast.*`) |
+
+A full disk is `internal` with its own sentence and no `reason`. A data folder that cannot be used is `not_ready` with
+one of the keys above as `reason` (the `failed` event at start, and every request after the folder went away).
+
 ### Events that are not tied to a request
 
 | Event | Data | When |
 | --- | --- | --- |
 | `ready` | the `hello` result | once, at start |
+| `failed` | `{"reason","message"}` | instead of `ready` when the data folder cannot be used (`reason` as for a path in a request); the engine then exits with code 1 |
 | `models` | `{"tts":"ready|loading|paused|missing","rvc":"ready|loading|paused|missing"}` | every time a model state changes (start-up, training hand-over, reload) |
 | `voice.warm` | `{"id","ok":true,"elapsed_s","reference_language","rtf"?}` or `{"id","ok":false,"message"}` | a `voices.warm` finished (`reference_language`: see [Reference language](#reference-language)) |
 
@@ -197,6 +217,11 @@ in this order:
 2. the pointer file `location.toml` in the fixed per-user config folder, content `data_dir = "<absolute path>"`;
 3. the default data directory.
 
+A `MIMVOX_DATA` or `location.toml` that names a folder the system cannot use (or a `location.toml` that cannot be read)
+is never passed over for the default directory. For `MIMVOX_DATA` the app only says that a setting cannot be used and
+does not start; for `location.toml` it opens its start screen with a warning to choose an install location and run
+setup. `mimvox-server` and setup stop with the reason.
+
 | Platform | Default data directory | `location.toml` |
 | --- | --- | --- |
 | Windows | `%LOCALAPPDATA%\mimvox` (never Roaming) | `%LOCALAPPDATA%\mimvox\location.toml` |
@@ -217,9 +242,10 @@ refuses when the drive has less than that plus 4 GB free unless `--force`. `--no
 versions, ~19 GB) is deleted only with `--remove-indextts` or a "y" at the prompt in an interactive terminal; with `--yes`
 setup only prints a hint. Without `--yes` it asks (interactive; the app opens a terminal running plain
 `setup.cmd`/`setup.sh`, so this prompt is what the user sees); with `--yes` it needs `--data-dir` (or
-`MIMVOX_DATA`) and never picks a place silently. The app runs it with `MIMVOX_LANG` set to its language: the step
-labels setup shows in the app come from the engine's texts in that language (see [`engine.language`](#enginelanguage)),
-its log lines stay English.
+`MIMVOX_DATA`) and never picks a place silently. A folder given or typed with a space at either end, or without its
+full path, is refused (the new directory of `--move-to` must be a full path too). The app runs it with `MIMVOX_LANG`
+set to its language: the step labels setup shows in the app come from the engine's texts in that language (see
+[`engine.language`](#enginelanguage)), its log lines stay English.
 
 Moving an existing install, run by the app as a subprocess **after stopping the engine** (it refuses while the engine or
 anything started from the old runtime is running):
@@ -1326,9 +1352,10 @@ One shared layer (`engine/src/mimvox_engine/media.py`) reads every audio input o
 files give their audio). A file without an audio track is `bad_request` ("This file has no audio track."), an unreadable
 file `bad_request`, a missing file `not_found`.
 
-**ffmpeg location** (first hit wins): the `MIMVOX_FFMPEG` environment variable (a folder or the ffmpeg file), the Applio
-runtime root (`paths.applio` in runtime.toml: on Windows Applio's prerequisites put `ffmpeg.exe` and `ffprobe.exe`
-there), then `PATH`. On **Linux** `setup.sh` installs the system `ffmpeg` package (it is in the package set, which also
+**ffmpeg location**: when the `MIMVOX_FFMPEG` environment variable is set (a folder or the ffmpeg file), ffmpeg and
+ffprobe are looked for in that folder only, and the app and `mimvox-server` do not start when it holds no ffmpeg.
+Otherwise the first hit wins: the Applio runtime root (`paths.applio` in runtime.toml: on Windows Applio's
+prerequisites put `ffmpeg.exe` and `ffprobe.exe` there), the portable build in `<runtime>/ffmpeg`, then `PATH`. On **Linux** `setup.sh` installs the system `ffmpeg` package (it is in the package set, which also
 provides `ffprobe`); on **macOS** setup runs `brew install ffmpeg` when Homebrew exists, otherwise it stops with that
 instruction. Setup's quick check verifies both executables and that `whisper` imports. Without ffmpeg only WAV, FLAC,
 OGG and AIFF can be read, and `audio.export` falls back to libsndfile (wav, mp3, flac, ogg, aiff, no quality control);
@@ -2158,7 +2185,9 @@ mimvox serve [the same arguments]
   end), never the engine. A port in use or a failed bind is shown; the API stops with the app. When the engine cannot
   start because another engine holds the data dir (`mimvox-server`), the API does not start either and says why.
 - **Engine.** The data dir and runtime are found as the app finds them (`MIMVOX_DATA`, `location.toml`, default;
-  `MIMVOX_RUNTIME`, `MIMVOX_ENGINE_SRC`, `MIMVOX_RESOURCES`), `--data-dir` overrides the first. The server starts
+  `MIMVOX_RUNTIME`, `MIMVOX_ENGINE_SRC`, `MIMVOX_RESOURCES`), `--data-dir` overrides the first. One of these
+  variables, `MIMVOX_FFMPEG` or `MIMVOX_UV` naming a path that is not what it has to be stops the server at start, as
+  it stops the app. The server starts
   the engine at once and starts it again 1 s after it exits (an exit right after `shutdown` included); three crashes
   in a row, each within 30 s of its start, stop the server. Ctrl+C, SIGTERM, SIGHUP (Windows: Ctrl+C, Ctrl+Break,
   closing the console, the system shutting down) send `shutdown` and exit. On Unix the engine runs in its own process

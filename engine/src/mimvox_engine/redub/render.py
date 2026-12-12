@@ -8,7 +8,6 @@ import asyncio
 import contextlib
 import itertools
 import logging
-import shutil
 import time
 from collections.abc import Awaitable, Callable
 from pathlib import Path
@@ -16,7 +15,7 @@ from typing import Any
 
 import numpy as np
 
-from .. import aio, backends, marks, media, rvc, tts, watermark, zsvc
+from .. import aio, backends, marks, media, pathcheck, rvc, tts, watermark, zsvc
 from .. import audio_util as au
 from ..backends import SynthParams, names
 from ..i18n import t
@@ -404,4 +403,4 @@ async def respeak(
 
 
 def cleanup(workdir: str | Path) -> None:
-    shutil.rmtree(workdir, ignore_errors=True)
+    pathcheck.remove_tree(workdir, ignore_errors=True)

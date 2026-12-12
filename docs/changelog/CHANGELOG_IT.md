@@ -8,6 +8,37 @@
 * **Aggiornamenti in una cartella dati con `:` nel percorso:** su Linux e macOS l'app non riusciva ad aggiornare
   un'installazione la cui cartella dati ha un `:` nel percorso (come `~/old:install`): la configurazione si fermava
   subito e l'app mostrava solo un errore generico. Ora l'app aggiorna un'installazione del genere come fa `setup.sh`.
+* **I percorsi li controlla il sistema:** un file, una cartella o un nome di file che non si possono usare (una cartella
+  dove serve un file, un nome che Windows cambierebbe, per esempio con un punto alla fine, un percorso troppo lungo per
+  Windows, una cartella che non c'è) ora vengono rifiutati con una frase chiara, invece di un errore tecnico, un arresto
+  improvviso o un file salvato in un'altra cartella.
+* **`MIMVOX_FFMPEG` e `MIMVOX_UV` sono rigide:** se una è impostata e non indica alcun ffmpeg o uv, Mimvox lo dice e non
+  si avvia, invece di usare in silenzio un'altra copia; le altre impostazioni di cartelle e file `MIMVOX_*` vengono
+  controllate allo stesso modo.
+* **Una nota del percorso di installazione danneggiata apre la schermata iniziale:** se `location.toml`, che annota dove
+  è installato Mimvox, non si può leggere o indica una cartella che non si può usare, l'app apre la schermata iniziale
+  con un avviso per scegliere di nuovo il percorso di installazione, e l'installazione si ferma, invece di usare
+  entrambe la cartella predefinita.
+* **I percorsi arrivano intatti agli altri programmi:** ffmpeg, uv, il motore e il gestore file ricevono un percorso che
+  leggono come lo stesso file; le tue voci di `PATH` e `PYTHONPATH` restano invariate; spostare i dati, rimuovere
+  l'ambiente e disinstallare funzionano in cartelle più profonde di 260 caratteri. Una cartella il cui nome contiene `;`
+  (Windows) o `:` (Linux, macOS) viene rifiutata con una frase quando la scegli, perché i programmi al suo interno non
+  verrebbero trovati. Una cartella dei dati raggiunta tramite un collegamento (symlink) ora si sposta come le altre, e
+  uno spostamento che fallisce lascia Mimvox sulla cartella precedente.
+* **Un disco pieno, un file occupato o una cartella dei dati scomparsa vengono detti chiaramente:** quando il disco si
+  riempie, un altro programma tiene aperto un file, una cartella è di sola lettura o l'unità della cartella dei dati
+  scompare mentre Mimvox lavora, lo dice con una frase chiara invece di «Qualcosa è andato storto», e un risultato,
+  un'esportazione o dei sottotitoli interrotti non restano come se fossero finiti. L'esportazione come WAV su un disco
+  pieno conserva il file che c'era già, e se le impostazioni non si possono salvare (disco pieno, unità di sola lettura)
+  un avviso lo dice e le impostazioni precedenti restano com'erano.
+* **Uno spostamento dei dati interrotto si può ripetere:** uno spostamento della cartella dei dati che si ferma, per un
+  disco pieno o perché è stato fermato, finisce quando lo esegui di nuovo, senza lasciare tagliato nessun file
+  dell'ambiente; rimuovere una parte su un'unità di sola lettura termina con un messaggio invece che con un errore
+  tecnico.
+* **Una voce la cui eliminazione si è fermata resta nell'elenco:** quando un altro programma tiene aperto un file di una
+  voce che elimini, la voce resta nell'elenco e l'app dice perché, finché non si può eliminare.
+* **Anche i file indicati dal motore vengono controllati:** un risultato o un altro file di una risposta del motore
+  viene controllato dal sistema prima che l'app lo usi, e uno che non si può usare viene rifiutato con una frase.
 
 ## 0.10.5
 

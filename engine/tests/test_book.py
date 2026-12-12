@@ -1,4 +1,5 @@
 import asyncio
+import importlib.util
 import itertools
 import json
 import threading
@@ -588,3 +589,73 @@ def test_a_bad_ref_is_refused(data, starts, ref):
     with pytest.raises(book.EngineError) as e:
         start(data, ref)
     assert e.value.code == "bad_request" and books(data) == []
+
+
+class JobCtx(Ctx):
+    runtime: dict = {}  # noqa: RUF012
+
+    def __init__(self, data_dir):
+        super().__init__(data_dir)
+        self.jobs = []
+
+    def start_job(self, body):
+        job = f"job{len(self.jobs) + 1}"
+        self.jobs.append(asyncio.ensure_future(body(job)))
+        return job
+
+
+def move_runtime():
+    spec = importlib.util.spec_from_file_location(
+        "book_move_runtime", Path(__file__).parents[2] / "tools" / "setup" / "move_runtime.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize("same_volume", [True, False], ids=["rename", "copy"])
+def test_a_book_of_0_10_5_is_read_again_after_the_data_folder_moved(tmp_path, monkeypatch, same_volume):
+    old, new = tmp_path / "old", tmp_path / "new"
+    (old / "tmp").mkdir(parents=True)
+    data = config.DataDir(old)
+    bid = make(data)
+    run(data, bid)
+    b, st = book._load(data, bid)
+    (Path(b["folder"]) / "Test Book.m4b").write_bytes(b"m4b")
+    st["m4b"] = str(Path(b["folder"]) / "Test Book.m4b")
+    for name, doc in (("book.json", b), ("state.json", st)):  # every path in full, as 0.10.5 wrote them
+        book._write_json(book.book_dir(data, bid) / name, doc)
+
+    mv = move_runtime()
+    mv.move_files(old, new, resume=False, same_volume=same_volume, force=True)
+    (new / mv.MARKER).unlink()
+    if old.exists():
+        mv.remove_tree(old)
+
+    async def fake_voice(ctx, data, st, voice_id=None):
+        return voice()
+
+    monkeypatch.setattr(book, "_voice", fake_voice)
+    ctx = JobCtx(str(new))
+
+    async def main():
+        again = await book.book_reread(ctx, {"id": bid, "chapters": [0]})
+        resumed = await book.book_resume(ctx, {"id": bid})
+        await asyncio.gather(*ctx.jobs)
+        return again, resumed
+
+    try:
+        again, resumed = asyncio.run(main())
+    finally:
+        book._RUNNING.clear()
+    moved = config.DataDir(new)
+    b, st = book._load(moved, bid)
+    assert again["chapter_list"][0]["path"] is None and again["m4b"] is None
+    assert ctx.names("book.done", "book.paused", "book.error") == ["book.done"]
+    assert resumed["folder"] == b["folder"] and Path(b["folder"]).parent == new / "outputs" / "books"
+    assert st["status"] == "done" and st["m4b"] is None
+    assert all(Path(cs[key]).is_file() for cs in st["chapters"] for key in ("path", "segments_path"))
+    assert all(Path(cs[key]).is_relative_to(new) for cs in st["chapters"] for key in ("path", "segments_path"))
+    assert not (Path(b["folder"]) / "Test Book.m4b").exists()
+    assert not old.exists()
+    assert str(tmp_path) not in (book.book_dir(moved, bid) / "state.json").read_text(encoding="utf-8")

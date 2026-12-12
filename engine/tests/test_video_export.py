@@ -426,6 +426,7 @@ def picture_and_length(path):
 def test_slideshow_with_estimated_subtitles(tmp_path, clip):
     ctx = Ctx(tmp_path)
     dest = tmp_path / "out" / "take.mp4"
+    dest.parent.mkdir()
     images = [{"path": str(tmp_path / "wide.png")}, {"path": str(tmp_path / "tall.jpg")}]
     event, data = export(
         ctx, path=str(clip), dest=str(dest), format="mp4", subtitles={"position": "top"}, images=images

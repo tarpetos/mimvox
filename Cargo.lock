@@ -2500,6 +2500,7 @@ dependencies = [
  "dirs 6.0.0",
  "dunce",
  "libc",
+ "same-file",
  "serde",
  "serde_json",
  "toml 0.8.23",

@@ -8,6 +8,7 @@ import argparse
 import email.utils
 import hashlib
 import http.client
+import importlib.util
 import io
 import shutil
 import ssl
@@ -21,8 +22,9 @@ import urllib.request
 import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
+from types import ModuleType
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).absolute().parents[2]
 STAGE = REPO / "crates" / "desktop" / "target" / "bundle-resources"
 
 REQUIRED_DIRS = ["engine/src", "presets", "tools/setup", "contract"]
@@ -139,6 +141,14 @@ def stage_uv(targets: list[str]) -> None:
     print(f"[stage] uv {UV_VERSION} ({', '.join(targets)}) -> {out}")
 
 
+def _pathcheck() -> ModuleType:
+    """The engine's pathcheck.py (standard library only), loaded by its path."""
+    spec = importlib.util.spec_from_file_location("mimvox_pathcheck", REPO / "engine/src/mimvox_engine/pathcheck.py")
+    module = importlib.util.module_from_spec(spec)  # type: ignore[arg-type]
+    spec.loader.exec_module(module)  # type: ignore[union-attr]
+    return module
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Stage the installers' bundled resources.")
     parser.add_argument(
@@ -158,7 +168,8 @@ def main() -> int:
         return 1
 
     if STAGE.exists():
-        shutil.rmtree(STAGE)
+        pathcheck = _pathcheck()
+        pathcheck.remove_tree(pathcheck.existing_folder(STAGE))
     STAGE.mkdir(parents=True)
 
     count = 0

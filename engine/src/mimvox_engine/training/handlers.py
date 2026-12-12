@@ -18,7 +18,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from .. import aio, config, memguard, paths, tts, voices, workerproc
+from .. import aio, config, memguard, pathcheck, paths, tts, voices, workerproc
 from ..i18n import t, tn
 from ..registry import Context, EngineError, failure, method
 from .plan import (
@@ -40,6 +40,7 @@ from .resume import (
     logdir_for,
     model_name,
     prune_checkpoints,
+    relocate,
     repair,
 )
 
@@ -499,6 +500,7 @@ async def _train(
             await aio.run_io(kill_orphans, logdir)
             if await aio.run_io(lambda: logdir.is_dir() and features_ready(logdir)):
                 skip_prepare = True
+                await aio.run_io(relocate, logdir)
                 step_no = await aio.run_io(repair, logdir)
                 spe = resume.get("steps_per_epoch") if isinstance(resume.get("steps_per_epoch"), int) else None
                 if step_no is not None:
@@ -515,7 +517,7 @@ async def _train(
                     batch, cache = resume["batch_size"], bool(resume.get("cache_in_gpu"))
             else:
                 applog.write("[plan] the saved features are gone; running the full pipeline again\n")
-                await aio.run_io(shutil.rmtree, logdir, ignore_errors=True)
+                await aio.run_io(pathcheck.remove_tree, logdir, ignore_errors=True)
             applog.write(f"[plan] resume: skip_prepare={skip_prepare} start_epoch={start_epoch}\n")
 
         sig = await aio.run_io(_dataset_sig, voice_dir / "dataset")
@@ -533,7 +535,7 @@ async def _train(
 
         if not skip_prepare:
             # stale features would be reused
-            await aio.run_io(shutil.rmtree, logdir, ignore_errors=True)
+            await aio.run_io(pathcheck.remove_tree, logdir, ignore_errors=True)
             tracker.set_stage("preprocess")
             emit(force=True)
             await step(
@@ -730,7 +732,7 @@ async def _train(
         keep_env = bool(os.environ.get("MIMVOX_KEEP_APPLIO_LOGS"))
         if not paused and not kept and not keep_env and not shutdown:
             # Applio keeps GBs of features and checkpoints per model
-            await aio.run_io(shutil.rmtree, logdir, ignore_errors=True)
+            await aio.run_io(pathcheck.remove_tree, logdir, ignore_errors=True)
 
 
 def _commit_pause(

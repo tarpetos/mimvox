@@ -1,5 +1,4 @@
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
-use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -11,6 +10,7 @@ use serde_json::{Value, json};
 
 use super::components::Tone;
 use super::shell::{self, EngineStatus};
+use crate::engine::path::FullPath;
 use crate::engine::{EngineClient, EngineSink};
 use crate::i18n;
 use crate::state::AppState;
@@ -260,7 +260,7 @@ struct Hosting {
 
 static HOSTING: Mutex<Option<Hosting>> = Mutex::new(None);
 
-fn host_apply(want: Option<Listen>, hub: &Hub, data_dir: &Path) {
+fn host_apply(want: Option<Listen>, hub: &Hub, data_dir: &FullPath) {
     let mut hosting = HOSTING.lock().unwrap_or_else(|e| e.into_inner());
     if hosting.is_none() {
         if want.is_none() {
@@ -280,7 +280,7 @@ fn host_apply(want: Option<Listen>, hub: &Hub, data_dir: &Path) {
             }
         };
         let host = Host::start(rt.handle(), hub.clone(), |status| super::events::post(move |s| on_status(s, status)));
-        let data_dir: PathBuf = data_dir.to_path_buf();
+        let data_dir = data_dir.clone();
         rt.spawn_blocking(move || mimvox_api::prune_uploads(&data_dir));
         *hosting = Some(Hosting { rt, host });
     }
