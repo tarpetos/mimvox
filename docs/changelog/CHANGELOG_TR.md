@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+* **Yarıda kalan bir modül bir sonraki denemede kurulur:** Ses eğitimi veya Anadil aksanı eklenirken dosyaları açılırken
+  işlem durduğunda (İptal, uygulamanın kapanması, çökme), sonraki her deneme bir saniye içinde başarısız oluyor ve
+  uygulama yalnızca "yüklenirken bir sorun oluştu" gösteriyordu. Kurulum artık modülü kalan dosyaların üzerine
+  tamamlıyor.
 * **Kaldırma, adı İngilizce olmayan veya yolu uzun bir veri klasörünü siliyor:** Windows'ta konuşma motorunu ve
   modellerini ya da her şeyi kaldırmak, yolunda Kiril gibi harfler olan (`D:\Мої голоси\дані`) veya 260 karakterden uzun
   olan veri klasörüne dokunmuyordu; bu yüzden diskte onlarca gigabayt kalıyordu.

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+* **Un module arrêté à mi-chemin s'installe à l'essai suivant :** quand l'ajout d'Entraînement de voix ou d'Accent natif
+  s'arrêtait pendant la décompression de ses fichiers (Annuler, application fermée, plantage), chaque essai suivant
+  échouait en une seconde et l'application n'affichait que « un problème est survenu pendant l'installation ».
+  L'installation termine désormais le module par-dessus ce qui restait.
 * **La désinstallation supprime un dossier de données au nom non anglais ou au chemin long :** sous Windows, retirer le
   moteur vocal et ses modèles, ou tout, laissait le dossier de données intact quand son chemin contenait des lettres
   comme le cyrillique (`D:\Мої голоси\дані`) ou dépassait 260 caractères, si bien que des dizaines de gigaoctets

@@ -1833,12 +1833,13 @@ class Setup:
         if not shutil.which("git") or marker.is_file():
             self._fetch_archive(name, url, commit, dest)
             return
-        if dest.exists() and not (dest / ".git").exists() and any(dest.iterdir()):
-            raise SetupError(f"{dest} exists and is not a git checkout; move it away.")
         say(f"{name}: fetching {url} @ {commit[:9]}...")
         dest.mkdir(parents=True, exist_ok=True)
-        if not (dest / ".git").exists():
-            self.must(self.git("init", "--quiet", dest), f"git init for {name}")
+        # A git killed half-way leaves its lock files, and only setup uses this checkout.
+        for lock in (dest / ".git").glob("*.lock"):
+            lock.unlink()
+        self.must(self.git("init", "--quiet", dest), f"git init for {name}")
+        if self.quiet(self.git("remote", "get-url", "origin"), dest) != 0:
             self.must(self.git("remote", "add", "origin", url), f"git remote for {name}", cwd=dest)
         if (
             self.run(self.git("fetch", "--quiet", "--depth", "1", "origin", commit), dest, retry=f"Fetching {name}")
@@ -1851,12 +1852,11 @@ class Setup:
 
     def _fetch_archive(self, name: str, url: str, commit: str, dest: Path) -> None:
         """Unpacked over ``dest``: files it already has (a venv, downloaded models) stay."""
-        if dest.exists() and any(dest.iterdir()) and not (dest / ARCHIVE_MARKER).is_file():
-            raise SetupError(f"{dest} exists and holds something else; move it away.")
         repo = url.removeprefix("https://github.com/").removesuffix(".git")
         archive_url = f"https://codeload.github.com/{repo}/tar.gz/{commit}"
         say(f"{name}: downloading {repo} @ {commit[:9]} (no git needed)...")
         dest.mkdir(parents=True, exist_ok=True)
+        (dest / ARCHIVE_MARKER).write_text("", encoding="utf-8")  # unfinished: a stopped unpack is retried over it
         with tempfile.TemporaryDirectory() as tmp:
             archive = Path(tmp) / "source.tar.gz"
             self._download(archive_url, archive)

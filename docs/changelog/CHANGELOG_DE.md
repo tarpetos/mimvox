@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+* **Ein halb installiertes Modul wird beim nächsten Versuch fertig:** Brach das Hinzufügen von Stimmtraining oder
+  Muttersprachlicher Akzent ab, während seine Dateien entpackt wurden (Abbrechen, App geschlossen, Absturz), scheiterte
+  jeder weitere Versuch innerhalb einer Sekunde, und die App zeigte nur „beim Installieren ist etwas schiefgegangen“.
+  Jetzt installiert die Einrichtung das Modul über dem Zurückgebliebenen fertig.
 * **Die Deinstallation entfernt einen Datenordner mit nicht englischem Namen oder langem Pfad:** Unter Windows blieb der
   Datenordner beim Entfernen der Sprach-Engine und ihrer Modelle oder von allem unberührt, wenn sein Pfad Buchstaben wie
   Kyrillisch enthielt (`D:\Мої голоси\дані`) oder länger als 260 Zeichen war, sodass Dutzende Gigabyte auf der
