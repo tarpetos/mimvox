@@ -26,6 +26,11 @@ Computer: Deine Aufnahmen, deine Stimmmodelle und die erzeugte Sprache werden ni
   <img src="../../docs/demo.gif" alt="Mimvox: Einrichtung, eine Stimme aus deinen Aufnahmen oder einem vorgelesenen Text, Training, Sprechen, ein Hörbuch und eine Synchronisation mit deiner eigenen Stimme" width="880">
 </p>
 
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="Mimvox-Anleitung auf YouTube" width="880"></a><br>
+  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc">▶ Vollständige Anleitung auf YouTube: Einrichtung, Stimme, Training und Sprechen (7 Min.)</a>
+</p>
+
 > [!WARNING]
 > **Frühe Version: Rechne mit Fehlern.** Dies ist ein Hobbyprojekt in aktiver Entwicklung. Funktionen können
 > ausfallen, schlecht funktionieren oder sich zwischen Versionen ändern, und die Einrichtung kann auf Systemen
