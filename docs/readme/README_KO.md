@@ -23,14 +23,10 @@ Mimvox는 데스크톱 앱입니다. 이미 가지고 있는 녹음 파일을 �
   <img src="../../docs/demo.gif" alt="Mimvox: 설치, 녹음 파일이나 낭독으로 목소리 만들기, 학습, 말하기, 오디오북, 내 목소리로 더빙" width="880">
 </p>
 
-> [!WARNING]
-> **초기 버전이므로 버그가 있습니다.** 활발히 개발 중인 취미 프로젝트입니다. 기능이 작동하지 않거나, 제대로 작동하지 않거나, 버전마다 바뀔 수 있으며, 테스트해 보지 않은 시스템에서는 설치가 실패할 수 있습니다. 중요한 녹음은 따로 사본을 보관하세요. 버그 신고를 환영합니다. 이슈를 열어 주세요.
-
-## 동영상 가이드
+앱 전체가 작동하는 모습은 7분 가이드 영상에서 볼 수 있습니다. 첫 실행 설치, 내 녹음으로 만드는 목소리, 그 목소리의 학습, 그리고 그 목소리로 아무 텍스트나 읽는 과정까지 다룹니다.
 
 <p align="center">
-  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="YouTube의 Mimvox 튜토리얼" width="880"></a><br>
-  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc">▶ YouTube 전체 가이드: 설치, 목소리, 학습, 읽기 (7분)</a>
+  <a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/tutorial.jpg" alt="YouTube의 Mimvox 튜토리얼" width="880"></a>
 </p>
 
 ## Mimvox 후원하기
