@@ -4,6 +4,10 @@
 
 * **Indication de l'accent tonique pour le russe :** quand le russe est choisi dans **Style** > **Langue**, « Parler »
   et « Livre » indiquent comment marquer l'accent d'un mot : un + devant la voyelle accentuée, comme dans м+ука.
+* **Les marques d'accent tonique en russe arrivent jusqu'à Chatterbox :** Chatterbox lit toutes les lettres en
+  minuscules, et une marque d'accent (un + devant la voyelle accentuée, une voyelle en majuscule ou un accent aigu) lui
+  parvenait sous forme de majuscule, donc se perdait. Elle lui parvient désormais sous forme d'accent aigu après la
+  voyelle.
 
 ## 0.12.3
 

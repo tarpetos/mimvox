@@ -4,6 +4,9 @@
 
 * **Stress hint for Russian:** with Russian chosen under **Style** > **Language**, Speak and Book say how to set a
   word's stress: a + before the stressed vowel, as in м+ука.
+* **Stress marks reach Chatterbox in Russian:** Chatterbox reads every letter in lower case, and a stress mark (a +
+  before the stressed vowel, a capital vowel or an acute accent) reached it as a capital, so the mark was lost. It now
+  reaches Chatterbox as an acute accent after the vowel.
 
 ## 0.12.3
 

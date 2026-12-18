@@ -4,6 +4,9 @@
 
 * **Suggerimento sull'accento per il russo:** con il russo scelto in **Stile** > **Lingua**, Parla e Libro spiegano come
   segnare l'accento di una parola: un + prima della vocale accentata, come in м+ука.
+* **I segni d'accento nel testo russo arrivano a Chatterbox:** Chatterbox legge tutte le lettere in minuscolo, e un
+  segno d'accento (un + prima della vocale accentata, una vocale maiuscola o un accento acuto) gli arrivava come
+  maiuscola, quindi andava perso. Ora gli arriva come accento acuto dopo la vocale.
 
 ## 0.12.3
 
