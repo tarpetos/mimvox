@@ -4,6 +4,9 @@
 
 * **Podpowiedź o akcencie dla rosyjskiego:** gdy w **Styl** > **Język** wybrany jest rosyjski, „Mowa” i „Książka”
   podpowiadają, jak zaznaczyć akcent w słowie: + przed akcentowaną samogłoską, np. м+ука.
+* **Znaki akcentu w tekście rosyjskim docierają do modelu Chatterbox:** Chatterbox czyta wszystkie litery jako małe, a
+  znak akcentu (+ przed akcentowaną samogłoską, wielka samogłoska lub akut) docierał do niego jako wielka litera, więc
+  ginął. Teraz dociera do niego jako akut po samogłosce.
 
 ## 0.12.3
 

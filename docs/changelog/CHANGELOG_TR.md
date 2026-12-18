@@ -4,6 +4,9 @@
 
 * **Rusça için vurgu ipucu:** **Stil** > **Dil** altında Rusça seçildiğinde Konuşma ve Kitap, bir kelimenin vurgusunun
   nasıl işaretleneceğini gösterir: vurgulu ünlüden önce +, örneğin м+ука.
+* **Rusça metinde vurgu işaretleri Chatterbox'a ulaşıyor:** Chatterbox tüm harfleri küçük harf olarak okur; bir vurgu
+  işareti (vurgulu ünlüden önce +, büyük yazılmış ünlü ya da akut) ona büyük harf olarak ulaşıyor ve bu yüzden
+  kayboluyordu. Artık Chatterbox'a ünlüden sonra bir akut olarak ulaşıyor.
 
 ## 0.12.3
 

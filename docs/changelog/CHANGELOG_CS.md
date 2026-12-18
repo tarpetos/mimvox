@@ -4,6 +4,9 @@
 
 * **Nápověda k přízvuku pro ruštinu:** když je v **Styl** > **Jazyk** vybraná ruština, Řeč a Kniha ukazují, jak označit
   přízvuk slova: + před přízvučnou samohláskou, například м+ука.
+* **Značky přízvuku v ruském textu se dostanou k modelu Chatterbox:** Chatterbox čte všechna písmena jako malá a značka
+  přízvuku (+ před přízvučnou samohláskou, velká samohláska nebo čárka) k němu přicházela jako velké písmeno, takže se
+  ztratila. Teď k němu přichází jako čárka za samohláskou.
 
 ## 0.12.3
 
