@@ -1,13 +1,20 @@
 #![cfg_attr(all(not(debug_assertions), target_os = "windows"), windows_subsystem = "windows")]
 
+#[cfg(feature = "self-update")]
 mod apt;
 mod audio;
 #[cfg(target_os = "linux")]
 mod desktop;
+mod flavour;
 mod i18n;
 mod state;
+#[cfg(feature = "appstore")]
+mod storeruntime;
 mod ui;
+#[cfg(feature = "self-update")]
 mod update;
+#[cfg(feature = "appstore")]
+mod weights;
 
 use mimvox_engine_client as engine;
 use rune::{App, AppSpec, Titlebar};
@@ -67,6 +74,16 @@ fn keep_appimage_fds_to_self() {
                 libc::fcntl(fd, libc::F_SETFD, flags | libc::FD_CLOEXEC);
             }
         }
+    }
+}
+
+/// The program `mimvox <first> ...` runs instead of the app. The App Store build has neither.
+fn sibling(first: &std::ffi::OsStr) -> Option<&'static str> {
+    match first.to_str()? {
+        _ if flavour::APP_STORE => None,
+        "serve" => Some("mimvox-server"),
+        "mcp" => Some("mimvox-mcp"),
+        _ => None,
     }
 }
 
@@ -151,11 +168,9 @@ fn main() {
     leave_appimage_env();
     let mut args = std::env::args_os().skip(1).peekable();
     // Before the AppImage fds turn close-on-exec: the program run in this process's place keeps the image mounted.
-    if args.next_if(|a| a == "serve").is_some() {
-        run_sibling("mimvox-server", args);
-    }
-    if args.next_if(|a| a == "mcp").is_some() {
-        run_sibling("mimvox-mcp", args);
+    if let Some(name) = args.peek().and_then(|a| sibling(a)) {
+        args.next();
+        run_sibling(name, args);
     }
     if args.peek().is_some_and(|a| a == "--version" || a == "-V") {
         println!("mimvox {}", env!("CARGO_PKG_VERSION"));
@@ -183,6 +198,15 @@ fn main() {
         return refuse(&bad);
     }
     i18n::use_saved();
+    if let Ok(Some(data)) = engine::default_data_dir() {
+        ui::handoff::clean_up(&data);
+        #[cfg(feature = "appstore")]
+        if let Some(resources) = engine::find_resources()
+            && let Err(e) = storeruntime::connect(&resources, &data)
+        {
+            eprintln!("mimvox: cannot connect the bundled runtime: {e}");
+        }
+    }
     // Before `run`, so every window opened afterwards shows it.
     let _ = rune::set_app_icon(ICON_PNG);
     #[cfg(target_os = "linux")]
@@ -244,6 +268,25 @@ fn main() {
         engine.shutdown();
     }
     // Only after the app and the engine are gone.
+    #[cfg(feature = "self-update")]
     update::install_pending();
     ui::stats::write();
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    #[cfg(feature = "appstore")]
+    fn serve_and_mcp_are_not_there() {
+        assert_eq!(super::sibling("serve".as_ref()), None);
+        assert_eq!(super::sibling("mcp".as_ref()), None);
+    }
+
+    #[test]
+    #[cfg(not(feature = "appstore"))]
+    fn serve_and_mcp_start_their_programs() {
+        assert_eq!(super::sibling("serve".as_ref()), Some("mimvox-server"));
+        assert_eq!(super::sibling("mcp".as_ref()), Some("mimvox-mcp"));
+        assert_eq!(super::sibling("--version".as_ref()), None);
+    }
 }

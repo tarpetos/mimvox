@@ -59,6 +59,7 @@ pub struct AppState {
     pub redub: RedubState,
     pub formats: FormatsState,
     pub relocate: RelocateState,
+    pub handoff: crate::ui::handoff::HandoffState,
     pub langpick: crate::ui::lang::PickerState,
     pub playbar: crate::ui::playbar::PlaybarState,
     pub trash: crate::ui::trash::TrashState,
@@ -72,6 +73,7 @@ pub struct AppState {
     pub api: crate::ui::api::ApiState,
     pub voiceimport: crate::ui::voiceimport::ImportState,
     pub design: crate::ui::design::DesignState,
+    #[cfg_attr(feature = "appstore", expect(dead_code))]
     pub offer: crate::ui::offer::OfferState,
 }
 
@@ -104,6 +106,7 @@ impl Default for AppState {
             redub: RedubState::default(),
             formats: FormatsState::default(),
             relocate: RelocateState::default(),
+            handoff: Default::default(),
             langpick: Default::default(),
             playbar: Default::default(),
             trash: Default::default(),

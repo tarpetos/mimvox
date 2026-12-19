@@ -7,6 +7,9 @@
 * **Tasarım'daki dil listesi daha çok bilgi veriyor:** her dilin ne kadar net konuşulduğunu ve dots.tts gerekip
   gerekmediğini gösterir. Bunu gerektiren bir dil ya da kurulu olmayan bir model seçerseniz Tasarım onu kurmayı önerir.
 * **dots.tts artık çok daha az sessiz klip üretiyor:** ara sıra cümle yerine birkaç saniyelik sessizlik döndürüyordu.
+* **Tek dosyada bir ses:** Bir sesteki **Dosyaya kaydet…**, onu referans klipleri ve eğitilmiş modeliyle birlikte tek
+  bir `.mimvoice` dosyası olarak kaydeder. Başka bir bilgisayarda **Ses modeli içe aktar…** > **Ses dosyası aç…** ile
+  açılır.
 
 ## 0.13.0
 

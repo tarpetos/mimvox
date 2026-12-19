@@ -7,6 +7,9 @@
 * **Seznam jazyků v Návrhu říká víc:** ukazuje, jak srozumitelně každý jazyk zní a zda vyžaduje dots.tts. Když vyberete
   jazyk, který ho vyžaduje, nebo model, který není nainstalovaný, Návrh nabídne instalaci.
 * **dots.tts vytváří mnohem méně tichých nahrávek:** občas vrátil místo věty několik sekund ticha.
+* **Hlas jako jeden soubor:** **Uložit do souboru…** u hlasu ho uloží i s referenčními nahrávkami a natrénovaným modelem
+  jako jeden soubor `.mimvoice`. Na jiném počítači ho otevřeš přes **Importovat hlasový model…** > **Otevřít soubor s
+  hlasem…**.
 
 ## 0.13.0
 

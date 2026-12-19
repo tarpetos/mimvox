@@ -7,6 +7,9 @@
 * **L'elenco delle lingue in Design dice di più:** mostra quanto è chiara ogni lingua e se richiede dots.tts. Se scegli
   una lingua che lo richiede o un modello non installato, l'app propone di installarlo.
 * **dots.tts crea molte meno clip mute:** ogni tanto restituiva qualche secondo di silenzio al posto di una frase.
+* **Una voce in un solo file:** **Salva in un file…** su una voce la salva, con le clip di riferimento e il modello
+  addestrato, in un file `.mimvoice`. Su un altro computer si apre con **Importa modello vocale…** > **Apri un file di
+  voce…**.
 
 ## 0.13.0
 

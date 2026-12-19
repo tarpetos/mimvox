@@ -8,21 +8,27 @@ use super::theme::{Palette, radius, ty};
 use super::voices::{self, kit};
 use super::{book, errors, events, onboarding, settings};
 use crate::engine::EngineMsg;
-use crate::engine::path::FullPath;
 use crate::engine::protocol::{BookSummary, Hello};
 use crate::i18n::{Said, t, tf};
 use crate::state::{AppState, Screen};
-use mimvox_licence::{Licence, Mode, Outcome, Refused, State, Store, VerifyingKey};
+use mimvox_licence::{Licence, Mode, Outcome, State, Store, VerifyingKey};
 use rune::{Color, El, Tx, col, el, row, text};
-use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex};
 
+#[cfg_attr(not(feature = "appstore"), path = "licence/store_none.rs")]
+mod store;
+#[cfg(feature = "appstore")]
+pub(super) use store::SCENES as STORE_SCENES;
+
+#[cfg(not(feature = "appstore"))]
 pub(super) const PAGE: &str = "https://hevlich.com/mimvox/commercial";
+#[cfg(not(feature = "appstore"))]
 pub(super) const MARK_PAGE: &str = "https://hevlich.com/mimvox/mark";
 const RULES_SEEN_KEY: &str = "licence_rules_seen";
 /// The engine's reason for refusing a voice that nobody answered for; `detail` is the voice's id.
 pub const ORIGIN_UNKNOWN: &str = "voice_origin_unknown";
+#[cfg(not(feature = "appstore"))]
 const MAX_FILE: u64 = 64 * 1024;
 
 /// One exchange at a time: the receipt of an earlier question must not replace the answer to a later one.
@@ -36,6 +42,8 @@ pub enum Dialog {
     NoModel,
     /// The server has not confirmed the licence for this computer: nothing says that it moved.
     Confirm,
+    #[cfg(feature = "appstore")]
+    SignIn,
 }
 
 /// Why this computer is in Personal mode although Commercial was on.
@@ -96,6 +104,7 @@ pub struct LicenceState {
     active: bool,
     commercial: bool,
     dialog: Option<Dialog>,
+    #[cfg(not(feature = "appstore"))]
     picking: bool,
     checking: bool,
     /// A licence file opened from outside the app, until [`settle`] can take it.
@@ -112,6 +121,7 @@ pub struct LicenceState {
     wished: bool,
     notice: Option<Notice>,
     origin: Option<Origin>,
+    purchase: store::Purchase,
 }
 
 impl Default for LicenceState {
@@ -128,6 +138,7 @@ impl Default for LicenceState {
             active: false,
             commercial: false,
             dialog: None,
+            #[cfg(not(feature = "appstore"))]
             picking: false,
             opened: None,
             checking: false,
@@ -141,6 +152,7 @@ impl Default for LicenceState {
             wished: false,
             notice: None,
             origin: None,
+            purchase: store::Purchase::new(scripted),
         }
     }
 }
@@ -173,6 +185,7 @@ struct Stored {
     licence: Option<Licence>,
     state: Option<State>,
     wanted: bool,
+    bought: Option<store::Kept>,
 }
 
 pub fn available(s: &AppState) -> bool {
@@ -181,6 +194,9 @@ pub fn available(s: &AppState) -> bool {
 
 /// The licence on this computer, in use or not.
 pub fn number(s: &AppState) -> Option<u32> {
+    if store::held(s).is_some() {
+        return store::own_number(s);
+    }
     s.licence.licence.as_ref().map(|l| l.number)
 }
 
@@ -195,10 +211,15 @@ pub fn without_licence(s: &mut AppState) {
 }
 
 pub fn mode(s: &AppState) -> Mode {
-    match &s.licence.licence {
-        Some(l) if s.licence.available && s.licence.commercial => Mode::Commercial { number: l.number },
+    match store::in_use(s).or(s.licence.licence.as_ref().map(|l| l.number)) {
+        Some(number) if s.licence.available && s.licence.commercial => Mode::Commercial { number },
         _ => Mode::Personal,
     }
+}
+
+/// Whether Commercial mode may be switched on: an App Store purchase, or a licence active on this computer.
+fn usable(s: &AppState) -> bool {
+    store::held(s).is_some() || s.licence.active
 }
 
 fn commercial(s: &AppState) -> bool {
@@ -207,7 +228,9 @@ fn commercial(s: &AppState) -> bool {
 
 /// The mode is not known until the data folder has been read; the engine starts after that.
 pub fn reading(s: &AppState) -> bool {
-    s.licence.available && link(s).is_some_and(|link| s.licence.reading || s.licence.read.as_ref() != Some(&link.data))
+    s.licence.available
+        && link(s)
+            .is_some_and(|link| s.licence.reading || s.licence.read.as_ref() != Some(&link.data) || store::awaited(s))
 }
 
 /// Why `item` cannot be used in Commercial mode; `None` in Personal mode and for everything that can.
@@ -328,6 +351,7 @@ fn waits(s: &AppState) -> Option<String> {
 }
 
 pub fn choose(s: &mut AppState, on: bool) {
+    store::unhoped(s);
     if on == commercial(s) {
         s.licence.entering = false;
         if !on && s.licence.wished {
@@ -347,12 +371,15 @@ pub fn choose(s: &mut AppState, on: bool) {
     s.licence.said = None;
     setuprun::ask_sizes_again(s);
     match &s.licence.licence {
-        None => s.licence.dialog = Some(Dialog::Buy),
-        Some(_) if !s.licence.active => {
+        _ if usable(s) => enter(s),
+        None => {
+            s.licence.dialog = Some(Dialog::Buy);
+            store::offered(s);
+        }
+        Some(_) => {
             let unconfirmed = s.licence.notice == Some(Notice::Unconfirmed);
             s.licence.dialog = Some(if unconfirmed { Dialog::Confirm } else { Dialog::Move });
         }
-        Some(_) => enter(s),
     }
 }
 
@@ -366,7 +393,7 @@ fn say_wait(s: &mut AppState, why: String) {
 fn enter(s: &mut AppState) {
     s.licence.dialog = None;
     s.licence.entering = false;
-    if !s.licence.active || commercial(s) {
+    if !usable(s) || commercial(s) {
         return;
     }
     if let Some(why) = waits(s) {
@@ -441,7 +468,7 @@ pub fn engine_refused(s: &mut AppState) {
 }
 
 fn ask(s: &mut AppState) {
-    if s.licence.asking {
+    if store::ask(s) || s.licence.asking {
         return;
     }
     let (Some(link), Some(licence)) = (link(s), &s.licence.licence) else { return };
@@ -493,6 +520,10 @@ fn answered(s: &mut AppState, id: &str, take: bool, outcome: Outcome) {
         Outcome::Revoked => Notice::Revoked,
         Outcome::NotAccepted | Outcome::Unreachable(_) => return,
     };
+    if store::in_use(s).is_some() {
+        s.licence.active = false;
+        return;
+    }
     if commercial(s) {
         s.licence.lost = Some(lost);
         return;
@@ -527,6 +558,7 @@ fn use_here(s: &mut AppState) {
     });
 }
 
+#[cfg(not(feature = "appstore"))]
 fn load(s: &mut AppState) {
     if s.licence.picking || s.licence.checking {
         return;
@@ -552,7 +584,11 @@ fn load(s: &mut AppState) {
     });
 }
 
+#[cfg(feature = "appstore")]
+pub fn open_files(_: &mut AppState, _: &[PathBuf]) {}
+
 /// A double click on a licence file, or one dropped on the app. Other files are not ours.
+#[cfg(not(feature = "appstore"))]
 pub fn open_files(s: &mut AppState, files: &[PathBuf]) {
     let ours =
         |file: &&PathBuf| file.extension().is_some_and(|end| end.eq_ignore_ascii_case(mimvox_licence::EXTENSION));
@@ -562,6 +598,7 @@ pub fn open_files(s: &mut AppState, files: &[PathBuf]) {
 }
 
 /// Waits until the stored licence is read, so that the right dialog shows what came of it.
+#[cfg(not(feature = "appstore"))]
 fn take_opened(s: &mut AppState) -> bool {
     let l = &s.licence;
     if l.opened.is_none() || l.reading || l.picking || l.checking {
@@ -581,6 +618,7 @@ fn take_opened(s: &mut AppState) -> bool {
     true
 }
 
+#[cfg(not(feature = "appstore"))]
 fn took_opened(s: &mut AppState, result: Result<(Licence, Outcome), Said>, enters: bool) {
     loaded(s, result);
     if enters && s.licence.said.is_none() {
@@ -594,7 +632,11 @@ fn took_opened(s: &mut AppState, result: Result<(Licence, Outcome), Said>, enter
 }
 
 /// The stored licence stays until the server confirms the one in `file`.
+#[cfg(not(feature = "appstore"))]
 fn take_file(link: &Link, file: PathBuf) -> Result<(Licence, Outcome), Said> {
+    use crate::engine::path::FullPath;
+    use mimvox_licence::Refused;
+    use std::io::Read;
     let file = FullPath::input_file(file).map_err(|refused| {
         eprintln!("mimvox: {refused}");
         Said::new(move || errors::cannot_open(&refused))
@@ -611,6 +653,7 @@ fn take_file(link: &Link, file: PathBuf) -> Result<(Licence, Outcome), Said> {
     Ok((licence, outcome))
 }
 
+#[cfg(not(feature = "appstore"))]
 fn loaded(s: &mut AppState, result: Result<(Licence, Outcome), Said>) {
     s.licence.checking = false;
     match result {
@@ -652,12 +695,17 @@ fn remove(s: &mut AppState) {
         shell::toast(s, Tone::Warning, errors::logged(&onboarding::settings_not_saved(&e), e));
         return;
     }
-    set_mode(s, false);
+    let goes_on = commercial(s) && store::held(s).is_some();
+    store::stands_alone(s);
+    if !goes_on || !set_mode(s, true) {
+        set_mode(s, false);
+    }
     let l = &mut s.licence;
     (l.licence, l.arrived, l.active, l.lost, l.notice, l.said) = (None, None, false, None, None, None);
 }
 
 pub fn settle(s: &mut AppState) -> bool {
+    store::watch(s);
     if let Some(link) = link(s).filter(|link| s.licence.available && s.licence.read.as_ref() != Some(&link.data)) {
         follow(s, &link);
         std::thread::spawn(move || {
@@ -665,16 +713,23 @@ pub fn settle(s: &mut AppState) -> bool {
             link.post(|s| started(s, stored));
         });
     }
+    #[cfg(not(feature = "appstore"))]
     let opened = take_opened(s);
+    #[cfg(feature = "appstore")]
+    let opened = false;
     let l = &s.licence;
-    if (l.arrived.is_none() && l.lost.is_none() && !l.entering) || waits(s).is_some() {
+    let nothing = l.arrived.is_none() && l.lost.is_none() && !l.entering && !store::has_next(s);
+    if nothing || waits(s).is_some() {
         return opened;
     }
     arrive(s);
+    store::arrive(s);
     if let Some(lost) = s.licence.lost.take() {
-        s.licence.active = false;
-        set_mode(s, false);
-        s.licence.notice = Some(lost);
+        s.licence.active &= store::ends(s);
+        store::stands_alone(s);
+        let goes_on = usable(s);
+        set_mode(s, goes_on);
+        s.licence.notice = (!goes_on).then_some(lost);
     }
     if s.licence.entering {
         enter(s);
@@ -684,6 +739,7 @@ pub fn settle(s: &mut AppState) -> bool {
 
 fn follow(s: &mut AppState, link: &Link) {
     let (available, rules_seen, opened) = (s.licence.available, s.licence.rules_seen, s.licence.opened.take());
+    let purchase = std::mem::take(&mut s.licence.purchase).in_another_folder();
     s.licence = LicenceState {
         available,
         rules_seen,
@@ -693,6 +749,7 @@ fn follow(s: &mut AppState, link: &Link) {
         server: link.server.clone(),
         read: Some(link.data.clone()),
         reading: true,
+        purchase,
         ..Default::default()
     };
 }
@@ -704,6 +761,7 @@ fn stored(link: &Link) -> Stored {
         licence: store.licence(&link.keys),
         state: store.receipt_state(&link.keys),
         wanted: store.wants_commercial(),
+        bought: store::kept(link),
     }
 }
 
@@ -711,10 +769,17 @@ fn started(s: &mut AppState, stored: Stored) {
     s.licence.reading = false;
     s.licence.licence = stored.licence;
     s.licence.active = stored.state == Some(State::Active);
-    if !stored.wanted {
-        return;
+    s.licence.wished = stored.wanted;
+    store::read(s, stored.bought);
+    if stored.wanted && !store::delays(s, stored.state) {
+        restore(s, stored.state);
     }
-    let lost = match stored.state {
+}
+
+/// Commercial mode comes back at the start, or the app says why it does not. `state`: what the stored receipt says.
+fn restore(s: &mut AppState, state: Option<State>) {
+    let state = if store::held(s).is_some() { Some(State::Active) } else { state };
+    let lost = match state {
         Some(State::Active) => {
             set_mode(s, true);
             ask(s);
@@ -723,7 +788,6 @@ fn started(s: &mut AppState, stored: Stored) {
         Some(State::Moved) => Notice::Moved,
         Some(State::Revoked) => Notice::Revoked,
         None => {
-            s.licence.wished = true;
             let known = s.licence.licence.is_some();
             s.licence.notice = Some(if known { Notice::Unconfirmed } else { Notice::NoLicence });
             ask(s);
@@ -810,6 +874,11 @@ pub fn banner(s: &AppState, p: Palette) -> Option<El> {
         Notice::Moved | Notice::Unconfirmed => Some(
             Button::new(t("licence.use_here")).small().key("licence-banner-use").on_press(|s| choose(s, true)).build(p),
         ),
+        #[cfg(feature = "appstore")]
+        Notice::NoLicence => Some(
+            Button::new(t("licence.turn_on")).small().key("licence-banner-on").on_press(|s| choose(s, true)).build(p),
+        ),
+        #[cfg(not(feature = "appstore"))]
         Notice::NoLicence => Some(
             Button::new(t("licence.load"))
                 .small()
@@ -849,15 +918,34 @@ pub fn banner(s: &AppState, p: Palette) -> Option<El> {
 fn close(s: &mut AppState) {
     s.licence.dialog = None;
     s.licence.said = None;
+    store::closed(s);
 }
 
-fn load_button(s: &AppState, p: Palette, key: &str, enabled: bool) -> El {
-    Button::new(t("licence.load"))
-        .icon(&icons::FILE)
-        .key(key)
-        .disabled(!enabled || s.licence.picking || s.licence.checking)
-        .on_press(load)
-        .build(p)
+#[cfg(not(feature = "appstore"))]
+fn mark_link(p: Palette) -> Option<El> {
+    let how = Button::new(t("licence.mark_how")).icon(&icons::OPEN).key("licence-mark-how");
+    let how = how.on_press_tx(|_, tx| {
+        let _ = tx.open_url(MARK_PAGE);
+    });
+    Some(row().child(how.build(p)))
+}
+
+/// Its page sells licences too.
+#[cfg(feature = "appstore")]
+fn mark_link(_: Palette) -> Option<El> {
+    None
+}
+
+/// The App Store build loads no licence file and names no other shop.
+#[cfg(not(feature = "appstore"))]
+fn load_button(s: &AppState, p: Palette, key: &str, enabled: bool) -> Option<El> {
+    let button = Button::new(t("licence.load")).icon(&icons::FILE).key(key);
+    Some(button.disabled(!enabled || s.licence.picking || s.licence.checking).on_press(load).build(p))
+}
+
+#[cfg(feature = "appstore")]
+fn load_button(_: &AppState, _: Palette, _: &str, _: bool) -> Option<El> {
+    None
 }
 
 fn use_button(s: &AppState, p: Palette, key: &str, enabled: bool) -> El {
@@ -869,24 +957,33 @@ fn use_button(s: &AppState, p: Palette, key: &str, enabled: bool) -> El {
         .build(p)
 }
 
-fn buy_button(p: Palette, key: &str) -> El {
-    Button::new(t("licence.buy"))
-        .primary()
-        .icon(&icons::OPEN)
-        .key(key)
-        .on_press_tx(|_, tx| {
-            let _ = tx.open_url(PAGE);
-        })
-        .build(p)
+#[cfg(not(feature = "appstore"))]
+fn buy_button(p: Palette, key: &str) -> Option<El> {
+    let button = Button::new(t("licence.buy")).primary().icon(&icons::OPEN).key(key);
+    Some(
+        button
+            .on_press_tx(|_, tx| {
+                let _ = tx.open_url(PAGE);
+            })
+            .build(p),
+    )
+}
+
+#[cfg(feature = "appstore")]
+fn buy_button(_: Palette, _: &str) -> Option<El> {
+    None
 }
 
 /// What the last attempt came to, or that one is under way.
 fn progress(s: &AppState, p: Palette) -> Option<El> {
-    if s.licence.checking {
-        return Some(kit::notice(&p, Tone::Accent, &t("licence.checking")).key("licence-said").role("status"));
+    let shopping = store::shopping(s);
+    if s.licence.checking || shopping {
+        let said = if shopping { t("licence.shop_waits") } else { t("licence.checking") };
+        return Some(kit::notice(&p, Tone::Accent, &said).key("licence-said").role("status"));
     }
-    let said = s.licence.said.as_ref()?;
-    Some(kit::notice(&p, Tone::Warning, &said.get()).key("licence-said").role("status"))
+    let no_product = || store::no_product(s).filter(|_| s.licence.dialog == Some(Dialog::Buy));
+    let said = s.licence.said.as_ref().map(Said::get).or_else(no_product)?;
+    Some(kit::notice(&p, Tone::Warning, &said).key("licence-said").role("status"))
 }
 
 pub fn shows_sizes(s: &AppState) -> bool {
@@ -925,6 +1022,8 @@ pub fn overlay(s: &AppState, p: Palette) -> Option<El> {
         Dialog::Move => t("licence.move_title"),
         Dialog::Confirm => t("licence.confirm_title"),
         Dialog::First | Dialog::NoModel => t("licence.first_title"),
+        #[cfg(feature = "appstore")]
+        Dialog::SignIn => t("licence.sign_in_title"),
     };
     let para = |said: String| text(said).font(ty::BODY).color(p.text_dim).wrap();
     let limits = || {
@@ -935,16 +1034,8 @@ pub fn overlay(s: &AppState, p: Palette) -> Option<El> {
             .child(settings::point(p, &t("licence.not_covered")))
     };
     let mark = || {
-        let how = Button::new(t("licence.mark_how")).icon(&icons::OPEN).key("licence-mark-how");
-        let how = how.on_press_tx(|_, tx| {
-            let _ = tx.open_url(MARK_PAGE);
-        });
-        col()
-            .key("licence-mark")
-            .w_full()
-            .gap(6.0)
-            .child(text(t("licence.mark_benefit")).font(ty::BODY).color(p.text).wrap())
-            .child(row().child(how.build(p)))
+        let said = text(t("licence.mark_benefit")).font(ty::BODY).color(p.text).wrap();
+        col().key("licence-mark").w_full().gap(6.0).child(said).children(mark_link(p))
     };
     let models = || {
         let (needed, here) = models_said(s);
@@ -957,7 +1048,9 @@ pub fn overlay(s: &AppState, p: Palette) -> Option<El> {
     match dialog {
         Dialog::Buy => {
             card = card.child(para(t("licence.buy_text"))).child(mark()).child(models()).child(limits());
-            buttons = buttons.child(load_button(s, p, "licence-load", true)).child(buy_button(p, "licence-buy"));
+            card = card.children(store::other_ways(s, p));
+            buttons = buttons.children(load_button(s, p, "licence-load", true)).children(buy_button(p, "licence-buy"));
+            buttons = buttons.children(store::buy_button(s, p));
         }
         Dialog::Move => {
             card = card.child(para(t("licence.move_text")));
@@ -966,6 +1059,11 @@ pub fn overlay(s: &AppState, p: Palette) -> Option<El> {
         Dialog::Confirm => {
             card = card.child(para(t("licence.confirm_text")));
             buttons = buttons.child(use_button(s, p, "licence-use", true));
+        }
+        #[cfg(feature = "appstore")]
+        Dialog::SignIn => {
+            card = card.child(store::sign_in_form(s, p));
+            buttons = buttons.child(store::sign_in_button(s, p));
         }
         Dialog::First => {
             card = card.child(limits().child(settings::point(p, &t("licence.mark_note"))));
@@ -1039,6 +1137,9 @@ pub fn origin_overlay(s: &AppState, p: Palette) -> Option<El> {
 }
 
 pub fn summary(s: &AppState) -> String {
+    if let Some(said) = store::summary(s) {
+        return said;
+    }
     match &s.licence.licence {
         None => t("licence.none"),
         Some(l) => format!("{} · {}", mimvox_licence::label(l.number), state_name(s)),
@@ -1061,14 +1162,18 @@ pub fn section(s: &AppState, p: Palette) -> El {
         let said = tf("licence.next", &[("number", &mimvox_licence::label(next.number))]);
         body = body.child(kit::notice(&p, Tone::Accent, &said).key("licence-next").role("status"));
     }
+    if let Some(bought) = store::section(s, p) {
+        return body.child(bought);
+    }
     let Some(l) = &s.licence.licence else {
         let (needed, here) = models_said(s);
         let said = [t("licence.buy_text"), needed].into_iter().chain(here);
         return body.children(said.map(caption)).children(progress(s, p)).child(
             row()
                 .gap(8.0)
-                .child(load_button(s, p, "licence-section-load", free))
-                .child(buy_button(p, "licence-section-buy")),
+                .children(load_button(s, p, "licence-section-load", free))
+                .children(buy_button(p, "licence-section-buy"))
+                .children(store::section_buttons(s, p)),
         );
     };
     let fact = |name: String, value: El| {
@@ -1117,7 +1222,7 @@ pub fn section(s: &AppState, p: Palette) -> El {
     }
     buttons = buttons
         .children((!s.licence.active).then(|| use_button(s, p, "licence-section-use", free)))
-        .child(load_button(s, p, "licence-section-load", free))
+        .children(load_button(s, p, "licence-section-load", free))
         .child(
             Button::new(t("licence.remove"))
                 .icon(&icons::TRASH)
@@ -1149,12 +1254,13 @@ pub(super) fn demo(s: &mut AppState, active: bool, commercial: bool) {
 }
 
 /// A build that can sell a licence, without one.
+#[cfg(not(feature = "appstore"))]
 pub(super) fn demo_none(s: &mut AppState) {
     demo(s, false, false);
     s.licence.licence = None;
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(feature = "appstore")))]
 pub(super) fn no_key(s: &mut AppState) {
     s.licence.available = false;
 }
@@ -1389,10 +1495,13 @@ pub fn scenes() -> &'static [super::Scene] {
     ]
 }
 
-#[cfg(test)]
+/// These test the licence file and the shop link, which the App Store build does not have.
+#[cfg(all(test, not(feature = "appstore")))]
 mod tests {
     use super::*;
+    use crate::engine::path::FullPath;
     use mimvox_licence::{Receipt, SigningKey, seal};
+    use std::io::Read;
 
     const ID: &str = "lic-1";
     const ON: Mode = Mode::Commercial { number: 427193 };

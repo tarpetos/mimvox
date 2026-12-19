@@ -9,6 +9,9 @@
   dots.tts benötigt. Wählst du eine solche Sprache oder ein nicht installiertes Modell, bietet „Gestaltung“ die
   Installation an.
 * **Viel weniger stumme Aufnahmen von dots.tts:** Ab und zu lieferte es statt eines Satzes ein paar Sekunden Stille.
+* **Eine Stimme als eine Datei:** **In eine Datei sichern…** an einer Stimme sichert sie samt Referenzaufnahmen und
+  trainiertem Modell als eine `.mimvoice`-Datei. Auf einem anderen Computer öffnest du sie mit **Stimmmodell
+  importieren…** > **Stimmdatei öffnen…**.
 
 ## 0.13.0
 

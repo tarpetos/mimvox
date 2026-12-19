@@ -54,8 +54,18 @@ impl std::fmt::Display for BadPath {
 
 impl std::error::Error for BadPath {}
 
+/// The App Store build finds these in its own bundle and container, never where a variable points.
+const OWN_PATHS: [&str; 5] = ["MIMVOX_RESOURCES", "MIMVOX_ENGINE_SRC", "MIMVOX_RUNTIME", "MIMVOX_UV", "MIMVOX_FFMPEG"];
+
+fn heeded(name: &str) -> bool {
+    !(cfg!(feature = "appstore") && OWN_PATHS.contains(&name))
+}
+
 /// Set and not empty; [`check_env`] has held it to what it names.
 pub fn env_path(name: &str) -> Option<FullPath> {
+    if !heeded(name) {
+        return None;
+    }
     std::env::var_os(name).filter(|v| !v.is_empty()).and_then(|v| FullPath::full(v).ok())
 }
 
@@ -109,7 +119,7 @@ fn told(name: &str, given: &Path, named: Named) -> Result<(), BadPath> {
 }
 
 fn check_vars(var: impl Fn(&str) -> Option<std::ffi::OsString>) -> Result<(), BadPath> {
-    for (name, named) in NAMED {
+    for (name, named) in NAMED.into_iter().filter(|(name, _)| heeded(name)) {
         if let Some(given) = var(name).filter(|v| !v.is_empty()) {
             told(name, Path::new(&given), named)?;
         }
@@ -165,6 +175,14 @@ fn pointed(file: &Path, text: &str) -> Result<FullPath, BadPath> {
     if dir.is_dir() { Ok(dir) } else { Err(BadPath { missing: true, ..bad(format!("{dir} is not there")) }) }
 }
 
+/// The App Store build's data folder is its container: there is no pointer to another.
+fn pointer_file() -> Option<FullPath> {
+    if cfg!(feature = "appstore") {
+        return None;
+    }
+    pointer_base().and_then(|b| FullPath::full(b).ok()).map(|b| b.join(APP_DIR).join("location.toml"))
+}
+
 /// `MIMVOX_DATA`, else `data_dir` from the `location.toml` pointer written by setup, else the platform default. A
 /// pointer that is there and names no folder that can be used is an error: the default is not the folder chosen.
 pub fn default_data_dir() -> Result<Option<FullPath>, BadPath> {
@@ -172,9 +190,7 @@ pub fn default_data_dir() -> Result<Option<FullPath>, BadPath> {
         told("MIMVOX_DATA", Path::new(&dir), Named::Folder)?;
         return Ok(env_path("MIMVOX_DATA"));
     }
-    if let Some(file) =
-        pointer_base().and_then(|b| FullPath::full(b).ok()).map(|b| b.join(APP_DIR).join("location.toml"))
-    {
+    if let Some(file) = pointer_file() {
         match file.read_to_string() {
             Ok(text) => return pointed(&file, &text).map(Some),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
@@ -222,6 +238,8 @@ pub fn find_resources() -> Option<FullPath> {
         candidates.push(dir.join("resources"));
         candidates.extend(ancestors(dir));
     }
+    // A store build is never run from a checkout, and the folder it was built in must not be inside it.
+    #[cfg(not(feature = "appstore"))]
     if let Ok(manifest) = FullPath::full(env!("CARGO_MANIFEST_DIR")) {
         candidates.extend(ancestors(&manifest));
     }
@@ -439,6 +457,19 @@ impl EngineClient {
             .stderr(Stdio::piped());
         if let Some(number) = opts.commercial {
             cmd.args(["--commercial", &number.to_string()]);
+        }
+        // The App Store build downloads weights itself and nothing else: the engine never reaches out, and what it
+        // caches stays in the container.
+        #[cfg(feature = "appstore")]
+        {
+            cmd.env("HF_HUB_OFFLINE", "1")
+                .env("TRANSFORMERS_OFFLINE", "1")
+                .env("HF_HOME", cfg.data_dir.join("cache/huggingface").plain()?)
+                .env("TORCH_HOME", cfg.data_dir.join("cache/torch").plain()?)
+                .env("XDG_CACHE_HOME", cfg.data_dir.join("cache").plain()?);
+            if let Some(resources) = cfg.engine_src.parent().and_then(|src| src.parent()) {
+                cmd.env("NLTK_DATA", resources.join("runtime/engine/nltk_data").plain()?);
+            }
         }
         #[cfg(windows)]
         {
@@ -735,6 +766,21 @@ fn engine_command(python: &FullPath, engine_src: &FullPath) -> Result<Command, p
     Ok(cmd)
 }
 
+#[cfg(all(test, feature = "appstore"))]
+mod store_tests {
+    use super::*;
+
+    #[test]
+    fn the_store_build_takes_no_path_from_outside() {
+        for name in ["MIMVOX_RESOURCES", "MIMVOX_ENGINE_SRC", "MIMVOX_RUNTIME", "MIMVOX_UV", "MIMVOX_FFMPEG"] {
+            assert!(!heeded(name), "{name}");
+        }
+        assert!(heeded("MIMVOX_DATA"));
+        assert!(check_vars(|name| (name != "MIMVOX_DATA").then(|| "/nowhere/at/all".into())).is_ok());
+        assert!(pointer_file().is_none());
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -783,6 +829,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(not(feature = "appstore"))]
     fn a_path_the_program_is_started_with_is_what_it_has_to_be() {
         let base = std::env::temp_dir().join(format!("mimvox-told-{}", std::process::id()));
         let tools = base.join("tools");

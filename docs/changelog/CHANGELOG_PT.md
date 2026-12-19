@@ -9,6 +9,9 @@
   escolher um idioma que precisa dele ou um modelo que não está instalado, o app oferece a instalação.
 * **O dots.tts cria bem menos áudios mudos:** de vez em quando ele devolvia alguns segundos de silêncio em vez de uma
   frase.
+* **Uma voz em um só arquivo:** **Salvar em um arquivo…** em uma voz a salva, com os clipes de referência e o modelo
+  treinado, em um arquivo `.mimvoice`. Em outro computador, abra com **Importar modelo de voz…** > **Abrir um arquivo de
+  voz…**.
 
 ## 0.13.0
 

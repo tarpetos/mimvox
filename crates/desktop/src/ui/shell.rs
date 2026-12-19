@@ -365,6 +365,10 @@ pub fn request(s: &mut AppState, method: &str, params: Value) -> Option<u64> {
 pub(super) struct Asked {
     pub what: &'static str,
     pub ask: fn(&mut AppState),
+    #[cfg_attr(
+        feature = "appstore",
+        expect(dead_code, reason = "read by the licence tests, which this build leaves out")
+    )]
     pub asks: fn(&AppState) -> bool,
     pub waits: Option<&'static str>,
 }
@@ -969,6 +973,9 @@ pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
         body = body.child(b);
     }
     if let Some(b) = super::onboarding::gpu_fallback_banner(s, p) {
+        body = body.child(b);
+    }
+    if let Some(b) = super::handoff::banner(s, p) {
         body = body.child(b);
     }
     // No fade: two tabs blended at 4K took 40 ms a frame, and the sleeping GPU does not wake up in time.

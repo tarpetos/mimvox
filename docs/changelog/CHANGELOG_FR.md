@@ -9,6 +9,9 @@
   Si vous choisissez une telle langue ou un modèle qui n'est pas installé, l'application propose de l'installer.
 * **dots.tts produit beaucoup moins d'extraits muets :** il renvoyait parfois quelques secondes de silence au lieu d'une
   phrase.
+* **Une voix en un seul fichier :** **Enregistrer dans un fichier…** sur une voix l’enregistre, avec ses extraits de
+  référence et son modèle entraîné, dans un fichier `.mimvoice`. Sur un autre ordinateur, ouvre-le avec **Importer un
+  modèle de voix…** > **Ouvrir un fichier de voix…**.
 
 ## 0.13.0
 
