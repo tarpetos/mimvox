@@ -8,6 +8,9 @@
 * **Lista języków na karcie Tworzenie mówi więcej:** pokazuje, jak wyraźnie brzmi każdy język i czy wymaga dots.tts. Gdy
   wybierzesz taki język albo model, który nie jest zainstalowany, karta zaproponuje instalację.
 * **dots.tts tworzy znacznie mniej niemych nagrań:** co jakiś czas zamiast zdania zwracał kilka sekund ciszy.
+* **Głos w jednym pliku:** **Zapisz do pliku…** przy głosie zapisuje go razem z nagraniami referencyjnymi i wytrenowanym
+  modelem jako jeden plik `.mimvoice`. Na innym komputerze otworzysz go przez **Importuj model głosu…** > **Otwórz plik
+  głosu…**.
 
 ## 0.13.0
 

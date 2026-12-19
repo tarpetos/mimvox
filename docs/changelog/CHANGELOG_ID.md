@@ -9,6 +9,9 @@
   perlu dots.tts. Jika Anda memilih bahasa yang memerlukannya atau model yang belum terpasang, Desain menawarkan untuk
   memasangnya.
 * **dots.tts kini jauh lebih jarang membuat klip senyap:** sesekali ia menghasilkan beberapa detik keheningan, bukan kalimat.
+* **Satu suara dalam satu file:** **Simpan ke file…** pada sebuah suara menyimpannya, beserta klip referensi dan model
+  terlatihnya, sebagai satu file `.mimvoice`. Di komputer lain, buka dengan **Impor model suara…** > **Buka file
+  suara…**.
 
 ## 0.13.0
 
