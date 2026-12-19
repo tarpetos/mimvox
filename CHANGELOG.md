@@ -8,6 +8,8 @@
 * **The language list in Design says more:** it shows how clearly each language is spoken and whether it needs dots.tts.
   Pick a language that needs it, or a model that is not installed, and Design offers to install it.
 * **Far fewer silent clips from dots.tts:** now and then it returned a few seconds of silence instead of a sentence.
+* **A voice as one file:** **Save to a file…** on a voice saves it, with its reference clips and trained model, as one
+  `.mimvoice` file. **Import voice model…** > **Open a voice file…** opens it on another computer.
 
 ## 0.13.0
 
