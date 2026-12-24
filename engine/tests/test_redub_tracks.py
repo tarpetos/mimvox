@@ -1,6 +1,8 @@
 import asyncio
 import json
 import os
+import shutil
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -8,8 +10,8 @@ import numpy as np
 import pytest
 import soundfile as sf
 from mimvox_engine import audio_util as au
-from mimvox_engine import config, licence, media, results, speakers, speech
-from mimvox_engine.redub import tracks, video
+from mimvox_engine import config, licence, media, results, rvc, speakers, speech, tts, zsvc
+from mimvox_engine.redub import handlers, render, tracks, video
 from mimvox_engine.registry import EngineError
 
 SR = 48000
@@ -301,6 +303,243 @@ def test_the_projects_to_keep_are_a_list_of_ids(tmp_path, keep):
     source.write_bytes(b"RIFF")
     with pytest.raises(EngineError, match="keep"):
         asyncio.run(tracks.redub_tracks(Ctx(tmp_path), {"path": str(source), "keep": keep}))
+
+
+class Converter:
+    """Both converters: a loud tone as long as the clip, over its silence too."""
+
+    def __init__(self):
+        self.seconds = []
+
+    async def convert(self, src, dst, *_args, **_kwargs):
+        info = sf.info(src)
+        self.seconds.append(info.duration)
+        t = np.arange(info.frames) / info.samplerate
+        au.write_wav(dst, 0.9 * np.sin(2 * np.pi * 330 * t), info.samplerate)
+
+
+@pytest.fixture
+def converter(monkeypatch):
+    made = Converter()
+    monkeypatch.setattr(rvc, "get", lambda _runtime: made)
+    monkeypatch.setattr(zsvc, "get", lambda _runtime, _root: made)
+    monkeypatch.setattr(tts, "_RVC_STATUS", ["ready"])
+    return made
+
+
+def saved_voice(ctx, trained=True, designed_by="none"):
+    data = config.data_dir(ctx)
+    folder = data.voice("anna")
+    folder.mkdir(parents=True)
+    meta = {"id": "anna", "name": "Anna", "language": "en", "trained": trained, "designed_by": designed_by}
+    (folder / "voice.json").write_text(json.dumps(meta), encoding="utf-8")
+    sine(data.reference("anna"), 1.0)
+    if trained:
+        data.rvc_model("anna")[0].parent.mkdir()
+        data.rvc_model("anna")[0].write_bytes(b"x")
+
+
+def piece(file, start, offset, length):
+    return {"file": file, "start_s": start, "offset_s": offset, "length_s": length}
+
+
+def ask_voice(ctx, project, *clips):
+    params = {"project": project["id"], "clips": list(clips), "voice_id": "anna"}
+    return asyncio.run(tracks.redub_tracks_voice(ctx, params))
+
+
+def tags_of(project):
+    return json.loads((Path(project["folder"]) / "project.json").read_text(encoding="utf-8"))["tags"]
+
+
+def loudness(y):
+    return float(np.sqrt(np.mean(y**2)))
+
+
+@needs_ffmpeg
+@pytest.mark.parametrize("trained", [True, False])
+def test_a_whole_track_gets_another_voice_where_it_speaks(split, converter, trained):
+    ctx, project, y = split
+    saved_voice(ctx, trained)
+    file = project["tracks"][0]["file"]
+    done = ctx.finish(ask_voice(ctx, project, piece(file, 0.0, 0.0, 3.0)))
+    added = done["added"]
+    assert (done["mode"], done["project"], done["voice_id"]) == ("tracks_voice", project["id"], "anna")
+    assert (done["path"], done["start_s"], done["duration_s"]) == (added["path"], 0.0, 3.0)
+    assert (added["name"], added["duration_s"], Path(added["peaks"]).stat().st_size) == ("Anna", 3.0, 150)
+    assert {data["stage"] for event, data in ctx.events if event == "redub.progress"} >= {"decode", "convert", "save"}
+
+    got, _ = sf.read(added["path"], dtype="float32")
+    assert got.shape == (3 * SR,) and not got[int(1.3 * SR) :].any()
+    assert loudness(got[4800:43200]) == pytest.approx(loudness(y.mean(axis=0)[4800:43200] / 2), rel=0.05)
+    assert sum(converter.seconds) < 1.5
+
+    assert tags_of(project)[added["file"]] == au.AI_TAG
+    assert not list((Path(ctx.data_dir) / "outputs").glob("*")) and not any((Path(ctx.data_dir) / "tmp").iterdir())
+    heard = preview(ctx, project, [{"clips": [piece(added["file"], 0.0, 0.0, 3.0)]}])
+    assert np.abs(heard[0] - got)[400:-400].max() < 1e-3
+
+
+@needs_ffmpeg
+def test_a_part_of_a_track_gets_another_voice(split, converter):
+    ctx, project, _ = split
+    saved_voice(ctx)
+    file = project["tracks"][1]["file"]
+    done = ctx.finish(ask_voice(ctx, project, piece(file, 0.5, 0.5, 1.25)))
+    got, _ = sf.read(done["path"], dtype="float32")
+    assert (done["start_s"], len(got)) == (0.5, round(1.25 * SR))
+    assert not got[: SR // 5].any() and loudness(got[-SR // 2 :]) > 0.05
+
+
+@needs_ffmpeg
+def test_between_two_clips_the_new_voice_is_silent(split, converter):
+    ctx, project, _ = split
+    saved_voice(ctx)
+    file = project["tracks"][0]["file"]
+    done = ctx.finish(ask_voice(ctx, project, piece(file, 2.0, 0.6, 0.4), piece(file, 1.0, 0.0, 0.5)))
+    got, _ = sf.read(done["path"], dtype="float32")
+    assert (done["start_s"], len(got)) == (1.0, round(1.4 * SR))
+    assert not got[SR // 2 : SR].any()
+    assert loudness(got[: SR // 2]) > 0.05 and loudness(got[SR:]) > 0.05
+
+
+@needs_ffmpeg
+def test_a_new_voice_in_commercial_mode_carries_the_licence(split, converter, commercial):
+    ctx, project, _ = split
+    saved_voice(ctx)
+    commercial()
+    done = ctx.finish(ask_voice(ctx, project, piece(project["tracks"][0]["file"], 0.0, 0.0, 1.0)))
+    assert tags_of(project)[done["added"]["file"]] == au.ai_tag((427193,))
+    edit = [{"clips": [piece(done["added"]["file"], 0.0, 0.0, 1.0)]}]
+    params = {"project": project["id"], "tracks": edit, "output_format": "flac"}
+    saved = ctx.finish(asyncio.run(tracks.redub_tracks_export(ctx, params)))
+    side = json.loads(results.sidecar_path(saved["path"]).read_text(encoding="utf-8"))
+    assert (side["ai_generated"], side["licence"]) == (True, "MVX-0427193")
+
+
+@needs_ffmpeg
+def test_commercial_mode_refuses_a_personal_voice_and_a_personal_source(split, converter, commercial, tmp_path):
+    ctx, project, _ = split
+    saved_voice(ctx, designed_by="omnivoice")
+    sine(tmp_path / "personal.wav", 1.0, comment=au.AI_TAG)
+    params = {"project": project["id"], "path": str(tmp_path / "personal.wav")}
+    added = asyncio.run(tracks.redub_tracks_add(ctx, params))
+    commercial()
+    for file, reason in ((project["tracks"][0]["file"], "personal_voice"), (added["file"], "personal_file")):
+        with pytest.raises(EngineError) as err:
+            ask_voice(ctx, project, piece(file, 0.0, 0.0, 1.0))
+        assert err.value.reason == reason
+
+
+@needs_ffmpeg
+@pytest.mark.parametrize(
+    ("trained", "status", "answer"),
+    [
+        (True, "missing", ("not_ready", "loading")),
+        (True, "paused", ("not_ready", "loading")),
+        (False, "ready", ("bad_request", "not_trained")),
+    ],
+)
+def test_a_new_voice_without_its_converter_is_refused(split, converter, monkeypatch, trained, status, answer):
+    ctx, project, _ = split
+    saved_voice(ctx, trained)
+    monkeypatch.setattr(tts, "_RVC_STATUS", [status])
+    monkeypatch.setattr(zsvc, "get", lambda _runtime, _root: None)
+    with pytest.raises(EngineError) as err:
+        ask_voice(ctx, project, piece(project["tracks"][0]["file"], 0.0, 0.0, 1.0))
+    assert (err.value.code, err.value.reason) == answer
+
+
+def ended(ctx, started):
+    asyncio.run(ctx.jobs[started["job"]](started["job"]))
+    event, data = ctx.events[-1]
+    assert event == "redub.error"
+    return data
+
+
+@needs_ffmpeg
+@pytest.mark.parametrize("at", ["asked", "at work"])
+def test_a_new_voice_for_a_removed_project(split, converter, monkeypatch, at):
+    ctx, project, _ = split
+    saved_voice(ctx)
+    clip = piece(project["tracks"][0]["file"], 0.0, 0.0, 1.0)
+    if at == "asked":
+        shutil.rmtree(project["folder"])
+        with pytest.raises(EngineError) as err:
+            ask_voice(ctx, project, clip)
+        assert (err.value.code, err.value.reason) == ("not_found", "tracks_gone")
+        return
+    convert = render.convert
+
+    async def removed(*args):
+        shutil.rmtree(project["folder"])
+        return await convert(*args)
+
+    monkeypatch.setattr(render, "convert", removed)
+    data = ended(ctx, ask_voice(ctx, project, clip))
+    assert (data["code"], data["reason"]) == ("not_found", "tracks_gone")
+    assert not Path(project["folder"]).exists()
+
+
+@needs_ffmpeg
+@pytest.mark.parametrize("at", ["convert", "save"])
+def test_a_cancelled_new_voice_leaves_nothing(split, converter, monkeypatch, at):
+    ctx, project, _ = split
+    saved_voice(ctx)
+    before = {p.name for p in Path(project["folder"]).iterdir()}
+    tags = tags_of(project)
+    started = ask_voice(ctx, project, piece(project["tracks"][0]["file"], 0.0, 0.0, 1.0))
+    store = tracks._store
+
+    async def run():
+        loop = asyncio.get_running_loop()
+        task = asyncio.create_task(ctx.jobs[started["job"]](started["job"]))
+
+        def saved(*args):
+            made = store(*args)
+            loop.call_soon_threadsafe(task.cancel)
+            time.sleep(0.2)
+            return made
+
+        async def converts(*_args, **_kwargs):
+            task.cancel()
+            await asyncio.sleep(5)
+
+        monkeypatch.setattr(*((tracks, "_store", saved) if at == "save" else (converter, "convert", converts)))
+        await task
+
+    asyncio.run(run())
+    assert (ctx.events[-1][0], ctx.events[-1][1]["code"]) == ("redub.error", "cancelled")
+    assert {p.name for p in Path(project["folder"]).iterdir()} == before and tags_of(project) == tags
+    assert not any((Path(ctx.data_dir) / "tmp").iterdir()) and not tts.is_busy()
+
+
+@needs_ffmpeg
+def test_a_part_where_nobody_speaks_is_not_converted(split, converter):
+    ctx, project, _ = split
+    saved_voice(ctx)
+    data = ended(ctx, ask_voice(ctx, project, piece(project["tracks"][0]["file"], 1.5, 1.5, 1.0)))
+    assert data["code"] == "bad_request" and "no sound to convert" in data["message"]
+    assert not converter.seconds
+
+
+@needs_ffmpeg
+def test_a_converted_recording_is_converted_whole(split, converter, tmp_path):
+    ctx, *_ = split
+    saved_voice(ctx)
+    params = {"path": str(tmp_path / "scene.wav"), "mode": "convert", "voice_id": "anna"}
+    done = ctx.finish(asyncio.run(handlers.redub_render(ctx, params)))
+    assert (done["mode"], done["duration_s"], converter.seconds) == ("convert", 3.0, [3.0])
+
+
+def test_only_long_silences_are_left_out_of_a_conversion():
+    x = np.zeros(100 * 100, np.float32)
+    for a, b in ((10, 12), (13, 15), (40, 80)):
+        x[a * 100 : b * 100] = 0.1
+    chunks = render.sound_chunks(x, 100)
+    assert chunks[0] == (975, 1525) and (chunks[1][0], chunks[-1][1]) == (3975, 8025)
+    assert all(b - a <= render.CHUNK_MAX_S * 100 for a, b in chunks)
+    assert render.sound_chunks(np.zeros(1000, np.float32), 100) == []
 
 
 def said(*spans, people=3, seconds=10):

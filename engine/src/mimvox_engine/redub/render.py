@@ -28,6 +28,7 @@ SR = au.OUT_SR
 CHUNK_MIN_S, CHUNK_MAX_S = 15.0, 30.0
 MIN_TAIL_S = 2.0
 SILENT_PEAK = 1e-4
+SKIP_S, SKIP_PAD_S = 2.0, 0.25
 GAP_S = 0.12
 MIN_AVAIL_S = 0.25
 CLIP_GAP_S = 0.05
@@ -78,6 +79,17 @@ def split_chunks(x: np.ndarray, sr: int) -> list[tuple[int, int]]:
         cuts.pop()
     cuts.append(n)
     return list(itertools.pairwise(cuts))
+
+
+def sound_chunks(x: np.ndarray, sr: int) -> list[tuple[int, int]]:
+    """:func:`split_chunks` of the sound between silences of ``SKIP_S`` and longer; empty when all of it is silent."""
+    frame, pad = int(0.02 * sr), int(SKIP_PAD_S * sr)
+    loud = np.flatnonzero(np.maximum.reduceat(np.abs(x), np.arange(0, len(x), frame)) >= SILENT_PEAK)
+    out = []
+    for run in np.split(loud, np.flatnonzero(np.diff(loud) * frame > SKIP_S * sr) + 1) if len(loud) else []:
+        a, b = max(0, int(run[0]) * frame - pad), min(len(x), (int(run[-1]) + 1) * frame + pad)
+        out += [(a + c, a + d) for c, d in split_chunks(x[a:b], sr)]
+    return out
 
 
 def _write_clip(path: Path, x: np.ndarray, sr: int) -> Path:
@@ -160,10 +172,18 @@ def _as_loud_as(x: np.ndarray, y: np.ndarray) -> np.ndarray:
     return y * min(float(np.sqrt(np.mean(x**2))) / rms, 0.99 / peak)
 
 
-async def convert(source: np.ndarray, workdir: Path, clip: ClipConverter, progress: Progress) -> np.ndarray:
-    chunks = await aio.run_io(split_chunks, source, SR)
-    total = len(source)
-    out = np.zeros(total, dtype=np.float32)
+async def convert(
+    source: np.ndarray,
+    workdir: Path,
+    clip: ClipConverter,
+    progress: Progress,
+    chunks: list[tuple[int, int]] | None = None,
+) -> np.ndarray:
+    """What none of ``chunks`` covers is silent in the result; without them the whole ``source`` is converted."""
+    if chunks is None:
+        chunks = await aio.run_io(split_chunks, source, SR)
+    total = sum(b - a for a, b in chunks)
+    out = np.zeros(len(source), dtype=np.float32)
     done = 0
     for i, (a, b) in enumerate(chunks):
         piece = source[a:b]

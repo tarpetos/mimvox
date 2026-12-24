@@ -213,6 +213,7 @@
   "redub.tracks_missing": "Studio není nainstalováno. Nainstalujte modul Řeč, hudba a efekty v Nastavení > Moduly.",
   "redub.tracks_gone": "Tyto stopy už neexistují. Rozdělte nahrávku znovu.",
   "redub.tracks_silent": "V těchto stopách nezbyl žádný zvuk. Zapněte zvuk některé stopy, nebo vraťte změnu zpět.",
+  "redub.tracks_no_voice": "V této části není žádný zvuk k převedení. Vyberte delší část, ve které se mluví.",
   "redub.translation_to_unsupported": "Překlad do tohoto jazyka není podporován: {language}.",
   "redub.video_not_written": "Video se nepodařilo zapsat.",
   "redub.whisper_missing": "Chybí rozpoznávání řeči. Přidáte ho přeinstalováním Mimvoxu.",

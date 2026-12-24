@@ -209,6 +209,7 @@
   "redub.tracks_missing": "“录音室”尚未安装。请在“设置 > 模块”中安装“人声、音乐和音效”。",
   "redub.tracks_gone": "这些音轨已不存在。请重新分离录音。",
   "redub.tracks_silent": "这些音轨中已没有声音。请取消静音，或撤销更改。",
+  "redub.tracks_no_voice": "这一部分没有可转换的声音。请选择有人说话的更长部分。",
   "redub.translation_to_unsupported": "不支持翻译为{language}。",
   "redub.video_not_written": "无法写入视频。",
   "redub.whisper_missing": "缺少语音识别。请重新安装 Mimvox 以添加它。",

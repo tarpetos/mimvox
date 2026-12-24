@@ -198,6 +198,7 @@ JOBS = {
     "redub.dub": (redub_job, "redub.error"),
     "redub.render": (redub_beside_others, "redub.error"),
     "redub.tracks": (redub_tracks, "redub.error"),
+    "redub.tracks_voice": (redub_job, "redub.error"),
     "redub.tracks_export": (redub_beside_others, "redub.error"),
     "train.start": (train_start, "train.error"),
     "train.resume": (train_start, "train.error"),

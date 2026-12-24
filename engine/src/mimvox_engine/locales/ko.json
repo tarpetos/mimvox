@@ -209,6 +209,7 @@
   "redub.tracks_missing": "'스튜디오'가 설치되어 있지 않습니다. '설정 > 모듈'에서 '말소리, 음악, 효과음'을 설치하십시오.",
   "redub.tracks_gone": "이 트랙은 더 이상 없습니다. 녹음을 다시 분리하십시오.",
   "redub.tracks_silent": "이 트랙에는 남은 소리가 없습니다. 음소거를 해제하거나 실행을 취소하십시오.",
+  "redub.tracks_no_voice": "이 부분에는 변환할 소리가 없습니다. 누군가 말하는 더 긴 부분을 선택하십시오.",
   "redub.translation_to_unsupported": "{language}(으)로의 번역은 지원되지 않습니다.",
   "redub.video_not_written": "동영상을 쓰지 못했습니다.",
   "redub.whisper_missing": "음성 인식이 없습니다. Mimvox를 다시 설치해 추가하십시오.",

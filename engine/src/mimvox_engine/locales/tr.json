@@ -211,6 +211,7 @@
   "redub.tracks_missing": "Stüdyo yüklü değil. Konuşma, müzik ve efektler'i Ayarlar > Modüller bölümünden yükleyin.",
   "redub.tracks_gone": "Bu parçalar artık yok. Kaydı yeniden ayırın.",
   "redub.tracks_silent": "Bu parçalarda hiç ses kalmadı. Birinin sesini açın veya değişikliği geri alın.",
+  "redub.tracks_no_voice": "Bu bölümde dönüştürülecek ses yok. Birinin konuştuğu daha uzun bir bölüm seçin.",
   "redub.translation_to_unsupported": "Hedef dil {language} için çeviri desteklenmiyor.",
   "redub.video_not_written": "Video yazılamadı.",
   "redub.whisper_missing": "Konuşma tanıma eksik. Eklemek için Mimvox'u yeniden yükleyin.",

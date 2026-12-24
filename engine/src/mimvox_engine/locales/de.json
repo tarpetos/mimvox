@@ -211,6 +211,7 @@
   "redub.tracks_missing": "„Studio“ ist nicht installiert. Installieren Sie „Sprache, Musik und Effekte“ unter Einstellungen > Module.",
   "redub.tracks_gone": "Diese Spuren sind nicht mehr vorhanden. Trennen Sie die Aufnahme erneut.",
   "redub.tracks_silent": "In diesen Spuren ist kein Ton mehr übrig. Heben Sie eine Stummschaltung auf oder machen Sie die Änderung rückgängig.",
+  "redub.tracks_no_voice": "In diesem Teil ist kein Ton zum Umwandeln. Wählen Sie einen längeren Teil, in dem gesprochen wird.",
   "redub.translation_to_unsupported": "Übersetzung in diese Sprache wird nicht unterstützt: {language}.",
   "redub.video_not_written": "Das Video konnte nicht geschrieben werden.",
   "redub.whisper_missing": "Die Spracherkennung fehlt. Installieren Sie Mimvox neu, um sie hinzuzufügen.",

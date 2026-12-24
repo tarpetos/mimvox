@@ -572,6 +572,19 @@ class _Voice:
             return worker
         return None
 
+    async def converter(self, data: config.DataDir) -> render.ClipConverter:
+        if self.trained:
+            worker = rvc.get(self.ctx.runtime)
+            if worker is None or tts.models_status()["rvc"] != "ready":
+                raise EngineError("not_ready", t("redub.trained_voice_loading"), reason="loading")
+            return render.trained_converter(worker, self.pth, self.idx, self.index_rate)
+        if not self.ref.is_file():
+            raise EngineError("not_found", t("redub.no_recording"))
+        zs_worker = await aio.run_io(zsvc.get, self.ctx.runtime, data.root)
+        if zs_worker is None:
+            raise EngineError("bad_request", t("redub.not_trained"), reason="not_trained")
+        return render.zero_shot_converter(tts.bind_zero_shot(self.ctx, zs_worker, self.ref))
+
 
 async def _voice(ctx: Context, data: config.DataDir, params: dict[str, Any]) -> _Voice:
     voice = await aio.run_io(_Voice, ctx, data, params)
@@ -753,28 +766,11 @@ async def redub_render(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
         voice.timing = "keep"
     # RVC over music garbles it: convert runs on the voice alone for a video or a kept background.
     separate = out.keep_background or (mode == "convert" and out.video)
-    pth, idx, trained, index_rate = voice.pth, voice.idx, voice.trained, voice.index_rate
     segs = _segments(params) if mode == "respeak" else []
     _check_card()
     lang = _speak_language(params, segs) if mode == "respeak" else "en"
-    st = tts.models_status()
-    worker: rvc.RvcWorker | None = None
-    clip: render.ClipConverter | None = None
-    if mode == "convert":
-        if trained:
-            worker = rvc.get(ctx.runtime)
-            if worker is None or st["rvc"] != "ready":
-                raise EngineError("not_ready", t("redub.trained_voice_loading"), reason="loading")
-            clip = render.trained_converter(worker, pth, idx, index_rate)
-        else:
-            if not voice.ref.is_file():
-                raise EngineError("not_found", t("redub.no_recording"))
-            zs_worker = await aio.run_io(zsvc.get, ctx.runtime, data.root)
-            if zs_worker is None:
-                raise EngineError("bad_request", t("redub.not_trained"), reason="not_trained")
-            clip = render.zero_shot_converter(tts.bind_zero_shot(ctx, zs_worker, voice.ref))
-    else:
-        worker = voice.respeak_worker(lang)
+    clip = await voice.converter(data) if mode == "convert" else None
+    worker = voice.respeak_worker(lang) if mode == "respeak" else None
     choice = voice.accent_for(lang) if mode == "respeak" else accent.Choice("own")
 
     async def work(job: str, finish: Any) -> None:
@@ -824,8 +820,8 @@ async def redub_render(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
                     voice.temperature,
                     voice.quality,
                     worker,
-                    pth,
-                    idx,
+                    voice.pth,
+                    voice.idx,
                     how["index_rate"],
                     workdir,
                     progress,

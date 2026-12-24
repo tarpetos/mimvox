@@ -209,6 +209,7 @@
   "redub.tracks_missing": "Studio belum terpasang. Instal Ucapan, musik, dan efek di Pengaturan > Modul.",
   "redub.tracks_gone": "Trek ini sudah tidak ada. Pisahkan rekaman lagi.",
   "redub.tracks_silent": "Tidak ada suara yang tersisa di trek ini. Bunyikan salah satunya atau urungkan perubahan.",
+  "redub.tracks_no_voice": "Tidak ada suara untuk dikonversi di bagian ini. Pilih bagian yang lebih panjang saat seseorang berbicara.",
   "redub.translation_to_unsupported": "Terjemahan ke bahasa {language} tidak didukung.",
   "redub.video_not_written": "Video tidak dapat ditulis.",
   "redub.whisper_missing": "Pengenalan ucapan tidak ada. Instal ulang Mimvox untuk menambahkannya.",

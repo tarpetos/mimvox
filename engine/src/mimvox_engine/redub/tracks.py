@@ -3,6 +3,7 @@ is left of them after the user's changes."""
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import hashlib
 import json
@@ -24,8 +25,8 @@ from .. import aio, components, config, dubmix, licence, media, pathcheck, paths
 from .. import audio_util as au
 from ..i18n import t
 from ..registry import Context, EngineError, method
-from . import transcribe, video
-from .handlers import _path, _reg_job, ranges
+from . import render, transcribe, video
+from .handlers import _path, _reg_job, _voice, ranges
 
 log = logging.getLogger("mimvox.redub.tracks")
 
@@ -214,6 +215,32 @@ async def redub_tracks(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     return {"job": _reg_job(ctx, work, speech_job=True)}
 
 
+def _add(
+    data: config.DataDir,
+    params: dict[str, Any],
+    folder: Path,
+    kind: str,
+    y: np.ndarray,
+    tag: str | None,
+    stopped: threading.Event | None = None,
+) -> dict[str, Any]:
+    """``y`` as a new file of the project; none is left when that fails or ``stopped`` is set."""
+    name = f"{kind}-{uuid.uuid4().hex[:8]}"
+    try:
+        added = _store(folder, name, y)
+        with _adding:
+            _, info = _project(data, params)
+            if stopped is not None and stopped.is_set():
+                raise transcribe.Cancelled
+            info["tags"][added["file"]] = tag
+            _write_info(folder, info)
+    except BaseException:
+        for left in folder.glob(f"{name}.*"):
+            left.unlink(missing_ok=True)
+        raise
+    return added
+
+
 @method("redub.tracks_add")
 async def redub_tracks_add(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     path = _path(params)
@@ -229,13 +256,7 @@ async def redub_tracks_add(ctx: Context, params: dict[str, Any]) -> dict[str, An
         y = media.decode_pcm(path, SR, channels=channels).reshape(channels, -1)
         if not y.shape[-1]:
             raise EngineError("bad_request", t("redub.no_usable_audio"))
-        added = _store(folder, f"own-{uuid.uuid4().hex[:8]}", y)
-        tag = media.ai_comment(path)
-        with _adding:
-            _, info = _project(data, params)
-            info["tags"][added["file"]] = tag
-            _write_info(folder, info)
-        return {**added, "name": path.name}
+        return {**_add(data, params, folder, "own", y, media.ai_comment(path)), "name": path.name}
 
     return await aio.run_io(add)
 
@@ -288,17 +309,21 @@ def _blocks(clip: Clip) -> Iterator[tuple[int, np.ndarray]]:
             yield clip.start + a, y * np.clip(np.minimum(at + 1, length - at) / fade, 0.0, 1.0)
 
 
-def _mix(info: dict[str, Any], clips: list[Clip]) -> np.ndarray:
-    total = _total(info, clips)
-    channels = 1
-    for file in {c.file for c in clips}:
-        channels = max(channels, sf.info(file).channels)
+def _sum(clips: list[Clip], start: int, total: int, channels: int) -> np.ndarray:
     out = np.zeros((channels, total), dtype=np.float32)
     for clip in clips:
         for at, block in _blocks(clip):
-            fits = min(block.shape[1], max(0, total - at))
-            out[:, at : at + fits] += block[:, :fits]
-    return dubmix.limit(out, SR)[0]
+            fits = min(block.shape[1], max(0, start + total - at))
+            heard = block[:, :fits] if channels > 1 else block[:, :fits].mean(axis=0)
+            out[:, at - start : at - start + fits] += heard
+    return out
+
+
+def _mix(info: dict[str, Any], clips: list[Clip]) -> np.ndarray:
+    channels = 1
+    for file in {c.file for c in clips}:
+        channels = max(channels, sf.info(file).channels)
+    return dubmix.limit(_sum(clips, 0, _total(info, clips), channels), SR)[0]
 
 
 @method("redub.tracks_preview")
@@ -378,3 +403,91 @@ async def redub_tracks_export(ctx: Context, params: dict[str, Any]) -> dict[str,
             await aio.run_io(pathcheck.remove_tree, workdir, ignore_errors=True)
 
     return {"job": _reg_job(ctx, work, speech_job=True, exclusive=False)}
+
+
+def _voice_source(clips: list[Clip], start: int, total: int) -> tuple[np.ndarray, list[tuple[int, int]]]:
+    """The clips in mono at the converters' rate, and what of it to convert."""
+    x = au.resample(_sum(clips, start, total, 1)[0], SR, render.SR)
+    chunks = render.sound_chunks(x, render.SR) if total >= SR * 0.2 else []
+    if not chunks:
+        raise EngineError("bad_request", t("redub.tracks_no_voice"))
+    return x, chunks
+
+
+def _voice_track(y: np.ndarray, source: np.ndarray, clips: list[Clip], start: int, total: int) -> np.ndarray:
+    """The converted ``y`` as loud as its ``source``, and only where the clips are."""
+    y = au.resample(dubmix.mix(y, render.SR, None, source)[0][0], render.SR, SR)
+    out = np.zeros((1, total), dtype=np.float32)
+    parts: list[list[int]] = []
+    for a, b in sorted((c.start - start, c.start - start + c.length) for c in clips):
+        if parts and a <= parts[-1][1] + FADE_S * SR:
+            parts[-1][1] = max(parts[-1][1], b)
+        else:
+            parts.append([a, b])
+    for a, b in parts:
+        piece = render._fade(y[a:b])
+        out[0, a : a + len(piece)] = piece
+    return out
+
+
+@method("redub.tracks_voice")
+async def redub_tracks_voice(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
+    data = config.data_dir(ctx)
+    folder, info = await aio.run_io(_project, data, params)
+    clips = await aio.run_io(_clips, folder, info, {"tracks": [{"clips": params.get("clips")}]})
+    tags = [info["tags"][c.file.name] for c in clips]
+    licence.check_tags(tags)
+    voice = await _voice(ctx, data, params)
+    clip = await voice.converter(data)
+    start = min(c.start for c in clips)
+    total = max(c.start + c.length for c in clips) - start
+
+    async def work(job: str, finish: Any) -> None:
+        t0 = time.time()
+        workdir = data.tmp / job
+        await aio.run_io(workdir.mkdir, parents=True, exist_ok=True)
+        emit = transcribe.Emit(ctx, job, ranges([("decode", 3.0), ("convert", 92.0), ("save", 5.0)]))
+        stopped = threading.Event()
+
+        def progress(stage: str, pct: float, **extra: Any) -> None:
+            emit.stage(stage, (pct - 5.0) / 0.9, **extra)  # render reports it as 5-95
+
+        def save(y: np.ndarray, source: np.ndarray) -> dict[str, Any]:
+            _project(data, params)
+            tag = media.join_tags([*tags, au.ai_tag()])
+            return _add(data, params, folder, "voice", _voice_track(y, source, clips, start, total), tag, stopped)
+
+        try:
+            emit.stage("decode", 0)
+            source, chunks = await aio.run_io(_voice_source, clips, start, total)
+            y = await render.convert(source, workdir, clip, progress, chunks)
+            emit.stage("save", 0)
+            saving = asyncio.ensure_future(aio.run_io(save, y, source))
+            try:
+                await asyncio.wait([saving])  # unlike awaiting it, leaves the thread alone when this job is cancelled
+            except asyncio.CancelledError:
+                stopped.set()
+                await asyncio.gather(saving, return_exceptions=True)
+                raise
+            added = {**saving.result(), "name": voice.name}
+            emit.stage("save", 100)
+            elapsed = round(time.time() - t0, 2)
+            log.info("job %s (tracks voice): %.1fs in %.1fs %s", job, total / SR, elapsed, emit.timings())
+            finish(
+                "redub.done",
+                {
+                    "path": added["path"],
+                    "mode": "tracks_voice",
+                    "project": folder.name,
+                    "voice_id": voice.voice_id,
+                    "added": added,
+                    "start_s": start / SR,
+                    "duration_s": added["duration_s"],
+                    "elapsed_s": elapsed,
+                    "timings_s": emit.timings(),
+                },
+            )
+        finally:
+            await aio.run_io(pathcheck.remove_tree, workdir, ignore_errors=True)
+
+    return {"job": _reg_job(ctx, work)}

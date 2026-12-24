@@ -211,6 +211,7 @@
   "redub.tracks_missing": "Estudio no está instalado. Instala Voz, música y efectos en Ajustes > Módulos.",
   "redub.tracks_gone": "Estas pistas ya no están. Vuelve a separar la grabación.",
   "redub.tracks_silent": "No queda sonido en estas pistas. Activa el sonido de alguna o deshaz el cambio.",
+  "redub.tracks_no_voice": "En esta parte no hay sonido que convertir. Elige una parte más larga en la que alguien hable.",
   "redub.translation_to_unsupported": "No se puede traducir a {language}.",
   "redub.video_not_written": "No se pudo escribir el vídeo.",
   "redub.whisper_missing": "Falta el reconocimiento de voz. Reinstala Mimvox para añadirlo.",

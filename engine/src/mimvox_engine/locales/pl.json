@@ -213,6 +213,7 @@
   "redub.tracks_missing": "Studio nie jest zainstalowane. Zainstaluj moduł „Mowa, muzyka i efekty” w sekcji Ustawienia > Moduły.",
   "redub.tracks_gone": "Tych ścieżek już nie ma. Rozdziel nagranie ponownie.",
   "redub.tracks_silent": "W tych ścieżkach nie został żaden dźwięk. Wyłącz wyciszenie którejś albo cofnij zmianę.",
+  "redub.tracks_no_voice": "W tej części nie ma dźwięku do przekonwertowania. Wybierz dłuższą część, w której ktoś mówi.",
   "redub.translation_to_unsupported": "Tłumaczenie na ten język nie jest obsługiwane: {language}.",
   "redub.video_not_written": "Nie udało się zapisać wideo.",
   "redub.whisper_missing": "Brakuje rozpoznawania mowy. Zainstaluj Mimvox ponownie, aby je dodać.",

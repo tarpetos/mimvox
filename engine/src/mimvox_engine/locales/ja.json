@@ -209,6 +209,7 @@
   "redub.tracks_missing": "「スタジオ」がインストールされていません。「設定 > モジュール」で「音声・音楽・効果音」をインストールしてください。",
   "redub.tracks_gone": "これらのトラックはもうありません。録音をもう一度分離してください。",
   "redub.tracks_silent": "これらのトラックには音が残っていません。ミュートを解除するか、元に戻してください。",
+  "redub.tracks_no_voice": "この部分には変換できる音がありません。誰かが話している、もっと長い部分を選んでください。",
   "redub.translation_to_unsupported": "{language}への翻訳には対応していません。",
   "redub.video_not_written": "動画を書き出せませんでした。",
   "redub.whisper_missing": "音声認識がありません。Mimvoxを再インストールして追加してください。",
