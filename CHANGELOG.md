@@ -4,6 +4,8 @@
 
 * **No more false "not enough free RAM" on Linux:** a model was stopped while loading when another program waited for
   memory, even with plenty free. Mimvox now stops a model only when Mimvox itself waits for memory.
+* **VoxCPM2 needs half the RAM to load:** on Windows it took about 16 GB for a moment, and stopped for want of memory
+  when other programs held much of it. It now takes about 8 GB.
 * **Qwen3-TTS, one more voice model:** it clones your voice in ten languages (German, English, Spanish, French, Italian,
   Japanese, Korean, Portuguese, Russian and Chinese), and in Design it makes new voices from your own words. With
   dots.tts installed too, those voices speak all 70 languages. It works in Commercial mode. Install it in

@@ -4,6 +4,8 @@
 
 * **Tidak ada lagi "RAM kosong tidak cukup" palsu di Linux:** model dihentikan saat dimuat ketika program lain menunggu
   memori, meski memori kosong masih banyak. Kini Mimvox menghentikan model hanya ketika Mimvox sendiri menunggu memori.
+* **VoxCPM2 butuh separuh RAM untuk dimuat:** di Windows model ini sesaat memakai sekitar 16 GB dan berhenti karena
+  kekurangan memori ketika program lain memakai banyak memori. Kini model ini memakai sekitar 8 GB.
 * **Qwen3-TTS, satu model suara lagi:** model ini mengkloning suara Anda dalam sepuluh bahasa (Jerman, Inggris, Spanyol,
   Prancis, Italia, Jepang, Korea, Portugis, Rusia, dan Mandarin), dan di Desain membuat suara baru dari kata-kata Anda
   sendiri. Jika dots.tts juga terpasang, suara-suara itu berbicara dalam semua 70 bahasa. Model ini berfungsi dalam

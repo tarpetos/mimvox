@@ -5,6 +5,8 @@
 * **Koniec z fałszywym „za mało wolnej pamięci RAM” na Linuksie:** model zatrzymywał się podczas wczytywania, gdy na
   pamięć czekał inny program, nawet przy dużej ilości wolnej pamięci. Teraz Mimvox zatrzymuje model tylko wtedy, gdy na
   pamięć czeka sam Mimvox.
+* **VoxCPM2 potrzebuje o połowę mniej pamięci RAM do wczytania:** w systemie Windows zajmował przez chwilę około 16 GB
+  i zatrzymywał się z braku pamięci, gdy dużo zajmowały inne programy. Teraz zajmuje około 8 GB.
 * **Qwen3-TTS, kolejny model głosu:** klonuje twój głos w dziesięciu językach (niemiecki, angielski, hiszpański,
   francuski, włoski, japoński, koreański, portugalski, rosyjski i chiński), a w zakładce Tworzenie robi nowe głosy z
   opisu twoimi słowami. Gdy zainstalowany jest też dots.tts, te głosy mówią we wszystkich 70 językach. Działa w trybie

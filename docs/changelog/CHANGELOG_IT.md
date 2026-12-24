@@ -5,6 +5,8 @@
 * **Niente più falso «RAM libera insufficiente» su Linux:** un modello veniva fermato durante il caricamento quando un
   altro programma aspettava memoria, anche con molta memoria libera. Ora Mimvox ferma un modello solo quando è Mimvox
   stesso ad aspettare memoria.
+* **VoxCPM2 richiede metà della RAM per caricarsi:** su Windows occupava per un momento circa 16 GB e si fermava per
+  mancanza di memoria quando altri programmi ne usavano molta. Ora ne occupa circa 8 GB.
 * **Qwen3-TTS, un altro modello vocale:** clona la tua voce in dieci lingue (tedesco, inglese, spagnolo, francese,
   italiano, giapponese, coreano, portoghese, russo e cinese) e in Design crea nuove voci con parole tue. Se è
   installato anche dots.tts, quelle voci parlano tutte le 70 lingue. Funziona in modalità commerciale. Si installa in

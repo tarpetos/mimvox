@@ -4,6 +4,8 @@
 
 * **Linux'ta artık yanlış "yeterli boş RAM yok" yok:** başka bir program bellek beklediğinde, bol boş bellek olsa bile
   bir model yüklenirken durduruluyordu. Mimvox artık bir modeli yalnızca Mimvox'un kendisi bellek beklediğinde durdurur.
+* **VoxCPM2 yüklenirken yarı yarıya daha az RAM kullanır:** Windows'ta bir an için yaklaşık 16 GB kullanıyor ve başka
+  programlar çok bellek kullandığında bellek yetersizliğinden duruyordu. Artık yaklaşık 8 GB kullanır.
 * **Qwen3-TTS, bir ses modeli daha:** sesinizi on dilde (Almanca, İngilizce, İspanyolca, Fransızca, İtalyanca, Japonca,
   Korece, Portekizce, Rusça ve Çince) klonlar, Tasarım'da da kendi sözcüklerinizle anlattığınız yeni sesler oluşturur.
   dots.tts de kuruluysa bu sesler 70 dilin tamamını konuşur. Ticari modda çalışır. **Ayarlar** > **Modüller**

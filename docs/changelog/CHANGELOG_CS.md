@@ -4,6 +4,8 @@
 
 * **Už žádné falešné „nedostatek volné paměti RAM“ na Linuxu:** model se zastavil při načítání, když na paměť čekal jiný
   program, i když volné paměti bylo dost. Mimvox teď model zastaví, jen když na paměť čeká sám Mimvox.
+* **VoxCPM2 potřebuje k načtení polovinu paměti RAM:** ve Windows na chvíli zabral asi 16 GB, a když měly hodně paměti
+  jiné programy, zastavil se pro její nedostatek. Teď zabere asi 8 GB.
 * **Qwen3-TTS, další hlasový model:** klonuje váš hlas v deseti jazycích (němčina, angličtina, španělština,
   francouzština, italština, japonština, korejština, portugalština, ruština a čínština) a v Návrhu vytváří nové hlasy
   podle vašich vlastních slov. Je-li nainstalovaný i dots.tts, mluví tyto hlasy všemi 70 jazyky. Funguje v komerčním

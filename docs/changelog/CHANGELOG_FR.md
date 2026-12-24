@@ -5,6 +5,9 @@
 * **Plus de faux « pas assez de mémoire vive libre » sous Linux :** un modèle était arrêté pendant son chargement quand
   un autre programme attendait de la mémoire, même avec beaucoup de mémoire libre. Mimvox n’arrête désormais un modèle
   que lorsque Mimvox lui-même attend de la mémoire.
+* **VoxCPM2 a besoin de deux fois moins de mémoire vive pour se charger :** sous Windows, il occupait environ 16 Go
+  pendant un instant et s’arrêtait faute de mémoire quand d’autres programmes en utilisaient beaucoup. Il en occupe
+  désormais environ 8 Go.
 * **Qwen3-TTS, un modèle vocal de plus :** il clone votre voix dans dix langues (allemand, anglais, espagnol, français,
   italien, japonais, coréen, portugais, russe et chinois) et, dans Créer, il invente de nouvelles voix à partir de vos
   propres mots. Si dots.tts est installé aussi, ces voix parlent les 70 langues. Il fonctionne en mode commercial. Il

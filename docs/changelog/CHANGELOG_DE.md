@@ -5,6 +5,8 @@
 * **Kein falsches „nicht genug freier Arbeitsspeicher“ mehr unter Linux:** Ein Modell wurde beim Laden gestoppt, wenn
   ein anderes Programm auf Speicher wartete, auch bei reichlich freiem Speicher. Mimvox stoppt ein Modell jetzt nur,
   wenn Mimvox selbst auf Speicher wartet.
+* **VoxCPM2 braucht zum Laden nur noch halb so viel Arbeitsspeicher:** Unter Windows belegte es kurzzeitig etwa 16 GB
+  und brach aus Speichermangel ab, wenn andere Programme viel davon belegten. Jetzt sind es etwa 8 GB.
 * **Qwen3-TTS, ein weiteres Stimmmodell:** Es klont Ihre Stimme in zehn Sprachen (Deutsch, Englisch, Spanisch,
   Französisch, Italienisch, Japanisch, Koreanisch, Portugiesisch, Russisch und Chinesisch) und erzeugt in Gestaltung
   neue Stimmen nach Ihren eigenen Worten. Ist auch dots.tts installiert, sprechen diese Stimmen alle 70 Sprachen. Es

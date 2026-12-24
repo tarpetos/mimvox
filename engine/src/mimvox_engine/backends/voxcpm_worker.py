@@ -6,6 +6,7 @@ Ops: see ``clone_worker.py``.
 """
 
 import importlib.util
+import json
 import os
 from pathlib import Path
 
@@ -17,6 +18,25 @@ INP, OUT = common.kit.open_channels()  # before torch: it prints, also from C co
 args = common.parse_args()
 
 STEPS = {"best": 10, "fast": 6}
+
+
+def mapped_weights(path):
+    # On Windows safetensors' load_file reserves twice the file's size in RAM; a read-only map reserves none.
+    import numpy as np
+    import torch
+
+    data = np.memmap(path, np.uint8, "r")
+    start = 8 + int.from_bytes(data[:8].tobytes(), "little")
+    header = json.loads(data[8:start].tobytes())
+    header.pop("__metadata__", None)
+    types = {"BF16": torch.bfloat16, "F16": torch.float16, "F32": torch.float32}
+    weights = {}
+    for name, about in header.items():
+        first, end = about["data_offsets"]
+        kind = types[about["dtype"]]
+        flat = torch.frombuffer(data, dtype=kind, count=(end - first) // kind.itemsize, offset=start + first)
+        weights[name] = flat.reshape(about["shape"])
+    return weights
 
 
 def load(model_dir, device):
@@ -32,6 +52,21 @@ def load(model_dir, device):
     if device == "cuda" and common.kit.model_dtype(torch, device) == torch.float16:
         for module in (v1, v2):
             module.pick_runtime_dtype = lambda *_args, **_kwargs: "float16"
+
+    build = v2.VoxCPM2Model.__init__
+
+    def build_small(self, config, *rest, device=None, **kwargs):
+        # VoxCPM makes the weights in float32 before it reads the file: twice their size in RAM.
+        dtype = v2.pick_runtime_dtype(v2.resolve_runtime_device(device, config.device), config.dtype)
+        before = torch.get_default_dtype()
+        torch.set_default_dtype(v2.get_dtype(dtype))
+        try:
+            build(self, config, *rest, device=device, **kwargs)
+        finally:
+            torch.set_default_dtype(before)
+
+    v2.VoxCPM2Model.__init__ = build_small
+    v2.load_file = mapped_weights
 
     # optimize=False: torch.compile took ~60 s at every start for a ~8 % faster generation (RTX 4070).
     return VoxCPM.from_pretrained(model_dir, load_denoiser=False, optimize=False, local_files_only=True, device=device)
