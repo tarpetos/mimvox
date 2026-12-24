@@ -178,6 +178,8 @@
   wird vorbereitet…“ anzeigte oder kurz nachdem eine Datei in **Bearbeitung** geöffnet wurde, lud Modelle erneut auf die
   Grafikkarte, die das Training nutzte; deren Speicher konnte dann nicht mehr reichen. Die Vorbereitung endet jetzt; die
   Stimme wird nach dem Training erneut vorbereitet, die Datei, sobald Sie ihre Bearbeitung starten.
+* **Ukrainische Sprachausgabe bei voller Grafikkarte:** Bei wenig freiem Speicher auf der Karte konnte HolosTTS mit
+  einem Fehler abbrechen. Jetzt wechselt es auf den Prozessor: langsamer, aber die Sprachausgabe entsteht.
 
 ## 0.13.3
 

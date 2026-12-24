@@ -160,6 +160,8 @@
   mostrava "Preparando a voz…", ou logo após abrir um arquivo em **Editar**, carregava modelos de novo na placa de vídeo
   usada pelo treinamento, que podia ficar sem memória. Agora a preparação termina; a voz é preparada de novo depois do
   treinamento, e o arquivo quando você inicia a edição dele.
+* **Voz em ucraniano com a placa de vídeo cheia:** com pouca memória livre na placa, o HolosTTS podia parar com um
+  erro. Agora ele passa para o processador: é mais lento, mas a voz é criada.
 
 ## 0.13.3
 

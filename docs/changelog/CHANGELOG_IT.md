@@ -163,6 +163,8 @@
   mostrava "Preparazione della voce…", o subito dopo l'apertura di un file in **Modifica**, ricaricava dei modelli sulla
   scheda grafica usata dall'addestramento, che poteva così esaurire la memoria. Ora la preparazione si interrompe; la
   voce viene preparata di nuovo dopo l'addestramento, e il file quando ne avvii la modifica.
+* **Voce in ucraino con la scheda grafica piena:** con poca memoria libera sulla scheda, HolosTTS poteva fermarsi con
+  un errore. Ora passa al processore: è più lento, ma la voce viene creata.
 
 ## 0.13.3
 

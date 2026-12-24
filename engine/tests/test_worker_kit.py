@@ -160,6 +160,9 @@ def test_no_fence_without_a_card(monkeypatch, kind):
         "XPU out of memory. Tried to allocate 1.50 GiB",
         "MPS backend out of memory",
         "CUBLAS_STATUS_ALLOC_FAILED when calling cublasCreate(handle)",
+        "cuDNN error: CUDNN_STATUS_INTERNAL_ERROR",
+        "cuDNN error: CUDNN_STATUS_INTERNAL_ERROR_DEVICE_ALLOCATION_FAILED",
+        "cuFFT error: CUFFT_ALLOC_FAILED",
     ],
 )
 def test_out_of_graphics_memory_on_every_backend(text):

@@ -159,6 +159,8 @@
   içinde bir dosya açıldıktan hemen sonra **Eğitimi başlat** seçilince modeller, eğitimin kullandığı ekran kartına
   yeniden yükleniyor ve kartın belleği yetmeyebiliyordu. Artık hazırlık sona eriyor; ses eğitimden sonra, dosya ise
   düzenlemesini başlattığınızda yeniden hazırlanıyor.
+* **Ekran kartı doluyken Ukraynaca konuşma:** kartta az boş bellek kaldığında HolosTTS hatayla durabiliyordu. Artık
+  işlemciye geçiyor: daha yavaş, ama konuşma üretiliyor.
 
 ## 0.13.3
 

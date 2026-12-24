@@ -179,6 +179,8 @@
   modèles sur la carte graphique utilisée par l'entraînement, qui pouvait alors manquer de mémoire. La préparation
   s'arrête maintenant ; la voix est préparée de nouveau après l'entraînement, et le fichier quand vous lancez sa
   modification.
+* **Voix ukrainienne avec une carte graphique pleine :** quand la carte avait peu de mémoire libre, HolosTTS pouvait
+  s'arrêter sur une erreur. Il passe maintenant au processeur : c'est plus lent, mais la voix est créée.
 
 ## 0.13.3
 

@@ -161,6 +161,8 @@
   „Przygotowywanie głosu…” lub tuż po otwarciu pliku w zakładce **Montaż**, ponownie wczytywało modele na kartę
   graficzną używaną przez trening, której mogło wtedy zabraknąć pamięci. Teraz przygotowywanie się kończy; głos jest
   przygotowywany ponownie po treningu, a plik po uruchomieniu jego edycji.
+* **Mowa ukraińska przy pełnej karcie graficznej:** gdy na karcie było mało wolnej pamięci, HolosTTS mógł zakończyć
+  się błędem. Teraz przechodzi na procesor: wolniej, ale mowa powstaje.
 
 ## 0.13.3
 

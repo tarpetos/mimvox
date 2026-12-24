@@ -147,6 +147,8 @@
   „Připravuje se hlas…“, nebo hned po otevření souboru na kartě **Úpravy**, znovu načetlo modely na grafickou kartu,
   kterou trénink používal, a té pak mohla dojít paměť. Příprava teď skončí; hlas se připraví znovu po tréninku a soubor,
   až spustíte jeho úpravu.
+* **Ukrajinská řeč při plné grafické kartě:** když na kartě zbývalo málo volné paměti, HolosTTS mohl skončit chybou.
+  Teď přejde na procesor: je to pomalejší, ale řeč vznikne.
 
 ## 0.13.3
 

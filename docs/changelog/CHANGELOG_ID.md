@@ -169,6 +169,8 @@
   "Menyiapkan suara…", atau tepat setelah file dibuka di **Sunting**, memuat kembali model di kartu grafis yang dipakai
   pelatihan, sehingga memorinya bisa habis. Kini penyiapan berhenti; suara disiapkan lagi setelah pelatihan, dan file
   saat Anda memulai pengeditannya.
+* **Suara bahasa Ukraina saat kartu grafis penuh:** ketika memori kosong di kartu tinggal sedikit, HolosTTS bisa
+  berhenti dengan galat. Kini HolosTTS beralih ke prosesor: lebih lambat, tetapi suaranya tetap dibuat.
 
 ## 0.13.3
 

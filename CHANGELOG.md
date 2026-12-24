@@ -148,6 +148,8 @@
   said "Preparing voice…", or just after a file was opened in **Edit**, loaded models again on the graphics card the
   training used, which could then run out of memory. The preparation now ends; the voice is prepared again after the
   training, and the file when you start its edit.
+* **Ukrainian speech with a full graphics card:** with little free memory on the card, HolosTTS could stop with an
+  error. It now moves to the processor: slower, but the speech is made.
 
 ## 0.13.3
 

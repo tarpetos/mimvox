@@ -190,6 +190,8 @@ def is_vram_error(exc):
             "HIP out of memory",
             "XPU out of memory",
             "CUBLAS_STATUS_ALLOC_FAILED",
+            "CUDNN_STATUS_INTERNAL_ERROR",  # a full card also gives it without "DEVICE_ALLOCATION_FAILED"
+            "CUFFT_ALLOC_FAILED",
             "cudaErrorMemoryAllocation",
             "MPS backend out of memory",
             "OUT_OF_DEVICE_MEMORY",

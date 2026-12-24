@@ -114,6 +114,33 @@ def test_a_worker_is_idle_once_its_caller_has_the_answer():
     assert not asyncio.run(main())
 
 
+def test_a_request_during_the_stop_that_frees_memory_gets_a_new_process():
+    slow_to_end = (
+        "import json, os, sys, time\n"
+        "print(json.dumps({'event': 'ready'}), flush=True)\n"
+        "for line in sys.stdin:\n"
+        "    req = json.loads(line)\n"
+        "    if req['op'] == 'quit':\n"
+        "        time.sleep(0.3)\n"
+        "        break\n"
+        "    print(json.dumps({'id': req['id'], 'ok': True, 'result': {'pid': os.getpid()}}), flush=True)\n"
+    )
+
+    async def main():
+        client = WorkerClient("holos", [sys.executable, "-c", slow_to_end], {}, start_timeout=30.0)
+        try:
+            before = await client.call("load", {})
+            stop = asyncio.create_task(workerproc.stop_idle(None))
+            await asyncio.sleep(0.1)
+            after = await client.call("load", {}, retry=False)
+            return before["pid"], after["pid"], await stop
+        finally:
+            await client.close()
+
+    before, after, stopped = asyncio.run(main())
+    assert before != after and stopped == ["holos"]
+
+
 def test_an_out_of_memory_cause_anywhere_in_the_chain_reaches_the_person():
     wrapped = RuntimeError("rvc failed")
     wrapped.__cause__ = WorkerError("no_vram", "Voice matching (RVC) cannot run now.")

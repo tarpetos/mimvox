@@ -215,7 +215,7 @@ async def stop_idle(asking: WorkerClient | None, until: float | None = None) -> 
     process's CUDA context and allocator cache on the card (2.2 GB measured for the OmniVoice worker)."""
     stopped = []
     async for other in _others(asking, until):
-        await other.stop()
+        await other.retire()
         stopped.append(other.name)
         for hook in other.on_release:
             hook()
@@ -257,6 +257,7 @@ class WorkerClient:
         self._mark = 0
         self._killed: int | None = None
         self._closed = False
+        self._retiring: asyncio.Future[None] | None = None
 
     def alive(self) -> bool:
         return self._proc is not None and self._proc.returncode is None
@@ -420,6 +421,8 @@ class WorkerClient:
             if req.abandoned or req.done.done():
                 continue
             try:
+                if self._retiring is not None:
+                    await asyncio.wait({self._retiring})
                 if self._cut(req):  # also with a worker that runs, for work that does not give way
                     raise CardTaken
                 if not self.alive():
@@ -612,6 +615,16 @@ class WorkerClient:
             proc.kill()
         if exited is not None:
             await asyncio.shield(exited)
+
+    async def retire(self) -> None:
+        """``stop`` for an idle worker: a request that comes meanwhile waits and gets a new process."""
+        self._retiring = retiring = asyncio.get_running_loop().create_future()
+        try:
+            await self.stop()
+        finally:
+            retiring.set_result(None)
+            if self._retiring is retiring:
+                self._retiring = None
 
     async def close(self) -> None:
         self._closed = True
