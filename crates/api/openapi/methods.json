@@ -4323,8 +4323,7 @@
               "description": "Component",
               "enum": [
                 "omnivoice",
-                "ukrainian",
-                "tracks"
+                "ukrainian"
               ]
             }
           },
@@ -5978,7 +5977,7 @@
     {
       "name": "redub.tracks",
       "summary": "Split a file into a track for each speaker, music and effects",
-      "description": "Splits the sound of an audio or video file into tracks (the tracks component): Bandit v2 takes the speech, the music and the effects apart, Nemotron 3 Diarization finds who speaks when and MossFormer2 separates people who speak at once, so each speaker (up to 8) gets a track of their own. The tracks together are the original sound. They are kept as a project in the data folder (the last 5 used stay, and those named in keep), to be edited and mixed with redub.tracks_preview and redub.tracks_export; nothing is added to the results. Ends with redub.done (mode tracks, the project in project) or redub.error. Errors at start: bad_request (reason commercial in Commercial mode), not_found, not_ready (reason tracks_missing when the component is not installed or turned off), busy.",
+      "description": "Splits the sound of an audio or video file into tracks (the tracks component): Bandit v2 takes the speech, the music and the effects apart, Nemotron 3 Diarization finds who speaks when and MossFormer2 separates people who speak at once, so each speaker (up to 8) gets a track of their own. The tracks together are the original sound. They are kept as a project in the data folder (the last 5 used stay, and those named in keep), to be edited and mixed with redub.tracks_preview and redub.tracks_export; nothing is added to the results. Ends with redub.done (mode tracks, the project in project) or redub.error. Errors at start: bad_request, not_found, not_ready (reason tracks_missing when the component is not installed or turned off), busy. In Commercial mode a source Mimvox made in Personal mode is bad_request with reason personal_file.",
       "job": true,
       "events": [
         "redub.progress",
@@ -6017,7 +6016,7 @@
     {
       "name": "redub.tracks_add",
       "summary": "Add an audio file to a project of tracks",
-      "description": "Copies the sound of an audio or video file into a project of redub.tracks, so that a clip can use it on any track. Errors: bad_request (no sound in it), not_found (reason tracks_gone when the project was removed).",
+      "description": "Copies the sound of an audio or video file into a project of redub.tracks, so that a clip can use it on any track. Errors: bad_request (no sound in it), not_found (reason tracks_gone when the project was removed). In Commercial mode a file Mimvox made in Personal mode is bad_request with reason personal_file.",
       "params": {
         "type": "object",
         "properties": {
@@ -6064,7 +6063,7 @@
     {
       "name": "redub.tracks_export",
       "summary": "Save the mix of edited tracks",
-      "description": "Mixes the clips of a project's tracks and saves the mix as a result at 48 kHz. output video also writes the original picture with the mix as its sound (video_path), cut to the length of the video; in a recording, a clip past the end makes the mix longer. The mix carries the AI tag and licence of the files that are heard in it. Ends with redub.done (mode tracks) or redub.error. Errors at start: bad_request (also when nothing is left to hear, or video for a source without a picture), not_found (reason tracks_gone when the project was removed; also when the original video is gone).",
+      "description": "Mixes the clips of a project's tracks and saves the mix as a result at 48 kHz. output video also writes the original picture with the mix as its sound (video_path), cut to the length of the video; in a recording, a clip past the end makes the mix longer. The mix carries the AI tag and licence of the files that are heard in it. Ends with redub.done (mode tracks) or redub.error. Errors at start: bad_request (also when nothing is left to hear, or video for a source without a picture), not_found (reason tracks_gone when the project was removed; also when the original video is gone). In Commercial mode an edit in which speech made in Personal mode is heard is bad_request with reason personal_file.",
       "job": true,
       "events": [
         "redub.progress",
