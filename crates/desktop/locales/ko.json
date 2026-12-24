@@ -1587,6 +1587,7 @@
   "book.no_voice": "목소리 없음",
   "book.hint_linked": "체크했지만 아직 읽지 않은 챕터는 같은 책과 같은 폴더에 읽어 넣습니다.",
   "book.m4b_missing": "M4B만 남았습니다. 만들려면 “{button}”을(를) 누르십시오.",
+  "book.only_to_finish": "모든 챕터를 읽었습니다. M4B 없이 책을 끝내려면 “{button}”을(를) 누르십시오.",
   "book.m4b_when_all": "M4B는 책의 모든 챕터를 읽으면 만들어집니다.",
   "book.m4b_needs_aac": "M4B에는 AAC를 지원하는 ffmpeg가 필요합니다. 이 컴퓨터에는 없습니다.",
   "book.m4b_untick": "M4B 없이 책을 끝내려면 “{box}”의 체크를 해제하십시오.",

@@ -3055,9 +3055,12 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
     let voice = role_voice(s, Role::Narrator).map(|v| v.name.clone()).unwrap_or_else(|| t("book.no_voice"));
     let hint = block.clone().unwrap_or_else(|| {
         if linked.is_some() {
-            if lacks_only_m4b(s) && s.book.m4b {
-                let id = linked.map_or("", |b| &b.id);
-                return tf("book.m4b_missing", &[("button", &goes_on_with(s, id))]);
+            if lacks_only_m4b(s) {
+                let button = goes_on_with(s, linked.map_or("", |b| &b.id));
+                return match s.book.m4b {
+                    true => tf("book.m4b_missing", &[("button", &button)]),
+                    false => tf("book.only_to_finish", &[("button", &button)]),
+                };
             }
             let (n, gone) = left_out(s);
             let unticked = Some((n - gone) as u64).filter(|n| *n > 0);
@@ -5869,6 +5872,17 @@ mod m4b_tests {
             "{}",
             wants(false)
         );
+    }
+
+    #[test]
+    fn a_read_book_that_wants_no_m4b_has_no_chapters_to_read() {
+        let mut s = begun();
+        chapters(&mut s).truncate(3);
+        holds(&mut s, &["done", "done", "done"]);
+        s.book.project.as_mut().unwrap().status = "error".into();
+        let bar = bar(s);
+        let said = "Every chapter is read. Press “Read the book” to finish the book without an M4B.";
+        assert!(bar.contains(said) && !bar.contains(&t("book.hint_linked")), "{bar}");
     }
 
     #[test]

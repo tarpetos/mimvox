@@ -1705,6 +1705,7 @@
   "book.no_voice": "brak",
   "book.hint_linked": "Zaznaczone, jeszcze nieprzeczytane rozdziały zostaną przeczytane do tej samej książki i folderu.",
   "book.m4b_missing": "Brakuje tylko M4B. Naciśnij „{button}”, aby go zrobić.",
+  "book.only_to_finish": "Wszystkie rozdziały są przeczytane. Naciśnij „{button}”, aby skończyć książkę bez M4B.",
   "book.m4b_when_all": "M4B powstanie, gdy wszystkie rozdziały książki będą przeczytane.",
   "book.m4b_needs_aac": "M4B wymaga ffmpeg z AAC. Ten komputer go nie ma.",
   "book.m4b_untick": "Aby skończyć książkę bez niego, odznacz „{box}”.",

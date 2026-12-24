@@ -1646,6 +1646,7 @@
   "book.no_voice": "keine",
   "book.hint_linked": "Die markierten, noch nicht gelesenen Kapitel werden in dasselbe Buch und denselben Ordner gelesen.",
   "book.m4b_missing": "Nur das M4B fehlt noch. Drücken Sie „{button}“, um es zu machen.",
+  "book.only_to_finish": "Alle Kapitel sind gelesen. Drücken Sie „{button}“, um das Buch ohne M4B abzuschließen.",
   "book.m4b_when_all": "Das M4B wird gemacht, wenn alle Kapitel des Buchs gelesen sind.",
   "book.m4b_needs_aac": "Das M4B braucht ffmpeg mit AAC. Dieser Computer hat es nicht.",
   "book.m4b_untick": "Um das Buch ohne M4B abzuschließen, entfernen Sie das Häkchen bei „{box}“.",

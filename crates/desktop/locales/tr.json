@@ -1646,6 +1646,7 @@
   "book.no_voice": "ses yok",
   "book.hint_linked": "Henüz okunmamış işaretli bölümler aynı kitaba ve klasöre okunur.",
   "book.m4b_missing": "Yalnızca M4B eksik. Yapmak için “{button}” düğmesine basın.",
+  "book.only_to_finish": "Tüm bölümler okundu. Kitabı M4B olmadan bitirmek için “{button}” düğmesine basın.",
   "book.m4b_when_all": "M4B, kitabın tüm bölümleri okununca yapılır.",
   "book.m4b_needs_aac": "M4B için AAC destekli ffmpeg gerekir. Bu bilgisayarda yok.",
   "book.m4b_untick": "Kitabı M4B olmadan bitirmek için “{box}” işaretini kaldırın.",

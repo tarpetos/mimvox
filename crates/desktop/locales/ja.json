@@ -1587,6 +1587,7 @@
   "book.no_voice": "声なし",
   "book.hint_linked": "チェックした章のうち未読み上げのものは、同じ本と同じフォルダに読み上げられます。",
   "book.m4b_missing": "あとはM4Bだけです。「{button}」を押すと作ります。",
+  "book.only_to_finish": "すべての章を読み上げました。「{button}」を押すと、M4Bなしで本を完成させます。",
   "book.m4b_when_all": "M4Bは本のすべての章が読み上げられると作られます。",
   "book.m4b_needs_aac": "M4BにはAAC対応のffmpegが必要です。このコンピューターにはありません。",
   "book.m4b_untick": "M4Bなしで本を完成させるには、「{box}」のチェックを外してください。",

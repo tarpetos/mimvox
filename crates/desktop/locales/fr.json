@@ -1646,6 +1646,7 @@
   "book.no_voice": "aucune",
   "book.hint_linked": "Les chapitres cochés pas encore lus sont lus dans le même livre et le même dossier.",
   "book.m4b_missing": "Il ne manque que le M4B. Appuyez sur « {button} » pour le faire.",
+  "book.only_to_finish": "Tous les chapitres sont lus. Appuyez sur « {button} » pour finir le livre sans M4B.",
   "book.m4b_when_all": "Le M4B est fait quand tous les chapitres du livre sont lus.",
   "book.m4b_needs_aac": "Le M4B a besoin de ffmpeg avec AAC. Cet ordinateur ne l'a pas.",
   "book.m4b_untick": "Pour finir le livre sans lui, décochez « {box} ».",

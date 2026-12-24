@@ -1587,6 +1587,7 @@
   "book.no_voice": "未选声音",
   "book.hint_linked": "已勾选但尚未朗读的章节将读入同一本书和同一文件夹。",
   "book.m4b_missing": "只差 M4B 了。按“{button}”即可制作。",
+  "book.only_to_finish": "所有章节都已朗读。按“{button}”即可不带 M4B 完成这本书。",
   "book.m4b_when_all": "全书各章都读完后才会制作 M4B。",
   "book.m4b_needs_aac": "制作 M4B 需要支持 AAC 的 ffmpeg。这台电脑上没有。",
   "book.m4b_untick": "如果不要 M4B 就完成这本书，请取消勾选“{box}”。",

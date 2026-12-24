@@ -1646,6 +1646,7 @@
   "book.no_voice": "nessuna voce",
   "book.hint_linked": "I capitoli selezionati non ancora letti vengono letti nello stesso libro e nella stessa cartella.",
   "book.m4b_missing": "Manca solo l'M4B. Premi “{button}” per crearlo.",
+  "book.only_to_finish": "Tutti i capitoli sono letti. Premi “{button}” per finire il libro senza M4B.",
   "book.m4b_when_all": "L'M4B viene creato quando tutti i capitoli del libro sono letti.",
   "book.m4b_needs_aac": "L'M4B richiede ffmpeg con AAC. Questo computer non ce l'ha.",
   "book.m4b_untick": "Per finire il libro senza M4B, deseleziona “{box}”.",

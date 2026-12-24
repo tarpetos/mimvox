@@ -1587,6 +1587,7 @@
   "book.no_voice": "tanpa suara",
   "book.hint_linked": "Bab yang dicentang dan belum dibacakan akan dibacakan ke buku dan folder yang sama.",
   "book.m4b_missing": "Hanya M4B yang belum ada. Tekan “{button}” untuk membuatnya.",
+  "book.only_to_finish": "Semua bab sudah dibacakan. Tekan “{button}” untuk menyelesaikan buku tanpa M4B.",
   "book.m4b_when_all": "M4B dibuat setelah semua bab buku ini dibacakan.",
   "book.m4b_needs_aac": "M4B memerlukan ffmpeg dengan AAC. Komputer ini tidak memilikinya.",
   "book.m4b_untick": "Untuk menyelesaikan buku tanpa M4B, hapus centang “{box}”.",

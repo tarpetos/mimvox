@@ -1705,6 +1705,7 @@
   "book.no_voice": "žádný hlas",
   "book.hint_linked": "Zaškrtnuté kapitoly, které ještě nejsou přečtené, přibydou do stejné knihy a složky.",
   "book.m4b_missing": "Chybí jen M4B. Vytvoříte ho tlačítkem „{button}“.",
+  "book.only_to_finish": "Všechny kapitoly jsou přečtené. Knihu bez M4B dokončíte tlačítkem „{button}“.",
   "book.m4b_when_all": "M4B se vytvoří, až budou přečtené všechny kapitoly knihy.",
   "book.m4b_needs_aac": "M4B potřebuje ffmpeg s AAC. Tento počítač ho nemá.",
   "book.m4b_untick": "Chcete-li knihu dokončit bez něj, zrušte zaškrtnutí „{box}“.",

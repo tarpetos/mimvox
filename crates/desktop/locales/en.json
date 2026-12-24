@@ -1646,6 +1646,7 @@
   "book.no_voice": "no voice",
   "book.hint_linked": "The ticked chapters not read yet are read into the same book and folder.",
   "book.m4b_missing": "Only the M4B is missing. Press “{button}” to make it.",
+  "book.only_to_finish": "Every chapter is read. Press “{button}” to finish the book without an M4B.",
   "book.m4b_when_all": "The M4B is made when every chapter of the book is read.",
   "book.m4b_needs_aac": "The M4B needs ffmpeg with AAC. This computer does not have it.",
   "book.m4b_untick": "To finish the book without it, untick “{box}”.",
