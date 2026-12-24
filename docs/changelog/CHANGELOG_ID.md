@@ -188,7 +188,8 @@
 * **Model dari mesin di luar folder data ditemukan:** jika mesin suara dipasang di folder lain, model yang ada di sana
   tampak belum terpasang. Kini Mimvox menemukan dan memakainya.
 * **Pembatalan buku menunggu bab:** jika Anda membatalkan buku atau menghapusnya dari daftar tepat saat sebuah bab
-  disiapkan untuk dibacakan ulang, yang satu bisa membatalkan yang lain. Kini Mimvox menyelesaikan babnya dulu.
+  disiapkan untuk dibacakan ulang, yang satu bisa membatalkan yang lain. Kini Mimvox hanya menunggu persiapan itu
+  selesai; babnya tidak dibacakan dulu.
 * **Nama suara yang panjang tampil utuh:** dalam pertanyaan suara siapa di file Anda, nama suara yang panjang terpotong.
   Kini nama itu berlanjut di baris berikutnya.
 

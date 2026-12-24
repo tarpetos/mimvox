@@ -177,7 +177,8 @@
 * **Veri klasörünün dışındaki motorun modelleri bulunuyor:** konuşma motoru başka bir klasöre kuruluysa oradaki modeller
   kurulu değilmiş gibi görünüyordu. Mimvox artık onları bulup kullanıyor.
 * **Kitabı iptal etmek bölümü bekliyor:** bir bölüm yeniden okunmak üzere hazırlanırken kitabı iptal ederseniz veya
-  listeden kaldırırsanız biri diğerini geri alabiliyordu. Mimvox artık önce bölümü bitiriyor.
+  listeden kaldırırsanız biri diğerini geri alabiliyordu. Mimvox artık yalnızca bu hazırlığın bitmesini bekliyor; önce
+  bölümü okumuyor.
 * **Uzun ses adları tam görünüyor:** dosyalardaki sesin kime ait olduğu sorusunda uzun bir ses adı kesiliyordu. Artık
   sonraki satırda devam ediyor.
 

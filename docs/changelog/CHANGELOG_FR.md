@@ -200,7 +200,8 @@
   autre dossier, les modèles qui s'y trouvent semblaient ne pas être installés. Mimvox les trouve et les utilise
   maintenant.
 * **L'annulation d'un livre attend un chapitre :** si vous annuliez un livre ou le retiriez de la liste juste quand un
-  chapitre était préparé pour être relu, l'un pouvait défaire l'autre. Mimvox termine maintenant d'abord le chapitre.
+  chapitre était préparé pour être relu, l'un pouvait défaire l'autre. Mimvox attend maintenant seulement la fin de
+  cette préparation ; il ne lit pas d'abord le chapitre.
 * **Les longs noms de voix sont affichés en entier :** dans la question sur la voix des fichiers, un long nom de voix
   était coupé. Il continue maintenant à la ligne suivante.
 

@@ -183,7 +183,8 @@
 * **Se encuentran los modelos de un motor fuera de la carpeta de datos:** si el motor de voz estaba instalado en otra
   carpeta, los modelos que hay allí parecían no instalados. Ahora Mimvox los encuentra y los usa.
 * **Cancelar un libro espera a un capítulo:** si cancelabas un libro o lo quitabas de la lista justo cuando se preparaba
-  un capítulo para volver a leerlo, una cosa podía deshacer la otra. Ahora Mimvox termina antes con el capítulo.
+  un capítulo para volver a leerlo, una cosa podía deshacer la otra. Ahora Mimvox solo espera a que acabe esa
+  preparación; no lee antes el capítulo.
 * **Los nombres de voz largos se ven enteros:** en la pregunta de quién es la voz de los archivos, un nombre de voz
   largo quedaba cortado. Ahora sigue en la línea siguiente.
 

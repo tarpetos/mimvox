@@ -165,7 +165,7 @@
 * **Modely jádra mimo složku s daty se najdou:** když bylo hlasové jádro nainstalované v jiné složce, modely, které tam
   leží, vypadaly jako nenainstalované. Mimvox je teď najde a použije.
 * **Zrušení knihy počká na kapitolu:** když jste knihu zrušili nebo odebrali ze seznamu právě ve chvíli, kdy se kapitola
-  vracela k novému přečtení, mohlo jedno zrušit druhé. Mimvox teď nejdřív dokončí kapitolu.
+  vracela k novému přečtení, mohlo jedno zrušit druhé. Mimvox teď počká, až se kapitola vrátí; předtím ji nečte.
 * **Dlouhé názvy hlasů jsou vidět celé:** v otázce, čí hlas je v souborech, byl dlouhý název hlasu uříznutý. Teď
   pokračuje na dalším řádku.
 

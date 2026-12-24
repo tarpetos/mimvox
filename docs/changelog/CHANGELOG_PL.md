@@ -180,7 +180,8 @@
 * **Modele silnika spoza folderu danych są znajdowane:** gdy silnik mowy był zainstalowany w innym folderze, leżące tam
   modele wyglądały na niezainstalowane. Teraz Mimvox je znajduje i z nich korzysta.
 * **Anulowanie książki czeka na rozdział:** gdy książka była anulowana lub usuwana z listy właśnie wtedy, gdy rozdział
-  był przygotowywany do ponownego przeczytania, jedno mogło cofnąć drugie. Teraz Mimvox najpierw kończy z rozdziałem.
+  był przygotowywany do ponownego przeczytania, jedno mogło cofnąć drugie. Teraz Mimvox czeka tylko na koniec tego
+  przygotowania; nie czyta najpierw rozdziału.
 * **Długie nazwy głosów widać w całości:** w pytaniu, czyj głos jest w plikach, długa nazwa głosu była ucięta. Teraz
   przechodzi do następnego wiersza.
 

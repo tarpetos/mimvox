@@ -179,7 +179,8 @@
 * **Os modelos de um mecanismo fora da pasta de dados são encontrados:** quando o mecanismo de voz estava instalado em
   outra pasta, os modelos que ficam lá pareciam não instalados. Agora o Mimvox os encontra e usa.
 * **Cancelar um livro espera por um capítulo:** se você cancelava um livro ou o removia da lista bem quando um capítulo
-  era preparado para ser lido de novo, uma coisa podia desfazer a outra. Agora o Mimvox termina o capítulo primeiro.
+  era preparado para ser lido de novo, uma coisa podia desfazer a outra. Agora o Mimvox só espera essa preparação
+  terminar; ele não lê o capítulo antes.
 * **Nomes de voz longos aparecem inteiros:** na pergunta sobre de quem é a voz nos arquivos, um nome de voz longo ficava
   cortado. Agora ele continua na linha seguinte.
 

@@ -197,8 +197,8 @@
 * **Modelle einer Engine außerhalb des Datenordners werden gefunden:** Wenn die Sprach-Engine in einem anderen Ordner
   installiert war, sahen die Modelle dort aus, als wären sie nicht installiert. Mimvox findet und benutzt sie jetzt.
 * **Das Abbrechen eines Buchs wartet auf ein Kapitel:** Wenn Sie ein Buch abbrachen oder aus der Liste entfernten,
-  während ein Kapitel gerade zum erneuten Vorlesen vorbereitet wurde, konnte das eine das andere aufheben. Mimvox
-  schließt jetzt zuerst das Kapitel ab.
+  während ein Kapitel gerade zum erneuten Vorlesen vorbereitet wurde, konnte das eine das andere aufheben. Mimvox wartet
+  jetzt nur, bis diese Vorbereitung fertig ist; das Kapitel wird nicht erst gelesen.
 * **Lange Stimmnamen sind ganz zu sehen:** In der Frage, wessen Stimme in den Dateien ist, war ein langer Stimmname
   abgeschnitten. Er geht jetzt in der nächsten Zeile weiter.
 
