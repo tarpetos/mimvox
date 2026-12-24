@@ -90,8 +90,7 @@
 * **Studio, a new mode in Edit:** it splits a recording into tracks: one for each speaker, one for the music and one for
   the other sounds. You can mute or delete a track, cut a part out of it, undo, put your own audio on a track and move
   it along the timeline. The mix plays from any position and is exported as audio or, for a video, with the original
-  picture. Singing stays with the music. It is not available in Commercial mode yet. Install **Speech, music and
-  effects** in **Settings** > **Modules**.
+  picture. Singing stays with the music. Install **Speech, music and effects** in **Settings** > **Modules**.
 * **Normox writes numbers as words:** Speak has a **Normox** panel for numbers, dates, units and abbreviations.
   **Replace** writes them as words in the form the sentence needs. **Highlight** leaves the text as it is, and the
   speech says the words. Use them for the whole text, for a selected part, or by themselves while you type. Click a

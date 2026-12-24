@@ -110,15 +110,39 @@ def test_without_the_models_it_says_what_to_install(tmp_path):
     assert "Settings > Modules" in err.value.message
 
 
-def test_commercial_mode_leaves_it_out(tmp_path):
-    sine(tmp_path / "a.wav", 1.0)
-    licence.load(427193)
-    try:
+@pytest.fixture
+def commercial():
+    yield lambda: licence.load(427193)
+    licence.load(None)
+
+
+@needs_ffmpeg
+def test_commercial_mode_takes_no_personal_speech(split, tmp_path, commercial):
+    ctx, project, _ = split
+    personal = tmp_path / "personal.wav"
+    sine(personal, 1.0, comment=au.AI_TAG)
+    params = {"project": project["id"], "path": str(personal)}
+    added = asyncio.run(tracks.redub_tracks_add(ctx, params))
+    own = {"clips": [{"file": added["file"], "start_s": 0.0, "offset_s": 0.0, "length_s": 1.0}]}
+    export = {"project": project["id"], "output_format": "flac"}
+
+    commercial()
+    edit = [*whole(project), own]
+    preview(ctx, project, edit)
+    for handler, asked in (
+        (tracks.redub_tracks, params),
+        (tracks.redub_tracks_add, params),
+        (tracks.redub_tracks_export, {**export, "tracks": edit}),
+    ):
         with pytest.raises(EngineError) as err:
-            asyncio.run(tracks.redub_tracks(Ctx(tmp_path), {"path": str(tmp_path / "a.wav")}))
-    finally:
-        licence.load(None)
-    assert err.value.reason == "commercial"
+            asyncio.run(handler(ctx, asked))
+        assert err.value.reason == "personal_file"
+
+    edit = [*whole(project), {**own, "muted": True}]
+    done = ctx.finish(asyncio.run(tracks.redub_tracks_export(ctx, {**export, "tracks": edit})))
+    assert Path(done["path"]).is_file()
+    again = ctx.finish(asyncio.run(tracks.redub_tracks(ctx, {"path": str(tmp_path / "scene.wav")})))
+    assert again["project"]["id"] != project["id"]
 
 
 @needs_ffmpeg

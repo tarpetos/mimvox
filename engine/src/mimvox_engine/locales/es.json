@@ -113,7 +113,6 @@
   "licence.install": "Ningún modelo de voz instalado que se pueda usar comercialmente habla {language}. Instala {model} en Ajustes > Módulos.",
   "licence.install_design": "Ningún modelo instalado que se pueda usar comercialmente crea voces que hablen {language}. Instala {model} en Ajustes > Módulos.",
   "licence.model": "{model} es solo para uso no comercial. Elige otro modelo de voz o cambia al modo personal.",
-  "licence.tracks": "Estudio todavía no está autorizado para el modo comercial. Cambia al modo personal para usarlo.",
   "licence.no_design": "Ningún modelo que se pueda usar comercialmente crea voces que hablen {language}.",
   "licence.no_model": "Ningún modelo de voz que se pueda usar comercialmente habla {language}.",
   "licence.voice": "Esta voz se hizo con habla que es solo para uso no comercial. Grábala o créala de nuevo en el modo comercial.",

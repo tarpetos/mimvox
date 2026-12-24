@@ -92,13 +92,7 @@ def _write_info(project: Path, info: dict[str, Any]) -> None:
     part.replace(project / "project.json")
 
 
-def _allowed() -> None:
-    if components.blocked("tracks"):
-        raise EngineError("bad_request", t("licence.tracks"), reason="commercial")
-
-
 def _project(data: config.DataDir, params: dict[str, Any]) -> tuple[Path, dict[str, Any]]:
-    _allowed()
     pid = params.get("project")
     if not isinstance(pid, str) or not re.fullmatch(r"[0-9a-f]{12}", pid):
         raise EngineError("bad_request", "'project' must be the id that redub.tracks gave")
@@ -154,9 +148,9 @@ def _new_project(
 async def redub_tracks(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     path = _path(params)
     data = config.data_dir(ctx)
-    _allowed()
     if not await aio.run_io(installed, data):
         raise EngineError("not_ready", t("redub.tracks_missing"), reason="tracks_missing")
+    await aio.run_io(licence.check_file, path)
     tag = await aio.run_io(media.ai_comment, path)  # the source's own: the tracks are its sound
 
     async def work(job: str, finish: Any) -> None:
@@ -213,6 +207,7 @@ async def redub_tracks_add(ctx: Context, params: dict[str, Any]) -> dict[str, An
     path = _path(params)
     data = config.data_dir(ctx)
     folder, _ = await aio.run_io(_project, data, params)
+    await aio.run_io(licence.check_file, path)
 
     def add() -> dict[str, Any]:
         probed = media.probe(path)
@@ -319,12 +314,14 @@ async def redub_tracks_export(ctx: Context, params: dict[str, Any]) -> dict[str,
     data = config.data_dir(ctx)
     folder, info = await aio.run_io(_project, data, params)
     clips = await aio.run_io(_clips, folder, info, params)
+    tags = [info["tags"][c.file.name] for c in clips]
+    licence.check_tags(tags)
     out_fmt = await aio.run_io(media.output_format, params)
     source = Path(info["source"])
     if params.get("output") == "video":
         source = await aio.run_io(config.input_file, info["source"], "path", t("redub.file_gone"))
     out = await aio.run_io(video.options, {"output": params.get("output"), "keep_background": False}, source)
-    tag = media.join_tags(info["tags"][c.file.name] for c in clips)
+    tag = media.join_tags(tags)
 
     async def work(job: str, finish: Any) -> None:
         t0 = time.time()

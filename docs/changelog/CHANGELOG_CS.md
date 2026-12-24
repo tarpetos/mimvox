@@ -90,8 +90,7 @@
 * **Studio, nový režim v Úpravách:** rozdělí nahrávku do stop: jedna pro každého mluvčího, jedna pro hudbu a jedna pro
   ostatní zvuky. Stopu můžete ztlumit nebo smazat, vystřihnout z ní část, vzít krok zpět, přidat na ni vlastní zvuk a
   posouvat ho po časové ose. Mix přehrajete od libovolného místa a exportujete jako zvuk, u videa i s původním obrazem.
-  Zpěv zůstane v hudbě. V komerčním režimu zatím není k dispozici. Modul **Řeč, hudba a efekty** nainstalujte v
-  **Nastavení** > **Moduly**.
+  Zpěv zůstane v hudbě. Modul **Řeč, hudba a efekty** nainstalujte v **Nastavení** > **Moduly**.
 * **Normox píše čísla slovy:** karta Řeč má panel **Normox** pro čísla, data, jednotky a zkratky. **Nahradit** je
   zapíše slovy ve tvaru, který věta potřebuje. **Zvýraznit** nechá text, jak je, a řeč řekne slova. Lze to použít na
   celý text, na vybranou část nebo automaticky při psaní. Kliknutím na změněné místo vyberete jinou podobu nebo ho

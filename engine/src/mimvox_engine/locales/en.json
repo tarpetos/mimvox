@@ -113,7 +113,6 @@
   "licence.install": "No installed voice model that may be used commercially speaks {language}. Install {model} in Settings > Modules.",
   "licence.install_design": "No installed model that may be used commercially makes voices that speak {language}. Install {model} in Settings > Modules.",
   "licence.model": "{model} is for non-commercial use only. Choose another voice model, or switch to Personal.",
-  "licence.tracks": "Studio is not cleared for Commercial mode yet. Switch to Personal to use it.",
   "licence.no_design": "No model that may be used commercially makes voices that speak {language}.",
   "licence.no_model": "No voice model that may be used commercially speaks {language}.",
   "licence.voice": "This voice was made from speech that is for non-commercial use only. Record it, or design it again, in Commercial mode.",

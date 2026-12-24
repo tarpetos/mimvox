@@ -113,7 +113,6 @@
   "licence.install": "Aucun modèle de voix installé et autorisé pour un usage commercial ne parle {language}. Installez {model} dans Réglages > Modules.",
   "licence.install_design": "Aucun modèle installé et autorisé pour un usage commercial ne crée de voix qui parlent {language}. Installez {model} dans Réglages > Modules.",
   "licence.model": "{model} est réservé à un usage non commercial. Choisissez un autre modèle de voix ou passez en mode personnel.",
-  "licence.tracks": "« Studio » n'est pas encore autorisé en mode commercial. Passez en mode personnel pour l'utiliser.",
   "licence.no_design": "Aucun modèle autorisé pour un usage commercial ne crée de voix qui parlent {language}.",
   "licence.no_model": "Aucun modèle de voix autorisé pour un usage commercial ne parle {language}.",
   "licence.voice": "Cette voix a été créée à partir de parole réservée à un usage non commercial. Enregistrez-la ou créez-la de nouveau en mode commercial.",

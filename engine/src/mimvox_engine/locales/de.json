@@ -113,7 +113,6 @@
   "licence.install": "Kein installiertes Stimmmodell, das kommerziell genutzt werden darf, spricht {language}. Installieren Sie {model} unter Einstellungen > Module.",
   "licence.install_design": "Kein installiertes Modell, das kommerziell genutzt werden darf, erstellt Stimmen, die {language} sprechen. Installieren Sie {model} unter Einstellungen > Module.",
   "licence.model": "{model} ist nur für die nicht kommerzielle Nutzung bestimmt. Wählen Sie ein anderes Stimmmodell oder wechseln Sie in den persönlichen Modus.",
-  "licence.tracks": "„Studio“ ist noch nicht für den kommerziellen Modus freigegeben. Wechseln Sie in den persönlichen Modus, um es zu verwenden.",
   "licence.no_design": "Kein Modell, das kommerziell genutzt werden darf, erstellt Stimmen, die {language} sprechen.",
   "licence.no_model": "Kein Stimmmodell, das kommerziell genutzt werden darf, spricht {language}.",
   "licence.voice": "Diese Stimme wurde aus Sprache erstellt, die nur für die nicht kommerzielle Nutzung bestimmt ist. Nehmen Sie sie im kommerziellen Modus auf oder erstellen Sie sie dort neu.",

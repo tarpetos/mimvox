@@ -110,8 +110,7 @@
   für die Musik und eine für die übrigen Geräusche. Sie können eine Spur stummschalten oder löschen, einen Teil
   herausschneiden, Schritte rückgängig machen, eigenen Ton auf eine Spur legen und auf der Zeitachse verschieben. Der
   Mix lässt sich von jeder Stelle abspielen und als Audio exportieren, bei einem Video auch mit dem Originalbild. Gesang
-  bleibt bei der Musik. Im kommerziellen Modus ist er noch nicht verfügbar. Installieren Sie **Sprache, Musik und
-  Effekte** unter **Einstellungen** > **Module**.
+  bleibt bei der Musik. Installieren Sie **Sprache, Musik und Effekte** unter **Einstellungen** > **Module**.
 * **Normox schreibt Zahlen als Wörter:** „Sprechen“ hat einen Bereich **Normox** für Zahlen, Daten, Einheiten und
   Abkürzungen. **Ersetzen** schreibt sie als Wörter in der Form, die der Satz braucht. **Markieren** lässt den Text,
   wie er ist, und gesprochen werden die Wörter. Das geht für den ganzen Text, für einen ausgewählten Teil oder

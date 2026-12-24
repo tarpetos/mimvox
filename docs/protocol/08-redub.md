@@ -238,7 +238,7 @@ beside each a `.peaks` file (the loudest sample of every 1/50 s as one byte, 255
 `project.json`. The 5 projects used last are kept. Nothing goes to the results. `redub.done` carries `project`:
 `{id, folder, duration_s, has_video, tracks: [{track: "speaker"|"music"|"effects", number?, file, path, peaks,
 duration_s}]}`, and the first track as `path`. Without the component (`tracks`) the call answers `not_ready` with
-`reason: "tracks_missing"`; in Commercial mode `bad_request` with `reason: "commercial"`. `pct` shares: decode 4,
+`reason: "tracks_missing"`. `pct` shares: decode 4,
 load_model 4, split 62 (stage `split`), speakers 24 (stage `speakers`), save 6.
 
 An edit is the list of tracks as they should sound: `tracks: [{"muted"?: bool, "clips": [{"file", "start_s",

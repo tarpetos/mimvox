@@ -99,8 +99,8 @@
 * **Studio, nowy tryb w Montażu:** dzieli nagranie na ścieżki: po jednej dla każdej mówiącej osoby, jedną dla muzyki i
   jedną dla pozostałych dźwięków. Ścieżkę można wyciszyć lub usunąć, wyciąć z niej fragment, cofnąć zmianę, położyć na
   niej własne audio i przesuwać je na osi czasu. Miks odtworzysz od dowolnego miejsca i wyeksportujesz jako dźwięk, a w
-  przypadku wideo z oryginalnym obrazem. Śpiew zostaje w muzyce. W trybie komercyjnym nie jest jeszcze dostępny.
-  Zainstaluj **Mowa, muzyka i efekty** w **Ustawienia** > **Moduły**.
+  przypadku wideo z oryginalnym obrazem. Śpiew zostaje w muzyce. Zainstaluj **Mowa, muzyka i efekty** w **Ustawienia** >
+  **Moduły**.
 * **Normox zapisuje liczby słowami:** zakładka Mowa ma panel **Normox** dla liczb, dat, jednostek i skrótów.
   **Zamień** zapisuje je słowami w formie, której wymaga zdanie. **Podświetl** pozostawia tekst bez zmian, a mowa
   wypowiada słowa. Można to zrobić z całym tekstem, z zaznaczoną częścią albo automatycznie podczas pisania. Kliknij

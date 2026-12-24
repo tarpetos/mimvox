@@ -1748,8 +1748,8 @@ subtitled videos yet* before the first one); each row says *Subtitled* and has *
 ### Studio
 
 1. Choose an audio or video file and select **Studio**. No voice is needed, and the Style panel is hidden.
-   Without the **Speech, music and effects** module the mode shows **Install** (about 1.4 GB). The mode is not available in
-   Commercial mode yet.
+   Without the **Speech, music and effects** module the mode shows **Install** (about 1.4 GB). In Commercial mode
+   it takes no speech that Mimvox made in Personal mode.
 2. Press **Split**. The original file stays as it is. On an RTX 4070 a minute of sound takes about 15 s; on the
    processor it is slow (10 s of sound took almost 4 minutes on a 16-core processor).
 3. The editor opens: a time scale with a track for each speaker (up to 8), **Music** and **Effects** (every other

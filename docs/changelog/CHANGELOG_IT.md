@@ -101,8 +101,8 @@
 * **Studio, una nuova modalità in Modifica:** divide una registrazione in tracce: una per ogni persona che parla, una
   per la musica e una per gli altri suoni. Puoi silenziare o eliminare una traccia, tagliarne una parte, annullare,
   mettere il tuo audio su una traccia e spostarlo sulla linea temporale. Il mix si riproduce da qualsiasi punto e si
-  esporta come audio o, per un video, con l'immagine originale. Il canto resta con la musica. Non è ancora disponibile
-  in modalità commerciale. Installa **Voce, musica ed effetti** in **Impostazioni** > **Moduli**.
+  esporta come audio o, per un video, con l'immagine originale. Il canto resta con la musica. Installa **Voce, musica ed
+  effetti** in **Impostazioni** > **Moduli**.
 * **Normox scrive i numeri in parole:** Parla ha un pannello **Normox** per numeri, date, unità e abbreviazioni.
   **Sostituisci** li scrive in parole, nella forma richiesta dalla frase. **Evidenzia** lascia il testo com'è e la
   voce dice le parole. Funziona su tutto il testo, su una parte selezionata o in automatico mentre scrivi. Fai clic su

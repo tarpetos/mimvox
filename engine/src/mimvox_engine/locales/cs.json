@@ -114,7 +114,6 @@
   "licence.install": "Žádný nainstalovaný hlasový model pro komerční použití neumí jazyk {language}. Nainstalujte {model} v Nastavení > Moduly.",
   "licence.install_design": "Žádný nainstalovaný model pro komerční použití nevytváří hlasy pro jazyk {language}. Nainstalujte {model} v Nastavení > Moduly.",
   "licence.model": "{model} je jen pro nekomerční použití. Vyberte jiný hlasový model, nebo přepněte na osobní režim.",
-  "licence.tracks": "Studio zatím není schváleno pro komerční režim. Chcete-li ho použít, přepněte na osobní režim.",
   "licence.no_design": "Žádný model pro komerční použití nevytváří hlasy pro jazyk {language}.",
   "licence.no_model": "Žádný hlasový model pro komerční použití neumí jazyk {language}.",
   "licence.voice": "Tento hlas vznikl z řeči, která je jen pro nekomerční použití. Nahrajte ho, nebo ho znovu navrhněte v komerčním režimu.",

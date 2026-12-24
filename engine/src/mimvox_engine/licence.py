@@ -15,9 +15,8 @@ from .registry import EngineError
 
 log = logging.getLogger("mimvox.licence")
 
-# Setup's names of the components Commercial mode leaves out: their own licences forbid commercial use, or (tracks)
-# nobody has cleared them for it yet.
-BLOCKED = ("omnivoice", "ukrainian", "tracks")
+# Setup's names of the components Commercial mode leaves out: their own licences forbid commercial use.
+BLOCKED = ("omnivoice", "ukrainian")
 # Values of ``designed_by`` beside a model's name: the user's own recording, and speech Mimvox made without a licence.
 RECORDED, UNKNOWN = "none", "unknown"
 
@@ -100,3 +99,11 @@ def check_file(*paths: str | Path) -> None:
             refused.append(str(path))
     if refused:
         raise EngineError("bad_request", t("licence.file_personal"), ", ".join(refused), reason="personal_file")
+
+
+def check_tags(tags: Iterable[str | None]) -> None:
+    """:func:`check_file` for sound whose files are gone: ``tags`` as :func:`media.ai_comment` gave them."""
+    from . import audio_util
+
+    if commercial() and any(tag and not audio_util.tag_licences(tag) for tag in tags):
+        raise EngineError("bad_request", t("licence.file_personal"), reason="personal_file")
