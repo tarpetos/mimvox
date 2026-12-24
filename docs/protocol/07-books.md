@@ -72,9 +72,9 @@ only shows it.
   `book.json`), nothing is created and the request's other fields are not used or checked: a running project answers
   with its current `job` (no accent or reference fields; its `book.done` has them); a finished one with `job: null`
   and `status: "done"` (nothing starts, no accent or reference fields); any other (`paused`, interrupted, `new`,
-  `error`, `cancelled`) is resumed as by `book.resume`, with the accent and reference fields. `existing` is then
-  `true` (`false` for a new project); `status` is `running` or `done`. A second `book.start` with the same
-  `ref` while the first is still answering gets `busy`.
+  `error`, `cancelled`) is resumed as by `book.resume`, with the accent and reference fields unless only its
+  M4B is left to make. `existing` is then `true` (`false` for a new project); `status` is `running` or `done`. A second
+  `book.start` with the same `ref` while the first is still answering gets `busy`.
 - `voices` (Character voices): the engine finds
   who speaks each line (as `book.cast`; a result `book.cast` found for the same
   chapters, language and mode is used, else this is the job's first stage, `book.progress` `stage: "cast"`),

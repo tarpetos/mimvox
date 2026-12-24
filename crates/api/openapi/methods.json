@@ -66,7 +66,7 @@
     {
       "name": "book.cancel",
       "summary": "Cancel a book",
-      "description": "Stops a running book (book.error with code cancelled follows) or marks a paused one cancelled, dropping the unfinished chapter's progress. Finished chapter files stay. Stopped while it finds who speaks, the speech models load again after it, and book.resume can answer not_ready (reason loading) until the models event says they are done.",
+      "description": "Stops a running book (book.error with code cancelled follows) or marks a paused one cancelled, dropping the unfinished chapter's progress. Waits for a book.reread of the book to end. Finished chapter files stay. Stopped while it finds who speaks, the speech models load again after it, and book.resume can answer not_ready (reason loading) until the models event says they are done.",
       "job": false,
       "events": [
         "book.error"
@@ -340,7 +340,7 @@
     {
       "name": "book.delete",
       "summary": "Forget a book project",
-      "description": "Forgets the project (texts, progress, segment timing); the output files stay. busy while it is being read.",
+      "description": "Forgets the project (texts, progress, segment timing); the output files stay. busy while it is being read; waits for a book.reread of the book to end.",
       "job": false,
       "params": {
         "type": "object",
@@ -2606,7 +2606,7 @@
     {
       "name": "book.start",
       "summary": "Create a book project and start reading it",
-      "description": "Creates a book project and reads it in one engine job, one file per chapter. With an existing ref it continues or reports that project instead. Errors: not_found, not_ready, bad_request as tts.generate; busy while any generation runs. A project with that ref started in the other mode is bad_request with reason personal_book or commercial_book, unless it is done. In Commercial mode a voice for non-commercial use is bad_request with reason personal_voice, and one whose origin is not known with reason voice_origin_unknown and its id as detail: answer with voices.rename and designed_by.",
+      "description": "Creates a book project and reads it in one engine job, one file per chapter. With an existing ref it continues or reports that project instead; a stopped one that lacks only its M4B gets just that, as by book.resume. Errors: not_found, not_ready, bad_request as tts.generate; busy while any generation runs. A project with that ref started in the other mode is bad_request with reason personal_book or commercial_book, unless it is done. In Commercial mode a voice for non-commercial use is bad_request with reason personal_voice, and one whose origin is not known with reason voice_origin_unknown and its id as detail: answer with voices.rename and designed_by.",
       "job": true,
       "events": [
         "book.progress",
@@ -2835,7 +2835,7 @@
       },
       "result": {
         "type": "object",
-        "description": "The project and its job, plus accent and reference fields as tts.generate (not for an existing running or done project found by ref)",
+        "description": "The project and its job, plus accent and reference fields as tts.generate (not for an existing running or done project found by ref, nor for one that lacks only its M4B)",
         "properties": {
           "id": {
             "type": "string",
