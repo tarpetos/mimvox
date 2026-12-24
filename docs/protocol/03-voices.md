@@ -124,7 +124,8 @@ the worker detect the language of an older sidecar whose transcript the script f
 `ready` again after a training), because the reload drops the warm state. `busy` means a generation is running (it
 warms the voice itself). On the CPU it only transcribes the clip (the first time) and builds the voice prompt, which
 the first generation needs anyway: no warm-up sentence and no RVC model load, each of which takes minutes there and
-would hold up a generation sent meanwhile.
+would hold up a generation sent meanwhile. A training that starts meanwhile ends the warm-up: `voice.warm` then has
+`ok: false`, `not_ready` and the `reason` `paused`.
 
 `speed` also measures this computer: after the warm-up OmniVoice speaks one fixed text of about 12 s at `best`
 quality, the file is deleted, and `voice.warm` carries `rtf` (no RVC and no chunk joins, so a book is somewhat

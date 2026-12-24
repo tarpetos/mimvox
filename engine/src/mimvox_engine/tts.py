@@ -29,6 +29,7 @@ from . import (
     speech,
     voices,
     watermark,
+    workerproc,
     zsvc,
 )
 from . import audio_util as au
@@ -378,6 +379,7 @@ async def load_models(ctx: Context) -> None:
     data = config.data_dir(ctx)
     errors: dict[str, str] = {}
     worker = rvc.get(ctx.runtime)
+    workerproc.take_card(False)
     _set_status(ctx, tts="loading", rvc="loading")
     for b in backends.all_backends():
         b.card_given_back()
@@ -541,9 +543,9 @@ def check_backend_ready(backend: backends.TtsBackend) -> None:
     _check_state(backend.status())
 
 
-def check_card_free(backend: backends.TtsBackend) -> None:
-    """Refuses while a training has the model out; one that loads is waited for."""
-    if backend.status() == "paused":
+def check_card_free(backend: backends.TtsBackend | None = None) -> None:
+    """Refuses while a training has the model out (any, without ``backend``); one that loads is waited for."""
+    if "paused" in ([backend.status()] if backend else models_status().values()):
         _check_state("paused")
 
 
@@ -1073,6 +1075,7 @@ async def _warm(
                     ref,
                     SynthParams(out_path=warm_dir / "in.wav", first=True, warm_up=True),
                 )
+                check_card_free()
                 if worker is not None:  # load the voice's RVC model and index too (about 16 s cold, 1.7 s warm)
                     await worker.convert(src, warm_dir / "out.wav", pth, idx, 1.0)
         if lang == "uk" and HOLOS.available():  # Ukrainian with exact stress: the voice's style vector (~0.2 s)
@@ -1082,6 +1085,7 @@ async def _warm(
             native = await aio.run_io(accent.prepare, choice, ref, 1.0)
             if native is not None:
                 await OMNIVOICE.warm(native.ref.path, accent.NATIVE_LANG, native.ref.text)
+                check_card_free()
                 if zs_worker is not None:  # an untrained voice: the converter and its prompt of reference.wav
                     await zs_worker.warm(ref)
         # The warm-up above transcribed reference.wav when it spoke from it; otherwise the worker detects its language
@@ -1118,6 +1122,7 @@ async def release_gpu(ctx: Context) -> None:
     """Unload the speech models and stop the worker processes for training, after :func:`check_releasable`. The
     models report ``paused``, also after a release cut short, until :func:`load_models` starts; ``tts.generate`` answers
     ``not_ready`` until it finishes."""
+    workerproc.take_card(True)
     for b in backends.all_backends():  # before the first await: a request meanwhile would load a model again
         b.pause()
     _set_status(ctx, tts="paused", rvc="paused")

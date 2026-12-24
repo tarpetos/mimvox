@@ -133,8 +133,23 @@ class WorkerCancelled(Exception):
     """The worker reports the op as cancelled."""
 
 
+class CardTaken(EngineError):
+    """The worker was ended because a training or a speaker search has the card, and is not started again for this."""
+
+    def __init__(self) -> None:
+        super().__init__("not_ready", t("tts.paused"), reason="paused")
+
+
+_CARD_TAKEN = [False]  # loop thread only
+
+
+def take_card(taken: bool) -> None:
+    """While taken, work asked for before that starts no worker of a speech model."""
+    _CARD_TAKEN[0] = taken
+
+
 class _Request:
-    __slots__ = ("abandoned", "done", "id", "msg", "progress", "seen", "stall", "start", "timeout")
+    __slots__ = ("abandoned", "before", "done", "id", "msg", "progress", "seen", "stall", "start", "timeout")
 
     def __init__(
         self,
@@ -144,8 +159,10 @@ class _Request:
         timeout: float | None,
         start: bool,
         stall: float | None = None,
+        before: bool = False,
     ) -> None:
         self.id = rid
+        self.before = before  # asked for while the card was free
         self.msg = msg
         self.done: asyncio.Future[dict[str, Any]] = asyncio.get_running_loop().create_future()
         self.progress = progress
@@ -221,6 +238,7 @@ class WorkerClient:
             _CLIENTS.append(self)
         self.first_line = first_line
         self.on_event = on_event
+        self.gives_way = on_event is None  # see ``take_card``
         self.on_release: list[Callable[[], None]] = []
         self.name = name
         self.argv = argv
@@ -260,22 +278,23 @@ class WorkerClient:
         engine shuts down.
         ``start=False``: answer ``{}`` without starting a process when none is running. ``stall``: the request
         also fails after that many seconds without a progress message from the worker (``timeout`` None: no cap)."""
+        before = not _CARD_TAKEN[0]
         try:
-            return await self._call_once(op, params, progress, timeout, start, stall)
+            return await self._call_once(op, params, progress, timeout, start, stall, before)
         except WorkerDied as exc:
             self.last_error = str(exc)
             if not retry or aio.closing():
                 raise
             if not exc.memory:
                 log.warning("%s worker died under %s (%s); retrying once", self.name, op, exc)
-                return await self._call_once(op, params, progress, timeout, start, stall)
+                return await self._call_once(op, params, progress, timeout, start, stall, before)
             first = WorkerError("no_memory", str(exc))
         except WorkerError as exc:
             if exc.code not in ("no_vram", "no_memory") or exc.permanent or not retry:
                 raise
             first = exc
         try:
-            return await self._make_room_and_retry(first, op, params, progress, timeout, start, stall)
+            return await self._make_room_and_retry(first, op, params, progress, timeout, start, stall, before)
         except (WorkerError, WorkerDied) as exc:
             code = exc.code if isinstance(exc, WorkerError) else "no_memory" if exc.memory else ""
             if code not in ("no_vram", "no_memory") or getattr(exc, "permanent", False):
@@ -293,6 +312,7 @@ class WorkerClient:
         timeout: float | None,
         start: bool,
         stall: float | None,
+        before: bool,
     ) -> dict[str, Any]:
         what = "GPU memory" if exc.code == "no_vram" else "RAM"
         until = _room_until()
@@ -302,7 +322,7 @@ class WorkerClient:
                 "%s: not enough %s for %s; %s released their models, retrying", self.name, what, op, ", ".join(freed)
             )
             try:
-                return await self._call_once(op, params, progress, timeout, start, stall)
+                return await self._call_once(op, params, progress, timeout, start, stall, before)
             except WorkerDied as again:
                 if not again.memory:
                     raise
@@ -316,7 +336,7 @@ class WorkerClient:
         log.warning(
             "%s: still not enough %s for %s; stopped %s, retrying once", self.name, what, op, ", ".join(stopped)
         )
-        return await self._call_once(op, params, progress, timeout, start, stall)
+        return await self._call_once(op, params, progress, timeout, start, stall, before)
 
     async def _call_once(
         self,
@@ -326,8 +346,9 @@ class WorkerClient:
         timeout: float | None,
         start: bool,
         stall: float | None = None,
+        before: bool = False,
     ) -> dict[str, Any]:
-        req = _Request(next(self._ids), {"op": op, **(params or {})}, progress, timeout, start, stall)
+        req = _Request(next(self._ids), {"op": op, **(params or {})}, progress, timeout, start, stall, before)
         memguard.refresh()
         self._ensure_owner()
         assert self._queue is not None
@@ -335,6 +356,8 @@ class WorkerClient:
         try:
             await asyncio.wait({req.done})  # not shield, which logs the error of a request cancelled meanwhile
             return req.done.result()
+        except CardTaken:
+            raise CardTaken from None  # made on the worker's task: said again in this request's language
         except asyncio.CancelledError:
             req.abandoned = True
             if self.current is req and self.alive():
@@ -383,7 +406,12 @@ class WorkerClient:
                         continue
                     if aio.closing():
                         raise WorkerDied(f"the engine is shutting down: the {self.name} worker is not started again")
+                    if self._cut(req):
+                        raise CardTaken
                     await self._spawn()
+                    if self._cut(req):  # ``stop`` finds no process to end while it is being made
+                        await self.stop()
+                        raise CardTaken
                 if not req.msg:
                     req.done.set_result({})
                     continue
@@ -393,6 +421,9 @@ class WorkerClient:
                     req.done.set_exception(exc)
             finally:
                 self.current = None
+
+    def _cut(self, req: _Request) -> bool:
+        return self.gives_way and req.before and _CARD_TAKEN[0]
 
     async def _exchange(self, req: _Request) -> None:
         self.current = req

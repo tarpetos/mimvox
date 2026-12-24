@@ -174,6 +174,10 @@
 * **Unter Linux werden Modelle nicht mehr gestoppt, solange Speicher verfügbar ist:** Wurde die Datei eines Modells
   erneut von der Festplatte gelesen, galt das als Speichermangel, und Mimvox stoppte sein eigenes Modell. Jetzt stoppt
   Mimvox ein Modell nur noch, wenn kaum noch Speicher übrig ist.
+* **Eine Stimme in Vorbereitung stört das Training nicht mehr:** **Training starten**, während Mimvox „Stimme wird
+  vorbereitet…“ anzeigte, lud die Sprachmodelle erneut auf die Grafikkarte, die das Training nutzte; deren Speicher
+  konnte dann nicht mehr reichen. Die Vorbereitung endet jetzt, und die Stimme wird nach dem Training erneut
+  vorbereitet.
 
 ## 0.13.3
 

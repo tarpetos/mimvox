@@ -550,6 +550,8 @@ async def voices_make_reference(ctx: Context, params: dict[str, Any]) -> dict[st
     if not await aio.run_io(data.reference(vid).is_file):
         raise EngineError("not_found", t("tts.no_recording"))
     await voices.check_commercial(data, vid)
+    if not tts.is_busy():
+        tts.check_card_free()
     return {
         "job": tts.start_exclusive(
             ctx, lambda job: _make_clip(ctx, job, data, vid, lang, speaker), t("busy.make_reference")

@@ -13,7 +13,7 @@ from typing import Any
 from .. import aio, components, config, gpu_fallback, marks
 from ..i18n import t
 from ..registry import EngineError
-from ..workerproc import WorkerCancelled, WorkerClient, WorkerDied, WorkerError, child_env, isolated
+from ..workerproc import CardTaken, WorkerCancelled, WorkerClient, WorkerDied, WorkerError, child_env, isolated
 from . import SynthParams
 from .card import CardBackend, works
 
@@ -441,7 +441,7 @@ class OmniVoiceBackend(CardBackend):
         client = self._ensure_client(self._runtime)
         try:
             res = await client.call("inspect", {"ref": reference, "detect": detect}, **self.limits())
-        except (WorkerError, WorkerDied, WorkerCancelled) as exc:
+        except (WorkerError, WorkerDied, WorkerCancelled, CardTaken) as exc:
             log.warning("OmniVoice could not inspect %s: %s", reference, exc)
             return None
         return str(res.get("language") or "") or None

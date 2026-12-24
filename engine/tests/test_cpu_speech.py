@@ -53,6 +53,26 @@ def test_progress_keeps_a_slow_call_alive_past_the_stall_limit(tmp_path):
     assert _run(tmp_path, body) == {"op": "synth"}
 
 
+@pytest.mark.parametrize("gives_way", [True, False])
+def test_only_a_speech_model_gives_way_and_works_again_with_the_card_back(tmp_path, monkeypatch, gives_way):
+    monkeypatch.setattr(workerproc, "_CARD_TAKEN", [False])
+
+    async def body(client):
+        client.gives_way = gives_way
+        call = asyncio.ensure_future(client.call("synth", {"exit_once": str(tmp_path / "gone")}))
+        await asyncio.sleep(0)
+        workerproc.take_card(True)
+        cut = None
+        try:
+            await call
+        except EngineError as exc:
+            cut = exc.reason
+        workerproc.take_card(False)
+        return cut, await client.call("synth")
+
+    assert _run(tmp_path, body) == ("paused" if gives_way else None, {"op": "synth"})
+
+
 def test_silence_ends_the_call_and_a_new_worker_takes_the_next(tmp_path):
     async def body(client):
         pid = None

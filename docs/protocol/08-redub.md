@@ -7,7 +7,8 @@ time). The voice work is `mono 44.1 kHz`. For a video source the result can also
 [Video output](#video-output-output-keep_background).
 
 All Redub jobs that use the GPU take the same single slot as `tts.generate`: while one runs, `tts.generate`, another
-Redub job and `train.start` answer `busy`; during a training (models `loading`) every Redub job answers `not_ready`.
+Redub job and `train.start` answer `busy`; during a training (models `paused`) every such job answers `not_ready` with
+the `reason` `paused`.
 `redub.cancel` works for all of them. The app does not send a job into a busy slot: it waits in the app's queue and is
 sent at its turn (see `queue.json` in [Data folder](02-data.md)).
 

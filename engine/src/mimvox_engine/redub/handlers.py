@@ -91,7 +91,11 @@ def _reg_job(
         finally:
             tts.release_job(job)
 
-    return tts.start_exclusive(ctx, run) if exclusive else ctx.start_job(run)
+    if not exclusive:
+        return ctx.start_job(run)
+    if not tts.is_busy():
+        tts.check_card_free()
+    return tts.start_exclusive(ctx, run)
 
 
 @method("redub.probe")

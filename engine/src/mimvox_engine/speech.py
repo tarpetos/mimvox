@@ -97,6 +97,7 @@ class SpeechWorker:
             env,
             start_timeout=START_TIMEOUT_S,
         )
+        self.client.gives_way = False  # a recording is transcribed and cleaned during a training too
         # Background separations (a Redub preload) that release_gpu may stop.
         self.background_tags: set[str] = set()
 

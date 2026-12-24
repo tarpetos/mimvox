@@ -160,6 +160,9 @@
 * **En Linux ya no se detienen modelos mientras haya memoria disponible:** volver a leer del disco el archivo de un
   modelo contaba como falta de memoria, y Mimvox detenía su propio modelo. Ahora solo lo detiene cuando apenas queda
   memoria.
+* **Una voz en preparación ya no estorba al entrenamiento:** **Iniciar el entrenamiento** mientras Mimvox mostraba
+  «Preparando la voz…» volvía a cargar los modelos de voz en la tarjeta gráfica que usaba el entrenamiento, y esta podía
+  quedarse sin memoria. Ahora la preparación termina y la voz se prepara de nuevo después del entrenamiento.
 
 ## 0.13.3
 

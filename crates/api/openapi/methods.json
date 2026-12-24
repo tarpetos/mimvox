@@ -5341,7 +5341,7 @@
     {
       "name": "redub.dub",
       "summary": "Transcribe, translate and dub a file in one job",
-      "description": "Transcribes, translates to target_language and speaks the result in a voice at the original times, or stops after the translation for review (review true, ends with redub.transcript). Errors at start: bad_request, not_found, not_ready, busy. In Commercial mode a source Mimvox made in Personal mode is bad_request with reason personal_file. In Commercial mode a voice for non-commercial use is bad_request with reason personal_voice, and one whose origin is not known with reason voice_origin_unknown and its id as detail: answer with voices.rename and designed_by.",
+      "description": "Transcribes, translates to target_language and speaks the result in a voice at the original times, or stops after the translation for review (review true, ends with redub.transcript). Errors at start: bad_request, not_found, not_ready (reason paused while a voice trains), busy. In Commercial mode a source Mimvox made in Personal mode is bad_request with reason personal_file. In Commercial mode a voice for non-commercial use is bad_request with reason personal_voice, and one whose origin is not known with reason voice_origin_unknown and its id as detail: answer with voices.rename and designed_by.",
       "job": true,
       "events": [
         "redub.progress",
@@ -5672,7 +5672,7 @@
     {
       "name": "redub.render",
       "summary": "Convert, re-speak or subtitle a file",
-      "description": "convert runs the voice's RVC model over the source (trained voice only); respeak speaks the given segments at their times; subtitles burns the given segments into the picture (for a sound file a black one, or the images) with the original sound, no voice. Ends with redub.done or redub.error. Errors at start: bad_request, not_found, not_ready, busy. In Commercial mode a source Mimvox made in Personal mode is bad_request with reason personal_file. In Commercial mode a voice for non-commercial use is bad_request with reason personal_voice, and one whose origin is not known with reason voice_origin_unknown and its id as detail: answer with voices.rename and designed_by.",
+      "description": "convert runs the voice's RVC model over the source (trained voice only); respeak speaks the given segments at their times; subtitles burns the given segments into the picture (for a sound file a black one, or the images) with the original sound, no voice. Ends with redub.done or redub.error. Errors at start: bad_request, not_found, not_ready (reason paused while a voice trains), busy. In Commercial mode a source Mimvox made in Personal mode is bad_request with reason personal_file. In Commercial mode a voice for non-commercial use is bad_request with reason personal_voice, and one whose origin is not known with reason voice_origin_unknown and its id as detail: answer with voices.rename and designed_by.",
       "job": true,
       "events": [
         "redub.progress",
@@ -5977,7 +5977,7 @@
     {
       "name": "redub.tracks",
       "summary": "Split a file into a track for each speaker, music and effects",
-      "description": "Splits the sound of an audio or video file into tracks (the tracks component): Bandit v2 takes the speech, the music and the effects apart, Nemotron 3 Diarization finds who speaks when and MossFormer2 separates people who speak at once, so each speaker (up to 8) gets a track of their own. The tracks together are the original sound. They are kept as a project in the data folder (the last 5 used stay, and those named in keep), to be edited and mixed with redub.tracks_preview and redub.tracks_export; nothing is added to the results. Ends with redub.done (mode tracks, the project in project) or redub.error. Errors at start: bad_request, not_found, not_ready (reason tracks_missing when the component is not installed or turned off), busy. In Commercial mode a source Mimvox made in Personal mode is bad_request with reason personal_file.",
+      "description": "Splits the sound of an audio or video file into tracks (the tracks component): Bandit v2 takes the speech, the music and the effects apart, Nemotron 3 Diarization finds who speaks when and MossFormer2 separates people who speak at once, so each speaker (up to 8) gets a track of their own. The tracks together are the original sound. They are kept as a project in the data folder (the last 5 used stay, and those named in keep), to be edited and mixed with redub.tracks_preview and redub.tracks_export; nothing is added to the results. Ends with redub.done (mode tracks, the project in project) or redub.error. Errors at start: bad_request, not_found, not_ready (reason tracks_missing when the component is not installed or turned off, paused while a voice trains), busy. In Commercial mode a source Mimvox made in Personal mode is bad_request with reason personal_file.",
       "job": true,
       "events": [
         "redub.progress",
@@ -6246,7 +6246,7 @@
     {
       "name": "redub.transcribe",
       "summary": "Transcribe a file, optionally translating it",
-      "description": "Transcribes the speech in its own language with Whisper turbo (or with Omnilingual ASR, when installed, in a language Whisper writes badly) and optionally translates every segment with Hy-MT3; ends with redub.transcript or redub.error. Errors at start: bad_request, not_found, not_ready, busy.",
+      "description": "Transcribes the speech in its own language with Whisper turbo (or with Omnilingual ASR, when installed, in a language Whisper writes badly) and optionally translates every segment with Hy-MT3; ends with redub.transcript or redub.error. Errors at start: bad_request, not_found, not_ready (reason paused while a voice trains), busy.",
       "job": true,
       "events": [
         "redub.progress",
@@ -7714,7 +7714,7 @@
     {
       "name": "voices.make_reference",
       "summary": "Make a clip in another language in a voice",
-      "description": "For a voice nobody can record, such as a designed one: dots.tts reads a sentence in language in the voice's timbre, with the pronunciation of a bundled recording of a native speaker or, in German, English, Spanish, French, Italian, Japanese, Korean, Portuguese, Russian and Chinese, of a voice a designer makes for it (Qwen3-TTS or VoxCPM2 before OmniVoice). The take is kept as reference_<language>.wav as voices.add_reference keeps a file, so speech in that language loses the accent of the voice's own clip. Answers {job} at once and ends with voices.make_reference.done or voices.make_reference.error; takes the one generation slot while it runs. tts.cancel with the job stops it: voices.make_reference.error with code cancelled. Errors at start: bad_request (a language outside hello's clip_languages, or one dots.tts is refused in Commercial mode), not_found (voice or its reference.wav), not_ready (dots.tts, or a designer that speaks the language, not installed), busy. In Commercial mode a voice for non-commercial use is bad_request with reason personal_voice, and one whose origin is not known with reason voice_origin_unknown and its id as detail: answer with voices.rename and designed_by.",
+      "description": "For a voice nobody can record, such as a designed one: dots.tts reads a sentence in language in the voice's timbre, with the pronunciation of a bundled recording of a native speaker or, in German, English, Spanish, French, Italian, Japanese, Korean, Portuguese, Russian and Chinese, of a voice a designer makes for it (Qwen3-TTS or VoxCPM2 before OmniVoice). The take is kept as reference_<language>.wav as voices.add_reference keeps a file, so speech in that language loses the accent of the voice's own clip. Answers {job} at once and ends with voices.make_reference.done or voices.make_reference.error; takes the one generation slot while it runs. tts.cancel with the job stops it: voices.make_reference.error with code cancelled. Errors at start: bad_request (a language outside hello's clip_languages, or one dots.tts is refused in Commercial mode), not_found (voice or its reference.wav), not_ready (dots.tts, or a designer that speaks the language, not installed, or reason paused while a voice trains), busy. In Commercial mode a voice for non-commercial use is bad_request with reason personal_voice, and one whose origin is not known with reason voice_origin_unknown and its id as detail: answer with voices.rename and designed_by.",
       "job": true,
       "events": [
         "voices.make_reference.done",
@@ -9564,7 +9564,7 @@
     {
       "name": "voices.warm",
       "summary": "Warm a voice up in the background",
-      "description": "Precomputes the speaker conditioning of reference.wav (and loads a trained voice's RVC model) in the background, ending with the voice.warm event. Errors: not_found (voice or no reference.wav), not_ready, no_memory.",
+      "description": "Precomputes the speaker conditioning of reference.wav (and loads a trained voice's RVC model) in the background, ending with the voice.warm event (ok false, reason paused, when a training starts meanwhile). Errors: not_found (voice or no reference.wav), not_ready, no_memory.",
       "job": false,
       "events": [
         "voice.warm"
