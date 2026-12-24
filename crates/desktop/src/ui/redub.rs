@@ -169,6 +169,8 @@ struct Run {
     voice_id: String,
     voice: String,
     mode: RedubMode,
+    /// The engine's.
+    method: &'static str,
     /// Ends with the lines, not with a file.
     transcribes: bool,
 }
@@ -645,7 +647,7 @@ fn keep_session(r: &mut RedubState) -> bool {
 const VIDEO_EXTS: &[&str] = &["mp4", "mkv", "mov", "webm", "avi", "m4v"];
 
 /// Without a file: true.
-fn source_is_video(r: &RedubState) -> bool {
+pub(super) fn source_is_video(r: &RedubState) -> bool {
     let Some(f) = r.file.as_ref() else { return true };
     if let Probe::Ready(RedubProbe { has_video: Some(v), .. }) = &f.probe {
         return *v;
@@ -678,7 +680,7 @@ fn with_estimate(s: &AppState, ready: String) -> String {
     }
 }
 
-fn source_duration(s: &AppState) -> f32 {
+pub(super) fn source_duration(s: &AppState) -> f32 {
     match s.redub.file.as_ref().map(|f| &f.probe) {
         Some(Probe::Ready(p)) => p.duration_s,
         _ => 0.0,
@@ -1095,11 +1097,11 @@ fn translator(s: &AppState) -> Option<&'static str> {
 }
 
 /// A trained voice converts with its own model, any other with the zero-shot converter.
-fn convert_module(voice: Option<&VoiceInfo>) -> &'static str {
+pub(super) fn convert_module(voice: Option<&VoiceInfo>) -> &'static str {
     if voice.is_some_and(|v| !v.trained) { "native_accent" } else { "training" }
 }
 
-fn convert_lacks(s: &AppState, voice: Option<&VoiceInfo>) -> Option<String> {
+pub(super) fn convert_lacks(s: &AppState, voice: Option<&VoiceInfo>) -> Option<String> {
     let module = convert_module(voice);
     (!super::setuprun::has(s, module)).then(|| match module {
         "training" => t("redub.convert_needs_training"),
@@ -1160,6 +1162,11 @@ pub(super) fn is_original(s: &AppState, path: &Path) -> bool {
     s.redub.file.as_ref().and_then(Source::preview).is_some_and(|p| p == path)
 }
 
+pub(super) fn file_is_open(s: &AppState) -> bool {
+    s.redub.file.is_some()
+}
+
+/// Studio is open, also before the file is split.
 pub(super) fn splitting(s: &AppState) -> bool {
     s.redub.mode == RedubMode::Tracks
 }
@@ -1261,7 +1268,7 @@ fn clear_file(s: &mut AppState) {
     r.photos.clear();
     r.clear_text();
     r.others.clear();
-    r.editor = Editor::default();
+    r.editor = r.editor.emptied();
     r.result = None;
     r.error = None;
 }
@@ -1451,6 +1458,9 @@ fn start_subtitles(s: &mut AppState) {
 }
 
 fn start_tracks(s: &mut AppState) {
+    if turn::split_here(s).is_some() {
+        return;
+    }
     if let Some((why, _)) = render_blocker(s) {
         shell::toast(s, Tone::Warning, why);
         return;
@@ -1472,6 +1482,17 @@ pub(super) fn export_tracks(s: &mut AppState, video: bool) {
 #[cfg(test)]
 pub(super) fn open_for_test(s: &mut AppState, path: &str) {
     s.redub.file = Some(Source { path: path.into(), name: path.into(), probe: Probe::Pending, prepared: true });
+}
+
+/// The Studio on the screen, without a result, and without the open file when not `file`.
+#[cfg(test)]
+pub(super) fn studio_for_test(s: &mut AppState, file: bool) {
+    s.screen = Screen::Redub;
+    s.redub.mode = RedubMode::Tracks;
+    s.redub.result = None;
+    if !file {
+        clear_file(s);
+    }
 }
 
 fn remove_segment(s: &mut AppState, key: u64) {
@@ -1681,15 +1702,15 @@ pub(super) fn fmt_time(secs: f32) -> String {
 
 pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
     let p = theme::palette(s, cx);
-    let editing = splitting(s) && s.redub.editor.project.is_some();
-    let main = if editing && s.redub.file.is_some() {
+    let studio = splitting(s);
+    let main = if studio {
         let file_w = cx.layout_with("file-row", |r| r[2]);
         editor_panel(s, p, &editor::Laid::read(s, p, cx), file_w)
     } else {
         main_panel(s, p)
     };
     let page = row().key("redub").w_full().h_full().px(16.0).pb(16.0).gap(16.0).child(main);
-    if editing && !s.redub.editor.results {
+    if studio && !s.redub.editor.results {
         return page;
     }
     page.child(speak::side_column(s, p, cx, |own_scroll| results_panel(s, p, own_scroll)))
@@ -1699,9 +1720,22 @@ pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
 fn editor_panel(s: &AppState, p: Palette, laid: &editor::Laid, file_w: Option<f32>) -> El {
     // From 56 points in the lowest window to 70 from 900 points of height on.
     let file_h = (56.0 + (laid.window_h - 700.0) * 0.07).clamp(56.0, 70.0);
-    let file = s.redub.file.as_ref().map(|f| file_row(s, p, f, file_w, file_h));
-    let top = col().key("redub-top").w_full().gap(10.0).children(file).child(mode_row(s, p));
+    let file = match &s.redub.file {
+        Some(f) => file_row(s, p, f, file_w, file_h),
+        None => no_file_row(s, p, file_h),
+    };
+    let top = col().key("redub-top").w_full().gap(10.0).child(file).child(mode_row(s, p));
     let result = s.redub.result.and_then(|id| s.redub.history.iter().find(|h| h.id == id));
+    let mut notes: Vec<El> = Vec::new();
+    // Until the file is split these are in the middle, where the tracks will be.
+    if s.redub.editor.project.is_some() {
+        notes.extend(missing_module(s, p).or_else(|| {
+            let block = render_blocker(s).filter(|_| !soon(s));
+            block.map(|(why, _)| kit::notice(&p, Tone::Warning, &why))
+        }));
+        notes.extend(s.redub.error.as_ref().map(|e| kit::notice(&p, Tone::Danger, e)));
+        notes.extend(queue_paused(s, p));
+    }
     glass_panel(p)
         .key("redub-panel")
         .grow(1.0)
@@ -1711,15 +1745,41 @@ fn editor_panel(s: &AppState, p: Palette, laid: &editor::Laid, file_w: Option<f3
         .py(16.0)
         .gap(12.0)
         .child(top)
-        .children(missing_module(s, p).or_else(|| {
-            let block = render_blocker(s).filter(|_| !soon(s));
-            block.map(|(why, _)| kit::notice(&p, Tone::Warning, &why))
-        }))
-        .children(s.redub.error.as_ref().map(|e| kit::notice(&p, Tone::Danger, e)))
-        .children(queue_paused(s, p))
+        .children(notes)
         .child(editor::view(s, p, laid))
-        .children(result.filter(|_| s.redub.run_here().is_none()).map(|r| result_card(s, p, r)))
+        .children(result.filter(|_| rendering(s).is_none()).map(|r| result_card(s, p, r)))
         .child(editor::toolbar(s, p, laid))
+}
+
+/// What Studio says and offers about the open file before it is split.
+pub(super) fn splitting_state(s: &AppState, p: Palette) -> Vec<El> {
+    if let Some(item) = turn::split_here(s) {
+        let id = item.id;
+        if let Some(bar) = run_bar(s, p).filter(|_| item.status == super::queue::Status::Running) {
+            return vec![bar];
+        }
+        let place = super::queue::view::where_it_waits(s, id);
+        let remove = Button::new(t("queue.remove")).key("studio-unqueue").on_press(move |s| s.queue.remove(id));
+        let open = Button::new(t("train.open_queue"))
+            .key("studio-open-queue")
+            .on_press(|s| shell::set_screen(s, Screen::Queue));
+        return vec![
+            text(place).key("studio-waits").font(ty::LABEL).color(p.text_dim).align(rune::Align::Center).wrap(),
+            row().gap(10.0).child(remove.build(p)).child(open.build(p)),
+        ];
+    }
+    let label = if turn::waits(s) { t("speak.add_to_queue") } else { t("redub.go_tracks") };
+    let go = Button::new(label)
+        .primary()
+        .large()
+        .icon(&icons::SPARKLE)
+        .key("render")
+        .disabled(render_blocker(s).is_some())
+        .on_press(start_primary)
+        .build(p);
+    let error = s.redub.error.as_ref().map(|e| kit::notice(&p, Tone::Danger, e));
+    let missing = missing_module(s, p);
+    error.into_iter().chain(Some(missing.unwrap_or(go))).chain(queue_paused(s, p)).collect()
 }
 
 fn main_panel(s: &AppState, p: Palette) -> El {
@@ -1744,7 +1804,7 @@ fn main_panel(s: &AppState, p: Palette) -> El {
             RedubMode::Convert => body.child(convert_block(s, p)),
             RedubMode::Respeak => body.child(respeak_block(s, p)),
             RedubMode::Subtitles => body.child(subtitles_only_block(s, p)),
-            RedubMode::Tracks => body.child(tracks_block(p)),
+            RedubMode::Tracks => body,
         }
     };
     section_panel(p, &t("redub.title"))
@@ -1852,6 +1912,35 @@ pub(super) fn about_w(words: &str, size: f32) -> f32 {
         _ => 0.5,
     };
     words.chars().map(|c| wide(c) * size).sum()
+}
+
+/// The place of [`file_row`] while no file is open.
+fn no_file_row(s: &AppState, p: Palette, h: f32) -> El {
+    let over = s.formats.over;
+    let (title, sub) = if over {
+        (t("redub.drop_release"), t("redub.drop_stays"))
+    } else {
+        (t("redub.drop_title"), formats::import_hint(s))
+    };
+    let badge = badge_circle(p, &icons::FILE, if over { p.accent } else { p.text_dim });
+    let words = col()
+        .grow(1.0)
+        .min_w(0.0)
+        .gap(1.0)
+        .child(text(title).font(ty::TITLE).color(p.text).truncate())
+        .child(text(sub).key("file-hint-name").font(ty::CAPTION).color(p.text_faint).truncate());
+    let area = drop_look(p, row(), over).key("file-row").role("button").label(t("redub.choose_a_file")).w_full().h(h);
+    area.pl(10.0)
+        .pr(16.0)
+        .gap(12.0)
+        .center_y()
+        .radius(radius::CARD)
+        .continuous_corners()
+        .child(badge.size(h - 20.0, h - 20.0).radius(h / 2.0 - 10.0))
+        .child(words)
+        .cursor(rune::Cursor::Pointer)
+        .hover(p.glass_hover)
+        .on_press(choose_file)
 }
 
 /// [`file_card`] and [`drop_zone`] in one wide row, `w` by `h` points. Short of room, the hint goes and the name is cut.
@@ -2103,14 +2192,6 @@ fn mode_block(s: &AppState, p: Palette) -> El {
                 )),
         )
         .children(missing_module(s, p))
-}
-
-fn tracks_block(p: Palette) -> El {
-    col()
-        .key("tracks-block")
-        .w_full()
-        .gap(10.0)
-        .child(text(t("redub.tracks_intro")).font(ty::CAPTION).color(p.text_dim).wrap())
 }
 
 fn voice_chip(p: Palette, v: &VoiceInfo) -> El {
@@ -2838,7 +2919,7 @@ fn stage_label(run: &Run) -> (String, Option<f32>) {
     }
 }
 
-/// A job that makes a file, in words for the track editor.
+/// The export of the tracks, in words for the track editor.
 pub(super) struct Rendering {
     pub stage: String,
     pub about: String,
@@ -2847,21 +2928,21 @@ pub(super) struct Rendering {
 }
 
 pub(super) fn rendering(s: &AppState) -> Option<Rendering> {
-    let run = s.redub.run_here().filter(|run| run.mode == RedubMode::Tracks)?;
+    let run = s.redub.run_here().filter(|run| run.method == "redub.tracks_export")?;
     let (stage, part) = match run.stage.as_str() {
         "mix" => (t("editor.preparing"), stage_label(run).1),
         _ => stage_label(run),
     };
     let elapsed = fmt_time((s.shell.now - run.started).max(0.0) as f32);
-    Some(Rendering { about: format!("{stage} · {elapsed}\n{}", bar_line(s, run)), stage, part })
+    Some(Rendering { about: format!("{stage} · {elapsed}\n{}", bar_line(run)), stage, part })
 }
 
-fn bar_line(s: &AppState, run: &Run) -> String {
+fn bar_line(run: &Run) -> String {
     let voice = &run.voice;
     match run.mode {
         _ if run.transcribes => t("redub.transcribe_hint"),
         RedubMode::Subtitles => t("redub.bar_video"),
-        RedubMode::Tracks if s.redub.editor.project.is_some() => t("redub.bar_export"),
+        RedubMode::Tracks if run.method == "redub.tracks_export" => t("redub.bar_export"),
         RedubMode::Tracks => t("redub.bar_tracks"),
         RedubMode::Dub => tf("redub.bar_dub", &[("voice", &voice)]),
         _ => tf("redub.bar_speak", &[("voice", &voice)]),
@@ -2886,7 +2967,7 @@ fn run_bar(s: &AppState, p: Palette) -> Option<El> {
                 .child(text(super::receivers::beside(s, fmt_time(elapsed))).font(ty::NUM).color(p.text_dim)),
         )
         .child(progress_bar(p, frac))
-        .child(text(bar_line(s, run)).font(ty::CAPTION).color(p.text_faint).wrap());
+        .child(text(bar_line(run)).font(ty::CAPTION).color(p.text_faint).wrap());
     let stop = Button::new(t("redub.cancel")).icon(&icons::STOP).key("cancel-render").on_press(turn::cancel).build(p);
     Some(row().key("bar-rendering").w_full().gap(20.0).center_y().child(said).child(stop))
 }
@@ -2906,13 +2987,6 @@ fn action_bar(s: &AppState, p: Palette) -> El {
                     )
                     .wrap(),
             )
-        }
-        _ if s.redub.mode == RedubMode::Tracks => {
-            let ready = || text(t("redub.ready_tracks")).font(ty::CAPTION).color(p.text_faint);
-            col()
-                .gap(2.0)
-                .child(text(t("redub.tracks_line")).font(ty::LABEL).color(p.text))
-                .child(block.as_ref().map_or_else(ready, caption).wrap())
         }
         Some(v) => col()
             .gap(2.0)
@@ -2966,7 +3040,6 @@ fn action_bar(s: &AppState, p: Palette) -> El {
         (RedubMode::Dub, false) => t("redub.go_dub"),
         (RedubMode::Dub, true) => t("redub.go_dub_it"),
         (RedubMode::Subtitles, _) => t("redub.go_video"),
-        (RedubMode::Tracks, _) => t("redub.go_tracks"),
         _ => t("redub.go_render"),
     };
     let go = Button::new(label)
@@ -3766,6 +3839,64 @@ fn scene_tracks(s: &mut AppState) {
     s.redub.mode = RedubMode::Tracks;
 }
 
+fn scene_studio_empty(s: &mut AppState) {
+    demo(s, true);
+    s.redub.mode = RedubMode::Tracks;
+}
+
+fn scene_studio_splitting(s: &mut AppState) {
+    scene_tracks(s);
+    turn::demo(s, "redub.tracks", ("split", 38.0), -31.0);
+}
+
+fn scene_studio_waits(s: &mut AppState) {
+    scene_tracks(s);
+    turn::demo_split_waits(s);
+}
+
+fn scene_studio_add_to_queue(s: &mut AppState) {
+    scene_tracks(s);
+    s.train.phase = super::train::Phase::Running;
+    s.train.pct = 37.0;
+}
+
+fn scene_editor_added(s: &mut AppState) {
+    scene_tracks(s);
+    editor::demo_added(s);
+}
+
+fn scene_editor_voiced(s: &mut AppState) {
+    scene_tracks(s);
+    editor::demo_voiced(s);
+}
+
+fn scene_editor_alone(s: &mut AppState) {
+    scene_tracks(s);
+    editor::demo_alone(s);
+    scene_plays(s, editor::DEMO_MIX, "redub.what_mix", 63.0);
+}
+
+fn scene_editor_voice_menu(s: &mut AppState) {
+    scene_tracks(s);
+    editor::demo_voice_menu(s);
+}
+
+fn scene_editor_voice_install(s: &mut AppState) {
+    scene_editor(s);
+    s.shell.components = Some(["speech", "omnivoice", "tracks"].map(String::from).to_vec());
+    editor::demo_voice_lacks(s);
+}
+
+fn scene_editor_voice_running(s: &mut AppState) {
+    scene_editor(s);
+    turn::demo_voice(s);
+}
+
+fn scene_editor_menu(s: &mut AppState) {
+    scene_tracks(s);
+    editor::demo_menu(s);
+}
+
 fn scene_editor(s: &mut AppState) {
     scene_tracks(s);
     editor::demo(s);
@@ -3818,7 +3949,12 @@ fn scene_editor_drop_file(s: &mut AppState) {
 
 fn scene_editor_drop_track(s: &mut AppState) {
     scene_editor(s);
-    editor::demo_drop(s);
+    editor::demo_drop(s, false);
+}
+
+fn scene_editor_drop_new(s: &mut AppState) {
+    scene_editor(s);
+    editor::demo_drop(s, true);
 }
 
 fn scene_editor_results(s: &mut AppState) {
@@ -3829,7 +3965,19 @@ fn scene_editor_results(s: &mut AppState) {
 pub fn scenes() -> &'static [super::Scene] {
     &[
         ("redub_tracks", scene_tracks),
+        ("redub_studio_empty", scene_studio_empty),
+        ("redub_studio_splitting", scene_studio_splitting),
+        ("redub_studio_waits", scene_studio_waits),
+        ("redub_studio_add_to_queue", scene_studio_add_to_queue),
         ("redub_editor", scene_editor),
+        ("redub_editor_added", scene_editor_added),
+        ("redub_editor_voiced", scene_editor_voiced),
+        ("redub_editor_alone", scene_editor_alone),
+        ("redub_editor_voice_menu", scene_editor_voice_menu),
+        ("redub_editor_voice_install", scene_editor_voice_install),
+        ("redub_editor_voice_running", scene_editor_voice_running),
+        ("redub_editor_menu", scene_editor_menu),
+        ("redub_editor_drop_new", scene_editor_drop_new),
         ("redub_editor_many", |s| scene_editor_many(s, true)),
         ("redub_editor_results", scene_editor_results),
         ("redub_editor_original", scene_editor_original),

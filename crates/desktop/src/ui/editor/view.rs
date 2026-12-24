@@ -1,0 +1,824 @@
+use super::super::components::{Button, Tone, accent_glass, icon_button_if, icon_el, icons, status_dot, well};
+use super::super::theme::{Palette, motion, radius, ty};
+use super::super::{formats, handoff, playbar, redub, setuprun, shell, speak};
+use super::model::{self, Clip, Row, Spot, Track};
+use super::*;
+use rune::{Align, Color, Cx, El, Shape, TextStyle, col, el, row, text};
+
+const RULER_H: f32 = 28.0;
+/// Of the ruler, for its numbers; the playhead starts under them.
+const NUMBERS_H: f32 = 17.0;
+const LANE_MIN_H: f32 = 56.0;
+const LANE_GAP: f32 = 6.0;
+/// Of added audio, a changed voice and the button that adds a track.
+const ROW_H: f32 = 30.0;
+const STRIP_W: f32 = 4.0;
+const HEAD_PAD: f32 = 10.0;
+const BUTTON_GAP: f32 = 5.0;
+const EXPORT_H: f32 = 34.0;
+
+pub(super) const RULER: &str = "ed-ruler";
+pub(super) const LANES: &str = "ed-lanes";
+const TOOLS: &str = "ed-tools";
+pub(in crate::ui) const TOOLBAR: &str = "ed-toolbar";
+
+pub(super) const WHEEL_KEY: &str = if cfg!(target_os = "macos") { "Cmd" } else { "Ctrl" };
+
+pub(super) fn track_key(key: &str) -> String {
+    format!("ed-track-{key}")
+}
+
+pub(super) fn row_key(file: &str) -> String {
+    format!("ed-sub-{file}")
+}
+
+pub(super) fn job_key(item: u64) -> String {
+    format!("ed-voice-job-{item}")
+}
+
+struct Bar {
+    peaks: Arc<Peaks>,
+    start: f64,
+    offset: f64,
+    length: f64,
+    ink: Color,
+    back: Color,
+}
+
+struct Lane {
+    from: f64,
+    len: f64,
+    bars: Vec<Bar>,
+    part: Option<(f64, f64)>,
+    part_ink: Color,
+}
+
+fn draw(l: &Lane, [w, h]: [f32; 2]) -> Shape {
+    let x = |t: f64| ((t - l.from) / l.len * f64::from(w)) as f32;
+    let per_pt = l.len / f64::from(w);
+    let mut shape = Shape::new();
+    for b in &l.bars {
+        let (a, z) = (x(b.start).max(0.0), x(b.start + b.length).min(w));
+        if z <= a {
+            continue;
+        }
+        let back = [a, 0.0, z - a, h];
+        shape = shape.rounded_rect(back, radius::SMALL, b.back);
+        for i in a.ceil() as u32..z.floor() as u32 {
+            let at = (l.from + f64::from(i) * per_pt - b.start + b.offset) * PEAKS_PER_S;
+            let (most, usual) = b.peaks.heights(at, at + per_pt * PEAKS_PER_S);
+            for (height, ink) in [(most, b.ink.alpha(0.5)), (usual, b.ink)] {
+                let tall = (height * (h - 10.0_f32.min(h * 0.25))).max(1.0);
+                shape = shape.rect([i as f32, (h - tall) / 2.0, 1.0, tall], ink);
+            }
+        }
+    }
+    if let Some((from, to)) = l.part {
+        let (a, z) = (x(from).max(0.0), x(to).min(w));
+        if z > a {
+            shape = shape
+                .rect([a, 0.0, z - a, h], l.part_ink.alpha(0.22))
+                .rect([a, 0.0, 1.5, h], l.part_ink)
+                .rect([z - 1.5, 0.0, 1.5, h], l.part_ink);
+        }
+    }
+    shape
+}
+
+fn lane(s: &AppState, p: Palette, spot: Spot, clips: &[Clip], ink: Color, faint: bool) -> El {
+    let e = &s.redub.editor;
+    let (from, len) = e.window();
+    let custom = moves(e, &spot);
+    let by = |k: usize| match &e.grab {
+        Some(Grab::Clip { spot: at, clip, by }) if (at, *clip) == (&spot, k) => *by,
+        _ => 0.0,
+    };
+    let on = |k: usize| matches!(&e.picked, Some(Picked::Clip { spot: at, clip }) if (at, *clip) == (&spot, k));
+    let bar = |(k, c): (usize, &Clip)| Bar {
+        peaks: e.peaks.get(&c.file).cloned().unwrap_or_default(),
+        start: c.start + by(k),
+        offset: c.offset,
+        length: c.length,
+        ink,
+        back: ink.alpha(if on(k) {
+            0.42
+        } else if custom {
+            0.2
+        } else {
+            0.08
+        }),
+    };
+    let part = match (&e.grab, &e.picked) {
+        (Some(Grab::Part(part)), _) if part.spot == spot => Some((part.from.min(part.to), part.from.max(part.to))),
+        (None, Some(Picked::Part(part))) if part.spot == spot => Some((part.from, part.to)),
+        _ => None,
+    };
+    let drawn = Lane { from, len, bars: clips.iter().enumerate().map(bar).collect(), part, part_ink: p.text };
+    let menu = spot.clone();
+    el().key(format!("ed-lane-{}", spot.key()))
+        .grow(1.0)
+        .min_w(0.0)
+        .h_full()
+        .on_secondary_press_local(move |s: &mut AppState, at, _| open_menu(s, &menu, at))
+        .on_drag(move |s: &mut AppState, d: &mut Drag, _| drag_lane(s, &spot, d))
+        .child(rune::canvas_with(move |size, _| draw(&drawn, size)).w_full().h_full().a11y_hidden().opacity(if faint {
+            0.4
+        } else {
+            1.0
+        }))
+}
+
+/// Over the place that takes the file held over it: a line where the file will start, with the time.
+fn drop_here(e: &Editor, p: Palette, head_w: f32, w: f32, words: String, at: Option<f64>) -> El {
+    let all = Some(0.0);
+    let area = el()
+        .key("ed-drop")
+        .pin(all, all, all, all)
+        .radius(radius::CONTROL)
+        .fill(p.accent.alpha(0.13))
+        .border(2.0, p.accent);
+    let chip = |words: String| {
+        let words = text(words).key("ed-drop-words-name").font(ty::LABEL).color(p.text).truncate().max_w(w * 0.45);
+        let back = rune::oklcha(0.2, 0.03, 255.0, 1.0);
+        el().px(12.0).py(4.0).radius(13.0).fill(back).border(1.0, p.accent).child(words)
+    };
+    let Some(at) = at else {
+        return area.child(row().pin(Some(head_w + 16.0), all, None, all).center_y().child(chip(words)));
+    };
+    let words = format!("{words} · {}", playbar::clock(at as f32));
+    let words_w = (redub::about_w(&words, ty::LABEL.size) * 1.15).min(w * 0.45) + 40.0;
+    let (from, len) = e.window();
+    let place = |time: f64| ((time - from) / len) as f32 * w;
+    let (x, head) = (place(at), place(e.head));
+    let clear = |a: f32| a >= 0.0 && a + words_w <= w && !(a..=a + words_w).contains(&head);
+    let right = clear(x) || (!clear(x - words_w) && x < w / 2.0);
+    let words = if right {
+        row().pin(Some(head_w + x + 10.0), all, None, all)
+    } else {
+        row().pin(None, all, Some(w - x + 10.0), all)
+    }
+    .center_y()
+    .child(chip(words));
+    let line = el().key("ed-drop-line").pin(Some(head_w + x - 1.0), all, None, all).w(2.0).fill(p.accent);
+    area.child(line).child(words)
+}
+
+/// The height of the tracks' own lanes: they share what the rows under them leave of the list. Lanes that do not all
+/// fit are as high as leaves one cut in half at the end of the list.
+fn lane_h(rows: &[usize], list: f32) -> f32 {
+    let count = rows.len().max(1) as f32;
+    let under: f32 = rows.iter().map(|n| *n as f32 * ROW_H).sum();
+    let share = (list + LANE_GAP - under) / count - LANE_GAP;
+    if share >= LANE_MIN_H {
+        return share;
+    }
+    let cuts = |h: f32| {
+        let mut top = 0.0;
+        rows.iter().any(|n| {
+            let shown = (list - top) / h;
+            top += h + *n as f32 * ROW_H + LANE_GAP;
+            (0.42..0.58).contains(&shown)
+        })
+    };
+    (0..40).map(|more| LANE_MIN_H + more as f32).find(|h| cuts(*h)).unwrap_or(LANE_MIN_H)
+}
+
+fn button_d(lane: f32) -> f32 {
+    (26.0 + (lane - 70.0) * 0.07).clamp(26.0, 34.0)
+}
+
+/// As wide as the buttons of a speaker with their margins.
+fn head_w(lane: f32) -> f32 {
+    STRIP_W + 2.0 * HEAD_PAD + 5.0 * button_d(lane) + 4.0 * BUTTON_GAP
+}
+
+fn name_font(lane: f32) -> TextStyle {
+    let size = (14.0 + (lane - 70.0) * 0.035).clamp(14.0, 20.0);
+    TextStyle::new(size, 700.0).lh((size * 1.3).round())
+}
+
+/// The coloured edge of a track, which goes on along its rows.
+fn strip(ink: Color) -> El {
+    el().pin(Some(0.0), Some(0.0), None, Some(0.0)).w(STRIP_W).fill(ink)
+}
+
+fn edge(p: Palette) -> El {
+    el().pin(None, Some(0.0), Some(0.0), Some(0.0)).w(1.0).fill(p.well_rim)
+}
+
+fn head(s: &AppState, p: Palette, track: &Track, lane: f32) -> El {
+    let e = &s.redub.editor;
+    let key = track.key();
+    let ink = track.shown_ink(p);
+    let picked = e.picked_part().is_some_and(|part| part.spot == Spot::lane(&key));
+    let b = button_d(lane);
+    let sized = |button: El| button.size(b, b).radius(b / 2.0);
+    let what = Heard::Track(key.clone());
+    let on = plays(s, &what);
+    let can_play = e.sounds(&what);
+    let id = |what: &str| format!("ed-{what}-{key}");
+    let play = if on {
+        playbar::round_button(p, &id("play"), &icons::PAUSE, &t("redub.pause"), true, move |s| listen(s, what.clone()))
+            .checked(true)
+    } else {
+        icon_button_if(p, &id("play"), &icons::PLAY, &t("editor.play_track"), can_play, move |s| {
+            listen(s, what.clone());
+        })
+    };
+    let of = key.clone();
+    let mute = if track.muted {
+        playbar::round_button(p, &id("mute"), &MUTED, &t("editor.unmute"), true, move |s| mute(s, &of)).checked(true)
+    } else {
+        icon_button_if(p, &id("mute"), &icons::VOLUME, &t("editor.mute"), true, move |s| mute(s, &of))
+    };
+    let voice = track.speaks().then(|| {
+        let (spot, under) = (Spot::lane(&key), id("voice"));
+        let free = e.order(&spot, None).is_some();
+        icon_button_if(p, &id("voice"), &icons::USER, &t("editor.voice_help"), free, move |s| {
+            let order = s.redub.editor.order(&spot, None);
+            ask_voice(s, order, Ok(under.clone()));
+        })
+    });
+    let of = key.clone();
+    let add = icon_button_if(p, &id("add"), &icons::PLUS, &t("editor.add"), e.adding.is_none(), move |s| {
+        choose_audio(s, To::Row(of.clone()), None);
+    });
+    let of = key.clone();
+    let remove = icon_button_if(p, &id("remove"), &icons::TRASH, &t("editor.remove"), true, move |s| {
+        remove_track(s, &of);
+    });
+    let name = text(track.name())
+        .key("ed-track-name")
+        .font(name_font(lane))
+        .color(if on {
+            p.accent
+        } else if track.muted {
+            p.text_faint
+        } else {
+            p.text
+        })
+        .help(track.name())
+        .truncate()
+        .w_full();
+    let buttons = [Some(play), Some(mute), voice, Some(add), Some(remove)].into_iter().flatten().map(sized);
+    let buttons = row().gap(BUTTON_GAP).center_y().children(buttons);
+    let body = col().w_full().gap((lane * 0.08).clamp(3.0, 8.0)).child(name).child(buttons);
+    let tint = |a: f32| ink.alpha(if track.muted { a * 0.6 } else { a });
+    row()
+        .key(format!("ed-head-{key}"))
+        .w(head_w(lane))
+        .h_full()
+        .center_y()
+        .pl(STRIP_W + HEAD_PAD)
+        .pr(HEAD_PAD)
+        .fill(tint(if picked || on { 0.22 } else { 0.12 }))
+        .group_fill(tint(0.22))
+        .child(strip(ink))
+        .child(edge(p))
+        .child(body)
+}
+
+/// The names' side of a thin row under a track.
+fn row_head(p: Palette, key: String, ink: Color, w: f32, glyph: &'static rune::Icon, name: String) -> El {
+    let name = text(name.clone())
+        .key("ed-sub-name")
+        .font(ty::CAPTION)
+        .color(p.text)
+        .help(name)
+        .truncate()
+        .grow(1.0)
+        .min_w(0.0);
+    row()
+        .key(key)
+        .w(w)
+        .h_full()
+        .center_y()
+        .gap(BUTTON_GAP)
+        .pl(STRIP_W + HEAD_PAD)
+        .pr(HEAD_PAD)
+        .fill(ink.alpha(0.06))
+        .child(strip(ink))
+        .child(edge(p))
+        .child(icon_el(glyph, 12.0, ink))
+        .child(name)
+}
+
+/// Shown from the first to the last of its rows as a part of the track.
+fn thin(p: Palette, key: String) -> El {
+    let line = el().pin(Some(0.0), Some(0.0), Some(0.0), None).h(1.0).fill(p.well_rim);
+    row().key(key).w_full().h(ROW_H).child(line)
+}
+
+fn small(button: El) -> El {
+    button.size(22.0, 22.0).radius(11.0)
+}
+
+/// Added audio or a changed voice, right under the lane of its track.
+fn sub_row(s: &AppState, p: Palette, track: &Track, sub: &Row, w: f32) -> El {
+    let e = &s.redub.editor;
+    let (key, file) = (track.key(), sub.file.clone());
+    let ink = track.shown_ink(p);
+    let spot = Spot::row(&key, &file);
+    let (glyph, replace, remove) = match &sub.voice {
+        Some(_) => (&icons::USER, t("editor.replace_voice"), t("editor.remove_voice")),
+        None => (&icons::WAVE, t("editor.replace"), t("editor.remove_audio")),
+    };
+    let voice = sub.voice.is_some();
+    let free = if voice { e.order(&spot, None).is_some() } else { e.adding.is_none() };
+    let (at, under) = (spot.clone(), format!("ed-replace-{file}"));
+    let replace = icon_button_if(p, &under.clone(), &icons::SWAP, &replace, free, move |s| {
+        replace_sound(s, &at, Ok(under.clone()));
+    });
+    let gone = file.clone();
+    let remove = icon_button_if(p, &format!("ed-delete-{file}"), &icons::TRASH, &remove, true, move |s| {
+        remove_row(s, &key, &gone);
+    });
+    let head = row_head(p, format!("ed-sub-head-{file}"), ink, w, glyph, sub.name.clone())
+        .child(small(replace))
+        .child(small(remove));
+    thin(p, row_key(&file)).role("group").label(sub.name.clone()).child(head).child(lane(
+        s,
+        p,
+        spot,
+        &sub.clips,
+        ink,
+        track.muted,
+    ))
+}
+
+/// A voice that is being made for the track, or waits to be.
+fn job_row(s: &AppState, p: Palette, track: &Track, job: &redub::turn::VoiceJob, w: f32, lane_w: f32) -> El {
+    let ink = track.shown_ink(p);
+    let id = job.item;
+    let cancel =
+        icon_button_if(p, &format!("ed-voice-cancel-{id}"), &icons::CLOSE, &t("redub.cancel"), true, move |s| {
+            redub::turn::cancel_voice(s, id);
+        });
+    let (from, len) = s.redub.editor.window();
+    let place = |at: f64| ((at - from) / len) as f32 * lane_w;
+    let (a, b) = job.order.span();
+    let (a, b) = (place(a).clamp(0.0, lane_w), place(b).clamp(0.0, lane_w));
+    let part = job.part.unwrap_or(0.0).clamp(0.0, 1.0);
+    let span = el()
+        .key("ed-voice-span")
+        .pin(Some(a), Some(3.0), None, Some(3.0))
+        .w((b - a).max(2.0))
+        .radius(radius::SMALL)
+        .clip_rounded(radius::SMALL)
+        .fill(ink.alpha(0.1))
+        .border(1.0, ink.alpha(0.5))
+        .child(el().pin(Some(0.0), Some(0.0), None, Some(0.0)).w_frac(part).fill(ink.alpha(0.3)));
+    let room = (lane_w - 16.0).clamp(0.0, 420.0);
+    let said_w = (redub::about_w(&job.said, ty::CAPTION.size) * 1.15).min(room);
+    let said = text(job.said.clone())
+        .key("ed-voice-said-name")
+        .font(ty::CAPTION)
+        .color(p.text)
+        .help(job.said.clone())
+        .truncate()
+        .max_w(room);
+    let left = (a + 8.0).min(lane_w - said_w - 8.0).max(8.0);
+    let said = row().pin(Some(left), Some(0.0), None, Some(0.0)).center_y().child(said);
+    let head = row_head(p, format!("ed-voice-head-{id}"), ink, w, &icons::USER, job.voice.clone()).child(small(cancel));
+    let lane = el().key(format!("ed-voice-lane-{id}")).grow(1.0).min_w(0.0).h_full().child(span).child(said);
+    thin(p, job_key(id)).role("group").label(format!("{} · {}", job.voice, job.said)).child(head).child(lane)
+}
+
+/// Seconds between the marks of the scale, at least 70 pt apart.
+pub(super) fn mark_step(len: f64, w: f32) -> f64 {
+    let least = len * 70.0 / f64::from(w.max(70.0));
+    let steps = [1.0, 2.0, 5.0, 10.0, 15.0, 30.0, 60.0, 120.0, 300.0, 600.0, 1800.0, 3600.0];
+    steps.into_iter().find(|step| *step >= least).unwrap_or(7200.0)
+}
+
+fn ruler(s: &AppState, p: Palette, w: f32) -> El {
+    let (from, len) = s.redub.editor.window();
+    let step = mark_step(len, w);
+    let first = (from / step).ceil() as u64;
+    let marks = (first..).map(|k| k as f64 * step).take_while(|at| *at < from + len - step * 0.02).flat_map(|at| {
+        let x = ((at - from) / len) as f32 * w;
+        let line = el().pin(Some(x), None, None, Some(0.0)).size(1.0, 6.0).fill(p.text_faint);
+        let fits = x + 40.0 < w;
+        let label =
+            text(playbar::clock(at as f32)).font(ty::CAPTION).color(p.text_faint).pin(Some(x), Some(0.0), None, None);
+        [Some(line), fits.then_some(label)].into_iter().flatten()
+    });
+    el().key(RULER)
+        .role("slider")
+        .label(t("editor.scale"))
+        .help(t("editor.hint"))
+        .grow(1.0)
+        .min_w(0.0)
+        .h(RULER_H)
+        .cursor(rune::Cursor::Pointer)
+        .on_drag(|s: &mut AppState, d: &mut Drag, _| drag_head(s, d))
+        .children(marks)
+}
+
+fn scrollbar(s: &AppState, p: Palette, w: f32, head_w: f32) -> Option<El> {
+    let e = &s.redub.editor;
+    let total = e.project.as_ref()?.total();
+    let (from, len) = e.window();
+    e.view?;
+    let thumb = el()
+        .pin(Some((from / total) as f32 * w), Some(3.0), None, None)
+        .size(((len / total) as f32 * w).max(16.0), 6.0)
+        .radius(3.0)
+        .fill(p.text_faint);
+    let bar = el()
+        .key("ed-scroll")
+        .role("scrollbar")
+        .label(t("editor.scroll"))
+        .grow(1.0)
+        .min_w(0.0)
+        .h(12.0)
+        .on_drag(move |s: &mut AppState, d: &mut Drag, _| {
+            let at = f64::from((d.x / d.w.max(1.0)).clamp(0.0, 1.0)) * total;
+            editor(s).view = Some(((at - len / 2.0).clamp(0.0, total - len), len));
+        })
+        .child(thumb);
+    Some(row().w_full().child(el().w(head_w)).child(bar))
+}
+
+/// What the last layout came to; `None` before the first one.
+#[derive(Default)]
+pub(in crate::ui) struct Laid {
+    player: playbar::Place,
+    /// Of the scale.
+    lane_w: Option<f32>,
+    lanes_h: Option<f32>,
+    toolbar_w: Option<f32>,
+    /// Of the window.
+    pub(in crate::ui) window_h: f32,
+}
+
+impl Laid {
+    pub(in crate::ui) fn read(s: &AppState, p: Palette, cx: &mut Cx<AppState>) -> Self {
+        let rail = cx.layout_with(playbar::RAIL, |r| r);
+        // Only the native strip of Windows has to know.
+        let covered = cfg!(windows) && !shell::overlays(s, p).is_empty();
+        Laid {
+            player: playbar::Place { rail, scale: cx.env().scale, covered },
+            lane_w: cx.layout_with(RULER, |r| r[2]),
+            lanes_h: cx.layout_with(LANES, |r| r[3]),
+            toolbar_w: cx.layout_with(TOOLBAR, |r| r[2]),
+            window_h: cx.layout_with("root", |r| r[3]).unwrap_or(0.0),
+        }
+    }
+}
+
+/// What the engine does for the editor now.
+fn doing(s: &AppState) -> Option<String> {
+    let e = &s.redub.editor;
+    match (&e.adding, &e.asked) {
+        (Some(a), _) => Some(tf("editor.adding", &[("name", &a.name)])),
+        (None, Some(a)) if a.play => Some(t("editor.preparing")),
+        _ => None,
+    }
+}
+
+/// What goes on, in the free corner over the names; else how the tracks are used.
+fn corner(s: &AppState, p: Palette, head_w: f32) -> El {
+    let area = |h: f32| row().key("ed-corner").w(head_w).h(h).pr(12.0).gap(7.0).center_y();
+    let busy = |words: El, help: String| {
+        let words =
+            words.font(ty::CAPTION.lh(RULER_H / 2.0)).color(p.text_dim).help(help).grow(1.0).min_w(0.0).max_lines(2);
+        area(RULER_H).child(status_dot(p, Tone::Accent, true)).child(words)
+    };
+    if let Some(doing) = doing(s) {
+        return busy(text(doing.clone()).key("ed-doing-name"), doing);
+    }
+    if let Some(run) = redub::rendering(s) {
+        return busy(text(run.stage).key("ed-stage"), run.about);
+    }
+    if let Some((why, _)) = redub::render_blocker(s).filter(|_| redub::soon(s)) {
+        return busy(text(why.clone()).key("ed-stage"), why);
+    }
+    area(NUMBERS_H).child(
+        el().key("ed-help")
+            .role("img")
+            .label(t("editor.hint"))
+            .help(t("editor.hint"))
+            .size(NUMBERS_H, NUMBERS_H)
+            .center()
+            .child(icon_el(&icons::HELP, 14.0, p.text_faint)),
+    )
+}
+
+fn export_label(s: &AppState) -> String {
+    let queued = s.redub.editor.project.is_some() && redub::turn::waits(s);
+    if queued { t("speak.add_to_queue") } else { t("editor.export") }
+}
+
+/// As wide while it shows the progress, so that nothing moves.
+fn export_w(s: &AppState) -> f32 {
+    let menu = if has_video(s) { 20.0 } else { 0.0 };
+    (redub::about_w(&export_label(s), ty::LABEL.size) * 1.15 + 36.0 + menu).max(96.0)
+}
+
+/// Exports, or offers video and audio; while a job runs, its progress, and a press cancels it.
+fn export_button(s: &AppState, p: Palette) -> El {
+    let w = export_w(s);
+    if let Some(run) = redub::rendering(s) {
+        let share = run.part.unwrap_or(0.0).clamp(0.0, 1.0);
+        let words = if run.part.is_some() { format!("{:.0} %", share * 100.0) } else { "…".to_owned() };
+        return row()
+            .key("cancel-render")
+            .role("button")
+            .label(t("redub.cancel"))
+            .help(format!("{} · {}", t("redub.cancel"), run.stage))
+            .min_w(w)
+            .h(EXPORT_H)
+            .gap(8.0)
+            .center()
+            .radius(EXPORT_H / 2.0)
+            .clip_rounded(EXPORT_H / 2.0)
+            .fill(p.accent.alpha(0.16))
+            .border(1.0, p.accent.alpha(0.6))
+            .hover(p.glass_hover)
+            .focusable(true)
+            .on_press(redub::turn::cancel)
+            .child(
+                el().key("ed-export-part")
+                    .pin(Some(0.0), Some(0.0), None, Some(0.0))
+                    .w_frac(share)
+                    .fill(p.accent.alpha(0.4)),
+            )
+            .child(text(words).font(ty::NUM).color(p.text).a11y_hidden())
+            .child(icon_el(&icons::CLOSE, 12.0, p.text));
+    }
+    let block = redub::render_blocker(s);
+    let free = block.is_none() && s.redub.editor.project.is_some();
+    let video = has_video(s);
+    let ink = p.on_accent;
+    let b = row()
+        .key("ed-export")
+        .role("button")
+        .label(export_label(s))
+        .min_w(w)
+        .h(EXPORT_H)
+        .gap(6.0)
+        .center()
+        .radius(EXPORT_H / 2.0)
+        .motion(motion::UI)
+        .child(text(export_label(s)).font(TextStyle::new(ty::LABEL.size, 600.0).lh(17.0)).color(ink).a11y_hidden())
+        .children(video.then(|| icon_el(&icons::CHEVRON_DOWN, 12.0, ink).rotate(std::f32::consts::PI)));
+    let b = accent_glass(p, b);
+    let b = if let Some((why, _)) = block { b.help(why) } else { b };
+    if !free {
+        return b.disabled(true).opacity(0.42);
+    }
+    b.hover(Color::WHITE.alpha(0.1)).focusable(true).on_press(move |s: &mut AppState| {
+        if video { editor(s).export_menu = !editor(s).export_menu } else { redub::export_tracks(s, false) }
+    })
+}
+
+/// The one row under the tracks: the player, the tools and the export. Short of room, the seek bar shrinks first, then
+/// the tools for a part lose their words, the volume folds, and at last the tools go to a line of their own.
+pub(in crate::ui) fn toolbar(s: &AppState, p: Palette, laid: &Laid) -> El {
+    const GAP: f32 = 8.0;
+    const APART: f32 = 14.0;
+    let e = &s.redub.editor;
+    let open = e.project.is_some();
+    let on = plays(s, &Heard::Mix);
+    let help = if on { t("redub.pause") } else { t("editor.play") };
+    let play = playbar::play_button(p, "ed-play", on, help, toggle_play);
+    let play = if open { play } else { play.disabled(true).opacity(0.42) };
+    let len = e.project.as_ref().map_or_else(|| redub::source_duration(s), |p| p.total() as f32);
+    let rest = playbar::Rest { at: e.head as f32, len, scrub, picture: has_video(s) };
+    let word_w = |words: &str| redub::about_w(words, 12.0) * 1.15;
+    // Of undo, redo, the three tools for a part without their words, the two zooms, the results and the export.
+    let least = 7.0 * 32.0 + word_w(&t("redub.results")) + 22.0 + export_w(s) + 8.0 * GAP;
+    let names = [t("editor.play_part"), t("editor.change_voice"), t("editor.cut")];
+    let named = least + names.iter().map(|name| word_w(name) + 12.0).sum::<f32>();
+    let wide = laid.toolbar_w.unwrap_or(0.0);
+    let need = playbar::row_need(&rest) + APART;
+    let one_line = wide >= least + need - playbar::row_spare(&rest);
+    let named_fits = if one_line { wide >= named + need } else { wide >= named };
+    let tools_w = if named_fits { named } else { least };
+    let tool = |key: &str, glyph: &'static rune::Icon, name: &str, help: String, free: bool, f: fn(&mut AppState)| {
+        if named_fits {
+            let button = Button::new(name).small().icon(glyph).key(key).help(help);
+            button.disabled(!free).on_press(f).build(p)
+        } else {
+            icon_button_if(p, key, glyph, &help, free, f).label(name.to_owned())
+        }
+    };
+    let part = e.picked_part().map(Heard::Part);
+    let part_on = part.as_ref().is_some_and(|part| plays(s, part));
+    let can_play = part.as_ref().is_some_and(|part| e.sounds(part));
+    let glyph = if part_on { &icons::PAUSE } else { &icons::PLAY };
+    let tools = [
+        tool("ed-play-part", glyph, &names[0], t("editor.play_part_help"), can_play, play_picked),
+        tool("ed-voice-part", &icons::USER, &names[1], t("editor.voice_part_help"), e.picked_order().is_some(), |s| {
+            let order = s.redub.editor.picked_order();
+            ask_voice(s, order, Ok("ed-voice-part".to_owned()));
+        }),
+        tool("ed-cut", &icons::TRASH, &names[2], t("editor.cut_help"), part.is_some(), delete_picked),
+    ];
+    let undo_help = tf("speak.undo", &[("keys", &speak::UNDO_KEYS)]);
+    let redo_help = tf("speak.redo", &[("keys", &speak::REDO_KEYS)]);
+    let closer = open && e.window().1 > SHORTEST_VIEW_S;
+    let zoom_in = tf("editor.zoom_in", &[("key", &WHEEL_KEY)]);
+    let zoom_out = tf("editor.zoom_out", &[("key", &WHEEL_KEY)]);
+    let tools = row()
+        .key(TOOLS)
+        .gap(GAP)
+        .center_y()
+        .child(icon_button_if(p, "ed-undo", &icons::UNDO, &undo_help, !e.undo.is_empty(), undo))
+        .child(icon_button_if(p, "ed-redo", &icons::REDO, &redo_help, !e.redo.is_empty(), redo))
+        .children(tools)
+        .child(icon_button_if(p, "ed-zoom-out", &ZOOM_OUT, &zoom_out, e.view.is_some(), |s| zoom(s, 2.0, None)))
+        .child(icon_button_if(p, "ed-zoom-in", &ZOOM_IN, &zoom_in, closer, |s| zoom(s, 0.5, None)))
+        .children((!one_line).then(|| el().grow(1.0)))
+        .child(
+            Button::new(t("redub.results"))
+                .small()
+                .key("ed-results")
+                .on_press(|s| s.redub.editor.results = !s.redub.editor.results)
+                .build(p),
+        )
+        .child(export_button(s, p));
+    let room = if one_line { wide - tools_w - APART } else { wide };
+    let word = other(s).or_else(|| alone(s).map(|name| model::short(&name)));
+    let player = playbar::row_view(s, p, laid.player, room, play, word, &rest);
+    let bar = if one_line {
+        row().gap(APART).center_y().child(player).child(tools)
+    } else {
+        col().gap(GAP).child(player.w_full()).child(tools.w_full())
+    };
+    bar.key(TOOLBAR).w_full()
+}
+
+/// Makes the element take files: they go to `to`, starting at the time under the pointer.
+fn takes_files(s: &AppState, area: El, to: To, w: f32) -> El {
+    let exts = formats::import_extensions(s);
+    let (hovered, moved) = (to.clone(), to.clone());
+    area.on_drop_files(move |s: &mut AppState, files, tx| {
+        let at = tx.drop_point().and_then(|at| landing(editor(s), at, w));
+        let to = to.clone();
+        handoff::bring_in(s, files.to_vec(), move |s, files| add(s, to, files, at));
+    })
+    .accepts_files(move |path| formats::has_ext(path, &exts))
+    .on_drop_hover(move |s: &mut AppState, over, tx| {
+        let at = tx.drop_point().and_then(|at| landing(editor(s), at, w));
+        editor(s).over = over.then(|| (hovered.clone(), at));
+    })
+    .on_drop_move(move |s: &mut AppState, at, _| {
+        let e = editor(s);
+        e.over = Some((moved.clone(), landing(e, at, w)));
+    })
+}
+
+fn track_view(s: &AppState, p: Palette, track: &Track, jobs: &[redub::turn::VoiceJob], lane_h: f32, w: f32) -> El {
+    let e = &s.redub.editor;
+    let (key, names) = (track.key(), head_w(lane_h));
+    let to = To::Row(key.clone());
+    let over = e
+        .over
+        .as_ref()
+        .filter(|over| over.0 == to)
+        .map(|over| drop_here(e, p, names, w, tf("editor.drop_row", &[("track", &track.name())]), over.1));
+    let main = row().key(format!("ed-row-{key}")).w_full().h(lane_h).child(head(s, p, track, lane_h)).child(lane(
+        s,
+        p,
+        Spot::lane(&key),
+        &track.clips,
+        track.shown_ink(p),
+        track.muted,
+    ));
+    let area = col()
+        .key(track_key(&key))
+        .role("group")
+        .label(track.name())
+        .w_full()
+        .radius(radius::CONTROL)
+        .fill(p.well)
+        .border(1.0, p.well_rim)
+        .clip_rounded(radius::CONTROL)
+        .hover_group()
+        .child(main)
+        .children(track.rows.iter().map(|sub| sub_row(s, p, track, sub, names)))
+        .children(jobs.iter().filter(|job| job.order.track == key).map(|job| job_row(s, p, track, job, names, w)))
+        .children(over);
+    takes_files(s, area, to, w)
+}
+
+/// Under the tracks: the button that adds one, and beside it free space to drop a file on.
+fn add_track(s: &AppState, p: Palette, head_w: f32, w: f32) -> El {
+    let e = &s.redub.editor;
+    let button = Button::new(t("editor.add_track"))
+        .ghost()
+        .small()
+        .icon(&icons::PLUS)
+        .key("ed-add-track")
+        .help(t("editor.add_track_help"))
+        .disabled(e.adding.is_some())
+        .on_press(|s| choose_audio(s, To::NewTrack, None))
+        .build(p);
+    let over = e.over.as_ref().filter(|over| over.0 == To::NewTrack);
+    row()
+        .key("ed-new-track")
+        .w_full()
+        .h(ROW_H + 2.0)
+        .center_y()
+        .radius(radius::CONTROL)
+        .fill(p.well.alpha(p.well.a * 0.5))
+        .child(row().w(head_w).child(button))
+        .children(over.map(|over| drop_here(e, p, head_w, w, t("editor.drop_track"), over.1)))
+}
+
+pub(in crate::ui) fn view(s: &AppState, p: Palette, laid: &Laid) -> El {
+    let e = &s.redub.editor;
+    let Some(project) = &e.project else { return start(s, p) };
+    let w = laid.lane_w.unwrap_or(0.0);
+    LANE_W.store(w.to_bits(), Relaxed);
+    place_head(e);
+    let jobs = redub::turn::voice_jobs(s, &project.id);
+    let under = |t: &Track| t.rows.len() + jobs.iter().filter(|job| job.order.track == t.key()).count();
+    let rows: Vec<usize> = project.tracks.iter().map(under).collect();
+    let lane_h = lane_h(&rows, laid.lanes_h.unwrap_or(0.0));
+    let names = head_w(lane_h);
+    let lanes = col()
+        .key(LANES)
+        .w_full()
+        .grow(1.0)
+        .min_h(0.0)
+        .gap(LANE_GAP)
+        .scroll(rune::ScrollSpec { stick_bottom: false })
+        .scroll_edge_fade(10.0)
+        .children(project.tracks.iter().map(|track| track_view(s, p, track, &jobs, lane_h, w)));
+    let line = el()
+        .key("ed-playhead")
+        .pin(Some(-5.0), Some(NUMBERS_H), None, Some(0.0))
+        .w(10.0)
+        .live_offset(head_at())
+        .child(el().pin(Some(4.0), Some(4.0), None, Some(0.0)).w(2.0).fill(p.text))
+        .child(el().pin(Some(0.0), Some(0.0), None, None).size(10.0, 10.0).radius(5.0).fill(p.text));
+    let over = el().pin(Some(names), Some(0.0), Some(0.0), Some(0.0)).child(line);
+    let timeline = col()
+        .key("ed-timeline")
+        .w_full()
+        .grow(1.0)
+        .min_h(0.0)
+        .gap(2.0)
+        .child(row().w_full().child(corner(s, p, names)).child(ruler(s, p, w)))
+        .child(lanes)
+        .child(over);
+    let area = col()
+        .key("editor")
+        .w_full()
+        .grow(1.0)
+        .min_h(0.0)
+        .gap(6.0)
+        .on_magnify(move |s: &mut AppState, ev, _| pinch(s, ev, names, w))
+        .on_wheel(move |s: &mut AppState, ev, _| wheel(s, ev, names, w))
+        .child(timeline)
+        .children(scrollbar(s, p, w, names))
+        .child(add_track(s, p, names, w));
+    takes_files(s, area, To::NewTrack, w)
+}
+
+/// In the place of the tracks until the file is split.
+fn start(s: &AppState, p: Palette) -> El {
+    let (what, block) = (t("redub.tracks_line"), redub::render_blocker(s));
+    let said = |words: String, ink: Color| text(words).font(ty::CAPTION).color(ink).align(Align::Center).wrap();
+    let missing = !setuprun::has(s, "tracks");
+    let state = if redub::file_is_open(s) {
+        redub::splitting_state(s, p)
+    } else {
+        let choose = Button::new(t("redub.choose_file")).primary().large().icon(&icons::FOLDER).key("studio-choose");
+        vec![choose.on_press(redub::choose_file).build(p)]
+    };
+    let soon = redub::soon(s) || !redub::file_is_open(s);
+    let why = block.filter(|_| !missing && redub::turn::split_here(s).is_none() && redub::file_is_open(s));
+    let body = col()
+        .key("studio-start")
+        .w_full()
+        .max_w(560.0)
+        .gap(16.0)
+        .center()
+        .child(icon_el(&icons::WAVE, 30.0, p.accent))
+        .child(text(what).font(ty::TITLE).color(p.text).align(Align::Center).wrap())
+        .children(state)
+        .children(why.map(|(why, _)| said(why, if soon { p.text_faint } else { p.warn })));
+    well(p).key("editor").w_full().grow(1.0).min_h(0.0).center().px(24.0).child(body)
+}
+
+static MUTED: rune::Icon = rune::Icon {
+    name: "muted",
+    view: 16.0,
+    body: r#"<g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 6.2H5L8.2 3.4V12.6L5 9.8H2.6Z"/><path d="M10.8 6.2L14 9.8M14 6.2L10.8 9.8"/></g>"#,
+};
+
+static ZOOM_IN: rune::Icon = rune::Icon {
+    name: "zoom-in",
+    view: 16.0,
+    body: r#"<g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="7" cy="7" r="4.4"/><path d="M10.4 10.4L13.6 13.6M5 7H9M7 5V9"/></g>"#,
+};
+
+static ZOOM_OUT: rune::Icon = rune::Icon {
+    name: "zoom-out",
+    view: 16.0,
+    body: r#"<g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="7" cy="7" r="4.4"/><path d="M10.4 10.4L13.6 13.6M5 7H9"/></g>"#,
+};

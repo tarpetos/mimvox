@@ -32,6 +32,7 @@ impl Work {
                 | "redub.transcribe"
                 | "redub.tracks"
                 | "redub.tracks_export"
+                | "redub.tracks_voice"
         ) {
             self.pending.insert(id);
         }

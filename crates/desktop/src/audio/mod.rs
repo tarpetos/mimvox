@@ -389,6 +389,29 @@ pub fn write_wav(path: &FullPath, samples: &[f32], sample_rate: u32) -> anyhow::
     Ok(())
 }
 
+/// Writes the sound between two times of a WAV to a file beside it.
+pub fn cut_wav(path: &std::path::Path, from_s: f64, to_s: f64) -> anyhow::Result<std::path::PathBuf> {
+    let source = FullPath::full(path).with_context(|| format!("cannot open {}", path.display()))?;
+    let mut reader = hound::WavReader::new(std::io::BufReader::new(source.open()?))?;
+    let spec = reader.spec();
+    let frame = |at: f64| ((at * f64::from(spec.sample_rate)).round() as u32).min(reader.duration());
+    let (from, to) = (frame(from_s), frame(to_s));
+    let name = format!("{}-{from}-{to}.wav", path.file_stem().unwrap_or_default().to_string_lossy());
+    let made = path.with_file_name(name);
+    let file = FullPath::full(&made).with_context(|| format!("cannot write {}", made.display()))?.create()?;
+    let mut w = hound::WavWriter::new(std::io::BufWriter::new(file), spec)?;
+    reader.seek(from)?;
+    let samples = (to - from) as usize * usize::from(spec.channels);
+    match spec.sample_format {
+        hound::SampleFormat::Float => {
+            reader.samples::<f32>().take(samples).try_for_each(|x| w.write_sample(x?))?;
+        }
+        hound::SampleFormat::Int => reader.samples::<i32>().take(samples).try_for_each(|x| w.write_sample(x?))?,
+    }
+    w.finalize()?;
+    Ok(made)
+}
+
 /// Reads any PCM/float WAV as mono f32 (channels averaged). Returns the samples and the file's sample rate.
 pub fn read_wav_mono(path: &FullPath) -> anyhow::Result<(Vec<f32>, u32)> {
     let file = path.open().with_context(|| format!("cannot open {path}"))?;

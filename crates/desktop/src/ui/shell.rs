@@ -1123,7 +1123,7 @@ pub(super) fn overlays(s: &AppState, p: Palette) -> Vec<El> {
     overlays.extend(super::normox::overlay(s, p));
     overlays.extend(super::unsure::overlay(s, p));
     overlays.extend(super::redub::fold_overlay(s, p));
-    overlays.extend(super::editor::export_menu(s, p));
+    overlays.extend(super::editor::overlays(s, p));
     overlays.extend(super::refclip::more_overlay(s, &p));
     overlays.extend(super::voiceimport::overlay(s, &p));
     overlays.extend(super::lang::overlay(s, &p)); // after the panels: a language chip inside one opens above it
@@ -2017,20 +2017,28 @@ pub fn group_heading(p: Palette, title: &str) -> El {
     text(title.to_owned()).font(ty::OVERLINE).color(p.text_faint).px(12.0).pt(8.0).pb(2.0)
 }
 
-fn voice_menu(s: &AppState, p: Palette) -> El {
-    let scrim = el()
-        .key("voice-scrim")
-        .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
-        .on_press(|s: &mut AppState| s.shell.voice_menu_open = false);
-    let mut list = col().key("voice-list").w_full().shrink().min_h(0.0).gap(2.0);
-    let (own, book) = voices_for_choice(s);
+/// The voices to choose from; those that cannot be used now are grey. `key` starts the keys of the list and its rows.
+pub fn voice_list(
+    s: &AppState,
+    p: Palette,
+    key: &str,
+    active_first: bool,
+    pick: impl Fn(&mut AppState, &str) + Clone + 'static,
+) -> El {
+    let mut list = col().key(format!("{key}-list")).w_full().shrink().min_h(0.0).gap(2.0);
+    let (mut own, mut book) = voices_for_choice(s);
+    let active = |v: &VoiceInfo| s.shell.active_voice.as_deref() == Some(v.id.as_str());
+    if active_first {
+        own.sort_by_key(|v| !active(v));
+        book.sort_by_key(|v| !active(v));
+    }
     let (trained, zero_shot) = (t("voice.trained"), t("voice.zero_shot"));
     for (i, v) in own.iter().chain(&book).enumerate() {
         if i == own.len() {
             list = list.child(group_heading(p, &t("voice.book_voices")));
         }
         let id = v.id.clone();
-        let on = s.shell.active_voice.as_deref() == Some(v.id.as_str());
+        let on = active(v);
         let why = licence::personal_only(s, Item::Voice(v));
         let dim = if why.is_some() { licence::GREYED } else { 1.0 };
         let kind = match (&why, v.trained) {
@@ -2039,7 +2047,7 @@ fn voice_menu(s: &AppState, p: Palette) -> El {
             (None, false) => badge(p, &zero_shot, Tone::Accent),
         };
         let item = row()
-            .key(format!("voice-{}", v.id))
+            .key(format!("{key}-{}", v.id))
             .w_full()
             .h(38.0)
             .px(12.0)
@@ -2061,17 +2069,27 @@ fn voice_menu(s: &AppState, p: Palette) -> El {
             .child(kind)
             .child(el().w(16.0).children(on.then(|| icon_el(&icons::CHECK, 14.0, p.accent))))
             .help_when_descendant_truncated("voice-name", v.name.clone(), why.as_deref());
+        let pick = pick.clone();
         list = list.child(match why {
             Some(_) => item.role("button").label(v.name.clone()).aria_disabled(true),
-            None => item.hover(p.glass_hover).on_press(move |s: &mut AppState| {
-                super::voices::select(s, &id);
-                s.shell.voice_menu_open = false;
-            }),
+            None => item.hover(p.glass_hover).on_press(move |s: &mut AppState| pick(s, &id)),
         });
     }
     if s.shell.voices.is_empty() {
         list = list.child(text(t("voice.none")).font(ty::CAPTION).color(p.text_faint).px(12.0).py(10.0));
     }
+    list
+}
+
+fn voice_menu(s: &AppState, p: Palette) -> El {
+    let scrim = el()
+        .key("voice-scrim")
+        .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
+        .on_press(|s: &mut AppState| s.shell.voice_menu_open = false);
+    let list = voice_list(s, p, "voice", false, |s, id| {
+        super::voices::select(s, id);
+        s.shell.voice_menu_open = false;
+    });
     let manage = Button::new(t("voice.manage"))
         .ghost()
         .small()

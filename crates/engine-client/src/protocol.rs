@@ -596,12 +596,15 @@ pub struct RedubDone {
     pub duration_s: f32,
     #[serde(default, deserialize_with = "de::f32_or_zero")]
     pub elapsed_s: f32,
-    /// `"dub"`, `"convert"`, `"respeak"`, `"subtitles"` or `"tracks"`.
+    /// `"dub"`, `"convert"`, `"respeak"`, `"subtitles"`, `"tracks"` or `"tracks_voice"`.
     #[serde(default)]
     pub mode: Option<String>,
-    /// `redub.tracks` only.
+    /// `redub.tracks` and `redub.tracks_voice` only.
     #[serde(default)]
-    pub project: Option<Box<TracksProject>>,
+    pub project: Option<ProjectOf>,
+    /// `redub.tracks_voice` only: the file with the new voice, by the name of the voice.
+    #[serde(default)]
+    pub added: Option<Box<TrackFile>>,
     /// Seconds the spoken result ran past the original length (`redub.dub` only).
     #[serde(default)]
     pub drift_s: Option<f32>,
@@ -622,6 +625,14 @@ pub struct RedubDone {
     pub subtitle_note: Option<String>,
     #[serde(flatten)]
     pub reference: ReferenceUse,
+}
+
+/// `redub.tracks` sends the project it made, `redub.tracks_voice` the id of the one it changed.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum ProjectOf {
+    Made(Box<TracksProject>),
+    Id(String),
 }
 
 /// A recording split into tracks, kept by the engine in `folder`.
@@ -1357,6 +1368,12 @@ pub fn redub_tracks(path: &std::path::Path) -> Request {
 
 pub fn redub_tracks_add(project: &str, path: &crate::path::FullPath) -> Request {
     ("redub.tracks_add", json!({ "project": project, "path": path }))
+}
+
+/// `voice_match` as in [`redub_render`] of [`RedubMode::Convert`].
+pub fn redub_tracks_voice(project: &str, clips: &[TrackClip], voice_id: &str, voice_match: f32) -> Request {
+    let params = json!({ "project": project, "clips": clips, "voice_id": voice_id, "voice_match": voice_match });
+    ("redub.tracks_voice", params)
 }
 
 pub fn redub_tracks_preview(project: &str, tracks: &[TrackEdit]) -> Request {
