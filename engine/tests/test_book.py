@@ -2,7 +2,10 @@ import asyncio
 import importlib.util
 import itertools
 import json
+import os
 import re
+import subprocess
+import sys
 import threading
 import time
 import types
@@ -1651,6 +1654,163 @@ def test_a_chapter_reread_just_before_the_m4b_is_not_passed_over(data, monkeypat
 
     assert asyncio.run(main()).names("book.paused", "book.done") == ["book.paused"]
     assert book._load(data, bid)[1]["status"] == "paused"
+
+
+FFMPEG = """
+import sys, time
+from pathlib import Path
+
+part, texts = Path(sys.argv[-1]), Path(sys.argv[sys.argv.index("-i") + 1])
+with part.open("wb") as f:
+    f.write(b"begun")
+    f.flush()
+    while (texts.parent / "wait").exists():
+        time.sleep(0.01)
+    f.write(b" and done")
+"""
+
+
+@pytest.fixture
+def ffmpeg(tmp_path, monkeypatch):
+    """A stand-in for ffmpeg that goes on while the book's work folder has a file ``wait``."""
+    script, runs = tmp_path / "ffmpeg.py", []
+    script.write_text(FFMPEG, encoding="utf-8")
+    popen = subprocess.Popen
+
+    def start(cmd, **kwargs):
+        runs.append(popen([sys.executable, str(script), *cmd[1:]], **kwargs))
+        runs[-1].part = Path(cmd[-1])
+        return runs[-1]
+
+    monkeypatch.setattr(book.media, "ffmpeg_path", lambda: Path("ffmpeg"))
+    monkeypatch.setattr(book.media, "_ffmpeg_lists", lambda: (set(), set(), {"aac"}, "8"))
+    monkeypatch.setattr(book.subprocess, "Popen", start)
+    yield runs
+    for proc in runs:
+        proc.kill()
+        proc.wait()
+
+
+def lacks_m4b(data):
+    """A read book, its folder and the file that holds the stand-in for ffmpeg."""
+    bid = make_texts(data, ("The first text.",), m4b=True)
+    read_all(data, bid)
+    b, st = book._load(data, bid)
+    folder = Path(b["folder"])
+    folder.mkdir(parents=True, exist_ok=True)
+    st["chapters"][0]["path"] = str(folder / "01 - Chapter 1.wav")
+    (folder / "01 - Chapter 1.wav").write_bytes(b"")
+    book._save_state(data, bid, st)
+    return bid, folder, book._work(data, bid) / "wait"
+
+
+async def until(holds):
+    for _ in range(1000):
+        if holds():
+            return
+        await asyncio.sleep(0.01)
+    pytest.fail("it did not happen")
+
+
+def writes(runs, n):
+    """Run ``n`` of the stand-in has begun its file."""
+    return lambda: len(runs) > n and runs[n].part.is_file() and runs[n].part.read_bytes()
+
+
+def files(folder):
+    return sorted(p.name for p in folder.iterdir())
+
+
+MADE = ["01 - Chapter 1.wav", "Test Book.m4b"]
+
+
+@pytest.mark.parametrize("how", ["book_pause", "book_cancel", "exit"])
+def test_a_stopped_m4b_has_ended_before_the_job_and_the_next_run_is_whole(data, monkeypatch, ffmpeg, how):
+    bid, folder, wait = lacks_m4b(data)
+    wait.touch()
+
+    async def main():
+        ctx = JobCtx(data.root)
+        ctx.cancel = lambda job: ctx.jobs[0].cancel()
+        await book.book_resume(ctx, {"id": bid})
+        await until(writes(ffmpeg, 0))
+        if how == "exit":
+            monkeypatch.setattr(book.aio, "_closing", [True])
+            ctx.jobs[0].cancel()
+        else:
+            await getattr(book, how)(ctx, {"id": bid})
+        await asyncio.wait(ctx.jobs)
+        assert ffmpeg[0].returncode is not None, "the job outlived ffmpeg"
+        assert files(folder) == MADE[:1]
+        monkeypatch.setattr(book.aio, "_closing", [False])
+        wait.unlink(missing_ok=True)
+        await book.book_resume(ctx, {"id": bid})
+        await ctx.jobs[1]
+        return ctx
+
+    ctx = asyncio.run(main())
+    assert files(folder) == MADE and (folder / MADE[1]).read_bytes() == b"begun and done"
+    assert ctx.events[-1][0] == "book.done" and ctx.events[-1][1]["m4b"] and ffmpeg[0].part != ffmpeg[1].part
+
+
+@pytest.mark.parametrize("is_held", [True] if os.name == "nt" else [False, True])
+def test_an_ffmpeg_of_a_killed_engine_writes_a_file_no_later_run_uses(data, monkeypatch, ffmpeg, is_held):
+    bid, folder, wait = lacks_m4b(data)
+    wait.touch()
+    unlink = Path.unlink
+
+    async def main():
+        dead = threading.Thread(target=book._make_m4b, args=(data, bid, *book._load(data, bid)), daemon=True)
+        monkeypatch.setattr(book, "_ffmpeg_with_progress", lambda cmd, *_: (start(cmd), threading.Event().wait()))
+        dead.start()
+        await until(writes(ffmpeg, 0))
+        stray = ffmpeg[0].part
+
+        def held(path, **kwargs):
+            if path == stray and is_held:  # Windows keeps a file that is written
+                raise PermissionError(13, "in use", str(path))
+            unlink(path, **kwargs)
+
+        monkeypatch.setattr(Path, "unlink", held)
+        monkeypatch.setattr(book, "_ffmpeg_with_progress", real)
+        ctx = JobCtx(data.root)
+        await book.book_resume(ctx, {"id": bid})
+        await until(writes(ffmpeg, 1))
+        assert ffmpeg[0].poll() is None and ffmpeg[1].part != stray and stray.exists() is is_held
+        wait.unlink()
+        await ctx.jobs[0]
+        await asyncio.to_thread(ffmpeg[0].wait, 10)
+        assert (folder / MADE[1]).read_bytes() == b"begun and done"
+        assert files(folder) == sorted([*MADE, *([stray.name] if is_held else [])])
+        monkeypatch.setattr(Path, "unlink", unlink)
+
+    def start(cmd):
+        return book.subprocess.Popen([str(c) for c in cmd])
+
+    real = book._ffmpeg_with_progress
+    asyncio.run(main())
+    b, st = book._load(data, bid)
+    assert book._make_m4b(data, bid, b, st) and files(folder) == MADE
+
+
+def test_an_m4b_stopped_before_its_thread_began_touches_nothing(data, ffmpeg):
+    bid, folder, _ = lacks_m4b(data)
+    other = folder / f"m4b-{'a' * 32}.part"
+    other.write_bytes(b"of the next run")
+    stop = book._Stop()
+    stop.set()
+    assert book._make_m4b(data, bid, *book._load(data, bid), None, stop) is None
+    assert other.exists() and ffmpeg == []
+
+
+@pytest.mark.parametrize("call", ["book_cancel", "book_delete"])
+def test_cancel_and_forget_leave_no_part_of_an_m4b(data, call):
+    bid, folder, _ = lacks_m4b(data)
+    parts = [f"m4b-{'0' * 32}.part", "Test Book.m4b.part.m4b"]
+    for name in [*parts, "m4b-notes.part", "mine.m4b"]:
+        (folder / name).write_bytes(b"x")
+    asyncio.run(getattr(book, call)(Ctx(data.root), {"id": bid}))
+    assert files(folder) == ["01 - Chapter 1.wav", "m4b-notes.part", "mine.m4b"]
 
 
 @pytest.mark.parametrize("call", ["book_cancel", "book_delete"])

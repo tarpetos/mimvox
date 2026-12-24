@@ -15,6 +15,7 @@ import subprocess
 import threading
 import time
 import unicodedata
+import uuid
 from collections import Counter
 from collections.abc import AsyncIterator, Callable, Iterator, Sequence
 from dataclasses import dataclass
@@ -60,6 +61,7 @@ BYTES_PER_S = SR * 2
 QUALITY_CHECKS = True
 ENCODE_QUALITY = "standard"
 M4B_BITRATE = "96k"
+M4B_STOP_S = 5.0
 MAX_CHARS = 20_000_000
 MAX_CHAPTERS = 99_999  # five digits in a file name
 WAV_LIMIT = 0xFFFFFFFF - 1024  # a RIFF WAV cannot pass 4 GB: RF64 above that
@@ -1177,13 +1179,14 @@ async def book_cancel(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
             _STOP[bid] = "cancel"
             ctx.cancel(job)
             return {}
-        _book, state = await aio.run_io(_load, data, bid)
+        book, state = await aio.run_io(_load, data, bid)
         if state.get("status") != "done":
-            await aio.run_io(_drop_partial, data, bid, state, "cancelled")
+            await aio.run_io(_drop_partial, data, bid, book, state, "cancelled")
     return {}
 
 
-def _drop_partial(data: config.DataDir, bid: str, state: dict[str, Any], status: str) -> None:
+def _drop_partial(data: config.DataDir, bid: str, book: dict[str, Any], state: dict[str, Any], status: str) -> None:
+    _drop_m4b_parts(book)
     for k, cs in enumerate(state.get("chapters") or []):
         if cs.get("status") != "done":
             cs.clear()
@@ -1240,8 +1243,14 @@ async def book_delete(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
             raise EngineError("busy", t("book.reading_pause_or_cancel"))
         if not await aio.run_io(d.is_dir):
             raise EngineError("not_found", t("book.not_found"), f"book {bid!r} does not exist")
-        await aio.run_io(pathcheck.remove_tree, d, ignore_errors=True)
+        await aio.run_io(_forget, data, bid)
     return {}
+
+
+def _forget(data: config.DataDir, bid: str) -> None:
+    with contextlib.suppress(EngineError):
+        _drop_m4b_parts(_load(data, bid)[0])
+    pathcheck.remove_tree(book_dir(data, bid), ignore_errors=True)
 
 
 @method("book.reread")
@@ -1690,14 +1699,56 @@ def _chapters_licences(state: dict[str, Any]) -> tuple[int, ...]:
     return licence.joined(cs.get("licence") for cs in done)
 
 
+class _Stop(threading.Event):
+    """Ends the ffmpeg of an M4B at once: while it writes the end of the file it reports no progress."""
+
+    proc: subprocess.Popen[bytes] | None = None
+
+    def set(self) -> None:
+        super().set()
+        self.end()
+
+    def watch(self, proc: subprocess.Popen[bytes]) -> None:
+        self.proc = proc
+        if self.is_set():
+            self.end()
+
+    def end(self) -> None:
+        if self.proc is not None:
+            with contextlib.suppress(OSError):
+                self.proc.kill()
+
+
+def _m4b_path(book: dict[str, Any]) -> Path:
+    return Path(book["folder"]) / f"{safe_name(str(book.get('title') or 'Book')) or 'Book'}.m4b"
+
+
+_M4B_PART = re.compile(r"m4b-[0-9a-f]{32}\.part")
+
+
+def _drop_m4b_parts(book: dict[str, Any]) -> None:
+    """The files of runs that ended before their M4B was made. On Windows one that an ffmpeg still writes stays."""
+    if not book.get("folder"):
+        return
+    dest = _m4b_path(book)
+    with contextlib.suppress(OSError):
+        for path in list(dest.parent.iterdir()):
+            if _M4B_PART.fullmatch(path.name) or path.name == dest.name + ".part.m4b":  # the latter: 0.13.3 and earlier
+                with contextlib.suppress(OSError):
+                    path.unlink()
+
+
 def _make_m4b(
     data: config.DataDir,
     bid: str,
     book: dict[str, Any],
     state: dict[str, Any],
     on_progress: Any = None,
-    stop: threading.Event | None = None,
+    stop: _Stop | None = None,
 ) -> Path | None:
+    if stop and stop.is_set():
+        return None
+    _drop_m4b_parts(book)
     exe = media.ffmpeg_path()
     if not exe:
         log.info("book %s: no ffmpeg, no M4B", bid)
@@ -1708,7 +1759,8 @@ def _make_m4b(
         return None
     work = _work(data, bid)
     work.mkdir(parents=True, exist_ok=True)
-    lst, meta = work / "m4b.txt", work / "m4b.meta"
+    run = uuid.uuid4().hex  # an ffmpeg that outlived its engine may still write the files of its own run
+    lst, meta = work / f"m4b-{run}.txt", work / f"m4b-{run}.meta"
     rows, at_ms = [], 0
     lines: list[str] = []
     for i in _order(book["chapters"]):
@@ -1735,10 +1787,8 @@ def _make_m4b(
         "genre=Audiobook",
         f"comment={_ffmeta(au.ai_tag(_chapters_licences(state)))}",
     ]
-    lst.write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
-    meta.write_text("\n".join([*head, *lines]) + "\n", encoding="utf-8", newline="\n")
-    dest = Path(book["folder"]) / f"{safe_name(str(book.get('title') or 'Book')) or 'Book'}.m4b"
-    part = dest.with_name(dest.name + ".part.m4b")
+    dest = _m4b_path(book)
+    part = dest.with_name(f"m4b-{run}.part")
     cmd = [
         exe,
         "-nostdin",
@@ -1774,24 +1824,27 @@ def _make_m4b(
         "mp4",
         part,
     ]
-    code, err = _ffmpeg_with_progress(cmd, at_ms / 1000.0, on_progress, stop)
-    if code != 0 or not part.is_file():
-        with contextlib.suppress(OSError):
-            part.unlink()
-        if not (stop and stop.is_set()):
+    try:
+        lst.write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
+        meta.write_text("\n".join([*head, *lines]) + "\n", encoding="utf-8", newline="\n")
+        code, err = _ffmpeg_with_progress(cmd, at_ms / 1000.0, on_progress, stop)
+        if stop and stop.is_set():
+            return None
+        if code != 0 or not part.is_file():
             log.warning("book %s: the M4B failed: %s", bid, media._tail(err))
-        return None
-    part.replace(dest)
-    for p in (lst, meta):
-        with contextlib.suppress(OSError):
-            p.unlink()
+            return None
+        part.replace(dest)
+    finally:
+        for p in (lst, meta, part):
+            with contextlib.suppress(OSError):
+                p.unlink()
     state["m4b"] = str(dest)
     _save_state(data, bid, state)
     return dest
 
 
 def _ffmpeg_with_progress(
-    cmd: list[str | Path], total_s: float, on_progress: Any, stop: threading.Event | None
+    cmd: list[str | Path], total_s: float, on_progress: Any, stop: _Stop | None
 ) -> tuple[int, bytes]:
     """Runs ffmpeg with ``-progress pipe:1``: ``on_progress(pct, eta_s)`` about once a second; ``stop`` kills it."""
     cmd = config.arguments(cmd)
@@ -1801,14 +1854,13 @@ def _ffmpeg_with_progress(
         )
     except OSError as exc:
         return -1, str(exc).encode()
+    if stop is not None:
+        stop.watch(proc)
     err: list[bytes] = []
     reader = threading.Thread(target=lambda: err.append(proc.stderr.read()), daemon=True)  # type: ignore[union-attr]
     reader.start()
     t0, last = time.time(), 0.0
     for line in proc.stdout:  # type: ignore[union-attr]
-        if stop is not None and stop.is_set():
-            proc.kill()
-            break
         key, _, value = line.decode("ascii", errors="replace").strip().partition("=")
         if key != "out_time_us" or not value.isdigit() or on_progress is None or total_s <= 0:
             continue
@@ -2062,6 +2114,16 @@ def _end(ctx: Context, job: str, bid: str, event: str, payload: dict[str, Any]) 
     ctx.emit(event, {"id": bid, **payload}, job=job)
 
 
+async def _over(work: asyncio.Future[Any], timeout: float) -> None:
+    """Waits until ``work`` has ended, also when the job is cancelled once more meanwhile."""
+    until = time.monotonic() + timeout
+    while not work.done() and (left := until - time.monotonic()) > 0:
+        with contextlib.suppress(asyncio.CancelledError):
+            await asyncio.wait({work}, timeout=left)
+    if work.done() and not work.cancelled() and (exc := work.exception()) is not None:
+        log.info("the M4B was stopped: %s", exc)
+
+
 async def _complete(
     ctx: Context, job: str, data: config.DataDir, bid: str, book: dict[str, Any], state: dict[str, Any]
 ) -> dict[str, Any]:
@@ -2084,11 +2146,13 @@ async def _complete(
                 job=job,
             )
 
-        stop_m4b = threading.Event()
+        stop = _Stop()
+        making = asyncio.ensure_future(aio.run_io(_make_m4b, data, bid, book, state, m4b_progress, stop))
         try:
-            m4b = await aio.run_io(_make_m4b, data, bid, book, state, m4b_progress, stop_m4b)
+            m4b = await asyncio.shield(making)
         except asyncio.CancelledError:
-            stop_m4b.set()
+            stop.set()
+            await _over(making, M4B_STOP_S)
             raise
     state["status"] = "done"
     await aio.run_io(_save_state, data, bid, state)
@@ -2143,7 +2207,7 @@ async def _stopped(
         state["status"] = "paused"
         await aio.run_io(_save_state, data, bid, state)
     if _STOP.get(bid) == "cancel":  # asked for, maybe while the pause was saved
-        await aio.run_io(_drop_partial, data, bid, state, "cancelled")
+        await aio.run_io(_drop_partial, data, bid, book, state, "cancelled")
         _end(ctx, job, bid, "book.error", {"code": "cancelled", "message": t("book.cancelled")})
     else:
         _RUNNING.pop(bid, None)
