@@ -1090,13 +1090,11 @@ async def book_resume(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
         raise EngineError("bad_request", t("book.finished"))
     if state.get("status") == "done":
         await _check_commercial(data, book["settings"])  # a voice named now did not read the book
-    if overrides:
-        book = await aio.run_io(_set_settings, data, bid, overrides)
     return {
         "id": bid,
         "folder": book["folder"],
         "chapters": len(book["chapters"]),
-        **await _resume(ctx, data, bid, book, state, source),
+        **await _resume(ctx, data, bid, book, state, overrides, source),
     }
 
 
@@ -1106,35 +1104,44 @@ async def _resume(
     bid: str,
     book: dict[str, Any],
     state: dict[str, Any],
+    overrides: dict[str, Any] | None = None,
     source: _Source = _Source(),
 ) -> dict[str, Any]:
+    """The book keeps ``overrides`` and ``source`` only when nothing refuses the reading."""
     licence.check_book(book.get("licence"))
+    is_changed = _apply(book, overrides or {}) | _fill_places(book, source)
+
+    def start(vs: dict[str, _Voice] | None, searches: bool = False) -> str:
+        _check_free(bid, vs, searches)
+        if is_changed:  # on the loop thread: an await here would let another job take the slot after the write
+            _set_settings(data, bid, overrides or {}, source)
+        return _start(ctx, data, bid, vs, searches)
+
     if all(cs.get("status") == "done" for cs in state["chapters"]):
         await _check_commercial(data, book["settings"])
-        if source.numbers:
-            await aio.run_io(_set_settings, data, bid, {}, source)
-        return {"job": _start(ctx, data, bid, None)}
+        return {"job": start(None)}
     vs = await _voices(ctx, data, book["settings"])
     searches = await _check_search(data, book["settings"], book["chapters"])
-    if source.numbers:
-        await aio.run_io(_set_settings, data, bid, {}, source)
     v = vs["narrator"]
-    return {"job": _start(ctx, data, bid, vs, searches), **v.choice.fields(), **v.ref_fields}
+    return {"job": start(vs, searches), **v.choice.fields(), **v.ref_fields}
 
 
-def _start(
-    ctx: Context, data: config.DataDir, bid: str, vs: dict[str, _Voice] | None, searches: bool = False
-) -> str:
-    """Loop thread, with no await since the busy checks. Without voices when every chapter is read."""
+def _check_free(bid: str, vs: dict[str, _Voice] | None, searches: bool) -> None:
     if bid in _RUNNING:
         raise EngineError("busy", t("book.reading_already"))
     if bid in _REREADING:
         raise EngineError("busy", t("book.reading_again"))
-    if not tts.is_busy():
-        for v in (vs or {}).values():  # a training may have taken the card since the voices were checked
-            tts.check_card_free(v.backend)
-        if searches:
-            tts.check_models_settled()
+    if tts.is_busy():
+        raise tts.busy_error(t("busy.another_generation"))
+    for v in (vs or {}).values():  # a training may have taken the card since the voices were checked
+        tts.check_card_free(v.backend)
+    if searches:
+        tts.check_models_settled()
+
+
+def _start(ctx: Context, data: config.DataDir, bid: str, vs: dict[str, _Voice] | None, searches: bool = False) -> str:
+    """Loop thread, with no await since the busy checks. Without voices when every chapter is read."""
+    _check_free(bid, vs, searches)
     job = tts.start_exclusive(
         ctx,
         lambda j: _finish(ctx, j, data, bid) if vs is None else _run(ctx, j, data, bid, vs),
