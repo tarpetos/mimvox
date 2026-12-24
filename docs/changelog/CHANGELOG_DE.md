@@ -28,6 +28,9 @@
 * **RX 6700, 6600 und 6500 unter Linux:** Diese Karten führen die Modelle jetzt auf der Grafikkarte aus; der Linux-Build
   von PyTorch enthält Code nur für den Chip der RX 6800 und 6900, den auch die anderen RX-6000-Karten ausführen. Noch
   nicht auf einer solchen Karte getestet.
+* **AMD-Karte neben einem Prozessor mit AMD-Grafik:** Die Sprachmodelle konnten auf dem Grafikchip im Prozessor
+  starten und sofort abbrechen. Jetzt nutzen sie nur die Karte, die das Setup gefunden hat. Noch nicht auf einem
+  solchen Computer getestet.
 * **Untertitel in Videos aus Docker:** Dem Docker-Image fehlten Schriftarten und eine Systembibliothek, deshalb hatte
   ein synchronisiertes Video keine Untertitel im Bild, und der Export eines Videos mit Untertiteln schlug fehl. Jetzt
   geht beides.

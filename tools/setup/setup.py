@@ -554,10 +554,10 @@ TORCH_PROBE = (
     "xpu = bool(getattr(torch, 'xpu', None) and torch.xpu.is_available())\n"
     "mps = bool(getattr(torch.backends, 'mps', None) and torch.backends.mps.is_available())\n"
     "gpu = torch.cuda if cuda else torch.xpu if xpu else None\n"
-    "name = gpu.get_device_name(0) if gpu else ''\n"
+    "names = [gpu.get_device_name(i) for i in range(gpu.device_count())] if gpu else []\n"
     "memory = gpu.get_device_properties(0).total_memory / 2**30 if gpu else 0.0\n"
     "hip = bool(getattr(torch.version, 'hip', None))\n"
-    "print(json.dumps({'torch': torch.__version__, 'cuda': cuda, 'xpu': xpu, 'mps': mps, 'name': name,\n"
+    "print(json.dumps({'torch': torch.__version__, 'cuda': cuda, 'xpu': xpu, 'mps': mps, 'names': names,\n"
     "                  'memory_gb': memory, 'hip': hip}))\n"
 )
 
@@ -3548,7 +3548,10 @@ class Setup:
             return [f"{label}: importing torch failed with {py}."]
         gpu = info["cuda"] or info.get("xpu", False)
         wanted = {"cuda": info["cuda"], "rocm": info["cuda"], "xpu": info.get("xpu", False), "mps": info["mps"]}
-        detail = info["name"] if gpu else ("mps" if info["mps"] else "cpu")
+        # The engine shows its models only the card setup chose (config.show_only_the_amd_card).
+        seen = info["names"] if self.plat == "windows" and backend == "rocm" else info["names"][:1]
+        mine = [name for name in seen if gpu_name_key(name) == gpu_name_key(self.gpu.name)]
+        detail = (mine or seen)[0] if gpu else ("mps" if info["mps"] else "cpu")
         say(f"{label}: torch {info['torch']}, device {detail}.")
         if backend == "rocm" and not info["hip"]:
             return [f"{label}: torch {info['torch']} is not the ROCm build; run setup again to reinstall it."]
@@ -3574,15 +3577,10 @@ class Setup:
             ]
         if not wanted.get(backend, True):
             return [f"{label}: torch {info['torch']} cannot use the {backend} backend."]
-        if (
-            self.plat == "windows"
-            and backend in ("rocm", "xpu")
-            and self.gpu.name
-            and gpu_name_key(info["name"]) != gpu_name_key(self.gpu.name)
-        ):
+        if self.plat == "windows" and backend in ("rocm", "xpu") and self.gpu.name and not mine:
             return [
                 (
-                    f"{label}: the first GPU torch uses is {info['name']}, not {self.gpu.name}; turn the other GPU off "
+                    f"{label}: the first GPU torch uses is {detail}, not {self.gpu.name}; turn the other GPU off "
                     "in the Device Manager, or run setup with --cpu to use the CPU."
                 )
             ]

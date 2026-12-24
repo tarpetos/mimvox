@@ -25,6 +25,8 @@
 * **Linux'ta RX 6700, 6600 ve 6500:** bu kartlar artık modelleri ekran kartında çalıştırır; PyTorch'un Linux derlemesi
   yalnızca RX 6800 ve 6900 çipi için kod içerir ve diğer RX 6000 kartları da bunu çalıştırır. Henüz böyle bir kartta
   denenmedi.
+* **AMD grafikli bir işlemcinin yanındaki AMD kart:** ses modelleri işlemcinin içindeki grafik çipinde başlayıp hemen
+  durabiliyordu. Artık yalnızca kurulumun bulduğu kartı kullanırlar. Henüz böyle bir bilgisayarda denenmedi.
 * **Docker'da yapılan videolarda altyazılar:** Docker imajında yazı tipleri ve bir sistem kitaplığı eksikti; bu yüzden
   dublajlı video görüntüde altyazı olmadan çıkıyor, altyazılı bir videonun dışa aktarımı ise başarısız oluyordu. Artık
   ikisi de çalışıyor.

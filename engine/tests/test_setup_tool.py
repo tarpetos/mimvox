@@ -25,7 +25,7 @@ from factories import disk_fills
 
 TOOLS = Path(__file__).resolve().parents[2] / "tools" / "setup"
 TORCH_CPU = json.dumps(
-    {"torch": "2.11.0+cpu", "cuda": False, "xpu": False, "mps": False, "name": "", "memory_gb": 0.0, "hip": False}
+    {"torch": "2.11.0+cpu", "cuda": False, "xpu": False, "mps": False, "names": [], "memory_gb": 0.0, "hip": False}
 )
 
 
@@ -1987,9 +1987,12 @@ def test_quick_check_fails_when_torch_uses_another_gpu_than_the_card(tmp_path, m
     s = make(tmp_path / "data", plat="windows", gpu=setup.Gpu("rocm", "AMD Radeon RX 9060 XT", 16.0, "amd", "gfx1200"))
     py = tmp_path / "python.exe"
     py.write_bytes(b"")
-    torch_says(monkeypatch, torch="2.11.0+rocm10.0.0", cuda=True, hip=True, name="AMD Radeon RX 9060 XT")
+    torch_says(monkeypatch, torch="2.11.0+rocm10.0.0", cuda=True, hip=True, names=["AMD Radeon RX 9060 XT"])
     assert s._check_torch("Engine", py) == []
-    torch_says(monkeypatch, torch="2.11.0+rocm10.0.0", cuda=True, hip=True, name="AMD Radeon(TM) Graphics")
+    both = ["AMD Radeon(TM) Graphics", "AMD Radeon RX 9060 XT"]
+    torch_says(monkeypatch, torch="2.11.0+rocm10.0.0", cuda=True, hip=True, names=both)
+    assert s._check_torch("Engine", py) == []
+    torch_says(monkeypatch, torch="2.11.0+rocm10.0.0", cuda=True, hip=True, names=["AMD Radeon(TM) Graphics"])
     (problem,) = s._check_torch("Engine", py)
     assert "AMD Radeon(TM) Graphics, not AMD Radeon RX 9060 XT" in problem
 
@@ -2215,11 +2218,11 @@ def test_an_intel_gpu_gets_its_memory_from_torch(tmp_path, monkeypatch, from_win
 @pytest.mark.parametrize(
     ("backend", "info", "fine"),
     [
-        ("cuda", {"cuda": True, "name": "NVIDIA GeForce RTX 4070"}, True),
+        ("cuda", {"cuda": True, "names": ["NVIDIA GeForce RTX 4070"]}, True),
         ("cuda", {}, False),
-        ("rocm", {"cuda": True, "hip": False, "name": "AMD Radeon RX 7800 XT"}, False),
-        ("rocm", {"cuda": True, "hip": True, "name": "AMD Radeon RX 7800 XT"}, True),
-        ("xpu", {"xpu": True, "name": "Intel(R) Arc(TM) B580 Graphics"}, True),
+        ("rocm", {"cuda": True, "hip": False, "names": ["AMD Radeon RX 7800 XT"]}, False),
+        ("rocm", {"cuda": True, "hip": True, "names": ["AMD Radeon RX 7800 XT"]}, True),
+        ("xpu", {"xpu": True, "names": ["Intel(R) Arc(TM) B580 Graphics"]}, True),
         ("xpu", {}, False),
         ("mps", {"mps": True}, True),
         ("cpu", {}, True),
@@ -2245,7 +2248,7 @@ def test_windows_takes_the_gpu_names_without_their_marks(tmp_path, monkeypatch, 
     s = make(tmp_path / "data", plat="windows", gpu=setup.Gpu("xpu", registry, 16.0, "intel"))
     py = tmp_path / "python"
     py.write_bytes(b"")
-    torch_says(monkeypatch, xpu=True, name=torch_name)
+    torch_says(monkeypatch, xpu=True, names=[torch_name])
     assert (s._check_torch("Engine", py) == []) == fine
 
 

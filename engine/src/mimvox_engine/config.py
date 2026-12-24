@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import json
+import logging
 import os
 import re
+import subprocess
 import sys
 import tomllib
-from collections.abc import MutableMapping
+from collections.abc import Callable, MutableMapping
 from dataclasses import dataclass
 from pathlib import Path, PurePath
 from typing import Any
@@ -13,10 +16,15 @@ from . import pathcheck, worker_kit
 from .i18n import t
 from .registry import EngineError
 
+log = logging.getLogger("mimvox.config")
+
 GPU_BACKENDS = ("cuda", "rocm", "xpu")
 MIOPEN_FIND_MODE = "MIOPEN_FIND_MODE"
 MIOPEN_FIND_WITHOUT_TIMING = "FAST"
 HSA_OVERRIDE = "HSA_OVERRIDE_GFX_VERSION"
+HIP_VISIBLE = "HIP_VISIBLE_DEVICES"
+AMD_VISIBLE = (HIP_VISIBLE, "ROCR_VISIBLE_DEVICES", "CUDA_VISIBLE_DEVICES", "GPU_DEVICE_ORDINAL")
+DRM = Path("/sys/class/drm")
 KFD_NODES = Path("/sys/class/kfd/kfd/topology/nodes")
 # PyTorch's ROCm builds for Linux carry RDNA2 code only for gfx1030; the other RDNA2 chips (RX 6700, 6600, 6500) run it.
 GFX1030, RDNA2 = 100300, range(100300, 100307)
@@ -151,6 +159,72 @@ def run_rdna2_as_gfx1030(
     cards = [v for v in _gfx_versions(nodes) if v]
     if cards and all(v in RDNA2 for v in cards) and any(v != GFX1030 for v in cards):
         environ[HSA_OVERRIDE] = "10.3.0"
+
+
+def _hip_cards() -> list[tuple[str, str]]:
+    script = Path(__file__).with_name("hip_cards.py")
+    try:
+        out = subprocess.run(
+            [sys.executable, "-I", str(script)],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=30,
+            check=True,
+            stdin=subprocess.DEVNULL,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        ).stdout
+        return [(str(name), str(address)) for name, address in json.loads(out)]
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        log.warning("AMD's runtime did not list its cards: %s", exc)
+        return []
+
+
+def _card_key(name: str) -> str:
+    return " ".join(re.sub(r"\((?:r|tm)\)|[®™]", " ", name.casefold()).split())
+
+
+def _amd_memory(drm: Path) -> dict[str, int]:
+    """The video memory of each AMD chip the Linux driver lists, by its PCI address."""
+    found = {}
+    for device in drm.glob("card[0-9]*/device"):
+        try:
+            if (device / "vendor").read_text(encoding="ascii").strip() == "0x1002":
+                memory = int((device / "mem_info_vram_total").read_text(encoding="ascii"))
+                found[device.resolve().name] = memory
+        except (OSError, ValueError):
+            continue
+    return found
+
+
+def show_only_the_amd_card(
+    runtime: dict[str, Any],
+    environ: MutableMapping[str, str] = os.environ,
+    cards: Callable[[], list[tuple[str, str]]] = _hip_cards,
+    drm: Path = DRM,
+) -> None:
+    """PyTorch takes the first AMD chip, which can be the one inside the processor; it has no code for that one, and
+    AMD's runtime crashes. Only the card setup chose stays visible, unless the cards are limited already."""
+    if backend(runtime) != "rocm" or any(name in environ for name in AMD_VISIBLE):
+        return
+    if sys.platform == "win32":
+        found = cards()
+        wanted = _card_key(str(runtime.get("device", {}).get("name", "")))
+        fits = [_card_key(name) == wanted for name, _ in found]
+    else:  # the name in runtime.toml can be the other chip's here
+        memory = _amd_memory(drm)
+        if len(memory) < 2:
+            return
+        found = cards()
+        most = max(memory.values())
+        fits = [memory.get(address) == most for _, address in found]
+    if len(found) < 2:
+        return
+    if True not in fits:
+        log.warning("AMD's runtime lists %s, not the card setup chose", found)
+        return
+    environ[HIP_VISIBLE] = str(fits.index(True))
+    log.info("AMD cards %s: the models see only number %s", found, environ[HIP_VISIBLE])
 
 
 def _gfx_versions(nodes: Path) -> list[int]:

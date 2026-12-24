@@ -26,6 +26,9 @@
 * **RX 6700, 6600, dan 6500 di Linux:** kartu-kartu ini kini menjalankan model di kartu grafis; build PyTorch untuk
   Linux hanya berisi kode untuk chip RX 6800 dan 6900, yang juga bisa dijalankan kartu RX 6000 lainnya. Belum diuji pada
   kartu seperti itu.
+* **Kartu AMD di samping prosesor dengan grafis AMD:** model suara bisa berjalan di chip grafis di dalam prosesor lalu
+  langsung berhenti. Kini model hanya memakai kartu yang ditemukan saat penyiapan. Belum diuji pada komputer seperti
+  itu.
 * **Subtitle di video yang dibuat di Docker:** image Docker kekurangan font dan sebuah pustaka sistem, sehingga video
   yang disulihsuarakan keluar tanpa subtitle di gambarnya, dan ekspor video dengan subtitle gagal. Kini keduanya
   berfungsi.

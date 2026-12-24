@@ -29,6 +29,9 @@
 * **RX 6700, 6600 et 6500 sous Linux :** ces cartes exécutent désormais les modèles sur la carte graphique ; la version
   Linux de PyTorch ne contient du code que pour la puce des RX 6800 et 6900, que les autres cartes RX 6000 exécutent
   aussi. Pas encore testé sur une telle carte.
+* **Carte AMD à côté d'un processeur avec graphismes AMD :** les modèles de voix pouvaient démarrer sur la puce
+  graphique du processeur et s'arrêter aussitôt. Ils n'utilisent désormais que la carte trouvée par l'installation.
+  Pas encore testé sur un tel ordinateur.
 * **Sous-titres dans les vidéos faites avec Docker :** il manquait à l'image Docker des polices et une bibliothèque
   système : une vidéo doublée sortait sans sous-titres à l'écran, et l'export d'une vidéo avec sous-titres échouait. Les
   deux fonctionnent maintenant.

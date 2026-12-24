@@ -26,6 +26,9 @@
 * **RX 6700, 6600 e 6500 su Linux:** queste schede ora eseguono i modelli sulla scheda grafica; la build di PyTorch per
   Linux contiene codice solo per il chip delle RX 6800 e 6900, che anche le altre RX 6000 eseguono. Non ancora provato
   su una di queste schede.
+* **Scheda AMD accanto a un processore con grafica AMD:** i modelli vocali potevano avviarsi sul chip grafico del
+  processore e fermarsi subito. Ora usano solo la scheda trovata dall'installazione. Non ancora provato su un computer
+  simile.
 * **Sottotitoli nei video fatti in Docker:** all'immagine Docker mancavano i font e una libreria di sistema, quindi un
   video doppiato usciva senza sottotitoli sullo schermo e l'esportazione di un video con sottotitoli non riusciva. Ora
   funzionano entrambi.

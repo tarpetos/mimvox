@@ -27,6 +27,9 @@
 * **RX 6700, 6600 e 6500 no Linux:** essas placas agora rodam os modelos na placa de vídeo; a versão do PyTorch para
   Linux só traz código para o chip das RX 6800 e 6900, que as outras RX 6000 também executam. Ainda não testado em uma
   dessas placas.
+* **Placa AMD ao lado de um processador com gráficos AMD:** os modelos de voz podiam iniciar no chip gráfico do
+  processador e parar na hora. Agora usam só a placa que a instalação encontrou. Ainda não testado em um computador
+  assim.
 * **Legendas nos vídeos feitos no Docker:** faltavam à imagem Docker fontes e uma biblioteca do sistema, então um vídeo
   dublado saía sem legendas na tela e a exportação de um vídeo com legendas falhava. Agora os dois funcionam.
 * **As marcas de acento tônico em ucraniano e russo com o ZONOS3-Mini:** uma marca de acento (um + antes da vogal tônica

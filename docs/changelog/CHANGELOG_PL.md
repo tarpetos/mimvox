@@ -27,6 +27,9 @@
 * **RX 6700, 6600 i 6500 na Linuksie:** te karty uruchamiają teraz modele na karcie graficznej; kompilacja PyTorch dla
   Linuksa ma kod tylko dla układu RX 6800 i 6900, który obsłużą też pozostałe karty RX 6000. Jeszcze nie sprawdzone na
   takiej karcie.
+* **Karta AMD obok procesora z grafiką AMD:** modele głosu mogły uruchomić się na układzie graficznym w procesorze i
+  od razu się zatrzymać. Teraz używają tylko karty, którą znalazła instalacja. Jeszcze nie sprawdzone na takim
+  komputerze.
 * **Napisy w filmach z Dockera:** w obrazie Dockera brakowało czcionek i biblioteki systemowej, więc zdubbingowane wideo
   wychodziło bez napisów na ekranie, a eksport wideo z napisami się nie udawał. Teraz działa jedno i drugie.
 * **Znaki akcentu w tekście ukraińskim i rosyjskim dla modelu ZONOS3-Mini:** znak akcentu (+ przed akcentowaną
