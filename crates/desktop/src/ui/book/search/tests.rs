@@ -305,6 +305,8 @@ fn a_book_that_is_read_lets_the_search_of_another_wait() {
     s.book.cast = Cast::default();
     add(&mut s, false);
     assert_eq!(states(&s), [("Moby", Running), ("Dick", Waiting)]);
+    let why = tf("queue.waits_for", &[("why", &t("queue.busy_book"))]);
+    assert_eq!(where_it_waits(&s, 2), format!("{} · {why}", tf("queue.in_line", &[("n", &1)])));
     event(&mut s, "book.done", json!({ "id": BOOK, "audio_s": 60.0 }));
     assert_eq!(states(&s), [("Moby", Done), ("Dick", Running)]);
 }

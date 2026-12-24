@@ -169,7 +169,8 @@ fn the_tab_says_what_became_of_each_take() {
     assert_eq!(said(&rt), [place(1), place(2)]);
     text_ended(&mut rt.state);
     redraw(&mut rt);
-    assert_eq!(said(&rt)[0], t("design.generating"));
+    let waits = tf("queue.waits_for", &[("why", &t("modules.busy_design"))]);
+    assert_eq!(said(&rt), [t("design.generating"), format!("{} · {waits}", tf("queue.in_line", &[("n", &1)]))]);
     click(&mut rt, "design-unqueue-3");
     assert_eq!((said(&rt).len(), states(&rt.state).len()), (1, 2), "taken back");
     click(&mut rt, "design-cancel");

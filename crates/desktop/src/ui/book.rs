@@ -4666,7 +4666,7 @@ pub(super) const ASKED: &[shell::Asked] = &[
         what: "a role's take",
         ask: |s| s.book.sampling = Some(samples::Run::demo(7)),
         asks: |s| s.book.sampling.is_some(),
-        waits: Some("modules.busy_speech"),
+        waits: Some("modules.busy_role"),
     },
     shell::Asked {
         what: "a role's voice",

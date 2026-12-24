@@ -105,15 +105,14 @@ pub(in crate::ui) fn where_it_waits(s: &AppState, id: u64) -> String {
     let goes_first = |(n, i): &(usize, &Item)| i.status == Status::Running || i.status == Status::Waiting && *n < at;
     let before = s.queue.items.iter().enumerate().filter(goes_first).count();
     let place = if before > 0 { tf("queue.in_line", &[("n", &before)]) } else { t("book.in_queue") };
-    // The reason for a book asks to pause it, and an item of the queue needs no pause.
-    let book = s.queue.running().and_then(|id| s.queue.get(id)).is_some_and(|i| i.kind == Kind::Book);
-    let why = if book { paused_note(s) } else { why_it_waits(s) };
-    std::iter::once(place).chain(why).collect::<Vec<_>>().join(" · ")
+    std::iter::once(place).chain(why_it_waits(s)).collect::<Vec<_>>().join(" · ")
 }
 
 fn held_by(s: &AppState) -> Option<String> {
     let away = || shell::models_away(s).or_else(|| s.queue.waits_for_loading().then(|| t("engine.loading")));
-    modules::busy_job(s).or_else(away).or_else(|| train::turn::no_voices(s))
+    // Elsewhere the reason for a book asks to pause it, and an item of the queue needs no pause.
+    let book = s.book.running().then(|| t("queue.busy_book"));
+    book.or_else(|| modules::busy_job(s)).or_else(away).or_else(|| train::turn::no_voices(s))
 }
 
 fn waits_for(s: &AppState) -> Option<String> {

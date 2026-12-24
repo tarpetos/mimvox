@@ -1459,7 +1459,7 @@ pub(super) const ASKED: &[shell::Asked] = &[
         what: "a take",
         ask: |s| s.design.pending = Some(7),
         asks: |s| s.design.pending.is_some(),
-        waits: Some("modules.busy_speech"),
+        waits: Some("modules.busy_design"),
     },
     shell::Asked {
         what: "a take saved as a voice",

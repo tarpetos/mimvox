@@ -56,8 +56,12 @@ fn busy_with(s: &AppState, item: bool) -> Option<String> {
         Some(t("modules.busy_setup"))
     } else if s.book.running() {
         Some(t("modules.busy_book"))
-    } else if item || super::design::generating(s) || super::book::making_voice(s) || super::refclip::making(s) {
+    } else if item || super::refclip::making(s) {
         Some(t("modules.busy_speech"))
+    } else if super::design::generating(s) {
+        Some(t("modules.busy_design"))
+    } else if super::book::making_voice(s) {
+        Some(t("modules.busy_role"))
     } else if super::train::is_training(s) {
         Some(t("modules.busy_training"))
     } else if s.redub.busy() || s.redub.editor.waiting() {
