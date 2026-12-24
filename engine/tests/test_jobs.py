@@ -1485,6 +1485,57 @@ def test_an_edit_without_omnivoice_is_told_what_has_the_card(
     assert (refused.code, refused.reason) == said
 
 
+@pytest.mark.parametrize(
+    ("method", "more", "step"),
+    [
+        (redub.redub_dub, {"target_language": "en"}, "voice"),
+        (redub.redub_dub, {"target_language": "en"}, "models"),
+        (redub.redub_dub, {"target_language": "en", "review": True}, "voice"),
+        (redub.redub_render, {"mode": "respeak", "segments": SEGMENTS, "language": "en"}, "voice"),
+    ],
+    ids=["dub, the voice", "dub, the models", "review, the voice", "respeak, the voice"],
+)
+@pytest.mark.parametrize("beside", [Clone], indirect=True)
+@pytest.mark.parametrize("mode", ["commercial", "personal"])
+def test_an_edit_without_omnivoice_is_told_of_a_training_that_starts_while_it_is_checked(
+    beside, edits, trainable, monkeypatch, method, more, step, mode
+):
+    async def run():
+        srv, omni, _clone = beside()
+        srv.left.set()
+        if mode == "commercial":
+            licence.load(427193)
+        else:
+            omni._absent, omni._status = True, "missing"
+            omni.load = omni.release = nothing
+        loop = asyncio.get_running_loop()
+
+        async def voice_checked(*_args):
+            if step == "voice":
+                await trainable(srv)
+
+        def models_checked(*_args):
+            asyncio.run_coroutine_threadsafe(trainable(srv), loop).result(10)
+
+        monkeypatch.setattr(training, "_train", srv.block)
+        monkeypatch.setattr(voices, "check_commercial", voice_checked)
+        if step == "models":
+            monkeypatch.setattr(redub, "_check_speech_ready", models_checked)
+        try:
+            with pytest.raises(EngineError) as refused:
+                await edits(srv, method, more, False)
+            return refused.value, len(srv._jobs), tts.is_busy()
+        finally:
+            for job in list(srv._jobs):
+                srv.cancel(job)
+            await srv.end()
+            await reloaded()
+
+    refused, jobs, busy = asyncio.run(run())
+    assert (refused.code, refused.reason) == ("not_ready", "paused")
+    assert (jobs, busy) == (1, False)
+
+
 @SPOKEN_EDITS
 @pytest.mark.parametrize("beside", [Clone], indirect=True)
 def test_commercial_mode_refuses_an_edit_in_its_own_words_with_the_card_free(beside, edits, monkeypatch, method, more):

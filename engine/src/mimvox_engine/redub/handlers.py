@@ -598,6 +598,7 @@ async def redub_dub(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     forced = out.video and voice.timing != "keep"  # the picture does not wait
     if out.video:
         voice.timing = "keep"
+    _check_card()
     voice.backend(target)
     worker = None if review else voice.respeak_worker(target)
     choice = voice.accent_for(target)
@@ -726,6 +727,7 @@ async def redub_dub(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
         finally:
             await aio.run_io(pathcheck.remove_tree, workdir, ignore_errors=True)
 
+    _check_card()
     start = {} if review else {**choice.fields(), **await voice.ref_fields(choice, target)}
     return {"job": _reg_job(ctx, work, speech_job=True), **start}
 
@@ -753,13 +755,13 @@ async def redub_render(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     separate = out.keep_background or (mode == "convert" and out.video)
     pth, idx, trained, index_rate = voice.pth, voice.idx, voice.trained, voice.index_rate
     segs = _segments(params) if mode == "respeak" else []
+    _check_card()
     lang = _speak_language(params, segs) if mode == "respeak" else "en"
     st = tts.models_status()
     worker: rvc.RvcWorker | None = None
     clip: render.ClipConverter | None = None
     if mode == "convert":
         if trained:
-            _check_card()
             worker = rvc.get(ctx.runtime)
             if worker is None or st["rvc"] != "ready":
                 raise EngineError("not_ready", t("redub.trained_voice_loading"), reason="loading")
