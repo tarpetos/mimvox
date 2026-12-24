@@ -392,6 +392,39 @@ def test_a_part_of_a_track_gets_another_voice(split, converter):
 
 
 @needs_ffmpeg
+def test_a_part_in_the_middle_of_a_word_keeps_its_ends(split, converter, monkeypatch):
+    ctx, project, _ = split
+    saved_voice(ctx)
+    convert = converter.convert
+
+    async def cut(src, dst, *_args, **_kwargs):
+        await convert(src, dst)
+        y, sr = sf.read(dst)
+        y[: sr // 25] = y[-sr // 50 :] = 0
+        au.write_wav(dst, y, sr)
+
+    monkeypatch.setattr(converter, "convert", cut)
+    done = ctx.finish(ask_voice(ctx, project, piece(project["tracks"][0]["file"], 0.3, 0.3, 0.4)))
+    got, _ = sf.read(done["path"], dtype="float32")
+    assert (done["start_s"], len(got)) == (0.3, round(0.4 * SR))
+    assert min(loudness(got[480:960]), loudness(got[-960:-480])) > 0.9 * loudness(got[4800:-4800])
+
+
+@needs_ffmpeg
+def test_a_quiet_part_stays_quiet_beside_a_loud_one(split, converter, tmp_path):
+    ctx, project, _ = split
+    saved_voice(ctx)
+    y = sine(tmp_path / "own.wav", 2.0)
+    y[:, SR:] /= 10
+    sf.write(tmp_path / "own.wav", y.T, SR)
+    params = {"project": project["id"], "path": str(tmp_path / "own.wav")}
+    own = asyncio.run(tracks.redub_tracks_add(ctx, params))
+    done = ctx.finish(ask_voice(ctx, project, piece(own["file"], 0.0, 1.0, 1.0)))
+    got, _ = sf.read(done["path"], dtype="float32")
+    assert loudness(got) == pytest.approx(loudness(y.mean(axis=0)[SR:]), rel=0.1)
+
+
+@needs_ffmpeg
 def test_between_two_clips_the_new_voice_is_silent(split, converter):
     ctx, project, _ = split
     saved_voice(ctx)

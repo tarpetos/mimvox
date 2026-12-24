@@ -37,6 +37,7 @@ PEAKS_PER_S = 50
 FADE_S = 0.005  # a cut in the middle of a sound clicks without it
 STEP = 60 * SR
 MAX_CLIPS = 5000
+CONTEXT_S = 1.0  # the converters lose up to 40 ms at the ends of what they are given
 
 _adding = threading.Lock()
 
@@ -405,28 +406,54 @@ async def redub_tracks_export(ctx: Context, params: dict[str, Any]) -> dict[str,
     return {"job": _reg_job(ctx, work, speech_job=True, exclusive=False)}
 
 
-def _voice_source(clips: list[Clip], start: int, total: int) -> tuple[np.ndarray, list[tuple[int, int]]]:
-    """The clips in mono at the converters' rate, and what of it to convert."""
-    x = au.resample(_sum(clips, start, total, 1)[0], SR, render.SR)
-    chunks = render.sound_chunks(x, render.SR) if total >= SR * 0.2 else []
-    if not chunks:
+def _with_context(clips: list[Clip]) -> list[Clip]:
+    """Each clip with what its file has around it, up to ``CONTEXT_S`` and half of the way to the next clip."""
+    out, end = [], None
+    ordered = sorted(clips, key=lambda c: c.start)
+    for clip, after in zip(ordered, [*(c.start for c in ordered[1:]), None]):
+        stop = clip.start + clip.length
+        room = [round(CONTEXT_S * SR)] * 2
+        if end is not None:
+            room[0] = min(room[0], max(0, clip.start - end) // 2)
+        if after is not None:
+            room[1] = min(room[1], max(0, after - stop) // 2)
+        lead = min(room[0], clip.offset)
+        out.append(Clip(clip.file, clip.start - lead, clip.offset - lead, lead + clip.length + room[1]))
+        end = stop if end is None else max(end, stop)
+    return out
+
+
+def _voice_source(clips: list[Clip]) -> tuple[np.ndarray, list[tuple[int, int]], int]:
+    """The clips with the sound around them, in mono at the converters' rate; what of it to convert; and where in the
+    mix it starts."""
+    wide = _with_context(clips)
+    start = min(c.start for c in wide)
+    total = max(c.start + c.length for c in wide) - start
+    own_start = min(c.start for c in clips)
+    own = _sum(clips, own_start, max(c.start + c.length for c in clips) - own_start, 1)
+    if own.shape[1] < SR * 0.2 or np.abs(own).max() < render.SILENT_PEAK:
         raise EngineError("bad_request", t("redub.tracks_no_voice"))
-    return x, chunks
+    x = au.resample(_sum(wide, start, total, 1)[0], SR, render.SR)
+    return x, render.sound_chunks(x, render.SR), start
 
 
-def _voice_track(y: np.ndarray, source: np.ndarray, clips: list[Clip], start: int, total: int) -> np.ndarray:
+def _voice_track(y: np.ndarray, source: np.ndarray, clips: list[Clip], source_start: int) -> np.ndarray:
     """The converted ``y`` as loud as its ``source``, and only where the clips are."""
-    y = au.resample(dubmix.mix(y, render.SR, None, source)[0][0], render.SR, SR)
-    out = np.zeros((1, total), dtype=np.float32)
+    start = min(c.start for c in clips)
+    out = np.zeros((1, max(c.start + c.length for c in clips) - start), dtype=np.float32)
+    own = slice(*(round(s * render.SR / SR) for s in (start - source_start, start - source_start + out.shape[1])))
+    y = dubmix.mix(y, render.SR, None, source)[0][0]
+    y[own] = dubmix.mix(y[own], render.SR, None, source[own])[0][0]  # changes nothing under 0.4 s: no loudness
+    y = au.resample(y, render.SR, SR)
     parts: list[list[int]] = []
-    for a, b in sorted((c.start - start, c.start - start + c.length) for c in clips):
+    for a, b in sorted((c.start, c.start + c.length) for c in clips):
         if parts and a <= parts[-1][1] + FADE_S * SR:
             parts[-1][1] = max(parts[-1][1], b)
         else:
             parts.append([a, b])
     for a, b in parts:
-        piece = render._fade(y[a:b])
-        out[0, a : a + len(piece)] = piece
+        piece = render._fade(y[a - source_start : b - source_start])
+        out[0, a - start : a - start + len(piece)] = piece
     return out
 
 
@@ -452,17 +479,18 @@ async def redub_tracks_voice(ctx: Context, params: dict[str, Any]) -> dict[str, 
         def progress(stage: str, pct: float, **extra: Any) -> None:
             emit.stage(stage, (pct - 5.0) / 0.9, **extra)  # render reports it as 5-95
 
-        def save(y: np.ndarray, source: np.ndarray) -> dict[str, Any]:
+        def save(y: np.ndarray, source: np.ndarray, source_start: int) -> dict[str, Any]:
             _project(data, params)
             tag = media.join_tags([*tags, au.ai_tag()])
-            return _add(data, params, folder, "voice", _voice_track(y, source, clips, start, total), tag, stopped)
+            return _add(data, params, folder, "voice", _voice_track(y, source, clips, source_start), tag, stopped)
 
         try:
             emit.stage("decode", 0)
-            source, chunks = await aio.run_io(_voice_source, clips, start, total)
+            source, chunks, source_start = await aio.run_io(_voice_source, clips)
+            emit.stage("convert", 0)
             y = await render.convert(source, workdir, clip, progress, chunks)
             emit.stage("save", 0)
-            saving = asyncio.ensure_future(aio.run_io(save, y, source))
+            saving = asyncio.ensure_future(aio.run_io(save, y, source, source_start))
             try:
                 await asyncio.wait([saving])  # unlike awaiting it, leaves the thread alone when this job is cancelled
             except asyncio.CancelledError:

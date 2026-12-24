@@ -175,6 +175,7 @@ def _convert(m, x, prompt, steps):
         if a:
             w = _crossfade(out, w, len(out) - a)
         out = np.concatenate([out[:a], w])
+    worker.check_cancel()  # the cancelled job's folder is gone: the file would make it again
     _state["ran"] = True
     return _leveled(out, loudness).astype(np.float32)
 

@@ -258,7 +258,8 @@ changes.
   and timing. `voice_match` (default 1.0), voices, models, `not_ready` answers and Commercial mode's refusals are those
   of `redub.render` with `mode: "convert"`. The result is one new mono file in the project, from the first `start_s` to
   the end of the last clip, at the loudness of the original; between the clips it is silent. Silences of 2 s and longer
-  are not converted. Its tag is the AI tag joined with those of the clips' files. Nothing goes to the results.
+  are not converted. The converter also hears up to 1 s of the file around each clip, so that a part may start in the
+  middle of a word. Its tag is the AI tag joined with those of the clips' files. Nothing goes to the results.
   `redub.done` carries `mode: "tracks_voice"`, `project` (here the id alone), `voice_id`, `start_s`, `path`,
   `duration_s` and `added`: `{file, path, peaks, duration_s, name}`, where `name` is the voice's. A part that is silent
   or shorter than 0.2 s ends with `redub.error` `bad_request`. Stages: `decode` 3, `convert` 92, `save` 5.

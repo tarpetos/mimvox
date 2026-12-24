@@ -4,6 +4,7 @@ import itertools
 import logging
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import numpy as np
@@ -66,6 +67,25 @@ def test_a_long_recording_is_cut_at_its_pauses(worker):
     assert all(rate <= end - start <= worker.WINDOW_S * rate for start, end in windows)
     assert 17 <= windows[0][1] / rate <= 17.2
     assert worker._windows(recording[: rate * 5]) == [(0, rate * 5)]
+
+
+def test_a_conversion_cancelled_in_its_last_window_ends_there(worker, monkeypatch):
+    cancelled = []
+
+    def check_cancel():
+        if cancelled:
+            raise InterruptedError
+
+    def inference(**_kwargs):
+        cancelled.append(True)
+        wav = MagicMock()
+        wav.squeeze().float().cpu().numpy.return_value = np.ones(worker.SR, np.float32)
+        return wav, None
+
+    monkeypatch.setattr(worker, "worker", SimpleNamespace(check_cancel=check_cancel))
+    model = SimpleNamespace(device="cpu", tokenizer=lambda _speech: (None, None), inference=inference)
+    with pytest.raises(InterruptedError):
+        worker._convert(model, np.ones(worker.SR, np.float32), ({}, 0.0), 1)
 
 
 def test_converted_speech_is_no_louder_than_the_recording(worker, monkeypatch):
