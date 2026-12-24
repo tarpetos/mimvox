@@ -13,9 +13,14 @@ fn app(mode: RedubMode) -> AppState {
     s
 }
 
+/// Full on Windows too, where `/films/a.mp3` is not.
+fn film(name: &str) -> PathBuf {
+    std::env::temp_dir().join("mimvox-no-films").join(name)
+}
+
 /// The tab takes this file, as a drop does.
 fn file(s: &mut AppState, name: &str) {
-    set_file(s, FullPath::full(Path::new("/films").join(name)).unwrap());
+    set_file(s, FullPath::full(film(name)).unwrap());
     let f = s.redub.file.as_mut().unwrap();
     f.probe = Probe::Ready(RedubProbe { duration_s: 60.0, has_audio: true, ..Default::default() });
 }
@@ -111,7 +116,7 @@ fn two_jobs_and_a_text_are_made_in_a_row() {
     finished(&mut s);
     assert_eq!(states(&s), [("a.mp3", Done), ("b.mp3", Running), ("A text.", Waiting)]);
     let second = asked(&s)[1].1;
-    assert_eq!(second["path"], "/films/b.mp3");
+    assert_eq!(second["path"], json!(film("b.mp3")));
     assert_eq!((&second["target_language"], &second["voice_id"]), (&json!("fr"), &json!("me")), "as it was added");
     begun(&mut s, "redub.dub");
     finished(&mut s);
@@ -227,7 +232,7 @@ fn lines_to_review_wait_for_the_user_in_the_tab_and_on_the_item() {
     assert!(shown(&s).is_empty());
     let first = s.queue.items[0].id;
     open(&mut s, first);
-    assert_eq!(s.redub.open_file(), Some(Path::new("/films/a.mp3")));
+    assert_eq!(s.redub.open_file(), Some(film("a.mp3").as_path()));
     assert_eq!((shown(&s), s.redub.reviewing), (vec!["First.", "Two."], true), "as they were edited");
     s.redub.segments[1].edit = TextEdit::new("Second.");
     open(&mut s, first);
@@ -274,7 +279,7 @@ fn lines_of_another_file_come_with_the_button_of_their_row() {
     rt.click(&format!("queue-edit-open-{id}"));
     let s = &rt.state;
     assert_eq!((s.screen, s.redub.mode), (Screen::Redub, RedubMode::Respeak));
-    assert_eq!((s.redub.open_file(), shown(s)), (Some(Path::new("/films/a.mp3")), vec!["One."]));
+    assert_eq!((s.redub.open_file(), shown(s)), (Some(film("a.mp3").as_path()), vec!["One."]));
 }
 
 #[test]
@@ -713,7 +718,7 @@ fn a_row_does_not_promise_tracks_that_are_gone() {
     queue::retry(&mut s, 1);
     queue::pump(&mut s);
     let again = asked(&s).last().unwrap().1;
-    assert_eq!((&again["path"], &again["keep"]), (&json!("/films/a.mp3"), &json!([])));
+    assert_eq!((&again["path"], &again["keep"]), (&json!(film("a.mp3")), &json!([])));
 }
 
 #[test]
