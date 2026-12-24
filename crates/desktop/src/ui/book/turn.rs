@@ -668,7 +668,8 @@ pub(in crate::ui) fn open(s: &mut AppState, item: &queue::Item) {
 
 /// The chapters that only this item of the book brings.
 fn own_chapters(s: &AppState, item: &queue::Item) -> Option<String> {
-    let book = item.book.as_ref().filter(|b| !b.begun)?;
+    let read = item.status == Status::Done;
+    let book = item.book.as_ref().filter(|b| !b.begun || read && b.rest.is_some())?;
     match book.step {
         Step::Reread => Some(again_said(numbers(s, item).as_deref(), usize::MAX)),
         Step::Add if !book.numbers.is_empty() => Some(new_said(&book.numbers)),

@@ -1377,6 +1377,45 @@ fn new_chapters_say_their_own_length_and_time() {
 }
 
 #[test]
+fn the_only_row_of_a_finished_book_names_the_chapters_it_read() {
+    let line = |s: &AppState, what: String| {
+        let item = s.queue.items.iter().find(|i| i.book.is_some()).unwrap();
+        assert_eq!(made(s), [(180.0, Some(40.0))]);
+        let took = tf("queue.made_in", &[("time", &fmt_len(40.0))]);
+        let expected = [what, fmt_len(180.0), took, item.voice.clone(), crate::ui::lang::name(&item.lang)];
+        assert!(expected.iter().all(|part| !part.is_empty()), "{expected:?}");
+        assert_eq!(queue::view::book_meta(s, item), expected.join(" · "));
+    };
+    let read = |s: &mut AppState, method: &str| {
+        let mut b = summary_json(BOOK, "paused");
+        (b["audio_s"], b["elapsed_s"], b["chapter_list"]) = (json!(35820.0), json!(3920.0), json!([]));
+        answer(s, method, Ok(b));
+        answer(s, "book.resume", Ok(json!({ "id": BOOK, "job": "job-3" })));
+        read_to_its_end(s, 36000.0, 3960.0);
+    };
+    let mut s = reads_moby();
+    voice(&mut s, "anna", "Anna");
+    s.shell.active_voice = Some("anna".into());
+    read_to_its_end(&mut s, 36000.0, 3960.0);
+    again(&mut s, 0);
+    read(&mut s, "book.reread");
+    line(&s, tf("queue.reread", &[("chapters", &2)])); // the file's first chapter is not in the book
+
+    let mut s = paused();
+    voice(&mut s, "anna", "Anna");
+    s.shell.active_voice = Some("anna".into());
+    let b = s.book.project.as_mut().unwrap();
+    (b.status, b.chapters_done) = ("done".into(), b.chapters);
+    b.chapter_list.iter_mut().for_each(|c| c.status = "done".into());
+    let id = s.queue.items[0].id;
+    s.queue.book_done(id, 35820.0, 3920.0);
+    s.book.draft.as_mut().unwrap().chapters[0].include = true;
+    read_book(&mut s);
+    read(&mut s, "book.add");
+    line(&s, tf("queue.new_chapters", &[("chapters", &1)]));
+}
+
+#[test]
 fn a_chapter_read_again_says_its_own_length_after_a_pause_and_a_restart() {
     let folder = store::Folder::new("reread-length");
     let mut s = reads_moby();
