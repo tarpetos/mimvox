@@ -508,13 +508,16 @@ async def _voice(ctx: Context, data: config.DataDir, st: dict[str, Any], voice_i
     )
 
 
-async def _check_search(data: config.DataDir, st: dict[str, Any], chapters: list[dict[str, Any]]) -> None:
-    """Refuses a book that must first find who speaks while a model loads, also one the book is not read by."""
-    if not st.get("cast") or tts.is_busy() or "loading" not in tts.models_status().values():
-        return
+async def _check_search(data: config.DataDir, st: dict[str, Any], chapters: list[dict[str, Any]]) -> bool:
+    """Whether the book must first find who speaks; refuses that while a model loads, also one it is not read by."""
+    if not st.get("cast"):
+        return False
     texts = [str(c.get("text") or "") for c in chapters]
-    if await aio.run_io(_cached_cast, data, texts, str(st.get("language")), str(st["cast"])) is None:
+    if await aio.run_io(_cached_cast, data, texts, str(st.get("language")), str(st["cast"])) is not None:
+        return False
+    if not tts.is_busy() and "loading" in tts.models_status().values():
         tts.check_models_settled()
+    return True
 
 
 def _is_place(value: Any) -> bool:
@@ -836,13 +839,13 @@ async def _start_new(ctx: Context, data: config.DataDir, params: dict[str, Any],
     v = vs["narrator"]
     if tts.is_busy():
         raise tts.busy_error(t("busy.another_generation"))
-    await _check_search(data, settings, chapters)
+    searches = await _check_search(data, settings, chapters)
     settings["output_format"] = v.out_fmt
     source = params.get("source") if isinstance(params.get("source"), str) else None
     fmt = params.get("format") if isinstance(params.get("format"), str) else None
     book = await aio.run_io(_create, data, title, source, fmt, chapters, settings, ref, total or 0)
     try:
-        job = _start(ctx, data, book["id"], vs)
+        job = _start(ctx, data, book["id"], vs, searches)
     except EngineError:  # another job took the slot while the project was written
         await aio.run_io(pathcheck.remove_tree, book_dir(data, book["id"]), ignore_errors=True)
         raise
@@ -1088,14 +1091,14 @@ async def _resume(
 ) -> dict[str, Any]:
     licence.check_book(book.get("licence"))
     vs = await _voices(ctx, data, book["settings"])
-    await _check_search(data, book["settings"], book["chapters"])
+    searches = await _check_search(data, book["settings"], book["chapters"])
     if source.numbers:
         await aio.run_io(_set_settings, data, bid, {}, source)
     v = vs["narrator"]
-    return {"job": _start(ctx, data, bid, vs), **v.choice.fields(), **v.ref_fields}
+    return {"job": _start(ctx, data, bid, vs, searches), **v.choice.fields(), **v.ref_fields}
 
 
-def _start(ctx: Context, data: config.DataDir, bid: str, vs: dict[str, _Voice]) -> str:
+def _start(ctx: Context, data: config.DataDir, bid: str, vs: dict[str, _Voice], searches: bool = False) -> str:
     """Loop thread, with no await since the busy checks."""
     if bid in _RUNNING:
         raise EngineError("busy", t("book.reading_already"))
@@ -1104,6 +1107,8 @@ def _start(ctx: Context, data: config.DataDir, bid: str, vs: dict[str, _Voice]) 
     if not tts.is_busy():
         for v in vs.values():  # a training may have taken the card since the voices were checked
             tts.check_card_free(v.backend)
+        if searches:
+            tts.check_models_settled()
     job = tts.start_exclusive(ctx, lambda j: _run(ctx, j, data, bid, vs), t("busy.another_generation"), "book")
     _RUNNING[bid] = job
     _STOP.pop(bid, None)

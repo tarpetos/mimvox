@@ -412,7 +412,7 @@ def starts(monkeypatch):
         await asyncio.sleep(0)
         return voice()
 
-    def fake_start(ctx, data, bid, v):
+    def fake_start(ctx, data, bid, *_args):
         job = f"job{len(calls) + 1}"
         calls.append(bid)
         book._RUNNING[bid] = job

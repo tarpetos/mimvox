@@ -846,6 +846,29 @@ def test_a_training_taken_while_a_book_is_checked_refuses_the_book(root, reloadi
     assert projects == (0 if ask is start_book else 1)
 
 
+def test_no_search_starts_when_the_models_begin_to_load_as_the_book_is_written(root, reloading, monkeypatch):
+    write = book._create
+
+    async def run():
+        srv, model = reloading()
+
+        def then_a_reload(*args):
+            model._status = "loading"
+            return write(*args)
+
+        monkeypatch.setattr(book, "_create", then_a_reload)
+        monkeypatch.setattr(book, "_run", nothing)
+        try:
+            with pytest.raises(EngineError) as refused:
+                await start_book(srv, {"voices": {"men": "v"}})
+        finally:
+            await srv.end()
+        return refused.value, list(book.books_dir(config.data_dir(srv)).iterdir())
+
+    refused, projects = asyncio.run(run())
+    assert (refused.code, refused.reason, projects) == ("not_ready", "loading", [])
+
+
 class Second:
     """A model that loads on its first use, beside OmniVoice."""
 
