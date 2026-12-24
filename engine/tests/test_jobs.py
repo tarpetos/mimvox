@@ -1218,6 +1218,30 @@ def test_word_stress_does_not_go_on_beside_a_training_that_starts_as_the_model_h
     assert (refused.code, refused.reason, asked) == ("not_ready", "paused", ["load"])
 
 
+def test_word_stress_that_looks_for_room_on_the_card_as_a_training_starts_leaves_the_model_paused(hanging, monkeypatch):
+    make_client, starts = hanging
+
+    async def run():
+        model = holos.HolosBackend()
+        model._status, model._cpu, model._client = "idle", True, make_client("holos")
+        monkeypatch.setattr(holos, "installed", lambda _runtime: True)
+
+        async def then_a_training():
+            workerproc.take_card(True)
+            await model.release()
+            return True
+
+        monkeypatch.setattr(model, "_may_have_room", then_a_training)
+        model.new_job()
+        with pytest.raises(EngineError) as refused:
+            await model.stress("Замок")
+        return refused.value, model.status()
+
+    refused, status = asyncio.run(run())
+    assert (refused.code, refused.reason) == ("not_ready", "paused")
+    assert (status, starts()) == ("paused", 0)
+
+
 def test_a_warm_up_does_not_go_on_to_the_next_model_beside_a_training(root, reloading, monkeypatch):
     converted = []
 

@@ -131,6 +131,8 @@ class HolosBackend(CardBackend):
         if not installed(self._runtime):
             self._status = "missing"
             raise EngineError("not_ready", t("tts.ukrainian_not_installed"))
+        if self._status == "paused":
+            raise CardTaken
         self._status, ended = "loading", "idle"
         try:
             self.last_load = await self._call("load", {}, timeout=LOAD_TIMEOUT_S)
