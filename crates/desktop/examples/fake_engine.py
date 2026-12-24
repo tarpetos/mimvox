@@ -367,6 +367,20 @@ def redub_tracks(data_dir):
     return later("redub", "split", finish)
 
 
+def redub_tracks_voice(data_dir, params):
+    def finish():
+        clips = params["clips"]
+        start = min(c["start_s"] for c in clips)
+        length = max(c["start_s"] + c["length_s"] for c in clips) - start
+        sound = tracks_file(data_dir / "tracks" / params["project"], f"voice-{time.time_ns()}", length, 440)
+        added = {**sound, "name": voice_of(params, "voice_id")["name"]}
+        done = {"path": added["path"], "mode": "tracks_voice", "project": params["project"], "added": added}
+        times = {"start_s": start, "duration_s": length, "elapsed_s": 0.2}
+        return "redub.done", {**done, **times, "voice_id": params["voice_id"]}
+
+    return later("redub", "convert", finish)
+
+
 def redub_tracks_export(data_dir):
     def finish():
         path = data_dir / "outputs" / f"redub_{time.time_ns()}.wav"
@@ -885,6 +899,9 @@ def handle(data_dir, req):
             folder = data_dir / "tracks" / params["project"]
             sound = tracks_file(folder, f"own-{time.time_ns()}", 0.5, 660)
             result = {**sound, "name": Path(params["path"]).name}
+        elif method == "redub.tracks_voice":
+            recorded(data_dir, method, params)
+            result = redub_tracks_voice(data_dir, params)
         elif method == "redub.tracks_export":
             recorded(data_dir, method, params)
             result = redub_tracks_export(data_dir)

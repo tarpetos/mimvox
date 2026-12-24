@@ -253,15 +253,15 @@ changes.
 
 - `redub.tracks_add {"project", "path"}` -> `{file, path, peaks, duration_s, name}`: copies the sound of the user's
   own file into the project, for a clip on any track.
-- `redub.tracks_voice {"project", "clips": [{"file", "start_s", "offset_s", "length_s"}], "voice_id"}` -> `{"job"}`:
-  the clips of one track, or of a part of it, in one of the saved voices, with the same words, intonation and timing.
-  Voices, models, `not_ready` answers and Commercial mode's refusals are those of `redub.render` with
-  `mode: "convert"`. The result is one new mono file in the project, from the first `start_s` to the end of the last
-  clip, at the loudness of the original; between the clips it is silent. Silences of 2 s and longer are not converted.
-  Its tag is the AI tag joined with those of the clips' files. Nothing goes to the results. `redub.done` carries
-  `mode: "tracks_voice"`, `project` (here the id alone), `voice_id`, `start_s`, `path`, `duration_s` and `added`:
-  `{file, path, peaks, duration_s, name}`, where `name` is the voice's. A part that is silent or shorter than 0.2 s
-  ends with `redub.error` `bad_request`. Stages: `decode` 3, `convert` 92, `save` 5.
+- `redub.tracks_voice {"project", "clips": [{"file", "start_s", "offset_s", "length_s"}], "voice_id", "voice_match"?}`
+  -> `{"job"}`: the clips of one track, or of a part of it, in one of the saved voices, with the same words, intonation
+  and timing. `voice_match` (default 1.0), voices, models, `not_ready` answers and Commercial mode's refusals are those
+  of `redub.render` with `mode: "convert"`. The result is one new mono file in the project, from the first `start_s` to
+  the end of the last clip, at the loudness of the original; between the clips it is silent. Silences of 2 s and longer
+  are not converted. Its tag is the AI tag joined with those of the clips' files. Nothing goes to the results.
+  `redub.done` carries `mode: "tracks_voice"`, `project` (here the id alone), `voice_id`, `start_s`, `path`,
+  `duration_s` and `added`: `{file, path, peaks, duration_s, name}`, where `name` is the voice's. A part that is silent
+  or shorter than 0.2 s ends with `redub.error` `bad_request`. Stages: `decode` 3, `convert` 92, `save` 5.
 - `redub.tracks_preview {"project", "tracks"}` -> `{path, duration_s}`: the mix as a WAV in the project, to listen to.
   The next one replaces it; the same edit is not mixed twice.
 - `redub.tracks_export {"project", "tracks", "output"?: "audio"|"video", "output_format"?}` -> `{"job"}`: saves the mix as

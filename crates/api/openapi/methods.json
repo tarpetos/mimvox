@@ -6253,6 +6253,82 @@
       }
     },
     {
+      "name": "redub.tracks_voice",
+      "summary": "Give a track or a part of it another voice",
+      "description": "Makes the clips of one track, or of a part of it, anew in one of the saved voices, with the same words, intonation and timing, as redub.render does in mode convert. The project gets one new file, from the first start_s to the end of the last clip, to be put on the track in place of those clips; nothing is added to the results. Ends with redub.done (mode tracks_voice, the file in added) or redub.error (bad_request when the clips are silent or shorter than 0.2 s). Errors at start: bad_request (reason commercial in Commercial mode), not_found (reason tracks_gone when the project was removed), not_ready, busy.",
+      "job": true,
+      "events": [
+        "redub.progress",
+        "redub.done",
+        "redub.error"
+      ],
+      "params": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "description": "The project's id from redub.tracks"
+          },
+          "clips": {
+            "type": "array",
+            "description": "The pieces of sound to make anew",
+            "items": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "description": "A file of the project, as redub.tracks or redub.tracks_add named it"
+                },
+                "start_s": {
+                  "type": "number",
+                  "description": "Where the piece starts in the mix, seconds"
+                },
+                "offset_s": {
+                  "type": "number",
+                  "description": "Where it starts in the file, seconds"
+                },
+                "length_s": {
+                  "type": "number",
+                  "description": "Its length, seconds"
+                }
+              },
+              "required": [
+                "file",
+                "start_s",
+                "offset_s",
+                "length_s"
+              ]
+            }
+          },
+          "voice_id": {
+            "type": "string",
+            "description": "The voice"
+          },
+          "voice_match": {
+            "type": "number",
+            "description": "RVC index rate (0-1); 0 skips RVC",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 1
+          }
+        },
+        "required": [
+          "project",
+          "clips",
+          "voice_id"
+        ]
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "job": {
+            "type": "string",
+            "description": "Job id"
+          }
+        }
+      }
+    },
+    {
       "name": "redub.transcribe",
       "summary": "Transcribe a file, optionally translating it",
       "description": "Transcribes the speech in its own language with Whisper turbo (or with Omnilingual ASR, when installed, in a language Whisper writes badly) and optionally translates every segment with Hy-MT3; ends with redub.transcript or redub.error. Errors at start: bad_request, not_found, not_ready (reason paused while a voice trains), busy.",
@@ -12751,7 +12827,7 @@
     {
       "name": "redub.done",
       "job": true,
-      "description": "Terminal success event of redub.dub, redub.render and redub.tracks_export: the saved result; and of redub.tracks: the project.",
+      "description": "Terminal success event of redub.dub, redub.render and redub.tracks_export: the saved result; of redub.tracks: the project; and of redub.tracks_voice: the new file of the project.",
       "data": {
         "type": "object",
         "properties": {
@@ -12783,12 +12859,50 @@
               "convert",
               "respeak",
               "subtitles",
-              "tracks"
+              "tracks",
+              "tracks_voice"
             ]
           },
-          "project": {
+          "voice_id": {
+            "type": "string",
+            "description": "redub.tracks_voice: the voice"
+          },
+          "start_s": {
+            "type": "number",
+            "description": "redub.tracks_voice: where the new file starts in the mix, seconds"
+          },
+          "added": {
             "type": "object",
-            "description": "redub.tracks: the tracks, for redub.tracks_preview and redub.tracks_export; path above is the first track's",
+            "description": "redub.tracks_voice: the new file, for a clip of redub.tracks_preview and redub.tracks_export",
+            "properties": {
+              "file": {
+                "type": "string",
+                "description": "Its name in the project, for the clips"
+              },
+              "path": {
+                "type": "string",
+                "description": "The sound: 48 kHz FLAC"
+              },
+              "peaks": {
+                "type": "string",
+                "description": "A file with the loudest sample of every 1/50 s, a byte each (255 times its square root)"
+              },
+              "duration_s": {
+                "type": "number",
+                "description": "Length, seconds"
+              },
+              "name": {
+                "type": "string",
+                "description": "The name of the voice"
+              }
+            }
+          },
+          "project": {
+            "type": [
+              "object",
+              "string"
+            ],
+            "description": "redub.tracks: the tracks, for redub.tracks_preview and redub.tracks_export; path above is the first track's. redub.tracks_voice: the project's id alone",
             "properties": {
               "id": {
                 "type": "string",
