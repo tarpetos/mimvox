@@ -1197,6 +1197,62 @@ def test_work_beside_the_slot_is_not_started_again_beside_a_training(
     assert during == (1, False, "paused")
 
 
+@pytest.mark.parametrize("first", ["voices.warm", "train.start"])
+@pytest.mark.parametrize("meets", ["a warm-up on its way", "a warm-up at the worker"])
+def test_a_warm_up_and_a_training_sent_together_start_no_second_worker(
+    root, reloading, hanging, trainable, monkeypatch, first, meets
+):
+    make_client, starts = hanging
+    at_worker = threading.Event()
+
+    def recordings(_folder):
+        if meets == "a warm-up at the worker":
+            assert at_worker.wait(10)
+        return 1, 600.0
+
+    async def run():
+        srv, _model = reloading()
+        srv.go.set()
+        model = omnivoice.OmniVoiceBackend()
+        model._status, model._runtime = "ready", {}
+        model._client = client = make_client("omnivoice")
+        monkeypatch.setattr(tts, "OMNIVOICE", model)
+        monkeypatch.setattr(tts.backends, "all_backends", lambda: [model])
+        monkeypatch.setattr(training, "_dataset_seconds", recordings)
+        monkeypatch.setattr(training, "_train", srv.block)
+        write = client._write
+
+        def told(msg):
+            write(msg)
+            if msg.get("op") == "synth":
+                at_worker.set()
+
+        monkeypatch.setattr(client, "_write", told)
+        await client.call("load")
+        params = {"voices.warm": {"id": "v"}, "train.start": {"voice_id": "v"}}
+        sent = sorted(params, key=lambda method: method != first)
+        lines = [json.dumps({"id": method, "method": method, "params": params[method]}) for method in sent]
+        try:
+            await asyncio.gather(*map(srv._handle, lines))
+            await until(lambda: "v" not in tts._WARMING)
+            during = starts(), client.alive(), model.status()
+            said = await srv.said()
+        finally:
+            for job in list(srv._jobs):
+                srv.cancel(job)
+            await srv.end()
+            await client.close()
+        return said, during
+
+    said, during = asyncio.run(run())
+    answers = {e["id"]: e for e in said if e.get("id")}
+    warmed = [e["data"] for e in said if e.get("event") == "voice.warm"]
+    refused = warmed[0] if warmed else answers["voices.warm"]["error"]
+    assert answers["train.start"]["result"]["job"]
+    assert (refused["code"], refused["reason"]) == ("not_ready", "paused")
+    assert during == (1, False, "paused")
+
+
 def test_word_stress_does_not_go_on_beside_a_training_that_starts_as_the_model_has_loaded(monkeypatch):
     asked = []
 
