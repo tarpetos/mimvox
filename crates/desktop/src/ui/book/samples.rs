@@ -1,6 +1,9 @@
 use super::*;
 use crate::ui::queue::jobs::{self, Maker, NewJob, Row};
-use crate::ui::queue::{self, Kind, view::where_it_waits};
+use crate::ui::queue::{
+    self, Kind,
+    view::{made_in, where_it_waits},
+};
 use crate::ui::speed::Rate;
 use crate::ui::{design, lang, speak};
 use serde::{Deserialize, Serialize};
@@ -367,7 +370,7 @@ fn queue_row(s: &AppState, p: Palette, item: &queue::Item) -> Row {
         Status::Running if cancelling => Some(t("book.find_cancelling")),
         Status::Running => Some(t("book.generating")),
         Status::Stopped => Some(t("queue.stopped")),
-        Status::Done => item.elapsed_s.map(|e| tf("queue.made_in", &[("time", &fmt_len(e))])),
+        Status::Done => made_in(item, fmt_len),
         Status::Failed => item.error.clone(),
         Status::Waiting | Status::Paused => None,
     };

@@ -180,7 +180,7 @@ fn says(s: &AppState, item: &queue::Item) -> String {
         Status::Failed => item.error.clone().into_iter().collect(),
         Status::Done if listed && made(s, item).is_none() => vec![t("queue.take_deleted"), lang::name(&item.lang)],
         Status::Done => {
-            let took = item.elapsed_s.map(|e| tf("queue.made_in", &[("time", &fmt_len(e))]));
+            let took = queue::view::made_in(item, fmt_len);
             std::iter::once(speak::fmt_time(item.duration_s)).chain(took).chain([lang::name(&item.lang)]).collect()
         }
         _ => {

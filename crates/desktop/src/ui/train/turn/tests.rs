@@ -284,6 +284,23 @@ fn pause_and_resume_do_the_same_everywhere() {
     }
 }
 
+/// The engine times a training from its last start.
+#[test]
+fn a_training_that_was_resumed_says_no_time() {
+    let mut s = app();
+    add(&mut s);
+    learns(&mut s);
+    pause(&mut s);
+    engine_paused(&mut s, 299);
+    let id = s.queue.items[0].id;
+    s.queue.go_on(id);
+    queue::pump(&mut s);
+    assert_eq!(asked(&s).last().unwrap().0, RESUME);
+    learns(&mut s);
+    event(&mut s, "train.done", "job-1", json!({ "voice_id": "my-voice", "epochs": 300, "elapsed_s": 11.0 }));
+    assert_eq!((states(&s)[0].1, s.queue.items[0].elapsed_s), (Done, None));
+}
+
 #[test]
 fn a_pause_the_engine_refuses_is_said_and_the_training_runs_on() {
     let mut s = app();

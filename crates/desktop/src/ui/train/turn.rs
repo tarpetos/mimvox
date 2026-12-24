@@ -462,7 +462,7 @@ fn row(s: &AppState, p: Palette, item: &queue::Item) -> Row {
         Status::Paused if notes.interrupted => vec![tf("voices.interrupted", &at)],
         Status::Paused => vec![tf("train.status_paused", &at)],
         Status::Done => {
-            let took = item.elapsed_s.map(|e| tf("queue.made_in", &[("time", &book::fmt_len(e))]));
+            let took = queue::view::made_in(item, book::fmt_len);
             std::iter::once(epochs).chain(took).collect()
         }
         Status::Stopped => vec![t("queue.stopped"), epochs],

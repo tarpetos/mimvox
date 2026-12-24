@@ -248,6 +248,12 @@ fn heading(p: Palette, said: String) -> El {
     row().w_full().pt(4.0).child(text(said).font(ty::LABEL).color(p.text_dim))
 }
 
+/// "made in 6 s", for a time that is known and does not round to 0 s.
+pub(in crate::ui) fn made_in(item: &Item, said: fn(f32) -> String) -> Option<String> {
+    let time = item.elapsed_s.filter(|secs| *secs >= 0.5)?;
+    Some(tf("queue.made_in", &[("time", &said(time))]))
+}
+
 fn meta(s: &AppState, item: &Item) -> String {
     let mut parts = vec![item.voice.clone()];
     if !models::has_chip(s, item) {
@@ -264,7 +270,7 @@ fn meta(s: &AppState, item: &Item) -> String {
         }
         Status::Done => {
             parts.push(fmt_time(item.duration_s));
-            parts.extend(item.elapsed_s.map(|e| tf("queue.made_in", &[("time", &fmt_time(e))])));
+            parts.extend(made_in(item, fmt_time));
         }
         Status::Failed => parts.extend(item.error.clone()),
         Status::Stopped => parts.push(t("queue.stopped")),
@@ -342,7 +348,7 @@ pub(in crate::ui) fn book_meta(s: &AppState, item: &Item) -> String {
         Status::Running => parts.extend(left),
         Status::Done => {
             parts.push(book::fmt_len(item.duration_s));
-            parts.extend(item.elapsed_s.map(|e| tf("queue.made_in", &[("time", &book::fmt_len(e))])));
+            parts.extend(made_in(item, book::fmt_len));
         }
         _ => {}
     }
@@ -1361,6 +1367,20 @@ mod tests {
                 (s.queue.items[0].made_by, s.queue.items[0].lang) = (None, lang.into());
             });
             assert!(says(&rt, &line(&["Sage", &model, &fmt_time(151.0), &made])), "the engine did not say: {lang}");
+        }
+    }
+
+    #[test]
+    fn a_row_says_no_time_that_rounds_to_nothing() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        for (secs, says_it) in [(0.4, false), (0.6, true)] {
+            let rt = drawn(|s| {
+                scene_mixed(s);
+                s.queue.items[0].elapsed_s = Some(secs);
+            });
+            let line = ["Sage", "OmniVoice", &fmt_time(151.0)].join(" · ");
+            let made = format!("{line} · {}", tf("queue.made_in", &[("time", &fmt_time(secs))]));
+            assert_eq!((says(&rt, &made), says(&rt, &line)), (says_it, !says_it), "{secs}");
         }
     }
 

@@ -694,7 +694,7 @@ fn row(s: &AppState, p: Palette, item: &queue::Item) -> Row {
             None if item.path.is_none() => vec![what(item)],
             None => {
                 let made = mode_past_first(Some(notes.mode), notes.to.as_deref());
-                let took = item.elapsed_s.map(|e| tf("queue.made_in", &[("time", &book::fmt_len(e))]));
+                let took = queue::view::made_in(item, book::fmt_len);
                 [made, fmt_time(item.duration_s)].into_iter().chain(took).chain([item.voice.clone()]).collect()
             }
         },

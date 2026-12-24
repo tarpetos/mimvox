@@ -1,6 +1,9 @@
 use super::*;
 use crate::ui::queue::jobs::{self, Maker, NewJob, Row};
-use crate::ui::queue::{self, Kind, view::where_it_waits};
+use crate::ui::queue::{
+    self, Kind,
+    view::{made_in, where_it_waits},
+};
 use crate::ui::speed::Rate;
 use crate::ui::{history, lang, setuprun};
 use serde::{Deserialize, Serialize};
@@ -159,9 +162,11 @@ fn say_error(s: &mut AppState, item: &queue::Item, why: &str) {
 fn found(s: &mut AppState, found: BookCast) {
     let run = std::mem::take(&mut s.book.search);
     let Some(item) = running(s) else { return };
-    let elapsed_s = (shell::clock_now(s) - run.started) as f32;
+    // Without a key the engine had the speakers already, and another program's search began before the app heard of it.
+    let timed = run.key.is_some() && !notes(&item).theirs;
+    let elapsed_s = if timed { (shell::clock_now(s) - run.started) as f32 } else { 0.0 };
     let audio_s = notes(&item).audio_s;
-    if audio_s > 0.0 && run.key.is_some() && !item.preset.is_empty() {
+    if audio_s > 0.0 && timed && !item.preset.is_empty() {
         note_speed(s, item.preset.clone(), elapsed_s / audio_s);
     }
     s.queue.job_done(item.id, jobs::Made { elapsed_s, ..Default::default() });
@@ -301,7 +306,7 @@ fn queue_row(s: &AppState, p: Palette, item: &queue::Item) -> Row {
         Status::Stopped => t("queue.stopped"),
         Status::Waiting | Status::Paused => t("book.find"),
     };
-    let took = item.elapsed_s.map(|e| tf("queue.made_in", &[("time", &fmt_len(e))]));
+    let took = made_in(item, fmt_len);
     let rest = took.into_iter().chain((!item.lang.is_empty()).then(|| lang::name(&item.lang)));
     let rest = rest.filter(|_| item.status != Status::Failed);
     Row {

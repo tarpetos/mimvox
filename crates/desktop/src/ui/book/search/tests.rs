@@ -81,6 +81,29 @@ fn a_search_sends_the_chapters_of_its_press_and_brings_the_speakers() {
 }
 
 #[test]
+fn only_a_search_of_known_length_says_its_time() {
+    let row = |s: &AppState| queue_row(s, Palette::new(), &s.queue.items[0]).said;
+    let took = |secs: f32| tf("queue.made_in", &[("time", &fmt_len(secs))]);
+    let mut s = app();
+    add(&mut s, false);
+    answer(&mut s, "book.cast", job());
+    shell::at_rest_until(&mut s, 6.0);
+    event(&mut s, "book.cast_done", speakers());
+    assert!(row(&s).contains(&took(6.0)), "{}", row(&s));
+    let mut s = app();
+    add(&mut s, false);
+    shell::at_rest_until(&mut s, 1.0);
+    let kept = json!({ "key": "k", "job": null, "characters": [{ "name": "Ahab", "gender": "m", "lines": 9 }] });
+    answer(&mut s, "book.cast", Ok(kept));
+    assert_eq!((states(&s)[0].1, s.queue.items[0].elapsed_s), (Done, None), "the engine had them");
+    let mut s = app();
+    event(&mut s, "book.cast_progress", json!({ "key": "k", "pct": 95.0 }));
+    shell::at_rest_until(&mut s, 1.0);
+    event(&mut s, "book.cast_done", speakers());
+    assert_eq!((states(&s)[0].1, s.queue.items[0].elapsed_s), (Done, None), "it began before the app heard of it");
+}
+
+#[test]
 fn speakers_found_while_another_book_is_open_are_there_when_the_book_opens_again() {
     let _slots = Slots::new("search-slot");
     let mut s = app();

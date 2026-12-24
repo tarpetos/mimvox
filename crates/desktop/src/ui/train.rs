@@ -515,6 +515,8 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
                     }
                     tr.pct = 100.0;
                     let elapsed_s = elapsed.unwrap_or(tr.elapsed_s);
+                    // The engine times a resumed training from its resume.
+                    let took = if tr.resuming { 0.0 } else { elapsed_s };
                     if !tr.resuming && epochs > 0 && elapsed_s > 0.0 {
                         tr.epoch_s = Some(elapsed_s / epochs as f32);
                         super::onboarding::save_setting("train_epoch_s", json!((elapsed_s / epochs as f32).round()));
@@ -529,7 +531,7 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
                         tr.quit_requested = true; // the user wanted to leave and the voice is trained: nothing left to wait for
                     }
                     tr.stopping = false;
-                    turn::done(s, epochs, elapsed_s);
+                    turn::done(s, epochs, took);
                     refresh_summary(s);
                     shell::refresh_voices(s);
                 }
