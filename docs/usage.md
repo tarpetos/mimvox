@@ -1297,11 +1297,11 @@ The player does not play books from the queue: play their chapters on the Book s
 
 #### Edit jobs in the queue
 
-Every job of the [Edit](#7-edit) tab is an item of the queue: a dub, **Convert voice**, **Re-speak**, **Subtitle video**,
-**Transcribe**, **Split into tracks** and the **Export** of Studio. While something else is being made or waits, the
-button reads **Add to queue**, and the job starts by itself when its turn comes. It has the file, the lines, the voice and
-the settings you added it with; what you change in Edit later applies only to the next job. Edit is free as soon as the
-job is added: open another file and add that one too.
+Every job of the [Edit](#7-edit) tab is an item of the queue: a dub, **Convert voice**, **Re-speak**, **Subtitle
+video**, **Transcribe**, **Split into tracks**, and **Change voice** and the **Export** of Studio. While something else
+is being made or waits, the button reads **Add to queue**, and the job starts by itself when its turn comes. It has the
+file, the lines, the voice and the settings you added it with; what you change in Edit later applies only to the next
+job. Edit is free as soon as the job is added: open another file and add that one too.
 
 - **The row** names the file, what is made of it, the language and the voice, and while it is made, the stage with its
   progress. A finished job has play, **Show in folder** and **Open in Edit**. The result is also in Edit's Results.
@@ -1886,18 +1886,33 @@ subtitled videos yet* before the first one); each row says *Subtitled* and has *
    Without the **Speech, music and effects** module the mode shows **Install** (about 1.4 GB). In Commercial mode
    it takes no speech that Mimvox made in Personal mode.
 2. Press **Split**. The original file stays as it is. On an RTX 4070 a minute of sound takes about 15 s; on the
-   processor it is slow (10 s of sound took almost 4 minutes on a 16-core processor).
-3. The editor opens: a time scale with a track for each speaker (up to 8), **Music** and **Effects** (every other
-   sound). Singing stays in the music. **Results** is hidden to make room; its button in the row under the tracks shows
-   it again. The **?** next to the time scale says how to use the tracks.
+   processor it is slow (10 s of sound took almost 4 minutes on a 16-core processor). The progress and **Cancel** are
+   where the tracks will be. If something else is being made, the button says **Add to queue**; while the file waits,
+   **Remove** takes it out of the queue and **Open Queue** shows it there.
+3. A time scale opens with a track for each speaker (up to 8), **Music** and **Effects** (every other sound). Singing
+   stays in the music. **Results** in the row under the tracks shows the list of results. The **?** next to the time
+   scale says how to use the tracks.
    - The player is in the row under the tracks: **Play** plays the mix as edited from the playhead (Space), and the seek
      bar and the playhead move together. Click the scale or a track to move the playhead. While the original or a result
      plays, the row says so and the playhead stays; **Play** goes back to the mix.
-   - On each track: **Mute**, **Add your own audio at the playhead** (or drop a file on the track: a line shows where it
-     will start) and **Delete the track**.
-   - Drag over a track to choose a part, then press **Delete part** (or Delete). The rest stays where it was.
-   - Drag audio you added to move it along the track; click it and press **Delete part** to take it off.
-   - **Undo** (Ctrl+Z, Cmd+Z on a Mac) takes back each change. **Zoom in** shows less time, for exact cuts.
+   - On each track: **Play only this track** (also when it is muted), **Mute**, **Change voice** (speakers and tracks
+     you added), **Add your own audio** and **Delete the track**.
+   - Audio you add with **+** gets a thin row under its track and starts at the playhead. **Add track** puts it on a new
+     track instead. You can also drop a file: on a track it goes under that track, on the free space below on a new one,
+     and a line shows where it will start. Drag added audio to move it.
+   - **Change voice** gives the whole track, or only a part of it, one of your voices; the words and the timing stay. It
+     waits its turn in the queue and shows its progress on the track, and you can go on editing. The new voice gets a
+     thin row under the track, and that part of the track above is empty.
+   - Each thin row has **Replace** (another file, or another voice made of the original sound) and **Delete**. When a
+     changed voice is deleted, the original sound comes back.
+   - Drag over a track or a thin row to choose a part (on added audio hold Shift), then press **Play part**, **Change
+     voice** or **Delete part** (or the Delete key). With the loop switched on, **Play part** repeats it.
+   - The right mouse button opens a menu with what can be done there: with the chosen part, with added audio or a changed
+     voice, or **Add audio here**.
+   - **Undo** (Ctrl+Z, Cmd+Z on a Mac) takes back each change and **Redo** (Ctrl+Shift+Z or Ctrl+Y, Cmd+Shift+Z on a
+     Mac) brings it back.
+   - **Zoom in** shows less time, for exact cuts. Ctrl and the mouse wheel (Cmd on a Mac) zoom at the pointer; Shift and
+     the wheel move along the timeline.
 4. Press **Export**. For a video, choose **Video** to keep its picture, or **Audio**. The button then shows the
    progress; press it again to cancel. The mix is saved as a result, in the **Save as** format, with **Export as…** and
    **Show in folder**. Audio added past the end makes a recording longer; a video keeps its length.

@@ -119,9 +119,12 @@
   Linux: Sprechen, Übersetzung und Stimmtraining.
 * **Studio, ein neuer Modus in Bearbeitung:** Er teilt eine Aufnahme in Spuren: eine für jede sprechende Person, eine
   für die Musik und eine für die übrigen Geräusche. Sie können eine Spur stummschalten oder löschen, einen Teil
-  herausschneiden, Schritte rückgängig machen, eigenen Ton auf eine Spur legen und auf der Zeitachse verschieben. Der
-  Mix lässt sich von jeder Stelle abspielen und als Audio exportieren, bei einem Video auch mit dem Originalbild. Gesang
-  bleibt bei der Musik. Installieren Sie **Sprache, Musik und Effekte** unter **Einstellungen** > **Module**.
+  herausschneiden, Schritte rückgängig machen, eigenen Ton auf eine Spur legen und auf der Zeitachse verschieben. Sie
+  können einer Spur oder einem Teil davon auch eine andere Stimme mit denselben Wörtern und Zeiten geben, eine Spur oder
+  einen Teil allein abspielen und rückgängig gemachte Schritte wiederholen. Hinzugefügter Ton und geänderte Stimmen
+  stehen unter ihrer Spur, wo Sie sie ersetzen oder löschen können. Der Mix lässt sich von jeder Stelle abspielen und
+  als Audio exportieren, bei einem Video auch mit dem Originalbild. Gesang bleibt bei der Musik. Installieren Sie
+  **Sprache, Musik und Effekte** unter **Einstellungen** > **Module**.
 * **Normox schreibt Zahlen als Wörter:** „Sprechen“ hat einen Bereich **Normox** für Zahlen, Daten, Einheiten und
   Abkürzungen. **Ersetzen** schreibt sie als Wörter in der Form, die der Satz braucht. **Markieren** lässt den Text, wie
   er ist, und gesprochen werden die Wörter. Das geht für den ganzen Text, für einen ausgewählten Teil oder automatisch

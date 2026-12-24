@@ -98,8 +98,11 @@
   again on such a card. Tested on a GTX 1080 on Linux: speech, translation and voice training.
 * **Studio, a new mode in Edit:** it splits a recording into tracks: one for each speaker, one for the music and one for
   the other sounds. You can mute or delete a track, cut a part out of it, undo, put your own audio on a track and move
-  it along the timeline. The mix plays from any position and is exported as audio or, for a video, with the original
-  picture. Singing stays with the music. Install **Speech, music and effects** in **Settings** > **Modules**.
+  it along the timeline. You can also give a track, or a part of it, another voice with the same words and timing, play
+  one track or one part alone, and redo what you undid. Added audio and changed voices are listed under their track,
+  where you can replace or delete them. The mix plays from any position and is exported as audio or, for a video, with
+  the original picture. Singing stays with the music. Install **Speech, music and effects** in **Settings** >
+  **Modules**.
 * **Normox writes numbers as words:** Speak has a **Normox** panel for numbers, dates, units and abbreviations.
   **Replace** writes them as words in the form the sentence needs. **Highlight** leaves the text as it is, and the
   speech says the words. Use them for the whole text, for a selected part, or by themselves while you type. Click a

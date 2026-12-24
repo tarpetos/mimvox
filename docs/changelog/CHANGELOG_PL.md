@@ -108,9 +108,11 @@
   trening głosu.
 * **Studio, nowy tryb w Montażu:** dzieli nagranie na ścieżki: po jednej dla każdej mówiącej osoby, jedną dla muzyki i
   jedną dla pozostałych dźwięków. Ścieżkę można wyciszyć lub usunąć, wyciąć z niej fragment, cofnąć zmianę, położyć na
-  niej własne audio i przesuwać je na osi czasu. Miks odtworzysz od dowolnego miejsca i wyeksportujesz jako dźwięk, a w
-  przypadku wideo z oryginalnym obrazem. Śpiew zostaje w muzyce. Zainstaluj **Mowa, muzyka i efekty** w **Ustawienia** >
-  **Moduły**.
+  niej własne audio i przesuwać je na osi czasu. Ścieżce lub jej fragmentowi możesz też nadać inny głos z tymi samymi
+  słowami i w tym samym tempie, odtworzyć tylko jedną ścieżkę lub jeden fragment i ponowić cofniętą zmianę. Dodane audio
+  i zmienione głosy są wymienione pod swoją ścieżką, gdzie można je zastąpić lub usunąć. Miks odtworzysz od dowolnego
+  miejsca i wyeksportujesz jako dźwięk, a w przypadku wideo z oryginalnym obrazem. Śpiew zostaje w muzyce. Zainstaluj
+  **Mowa, muzyka i efekty** w **Ustawienia** > **Moduły**.
 * **Normox zapisuje liczby słowami:** zakładka Mowa ma panel **Normox** dla liczb, dat, jednostek i skrótów. **Zamień**
   zapisuje je słowami w formie, której wymaga zdanie. **Podświetl** pozostawia tekst bez zmian, a mowa wypowiada słowa.
   Można to zrobić z całym tekstem, z zaznaczoną częścią albo automatycznie podczas pisania. Kliknij zmienione miejsce,

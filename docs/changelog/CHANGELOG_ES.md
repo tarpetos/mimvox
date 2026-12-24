@@ -109,9 +109,11 @@
   Linux: voz, traducción y entrenamiento de voz.
 * **Estudio, un modo nuevo en Editar:** divide una grabación en pistas: una por cada persona que habla, una para la
   música y otra para los demás sonidos. Puedes silenciar o eliminar una pista, recortar una parte, deshacer, poner tu
-  propio audio en una pista y moverlo por la línea de tiempo. La mezcla se reproduce desde cualquier punto y se exporta
-  como audio o, si es un vídeo, con la imagen original. El canto se queda con la música. Instala **Voz, música y
-  efectos** en **Ajustes** > **Módulos**.
+  propio audio en una pista y moverlo por la línea de tiempo. También puedes dar otra voz a una pista o a una parte, con
+  las mismas palabras y los mismos tiempos, reproducir solo una pista o una parte y rehacer lo deshecho. El audio
+  añadido y las voces cambiadas aparecen debajo de su pista, donde puedes reemplazarlos o eliminarlos. La mezcla se
+  reproduce desde cualquier punto y se exporta como audio o, si es un vídeo, con la imagen original. El canto se queda
+  con la música. Instala **Voz, música y efectos** en **Ajustes** > **Módulos**.
 * **Normox escribe los números con palabras:** Hablar tiene un panel **Normox** para números, fechas, unidades y
   abreviaturas. **Reemplazar** los escribe con palabras en la forma que pide la frase. **Resaltar** deja el texto como
   está y la voz dice las palabras. Sirve para todo el texto, para una parte seleccionada o de forma automática mientras
