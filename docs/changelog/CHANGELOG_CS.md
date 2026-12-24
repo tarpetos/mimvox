@@ -149,6 +149,9 @@
   až spustíte jeho úpravu.
 * **Ukrajinská řeč při plné grafické kartě:** když na kartě zbývalo málo volné paměti, HolosTTS mohl skončit chybou.
   Teď přejde na procesor: je to pomalejší, ale řeč vznikne.
+* **Tlačítko přízvuku:** v části Řeč v režimu Text, pro ukrajinštinu, ruštinu a běloruštinu, umístěte kurzor před
+  samohlásku: nové tlačítko **а́** nebo **Ctrl+'** (na macOS **Cmd+'**) na ni dá skutečný přízvuk, nebo ho odebere.
+  Nápověda k přízvuku se teď zobrazuje i pro běloruštinu a řádek pod ní i v **Jak psát text** uvádí tuto zkratku.
 
 ## 0.13.3
 

@@ -1123,8 +1123,9 @@ words stressed on the last syllable (for example *співаком* read as сп
   `співако´м`) is accepted too.
 
 The mark is not read aloud: Mimvox turns it into a capital vowel, the hint the model follows best. When **Language** is
-Ukrainian or Russian, Speak shows this as a short hint in both Text and Book (example `м+ука`). Marks work the same way
-in Belarusian text. In other languages they are removed, except **+** in a Latin script, where it stays a plus.
+Ukrainian, Russian or Belarusian, Speak shows this as a short hint in both Text and Book (examples `співак+ом`, `м+ука`,
+`з+амак`). Marks work the same way in all three. In other languages they are removed, except **+** in a Latin script,
+where it stays a plus.
 
 A mark is a strong hint, not a guarantee: the model was not trained on stress-marked text and follows the mark most
 of the time, not always. If a word stays wrong, generate the phrase again. Mark only the words that come out wrong:
@@ -1134,6 +1135,18 @@ Chatterbox and HolosTTS read every letter in lower case, so they get each of the
 vowel (`му́ка`) instead of a capital. ZONOS3-Mini gets the acute accent too, because it often ignored a
 capital. A capital counts as a stress when it is the only one inside the word; in a name such as `МінОборони` it does
 not, except at the start of a sentence.
+
+**The Stress button.** In Text mode, with **Language** Ukrainian, Russian or Belarusian, Mimvox can place the stress for
+you, with exact Ukrainian stress too. Put the cursor just before a vowel (or select that one vowel) and press the **а́**
+button at the top of the text box, or **Ctrl+'** (**Cmd+'** on macOS) while typing in it. The shortcut is the key where
+a US keyboard has the apostrophe, whatever your layout types there. A line under the hint names it, in Text mode only.
+
+- Either one puts a real accent into the text (`му́ка`). On a vowel that already has one, or a capital that marks the
+  stress, it removes the mark.
+- A word keeps one main stress, so stressing another vowel moves it.
+- A **+** you type stays as typed. If it marks a vowel without an accent, the button or the shortcut on that vowel turns
+  it into the accent.
+- The button is greyed out when there is no vowel to act on. Holding the shortcut changes the stress only once.
 
 ### Streaming playback
 

@@ -166,6 +166,10 @@
   prepara de nuevo después del entrenamiento, y el archivo al iniciar su edición.
 * **Voz en ucraniano con la tarjeta gráfica llena:** con poca memoria libre en la tarjeta, HolosTTS podía detenerse
   con un error. Ahora pasa al procesador: es más lento, pero la voz se crea.
+* **Botón para el acento:** en Hablar, en el modo Texto y con ucraniano, ruso o bielorruso, coloca el cursor antes de
+  una vocal: el nuevo botón **а́** o **Ctrl+'** (**Cmd+'** en macOS) le pone una tilde de verdad o la quita. La pista
+  sobre la acentuación ahora aparece también al elegir el bielorruso, y una línea debajo de ella y en **Cómo escribir el
+  texto** indica el atajo.
 
 ## 0.13.3
 

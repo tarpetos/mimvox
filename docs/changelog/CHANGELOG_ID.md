@@ -171,6 +171,10 @@
   saat Anda memulai pengeditannya.
 * **Suara bahasa Ukraina saat kartu grafis penuh:** ketika memori kosong di kartu tinggal sedikit, HolosTTS bisa
   berhenti dengan galat. Kini HolosTTS beralih ke prosesor: lebih lambat, tetapi suaranya tetap dibuat.
+* **Tombol tekanan:** di Bicara, dalam mode Teks, untuk bahasa Ukraina, Rusia, dan Belarus, letakkan kursor sebelum
+  sebuah vokal: tombol baru **а́** atau **Ctrl+'** (**Cmd+'** di macOS) memberinya tanda aksen sungguhan atau
+  menghapusnya. Petunjuk tekanan kini juga muncul untuk bahasa Belarus, dan satu baris di bawahnya serta di **Cara
+  menulis teks** menyebutkan pintasan ini.
 
 ## 0.13.3
 

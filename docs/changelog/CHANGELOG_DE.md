@@ -180,6 +180,10 @@
   Stimme wird nach dem Training erneut vorbereitet, die Datei, sobald Sie ihre Bearbeitung starten.
 * **Ukrainische Sprachausgabe bei voller Grafikkarte:** Bei wenig freiem Speicher auf der Karte konnte HolosTTS mit
   einem Fehler abbrechen. Jetzt wechselt es auf den Prozessor: langsamer, aber die Sprachausgabe entsteht.
+* **Schaltfläche für die Betonung:** Unter Sprechen im Modus Text, bei Ukrainisch, Russisch und Belarussisch: Steht der
+  Cursor vor einem Vokal, setzt die neue Schaltfläche **а́** oder **Ctrl+'** (**Cmd+'** unter macOS) einen echten Akzent
+  darauf oder entfernt ihn. Der Hinweis zur Betonung erscheint jetzt auch bei Belarussisch, und eine Zeile darunter
+  sowie in **So schreiben Sie den Text** nennt das Tastenkürzel.
 
 ## 0.13.3
 

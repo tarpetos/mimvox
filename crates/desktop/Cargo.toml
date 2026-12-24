@@ -46,6 +46,10 @@ cargo-packager-updater = { version = "0.2.3", optional = true }
 flate2 = "1"
 # Design's check that the text is in the language picked.
 fasttext = "0.8"
+# NFC, which the engine applies before it reads stress marks (see src/ui/stress.rs).
+unicode-normalization = "0.1"
+# Python's `\w` and `\d` on the same Unicode 16.0 as the engine (see src/ui/stress.rs).
+unicode-general-category = "1.1"
 
 [target.'cfg(windows)'.dependencies]
 # The seek strip, the player's knob in a small window of its own (see src/ui/seekstrip.rs).

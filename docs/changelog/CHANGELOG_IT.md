@@ -165,6 +165,10 @@
   voce viene preparata di nuovo dopo l'addestramento, e il file quando ne avvii la modifica.
 * **Voce in ucraino con la scheda grafica piena:** con poca memoria libera sulla scheda, HolosTTS poteva fermarsi con
   un errore. Ora passa al processore: è più lento, ma la voce viene creata.
+* **Pulsante per l'accento:** in Parla, in modalità Testo, per ucraino, russo e bielorusso, metti il cursore prima di
+  una vocale: il nuovo pulsante **а́** o **Ctrl+'** (**Cmd+'** su macOS) vi mette un accento vero e proprio o lo toglie.
+  Il suggerimento sull'accento ora compare anche per il bielorusso, e una riga sotto di esso e in **Come scrivere il
+  testo** indica la scorciatoia.
 
 ## 0.13.3
 

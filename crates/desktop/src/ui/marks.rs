@@ -3,6 +3,7 @@
 
 use super::components::{dropdown_chip, icon_button, icon_el, icons, popover};
 use super::speak;
+use super::stress;
 use super::theme::{Palette, motion, radius, ty};
 use crate::i18n::{t, tf};
 use crate::state::{AppState, Screen};
@@ -264,14 +265,17 @@ pub fn guide(s: &AppState, p: Palette) -> Option<El> {
                 line(t("speak.guide_unused")),
             ],
         ))
-        .child(section(
-            t("speak.guide_stress"),
-            vec![
+        .child(section(t("speak.guide_stress"), {
+            let mut lines = vec![
                 line(t("speak.guide_stress_text")),
                 example("співак+ом · співакОм · співако́м".to_owned()),
                 line(t("speak.guide_stress_exact")),
-            ],
-        ))
+            ];
+            if stress::applies(&speak::language(s)) {
+                lines.push(line(tf("speak.guide_stress_keys", &[("keys", &stress::stress_keys(s.platform))])));
+            }
+            lines
+        }))
         .child(section(
             t("speak.guide_phonemes"),
             vec![line(t("speak.guide_phonemes_text")), example("[B EY1 S]".to_owned())],
@@ -282,6 +286,7 @@ pub fn guide(s: &AppState, p: Palette) -> Option<El> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::state::Platform;
 
     #[test]
     fn finds_only_the_listed_words() {
@@ -297,5 +302,36 @@ mod tests {
         all.sort_unstable();
         all.dedup();
         assert_eq!(all.len(), ALL.len());
+    }
+
+    /// The guide's texts as drawn, with the Speak language `lang`.
+    fn guide_texts(lang: &str, platform: Platform) -> Vec<String> {
+        let mut s = AppState { platform, ..AppState::default() };
+        speak::scene_guide(&mut s);
+        s.speak.languages.insert("me".into(), lang.into());
+        crate::ui::language_tests::texts_in_order(s)
+    }
+
+    #[test]
+    fn the_guide_names_the_stress_shortcut_after_the_word_stress_lines() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        crate::i18n::set_for_thread(crate::i18n::Lang::En);
+        for (platform, keys) in [(Platform::Other, "Ctrl+'"), (Platform::MacOs, "Cmd+'")] {
+            let line = tf("speak.guide_stress_keys", &[("keys", &keys)]);
+            for lang in ["ru", "uk", "be"] {
+                let texts = guide_texts(lang, platform);
+                let at = texts.iter().position(|x| *x == t("speak.guide_stress_exact")).expect("the line before");
+                assert_eq!(texts.get(at + 1), Some(&line), "{lang} {keys}: {texts:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_guide_names_no_stress_shortcut_in_a_language_without_stress_marks() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        crate::i18n::set_for_thread(crate::i18n::Lang::En);
+        let line = tf("speak.guide_stress_keys", &[("keys", &"Ctrl+'")]);
+        let texts = guide_texts("en", Platform::Other);
+        assert!(texts.contains(&t("speak.guide_stress_exact")) && !texts.contains(&line), "{texts:?}");
     }
 }

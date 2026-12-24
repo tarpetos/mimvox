@@ -5,6 +5,12 @@ use crate::i18n::{self, Lang};
 use crate::state::AppState;
 
 pub(super) fn texts(state: AppState) -> Vec<String> {
+    let mut out = texts_in_order(state);
+    out.sort();
+    out
+}
+
+pub(super) fn texts_in_order(state: AppState) -> Vec<String> {
     let text = TextSystem::new(&[crate::NOTO_REGULAR, crate::NOTO_BOLD], ("Noto Sans", "Noto Sans"));
     let mut rt = Runtime::with_text(state, super::view, (1320.0, 820.0), Env::new(true, 1.0), text);
     rt.frame(0.0);
@@ -13,9 +19,7 @@ pub(super) fn texts(state: AppState) -> Vec<String> {
             break;
         }
     }
-    let mut out: Vec<String> = rt.text_fits().into_iter().map(|f| f.text).collect();
-    out.sort();
-    out
+    rt.text_fits().into_iter().map(|f| f.text).collect()
 }
 
 /// A text from the Ukrainian screen that is still there after a switch to English, while the English screen made

@@ -162,6 +162,10 @@
   treinamento, e o arquivo quando você inicia a edição dele.
 * **Voz em ucraniano com a placa de vídeo cheia:** com pouca memória livre na placa, o HolosTTS podia parar com um
   erro. Agora ele passa para o processador: é mais lento, mas a voz é criada.
+* **Botão de acento tônico:** em Falar, no modo Texto, para ucraniano, russo e bielorrusso, coloque o cursor antes de
+  uma vogal: o novo botão **а́** ou **Ctrl+'** (**Cmd+'** no macOS) coloca nela um acento de verdade ou o remove. A dica
+  sobre o acento tônico agora aparece também para o bielorrusso, e uma linha abaixo dela e em **Como escrever o texto**
+  indica o atalho.
 
 ## 0.13.3
 

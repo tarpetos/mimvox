@@ -10,13 +10,17 @@ use super::licence::{self, Item};
 use super::playbar;
 use super::queue::{self, QueueState, listen};
 use super::shell::{self, EngineStatus, VoiceInfo};
+use super::stress;
 use super::theme::{self, Palette, motion, ty};
 use super::trash;
 use crate::engine::EngineMsg;
 use crate::engine::protocol::{self, EngineError, EngineEvent, NativeVoice, Quality, TtsChunk, TtsStarted};
 use crate::i18n::{Said, t, tf, tn};
 use crate::state::{AppState, Screen};
-use rune::{Align, Color, Cx, El, Key, KeyEvent, ScrollSpec, Side, TextEdit, Tx, col, el, row, text};
+use rune::{
+    Align, Color, Cx, El, Key, KeyEvent, Mods, PhysicalInput, PhysicalKeyCode, ScrollSpec, Side, TextEdit, Tx, col, el,
+    row, text,
+};
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -969,8 +973,48 @@ pub fn replace_text(t: &mut TextEdit, text: &str) {
 
 /// Puts another text in the place of the one in Speak.
 pub fn take_text(s: &mut AppState, text: &str) {
-    s.normox.leave();
+    s.normox.leave(&s.speak.text.text, text);
     replace_text(&mut s.speak.text, text);
+}
+
+/// The Stress action on the text box, as one undo step that keeps the caret and selection.
+pub(super) fn stress_vowel(t: &mut TextEdit) {
+    let (start, end) = t.range();
+    if let Some(edit) = stress::target(&t.text, start..end) {
+        let (anchor, focus) = (edit.map(t.anchor), edit.map(t.focus));
+        t.undo_group(|t| {
+            t.set_selection(edit.range.start, edit.range.end);
+            t.insert(&edit.word);
+            t.set_selection(anchor, focus);
+        });
+    }
+    t.focused = true;
+}
+
+/// The Stress shortcut, matched by where the key sits: layouts give it other characters, or none.
+fn stress_press(s: &mut AppState, ev: &PhysicalInput) -> bool {
+    let PhysicalInput::Key { key: PhysicalKeyCode::Quote, mods, pressed: true, repeat, .. } = ev else {
+        return false;
+    };
+    stress_shortcut(s, *mods, *repeat)
+}
+
+/// The press of a script or a host that sends no physical key.
+fn stress_key(s: &mut AppState, ev: &KeyEvent, tx: &mut Tx) -> bool {
+    tx.physical_key().is_none() && ev.key == Key::Command('\'') && stress_shortcut(s, ev.mods, tx.key_repeat())
+}
+
+/// False leaves the key to the input method, or to the app in a language without stresses.
+fn stress_shortcut(s: &mut AppState, mods: Mods, repeat: bool) -> bool {
+    let chord = mods.cmd && !mods.shift && !mods.alt;
+    if !chord || s.speak.text.is_composing() || !stress::applies(&language(s)) {
+        return false;
+    }
+    // A held shortcut must not switch the accent on and off.
+    if !repeat {
+        stress_vowel(&mut s.speak.text);
+    }
+    true
 }
 
 pub(super) const WORDS_PER_S: f32 = 2.6;
@@ -1052,16 +1096,26 @@ fn text_panel(s: &AppState, p: Palette, cx: &mut Cx<AppState>) -> El {
     let width = |key: &str| cx.layout_with(key, |r| r[2]);
     let (panel_w, title_w) = (width("text-panel"), width("text-panel-title"));
     let others = [title_w, width("speak-marks"), width("speak-mode")].into_iter().sum::<Option<f32>>();
-    // Beside them: the panel's padding, four round buttons and the gaps.
-    let room = panel_w.zip(others).map_or(0.0, |(panel, others)| panel - others - 262.0);
+    let lang = language(s);
+    let stress = stress::applies(&lang).then(|| {
+        let help = tf("speak.stress_button", &[("keys", &stress::stress_keys(s.platform))]);
+        let (start, end) = s.speak.text.range();
+        let aimed = stress::target(&s.speak.text.text, start..end).is_some();
+        icon_button_if(p, "speak-stress", &icons::STRESS, &help, aimed, |s| stress_vowel(&mut s.speak.text))
+    });
+    // Beside them: the panel's padding, four round buttons and the gaps. The stress button takes its width and a gap,
+    // and in the narrowest window 13 leaves the Text/Book switch 7 px outside the head (Polish, 1040 wide).
+    let (fifth, tight) = if stress.is_some() { (48.0, 11.0) } else { (0.0, 13.0) };
+    let room = panel_w.zip(others).map_or(0.0, |(panel, others)| panel - others - 262.0 - fifth);
     let head = row()
         .key("speak-head")
         .pin(None, Some(14.5), Some(22.0), None)
-        .gap(if room > 0.0 { 16.0 } else { 13.0 })
+        .gap(if room > 0.0 { 16.0 } else { tight })
         .center_y()
         .instant_changes()
         .child(row().gap(8.0).center_y().child(undo).child(redo))
         .child(row().gap(8.0).center_y().child(clear).child(open))
+        .children(stress)
         .child(super::marks::button(p))
         .child(super::book::mode_switch(s, p));
     let head = match (panel_w, title_w) {
@@ -1069,10 +1123,12 @@ fn text_panel(s: &AppState, p: Palette, cx: &mut Cx<AppState>) -> El {
         _ => head,
     };
     let editor = TextArea::new("speak-text", &s.speak.text, |s| &mut s.speak.text)
-        .placeholder(tf("speak.placeholder", &[("lang", &lang::name(&language(s)))]))
+        .placeholder(tf("speak.placeholder", &[("lang", &lang::name(&lang))]))
         .on_submit(generate)
         .on_step(super::normox::step)
         .on_menu(super::normox::ask_selected)
+        .on_physical(stress_press)
+        .on_key(stress_key)
         .spans([super::marks::spans(s, p), super::normox::spans(s, p)].concat())
         .links(super::normox::links(s), super::normox::open)
         .build(p);
@@ -1807,11 +1863,16 @@ fn language_row(s: &AppState, p: Palette) -> El {
         c = c.child(
             text(tf("speak.stress_hint", &[("word", &"співак+ом")])).font(ty::CAPTION).color(p.text_faint).wrap(),
         );
-        if !super::setuprun::has(s, "ukrainian") && usable(s, "holos") {
-            c = c.child(super::setuprun::install_line(s, p, "ukrainian", &t("speak.exact_stress")));
-        }
-    } else if code == "ru" {
-        c = c.child(text(tf("speak.stress_hint", &[("word", &"м+ука")])).font(ty::CAPTION).color(p.text_faint).wrap());
+    } else if code == "ru" || code == "be" {
+        let word = if code == "ru" { "м+ука" } else { "з+амак" };
+        c = c.child(text(tf("speak.stress_hint", &[("word", &word)])).font(ty::CAPTION).color(p.text_faint).wrap());
+    }
+    if stress::applies(&code) && !s.book.shown {
+        let line = tf("speak.stress_action", &[("keys", &stress::stress_keys(s.platform))]);
+        c = c.child(text(line).font(ty::CAPTION).color(p.text_faint).wrap());
+    }
+    if code == "uk" && !super::setuprun::has(s, "ukrainian") && usable(s, "holos") {
+        c = c.child(super::setuprun::install_line(s, p, "ukrainian", &t("speak.exact_stress")));
     }
     // The voice is copied from its clip and the clip's words, which Whisper writes down badly in these languages.
     if let Some(clip) = voice.map(|v| if v.references.contains(&code) { code.as_str() } else { v.lang() })
@@ -2350,6 +2411,11 @@ pub fn scene_marks_menu_chatterbox(s: &mut AppState) {
 
 pub fn scene_guide(s: &mut AppState) {
     scene_marks(s);
+    s.speak.guide = true;
+}
+
+pub fn scene_guide_uk(s: &mut AppState) {
+    scene_language_uk(s);
     s.speak.guide = true;
 }
 
@@ -3394,6 +3460,7 @@ mod queue_tests {
 #[cfg(test)]
 mod text_tests {
     use super::*;
+    use crate::state::Platform;
 
     #[test]
     fn with_autoplay_off_the_chunks_never_reach_the_player() {
@@ -3512,6 +3579,114 @@ mod text_tests {
             assert!(!shown("en", book).contains(&ru), "book {book}");
             let texts = shown("uk", book);
             assert!(texts.iter().any(|x| uk.contains(x)) && !texts.contains(&ru), "book {book}: {texts:?}");
+            let texts = shown("be", book);
+            assert!(texts.contains(&tf("speak.stress_hint", &[("word", &"з+амак")])), "book {book}: {texts:?}");
+        }
+    }
+
+    fn drawn_after<'a>(texts: &'a [String], text: &str) -> Option<&'a str> {
+        let at = texts.iter().position(|x| x == text)?;
+        texts.get(at + 1).map(String::as_str)
+    }
+
+    #[test]
+    fn the_action_line_follows_the_stress_hint_in_text_mode() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        crate::i18n::set_for_thread(crate::i18n::Lang::En);
+        for (platform, keys) in [(Platform::Other, "Ctrl+'"), (Platform::MacOs, "Cmd+'")] {
+            let line = tf("speak.stress_action", &[("keys", &keys)]);
+            for (lang, word) in [("ru", "м+ука"), ("be", "з+амак"), ("uk", "співак+ом")] {
+                let mut s = AppState { platform, ..AppState::default() };
+                // Ukrainian without its extension, so that the line to install it is drawn under the hint too.
+                scene_language_uk_no_extension(&mut s);
+                demo_models(&mut s);
+                s.speak.languages.insert("me".into(), lang.into());
+                let texts = crate::ui::language_tests::texts_in_order(s);
+                let hint = tf("speak.stress_hint", &[("word", &word)]);
+                assert_eq!(drawn_after(&texts, &hint), Some(line.as_str()), "{lang} {keys}: {texts:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_action_line_follows_the_exact_stress_caption() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        crate::i18n::set_for_thread(crate::i18n::Lang::En);
+        let mut s = AppState::default();
+        scene_language_uk(&mut s);
+        demo_models(&mut s);
+        s.speak.model = "auto".into();
+        s.speak.exact_stress = true;
+        let line = tf("speak.stress_action", &[("keys", &stress::stress_keys(s.platform))]);
+        let texts = crate::ui::language_tests::texts_in_order(s);
+        assert_eq!(drawn_after(&texts, &t("speak.stress_exact")), Some(line.as_str()), "{texts:?}");
+    }
+
+    #[test]
+    fn book_mode_shows_no_action_line() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        crate::i18n::set_for_thread(crate::i18n::Lang::En);
+        let mut s = AppState::default();
+        crate::ui::book::scene_imported(&mut s);
+        s.book.draft.as_mut().unwrap().file.language = "ru".into();
+        let line = tf("speak.stress_action", &[("keys", &stress::stress_keys(s.platform))]);
+        let texts = crate::ui::language_tests::texts_in_order(s);
+        assert!(texts.contains(&tf("speak.stress_hint", &[("word", &"м+ука")])), "{texts:?}");
+        assert!(!texts.contains(&line), "{texts:?}");
+    }
+
+    #[test]
+    fn a_language_without_stress_marks_shows_no_action_line() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        crate::i18n::set_for_thread(crate::i18n::Lang::En);
+        let mut s = AppState::default();
+        scene_language_uk(&mut s);
+        s.speak.languages.insert("me".into(), "en".into());
+        let line = tf("speak.stress_action", &[("keys", &stress::stress_keys(s.platform))]);
+        let texts = crate::ui::language_tests::texts_in_order(s);
+        assert!(!texts.contains(&line), "{texts:?}");
+    }
+
+    /// Whether the stress button is greyed out with this selection of a Ukrainian text.
+    fn stress_greyed(text: &str, anchor: usize, focus: usize) -> bool {
+        let mut s = AppState::default();
+        scene_language_uk(&mut s);
+        s.speak.text = TextEdit::new(text);
+        s.speak.text.set_selection(anchor, focus);
+        let font = rune::text::TextSystem::new(&[crate::NOTO_REGULAR, crate::NOTO_BOLD], ("Noto Sans", "Noto Sans"));
+        let env = rune::runtime::Env::new(true, 1.0);
+        let mut rt = rune::runtime::Runtime::with_text(s, super::super::view, (1320.0, 820.0), env, font);
+        rt.frame(0.0);
+        let mut nodes = vec![rt.accessibility_json()];
+        while let Some(node) = nodes.pop() {
+            if node["key"] == "speak-stress" {
+                return node["states"].as_array().is_some_and(|all| all.iter().any(|state| state == "disabled"));
+            }
+            nodes.extend(node["children"].as_array().into_iter().flatten().cloned());
+        }
+        panic!("no stress button")
+    }
+
+    #[test]
+    fn the_stress_button_is_greyed_out_without_a_target_vowel() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        for (text, anchor, focus) in [("О", 0, 0), ("взгляд", 6, 6), ("мука", 0, 4)] {
+            assert!(stress_greyed(text, anchor, focus), "{text} {anchor}..{focus}");
+        }
+    }
+
+    #[test]
+    fn the_stress_button_is_greyed_out_where_the_edit_would_read_wrong() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        assert!(stress_greyed("аˊ+о", 0, 0));
+    }
+
+    #[test]
+    fn the_stress_button_is_enabled_for_a_target_vowel_after_a_digit() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        // Before the `у` of `2угол`, then before its `о`.
+        for caret in [1, 5] {
+            assert!(!stress_greyed("2угол", caret, caret), "caret at {caret}");
         }
     }
 
@@ -3569,6 +3744,199 @@ mod text_tests {
             ("qwen", [true, false, false]),
         ] {
             assert_eq!(shown(model), expected, "{model}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod shortcut_tests {
+    use super::*;
+    use rune::runtime::{Env, Runtime};
+    use rune::{Ime, Mods};
+
+    const STRESSED: &str = "му\u{301}ка";
+
+    fn heavy() -> std::sync::RwLockReadGuard<'static, ()> {
+        crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// `мука` in the focused text box of Speak, with the caret before its `у`.
+    fn speak() -> Runtime<AppState> {
+        let mut s = AppState::default();
+        scene_language_uk(&mut s);
+        s.speak.text = TextEdit::new("мука");
+        s.speak.text.set_selection(2, 2);
+        s.speak.text.focused = true;
+        let font = rune::text::TextSystem::new(&[crate::NOTO_REGULAR, crate::NOTO_BOLD], ("Noto Sans", "Noto Sans"));
+        let mut rt = Runtime::with_text(s, super::super::view, (1320.0, 820.0), Env::new(true, 1.0), font);
+        rt.frame(0.0);
+        rt
+    }
+
+    fn primary() -> Mods {
+        Mods { cmd: true, ..Mods::default() }
+    }
+
+    fn quote(mods: Mods, pressed: bool) -> PhysicalInput {
+        let key = PhysicalKeyCode::Quote;
+        PhysicalInput::Key { key, mods, pressed, repeat: false, text: None, consumed_mods: Mods::default() }
+    }
+
+    #[test]
+    fn the_stress_shortcut_is_the_apostrophe_key_whatever_macos_types_there() {
+        let _heavy = heavy();
+        for typed in ['э', 'є'] {
+            let mut rt = speak();
+            let event = KeyEvent { key: Key::Command(typed), mods: primary() };
+            rt.physical_key_input(quote(primary(), true), event, Some(typed));
+            rt.frame(0.1);
+            assert_eq!(rt.state.speak.text.text, STRESSED, "Command({typed:?})");
+        }
+    }
+
+    #[test]
+    fn a_physical_press_alone_is_the_stress_shortcut() {
+        let _heavy = heavy();
+        let mut rt = speak();
+        rt.physical_input(quote(primary(), true));
+        rt.frame(0.1);
+        assert_eq!(rt.state.speak.text.text, STRESSED);
+    }
+
+    #[test]
+    fn the_stress_shortcut_removes_the_mark_of_a_stressed_vowel() {
+        let _heavy = heavy();
+        let mut rt = speak();
+        rt.state.speak.text = TextEdit::new(STRESSED);
+        rt.state.speak.text.set_selection(2, 2);
+        rt.physical_input(quote(primary(), true));
+        rt.frame(0.1);
+        assert_eq!(rt.state.speak.text.text, "мука");
+    }
+
+    #[test]
+    fn the_release_of_the_stress_shortcut_does_nothing() {
+        let _heavy = heavy();
+        let mut rt = speak();
+        rt.physical_input(quote(primary(), false));
+        rt.frame(0.1);
+        assert_eq!(rt.state.speak.text.text, "мука");
+    }
+
+    /// Writes `!` for any key the text box leaves to the app.
+    fn mark_keys_left_to_the_app(rt: &mut Runtime<AppState>) {
+        rt.on_key = Some(|s, _, _| {
+            s.speak.text.insert("!");
+            true
+        });
+    }
+
+    #[test]
+    fn an_auto_repeat_of_the_stress_shortcut_is_claimed_without_acting() {
+        let _heavy = heavy();
+        let mut rt = speak();
+        mark_keys_left_to_the_app(&mut rt);
+        let mut held = quote(primary(), true);
+        if let PhysicalInput::Key { repeat, .. } = &mut held {
+            *repeat = true;
+        }
+        rt.physical_key_input(held, KeyEvent { key: Key::Command('э'), mods: primary() }, Some('э'));
+        rt.frame(0.1);
+        assert_eq!(rt.state.speak.text.text, "мука");
+    }
+
+    #[test]
+    fn an_auto_repeat_with_no_physical_key_is_claimed_without_acting() {
+        let _heavy = heavy();
+        let mut rt = speak();
+        mark_keys_left_to_the_app(&mut rt);
+        rt.repeat_key(KeyEvent { key: Key::Command('\''), mods: primary() });
+        rt.frame(0.1);
+        assert_eq!(rt.state.speak.text.text, "мука");
+    }
+
+    #[test]
+    fn the_stress_shortcut_takes_the_primary_modifier_alone() {
+        let _heavy = heavy();
+        let held = [Mods::default(), Mods { shift: true, ..primary() }, Mods { alt: true, ..primary() }];
+        for mods in held {
+            let mut rt = speak();
+            rt.physical_input(quote(mods, true));
+            rt.frame(0.1);
+            assert_eq!(rt.state.speak.text.text, "мука", "{mods:?}");
+        }
+    }
+
+    #[test]
+    fn the_stress_shortcut_does_nothing_while_an_input_method_composes() {
+        let _heavy = heavy();
+        let mut rt = speak();
+        rt.ime(Ime::Preedit("あ".into(), Some((3, 3)), Vec::new()));
+        rt.frame(0.1);
+        assert!(rt.state.speak.text.is_composing());
+        rt.physical_input(quote(primary(), true));
+        rt.frame(0.2);
+        assert_eq!(rt.state.speak.text.text, "мука");
+    }
+
+    #[test]
+    fn the_stress_shortcut_is_left_to_the_app_in_a_language_without_stresses() {
+        let _heavy = heavy();
+        let mut rt = speak();
+        let voice = shell::active_voice(&rt.state).map(|v| v.id.clone()).unwrap();
+        rt.state.speak.languages.insert(voice, "en".into());
+        assert!(!stress_press(&mut rt.state, &quote(primary(), true)));
+        assert_eq!(rt.state.speak.text.text, "мука");
+    }
+
+    #[test]
+    fn the_stress_shortcut_claims_the_press_without_a_target_vowel() {
+        let _heavy = heavy();
+        let mut rt = speak();
+        rt.state.speak.text = TextEdit::new("мрк");
+        assert!(stress_press(&mut rt.state, &quote(primary(), true)));
+        assert_eq!(rt.state.speak.text.text, "мрк");
+    }
+
+    #[test]
+    fn the_stress_shortcut_changes_nothing_where_the_edit_would_read_wrong() {
+        let _heavy = heavy();
+        let mut rt = speak();
+        rt.state.speak.text = TextEdit::new("аˊ+о");
+        rt.state.speak.text.set_selection(0, 0);
+        assert!(stress_press(&mut rt.state, &quote(primary(), true)));
+        assert_eq!(rt.state.speak.text.text, "аˊ+о");
+        assert!(!can_undo(&rt.state.speak.text));
+    }
+
+    #[test]
+    fn an_apostrophe_command_with_no_physical_key_is_the_stress_shortcut() {
+        let _heavy = heavy();
+        let mut rt = speak();
+        rt.key(KeyEvent { key: Key::Command('\''), mods: primary() });
+        rt.frame(0.1);
+        assert_eq!(rt.state.speak.text.text, STRESSED);
+    }
+
+    #[test]
+    fn an_apostrophe_typed_by_another_key_is_not_the_stress_shortcut() {
+        let _heavy = heavy();
+        let mut rt = speak();
+        // French: the apostrophe is on the 4 key.
+        let event = KeyEvent { key: Key::Command('\''), mods: primary() };
+        rt.key_with(event, PhysicalKeyCode::Digit4, Some('\''));
+        rt.frame(0.1);
+        assert_eq!(rt.state.speak.text.text, "мука");
+    }
+
+    #[test]
+    fn an_apostrophe_command_with_no_physical_key_takes_the_primary_modifier_alone() {
+        let _heavy = heavy();
+        for mods in [Mods { shift: true, ..primary() }, Mods { alt: true, ..primary() }] {
+            let mut rt = speak();
+            rt.key(KeyEvent { key: Key::Command('\''), mods });
+            rt.frame(0.1);
+            assert_eq!(rt.state.speak.text.text, "мука", "{mods:?}");
         }
     }
 }
@@ -3640,6 +4008,92 @@ mod undo_tests {
         assert_eq!(t.text, "Hello there. More");
         t.redo();
         assert_eq!(t.text, "From a file.\n\nSecond paragraph.");
+    }
+
+    /// `мука` with the `у` selected backwards, after the Stress action.
+    fn stressed_muka() -> TextEdit {
+        let mut t = TextEdit::new("мука");
+        t.set_selection(4, 2);
+        stress_vowel(&mut t);
+        t
+    }
+
+    #[test]
+    fn a_stress_keeps_the_selection_on_its_letters() {
+        let t = stressed_muka();
+        assert_eq!(t.text, "му\u{301}ка");
+        assert_eq!((t.anchor, t.focus), (6, 2));
+    }
+
+    #[test]
+    fn a_stress_is_one_undo_step() {
+        let mut t = stressed_muka();
+        assert_ne!(t.text, "мука");
+        t.undo();
+        assert_eq!(t.text, "мука");
+        assert!(!can_undo(&t));
+    }
+
+    #[test]
+    fn a_redone_stress_keeps_the_selection_on_its_letters() {
+        let mut t = stressed_muka();
+        t.undo();
+        t.redo();
+        assert_eq!(t.text, "му\u{301}ка");
+        assert_eq!((t.anchor, t.focus), (6, 2));
+    }
+
+    #[test]
+    fn a_moved_stress_keeps_the_selection_through_undo_and_redo() {
+        // The `а` of `з+амОк`, selected backwards, after a `+` that goes and before a capital that is lowercased.
+        let mut t = TextEdit::new("з+амОк");
+        t.set_selection(5, 3);
+        stress_vowel(&mut t);
+        assert_eq!((t.text.as_str(), t.anchor, t.focus), ("за\u{301}мок", 6, 2));
+        t.undo();
+        assert_eq!((t.text.as_str(), t.anchor, t.focus), ("з+амОк", 5, 3));
+        t.redo();
+        assert_eq!((t.text.as_str(), t.anchor, t.focus), ("за\u{301}мок", 6, 2));
+        t.undo();
+        assert!(!can_undo(&t));
+    }
+
+    #[test]
+    fn a_removed_stress_keeps_the_caret_through_undo_and_redo() {
+        // Just after the accent of `му́ка`.
+        let mut t = TextEdit::new("му\u{301}ка");
+        t.set_selection(6, 6);
+        stress_vowel(&mut t);
+        assert_eq!((t.text.as_str(), t.anchor, t.focus), ("мука", 4, 4));
+        t.undo();
+        assert_eq!((t.text.as_str(), t.anchor, t.focus), ("му\u{301}ка", 6, 6));
+        t.redo();
+        assert_eq!((t.text.as_str(), t.anchor, t.focus), ("мука", 4, 4));
+        t.undo();
+        assert!(!can_undo(&t));
+    }
+
+    #[test]
+    fn a_removed_stress_keeps_the_selection_through_undo_and_redo() {
+        // `+а́` selected backwards, before a capital that is lowercased with it.
+        let mut t = TextEdit::new("з+а\u{301}мОк");
+        t.set_selection(7, 2);
+        stress_vowel(&mut t);
+        assert_eq!((t.text.as_str(), t.anchor, t.focus), ("замок", 4, 2));
+        t.undo();
+        assert_eq!((t.text.as_str(), t.anchor, t.focus), ("з+а\u{301}мОк", 7, 2));
+        t.redo();
+        assert_eq!((t.text.as_str(), t.anchor, t.focus), ("замок", 4, 2));
+        t.undo();
+        assert!(!can_undo(&t));
+    }
+
+    #[test]
+    fn a_stress_press_without_a_target_only_focuses_the_text_box() {
+        let mut t = TextEdit::new("мрк");
+        stress_vowel(&mut t);
+        assert!(t.focused && !can_undo(&t));
+        assert_eq!(t.text, "мрк");
     }
 
     #[test]

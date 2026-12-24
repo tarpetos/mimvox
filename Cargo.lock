@@ -2938,6 +2938,8 @@ dependencies = [
  "sys-locale",
  "tokio",
  "toml 0.8.23",
+ "unicode-general-category",
+ "unicode-normalization",
  "windows-sys 0.59.0",
  "winresource",
  "zbus",

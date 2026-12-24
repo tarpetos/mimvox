@@ -1,8 +1,8 @@
 use super::theme::{Palette, motion, radius, ty};
 use crate::state::AppState;
 use rune::{
-    Align, Color, Cycle, Drag, El, Icon, Key, LoopSpec, Phase, Shadow, TextEdit, TextStyle, Transition, col,
-    edit_access, el, icon, row, text, text_input,
+    Align, Color, Cycle, Drag, El, Icon, Key, KeyEvent, LoopSpec, Phase, PhysicalInput, Shadow, TextEdit, TextStyle,
+    Transition, col, edit_access, el, icon, row, text, text_input,
 };
 use std::f32::consts::PI;
 use std::rc::Rc;
@@ -95,6 +95,12 @@ pub mod icons {
     stroke_icon!(ARROW_RIGHT, "arrow-right", r#"<path d="M3 8H13M9 4L13 8L9 12"/>"#);
     stroke_icon!(ARROW_LEFT, "arrow-left", r#"<path d="M13 8H3M7 4L3 8L7 12"/>"#);
     stroke_icon!(PLUS, "plus", r#"<path d="M8 3V13M3 8H13"/>"#);
+    // The Cyrillic а with an acute.
+    stroke_icon!(
+        STRESS,
+        "stress",
+        r#"<path d="M5.2 7.3C5.8 6.5 6.7 6.1 7.8 6.1C9.6 6.1 10.6 7.1 10.6 8.8V13.6M10.6 9.6H8C6.2 9.6 5 10.4 5 11.7C5 12.9 6 13.8 7.6 13.8C9.4 13.8 10.6 12.6 10.6 11M7.6 3.8L9.8 1.8"/>"#
+    );
     stroke_icon!(
         VIDEO,
         "video",
@@ -358,6 +364,8 @@ pub enum ButtonSize {
 type Handler = Rc<dyn Fn(&mut AppState)>;
 type TxHandler = Rc<dyn Fn(&mut AppState, &mut rune::Tx)>;
 type ValueHandler = Rc<dyn Fn(&mut AppState, f32)>;
+type PhysicalHandler = Rc<dyn Fn(&mut AppState, &PhysicalInput) -> bool>;
+type KeyHandler = Rc<dyn Fn(&mut AppState, &KeyEvent, &mut rune::Tx) -> bool>;
 
 pub struct Button {
     label: String,
@@ -769,6 +777,8 @@ pub struct TextArea<'a> {
     on_submit: Option<Handler>,
     on_step: Option<fn(&mut AppState, bool)>,
     on_menu: Option<fn(&mut AppState)>,
+    on_physical: Option<PhysicalHandler>,
+    on_key: Option<KeyHandler>,
     spans: Vec<rune::Span>,
     links: Vec<rune::Link>,
     on_link: Option<LinkHandler>,
@@ -787,6 +797,8 @@ impl<'a> TextArea<'a> {
             on_submit: None,
             on_step: None,
             on_menu: None,
+            on_physical: None,
+            on_key: None,
             spans: Vec::new(),
             links: Vec::new(),
             on_link: None,
@@ -836,6 +848,18 @@ impl<'a> TextArea<'a> {
         self
     }
 
+    /// Sees each physical key before the editor and the app's shortcuts; true claims it.
+    pub fn on_physical(mut self, f: impl Fn(&mut AppState, &PhysicalInput) -> bool + 'static) -> Self {
+        self.on_physical = Some(Rc::new(f));
+        self
+    }
+
+    /// Sees a key before the editor and Ctrl/Cmd+Enter; true claims it.
+    pub fn on_key(mut self, f: impl Fn(&mut AppState, &KeyEvent, &mut rune::Tx) -> bool + 'static) -> Self {
+        self.on_key = Some(Rc::new(f));
+        self
+    }
+
     pub fn build(self, p: Palette) -> El {
         let access = self.access;
         let mut field = text_input(self.edit, self.font).key(self.key.clone()).w_full();
@@ -849,9 +873,15 @@ impl<'a> TextArea<'a> {
             .caret(p.accent, p.accent.alpha(0.3))
             .on_edit(edit_access(move |s: &mut AppState| access(s)))
             .on_submit(move |s: &mut AppState, _| access(s).insert("\n"));
+        if let Some(f) = self.on_physical {
+            field = field.on_physical_input(move |s: &mut AppState, ev, _| f(s, ev));
+        }
+        if let Some(f) = self.on_key {
+            field = field.on_input_key(move |s: &mut AppState, ev, tx| f(s, ev, tx));
+        }
         let (submit, step) = (self.on_submit, self.on_step);
         if submit.is_some() || step.is_some() {
-            field = field.on_input_key(move |s: &mut AppState, ev, tx| {
+            field = field.chain_on_input_key(move |s: &mut AppState, ev, tx| {
                 if let Some(f) = submit.as_ref().filter(|_| ev.key == Key::Enter && ev.mods.cmd) {
                     if !tx.key_repeat() {
                         f(s);

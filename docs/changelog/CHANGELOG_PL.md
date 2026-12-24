@@ -163,6 +163,10 @@
   przygotowywany ponownie po treningu, a plik po uruchomieniu jego edycji.
 * **Mowa ukraińska przy pełnej karcie graficznej:** gdy na karcie było mało wolnej pamięci, HolosTTS mógł zakończyć
   się błędem. Teraz przechodzi na procesor: wolniej, ale mowa powstaje.
+* **Przycisk akcentu:** w zakładce Mowa, w trybie Tekst, dla ukraińskiego, rosyjskiego i białoruskiego, ustaw kursor
+  przed samogłoską: nowy przycisk **а́** lub **Ctrl+'** (na macOS **Cmd+'**) stawia na niej prawdziwy akcent albo go
+  usuwa. Podpowiedź o akcencie pojawia się teraz także dla białoruskiego, a wiersz pod nią i w **Jak pisać tekst**
+  podaje ten skrót.
 
 ## 0.13.3
 

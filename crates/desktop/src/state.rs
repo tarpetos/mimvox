@@ -47,7 +47,15 @@ impl Screen {
     }
 }
 
+/// Decides how shortcuts are named; a value so that a test can see another system's names.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Platform {
+    MacOs,
+    Other,
+}
+
 pub struct AppState {
+    pub platform: Platform,
     pub screen: Screen,
     pub shell: ShellState,
     /// Shared with the API's hub (`ui::api`).
@@ -102,6 +110,7 @@ impl Default for AppState {
             Screen::default()
         };
         let mut s = AppState {
+            platform: if cfg!(target_os = "macos") { Platform::MacOs } else { Platform::Other },
             screen,
             shell,
             engine: None,

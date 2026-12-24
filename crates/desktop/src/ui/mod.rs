@@ -54,6 +54,7 @@ pub mod shell;
 pub mod speak;
 pub mod speed;
 pub mod stats;
+pub mod stress;
 pub mod theme;
 pub mod train;
 pub mod trash;
@@ -129,6 +130,7 @@ pub const SCENES: &[Scene] = &[
     ("speak_marks_menu_voxcpm", speak::scene_marks_menu_voxcpm),
     ("speak_marks_menu_chatterbox", speak::scene_marks_menu_chatterbox),
     ("speak_guide", speak::scene_guide),
+    ("speak_guide_uk", speak::scene_guide_uk),
     ("speak_accent_native", speak::scene_accent_native),
     ("speak_accent_own", speak::scene_accent_own),
     ("speak_accent_untrained", speak::scene_accent_untrained),

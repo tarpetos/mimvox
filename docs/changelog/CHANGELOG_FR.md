@@ -181,6 +181,10 @@
   modification.
 * **Voix ukrainienne avec une carte graphique pleine :** quand la carte avait peu de mémoire libre, HolosTTS pouvait
   s'arrêter sur une erreur. Il passe maintenant au processeur : c'est plus lent, mais la voix est créée.
+* **Bouton d'accent tonique :** dans Parler, en mode Texte, pour l'ukrainien, le russe et le biélorusse, placez le
+  curseur devant une voyelle : le nouveau bouton **а́** ou **Ctrl+'** (**Cmd+'** sous macOS) y met un véritable accent
+  ou le retire. L'astuce sur l'accent tonique s'affiche désormais aussi pour le biélorusse, et une ligne en dessous
+  ainsi que dans **Comment écrire le texte** indique le raccourci.
 
 ## 0.13.3
 

@@ -161,6 +161,10 @@
   düzenlemesini başlattığınızda yeniden hazırlanıyor.
 * **Ekran kartı doluyken Ukraynaca konuşma:** kartta az boş bellek kaldığında HolosTTS hatayla durabiliyordu. Artık
   işlemciye geçiyor: daha yavaş, ama konuşma üretiliyor.
+* **Vurgu düğmesi:** Konuşma'nın Metin modunda, Ukraynaca, Rusça ve Belarusça için imleci bir ünlünün önüne getirin:
+  yeni **а́** düğmesi veya **Ctrl+'** (macOS'ta **Cmd+'**) o ünlüye gerçek bir vurgu işareti koyar ya da işareti
+  kaldırır. Vurgu ipucu artık Belarusça için de görünüyor; ipucunun altındaki ve **Metin nasıl yazılır** içindeki birer
+  satır bu kısayolu belirtiyor.
 
 ## 0.13.3
 

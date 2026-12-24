@@ -77,6 +77,17 @@ struct Ask {
     then: bool,
 }
 
+/// Places of a text that an edit rewrote, in order: where each was and where it is now.
+type Places = Vec<(Range<usize>, Range<usize>)>;
+
+/// An edit that `edit` cannot tell from the two texts: undo and redo go the same way.
+struct Rewrite {
+    from: String,
+    to: String,
+    /// None: another text took the place of this one.
+    places: Option<Places>,
+}
+
 /// A change that left the text as it was, for undo and redo.
 struct Step {
     text: String,
@@ -109,6 +120,7 @@ pub struct Normox {
     past: Vec<(String, Vec<Mark>)>,
     done: Vec<Step>,
     undone: Vec<Step>,
+    rewrites: Vec<Rewrite>,
     /// Marks changed that the file beside the text does not have yet.
     unsaved: bool,
     ask: Option<Ask>,
@@ -156,6 +168,7 @@ impl Default for Normox {
             past: Vec::new(),
             done: Vec::new(),
             undone: Vec::new(),
+            rewrites: Vec::new(),
             unsaved: false,
             ask: None,
             menu: None,
@@ -188,12 +201,22 @@ fn edit(old: &str, new: &str) -> (Range<usize>, Range<usize>) {
     (head..old.len() - tail, head..new.len() - tail)
 }
 
+/// Where the byte at `x` goes when `places` are rewritten: one inside a place goes to that place's start, or its end.
+fn carried(places: &[(Range<usize>, Range<usize>)], x: usize, end: bool) -> usize {
+    match places.iter().rev().find(|(old, _)| old.end <= x || old.start < x) {
+        None => x,
+        Some((old, new)) if old.end <= x => new.end + (x - old.end),
+        Some((_, new)) if end => new.end,
+        Some((_, new)) => new.start,
+    }
+}
+
 /// The marks after `new` took the place of `old`: an edit inside a marked place, or of letters at its end, belongs to
 /// it; one across its edge removes the mark, and so does any edit of a place that holds what was typed.
 fn moved(marks: &[Mark], old: &Range<usize>, new: &Range<usize>, before: &str, text: &str) -> Vec<Mark> {
     let shift = |at: usize| at + new.end - old.end;
     let typed = &text[new.clone()];
-    let word = !typed.is_empty() && typed.chars().all(char::is_alphanumeric);
+    let word = !typed.is_empty() && typed.chars().all(|c| c.is_alphanumeric() || c == '\u{301}');
     marks
         .iter()
         .filter_map(|m| {
@@ -238,9 +261,13 @@ impl Normox {
         }
         let before = std::mem::replace(&mut self.seen, text.to_owned());
         let (old, new) = edit(&before, text);
+        let places = self.rewritten(&before, text).unwrap_or_else(|| Some(vec![(old.clone(), new.clone())]));
         if let Some(part) = self.ask.as_mut().and_then(|ask| ask.part.as_mut()) {
-            let at = |x: usize| if x >= old.end { x + new.end - old.end } else { x.min(new.end) };
-            *part = at(part.start)..at(part.end);
+            match places {
+                Some(places) => *part = carried(&places, part.start, false)..carried(&places, part.end, true),
+                // The part was of the other text.
+                None => self.ask = None,
+            }
         }
         let marks = match self.past.iter().find(|(kept, _)| kept == text) {
             Some((_, marks)) => marks.clone(),
@@ -252,6 +279,27 @@ impl Normox {
         self.marks = marks;
         self.menu = None;
         true
+    }
+
+    /// The places of the last rewrite that took `before` to `text`, or back.
+    fn rewritten(&self, before: &str, text: &str) -> Option<Option<Places>> {
+        let back = |places: &Places| places.iter().map(|(from, to)| (to.clone(), from.clone())).collect();
+        self.rewrites.iter().rev().find_map(|r| {
+            if r.from == before && r.to == text {
+                Some(r.places.clone())
+            } else if r.to == before && r.from == text {
+                Some(r.places.as_ref().map(back))
+            } else {
+                None
+            }
+        })
+    }
+
+    fn rewrote(&mut self, from: String, to: String, places: Option<Places>) {
+        if self.rewrites.len() == PAST {
+            self.rewrites.remove(0);
+        }
+        self.rewrites.push(Rewrite { from, to, places });
     }
 
     fn keep(&mut self, text: String, marks: Vec<Mark>) {
@@ -291,8 +339,9 @@ impl Normox {
     }
 
     /// Another text takes the place of this one: an answer still on its way is for the old one.
-    pub fn leave(&mut self) {
+    pub fn leave(&mut self, text: &str, next: &str) {
         self.ask = None;
+        self.rewrote(text.to_owned(), next.to_owned(), None);
     }
 
     /// The place holds what was typed and is spoken so.
@@ -308,6 +357,20 @@ impl Normox {
     /// Nobody has touched the place since Normox changed it: it may be read again with what is typed after it.
     fn open(&self, m: &Mark) -> bool {
         !m.settled && (m.lit || self.seen[m.at.clone()] == m.said)
+    }
+
+    /// A mark only partly in these lines: `source` cannot read them.
+    fn cut(&self, lines: &Range<usize>) -> Option<&Mark> {
+        self.marks.iter().find(|m| meet(&m.at, lines) && (m.at.start < lines.start || m.at.end > lines.end))
+    }
+
+    /// The whole lines around a part, and around the places they cut: a line break typed inside one belongs to it.
+    fn around(&self, part: &Range<usize>) -> Range<usize> {
+        let mut all = lines(&self.seen, part);
+        while let Some(m) = self.cut(&all) {
+            all = lines(&self.seen, &(all.start.min(m.at.start)..all.end.max(m.at.end)));
+        }
+        all
     }
 
     /// The lines as they were typed, with the places of the marks in them and of each mark's number.
@@ -348,24 +411,16 @@ impl Normox {
             undone.sort_by_key(|m| m.at.start);
         }
         let words = |m: &Mark| if back || m.lit { m.was.clone() } else { m.said.clone() };
-        let moves: Vec<(Range<usize>, usize)> = marks.iter().map(|m| (m.at.clone(), words(m).len())).collect();
-        let to = |x: usize, inside_end: bool| {
-            let (mut at, mut inside) = (x, None);
-            for (r, len) in &moves {
-                if x >= r.end {
-                    at = at + len - r.len();
-                } else if x > r.start {
-                    inside = Some((r.start, *len));
-                }
-            }
-            match inside {
-                Some((start, len)) => {
-                    let start = moves.iter().filter(|(r, _)| r.end <= start).fold(start, |at, (r, l)| at + l - r.len());
-                    if inside_end { start + len } else { start }
-                }
-                None => at,
-            }
-        };
+        let (mut grown, mut shrunk) = (0, 0);
+        let places: Places = marks
+            .iter()
+            .map(|m| {
+                let (start, len) = (m.at.start + grown - shrunk, words(m).len());
+                (grown, shrunk) = (grown + len, shrunk + m.at.len());
+                (m.at.clone(), start..start + len)
+            })
+            .collect();
+        let to = |x: usize, inside_end: bool| carried(&places, x, inside_end);
         let (anchor, focus) = (edit.anchor, edit.focus);
         if marks.iter().any(|m| self.seen[m.at.clone()] != words(m)) {
             edit.undo_group(|edit| {
@@ -375,6 +430,9 @@ impl Normox {
                 }
             });
             edit.set_selection(to(anchor, anchor >= focus), to(focus, focus >= anchor));
+            if let Some(part) = self.ask.as_mut().and_then(|ask| ask.part.as_mut()) {
+                *part = to(part.start, false)..to(part.end, true);
+            }
         }
         let mut now: Vec<Mark> = before
             .into_iter()
@@ -390,6 +448,9 @@ impl Normox {
             now.sort_by_key(|m| m.at.start);
         }
         self.seen.clone_from(&edit.text);
+        if self.seen != text {
+            self.rewrote(text.clone(), self.seen.clone(), Some(places));
+        }
         self.keep(text.clone(), undone.clone());
         self.keep(self.seen.clone(), now.clone());
         if self.seen == text {
@@ -555,7 +616,7 @@ fn live(s: &mut AppState, then: bool) {
     let Some(how) = s.normox.live else { return };
     s.normox.follow(&s.speak.text.text);
     let (_, new) = edit(&s.normox.read, &s.normox.seen);
-    let lines = lines(&s.normox.seen, &new);
+    let lines = s.normox.around(&new);
     if s.normox.seen[lines.clone()].trim().is_empty() {
         s.normox.read.clone_from(&s.normox.seen);
         return;
@@ -580,7 +641,7 @@ pub fn first(s: &mut AppState) -> bool {
 fn press(s: &mut AppState, how: How, part: Option<Range<usize>>) {
     s.normox.follow(&s.speak.text.text);
     let whole = 0..s.normox.seen.len();
-    let lines = lines(&s.normox.seen, part.as_ref().unwrap_or(&whole));
+    let lines = s.normox.around(part.as_ref().unwrap_or(&whole));
     if !send(s, Ask { id: 0, how, lines, part, live: false, then: false }) {
         let down = shell::engine_down(s, t("normox.failed"));
         shell::toast(s, Tone::Danger, down);
@@ -598,7 +659,9 @@ fn bring_back(s: &mut AppState, part: Option<Range<usize>>) {
 
 fn answered(s: &mut AppState, ask: Ask, pieces: Vec<Piece>) {
     let sent: String = pieces.iter().map(|p| p.was.as_deref().unwrap_or(&p.text)).collect();
-    let fits = s.normox.seen.get(ask.lines.clone()).is_some() && s.normox.source(&ask.lines).0 == sent;
+    let fits = s.normox.seen.get(ask.lines.clone()).is_some()
+        && s.normox.cut(&ask.lines).is_none()
+        && s.normox.source(&ask.lines).0 == sent;
     if !fits {
         // Edited meanwhile.
         if ask.live && ask.then {
@@ -1274,6 +1337,176 @@ mod tests {
         let before = asked(&s).len();
         wait(&mut s, 5.0);
         assert_eq!(asked(&s).len(), before, "nothing new to read");
+    }
+
+    #[test]
+    fn an_accent_after_the_last_letter_of_a_changed_place_belongs_to_it() {
+        let mut s = app("Дні: 3");
+        change(&mut s, How::Replace, None);
+        write(&mut s, "\u{301}");
+        assert_eq!(places(&s), ["+три\u{301}"]);
+        bring_back(&mut s, None);
+        assert_eq!(s.speak.text.text, "Дні: 3");
+    }
+
+    #[test]
+    fn an_accent_after_the_last_letter_of_a_highlighted_place_ends_the_highlight() {
+        let mut s = app("Це 5 км");
+        change(&mut s, How::Highlight, None);
+        write(&mut s, "\u{301}");
+        assert_eq!(s.normox.spoken(&s.speak.text.text), None);
+    }
+
+    /// The Stress action with this selection.
+    fn stress(s: &mut AppState, anchor: usize, focus: usize) {
+        s.speak.text.set_selection(anchor, focus);
+        speak::stress_vowel(&mut s.speak.text);
+        settle(s);
+    }
+
+    #[test]
+    fn a_stress_that_carries_a_place_past_the_lines_sent_is_read_by_the_next_answer() {
+        let mut s = app("Дні: 3");
+        change(&mut s, How::Replace, None);
+        press(&mut s, How::Highlight, None);
+        let last_vowel = s.speak.text.text.find('и').unwrap();
+        stress(&mut s, last_vowel, last_vowel);
+        reply(&mut s);
+        reply(&mut s);
+        assert_eq!(s.normox.spoken(&s.speak.text.text).as_deref(), Some("Дні: три\u{301}"));
+    }
+
+    #[test]
+    fn a_place_moved_across_the_start_of_the_lines_sent_is_still_highlighted() {
+        // The last line keeps the old range of the second inside the shortened text.
+        let mut s = app("Перший рядок.\nДні: 3\nThe last line.");
+        change(&mut s, How::Replace, None);
+        let of = part(&s, "три");
+        press(&mut s, How::Highlight, of);
+        s.speak.text.set_selection(0, "Перши".len());
+        write(&mut s, "");
+        reply(&mut s);
+        reply(&mut s);
+        assert_eq!(places(&s), ["_3"]);
+    }
+
+    #[test]
+    fn a_part_with_an_edge_inside_what_a_stress_rewrote_is_asked_again() {
+        // The stress rewrites `+а`, where the first part ends and the second starts.
+        for of in [0..3, 3..5] {
+            let mut s = app("з+амок");
+            press(&mut s, How::Replace, Some(of));
+            stress(&mut s, 3, 5);
+            reply(&mut s);
+            assert_eq!((asked(&s).len(), sent(&s).as_str()), (2, "за\u{301}мок"));
+        }
+    }
+
+    #[test]
+    fn a_place_brought_back_while_a_part_waits_leaves_the_part_on_its_words() {
+        let mut s = app("5 км і 3");
+        change(&mut s, How::Replace, Some("5 км"));
+        let three = part(&s, "3");
+        press(&mut s, How::Replace, three);
+        let five = part(&s, "п'ять кілометрів");
+        bring_back(&mut s, five);
+        reply(&mut s);
+        reply(&mut s);
+        assert_eq!(s.speak.text.text, "5 км і три");
+    }
+
+    #[test]
+    fn a_request_for_a_line_that_starts_inside_a_place_sends_the_whole_place() {
+        let mut s = app("Дні: 3");
+        change(&mut s, How::Replace, None);
+        s.speak.text.set_caret("Дні: т".len());
+        write(&mut s, "\n");
+        s.speak.text.set_caret(s.speak.text.text.len());
+        write(&mut s, " і 5");
+        change(&mut s, How::Replace, Some("5"));
+        assert_eq!(s.speak.text.text, "Дні: т\nри і п'ять");
+    }
+
+    /// Asks to highlight `of`, then undoes or redoes before the answer comes.
+    fn highlight_then_step(s: &mut AppState, of: &str, back: bool) {
+        let of = part(s, of);
+        press(s, How::Highlight, of);
+        step(s, back);
+        reply(s);
+        reply(s);
+    }
+
+    #[test]
+    fn a_part_waiting_while_a_replace_is_undone_stays_on_its_words() {
+        let mut s = app("3 дні і 5");
+        change(&mut s, How::Replace, None);
+        highlight_then_step(&mut s, "три", true);
+        assert_eq!((s.speak.text.text.as_str(), places(&s)), ("3 дні і 5", vec!["_3".into()]));
+    }
+
+    #[test]
+    fn a_part_waiting_while_a_replace_is_redone_stays_on_its_words() {
+        let mut s = app("3 дні і 5");
+        change(&mut s, How::Replace, None);
+        step(&mut s, true);
+        highlight_then_step(&mut s, "3", false);
+        assert_eq!((s.speak.text.text.as_str(), places(&s)), ("3 дні і п'ять", vec!["_3".into(), "+п'ять".into()]));
+    }
+
+    #[test]
+    fn a_part_waiting_while_bring_back_is_undone_stays_on_its_words() {
+        let mut s = app("3 дні і 5");
+        change(&mut s, How::Replace, None);
+        bring_back(&mut s, None);
+        highlight_then_step(&mut s, "5", true);
+        assert_eq!((s.speak.text.text.as_str(), places(&s)), ("три дні і 5", vec!["+три".into(), "_5".into()]));
+    }
+
+    #[test]
+    fn a_part_that_starts_inside_a_replaced_word_covers_no_other_place_after_undo() {
+        let mut s = app("3 дні, 5 і 3");
+        change(&mut s, How::Replace, None);
+        highlight_then_step(&mut s, "ять і ", true);
+        assert_eq!(places(&s), ["_5"]);
+    }
+
+    #[test]
+    fn a_part_on_a_later_line_is_read_again_from_that_line_after_undo() {
+        let mut s = app("3 і 5\nЩе 3 і 5");
+        change(&mut s, How::Replace, None);
+        let last = s.speak.text.text.rfind("п'ять").unwrap();
+        press(&mut s, How::Highlight, Some(last..last + "п'ять".len()));
+        step(&mut s, true);
+        reply(&mut s);
+        assert_eq!(sent(&s), "Ще 3 і 5");
+        reply(&mut s);
+        assert_eq!(places(&s), ["_5"]);
+        assert_eq!(s.normox.spoken(&s.speak.text.text).as_deref(), Some("3 і 5\nЩе 3 і п'ять"));
+    }
+
+    #[test]
+    fn a_part_waiting_while_everything_is_brought_back_stays_on_its_words() {
+        let mut s = app("3 дні, 5 і 3");
+        change(&mut s, How::Replace, None);
+        let five = part(&s, "п'ять");
+        press(&mut s, How::Highlight, five);
+        bring_back(&mut s, None);
+        reply(&mut s);
+        reply(&mut s);
+        assert_eq!((s.speak.text.text.as_str(), places(&s)), ("3 дні, 5 і 3", vec!["_5".into()]));
+    }
+
+    #[test]
+    fn a_part_of_an_opened_text_is_dropped_when_the_opening_is_undone() {
+        let mut s = app("5 км і 3");
+        speak::take_text(&mut s, "Лише 7 тут");
+        settle(&mut s);
+        let seven = part(&s, "7");
+        press(&mut s, How::Highlight, seven);
+        let (id, old) = (s.normox.ask.as_ref().unwrap().id, answer(&sent(&s)));
+        step(&mut s, true);
+        on_engine(&mut s, &EngineMsg::Response { id, result: Ok(old) });
+        assert_eq!((s.speak.text.text.as_str(), places(&s), asked(&s).len()), ("5 км і 3", vec![], 1));
     }
 
     #[test]
