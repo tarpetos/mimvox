@@ -171,6 +171,14 @@
   una vocale: il nuovo pulsante **а́** o **Ctrl+'** (**Cmd+'** su macOS) vi mette un accento vero e proprio o lo toglie.
   Il suggerimento sull'accento ora compare anche per il bielorusso, e una riga sotto di esso e in **Come scrivere il
   testo** indica la scorciatoia.
+* **Solo l'M4B di un libro:** se tutti i capitoli di un libro erano letti ma il suo M4B non era stato creato, perché non
+  riuscito, annullato o senza ffmpeg, **Leggi il libro** restava disattivato. Ora crea solo l'M4B, e nessun capitolo
+  viene riletto.
+* **Libro dice che cosa aspetta l'M4B:** un M4B viene creato quando tutti i capitoli del libro sono letti. Ora Libro
+  indica i capitoli che mancano ancora, dice quanti capitoli non selezionati vengono letti comunque e avvisa quando
+  l'ffmpeg di questo computer non può creare un M4B.
+* **Un libro aperto viene richiesto di nuovo:** se il motore non riusciva a fornire il libro aperto, i suoi capitoli
+  sembravano non letti fino al riavvio di Mimvox. Ora Mimvox lo richiede da solo.
 
 ## 0.13.3
 

@@ -280,6 +280,26 @@ fn meta(s: &AppState, item: &Item) -> String {
     parts.join(" · ")
 }
 
+/// "3–7, 9": rising numbers for a sentence, the first few of many.
+pub(in crate::ui) fn ranges(numbers: &[u32]) -> String {
+    const MOST: usize = 6;
+    let mut runs: Vec<(u32, u32)> = Vec::new();
+    for &n in numbers {
+        match runs.last_mut() {
+            Some((_, last)) if *last + 1 == n => *last = n,
+            _ => runs.push((n, n)),
+        }
+    }
+    let said = |(first, last): &(u32, u32)| if first == last { first.to_string() } else { format!("{first}–{last}") };
+    let more = (runs.len() > MOST).then(|| "…".to_owned());
+    runs.iter().take(MOST).map(said).chain(more).collect::<Vec<_>>().join(&t("common.list_separator"))
+}
+
+/// Why this computer cannot make an M4B: the ffmpeg it has lacks AAC, or there is none.
+pub(in crate::ui) fn no_aac(s: &AppState) -> Option<String> {
+    (!s.formats.export.iter().any(|format| format == "m4a")).then(|| t("book.m4b_needs_aac"))
+}
+
 fn item_row(s: &AppState, p: Palette, item: &Item) -> El {
     let id = item.id;
     let loaded = player_item(s).filter(|(of, _)| *of == id);

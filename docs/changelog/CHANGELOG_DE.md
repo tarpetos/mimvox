@@ -186,6 +186,14 @@
   Cursor vor einem Vokal, setzt die neue Schaltfläche **а́** oder **Ctrl+'** (**Cmd+'** unter macOS) einen echten Akzent
   darauf oder entfernt ihn. Der Hinweis zur Betonung erscheint jetzt auch bei Belarussisch, und eine Zeile darunter
   sowie in **So schreiben Sie den Text** nennt das Tastenkürzel.
+* **Nur das M4B eines Buchs:** Waren alle Kapitel eines Buchs gelesen, das M4B aber nicht gemacht, weil es fehlschlug,
+  abgebrochen wurde oder ffmpeg fehlte, blieb **Buch vorlesen** ausgeschaltet. Jetzt macht es nur das M4B, und kein
+  Kapitel wird noch einmal gelesen.
+* **Buch sagt, worauf das M4B wartet:** Ein M4B wird gemacht, wenn alle Kapitel des Buchs gelesen sind. Buch nennt jetzt
+  die Kapitel, die noch fehlen, sagt, wie viele nicht markierte Kapitel mitgelesen werden, und weist darauf hin, wenn
+  das ffmpeg dieses Computers kein M4B machen kann.
+* **Ein geöffnetes Buch wird noch einmal angefragt:** Konnte die Engine das geöffnete Buch nicht liefern, sahen seine
+  Kapitel bis zum Neustart von Mimvox ungelesen aus. Mimvox fragt jetzt von selbst noch einmal danach.
 
 ## 0.13.3
 

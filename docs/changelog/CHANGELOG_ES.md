@@ -172,6 +172,14 @@
   una vocal: el nuevo botón **а́** o **Ctrl+'** (**Cmd+'** en macOS) le pone una tilde de verdad o la quita. La pista
   sobre la acentuación ahora aparece también al elegir el bielorruso, y una línea debajo de ella y en **Cómo escribir el
   texto** indica el atajo.
+* **Solo el M4B de un libro:** si todos los capítulos de un libro estaban leídos pero su M4B no se había creado, porque
+  falló, se canceló o faltaba ffmpeg, **Leer el libro** seguía desactivado. Ahora crea solo el M4B, y ningún capítulo se
+  vuelve a leer.
+* **Libro dice a qué espera el M4B:** un M4B se crea cuando todos los capítulos del libro están leídos. Ahora Libro
+  nombra los capítulos que aún faltan, dice cuántos capítulos sin marcar se leen también y avisa cuando el ffmpeg de
+  este ordenador no puede crear un M4B.
+* **Un libro abierto se vuelve a pedir:** si el motor no podía entregar el libro abierto, sus capítulos parecían no
+  leídos hasta reiniciar Mimvox. Ahora Mimvox lo vuelve a pedir por sí solo.
 
 ## 0.13.3
 

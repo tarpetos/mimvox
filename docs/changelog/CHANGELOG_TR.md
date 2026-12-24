@@ -167,6 +167,13 @@
   yeni **а́** düğmesi veya **Ctrl+'** (macOS'ta **Cmd+'**) o ünlüye gerçek bir vurgu işareti koyar ya da işareti
   kaldırır. Vurgu ipucu artık Belarusça için de görünüyor; ipucunun altındaki ve **Metin nasıl yazılır** içindeki birer
   satır bu kısayolu belirtiyor.
+* **Yalnızca kitabın M4B'si:** bir kitabın tüm bölümleri okunmuş, ama M4B'si hata, iptal veya eksik ffmpeg yüzünden
+  yapılmamışsa **Kitabı oku** kapalı kalıyordu. Artık yalnızca M4B'yi yapıyor ve hiçbir bölüm yeniden okunmuyor.
+* **Kitap, M4B'nin neyi beklediğini söylüyor:** M4B, kitabın tüm bölümleri okununca yapılır. Kitap artık hâlâ eksik olan
+  bölümleri ve işaretlenmemiş kaç bölümün de okunduğunu söylüyor, bu bilgisayardaki ffmpeg M4B yapamıyorsa bunu da
+  bildiriyor.
+* **Açık kitap yeniden isteniyor:** motor açık olan kitabı veremediğinde bölümleri, Mimvox yeniden başlatılana kadar
+  okunmamış görünüyordu. Mimvox artık onu kendiliğinden yeniden istiyor.
 
 ## 0.13.3
 

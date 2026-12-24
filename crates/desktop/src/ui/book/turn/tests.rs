@@ -970,8 +970,9 @@ fn resume_is_off_in_both_places_when_every_ticked_chapter_is_read() {
     let unread = &s.book.project.as_ref().unwrap().chapter_list[0].title;
     let at = s.book.draft.as_ref().unwrap().chapters.iter().position(|c| c.title == *unread).unwrap();
     s.book.draft.as_mut().unwrap().chapters[at].include = false;
+    let why = nothing_to_read(&s);
     let (said, _, s) = both(s, Some(Screen::Queue));
-    assert!(said.contains(&t("book.all_ticked_read")), "{said:?}");
+    assert!(said.contains(&why), "{said:?}");
     assert_eq!((made_by_resume(&s), states(&s)), (vec![], vec![("Moby", Status::Paused)]));
 }
 
@@ -993,7 +994,7 @@ fn another_voice_is_named_before_resume_and_only_then() {
         let mut s = paused_by_anna();
         change(&mut s);
         let (said, caption, _) = both(s, None);
-        assert!(said.contains(&t("book.hint_linked")), "{said:?}");
+        assert!(said.iter().any(|line| line.starts_with(&t("book.hint_linked"))), "{said:?}");
         assert_eq!(said.contains(&notice), caption.contains(&notice), "{said:?} {caption}");
         said.contains(&notice)
     };
@@ -1216,7 +1217,7 @@ fn a_paused_row_says_why_resume_is_off_and_can_leave() {
     let offs: [(Off, String, &str); 3] = [
         (
             |s| s.book.draft.as_mut().unwrap().chapters.iter_mut().for_each(|c| c.include = false),
-            t("book.all_ticked_read"),
+            tn("book.left_out", 8, &[("n", &"8")]),
             "queue-book-cancel",
         ),
         (|s| s.book.link_req = Some(99), t("modules.busy_opening"), "queue-book-cancel"),

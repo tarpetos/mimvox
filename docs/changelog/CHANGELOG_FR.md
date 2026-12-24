@@ -188,6 +188,14 @@
   curseur devant une voyelle : le nouveau bouton **а́** ou **Ctrl+'** (**Cmd+'** sous macOS) y met un véritable accent
   ou le retire. L'astuce sur l'accent tonique s'affiche désormais aussi pour le biélorusse, et une ligne en dessous
   ainsi que dans **Comment écrire le texte** indique le raccourci.
+* **Seulement le M4B d'un livre :** quand tous les chapitres d'un livre étaient lus mais que son M4B n'avait pas été
+  créé, à cause d'un échec, d'une annulation ou de l'absence de ffmpeg, **Lire le livre** restait désactivé. Ce bouton
+  crée maintenant le M4B seul, et aucun chapitre n'est relu.
+* **Livre dit ce que le M4B attend :** un M4B est créé quand tous les chapitres du livre sont lus. Livre nomme
+  maintenant les chapitres qui manquent encore, dit combien de chapitres non cochés sont lus aussi, et signale quand le
+  ffmpeg de cet ordinateur ne peut pas créer de M4B.
+* **Un livre ouvert est redemandé :** quand le moteur ne pouvait pas fournir le livre ouvert, ses chapitres semblaient
+  non lus jusqu'au redémarrage de Mimvox. Mimvox le redemande maintenant de lui-même.
 
 ## 0.13.3
 

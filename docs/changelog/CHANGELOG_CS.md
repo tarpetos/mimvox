@@ -154,6 +154,14 @@
 * **Tlačítko přízvuku:** v části Řeč v režimu Text, pro ukrajinštinu, ruštinu a běloruštinu, umístěte kurzor před
   samohlásku: nové tlačítko **а́** nebo **Ctrl+'** (na macOS **Cmd+'**) na ni dá skutečný přízvuk, nebo ho odebere.
   Nápověda k přízvuku se teď zobrazuje i pro běloruštinu a řádek pod ní i v **Jak psát text** uvádí tuto zkratku.
+* **Jen M4B knihy:** když byly přečtené všechny kapitoly knihy, ale M4B se nevytvořil, protože se to nepovedlo, bylo to
+  zrušeno nebo chyběl ffmpeg, zůstalo tlačítko **Přečíst knihu** vypnuté. Teď vytvoří samotný M4B a žádná kapitola se
+  nečte znovu.
+* **Kniha říká, na co M4B čeká:** M4B se vytvoří, až budou přečtené všechny kapitoly knihy. Kniha teď vyjmenuje
+  kapitoly, které ještě chybí, řekne, kolik nezaškrtnutých kapitol se přečte také, a upozorní, když ffmpeg v tomto
+  počítači M4B vytvořit neumí.
+* **O otevřenou knihu si Mimvox řekne znovu:** když engine nedokázal otevřenou knihu předat, vypadaly její kapitoly až
+  do restartu Mimvoxu jako nepřečtené. Mimvox si o ni teď řekne znovu sám.
 
 ## 0.13.3
 

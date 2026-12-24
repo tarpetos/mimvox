@@ -177,6 +177,14 @@
   sebuah vokal: tombol baru **а́** atau **Ctrl+'** (**Cmd+'** di macOS) memberinya tanda aksen sungguhan atau
   menghapusnya. Petunjuk tekanan kini juga muncul untuk bahasa Belarus, dan satu baris di bawahnya serta di **Cara
   menulis teks** menyebutkan pintasan ini.
+* **Hanya M4B sebuah buku:** jika semua bab buku sudah dibacakan tetapi M4B-nya tidak dibuat, karena gagal, dibatalkan,
+  atau ffmpeg tidak ada, **Bacakan buku** tetap nonaktif. Kini tombol itu hanya membuat M4B, dan tidak ada bab yang
+  dibacakan lagi.
+* **Buku memberi tahu apa yang ditunggu M4B:** M4B dibuat setelah semua bab buku dibacakan. Kini Buku menyebutkan bab
+  yang masih kurang, berapa bab tanpa centang yang juga dibacakan, dan memberi tahu jika ffmpeg di komputer ini tidak
+  bisa membuat M4B.
+* **Buku yang terbuka diminta lagi:** jika mesin tidak bisa memberikan buku yang terbuka, bab-babnya tampak belum
+  dibacakan sampai Mimvox dimulai ulang. Kini Mimvox memintanya lagi dengan sendirinya.
 
 ## 0.13.3
 

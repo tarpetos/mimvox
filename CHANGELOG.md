@@ -155,6 +155,14 @@
 * **Stress button:** in Speak's Text mode, for Ukrainian, Russian and Belarusian, put the cursor just before a vowel:
   the new **а́** button or **Ctrl+'** (**Cmd+'** on macOS) puts a real accent on it or removes it. The stress hint now
   shows for Belarusian too, and a line under it and in **How to write the text** names the shortcut.
+* **Only the M4B of a book:** when every chapter of a book was read but its M4B was not made, because it failed, was
+  cancelled or ffmpeg was missing, **Read the book** stayed off. It now makes the M4B alone, and no chapter is read
+  again.
+* **Book says what the M4B waits for:** an M4B is made when every chapter of the book is read. Book now names the
+  chapters still missing, says how many unticked chapters are read too, and tells you when the ffmpeg of this computer
+  cannot make an M4B.
+* **An open book is asked for again:** when the engine could not give the book that is open, its chapters looked unread
+  until Mimvox was restarted. Mimvox now asks for it again by itself.
 
 ## 0.13.3
 

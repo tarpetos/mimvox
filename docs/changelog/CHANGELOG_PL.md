@@ -169,6 +169,14 @@
   przed samogłoską: nowy przycisk **а́** lub **Ctrl+'** (na macOS **Cmd+'**) stawia na niej prawdziwy akcent albo go
   usuwa. Podpowiedź o akcencie pojawia się teraz także dla białoruskiego, a wiersz pod nią i w **Jak pisać tekst**
   podaje ten skrót.
+* **Tylko M4B książki:** gdy wszystkie rozdziały książki były przeczytane, ale M4B nie powstał, bo się nie udał, został
+  anulowany albo brakowało ffmpeg, przycisk **Czytaj książkę** pozostawał wyłączony. Teraz tworzy sam M4B, a żaden
+  rozdział nie jest czytany ponownie.
+* **Książka mówi, na co czeka M4B:** M4B powstaje, gdy wszystkie rozdziały książki są przeczytane. Książka wymienia
+  teraz rozdziały, których jeszcze brakuje, mówi, ile niezaznaczonych rozdziałów też zostanie przeczytanych, i
+  informuje, gdy ffmpeg na tym komputerze nie może utworzyć M4B.
+* **Mimvox ponownie prosi o otwartą książkę:** gdy silnik nie mógł przekazać otwartej książki, jej rozdziały wyglądały
+  na nieprzeczytane aż do ponownego uruchomienia Mimvox. Teraz Mimvox sam prosi o nią ponownie.
 
 ## 0.13.3
 

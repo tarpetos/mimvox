@@ -767,6 +767,9 @@ pub fn settle(s: &mut AppState, tx: &mut Tx) -> bool {
     if let Some(due) = super::onboarding::next_due(s) {
         tx.wake_at(due);
     }
+    if let Some(due) = super::book::due(s) {
+        tx.wake_at(due);
+    }
     changed
 }
 

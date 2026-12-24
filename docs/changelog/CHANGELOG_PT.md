@@ -168,6 +168,14 @@
   uma vogal: o novo botão **а́** ou **Ctrl+'** (**Cmd+'** no macOS) coloca nela um acento de verdade ou o remove. A dica
   sobre o acento tônico agora aparece também para o bielorrusso, e uma linha abaixo dela e em **Como escrever o texto**
   indica o atalho.
+* **Só o M4B de um livro:** quando todos os capítulos de um livro estavam lidos, mas o M4B não tinha sido criado, porque
+  falhou, foi cancelado ou faltava o ffmpeg, **Ler o livro** continuava desativado. Agora ele cria só o M4B, e nenhum
+  capítulo é lido de novo.
+* **O Livro diz o que o M4B espera:** um M4B é criado quando todos os capítulos do livro estão lidos. O Livro agora
+  indica os capítulos que ainda faltam, diz quantos capítulos não marcados também são lidos e avisa quando o ffmpeg
+  deste computador não consegue criar um M4B.
+* **Um livro aberto é pedido de novo:** quando o mecanismo não conseguia entregar o livro aberto, os capítulos dele
+  pareciam não lidos até o Mimvox ser reiniciado. Agora o Mimvox o pede de novo sozinho.
 
 ## 0.13.3
 
