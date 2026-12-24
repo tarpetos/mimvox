@@ -424,7 +424,8 @@ The engine owns the data folder; the app reads only the files the engine names. 
 ```
 
 The runtime (the two Python environments, the Applio checkout, the models) is created by setup under `runtime/` and
-described by `runtime.toml`:
+described by `runtime.toml`. The engine looks for the models of `modelfiles.py` under `<data>/runtime` first, then under
+the runtime folder of `runtime.toml`, where it writes nothing:
 
 ```toml
 [python]
