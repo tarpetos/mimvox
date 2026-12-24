@@ -726,6 +726,49 @@ def test_a_read_book_makes_no_m4b_with_a_model_that_commercial_mode_refuses(ctx,
         assert as_read.message == i18n.t("licence.no_model", language="XX")
 
 
+@pytest.mark.parametrize("role", ["narrator", "men", "model"])
+@pytest.mark.parametrize("status", ["done", "paused", "error", "cancelled"])
+def test_a_voice_named_in_the_request_stands_in_for_a_refused_one_only_in_a_stopped_book(
+    ctx, tmp_path, monkeypatch, status, role
+):
+    from mimvox_engine import book
+
+    refused_voice = voice_from(ctx, take(ctx, "omnivoice"))["id"]
+    own = voice_from(ctx, clip(tmp_path / "me.wav"))["id"]
+    data = config.data_dir(ctx)
+    licence.load(NUMBER)
+    started = []
+    monkeypatch.setattr(book, "_start", lambda ctx, data, bid, vs: started.append(vs) or "job1")
+    of_book = {"men": {"voices": {"men": refused_voice}}, "model": {"model": "omnivoice"}}
+    of_book = {"voice_id": own, **of_book.get(role, {"voice_id": refused_voice})}
+    settings = book._settings({"language": "en", "m4b": True, "voice_id": own})
+    chapters = [{"title": "One", "text": "Hi.", "words": 1}]
+    bid = book._create(data, "Novel", None, None, chapters, {**settings, **of_book}, "asked")["id"]
+    stored, state = book._load(data, bid)
+    state["status"] = status
+    state["chapters"][0]["status"] = "done"
+    book._save_state(data, bid, state)
+
+    named = {"voice_id": own, "voices": {"men": own, "women": own}, "model": "auto"}
+    alone = refusal(book.book_resume, ctx, {"id": bid})
+    assert alone.reason == ("commercial" if role == "model" else "personal_voice")
+    if status == "done":
+        told = asyncio.run(book.book_start(ctx, {"ref": "asked", **named}))
+        assert (told["status"], told["job"]) == ("done", None)
+    else:
+        by_ref = refusal(book.book_start, ctx, {"ref": "asked", **named})
+        assert (by_ref.message, by_ref.reason) == (alone.message, alone.reason)
+    if status == "done" or role == "model":
+        refused = refusal(book.book_resume, ctx, {"id": bid, **named})
+        assert (refused.code, refused.message, refused.reason) == (alone.code, alone.message, alone.reason)
+        assert started == []
+    else:
+        asyncio.run(book.book_resume(ctx, {"id": bid, **named}))
+        assert started == [None]
+    is_kept = book._load(data, bid)[0]["settings"] == stored["settings"]
+    assert is_kept is (status == "done")
+
+
 def test_an_older_voice_with_recordings_is_the_users_own(ctx):
     voice = old_voice(ctx)
     clip(config.data_dir(ctx).voice("old") / "dataset" / "part1.wav")

@@ -1086,6 +1086,8 @@ async def book_resume(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     wants_m4b = overrides.get("m4b", book["settings"].get("m4b")) and not state.get("m4b")
     if state.get("status") == "done" and not wants_m4b:
         raise EngineError("bad_request", t("book.finished"))
+    if state.get("status") == "done":
+        await _check_commercial(data, book["settings"])  # a voice named now did not read the book
     if overrides:
         book = await aio.run_io(_set_settings, data, bid, overrides)
     return {
