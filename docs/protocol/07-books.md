@@ -149,7 +149,8 @@ only shows it.
   answer and `book.done` have no accent or reference fields. In Commercial mode the book's model and voices are refused
   as for a reading. It also takes a `done` book whose `m4b` is set and `null` in its summary (the M4B could not be made).
   For a `done` book Commercial mode checks the model and voices the book has, before any the request names: another voice
-  does not stand in for a refused one. For a paused, failed or cancelled book the voices of the request count.
+  named in the same request does not stand in for a refused one, though one stored earlier with `book.settings` or
+  `book.reread` counts as the book's own. For a paused, failed or cancelled book the voices of the request count.
 - An M4B made before is `null` again once `book.add` adds a chapter. Its file stays until the next one.
 - `book.pause`: the segment being made is made again on resume; a chapter file being written is finished first, with its
   `book.chapter`.
