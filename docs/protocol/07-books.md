@@ -168,7 +168,7 @@ only shows it.
   named in the same request does not stand in for a refused one, though one stored earlier with `book.settings` or
   `book.reread` counts as the book's own. For a paused, failed or cancelled book the voices of the request count.
 - A refused `book.resume` changes nothing: the settings it names are stored only when the reading starts.
-- An M4B made before is `null` again once `book.add` adds a chapter. Its file stays until the next one.
+- An M4B made before is `null` again once `book.add` or `book.take` adds a chapter. Its file stays until the next one.
 - `book.pause`: the segment being made is made again on resume; a chapter file being written is finished first, with its
   `book.chapter`.
 - A book goes on only in the mode it was started in (`licence` in its summary, `null` for Personal and for a book from
@@ -178,10 +178,26 @@ only shows it.
 - A reading cancelled by its job id through another method (`tts.cancel`, `redub.cancel`, ...) is paused: `book.paused`,
   with everything read so far kept.
 
+## `book.take`
+Records a finished chapter file that another engine made (the cloud's) as a chapter of this book. The file is copied, and
+the sender deletes its own once the answer is here.
+- The chapter is the one with the same `text`; when the book lacks it, it is added as by `book.add`. Of several with one
+  text, it is the first that is not done. Its file name has as many digits
+  as those of the book.
+- The copy stands in the book's folder under the engine's name for that chapter, with the extension of `path`. What was
+  read of the chapter so far goes. It has no segments: `segments_path` is `null` and there is no `stats/<NNN>.json`, so
+  no subtitles can be made from it. It counts in `audio_s`, never in `rtf` or `eta_s`.
+- The chapter's `licence` is that of the file's own tag. A file without one is `personal_file`, and a book started in
+  Personal mode takes none (`personal_book`). The mode the engine runs in does not matter.
+- `path` has the extension of the book's `output_format`; another is `bad_request` with `reason` `other_format`.
+- The same file again changes nothing and answers as before, so a request whose answer was lost is sent again. A chapter
+  done by another file is `bad_request` with `reason` `chapter_done`; `busy` while the book is read or reread.
+- The last chapter makes the book `done`. With `m4b` set it stays `paused`: `book.resume` then only makes the M4B.
+
 ## `book.reread` / `book.play`
 - `book.reread` leaves the book `paused` (`new` when nothing is made), or `done` when every chapter is still made;
   `book.resume` reads on. While it runs, `book.resume` and `book.start` of the book answer `busy`.
-  `book.cancel` and `book.delete` wait for it.
+  `book.cancel` and `book.delete` wait for it, as they do for `book.take`.
 - `book.reread` with chapters to read again makes the checks of `book.resume` for the book's voices, model and search for
   speakers, with the settings it will have, before it removes a file: also a voice the request does not name can refuse
   it, and a model that loads or is paused answers `not_ready`. Whether another job has the slot or the card is checked
@@ -255,8 +271,9 @@ How a book with `voices` is read (`cast.py`):
 - `<data>/books/<id>/book.json`: `{"id","title","source","format","created","folder","settings":{...},"licence","words","ref"?,
   "chapters":[{"title","text","words","file","chars"}],"skipped"?}`; `state.json`: `{"status","current",
   "chapters":[{"status","segment","segments","bytes","chars_done","chars_spoken","audio_s","elapsed_s","path","duration_s",
-  "level","segments_path"}],
-  "m4b","error","updated","reading"?,"made_by"?,"speeds"?}`. `made_by`: seconds of speech of the reading by receiver id, `here` for
+  "level","licence","segments_path","taken"?}],
+  "m4b","error","updated","reading"?,"made_by"?,"speeds"?}`. `taken`: the SHA-256 of the file `book.take` took.
+  `made_by`: seconds of speech of the reading by receiver id, `here` for
   this computer. `speeds`: how fast each of them is.
 
 ## Output files

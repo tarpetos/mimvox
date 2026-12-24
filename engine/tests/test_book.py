@@ -4,6 +4,7 @@ import itertools
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -319,6 +320,17 @@ def test_pause_while_a_segment_is_committed(data, monkeypatch):
     monkeypatch.setattr(book, "_commit", real)
     run(data, bid)
     assert_finished(data, bid)
+
+
+def test_a_finished_chapter_tells_how_many_are_left(data, readable):
+    bid = make(data)
+
+    def left(ctx):
+        return [d["chapters_left"] for e, d in ctx.events if e == "book.chapter"]
+
+    assert left(run(data, bid)) == [1, 0]
+    asyncio.run(book.book_reread(Ctx(data.root), {"id": bid, "chapters": [0]}))
+    assert left(run(data, bid)) == [0]
 
 
 def test_reread_and_cancel_remove_the_timing_file(data, readable):
@@ -2116,3 +2128,305 @@ def test_a_reading_counts_who_made_it_also_after_a_pause(data, monkeypatch, read
     monkeypatch.setattr(book.LANES, "begin", lambda made=None, speeds=None: begun.append(made and dict(made)))
     asyncio.run(resumed(data, bid))
     assert begun == [None, made] and "made_by" not in book._load(data, bid)[1]
+
+
+LICENCE = 427193
+
+
+def cloud_file(folder, name="out-0000.wav", seconds=2.0, made_under=LICENCE, comment=None):
+    """A chapter as another engine made it under ``made_under``."""
+    path = folder / name
+    folder.mkdir(parents=True, exist_ok=True)
+    x = 0.2 * np.sin(2 * np.pi * 200 * np.arange(int(book.SR * seconds)) / book.SR)
+    with sf.SoundFile(path, "w", book.SR, 1, "PCM_16") as f:
+        f.comment = au.ai_tag(made_under) if comment is None else comment
+        f.write(x)
+    return path
+
+
+def take(data, bid, path, text, title="Named by the app", **more):
+    chapter = {"title": title, "text": text, **more}
+    return asyncio.run(book.book_take(Ctx(data.root), {"id": bid, "chapter": chapter, "path": str(path)}))
+
+
+@pytest.fixture
+def licensed(data):
+    licence.load(LICENCE)
+    return data
+
+
+def test_a_taken_chapter_is_done_under_the_engines_own_name(licensed, tmp_path):
+    bid = make_texts(licensed)
+    src = cloud_file(tmp_path / "away")
+    out = take(licensed, bid, src, "The second text.")
+    b, st = book._load(licensed, bid)
+    cs = st["chapters"][1]
+    dest = Path(b["folder"]) / "02 - Chapter 2.wav"
+    assert (cs["status"], Path(cs["path"]), cs["duration_s"], cs["licence"]) == ("done", dest, 2.0, "MVX-0427193")
+    assert dest.read_bytes() == src.read_bytes()
+    assert (out["status"], out["chapters_done"], out["current"], out["audio_s"]) == ("paused", 1, 0, 2.0)
+    assert (out["rtf"], out["eta_s"]) == (None, None)
+    row = out["chapter_list"][1]
+    assert (row["status"], row["segments_path"], row["rtf"]) == ("done", None, None)
+    played = asyncio.run(book.book_play(Ctx(licensed.root), {"id": bid, "index": 1}))
+    assert Path(played["path_play"]) == dest
+
+
+def test_the_same_file_twice_changes_nothing(licensed, tmp_path):
+    bid = make_texts(licensed)
+    src = cloud_file(tmp_path / "away")
+    take(licensed, bid, src, "The first text.")
+    before = (book.book_dir(licensed, bid) / "state.json").read_bytes()
+    assert take(licensed, bid, src, "The first text.")["chapters_done"] == 1
+    assert (book.book_dir(licensed, bid) / "state.json").read_bytes() == before
+
+
+def test_a_chapter_done_by_another_file_stays(licensed, tmp_path):
+    bid = make_texts(licensed)
+    first = cloud_file(tmp_path / "away")
+    take(licensed, bid, first, "The first text.")
+    with pytest.raises(EngineError) as refused:
+        take(licensed, bid, cloud_file(tmp_path / "away", "other.wav", 3.0), "The first text.")
+    assert (refused.value.code, refused.value.reason) == ("bad_request", "chapter_done")
+    cs = book._load(licensed, bid)[1]["chapters"][0]
+    assert Path(cs["path"]).read_bytes() == first.read_bytes()
+
+
+def test_two_chapters_with_one_text_take_a_file_each(licensed, tmp_path):
+    bid = make_texts(licensed, ("The same.", "The same."))
+    files = [cloud_file(tmp_path / "away", f"{n}.wav", n) for n in (1.0, 2.0)]
+    for src in (*files, *files):
+        take(licensed, bid, src, "The same.")
+    _, st = book._load(licensed, bid)
+    assert [cs["duration_s"] for cs in st["chapters"]] == [1.0, 2.0] and st["status"] == "done"
+
+
+def test_a_chapter_read_in_part_is_replaced(licensed, tmp_path, monkeypatch):
+    bid = make_texts(licensed, (TEXT.strip(), "The second text."))
+    monkeypatch.setattr(book, "_finish_chapter", lambda *a: (_ for _ in ()).throw(Crash))
+    run(licensed, bid)
+    _, st = book._load(licensed, bid)
+    assert st["chapters"][0]["status"] == "partial" and st["chapters"][0]["audio_s"] > 0
+    take(licensed, bid, cloud_file(tmp_path / "away"), TEXT.strip())
+    _, st = book._load(licensed, bid)
+    cs = st["chapters"][0]
+    assert (cs["status"], cs["segments"], cs["audio_s"], cs["elapsed_s"]) == ("done", 0, 2.0, 0.0)
+    assert not book._pcm_path(licensed, bid, 0).exists() and not book._segs_path(licensed, bid, 0).exists()
+
+
+def test_a_book_is_done_once_its_wanted_chapters_are_taken(licensed, tmp_path):
+    bid = make_texts(licensed)
+    book._set_settings(licensed, bid, {}, skip=[1])
+    take(licensed, bid, cloud_file(tmp_path / "away", "1.wav", 1.0), "The first text.")
+    out = take(licensed, bid, cloud_file(tmp_path / "away", "3.wav", 3.0), "The third text.")
+    assert (out["status"], out["chapters"], out["chapters_done"]) == ("done", 2, 2)
+    out = take(licensed, bid, cloud_file(tmp_path / "away", "2.wav", 2.0), "The second text.")
+    assert (out["status"], out["chapters"], out["chapters_done"], out["audio_s"]) == ("done", 3, 3, 6.0)
+
+
+def test_a_chapter_the_book_lacks_is_added(licensed, tmp_path):
+    bid = make_texts(licensed)
+    out = take(licensed, bid, cloud_file(tmp_path / "away"), "A new text.", title="The end", number=12)
+    assert [r["title"] for r in out["chapter_list"]][-1] == "The end"
+    assert Path(out["chapter_list"][3]["path"]).name == "12 - The end.wav"
+    assert (out["chapters"], out["chapters_done"], out["status"]) == (4, 1, "paused")
+
+
+@pytest.mark.parametrize("m4b", [False, True])
+def test_the_last_chapter_finishes_the_book_or_leaves_the_m4b_to_resume(licensed, tmp_path, monkeypatch, m4b):
+    bid = make_texts(licensed, ("The first text.", "The second text."), m4b=m4b)
+    for n, text in enumerate(("The first text.", "The second text.")):
+        out = take(licensed, bid, cloud_file(tmp_path / "away", f"{n}.wav", 1.0 + n), text)
+    assert out["status"] == ("paused" if m4b else "done")
+    if not m4b:
+        return
+    made = []
+    monkeypatch.setattr(book, "_make_m4b", lambda *a, **k: made.append(a[1]))
+    ctx = run(licensed, bid)
+    assert made == [bid] and ctx.names("book.chapter", "book.done", "book.error") == ["book.done"]
+    assert book._load(licensed, bid)[1]["status"] == "done"
+
+
+def test_the_m4b_of_taken_chapters_is_licensed(licensed, tmp_path):
+    if not (media.ffmpeg_path() and media.ffprobe_path()):
+        pytest.skip("needs ffmpeg")
+    bid = make_texts(licensed, ("The first text.", "The second text."))
+    for n, text in enumerate(("The first text.", "The second text.")):
+        take(licensed, bid, cloud_file(tmp_path / "away", f"{n}.wav", 1.0 + n), text)
+    b, st = book._load(licensed, bid)
+    made = book._make_m4b(licensed, bid, b, st)
+    assert media.own_tag(made) == au.ai_tag(LICENCE)
+    assert media.probe(made)["duration_s"] == pytest.approx(3.0, abs=0.1)
+
+
+@pytest.mark.parametrize("comment", ["A song", au.AI_TAG], ids=["another tag", "personal"])
+def test_a_file_without_a_licence_is_not_taken(licensed, tmp_path, comment):
+    bid = make_texts(licensed)
+    with pytest.raises(EngineError) as refused:
+        take(licensed, bid, cloud_file(tmp_path / "away", comment=comment), "The first text.")
+    assert refused.value.reason == "personal_file"
+    assert book._load(licensed, bid)[1]["chapters"][0]["status"] == "waiting"
+
+
+def test_a_personal_book_takes_no_chapter(data, tmp_path):
+    bid = make_texts(data)
+    licence.load(LICENCE)
+    with pytest.raises(EngineError) as refused:
+        take(data, bid, cloud_file(tmp_path / "away"), "The first text.")
+    assert refused.value.reason == "personal_book"
+
+
+def test_a_commercial_book_takes_a_chapter_in_personal_mode(licensed, tmp_path):
+    bid = make_texts(licensed)
+    src = cloud_file(tmp_path / "away")
+    licence.load(None)
+    assert take(licensed, bid, src, "The first text.")["chapters_done"] == 1
+    assert book._load(licensed, bid)[1]["chapters"][0]["licence"] == "MVX-0427193"
+
+
+def test_no_chapter_is_taken_while_the_book_is_read_or_gone(licensed, tmp_path, monkeypatch):
+    bid = make_texts(licensed)
+    src = cloud_file(tmp_path / "away")
+    for busy in (book._RUNNING, book._REREADING):
+        with monkeypatch.context() as m:
+            m.setitem(busy, bid, "job") if isinstance(busy, dict) else busy.add(bid)
+            with pytest.raises(EngineError) as refused:
+                take(licensed, bid, src, "The first text.")
+            assert refused.value.code == "busy"
+        busy.pop(bid, None) if isinstance(busy, dict) else busy.discard(bid)
+    asyncio.run(book.book_delete(Ctx(licensed.root), {"id": bid}))
+    with pytest.raises(EngineError) as refused:
+        take(licensed, bid, src, "The first text.")
+    assert refused.value.code == "not_found"
+
+
+def test_a_file_that_is_not_there_is_no_missing_book(licensed, tmp_path):
+    bid = make_texts(licensed)
+    with pytest.raises(EngineError) as refused:
+        take(licensed, bid, tmp_path / "gone.wav", "The first text.")
+    assert (refused.value.code, refused.value.reason) == ("bad_request", None)
+
+
+def test_a_folder_is_not_taken_as_a_chapter_and_the_reason_says_why(licensed, tmp_path):
+    bid = make_texts(licensed)
+    (tmp_path / "folder.wav").mkdir()
+    with pytest.raises(EngineError) as refused:
+        take(licensed, bid, tmp_path / "folder.wav", "The first text.")
+    assert (refused.value.code, refused.value.reason) == ("bad_request", "path.not_a_file")
+
+
+def test_a_stop_before_the_state_is_written_is_taken_again(licensed, tmp_path, monkeypatch):
+    bid = make_texts(licensed)
+    src = cloud_file(tmp_path / "away")
+    with monkeypatch.context() as m:
+        m.setattr(book, "_forget_chapter", lambda *a: (_ for _ in ()).throw(Crash))
+        with pytest.raises(Crash):
+            take(licensed, bid, src, "The first text.")
+    assert book._load(licensed, bid)[1]["chapters"][0]["status"] == "waiting"
+    assert take(licensed, bid, src, "The first text.")["chapters_done"] == 1
+    assert [p.name for p in Path(book._load(licensed, bid)[0]["folder"]).iterdir()] == ["01 - Chapter 1.wav"]
+
+
+def test_a_reread_chapter_can_be_taken_again(licensed, readable, tmp_path):
+    bid = make_texts(licensed)
+    src = cloud_file(tmp_path / "away")
+    take(licensed, bid, src, "The first text.")
+    out = asyncio.run(book.book_reread(Ctx(licensed.root), {"id": bid, "chapters": [0]}))
+    assert (out["chapter_list"][0]["status"], out["audio_s"]) == ("waiting", 0.0)
+    assert take(licensed, bid, src, "The first text.")["chapters_done"] == 1
+
+
+def test_an_m4b_without_a_taken_chapter_is_not_the_books_m4b(licensed, tmp_path, monkeypatch):
+    folder = licensed.voice("v")
+    folder.mkdir(parents=True)
+    (folder / "voice.json").write_text(json.dumps({"id": "v", "name": "V", "preset": "quick"}), encoding="utf-8")
+    bid = make_texts(licensed, ("The first text.",), m4b=True)
+    read_all(licensed, bid)
+    monkeypatch.setattr(book, "_make_m4b", lambda *a, **k: a[3].update(m4b="old.m4b") or "old.m4b")
+    asyncio.run(resumed(licensed, bid))
+    assert book._load(licensed, bid)[1]["m4b"]
+    take(licensed, bid, cloud_file(tmp_path / "away", "new.wav", 1.0), "A new text.")
+    assert book._load(licensed, bid)[1]["m4b"] is None
+
+
+@pytest.mark.parametrize("call", ["book_cancel", "book_delete"])
+def test_a_change_waits_for_a_chapter_that_is_being_taken(licensed, tmp_path, monkeypatch, call):
+    bid = make_texts(licensed)
+    src = cloud_file(tmp_path / "away")
+    copy, copying, go_on = shutil.copyfile, threading.Event(), threading.Event()
+
+    def slow(*args):
+        copying.set()
+        assert go_on.wait(10)
+        return copy(*args)
+
+    monkeypatch.setattr(book.shutil, "copyfile", slow)
+
+    async def main():
+        ctx, chapter = Ctx(licensed.root), {"title": "T", "text": "The first text."}
+        taking = asyncio.ensure_future(book.book_take(ctx, {"id": bid, "chapter": chapter, "path": str(src)}))
+        await asyncio.to_thread(copying.wait, 10)
+        change = asyncio.ensure_future(getattr(book, call)(ctx, {"id": bid}))
+        await asyncio.sleep(0.1)
+        assert not change.done()
+        go_on.set()
+        assert (await taking)["chapters_done"] == 1
+        await change
+
+    asyncio.run(main())
+    assert not book._REREADING
+    if call == "book_delete":
+        assert not book.book_dir(licensed, bid).exists()
+    else:
+        assert [cs["status"] for cs in book._load(licensed, bid)[1]["chapters"]] == ["done", "waiting", "waiting"]
+
+
+def test_a_book_that_goes_during_the_copy_leaves_no_file(licensed, tmp_path, monkeypatch):
+    bid = make_texts(licensed)
+    folder = Path(book._load(licensed, bid)[0]["folder"])
+    copy = shutil.copyfile
+
+    def deletes(*args):
+        shutil.rmtree(book.book_dir(licensed, bid))
+        return copy(*args)
+
+    monkeypatch.setattr(book.shutil, "copyfile", deletes)
+    with pytest.raises(EngineError) as refused:
+        take(licensed, bid, cloud_file(tmp_path / "away"), "The first text.")
+    assert refused.value.code == "not_found" and list(folder.iterdir()) == []
+
+
+def test_chapters_past_99_are_named_as_those_of_the_book_and_keep_its_order_in_the_m4b(licensed, tmp_path, monkeypatch):
+    texts = [f"The text of chapter {n}." for n in range(1, 121)]
+    bid = make_texts(licensed, texts[:10])
+    src = tmp_path / "away"
+    for n in range(1, 121):
+        path = cloud_file(src, f"{n}.wav", 0.01 + n / 1000)
+        chapter = {"title": f"Chapter {n}", "text": texts[n - 1], "number": n}
+        asyncio.run(book.book_take(Ctx(licensed.root), {"id": bid, "chapter": chapter, "path": str(path)}))
+    b, st = book._load(licensed, bid)
+    names = [Path(cs["path"]).name for cs in st["chapters"]]
+    assert names == [f"{n:02d} - Chapter {n}.wav" for n in range(1, 121)]
+    listed = []
+
+    def joins(cmd, *_):
+        lines = Path(cmd[cmd.index("-i") + 1]).read_text(encoding="utf-8").splitlines()
+        listed.extend(int(Path(line[6:-1]).name.split(" ")[0]) for line in lines)
+        return 1, b""
+
+    monkeypatch.setattr(book, "_ffmpeg_with_progress", joins)
+    monkeypatch.setattr(book.media, "ffmpeg_path", lambda: "ffmpeg")
+    monkeypatch.setattr(book.media, "_ffmpeg_lists", lambda: (None, None, {"aac"}, None))
+    book._make_m4b(licensed, bid, b, st)
+    assert listed == list(range(1, 121))
+
+
+def test_a_file_of_another_format_is_not_taken(licensed, tmp_path):
+    bid = make_texts(licensed)
+    for name in ("chapter.flac", "chapter.txt", "chapter"):
+        src = tmp_path / "away" / name
+        cloud_file(tmp_path / "away").replace(src)
+        with pytest.raises(EngineError) as refused:
+            take(licensed, bid, src, "The first text.")
+        assert (refused.value.code, refused.value.reason) == ("bad_request", "other_format")
+    assert take(licensed, bid, cloud_file(tmp_path / "away", "chapter.WAV"), "The first text.")["chapters_done"] == 1

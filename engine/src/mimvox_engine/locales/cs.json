@@ -15,6 +15,7 @@
   "book.cancelled": "čtení knihy bylo zrušeno",
   "book.chapter_audio_gone": "Zvuk této kapitoly už neexistuje.",
   "book.chapter_file_gone": "Zvuk kapitoly „{title}“ už neexistuje. Nechte tuto kapitolu přečíst znovu.",
+  "book.chapter_done": "Tato kapitola už je přečtená z jiného souboru.",
   "book.chapter_not_finished": "Tato kapitola ještě není hotová.",
   "book.chapters_already_in": "Tyto kapitoly už v knize jsou.",
   "book.failed_error": "Čtení knihy se zastavilo kvůli chybě.",
@@ -375,6 +376,7 @@
   "watermark.failed": "Vygenerovanou řeč se nepodařilo označit jako vytvořenou AI, proto se neuložila. Zkuste to znovu.",
   "watermark.not_checked": "Soubor se kvůli chybě nepodařilo zkontrolovat.",
   "worker.description_unclear": "Hlasový model tomuto popisu nerozumí. Popište hlas jinými slovy.",
+  "worker.gpu_unavailable": "Grafická karta není pro tuto práci k dispozici.",
   "worker.label.holos": "Ukrajinská řeč (HolosTTS)",
   "worker.label.rvc": "Přizpůsobení hlasu (RVC)",
   "worker.label.separate_vocals": "Odstranění hudby",
@@ -396,5 +398,6 @@
   "normox.no_language": "Normox tento jazyk zatím neumí.",
   "normox.not_installed": "Normox ještě není nainstalovaný. Spusťte aktualizaci součástí.",
   "normox.failed": "Normox nedokázal tento text upravit.",
-  "normox.offline": "Normox se nepodařilo stáhnout. Zkontrolujte připojení k internetu a zkuste to znovu."
+  "normox.offline": "Normox se nepodařilo stáhnout. Zkontrolujte připojení k internetu a zkuste to znovu.",
+  "normox.missing": "Modely Normoxu zde nejsou nainstalovány."
 }

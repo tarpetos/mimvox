@@ -15,6 +15,7 @@
   "book.cancelled": "il libro è stato annullato",
   "book.chapter_audio_gone": "L'audio di questo capitolo non c'è più.",
   "book.chapter_file_gone": "L'audio di “{title}” non c'è più. Leggi di nuovo quel capitolo.",
+  "book.chapter_done": "Questo capitolo è già letto, in un altro file.",
   "book.chapter_not_finished": "Questo capitolo non è ancora finito.",
   "book.chapters_already_in": "Questi capitoli sono già nel libro.",
   "book.failed_error": "Il libro si è fermato a causa di un errore.",
@@ -369,6 +370,7 @@
   "watermark.failed": "Non è stato possibile contrassegnare il parlato generato come creato dall'IA, quindi non è stato conservato. Riprova.",
   "watermark.not_checked": "Non è stato possibile controllare il file a causa di un errore.",
   "worker.description_unclear": "Il modello vocale non capisce questa descrizione. Descrivi la voce con altre parole.",
+  "worker.gpu_unavailable": "La scheda grafica non è disponibile per questo lavoro.",
   "worker.label.holos": "Parlato ucraino (HolosTTS)",
   "worker.label.rvc": "Somiglianza vocale (RVC)",
   "worker.label.separate_vocals": "Rimozione della musica",
@@ -390,5 +392,6 @@
   "normox.no_language": "Normox non legge ancora questa lingua.",
   "normox.not_installed": "Normox non è ancora installato. Esegui l'aggiornamento dell'installazione.",
   "normox.failed": "Normox non è riuscito a modificare questo testo.",
-  "normox.offline": "Impossibile scaricare Normox. Controlla la connessione a Internet e riprova."
+  "normox.offline": "Impossibile scaricare Normox. Controlla la connessione a Internet e riprova.",
+  "normox.missing": "I modelli di Normox non sono installati qui."
 }

@@ -249,8 +249,8 @@ class OmniVoiceBackend(CardBackend):
             async with self.at_work():
                 self.last_load = await self._call("load", {}, fallback=False, timeout=LOAD_TIMEOUT_S)
         except WorkerError as exc:
-            if exc.code in ("no_memory", "no_vram"):
-                self.ran_short, self._status = True, "ready"
+            if exc.code in ("no_memory", "no_vram", "not_ready"):
+                self.ran_short, self._status = exc.code != "not_ready", "ready"
                 log.warning("OmniVoice not loaded at start: %s", exc.message)
                 return
             self._status = "missing"
@@ -427,8 +427,8 @@ class OmniVoiceBackend(CardBackend):
             raise EngineError("cancelled", t("backends.prepare_cancelled")) from exc
         except WorkerError as exc:
             self._forget_on_refusal(exc)
-            if exc.code == "no_memory":
-                raise EngineError("no_memory", exc.message) from exc
+            if exc.code in ("no_memory", "not_ready"):
+                raise exc.engine_error("") from exc
             raise EngineError("internal", t("backends.could_not_prepare", model="OmniVoice"), exc.message) from exc
         except WorkerDied as exc:
             raise EngineError("internal", t("backends.stopped_preparing", model="OmniVoice"), str(exc)) from exc
@@ -436,14 +436,16 @@ class OmniVoiceBackend(CardBackend):
 
     @works
     async def inspect(self, reference: str, detect: bool = True) -> str | None:
-        """Whisper's language of the clip itself (no per-language swap), or None; never raises. Writes the clip's
-        transcript too, without the OmniVoice model."""
+        """Whisper's language of the clip itself (no per-language swap), or None; raises only where the
+        processor may not be used. Writes the clip's transcript too, without the OmniVoice model."""
         if self._paused or self._runtime is None or not core_installed(self._runtime):
             return None
         client = self._ensure_client(self._runtime)
         try:
             res = await client.call("inspect", {"ref": reference, "detect": detect}, **self.limits())
         except (WorkerError, WorkerDied, WorkerCancelled, CardTaken) as exc:
+            if isinstance(exc, WorkerError) and exc.code in ("no_vram", "not_ready"):
+                gpu_fallback.refuse_processor()
             log.warning("OmniVoice could not inspect %s: %s", reference, exc)
             return None
         return str(res.get("language") or "") or None

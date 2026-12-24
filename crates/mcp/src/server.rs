@@ -3781,6 +3781,9 @@ mod tests {
         assert_eq!(path_of_uri("file:///x"), None);
     }
 
+    /// It has a use only once the cloud is open.
+    const CLOUD_ONLY: &str = "book.take";
+
     #[test]
     fn engine_call_names_every_method() {
         let table = concat!(env!("CARGO_MANIFEST_DIR"), "/../api/openapi/methods.json");
@@ -3792,11 +3795,11 @@ mod tests {
             .iter()
             .filter(|m| m["internal"] != true)
             .filter_map(|m| m["name"].as_str())
-            .filter(|name| !USER_ONLY.contains(name))
+            .filter(|name| !USER_ONLY.contains(name) && *name != CLOUD_ONLY)
             .filter(|name| !words.contains(name) && !name.strip_prefix("voices.").is_some_and(|n| words.contains(&n)))
             .collect();
         assert!(missing.is_empty(), "ENGINE_CALL does not name {missing:?}");
-        assert!(!USER_ONLY.iter().any(|name| words.contains(name)));
+        assert!(!USER_ONLY.iter().any(|name| words.contains(name)) && !words.contains(&CLOUD_ONLY));
     }
 
     #[test]

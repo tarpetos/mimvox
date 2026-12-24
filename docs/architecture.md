@@ -98,7 +98,8 @@ flowchart LR
   PyTorch GPU allocator at what it holds plus what the card has free (`worker_kit.gpu_fence`): on Windows the NVIDIA
   driver would otherwise move an overflow into system RAM until the whole system runs out. An op that does not fit
   fails with `no_vram`; the engine asks the idle workers to drop their models, then stops them, and retries
-  (`workerproc.make_room`, `stop_idle`); a model that still does not fit moves to the processor. When RAM runs short is
+  (`workerproc.make_room`, `stop_idle`); a model that still does not fit moves to the processor
+  (not in the cloud, see [below](#a-cloud-job-uses-only-the-graphics-card)). When RAM runs short is
   the operating system's call (`memguard.py`). Linux: a watcher thread stops the largest worker while the kernel
   reports memory pressure (30 % of the last second with some task waiting for memory, from `/proc/pressure/memory`),
   the system reads memory back from disk in that second (`pgmajfault` in `/proc/vmstat`) and Mimvox's workers grow; the engine starts itself again in its own systemd scope with no swap and
@@ -118,10 +119,27 @@ flowchart LR
   window draws nothing and wakes for nothing (`crates/desktop/src/ui/events.rs`). The one exception is an open book the
   engine could not give: `book.get` is asked again after 2 s, 2 s, and then every 30 s until it answers.
 
+### A cloud job uses only the graphics card
+
+The program that runs cloud jobs on rented machines, the cloud worker, is not part of this repository. It sets
+`MIMVOX_GPU_ONLY=1`, as the processor would take hours of a machine that is paid for its graphics card. With it the
+engine fails a job that would go to the processor at once, with `not_ready` and the reason `gpu_unavailable`. Without it
+nothing changes. It covers:
+
+- the voice models, native accent and a clip's transcript (`worker_kit.pick_device`, `gpu_fallback.refuse_processor`),
+  and speech recognition and separation (`speech_worker.place`): no card, or one that stays full after the other workers
+  gave up theirs;
+- llama.cpp, which without a card uses the processor and says nothing: it is started with `--device CUDA0`;
+- Applio, which does the same: a training first asks the RVC worker which device it chose, and ends when Applio prints
+  that it trains on the processor, or that the card failed at a recording's pitch. A recording too short for the pitch
+  model fails with the same words but another error, and is no reason to end.
+
+Small models that run on the processor by design (DPDFNet2, the watermark, the voice index) stay there.
+
 ## Engine internals (event-driven)
 
 The engine does not poll: no `while True`, no "check every N ms". The one exception is `_alone` in `book.py`, a short
-sleep loop in which `book.cancel` and `book.delete` wait for a chapter that is being reread. Everything else is driven by events on
+sleep loop in which `book.cancel` and `book.delete` wait for a chapter that is being reread or taken. Everything else is driven by events on
 **one asyncio event loop** (`server.py`, helpers in `aio.py`).
 
 | Piece | How it works |
@@ -432,7 +450,9 @@ The engine owns the data folder; the app reads only the files the engine names. 
 
 The runtime (the two Python environments, the Applio checkout, the models) is created by setup under `runtime/` and
 described by `runtime.toml`. The engine looks for the models of `modelfiles.py` under `<data>/runtime` first, then under
-the runtime folder of `runtime.toml`, where it writes nothing:
+the runtime folder of `runtime.toml`, where it writes nothing; with `MIMVOX_NO_DOWNLOADS=1`, which the cloud worker sets,
+a missing Whisper or Normox model is an error instead of a download. `MIMVOX_INDEX_DIR` names another folder for the
+copies that the RVC worker makes of voice indexes; without it they are in `<applio>/logs/_mimvox_index`:
 
 ```toml
 [python]

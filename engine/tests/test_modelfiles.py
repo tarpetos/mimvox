@@ -7,19 +7,26 @@ import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
+import soundfile as sf
 from mimvox_engine import (
+    book,
     cast,
     components,
+    config,
     denoise,
     llama,
     modelfiles,
     omniasr,
     speech,
     translator,
+    worker_kit,
 )
-from mimvox_engine.workerproc import WorkerClient, WorkerError
-from test_cpu_speech import LAUNCH, STUB_TORCH, STUB_WHISPER
+from mimvox_engine.redub import handlers
+from mimvox_engine.registry import EngineError
+from mimvox_engine.workerproc import WorkerClient, WorkerError, worker_sentence
+from test_cpu_speech import LAUNCH, STUB_TORCH, STUB_WHISPER, _stub_worker
 
 HYMT = "hy-mt3-1.8b"
 MODELS = {
@@ -67,6 +74,7 @@ def volume(tmp_path, monkeypatch):
     root = tmp_path / "volume" / "runtime"
     root.mkdir(parents=True)
     monkeypatch.setattr(components, "_off", set())
+    monkeypatch.delenv("MIMVOX_NO_DOWNLOADS", raising=False)
     modelfiles.configure({"paths": {"root": str(root)}})
     yield root
     modelfiles.configure({})
@@ -226,6 +234,48 @@ def test_whisper_in_neither_is_downloaded_into_the_data_folder(tmp_path, data, v
     assert list(volume.iterdir()) == []
 
 
+@pytest.mark.parametrize("gpu", [False, True])
+def test_whisper_in_neither_is_an_error_where_nothing_may_be_downloaded(tmp_path, data, volume, gpu):
+    roots = (data / "runtime" / "models", volume / "models")
+    lines, error = load_whisper(tmp_path, *roots, gpu=gpu, MIMVOX_NO_DOWNLOADS="1")
+    assert lines == []
+    assert (error.code, error.reason) == ("model_missing", "whisper_missing")
+    assert [*data.iterdir(), *volume.iterdir()] == []
+
+
+@pytest.mark.parametrize(
+    "missing", ["whisper_missing", "music_removal_missing", "tracks_missing", "noise_removal_missing"]
+)
+def test_the_speech_workers_reason_for_a_missing_model_is_passed_on(monkeypatch, missing):
+    worker = speech.SpeechWorker([Path("models")], allow_cuda=False)
+
+    async def refuse(*_args, **_kw):
+        raise WorkerError("model_missing", "It is not installed.", reason=missing)
+
+    monkeypatch.setattr(worker.client, "call", refuse)
+    with pytest.raises(speech.SpeechError) as info:
+        asyncio.run(worker.prepare())
+    error = info.value.engine_error()
+    assert (error.code, error.reason) == ("not_ready", missing)
+
+
+def test_a_book_and_a_search_without_the_casting_model_say_so(ctx):
+    params = {"chapters": [{"title": "One", "text": "“Hello,” said Ruth."}], "language": "en"}
+    start = {**params, "voice_id": "own", "voices": {"men": "m"}}
+    for asked in (book.book_start(ctx, start), book.book_cast(ctx, params)):
+        with pytest.raises(EngineError) as info:
+            asyncio.run(asked)
+        assert (info.value.code, info.value.reason) == ("not_ready", "cast_missing")
+
+
+def test_a_dub_without_the_translation_model_says_so(data, volume, monkeypatch):
+    monkeypatch.setattr(handlers, "_models_not_loading", lambda: None)
+    monkeypatch.setattr(handlers.importlib.util, "find_spec", lambda name: object())
+    with pytest.raises(EngineError) as info:
+        handlers._check_speech_ready(config.DataDir(data), translate=True)
+    assert (info.value.code, info.value.reason) == ("not_ready", "translation_missing")
+
+
 SERVE = """
 import asyncio, pathlib, sys
 from mimvox_engine import server
@@ -251,3 +301,46 @@ def test_a_started_engine_finds_the_models_of_its_runtime(tmp_path, data):
     hello = next((line["data"] for line in lines if line.get("event") == "ready"), None)
     assert hello is not None, engine.stderr.decode(errors="replace")
     assert {"cast", "translation", "music_removal"} <= set(hello["components"])
+
+
+def test_the_missing_model_is_named_in_the_users_language():
+    assert worker_sentence("whisper_missing").startswith("Speech recognition is missing.")
+
+
+@pytest.mark.parametrize("device", ["cpu", "cuda"])
+def test_a_reference_is_not_transcribed_by_a_whisper_that_would_be_downloaded(tmp_path, monkeypatch, device):
+    monkeypatch.setenv("MIMVOX_NO_DOWNLOADS", "1")
+
+    async def main():
+        client, params = _stub_worker(tmp_path, device)
+        (tmp_path / "no-whisper").mkdir()
+        client.argv += ["--whisper-dir", str(tmp_path / "no-whisper")]
+        sf.write(params["ref"], np.zeros(16000, dtype=np.float32), 16000)
+        try:
+            await client.call("inspect", {"ref": params["ref"], "detect": False}, timeout=60.0, retry=False)
+        finally:
+            await client.close()
+
+    with pytest.raises(WorkerError) as info:
+        asyncio.run(main())
+    assert (info.value.code, info.value.reason) == ("model_missing", "whisper_missing")
+
+
+@pytest.mark.parametrize(("value", "forbidden"), [(None, False), ("", False), ("0", False), ("1", True)])
+def test_downloads_are_forbidden_only_by_the_variable(monkeypatch, value, forbidden):
+    monkeypatch.delenv("MIMVOX_NO_DOWNLOADS", raising=False)
+    if value is not None:
+        monkeypatch.setenv("MIMVOX_NO_DOWNLOADS", value)
+    assert worker_kit.no_downloads() is forbidden
+
+
+def test_a_dub_without_whisper_is_refused_before_it_starts_where_nothing_may_be_downloaded(data, volume, monkeypatch):
+    monkeypatch.setattr(handlers, "_models_not_loading", lambda: None)
+    monkeypatch.setattr(handlers.importlib.util, "find_spec", lambda name: object())
+    handlers._check_speech_ready(config.DataDir(data), translate=False)
+    monkeypatch.setenv("MIMVOX_NO_DOWNLOADS", "1")
+    with pytest.raises(EngineError) as info:
+        handlers._check_speech_ready(config.DataDir(data), translate=False)
+    assert (info.value.code, info.value.reason) == ("not_ready", "whisper_missing")
+    put(volume, "whisper")
+    handlers._check_speech_ready(config.DataDir(data), translate=False)

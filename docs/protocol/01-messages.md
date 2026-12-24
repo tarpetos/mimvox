@@ -120,7 +120,10 @@ optional `detail` (on errors and on every `*.error` event), which the HTTP API a
 `message` and the other sentences for people (notes, recording tips, reasons, preset titles, setup's step labels) are
 in the language set with [`engine.language`](#enginelanguage), English until then; `detail`, codes and protocol words
 never change. A client that acts on the cause reads `reason`, never the words: `not_ready` with `loading` (a model is
-still loading) or `paused` (a voice trains), and `busy` from the one generation slot with `generation` (a generation
+still loading), `paused` (a voice trains), or `whisper_missing`, `translation_missing`, `cast_missing`,
+`normox_missing`, `noise_removal_missing`, `music_removal_missing` or `tracks_missing` (that model is not installed) or
+`gpu_unavailable` (the graphics card is missing or full, and `MIMVOX_GPU_ONLY=1`, which only the cloud worker sets,
+forbids the processor), and `busy` from the one generation slot with `generation` (a generation
 or Redub job), `book` (a book is being read), `cast` (the speakers of a book are being found), `design` (Design is
 making a voice) or `receiver` (this computer works for another one). `busy` also has `training` (a voice trains),
 `video` (another video is being made), `watermark` (another file is being checked) and `media` (recordings are already
@@ -130,7 +133,9 @@ without a `reason` is about the thing asked for, such as a book that is being re
 non-commercial use only), `personal_voice` (the voice is), `voice_origin_unknown` (nobody has said where the voice comes
 from; `detail` is its id), `personal_book` (the book was started in Personal mode) or `personal_file` (Mimvox made the
 file in Personal mode); in Personal mode it has `commercial_book`, or `needs_licence` (help from other computers, see
-[Receivers](11-receivers.md#commercial-mode)). Other errors have no `reason`.
+[Receivers](11-receivers.md#commercial-mode)). `bad_request` has `too_large` when a video with burned subtitles cannot
+fit into the `max_video_bytes` of `redub.dub`, and `chapter_done`, `other_format`, `personal_book` or `personal_file`,
+in both modes, from [`book.take`](07-books.md#booktake). Reasons that only one method gives are named with that method.
 
 Paths in requests are checked with the operating system before they are used. A file to read must be one the system
 opens as a file on a disk: not a folder, a device or a pipe (`not_found` with the method's own sentence when nothing is
@@ -204,6 +209,7 @@ which is HolosTTS). The mode lasts as long as the process and changes nothing in
 - What was made in Personal mode stays apart, in both modes it can be listed, played and deleted:
   - A book goes on (`book.resume`, `book.add`, `book.reread`, `book.start` with its `ref`) only in the mode it was started
     in, whatever the number of the licence: `personal_book`, or `commercial_book` in Personal mode. Nothing of it changes.
+    Only `book.take` works in both, for a book started in Commercial mode.
   - `audio.export`, `video.export` (its `path` and every part), `subtitles.export` with a `path` it reads the lines from,
     `redub.dub` and `redub.render` refuse a file Mimvox made without a licence: `personal_file`. The file's own tag tells
     it, else its result sidecar. Results from before there were tags have neither: in `<data>/outputs`, a name that

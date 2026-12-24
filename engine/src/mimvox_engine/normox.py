@@ -21,7 +21,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, NamedTuple
 
-from . import aio, config
+from . import aio, config, worker_kit
 from .i18n import t
 from .registry import Context, EngineError, method, system_error
 
@@ -280,6 +280,10 @@ async def prepare(ctx: Context, lang: str) -> None:
     """Has this version's models on disk, all of them, before ``lang`` is read. Callers at the same time share one
     download. When it fails, the models of an older version still work, and for some minutes nobody waits again."""
     if lang not in with_doubts():
+        return
+    if worker_kit.no_downloads():
+        if not await aio.run_io(_there, lang):
+            raise EngineError("not_ready", t("normox.missing"), f"no model for {lang!r}", "normox_missing")
         return
     if _fetching[0] is None:
         old = await aio.run_io(_outdated)
@@ -554,7 +558,8 @@ async def ask[T](ctx: Context, how: Callable[[str, str], T], params: dict[str, A
         raise EngineError("bad_request", "'text' and 'language' must be strings")
     lang = lang.lower()
     if not languages():
-        raise EngineError("not_ready", t("normox.not_installed"), "the package mimvox_normalizer is missing")
+        detail = "the package mimvox_normalizer is missing"
+        raise EngineError("not_ready", t("normox.not_installed"), detail, "normox_missing")
     if lang not in languages():
         raise EngineError("bad_request", t("normox.no_language"), f"Normox does not read {lang!r}")
     await prepare(ctx, lang)

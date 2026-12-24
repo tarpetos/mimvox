@@ -11,6 +11,7 @@ import json
 import logging
 import os
 import re
+import shutil
 import subprocess
 import threading
 import time
@@ -331,16 +332,21 @@ def _totals(book: dict[str, Any], state: dict[str, Any], of: list[int] | None = 
     chs = state.get("chapters") or []
     wanted = _wanted(book, state) if of is None else of
     total = sum(int(chapters[k].get("chars") or 0) for k in wanted) or 1
-    done_chars = 0
+    done_chars = taken_chars = 0
+    taken_audio = 0.0
     for i in wanted:
         c, cs = chapters[i], chs[i] if i < len(chs) else {}
         chars, part = int(c.get("chars") or 0), int(cs.get("chars_done") or 0)
         if spoken := int(cs.get("chars_spoken") or 0):  # written as words, the text is longer than it was
             part = round(chars * min(part / spoken, 1.0))
         done_chars += chars if cs.get("status") == "done" else part
+        if cs.get("taken"):
+            taken_chars += chars
+            taken_audio += float(cs.get("audio_s") or 0.0)
     audio, elapsed = (
         sum(float(chs[k].get(key) or 0.0) for k in wanted if k < len(chs)) for key in ("audio_s", "elapsed_s")
     )
+    made_chars, made_audio = done_chars - taken_chars, audio - taken_audio
     est_audio = audio * total / done_chars if done_chars > 0 and audio > 0 else None
     running, eta = state.get("status") == "running", None
     speeds = state.get("speeds") or {}
@@ -348,13 +354,13 @@ def _totals(book: dict[str, Any], state: dict[str, Any], of: list[int] | None = 
     if speed and est_audio:
         ready, convert = (speeds["ready_s"], speeds["convert_s"]) if running else (0.0, 0.0)
         eta = round(max(0.0, est_audio - audio - ready) / speed + convert, 1)
-    elif done_chars > 0 and elapsed > 0 and not running:
-        eta = round((total - done_chars) * elapsed / done_chars, 1)
+    elif made_chars > 0 and elapsed > 0 and not running:
+        eta = round((total - done_chars) * elapsed / made_chars, 1)
     return {
         "percent": round(100.0 * min(done_chars, total) / total, 2),
         "audio_s": round(audio, 2),
         "elapsed_s": round(elapsed, 1),
-        "rtf": round(elapsed / audio, 3) if audio > 0 else None,
+        "rtf": round(elapsed / made_audio, 3) if made_audio > 0.01 else None,
         "speed": round(speed, 2) if speed and running else None,
         "eta_s": eta,
         "est_audio_s": round(est_audio, 1) if est_audio else None,
@@ -424,7 +430,7 @@ def _chapter_rows(book: dict[str, Any], state: dict[str, Any]) -> list[dict[str,
                 "segments": int(cs.get("segments") or 0),
                 "audio_s": round(audio, 2),
                 "elapsed_s": round(el, 1),
-                "rtf": round(el / audio, 3) if audio > 0 else None,
+                "rtf": round(el / audio, 3) if audio > 0 and not cs.get("taken") else None,
                 "path": cs.get("path"),
                 "segments_path": cs.get("segments_path"),
             }
@@ -571,7 +577,7 @@ async def _check_search(data: config.DataDir, st: dict[str, Any], chapters: list
     if await aio.run_io(_cached_cast, data, texts, str(st.get("language")), str(st["cast"])) is not None:
         return False
     if not cast.installed(data.root):
-        raise EngineError("not_ready", t("cast.not_installed"))
+        raise EngineError("not_ready", t("cast.not_installed"), reason="cast_missing")
     if not tts.is_busy() and "loading" in tts.models_status().values():
         tts.check_models_settled()
     return True
@@ -813,9 +819,21 @@ def _add_chapters(
         _apply(book, overrides or {})
         have = {str(c.get("text") or "") for c in book["chapters"]}
         new = [c for c in chapters if c["text"] not in have]
-        if not new:
-            return 0
-        _leave_out(book, state, skip)
+        if new:
+            _leave_out(book, state, skip)
+            _append_chapters(data, bid, book, state, new, source)
+        return len(new)
+
+
+def _append_chapters(
+    data: config.DataDir,
+    bid: str,
+    book: dict[str, Any],
+    state: dict[str, Any],
+    new: list[dict[str, Any]],
+    source: _Source = _Source(),
+) -> None:
+    with _LOCK:
         _place_by_list(book, source)
         for i, c in enumerate(new, len(book["chapters"]) + 1):
             c["listed"] = c.get("number") or i
@@ -830,7 +848,6 @@ def _add_chapters(
         state["m4b"] = None
         _write_book(data, bid, book)
         _save_state(data, bid, state)
-        return len(new)
 
 
 def _folder_taken(data: config.DataDir, folder: Path) -> list[bool]:
@@ -902,7 +919,7 @@ async def _start_new(ctx: Context, data: config.DataDir, params: dict[str, Any],
     total = _total(params)
     title = re.sub(r"\s+", " ", str(params.get("title") or "")).strip() or "Book"
     if settings["cast"] and not cast.installed(data.root):
-        raise EngineError("not_ready", t("cast.not_installed"))
+        raise EngineError("not_ready", t("cast.not_installed"), reason="cast_missing")
     vs = await _voices(ctx, data, settings)
     v = vs["narrator"]
     if tts.is_busy():
@@ -959,7 +976,7 @@ async def book_cast(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     if found is not None:
         return {"key": key, "job": None, **_cast_summary(found)}
     if not cast.installed(data.root):
-        raise EngineError("not_ready", t("cast.not_installed"))
+        raise EngineError("not_ready", t("cast.not_installed"), reason="cast_missing")
     book = {"settings": {"language": lang, "cast": mode}}
     if again:
         todo = [tx for tx in texts if any(cast.has_speech(p) for p in cast.paragraphs(tx))]
@@ -1246,7 +1263,7 @@ def _start(ctx: Context, data: config.DataDir, bid: str, vs: dict[str, _Voice] |
 
 @contextlib.asynccontextmanager
 async def _alone(bid: str) -> AsyncIterator[None]:
-    """Loop thread: waits for a reread of the book, and keeps others and a reading out."""
+    """Loop thread: waits for a reread or a take of the book, and keeps others and a reading out."""
     while bid in _REREADING:  # noqa: ASYNC110
         await asyncio.sleep(0.02)
     _REREADING.add(bid)
@@ -1413,6 +1430,23 @@ def _files_of_others(state: dict[str, Any], k: int) -> set[str]:
     return {_same_name(Path(cs["path"]).name) for j, cs in enumerate(state["chapters"]) if j != k and cs.get("path")}
 
 
+def _forget_chapter(data: config.DataDir, bid: str, state: dict[str, Any], k: int) -> None:
+    cs = state["chapters"][k]
+    is_shared = bool(cs.get("path")) and _same_name(Path(cs["path"]).name) in _files_of_others(state, k)
+    old = [
+        None if is_shared else cs.get("path"),
+        _pcm_path(data, bid, k),
+        _segs_path(data, bid, k),
+        _timing_path(data, bid, k),
+        book_dir(data, bid) / "stats" / f"{k + 1:03d}.json",
+    ]
+    for path in filter(None, old):
+        with contextlib.suppress(OSError):
+            Path(path).unlink()
+    cs.clear()
+    cs.update(_new_chapter_state())
+
+
 def _reread(
     data: config.DataDir,
     bid: str,
@@ -1428,20 +1462,7 @@ def _reread(
         if _apply(book, overrides) | _fill_places(book, source) | _leave_out(book, state, rest):
             _write_book(data, bid, book)
         for k in chapters:
-            cs = state["chapters"][k]
-            is_shared = bool(cs.get("path")) and _same_name(Path(cs["path"]).name) in _files_of_others(state, k)
-            old = [
-                None if is_shared else cs.get("path"),
-                _pcm_path(data, bid, k),
-                _segs_path(data, bid, k),
-                _timing_path(data, bid, k),
-                book_dir(data, bid) / "stats" / f"{k + 1:03d}.json",
-            ]
-            for path in filter(None, old):
-                with contextlib.suppress(OSError):
-                    Path(path).unlink()
-            cs.clear()
-            cs.update(_new_chapter_state())
+            _forget_chapter(data, bid, state, k)
         if chapters and state.get("m4b"):
             with contextlib.suppress(OSError):
                 Path(state["m4b"]).unlink()
@@ -1453,6 +1474,93 @@ def _reread(
             state["error"] = None
         state["current"] = todo[0] if todo else 0
         _save_state(data, bid, state)
+
+
+@method("book.take")
+async def book_take(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
+    """``{"id", "chapter": {"title","text","number"?}, "path"}`` -> as ``book.get``: a copy of ``path``, made
+    under a licence elsewhere, becomes that chapter, found by its text and added when the book lacks it."""
+    data = config.data_dir(ctx)
+    bid = str(params.get("id") or "")
+    src = config.input_file(params.get("path"), "path", t("book.chapter_audio_gone"), "bad_request")
+    [chapter] = _clean_chapters([params.get("chapter")])
+    if bid in _RUNNING or bid in _REREADING:
+        raise EngineError("busy", t("book.reading_pause_first"))
+    _REREADING.add(bid)
+    try:
+        book, state = await aio.run_io(_take, data, bid, chapter, src)
+    finally:
+        _REREADING.discard(bid)
+    return {**summary(data, book, state), "settings": book.get("settings"), "chapter_list": _chapter_rows(book, state)}
+
+
+def _take(data: config.DataDir, bid: str, chapter: dict[str, Any], src: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+    book, _ = _load(data, bid)
+    # Whatever the mode is now: the file was paid for and is not made here.
+    if not licence.numbers(book.get("licence")):
+        raise EngineError("bad_request", t("licence.book_personal"), reason="personal_book")
+    ext, fmt = src.suffix.lower(), book["settings"].get("output_format") or "wav"
+    if ext != f".{media._EXPORT[fmt]['ext']}":
+        raise EngineError("bad_request", f"the chapters of this book are {fmt} files", str(src), reason="other_format")
+    duration_s = media.probe(src)["duration_s"]
+    if duration_s <= 0:
+        raise EngineError("bad_request", t("media.unreadable_media"))
+    made_under = au.tag_licences(media.own_tag(src))
+    if not made_under:
+        raise EngineError("bad_request", t("licence.file_personal"), str(src), reason="personal_file")
+    with src.open("rb") as fh:
+        digest = hashlib.file_digest(fh, "sha256").hexdigest()
+
+    with _LOCK:
+        book, state = _load(data, bid)
+        same = [k for k, c in enumerate(book["chapters"]) if str(c.get("text") or "") == chapter["text"]]
+        if any(state["chapters"][k].get("taken") == digest for k in same):
+            return book, state
+        if not same:
+            same = [len(book["chapters"])]
+            _append_chapters(data, bid, book, state, [chapter])
+        k = next((k for k in same if state["chapters"][k].get("status") != "done"), None)
+        if k is None:
+            raise EngineError("bad_request", t("book.chapter_done"), reason="chapter_done")
+        stem = _free_name(book["chapters"][k]["file"], {Path(name).stem for name in _files_of_others(state, k)})
+        dest = Path(book["folder"]) / f"{stem}{ext}"
+
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    part = dest.with_name(dest.name + ".part")
+    try:
+        shutil.copyfile(src, part)
+        with part.open("rb+") as fh:
+            os.fsync(fh.fileno())
+        part.replace(dest)
+    finally:
+        part.unlink(missing_ok=True)
+
+    with _LOCK:
+        try:
+            book, state = _load(data, bid)
+        except EngineError:
+            dest.unlink(missing_ok=True)
+            raise
+        _forget_chapter(data, bid, state, k)
+        state["chapters"][k].update(
+            {
+                "status": "done",
+                "path": str(dest),
+                "duration_s": duration_s,
+                "audio_s": duration_s,
+                "licence": licence.read_label(made_under),
+                "taken": digest,
+            }
+        )
+        left = _to_read(book, state)
+        state["current"] = left[0] if left else 0
+        (state["error"], state["m4b"]) = (None, None)
+        # book.resume then has only the M4B to make.
+        state["status"] = "paused" if left or book["settings"].get("m4b") else "done"
+        _save_state(data, bid, state)
+    if state["status"] == "done":
+        _drop_work(data, bid, book, state)
+    return book, state
 
 
 @method("book.play")
@@ -2624,6 +2732,7 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
                             "elapsed_s": round(el, 1),
                             "rtf": round(el / audio, 3) if audio else None,
                             "level": cs.get("level"),
+                            "chapters_left": len(_to_read(book, state)),
                             **_totals(book, state),
                             "reading": _of_reading(book, state, k),
                         },

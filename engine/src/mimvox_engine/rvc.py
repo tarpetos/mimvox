@@ -11,7 +11,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-from . import aio, components, config, gpu_fallback
+from . import aio, components, config, gpu_fallback, worker_kit
 from .workerproc import WorkerCancelled, WorkerClient, WorkerDied, WorkerError, child_env, for_want_of_memory, isolated
 
 log = logging.getLogger("mimvox.rvc")
@@ -259,6 +259,15 @@ async def forget_received() -> None:
 async def check_device(runtime: dict[str, Any]) -> None:
     """The probe before a training, which runs on the GPU only when it passed; the worker started for it stops."""
     worker = get(runtime)
+    if worker is not None and worker_kit.gpu_only():
+        try:
+            # Applio's own choice, which its training makes in the same way: "cpu" when torch sees no card.
+            res = await worker.client.call("probe", timeout=PROBE_TIMEOUT_S, gives_way=False)
+        finally:
+            await worker.client.stop()
+        if str(res.get("device")) == "cpu":
+            gpu_fallback.refuse_processor()
+        return
     if worker is not None and gpu_fallback.on_xpu(PART) and not worker.checked:
         await worker.check_device(gives_way=False)
         await worker.client.stop()

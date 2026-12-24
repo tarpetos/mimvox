@@ -66,6 +66,7 @@ class CardBackend(TtsBackend):
     async def _to_processor(self, client: WorkerClient) -> None:
         """Two requests at once may both find no room; the second one joins the first on the processor."""
         await client.stop()
+        gpu_fallback.refuse_processor()
         free, _ = await aio.run_io(_card_memory)
         if self._client is client:
             self._client, self._cpu = None, True

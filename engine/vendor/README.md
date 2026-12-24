@@ -22,6 +22,8 @@ Our changes to it:
 - **The App Store sandbox.** With `APP_SANDBOX_CONTAINER_ID` set, `rvc/train/train.py` loads its data without worker
   processes, whose shared memory the sandbox refuses, and `rvc/lib/tools/inspect_checkpoint.py` and
   `rvc/train/process/model_information.py` load weights only, never a pickle that may run code.
+- **The validation set beside the code.** `get_reference_dir` in `rvc/lib/user_config.py`, used by `rvc/train/train.py`,
+  finds `logs/reference` in the checkout when `APPLIO_LOGS_DIR` names another logs folder that lacks it.
 
 To take a newer commit, copy the same files from it, make these changes again, and set `APPLIO_COMMIT` in
 `tools/setup/setup.py`.

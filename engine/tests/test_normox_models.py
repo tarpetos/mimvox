@@ -217,6 +217,28 @@ def test_a_job_keeps_the_models_it_began_with(hub, ctx):
     assert asyncio.run(says(ctx)) == "new"
 
 
+@pytest.mark.parametrize("folder", [False, True])
+def test_where_downloads_are_forbidden_a_missing_model_is_an_error_and_nothing_is_written(
+    hub, ctx, monkeypatch, folder
+):
+    monkeypatch.setenv("MIMVOX_NO_DOWNLOADS", "1")
+    if folder:
+        older(["en"])
+    with pytest.raises(EngineError) as failed:
+        asyncio.run(says(ctx))
+    assert (failed.value.code, failed.value.reason) == ("not_ready", "normox_missing")
+    assert not hub.asked and not ctx.events
+    assert normox._models[0].exists() is folder
+
+
+def test_where_downloads_are_forbidden_the_models_that_are_there_read(hub, ctx, monkeypatch):
+    monkeypatch.setenv("MIMVOX_NO_DOWNLOADS", "1")
+    older(["uk"])
+    asyncio.run(normox.update(ctx))
+    assert asyncio.run(says(ctx)) == "old"
+    assert not hub.asked and not ctx.events
+
+
 def test_a_language_without_a_model_waits_for_nothing(hub, ctx):
     asyncio.run(normox.prepare(ctx, "zh"))
     assert not hub.asked

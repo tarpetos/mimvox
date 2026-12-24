@@ -15,6 +15,7 @@
   "book.cancelled": "the book was cancelled",
   "book.chapter_audio_gone": "The audio of this chapter is not there any more.",
   "book.chapter_file_gone": "The audio of “{title}” is not there any more. Read that chapter again.",
+  "book.chapter_done": "This chapter is already read, from another file.",
   "book.chapter_not_finished": "This chapter is not finished yet.",
   "book.chapters_already_in": "These chapters are in the book already.",
   "book.failed_error": "The book stopped because of an error.",
@@ -369,6 +370,7 @@
   "watermark.failed": "The generated speech could not be marked as made by AI, so it was not kept. Try again.",
   "watermark.not_checked": "The file could not be checked because of an error.",
   "worker.description_unclear": "The voice model does not understand this description. Describe the voice in other words.",
+  "worker.gpu_unavailable": "The graphics card is not available for this work.",
   "worker.label.holos": "Ukrainian speech (HolosTTS)",
   "worker.label.rvc": "Voice matching (RVC)",
   "worker.label.separate_vocals": "Music removal",
@@ -390,5 +392,6 @@
   "normox.no_language": "Normox does not read this language yet.",
   "normox.not_installed": "Normox is not installed yet. Run the setup update.",
   "normox.failed": "Normox could not change this text.",
-  "normox.offline": "Normox could not be downloaded. Check the internet connection and try again."
+  "normox.offline": "Normox could not be downloaded. Check the internet connection and try again.",
+  "normox.missing": "The models of Normox are not installed here."
 }

@@ -15,6 +15,7 @@
   "book.cancelled": "किताब रद्द कर दी गई",
   "book.chapter_audio_gone": "इस अध्याय का ऑडियो अब मौजूद नहीं है।",
   "book.chapter_file_gone": "“{title}” का ऑडियो अब मौजूद नहीं है। वह अध्याय फिर से पढ़वाएँ।",
+  "book.chapter_done": "यह अध्याय पहले ही किसी दूसरी फ़ाइल में पढ़ा जा चुका है।",
   "book.chapter_not_finished": "यह अध्याय अभी पूरा नहीं हुआ है।",
   "book.chapters_already_in": "ये अध्याय पहले से किताब में हैं।",
   "book.failed_error": "एक गड़बड़ी के कारण किताब रुक गई।",
@@ -369,6 +370,7 @@
   "watermark.failed": "बनाई गई आवाज़ पर AI से बनी होने का निशान नहीं लगाया जा सका, इसलिए उसे रखा नहीं गया। फिर से कोशिश करें।",
   "watermark.not_checked": "एक त्रुटि के कारण फ़ाइल की जाँच नहीं हो सकी।",
   "worker.description_unclear": "वॉइस मॉडल यह विवरण नहीं समझता। आवाज़ को दूसरे शब्दों में बताएँ।",
+  "worker.gpu_unavailable": "इस काम के लिए ग्राफ़िक्स कार्ड उपलब्ध नहीं है।",
   "worker.label.holos": "यूक्रेनी स्पीच (HolosTTS)",
   "worker.label.rvc": "आवाज़ मिलान (RVC)",
   "worker.label.separate_vocals": "म्यूज़िक हटाना",
@@ -390,5 +392,6 @@
   "normox.no_language": "Normox अभी यह भाषा नहीं पढ़ता।",
   "normox.not_installed": "Normox अभी इंस्टॉल नहीं है। सेटअप अपडेट चलाएँ।",
   "normox.failed": "Normox इस टेक्स्ट को बदल नहीं सका।",
-  "normox.offline": "Normox डाउनलोड नहीं हो सका। इंटरनेट कनेक्शन जाँचें और फिर से कोशिश करें।"
+  "normox.offline": "Normox डाउनलोड नहीं हो सका। इंटरनेट कनेक्शन जाँचें और फिर से कोशिश करें।",
+  "normox.missing": "Normox के मॉडल यहाँ इंस्टॉल नहीं हैं।"
 }

@@ -15,6 +15,7 @@
   "book.cancelled": "kitap iptal edildi",
   "book.chapter_audio_gone": "Bu bölümün ses dosyası artık yok.",
   "book.chapter_file_gone": "“{title}” bölümünün ses dosyası artık yok. O bölümü yeniden okutun.",
+  "book.chapter_done": "Bu bölüm başka bir dosyada zaten okundu.",
   "book.chapter_not_finished": "Bu bölüm henüz bitmedi.",
   "book.chapters_already_in": "Bu bölümler zaten kitapta var.",
   "book.failed_error": "Kitap bir hata nedeniyle durdu.",
@@ -369,6 +370,7 @@
   "watermark.failed": "Oluşturulan konuşma yapay zekâ ile yapıldı diye işaretlenemedi, bu yüzden saklanmadı. Yeniden deneyin.",
   "watermark.not_checked": "Dosya bir hata nedeniyle denetlenemedi.",
   "worker.description_unclear": "Ses modeli bu açıklamayı anlamıyor. Sesi başka kelimelerle tarif edin.",
+  "worker.gpu_unavailable": "Ekran kartı bu iş için kullanılamıyor.",
   "worker.label.holos": "Ukraynaca konuşma (HolosTTS)",
   "worker.label.rvc": "Ses benzerliği (RVC)",
   "worker.label.separate_vocals": "Müzik kaldırma",
@@ -390,5 +392,6 @@
   "normox.no_language": "Normox bu dili henüz okumuyor.",
   "normox.not_installed": "Normox henüz kurulu değil. Kurulum güncellemesini çalıştırın.",
   "normox.failed": "Normox bu metni değiştiremedi.",
-  "normox.offline": "Normox indirilemedi. İnternet bağlantısını kontrol edip yeniden deneyin."
+  "normox.offline": "Normox indirilemedi. İnternet bağlantısını kontrol edip yeniden deneyin.",
+  "normox.missing": "Normox'un modelleri burada yüklü değil."
 }
