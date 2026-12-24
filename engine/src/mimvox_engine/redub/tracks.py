@@ -26,7 +26,7 @@ from .. import audio_util as au
 from ..i18n import t
 from ..registry import Context, EngineError, method
 from . import render, transcribe, video
-from .handlers import _path, _reg_job, _voice, ranges
+from .handlers import _check_card, _path, _reg_job, _voice, ranges
 
 log = logging.getLogger("mimvox.redub.tracks")
 
@@ -464,6 +464,7 @@ async def redub_tracks_voice(ctx: Context, params: dict[str, Any]) -> dict[str, 
     clips = await aio.run_io(_clips, folder, info, {"tracks": [{"clips": params.get("clips")}]})
     tags = [info["tags"][c.file.name] for c in clips]
     licence.check_tags(tags)
+    _check_card()
     voice = await _voice(ctx, data, params)
     clip = await voice.converter(data)
     start = min(c.start for c in clips)

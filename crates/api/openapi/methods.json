@@ -6255,7 +6255,7 @@
     {
       "name": "redub.tracks_voice",
       "summary": "Give a track or a part of it another voice",
-      "description": "Makes the clips of one track, or of a part of it, anew in one of the saved voices, with the same words, intonation and timing, as redub.render does in mode convert. The project gets one new file, from the first start_s to the end of the last clip, to be put on the track in place of those clips; nothing is added to the results. Ends with redub.done (mode tracks_voice, the file in added) or redub.error (bad_request when the clips are silent or shorter than 0.2 s). Errors at start: bad_request (reason commercial in Commercial mode), not_found (reason tracks_gone when the project was removed), not_ready, busy.",
+      "description": "Makes the clips of one track, or of a part of it, anew in one of the saved voices, with the same words, intonation and timing, as redub.render does in mode convert. The project gets one new file, from the first start_s to the end of the last clip, to be put on the track in place of those clips; nothing is added to the results. Ends with redub.done (mode tracks_voice, the file in added) or redub.error (bad_request when the clips are silent or shorter than 0.2 s). Errors at start: bad_request (reason commercial in Commercial mode), not_found (reason tracks_gone when the project was removed), not_ready (reason paused while a voice trains), busy.",
       "job": true,
       "events": [
         "redub.progress",

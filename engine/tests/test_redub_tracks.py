@@ -469,7 +469,7 @@ def test_commercial_mode_refuses_a_personal_voice_and_a_personal_source(split, c
     ("trained", "status", "answer"),
     [
         (True, "missing", ("not_ready", "loading")),
-        (True, "paused", ("not_ready", "loading")),
+        (True, "paused", ("not_ready", "paused")),
         (False, "ready", ("bad_request", "not_trained")),
     ],
 )

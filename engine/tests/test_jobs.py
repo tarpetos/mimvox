@@ -1470,6 +1470,14 @@ def edits(root, reloading, monkeypatch):
     return ask
 
 
+async def change_a_track(srv, params):
+    project = config.data_dir(srv).tracks / ("0" * 12)
+    project.mkdir(parents=True)
+    tracks._write_info(project, {"duration_s": 1.0, "has_video": False, "tags": {"speaker-1.flac": None}})
+    clips = [{"file": "speaker-1.flac", "start_s": 0.0, "offset_s": 0.0, "length_s": 1.0}]
+    return await tracks.redub_tracks_voice(srv, {**params, "project": project.name, "clips": clips})
+
+
 EDITS = pytest.mark.parametrize(
     ("method", "more", "trained"),
     [
@@ -1483,6 +1491,8 @@ EDITS = pytest.mark.parametrize(
         (redub.redub_render, {"mode": "convert"}, True),
         (redub.redub_render, {"mode": "convert"}, False),
         (tracks.redub_tracks, {}, False),
+        (change_a_track, {}, True),
+        (change_a_track, {}, False),
     ],
     ids=[
         "transcribe",
@@ -1495,6 +1505,8 @@ EDITS = pytest.mark.parametrize(
         "convert",
         "convert untrained",
         "tracks",
+        "voice of a track",
+        "voice of a track untrained",
     ],
 )
 
@@ -1526,8 +1538,9 @@ def test_every_redub_job_says_that_a_voice_trains(reloading, trainable, edits, m
         (redub.redub_dub, {"target_language": "en"}, False),
         (redub.redub_render, {"mode": "respeak", "segments": SEGMENTS}, False),
         (redub.redub_render, {"mode": "convert"}, True),
+        (change_a_track, {}, True),
     ],
-    ids=["transcribe", "dub", "respeak", "convert"],
+    ids=["transcribe", "dub", "respeak", "convert", "voice of a track"],
 )
 def test_redub_says_that_the_models_load(reloading, edits, method, more, trained):
     async def run():
