@@ -1255,7 +1255,7 @@ async def book_delete(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
 
 
 def _forget(data: config.DataDir, bid: str) -> None:
-    with contextlib.suppress(EngineError):
+    with contextlib.suppress(Exception):  # a damaged book can be forgotten too
         _drop_m4b_parts(_load(data, bid)[0])
     pathcheck.remove_tree(book_dir(data, bid), ignore_errors=True)
 
@@ -1709,11 +1709,23 @@ def _chapters_licences(state: dict[str, Any]) -> tuple[int, ...]:
 class _Stop(threading.Event):
     """Ends the ffmpeg of an M4B at once: while it writes the end of the file it reports no progress."""
 
-    proc: subprocess.Popen[bytes] | None = None
+    def __init__(self) -> None:
+        super().__init__()
+        self.proc: subprocess.Popen[bytes] | None = None
+        self._placing = threading.Lock()
 
     def set(self) -> None:
-        super().set()
+        with self._placing:
+            super().set()
         self.end()
+
+    def place(self, part: Path, dest: Path) -> bool:
+        """Puts a finished file in place unless the run was stopped; a stop waits for a rename that has begun."""
+        with self._placing:
+            if self.is_set():
+                return False
+            part.replace(dest)
+            return True
 
     def watch(self, proc: subprocess.Popen[bytes]) -> None:
         self.proc = proc
@@ -1753,7 +1765,8 @@ def _make_m4b(
     on_progress: Any = None,
     stop: _Stop | None = None,
 ) -> Path | None:
-    if stop and stop.is_set():
+    stop = stop or _Stop()
+    if stop.is_set():
         return None
     _drop_m4b_parts(book)
     exe = media.ffmpeg_path()
@@ -1835,16 +1848,18 @@ def _make_m4b(
         lst.write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
         meta.write_text("\n".join([*head, *lines]) + "\n", encoding="utf-8", newline="\n")
         code, err = _ffmpeg_with_progress(cmd, at_ms / 1000.0, on_progress, stop)
-        if stop and stop.is_set():
+        if stop.is_set():
             return None
         if code != 0 or not part.is_file():
             log.warning("book %s: the M4B failed: %s", bid, media._tail(err))
             return None
-        part.replace(dest)
+        if not stop.place(part, dest):
+            return None
     finally:
         for p in (lst, meta, part):
             with contextlib.suppress(OSError):
                 p.unlink()
+    _drop_m4b_parts(book)  # one that a stray ffmpeg held at the start: a finished book makes no other M4B
     state["m4b"] = str(dest)
     _save_state(data, bid, state)
     return dest

@@ -1753,8 +1753,8 @@ def test_a_stopped_m4b_has_ended_before_the_job_and_the_next_run_is_whole(data, 
     assert ctx.events[-1][0] == "book.done" and ctx.events[-1][1]["m4b"] and ffmpeg[0].part != ffmpeg[1].part
 
 
-@pytest.mark.parametrize("is_held", [True] if os.name == "nt" else [False, True])
-def test_an_ffmpeg_of_a_killed_engine_writes_a_file_no_later_run_uses(data, monkeypatch, ffmpeg, is_held):
+@pytest.mark.parametrize("held_for", ["ever", "a while"] if os.name == "nt" else ["", "ever", "a while"])
+def test_an_ffmpeg_of_a_killed_engine_writes_a_file_no_later_run_uses(data, monkeypatch, ffmpeg, held_for):
     bid, folder, wait = lacks_m4b(data)
     wait.touch()
     unlink = Path.unlink
@@ -1767,7 +1767,7 @@ def test_an_ffmpeg_of_a_killed_engine_writes_a_file_no_later_run_uses(data, monk
         stray = ffmpeg[0].part
 
         def held(path, **kwargs):
-            if path == stray and is_held:  # Windows keeps a file that is written
+            if path == stray and is_held[0]:  # Windows keeps a file that is written
                 raise PermissionError(13, "in use", str(path))
             unlink(path, **kwargs)
 
@@ -1776,18 +1776,21 @@ def test_an_ffmpeg_of_a_killed_engine_writes_a_file_no_later_run_uses(data, monk
         ctx = JobCtx(data.root)
         await book.book_resume(ctx, {"id": bid})
         await until(writes(ffmpeg, 1))
-        assert ffmpeg[0].poll() is None and ffmpeg[1].part != stray and stray.exists() is is_held
+        assert ffmpeg[0].poll() is None and ffmpeg[1].part != stray and stray.exists() is is_held[0]
+        if held_for == "a while":
+            ffmpeg[0].kill()
+            is_held[0] = False
         wait.unlink()
         await ctx.jobs[0]
         await asyncio.to_thread(ffmpeg[0].wait, 10)
         assert (folder / MADE[1]).read_bytes() == b"begun and done"
-        assert files(folder) == sorted([*MADE, *([stray.name] if is_held else [])])
+        assert files(folder) == sorted([*MADE, *([stray.name] if is_held[0] else [])])
         monkeypatch.setattr(Path, "unlink", unlink)
 
     def start(cmd):
         return book.subprocess.Popen([str(c) for c in cmd])
 
-    real = book._ffmpeg_with_progress
+    real, is_held = book._ffmpeg_with_progress, [bool(held_for)]
     asyncio.run(main())
     b, st = book._load(data, bid)
     assert book._make_m4b(data, bid, b, st) and files(folder) == MADE
@@ -1801,6 +1804,49 @@ def test_an_m4b_stopped_before_its_thread_began_touches_nothing(data, ffmpeg):
     stop.set()
     assert book._make_m4b(data, bid, *book._load(data, bid), None, stop) is None
     assert other.exists() and ffmpeg == []
+
+
+def test_a_stop_after_the_last_look_puts_no_m4b_in_place(data, monkeypatch, ffmpeg):
+    bid, folder, _ = lacks_m4b(data)
+    stop, is_file = book._Stop(), Path.is_file
+
+    def stopped_after(path):
+        found = is_file(path)
+        if path.suffix == ".part":
+            stop.set()
+        return found
+
+    monkeypatch.setattr(Path, "is_file", stopped_after)
+    b, st = book._load(data, bid)
+    assert book._make_m4b(data, bid, b, st, None, stop) is None
+    assert stop.is_set() and files(folder) == MADE[:1] and st["m4b"] is None
+
+
+def test_a_stop_waits_for_the_rename_that_has_begun(tmp_path, monkeypatch):
+    stop, replace, seen = book._Stop(), Path.replace, []
+    part, dest = tmp_path / "a.part", tmp_path / "a.m4b"
+    part.write_bytes(b"x")
+    stopping = threading.Thread(target=stop.set)
+
+    def slow(path, target):
+        stopping.start()
+        stopping.join(0.2)
+        seen.append(stop.is_set())
+        return replace(path, target)
+
+    monkeypatch.setattr(Path, "replace", slow)
+    assert stop.place(part, dest) and dest.exists()
+    stopping.join(5)
+    assert seen == [False] and stop.is_set()
+
+
+@pytest.mark.parametrize("name", ["book.json", "state.json"])
+@pytest.mark.parametrize("damaged", ["{", "[]", '{"chapters": 5}', '{"chapters": [1], "folder": 5, "title": []}'])
+def test_a_damaged_book_can_be_forgotten(data, name, damaged):
+    bid, folder, _ = lacks_m4b(data)
+    (book.book_dir(data, bid) / name).write_text(damaged, encoding="utf-8")
+    asyncio.run(book.book_delete(Ctx(data.root), {"id": bid}))
+    assert not book.book_dir(data, bid).exists() and files(folder) == MADE[:1]
 
 
 @pytest.mark.parametrize("call", ["book_cancel", "book_delete"])
