@@ -2,7 +2,7 @@ use super::widgets::*;
 use super::{FilesStage, Level, RecordState};
 use crate::i18n::{t, tf, tn};
 use crate::state::AppState;
-use crate::ui::components::{icon_el, icons};
+use crate::ui::components::{icon_el, icons, radio_row};
 use crate::ui::shell;
 use crate::ui::theme::{radius, ty};
 use crate::ui::voices::kit;
@@ -129,39 +129,6 @@ pub fn card(r: &RecordState, p: Pal) -> El {
     c
 }
 
-fn choice(p: Pal, key: &str, on: bool, title: String, sub: String, pick: fn(&mut AppState)) -> El {
-    let ring = el()
-        .size(18.0, 18.0)
-        .radius(9.0)
-        .center()
-        .border(1.5, if on { p.accent } else { p.text_faint })
-        .children(on.then(|| el().size(9.0, 9.0).radius(4.5).fill(p.accent)));
-    row()
-        .key(key.to_owned())
-        .role("radio")
-        .label(title.clone())
-        .checked(on)
-        .w_full()
-        .gap(12.0)
-        .px(14.0)
-        .py(11.0)
-        .radius(radius::CONTROL)
-        .fill(if on { p.accent.alpha(0.10) } else { Color::TRANSPARENT })
-        .border(1.0, if on { p.accent.alpha(0.45) } else { p.well_rim })
-        .hover(p.glass_hover)
-        .focusable(true)
-        .on_press(pick)
-        .child(ring)
-        .child(
-            col()
-                .grow(1.0)
-                .min_w(0.0)
-                .gap(2.0)
-                .child(txt(title, 14.5, 600.0, p.text).a11y_hidden())
-                .child(txt(sub, 12.5, 400.0, p.text_dim).wrap().a11y_hidden()),
-        )
-}
-
 pub fn overlay(s: &AppState, p: &Pal) -> Option<El> {
     let FilesStage::Asking { paths } = &s.record.files.stage else { return None };
     let p = *p;
@@ -184,13 +151,13 @@ pub fn overlay(s: &AppState, p: &Pal) -> Option<El> {
         .shadow(18.0, 50.0, p.shadow)
         .child(text(t("record.files_whose")).font(ty::TITLE).color(p.text))
         .child(txt(listed, 12.5, 400.0, p.text_dim).wrap())
-        .child(choice(
+        .child(radio_row(
             p,
             "files-new",
             !into,
             t("record.a_new_voice"),
-            t("record.files_new_voice_body"),
-            |s: &mut AppState| s.record.files.into_current = false,
+            Some((t("record.files_new_voice_body"), p.text_dim)),
+            Some(|s: &mut AppState| s.record.files.into_current = false),
         ));
     if !into {
         card = card.child(row().w_full().gap(10.0).center_y().pl(44.0).child(kit::submit_field(
@@ -202,13 +169,13 @@ pub fn overlay(s: &AppState, p: &Pal) -> Option<El> {
         )));
     }
     if let Some(v) = active {
-        card = card.child(choice(
+        card = card.child(radio_row(
             p,
             "files-current",
             into,
             tf("record.files_more_of", &[("voice", &v.name)]),
-            t("record.files_more_of_body"),
-            |s: &mut AppState| s.record.files.into_current = true,
+            Some((t("record.files_more_of_body"), p.text_dim)),
+            Some(|s: &mut AppState| s.record.files.into_current = true),
         ));
     }
     let go = if into { t("record.files_add_to_voice") } else { t("record.files_create_voice") };

@@ -616,6 +616,44 @@ pub fn dropdown_chip(
     if enabled { b.hover(p.glass_hover).focusable(true).on_press(on_press) } else { b.opacity(0.5) }
 }
 
+/// One of several choices; without `pick` it cannot be chosen.
+pub fn radio_row(
+    p: Palette,
+    key: &str,
+    on: bool,
+    title: String,
+    subs: impl IntoIterator<Item = (String, Color)>,
+    pick: Option<impl Fn(&mut AppState) + 'static>,
+) -> El {
+    let ring = el()
+        .size(18.0, 18.0)
+        .radius(9.0)
+        .center()
+        .border(1.5, if on { p.accent } else { p.text_faint })
+        .children(on.then(|| el().size(9.0, 9.0).radius(4.5).fill(p.accent)));
+    let name = text(title.clone()).font(TextStyle::new(14.5, 600.0)).color(p.text).wrap().a11y_hidden();
+    let sub = |(sub, ink)| text(sub).font(TextStyle::new(12.5, 400.0)).color(ink).wrap().a11y_hidden();
+    let item = row()
+        .key(key.to_owned())
+        .role("radio")
+        .label(title)
+        .checked(on)
+        .w_full()
+        .gap(12.0)
+        .px(14.0)
+        .py(11.0)
+        .radius(radius::CONTROL)
+        .fill(if on { p.accent.alpha(0.10) } else { Color::TRANSPARENT })
+        .border(1.0, if on { p.accent.alpha(0.45) } else { p.well_rim })
+        .focusable(true)
+        .child(ring.opacity(if pick.is_some() { 1.0 } else { 0.5 }))
+        .child(col().grow(1.0).min_w(0.0).gap(2.0).child(name).children(subs.into_iter().map(sub)));
+    match pick {
+        Some(pick) => item.hover(p.glass_hover).on_press(pick),
+        None => item.aria_disabled(true),
+    }
+}
+
 pub struct Slider {
     key: String,
     label: String,
