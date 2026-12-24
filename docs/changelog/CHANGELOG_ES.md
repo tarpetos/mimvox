@@ -187,6 +187,9 @@
   preparación; no lee antes el capítulo.
 * **Los nombres de voz largos se ven enteros:** en la pregunta de quién es la voz de los archivos, un nombre de voz
   largo quedaba cortado. Ahora sigue en la línea siguiente.
+* **Un M4B interrumpido ya no estropea el siguiente:** si cerrabas Mimvox o pulsabas **Cancelar** mientras se creaba el
+  M4B de un libro, al crearlo de nuevo podía salir un archivo dañado que se daba por listo, o ninguno. Ahora cada
+  intento escribe su propio archivo, y Mimvox solo dice que falta ffmpeg con AAC cuando falta de verdad.
 
 ## 0.13.3
 

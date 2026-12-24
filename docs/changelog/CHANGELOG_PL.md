@@ -184,6 +184,9 @@
   przygotowania; nie czyta najpierw rozdziału.
 * **Długie nazwy głosów widać w całości:** w pytaniu, czyj głos jest w plikach, długa nazwa głosu była ucięta. Teraz
   przechodzi do następnego wiersza.
+* **Przerwane M4B nie psuje następnego:** jeśli podczas tworzenia M4B książki zamknięto Mimvox lub naciśnięto
+  **Anuluj**, ponowne tworzenie mogło dać uszkodzony plik oznaczony jako gotowy albo żaden. Teraz każda próba zapisuje
+  własny plik, a Mimvox pisze o braku ffmpeg z AAC tylko wtedy, gdy naprawdę go brakuje.
 
 ## 0.13.3
 

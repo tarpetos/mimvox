@@ -192,6 +192,9 @@
   selesai; babnya tidak dibacakan dulu.
 * **Nama suara yang panjang tampil utuh:** dalam pertanyaan suara siapa di file Anda, nama suara yang panjang terpotong.
   Kini nama itu berlanjut di baris berikutnya.
+* **M4B yang terhenti tidak merusak yang berikutnya:** jika Mimvox ditutup atau **Batal** ditekan saat M4B sebuah buku
+  dibuat, membuatnya lagi bisa menghasilkan file rusak yang disebut siap, atau tidak ada file sama sekali. Kini setiap
+  percobaan menulis filenya sendiri, dan Mimvox mengatakan ffmpeg dengan AAC tidak ada hanya jika memang tidak ada.
 
 ## 0.13.3
 

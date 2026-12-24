@@ -170,6 +170,9 @@
   read it first.
 * **Long voice names are shown whole:** in the question whose voice is in your files, a long voice name was cut off. It
   now goes on in the next line.
+* **A stopped M4B does not spoil the next one:** when Mimvox was closed or **Cancel** was pressed while it made the M4B
+  of a book, making it again could give a broken file that was called ready, or none at all. Each try now writes a file
+  of its own, and Mimvox says that ffmpeg with AAC is missing only when it is.
 
 ## 0.13.3
 

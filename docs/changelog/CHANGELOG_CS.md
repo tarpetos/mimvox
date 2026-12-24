@@ -168,6 +168,9 @@
   vracela k novému přečtení, mohlo jedno zrušit druhé. Mimvox teď počká, až se kapitola vrátí; předtím ji nečte.
 * **Dlouhé názvy hlasů jsou vidět celé:** v otázce, čí hlas je v souborech, byl dlouhý název hlasu uříznutý. Teď
   pokračuje na dalším řádku.
+* **Zastavené M4B nepokazí to další:** když jste Mimvox zavřeli nebo stiskli **Zrušit**, zatímco se vytvářelo M4B knihy,
+  mohl při dalším pokusu vzniknout poškozený soubor označený jako hotový, nebo žádný. Každý pokus teď zapisuje do
+  vlastního souboru a Mimvox píše, že chybí ffmpeg s AAC, jen když opravdu chybí.
 
 ## 0.13.3
 

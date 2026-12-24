@@ -201,6 +201,10 @@
   jetzt nur, bis diese Vorbereitung fertig ist; das Kapitel wird nicht erst gelesen.
 * **Lange Stimmnamen sind ganz zu sehen:** In der Frage, wessen Stimme in den Dateien ist, war ein langer Stimmname
   abgeschnitten. Er geht jetzt in der nächsten Zeile weiter.
+* **Ein abgebrochenes M4B verdirbt das nächste nicht mehr:** Wenn Sie Mimvox geschlossen oder **Abbrechen** gedrückt
+  haben, während das M4B eines Buchs erstellt wurde, konnte beim nächsten Mal eine beschädigte Datei entstehen, die als
+  fertig galt, oder gar keine. Jeder Versuch schreibt jetzt in eine eigene Datei, und Mimvox meldet fehlendes ffmpeg mit
+  AAC nur noch, wenn es wirklich fehlt.
 
 ## 0.13.3
 

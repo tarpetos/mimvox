@@ -181,6 +181,9 @@
   bölümü okumuyor.
 * **Uzun ses adları tam görünüyor:** dosyalardaki sesin kime ait olduğu sorusunda uzun bir ses adı kesiliyordu. Artık
   sonraki satırda devam ediyor.
+* **Yarıda kalan M4B sonrakini bozmuyor:** bir kitabın M4B'si oluşturulurken Mimvox kapatılırsa veya **İptal** düğmesine
+  basılırsa, yeniden oluşturunca hazır denilen bozuk bir dosya çıkabiliyor ya da hiç dosya çıkmıyordu. Artık her deneme
+  kendi dosyasına yazıyor ve Mimvox, AAC destekli ffmpeg'in olmadığını yalnızca gerçekten yoksa söylüyor.
 
 ## 0.13.3
 

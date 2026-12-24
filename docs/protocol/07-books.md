@@ -65,7 +65,8 @@ only shows it.
 - Lossy chapter files have `audio.export`'s quality `standard` (MP3 192 kbps, Opus 96 kbps, AAC 192 kbps). A WAV
   chapter over 4 GB is written as RF64.
 - `m4b`: after the last chapter, one `<title>.m4b` (AAC 96 kbps mono, a chapter mark per chapter, `genre`
-  Audiobook) in the book's folder, when ffmpeg with an AAC encoder is there (else `m4b` is `null` in `book.done`).
+  Audiobook) in the book's folder, when ffmpeg with an AAC encoder is there (else, and when
+  ffmpeg failed, `m4b` is `null` in `book.done`). It is written as `m4b-<id>.part` until it is whole.
   When the file of a finished chapter is gone, the book ends with `book.error` `not_found`, which names the chapter.
 - `ref` (a non-empty string; `null` or left out for none): the client's own name for the project, stored in
   `book.json` and shown in summaries. When a project with this `ref` exists (the oldest, found by scanning every
@@ -151,6 +152,7 @@ only shows it.
   For a `done` book Commercial mode checks the model and voices the book has, before any the request names: another voice
   named in the same request does not stand in for a refused one, though one stored earlier with `book.settings` or
   `book.reread` counts as the book's own. For a paused, failed or cancelled book the voices of the request count.
+- A refused `book.resume` changes nothing: the settings it names are stored only when the reading starts.
 - An M4B made before is `null` again once `book.add` adds a chapter. Its file stays until the next one.
 - `book.pause`: the segment being made is made again on resume; a chapter file being written is finished first, with its
   `book.chapter`.
