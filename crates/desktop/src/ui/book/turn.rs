@@ -473,17 +473,19 @@ pub(super) fn resumed(s: &mut AppState, result: &Result<Value, protocol::EngineE
 pub(super) fn changed(s: &mut AppState, result: &Result<Value, protocol::EngineError>) {
     match result.clone().and_then(protocol::parse_result::<BookSummary>) {
         Ok(b) => {
-            let id = b.id.clone();
+            let (id, rest) = (b.id.clone(), b.totals.clone());
             show(&mut s.book, b);
             request_list(s);
-            read_on(s, id);
+            read_on(s, id, &rest);
         }
         Err(e) => refused_or_check(s, e),
     }
 }
 
-fn read_on(s: &mut AppState, id: String) {
+/// `rest`: the totals of the book before the item's chapters are read.
+fn read_on(s: &mut AppState, id: String, rest: &protocol::BookTotals) {
     let Some(item) = running(s) else { return };
+    s.queue.book_rest(item.id, rest.audio_s, rest.elapsed_s);
     s.queue.book_begun(item.id, &id);
     if s.book.draft.as_ref().is_some_and(|d| d.book_id.as_deref() == Some(id.as_str())) {
         link_book(s);
@@ -530,9 +532,9 @@ pub(super) fn checked(s: &mut AppState, result: &Result<Value, protocol::EngineE
     if wanted.is_empty() || !wanted.is_subset(&keys(&v["chapter_list"])) {
         return refused(s, e);
     }
-    let id = b.id.clone();
+    let (id, rest) = (b.id.clone(), b.totals.clone());
     show(&mut s.book, b);
-    read_on(s, id);
+    read_on(s, id, &rest);
 }
 
 fn refused(s: &mut AppState, e: &protocol::EngineError) {

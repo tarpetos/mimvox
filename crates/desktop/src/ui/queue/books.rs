@@ -57,6 +57,8 @@ pub struct Book {
     /// Of the chapters to read again and of new ones: their numbers in the file's list, which may have more chapters
     /// than the book.
     pub numbers: Vec<u32>,
+    /// The length and the time of the rest of its book, once the engine has the new chapters or those to read again.
+    pub rest: Option<(f32, f32)>,
     /// What a later version wrote.
     other: Map<String, Value>,
 }
@@ -145,6 +147,8 @@ pub(super) struct Line {
     awaits: BTreeMap<String, Awaited>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     numbers: Vec<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    rest: Option<(f32, f32)>,
     #[serde(flatten)]
     other: Map<String, Value>,
 }
@@ -178,6 +182,7 @@ impl Line {
             error: i.error,
             awaits: book.awaits,
             numbers: book.numbers,
+            rest: book.rest,
             other: book.other,
         })
     }
@@ -199,6 +204,7 @@ impl Line {
             audio_s: self.audio_s,
             awaits: self.awaits,
             numbers: self.numbers,
+            rest: self.rest,
             other: self.other,
         };
         let item = Item {
@@ -357,6 +363,7 @@ impl QueueState {
                 audio_s: new.audio_s,
                 awaits: new.awaits,
                 numbers: new.numbers,
+                rest: None,
                 other: Map::new(),
             }),
             job: None,
@@ -510,10 +517,16 @@ impl QueueState {
         }
     }
 
-    pub fn book_done(&mut self, id: u64, duration_s: f32, elapsed_s: f32) {
+    pub fn book_rest(&mut self, id: u64, audio_s: f32, elapsed_s: f32) {
+        self.change_book(id, |b| b.rest = Some((audio_s, elapsed_s)));
+    }
+
+    /// `audio_s` and `elapsed_s` are of the whole book.
+    pub fn book_done(&mut self, id: u64, audio_s: f32, elapsed_s: f32) {
         self.change(id, |i| {
-            (i.status, i.duration_s, i.error) = (Status::Done, duration_s, None);
-            i.elapsed_s = Some(elapsed_s).filter(|s| *s > 0.0);
+            let (rest_audio_s, rest_elapsed_s) = i.book.as_ref().and_then(|b| b.rest).unwrap_or_default();
+            (i.status, i.duration_s, i.error) = (Status::Done, (audio_s - rest_audio_s).max(0.0), None);
+            i.elapsed_s = Some(elapsed_s - rest_elapsed_s).filter(|s| *s > 0.0);
         });
         if let Some(book) = self.book_id(id) {
             self.release(&book);

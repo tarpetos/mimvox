@@ -873,7 +873,7 @@ fn a_chapter_read_again_waits_its_turn_and_is_read_into_its_book() {
     answer(&mut s, "book.resume", Ok(json!({ "id": BOOK, "job": "job-9" })));
     event(&mut s, "book.done", json!({ "id": BOOK, "audio_s": 3100.0 }));
     let item = of_draft(&s).unwrap();
-    assert_eq!((item.status, item.duration_s), (Status::Done, 3100.0));
+    assert_eq!((item.status, item.duration_s), (Status::Done, 2400.0), "the engine had 700 seconds without it");
 }
 
 pub(in crate::ui::book) fn voice(s: &mut AppState, id: &str, name: &str) {
@@ -1342,6 +1342,56 @@ fn a_chapter_is_read_again_after_the_reading_of_its_book_and_one_after_the_other
     done(&mut s);
     assert_eq!(sent(&s, "book.reread")["chapters"], json!([1]));
     assert_eq!(asked(&s).iter().filter(|m| **m == "book.reread").count(), 2);
+}
+
+/// The engine read what was asked for; its totals are of the whole book.
+fn read_to_its_end(s: &mut AppState, audio_s: f32, elapsed_s: f32) {
+    event(s, "book.done", json!({ "id": BOOK, "audio_s": audio_s, "elapsed_s": elapsed_s }));
+}
+
+fn made(s: &AppState) -> Vec<(f32, Option<f32>)> {
+    s.queue.items.iter().filter(|i| i.book.is_some()).map(|i| (i.duration_s, i.elapsed_s)).collect()
+}
+
+#[test]
+fn chapters_read_again_say_their_own_length_and_time() {
+    let mut s = reads_moby();
+    again(&mut s, 0);
+    again(&mut s, 1);
+    read_to_its_end(&mut s, 750.0, 100.0);
+    reread_begun(&mut s);
+    read_to_its_end(&mut s, 760.0, 110.0);
+    reread_begun(&mut s);
+    read_to_its_end(&mut s, 730.0, 95.0);
+    assert_eq!(made(&s), [(750.0, Some(100.0)), (60.0, Some(20.0)), (30.0, Some(5.0))]);
+}
+
+#[test]
+fn new_chapters_say_their_own_length_and_time() {
+    let mut s = more_chapters_wait();
+    text_ended(&mut s);
+    answer(&mut s, "book.add", Ok(summary_json(BOOK, "paused")));
+    answer(&mut s, "book.resume", Ok(json!({ "id": BOOK, "job": "job-3" })));
+    read_to_its_end(&mut s, 760.0, 110.0);
+    assert_eq!(made(&s).last(), Some(&(60.0, Some(20.0))));
+}
+
+#[test]
+fn a_chapter_read_again_says_its_own_length_after_a_pause_and_a_restart() {
+    let folder = store::Folder::new("reread-length");
+    let mut s = reads_moby();
+    again(&mut s, 0);
+    read_to_its_end(&mut s, 750.0, 100.0);
+    reread_begun(&mut s);
+    event(&mut s, "book.paused", summary_json(BOOK, "paused"));
+    folder.write(&serde_json::to_string(&s.queue.file()).unwrap());
+    s.queue = queue::QueueState::default();
+    s.queue.load(store::open(&folder.path(), "stopped").0.unwrap());
+    let mut b: BookSummary = serde_json::from_value(summary_json(BOOK, "done")).unwrap();
+    (b.totals.audio_s, b.totals.elapsed_s) = (760.0, 110.0);
+    s.book.recent = vec![b];
+    listed(&mut s);
+    assert_eq!(made(&s), [(750.0, Some(100.0)), (60.0, Some(20.0))]);
 }
 
 #[test]
