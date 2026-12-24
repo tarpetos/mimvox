@@ -283,6 +283,12 @@ pub fn clock_now(s: &AppState) -> f64 {
     }
 }
 
+/// The real clock says `at`, and nothing has happened in the app since `now`.
+#[cfg(test)]
+pub fn at_rest_until(s: &mut AppState, at: f64) {
+    s.shell.epoch = Instant::now().checked_sub(Duration::from_secs_f64(at));
+}
+
 /// The files the system opens as files; the first that it does not is said, and those are left out.
 pub fn openable(s: &mut AppState, files: Vec<PathBuf>) -> Vec<FullPath> {
     if s.shell.scripted() {

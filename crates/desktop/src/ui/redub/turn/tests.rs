@@ -247,6 +247,17 @@ fn lines_to_review_wait_for_the_user_in_the_tab_and_on_the_item() {
 }
 
 #[test]
+fn lines_made_while_the_app_was_at_rest_say_their_real_time() {
+    let mut s = app(RedubMode::Dub);
+    s.redub.review_first = true;
+    start_primary(&mut s);
+    begun(&mut s, "redub.dub");
+    shell::at_rest_until(&mut s, 6.0);
+    event(&mut s, "redub.transcript", transcript(&["One."]));
+    assert_eq!(s.queue.items[0].elapsed_s.map(f32::round), Some(6.0));
+}
+
+#[test]
 fn a_finished_dub_clears_the_lines_it_was_made_of() {
     let mut s = app(RedubMode::Dub);
     demo_segments(&mut s);

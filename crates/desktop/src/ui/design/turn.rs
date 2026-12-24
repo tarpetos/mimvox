@@ -91,7 +91,7 @@ pub(super) fn answered(s: &mut AppState, result: Result<Take, (crate::engine::pr
     match result {
         Ok(clip) => {
             if let Some(item) = running {
-                let elapsed_s = (s.shell.now - s.design.started) as f32;
+                let elapsed_s = (shell::clock_now(s) - s.design.started) as f32;
                 let mut notes = Notes::clone(&notes(&item));
                 if notes.audio_s > 0.0 {
                     book::note_speed(s, item.preset.clone(), elapsed_s / notes.audio_s);

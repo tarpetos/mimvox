@@ -420,7 +420,7 @@ fn note(s: &mut AppState, id: u64, change: impl FnOnce(&mut Notes)) {
 fn done(s: &mut AppState, run: &Run, mut made: jobs::Made) {
     let Some(item) = run.item.and_then(|id| s.queue.get(id)).cloned() else { return };
     if made.elapsed_s <= 0.0 {
-        made.elapsed_s = (s.shell.now - run.started) as f32;
+        made.elapsed_s = (shell::clock_now(s) - run.started) as f32;
     }
     let audio_s = notes(&item).audio_s;
     if audio_s > 0.0 {
@@ -554,7 +554,7 @@ fn on_done(s: &mut AppState, run: Run, made: RedubDone) {
     let video = made.video_path.clone().filter(|v| !v.as_os_str().is_empty());
     let (path, play) = (made.path.clone(), made.play_path());
     let preview = s.redub.file.as_ref().filter(|_| here).and_then(Source::preview);
-    let elapsed = if made.elapsed_s > 0.0 { made.elapsed_s } else { (s.shell.now - run.started) as f32 };
+    let elapsed = if made.elapsed_s > 0.0 { made.elapsed_s } else { (shell::clock_now(s) - run.started) as f32 };
     // Subtitles change no sound: their result is what its source was.
     let personal = match mode {
         RedubMode::Subtitles | RedubMode::Tracks => source_personal,

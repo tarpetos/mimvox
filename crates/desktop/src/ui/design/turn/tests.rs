@@ -241,6 +241,15 @@ fn an_engine_that_is_not_free_is_asked_again() {
     assert_eq!((states(&s)[0].1, s.design.error.is_some()), (Failed, true));
 }
 
+#[test]
+fn a_take_made_while_the_app_was_at_rest_says_its_real_time() {
+    let mut s = app();
+    generate(&mut s);
+    shell::at_rest_until(&mut s, 6.0);
+    made(&mut s, "one");
+    assert_eq!(s.queue.items[0].elapsed_s.map(f32::round), Some(6.0));
+}
+
 /// The engine tells nobody when a take that another program asked for is made.
 #[test]
 fn a_busy_engine_that_says_nothing_is_asked_again_after_a_while() {
