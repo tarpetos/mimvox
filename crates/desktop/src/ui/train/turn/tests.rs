@@ -671,6 +671,7 @@ fn a_finished_row_opens_speak_with_its_voice() {
 fn an_older_reader_keeps_a_training_as_it_is() {
     let mut s = app();
     listed_with(&mut s, &[("anna", 115, false)]);
+    s.queue.items[0].added = 1.0; // JSON may change the last digit of the real time
     let saved: Value = serde_json::to_value(s.queue.file()).unwrap();
     let line = &saved["items"][0];
     assert_eq!((&line["kind"], &line["status"], &line["method"]), (&json!("train"), &json!("paused"), &json!(RESUME)));
