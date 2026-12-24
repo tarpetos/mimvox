@@ -165,9 +165,10 @@
 * **Di Linux model tidak lagi dihentikan selama memori masih tersedia:** membaca ulang berkas model dari disk dianggap
   sebagai kekurangan memori, dan Mimvox menghentikan modelnya sendiri. Kini Mimvox menghentikan model hanya ketika
   memori hampir habis.
-* **Suara yang sedang disiapkan tidak lagi mengganggu pelatihan:** **Mulai pelatihan** saat Mimvox menampilkan
-  "Menyiapkan suara…" memuat kembali model suara di kartu grafis yang dipakai pelatihan, sehingga memorinya bisa habis.
-  Kini penyiapan berhenti, dan suara disiapkan lagi setelah pelatihan.
+* **Suara atau file yang sedang disiapkan tidak lagi mengganggu pelatihan:** **Mulai pelatihan** saat Mimvox menampilkan
+  "Menyiapkan suara…", atau tepat setelah file dibuka di **Sunting**, memuat kembali model di kartu grafis yang dipakai
+  pelatihan, sehingga memorinya bisa habis. Kini penyiapan berhenti; suara disiapkan lagi setelah pelatihan, dan file
+  saat Anda memulai pengeditannya.
 
 ## 0.13.3
 

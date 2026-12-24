@@ -29,8 +29,9 @@ Whisper is already loaded. With `separate` it first splits the file into voice a
 second file's prepare only adds its separation while a Whisper preload is still running. While the speech model is
 still loading at engine start it waits
 (up to 3 minutes) instead of competing for the GPU. A job that arrives meanwhile simply queues behind the load.
-`redub.prepared` always follows a `warming:true` answer: `ok:false` also when a training took the GPU meanwhile, or
-when a GPU job (`tts.generate`, `redub.render`) asked the preload to stop.
+`redub.prepared` always follows a `warming:true` answer: `ok:false` also when a training took the GPU meanwhile
+(`not_ready` with the `reason` `paused`; the preload is not done again after it), or when a GPU job (`tts.generate`,
+`redub.render`) asked the preload to stop.
 
 ## `redub.transcribe`
 - The speech is always transcribed **in its own language** (Whisper turbo; `"auto"` detects it from the first 30 s).

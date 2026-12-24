@@ -62,8 +62,8 @@ def _num(params: dict[str, Any], key: str, default: float, lo: float, hi: float)
 
 
 def _models_not_loading() -> None:
-    st = tts.models_status()
-    if "loading" in st.values() or "paused" in st.values():
+    tts.check_card_free()
+    if "loading" in tts.models_status().values():
         raise EngineError("not_ready", t("redub.models_loading"), reason="loading")
 
 
@@ -210,8 +210,7 @@ async def _prepare(ctx: Context, data: config.DataDir, path: Path, separate: boo
         # The speech model may still be loading at engine start: do not compete with it.
         await tts.wait_settled(180.0)
         if "paused" in tts.models_status().values():
-            ctx.emit("redub.prepared", {"ok": False, "message": t("redub.gpu_training")})
-            return
+            raise EngineError("not_ready", t("redub.gpu_training"), reason="paused")
         if separate:
             try:
                 stems = await video.separate(ctx, data, path, background=True)
@@ -549,6 +548,7 @@ class _Voice:
         st = tts.models_status()
         if not self.ref.is_file():
             raise EngineError("not_found", t("redub.no_recording"))
+        tts.check_card_free()
         backend = self.backend(lang)
         try:
             tts.check_backend_ready(backend)
@@ -748,6 +748,7 @@ async def redub_render(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     clip: render.ClipConverter | None = None
     if mode == "convert":
         if trained:
+            tts.check_card_free()
             worker = rvc.get(ctx.runtime)
             if worker is None or st["rvc"] != "ready":
                 raise EngineError("not_ready", t("redub.trained_voice_loading"), reason="loading")

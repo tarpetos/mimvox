@@ -155,9 +155,10 @@
 * **Linux'ta kullanılabilir bellek varken modeller artık durdurulmuyor:** bir modelin dosyasını diskten yeniden okumak
   bellek yetersizliği sayılıyor ve Mimvox kendi modelini durduruyordu. Mimvox artık bir modeli yalnızca neredeyse hiç
   bellek kalmadığında durdurur.
-* **Hazırlanan bir ses artık eğitimi engellemiyor:** Mimvox "Ses hazırlanıyor…" derken **Eğitimi başlat** seçilince ses
-  modelleri, eğitimin kullandığı ekran kartına yeniden yükleniyor ve kartın belleği yetmeyebiliyordu. Artık hazırlık
-  sona eriyor ve ses, eğitimden sonra yeniden hazırlanıyor.
+* **Hazırlanan bir ses veya dosya artık eğitimi engellemiyor:** Mimvox "Ses hazırlanıyor…" derken veya **Düzenleme**
+  içinde bir dosya açıldıktan hemen sonra **Eğitimi başlat** seçilince modeller, eğitimin kullandığı ekran kartına
+  yeniden yükleniyor ve kartın belleği yetmeyebiliyordu. Artık hazırlık sona eriyor; ses eğitimden sonra, dosya ise
+  düzenlemesini başlattığınızda yeniden hazırlanıyor.
 
 ## 0.13.3
 

@@ -144,9 +144,10 @@
   is room, and in the middle of a long one too.
 * **Models are not stopped on Linux while memory is available:** reading a model's file from the disk once more counted
   as a shortage of memory, and Mimvox stopped its own model. Mimvox now stops one only when hardly any memory is left.
-* **A training is not disturbed by a voice that was being prepared:** **Start training** pressed while Mimvox said
-  "Preparing voice…" loaded the voice models again on the graphics card the training used, which could then run out of
-  memory. The preparation now ends, and the voice is prepared again after the training.
+* **A training is not disturbed by a voice or a file that was being prepared:** **Start training** pressed while Mimvox
+  said "Preparing voice…", or just after a file was opened in **Edit**, loaded models again on the graphics card the
+  training used, which could then run out of memory. The preparation now ends; the voice is prepared again after the
+  training, and the file when you start its edit.
 
 ## 0.13.3
 

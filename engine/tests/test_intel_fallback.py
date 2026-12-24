@@ -236,6 +236,23 @@ def test_a_probe_that_timed_out_is_tried_again(events):
     assert worker.checked
 
 
+def test_only_the_probe_of_a_training_runs_while_the_card_is_taken(events, monkeypatch, tmp_path):
+    asked = []
+
+    class Asked(RvcClient):
+        async def call(self, op, params=None, gives_way=True, **limits):
+            asked.append((op, gives_way))
+            return await super().call(op, params, **limits)
+
+        async def stop(self):
+            pass
+
+    monkeypatch.setattr(rvc, "get", lambda runtime: _rvc(Asked()))
+    asyncio.run(rvc.check_device(XPU))
+    asyncio.run(_rvc(Asked()).convert("in.wav", "out.wav", str(tmp_path / "m.pth"), "", 1.0))
+    assert asked == [("probe", False), ("probe", True), ("convert", True)]
+
+
 def test_other_conversion_errors_are_not_blamed_on_the_intel_gpu(events, tmp_path):
     client = RvcClient(convert=WorkerError("internal", "ValueError: the model file is broken"))
     with pytest.raises(rvc.RvcError):
@@ -379,7 +396,7 @@ class SpeechWorkerClient:
     def __init__(self, error):
         self.error, self.calls, self.stops = error, [], 0
 
-    async def call(self, op, params, cb=None, timeout=None, start=True):
+    async def call(self, op, params, cb=None, timeout=None, start=True, gives_way=False):
         on_gpu = bool(params.get("allow_cuda") or params.get("gpu"))
         self.calls.append((op, on_gpu))
         if on_gpu:

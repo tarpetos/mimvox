@@ -157,9 +157,10 @@
 * **Na Linuksie modele nie są zatrzymywane, dopóki jest dostępna pamięć:** ponowny odczyt pliku modelu z dysku był
   liczony jako brak pamięci i Mimvox zatrzymywał własny model. Teraz zatrzymuje go tylko wtedy, gdy nie zostało już
   prawie nic pamięci.
-* **Przygotowywany głos nie przeszkadza już w treningu:** **Rozpocznij trening**, gdy Mimvox pokazywał „Przygotowywanie
-  głosu…”, ponownie wczytywało modele głosu na kartę graficzną używaną przez trening, której mogło wtedy zabraknąć
-  pamięci. Teraz przygotowywanie się kończy, a głos jest przygotowywany ponownie po treningu.
+* **Przygotowywany głos lub plik nie przeszkadza już w treningu:** **Rozpocznij trening**, gdy Mimvox pokazywał
+  „Przygotowywanie głosu…” lub tuż po otwarciu pliku w zakładce **Montaż**, ponownie wczytywało modele na kartę
+  graficzną używaną przez trening, której mogło wtedy zabraknąć pamięci. Teraz przygotowywanie się kończy; głos jest
+  przygotowywany ponownie po treningu, a plik po uruchomieniu jego edycji.
 
 ## 0.13.3
 

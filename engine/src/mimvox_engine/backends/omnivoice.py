@@ -340,7 +340,9 @@ class OmniVoiceBackend(CardBackend):
         model_lang = LANGS.get(lang)
         if model_lang is None:
             raise EngineError("bad_request", f"OmniVoice does not speak {lang!r}")
-        if self._client is None or self._status in ("missing", "paused"):
+        if self._status == "paused":
+            raise CardTaken
+        if self._client is None or self._status == "missing":
             raise EngineError("not_ready", "the OmniVoice speech model is not loaded")
         return model_lang
 

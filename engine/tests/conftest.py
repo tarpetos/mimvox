@@ -2,7 +2,7 @@ import types
 from pathlib import Path
 
 import pytest
-from mimvox_engine import licence, textimport, watermark
+from mimvox_engine import licence, textimport, watermark, workerproc
 
 
 @pytest.fixture(autouse=True)
@@ -15,6 +15,11 @@ def marked(monkeypatch):
 
     monkeypatch.setattr(watermark, "mark", mark)
     return paths
+
+
+@pytest.fixture(autouse=True)
+def card(monkeypatch):
+    monkeypatch.setattr(workerproc, "_CARD_TAKEN", [False])
 
 
 @pytest.fixture(autouse=True)

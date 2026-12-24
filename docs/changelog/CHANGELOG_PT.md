@@ -156,9 +156,10 @@
 * **No Linux, os modelos não são mais parados enquanto há memória disponível:** ler de novo do disco o arquivo de um
   modelo contava como falta de memória, e o Mimvox parava o próprio modelo. Agora ele só para um modelo quando quase não
   resta memória.
-* **Uma voz em preparação não atrapalha mais o treinamento:** **Iniciar treinamento** enquanto o Mimvox mostrava
-  "Preparando a voz…" carregava de novo os modelos de voz na placa de vídeo usada pelo treinamento, que podia ficar sem
-  memória. Agora a preparação termina, e a voz é preparada de novo depois do treinamento.
+* **Uma voz ou um arquivo em preparação não atrapalha mais o treinamento:** **Iniciar treinamento** enquanto o Mimvox
+  mostrava "Preparando a voz…", ou logo após abrir um arquivo em **Editar**, carregava modelos de novo na placa de vídeo
+  usada pelo treinamento, que podia ficar sem memória. Agora a preparação termina; a voz é preparada de novo depois do
+  treinamento, e o arquivo quando você inicia a edição dele.
 
 ## 0.13.3
 

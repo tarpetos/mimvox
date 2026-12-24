@@ -117,10 +117,10 @@ copy without noise is ready. Pieces may arrive out of order: each reads the file
   loaded, the warm-up included.
 - A new training starts from scratch and replaces `rvc/model.pth` / `model.index` only when it finishes.
 - **GPU hand-over.** The training runs inside `tts.gpu_released`: when `train.start` answers, the OmniVoice worker and
-  the RVC worker are stopped, so both `models` entries are `loading` (a `models` event is sent) and `tts.generate` /
-  `voices.warm` answer `not_ready` for the whole training. When the job ends (`train.done`, `train.error`, a
-  cancel or a pause) the models reload in the background (about 20-30 s, `models` events, `ready` again), and the new RVC model is
-  read from disk by the fresh worker.
+  the RVC worker are stopped, so both `models` entries are `paused` (a `models` event is sent) and `tts.generate` /
+  `voices.warm` answer `not_ready` with the `reason` `paused` for the whole training. When the job ends (`train.done`,
+  `train.error`, a cancel or a pause) the models reload in the background (about 20-30 s, `models` events, `ready`
+  again), and the new RVC model is read from disk by the fresh worker.
 - `train.progress` names its `voice_id`, so a client can show a training that another one started.
 - `eta_s` is the mean time of the recent epochs multiplied by the epochs left, plus 20 s for export and index.
 - On success `voice.json` gets `"trained":true`, `"trained_epochs"` (the epochs actually done) and

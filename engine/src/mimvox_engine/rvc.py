@@ -60,22 +60,22 @@ class RvcWorker:
         self.loaded_model = None
         await self.client.stop()
 
-    async def check_device(self) -> None:
+    async def check_device(self, gives_way: bool = True) -> None:
         """On an Intel GPU, once: the probe, and RVC on the processor when it fails. A worker started before RVC
         moved to the processor starts again there."""
         if gpu_fallback.on_cpu(PART) and self.client.env.get(DEVICE_ENV) != "cpu":
             await self._to_cpu("moved to the processor during this session")
         if self.checked or not gpu_fallback.on_xpu(PART):
             return
-        problem = await self._probe()
+        problem = await self._probe(gives_way)
         self.checked = True
         if problem:
             await self._to_cpu(f"probe: {problem}")
 
-    async def _probe(self) -> str | None:
+    async def _probe(self, gives_way: bool = True) -> str | None:
         """What is wrong with the Intel GPU for RVC, None when it works."""
         try:
-            res = await self.client.call("probe", timeout=PROBE_TIMEOUT_S)
+            res = await self.client.call("probe", timeout=PROBE_TIMEOUT_S, gives_way=gives_way)
         except (WorkerError, WorkerDied) as exc:
             return str(exc)
         device = str(res.get("device", ""))
@@ -155,7 +155,7 @@ async def check_device(runtime: dict[str, Any]) -> None:
     """The probe before a training, which runs on the GPU only when it passed; the worker started for it stops."""
     worker = get(runtime)
     if worker is not None and gpu_fallback.on_xpu(PART) and not worker.checked:
-        await worker.check_device()
+        await worker.check_device(gives_way=False)
         await worker.client.stop()
 
 

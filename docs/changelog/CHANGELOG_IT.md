@@ -159,9 +159,10 @@
 * **Su Linux i modelli non vengono più fermati finché c'è memoria disponibile:** rileggere dal disco il file di un
   modello contava come mancanza di memoria, e Mimvox fermava il proprio modello. Ora ne ferma uno solo quando non resta
   quasi più memoria.
-* **Una voce in preparazione non disturba più l'addestramento:** **Avvia l'addestramento** mentre Mimvox mostrava
-  "Preparazione della voce…" ricaricava i modelli vocali sulla scheda grafica usata dall'addestramento, che poteva così
-  esaurire la memoria. Ora la preparazione si interrompe e la voce viene preparata di nuovo dopo l'addestramento.
+* **Una voce o un file in preparazione non disturba più l'addestramento:** **Avvia l'addestramento** mentre Mimvox
+  mostrava "Preparazione della voce…", o subito dopo l'apertura di un file in **Modifica**, ricaricava dei modelli sulla
+  scheda grafica usata dall'addestramento, che poteva così esaurire la memoria. Ora la preparazione si interrompe; la
+  voce viene preparata di nuovo dopo l'addestramento, e il file quando ne avvii la modifica.
 
 ## 0.13.3
 

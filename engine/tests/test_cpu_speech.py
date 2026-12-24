@@ -54,23 +54,68 @@ def test_progress_keeps_a_slow_call_alive_past_the_stall_limit(tmp_path):
 
 
 @pytest.mark.parametrize("gives_way", [True, False])
-def test_only_a_speech_model_gives_way_and_works_again_with_the_card_back(tmp_path, monkeypatch, gives_way):
-    monkeypatch.setattr(workerproc, "_CARD_TAKEN", [False])
+@pytest.mark.parametrize("asked", ["before", "after"])
+def test_only_work_that_gives_way_is_refused_while_the_card_is_taken(tmp_path, gives_way, asked):
+    async def body(client):
+        if asked == "after":
+            workerproc.take_card(True)
+        call = asyncio.ensure_future(client.call("synth", {"sleep": 0.5}, gives_way=gives_way))
+        while asked == "before" and client.current is None:
+            await asyncio.sleep(0.01)
+        workerproc.take_card(True)
+        await client.stop(graceful=False)
+        try:
+            ended = await call
+        except EngineError as exc:
+            ended = exc.reason
+        workerproc.take_card(False)
+        return ended, await client.call("synth")
+
+    assert _run(tmp_path, body) == ("paused" if gives_way else {"op": "synth"}, {"op": "synth"})
+
+
+@pytest.mark.parametrize("error", [WorkerError("no_vram", "full"), WorkerDied("gone", memory=True)])
+def test_a_card_taken_while_room_is_made_is_not_called_want_of_memory(tmp_path, monkeypatch, error):
+    async def full(*_args):
+        raise error
+
+    async def make_room(*_args):
+        workerproc.take_card(True)
+        return []
 
     async def body(client):
-        client.gives_way = gives_way
-        call = asyncio.ensure_future(client.call("synth", {"exit_once": str(tmp_path / "gone")}))
-        await asyncio.sleep(0)
-        workerproc.take_card(True)
-        cut = None
-        try:
-            await call
-        except EngineError as exc:
-            cut = exc.reason
-        workerproc.take_card(False)
-        return cut, await client.call("synth")
+        monkeypatch.setattr(client, "_call_once", full)
+        with pytest.raises(EngineError) as refused:
+            await client.call("synth")
+        return refused.value.code, refused.value.reason
 
-    assert _run(tmp_path, body) == ("paused" if gives_way else None, {"op": "synth"})
+    monkeypatch.setattr(workerproc, "make_room", make_room)
+    monkeypatch.setattr(workerproc, "stop_idle", make_room)
+    assert _run(tmp_path, body) == ("not_ready", "paused")
+
+
+def test_a_worker_whose_process_was_being_made_when_the_card_was_taken_ends_at_once(tmp_path, monkeypatch):
+    script, create = tmp_path / "slow.py", asyncio.create_subprocess_exec
+    script.write_text("import time; time.sleep(30)", encoding="utf-8")
+
+    async def then_taken(*args, **kwargs):
+        proc = await create(*args, **kwargs)
+        workerproc.take_card(True)
+        return proc
+
+    monkeypatch.setattr(asyncio, "create_subprocess_exec", then_taken)
+
+    async def main():
+        client = WorkerClient("fake", [sys.executable, "-I", str(script)], {})
+        try:
+            with pytest.raises(EngineError) as refused:
+                await asyncio.wait_for(client.call("synth"), 4)
+            return refused.value.reason, client.alive()
+        finally:
+            await client.stop(graceful=False)
+            await client.close()
+
+    assert asyncio.run(main()) == ("paused", False)
 
 
 def test_silence_ends_the_call_and_a_new_worker_takes_the_next(tmp_path):
@@ -378,9 +423,9 @@ def test_no_retry_or_restart_while_the_engine_shuts_down(tmp_path, monkeypatch):
     async def body(client):
         spawn = client._spawn
 
-        async def counted():
+        async def counted(req):
             starts.append(1)
-            await spawn()
+            await spawn(req)
 
         client._spawn = counted
         await client.call("ping", {})

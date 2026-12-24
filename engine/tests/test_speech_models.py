@@ -407,7 +407,7 @@ def test_a_worker_short_of_memory_makes_room_then_stops_idle_workers(monkeypatch
     from mimvox_engine.workerproc import WorkerClient, WorkerError
 
     client = WorkerClient.__new__(WorkerClient)
-    client.name, client.last_error = "speech", None
+    client.name, client.last_error, client.gives_way = "speech", None, False
     answers = [WorkerError(code, "short"), WorkerError(code, "short"), {"text": "ok"}]
     steps = []
 

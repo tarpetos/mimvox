@@ -1093,6 +1093,7 @@ async def _warm(
         ref_lang = await aio.run_io(lambda: reflang.detected(ref)[0])
         if ref_lang is None:
             ref_lang = await OMNIVOICE.inspect(ref)
+        check_card_free()
         ctx.emit(
             "voice.warm",
             {

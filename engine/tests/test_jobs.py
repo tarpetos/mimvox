@@ -19,7 +19,7 @@ from mimvox_engine import cast as casting
 from mimvox_engine.backends import clone, holos, omnivoice
 from mimvox_engine.dataset import media_ref
 from mimvox_engine.redub import handlers as redub
-from mimvox_engine.redub import tracks
+from mimvox_engine.redub import tracks, video
 from mimvox_engine.registry import EngineError
 from mimvox_engine.training import handlers as training
 from mimvox_engine.workerproc import WorkerClient
@@ -1227,6 +1227,30 @@ def test_a_warm_up_does_not_go_on_to_the_next_model_beside_a_training(root, relo
     assert converted == []
 
 
+@pytest.mark.parametrize("last", ["the sentence", "the language"])
+def test_a_warm_up_a_training_cut_never_says_that_it_is_done(root, reloading, monkeypatch, last):
+    """Also when what it cut answers without an error, or was not asked yet."""
+
+    async def run():
+        srv, model = reloading()
+        srv.go.set()
+        monkeypatch.setattr(model, "_client", object())
+
+        async def then_a_training(*_args):
+            await tts.release_gpu(srv)
+
+        model.last_load = {"device": "cuda"}
+        if last == "the sentence":
+            await tts.release_gpu(srv)
+        else:
+            model.synthesize, model.inspect = nothing, then_a_training
+        await tts._warm(srv, config.data_dir(srv), "v", "reference.wav", "en", None, "v.pth", "v.index")
+        return next(e["data"] for e in await srv.said() if e["event"] == "voice.warm")
+
+    said = asyncio.run(run())
+    assert (said["ok"], said["code"], said["reason"]) == (False, "not_ready", "paused")
+
+
 @pytest.fixture
 def dubs(root, monkeypatch):
     """Redub up to where its job is taken."""
@@ -1280,6 +1304,150 @@ def test_no_redub_starts_beside_a_training(root, reloading, trainable, dubs, mon
     refused, busy = asyncio.run(run())
     assert (refused.code, refused.reason) == ("not_ready", "paused")
     assert not busy
+
+
+@pytest.fixture
+def edits(root, reloading, monkeypatch):
+    """Redub with every component there but no model."""
+    path = root / "a.wav"
+    sf.write(path, np.zeros(48_000, np.float32), 48_000)
+    monkeypatch.setattr(redub.zsvc, "get", lambda *_args: object())
+    monkeypatch.setattr(tts, "bind_zero_shot", lambda *_args: object())
+    monkeypatch.setattr(tracks, "installed", lambda _data: True)
+    monkeypatch.setattr(redub.translator, "installed", lambda _root: True)
+
+    async def ask(srv, method, more, trained):
+        if trained:
+            pth, _index = config.data_dir(srv).rvc_model("v")
+            pth.parent.mkdir(parents=True)
+            pth.touch()
+        return await method(srv, {"path": str(path), "voice_id": "v", **more})
+
+    return ask
+
+
+EDITS = pytest.mark.parametrize(
+    ("method", "more", "trained"),
+    [
+        (redub.redub_transcribe, {}, False),
+        (redub.redub_transcribe, {"translate_to": "de"}, False),
+        (redub.redub_dub, {"target_language": "en"}, False),
+        (redub.redub_dub, {"target_language": "en"}, True),
+        (redub.redub_dub, {"target_language": "en", "review": True}, False),
+        (redub.redub_render, {"mode": "respeak", "segments": SEGMENTS}, False),
+        (redub.redub_render, {"mode": "respeak", "segments": SEGMENTS}, True),
+        (redub.redub_render, {"mode": "convert"}, True),
+        (redub.redub_render, {"mode": "convert"}, False),
+        (tracks.redub_tracks, {}, False),
+    ],
+    ids=[
+        "transcribe",
+        "translate",
+        "dub",
+        "dub trained",
+        "review",
+        "respeak",
+        "respeak trained",
+        "convert",
+        "convert untrained",
+        "tracks",
+    ],
+)
+
+
+@EDITS
+def test_every_redub_job_says_that_a_voice_trains(reloading, trainable, edits, monkeypatch, method, more, trained):
+    async def run():
+        srv, _model = reloading()
+        srv.go.set()
+        monkeypatch.setattr(training, "_train", srv.block)
+        job = (await trainable(srv))["job"]
+        try:
+            with pytest.raises(EngineError) as refused:
+                await edits(srv, method, more, trained)
+            return refused.value
+        finally:
+            srv.cancel(job)
+            await srv.end()
+            await reloaded()
+
+    refused = asyncio.run(run())
+    assert (refused.code, refused.reason, refused.message) == ("not_ready", "paused", i18n.t("tts.paused"))
+
+
+@pytest.mark.parametrize(
+    ("method", "more", "trained"),
+    [
+        (redub.redub_transcribe, {}, False),
+        (redub.redub_dub, {"target_language": "en"}, False),
+        (redub.redub_render, {"mode": "respeak", "segments": SEGMENTS}, False),
+        (redub.redub_render, {"mode": "convert"}, True),
+    ],
+    ids=["transcribe", "dub", "respeak", "convert"],
+)
+def test_redub_says_that_the_models_load(reloading, edits, method, more, trained):
+    async def run():
+        srv, _model = reloading()
+        tts._set_status(None, tts="loading", rvc="loading")
+        with pytest.raises(EngineError) as refused:
+            await edits(srv, method, more, trained)
+        return refused.value
+
+    refused = asyncio.run(run())
+    assert (refused.code, refused.reason) == ("not_ready", "loading")
+
+
+@pytest.mark.parametrize("at", ["separating", "decoding", "loading Whisper"])
+def test_the_preload_of_an_edit_is_not_started_again_beside_a_training(
+    root, reloading, hanging, trainable, monkeypatch, at
+):
+    make_client, starts = hanging
+    decoding = threading.Event()
+    path = root / "a.wav"
+    sf.write(path, np.zeros(48_000, np.float32), 48_000)
+
+    async def run():
+        srv, _model = reloading()
+        srv.go.set()
+        worker = speech.SpeechWorker(root, True)
+        client = worker.client
+        client.argv = make_client("speech").argv
+        resume = threading.Event()
+
+        def decode(_path, folder):
+            decoding.set()
+            if at == "decoding":
+                resume.wait(10)
+            folder.mkdir(parents=True)
+            np.save(folder / "mix.npy", np.zeros((1, 8), np.float32))
+            return folder / "mix.npy", 1, 8
+
+        monkeypatch.setattr(speech, "get", lambda *_args: worker)
+        monkeypatch.setattr(speech, "shutdown", worker.stop)
+        monkeypatch.setattr(video, "installed", lambda _data: True)
+        monkeypatch.setattr(video, "_decode", decode)
+        monkeypatch.setattr(redub.importlib.util, "find_spec", lambda _name: object())
+        monkeypatch.setattr(training, "_train", srv.block)
+        asked = {"path": str(path), "separate": at != "loading Whisper"}
+        assert (await redub.redub_prepare(srv, asked))["warming"]
+        await until(decoding.is_set if at == "decoding" else lambda: client.current is not None)
+        try:
+            job = (await trainable(srv))["job"]
+            resume.set()
+            await until(lambda: not redub._PREPARING[0])
+            said = next(e["data"] for e in await srv.said() if e["event"] == "redub.prepared")
+            during = starts(), client.alive(), dict(video._RUNS), worker.background_tags
+            srv.cancel(job)
+            await srv.end()
+            await reloaded()
+        finally:
+            resume.set()
+            await client.close()
+        return said, during
+
+    said, during = asyncio.run(run())
+    assert (said["ok"], said["code"], said["reason"]) == (False, "not_ready", "paused")
+    assert during == (0 if at == "decoding" else 1, False, {}, set())
 
 
 def test_no_clip_is_made_beside_a_training(root, reloading, trainable, monkeypatch):

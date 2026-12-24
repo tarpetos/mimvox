@@ -143,9 +143,10 @@
   je na ní místo, a také uprostřed dlouhé práce.
 * **Na Linuxu se modely nezastavují, dokud je paměť k dispozici:** opakované čtení souboru modelu z disku se počítalo
   jako nedostatek paměti a Mimvox zastavil vlastní model. Teď ho zastaví, jen když už skoro žádná paměť nezbývá.
-* **Trénink neruší hlas, který se právě připravoval:** **Spustit trénink** ve chvíli, kdy Mimvox hlásil „Připravuje se
-  hlas…“, znovu načetlo hlasové modely na grafickou kartu, kterou trénink používal, a té pak mohla dojít paměť. Příprava
-  teď skončí a hlas se připraví znovu po tréninku.
+* **Trénink neruší hlas ani soubor, který se právě připravoval:** **Spustit trénink** ve chvíli, kdy Mimvox hlásil
+  „Připravuje se hlas…“, nebo hned po otevření souboru na kartě **Úpravy**, znovu načetlo modely na grafickou kartu,
+  kterou trénink používal, a té pak mohla dojít paměť. Příprava teď skončí; hlas se připraví znovu po tréninku a soubor,
+  až spustíte jeho úpravu.
 
 ## 0.13.3
 
