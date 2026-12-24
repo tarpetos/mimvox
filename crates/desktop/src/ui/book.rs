@@ -2544,6 +2544,9 @@ fn on_event(s: &mut AppState, name: &str, data: &Value) {
             }
         }
         "book.done" => {
+            if let Some((_, own)) = s.book.settings.as_mut().filter(|(of, _)| of == id) {
+                own["m4b"] = data["m4b_requested"].clone();
+            }
             if shown {
                 let Ok(done) = serde_json::from_value::<BookDone>(data.clone()) else { return };
                 let p = s.book.project.as_mut().expect("shown");
@@ -5933,6 +5936,23 @@ mod m4b_tests {
         let (req, _) = s.book.settings_req.clone().unwrap();
         on_response(&mut s, req, &Ok(json!({ "id": "moby", "settings": { "m4b": true } })));
         assert_eq!(read_blocker(&s), None);
+    }
+
+    #[test]
+    fn an_m4b_that_failed_after_resume_can_be_made_with_a_press() {
+        let mut s = begun();
+        chapters(&mut s).truncate(3);
+        holds(&mut s, &["done", "done", "done"]);
+        s.book.project.as_mut().unwrap().status = "paused".into();
+        asked_for(&mut s, false);
+        s.book.m4b = true;
+        let done = |m4b: Option<&str>, asked: bool| json!({ "id": "moby", "m4b": m4b, "m4b_requested": asked });
+        on_event(&mut s, "book.done", &done(None, true));
+        assert_eq!((linked(&s).unwrap().status.as_str(), read_blocker(&s)), ("done", None));
+        on_event(&mut s, "book.done", &done(Some("/books/a.m4b"), true));
+        assert_eq!(read_blocker(&s), Some(t("book.all_ticked_read")));
+        on_event(&mut s, "book.done", &done(None, false));
+        assert_eq!(read_blocker(&s), Some(t("book.all_ticked_read")), "nobody asked for it");
     }
 
     #[test]
