@@ -430,6 +430,23 @@ fn a_training_of_another_program_gets_its_row() {
 }
 
 #[test]
+fn a_training_of_another_program_says_no_time_only_when_it_was_resumed() {
+    let ends = |kept: &[(&str, u32, bool)], stage: &str, epoch: u32| {
+        let mut s = app();
+        listed_with(&mut s, kept);
+        let data = json!({ "voice_id": "anna", "stage": stage, "epoch": epoch, "total_epochs": 300, "pct": 1.0 });
+        event(&mut s, "train.progress", "job-9", data);
+        progress(&mut s, "job-9", "anna", 299);
+        event(&mut s, "train.done", "job-9", json!({ "voice_id": "anna", "epochs": 300, "elapsed_s": 3300.0 }));
+        assert_eq!(states(&s), [("Anna", Done)]);
+        s.queue.items[0].elapsed_s
+    };
+    assert_eq!(ends(&[], "preprocess", 0), Some(3300.0));
+    assert_eq!(ends(&[("anna", 115, false)], "train", 116), None);
+    assert_eq!(ends(&[("anna", 115, false)], "preprocess", 0), Some(3300.0), "begun anew");
+}
+
+#[test]
 fn a_training_paused_before_gets_its_row_with_the_voices() {
     let mut s = app();
     listed_with(&mut s, &[("anna", 115, false)]);

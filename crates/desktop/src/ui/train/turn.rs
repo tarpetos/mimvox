@@ -365,7 +365,9 @@ pub(super) fn heard(s: &mut AppState, ev: &crate::engine::protocol::Event) {
     };
     note(s, id, |notes| notes.epochs = total);
     s.queue.started(id);
-    run(s, id, voice, 0, total, true);
+    // The engine begins a whole training with "preprocess", whatever checkpoint the voice had.
+    let resumed = v.paused.is_some() && ev.data["stage"] == "train";
+    run(s, id, voice, 0, total, resumed);
     s.train.job = ev.job.clone();
 }
 
