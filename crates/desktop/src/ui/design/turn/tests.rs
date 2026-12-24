@@ -250,6 +250,73 @@ fn a_take_made_while_the_app_was_at_rest_says_its_real_time() {
     assert_eq!(s.queue.items[0].elapsed_s.map(f32::round), Some(6.0));
 }
 
+/// Something happens in the app `at` seconds after its start.
+fn wakes(s: &mut AppState, at: f64) {
+    shell::at_rest_until(s, at);
+    s.shell.now = at;
+}
+
+fn time_of_only_row(s: &AppState) -> (Status, Option<f32>) {
+    assert_eq!(s.queue.items.len(), 1);
+    (s.queue.items[0].status, s.queue.items[0].elapsed_s.map(f32::round))
+}
+
+#[test]
+fn a_take_made_right_after_a_restart_says_its_real_time() {
+    for cut_off in [false, true] {
+        let folder = store::Folder::new(&format!("design-start-{cut_off}"));
+        let mut s = app();
+        s.queue.set_paused(!cut_off);
+        generate(&mut s);
+        s.queue.set_paused(false);
+        books::tests::save(&mut s.queue, &folder);
+
+        let mut s = app();
+        s.queue = books::tests::load(&folder);
+        s.shell.engine = EngineStatus::Starting { since: 0.3 };
+        wakes(&mut s, 0.3);
+        if cut_off {
+            assert_eq!(states(&s)[0].1, Paused);
+            queue::retry(&mut s, 1);
+        }
+        queue::settle(&mut s);
+        assert_eq!((states(&s)[0].1, asked(&s).len()), (Waiting, 0), "the engine is not there yet");
+        wakes(&mut s, 20.0);
+        s.shell.engine = app().shell.engine;
+        queue::settle(&mut s);
+        assert_eq!((states(&s)[0].1, asked(&s).len()), (Running, 1));
+        shell::at_rest_until(&mut s, 27.0);
+        made(&mut s, "one");
+        assert_eq!(time_of_only_row(&s), (Done, Some(7.0)), "cut off: {cut_off}");
+    }
+}
+
+#[test]
+fn a_take_tried_again_says_the_time_of_its_last_try() {
+    let ends: [fn(&mut AppState); 2] = [
+        |s| answer(s, Err(EngineError::new("internal", "No."))),
+        |s| {
+            super::super::cancel(s);
+            answer(s, Err(EngineError::new("cancelled", "x")));
+        },
+    ];
+    for (end, status) in ends.into_iter().zip([Failed, Stopped]) {
+        let mut s = app();
+        wakes(&mut s, 10.0);
+        generate(&mut s);
+        wakes(&mut s, 14.0);
+        end(&mut s);
+        assert_eq!(time_of_only_row(&s), (status, None));
+        wakes(&mut s, 100.0);
+        queue::retry(&mut s, 1);
+        queue::settle(&mut s);
+        assert_eq!((states(&s)[0].1, asked(&s).len()), (Running, 2));
+        shell::at_rest_until(&mut s, 107.0);
+        made(&mut s, "one");
+        assert_eq!(time_of_only_row(&s), (Done, Some(7.0)), "{status:?}");
+    }
+}
+
 /// The engine tells nobody when a take that another program asked for is made.
 #[test]
 fn a_busy_engine_that_says_nothing_is_asked_again_after_a_while() {
