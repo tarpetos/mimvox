@@ -1553,6 +1553,8 @@ pub fn scenes() -> &'static [super::Scene] {
         ("licence-greyed-history", scene_greyed_history),
         ("licence-greyed-books", scene_greyed_books),
         ("licence-commercial-book", scene_commercial_book),
+        ("licence-read-personal-voice", |s| book::scene_personal_voice(s, false)),
+        ("licence-read-personal-role", |s| book::scene_personal_voice(s, true)),
         ("licence-origin-question", scene_origin_question),
         ("licence-choose-voice", scene_choose_voice),
         ("licence-dialog-confirm", scene_dialog_confirm),

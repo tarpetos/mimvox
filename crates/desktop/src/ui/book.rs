@@ -1609,12 +1609,18 @@ fn read_blocker(s: &AppState) -> Option<String> {
     };
     why.or_else(|| {
         let after = readers(s, b).1;
-        after
-            .ids()
-            .into_iter()
-            .flatten()
-            .any(greyed)
-            .then(|| t(if lacks_only_m4b(s) { "book.m4b_personal_voice" } else { "licence.choose_voice" }))
+        after.ids().into_iter().flatten().any(greyed).then(|| {
+            if !lacks_only_m4b(s) {
+                return t("licence.choose_voice");
+            }
+            let roles = [(Role::Men, "book.role_men"), (Role::Women, "book.role_women")].into_iter();
+            // With one voice picked, ↻ leaves the men's and women's voices of the book as they are.
+            let left = roles.filter(|(role, _)| s.book.voices < 2 && book_role_voice(b, *role).is_some_and(greyed));
+            match left.map(|(_, name)| t(name)).collect::<Vec<_>>().join(", ") {
+                role if role.is_empty() => t("book.m4b_personal_voice"),
+                role => tf("book.m4b_personal_role", &[("role", &role), ("three", &t("book.voices_three"))]),
+            }
+        })
     })
 }
 
@@ -4608,6 +4614,22 @@ fn scene_m4b_left(s: &mut AppState) {
     scene_project(s, "error", CHAPTERS.len(), (0, 0));
 }
 
+/// A read Commercial book whose M4B its narrator, or its men's voice, may not make.
+pub fn scene_personal_voice(s: &mut AppState, is_role: bool) {
+    scene_project(s, "paused", CHAPTERS.len(), (0, 0));
+    licence::demo(s, true, true);
+    let b = s.book.project.as_mut().expect("a book is open");
+    b.licence = Some(mimvox_licence::label(427193));
+    let own = Some(s.shell.voices[0].id.clone());
+    s.shell.active_voice.clone_from(&own);
+    let mut personal = s.shell.voices[0].clone();
+    (personal.id, personal.not_commercial) = ("personal".into(), true);
+    s.shell.voices.push(personal);
+    let refused = Some("personal".to_owned());
+    b.voice_id = if is_role { own } else { refused.clone() };
+    b.voices = is_role.then(|| [("men".to_owned(), refused)].into());
+}
+
 /// The draft waits in the queue; with `false` it can be added, as another book is read.
 fn scene_queue(s: &mut AppState, waits: bool) {
     scene_generating(s);
@@ -5199,6 +5221,38 @@ mod commercial_tests {
         assert_eq!((method.as_str(), &sent["voice_id"], &sent["chapters"]), ("book.reread", &json!("me"), &json!([0])));
         s.book.project.as_mut().unwrap().voice_id = Some("me".into());
         assert_eq!(read_blocker(&s), None);
+    }
+
+    #[test]
+    fn a_read_book_with_a_personal_role_voice_asks_for_that_voice_first() {
+        let mut s = scene("licence-read-personal-role");
+        let role = |name| tf("book.m4b_personal_role", &[("role", &t(name)), ("three", &t("book.voices_three"))]);
+        let sent = |s: &mut AppState| {
+            reread(s, None, Some(vec![0]));
+            s.queue.items.last().expect("to be read again").params.clone()
+        };
+        assert_eq!(read_blocker(&scene("licence-read-personal-voice")), Some(t("book.m4b_personal_voice")));
+        for name in ["licence-read-personal-voice", "licence-read-personal-role"] {
+            let (s, hint) = (scene(name), read_blocker(&scene(name)));
+            assert!(turn::tests::screen(s).0.iter().any(|e| e.text == hint), "{name}");
+        }
+        assert!(lacks_only_m4b(&s) && s.book.voices == 1);
+        assert_eq!(read_blocker(&s), Some(role("book.role_men")));
+        assert_eq!(sent(&mut s)["voices"], Value::Null, "the men's voice stays");
+
+        let mut s = scene("licence-read-personal-role");
+        s.book.project.as_mut().unwrap().voices = Some([("women".to_owned(), Some("personal".to_owned()))].into());
+        assert_eq!(read_blocker(&s), Some(role("book.role_women")));
+        let own = s.shell.active_voice.clone().unwrap();
+        for role in [Role::Men, Role::Women] {
+            set_role_voice(&mut s, role, &own);
+        }
+        for (voices, women) in [(2, Value::Null), (3, json!(own))] {
+            s.book.voices = voices;
+            s.queue = Default::default();
+            assert_eq!(read_blocker(&s), Some(t("book.m4b_personal_voice")), "{voices}");
+            assert_eq!(sent(&mut s)["voices"], json!({ "men": own, "women": women }), "{voices}");
+        }
     }
 
     #[test]

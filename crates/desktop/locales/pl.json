@@ -1710,6 +1710,7 @@
   "book.m4b_when_all": "M4B powstanie, gdy wszystkie rozdziały książki będą przeczytane.",
   "book.m4b_needs_aac": "M4B wymaga ffmpeg z AAC. Ten komputer go nie ma.",
   "book.m4b_personal_voice": "Tę książkę przeczytano głosem tylko do użytku osobistego. Wybierz inny głos, a potem naciśnij ↻ obok każdego rozdziału, aby przeczytać go ponownie.",
+  "book.m4b_personal_role": "Głos tej książki dla „{role}” jest tylko do użytku osobistego. Najpierw naciśnij „{three}” i wybierz inny głos.",
   "book.m4b_untick": "Aby skończyć książkę bez niego, odznacz „{box}”.",
   "book.not_read.one": "Rozdział {list} nie jest jeszcze przeczytany.",
   "book.not_read.few": "Rozdziały {list} nie są jeszcze przeczytane.",

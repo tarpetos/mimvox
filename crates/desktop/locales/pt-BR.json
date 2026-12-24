@@ -1651,6 +1651,7 @@
   "book.m4b_when_all": "O M4B é feito quando todos os capítulos do livro estão lidos.",
   "book.m4b_needs_aac": "O M4B precisa do ffmpeg com AAC. Este computador não o tem.",
   "book.m4b_personal_voice": "Este livro foi lido com uma voz somente para uso pessoal. Escolha outra voz e pressione ↻ ao lado de cada capítulo para lê-lo de novo.",
+  "book.m4b_personal_role": "A voz deste livro para “{role}” é somente para uso pessoal. Primeiro pressione “{three}” e escolha outra voz.",
   "book.m4b_untick": "Para terminar o livro sem ele, desmarque “{box}”.",
   "book.not_read.one": "O capítulo {list} ainda não foi lido.",
   "book.not_read.other": "Os capítulos {list} ainda não foram lidos.",
