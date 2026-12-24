@@ -119,7 +119,8 @@ flowchart LR
 
 ## Engine internals (event-driven)
 
-The engine never polls: no `while True`, no sleep loops, no "check every N ms". Everything is driven by events on
+The engine does not poll: no `while True`, no "check every N ms". The one exception is `_alone` in `book.py`, a short
+sleep loop in which `book.cancel` and `book.delete` wait for a chapter that is being reread. Everything else is driven by events on
 **one asyncio event loop** (`server.py`, helpers in `aio.py`).
 
 | Piece | How it works |

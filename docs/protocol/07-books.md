@@ -145,6 +145,10 @@ only shows it.
   from the next paragraph or change of voice on; what is spoken keeps its sound.
 - `book.resume` goes on from the next unfinished segment (see [Resume](#resume-what-is-on-disk)); a chapter whose segments were
   all made before the stop but whose file was not written is finished first (`book.chapter`).
+- When every chapter is done, `book.resume` only makes the M4B and finishes the book. It needs no voice then, and its
+  answer and `book.done` have no accent or reference fields. It also takes a `done` book whose `m4b` is set and `null`
+  in its summary (the M4B could not be made).
+- An M4B made before is `null` again once `book.add` adds a chapter. Its file stays until the next one.
 - `book.pause`: the segment being made is made again on resume; a chapter file being written is finished first, with its
   `book.chapter`.
 - A book goes on only in the mode it was started in (`licence` in its summary, `null` for Personal and for a book from
@@ -157,6 +161,7 @@ only shows it.
 ## `book.reread` / `book.play`
 - `book.reread` leaves the book `paused` (`new` when nothing is made), or `done` when every chapter is still made;
   `book.resume` reads on. While it runs, `book.resume` and `book.start` of the book answer `busy`.
+  `book.cancel` and `book.delete` wait for it.
 - A chapter whose file another chapter has too (books of 0.13.3 and earlier) leaves the file there and gets one of its
   own.
 - `book.play` decodes into `<data>/tmp/play/book-<id>-<NNN>.wav`, gone at the next engine start.
