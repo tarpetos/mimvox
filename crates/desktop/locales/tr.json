@@ -1650,6 +1650,7 @@
   "book.only_to_finish": "Tüm bölümler okundu. Kitabı M4B olmadan bitirmek için “{button}” düğmesine basın.",
   "book.m4b_when_all": "M4B, kitabın tüm bölümleri okununca yapılır.",
   "book.m4b_needs_aac": "M4B için AAC destekli ffmpeg gerekir. Bu bilgisayarda yok.",
+  "book.m4b_personal_voice": "Bu kitap yalnızca kişisel kullanım için olan bir sesle okundu. Başka bir ses seçin, sonra her bölümü yeniden okumak için yanındaki ↻ düğmesine basın.",
   "book.m4b_untick": "Kitabı M4B olmadan bitirmek için “{box}” işaretini kaldırın.",
   "book.not_read.one": "Bölüm {list} henüz okunmadı.",
   "book.not_read.other": "Bölüm {list} henüz okunmadı.",

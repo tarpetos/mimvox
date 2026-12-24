@@ -1709,6 +1709,7 @@
   "book.only_to_finish": "Všechny kapitoly jsou přečtené. Knihu bez M4B dokončíte tlačítkem „{button}“.",
   "book.m4b_when_all": "M4B se vytvoří, až budou přečtené všechny kapitoly knihy.",
   "book.m4b_needs_aac": "M4B potřebuje ffmpeg s AAC. Tento počítač ho nemá.",
+  "book.m4b_personal_voice": "Tato kniha byla přečtena hlasem jen pro osobní použití. Vyberte jiný hlas a stisknutím ↻ u každé kapitoly ji nechte přečíst znovu.",
   "book.m4b_untick": "Chcete-li knihu dokončit bez něj, zrušte zaškrtnutí „{box}“.",
   "book.not_read.one": "Kapitola {list} ještě není přečtená.",
   "book.not_read.few": "Kapitoly {list} ještě nejsou přečtené.",

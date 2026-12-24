@@ -1591,6 +1591,7 @@
   "book.only_to_finish": "Semua bab sudah dibacakan. Tekan “{button}” untuk menyelesaikan buku tanpa M4B.",
   "book.m4b_when_all": "M4B dibuat setelah semua bab buku ini dibacakan.",
   "book.m4b_needs_aac": "M4B memerlukan ffmpeg dengan AAC. Komputer ini tidak memilikinya.",
+  "book.m4b_personal_voice": "Buku ini dibacakan dengan suara yang hanya untuk penggunaan pribadi. Pilih suara lain, lalu tekan ↻ di samping setiap bab untuk membacakannya lagi.",
   "book.m4b_untick": "Untuk menyelesaikan buku tanpa M4B, hapus centang “{box}”.",
   "book.not_read.other": "Bab {list} belum dibacakan.",
   "book.left_out.other": "{n} bab buku ini belum dibacakan. Centang untuk membacakannya.",

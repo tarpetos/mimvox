@@ -1650,6 +1650,7 @@
   "book.only_to_finish": "Every chapter is read. Press “{button}” to finish the book without an M4B.",
   "book.m4b_when_all": "The M4B is made when every chapter of the book is read.",
   "book.m4b_needs_aac": "The M4B needs ffmpeg with AAC. This computer does not have it.",
+  "book.m4b_personal_voice": "This book was read with a voice for personal use only. Choose another voice, then press ↻ beside each chapter to read it again.",
   "book.m4b_untick": "To finish the book without it, untick “{box}”.",
   "book.not_read.one": "Chapter {list} is not read yet.",
   "book.not_read.other": "Chapters {list} are not read yet.",

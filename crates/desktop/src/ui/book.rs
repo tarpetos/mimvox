@@ -1609,7 +1609,12 @@ fn read_blocker(s: &AppState) -> Option<String> {
     };
     why.or_else(|| {
         let after = readers(s, b).1;
-        after.ids().into_iter().flatten().any(greyed).then(|| t("licence.choose_voice"))
+        after
+            .ids()
+            .into_iter()
+            .flatten()
+            .any(greyed)
+            .then(|| t(if lacks_only_m4b(s) { "book.m4b_personal_voice" } else { "licence.choose_voice" }))
     })
 }
 
@@ -5169,6 +5174,31 @@ mod commercial_tests {
         ]});
         answer(&mut s, book);
         assert_eq!(s.book.draft.as_ref().unwrap().book_id.as_deref(), Some("copy"));
+    }
+
+    #[test]
+    fn a_read_book_with_a_personal_voice_is_read_again_with_the_picked_one() {
+        let mut s = scene("licence-greyed-books");
+        let mut book = personal_book(&s);
+        (book["licence"], book["status"], book["voices"]) = (json!("MVX-0427193"), json!("paused"), Value::Null);
+        book["voice_id"] = json!("pro");
+        book["chapter_list"].as_array_mut().unwrap().truncate(1);
+        let d = s.book.draft.as_mut().unwrap();
+        d.chapters.truncate(1);
+        s.book.book_texts = vec![BookText { key: d.chapters[0].key(), text: d.chapters[0].text.clone() }];
+        s.book.project = Some(serde_json::from_value(book).unwrap());
+        (s.book.voices, s.book.m4b) = (1, true);
+        assert!(lacks_only_m4b(&s));
+        s.shell.voices.iter_mut().for_each(|v| v.not_commercial = v.id == "pro");
+        for picked in ["pro", "me"] {
+            s.shell.active_voice = Some(picked.into());
+            assert_eq!(read_blocker(&s), Some(t("book.m4b_personal_voice")), "{picked}: it did not read the book");
+        }
+        reread(&mut s, None, Some(vec![0]));
+        let (method, sent) = asked(&s).pop().unwrap();
+        assert_eq!((method.as_str(), &sent["voice_id"], &sent["chapters"]), ("book.reread", &json!("me"), &json!([0])));
+        s.book.project.as_mut().unwrap().voice_id = Some("me".into());
+        assert_eq!(read_blocker(&s), None);
     }
 
     #[test]

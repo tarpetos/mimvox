@@ -1650,6 +1650,7 @@
   "book.only_to_finish": "Tutti i capitoli sono letti. Premi “{button}” per finire il libro senza M4B.",
   "book.m4b_when_all": "L'M4B viene creato quando tutti i capitoli del libro sono letti.",
   "book.m4b_needs_aac": "L'M4B richiede ffmpeg con AAC. Questo computer non ce l'ha.",
+  "book.m4b_personal_voice": "Questo libro è stato letto con una voce solo per uso personale. Scegli un'altra voce, poi premi ↻ accanto a ogni capitolo per rileggerlo.",
   "book.m4b_untick": "Per finire il libro senza M4B, deseleziona “{box}”.",
   "book.not_read.one": "Il capitolo {list} non è ancora letto.",
   "book.not_read.other": "I capitoli {list} non sono ancora letti.",

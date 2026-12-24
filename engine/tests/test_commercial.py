@@ -770,6 +770,51 @@ def test_a_voice_named_in_the_request_stands_in_for_a_refused_one_only_in_a_stop
     assert is_kept is (status == "done" or role == "model")
 
 
+@pytest.mark.parametrize("status", ["paused", "error", "cancelled", "done"])
+@pytest.mark.parametrize("model", ["auto", "omnivoice"])
+def test_a_read_book_goes_on_after_a_reread_with_an_allowed_voice_but_not_with_a_refused_model(
+    ctx, tmp_path, monkeypatch, status, model
+):
+    from mimvox_engine import book
+
+    refused_voice = voice_from(ctx, take(ctx, "omnivoice"))["id"]
+    own = voice_from(ctx, clip(tmp_path / "me.wav"))["id"]
+    data = config.data_dir(ctx)
+    licence.load(NUMBER)
+    started = []
+    monkeypatch.setattr(book, "_start", lambda ctx, data, bid, vs: started.append(vs) or "job1")
+    settings = book._settings({"language": "en", "m4b": True, "voice_id": refused_voice}) | {"model": model}
+    chapters = [{"title": f"{i}", "text": "Hi.", "words": 1} for i in range(2)]
+    bid = book._create(data, "Novel", None, None, chapters, settings, None)["id"]
+    state = book._load(data, bid)[1]
+    state["status"] = status
+    for chapter in state["chapters"]:
+        chapter["status"] = "done"
+    book._save_state(data, bid, state)
+
+    asyncio.run(book.book_reread(ctx, {"id": bid, "voice_id": own, "chapters": [0, 1]}))
+    assert book._load(data, bid)[0]["settings"]["voice_id"] == own
+    if model == "omnivoice":
+        assert refusal(book.book_resume, ctx, {"id": bid}).reason == "commercial"
+        return
+    real, checked = book._check_commercial, []
+
+    async def voices_of(ctx, data, st):  # the model itself is not installed here
+        await real(data, st)
+        checked.append(st["voice_id"])
+        return {"narrator": types.SimpleNamespace(backend=None, choice=NoFields(), ref_fields={})}
+
+    monkeypatch.setattr(book, "_voices", voices_of)
+    monkeypatch.setattr(book.tts, "check_card_free", lambda _backend: None)
+    asyncio.run(book.book_resume(ctx, {"id": bid}))
+    assert checked == [own] and len(started) == 1
+
+
+class NoFields:
+    def fields(self):
+        return {}
+
+
 @pytest.mark.parametrize(
     ("status", "is_read"), [*itertools.product(["paused", "error", "cancelled"], [False, True]), ("done", True)]
 )
