@@ -465,6 +465,7 @@ async def _voices(ctx: Context, data: config.DataDir, st: dict[str, Any]) -> dic
 
 async def _check_commercial(data: config.DataDir, st: dict[str, Any]) -> None:
     """What ``_voices`` refuses in Commercial mode, for a book that needs no voice any more."""
+    tts.check_model_allowed(st)
     for vid in (st["voice_id"], *(st.get("voices") or {}).values()):
         if vid:
             await voices.check_commercial(data, vid)

@@ -19,6 +19,7 @@ from . import (
     backends,
     components,
     config,
+    licence,
     marks,
     media,
     normox,
@@ -512,15 +513,30 @@ def speech_language(params: dict[str, Any], key: str = "language") -> tuple[str,
     if backend is None and waiting:
         _check_state("loading" if "loading" in waiting else "paused")
     if backend is None:
-        raise EngineError(
-            "bad_request",
-            backends.advice(lang) or t("tts.no_model_for_language", language=names.name(lang)),
-            f"no voice model speaks {lang!r} (available: {', '.join(sorted(backends.languages()))})",
-        )
+        raise _no_model(lang)
     return lang, backend
 
 
-def named_model(model: Any, lang: str, design: bool = False) -> backends.TtsBackend:
+def _no_model(lang: str) -> EngineError:
+    return EngineError(
+        "bad_request",
+        backends.advice(lang) or t("tts.no_model_for_language", language=names.name(lang)),
+        f"no voice model speaks {lang!r} (available: {', '.join(sorted(backends.languages()))})",
+    )
+
+
+def check_model_allowed(params: dict[str, Any]) -> None:
+    """The models ``speech_language`` refuses in Commercial mode, for work that needs none loaded."""
+    if not licence.commercial():
+        return
+    model, lang = params.get("model") or "auto", str(params.get("language") or "en").lower()
+    if model != "auto":
+        _allowed_model(model)
+    elif not any(lang in b.languages and not b.blocked() for b in backends.all_backends()):
+        raise _no_model(lang)
+
+
+def _allowed_model(model: Any) -> backends.TtsBackend:
     backend = backends.by_name(model) if isinstance(model, str) else None
     if backend is None or backend.name == "holos":
         raise EngineError(
@@ -529,6 +545,11 @@ def named_model(model: Any, lang: str, design: bool = False) -> backends.TtsBack
             f"{', '.join(b.name for b in backends.all_backends() if b.name != 'holos' and not b.blocked())}",
         )
     backend.check_allowed()
+    return backend
+
+
+def named_model(model: Any, lang: str, design: bool = False) -> backends.TtsBackend:
+    backend = _allowed_model(model)
     if backend.failed():
         raise EngineError("not_ready", t("tts.model_not_started", model=backend.label))
     if backend.status() == "missing":

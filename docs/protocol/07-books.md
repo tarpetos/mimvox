@@ -146,8 +146,8 @@ only shows it.
 - `book.resume` goes on from the next unfinished segment (see [Resume](#resume-what-is-on-disk)); a chapter whose segments were
   all made before the stop but whose file was not written is finished first (`book.chapter`).
 - When every chapter is done, `book.resume` only makes the M4B and finishes the book. It needs no voice then, and its
-  answer and `book.done` have no accent or reference fields. In Commercial mode the book's voices are refused as for a
-  reading. It also takes a `done` book whose `m4b` is set and `null`
+  answer and `book.done` have no accent or reference fields. In Commercial mode the book's model and voices are refused
+  as for a reading. It also takes a `done` book whose `m4b` is set and `null`
   in its summary (the M4B could not be made).
 - An M4B made before is `null` again once `book.add` adds a chapter. Its file stays until the next one.
 - `book.pause`: the segment being made is made again on resume; a chapter file being written is finished first, with its

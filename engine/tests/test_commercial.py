@@ -693,6 +693,39 @@ def test_a_read_book_makes_no_m4b_with_a_voice_that_commercial_mode_refuses(
     assert started == [None]
 
 
+@pytest.mark.parametrize("status", ["paused", "error", "cancelled", "done"])
+@pytest.mark.parametrize("edited", [{"model": "omnivoice"}, {"model": "auto", "language": "xx"}])
+def test_a_read_book_makes_no_m4b_with_a_model_that_commercial_mode_refuses(ctx, tmp_path, monkeypatch, status, edited):
+    from mimvox_engine import book
+
+    refused_voice = voice_from(ctx, take(ctx, "omnivoice"))["id"]
+    data = config.data_dir(ctx)
+    licence.load(NUMBER)
+    monkeypatch.setattr(book, "_start", lambda *args: pytest.fail("a job was started"))
+    settings = book._settings({"voice_id": refused_voice, "language": "en", "m4b": True})
+    chapters = [{"title": "One", "text": "Hi.", "words": 1}]
+    bid = book._create(data, "Novel", None, None, chapters, settings, "asked")["id"]
+    made, state = book._load(data, bid)
+    made["settings"].update(edited)
+    book._write_book(data, bid, made)
+    state["status"] = "paused"
+    book._save_state(data, bid, state)
+    as_read = refusal(book.book_resume, ctx, {"id": bid})  # refused for the model, before the voice
+    state["status"] = status
+    state["chapters"][0]["status"] = "done"
+    book._save_state(data, bid, state)
+    calls = [(book.book_resume, {"id": bid})]
+    if status != "done":  # a finished book is only reported by its ref
+        calls.append((book.book_start, {"ref": "asked"}))
+    for fn, params in calls:
+        refused = refusal(fn, ctx, params)
+        assert (refused.code, refused.message, refused.reason) == (as_read.code, as_read.message, as_read.reason)
+    if edited["model"] == "omnivoice":
+        assert is_about(as_read, "OmniVoice")
+    else:
+        assert as_read.message == i18n.t("licence.no_model", language="XX")
+
+
 def test_an_older_voice_with_recordings_is_the_users_own(ctx):
     voice = old_voice(ctx)
     clip(config.data_dir(ctx).voice("old") / "dataset" / "part1.wav")
