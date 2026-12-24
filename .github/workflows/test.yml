@@ -80,7 +80,9 @@ jobs:
       matrix:
         include:
           - { name: Linux, os: ubuntu-latest }
-          - { name: Windows, os: windows-latest }
+          # The mark's tests take half of the time on Windows: together they ran into the limit.
+          - { name: Windows, os: windows-latest, tests: --ignore=engine/tests/test_loudmark.py }
+          - { name: "Windows, mark", os: windows-latest, tests: engine/tests/test_loudmark.py }
           - { name: macOS, os: "${{ inputs.mac && 'macos-latest' || '' }}" }
     defaults:
       run:
@@ -96,8 +98,8 @@ jobs:
         if: inputs.engine && matrix.os
         env:
           UV_PYTHON: "3.14"
-        run: uv run --group test pytest
+        run: uv run --group test pytest ${{ matrix.tests }}
 
       - name: Setup tests on the Python setup runs on
-        if: inputs.engine && matrix.os
+        if: inputs.engine && matrix.os && matrix.name != 'Windows, mark'
         run: uv run --no-project --python 3.12 --with pytest pytest --noconftest -p no:cacheprovider engine/tests/test_setup_tool.py
