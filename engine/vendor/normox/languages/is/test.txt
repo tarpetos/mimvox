@@ -1,0 +1,118 @@
+# count
+Það eru {35|þrjátíu og fimm} nemendur í bekknum.
+Ég á {2|tvo} bræður og {3|þrjár} systur.
+Við keyptum {4|fjögur} epli og {2|tvær} mjólkurfernur.
+Hún á {1|einn} hund og {3|þrjá} ketti.
+Þetta gerðist fyrir {3|þremur} árum.
+Strákurinn er {4|fjögurra} ára.
+Bókin er {204|tvö hundruð og fjórar} blaðsíður.
+Við gistum í {2|tvær} nætur á hótelinu.
+Þau búa þarna með {3|þremur} börnum sínum.
+Um {40.000|fjörutíu þúsund} manns mættu á tónleikana.
+Myndbandið er með {1.000.000|eina milljón|ein milljón} áhorf.
+Íbúar eru {2.345.678|tvær milljónir þrjú hundruð fjörutíu og fimm þúsund sex hundruð sjötíu og átta}.
+Það vantar {2|tvo} leikmenn í liðið.
+Hann skoraði {21|tuttugu og eitt} stig.
+Ég bíð eftir {4|fjórum} pökkum að utan.
+Leitað er til {3|þriggja} sérfræðinga.
+
+# range
+Það tekur {3-5|þrjá til fimm} daga að fá pakkann.
+Þetta er {2-3|tveggja til þriggja} daga ferð.
+Verðið hækkaði um {5-7%|fimm til sjö prósent}.
+KR vann leikinn {3-1|þrjú eitt}.
+Leiknum lauk með jafntefli, {2-2|tvö tvö}.
+Hann var forstjóri árin {2015-2020|tvö þúsund og fimmtán til tvö þúsund og tuttugu}.
+Við þurfum {10 - 15|tíu til fimmtán} manns í verkið.
+Námskeiðið er fyrir börn {8-12|átta til tólf} ára.
+
+# year
+Amma fæddist árið {1954|nítján hundruð fimmtíu og fjögur}.
+Ísland varð lýðveldi {1944|nítján hundruð fjörutíu og fjögur}.
+Mótið verður haldið árið {2026|tvö þúsund tuttugu og sex}.
+Alþingi var stofnað árið {930|níu hundruð og þrjátíu}.
+Hrunið varð haustið {2008|tvö þúsund og átta}.
+Húsið er byggt {1900|nítján hundruð}.
+Hann lést {44 f.Kr.|fjörutíu og fjögur fyrir Krist}
+
+# date
+Þjóðhátíðardagurinn er {17. júní|sautjándi júní|sautjánda júní}.
+Hún á afmæli þann {3. maí|þriðja maí}.
+Fundurinn verður {5.4.2024|fimmta apríl tvö þúsund tuttugu og fjögur}.
+Skólinn byrjar mánudaginn {22. ágúst|tuttugasta og annan ágúst}.
+Tilboðið gildir til {2. júní|annars júní}.
+Lokað frá {24.-26. des.|tuttugasta og fjórða til tuttugasta og sjötta desember}
+Opið frá {1. maí til 30. sept.|fyrsta maí til þrítugasta september}
+Samningurinn var undirritaður {11/3 2021|ellefta mars tvö þúsund tuttugu og eitt}.
+Skrifað {2023-04-11|ellefta apríl tvö þúsund tuttugu og þrjú}.
+Þetta gerðist {12. okt. sl.|tólfta október síðastliðinn.}
+
+# ordinal
+Við búum á {3. hæð|þriðju hæð}.
+Hún er í {5. bekk|fimmta bekk}.
+Liðið endaði í {2. sæti|öðru sæti}.
+Þetta er í {2. sinn|annað sinn|öðru sinni} sem hann vinnur.
+{20. öldin|Tuttugasta öldin} var viðburðarík.
+Handrit frá {13. öld|þrettándu öld}.
+Hann keypti íbúð á {2. hæð|annarri hæð}.
+Farið er eftir {27. gr.|tuttugustu og sjöundu grein} laganna.
+Krakkar í {8.-10. bekk|áttunda til tíunda bekk} fara í ferðina.
+Kristján {X|tíundi} var konungur Íslands.
+
+# time
+Fundurinn byrjar {kl. 9:30|klukkan níu þrjátíu}.
+Mætum {kl. 14|klukkan fjórtán} við skólann.
+Opið virka daga {10-18|tíu til átján}.
+Strætó fer {kl. 7:05|klukkan sjö núll fimm}.
+Leikurinn hefst {kl. 19.45|klukkan nítján fjörutíu og fimm}.
+Sýningin er {kl. 20:00-22:15|klukkan tuttugu til tuttugu og tvö fimmtán}.
+Ég kem {kl. 2|klukkan tvö}.
+Myndin er {1 klst.|ein klukkustund} og {42 mín.|fjörutíu og tvær mínútur}
+
+# unit
+Hann hljóp {10 km|tíu kílómetra} í morgun.
+Íbúðin er {85 fm|áttatíu og fimm fermetrar}.
+Bættu við {2 dl|tveimur desílítrum|tvo desílítra} af mjólk.
+Setjið {3 msk.|þrjár matskeiðar} af sykri út í.
+Bakið við {180°C|hundrað og áttatíu gráður á Celsíus} í hálftíma.
+Hámarkshraði er {90 km/klst|níutíu kílómetrar á klukkustund}.
+Pakkinn vegur {2,5 kg|tvö komma fimm kíló}.
+Síminn er með {128GB|hundrað tuttugu og átta gígabæta|hundrað tuttugu og átta gígabæti|hundrað tuttugu og átta gígabætum} minni.
+Þetta er {3 km|þriggja kílómetra} löng leið.
+Frostið fór í {-12°|mínus tólf gráður}.
+Um {52%|fimmtíu og tvö prósent} kusu.
+Fáðu {20%|tuttugu prósenta} afslátt.
+Borðið er {120x80 cm|hundrað og tuttugu sinnum áttatíu sentímetrar}.
+Setjið {1/2 tsk|hálfa teskeið|hálf teskeið} af salti.
+
+# money
+Peysan kostar {8.990 kr.|átta þúsund níu hundruð og níutíu krónur}
+Miðinn er á {2.500 kr|tvö þúsund og fimm hundruð krónur}.
+Ég borgaði {4 evrur|fjórar evrur} fyrir kaffið.
+Félagið tapaði {3 milljónum|þremur milljónum} króna.
+Hagnaður var {2,3 ma.kr.|tveir komma þrír milljarðar króna.}
+Leigan er {250þús|tvö hundruð og fimmtíu þúsund} á mánuði.
+Styrkurinn nemur {4 m.kr.|fjórum milljónum króna.}
+Flugið kostaði {$450|fjögur hundruð og fimmtíu dollara}.
+Verð {1.290 kr/kg|eitt þúsund tvö hundruð og níutíu krónur á kílóið}.
+Hann vann {21 milljón|tuttugu og eina milljón} í lottó.
+Selst á {15.000,-|fimmtán þúsund krónur}
+
+# other
+Hringdu í síma {555 1234|fimm fimm fimm, einn tveir þrír fjórir}.
+Hringið í {112|einn einn tveir} í neyð.
+Komdu með {t.d.|til dæmis} pítsu og gos.
+Þetta er ódýrt, {þ.e.|það er} miðað við gæði.
+Epli, perur, bananar {o.s.frv.|og svo framvegis.}
+Þetta er {skv.|samkvæmt} lögum.
+Um er að ræða {3ja herb.|þriggja herbergja} íbúð.
+Hann býr á Laugavegi {21|tuttugu og eitt}.
+Sjá {bls. 44|blaðsíðu fjörutíu og fjögur} í bókinni.
+Ég á iPhone {13|þrettán}.
+Prentaðu þetta á {A4|A fjóra|A fjórir} blað.
+Hann fékk {COVID-19|COVID nítján} í fyrra.
+Lög {nr. 77/1998|númer sjötíu og sjö frá nítján hundruð níutíu og átta} um lögmenn.
+Hún æfir {3x|þrisvar} í viku.
+Ég hef komið þangað {2 sinnum|tvisvar sinnum}.
+Reiknaðu {5+3=8|fimm plús þrír er jafnt og átta}.
+Heimilisfangið er {101|hundrað og einn} Reykjavík.

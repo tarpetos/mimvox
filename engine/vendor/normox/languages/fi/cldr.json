@@ -1,0 +1,4489 @@
+{
+ "numbers": {
+  "%spellout-numbering-year": {
+   "int": [
+    [0, 1, "=%spellout-numbering="]
+   ],
+   "dec": "=0.0="
+  },
+  "%spellout-numbering": {
+   "int": [
+    [0, 1, "=%spellout-cardinal="]
+   ]
+  },
+  "%spellout-cardinal": {
+   "int": [
+    [0, 1, "nolla"],
+    [1, 1, "yksi"],
+    [2, 1, "kaksi"],
+    [3, 1, "kolme"],
+    [4, 1, "neljä"],
+    [5, 1, "viisi"],
+    [6, 1, "kuusi"],
+    [7, 1, "seitsemän"],
+    [8, 1, "kahdeksan"],
+    [9, 1, "yhdeksän"],
+    [10, 10, "kymmenen"],
+    [11, 10, ">>toista"],
+    [20, 10, "<<­kymmentä[­>>]"],
+    [100, 100, "sata[­>>]"],
+    [200, 100, "<<­sataa[­>>]"],
+    [1000, 1000, "tuhat[­>>]"],
+    [2000, 1000, "<<­tuhatta[­>>]"],
+    [1000000, 1000000, "<< miljoona[ >>]"],
+    [2000000, 1000000, "<< miljoonaa[ >>]"],
+    [1000000000, 1000000000, "<< miljardi[ >>]"],
+    [2000000000, 1000000000, "<< miljardia[ >>]"],
+    [1000000000000, 1000000000000, "<< biljoona[ >>]"],
+    [2000000000000, 1000000000000, "<< biljoonaa[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pilkku >>"
+  },
+  "%spellout-cardinal-genitive": {
+   "int": [
+    [0, 1, "nollan"],
+    [1, 1, "yhden"],
+    [2, 1, "kahden"],
+    [3, 1, "kolmen"],
+    [4, 1, "neljän"],
+    [5, 1, "viiden"],
+    [6, 1, "kuuden"],
+    [7, 1, "seitsemän"],
+    [8, 1, "kahdeksan"],
+    [9, 1, "yhdeksän"],
+    [10, 10, "kymmenen"],
+    [11, 10, ">>toista"],
+    [20, 10, "<<­kymmenen[­>>]"],
+    [100, 100, "sadan[­>>]"],
+    [200, 100, "<<­sadan[­>>]"],
+    [1000, 1000, "tuhannen[­>>]"],
+    [2000, 1000, "<<­tuhannen[­>>]"],
+    [1000000, 1000000, "<< miljoonan[ >>]"],
+    [2000000, 1000000, "<< miljoonan[ >>]"],
+    [1000000000, 1000000000, "<< miljardin[ >>]"],
+    [2000000000, 1000000000, "<< miljardin[ >>]"],
+    [1000000000000, 1000000000000, "<< biljoonan[ >>]"],
+    [2000000000000, 1000000000000, "<< biljoonan[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pilkku >>"
+  },
+  "%spellout-cardinal-partitive": {
+   "int": [
+    [0, 1, "nollaa"],
+    [1, 1, "yhtä"],
+    [2, 1, "kahta"],
+    [3, 1, "kolmea"],
+    [4, 1, "neljää"],
+    [5, 1, "viittä"],
+    [6, 1, "kuutta"],
+    [7, 1, "seitsemää"],
+    [8, 1, "kahdeksaa"],
+    [9, 1, "yhdeksää"],
+    [10, 10, "kymmentä"],
+    [11, 10, ">>toista"],
+    [20, 10, "<<­kymmentä[­>>]"],
+    [100, 100, "sataa[­>>]"],
+    [200, 100, "<<­sataa[­>>]"],
+    [1000, 1000, "tuhatta[­>>]"],
+    [2000, 1000, "<<­tuhatta[­>>]"],
+    [1000000, 1000000, "<< miljoonaa[ >>]"],
+    [2000000, 1000000, "<< miljoonaa[ >>]"],
+    [1000000000, 1000000000, "<< miljardia[ >>]"],
+    [2000000000, 1000000000, "<< miljardia[ >>]"],
+    [1000000000000, 1000000000000, "<< biljoonaa[ >>]"],
+    [2000000000000, 1000000000000, "<< biljoonaa[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pilkku >>"
+  },
+  "%spellout-cardinal-essive": {
+   "int": [
+    [0, 1, "nollana"],
+    [1, 1, "yhtenä"],
+    [2, 1, "kahtena"],
+    [3, 1, "kolmena"],
+    [4, 1, "neljänä"],
+    [5, 1, "viitenä"],
+    [6, 1, "kuutena"],
+    [7, 1, "seitsemänä"],
+    [8, 1, "kahdeksana"],
+    [9, 1, "yhdeksänä"],
+    [10, 10, "kymmenenä"],
+    [11, 10, ">>toista"],
+    [20, 10, "<<­kymmenenä[­>>]"],
+    [100, 100, "satana[­>>]"],
+    [200, 100, "<<­satana[­>>]"],
+    [1000, 1000, "tuhantena[­>>]"],
+    [2000, 1000, "<<­tuhantena[­>>]"],
+    [1000000, 1000000, "<< miljoonana[ >>]"],
+    [2000000, 1000000, "<< miljoonana[ >>]"],
+    [1000000000, 1000000000, "<< miljardina[ >>]"],
+    [2000000000, 1000000000, "<< miljardina[ >>]"],
+    [1000000000000, 1000000000000, "<< biljoonana[ >>]"],
+    [2000000000000, 1000000000000, "<< biljoonana[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pilkku >>"
+  },
+  "%spellout-cardinal-translative": {
+   "int": [
+    [0, 1, "nollaksi"],
+    [1, 1, "yhdeksi"],
+    [2, 1, "kahdeksi"],
+    [3, 1, "kolmeksi"],
+    [4, 1, "neljäksi"],
+    [5, 1, "viideksi"],
+    [6, 1, "kuudeksi"],
+    [7, 1, "seitsemäksi"],
+    [8, 1, "kahdeksaksi"],
+    [9, 1, "yhdeksäksi"],
+    [10, 10, "kymmeneksi"],
+    [11, 10, ">>toista"],
+    [20, 10, "<<­kymmeneksi[­>>]"],
+    [100, 100, "sadaksi[­>>]"],
+    [200, 100, "<<­sadaksi[­>>]"],
+    [1000, 1000, "tuhanneksi[­>>]"],
+    [2000, 1000, "<<­tuhanneksi[­>>]"],
+    [1000000, 1000000, "<< miljoonaksi[ >>]"],
+    [2000000, 1000000, "<< miljoonaksi[ >>]"],
+    [1000000000, 1000000000, "<< miljardiksi[ >>]"],
+    [2000000000, 1000000000, "<< miljardiksi[ >>]"],
+    [1000000000000, 1000000000000, "<< biljoonaksi[ >>]"],
+    [2000000000000, 1000000000000, "<< biljoonaksi[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pilkku >>"
+  },
+  "%spellout-cardinal-inessive": {
+   "int": [
+    [0, 1, "nollassa"],
+    [1, 1, "yhdessä"],
+    [2, 1, "kahdessa"],
+    [3, 1, "kolmessa"],
+    [4, 1, "neljässä"],
+    [5, 1, "viidessä"],
+    [6, 1, "kuudessa"],
+    [7, 1, "seitsemässä"],
+    [8, 1, "kahdeksassa"],
+    [9, 1, "yhdeksässä"],
+    [10, 10, "kymmenessä"],
+    [11, 10, ">>toista"],
+    [20, 10, "<<­kymmenessä[­>>]"],
+    [100, 100, "sadassa[­>>]"],
+    [200, 100, "<<­sadassa[­>>]"],
+    [1000, 1000, "tuhannessa[­>>]"],
+    [2000, 1000, "<<­tuhannessa[­>>]"],
+    [1000000, 1000000, "<< miljoonassa[ >>]"],
+    [2000000, 1000000, "<< miljoonassa[ >>]"],
+    [1000000000, 1000000000, "<< miljardissa[ >>]"],
+    [2000000000, 1000000000, "<< miljardissa[ >>]"],
+    [1000000000000, 1000000000000, "<< biljoonassa[ >>]"],
+    [2000000000000, 1000000000000, "<< biljoonassa[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pilkku >>"
+  },
+  "%spellout-cardinal-elative": {
+   "int": [
+    [0, 1, "nollasta"],
+    [1, 1, "yhdestä"],
+    [2, 1, "kahdesta"],
+    [3, 1, "kolmesta"],
+    [4, 1, "neljästä"],
+    [5, 1, "viidestä"],
+    [6, 1, "kuudesta"],
+    [7, 1, "seitsemästä"],
+    [8, 1, "kahdeksasta"],
+    [9, 1, "yhdeksästä"],
+    [10, 10, "kymmenestä"],
+    [11, 10, ">>toista"],
+    [20, 10, "<<­kymmenestä[­>>]"],
+    [100, 100, "sadasta[­>>]"],
+    [200, 100, "<<­sadasta[­>>]"],
+    [1000, 1000, "tuhannesta[­>>]"],
+    [2000, 1000, "<<­tuhannesta[­>>]"],
+    [1000000, 1000000, "<< miljoonasta[ >>]"],
+    [2000000, 1000000, "<< miljoonasta[ >>]"],
+    [1000000000, 1000000000, "<< miljardista[ >>]"],
+    [2000000000, 1000000000, "<< miljardista[ >>]"],
+    [1000000000000, 1000000000000, "<< biljoonasta[ >>]"],
+    [2000000000000, 1000000000000, "<< biljoonasta[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pilkku >>"
+  },
+  "%spellout-cardinal-illative": {
+   "int": [
+    [0, 1, "nollaan"],
+    [1, 1, "yhteen"],
+    [2, 1, "kahteen"],
+    [3, 1, "kolmeen"],
+    [4, 1, "neljään"],
+    [5, 1, "viiteen"],
+    [6, 1, "kuuteen"],
+    [7, 1, "seitsemään"],
+    [8, 1, "kahdeksaan"],
+    [9, 1, "yhdeksään"],
+    [10, 10, "kymmeneen"],
+    [11, 10, ">>toista"],
+    [20, 10, "<<­kymmeneen[­>>]"],
+    [100, 100, "sataan[­>>]"],
+    [200, 100, "<<­sataan[­>>]"],
+    [1000, 1000, "tuhanteen[­>>]"],
+    [2000, 1000, "<<­tuhanteen[­>>]"],
+    [1000000, 1000000, "<< miljoonaan[ >>]"],
+    [2000000, 1000000, "<< miljoonaan[ >>]"],
+    [1000000000, 1000000000, "<< miljardiin[ >>]"],
+    [2000000000, 1000000000, "<< miljardiin[ >>]"],
+    [1000000000000, 1000000000000, "<< biljoonaan[ >>]"],
+    [2000000000000, 1000000000000, "<< biljoonaan[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pilkku >>"
+  },
+  "%spellout-cardinal-adessive": {
+   "int": [
+    [0, 1, "nollalla"],
+    [1, 1, "yhdellä"],
+    [2, 1, "kahdella"],
+    [3, 1, "kolmella"],
+    [4, 1, "neljällä"],
+    [5, 1, "viidellä"],
+    [6, 1, "kuudella"],
+    [7, 1, "seitsemällä"],
+    [8, 1, "kahdeksalla"],
+    [9, 1, "yhdeksällä"],
+    [10, 10, "kymmenellä"],
+    [11, 10, ">>toista"],
+    [20, 10, "<<­kymmenellä[­>>]"],
+    [100, 100, "sadalla[­>>]"],
+    [200, 100, "<<­sadalla[­>>]"],
+    [1000, 1000, "tuhannella[­>>]"],
+    [2000, 1000, "<<­tuhannella[­>>]"],
+    [1000000, 1000000, "<< miljoonalla[ >>]"],
+    [2000000, 1000000, "<< miljoonalla[ >>]"],
+    [1000000000, 1000000000, "<< miljardilla[ >>]"],
+    [2000000000, 1000000000, "<< miljardilla[ >>]"],
+    [1000000000000, 1000000000000, "<< biljoonalla[ >>]"],
+    [2000000000000, 1000000000000, "<< biljoonalla[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pilkku >>"
+  },
+  "%spellout-cardinal-ablative": {
+   "int": [
+    [0, 1, "nollalta"],
+    [1, 1, "yhdeltä"],
+    [2, 1, "kahdelta"],
+    [3, 1, "kolmelta"],
+    [4, 1, "neljältä"],
+    [5, 1, "viideltä"],
+    [6, 1, "kuudelta"],
+    [7, 1, "seitsemältä"],
+    [8, 1, "kahdeksalta"],
+    [9, 1, "yhdeksältä"],
+    [10, 10, "kymmeneltä"],
+    [11, 10, ">>toista"],
+    [20, 10, "<<­kymmeneltä[­>>]"],
+    [100, 100, "sadalta[­>>]"],
+    [200, 100, "<<­sadalta[­>>]"],
+    [1000, 1000, "tuhannelta[­>>]"],
+    [2000, 1000, "<<­tuhannelta[­>>]"],
+    [1000000, 1000000, "<< miljoonalta[ >>]"],
+    [2000000, 1000000, "<< miljoonalta[ >>]"],
+    [1000000000, 1000000000, "<< miljardilta[ >>]"],
+    [2000000000, 1000000000, "<< miljardilta[ >>]"],
+    [1000000000000, 1000000000000, "<< biljoonalta[ >>]"],
+    [2000000000000, 1000000000000, "<< biljoonalta[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pilkku >>"
+  },
+  "%spellout-cardinal-allative": {
+   "int": [
+    [0, 1, "nollalle"],
+    [1, 1, "yhdelle"],
+    [2, 1, "kahdelle"],
+    [3, 1, "kolmelle"],
+    [4, 1, "neljälle"],
+    [5, 1, "viidelle"],
+    [6, 1, "kuudelle"],
+    [7, 1, "seitsemälle"],
+    [8, 1, "kahdeksalle"],
+    [9, 1, "yhdeksälle"],
+    [10, 10, "kymmenelle"],
+    [11, 10, ">>toista"],
+    [20, 10, "<<­kymmenelle[­>>]"],
+    [100, 100, "sadalle[­>>]"],
+    [200, 100, "<<­sadalle[­>>]"],
+    [1000, 1000, "tuhannelle[­>>]"],
+    [2000, 1000, "<<­tuhannelle[­>>]"],
+    [1000000, 1000000, "<< miljoonalle[ >>]"],
+    [2000000, 1000000, "<< miljoonalle[ >>]"],
+    [1000000000, 1000000000, "<< miljardille[ >>]"],
+    [2000000000, 1000000000, "<< miljardille[ >>]"],
+    [1000000000000, 1000000000000, "<< biljoonalle[ >>]"],
+    [2000000000000, 1000000000000, "<< biljoonalle[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pilkku >>"
+  },
+  "%spellout-cardinal-plural": {
+   "int": [
+    [0, 1, "nollat"],
+    [1, 1, "yhdet"],
+    [2, 1, "kahdet"],
+    [3, 1, "kolmet"],
+    [4, 1, "neljät"],
+    [5, 1, "viidet"],
+    [6, 1, "kuudet"],
+    [7, 1, "seitsemät"],
+    [8, 1, "kahdeksat"],
+    [9, 1, "yhdeksät"],
+    [10, 10, "kymmenet"],
+    [11, 10, ">>toista"],
+    [20, 10, "<<-kymmenet[­>>]"],
+    [100, 100, "sadat[­>>]"],
+    [200, 100, "<<-sadat[­>>]"],
+    [1000, 1000, "tuhannet[­>>]"],
+    [2000, 1000, "<<­tuhannet[­>>]"],
+    [1000000, 1000000, "<< miljoonat[ >>]"],
+    [1000000000, 1000000000, "<< miljardit[ >>]"],
+    [1000000000000, 1000000000000, "<< biljoonat[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pilkku >>"
+  },
+  "%spellout-cardinal-genitive-plural": {
+   "int": [
+    [0, 1, "nollien"],
+    [1, 1, "yksien"],
+    [2, 1, "kaksien"],
+    [3, 1, "kolmien"],
+    [4, 1, "neljien"],
+    [5, 1, "viisien"],
+    [6, 1, "kuusien"],
+    [7, 1, "seitsemien"],
+    [8, 1, "kahdeksien"],
+    [9, 1, "yhdeksien"],
+    [10, 10, "kymmenien"],
+    [11, 10, ">>toista"],
+    [20, 10, "<<­kymmenien[­>>]"],
+    [100, 100, "satojen[­>>]"],
+    [200, 100, "<<­satojen[­>>]"],
+    [1000, 1000, "tuhansien[­>>]"],
+    [2000, 1000, "<<­tuhansien[­>>]"],
+    [1000000, 1000000, "<< miljoonien[ >>]"],
+    [2000000, 1000000, "<< miljoonien[ >>]"],
+    [1000000000, 1000000000, "<< miljardien[ >>]"],
+    [2000000000, 1000000000, "<< miljardien[ >>]"],
+    [1000000000000, 1000000000000, "<< biljoonien[ >>]"],
+    [2000000000000, 1000000000000, "<< biljoonien[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pilkku >>"
+  },
+  "%spellout-cardinal-partitive-plural": {
+   "int": [
+    [0, 1, "nollia"],
+    [1, 1, "yksiä"],
+    [2, 1, "kaksia"],
+    [3, 1, "kolmia"],
+    [4, 1, "neljiä"],
+    [5, 1, "viisiä"],
+    [6, 1, "kuusia"],
+    [7, 1, "seitsemiä"],
+    [8, 1, "kahdeksia"],
+    [9, 1, "yhdeksiä"],
+    [10, 10, "kymmeniä"],
+    [11, 10, ">>toista"],
+    [20, 10, "<<­kymmeniä[­>>]"],
+    [100, 100, "satoja[­>>]"],
+    [200, 100, "<<­satoja[­>>]"],
+    [1000, 1000, "tuhansia[­>>]"],
+    [2000, 1000, "<<­tuhansia[­>>]"],
+    [1000000, 1000000, "<< miljoonia[ >>]"],
+    [2000000, 1000000, "<< miljoonia[ >>]"],
+    [1000000000, 1000000000, "<< miljardeja[ >>]"],
+    [2000000000, 1000000000, "<< miljardeja[ >>]"],
+    [1000000000000, 1000000000000, "<< biljoonia[ >>]"],
+    [2000000000000, 1000000000000, "<< biljoonia[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pilkku >>"
+  },
+  "%spellout-cardinal-essive-plural": {
+   "int": [
+    [0, 1, "nollina"],
+    [1, 1, "yksinä"],
+    [2, 1, "kaksina"],
+    [3, 1, "kolmina"],
+    [4, 1, "neljinä"],
+    [5, 1, "viisinä"],
+    [6, 1, "kuusina"],
+    [7, 1, "seitseminä"],
+    [8, 1, "kahdeksina"],
+    [9, 1, "yhdeksinä"],
+    [10, 10, "kymmeninä"],
+    [11, 10, ">>toista"],
+    [20, 10, "<<­kymmeninä[­>>]"],
+    [100, 100, "satoina[­>>]"],
+    [200, 100, "<<­satoina[­>>]"],
+    [1000, 1000, "tuhansina[­>>]"],
+    [2000, 1000, "<<­tuhansina[­>>]"],
+    [1000000, 1000000, "<< miljoonina[ >>]"],
+    [2000000, 1000000, "<< miljoonina[ >>]"],
+    [1000000000, 1000000000, "<< miljardeina[ >>]"],
+    [2000000000, 1000000000, "<< miljardeina[ >>]"],
+    [1000000000000, 1000000000000, "<< biljoonina[ >>]"],
+    [2000000000000, 1000000000000, "<< biljoonina[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pilkku >>"
+  },
+  "%spellout-cardinal-translative-plural": {
+   "int": [
+    [0, 1, "nolliksi"],
+    [1, 1, "yksiksi"],
+    [2, 1, "kaksiksi"],
+    [3, 1, "kolmiksi"],
+    [4, 1, "neljiksi"],
+    [5, 1, "viisiksi"],
+    [6, 1, "kuusiksi"],
+    [7, 1, "seitsemiksi"],
+    [8, 1, "kahdeksiksi"],
+    [9, 1, "yhdeksiksi"],
+    [10, 10, "kymmeniksi"],
+    [11, 10, ">>toista"],
+    [20, 10, "<<­kymmeniksi[­>>]"],
+    [100, 100, "sadoiksi[­>>]"],
+    [200, 100, "<<­sadoiksi[­>>]"],
+    [1000, 1000, "tuhansiksi[­>>]"],
+    [2000, 1000, "<<­tuhansiksi[­>>]"],
+    [1000000, 1000000, "<< miljooniksi[ >>]"],
+    [2000000, 1000000, "<< miljooniksi[ >>]"],
+    [1000000000, 1000000000, "<< miljardeiksi[ >>]"],
+    [2000000000, 1000000000, "<< miljardeiksi[ >>]"],
+    [1000000000000, 1000000000000, "<< biljooniksi[ >>]"],
+    [2000000000000, 1000000000000, "<< biljooniksi[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pilkku >>"
+  },
+  "%spellout-cardinal-inessive-plural": {
+   "int": [
+    [0, 1, "nollissa"],
+    [1, 1, "yksissä"],
+    [2, 1, "kaksissa"],
+    [3, 1, "kolmissa"],
+    [4, 1, "neljissä"],
+    [5, 1, "viisissä"],
+    [6, 1, "kuusissa"],
+    [7, 1, "seitsemissä"],
+    [8, 1, "kahdeksissa"],
+    [9, 1, "yhdeksissä"],
+    [10, 10, "kymmenissä"],
+    [11, 10, ">>toista"],
+    [20, 10, "<<­kymmenissä[­>>]"],
+    [100, 100, "sadoissa[­>>]"],
+    [200, 100, "<<­sadoissa[­>>]"],
+    [1000, 1000, "tuhansissa[­>>]"],
+    [2000, 1000, "<<­tuhansissa[­>>]"],
+    [1000000, 1000000, "<< miljoonissa[ >>]"],
+    [2000000, 1000000, "<< miljoonissa[ >>]"],
+    [1000000000, 1000000000, "<< miljardeissa[ >>]"],
+    [2000000000, 1000000000, "<< miljardeissa[ >>]"],
+    [1000000000000, 1000000000000, "<< biljoonissa[ >>]"],
+    [2000000000000, 1000000000000, "<< biljoonissa[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pilkku >>"
+  },
+  "%spellout-cardinal-elative-plural": {
+   "int": [
+    [0, 1, "nollista"],
+    [1, 1, "yksistä"],
+    [2, 1, "kaksista"],
+    [3, 1, "kolmista"],
+    [4, 1, "neljistä"],
+    [5, 1, "viisistä"],
+    [6, 1, "kuusista"],
+    [7, 1, "seitsemistä"],
+    [8, 1, "kahdeksista"],
+    [9, 1, "yhdeksistä"],
+    [10, 10, "kymmenistä"],
+    [11, 10, ">>toista"],
+    [20, 10, "<<­kymmenistä[­>>]"],
+    [100, 100, "sadoista[­>>]"],
+    [200, 100, "<<­sadoista[­>>]"],
+    [1000, 1000, "tuhansista[­>>]"],
+    [2000, 1000, "<<­tuhansista[­>>]"],
+    [1000000, 1000000, "<< miljoonista[ >>]"],
+    [2000000, 1000000, "<< miljoonista[ >>]"],
+    [1000000000, 1000000000, "<< miljardeista[ >>]"],
+    [2000000000, 1000000000, "<< miljardeista[ >>]"],
+    [1000000000000, 1000000000000, "<< biljoonista[ >>]"],
+    [2000000000000, 1000000000000, "<< biljoonista[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pilkku >>"
+  },
+  "%spellout-cardinal-illative-plural": {
+   "int": [
+    [0, 1, "nolliin"],
+    [1, 1, "yksiin"],
+    [2, 1, "kaksiin"],
+    [3, 1, "kolmiin"],
+    [4, 1, "neljiin"],
+    [5, 1, "viisiin"],
+    [6, 1, "kuusiin"],
+    [7, 1, "seitsemiin"],
+    [8, 1, "kahdeksiin"],
+    [9, 1, "yhdeksiin"],
+    [10, 10, "kymmeniin"],
+    [11, 10, ">>toista"],
+    [20, 10, "<<­kymmeniin[­>>]"],
+    [100, 100, "satoihin[­>>]"],
+    [200, 100, "<<­satoihin[­>>]"],
+    [1000, 1000, "tuhansiin­[­>>]"],
+    [2000, 1000, "<<­tuhansiin­[­>>]"],
+    [1000000, 1000000, "<< miljooniin[ >>]"],
+    [2000000, 1000000, "<< miljooniin[ >>]"],
+    [1000000000, 1000000000, "<< miljardeihin[ >>]"],
+    [2000000000, 1000000000, "<< miljardeihin[ >>]"],
+    [1000000000000, 1000000000000, "<< biljooniin[ >>]"],
+    [2000000000000, 1000000000000, "<< biljooniin[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pilkku >>"
+  },
+  "%spellout-cardinal-adessive-plural": {
+   "int": [
+    [0, 1, "nollilla"],
+    [1, 1, "yksillä"],
+    [2, 1, "kaksilla"],
+    [3, 1, "kolmilla"],
+    [4, 1, "neljillä"],
+    [5, 1, "viisillä"],
+    [6, 1, "kuusilla"],
+    [7, 1, "seitsemillä"],
+    [8, 1, "kahdeksilla"],
+    [9, 1, "yhdeksillä"],
+    [10, 10, "kymmenillä"],
+    [11, 10, ">>toista"],
+    [20, 10, "<<­kymmenillä[­>>]"],
+    [100, 100, "sadoilla[­>>]"],
+    [200, 100, "<<­sadoilla[­>>]"],
+    [1000, 1000, "tuhansilla­[­>>]"],
+    [2000, 1000, "<<­tuhansilla[­>>]"],
+    [1000000, 1000000, "<< miljoonilla[ >>]"],
+    [2000000, 1000000, "<< miljoonilla[ >>]"],
+    [1000000000, 1000000000, "<< miljardeilla[ >>]"],
+    [2000000000, 1000000000, "<< miljardeilla[ >>]"],
+    [1000000000000, 1000000000000, "<< biljoonilla[ >>]"],
+    [2000000000000, 1000000000000, "<< biljoonilla[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pilkku >>"
+  },
+  "%spellout-cardinal-ablative-plural": {
+   "int": [
+    [0, 1, "nollilta"],
+    [1, 1, "yksiltä"],
+    [2, 1, "kaksilta"],
+    [3, 1, "kolmilta"],
+    [4, 1, "neljiltä"],
+    [5, 1, "viisiltä"],
+    [6, 1, "kuusilta"],
+    [7, 1, "seitsemiltä"],
+    [8, 1, "kahdeksilta"],
+    [9, 1, "yhdeksiltä"],
+    [10, 10, "kymmeniltä"],
+    [11, 10, ">>toista"],
+    [20, 10, "<<­kymmeniltä[­>>]"],
+    [100, 100, "sadoilta[­>>]"],
+    [200, 100, "<<­sadoilta[­>>]"],
+    [1000, 1000, "tuhansilta[­>>]"],
+    [2000, 1000, "<<­tuhansilta[­>>]"],
+    [1000000, 1000000, "<< miljoonilta[ >>]"],
+    [2000000, 1000000, "<< miljoonilta[ >>]"],
+    [1000000000, 1000000000, "<< miljardeilta[ >>]"],
+    [2000000000, 1000000000, "<< miljardeilta[ >>]"],
+    [1000000000000, 1000000000000, "<< biljoonilta[ >>]"],
+    [2000000000000, 1000000000000, "<< biljoonilta[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pilkku >>"
+  },
+  "%spellout-cardinal-allative-plural": {
+   "int": [
+    [0, 1, "nollille"],
+    [1, 1, "yksille"],
+    [2, 1, "kaksille"],
+    [3, 1, "kolmille"],
+    [4, 1, "neljille"],
+    [5, 1, "viisille"],
+    [6, 1, "kuusille"],
+    [7, 1, "seitsemille"],
+    [8, 1, "kahdeksille"],
+    [9, 1, "yhdeksille"],
+    [10, 10, "kymmenille"],
+    [11, 10, ">>toista"],
+    [20, 10, "<<­kymmenille[­>>]"],
+    [100, 100, "sadoille[­>>]"],
+    [200, 100, "<<­sadoille[­>>]"],
+    [1000, 1000, "tuhansille[­>>]"],
+    [2000, 1000, "<<­tuhansille[­>>]"],
+    [1000000, 1000000, "<< miljoonille[ >>]"],
+    [2000000, 1000000, "<< miljoonille[ >>]"],
+    [1000000000, 1000000000, "<< miljardeille[ >>]"],
+    [2000000000, 1000000000, "<< miljardeille[ >>]"],
+    [1000000000000, 1000000000000, "<< biljoonille[ >>]"],
+    [2000000000000, 1000000000000, "<< biljoonille[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pilkku >>"
+  },
+  "%%spellout-ordinal-larger": {
+   "int": [
+    [0, 1, ""],
+    [2, 1, "kahdes"],
+    [3, 1, "=%spellout-ordinal="]
+   ]
+  },
+  "%spellout-ordinal": {
+   "int": [
+    [0, 1, "nollas"],
+    [1, 1, "ensimmäinen"],
+    [2, 1, "toinen"],
+    [3, 1, "kolmas"],
+    [4, 1, "neljäs"],
+    [5, 1, "viides"],
+    [6, 1, "kuudes"],
+    [7, 1, "seitsemäs"],
+    [8, 1, "kahdeksas"],
+    [9, 1, "yhdeksäs"],
+    [10, 10, "kymmenes"],
+    [11, 10, "yhdestoista"],
+    [12, 10, "kahdestoista"],
+    [13, 10, ">>toista"],
+    [20, 10, "<%%spellout-ordinal-larger<­kymmenes[­>>]"],
+    [100, 100, "sadas[­>>]"],
+    [200, 100, "<%%spellout-ordinal-larger<­sadas[­>>]"],
+    [1000, 1000, "tuhannes[­>>]"],
+    [2000, 1000, "<%%spellout-ordinal-larger<­tuhannes[­>>]"],
+    [1000000, 1000000, "miljoonas[­>>]"],
+    [2000000, 1000000, "<%%spellout-ordinal-larger< miljoonas[­>>]"],
+    [1000000000, 1000000000, "miljardis[­>>]"],
+    [2000000000, 1000000000, "<%%spellout-ordinal-larger< miljardis[­>>]"],
+    [1000000000000, 1000000000000, "biljoonas[ >>]"],
+    [2000000000000, 1000000000000, "<%%spellout-ordinal-larger< biljoonas[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-genitive-larger": {
+   "int": [
+    [0, 1, ""],
+    [2, 1, "kahdennen"],
+    [3, 1, "=%spellout-ordinal-genitive="]
+   ]
+  },
+  "%spellout-ordinal-genitive": {
+   "int": [
+    [0, 1, "nollannen"],
+    [1, 1, "ensimmäisen"],
+    [2, 1, "toisen"],
+    [3, 1, "kolmannen"],
+    [4, 1, "neljännen"],
+    [5, 1, "viidennen"],
+    [6, 1, "kuudennen"],
+    [7, 1, "seitsemännen"],
+    [8, 1, "kahdeksannen"],
+    [9, 1, "yhdeksännen"],
+    [10, 10, "kymmenennen"],
+    [11, 10, "yhdennentoista"],
+    [12, 10, "kahdennentoista"],
+    [13, 10, ">>toista"],
+    [20, 10, "<%%spellout-ordinal-genitive-larger<­kymmenennen[­>>]"],
+    [100, 100, "sadannen[­>>]"],
+    [200, 100, "<%%spellout-ordinal-genitive-larger<­sadannen[­>>]"],
+    [1000, 1000, "tuhannennen[­>>]"],
+    [2000, 1000, "<%%spellout-ordinal-genitive-larger<­tuhannennen[­>>]"],
+    [1000000, 1000000, "miljoonannen[­>>]"],
+    [2000000, 1000000, "<%%spellout-ordinal-genitive-larger<­miljoonannen[­>>]"],
+    [1000000000, 1000000000, "miljardinnen[­>>]"],
+    [2000000000, 1000000000, "<%%spellout-ordinal-genitive-larger<­miljardinnen[­>>]"],
+    [1000000000000, 1000000000000, "biljoonannen[ >>]"],
+    [2000000000000, 1000000000000, "<%%spellout-ordinal-genitive-larger<­biljoonannen[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-partitive-larger": {
+   "int": [
+    [0, 1, ""],
+    [2, 1, "kahdetta"],
+    [3, 1, "=%spellout-ordinal-partitive="]
+   ]
+  },
+  "%spellout-ordinal-partitive": {
+   "int": [
+    [0, 1, "nollatta"],
+    [1, 1, "ensimmäistä"],
+    [2, 1, "toista"],
+    [3, 1, "kolmatta"],
+    [4, 1, "neljättä"],
+    [5, 1, "viidettä"],
+    [6, 1, "kuudetta"],
+    [7, 1, "seitsemättä"],
+    [8, 1, "kahdeksatta"],
+    [9, 1, "yhdeksättä"],
+    [10, 10, "kymmenettä"],
+    [11, 10, "yhdettätoista"],
+    [12, 10, "kahdettatoista"],
+    [13, 10, ">>toista"],
+    [20, 10, "<%%spellout-ordinal-partitive-larger<­kymmenettä[­>>]"],
+    [100, 100, "sadatta[­>>]"],
+    [200, 100, "<%%spellout-ordinal-partitive-larger<­sadatta[­>>]"],
+    [1000, 1000, "tuhannetta[­>>]"],
+    [2000, 1000, "<%%spellout-ordinal-partitive-larger<­tuhannetta[­>>]"],
+    [1000000, 1000000, "miljoonatta[­>>]"],
+    [2000000, 1000000, "<%%spellout-ordinal-partitive-larger<­miljoonatta[­>>]"],
+    [1000000000, 1000000000, "miljarditta[­>>]"],
+    [2000000000, 1000000000, "<%%spellout-ordinal-partitive-larger<­miljarditta[­>>]"],
+    [1000000000000, 1000000000000, "biljoonatta[ >>]"],
+    [2000000000000, 1000000000000, "<%%spellout-ordinal-partitive-larger<­biljoonatta[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-essive-larger": {
+   "int": [
+    [0, 1, ""],
+    [2, 1, "kahdentena"],
+    [3, 1, "=%spellout-ordinal-essive="]
+   ]
+  },
+  "%spellout-ordinal-essive": {
+   "int": [
+    [0, 1, "nollantena"],
+    [1, 1, "ensimmäisenä"],
+    [2, 1, "toisena"],
+    [3, 1, "kolmantena"],
+    [4, 1, "neljäntenä"],
+    [5, 1, "viidentenä"],
+    [6, 1, "kuudentena"],
+    [7, 1, "seitsemäntenä"],
+    [8, 1, "kahdeksantena"],
+    [9, 1, "yhdeksäntenä"],
+    [10, 10, "kymmenentenä"],
+    [11, 10, "yhdentenätoista"],
+    [12, 10, "kahdentenatoista"],
+    [13, 10, ">>toista"],
+    [20, 10, "<%%spellout-ordinal-essive-larger<­kymmenentenä[­>>]"],
+    [100, 100, "sadantena[­>>]"],
+    [200, 100, "<%%spellout-ordinal-essive-larger<­sadantena[­>>]"],
+    [1000, 1000, "tuhannentena[­>>]"],
+    [2000, 1000, "<%%spellout-ordinal-essive-larger<­tuhannentena[­>>]"],
+    [1000000, 1000000, "miljoonantena[­>>]"],
+    [2000000, 1000000, "<%%spellout-ordinal-essive-larger<­miljoonantena[­>>]"],
+    [1000000000, 1000000000, "miljardintena[­>>]"],
+    [2000000000, 1000000000, "<%%spellout-ordinal-essive-larger<­miljardintena[­>>]"],
+    [1000000000000, 1000000000000, "biljoonantena[ >>]"],
+    [2000000000000, 1000000000000, "<%%spellout-ordinal-essive-larger<­biljoonantena[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-translative-larger": {
+   "int": [
+    [0, 1, ""],
+    [2, 1, "kahdenneksi"],
+    [3, 1, "=%spellout-ordinal-translative="]
+   ]
+  },
+  "%spellout-ordinal-translative": {
+   "int": [
+    [0, 1, "nollanneksi"],
+    [1, 1, "ensimmäiseksi"],
+    [2, 1, "toiseksi"],
+    [3, 1, "kolmanneksi"],
+    [4, 1, "neljänneksi"],
+    [5, 1, "viidenneksi"],
+    [6, 1, "kuudenneksi"],
+    [7, 1, "seitsemänneksi"],
+    [8, 1, "kahdeksanneksi"],
+    [9, 1, "yhdeksänneksi"],
+    [10, 10, "kymmenenneksi"],
+    [11, 10, "yhdenneksitoista"],
+    [12, 10, "kahdenneksitoista"],
+    [13, 10, ">>toista"],
+    [20, 10, "<%%spellout-ordinal-translative-larger<­kymmenenneksi[­>>]"],
+    [100, 100, "sadanneksi[­>>]"],
+    [200, 100, "<%%spellout-ordinal-translative-larger<­sadanneksi[­>>]"],
+    [1000, 1000, "tuhannenneksi[­>>]"],
+    [2000, 1000, "<%%spellout-ordinal-translative-larger<­tuhannenneksi[­>>]"],
+    [1000000, 1000000, "miljoonanneksi[­>>]"],
+    [2000000, 1000000, "<%%spellout-ordinal-translative-larger<­miljoonanneksi[­>>]"],
+    [1000000000, 1000000000, "miljardinneksi[­>>]"],
+    [2000000000, 1000000000, "<%%spellout-ordinal-translative-larger<­miljardinneksi[­>>]"],
+    [1000000000000, 1000000000000, "biljoonanneksi[ >>]"],
+    [2000000000000, 1000000000000, "<%%spellout-ordinal-translative-larger<­biljoonanneksi[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-inessive-larger": {
+   "int": [
+    [0, 1, ""],
+    [2, 1, "kahdennessa"],
+    [3, 1, "=%spellout-ordinal-inessive="]
+   ]
+  },
+  "%spellout-ordinal-inessive": {
+   "int": [
+    [0, 1, "nollannessa"],
+    [1, 1, "ensimmäisessä"],
+    [2, 1, "toisessa"],
+    [3, 1, "kolmannessa"],
+    [4, 1, "neljännessä"],
+    [5, 1, "viidennessä"],
+    [6, 1, "kuudennessa"],
+    [7, 1, "seitsemännessä"],
+    [8, 1, "kahdeksannessa"],
+    [9, 1, "yhdeksännessä"],
+    [10, 10, "kymmenennessä"],
+    [11, 10, "yhdennessätoista"],
+    [12, 10, "kahdennessatoista"],
+    [13, 10, ">>toista"],
+    [20, 10, "<%%spellout-ordinal-inessive-larger<­kymmenennessä[­>>]"],
+    [100, 100, "sadannessa[­>>]"],
+    [200, 100, "<%%spellout-ordinal-inessive-larger<­sadannessa[­>>]"],
+    [1000, 1000, "tuhannennessa[­>>]"],
+    [2000, 1000, "<%%spellout-ordinal-inessive-larger<­tuhannennessa[­>>]"],
+    [1000000, 1000000, "miljoonannessa[­>>]"],
+    [2000000, 1000000, "<%%spellout-ordinal-inessive-larger<­miljoonannessa[­>>]"],
+    [1000000000, 1000000000, "miljardinnessa[­>>]"],
+    [2000000000, 1000000000, "<%%spellout-ordinal-inessive-larger<­miljardinnessa[­>>]"],
+    [1000000000000, 1000000000000, "biljoonannessa[ >>]"],
+    [2000000000000, 1000000000000, "<%%spellout-ordinal-inessive-larger<­biljoonannessa[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-elative-larger": {
+   "int": [
+    [0, 1, ""],
+    [2, 1, "kahdennesta"],
+    [3, 1, "=%spellout-ordinal-elative="]
+   ]
+  },
+  "%spellout-ordinal-elative": {
+   "int": [
+    [0, 1, "nollannesta"],
+    [1, 1, "ensimmäisestä"],
+    [2, 1, "toisesta"],
+    [3, 1, "kolmannesta"],
+    [4, 1, "neljännestä"],
+    [5, 1, "viidennestä"],
+    [6, 1, "kuudennesta"],
+    [7, 1, "seitsemännestä"],
+    [8, 1, "kahdeksannesta"],
+    [9, 1, "yhdeksännestä"],
+    [10, 10, "kymmenennestä"],
+    [11, 10, "yhdennestätoista"],
+    [12, 10, "kahdennestatoista"],
+    [13, 10, ">>toista"],
+    [20, 10, "<%%spellout-ordinal-elative-larger<­kymmenennestä[­>>]"],
+    [100, 100, "sadannesta[­>>]"],
+    [200, 100, "<%%spellout-ordinal-elative-larger<­sadannesta[­>>]"],
+    [1000, 1000, "tuhannennesta[­>>]"],
+    [2000, 1000, "<%%spellout-ordinal-elative-larger<­tuhannennesta[­>>]"],
+    [1000000, 1000000, "miljoonannesta[­>>]"],
+    [2000000, 1000000, "<%%spellout-ordinal-elative-larger<­miljoonannesta[­>>]"],
+    [1000000000, 1000000000, "miljardinnesta[­>>]"],
+    [2000000000, 1000000000, "<%%spellout-ordinal-elative-larger<­miljardinnesta[­>>]"],
+    [1000000000000, 1000000000000, "biljoonannesta[ >>]"],
+    [2000000000000, 1000000000000, "<%%spellout-ordinal-elative-larger<­biljoonannesta[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-illative-larger": {
+   "int": [
+    [0, 1, ""],
+    [2, 1, "kahdenteen"],
+    [3, 1, "=%spellout-ordinal-illative="]
+   ]
+  },
+  "%spellout-ordinal-illative": {
+   "int": [
+    [0, 1, "nollanteen"],
+    [1, 1, "ensimmäiseen"],
+    [2, 1, "toiseen"],
+    [3, 1, "kolmanteen"],
+    [4, 1, "neljänteen"],
+    [5, 1, "viidenteen"],
+    [6, 1, "kuudenteen"],
+    [7, 1, "seitsemänteen"],
+    [8, 1, "kahdeksanteen"],
+    [9, 1, "yhdeksänteen"],
+    [10, 10, "kymmenenteen"],
+    [11, 10, "yhdenteentoista"],
+    [12, 10, "kahdenteentoista"],
+    [13, 10, ">>toista"],
+    [20, 10, "<%%spellout-ordinal-illative-larger<­kymmenenteen[­>>]"],
+    [100, 100, "sadanteen[­>>]"],
+    [200, 100, "<%%spellout-ordinal-illative-larger<­sadanteen[­>>]"],
+    [1000, 1000, "tuhannenteen[­>>]"],
+    [2000, 1000, "<%%spellout-ordinal-illative-larger<­tuhannenteen[­>>]"],
+    [1000000, 1000000, "miljoonanteen[­>>]"],
+    [2000000, 1000000, "<%%spellout-ordinal-illative-larger<­miljoonanteen[­>>]"],
+    [1000000000, 1000000000, "miljardinteen[­>>]"],
+    [2000000000, 1000000000, "<%%spellout-ordinal-illative-larger<­miljardinteen[­>>]"],
+    [1000000000000, 1000000000000, "biljoonanteen[ >>]"],
+    [2000000000000, 1000000000000, "<%%spellout-ordinal-illative-larger<­biljoonanteen[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-adessive-larger": {
+   "int": [
+    [0, 1, ""],
+    [2, 1, "kahdennella"],
+    [3, 1, "=%spellout-ordinal-adessive="]
+   ]
+  },
+  "%spellout-ordinal-adessive": {
+   "int": [
+    [0, 1, "nollannella"],
+    [1, 1, "ensimmäisellä"],
+    [2, 1, "toisella"],
+    [3, 1, "kolmannella"],
+    [4, 1, "neljännellä"],
+    [5, 1, "viidennellä"],
+    [6, 1, "kuudennella"],
+    [7, 1, "seitsemännellä"],
+    [8, 1, "kahdeksannella"],
+    [9, 1, "yhdeksännellä"],
+    [10, 10, "kymmenennellä"],
+    [11, 10, "yhdennellätoista"],
+    [12, 10, "kahdennellatoista"],
+    [13, 10, ">>toista"],
+    [20, 10, "<%%spellout-ordinal-adessive-larger<­kymmenennellä[­>>]"],
+    [100, 100, "sadannella[­>>]"],
+    [200, 100, "<%%spellout-ordinal-adessive-larger<­sadannella[­>>]"],
+    [1000, 1000, "tuhannennella[­>>]"],
+    [2000, 1000, "<%%spellout-ordinal-adessive-larger<­tuhannennella[­>>]"],
+    [1000000, 1000000, "miljoonannella[­>>]"],
+    [2000000, 1000000, "<%%spellout-ordinal-adessive-larger<­miljoonannella[­>>]"],
+    [1000000000, 1000000000, "miljardinnella[­>>]"],
+    [2000000000, 1000000000, "<%%spellout-ordinal-adessive-larger<­miljardinnella[­>>]"],
+    [1000000000000, 1000000000000, "biljoonannella[ >>]"],
+    [2000000000000, 1000000000000, "<%%spellout-ordinal-adessive-larger<­biljoonannella[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-ablative-larger": {
+   "int": [
+    [0, 1, ""],
+    [2, 1, "kahdennelta"],
+    [3, 1, "=%spellout-ordinal-ablative="]
+   ]
+  },
+  "%spellout-ordinal-ablative": {
+   "int": [
+    [0, 1, "nollannelta"],
+    [1, 1, "ensimmäiseltä"],
+    [2, 1, "toiselta"],
+    [3, 1, "kolmannelta"],
+    [4, 1, "neljänneltä"],
+    [5, 1, "viidenneltä"],
+    [6, 1, "kuudennelta"],
+    [7, 1, "seitsemänneltä"],
+    [8, 1, "kahdeksannelta"],
+    [9, 1, "yhdeksänneltä"],
+    [10, 10, "kymmenenneltä"],
+    [11, 10, "yhdenneltätoista"],
+    [12, 10, "kahdenneltatoista"],
+    [13, 10, ">>toista"],
+    [20, 10, "<%%spellout-ordinal-ablative-larger<­kymmenenneltä[­>>]"],
+    [100, 100, "sadannelta[­>>]"],
+    [200, 100, "<%%spellout-ordinal-ablative-larger<­sadannelta[­>>]"],
+    [1000, 1000, "tuhannennelta[­>>]"],
+    [2000, 1000, "<%%spellout-ordinal-ablative-larger<­tuhannennelta[­>>]"],
+    [1000000, 1000000, "miljoonannelta[­>>]"],
+    [2000000, 1000000, "<%%spellout-ordinal-ablative-larger<­miljoonannelta[­>>]"],
+    [1000000000, 1000000000, "miljardinnelta[­>>]"],
+    [2000000000, 1000000000, "<%%spellout-ordinal-ablative-larger<­miljardinnelta[­>>]"],
+    [1000000000000, 1000000000000, "biljoonannelta[ >>]"],
+    [2000000000000, 1000000000000, "<%%spellout-ordinal-ablative-larger<­biljoonannelta[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-allative-larger": {
+   "int": [
+    [0, 1, ""],
+    [2, 1, "kahdennelle"],
+    [3, 1, "=%spellout-ordinal-allative="]
+   ]
+  },
+  "%spellout-ordinal-allative": {
+   "int": [
+    [0, 1, "nollannelle"],
+    [1, 1, "ensimmäiselle"],
+    [2, 1, "toiselle"],
+    [3, 1, "kolmannelle"],
+    [4, 1, "neljännelle"],
+    [5, 1, "viidennelle"],
+    [6, 1, "kuudennelle"],
+    [7, 1, "seitsemännelle"],
+    [8, 1, "kahdeksannelle"],
+    [9, 1, "yhdeksännelle"],
+    [10, 10, "kymmenennelle"],
+    [11, 10, "yhdennelletoista"],
+    [12, 10, "kahdennelletoista"],
+    [13, 10, ">>toista"],
+    [20, 10, "<%%spellout-ordinal-allative-larger<­kymmenennelle[­>>]"],
+    [100, 100, "sadannelle[­>>]"],
+    [200, 100, "<%%spellout-ordinal-allative-larger<­sadannelle[­>>]"],
+    [1000, 1000, "tuhannennelle[­>>]"],
+    [2000, 1000, "<%%spellout-ordinal-allative-larger<­tuhannennelle[­>>]"],
+    [1000000, 1000000, "miljoonannelle[­>>]"],
+    [2000000, 1000000, "<%%spellout-ordinal-allative-larger<­miljoonannelle[­>>]"],
+    [1000000000, 1000000000, "miljardinnelle[­>>]"],
+    [2000000000, 1000000000, "<%%spellout-ordinal-allative-larger<­miljardinnelle[­>>]"],
+    [1000000000000, 1000000000000, "biljoonannelle[ >>]"],
+    [2000000000000, 1000000000000, "<%%spellout-ordinal-allative-larger<­biljoonannelle[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-plural-larger": {
+   "int": [
+    [0, 1, ""],
+    [2, 1, "kahdennet"],
+    [3, 1, "=%spellout-ordinal-plural="]
+   ]
+  },
+  "%spellout-ordinal-plural": {
+   "int": [
+    [0, 1, "nollannet"],
+    [1, 1, "ensimmäiset"],
+    [2, 1, "toiset"],
+    [3, 1, "kolmannet"],
+    [4, 1, "neljännet"],
+    [5, 1, "viidennet"],
+    [6, 1, "kuudennet"],
+    [7, 1, "seitsemännet"],
+    [8, 1, "kahdeksannet"],
+    [9, 1, "yhdeksännet"],
+    [10, 10, "kymmenennet"],
+    [11, 10, "yhdennettoista"],
+    [12, 10, "kahdennettoista"],
+    [13, 10, ">>toista"],
+    [20, 10, "<%%spellout-ordinal-plural-larger<­kymmenennet[­>>]"],
+    [100, 100, "sadannet[­>>]"],
+    [200, 100, "<%%spellout-ordinal-plural-larger<­sadannet[­>>]"],
+    [1000, 1000, "tuhannennet[­>>]"],
+    [2000, 1000, "<%%spellout-ordinal-plural-larger<­tuhannennet[­>>]"],
+    [1000000, 1000000, "miljoonannet[­>>]"],
+    [2000000, 1000000, "<%%spellout-ordinal-plural-larger<­miljoonannet[­>>]"],
+    [1000000000, 1000000000, "miljardinnet[­>>]"],
+    [2000000000, 1000000000, "<%%spellout-ordinal-plural-larger<­miljardinnet[­>>]"],
+    [1000000000000, 1000000000000, "biljoonannet[ >>]"],
+    [2000000000000, 1000000000000, "<%%spellout-ordinal-plural-larger<­biljoonannet[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-genitive-plural-larger": {
+   "int": [
+    [0, 1, ""],
+    [2, 1, "kahdensien"],
+    [3, 1, "=%spellout-ordinal-genitive-plural="]
+   ]
+  },
+  "%spellout-ordinal-genitive-plural": {
+   "int": [
+    [0, 1, "nollansien"],
+    [1, 1, "ensimmäisten"],
+    [2, 1, "toisten"],
+    [3, 1, "kolmansien"],
+    [4, 1, "neljänsien"],
+    [5, 1, "viidensien"],
+    [6, 1, "kuudensien"],
+    [7, 1, "seitsemänsien"],
+    [8, 1, "kahdeksansien"],
+    [9, 1, "yhdeksänsien"],
+    [10, 10, "kymmenensien"],
+    [11, 10, "yhdensientoista"],
+    [12, 10, "kahdensientoista"],
+    [13, 10, ">>toista"],
+    [20, 10, "<%%spellout-ordinal-genitive-plural-larger<­kymmenensien[­>>]"],
+    [100, 100, "sadansien[­>>]"],
+    [200, 100, "<%%spellout-ordinal-genitive-plural-larger<­sadansien[­>>]"],
+    [1000, 1000, "tuhannensien[­>>]"],
+    [2000, 1000, "<%%spellout-ordinal-genitive-plural-larger<­tuhannensien[­>>]"],
+    [1000000, 1000000, "miljoonansien[­>>]"],
+    [2000000, 1000000, "<%%spellout-ordinal-genitive-plural-larger<­miljoonansien[­>>]"],
+    [1000000000, 1000000000, "miljardinsien[­>>]"],
+    [2000000000, 1000000000, "<%%spellout-ordinal-genitive-plural-larger<­miljardinsien[­>>]"],
+    [1000000000000, 1000000000000, "biljoonansien[ >>]"],
+    [2000000000000, 1000000000000, "<%%spellout-ordinal-genitive-plural-larger<­biljoonansien[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-partitive-plural-larger": {
+   "int": [
+    [0, 1, ""],
+    [2, 1, "kahdensia"],
+    [3, 1, "=%spellout-ordinal-partitive-plural="]
+   ]
+  },
+  "%spellout-ordinal-partitive-plural": {
+   "int": [
+    [0, 1, "nollansia"],
+    [1, 1, "ensimmäisiä"],
+    [2, 1, "toisia"],
+    [3, 1, "kolmansia"],
+    [4, 1, "neljänsiä"],
+    [5, 1, "viidensiä"],
+    [6, 1, "kuudensia"],
+    [7, 1, "seitsemänsiä"],
+    [8, 1, "kahdeksansia"],
+    [9, 1, "yhdeksänsiä"],
+    [10, 10, "kymmenensiä"],
+    [11, 10, "yhdensiätoista"],
+    [12, 10, "kahdensiatoista"],
+    [13, 10, ">>toista"],
+    [20, 10, "<%%spellout-ordinal-partitive-plural-larger<­kymmenensiä[­>>]"],
+    [100, 100, "sadansia[­>>]"],
+    [200, 100, "<%%spellout-ordinal-partitive-plural-larger<­sadansia[­>>]"],
+    [1000, 1000, "tuhannensia[­>>]"],
+    [2000, 1000, "<%%spellout-ordinal-partitive-plural-larger<­tuhannensia[­>>]"],
+    [1000000, 1000000, "miljoonansia[­>>]"],
+    [2000000, 1000000, "<%%spellout-ordinal-partitive-plural-larger<­miljoonansia[­>>]"],
+    [1000000000, 1000000000, "miljardinsia[­>>]"],
+    [2000000000, 1000000000, "<%%spellout-ordinal-partitive-plural-larger<­miljardinsia[­>>]"],
+    [1000000000000, 1000000000000, "biljoonansia[ >>]"],
+    [2000000000000, 1000000000000, "<%%spellout-ordinal-partitive-plural-larger<­biljoonansia[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-essive-plural-larger": {
+   "int": [
+    [0, 1, ""],
+    [2, 1, "kahdensina"],
+    [3, 1, "=%spellout-ordinal-essive-plural="]
+   ]
+  },
+  "%spellout-ordinal-essive-plural": {
+   "int": [
+    [0, 1, "nollansina"],
+    [1, 1, "ensimmäisinä"],
+    [2, 1, "toisina"],
+    [3, 1, "kolmansina"],
+    [4, 1, "neljänsinä"],
+    [5, 1, "viidensinä"],
+    [6, 1, "kuudensina"],
+    [7, 1, "seitsemänsinä"],
+    [8, 1, "kahdeksansina"],
+    [9, 1, "yhdeksänsinä"],
+    [10, 10, "kymmenensinä"],
+    [11, 10, "yhdensinätoista"],
+    [12, 10, "kahdensinatoista"],
+    [13, 10, ">>toista"],
+    [20, 10, "<%%spellout-ordinal-essive-plural-larger<­kymmenensinä[­>>]"],
+    [100, 100, "sadansina[­>>]"],
+    [200, 100, "<%%spellout-ordinal-essive-plural-larger<­sadansina[­>>]"],
+    [1000, 1000, "tuhannensina[­>>]"],
+    [2000, 1000, "<%%spellout-ordinal-essive-plural-larger<­tuhannensina[­>>]"],
+    [1000000, 1000000, "miljoonansina[­>>]"],
+    [2000000, 1000000, "<%%spellout-ordinal-essive-plural-larger<­miljoonansina[­>>]"],
+    [1000000000, 1000000000, "miljardinsina[­>>]"],
+    [2000000000, 1000000000, "<%%spellout-ordinal-essive-plural-larger<­miljardinsina[­>>]"],
+    [1000000000000, 1000000000000, "biljoonansina[ >>]"],
+    [2000000000000, 1000000000000, "<%%spellout-ordinal-essive-plural-larger<­biljoonansina[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-translative-plural-larger": {
+   "int": [
+    [0, 1, ""],
+    [2, 1, "kahdensiksi"],
+    [3, 1, "=%spellout-ordinal-translative-plural="]
+   ]
+  },
+  "%spellout-ordinal-translative-plural": {
+   "int": [
+    [0, 1, "nollansiksi"],
+    [1, 1, "ensimmäisiksi"],
+    [2, 1, "toisiksi"],
+    [3, 1, "kolmansiksi"],
+    [4, 1, "neljänsiksi"],
+    [5, 1, "viidensiksi"],
+    [6, 1, "kuudensiksi"],
+    [7, 1, "seitsemänsiksi"],
+    [8, 1, "kahdeksansiksi"],
+    [9, 1, "yhdeksänsiksi"],
+    [10, 10, "kymmenensiksi"],
+    [11, 10, "yhdensiksitoista"],
+    [12, 10, "kahdensiksitoista"],
+    [13, 10, ">>toista"],
+    [20, 10, "<%%spellout-ordinal-translative-plural-larger<­kymmenensiksi[­>>]"],
+    [100, 100, "sadansiksi[­>>]"],
+    [200, 100, "<%%spellout-ordinal-translative-plural-larger<­sadansiksi[­>>]"],
+    [1000, 1000, "tuhannensiksi[­>>]"],
+    [2000, 1000, "<%%spellout-ordinal-translative-plural-larger<­tuhannensiksi[­>>]"],
+    [1000000, 1000000, "miljoonansiksi[­>>]"],
+    [2000000, 1000000, "<%%spellout-ordinal-translative-plural-larger<­miljoonansiksi[­>>]"],
+    [1000000000, 1000000000, "miljardinsiksi[­>>]"],
+    [2000000000, 1000000000, "<%%spellout-ordinal-translative-plural-larger<­miljardinsiksi[­>>]"],
+    [1000000000000, 1000000000000, "biljoonansiksi[ >>]"],
+    [2000000000000, 1000000000000, "<%%spellout-ordinal-translative-plural-larger<­biljoonansiksi[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-inessive-plural-larger": {
+   "int": [
+    [0, 1, ""],
+    [2, 1, "kahdensissa"],
+    [3, 1, "=%spellout-ordinal-inessive-plural="]
+   ]
+  },
+  "%spellout-ordinal-inessive-plural": {
+   "int": [
+    [0, 1, "nollansissa"],
+    [1, 1, "ensimmäisissä"],
+    [2, 1, "toisissa"],
+    [3, 1, "kolmansissa"],
+    [4, 1, "neljänsissä"],
+    [5, 1, "viidensissä"],
+    [6, 1, "kuudensissa"],
+    [7, 1, "seitsemänsissä"],
+    [8, 1, "kahdeksansissa"],
+    [9, 1, "yhdeksänsissä"],
+    [10, 10, "kymmenensissä"],
+    [11, 10, "yhdensissätoista"],
+    [12, 10, "kahdensissatoista"],
+    [13, 10, ">>toista"],
+    [20, 10, "<%%spellout-ordinal-inessive-plural-larger<­kymmenensissä[­>>]"],
+    [100, 100, "sadansissa[­>>]"],
+    [200, 100, "<%%spellout-ordinal-inessive-plural-larger<­sadansissa[­>>]"],
+    [1000, 1000, "tuhannensissa[­>>]"],
+    [2000, 1000, "<%%spellout-ordinal-inessive-plural-larger<­tuhannensissa[­>>]"],
+    [1000000, 1000000, "miljoonansissa[­>>]"],
+    [2000000, 1000000, "<%%spellout-ordinal-inessive-plural-larger<­miljoonansissa[­>>]"],
+    [1000000000, 1000000000, "miljardinsissa[­>>]"],
+    [2000000000, 1000000000, "<%%spellout-ordinal-inessive-plural-larger<­miljardinsissa[­>>]"],
+    [1000000000000, 1000000000000, "biljoonansissa[ >>]"],
+    [2000000000000, 1000000000000, "<%%spellout-ordinal-inessive-plural-larger<­biljoonansissa[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-elative-plural-larger": {
+   "int": [
+    [0, 1, ""],
+    [2, 1, "kahdensista"],
+    [3, 1, "=%spellout-ordinal-elative-plural="]
+   ]
+  },
+  "%spellout-ordinal-elative-plural": {
+   "int": [
+    [0, 1, "nollansista"],
+    [1, 1, "ensimmäisistä"],
+    [2, 1, "toisista"],
+    [3, 1, "kolmansista"],
+    [4, 1, "neljänsistä"],
+    [5, 1, "viidensistä"],
+    [6, 1, "kuudensista"],
+    [7, 1, "seitsemänsistä"],
+    [8, 1, "kahdeksansista"],
+    [9, 1, "yhdeksänsistä"],
+    [10, 10, "kymmenensistä"],
+    [11, 10, "yhdensistätoista"],
+    [12, 10, "kahdensistatoista"],
+    [13, 10, ">>toista"],
+    [20, 10, "<%%spellout-ordinal-elative-plural-larger<­kymmenensistä[­>>]"],
+    [100, 100, "sadansista[­>>]"],
+    [200, 100, "<%%spellout-ordinal-elative-plural-larger<­sadansista[­>>]"],
+    [1000, 1000, "tuhannensista[­>>]"],
+    [2000, 1000, "<%%spellout-ordinal-elative-plural-larger<­tuhannensista[­>>]"],
+    [1000000, 1000000, "miljoonansista[­>>]"],
+    [2000000, 1000000, "<%%spellout-ordinal-elative-plural-larger<­miljoonansista[­>>]"],
+    [1000000000, 1000000000, "miljardinsista[­>>]"],
+    [2000000000, 1000000000, "<%%spellout-ordinal-elative-plural-larger<­miljardinsista[­>>]"],
+    [1000000000000, 1000000000000, "biljoonansista[ >>]"],
+    [2000000000000, 1000000000000, "<%%spellout-ordinal-elative-plural-larger<­biljoonansista[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-illative-plural-larger": {
+   "int": [
+    [0, 1, ""],
+    [2, 1, "kahdensiin"],
+    [3, 1, "=%spellout-ordinal-illative-plural="]
+   ]
+  },
+  "%spellout-ordinal-illative-plural": {
+   "int": [
+    [0, 1, "nollansiin"],
+    [1, 1, "ensimmäisiin"],
+    [2, 1, "toisiin"],
+    [3, 1, "kolmansiin"],
+    [4, 1, "neljänsiin"],
+    [5, 1, "viidensiin"],
+    [6, 1, "kuudensiin"],
+    [7, 1, "seitsemänsiin"],
+    [8, 1, "kahdeksansiin"],
+    [9, 1, "yhdeksänsiin"],
+    [10, 10, "kymmenensiin"],
+    [11, 10, "yhdensiintoista"],
+    [12, 10, "kahdensiintoista"],
+    [13, 10, ">>toista"],
+    [20, 10, "<%%spellout-ordinal-illative-plural-larger<­kymmenensiin[­>>]"],
+    [100, 100, "sadansiin[­>>]"],
+    [200, 100, "<%%spellout-ordinal-illative-plural-larger<­sadansiin[­>>]"],
+    [1000, 1000, "tuhannensiin[­>>]"],
+    [2000, 1000, "<%%spellout-ordinal-illative-plural-larger<­tuhannensiin[­>>]"],
+    [1000000, 1000000, "miljoonansiin[­>>]"],
+    [2000000, 1000000, "<%%spellout-ordinal-illative-plural-larger<­miljoonansiin[­>>]"],
+    [1000000000, 1000000000, "miljardinsiin[­>>]"],
+    [2000000000, 1000000000, "<%%spellout-ordinal-illative-plural-larger<­miljardinsiin[­>>]"],
+    [1000000000000, 1000000000000, "biljoonansiin[ >>]"],
+    [2000000000000, 1000000000000, "<%%spellout-ordinal-illative-plural-larger<­biljoonansiin[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-adessive-plural-larger": {
+   "int": [
+    [0, 1, ""],
+    [2, 1, "kahdennilla"],
+    [3, 1, "=%spellout-ordinal-adessive-plural="]
+   ]
+  },
+  "%spellout-ordinal-adessive-plural": {
+   "int": [
+    [0, 1, "nollannilla"],
+    [1, 1, "ensimmäisillä"],
+    [2, 1, "toisilla"],
+    [3, 1, "kolmannilla"],
+    [4, 1, "neljännillä"],
+    [5, 1, "viidennillä"],
+    [6, 1, "kuudennilla"],
+    [7, 1, "seitsemännillä"],
+    [8, 1, "kahdeksannilla"],
+    [9, 1, "yhdeksännillä"],
+    [10, 10, "kymmenennillä"],
+    [11, 10, "yhdennillätoista"],
+    [12, 10, "kahdennillatoista"],
+    [13, 10, ">>toista"],
+    [20, 10, "<%%spellout-ordinal-adessive-plural-larger<­kymmenennillä[­>>]"],
+    [100, 100, "sadannilla[­>>]"],
+    [200, 100, "<%%spellout-ordinal-adessive-plural-larger<­sadannilla[­>>]"],
+    [1000, 1000, "tuhannennilla[­>>]"],
+    [2000, 1000, "<%%spellout-ordinal-adessive-plural-larger<­tuhannennilla[­>>]"],
+    [1000000, 1000000, "miljoonannilla[­>>]"],
+    [2000000, 1000000, "<%%spellout-ordinal-adessive-plural-larger<­miljoonannilla[­>>]"],
+    [1000000000, 1000000000, "miljardinnilla[­>>]"],
+    [2000000000, 1000000000, "<%%spellout-ordinal-adessive-plural-larger<­miljardinnilla[­>>]"],
+    [1000000000000, 1000000000000, "biljoonannilla[ >>]"],
+    [2000000000000, 1000000000000, "<%%spellout-ordinal-adessive-plural-larger<­biljoonannilla[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-ablative-plural-larger": {
+   "int": [
+    [0, 1, ""],
+    [2, 1, "kahdennilta"],
+    [3, 1, "=%spellout-ordinal-ablative-plural="]
+   ]
+  },
+  "%spellout-ordinal-ablative-plural": {
+   "int": [
+    [0, 1, "nollannilta"],
+    [1, 1, "ensimmäisiltä"],
+    [2, 1, "toisilta"],
+    [3, 1, "kolmannilta"],
+    [4, 1, "neljänniltä"],
+    [5, 1, "viidenniltä"],
+    [6, 1, "kuudennilta"],
+    [7, 1, "seitsemänniltä"],
+    [8, 1, "kahdeksannilta"],
+    [9, 1, "yhdeksänniltä"],
+    [10, 10, "kymmenenniltä"],
+    [11, 10, "yhdenniltätoista"],
+    [12, 10, "kahdenniltatoista"],
+    [13, 10, ">>toista"],
+    [20, 10, "<%%spellout-ordinal-ablative-plural-larger<­kymmenenniltä[­>>]"],
+    [100, 100, "sadannilta[­>>]"],
+    [200, 100, "<%%spellout-ordinal-ablative-plural-larger<­sadannilta[­>>]"],
+    [1000, 1000, "tuhannennilta[­>>]"],
+    [2000, 1000, "<%%spellout-ordinal-ablative-plural-larger<­tuhannennilta[­>>]"],
+    [1000000, 1000000, "miljoonannilta[­>>]"],
+    [2000000, 1000000, "<%%spellout-ordinal-ablative-plural-larger<­miljoonannilta[­>>]"],
+    [1000000000, 1000000000, "miljardinnilta[­>>]"],
+    [2000000000, 1000000000, "<%%spellout-ordinal-ablative-plural-larger<­miljardinnilta[­>>]"],
+    [1000000000000, 1000000000000, "biljoonannilta[ >>]"],
+    [2000000000000, 1000000000000, "<%%spellout-ordinal-ablative-plural-larger<­biljoonannilta[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-allative-plural-larger": {
+   "int": [
+    [0, 1, ""],
+    [2, 1, "kahdennille"],
+    [3, 1, "=%spellout-ordinal-allative-plural="]
+   ]
+  },
+  "%spellout-ordinal-allative-plural": {
+   "int": [
+    [0, 1, "nollannille"],
+    [1, 1, "ensimmäisille"],
+    [2, 1, "toisille"],
+    [3, 1, "kolmannille"],
+    [4, 1, "neljännille"],
+    [5, 1, "viidennille"],
+    [6, 1, "kuudennille"],
+    [7, 1, "seitsemännille"],
+    [8, 1, "kahdeksannille"],
+    [9, 1, "yhdeksännille"],
+    [10, 10, "kymmenennille"],
+    [11, 10, "yhdennilletoista"],
+    [12, 10, "kahdennilletoista"],
+    [13, 10, ">>toista"],
+    [20, 10, "<%%spellout-ordinal-allative-plural-larger<­kymmenennille[­>>]"],
+    [100, 100, "sadannille[­>>]"],
+    [200, 100, "<%%spellout-ordinal-allative-plural-larger<­sadannille[­>>]"],
+    [1000, 1000, "tuhannennille[­>>]"],
+    [2000, 1000, "<%%spellout-ordinal-allative-plural-larger<­tuhannennille[­>>]"],
+    [1000000, 1000000, "miljoonannille[­>>]"],
+    [2000000, 1000000, "<%%spellout-ordinal-allative-plural-larger<­miljoonannille[­>>]"],
+    [1000000000, 1000000000, "miljardinnille[­>>]"],
+    [2000000000, 1000000000, "<%%spellout-ordinal-allative-plural-larger<­miljardinnille[­>>]"],
+    [1000000000000, 1000000000000, "biljoonannille[ >>]"],
+    [2000000000000, 1000000000000, "<%%spellout-ordinal-allative-plural-larger<­biljoonannille[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "=#,##0.#="
+  }
+ },
+ "plurals": {
+  "one": "i = 1 and v = 0"
+ },
+ "units": {
+  "acceleration-g-force": {
+   "gender": "",
+   "short": [
+    "G"
+   ],
+   "forms": {
+    "one|": "G-voima",
+    "one|elative": "G-voimasta",
+    "one|genitive": "G-voiman",
+    "one|illative": "G-voimaan",
+    "one|partitive": "G-voimaa",
+    "other|": "G-voimaa",
+    "other|elative": "G-voimasta",
+    "other|genitive": "G-voiman",
+    "other|illative": "G-voimaan",
+    "other|partitive": "G-voimaa"
+   }
+  },
+  "acceleration-meter-per-square-second": {
+   "gender": "",
+   "short": [
+    "m/s²"
+   ],
+   "forms": {
+    "one|": "metri per sekunti toiseen",
+    "one|elative": "metristä per sekunti toiseen",
+    "one|genitive": "metrin per sekunti toiseen",
+    "one|illative": "metriin per sekunti toiseen",
+    "one|partitive": "metriä per sekunti toiseen",
+    "other|": "metriä per sekunti toiseen",
+    "other|elative": "metristä per sekunti toiseen",
+    "other|genitive": "metrin per sekunti toiseen",
+    "other|illative": "metriin per sekunti toiseen",
+    "other|partitive": "metriä per sekunti toiseen"
+   }
+  },
+  "angle-arc-minute": {
+   "gender": "",
+   "short": [
+    "′"
+   ],
+   "forms": {
+    "one|": "kulmaminuutti",
+    "one|elative": "kulmaminuutista",
+    "one|genitive": "kulmaninuutin",
+    "one|illative": "kulmaminuuttiin",
+    "one|partitive": "kulmaminuuttia",
+    "other|": "kulmaminuuttia",
+    "other|elative": "kulmaminuutista",
+    "other|genitive": "kulmaminuutin",
+    "other|illative": "kulmaminuuttiin",
+    "other|partitive": "kulmaminuuttia"
+   }
+  },
+  "angle-arc-second": {
+   "gender": "",
+   "short": [
+    "″"
+   ],
+   "forms": {
+    "one|": "kulmasekunti",
+    "one|elative": "kulmasekunnista",
+    "one|genitive": "kulmasekunnin",
+    "one|illative": "kulmasekuntiin",
+    "one|partitive": "kulmasekuntia",
+    "other|": "kulmasekuntia",
+    "other|elative": "kulmasekunnista",
+    "other|genitive": "kulmasekunnin",
+    "other|illative": "kulmasekuntiin",
+    "other|partitive": "kulmasekuntia"
+   }
+  },
+  "angle-degree": {
+   "gender": "",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "one|": "aste",
+    "one|elative": "asteesta",
+    "one|genitive": "asteen",
+    "one|illative": "asteeseen",
+    "one|partitive": "astetta",
+    "other|": "astetta",
+    "other|elative": "asteesta",
+    "other|genitive": "asteen",
+    "other|illative": "asteeseen",
+    "other|partitive": "astetta"
+   }
+  },
+  "angle-radian": {
+   "gender": "",
+   "short": [
+    "rad"
+   ],
+   "forms": {
+    "one|": "radiaani",
+    "one|elative": "radiaanista",
+    "one|genitive": "radiaanin",
+    "one|illative": "radiaaniin",
+    "one|partitive": "radiaania",
+    "other|": "radiaania",
+    "other|elative": "radiaanista",
+    "other|genitive": "radiaanin",
+    "other|illative": "radiaaniin",
+    "other|partitive": "radiaania"
+   }
+  },
+  "angle-revolution": {
+   "gender": "",
+   "short": [
+    "rev"
+   ],
+   "forms": {
+    "one|": "kierros",
+    "one|elative": "kierroksesta",
+    "one|genitive": "kierroksen",
+    "one|illative": "kierrokseen",
+    "one|partitive": "kierrosta",
+    "other|": "kierrosta",
+    "other|elative": "kierroksesta",
+    "other|genitive": "kierroksen",
+    "other|illative": "kierrokseen",
+    "other|partitive": "kierrosta"
+   }
+  },
+  "angle-steradian": {
+   "gender": "",
+   "short": [
+    "sr"
+   ],
+   "forms": {
+    "one|": "steradiaani",
+    "other|": "steradiaania"
+   }
+  },
+  "area-acre": {
+   "gender": "",
+   "short": [
+    "ac"
+   ],
+   "forms": {
+    "one|": "eekkeri",
+    "other|": "eekkeriä"
+   }
+  },
+  "area-dunam": {
+   "gender": "",
+   "short": [
+    "dunam",
+    "dunamia"
+   ],
+   "forms": {
+    "one|": "dunam",
+    "other|": "dunamia"
+   }
+  },
+  "area-hectare": {
+   "gender": "",
+   "short": [
+    "ha"
+   ],
+   "forms": {
+    "one|": "hehtaari",
+    "one|elative": "hehtaarista",
+    "one|genitive": "hehtaarin",
+    "one|illative": "hehtaariin",
+    "one|partitive": "hehtaaria",
+    "other|": "hehtaaria",
+    "other|elative": "hehtaarista",
+    "other|genitive": "hehtaarin",
+    "other|illative": "hehtaariin",
+    "other|partitive": "hehtaaria"
+   }
+  },
+  "area-square-centimeter": {
+   "gender": "",
+   "short": [
+    "cm²"
+   ],
+   "forms": {
+    "one|": "neliösenttimetri",
+    "one|elative": "neliösenttimetristä",
+    "one|genitive": "neliösenttimetrin",
+    "one|illative": "neliösenttimetriin",
+    "one|partitive": "neliösenttimetriä",
+    "other|": "neliösenttimetriä",
+    "other|elative": "neliösenttimetristä",
+    "other|genitive": "neliösenttimetrin",
+    "other|illative": "neliösenttimetriin",
+    "other|partitive": "neliösenttimetriä"
+   }
+  },
+  "area-square-foot": {
+   "gender": "",
+   "short": [
+    "ft²"
+   ],
+   "forms": {
+    "one|": "neliöjalka",
+    "other|": "neliöjalkaa"
+   }
+  },
+  "area-square-inch": {
+   "gender": "",
+   "short": [
+    "in²"
+   ],
+   "forms": {
+    "one|": "neliötuuma",
+    "other|": "neliötuumaa"
+   }
+  },
+  "area-square-kilometer": {
+   "gender": "",
+   "short": [
+    "km²"
+   ],
+   "forms": {
+    "one|": "neliökilometri",
+    "one|elative": "neliökilometristä",
+    "one|genitive": "neliökilometrin",
+    "one|illative": "neliökilometriin",
+    "one|partitive": "neliökilometriä",
+    "other|": "neliökilometriä",
+    "other|elative": "neliökilometristä",
+    "other|genitive": "neliökilometrin",
+    "other|illative": "neliökilometriin",
+    "other|partitive": "neliökilometriä"
+   }
+  },
+  "area-square-meter": {
+   "gender": "",
+   "short": [
+    "m²"
+   ],
+   "forms": {
+    "one|": "neliömetri",
+    "one|elative": "neliömetristä",
+    "one|genitive": "neliömetrin",
+    "one|illative": "neliömetriin",
+    "one|partitive": "neliömetriä",
+    "other|": "neliömetriä",
+    "other|elative": "neliömetristä",
+    "other|genitive": "neliömetrin",
+    "other|illative": "neliömetriin",
+    "other|partitive": "neliömetriä"
+   }
+  },
+  "area-square-mile": {
+   "gender": "",
+   "short": [
+    "mi²"
+   ],
+   "forms": {
+    "one|": "neliömaili",
+    "other|": "neliömailia"
+   }
+  },
+  "area-square-yard": {
+   "gender": "",
+   "short": [
+    "yd²"
+   ],
+   "forms": {
+    "one|": "neliöjaardi",
+    "other|": "neliöjaardia"
+   }
+  },
+  "concentr-item": {
+   "gender": "",
+   "short": [
+    "item",
+    "kohde"
+   ],
+   "forms": {
+    "one|elative": "kohteesta",
+    "one|genitive": "kohteen",
+    "one|illative": "kohteeseen",
+    "one|partitive": "kohdetta",
+    "other|": "kohdetta",
+    "other|elative": "kohteesta",
+    "other|genitive": "kohteen",
+    "other|illative": "kohteeseen",
+    "other|partitive": "kohdetta"
+   }
+  },
+  "concentr-karat": {
+   "gender": "",
+   "short": [
+    "kt",
+    "ka"
+   ],
+   "forms": {
+    "one|": "karaatti",
+    "one|elative": "karaatista",
+    "one|genitive": "karaatin",
+    "one|illative": "karaattiin",
+    "one|partitive": "karaattia",
+    "other|": "karaattia",
+    "other|elative": "karaatista",
+    "other|genitive": "karaatin",
+    "other|illative": "karaattiin",
+    "other|partitive": "karaattia"
+   }
+  },
+  "concentr-katal": {
+   "gender": "",
+   "short": [
+    "kat"
+   ],
+   "forms": {
+    "one|": "katal",
+    "other|": "katalia"
+   }
+  },
+  "concentr-milligram-ofglucose-per-deciliter": {
+   "gender": "",
+   "short": [
+    "mg/dL",
+    "mg/dl"
+   ],
+   "forms": {
+    "one|": "milligramma desilitrassa",
+    "one|elative": "milligrammasta desilitrassa",
+    "one|genitive": "milligramman desilitrassa",
+    "one|illative": "milligrammaan desilitrassa",
+    "one|partitive": "milligrammaa desilitrassa",
+    "other|": "milligrammaa desilitrassa",
+    "other|elative": "milligrammasta desilitrassa",
+    "other|genitive": "milligramman desilitrassa",
+    "other|illative": "milligrammaan desilitrassa",
+    "other|partitive": "milligrammaa desilitrassa"
+   }
+  },
+  "concentr-millimole-per-liter": {
+   "gender": "",
+   "short": [
+    "mmol/L",
+    "mmol/l"
+   ],
+   "forms": {
+    "one|": "millimooli litrassa",
+    "one|elative": "millimoolista litrassa",
+    "one|genitive": "millimoolin litrassa",
+    "one|illative": "millimooliin litrassa",
+    "one|partitive": "millimoolia litrassa",
+    "other|": "millimoolia litrassa",
+    "other|elative": "millimoolista litrassa",
+    "other|genitive": "millimoolin litrassa",
+    "other|illative": "millimooliin litrassa",
+    "other|partitive": "millimoolia litrassa"
+   }
+  },
+  "concentr-mole": {
+   "gender": "",
+   "short": [
+    "mol"
+   ],
+   "forms": {
+    "one|": "mooli",
+    "one|elative": "moolista",
+    "one|genitive": "moolin",
+    "one|illative": "mooliin",
+    "one|partitive": "moolia",
+    "other|": "moolia",
+    "other|elative": "moolista",
+    "other|genitive": "moolin",
+    "other|illative": "mooliin",
+    "other|partitive": "moolia"
+   }
+  },
+  "concentr-ofglucose": {
+   "gender": "",
+   "short": [
+    "Glc",
+    "gluk"
+   ],
+   "forms": {
+    "one|": "glukoosia",
+    "other|": "glukoosia"
+   }
+  },
+  "concentr-part": {
+   "gender": "",
+   "short": [
+    "part",
+    "osa"
+   ],
+   "forms": {
+    "other|": "osaa"
+   }
+  },
+  "concentr-part-per-1e6": {
+   "gender": "",
+   "short": [
+    "ppm"
+   ],
+   "forms": {
+    "one|": "miljoonasosa",
+    "one|elative": "miljoonasosasta",
+    "one|genitive": "miljoonasosan",
+    "one|illative": "miljoonasosaan",
+    "one|partitive": "miljoonasosaa",
+    "other|": "miljoonasosaa",
+    "other|elative": "miljoonasosasta",
+    "other|genitive": "miljoonasosan",
+    "other|illative": "miljoonasosaan",
+    "other|partitive": "miljoonasosaa"
+   }
+  },
+  "concentr-part-per-1e9": {
+   "gender": "",
+   "short": [
+    "ppb"
+   ],
+   "forms": {
+    "one|": "miljardisosa",
+    "one|elative": "miljardisosasta",
+    "one|genitive": "miljardisosan",
+    "one|illative": "miljardisosaan",
+    "one|partitive": "miljardisosaa",
+    "other|": "miljardisosaa",
+    "other|elative": "miljardisosasta",
+    "other|genitive": "miljardisosan",
+    "other|illative": "miljardisosaan",
+    "other|partitive": "miljardisosaa"
+   }
+  },
+  "concentr-percent": {
+   "gender": "",
+   "short": [
+    "%"
+   ],
+   "forms": {
+    "one|": "prosentti",
+    "one|elative": "prosentista",
+    "one|genitive": "prosentin",
+    "one|illative": "prosenttiin",
+    "one|partitive": "prosenttia",
+    "other|": "prosenttia",
+    "other|elative": "prosentista",
+    "other|genitive": "prosentin",
+    "other|illative": "prosenttiin",
+    "other|partitive": "prosenttia"
+   }
+  },
+  "concentr-permille": {
+   "gender": "",
+   "short": [
+    "‰"
+   ],
+   "forms": {
+    "one|": "promille",
+    "one|elative": "promillesta",
+    "one|genitive": "promillen",
+    "one|illative": "promilleen",
+    "one|partitive": "promillea",
+    "other|": "promillea",
+    "other|elative": "promillesta",
+    "other|genitive": "promillen",
+    "other|illative": "promilleen",
+    "other|partitive": "promillea"
+   }
+  },
+  "concentr-permyriad": {
+   "gender": "",
+   "short": [
+    "‱"
+   ],
+   "forms": {
+    "one|": "peruspiste",
+    "one|elative": "peruspisteestä",
+    "one|genitive": "peruspisteen",
+    "one|illative": "peruspisteeseen",
+    "one|partitive": "peruspistettä",
+    "other|": "peruspistettä",
+    "other|elative": "peruspisteestä",
+    "other|genitive": "peruspisteen",
+    "other|illative": "peruspisteeseen",
+    "other|partitive": "peruspistettä"
+   }
+  },
+  "consumption-liter-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "L/100km",
+    "l/100 km"
+   ],
+   "forms": {
+    "one|": "litra / 100 km",
+    "one|elative": "litrasta / 100 km",
+    "one|genitive": "litran / 100 km",
+    "one|illative": "litraan / 100 km",
+    "one|partitive": "litraa / 100 km",
+    "other|": "litraa / 100 km",
+    "other|elative": "litrasta / 100 km",
+    "other|genitive": "litran / 100 km",
+    "other|illative": "litraan / 100 km",
+    "other|partitive": "litraa / 100 km"
+   }
+  },
+  "consumption-liter-per-kilometer": {
+   "gender": "",
+   "short": [
+    "L/km",
+    "l/km"
+   ],
+   "forms": {
+    "one|": "litra / kilometri",
+    "one|elative": "litrasta / kilometri",
+    "one|genitive": "litran / kilometri",
+    "one|illative": "litraan / kilometri",
+    "one|partitive": "litraa / kilometri",
+    "other|": "litraa / kilometri",
+    "other|elative": "litrasta / kilometri",
+    "other|genitive": "litran / kilometri",
+    "other|illative": "litraan / kilometri",
+    "other|partitive": "litraa / kilometri"
+   }
+  },
+  "consumption-mile-per-gallon": {
+   "gender": "",
+   "short": [
+    "mpg US",
+    "mpg-am"
+   ],
+   "forms": {
+    "one|": "maili / am. gallona",
+    "other|": "mailia / am. gallona"
+   }
+  },
+  "consumption-mile-per-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "mpg Imp.",
+    "mpg-br"
+   ],
+   "forms": {
+    "one|": "maili / br. gallona",
+    "other|": "mailia / br. gallona"
+   }
+  },
+  "digital-bit": {
+   "gender": "",
+   "short": [
+    "bit",
+    "b"
+   ],
+   "forms": {
+    "one|": "bitti",
+    "one|elative": "bitistä",
+    "one|genitive": "bitin",
+    "one|illative": "bittiin",
+    "one|partitive": "bittiä",
+    "other|": "bittiä",
+    "other|elative": "bitistä",
+    "other|genitive": "bitin",
+    "other|illative": "bittiin",
+    "other|partitive": "bittiä"
+   }
+  },
+  "digital-byte": {
+   "gender": "",
+   "short": [
+    "byte",
+    "t"
+   ],
+   "forms": {
+    "one|": "tavu",
+    "one|elative": "tavusta",
+    "one|genitive": "tavun",
+    "one|illative": "tavuun",
+    "one|partitive": "tavua",
+    "other|": "tavua",
+    "other|elative": "tavusta",
+    "other|genitive": "tavun",
+    "other|illative": "tavuun",
+    "other|partitive": "tavua"
+   }
+  },
+  "digital-gigabit": {
+   "gender": "",
+   "short": [
+    "Gb"
+   ],
+   "forms": {
+    "one|": "gigabitti",
+    "one|elative": "gigabitistä",
+    "one|genitive": "gigabitin",
+    "one|illative": "gigabittiin",
+    "one|partitive": "gigabittiä",
+    "other|": "gigabittiä",
+    "other|elative": "gigabitistä",
+    "other|genitive": "gigabitin",
+    "other|illative": "gigabittiin",
+    "other|partitive": "gigabittiä"
+   }
+  },
+  "digital-gigabyte": {
+   "gender": "",
+   "short": [
+    "GB",
+    "Gt"
+   ],
+   "forms": {
+    "one|": "gigatavu",
+    "one|elative": "gigatavusta",
+    "one|genitive": "gigatavun",
+    "one|illative": "gigatavuun",
+    "one|partitive": "gigatavua",
+    "other|": "gigatavua",
+    "other|elative": "gigatavusta",
+    "other|genitive": "gigatavun",
+    "other|illative": "gigatavuun",
+    "other|partitive": "gigatavua"
+   }
+  },
+  "digital-kilobit": {
+   "gender": "",
+   "short": [
+    "kb"
+   ],
+   "forms": {
+    "one|": "kilobitti",
+    "one|elative": "kilobitistä",
+    "one|genitive": "kilobitin",
+    "one|illative": "kilobittiin",
+    "one|partitive": "kilobittiä",
+    "other|": "kilobittiä",
+    "other|elative": "kilobitistä",
+    "other|genitive": "kilobitin",
+    "other|illative": "kilobittiin",
+    "other|partitive": "kilobittiä"
+   }
+  },
+  "digital-kilobyte": {
+   "gender": "",
+   "short": [
+    "kB",
+    "kt"
+   ],
+   "forms": {
+    "one|": "kilotavu",
+    "one|elative": "kilotavusta",
+    "one|genitive": "kilotavun",
+    "one|illative": "kilotavuun",
+    "one|partitive": "kilotavua",
+    "other|": "kilotavua",
+    "other|elative": "kilotavusta",
+    "other|genitive": "kilotavun",
+    "other|illative": "kilotavuun",
+    "other|partitive": "kilotavua"
+   }
+  },
+  "digital-megabit": {
+   "gender": "",
+   "short": [
+    "Mb"
+   ],
+   "forms": {
+    "one|": "megabitti",
+    "one|elative": "megabitistä",
+    "one|genitive": "megabitin",
+    "one|illative": "megabittiin",
+    "one|partitive": "megabittiä",
+    "other|": "megabittiä",
+    "other|elative": "megabitistä",
+    "other|genitive": "megabitin",
+    "other|illative": "megabittiin",
+    "other|partitive": "megabittiä"
+   }
+  },
+  "digital-megabyte": {
+   "gender": "",
+   "short": [
+    "MB",
+    "Mt"
+   ],
+   "forms": {
+    "one|": "megatavu",
+    "one|elative": "megatavusta",
+    "one|genitive": "megatavun",
+    "one|illative": "megatavuun",
+    "one|partitive": "megatavua",
+    "other|": "megatavua",
+    "other|elative": "megatavusta",
+    "other|genitive": "megatavun",
+    "other|illative": "megatavuun",
+    "other|partitive": "megatavua"
+   }
+  },
+  "digital-petabyte": {
+   "gender": "",
+   "short": [
+    "PB",
+    "Pt"
+   ],
+   "forms": {
+    "one|": "petatavu",
+    "one|elative": "petatavusta",
+    "one|genitive": "petatavun",
+    "one|illative": "petatavuun",
+    "one|partitive": "petatavua",
+    "other|": "petatavua",
+    "other|elative": "petatavusta",
+    "other|genitive": "petatavun",
+    "other|illative": "petatavuun",
+    "other|partitive": "petatavua"
+   }
+  },
+  "digital-terabit": {
+   "gender": "",
+   "short": [
+    "Tb"
+   ],
+   "forms": {
+    "one|": "terabitti",
+    "one|elative": "terabitistä",
+    "one|genitive": "terabitin",
+    "one|illative": "terabittiin",
+    "one|partitive": "terabittiä",
+    "other|": "terabittiä",
+    "other|elative": "terabitistä",
+    "other|genitive": "terabitin",
+    "other|illative": "terabittiin",
+    "other|partitive": "terabittiä"
+   }
+  },
+  "digital-terabyte": {
+   "gender": "",
+   "short": [
+    "TB",
+    "Tt"
+   ],
+   "forms": {
+    "one|": "teratavu",
+    "one|elative": "teratavusta",
+    "one|genitive": "teratavun",
+    "one|illative": "teratavuun",
+    "one|partitive": "teratavua",
+    "other|": "teratavua",
+    "other|elative": "teratavusta",
+    "other|genitive": "teratavun",
+    "other|illative": "teratavuun",
+    "other|partitive": "teratavua"
+   }
+  },
+  "duration-century": {
+   "gender": "",
+   "short": [
+    "c",
+    "vs"
+   ],
+   "forms": {
+    "one|": "vuosisata",
+    "one|elative": "vuosisadasta",
+    "one|genitive": "vuosisadan",
+    "one|illative": "vuosisataan",
+    "one|partitive": "vuosisataa",
+    "other|": "vuosisataa",
+    "other|elative": "vuosisadasta",
+    "other|genitive": "vuosisadan",
+    "other|illative": "vuosisataan",
+    "other|partitive": "vuosisataa"
+   }
+  },
+  "duration-day": {
+   "gender": "",
+   "short": [
+    "d",
+    "pv"
+   ],
+   "forms": {
+    "one|": "päivä",
+    "one|elative": "päivästä",
+    "one|genitive": "päivän",
+    "one|illative": "päivään",
+    "one|partitive": "päivää",
+    "other|": "päivää",
+    "other|elative": "päivästä",
+    "other|genitive": "päivän",
+    "other|illative": "päivään",
+    "other|partitive": "päivää"
+   }
+  },
+  "duration-decade": {
+   "gender": "",
+   "short": [
+    "dec"
+   ],
+   "forms": {
+    "one|": "vuosikymmen",
+    "one|elative": "vuosikymmenestä",
+    "one|genitive": "vuosikymmenen",
+    "one|illative": "vuosikymmeneen",
+    "one|partitive": "vuosikymmentä",
+    "other|": "vuosikymmentä",
+    "other|elative": "vuosikymmenestä",
+    "other|genitive": "vuosikymmenen",
+    "other|illative": "vuosikymmeneen",
+    "other|partitive": "vuosikymmentä"
+   }
+  },
+  "duration-hour": {
+   "gender": "",
+   "short": [
+    "h",
+    "t"
+   ],
+   "forms": {
+    "one|": "tunti",
+    "one|elative": "tunnista",
+    "one|genitive": "tunnin",
+    "one|illative": "tuntiin",
+    "one|partitive": "tuntia",
+    "other|": "tuntia",
+    "other|elative": "tunnista",
+    "other|genitive": "tunnin",
+    "other|illative": "tuntiin",
+    "other|partitive": "tuntia"
+   }
+  },
+  "duration-microsecond": {
+   "gender": "",
+   "short": [
+    "μs"
+   ],
+   "forms": {
+    "one|": "mikrosekunti",
+    "one|elative": "mikrosekunnista",
+    "one|genitive": "mikrosekunnin",
+    "one|illative": "mikrosekuntiin",
+    "one|partitive": "mikrosekuntia",
+    "other|": "mikrosekuntia",
+    "other|elative": "mikrosekunnista",
+    "other|genitive": "mikrosekunnin",
+    "other|illative": "mikrosekuntiin",
+    "other|partitive": "mikrosekuntia"
+   }
+  },
+  "duration-millisecond": {
+   "gender": "",
+   "short": [
+    "ms"
+   ],
+   "forms": {
+    "one|": "millisekunti",
+    "one|elative": "millisekunnista",
+    "one|genitive": "millisekunnin",
+    "one|illative": "millisekuntiin",
+    "one|partitive": "millisekuntia",
+    "other|": "millisekuntia",
+    "other|elative": "millisekunnista",
+    "other|genitive": "millisekunnin",
+    "other|illative": "millisekuntiin",
+    "other|partitive": "millisekuntia"
+   }
+  },
+  "duration-minute": {
+   "gender": "",
+   "short": [
+    "min"
+   ],
+   "forms": {
+    "one|": "minuutti",
+    "one|elative": "minuutista",
+    "one|genitive": "minuutin",
+    "one|illative": "minuuttiin",
+    "one|partitive": "minuuttia",
+    "other|": "minuuttia",
+    "other|elative": "minuutista",
+    "other|genitive": "minuutin",
+    "other|illative": "minuutista",
+    "other|partitive": "minuuttia"
+   }
+  },
+  "duration-month": {
+   "gender": "",
+   "short": [
+    "m",
+    "kk"
+   ],
+   "forms": {
+    "one|": "kuukausi",
+    "one|elative": "kuukaudesta",
+    "one|genitive": "kuukauden",
+    "one|illative": "kuukauteen",
+    "one|partitive": "kuukautta",
+    "other|": "kuukautta",
+    "other|elative": "kuukaudesta",
+    "other|genitive": "kuukauden",
+    "other|illative": "kuukauteen",
+    "other|partitive": "kuukautta"
+   }
+  },
+  "duration-nanosecond": {
+   "gender": "",
+   "short": [
+    "ns"
+   ],
+   "forms": {
+    "one|": "nanosekunti",
+    "one|elative": "nanosekunnista",
+    "one|genitive": "nanosekunnin",
+    "one|illative": "nanosekuntiin",
+    "one|partitive": "nanosekuntia",
+    "other|": "nanosekuntia",
+    "other|elative": "nanosekunnista",
+    "other|genitive": "nanosekunnin",
+    "other|illative": "nanosekuntiin",
+    "other|partitive": "nanosekuntia"
+   }
+  },
+  "duration-night": {
+   "gender": "",
+   "short": [
+    "night",
+    "yö"
+   ],
+   "forms": {
+    "one|elative": "yöstä",
+    "one|genitive": "yön",
+    "one|illative": "yöhön",
+    "one|partitive": "yötä",
+    "other|": "yötä",
+    "other|elative": "yöstä",
+    "other|genitive": "yön",
+    "other|illative": "yöhön",
+    "other|partitive": "yötä"
+   }
+  },
+  "duration-quarter": {
+   "gender": "",
+   "short": [
+    "q"
+   ],
+   "forms": {
+    "one|": "neljännes",
+    "one|elative": "neljänneksestä",
+    "one|genitive": "neljänneksen",
+    "one|illative": "neljännekseen",
+    "one|partitive": "neljännestä",
+    "other|": "neljännestä",
+    "other|elative": "neljänneksestä",
+    "other|genitive": "neljänneksen",
+    "other|illative": "neljännekseen",
+    "other|partitive": "neljännestä"
+   }
+  },
+  "duration-second": {
+   "gender": "",
+   "short": [
+    "s"
+   ],
+   "forms": {
+    "one|": "sekunti",
+    "one|elative": "sekunnista",
+    "one|genitive": "sekunnin",
+    "one|illative": "sekuntiin",
+    "one|partitive": "sekuntia",
+    "other|": "sekuntia",
+    "other|elative": "sekunnista",
+    "other|genitive": "sekunnin",
+    "other|illative": "sekuntiin",
+    "other|partitive": "sekuntia"
+   }
+  },
+  "duration-week": {
+   "gender": "",
+   "short": [
+    "w",
+    "vk"
+   ],
+   "forms": {
+    "one|": "viikko",
+    "one|elative": "viikosta",
+    "one|genitive": "viikon",
+    "one|illative": "viikkoon",
+    "one|partitive": "viikkoa",
+    "other|": "viikkoa",
+    "other|elative": "viikosta",
+    "other|genitive": "viikon",
+    "other|illative": "viikkoon",
+    "other|partitive": "viikkoa"
+   }
+  },
+  "duration-year": {
+   "gender": "",
+   "short": [
+    "y",
+    "v"
+   ],
+   "forms": {
+    "one|": "vuosi",
+    "one|elative": "vuodesta",
+    "one|genitive": "vuoden",
+    "one|illative": "vuoteen",
+    "one|partitive": "vuotta",
+    "other|": "vuotta",
+    "other|elative": "vuodesta",
+    "other|genitive": "vuoden",
+    "other|illative": "vuoteen",
+    "other|partitive": "vuoteen"
+   }
+  },
+  "electric-ampere": {
+   "gender": "",
+   "short": [
+    "A"
+   ],
+   "forms": {
+    "one|": "ampeeri",
+    "one|elative": "ampeerista",
+    "one|genitive": "ampeerin",
+    "one|illative": "ampeeriin",
+    "one|partitive": "ampeeria",
+    "other|": "ampeeria",
+    "other|elative": "ampeerista",
+    "other|genitive": "ampeerin",
+    "other|illative": "ampeeriin",
+    "other|partitive": "ampeeria"
+   }
+  },
+  "electric-coulomb": {
+   "gender": "",
+   "short": [
+    "C"
+   ],
+   "forms": {
+    "one|": "coulombi",
+    "other|": "coulombia"
+   }
+  },
+  "electric-farad": {
+   "gender": "",
+   "short": [
+    "F"
+   ],
+   "forms": {
+    "one|": "faradi",
+    "other|": "faradia"
+   }
+  },
+  "electric-henry": {
+   "gender": "",
+   "short": [
+    "H"
+   ],
+   "forms": {
+    "one|": "henry",
+    "other|": "henryä"
+   }
+  },
+  "electric-milliampere": {
+   "gender": "",
+   "short": [
+    "mA"
+   ],
+   "forms": {
+    "one|": "milliampeeri",
+    "one|elative": "milliampeerista",
+    "one|genitive": "milliampeerin",
+    "one|illative": "milliampeeriin",
+    "one|partitive": "milliampeeria",
+    "other|": "milliampeeria",
+    "other|elative": "milliampeerista",
+    "other|genitive": "milliampeerin",
+    "other|illative": "milliampeeriin",
+    "other|partitive": "milliampeeria"
+   }
+  },
+  "electric-ohm": {
+   "gender": "",
+   "short": [
+    "Ω"
+   ],
+   "forms": {
+    "one|": "ohmi",
+    "one|elative": "ohmista",
+    "one|genitive": "ohmin",
+    "one|illative": "ohmiin",
+    "one|partitive": "ohmia",
+    "other|": "ohmia",
+    "other|elative": "ohmista",
+    "other|genitive": "ohmin",
+    "other|illative": "ohmiin",
+    "other|partitive": "ohmia"
+   }
+  },
+  "electric-siemens": {
+   "gender": "",
+   "short": [
+    "S"
+   ],
+   "forms": {
+    "one|": "siemens",
+    "other|": "siemensiä"
+   }
+  },
+  "electric-volt": {
+   "gender": "",
+   "short": [
+    "V"
+   ],
+   "forms": {
+    "one|": "voltti",
+    "one|elative": "voltista",
+    "one|genitive": "voltin",
+    "one|illative": "volttiin",
+    "one|partitive": "volttia",
+    "other|": "volttia",
+    "other|elative": "voltista",
+    "other|genitive": "voltin",
+    "other|illative": "volttiin",
+    "other|partitive": "volttia"
+   }
+  },
+  "energy-becquerel": {
+   "gender": "",
+   "short": [
+    "Bq"
+   ],
+   "forms": {
+    "one|": "becquerel",
+    "other|": "becquereliä"
+   }
+  },
+  "energy-british-thermal-unit": {
+   "gender": "",
+   "short": [
+    "Btu"
+   ],
+   "forms": {
+    "one|": "brittiläinen terminen yksikkö",
+    "other|": "brittiläistä termistä yksikköä"
+   }
+  },
+  "energy-calorie": {
+   "gender": "",
+   "short": [
+    "cal"
+   ],
+   "forms": {
+    "one|": "kalori",
+    "one|elative": "kalorista",
+    "one|genitive": "kalorin",
+    "one|illative": "kaloriin",
+    "one|partitive": "kaloria",
+    "other|": "kaloria",
+    "other|elative": "kalorista",
+    "other|genitive": "kalorin",
+    "other|illative": "kaloriin",
+    "other|partitive": "kaloria"
+   }
+  },
+  "energy-calorie-it": {
+   "gender": "",
+   "short": [
+    "cal-IT"
+   ],
+   "forms": {
+    "one|": "kalori [IT]",
+    "other|": "kaloria [IT]"
+   }
+  },
+  "energy-electronvolt": {
+   "gender": "",
+   "short": [
+    "eV"
+   ],
+   "forms": {
+    "one|": "elektronivoltti",
+    "other|": "elektronivolttia"
+   }
+  },
+  "energy-gray": {
+   "gender": "",
+   "short": [
+    "Gy"
+   ],
+   "forms": {
+    "one|": "gray",
+    "other|": "grayta"
+   }
+  },
+  "energy-joule": {
+   "gender": "",
+   "short": [
+    "J"
+   ],
+   "forms": {
+    "one|": "joule",
+    "one|elative": "joulesta",
+    "one|genitive": "joulen",
+    "one|illative": "jouleen",
+    "one|partitive": "joulea",
+    "other|": "joulea",
+    "other|elative": "joulesta",
+    "other|genitive": "joulen",
+    "other|illative": "jouleen",
+    "other|partitive": "joulea"
+   }
+  },
+  "energy-kilocalorie": {
+   "gender": "",
+   "short": [
+    "kcal"
+   ],
+   "forms": {
+    "one|": "kilokalori",
+    "one|elative": "kilokalorista",
+    "one|genitive": "kilokalorin",
+    "one|illative": "kilokaloriin",
+    "one|partitive": "kilokaloria",
+    "other|": "kilokaloria",
+    "other|elative": "kilokalorista",
+    "other|genitive": "kilokalorin",
+    "other|illative": "kilokaloriin",
+    "other|partitive": "kilokaloria"
+   }
+  },
+  "energy-kilojoule": {
+   "gender": "",
+   "short": [
+    "kJ"
+   ],
+   "forms": {
+    "one|": "kilojoule",
+    "one|elative": "kilojoulesta",
+    "one|genitive": "kilojoulen",
+    "one|illative": "kilojouleen",
+    "one|partitive": "kilojoulea",
+    "other|": "kilojoulea",
+    "other|elative": "kilojoulesta",
+    "other|genitive": "kilojoulen",
+    "other|illative": "kilojouleen",
+    "other|partitive": "kilojoulea"
+   }
+  },
+  "energy-kilowatt-hour": {
+   "gender": "",
+   "short": [
+    "kWh"
+   ],
+   "forms": {
+    "one|": "kilowattitunti",
+    "one|elative": "kilowattitunnista",
+    "one|genitive": "kilowattitunnin",
+    "one|illative": "kilowattituntiin",
+    "one|partitive": "kilowattituntia",
+    "other|": "kilowattituntia",
+    "other|elative": "kilowattitunnista",
+    "other|genitive": "kilowattitunnin",
+    "other|illative": "kilowattituntiin",
+    "other|partitive": "kilowattituntia"
+   }
+  },
+  "energy-sievert": {
+   "gender": "",
+   "short": [
+    "Sv"
+   ],
+   "forms": {
+    "one|": "sievertti",
+    "other|": "sieverttiä"
+   }
+  },
+  "force-kilogram-force": {
+   "gender": "",
+   "short": [
+    "kgf",
+    "kp"
+   ],
+   "forms": {
+    "one|": "kilopondi",
+    "other|": "kilopondia"
+   }
+  },
+  "force-kilowatt-hour-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "kWh/100km",
+    "kWh/100 km"
+   ],
+   "forms": {
+    "one|": "kilowattitunti 100 kilometrillä",
+    "one|elative": "kilowattitunnista / 100 km",
+    "one|genitive": "kilowattitunnin / 100 km",
+    "one|illative": "kilowattituntiin / 100 km",
+    "one|partitive": "kilowattituntia / 100 km",
+    "other|": "kilowattituntia 100 kilometrillä",
+    "other|elative": "kilowattitunnista / 100 km",
+    "other|genitive": "kilowattitunnin / 100 km",
+    "other|illative": "kilowattituntiin / 100 km",
+    "other|partitive": "kilowattituntia / 100 km"
+   }
+  },
+  "force-newton": {
+   "gender": "",
+   "short": [
+    "N"
+   ],
+   "forms": {
+    "one|": "newton",
+    "one|elative": "newtonista",
+    "one|genitive": "newtonin",
+    "one|illative": "newtoniin",
+    "one|partitive": "newtonia",
+    "other|": "newtonia",
+    "other|elative": "newtonista",
+    "other|genitive": "newtonin",
+    "other|illative": "newtoniin",
+    "other|partitive": "newtonia"
+   }
+  },
+  "force-pound-force": {
+   "gender": "",
+   "short": [
+    "lbf"
+   ],
+   "forms": {
+    "one|": "pauna-voima",
+    "other|": "pauna-voimaa"
+   }
+  },
+  "frequency-gigahertz": {
+   "gender": "",
+   "short": [
+    "GHz"
+   ],
+   "forms": {
+    "one|": "gigahertsi",
+    "one|elative": "gigahertsistä",
+    "one|genitive": "gigahertsin",
+    "one|illative": "gigahertsiin",
+    "one|partitive": "gigahertsiä",
+    "other|": "gigahertsiä",
+    "other|elative": "gigahertsistä",
+    "other|genitive": "gigahertsin",
+    "other|illative": "gigahertsiin",
+    "other|partitive": "gigahertsiä"
+   }
+  },
+  "frequency-hertz": {
+   "gender": "",
+   "short": [
+    "Hz"
+   ],
+   "forms": {
+    "one|": "hertsi",
+    "one|elative": "hertsistä",
+    "one|genitive": "hertsin",
+    "one|illative": "hertsiin",
+    "one|partitive": "hertsiä",
+    "other|": "hertsiä",
+    "other|elative": "hertsistä",
+    "other|genitive": "hertsin",
+    "other|illative": "hertsiin",
+    "other|partitive": "hertsiä"
+   }
+  },
+  "frequency-kilohertz": {
+   "gender": "",
+   "short": [
+    "kHz"
+   ],
+   "forms": {
+    "one|": "kilohertsi",
+    "one|elative": "kilohertsistä",
+    "one|genitive": "kilohertsin",
+    "one|illative": "kilohertsiin",
+    "one|partitive": "kilohertsiä",
+    "other|": "kilohertsiä",
+    "other|elative": "kilohertsistä",
+    "other|genitive": "kilohertsin",
+    "other|illative": "kilohertsiin",
+    "other|partitive": "kilohertsiä"
+   }
+  },
+  "frequency-megahertz": {
+   "gender": "",
+   "short": [
+    "MHz"
+   ],
+   "forms": {
+    "one|": "megahertsi",
+    "one|elative": "megahertsistä",
+    "one|genitive": "megahertsin",
+    "one|illative": "megahertsiin",
+    "one|partitive": "megahertsiä",
+    "other|": "megahertsiä",
+    "other|elative": "megahertsistä",
+    "other|genitive": "megahertsin",
+    "other|illative": "megahertsiin",
+    "other|partitive": "megahertsiä"
+   }
+  },
+  "graphics-dot": {
+   "gender": "",
+   "short": [
+    "piste",
+    "pistettä"
+   ],
+   "forms": {
+    "one|": "piste",
+    "other|": "pistettä"
+   }
+  },
+  "graphics-dot-per-inch": {
+   "gender": "",
+   "short": [
+    "dpi"
+   ],
+   "forms": {
+    "one|": "piste tuumalla",
+    "other|": "pistettä tuumalla"
+   }
+  },
+  "graphics-em": {
+   "gender": "",
+   "short": [
+    "em"
+   ],
+   "forms": {
+    "one|": "em-väli",
+    "one|elative": "em-välistä",
+    "one|genitive": "em-välin",
+    "one|illative": "em-väliin",
+    "one|partitive": "em-väliä",
+    "other|": "em-väliä",
+    "other|elative": "em-välistä",
+    "other|genitive": "em-välin",
+    "other|illative": "em-väliin",
+    "other|partitive": "em-väliä"
+   }
+  },
+  "graphics-megapixel": {
+   "gender": "",
+   "short": [
+    "MP"
+   ],
+   "forms": {
+    "one|": "megapikseliä",
+    "one|elative": "megapikselistä",
+    "one|genitive": "megapikselin",
+    "one|illative": "megapikseliin",
+    "one|partitive": "megapikseliä",
+    "other|": "megapikseliä",
+    "other|elative": "megapikselistä",
+    "other|genitive": "megapikselin",
+    "other|illative": "megapikseliin",
+    "other|partitive": "megapikseliä"
+   }
+  },
+  "graphics-pixel": {
+   "gender": "",
+   "short": [
+    "px"
+   ],
+   "forms": {
+    "one|": "pikseli",
+    "one|elative": "pikselistä",
+    "one|genitive": "pikselin",
+    "one|illative": "pikseliin",
+    "one|partitive": "pikseliä",
+    "other|": "pikseliä",
+    "other|elative": "pikselistä",
+    "other|genitive": "pikselin",
+    "other|illative": "pikseliin",
+    "other|partitive": "pikseliä"
+   }
+  },
+  "graphics-pixel-per-centimeter": {
+   "gender": "",
+   "short": [
+    "ppcm"
+   ],
+   "forms": {
+    "one|": "pikseli / senttimetri",
+    "one|elative": "pikselistä / senttimetri",
+    "one|genitive": "pikselin / senttimetri",
+    "one|illative": "pikseliin / senttimetri",
+    "one|partitive": "pikseliä / senttimetri",
+    "other|": "pikseliä / senttimetri",
+    "other|elative": "pikselistä / senttimetri",
+    "other|genitive": "pikselin / senttimetri",
+    "other|illative": "pikseliin / senttimetri",
+    "other|partitive": "pikseliä / senttimetri"
+   }
+  },
+  "graphics-pixel-per-inch": {
+   "gender": "",
+   "short": [
+    "ppi"
+   ],
+   "forms": {
+    "one|": "pikseli tuumalla",
+    "other|": "pikseliä tuumalla"
+   }
+  },
+  "length-astronomical-unit": {
+   "gender": "",
+   "short": [
+    "au"
+   ],
+   "forms": {
+    "one|": "astronominen yksikkö",
+    "other|": "astronomista yksikköä"
+   }
+  },
+  "length-centimeter": {
+   "gender": "",
+   "short": [
+    "cm"
+   ],
+   "forms": {
+    "one|": "senttimetri",
+    "one|elative": "senttimetristä",
+    "one|genitive": "senttimetrin",
+    "one|illative": "senttimetriin",
+    "one|partitive": "senttimetriä",
+    "other|": "senttimetriä",
+    "other|elative": "senttimetristä",
+    "other|genitive": "senttimetrin",
+    "other|illative": "senttimetriin",
+    "other|partitive": "senttimetriä"
+   }
+  },
+  "length-decimeter": {
+   "gender": "",
+   "short": [
+    "dm"
+   ],
+   "forms": {
+    "one|": "desimetri",
+    "one|elative": "desimetristä",
+    "one|genitive": "desimetrin",
+    "one|illative": "desimetriin",
+    "one|partitive": "desimetriä",
+    "other|": "desimetriä",
+    "other|elative": "desimetristä",
+    "other|genitive": "desimetrin",
+    "other|illative": "desimetriin",
+    "other|partitive": "desimetriä"
+   }
+  },
+  "length-earth-radius": {
+   "gender": "",
+   "short": [
+    "R⊕"
+   ],
+   "forms": {
+    "one|": "Maan säde",
+    "other|": "Maan sädettä"
+   }
+  },
+  "length-fathom": {
+   "gender": "",
+   "short": [
+    "fm",
+    "fth"
+   ],
+   "forms": {
+    "one|": "syli",
+    "other|": "syltä"
+   }
+  },
+  "length-foot": {
+   "gender": "",
+   "short": [
+    "ft"
+   ],
+   "forms": {
+    "one|": "jalka",
+    "other|": "jalkaa"
+   }
+  },
+  "length-furlong": {
+   "gender": "",
+   "short": [
+    "fur"
+   ],
+   "forms": {
+    "one|": "furlong",
+    "other|": "furlongia"
+   }
+  },
+  "length-inch": {
+   "gender": "",
+   "short": [
+    "in"
+   ],
+   "forms": {
+    "one|": "tuuma",
+    "other|": "tuumaa"
+   }
+  },
+  "length-kilometer": {
+   "gender": "",
+   "short": [
+    "km"
+   ],
+   "forms": {
+    "one|": "kilometri",
+    "one|elative": "kilometristä",
+    "one|genitive": "kilometrin",
+    "one|illative": "kilometriin",
+    "one|partitive": "kilometriä",
+    "other|": "kilometriä",
+    "other|elative": "kilometristä",
+    "other|genitive": "kilometrin",
+    "other|illative": "kilometriin",
+    "other|partitive": "kilometriä"
+   }
+  },
+  "length-light-year": {
+   "gender": "",
+   "short": [
+    "ly",
+    "vv"
+   ],
+   "forms": {
+    "one|": "valovuosi",
+    "other|": "valovuotta"
+   }
+  },
+  "length-meter": {
+   "gender": "",
+   "short": [
+    "m"
+   ],
+   "forms": {
+    "one|": "metri",
+    "one|elative": "metristä",
+    "one|genitive": "metrin",
+    "one|illative": "metriin",
+    "one|partitive": "metriä",
+    "other|": "metriä",
+    "other|elative": "metristä",
+    "other|genitive": "metrin",
+    "other|illative": "metriin",
+    "other|partitive": "metriä"
+   }
+  },
+  "length-micrometer": {
+   "gender": "",
+   "short": [
+    "μm"
+   ],
+   "forms": {
+    "one|": "mikrometri",
+    "one|elative": "mikrometristä",
+    "one|genitive": "mikrometrin",
+    "one|illative": "mikrometriin",
+    "one|partitive": "mikrometriä",
+    "other|": "mikrometriä",
+    "other|elative": "mikrometristä",
+    "other|genitive": "mikrometrin",
+    "other|illative": "mikrometriin",
+    "other|partitive": "mikrometriä"
+   }
+  },
+  "length-mile": {
+   "gender": "",
+   "short": [
+    "mi"
+   ],
+   "forms": {
+    "one|": "maili",
+    "other|": "mailia"
+   }
+  },
+  "length-mile-scandinavian": {
+   "gender": "",
+   "short": [
+    "smi",
+    "pnk"
+   ],
+   "forms": {
+    "one|": "peninkulma",
+    "one|elative": "peninkulmasta",
+    "one|genitive": "peninkulman",
+    "one|illative": "peninkulmaan",
+    "one|partitive": "peninkulmaa",
+    "other|": "peninkulmaa",
+    "other|elative": "peninkulmasta",
+    "other|genitive": "peninkulman",
+    "other|illative": "peninkulmaan",
+    "other|partitive": "peninkulmaa"
+   }
+  },
+  "length-millimeter": {
+   "gender": "",
+   "short": [
+    "mm"
+   ],
+   "forms": {
+    "one|": "millimetri",
+    "one|elative": "millimetristä",
+    "one|genitive": "millimetrin",
+    "one|illative": "millimetriin",
+    "one|partitive": "millimetrin",
+    "other|": "millimetriä",
+    "other|elative": "millimetristä",
+    "other|genitive": "millimetrin",
+    "other|illative": "millimetriin",
+    "other|partitive": "millimetriä"
+   }
+  },
+  "length-nanometer": {
+   "gender": "",
+   "short": [
+    "nm"
+   ],
+   "forms": {
+    "one|": "nanometri",
+    "one|elative": "nanometristä",
+    "one|genitive": "nanometrin",
+    "one|illative": "nanometriin",
+    "one|partitive": "nanometriä",
+    "other|": "nanometriä",
+    "other|elative": "nanometristä",
+    "other|genitive": "nanometrin",
+    "other|illative": "nanometriin",
+    "other|partitive": "nanometriä"
+   }
+  },
+  "length-nautical-mile": {
+   "gender": "",
+   "short": [
+    "nmi",
+    "mpk"
+   ],
+   "forms": {
+    "one|": "meripeninkulma",
+    "other|": "meripeninkulmaa"
+   }
+  },
+  "length-parsec": {
+   "gender": "",
+   "short": [
+    "pc"
+   ],
+   "forms": {
+    "one|": "parsek",
+    "other|": "parsekia"
+   }
+  },
+  "length-picometer": {
+   "gender": "",
+   "short": [
+    "pm"
+   ],
+   "forms": {
+    "one|": "pikometri",
+    "one|elative": "pikometristä",
+    "one|genitive": "pikometrin",
+    "one|illative": "pikometriin",
+    "one|partitive": "pikometriä",
+    "other|": "pikometriä",
+    "other|elative": "pikometristä",
+    "other|genitive": "pikometrin",
+    "other|illative": "pikometriin",
+    "other|partitive": "pikometriä"
+   }
+  },
+  "length-solar-radius": {
+   "gender": "",
+   "short": [
+    "R☉"
+   ],
+   "forms": {
+    "one|": "auringon säde",
+    "other|": "auringon sädettä"
+   }
+  },
+  "length-yard": {
+   "gender": "",
+   "short": [
+    "yd"
+   ],
+   "forms": {
+    "one|": "jaardi",
+    "other|": "jaardia"
+   }
+  },
+  "light-candela": {
+   "gender": "",
+   "short": [
+    "cd"
+   ],
+   "forms": {
+    "one|": "kandela",
+    "one|elative": "kandelasta",
+    "one|genitive": "kandelan",
+    "one|illative": "kandelaan",
+    "one|partitive": "kandelaa",
+    "other|": "kandelaa",
+    "other|elative": "kandelasta",
+    "other|genitive": "kandelan",
+    "other|illative": "kandelaan",
+    "other|partitive": "kandelaa"
+   }
+  },
+  "light-lumen": {
+   "gender": "",
+   "short": [
+    "lm"
+   ],
+   "forms": {
+    "one|": "luumen",
+    "one|elative": "luumenista",
+    "one|genitive": "luumenin",
+    "one|illative": "luumeniin",
+    "one|partitive": "luumenia",
+    "other|": "luumenia",
+    "other|elative": "luumenista",
+    "other|genitive": "luumenin",
+    "other|illative": "luumeniin",
+    "other|partitive": "luumenia"
+   }
+  },
+  "light-lux": {
+   "gender": "",
+   "short": [
+    "lx"
+   ],
+   "forms": {
+    "one|": "luksi",
+    "one|elative": "luksista",
+    "one|genitive": "luksin",
+    "one|illative": "luksiin",
+    "one|partitive": "luksia",
+    "other|": "luksia",
+    "other|elative": "luksista",
+    "other|genitive": "luksin",
+    "other|illative": "luksiin",
+    "other|partitive": "luksia"
+   }
+  },
+  "light-solar-luminosity": {
+   "gender": "",
+   "short": [
+    "L☉"
+   ],
+   "forms": {
+    "one|": "Auringon luminositeetti",
+    "other|": "Auringon luminositeettia"
+   }
+  },
+  "magnetic-tesla": {
+   "gender": "",
+   "short": [
+    "T"
+   ],
+   "forms": {
+    "one|": "tesla",
+    "other|": "teslaa"
+   }
+  },
+  "magnetic-weber": {
+   "gender": "",
+   "short": [
+    "Wb"
+   ],
+   "forms": {
+    "one|": "weber",
+    "other|": "weberiä"
+   }
+  },
+  "mass-carat": {
+   "gender": "",
+   "short": [
+    "CD",
+    "ka"
+   ],
+   "forms": {
+    "one|": "karaatti",
+    "one|elative": "karaatista",
+    "one|genitive": "karaatin",
+    "one|illative": "karaattiin",
+    "one|partitive": "karaattia",
+    "other|": "karaattia",
+    "other|elative": "karaatista",
+    "other|genitive": "karaatin",
+    "other|illative": "karaattiin",
+    "other|partitive": "karaattia"
+   }
+  },
+  "mass-dalton": {
+   "gender": "",
+   "short": [
+    "Da"
+   ],
+   "forms": {
+    "one|": "atomimassayksikkö",
+    "other|": "atomimassayksikköä"
+   }
+  },
+  "mass-earth-mass": {
+   "gender": "",
+   "short": [
+    "M⊕"
+   ],
+   "forms": {
+    "one|": "Maan massa",
+    "other|": "Maan massaa"
+   }
+  },
+  "mass-grain": {
+   "gender": "",
+   "short": [
+    "graani",
+    "graania"
+   ],
+   "forms": {
+    "one|": "graani",
+    "other|": "graania"
+   }
+  },
+  "mass-gram": {
+   "gender": "",
+   "short": [
+    "g"
+   ],
+   "forms": {
+    "one|": "gramma",
+    "one|elative": "grammasta",
+    "one|genitive": "gramman",
+    "one|illative": "grammaan",
+    "one|partitive": "grammaa",
+    "other|": "grammaa",
+    "other|elative": "grammasta",
+    "other|genitive": "gramman",
+    "other|illative": "grammaan",
+    "other|partitive": "grammaa"
+   }
+  },
+  "mass-kilogram": {
+   "gender": "",
+   "short": [
+    "kg"
+   ],
+   "forms": {
+    "one|": "kilogramma",
+    "one|elative": "kilogrammasta",
+    "one|genitive": "kilogramman",
+    "one|illative": "kilogrammaan",
+    "one|partitive": "kilogrammaa",
+    "other|": "kilogrammaa",
+    "other|elative": "kilogrammasta",
+    "other|genitive": "kilogramman",
+    "other|illative": "kilogrammaan",
+    "other|partitive": "kilogrammaa"
+   }
+  },
+  "mass-microgram": {
+   "gender": "",
+   "short": [
+    "μg"
+   ],
+   "forms": {
+    "one|": "mikrogramma",
+    "one|elative": "mikrogrammasta",
+    "one|genitive": "mikrogramman",
+    "one|illative": "mikrogrammaan",
+    "one|partitive": "mikrogrammaa",
+    "other|": "mikrogrammaa",
+    "other|elative": "mikrogrammasta",
+    "other|genitive": "mikrogramman",
+    "other|illative": "mikrogrammaan",
+    "other|partitive": "mikrogrammaa"
+   }
+  },
+  "mass-milligram": {
+   "gender": "",
+   "short": [
+    "mg"
+   ],
+   "forms": {
+    "one|": "milligramma",
+    "one|elative": "milligrammasta",
+    "one|genitive": "milligramman",
+    "one|illative": "milligrammaan",
+    "one|partitive": "milligrammaa",
+    "other|": "milligrammaa",
+    "other|elative": "milligrammasta",
+    "other|genitive": "milligramman",
+    "other|illative": "milligrammaan",
+    "other|partitive": "milligrammaa"
+   }
+  },
+  "mass-ounce": {
+   "gender": "",
+   "short": [
+    "oz"
+   ],
+   "forms": {
+    "one|": "unssi",
+    "other|": "unssia"
+   }
+  },
+  "mass-ounce-troy": {
+   "gender": "",
+   "short": [
+    "oz t"
+   ],
+   "forms": {
+    "one|": "troy-unssi",
+    "other|": "troy-unssia"
+   }
+  },
+  "mass-pound": {
+   "gender": "",
+   "short": [
+    "lb"
+   ],
+   "forms": {
+    "one|": "pauna",
+    "other|": "paunaa"
+   }
+  },
+  "mass-solar-mass": {
+   "gender": "",
+   "short": [
+    "M☉"
+   ],
+   "forms": {
+    "one|": "auringon massa",
+    "other|": "auringon massaa"
+   }
+  },
+  "mass-stone": {
+   "gender": "",
+   "short": [
+    "st"
+   ],
+   "forms": {
+    "one|": "stone",
+    "other|": "stonea"
+   }
+  },
+  "mass-ton": {
+   "gender": "",
+   "short": [
+    "tn",
+    "am. tn"
+   ],
+   "forms": {
+    "one|": "am. tonni",
+    "other|": "am. tonnia"
+   }
+  },
+  "mass-tonne": {
+   "gender": "",
+   "short": [
+    "t"
+   ],
+   "forms": {
+    "one|": "tonni",
+    "one|elative": "tonnista",
+    "one|genitive": "tonnin",
+    "one|illative": "tonniin",
+    "one|partitive": "tonnia",
+    "other|": "tonnia",
+    "other|elative": "tonnista",
+    "other|genitive": "tonnin",
+    "other|illative": "tonniin",
+    "other|partitive": "tonnia"
+   }
+  },
+  "power-gigawatt": {
+   "gender": "",
+   "short": [
+    "GW"
+   ],
+   "forms": {
+    "one|": "gigawatti",
+    "one|elative": "gigawatista",
+    "one|genitive": "gigawatin",
+    "one|illative": "gigawattiin",
+    "one|partitive": "gigawattia",
+    "other|": "gigawattia",
+    "other|elative": "gigawatista",
+    "other|genitive": "gigawatin",
+    "other|illative": "gigawattiin",
+    "other|partitive": "gigawattia"
+   }
+  },
+  "power-horsepower": {
+   "gender": "",
+   "short": [
+    "hp",
+    "hv"
+   ],
+   "forms": {
+    "one|": "hevosvoima",
+    "other|": "hevosvoimaa"
+   }
+  },
+  "power-kilowatt": {
+   "gender": "",
+   "short": [
+    "kW"
+   ],
+   "forms": {
+    "one|": "kilowatti",
+    "one|elative": "kilowatista",
+    "one|genitive": "kilowatin",
+    "one|illative": "kilowattiin",
+    "one|partitive": "kilowattia",
+    "other|": "kilowattia",
+    "other|elative": "kilowatista",
+    "other|genitive": "kilowatin",
+    "other|illative": "kilowattiin",
+    "other|partitive": "kilowattia"
+   }
+  },
+  "power-megawatt": {
+   "gender": "",
+   "short": [
+    "MW"
+   ],
+   "forms": {
+    "one|": "megawatti",
+    "one|elative": "megawatista",
+    "one|genitive": "megawatin",
+    "one|illative": "megawattiin",
+    "one|partitive": "megawattia",
+    "other|": "megawattia",
+    "other|elative": "megawatista",
+    "other|genitive": "megawatin",
+    "other|illative": "megawattiin",
+    "other|partitive": "megawattia"
+   }
+  },
+  "power-milliwatt": {
+   "gender": "",
+   "short": [
+    "mW"
+   ],
+   "forms": {
+    "one|": "milliwatti",
+    "one|elative": "milliwatista",
+    "one|genitive": "milliwatin",
+    "one|illative": "milliwattiin",
+    "one|partitive": "milliwattia",
+    "other|": "milliwattia",
+    "other|elative": "milliwatista",
+    "other|genitive": "milliwatin",
+    "other|illative": "milliwattiin",
+    "other|partitive": "milliwattia"
+   }
+  },
+  "power-watt": {
+   "gender": "",
+   "short": [
+    "W"
+   ],
+   "forms": {
+    "one|": "watti",
+    "one|elative": "watista",
+    "one|genitive": "watin",
+    "one|illative": "wattiin",
+    "one|partitive": "wattia",
+    "other|": "wattia",
+    "other|elative": "watista",
+    "other|genitive": "watin",
+    "other|illative": "wattiin",
+    "other|partitive": "wattia"
+   }
+  },
+  "pressure-atmosphere": {
+   "gender": "",
+   "short": [
+    "atm"
+   ],
+   "forms": {
+    "one|": "normaali-ilmakehä",
+    "one|elative": "normaali-ilmakehästä",
+    "one|genitive": "normaali-ilmakehän",
+    "one|illative": "normaali-ilmakehään",
+    "one|partitive": "normaali-ilmakehää",
+    "other|": "normaali-ilmakehää",
+    "other|elative": "normaali-ilmakehästä",
+    "other|genitive": "normaali-ilmakehän",
+    "other|illative": "normaali-ilmakehään",
+    "other|partitive": "normaali-ilmakehää"
+   }
+  },
+  "pressure-bar": {
+   "gender": "",
+   "short": [
+    "bar"
+   ],
+   "forms": {
+    "one|": "baari",
+    "one|elative": "baarista",
+    "one|genitive": "baarin",
+    "one|illative": "baariin",
+    "one|partitive": "baaria",
+    "other|": "baaria",
+    "other|elative": "baarista",
+    "other|genitive": "baarin",
+    "other|illative": "baariin",
+    "other|partitive": "baaria"
+   }
+  },
+  "pressure-hectopascal": {
+   "gender": "",
+   "short": [
+    "hPa"
+   ],
+   "forms": {
+    "one|": "hehtopascal",
+    "one|elative": "hehtopascalista",
+    "one|genitive": "hehtopascalin",
+    "one|illative": "hehtopascaliin",
+    "one|partitive": "hehtopascalia",
+    "other|": "hehtopascalia",
+    "other|elative": "hehtopascalista",
+    "other|genitive": "hehtopascalin",
+    "other|illative": "hehtopascaliin",
+    "other|partitive": "hehtopascalia"
+   }
+  },
+  "pressure-inch-ofhg": {
+   "gender": "",
+   "short": [
+    "inHg"
+   ],
+   "forms": {
+    "one|": "elohopeatuuma",
+    "other|": "elohopeatuumaa"
+   }
+  },
+  "pressure-kilopascal": {
+   "gender": "",
+   "short": [
+    "kPa"
+   ],
+   "forms": {
+    "one|": "kilopascal",
+    "one|elative": "kilopascalista",
+    "one|genitive": "kilopascalin",
+    "one|illative": "kilopascaliin",
+    "one|partitive": "kilopascalia",
+    "other|": "kilopascalia",
+    "other|elative": "kilopascalista",
+    "other|genitive": "kilopascalin",
+    "other|illative": "kilopascaliin",
+    "other|partitive": "kilopascalia"
+   }
+  },
+  "pressure-megapascal": {
+   "gender": "",
+   "short": [
+    "MPa"
+   ],
+   "forms": {
+    "one|": "megapascal",
+    "one|elative": "megapascalista",
+    "one|genitive": "megapascalin",
+    "one|illative": "megapascaliin",
+    "one|partitive": "megapascalia",
+    "other|": "megapascalia",
+    "other|elative": "megapascalista",
+    "other|genitive": "megapascalin",
+    "other|illative": "megapascaliin",
+    "other|partitive": "megapascalia"
+   }
+  },
+  "pressure-millibar": {
+   "gender": "",
+   "short": [
+    "mbar"
+   ],
+   "forms": {
+    "one|": "millibaari",
+    "one|elative": "millibaarista",
+    "one|genitive": "millibaarin",
+    "one|illative": "millibaariin",
+    "one|partitive": "millibaaria",
+    "other|": "millibaaria",
+    "other|elative": "millibaarista",
+    "other|genitive": "millibaarin",
+    "other|illative": "millibaariin",
+    "other|partitive": "millibaaria"
+   }
+  },
+  "pressure-millimeter-ofhg": {
+   "gender": "",
+   "short": [
+    "mm Hg",
+    "mmHg"
+   ],
+   "forms": {
+    "one|": "elohopeamillimetri",
+    "one|elative": "elohopeamillimetristä",
+    "one|genitive": "elohopeamillimetrin",
+    "one|illative": "elohopeamillimetriin",
+    "one|partitive": "elohopeamillimetriä",
+    "other|": "elohopeamillimetriä",
+    "other|elative": "elohopeamillimetristä",
+    "other|genitive": "elohopeamillimetrin",
+    "other|illative": "elohopeamillimetriin",
+    "other|partitive": "elohopeamillimetriä"
+   }
+  },
+  "pressure-ofhg": {
+   "gender": "",
+   "short": [
+    "Hg"
+   ],
+   "forms": {
+    "one|": "elohopeaa",
+    "other|": "elohopeaa"
+   }
+  },
+  "pressure-pascal": {
+   "gender": "",
+   "short": [
+    "Pa"
+   ],
+   "forms": {
+    "one|": "pascal",
+    "one|elative": "pascalista",
+    "one|genitive": "pascalin",
+    "one|illative": "pascaliin",
+    "one|partitive": "pascalia",
+    "other|": "pascalia",
+    "other|elative": "pascalista",
+    "other|genitive": "pascalin",
+    "other|illative": "pascaliin",
+    "other|partitive": "pascalia"
+   }
+  },
+  "pressure-pound-force-per-square-inch": {
+   "gender": "",
+   "short": [
+    "psi"
+   ],
+   "forms": {
+    "one|": "pauna / neliötuuma",
+    "other|": "paunaa / neliötuuma"
+   }
+  },
+  "speed-beaufort": {
+   "gender": "",
+   "short": [
+    "B"
+   ],
+   "forms": {
+    "one|": "bofori",
+    "other|": "boforia"
+   }
+  },
+  "speed-kilometer-per-hour": {
+   "gender": "",
+   "short": [
+    "km/h"
+   ],
+   "forms": {
+    "one|": "kilometri tunnissa",
+    "one|elative": "kilometristä tunnissa",
+    "one|genitive": "kilometrin tunnissa",
+    "one|illative": "kilometriin tunnissa",
+    "one|partitive": "kilometriä tunnissa",
+    "other|": "kilometriä tunnissa",
+    "other|elative": "kilometristä tunnissa",
+    "other|genitive": "kilometrin tunnissa",
+    "other|illative": "kilometriin tunnissa",
+    "other|partitive": "kilometriä tunnissa"
+   }
+  },
+  "speed-knot": {
+   "gender": "",
+   "short": [
+    "kn"
+   ],
+   "forms": {
+    "one|": "solmu",
+    "other|": "solmua"
+   }
+  },
+  "speed-light-speed": {
+   "gender": "",
+   "short": [
+    "light",
+    "valon nopeus"
+   ],
+   "forms": {
+    "other|": "valon nopeus"
+   }
+  },
+  "speed-meter-per-second": {
+   "gender": "",
+   "short": [
+    "m/s"
+   ],
+   "forms": {
+    "one|": "metri sekunnissa",
+    "one|elative": "metristä sekunnissa",
+    "one|genitive": "metrin sekunnissa",
+    "one|illative": "metriin sekunnissa",
+    "one|partitive": "metriä sekunnissa",
+    "other|": "metriä sekunnissa",
+    "other|elative": "metristä sekunnissa",
+    "other|genitive": "metrin sekunnissa",
+    "other|illative": "metriin sekunnissa",
+    "other|partitive": "metriä sekunnissa"
+   }
+  },
+  "speed-mile-per-hour": {
+   "gender": "",
+   "short": [
+    "mi/h"
+   ],
+   "forms": {
+    "one|": "maili tunnissa",
+    "other|": "mailia tunnissa"
+   }
+  },
+  "temperature-celsius": {
+   "gender": "",
+   "short": [
+    "°C"
+   ],
+   "forms": {
+    "one|": "celsiusaste",
+    "one|elative": "celsiusasteesta",
+    "one|genitive": "celsiusasteen",
+    "one|illative": "celsiusasteeseen",
+    "one|partitive": "celsiusastetta",
+    "other|": "celsiusastetta",
+    "other|elative": "celsiusasteesta",
+    "other|genitive": "celsiusasteen",
+    "other|illative": "celsiusasteeseen",
+    "other|partitive": "celsiusastetta"
+   }
+  },
+  "temperature-fahrenheit": {
+   "gender": "",
+   "short": [
+    "°F"
+   ],
+   "forms": {
+    "one|": "fahrenheitaste",
+    "other|": "fahrenheitastetta"
+   }
+  },
+  "temperature-generic": {
+   "gender": "",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "one|": "aste",
+    "one|elative": "asteesta",
+    "one|genitive": "asteen",
+    "one|illative": "asteeseen",
+    "one|partitive": "astetta",
+    "other|": "astetta",
+    "other|elative": "asteesta",
+    "other|genitive": "asteen",
+    "other|illative": "asteeseen",
+    "other|partitive": "astetta"
+   }
+  },
+  "temperature-kelvin": {
+   "gender": "",
+   "short": [
+    "K"
+   ],
+   "forms": {
+    "one|": "kelvin",
+    "one|elative": "kelvinistä",
+    "one|genitive": "kelvinin",
+    "one|illative": "kelviniin",
+    "one|partitive": "kelviniä",
+    "other|": "kelviniä",
+    "other|elative": "kelvinistä",
+    "other|genitive": "kelvinin",
+    "other|illative": "kelviniin",
+    "other|partitive": "kelviniä"
+   }
+  },
+  "torque-newton-meter": {
+   "gender": "",
+   "short": [
+    "N⋅m",
+    "Nm"
+   ],
+   "forms": {
+    "one|": "newtonmetri",
+    "one|elative": "newtonmetristä",
+    "one|genitive": "newtonmetrin",
+    "one|illative": "newtonmetriin",
+    "one|partitive": "newtonmetriä",
+    "other|": "newtonmetriä",
+    "other|elative": "newtonmetristä",
+    "other|genitive": "newtonmetrin",
+    "other|illative": "newtonmetriin",
+    "other|partitive": "newtonmetriä"
+   }
+  },
+  "torque-pound-force-foot": {
+   "gender": "",
+   "short": [
+    "lbf⋅ft"
+   ],
+   "forms": {
+    "one|": "pauna-jalka",
+    "other|": "pauna-jalkaa"
+   }
+  },
+  "volume-acre-foot": {
+   "gender": "",
+   "short": [
+    "ac ft"
+   ],
+   "forms": {
+    "one|": "eekkerijalka",
+    "other|": "eekkerijalkaa"
+   }
+  },
+  "volume-barrel": {
+   "gender": "",
+   "short": [
+    "bbl"
+   ],
+   "forms": {
+    "one|": "barreli",
+    "other|": "barrelia"
+   }
+  },
+  "volume-bushel": {
+   "gender": "",
+   "short": [
+    "bu"
+   ],
+   "forms": {
+    "one|": "busheli",
+    "other|": "bushelia"
+   }
+  },
+  "volume-centiliter": {
+   "gender": "",
+   "short": [
+    "cL",
+    "cl"
+   ],
+   "forms": {
+    "one|": "senttilitra",
+    "one|elative": "senttilitrasta",
+    "one|genitive": "senttilitran",
+    "one|illative": "senttilitraan",
+    "one|partitive": "senttilitraa",
+    "other|": "senttilitraa",
+    "other|elative": "senttilitrasta",
+    "other|genitive": "senttilitran",
+    "other|illative": "senttilitraan",
+    "other|partitive": "senttilitraa"
+   }
+  },
+  "volume-cubic-centimeter": {
+   "gender": "",
+   "short": [
+    "cm³"
+   ],
+   "forms": {
+    "one|": "kuutiosenttimetri",
+    "one|elative": "kuutiosenttimetristä",
+    "one|genitive": "kuutiosenttimetrin",
+    "one|illative": "kuutiosenttimetriin",
+    "one|partitive": "kuutiosenttimetriä",
+    "other|": "kuutiosenttimetriä",
+    "other|elative": "kuutiosenttimetristä",
+    "other|genitive": "kuutiosenttimetrin",
+    "other|illative": "kuutiosenttimetriin",
+    "other|partitive": "kuutiosenttimetriä"
+   }
+  },
+  "volume-cubic-foot": {
+   "gender": "",
+   "short": [
+    "ft³"
+   ],
+   "forms": {
+    "one|": "kuutiojalka",
+    "other|": "kuutiojalkaa"
+   }
+  },
+  "volume-cubic-inch": {
+   "gender": "",
+   "short": [
+    "in³"
+   ],
+   "forms": {
+    "one|": "kuutiotuuma",
+    "other|": "kuutiotuumaa"
+   }
+  },
+  "volume-cubic-kilometer": {
+   "gender": "",
+   "short": [
+    "km³"
+   ],
+   "forms": {
+    "one|": "kuutiokilometri",
+    "one|elative": "kuutiokilometristä",
+    "one|genitive": "kuutiokilometrin",
+    "one|illative": "kuutiokilometriin",
+    "one|partitive": "kuutiokilometriä",
+    "other|": "kuutiokilometriä",
+    "other|elative": "kuutiokilometristä",
+    "other|genitive": "kuutiokilometrin",
+    "other|illative": "kuutiokilometriin",
+    "other|partitive": "kuutiokilometriä"
+   }
+  },
+  "volume-cubic-meter": {
+   "gender": "",
+   "short": [
+    "m³"
+   ],
+   "forms": {
+    "one|": "kuutiometri",
+    "one|elative": "kuutiometristä",
+    "one|genitive": "kuutiometrin",
+    "one|illative": "kuutiometriin",
+    "one|partitive": "kuutiometriä",
+    "other|": "kuutiometriä",
+    "other|elative": "kuutiometristä",
+    "other|genitive": "kuutiometrin",
+    "other|illative": "kuutiometriin",
+    "other|partitive": "kuutiometriä"
+   }
+  },
+  "volume-cubic-mile": {
+   "gender": "",
+   "short": [
+    "mi³"
+   ],
+   "forms": {
+    "one|": "kuutiomaili",
+    "other|": "kuutiomailia"
+   }
+  },
+  "volume-cubic-yard": {
+   "gender": "",
+   "short": [
+    "yd³"
+   ],
+   "forms": {
+    "one|": "kuutiojaardi",
+    "other|": "kuutiojaardia"
+   }
+  },
+  "volume-cup": {
+   "gender": "",
+   "short": [
+    "kuppi",
+    "kuppia"
+   ],
+   "forms": {
+    "one|": "kuppi",
+    "other|": "kuppia"
+   }
+  },
+  "volume-cup-metric": {
+   "gender": "",
+   "short": [
+    "mc",
+    "tkp"
+   ],
+   "forms": {
+    "one|": "teekuppi",
+    "one|elative": "teekupista",
+    "one|genitive": "teekupin",
+    "one|illative": "teekuppiin",
+    "one|partitive": "teekuppia",
+    "other|": "teekuppia",
+    "other|elative": "teekupista",
+    "other|genitive": "teekupin",
+    "other|illative": "teekuppiin",
+    "other|partitive": "teekuppia"
+   }
+  },
+  "volume-deciliter": {
+   "gender": "",
+   "short": [
+    "dL",
+    "dl"
+   ],
+   "forms": {
+    "one|": "desilitra",
+    "one|elative": "desilitrasta",
+    "one|genitive": "desilitran",
+    "one|illative": "desilitraan",
+    "one|partitive": "desilitraa",
+    "other|": "desilitraa",
+    "other|elative": "desilitrasta",
+    "other|genitive": "desilitran",
+    "other|illative": "desilitraan",
+    "other|partitive": "desilitraa"
+   }
+  },
+  "volume-dessert-spoon": {
+   "gender": "",
+   "short": [
+    "dstspn",
+    "jrkl"
+   ],
+   "forms": {
+    "one|": "jälkiruokalusikka",
+    "other|": "jälkiruokalusikkaa"
+   }
+  },
+  "volume-dessert-spoon-imperial": {
+   "gender": "",
+   "short": [
+    "dstspn Imp",
+    "br. jrkl"
+   ],
+   "forms": {
+    "one|": "br. jälkiruokalusikka",
+    "other|": "br. jälkiruokalusikkaa"
+   }
+  },
+  "volume-dram": {
+   "gender": "",
+   "short": [
+    "dram",
+    "dramia"
+   ],
+   "forms": {
+    "one|": "dram",
+    "other|": "dramia"
+   }
+  },
+  "volume-drop": {
+   "gender": "",
+   "short": [
+    "tippa",
+    "tippaa"
+   ],
+   "forms": {
+    "one|": "tippa",
+    "other|": "tippaa"
+   }
+  },
+  "volume-fluid-ounce": {
+   "gender": "",
+   "short": [
+    "fl oz US",
+    "fl oz"
+   ],
+   "forms": {
+    "one|": "nesteunssi",
+    "other|": "nesteunssia"
+   }
+  },
+  "volume-fluid-ounce-imperial": {
+   "gender": "",
+   "short": [
+    "fl oz Imp.",
+    "fl oz br."
+   ],
+   "forms": {
+    "one|": "br. nesteunssi",
+    "other|": "br. nesteunssia"
+   }
+  },
+  "volume-fluid-ounce-metric": {
+   "gender": "",
+   "short": [
+    "fl oz m."
+   ],
+   "forms": {
+    "one|": "nesteunssi – m",
+    "other|": "nesteunssia – m"
+   }
+  },
+  "volume-gallon": {
+   "gender": "",
+   "short": [
+    "gal US",
+    "am. gal"
+   ],
+   "forms": {
+    "one|": "am. gallona",
+    "other|": "am. gallonaa"
+   }
+  },
+  "volume-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "gal Imp.",
+    "br. gal"
+   ],
+   "forms": {
+    "one|": "br. gallona",
+    "other|": "br. gallonaa"
+   }
+  },
+  "volume-hectoliter": {
+   "gender": "",
+   "short": [
+    "hL",
+    "hl"
+   ],
+   "forms": {
+    "one|": "hehtolitra",
+    "one|elative": "hehtolitrasta",
+    "one|genitive": "hehtolitran",
+    "one|illative": "hehtolitraan",
+    "one|partitive": "hehtolitraa",
+    "other|": "hehtolitraa",
+    "other|elative": "hehtolitrasta",
+    "other|genitive": "hehtolitran",
+    "other|illative": "hehtolitraan",
+    "other|partitive": "hehtolitraa"
+   }
+  },
+  "volume-jigger": {
+   "gender": "",
+   "short": [
+    "jigger",
+    "jiggeriä"
+   ],
+   "forms": {
+    "one|": "jigger",
+    "other|": "jiggeriä"
+   }
+  },
+  "volume-liter": {
+   "gender": "",
+   "short": [
+    "l"
+   ],
+   "forms": {
+    "one|": "litra",
+    "one|elative": "litrasta",
+    "one|genitive": "litran",
+    "one|illative": "litraan",
+    "one|partitive": "litraa",
+    "other|": "litraa",
+    "other|elative": "litrasta",
+    "other|genitive": "litran",
+    "other|illative": "litraan",
+    "other|partitive": "litraa"
+   }
+  },
+  "volume-megaliter": {
+   "gender": "",
+   "short": [
+    "ML",
+    "Ml"
+   ],
+   "forms": {
+    "one|": "megalitra",
+    "one|elative": "megalitrasta",
+    "one|genitive": "megalitran",
+    "one|illative": "megalitraan",
+    "one|partitive": "megalitraa",
+    "other|": "megalitraa",
+    "other|elative": "megalitrasta",
+    "other|genitive": "megalitran",
+    "other|illative": "megalitraan",
+    "other|partitive": "megalitraa"
+   }
+  },
+  "volume-milliliter": {
+   "gender": "",
+   "short": [
+    "mL",
+    "ml"
+   ],
+   "forms": {
+    "one|": "millilitra",
+    "one|elative": "millilitrasta",
+    "one|genitive": "millilitran",
+    "one|illative": "millilitraan",
+    "one|partitive": "millilitraa",
+    "other|": "millilitraa",
+    "other|elative": "millilitrasta",
+    "other|genitive": "millilitran",
+    "other|illative": "millilitraan",
+    "other|partitive": "millilitraa"
+   }
+  },
+  "volume-pinch": {
+   "gender": "",
+   "short": [
+    "ripaus",
+    "ripausta"
+   ],
+   "forms": {
+    "one|": "ripaus",
+    "other|": "ripausta"
+   }
+  },
+  "volume-pint": {
+   "gender": "",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "one|": "pint",
+    "other|": "pinttiä"
+   }
+  },
+  "volume-pint-metric": {
+   "gender": "",
+   "short": [
+    "mpt",
+    "tp"
+   ],
+   "forms": {
+    "one|": "tuoppi",
+    "one|elative": "tuopista",
+    "one|genitive": "tuopin",
+    "one|illative": "tuoppiin",
+    "one|partitive": "tuoppia",
+    "other|": "tuoppia",
+    "other|elative": "tuopista",
+    "other|genitive": "tuopin",
+    "other|illative": "tuoppiin",
+    "other|partitive": "tuoppia"
+   }
+  },
+  "volume-quart": {
+   "gender": "",
+   "short": [
+    "qt"
+   ],
+   "forms": {
+    "one|": "neljännesgallona",
+    "other|": "neljännesgallonaa"
+   }
+  },
+  "volume-quart-imperial": {
+   "gender": "",
+   "short": [
+    "qt Imp.",
+    "qt br."
+   ],
+   "forms": {
+    "one|": "br. neljännesgallona",
+    "other|": "br. neljännesgallonaa"
+   }
+  },
+  "volume-tablespoon": {
+   "gender": "",
+   "short": [
+    "tbsp",
+    "rkl"
+   ],
+   "forms": {
+    "one|": "ruokalusikka",
+    "other|": "ruokalusikkaa"
+   }
+  },
+  "volume-teaspoon": {
+   "gender": "",
+   "short": [
+    "tsp",
+    "tl"
+   ],
+   "forms": {
+    "one|": "teelusikka",
+    "other|": "teelusikkaa"
+   }
+  }
+ },
+ "scales": {
+  "t": 1000,
+  "milj": 1000000,
+  "mrd": 1000000000,
+  "bilj": 1000000000000
+ },
+ "decimal": ",",
+ "months": [
+  "tammikuuta",
+  "helmikuuta",
+  "maaliskuuta",
+  "huhtikuuta",
+  "toukokuuta",
+  "kesäkuuta",
+  "heinäkuuta",
+  "elokuuta",
+  "syyskuuta",
+  "lokakuuta",
+  "marraskuuta",
+  "joulukuuta"
+ ],
+ "date": "d. MMMM y"
+}

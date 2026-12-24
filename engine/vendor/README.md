@@ -29,9 +29,10 @@ To take a newer commit, copy the same files from it, make these changes again, a
 ## normox
 
 The part of [Normox](https://github.com/tarpetos/mimvox-normalizer) (MIT, see `normox/LICENSE`; its CLDR data under the
-Unicode License V3, see `normox/THIRD_PARTY_NOTICES.md`) that reads text with NumPy alone, from release 0.5.7 (commit
-`df6eeb0`). The engine imports it from here (`normox.py`). No changes.
+Unicode License V3, see `normox/THIRD_PARTY_NOTICES.md`) that reads text with NumPy alone, from release 1.0.0 (commit
+`c7576c5`). The engine imports it from here (`normox.py`). No changes.
 
-To take a newer version or a new language, copy the same modules and the whole `languages` folder from one release, and
-set `URL` and `MODELS` in `engine/src/mimvox_engine/normox.py`. The engine then fetches the new models by itself. Without
+To take a newer version or a new language, copy the same modules, any other they import, and the whole `languages`
+folder from one release, and set `VERSION`, `URL` and `MODELS` in `engine/src/mimvox_engine/normox.py`. The engine then
+fetches the new models by itself. Without
 a connection it goes on with the older ones, so check that they still work with the new code.

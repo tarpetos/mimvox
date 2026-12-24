@@ -1,0 +1,116 @@
+# count
+Shuleni kwetu kuna walimu {15|kumi na watano|kumi na tano} na wanafunzi {480|mia nne na themanini|mia nne themanini}.
+Mama alinunua mayai {6|sita} na ndizi {4|nne}.
+Mwizi aliiba baiskeli {2|mbili} na magari {2|mawili}.
+Watoto {8|wanane} wanacheza uwanjani.
+Kijiji kina visima {4|vinne} tu.
+Mzee huyo ana miaka {75|sabini na mitano} na wajukuu {22|ishirini na wawili}.
+Tumepanda miche {300|mia tatu} na miti mikubwa {3|mitatu}.
+Mkulima ana ng'ombe {5|watano}, mbuzi {11|kumi na mmoja} na kuku {40|arobaini}.
+Meza {1|moja} na viti {4|vinne} vinauzwa.
+Nimesoma kitabu {1|kimoja} mwezi huu.
+Kuna mtu {1|mmoja} tu ofisini.
+Vitanda vya chuma {5|vitano} vimeletwa hospitalini.
+Wagonjwa wapya {3|watatu} wamelazwa.
+Uwanja unachukua watu {60,000|elfu sitini}.
+Kampuni imeajiri vijana {1,250|elfu moja mia mbili na hamsini|elfu moja mia mbili hamsini}.
+Watu {350,000|laki tatu na elfu hamsini|mia tatu na hamsini elfu|elfu mia tatu na hamsini} wanaishi hapa.
+Nchi ina watu milioni {61.7|sitini na moja nukta saba}.
+Wapiga kura ni {2,345,678|milioni mbili laki tatu elfu arobaini na tano mia sita sabini na nane}.
+Kati ya mikoa {31|thelathini na mmoja|thelathini na moja}, mikoa {5|mitano} haina bandari.
+Wastani ni watoto {4.8|nne nukta nane} kwa kila mama.
+
+# range
+Mzigo utafika baada ya siku {3-5|tatu hadi tano}.
+Tunatafuta wafanyakazi {4-5|wanne hadi watano}.
+Bei imepanda kwa {5-8%|asilimia tano hadi nane}.
+Harambee FC ilishinda {3-1|tatu kwa moja}.
+Timu yetu ilifungwa mabao {2-0|mawili kwa sifuri|mawili kwa bila}.
+Alikuwa mbunge {1995-2005|elfu moja mia tisa tisini na tano hadi elfu mbili na tano}.
+Kozi ya miezi {3-4|mitatu hadi minne}.
+Kaa umbali wa mita {1-2|moja hadi mbili}.
+
+# year
+Shule hii ilijengwa mwaka {1978|elfu moja mia tisa sabini na nane}.
+Alihitimu mwaka {2009|elfu mbili na tisa}.
+Uchaguzi wa {2027|elfu mbili na ishirini na saba} unakaribia.
+Nguo za miaka ya {1970|elfu moja mia tisa na sabini|elfu moja mia tisa sabini} zimerudi.
+Nyimbo za {80s|miaka ya themanini} ni tamu.
+Mji ulianzishwa mwaka {300 K.K.|mia tatu kabla ya Kristo.}
+Bajeti ya mwaka wa fedha {2024/25|elfu mbili na ishirini na nne, ishirini na tano}.
+
+# date
+Kikao ni tarehe {14/2/2026|kumi na nne Februari elfu mbili na ishirini na sita}.
+Mkataba ulisainiwa {03/11/2020|tarehe tatu Novemba elfu mbili na ishirini}.
+Nitarudi Desemba {20|ishirini}.
+Alizaliwa {7 Aprili 1964|saba Aprili elfu moja mia tisa sitini na nne}.
+Sherehe zitafanyika {Oktoba 14, 2025|Oktoba kumi na nne, elfu mbili na ishirini na tano}.
+Likizo ni kuanzia {5-12 Juni|tano hadi kumi na mbili Juni}.
+Ofisi zitafungwa Januari {1|mosi|moja}.
+Mshahara unalipwa kila tarehe {28|ishirini na nane}.
+
+# ordinal
+Amemaliza darasa la {7|saba} mwaka jana.
+Yeye ni mtoto wa {2|pili} kuzaliwa.
+Hii ni mara ya {1|kwanza} kwake kupanda ndege.
+Rais wa {5|tano} wa nchi hiyo.
+Tumefika nafasi ya {3|tatu}.
+Ofisi iko ghorofa ya {4|nne}.
+Mfalme George {VI|wa sita} alifariki.
+Alisoma hadi kidato cha {IV|nne}.
+Fungua ukurasa wa {45|arobaini na tano}.
+
+# time
+Kipindi kinaanza saa {3:30|tatu na nusu} usiku.
+Amka saa {11:15|kumi na moja na robo} alfajiri.
+Ibada ni saa {1:45|mbili kasorobo} asubuhi.
+Treni inaondoka saa {8:10|nane na dakika kumi} mchana.
+Duka hufunguliwa saa {2 - 12|mbili hadi kumi na mbili} jioni.
+Webinar itaanza {7:30 pm|saa saba na nusu PM}.
+Mkutano ni {10:00 asubuhi|saa kumi asubuhi}.
+Safari inachukua masaa {8|manane} na dakika {20|ishirini}.
+
+# unit
+Nipe unga {2kg|kilo mbili} na mchele {5 kg|kilo tano}.
+Kutoka hapa hadi mjini ni {18km|kilomita kumi na nane}.
+Dereva alikuwa akienda {120 km/h|kilomita mia moja na ishirini kwa saa}.
+Chumba kina ukubwa wa {12m²|mita za mraba kumi na mbili}.
+Tangi la {1,000L|lita elfu moja}.
+Leo kuna joto la {31°C|nyuzi joto thelathini na moja za Selsiasi}.
+Simu ina {256GB|gigabaiti mia mbili hamsini na sita}.
+Subiri {15min|dakika kumi na tano} hivi.
+Kiwanja cha {40x25|arobaini kwa ishirini na tano}.
+Kura zilizoharibika ni {1.8%|asilimia moja nukta nane}.
+Mtoto wa {5yrs|miaka mitano} anahitajika.
+Weka sukari {1/4 kg|robo kilo}.
+
+# money
+Unga umefika {Ksh 230|shilingi mia mbili na thelathini}.
+Gari linauzwa {TSh 18,500,000/=|shilingi milioni kumi na nane na laki tano}.
+Mchango ni {5,000/=|shilingi elfu tano} kwa kila mtu.
+Kampuni ilipata hasara ya {Sh4.6 bilioni|shilingi bilioni nne nukta sita}.
+Tiketi ni {$25|dola ishirini na tano}.
+Kahawa inauzwa {Sh 9,000/kg|shilingi elfu tisa kwa kilo}.
+Nimetumiwa {20k|elfu ishirini} jana.
+Mkopo wa {USD 1,500|dola za Marekani elfu moja na mia tano}.
+Mshahara ni kati ya {Sh 400,000 - 600,000|shilingi laki nne hadi laki sita}.
+
+# other
+Piga {0765 432 109|sifuri saba sita tano, nne tatu mbili, moja sifuri tisa} kwa maelezo.
+Namba ya ofisi ni {+254 20 271 1234|jumlisha mbili tano nne, mbili sifuri, mbili saba moja, moja mbili tatu nne}.
+Angalia salio kwa {*144#|nyota moja nne nne reli}.
+Ukiona moto piga {114|moja moja nne}.
+Namba yako ya siri ni {839201|nane tatu tisa, mbili sifuri moja}.
+Tunapokea barua kupitia {S.L.P. 900|Sanduku la posta mia tisa}, Arusha.
+{Mh.|Mheshimiwa} Spika na {Dkt.|Daktari} Neema wako hapa.
+Leta kalamu, daftari {n.k.|na kadhalika.}
+Nusu ya {8 + 2 = 10|nane jumlisha mbili ni sawa na kumi}.
+Amepata alama {72/100|sabini na mbili kati ya mia moja}.
+Tulisoma {Mathayo 6:9-13|Mathayo sura ya sita aya ya tisa hadi kumi na tatu}.
+Alipimwa {UVIKO-19|UVIKO kumi na tisa}.
+Kikao cha {G20|G ishirini} kimeisha.
+{cjui|sijui} kama {2tafika|tutafika} mapema.
+{asnte|asante} {xana|sana}, tuonane {j3|Jumatatu}.
+{lkn|lakini} {wa2|watu} walikuwa wengi {ktk|katika} sherehe.
+Tuma kwa {juma@example.com|juma@example.com} au tembelea {www.example.co.tz/bei2|www.example.co.tz/bei2}.
+{CRDB|CRDB} na {NMB|NMB} ni benki, BBC ni redio.

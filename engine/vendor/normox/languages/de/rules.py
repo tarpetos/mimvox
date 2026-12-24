@@ -6,7 +6,7 @@ Also postal codes, dates written the short way, signs before a number and number
 import re
 
 from mimvox_normalizer import rules
-from mimvox_normalizer.rules import LETTER, SPACE, Found, ahead
+from mimvox_normalizer.rules import LETTER, SPACE, Found, Shorts, ahead
 from mimvox_normalizer.shapes import CODE
 from mimvox_normalizer.written import from_roman, roman
 
@@ -125,6 +125,217 @@ YEARS_CODE = re.compile(r"(?i)(?<!\w)(?:Nr|Nummer|Az|Aktenzeichen|Drucksache|Drs
 # The number of a court case: "Az. 81 C 1403/10", "5 Sa 1607/11".
 CASE = re.compile(rf"(?:(?<!\w)(?i:Az|Aktenzeichen)\b.{{0,20}}|\d{{1,3}}{SPACE}[A-Z][A-Za-z]{{0,3}}\.?{SPACE})$")
 
+SHORTS = Shorts(
+    {
+        "inkl.": "inklusive",
+        "inkl": "inklusive",
+        "exkl.": "exklusive",
+        "zzgl.": "zuzüglich",
+        "zzgl": "zuzüglich",
+        "abzgl.": "abzüglich",
+        "einschl.": "einschließlich",
+        "bzgl.": "bezüglich",
+        "bzgl": "bezüglich",
+        "evtl.": "eventuell",
+        "evtl": "eventuell",
+        "ggf.": "gegebenenfalls",
+        "ggf": "gegebenenfalls",
+        "ggfs.": "gegebenenfalls",
+        "bspw.": "beispielsweise",
+        "insb.": "insbesondere",
+        "insbes.": "insbesondere",
+        "wg.": "wegen",
+        "i.d.R.": "in der Regel",
+        "i. d. R.": "in der Regel",
+        "u.U.": "unter Umständen",
+        "u. U.": "unter Umständen",
+        "z.T.": "zum Teil",
+        "z. T.": "zum Teil",
+        "zB": "zum Beispiel",
+        "zB.": "zum Beispiel",
+        "s. Zt.": "seinerzeit",
+        "s.Zt.": "seinerzeit",
+        "Art.-Nr.": "Artikelnummer",
+        "Best.-Nr.": "Bestellnummer",
+        "z.b.": "zum Beispiel",
+        "z.B": "zum Beispiel",
+        "z.B.": "zum Beispiel",
+        "u.v.m.": "und vieles mehr",
+        "u. v. m.": "und vieles mehr",
+        "v.a.": "vor allem",
+        "v. a.": "vor allem",
+        "z.zt.": "zurzeit",
+        "z.Zt.": "zurzeit",
+        "z. Zt.": "zurzeit",
+        "z.Zt": "zurzeit",
+        "z.zt": "zurzeit",
+        "zzt.": "zurzeit",
+        "zzt": "zurzeit",
+        "zZt": "zurzeit",
+        "s.o.": "siehe oben",
+        "s. o.": "siehe oben",
+        "s.u.": "siehe unten",
+        "s. u.": "siehe unten",
+        "nr": "Nummer",
+        "nr.": "Nummer",
+        "Nr": "Nummer",
+        "Tel.-Nr.": "Telefonnummer",
+        "Tel.": "Telefon",
+        "tel.": "Telefon",
+        "hbf": "Hauptbahnhof",
+        "Hbf.": "Hauptbahnhof",
+        "Whg.": "Wohnung",
+        "Whg": "Wohnung",
+        "MwSt.": "Mehrwertsteuer",
+        "MwSt": "Mehrwertsteuer",
+        "MWSt.": "Mehrwertsteuer",
+        "Mwst.": "Mehrwertsteuer",
+        "vlg": "viele liebe Grüße",
+        "MfG": "Mit freundlichen Grüßen",
+        "hdgdl": "hab dich ganz doll lieb",
+        "vllt": "vielleicht",
+        "vllt.": "vielleicht",
+        "iwie": "irgendwie",
+        "iwann": "irgendwann",
+        "iwas": "irgendwas",
+        "sry": "sorry",
+    },
+    small={"iwo": "irgendwo", "vlt": "vielleicht", "mfg": "mit freundlichen Grüßen"},
+)
+# Greetings end a message: "bis morgen lg", "Bis dann! LG Anna". "LG" is also a maker of televisions.
+GREETING = re.compile(
+    r"(?m)(?<![\w.@/-])lg(?=[ ,]*(?:[A-ZÄÖÜ][a-zäöüß]+)?[ .!:;)<3]*$)|(?:(?<=[.!?] )|^)LG(?=[.!]*[ \t]*$)"
+)
+LOVE = re.compile(r"(?m)(?<![\w.@/-])hdl(?=[ \t]*(?:$|[,.!:;)]))")
+DAYS = {"mo": "Montag", "di": "Dienstag", "mi": "Mittwoch", "do": "Donnerstag", "fr": "Freitag", "sa": "Samstag"}
+DAYS["so"] = "Sonntag"
+WEEKDAYS = "|".join(DAYS.values())
+# The names of the days are short words too, so each needs a clear place. "Fr. Müller" is a woman.
+# After a dash the day ends a span ("Mo. - Fr."), which is read as one later.
+SIX = r"(?<![\w.–-])(?<![–-] )(?P<day>Mo|Di|Mi|Do|Fr|Sa)"
+ANY = r"(?<![\w.–-])(?<![–-] )(?P<day>Mo|Di|Mi|Do|Fr|Sa|So)"
+CLOCK = r"\d{1,2}(?:[:.]\d\d)?"
+DAY_PLACES = [
+    re.compile(what, re.MULTILINE)
+    for what in (
+        # "kommt Do., Restmüll", "Mo. und Do."
+        rf"{SIX}\.(?=[,;)]| (?:und|oder|bis|ab|um|von|gegen|früh|geschlossen|frei|zu)(?!\w))",
+        r"(?<![\w.-])(?P<day>So)\.(?=[,;)]| (?:geschlossen|(?:ab|um|von) \d))",
+        # "Restmüll kommt Mo." at the end, but not "What to Do."
+        r"(?<=[a-zäöüß,&] )(?<!\bto )(?<!\byou )(?<!\bwe )(?<!\band )(?P<day>Mo|Di|Mi|Do|Sa)(?=\.[ \t]*$)",
+        # "jeden Di", "am Mo um 8"
+        rf"(?<!\w)(?:[Aa]m|[Jj]eden|[Bb]is|[Aa]b) {ANY}(?![\w-])(?:\.(?=[,:;)!?]| [a-z]))?",
+        rf"(?<!\w)(?:nächst|letzt|kommend|dies)en {ANY}(?![\w.-])",
+        # "Do 18 Uhr", "Sa 3. Mai", "Fr Abend"
+        rf"{ANY}\.?,?(?= (?:um |ab |von )?{CLOCK}(?: ?[-–] ?{CLOCK})?{SPACE}?(?:Uhr|h)(?!\w))",
+        rf"{ANY}\.?(?=,? \d{{1,2}}\. ?(?:(?:0?[1-9]|1[0-2])\.|Jan|Feb|Mär|Apr|Mai|Jun|Jul|Aug|Sep|Okt|Nov|Dez))",
+        rf"{SIX}\.?(?= (?:früh|[Vv]ormittag|[Nn]achmittag|[Mm]ittag|[Aa]bend)s?(?!\w))",
+        # Chat: "am sa", "bis fr dann"; "am so genannten" is no Sunday.
+        r"(?<!\w)(?:am|bis) (?P<day>mo|di|mi|do|fr|sa)(?![\w./-])",
+        r"(?<!\w)am (?P<day>so)(?= (?:um|ab|gegen|früh|abend|mittag|nachmittag|\d+)(?!\w)|[?!,]|[ \t]*$)",
+    )
+]
+MONTHS_SHORT = {"Jan": 0, "Feb": 1, "Febr": 1, "Mrz": 2, "Mär": 2, "Apr": 3, "Jun": 5, "Jul": 6, "Aug": 7, "Sep": 8}
+MONTHS_SHORT |= {"Sept": 8, "Okt": 9, "Nov": 10, "Dez": 11}
+SHORT_MONTH = re.compile(
+    rf"(?<![\w.-])(?P<before>\d{{1,2}}\. ?|(?:[Ii]m|[Ss]eit|[Aa]b|[Bb]is|Anfang|Mitte|Ende|und|oder) )?"
+    rf"(?P<month>{'|'.join(sorted(MONTHS_SHORT, key=len, reverse=True))})"
+    r"(?![\w-])(?P<stop>\.?)(?P<after>(?= (?:und|oder|bis|[-–]) | ?[-–] ?[A-Z]| (?:19|20)\d\d(?!\d)))?"
+)
+# "bis zum 3., IBAN" and "bis zum 15." at the end of the line; a full stop alone does not tell an ordinal from a count.
+BEGINS = "Ich|Du|Er|Sie|Es|Wir|Ihr|Der|Die|Das|Danach|Dann|Da|Bitte|Und|Aber|Wann|Wer|Was|Wo|Wie|Heute|Morgen"
+DAY_END = re.compile(
+    r"(?m)(?<!\w)(?P<word>[Aa]m|[Zz]um|[Vv]om|[Dd]em|[Dd]en) (?P<day>[1-9]|[12]\d|3[01])\."
+    rf"(?:(?=[,;:!?)])|(?P<end>(?=[ \t]*$| (?:{BEGINS})(?!\w)))"
+    r"|(?= (?:bis|und|oder) (?:(?:zum|am|vom|dem|den) )?(?:[1-9]|[12]\d|3[01])\.(?! ?[\dA-ZÄÖÜ])))"
+)
+DAY_LAST = re.compile(
+    r"(?m)(?<=ten )(?P<word>bis|und|oder) (?P<day>[1-9]|[12]\d|3[01])\."
+    rf"(?:(?P<end>(?=[ \t]*$| (?:{BEGINS})(?!\w)))|(?=[,;:!?)]| [a-zäöü]))"
+)
+# "wir sind zu 8., soll ich": people write the stop as if "zu acht" were an ordinal.
+IN_ALL = re.compile(
+    r"(?<=\bzu )([2-9]|1\d|20)\.(?=, ?[^\W\d]"
+    r"| (?:im(?! (?:Insolvenz|Verfahren|Prozess))|in|da|am|beim|dort|unterwegs)(?!\w))"
+)
+# "bis Freitag, 19.04.2024" and "bis Freitag, 19. April": an accusative.
+UNTIL_DAY = re.compile(
+    rf"(?<!\w)([Bb]is (?:{WEEKDAYS}),? )(0?[1-9]|[12]\d|3[01])\.{SPACE}?"
+    rf"(?:(0?[1-9]|1[0-2])\.(?:{SPACE}?((?:19|20)\d\d))?(?!\d)|(?=(?:Jan|Feb|März|Apr|Mai|Jun|Jul|Aug|Sep|Okt|Nov|Dez)))"
+)
+# "bis 31.12: alles raus": no hour goes so high, and a decimal has a comma.
+LATE_DAY = re.compile(
+    r"(?<!\w)(bis|Bis|ab|Ab|nach|vor|den|Termin|Datum|Stand|Termin:|Datum:|Stand:) (2[5-9]|3[01])\.(0[1-9]|1[0-2])"
+    rf"(?!\d|\.\d|{SPACE}?(?:%|€|\$|[Uu]hr|[kcm]?m(?!\w)|k?g(?!\w)|Euro|Prozent|Grad|°))"
+)
+# "drückt die Seite. 5.11.23": a date at the end of a line or in brackets, where no program is named.
+LOOSE_DATE = re.compile(
+    r"(?m)(?:(?<=[a-zäöüß,;:!?.(|] )|(?<=\()|^)(0?[1-9]|[12]\d|3[01])\.(0?[1-9]|1[0-2])\.(0\d|[12]\d|3[0-5])"
+    r"(?=[ \t]*(?:$|[),;|])|\.[ \t]*$)"
+)
+# "in 1:08 h" lasts, "um 9:30 h" is a time.
+LASTS = re.compile(
+    r"(?i)(?<!\w)(?P<word>in|unter|über|knapp|insgesamt|innerhalb von|\w*dauer:?|dauerte?|\w*zeit:?|brauchte?"
+    rf"|benötigt|km:?|zeigt|noch|Fahrt|Fahrzeit){SPACE}(?P<hours>\d{{1,2}}):(?P<minutes>[0-5]\d){SPACE}?(?:h|Std\.?|Stunden)(?!\w)"
+)
+SAINT = re.compile(
+    r"(?<![\w.-])(?<!\d )(?<!\d\. )(?:St|St\.|st\.) "
+    r"(?=[A-ZÄÖÜ][a-zäöüß]{2,})(?!James|John|Louis|Andrews|Patrick|Pancras|Pete(?!r)|Tropez|George's)"
+)
+# "(s. Analyse" is "siehe", "5 s. Danach" are seconds, "s. Oliver" makes clothes.
+SEE = re.compile(r"(?:(?<=\()|(?<=[,;–] ))s\. ?(?=(?!Oliver)[A-ZÄÖÜ]|auch |oben|unten|hier|dazu)")
+SEE_PLACE = re.compile(
+    r"(?<![\w.])(?<!\d )s\. ?"
+    r"(?=(?:S|Abb|Kap|Tab|Abschn|Anl)\. ?\d|Seite \d|Kapitel|Abschnitt|Abbildung|Tabelle|Anlage|Anhang|auch )"
+)
+# "3-Zi.-Wohnung" and "2,5-Zimmer-Whg." are one word.
+FLATS = re.compile(r"(?<![\w.,/-])([1-9])(,5)?[- ]?(?:Zi\.?|Zimmer)[- ]?(?:Whg\.?|[Ww]ohnung(en)?)(?!\w)")
+UNITS_ALONE = {
+    "kg": "Kilogramm",
+    "kWh": "Kilowattstunde",
+    "m²": "Quadratmeter",
+    "m2": "Quadratmeter",
+    "qm": "Quadratmeter",
+}
+UNITS_ALONE |= {"m³": "Kubikmeter", "m3": "Kubikmeter", "km": "Kilometer", "Std": "Stunde", "Stk": "Stück"}
+# "Preis pro kWh", "2 € das kg"
+UNIT_ALONE = re.compile(rf"(?<=\b(?:pro|das|der|den) )(?:{'|'.join(UNITS_ALONE)})(?![\w²³/-])")
+OTHERS = [
+    (re.compile(what), by)
+    for what, by in (
+        (r"(?<=[a-zäöüß]{3})(?:nr|-Nr)\.(?=\d)", "nummer "),
+        (r"(?<=[a-zäöüß]{3})(?:nr|-Nr)(?:\.|(?=:? ?\d))(?![\w-])", "nummer"),
+        # The article shows the ending of "sog."; after "der" it may be either.
+        (
+            r"(?i)(?<!\w)(den|dem|des|diesen|einem|einen|einer|eines|im|am|zum|zur|vom|beim|von|mit) sog\.(?= )",
+            r"\1 sogenannten",
+        ),
+        (r"(?i)(?<!\w)(die|das|eine|diese|viele|einige|durch|für) sog\.(?= )", r"\1 sogenannte"),
+        (r"(?<=[a-zäöüß]{3})str\.(?=[,;)]| (?:und|in|bis|bei|Ecke|[-–]))", "straße"),
+        (r"(?<=[a-zäöüß][ -])Str\.(?= \d|[,;)]| (?:und|in|bis)(?!\w))", "Straße"),
+        (r"(?<!\w)Kl\. ?(?=\d)", "Klasse "),
+        (r"(?<=\d) ?(?:U/[Mm]in|UpM|upm)(?!\w)", " Umdrehungen pro Minute"),
+        # The stop of a unit after a slash would be left: "15 €/Std., Tel."
+        (r"(/(?:Std|Min|Mon|Pers|Stk))\.(?=[,;:)]| [a-zäöü])", r"\1"),
+        (r"(?<=\d) Zi(?=\. *$)|(?<=\d) Zi\.(?=[,;)]| )", " Zimmer"),
+        (r"(?<!\w)Zi\. ?(?=\d)", "Zimmer "),
+        (r"(?<!\w)(zuzüglich|inklusive|exklusive|plus|\+|€) NK(?!\w)", r"\1 Nebenkosten"),
+        (r"(?<=€ )KM(?![\w ]*\d)", "Kaltmiete"),
+        (r"(?<=€ )WM(?![\w ]*\d)", "Warmmiete"),
+        (r"(?<!\w)(\d{1,2}\.) ?OG(?!\w)", r"\1 Obergeschoss"),
+        (r"(?<!\w)ca (?=\d)", "circa "),
+        (r"(?<!\w)[Tt]el(?=:|,? ?\d)", "Telefon"),
+        # "Schrauben x4", but not "Windows x64".
+        (r"(?<=[^\W\d_][^\W\d_] )[x×](?!86|64|32|16)(\d{1,2})(?=[ \t]*(?:$|[,;!?)\n])|\.(?!\d))", r"mal \1"),
+    )
+]
+# The number of a contract or a bill is said digit by digit.
+CODE_NUMBER = re.compile(
+    r"(?i)(?<!\w)((?:vertrags|kunden|rechnungs|auftrags|bestell|artikel|konto|versicherungs|versicherten|mitglieds|matrikel|kredit"
+    r"|vorgangs|sendungs|ticket|buchungs|serien|personal|steuer|ausweis|patienten|zähler)nummer:? (?:ist |lautet )?)"
+    r"(\d{5,12})(?![\w/-]|[.,]\d| \d)"
+)
+
 
 class Rules(rules.Rules):
     def __init__(self, language: rules.Language) -> None:
@@ -136,6 +347,7 @@ class Rules(rules.Rules):
         self.linked = re.compile(rf"(?<![\w-])(?P<digits>[XVI]+)(?:,|{SPACE}(?:und|oder|bis|sowie|[-–]))?{SPACE}$")
         self.law = re.compile(rf"(?<!\w)(?:Paragraf|Paragrafen|Artikel|Absatz|Nummer|Ziffer|Satz){SPACE}$")
         self.letter = re.compile(rf"{SPACE}?[a-z]")
+        self.everyday = rules.module(language, "everyday").Everyday(language)
         months = language.months
 
         def date(day: str, month: str, year: str = "") -> str:
@@ -144,6 +356,7 @@ class Rules(rules.Rules):
         self.date = date
 
     def prepare(self, text: str) -> str:
+        text = self._shorts(text)
         text = RACE.sub(self._race, text)
         text = RULER.sub(self._ruler, text)
         text = ZERO_POINT.sub(lambda m: m[0] if SOFTWARE.search(ahead(m.string, m.start())) else f"0,{m[1]}", text)
@@ -158,6 +371,70 @@ class Rules(rules.Rules):
         text = TIMES_GLUED.sub(r"\1x ", text)
         text = FRACTION_RANGE.sub(lambda m: f"{m[1]} {self.language.range_word} ", text)
         return self._dates(text)
+
+    def _shorts(self, text: str) -> str:
+        """Short forms of everyday, and days that only the words around them tell."""
+        text = self.everyday.open(SAINT.sub("Sankt ", FLATS.sub(self._flat, text)))
+        text = SEE_PLACE.sub("siehe ", SEE.sub("siehe ", SHORTS.open(text)))
+        text = LOVE.sub("hab dich lieb", GREETING.sub("liebe Grüße", text))
+        for what in DAY_PLACES:
+            text = what.sub(lambda m: m[0][: m.start("day") - m.start()] + DAYS[m["day"].lower()], text)
+        for what, by in OTHERS:
+            text = what.sub(by, text)
+        text = UNIT_ALONE.sub(lambda m: UNITS_ALONE[m[0]], text)
+        text = LASTS.sub(self._lasts, SHORT_MONTH.sub(self._month, text))
+        text = CODE_NUMBER.sub(lambda m: m[1] + self._digits(m[2]), text)
+        text = UNTIL_DAY.sub(self._until, text)
+        text = LATE_DAY.sub(lambda m: f"{m[1]} {self.date(m[2], m[3])}", text)
+        text = LOOSE_DATE.sub(self._loose, text)
+        text = DAY_LAST.sub(self._day, DAY_END.sub(self._day, text))
+        return IN_ALL.sub(lambda m: self.language.say(self.language.first, int(m[1])) or m[0], text)
+
+    def _flat(self, found: re.Match[str]) -> str:
+        count = "ein" if found[1] == "1" else self.language.say(self.language.first, int(found[1])) or found[1]
+        half = "einhalb" if found[2] else ""
+        return self.language.capital(f"{count}{half}zimmerwohnung{found[3] or ''}")
+
+    def _digits(self, digits: str) -> str:
+        return " ".join(self.language.say(self.language.first, int(digit)) or digit for digit in digits)
+
+    def _nth(self, digits: str) -> str:
+        """The day as it follows "am" and "bis zum": "dritten"."""
+        return f"{self.language.say('%spellout-ordinal', int(digits))}n"
+
+    def _day(self, found: re.Match[str]) -> str:
+        return f"{found['word']} {self._nth(found['day'])}" + ("." if found["end"] is not None else "")
+
+    def _loose(self, found: re.Match[str]) -> str:
+        """A date that no word before it bends: "Stand: fünfter November"."""
+        written, before = self._short_date(found), ahead(found.string, found.start()).rstrip(" ")
+        if written == found[0] or before[-1:].isalpha():
+            return written
+        day = f"{self.language.say('%spellout-ordinal', int(found[1]))}r"
+        return (self.language.capital(day) if before[-1:] in ".!?" else day) + written[written.index(".") + 1 :]
+
+    def _until(self, found: re.Match[str]) -> str:
+        month = f"{self.language.months[int(found[3]) - 1]}" if found[3] else ""
+        return f"{found[1]}{self._nth(found[2])} {month}" + (f" {found[4]}" if found[4] else "")
+
+    def _month(self, found: re.Match[str]) -> str:
+        """Say "3. Dez." and "Jan. bis Okt.", but not "Jan" and "Jun" alone, which are names."""
+        name, rest = self.language.months[MONTHS_SHORT[found["month"]]], found.string[found.end() :]
+        before, stop, after = found["before"] or "", found["stop"], found["after"] is not None
+        if not (stop and (before or after)) and not before[:1].isdigit():
+            return found[0]
+        ends = stop and not after and re.match(r"[ \t]*(?:\n|$)", rest)
+        return f"{before}{name}" + ("." if ends else "")
+
+    def _lasts(self, found: re.Match[str]) -> str:
+        one = "einer" if found["word"].lower() in {"in", "innerhalb von"} else "eine"
+        hours, minutes = int(found["hours"]), int(found["minutes"])
+        said = [
+            f"{one if n == 1 else n} {noun}{'n' * (n != 1)}"
+            for n, noun in ((hours, "Stunde"), (minutes, "Minute"))
+            if n
+        ]
+        return f"{found['word']} {' '.join(said) or found[0]}"
 
     def _ruler(self, found: re.Match[str]) -> str:
         """The one who does something: "Kaiser Wilhelm II. dankte ab" is "Wilhelm der Zweite"."""
@@ -219,6 +496,8 @@ class Rules(rules.Rules):
             text = DAY_MONTH.sub(day_month, text)
             # "7.07.–18.07.2025": the full stop of the month is no part of its name.
             text = re.sub(rf"((?:{'|'.join(months)}))\.(?={SPACE}?[-–]{SPACE}?\d)", r"\1", text)
+        # "seit 3.10., Tel."
+        text = re.sub(rf"(?<=\d\. )({'|'.join(months)})\.(?=[,;:)!?])", r"\1", text)
         return BULLET_DATE.sub(lambda m: f"{m[1]}{date(m[2], m[3])}", text)
 
     def _short_date(self, found: re.Match[str]) -> str:

@@ -1,0 +1,2744 @@
+{
+ "numbers": {
+  "%spellout-numbering-year": {
+   "int": [
+    [0, 1, "=%spellout-numbering="]
+   ],
+   "dec": "=0.0="
+  },
+  "%spellout-numbering": {
+   "int": [
+    [0, 1, "=%spellout-cardinal-masculine="]
+   ]
+  },
+  "%spellout-cardinal-masculine": {
+   "int": [
+    [0, 1, "zero"],
+    [1, 1, "unu"],
+    [2, 1, "doi"],
+    [3, 1, "trei"],
+    [4, 1, "patru"],
+    [5, 1, "cinci"],
+    [6, 1, "șase"],
+    [7, 1, "șapte"],
+    [8, 1, "opt"],
+    [9, 1, "nouă"],
+    [10, 10, "zece"],
+    [11, 10, "unsprezece"],
+    [12, 10, ">>sprezece"],
+    [14, 10, "paisprezece"],
+    [15, 10, ">>sprezece"],
+    [16, 10, "șaisprezece"],
+    [17, 10, ">>sprezece"],
+    [20, 10, "<%spellout-cardinal-feminine<zeci[ și >>]"],
+    [100, 100, "o sută[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine< sute[ >>]"],
+    [1000, 1000, "o mie[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine< mii[ >>]"],
+    [20000, 1000, "<%spellout-cardinal-feminine< de mii[ >>]"],
+    [1000000, 1000000, "un milion[ >>]"],
+    [2000000, 1000000, "<%spellout-cardinal-neuter< milioane[ >>]"],
+    [20000000, 1000000, "<%spellout-cardinal-neuter< de milioane[ >>]"],
+    [1000000000, 1000000000, "un miliard[ >>]"],
+    [2000000000, 1000000000, "<%spellout-cardinal-neuter< miliarde[ >>]"],
+    [20000000000, 1000000000, "<%spellout-cardinal-neuter< de miliarde[ >>]"],
+    [1000000000000, 1000000000000, "un bilion[ >>]"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-neuter< bilioane[ >>]"],
+    [20000000000000, 1000000000000, "<%spellout-cardinal-neuter< de bilioane[ >>]"],
+    [1000000000000000, 1000000000000000, "un biliard[ >>]"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-neuter< biliarde[ >>]"],
+    [20000000000000000, 1000000000000000, "<%spellout-cardinal-neuter< de biliarde[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< virgulă >>"
+  },
+  "%spellout-cardinal-feminine": {
+   "int": [
+    [0, 1, "zero"],
+    [1, 1, "una"],
+    [2, 1, "două"],
+    [3, 1, "=%spellout-cardinal-masculine="],
+    [12, 10, ">>sprezece"],
+    [14, 10, "paisprezece"],
+    [15, 10, ">>sprezece"],
+    [16, 10, "șaisprezece"],
+    [17, 10, ">>sprezece"],
+    [20, 10, "<<zeci[ și >>]"],
+    [100, 100, "o sută[ >>]"],
+    [200, 100, "<< sute[ >>]"],
+    [1000, 1000, "o mie[ >>]"],
+    [2000, 1000, "<< mii[ >>]"],
+    [20000, 1000, "<< de mii[ >>]"],
+    [1000000, 1000000, "un milion[ >>]"],
+    [2000000, 1000000, "<%spellout-cardinal-neuter< milioane[ >>]"],
+    [20000000, 1000000, "<%spellout-cardinal-neuter< de milioane[ >>]"],
+    [1000000000, 1000000000, "un miliard[ >>]"],
+    [2000000000, 1000000000, "<%spellout-cardinal-neuter< miliarde[ >>]"],
+    [20000000000, 1000000000, "<%spellout-cardinal-neuter< de miliarde[ >>]"],
+    [1000000000000, 1000000000000, "un bilion[ >>]"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-neuter< bilioane[ >>]"],
+    [20000000000000, 1000000000000, "<%spellout-cardinal-neuter< de bilioane[ >>]"],
+    [1000000000000000, 1000000000000000, "un biliard[ >>]"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-neuter< biliarde[ >>]"],
+    [20000000000000000, 1000000000000000, "<%spellout-cardinal-neuter< de biliarde[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< virgulă >>"
+  },
+  "%spellout-cardinal-neuter": {
+   "int": [
+    [0, 1, "zero"],
+    [1, 1, "un"],
+    [2, 1, "=%spellout-cardinal-feminine="],
+    [20, 10, "<%spellout-cardinal-feminine<zeci[ și >>]"],
+    [100, 100, "una sută[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine< sute[ >>]"],
+    [1000, 1000, "una mie[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine< mii[ >>]"],
+    [20000, 1000, "<%spellout-cardinal-feminine< de mii[ >>]"],
+    [1000000, 1000000, "un milion[ >>]"],
+    [2000000, 1000000, "<%spellout-cardinal-neuter< milioane[ >>]"],
+    [20000000, 1000000, "<%spellout-cardinal-neuter< de milioane[ >>]"],
+    [1000000000, 1000000000, "un miliard[ >>]"],
+    [2000000000, 1000000000, "<%spellout-cardinal-neuter< miliarde[ >>]"],
+    [20000000000, 1000000000, "<%spellout-cardinal-neuter< de miliarde[ >>]"],
+    [1000000000000, 1000000000000, "un bilion[ >>]"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-neuter< bilioane[ >>]"],
+    [20000000000000, 1000000000000, "<%spellout-cardinal-neuter< de bilioane[ >>]"],
+    [1000000000000000, 1000000000000000, "un biliard[ >>]"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-neuter< biliarde[ >>]"],
+    [20000000000000000, 1000000000000000, "<%spellout-cardinal-neuter< de biliarde[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< virgulă >>"
+  },
+  "%%ordinal-masculine-body": {
+   "int": [
+    [0, 1, "zerolea"],
+    [1, 1, "unulea"],
+    [2, 1, "doilea"],
+    [3, 1, "treilea"],
+    [4, 1, "patrulea"],
+    [5, 1, "cincilea"],
+    [6, 1, "șaselea"],
+    [7, 1, "șaptelea"],
+    [8, 1, "optulea"],
+    [9, 1, "nouălea"],
+    [10, 10, "zecelea"],
+    [11, 10, "unsprezecelea"],
+    [12, 10, ">%spellout-cardinal-masculine>sprezecelea"],
+    [14, 10, "paisprezecelea"],
+    [15, 10, ">%spellout-cardinal-masculine>sprezecelea"],
+    [16, 10, "șaisprezecelea"],
+    [17, 10, ">%spellout-cardinal-masculine>sprezecelea"],
+    [20, 10, "<%spellout-cardinal-feminine<[zeci și >>|zecilea]"],
+    [100, 100, "[o sută >>|o sutălea]"],
+    [200, 100, "<%spellout-cardinal-feminine< [sute >>|sutilea]"],
+    [1000, 1000, "[o mie >>|o mielea]"],
+    [2000, 1000, "<%spellout-cardinal-feminine< [$(cardinal,one{mie}other{de mii}few{mii})$ >>|miilea]"],
+    [1000000, 1000000, "[un milion >>|milionulea]"],
+    [2000000, 1000000, "<%spellout-cardinal-neuter< [$(cardinal,one{milion}other{de milioane}few{milioane})$ >>|milionulea]"],
+    [1000000000, 1000000000, "[un miliard >>|miliardulea]"],
+    [2000000000, 1000000000, "<%spellout-cardinal-neuter< [$(cardinal,one{miliard}other{de miliarde}few{miliarde})$ >>|miliardulea]"],
+    [1000000000000, 1000000000000, "[un bilion >>|bilionulea]"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-neuter< [$(cardinal,one{bilion}other{de bilioane}few{bilioane})$ >>|bilionulea]"],
+    [1000000000000000, 1000000000000000, "[un biliard >>|biliardulea]"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-neuter< [$(cardinal,one{biliard}other{de biliarde}few{biliarde})$ >>|biliardulea]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0=lea"]
+   ]
+  },
+  "%%ordinal-feminine-body": {
+   "int": [
+    [0, 1, "zeroa"],
+    [1, 1, "una"],
+    [2, 1, "doua"],
+    [3, 1, "treia"],
+    [4, 1, "patra"],
+    [5, 1, "cincea"],
+    [6, 1, "șasea"],
+    [7, 1, "șaptea"],
+    [8, 1, "opta"],
+    [9, 1, "noua"],
+    [10, 10, "zecea"],
+    [11, 10, "unsprezecea"],
+    [12, 10, ">%spellout-cardinal-feminine>sprezecea"],
+    [14, 10, "paisprezecea"],
+    [15, 10, ">%spellout-cardinal-feminine>sprezecea"],
+    [16, 10, "șaisprezecea"],
+    [17, 10, ">%spellout-cardinal-feminine>sprezecea"],
+    [20, 10, "<%spellout-cardinal-feminine<[zeci și >>|zecea]"],
+    [100, 100, "[o sută >>|o suta]"],
+    [200, 100, "<%spellout-cardinal-feminine< [sute >>|suta]"],
+    [1000, 1000, "[o mie >>|o mia]"],
+    [2000, 1000, "<%spellout-cardinal-feminine< [$(cardinal,one{mie}other{de mii}few{mii})$ >>|mia]"],
+    [1000000, 1000000, "[un milion >>|milioana]"],
+    [2000000, 1000000, "<%spellout-cardinal-neuter< [$(cardinal,one{milion}other{de milioane}few{milioane})$ >>|milioana]"],
+    [1000000000, 1000000000, "[un miliard >>|miliarda]"],
+    [2000000000, 1000000000, "<%spellout-cardinal-neuter< [$(cardinal,one{miliard}other{de miliarde}few{miliarde})$ >>|miliarda]"],
+    [1000000000000, 1000000000000, "[un bilion >>|bilioana]"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-neuter< [$(cardinal,one{bilion}other{de bilioane}few{bilioane})$ >>|bilioana]"],
+    [1000000000000000, 1000000000000000, "[un biliard >>|biliarda]"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-neuter< [$(cardinal,one{biliard}other{de biliarde}few{biliarde})$ >>|biliarda]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0=a"]
+   ]
+  },
+  "%spellout-ordinal-masculine": {
+   "int": [
+    [0, 1, "al =%%ordinal-masculine-body="],
+    [1, 1, "primul"],
+    [2, 1, "al =%%ordinal-masculine-body="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%spellout-ordinal-feminine": {
+   "int": [
+    [0, 1, "a =%%ordinal-feminine-body="],
+    [1, 1, "prima"],
+    [2, 1, "a =%%ordinal-feminine-body="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%digits-ordinal": {
+   "int": [
+    [0, 1, "=#,##0=a"]
+   ]
+  }
+ },
+ "plurals": {
+  "one": "i = 1 and v = 0",
+  "few": "v != 0 or n = 0 or n != 1 and n % 100 = 1..19"
+ },
+ "units": {
+  "acceleration-g-force": {
+   "gender": "feminine",
+   "short": [
+    "G"
+   ],
+   "forms": {
+    "one|": "forță g",
+    "few|": "forțe g",
+    "few|genitive": "forțe g",
+    "other|": "de forțe g",
+    "other|genitive": "de forțe g"
+   }
+  },
+  "acceleration-meter-per-square-second": {
+   "gender": "masculine",
+   "short": [
+    "m/s²"
+   ],
+   "forms": {
+    "one|": "metru pe secundă la pătrat",
+    "few|": "metri pe secundă la pătrat",
+    "few|genitive": "metri pe secundă la pătrat",
+    "other|": "de metri pe secundă la pătrat",
+    "other|genitive": "de metri pe secundă la pătrat"
+   }
+  },
+  "angle-arc-minute": {
+   "gender": "neuter",
+   "short": [
+    "′",
+    "arcmin"
+   ],
+   "forms": {
+    "one|": "minut de arc",
+    "few|": "minute de arc",
+    "few|genitive": "minute de arc",
+    "other|": "de minute de arc",
+    "other|genitive": "de minute de arc"
+   }
+  },
+  "angle-arc-second": {
+   "gender": "feminine",
+   "short": [
+    "″",
+    "arcsec"
+   ],
+   "forms": {
+    "one|": "secundă de arc",
+    "few|": "secunde de arc",
+    "few|genitive": "secunde de arc",
+    "other|": "de secunde de arc",
+    "other|genitive": "de secunde de arc"
+   }
+  },
+  "angle-degree": {
+   "gender": "neuter",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "one|": "grad",
+    "few|": "grade",
+    "few|genitive": "grade",
+    "other|": "de grade",
+    "other|genitive": "de grade"
+   }
+  },
+  "angle-radian": {
+   "gender": "masculine",
+   "short": [
+    "rad"
+   ],
+   "forms": {
+    "one|": "radian",
+    "few|": "radiani",
+    "few|genitive": "radiani",
+    "other|": "de radiani",
+    "other|genitive": "de radiani"
+   }
+  },
+  "angle-revolution": {
+   "gender": "feminine",
+   "short": [
+    "rev",
+    "rev."
+   ],
+   "forms": {
+    "one|": "revoluție",
+    "few|": "revoluții",
+    "few|genitive": "revoluții",
+    "other|": "de revoluții",
+    "other|genitive": "de revoluții"
+   }
+  },
+  "angle-steradian": {
+   "gender": "",
+   "short": [
+    "sr"
+   ],
+   "forms": {
+    "one|": "steradian",
+    "few|": "steradieni",
+    "other|": "de steradieni"
+   }
+  },
+  "area-acre": {
+   "gender": "",
+   "short": [
+    "ac",
+    "ac."
+   ],
+   "forms": {
+    "one|": "acru",
+    "few|": "acri",
+    "other|": "de acri"
+   }
+  },
+  "area-dunam": {
+   "gender": "",
+   "short": [
+    "dunam",
+    "dunami"
+   ],
+   "forms": {
+    "one|": "dunam",
+    "other|": "de dunami"
+   }
+  },
+  "area-hectare": {
+   "gender": "neuter",
+   "short": [
+    "ha"
+   ],
+   "forms": {
+    "one|": "hectar",
+    "few|": "hectare",
+    "few|genitive": "hectare",
+    "other|": "de hectare",
+    "other|genitive": "de hectare"
+   }
+  },
+  "area-square-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "cm²"
+   ],
+   "forms": {
+    "one|": "centimetru pătrat",
+    "few|": "centimetri pătrați",
+    "few|genitive": "centimetri pătrați",
+    "other|": "de centimetri pătrați",
+    "other|genitive": "de centimetri pătrați"
+   }
+  },
+  "area-square-foot": {
+   "gender": "",
+   "short": [
+    "ft²"
+   ],
+   "forms": {
+    "one|": "picior pătrat",
+    "few|": "picioare pătrate",
+    "other|": "de picioare pătrate"
+   }
+  },
+  "area-square-inch": {
+   "gender": "",
+   "short": [
+    "in²"
+   ],
+   "forms": {
+    "one|": "inch pătrat",
+    "few|": "inchi pătrați",
+    "other|": "de inchi pătrați"
+   }
+  },
+  "area-square-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "km²"
+   ],
+   "forms": {
+    "one|": "kilometru pătrat",
+    "few|": "kilometri pătrați",
+    "few|genitive": "kilometri pătrați",
+    "other|": "de kilometri pătrați",
+    "other|genitive": "de kilometri pătrați"
+   }
+  },
+  "area-square-meter": {
+   "gender": "masculine",
+   "short": [
+    "m²"
+   ],
+   "forms": {
+    "one|": "metru pătrat",
+    "few|": "metri pătrați",
+    "few|genitive": "metri pătrați",
+    "other|": "de metri pătrați",
+    "other|genitive": "de metri pătrați"
+   }
+  },
+  "area-square-mile": {
+   "gender": "",
+   "short": [
+    "mi²"
+   ],
+   "forms": {
+    "one|": "milă pătrată",
+    "few|": "mile pătrate",
+    "other|": "de mile pătrate"
+   }
+  },
+  "area-square-yard": {
+   "gender": "",
+   "short": [
+    "yd²"
+   ],
+   "forms": {
+    "one|": "iard pătrat",
+    "few|": "iarzi pătrați",
+    "other|": "de iarzi pătrați"
+   }
+  },
+  "concentr-item": {
+   "gender": "masculine",
+   "short": [
+    "item",
+    "itemi",
+    "de itemi"
+   ],
+   "forms": {
+    "few|": "itemi",
+    "few|genitive": "itemi",
+    "other|": "de itemi",
+    "other|genitive": "de itemi"
+   }
+  },
+  "concentr-karat": {
+   "gender": "neuter",
+   "short": [
+    "kt"
+   ],
+   "forms": {
+    "one|": "carat",
+    "few|": "carate",
+    "few|genitive": "carate",
+    "other|": "de carate",
+    "other|genitive": "de carate"
+   }
+  },
+  "concentr-katal": {
+   "gender": "",
+   "short": [
+    "kat"
+   ],
+   "forms": {
+    "one|": "katal",
+    "few|": "katali",
+    "other|": "de katali"
+   }
+  },
+  "concentr-milligram-ofglucose-per-deciliter": {
+   "gender": "neuter",
+   "short": [
+    "mg/dL",
+    "mg/dl"
+   ],
+   "forms": {
+    "one|": "miligram pe decilitru",
+    "few|": "miligrame pe decilitru",
+    "few|genitive": "miligrame pe decilitru",
+    "other|": "de miligrame pe decilitru",
+    "other|genitive": "de miligrame pe decilitru"
+   }
+  },
+  "concentr-millimole-per-liter": {
+   "gender": "masculine",
+   "short": [
+    "mmol/L",
+    "mmol/l"
+   ],
+   "forms": {
+    "one|": "milimol pe litru",
+    "few|": "milimoli pe litru",
+    "few|genitive": "milimoli pe litru",
+    "other|": "de milimoli pe litru",
+    "other|genitive": "de milimoli pe litru"
+   }
+  },
+  "concentr-mole": {
+   "gender": "masculine",
+   "short": [
+    "mol",
+    "moli"
+   ],
+   "forms": {
+    "one|": "mol",
+    "other|": "de moli",
+    "other|genitive": "de moli"
+   }
+  },
+  "concentr-ofglucose": {
+   "gender": "",
+   "short": [
+    "Glc"
+   ],
+   "forms": {
+    "one|": "de glucoză",
+    "few|": "de glucoză",
+    "other|": "de glucoză"
+   }
+  },
+  "concentr-part": {
+   "gender": "",
+   "short": [
+    "parte",
+    "părți",
+    "de părți"
+   ],
+   "forms": {
+    "one|": "parte",
+    "few|": "părți",
+    "other|": "de părți"
+   }
+  },
+  "concentr-part-per-1e6": {
+   "gender": "feminine",
+   "short": [
+    "ppm"
+   ],
+   "forms": {
+    "one|": "parte pe milion",
+    "few|": "părți pe milion",
+    "few|genitive": "părți pe milion",
+    "other|": "de părți pe milion",
+    "other|genitive": "de părți pe milion"
+   }
+  },
+  "concentr-part-per-1e9": {
+   "gender": "feminine",
+   "short": [
+    "ppb"
+   ],
+   "forms": {
+    "one|": "parte pe miliard",
+    "few|": "părți pe miliard",
+    "few|genitive": "părți pe miliard",
+    "other|": "de părți pe miliard",
+    "other|genitive": "de părți pe miliard"
+   }
+  },
+  "concentr-percent": {
+   "gender": "neuter",
+   "short": [
+    "%"
+   ],
+   "forms": {
+    "one|": "procent",
+    "few|": "procente",
+    "few|genitive": "procente",
+    "other|": "de procente",
+    "other|genitive": "de procente"
+   }
+  },
+  "concentr-permille": {
+   "gender": "feminine",
+   "short": [
+    "‰"
+   ],
+   "forms": {
+    "one|": "promilă",
+    "few|": "promile",
+    "few|genitive": "promile",
+    "other|": "de promile",
+    "other|genitive": "de promile"
+   }
+  },
+  "concentr-permyriad": {
+   "gender": "feminine",
+   "short": [
+    "‱"
+   ],
+   "forms": {
+    "one|": "la zece mii",
+    "few|": "la zece mii",
+    "few|genitive": "părți la zece mii",
+    "other|": "la zece mii",
+    "other|genitive": "de părți la zece mii"
+   }
+  },
+  "consumption-liter-per-100-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "L/100km",
+    "l/100 km"
+   ],
+   "forms": {
+    "one|": "litru la suta de kilometri",
+    "few|": "litri la suta de kilometri",
+    "few|genitive": "litri la suta de kilometri",
+    "other|": "de litri la suta de kilometri",
+    "other|genitive": "de litri la suta de kilometri"
+   }
+  },
+  "consumption-liter-per-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "L/km",
+    "l/km"
+   ],
+   "forms": {
+    "one|": "litru pe kilometru",
+    "few|": "litri pe kilometru",
+    "few|genitive": "litri pe kilometru",
+    "other|": "de litri pe kilometru",
+    "other|genitive": "de litri pe kilometru"
+   }
+  },
+  "consumption-mile-per-gallon": {
+   "gender": "",
+   "short": [
+    "milă/gal.",
+    "mpg US",
+    "mile/gal."
+   ],
+   "forms": {
+    "one|": "milă pe galon",
+    "few|": "mile pe galon",
+    "other|": "de mile pe galon"
+   }
+  },
+  "consumption-mile-per-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "mpg Imp.",
+    "mi/gal imp."
+   ],
+   "forms": {
+    "one|": "milă pe galon imperial",
+    "few|": "mile pe galon imperial",
+    "other|": "de mile pe galon imperial"
+   }
+  },
+  "digital-bit": {
+   "gender": "masculine",
+   "short": [
+    "bit",
+    "b"
+   ],
+   "forms": {
+    "one|": "bit",
+    "few|": "biți",
+    "few|genitive": "biți",
+    "other|": "de biți",
+    "other|genitive": "de biți"
+   }
+  },
+  "digital-byte": {
+   "gender": "masculine",
+   "short": [
+    "byte",
+    "B"
+   ],
+   "forms": {
+    "one|": "byte",
+    "few|": "byți",
+    "few|genitive": "byți",
+    "other|": "de byți",
+    "other|genitive": "de byți"
+   }
+  },
+  "digital-gigabit": {
+   "gender": "masculine",
+   "short": [
+    "Gb"
+   ],
+   "forms": {
+    "one|": "gigabit",
+    "few|": "gigabiți",
+    "few|genitive": "gigabiți",
+    "other|": "de gigabiți",
+    "other|genitive": "de gigabiți"
+   }
+  },
+  "digital-gigabyte": {
+   "gender": "masculine",
+   "short": [
+    "GB"
+   ],
+   "forms": {
+    "one|": "gigabyte",
+    "few|": "gigabyți",
+    "few|genitive": "gigabyți",
+    "other|": "de gigabyți",
+    "other|genitive": "de gigabyți"
+   }
+  },
+  "digital-kilobit": {
+   "gender": "masculine",
+   "short": [
+    "kb"
+   ],
+   "forms": {
+    "one|": "kilobit",
+    "few|": "kilobiți",
+    "few|genitive": "kilobiți",
+    "other|": "de kilobiți",
+    "other|genitive": "de kilobiți"
+   }
+  },
+  "digital-kilobyte": {
+   "gender": "masculine",
+   "short": [
+    "kB"
+   ],
+   "forms": {
+    "one|": "kilobyte",
+    "few|": "kilobyți",
+    "few|genitive": "kilobyți",
+    "other|": "de kilobyți",
+    "other|genitive": "de kilobyți"
+   }
+  },
+  "digital-megabit": {
+   "gender": "masculine",
+   "short": [
+    "Mb"
+   ],
+   "forms": {
+    "one|": "megabit",
+    "few|": "megabiți",
+    "few|genitive": "megabiți",
+    "other|": "de megabiți",
+    "other|genitive": "de megabiți"
+   }
+  },
+  "digital-megabyte": {
+   "gender": "masculine",
+   "short": [
+    "MB"
+   ],
+   "forms": {
+    "one|": "megabyte",
+    "few|": "megabyți",
+    "few|genitive": "megabyți",
+    "other|": "de megabyți",
+    "other|genitive": "de megabyți"
+   }
+  },
+  "digital-petabyte": {
+   "gender": "masculine",
+   "short": [
+    "PB"
+   ],
+   "forms": {
+    "one|": "petabyte",
+    "few|": "petabyți",
+    "few|genitive": "petabyți",
+    "other|": "de petabyți",
+    "other|genitive": "de petabyți"
+   }
+  },
+  "digital-terabit": {
+   "gender": "masculine",
+   "short": [
+    "Tb"
+   ],
+   "forms": {
+    "one|": "terabit",
+    "few|": "terabiți",
+    "few|genitive": "terabiți",
+    "other|": "de terabiți",
+    "other|genitive": "de terabiți"
+   }
+  },
+  "digital-terabyte": {
+   "gender": "masculine",
+   "short": [
+    "TB"
+   ],
+   "forms": {
+    "one|": "terabyte",
+    "few|": "terabyți",
+    "few|genitive": "terabyți",
+    "other|": "de terabyți",
+    "other|genitive": "de terabyți"
+   }
+  },
+  "duration-century": {
+   "gender": "neuter",
+   "short": [
+    "c",
+    "sec."
+   ],
+   "forms": {
+    "one|": "secol",
+    "few|": "secole",
+    "few|genitive": "secole",
+    "other|": "de secole",
+    "other|genitive": "de secole"
+   }
+  },
+  "duration-day": {
+   "gender": "feminine",
+   "short": [
+    "zi",
+    "d",
+    "zile"
+   ],
+   "forms": {
+    "one|": "zi",
+    "other|": "de zile",
+    "other|genitive": "de zile"
+   }
+  },
+  "duration-decade": {
+   "gender": "neuter",
+   "short": [
+    "dec",
+    "dec."
+   ],
+   "forms": {
+    "one|": "deceniu",
+    "few|": "decenii",
+    "few|genitive": "decenii",
+    "other|": "de decenii",
+    "other|genitive": "de decenii"
+   }
+  },
+  "duration-hour": {
+   "gender": "feminine",
+   "short": [
+    "oră",
+    "h",
+    "ore"
+   ],
+   "forms": {
+    "one|": "oră",
+    "other|": "de ore",
+    "other|genitive": "de ore"
+   }
+  },
+  "duration-microsecond": {
+   "gender": "feminine",
+   "short": [
+    "μs"
+   ],
+   "forms": {
+    "one|": "microsecundă",
+    "few|": "microsecunde",
+    "few|genitive": "microsecunde",
+    "other|": "de microsecunde",
+    "other|genitive": "de microsecunde"
+   }
+  },
+  "duration-millisecond": {
+   "gender": "feminine",
+   "short": [
+    "ms"
+   ],
+   "forms": {
+    "one|": "milisecundă",
+    "few|": "milisecunde",
+    "few|genitive": "milisecunde",
+    "other|": "de milisecunde",
+    "other|genitive": "de milisecunde"
+   }
+  },
+  "duration-minute": {
+   "gender": "neuter",
+   "short": [
+    "min",
+    "min."
+   ],
+   "forms": {
+    "one|": "minut",
+    "few|": "minute",
+    "few|genitive": "minute",
+    "other|": "de minute",
+    "other|genitive": "de minute"
+   }
+  },
+  "duration-month": {
+   "gender": "feminine",
+   "short": [
+    "lună",
+    "m",
+    "luni"
+   ],
+   "forms": {
+    "one|": "lună",
+    "other|": "de luni",
+    "other|genitive": "de luni"
+   }
+  },
+  "duration-nanosecond": {
+   "gender": "feminine",
+   "short": [
+    "ns"
+   ],
+   "forms": {
+    "one|": "nanosecundă",
+    "few|": "nanosecunde",
+    "few|genitive": "nanosecunde",
+    "other|": "de nanosecunde",
+    "other|genitive": "de nanosecunde"
+   }
+  },
+  "duration-night": {
+   "gender": "feminine",
+   "short": [
+    "noapte",
+    "nopți",
+    "de nopți"
+   ],
+   "forms": {
+    "one|": "/noapte",
+    "few|": "nopți",
+    "few|genitive": "nopți",
+    "other|": "de nopți",
+    "other|genitive": "de nopți"
+   }
+  },
+  "duration-quarter": {
+   "gender": "neuter",
+   "short": [
+    "q",
+    "trim."
+   ],
+   "forms": {
+    "one|": "trimestru",
+    "few|": "trimestre",
+    "few|genitive": "trimestre",
+    "other|": "de trimestre",
+    "other|genitive": "de trimestre"
+   }
+  },
+  "duration-second": {
+   "gender": "feminine",
+   "short": [
+    "s"
+   ],
+   "forms": {
+    "one|": "secundă",
+    "few|": "secunde",
+    "few|genitive": "secunde",
+    "other|": "de secunde",
+    "other|genitive": "de secunde"
+   }
+  },
+  "duration-week": {
+   "gender": "feminine",
+   "short": [
+    "w",
+    "săpt."
+   ],
+   "forms": {
+    "one|": "săptămână",
+    "few|": "săptămâni",
+    "few|genitive": "săptămâni",
+    "other|": "de săptămâni",
+    "other|genitive": "de săptămâni"
+   }
+  },
+  "duration-year": {
+   "gender": "masculine",
+   "short": [
+    "an",
+    "y",
+    "ani"
+   ],
+   "forms": {
+    "one|": "an",
+    "other|": "de ani",
+    "other|genitive": "de ani"
+   }
+  },
+  "electric-ampere": {
+   "gender": "masculine",
+   "short": [
+    "A"
+   ],
+   "forms": {
+    "one|": "amper",
+    "few|": "amperi",
+    "few|genitive": "amperi",
+    "other|": "de amperi",
+    "other|genitive": "de amperi"
+   }
+  },
+  "electric-coulomb": {
+   "gender": "",
+   "short": [
+    "C"
+   ],
+   "forms": {
+    "one|": "coulomb",
+    "few|": "coulombi",
+    "other|": "de coulombi"
+   }
+  },
+  "electric-farad": {
+   "gender": "",
+   "short": [
+    "F"
+   ],
+   "forms": {
+    "one|": "farad",
+    "few|": "farazi",
+    "other|": "de farazi"
+   }
+  },
+  "electric-henry": {
+   "gender": "",
+   "short": [
+    "H"
+   ],
+   "forms": {
+    "one|": "henry",
+    "few|": "henry",
+    "other|": "de henry"
+   }
+  },
+  "electric-milliampere": {
+   "gender": "masculine",
+   "short": [
+    "mA"
+   ],
+   "forms": {
+    "one|": "miliamper",
+    "few|": "miliamperi",
+    "few|genitive": "miliamperi",
+    "other|": "de miliamperi",
+    "other|genitive": "de miliamperi"
+   }
+  },
+  "electric-ohm": {
+   "gender": "masculine",
+   "short": [
+    "Ω"
+   ],
+   "forms": {
+    "one|": "ohm",
+    "few|": "ohmi",
+    "few|genitive": "ohmi",
+    "other|": "de ohmi",
+    "other|genitive": "de ohmi"
+   }
+  },
+  "electric-siemens": {
+   "gender": "",
+   "short": [
+    "S"
+   ],
+   "forms": {
+    "one|": "siemens",
+    "few|": "siemenși",
+    "other|": "de siemenși"
+   }
+  },
+  "electric-volt": {
+   "gender": "masculine",
+   "short": [
+    "V"
+   ],
+   "forms": {
+    "one|": "volt",
+    "few|": "volți",
+    "few|genitive": "volți",
+    "other|": "de volți",
+    "other|genitive": "de volți"
+   }
+  },
+  "energy-becquerel": {
+   "gender": "",
+   "short": [
+    "Bq"
+   ],
+   "forms": {
+    "one|": "becquerel",
+    "few|": "becquereli",
+    "other|": "de becquereli"
+   }
+  },
+  "energy-british-thermal-unit": {
+   "gender": "",
+   "short": [
+    "Btu",
+    "BTU"
+   ],
+   "forms": {
+    "one|": "unitate termică britanică",
+    "few|": "unități termice britanice",
+    "other|": "de unități termice britanice"
+   }
+  },
+  "energy-calorie": {
+   "gender": "feminine",
+   "short": [
+    "cal"
+   ],
+   "forms": {
+    "one|": "calorie",
+    "few|": "calorii",
+    "few|genitive": "calorii",
+    "other|": "de calorii",
+    "other|genitive": "de calorii"
+   }
+  },
+  "energy-calorie-it": {
+   "gender": "",
+   "short": [
+    "cal-IT"
+   ],
+   "forms": {
+    "one|": "calorie [IT]",
+    "few|": "calorii [IT]",
+    "other|": "de calorii [IT]"
+   }
+  },
+  "energy-electronvolt": {
+   "gender": "",
+   "short": [
+    "eV"
+   ],
+   "forms": {
+    "one|": "electronvolt",
+    "few|": "electronvolți",
+    "other|": "de electronvolți"
+   }
+  },
+  "energy-gray": {
+   "gender": "",
+   "short": [
+    "Gy"
+   ],
+   "forms": {
+    "one|": "gray",
+    "few|": "gray",
+    "other|": "de gray"
+   }
+  },
+  "energy-joule": {
+   "gender": "masculine",
+   "short": [
+    "J"
+   ],
+   "forms": {
+    "one|": "joule",
+    "few|": "jouli",
+    "few|genitive": "jouli",
+    "other|": "de jouli",
+    "other|genitive": "de jouli"
+   }
+  },
+  "energy-kilocalorie": {
+   "gender": "feminine",
+   "short": [
+    "kcal"
+   ],
+   "forms": {
+    "one|": "kilocalorie",
+    "few|": "kilocalorii",
+    "few|genitive": "kilocalorii",
+    "other|": "de kilocalorii",
+    "other|genitive": "de kilocalorii"
+   }
+  },
+  "energy-kilojoule": {
+   "gender": "masculine",
+   "short": [
+    "kJ"
+   ],
+   "forms": {
+    "one|": "kilojoule",
+    "few|": "kilojouli",
+    "few|genitive": "kilojouli",
+    "other|": "de kilojouli",
+    "other|genitive": "de kilojouli"
+   }
+  },
+  "energy-kilowatt-hour": {
+   "gender": "masculine",
+   "short": [
+    "kWh"
+   ],
+   "forms": {
+    "few|": "kilowați-oră",
+    "few|genitive": "kilowați-oră",
+    "other|": "de kilowați-oră",
+    "other|genitive": "de kilowați-oră"
+   }
+  },
+  "energy-sievert": {
+   "gender": "",
+   "short": [
+    "Sv"
+   ],
+   "forms": {
+    "one|": "sievert",
+    "few|": "sieverți",
+    "other|": "de sieverți"
+   }
+  },
+  "energy-therm-us": {
+   "gender": "",
+   "short": [
+    "US therm",
+    "thm"
+   ],
+   "forms": {
+    "one|": "therm S.U.A.",
+    "few|": "thermi S.U.A.",
+    "other|": "de thermi S.U.A."
+   }
+  },
+  "force-kilogram-force": {
+   "gender": "",
+   "short": [
+    "kgf"
+   ],
+   "forms": {
+    "one|": "kilogram-forță",
+    "few|": "kilograme-forță",
+    "other|": "de kilograme-forță"
+   }
+  },
+  "force-kilowatt-hour-per-100-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "kWh/100km",
+    "kWh/100 km"
+   ],
+   "forms": {
+    "one|": "kilowatt-oră per 100 kilometri",
+    "few|": "kilowați-oră per 100 kilometri",
+    "few|genitive": "kilowați-oră per 100 kilometri",
+    "other|": "kilowați-oră per 100 kilometri",
+    "other|genitive": "de kilowați-oră per 100 kilometri"
+   }
+  },
+  "force-newton": {
+   "gender": "masculine",
+   "short": [
+    "N"
+   ],
+   "forms": {
+    "one|": "newton",
+    "few|": "newtoni",
+    "few|genitive": "newtoni",
+    "other|": "de newtoni",
+    "other|genitive": "de newtoni"
+   }
+  },
+  "force-pound-force": {
+   "gender": "",
+   "short": [
+    "lbf"
+   ],
+   "forms": {
+    "one|": "livră-forță",
+    "few|": "livre-forță",
+    "other|": "de livre-forță"
+   }
+  },
+  "frequency-gigahertz": {
+   "gender": "masculine",
+   "short": [
+    "GHz"
+   ],
+   "forms": {
+    "one|": "gigahertz",
+    "few|": "gigahertzi",
+    "few|genitive": "gigahertzi",
+    "other|": "de gigahertzi",
+    "other|genitive": "de gigahertzi"
+   }
+  },
+  "frequency-hertz": {
+   "gender": "masculine",
+   "short": [
+    "Hz"
+   ],
+   "forms": {
+    "one|": "hertz",
+    "few|": "hertzi",
+    "few|genitive": "hertzi",
+    "other|": "de hertzi",
+    "other|genitive": "de hertzi"
+   }
+  },
+  "frequency-kilohertz": {
+   "gender": "masculine",
+   "short": [
+    "kHz"
+   ],
+   "forms": {
+    "one|": "kilohertz",
+    "few|": "kilohertzi",
+    "few|genitive": "kilohertzi",
+    "other|": "de kilohertzi",
+    "other|genitive": "de kilohertzi"
+   }
+  },
+  "frequency-megahertz": {
+   "gender": "masculine",
+   "short": [
+    "MHz"
+   ],
+   "forms": {
+    "one|": "megahertz",
+    "few|": "megahertzi",
+    "few|genitive": "megahertzi",
+    "other|": "de megahertzi",
+    "other|genitive": "de megahertzi"
+   }
+  },
+  "graphics-dot": {
+   "gender": "",
+   "short": [
+    "pct",
+    "pct."
+   ],
+   "forms": {
+    "one|": "punct",
+    "few|": "puncte",
+    "other|": "de puncte"
+   }
+  },
+  "graphics-dot-per-centimeter": {
+   "gender": "",
+   "short": [
+    "dpc"
+   ],
+   "forms": {
+    "one|": "punct pe centimetru",
+    "few|": "puncte pe centimetru",
+    "other|": "de puncte pe centimetru"
+   }
+  },
+  "graphics-dot-per-inch": {
+   "gender": "",
+   "short": [
+    "dpi"
+   ],
+   "forms": {
+    "one|": "punct pe inch",
+    "few|": "puncte pe inch",
+    "other|": "de puncte pe inch"
+   }
+  },
+  "graphics-em": {
+   "gender": "masculine",
+   "short": [
+    "em"
+   ],
+   "forms": {
+    "other|": "de em",
+    "other|genitive": "de em"
+   }
+  },
+  "graphics-megapixel": {
+   "gender": "masculine",
+   "short": [
+    "MP"
+   ],
+   "forms": {
+    "one|": "megapixel",
+    "few|": "megapixeli",
+    "few|genitive": "megapixeli",
+    "other|": "de megapixeli",
+    "other|genitive": "de megapixeli"
+   }
+  },
+  "graphics-pixel": {
+   "gender": "masculine",
+   "short": [
+    "px"
+   ],
+   "forms": {
+    "one|": "pixel",
+    "few|": "pixeli",
+    "few|genitive": "pixeli",
+    "other|": "de pixeli",
+    "other|genitive": "de pixeli"
+   }
+  },
+  "graphics-pixel-per-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "ppcm",
+    "ppc"
+   ],
+   "forms": {
+    "one|": "pixel pe centimetru",
+    "few|": "pixeli pe centimetru",
+    "few|genitive": "pixeli pe centimetru",
+    "other|": "de pixeli pe centimetru",
+    "other|genitive": "de pixeli pe centimetru"
+   }
+  },
+  "graphics-pixel-per-inch": {
+   "gender": "",
+   "short": [
+    "ppi"
+   ],
+   "forms": {
+    "one|": "pixel pe inch",
+    "few|": "pixeli pe inch",
+    "other|": "de pixeli pe inch"
+   }
+  },
+  "length-astronomical-unit": {
+   "gender": "",
+   "short": [
+    "au",
+    "ua"
+   ],
+   "forms": {
+    "one|": "unitate astronomică",
+    "few|": "unități astronomice",
+    "other|": "de unități astronomice"
+   }
+  },
+  "length-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "cm"
+   ],
+   "forms": {
+    "one|": "centimetru",
+    "few|": "centimetri",
+    "few|genitive": "centimetri",
+    "other|": "de centimetri",
+    "other|genitive": "de centimetri"
+   }
+  },
+  "length-decimeter": {
+   "gender": "masculine",
+   "short": [
+    "dm"
+   ],
+   "forms": {
+    "one|": "decimetru",
+    "few|": "decimetri",
+    "few|genitive": "decimetri",
+    "other|": "de decimetri",
+    "other|genitive": "de decimetri"
+   }
+  },
+  "length-earth-radius": {
+   "gender": "",
+   "short": [
+    "R⊕"
+   ],
+   "forms": {
+    "one|": "rază terestră",
+    "few|": "raze terestre",
+    "other|": "de raze terestre"
+   }
+  },
+  "length-fathom": {
+   "gender": "",
+   "short": [
+    "fth"
+   ],
+   "forms": {
+    "one|": "fathom",
+    "few|": "fathomi",
+    "other|": "de fathomi"
+   }
+  },
+  "length-foot": {
+   "gender": "",
+   "short": [
+    "ft"
+   ],
+   "forms": {
+    "one|": "picior",
+    "few|": "picioare",
+    "other|": "de picioare"
+   }
+  },
+  "length-furlong": {
+   "gender": "",
+   "short": [
+    "fur"
+   ],
+   "forms": {
+    "one|": "furlong",
+    "few|": "furlongi",
+    "other|": "de furlongi"
+   }
+  },
+  "length-inch": {
+   "gender": "",
+   "short": [
+    "in"
+   ],
+   "forms": {
+    "one|": "inch",
+    "few|": "inchi",
+    "other|": "de inchi"
+   }
+  },
+  "length-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "km"
+   ],
+   "forms": {
+    "one|": "kilometru",
+    "few|": "kilometri",
+    "few|genitive": "kilometri",
+    "other|": "de kilometri",
+    "other|genitive": "de kilometri"
+   }
+  },
+  "length-light-year": {
+   "gender": "",
+   "short": [
+    "ly",
+    "a.l."
+   ],
+   "forms": {
+    "one|": "an lumină",
+    "few|": "ani lumină",
+    "other|": "de ani lumină"
+   }
+  },
+  "length-meter": {
+   "gender": "masculine",
+   "short": [
+    "m"
+   ],
+   "forms": {
+    "one|": "metru",
+    "few|": "metri",
+    "few|genitive": "metri",
+    "other|": "de metri",
+    "other|genitive": "de metri"
+   }
+  },
+  "length-micrometer": {
+   "gender": "masculine",
+   "short": [
+    "μm"
+   ],
+   "forms": {
+    "one|": "micrometru",
+    "few|": "micrometri",
+    "few|genitive": "micrometri",
+    "other|": "de micrometri",
+    "other|genitive": "de micrometri"
+   }
+  },
+  "length-mile": {
+   "gender": "",
+   "short": [
+    "mi"
+   ],
+   "forms": {
+    "one|": "milă",
+    "few|": "mile",
+    "other|": "de mile"
+   }
+  },
+  "length-mile-scandinavian": {
+   "gender": "feminine",
+   "short": [
+    "smi"
+   ],
+   "forms": {
+    "one|": "milă scandinavă",
+    "few|": "mile scandinave",
+    "few|genitive": "mile scandinave",
+    "other|": "de mile scandinave",
+    "other|genitive": "de mile scandinave"
+   }
+  },
+  "length-millimeter": {
+   "gender": "masculine",
+   "short": [
+    "mm"
+   ],
+   "forms": {
+    "one|": "milimetru",
+    "few|": "milimetri",
+    "few|genitive": "milimetri",
+    "other|": "de milimetri",
+    "other|genitive": "de milimetri"
+   }
+  },
+  "length-nanometer": {
+   "gender": "masculine",
+   "short": [
+    "nm"
+   ],
+   "forms": {
+    "one|": "nanometru",
+    "few|": "nanometri",
+    "few|genitive": "nanometri",
+    "other|": "de nanometri",
+    "other|genitive": "de nanometri"
+   }
+  },
+  "length-nautical-mile": {
+   "gender": "",
+   "short": [
+    "nmi",
+    "mn"
+   ],
+   "forms": {
+    "one|": "milă nautică",
+    "few|": "mile nautice",
+    "other|": "de mile nautice"
+   }
+  },
+  "length-parsec": {
+   "gender": "",
+   "short": [
+    "pc"
+   ],
+   "forms": {
+    "one|": "parsec",
+    "few|": "parseci",
+    "other|": "de parseci"
+   }
+  },
+  "length-picometer": {
+   "gender": "masculine",
+   "short": [
+    "pm"
+   ],
+   "forms": {
+    "one|": "picometru",
+    "few|": "picometri",
+    "few|genitive": "picometri",
+    "other|": "de picometri",
+    "other|genitive": "de picometri"
+   }
+  },
+  "length-point": {
+   "gender": "neuter",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "one|": "punct tipografic",
+    "few|": "puncte tipografice",
+    "few|genitive": "puncte tipografice",
+    "other|": "de puncte tipografice",
+    "other|genitive": "de puncte tipografice"
+   }
+  },
+  "length-solar-radius": {
+   "gender": "",
+   "short": [
+    "R☉"
+   ],
+   "forms": {
+    "one|": "rază solară",
+    "few|": "raze solare",
+    "other|": "de raze solare"
+   }
+  },
+  "length-yard": {
+   "gender": "",
+   "short": [
+    "yd"
+   ],
+   "forms": {
+    "one|": "iard",
+    "few|": "iarzi",
+    "other|": "de iarzi"
+   }
+  },
+  "light-candela": {
+   "gender": "feminine",
+   "short": [
+    "cd"
+   ],
+   "forms": {
+    "one|": "candelă",
+    "few|": "candele",
+    "few|genitive": "candele",
+    "other|": "de candele",
+    "other|genitive": "de candele"
+   }
+  },
+  "light-lumen": {
+   "gender": "masculine",
+   "short": [
+    "lm"
+   ],
+   "forms": {
+    "one|": "lumen",
+    "few|": "lumeni",
+    "few|genitive": "lumeni",
+    "other|": "de lumeni",
+    "other|genitive": "de lumeni"
+   }
+  },
+  "light-lux": {
+   "gender": "masculine",
+   "short": [
+    "lx"
+   ],
+   "forms": {
+    "one|": "lux",
+    "few|": "lucși",
+    "few|genitive": "lucși",
+    "other|": "de lucși",
+    "other|genitive": "de lucși"
+   }
+  },
+  "light-solar-luminosity": {
+   "gender": "",
+   "short": [
+    "L☉"
+   ],
+   "forms": {
+    "one|": "luminozitate solară",
+    "few|": "luminozități solare",
+    "other|": "de luminozități solare"
+   }
+  },
+  "magnetic-tesla": {
+   "gender": "",
+   "short": [
+    "T"
+   ],
+   "forms": {
+    "one|": "tesla",
+    "few|": "tesla",
+    "other|": "de tesla"
+   }
+  },
+  "magnetic-weber": {
+   "gender": "",
+   "short": [
+    "Wb"
+   ],
+   "forms": {
+    "one|": "weber",
+    "few|": "weberi",
+    "other|": "de weberi"
+   }
+  },
+  "mass-carat": {
+   "gender": "neuter",
+   "short": [
+    "CD",
+    "ct"
+   ],
+   "forms": {
+    "one|": "carat",
+    "few|": "carate",
+    "few|genitive": "carate",
+    "other|": "de carate",
+    "other|genitive": "de carate"
+   }
+  },
+  "mass-dalton": {
+   "gender": "",
+   "short": [
+    "Da"
+   ],
+   "forms": {
+    "one|": "dalton",
+    "few|": "daltoni",
+    "other|": "de daltoni"
+   }
+  },
+  "mass-earth-mass": {
+   "gender": "",
+   "short": [
+    "M⊕"
+   ],
+   "forms": {
+    "one|": "masă terestră",
+    "few|": "mase terestre",
+    "other|": "de mase terestre"
+   }
+  },
+  "mass-grain": {
+   "gender": "",
+   "short": [
+    "boabă",
+    "grain",
+    "boabe"
+   ],
+   "forms": {
+    "one|": "boabă",
+    "other|": "de boabe"
+   }
+  },
+  "mass-gram": {
+   "gender": "neuter",
+   "short": [
+    "g"
+   ],
+   "forms": {
+    "one|": "gram",
+    "few|": "grame",
+    "few|genitive": "grame",
+    "other|": "de grame",
+    "other|genitive": "de grame"
+   }
+  },
+  "mass-kilogram": {
+   "gender": "neuter",
+   "short": [
+    "kg"
+   ],
+   "forms": {
+    "one|": "kilogram",
+    "few|": "kilograme",
+    "few|genitive": "kilograme",
+    "other|": "de kilograme",
+    "other|genitive": "de kilograme"
+   }
+  },
+  "mass-microgram": {
+   "gender": "neuter",
+   "short": [
+    "μg"
+   ],
+   "forms": {
+    "one|": "microgram",
+    "few|": "micrograme",
+    "few|genitive": "micrograme",
+    "other|": "de micrograme",
+    "other|genitive": "de micrograme"
+   }
+  },
+  "mass-milligram": {
+   "gender": "neuter",
+   "short": [
+    "mg"
+   ],
+   "forms": {
+    "one|": "miligram",
+    "few|": "miligrame",
+    "few|genitive": "miligrame",
+    "other|": "de miligrame",
+    "other|genitive": "de miligrame"
+   }
+  },
+  "mass-ounce": {
+   "gender": "",
+   "short": [
+    "oz"
+   ],
+   "forms": {
+    "one|": "uncie",
+    "few|": "uncii",
+    "other|": "de uncii"
+   }
+  },
+  "mass-ounce-troy": {
+   "gender": "",
+   "short": [
+    "oz t"
+   ],
+   "forms": {
+    "one|": "uncie monetară",
+    "few|": "uncii monetare",
+    "other|": "de uncii monetare"
+   }
+  },
+  "mass-pound": {
+   "gender": "",
+   "short": [
+    "lb"
+   ],
+   "forms": {
+    "one|": "livră",
+    "few|": "livre",
+    "other|": "de livre"
+   }
+  },
+  "mass-solar-mass": {
+   "gender": "",
+   "short": [
+    "M☉"
+   ],
+   "forms": {
+    "one|": "masă solară",
+    "few|": "mase solare",
+    "other|": "de mase solare"
+   }
+  },
+  "mass-stone": {
+   "gender": "",
+   "short": [
+    "st"
+   ],
+   "forms": {
+    "one|": "stone",
+    "few|": "stone",
+    "other|": "de stone"
+   }
+  },
+  "mass-ton": {
+   "gender": "",
+   "short": [
+    "tn",
+    "t.s."
+   ],
+   "forms": {
+    "one|": "tonă scurtă",
+    "few|": "tone scurte",
+    "other|": "de tone scurte"
+   }
+  },
+  "mass-tonne": {
+   "gender": "feminine",
+   "short": [
+    "t"
+   ],
+   "forms": {
+    "one|": "tonă metrică",
+    "few|": "tone metrice",
+    "few|genitive": "tone metrice",
+    "other|": "de tone metrice",
+    "other|genitive": "de tone metrice"
+   }
+  },
+  "power-gigawatt": {
+   "gender": "masculine",
+   "short": [
+    "GW"
+   ],
+   "forms": {
+    "one|": "gigawatt",
+    "few|": "gigawați",
+    "few|genitive": "gigawați",
+    "other|": "de gigawați",
+    "other|genitive": "de gigawați"
+   }
+  },
+  "power-horsepower": {
+   "gender": "",
+   "short": [
+    "hp",
+    "CP"
+   ],
+   "forms": {
+    "one|": "cal putere",
+    "few|": "cai putere",
+    "other|": "de cai putere"
+   }
+  },
+  "power-kilowatt": {
+   "gender": "masculine",
+   "short": [
+    "kW"
+   ],
+   "forms": {
+    "one|": "kilowatt",
+    "few|": "kilowați",
+    "few|genitive": "kilowați",
+    "other|": "de kilowați",
+    "other|genitive": "de kilowați"
+   }
+  },
+  "power-megawatt": {
+   "gender": "masculine",
+   "short": [
+    "MW"
+   ],
+   "forms": {
+    "one|": "megawatt",
+    "few|": "megawați",
+    "few|genitive": "megawați",
+    "other|": "de megawați",
+    "other|genitive": "de megawați"
+   }
+  },
+  "power-milliwatt": {
+   "gender": "masculine",
+   "short": [
+    "mW"
+   ],
+   "forms": {
+    "one|": "miliwatt",
+    "few|": "miliwați",
+    "few|genitive": "miliwați",
+    "other|": "de miliwați",
+    "other|genitive": "de miliwați"
+   }
+  },
+  "power-watt": {
+   "gender": "masculine",
+   "short": [
+    "W"
+   ],
+   "forms": {
+    "one|": "watt",
+    "few|": "wați",
+    "few|genitive": "wați",
+    "other|": "de wați",
+    "other|genitive": "de wați"
+   }
+  },
+  "pressure-atmosphere": {
+   "gender": "feminine",
+   "short": [
+    "atm"
+   ],
+   "forms": {
+    "one|": "atmosferă",
+    "few|": "atmosfere",
+    "few|genitive": "atmosfere",
+    "other|": "de atmosfere",
+    "other|genitive": "de atmosfere"
+   }
+  },
+  "pressure-bar": {
+   "gender": "masculine",
+   "short": [
+    "bar"
+   ],
+   "forms": {
+    "few|": "bari",
+    "few|genitive": "bari",
+    "other|": "de bari",
+    "other|genitive": "de bari"
+   }
+  },
+  "pressure-hectopascal": {
+   "gender": "masculine",
+   "short": [
+    "hPa"
+   ],
+   "forms": {
+    "one|": "hectopascal",
+    "few|": "hectopascali",
+    "few|genitive": "hectopascali",
+    "other|": "de hectopascali",
+    "other|genitive": "de hectopascali"
+   }
+  },
+  "pressure-inch-ofhg": {
+   "gender": "",
+   "short": [
+    "inHg",
+    "in Hg"
+   ],
+   "forms": {
+    "one|": "inch coloană de mercur",
+    "few|": "inchi coloană de mercur",
+    "other|": "de inchi coloană de mercur"
+   }
+  },
+  "pressure-kilopascal": {
+   "gender": "masculine",
+   "short": [
+    "kPa"
+   ],
+   "forms": {
+    "one|": "kilopascal",
+    "few|": "kilopascali",
+    "few|genitive": "kilopascali",
+    "other|": "de kilopascali",
+    "other|genitive": "de kilopascali"
+   }
+  },
+  "pressure-megapascal": {
+   "gender": "masculine",
+   "short": [
+    "MPa"
+   ],
+   "forms": {
+    "one|": "megapascal",
+    "few|": "megapascali",
+    "few|genitive": "megapascali",
+    "other|": "de megapascali",
+    "other|genitive": "de megapascali"
+   }
+  },
+  "pressure-millibar": {
+   "gender": "masculine",
+   "short": [
+    "mbar"
+   ],
+   "forms": {
+    "one|": "milibar",
+    "few|": "milibari",
+    "few|genitive": "milibari",
+    "other|": "de milibari",
+    "other|genitive": "de milibari"
+   }
+  },
+  "pressure-millimeter-ofhg": {
+   "gender": "masculine",
+   "short": [
+    "mm Hg"
+   ],
+   "forms": {
+    "one|": "milimetru coloană de mercur",
+    "few|": "milimetri coloană de mercur",
+    "few|genitive": "milimetri coloană de mercur",
+    "other|": "de milimetri coloană de mercur",
+    "other|genitive": "de milimetri coloană de mercur"
+   }
+  },
+  "pressure-ofhg": {
+   "gender": "",
+   "short": [
+    "Hg",
+    "de Hg"
+   ],
+   "forms": {
+    "one|": "de mercur",
+    "few|": "de mercur",
+    "other|": "de mercur"
+   }
+  },
+  "pressure-pascal": {
+   "gender": "masculine",
+   "short": [
+    "Pa"
+   ],
+   "forms": {
+    "one|": "pascal",
+    "few|": "pascali",
+    "few|genitive": "pascali",
+    "other|": "de pascali",
+    "other|genitive": "de pascali"
+   }
+  },
+  "pressure-pound-force-per-square-inch": {
+   "gender": "",
+   "short": [
+    "psi"
+   ],
+   "forms": {
+    "one|": "livră pe inch pătrat",
+    "few|": "livre pe inch pătrat",
+    "other|": "de livre pe inch pătrat"
+   }
+  },
+  "speed-beaufort": {
+   "gender": "",
+   "short": [
+    "B"
+   ],
+   "forms": {
+    "one|": "grad Beaufort",
+    "few|": "grade Beaufort",
+    "other|": "de grade Beaufort"
+   }
+  },
+  "speed-kilometer-per-hour": {
+   "gender": "masculine",
+   "short": [
+    "km/h"
+   ],
+   "forms": {
+    "one|": "kilometru pe oră",
+    "few|": "kilometri pe oră",
+    "few|genitive": "kilometri pe oră",
+    "other|": "de kilometri pe oră",
+    "other|genitive": "de kilometri pe oră"
+   }
+  },
+  "speed-knot": {
+   "gender": "",
+   "short": [
+    "kn"
+   ],
+   "forms": {
+    "one|": "nod",
+    "few|": "noduri",
+    "other|": "de noduri"
+   }
+  },
+  "speed-light-speed": {
+   "gender": "feminine",
+   "short": [
+    "light",
+    "lumină"
+   ],
+   "forms": {
+    "other|": "lumină",
+    "other|genitive": "lumină"
+   }
+  },
+  "speed-meter-per-second": {
+   "gender": "masculine",
+   "short": [
+    "m/s"
+   ],
+   "forms": {
+    "one|": "metru pe secundă",
+    "few|": "metri pe secundă",
+    "few|genitive": "metri pe secundă",
+    "other|": "de metri pe secundă",
+    "other|genitive": "de metri pe secundă"
+   }
+  },
+  "speed-mile-per-hour": {
+   "gender": "",
+   "short": [
+    "mi/h"
+   ],
+   "forms": {
+    "one|": "milă pe oră",
+    "few|": "mile pe oră",
+    "other|": "de mile pe oră"
+   }
+  },
+  "temperature-celsius": {
+   "gender": "neuter",
+   "short": [
+    "°C"
+   ],
+   "forms": {
+    "one|": "grad Celsius",
+    "few|": "grade Celsius",
+    "few|genitive": "grade Celsius",
+    "other|": "de grade Celsius",
+    "other|genitive": "de grade Celsius"
+   }
+  },
+  "temperature-fahrenheit": {
+   "gender": "",
+   "short": [
+    "°F"
+   ],
+   "forms": {
+    "one|": "grad Fahrenheit",
+    "few|": "grade Fahrenheit",
+    "other|": "de grade Fahrenheit"
+   }
+  },
+  "temperature-generic": {
+   "gender": "neuter",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "one|": "grad",
+    "few|": "grade",
+    "few|genitive": "grade",
+    "other|": "de grade",
+    "other|genitive": "de grade"
+   }
+  },
+  "temperature-kelvin": {
+   "gender": "masculine",
+   "short": [
+    "K"
+   ],
+   "forms": {
+    "one|": "kelvin",
+    "few|": "kelvini",
+    "few|genitive": "kelvini",
+    "other|": "de kelvini",
+    "other|genitive": "de kelvini"
+   }
+  },
+  "torque-newton-meter": {
+   "gender": "masculine",
+   "short": [
+    "N⋅m"
+   ],
+   "forms": {
+    "one|": "newton metru",
+    "few|": "newton metri",
+    "few|genitive": "newton metri",
+    "other|": "de newton metri",
+    "other|genitive": "de newton metri"
+   }
+  },
+  "torque-pound-force-foot": {
+   "gender": "",
+   "short": [
+    "lbf⋅ft"
+   ],
+   "forms": {
+    "one|": "livră-forță picior",
+    "few|": "livră-forță picioare",
+    "other|": "de livră-forță picioare"
+   }
+  },
+  "volume-acre-foot": {
+   "gender": "",
+   "short": [
+    "ac ft"
+   ],
+   "forms": {
+    "one|": "acru-picior",
+    "few|": "acru-picioare",
+    "other|": "de acru-picioare"
+   }
+  },
+  "volume-barrel": {
+   "gender": "",
+   "short": [
+    "bbl"
+   ],
+   "forms": {
+    "one|": "baril",
+    "few|": "barili",
+    "other|": "de barili"
+   }
+  },
+  "volume-bushel": {
+   "gender": "",
+   "short": [
+    "bu"
+   ],
+   "forms": {
+    "one|": "baniță",
+    "few|": "banițe",
+    "other|": "de banițe"
+   }
+  },
+  "volume-centiliter": {
+   "gender": "masculine",
+   "short": [
+    "cL",
+    "cl"
+   ],
+   "forms": {
+    "one|": "centilitru",
+    "few|": "centilitri",
+    "few|genitive": "centilitri",
+    "other|": "de centilitri",
+    "other|genitive": "de centilitri"
+   }
+  },
+  "volume-cubic-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "cm³"
+   ],
+   "forms": {
+    "one|": "centimetru cub",
+    "few|": "centimetri cubi",
+    "few|genitive": "centimetri cubi",
+    "other|": "de centimetri cubi",
+    "other|genitive": "de centimetri cubi"
+   }
+  },
+  "volume-cubic-foot": {
+   "gender": "",
+   "short": [
+    "ft³"
+   ],
+   "forms": {
+    "one|": "picior cubic",
+    "few|": "picioare cubice",
+    "other|": "de picioare cubice"
+   }
+  },
+  "volume-cubic-inch": {
+   "gender": "",
+   "short": [
+    "in³"
+   ],
+   "forms": {
+    "one|": "inch cubic",
+    "few|": "inchi cubici",
+    "other|": "de inchi cubici"
+   }
+  },
+  "volume-cubic-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "km³"
+   ],
+   "forms": {
+    "one|": "kilometru cub",
+    "few|": "kilometri cubi",
+    "few|genitive": "kilometri cubi",
+    "other|": "de kilometri cubi",
+    "other|genitive": "de kilometri cubi"
+   }
+  },
+  "volume-cubic-meter": {
+   "gender": "masculine",
+   "short": [
+    "m³"
+   ],
+   "forms": {
+    "one|": "metru cub",
+    "few|": "metri cubi",
+    "few|genitive": "metri cubi",
+    "other|": "de metri cubi",
+    "other|genitive": "de metri cubi"
+   }
+  },
+  "volume-cubic-mile": {
+   "gender": "",
+   "short": [
+    "mi³"
+   ],
+   "forms": {
+    "one|": "milă cubică",
+    "few|": "mile cubice",
+    "other|": "de mile cubice"
+   }
+  },
+  "volume-cubic-yard": {
+   "gender": "",
+   "short": [
+    "yd³"
+   ],
+   "forms": {
+    "one|": "iard cubic",
+    "few|": "iarzi cubici",
+    "other|": "de iarzi cubici"
+   }
+  },
+  "volume-cup": {
+   "gender": "",
+   "short": [
+    "c"
+   ],
+   "forms": {
+    "one|": "cană",
+    "few|": "căni",
+    "other|": "de căni"
+   }
+  },
+  "volume-cup-metric": {
+   "gender": "feminine",
+   "short": [
+    "mc"
+   ],
+   "forms": {
+    "one|": "cană metrică",
+    "few|": "căni metrice",
+    "few|genitive": "căni metrice",
+    "other|": "de căni metrice",
+    "other|genitive": "de căni metrice"
+   }
+  },
+  "volume-deciliter": {
+   "gender": "masculine",
+   "short": [
+    "dL",
+    "dl"
+   ],
+   "forms": {
+    "one|": "decilitru",
+    "few|": "decilitri",
+    "few|genitive": "decilitri",
+    "other|": "de decilitri",
+    "other|genitive": "de decilitri"
+   }
+  },
+  "volume-dessert-spoon": {
+   "gender": "",
+   "short": [
+    "dstspn"
+   ],
+   "forms": {
+    "one|": "lingură de desert",
+    "few|": "linguri de desert",
+    "other|": "de linguri de desert"
+   }
+  },
+  "volume-dessert-spoon-imperial": {
+   "gender": "",
+   "short": [
+    "dstspn Imp",
+    "dsp im"
+   ],
+   "forms": {
+    "one|": "lingură de desert imperială",
+    "few|": "linguri de desert imperiale",
+    "other|": "de linguri de desert imperiale"
+   }
+  },
+  "volume-dram": {
+   "gender": "",
+   "short": [
+    "dram fl"
+   ],
+   "forms": {
+    "one|": "dram lichid",
+    "few|": "drami lichizi",
+    "other|": "de drami lichizi"
+   }
+  },
+  "volume-drop": {
+   "gender": "",
+   "short": [
+    "picătură",
+    "picături",
+    "de picături"
+   ],
+   "forms": {
+    "one|": "picătură",
+    "few|": "picături",
+    "other|": "de picături"
+   }
+  },
+  "volume-fluid-ounce": {
+   "gender": "",
+   "short": [
+    "fl oz US",
+    "fl oz"
+   ],
+   "forms": {
+    "one|": "uncie lichidă",
+    "few|": "uncii lichide",
+    "other|": "de uncii lichide"
+   }
+  },
+  "volume-fluid-ounce-imperial": {
+   "gender": "",
+   "short": [
+    "fl oz Imp.",
+    "fl oz imp."
+   ],
+   "forms": {
+    "one|": "uncie lichidă imperială",
+    "few|": "uncii lichide imperiale",
+    "other|": "de uncii lichide imperiale"
+   }
+  },
+  "volume-fluid-ounce-metric": {
+   "gender": "",
+   "short": [
+    "fl oz m."
+   ],
+   "forms": {
+    "few|": "uncii lichide metrice",
+    "other|": "de uncii lichide metrice"
+   }
+  },
+  "volume-gallon": {
+   "gender": "",
+   "short": [
+    "gal US",
+    "gal"
+   ],
+   "forms": {
+    "one|": "galon",
+    "few|": "galoane",
+    "other|": "de galoane"
+   }
+  },
+  "volume-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "gal Imp.",
+    "gal imp."
+   ],
+   "forms": {
+    "one|": "galon imperial",
+    "few|": "galoane imperiale",
+    "other|": "de galoane imperiale"
+   }
+  },
+  "volume-hectoliter": {
+   "gender": "masculine",
+   "short": [
+    "hL",
+    "hl"
+   ],
+   "forms": {
+    "one|": "hectolitru",
+    "few|": "hectolitri",
+    "few|genitive": "hectolitri",
+    "other|": "de hectolitri",
+    "other|genitive": "de hectolitri"
+   }
+  },
+  "volume-jigger": {
+   "gender": "",
+   "short": [
+    "jigger"
+   ],
+   "forms": {
+    "few|": "jiggere",
+    "other|": "de jiggere"
+   }
+  },
+  "volume-liter": {
+   "gender": "masculine",
+   "short": [
+    "l"
+   ],
+   "forms": {
+    "one|": "litru",
+    "few|": "litri",
+    "few|genitive": "litri",
+    "other|": "de litri",
+    "other|genitive": "de litri"
+   }
+  },
+  "volume-megaliter": {
+   "gender": "masculine",
+   "short": [
+    "ML",
+    "Ml"
+   ],
+   "forms": {
+    "one|": "megalitru",
+    "few|": "megalitri",
+    "few|genitive": "megalitri",
+    "other|": "de megalitri",
+    "other|genitive": "de megalitri"
+   }
+  },
+  "volume-milliliter": {
+   "gender": "masculine",
+   "short": [
+    "mL",
+    "ml"
+   ],
+   "forms": {
+    "one|": "mililitru",
+    "few|": "mililitri",
+    "few|genitive": "mililitri",
+    "other|": "de mililitri",
+    "other|genitive": "de mililitri"
+   }
+  },
+  "volume-pinch": {
+   "gender": "",
+   "short": [
+    "vârf",
+    "vârfuri",
+    "de vârfuri"
+   ],
+   "forms": {
+    "one|": "vârf de cuțit",
+    "few|": "vârfuri de cuțit",
+    "other|": "de vârfuri de cuțit"
+   }
+  },
+  "volume-pint": {
+   "gender": "",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "one|": "pintă",
+    "few|": "pinte",
+    "other|": "de pinte"
+   }
+  },
+  "volume-pint-metric": {
+   "gender": "feminine",
+   "short": [
+    "mpt"
+   ],
+   "forms": {
+    "one|": "pintă metrică",
+    "few|": "pinte metrice",
+    "few|genitive": "pinte metrice",
+    "other|": "de pinte metrice",
+    "other|genitive": "de pinte metrice"
+   }
+  },
+  "volume-quart": {
+   "gender": "",
+   "short": [
+    "qt"
+   ],
+   "forms": {
+    "one|": "quart",
+    "few|": "quarte",
+    "other|": "de quarte"
+   }
+  },
+  "volume-quart-imperial": {
+   "gender": "",
+   "short": [
+    "qt Imp.",
+    "qt imp."
+   ],
+   "forms": {
+    "one|": "quart imperial",
+    "few|": "quarte imperiale",
+    "other|": "de quarte imperiale"
+   }
+  },
+  "volume-tablespoon": {
+   "gender": "",
+   "short": [
+    "tbsp"
+   ],
+   "forms": {
+    "one|": "lingură",
+    "few|": "linguri",
+    "other|": "de linguri"
+   }
+  },
+  "volume-teaspoon": {
+   "gender": "",
+   "short": [
+    "tsp"
+   ],
+   "forms": {
+    "one|": "linguriță",
+    "few|": "lingurițe",
+    "other|": "de lingurițe"
+   }
+  }
+ },
+ "scales": {
+  "K": 1000,
+  "mil": 1000000,
+  "mld": 1000000000,
+  "tril": 1000000000000
+ },
+ "decimal": ",",
+ "months": [
+  "ianuarie",
+  "februarie",
+  "martie",
+  "aprilie",
+  "mai",
+  "iunie",
+  "iulie",
+  "august",
+  "septembrie",
+  "octombrie",
+  "noiembrie",
+  "decembrie"
+ ],
+ "date": "d MMMM y"
+}

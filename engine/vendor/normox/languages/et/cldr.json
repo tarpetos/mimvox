@@ -1,0 +1,2154 @@
+{
+ "numbers": {
+  "%spellout-numbering-year": {
+   "int": [
+    [0, 1, "=%spellout-numbering="],
+    [1100, 100, "<< sada[ >>]"],
+    [10000, 10000, "=%spellout-numbering="]
+   ],
+   "dec": "=0.0="
+  },
+  "%spellout-numbering": {
+   "int": [
+    [0, 1, "=%spellout-cardinal="]
+   ]
+  },
+  "%spellout-cardinal": {
+   "int": [
+    [0, 1, "null"],
+    [1, 1, "üks"],
+    [2, 1, "kaks"],
+    [3, 1, "kolm"],
+    [4, 1, "neli"],
+    [5, 1, "viis"],
+    [6, 1, "kuus"],
+    [7, 1, "seitse"],
+    [8, 1, "kaheksa"],
+    [9, 1, "üheksa"],
+    [10, 10, "kümme"],
+    [11, 10, ">>teist"],
+    [20, 10, "<<kümmend[ >>]"],
+    [100, 100, "<<sada[ >>]"],
+    [1000, 1000, "<< tuhat[ >>]"],
+    [1000000, 1000000, "<< miljon[ >>]"],
+    [2000000, 1000000, "<< miljonit[ >>]"],
+    [1000000000, 1000000000, "<< miljard[ >>]"],
+    [2000000000, 1000000000, "<< miljardit[ >>]"],
+    [1000000000000, 1000000000000, "<< biljon[ >>]"],
+    [2000000000000, 1000000000000, "<< biljonit[ >>]"],
+    [1000000000000000, 1000000000000000, "<< biljard[ >>]"],
+    [2000000000000000, 1000000000000000, "<< biljardit[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< koma >>"
+  }
+ },
+ "plurals": {
+  "one": "i = 1 and v = 0"
+ },
+ "units": {
+  "acceleration-g-force": {
+   "gender": "",
+   "short": [
+    "G"
+   ],
+   "forms": {
+    "one|": "Maa raskuskiirendus",
+    "other|": "Maa raskuskiirendust"
+   }
+  },
+  "acceleration-meter-per-square-second": {
+   "gender": "",
+   "short": [
+    "m/s²"
+   ],
+   "forms": {
+    "one|": "meeter sekundi ruudu kohta",
+    "other|": "meetrit sekundi ruudu kohta"
+   }
+  },
+  "angle-arc-minute": {
+   "gender": "",
+   "short": [
+    "′"
+   ],
+   "forms": {
+    "one|": "kaareminut",
+    "other|": "kaareminutit"
+   }
+  },
+  "angle-arc-second": {
+   "gender": "",
+   "short": [
+    "″"
+   ],
+   "forms": {
+    "one|": "kaaresekund",
+    "other|": "kaaresekundit"
+   }
+  },
+  "angle-degree": {
+   "gender": "",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "one|": "kraad",
+    "other|": "kraadi"
+   }
+  },
+  "angle-radian": {
+   "gender": "",
+   "short": [
+    "rad"
+   ],
+   "forms": {
+    "one|": "radiaan",
+    "other|": "radiaani"
+   }
+  },
+  "angle-revolution": {
+   "gender": "",
+   "short": [
+    "pööre",
+    "pööret"
+   ],
+   "forms": {
+    "one|": "täispööre",
+    "other|": "täispööret"
+   }
+  },
+  "angle-steradian": {
+   "gender": "",
+   "short": [
+    "sr"
+   ],
+   "forms": {
+    "one|": "steradiaan",
+    "other|": "steradiaani"
+   }
+  },
+  "area-acre": {
+   "gender": "",
+   "short": [
+    "ac"
+   ],
+   "forms": {
+    "one|": "aaker",
+    "other|": "aakrit"
+   }
+  },
+  "area-dunam": {
+   "gender": "",
+   "short": [
+    "dunam",
+    "dunami"
+   ],
+   "forms": {
+    "one|": "dunam",
+    "other|": "dunami"
+   }
+  },
+  "area-hectare": {
+   "gender": "",
+   "short": [
+    "ha"
+   ],
+   "forms": {
+    "one|": "hektar",
+    "other|": "hektarit"
+   }
+  },
+  "area-square-centimeter": {
+   "gender": "",
+   "short": [
+    "cm²"
+   ],
+   "forms": {
+    "one|": "ruutsentimeeter",
+    "other|": "ruutsentimeetrit"
+   }
+  },
+  "area-square-foot": {
+   "gender": "",
+   "short": [
+    "ft²"
+   ],
+   "forms": {
+    "one|": "ruutjalg",
+    "other|": "ruutjalga"
+   }
+  },
+  "area-square-inch": {
+   "gender": "",
+   "short": [
+    "in²"
+   ],
+   "forms": {
+    "one|": "ruuttoll",
+    "other|": "ruuttolli"
+   }
+  },
+  "area-square-kilometer": {
+   "gender": "",
+   "short": [
+    "km²"
+   ],
+   "forms": {
+    "one|": "ruutkilomeeter",
+    "other|": "ruutkilomeetrit"
+   }
+  },
+  "area-square-meter": {
+   "gender": "",
+   "short": [
+    "m²"
+   ],
+   "forms": {
+    "one|": "ruutmeeter",
+    "other|": "ruutmeetrit"
+   }
+  },
+  "area-square-mile": {
+   "gender": "",
+   "short": [
+    "mi²"
+   ],
+   "forms": {
+    "one|": "ruutmiil",
+    "other|": "ruutmiili"
+   }
+  },
+  "area-square-yard": {
+   "gender": "",
+   "short": [
+    "yd²"
+   ],
+   "forms": {
+    "one|": "ruutjard",
+    "other|": "ruutjardi"
+   }
+  },
+  "concentr-item": {
+   "gender": "",
+   "short": [
+    "üksus",
+    "üksust"
+   ],
+   "forms": {
+    "one|": "üksus",
+    "other|": "üksust"
+   }
+  },
+  "concentr-karat": {
+   "gender": "",
+   "short": [
+    "kt",
+    "ct"
+   ],
+   "forms": {
+    "one|": "karaat",
+    "other|": "karaati"
+   }
+  },
+  "concentr-katal": {
+   "gender": "",
+   "short": [
+    "kat"
+   ],
+   "forms": {
+    "one|": "katal",
+    "other|": "katalit"
+   }
+  },
+  "concentr-milligram-ofglucose-per-deciliter": {
+   "gender": "",
+   "short": [
+    "mg/dL",
+    "mg/dl"
+   ],
+   "forms": {
+    "one|": "milligramm detsiliitri kohta",
+    "other|": "milligrammi detsiliitri kohta"
+   }
+  },
+  "concentr-millimole-per-liter": {
+   "gender": "",
+   "short": [
+    "mmol/L",
+    "mmol/l"
+   ],
+   "forms": {
+    "one|": "millimool liitri kohta",
+    "other|": "millimooli liitri kohta"
+   }
+  },
+  "concentr-mole": {
+   "gender": "",
+   "short": [
+    "mol"
+   ],
+   "forms": {
+    "one|": "mool",
+    "other|": "mooli"
+   }
+  },
+  "concentr-ofglucose": {
+   "gender": "",
+   "short": [
+    "Glc"
+   ],
+   "forms": {
+    "one|": "glükoosi",
+    "other|": "glükoosi"
+   }
+  },
+  "concentr-part": {
+   "gender": "",
+   "short": [
+    "part",
+    "osa"
+   ],
+   "forms": {
+    "other|": "osa"
+   }
+  },
+  "concentr-part-per-1e6": {
+   "gender": "",
+   "short": [
+    "ppm"
+   ],
+   "forms": {
+    "one|": "osa miljoni kohta",
+    "other|": "osa miljoni kohta"
+   }
+  },
+  "concentr-part-per-1e9": {
+   "gender": "",
+   "short": [
+    "ppb",
+    "miljardikosa"
+   ],
+   "forms": {
+    "other|": "miljardikosa"
+   }
+  },
+  "concentr-percent": {
+   "gender": "",
+   "short": [
+    "%"
+   ],
+   "forms": {
+    "one|": "protsent",
+    "other|": "protsenti"
+   }
+  },
+  "concentr-permille": {
+   "gender": "",
+   "short": [
+    "‰"
+   ],
+   "forms": {
+    "one|": "promill",
+    "other|": "promilli"
+   }
+  },
+  "concentr-permyriad": {
+   "gender": "",
+   "short": [
+    "‱"
+   ],
+   "forms": {
+    "one|": "promüriaad",
+    "other|": "promüriaadi"
+   }
+  },
+  "consumption-liter-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "L/100km",
+    "l/100 km"
+   ],
+   "forms": {
+    "one|": "liiter 100 kilomeetri kohta",
+    "other|": "liitrit 100 kilomeetri kohta"
+   }
+  },
+  "consumption-liter-per-kilometer": {
+   "gender": "",
+   "short": [
+    "L/km",
+    "l/km"
+   ],
+   "forms": {
+    "one|": "liiter kilomeetri kohta",
+    "other|": "liitrit kilomeetri kohta"
+   }
+  },
+  "consumption-mile-per-gallon": {
+   "gender": "",
+   "short": [
+    "mpg US",
+    "mpg"
+   ],
+   "forms": {
+    "one|": "miil galloni kohta",
+    "other|": "miili galloni kohta"
+   }
+  },
+  "consumption-mile-per-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "mpg Imp.",
+    "mpg imp."
+   ],
+   "forms": {
+    "one|": "miil inglise galloni kohta",
+    "other|": "miili inglise galloni kohta"
+   }
+  },
+  "digital-bit": {
+   "gender": "",
+   "short": [
+    "bit",
+    "b"
+   ],
+   "forms": {
+    "one|": "bitt",
+    "other|": "bitti"
+   }
+  },
+  "digital-byte": {
+   "gender": "",
+   "short": [
+    "bait",
+    "baiti"
+   ],
+   "forms": {
+    "one|": "bait",
+    "other|": "baiti"
+   }
+  },
+  "digital-gigabit": {
+   "gender": "",
+   "short": [
+    "Gb"
+   ],
+   "forms": {
+    "one|": "gigabitt",
+    "other|": "gigabitti"
+   }
+  },
+  "digital-gigabyte": {
+   "gender": "",
+   "short": [
+    "GB"
+   ],
+   "forms": {
+    "one|": "gigabait",
+    "other|": "gigabaiti"
+   }
+  },
+  "digital-kilobit": {
+   "gender": "",
+   "short": [
+    "kb"
+   ],
+   "forms": {
+    "one|": "kilobitt",
+    "other|": "kilobitti"
+   }
+  },
+  "digital-kilobyte": {
+   "gender": "",
+   "short": [
+    "kB"
+   ],
+   "forms": {
+    "one|": "kilobait",
+    "other|": "kilobaiti"
+   }
+  },
+  "digital-megabit": {
+   "gender": "",
+   "short": [
+    "Mb"
+   ],
+   "forms": {
+    "one|": "megabitt",
+    "other|": "megabitti"
+   }
+  },
+  "digital-megabyte": {
+   "gender": "",
+   "short": [
+    "MB"
+   ],
+   "forms": {
+    "one|": "megabait",
+    "other|": "megabaiti"
+   }
+  },
+  "digital-petabyte": {
+   "gender": "",
+   "short": [
+    "PB"
+   ],
+   "forms": {
+    "one|": "petabait",
+    "other|": "petabaiti"
+   }
+  },
+  "digital-terabit": {
+   "gender": "",
+   "short": [
+    "Tb"
+   ],
+   "forms": {
+    "one|": "terabitt",
+    "other|": "terabitti"
+   }
+  },
+  "digital-terabyte": {
+   "gender": "",
+   "short": [
+    "TB"
+   ],
+   "forms": {
+    "one|": "terabait",
+    "other|": "terabaiti"
+   }
+  },
+  "duration-century": {
+   "gender": "",
+   "short": [
+    "c",
+    "saj"
+   ],
+   "forms": {
+    "one|": "sajand",
+    "other|": "sajandit"
+   }
+  },
+  "duration-day": {
+   "gender": "",
+   "short": [
+    "päev",
+    "päeva"
+   ],
+   "forms": {
+    "one|": "ööpäev",
+    "other|": "ööpäeva"
+   }
+  },
+  "duration-decade": {
+   "gender": "",
+   "short": [
+    "dec",
+    "dek"
+   ],
+   "forms": {
+    "one|": "dekaad",
+    "other|": "dekaadi"
+   }
+  },
+  "duration-hour": {
+   "gender": "",
+   "short": [
+    "h",
+    "t"
+   ],
+   "forms": {
+    "one|": "tund",
+    "other|": "tundi"
+   }
+  },
+  "duration-microsecond": {
+   "gender": "",
+   "short": [
+    "μs"
+   ],
+   "forms": {
+    "one|": "mikrosekund",
+    "other|": "mikrosekundit"
+   }
+  },
+  "duration-millisecond": {
+   "gender": "",
+   "short": [
+    "ms"
+   ],
+   "forms": {
+    "one|": "millisekund",
+    "other|": "millisekundit"
+   }
+  },
+  "duration-minute": {
+   "gender": "",
+   "short": [
+    "min"
+   ],
+   "forms": {
+    "one|": "minut",
+    "other|": "minutit"
+   }
+  },
+  "duration-month": {
+   "gender": "",
+   "short": [
+    "kuu",
+    "kuud"
+   ],
+   "forms": {
+    "one|": "kuu",
+    "other|": "kuud"
+   }
+  },
+  "duration-nanosecond": {
+   "gender": "",
+   "short": [
+    "ns"
+   ],
+   "forms": {
+    "one|": "nanosekund",
+    "other|": "nanosekundit"
+   }
+  },
+  "duration-night": {
+   "gender": "",
+   "short": [
+    "öö",
+    "ööd"
+   ],
+   "forms": {
+    "one|": "öö",
+    "other|": "ööd"
+   }
+  },
+  "duration-quarter": {
+   "gender": "",
+   "short": [
+    "q",
+    "kv"
+   ],
+   "forms": {
+    "one|": "kvartal",
+    "other|": "kvartalit"
+   }
+  },
+  "duration-second": {
+   "gender": "",
+   "short": [
+    "s",
+    "sek"
+   ],
+   "forms": {
+    "one|": "sekund",
+    "other|": "sekundit"
+   }
+  },
+  "duration-week": {
+   "gender": "",
+   "short": [
+    "w",
+    "näd"
+   ],
+   "forms": {
+    "one|": "nädal",
+    "other|": "nädalat"
+   }
+  },
+  "duration-year": {
+   "gender": "",
+   "short": [
+    "y",
+    "a"
+   ],
+   "forms": {
+    "one|": "aasta",
+    "other|": "aastat"
+   }
+  },
+  "electric-ampere": {
+   "gender": "",
+   "short": [
+    "A"
+   ],
+   "forms": {
+    "one|": "amper",
+    "other|": "amprit"
+   }
+  },
+  "electric-coulomb": {
+   "gender": "",
+   "short": [
+    "C"
+   ],
+   "forms": {
+    "one|": "kulon",
+    "other|": "kulonit"
+   }
+  },
+  "electric-farad": {
+   "gender": "",
+   "short": [
+    "F"
+   ],
+   "forms": {
+    "one|": "farad",
+    "other|": "faradit"
+   }
+  },
+  "electric-henry": {
+   "gender": "",
+   "short": [
+    "H"
+   ],
+   "forms": {
+    "one|": "henri",
+    "other|": "henrit"
+   }
+  },
+  "electric-milliampere": {
+   "gender": "",
+   "short": [
+    "mA"
+   ],
+   "forms": {
+    "one|": "milliamper",
+    "other|": "milliamprit"
+   }
+  },
+  "electric-ohm": {
+   "gender": "",
+   "short": [
+    "Ω"
+   ],
+   "forms": {
+    "one|": "oom",
+    "other|": "oomi"
+   }
+  },
+  "electric-siemens": {
+   "gender": "",
+   "short": [
+    "S"
+   ],
+   "forms": {
+    "one|": "siimens",
+    "other|": "siimensit"
+   }
+  },
+  "electric-volt": {
+   "gender": "",
+   "short": [
+    "V"
+   ],
+   "forms": {
+    "one|": "volt",
+    "other|": "volti"
+   }
+  },
+  "energy-becquerel": {
+   "gender": "",
+   "short": [
+    "Bq"
+   ],
+   "forms": {
+    "one|": "bekrell",
+    "other|": "bekrelli"
+   }
+  },
+  "energy-british-thermal-unit": {
+   "gender": "",
+   "short": [
+    "Btu"
+   ],
+   "forms": {
+    "one|": "Briti soojusühik",
+    "other|": "Briti soojusühikut"
+   }
+  },
+  "energy-calorie": {
+   "gender": "",
+   "short": [
+    "cal"
+   ],
+   "forms": {
+    "one|": "kalor",
+    "other|": "kalorit"
+   }
+  },
+  "energy-calorie-it": {
+   "gender": "",
+   "short": [
+    "cal-IT"
+   ],
+   "forms": {
+    "one|": "kalor [IT]",
+    "other|": "kalorit [IT]"
+   }
+  },
+  "energy-electronvolt": {
+   "gender": "",
+   "short": [
+    "eV"
+   ],
+   "forms": {
+    "one|": "elektronvolt",
+    "other|": "elektronvolti"
+   }
+  },
+  "energy-foodcalorie": {
+   "gender": "",
+   "short": [
+    "cal"
+   ],
+   "forms": {
+    "one|": "kalor",
+    "other|": "kalorit"
+   }
+  },
+  "energy-gray": {
+   "gender": "",
+   "short": [
+    "Gy"
+   ],
+   "forms": {
+    "one|": "grei",
+    "other|": "greid"
+   }
+  },
+  "energy-joule": {
+   "gender": "",
+   "short": [
+    "J"
+   ],
+   "forms": {
+    "one|": "džaul",
+    "other|": "džauli"
+   }
+  },
+  "energy-kilocalorie": {
+   "gender": "",
+   "short": [
+    "kcal"
+   ],
+   "forms": {
+    "one|": "kilokalor",
+    "other|": "kilokalorit"
+   }
+  },
+  "energy-kilojoule": {
+   "gender": "",
+   "short": [
+    "kJ"
+   ],
+   "forms": {
+    "one|": "kilodžaul",
+    "other|": "kilodžauli"
+   }
+  },
+  "energy-kilowatt-hour": {
+   "gender": "",
+   "short": [
+    "kWh"
+   ],
+   "forms": {
+    "one|": "kilovatt-tund",
+    "other|": "kilovatt-tundi"
+   }
+  },
+  "energy-sievert": {
+   "gender": "",
+   "short": [
+    "Sv"
+   ],
+   "forms": {
+    "one|": "siivert",
+    "other|": "siivertit"
+   }
+  },
+  "energy-therm-us": {
+   "gender": "",
+   "short": [
+    "USA term",
+    "USA termi"
+   ],
+   "forms": {
+    "one|": "USA term",
+    "other|": "USA termi"
+   }
+  },
+  "force-kilogram-force": {
+   "gender": "",
+   "short": [
+    "kgf"
+   ],
+   "forms": {
+    "one|": "jõukilogramm",
+    "other|": "jõukilogrammi"
+   }
+  },
+  "force-kilowatt-hour-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "kWh/100km",
+    "kWh / 100 km"
+   ],
+   "forms": {
+    "one|": "kilovatt-tund 100 kilomeetri kohta",
+    "other|": "kilovatt-tundi 100 kilomeetri kohta"
+   }
+  },
+  "force-newton": {
+   "gender": "",
+   "short": [
+    "N"
+   ],
+   "forms": {
+    "one|": "njuuton",
+    "other|": "njuutonit"
+   }
+  },
+  "force-pound-force": {
+   "gender": "",
+   "short": [
+    "lbf"
+   ],
+   "forms": {
+    "one|": "jõunael",
+    "other|": "jõunaela"
+   }
+  },
+  "frequency-gigahertz": {
+   "gender": "",
+   "short": [
+    "GHz"
+   ],
+   "forms": {
+    "one|": "gigaherts",
+    "other|": "gigahertsi"
+   }
+  },
+  "frequency-hertz": {
+   "gender": "",
+   "short": [
+    "Hz"
+   ],
+   "forms": {
+    "one|": "herts",
+    "other|": "hertsi"
+   }
+  },
+  "frequency-kilohertz": {
+   "gender": "",
+   "short": [
+    "kHz"
+   ],
+   "forms": {
+    "one|": "kiloherts",
+    "other|": "kilohertsi"
+   }
+  },
+  "frequency-megahertz": {
+   "gender": "",
+   "short": [
+    "MHz"
+   ],
+   "forms": {
+    "one|": "megaherts",
+    "other|": "megahertsi"
+   }
+  },
+  "graphics-dot": {
+   "gender": "",
+   "short": [
+    "p"
+   ],
+   "forms": {
+    "one|": "punkt",
+    "other|": "punkti"
+   }
+  },
+  "graphics-dot-per-centimeter": {
+   "gender": "",
+   "short": [
+    "dpcm"
+   ],
+   "forms": {
+    "one|": "punkt sentimeetri kohta",
+    "other|": "punkti sentimeetri kohta"
+   }
+  },
+  "graphics-dot-per-inch": {
+   "gender": "",
+   "short": [
+    "dpi"
+   ],
+   "forms": {
+    "one|": "punkt tolli kohta",
+    "other|": "punkti tolli kohta"
+   }
+  },
+  "graphics-em": {
+   "gender": "",
+   "short": [
+    "emm",
+    "emmi"
+   ],
+   "forms": {
+    "one|": "emm",
+    "other|": "emmi"
+   }
+  },
+  "graphics-megapixel": {
+   "gender": "",
+   "short": [
+    "MP"
+   ],
+   "forms": {
+    "one|": "megapiksel",
+    "other|": "megapikslit"
+   }
+  },
+  "graphics-pixel": {
+   "gender": "",
+   "short": [
+    "px"
+   ],
+   "forms": {
+    "one|": "piksel",
+    "other|": "pikslit"
+   }
+  },
+  "graphics-pixel-per-centimeter": {
+   "gender": "",
+   "short": [
+    "ppcm"
+   ],
+   "forms": {
+    "one|": "piksel sentimeetri kohta",
+    "other|": "pikslit sentimeetri kohta"
+   }
+  },
+  "graphics-pixel-per-inch": {
+   "gender": "",
+   "short": [
+    "ppi"
+   ],
+   "forms": {
+    "one|": "piksel tolli kohta",
+    "other|": "pikslit tolli kohta"
+   }
+  },
+  "length-astronomical-unit": {
+   "gender": "",
+   "short": [
+    "au",
+    "aü"
+   ],
+   "forms": {
+    "one|": "astronoomiline ühik",
+    "other|": "astronoomilist ühikut"
+   }
+  },
+  "length-centimeter": {
+   "gender": "",
+   "short": [
+    "cm"
+   ],
+   "forms": {
+    "one|": "sentimeeter",
+    "other|": "sentimeetrit"
+   }
+  },
+  "length-decimeter": {
+   "gender": "",
+   "short": [
+    "dm"
+   ],
+   "forms": {
+    "one|": "detsimeeter",
+    "other|": "detsimeetrit"
+   }
+  },
+  "length-earth-radius": {
+   "gender": "",
+   "short": [
+    "R⊕"
+   ],
+   "forms": {
+    "one|": "Maa raadius",
+    "other|": "Maa raadiust"
+   }
+  },
+  "length-fathom": {
+   "gender": "",
+   "short": [
+    "fth"
+   ],
+   "forms": {
+    "one|": "süld",
+    "other|": "sülda"
+   }
+  },
+  "length-foot": {
+   "gender": "",
+   "short": [
+    "ft"
+   ],
+   "forms": {
+    "one|": "jalg",
+    "other|": "jalga"
+   }
+  },
+  "length-furlong": {
+   "gender": "",
+   "short": [
+    "fur"
+   ],
+   "forms": {
+    "one|": "furlong",
+    "other|": "furlongi"
+   }
+  },
+  "length-inch": {
+   "gender": "",
+   "short": [
+    "in"
+   ],
+   "forms": {
+    "one|": "toll",
+    "other|": "tolli"
+   }
+  },
+  "length-kilometer": {
+   "gender": "",
+   "short": [
+    "km"
+   ],
+   "forms": {
+    "one|": "kilomeeter",
+    "other|": "kilomeetrit"
+   }
+  },
+  "length-light-year": {
+   "gender": "",
+   "short": [
+    "ly",
+    "valgusa."
+   ],
+   "forms": {
+    "one|": "valgusaasta",
+    "other|": "valgusaastat"
+   }
+  },
+  "length-meter": {
+   "gender": "",
+   "short": [
+    "m"
+   ],
+   "forms": {
+    "one|": "meeter",
+    "other|": "meetrit"
+   }
+  },
+  "length-micrometer": {
+   "gender": "",
+   "short": [
+    "μm"
+   ],
+   "forms": {
+    "one|": "mikromeeter",
+    "other|": "mikromeetrit"
+   }
+  },
+  "length-mile": {
+   "gender": "",
+   "short": [
+    "mi"
+   ],
+   "forms": {
+    "one|": "miil",
+    "other|": "miili"
+   }
+  },
+  "length-mile-scandinavian": {
+   "gender": "",
+   "short": [
+    "smi"
+   ],
+   "forms": {
+    "one|": "Skandinaavia miil",
+    "other|": "Skandinaavia miili"
+   }
+  },
+  "length-millimeter": {
+   "gender": "",
+   "short": [
+    "mm"
+   ],
+   "forms": {
+    "one|": "millimeeter",
+    "other|": "millimeetrit"
+   }
+  },
+  "length-nanometer": {
+   "gender": "",
+   "short": [
+    "nm"
+   ],
+   "forms": {
+    "one|": "nanomeeter",
+    "other|": "nanomeetrit"
+   }
+  },
+  "length-nautical-mile": {
+   "gender": "",
+   "short": [
+    "nmi"
+   ],
+   "forms": {
+    "one|": "meremiil",
+    "other|": "meremiili"
+   }
+  },
+  "length-parsec": {
+   "gender": "",
+   "short": [
+    "pc"
+   ],
+   "forms": {
+    "one|": "parsek",
+    "other|": "parsekit"
+   }
+  },
+  "length-picometer": {
+   "gender": "",
+   "short": [
+    "pm"
+   ],
+   "forms": {
+    "one|": "pikomeeter",
+    "other|": "pikomeetrit"
+   }
+  },
+  "length-point": {
+   "gender": "",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "one|": "tüpograafiline punkt",
+    "other|": "tüpograafilist punkti"
+   }
+  },
+  "length-solar-radius": {
+   "gender": "",
+   "short": [
+    "R☉"
+   ],
+   "forms": {
+    "one|": "Päikese raadiust",
+    "other|": "Päikese raadiust"
+   }
+  },
+  "length-yard": {
+   "gender": "",
+   "short": [
+    "yd"
+   ],
+   "forms": {
+    "one|": "jard",
+    "other|": "jardi"
+   }
+  },
+  "light-candela": {
+   "gender": "",
+   "short": [
+    "cd"
+   ],
+   "forms": {
+    "one|": "kandela",
+    "other|": "kandelat"
+   }
+  },
+  "light-lumen": {
+   "gender": "",
+   "short": [
+    "lm"
+   ],
+   "forms": {
+    "one|": "luumen",
+    "other|": "luumenit"
+   }
+  },
+  "light-lux": {
+   "gender": "",
+   "short": [
+    "lx"
+   ],
+   "forms": {
+    "one|": "luks",
+    "other|": "luksi"
+   }
+  },
+  "light-solar-luminosity": {
+   "gender": "",
+   "short": [
+    "L☉"
+   ],
+   "forms": {
+    "one|": "Päikese heledus",
+    "other|": "Päikese heledust"
+   }
+  },
+  "magnetic-tesla": {
+   "gender": "",
+   "short": [
+    "T"
+   ],
+   "forms": {
+    "one|": "tesla",
+    "other|": "teslat"
+   }
+  },
+  "magnetic-weber": {
+   "gender": "",
+   "short": [
+    "Wb"
+   ],
+   "forms": {
+    "one|": "veeber",
+    "other|": "veebrit"
+   }
+  },
+  "mass-carat": {
+   "gender": "",
+   "short": [
+    "CD",
+    "ct"
+   ],
+   "forms": {
+    "one|": "karaat",
+    "other|": "karaati"
+   }
+  },
+  "mass-dalton": {
+   "gender": "",
+   "short": [
+    "Da"
+   ],
+   "forms": {
+    "one|": "dalton",
+    "other|": "daltonit"
+   }
+  },
+  "mass-earth-mass": {
+   "gender": "",
+   "short": [
+    "M⊕"
+   ],
+   "forms": {
+    "one|": "Maa massi",
+    "other|": "Maa massi"
+   }
+  },
+  "mass-grain": {
+   "gender": "",
+   "short": [
+    "graan",
+    "graani"
+   ],
+   "forms": {
+    "one|": "graan",
+    "other|": "graani"
+   }
+  },
+  "mass-gram": {
+   "gender": "",
+   "short": [
+    "g"
+   ],
+   "forms": {
+    "one|": "gramm",
+    "other|": "grammi"
+   }
+  },
+  "mass-kilogram": {
+   "gender": "",
+   "short": [
+    "kg"
+   ],
+   "forms": {
+    "one|": "kilogramm",
+    "other|": "kilogrammi"
+   }
+  },
+  "mass-microgram": {
+   "gender": "",
+   "short": [
+    "μg"
+   ],
+   "forms": {
+    "one|": "mikrogramm",
+    "other|": "mikrogrammi"
+   }
+  },
+  "mass-milligram": {
+   "gender": "",
+   "short": [
+    "mg"
+   ],
+   "forms": {
+    "one|": "milligramm",
+    "other|": "milligrammi"
+   }
+  },
+  "mass-ounce": {
+   "gender": "",
+   "short": [
+    "oz"
+   ],
+   "forms": {
+    "one|": "unts",
+    "other|": "untsi"
+   }
+  },
+  "mass-ounce-troy": {
+   "gender": "",
+   "short": [
+    "oz t"
+   ],
+   "forms": {
+    "one|": "troiunts",
+    "other|": "troiuntsi"
+   }
+  },
+  "mass-pound": {
+   "gender": "",
+   "short": [
+    "lb"
+   ],
+   "forms": {
+    "one|": "nael",
+    "other|": "naela"
+   }
+  },
+  "mass-solar-mass": {
+   "gender": "",
+   "short": [
+    "M☉"
+   ],
+   "forms": {
+    "one|": "Päikese massi",
+    "other|": "Päikese massi"
+   }
+  },
+  "mass-stone": {
+   "gender": "",
+   "short": [
+    "st"
+   ],
+   "forms": {
+    "one|": "kivi",
+    "other|": "kivi"
+   }
+  },
+  "mass-ton": {
+   "gender": "",
+   "short": [
+    "tn",
+    "lüh t"
+   ],
+   "forms": {
+    "one|": "lühike tonn",
+    "other|": "lühikest tonni"
+   }
+  },
+  "mass-tonne": {
+   "gender": "",
+   "short": [
+    "t"
+   ],
+   "forms": {
+    "one|": "tonn",
+    "other|": "tonni"
+   }
+  },
+  "power-gigawatt": {
+   "gender": "",
+   "short": [
+    "GW"
+   ],
+   "forms": {
+    "one|": "gigavatt",
+    "other|": "gigavatti"
+   }
+  },
+  "power-horsepower": {
+   "gender": "",
+   "short": [
+    "hp",
+    "hj"
+   ],
+   "forms": {
+    "one|": "hobujõud",
+    "other|": "hobujõudu"
+   }
+  },
+  "power-kilowatt": {
+   "gender": "",
+   "short": [
+    "kW"
+   ],
+   "forms": {
+    "one|": "kilovatt",
+    "other|": "kilovatti"
+   }
+  },
+  "power-megawatt": {
+   "gender": "",
+   "short": [
+    "MW"
+   ],
+   "forms": {
+    "one|": "megavatt",
+    "other|": "megavatti"
+   }
+  },
+  "power-milliwatt": {
+   "gender": "",
+   "short": [
+    "mW"
+   ],
+   "forms": {
+    "one|": "millivatt",
+    "other|": "millivatti"
+   }
+  },
+  "power-watt": {
+   "gender": "",
+   "short": [
+    "W"
+   ],
+   "forms": {
+    "one|": "vatt",
+    "other|": "vatti"
+   }
+  },
+  "pressure-atmosphere": {
+   "gender": "",
+   "short": [
+    "atm"
+   ],
+   "forms": {
+    "one|": "atmosfäär",
+    "other|": "atmosfääri"
+   }
+  },
+  "pressure-bar": {
+   "gender": "",
+   "short": [
+    "baar",
+    "baari"
+   ],
+   "forms": {
+    "one|": "baar",
+    "other|": "baari"
+   }
+  },
+  "pressure-hectopascal": {
+   "gender": "",
+   "short": [
+    "hPa"
+   ],
+   "forms": {
+    "one|": "hektopaskal",
+    "other|": "hektopaskalit"
+   }
+  },
+  "pressure-inch-ofhg": {
+   "gender": "",
+   "short": [
+    "inHg",
+    "in Hg"
+   ],
+   "forms": {
+    "one|": "toll elavhõbedasammast",
+    "other|": "tolli elavhõbedasammast"
+   }
+  },
+  "pressure-kilopascal": {
+   "gender": "",
+   "short": [
+    "kPa"
+   ],
+   "forms": {
+    "one|": "kilopaskal",
+    "other|": "kilopaskalit"
+   }
+  },
+  "pressure-megapascal": {
+   "gender": "",
+   "short": [
+    "MPa"
+   ],
+   "forms": {
+    "one|": "megapaskal",
+    "other|": "megapaskalit"
+   }
+  },
+  "pressure-millibar": {
+   "gender": "",
+   "short": [
+    "mbar"
+   ],
+   "forms": {
+    "one|": "millibaar",
+    "other|": "millibaari"
+   }
+  },
+  "pressure-millimeter-ofhg": {
+   "gender": "",
+   "short": [
+    "mm Hg"
+   ],
+   "forms": {
+    "one|": "millimeeter elavhõbedasammast",
+    "other|": "millimeetrit elavhõbedasammast"
+   }
+  },
+  "pressure-ofhg": {
+   "gender": "",
+   "short": [
+    "Hg"
+   ],
+   "forms": {
+    "one|": "elavhõbedasammast",
+    "other|": "elavhõbedasammast"
+   }
+  },
+  "pressure-pascal": {
+   "gender": "",
+   "short": [
+    "Pa"
+   ],
+   "forms": {
+    "one|": "paskal",
+    "other|": "paskalit"
+   }
+  },
+  "pressure-pound-force-per-square-inch": {
+   "gender": "",
+   "short": [
+    "psi"
+   ],
+   "forms": {
+    "one|": "nael ruuttolli kohta",
+    "other|": "naela ruuttolli kohta"
+   }
+  },
+  "speed-kilometer-per-hour": {
+   "gender": "",
+   "short": [
+    "km/h"
+   ],
+   "forms": {
+    "one|": "kilomeeter tunnis",
+    "other|": "kilomeetrit tunnis"
+   }
+  },
+  "speed-knot": {
+   "gender": "",
+   "short": [
+    "kn"
+   ],
+   "forms": {
+    "one|": "sõlm",
+    "other|": "sõlme"
+   }
+  },
+  "speed-light-speed": {
+   "gender": "",
+   "short": [
+    "valgus",
+    "valgust"
+   ],
+   "forms": {
+    "one|": "valgus",
+    "other|": "valgust"
+   }
+  },
+  "speed-meter-per-second": {
+   "gender": "",
+   "short": [
+    "m/s"
+   ],
+   "forms": {
+    "one|": "meeter sekundis",
+    "other|": "meetrit sekundis"
+   }
+  },
+  "speed-mile-per-hour": {
+   "gender": "",
+   "short": [
+    "mi/h"
+   ],
+   "forms": {
+    "one|": "miil tunnis",
+    "other|": "miili tunnis"
+   }
+  },
+  "temperature-celsius": {
+   "gender": "",
+   "short": [
+    "°C"
+   ],
+   "forms": {
+    "one|": "Celsiuse kraad",
+    "other|": "Celsiuse kraadi"
+   }
+  },
+  "temperature-fahrenheit": {
+   "gender": "",
+   "short": [
+    "°F"
+   ],
+   "forms": {
+    "one|": "Fahrenheiti kraad",
+    "other|": "Fahrenheiti kraadi"
+   }
+  },
+  "temperature-generic": {
+   "gender": "",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "one|": "kraad",
+    "other|": "kraadi"
+   }
+  },
+  "temperature-kelvin": {
+   "gender": "",
+   "short": [
+    "K"
+   ],
+   "forms": {
+    "one|": "kelvin",
+    "other|": "kelvinit"
+   }
+  },
+  "torque-newton-meter": {
+   "gender": "",
+   "short": [
+    "N⋅m",
+    "Nm"
+   ],
+   "forms": {
+    "one|": "njuutonmeeter",
+    "other|": "njuutonmeetrit"
+   }
+  },
+  "torque-pound-force-foot": {
+   "gender": "",
+   "short": [
+    "lbf⋅ft"
+   ],
+   "forms": {
+    "one|": "naeljalg",
+    "other|": "naeljalga"
+   }
+  },
+  "volume-acre-foot": {
+   "gender": "",
+   "short": [
+    "ac ft"
+   ],
+   "forms": {
+    "one|": "aakerjalg",
+    "other|": "aakerjalga"
+   }
+  },
+  "volume-barrel": {
+   "gender": "",
+   "short": [
+    "bbl"
+   ],
+   "forms": {
+    "one|": "barrel",
+    "other|": "barrelit"
+   }
+  },
+  "volume-bushel": {
+   "gender": "",
+   "short": [
+    "bu"
+   ],
+   "forms": {
+    "one|": "buššel",
+    "other|": "buššelit"
+   }
+  },
+  "volume-centiliter": {
+   "gender": "",
+   "short": [
+    "cL",
+    "cl"
+   ],
+   "forms": {
+    "one|": "sentiliiter",
+    "other|": "sentiliitrit"
+   }
+  },
+  "volume-cubic-centimeter": {
+   "gender": "",
+   "short": [
+    "cm³"
+   ],
+   "forms": {
+    "one|": "kuupsentimeeter",
+    "other|": "kuupsentimeetrit"
+   }
+  },
+  "volume-cubic-foot": {
+   "gender": "",
+   "short": [
+    "ft³"
+   ],
+   "forms": {
+    "one|": "kuupjalg",
+    "other|": "kuupjalga"
+   }
+  },
+  "volume-cubic-inch": {
+   "gender": "",
+   "short": [
+    "in³"
+   ],
+   "forms": {
+    "one|": "kuuptoll",
+    "other|": "kuuptolli"
+   }
+  },
+  "volume-cubic-kilometer": {
+   "gender": "",
+   "short": [
+    "km³"
+   ],
+   "forms": {
+    "one|": "kuupkilomeeter",
+    "other|": "kuupkilomeetrit"
+   }
+  },
+  "volume-cubic-meter": {
+   "gender": "",
+   "short": [
+    "m³"
+   ],
+   "forms": {
+    "one|": "kuupmeeter",
+    "other|": "kuupmeetrit"
+   }
+  },
+  "volume-cubic-mile": {
+   "gender": "",
+   "short": [
+    "mi³"
+   ],
+   "forms": {
+    "one|": "kuupmiil",
+    "other|": "kuupmiili"
+   }
+  },
+  "volume-cubic-yard": {
+   "gender": "",
+   "short": [
+    "yd³"
+   ],
+   "forms": {
+    "one|": "kuupjard",
+    "other|": "kuupjardi"
+   }
+  },
+  "volume-cup": {
+   "gender": "",
+   "short": [
+    "c"
+   ],
+   "forms": {
+    "one|": "tass",
+    "other|": "tassi"
+   }
+  },
+  "volume-cup-metric": {
+   "gender": "",
+   "short": [
+    "mc"
+   ],
+   "forms": {
+    "one|": "meetriline tass",
+    "other|": "meetrilist tassi"
+   }
+  },
+  "volume-deciliter": {
+   "gender": "",
+   "short": [
+    "dL",
+    "dl"
+   ],
+   "forms": {
+    "one|": "detsiliiter",
+    "other|": "detsiliitrit"
+   }
+  },
+  "volume-dessert-spoon": {
+   "gender": "",
+   "short": [
+    "dstspn"
+   ],
+   "forms": {
+    "one|": "dessertlusikas",
+    "other|": "dessertlusikat"
+   }
+  },
+  "volume-dessert-spoon-imperial": {
+   "gender": "",
+   "short": [
+    "dstspn Imp",
+    "ingl dl"
+   ],
+   "forms": {
+    "one|": "inglise dessertlusikas",
+    "other|": "inglise dessertlusikat"
+   }
+  },
+  "volume-dram": {
+   "gender": "",
+   "short": [
+    "drahm vedelikku",
+    "drahmi vedelikku"
+   ],
+   "forms": {
+    "one|": "drahm",
+    "other|": "drahmi"
+   }
+  },
+  "volume-drop": {
+   "gender": "",
+   "short": [
+    "tilk",
+    "tilka"
+   ],
+   "forms": {
+    "one|": "tilk",
+    "other|": "tilka"
+   }
+  },
+  "volume-fluid-ounce": {
+   "gender": "",
+   "short": [
+    "fl oz US",
+    "fl oz"
+   ],
+   "forms": {
+    "one|": "vedelikuunts",
+    "other|": "vedelikuuntsi"
+   }
+  },
+  "volume-fluid-ounce-imperial": {
+   "gender": "",
+   "short": [
+    "fl oz Imp."
+   ],
+   "forms": {
+    "one|": "inglise vedelikuuntsi",
+    "other|": "inglise vedelikuuntsi"
+   }
+  },
+  "volume-fluid-ounce-metric": {
+   "gender": "",
+   "short": [
+    "fl oz m.",
+    "fl oz m"
+   ],
+   "forms": {
+    "one|": "vedelikuunts m",
+    "other|": "vedelikuuntsi m"
+   }
+  },
+  "volume-gallon": {
+   "gender": "",
+   "short": [
+    "gal US",
+    "gal"
+   ],
+   "forms": {
+    "one|": "gallon",
+    "other|": "gallonit"
+   }
+  },
+  "volume-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "gal Imp."
+   ],
+   "forms": {
+    "one|": "inglise gallon",
+    "other|": "inglise gallonit"
+   }
+  },
+  "volume-hectoliter": {
+   "gender": "",
+   "short": [
+    "hL",
+    "hl"
+   ],
+   "forms": {
+    "one|": "hektoliiter",
+    "other|": "hektoliitrit"
+   }
+  },
+  "volume-jigger": {
+   "gender": "",
+   "short": [
+    "pits",
+    "pitsi"
+   ],
+   "forms": {
+    "one|": "pits",
+    "other|": "pitsi"
+   }
+  },
+  "volume-liter": {
+   "gender": "",
+   "short": [
+    "l"
+   ],
+   "forms": {
+    "one|": "liiter",
+    "other|": "liitrit"
+   }
+  },
+  "volume-megaliter": {
+   "gender": "",
+   "short": [
+    "ML",
+    "Ml"
+   ],
+   "forms": {
+    "one|": "megaliiter",
+    "other|": "megaliitrit"
+   }
+  },
+  "volume-milliliter": {
+   "gender": "",
+   "short": [
+    "mL",
+    "ml"
+   ],
+   "forms": {
+    "one|": "milliliiter",
+    "other|": "milliliitrit"
+   }
+  },
+  "volume-pinch": {
+   "gender": "",
+   "short": [
+    "näputäis",
+    "näputäit"
+   ],
+   "forms": {
+    "one|": "näputäis",
+    "other|": "näputäit"
+   }
+  },
+  "volume-pint": {
+   "gender": "",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "one|": "pint",
+    "other|": "pinti"
+   }
+  },
+  "volume-pint-metric": {
+   "gender": "",
+   "short": [
+    "mpt"
+   ],
+   "forms": {
+    "one|": "meetriline pint",
+    "other|": "meetrilist pinti"
+   }
+  },
+  "volume-quart": {
+   "gender": "",
+   "short": [
+    "qt"
+   ],
+   "forms": {
+    "one|": "kvart",
+    "other|": "kvarti"
+   }
+  },
+  "volume-quart-imperial": {
+   "gender": "",
+   "short": [
+    "ingl kvart",
+    "ingl kvarti"
+   ],
+   "forms": {
+    "one|": "inglise kvart",
+    "other|": "inglise kvarti"
+   }
+  },
+  "volume-tablespoon": {
+   "gender": "",
+   "short": [
+    "tbsp",
+    "spl"
+   ],
+   "forms": {
+    "one|": "supilusikas",
+    "other|": "supilusikat"
+   }
+  },
+  "volume-teaspoon": {
+   "gender": "",
+   "short": [
+    "tsp",
+    "tl"
+   ],
+   "forms": {
+    "one|": "teelusikas",
+    "other|": "teelusikat"
+   }
+  }
+ },
+ "scales": {
+  "tuh": 1000,
+  "mln": 1000000,
+  "mld": 1000000000,
+  "trln": 1000000000000
+ },
+ "decimal": ",",
+ "months": [
+  "jaanuar",
+  "veebruar",
+  "märts",
+  "aprill",
+  "mai",
+  "juuni",
+  "juuli",
+  "august",
+  "september",
+  "oktoober",
+  "november",
+  "detsember"
+ ],
+ "date": "d. MMMM y"
+}

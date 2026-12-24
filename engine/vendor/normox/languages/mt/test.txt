@@ -1,0 +1,106 @@
+# count
+Fil-klassi hemm {24|erbgħa u għoxrin} tifel.
+Xtrajt {3|tliet} kotba u {2|żewġ} pitazzi.
+In-nanna għandha {8|tmien} neputijiet.
+Għandna {4|erbat|erba'} itfal żgħar.
+Id-dar għandha {1|} kamra {|waħda} vojta.
+Ġew {11|ħdax-il} mistieden biss.
+Fir-raħal joqogħdu {3,000|tlitt elef|tlett elef|tliet elef} ruħ.
+Kien hemm {100|mitt} persuna fis-sala.
+Kien hemm {250|mitejn u ħamsin} persuna fil-pjazza.
+Bgħatna {1,200|elf u mitejn} ittra.
+Il-ktieb għandu {318|tliet mija u tmintax-il} paġna.
+Il-filmat ġab {1,000,000|miljun} ħarsa.
+Tal-logħba kienu {15-il|ħmistax-il} plejer.
+Għandi {17|sbatax-il} sena.
+Minn {30|tletin} pazjent fiequ {28|tmienja u għoxrin}.
+Jien għandi {2|tnejn}, inti għandek {5|ħamsa}.
+Il-medja hi {3.5|tlieta punt ħamsa} għal kull dar.
+Il-gwerra damet {6|sitt} snin.
+
+# range
+Il-pakkett jasal fi {3-4|tlieta sa erbat|tlieta sa erba'} ijiem.
+Kull grupp ikollu {10-15|għaxra sa ħmistax-il} persuna.
+Sliema rebħu {2-1|tnejn wieħed} kontra l-Birkirkara.
+Il-logħba spiċċat {0-0|żero żero}.
+It-temperatura tkun bejn {18 u 22 grad|tmintax u tnejn u għoxrin grad}.
+Kien sindku fil-perjodu {2015-2020|elfejn u ħmistax sal-elfejn u għoxrin}.
+Il-prezzijiet jogħlew {5-7%|ħamsa sa sebgħa fil-mija}.
+
+# year
+Il-binja nbniet {fl-1954|fl-elf disa' mija u erbgħa u ħamsin}.
+Malta daħlet fl-Unjoni {fl-2004|fl-elfejn u erbgħa}.
+L-Assedju l-Kbir kien {fl-1565|fl-elf ħames mija u ħamsa u sittin}.
+Il-liġi {tal-2018|tal-elfejn u tmintax} għadha fis-seħħ.
+Il-mużika tas-snin {80|tmenin} għadha tinstema'.
+It-tempju nbena fis-sena {3000 QK|tlitt elef Qabel Kristu}.
+
+# date
+Il-festa tkun {fil-15 ta' Awwissu|fil-ħmistax ta' Awwissu}.
+Il-ktieb ħareġ {fl-1 ta' Mejju|fl-ewwel ta' Mejju}.
+Niltaqgħu {fis-6 ta' Jannar|fis-sitta ta' Jannar}.
+Il-kuntratt ġie ffirmat {fit-08/06/2024|fit-tmienja ta' Ġunju elfejn u erbgħa u għoxrin}.
+Tibda {nhar il-21 t'April|nhar il-wieħed u għoxrin ta' April}.
+Il-fiera hija miftuħa {mit-12 sal-14 ta' Marzu|mit-tnax sal-erbatax ta' Marzu}.
+Data: {24.12.2023|erbgħa u għoxrin ta' Diċembru elfejn u tlieta u għoxrin}.
+Il-Ġimgħa {13 ta' Ottubru|tlettax ta' Ottubru} l-uffiċċju magħluq.
+Ħadna r-ritratt {f'Lulju 1999|f'Lulju elf disa' mija u disgħa u disgħin}.
+
+# ordinal
+Din hija {l-5 darba|l-ħames darba} li ċempilt.
+Ġiet {it-3 edizzjoni|it-tielet edizzjoni} tal-festival.
+Spiċċa fit-tiġrija {t-2ni|t-tieni}.
+Papa Ġwanni Pawlu {II|t-Tieni} żar Malta.
+Il-knisja nbniet fis-seklu {XVII|sbatax}.
+Iċċelebraw {l-50 anniversarju|il-ħamsin anniversarju} tagħhom.
+
+# time
+Il-quddiesa tibda {fis-6|fis-sitta}.
+Il-laqgħa hija {fid-9:30|fid-disgħa u nofs}.
+Il-vapur jitlaq {fl-10:15|fl-għaxra u kwart}.
+Ħa nqum {fis-7.45am|fis-sebgħa u ħamsa u erbgħin ta' filgħodu}.
+Narak {fis-2|fis-sagħtejn}.
+Il-ħanut jagħlaq {fis-1:00pm|fis-siegħa ta' wara nofsinhar}.
+Il-ġnien jiftaħ {mit-8am sas-6pm|mit-tmienja ta' filgħodu sas-sitta ta' filgħaxija}.
+Miftuħ kuljum {9:00 - 17:00|mid-disgħa sal-ħamsa ta' wara nofsinhar}.
+Il-kunċert jibda {fit-8pm|fit-tmienja ta' filgħaxija}.
+
+# unit
+It-triq twila {12 km|tnax-il kilometru}.
+Il-karozza kienet għaddejja {b'80 km/h|bi tmenin kilometru fis-siegħa}.
+Il-flat fih {120 m2|mija u għoxrin metru kwadru}.
+Barra għamel {35°C|ħamsa u tletin grad Celsius}.
+Bil-lejl niżel għal {-2°C|minus żewġ gradi Celsius}.
+Ixtri {2kg|żewġ kilogrammi} patata u {500g|ħames mitt gramm} zokkor.
+Żid {250ml|mitejn u ħamsin millilitru} ħalib.
+Il-mejda hija {60x65 cm|sittin b'ħamsa u sittin ċentimetru}.
+Iż-żieda kienet ta' {4%|erbgħa fil-mija}.
+Il-mowbajl għandu {128GB|mija u tmienja u għoxrin gigabyte}.
+It-tifel twil {1m65|metru wieħed u ħamsa u sittin}.
+Kilt {1/2 kg|nofs kilogramm} frawli.
+
+# money
+Il-ħobża tiswa {€1.50|ewro u ħamsin ċenteżmu}.
+Il-biljett jiswa {€12|tnax-il ewro}.
+Il-kera hija {€850/xahar|tmien mija u ħamsin ewro fix-xahar}.
+Il-proġett jiswa {€2.5 miljun|żewġ miljuni u nofs ewro|żewġ miljun u nofs ewro}.
+Id-dar inbiegħet {€385,000|tliet mija u ħamsa u tmenin elf ewro}.
+Il-ktieb jiswa {$25|ħamsa u għoxrin dollaru}.
+Fadalli biss {50c|ħamsin ċenteżmu}.
+Għandu paga ta' {25k|ħamsa u għoxrin elf}.
+
+# other
+Ċempel {7912 3456|sebgħa disgħa wieħed tnejn, tlieta erbgħa ħamsa sitta}.
+Uffiċċju: {+356 2123 4567|plus tlieta ħamsa sitta, tnejn wieħed tnejn tlieta, erbgħa ħamsa sitta sebgħa}.
+F'każ ta' nar ċempel {112|wieħed wieħed tnejn}.
+Il-kodiċi hu {482913|erbgħa tmienja tnejn, disgħa wieħed tlieta}.
+Noqgħod fi Triq il-Kbira {nru. 25|numru ħamsa u għoxrin}.
+Skont {l-Art. 14|l-Artikolu erbatax} tal-liġi, il-multa togħla.
+Aqra {Lq 15:11|Luqa ħmistax, ħdax}.
+Kważi {3/4|tliet kwarti} tal-poplu qabel.
+{3 + 4 = 7|Tlieta plus erbgħa ugwali għal sebgħa}.
+Niżżel il-verżjoni {2.0.1|tnejn punt żero punt wieħed}.
+Ħadet il-vaċċin {tal-COVID-19|tal-COVID dsatax}.
+{Dr.|Dottor} Borg jarak għada.
+Ġib il-ħobż, il-ġobon, {eċċ.|eċċetera.}
+Hu qal "see you at {5pm|five PM} tomorrow" u telaq.

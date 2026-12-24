@@ -1,0 +1,2997 @@
+{
+ "numbers": {
+  "%spellout-numbering-year": {
+   "int": [
+    [0, 1, "=%spellout-numbering="]
+   ],
+   "dec": "=0.0="
+  },
+  "%%spellout-prefix": {
+   "int": [
+    [1, 1, "ஒன்ற"],
+    [2, 1, "இரண்ட"],
+    [3, 1, "மூன்ற"],
+    [4, 1, "நான்க"],
+    [5, 1, "ஐந்த"],
+    [6, 1, "ஆற"],
+    [7, 1, "ஏழ"],
+    [8, 1, "எட்ட"],
+    [9, 1, "ஒன்பத"],
+    [10, 10, "பத்த"],
+    [11, 10, "பதினொன்ற"],
+    [12, 10, "பன்னிரண்ட"],
+    [13, 10, "பதின்மூன்ற"],
+    [14, 10, "பதினான்க"],
+    [15, 10, "பதினைந்த"],
+    [16, 10, "பதினாற"],
+    [17, 10, "பதினேழ"],
+    [18, 10, "பதினெட்ட"],
+    [19, 10, "பத்தொன்பத"],
+    [20, 10, "இருப[த்து >%%spellout-prefix>|த]"],
+    [30, 10, "முப்ப[த்து >%%spellout-prefix>|த]"],
+    [40, 10, "நாற்ப[த்து >%%spellout-prefix>|த]"],
+    [50, 10, "ஐம்ப[த்து >%%spellout-prefix>|த]"],
+    [60, 10, "அறுப[த்து >%%spellout-prefix>|த]"],
+    [70, 10, "எழுப[த்து >%%spellout-prefix>|த]"],
+    [80, 10, "எண்ப[த்து >%%spellout-prefix>|த]"],
+    [90, 10, "தொண்ணூ[ற்று >%%spellout-prefix>|ற]"]
+   ]
+  },
+  "%spellout-numbering": {
+   "int": [
+    [0, 1, "பூஜ்யம்"],
+    [1, 1, "ஒன்று"],
+    [2, 1, "இரண்டு"],
+    [3, 1, "மூன்று"],
+    [4, 1, "நான்கு"],
+    [5, 1, "ஐந்து"],
+    [6, 1, "ஆறு"],
+    [7, 1, "ஏழு"],
+    [8, 1, "எட்டு"],
+    [9, 1, "ஒன்பது"],
+    [10, 10, "பத்து"],
+    [11, 10, "பதினொன்று"],
+    [12, 10, "பன்னிரண்டு"],
+    [13, 10, "பதின்மூன்று"],
+    [14, 10, "பதினான்கு"],
+    [15, 10, "பதினைந்து"],
+    [16, 10, "பதினாறு"],
+    [17, 10, "பதினேழு"],
+    [18, 10, "பதினெட்டு"],
+    [19, 10, "பத்தொன்பது"],
+    [20, 10, "இருபத[்து >>|ு]"],
+    [30, 10, "முப்பத[்து >>|ு]"],
+    [40, 10, "நாற்பத[்து >>|ு]"],
+    [50, 10, "ஐம்பத[்து >>|ு]"],
+    [60, 10, "அறுபத[்து >>|ு]"],
+    [70, 10, "எழுபத[்து >>|ு]"],
+    [80, 10, "எண்பத[்து >>|ு]"],
+    [90, 10, "தொண்ணூற[்று >>|ு]"],
+    [100, 100, "நூற[்று >>|ு]"],
+    [200, 100, "இருநூற[்று >>|ு]"],
+    [300, 100, "முந்நூற[்று >>|ு]"],
+    [400, 100, "நானூற[்று >>|ு]"],
+    [500, 100, "ஐநூற[்று >>|ு]"],
+    [600, 100, "அறுநூற[்று >>|ு]"],
+    [700, 100, "எழுநூற[்று >>|ு]"],
+    [800, 100, "எண்நூற[்று >>|ு]"],
+    [900, 100, "தொள்ளாயிர[த்து >>|ம்]"],
+    [1000, 1000, "ஆயிர[த்து >>|ம்]"],
+    [2000, 1000, "<%%spellout-prefix<ாயிர[த்து >>|ம்]"],
+    [100000, 100000, "ஒரு லட்ச[த்து >>|ம்]"],
+    [200000, 100000, "<< லட்ச[த்து >>|ம்]"],
+    [10000000, 10000000, "ஒரு கோடி[யே >>]"],
+    [20000000, 10000000, "<< கோடி[யே >>]"],
+    [1000000000, 1000000000, "ஒரு அரபம்[ >>]"],
+    [2000000000, 1000000000, "<< அரபம்[ >>]"],
+    [100000000000, 100000000000, "ஒரு கரபம்[ >>]"],
+    [200000000000, 100000000000, "<< கரபம்[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##,##0="]
+   ],
+   "dec": "<< புள்ளி >>"
+  },
+  "%%spellout-cardinal-tens-compound": {
+   "int": [
+    [1, 1, "ொரு"],
+    [2, 1, "ு =%spellout-cardinal="]
+   ]
+  },
+  "%%spellout-cardinal-hundreds-compound": {
+   "int": [
+    [1, 1, "ியொரு"],
+    [2, 1, "ு =%spellout-cardinal="]
+   ]
+  },
+  "%%spellout-cardinal-crore-compound": {
+   "int": [
+    [1, 1, "ஒரு"],
+    [2, 1, "=%spellout-cardinal="]
+   ]
+  },
+  "%spellout-cardinal": {
+   "int": [
+    [0, 1, "பூஜ்யம்"],
+    [1, 1, "ஒரு"],
+    [2, 1, "இரண்டு"],
+    [3, 1, "மூன்று"],
+    [4, 1, "நான்கு"],
+    [5, 1, "ஐந்து"],
+    [6, 1, "ஆறு"],
+    [7, 1, "ஏழு"],
+    [8, 1, "எட்டு"],
+    [9, 1, "ஒன்பது"],
+    [10, 10, "பத்து"],
+    [11, 10, "பதினொரு"],
+    [12, 10, "பன்னிரண்டு"],
+    [13, 10, "பதின்மூன்று"],
+    [14, 10, "பதினான்கு"],
+    [15, 10, "பதினைந்து"],
+    [16, 10, "பதினாறு"],
+    [17, 10, "பதினேழு"],
+    [18, 10, "பதினெட்டு"],
+    [19, 10, "பத்தொன்பது"],
+    [20, 10, "இருபத[்த>%%spellout-cardinal-tens-compound>|ு]"],
+    [30, 10, "முப்பத[்த>%%spellout-cardinal-tens-compound>|ு]"],
+    [40, 10, "நாற்பத[்த>%%spellout-cardinal-tens-compound>|ு]"],
+    [50, 10, "ஐம்பத[்த>%%spellout-cardinal-tens-compound>|ு]"],
+    [60, 10, "அறுபத[்த>%%spellout-cardinal-tens-compound>|ு]"],
+    [70, 10, "எழுபத[்த>%%spellout-cardinal-tens-compound>|ு]"],
+    [80, 10, "எண்பத[்த>%%spellout-cardinal-tens-compound>|ு]"],
+    [90, 10, "தொண்ணூற[்ற>%%spellout-cardinal-tens-compound>|ு]"],
+    [100, 100, "நூற[்ற>%%spellout-cardinal-hundreds-compound>|ு]"],
+    [200, 100, "இருநூற[்ற>%%spellout-cardinal-hundreds-compound>|ு]"],
+    [300, 100, "முந்நூற[்ற>%%spellout-cardinal-hundreds-compound>|ு]"],
+    [400, 100, "நானூற[்ற>%%spellout-cardinal-hundreds-compound>|ு]"],
+    [500, 100, "ஐநூற[்ற>%%spellout-cardinal-hundreds-compound>|ு]"],
+    [600, 100, "அறுநூற[்ற>%%spellout-cardinal-hundreds-compound>|ு]"],
+    [700, 100, "எழுநூற[்ற>%%spellout-cardinal-hundreds-compound>|ு]"],
+    [800, 100, "எண்நூற[்ற>%%spellout-cardinal-hundreds-compound>|ு]"],
+    [900, 100, "தொள்ளாயிர[த்த>%%spellout-cardinal-tens-compound>|ம்]"],
+    [1000, 1000, "ஆயிர[த்த>%%spellout-cardinal-tens-compound>|ம்]"],
+    [2000, 1000, "<%%spellout-prefix<ாயிர[த்த>%%spellout-cardinal-tens-compound>|ம்]"],
+    [100000, 100000, "ஒரு லட்ச[த்த>%%spellout-cardinal-tens-compound>|ம்]"],
+    [200000, 100000, "<< லட்ச[த்த>%%spellout-cardinal-tens-compound>|ம்]"],
+    [10000000, 10000000, "ஒரு கோடி[யே >%%spellout-cardinal-crore-compound>]"],
+    [20000000, 10000000, "<< கோடி[யே >%%spellout-cardinal-crore-compound>]"],
+    [1000000000, 1000000000, "ஒரு அரபம்[ >%%spellout-cardinal-crore-compound>]"],
+    [2000000000, 1000000000, "<< அரபம்[ >%%spellout-cardinal-crore-compound>]"],
+    [100000000000, 100000000000, "ஒரு கரபம்[ >%%spellout-cardinal-crore-compound>]"],
+    [200000000000, 100000000000, "<< கரபம்[ >%%spellout-cardinal-crore-compound>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##,##0="]
+   ],
+   "dec": "<< புள்ளி >>"
+  },
+  "%%spellout-ordinal-compound": {
+   "int": [
+    [1, 1, "ஒன்றாவது"],
+    [2, 1, "=%spellout-ordinal="]
+   ]
+  },
+  "%spellout-ordinal": {
+   "int": [
+    [0, 1, "பூஜ்யம்"],
+    [1, 1, "முதலாவது"],
+    [2, 1, "இரண்டாவது"],
+    [3, 1, "மூன்றாவது"],
+    [4, 1, "நான்காவது"],
+    [5, 1, "ஐந்தாவது"],
+    [6, 1, "ஆறாவது"],
+    [7, 1, "ஏழாவது"],
+    [8, 1, "எட்டாவது"],
+    [9, 1, "ஒன்பதாவது"],
+    [10, 10, "பத்தாவது"],
+    [11, 10, "பதினொன்றாவது"],
+    [12, 10, "பன்னிரண்டாவது"],
+    [13, 10, "பதின்மூன்றாவது"],
+    [14, 10, "பதினான்காவது"],
+    [15, 10, "பதினைந்தாவது"],
+    [16, 10, "பதினாறாவது"],
+    [17, 10, "பதினேழாவது"],
+    [18, 10, "பதினெட்டாவது"],
+    [19, 10, "பத்தொன்பதாவது"],
+    [20, 10, "இருபத[்து >%%spellout-ordinal-compound>|ாவது]"],
+    [30, 10, "முப்பத[்து >%%spellout-ordinal-compound>|ாவது]"],
+    [40, 10, "நாற்பத[்து >%%spellout-ordinal-compound>|ாவது]"],
+    [50, 10, "ஐம்பத[்து >%%spellout-ordinal-compound>|ாவது]"],
+    [60, 10, "அறுபத[்து >%%spellout-ordinal-compound>|ாவது]"],
+    [70, 10, "எழுபத[்து >%%spellout-ordinal-compound>|ாவது]"],
+    [80, 10, "எண்பத[்து >%%spellout-ordinal-compound>|ாவது]"],
+    [90, 10, "தொண்ணூற[்று >%%spellout-ordinal-compound>|ாவது]"],
+    [100, 100, "நூற[்று >%%spellout-ordinal-compound>|ாவது]"],
+    [200, 100, "இருநூற[்று >%%spellout-ordinal-compound>|ாவது]"],
+    [300, 100, "முந்நூற[்று >%%spellout-ordinal-compound>|ாவது]"],
+    [400, 100, "நானூற[்று >%%spellout-ordinal-compound>|ாவது]"],
+    [500, 100, "ஐநூற[்று >%%spellout-ordinal-compound>|ாவது]"],
+    [600, 100, "அறுநூற[்று >%%spellout-ordinal-compound>|ாவது]"],
+    [700, 100, "எழுநூற[்று >%%spellout-ordinal-compound>|ாவது]"],
+    [800, 100, "எண்நூற[்று >%%spellout-ordinal-compound>|ாவது]"],
+    [900, 100, "தொள்ளாயிரத்த[ு >%%spellout-ordinal-compound>|ாவது]"],
+    [1000, 1000, "ஆயிரத்த[ு >%%spellout-ordinal-compound>|ாவது]"],
+    [2000, 1000, "<%%spellout-prefix<ாயிரத்த[ு >%%spellout-ordinal-compound>|ாவது]"],
+    [100000, 100000, "ஒரு லட்சத்த[ு >%%spellout-ordinal-compound>|ாவது]"],
+    [200000, 100000, "<%spellout-cardinal< லட்சத்த[ு >%%spellout-ordinal-compound>|ாவது]"],
+    [10000000, 10000000, "ஒரு கோடி[யே >%%spellout-ordinal-compound>|யாவது]"],
+    [20000000, 10000000, "<%spellout-cardinal< கோடி[யே >%%spellout-ordinal-compound>|யாவது]"],
+    [1000000000, 1000000000, "ஒரு அரபத்த[ு >>|ாவது]"],
+    [2000000000, 1000000000, "<%spellout-cardinal< அரபத்த[ு >>|ாவது]"],
+    [100000000000, 100000000000, "ஒரு கரபத்த[ு >>|ாவது]"],
+    [200000000000, 100000000000, "<%spellout-cardinal< கரபத்த[ு >>|ாவது]"],
+    [1000000000000000000, 1000000000000000000, "=#,##,##0=ாவது"]
+   ],
+   "dec": "=#,##,##0.#="
+  },
+  "%digits-ordinal": {
+   "int": [
+    [0, 1, "=#,##,##0=ஆவது"]
+   ],
+   "dec": "=#,##,##0.###=ஆவது"
+  }
+ },
+ "plurals": {
+  "one": "n = 1"
+ },
+ "units": {
+  "acceleration-g-force": {
+   "gender": "",
+   "short": [
+    "G"
+   ],
+   "forms": {
+    "one|": "ஜி-ஃபோர்ஸ்",
+    "one|ablative": "ஜி-ஃபோர்ஸில்",
+    "one|accusative": "ஜி-ஃபோர்ஸை",
+    "one|dative": "ஜி-ஃபோர்ஸுக்கு",
+    "other|": "ஜி-ஃபோர்ஸ்",
+    "other|ablative": "ஜி-ஃபோர்ஸில்",
+    "other|accusative": "ஜி-ஃபோர்ஸை",
+    "other|dative": "ஜி-ஃபோர்ஸுக்கு"
+   }
+  },
+  "acceleration-meter-per-square-second": {
+   "gender": "",
+   "short": [
+    "m/s²"
+   ],
+   "forms": {
+    "one|": "மீட்டர்/சதுரவிநாடி",
+    "one|ablative": "மீட்டர்/சதுரவிநாடியில்",
+    "one|accusative": "மீட்டர்/சதுரவிநாடியை",
+    "one|dative": "மீட்டர்/சதுரவிநாடிக்கு",
+    "other|": "மீட்டர்கள்/சதுரவிநாடி",
+    "other|ablative": "மீட்டர்கள்/சதுரவிநாடியில்",
+    "other|accusative": "மீட்டர்கள்/சதுரவிநாடியை",
+    "other|dative": "மீட்டர்கள்/சதுரவிநாடிக்கு"
+   }
+  },
+  "angle-arc-minute": {
+   "gender": "",
+   "short": [
+    "′",
+    "ஆர்க்நிமி."
+   ],
+   "forms": {
+    "one|": "ஆர்க் நிமிடம்",
+    "one|ablative": "ஆர்க் நிமிடத்தில்",
+    "one|accusative": "ஆர்க் நிமிடத்தை",
+    "one|dative": "ஆர்க் நிமிடத்திற்கு",
+    "other|": "ஆர்க் நிமிடங்கள்",
+    "other|ablative": "ஆர்க் நிமிடங்களில்",
+    "other|accusative": "ஆர்க் நிமிடங்களை",
+    "other|dative": "ஆர்க் நிமிடங்களுக்கு"
+   }
+  },
+  "angle-arc-second": {
+   "gender": "",
+   "short": [
+    "″",
+    "ஆர்க்விநா."
+   ],
+   "forms": {
+    "one|": "ஆர்க் விநாடி",
+    "one|ablative": "ஆர்க் விநாடியில்",
+    "one|accusative": "ஆர்க் விநாடியை",
+    "one|dative": "ஆர்க் விநாடிக்கு",
+    "other|": "ஆர்க் விநாடிகள்",
+    "other|ablative": "ஆர்க் விநாடிகளில்",
+    "other|accusative": "ஆர்க் விநாடிகளை",
+    "other|dative": "ஆர்க் விநாடிகளுக்கு"
+   }
+  },
+  "angle-degree": {
+   "gender": "",
+   "short": [
+    "டிகிரி"
+   ],
+   "forms": {
+    "one|": "டிகிரி",
+    "one|ablative": "டிகிரியில்",
+    "one|accusative": "டிகிரியை",
+    "one|dative": "டிகிரிக்கு",
+    "other|": "டிகிரீஸ்",
+    "other|ablative": "டிகிரீஸில்",
+    "other|accusative": "டிகிரீஸை",
+    "other|dative": "டிகிரீஸுக்கு"
+   }
+  },
+  "angle-radian": {
+   "gender": "",
+   "short": [
+    "rad"
+   ],
+   "forms": {
+    "one|": "ரேடியன்",
+    "one|ablative": "ரேடியனில்",
+    "one|accusative": "ரேடியனை",
+    "one|dative": "ரேடியனுக்கு",
+    "other|": "ரேடியன்ஸ்",
+    "other|ablative": "ரேடியன்ஸில்",
+    "other|accusative": "ரேடியன்ஸை",
+    "other|dative": "ரேடியன்ஸுக்கு"
+   }
+  },
+  "angle-revolution": {
+   "gender": "",
+   "short": [
+    "rev",
+    "சுழ."
+   ],
+   "forms": {
+    "one|": "சுழற்சி",
+    "one|ablative": "சுழற்சியில்",
+    "one|accusative": "சுழற்சியை",
+    "one|dative": "சுழற்சிக்கு",
+    "other|": "சுழற்சிகள்",
+    "other|ablative": "சுழற்சிகளில்",
+    "other|accusative": "சுழற்சிகளை",
+    "other|dative": "சுழற்சிகளுக்கு"
+   }
+  },
+  "angle-steradian": {
+   "gender": "",
+   "short": [
+    "sr"
+   ],
+   "forms": {
+    "one|": "ஸ்டெரேடியன்",
+    "other|": "ஸ்டெரேடியன்"
+   }
+  },
+  "area-acre": {
+   "gender": "",
+   "short": [
+    "ac",
+    "ஏக்."
+   ],
+   "forms": {
+    "one|": "ஏக்கர்",
+    "other|": "ஏக்கர்"
+   }
+  },
+  "area-dunam": {
+   "gender": "",
+   "short": [
+    "dunam",
+    "ட்யூனம்"
+   ],
+   "forms": {
+    "other|": "ட்யூனம்ஸ்"
+   }
+  },
+  "area-hectare": {
+   "gender": "",
+   "short": [
+    "ha"
+   ],
+   "forms": {
+    "one|": "ஹெக்டேர்",
+    "one|ablative": "ஹெக்டேரில்",
+    "one|accusative": "ஹெக்டேரை",
+    "one|dative": "ஹெக்டேருக்கு",
+    "other|": "ஹெக்டேர்கள்",
+    "other|ablative": "ஹெக்டேர்களில்",
+    "other|accusative": "ஹெக்டேர்களை",
+    "other|dative": "ஹெக்டேர்களுக்கு"
+   }
+  },
+  "area-square-centimeter": {
+   "gender": "",
+   "short": [
+    "cm²"
+   ],
+   "forms": {
+    "one|": "சதுர சென்டிமீட்டர்",
+    "one|ablative": "சதுர சென்டிமீட்டரில்",
+    "one|accusative": "சதுர சென்டிமீட்டரை",
+    "one|dative": "சதுர சென்டிமீட்டருக்கு",
+    "other|": "சதுர சென்டிமீட்டர்கள்",
+    "other|ablative": "சதுர சென்டிமீட்டர்களில்",
+    "other|accusative": "சதுர சென்டிமீட்டர்களை",
+    "other|dative": "சதுர சென்டிமீட்டர்களுக்கு"
+   }
+  },
+  "area-square-foot": {
+   "gender": "",
+   "short": [
+    "ft²",
+    "ச.அ."
+   ],
+   "forms": {
+    "one|": "சதுர அடி",
+    "other|": "சதுர அடி"
+   }
+  },
+  "area-square-inch": {
+   "gender": "",
+   "short": [
+    "in²"
+   ],
+   "forms": {
+    "one|": "சதுர அங்குலம்",
+    "other|": "சதுர அங்குலங்கள்"
+   }
+  },
+  "area-square-kilometer": {
+   "gender": "",
+   "short": [
+    "km²"
+   ],
+   "forms": {
+    "one|": "சதுர கிலோமீட்டர்",
+    "one|ablative": "சதுர கிலோமீட்டரில்",
+    "one|accusative": "சதுர கிலோமீட்டரை",
+    "one|dative": "சதுர கிலோமீட்டருக்கு",
+    "other|": "சதுர கிலோமீட்டர்கள்",
+    "other|ablative": "சதுர கிலோமீட்டர்களில்",
+    "other|accusative": "சதுர கிலோமீட்டர்களை",
+    "other|dative": "சதுர கிலோமீட்டர்களுக்கு"
+   }
+  },
+  "area-square-meter": {
+   "gender": "",
+   "short": [
+    "m²"
+   ],
+   "forms": {
+    "one|": "சதுர மீட்டர்",
+    "one|ablative": "சதுர மீட்டரில்",
+    "one|accusative": "சதுர மீட்டரை",
+    "one|dative": "சதுர மீட்டருக்கு",
+    "other|": "சதுர மீட்டர்கள்",
+    "other|ablative": "சதுர மீட்டர்களில்",
+    "other|accusative": "சதுர மீட்டர்களை",
+    "other|dative": "சதுர மீட்டர்களுக்கு"
+   }
+  },
+  "area-square-mile": {
+   "gender": "",
+   "short": [
+    "mi²",
+    "ச. மை."
+   ],
+   "forms": {
+    "one|": "சதுர மைல்",
+    "other|": "சதுர மைல்கள்"
+   }
+  },
+  "area-square-yard": {
+   "gender": "",
+   "short": [
+    "yd²"
+   ],
+   "forms": {
+    "one|": "சதுர யார்டு",
+    "other|": "சதுர யார்டுகள்"
+   }
+  },
+  "concentr-item": {
+   "gender": "",
+   "short": [
+    "item",
+    "உருப்படி"
+   ],
+   "forms": {
+    "one|ablative": "உருப்படியில்",
+    "one|accusative": "உருப்படியை",
+    "one|dative": "உருப்படிக்கு",
+    "other|": "உருப்படிகள்",
+    "other|ablative": "உருப்படிகளில்",
+    "other|accusative": "உருப்படிகளை",
+    "other|dative": "உருப்படிகளுக்கு"
+   }
+  },
+  "concentr-karat": {
+   "gender": "",
+   "short": [
+    "kt"
+   ],
+   "forms": {
+    "one|": "காரட்",
+    "one|ablative": "காரட்டில்",
+    "one|accusative": "காரட்டை",
+    "one|dative": "காரட்டுக்கு",
+    "other|": "காரட்கள்",
+    "other|ablative": "காரட்களில்",
+    "other|accusative": "காரட்களை",
+    "other|dative": "காரட்களுக்கு"
+   }
+  },
+  "concentr-katal": {
+   "gender": "",
+   "short": [
+    "kat"
+   ],
+   "forms": {
+    "one|": "கட்டல்",
+    "other|": "கட்டல்கள்"
+   }
+  },
+  "concentr-milligram-ofglucose-per-deciliter": {
+   "gender": "",
+   "short": [
+    "mg/dL"
+   ],
+   "forms": {
+    "one|": "மில்லிகிராம்/டெசிலிட்டர்",
+    "one|ablative": "மில்லிகிராம்/டெசிலிட்டரில்",
+    "one|accusative": "மில்லிகிராம்/டெசிலிட்டரை",
+    "one|dative": "மில்லிகிராம்/டெசிலிட்டருக்கு",
+    "other|": "மில்லிகிராம்கள்/டெசிலிட்டர்",
+    "other|ablative": "மில்லிகிராம்கள்/டெசிலிட்டரில்",
+    "other|accusative": "மில்லிகிராம்கள்/டெசிலிட்டரை",
+    "other|dative": "மில்லிகிராம்கள்/டெசிலிட்டருக்கு"
+   }
+  },
+  "concentr-millimole-per-liter": {
+   "gender": "",
+   "short": [
+    "mmol/L"
+   ],
+   "forms": {
+    "one|": "மில்லிமோல்/லிட்டர்",
+    "one|ablative": "மில்லிமோல்/லிட்டரில்",
+    "one|accusative": "மில்லிமோல்/லிட்டரை",
+    "one|dative": "மில்லிமோல்/லிட்டருக்கு",
+    "other|": "மில்லிமோல்கள்/லிட்டர்",
+    "other|ablative": "மில்லிமோல்கள்/லிட்டரில்",
+    "other|accusative": "மில்லிமோல்கள்/லிட்டரை",
+    "other|dative": "மில்லிமோல்கள்/லிட்டருக்கு"
+   }
+  },
+  "concentr-mole": {
+   "gender": "",
+   "short": [
+    "mol",
+    "மோல்"
+   ],
+   "forms": {
+    "one|ablative": "மோல்-இல்",
+    "one|accusative": "மோல்-ஐ",
+    "one|dative": "மோல்-க்கு",
+    "other|": "மோல்ஸ்",
+    "other|ablative": "மோல்ஸில்",
+    "other|accusative": "மோல்ஸை",
+    "other|dative": "மோல்ஸுக்கு"
+   }
+  },
+  "concentr-ofglucose": {
+   "gender": "",
+   "short": [
+    "Glc"
+   ],
+   "forms": {
+    "one|": "குளுக்கோஸ்",
+    "other|": "குளுக்கோஸ்"
+   }
+  },
+  "concentr-part": {
+   "gender": "",
+   "short": [
+    "part",
+    "பகுதி"
+   ],
+   "forms": {
+    "other|": "பகுதிகள்"
+   }
+  },
+  "concentr-part-per-1e6": {
+   "gender": "",
+   "short": [
+    "ppm"
+   ],
+   "forms": {
+    "one|": "பகுதி/மில்லியன்",
+    "one|ablative": "பார்ட்ஸ்/மில்லியனில்",
+    "one|accusative": "பார்ட்ஸ்/மில்லியனை",
+    "one|dative": "பார்ட்ஸ்/மில்லியனுக்கு",
+    "other|": "பார்ட்ஸ்/மில்லியன்",
+    "other|ablative": "பார்ட்ஸ்/மில்லியனில்",
+    "other|accusative": "பார்ட்ஸ்/மில்லியனை",
+    "other|dative": "பார்ட்ஸ்/மில்லியனுக்கு"
+   }
+  },
+  "concentr-part-per-1e9": {
+   "gender": "",
+   "short": [
+    "ppb"
+   ],
+   "forms": {
+    "one|ablative": "பார்ட்ஸ்/பில்லியனில்",
+    "one|accusative": "பார்ட்ஸ்/பில்லியனை",
+    "one|dative": "பார்ட்ஸ்/பில்லியனுக்கு",
+    "other|": "பார்ட்ஸ்/பில்லியன்",
+    "other|ablative": "பார்ட்ஸ்/பில்லியனில்",
+    "other|accusative": "பார்ட்ஸ்/பில்லியனை",
+    "other|dative": "பார்ட்ஸ்/பில்லியனுக்கு"
+   }
+  },
+  "concentr-percent": {
+   "gender": "",
+   "short": [
+    "%"
+   ],
+   "forms": {
+    "one|": "சதவீதம்",
+    "one|ablative": "சதவீதத்தில்",
+    "one|accusative": "சதவீதத்தை",
+    "one|dative": "சதவீதத்திற்கு",
+    "other|": "சதவீதம்",
+    "other|ablative": "சதவீதத்தில்",
+    "other|accusative": "சதவீதத்தை",
+    "other|dative": "சதவீதத்திற்கு"
+   }
+  },
+  "concentr-permyriad": {
+   "gender": "",
+   "short": [
+    "‱"
+   ],
+   "forms": {
+    "one|": "பெர்மிரியட்",
+    "one|ablative": "பெர்மிரியட்டில்",
+    "one|accusative": "பெர்மிரியட்டை",
+    "one|dative": "பெர்மிரியட்டுக்கு",
+    "other|": "பெர்மிரியட்",
+    "other|ablative": "பெர்மிரியட்டில்",
+    "other|accusative": "பெர்மிரியட்டை",
+    "other|dative": "பெர்மிரியட்டுக்கு"
+   }
+  },
+  "consumption-liter-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "L/100 km",
+    "L/100km"
+   ],
+   "forms": {
+    "one|": "லிட்டர்/100கி.மீ",
+    "one|ablative": "லிட்டர்/100கிலோமீட்டரில்",
+    "one|accusative": "லிட்டர்/100கிலோமீட்டரை",
+    "one|dative": "லிட்டர்/100கிலோமீட்டருக்கு",
+    "other|": "லிட்டர்/100கி.மீ",
+    "other|ablative": "லிட்டர்/100கிலோமீட்டரில்",
+    "other|accusative": "லிட்டர்/100கிலோமீட்டரை",
+    "other|dative": "லிட்டர்/100கிலோமீட்டருக்கு"
+   }
+  },
+  "consumption-liter-per-kilometer": {
+   "gender": "",
+   "short": [
+    "L/km"
+   ],
+   "forms": {
+    "one|": "லிட்டர்/கிலோமீட்டர்",
+    "one|ablative": "லிட்டர்/கிலோமீட்டரில்",
+    "one|accusative": "லிட்டர்/கிலோமீட்டரை",
+    "one|dative": "லிட்டர்/கிலோமீட்டருக்கு",
+    "other|": "லிட்டர்கள்/கிலோமீட்டர்",
+    "other|ablative": "லிட்டர்கள்/கிலோமீட்டரில்",
+    "other|accusative": "லிட்டர்கள்/கிலோமீட்டரை",
+    "other|dative": "லிட்டர்கள்/கிலோமீட்டருக்கு"
+   }
+  },
+  "consumption-mile-per-gallon": {
+   "gender": "",
+   "short": [
+    "mpg"
+   ],
+   "forms": {
+    "one|": "மைல்/கேலன்",
+    "other|": "மைல்கள்/கேலன்"
+   }
+  },
+  "consumption-mile-per-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "mpg Imp."
+   ],
+   "forms": {
+    "one|": "மைல்/இம்பீ. கேலன்",
+    "other|": "மைல்கள்/இம்பீ. கேலன்"
+   }
+  },
+  "digital-bit": {
+   "gender": "",
+   "short": [
+    "bit",
+    "பிட்"
+   ],
+   "forms": {
+    "one|ablative": "பிட்டில்",
+    "one|accusative": "பிட்டை",
+    "one|dative": "பிட்டுக்கு",
+    "other|": "பிட்கள்",
+    "other|ablative": "பிட்களில்",
+    "other|accusative": "பிட்களை",
+    "other|dative": "பிட்களுக்கு"
+   }
+  },
+  "digital-byte": {
+   "gender": "",
+   "short": [
+    "பைட்"
+   ],
+   "forms": {
+    "one|": "பைட்",
+    "one|ablative": "பைட்டில்",
+    "one|accusative": "பைட்டை",
+    "one|dative": "பைட்டுக்கு",
+    "other|": "பைட்கள்",
+    "other|ablative": "பைட்களில்",
+    "other|accusative": "பைட்களை",
+    "other|dative": "பைட்களுக்கு"
+   }
+  },
+  "digital-gigabit": {
+   "gender": "",
+   "short": [
+    "Gb"
+   ],
+   "forms": {
+    "one|": "கிகாபிட்",
+    "one|ablative": "கிகாபிட்டில்",
+    "one|accusative": "கிகாபிட்டை",
+    "one|dative": "கிகாபிட்டுக்கு",
+    "other|": "கிகாபிட்கள்",
+    "other|ablative": "கிகாபிட்களில்",
+    "other|accusative": "கிகாபிட்களை",
+    "other|dative": "கிகாபிட்களுக்கு"
+   }
+  },
+  "digital-gigabyte": {
+   "gender": "",
+   "short": [
+    "GB"
+   ],
+   "forms": {
+    "one|": "கிகாபைட்",
+    "one|ablative": "கிகாபைட்டில்",
+    "one|accusative": "கிகாபைட்டை",
+    "one|dative": "கிகாபைட்டுக்கு",
+    "other|": "கிகாபைட்கள்",
+    "other|ablative": "கிகாபைட்களில்",
+    "other|accusative": "கிகாபைட்களை",
+    "other|dative": "கிகாபைட்களுக்கு"
+   }
+  },
+  "digital-kilobit": {
+   "gender": "",
+   "short": [
+    "kb"
+   ],
+   "forms": {
+    "one|": "கிலோபிட்",
+    "one|ablative": "கிலோபிட்டில்",
+    "one|accusative": "கிலோபிட்டை",
+    "one|dative": "கிலோபிட்டுக்கு",
+    "other|": "கிலோபிட்கள்",
+    "other|ablative": "கிலோபிட்களில்",
+    "other|accusative": "கிலோபிட்களை",
+    "other|dative": "கிலோபிட்களுக்கு"
+   }
+  },
+  "digital-kilobyte": {
+   "gender": "",
+   "short": [
+    "kB"
+   ],
+   "forms": {
+    "one|": "கிலோபைட்",
+    "one|ablative": "கிலோபைட்டில்",
+    "one|accusative": "கிலோபைட்டை",
+    "one|dative": "கிலோபைட்டுக்கு",
+    "other|": "கிலோபைட்கள்",
+    "other|ablative": "கிலோபைட்களில்",
+    "other|accusative": "கிலோபைட்களை",
+    "other|dative": "கிலோபைட்களுக்கு"
+   }
+  },
+  "digital-megabit": {
+   "gender": "",
+   "short": [
+    "Mb"
+   ],
+   "forms": {
+    "one|": "மெகாபிட்",
+    "one|ablative": "மெகாபிட்டில்",
+    "one|accusative": "மெகாபிட்டை",
+    "one|dative": "மெகாபிட்டுக்கு",
+    "other|": "மெகாபிட்கள்",
+    "other|ablative": "மெகாபிட்களில்",
+    "other|accusative": "மெகாபிட்களை",
+    "other|dative": "மெகாபிட்களுக்கு"
+   }
+  },
+  "digital-megabyte": {
+   "gender": "",
+   "short": [
+    "MB"
+   ],
+   "forms": {
+    "one|": "மெகாபைட்",
+    "one|ablative": "மெகாபைட்டில்",
+    "one|accusative": "மெகாபைட்டை",
+    "one|dative": "மெகாபைட்டுக்கு",
+    "other|": "மெகாபைட்கள்",
+    "other|ablative": "மெகாபைட்களில்",
+    "other|accusative": "மெகாபைட்களை",
+    "other|dative": "மெகாபைட்களுக்கு"
+   }
+  },
+  "digital-petabyte": {
+   "gender": "",
+   "short": [
+    "PB"
+   ],
+   "forms": {
+    "one|": "பெடாபைட்",
+    "one|ablative": "பெடாபைட்டில்",
+    "one|accusative": "பெடாபைட்டை",
+    "one|dative": "பெடாபைட்டுக்கு",
+    "other|": "பெடாபைட்கள்",
+    "other|ablative": "பெடாபைட்களில்",
+    "other|accusative": "பெடாபைட்களை",
+    "other|dative": "பெடாபைட்களுக்கு"
+   }
+  },
+  "digital-terabit": {
+   "gender": "",
+   "short": [
+    "Tb"
+   ],
+   "forms": {
+    "one|": "டெராபிட்",
+    "one|ablative": "டெராபிட்டில்",
+    "one|accusative": "டெராபிட்டை",
+    "one|dative": "டெராபிட்டுக்கு",
+    "other|": "டெராபிட்கள்",
+    "other|ablative": "டெராபிட்களில்",
+    "other|accusative": "டெராபிட்களை",
+    "other|dative": "டெராபிட்களுக்கு"
+   }
+  },
+  "digital-terabyte": {
+   "gender": "",
+   "short": [
+    "TB"
+   ],
+   "forms": {
+    "one|": "டெராபைட்",
+    "one|ablative": "டெராபைட்டில்",
+    "one|accusative": "டெராபைட்டை",
+    "one|dative": "டெராபைட்டுக்கு",
+    "other|": "டெராபைட்கள்",
+    "other|ablative": "டெராபைட்களில்",
+    "other|accusative": "டெராபைட்களை",
+    "other|dative": "டெராபைட்களுக்கு"
+   }
+  },
+  "duration-century": {
+   "gender": "",
+   "short": [
+    "c",
+    "நூ."
+   ],
+   "forms": {
+    "one|": "நூற்றாண்டு",
+    "one|ablative": "நூற்றாண்டில்",
+    "one|accusative": "நூற்றாண்டை",
+    "one|dative": "நூற்றாண்டுக்கு",
+    "other|": "நூற்றாண்டுகள்",
+    "other|ablative": "நூற்றாண்டுகளில்",
+    "other|accusative": "நூற்றாண்டுகளை",
+    "other|dative": "நூற்றாண்டுகளுக்கு"
+   }
+  },
+  "duration-day": {
+   "gender": "",
+   "short": [
+    "நாள்",
+    "நாட்கள்"
+   ],
+   "forms": {
+    "one|": "நாள்",
+    "one|ablative": "நாளில்",
+    "one|dative": "நாளுக்கு",
+    "other|": "நாட்கள்",
+    "other|ablative": "நாட்களில்",
+    "other|accusative": "நாட்களை",
+    "other|dative": "நாட்களுக்கு"
+   }
+  },
+  "duration-decade": {
+   "gender": "",
+   "short": [
+    "dec",
+    "தசாப்தம்"
+   ],
+   "forms": {
+    "one|ablative": "தசாப்தத்தில்",
+    "one|accusative": "தசாப்தத்தை",
+    "one|dative": "தசாப்தத்திற்கு",
+    "other|": "தசாப்தங்கள்",
+    "other|ablative": "தசாப்தங்களில்",
+    "other|accusative": "தசாப்தங்களை",
+    "other|dative": "தசாப்தங்களுக்கு"
+   }
+  },
+  "duration-hour": {
+   "gender": "",
+   "short": [
+    "h",
+    "ம."
+   ],
+   "forms": {
+    "one|": "மணிநேரம்",
+    "one|ablative": "மணிநேரத்தில்",
+    "one|accusative": "மணிநேரத்தை",
+    "one|dative": "மணிநேரத்திற்கு",
+    "other|": "மணிநேரம்",
+    "other|ablative": "மணிநேரத்தில்",
+    "other|accusative": "மணிநேரத்தை",
+    "other|dative": "மணிநேரத்திற்கு"
+   }
+  },
+  "duration-microsecond": {
+   "gender": "",
+   "short": [
+    "μs"
+   ],
+   "forms": {
+    "one|": "மைக்ரோவிநாடி",
+    "one|ablative": "மைக்ரோவிநாடியில்",
+    "one|accusative": "மைக்ரோவிநாடியை",
+    "one|dative": "மைக்ரோவிநாடிக்கு",
+    "other|": "மைக்ரோவிநாடிகள்",
+    "other|ablative": "மைக்ரோவிநாடிகளில்",
+    "other|accusative": "மைக்ரோவிநாடிகளை",
+    "other|dative": "மைக்ரோவிநாடிகளுக்கு"
+   }
+  },
+  "duration-millisecond": {
+   "gender": "",
+   "short": [
+    "ms"
+   ],
+   "forms": {
+    "one|": "மில்லிவிநாடி",
+    "one|ablative": "மில்லிவிநாடியில்",
+    "one|accusative": "மில்லிவிநாடியை",
+    "one|dative": "மில்லிவிநாடிக்கு",
+    "other|": "மில்லிவிநாடிகள்",
+    "other|ablative": "மில்லிவிநாடிகளில்",
+    "other|accusative": "மில்லிவிநாடிகளை",
+    "other|dative": "மில்லிவிநாடிகளுக்கு"
+   }
+  },
+  "duration-minute": {
+   "gender": "",
+   "short": [
+    "min",
+    "நிமி."
+   ],
+   "forms": {
+    "one|": "நிமிடம்",
+    "one|ablative": "நிமிடத்தில்",
+    "one|accusative": "நிமிடத்தை",
+    "one|dative": "நிமிடத்திற்கு",
+    "other|": "நிமிடங்கள்",
+    "other|ablative": "நிமிடங்களில்",
+    "other|accusative": "நிமிடங்களை",
+    "other|dative": "நிமிடங்களுக்கு"
+   }
+  },
+  "duration-month": {
+   "gender": "",
+   "short": [
+    "மாதம்",
+    "மாத."
+   ],
+   "forms": {
+    "one|": "மாதம்",
+    "one|ablative": "மாதத்தில்",
+    "one|accusative": "மாதத்தை",
+    "one|dative": "மாதத்திற்கு",
+    "other|": "மாதங்கள்",
+    "other|ablative": "மாதங்களில்",
+    "other|accusative": "மாதங்களை",
+    "other|dative": "மாதங்களுக்கு"
+   }
+  },
+  "duration-nanosecond": {
+   "gender": "",
+   "short": [
+    "ns"
+   ],
+   "forms": {
+    "one|": "நானோசெகண்டு",
+    "one|ablative": "நானோசெகண்டில்",
+    "one|accusative": "நானோசெகண்டை",
+    "one|dative": "நானோசெகண்டுக்கு",
+    "other|": "நானோசெகண்டுகள்",
+    "other|ablative": "நானோசெகண்டுகளில்",
+    "other|accusative": "நானோசெகண்டுகளை",
+    "other|dative": "நானோசெகண்டுகளுக்கு"
+   }
+  },
+  "duration-night": {
+   "gender": "",
+   "short": [
+    "இரவு",
+    "இரவுகள்"
+   ],
+   "forms": {
+    "one|": "இரவு",
+    "one|ablative": "இரவில்",
+    "one|accusative": "இரவை",
+    "one|dative": "இரவுக்கு",
+    "other|": "இரவுகள்",
+    "other|ablative": "இரவுகளில்",
+    "other|accusative": "இரவுகளை",
+    "other|dative": "இரவுகளுக்கு"
+   }
+  },
+  "duration-quarter": {
+   "gender": "",
+   "short": [
+    "q",
+    "காலா."
+   ],
+   "forms": {
+    "one|": "காலாண்டு",
+    "one|ablative": "காலாண்டில்",
+    "one|accusative": "காலாண்டை",
+    "one|dative": "காலாண்டுக்கு",
+    "other|": "காலாண்டுகள்",
+    "other|ablative": "காலாண்டுகளில்",
+    "other|accusative": "காலாண்டுகளை",
+    "other|dative": "காலாண்டுகளுக்கு"
+   }
+  },
+  "duration-second": {
+   "gender": "",
+   "short": [
+    "s",
+    "விநாடி"
+   ],
+   "forms": {
+    "one|ablative": "விநாடியில்",
+    "one|accusative": "விநாடியை",
+    "one|dative": "விநாடிக்கு",
+    "other|": "விநாடிகள்",
+    "other|ablative": "விநாடிகளில்",
+    "other|accusative": "விநாடிகளை",
+    "other|dative": "விநாடிகளுக்கு"
+   }
+  },
+  "duration-week": {
+   "gender": "",
+   "short": [
+    "வாரம்",
+    "வார."
+   ],
+   "forms": {
+    "one|": "வாரம்",
+    "one|ablative": "வாரத்தில்",
+    "one|accusative": "வாரத்தை",
+    "one|dative": "வாரத்திற்கு",
+    "other|": "வாரங்கள்",
+    "other|ablative": "வாரங்களில்",
+    "other|accusative": "வாரங்களை",
+    "other|dative": "வாரங்களுக்கு"
+   }
+  },
+  "duration-year": {
+   "gender": "",
+   "short": [
+    "ஆண்டு",
+    "ஆண்டு."
+   ],
+   "forms": {
+    "one|": "ஆண்டு",
+    "one|ablative": "ஆண்டில்",
+    "one|accusative": "ஆண்டை",
+    "one|dative": "ஆண்டுக்கு",
+    "other|": "ஆண்டுகள்",
+    "other|ablative": "ஆண்டுகளில்",
+    "other|accusative": "ஆண்டுகளை",
+    "other|dative": "ஆண்டுகளுக்கு"
+   }
+  },
+  "electric-ampere": {
+   "gender": "",
+   "short": [
+    "A"
+   ],
+   "forms": {
+    "one|": "ஆம்பியர்",
+    "one|ablative": "ஆம்பியரில்",
+    "one|accusative": "ஆம்பியரை",
+    "one|dative": "ஆம்பியருக்கு",
+    "other|": "ஆம்பியர்கள்",
+    "other|ablative": "ஆம்பியர்களில்",
+    "other|accusative": "ஆம்பியர்களை",
+    "other|dative": "ஆம்பியர்களுக்கு"
+   }
+  },
+  "electric-coulomb": {
+   "gender": "",
+   "short": [
+    "C"
+   ],
+   "forms": {
+    "one|": "கூலும்",
+    "other|": "கூலும்"
+   }
+  },
+  "electric-farad": {
+   "gender": "",
+   "short": [
+    "F"
+   ],
+   "forms": {
+    "one|": "ஃபாரட்",
+    "other|": "ஃபாரட்"
+   }
+  },
+  "electric-henry": {
+   "gender": "",
+   "short": [
+    "H"
+   ],
+   "forms": {
+    "one|": "ஹென்றி",
+    "other|": "ஹென்றி"
+   }
+  },
+  "electric-milliampere": {
+   "gender": "",
+   "short": [
+    "mA"
+   ],
+   "forms": {
+    "one|": "மில்லி ஆம்பியர்",
+    "one|ablative": "மில்லி ஆம்பியரில்",
+    "one|accusative": "மில்லி ஆம்பியரை",
+    "one|dative": "மில்லி ஆம்பியருக்கு",
+    "other|": "மில்லி ஆம்பியர்கள்",
+    "other|ablative": "மில்லி ஆம்பியர்களில்",
+    "other|accusative": "மில்லி ஆம்பியர்களை",
+    "other|dative": "மில்லி ஆம்பியர்களுக்கு"
+   }
+  },
+  "electric-ohm": {
+   "gender": "",
+   "short": [
+    "Ω"
+   ],
+   "forms": {
+    "one|": "ஓம்",
+    "one|ablative": "ஓம்-இல்",
+    "one|accusative": "ஓம்-ஐ",
+    "one|dative": "ஓம்-க்கு",
+    "other|": "ஓம்ஸ்",
+    "other|ablative": "ஓம்ஸில்",
+    "other|accusative": "ஓம்ஸை",
+    "other|dative": "ஓம்ஸுக்கு"
+   }
+  },
+  "electric-siemens": {
+   "gender": "",
+   "short": [
+    "S"
+   ],
+   "forms": {
+    "one|": "சீமென்",
+    "other|": "சீமென்"
+   }
+  },
+  "electric-volt": {
+   "gender": "",
+   "short": [
+    "V"
+   ],
+   "forms": {
+    "one|": "வோல்ட்",
+    "one|ablative": "வோல்ட்டில்",
+    "one|accusative": "வோல்ட்டை",
+    "one|dative": "வோல்ட்டுக்கு",
+    "other|": "வோல்ட்கள்",
+    "other|ablative": "வோல்ட்களில்",
+    "other|accusative": "வோல்ட்களை",
+    "other|dative": "வோல்ட்களுக்கு"
+   }
+  },
+  "energy-becquerel": {
+   "gender": "",
+   "short": [
+    "Bq"
+   ],
+   "forms": {
+    "one|": "பெக்கொரல்",
+    "other|": "பெக்கொரல்"
+   }
+  },
+  "energy-british-thermal-unit": {
+   "gender": "",
+   "short": [
+    "Btu",
+    "பி.டி.யூ"
+   ],
+   "forms": {
+    "one|": "பிரிட்டிஷ் வெப்ப அலகு",
+    "other|": "பிரிட்டிஷ் வெப்ப அலகுகள்"
+   }
+  },
+  "energy-calorie": {
+   "gender": "",
+   "short": [
+    "cal"
+   ],
+   "forms": {
+    "one|": "கலோரி",
+    "one|ablative": "கலோரியில்",
+    "one|accusative": "கலோரியை",
+    "one|dative": "கலோரிக்கு",
+    "other|": "கலோரிகள்",
+    "other|ablative": "கலோரிகளில்",
+    "other|accusative": "கலோரிகளை",
+    "other|dative": "கலோரிகளுக்கு"
+   }
+  },
+  "energy-calorie-it": {
+   "gender": "",
+   "short": [
+    "கலோரி [IT]",
+    "கலோரி-IT"
+   ],
+   "forms": {
+    "one|": "கலோரி [IT]",
+    "other|": "கலோரி [IT]"
+   }
+  },
+  "energy-electronvolt": {
+   "gender": "",
+   "short": [
+    "eV"
+   ],
+   "forms": {
+    "one|": "எலக்ட்ரான்வோல்ட்",
+    "other|": "எலக்ட்ரான்வோல்ட்ஸ்"
+   }
+  },
+  "energy-foodcalorie": {
+   "gender": "",
+   "short": [
+    "Cal"
+   ],
+   "forms": {
+    "one|": "கலோரி",
+    "other|": "கலோரிகள்"
+   }
+  },
+  "energy-gray": {
+   "gender": "",
+   "short": [
+    "Gy"
+   ],
+   "forms": {
+    "one|": "கிரே",
+    "other|": "கிரே"
+   }
+  },
+  "energy-joule": {
+   "gender": "",
+   "short": [
+    "J"
+   ],
+   "forms": {
+    "one|": "ஜூல்",
+    "one|ablative": "ஜூல்-இல்",
+    "one|accusative": "ஜூல்-ஐ",
+    "one|dative": "ஜூல்-க்கு",
+    "other|": "ஜூல்கள்",
+    "other|ablative": "ஜூல்களில்",
+    "other|accusative": "ஜூல்களை",
+    "other|dative": "ஜூல்களுக்கு"
+   }
+  },
+  "energy-kilocalorie": {
+   "gender": "",
+   "short": [
+    "kcal"
+   ],
+   "forms": {
+    "one|": "கிலோகலோரி",
+    "one|ablative": "கிலோகலோரியில்",
+    "one|accusative": "கிலோகலோரியை",
+    "one|dative": "கிலோகலோரிக்கு",
+    "other|": "கிலோகலோரிகள்",
+    "other|ablative": "கிலோ கலோரிகளில்",
+    "other|accusative": "கிலோ கலோரிகளை",
+    "other|dative": "கிலோ கலோரிகளுக்கு"
+   }
+  },
+  "energy-kilojoule": {
+   "gender": "",
+   "short": [
+    "kJ"
+   ],
+   "forms": {
+    "one|": "கிலோஜூல்",
+    "one|ablative": "கிலோஜூலில்",
+    "one|accusative": "கிலோஜூலை",
+    "one|dative": "கிலோஜூலுக்கு",
+    "other|": "கிலோஜூல்கள்",
+    "other|ablative": "கிலோஜூல்களில்",
+    "other|accusative": "கிலோஜூல்களை",
+    "other|dative": "கிலோஜூல்களுக்கு"
+   }
+  },
+  "energy-kilowatt-hour": {
+   "gender": "",
+   "short": [
+    "kWh"
+   ],
+   "forms": {
+    "one|": "கிலோவாட் மணிநேரம்",
+    "one|ablative": "கிலோவாட் மணிநேரத்தில்",
+    "one|accusative": "கிலோவாட் மணிநேரத்தை",
+    "one|dative": "கிலோவாட் மணிநேரத்திற்கு",
+    "other|": "கிலோவாட் மணிநேரம்",
+    "other|ablative": "கிலோவாட் மணிநேரத்தில்",
+    "other|accusative": "கிலோவாட் மணிநேரத்தை",
+    "other|dative": "கிலோவாட் மணிநேரத்திற்கு"
+   }
+  },
+  "energy-sievert": {
+   "gender": "",
+   "short": [
+    "Sv"
+   ],
+   "forms": {
+    "one|": "சீவர்ட்",
+    "other|": "சீவர்ட்"
+   }
+  },
+  "energy-therm-us": {
+   "gender": "",
+   "short": [
+    "US therm",
+    "யூஎஸ் தெர்ம்"
+   ],
+   "forms": {
+    "one|": "அமெரிக்க வெப்ப அலகு",
+    "other|": "அமெரிக்க வெப்ப அலகுகள்"
+   }
+  },
+  "force-kilogram-force": {
+   "gender": "",
+   "short": [
+    "kgf"
+   ],
+   "forms": {
+    "one|": "கிலோகிராம் விசை",
+    "other|": "கிலோகிராம் விசை"
+   }
+  },
+  "force-kilowatt-hour-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "kWh/100km"
+   ],
+   "forms": {
+    "one|": "கிலோவாட்-மணிநேரம்/100 கிலோமீட்டர்",
+    "one|ablative": "கிலோவாட்-மணிநேரம்/100 கிலோமீட்டரில்",
+    "one|accusative": "கிலோவாட்-மணிநேரம்/100 கிலோமீட்டரை",
+    "one|dative": "கிலோவாட்-மணிநேரம்/100 கிலோமீட்டருக்கு",
+    "other|": "கிலோவாட்-மணிநேரம்/100 கிலோமீட்டர்",
+    "other|ablative": "கிலோவாட்-மணிநேரம்/100 கிலோமீட்டரில்",
+    "other|accusative": "கிலோவாட்-மணிநேரம்/100 கிலோமீட்டரை",
+    "other|dative": "கிலோவாட்-மணிநேரம்/100 கிலோமீட்டருக்கு"
+   }
+  },
+  "force-newton": {
+   "gender": "",
+   "short": [
+    "N"
+   ],
+   "forms": {
+    "one|": "நியூட்டன்",
+    "one|ablative": "நியூட்டனில்",
+    "one|accusative": "நியூட்டனை",
+    "one|dative": "நியூட்டனுக்கு",
+    "other|": "நியூட்டன்ஸ்",
+    "other|ablative": "நியூட்டன்ஸில்",
+    "other|accusative": "நியூட்டன்ஸை",
+    "other|dative": "நியூட்டன்ஸுக்கு"
+   }
+  },
+  "force-pound-force": {
+   "gender": "",
+   "short": [
+    "lbf"
+   ],
+   "forms": {
+    "one|": "பவுண்ட் விசை",
+    "other|": "பவுண்ட் விசை"
+   }
+  },
+  "frequency-gigahertz": {
+   "gender": "",
+   "short": [
+    "GHz"
+   ],
+   "forms": {
+    "one|": "கிகாஹெர்ட்ஸ்",
+    "one|ablative": "கிகாஹெர்ட்ஸில்",
+    "one|accusative": "கிகாஹெர்ட்ஸை",
+    "one|dative": "கிகாஹெர்ட்ஸுக்கு",
+    "other|": "கிகாஹெர்ட்ஸ்",
+    "other|ablative": "கிகாஹெர்ட்ஸில்",
+    "other|accusative": "கிகாஹெர்ட்ஸை",
+    "other|dative": "கிகாஹெர்ட்ஸுக்கு"
+   }
+  },
+  "frequency-hertz": {
+   "gender": "",
+   "short": [
+    "Hz"
+   ],
+   "forms": {
+    "one|": "ஹெர்ட்ஸ்",
+    "one|ablative": "ஹெர்ட்ஸில்",
+    "one|accusative": "ஹெர்ட்ஸை",
+    "one|dative": "ஹெர்ட்ஸுக்கு",
+    "other|": "ஹெர்ட்ஸ்",
+    "other|ablative": "ஹெர்ட்ஸில்",
+    "other|accusative": "ஹெர்ட்ஸை",
+    "other|dative": "ஹெர்ட்ஸுக்கு"
+   }
+  },
+  "frequency-kilohertz": {
+   "gender": "",
+   "short": [
+    "kHz"
+   ],
+   "forms": {
+    "one|": "கிலோஹெர்ட்ஸ்",
+    "one|ablative": "கிலோஹெர்ட்ஸில்",
+    "one|accusative": "கிலோஹெர்ட்ஸை",
+    "one|dative": "கிலோஹெர்ட்ஸுக்கு",
+    "other|": "கிலோஹெர்ட்ஸ்",
+    "other|ablative": "கிலோஹெர்ட்ஸில்",
+    "other|accusative": "கிலோஹெர்ட்ஸை",
+    "other|dative": "கிலோஹெர்ட்ஸுக்கு"
+   }
+  },
+  "frequency-megahertz": {
+   "gender": "",
+   "short": [
+    "MHz"
+   ],
+   "forms": {
+    "one|": "மெகாஹெர்ட்ஸ்",
+    "one|ablative": "மெகாஹெர்ட்ஸில்",
+    "one|accusative": "மெகாஹெர்ட்ஸை",
+    "one|dative": "மெகாஹெர்ட்ஸுக்கு",
+    "other|": "மெகாஹெர்ட்ஸ்",
+    "other|ablative": "மெகாஹெர்ட்ஸில்",
+    "other|accusative": "மெகாஹெர்ட்ஸை",
+    "other|dative": "மெகாஹெர்ட்ஸுக்கு"
+   }
+  },
+  "graphics-dot": {
+   "gender": "",
+   "short": [
+    "புள்ளி"
+   ],
+   "forms": {
+    "one|": "புள்ளி",
+    "other|": "புள்ளிகள்"
+   }
+  },
+  "graphics-dot-per-centimeter": {
+   "gender": "",
+   "short": [
+    "dpcm"
+   ],
+   "forms": {
+    "one|": "புள்ளி / சென்டிமீட்டர்",
+    "other|": "புள்ளிகள் / சென்டிமீட்டர்"
+   }
+  },
+  "graphics-dot-per-inch": {
+   "gender": "",
+   "short": [
+    "dpi"
+   ],
+   "forms": {
+    "one|": "புள்ளி / அங்குலம்",
+    "other|": "புள்ளிகள் / அங்குலம்"
+   }
+  },
+  "graphics-em": {
+   "gender": "",
+   "short": [
+    "em"
+   ],
+   "forms": {
+    "one|": "em",
+    "one|ablative": "எம்மில்",
+    "one|accusative": "எம்மை",
+    "one|dative": "எம்முக்கு",
+    "other|": "எம்கள்",
+    "other|ablative": "எம்களில்",
+    "other|accusative": "எம்களை",
+    "other|dative": "எம்களுக்கு"
+   }
+  },
+  "graphics-megapixel": {
+   "gender": "",
+   "short": [
+    "MP"
+   ],
+   "forms": {
+    "one|": "மெகாபிக்சல்",
+    "one|ablative": "மெகாபிக்சலில்",
+    "one|accusative": "மெகாபிக்சலை",
+    "one|dative": "மெகாபிக்சலுக்கு",
+    "other|": "மெகாபிக்சல்கள்",
+    "other|ablative": "மெகாபிக்சல்களில்",
+    "other|accusative": "மெகாபிக்சல்களை",
+    "other|dative": "மெகாபிக்சல்களுக்கு"
+   }
+  },
+  "graphics-pixel": {
+   "gender": "",
+   "short": [
+    "px"
+   ],
+   "forms": {
+    "one|": "பிக்சல்",
+    "one|ablative": "பிக்சலில்",
+    "one|accusative": "பிக்சலை",
+    "one|dative": "பிக்சலுக்கு",
+    "other|": "பிக்சல்கள்",
+    "other|ablative": "பிக்சல்களில்",
+    "other|accusative": "பிக்சல்களை",
+    "other|dative": "பிக்சல்களுக்கு"
+   }
+  },
+  "graphics-pixel-per-centimeter": {
+   "gender": "",
+   "short": [
+    "ppcm"
+   ],
+   "forms": {
+    "one|": "பிக்சல்/ சென்டிமீட்டர்",
+    "one|ablative": "பிக்சல்/ சென்டிமீட்டரில்",
+    "one|accusative": "பிக்சல்/ சென்டிமீட்டரை",
+    "one|dative": "பிக்சல்/ சென்டிமீட்டருக்கு",
+    "other|": "பிக்சல்கள்/ சென்டிமீட்டர்",
+    "other|ablative": "பிக்சல்கள்/ சென்டிமீட்டரில்",
+    "other|accusative": "பிக்சல்கள்/ சென்டிமீட்டரை",
+    "other|dative": "பிக்சல்கள்/ சென்டிமீட்டருக்கு"
+   }
+  },
+  "graphics-pixel-per-inch": {
+   "gender": "",
+   "short": [
+    "ppi"
+   ],
+   "forms": {
+    "one|": "பிக்சல்/ அங்குலம்",
+    "other|": "பிக்சல்கள்/ அங்குலம்"
+   }
+  },
+  "length-astronomical-unit": {
+   "gender": "",
+   "short": [
+    "au"
+   ],
+   "forms": {
+    "one|": "வானியல் அலகு",
+    "other|": "வானியல் அலகுகள்"
+   }
+  },
+  "length-centimeter": {
+   "gender": "",
+   "short": [
+    "cm"
+   ],
+   "forms": {
+    "one|": "சென்டிமீட்டர்",
+    "one|ablative": "சென்டிமீட்டரில்",
+    "one|accusative": "சென்டிமீட்டரை",
+    "one|dative": "சென்டிமீட்டருக்கு",
+    "other|": "சென்டிமீட்டர்கள்",
+    "other|ablative": "சென்டிமீட்டர்களில்",
+    "other|accusative": "சென்டிமீட்டர்களை",
+    "other|dative": "சென்டிமீட்டர்களுக்கு"
+   }
+  },
+  "length-decimeter": {
+   "gender": "",
+   "short": [
+    "dm"
+   ],
+   "forms": {
+    "one|": "டெசிமீட்டர்",
+    "one|ablative": "டெசிமீட்டரில்",
+    "one|accusative": "டெசிமீட்டரை",
+    "one|dative": "டெசிமீட்டருக்கு",
+    "other|": "டெசிமீட்டர்கள்",
+    "other|ablative": "டெசிமீட்டர்களில்",
+    "other|accusative": "டெசிமீட்டர்களை",
+    "other|dative": "டெசிமீட்டர்களுக்கு"
+   }
+  },
+  "length-earth-radius": {
+   "gender": "",
+   "short": [
+    "R⊕"
+   ],
+   "forms": {
+    "one|": "புவி ஆரம்",
+    "other|": "புவி ஆரம்"
+   }
+  },
+  "length-fathom": {
+   "gender": "",
+   "short": [
+    "fth",
+    "ஃபே."
+   ],
+   "forms": {
+    "one|": "ஃபேதம்",
+    "other|": "ஃபேதம்கள்"
+   }
+  },
+  "length-foot": {
+   "gender": "",
+   "short": [
+    "ft",
+    "அடி"
+   ],
+   "forms": {
+    "other|": "அடி"
+   }
+  },
+  "length-furlong": {
+   "gender": "",
+   "short": [
+    "fur",
+    "பர்"
+   ],
+   "forms": {
+    "one|": "பர்லாங்கு",
+    "other|": "பர்லாங்குகள்"
+   }
+  },
+  "length-inch": {
+   "gender": "",
+   "short": [
+    "in"
+   ],
+   "forms": {
+    "one|": "அங்குலம்",
+    "other|": "அங்குலங்கள்"
+   }
+  },
+  "length-kilometer": {
+   "gender": "",
+   "short": [
+    "km"
+   ],
+   "forms": {
+    "one|": "கிலோமீட்டர்",
+    "one|ablative": "கிலோமீட்டரில்",
+    "one|accusative": "கிலோமீட்டரை",
+    "one|dative": "கிலோமீட்டருக்கு",
+    "other|": "கிலோமீட்டர்கள்",
+    "other|ablative": "கிலோமீட்டர்களில்",
+    "other|accusative": "கிலோமீட்டர்களை",
+    "other|dative": "கிலோமீட்டர்களுக்கு"
+   }
+  },
+  "length-light-year": {
+   "gender": "",
+   "short": [
+    "ly"
+   ],
+   "forms": {
+    "one|": "ஒளி ஆண்டு",
+    "other|": "ஒளி ஆண்டுகள்"
+   }
+  },
+  "length-meter": {
+   "gender": "",
+   "short": [
+    "m"
+   ],
+   "forms": {
+    "one|": "மீட்டர்",
+    "one|ablative": "மீட்டரில்",
+    "one|accusative": "மீட்டரை",
+    "one|dative": "மீட்டருக்கு",
+    "other|": "மீட்டர்கள்",
+    "other|ablative": "மீட்டர்களில்",
+    "other|accusative": "மீட்டர்களை",
+    "other|dative": "மீட்டர்களுக்கு"
+   }
+  },
+  "length-micrometer": {
+   "gender": "",
+   "short": [
+    "μm"
+   ],
+   "forms": {
+    "one|": "மைக்ரோமீட்டர்",
+    "one|ablative": "மைக்ரோமீட்டரில்",
+    "one|accusative": "மைக்ரோமீட்டரை",
+    "one|dative": "மைக்ரோமீட்டருக்கு",
+    "other|": "மைக்ரோமீட்டர்கள்",
+    "other|ablative": "மைக்ரோமீட்டர்களில்",
+    "other|accusative": "மைக்ரோமீட்டர்களை",
+    "other|dative": "மைக்ரோமீட்டர்களுக்கு"
+   }
+  },
+  "length-mile": {
+   "gender": "",
+   "short": [
+    "mi"
+   ],
+   "forms": {
+    "one|": "மைல்",
+    "other|": "மைல்கள்"
+   }
+  },
+  "length-mile-scandinavian": {
+   "gender": "",
+   "short": [
+    "smi"
+   ],
+   "forms": {
+    "one|": "ஸ்கேண்டிநேவியன் மைல்",
+    "one|ablative": "ஸ்கேண்டிநேவியன் மைலில்",
+    "one|accusative": "ஸ்கேண்டிநேவியன் மைலை",
+    "one|dative": "ஸ்கேண்டிநேவியன் மைலுக்கு",
+    "other|": "ஸ்கேண்டிநேவியன் மைல்கள்",
+    "other|ablative": "ஸ்கேண்டிநேவியன் மைல்களில்",
+    "other|accusative": "ஸ்கேண்டிநேவியன் மைல்களை",
+    "other|dative": "ஸ்கேண்டிநேவியன் மைல்களுக்கு"
+   }
+  },
+  "length-millimeter": {
+   "gender": "",
+   "short": [
+    "mm"
+   ],
+   "forms": {
+    "one|": "மில்லிமீட்டர்",
+    "one|ablative": "மில்லிமீட்டரில்",
+    "one|accusative": "மில்லிமீட்டரை",
+    "one|dative": "மில்லிமீட்டருக்கு",
+    "other|": "மில்லிமீட்டர்கள்",
+    "other|ablative": "மில்லிமீட்டர்களில்",
+    "other|accusative": "மில்லிமீட்டர்களை",
+    "other|dative": "மில்லிமீட்டர்களுக்கு"
+   }
+  },
+  "length-nanometer": {
+   "gender": "",
+   "short": [
+    "nm"
+   ],
+   "forms": {
+    "one|": "நானோமீட்டர்",
+    "one|ablative": "நானோமீட்டரில்",
+    "one|accusative": "நானோமீட்டரை",
+    "one|dative": "நானோமீட்டருக்கு",
+    "other|": "நானோமீட்டர்கள்",
+    "other|ablative": "நானோமீட்டர்களில்",
+    "other|accusative": "நானோமீட்டர்களை",
+    "other|dative": "நானோமீட்டர்களுக்கு"
+   }
+  },
+  "length-nautical-mile": {
+   "gender": "",
+   "short": [
+    "nmi"
+   ],
+   "forms": {
+    "one|": "கடல் மைல்",
+    "other|": "கடல் மைல்கள்"
+   }
+  },
+  "length-parsec": {
+   "gender": "",
+   "short": [
+    "pc"
+   ],
+   "forms": {
+    "one|": "புடைநொடி",
+    "other|": "புடைநொடிகள்"
+   }
+  },
+  "length-picometer": {
+   "gender": "",
+   "short": [
+    "pm"
+   ],
+   "forms": {
+    "one|": "பைக்கோமீட்டர்",
+    "one|ablative": "பைக்கோமீட்டரில்",
+    "one|accusative": "பைக்கோமீட்டரை",
+    "one|dative": "பைக்கோமீட்டருக்கு",
+    "other|": "பைக்கோமீட்டர்கள்",
+    "other|ablative": "பைக்கோமீட்டர்களில்",
+    "other|accusative": "பைக்கோமீட்டர்களை",
+    "other|dative": "பைக்கோமீட்டர்களுக்கு"
+   }
+  },
+  "length-point": {
+   "gender": "",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "one|": "அச்சுப் புள்ளி",
+    "one|ablative": "அச்சுப் புள்ளியில்",
+    "one|accusative": "அச்சுப் புள்ளியை",
+    "one|dative": "அச்சுப் புள்ளிக்கு",
+    "other|": "அச்சுப் புள்ளிகள்",
+    "other|ablative": "அச்சுப் புள்ளிகளில்",
+    "other|accusative": "அச்சுப் புள்ளிகளை",
+    "other|dative": "அச்சுப் புள்ளிகளுக்கு"
+   }
+  },
+  "length-solar-radius": {
+   "gender": "",
+   "short": [
+    "R☉"
+   ],
+   "forms": {
+    "one|": "சூரிய ஆரம்",
+    "other|": "சூரிய ஆரம்"
+   }
+  },
+  "length-yard": {
+   "gender": "",
+   "short": [
+    "yd"
+   ],
+   "forms": {
+    "one|": "கெஜம்",
+    "other|": "கெஜம்"
+   }
+  },
+  "light-candela": {
+   "gender": "",
+   "short": [
+    "cd"
+   ],
+   "forms": {
+    "one|": "கேண்டலா",
+    "one|ablative": "கேண்டலாவில்",
+    "one|accusative": "கேண்டலாவை",
+    "one|dative": "கேண்டலாவுக்கு",
+    "other|": "கேண்டலா",
+    "other|ablative": "கேண்டலாவில்",
+    "other|accusative": "கேண்டலாவை",
+    "other|dative": "கேண்டலாவுக்கு"
+   }
+  },
+  "light-lumen": {
+   "gender": "",
+   "short": [
+    "lm"
+   ],
+   "forms": {
+    "one|": "லூமன்",
+    "one|ablative": "லூமனில்",
+    "one|accusative": "லூமனை",
+    "one|dative": "லூமனுக்கு",
+    "other|": "லூமன்",
+    "other|ablative": "லூமனில்",
+    "other|accusative": "லூமனை",
+    "other|dative": "லூமனுக்கு"
+   }
+  },
+  "light-lux": {
+   "gender": "",
+   "short": [
+    "lx"
+   ],
+   "forms": {
+    "one|": "லக்ஸ்",
+    "one|ablative": "லக்ஸில்",
+    "one|accusative": "லக்ஸை",
+    "one|dative": "லக்ஸுக்கு",
+    "other|": "லக்ஸ்",
+    "other|ablative": "லக்ஸில்",
+    "other|accusative": "லக்ஸை",
+    "other|dative": "லக்ஸுக்கு"
+   }
+  },
+  "light-solar-luminosity": {
+   "gender": "",
+   "short": [
+    "L☉"
+   ],
+   "forms": {
+    "one|": "சூரிய ஒளிர்வுத்தன்மை",
+    "other|": "சூரிய ஒளிர்வுத்தன்மை"
+   }
+  },
+  "magnetic-tesla": {
+   "gender": "",
+   "short": [
+    "T"
+   ],
+   "forms": {
+    "one|": "டெஸ்லா",
+    "other|": "டெஸ்லா"
+   }
+  },
+  "magnetic-weber": {
+   "gender": "",
+   "short": [
+    "Wb"
+   ],
+   "forms": {
+    "other|": "வெபர்"
+   }
+  },
+  "mass-carat": {
+   "gender": "",
+   "short": [
+    "CD"
+   ],
+   "forms": {
+    "one|": "கேரட்",
+    "one|ablative": "கேரட்டில்",
+    "one|accusative": "கேரட்டை",
+    "one|dative": "கேரட்டுக்கு",
+    "other|": "கேரட்கள்",
+    "other|ablative": "கேரட்களில்",
+    "other|accusative": "கேரட்களை",
+    "other|dative": "கேரட்களுக்கு"
+   }
+  },
+  "mass-dalton": {
+   "gender": "",
+   "short": [
+    "Da"
+   ],
+   "forms": {
+    "one|": "டால்ட்டன்",
+    "other|": "டால்ட்டன்ஸ்"
+   }
+  },
+  "mass-earth-mass": {
+   "gender": "",
+   "short": [
+    "M⊕"
+   ],
+   "forms": {
+    "one|": "புவித் திணிவு",
+    "other|": "புவித் திணிவுகள்"
+   }
+  },
+  "mass-grain": {
+   "gender": "",
+   "short": [
+    "gr"
+   ],
+   "forms": {
+    "one|": "gr",
+    "other|": "கிரைன்கள்"
+   }
+  },
+  "mass-gram": {
+   "gender": "",
+   "short": [
+    "g"
+   ],
+   "forms": {
+    "one|": "கிராம்",
+    "one|ablative": "கிராமில்",
+    "one|accusative": "கிராமை",
+    "one|dative": "கிராமுக்கு",
+    "other|": "கிராம்கள்",
+    "other|ablative": "கிராம்களில்",
+    "other|accusative": "கிராம்களை",
+    "other|dative": "கிராம்களுக்கு"
+   }
+  },
+  "mass-kilogram": {
+   "gender": "",
+   "short": [
+    "kg"
+   ],
+   "forms": {
+    "one|": "கிலோகிராம்",
+    "one|ablative": "கிலோகிராமில்",
+    "one|accusative": "கிலோகிராமை",
+    "one|dative": "கிலோகிராமுக்கு",
+    "other|": "கிலோகிராம்கள்",
+    "other|ablative": "கிலோகிராம்களில்",
+    "other|accusative": "கிலோகிராம்களை",
+    "other|dative": "கிலோகிராம்களுக்கு"
+   }
+  },
+  "mass-microgram": {
+   "gender": "",
+   "short": [
+    "μg"
+   ],
+   "forms": {
+    "one|": "மைக்ரோ கிராம்",
+    "one|ablative": "மைக்ரோ கிராமில்",
+    "one|accusative": "மைக்ரோ கிராமை",
+    "one|dative": "மைக்ரோ கிராமுக்கு",
+    "other|": "மைக்ரோ கிராம்கள்",
+    "other|ablative": "மைக்ரோ கிராம்களில்",
+    "other|accusative": "மைக்ரோ கிராம்களை",
+    "other|dative": "மைக்ரோ கிராம்களுக்கு"
+   }
+  },
+  "mass-milligram": {
+   "gender": "",
+   "short": [
+    "mg"
+   ],
+   "forms": {
+    "one|": "மில்லி கிராம்",
+    "one|ablative": "மில்லி கிராமில்",
+    "one|accusative": "மில்லி கிராமை",
+    "one|dative": "மில்லி கிராமுக்கு",
+    "other|": "மில்லி கிராம்கள்",
+    "other|ablative": "மில்லி கிராம்களில்",
+    "other|accusative": "மில்லி கிராம்களை",
+    "other|dative": "மில்லி கிராம்களுக்கு"
+   }
+  },
+  "mass-ounce": {
+   "gender": "",
+   "short": [
+    "oz"
+   ],
+   "forms": {
+    "one|": "அவுன்ஸ்",
+    "other|": "அவுன்ஸ்கள்"
+   }
+  },
+  "mass-ounce-troy": {
+   "gender": "",
+   "short": [
+    "oz t"
+   ],
+   "forms": {
+    "one|": "ட்ராய் அவுன்ஸ்",
+    "other|": "ட்ராய் அவுன்ஸ்கள்"
+   }
+  },
+  "mass-pound": {
+   "gender": "",
+   "short": [
+    "lb"
+   ],
+   "forms": {
+    "one|": "பவுண்டு",
+    "other|": "பவுண்டுகள்"
+   }
+  },
+  "mass-solar-mass": {
+   "gender": "",
+   "short": [
+    "M☉"
+   ],
+   "forms": {
+    "one|": "சூரியத் திணிவு",
+    "other|": "சூரியத் திணிவுகள்"
+   }
+  },
+  "mass-stone": {
+   "gender": "",
+   "short": [
+    "st",
+    "ஸ்டோ."
+   ],
+   "forms": {
+    "one|": "ஸ்டோன்",
+    "other|": "ஸ்டோன்ஸ்"
+   }
+  },
+  "mass-ton": {
+   "gender": "",
+   "short": [
+    "tn",
+    "டன்"
+   ],
+   "forms": {
+    "other|": "டன்கள்"
+   }
+  },
+  "mass-tonne": {
+   "gender": "",
+   "short": [
+    "t"
+   ],
+   "forms": {
+    "one|": "மெட்ரிக் டன்",
+    "one|ablative": "மெட்ரிக் டன்னில்",
+    "one|accusative": "மெட்ரிக் டன்னை",
+    "one|dative": "மெட்ரிக் டன்னுக்கு",
+    "other|": "மெட்ரிக் டன்கள்",
+    "other|ablative": "மெட்ரிக் டன்களில்",
+    "other|accusative": "மெட்ரிக் டன்களை",
+    "other|dative": "மெட்ரிக் டன்களுக்கு"
+   }
+  },
+  "power-gigawatt": {
+   "gender": "",
+   "short": [
+    "GW"
+   ],
+   "forms": {
+    "one|": "கிகாவாட்",
+    "one|ablative": "கிகாவாட்டில்",
+    "one|accusative": "கிகாவாட்டை",
+    "one|dative": "கிகாவாட்டுக்கு",
+    "other|": "கிகாவாட்ஸ்",
+    "other|ablative": "கிகாவாட்ஸில்",
+    "other|accusative": "கிகாவாட்ஸை",
+    "other|dative": "கிகாவாட்ஸுக்கு"
+   }
+  },
+  "power-horsepower": {
+   "gender": "",
+   "short": [
+    "hp"
+   ],
+   "forms": {
+    "one|": "குதிரைத்திறன்",
+    "other|": "குதிரைத்திறன்"
+   }
+  },
+  "power-kilowatt": {
+   "gender": "",
+   "short": [
+    "kW"
+   ],
+   "forms": {
+    "one|": "கிலோவாட்",
+    "one|ablative": "கிலோவாட்டில்",
+    "one|accusative": "கிலோவாட்டை",
+    "one|dative": "கிலோவாட்டுக்கு",
+    "other|": "கிலோவாட்கள்",
+    "other|ablative": "கிலோவாட்களில்",
+    "other|accusative": "கிலோவாட்களை",
+    "other|dative": "கிலோவாட்களுக்கு"
+   }
+  },
+  "power-megawatt": {
+   "gender": "",
+   "short": [
+    "MW"
+   ],
+   "forms": {
+    "one|": "மெகாவாட்",
+    "one|ablative": "மெகாவாட்டில்",
+    "one|accusative": "மெகாவாட்டை",
+    "one|dative": "மெகாவாட்டுக்கு",
+    "other|": "மெகாவாட்ஸ்",
+    "other|ablative": "மெகாவாட்ஸில்",
+    "other|accusative": "மெகாவாட்ஸை",
+    "other|dative": "மெகாவாட்ஸுக்கு"
+   }
+  },
+  "power-milliwatt": {
+   "gender": "",
+   "short": [
+    "mW"
+   ],
+   "forms": {
+    "one|": "மில்லிவாட்",
+    "one|ablative": "மில்லிவாட்டில்",
+    "one|accusative": "மில்லிவாட்டை",
+    "one|dative": "மில்லிவாட்டுக்கு",
+    "other|": "மில்லிவாட்ஸ்",
+    "other|ablative": "மில்லிவாட்ஸில்",
+    "other|accusative": "மில்லிவாட்ஸை",
+    "other|dative": "மில்லிவாட்ஸுக்கு"
+   }
+  },
+  "power-watt": {
+   "gender": "",
+   "short": [
+    "W"
+   ],
+   "forms": {
+    "one|": "வாட்",
+    "one|ablative": "வாட்டில்",
+    "one|accusative": "வாட்டை",
+    "one|dative": "வாட்டுக்கு",
+    "other|": "வாட்ஸ்",
+    "other|ablative": "வாட்ஸில்",
+    "other|accusative": "வாட்ஸை",
+    "other|dative": "வாட்ஸுக்கு"
+   }
+  },
+  "pressure-atmosphere": {
+   "gender": "",
+   "short": [
+    "atm"
+   ],
+   "forms": {
+    "other|": "வளிமண்டலங்கள்",
+    "other|ablative": "வளிமண்டலங்களில்",
+    "other|accusative": "வளிமண்டலங்களை",
+    "other|dative": "வளிமண்டலங்களுக்கு"
+   }
+  },
+  "pressure-bar": {
+   "gender": "",
+   "short": [
+    "bar",
+    "பார்"
+   ],
+   "forms": {
+    "one|ablative": "பார்-இல்",
+    "one|accusative": "பார்-ஐ",
+    "one|dative": "பார்-க்கு",
+    "other|": "பார்கள்",
+    "other|ablative": "பார்களில்",
+    "other|accusative": "பார்களை",
+    "other|dative": "பார்களுக்கு"
+   }
+  },
+  "pressure-hectopascal": {
+   "gender": "",
+   "short": [
+    "hPa"
+   ],
+   "forms": {
+    "one|": "ஹெக்டோபாஸ்கல்",
+    "one|ablative": "ஹெக்டோபாஸ்கலில்",
+    "one|accusative": "ஹெக்டோபாஸ்கலை",
+    "one|dative": "ஹெக்டோபாஸ்கலுக்கு",
+    "other|": "ஹெக்டோபாஸ்கல்",
+    "other|ablative": "ஹெக்டோபாஸ்கலில்",
+    "other|accusative": "ஹெக்டோபாஸ்கலை",
+    "other|dative": "ஹெக்டோபாஸ்கலுக்கு"
+   }
+  },
+  "pressure-inch-ofhg": {
+   "gender": "",
+   "short": [
+    "inHg"
+   ],
+   "forms": {
+    "one|": "பாதரச அங்குலம்",
+    "other|": "பாதரச அங்குலங்கள்"
+   }
+  },
+  "pressure-kilopascal": {
+   "gender": "",
+   "short": [
+    "kPa"
+   ],
+   "forms": {
+    "one|": "கிலோபாஸ்கல்",
+    "one|ablative": "கிலோபாஸ்கலில்",
+    "one|accusative": "கிலோபாஸ்கலை",
+    "one|dative": "கிலோபாஸ்கலுக்கு",
+    "other|": "கிலோபாஸ்கல்ஸ்",
+    "other|ablative": "கிலோபாஸ்கல்ஸில்",
+    "other|accusative": "கிலோபாஸ்கல்ஸை",
+    "other|dative": "கிலோபாஸ்கல்ஸுக்கு"
+   }
+  },
+  "pressure-megapascal": {
+   "gender": "",
+   "short": [
+    "MPa"
+   ],
+   "forms": {
+    "one|": "மெகாபாஸ்கல்",
+    "one|ablative": "மெகாபாஸ்கலில்",
+    "one|accusative": "மெகாபாஸ்கலை",
+    "one|dative": "மெகாபாஸ்கலுக்கு",
+    "other|": "மெகாபாஸ்கல்ஸ்",
+    "other|ablative": "மெகாபாஸ்கல்ஸில்",
+    "other|accusative": "மெகாபாஸ்கல்ஸை",
+    "other|dative": "மெகாபாஸ்கல்ஸுக்கு"
+   }
+  },
+  "pressure-millibar": {
+   "gender": "",
+   "short": [
+    "mbar"
+   ],
+   "forms": {
+    "one|": "மில்லிபார்",
+    "one|ablative": "மில்லிபாரில்",
+    "one|accusative": "மில்லிபாரை",
+    "one|dative": "மில்லிபாருக்கு",
+    "other|": "மில்லிபார்கள்",
+    "other|ablative": "மில்லிபார்களில்",
+    "other|accusative": "மில்லிபார்களை",
+    "other|dative": "மில்லிபார்களுக்கு"
+   }
+  },
+  "pressure-millimeter-ofhg": {
+   "gender": "",
+   "short": [
+    "mm Hg",
+    "mmHg"
+   ],
+   "forms": {
+    "one|": "பாதரச மில்லிமீட்டர்",
+    "one|ablative": "மில்லிமீட்டர் பாதரசத்தில்",
+    "one|accusative": "மில்லிமீட்டர் பாதரசத்தை",
+    "one|dative": "மில்லிமீட்டர் பாதரசத்திற்கு",
+    "other|": "பாதரச மில்லிமீட்டர்கள்",
+    "other|ablative": "மில்லிமீட்டர் பாதரசத்தில்",
+    "other|accusative": "மில்லிமீட்டர் பாதரசத்தை",
+    "other|dative": "மில்லிமீட்டர் பாதரசத்திற்கு"
+   }
+  },
+  "pressure-ofhg": {
+   "gender": "",
+   "short": [
+    "Hg"
+   ],
+   "forms": {
+    "one|": "பாதரசம்",
+    "other|": "பாதரசம்"
+   }
+  },
+  "pressure-pascal": {
+   "gender": "",
+   "short": [
+    "Pa"
+   ],
+   "forms": {
+    "one|": "பாஸ்கல்",
+    "one|ablative": "பாஸ்கலில்",
+    "one|accusative": "பாஸ்கலை",
+    "one|dative": "பாஸ்கலுக்கு",
+    "other|": "பாஸ்கல்கள்",
+    "other|ablative": "பாஸ்கல்களில்",
+    "other|accusative": "பாஸ்கல்களை",
+    "other|dative": "பாஸ்கல்களுக்கு"
+   }
+  },
+  "pressure-pound-force-per-square-inch": {
+   "gender": "",
+   "short": [
+    "psi"
+   ],
+   "forms": {
+    "one|": "பவுண்டு/சதுர அங்குலம்",
+    "other|": "பவுண்டுகள்/சதுர அங்குலம்"
+   }
+  },
+  "speed-kilometer-per-hour": {
+   "gender": "",
+   "short": [
+    "km/h"
+   ],
+   "forms": {
+    "one|": "கிலோமீட்டர்/மணிநேரம்",
+    "one|ablative": "கிலோமீட்டர்/மணிநேரத்தில்",
+    "one|accusative": "கிலோமீட்டர்/மணிநேரத்தை",
+    "one|dative": "கிலோமீட்டர்/மணிநேரத்திற்கு",
+    "other|": "கிலோமீட்டர்கள்/மணிநேரம்",
+    "other|ablative": "கிலோமீட்டர்கள்/மணிநேரத்தில்",
+    "other|accusative": "கிலோமீட்டர்கள்/மணிநேரத்தை",
+    "other|dative": "கிலோமீட்டர்கள்/மணிநேரத்திற்கு"
+   }
+  },
+  "speed-knot": {
+   "gender": "",
+   "short": [
+    "kn"
+   ],
+   "forms": {
+    "one|": "நாட்",
+    "other|": "நாட்"
+   }
+  },
+  "speed-light-speed": {
+   "gender": "",
+   "short": [
+    "light",
+    "ஒளிவேகம்"
+   ],
+   "forms": {
+    "one|ablative": "ஒளிவேகத்தில்",
+    "one|accusative": "ஒளிவேகத்தை",
+    "one|dative": "ஒளிவேகத்திற்கு",
+    "other|": "ஒளிவேகம்",
+    "other|ablative": "ஒளிவேகத்தில்",
+    "other|accusative": "ஒளிவேகத்தை",
+    "other|dative": "ஒளிவேகத்திற்கு"
+   }
+  },
+  "speed-meter-per-second": {
+   "gender": "",
+   "short": [
+    "m/s"
+   ],
+   "forms": {
+    "one|": "மீட்டர்/விநாடி",
+    "one|ablative": "மீட்டர்/விநாடியில்",
+    "one|accusative": "மீட்டர்/விநாடியை",
+    "one|dative": "மீட்டர்/விநாடிக்கு",
+    "other|": "மீட்டர்கள்/விநாடி",
+    "other|ablative": "மீட்டர்கள்/விநாடியில்",
+    "other|accusative": "மீட்டர்கள்/விநாடியை",
+    "other|dative": "மீட்டர்கள்/விநாடிக்கு"
+   }
+  },
+  "speed-mile-per-hour": {
+   "gender": "",
+   "short": [
+    "mph"
+   ],
+   "forms": {
+    "one|": "மைல்/மணிநேரம்",
+    "other|": "மைல்கள்/மணிநேரம்"
+   }
+  },
+  "temperature-celsius": {
+   "gender": "",
+   "short": [
+    "°C"
+   ],
+   "forms": {
+    "one|": "டிகிரி செல்சியஸ்",
+    "one|ablative": "டிகிரி செல்சியஸ்ஸில்",
+    "one|accusative": "டிகிரி செல்சியஸ்ஸை",
+    "one|dative": "டிகிரி செல்சியஸ்ஸுக்கு",
+    "other|": "டிகிரி செல்சியஸ்",
+    "other|ablative": "டிகிரி செல்சியஸ்ஸில்",
+    "other|accusative": "டிகிரி செல்சியஸ்ஸை",
+    "other|dative": "டிகிரி செல்சியஸ்ஸுக்கு"
+   }
+  },
+  "temperature-fahrenheit": {
+   "gender": "",
+   "short": [
+    "°F"
+   ],
+   "forms": {
+    "one|": "டிகிரி ஃபாரன்ஹீட்",
+    "other|": "டிகிரி ஃபாரன்ஹீட்"
+   }
+  },
+  "temperature-generic": {
+   "gender": "",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "one|": "டிகிரி வெப்பநிலை",
+    "one|ablative": "டிகிரியில்",
+    "one|accusative": "டிகிரியை",
+    "one|dative": "டிகிரிக்கு",
+    "other|": "டிகிரி",
+    "other|ablative": "டிகிரியில்",
+    "other|accusative": "டிகிரியை",
+    "other|dative": "டிகிரிக்கு"
+   }
+  },
+  "temperature-kelvin": {
+   "gender": "",
+   "short": [
+    "K"
+   ],
+   "forms": {
+    "one|": "கெல்வின்",
+    "one|ablative": "கெல்வினில்",
+    "one|accusative": "கெல்வினை",
+    "one|dative": "கெல்வினுக்கு",
+    "other|": "கெல்வின்ஸ்",
+    "other|ablative": "கெல்வின்ஸில்",
+    "other|accusative": "கெல்வின்ஸை",
+    "other|dative": "கெல்வின்ஸுக்கு"
+   }
+  },
+  "torque-newton-meter": {
+   "gender": "",
+   "short": [
+    "N⋅m"
+   ],
+   "forms": {
+    "one|": "நியூட்டன் மீட்டர்",
+    "one|ablative": "நியூட்டன் மீட்டரில்",
+    "one|accusative": "நியூட்டன் மீட்டரை",
+    "one|dative": "நியூட்டன் மீட்டருக்கு",
+    "other|": "நியூட்டன் மீட்டர்கள்",
+    "other|ablative": "நியூட்டன் மீட்டர்களில்",
+    "other|accusative": "நியூட்டன் மீட்டர்களை",
+    "other|dative": "நியூட்டன் மீட்டர்களுக்கு"
+   }
+  },
+  "torque-pound-force-foot": {
+   "gender": "",
+   "short": [
+    "lbf⋅ft"
+   ],
+   "forms": {
+    "one|": "பவுண்ட்-விசை-அடி",
+    "other|": "பவுண்ட்-விசை-அடி"
+   }
+  },
+  "volume-acre-foot": {
+   "gender": "",
+   "short": [
+    "ac ft",
+    "ஏக். அடி"
+   ],
+   "forms": {
+    "one|": "ஏக்கர் அடி",
+    "other|": "ஏக்கர் அடி"
+   }
+  },
+  "volume-barrel": {
+   "gender": "",
+   "short": [
+    "bbl"
+   ],
+   "forms": {
+    "one|": "பீப்பாய்",
+    "other|": "பீப்பாய்கள்"
+   }
+  },
+  "volume-bushel": {
+   "gender": "",
+   "short": [
+    "bu",
+    "புச."
+   ],
+   "forms": {
+    "one|": "புசல்",
+    "other|": "புசல்கள்"
+   }
+  },
+  "volume-centiliter": {
+   "gender": "",
+   "short": [
+    "cL"
+   ],
+   "forms": {
+    "one|": "சென்டிலிட்டர்",
+    "one|ablative": "சென்டிலிட்டரில்",
+    "one|accusative": "சென்டிலிட்டரை",
+    "one|dative": "சென்டிலிட்டருக்கு",
+    "other|": "சென்டிலிட்டர்கள்",
+    "other|ablative": "சென்டிலிட்டர்களில்",
+    "other|accusative": "சென்டிலிட்டர்களை",
+    "other|dative": "சென்டிலிட்டர்களுக்கு"
+   }
+  },
+  "volume-cubic-centimeter": {
+   "gender": "",
+   "short": [
+    "cm³"
+   ],
+   "forms": {
+    "one|": "கன சென்டிமீட்டர்",
+    "one|ablative": "கன சென்டிமீட்டரில்",
+    "one|accusative": "கன சென்டிமீட்டரை",
+    "one|dative": "கன சென்டிமீட்டருக்கு",
+    "other|": "கன சென்டிமீட்டர்கள்",
+    "other|ablative": "கன சென்டிமீட்டர்களில்",
+    "other|accusative": "கன சென்டிமீட்டர்களை",
+    "other|dative": "கன சென்டிமீட்டர்களுக்கு"
+   }
+  },
+  "volume-cubic-foot": {
+   "gender": "",
+   "short": [
+    "ft³"
+   ],
+   "forms": {
+    "one|": "கன அடி",
+    "other|": "கன அடி"
+   }
+  },
+  "volume-cubic-inch": {
+   "gender": "",
+   "short": [
+    "in³"
+   ],
+   "forms": {
+    "one|": "கன அங்குலம்",
+    "other|": "கன அங்குலங்கள்"
+   }
+  },
+  "volume-cubic-kilometer": {
+   "gender": "",
+   "short": [
+    "km³"
+   ],
+   "forms": {
+    "one|": "கன கிலோமீட்டர்",
+    "one|ablative": "கன கிலோமீட்டரில்",
+    "one|accusative": "கன கிலோமீட்டரை",
+    "one|dative": "கன கிலோமீட்டருக்கு",
+    "other|": "கன கிலோமீட்டர்கள்",
+    "other|ablative": "கன கிலோமீட்டர்களில்",
+    "other|accusative": "கன கிலோமீட்டர்களை",
+    "other|dative": "கன கிலோமீட்டர்களுக்கு"
+   }
+  },
+  "volume-cubic-meter": {
+   "gender": "",
+   "short": [
+    "m³"
+   ],
+   "forms": {
+    "one|": "கன மீட்டர்",
+    "one|ablative": "கன மீட்டரில்",
+    "one|accusative": "கன மீட்டரை",
+    "one|dative": "கன மீட்டருக்கு",
+    "other|": "கன மீட்டர்கள்",
+    "other|ablative": "கன மீட்டர்களில்",
+    "other|accusative": "கன மீட்டர்களை",
+    "other|dative": "கன மீட்டர்களுக்கு"
+   }
+  },
+  "volume-cubic-mile": {
+   "gender": "",
+   "short": [
+    "mi³"
+   ],
+   "forms": {
+    "one|": "கன மைல்",
+    "other|": "கன மைல்கள்"
+   }
+  },
+  "volume-cubic-yard": {
+   "gender": "",
+   "short": [
+    "yd³"
+   ],
+   "forms": {
+    "one|": "கன யார்டு",
+    "other|": "கன யார்டுகள்"
+   }
+  },
+  "volume-cup": {
+   "gender": "",
+   "short": [
+    "c",
+    "கோ."
+   ],
+   "forms": {
+    "one|": "கோப்பை",
+    "other|": "கோப்பைகள்"
+   }
+  },
+  "volume-cup-metric": {
+   "gender": "",
+   "short": [
+    "mc"
+   ],
+   "forms": {
+    "one|": "மெட்ரிக் கோப்பை",
+    "one|ablative": "மெட்ரிக் கோப்பையில்",
+    "one|accusative": "மெட்ரிக் கோப்பையை",
+    "one|dative": "மெட்ரிக் கோப்பைக்கு",
+    "other|": "மெட்ரிக் கோப்பைகள்",
+    "other|ablative": "மெட்ரிக் கோப்பைகளில்",
+    "other|accusative": "மெட்ரிக் கோப்பைகளை",
+    "other|dative": "மெட்ரிக் கோப்பைகளுக்கு"
+   }
+  },
+  "volume-deciliter": {
+   "gender": "",
+   "short": [
+    "dL"
+   ],
+   "forms": {
+    "one|": "டெசிலிட்டர்",
+    "one|ablative": "டெசிலிட்டரில்",
+    "one|accusative": "டெசிலிட்டரை",
+    "one|dative": "டெசிலிட்டருக்கு",
+    "other|": "டெசிலிட்டர்கள்",
+    "other|ablative": "டெசிலிட்டர்களில்",
+    "other|accusative": "டெசிலிட்டர்களை",
+    "other|dative": "டெசிலிட்டர்களுக்கு"
+   }
+  },
+  "volume-dessert-spoon": {
+   "gender": "",
+   "short": [
+    "dsp"
+   ],
+   "forms": {
+    "one|": "இனிப்புக் கரண்டி",
+    "other|": "இனிப்புக் கரண்டி"
+   }
+  },
+  "volume-dessert-spoon-imperial": {
+   "gender": "",
+   "short": [
+    "dstspn Imp",
+    "இ.க. இம்பீ."
+   ],
+   "forms": {
+    "one|": "இம்பீரியல் இனிப்புக் கரண்டி",
+    "other|": "இம்பீரியல் இனிப்புக் கரண்டிகள்"
+   }
+  },
+  "volume-dram": {
+   "gender": "",
+   "short": [
+    "dram fl",
+    "டிரா.தி."
+   ],
+   "forms": {
+    "one|": "டிராம்",
+    "other|": "டிராம்கள்"
+   }
+  },
+  "volume-drop": {
+   "gender": "",
+   "short": [
+    "drop",
+    "துளி"
+   ],
+   "forms": {
+    "other|": "துளிகள்"
+   }
+  },
+  "volume-fluid-ounce": {
+   "gender": "",
+   "short": [
+    "fl oz US",
+    "தி. அவு."
+   ],
+   "forms": {
+    "one|": "திரவ அவுன்ஸ்",
+    "other|": "திரவ அவுன்ஸ்கள்"
+   }
+  },
+  "volume-fluid-ounce-imperial": {
+   "gender": "",
+   "short": [
+    "fl oz Imp.",
+    "தி. அவு. இம்பீ."
+   ],
+   "forms": {
+    "one|": "இம்பீரியல் திரவ அவுன்ஸ்",
+    "other|": "இம்பீரியல் திரவ அவுன்ஸ்கள்"
+   }
+  },
+  "volume-fluid-ounce-metric": {
+   "gender": "",
+   "short": [
+    "fl oz m."
+   ],
+   "forms": {
+    "one|": "மெட்ரிக் திரவ அவுன்ஸ்",
+    "other|": "மெட்ரிக் திரவ அவுன்ஸ்"
+   }
+  },
+  "volume-gallon": {
+   "gender": "",
+   "short": [
+    "gal US",
+    "கேல."
+   ],
+   "forms": {
+    "one|": "கேலன்",
+    "other|": "கேலன்கள்"
+   }
+  },
+  "volume-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "gal Imp.",
+    "கேல. இம்."
+   ],
+   "forms": {
+    "one|": "இம்பீ. கேலன்",
+    "other|": "இம்பீ. கேலன்கள்"
+   }
+  },
+  "volume-hectoliter": {
+   "gender": "",
+   "short": [
+    "hL"
+   ],
+   "forms": {
+    "one|": "ஹெக்டோலிட்டர்",
+    "one|ablative": "ஹெக்டோலிட்டரில்",
+    "one|accusative": "ஹெக்டோலிட்டரை",
+    "one|dative": "ஹெக்டோலிட்டருக்கு",
+    "other|": "ஹெக்டோலிட்டர்கள்",
+    "other|ablative": "ஹெக்டோலிட்டர்களில்",
+    "other|accusative": "ஹெக்டோலிட்டர்களை",
+    "other|dative": "ஹெக்டோலிட்டர்களுக்கு"
+   }
+  },
+  "volume-jigger": {
+   "gender": "",
+   "short": [
+    "jigger",
+    "ஜிக."
+   ],
+   "forms": {
+    "one|": "ஜிகர்",
+    "other|": "ஜிகர்கள்"
+   }
+  },
+  "volume-liter": {
+   "gender": "",
+   "short": [
+    "L"
+   ],
+   "forms": {
+    "one|": "லிட்டர்",
+    "one|ablative": "லிட்டரில்",
+    "one|accusative": "லிட்டரை",
+    "one|dative": "லிட்டருக்கு",
+    "other|": "லிட்டர்கள்",
+    "other|ablative": "லிட்டர்களில்",
+    "other|accusative": "லிட்டர்களை",
+    "other|dative": "லிட்டர்களுக்கு"
+   }
+  },
+  "volume-megaliter": {
+   "gender": "",
+   "short": [
+    "ML"
+   ],
+   "forms": {
+    "one|": "மெகாலிட்டர்",
+    "one|ablative": "மெகாலிட்டரில்",
+    "one|accusative": "மெகாலிட்டரை",
+    "one|dative": "மெகாலிட்டருக்கு",
+    "other|": "மெகாலிட்டர்கள்",
+    "other|ablative": "மெகாலிட்டர்களில்",
+    "other|accusative": "மெகாலிட்டர்களை",
+    "other|dative": "மெகாலிட்டர்களுக்கு"
+   }
+  },
+  "volume-milliliter": {
+   "gender": "",
+   "short": [
+    "mL"
+   ],
+   "forms": {
+    "one|": "மில்லிலிட்டர்",
+    "one|ablative": "மில்லிலிட்டரில்",
+    "one|accusative": "மில்லிலிட்டரை",
+    "one|dative": "மில்லிலிட்டருக்கு",
+    "other|": "மில்லிலிட்டர்கள்",
+    "other|ablative": "மில்லிலிட்டர்களில்",
+    "other|accusative": "மில்லிலிட்டர்களை",
+    "other|dative": "மில்லிலிட்டர்களுக்கு"
+   }
+  },
+  "volume-pinch": {
+   "gender": "",
+   "short": [
+    "pinch",
+    "சிட்டி"
+   ],
+   "forms": {
+    "one|": "சிட்டிகை",
+    "other|": "சிட்டிகை"
+   }
+  },
+  "volume-pint": {
+   "gender": "",
+   "short": [
+    "pt",
+    "பின்."
+   ],
+   "forms": {
+    "one|": "பின்ட்",
+    "other|": "பின்ட்கள்"
+   }
+  },
+  "volume-pint-metric": {
+   "gender": "",
+   "short": [
+    "mpt"
+   ],
+   "forms": {
+    "one|": "மெட்ரிக் பின்ட்",
+    "one|ablative": "மெட்ரிக் பின்ட்டில்",
+    "one|accusative": "மெட்ரிக் பின்ட்டை",
+    "one|dative": "மெட்ரிக் பின்ட்டுக்கு",
+    "other|": "மெட்ரிக் பின்ட்கள்",
+    "other|ablative": "மெட்ரிக் பின்ட்களில்",
+    "other|accusative": "மெட்ரிக் பின்ட்களை",
+    "other|dative": "மெட்ரிக் பின்ட்களுக்கு"
+   }
+  },
+  "volume-quart": {
+   "gender": "",
+   "short": [
+    "qt"
+   ],
+   "forms": {
+    "one|": "குவார்ட்",
+    "other|": "குவார்ட்ஸ்"
+   }
+  },
+  "volume-quart-imperial": {
+   "gender": "",
+   "short": [
+    "qt Imp.",
+    "குவாட். இம்பீ."
+   ],
+   "forms": {
+    "one|": "இம்பீரியல் குவார்ட்",
+    "other|": "இம்பீரியல் குவார்ட்ஸ்"
+   }
+  },
+  "volume-tablespoon": {
+   "gender": "",
+   "short": [
+    "Tbsp"
+   ],
+   "forms": {
+    "one|": "மேஜைக்கரண்டி",
+    "other|": "மேஜைக்கரண்டிகள்"
+   }
+  },
+  "volume-teaspoon": {
+   "gender": "",
+   "short": [
+    "tsp"
+   ],
+   "forms": {
+    "one|": "தேக்கரண்டி",
+    "other|": "தேக்கரண்டிகள்"
+   }
+  }
+ },
+ "scales": {},
+ "decimal": ".",
+ "months": [
+  "ஜனவரி",
+  "பிப்ரவரி",
+  "மார்ச்",
+  "ஏப்ரல்",
+  "மே",
+  "ஜூன்",
+  "ஜூலை",
+  "ஆகஸ்ட்",
+  "செப்டம்பர்",
+  "அக்டோபர்",
+  "நவம்பர்",
+  "டிசம்பர்"
+ ],
+ "date": "d MMMM, y"
+}

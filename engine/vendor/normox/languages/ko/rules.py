@@ -12,6 +12,7 @@ THINGS = (
     r"달(?!러)|번(?!지|길|가|호|방|대|홀|타자|출구|국도|버스|선발|주자|시드|트랙|레인|게이트|마"
     r"| ?(?:출구|타자|버스|국도|홀|트랙|문제|문항|질문|확진|환자|선수|후보|자리|채널|창구|좌석"
     r"|게이트|승강장|탑승구|플랫폼))"
+    r"|봉(?=[만을은이에씩과 ,.]|$)|포(?=[를만씩,.]| (?!세대)|$)|팩(?![트스토])|톨|묶음|포대|캔(?!버)|컷(?!오)"
     r"|잔|권(?! ?분립)|장(?!조|관)|배(?!럴|당|송|터)|병|컵|통|벌|켤레|송이|그루|자루|봉지|상자|박스|팀"
     r"|경기(?!도)|골|차례|군데|척|쌍|줄|끼|모금|방울"
     r"|숟가락|큰술|작은술|스푼|캡슐|조각|글자|나라|세트|판|채|표|곡|작품|자리|방(?!향)|알|편|종류|건(?!물)"
@@ -58,8 +59,23 @@ MACHINES = re.compile(
     r"(?:차|차량|버스|트럭|택시|헬기|컴퓨터|카메라|오토바이|자전거|PC|폰|노트북|장비|로봇|TV"
     r"|(?:항공|비행|전투|여객|수송|폭격|초계|세탁|건조|발전|굴착|굴삭|복사|정수|청정|단말|자판|인쇄)기"
     r"|예인선|어선|함선|여객선|유람선|군함|구축함|잠수함|함정|드론|전차|탱크|크레인"
-    r"|엔진|서버|냉장고|에어컨|모니터|프린터|피아노)[가는를은이]? ?$"
+    r"|엔진|서버|냉장고|에어컨|모니터|프린터|피아노|모터|펌프|히터|보일러|스피커|태블릿|스쿠터|킥보드|열차|침대|지게차"
+    r"|(?:선풍|전화|청소|안마|포장|충전|계산|제습|가습|식기세척|소화|게임|분쇄|압축|기중)기)[가는를은이]? ?$"
 )
+# "모터를 2대 채용하여" are two machines.
+TWO_MACHINES = re.compile(
+    r" ?대 ?(?:(?:채용|설치|구매|구입|도입|보유|운영|투입|배치|판매|생산|주문"
+    r"|대여|추가|교체|구축|확보|기증|장착|사용|증설|증차|주차)"
+    r"(?:[하했해할한함됐된될되돼,.]|$)|샀|사서|팔았|빌[려렸]|갖[고추춘]|두고|놓[고았]|있[다어었는고])"
+)
+# Bunches of vegetables: "대파 1단". Elsewhere "1단" is a gear or a grade.
+BUNCHES = re.compile(
+    r"(?:(?<![가-힣])파|[대쪽실]파|시금치|부추|미나리|열무|얼갈이|쑥갓"
+    r"|깻잎|냉이|달래|나물|아욱|근대|장미|장작|볏짚)[를은는이가]? ?$"
+)
+# The rent of a room, "500/45": what is paid once and what is paid each month.
+RENT = re.compile(r"(?<![\d/.,])([1-9]\d{0,2}[05]0)/([1-9]\d{1,2})(?![\d/%]|[.,]\d|월|일)")
+RENTED = re.compile(r"월세|보증금|원룸|투룸|쓰리룸|오피스텔|반전세|관리비|임대")
 # The last syllables of native numbers before a counted word. No Sino-Korean number ends in them.
 NATIVE_ENDS = "한두세네섯곱덟홉열무른흔쉰순든첫"
 ORDINALS = [
@@ -81,8 +97,26 @@ class Rules(east_asian.Rules):
     hyphen = " 다시 "
     sums: ClassVar[dict[str, str]] = {"+": " 더하기 ", "-": " 빼기 ", "×": " 곱하기 ", "÷": " 나누기 ", "=": "은 "}
     squared, cubed, plus, hash_word = "의 제곱", "의 세제곱", " 플러스 ", " 샵"
-    codes = r"인증 ?번호|비밀 ?번호|비번|인증 ?코드|암호|패스워드"
+    codes = r"인증 ?번호|비밀 ?번호|비번|공동 ?현관|도어락|인증 ?코드|암호|패스워드"
     pressure = ("혈압", "에 ")
+    star_word, keys = " 별표", "비번|비밀 ?번호|현관|도어락|누르|누른|눌러"
+    metre, quarter = "미터 ", r"\1년 \2분기"
+    sides = "(?:세로|가로|높이|폭|너비|깊이|길이)"
+    models = "샤오미|비보|오포"
+    day_before = r"(?:마감일?|일시|날짜|기간|접수|일정)[은는:： ]{1,2}"
+    day_after = (
+        r"(?<=\.\d\d) ?까지(?! ?(?:떨|내[려리]|하락|상승|올|낮|높|치솟|줄|늘|오르|뛰|확대|축소|증가|감소|벌))"
+        r"|(?<=\.\d\d)일(?![가-힣]{2})| ?(?:마감|당일|오전|오후|새벽|저녁|오픈|개봉|출시|개강|발매|출발|입고)"
+        r"|에 ?(?:봐|보자|봬|만나|뵙|가[요자]|갈게|출발|오픈|시작)"
+    )
+    no_day = "월|제|버전|약|평균|총|규모"
+    date_signs = ("월", "일")
+    history = (
+        "운동(?![량화기장선])|(?<=3\\.1)절|쿠데타|전쟁|광복|만세|테러|세월호|군사|반란|의거|참사|대?지진|총선|대선|지방선거|재보선|민주|학살"
+        "|사변|합의|사태|선언|조치|대책|항쟁|사건|혁명|공동선언|공동성명|남침|묘지|세대"
+    )
+    famous: ClassVar[set[str]] = {"2.8", "3.1", "3.9", "4.3", "5.4", "5.9", "6.1", "6.3", "7.4", "7.7", "10.4", "12.3"}
+    figures = ("그림|(?<![가-힣])표|문제|예제|도표", "[개명장점번일월년]")
     how_many = (
         "몇",
         {
@@ -174,6 +208,38 @@ class Rules(east_asian.Rules):
     }
 
     def prepare(self, text: str) -> str:
+        # "3M에서는" is a company, "길이 3M" three metres.
+        text = re.sub(
+            r"(?:(?<=한국)|(?<=한국 )|(?<![\w.,])(?<![\w.,] ))3M(?=에서|사(?![가-힣])|[은는의을를과] |코리아| ?본사)"
+            r"|(?<![\d.,])3M(?=\(쓰리엠| ?(?:코리아|본사|제품|테이프|필터|마스크|포스트잇|스카치|귀마개|방진|청소포))",
+            "쓰리엠",
+            text,
+        )
+        if RENTED.search(text):
+            text = RENT.sub(lambda m: f"{self._sino(m[1])}에 {self._sino(m[2])}", text)
+        # "500원/kg", "5만원/월"
+        text = re.sub(
+            r"(?<![\w.,])(\d[\d,.]*[만천백]*원)/1?(kg|g|L|개|인|명|시간|박|평|장|병|건|회)(?![\w/])",
+            lambda m: f"{self.how_many[1].get(m[2], m[2])}당 {m[1]}",
+            text,
+        )
+        text = re.sub(r"(?<![\w.,/])(\d[\d,.]*[만천백]*원)/([월일년])(?![\w/])", r"\2 \1", text)
+        text = re.sub(r"(?<![A-Za-z\d])(kg|g|km|L|cm|m)당(?![가-힣])", lambda m: f"{self.how_many[1][m[1]]}당", text)
+        # "B1F", "2F", "p.23", "5월 3~5일", "6410 강의실" and the time of a race "9초38"
+        text = re.sub(r"(?<![A-Za-z\d-])B([1-9])F(?![A-Za-z\d])", r"지하 \1층", text)
+        text = re.sub(r"(?<![\w.,/-])([1-9]\d?)F(?![\w%]|/W)", r"\1층", text, flags=re.ASCII)
+        text = re.sub(r"(?<![A-Za-z.])[Pp]\. ?(\d{1,3})(?![\dA-Za-z]|[-~.,]\d)", r"\1페이지", text)
+        text = re.sub(r"(?<=\d월)( ?\d\d?) ?[-~～∼] ?(\d\d?)(?=일)", r"\1일~\2", text)
+        text = re.sub(
+            r"(?<![\d.,])([1-9]\d{3})(?= ?강의실)", lambda m: m[0] if m[1].endswith("00") else self.digits(m[1]), text
+        )
+        text = re.sub(r"(?<=\d초)(\d\d)(?![\d.]|[가-힣]?[개명])", lambda m: self.digits(m[1]), text)
+        # A film and its second part in quotes: "‘술꾼도시여자들2’".
+        text = re.sub(
+            r"([‘'\"“<《][^‘’'\"“”<>《》\d\n]{0,20}[가-힣]{3})(?<!시즌)([23])(?=[’'\"”>》])",
+            lambda m: m[1] + ("투" if m[2] == "2" else "쓰리"),
+            text,
+        )
         # "1번부터 10번까지" are numbers, and "견적서 2부" two copies.
         text = re.sub(
             r"(?<!\d)(\d{1,3})번부터 (\d{1,3})번(?=까지)",
@@ -211,14 +277,7 @@ class Rules(east_asian.Rules):
         text = re.sub(
             r"(?<![\dA-Za-z.])(?:1\d|20|[1-9])(?:st|nd|rd|th)(?= ?[가-힣]| [A-Za-z])", self._english_ordinal, text
         )
-        text = re.sub(r"(?<![\d.])6\.25(?= ?전쟁)", "육이오", text)
-        # Days of history with a point: "2.13 합의", "5.18 민주화운동".
-        text = re.sub(
-            r"(?<![\d.])(\d{1,2})\.(\d{1,2})(?![\d.%])"
-            r"(?= ?(?:합의|사태|선언|조치|대책|항쟁|사건|혁명|공동성명|민주화))",
-            self._day_of_history,
-            text,
-        )
+        text = re.sub(r"(?<![\d.])6\.25(?= ?(?:전쟁|때|참전|당시|직후|발발|남침|동란))", "육이오", text)
         # "1TEAM" and "fromis_9" are names, but "5GHZ" a unit.
         text = re.sub(
             r"(?<![\w.,/-])([1-9])(?=([A-Z]{3,})(?![A-Za-z\d]))",
@@ -346,8 +405,12 @@ class Rules(east_asian.Rules):
         """As in "5·18", which is "오일팔", and "12·12" is "십이십이"."""
         if not 1 <= int(found[1]) <= 12 or not 1 <= int(found[2]) <= 31:
             return found[0]
-        month, day = int(found[1]), found[2]
-        return self.count(month, "", "", "") + ("십이" if day == "12" else self.digits(day))
+        return self.day_of_history(int(found[1]), found[2])
+
+    def day_of_history(self, month: int, day: str) -> str:
+        return self.count(month, "", "", "") + (
+            "십이" if day == "12" else "십" if (month, day) == (6, "10") else self.digits(day)
+        )
 
     def count(self, number: int, digits: str, before: str, after: str) -> str:
         if number == 0:
@@ -393,10 +456,14 @@ class Rules(east_asian.Rules):
             return number <= 10
         if HOUR.match(after):
             return number <= 12
+        if re.match(r" ?단(?![가-힣])", after) and BUNCHES.search(before):
+            return number <= 20
         if re.match(r" ?대", after):
             # "20대" are people in their twenties and "4대 보험" the four kinds, but "차 3대" are three cars.
             if not MACHINES.search(before) and GENERATIONS.match(after):
                 return False
+            if TWO_MACHINES.match(after) and (number % 10 or re.search(r"[을를] ?$", before)):
+                return number <= 20
             return number <= 20 and bool(MACHINES.search(before) or (number % 10 and CARS.match(after)))
         # Cases in the news are Sino-Korean past ten: "십사 건".
         return number <= (10 if re.match(r" ?(?:배|건)", after) else 20) and SMALL.match(after) is not None
@@ -454,6 +521,9 @@ class Rules(east_asian.Rules):
 
     def below_zero(self, said: str, unit: str) -> str:
         return ("영하 " if unit == "°C" else self.minus) + said
+
+    def _counted(self, unit: str) -> str:
+        return "시간" if unit == "h" else super()._counted(unit)
 
     def day(self, year: str, month: int, day: int) -> str:
         said = self.digits(year) if len(year) == 2 and year[0] == "0" else self.count(int(year), "", "", "년")

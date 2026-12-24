@@ -7,7 +7,7 @@ ratios and inches are written so that the common code reads them.
 import re
 from typing import TYPE_CHECKING
 
-from mimvox_normalizer import rules
+from mimvox_normalizer import rules, slavic
 from mimvox_normalizer.rules import LETTER, SPACE, Found, ahead, either
 from mimvox_normalizer.written import from_roman, roman
 
@@ -75,7 +75,8 @@ NAMED_DAY = re.compile(
 )
 # "18.4.NIGHT RUN" and "Press. 20. 3. Sdílet": from the 13th on, no chapter.
 DAY_BEFORE_NAME = re.compile(
-    rf"(?:(?<![\w.,:/-])|(?<=[.!?]{SPACE}))(1[3-9]|2\d|3[01])\.({SPACE}?)(0?[1-9]|1[0-2])\.({SPACE}?)(?=[^\W\d_a-z]{LETTER})"
+    rf"(?:(?<![\w.,:/-])|(?<=[.!?]{SPACE}))(1[3-9]|2\d|3[01])\.({SPACE}?)(0?[1-9]|"
+    rf"1[0-2])\.({SPACE}?)(?=[^\W\d_a-z]{LETTER})"
 )
 # "V letech 1879-80", "sezona 2003-04": the second year has two digits.
 SHORT_YEARS = re.compile(r"(?<![\w.,/-])((?:1[89]|20)\d)(\d)[-–](\d\d)(?![\w/-]|[.,]\d)")
@@ -130,7 +131,8 @@ NAMES = {"op": "opus", "mod": "model"}
 INCH = re.compile(r'(?<![\w"“„])(\d{1,3}(?:[.,]\d)?)["”](?![\w"”“])')
 # "09,00-16,00": no other number starts with a zero.
 ZERO_HOURS = re.compile(
-    rf"(?<![\w.,/-])(0\d),([0-5]\d)({SPACE}?[-–—]{SPACE}?)([01]\d|2[0-4]),([0-5]\d)(?![\w]|[.,]\d|{SPACE}?(?:Kč|€|\$|%))"
+    rf"(?<![\w.,/-])(0\d),([0-5]\d)({SPACE}?[-–—]{SPACE}?)([01]\d|2[0-4]),([0-5]\d)(?![\w]|[.,]\d|{SPACE}?(?:Kč|"
+    rf"€|\$|%))"
 )
 # The words before a number or a paragraph that ask for one case.
 GENITIVE = "od|do|z|ze|bez|kolem|okolo|dle|podle|kromě|během|u"
@@ -140,13 +142,15 @@ OF_SECTION = re.compile(
 )
 BY_SECTION = re.compile(rf"(?<!\w)((?i:s|se|před|nad|pod|mezi){SPACE})§{SPACE}?(?=\d)")
 OF_ARTICLE = re.compile(
-    rf"(?<!\w)((?i:{GENITIVE}|{DATIVE}|v|ve|o|při|ustanovení|znění|smyslu|porušení){SPACE})čl\.{SPACE}?(?=\d|[IVX]+(?!\w))"
+    rf"(?<!\w)((?i:{GENITIVE}|{DATIVE}|v|ve|o|při|ustanovení|znění|smyslu|porušení){SPACE})čl\.{SPACE}?(?=\d|"
+    rf"[IVX]+(?!\w))"
 )
 OF_PART = re.compile(rf"(?<!\w)((?i:{GENITIVE}){SPACE})odst\.{SPACE}?(?=\d)")
 IN_PART = re.compile(rf"(?<!\w)((?i:{DATIVE}|v|ve){SPACE})odst\.{SPACE}?(?=\d)")
 # "Měření do 400 A" is a current where the line speaks of electricity; "Praha 5 A" is not.
 CURRENT = re.compile(
-    rf"(?<![\w.,/-])(?!(?:19|20)\d\d{SPACE})(\d{{1,4}}(?:[.,]\d+)?){SPACE}?A(?=[),;.!?]|{SPACE}+[a-záčďéěíňóřšťúůýž(/]|{SPACE}*(?:$|\n))"
+    rf"(?<![\w.,/-])(?!(?:19|20)\d\d{SPACE})(\d{{1,4}}(?:[.,]\d+)?){SPACE}?A(?=[),;.!?]|"
+    rf"{SPACE}+[a-záčďéěíňóřšťúůýž(/]|{SPACE}*(?:$|\n))"
 )
 ELECTRIC = re.compile(
     r"(?i)(?<!\w)(?:elektr|proud|jisti[čt]|ampér|pojist|rozvad|rozvod|zásuv|napět"
@@ -155,7 +159,8 @@ ELECTRIC = re.compile(
 # "Do 5ti dnů" is a genitive, "5-ti chodové menu" one word.
 WITH_TI = re.compile(rf"(?<![\w.,/-])(\d{{1,2}})(?:{SPACE}?-{SPACE}?)?ti(?!\w)")
 GROWS = re.compile(
-    rf"{WITH_TI.pattern}{SPACE}?(?=(?:let(?:[ýáé]|ým|ou)|chodov|denn|hodinov|minutov|týdenn|měsíčn|členn|místn|dveřov|pokojov|patrov"
+    rf"{WITH_TI.pattern}{SPACE}?(?=(?:let(?:[ýáé]|ým|ou)|chodov|denn|hodinov|minutov|týdenn|měsíčn|členn|místn|"
+    rf"dveřov|pokojov|patrov"
     r"|stupňov|bodov|hvězdičkov|rychlostn|litrov|metrov|kilov|kilometrov|procentn|palcov|díln|dílov|násobn)\w*)"
 )
 # "Desítka" of the 10 and "šestka" of the 486: the names of numbers are nouns.
@@ -182,14 +187,16 @@ MORE_THAN = re.compile(rf"(?<![\w<>/\"'=-])([<>]){SPACE}?(?=\d+(?:[.,]\d+)?{SPAC
 # Czech writes the adjective without a space, "100% bavlna", and the count with one, "100 % bavlny".
 # "100% bezpečná" is "stoprocentně bezpečná", but "100% celé částky" and "100% dotázaných" count a part.
 WHOLLY = re.compile(
-    rf"(?<![\w.,/-])100%{SPACE}(?={LETTER}{{2,}}(?:ý|(?<!m)á|é|přírodní)(?!\w)(?P<next>{SPACE}{LETTER}+)?|přírodní(?!\w))"
+    rf"(?<![\w.,/-])100%{SPACE}(?={LETTER}{{2,}}(?:ý|(?<!m)á|é|přírodní)(?!\w)(?P<next>{SPACE}{LETTER}+)?|"
+    rf"přírodní(?!\w))"
 )
 AMOUNTS = re.compile(rf"{LETTER}+{SPACE}(?:mzd|částk|cen|hodnot|sum|výš|kapacit|dávk|ploch|dob)")
 # A noun that is no genitive takes an adjective: "100% výsledek", "67% čokoláda", "50% slevu".
 PER_CENT_NOUN = re.compile(
     rf"(?<![\w.,/–-])(\d{{1,3}})%{SPACE}(?=(?:{LETTER}+(?:ý|á|ou|ým){SPACE})?(?:"
     r"(?:čokolád|bavln|záruk|jistot|slev|kvalit|šanc|vln|náhrad|shod|kontrol|sazb)(?:a|u|ou)|šanc[ei]"
-    r"|(?:účinnost|spolehlivost|transparentnost|úspěšnost|spokojenost|přesnost|pravděpodobnost|bezpečnost|čistot)(?:í|a|u|ou)?"
+    r"|(?:účinnost|spolehlivost|transparentnost|úspěšnost|spokojenost|přesnost|pravděpodobnost|bezpečnost|"
+    r"čistot)(?:í|a|u|ou)?"
     r"|(?:výsledek|výkon|alkohol|polyester|roztok|podíl|nárok|zájem|efekt|kašmír|akryl|nylon|úspěch|nárůst|pokles"
     r"|originál|recyklát|len)(?!\w)|(?:výsledk|výkon|roztok|podíl|úspěch|originál)em)(?!\w))"
 )
@@ -236,10 +243,12 @@ FROM_TIME = re.compile(
     rf"(?<!\w)(?i:od|do|kolem|okolo){SPACE}(?P<at>{TIME}(?:{SPACE}?[-–—]{SPACE}?{TIME})?{HOURS_WORD})"
 )
 AT_TIME = re.compile(
-    rf"(?<![\w-])(?P<word>po|před|Před){SPACE}(?P<at>(\d{{1,2}}):00(?![\d:]|[.,]\d){HOURS_WORD})(?!{SPACE}?[-–—]{SPACE}?\d)"
+    rf"(?<![\w-])(?P<word>po|před|Před){SPACE}(?P<at>(\d{{1,2}}):00(?![\d:]|"
+    rf"[.,]\d){HOURS_WORD})(?!{SPACE}?[-–—]{SPACE}?\d)"
 )
 BETWEEN = re.compile(
-    rf"(?<!\w)(?i:mezi){SPACE}(?P<at>(\d{{1,2}})(:00|{SPACE}?h(?:od)?\.?)(?:{SPACE}?[-–—]{SPACE}?|{SPACE}(?:a|až){SPACE})(\d{{1,2}})"
+    rf"(?<!\w)(?i:mezi){SPACE}(?P<at>(\d{{1,2}})(:00|{SPACE}?h(?:od)?\.?)(?:{SPACE}?[-–—]{SPACE}?|{SPACE}(?:a|"
+    rf"až){SPACE})(\d{{1,2}})"
     rf"(?:(:00)(?![\d:]|[.,]\d){HOURS_WORD}|{SPACE}?h(?:od(?:inou)?)?(?!\w)))"
 )
 LAST_HOUR = 24
@@ -254,18 +263,186 @@ ORDINAL_AFTER = re.compile(
     r"|stupně|lekce|série|dílu|v měsíci|t\. ?m)(?!\w))"
 )
 
+# "27.12" after these words is a day.
+DAY_BEFORE = "na|za|po|před|do|od|z|ze|k|ke|dnes|zítra|pozítří|včera|datum|pondělí|úterý|středa|středu|čtvrtek|pátek"
+DAY_BEFORE += "|sobota|sobotu|neděle|neděli"
+DAY_FOLLOWS = "a|i|nebo|či|v|ve|na|od|do|po|pro|je|jsou|není|ale|bude|byl|byla|bylo|volno|zavřeno|otevřeno|už|ještě"
+NO_DAYS = (
+    r"(?:vzrost|vzrůst|stoup|kles|zvýš|zvyš|sníž|sniž|vynásob|děl|vyděl|aktualiz|verz|kurz|více|víc|méně|míň|zkrá)\w*"
+)
+CONTRACT = (
+    r"(?:(?:faktur\w*|smlouv\w*|smluv\w*|objednáv\w+|zakáz\w+|pojist\w+|účt\w+|účet"
+    r"|elektroměr\w*|zásilk\w+|"
+    r"variabilní symbol|VS)"
+    r"(?: (?:č\.|čís\.|číslo))?|čísl[oaeu]m?(?: (?:smlouvy|faktury|objednávky|účtu|zakázky|zásilky|pojistky|"
+    r"elektroměru))?|č\.)"
+)
+ROMAN_NOUN = re.compile(
+    rf"{SPACE}(?:festival|etap|lig|kol|sezón|sezon|kongres|sjezd|třída|fáz|část|kategori|skupin|turnaj|sraz|"
+    rf"divizi|divize|patro)"
+)
+OFTEN_SIGN = re.compile(rf"(?<![\w.,/-])(\d{{1,3}})×(?={SPACE}{LETTER})")
+PAY = r"(?:zapla[tť]|plat|uhra[dď]|uhraz|splat|odevzd|vrá[tť]|pošl|poslat|nájem|termín)\w*"
+SHORT_MONTHS = {"led": 1, "úno": 2, "únr": 2, "bře": 3, "dub": 4, "kvě": 5, "čvn": 6, "čvc": 7, "srp": 8, "zář": 9}
+SHORT_MONTHS |= {"říj": 10, "lis": 11, "pro": 12}
+DAY_GOES_ON = r"\.?(?:\s*$|[,;)!?]| (?:v|ve|od|do|ráno|dopoledne|odpoledne|večer|nebo|a|i|\d{1,2}[:.]\d\d)(?!\w))"
+MONTHS_TO = [
+    "lednu",
+    "únoru",
+    "březnu",
+    "dubnu",
+    "květnu",
+    "červnu",
+    "červenci",
+    "srpnu",
+    "září",
+    "říjnu",
+    "listopadu",
+    "prosinci",
+]
+MONTHS_WITH = [
+    "lednem",
+    "únorem",
+    "březnem",
+    "dubnem",
+    "květnem",
+    "červnem",
+    "červencem",
+    "srpnem",
+    "zářím",
+    "říjnem",
+    "listopadem",
+    "prosincem",
+]
+# "k 31. 12. 2024", "před 24. 12.": the month goes with the day there.
+DAY_IN_CASE = re.compile(
+    rf"(?<!\w)((?i:(?P<to>k|ke)|před|mezi) )(0?[1-9]|[12]\d|3[01])\.{SPACE}?(0?[1-9]|"
+    rf"1[0-2])(?:\.(?P<year>{SPACE}?(?:19|20)\d\d(?!\d))?|(?<=[01]\d)(?=\s*$|[;:!?)]|,(?!\d)|"
+    rf"{SPACE}(?:{DAY_FOLLOWS})(?!\w)))"
+    rf"(?![\w%]|,\d|{SPACE}?\d)"
+)
+# "24., 25. a 26. prosince"
+THREE_DAYS = re.compile(
+    rf"(?<![\w.,/:-])((?:[1-9]|[12]\d|3[01])\.(?:, (?:[1-9]|[12]\d|3[01])\.)+)( a | nebo )([1-9]|[12]\d|"
+    rf"3[01])\.(?= (?:{either(MONTHS)})(?!\w))"
+)
+SCHOOL = re.compile(r"(?i)tříd|žá[ck]|škol|kurz|učitel|ročník|rodič|[1-9]\. ?[A-E](?!\w) a [1-9]\. ?[A-E](?!\w)")
+SCHOOL_CLASS = re.compile(
+    rf"(?:(?<!\w)([VvZzSsUu]|[Vv]e|[Zz]e|[Dd]o|[Oo]d|[Pp]ro|a) )?(?<![\w.,/-])([1-9])\. ?([A-E])(?![\w.]|{SPACE}\d)"
+)
+SCHOOL_CASES = {**dict.fromkeys(("z", "ze", "do", "od", "u"), "genitive"), "v": "locative", "ve": "locative"}
+SCHOOL_CASES |= {"pro": "accusative", "s": "instrumental"}
+SCHOOL_BEFORE = re.compile(r"(?i)(?<!\w)(?:žá(?:k|c)|kurz|učitel|rodič|třídy)\w* $")
+# "2 mlíka": a neuter thing, so "dvě".
+TWO = re.compile(
+    r"(?<![\w.,:/-])2 (?=(?:mléka|mlíka|piva|kafe|vejce|vajíčka|jablka|auta|kuřata|města|okna|místa|slova|kola|"
+    r"rajčata|semena|balení"
+    r"|trička|křesla|lůžka|pera|prádla|vína|avokáda|jídla|čísla|kila)(?!\w))"
+)
+# "39 3/8 palce"
+INCH_PART = re.compile(r"(?<![\w.,/-])(?:(\d{1,3}) )?([1-9]|1[0135])/(4|8|16) ?(?:(?:palc|coul)\w*|[\"”])(?!\w)")
+INCH_PARTS = {4: "čtvrtin", 8: "osmin", 16: "šestnáctin"}
+MORE_QUARTERS = re.compile(rf"(?<![\w.,/-])(\d{{1,2}}) 3/4 (?=(?:{WHOLES})(?!\w))")
+ACCOUNT = re.compile(
+    r"(?i)((?:účet|účtu|účtem|rodné číslo|r\. ?č\.|č\. ?ú\.)(?: č\.)?:? )(\d{6,10})/(\d{3,4})(?![\w/])"
+)
+SHORT_SEASON = re.compile(r"(?<!\w)((?i:sez[oó]n\w+) (?:19|20)\d)(\d)/(\d\d)(?![\w/-]|[.,]\d)")
+READ = [
+    (re.compile(what), by)
+    for what, by in (
+        (rf"(?<=[a-záčďéěíňóřšťúůýž] )(?<!sp\. )(?<!č\. )zn\. ?(?=[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]{LETTER})", "značky "),
+        (r"(?<!\w)([Nn])a s\. ?(?=\d)", r"\1a straně "),
+        (r"(?<![\w.])s\. ?(?=\d+ ?[-–] ?\d)", "strany "),
+        (r"(?<![\w.])s\. ?(?=\d+(?:\W|$))", "strana "),
+        (r"(?<!\w)č\. ?p\. ?(?=\d)", "číslo popisné "),
+        (r"(?<!\w)([Vv])el\. ?(?=\d)", r"\1elikost "),
+        (r"(?<=\d\. )p\.(?=[,;)]|$)", "patro"),
+        (r"(?<!\w)((?:zdanění|daň|jistota|šance|sleva|úspěšnost|účinnost) )100 ?%", r"\1sto procent"),
+        (r"(průměr\w*:?(?: [a-záčďéěíňóřšťúůýž]+)?) [Ø∅⌀] ?(?=\d)", r"\1 "),
+    )
+]
+
 
 class Rules(rules.Rules):
     def __init__(self, language: Language) -> None:
         super().__init__(language)
         shorts = either([s for s in language.short if s[:1].isalpha() and s not in language.short_if and s != "m"])
         self.part_of_unit = re.compile(
-            rf"(?<![\w./,-])(?:(\d+){SPACE}?)?((?<!\d)[123]/[234]|[½⅓⅔¼¾]){SPACE}?(?P<unit>{shorts})(?![\w²³/])(?:\.(?={SPACE}[a-zá-ž]))?"
+            rf"(?<![\w./,-])(?:(\d+){SPACE}?)?((?<!\d)[123]/[234]|"
+            rf"[½⅓⅔¼¾]){SPACE}?(?P<unit>{shorts})(?![\w²³/])(?:\.(?={SPACE}[a-zá-ž]))?"
         )
+        self.messages = rules.module(language, "messages").Messages(language)
+        self.weekdays = slavic.Weekdays(language, ("po", "ne"), DAY_GOES_ON)
+        self.days = slavic.Days(language, DAY_BEFORE, "zápis|koncert|stav", DAY_FOLLOWS, "a|i|nebo|či", NO_DAYS)
         self.next_month = re.compile(rf"{SPACE}(?:{either(language.months)})(?!\w)")
 
+    def _slavic(self, text: str) -> str:
+        """Days, classes and shorts as people write them in messages and small ads."""
+        language = self.language
+        text = DAY_IN_CASE.sub(self._day_in_case, text)
+        text = self.days.read(self.weekdays.read(text))
+        text = slavic.short_months(language, text, SHORT_MONTHS)
+        text = slavic.prices(language, text, "Kč|CZK", "korun")
+        text = slavic.between(
+            text,
+            "mezi",
+            "vol(?:ej|at)|zavol|přij[dď]|přijed|sejd",
+            lambda n: language.ordinal(n, "feminine", "instrumental"),
+        )
+        text = slavic.midnight(text, "od", "do půlnoci")
+        text = THREE_DAYS.sub(self._three_days, text)
+        text = slavic.times(language, text, "krát", "krát")
+        for what, by in READ:
+            text = what.sub(by, text)
+        text = ACCOUNT.sub(
+            lambda m: f"{m[1]}{slavic.digits(language, m[2])} lomeno {slavic.digits(language, m[3])}", text
+        )
+        text = OFTEN_SIGN.sub(lambda m: f"{language.say('%spellout-cardinal-masculine', int(m[1]))}krát", text)
+        text = slavic.numbers(language, text, f"(?i:{CONTRACT})")
+        text = slavic.deadlines(text, PAY, lambda number: language.ordinal(number, "masculine", "genitive"))
+        if SCHOOL.search(text):
+            text = SCHOOL_CLASS.sub(self._school_class, text)
+        text = TWO.sub(lambda m: self._start(m, "dvě "), text)
+        text = INCH_PART.sub(self._inch_part, text)
+        text = MORE_QUARTERS.sub(lambda m: self._start(m, f"{language.unbent(int(m[1]))} a tři čtvrtě "), text)
+        return SHORT_SEASON.sub(r"\1\2-\3", text)
+
+    def _day_in_case(self, found: re.Match[str]) -> str:
+        case, months = ("dative", MONTHS_TO) if found["to"] else ("instrumental", MONTHS_WITH)
+        year = f" {found['year'].strip()}" if found["year"] else ""
+        rest = found.string[found.end() :]
+        stop = (
+            "."
+            if not year and found[0][-1] == "." and re.match(rf"\s*$|{SPACE}[^\W\d_a-záčďéěíňóřšťúůýž]", rest)
+            else ""
+        )
+        day, month = self.language.ordinal(int(found[3]), "masculine", case), months[int(found[4]) - 1]
+        return f"{found[1]}{day} {month}{year}{stop}"
+
+    def _three_days(self, found: re.Match[str]) -> str:
+        days = [self.language.ordinal(int(day), "masculine", "genitive") for day in re.findall(r"\d+", found[1])]
+        last = self.language.ordinal(int(found[3]), "masculine", "genitive")
+        return self._start(found, f"{', '.join(days)}{found[2]}{last}")
+
+    def _school_class(self, found: re.Match[str]) -> str:
+        """The number of a class with its letter: "kurz 7. A a 7. B"."""
+        word, before = (found[1] or "").lower(), found.string[: found.start()]
+        joint = {"a": " $", "": ", $"}.get(word)
+        if joint and (first := re.search(SCHOOL_CLASS.pattern + joint, before)):
+            word, before = (first[1] or "").lower(), before[: first.start()]
+        case = SCHOOL_CASES.get(word, "genitive" if SCHOOL_BEFORE.search(before) else "")
+        said = self.language.ordinal(int(found[2]), "feminine", case)
+        said = said if found[1] else self._start(found, said)
+        return f"{found[1] + ' ' if found[1] else ''}{said} {found[3]}"
+
+    def _inch_part(self, found: re.Match[str]) -> str:
+        top, whole = int(found[2]), found[1]
+        ending = "a" if top == 1 else "y" if top < 5 else ""
+        said = f"{self.language.say('%spellout-cardinal-feminine', top)} {INCH_PARTS[int(found[3])]}{ending} palce"
+        return self._start(found, f"{self.language.unbent(int(whole))} a {said}" if whole else said)
+
     def prepare(self, text: str) -> str:
-        text = self._numbers(self._dates(text))
+        text = self._numbers(self._dates(self._slavic(self.messages.read(text))))
         text = SECTION_CHAIN.sub(self._section_chain, text)
         text = SECTION_LETTER.sub(self._section_letter, text)
         text = OF_SECTION.sub(r"\1paragrafu ", text)
@@ -286,6 +463,7 @@ class Rules(rules.Rules):
         months = self.language.months
         text = ORDINAL_RANGE.sub(r"\1. až ", text)
         text = DAY_MONTH_YEAR.sub(lambda m: f"{int(m[1])}. {months[int(m[2]) - 1]} {m[3]}", text)
+        text = re.sub(rf"({NAMED_DAY.pattern})\.(?={SPACE}[a-záčďéěíňóřšťúůýž])", r"\1", text)
         text = NAMED_DAY.sub(lambda m: f"{m[1]}{int(m[2])}. {months[int(m[3]) - 1]}", text)
         text = DAY_BEFORE_NAME.sub(self._day_before_name, text)
         text = SHORT_YEARS.sub(self._short_years, text)
@@ -498,6 +676,9 @@ class Rules(rules.Rules):
         if roman(from_roman(digits)) != digits:
             return []
         name = NAME.search(ahead(found.string, found.start()))
+        if dot and len(digits) > 1 and ROMAN_NOUN.match(found.string, found.end() + dot):
+            # "XV. festival"
+            return [Found(found.start(), found.end() + dot, (from_roman(digits), "", "", "."))]
         if len(digits) < 2 or not name or name[1].islower() or noun.lower() in self.language.roman_before:
             return None
         key = (from_roman(digits), "", "", "." if dot else "")

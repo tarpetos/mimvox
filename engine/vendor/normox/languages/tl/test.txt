@@ -1,0 +1,119 @@
+# count
+May {5 tao|limang tao} sa pila.
+{4 na bata|Apat na bata} ang naiwan sa bahay.
+Bumili si nanay ng {3 kilo|tatlong kilo} ng bigas.
+Umabot sa {21 araw|dalawampu't isang araw} ang biyahe nila.
+{200 bahay|Dalawang daang bahay|Dalawandaang bahay} ang nasunog kagabi.
+{1,250 residente|Isang libo dalawang daan at limampung residente} ang lumikas.
+Dumalo ang {400 katao|apat na raang katao} at {1,000 sundalo|isang libong sundalo}.
+{10|Sampu} ang sumagot sa tanong.
+{5|Lima} sa kanila ay babae.
+Hinati sa {3 grupo|tatlong grupo} ang {45 estudyante|apatnapu't limang estudyante}.
+{2|Dalawa} na ang anak ko.
+Mga {30 katao|tatlumpung katao} ang naghihintay sa labas.
+Halos {2 milyong|dalawang milyong} Pilipino ang walang trabaho.
+Nasa {38 points|thirty-eight points} ang lamang nila.
+Naitala ang {27 new cases|twenty-seven new cases} kahapon.
+{12 years|Twelve years} old pa lang si Ana.
+{3-anyos|Tres anyos} na bata ang nawawala.
+Sa edad na {48|kuwarenta'y otso}, lola na siya.
+{2 taong|Dalawang taong} gulang na si bunso.
+May {100k|one hundred thousand} followers na ang page.
+Nasa Honda Click {125|one twenty-five} pa rin ako.
+Sa {labinlimang (15)|labinlimang} araw lang ang bakasyon.
+
+# range
+Darating ang order sa loob ng {2-3 araw|dalawa hanggang tatlong araw}.
+Maghintay ng {10-15 mins|ten to fifteen minutes} bago kumain.
+Tumaas ng {5-7%|five to seven percent} ang presyo.
+Nanalo ang Ginebra, {98-95|ninety-eight ninety-five}, kagabi.
+Presidente siya mula {2010 hanggang 2016|twenty ten hanggang twenty sixteen}.
+{20-40 taong|Dalawampu hanggang apatnapung taong} kulong ang parusa.
+Sahod: {25k-30k|twenty-five to thirty thousand} kada buwan.
+
+# year
+Itinatag ang paaralan noong {1996|nineteen ninety-six}.
+Lumipat kami noong {2008|two thousand eight}.
+Dumating ang mga Kastila noong {1521|fifteen twenty-one}.
+Paborito niya ang mga kanta ng {90s|nineties}.
+Uso iyon noong dekada {'80|otsenta}.
+Enrollment na para sa {SY 2023-2024|School Year twenty twenty-three to twenty twenty-four}.
+
+# date
+Pinanganak siya noong {Hunyo 12, 1998|Hunyo dose, nineteen ninety-eight}.
+Hanggang {June 30, 2024|June thirty, twenty twenty-four} ang promo.
+Walang pasok sa {Disyembre 25|Disyembre bente singko}.
+Dumating kami noong {22 Nobyembre 2021|a-bente dos ng Nobyembre, twenty twenty-one}.
+Ang petsa ay {12/25/2023|December twenty-five, twenty twenty-three}.
+Sa {Jan. 5|January five} ang balik ng klase.
+Sarado kami mula {December 24-26|December twenty-four to twenty-six}.
+Gaganapin ito sa {9 ng Agosto|a-nuwebe ng Agosto}.
+Sarado kami sa {July 9 at 10|July nine at ten}.
+
+# ordinal
+{Ika-5|Ikalima} ng Mayo ang pista sa amin.
+Ipagdiriwang ang {ika-75 anibersaryo|ikapitumpu't limang anibersaryo} ng bayan.
+Nasa {ika-2 palapag|ikalawang palapag} ang opisina.
+Pang-{40|apatnapu} siya sa listahan.
+Nasa {3rd floor|third floor} ang canteen.
+Happy {18th|eighteenth} birthday, bes!
+Si Pope John Paul {II|the second} ay bumisita rito.
+Dating pangulo si Benigno Aquino {III|the third}.
+
+# time
+Magkita tayo ng {alas-8:30|alas otso y medya} ng umaga.
+Umulan {bandang 3|bandang alas tres} ng hapon.
+Nagsimula ang misa ng {1:15|ala una kinse} ng hapon.
+{12:00|Alas dose} ng tanghali ang tanghalian.
+May meeting tayo ng {3:30 PM|three thirty PM} sa office.
+Bukas kami {9am-6pm|nine AM to six PM} araw-araw.
+{Mag-10 na|Mag-aalas diyes na} ng gabi, matulog ka na.
+Mula {8:00 hanggang 5:00|alas otso hanggang alas singko} ng hapon ang opisina.
+Bukas ang tindahan {24/7|twenty-four seven}.
+Anong oras ka uuwi, {6 pm|six PM} ba o {7 na|alas siyete na}?
+Gumising ako ng {5|alas singko}, sobrang aga.
+
+# unit
+Padala po ng {5kg|five kilos} na manok.
+Nasa {80 km/h|eighty kilometers per hour} ang takbo ng bus.
+Mainit ngayon, {38°C|thirty-eight degrees Celsius} sa Maynila.
+May {60 sqm|sixty square meters} na lote sa Cavite.
+Uminom ng {500mg|five hundred milligrams} kada anim na oras.
+Kailangan ng {1/2 tasa|kalahating tasa} ng asukal.
+Magdagdag ng {1 1/2 tasa|isa at kalahating tasa} ng gatas.
+Nasa {10%|ten percent} lang ang tubo.
+Tumaas ng {5 porsiyento|limang porsiyento} ang singil.
+Magpa-print ng {2x2|two by two} na litrato.
+Ref na {7 cu ft|seven cubic feet}, gumagana pa.
+
+# money
+{P500|Five hundred pesos} lang po ang isa.
+Benta ko ng {₱1,250.00|one thousand two hundred fifty pesos}.
+Fixed na sa {Php 15k|fifteen thousand pesos}.
+Umabot sa {P5 milyon|limang milyong piso} ang premyo.
+Nasa {P2.5M|two point five million pesos} ang bahay at lupa.
+Tumaas ng {P0.75|seventy-five centavos} kada litro ang gasolina.
+Bigas, {P52/kilo|fifty-two pesos per kilo} na lang.
+{P20-P50|Twenty to fifty pesos} ang pamasahe.
+Nagpadala siya ng {$200|two hundred dollars}.
+Nagkakahalaga ito ng {500 piso|limang daang piso|limandaang piso}.
+
+# other
+I-text mo ako sa {0917-555-1234|zero nine one seven, five five five, one two three four}.
+Tumawag sa {(02) 8555-1234|zero two, eight five five five, one two three four}.
+I-dial ang {*143#|star one four three pound}.
+Kapag may emergency, tumawag sa {911|nine one one}.
+Tumaas ang kaso ng {COVID-19|COVID nineteen} sa lungsod.
+Nakatira kami sa {Blk 5 Lot 12|Block five Lot twelve}, {Brgy.|Barangay} San Isidro.
+Nasa {Purok 3|Purok tres} ang health center.
+Nabasa ko ang {Juan 3:16|Juan kabanata tatlo, talata labing-anim}.
+Basahin ang Kabanata {IV|apat} para bukas.
+{Gng.|Ginang} Reyes at {G.|Ginoong} Santos ang mga guro.
+Bumili ng prutas, gulay, {atbp.|at iba pa.}
+{Bkt|Bakit} {d|di} {k|ka} pumunta kahapon?
+Puro {araw2|araw-araw} na lang traffic.
+Nasa Room {305|three zero five} ang klase.
+Ang {BP|BP} niya ay {120/80|one twenty over eighty}.
+Number {1|one} siya sa klase.
+Ang password ng wifi ay {24681357|two four six eight, one three five seven}.
+Sumakay kami sa flight {5J 562|five J five six two}.

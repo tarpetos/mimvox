@@ -121,9 +121,8 @@
   **Ganti** menulisnya sebagai kata dalam bentuk yang sesuai kalimat. **Sorot** membiarkan teks seperti semula, dan
   suara mengucapkan katanya. Ini berlaku untuk seluruh teks, untuk bagian yang dipilih, atau otomatis saat Anda
   mengetik. Klik tempat yang diubah untuk memilih bacaan lain atau mengembalikannya; urungkan juga berfungsi. Buku dan
-  Sunting memiliki sakelar **Normox**. Fitur ini bekerja dalam 16 bahasa, nonaktif sampai Anda menggunakannya, dan
-  tidak ditampilkan untuk bahasa lain. Pemakaian pertama mengunduh modelnya (27 MB), dan Mimvox menjaganya tetap
-  terbaru.
+  Sunting memiliki sakelar **Normox**. Fitur ini bekerja dalam semua 70 bahasa dan nonaktif sampai Anda menggunakannya.
+  Pemakaian pertama mengunduh modelnya (27 MB), dan Mimvox menjaganya tetap terbaru.
 * **Pilih cara membaca angka yang belum pasti dalam buku:** saat **Normox** aktif, Buku menampilkan bagian yang belum
   pasti bagi Normox. Pilih bacaan lain atau ketik sendiri sebelum buku dibacakan. Teks buku tetap memakai angka.
 * **Suara pria atau wanita dipilih saat membuat:** di Buku, **Buat** di samping sebuah peran kini menanyakan

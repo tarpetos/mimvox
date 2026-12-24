@@ -1,0 +1,115 @@
+# count
+У нашем одељењу има {28|двадесет осам} ученика.
+Na stolu su {2|dve} čaše i {1|jedan} nož.
+Купила сам {2|два} хлеба и {1|једну} кеслицу квасца.
+Imam {1|jednu} sestru i {2|dva} brata.
+У дворишту се играју {4|четворо} деце.
+Knjiga ima {204|dvesta četiri} strane.
+У селу живи {1.005|хиљаду пет} људи.
+Stadion prima {40.000|četrdeset hiljada} gledalaca.
+Снимак има {1.000.000|милион|један милион} прегледа.
+Grad ima {2.345.678|dva miliona trista četrdeset pet hiljada šeststo sedamdeset osam} stanovnika.
+Продато је {21.000|двадесет једна хиљада} карата.
+U zgradi je {22|dvadeset dve} porodice i {31|trideset jedna} soba.
+Просек му је {4,5|четири зарез пет|четири и по}.
+Tražimo {1|jednu} kuvaricu i {5|pet} konobara.
+Нема ни {1|једног} слободног места.
+Na put je krenulo {25|dvadeset petoro|dvadeset pet} dece.
+Остала су нам {2|два} велика проблема и {2|две} мање ствари.
+Prošlo je {1500|hiljadu petsto} dana.
+
+# range
+Пакет стиже за {3-5|три до пет} дана.
+U grupi je {10 - 15|deset do petnaest} ljudi.
+Одмор траје {2-3|две до три} недеље.
+Čeka se {1-2|jednu do dve} nedelje.
+Цена је скочила {5-7%|пет до седам одсто}.
+Zvezda je pobedila {2:1|dva jedan}, a na poluvremenu je bilo {0:0|nula nula}.
+Мандат му је трајао {2015-2020|две хиљаде петнаесте до две хиљаде двадесете}.
+Partizan je slavio sa {85:79|osamdeset pet prema sedamdeset devet}.
+
+# year
+Деда је рођен {1954. године|хиљаду деветсто педесет четврте године}.
+Upoznali smo se u {2015. godini|dve hiljade petnaestoj godini}.
+Планови за {2026. годину|две хиљаде двадесет шесту годину} су спремни.
+Radim ovde od {2010.|dve hiljade desete.}
+У {2019.|две хиљаде деветнаестој} смо се преселили у Нови Сад.
+Muzika {90-ih|devedesetih} je najbolja.
+Прослава {2000. године|двехиљадите године} била је незаборавна.
+Dug raste od {1999|hiljadu devetsto devedeset devete} do {2004|dve hiljade četvrte}.
+Упис за школску {2023/2024. годину|две хиљаде двадесет трећу, двадесет четврту годину} почиње у јуну.
+Hram je iz {362. godine|trista šezdeset druge godine}.
+
+# date
+Видимо се {20. новембра|двадесетог новембра}.
+Ugovor je potpisan {5.4.2024.|petog aprila dve hiljade dvadeset četvrte.}
+Данас је {1. мај|први мај}.
+Radovi traju od {3. do 10. januara|trećeg do desetog januara}.
+Сајам је отворен {12-15. маја 2023. године|дванаестог до петнаестог маја две хиљаде двадесет треће године}.
+Rok za prijavu je {01.09.2025.|prvi septembar dve hiljade dvadeset pete.|prvog septembra dve hiljade dvadeset pete.}
+Родио се {21. 12. 2017. год.|двадесет првог децембра две хиљаде седамнаесте године.}
+Dolazim {20og avg|dvadesetog avgusta} pa se vidimo.
+Рок је {2024-03-15|петнаести март две хиљаде двадесет четврте|петнаестог марта две хиљаде двадесет четврте}.
+Vežba je u sredu {3.4.|trećeg aprila.}
+
+# ordinal
+Живим на {3. спрату|трећем спрату}.
+Ćerka ide u {5. razred|peti razred}, a sin je u {2. razredu|drugom razredu}.
+Освојили смо {1. место|прво место} на турниру.
+To je bilo u {19. veku|devetnaestom veku}.
+Замак је из {XIV века|четрнаестог века}.
+Posle {II svetskog rata|Drugog svetskog rata} selo je obnovljeno.
+Краљ {Петар I|Петар Први} крунисан је у Београду.
+Spomenik kralja {Petra I|Petra Prvog} je na trgu.
+Играмо {17. коло|седамнаесто коло} против Војводине.
+Ovo je {3. put|treći put} da zovem.
+Дошао је {5-ти|пети} на циљ.
+Prelaz iz {8. u 9. nedelju|osme u devetu nedelju|osmu u devetu nedelju} trudnoće.
+
+# time
+Састанак је у {14:30|четрнаест и тридесет}.
+Radimo od {9 do 17h|devet do sedamnaest časova}.
+Амбуланта ради од {7 до 14.30 сати|седам до четрнаест сати и тридесет минута}.
+Voz polazi u {21:00|dvadeset jedan čas}.
+Концерт почиње у {20 ч|двадесет часова}.
+Dođi u {8:05|osam i pet} ispred škole.
+Продавница ради {0-24|од нула до двадесет четири часа}.
+Zatvoreno je od {12:00 do 13:30|dvanaest do trinaest i trideset}.
+
+# unit
+До мора има {600 км|шестсто километара}.
+Dodaj {2 dl|dva decilitra} mleka i {1/2 kg|pola kilograma} brašna.
+Стан има {54 м2|педесет четири квадратна метра}.
+Vozio je {120 km/h|sto dvadeset kilometara na čas} kroz selo.
+Ујутру је било {-5°C|минус пет степени Целзијуса}.
+Kupi {1 l|jedan litar} ulja i {3 kg|tri kilograma} krompira.
+Попуст је {20%|двадесет одсто}.
+Telefon ima {128 GB|sto dvadeset osam gigabajta} i bateriju od {5000 mAh|pet hiljada miliamper-časova}.
+Соба је {3x4 m|три пута четири метра}.
+Prešla sam {1,5 km|jedan zarez pet kilometara} peške.
+Мотор има {90 кс|деведесет коњских снага}.
+Beba je teška {3,2 kg|tri zarez dva kilograma}.
+
+# money
+Улазница кошта {500 дин|петсто динара}.
+Kirija je {250 €|dvesta pedeset evra} mesečno.
+Плата је {85.000 РСД|осамдесет пет хиљада динара}.
+Prodajem bicikl za {50e|pedeset evra}.
+Држава даје {700 мил. евра|седамсто милиона евра}.
+Dug je {1,2 mlrd. dinara|jedan zarez dve milijarde dinara|jedna zarez dve milijarde dinara|jedan zarez dva milijarde dinara}.
+Парадајз је {120 дин/кг|сто двадесет динара по килограму}.
+Plaćanje iznosi {1.500,00 RSD|hiljadu petsto dinara}.
+Ратари плаћају цену од {140 КМ|сто четрдесет конвертибилних марака}.
+Pozajmi mi {2 evra|dva evra} do sutra.
+
+# other
+Позовите {064/123-45-67|нула шест четири, један два три, четири пет, шест седам}.
+Pišite na {tel. 011 333 4444|telefon nula jedan jedan, tri tri tri, četiri četiri četiri četiri}.
+Станује у {ул. Краља Петра бр. 5а|улици Краља Петра број пет а}.
+Kod {dr Petrovića|doktora Petrovića} se čeka satima.
+Види {чл. 38. ст. 2|члан тридесет осам став два} закона.
+Donesi hleb, mleko, sir {itd.|i tako dalje.}
+Храм {Св. Саве|Светог Саве} је на Врачару.
+Mogu, {npr.|na primer} u petak.
+Одлука је објављена у {Сл. гласнику РС бр. 72/2009|Службеном гласнику РС број седамдесет два кроз две хиљаде девет}.
+Slušam {B92|B devedeset dva} i gledam na {iPhone 13|iPhone trinaest}.

@@ -11,6 +11,7 @@
     "": "und"
   },
   "patterns": [
+    ["(?<=\\d) ?(?<!\\*)\\*(?!\\*) ?(?=\\d)", " mal "],
     [
       "((?<![\\w.,/:-])\\d{1,3}) (?=(?:monatig|fach|köpfig|jährig|tägig|stöckig|stündig|minütig|wöchig|teilig|malig|prozentig|seitig|stellig|türig|sitzig|rädrig|spurig|gängig|geschossig|adrig|lagig|stufig)(?:e|en|em|er|es)?(?!\\w))",
       "\\1-"
@@ -771,7 +772,10 @@
     "Stück": "pro Stück",
     "Nacht": "pro Nacht",
     "Woche": "pro Woche",
-    "km": "pro Kilometer"
+    "km": "pro Kilometer",
+    "kWh": "pro Kilowattstunde",
+    "m2": "pro Quadratmeter",
+    "qm": "pro Quadratmeter"
   },
   "number_short": {
     "§§": "Paragrafen",
@@ -857,6 +861,11 @@
     "join": ""
   },
   "ratio": "zu",
+  "proportion": {
+    "before": "maßstab|(?:mischungs|seiten|übersetzungs)?verhältnis\\w*",
+    "word": "zu",
+    "table": "%spellout-numbering"
+  },
   "scale_words": {
     "Mio": "Millionen",
     "Mio.": "Millionen",
@@ -873,6 +882,12 @@
     "bis"
   ],
   "unit_forms": {
+    "duration-night": {
+      "other|": "Nächte",
+      "other|accusative": "Nächte",
+      "other|dative": "Nächten",
+      "other|genitive": "Nächte"
+    },
     "force-kilowatt-hour-per-100-kilometer": {
       "one|": "Kilowattstunde pro hundert Kilometer",
       "one|accusative": "Kilowattstunde pro hundert Kilometer",

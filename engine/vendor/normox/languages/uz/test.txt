@@ -1,0 +1,119 @@
+# count
+Sinfimizda {35|o'ttiz besh} nafar o'quvchi bor.
+Do'kondan {3 ta|uchta} daftar oldim.
+Menga {1 ta|bitta} qalam yetadi.
+Savatda {21 ta|yigirma bitta} olma qoldi.
+Buvim {78|yetmish sakkiz} yoshga to'ldi.
+Kitob {204|ikki yuz to'rt} betdan iborat.
+Qishloqda {1 250 ta|ming ikki yuz ellikta|bir ming ikki yuz ellikta} xonadon bor.
+Stadionga {40.000|qirq ming} muxlis keldi.
+Video {1 000 000|bir million} marta ko'rildi.
+Viloyatda {2 345 678|ikki million uch yuz qirq besh ming olti yuz yetmish sakkiz} kishi yashaydi.
+Har oilada o'rtacha {4,3|to'rt butun o'ndan uch} kishi bor.
+U ishga {8 dan|sakkizdan} keyin keladi.
+Bobom {90 ga|to'qsonga} kirdi.
+Tog'am {40ga|qirqqa} chiqdi.
+Do'stim {50ga|ellikka} yaqin kaptar boqadi.
+Majlisga {100 dan|yuzdan} ortiq odam yig'ildi.
+Уйда {5 та|бешта} хона бор.
+Тўйга {250|икки юз эллик} киши келди.
+Бобом {80 га|саксонга} кирди.
+
+# range
+Buyurtma {3-5|uch-besh} kunda yetib boradi.
+Guruhda {10-15|o'n – o'n besh} kishi bo'ladi.
+Narxlar {5-7%|besh-yetti foiz} oshdi.
+Terma jamoa {2-1|ikki-bir} hisobida yutdi.
+O'yin {0:0|nol-nol} tugadi.
+Rahbar {2015-2020-yillarda|ikki ming o'n beshinchi – ikki ming yigirmanchi yillarda} ishlagan.
+Йўл {2-3|икки-уч} соат давом этади.
+Shoir Zokir ({1870-1932|ming sakkiz yuz yetmishinchi – ming to'qqiz yuz o'ttiz ikkinchi yillar}) shu yerda yashagan.
+
+# year
+Onam {1968-yilda|ming to'qqiz yuz oltmish sakkizinchi yilda} tug'ilgan.
+Maktab {2011 yil|ikki ming o'n birinchi yil} qurilgan.
+Bu {90-yillarda|to'qsoninchi yillarda} mashhur edi.
+Korxona {2003 yildan|ikki ming uchinchi yildan} beri ishlaydi.
+Мактаб {1975 йилда|минг тўққиз юз етмиш бешинчи йилда} очилган.
+Shahar bundan {1500 yil|ming besh yuz yil|bir ming besh yuz yil} oldin paydo bo'lgan.
+Yangi {2024/2025|ikki ming yigirma to'rtinchi – ikki ming yigirma beshinchi} o'quv yili boshlandi.
+Mashina {2017 y.|ikki ming o'n yettinchi yil} chiqqan.
+
+# date
+To'y {25-may|yigirma beshinchi may} kuni bo'ladi.
+Shartnoma {12.03.2024|ikki ming yigirma to'rtinchi yil o'n ikkinchi mart} kuni imzolandi.
+Ta'til {1-iyundan|birinchi iyundan} boshlanadi.
+Imtihonlar {10-12 iyun|o'ninchi-o'n ikkinchi iyun} kunlari o'tadi.
+Hujjat {5/11/2022 da|ikki ming yigirma ikkinchi yil beshinchi noyabrda} topshirildi.
+Байрам {8 март|саккизинчи март} куни бўлади.
+Йиғилиш {3 сентябрь|учинчи сентябрь} куни ўтади.
+Do'konimiz {Du-Shan|dushanbadan shanbagacha} ishlaydi.
+Ariza {20 dek|yigirmanchi dekabr} gacha qabul qilinadi.
+
+# ordinal
+O'g'lim {4-sinfda|to'rtinchi sinfda} o'qiydi.
+Qizimiz {1-o'rinni|birinchi o'rinni} oldi.
+Biz {7-qavatda|yettinchi qavatda} turamiz.
+{XXI asr|Yigirma birinchi asr} texnologiyalar davri.
+{II jahon urushi|Ikkinchi jahon urushi} haqida film ko'rdik.
+Qonunning {15-moddasi|o'n beshinchi moddasi} o'zgardi.
+U {3-marta|uchinchi marta} keldi.
+{XIX аср|Ўн тўққизинчи аср} адабиёти қизиқ.
+Укам {2-курсда|иккинчи курсда} ўқийди.
+Bu {5-«A»|beshinchi A} sinf xonasi.
+{5, 6 va 7-sinflar|Beshinchi, oltinchi va yettinchi sinflar} dam oladi.
+
+# time
+Dars {soat 8:00 da|soat sakkizda} boshlanadi.
+Poyezd {soat 9:30 da|soat to'qqiz yarimda} jo'naydi.
+Uchrashuv {soat 17:45 da|soat o'n yetti qirq beshda} bo'ladi.
+Ish vaqti: {9:00-18:00|to'qqizdan o'n sakkizgacha}.
+Tushlik {13:00 dan 14:00 gacha|soat o'n uchdan o'n to'rtgacha|o'n uchdan o'n to'rtgacha} davom etadi.
+Film {1 soat 40 daqiqa|bir soat qirq daqiqa} davom etdi.
+Мажлис {соат 10:15 да|соат ўн ўн бешда} бошланади.
+Men {soat 7 da|soat yettida} turaman.
+
+# unit
+Bozordan {2 kg|ikki kilogramm} go'sht oldim.
+Shahargacha {45 km|qirq besh kilometr} qoldi.
+Mashina {90 km/soat|soatiga to'qson kilometr} tezlikda ketdi.
+Xona {18 m²|o'n sakkiz kvadrat metr} ekan.
+Uy {65 kv.m|oltmish besh kvadrat metr} maydonga ega.
+Bugun havo {-5°C|minus besh daraja} bo'ladi.
+Choyga {0,5 l|yarim litr} suv kerak.
+Telefon xotirasi {128 GB|yuz yigirma sakkiz gigabayt}.
+Rasm {30x40 sm|o'ttizga qirq santimetr} o'lchamda.
+Ekin maydoni {12 ga|o'n ikki gektar} yerni egallaydi.
+Ўғлим {60 кг|олтмиш килограмм} оғирликда.
+Қувур узунлиги {1,5 м|бир ярим метр} экан.
+Aholining {70%i|yetmish foizi} rozi bo'ldi.
+
+# money
+Non {4000 so'm|to'rt ming so'm} turadi.
+Oyligim {3,5 mln so'm|uch yarim million so'm}.
+Kvartira {55 000 $ ga|ellik besh ming dollarga} sotildi.
+Telefonni {$200 ga|ikki yuz dollarga} oldim.
+Loyihaga {1,2 mlrd. so'm|bir butun o'ndan ikki milliard so'm} ajratildi.
+Olma kilosi {15 ming so'm|o'n besh ming so'm} bo'libdi.
+Go'sht {95 000 so'm/kg|kilogrammiga to'qson besh ming so'm}.
+Китоб нархи {25 000 сўм|йигирма беш минг сўм}.
+Уй {40 минг $|қирқ минг доллар} туради.
+
+# other
+Telefonim: {+998 90 123 45 67|plyus to'qqiz yuz to'qson sakkiz, to'qson, yuz yigirma uch, qirq besh, oltmish yetti}.
+Bozorda olma, uzum {va h.k.|va hokazo} bor.
+U {Toshkent sh.|Toshkent shahri}, {Navoiy ko'ch.|Navoiy ko'chasi}, {5-uyda|beshinchi uyda} yashaydi.
+{Prof.|Professor} Karimov ma'ruza o'qidi.
+Ovqatga {1/2|yarim} stakan guruch soling.
+Uyning {1/3|uchdan bir} qismi bo'yaldi.
+Balansni {*100#|yulduzcha yuz panjara} orqali bilasiz.
+Yong'in bo'lsa, {101 ga|bir nol birga} qo'ng'iroq qiling.
+{COVID-19|COVID o'n to'qqiz} tufayli dars qoldirildi.
+{Slm|Salom}, {nma|nima} gap?
+Kecha {bn|bilan} degan so'zni yozdim.
+{Тошкент ш.|Тошкент шаҳри} марказида яшаймиз.
+Nizomning {14.2-bandi|o'n to'rt nuqta ikkinchi bandi} o'zgardi.
+{2 -savol|Ikkinchi savol}ga javob bering.
+Jamoa {4-7 o'rinlar|to'rtinchi-yettinchi o'rinlar} uchun kurashadi.
+Kurs {11 034,25 so'm|o'n bir ming o'ttiz to'rt so'm yigirma besh tiyin} bo'ldi.
+{5 мактаб|Бешинчи мактаб} ўқувчилари келди.

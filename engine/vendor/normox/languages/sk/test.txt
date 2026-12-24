@@ -1,0 +1,120 @@
+# count
+V triede je {24|dvadsaťštyri} žiakov.
+Na stole ležia {2|dve} knihy.
+Kúpil som {2|dva} chleby a mlieko.
+Pred domom stáli {3|traja} muži.
+Na úrade sedeli {4|štyri} ženy.
+Prišli len {5|piati} kamaráti.
+Prišlo len {5|päť} kamarátov.
+Mám {1|jednu} sestru a {1|jedného} brata.
+Zostalo {1|jedno} miesto pri okne.
+Bez {2|dvoch} hráčov tím prehral.
+Volala som {3|trom} kolegom.
+Išli sme na chatu so {4|štyrmi} deťmi.
+Pred {10|desiatimi} rokmi tu bol les.
+V {5|piatich} obciach netiekla voda.
+Dom má {21|dvadsaťjeden} okien.
+Obec má {1 250|tisíc dvesto päťdesiat} obyvateľov.
+Na štadión sa zmestí {22 500|dvadsaťdvatisíc päťsto} divákov.
+Mesto má {1.200.000|milión dvestotisíc} obyvateľov.
+Priemer je {2,4|dve celé štyri} dieťaťa na rodinu.
+Bol tu už {3x|trikrát}.
+
+# range
+Prídem o {2-3|dva až tri} dni.
+Čaká nás {10 - 15|desať až pätnásť} hostí.
+Deti vo veku {5 až 10|piatich až desiatich} rokov majú zľavu.
+Cena klesla o {5-7 %|päť až sedem percent}.
+Obchod je zatvorený od {24. do 26. decembra|dvadsiateho štvrtého do dvadsiateho šiesteho decembra}.
+Rozdiel je medzi {5 a 10|piatimi a desiatimi} rokmi.
+Starostom bol v rokoch {2010 - 2018|dvetisíc desať až dvetisíc osemnásť}.
+
+# year
+Narodila sa v roku {1987|tisíc deväťsto osemdesiatsedem}.
+Od roku {2005|dvetisíc päť} žije v Nitre.
+Hudba {80. rokov|osemdesiatych rokov} je stále obľúbená.
+V {90-tych|deväťdesiatych} rokoch tu stála fabrika.
+Most postavili v {r. 1932|roku tisíc deväťsto tridsaťdva}.
+Školský rok {2023/2024|dvetisíc dvadsaťtri lomené dvetisíc dvadsaťštyri} sa skončil.
+
+# date
+Svadba bude {15. júna|pätnásteho júna}.
+Dnes je {1. máj|prvý máj}.
+Stretneme sa {3. 5.|tretieho mája} na stanici.
+Zmluva platí od {1.1.2024|prvého januára dvetisíc dvadsaťštyri}.
+Stav k {31. decembru|tridsiatemu prvému decembru} je rovnaký.
+Ozvem sa pred {1. májom|prvým májom}.
+Dovolenka trvá {5.-12.7.|piateho až dvanásteho júla}
+V piatok {13.|trinásteho} sa nič nestalo.
+Otvorené máme {Po - Pia|pondelok až piatok}.
+Bývam na Ulici {29. augusta|dvadsiateho deviateho augusta}.
+
+# ordinal
+Bývame na {4. poschodí|štvrtom poschodí}.
+Je to jej {2. kniha|druhá kniha}.
+Obsadili sme {3. miesto|tretie miesto}.
+Syn chodí do {1. triedy|prvej triedy}.
+Oslávili {25. výročie|dvadsiate piate výročie} svadby.
+Prehrali v {8. kole|ôsmom kole} ligy.
+Ide o {21. ročník|dvadsiaty prvý ročník} behu.
+Hrad vznikol v {13. storočí|trinástom storočí}.
+Po {II. svetovej vojne|druhej svetovej vojne} dom opravili.
+Vládol tu cisár {Karol IV.|Karol štvrtý.}
+Socha pápeža {Jána Pavla II.|Jána Pavla druhého} stojí pri kostole.
+Učí v {5.B|piatej B} a dnes chýba.
+
+# time
+Vlak odchádza o {9:30|deviatej tridsať}.
+Stretneme sa o {5|piatej}.
+Príď o {17:00 h|sedemnástej hodine}.
+Pošta je otvorená od {8.00 do 16.00 hod.|ôsmej do šestnástej hodiny}
+Zavolaj mi po {18:00|osemnástej}.
+Obed je pred {12:00|dvanástou}.
+Zobudil sa o pol {8|ôsmej}.
+Kino sa začína o trištvrte na {7|sedem}.
+Zabehol to za {2:05:30|dve hodiny päť minút tridsať sekúnd}.
+Prestávka trvá {15 min|pätnásť minút}.
+
+# unit
+Do Trenčína je to {35 km|tridsaťpäť kilometrov}.
+Kúp {2 kg|dva kilogramy} zemiakov.
+Auto išlo {130 km/h|sto tridsať kilometrov za hodinu}.
+Ráno bolo {-5 °C|mínus päť stupňov Celzia}.
+Rúru zohrejte na {180°C|sto osemdesiat stupňov Celzia}.
+Byt má {75 m2|sedemdesiatpäť metrov štvorcových}.
+Doska má rozmer {60 x 120 cm|šesťdesiat krát sto dvadsať centimetrov}.
+Pridaj {2 PL|dve polievkové lyžice} cukru.
+Nalej tam {1/2 l|pol litra} vody.
+Hrad leží vo výške {634 m n. m.|šesťsto tridsaťštyri metrov nad morom}
+Volilo {52,3 %|päťdesiatdva celých tri percenta} ľudí.
+Zohnal nabíjačku {65W|šesťdesiatpäť wattov}.
+
+# money
+Lístok stojí {2 €|dve eurá}.
+Káva stojí {1,80 €|jedno euro osemdesiat centov}.
+Predám stôl za {150 €|sto päťdesiat eur}.
+Mzda je od {6 €/hod.|šiestich eur za hodinu}
+Kedysi to stálo {500 Sk|päťsto korún}.
+Dom predali za {250 000 eur|dvesto päťdesiattisíc eur}.
+Oprava stála {2,5 mil. €|dve celé päť milióna eur}.
+Dlh je {3 mld. €|tri miliardy eur}.
+V Brne som platil {300 Kč|tristo českých korún}.
+
+# other
+Ozvite sa na {0905 123 456|nula deväť nula päť, jeden dva tri, štyri päť šesť}.
+Horí, volajte {150|sto päťdesiat}!
+Zápas sa skončil {3:1|tri jedna}.
+Zákon {č. 40/1964 Zb.|číslo štyridsať lomené tisíc deväťsto šesťdesiatštyri Zbierky}
+Podľa {§ 5 ods. 2|paragrafu päť odsek dva} to neplatí.
+Prenajmem {3-izbový|trojizbový} byt.
+Hľadajú {12-ročného|dvanásťročného} chlapca.
+Žiaci počítali {2 + 3 = 5|dva plus tri rovná sa päť}.
+Kód je {4582|štyri päť osem dva}.
+Prihlás sa cez {iOS 17.4|iOS sedemnásť bodka štyri}.
+Smerujte na diaľnicu {D1|D jeden}.
+Kostol {sv. Martina|svätého Martina} opravujú.
+Príde {Ing. Nováková|Inžinierka Nováková}.
+Tričko zo {100 %|stopercentnej} bavlny.
+Povolená je {max. rýchlosť|maximálna rýchlosť} {50 km/h|päťdesiat kilometrov za hodinu}.
+Zaplatiť treba do {15.|pätnásteho}, inak rastie pokuta.
+Schôdzka je o pol {9|deviatej}, príď.

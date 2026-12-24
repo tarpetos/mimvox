@@ -1571,9 +1571,12 @@
     "nuit": "par nuit",
     "semaine": "par semaine",
     "lb": "la livre",
-    "t": "la tonne"
+    "t": "la tonne",
+    "kWh": "par kilowatt-heure",
+    "m2": "par mètre carré"
   },
   "patterns": [
+    ["(?<=\\d) ?(?<!\\*)\\*(?!\\*) ?(?=\\d)", " fois "],
     [
       "(?<=[Ll]es |[Dd]es |[Aa]ux )1/16e?s?(?= de finale)",
       "seizièmes"
@@ -1829,6 +1832,6 @@
     "sums": {"x": "fois", ":": "divisé par"},
     "week": {"short": ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"], "names": ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"], "join": " à ", "to": "au|à", "in": "le|ce|du|au", "clear": [], "and": "et|ou"},
     "said": [["(?<![\\w.,])1,([1-9]\\d) ?m(?= de (?:haut|large|long|prof)|[.,]?$)", "un mètre {1:count}"], ["(?<![\\w.,])([2-9]),([1-9]\\d) ?m(?= de (?:haut|large|long|prof)|[.,]?$)", "{1:count} mètres {2:count}"], ["(?<!\\d)(\\d{3}/\\d{2}) ?R ?(\\d\\d)(?!\\d)", "{1} R {2:count}"]],
-    "ends": {"after": "etc|av\\. ?J\\.-C"}
+    "ends": {"goes_on": "Victor|Hugo|Pasteur|Gambetta|Jean|Jules|Jaurès|Voltaire|Foch|Carnot|Émile|Zola|Saint|Sainte|St|Ste|Général|Gal|Maréchal|Charles|Clemenceau|Georges|Paul|Pierre|Marie|Molière|Racine|Balzac|Lafayette|Louis|Albert|Anatole|Aristide|Briand|Danton|Diderot|Rousseau|Mozart|Descartes|Lamartine|Leclerc|Raspail|Thiers|Jacques|Alphonse|Henri|François|Michel|Édouard|Eugène|Gustave|Ernest|Frédéric|Marcel|René|Robert|Roger|Antoine|André|Nationale|Royale|Montaigne|Magenta|Kléber|Mirabeau|Colbert|Bourbon|Denis|Joseph|Camille|Claude|Edmond|Félix|Gabriel|Léon|Lucien|Maurice|Philippe|Raymond|Simone|Turenne|Vauban|Verdun|Wagram", "after": "etc|av\\. ?J\\.-C"}
   }
 }

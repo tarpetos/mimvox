@@ -1,0 +1,108 @@
+# count
+In de klas zitten {28|achtentwintig} leerlingen.
+Mijn zus heeft {1|één|een} kat en {3|drie} vissen.
+Oma is vandaag {81|eenentachtig} geworden.
+Het boek telt {202|tweehonderdtwee} bladzijden.
+Het dorp heeft {1.450|veertienhonderdvijftig|duizend vierhonderdvijftig|duizendvierhonderdvijftig} inwoners.
+In het stadion passen {55.000|vijfenvijftigduizend} mensen.
+De video is al {1.000.000|één miljoen|een miljoen} keer bekeken.
+Er wonen {2.345.678|twee miljoen driehonderdvijfenveertigduizend zeshonderdachtenzeventig} mensen in de regio.
+Een gezin telt gemiddeld {2,1|twee komma één|twee komma een} personen.
+De baby woog bij de geboorte {3 500|drieduizend vijfhonderd|drieduizendvijfhonderd|vijfendertighonderd} gram.
+De teller stond op {0,05|nul komma nul vijf}.
+
+# range
+De levering duurt {3-5|drie tot vijf|drie à vijf} dagen.
+Laat het deeg {10 - 15 min.|tien tot vijftien minuten} rusten.
+De huren stijgen {4-6%|vier tot zes procent}.
+Hij was wethouder van {2010-2018|tweeduizend tien tot tweeduizend achttien|tweeduizendtien tot tweeduizendachttien}.
+Heerenveen won met {2-1|twee één|twee een} van Heracles.
+Bij rust stond het nog {0-0|nul nul}.
+De finale eindigde in {6-3, 4-6, 7-5|zes drie, vier zes, zeven vijf}.
+Zoek je oppas voor kinderen van {2 à 3|twee à drie} jaar?
+Gratis voor iedereen {t/m 17|tot en met zeventien} jaar.
+
+# year
+Mijn opa is van {1938|negentienhonderdachtendertig|negentien achtendertig}.
+Het kasteel stamt uit {1604|zestienhonderdvier}.
+De brug gaat open in {2027|tweeduizend zevenentwintig|tweeduizendzevenentwintig}.
+Muziek uit de {jaren '70|jaren zeventig} blijft leuk.
+De winter van {'63|drieënzestig} was streng.
+Een kapsel uit de {80er|tachtiger} jaren.
+
+# date
+We zien elkaar op {5 december|vijf december}.
+De cursus begint op {12-09-2024|twaalf september tweeduizend vierentwintig|twaalf september tweeduizendvierentwintig}.
+De winkel is dicht van {24 t/m 27 dec.|vierentwintig tot en met zevenentwintig december} wegens vakantie.
+Graag betalen vóór {01/06|één juni|een juni}.
+Het feest is op {za 7-6|zaterdag zeven juni}.
+Bijgewerkt op {2023-04-09|negen april tweeduizend drieëntwintig|negen april tweeduizenddrieëntwintig}.
+Open huis op {wo|woensdag} {3 mei|drie mei}.
+
+# ordinal
+Zij woont op de {4e|vierde} verdieping.
+Dit is al de {3de|derde} keer deze week.
+De {20ste|twintigste} eeuw begon rustig.
+Hij werd {1e|eerste} op de vijf kilometer.
+Een {45-jarige|vijfenveertigjarige} vrouw belde de politie.
+Koning {Willem III|Willem de Derde} hield van jagen.
+{Karel V|Karel de Vijfde} werd geboren in Gent.
+De {1/4 finale|kwartfinale} is woensdag.
+Ik zoek een {2-persoonsbed|tweepersoonsbed}.
+
+# time
+De voorstelling begint om {20:15|twintig uur vijftien|kwart over acht}.
+De film start om {8.30 uur|half negen|acht uur dertig}.
+De balie is open van {9:00 tot 17:00 uur|negen tot zeventien uur}.
+We eten rond {18u|achttien uur}.
+De trein van {7:45|kwart voor acht|zeven uur vijfenveertig} reed niet.
+Kom je om {16u30|zestien uur dertig|half vijf}?
+Bereikbaar van {8 - 12 uur|acht tot twaalf uur}.
+Hij liep de marathon in {2:58:10|twee uur, achtenvijftig minuten en tien seconden}.
+
+# unit
+De kamer is {24 m²|vierentwintig vierkante meter} groot.
+Je mag hier {30 km/u|dertig kilometer per uur}.
+Het wordt morgen {-3 °C|min drie graden Celsius}.
+Het pakket weegt {2,5 kg|twee komma vijf kilo|twee komma vijf kilogram}.
+De plank is {120x40 cm|honderdtwintig bij veertig centimeter}.
+Voeg {1/2 theelepel|een halve theelepel} zout toe.
+Laat het {1/2 uur|een half uur} staan.
+We fietsten {1½ uur|anderhalf uur} door de regen.
+Koop {1½ liter|anderhalve liter} melk.
+Een schermpje van {6,1"|zes komma één inch|zes komma een inch}.
+Mijn telefoon heeft {128GB|honderdachtentwintig gigabyte}.
+Zijn bril is {-2,25|min twee komma vijfentwintig}.
+Nog {1 min.|één minuut|een minuut} wachten.
+
+# money
+De jas kost {€ 89,95|negenentachtig euro vijfennegentig}.
+Een kaartje is {€ 7,-|zeven euro}.
+Een sms kost {€ 0,15|vijftien cent}.
+De huur is {€ 950 p/m|negenhonderdvijftig euro per maand}.
+De appels zijn {€ 2,49/kg|twee euro negenenveertig per kilo|twee euro negenenveertig per kilogram}.
+Het project kost {€ 2,5 mln|twee komma vijf miljoen euro}.
+Hij verdient {40k|veertigduizend} per jaar.
+Tickets kosten {€ 20 - € 35|twintig tot vijfendertig euro}.
+De schade is {3 mld|drie miljard} dollar.
+
+# other
+Bel {06-23456789|nul zes, twee drie, vier vijf, zes zeven, acht negen} voor een afspraak.
+Ons nummer is {030 234 56 78|nul drie nul, twee drie vier, vijf zes, zeven acht}.
+Bel bij brand meteen {112|één één twee|een een twee}.
+Toets {*100#|sterretje één nul nul hekje} voor je tegoed.
+Ons adres is Laan {12, 3511 AB|twaalf, vijfendertig elf AB} Utrecht.
+Print het op {A4|A vier}.
+Door {COVID-19|COVID negentien} ging het niet door.
+De file staat op de {A12|A twaalf}.
+Neem {bijv.|bijvoorbeeld} de fiets {i.p.v.|in plaats van} de auto.
+{Dhr. Bakker|De heer Bakker} is {a.s.|aanstaande} maandag vrij.
+Er zijn {o.a.|onder andere} broodjes, soep, {enz.|enzovoort} Neem wat mee.
+{idd|inderdaad}, ik kom {ff|even} langs.
+{mss|misschien} ben ik later, {wss|waarschijnlijk} rond zessen.
+Schaal {1:50|één op vijftig|een op vijftig} is te klein.
+{3 + 4 = 7|drie plus vier is zeven} snapt iedereen.
+Lees {Joh. 3:16|Johannes drie vers zestien} nog eens.
+Sport je {2x|twee keer|tweemaal} per week?
+De zaak is {24/7|vierentwintig zeven} open.
+Meer op https://voorbeeld.nl/2024/12 of via info24@voorbeeld.nl.

@@ -1,0 +1,91 @@
+{
+ "needs_model": false,
+ "minus": "mínusz",
+ "ampersand": {
+  "": " és "
+ },
+ "said": {
+  "units": {
+   "Hgmm": "higanymilliméter", "nöl": "négyszögöl", "n.öl": "négyszögöl", "km": "kilométer", "Km": "kilométer", "KM": "kilométer", "m": "méter", "dm": "deciméter", "cm": "centiméter", "Cm": "centiméter", "CM": "centiméter", "mm": "milliméter", "MM": "milliméter", "μm": "mikrométer", "µm": "mikrométer",
+   "kg": "kilogramm", "Kg": "kilogramm", "KG": "kilogramm", "g": "gramm", "gr": "gramm", "dkg": "dekagramm", "dag": "dekagramm", "mg": "milligramm", "μg": "mikrogramm", "µg": "mikrogramm", "mcg": "mikrogramm", "t": "tonna",
+   "l": "liter", "L": "liter", "dl": "deciliter", "cl": "centiliter", "ml": "milliliter", "ML": "milliliter", "mL": "milliliter", "hl": "hektoliter",
+   "m2": "négyzetméter", "m²": "négyzetméter", "nm": "négyzetméter", "Nm": "négyzetméter", "NM": "négyzetméter", "nm2": "négyzetméter", "n.m.": "négyzetméter", "nm.": "négyzetméter", "km2": "négyzetkilométer", "km²": "négyzetkilométer", "cm2": "négyzetcentiméter", "cm²": "négyzetcentiméter", "mm2": "négyzetmilliméter", "mm²": "négyzetmilliméter",
+   "m3": "köbméter", "m³": "köbméter", "km3": "köbkilométer", "km³": "köbkilométer", "cm3": "köbcentiméter", "cm³": "köbcentiméter", "ccm": "köbcentiméter", "dm3": "köbdeciméter", "dm³": "köbdeciméter", "ha": "hektár",
+   "h": "óra", "min": "perc", "mp": "másodperc", "sec": "másodperc", "ms": "ezredmásodperc", "p.": "perc",
+   "GB": "gigabájt", "Gb": "gigabájt", "gb": "gigabájt", "MB": "megabájt", "mb": "megabájt", "KB": "kilobájt", "kB": "kilobájt", "TB": "terabájt", "Tb": "terabájt", "Mbit": "megabit", "Gbit": "gigabit", "Mbps": "megabit per másodperc", "Mbit/s": "megabit per másodperc", "MP": "megapixel", "Mpx": "megapixel",
+   "W": "watt", "kW": "kilowatt", "KW": "kilowatt", "MW": "megawatt", "GW": "gigawatt", "kWh": "kilowattóra", "KWh": "kilowattóra", "kwh": "kilowattóra", "MWh": "megawattóra", "Wh": "wattóra", "V": "volt", "kV": "kilovolt", "A": "amper", "mA": "milliamper", "mAh": "milliamperóra", "Ah": "amperóra", "VA": "voltamper", "LE": "lóerő", "Le": "lóerő", "lóerő": "lóerő",
+   "Hz": "hertz", "kHz": "kilohertz", "MHz": "megahertz", "GHz": "gigahertz", "dB": "decibel", "lm": "lumen", "Pa": "pascal", "hPa": "hektopascal", "kPa": "kilopascal", "MPa": "megapascal", "bar": "bar", "kcal": "kilokalória", "cal": "kalória", "kJ": "kilojoule", "J": "joule", "MJ": "megajoule", "NE": "nemzetközi egység", "IU": "nemzetközi egység", "mmol": "millimol", "mol": "mol",
+   "km/h": "kilométer per óra", "Km/h": "kilométer per óra", "km/ó": "kilométer per óra", "kmh": "kilométer per óra", "km/óra": "kilométer per óra", "m/s": "méter per másodperc", "l/100 km": "liter per száz kilométer", "l/100km": "liter per száz kilométer", "rpm": "fordulat per perc", "U/min": "fordulat per perc", "f/p": "fordulat per perc", "1/min": "fordulat per perc",
+   "db": "darab", "Db": "darab", "DB": "darab", "db.": "darab", "csom.": "csomag", "cs.": "csomag", "cs": "csomag", "ek": "evőkanál", "ek.": "evőkanál", "kk": "kávéskanál", "kk.": "kávéskanál", "tk": "teáskanál", "tk.": "teáskanál", "mk.": "mokkáskanál", "pct": "pont", "old.": "oldal", "o.": "oldal"
+  },
+  "free_units": ["Hgmm", "nöl", "km", "dm", "cm", "mm", "μm", "µm", "kg", "Kg", "dkg", "mg", "μg", "µg", "mcg", "dl", "cl", "ml", "mL", "hl", "m2", "m²", "nm2", "km2", "km²", "cm2", "cm²", "mm2", "mm²", "m3", "m³", "km3", "km³", "cm3", "cm³", "ccm", "dm3", "dm³", "mp", "sec", "gb", "mb", "kB", "Mbit", "Gbit", "Mbps", "Mpx", "kW", "kWh", "kwh", "MWh", "kV", "mA", "mAh", "lóerő", "Hz", "kHz", "MHz", "GHz", "dB", "hPa", "kPa", "MPa", "kcal", "kJ", "mmol", "kmh", "rpm", "db", "pct", "Ft", "km/h", "HUF"],
+  "money": {
+   "Ft": "forint", "ft": "forint", "FT": "forint", "Ft.": "forint", "HUF": "forint", "huf": "forint", "€": "euró", "EUR": "euró", "eur": "euró", "Eur": "euró", "$": "dollár", "USD": "dollár", "usd": "dollár", "£": "font", "GBP": "font", "CHF": "svájci frank", "RON": "lej", "Kč": "korona", "CZK": "cseh korona"
+  },
+  "big": {
+   "e": "ezer", "E": "ezer", "k": "ezer", "K": "ezer", "ezer": "ezer",
+   "M": "millió", "m": "millió", "mill.": "millió", "mill": "millió", "mio": "millió", "mió": "millió", "millió": "millió",
+   "mrd": "milliárd", "mrd.": "milliárd", "Mrd": "milliárd", "Mrd.": "milliárd", "MRD": "milliárd", "milliárd": "milliárd"
+  },
+  "per": {
+   "h": "óra", "óra": "óra", "ó": "óra", "hó": "hó", "hónap": "hónap", "nap": "nap", "év": "év", "hét": "hét", "fő": "fő", "éj": "éj", "éjszaka": "éjszaka", "szoba": "szoba", "alkalom": "alkalom", "perc": "perc", "min": "perc", "s": "másodperc", "sec": "másodperc", "mp": "másodperc",
+   "kg": "kilogramm", "g": "gramm", "dkg": "dekagramm", "l": "liter", "L": "liter", "liter": "liter", "dl": "deciliter", "ml": "milliliter", "db": "darab", "darab": "darab", "m": "méter", "m2": "négyzetméter", "m²": "négyzetméter", "nm": "négyzetméter", "m3": "köbméter", "m³": "köbméter", "cm2": "négyzetcentiméter", "cm²": "négyzetcentiméter", "cm3": "köbcentiméter", "cm³": "köbcentiméter", "km": "kilométer", "km2": "négyzetkilométer", "km²": "négyzetkilométer", "ha": "hektár", "kWh": "kilowattóra", "csoport": "csoport", "csomag": "csomag", "doboz": "doboz", "adag": "adag", "üveg": "üveg", "szoba": "szoba", "vásárló": "vásárló", "vevő": "vevő", "család": "család", "személy": "személy", "vendég": "vendég",
+   "háztartás": "háztartás"
+  },
+  "stems": {
+   "egy": {"with": "eggyel"},
+   "kettő": {"times": "kétszer", "people": "ketten", "adj": "kettes"},
+   "három": {"acc": "hármat", "adj": "hármas", "on": "hármon", "people": "hárman"},
+   "négy": {"acc": "négyet", "with": "néggyel"},
+   "hat": {"people": "hatan"},
+   "hét": {"acc": "hetet", "adj": "hetes", "people": "heten"},
+   "nyolc": {"acc": "nyolcat", "adj": "nyolcas"},
+   "tíz": {"acc": "tizet", "adj": "tizes"},
+   "húsz": {"acc": "huszat", "adj": "huszas", "times": "hússzor", "people": "huszan"},
+   "harminc": {"acc": "harmincat", "adj": "harmincas"},
+   "negyven": {"acc": "negyvenet"}, "ötven": {"acc": "ötvenet"}, "hetven": {"acc": "hetvenet"}, "kilencven": {"acc": "kilencvenet"},
+   "hatvan": {"acc": "hatvanat", "adj": "hatvanas"}, "nyolcvan": {"acc": "nyolcvanat", "adj": "nyolcvanas"},
+   "száz": {"acc": "százat", "adj": "százas"},
+   "ezer": {"acc": "ezret", "adj": "ezres", "on": "ezren", "people": "ezren"}
+  },
+  "fractions": {"2": "ketted", "3": "harmad", "4": "negyed", "5": "ötöd", "6": "hatod", "7": "heted", "8": "nyolcad", "9": "kilenced", "10": "tized", "20": "huszad", "100": "század", "1000": "ezred"},
+  "months": ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"],
+  "short_months": {"jan": 1, "febr": 2, "feb": 2, "márc": 3, "már": 3, "ápr": 4, "máj": 5, "jún": 6, "júl": 7, "aug": 8, "szept": 9, "szep": 9, "okt": 10, "nov": 11, "dec": 12},
+  "days": {"H": "hétfő", "Hé": "hétfő", "Hétf": "hétfő", "K": "kedd", "Ke": "kedd", "Sz": "szerda", "Sze": "szerda", "Szer": "szerda", "Cs": "csütörtök", "Csüt": "csütörtök", "P": "péntek", "Pé": "péntek", "Pén": "péntek", "Pént": "péntek", "Szo": "szombat", "Szomb": "szombat", "V": "vasárnap", "Va": "vasárnap", "Vas": "vasárnap"},
+  "phrases": {
+   "Tel./fax": "Telefon és fax", "tel./Fax": "telefon és fax",
+   "ú.n.": "úgynevezett", "ú. n.": "úgynevezett", "u.n.": "úgynevezett", "d.u.": "délután", "d. u.": "délután", "d.e.": "délelőtt", "d. e.": "délelőtt", "u.a.": "ugyanaz", "u. a.": "ugyanaz", "u.o.": "ugyanott", "u. o.": "ugyanott", "i.m.": "idézett mű", "i. m.": "idézett mű", "e.v.": "egyéni vállalkozó", "e. v.": "egyéni vállalkozó", "ált. isk.": "általános iskola", "Ált. Isk.": "Általános Iskola", "stb.stb.": "és a többi, és a többi", "vh.": "végrehajtási", "tel./fax": "telefon és fax", "tel/fax": "telefon és fax", "Tel/fax": "Telefon és fax", "Tel./Fax": "Telefon és fax", "Tel/Fax": "Telefon és fax",
+   "i. e.": "időszámításunk előtt", "i.e.": "időszámításunk előtt", "i. sz.": "időszámításunk szerint", "i.sz.": "időszámításunk szerint", "i. u.": "időszámításunk után", "i.u.": "időszámításunk után", "Kr. e.": "Krisztus előtt", "Kr.e.": "Krisztus előtt", "Kr. u.": "Krisztus után", "Kr.u.": "Krisztus után",
+   "s. k.": "saját kezűleg", "s.k.": "saját kezűleg", "p. o.": "például okáért", "b. ú. é. k.": "boldog új évet kívánok", "B.ú.é.k.": "Boldog új évet kívánok", "BÚÉK": "Boldog új évet kívánok", "búék": "boldog új évet kívánok", "é. n.": "évszám nélkül", "é.n.": "évszám nélkül", "h. n.": "hely nélkül", "a. m.": "annyi mint", "és tsai.": "és társai", "és tsai": "és társai", "P.S.": "Utóirat", "u.i.": "utóirat", "U.i.": "Utóirat", "U. i.": "Utóirat", "Ui.:": "Utóirat:", "UI:": "Utóirat:", "Korm. rend.": "kormányrendelet", "Korm. rendelet": "kormányrendelet", "Korm.rendelet": "kormányrendelet", "Korm.": "kormány"
+  },
+  "openers": {
+   "érd": "érdeklődni", "mfszt": "magasföldszint", "vit": "vitamin", "pf": "postafiók", "frsz": "forgalmi rendszám", "megj": "megjegyzés", "vsz": "valószínűleg", "valsz": "valószínűleg", "vszleg": "valószínűleg", "vmint": "valamint", "eü": "egészségügyi", "gk": "gépkocsi", "szgk": "személygépkocsi", "tgk": "tehergépkocsi", "gyógysz": "gyógyszer", "szoc": "szociális", "eng": "engedély", "rsz": "rendszám", "irsz": "irányítószám", "ir.sz": "irányítószám", "ir. szám": "irányítószám", "felúj": "felújított", "gimn": "gimnázium", "főisk": "főiskolai", "ügyv": "ügyvezető", "jkv": "jegyzőkönyv", "közl": "közlemény", "kiv": "kivéve", "mob": "mobil", "oszt": "osztály", "alapter": "alapterület", "pü": "pénzügyi", "műsz": "műszaki", "közig": "közigazgatási", "honv": "honvédelmi", "uo": "ugyanott",
+   "pl": "például", "kb": "körülbelül", "ill": "illetve", "ún": "úgynevezett", "ui": "ugyanis", "ld": "lásd", "vö": "vesd össze", "dr": "doktor", "prof": "professzor", "ifj": "ifjabb", "id": "idősebb", "özv": "özvegy", "szt": "szent", "tkp": "tulajdonképpen", "bp": "Budapest", "max": "maximum", "min": "minimum", "br": "bruttó", "szül": "született", "tel": "telefon", "mo": "Magyarország", "köv": "következő", "kül": "különösen", "ált": "általános", "vál": "válogatott", "ford": "fordította", "szerk": "szerkesztette", "átl": "átlagosan", "szo": "szombat", "csüt": "csütörtök", "pént": "péntek", "szomb": "szombat", "hétf": "hétfő", "szerk.megj": "szerkesztői megjegyzés"
+  },
+  "closers": {
+   "ép": "épület", "évj": "évjárat", "utv": "utánvét", "kp": "készpénz", "hétv": "hétvége", "hsz": "hozzászólás", "szig": "személyi igazolvány", "sz.ig": "személyi igazolvány", "tvr": "törvényerejű rendelet", "lakótel": "lakótelep", "lktp": "lakótelep",
+   "stb": "és a többi", "krt": "körút", "ker": "kerület", "em": "emelet", "fszt": "földszint", "fsz": "földszint", "lh": "lépcsőház", "hrsz": "helyrajzi szám", "du": "délután", "évf": "évfolyam", "bek": "bekezdés", "old": "oldal", "sgt": "sugárút", "rkp": "rakpart", "vm": "vármegye", "ltp": "lakótelep", "isk": "iskola", "önk": "önkormányzat", "ea": "előadás", "ua": "ugyanaz", "okl": "okleveles", "mb": "megbízott", "biz": "bizottság", "tc": "törvénycikk", "tv": "törvény"
+  },
+  "bare": {
+   "bp": "Budapest", "tel": "telefon",
+   "kb": "körülbelül", "pl": "például", "stb": "és a többi", "ill": "illetve", "vmint": "valamint", "vsz": "valószínűleg", "vszeg": "valószínűleg", "valszeg": "valószínűleg", "vszleg": "valószínűleg", "hétv": "hétvége", "vok": "vagyok", "pls": "légy szíves", "plz": "légy szíves", "kp": "készpénz", "irsz": "irányítószám", "eü": "egészségügyi", "sztem": "szerintem", "szted": "szerinted", "szvsz": "szerény véleményem szerint", "tkp": "tulajdonképpen", "hnap": "holnap", "tnap": "tegnap", "lécci": "légy szíves", "légysz": "légy szíves", "lgysz": "légy szíves", "lsz": "leszel", "h": "hogy", "hogyh": "hogyha", "köv": "következő", "ún": "úgynevezett", "ker": "kerület", "krt": "körút"
+  },
+  "after_two": ["és", "s", "vagy", "is", "óta", "után", "előtt", "között", "közt", "közötti", "utáni", "előtti", "körül", "körüli", "közül", "felé", "ellen", "helyett", "szerint", "mellett", "alatti", "feletti", "fölött", "felett", "hogy", "nem", "van", "volt", "vannak", "voltak", "lett", "lesz", "a", "az", "de", "mert", "meg", "plusz", "mínusz", "per", "arányban", "arányú", "arányra", "még", "már", "csak", "ha", "mint", "akkor", "pedig", "maradt", "jött", "osztva", "szorozva", "egyenlő", "alatt", "sem", "se", "ez", "azaz", "tehát", "vége", "eleje", "végén", "elején", "tavaszán", "nyarán", "őszén", "telén", "tavasza", "nyara", "ősze", "tele", "legjobb", "ellenére"],
+  "counted": ["darab", "db", "fő", "ember", "forint", "ft", "euró", "dollár", "méter", "km", "m", "kg", "tonna", "liter", "lakos", "lakosú", "néző", "szó", "oldal", "éves", "évvel", "millió", "ezer", "milliárd", "példány", "köbcentis", "pont", "pontos", "kilométer", "nap", "négyzetméter", "hektár", "szavazat", "résztvevő", "család", "lakás", "ház", "fős", "forintot", "forintos", "embert", "óra"],
+  "proper": ["Nemzetközi", "Országos", "Magyar", "Kerület", "Kerületi", "Fejezet", "Század", "Századi", "Osztály", "Számú", "Sz", "Rész", "Évfolyam", "Budapest", "Budapesti", "Világháború", "Emelet", "Hely", "Forduló", "Évad", "Epizód", "Alkalom", "Lecke", "Kötet", "Melléklet"],
+  "hour_words": ["menetrend", "érkezik", "zárás", "nyitás", "vége", "találkozó", "gyülekező", "nyitva", "nyitva tartás", "nyitvatartás", "ügyfélfogadás", "rendelés", "rendel", "kezdés", "kezdete", "kezdődik", "kezdet", "időpont", "időpontja", "reggel", "este", "délután", "délelőtt", "délben", "éjjel", "hajnal", "hajnalban", "éjszaka", "ma", "holnap", "tegnap", "hétfőn", "kedden", "szerdán", "csütörtökön", "pénteken", "szombaton", "vasárnap", "hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat", "péntekig", "vasárnapig", "szombatig", "ünnepnap", "kapunyitás", "indul", "indulás", "érkezés", "hétköznap", "hétvégén", "naponta"],
+  "score_words": ["szett", "szettben", "gól", "gólos", "legyőzte", "verte", "nyert", "kikapott", "vereség", "vereséget", "győzelem", "győzött", "győzelmet", "döntetlen", "félidő", "félidőben", "végeredmény", "eredmény", "meccs", "mérkőzés", "megverte", "arányban", "győzelemmel"],
+  "phone_words": ["tel", "tel. sz", "tel.sz", "telsz", "tel.szám", "tel. szám", "mob", "telefon", "telefonszám", "telefonszáma", "telefonszámon", "telefonszámunk", "telefonon", "fax", "mobil", "mobilszám", "hívj", "hívjon", "hívható", "hívjanak", "sms", "elérhetőség", "elérhetőségünk", "whatsapp", "viber"],
+  "code_words": ["kód", "kódja", "kódot", "kódszám", "cikkszám", "azonosító", "azonosítója", "rendelésszám", "ügyszám", "pin", "isbn", "adószám", "adószáma", "bankszámlaszám", "számlaszám", "id", "referenciaszám", "belépőkód", "jelszó", "irányítószám", "issn", "csomagszám", "ügyfélszám", "szerződésszám", "szerződés szám", "foglalási szám", "foglalásszám", "rendelési szám",
+   "tagsági szám", "nyomkövetési szám", "kártyaszám"],
+  "bible": ["Máté", "Márk", "Lukács", "János", "Mt", "Mk", "Lk", "Jn", "Róm", "Róma", "Kor", "Korinthus", "Mózes", "Móz", "Zsolt", "Zsoltár", "Ézs", "Ézsaiás", "Jel", "Jelenések", "ApCsel", "Kol", "Kolossé", "Péld", "Példabeszédek", "Gal", "Ef", "Efézus", "Filippi", "Fil", "Timóteus", "Tim", "Zsid", "Zsidók", "Jak", "Jakab", "Jer", "Jeremiás", "Ter", "Kiv"],
+  "cold": ["fok", "fokos", "hőmérséklet", "hideg", "fagy", "fagyott", "hűlt", "lehűl", "minimum", "éjszaka", "hajnalban", "dioptria", "dioptriás", "egyenleg"],
+  "english": {
+   "words": ["the", "of", "and", "in", "to", "for", "is", "are", "was", "were", "with", "from", "at", "on", "by", "this", "that", "you", "your", "we", "our", "it", "as", "an", "be", "have", "has", "all", "new", "more", "or", "not", "after"],
+   "hungarian": ["a", "az", "és", "is", "nem", "hogy", "egy", "van", "volt", "ez", "meg", "csak", "vagy", "mint", "már", "de", "ha", "el", "ki", "fel", "le", "be", "szerint", "után", "alatt", "között", "című", "számára", "lesz", "ami", "aki", "ezt", "azt", "ezek", "ingyen", "magyar"],
+   "nth": {"one": "first", "two": "second", "three": "third", "five": "fifth", "eight": "eighth", "nine": "ninth", "twelve": "twelfth"},
+   "ones": ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"],
+   "tens": ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+  }
+ }
+}

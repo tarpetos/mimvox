@@ -1,0 +1,127 @@
+# count
+Na clase hai {28|vinte e oito} alumnos.
+Miña irmá ten {2|dúas} fillas e {1|un} fillo.
+Só queda {1|unha} cadeira libre.
+Vendemos {21|vinte e unha} entradas nunha hora.
+Meu pai ten {53|cincuenta e tres} anos.
+O libro ten {312|trescentas doce} páxinas.
+Na aldea viven {1.045|mil corenta e cinco} veciños.
+O estadio ten sitio para {32.000|trinta e dúas mil} persoas.
+Presentáronse {200|duascentas} mulleres e {200|douscentos} homes.
+O vídeo xa ten {1.000.000|un millón} de visitas.
+A comarca ten {2,7|dous coma sete} millóns de árbores.
+Só {1|unha} de cada {4|catro} empresas respondeu.
+Hai {2|dúas} grandes festas no verán.
+Marcharon {500|cincocentas} familias.
+A biblioteca ten {15 000|quince mil} libros.
+
+# range
+O paquete chega en {3-5|tres a cinco} días.
+Hai {10 - 15|dez a quince} persoas en cada grupo.
+Os prezos soben un {5-7 %|cinco a sete por cento}.
+O Lugo gañou {2-1|dous a un} na casa.
+O partido quedou {0-0|cero a cero} ao descanso.
+Foi directora de {2015-2020|dous mil quince a dous mil vinte}.
+Tomar {1-2|unha a dúas} veces ao día.
+Perdeu a final por {6-3, 4-6 e 7-5|seis tres, catro seis e sete cinco}.
+Son prezos de entre {20-30 €|vinte e trinta euros}.
+
+# year
+A avoa naceu en {1954|mil novecentos cincuenta e catro}.
+As eleccións son en {2026|dous mil vinte e seis}.
+A vila fundouse no ano {1252|mil douscentos cincuenta e dous}.
+O castro é do ano {50 a.C.|cincuenta antes de Cristo} segundo o libro.
+Era a música dos anos {80|oitenta}.
+A igrexa é do século {XVIII|dezaoito}.
+Empeza o curso {2023/24|dous mil vinte e tres vinte e catro}.
+
+# date
+Vémonos o {20/11|vinte de novembro} na miña casa.
+O contrato asinouse o {05-04-2024|cinco de abril de dous mil vinte e catro}.
+O {1|un} de maio non hai clase.
+A festa é do {3|tres} ao {12|doce} de agosto.
+Mandoume a carta o {7 xan. 2019|sete de xaneiro de dous mil dezanove}.
+Caduca en {12/2026|decembro de dous mil vinte e seis}.
+Abrimos de {L-V|luns a venres} pola mañá.
+Copia feita o {2023-04-11|once de abril de dous mil vinte e tres}.
+
+# ordinal
+Vivimos no {3º|terceiro} andar.
+É a {25ª|vixésima quinta} edición da feira.
+Meu fillo estuda {2º|segundo} de Bacharelato.
+Chegou no {1º|primeiro} posto.
+O rei Afonso {IX|noveno} deulle foro á vila.
+Isabel {II|segunda} reinou moitos anos.
+Luís {XIV|catorce} vivía en Versalles.
+A {II|segunda} Guerra Mundial acabou en mil novecentos corenta e cinco.
+O {X|décimo} Congreso de Historia será en Lugo.
+Le o capítulo {IV|catro} para mañá.
+
+# time
+O tren sae ás {7:30|sete e media}.
+Quedamos ás {8:00|oito} na praza.
+A película empeza ás {20:15|vinte quince}.
+Comemos á {1:30|unha e media}.
+A reunión é ás {18.00 h|dezaoito horas}.
+O bus pasa ás {9:15|nove e cuarto}.
+Abrimos de {10:00-14:00|dez a catorce} todos os días.
+A viaxe dura {2 h 30 min|dúas horas e trinta minutos}.
+O avión chega ás {21:05|vinte e unha cero cinco}.
+A tenda pecha ás {8 pm|oito da tarde}.
+
+# unit
+Onte corremos {10 km|dez quilómetros}.
+Merca {1 kg|un quilo} de patacas e {2 l|dous litros} de leite.
+O paro baixou un {2,5 %|dous coma cinco por cento}.
+Hoxe chegamos aos {31 °C|trinta e un graos Celsius}.
+Quenta o forno a {180º|cento oitenta graos}.
+A leira ten {2 ha|dúas hectáreas}.
+O coche ía a {120 km/h|cento vinte quilómetros por hora}.
+O piso ten {90 m2|noventa metros cadrados}.
+Bota {1/2|media} cunca de azucre e {1/2 l|medio litro} de auga.
+A mesa mide {120x60 cm|cento vinte por sesenta centímetros}.
+Esta noite baixamos a {-2 °C|menos dous graos Celsius}.
+A televisión é de {55"|cincuenta e cinco polgadas}.
+O recreo é de {25'|vinte e cinco minutos}.
+
+# money
+O pan custa {1 €|un euro}.
+Paguei {3,50 €|tres euros con cincuenta céntimos} polo café e o bolo.
+O coche custou {15.000 €|quince mil euros}.
+A obra custa {2,5 M€|dous coma cinco millóns de euros}.
+Alugo cuarto por {250 €/mes|douscentos cincuenta euros por mes}.
+As patacas están a {0,90 €/kg|noventa céntimos por quilo}.
+O billete custou {500 $|cincocentos dólares}.
+En Londres gastei {200 £|duascentas libras}.
+
+# other
+O autobús {nº 7|número sete} vén tarde.
+Chama ao {981 123 456|nove oito un, un dous tres, catro cinco seis} pola mañá.
+Se hai lume, chama ao {112|un un dous}.
+O {PIN é 4821|PIN é catro oito dous un}.
+A {AP-9|AP nove} está cortada por obras.
+Imprime o cartel nunha folla {A4|A catro}.
+A {Lei 39/2015|Lei trinta e nove de dous mil quince} segue en vigor.
+O {Sr.|señor} Castro e a {Dra.|doutora} Ríos chegaron tarde.
+Trae auga, pan, froita, {etc.|etcétera} para o camiño.
+Vivo na {Avda.|Avenida} de Lugo, {s/n|sen número}.
+Hai regalos para {alumnos/as|alumnos e alumnas} do centro.
+Eu {tmb|tamén} vou, {pq|porque} non chove.
+A nota foi un {7/10|sete sobre dez}.
+O cartel di «Hoy cerramos a las {20:30|veinte treinta} en el centro».
+{2+2=4|Dous máis dous igual a catro} e niso non hai dúbida.
+O café abre de martes a xoves de {8.15 a 13.30|oito e cuarto a trece trinta} e de {17.00 a 21.30|dezasete a vinte e unha trinta}.
+A praia queda no {km 0|quilómetro cero} e a tenda vende queixo {km0|quilómetro cero}.
+O voo chegou ás {12:20 AM|doce e vinte da noite}.
+A actuación {4.2|catro punto dous} e o artigo {9.3b)|nove punto tres b)} quedan como están.
+Inscribíronse poucas nenas ({22|vinte e dúas}) e moitos nenos ({41|corenta e un}).
+Visitamos {12|doce} igrexas, dun total de {51|cincuenta e unha}.
+O {RDLex. 2/2015|real decreto lexislativo dous de dous mil quince} e a {L.O. 1/2004|lei orgánica un de dous mil catro}.
+Un saco {de 1 kg|dun quilo} dura {en 1 mes|nun mes}? Non, {1 ano|un ano}.
+Naceu o {7-IX-1948|sete de setembro de mil novecentos corenta e oito}.
+Soan éxitos dos {70'|setenta} e dos anos {90´s|noventa}.
+O gol chegou no {77'|minuto setenta e sete}.
+Xogo para nenos de {+6 anos|máis de seis anos}.
+Toma {2 comp.|dous comprimidos} e {3 cdas.|tres culleradas} de xarope.
+{Hab.|Habitación} con baño, {s/|sen} terraza, na {pr.|praza} do Campo, {s/nº|sen número}.
+O {dto.|desconto} da {fra.|factura} é de {60 cts.|sesenta céntimos}

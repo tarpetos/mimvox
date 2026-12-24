@@ -4,7 +4,7 @@ import re
 from typing import TYPE_CHECKING
 
 from mimvox_normalizer import rules
-from mimvox_normalizer.rules import LETTER, SPACE, Found, ahead, either
+from mimvox_normalizer.rules import LETTER, SPACE, Found, Shorts, ahead, either
 
 if TYPE_CHECKING:
     from mimvox_normalizer.language import Language
@@ -96,14 +96,194 @@ ERS = re.compile(r"(?<![\w.,:/$£€-])(\d{2})ers(?![\w'])")
 SECONDS_BEFORE = r"wait|waits|every|in|for|within|after|takes|took|lasts|lasted|only|just|under|over|about|hold|holds"
 SEVENS = re.compile(rf"(?<=[a-z]{SPACE})(\d)s(?={SPACE}[A-Z])")
 
+SHORTS = Shorts(
+    {
+        "tmrw": "tomorrow",
+        "2moro": "tomorrow",
+        "2morrow": "tomorrow",
+        "2nite": "tonight",
+        "2day": "today",
+        "pls": "please",
+        "plz": "please",
+        "thx": "thanks",
+        "thnx": "thanks",
+        "ppl": "people",
+        "btw": "by the way",
+        "idk": "I don't know",
+        "omw": "on my way",
+        "nvm": "never mind",
+        "tbh": "to be honest",
+        "lmk": "let me know",
+        "gr8": "great",
+        "l8r": "later",
+        "wknd": "weekend",
+        "bday": "birthday",
+        "w/o": "without",
+        "incl.": "including",
+        "incl": "including",
+        "excl.": "excluding",
+        "govt.": "government",
+        "govt": "government",
+        "Govt.": "Government",
+        "bldg.": "building",
+        "bldg": "building",
+        "bdrm": "bedroom",
+        "bdrms": "bedrooms",
+        "Tues": "Tuesday",
+        "tues": "Tuesday",
+        "Tues.": "Tuesday",
+        "Thurs": "Thursday",
+        "thurs": "Thursday",
+        "Thurs.": "Thursday",
+        "Weds.": "Wednesday",
+    },
+    small={"abt": "about", "imo": "in my opinion", "tmr": "tomorrow", "tmw": "tomorrow"},
+)
+# "ur way home" and "ur so nice"
+YOU_ARE = re.compile(
+    r"(?<![\w.@/-])ur(?= (?:so|a|an|the|not|too|very|just|really|still|always|late|welcome|right|wrong|gonna|here|there"
+    r"|sure|ok|okay|cute|funny|amazing|(?!morning|evening|wedding|building|meeting|thing|king|ring)\w+ing)(?!\w))"
+)
+YOUR = re.compile(r"(?<![\w.@/-])ur(?= [a-z])")
+DAYS = {"mon": "Monday", "tue": "Tuesday", "wed": "Wednesday", "weds": "Wednesday", "thu": "Thursday", "fri": "Friday"}
+DAYS |= {"sat": "Saturday", "sun": "Sunday"}
+TIME = r"\d{1,2}(?:[:.]\d\d)?"
+MONTHS_SHORT = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?"
+BESIDE = r"(?:and|or|before|after|from|until|till|at|to|by|we|i|if|so|night|morning|afternoon|evening|around|\d+)(?!\w)"
+BEFORE = r"(?<!\w)(?:on|by|this|next|last|until|till|every|for|coming)"
+# The names of the days are short words too ("Star Weds Actor", "he sat down"), so each needs a clear place.
+DAY_PLACES = [
+    re.compile(what, re.MULTILINE)
+    for what in (
+        # "Sat. Jan 6", "Mon at 9", "sat 5pm"
+        rf"(?<![\w.@/–-])(?<![–-] )(?P<day>Mon|Tue|Weds?|Thu|Fri|Sat|Sun)\.?(?=,? {MONTHS_SHORT} \d)",
+        rf"(?<![\w.@/–-])(?<![–-] )(?<![Tt]he )(?P<day>Mon|Tue|Weds?|Thu|Fri|Sat|Sun)(?= at {TIME}(?!\d))",
+        rf"(?<![\w.@/–-])(?<![–-] )(?P<day>(?i:mon|tue|weds?|thu|fri|sat|sun))\.?(?= {TIME} ?(?:[ap]\.?m|AM|PM)(?!\w))",
+        r"(?<![\w.@/-])(?P<day>Mon|Tue|Weds?|Thu|Fri|Sat)\.?(?= (?:morning|afternoon|evening|night)(?!\w))",
+        # "bins go out Weds before 7", "Mon & Weds"
+        rf"(?<=[a-z,&] )(?P<day>Weds)(?= *(?:$|[.,;:!?)&/–-]| {BESIDE}))",
+        r"(?<=[a-z,&] )(?P<day>Tue|Wed|Thu|Fri)(?= *(?:$|[,;!?)]|\. *$))",
+        # Chat: "on weds", "coming sat so", but not "on sat nav"
+        rf"{BEFORE} (?P<day>mon|tue|weds?|thu|fri)(?![\w.-]\w|\w)",
+        rf"{BEFORE} (?P<day>sat|sun)(?= *(?:$|[,.;!?)])| {BESIDE})",
+    )
+]
+MONTHS_ALONE = {"Feb": "February", "Aug": "August", "Sept": "September", "Sep": "September", "Oct": "October"}
+MONTHS_ALONE |= {"Nov": "November", "Dec": "December", "Apr": "April", "Jan": "January", "Mar": "March"}
+MONTHS_ALONE |= {"Jun": "June", "Jul": "July"}
+MONTH_NAMES = "|".join(sorted(MONTHS_ALONE, key=len, reverse=True))
+# "from 1 Feb." and "until Sept"; "Jan" and "Mar" alone are names too.
+DAY_MONTH = re.compile(
+    rf"(?m)(?<![\w.,/:-])(?P<before>(?:0?[1-9]|[12]\d|3[01])(?:st|nd|rd|th)? )(?P<month>{MONTH_NAMES})(?![\w'-])"
+    r"(?:\.(?! *$| [A-Z]))?"
+)
+IN_MONTH = re.compile(
+    rf"(?m)(?<!\w)(?P<before>(?:[Ii]n|[Ss]ince|[Bb]y|[Uu]ntil|[Tt]ill?|[Ll]ate|[Ee]arly|[Mm]id) )"
+    rf"(?!Jan(?!\.)|Mar(?!\.))(?P<month>{MONTH_NAMES})(?![\w'-])(?:\.(?! *$| [A-Z]))?"
+)
+# "08/2027" is a month and a year, "Issue 5/2020" a number.
+MONTH_YEAR = re.compile(r"(?<![\w.,/:-])(0?[1-9]|1[0-2])/((?:19|20)\d\d)(?![\w/]|[.,]\d)")
+# "on 27.12", before a full stop, a comma or a small word: "on 13.05 acres" measures.
+ON_DAY = re.compile(
+    r"(?m)(?<!\w)([Oo]n|[Uu]ntil) (1[3-9]|2\d|3[01])\.(0[1-9]|1[0-2])"
+    r"(?= *$|[,;!?)]|[.:](?= )| (?:at|in|and|we|i|the|from)(?!\w))"
+)
+NUMBERED = re.compile(
+    r"(?i)(?<!\w)(?:issue|no|nos|nr|number|vol|volume|case|regulation|decision|directive|resolution|act|law|order|report"
+    r"|ref|circular|paper|document|ordinance|decree|notice|bulletin|notification|ruling|edition|series|application)"
+    r"[.:]? ?#?$"
+)
+# "2,5 hours" of people who write a comma for the point; "2,3 days" may be two or three.
+COMMA = re.compile(
+    r"(?<![\w.,$£€])(\d{1,2}),(\d{1,2})(?= ?(?:hours?|hrs?|km|kg|m|cm|mm|g|l|liters?|litres?|met(?:er|re)s?"
+    r"|kilomet(?:er|re)s?"
+    r"|kilograms?|miles?|minutes?|million|billion|percent|%|°C|°F|tons?|tonnes?|GHz|MHz|kW|kWh|MW|GB|TB|MB|inch(?:es)?)(?!\w))"
+)
+PRIME = re.compile(
+    r"(?<![\w.,-])([35])['′’](?=-(?!wide|tall|long|high|deep|thick)[A-Za-z]|UTR|NCR"
+    r"| (?:end|ends|UTR|UTRs|untranslated|flanking|splice|cap|exonuclease|region|terminus|overhangs?|phosphate)(?!\w))"
+)
+RUN = re.compile(r"(?i)(?<!\w)(?:ran|runs?|running|runners?|race|races|jog\w*|marathon|parkrun|couch to)(?!\w)")
+KILOMETERS = re.compile(
+    r"(?<![\w.,$£€])(5|10|15|20|25|30|50|100)[kK](?![\w-]| (?:in |of )?(?:debt|loan|prize|dollars|pounds|views))"
+)
+STREETS = r"Street|St|Avenue|Ave|Boulevard|Blvd|Road|Rd|Drive|Dr|Lane|Ln|Highway|Hwy|Court|Ct|Parkway|Pkwy"
+STREETS += "|Place|Pl|Way|Terrace|Circle"
+# "304" of a room and of a house is "three oh four".
+THREE = re.compile(
+    rf"(?<![\w.,:/$£€#+-])[1-9]\d\d(?={SPACE}(?:[NSEW]\.?{SPACE}|(?:North|South|East|West){SPACE})?"
+    rf"(?:[A-Z][a-z]+{SPACE}){{1,3}}(?:{STREETS})(?![\w-]))"
+    r"|(?<=\b[Rr]oom )[1-9]\d{2,3}(?![\w%/-]|[.,:]\d| hotel)"
+    r"|(?<=\b[Ss]uite )[1-9]\d{2,3}(?![\w%/-]|[.,:]\d)|(?<=\bApartment )[1-9]\d{2,3}(?![\w%/-]|[.,:]\d)"
+    r"|(?<=\b(?:Flight|flight) )[1-9]\d{2}(?![\w%/-]|[.,:]\d)"
+)
+NAMED_NUMBER = (
+    r"(?:invoice|order|account|policy|reference|ref|ticket|case|tracking|registration|licen[cs]e|booking|confirmation|customer"
+    r"|member|membership|serial|receipt|claim|passport|student|employee|FSP|permit|certificate|company)"
+)
+# Nobody counts to an invoice or a policy: their numbers are said digit by digit.
+LONG_NUMBER = re.compile(
+    rf"(?i)(?<!\w)({NAMED_NUMBER} (?:no\.?|num\.?|number|nr\.?|id|#):? ?(?:is )?#?|{NAMED_NUMBER} ?# ?)"
+    r"(\d{5,12}|\d{4}/\d{5,8}(?:/\d{2})?)(?![\w/-]|[.,]\d| \d)"
+)
+SIGN = re.compile(r"(?i) ?#(?: ?|$)| (?:no\.?|num\.?|nr\.?) ")
+# "Lakers won 112-104"
+POINTS = re.compile(r"(?<![\w.,:/$£€-])(\d{2,3})[-–](\d{2,3})(?![\w%:/-]|[.,]\d)")
+WON = re.compile(
+    r"(?i)(?<!\w)(?:won|wins?|beat|beats|beating|lost|loses?|defeated|defeat|victory|score|led|leads?)"
+    r"(?:,? (?!over|pages)[\w'’]+){0,4}?(?<!over)(?<!about)(?<!between)(?<!than),? $"
+)
+VICTORY = re.compile(r" (?:win|victory|loss|defeat|lead|score|decision)(?!\w)")
+NO_NOUN = (
+    r"(?:empty|extra|more|away|apart|long|tall|high|wide|deep|heavy|each|every|total|early|late|ahead|behind|north|south|east"
+    r"|west|down|below|above|across|along|inland|today|here|again|free|because|since|inside|outside|around|near|next|last"
+    r"|longer|higher|lower|taller|wider|heavier|lighter|later|earlier|after|under|over|either|other)"
+)
+# "an above ground 600kW power unit": an article and a noun around it make the unit one of the noun.
+GLUED_NOUN = re.compile(
+    rf"{SPACE}(?!{VERBS}(?!\w)|{SMALL}(?!\w))(?![a-z]+(?:ly|ed|s)(?!\w)|{NO_NOUN}(?!\w))[a-z]{{4,}}(?!\w)"
+)
+ARTICLE = re.compile(
+    r"(?i)(?<!\w)(?:an?|the|its|their|our|this)"
+    r"(?: (?!(?:of|by|than|at|to|for|with|in|up|has|had|gave|took|made|got|will|can|about|over|under|only|now) )"
+    r"(?![a-z]+(?:s|ed) )[a-z-]+){0,2} $"
+)
+OTHERS = [
+    (re.compile(what), by)
+    for what, by in (
+        (r"(?<=\d )([Mm]s)gs?(?!\w)", "messages"),
+        (r"(?<![\w.@/-])msgs(?!\w)", "messages"),
+        (r"(?<![\w.@/-])msg(?!\w)", "message"),
+        (r"(?<!\w)Pg\.? ?(?=\d)", "Page "),
+        (r"(?<!\w)pg\.? ?(?=\d)", "page "),
+        (r"(?<!\w)Rm\.? ?(?=\d)", "Room "),
+        (r"(?<!\w)rm\.? (?=\d)", "room "),
+        (r"(?<!\w)Ste\.? (?=\d)", "Suite "),
+        (r"(?<!\w)Apt\.? ?#?(?=\d)", "Apartment "),
+        (r"(?<=\d(?:st|nd|rd|th) )[Ff]l\.?(?![\w.]| oz)", "floor"),
+        (r"(?<!\w)[Ee]st\. ?(?=(?:1[6-9]|20)\d\d(?!\d|,\d))", "established "),
+        (r"(?<=\d )(?:ea\.|ea(?!\w))", "each"),
+        (r"([£$€]\d[\d,.]*) ?pcm(?!\w)", r"\1 per calendar month"),
+        (r"([£$€]\d[\d,.]*) ?pw(?!\w)", r"\1 per week"),
+        (r"([£€]\d[\d,.]*) ?pppn(?!\w)", r"\1 per person per night"),
+        (r"([£€]\d[\d,.]*) ?pp(?!\w)", r"\1 per person"),
+        (r"([£$€]\d[\d,.]*),? ?(?:ono|ONO|o\.n\.o)(?!\w)", r"\1 or nearest offer"),
+        (r"([£$€]\d[\d,.]*),? ?(?:obo|OBO)(?!\w)", r"\1 or best offer"),
+        (r"(?<=\d )((?:[A-Z][a-z]+ ){1,3})St(?=,|;| *(?:\n|$))", r"\1Street"),
+        (r"(?<![\w.,$£€])(\d+(?:\.\d+)?) ?MM(?!\w)(?! (?:shares|barrels|people|users|BTU|Btu))", r"\1 mm"),
+        (r"(?<=[a-z][a-z] )[x×](?!86|64|32|16)(\d{1,2})(?= *(?:$|[,;!?)\n])|\.(?!\d))", r"times \1"),
+    )
+]
+
 
 class Rules(rules.Rules):
     def __init__(self, language: Language) -> None:
         super().__init__(language)
+        self.everyday = rules.module(language, "everyday").Everyday(language)
         forms = [form for unit in language.units.values() for form in unit["forms"].values()]
         self.unit_words = {form for form in forms if form.isalpha()}
         month = f"(?P<month>{either(language.months)})"
-        day = r"(?:0?[1-9]|[12]\d|3[01])(?:st|nd|rd|th)?(?![\w,]*\d|[.:/%]\d|%)"
+        day = r"(?:0?[1-9]|[12]\d|3[01])(?:st|nd|rd|th)?(?![\w,]*\d|[.:/%]\d|%| ?[ap]\.?m(?!\w))"
         to = rf"(?:{SPACE}?[-–]{SPACE}?|{SPACE}(?:and|or|to|through|until){SPACE})"
         year = rf"(?:(?P<comma>,)?{SPACE}(?P<year>[12]\d{{3}})(?![\w-]|,\d|\.\d))"
         self.month_first = re.compile(
@@ -115,8 +295,49 @@ class Rules(rules.Rules):
         )
 
     def prepare(self, text: str) -> str:
-        text = DAY_HOURS.sub(self._day_hours, text)
+        text = DAY_HOURS.sub(self._day_hours, self._shorts(text))
         return ROMAN_DATE.sub(self._roman_date, text)
+
+    def _shorts(self, text: str) -> str:
+        """Short forms of everyday, and days that only the words around them tell."""
+        text = YOUR.sub("your", YOU_ARE.sub("you're", SHORTS.open(self.everyday.open(text))))
+        for what in DAY_PLACES:
+            text = what.sub(lambda m: m[0][: m.start("day") - m.start()] + DAYS[m["day"].lower()], text)
+        for what, by in OTHERS:
+            text = what.sub(by, text)
+        for what in (DAY_MONTH, IN_MONTH):
+            text = what.sub(lambda m: m["before"] + MONTHS_ALONE[m["month"]], text)
+        text = MONTH_YEAR.sub(self._month_year, text)
+        text = ON_DAY.sub(lambda m: f"{m[1]} {m[2]} {self.language.months[int(m[3]) - 1]}", text)
+        text = COMMA.sub(lambda m: m[0] if int(m[2]) == int(m[1]) + 1 else f"{m[1]}.{m[2]}", text)
+        text = PRIME.sub(self._prime, text)
+        if RUN.search(text):
+            text = KILOMETERS.sub(lambda m: f"{self._count(m[1])} K", text)
+        return LONG_NUMBER.sub(
+            lambda m: re.sub(r"(?<=\w)$", " ", SIGN.sub(" number ", m[1])) + self._digits(m[2]), text
+        )
+
+    def _prime(self, found: re.Match[str]) -> str:
+        said = f"{self._count(found[1])} prime" + " " * found.string[found.end()].isalpha()
+        return said if found.start() else self.language.capital(said)
+
+    def _count(self, digits: str) -> str:
+        return self.language.say(self.language.first, int(digits)) or digits
+
+    def _digits(self, digits: str) -> str:
+        return ", ".join(" ".join(map(self._count, part)) for part in digits.split("/"))
+
+    def _halves(self, digits: str) -> str:
+        """Say 304 as "three oh four", 418 as "four eighteen" and 1210 as "twelve ten"."""
+        head, tail = divmod(int(digits), 100)
+        if not tail:
+            return self.language.say(self.language.year_table, int(digits)) or digits
+        return f"{self._count(str(head))} {'oh ' * (tail < 10)}{self._count(str(tail))}"
+
+    def _month_year(self, found: re.Match[str]) -> str:
+        if NUMBERED.search(ahead(found.string, found.start())):
+            return found[0]
+        return f"{self.language.months[int(found[1]) - 1]} {found[2]}"
 
     @staticmethod
     def _day_hours(found: re.Match[str]) -> str:
@@ -151,11 +372,20 @@ class Rules(rules.Rules):
             said = f"{language.say(language.first, head)} {'oh ' * (tail < 10)}{half}"
             letter = text[m.end() : m.end() + 1].isalpha()
             out.append(Found(m.start(), m.end(), None, said + " " * letter))
+        out += [Found(m.start(), m.end(), None, self._halves(m[0])) for m in THREE.finditer(text)]
+        for m in POINTS.finditer(text):
+            one, two = int(m[1]), int(m[2])
+            game = WON.search(ahead(text, m.start())) or VICTORY.match(text, m.end())
+            if game and max(one, two) >= 100 and abs(one - two) <= 60:
+                out.append(Found(m.start(), m.end(), None, " to ".join(map(self._points, m.groups()))))
         return out + [
             Found(m.start(), m.end(), None, said)
             for m in HOUSE.finditer(text)
             if (said := language.say(language.year_table, int(m[0])))
         ]
+
+    def _points(self, digits: str) -> str:
+        return self._halves(digits) if len(digits) == 3 else self._count(digits)
 
     def _zip_codes(self, text: str) -> list[Found]:
         language = self.language
@@ -277,6 +507,9 @@ class Rules(rules.Rules):
         if unit and not ending and not re.match(rf"{SPACE}?(?!times{SPACE}){LETTER}", found.string[end:]):
             # No noun follows, so it is "five minutes" and never "five minute".
             return f"{count} {language.unit(unit, 'one' if number == 1 and not decimals else 'other', '')}"
+        noun = unit and not found["sign"] and not ending and GLUED_NOUN.match(found.string[end:])
+        if noun and found.string[end - 1].isalpha() and ARTICLE.search(ahead(found.string, found.start())):
+            return f"{count} {language.unit(unit, 'other', 'attributive')}"
         if unit or ending or decimals:
             return ""
         # "1,995" is never a year.

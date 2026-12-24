@@ -1,0 +1,2234 @@
+{
+ "numbers": {
+  "%spellout-numbering-year": {
+   "int": [
+    [0, 1, "=%spellout-numbering="]
+   ],
+   "dec": "=0.0="
+  },
+  "%spellout-numbering": {
+   "int": [
+    [0, 1, "=%spellout-cardinal="]
+   ]
+  },
+  "%spellout-cardinal": {
+   "int": [
+    [0, 1, "ნული"],
+    [1, 1, "ერთი"],
+    [2, 1, "ორი"],
+    [3, 1, "სამი"],
+    [4, 1, "ოთხი"],
+    [5, 1, "ხუთი"],
+    [6, 1, "ექვსი"],
+    [7, 1, "შვიდი"],
+    [8, 1, "რვა"],
+    [9, 1, "ცხრა"],
+    [10, 10, "ათი"],
+    [11, 10, "თერთმეტი"],
+    [12, 10, "თორმეტი"],
+    [13, 10, "ცამეტი"],
+    [14, 10, "თოთხმეტი"],
+    [15, 10, "თხუთმეტი"],
+    [16, 10, "თექვსმეტი"],
+    [17, 10, "ჩვიდმეტი"],
+    [18, 10, "თრვამეტი"],
+    [19, 10, "ცხრამეტი"],
+    [20, 20, "ოცი"],
+    [21, 20, "ოცდა­>>"],
+    [40, 20, "ორმოცი"],
+    [41, 20, "ორმოცდა­>>"],
+    [60, 20, "სამოცი"],
+    [61, 20, "სამოცდა­>>"],
+    [80, 20, "ოთხმოცი"],
+    [81, 20, "ოთხმოცდა­>>"],
+    [100, 100, "ას>%%hundred>"],
+    [200, 100, "ორას>%%hundred>"],
+    [300, 100, "სამას>%%hundred>"],
+    [400, 100, "ოთხას>%%hundred>"],
+    [500, 100, "ხუთას>%%hundred>"],
+    [600, 100, "ექვსას>%%hundred>"],
+    [700, 100, "შვიდას>%%hundred>"],
+    [800, 100, "რვაას>%%hundred>"],
+    [900, 100, "ცხრაას>%%hundred>"],
+    [1000, 1000, "ათას>%%th>"],
+    [2000, 1000, "<< ათას>%%th>"],
+    [1000000, 1000000, "<< მილიონ>%%th>"],
+    [1000000000, 1000000000, "<< მილიარდ>%%th>"],
+    [1000000000000, 1000000000000, "<< ბილიონ>%%th>"],
+    [1000000000000000, 1000000000000000, "<< ბილიარდ>%%th>"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< მძიმე >>"
+  },
+  "%%hundred": {
+   "int": [
+    [0, 1, "ი"],
+    [1, 1, "­=%spellout-cardinal="]
+   ]
+  },
+  "%%th": {
+   "int": [
+    [0, 1, "ი"],
+    [1, 1, " =%spellout-cardinal="]
+   ]
+  }
+ },
+ "plurals": {
+  "one": "n = 1"
+ },
+ "units": {
+  "acceleration-g-force": {
+   "gender": "",
+   "short": [
+    "G",
+    "ინ. ძ."
+   ],
+   "forms": {
+    "one|": "ინერციის ძალა",
+    "other|": "ინერციის ძალა"
+   }
+  },
+  "acceleration-meter-per-square-second": {
+   "gender": "",
+   "short": [
+    "m/s²",
+    "მ/წმ²"
+   ],
+   "forms": {
+    "other|": "მ/წმ²"
+   }
+  },
+  "angle-arc-minute": {
+   "gender": "",
+   "short": [
+    "′",
+    "მინუტი"
+   ],
+   "forms": {
+    "other|": "მინუტი"
+   }
+  },
+  "angle-arc-second": {
+   "gender": "",
+   "short": [
+    "″",
+    "სეკუნდი"
+   ],
+   "forms": {
+    "other|": "სეკუნდი"
+   }
+  },
+  "angle-degree": {
+   "gender": "",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "one|": "გრადუსი",
+    "other|": "გრადუსი"
+   }
+  },
+  "angle-radian": {
+   "gender": "",
+   "short": [
+    "rad",
+    "რად."
+   ],
+   "forms": {
+    "one|": "რადიანი",
+    "other|": "რადიანი"
+   }
+  },
+  "angle-revolution": {
+   "gender": "",
+   "short": [
+    "rev",
+    "ბრნ."
+   ],
+   "forms": {
+    "one|": "ბრუნვა",
+    "other|": "ბრუნვა"
+   }
+  },
+  "angle-steradian": {
+   "gender": "",
+   "short": [
+    "sr",
+    "სრ"
+   ],
+   "forms": {
+    "one|": "სტერადიანი",
+    "other|": "სტერადიანი"
+   }
+  },
+  "area-acre": {
+   "gender": "",
+   "short": [
+    "ac",
+    "აკრი"
+   ],
+   "forms": {
+    "other|": "აკრი"
+   }
+  },
+  "area-dunam": {
+   "gender": "",
+   "short": [
+    "dunam",
+    "დუნამი"
+   ],
+   "forms": {
+    "other|": "დუნამი"
+   }
+  },
+  "area-hectare": {
+   "gender": "",
+   "short": [
+    "ha",
+    "ჰა"
+   ],
+   "forms": {
+    "one|": "ჰექტარი",
+    "other|": "ჰექტარი"
+   }
+  },
+  "area-square-centimeter": {
+   "gender": "",
+   "short": [
+    "cm²",
+    "სმ²"
+   ],
+   "forms": {
+    "one|": "კვადრატული სანტიმეტრი",
+    "other|": "კვადრატული სანტიმეტრი"
+   }
+  },
+  "area-square-foot": {
+   "gender": "",
+   "short": [
+    "ft²",
+    "ფტ²"
+   ],
+   "forms": {
+    "one|": "კვადრატული ფუტი",
+    "other|": "კვადრატული ფუტი"
+   }
+  },
+  "area-square-inch": {
+   "gender": "",
+   "short": [
+    "in²",
+    "დუიმი²"
+   ],
+   "forms": {
+    "one|": "კვადრატული დუიმი",
+    "other|": "კვადრატული დუიმი"
+   }
+  },
+  "area-square-kilometer": {
+   "gender": "",
+   "short": [
+    "km²",
+    "კმ²"
+   ],
+   "forms": {
+    "one|": "კვადრატული კილომეტრი",
+    "other|": "კვადრატული კილომეტრი"
+   }
+  },
+  "area-square-meter": {
+   "gender": "",
+   "short": [
+    "m²",
+    "მ²"
+   ],
+   "forms": {
+    "one|": "კვადრატული მეტრი",
+    "other|": "კვადრატული მეტრი"
+   }
+  },
+  "area-square-mile": {
+   "gender": "",
+   "short": [
+    "mi²",
+    "მილი²"
+   ],
+   "forms": {
+    "one|": "კვადრატული მილი",
+    "other|": "კვადრატული მილი"
+   }
+  },
+  "area-square-yard": {
+   "gender": "",
+   "short": [
+    "yd²",
+    "იარდი²"
+   ],
+   "forms": {
+    "one|": "კვადრატული იარდი",
+    "other|": "კვადრატული იარდი"
+   }
+  },
+  "concentr-item": {
+   "gender": "",
+   "short": [
+    "item",
+    "ერთე."
+   ],
+   "forms": {
+    "one|": "ერთეული",
+    "other|": "ერთეული"
+   }
+  },
+  "concentr-karat": {
+   "gender": "",
+   "short": [
+    "kt",
+    "კარ."
+   ],
+   "forms": {
+    "one|": "კარატი",
+    "other|": "კარატი"
+   }
+  },
+  "concentr-katal": {
+   "gender": "",
+   "short": [
+    "kat",
+    "კატ"
+   ],
+   "forms": {
+    "one|": "კატალი",
+    "other|": "კატალი"
+   }
+  },
+  "concentr-milligram-ofglucose-per-deciliter": {
+   "gender": "",
+   "short": [
+    "mg/dL",
+    "მგ/დლ"
+   ],
+   "forms": {
+    "one|": "მილიგრამი დეცილიტრზე",
+    "other|": "მილიგრამი დეცილიტრზე"
+   }
+  },
+  "concentr-millimole-per-liter": {
+   "gender": "",
+   "short": [
+    "mmol/L",
+    "მმოლ/ლ"
+   ],
+   "forms": {
+    "one|": "მილიმოლი ლიტრზე",
+    "other|": "მილიმოლი ლიტრზე"
+   }
+  },
+  "concentr-mole": {
+   "gender": "",
+   "short": [
+    "mol",
+    "მოლ"
+   ],
+   "forms": {
+    "one|": "მოლი",
+    "other|": "მოლი"
+   }
+  },
+  "concentr-part": {
+   "gender": "",
+   "short": [
+    "part",
+    "წ."
+   ],
+   "forms": {
+    "one|": "წილი",
+    "other|": "წილი"
+   }
+  },
+  "concentr-part-per-1e6": {
+   "gender": "",
+   "short": [
+    "ppm"
+   ],
+   "forms": {
+    "one|": "ნაწილი მილიონზე",
+    "other|": "ნაწილი მილიონზე"
+   }
+  },
+  "concentr-part-per-1e9": {
+   "gender": "",
+   "short": [
+    "ნ/მ"
+   ],
+   "forms": {
+    "one|": "ნაწილი მილიარდზე",
+    "other|": "ნაწილი მილიარდზე"
+   }
+  },
+  "concentr-percent": {
+   "gender": "",
+   "short": [
+    "%"
+   ],
+   "forms": {
+    "one|": "პროცენტი",
+    "other|": "პროცენტი"
+   }
+  },
+  "concentr-permille": {
+   "gender": "",
+   "short": [
+    "‰"
+   ],
+   "forms": {
+    "one|": "პრომილე",
+    "other|": "პრომილე"
+   }
+  },
+  "consumption-liter-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "L/100km",
+    "ლ/100კმ"
+   ],
+   "forms": {
+    "one|": "ლიტრი 100 კილომეტრში",
+    "other|": "ლიტრი 100 კილომეტრში"
+   }
+  },
+  "consumption-liter-per-kilometer": {
+   "gender": "",
+   "short": [
+    "L/km",
+    "ლ/კმ"
+   ],
+   "forms": {
+    "one|": "ლიტრი კილომეტრზე",
+    "other|": "ლიტრი კილომეტრზე"
+   }
+  },
+  "consumption-mile-per-gallon": {
+   "gender": "",
+   "short": [
+    "mpg US",
+    "მილი/გალ."
+   ],
+   "forms": {
+    "one|": "მილი გალონზე",
+    "other|": "მილი გალონზე"
+   }
+  },
+  "consumption-mile-per-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "mpg Imp.",
+    "მილი/იმპ. გალონზე"
+   ],
+   "forms": {
+    "one|": "იმპ. გალონი მილზე",
+    "other|": "იმპ. გალონი მილზე"
+   }
+  },
+  "digital-bit": {
+   "gender": "",
+   "short": [
+    "bit",
+    "ბიტი"
+   ],
+   "forms": {
+    "other|": "ბიტი"
+   }
+  },
+  "digital-byte": {
+   "gender": "",
+   "short": [
+    "byte",
+    "ბაიტი"
+   ],
+   "forms": {
+    "other|": "ბაიტი"
+   }
+  },
+  "digital-gigabit": {
+   "gender": "",
+   "short": [
+    "Gb",
+    "გბიტი"
+   ],
+   "forms": {
+    "one|": "გიგაბიტი",
+    "other|": "გიგაბიტი"
+   }
+  },
+  "digital-gigabyte": {
+   "gender": "",
+   "short": [
+    "გიგაბაიტი"
+   ],
+   "forms": {
+    "one|": "გიგაბაიტი",
+    "other|": "გიგაბაიტი"
+   }
+  },
+  "digital-kilobit": {
+   "gender": "",
+   "short": [
+    "kb",
+    "კბიტი"
+   ],
+   "forms": {
+    "one|": "კილობიტი",
+    "other|": "კილობიტი"
+   }
+  },
+  "digital-kilobyte": {
+   "gender": "",
+   "short": [
+    "kB",
+    "კბაიტი"
+   ],
+   "forms": {
+    "one|": "კილობაიტი",
+    "other|": "კილობაიტი"
+   }
+  },
+  "digital-megabit": {
+   "gender": "",
+   "short": [
+    "Mb",
+    "მბიტი"
+   ],
+   "forms": {
+    "one|": "მეგაბიტი",
+    "other|": "მეგაბიტი"
+   }
+  },
+  "digital-megabyte": {
+   "gender": "",
+   "short": [
+    "მეგაბაიტი"
+   ],
+   "forms": {
+    "one|": "მეგაბაიტი",
+    "other|": "მეგაბაიტი"
+   }
+  },
+  "digital-petabyte": {
+   "gender": "",
+   "short": [
+    "PB",
+    "პბაიტი"
+   ],
+   "forms": {
+    "other|": "პეტაბაიტი"
+   }
+  },
+  "digital-terabit": {
+   "gender": "",
+   "short": [
+    "Tb",
+    "ტბიტი"
+   ],
+   "forms": {
+    "one|": "ტერაბიტი",
+    "other|": "ტერაბიტი"
+   }
+  },
+  "digital-terabyte": {
+   "gender": "",
+   "short": [
+    "TB",
+    "ტბაიტი"
+   ],
+   "forms": {
+    "one|": "ტერაბაიტი",
+    "other|": "ტერაბაიტი"
+   }
+  },
+  "duration-century": {
+   "gender": "",
+   "short": [
+    "c",
+    "ს."
+   ],
+   "forms": {
+    "one|": "საუკუნე",
+    "other|": "საუკუნე"
+   }
+  },
+  "duration-day": {
+   "gender": "",
+   "short": [
+    "d",
+    "დღე"
+   ],
+   "forms": {
+    "other|": "დღე"
+   }
+  },
+  "duration-decade": {
+   "gender": "",
+   "short": [
+    "dec",
+    "დეკადა"
+   ],
+   "forms": {
+    "other|": "დეკადა"
+   }
+  },
+  "duration-hour": {
+   "gender": "",
+   "short": [
+    "h",
+    "სთ"
+   ],
+   "forms": {
+    "one|": "საათი",
+    "other|": "საათი"
+   }
+  },
+  "duration-microsecond": {
+   "gender": "",
+   "short": [
+    "μs",
+    "მკწმ"
+   ],
+   "forms": {
+    "one|": "მიკროწამი",
+    "other|": "მიკროწამი"
+   }
+  },
+  "duration-millisecond": {
+   "gender": "",
+   "short": [
+    "ms",
+    "მწმ"
+   ],
+   "forms": {
+    "one|": "მილიწამი",
+    "other|": "მილიწამი"
+   }
+  },
+  "duration-minute": {
+   "gender": "",
+   "short": [
+    "min",
+    "წთ"
+   ],
+   "forms": {
+    "one|": "წუთი",
+    "other|": "წუთი"
+   }
+  },
+  "duration-month": {
+   "gender": "",
+   "short": [
+    "m",
+    "თვე"
+   ],
+   "forms": {
+    "other|": "თვე"
+   }
+  },
+  "duration-nanosecond": {
+   "gender": "",
+   "short": [
+    "ns",
+    "ნწმ"
+   ],
+   "forms": {
+    "one|": "ნანოწამი",
+    "other|": "ნანოწამი"
+   }
+  },
+  "duration-night": {
+   "gender": "",
+   "short": [
+    "night",
+    "ღამე"
+   ],
+   "forms": {
+    "other|": "ღამე"
+   }
+  },
+  "duration-quarter": {
+   "gender": "",
+   "short": [
+    "q",
+    "კვარტ"
+   ],
+   "forms": {
+    "one|": "კვარტალი",
+    "other|": "კვარტალი"
+   }
+  },
+  "duration-second": {
+   "gender": "",
+   "short": [
+    "s",
+    "წმ"
+   ],
+   "forms": {
+    "one|": "წამი",
+    "other|": "წამი"
+   }
+  },
+  "duration-week": {
+   "gender": "",
+   "short": [
+    "w",
+    "კვრ"
+   ],
+   "forms": {
+    "one|": "კვირა",
+    "other|": "კვირა"
+   }
+  },
+  "duration-year": {
+   "gender": "",
+   "short": [
+    "y",
+    "წ"
+   ],
+   "forms": {
+    "one|": "წელი",
+    "other|": "წელი"
+   }
+  },
+  "electric-ampere": {
+   "gender": "",
+   "short": [
+    "A",
+    "ა"
+   ],
+   "forms": {
+    "other|": "ა"
+   }
+  },
+  "electric-coulomb": {
+   "gender": "",
+   "short": [
+    "C",
+    "კულ"
+   ],
+   "forms": {
+    "one|": "კულონი",
+    "other|": "კულონი"
+   }
+  },
+  "electric-farad": {
+   "gender": "",
+   "short": [
+    "F",
+    "ფ"
+   ],
+   "forms": {
+    "one|": "ფარადა",
+    "other|": "ფარადა"
+   }
+  },
+  "electric-henry": {
+   "gender": "",
+   "short": [
+    "H",
+    "ჰ"
+   ],
+   "forms": {
+    "one|": "ჰენრი",
+    "other|": "ჰენრი"
+   }
+  },
+  "electric-milliampere": {
+   "gender": "",
+   "short": [
+    "mA",
+    "მამპ."
+   ],
+   "forms": {
+    "one|": "მილიამპერი",
+    "other|": "მილიამპერი"
+   }
+  },
+  "electric-ohm": {
+   "gender": "",
+   "short": [
+    "Ω",
+    "ომ"
+   ],
+   "forms": {
+    "one|": "ომი",
+    "other|": "ომი"
+   }
+  },
+  "electric-siemens": {
+   "gender": "",
+   "short": [
+    "S",
+    "სიმ"
+   ],
+   "forms": {
+    "one|": "სიმენსი",
+    "other|": "სიმენსი"
+   }
+  },
+  "electric-volt": {
+   "gender": "",
+   "short": [
+    "V",
+    "ვ"
+   ],
+   "forms": {
+    "one|": "ვოლტი",
+    "other|": "ვოლტი"
+   }
+  },
+  "energy-becquerel": {
+   "gender": "",
+   "short": [
+    "Bq",
+    "ბკ"
+   ],
+   "forms": {
+    "one|": "ბეკერელი",
+    "other|": "ბეკერელი"
+   }
+  },
+  "energy-british-thermal-unit": {
+   "gender": "",
+   "short": [
+    "Btu",
+    "ბსე"
+   ],
+   "forms": {
+    "one|": "ბრიტანული სითბური ერთეული",
+    "other|": "ბრიტანული სითბური ერთეული"
+   }
+  },
+  "energy-calorie": {
+   "gender": "",
+   "short": [
+    "cal",
+    "კალ"
+   ],
+   "forms": {
+    "one|": "კალორია",
+    "other|": "კალორია"
+   }
+  },
+  "energy-calorie-it": {
+   "gender": "",
+   "short": [
+    "cal-IT",
+    "კალ-IT"
+   ],
+   "forms": {
+    "one|": "კალორია [IT]",
+    "other|": "კალორია [IT]"
+   }
+  },
+  "energy-electronvolt": {
+   "gender": "",
+   "short": [
+    "eV",
+    "ევ"
+   ],
+   "forms": {
+    "one|": "ელექტრონვოლტი",
+    "other|": "ელექტრონვოლტი"
+   }
+  },
+  "energy-foodcalorie": {
+   "gender": "",
+   "short": [
+    "კალ"
+   ],
+   "forms": {
+    "one|": "კალორია",
+    "other|": "კალორია"
+   }
+  },
+  "energy-gray": {
+   "gender": "",
+   "short": [
+    "Gy",
+    "გრ"
+   ],
+   "forms": {
+    "one|": "გრეი",
+    "other|": "გრეი"
+   }
+  },
+  "energy-joule": {
+   "gender": "",
+   "short": [
+    "J",
+    "ჯ"
+   ],
+   "forms": {
+    "one|": "ჯოული",
+    "other|": "ჯოული"
+   }
+  },
+  "energy-kilocalorie": {
+   "gender": "",
+   "short": [
+    "kcal",
+    "კკალ"
+   ],
+   "forms": {
+    "one|": "კილოკალორია",
+    "other|": "კილოკალორია"
+   }
+  },
+  "energy-kilojoule": {
+   "gender": "",
+   "short": [
+    "kJ",
+    "კჯ"
+   ],
+   "forms": {
+    "one|": "კილოჯოული",
+    "other|": "კილოჯოული"
+   }
+  },
+  "energy-kilowatt-hour": {
+   "gender": "",
+   "short": [
+    "kWh",
+    "კვტსთ"
+   ],
+   "forms": {
+    "one|": "კილოვატ-საათი",
+    "other|": "კილოვატ-საათი"
+   }
+  },
+  "energy-sievert": {
+   "gender": "",
+   "short": [
+    "Sv",
+    "ზვ"
+   ],
+   "forms": {
+    "one|": "ზივერტი",
+    "other|": "ზივერტი"
+   }
+  },
+  "energy-therm-us": {
+   "gender": "",
+   "short": [
+    "US therm",
+    "აშშ თერმი"
+   ],
+   "forms": {
+    "other|": "აშშ თერმი"
+   }
+  },
+  "force-kilogram-force": {
+   "gender": "",
+   "short": [
+    "kgf",
+    "კგძ"
+   ],
+   "forms": {
+    "one|": "კილოგრამძალა",
+    "other|": "კილოგრამძალა"
+   }
+  },
+  "force-kilowatt-hour-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "kWh/100km",
+    "კვტსთ/100კმ"
+   ],
+   "forms": {
+    "other|": "კვტსთ/100კმ"
+   }
+  },
+  "force-newton": {
+   "gender": "",
+   "short": [
+    "N",
+    "ნ"
+   ],
+   "forms": {
+    "one|": "ნიუტონი",
+    "other|": "ნიუტონი"
+   }
+  },
+  "frequency-gigahertz": {
+   "gender": "",
+   "short": [
+    "GHz",
+    "გჰც."
+   ],
+   "forms": {
+    "one|": "გიგაჰერცი",
+    "other|": "გიგაჰერცი"
+   }
+  },
+  "frequency-hertz": {
+   "gender": "",
+   "short": [
+    "Hz",
+    "ჰც."
+   ],
+   "forms": {
+    "one|": "ჰერცი",
+    "other|": "ჰერცი"
+   }
+  },
+  "frequency-kilohertz": {
+   "gender": "",
+   "short": [
+    "kHz",
+    "კჰც."
+   ],
+   "forms": {
+    "one|": "კილოჰერცი",
+    "other|": "კილოჰერცი"
+   }
+  },
+  "frequency-megahertz": {
+   "gender": "",
+   "short": [
+    "MHz",
+    "მჰც"
+   ],
+   "forms": {
+    "one|": "მეგაჰერცი",
+    "other|": "მეგაჰერცი"
+   }
+  },
+  "graphics-dot": {
+   "gender": "",
+   "short": [
+    "წერტ."
+   ],
+   "forms": {
+    "one|": "წერტილი",
+    "other|": "წერტილი"
+   }
+  },
+  "graphics-dot-per-centimeter": {
+   "gender": "",
+   "short": [
+    "წერტ/სმ-ზე"
+   ],
+   "forms": {
+    "one|": "წერტილი სანტიმეტრზე",
+    "other|": "წერტილი სანტიმეტრზე"
+   }
+  },
+  "graphics-dot-per-inch": {
+   "gender": "",
+   "short": [
+    "წერტ/დუიმზე"
+   ],
+   "forms": {
+    "one|": "წერტილი დუიმზე",
+    "other|": "წერტილი დუიმზე"
+   }
+  },
+  "graphics-em": {
+   "gender": "",
+   "short": [
+    "em",
+    "ემი"
+   ],
+   "forms": {
+    "other|": "ემი"
+   }
+  },
+  "graphics-megapixel": {
+   "gender": "",
+   "short": [
+    "MP",
+    "მპქს"
+   ],
+   "forms": {
+    "one|": "მეგაპიქსელი",
+    "other|": "მეგაპიქსელი"
+   }
+  },
+  "graphics-pixel": {
+   "gender": "",
+   "short": [
+    "px",
+    "პქს"
+   ],
+   "forms": {
+    "one|": "პიქსელი",
+    "other|": "პიქსელი"
+   }
+  },
+  "graphics-pixel-per-centimeter": {
+   "gender": "",
+   "short": [
+    "ppcm",
+    "პქს/სმ-ზე"
+   ],
+   "forms": {
+    "one|": "პიქსელი სანტიმეტრზე",
+    "other|": "პიქსელი სანტიმეტრზე"
+   }
+  },
+  "graphics-pixel-per-inch": {
+   "gender": "",
+   "short": [
+    "ppi",
+    "პიქს/დუიმზე"
+   ],
+   "forms": {
+    "one|": "პიქსელი დუიმზე",
+    "other|": "პიქსელი დუიმზე"
+   }
+  },
+  "length-astronomical-unit": {
+   "gender": "",
+   "short": [
+    "au",
+    "ა.ე."
+   ],
+   "forms": {
+    "one|": "ასტრონომიული ერთეული",
+    "other|": "ასტრონომიული ერთეული"
+   }
+  },
+  "length-centimeter": {
+   "gender": "",
+   "short": [
+    "cm",
+    "სმ"
+   ],
+   "forms": {
+    "one|": "სანტიმეტრი",
+    "other|": "სანტიმეტრი"
+   }
+  },
+  "length-decimeter": {
+   "gender": "",
+   "short": [
+    "dm",
+    "დმ"
+   ],
+   "forms": {
+    "one|": "დეციმეტრი",
+    "other|": "დეციმეტრი"
+   }
+  },
+  "length-earth-radius": {
+   "gender": "",
+   "short": [
+    "R⊕",
+    "⊕ რადიუსი"
+   ],
+   "forms": {
+    "one|": "დედამიწის რადიუსი",
+    "other|": "დედამიწის რადიუსი"
+   }
+  },
+  "length-fathom": {
+   "gender": "",
+   "short": [
+    "fth",
+    "ფატომი"
+   ],
+   "forms": {
+    "other|": "ფატომი"
+   }
+  },
+  "length-foot": {
+   "gender": "",
+   "short": [
+    "ft",
+    "ფტ"
+   ],
+   "forms": {
+    "one|": "ფუტი",
+    "other|": "ფუტი"
+   }
+  },
+  "length-furlong": {
+   "gender": "",
+   "short": [
+    "fur",
+    "ფურლონგი"
+   ],
+   "forms": {
+    "other|": "ფურლონგი"
+   }
+  },
+  "length-inch": {
+   "gender": "",
+   "short": [
+    "in",
+    "დუიმი"
+   ],
+   "forms": {
+    "other|": "დუიმი"
+   }
+  },
+  "length-kilometer": {
+   "gender": "",
+   "short": [
+    "km",
+    "კმ"
+   ],
+   "forms": {
+    "one|": "კილომეტრი",
+    "other|": "კილომეტრი"
+   }
+  },
+  "length-light-year": {
+   "gender": "",
+   "short": [
+    "ly",
+    "სწ"
+   ],
+   "forms": {
+    "one|": "სინათლის წელი",
+    "other|": "სინათლის წელი"
+   }
+  },
+  "length-meter": {
+   "gender": "",
+   "short": [
+    "m",
+    "მ"
+   ],
+   "forms": {
+    "one|": "მეტრი",
+    "other|": "მეტრი"
+   }
+  },
+  "length-micrometer": {
+   "gender": "",
+   "short": [
+    "μm",
+    "მკმ"
+   ],
+   "forms": {
+    "one|": "მიკრომეტრი",
+    "other|": "მიკრომეტრი"
+   }
+  },
+  "length-mile": {
+   "gender": "",
+   "short": [
+    "mi",
+    "მილი"
+   ],
+   "forms": {
+    "other|": "მილი"
+   }
+  },
+  "length-mile-scandinavian": {
+   "gender": "",
+   "short": [
+    "smi",
+    "სკანდ. მილი"
+   ],
+   "forms": {
+    "one|": "სკანდინავიური მილი",
+    "other|": "სკანდინავიური მილი"
+   }
+  },
+  "length-millimeter": {
+   "gender": "",
+   "short": [
+    "mm",
+    "მმ"
+   ],
+   "forms": {
+    "one|": "მილიმეტრი",
+    "other|": "მილიმეტრი"
+   }
+  },
+  "length-nanometer": {
+   "gender": "",
+   "short": [
+    "nm",
+    "ნმ"
+   ],
+   "forms": {
+    "one|": "ნანომეტრი",
+    "other|": "ნანომეტრი"
+   }
+  },
+  "length-nautical-mile": {
+   "gender": "",
+   "short": [
+    "nmi",
+    "საზღვ. მილი"
+   ],
+   "forms": {
+    "one|": "საზღვაო მილი",
+    "other|": "საზღვაო მილი"
+   }
+  },
+  "length-parsec": {
+   "gender": "",
+   "short": [
+    "pc",
+    "პს"
+   ],
+   "forms": {
+    "one|": "პარსეკი",
+    "other|": "პარსეკი"
+   }
+  },
+  "length-picometer": {
+   "gender": "",
+   "short": [
+    "pm",
+    "პმ"
+   ],
+   "forms": {
+    "one|": "პიკომეტრი",
+    "other|": "პიკომეტრი"
+   }
+  },
+  "length-point": {
+   "gender": "",
+   "short": [
+    "პნქტ.",
+    "პქნტ."
+   ],
+   "forms": {
+    "one|": "პუნქტი",
+    "other|": "პუნქტი"
+   }
+  },
+  "length-solar-radius": {
+   "gender": "",
+   "short": [
+    "R☉",
+    "☉ რადიუსი"
+   ],
+   "forms": {
+    "one|": "მზის რადიუსი",
+    "other|": "მზის რადიუსი"
+   }
+  },
+  "length-yard": {
+   "gender": "",
+   "short": [
+    "yd",
+    "იარდი"
+   ],
+   "forms": {
+    "other|": "იარდი"
+   }
+  },
+  "light-candela": {
+   "gender": "",
+   "short": [
+    "cd",
+    "კდ"
+   ],
+   "forms": {
+    "one|": "კანდელა",
+    "other|": "კანდელა"
+   }
+  },
+  "light-lumen": {
+   "gender": "",
+   "short": [
+    "lm",
+    "ლმ"
+   ],
+   "forms": {
+    "one|": "ლუმენი",
+    "other|": "ლუმენი"
+   }
+  },
+  "light-lux": {
+   "gender": "",
+   "short": [
+    "lx",
+    "ლუქსი"
+   ],
+   "forms": {
+    "other|": "ლუქსი"
+   }
+  },
+  "light-solar-luminosity": {
+   "gender": "",
+   "short": [
+    "L☉",
+    "☉ სხივიერობა"
+   ],
+   "forms": {
+    "one|": "მზის სხივიერობა",
+    "other|": "მზის სხივიერობა"
+   }
+  },
+  "magnetic-tesla": {
+   "gender": "",
+   "short": [
+    "T",
+    "ტლ"
+   ],
+   "forms": {
+    "one|": "ტესლა",
+    "other|": "ტესლა"
+   }
+  },
+  "magnetic-weber": {
+   "gender": "",
+   "short": [
+    "Wb",
+    "ვბ"
+   ],
+   "forms": {
+    "one|": "ვებერი",
+    "other|": "ვებერი"
+   }
+  },
+  "mass-carat": {
+   "gender": "",
+   "short": [
+    "CD",
+    "კარ."
+   ],
+   "forms": {
+    "one|": "კარატი",
+    "other|": "კარატი"
+   }
+  },
+  "mass-dalton": {
+   "gender": "",
+   "short": [
+    "Da",
+    "დალტ."
+   ],
+   "forms": {
+    "one|": "დალტონი",
+    "other|": "დალტონი"
+   }
+  },
+  "mass-earth-mass": {
+   "gender": "",
+   "short": [
+    "M⊕"
+   ],
+   "forms": {
+    "one|": "დედამიწის მასა",
+    "other|": "დედამიწის მასა"
+   }
+  },
+  "mass-grain": {
+   "gender": "",
+   "short": [
+    "grain",
+    "გრანი"
+   ],
+   "forms": {
+    "other|": "გრანი"
+   }
+  },
+  "mass-gram": {
+   "gender": "",
+   "short": [
+    "g",
+    "გ"
+   ],
+   "forms": {
+    "one|": "გრამი",
+    "other|": "გრამი"
+   }
+  },
+  "mass-kilogram": {
+   "gender": "",
+   "short": [
+    "kg",
+    "კგ"
+   ],
+   "forms": {
+    "one|": "კილოგრამი",
+    "other|": "კილოგრამი"
+   }
+  },
+  "mass-microgram": {
+   "gender": "",
+   "short": [
+    "μg",
+    "მკგ"
+   ],
+   "forms": {
+    "other|": "მიკროგრამი"
+   }
+  },
+  "mass-milligram": {
+   "gender": "",
+   "short": [
+    "mg",
+    "მგ"
+   ],
+   "forms": {
+    "one|": "მილიგრამი",
+    "other|": "მილიგრამი"
+   }
+  },
+  "mass-ounce": {
+   "gender": "",
+   "short": [
+    "oz",
+    "უნც"
+   ],
+   "forms": {
+    "one|": "უნცია",
+    "other|": "უნცია"
+   }
+  },
+  "mass-ounce-troy": {
+   "gender": "",
+   "short": [
+    "oz t",
+    "ტრ. უნც."
+   ],
+   "forms": {
+    "one|": "ტრუას უნცია",
+    "other|": "ტრუას უნცია"
+   }
+  },
+  "mass-pound": {
+   "gender": "",
+   "short": [
+    "lb",
+    "ფნტ"
+   ],
+   "forms": {
+    "one|": "ფუნტი",
+    "other|": "ფუნტი"
+   }
+  },
+  "mass-solar-mass": {
+   "gender": "",
+   "short": [
+    "M☉"
+   ],
+   "forms": {
+    "one|": "მზის მასა",
+    "other|": "მზის მასა"
+   }
+  },
+  "mass-stone": {
+   "gender": "",
+   "short": [
+    "st",
+    "სტოუნი"
+   ],
+   "forms": {
+    "other|": "სტოუნი"
+   }
+  },
+  "mass-ton": {
+   "gender": "",
+   "short": [
+    "tn",
+    "მოკ. ტონა"
+   ],
+   "forms": {
+    "one|": "აშშ მოკლე ტონა",
+    "other|": "აშშ მოკლე ტონა"
+   }
+  },
+  "mass-tonne": {
+   "gender": "",
+   "short": [
+    "ტონა"
+   ],
+   "forms": {
+    "one|": "მეტრული ტონა",
+    "other|": "მეტრული ტონა"
+   }
+  },
+  "power-gigawatt": {
+   "gender": "",
+   "short": [
+    "GW",
+    "გვტ"
+   ],
+   "forms": {
+    "one|": "გიგავატი",
+    "other|": "გიგავატი"
+   }
+  },
+  "power-horsepower": {
+   "gender": "",
+   "short": [
+    "hp",
+    "ცხ. ძ."
+   ],
+   "forms": {
+    "one|": "ცხენის ძალა",
+    "other|": "ცხენის ძალა"
+   }
+  },
+  "power-kilowatt": {
+   "gender": "",
+   "short": [
+    "kW",
+    "კვტ"
+   ],
+   "forms": {
+    "one|": "კილოვატი",
+    "other|": "კილოვატი"
+   }
+  },
+  "power-megawatt": {
+   "gender": "",
+   "short": [
+    "MW",
+    "მგვტ"
+   ],
+   "forms": {
+    "one|": "მეგავატი",
+    "other|": "მეგავატი"
+   }
+  },
+  "power-milliwatt": {
+   "gender": "",
+   "short": [
+    "mW",
+    "მლვტ"
+   ],
+   "forms": {
+    "one|": "მილივატი",
+    "other|": "მილივატი"
+   }
+  },
+  "power-watt": {
+   "gender": "",
+   "short": [
+    "W",
+    "ვტ"
+   ],
+   "forms": {
+    "one|": "ვატი",
+    "other|": "ვატი"
+   }
+  },
+  "pressure-atmosphere": {
+   "gender": "",
+   "short": [
+    "atm",
+    "ატმ."
+   ],
+   "forms": {
+    "one|": "ატმოსფერო",
+    "other|": "ატმოსფერო"
+   }
+  },
+  "pressure-bar": {
+   "gender": "",
+   "short": [
+    "bar",
+    "ბარი"
+   ],
+   "forms": {
+    "other|": "ბარი"
+   }
+  },
+  "pressure-hectopascal": {
+   "gender": "",
+   "short": [
+    "hPa",
+    "ჰპა"
+   ],
+   "forms": {
+    "one|": "ჰექტოპასკალი",
+    "other|": "ჰექტოპასკალი"
+   }
+  },
+  "pressure-inch-ofhg": {
+   "gender": "",
+   "short": [
+    "დუიმი ვერცხლისწყალი"
+   ],
+   "forms": {
+    "one|": "დუიმი ვერცხლისწყალი",
+    "other|": "დუიმი ვერცხლისწყალი"
+   }
+  },
+  "pressure-kilopascal": {
+   "gender": "",
+   "short": [
+    "kPa",
+    "კპა"
+   ],
+   "forms": {
+    "one|": "კილოპასკალი",
+    "other|": "კილოპასკალი"
+   }
+  },
+  "pressure-megapascal": {
+   "gender": "",
+   "short": [
+    "MPa",
+    "მპა"
+   ],
+   "forms": {
+    "other|": "მეგაპასკალი"
+   }
+  },
+  "pressure-millibar": {
+   "gender": "",
+   "short": [
+    "mbar",
+    "მბარი"
+   ],
+   "forms": {
+    "one|": "მილიბარი",
+    "other|": "მილიბარი"
+   }
+  },
+  "pressure-millimeter-ofhg": {
+   "gender": "",
+   "short": [
+    "მმ.ვწყ. სვ."
+   ],
+   "forms": {
+    "one|": "მილიმეტრი ვერცხლისწყლის სვეტი",
+    "other|": "მილიმეტრი ვერცხლისწყლის სვეტი"
+   }
+  },
+  "pressure-ofhg": {
+   "gender": "",
+   "short": [
+    "Hg"
+   ],
+   "forms": {
+    "one|": "ვერცხლისწყალი",
+    "other|": "ვერცხლისწყალი"
+   }
+  },
+  "pressure-pascal": {
+   "gender": "",
+   "short": [
+    "Pa",
+    "პა"
+   ],
+   "forms": {
+    "one|": "პასკალი",
+    "other|": "პასკალი"
+   }
+  },
+  "pressure-pound-force-per-square-inch": {
+   "gender": "",
+   "short": [
+    "psi",
+    "ფნტ. კვ. დმ."
+   ],
+   "forms": {
+    "one|": "ფუნტი კვადრატულ დუიმზე",
+    "other|": "ფუნტი კვადრატულ დუიმზე"
+   }
+  },
+  "speed-kilometer-per-hour": {
+   "gender": "",
+   "short": [
+    "km/h",
+    "კმ/სთ"
+   ],
+   "forms": {
+    "one|": "კილომეტრი საათში",
+    "other|": "კილომეტრი საათში"
+   }
+  },
+  "speed-knot": {
+   "gender": "",
+   "short": [
+    "kn",
+    "კვძ."
+   ],
+   "forms": {
+    "one|": "კვანძი",
+    "other|": "კვანძი"
+   }
+  },
+  "speed-light-speed": {
+   "gender": "",
+   "short": [
+    "სინათლის სიჩქ.",
+    "-მაგი სინათლის სიჩქ."
+   ],
+   "forms": {
+    "one|": "სინათლის სიჩქარე",
+    "other|": "-მაგი სინათლის სიჩქარე"
+   }
+  },
+  "speed-meter-per-second": {
+   "gender": "",
+   "short": [
+    "m/s",
+    "მ/წმ"
+   ],
+   "forms": {
+    "one|": "მეტრი წამში",
+    "other|": "მეტრი წამში"
+   }
+  },
+  "speed-mile-per-hour": {
+   "gender": "",
+   "short": [
+    "mi/h",
+    "მილი/სთ"
+   ],
+   "forms": {
+    "one|": "მილი საათში",
+    "other|": "მილი საათში"
+   }
+  },
+  "temperature-celsius": {
+   "gender": "",
+   "short": [
+    "°C"
+   ],
+   "forms": {
+    "one|": "გრადუსი ცელსიუსით",
+    "other|": "გრადუსი ცელსიუსით"
+   }
+  },
+  "temperature-fahrenheit": {
+   "gender": "",
+   "short": [
+    "°F"
+   ],
+   "forms": {
+    "one|": "გრადუსი ფარენჰეიტით",
+    "other|": "გრადუსი ფარენჰეიტით"
+   }
+  },
+  "temperature-kelvin": {
+   "gender": "",
+   "short": [
+    "K"
+   ],
+   "forms": {
+    "one|": "კელვინი",
+    "other|": "კელვინის გრადუსი"
+   }
+  },
+  "torque-newton-meter": {
+   "gender": "",
+   "short": [
+    "N⋅m",
+    "ნიუტ. მ"
+   ],
+   "forms": {
+    "one|": "ნიუტონ-მეტრი",
+    "other|": "ნიუტონ-მეტრი"
+   }
+  },
+  "torque-pound-force-foot": {
+   "gender": "",
+   "short": [
+    "lbf⋅ft",
+    "ფუნტი-ფუტი"
+   ],
+   "forms": {
+    "other|": "ფუნტი-ფუტი"
+   }
+  },
+  "volume-acre-foot": {
+   "gender": "",
+   "short": [
+    "ac ft",
+    "აკრ.ფტ."
+   ],
+   "forms": {
+    "one|": "აკრი-ფუტი",
+    "other|": "აკრი-ფუტი"
+   }
+  },
+  "volume-barrel": {
+   "gender": "",
+   "short": [
+    "bbl",
+    "ბარ."
+   ],
+   "forms": {
+    "one|": "ბარელი",
+    "other|": "ბარელი"
+   }
+  },
+  "volume-bushel": {
+   "gender": "",
+   "short": [
+    "bu",
+    "ბუშელი"
+   ],
+   "forms": {
+    "other|": "ბუშელი"
+   }
+  },
+  "volume-centiliter": {
+   "gender": "",
+   "short": [
+    "cL",
+    "სლ"
+   ],
+   "forms": {
+    "one|": "სანტილიტრი",
+    "other|": "სანტილიტრი"
+   }
+  },
+  "volume-cubic-centimeter": {
+   "gender": "",
+   "short": [
+    "cm³",
+    "სმ³"
+   ],
+   "forms": {
+    "one|": "კუბური სანტიმენტრი",
+    "other|": "კუბური სანტიმენტრი"
+   }
+  },
+  "volume-cubic-foot": {
+   "gender": "",
+   "short": [
+    "ft³",
+    "ფტ³"
+   ],
+   "forms": {
+    "one|": "კუბური ფუტი",
+    "other|": "კუბური ფუტი"
+   }
+  },
+  "volume-cubic-inch": {
+   "gender": "",
+   "short": [
+    "in³",
+    "დუიმი³"
+   ],
+   "forms": {
+    "one|": "კუბური დუიმი",
+    "other|": "კუბური დუიმი"
+   }
+  },
+  "volume-cubic-kilometer": {
+   "gender": "",
+   "short": [
+    "km³",
+    "კმ³"
+   ],
+   "forms": {
+    "one|": "კუბური კილომეტრი",
+    "other|": "კუბური კილომეტრი"
+   }
+  },
+  "volume-cubic-meter": {
+   "gender": "",
+   "short": [
+    "m³",
+    "მ³"
+   ],
+   "forms": {
+    "one|": "კუბური მეტრი",
+    "other|": "კუბური მეტრი"
+   }
+  },
+  "volume-cubic-mile": {
+   "gender": "",
+   "short": [
+    "mi³",
+    "მილი³"
+   ],
+   "forms": {
+    "one|": "კუბური მილი",
+    "other|": "კუბური მილი"
+   }
+  },
+  "volume-cubic-yard": {
+   "gender": "",
+   "short": [
+    "yd³",
+    "იარდი³"
+   ],
+   "forms": {
+    "one|": "კუბური იარდი",
+    "other|": "კუბური იარდი"
+   }
+  },
+  "volume-cup": {
+   "gender": "",
+   "short": [
+    "c",
+    "ჭიქა"
+   ],
+   "forms": {
+    "other|": "ჭიქა"
+   }
+  },
+  "volume-cup-metric": {
+   "gender": "",
+   "short": [
+    "mc",
+    "მეტრ. ჭიქა"
+   ],
+   "forms": {
+    "one|": "მეტრული ჭიქა",
+    "other|": "მეტრული ჭიქა"
+   }
+  },
+  "volume-deciliter": {
+   "gender": "",
+   "short": [
+    "dL",
+    "დლ"
+   ],
+   "forms": {
+    "one|": "დეცილიტრი",
+    "other|": "დეცილიტრი"
+   }
+  },
+  "volume-dessert-spoon": {
+   "gender": "",
+   "short": [
+    "dstspn",
+    "დესერტის კოვზი"
+   ],
+   "forms": {
+    "other|": "დესერტის კოვზი"
+   }
+  },
+  "volume-dessert-spoon-imperial": {
+   "gender": "",
+   "short": [
+    "dstspn Imp",
+    "ბრიტ. დეს. კოვზი"
+   ],
+   "forms": {
+    "one|": "ბრიტ. დესერტის კოვზი",
+    "other|": "ბრიტ. დესერტის კოვზი"
+   }
+  },
+  "volume-dram": {
+   "gender": "",
+   "short": [
+    "dram fl",
+    "ბრიტ. თხევ. დრაქმა"
+   ],
+   "forms": {
+    "one|": "ბრიტანული თხევადი დრაქმა",
+    "other|": "ბრიტანული თხევადი დრაქმა"
+   }
+  },
+  "volume-drop": {
+   "gender": "",
+   "short": [
+    "drop",
+    "წვეთი"
+   ],
+   "forms": {
+    "other|": "წვეთი"
+   }
+  },
+  "volume-fluid-ounce": {
+   "gender": "",
+   "short": [
+    "fl oz US",
+    "თხ. უნცია"
+   ],
+   "forms": {
+    "one|": "თხევადი უნცია",
+    "other|": "თხევადი უნცია"
+   }
+  },
+  "volume-fluid-ounce-imperial": {
+   "gender": "",
+   "short": [
+    "fl oz Imp.",
+    "ბრიტ. თხევ. უნც."
+   ],
+   "forms": {
+    "one|": "ბრიტ. თხევადი უნცია",
+    "other|": "ბრიტ. თხევადი უნცია"
+   }
+  },
+  "volume-fluid-ounce-metric": {
+   "gender": "",
+   "short": [
+    "მეტრული თხევადი უნცია"
+   ],
+   "forms": {
+    "one|": "მეტრული თხევადი უნცია",
+    "other|": "მეტრული თხევადი უნცია"
+   }
+  },
+  "volume-gallon": {
+   "gender": "",
+   "short": [
+    "gal US",
+    "გალონი"
+   ],
+   "forms": {
+    "other|": "გალონი"
+   }
+  },
+  "volume-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "gal Imp.",
+    "იმპ. გალ."
+   ],
+   "forms": {
+    "one|": "იმპ. გალონი",
+    "other|": "იმპ. გალონი"
+   }
+  },
+  "volume-hectoliter": {
+   "gender": "",
+   "short": [
+    "hL",
+    "ჰლ"
+   ],
+   "forms": {
+    "one|": "ჰექტოლიტრი",
+    "other|": "ჰექტოლიტრი"
+   }
+  },
+  "volume-jigger": {
+   "gender": "",
+   "short": [
+    "jigger",
+    "ჯიგერი"
+   ],
+   "forms": {
+    "other|": "ჯიგერი"
+   }
+  },
+  "volume-liter": {
+   "gender": "",
+   "short": [
+    "l",
+    "ლ"
+   ],
+   "forms": {
+    "one|": "ლიტრი",
+    "other|": "ლიტრი"
+   }
+  },
+  "volume-megaliter": {
+   "gender": "",
+   "short": [
+    "ML",
+    "მეგალ."
+   ],
+   "forms": {
+    "one|": "მეგალიტრი",
+    "other|": "მეგალიტრი"
+   }
+  },
+  "volume-milliliter": {
+   "gender": "",
+   "short": [
+    "mL",
+    "მილილ."
+   ],
+   "forms": {
+    "one|": "მილილიტრი",
+    "other|": "მილილიტრი"
+   }
+  },
+  "volume-pinch": {
+   "gender": "",
+   "short": [
+    "pinch",
+    "მწიკვი"
+   ],
+   "forms": {
+    "other|": "მწიკვი"
+   }
+  },
+  "volume-pint": {
+   "gender": "",
+   "short": [
+    "pt",
+    "პინტა"
+   ],
+   "forms": {
+    "other|": "პინტა"
+   }
+  },
+  "volume-pint-metric": {
+   "gender": "",
+   "short": [
+    "mpt",
+    "მეტრ. პინტა"
+   ],
+   "forms": {
+    "one|": "მეტრული პინტა",
+    "other|": "მეტრული პინტა"
+   }
+  },
+  "volume-quart": {
+   "gender": "",
+   "short": [
+    "qt",
+    "კვარტა"
+   ],
+   "forms": {
+    "other|": "კვარტა"
+   }
+  },
+  "volume-quart-imperial": {
+   "gender": "",
+   "short": [
+    "qt Imp.",
+    "ბრიტ. კვარტი"
+   ],
+   "forms": {
+    "one|": "ბრიტანული კვარტი",
+    "other|": "ბრიტანული კვარტი"
+   }
+  },
+  "volume-tablespoon": {
+   "gender": "",
+   "short": [
+    "tbsp",
+    "ს. კოვზი"
+   ],
+   "forms": {
+    "one|": "სუფრის კოვზი",
+    "other|": "სუფრის კოვზი"
+   }
+  },
+  "volume-teaspoon": {
+   "gender": "",
+   "short": [
+    "tsp",
+    "ჩ. კოვზი"
+   ],
+   "forms": {
+    "one|": "ჩაის კოვზი",
+    "other|": "ჩაის კოვზი"
+   }
+  }
+ },
+ "scales": {
+  "ათ": 1000,
+  "მლნ": 1000000,
+  "მლრდ": 1000000000,
+  "ტრლ": 1000000000000
+ },
+ "decimal": ",",
+ "months": [
+  "იანვარი",
+  "თებერვალი",
+  "მარტი",
+  "აპრილი",
+  "მაისი",
+  "ივნისი",
+  "ივლისი",
+  "აგვისტო",
+  "სექტემბერი",
+  "ოქტომბერი",
+  "ნოემბერი",
+  "დეკემბერი"
+ ],
+ "date": "d MMMM, y"
+}

@@ -1,0 +1,333 @@
+{
+ "needs_model": false,
+ "minus": "miinus",
+ "ampersand": {"": " ja "},
+ "said": {
+  "units": {
+   "MM": "millimetri", "ML": "millilitra", "KW": "kilowatti", "KWH": "kilowattitunti", "r/min": "kierros minuutissa",
+   "km": "kilometri", "Km": "kilometri", "KM": "kilometri", "m": "metri", "dm": "desimetri", "cm": "senttimetri", "CM": "senttimetri", "mm": "millimetri", "μm": "mikrometri",
+   "µm": "mikrometri", "nm": "nanometri", "kg": "kilogramma", "Kg": "kilogramma", "KG": "kilogramma", "g": "gramma", "gr": "gramma", "mg": "milligramma", "μg": "mikrogramma",
+   "µg": "mikrogramma", "mcg": "mikrogramma", "t": "tonni", "tn": "tonni", "l": "litra", "L": "litra", "dl": "desilitra", "cl": "senttilitra", "ml": "millilitra",
+   "mL": "millilitra", "m2": "neliömetri", "m²": "neliömetri", "km2": "neliökilometri", "km²": "neliökilometri", "cm2": "neliösenttimetri", "cm²": "neliösenttimetri",
+   "mm2": "neliömillimetri", "mm²": "neliömillimetri", "m3": "kuutiometri", "m³": "kuutiometri", "km³": "kuutiokilometri", "cm3": "kuutiosenttimetri",
+   "cm³": "kuutiosenttimetri", "dm3": "kuutiodesimetri", "dm³": "kuutiodesimetri", "ha": "hehtaari", "h": "tunti", "min": "minuutti", "min.": "minuutti", "s": "sekunti",
+   "sek": "sekunti", "sek.": "sekunti", "ms": "millisekunti", "pv": "päivä", "pv.": "päivä", "pvä": "päivä", "vrk": "vuorokausi", "vk": "viikko", "vko": "viikko",
+   "kk": "kuukausi", "kk.": "kuukausi", "v": "vuosi", "v.": "vuosi", "GB": "gigatavu", "Gb": "gigatavu", "Gt": "gigatavu", "gb": "gigatavu", "MB": "megatavu",
+   "Mb": "megatavu", "Mt": "megatavu", "mb": "megatavu", "kB": "kilotavu", "KB": "kilotavu", "TB": "teratavu", "Tt": "teratavu", "Mbit": "megabitti", "Gbit": "gigabitti",
+   "Mbps": "megabitti sekunnissa", "Mbit/s": "megabitti sekunnissa", "Mb/s": "megabitti sekunnissa", "Gbit/s": "gigabitti sekunnissa", "MP": "megapikseli",
+   "Mpx": "megapikseli", "px": "pikseli", "W": "watti", "kW": "kilowatti", "MW": "megawatti", "GW": "gigawatti", "kWh": "kilowattitunti", "kwh": "kilowattitunti",
+   "MWh": "megawattitunti", "GWh": "gigawattitunti", "TWh": "terawattitunti", "Wh": "wattitunti", "V": "voltti", "kV": "kilovoltti", "A": "ampeeri", "mA": "milliampeeri",
+   "mAh": "milliampeeritunti", "Ah": "ampeeritunti", "hv": "hevosvoima", "Hv": "hevosvoima", "Nm": "newtonmetri", "Hz": "hertsi", "kHz": "kilohertsi", "MHz": "megahertsi",
+   "GHz": "gigahertsi", "dB": "desibeli", "lm": "lumen", "Pa": "pascal", "hPa": "hehtopascal", "kPa": "kilopascal", "MPa": "megapascal", "bar": "baari", "kcal": "kilokalori",
+   "Kcal": "kilokalori", "kJ": "kilojoule", "MJ": "megajoule", "Mj": "megajoule", "IU": "kansainvälinen yksikkö", "KY": "kansainvälinen yksikkö", "mmol": "millimooli",
+   "mmHg": "elohopeamillimetri", "rpm": "kierros minuutissa", "km/h": "kilometri tunnissa", "Km/h": "kilometri tunnissa", "kmh": "kilometri tunnissa",
+   "km/t": "kilometri tunnissa", "m/s": "metri sekunnissa", "l/100km": "litra sadalla kilometrillä", "l/100 km": "litra sadalla kilometrillä", "gsm": "gramma neliömetriltä",
+   "kpl": "kappale", "Kpl": "kappale", "KPL": "kappale", "kpl.": "kappale", "hlö": "henkilö", "hlö.": "henkilö", "hlo": "henkilö", "henk.": "henkilö", "pkt": "paketti",
+   "prk": "purkki", "ps": "pussi", "plo": "pullo", "tlk": "tölkki", "rs": "rasia", "pll": "pullo", "tl": "teelusikallinen", "tl.": "teelusikallinen",
+   "rkl": "ruokalusikallinen", "rkl.": "ruokalusikallinen", "rl": "ruokalusikallinen", "op": "opintopiste", "op.": "opintopiste", "ov": "opintoviikko", "as.": "asunto",
+   "p.": "piste", "%": "prosentti", "‰": "promille", "°C": "celsiusaste", "° C": "celsiusaste", "ºC": "celsiusaste", "°": "aste", "º": "aste", "°F": "fahrenheitaste",
+   "gt": "gigatavu", "tabl": "tabletti", "tabl.": "tabletti", "tkm": "tuhat kilometriä", "mk": "markka", "hlöä": "henkilö", "vkoa": "viikko", "krt": "kerta", "krt.": "kerta",
+   "til-%": "tilavuusprosentti", "vol-%": "tilavuusprosentti", "vol.%": "tilavuusprosentti", "paino-%": "painoprosentti", "p-%": "painoprosentti", "brm2": "bruttoneliömetri",
+   "brm²": "bruttoneliömetri", "kem2": "kerrosneliömetri", "kem²": "kerrosneliömetri", "k-m2": "kerrosneliömetri", "k-m²": "kerrosneliömetri", "htm2": "huoneistoneliömetri",
+   "htm²": "huoneistoneliömetri", "ltr": "litra", "jm": "juoksumetri", "opp.": "oppilas", "kaps.": "kapseli", "kaps": "kapseli", "arkipv": "arkipäivä",
+   "arkipv.": "arkipäivä", "aik.": "aikuinen", "aik": "aikuinen", "opp": "oppilas"
+  },
+  "money": {
+   "€": "euro", "EUR": "euro", "eur": "euro", "Eur": "euro", "e": "euro", "E": "euro", "eur.": "euro", "$": "dollari", "USD": "dollari", "US$": "dollari", "£": "punta",
+   "GBP": "punta", "SEK": "Ruotsin kruunu", "NOK": "Norjan kruunu", "DKK": "Tanskan kruunu", "kr": "kruunu", "mk": "markka", "snt": "sentti", "c": "sentti", "¥": "jeni",
+   "CHF": "Sveitsin frangi", "RUB": "rupla"
+  },
+  "big": {
+   "milj.": "miljoona", "milj": "miljoona", "Milj.": "miljoona", "mrd.": "miljardi", "mrd": "miljardi", "tuhatta": "tuhat", "miljoonaa": "miljoona", "miljardia": "miljardi",
+   "t": "tuhat", "k": "tuhat", "K": "tuhat", "M": "miljoona", "tuh.": "tuhat", "tuh": "tuhat", "miljoonan": "miljoona", "miljardin": "miljardi", "tuhannen": "tuhat"
+  },
+  "nouns": {
+   "tunti": ["tunnin", "tuntia", "tuntiin"], "minuutti": ["minuutin", "minuuttia", "minuuttiin"], "sekunti": ["sekunnin", "sekuntia", "sekuntiin"],
+   "vuorokausi": ["vuorokauden", "vuorokautta", "vuorokauteen"], "kuukausi": ["kuukauden", "kuukautta", "kuukauteen"], "viikko": ["viikon", "viikkoa", "viikkoon"],
+   "vuosi": ["vuoden", "vuotta", "vuoteen"], "megabitti": ["megabitin", "megabittiä", "megabittiin"], "gigabitti": ["gigabitin", "gigabittiä", "gigabittiin"],
+   "watti": ["watin", "wattia", "wattiin"], "voltti": ["voltin", "volttia", "volttiin"], "lumen": ["lumenin", "lumenia", "lumeniin"],
+   "pascal": ["pascalin", "pascalia", "pascaliin"], "yksikkö": ["yksikön", "yksikköä", "yksikköön"], "kappale": ["kappaleen", "kappaletta", "kappaleeseen"],
+   "paketti": ["paketin", "pakettia", "pakettiin"], "purkki": ["purkin", "purkkia", "purkkiin"], "tölkki": ["tölkin", "tölkkiä", "tölkkiin"],
+   "lusikallinen": ["lusikallisen", "lusikallista", "lusikalliseen"], "piste": ["pisteen", "pistettä", "pisteeseen"], "asunto": ["asunnon", "asuntoa", "asuntoon"],
+   "prosentti": ["prosentin", "prosenttia", "prosenttiin"], "aste": ["asteen", "astetta", "asteeseen"], "punta": ["punnan", "puntaa", "puntaan"],
+   "markka": ["markan", "markkaa", "markkaan"], "sentti": ["sentin", "senttiä", "senttiin"], "promille": ["promillen", "promillea", "promilleen"],
+   "frangi": ["frangin", "frangia", "frangiin"], "kierros": ["kierroksen", "kierrosta", "kierrokseen"], "joule": ["joulen", "joulea", "jouleen"],
+   "metri": ["metrin", "metriä", "metriin"], "beli": ["belin", "beliä", "beliin"], "pikseli": ["pikselin", "pikseliä", "pikseliin"], "jeni": ["jenin", "jeniä", "jeniin"],
+   "kerros": ["kerroksen", "kerrosta", "kerrokseen"], "tuuma": ["tuuman", "tuumaa", "tuumaan"], "tabletti": ["tabletin", "tablettia", "tablettiin"],
+   "tuhat": ["tuhannen", "tuhatta", "tuhanteen"], "kerta": ["kerran", "kertaa", "kertaan"], "oppilas": ["oppilaan", "oppilasta", "oppilaaseen"],
+   "vuotias": ["vuotiaan", "vuotiasta", "vuotiaaseen"], "aikuinen": ["aikuisen", "aikuista", "aikuiseen"]
+  },
+  "per": {
+   "h": "tunnissa", "t": "tunnissa", "tunti": "tunnissa", "min": "minuutissa", "s": "sekunnissa", "sek": "sekunnissa", "pv": "päivässä", "päivä": "päivässä",
+   "vrk": "vuorokaudessa", "vk": "viikossa", "vko": "viikossa", "viikko": "viikossa", "kk": "kuukaudessa", "kuukausi": "kuukaudessa", "v": "vuodessa", "vuosi": "vuodessa",
+   "yö": "yöltä", "kg": "kilolta", "kilo": "kilolta", "g": "grammalta", "l": "litralta", "L": "litralta", "litra": "litralta", "dl": "desilitralta", "ml": "millilitralta",
+   "m": "metriltä", "jm": "juoksumetriltä", "m2": "neliöltä", "m²": "neliöltä", "neliö": "neliöltä", "m3": "kuutiolta", "m³": "kuutiolta", "km": "kilometriltä",
+   "ha": "hehtaarilta", "kpl": "kappaleelta", "hlö": "hengeltä", "hlö.": "hengeltä", "henkilö": "hengeltä", "henk.": "hengeltä", "hlo": "hengeltä", "hklö": "hengeltä",
+   "krt": "kerralta", "kerta": "kerralta", "kurssi": "kurssilta", "pkt": "paketilta", "plo": "pullolta", "kWh": "kilowattitunnilta", "kwh": "kilowattitunnilta",
+   "MWh": "megawattitunnilta", "op": "opintopisteeltä", "tonni": "tonnilta", "lapsi": "lapselta", "perhe": "perheeltä", "huone": "huoneelta", "pari": "parilta",
+   "auto": "autolta", "matka": "matkalta", "lippu": "lipulta", "as": "asunnolta", "hengitys": "hengitykseltä", "joukkue": "joukkueelta", "oppilas": "oppilaalta"
+  },
+  "per_amount": {
+   "l": "litrassa", "L": "litrassa", "dl": "desilitrassa", "ml": "millilitrassa", "kg": "kilossa", "g": "grammassa", "m2": "neliömetrillä", "m²": "neliömetrillä",
+   "m3": "kuutiometrissä", "m³": "kuutiometrissä", "km": "kilometrillä", "ha": "hehtaarilla", "km2": "neliökilometrillä", "km²": "neliökilometrillä", "hlö": "henkeä kohti",
+   "henkilö": "henkeä kohti", "kpl": "kappaletta kohti", "m": "metrillä", "pkt": "paketissa", "prk": "purkissa", "rs": "rasiassa", "plo": "pullossa"
+  },
+  "months": ["tammikuu", "helmikuu", "maaliskuu", "huhtikuu", "toukokuu", "kesäkuu", "heinäkuu", "elokuu", "syyskuu", "lokakuu", "marraskuu", "joulukuu"],
+  "short_months": ["maalis", "huhti", "touko", "kesä", "heinä", "elo", "syys", "loka", "marras", "joulu", "tammi", "helmi"],
+  "days": {
+   "ma": "maanantai", "ti": "tiistai", "ke": "keskiviikko", "to": "torstai", "pe": "perjantai", "la": "lauantai", "su": "sunnuntai", "Ma": "Maanantai", "Ti": "Tiistai",
+   "Ke": "Keskiviikko", "To": "Torstai", "Pe": "Perjantai", "La": "Lauantai", "Su": "Sunnuntai", "MA": "Maanantai", "TI": "Tiistai", "KE": "Keskiviikko", "TO": "Torstai",
+   "PE": "Perjantai", "LA": "Lauantai", "SU": "Sunnuntai"
+  },
+  "short": {
+   "hlö": "henkilö", "esim.": "esimerkiksi", "mm.": "muun muassa", "ym.": "ynnä muuta", "yms.": "ynnä muuta sellaista", "ynm.": "ynnä muuta", "jne.": "ja niin edelleen",
+   "jne": "ja niin edelleen", "tms.": "tai muuta sellaista", "tms": "tai muuta sellaista", "yms": "ynnä muuta sellaista", "ym": "ynnä muuta", "ks.": "katso", "kts.": "katso",
+   "kts": "katso", "vrt.": "vertaa", "vrt": "vertaa", "ts.": "toisin sanoen", "t.s.": "toisin sanoen", "huom.": "huomaa", "Huom!": "Huomaa!", "puh.": "puhelin",
+   "puh": "puhelin", "gsm": "matkapuhelin", "toim.": "toimittanut", "suom.": "suomentanut", "os.": "osoite", "prof.": "professori", "dos.": "dosentti", "tri": "tohtori",
+   "fil.": "filosofian", "maist.": "maisteri", "kand.": "kandidaatti", "lis.": "lisensiaatti", "lääk.": "lääketieteen", "oik.": "oikeustieteen", "toht.": "tohtori",
+   "dipl.ins.": "diplomi-insinööri", "ins.": "insinööri", "vt.": "virkaa tekevä", "ma.": "määräaikainen", "pj.": "puheenjohtaja", "vpj.": "varapuheenjohtaja",
+   "siht.": "sihteeri", "hra": "herra", "rva": "rouva", "nti": "neiti", "srk": "seurakunta", "srk.": "seurakunta", "ltk": "lautakunta", "tsto": "toimisto",
+   "hlökunta": "henkilökunta", "hlöauto": "henkilöauto", "alv": "arvonlisävero", "alv.": "arvonlisävero", "ALV": "arvonlisävero", "eKr.": "ennen Kristusta",
+   "jKr.": "jälkeen Kristuksen", "e.Kr.": "ennen Kristusta", "j.Kr.": "jälkeen Kristuksen", "eaa.": "ennen ajanlaskun alkua", "jaa.": "jälkeen ajanlaskun alun",
+   "väh.": "vähintään", "enint.": "enintään", "kesk.": "keskimäärin", "tod.näk.": "todennäköisesti", "todnäk": "todennäköisesti", "todnäk.": "todennäköisesti",
+   "jnk": "jonkun", "jtn": "jotain", "jtk": "jotakin", "jkn": "jonkun", "jklla": "jollakulla", "jku": "joku", "jssk": "jossakin", "jstk": "jostakin", "jhk": "johonkin",
+   "vkl": "viikonloppu", "vklp": "viikonloppu", "vklna": "viikonloppuna", "viikonlop.": "viikonloppu", "s-posti": "sähköposti", "sposti": "sähköposti",
+   "s.posti": "sähköposti", "sähk.": "sähköposti", "ilm.": "ilmoittautuminen", "yht.": "yhteensä", "yht": "yhteensä", "ml.": "mukaan lukien", "lkm": "lukumäärä",
+   "lkm.": "lukumäärä", "pvm": "päivämäärä", "pvm.": "päivämäärä", "kpl:tta": "kappaletta", "synt.": "syntynyt", "k-ikä": "keski-ikä", "op.ohj.": "opinto-ohjaaja",
+   "yo": "ylioppilas", "terv.": "terveisin", "yst.terv.": "ystävällisin terveisin", "yst. terv.": "ystävällisin terveisin", "Yst.": "Ystävällisin", "kiit.": "kiitos",
+   "hyv.": "hyvä", "tarv.": "tarvittaessa", "tarv": "tarvittaessa", "mahd.": "mahdollisesti", "mahd": "mahdollisimman", "mah.": "mahdollisesti", "ehd.": "ehdottomasti",
+   "lyh.": "lyhenne", "vas.": "vasemmalla", "oik": "oikealla", "opisk.": "opiskelija", "av.": "avoinna", "alk.": "alkaen", "alk": "alkaen", "Hintaalk.": "Hinta alkaen",
+   "sis.": "sisältää", "sis": "sisältää", "ilt.": "iltaisin", "ark.": "arkisin", "ark": "arkisin", "hv.": "hyvin", "hyväkunt.": "hyväkuntoinen", "siist.": "siisti",
+   "käyt.": "käytetty", "myyd.": "myydään", "ost.": "ostetaan", "vuokr.": "vuokrataan", "kork.": "korkeus", "lev.": "leveys", "pit.": "pituus", "halk.": "halkaisija",
+   "v:sta": "vuodesta", "v:een": "vuoteen", "v:lta": "vuodelta", "v:n": "vuoden", "v:na": "vuonna", "v:lla": "vuodella", "vko:lla": "viikolla", "vkolla": "viikolla",
+   "vk:lla": "viikolla", "kk:ssa": "kuukaudessa", "vko:ssa": "viikossa", "vk:ssa": "viikossa", "vko:n": "viikon", "vk:n": "viikon", "vkon": "viikon", "kk:n": "kuukauden",
+   "pv:n": "päivän", "pv:ssä": "päivässä", "vrk:n": "vuorokauden", "vrk:ssa": "vuorokaudessa", "h:ssa": "tunnissa", "kpl:n": "kappaleen", "km:n": "kilometrin",
+   "hlöä": "henkilöä", "hlöt": "henkilöt", "hlölle": "henkilölle", "hlö:lle": "henkilölle", "hlön": "henkilön", "hlö:n": "henkilön", "s:n": "sivun", "s:lla": "sivulla",
+   "krs:ssa": "kerroksessa", "krs:n": "kerroksen", "rak.": "rakennettu", "rv": "raskausviikko", "synt.pv": "syntymäpäivä", "synt.aika": "syntymäaika", "ph": "pesuhuone",
+   "kph": "kylpyhuone", "kylp.": "kylpyhuone", "mh": "makuuhuone", "oh": "olohuone", "vh": "vaatehuone", "khh": "kodinhoitohuone", "mm": "muun muassa", "<3": "sydän",
+   "vm.": "vuosimallia", "vm": "vuosimallia", "hp.": "hintapyyntö", "hp": "hintapyyntö", "viim.": "viimeistään", "syv.": "syvyys", "sop. mukaan": "sopimuksen mukaan",
+   "sop. muk.": "sopimuksen mukaan", "sop.muk.": "sopimuksen mukaan", "sis. alv": "sisältää arvonlisäveron", "sis. alv.": "sisältää arvonlisäveron",
+   "sis.alv": "sisältää arvonlisäveron", "halk": "halkaisija", "sis. ALV": "sisältää arvonlisäveron", "rv.": "rakennusvuosi", "pnä": "päivänä",
+   "+ pvm": "plus paikallisverkkomaksu", "+pvm": "plus paikallisverkkomaksu", "pvm/mpm": "paikallisverkkomaksu tai matkapuhelinmaksu", "mpm": "matkapuhelinmaksu",
+   "teht.": "tehtävä", "alk.pit.": "alkoholipitoisuus", "alk. pit.": "alkoholipitoisuus", "vast.": "vastaava", "tel.": "puhelin", "tel": "puhelin", "pvä": "päivä",
+   "pvän": "päivän", "pvää": "päivää", "pvänä": "päivänä", "pvään": "päivään", "pvästä": "päivästä", "tj.": "toimitusjohtaja", "toim.joht.": "toimitusjohtaja",
+   "joht.": "johtaja", "kunn.joht.": "kunnanjohtaja", "kunn. joht.": "kunnanjohtaja", "kaup.joht.": "kaupunginjohtaja", "kaup. joht.": "kaupunginjohtaja",
+   "ylil.": "ylilääkäri", "erikoisl.": "erikoislääkäri", "hammaslääk.": "hammaslääkäri", "opett.": "opettaja", "kansaned.": "kansanedustaja", "varapj.": "varapuheenjohtaja",
+   "yliop.": "yliopisto", "sij.": "sijainti", "vuokravak.": "vuokravakuus", "yht.vast.": "yhtiövastike", "hoitovast.": "hoitovastike", "taloyht.": "taloyhtiö",
+   "kalust.": "kalustettu", "remont.": "remontoitu", "vap.": "vapaa", "makuuh.": "makuuhuone", "keitt.": "keittiö", "parv.": "parveke", "lasit.": "lasitettu",
+   "autop.": "autopaikka", "alkup.": "alkuperäinen", "pak.": "pakkaus", "vars.": "varsin", "toimiv.": "toimiva", "sulj.": "suljettu", "tarj.": "tarjous", "voim.": "voimassa",
+   "kats.": "katsastettu", "rek.": "rekisteröity", "huoll.": "huollettu", "toimituskul.": "toimituskulut", "postik.": "postikulut", "lab.": "laboratorio",
+   "lab.kokeet": "laboratoriokokeet", "tk:sta": "terveyskeskuksesta", "tk:ssa": "terveyskeskuksessa", "tk:n": "terveyskeskuksen", "tk:hon": "terveyskeskukseen",
+   "tk:seen": "terveyskeskukseen", "tk-lääkäri": "terveyskeskuslääkäri", "sair.": "sairaala", "vast.otto": "vastaanotto", "päivyst.": "päivystys", "kotiteht.": "kotitehtävä",
+   "työkok.": "työkokemus", "määräaik.": "määräaikainen", "vakit.": "vakituinen", "kokop.": "kokopäiväinen", "osa-aik.": "osa-aikainen", "hlökoht.": "henkilökohtainen",
+   "hlöstö": "henkilöstö", "kk-palkka": "kuukausipalkka", "kk-vuokra": "kuukausivuokra", "kk-maksu": "kuukausimaksu", "esim": "esimerkiksi", "Hki": "Helsinki",
+   "Hki:n": "Helsingin", "Hgin": "Helsingin", "Hki:ssä": "Helsingissä", "Hgissä": "Helsingissä", "Hki:stä": "Helsingistä", "Hki:in": "Helsinkiin", "Tre:n": "Tampereen",
+   "Tre:lla": "Tampereella", "Tre:lle": "Tampereelle", "Tre:lta": "Tampereelta", "Tku": "Turku", "Tku:n": "Turun", "Tku:ssa": "Turussa", "Jkl": "Jyväskylä",
+   "Jkl:n": "Jyväskylän", "Jkl:ssä": "Jyväskylässä", "muk.": "mukaan", "erit.": "erityisesti", "tied.": "tiedustelut", "lisätied.": "lisätietoja", "keskim.": "keskimäärin",
+   "tilav.": "tilavuus", "läpim.": "läpimitta", "vkoilla": "viikoilla", "vkoille": "viikoille", "vkot": "viikot", "vkojen": "viikkojen", "vkolle": "viikolle",
+   "vkolta": "viikolta", "lk": "luokka", "lk.": "luokka", "lk:n": "luokan", "lk:lla": "luokalla", "lk:lle": "luokalle", "lk:t": "luokat", "laskunro": "laskunumero",
+   "vedenkul.": "vedenkulutus", "opp.": "oppilaat", "kpl-hinta": "kappalehinta", "min. tilaus": "vähimmäistilaus", "min.tilaus": "vähimmäistilaus", "leik.": "leikattu",
+   "kontr.": "kontrolli", "kul.": "kuluttua", "lukuk.": "lukukausi", "esihenk.": "esihenkilö", "toim.kulut": "toimituskulut", "kiint.vero": "kiinteistövero",
+   "kiint.veroa": "kiinteistöveroa", "nopeusraj.": "nopeusrajoitus", "loppup.": "loppupuolella", "eräp.": "eräpäivä", "pkt": "paketti", "ovh": "ohjevähittäishinta",
+   "norm.": "normaalisti", "työaik.": "työaika", "nelj.": "neljännes", "aik.": "aikuiset", "tri.": "tohtori"
+  },
+  "closers": ["ym.", "yms.", "ynm.", "jne.", "tms.", "eKr.", "jKr.", "e.Kr.", "j.Kr.", "eaa.", "jaa.", "pvm.", "lkm.", "yht.", "krs.", "alv.", "alk.", "ark.", "ilt.", "kpl.", "srk.", "terv."],
+  "agreeing": {
+   "ns.": "niin sanottu", "nk.": "niin kutsuttu", "em.": "edellä mainittu", "ko.": "kyseinen", "k.o.": "kyseinen", "ao.": "asianomainen", "ent.": "entinen",
+   "seur.": "seuraava", "ed.": "edellinen", "ns": "niin sanottu", "ko": "kyseinen", "em": "edellä mainittu", "kv.": "kansainvälinen", "kotim.": "kotimainen",
+   "ulkom.": "ulkomainen"
+  },
+  "measured": [
+   "pääss", "pääst", "päähän", "matka", "lenk", "korkeu", "korkui", "syvyy", "syvyi", "etäisyy", "pituu", "pitui", "levyi", "leveyde", "levei", "painoi", "hintai", "kokoi",
+   "kokoluo", "arvoi", "arvost", "ajan", "aikana", "ajaks", "ajall", "kuluttua", "sisällä", "kuluessa", "välein", "jälkeen", "säteell", "tont", "asunto", "asunno",
+   "huoneisto", "näyt", "lahjakort", "alennu", "seteli", "kolik", "lasku", "palkkio", "sakko", "sakot", "sako", "maksu", "käsirah", "tappio", "voito", "budjet", "laina",
+   "lainan", "palkka", "palka", "hintaan", "hintaisen", "hinnal", "hinnast", "bonus", "panos", "panoks", "talletu", "nopeu", "vauh", "tuul", "pakka", "lämpö", "lämmö",
+   "harjoittelu", "pussi", "paket", "pullo", "tölk", "purk", "akku", "akun", "muisti", "levyt", "levyll", "kiintolevy", "teho", "virta", "virran", "jännit", "kaapeli",
+   "paksui", "koke", "vuokra", "takuu", "tauko", "tauon", "loma", "kurssi", "kurssin", "työssäopp", "koeaika", "koeajan", "määräaik", "ikäi", "laajui", "verran", "osuu",
+   "osuud", "korko", "koron", "nousu", "kasvu", "todennäköis", "vero", "enemmistö", "omistu", "tuotto", "tuoton", "säästö", "peruutu", "palautu", "toimitus", "toimitusaj",
+   "maksuaj", "irtisanom", "kävely", "juoksu", "pyöräily", "ajomat", "ajel", "siivu", "laatik", "laatikko", "alenemi", "avustu", "tuki", "tuen", "tukea", "halkaisij",
+   "kantama", "tarkkuu", "jakso", "jakson", "suoritu", "kokonaisuu", "kokonaisuud", "mökki", "osakepääom", "velka", "velan", "arvonl", "vahvui", "prosent", "toleran",
+   "pitoisuu", "pitoisuud", "liuo", "rajoitu", "alueell", "levyn", "lauta", "lankku", "puhelin", "puhelim", "televisio", "tv", "kamera", "pakastearkku", "reissu",
+   "moottorilla", "moottorin", "erä(?!\\w)", "erän(?!\\w)", "lisä(?!\\w)", "lisän(?!\\w)", "lisämak", "tila(?!\\w)", "tilan(?!\\w)", "pala(?!\\w)", "palan(?!\\w)", "alekood",
+   "ale(?!\\w)", "raja(?!\\w)", "rajan(?!\\w)", "taso(?!\\w)", "tason(?!\\w)", "tarjou", "ostoks", "tuottee", "tilauk", "tuote", "tuotte", "viesti", "korotu", "iäss", "iäst",
+   "poranter", "ruuv", "pult"
+  ],
+  "adverbs": [
+   "on", "oli", "ovat", "olen", "olin", "ollaan", "ja", "tai", "kuin", "niin", "noin", "vain", "ihan", "aivan", "sitten", "ennen", "jälkeen", "kanssa", "aikaan", "aikana",
+   "ajan", "mukaan", "mennessä", "asti", "alkaen", "lähtien", "eteenpäin", "minun", "sinun", "hänen", "meidän", "teidän", "heidän", "minä", "sinä", "hän", "kun", "jonka",
+   "joiden", "jossa", "josta", "jolla", "jolta", "jolle", "jona", "joksi", "johon", "siinä", "siitä", "siellä", "sieltä", "sinne", "silloin", "tällöin", "tässä", "tästä",
+   "tällä", "tälle", "tänä", "täällä", "täältä", "tänne", "täten", "sen", "tämän", "niiden", "näiden", "niissä", "näissä", "niillä", "näillä", "niistä", "näistä", "myöskin",
+   "kuitenkin", "kuitenkaan", "jälleen", "jopa", "edelleen", "uudelleen", "yhteensä", "yhdessä", "erikseen", "toisin", "yleensä", "päällä", "päältä", "päälle", "alla",
+   "alta", "alle", "yllä", "yltä", "ylle", "luona", "luota", "luokse", "sisällä", "sisältä", "ulkona", "ulkoa", "kotona", "kotoa", "kotiin", "takana", "takaa", "edessä",
+   "edestä", "eteen", "vieressä", "viereen", "lähellä", "läheltä", "lähelle", "kaukana", "välillä", "väliltä", "välille", "mukana", "jäljellä", "jäljelle", "kohdalla",
+   "kohdalta", "kohdalle", "puolesta", "puolella", "puolelta", "puolelle", "vastaan", "vuoksi", "takia", "vaan", "kaikkiaan", "kaikkein", "paljon", "vähän", "hieman",
+   "hyvin", "melkein", "lähinnä", "ainakin", "kumminkin", "nyt", "heti", "eilen", "huomenna", "tänään", "silti", "sekä", "eli", "ellei", "etten", "enää", "eikä", "en", "ein",
+   "joten", "miten", "miksi", "siksi", "ettei", "missä", "mistä", "mihin", "minne", "milloin", "kunnes", "koska", "vaikka", "parhaiten", "eniten", "vähiten", "useimmiten",
+   "varten", "kohtaan", "kuluttua", "sisään", "kautta", "toisaalta", "muualla", "muualle", "muualta", "alkuun", "loppuun", "alussa", "lopussa", "alusta", "lopusta",
+   "puolivälissä", "keväällä", "kesällä", "syksyllä", "talvella", "aamulla", "illalla", "yöllä", "päivällä", "iltapäivällä", "aamupäivällä", "viimeistään", "vähintään",
+   "enintään", "korkeintaan", "itse", "mieluiten", "mielellään", "tietenkin", "tietysti", "vielä", "sain", "saan", "annan", "tulen", "menen", "olisin", "voin", "haluan",
+   "luulen", "teen", "näin", "tein", "sellaisena", "sellaisenaan", "kokonaan", "täysin", "takaisin", "tosin", "usein", "harvoin", "silloinkin", "kauan", "muun", "muassa",
+   "mikäli", "noiden", "kulloin", "toki", "lisäksi", "esimerkiksi", "onneksi", "lopuksi", "aluksi", "ensiksi", "viimeksi", "parhaillaan", "kuten", "kesken", "alunperin",
+   "yön", "kaiken", "nimeltä", "sijasta", "kahden", "kolmen", "neljän", "viiden", "kuuden", "kymmenen", "yhden", "seitsemän", "kahdeksan", "yhdeksän", "sadan", "kaupan",
+   "vaille", "vailla", "mukaanlukien", "lukien", "saatiin", "myytiin", "tehtiin", "nähtiin", "vietiin", "tuotiin", "pantiin", "syötiin", "juotiin", "käytiin", "lyötiin",
+   "jätettiin", "valittiin", "pidettiin", "annettiin", "ostettiin", "käytettiin", "löydettiin", "hylättiin", "hyväksyttiin", "todettiin", "tarvittiin", "mitattiin",
+   "otettiin", "kerättiin", "pidätettiin"
+  ],
+  "partitive": [
+   "lasta", "miestä", "vierasta", "asiakasta", "potilasta", "oppilasta", "sairasta", "rikasta", "kuningasta", "hammasta", "osakasta", "kirvestä", "porsasta", "lammasta",
+   "varvasta", "valasta", "rakasta", "kaunista", "valmista", "ihmistä", "hevosta", "puolta", "kieltä", "askelta", "tuulta", "huulta", "säveltä", "sammalta", "kyyneltä",
+   "niveltä", "vuotta", "jäsentä", "nuorta", "kertomusta", "hiirtä", "tytärtä", "sisarta", "ruista", "opasta", "naista", "virkamiestä", "taivasta", "tehdasta", "varasta",
+   "seivästä", "kallista", "altista", "itsenäistä", "patsasta", "kinnasta", "allasta", "ratasta", "hidasta", "puhdasta", "raskasta", "hengästä", "raitista", "turvallista",
+   "lihasta", "sormusta", "ystävystä", "asukasta", "kerrosta", "kierrosta", "annosta", "laitosta", "rikosta", "teosta", "ostosta", "otosta", "tulosta", "muutosta",
+   "päätöstä", "luonnosta", "piirrosta", "käännöstä", "asetta", "venettä", "jalasta", "alusta", "pakkasta", "hellettä"
+  ],
+  "elative": [
+   "tunnista", "minuutista", "sekunnista", "prosentista", "pankista", "kaupungista", "hotellista", "metristä", "kilometristä", "dollarista", "miljardista", "merkistä",
+   "maalista", "pelistä", "kurssista", "tekstistä", "viinistä", "bussista", "grillistä", "rivistä", "sentistä", "klubista", "baarista", "museosta", "filmistä", "tiimistä",
+   "kuntosta", "puusta", "suusta", "maasta", "luvusta", "kadusta", "koulusta", "laulusta", "sivusta", "sadusta", "puvusta", "joulusta", "kulusta", "lukusta", "kylästä",
+   "sivustosta", "linkistä", "portista", "kortista", "paikasta", "luokasta", "korista", "listasta", "paketista", "pullosta", "purkista", "autosta", "talosta", "tuotteesta",
+   "hallista", "salista", "meristä", "bitistä", "watista", "voltista"
+  ],
+  "genitives": [
+   "maan", "kuun", "puun", "suun", "luun", "pään", "jään", "sään", "muun", "vapaan", "jäsenmaan", "lauseen", "vaiheen", "aiheen", "miehen", "asteen", "kaikkien", "tien",
+   "työn", "yön", "syyn", "asukkaan", "asiakkaan", "potilaan", "oppilaan", "vieraan", "sairaan", "kuninkaan", "osakkaan", "hampaan", "lampaan", "taivaan", "jäsenen",
+   "siemenen", "joutsenen"
+  ],
+  "nominatives": [
+   "asia", "kategoria", "sinfonia", "historia", "teoria", "dia", "sarja", "lista", "kohta", "ilta", "valta", "matka", "kerta", "luokka", "paikka", "osa", "sija", "päivä",
+   "vaihe", "sana", "kuva", "aika", "taso", "tapa", "kausi", "varoitus", "idea", "aalto", "palkinto", "raita", "polvi", "pointti", "sivu", "katsaus", "versio", "tahti",
+   "pauliina", "maria", "ulottuvuus", "kana", "seinä"
+  ],
+  "counted": [
+   "euro", "dollar", "hen", "henge", "henkilö", "ihmi", "metri", "kilo", "asuk", "katsoj", "neliö", "sivu", "kappale", "opiskelij", "työnteki", "osallistuj", "jäsen",
+   "tunni", "tunti", "päivä", "vuode", "vuote", "litra", "gramma", "prosent", "mark", "rupla", "kruunu", "watti", "watin", "hevosvo", "paik", "auto", "asunno", "yrity",
+   "miehe", "naise", "laps", "lapse", "oppila", "potila", "kuulij", "seuraaj", "kilometri", "askele", "pistee", "sana", "merki", "kalori", "mega", "giga", "hehtaari", "tonn",
+   "erilai", "eri", "opintopist", "työpaik", "uhri", "solda", "sotilaa", "kerra", "kerta"
+  ],
+  "labels": [
+   "luku", "luvussa", "sivu", "sivulla", "sivulta", "sivut", "sivuilla", "kohta", "kohdassa", "numero", "numerolla", "numeron", "osa", "osassa", "taso", "tasolla", "versio",
+   "versiosta", "versiossa", "versioon", "kanava", "kanavalla", "linja", "linjalla", "linjan", "laituri", "laiturilta", "tehtävä", "tehtävässä", "huone", "huoneessa", "sali",
+   "salissa", "luokka", "tyyppi", "pykälä", "momentti", "artikla", "liite", "liitteessä", "taulukko", "taulukossa", "kuva", "kuvassa", "kuvio", "kuviossa", "kerros", "vaihe",
+   "kysymys", "Windows", "windows", "iPhone", "iphone", "Android", "Word", "Office", "Playstation", "PlayStation", "Xbox", "Galaxy", "Evil", "Formula", "portti", "portilla",
+   "viikko", "viikolla", "viikon", "vko", "valtatie", "kantatie", "tie", "pelaaja", "jakso", "kausi", "koko", "koossa", "kokoa", "erä", "malli", "Pixel", "iOS", "PS",
+   "avain", "bussi", "linja-auto", "rata", "raide", "raiteelta", "luokat", "luokilla", "luokille", "rivit", "rivi", "rivillä", "kappaleet", "kappale", "tehtävät", "osat",
+   "jaksot", "kohdat", "pykälät", "kysymykset", "portit", "liitteet", "kuvat", "taulukot", "raiteet", "laiturit", "sarja", "vt", "kt", "kpl", "lk", "viikot", "viikoilla",
+   "vkot", "vkoilla", "atominumero", "järjestysnumero"
+  ],
+  "year_words": [
+   "vuosi", "vuonna", "vuoden", "vuodesta", "vuoteen", "vuodelta", "vuodelle", "vuodella", "vuotta", "vuosina", "vuosien", "vuosilta", "vuosista", "vuosiksi", "vuodeksi",
+   "vuosille", "vv.", "v.", "v", "keväällä", "kesällä", "syksyllä", "talvella", "keväästä", "kesästä", "syksystä", "kevään", "kesän", "syksyn", "talven", "kevät", "kesä",
+   "syksy", "talvi", "mallisto", "kevätmallisto", "vaalit", "kisat", "jouluna", "joulu", "pääsiäisenä", "kausi", "kaudella", "kauden", "©"
+  ],
+  "clock_words": [
+   "klo", "klo.", "kello", "avoinna", "auki", "avataan", "suljetaan", "alkaen", "alkaa", "alkoi", "loppuu", "päättyy", "aukioloajat", "aukioloaika", "maanantaisin",
+   "tiistaisin", "keskiviikkoisin", "torstaisin", "perjantaisin", "lauantaisin", "sunnuntaisin", "arkisin", "maanantaina", "tiistaina", "keskiviikkona", "torstaina",
+   "perjantaina", "lauantaina", "sunnuntaina", "aamulla", "illalla", "yöllä", "iltapäivällä", "lähtö", "saapuu", "lähtee", "aika", "lounas", "tänään", "huomenna", "eilen",
+   "viikonloppuisin", "iltaisin", "noin", "ennen", "viimeistään", "ma", "ti", "ke", "to", "pe", "la", "su", "ovet", "sauna", "treenit", "bussi", "juna", "heräsin", "heräsi",
+   "herään", "herätys", "lähdin", "lähdetään", "lähden", "nousee", "laskee", "tulen", "tuun", "tule", "nähdään", "treffit", "alkoivat", "alkavat", "syttyi", "tapahtui",
+   "aamuyöllä", "kotona", "töihin", "kouluun", "vuoro", "suljettu", "suljettuna", "kiinni", "vielä", "saakka", "asti", "sulkeutuu", "avautuu", "aukeaa", "perillä", "nähää",
+   "nähään", "portti", "työaika", "vastaanottoaika", "puhelinaika", "ark.", "ark"
+  ],
+  "score_words": [
+   "voitti", "voitto", "voiton", "voittoon", "voitolla", "voittivat", "voittaa", "kukisti", "kaatoi", "kaatui", "hävisi", "hävisivät", "häviö", "tappio", "tappion",
+   "päättyi", "ottelu", "ottelun", "peli", "pelin", "maalein", "lukemin", "lukemissa", "tasapeli", "tasan", "johtoon", "johtaa", "johti", "tilanne", "tulos", "tilanteessa",
+   "erä", "erän", "erässä", "puoliaika", "maali", "vei", "nujersi", "peittosi", "luvuin", "Leijonat", "HIFK", "Tappara", "Ilves", "Kärpät", "HJK", "jaksoin"
+  ],
+  "phone_words": [
+   "puh", "puh.", "puhelin", "puhelimitse", "puhelinnumero", "puhelinnumerosta", "numerosta", "numeroon", "numero", "p.", "p", "gsm", "soita", "soittamalla", "tel", "tel.",
+   "tel:", "päivystys", "whatsapp", "tekstiviesti", "tekstaa", "fax", "faksi", "puhnro", "puh.nro"
+  ],
+  "code_words": [
+   "koodi", "koodin", "koodilla", "koodia", "pin", "pin-koodi", "numero", "nro", "nro.", "tunnus", "viite", "viitenumero", "viitenumeroa", "tilausnumero", "tilausnro",
+   "asiakasnumero", "salasana", "kohdenumero", "ilmoitusnumero", "tuotekoodi", "tuotenumero", "ean", "y-tunnus", "id", "kokous-id", "lähetystunnus", "seurantakoodi",
+   "varausnumero", "artikkelinumero", "ovikoodi", "alennuskoodi", "jäsennumero", "asiakasnro", "viitenro", "tuotenro", "tilinro", "laskunro", "puhnro", "jäsennro", "til.nro",
+   "as.nro", "rek.nro", "laskunumero", "tilinumero"
+  ],
+  "helplines": [
+   "soita", "soittaa", "soitti", "soittakaa", "soitto", "hätänumero", "hätänumeroon", "hätänumerosta", "numeroon", "numerosta", "numero", "hätäkeskus", "hätäkeskukseen",
+   "puhelu", "soitetaan"
+  ],
+  "bible": {
+   "Moos": "Mooseksen kirja", "Joos": "Joosuan kirja", "Tuom": "Tuomarien kirja", "Ruut": "Ruut", "Sam": "Samuelin kirja", "Kun": "Kuninkaiden kirja", "Aik": "Aikakirja",
+   "Esra": "Esra", "Neh": "Nehemia", "Est": "Ester", "Job": "Job", "Ps": "Psalmi", "Psalmi": "Psalmi", "Psalmit": "Psalmit", "Sananl": "Sananlaskut", "Saarn": "Saarnaaja",
+   "Laul": "Laulujen laulu", "Jes": "Jesaja", "Jesaja": "Jesaja", "Jer": "Jeremia", "Valit": "Valitusvirret", "Hes": "Hesekiel", "Dan": "Daniel", "Hoos": "Hoosea",
+   "Joel": "Joel", "Aam": "Aamos", "Ob": "Obadja", "Joona": "Joona", "Miika": "Miika", "Nah": "Nahum", "Hab": "Habakuk", "Sef": "Sefanja", "Hagg": "Haggai", "Sak": "Sakarja",
+   "Mal": "Malakia", "Matt": "Matteus", "Matteus": "Matteus", "Mark": "Markus", "Markus": "Markus", "Luuk": "Luukas", "Luukas": "Luukas", "Joh": "Johannes",
+   "Johannes": "Johannes", "Apt": "Apostolien teot", "Room": "Roomalaiskirje", "Kor": "Korinttilaiskirje", "Gal": "Galatalaiskirje", "Ef": "Efesolaiskirje",
+   "Fil": "Filippiläiskirje", "Kol": "Kolossalaiskirje", "Tess": "Tessalonikalaiskirje", "Tim": "Kirje Timoteukselle", "Tit": "Tituksen kirje", "Filem": "Filemonin kirje",
+   "Hepr": "Heprealaiskirje", "Jaak": "Jaakobin kirje", "Piet": "Pietarin kirje", "Juud": "Juudaksen kirje", "Ilm": "Ilmestyskirja", "Koraani": "Koraani", "Suura": "Suura",
+   "Ap.t": "Apostolien teot", "Ap. t": "Apostolien teot", "Ap.t.": "Apostolien teot"
+  },
+  "kings": [
+   "Kustaa", "Kaarle", "Eerik", "Juhana", "Henrik", "Ludvig", "Vilhelm", "Fredrik", "Kristian", "Haakon", "Olavi", "Harald", "Elisabet", "Katariina", "Nikolai",
+   "Aleksanteri", "Aleksanterin", "Pietari", "Iivana", "Pius", "Benedictus", "Franciscus", "Johannes", "Paavali", "Yrjö", "Edvard", "Rikhard", "Napoleon", "Filip", "Maunu",
+   "Magnus", "Klemens", "Urbanus", "Leo", "Gregorius", "Kustaan", "Kaarlen", "Nikolain", "Elisabetin", "Henrikin", "Vilhelmin", "Ramses", "Margareeta", "Jaakko", "Sigismund"
+  ],
+  "romans_after": [
+   "maailmansota", "maailmansodan", "maailmansodassa", "maailmansotaan", "maailmansotaa", "maailmansodasta", "vaihe", "osa", "sarja", "divisioona", "divisioonan",
+   "divisioonassa", "luokka", "luokan", "sektori", "erä", "kerros", "kerroksessa", "jakso", "kausi", "vuosisata", "vuosisadan", "vuosisadalla", "vuosisadalta",
+   "vuosisadasta", "vuosisataa", "krs", "kerroksen"
+  ],
+  "suffix_joined": ["vuotia", "luvu", "luku", "luvui", "lukui", "ottelu", "päivä", "vuoti", "teho", "kertais", "kertain"],
+  "english": {
+   "words": [
+    "the", "of", "and", "in", "to", "for", "is", "are", "was", "were", "with", "from", "at", "on", "by", "this", "that", "you", "your", "we", "our", "it", "as", "an", "be",
+    "have", "has", "all", "new", "more", "or", "not", "after"
+   ],
+   "nth": {"one": "first", "two": "second", "three": "third", "five": "fifth", "eight": "eighth", "nine": "ninth", "twelve": "twelfth"},
+   "ones": [
+    "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen",
+    "eighteen", "nineteen"
+   ],
+   "tens": ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"],
+   "finnish": [
+    "ja", "on", "ei", "se", "että", "oli", "joka", "mutta", "kun", "niin", "myös", "sekä", "tai", "kuin", "ovat", "jos", "vain", "nyt", "sen", "hän", "ole", "olen", "voi",
+    "sitten", "mukaan"
+   ]
+  },
+  "home": {
+   "k": "keittiö", "kk": "keittokomero", "s": "sauna", "p": "parveke", "parv.": "parveke", "avok": "avokeittiö", "avok.": "avokeittiö", "tupak": "tupakeittiö",
+   "tupak.": "tupakeittiö", "kph": "kylpyhuone", "khh": "kodinhoitohuone", "vh": "vaatehuone", "ph": "pesuhuone", "wc": "WC", "tk": "tuulikaappi", "rt": "ruokailutila",
+   "at": "autotalli", "var": "varasto", "lasitettu parveke": "lasitettu parveke", "terassi": "terassi", "piha": "piha", "takka": "takkahuone", "kt": "keittotila",
+   "lasit. parv.": "lasitettu parveke", "lasit.parv.": "lasitettu parveke", "sauna": "sauna", "las.parv.": "lasitettu parveke", "las.parv": "lasitettu parveke"
+  },
+  "parties": {
+   "kok": "kokoomus", "vas": "vasemmistoliitto", "sd": "sosiaalidemokraatit", "kesk": "keskusta", "ps": "perussuomalaiset", "vihr": "vihreät", "r": "RKP",
+   "kd": "kristillisdemokraatit", "liik": "Liike Nyt", "sit": "sitoutumaton"
+  },
+  "single": [
+   "tulostin", "puhelin", "avain", "soitin", "kytkin", "jäsen", "kissa", "kassa", "massa", "lista", "kana", "ikkuna", "sana", "seinä", "laskin", "keitin", "leivänpaahdin",
+   "askel", "siemen", "kuukausi", "tietokoneohjelma", "pistooli", "eläin", "sydän", "lentokone", "istuin", "ydin", "alaikäinen", "morsian", "mies", "pullo", "vastaanotin",
+   "avaus", "hissa", "rypäs", "muisti", "hyökkääjä", "kieli", "puoli", "ohjain", "kerroin", "näppäin"
+  ],
+  "partitive_words": [
+   "verrattiin", "verrataan", "vertaa", "vertasi", "vertailtiin", "koskee", "koskivat", "koskevat", "käsittelee", "käsitteli", "käsiteltiin", "edustaa", "edusti",
+   "edustavat", "tukee", "uhkaa", "uhkasi", "epäillään", "epäiltiin", "syytetään", "syytettiin", "etsitään", "etsin", "etsii", "etsivät", "etsimme", "haetaan", "haemme",
+   "hakee", "kuulusteltiin", "tarkoittaa", "auttaa", "auttoi", "autettiin", "käyttää", "käytän", "käytti", "käyttävät", "käytettiin", "käytetään", "tutkii", "tutki",
+   "tutkitaan", "tutkittiin", "tutkivat", "ilman", "kohti", "lähestyy", "lähenee", "lähentelee", "hipoo", "suunnittelee", "harkitsee", "palvelee", "palvelevat", "kuuntelee",
+   "katselee", "seuraa", "seurasi", "valvoo", "ohjaa", "johtaa", "hallitsee", "pitelee", "kantaa", "kantoi", "valmistellaan"
+  ],
+  "small": [
+   "yhdestä", "kahdesta", "kolmesta", "neljästä", "viidestä", "kuudesta", "seitsemästä", "kahdeksasta", "yhdeksästä", "kymmenestä", "yhden", "kahden", "kolmen", "neljän",
+   "viiden", "kuuden", "sadasta", "tuhannesta"
+  ],
+  "persons": [
+   "mies", "miehe", "nainen", "naise", "nais", "poika", "poja", "tyttö", "tytö", "tytär", "tyttäre", "lapsi", "lapse", "koira", "koiraa", "koiran", "kissa", "kissan", "uros",
+   "uroks", "narttu", "nartu", "tamma", "ruuna", "neiti", "neidi", "rouva", "äiti", "äidi", "isä", "opiskelij", "lasta", "neidille", "vaimo"
+  ],
+  "month_words": [
+   "valmistunut", "valmistui", "valmistuu", "valmistuva", "päivitetty", "julkaistu", "ilmestynyt", "ilmestyi", "vapautuu", "vapautunut", "rakennettu", "rakennus", "kats.",
+   "kats", "katsastettu", "katsastus", "katsastettiin", "huollettu", "huolto", "huoll.", "leima", "leimattu", "rek.", "rek", "rekisteröity", "käyttöönotto", "ostettu",
+   "hankittu", "uusittu", "remontoitu", "vaihdettu", "alkaa", "alkaen", "lähtien", "päättyy", "asti", "saakka", "voimassa", "alkanut"
+  ],
+  "glued": ["esim", "max", "maks", "min", "väh", "puh", "alk", "n", "s", "p", "os", "yht", "hp", "vrt", "ks", "sis", "krs", "viim", "kork", "lev", "pit", "halk", "nro"],
+  "numbers": {"puh": "puhelin", "til": "tilaus", "rek": "rekisteri", "as": "asiakas", "d": "diaari", "tuot": "tuote", "läh": "lähetys", "hlö": "henkilö"},
+  "marks": {"-": "viiva", "+": "plus", "A": "A"},
+  "in_brackets": ["mm", "cm", "km", "kg", "ml", "dl", "cl", "°C", "km/h", "m/s", "m2", "m²", "m3", "m³", "kW", "kWh", "€", "%", "kpl", "min", "eur", "EUR"],
+  "english_months": {"Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4, "May": 5, "Jun": 6, "Jul": 7, "Aug": 8, "Sep": 9, "Oct": 10, "Nov": 11, "Dec": 12},
+  "changed": [
+   "kasvoi", "kasvaa", "kasvanut", "nousi", "nousee", "noussut", "laski", "laskee", "laskenut", "väheni", "vähenee", "vähentynyt", "lisääntyi", "lisääntyy", "supistui",
+   "pieneni", "halpeni", "kallistui"
+  ]
+ }
+}

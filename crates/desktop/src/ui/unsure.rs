@@ -349,9 +349,10 @@ fn count(s: &AppState) -> String {
     tn("unsure.count", all.len() as u64, &[("done", &done)])
 }
 
-/// Over the voices of a draft, only while Normox is to read its numbers.
+/// Over the voices of a draft, only while Normox is to read its numbers and can be unsure in its language.
 pub fn line(s: &AppState, p: Palette) -> Option<El> {
-    super::normox::wanted(s, &book::book_language(s)).then(|| {
+    let lang = book::book_language(s);
+    (super::normox::wanted(s, &lang) && s.shell.normox_unsure.contains(&lang)).then(|| {
         let (seen, all) = checked(s);
         let said = if all > 0 && seen == all { count(s) } else { t("unsure.caption") };
         row()
@@ -523,6 +524,7 @@ fn chip(p: Palette, key: String, said: &str, on: bool, done: bool, press: impl F
 pub(super) fn scene_checking(s: &mut AppState) {
     book::scene_imported(s);
     (s.normox.on, s.shell.normox_languages) = (true, vec![book::book_language(s)]);
+    s.shell.normox_unsure = s.shell.normox_languages.clone();
     s.book.unsure = Check { open: true, req: Some((7, 0)), ..Default::default() };
     let place = |before: &str, was: &str, after: &str, said: &str, others: &[&str]| Place {
         spot: Spot { before: before.into(), was: was.into(), after: after.into() },
@@ -570,6 +572,7 @@ mod tests {
         book::scene_imported(&mut s);
         s.book.shown = true;
         (s.normox.on, s.shell.normox_languages) = (true, vec![book::book_language(&s)]);
+        s.shell.normox_unsure = s.shell.normox_languages.clone();
         s.shell.asked = Some(Vec::new());
         let chapters = &mut s.book.draft.as_mut().unwrap().chapters;
         chapters.truncate(3); // the first one is not ticked
@@ -583,6 +586,14 @@ mod tests {
 
     fn found(was: &str) -> Value {
         json!([{"before": "At ", "was": was, "after": " he left.", "said": "five", "others": ["the fifth"]}])
+    }
+
+    #[test]
+    fn the_check_is_offered_only_where_normox_can_be_unsure() {
+        let mut s = state();
+        assert!(line(&s, Palette::new()).is_some());
+        s.shell.normox_unsure.clear();
+        assert!(line(&s, Palette::new()).is_none());
     }
 
     #[test]

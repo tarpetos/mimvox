@@ -1082,7 +1082,7 @@ Book has a **Normox** switch in the same panel, and Edit has one under **Style**
 book's own text and the subtitles in Edit keep the digits, while the text that follows a chapter as it plays shows the
 words.
 
-In Book, press **Check** next to **Unsure places** before the book is read. The list shows the ticked chapters' places
+In Book, press **Check** next to **Unsure places** before the book is read; it is there for the 11 languages with a model. The list shows the ticked chapters' places
 Normox is not sure of, each with the words around it: pick another reading, or press **Type my own**. The book is read
 with what you chose. The choices stay with the book after a restart. What is already read keeps its sound until you read
 the chapter again. The list does not hold every mistake: Normox can also be wrong where it is sure.
@@ -1090,8 +1090,9 @@ the chapter again. The list does not hold every mistake: Normox can also be wron
 The first use downloads Normox's models (27 MB); the panel shows how far it is and you can go on typing. Later versions of Mimvox fetch newer models by themselves at start. Without an internet
 connection Normox uses the models it has, and the first download is tried again at the next press.
 
-Normox is off until you use it. It reads 16 languages (Chinese, Czech, English, French, German, Hindi, Indonesian,
-Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish and Ukrainian) and is not shown for others.
+Normox is off until you use it. It reads all 70 languages. It marks unsure places only in the 11 that have
+a model (Czech, English, French, German, Italian, Polish, Portuguese, Russian, Spanish, Turkish and Ukrainian); the
+others go by rules alone.
 
 ### Word stress (Ukrainian)
 

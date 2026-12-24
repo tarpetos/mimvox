@@ -1,0 +1,3391 @@
+{
+ "numbers": {
+  "%spellout-numbering-year": {
+   "int": [
+    [0, 1, "=%spellout-numbering="]
+   ],
+   "dec": "=0.0="
+  },
+  "%spellout-numbering": {
+   "int": [
+    [0, 1, "=%spellout-cardinal="]
+   ]
+  },
+  "%spellout-cardinal": {
+   "int": [
+    [0, 1, "ಸೊನ್ನೆ"],
+    [1, 1, "ಒಂದು"],
+    [2, 1, "ಎರಡು"],
+    [3, 1, "ಮೂರು"],
+    [4, 1, "ನಾಲ್ಕು"],
+    [5, 1, "ಐದು"],
+    [6, 1, "ಆರು"],
+    [7, 1, "ಏಳು"],
+    [8, 1, "ಎಂಟು"],
+    [9, 1, "ಒಂಬತ್ತು"],
+    [10, 10, "ಹತ್ತು"],
+    [11, 10, "ಹನ್ನೊಂದು"],
+    [12, 10, "ಹನ್ನೆರಡು"],
+    [13, 10, "ಹದಿಮೂರು"],
+    [14, 10, "ಹದಿನಾಲ್ಕು"],
+    [15, 10, "ಹದಿನೈದು"],
+    [16, 10, "ಹದಿನಾರು"],
+    [17, 10, "ಹದಿನೇಳು"],
+    [18, 10, "ಹದಿನೆಂಟು"],
+    [19, 10, "ಹತ್ತೊಂಬತ್ತು"],
+    [20, 10, "ಇಪ್ಪತ್ತ[>%%unit-suffix>|ು]"],
+    [30, 10, "ಮೂವತ್ತ[>%%unit-suffix>|ು]"],
+    [40, 10, "ನಲವತ್ತ[>%%unit-suffix>|ು]"],
+    [50, 10, "ಐವತ್ತ[>%%unit-suffix>|ು]"],
+    [60, 10, "ಅರವತ್ತ[>%%unit-suffix>|ು]"],
+    [70, 10, "ಎಪ್ಪತ್ತ[>%%unit-suffix>|ು]"],
+    [80, 10, "ಎಂಬತ್ತ[>%%unit-suffix>|ು]"],
+    [90, 10, "ತೊಂಬತ್ತ[>%%unit-suffix>|ು]"],
+    [100, 100, "ನೂರ[ >>|ು]"],
+    [200, 100, "ಇನ್ನೂರ[ >>|ು]"],
+    [300, 100, "ಮುನ್ನೂರ[ >>|ು]"],
+    [400, 100, "ನಾನೂರ[ >>|ು]"],
+    [500, 100, "ಐನೂರ[ >>|ು]"],
+    [600, 100, "ಆರುನೂರ[ >>|ು]"],
+    [700, 100, "ಏಳುನೂರ[ >>|ು]"],
+    [800, 100, "ಎಂಟುನೂರ[ >>|ು]"],
+    [900, 100, "ಒಂಬೈನೂರ[ >>|ು]"],
+    [1000, 1000, "ಸಾವಿರ[ದ >>]"],
+    [2000, 1000, "<< ಸಾವಿರ[ದ >>]"],
+    [100000, 100000, "ಒಂದು ಲಕ್ಷ[ದ >>]"],
+    [200000, 100000, "<< ಲಕ್ಷ[ದ >>]"],
+    [10000000, 10000000, "ಒಂದು ಕೋಟಿ[ಯ >>]"],
+    [20000000, 10000000, "<< ಕೋಟಿ[ಯ >>]"],
+    [1000000000, 1000000000, "ಒಂದು ಅರಬ್[ >>]"],
+    [2000000000, 1000000000, "<< ಅರಬ್[ >>]"],
+    [100000000000, 100000000000, "ಒಂದು ಖರಬ್[ >>]"],
+    [200000000000, 100000000000, "<< ಖರಬ್[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##,##0="]
+   ],
+   "dec": "<< ದಶಮಾಂಶ >>"
+  },
+  "%%unit-suffix": {
+   "int": [
+    [1, 1, "ೊಂದು"],
+    [2, 1, "ೆರಡು"],
+    [3, 1, "ಮೂರು"],
+    [4, 1, "ನಾಲ್ಕು"],
+    [5, 1, "ೈದು"],
+    [6, 1, "ಾರು"],
+    [7, 1, "ೇಳು"],
+    [8, 1, "ೆಂಟು"],
+    [9, 1, "ೊಂಬತ್ತು"]
+   ]
+  },
+  "%spellout-ordinal": {
+   "int": [
+    [0, 1, "ಸೊನ್ನೆಯನೇ"],
+    [1, 1, "ಒಂದನೇ"],
+    [2, 1, "ಎರಡನೇ"],
+    [3, 1, "ಮೂರನೇ"],
+    [4, 1, "ನಾಲ್ಕನೇ"],
+    [5, 1, "ಐದನೇ"],
+    [6, 1, "ಆರನೇ"],
+    [7, 1, "ಏಳನೇ"],
+    [8, 1, "ಎಂಟನೇ"],
+    [9, 1, "ಒಂಬತ್ತನೇ"],
+    [10, 10, "ಹತ್ತನೇ"],
+    [11, 10, "ಹನ್ನೊಂದನೇ"],
+    [12, 10, "ಹನ್ನೆರಡನೇ"],
+    [13, 10, "ಹದಿಮೂರನೇ"],
+    [14, 10, "ಹದಿನಾಲ್ಕನೇ"],
+    [15, 10, "ಹದಿನೈದನೇ"],
+    [16, 10, "ಹದಿನಾರನೇ"],
+    [17, 10, "ಹದಿನೇಳನೇ"],
+    [18, 10, "ಹದಿನೆಂಟನೇ"],
+    [19, 10, "ಹತ್ತೊಂಬತ್ತನೇ"],
+    [20, 10, "ಇಪ್ಪತ್ತ[>%%unit-ordinal-suffix>|ನೇ]"],
+    [30, 10, "ಮೂವತ್ತ[>%%unit-ordinal-suffix>|ನೇ]"],
+    [40, 10, "ನಲವತ್ತ[>%%unit-ordinal-suffix>|ನೇ]"],
+    [50, 10, "ಐವತ್ತ[>%%unit-ordinal-suffix>|ನೇ]"],
+    [60, 10, "ಅರವತ್ತ[>%%unit-ordinal-suffix>|ನೇ]"],
+    [70, 10, "ಎಪ್ಪತ್ತ[>%%unit-ordinal-suffix>|ನೇ]"],
+    [80, 10, "ಎಂಬತ್ತ[>%%unit-ordinal-suffix>|ನೇ]"],
+    [90, 10, "ತೊಂಬತ್ತ[>%%unit-ordinal-suffix>|ನೇ]"],
+    [100, 100, "ನೂರ[ >>|ನೇ]"],
+    [200, 100, "ಇನ್ನೂರ[ >>|ನೇ]"],
+    [300, 100, "ಮುನ್ನೂರ[ >>|ನೇ]"],
+    [400, 100, "ನಾನೂರ[ >>|ನೇ]"],
+    [500, 100, "ಐನೂರ[ >>|ನೇ]"],
+    [600, 100, "ಆರುನೂರ[ >>|ನೇ]"],
+    [700, 100, "ಏಳುನೂರ[ >>|ನೇ]"],
+    [800, 100, "ಎಂಟುನೂರ[ >>|ನೇ]"],
+    [900, 100, "ಒಂಬೈನೂರ[ >>|ನೇ]"],
+    [1000, 1000, "ಸಾವಿರ[ದ >>|ನೇ]"],
+    [2000, 1000, "<%spellout-cardinal< ಸಾವಿರ[ದ >>|ನೇ]"],
+    [100000, 100000, "ಒಂದು ಲಕ್ಷ[ದ >>|ನೇ]"],
+    [200000, 100000, "<%spellout-cardinal< ಲಕ್ಷ[ದ >>|ನೇ]"],
+    [10000000, 10000000, "ಒಂದು ಕೋಟಿ[ಯ >>|ಯನೇ]"],
+    [20000000, 10000000, "<%spellout-cardinal< ಕೋಟಿ[ಯ >>|ಯನೇ]"],
+    [1000000000, 1000000000, "ಒಂದು ಅರಬ್[ >>|ನೇ]"],
+    [2000000000, 1000000000, "<%spellout-cardinal< ಅರಬ್[ >>|ನೇ]"],
+    [100000000000, 100000000000, "ಒಂದು ಖರಬ್[ >>|ನೇ]"],
+    [200000000000, 100000000000, "<%spellout-cardinal< ಖರಬ್[ >>|ನೇ]"],
+    [1000000000000000000, 1000000000000000000, "=#,##,##0=ನೇ"]
+   ],
+   "dec": "=0.#="
+  },
+  "%%unit-ordinal-suffix": {
+   "int": [
+    [1, 1, "ೊಂದನೇ"],
+    [2, 1, "ೆರಡನೇ"],
+    [3, 1, "ಮೂರನೇ"],
+    [4, 1, "ನಾಲ್ಕನೇ"],
+    [5, 1, "ೈದನೇ"],
+    [6, 1, "ಾರನೇ"],
+    [7, 1, "ೇಳನೇ"],
+    [8, 1, "ೆಂಟನೇ"],
+    [9, 1, "ೊಂಬತ್ತನೇ"]
+   ]
+  },
+  "%digits-ordinal": {
+   "int": [
+    [0, 1, "=#,##,##0=ನೇ"]
+   ],
+   "dec": "=#,##,##0.0=ನೇ"
+  }
+ },
+ "plurals": {
+  "one": "i = 0 or n = 1"
+ },
+ "units": {
+  "acceleration-g-force": {
+   "gender": "neuter",
+   "short": [
+    "G",
+    "ಜಿ"
+   ],
+   "forms": {
+    "one|": "ಜಿ-ಫೋರ್ಸ್",
+    "one|accusative": "ಜಿ-ಫೋರ್ಸ್ ಅನ್ನು",
+    "one|dative": "ಜಿ-ಫೋರ್ಸ್‌ಗೆ",
+    "one|genitive": "ಜಿ-ಫೋರ್ಸ್‌ನ",
+    "one|locative": "ಜಿ-ಫೋರ್ಸ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಜಿ-ಫೋರ್ಸ್",
+    "other|": "ಜಿ-ಫೋರ್ಸ್",
+    "other|accusative": "ಜಿ-ಫೋರ್ಸ್‌ಗಳನ್ನು",
+    "other|dative": "ಜಿ-ಫೋರ್ಸ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಜಿ-ಫೋರ್ಸ್‌ಗಳ",
+    "other|locative": "ಜಿ-ಫೋರ್ಸ್‌ಗಳಲ್ಲಿ",
+    "other|vocative": "ಜಿ-ಫೋರ್ಸ್"
+   }
+  },
+  "acceleration-meter-per-square-second": {
+   "gender": "neuter",
+   "short": [
+    "m/s²",
+    "ಮೀ/ಸೆ²"
+   ],
+   "forms": {
+    "one|": "ಮೀಟರ್‌ ಪ್ರತಿ ಸೆಕೆಂಡ್‌ ಸ್ಕ್ವೇರ್‌ಗಳಿಗೆ",
+    "one|accusative": "ಮೀಟರ್‌ ಪ್ರತಿ ಸೆಕೆಂಡ್‌ ಸ್ಕ್ವೇರ್‌ ಅನ್ನು",
+    "one|dative": "ಮೀಟರ್‌ ಪ್ರತಿ ಸೆಕೆಂಡ್‌ ಸ್ಕ್ವೇರ್‌ಗೆ",
+    "one|genitive": "ಮೀಟರ್‌ ಪ್ರತಿ ಸೆಕೆಂಡ್‌ ಸ್ಕ್ವೇರ್‌ನ",
+    "one|locative": "ಮೀಟರ್‌ ಪ್ರತಿ ಸೆಕೆಂಡ್‌ ಸ್ಕ್ವೇರ್‌ನಲ್ಲಿ",
+    "other|": "ಮೀಟರ್‌ಗಳು ಪ್ರತಿ ಸೆಕೆಂಡ್‌ ಸ್ಕ್ವೇರ್‌ಗಳಿಗೆ",
+    "other|accusative": "ಮೀಟರ್‌ಗಳು ಪ್ರತಿ ಸೆಕೆಂಡ್‌ ಸ್ಕ್ವೇರ್‌ ಅನ್ನು",
+    "other|dative": "ಮೀಟರ್‌ಗಳು ಪ್ರತಿ ಸೆಕೆಂಡ್‌ ಸ್ಕ್ವೇರ್‌ಗೆ",
+    "other|genitive": "ಮೀಟರ್‌ಗಳು ಪ್ರತಿ ಸೆಕೆಂಡ್‌ ಸ್ಕ್ವೇರ್‌ನ",
+    "other|locative": "ಮೀಟರ್‌ಗಳು ಪ್ರತಿ ಸೆಕೆಂಡ್‌ ಸ್ಕ್ವೇರ್‌ನಲ್ಲಿ"
+   }
+  },
+  "angle-arc-minute": {
+   "gender": "neuter",
+   "short": [
+    "′",
+    "ಆರ್ಕ್‌ಮಿನಿ"
+   ],
+   "forms": {
+    "one|": "ಆರ್ಕ್‌ಮಿನಿಟ್",
+    "one|accusative": "ಆರ್ಕ್‌ಮಿನಿಟ್ ಅನ್ನು",
+    "one|dative": "ಆರ್ಕ್‌ಮಿನಿಟ್‌ಗೆ",
+    "one|genitive": "ಆರ್ಕ್‌ಮಿನಿಟ್‌ನ",
+    "one|locative": "ಆರ್ಕ್‌ಮಿನಿಟ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಆರ್ಕ್‌ಮಿನಿಟ್",
+    "other|": "ಆರ್ಕ್‌ಮಿನಿಟ್‌ಗಳು",
+    "other|accusative": "ಆರ್ಕ್‌ಮಿನಿಟ್‌ಗಳನ್ನು",
+    "other|dative": "ಆರ್ಕ್‌ಮಿನಿಟ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಆರ್ಕ್‌ಮಿನಿಟ್‌ಗಳ",
+    "other|locative": "ಆರ್ಕ್‌ಮಿನಿಟ್‌ಗಳಲ್ಲಿ",
+    "other|vocative": "ಆರ್ಕ್‌ಮಿನಿಟ್‌ಗಳು"
+   }
+  },
+  "angle-arc-second": {
+   "gender": "neuter",
+   "short": [
+    "″",
+    "ಆರ್ಕ್‌ಸೆಕೆಂ"
+   ],
+   "forms": {
+    "one|": "ಆರ್ಕ್‌ಸೆಕೆಂಡ್",
+    "one|accusative": "ಆರ್ಕ್‌ಸೆಕೆಂಡ್ ಅನ್ನು",
+    "one|dative": "ಆರ್ಕ್‌ಸೆಕೆಂಡ್‌ಗೆ",
+    "one|genitive": "ಆರ್ಕ್‌ಸೆಕೆಂಡ್‌ನ",
+    "one|locative": "ಆರ್ಕ್‌ಸೆಕೆಂಡ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಆರ್ಕ್‌ಸೆಕೆಂಡ್",
+    "other|": "ಆರ್ಕ್‌ಸೆಕೆಂಡುಗಳು",
+    "other|accusative": "ಆರ್ಕ್‌ಸೆಕೆಂಡುಗಳನ್ನು",
+    "other|dative": "ಆರ್ಕ್‌ಸೆಕೆಂಡುಗಳಿಗೆ",
+    "other|genitive": "ಆರ್ಕ್‌ಸೆಕೆಂಡುಗಳ",
+    "other|locative": "ಆರ್ಕ್‌ಸೆಕೆಂಡುಗಳಲ್ಲಿ",
+    "other|vocative": "ಆರ್ಕ್‌ಸೆಕೆಂಡುಗಳು"
+   }
+  },
+  "angle-degree": {
+   "gender": "neuter",
+   "short": [
+    "°",
+    "ಡಿ."
+   ],
+   "forms": {
+    "one|": "ಡಿಗ್ರಿಯು",
+    "one|accusative": "ಡಿಗ್ರಿಯನ್ನು",
+    "one|dative": "ಡಿಗ್ರಿಗೆ",
+    "one|genitive": "ಡಿಗ್ರಿಯ",
+    "one|locative": "ಡಿಗ್ರಿಯಲ್ಲಿ",
+    "one|vocative": "ಡಿಗ್ರಿಯು",
+    "other|": "ಡಿಗ್ರಿಗಳು",
+    "other|accusative": "ಡಿಗ್ರಿಗಳನ್ನು",
+    "other|dative": "ಡಿಗ್ರಿಗಳಿಗೆ",
+    "other|genitive": "ಡಿಗ್ರಿಗಳ",
+    "other|locative": "ಡಿಗ್ರಿಗಳಲ್ಲಿ",
+    "other|vocative": "ಡಿಗ್ರಿಗಳು"
+   }
+  },
+  "angle-radian": {
+   "gender": "neuter",
+   "short": [
+    "ರೇಡಿ.",
+    "ರೇಡಿ"
+   ],
+   "forms": {
+    "one|": "ರೇಡಿಯಾನ್‌",
+    "one|accusative": "ರೇಡಿಯಾನ್‌ ಅನ್ನು",
+    "one|dative": "ರೇಡಿಯಾನ್‌ಗೆ",
+    "one|genitive": "ರೇಡಿಯಾನ್‌ನ",
+    "one|locative": "ರೇಡಿಯಾನ್‌ನಲ್ಲಿ",
+    "one|vocative": "ರೇಡಿಯಾನ್‌",
+    "other|": "ರೇಡಿಯಾನ್‌ಗಳು",
+    "other|accusative": "ರೇಡಿಯಾನ್‌ಗಳನ್ನು",
+    "other|dative": "ರೇಡಿಯಾನ್‌ಗಳಿಗೆ",
+    "other|genitive": "ರೇಡಿಯಾನ್‌ಗಳ",
+    "other|locative": "ರೇಡಿಯಾನ್‌ಗಳಲ್ಲಿ",
+    "other|vocative": "ರೇಡಿಯಾನ್‌ಗಳು"
+   }
+  },
+  "angle-revolution": {
+   "gender": "neuter",
+   "short": [
+    "rev",
+    "ತಿರುಗು"
+   ],
+   "forms": {
+    "one|": "ತಿರುಗುವಿಕೆಯು",
+    "one|accusative": "ತಿರುಗುವಿಕೆಯನ್ನು",
+    "one|dative": "ತಿರುಗುವಿಕೆಗೆ",
+    "one|genitive": "ತಿರುಗುವಿಕೆಯ",
+    "one|locative": "ತಿರುಗುವಿಕೆಯಲ್ಲಿ",
+    "one|vocative": "ತಿರುಗುವಿಕೆಯು",
+    "other|": "ತಿರುಗುವಿಕೆಗಳು",
+    "other|accusative": "ತಿರುಗುವಿಕೆಗಳನ್ನು",
+    "other|dative": "ತಿರುಗುವಿಕೆಗಳಿಗೆ",
+    "other|genitive": "ತಿರುಗುವಿಕೆಗಳ",
+    "other|locative": "ತಿರುಗುವಿಕೆಗಳಲ್ಲಿ",
+    "other|vocative": "ತಿರುಗುವಿಕೆಗಳು"
+   }
+  },
+  "angle-steradian": {
+   "gender": "",
+   "short": [
+    "sr"
+   ],
+   "forms": {
+    "one|": "ಸ್ಟೆರಾಡಿಯನ್",
+    "other|": "ಸ್ಟೆರಾಡಿಯನ್ಸ್"
+   }
+  },
+  "area-acre": {
+   "gender": "",
+   "short": [
+    "ac",
+    "ಎಕ."
+   ],
+   "forms": {
+    "one|": "ಎಕರೆ",
+    "other|": "ಎಕರೆಗಳು"
+   }
+  },
+  "area-dunam": {
+   "gender": "",
+   "short": [
+    "dunam",
+    "ಡುನಮ್"
+   ],
+   "forms": {
+    "one|": "ಡುನಮ್‌",
+    "other|": "ಡುನಮ್‌ಗಳು"
+   }
+  },
+  "area-hectare": {
+   "gender": "neuter",
+   "short": [
+    "ha",
+    "ಹೆ."
+   ],
+   "forms": {
+    "one|": "ಹೆಕ್ಟೇರ್",
+    "one|accusative": "ಹೆಕ್ಟೇರನ್ನು",
+    "one|dative": "ಹೆಕ್ಟೇರ್‌ಗೆ",
+    "one|genitive": "ಹೆಕ್ಟೇರ್‌ನ",
+    "one|locative": "ಹೆಕ್ಟೇರ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಹೆಕ್ಟೇರ್",
+    "other|": "ಹೆಕ್ಟೇರುಗಳು",
+    "other|accusative": "ಹೆಕ್ಟೇರುಗಳನ್ನು",
+    "other|dative": "ಹೆಕ್ಟೇರುಗಳಿಗೆ",
+    "other|genitive": "ಹೆಕ್ಟೇರುಗಳ",
+    "other|locative": "ಹೆಕ್ಟೇರುಗಳಲ್ಲಿ",
+    "other|vocative": "ಹೆಕ್ಟೇರುಗಳು"
+   }
+  },
+  "area-square-centimeter": {
+   "gender": "neuter",
+   "short": [
+    "cm²",
+    "ಸೆಂ.ಮೀ²"
+   ],
+   "forms": {
+    "one|": "ಚದರ ಸೆಂಟಿಮೀಟರ್",
+    "one|accusative": "ಚದರ ಸೆಂಟಿಮೀಟರ್ ಅನ್ನು",
+    "one|dative": "ಚದರ ಸೆಂಟಿಮೀಟರ್‌ಗೆ",
+    "one|genitive": "ಚದರ ಸೆಂಟಿಮೀಟರ್‌ನ",
+    "one|locative": "ಚದರ ಸೆಂಟಿಮೀಟರ್‌ನಲ್ಲಿ",
+    "other|": "ಚದರ ಸೆಂಟಿಮೀಟರ್‌ಗಳು",
+    "other|accusative": "ಚದರ ಸೆಂಟಿಮೀಟರ್‌ಗಳನ್ನು",
+    "other|dative": "ಚದರ ಸೆಂಟಿಮೀಟರ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಚದರ ಸೆಂಟಿಮೀಟರ್‌ಗಳ",
+    "other|locative": "ಚದರ ಸೆಂಟಿಮೀಟರ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "area-square-foot": {
+   "gender": "",
+   "short": [
+    "ft²",
+    "ಚ.ಅ"
+   ],
+   "forms": {
+    "one|": "ಚದರಡಿ",
+    "other|": "ಚದರಡಿ"
+   }
+  },
+  "area-square-inch": {
+   "gender": "",
+   "short": [
+    "in²",
+    "ಅಂ²"
+   ],
+   "forms": {
+    "one|": "ಚದರ ಅಂಗುಲ",
+    "other|": "ಚದರ ಅಂಗುಲಗಳು"
+   }
+  },
+  "area-square-kilometer": {
+   "gender": "neuter",
+   "short": [
+    "km²",
+    "ಕಿಮೀ²"
+   ],
+   "forms": {
+    "one|": "ಚದರ ಕಿಲೋಮೀಟರ್",
+    "one|accusative": "ಚದರ ಕಿಲೋಮೀಟರ್ ಅನ್ನು",
+    "one|dative": "ಚದರ ಕಿಲೋಮೀಟರ್‌ಗೆ",
+    "one|genitive": "ಚದರ ಕಿಲೋಮೀಟರ್‌ನ",
+    "one|locative": "ಚದರ ಕಿಲೋಮೀಟರ್‌ನಲ್ಲಿ",
+    "other|": "ಚದರ ಕಿಲೋಮೀಟರ್‌ಗಳು",
+    "other|accusative": "ಚದರ ಕಿಲೋಮೀಟರ್‌ಗಳನ್ನು",
+    "other|dative": "ಚದರ ಕಿಲೋಮೀಟರ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಚದರ ಕಿಲೋಮೀಟರ್‌ಗಳ",
+    "other|locative": "ಚದರ ಕಿಲೋಮೀಟರ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "area-square-meter": {
+   "gender": "neuter",
+   "short": [
+    "m²",
+    "ಮೀ²"
+   ],
+   "forms": {
+    "one|": "ಚದರ ಮೀಟರ್",
+    "one|accusative": "ಚದರ ಮೀಟರ್ ಅನ್ನು",
+    "one|dative": "ಚದರ ಮೀಟರ್‌ಗೆ",
+    "one|genitive": "ಚದರ ಮೀಟರ್‌ನ",
+    "one|locative": "ಚದರ ಮೀಟರ್‌ನಲ್ಲಿ",
+    "other|": "ಚದರ ಮೀಟರ್‌ಗಳು",
+    "other|accusative": "ಚದರ ಮೀಟರ್‌ಗಳನ್ನು",
+    "other|dative": "ಚದರ ಮೀಟರ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಚದರ ಮೀಟರ್‌ಗಳ",
+    "other|locative": "ಚದರ ಮೀಟರ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "area-square-mile": {
+   "gender": "",
+   "short": [
+    "mi²",
+    "ಚ.ಮೀ."
+   ],
+   "forms": {
+    "one|": "ಚದರ ಮೈಲು",
+    "other|": "ಚದರ ಮೈಲುಗಳು"
+   }
+  },
+  "area-square-yard": {
+   "gender": "",
+   "short": [
+    "yd²",
+    "ಗ²"
+   ],
+   "forms": {
+    "one|": "ಚದರ ಗಜ",
+    "other|": "ಚದರ ಗಜಗಳು"
+   }
+  },
+  "concentr-item": {
+   "gender": "neuter",
+   "short": [
+    "item",
+    "ವಸ್ತು"
+   ],
+   "forms": {
+    "one|accusative": "ವಸ್ತುವನ್ನು",
+    "one|dative": "ವಸ್ತುವಿಗೆ",
+    "one|genitive": "ವಸ್ತುವಿನ",
+    "one|locative": "ವಸ್ತುವಿನಲ್ಲಿ",
+    "other|": "ವಸ್ತುಗಳು",
+    "other|accusative": "ವಸ್ತುಗಳನ್ನು",
+    "other|dative": "ವಸ್ತುಗಳಿಗೆ",
+    "other|genitive": "ವಸ್ತುಗಳ",
+    "other|locative": "ವಸ್ತುಗಳಲ್ಲಿ"
+   }
+  },
+  "concentr-karat": {
+   "gender": "neuter",
+   "short": [
+    "kt",
+    "ಕಾರ."
+   ],
+   "forms": {
+    "one|": "ಕಾರಟ್‌",
+    "one|accusative": "ಕಾರಟ್‌ ಅನ್ನು",
+    "one|dative": "ಕಾರಟ್‌ಗೆ",
+    "one|genitive": "ಕಾರಟ್‌ನ",
+    "one|locative": "ಕಾರಟ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಕಾರಟ್‌",
+    "other|": "ಕಾರಟ್‌ಗಳು",
+    "other|accusative": "ಕಾರಟ್‌ಗಳನ್ನು",
+    "other|dative": "ಕಾರಟ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಕಾರಟ್‌ಗಳ",
+    "other|locative": "ಕಾರಟ್‌ಗಳಲ್ಲಿ",
+    "other|vocative": "ಕಾರಟ್‌ಗಳು"
+   }
+  },
+  "concentr-katal": {
+   "gender": "",
+   "short": [
+    "kat",
+    "ಕ್ಯಾಟ್"
+   ],
+   "forms": {
+    "one|": "ಕ್ಯಾಟಲ್",
+    "other|": "ಕ್ಯಾಟಲ್ಸ್"
+   }
+  },
+  "concentr-milligram-ofglucose-per-deciliter": {
+   "gender": "neuter",
+   "short": [
+    "mg/dL",
+    "ಮಿಗ್ರಾಂ/ಡೆಲೀ"
+   ],
+   "forms": {
+    "one|": "ಪ್ರತಿ ಡೆಸಿಲೀಟರ್‌ಗೆ ಮಿಲಿಗ್ರಾಂ",
+    "one|accusative": "ಪ್ರತಿ ಡೆಸಿಲೀಟರ್‌ಗೆ ಮಿಲಿಗ್ರಾಂ",
+    "one|dative": "ಪ್ರತಿ ಡೆಸಿಲೀಟರ್‌ಗೆ ಮಿಲಿಗ್ರಾಂ",
+    "one|genitive": "ಪ್ರತಿ ಡೆಸಿಲೀಟರ್‌ಗೆ ಮಿಲಿಗ್ರಾಂ",
+    "one|locative": "ಪ್ರತಿ ಡೆಸಿಲೀಟರ್‌ಗೆ ಮಿಲಿಗ್ರಾಂ",
+    "other|": "ಪ್ರತಿ ಡೆಸಿಲೀಟರ್‌ಗೆ ಮಿಲಿಗ್ರಾಂಗಳು",
+    "other|accusative": "ಪ್ರತಿ ಡೆಸಿಲೀಟರ್‌ಗೆ ಮಿಲಿಗ್ರಾಂಗಳು",
+    "other|dative": "ಪ್ರತಿ ಡೆಸಿಲೀಟರ್‌ಗೆ ಮಿಲಿಗ್ರಾಂಗಳು",
+    "other|genitive": "ಪ್ರತಿ ಡೆಸಿಲೀಟರ್‌ಗೆ ಮಿಲಿಗ್ರಾಂಗಳು",
+    "other|locative": "ಪ್ರತಿ ಡೆಸಿಲೀಟರ್‌ಗೆ ಮಿಲಿಗ್ರಾಂಗಳು"
+   }
+  },
+  "concentr-millimole-per-liter": {
+   "gender": "neuter",
+   "short": [
+    "ಮಿಮೊಲ್/ಲೀ",
+    "ಮಿಮೋಲ್/ಲೀ"
+   ],
+   "forms": {
+    "one|": "ಮಿಲಿಮೋಲ್‌ ಪ್ರತಿ ಲೀಟರ್‌ಗೆ",
+    "one|accusative": "ಮಿಲಿಮೋಲ್‌ ಪ್ರತಿ ಲೀಟರ್‌ ಅನ್ನು",
+    "one|dative": "ಮಿಲಿಮೋಲ್ ಪ್ರತಿ ಲೀಟರ್‌‌ಗೆ",
+    "one|genitive": "ಮಿಲಿಮೋಲ್ ಪ್ರತಿ ಲೀಟರ್‌‌ನ",
+    "one|locative": "ಮಿಲಿಮೋಲ್ ಪ್ರತಿ ಲೀಟರ್‌‌ನಲ್ಲಿ",
+    "other|": "ಮಿಲಿಮೋಲ್‌ಗಳು ಪ್ರತಿ ಲೀಟರ್‌‌ಗೆ",
+    "other|accusative": "ಮಿಲಿಮೋಲ್‌ಗಳು ಪ್ರತಿ ಲೀಟರ್‌‌ಗೆ ಅನ್ನು",
+    "other|dative": "ಮಿಲಿಮೋಲ್‌ಗಳು ಪ್ರತಿ ಲೀಟರ್‌‌ಗಳಿಗೆ",
+    "other|genitive": "ಮಿಲಿಮೋಲ್‌ಗಳು ಪ್ರತಿ ಲೀಟರ್‌‌ಗಳ",
+    "other|locative": "ಮಿಲಿಮೋಲ್‌ಗಳು ಪ್ರತಿ ಲೀಟರ್‌‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "concentr-mole": {
+   "gender": "neuter",
+   "short": [
+    "mol",
+    "ಮೋಲ್"
+   ],
+   "forms": {
+    "one|": "ಮೋಲ್‌ಗಳು",
+    "one|accusative": "ಮೋಲ್‌ ಅನ್ನು",
+    "one|dative": "ಮೋಲ್‌ಗೆ",
+    "one|genitive": "ಮೋಲ್‌ನ",
+    "one|locative": "ಮೋಲ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಮೋಲ್‌",
+    "other|": "ಮೋಲ್‌ಗಳು",
+    "other|accusative": "ಮೋಲ್‌ಗಳನ್ನು",
+    "other|dative": "ಮೋಲ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಮೋಲ್‌ಗಳ",
+    "other|locative": "ಮೋಲ್‌ಗಳಲ್ಲಿ",
+    "other|vocative": "ಮೋಲ್‌ಗಳು"
+   }
+  },
+  "concentr-ofglucose": {
+   "gender": "",
+   "short": [
+    "Glc"
+   ],
+   "forms": {
+    "one|": "ಗ್ಲೂಕೋಸ್",
+    "other|": "ಗ್ಲೂಕೋಸ್"
+   }
+  },
+  "concentr-part": {
+   "gender": "",
+   "short": [
+    "part",
+    "ಪಾರ್ಟ್"
+   ],
+   "forms": {
+    "other|": "ಪಾರ್ಟ್ಸ್"
+   }
+  },
+  "concentr-part-per-1e6": {
+   "gender": "neuter",
+   "short": [
+    "ppm",
+    "ಭಾಪ್ರಮಿ"
+   ],
+   "forms": {
+    "one|": "ಪ್ರತಿ ಮಿಲಿಯನ್ ಭಾಗವು",
+    "one|accusative": "ಪ್ರತಿ ಮಿಲಿಯನ್ ಭಾಗವನ್ನು",
+    "one|dative": "ಪ್ರತಿ ಮಿಲಿಯನ್ ಭಾಗಕ್ಕೆ",
+    "one|genitive": "ಪ್ರತಿ ಮಿಲಿಯನ್ ಭಾಗದ",
+    "one|locative": "ಪ್ರತಿ ಮಿಲಿಯನ್ ಭಾಗದಲ್ಲಿ",
+    "one|vocative": "ಪ್ರತಿ ಮಿಲಿಯನ್ ಭಾಗವು",
+    "other|": "ಪ್ರತಿ ಮಿಲಿಯನ್ ಭಾಗಗಳು",
+    "other|accusative": "ಪ್ರತಿ ಮಿಲಿಯನ್ ಭಾಗಗಳನ್ನು",
+    "other|dative": "ಪ್ರತಿ ಮಿಲಿಯನ್ ಭಾಗಗಳಿಗೆ",
+    "other|genitive": "ಪ್ರತಿ ಮಿಲಿಯನ್ ಭಾಗಗಳ",
+    "other|locative": "ಪ್ರತಿ ಮಿಲಿಯನ್ ಭಾಗಗಳಲ್ಲಿ",
+    "other|vocative": "ಪ್ರತಿ ಮಿಲಿಯನ್ ಭಾಗಗಳು"
+   }
+  },
+  "concentr-part-per-1e9": {
+   "gender": "neuter",
+   "short": [
+    "ppb"
+   ],
+   "forms": {
+    "one|": "ಪಾರ್ಟ್ಸ್ ಪರ್ ಬಿಲಿಯನ್",
+    "one|accusative": "ಪಾರ್ಟ್ಸ್ ಪರ್ ಬಿಲಿಯನ್ ಅನ್ನು",
+    "one|dative": "ಪಾರ್ಟ್ಸ್ ಪರ್ ಬಿಲಿಯನ್‌ಗೆ",
+    "one|genitive": "ಪಾರ್ಟ್ಸ್ ಪರ್ ಬಿಲಿಯನ್‌ನ",
+    "one|locative": "ಪಾರ್ಟ್ಸ್ ಪರ್ ಬಿಲಿಯನ್‌ನಲ್ಲಿ",
+    "other|": "ಪಾರ್ಟ್ಸ್ ಪರ್ ಬಿಲಿಯನ್",
+    "other|accusative": "ಪಾರ್ಟ್ಸ್ ಪರ್ ಬಿಲಿಯನ್ ಅನ್ನು",
+    "other|dative": "ಪಾರ್ಟ್ಸ್ ಪರ್ ಬಿಲಿಯನ್‌ಗೆ",
+    "other|genitive": "ಪಾರ್ಟ್ಸ್ ಪರ್ ಬಿಲಿಯನ್‌ನ",
+    "other|locative": "ಪಾರ್ಟ್ಸ್ ಪರ್ ಬಿಲಿಯನ್‌ನಲ್ಲಿ"
+   }
+  },
+  "concentr-percent": {
+   "gender": "neuter",
+   "short": [
+    "%"
+   ],
+   "forms": {
+    "one|": "ಶೇಕಡಾವು",
+    "one|accusative": "ಶೇಕಡಾವನ್ನು",
+    "one|dative": "ಶೇಕಡಾಕ್ಕೆ",
+    "one|genitive": "ಶೇಕಡಾದ",
+    "one|locative": "ಶೇಕಡಾದಲ್ಲಿ",
+    "one|vocative": "ಶೇಕಡಾವು",
+    "other|": "ಶೇಕಡಾ",
+    "other|accusative": "ಶೇಕಡಾಗಳನ್ನು",
+    "other|dative": "ಶೇಕಡಾಗಳಿಗೆ",
+    "other|genitive": "ಶೇಕಡಾಗಳ",
+    "other|locative": "ಶೇಕಡಾಗಳಲ್ಲಿ",
+    "other|vocative": "ಶೇಕಡಾ"
+   }
+  },
+  "concentr-permille": {
+   "gender": "neuter",
+   "short": [
+    "‰"
+   ],
+   "forms": {
+    "one|": "ಪ್ರತಿ ಸಾವಿರವು",
+    "one|accusative": "ಪ್ರತಿ ಸಾವಿರವನ್ನು",
+    "one|dative": "ಪ್ರತಿ ಸಾವಿರವು",
+    "one|genitive": "ಪ್ರತಿ ಸಾವಿರದ",
+    "one|locative": "ಪ್ರತಿ ಸಾವಿರದಲ್ಲಿ",
+    "one|vocative": "ಪ್ರತಿ ಸಾವಿರವು",
+    "other|": "ಪ್ರತಿ ಸಾವಿರಕ್ಕೆ",
+    "other|accusative": "ಪ್ರತಿ ಸಾವಿರಗಳನ್ನು",
+    "other|dative": "ಪ್ರತಿ ಸಾವಿರಗಳಿಗೆ",
+    "other|genitive": "ಪ್ರತಿ ಸಾವಿರಗಳ",
+    "other|locative": "ಪ್ರತಿ ಸಾವಿರಗಳಲ್ಲಿ",
+    "other|vocative": "ಪ್ರತಿ ಸಾವಿರಗಳು"
+   }
+  },
+  "concentr-permyriad": {
+   "gender": "neuter",
+   "short": [
+    "‱"
+   ],
+   "forms": {
+    "one|": "ಪರ್‌ಮಿರಿಯಾಡ್",
+    "one|accusative": "ಪರ್‌ಮಿರಿಯಾಡ್ ಅನ್ನು",
+    "one|dative": "ಪರ್‌ಮಿರಿಯಾಡ್‌ಗೆ",
+    "one|genitive": "ಪರ್‌ಮಿರಿಯಾಡ್‌ನ",
+    "one|locative": "ಪರ್‌ಮಿರಿಯಾಡ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಪರ್‌ಮಿರಿಯಾಡ್",
+    "other|": "ಪರ್‌ಮಿರಿಯಾಡ್‌",
+    "other|accusative": "ಪರ್‌ಮಿರಿಯಾಡ್‌ಗಳನ್ನು",
+    "other|dative": "ಪರ್‌ಮಿರಿಯಾಡ್‌ಗೆ",
+    "other|genitive": "ಪರ್‌ಮಿರಿಯಾಡ್‌ಗಳ",
+    "other|locative": "ಪರ್‌ಮಿರಿಯಾಡ್‌ನಲ್ಲಿ",
+    "other|vocative": "ಪರ್‌ಮಿರಿಯಾಡ್‌"
+   }
+  },
+  "consumption-liter-per-100-kilometer": {
+   "gender": "neuter",
+   "short": [
+    "ಲೀ/100ಕಿಮೀ",
+    "ಲೀ/100ಕಿ.ಮೀ"
+   ],
+   "forms": {
+    "one|": "ಪ್ರತಿ 100 ಕಿಲೋಮೀಟರ್‌ಗಳಿಗೆ ಲೀಟರ್‌ಗಳು",
+    "one|accusative": "ಲೀಟರ್ ಪ್ರತಿ 100 ಕಿಲೋಮೀಟರ್‌ಗಳಿಗೆ ಅನ್ನು",
+    "one|dative": "ಲೀಟರ್ ಪ್ರತಿ 100 ಕಿಲೋಮೀಟರ್‌ಗಳಿಗೆ",
+    "one|genitive": "ಲೀಟರ್ ಪ್ರತಿ 100 ಕಿಲೋಮೀಟರ್‌ಗಳ",
+    "one|locative": "ಲೀಟರ್ ಪ್ರತಿ 100 ಕಿಲೋಮೀಟರ್‌ಗಳಲ್ಲಿ",
+    "other|": "ಪ್ರತಿ 100 ಕಿಲೋಮೀಟರ್‌ಗಳಿಗೆ ಲೀಟರ್‌ಗಳು",
+    "other|accusative": "ಲೀಟರ್‌ಗಳು ಪ್ರತಿ 100 ಕೀಲೋಮೀಟರ್‌ಗಳಿಗೆ ಅನ್ನು",
+    "other|dative": "ಲೀಟರ್‌ಗಳು ಪ್ರತಿ 100 ಕಿಲೋಮೀಟರ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಲೀಟರ್‌ಗಳು ಪ್ರತಿ 100 ಕೀಲೋಮೀಟರ್‌ಗಳ",
+    "other|locative": "ಲೀಟರ್‌ಗಳು ಪ್ರತಿ 100 ಕಿಲೋಮೀಟರ್‌ಗಳಿಗೆ ಅಲ್ಲಿ"
+   }
+  },
+  "consumption-liter-per-kilometer": {
+   "gender": "neuter",
+   "short": [
+    "L/km",
+    "ಲೀ/ಕಿ.ಮೀ"
+   ],
+   "forms": {
+    "one|": "ಲೀಟರ್ ಪ್ರತಿ ಕಿಲೋಮೀಟರ್‌ಗೆ",
+    "one|accusative": "ಲೀಟರ್ ಪ್ರತಿ ಕಿಲೋಮೀಟರ್‌ ಅನ್ನು",
+    "one|dative": "ಲೀಟರ್ ಪ್ರತಿ ಕಿಲೋಮೀಟರ್‌ಗೆ",
+    "one|genitive": "ಲೀಟರ್ ಪ್ರತಿ ಕಿಲೋಮೀಟರ್‌ನ",
+    "one|locative": "ಲೀಟರ್ ಪ್ರತಿ ಕಿಲೋಮೀಟರ್‌ನಲ್ಲಿ",
+    "other|": "ಪ್ರತಿ ಕಿಲೋಮೀಟರ್‌‌ಗೆ ಲೀಟರ್‌ಗಳು",
+    "other|accusative": "ಲೀಟರ್‌ಗಳು ಪ್ರತಿ ಕಿಲೋಮೀಟರಿಗೆ ಅನ್ನು",
+    "other|dative": "ಲೀಟರ್‌ಗಳು ಪ್ರತಿ ಕಿಲೋಮೀಟರ್‌ಗೆ",
+    "other|genitive": "ಲೀಟರ್‌ಗಳು ಪ್ರತಿ ಕಿಲೋಮೀಟರ್‌‌ನ",
+    "other|locative": "ಲೀಟರ್‌ಗಳು ಪ್ರತಿ ಕಿಲೋಮೀಟರ್‌‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "consumption-mile-per-gallon": {
+   "gender": "",
+   "short": [
+    "ಪ್ರಗ್ಯಾಮೈ",
+    "ಪ್ರ.ಗ್ಯಾ.ಮೈ."
+   ],
+   "forms": {
+    "one|": "ಪ್ರತಿ ಗ್ಯಾಲನ್‌‌ಗೆ ಮೈಲಿ",
+    "other|": "ಪ್ರತಿ ಗ್ಯಾಲನ್‌ಗೆ ಮೈಲಿಗಳು"
+   }
+  },
+  "consumption-mile-per-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "mpg Imp.",
+    "ಮೈಪ್ರಗ್ರಾಂ Imp"
+   ],
+   "forms": {
+    "one|": "ಪ್ರತಿ Imp ಗ್ಯಾಲನ್‌ಗೆ ಮೈಲಿ",
+    "other|": "ಪ್ರತಿ Imp ಗ್ಯಾಲನ್‌ಗೆ ಮೈಲಿಗಳು"
+   }
+  },
+  "digital-bit": {
+   "gender": "neuter",
+   "short": [
+    "ಬಿಟ್",
+    "ಬಿ."
+   ],
+   "forms": {
+    "one|": "ಬಿಟ್‌",
+    "one|accusative": "ಬಿಟ್‌ ಅನ್ನು",
+    "one|dative": "ಬಿಟ್‌ಗೆ",
+    "one|genitive": "ಬಿಟ್‌ನ",
+    "one|locative": "ಬಿಟ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಬಿಟ್‌",
+    "other|": "ಬಿಟ್‍ಗಳು",
+    "other|accusative": "ಬಿಟ್‍ಗಳನ್ನು",
+    "other|dative": "ಬಿಟ್‍ಗಳಿಗೆ",
+    "other|genitive": "ಬಿಟ್‍ಗಳ",
+    "other|locative": "ಬಿಟ್‍ಗಳಲ್ಲಿ",
+    "other|vocative": "ಬಿಟ್‍ಗಳು"
+   }
+  },
+  "digital-byte": {
+   "gender": "neuter",
+   "short": [
+    "ಬೈಟ್",
+    "ಬೈ."
+   ],
+   "forms": {
+    "one|": "ಬೈಟ್‌",
+    "one|accusative": "ಬೈಟ್‌ ಅನ್ನು",
+    "one|dative": "ಬೈಟ್‌ಗೆ",
+    "one|genitive": "ಬೈಟ್‌ನ",
+    "one|locative": "ಬೈಟ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಬೈಟ್‌",
+    "other|": "ಬೈಟ್‌ಗಳು",
+    "other|accusative": "ಬೈಟ್‌ಗಳನ್ನು",
+    "other|dative": "ಬೈಟ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಬೈಟ್‌ಗಳ",
+    "other|locative": "ಬೈಟ್‌ಗಳಲ್ಲಿ",
+    "other|vocative": "ಬೈಟ್‌ಗಳು"
+   }
+  },
+  "digital-gigabit": {
+   "gender": "neuter",
+   "short": [
+    "Gb",
+    "ಗಿ.ಬಿ."
+   ],
+   "forms": {
+    "one|": "ಗಿಗಾಬಿಟ್‌",
+    "one|accusative": "ಗಿಗಾಬಿಟ್‌ ಅನ್ನು",
+    "one|dative": "ಗಿಗಾಬಿಟ್‌ಗೆ",
+    "one|genitive": "ಗಿಗಾಬಿಟ್‌ನ",
+    "one|locative": "ಗಿಗಾಬಿಟ್‌ನಲ್ಲಿ",
+    "other|": "ಗಿಗಾಬಿಟ್‌ಗಳು",
+    "other|accusative": "ಗಿಗಾಬಿಟ್‌ಗಳನ್ನು",
+    "other|dative": "ಗಿಗಾಬಿಟ್‌‍ಗಳಿಗೆ",
+    "other|genitive": "ಗಿಗಾಬಿಟ್‌ಗಳ",
+    "other|locative": "ಗಿಗಾಬಿಟ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "digital-gigabyte": {
+   "gender": "neuter",
+   "short": [
+    "GB",
+    "ಗಿ.ಬೈ."
+   ],
+   "forms": {
+    "one|": "ಗಿಗಾಬೈಟ್‌",
+    "one|accusative": "ಗಿಗಾಬೈಟ್‌ ಅನ್ನು",
+    "one|dative": "ಗಿಗಾಬೈಟ್‌ಗೆ",
+    "one|genitive": "ಗಿಗಾಬೈಟ್‌ನ",
+    "one|locative": "ಗಿಗಾಬೈಟ್‌ನಲ್ಲಿ",
+    "other|": "ಗಿಗಾಬೈಟ್‌ಗಳು",
+    "other|accusative": "ಗಿಗಾಬೈಟ್‌ಗಳನ್ನು",
+    "other|dative": "ಗಿಗಾಬೈಟ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಗಿಗಾಬೈಟ್‌ಗಳ",
+    "other|locative": "ಗಿಗಾಬೈಟ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "digital-kilobit": {
+   "gender": "neuter",
+   "short": [
+    "kb",
+    "ಕಿ.ಬಿ."
+   ],
+   "forms": {
+    "one|": "ಕಿಲೋಬಿಟ್‌",
+    "one|accusative": "ಕಿಲೋಬಿಟ್‌ ಅನ್ನು",
+    "one|dative": "ಕಿಲೋಬಿಟ್‌ಗೆ",
+    "one|genitive": "ಕಿಲೋಬಿಟ್‌ನ",
+    "one|locative": "ಕಿಲೋಬಿಟ್‌ನಲ್ಲಿ",
+    "other|": "ಕಿಲೋಬಿಟ್‌ಗಳು",
+    "other|accusative": "ಕಿಲೋಬಿಟ್‌ಗಳನ್ನು",
+    "other|dative": "ಕಿಲೋಬಿಟ್‌ಗಳಲ್ಲಿ",
+    "other|genitive": "ಕಿಲೋಬಿಟ್‌ಗಳ",
+    "other|locative": "ಕಿಲೋಬಿಟ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "digital-kilobyte": {
+   "gender": "neuter",
+   "short": [
+    "kB",
+    "ಕಿ.ಬೈ."
+   ],
+   "forms": {
+    "one|": "ಕಿಲೋಬೈಟ್‌",
+    "one|accusative": "ಕಿಲೋಬೈಟ್‌ ಅನ್ನು",
+    "one|dative": "ಕಿಲೋಬೈಟ್‌ಗೆ",
+    "one|genitive": "ಕಿಲೋಬೈಟ್‌ನ",
+    "one|locative": "ಕಿಲೋಬೈಟ್‌ನಲ್ಲಿ",
+    "other|": "ಕಿಲೋಬೈಟ್‌ಗಳು",
+    "other|accusative": "ಕಿಲೋಬೈಟ್‌ಗಳನ್ನು",
+    "other|dative": "ಕಿಲೋಬೈಟ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಕಿಲೋಬೈಟ್‌ಗಳ",
+    "other|locative": "ಕಿಲೋಬೈಟ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "digital-megabit": {
+   "gender": "neuter",
+   "short": [
+    "Mb",
+    "ಮೆ.ಬಿ."
+   ],
+   "forms": {
+    "one|": "ಮೆಗಾಬಿಟ್‌",
+    "one|accusative": "ಮೆಗಾಬಿಟ್‌ ಅನ್ನು",
+    "one|dative": "ಮೆಗಾಬಿಟ್‌ಗೆ",
+    "one|genitive": "ಮೆಗಾಬಿಟ್‌ನ",
+    "one|locative": "ಮೆಗಾಬಿಟ್‌ನಲ್ಲಿ",
+    "other|": "ಮೆಗಾಬಿಟ್‌ಗಳು",
+    "other|accusative": "ಮೆಗಾಬಿಟ್‌ಗಳನ್ನು",
+    "other|dative": "ಮೆಗಾಬಿಟ್‌‍ಗಳಿಗೆ",
+    "other|genitive": "ಮೆಗಾಬಿಟ್‌ಗಳ",
+    "other|locative": "ಮೆಗಾಬಿಟ್‌ಗಳ"
+   }
+  },
+  "digital-megabyte": {
+   "gender": "neuter",
+   "short": [
+    "MB",
+    "ಮೆ.ಬೈ."
+   ],
+   "forms": {
+    "one|": "ಮೆಗಾಬೈಟ್‌",
+    "one|accusative": "ಮೆಗಾಬೈಟ್‌ ಅನ್ನು",
+    "one|dative": "ಮೆಗಾಬೈಟ್‌ಗೆ",
+    "one|genitive": "ಮೆಗಾಬೈಟ್‌ನ",
+    "one|locative": "ಮೆಗಾಬೈಟ್‌ನಲ್ಲಿ",
+    "other|": "ಮೆಗಾಬೈಟ್‌ಗಳು",
+    "other|accusative": "ಮೆಗಾಬೈಟ್‌ಗಳನ್ನು",
+    "other|dative": "ಮೆಗಾಬೈಟ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಮೆಗಾಬೈಟ್‌ಗಳ",
+    "other|locative": "ಮೆಗಾಬೈಟ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "digital-petabyte": {
+   "gender": "neuter",
+   "short": [
+    "PB",
+    "ಪೆಬೈ"
+   ],
+   "forms": {
+    "one|": "ಪೆಟಾಬೈಟ್‌",
+    "one|accusative": "ಪೆಟಾಬೈಟ್‌ ಅನ್ನು",
+    "one|dative": "ಪೆಟಾಬೈಟ್‌ಗೆ",
+    "one|genitive": "ಪೆಟಾಬೈಟ್‌ನ",
+    "one|locative": "ಪೆಟಾಬೈಟ್‌ನಲ್ಲಿ",
+    "other|": "ಪೆಟಾಬೈಟ್‌ಗಳು",
+    "other|accusative": "ಪೆಟಾಬೈಟ್‌ಗಳನ್ನು",
+    "other|dative": "ಪೆಟಾಬೈಟ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಪೆಟಾಬೈಟ್‌ಗಳ",
+    "other|locative": "ಪೆಟಾಬೈಟ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "digital-terabit": {
+   "gender": "neuter",
+   "short": [
+    "Tb",
+    "ಟೆ.ಬಿ."
+   ],
+   "forms": {
+    "one|": "ಟೆರಾಬಿಟ್‌",
+    "one|accusative": "ಟೆರಾಬಿಟ್‌ ಅನ್ನು",
+    "one|dative": "ಟೆರಾಬಿಟ್‌‍ಗೆ",
+    "one|genitive": "ಟೆರಾಬಿಟ್‌‍ನ",
+    "one|locative": "ಟೆರಾಬಿಟ್‌‍ನಲ್ಲಿ",
+    "other|": "ಟೆರಾಬಿಟ್‌ಗಳು",
+    "other|accusative": "ಟೆರಾಬಿಟ್‌ಗಳನ್ನು",
+    "other|dative": "ಟೆರಾಬಿಟ್‌‍ಗಳಿಗೆ",
+    "other|genitive": "ಟೆರಾಬಿಟ್‌ಗಳ",
+    "other|locative": "ಟೆರಾಬಿಟ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "digital-terabyte": {
+   "gender": "neuter",
+   "short": [
+    "TB",
+    "ಟೆ.ಬೈ."
+   ],
+   "forms": {
+    "one|": "ಟೆರಾಬೈಟ್‌",
+    "one|accusative": "ಟೆರಾಬೈಟ್‌ ಅನ್ನು",
+    "one|dative": "ಟೆರಾಬೈಟ್‌ಗೆ",
+    "one|genitive": "ಟೆರಾಬೈಟ್‌ನ",
+    "one|locative": "ಟೆರಾಬೈಟ್‌ನಲ್ಲಿ",
+    "other|": "ಟೆರಾಬೈಟ್‌ಗಳು",
+    "other|accusative": "ಟೆರಾಬೈಟ್‌ಗಳನ್ನು",
+    "other|dative": "ಟೆರಾಬೈಟ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಟೆರಾಬೈಟ್‌ಗಳ",
+    "other|locative": "ಟೆರಾಬೈಟ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "duration-century": {
+   "gender": "neuter",
+   "short": [
+    "c",
+    "ಶ"
+   ],
+   "forms": {
+    "one|": "ಶತಮಾನ",
+    "one|accusative": "ಶತಮಾನವನ್ನು",
+    "one|dative": "ಶತಮಾನಕ್ಕೆ",
+    "one|genitive": "ಶತಮಾನದ",
+    "one|locative": "ಶತಮಾನದಲ್ಲಿ",
+    "one|vocative": "ಶತಮಾನ",
+    "other|": "ಶತಮಾನಗಳು",
+    "other|accusative": "ಶತಮಾನಗಳನ್ನು",
+    "other|dative": "ಶತಮಾನಗಳಿಗೆ",
+    "other|genitive": "ಶತಮಾನಗಳ",
+    "other|locative": "ಶತಮಾನಗಳಲ್ಲಿ",
+    "other|vocative": "ಶತಮಾನಗಳು"
+   }
+  },
+  "duration-day": {
+   "gender": "neuter",
+   "short": [
+    "ದಿನ",
+    "ದಿನಗಳು"
+   ],
+   "forms": {
+    "one|": "ದಿನ",
+    "one|accusative": "ದಿನವನ್ನು",
+    "one|dative": "ದಿನಕ್ಕೆ",
+    "one|genitive": "ದಿನದ",
+    "one|locative": "ದಿನದಲ್ಲಿ",
+    "one|vocative": "ದಿನ",
+    "other|": "ದಿನಗಳು",
+    "other|accusative": "ದಿನಗಳನ್ನು",
+    "other|dative": "ದಿನಗಳಿಗೆ",
+    "other|genitive": "ದಿನಗಳ",
+    "other|locative": "ದಿನಗಳಲ್ಲಿ",
+    "other|vocative": "ದಿನಗಳು"
+   }
+  },
+  "duration-decade": {
+   "gender": "neuter",
+   "short": [
+    "dec",
+    "ದಶ"
+   ],
+   "forms": {
+    "one|": "ದಶಕ",
+    "one|accusative": "ದಶಕವನ್ನು",
+    "one|dative": "ದಶಕಕ್ಕೆ",
+    "one|genitive": "ದಶಕದ",
+    "one|locative": "ದಶಕದಲ್ಲಿ",
+    "one|vocative": "ದಶಕ",
+    "other|": "ದಶಕಗಳು",
+    "other|accusative": "ದಶಕಗಳನ್ನು",
+    "other|dative": "ದಶಕಗಳಿಗೆ",
+    "other|genitive": "ದಶಕಗಳ",
+    "other|locative": "ದಶಕಗಳಲ್ಲಿ",
+    "other|vocative": "ದಶಕಗಳು"
+   }
+  },
+  "duration-hour": {
+   "gender": "neuter",
+   "short": [
+    "h",
+    "ಗಂ."
+   ],
+   "forms": {
+    "one|": "ಗಂಟೆ",
+    "one|accusative": "ಗಂಟೆಯನ್ನು",
+    "one|dative": "ಗಂಟೆಗೆ",
+    "one|genitive": "ಗಂಟೆಯ",
+    "one|locative": "ಗಂಟೆಯಲ್ಲಿ",
+    "one|vocative": "ಗಂಟೆ",
+    "other|": "ಗಂಟೆಗಳು",
+    "other|accusative": "ಗಂಟೆಗಳನ್ನು",
+    "other|dative": "ಗಂಟೆಗಳಿಗೆ",
+    "other|genitive": "ಗಂಟೆಗಳ",
+    "other|locative": "ಗಂಟೆಗಳಲ್ಲಿ",
+    "other|vocative": "ಗಂಟೆಗಳು"
+   }
+  },
+  "duration-microsecond": {
+   "gender": "neuter",
+   "short": [
+    "μs"
+   ],
+   "forms": {
+    "one|": "ಮೈಕ್ರೊಸೆಕೆಂಡ್",
+    "one|accusative": "ಮೈಕ್ರೊಸೆಕೆಂಡ್ ಅನ್ನು",
+    "one|dative": "ಮೈಕ್ರೊಸೆಕೆಂಡ್‌ಗೆ",
+    "one|genitive": "ಮೈಕ್ರೊಸೆಕೆಂಡ್‌ನ",
+    "one|locative": "ಮೈಕ್ರೊಸೆಕೆಂಡ್‌ನಲ್ಲಿ",
+    "other|": "ಮೈಕ್ರೊಸೆಕೆಂಡ್‌ಗಳು",
+    "other|accusative": "ಮೈಕ್ರೊಸೆಕೆಂಡ್‌ಗಳನ್ನು",
+    "other|dative": "ಮೈಕ್ರೊಸೆಕೆಂಡ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಮೈಕ್ರೊಸೆಕೆಂಡ್‌ಗಳ",
+    "other|locative": "ಮೈಕ್ರೊಸೆಕೆಂಡ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "duration-millisecond": {
+   "gender": "neuter",
+   "short": [
+    "ms",
+    "ಮಿ.ಸೆ."
+   ],
+   "forms": {
+    "one|": "ಮಿಲಿಸೆಕೆಂಡ್",
+    "one|accusative": "ಮಿಲಿಸೆಕೆಂಡ್ ಅನ್ನು",
+    "one|dative": "ಮಿಲಿಸೆಕೆಂಡ್‌ಗೆ",
+    "one|genitive": "ಮಿಲಿಸೆಕೆಂಡ್‌ನ",
+    "one|locative": "ಮಿಲಿಸೆಕೆಂಡ್‌ನಲ್ಲಿ",
+    "other|": "ಮಿಲಿಸೆಕೆಂಡ್‌ಗಳು",
+    "other|accusative": "ಮಿಲಿಸೆಕೆಂಡ್‌ಗಳನ್ನು",
+    "other|dative": "ಮಿಲಿಸೆಕೆಂಡ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಮಿಲಿಸೆಕೆಂಡ್‌ಗಳ",
+    "other|locative": "ಮಿಲಿಸೆಕೆಂಡ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "duration-minute": {
+   "gender": "neuter",
+   "short": [
+    "min",
+    "ನಿಮಿ"
+   ],
+   "forms": {
+    "one|": "ನಿಮಿಷ",
+    "one|accusative": "ನಿಮಿಷವನ್ನು",
+    "one|dative": "ನಿಮಿಷಕ್ಕೆ",
+    "one|genitive": "ನಿಮಿಷದ",
+    "one|locative": "ನಿಮಿಷದಲ್ಲಿ",
+    "one|vocative": "ನಿಮಿಷ",
+    "other|": "ನಿಮಿಷಗಳು",
+    "other|accusative": "ನಿಮಿಷಗಳನ್ನು",
+    "other|dative": "ನಿಮಿಷಗಳಿಗೆ",
+    "other|genitive": "ನಿಮಿಷಗಳ",
+    "other|locative": "ನಿಮಿಷಗಳಲ್ಲಿ",
+    "other|vocative": "ನಿಮಿಷಗಳು"
+   }
+  },
+  "duration-month": {
+   "gender": "neuter",
+   "short": [
+    "ತಿಂ.",
+    "ತಿಂ.ಗಳು"
+   ],
+   "forms": {
+    "one|": "ತಿಂಗಳು",
+    "one|accusative": "ತಿಂಗಳನ್ನು",
+    "one|dative": "ತಿಂಗಳಿಗೆ",
+    "one|genitive": "ತಿಂಗಳ",
+    "one|locative": "ತಿಂಗಳಲ್ಲಿ",
+    "one|vocative": "ತಿಂಗಳು",
+    "other|": "ತಿಂಗಳು",
+    "other|accusative": "ತಿಂಗಳುಗಳನ್ನು",
+    "other|dative": "ತಿಂಗಳುಗಳಿಗೆ",
+    "other|genitive": "ತಿಂಗಳುಗಳ",
+    "other|locative": "ತಿಂಗಳುಗಳಲ್ಲಿ",
+    "other|vocative": "ತಿಂಗಳುಗಳು"
+   }
+  },
+  "duration-nanosecond": {
+   "gender": "neuter",
+   "short": [
+    "ns",
+    "ನ್ಯಾ.ಸೆ"
+   ],
+   "forms": {
+    "one|": "ನ್ಯಾನೊಸೆಕೆಂಡ್",
+    "one|accusative": "ನ್ಯಾನೊಸೆಕೆಂಡ್ ಅನ್ನು",
+    "one|dative": "ನ್ಯಾನೊಸೆಕೆಂಡ್‌ಗೆ",
+    "one|genitive": "ನ್ಯಾನೊಸೆಕೆಂಡ್‌ನ",
+    "one|locative": "ನ್ಯಾನೊಸೆಕೆಂಡ್‌ನಲ್ಲಿ",
+    "other|": "ನ್ಯಾನೊಸೆಕೆಂಡುಗಳು",
+    "other|accusative": "ನ್ಯಾನೊಸೆಕೆಂಡುಗಳನ್ನು",
+    "other|dative": "ನ್ಯಾನೊಸೆಕೆಂಡುಗಳಿಗೆ",
+    "other|genitive": "ನ್ಯಾನೊಸೆಕೆಂಡುಗಳ",
+    "other|locative": "ನ್ಯಾನೊಸೆಕೆಂಡುಗಳಲ್ಲಿ"
+   }
+  },
+  "duration-night": {
+   "gender": "neuter",
+   "short": [
+    "ರಾತ್ರಿಯು",
+    "ರಾತ್ರಿಗಳು"
+   ],
+   "forms": {
+    "one|": "ರಾತ್ರಿ",
+    "one|accusative": "ರಾತ್ರಿಯನ್ನು",
+    "one|dative": "ರಾತ್ರಿಗೆ",
+    "one|genitive": "ರಾತ್ರಿಯ",
+    "one|locative": "ರಾತ್ರಿಯಲ್ಲಿ",
+    "other|": "ರಾತ್ರಿಗಳು",
+    "other|accusative": "ರಾತ್ರಿಗಳನ್ನು",
+    "other|dative": "ರಾತ್ರಿಗಳಿಗೆ",
+    "other|genitive": "ರಾತ್ರಿಗಳ",
+    "other|locative": "ರಾತ್ರಿಗಳಲ್ಲಿ"
+   }
+  },
+  "duration-quarter": {
+   "gender": "neuter",
+   "short": [
+    "ತ್ರೈ",
+    "ತ್ರೈ.ಗಳು"
+   ],
+   "forms": {
+    "one|": "ತ್ರೈಮಾಸಿಕ",
+    "one|accusative": "ತ್ರೈಮಾಸಿಕವನ್ನು",
+    "one|dative": "ತ್ರೈಮಾಸಿಕಕ್ಕೆ",
+    "one|genitive": "ತ್ರೈಮಾಸಿಕದ",
+    "one|locative": "ತ್ರೈಮಾಸಿಕದಲ್ಲಿ",
+    "other|": "ತ್ರೈಮಾಸಿಕಗಳು",
+    "other|accusative": "ತ್ರೈಮಾಸಿಕಗಳನ್ನು",
+    "other|dative": "ತ್ರೈಮಾಸಿಕಗಳಿಗೆ",
+    "other|genitive": "ತ್ರೈಮಾಸಿಕಗಳ",
+    "other|locative": "ತ್ರೈಮಾಸಿಕಗಳಲ್ಲಿ"
+   }
+  },
+  "duration-second": {
+   "gender": "neuter",
+   "short": [
+    "s",
+    "ಸೆಕೆಂ"
+   ],
+   "forms": {
+    "one|": "ಸೆಕೆಂಡ್",
+    "one|accusative": "ಸೆಕೆಂಡ್ ಅನ್ನು",
+    "one|dative": "ಸೆಕೆಂಡಿಗೆ",
+    "one|genitive": "ಸೆಕೆಂಡ್‌ನ",
+    "one|locative": "ಸೆಕೆಂಡ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಸೆಕೆಂಡ್",
+    "other|": "ಸೆಕೆಂಡುಗಳು",
+    "other|accusative": "ಸೆಕೆಂಡುಗಳನ್ನು",
+    "other|dative": "ಸೆಕೆಂಡುಗಳಿಗೆ",
+    "other|genitive": "ಸೆಕೆಂಡುಗಳ",
+    "other|locative": "ಸೆಕೆಂಡುಗಳಲ್ಲಿ",
+    "other|vocative": "ಸೆಕೆಂಡುಗಳು"
+   }
+  },
+  "duration-week": {
+   "gender": "neuter",
+   "short": [
+    "ವಾರ",
+    "ವಾರಗಳು"
+   ],
+   "forms": {
+    "one|": "ವಾರ",
+    "one|accusative": "ವಾರವನ್ನು",
+    "one|dative": "ವಾರಕ್ಕೆ",
+    "one|genitive": "ವಾರದ",
+    "one|locative": "ವಾರದಲ್ಲಿ",
+    "one|vocative": "ವಾರ",
+    "other|": "ವಾರಗಳು",
+    "other|accusative": "ವಾರಗಳನ್ನು",
+    "other|dative": "ವಾರಗಳಿಗೆ",
+    "other|genitive": "ವಾರಗಳ",
+    "other|locative": "ವಾರಗಳಲ್ಲಿ",
+    "other|vocative": "ವಾರಗಳು"
+   }
+  },
+  "duration-year": {
+   "gender": "neuter",
+   "short": [
+    "ವರ್ಷ",
+    "ವರ್ಷಗಳು"
+   ],
+   "forms": {
+    "one|": "ವರ್ಷ",
+    "one|accusative": "ವರ್ಷವನ್ನು",
+    "one|dative": "ವರ್ಷಕ್ಕೆ",
+    "one|genitive": "ವರ್ಷದ",
+    "one|locative": "ವರ್ಷದಲ್ಲಿ",
+    "one|vocative": "ವರ್ಷ",
+    "other|": "ವರ್ಷಗಳು",
+    "other|accusative": "ವರ್ಷಗಳನ್ನು",
+    "other|dative": "ವರ್ಷಗಳಿಗೆ",
+    "other|genitive": "ವರ್ಷಗಳ",
+    "other|locative": "ವರ್ಷಗಳಲ್ಲಿ",
+    "other|vocative": "ವರ್ಷಗಳು"
+   }
+  },
+  "electric-ampere": {
+   "gender": "neuter",
+   "short": [
+    "A",
+    "ಆಂ."
+   ],
+   "forms": {
+    "one|": "ಆ್ಯಂಪಿಯರ್",
+    "one|accusative": "ಆ್ಯಂಪಿಯರ್ ಅನ್ನು",
+    "one|dative": "ಆ್ಯಂಪಿಯರ್‌ಗೆ",
+    "one|genitive": "ಆ್ಯಂಪಿಯರ್‌ನ",
+    "one|locative": "ಆ್ಯಂಪಿಯರ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಆ್ಯಂಪಿಯರ್‌",
+    "other|": "ಆ್ಯಂಪಿಯರ್‌ಗಳು",
+    "other|accusative": "ಆ್ಯಂಪಿಯರ್‌ಗಳನ್ನು",
+    "other|dative": "ಆ್ಯಂಪಿಯರ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಆ್ಯಂಪಿಯರ್‌ಗಳ",
+    "other|locative": "ಆ್ಯಂಪಿಯರ್‌ಗಳಲ್ಲಿ",
+    "other|vocative": "ಆ್ಯಂಪಿಯರ್‌ಗಳು"
+   }
+  },
+  "electric-coulomb": {
+   "gender": "",
+   "short": [
+    "C"
+   ],
+   "forms": {
+    "one|": "ಕೂಲಂಬ್",
+    "other|": "ಕೂಲಂಬ್ಸ್"
+   }
+  },
+  "electric-farad": {
+   "gender": "",
+   "short": [
+    "F"
+   ],
+   "forms": {
+    "one|": "ಫ್ಯಾರಡ್",
+    "other|": "ಫ್ಯಾರಡ್ಸ್"
+   }
+  },
+  "electric-henry": {
+   "gender": "",
+   "short": [
+    "H"
+   ],
+   "forms": {
+    "one|": "ಹೆನ್ರಿ",
+    "other|": "ಹೆನ್ರಿಸ್"
+   }
+  },
+  "electric-milliampere": {
+   "gender": "neuter",
+   "short": [
+    "mA",
+    "ಮಿ.ಆಂ."
+   ],
+   "forms": {
+    "one|": "ಮಿಲಿಆ್ಯಂಪಿಯರ್",
+    "one|accusative": "ಮಿಲಿಆ್ಯಂಪಿಯರ್ ಅನ್ನು",
+    "one|dative": "ಮಿಲಿಆ್ಯಂಪಿಯರ್‌ಗೆ",
+    "one|genitive": "ಮಿಲಿಆ್ಯಂಪಿಯರ್‌ನ",
+    "one|locative": "ಮಿಲಿಆ್ಯಂಪಿಯರ್‌ನಲ್ಲಿ",
+    "other|": "ಮಿಲಿಆ್ಯಂಪಿಯರ್‌ಗಳು",
+    "other|accusative": "ಮಿಲಿಆ್ಯಂಪಿಯರ್‌ಗಳನ್ನು",
+    "other|dative": "ಮಿಲಿಆ್ಯಂಪಿಯರ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಮಿಲಿಆ್ಯಂಪಿಯರ್‌ಗಳ",
+    "other|locative": "ಮಿಲಿಆ್ಯಂಪಿಯರ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "electric-ohm": {
+   "gender": "neuter",
+   "short": [
+    "Ω"
+   ],
+   "forms": {
+    "one|": "ಓಂ",
+    "one|accusative": "ಓಂ ಅನ್ನು",
+    "one|dative": "ಓಂ ಗೆ",
+    "one|genitive": "ಓಂ ನ",
+    "one|locative": "ಓಂ ನಲ್ಲಿ",
+    "one|vocative": "ಓಂ",
+    "other|": "ಓಂಗಳು",
+    "other|accusative": "ಓಂಗಳನ್ನು",
+    "other|dative": "ಓಂಗಳಿಗೆ",
+    "other|genitive": "ಓಂಗಳ",
+    "other|locative": "ಓಂಗಳಲ್ಲಿ",
+    "other|vocative": "ಓಂಗಳು"
+   }
+  },
+  "electric-siemens": {
+   "gender": "",
+   "short": [
+    "S"
+   ],
+   "forms": {
+    "one|": "ಸೀಮೆನ್ಸ್",
+    "other|": "ಸೀಮೆನ್ಸ್"
+   }
+  },
+  "electric-volt": {
+   "gender": "neuter",
+   "short": [
+    "ವೋ",
+    "ವೋ."
+   ],
+   "forms": {
+    "one|": "ವೋಲ್ಟ್‌",
+    "one|accusative": "ವೋಲ್ಟ್‌ ಅನ್ನು",
+    "one|dative": "ವೋಲ್ಟ್‌ಗೆ",
+    "one|genitive": "ವೋಲ್ಟ್‌ನ",
+    "one|locative": "ವೋಲ್ಟ್‌ನಲ್ಲಿ",
+    "one|vocative": "ವೋಲ್ಟ್‌",
+    "other|": "ವೋಲ್ಟ್‌ಗಳು",
+    "other|accusative": "ವೋಲ್ಟ್‌ಗಳನ್ನು",
+    "other|dative": "ವೋಲ್ಟ್‌ಗಳಿಗೆ",
+    "other|genitive": "ವೋಲ್ಟ್‌ಗಳ",
+    "other|locative": "ವೋಲ್ಟ್‌ಗಳಲ್ಲಿ",
+    "other|vocative": "ವೋಲ್ಟ್‌ಗಳು"
+   }
+  },
+  "energy-becquerel": {
+   "gender": "",
+   "short": [
+    "Bq"
+   ],
+   "forms": {
+    "one|": "ಬೆಕೆರೆಲ್",
+    "other|": "ಬೆಕೆರೆಲ್ಸ್"
+   }
+  },
+  "energy-british-thermal-unit": {
+   "gender": "",
+   "short": [
+    "Btu",
+    "ಬ್ರಿಉಘ"
+   ],
+   "forms": {
+    "one|": "ಬ್ರಿಟಿಷ್ ಉಷ್ಣ ಘಟಕ",
+    "other|": "ಬ್ರಿಟಿಷ್ ಉಷ್ಣ ಘಟಕಗಳು"
+   }
+  },
+  "energy-calorie": {
+   "gender": "neuter",
+   "short": [
+    "cal",
+    "ಕ್ಯಾಲೊ"
+   ],
+   "forms": {
+    "one|": "ಕ್ಯಾಲೋರಿ",
+    "one|accusative": "ಕ್ಯಾಲೋರಿಯನ್ನು",
+    "one|dative": "ಕ್ಯಾಲೋರಿಗೆ",
+    "one|genitive": "ಕ್ಯಾಲೋರಿಯ",
+    "one|locative": "ಕ್ಯಾಲೋರಿಯಲ್ಲಿ",
+    "one|vocative": "ಕ್ಯಾಲೋರಿ",
+    "other|": "ಕ್ಯಾಲೋರಿಗಳು",
+    "other|accusative": "ಕ್ಯಾಲೋರಿಗಳನ್ನು",
+    "other|dative": "ಕ್ಯಾಲೋರಿಗಳಿಗೆ",
+    "other|genitive": "ಕ್ಯಾಲೋರಿಗಳ",
+    "other|locative": "ಕ್ಯಾಲೋರಿಗಳಲ್ಲಿ",
+    "other|vocative": "ಕ್ಯಾಲೋರಿಗಳು"
+   }
+  },
+  "energy-calorie-it": {
+   "gender": "",
+   "short": [
+    "cal-IT"
+   ],
+   "forms": {
+    "one|": "ಕ್ಯಾಲೋರಿ [IT]",
+    "other|": "ಕ್ಯಾಲೋರಿಗಳು [IT]"
+   }
+  },
+  "energy-electronvolt": {
+   "gender": "",
+   "short": [
+    "eV",
+    "ಎವೋ"
+   ],
+   "forms": {
+    "one|": "ಎಲೆಕ್ಟ್ರಾನ್‌ವೋಲ್ಟ್‌",
+    "other|": "ಎಲೆಕ್ಟ್ರಾನ್‌ವೋಲ್ಟ್‌ಗಳು"
+   }
+  },
+  "energy-foodcalorie": {
+   "gender": "",
+   "short": [
+    "ಕ್ಯಾಲೊ"
+   ],
+   "forms": {
+    "one|": "ಕ್ಯಾಲೊರಿ",
+    "other|": "ಕ್ಯಾಲೊರಿಗಳು"
+   }
+  },
+  "energy-gray": {
+   "gender": "",
+   "short": [
+    "Gy"
+   ],
+   "forms": {
+    "one|": "ಗ್ರೇ",
+    "other|": "ಗ್ರೇಸ್"
+   }
+  },
+  "energy-joule": {
+   "gender": "neuter",
+   "short": [
+    "J",
+    "ಜೌ"
+   ],
+   "forms": {
+    "one|": "ಜೌಲ್‌",
+    "one|accusative": "ಜೌಲ್‌ ಅನ್ನು",
+    "one|dative": "ಜೌಲ್‌ಗೆ",
+    "one|genitive": "ಜೌಲ್‌ನ",
+    "one|locative": "ಜೌಲ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಜೌಲ್‌",
+    "other|": "ಜೌಲ್‌ಗಳು",
+    "other|accusative": "ಜೌಲ್‌ಗಳನ್ನು",
+    "other|dative": "ಜೌಲ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಜೌಲ್‌ಗಳ",
+    "other|locative": "ಜೌಲ್‌ಗಳಲ್ಲಿ",
+    "other|vocative": "ಜೌಲ್‌ಗಳು"
+   }
+  },
+  "energy-kilocalorie": {
+   "gender": "neuter",
+   "short": [
+    "kcal",
+    "ಕಿ.ಕ್ಯಾ"
+   ],
+   "forms": {
+    "one|": "ಕಿಲೋಕ್ಯಾಲೋರಿ",
+    "one|accusative": "ಕಿಲೋಕ್ಯಾಲೋರಿ",
+    "one|dative": "ಕಿಲೋಕ್ಯಾಲೋರಿ",
+    "one|genitive": "ಕಿಲೋಕ್ಯಾಲೋರಿ",
+    "one|locative": "ಕಿಲೋಕ್ಯಾಲೋರಿ",
+    "other|": "ಕಿಲೋಕ್ಯಾಲೋರಿಗಳು",
+    "other|accusative": "ಕಿಲೋಕ್ಯಾಲೋರಿಗಳು",
+    "other|dative": "ಕಿಲೋಕ್ಯಾಲೋರಿಗಳು",
+    "other|genitive": "ಕಿಲೋಕ್ಯಾಲೋರಿಗಳು",
+    "other|locative": "ಕಿಲೋಕ್ಯಾಲೋರಿಗಳು"
+   }
+  },
+  "energy-kilojoule": {
+   "gender": "neuter",
+   "short": [
+    "kJ",
+    "ಕಿ.ಜೌ"
+   ],
+   "forms": {
+    "one|": "ಕಿಲೋಜೌಲ್‌",
+    "one|accusative": "ಕಿಲೋಜೌಲ್‌ ಅನ್ನು",
+    "one|dative": "ಕಿಲೋಜೌಲ್‌ಗೆ",
+    "one|genitive": "ಕಿಲೋಜೌಲ್‌ನ",
+    "one|locative": "ಕಿಲೋಜೌಲ್‌ನಲ್ಲಿ",
+    "other|": "ಕಿಲೋಜೌಲ್‌ಗಳು",
+    "other|accusative": "ಕಿಲೋಜೌಲ್‌ಗಳನ್ನು",
+    "other|dative": "ಕಿಲೋಜೌಲ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಕಿಲೋಜೌಲ್‌ಗಳ",
+    "other|locative": "ಕಿಲೋಜೌಲ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "energy-kilowatt-hour": {
+   "gender": "neuter",
+   "short": [
+    "kWh",
+    "ಕಿವ್ಯಾಗಂ"
+   ],
+   "forms": {
+    "one|": "ಕಿಲೋವ್ಯಾಟ್‌-ಗಂಟೆ",
+    "one|accusative": "ಕಿಲೋವ್ಯಾಟ್‌-ಗಂಟೆಯನ್ನು",
+    "one|dative": "ಕಿಲೋವ್ಯಾಟ್‌-ಗಂಟೆಗೆ",
+    "one|genitive": "ಕಿಲೋವ್ಯಾಟ್‌-ಗಂಟೆಯ",
+    "one|locative": "ಕಿಲೋವ್ಯಾಟ್‌-ಗಂಟೆಯಲ್ಲಿ",
+    "other|": "ಕಿಲೋವ್ಯಾಟ್‌-ಗಂಟೆಗಳು",
+    "other|accusative": "ಕಿಲೋವ್ಯಾಟ್‌-ಗಂಟೆಗಳನ್ನು",
+    "other|dative": "ಕಿಲೋವ್ಯಾಟ್‌-ಗಂಟೆಗಳಿಗೆ",
+    "other|genitive": "ಕಿಲೋವ್ಯಾಟ್‌-ಗಂಟೆಗಳ",
+    "other|locative": "ಕಿಲೋವ್ಯಾಟ್‌-ಗಂಟೆಗಳಲ್ಲಿ"
+   }
+  },
+  "energy-sievert": {
+   "gender": "",
+   "short": [
+    "Sv"
+   ],
+   "forms": {
+    "one|": "ಸೀವೆರ್ಟ್",
+    "other|": "ಸೀವೆರ್ಟ್ಸ್"
+   }
+  },
+  "energy-therm-us": {
+   "gender": "",
+   "short": [
+    "US therm",
+    "ಯುಎಸ್ ಥರ್ಮ್ಸ್"
+   ],
+   "forms": {
+    "other|": "ಯುಎಸ್ ಥರ್ಮ್ಸ್"
+   }
+  },
+  "force-kilogram-force": {
+   "gender": "",
+   "short": [
+    "kgf"
+   ],
+   "forms": {
+    "one|": "ಕಿಲೋಗ್ರಾಂ-ಫೋರ್ಸ್",
+    "other|": "ಕಿಲೋಗ್ರಾಂ-ಫೋರ್ಸ್"
+   }
+  },
+  "force-kilowatt-hour-per-100-kilometer": {
+   "gender": "neuter",
+   "short": [
+    "kWh/100km",
+    "ಕಿವ್ಯಾಗಂ/100ಕಿಮೀ"
+   ],
+   "forms": {
+    "one|": "ಕಿಲೋವ್ಯಾಟ್-ಗಂಟೆ ಪ್ರತಿ 100 ಕಿಲೋಮೀಟರ್‌ಗಳಿಗೆ",
+    "one|accusative": "ಕಿಲೋವ್ಯಾಟ್-ಗಂಟೆ ಪ್ರತಿ 100 ಕಿಲೋಮೀಟರ್‌ಗಳಿಗೆ",
+    "one|dative": "ಕಿಲೋವ್ಯಾಟ್-ಗಂಟೆ ಪ್ರತಿ 100 ಕಿಲೋಮೀಟರ್‌ಗಳಿಗೆ",
+    "one|genitive": "ಕಿಲೋವ್ಯಾಟ್-ಗಂಟೆ ಪ್ರತಿ 100 ಕಿಲೋಮೀಟರ್‌ಗಳಿಗೆ",
+    "one|locative": "ಕಿಲೋವ್ಯಾಟ್-ಗಂಟೆ ಪ್ರತಿ 100 ಕಿಲೋಮೀಟರ್‌ಗಳಲ್ಲಿ",
+    "other|": "ಕಿಲೋವ್ಯಾಟ್-ಗಂಟೆಗಳು ಪ್ರತಿ 100 ಕಿಲೋಮೀಟರ್‌ಗಳಿಗೆ",
+    "other|accusative": "ಕಿಲೋವ್ಯಾಟ್-ಗಂಟೆಗಳು ಪ್ರತಿ 100 ಕಿಲೋಮೀಟರ್‌ಗಳನ್ನು",
+    "other|dative": "ಕಿಲೋವ್ಯಾಟ್-ಗಂಟೆಗಳು ಪ್ರತಿ 100 ಕಿಲೋಮೀಟರ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಕಿಲೋವ್ಯಾಟ್-ಗಂಟೆಗಳು ಪ್ರತಿ 100 ಕಿಲೋಮೀಟರ್‌ಗಳ",
+    "other|locative": "ಕಿಲೋವ್ಯಾಟ್-ಗಂಟೆಗಳು ಪ್ರತಿ 100 ಕಿಲೋಮೀಟರ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "force-newton": {
+   "gender": "neuter",
+   "short": [
+    "N",
+    "ನ್ಯೂ"
+   ],
+   "forms": {
+    "one|": "ನ್ಯೂಟನ್",
+    "one|accusative": "ನ್ಯೂಟನ್‌ ಅನ್ನು",
+    "one|dative": "ನ್ಯೂಟನ್‌ಗೆ",
+    "one|genitive": "ನ್ಯೂಟನ್‌ನ",
+    "one|locative": "ನ್ಯೂಟನ್‌ನಲ್ಲಿ",
+    "one|vocative": "ನ್ಯೂಟನ್",
+    "other|": "ನ್ಯೂಟನ್‌ಗಳು",
+    "other|accusative": "ನ್ಯೂಟನ್‌ಗಳನ್ನು",
+    "other|dative": "ನ್ಯೂಟನ್‌ಗಳಿಗೆ",
+    "other|genitive": "ನ್ಯೂಟನ್‌ಗಳ",
+    "other|locative": "ನ್ಯೂಟನ್‌ಗಳಲ್ಲಿ",
+    "other|vocative": "ನ್ಯೂಟನ್‌ಗಳು"
+   }
+  },
+  "force-pound-force": {
+   "gender": "",
+   "short": [
+    "lbf",
+    "ಎಲ್‌ಬಿಎಫ್"
+   ],
+   "forms": {
+    "one|": "ಪೌಂಡ್ ಆಫ್ ಫೋರ್ಸ್",
+    "other|": "ಪೌಂಡ್ಸ್ ಆಫ್ ಫೋರ್ಸ್"
+   }
+  },
+  "frequency-gigahertz": {
+   "gender": "neuter",
+   "short": [
+    "GHz"
+   ],
+   "forms": {
+    "one|": "ಗಿಗಾಹರ್ಟ್ಸ್‌",
+    "one|accusative": "ಗಿಗಾಹರ್ಟ್ಸ್‌ ಅನ್ನು",
+    "one|dative": "ಗಿಗಾಹರ್ಟ್ಸ್‌ಗೆ",
+    "one|genitive": "ಗಿಗಾಹರ್ಟ್ಸ್‌ನ",
+    "one|locative": "ಗಿಗಾಹರ್ಟ್ಸ್‌ನಲ್ಲಿ",
+    "other|": "ಗಿಗಾಹರ್ಟ್ಸ್‌",
+    "other|accusative": "ಗಿಗಾಹರ್ಟ್ಸ್‌ಗಳನ್ನು",
+    "other|dative": "ಗಿಗಾಹರ್ಟ್ಸ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಗಿಗಾಹರ್ಟ್ಸ್‌ಗಳ",
+    "other|locative": "ಗಿಗಾಹರ್ಟ್ಸ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "frequency-hertz": {
+   "gender": "neuter",
+   "short": [
+    "Hz",
+    "ಹರ್ಟ್ಸ್‌"
+   ],
+   "forms": {
+    "one|accusative": "ಹರ್ಟ್ಜ್ ಅನ್ನು",
+    "one|dative": "ಹರ್ಟ್ಜ್‌ಗೆ",
+    "one|genitive": "ಹರ್ಟ್ಜ್‌ನ",
+    "one|locative": "ಹರ್ಟ್ಜ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಹರ್ಟ್ಜ್",
+    "other|": "ಹರ್ಟ್ಸ್‌",
+    "other|accusative": "ಹರ್ಟ್ಜ್‌ಗಳನ್ನು",
+    "other|dative": "ಹರ್ಟ್ಜ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಹರ್ಟ್ಜ್‌ಗಳ",
+    "other|locative": "ಹರ್ಟ್ಜ್‌ಗಳಲ್ಲಿ",
+    "other|vocative": "ಹರ್ಟ್ಜ್"
+   }
+  },
+  "frequency-kilohertz": {
+   "gender": "neuter",
+   "short": [
+    "kHz",
+    "ಕಿ.ಹ"
+   ],
+   "forms": {
+    "one|": "ಕಿಲೋಹರ್ಟ್ಸ್‌",
+    "one|accusative": "ಕಿಲೋಹರ್ಟ್ಸ್‌ ಅನ್ನು",
+    "one|dative": "ಕಿಲೋಹರ್ಟ್ಸ್‌ಗೆ",
+    "one|genitive": "ಕಿಲೋಹರ್ಟ್ಸ್‌ನ",
+    "one|locative": "ಕಿಲೋಹರ್ಟ್ಸ್‌ನಲ್ಲಿ",
+    "other|": "ಕಿಲೋಹರ್ಟ್ಸ್‌",
+    "other|accusative": "ಕಿಲೋಹರ್ಟ್ಸ್‌ಗಳನ್ನು",
+    "other|dative": "ಕಿಲೋಹರ್ಟ್ಸ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಕಿಲೋಹರ್ಟ್ಸ್‌ಗಳ",
+    "other|locative": "ಕಿಲೋಹರ್ಟ್ಸ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "frequency-megahertz": {
+   "gender": "neuter",
+   "short": [
+    "MHz",
+    "ಮೆ.ಹ"
+   ],
+   "forms": {
+    "one|": "ಮೆಗಾಹರ್ಟ್ಸ್",
+    "one|accusative": "ಮೆಗಾಹರ್ಟ್ಸ್ ಅನ್ನು",
+    "one|dative": "ಮೆಗಾಹರ್ಟ್ಸ್‌ಗೆ",
+    "one|genitive": "ಮೆಗಾಹರ್ಟ್ಸ್‌ನ",
+    "one|locative": "ಮೆಗಾಹರ್ಟ್ಸ್‌ನಲ್ಲಿ",
+    "other|": "ಮೆಗಾಹರ್ಟ್ಸ್",
+    "other|accusative": "ಮೆಗಾಹರ್ಟ್ಸ್‌ಗಳನ್ನು",
+    "other|dative": "ಮೆಗಾಹರ್ಟ್ಸ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಮೆಗಾಹರ್ಟ್ಸ್‌ಗಳ",
+    "other|locative": "ಮೆಗಾಹರ್ಟ್ಸ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "graphics-dot": {
+   "gender": "",
+   "short": [
+    "ಡಾಟ್",
+    "ಡಾಟ್‌ಗಳು"
+   ],
+   "forms": {
+    "one|": "ಡಾಟ್‌",
+    "other|": "ಡಾಟ್‌ಗಳು"
+   }
+  },
+  "graphics-dot-per-centimeter": {
+   "gender": "",
+   "short": [
+    "ಡಿಪಿಸಿಎಂ"
+   ],
+   "forms": {
+    "one|": "ಡಾಟ್ ಪರ್ ಸೆಂಟಿಮೀಟರ್",
+    "other|": "ಡಾಟ್ಸ್ ಪರ್ ಸೆಂಟಿಮೀಟರ್"
+   }
+  },
+  "graphics-dot-per-inch": {
+   "gender": "",
+   "short": [
+    "ಡಿಪಿಐ"
+   ],
+   "forms": {
+    "one|": "ಡಾಟ್ ಪರ್ ಇಂಚ್",
+    "other|": "ಡಾಟ್ಸ್ ಪರ್ ಇಂಚ್"
+   }
+  },
+  "graphics-em": {
+   "gender": "neuter",
+   "short": [
+    "em"
+   ],
+   "forms": {
+    "one|accusative": "em ಅನ್ನು",
+    "one|dative": "em ಗೆ",
+    "one|genitive": "em ದ",
+    "one|locative": "em ನಲ್ಲಿ",
+    "other|": "ems ಗಳು",
+    "other|accusative": "em ಗಳನ್ನು",
+    "other|dative": "em ಗಳಿಗೆ",
+    "other|genitive": "em ಗಳ",
+    "other|locative": "em ಗಳಲ್ಲಿ",
+    "other|vocative": "ems ಗಳು"
+   }
+  },
+  "graphics-megapixel": {
+   "gender": "neuter",
+   "short": [
+    "MP"
+   ],
+   "forms": {
+    "one|": "ಮೆಗಾಪಿಕ್ಸೆಲ್",
+    "one|accusative": "ಮೆಗಾಪಿಕ್ಸೆಲ್ ಅನ್ನು",
+    "one|dative": "ಮೆಗಾಪಿಕ್ಸೆಲ್‌ಗೆ",
+    "one|genitive": "ಮೆಗಾಪಿಕ್ಸೆಲ್‌ನ",
+    "one|locative": "ಮೆಗಾಪಿಕ್ಸೆಲ್‌ನಲ್ಲಿ",
+    "other|": "ಮೆಗಾಪಿಕ್ಸೆಲ್‌ಗಳು",
+    "other|accusative": "ಮೆಗಾಪಿಕ್ಸೆಲ್‌ಗಳನ್ನು",
+    "other|dative": "ಮೆಗಾಪಿಕ್ಸೆಲ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಮೆಗಾಪಿಕ್ಸೆಲ್‌ಗಳ",
+    "other|locative": "ಮೆಗಾಪಿಕ್ಸೆಲ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "graphics-pixel": {
+   "gender": "neuter",
+   "short": [
+    "px"
+   ],
+   "forms": {
+    "one|": "ಪಿಕ್ಸೆಲ್",
+    "one|accusative": "ಪಿಕ್ಸೆಲ್ ಅನ್ನು",
+    "one|dative": "ಪಿಕ್ಸೆಲ್‌ಗೆ",
+    "one|genitive": "ಪಿಕ್ಸೆಲ್‌ನ",
+    "one|locative": "ಪಿಕ್ಸೆಲ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಪಿಕ್ಸೆಲ್",
+    "other|": "ಪಿಕ್ಸೆಲ್‌ಗಳು",
+    "other|accusative": "ಪಿಕ್ಸೆಲ್‌ಗಳನ್ನು",
+    "other|dative": "ಪಿಕ್ಸೆಲ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಪಿಕ್ಸೆಲ್‌ಗಳ",
+    "other|locative": "ಪಿಕ್ಸೆಲ್‌ಗಳಲ್ಲಿ",
+    "other|vocative": "ಪಿಕ್ಸೆಲ್‌ಗಳು"
+   }
+  },
+  "graphics-pixel-per-centimeter": {
+   "gender": "neuter",
+   "short": [
+    "ppcm"
+   ],
+   "forms": {
+    "one|": "ಪಿಕ್ಸೆಲ್ ಪರ್ ಸೆಂಟಿಮೀಟರ್",
+    "one|accusative": "ಪಿಕ್ಸೆಲ್ ಪರ್ ಸೆಂಟಿಮೀಟರ್ ಅನ್ನು",
+    "one|dative": "ಪಿಕ್ಸೆಲ್ ಪರ್ ಸೆಂಟಿಮೀಟರ್‌ಗೆ",
+    "one|genitive": "ಪಿಕ್ಸೆಲ್ ಪರ್ ಸೆಂಟಿಮೀಟರ್‌ನ",
+    "one|locative": "ಪಿಕ್ಸೆಲ್ ಪರ್ ಸೆಂಟಿಮೀಟರ್‌ನಲ್ಲಿ",
+    "other|": "ಪಿಕ್ಸೆಲ್ಸ್ ಪರ್ ಸೆಂಟಿಮೀಟರ್",
+    "other|accusative": "ಪಿಕ್ಸೆಲ್ಸ್ ಪರ್ ಸೆಂಟಿಮೀಟರ್ ಅನ್ನು",
+    "other|dative": "ಪಿಕ್ಸೆಲ್ಸ್ ಪರ್ ಸೆಂಟಿಮೀಟರ್‌ಗೆ",
+    "other|genitive": "ಪಿಕ್ಸೆಲ್ಸ್ ಪರ್ ಸೆಂಟಿಮೀಟರ್‌ನ",
+    "other|locative": "ಪಿಕ್ಸೆಲ್ಸ್ ಪರ್ ಸೆಂಟಿಮೀಟರ್‌ನಲ್ಲಿ"
+   }
+  },
+  "graphics-pixel-per-inch": {
+   "gender": "",
+   "short": [
+    "ppi"
+   ],
+   "forms": {
+    "one|": "ಪಿಕ್ಸೆಲ್ ಪರ್ ಇಂಚ್",
+    "other|": "ಪಿಕ್ಸೆಲ್ಸ್ ಪರ್ ಇಂಚ್"
+   }
+  },
+  "length-astronomical-unit": {
+   "gender": "",
+   "short": [
+    "au",
+    "ಅ.ಯೂ"
+   ],
+   "forms": {
+    "one|": "ಅಸ್ಟ್ರಾನಾಮಿಕಲ್ ಯೂನಿಟ್",
+    "other|": "ಅಸ್ಟ್ರಾನಾಮಿಕಲ್ ಯೂನಿಟ್‌ಗಳು"
+   }
+  },
+  "length-centimeter": {
+   "gender": "neuter",
+   "short": [
+    "cm",
+    "ಸೆಮೀ"
+   ],
+   "forms": {
+    "one|": "ಸೆಂಟಿಮೀಟರ್",
+    "one|accusative": "ಸೆಂಟಿಮೀಟರ್ ಅನ್ನು",
+    "one|dative": "ಸೆಂಟಿಮೀಟರ್‌ಗೆ",
+    "one|genitive": "ಸೆಂಟಿಮೀಟರ್‌ನ",
+    "one|locative": "ಸೆಂಟಿಮೀಟರ್‌ನಲ್ಲಿ",
+    "other|": "ಸೆಂಟಿಮೀಟರ್‌ಗಳು",
+    "other|accusative": "ಸೆಂಟಿಮೀಟರ್‌ಗಳನ್ನು",
+    "other|dative": "ಸೆಂಟಿಮೀಟರ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಸೆಂಟಿಮೀಟರ್‌ಗಳ",
+    "other|locative": "ಸೆಂಟಿಮೀಟರ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "length-decimeter": {
+   "gender": "neuter",
+   "short": [
+    "dm",
+    "ಡೆಮೀ"
+   ],
+   "forms": {
+    "one|": "ಡೆಸಿಮೀಟರ್",
+    "one|accusative": "ಡೆಸಿಮೀಟರ್‌ ಅನ್ನು",
+    "one|dative": "ಡೆಸಿಮೀಟರ್‌ಗೆ",
+    "one|genitive": "ಡೆಸಿಮೀಟರ್‌ನ",
+    "one|locative": "ಡೆಸಿಮೀಟರ್‌ನಲ್ಲಿ",
+    "other|": "ಡೆಸಿಮೀಟರ್‌ಗಳು",
+    "other|accusative": "ಡೆಸಿಮೀಟರ್‌ಗಳನ್ನು",
+    "other|dative": "ಡೆಸಿಮೀಟರ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಡೆಸಿಮೀಟರ್‌ಗಳ",
+    "other|locative": "ಡೆಸಿಮೀಟರ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "length-earth-radius": {
+   "gender": "",
+   "short": [
+    "R⊕"
+   ],
+   "forms": {
+    "one|": "ಭೂಮಿಯ ತ್ರಿಜ್ಯ",
+    "other|": "ಭೂಮಿಯ ತ್ರಿಜ್ಯ"
+   }
+  },
+  "length-fathom": {
+   "gender": "",
+   "short": [
+    "fth"
+   ],
+   "forms": {
+    "one|": "ಫ್ಯಾಥಮ್",
+    "other|": "ಫ್ಯಾಥಮ್ಸ್"
+   }
+  },
+  "length-foot": {
+   "gender": "",
+   "short": [
+    "ft",
+    "ಅ"
+   ],
+   "forms": {
+    "one|": "ಅಡಿ",
+    "other|": "ಅಡಿ"
+   }
+  },
+  "length-furlong": {
+   "gender": "",
+   "short": [
+    "fur",
+    "ಫರ್"
+   ],
+   "forms": {
+    "one|": "ಫರ್ಲಾಂಗ್",
+    "other|": "ಫರ್ಲಾಂಗ್ಸ್"
+   }
+  },
+  "length-inch": {
+   "gender": "",
+   "short": [
+    "in",
+    "ಅಂ"
+   ],
+   "forms": {
+    "one|": "ಅಂಗುಲ",
+    "other|": "ಅಂಗುಲಗಳು"
+   }
+  },
+  "length-kilometer": {
+   "gender": "neuter",
+   "short": [
+    "km",
+    "ಕಿಮೀ"
+   ],
+   "forms": {
+    "one|": "ಕಿಲೋಮೀಟರ್",
+    "one|accusative": "ಕಿಲೋಮೀಟರ್ ಅನ್ನು",
+    "one|dative": "ಕಿಲೋಮೀಟರ್‌ಗೆ",
+    "one|genitive": "ಕಿಲೋಮೀಟರ್‌ನ",
+    "one|locative": "ಕಿಲೋಮೀಟರ್‌ನಲ್ಲಿ",
+    "other|": "ಕಿಲೋಮೀಟರ್‌ಗಳು",
+    "other|accusative": "ಕಿಲೋಮೀಟರ್‌ಗಳನ್ನು",
+    "other|dative": "ಕಿಲೋಮೀಟರ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಕಿಲೋಮೀಟರ್‌ಗಳ",
+    "other|locative": "ಕಿಲೋಮೀಟರ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "length-light-year": {
+   "gender": "",
+   "short": [
+    "ly",
+    "ಬೆ.ವರ್ಷ"
+   ],
+   "forms": {
+    "one|": "ಬೆಳಕಿನ ವರ್ಷ",
+    "other|": "ಬೆಳಕಿನ ವರ್ಷಗಳು"
+   }
+  },
+  "length-meter": {
+   "gender": "neuter",
+   "short": [
+    "m",
+    "ಮೀ"
+   ],
+   "forms": {
+    "one|": "ಮೀಟರ್",
+    "one|accusative": "ಮೀಟರನ್ನು",
+    "one|dative": "ಮೀಟರ್‌ಗೆ",
+    "one|genitive": "ಮೀಟರ್‌ನ",
+    "one|locative": "ಮೀಟರ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಮೀಟರ್",
+    "other|": "ಮೀಟರ್‌ಗಳು",
+    "other|accusative": "ಮೀಟರ್‌ಗಳನ್ನು",
+    "other|dative": "ಮೀಟರ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಮೀಟರ್‌ಗಳ",
+    "other|locative": "ಮೀಟರ್‌ಗಳಲ್ಲಿ",
+    "other|vocative": "ಮೀಟರ್‌ಗಳು"
+   }
+  },
+  "length-micrometer": {
+   "gender": "neuter",
+   "short": [
+    "μm"
+   ],
+   "forms": {
+    "one|": "ಮೈಕ್ರೊಮೀಟರ್",
+    "one|accusative": "ಮೈಕ್ರೊಮೀಟರ್ ಅನ್ನು",
+    "one|dative": "ಮೈಕ್ರೊಮೀಟರ್‌ಗೆ",
+    "one|genitive": "ಮೈಕ್ರೊಮೀಟರ್‌ನ",
+    "one|locative": "ಮೈಕ್ರೊಮೀಟರ್‌ನಲ್ಲಿ",
+    "other|": "ಮೈಕ್ರೊಮೀಟರ್‌ಗಳು",
+    "other|accusative": "ಮೈಕ್ರೊಮೀಟರ್‌ಗಳನ್ನು",
+    "other|dative": "ಮೈಕ್ರೊಮೀಟರ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಮೈಕ್ರೊಮೀಟರ್‌ಗಳ",
+    "other|locative": "ಮೈಕ್ರೊಮೀಟರ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "length-mile": {
+   "gender": "",
+   "short": [
+    "mi",
+    "ಮೈ."
+   ],
+   "forms": {
+    "one|": "ಮೈಲು",
+    "other|": "ಮೈಲುಗಳು"
+   }
+  },
+  "length-mile-scandinavian": {
+   "gender": "neuter",
+   "short": [
+    "smi"
+   ],
+   "forms": {
+    "one|": "ಸ್ಕ್ಯಾಂಡಿನೇವಿಯನ್-ಮೈಲು",
+    "one|accusative": "ಸ್ಕ್ಯಾಂಡಿನೇವಿಯನ್-ಮೈಲನ್ನು",
+    "one|dative": "ಸ್ಕ್ಯಾಂಡಿನೇವಿಯನ್-ಮೈಲ್‌ಗೆ",
+    "one|genitive": "ಸ್ಕ್ಯಾಂಡಿನೇವಿಯನ್-ಮೈಲ್‌ನ",
+    "one|locative": "ಸ್ಕ್ಯಾಂಡಿನೇವಿಯನ್-ಮೈಲ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಸ್ಕ್ಯಾಂಡಿನೇವಿಯನ್-ಮೈಲು",
+    "other|": "ಸ್ಕ್ಯಾಂಡಿನೇವಿಯನ್-ಮೈಲುಗಳು",
+    "other|accusative": "ಸ್ಕ್ಯಾಂಡಿನೇವಿಯನ್-ಮೈಲುಗಳನ್ನು",
+    "other|dative": "ಸ್ಕ್ಯಾಂಡಿನೇವಿಯನ್-ಮೈಲುಗಳಿಗೆ",
+    "other|genitive": "ಸ್ಕ್ಯಾಂಡಿನೇವಿಯನ್-ಮೈಲುಗಳ",
+    "other|locative": "ಸ್ಕ್ಯಾಂಡಿನೇವಿಯನ್-ಮೈಲುಗಳಲ್ಲಿ",
+    "other|vocative": "ಸ್ಕ್ಯಾಂಡಿನೇವಿಯನ್-ಮೈಲುಗಳು"
+   }
+  },
+  "length-millimeter": {
+   "gender": "neuter",
+   "short": [
+    "mm",
+    "ಮಿಮೀ"
+   ],
+   "forms": {
+    "one|": "ಮಿಲಿಮೀಟರ್",
+    "one|accusative": "ಮಿಲಿಮೀಟರ್ ಅನ್ನು",
+    "one|dative": "ಮಿಲಿಮೀಟರ್‌ಗೆ",
+    "one|genitive": "ಮಿಲಿಮೀಟರ್‌ನ",
+    "one|locative": "ಮಿಲಿಮೀಟರ್‌ನಲ್ಲಿ",
+    "other|": "ಮಿಲಿಮೀಟರ್‌ಗಳು",
+    "other|accusative": "ಮಿಲಿಮೀಟರ್‌ಗಳನ್ನು",
+    "other|dative": "ಮಿಲಿಮೀಟರ್‌ಗೆ",
+    "other|genitive": "ಮಿಲಿಮೀಟರ್‌ಗಳ",
+    "other|locative": "ಮಿಲಿಮೀಟರ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "length-nanometer": {
+   "gender": "neuter",
+   "short": [
+    "nm",
+    "ನ್ಯಾ.ಮೀ"
+   ],
+   "forms": {
+    "one|": "ನ್ಯಾನೊಮೀಟರ್‌",
+    "one|accusative": "ನ್ಯಾನೊಮೀಟರ್‌ ಅನ್ನು",
+    "one|dative": "ನ್ಯಾನೊಮೀಟರ್‌ಗೆ",
+    "one|genitive": "ನ್ಯಾನೊಮೀಟರ್‌ನ",
+    "one|locative": "ನ್ಯಾನೊಮೀಟರ್‌ನಲ್ಲಿ",
+    "other|": "ನ್ಯಾನೊಮೀಟರ್‌‌ಗಳು",
+    "other|accusative": "ನ್ಯಾನೊಮೀಟರ್‌‌ಗಳನ್ನು",
+    "other|dative": "ನ್ಯಾನೊಮೀಟರ್‌ಗಳಿಗೆ",
+    "other|genitive": "ನ್ಯಾನೊಮೀಟರ್‌‌ಗಳ",
+    "other|locative": "ನ್ಯಾನೊಮೀಟರ್‌‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "length-nautical-mile": {
+   "gender": "",
+   "short": [
+    "nmi",
+    "ನಾ.ಮೈ"
+   ],
+   "forms": {
+    "one|": "ನಾಟಿಕಲ್ ಮೈಲು",
+    "other|": "ನಾಟಿಕಲ್ ಮೈಲುಗಳು"
+   }
+  },
+  "length-parsec": {
+   "gender": "",
+   "short": [
+    "pc",
+    "ಪಾ.ಸೆ"
+   ],
+   "forms": {
+    "one|": "ಪಾರ್‌ಸೆಕೆಂ",
+    "other|": "ಪಾರ್‌ಸೆಕೆಂಡ್‌ಗಳು"
+   }
+  },
+  "length-picometer": {
+   "gender": "neuter",
+   "short": [
+    "pm",
+    "ಪಿ.ಮೀ"
+   ],
+   "forms": {
+    "one|": "ಪಿಕೋಮೀಟರ್",
+    "one|accusative": "ಪಿಕೋಮೀಟರ್ ಅನ್ನು",
+    "one|dative": "ಪಿಕೋಮೀಟರ್‌ಗೆ",
+    "one|genitive": "ಪಿಕೋಮೀಟರ್‌ನ",
+    "one|locative": "ಪಿಕೋಮೀಟರ್‌ನಲ್ಲಿ",
+    "other|": "ಪಿಕೋಮೀಟರ್‌ಗಳು",
+    "other|accusative": "ಪಿಕೋಮೀಟರ್‌ಗಳನ್ನು",
+    "other|dative": "ಪಿಕೋಮೀಟರ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಪಿಕೋಮೀಟರ್‌ಗಳ",
+    "other|locative": "ಪಿಕೋಮೀಟರ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "length-point": {
+   "gender": "neuter",
+   "short": [
+    "ಪಾಯಿಂಟ್",
+    "ಪಾಯಿಂಟ್‌"
+   ],
+   "forms": {
+    "one|": "ಪಾಯಿಂಟ್",
+    "one|accusative": "ಪಾಯಿಂಟ್",
+    "one|dative": "ಪಾಯಿಂಟ್‌‌ಗೆ",
+    "one|genitive": "ಪಾಯಿಂಟ್‌‌ನ",
+    "one|locative": "ಪಾಯಿಂಟ್‌‌ನಲ್ಲಿ",
+    "other|": "ಪಾಯಿಂಟ್‌ಗಳು",
+    "other|accusative": "ಪಾಯಿಂಟ್‌ಗಳನ್ನು",
+    "other|dative": "ಪಾಯಿಂಟ್‌ಗಳು",
+    "other|genitive": "ಪಾಯಿಂಟ್‌ಗಳ",
+    "other|locative": "ಪಾಯಿಂಟ್‌ಗಳು"
+   }
+  },
+  "length-solar-radius": {
+   "gender": "",
+   "short": [
+    "R☉"
+   ],
+   "forms": {
+    "one|": "ಸೋಲಾರ್‌ ರೇಡಿಯಸ್‌",
+    "other|": "ಸೋಲಾರ್‌ ರೇಡಿ"
+   }
+  },
+  "length-yard": {
+   "gender": "",
+   "short": [
+    "yd",
+    "ಗ"
+   ],
+   "forms": {
+    "one|": "ಗಜ",
+    "other|": "ಗಜಗಳು"
+   }
+  },
+  "light-candela": {
+   "gender": "neuter",
+   "short": [
+    "cd",
+    "ಕ್ಯಾಂ"
+   ],
+   "forms": {
+    "one|": "ಕ್ಯಾಂಡಿಲಾವು",
+    "one|accusative": "ಕ್ಯಾಂಡಿಲಾವನ್ನು",
+    "one|dative": "ಕ್ಯಾಂಡಿಲಾಕ್ಕೆ",
+    "one|genitive": "ಕ್ಯಾಂಡಿಲಾದ",
+    "one|locative": "ಕ್ಯಾಂಡಿಲಾದಲ್ಲಿ",
+    "one|vocative": "ಕ್ಯಾಂಡಿಲಾ",
+    "other|": "ಕ್ಯಾಂಡಿಲಾ",
+    "other|accusative": "ಕ್ಯಾಂಡಿಲಾಗಳನ್ನು",
+    "other|dative": "ಕ್ಯಾಂಡಿಲಾಗಳಿಗೆ",
+    "other|genitive": "ಕ್ಯಾಂಡಿಲಾಗಳ",
+    "other|locative": "ಕ್ಯಾಂಡಿಲಾಗಳಲ್ಲಿ",
+    "other|vocative": "ಕ್ಯಾಂಡಿಲಾಗಳು"
+   }
+  },
+  "light-lumen": {
+   "gender": "neuter",
+   "short": [
+    "lm",
+    "ಎಲ್ಎಮ್"
+   ],
+   "forms": {
+    "one|": "ಲೂಮೆನ್",
+    "one|accusative": "ಲೂಮೆನ್ ಅನ್ನು",
+    "one|dative": "ಲೂಮೆನ್‌ಗೆ",
+    "one|genitive": "ಲೂಮೆನ್‌ನ",
+    "one|locative": "ಲೂಮೆನ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಲೂಮೆನ್",
+    "other|": "ಲೂಮೆನ್",
+    "other|accusative": "ಲೂಮೆನ್‌ಗಳನ್ನು",
+    "other|dative": "ಲೂಮೆನ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಲೂಮೆನ್‌ಗಳ",
+    "other|locative": "ಲೂಮೆನ್‌ಗಳಲ್ಲಿ",
+    "other|vocative": "ಲೂಮೆನ್‌ಗಳು"
+   }
+  },
+  "light-lux": {
+   "gender": "neuter",
+   "short": [
+    "lx",
+    "ಎಲ್‌ಎಕ್ಸ್"
+   ],
+   "forms": {
+    "one|": "ಲಕ್ಸ್‌‌",
+    "one|accusative": "ಲಕ್ಸ್‌‌ ಅನ್ನು",
+    "one|dative": "ಲಕ್ಸ್‌‌ಗೆ",
+    "one|genitive": "ಲಕ್ಸ್‌‌ನ",
+    "one|locative": "ಲಕ್ಸ್‌‌ನಲ್ಲಿ",
+    "one|vocative": "ಲಕ್ಸ್‌‌",
+    "other|": "ಲಕ್ಸ್‌‌",
+    "other|accusative": "ಲಕ್ಸ್‌‌ಗಳನ್ನು",
+    "other|dative": "ಲಕ್ಸ್‌‌ಗಳಿಗೆ",
+    "other|genitive": "ಲಕ್ಸ್‌‌ಗಳ",
+    "other|locative": "ಲಕ್ಸ್‌‌ಗಳಲ್ಲಿ",
+    "other|vocative": "ಲಕ್ಸ್‌‌ಗಳು"
+   }
+  },
+  "light-solar-luminosity": {
+   "gender": "",
+   "short": [
+    "L☉"
+   ],
+   "forms": {
+    "one|": "ಸೌರ ಪ್ರಕಾಶಗಳು",
+    "other|": "ಸೌರ ಪ್ರಕಾಶಗಳು"
+   }
+  },
+  "magnetic-tesla": {
+   "gender": "",
+   "short": [
+    "T"
+   ],
+   "forms": {
+    "one|": "ಟೆಸ್ಲಾ",
+    "other|": "ಟೆಸ್ಲಾಸ್"
+   }
+  },
+  "magnetic-weber": {
+   "gender": "",
+   "short": [
+    "Wb"
+   ],
+   "forms": {
+    "one|": "ವೆಬರ್",
+    "other|": "ವೆಬರ್ಸ್"
+   }
+  },
+  "mass-carat": {
+   "gender": "neuter",
+   "short": [
+    "CD",
+    "ಸಿಡಿ"
+   ],
+   "forms": {
+    "one|": "ಕ್ಯಾರೆಟ್‌",
+    "one|accusative": "ಕ್ಯಾರೆಟ್‌ ಅನ್ನು",
+    "one|dative": "ಕ್ಯಾರೆಟ್‌ಗೆ",
+    "one|genitive": "ಕ್ಯಾರೆಟ್‌ನ",
+    "one|locative": "ಕ್ಯಾರೆಟ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಕ್ಯಾರೆಟ್‌",
+    "other|": "ಕ್ಯಾರೆಟ್‌ಗಳು",
+    "other|accusative": "ಕ್ಯಾರೆಟ್‌ಗಳನ್ನು",
+    "other|dative": "ಕ್ಯಾರೆಟ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಕ್ಯಾರೆಟ್‌ಗಳ",
+    "other|locative": "ಕ್ಯಾರೆಟ್‌ಗಳಲ್ಲಿ",
+    "other|vocative": "ಕ್ಯಾರೆಟ್‌ಗಳು"
+   }
+  },
+  "mass-dalton": {
+   "gender": "",
+   "short": [
+    "Da",
+    "ಡಿಎ"
+   ],
+   "forms": {
+    "other|": "ಡಿಎ"
+   }
+  },
+  "mass-earth-mass": {
+   "gender": "",
+   "short": [
+    "M⊕",
+    "ದೃ⊕"
+   ],
+   "forms": {
+    "one|": "ಭೂಮಿಯ ದ್ರವ್ಯರಾಶಿ",
+    "other|": "ಭೂಮಿಯ ದ್ರವ್ಯರಾಶಿಗಳು"
+   }
+  },
+  "mass-grain": {
+   "gender": "",
+   "short": [
+    "grain",
+    "ಗ್ರೇನ್"
+   ],
+   "forms": {
+    "other|": "ಗ್ರೇನ್"
+   }
+  },
+  "mass-gram": {
+   "gender": "neuter",
+   "short": [
+    "g",
+    "ಗ್ರಾ"
+   ],
+   "forms": {
+    "one|": "ಗ್ರಾಂ",
+    "one|accusative": "ಗ್ರಾಂ ಅನ್ನು",
+    "one|dative": "ಗ್ರಾಂ ಗೆ",
+    "one|genitive": "ಗ್ರಾಂ ನ",
+    "one|locative": "ಗ್ರಾಂ ನಲ್ಲಿ",
+    "one|vocative": "ಗ್ರಾಂ",
+    "other|": "ಗ್ರಾಂಗಳು",
+    "other|accusative": "ಗ್ರಾಂಗಳನ್ನು",
+    "other|dative": "ಗ್ರಾಂಗಳಿಗೆ",
+    "other|genitive": "ಗ್ರಾಂಗಳ",
+    "other|locative": "ಗ್ರಾಂಗಳಲ್ಲಿ",
+    "other|vocative": "ಗ್ರಾಂಗಳು"
+   }
+  },
+  "mass-kilogram": {
+   "gender": "neuter",
+   "short": [
+    "kg",
+    "ಕೆಜಿ"
+   ],
+   "forms": {
+    "one|": "ಕಿಲೋಗ್ರಾಂ",
+    "one|accusative": "ಕಿಲೋಗ್ರಾಂ ಅನ್ನು",
+    "one|dative": "ಕಿಲೋಗ್ರಾಂಗೆ",
+    "one|genitive": "ಕಿಲೋಗ್ರಾಂನ",
+    "one|locative": "ಕಿಲೋಗ್ರಾಂನಲ್ಲಿ",
+    "one|vocative": "ಕಿಲೋಗ್ರಾಂ",
+    "other|": "ಕಿಲೋಗ್ರಾಂಗಳು",
+    "other|accusative": "ಕಿಲೋಗ್ರಾಂಗಳನ್ನು",
+    "other|dative": "ಕಿಲೋಗ್ರಾಂಗಳಿಗೆ",
+    "other|genitive": "ಕಿಲೋಗ್ರಾಂಗಳ",
+    "other|locative": "ಕಿಲೋಗ್ರಾಂಗಳಲ್ಲಿ",
+    "other|vocative": "ಕಿಲೋಗ್ರಾಂಗಳು"
+   }
+  },
+  "mass-microgram": {
+   "gender": "neuter",
+   "short": [
+    "μg",
+    "ಮೈ.ಗ್ರಾಂ"
+   ],
+   "forms": {
+    "one|": "ಮೈಕ್ರೋ ಗ್ರಾಂ",
+    "one|accusative": "ಮೈಕ್ರೋ ಗ್ರಾಂ ಅನ್ನು",
+    "one|dative": "ಮೈಕ್ರೋ ಗ್ರಾಂಗೆ",
+    "one|genitive": "ಮೈಕ್ರೋ ಗ್ರಾಂನ",
+    "one|locative": "ಮೈಕ್ರೋ ಗ್ರಾಂನಲ್ಲಿ",
+    "other|": "ಮೈಕ್ರೋ ಗ್ರಾಂಗಳು",
+    "other|accusative": "ಮೈಕ್ರೋ ಗ್ರಾಂಗಳನ್ನು",
+    "other|dative": "ಮೈಕ್ರೋ ಗ್ರಾಂಗಳಿಗೆ",
+    "other|genitive": "ಮೈಕ್ರೋ ಗ್ರಾಂಗಳ",
+    "other|locative": "ಮೈಕ್ರೋ ಗ್ರಾಂಗಳಲ್ಲಿ"
+   }
+  },
+  "mass-milligram": {
+   "gender": "neuter",
+   "short": [
+    "mg",
+    "ಮಿ.ಗ್ರಾಂ"
+   ],
+   "forms": {
+    "one|": "ಮಿಲಿ ಗ್ರಾಂ",
+    "one|accusative": "ಮಿಲಿ ಗ್ರಾಂ ಅನ್ನು",
+    "one|dative": "ಮಿಲಿ ಗ್ರಾಂಗೆ",
+    "one|genitive": "ಮಿಲಿ ಗ್ರಾಂನ",
+    "one|locative": "ಮಿಲಿ ಗ್ರಾಂನಲ್ಲಿ",
+    "other|": "ಮಿಲಿ ಗ್ರಾಂಗಳು",
+    "other|accusative": "ಮಿಲಿ ಗ್ರಾಂಗಳನ್ನು",
+    "other|dative": "ಮಿಲಿ ಗ್ರಾಂಗಳಿಗೆ",
+    "other|genitive": "ಮಿಲಿ ಗ್ರಾಂಗಳ",
+    "other|locative": "ಮಿಲಿ ಗ್ರಾಂಗಳಲ್ಲಿ"
+   }
+  },
+  "mass-ounce": {
+   "gender": "",
+   "short": [
+    "oz",
+    "ಔ"
+   ],
+   "forms": {
+    "one|": "ಔನ್ಸ್",
+    "other|": "ಔನ್ಸ್‌ಗಳು"
+   }
+  },
+  "mass-ounce-troy": {
+   "gender": "",
+   "short": [
+    "oz t",
+    "ಟ್ರಾ.ಔ"
+   ],
+   "forms": {
+    "one|": "ಟ್ರಾಯ್ ಔನ್ಸ್",
+    "other|": "ಟ್ರಾಯ್ ಔನ್ಸ್‌ಗಳು"
+   }
+  },
+  "mass-pound": {
+   "gender": "",
+   "short": [
+    "lb",
+    "ಪೌಂ"
+   ],
+   "forms": {
+    "one|": "ಪೌಂಡ್",
+    "other|": "ಪೌಂಡ್‌ಗಳು"
+   }
+  },
+  "mass-solar-mass": {
+   "gender": "",
+   "short": [
+    "M☉",
+    "ದೃ☉"
+   ],
+   "forms": {
+    "one|": "ಸೋಲಾರ್‌ ಮಾಸ್‌",
+    "other|": "ಸೋಲಾರ್ ಮಾಸ್‌ಗಳು"
+   }
+  },
+  "mass-stone": {
+   "gender": "",
+   "short": [
+    "st",
+    "ಕಲ್ಲು"
+   ],
+   "forms": {
+    "other|": "ಕಲ್ಲುಗಳು"
+   }
+  },
+  "mass-ton": {
+   "gender": "",
+   "short": [
+    "tn",
+    "ಟನ್‌"
+   ],
+   "forms": {
+    "other|": "ಟನ್‌ಗಳು"
+   }
+  },
+  "mass-tonne": {
+   "gender": "neuter",
+   "short": [
+    "t",
+    "ಟ"
+   ],
+   "forms": {
+    "one|": "ಮೆಟ್ರಿಕ್‌ ಟನ್‌",
+    "one|accusative": "ಮೆಟ್ರಿಕ್‌ ಟನ್‌ ಅನ್ನು",
+    "one|dative": "ಮೆಟ್ರಿಕ್‌ ಟನ್‌ಗೆ",
+    "one|genitive": "ಮೆಟ್ರಿಕ್‌ ಟನ್‌ನ",
+    "one|locative": "ಮೆಟ್ರಿಕ್‌ ಟನ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಮೆಟ್ರಿಕ್‌ ಟನ್‌",
+    "other|": "ಮೆಟ್ರಿಕ್‌‌ ಟನ್‌‌ಗಳು",
+    "other|accusative": "ಮೆಟ್ರಿಕ್‌‌ ಟನ್‌ಗಳನ್ನು",
+    "other|dative": "ಮೆಟ್ರಿಕ್‌‌ ಟನ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಮೆಟ್ರಿಕ್‌‌ ಟನ್‌‌ಗಳ",
+    "other|locative": "ಮೆಟ್ರಿಕ್‌‌ ಟನ್‌‌ಗಳಲ್ಲಿ",
+    "other|vocative": "ಮೆಟ್ರಿಕ್‌‌ ಟನ್‌‌ಗಳು"
+   }
+  },
+  "power-gigawatt": {
+   "gender": "neuter",
+   "short": [
+    "GW",
+    "ಗಿ.ವ್ಯಾ"
+   ],
+   "forms": {
+    "one|": "ಗಿಗಾವ್ಯಾಟ್‌",
+    "one|accusative": "ಗಿಗಾವ್ಯಾಟ್‌ ಅನ್ನು",
+    "one|dative": "ಗಿಗಾವ್ಯಾಟ್‌ಗೆ",
+    "one|genitive": "ಗಿಗಾವ್ಯಾಟ್‌ನ",
+    "one|locative": "ಗಿಗಾವ್ಯಾಟ್‌ನಲ್ಲಿ",
+    "other|": "ಗಿಗಾವ್ಯಾಟ್‌ಗಳು",
+    "other|accusative": "ಗಿಗಾವ್ಯಾಟ್‌ಗಳನ್ನು",
+    "other|dative": "ಗಿಗಾವ್ಯಾಟ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಗಿಗಾವ್ಯಾಟ್‌ಗಳ",
+    "other|locative": "ಗಿಗಾವ್ಯಾಟ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "power-horsepower": {
+   "gender": "",
+   "short": [
+    "hp",
+    "ಹೆಚ್‌ಪಿ"
+   ],
+   "forms": {
+    "one|": "ಹಾರ್ಸ್‌ಪವರ್",
+    "other|": "ಹಾರ್ಸ್‌ಪವರ್"
+   }
+  },
+  "power-kilowatt": {
+   "gender": "neuter",
+   "short": [
+    "kW",
+    "ಕಿ.ವ್ಯಾ"
+   ],
+   "forms": {
+    "one|": "ಕಿಲೋವ್ಯಾಟ್",
+    "one|accusative": "ಕಿಲೋವ್ಯಾಟ್ ಅನ್ನು",
+    "one|dative": "ಕಿಲೋವ್ಯಾಟ್‌ಗೆ",
+    "one|genitive": "ಕಿಲೋವ್ಯಾಟ್‌ನ",
+    "one|locative": "ಕಿಲೋವ್ಯಾಟ್‌ನಲ್ಲಿ",
+    "other|": "ಕಿಲೋವ್ಯಾಟ್‌ಗಳು",
+    "other|accusative": "ಕಿಲೋವ್ಯಾಟ್‌ಗಳನ್ನು",
+    "other|dative": "ಕಿಲೋವ್ಯಾಟ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಕಿಲೋವ್ಯಾಟ್‌ಗಳ",
+    "other|locative": "ಕಿಲೋವ್ಯಾಟ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "power-megawatt": {
+   "gender": "neuter",
+   "short": [
+    "MW",
+    "ಮೆ.ವ್ಯಾ"
+   ],
+   "forms": {
+    "one|": "ಮೆಗಾವ್ಯಾಟ್‌",
+    "one|accusative": "ಮೆಗಾವ್ಯಾಟ್‌ ಅನ್ನು",
+    "one|dative": "ಮೆಗಾವ್ಯಾಟ್‌ಗೆ",
+    "one|genitive": "ಮೆಗಾವ್ಯಾಟ್‌ನ",
+    "one|locative": "ಮೆಗಾವ್ಯಾಟ್‌ನಲ್ಲಿ",
+    "other|": "ಮೆಗಾವ್ಯಾಟ್‌ಗಳು",
+    "other|accusative": "ಮೆಗಾವ್ಯಾಟ್‌ಗಳನ್ನು",
+    "other|dative": "ಮೆಗಾವ್ಯಾಟ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಮೆಗಾವ್ಯಾಟ್‌ಗಳ",
+    "other|locative": "ಮೆಗಾವ್ಯಾಟ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "power-milliwatt": {
+   "gender": "neuter",
+   "short": [
+    "mW",
+    "ಮಿ.ವ್ಯಾ"
+   ],
+   "forms": {
+    "one|": "ಮಿಲಿವ್ಯಾಟ್‌",
+    "one|accusative": "ಮಿಲಿವ್ಯಾಟ್‌ ಅನ್ನು",
+    "one|dative": "ಮಿಲಿವ್ಯಾಟ್‌ಗೆ",
+    "one|genitive": "ಮಿಲಿವ್ಯಾಟ್‌ನ",
+    "one|locative": "ಮಿಲಿವ್ಯಾಟ್‌ನಲ್ಲಿ",
+    "other|": "ಮಿಲಿವ್ಯಾಟ್‌ಗಳು",
+    "other|accusative": "ಮಿಲಿವ್ಯಾಟ್‌ಗಳನ್ನು",
+    "other|dative": "ಮಿಲಿವ್ಯಾಟ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಮಿಲಿವ್ಯಾಟ್‌ಗಳ",
+    "other|locative": "ಮಿಲಿವ್ಯಾಟ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "power-watt": {
+   "gender": "neuter",
+   "short": [
+    "W",
+    "ವ್ಯಾ."
+   ],
+   "forms": {
+    "one|": "ವ್ಯಾಟ್",
+    "one|accusative": "ವ್ಯಾಟ್ ಅನ್ನು",
+    "one|dative": "ವ್ಯಾಟ್‌ಗೆ",
+    "one|genitive": "ವ್ಯಾಟ್‌ನ",
+    "one|locative": "ವ್ಯಾಟ್‌ನಲ್ಲಿ",
+    "one|vocative": "ವ್ಯಾಟ್",
+    "other|": "ವ್ಯಾಟ್‌ಗಳು",
+    "other|accusative": "ವ್ಯಾಟ್‌ಗಳನ್ನು",
+    "other|dative": "ವ್ಯಾಟ್‌ಗಳಿಗೆ",
+    "other|genitive": "ವ್ಯಾಟ್‌ಗಳ",
+    "other|locative": "ವ್ಯಾಟ್‌ಗಳಲ್ಲಿ",
+    "other|vocative": "ವ್ಯಾಟ್‌ಗಳು"
+   }
+  },
+  "pressure-atmosphere": {
+   "gender": "neuter",
+   "short": [
+    "atm",
+    "ವಾತಾವರಣ"
+   ],
+   "forms": {
+    "one|accusative": "ವಾತಾವರಣವನ್ನು",
+    "one|dative": "ವಾತಾವರಣಕ್ಕೆ",
+    "one|genitive": "ವಾತಾವರಣದ",
+    "one|locative": "ವಾತಾವರಣದಲ್ಲಿ",
+    "other|": "ವಾತಾವರಣಗಳು",
+    "other|accusative": "ವಾತಾವರಣಗಳನ್ನು",
+    "other|dative": "ವಾತಾವರಣಗಳಿಗೆ",
+    "other|genitive": "ವಾತಾವರಣಗಳ",
+    "other|locative": "ವಾತಾವರಣಗಳಲ್ಲಿ",
+    "other|vocative": "ವಾತಾವರಣಗಳು"
+   }
+  },
+  "pressure-bar": {
+   "gender": "neuter",
+   "short": [
+    "ಬಾರ್‌",
+    "ಬಾರ್‌ಗಳು"
+   ],
+   "forms": {
+    "one|": "ಬಾರ್‌",
+    "one|accusative": "ಬಾರ್‌ ಅನ್ನು",
+    "one|dative": "ಬಾರ್‌ಗೆ",
+    "one|genitive": "ಬಾರ್‌ನ",
+    "one|locative": "ಬಾರ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಬಾರ್‌",
+    "other|": "ಬಾರ್‌ಗಳು",
+    "other|accusative": "ಬಾರ್‌ಗಳನ್ನು",
+    "other|dative": "ಬಾರ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಬಾರ್‌ಗಳ",
+    "other|locative": "ಬಾರ್‌ಗಳಲ್ಲಿ",
+    "other|vocative": "ಬಾರ್‌ಗಳು"
+   }
+  },
+  "pressure-hectopascal": {
+   "gender": "neuter",
+   "short": [
+    "hPa",
+    "ಹೆ.ಪ್ಯಾ"
+   ],
+   "forms": {
+    "one|": "ಹೆಕ್ಟೋಪ್ಯಾಸ್ಕಲ್",
+    "one|accusative": "ಹೆಕ್ಟೋಪ್ಯಾಸ್ಕಲ್ ಅನ್ನು",
+    "one|dative": "ಹೆಕ್ಟೋಪ್ಯಾಸ್ಕಲ್‌ಗೆ",
+    "one|genitive": "ಹೆಕ್ಟೋಪ್ಯಾಸ್ಕಲ್‌ನ",
+    "one|locative": "ಹೆಕ್ಟೋಪ್ಯಾಸ್ಕಲ್‌ನಲ್ಲಿ",
+    "other|": "ಹೆಕ್ಟೋಪಾಸ್ಕಲ್‌ಗಳು",
+    "other|accusative": "ಹೆಕ್ಟೋಪ್ಯಾಸ್ಕಲ್‌ಗಳನ್ನು",
+    "other|dative": "ಹೆಕ್ಟೋಪ್ಯಾಸ್ಕಲ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಹೆಕ್ಟೋಪ್ಯಾಸ್ಕಲ್‌ಗಳ",
+    "other|locative": "ಹೆಕ್ಟೋಪ್ಯಾಸ್ಕಲ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "pressure-inch-ofhg": {
+   "gender": "",
+   "short": [
+    "inHg",
+    "ಮರ್ಕ್ಯುಅಂ"
+   ],
+   "forms": {
+    "one|": "ಮರ್ಕ್ಯುರಿ ಅಂಗುಲ",
+    "other|": "ಮರ್ಕ್ಯುರಿ ಅಂಗುಲಗಳು"
+   }
+  },
+  "pressure-kilopascal": {
+   "gender": "neuter",
+   "short": [
+    "kPa",
+    "ಕೆಪಿಎ"
+   ],
+   "forms": {
+    "one|": "ಕಿಲೋಪಾಸ್ಕಲ್‌",
+    "one|accusative": "ಕಿಲೋಪಾಸ್ಕಲ್‌ ಅನ್ನು",
+    "one|dative": "ಕಿಲೋಪಾಸ್ಕಲ್‌ಗೆ",
+    "one|genitive": "ಕಿಲೋಪಾಸ್ಕಲ್‌ನ",
+    "one|locative": "ಕಿಲೋಪಾಸ್ಕಲ್‌ನಲ್ಲಿ",
+    "other|": "ಕಿಲೋಪಾಸ್ಕಲ್‌ಗಳು",
+    "other|accusative": "ಕಿಲೋಪಾಸ್ಕಲ್‌ಗಳನ್ನು",
+    "other|dative": "ಕಿಲೋಪಾಸ್ಕಲ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಕಿಲೋಪಾಸ್ಕಲ್‌ಗಳ",
+    "other|locative": "ಕಿಲೋಪಾಸ್ಕಲ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "pressure-megapascal": {
+   "gender": "neuter",
+   "short": [
+    "MPa",
+    "ಎಂಪಿಎ"
+   ],
+   "forms": {
+    "one|": "ಮೆಗಾಪಾಸ್ಕಲ್‌",
+    "one|accusative": "ಮೆಗಾಪಾಸ್ಕಲ್‌ ಅನ್ನು",
+    "one|dative": "ಮೆಗಾಪಾಸ್ಕಲ್‌ಗೆ",
+    "one|genitive": "ಮೆಗಾಪಾಸ್ಕಲ್‌ನ",
+    "one|locative": "ಮೆಗಾಪಾಸ್ಕಲ್‌ನಲ್ಲಿ",
+    "other|": "ಮೆಗಾಪಾಸ್ಕಲ್‌ಗಳು",
+    "other|accusative": "ಮೆಗಾಪಾಸ್ಕಲ್‌ಗಳನ್ನು",
+    "other|dative": "ಮೆಗಾಪಾಸ್ಕಲ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಮೆಗಾಪಾಸ್ಕಲ್‌ಗಳ",
+    "other|locative": "ಮೆಗಾಪಾಸ್ಕಲ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "pressure-millibar": {
+   "gender": "neuter",
+   "short": [
+    "mbar",
+    "ಮಿ.ಬಾರ್"
+   ],
+   "forms": {
+    "one|": "ಮಿಲಿಬಾರ್",
+    "one|accusative": "ಮಿಲಿಬಾರ್ ಅನ್ನು",
+    "one|dative": "ಮಿಲಿಬಾರ್‌ಗೆ",
+    "one|genitive": "ಮಿಲಿಬಾರ್‌ನ",
+    "one|locative": "ಮಿಲಿಬಾರ್‌ನಲ್ಲಿ",
+    "other|": "ಮಿಲಿಬಾರ್‌ಗಳು",
+    "other|accusative": "ಮಿಲಿಬಾರ್‌ಗಳನ್ನು",
+    "other|dative": "ಮಿಲಿಬಾರ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಮಿಲಿಬಾರ್‌ಗಳ",
+    "other|locative": "ಮಿಲಿಬಾರ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "pressure-millimeter-ofhg": {
+   "gender": "neuter",
+   "short": [
+    "mm Hg",
+    "ಮರ್ಕ್ಯು ಮಿಮೀ"
+   ],
+   "forms": {
+    "one|": "ಮರ್ಕ್ಯುರಿ ಮಿಲಿಮೀಟರ್‌",
+    "one|accusative": "ಮರ್ಕ್ಯುರಿ ಮಿಲಿಮೀಟರ್‌ ಅನ್ನು",
+    "one|dative": "ಮರ್ಕ್ಯುರಿ ಮಿಲಿಮೀಟರ್‌‌ಗೆ",
+    "one|genitive": "ಮರ್ಕ್ಯುರಿ ಮಿಲಿಮೀಟರ್‌‌ನ",
+    "one|locative": "ಮರ್ಕ್ಯುರಿ ಮಿಲಿಮೀಟರ್‌‌ನಲ್ಲಿ",
+    "other|": "ಮರ್ಕ್ಯುರಿ ಮಿಲಿಮೀಟರ್‌ಗಳು",
+    "other|accusative": "ಮರ್ಕ್ಯುರಿ ಮಿಲಿಮೀಟರ್‌‌ಗಳನ್ನು",
+    "other|dative": "ಮರ್ಕ್ಯುರಿ ಮಿಲಿಮೀಟರ್‌‌ಗಳಿಗೆ",
+    "other|genitive": "ಮರ್ಕ್ಯುರಿ ಮಿಲಿಮೀಟರ್‌‌ಗಳ",
+    "other|locative": "ಮರ್ಕ್ಯುರಿ ಮಿಲಿಮೀಟರ್‌‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "pressure-ofhg": {
+   "gender": "",
+   "short": [
+    "Hg"
+   ],
+   "forms": {
+    "one|": "ಮರ್ಕ್ಯೂರಿ",
+    "other|": "ಮರ್ಕ್ಯೂರಿ"
+   }
+  },
+  "pressure-pascal": {
+   "gender": "neuter",
+   "short": [
+    "ಪಾ",
+    "ಪ್ಯಾ"
+   ],
+   "forms": {
+    "one|": "ಪಾಸ್ಕಲ್‌",
+    "one|accusative": "ಪಾಸ್ಕಲ್ ಅನ್ನು",
+    "one|dative": "ಪಾಸ್ಕಲ್‌ಗೆ",
+    "one|genitive": "ಪಾಸ್ಕಲ್‌ನ",
+    "one|locative": "ಪಾಸ್ಕಲ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಪಾಸ್ಕಲ್‌",
+    "other|": "ಪಾಸ್ಕಲ್‌ಗಳು",
+    "other|accusative": "ಪಾಸ್ಕಲ್‌ಗಳನ್ನು",
+    "other|dative": "ಪಾಸ್ಕಲ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಪಾಸ್ಕಲ್‌ಗಳ",
+    "other|locative": "ಪಾಸ್ಕಲ್‌ಗಳಲ್ಲಿ",
+    "other|vocative": "ಪಾಸ್ಕಲ್‌ಗಳು"
+   }
+  },
+  "pressure-pound-force-per-square-inch": {
+   "gender": "",
+   "short": [
+    "psi",
+    "ಪ್ರಚಇಂಪೌಂ"
+   ],
+   "forms": {
+    "one|": "ಪೌಂಡ್-ಫೋರ್ಸ್ ಪ್ರತಿ ಚದರ ಇಂಚಿಗೆ",
+    "other|": "ಪೌಂಡ್-ಫೋರ್ಸ್ ಪ್ರತಿ ಚದರ ಇಂಚಿಗೆ"
+   }
+  },
+  "speed-kilometer-per-hour": {
+   "gender": "neuter",
+   "short": [
+    "km/h",
+    "ಕಿ.ಮೀ./ಗಂ"
+   ],
+   "forms": {
+    "one|": "ಕಿಲೋಮೀಟರ್ ಪ್ರತಿ ಗಂಟೆಗೆ",
+    "one|accusative": "ಕಿಲೋಮೀಟರ್ ಪ್ರತಿ ಗಂಟೆಯನ್ನು",
+    "one|dative": "ಕಿಲೋಮೀಟರ್ ಪ್ರತಿ ಗಂಟೆಗೆ",
+    "one|genitive": "ಕಿಲೋಮೀಟರ್ ಪ್ರತಿ ಗಂಟೆಯ",
+    "one|locative": "ಕಿಲೋಮೀಟರ್ ಪ್ರತಿ ಗಂಟೆಯಲ್ಲಿ",
+    "other|": "ಕಿಲೋಮೀಟರ್‌ಗಳು ಪ್ರತಿ ಗಂಟೆಗೆ",
+    "other|accusative": "ಕಿಲೋಮೀಟರ್‌ಗಳು ಪ್ರತಿ ಗಂಟೆಯನ್ನು",
+    "other|dative": "ಕಿಲೋಮೀಟರ್‌ಗಳು ಪ್ರತಿ ಗಂಟೆಗೆ",
+    "other|genitive": "ಕಿಲೋಮೀಟರ್‌ಗಳು ಪ್ರತಿ ಗಂಟೆಯ",
+    "other|locative": "ಕಿಲೋಮೀಟರ್‌ಗಳು ಪ್ರತಿ ಗಂಟೆಯಲ್ಲಿ"
+   }
+  },
+  "speed-knot": {
+   "gender": "",
+   "short": [
+    "kn",
+    "ನಾ"
+   ],
+   "forms": {
+    "one|": "ನಾಟ್",
+    "other|": "ನಾಟ್‌ಗಳು"
+   }
+  },
+  "speed-light-speed": {
+   "gender": "neuter",
+   "short": [
+    "light",
+    "ಲೈಟ್"
+   ],
+   "forms": {
+    "one|accusative": "ಲೈಟ್ ಅನ್ನು",
+    "one|dative": "ಲೈಟ್‌ಗೆ",
+    "one|genitive": "ಲೈಟ್‌ನ",
+    "one|locative": "ಲೈಟ್‌ನಲ್ಲಿ",
+    "other|": "ಲೈಟ್",
+    "other|accusative": "ಲೈಟ್ ಅನ್ನು",
+    "other|dative": "ಲೈಟ್‌ಗೆ",
+    "other|genitive": "ಲೈಟ್‌‌ನ",
+    "other|locative": "ಲೈಟ್‌ನಲ್ಲಿ"
+   }
+  },
+  "speed-meter-per-second": {
+   "gender": "neuter",
+   "short": [
+    "m/s",
+    "ಮೀ/ಸೆ."
+   ],
+   "forms": {
+    "one|": "ಮೀಟರ್‌ ಪ್ರತಿ ಸೆಕೆಂಡ್‌ಗೆ",
+    "one|accusative": "ಮೀಟರ್‌ ಪ್ರತಿ ಸೆಕೆಂಡ್‌ ಅನ್ನು",
+    "one|dative": "ಮೀಟರ್‌ ಪ್ರತಿ ಸೆಕೆಂಡ್‌ಗೆ",
+    "one|genitive": "ಮೀಟರ್‌ ಪ್ರತಿ ಸೆಕೆಂಡ್‌ನ",
+    "one|locative": "ಮೀಟರ್‌ ಪ್ರತಿ ಸೆಕೆಂಡ್‌ನಲ್ಲಿ",
+    "other|": "ಮೀಟರ್‌ಗಳು ಪ್ರತಿ ಸೆಕೆಂಡ್‌ಗೆ",
+    "other|accusative": "ಮೀಟರ್‌ಗಳು ಪ್ರತಿ ಸೆಕೆಂಡ್‌ ಅನ್ನು",
+    "other|dative": "ಮೀಟರ್‌ಗಳು ಪ್ರತಿ ಸೆಕೆಂಡ್‌ಗೆ",
+    "other|genitive": "ಮೀಟರ್‌ಗಳು ಪ್ರತಿ ಸೆಕೆಂಡ್‌ನ",
+    "other|locative": "ಮೀಟರ್‌ಗಳು ಪ್ರತಿ ಸೆಕೆಂಡ್‌ನಲ್ಲಿ"
+   }
+  },
+  "speed-mile-per-hour": {
+   "gender": "",
+   "short": [
+    "mi/h",
+    "ಮೈ/ಗಂ"
+   ],
+   "forms": {
+    "one|": "ಮೈಲು ಪ್ರತಿ ಗಂಟೆಗೆ",
+    "other|": "ಗಂಟೆಗೆ ಮೈಲುಗಳು"
+   }
+  },
+  "temperature-celsius": {
+   "gender": "neuter",
+   "short": [
+    "°C",
+    "°ಸೆ"
+   ],
+   "forms": {
+    "one|": "ಡಿಗ್ರಿ ಸೆಲ್ಶಿಯಸ್",
+    "one|accusative": "ಡಿಗ್ರಿ ಸೆಲ್ಶಿಯಸ್ ಅನ್ನು",
+    "one|dative": "ಡಿಗ್ರಿ ಸೆಲ್ಶಿಯಸ್‌ಗೆ",
+    "one|genitive": "ಡಿಗ್ರಿ ಸೆಲ್ಶಿಯಸ್‌ನ",
+    "one|locative": "ಡಿಗ್ರಿ ಸೆಲ್ಶಿಯಸ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಡಿಗ್ರಿ ಸೆಲ್ಶಿಯಸ್",
+    "other|": "ಡಿಗ್ರಿ ಸೆಲ್ಶಿಯಸ್",
+    "other|accusative": "ಡಿಗ್ರಿ ಸೆಲ್ಶಿಯಸ್‌ಗಳನ್ನು",
+    "other|dative": "ಡಿಗ್ರಿ ಸೆಲ್ಶಿಯಸ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಡಿಗ್ರಿ ಸೆಲ್ಶಿಯಸ್‌ಗಳ",
+    "other|locative": "ಡಿಗ್ರಿ ಸೆಲ್ಶಿಯಸ್‌ಗಳಲ್ಲಿ",
+    "other|vocative": "ಡಿಗ್ರಿ ಸೆಲ್ಶಿಯಸ್"
+   }
+  },
+  "temperature-fahrenheit": {
+   "gender": "",
+   "short": [
+    "°F",
+    "°ಫ್ಯಾ"
+   ],
+   "forms": {
+    "one|": "ಡಿಗ್ರಿ ಫ್ಯಾರೆನ್‌ಹಿಟ್",
+    "other|": "ಡಿಗ್ರಿ ಫ್ಯಾರೆನ್‌ಹಿಟ್"
+   }
+  },
+  "temperature-generic": {
+   "gender": "neuter",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "one|": "ಡಿಗ್ರಿ",
+    "one|accusative": "ಡಿಗ್ರಿಯನ್ನು",
+    "one|dative": "ಡಿಗ್ರಿಗೆ",
+    "one|genitive": "ಡಿಗ್ರಿಯ",
+    "one|locative": "ಡಿಗ್ರಿಯಲ್ಲಿ",
+    "one|vocative": "ಡಿಗ್ರಿ",
+    "other|accusative": "ಡಿಗ್ರಿಗಳನ್ನು",
+    "other|dative": "ಡಿಗ್ರಿಗಳಿಗೆ",
+    "other|genitive": "ಡಿಗ್ರಿಗಳ",
+    "other|locative": "ಡಿಗ್ರಿಗಳಲ್ಲಿ",
+    "other|vocative": "ಡಿಗ್ರಿಗಳು"
+   }
+  },
+  "temperature-kelvin": {
+   "gender": "neuter",
+   "short": [
+    "K",
+    "ಕೆ"
+   ],
+   "forms": {
+    "one|": "ಕೆಲ್ವಿನ್",
+    "one|accusative": "ಕೆಲ್ವಿನ್ ಅನ್ನು",
+    "one|dative": "ಕೆಲ್ವಿನ್‌ಗೆ",
+    "one|genitive": "ಕೆಲ್ವಿನ್‌ನ",
+    "one|locative": "ಕೆಲ್ವಿನ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಕೆಲ್ವಿನ್",
+    "other|": "ಕೆಲ್ವಿನ್‍ಗಳು",
+    "other|accusative": "ಕೆಲ್ವಿನ್‍ಗಳನ್ನು",
+    "other|dative": "ಕೆಲ್ವಿನ್‍ಗಳಿಗೆ",
+    "other|genitive": "ಕೆಲ್ವಿನ್‍ಗಳ",
+    "other|locative": "ಕೆಲ್ವಿನ್‍ಗಳಲ್ಲಿ",
+    "other|vocative": "ಕೆಲ್ವಿನ್‍ಗಳು"
+   }
+  },
+  "torque-newton-meter": {
+   "gender": "neuter",
+   "short": [
+    "N⋅m",
+    "ನ್ಯೂ.ಮೀ"
+   ],
+   "forms": {
+    "one|": "ನ್ಯೂಟನ್-ಮೀಟರ್",
+    "one|accusative": "ನ್ಯೂಟನ್-ಮೀಟರ್ ಅನ್ನು",
+    "one|dative": "ನ್ಯೂಟನ್-ಮೀಟರ್‌ಗೆ",
+    "one|genitive": "ನ್ಯೂಟನ್-ಮೀಟರ್‌ನ",
+    "one|locative": "ನ್ಯೂಟನ್-ಮೀಟರ್‌ನಲ್ಲಿ",
+    "other|": "ನ್ಯೂಟನ್-ಮೀಟರ್",
+    "other|accusative": "ನ್ಯೂಟನ್-ಮೀಟರ್‌ಗಳನ್ನು",
+    "other|dative": "ನ್ಯೂಟನ್-ಮೀಟರ್‌ಗೆ",
+    "other|genitive": "ನ್ಯೂಟನ್-ಮೀಟರ್‌ಗಳ",
+    "other|locative": "ನ್ಯೂಟನ್-ಮೀಟರ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "torque-pound-force-foot": {
+   "gender": "",
+   "short": [
+    "lbf⋅ft",
+    "ಎಲ್‌ಬಿಎಫ್-ಎಫ್‌ಟಿ"
+   ],
+   "forms": {
+    "one|": "ಪೌಂಡ್-ಫೋರ್ಸ್-ಅಡಿ",
+    "other|": "ಪೌಂಡ್-ಫೋರ್ಸ್-ಅಡಿ"
+   }
+  },
+  "volume-acre-foot": {
+   "gender": "",
+   "short": [
+    "ac ft",
+    "ಎ. ಅ"
+   ],
+   "forms": {
+    "one|": "ಎಕರೆ-ಅಡಿ",
+    "other|": "ಎಕರೆ-ಅಡಿ"
+   }
+  },
+  "volume-barrel": {
+   "gender": "",
+   "short": [
+    "bbl"
+   ],
+   "forms": {
+    "one|": "ಬ್ಯಾರೆಲ್",
+    "other|": "ಬ್ಯಾರೆಲ್‌ಗಳು"
+   }
+  },
+  "volume-bushel": {
+   "gender": "",
+   "short": [
+    "bu",
+    "ಬು"
+   ],
+   "forms": {
+    "one|": "ಬುಶಲ್",
+    "other|": "ಬುಶಲ್‌ಗಳು"
+   }
+  },
+  "volume-centiliter": {
+   "gender": "neuter",
+   "short": [
+    "cL",
+    "ಸೆಂ.ಲೀ"
+   ],
+   "forms": {
+    "one|": "ಸೆಂಟಿಲೀಟರ್",
+    "one|accusative": "ಸೆಂಟಿಲೀಟರ್ ಅನ್ನು",
+    "one|dative": "ಸೆಂಟಿಲೀಟರ್‌ಗೆ",
+    "one|genitive": "ಸೆಂಟಿಲೀಟರ್‌ನ",
+    "one|locative": "ಸೆಂಟಿಲೀಟರ್‌ನಲ್ಲಿ",
+    "other|": "ಸೆಂಟಿಲೀಟರ್‌ಗಳು",
+    "other|accusative": "ಸೆಂಟಿಲೀಟರ್‌ಗಳನ್ನು",
+    "other|dative": "ಸೆಂಟಿಲೀಟರ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಸೆಂಟಿಲೀಟರ್‌ಗಳ",
+    "other|locative": "ಸೆಂಟಿಲೀಟರ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "volume-cubic-centimeter": {
+   "gender": "neuter",
+   "short": [
+    "cm³",
+    "ಸೆಮೀ³"
+   ],
+   "forms": {
+    "one|": "ಕ್ಯೂಬಿಕ್ ಸೆಂಟಿಮೀಟರ್",
+    "one|accusative": "ಕ್ಯೂಬಿಕ್ ಸೆಂಟಿಮೀಟರ್ ಅನ್ನು",
+    "one|dative": "ಕ್ಯೂಬಿಕ್ ಸೆಂಟಿಮೀಟರ್‌ಗೆ",
+    "one|genitive": "ಕ್ಯೂಬಿಕ್ ಸೆಂಟಿಮೀಟರ್‌ನ",
+    "one|locative": "ಕ್ಯೂಬಿಕ್ ಸೆಂಟಿಮೀಟರ್‌ನಲ್ಲಿ",
+    "other|": "ಕ್ಯೂಬಿಕ್ ಸೆಂಟಿಮೀಟರ್‌ಗಳು",
+    "other|accusative": "ಕ್ಯೂಬಿಕ್ ಸೆಂಟಿಮೀಟರ್‌ಗಳನ್ನು",
+    "other|dative": "ಕ್ಯೂಬಿಕ್ ಸೆಂಟಿಮೀಟರ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಕ್ಯೂಬಿಕ್ ಸೆಂಟಿಮೀಟರ್‌ಗಳ",
+    "other|locative": "ಕ್ಯೂಬಿಕ್ ಸೆಂಟಿಮೀಟರ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "volume-cubic-foot": {
+   "gender": "",
+   "short": [
+    "ft³",
+    "ಅಡಿ³"
+   ],
+   "forms": {
+    "one|": "ಘನ ಅಡಿ",
+    "other|": "ಘನ ಅಡಿ"
+   }
+  },
+  "volume-cubic-inch": {
+   "gender": "",
+   "short": [
+    "in³",
+    "ಅಂ³"
+   ],
+   "forms": {
+    "one|": "ಘನ ಅಂಗುಲ",
+    "other|": "ಘನ ಅಂಗುಲಗಳು"
+   }
+  },
+  "volume-cubic-kilometer": {
+   "gender": "neuter",
+   "short": [
+    "km³",
+    "ಕಿಮೀ³"
+   ],
+   "forms": {
+    "one|": "ಘನ ಕಿಲೋಮೀಟರ್",
+    "one|accusative": "ಘನ ಕಿಲೋಮೀಟರ್ ಅನ್ನು",
+    "one|dative": "ಘನ ಕಿಲೋಮೀಟರ್‌ಗೆ",
+    "one|genitive": "ಘನ ಕಿಲೋಮೀಟರ್‌ನ",
+    "one|locative": "ಘನ ಕಿಲೋಮೀಟರ್‌ನಲ್ಲಿ",
+    "other|": "ಘನ ಕಿಲೋಮೀಟರ್‌ಗಳು",
+    "other|accusative": "ಘನ ಕಿಲೋಮೀಟರ್‌ಗಳನ್ನು",
+    "other|dative": "ಘನ ಕಿಲೋಮೀಟರ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಘನ ಕಿಲೋಮೀಟರ್‌ಗಳ",
+    "other|locative": "ಘನ ಕಿಲೋಮೀಟರ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "volume-cubic-meter": {
+   "gender": "neuter",
+   "short": [
+    "m³",
+    "ಮೀ³"
+   ],
+   "forms": {
+    "one|": "ಘನ ಮೀಟರ್",
+    "one|accusative": "ಘನ ಮೀಟರ್ ಅನ್ನು",
+    "one|dative": "ಘನ ಮೀಟರ್‌ಗೆ",
+    "one|genitive": "ಘನ ಮೀಟರ್‌ನ",
+    "one|locative": "ಘನ ಮೀಟರ್‌ನಲ್ಲಿ",
+    "other|": "ಘನ ಮೀಟರುಗಳು",
+    "other|accusative": "ಘನ ಮೀಟರುಗಳನ್ನು",
+    "other|dative": "ಘನ ಮೀಟರ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಘನ ಮೀಟರುಗಳ",
+    "other|locative": "ಘನ ಮೀಟರುಗಳಲ್ಲಿ"
+   }
+  },
+  "volume-cubic-mile": {
+   "gender": "",
+   "short": [
+    "mi³",
+    "ಮೈ³"
+   ],
+   "forms": {
+    "one|": "ಘನ ಮೈಲು",
+    "other|": "ಘನ ಮೈಲುಗಳು"
+   }
+  },
+  "volume-cubic-yard": {
+   "gender": "",
+   "short": [
+    "yd³",
+    "ಗಜ³"
+   ],
+   "forms": {
+    "one|": "ಘನ ಗಜ",
+    "other|": "ಘನ ಗಜಗಳು"
+   }
+  },
+  "volume-cup": {
+   "gender": "",
+   "short": [
+    "c",
+    "ಕ"
+   ],
+   "forms": {
+    "one|": "ಕಪ್‍",
+    "other|": "ಕಪ್‍ಗಳು"
+   }
+  },
+  "volume-cup-metric": {
+   "gender": "neuter",
+   "short": [
+    "ಮೆ.ಕಪ್‌",
+    "ಮೆ.ಕ"
+   ],
+   "forms": {
+    "one|": "ಮೆಟ್ರಿಕ್‌ ಕಪ್‌",
+    "one|accusative": "ಮೆಟ್ರಿಕ್‌ ಕಪ್‌ ಅನ್ನು",
+    "one|dative": "ಮೆಟ್ರಿಕ್‌ ಕಪ್‌ಗೆ",
+    "one|genitive": "ಮೆಟ್ರಿಕ್‌ ಕಪ್‌ನ",
+    "one|locative": "ಮೆಟ್ರಿಕ್‌ ಕಪ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಮೆಟ್ರಿಕ್‌ ಕಪ್‌",
+    "other|": "ಮೆಟ್ರಿಕ್‌ ಕಪ್‌ಗಳು",
+    "other|accusative": "ಮೆಟ್ರಿಕ್‌ ಕಪ್‌ಗಳನ್ನು",
+    "other|dative": "ಮೆಟ್ರಿಕ್‌ ಕಪ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಮೆಟ್ರಿಕ್‌ ಕಪ್‌ಗಳ",
+    "other|locative": "ಮೆಟ್ರಿಕ್‌ ಕಪ್‌ಗಳಲ್ಲಿ",
+    "other|vocative": "ಮೆಟ್ರಿಕ್‌ ಕಪ್‌ಗಳು"
+   }
+  },
+  "volume-deciliter": {
+   "gender": "neuter",
+   "short": [
+    "dL",
+    "ಡೆ.ಲೀ"
+   ],
+   "forms": {
+    "one|": "ಡೆಸಿಲೀಟರ್‌",
+    "one|accusative": "ಡೆಸಿಲೀಟರ್‌ ಅನ್ನು",
+    "one|dative": "ಡೆಸಿಲೀಟರ್‌ಗೆ",
+    "one|genitive": "ಡೆಸಿಲೀಟರ್‌ನ",
+    "one|locative": "ಡೆಸಿಲೀಟರಲ್ಲಿ",
+    "other|": "ಡೆಸಿಲೀಟರ್‌‌ಗಳು",
+    "other|accusative": "ಡೆಸಿಲೀಟರ್‌‌ಗಳನ್ನು",
+    "other|dative": "ಡೆಸಿಲೀಟರ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಡೆಸಿಲೀಟರ್‌‌ಗಳ",
+    "other|locative": "ಡೆಸಿಲೀಟರ್‌‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "volume-dessert-spoon": {
+   "gender": "",
+   "short": [
+    "dstspn",
+    "ಡೆ.ಸ್ಪೂ"
+   ],
+   "forms": {
+    "one|": "ಡೆಸರ್ಟ್ ಸ್ಪೂನ್",
+    "other|": "ಡೆಸರ್ಟ್ ಸ್ಪೂನ್"
+   }
+  },
+  "volume-dessert-spoon-imperial": {
+   "gender": "",
+   "short": [
+    "dstspn Imp",
+    "ಡೆ.ಸ್ಪೂ.ಇಂಪಿ"
+   ],
+   "forms": {
+    "one|": "ಇಂಪಿರಿಯಲ್ ಡೆಸರ್ಟ್ ಸ್ಪೂನ್",
+    "other|": "ಇಂಪಿರಿಯಲ್ ಡೆಸರ್ಟ್ ಸ್ಪೂನ್"
+   }
+  },
+  "volume-dram": {
+   "gender": "",
+   "short": [
+    "ಡ್ರಾಮ್ ಫ್ಲೂ",
+    "ಡ್ರಾಮ್.ಫ್ಲೂ"
+   ],
+   "forms": {
+    "one|": "ಡ್ರಾಮ್",
+    "other|": "ಡ್ರಾಮ್"
+   }
+  },
+  "volume-drop": {
+   "gender": "",
+   "short": [
+    "drop",
+    "ಡ್ರಾಪ್"
+   ],
+   "forms": {
+    "other|": "ಡ್ರಾಪ್ಸ್"
+   }
+  },
+  "volume-fluid-ounce": {
+   "gender": "",
+   "short": [
+    "fl oz US",
+    "ಫ್ಲೂ.ಔ"
+   ],
+   "forms": {
+    "one|": "ಫ್ಲೂಯ್ಡ್ ಔನ್ಸ್",
+    "other|": "ಫ್ಲೂಯ್ಡ್ ಔನ್ಸ್‌ಗಳು"
+   }
+  },
+  "volume-fluid-ounce-imperial": {
+   "gender": "",
+   "short": [
+    "fl oz Imp."
+   ],
+   "forms": {
+    "one|": "ಇಂಪಿರಿಯಲ್ ಫ್ಲೂಯ್ಡ್ ಔನ್ಸ್‌",
+    "other|": "ಇಂಪಿರಿಯಲ್ ಫ್ಲೂಯ್ಡ್ ಔನ್ಸ್‌ಗಳು"
+   }
+  },
+  "volume-fluid-ounce-metric": {
+   "gender": "",
+   "short": [
+    "fl oz m."
+   ],
+   "forms": {
+    "one|": "ಮೆಟ್ರಿಕ್ ಫ್ಲೂಯ್ಡ್ ಔನ್ಸ್",
+    "other|": "ಮೆಟ್ರಿಕ್ ಫ್ಲೂಯ್ಡ್ ಔನ್ಸ್‌ಗಳು"
+   }
+  },
+  "volume-gallon": {
+   "gender": "",
+   "short": [
+    "gal US",
+    "ಗ್ಯಾ"
+   ],
+   "forms": {
+    "one|": "ಗ್ಯಾಲನ್‌",
+    "other|": "ಗ್ಯಾಲನ್‌ಗಳು"
+   }
+  },
+  "volume-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "gal Imp.",
+    "Imp ಗ್ಯಾ"
+   ],
+   "forms": {
+    "one|": "Imp ಗ್ಯಾಲನ್",
+    "other|": "Imp ಗ್ಯಾಲನ್"
+   }
+  },
+  "volume-hectoliter": {
+   "gender": "neuter",
+   "short": [
+    "hL",
+    "ಹೆ.ಲೀ"
+   ],
+   "forms": {
+    "one|": "ಹೆಕ್ಟೋಲೀಟರ್",
+    "one|accusative": "ಹೆಕ್ಟೋಲೀಟರ್ ಅನ್ನು",
+    "one|dative": "ಹೆಕ್ಟೋಲೀಟರ್‌ಗೆ",
+    "one|genitive": "ಹೆಕ್ಟೋಲೀಟರ್‌ನ",
+    "one|locative": "ಹೆಕ್ಟೋಲೀಟರ್‌ನಲ್ಲಿ",
+    "other|": "ಹೆಕ್ಟೋಲೀಟರ್‌ಗಳು",
+    "other|accusative": "ಹೆಕ್ಟೋಲೀಟರ್‌ಗಳನ್ನು",
+    "other|dative": "ಹೆಕ್ಟೋಲೀಟರ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಹೆಕ್ಟೋಲೀಟರ್‌ಗಳ",
+    "other|locative": "ಹೆಕ್ಟೋಲೀಟರ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "volume-jigger": {
+   "gender": "",
+   "short": [
+    "jigger",
+    "ಜಿಗರ್"
+   ],
+   "forms": {
+    "other|": "ಜಿಗರ್"
+   }
+  },
+  "volume-liter": {
+   "gender": "neuter",
+   "short": [
+    "l",
+    "ಲೀ"
+   ],
+   "forms": {
+    "one|": "ಲೀಟರ್",
+    "one|accusative": "ಲೀಟರನ್ನು",
+    "one|dative": "ಲೀಟರ್‌ಗೆ",
+    "one|genitive": "ಲೀಟರ್‌ನ",
+    "one|locative": "ಲೀಟರ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಲೀಟರ್",
+    "other|": "ಲೀಟರ್‌ಗಳು",
+    "other|accusative": "ಲೀಟರ್‌ಗಳನ್ನು",
+    "other|dative": "ಲೀಟರ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಲೀಟರ್‌ಗಳ",
+    "other|locative": "ಲೀಟರ್‌ಗಳಲ್ಲಿ",
+    "other|vocative": "ಲೀಟರ್‌ಗಳು"
+   }
+  },
+  "volume-megaliter": {
+   "gender": "neuter",
+   "short": [
+    "ML",
+    "ಮೆ.ಲೀ"
+   ],
+   "forms": {
+    "one|": "ಮೆಗಾ ಲೀಟರ್‌",
+    "one|accusative": "ಮೆಗಾ ಲೀಟರ್‌ ಅನ್ನು",
+    "one|dative": "ಮೆಗಾ ಲೀಟರ್‌ನ",
+    "one|genitive": "ಮೆಗಾ ಲೀಟರ್‌ನ",
+    "one|locative": "ಮೆಗಾ ಲೀಟರ್‌ನಲ್ಲಿ",
+    "other|": "ಮೆಗಾ ಲೀಟರ್‌‌ಗಳು",
+    "other|accusative": "ಮೆಗಾ ಲೀಟರ್‌‌ಗಳನ್ನು",
+    "other|dative": "ಮೆಗಾ ಲೀಟರ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಮೆಗಾ ಲೀಟರ್‌‌ಗಳ",
+    "other|locative": "ಮೆಗಾ ಲೀಟರ್‌‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "volume-milliliter": {
+   "gender": "neuter",
+   "short": [
+    "mL",
+    "ಮಿ.ಲೀ"
+   ],
+   "forms": {
+    "one|": "ಮಿಲಿಲೀಟರ್",
+    "one|accusative": "ಮಿಲಿಲೀಟರ್ ಅನ್ನು",
+    "one|dative": "ಮಿಲಿಲೀಟರ್‌ಗೆ",
+    "one|genitive": "ಮಿಲಿಲೀಟರ್‌ನ",
+    "one|locative": "ಮಿಲಿಲೀಟರ್‌ನಲ್ಲಿ",
+    "other|": "ಮಿಲಿಲೀಟರ್‌ಗಳು",
+    "other|accusative": "ಮಿಲಿಲೀಟರ್‌ಗಳನ್ನು",
+    "other|dative": "ಮಿಲಿಲೀಟರ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಮಿಲಿಲೀಟರ್‌ಗಳ",
+    "other|locative": "ಮಿಲಿಲೀಟರ್‌ಗಳಲ್ಲಿ"
+   }
+  },
+  "volume-pinch": {
+   "gender": "",
+   "short": [
+    "pinch",
+    "ಪಿಂಚ್"
+   ],
+   "forms": {
+    "other|": "ಪಿಂಚ್"
+   }
+  },
+  "volume-pint": {
+   "gender": "",
+   "short": [
+    "pt",
+    "ಪಿಂಟ್‌"
+   ],
+   "forms": {
+    "other|": "ಪಿಂಟ್‌ಗಳು"
+   }
+  },
+  "volume-pint-metric": {
+   "gender": "neuter",
+   "short": [
+    "mpt",
+    "ಮೆ.ಪಿಂ"
+   ],
+   "forms": {
+    "one|": "ಮೆಟ್ರಿಕ್ ಪಿಂಟ್",
+    "one|accusative": "ಮೆಟ್ರಿಕ್ ಪಿಂಟನ್ನು",
+    "one|dative": "ಮೆಟ್ರಿಕ್ ಪಿಂಟ್‌ಗೆ",
+    "one|genitive": "ಮೆಟ್ರಿಕ್ ಪಿಂಟ್‌ನ",
+    "one|locative": "ಮೆಟ್ರಿಕ್ ಪಿಂಟ್‌ನಲ್ಲಿ",
+    "one|vocative": "ಮೆಟ್ರಿಕ್ ಪಿಂಟ್",
+    "other|": "ಮೆಟ್ರಿಕ್ ಪಿಂಟ್‌ಗಳು",
+    "other|accusative": "ಮೆಟ್ರಿಕ್ ಪಿಂಟ್‌ಗಳನ್ನು",
+    "other|dative": "ಮೆಟ್ರಿಕ್ ಪಿಂಟ್‌ಗಳಿಗೆ",
+    "other|genitive": "ಮೆಟ್ರಿಕ್ ಪಿಂಟ್‌ಗಳ",
+    "other|locative": "ಮೆಟ್ರಿಕ್ ಪಿಂಟ್‌ಗಳಲ್ಲಿ",
+    "other|vocative": "ಮೆಟ್ರಿಕ್ ಪಿಂಟ್‌ಗಳು"
+   }
+  },
+  "volume-quart": {
+   "gender": "",
+   "short": [
+    "qt",
+    "ಕಾ.ಭಾ"
+   ],
+   "forms": {
+    "one|": "ಕಾಲುಭಾಗ",
+    "other|": "ಕಾಲುಭಾಗಗಳು"
+   }
+  },
+  "volume-quart-imperial": {
+   "gender": "",
+   "short": [
+    "qt Imp.",
+    "ಕ್ವಾ.ಇಂಪ್"
+   ],
+   "forms": {
+    "one|": "ಇಂಪಿರಿಯಲ್ ಕ್ವಾರ್ಟ್",
+    "other|": "ಇಂಪಿರಿಯಲ್ ಕ್ವಾರ್ಟ್"
+   }
+  },
+  "volume-tablespoon": {
+   "gender": "",
+   "short": [
+    "tbsp",
+    "ಟೇ.ಸ್ಪೂ"
+   ],
+   "forms": {
+    "one|": "ಟೇಬಲ್ ಸ್ಪೂನ್‍",
+    "other|": "ಟೇಬಲ್ ಸ್ಪೂನ್‍‍ಗಳು"
+   }
+  },
+  "volume-teaspoon": {
+   "gender": "",
+   "short": [
+    "tsp",
+    "ಟೀ ಸ್ಪೂ"
+   ],
+   "forms": {
+    "one|": "ಟೀ ಸ್ಪೂನ್‍",
+    "other|": "ಟೀ ಸ್ಪೂನ್‍ಗಳು"
+   }
+  }
+ },
+ "scales": {},
+ "decimal": ".",
+ "months": [
+  "ಜನವರಿ",
+  "ಫೆಬ್ರವರಿ",
+  "ಮಾರ್ಚ್",
+  "ಏಪ್ರಿಲ್",
+  "ಮೇ",
+  "ಜೂನ್",
+  "ಜುಲೈ",
+  "ಆಗಸ್ಟ್",
+  "ಸೆಪ್ಟೆಂಬರ್",
+  "ಅಕ್ಟೋಬರ್",
+  "ನವೆಂಬರ್",
+  "ಡಿಸೆಂಬರ್"
+ ],
+ "date": "MMMM d, y"
+}

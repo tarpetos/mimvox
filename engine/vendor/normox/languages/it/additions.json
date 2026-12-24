@@ -440,6 +440,15 @@
     "KB": [
       "digital-kilobyte"
     ],
+    "kw": [
+      "power-kilowatt"
+    ],
+    "kwh": [
+      "energy-kilowatt-hour"
+    ],
+    "L": [
+      "volume-liter"
+    ],
     "Kw": [
       "power-kilowatt"
     ],
@@ -641,6 +650,7 @@
   "short_if": {
     "ha": "\\s+(?:di|a)\\s+(?:terr|suol|superfic|bosc|vign|vit|uliv|oliv|pascol|frutt|prat|parc|forest|macchia|camp|aree|area|coltur|grano|mais|verde|seminativ)|\\s+(?:boscat|vitat|irrigu|coltivati\\b)|\\s*[.,;:)]|\\s*$",
     "l": "(?!\\s?')",
+    "L": "(?<!500L)(?<!500 L)(?<!30[34]L)(?<!316L)(?<!904L)(?<!30[34] L)(?<!316 L)(?<!904 L)(?!\\s?['\\d]|\\.\\s?\\d)",
     "m": "(?!\\s?')",
     "s": "(?!\\s?')",
     "t": "(?!\\s?')",
@@ -1287,6 +1297,9 @@
   "same": {
     "(?<!\\w)'(?=\\w)": "",
     "\\bper cento\\b": "percento",
+    "\\bvent'anni\\b": "venti anni",
+    "ant'anni\\b": "anta anni",
+    "\\btrent'anni\\b": "trenta anni",
     "(vent|trent|quarant|cinquant|sessant|settant|ottant|novant|mille|mila)un\\b": "\\1uno",
     "cent(uno?|undici|undicesim[oaie])\\b": "cento\\1",
     "centoott": "centott",
@@ -1393,6 +1406,12 @@
     "said": "in uno",
     "counts": "or[ae]|giorn|settiman|mes[ei]|ann[oi]|minut|partit|e |di |su "
   },
+  "unit_forms": {
+    "mass-kilogram": {
+      "one|": "chilo",
+      "other|": "chili"
+    }
+  },
   "proportion": {
     "before": "proporzion\\w+|scala|rapporto",
     "word": "a",
@@ -1441,10 +1460,14 @@
     "die": "al giorno",
     "m2": "al metro quadrato",
     "m3": "al metro cubo",
-    "m³": "al metro cubo"
+    "m³": "al metro cubo",
+    "mc": "al metro cubo",
+    "kWh": "a chilowattora",
+    "kwh": "a chilowattora"
   },
   "drops_vowel": "enn",
   "patterns": [
+    ["(?<=\\d) ?(?<!\\*)\\*(?!\\*) ?(?=\\d)", " per "],
     [
       "(?<!\\w)([Dd])ei 1/8(?= di finale)",
       "\\1egli ottavi"
@@ -1765,7 +1788,7 @@
     ],
     "sums": {"x": "per", ":": "diviso"},
     "week": {"short": ["lun", "mar", "mer", "gio", "ven", "sab", "dom"], "names": ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"], "join": " – ", "in": "il|al|dal|ogni", "clear": [], "and": "e|o"},
-    "said": [["(?<![\\w'])1'([0-5]\\d)[\\\"”](\\d\\d)(?!\\w)", "un minuto {1:count} secondi e {2:count} centesimi"], ["(?<![\\w'])(\\d{1,2})'([0-5]\\d)[\\\"”](\\d\\d)(?!\\w)", "{1:count} minuti {2:count} secondi e {3:count} centesimi"], ["(?i)((?<!\\w)(?:perso|vinto|vince|vinciamo|perde|perdiamo|finit[ao]|terminat[ao]|pareggi\\w*|batt\\w+)(?!\\w)[^.\\n]{0,40}?(?<![\\w.,])\\d{1,2} a) 1(?!\\w|[.,]\\d)", "{1} uno"], ["(?<!\\d)(\\d{3}/\\d{2}) ?R ?(\\d\\d)(?!\\d)", "{1} R {2:count}"]],
-    "ends": {"after": "ecc|a\\. ?C|d\\. ?C"}
+    "said": [["(?<![\\w.,+/:-])(?<!\\d )(3[2-9]\\d) (\\d{6,7})(?!\\w|[.,:/]\\d| \\d| ?[€%])", "{1:group}, {2:group}"], ["(?<![\\w'])1'([0-5]\\d)[\\\"”](\\d\\d)(?!\\w)", "un minuto {1:count} secondi e {2:count} centesimi"], ["(?<![\\w'])(\\d{1,2})'([0-5]\\d)[\\\"”](\\d\\d)(?!\\w)", "{1:count} minuti {2:count} secondi e {3:count} centesimi"], ["(?i)((?<!\\w)(?:perso|vinto|vince|vinciamo|perde|perdiamo|finit[ao]|terminat[ao]|pareggi\\w*|batt\\w+)(?!\\w)[^.\\n]{0,40}?(?<![\\w.,])\\d{1,2} a) 1(?!\\w|[.,]\\d)", "{1} uno"], ["(?<!\\d)(\\d{3}/\\d{2}) ?R ?(\\d\\d)(?!\\d)", "{1} R {2:count}"]],
+    "ends": {"goes_on": "Agata|Agnese|Agostino|Alessandro|Alessio|Ambrogio|Andrea|Angelo|Anna|Antonino|Antonio|Apollinare|Barbara|Bartolomeo|Basilio|Benedetto|Bernardino|Bernardo|Biagio|Bonaventura|Brigida|Carlo|Cassiano|Caterina|Cecilia|Chiara|Ciro|Cosma|Cosimo|Cristina|Cristoforo|Croce|Cuore|Daniele|Domenico|Donato|Elena|Elia|Eufemia|Eusebio|Eustachio|Famiglia|Faustino|Felice|Ferdinando|Filippo|Francesca|Francesco|Gaetano|Gennaro|Giacomo|Gimignano|Giorgio|Giovanni|Giovannino|Girolamo|Giuliano|Giulia|Giuseppe|Giusta|Giustina|Giusto|Grata|Gregorio|Ignazio|Ilario|Lazzaro|Leonardo|Leone|Lorenzo|Luca|Lucia|Luigi|Marco|Margherita|Maria|Marinella|Marino|Martino|Martire|Matteo|Maurizio|Mauro|Messa|Michele|Miniato|Monica|Natale|Nazario|Nicola|Nicolò|Niccolò|Pancrazio|Paolo|Pasqua|Patrizio|Pellegrino|Petronio|Pietro|Pio|Raffaele|Remo|Rita|Rocco|Romano|Rosa|Rosalia|Rosario|Sabina|Salvatore|Sebastiano|Severino|Severo|Siro|Sepolcro|Silvestro|Sofia|Spirito|Stefano|Susanna|Teresa|Tommaso|Trinità|Valentino|Venerdì|Vincenzo|Vitale|Vito|Vittore|Vittoria|Zaccaria|Zeno|Zita|Padre|Madre", "after": "ecc|a\\. ?C|d\\. ?C"}
   }
 }

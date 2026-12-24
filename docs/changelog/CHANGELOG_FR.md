@@ -128,10 +128,10 @@
 * **Normox écrit les nombres en toutes lettres :** Parler a un panneau **Normox** pour les nombres, les dates, les
   unités et les abréviations. **Remplacer** les écrit en toutes lettres, sous la forme que demande la phrase.
   **Surligner** laisse le texte tel quel, et la voix dit les mots. Cela s'applique à tout le texte, à une partie
-  sélectionnée ou automatiquement pendant la saisie. Cliquez sur un endroit modifié pour choisir une autre lecture ou
-  le rétablir ; l'annulation fonctionne aussi. Livre et Montage ont un interrupteur **Normox**. Il fonctionne en 16
-  langues, reste désactivé tant que vous ne l'utilisez pas et n'apparaît pas pour les autres langues. La première
-  utilisation télécharge ses modèles (27 Mo), et Mimvox les tient à jour.
+  sélectionnée ou automatiquement pendant la saisie. Cliquez sur un endroit modifié pour choisir une autre lecture ou le
+  rétablir ; l'annulation fonctionne aussi. Livre et Montage ont un interrupteur **Normox**. Il fonctionne dans les 70
+  langues et reste désactivé tant que vous ne l'utilisez pas. La première utilisation télécharge ses modèles (27 Mo), et
+  Mimvox les tient à jour.
 * **Choisissez comment lire les nombres incertains d'un livre :** avec **Normox** activé, Livre montre les passages dont
   Normox n'est pas sûr. Choisissez une autre lecture ou saisissez la vôtre avant la lecture du livre. Le texte du livre
   garde ses chiffres.

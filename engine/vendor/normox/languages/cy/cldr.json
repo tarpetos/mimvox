@@ -1,0 +1,2315 @@
+{
+ "numbers": {
+  "%spellout-numbering-year": {
+   "int": [
+    [0, 1, "=%spellout-numbering="]
+   ],
+   "dec": "=0.0="
+  },
+  "%spellout-numbering": {
+   "int": [
+    [0, 1, "=%spellout-cardinal-masculine="]
+   ]
+  },
+  "%spellout-cardinal-masculine": {
+   "int": [
+    [0, 1, "dim"],
+    [1, 1, "un"],
+    [2, 1, "dau"],
+    [3, 1, "tri"],
+    [4, 1, "pedwar"],
+    [5, 1, "pump"],
+    [6, 1, "chwech"],
+    [7, 1, "saith"],
+    [8, 1, "wyth"],
+    [9, 1, "naw"],
+    [10, 10, "un deg[ >>]"],
+    [20, 10, "dau ddeg[ >>]"],
+    [30, 10, "<%spellout-cardinal-masculine-before-consonant< deg[ >>]"],
+    [100, 100, "<%spellout-cardinal-masculine-before-consonant< cant[ >>]"],
+    [1000, 1000, "<%spellout-cardinal-masculine-before-consonant< mil[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine-before-consonant< miliwn[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine-before-consonant< biliwn[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine-before-consonant< triliwn[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine-before-consonant< kwadriliwn[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pwynt >>"
+  },
+  "%spellout-cardinal-masculine-before-consonant": {
+   "int": [
+    [0, 1, "dim"],
+    [1, 1, "un"],
+    [2, 1, "dau"],
+    [3, 1, "tri"],
+    [4, 1, "pedwar"],
+    [5, 1, "pum"],
+    [6, 1, "chwe"],
+    [7, 1, "saith"],
+    [8, 1, "wyth"],
+    [9, 1, "naw"],
+    [10, 10, "un deg[ >>]"],
+    [20, 10, "dau ddeg[ >>]"],
+    [30, 10, "<%spellout-cardinal-masculine-before-consonant< deg[ >>]"],
+    [100, 100, "<%spellout-cardinal-masculine-before-consonant< cant[ >>]"],
+    [1000, 1000, "<%spellout-cardinal-masculine-before-consonant< mil[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine-before-consonant< miliwn[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine-before-consonant< biliwn[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine-before-consonant< triliwn[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine-before-consonant< kwadriliwn[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pwynt >>"
+  },
+  "%spellout-cardinal-feminine": {
+   "int": [
+    [0, 1, "dim"],
+    [1, 1, "un"],
+    [2, 1, "dwy"],
+    [3, 1, "tair"],
+    [4, 1, "pedair"],
+    [5, 1, "pump"],
+    [6, 1, "chwech"],
+    [7, 1, "saith"],
+    [8, 1, "wyth"],
+    [9, 1, "naw"],
+    [10, 10, "un deg[ >>]"],
+    [20, 10, "dau ddeg[ >>]"],
+    [30, 10, "<%spellout-cardinal-masculine-before-consonant< deg[ >>]"],
+    [100, 100, "<%spellout-cardinal-masculine-before-consonant< cant[ >>]"],
+    [1000, 1000, "<%spellout-cardinal-masculine-before-consonant< mil[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine-before-consonant< miliwn[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine-before-consonant< biliwn[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine-before-consonant< triliwn[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine-before-consonant< kwadriliwn[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pwynt >>"
+  },
+  "%spellout-cardinal-feminine-before-consonant": {
+   "int": [
+    [0, 1, "dim"],
+    [1, 1, "un"],
+    [2, 1, "dwy"],
+    [3, 1, "tair"],
+    [4, 1, "pedair"],
+    [5, 1, "pum"],
+    [6, 1, "chwe"],
+    [7, 1, "saith"],
+    [8, 1, "wyth"],
+    [9, 1, "naw"],
+    [10, 10, "un deg[ >>]"],
+    [20, 10, "dau ddeg[ >>]"],
+    [30, 10, "<%spellout-cardinal-masculine-before-consonant< deg[ >>]"],
+    [100, 100, "<%spellout-cardinal-masculine-before-consonant< cant[ >>]"],
+    [1000, 1000, "<%spellout-cardinal-masculine-before-consonant< mil[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine-before-consonant< miliwn[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine-before-consonant< biliwn[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine-before-consonant< triliwn[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine-before-consonant< kwadriliwn[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< pwynt >>"
+  }
+ },
+ "plurals": {
+  "zero": "n = 0",
+  "one": "n = 1",
+  "two": "n = 2",
+  "few": "n = 3",
+  "many": "n = 6"
+ },
+ "units": {
+  "acceleration-g-force": {
+   "gender": "",
+   "short": [
+    "G"
+   ],
+   "forms": {
+    "one|": "grym disgyrchedd",
+    "other|": "grym disgyrchedd"
+   }
+  },
+  "acceleration-meter-per-square-second": {
+   "gender": "",
+   "short": [
+    "m/s²",
+    "m/eil²"
+   ],
+   "forms": {
+    "one|": "metr yr eiliad sgwâr",
+    "other|": "metr yr eiliad sgwâr"
+   }
+  },
+  "angle-arc-minute": {
+   "gender": "",
+   "short": [
+    "′",
+    "archfun"
+   ],
+   "forms": {
+    "zero|": "archfunud",
+    "one|": "archfunud",
+    "two|": "archfunud",
+    "few|": "archfunud",
+    "many|": "archfunud",
+    "other|": "archfunud"
+   }
+  },
+  "angle-arc-second": {
+   "gender": "",
+   "short": [
+    "″",
+    "archeiliad"
+   ],
+   "forms": {
+    "other|": "archeiliad"
+   }
+  },
+  "angle-degree": {
+   "gender": "",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "zero|": "gradd",
+    "one|": "radd",
+    "two|": "radd",
+    "few|": "gradd",
+    "many|": "gradd",
+    "other|": "gradd"
+   }
+  },
+  "angle-radian": {
+   "gender": "",
+   "short": [
+    "rad"
+   ],
+   "forms": {
+    "one|": "radian",
+    "two|": "radian",
+    "few|": "radian",
+    "other|": "radian"
+   }
+  },
+  "angle-revolution": {
+   "gender": "",
+   "short": [
+    "rev",
+    "gylchdro",
+    "chylchdro",
+    "cylchdro"
+   ],
+   "forms": {
+    "two|": "gylchdro",
+    "few|": "cylchdro",
+    "other|": "cylchdro"
+   }
+  },
+  "angle-steradian": {
+   "gender": "",
+   "short": [
+    "sr"
+   ],
+   "forms": {
+    "one|": "steradian",
+    "other|": "steradian"
+   }
+  },
+  "area-acre": {
+   "gender": "",
+   "short": [
+    "ac",
+    "erw"
+   ],
+   "forms": {
+    "other|": "erw"
+   }
+  },
+  "area-dunam": {
+   "gender": "",
+   "short": [
+    "dunam",
+    "ddunam"
+   ],
+   "forms": {
+    "two|": "ddunam"
+   }
+  },
+  "area-hectare": {
+   "gender": "",
+   "short": [
+    "ha"
+   ],
+   "forms": {
+    "one|": "hectar",
+    "other|": "hectar"
+   }
+  },
+  "area-square-centimeter": {
+   "gender": "",
+   "short": [
+    "cm²"
+   ],
+   "forms": {
+    "one|": "centimetr sgwâr",
+    "other|": "centimetr sgwâr"
+   }
+  },
+  "area-square-foot": {
+   "gender": "",
+   "short": [
+    "ft²",
+    "tr²"
+   ],
+   "forms": {
+    "zero|": "troedfedd sgwâr",
+    "one|": "droedfedd sgwâr",
+    "two|": "droedfedd sgwâr",
+    "few|": "troedfedd sgwâr",
+    "many|": "throedfedd sgwâr",
+    "other|": "troedfedd sgwâr"
+   }
+  },
+  "area-square-inch": {
+   "gender": "",
+   "short": [
+    "in²",
+    "mod²"
+   ],
+   "forms": {
+    "zero|": "modfedd sgwâr",
+    "one|": "modfedd sgwâr",
+    "two|": "fodfedd sgwâr",
+    "few|": "modfedd sgwâr",
+    "many|": "modfedd sgwâr",
+    "other|": "modfedd sgwâr"
+   }
+  },
+  "area-square-kilometer": {
+   "gender": "",
+   "short": [
+    "km²"
+   ],
+   "forms": {
+    "other|": "cilometr sgwâr"
+   }
+  },
+  "area-square-meter": {
+   "gender": "",
+   "short": [
+    "m²"
+   ],
+   "forms": {
+    "one|": "metr sgwâr",
+    "other|": "metr sgwâr"
+   }
+  },
+  "area-square-mile": {
+   "gender": "",
+   "short": [
+    "mi²"
+   ],
+   "forms": {
+    "zero|": "milltir sgwâr",
+    "one|": "filltir sgwâr",
+    "two|": "filltir sgwâr",
+    "few|": "milltir sgwâr",
+    "many|": "milltir sgwâr",
+    "other|": "milltir sgwâr"
+   }
+  },
+  "area-square-yard": {
+   "gender": "",
+   "short": [
+    "yd²",
+    "llath²"
+   ],
+   "forms": {
+    "zero|": "llath sgwâr",
+    "one|": "llath sgwâr",
+    "two|": "lath sgwâr",
+    "few|": "llath sgwâr",
+    "many|": "llath sgwâr",
+    "other|": "llath sgwâr"
+   }
+  },
+  "concentr-item": {
+   "gender": "",
+   "short": [
+    "item",
+    "eitem"
+   ],
+   "forms": {
+    "other|": "eitem"
+   }
+  },
+  "concentr-karat": {
+   "gender": "",
+   "short": [
+    "kt"
+   ],
+   "forms": {
+    "zero|": "karat",
+    "one|": "karat",
+    "other|": "karat"
+   }
+  },
+  "concentr-milligram-ofglucose-per-deciliter": {
+   "gender": "",
+   "short": [
+    "mg/dL"
+   ],
+   "forms": {
+    "one|": "miligram y decilitr",
+    "other|": "miligram y decilitr"
+   }
+  },
+  "concentr-millimole-per-liter": {
+   "gender": "",
+   "short": [
+    "mmol/L"
+   ],
+   "forms": {
+    "one|": "milimôl y litr",
+    "other|": "milimôl y litr"
+   }
+  },
+  "concentr-mole": {
+   "gender": "",
+   "short": [
+    "mol",
+    "môl"
+   ],
+   "forms": {
+    "other|": "môl"
+   }
+  },
+  "concentr-ofglucose": {
+   "gender": "",
+   "short": [
+    "Glc"
+   ],
+   "forms": {
+    "one|": "o glwcos"
+   }
+  },
+  "concentr-part": {
+   "gender": "",
+   "short": [
+    "part",
+    "rhan"
+   ],
+   "forms": {
+    "two|": "ran",
+    "other|": "rhan"
+   }
+  },
+  "concentr-part-per-1e6": {
+   "gender": "",
+   "short": [
+    "ppm"
+   ],
+   "forms": {
+    "zero|": "rhan pob miliwn",
+    "one|": "rhan pob miliwn",
+    "two|": "ran pob miliwn",
+    "few|": "rhan pob miliwn",
+    "many|": "rhan pob miliwn",
+    "other|": "rhan pob miliwn"
+   }
+  },
+  "concentr-part-per-1e9": {
+   "gender": "",
+   "short": [
+    "ppb"
+   ],
+   "forms": {
+    "one|": "rhan fesul biliwn",
+    "two|": "rhan fesul biliwn",
+    "few|": "rhan fesul biliwn",
+    "many|": "rhan fesul biliwn",
+    "other|": "rhan fesul biliwn"
+   }
+  },
+  "concentr-percent": {
+   "gender": "",
+   "short": [
+    "%"
+   ],
+   "forms": {
+    "one|": "y cant",
+    "other|": "y cant"
+   }
+  },
+  "concentr-permille": {
+   "gender": "",
+   "short": [
+    "‰"
+   ],
+   "forms": {
+    "one|": "permille",
+    "other|": "permille"
+   }
+  },
+  "concentr-permyriad": {
+   "gender": "",
+   "short": [
+    "‱"
+   ],
+   "forms": {
+    "one|": "permyriad",
+    "other|": "permyriad"
+   }
+  },
+  "consumption-liter-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "L/100km"
+   ],
+   "forms": {
+    "one|": "litr y 100 cilometr",
+    "other|": "litr y 100 cilometr"
+   }
+  },
+  "consumption-liter-per-kilometer": {
+   "gender": "",
+   "short": [
+    "L/km"
+   ],
+   "forms": {
+    "one|": "litr y cilometr",
+    "other|": "litr y cilometr"
+   }
+  },
+  "consumption-mile-per-gallon": {
+   "gender": "",
+   "short": [
+    "mpg US",
+    "mpg"
+   ],
+   "forms": {
+    "one|": "filltir y galwyn",
+    "other|": "milltir y galwyn"
+   }
+  },
+  "consumption-mile-per-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "mpg Imp."
+   ],
+   "forms": {
+    "one|": "milltir y galwyn Imp.",
+    "other|": "milltir y galwyn Imp."
+   }
+  },
+  "digital-bit": {
+   "gender": "",
+   "short": [
+    "bit",
+    "did"
+   ],
+   "forms": {
+    "other|": "did"
+   }
+  },
+  "digital-byte": {
+   "gender": "",
+   "short": [
+    "byte",
+    "feit",
+    "beit"
+   ],
+   "forms": {
+    "two|": "feit",
+    "other|": "beit"
+   }
+  },
+  "digital-gigabit": {
+   "gender": "",
+   "short": [
+    "Gb"
+   ],
+   "forms": {
+    "one|": "gigadid",
+    "other|": "gigadid"
+   }
+  },
+  "digital-gigabyte": {
+   "gender": "",
+   "short": [
+    "GB"
+   ],
+   "forms": {
+    "one|": "gigabeit",
+    "other|": "gigabeit"
+   }
+  },
+  "digital-kilobit": {
+   "gender": "",
+   "short": [
+    "kb"
+   ],
+   "forms": {
+    "one|": "cilodid",
+    "other|": "cilodid"
+   }
+  },
+  "digital-kilobyte": {
+   "gender": "",
+   "short": [
+    "kB"
+   ],
+   "forms": {
+    "one|": "cilobeit",
+    "other|": "cilobeit"
+   }
+  },
+  "digital-megabit": {
+   "gender": "",
+   "short": [
+    "Mb"
+   ],
+   "forms": {
+    "one|": "megadid",
+    "other|": "megadid"
+   }
+  },
+  "digital-megabyte": {
+   "gender": "",
+   "short": [
+    "MB"
+   ],
+   "forms": {
+    "one|": "megabeit",
+    "other|": "megabeit"
+   }
+  },
+  "digital-petabyte": {
+   "gender": "",
+   "short": [
+    "PB"
+   ],
+   "forms": {
+    "one|": "petabyte",
+    "other|": "petabyte"
+   }
+  },
+  "digital-terabit": {
+   "gender": "",
+   "short": [
+    "Tb"
+   ],
+   "forms": {
+    "one|": "teradid",
+    "other|": "teradid"
+   }
+  },
+  "digital-terabyte": {
+   "gender": "",
+   "short": [
+    "TB"
+   ],
+   "forms": {
+    "one|": "terabeit",
+    "other|": "terabeit"
+   }
+  },
+  "duration-century": {
+   "gender": "",
+   "short": [
+    "c"
+   ],
+   "forms": {
+    "zero|": "canrif",
+    "one|": "canrif",
+    "two|": "ganrif",
+    "few|": "canrif",
+    "many|": "canrif",
+    "other|": "canrif"
+   }
+  },
+  "duration-day": {
+   "gender": "",
+   "short": [
+    "d",
+    "ddiwrnod",
+    "diwrnod"
+   ],
+   "forms": {
+    "two|": "ddiwrnod",
+    "other|": "diwrnod"
+   }
+  },
+  "duration-decade": {
+   "gender": "",
+   "short": [
+    "dec",
+    "degawd",
+    "deg"
+   ],
+   "forms": {
+    "zero|": "degawd",
+    "one|": "degawd",
+    "two|": "degawd",
+    "few|": "degawd",
+    "many|": "degawd",
+    "other|": "degawd"
+   }
+  },
+  "duration-hour": {
+   "gender": "",
+   "short": [
+    "h",
+    "awr"
+   ],
+   "forms": {
+    "other|": "awr"
+   }
+  },
+  "duration-microsecond": {
+   "gender": "",
+   "short": [
+    "μs"
+   ],
+   "forms": {
+    "zero|": "microeiliadau",
+    "one|": "microeiliadau",
+    "two|": "microeiliadau",
+    "few|": "microeiliadau",
+    "many|": "microeiliadau",
+    "other|": "microeiliadau"
+   }
+  },
+  "duration-millisecond": {
+   "gender": "",
+   "short": [
+    "milieil",
+    "ms"
+   ],
+   "forms": {
+    "zero|": "milieiliad",
+    "one|": "milieiliad",
+    "two|": "filieiliad",
+    "few|": "milieiliad",
+    "many|": "milieiliad",
+    "other|": "milieiliad"
+   }
+  },
+  "duration-minute": {
+   "gender": "",
+   "short": [
+    "min",
+    "mun"
+   ],
+   "forms": {
+    "zero|": "munud",
+    "one|": "munud",
+    "two|": "funud",
+    "few|": "munud",
+    "many|": "munud",
+    "other|": "munud"
+   }
+  },
+  "duration-month": {
+   "gender": "",
+   "short": [
+    "m",
+    "fis",
+    "mis"
+   ],
+   "forms": {
+    "two|": "fis",
+    "other|": "mis"
+   }
+  },
+  "duration-nanosecond": {
+   "gender": "",
+   "short": [
+    "ns"
+   ],
+   "forms": {
+    "zero|": "nanoeiliadau",
+    "one|": "nanoeiliadau",
+    "two|": "nanoeiliadau",
+    "few|": "nanoeiliadau",
+    "many|": "nanoeiliadau",
+    "other|": "nanoeiliadau"
+   }
+  },
+  "duration-night": {
+   "gender": "",
+   "short": [
+    "night",
+    "noson"
+   ],
+   "forms": {
+    "other|": "noson"
+   }
+  },
+  "duration-quarter": {
+   "gender": "",
+   "short": [
+    "q",
+    "chw"
+   ],
+   "forms": {
+    "one|": "chwateri",
+    "other|": "chwater"
+   }
+  },
+  "duration-second": {
+   "gender": "",
+   "short": [
+    "s",
+    "eil"
+   ],
+   "forms": {
+    "zero|": "eiliad",
+    "one|": "eiliad",
+    "two|": "eiliad",
+    "few|": "eiliad",
+    "many|": "eiliad",
+    "other|": "eiliad"
+   }
+  },
+  "duration-week": {
+   "gender": "",
+   "short": [
+    "w",
+    "ws"
+   ],
+   "forms": {
+    "zero|": "wythnos",
+    "one|": "wythnos",
+    "two|": "wythnos",
+    "few|": "wythnos",
+    "many|": "wythnos",
+    "other|": "wythnos"
+   }
+  },
+  "duration-year": {
+   "gender": "",
+   "short": [
+    "y",
+    "bl"
+   ],
+   "forms": {
+    "zero|": "mlynedd",
+    "one|": "flwyddyn",
+    "two|": "flynedd",
+    "few|": "blynedd",
+    "many|": "blynedd",
+    "other|": "mlynedd"
+   }
+  },
+  "electric-ampere": {
+   "gender": "",
+   "short": [
+    "A"
+   ],
+   "forms": {
+    "one|": "amper",
+    "other|": "amper"
+   }
+  },
+  "electric-coulomb": {
+   "gender": "",
+   "short": [
+    "C"
+   ],
+   "forms": {
+    "one|": "coulomb",
+    "other|": "coulomb"
+   }
+  },
+  "electric-farad": {
+   "gender": "",
+   "short": [
+    "F"
+   ],
+   "forms": {
+    "one|": "ffarad",
+    "other|": "ffarad"
+   }
+  },
+  "electric-henry": {
+   "gender": "",
+   "short": [
+    "H"
+   ],
+   "forms": {
+    "one|": "henry",
+    "other|": "henry"
+   }
+  },
+  "electric-milliampere": {
+   "gender": "",
+   "short": [
+    "mA"
+   ],
+   "forms": {
+    "one|": "miliamper",
+    "other|": "miliamper"
+   }
+  },
+  "electric-ohm": {
+   "gender": "",
+   "short": [
+    "Ω"
+   ],
+   "forms": {
+    "one|": "ohm",
+    "other|": "ohm"
+   }
+  },
+  "electric-siemens": {
+   "gender": "",
+   "short": [
+    "S"
+   ],
+   "forms": {
+    "one|": "siemens",
+    "other|": "siemens"
+   }
+  },
+  "electric-volt": {
+   "gender": "",
+   "short": [
+    "V"
+   ],
+   "forms": {
+    "one|": "folt",
+    "other|": "folt"
+   }
+  },
+  "energy-becquerel": {
+   "gender": "",
+   "short": [
+    "Bq"
+   ],
+   "forms": {
+    "one|": "becquerel",
+    "other|": "becquerel"
+   }
+  },
+  "energy-british-thermal-unit": {
+   "gender": "",
+   "short": [
+    "Btu"
+   ],
+   "forms": {
+    "one|": "uned thermol Prydain",
+    "other|": "uned thermol Prydain"
+   }
+  },
+  "energy-calorie": {
+   "gender": "",
+   "short": [
+    "cal"
+   ],
+   "forms": {
+    "one|": "calori",
+    "other|": "calori"
+   }
+  },
+  "energy-calorie-it": {
+   "gender": "",
+   "short": [
+    "cal-IT"
+   ],
+   "forms": {
+    "one|": "calori [IT]"
+   }
+  },
+  "energy-electronvolt": {
+   "gender": "",
+   "short": [
+    "eV"
+   ],
+   "forms": {
+    "one|": "electronfolt",
+    "other|": "electronfolt"
+   }
+  },
+  "energy-foodcalorie": {
+   "gender": "",
+   "short": [
+    "Cal"
+   ],
+   "forms": {
+    "one|": "Calori",
+    "other|": "Calori"
+   }
+  },
+  "energy-gray": {
+   "gender": "",
+   "short": [
+    "Gy"
+   ],
+   "forms": {
+    "one|": "gray",
+    "other|": "gray"
+   }
+  },
+  "energy-joule": {
+   "gender": "",
+   "short": [
+    "J"
+   ],
+   "forms": {
+    "one|": "joule",
+    "other|": "joule"
+   }
+  },
+  "energy-kilocalorie": {
+   "gender": "",
+   "short": [
+    "kcal"
+   ],
+   "forms": {
+    "one|": "cilocalori",
+    "other|": "cilocalori"
+   }
+  },
+  "energy-kilojoule": {
+   "gender": "",
+   "short": [
+    "kJ"
+   ],
+   "forms": {
+    "one|": "cilojoule",
+    "other|": "cilojoule"
+   }
+  },
+  "energy-kilowatt-hour": {
+   "gender": "",
+   "short": [
+    "kWh",
+    "kW-awr"
+   ],
+   "forms": {
+    "one|": "cilowat awr",
+    "other|": "cilowat awr"
+   }
+  },
+  "energy-sievert": {
+   "gender": "",
+   "short": [
+    "Sv"
+   ],
+   "forms": {
+    "one|": "sievert",
+    "other|": "sievert"
+   }
+  },
+  "force-kilowatt-hour-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "kWh/100km"
+   ],
+   "forms": {
+    "one|": "cilowat-awr fesul 100 cilomedr",
+    "other|": "cilowat-awr fesul 100 cilomedr"
+   }
+  },
+  "force-newton": {
+   "gender": "",
+   "short": [
+    "N"
+   ],
+   "forms": {
+    "one|": "newton",
+    "other|": "newton"
+   }
+  },
+  "force-pound-force": {
+   "gender": "",
+   "short": [
+    "lbf"
+   ],
+   "forms": {
+    "one|": "pwys o rym",
+    "other|": "pwysau o rym"
+   }
+  },
+  "frequency-gigahertz": {
+   "gender": "",
+   "short": [
+    "GHz"
+   ],
+   "forms": {
+    "one|": "gigaherts",
+    "other|": "gigaherts"
+   }
+  },
+  "frequency-hertz": {
+   "gender": "",
+   "short": [
+    "Hz"
+   ],
+   "forms": {
+    "one|": "herts",
+    "other|": "herts"
+   }
+  },
+  "frequency-kilohertz": {
+   "gender": "",
+   "short": [
+    "kHz"
+   ],
+   "forms": {
+    "one|": "ciloherts",
+    "other|": "ciloherts"
+   }
+  },
+  "frequency-megahertz": {
+   "gender": "",
+   "short": [
+    "MHz"
+   ],
+   "forms": {
+    "zero|": "megaherts",
+    "one|": "megaherts",
+    "other|": "megaherts"
+   }
+  },
+  "graphics-dot": {
+   "gender": "",
+   "short": [
+    "dot"
+   ],
+   "forms": {
+    "one|": "dot",
+    "other|": "dot"
+   }
+  },
+  "graphics-dot-per-centimeter": {
+   "gender": "",
+   "short": [
+    "dpcm"
+   ],
+   "forms": {
+    "one|": "dot mewn centimedr",
+    "other|": "dot mewn centimedr"
+   }
+  },
+  "graphics-megapixel": {
+   "gender": "",
+   "short": [
+    "MP"
+   ],
+   "forms": {
+    "one|": "megapicsel",
+    "other|": "megapicsel"
+   }
+  },
+  "graphics-pixel": {
+   "gender": "",
+   "short": [
+    "px"
+   ],
+   "forms": {
+    "one|": "picsel",
+    "other|": "picsel"
+   }
+  },
+  "graphics-pixel-per-centimeter": {
+   "gender": "",
+   "short": [
+    "ppcm"
+   ],
+   "forms": {
+    "one|": "picsel mewn centimedr",
+    "other|": "picsel mewn centimedr"
+   }
+  },
+  "graphics-pixel-per-inch": {
+   "gender": "",
+   "short": [
+    "ppi"
+   ],
+   "forms": {
+    "one|": "picsel mewn modfedd",
+    "other|": "picsel mewn modfedd"
+   }
+  },
+  "length-astronomical-unit": {
+   "gender": "",
+   "short": [
+    "au",
+    "u.s."
+   ],
+   "forms": {
+    "zero|": "uned seryddol",
+    "one|": "uned seryddol",
+    "two|": "uned seryddol",
+    "few|": "uned seryddol",
+    "many|": "uned seryddol",
+    "other|": "uned seryddol"
+   }
+  },
+  "length-centimeter": {
+   "gender": "",
+   "short": [
+    "cm"
+   ],
+   "forms": {
+    "one|": "centimetr",
+    "other|": "centimetr"
+   }
+  },
+  "length-decimeter": {
+   "gender": "",
+   "short": [
+    "dm"
+   ],
+   "forms": {
+    "one|": "decimetr",
+    "other|": "decimetr"
+   }
+  },
+  "length-earth-radius": {
+   "gender": "",
+   "short": [
+    "R⊕"
+   ],
+   "forms": {
+    "one|": "radiws y Ddaear",
+    "other|": "radiws y Ddaear"
+   }
+  },
+  "length-fathom": {
+   "gender": "",
+   "short": [
+    "fth",
+    "wryd",
+    "gwryd"
+   ],
+   "forms": {
+    "two|": "wryd",
+    "other|": "gwryd"
+   }
+  },
+  "length-foot": {
+   "gender": "",
+   "short": [
+    "ft",
+    "′"
+   ],
+   "forms": {
+    "zero|": "troedfedd",
+    "one|": "droedfedd",
+    "two|": "droedfedd",
+    "few|": "troedfedd",
+    "many|": "throedfedd",
+    "other|": "troedfedd"
+   }
+  },
+  "length-furlong": {
+   "gender": "",
+   "short": [
+    "fur",
+    "yst"
+   ],
+   "forms": {
+    "zero|": "ystaden",
+    "one|": "ystaden",
+    "two|": "ystaden",
+    "few|": "ystaden",
+    "many|": "ystaden",
+    "other|": "ystaden"
+   }
+  },
+  "length-inch": {
+   "gender": "",
+   "short": [
+    "in",
+    "fodfedd",
+    "modfedd"
+   ],
+   "forms": {
+    "one|": "fodfedd",
+    "two|": "fodfedd",
+    "other|": "modfedd"
+   }
+  },
+  "length-kilometer": {
+   "gender": "",
+   "short": [
+    "km"
+   ],
+   "forms": {
+    "one|": "cilometr",
+    "other|": "cilometr"
+   }
+  },
+  "length-light-year": {
+   "gender": "",
+   "short": [
+    "ly",
+    "bg"
+   ],
+   "forms": {
+    "zero|": "blwyddyn golau",
+    "one|": "flwyddyn golau",
+    "two|": "flwyddyn golau",
+    "few|": "blwyddyn golau",
+    "many|": "blwyddyn golau",
+    "other|": "blwyddyn golau"
+   }
+  },
+  "length-meter": {
+   "gender": "",
+   "short": [
+    "m"
+   ],
+   "forms": {
+    "one|": "metr",
+    "other|": "metr"
+   }
+  },
+  "length-micrometer": {
+   "gender": "",
+   "short": [
+    "μm"
+   ],
+   "forms": {
+    "one|": "micrometr",
+    "other|": "micrometr"
+   }
+  },
+  "length-mile": {
+   "gender": "",
+   "short": [
+    "mi"
+   ],
+   "forms": {
+    "one|": "filltir",
+    "two|": "filltir",
+    "few|": "milltir",
+    "many|": "milltir",
+    "other|": "milltir"
+   }
+  },
+  "length-mile-scandinavian": {
+   "gender": "",
+   "short": [
+    "smi",
+    "mi Sgand."
+   ],
+   "forms": {
+    "zero|": "milltir Sgandinafia",
+    "one|": "filltir Sgandinafia",
+    "two|": "filltir Sgandinafia",
+    "few|": "milltir Sgandinafia",
+    "many|": "milltir Sgandinafia",
+    "other|": "milltir Sgandinafia"
+   }
+  },
+  "length-millimeter": {
+   "gender": "",
+   "short": [
+    "mm"
+   ],
+   "forms": {
+    "one|": "milimetr",
+    "two|": "filimetr",
+    "other|": "milimetr"
+   }
+  },
+  "length-nanometer": {
+   "gender": "",
+   "short": [
+    "nm"
+   ],
+   "forms": {
+    "one|": "nanometr",
+    "other|": "nanometr"
+   }
+  },
+  "length-nautical-mile": {
+   "gender": "",
+   "short": [
+    "nmi",
+    "mi fôr"
+   ],
+   "forms": {
+    "zero|": "milltir fôr",
+    "one|": "filltir fôr",
+    "two|": "filltir fôr",
+    "few|": "milltir fôr",
+    "many|": "milltir fôr",
+    "other|": "milltir fôr"
+   }
+  },
+  "length-parsec": {
+   "gender": "",
+   "short": [
+    "pc"
+   ],
+   "forms": {
+    "zero|": "parsec",
+    "one|": "parsec",
+    "other|": "parsec"
+   }
+  },
+  "length-picometer": {
+   "gender": "",
+   "short": [
+    "pm"
+   ],
+   "forms": {
+    "one|": "picometr",
+    "other|": "picometr"
+   }
+  },
+  "length-point": {
+   "gender": "",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "zero|": "pwynt",
+    "one|": "pwynt",
+    "two|": "bwynt",
+    "other|": "pwynt"
+   }
+  },
+  "length-solar-radius": {
+   "gender": "",
+   "short": [
+    "R☉"
+   ],
+   "forms": {
+    "one|": "radiws solar",
+    "other|": "radiws solar"
+   }
+  },
+  "length-yard": {
+   "gender": "",
+   "short": [
+    "yd",
+    "lath",
+    "llath"
+   ],
+   "forms": {
+    "two|": "lath",
+    "other|": "llath"
+   }
+  },
+  "light-lux": {
+   "gender": "",
+   "short": [
+    "lx"
+   ],
+   "forms": {
+    "zero|": "lwcs",
+    "one|": "lwcs",
+    "other|": "lwcs"
+   }
+  },
+  "light-solar-luminosity": {
+   "gender": "",
+   "short": [
+    "L☉"
+   ],
+   "forms": {
+    "one|": "goleuedd solar",
+    "other|": "goleueddau solar"
+   }
+  },
+  "magnetic-tesla": {
+   "gender": "",
+   "short": [
+    "T"
+   ],
+   "forms": {
+    "one|": "tesla",
+    "other|": "tesla"
+   }
+  },
+  "magnetic-weber": {
+   "gender": "",
+   "short": [
+    "Wb"
+   ],
+   "forms": {
+    "one|": "weber",
+    "other|": "weber"
+   }
+  },
+  "mass-carat": {
+   "gender": "",
+   "short": [
+    "CD"
+   ],
+   "forms": {
+    "zero|": "carat",
+    "one|": "carat",
+    "other|": "carat"
+   }
+  },
+  "mass-dalton": {
+   "gender": "",
+   "short": [
+    "Da"
+   ],
+   "forms": {
+    "one|": "dalton",
+    "other|": "dalton"
+   }
+  },
+  "mass-earth-mass": {
+   "gender": "",
+   "short": [
+    "M⊕"
+   ],
+   "forms": {
+    "one|": "más ddaear",
+    "other|": "más ddaear"
+   }
+  },
+  "mass-grain": {
+   "gender": "",
+   "short": [
+    "grain",
+    "raen",
+    "graen"
+   ],
+   "forms": {
+    "two|": "raen",
+    "other|": "graen"
+   }
+  },
+  "mass-gram": {
+   "gender": "",
+   "short": [
+    "g"
+   ],
+   "forms": {
+    "one|": "gram",
+    "other|": "gram"
+   }
+  },
+  "mass-kilogram": {
+   "gender": "",
+   "short": [
+    "kg"
+   ],
+   "forms": {
+    "one|": "cilogram",
+    "other|": "cilogram"
+   }
+  },
+  "mass-microgram": {
+   "gender": "",
+   "short": [
+    "μg"
+   ],
+   "forms": {
+    "one|": "microgram",
+    "other|": "microgram"
+   }
+  },
+  "mass-milligram": {
+   "gender": "",
+   "short": [
+    "mg"
+   ],
+   "forms": {
+    "zero|": "miligram",
+    "one|": "miligram",
+    "two|": "filigram",
+    "other|": "miligram"
+   }
+  },
+  "mass-ounce": {
+   "gender": "",
+   "short": [
+    "oz",
+    "owns"
+   ],
+   "forms": {
+    "other|": "owns"
+   }
+  },
+  "mass-ounce-troy": {
+   "gender": "",
+   "short": [
+    "oz t"
+   ],
+   "forms": {
+    "zero|": "owns pwysau aur",
+    "one|": "owns pwysau aur",
+    "two|": "owns pwysau aur",
+    "few|": "owns pwysau aur",
+    "many|": "owns pwysau aur",
+    "other|": "owns pwysau aur"
+   }
+  },
+  "mass-pound": {
+   "gender": "",
+   "short": [
+    "lb",
+    "bwys",
+    "phwys",
+    "pwys"
+   ],
+   "forms": {
+    "two|": "bwys",
+    "few|": "phwys",
+    "many|": "phwys",
+    "other|": "pwys"
+   }
+  },
+  "mass-solar-mass": {
+   "gender": "",
+   "short": [
+    "M☉"
+   ],
+   "forms": {
+    "one|": "más solar",
+    "other|": "más solar"
+   }
+  },
+  "mass-stone": {
+   "gender": "",
+   "short": [
+    "st"
+   ],
+   "forms": {
+    "zero|": "stôn",
+    "one|": "stôn",
+    "two|": "stôn",
+    "few|": "stôn",
+    "many|": "stôn",
+    "other|": "stôn"
+   }
+  },
+  "mass-ton": {
+   "gender": "",
+   "short": [
+    "tn"
+   ],
+   "forms": {
+    "one|": "dunnell",
+    "two|": "dunnell",
+    "few|": "tunnell",
+    "many|": "tunnell",
+    "other|": "tunnell"
+   }
+  },
+  "mass-tonne": {
+   "gender": "",
+   "short": [
+    "t"
+   ],
+   "forms": {
+    "one|": "dunnell fetrig",
+    "other|": "tunnell fetrig"
+   }
+  },
+  "power-gigawatt": {
+   "gender": "",
+   "short": [
+    "GW"
+   ],
+   "forms": {
+    "zero|": "gigawat",
+    "one|": "gigawat",
+    "two|": "gigawat",
+    "few|": "gigawat",
+    "many|": "gigawat",
+    "other|": "gigawat"
+   }
+  },
+  "power-horsepower": {
+   "gender": "",
+   "short": [
+    "hp"
+   ],
+   "forms": {
+    "one|": "marchnerth",
+    "other|": "marchnerth"
+   }
+  },
+  "power-kilowatt": {
+   "gender": "",
+   "short": [
+    "kW"
+   ],
+   "forms": {
+    "one|": "cilowat",
+    "other|": "cilowat"
+   }
+  },
+  "power-megawatt": {
+   "gender": "",
+   "short": [
+    "MW"
+   ],
+   "forms": {
+    "zero|": "megawat",
+    "one|": "megawat",
+    "two|": "fegawat",
+    "other|": "megawat"
+   }
+  },
+  "power-milliwatt": {
+   "gender": "",
+   "short": [
+    "mW"
+   ],
+   "forms": {
+    "one|": "miliwat",
+    "other|": "miliwat"
+   }
+  },
+  "power-watt": {
+   "gender": "",
+   "short": [
+    "W"
+   ],
+   "forms": {
+    "zero|": "wat",
+    "one|": "wat",
+    "two|": "wat",
+    "few|": "wat",
+    "many|": "wat",
+    "other|": "wat"
+   }
+  },
+  "pressure-atmosphere": {
+   "gender": "",
+   "short": [
+    "atm"
+   ],
+   "forms": {
+    "one|": "atmosffer",
+    "other|": "atmosffer"
+   }
+  },
+  "pressure-hectopascal": {
+   "gender": "",
+   "short": [
+    "hPa"
+   ],
+   "forms": {
+    "one|": "hectopascal",
+    "other|": "hectopascal"
+   }
+  },
+  "pressure-inch-ofhg": {
+   "gender": "",
+   "short": [
+    "inHg"
+   ],
+   "forms": {
+    "one|": "fodfedd o fercwri",
+    "other|": "modfedd o fercwri"
+   }
+  },
+  "pressure-kilopascal": {
+   "gender": "",
+   "short": [
+    "kPa"
+   ],
+   "forms": {
+    "one|": "cilopascal",
+    "other|": "cilopascalau"
+   }
+  },
+  "pressure-megapascal": {
+   "gender": "",
+   "short": [
+    "MPa"
+   ],
+   "forms": {
+    "one|": "megapascal",
+    "other|": "megapascalau"
+   }
+  },
+  "pressure-millibar": {
+   "gender": "",
+   "short": [
+    "mbar"
+   ],
+   "forms": {
+    "one|": "milibar",
+    "two|": "filibar",
+    "few|": "milibar",
+    "other|": "milibar"
+   }
+  },
+  "pressure-millimeter-ofhg": {
+   "gender": "",
+   "short": [
+    "mm Hg",
+    "mmHg"
+   ],
+   "forms": {
+    "one|": "milimetr o fercwri",
+    "other|": "milimetr o fercwri"
+   }
+  },
+  "pressure-pascal": {
+   "gender": "",
+   "short": [
+    "Pa"
+   ],
+   "forms": {
+    "one|": "pascal",
+    "other|": "pascal"
+   }
+  },
+  "pressure-pound-force-per-square-inch": {
+   "gender": "",
+   "short": [
+    "psi"
+   ],
+   "forms": {
+    "one|": "pwys y fodfedd sgwar",
+    "other|": "pwys y fodfedd sgwar"
+   }
+  },
+  "speed-kilometer-per-hour": {
+   "gender": "",
+   "short": [
+    "km/h"
+   ],
+   "forms": {
+    "zero|": "cilometr yr awr",
+    "one|": "cilometr yr awr",
+    "two|": "gilometr yr awr",
+    "few|": "chilometr yr awr",
+    "many|": "chilometr yr awr",
+    "other|": "cilometr yr awr"
+   }
+  },
+  "speed-knot": {
+   "gender": "",
+   "short": [
+    "kn",
+    "not"
+   ],
+   "forms": {
+    "other|": "not"
+   }
+  },
+  "speed-light-speed": {
+   "gender": "",
+   "short": [
+    "light",
+    "golau"
+   ],
+   "forms": {
+    "other|": "golau"
+   }
+  },
+  "speed-meter-per-second": {
+   "gender": "",
+   "short": [
+    "m/s"
+   ],
+   "forms": {
+    "zero|": "metr yr eiliad",
+    "one|": "metr yr eiliad",
+    "two|": "fetr yr eiliad",
+    "few|": "metr yr eiliad",
+    "many|": "metr yr eiliad",
+    "other|": "metr yr eiliad"
+   }
+  },
+  "speed-mile-per-hour": {
+   "gender": "",
+   "short": [
+    "mi/h",
+    "m.y.a."
+   ],
+   "forms": {
+    "zero|": "milltir yr awr",
+    "one|": "filltir yr awr",
+    "two|": "filltir yr awr",
+    "few|": "milltir yr awr",
+    "many|": "milltir yr awr",
+    "other|": "milltir yr awr"
+   }
+  },
+  "temperature-celsius": {
+   "gender": "",
+   "short": [
+    "°C"
+   ],
+   "forms": {
+    "zero|": "gradd Celsius",
+    "one|": "radd Celsius",
+    "other|": "gradd Celsius"
+   }
+  },
+  "temperature-fahrenheit": {
+   "gender": "",
+   "short": [
+    "°F"
+   ],
+   "forms": {
+    "one|": "radd Fahrenheit",
+    "other|": "gradd Fahrenheit"
+   }
+  },
+  "temperature-kelvin": {
+   "gender": "",
+   "short": [
+    "K"
+   ],
+   "forms": {
+    "one|": "celfin",
+    "other|": "celfin"
+   }
+  },
+  "torque-newton-meter": {
+   "gender": "",
+   "short": [
+    "N⋅m"
+   ],
+   "forms": {
+    "one|": "newton-metr",
+    "other|": "newton-metrau"
+   }
+  },
+  "torque-pound-force-foot": {
+   "gender": "",
+   "short": [
+    "lbf⋅ft"
+   ],
+   "forms": {
+    "one|": "pwys o rym⋅droedfedd",
+    "other|": "pwys-troedfeddi"
+   }
+  },
+  "volume-acre-foot": {
+   "gender": "",
+   "short": [
+    "ac ft",
+    "erw tr"
+   ],
+   "forms": {
+    "zero|": "erw-droedfedd",
+    "one|": "erw-droedfedd",
+    "two|": "erw-droedfedd",
+    "few|": "erw-droedfedd",
+    "many|": "erw-droedfedd",
+    "other|": "erw-droedfedd"
+   }
+  },
+  "volume-barrel": {
+   "gender": "",
+   "short": [
+    "bbl"
+   ],
+   "forms": {
+    "one|": "barel",
+    "other|": "barel"
+   }
+  },
+  "volume-bushel": {
+   "gender": "",
+   "short": [
+    "bu",
+    "bw"
+   ],
+   "forms": {
+    "one|": "bwsiel",
+    "other|": "bwsiel"
+   }
+  },
+  "volume-centiliter": {
+   "gender": "",
+   "short": [
+    "cL"
+   ],
+   "forms": {
+    "one|": "centilitr",
+    "two|": "gentilitr",
+    "other|": "centilitr"
+   }
+  },
+  "volume-cubic-centimeter": {
+   "gender": "",
+   "short": [
+    "cm³"
+   ],
+   "forms": {
+    "one|": "centimetr ciwbig",
+    "other|": "chentimetr ciwbig"
+   }
+  },
+  "volume-cubic-foot": {
+   "gender": "",
+   "short": [
+    "ft³",
+    "tr³"
+   ],
+   "forms": {
+    "one|": "droedfedd giwbig",
+    "other|": "troedfedd giwbig"
+   }
+  },
+  "volume-cubic-inch": {
+   "gender": "",
+   "short": [
+    "in³"
+   ],
+   "forms": {
+    "one|": "fodfedd giwbig",
+    "other|": "modfedd giwbig"
+   }
+  },
+  "volume-cubic-kilometer": {
+   "gender": "",
+   "short": [
+    "km³"
+   ],
+   "forms": {
+    "one|": "cilometr ciwbig",
+    "other|": "cilometr ciwbig"
+   }
+  },
+  "volume-cubic-meter": {
+   "gender": "",
+   "short": [
+    "m³"
+   ],
+   "forms": {
+    "one|": "metr ciwbig",
+    "other|": "metr ciwbig"
+   }
+  },
+  "volume-cubic-mile": {
+   "gender": "",
+   "short": [
+    "mi³"
+   ],
+   "forms": {
+    "zero|": "milltir giwbig",
+    "one|": "filltir giwbig",
+    "other|": "milltir giwbig"
+   }
+  },
+  "volume-cubic-yard": {
+   "gender": "",
+   "short": [
+    "yd³",
+    "llathen³",
+    "lath³",
+    "llath³"
+   ],
+   "forms": {
+    "one|": "llathen giwbig",
+    "two|": "lath³",
+    "other|": "llath giwbig"
+   }
+  },
+  "volume-cup": {
+   "gender": "",
+   "short": [
+    "c"
+   ],
+   "forms": {
+    "zero|": "cwpanaid",
+    "one|": "cwpanaid",
+    "two|": "gwpanaid",
+    "few|": "cwpanaid",
+    "many|": "cwpanaid",
+    "other|": "cwpanaid"
+   }
+  },
+  "volume-cup-metric": {
+   "gender": "",
+   "short": [
+    "mc"
+   ],
+   "forms": {
+    "one|": "cwpanaid metrig",
+    "other|": "cwpanaid metrig"
+   }
+  },
+  "volume-deciliter": {
+   "gender": "",
+   "short": [
+    "dL"
+   ],
+   "forms": {
+    "one|": "decilitr",
+    "other|": "decilitr"
+   }
+  },
+  "volume-dessert-spoon": {
+   "gender": "",
+   "short": [
+    "dstspn"
+   ],
+   "forms": {
+    "one|": "llond llwy bwdin",
+    "other|": "llond llwy bwdin"
+   }
+  },
+  "volume-dessert-spoon-imperial": {
+   "gender": "",
+   "short": [
+    "dstspn Imp"
+   ],
+   "forms": {
+    "one|": "llond llwy bwdin imp.",
+    "other|": "llond llwy bwdin imp."
+   }
+  },
+  "volume-dram": {
+   "gender": "",
+   "short": [
+    "dram fl",
+    "ddracmon hy",
+    "dracmon hy"
+   ],
+   "forms": {
+    "two|": "ddracmon hy",
+    "other|": "dracmon hy"
+   }
+  },
+  "volume-drop": {
+   "gender": "",
+   "short": [
+    "drop",
+    "ddiferyn",
+    "diferyn"
+   ],
+   "forms": {
+    "two|": "ddiferyn",
+    "other|": "diferyn"
+   }
+  },
+  "volume-fluid-ounce": {
+   "gender": "",
+   "short": [
+    "fl oz US",
+    "fl oz"
+   ],
+   "forms": {
+    "zero|": "owns hylifol",
+    "one|": "owns hylifol",
+    "two|": "owns hylifol",
+    "few|": "owns hylifol",
+    "many|": "owns hylifol",
+    "other|": "owns hylifol"
+   }
+  },
+  "volume-fluid-ounce-imperial": {
+   "gender": "",
+   "short": [
+    "fl oz Imp."
+   ],
+   "forms": {
+    "one|": "owns hylifol Imp.",
+    "other|": "owns hylifol Imp."
+   }
+  },
+  "volume-fluid-ounce-metric": {
+   "gender": "",
+   "short": [
+    "fl oz m."
+   ],
+   "forms": {
+    "other|": "owns hylif metrig"
+   }
+  },
+  "volume-gallon": {
+   "gender": "",
+   "short": [
+    "gal US",
+    "gal"
+   ],
+   "forms": {
+    "zero|": "galwyn",
+    "one|": "galwyn",
+    "two|": "alwyn",
+    "few|": "galwyn",
+    "many|": "galwyn",
+    "other|": "galwyn"
+   }
+  },
+  "volume-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "gal Imp."
+   ],
+   "forms": {
+    "zero|": "galwyn Imp.",
+    "one|": "galwyn Imp.",
+    "two|": "galwyn Imp.",
+    "few|": "galwyn Imp.",
+    "many|": "galwyn Imp.",
+    "other|": "galwyn Imp."
+   }
+  },
+  "volume-hectoliter": {
+   "gender": "",
+   "short": [
+    "hL"
+   ],
+   "forms": {
+    "one|": "hectolitr",
+    "other|": "hectolitr"
+   }
+  },
+  "volume-jigger": {
+   "gender": "",
+   "short": [
+    "jigger",
+    "joch"
+   ],
+   "forms": {
+    "other|": "joch"
+   }
+  },
+  "volume-liter": {
+   "gender": "",
+   "short": [
+    "l",
+    "L"
+   ],
+   "forms": {
+    "zero|": "litr",
+    "one|": "litr",
+    "two|": "litr",
+    "other|": "litr"
+   }
+  },
+  "volume-megaliter": {
+   "gender": "",
+   "short": [
+    "ML"
+   ],
+   "forms": {
+    "one|": "megalitr",
+    "other|": "megalitr"
+   }
+  },
+  "volume-milliliter": {
+   "gender": "",
+   "short": [
+    "mL"
+   ],
+   "forms": {
+    "one|": "mililitr",
+    "other|": "mililitr"
+   }
+  },
+  "volume-pinch": {
+   "gender": "",
+   "short": [
+    "pinch",
+    "binsiad",
+    "phinsiad",
+    "pinsiad"
+   ],
+   "forms": {
+    "two|": "binsiad",
+    "few|": "phinsiad",
+    "other|": "pinsiad"
+   }
+  },
+  "volume-pint": {
+   "gender": "",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "zero|": "peint",
+    "one|": "peint",
+    "two|": "beint",
+    "few|": "pheint",
+    "many|": "pheint",
+    "other|": "peint"
+   }
+  },
+  "volume-pint-metric": {
+   "gender": "",
+   "short": [
+    "mpt"
+   ],
+   "forms": {
+    "one|": "peint metrig",
+    "other|": "peint metrig"
+   }
+  },
+  "volume-quart": {
+   "gender": "",
+   "short": [
+    "qt"
+   ],
+   "forms": {
+    "zero|": "chwart",
+    "one|": "chwart",
+    "two|": "gwart",
+    "few|": "chwart",
+    "many|": "chwart",
+    "other|": "chwart"
+   }
+  },
+  "volume-quart-imperial": {
+   "gender": "",
+   "short": [
+    "qt Imp.",
+    "cht Imp."
+   ],
+   "forms": {
+    "other|": "cht Imp."
+   }
+  },
+  "volume-tablespoon": {
+   "gender": "",
+   "short": [
+    "tbsp"
+   ],
+   "forms": {
+    "zero|": "llond llwy fwrdd",
+    "one|": "llond llwy fwrdd",
+    "two|": "lond llwy fwrdd",
+    "few|": "llond llwy fwrdd",
+    "many|": "llond llwy fwrdd",
+    "other|": "llond llwy fwrdd"
+   }
+  },
+  "volume-teaspoon": {
+   "gender": "",
+   "short": [
+    "tsp"
+   ],
+   "forms": {
+    "zero|": "llond llwy de",
+    "one|": "llond llwy de",
+    "two|": "lond llwy de",
+    "few|": "llond llwy de",
+    "many|": "llond llwy de",
+    "other|": "llond llwy de"
+   }
+  }
+ },
+ "scales": {},
+ "decimal": ".",
+ "months": [
+  "Ionawr",
+  "Chwefror",
+  "Mawrth",
+  "Ebrill",
+  "Mai",
+  "Mehefin",
+  "Gorffennaf",
+  "Awst",
+  "Medi",
+  "Hydref",
+  "Tachwedd",
+  "Rhagfyr"
+ ],
+ "date": "d MMMM y"
+}

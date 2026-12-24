@@ -1,0 +1,105 @@
+# count
+Mūsu klasē mācās {28|divdesmit astoņi} skolēni.
+Man ir {2|divi} brāļi un {1|viena} māsa.
+Pagalmā rotaļājas {4|četras} meitenes.
+Izstādē bija {21|divdesmit viens} mākslinieks.
+Mēs runājām ar {3|trim} kaimiņiem.
+Grāmatu izlasīju {5|piecās} dienās.
+Ciematā dzīvo {1 204|tūkstoš divsimt četri|viens tūkstotis divi simti četri} iedzīvotāji.
+Stadionā ietilpst {10 000|desmit tūkstoši} skatītāju.
+Video noskatījās {2 000 000|divi miljoni} cilvēku.
+Vidēji ģimenē ir {1,6|viens komats seši} bērni.
+Bez {2|diviem} biedriem sapulce nenotiks.
+Pie galda sēdēja {101|simt viens|simts viens} viesis.
+
+# range
+Preci piegādās {3-5|triju līdz piecu|trīs līdz piecu} dienu laikā.
+Grupā ir {10–12|desmit līdz divpadsmit} dalībnieku.
+Cenas kāps par {5-7%|pieciem līdz septiņiem procentiem}.
+Ģimnāzija vakar uzvarēja {3:1|trīs viens|trīs pret viens}.
+Spēle beidzās neizšķirti {0-0|nulle nulle}.
+Projekts ilga {2015.-2020. gadā|no divi tūkstoši piecpadsmitā līdz divi tūkstoši divdesmitajam gadam}.
+Sacensības rīko {5.-7. klašu|piekto līdz septīto klašu} skolēniem.
+Meklējam palīgus vecumā {no 18 līdz 25|no astoņpadsmit līdz divdesmit pieciem} gadiem.
+
+# year
+Vecmāmiņa dzimusi {1954. gadā|tūkstoš deviņsimt piecdesmit ceturtajā gadā}.
+Uzņēmums darbojas kopš {2003. gada|divi tūkstoši trešā gada}.
+Tilts būs gatavs līdz {2030. gadam|divi tūkstoši trīsdesmitajam gadam}.
+Tā bija {90. gadu|deviņdesmito gadu} mode.
+Pilsēta uzplauka {19. gs. beigās|deviņpadsmitā gadsimta beigās}.
+Māju uzcēla {1930. gados|tūkstoš deviņsimt trīsdesmitajos gados}.
+
+# date
+Tiekamies {20. novembrī|divdesmitajā novembrī}.
+Līgums parakstīts {2024. gada 5. aprīlī|divi tūkstoši divdesmit ceturtā gada piektajā aprīlī}.
+Veikals slēgts no {1. līdz 3. janvārim|pirmā līdz trešajam janvārim}.
+Pieteikties var līdz {15.03.|piecpadsmitajam martam}
+Koncerts notiks {12.10.2025.|divi tūkstoši divdesmit piektā gada divpadsmitajā oktobrī} Rīgā.
+Dzimšanas diena man ir {31. decembrī|trīsdesmit pirmajā decembrī}.
+Festivāls notiks {4.-6. jūlijā|no ceturtā līdz sestajam jūlijam}.
+Pēc {8. marta|astotā marta} atsāksim nodarbības.
+
+# ordinal
+Dzīvojam {3. stāvā|trešajā stāvā}.
+Dēls iet {5. klasē|piektajā klasē}.
+Skrējienā viņa ieguva {1. vietu|pirmo vietu}.
+Lasi {12. lappusi|divpadsmito lappusi}.
+Brauciet ar {7. tramvaju|septīto tramvaju}.
+{2. pasaules kara|Otrā pasaules kara} laikā pilsētu sagrāva.
+Likuma {6. panta 2. daļa|sestā panta otrā daļa} to aizliedz.
+Vecvecāki svinēja {50. kāzu|piecdesmitās kāzu|piecdesmito kāzu} gadadienas svētkus.
+Tā notika {XX gadsimtā|divdesmitajā gadsimtā}.
+Muzejā ir karaļa {Kārļa XII|Kārļa Divpadsmitā} portrets.
+
+# time
+Sapulce sāksies {plkst. 9.30|pulksten deviņos trīsdesmit}.
+Kafejnīca atvērta {10:00-22:00|no desmitiem līdz divdesmit diviem}.
+Autobuss atiet {14:15|četrpadsmitos piecpadsmit}.
+Līdz {plkst. 18.00|pulksten astoņpadsmitiem} jābūt mājās.
+Filma ilgst {2 h 10 min|divas stundas desmit minūtes|divas stundas desmit minūšu}.
+Pēc {5 min|piecām minūtēm} būšu klāt.
+Gaidīju {1,5 h|pusotru stundu}.
+Pulkstenis ir {7|septiņi}.
+Aptieka strādā {24 h|divdesmit četras stundas} diennaktī.
+
+# unit
+Līdz stacijai ir {2 km|divi kilometri}.
+Nopirku {3 kg|trīs kilogramus} ābolu.
+Māja atrodas {500 m|piecsimt metru} attālumā.
+Atļautais ātrums ir {90 km/h|deviņdesmit kilometri stundā|deviņdesmit kilometru stundā}.
+Istabas platība ir {18 m²|astoņpadsmit kvadrātmetri|astoņpadsmit kvadrātmetru}.
+Mitrums sasniedza {82%|astoņdesmit divus procentus}.
+Ārā ir {-7 °C|mīnus septiņi grādi pēc Celsija}.
+Krāsni uzkarsē līdz {180 °C|simt astoņdesmit grādiem pēc Celsija}.
+Pievieno {250 ml|divsimt piecdesmit mililitru} piena.
+Paņem {2 l|divu litru} pudeli ūdens.
+Telefonam ir {128 GB|simt divdesmit astoņi gigabaiti} atmiņas.
+Dēlis ir {60x120 cm|sešdesmit reiz simt divdesmit centimetru} liels.
+
+# money
+Biļete maksā {3 €|trīs eiro}.
+Par taksometru samaksāju {12,50 €|divpadsmit eiro un piecdesmit centus|divpadsmit eiro un piecdesmit centu}.
+Pārdodu velosipēdu par {85 EUR|astoņdesmit pieciem eiro}.
+Alga ir no {1200 līdz 1500 eiro|tūkstoš divsimt līdz tūkstoš piecsimt eiro}.
+Ieguldīja {2,5 milj. eiro|divus komats piecus miljonus eiro|divi komats piecus miljonus eiro}.
+Skola saņēma {40 tūkst. eiro|četrdesmit tūkstošus eiro}.
+Kartupeļi maksā {0,60 €/kg|sešdesmit centus par kilogramu|sešdesmit centu par kilogramu}.
+Toreiz maize maksāja {20 santīmus|divdesmit santīmus}.
+Grāmata maksā {$15|piecpadsmit dolāru}.
+
+# other
+Zvani {29111222|divi deviņi viens viens viens divi divi divi}, ja kas.
+Bērzu ielā {12-4|divpadsmit, četri} dzīvo mana tante.
+Paņem līdzi dvieli, ūdeni {utt.|un tā tālāk.}
+Nopirku augļus, {piem.,|piemēram,} bumbierus.
+{Prof. Kalniņš|Profesors Kalniņš} lasīs lekciju.
+Pasūtījums {Nr. 45|numur četrdesmit pieci} ir gatavs.
+Viņš slimoja ar {Covid-19|Covid-deviņpadsmit}.
+Pārdodu {iPhone 13|iPhone trīspadsmit}.
+{vnk|Vienkārši} gribēju pajautāt.
+Lietot {2x|divas reizes} dienā.
+Izdrukā uz {A4|A četri} lapas.
+{3 + 4 = 7|Trīs plus četri ir septiņi}.
+Apēdām {1/2|pusi} tortes.
+Svētā Pētera baznīca ir {123 m|simt divdesmit trīs metrus} augsta.

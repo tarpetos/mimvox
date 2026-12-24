@@ -1,0 +1,104 @@
+# count
+Meidän luokalla on {28|kaksikymmentäkahdeksan} oppilasta.
+Ostin {2|kaksi} leipää ja {12|kaksitoista} kananmunaa.
+Kirjassa on {312|kolmesataakaksitoista} sivua.
+Kylässä asuu {1 204|tuhatkaksisataaneljä|tuhat kaksisataaneljä} ihmistä.
+Stadionille mahtuu {40 000|neljäkymmentätuhatta} katsojaa.
+Kaupungissa on {215 000|kaksisataaviisitoistatuhatta} asukasta.
+Videota on katsottu {1 000 000|miljoona|yksi miljoona} kertaa.
+Palasin kotiin {5|viidessä} päivässä.
+Yhtiöllä on toimistoja {22|kahdessakymmenessäkahdessa} maassa.
+Lähetin kutsun {30|kolmellekymmenelle} ystävälle.
+{8|kahdeksasta} hakijasta valittiin yksi.
+Tapahtumaan odotetaan {2000|kahdentuhannen} hengen yleisöä.
+Jaa taikina {12|kahteentoista} osaan.
+Lisää kattilaan vielä {3:een|kolmeen} osaan jaettu voi.
+Hän jäi lomalle {3|kolmeksi} viikoksi.
+Arvosteluja oli yhteensä {85:tä|kahdeksaakymmentäviittä} eri tuotetta.
+Keskiarvo oli {3,5|kolme pilkku viisi}.
+
+# range
+Paketti tulee {3–5|kolmesta viiteen|kolme viiva viisi} arkipäivässä.
+Keitä perunoita {15-20|viidestätoista kahteenkymmeneen|viisitoista viiva kaksikymmentä} minuuttia.
+Kotijoukkue voitti {3–1|kolme yksi}.
+Ottelu päättyi {2-2|kaksi kaksi}.
+Hän opiskeli Turussa vuosina {2014–2019|kaksituhattaneljätoista viiva kaksituhattayhdeksäntoista}.
+Haemme {18–25-vuotiaita|kahdeksantoista–kaksikymmentäviisivuotiaita} kesätyöntekijöitä.
+Lue sivut {45–52|neljäkymmentäviisi viiva viisikymmentäkaksi}.
+
+# year
+Ukki syntyi vuonna {1932|tuhatyhdeksänsataakolmekymmentäkaksi}.
+Talo on rakennettu vuonna {2005|kaksituhattaviisi}.
+Seura perustettiin {1900-luvulla|tuhatyhdeksänsataaluvulla}.
+Kuuntelen {90-luvun|yhdeksänkymmentäluvun} musiikkia.
+Vuoden {2010:n|kahdentuhannenkymmenen} jälkeen kaikki muuttui.
+Asuimme Oulussa vuodesta {2012|kaksituhattakaksitoista} vuoteen {2018|kaksituhattakahdeksantoista}.
+
+# date
+Synttärit ovat {5. toukokuuta|viides toukokuuta}.
+Sopimus allekirjoitettiin {5.5.2014|viides toukokuuta kaksituhattaneljätoista|viides viidettä kaksituhattaneljätoista}.
+Ilmoittaudu {31.3. mennessä|kolmanteenkymmenenteenensimmäiseen maaliskuuta mennessä}.
+Tarjous on voimassa {15. kesäkuuta saakka|viidenteentoista kesäkuuta saakka}.
+Asunto vapautuu {1.9. alkaen|ensimmäisestä syyskuuta alkaen}.
+Toimisto on suljettu {1.–5.8.|ensimmäisestä viidenteen elokuuta.}
+Nähdään {pe 12.4.|perjantaina kahdestoista huhtikuuta|perjantaina kahdentenatoista huhtikuuta} torilla.
+Kokous siirtyi tammikuun {15. päivään|viidenteentoista päivään}.
+
+# ordinal
+Asumme {3.|kolmannessa} kerroksessa.
+Hän käy {7.|seitsemättä} luokkaa.
+Joka {5.|viides} suomalainen on samaa mieltä.
+Sijoitumme {4.|neljännelle} sijalle.
+{2.|toisen} luokan oppilaat lähtivät retkelle.
+Hän oli kisassa {5:s|viides}.
+Ruotsia hallitsi silloin Kustaa {III|kolmas}.
+{II|toisen} maailmansodan jälkeen maa köyhtyi.
+Kyseessä on jo hänen {21.|kahdeskymmenesensimmäinen|kahdeskymmenesyhdes} maalinsa.
+
+# time
+Tavataan {klo 18|kello kahdeksantoista}.
+Juna lähtee {klo 9.30|kello yhdeksän kolmekymmentä|kello puoli kymmenen}.
+Kauppa on auki {ma–pe klo 9–17|maanantaista perjantaihin kello yhdeksästä seitsemääntoista}.
+Olen paikalla {klo 8 asti|kello kahdeksaan asti}.
+Soita minulle {klo 17 jälkeen|kello seitsemäntoista jälkeen}.
+Tule käymään ennen {klo 10|kello kymmentä}.
+Bussi saapuu {7:05|seitsemän nolla viisi}.
+Hän juoksi matkan ajassa {3.35,20|kolme minuuttia kolmekymmentäviisi pilkku kaksikymmentä sekuntia}.
+
+# unit
+Matkaa on vielä {5 km|viisi kilometriä}.
+Mökki on {20 km|kahdenkymmenen kilometrin} päässä.
+Auto kulki {120 km/h|satakaksikymmentä kilometriä tunnissa}.
+Asunnon koko on {54 m²|viisikymmentäneljä neliömetriä|viisikymmentäneljä neliötä}.
+Lisää {2 dl|kaksi desilitraa} maitoa ja {1 tl|yksi teelusikallinen|teelusikallinen} suolaa.
+Tarvitset {1/2 dl|puoli desilitraa} sokeria.
+Aamulla oli {-5 °C|miinus viisi celsiusastetta|miinus viisi astetta}.
+Elokuva kestää {1,5 h|puolitoista tuntia|yksi pilkku viisi tuntia}.
+Äänestysprosentti oli {71,9 %|seitsemänkymmentäyksi pilkku yhdeksän prosenttia}.
+Korko nousi {5 %:iin|viiteen prosenttiin}.
+Saat {20 %|kahdenkymmenen prosentin} alennuksen.
+Lepää ainakin {24 h|kaksikymmentäneljä tuntia}.
+
+# money
+Pipo maksoi {15 €|viisitoista euroa}.
+Kahvi maksaa {2,50 €|kaksi euroa viisikymmentä senttiä|kaksi pilkku viisikymmentä euroa}.
+Annoin {100 €|sadan euron} lahjakortin.
+Vuokra on {750 €/kk|seitsemänsataaviisikymmentä euroa kuukaudessa}.
+Budjetti on {15 milj. euroa|viisitoista miljoonaa euroa}.
+Yhtiön voitto kasvoi {3,2 milj. euroon|kolmeen pilkku kahteen miljoonaan euroon}.
+Myydään sohva, hinta {80e|kahdeksankymmentä euroa}.
+Tilauksesi ylitti {50 €:n|viidenkymmenen euron} rajan.
+
+# other
+Soita {040 123 4567|nolla neljä nolla, yksi kaksi kolme, neljä viisi kuusi seitsemän}.
+Hätätilanteessa soita {112|yksi yksi kaksi}.
+Osoite on Kotitie {5 B|viisi B}, {00100|nolla nolla yksi nolla nolla} Helsinki.
+Katso {esim.|esimerkiksi} liite {2|kaksi}.
+Torilta saa marjoja, juureksia {ym.|ynnä muuta.}
+{ns.|niin sanotun} hiljaisen viikon aikana ei soitettu.
+Laki {523/1999|viisisataakaksikymmentäkolme kautta tuhatyhdeksänsataayhdeksänkymmentäyhdeksän} on kumottu.
+Lain {5 §:n|viidennen pykälän} mukaan se on kielletty.
+Vuokrataan {3h+k+s|kolme huonetta, keittiö ja sauna}.
+Taulun koko on {60x80 cm|kuusikymmentä kertaa kahdeksankymmentä senttimetriä}.
+Meidän {5-vuotias|viisivuotias} oppi uimaan.
+Talo on {3-kerroksinen|kolmikerroksinen}.

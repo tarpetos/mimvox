@@ -57,6 +57,42 @@ class Rules(east_asian.Rules):
     squared, cubed, plus, hash_word = "的平方", "的立方", "加", "井号"
     codes = r"[验驗][证證][码碼]|校[验驗][码碼]|[动動][态態][码碼]|取件[码碼]|提取[码碼]|密[码碼]|尾[号號]"
     pressure = ("血[压壓]", "，")
+    star_word, keys = "星号", "[门門][禁锁鎖]|按|[拨撥]|[密号號][码碼]"
+    how_many = (
+        "多少|每",
+        {
+            "km": "公里",
+            "cm": "厘米",
+            "mm": "毫米",
+            "m": "米",
+            "kg": "公斤",
+            "g": "克",
+            "mg": "毫克",
+            "L": "升",
+            "ml": "毫升",
+        }
+        | {"mL": "毫升", "kWh": "千瓦时"},
+    )
+    quarter = r"\1年第\2季度"
+    sides = "[宽寬高长長厚深]"
+    models = "宝马|寶馬|荣耀|榮耀|小米|魅族|真我|骁龙|驍龍|理想|东风|丰田|豐田|小鹏|小鵬|索尼|富士|酷派|金立"
+    day_before = (
+        r"(?:截[止至]?[到至]?|截止(?:日期|[时時][间間])|日期|(?:活[动動]|[开開][会會始]|出[发發])[时時][间間]|[时時][间間][:：为為])"
+        r"[是为為到至:： ]{0,2}"
+    )
+    day_after = (
+        r"(?:(?<=\.\d\d)|(?<=1[0-2]\.\d))(?:日(?![元圆圓币幣均])|[之以]前(?!的?版))"
+        r"| ?(?:[号號](?![鞋线線字楼樓针針戒码碼])|前(?=[必要交完报報付到，,。！!\s]|$)"
+        r"|上午|下午|中午|早上|晚上?(?![于於])|凌晨|[当當][天日]|放假|休假|出[发發]|到期|截止|[开開][业業学學幕]"
+        r"|[(（]?(?:[周週]|星期|[礼禮]拜)[一二三四五六日天])"
+    )
+    no_day = "月|版本?|[约約共第需]|平均|[历歷][时時]|至少|不足"
+    history = (
+        "[妇婦]女[节節]|青年[节節]|[劳勞][动動][节節]|[儿兒]童[节節]|[国國][庆慶]|事件|大?地震|晚[会會]|大促|[购購]物[节節]"
+        "|运动(?![员会量鞋场服])|運動(?![員會量鞋場服])|事[变變]|[惨慘]案|[黄黃]金周|小?[长長]假|假期|特大|暴恐"
+    )
+    famous: ClassVar[set[str]] = {"3.8", "5.1", "5.4", "6.1", "7.1", "7.7", "8.1", "8.8", "9.9", "10.1"}
+    figures = ("[图圖]|(?<![代手外发發])表|式|例|[习習]?[题題]", "[张張个個名位人年月日天倍元题題折]|[均分]")
     whole_and = "又"
     plus_minus = "正负"
     in_one: ClassVar[dict[str, str]] = {"2": "二合一", "3": "三合一", "4": "四合一"}
@@ -64,6 +100,7 @@ class Rules(east_asian.Rules):
     counted = "个"
     calls = (
         r"[电電][话話]|[热熱][线線]|[传傳]真|手[机機][号號]|[帐账帳賬][号號]|[编編][号號]|ICP[备備证證]|[邮郵][编編]"
+        r"|工[号號]|客服|房[号號]|[订訂运運][单單][号號]|合同[号號]|[学學][号號]|[拨撥]打?|[编編][码碼]"
         r"|尾[号號]|QQ群?|微信|TEL|Tel|tel|FAX|[号號][码碼]|[证證][号號]|端口"
     )
     parts = r"[个個杯寸处處强強量部以左的]|比例|[决決][赛賽]|多|[页頁]|包|大?匙|步"
@@ -129,6 +166,7 @@ class Rules(east_asian.Rules):
         "¥": "元",
         "￥": "元",
         "RMB": "元",
+        "rmb": "元",
         "CNY": "元",
         "$": "美元",
         "US$": "美元",
@@ -148,7 +186,31 @@ class Rules(east_asian.Rules):
     def prepare(self, text: str) -> str:
         text = self._names(text)
         text = re.sub(r"(?<![\d-])(1[3-9]\d) (\d{4}) (\d{4})(?![\d-])", r"\1-\2-\3", text)
-        text = re.sub(r"(?<![A-Za-z])(?:No|NO|no)[.．] ?(?=\d)", "第", super().prepare(text))
+        # "B1F", "P.23", "3000r/min", "5L/100km", "3w粉丝"
+        text = re.sub(r"(?<![A-Za-z\d])B([1-9])F?(?=[层層]|(?<=F)(?![A-Za-z\d]))[层層]?", r"地下\1层", text)
+        text = re.sub(r"(?<![A-Za-z.])[Pp]\. ?(\d{1,3})(?![\dA-Za-z-]|[.,]\d)", r"第\1页", text)
+        text = re.sub(r"(?<=\d) ?r/min(?![A-Za-z])", "转每分钟", text)
+        text = re.sub(r"(?<=\d) ?L/100 ?km(?![A-Za-z/])", "升每百公里", text)
+        text = re.sub(
+            r"(?<=\d)w(?=\+|多|左右|[块塊元字人粉赞]|[阅閱][读讀]|播放|[浏瀏][览覽])",
+            "万",
+            text,
+        )
+        text = re.sub(r"([薪资資][^\d\n]{0,2}\d+(?:\.\d)?)w(?![A-Za-z\d])", r"\1万", text)
+        text = re.sub(r"([满滿]\d+)[-−](?=\d)", r"\1减", text)
+        text = re.sub(r"(?<!\d)(985|211)(?=[/、和与與](?:985|211)(?!\d))", lambda m: self.digits(m[1]), text)
+        text = re.sub(r"(?<=[九八一][八一][五一][/、和与與])(985|211)(?!\d)", lambda m: self.digits(m[1]), text)
+        # "五月2-4日" is said with both days.
+        text = re.sub(r"(?<=\d月)(\d\d?) ?[-~～—–] ?(\d\d?)(?=日)", r"\1日~\2", text)
+        text = re.sub(r"(?<![A-Za-z])(?:(?:No|NO|no)[.．]|№) ?(?=\d)", "第", super().prepare(text))
+        # "10元/kg", "¥20/kg"
+        names = self.how_many[1]
+        text = re.sub(
+            r"([元块塊]|[¥$€]\d[\d,.]*)/(kg|g|km|m|L|ml|mL|kWh)(?![\w/²³])",
+            lambda m: f"{m[1]}每{names[m[2]]}",
+            text,
+            flags=re.ASCII,
+        )
         if TRADITIONAL.search(text):
             text = text.replace("正负", "正負")
         # "7k7k" is a name.
@@ -194,25 +256,41 @@ class Rules(east_asian.Rules):
         # "280元/人", "100公里/小时", "108/年" and "100光年/时"
         return re.sub(
             r"(\d ?[a-zA-Z$%²³一-鿿]{0,3})/"
-            r"(?=[人天日月年次件吨噸斤个個只張张米盎小公平千克份晚位台秒周週]|[时時](?![间間]))",
+            r"(?=[人天日月年次件吨噸斤个個只張张米盎小公平千克份晚位台秒周週袋箱盒瓶包支杯套亩畝户戶股桶罐片辆輛节節]"
+            r"|[时時](?![间間])|分(?![之数數]))",
             self._per,
             text,
         )
 
     def _names(self, text: str) -> str:
         """Numbers said digit by digit or in a way of their own: "转806", "9.5折", "9秒97", "买2送1", "RTX 4060"."""
+        text = re.sub(r"(?<![A-Za-z\d.,])([12])m(?=\d\d(?![A-Za-z\d.]))", r"\1米", text)
         for what in (
             r"(?<=\d)()[转轉](\d{2,6})(?!\d)",
             r"(?<![A-Za-z])((?:RTX|GTX|RX) ?)(\d{3,4})(?!\d)",
             r"(?<=\d)(秒)(\d\d)(?!\d|[.:]\d)",
+            # "1米83", and "3块50" without its zero.
+            r"(?<![\d.])([12]米)(\d\d)(?![\d.]|[个個元块塊米厘公毫])",
+            r"(?<=\d)([块塊])(\d\d)(?![\d.%]|[个個元块塊米厘公毫张張斤人天件条條])",
         ):
-            text = re.sub(what, lambda m: m[0][: -len(m[2])] + self.digits(m[2]), text)
+            text = re.sub(what, self._after_word, text)
         text = re.sub(r"(?<![\d.])([1-9])\.([1-9])(?=折)", lambda m: self.digits(m[1] + m[2]), text)
         text = re.sub(r"([买買滿满])([1-9])([送减減赠贈])([1-9])(?!\d)", self._gift, text)
         # "18:00" after "周五" would be "五十八点".
         text = re.sub(r"((?:[周週]|星期)[一二三四五六日天]) ?(?=\d{1,2}[:：]\d\d)", r"\1，", text)
         text = re.sub(r"(体重[^\d\n]{0,4}\d+(?:\.\d+)?) ?(?:kg|KG|Kg)(?![A-Za-z/])", r"\1公斤", text)
         return re.sub(r"(?<=\d)\.00(?=元)", "", text)
+
+    def _after_word(self, m: re.Match[str]) -> str:
+        said = self.digits(m[2])
+        return m[0][: -len(m[2])] + (
+            said[:-1] if m[1][-1:] in {"米", "块", "塊"} and said[-1] == "零" != said[0] else said
+        )
+
+    def day_of_history(self, month: int, day: str) -> str:
+        """As in "5.4运动", which is "五四运动", and "11.11大促"."""
+        said = self.count(int(day), "", "", "") if month > 10 and day[0] == "1" else self.digits(day)
+        return self.count(month, "", "", "") + said
 
     def _gift(self, m: re.Match[str]) -> str:
         return f"{m[1]}{self.digits(m[2])}{m[3]}{self.digits(m[4])}"
@@ -303,7 +381,11 @@ class Rules(east_asian.Rules):
             )
         ):
             return True
-        if len(digits) in {3, 4} and re.search(r"\d[栋棟幢]$", before) and re.match(r"室|号|號|\W|$", after):
+        if (
+            len(digits) in {3, 4}
+            and re.search(r"\d(?:[栋棟幢座]|[号號][楼樓]|[单單]元)$", before)
+            and re.match(r"室|号|號|\W|$", after)
+        ):
             return True
         if re.search(r"公元前?$", before) and len(digits) > 2 and re.match(r"年|至|到|$|[-~～]", after):
             return True

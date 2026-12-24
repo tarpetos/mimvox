@@ -1,0 +1,117 @@
+# count
+V našem razredu je {28|osemindvajset} učencev.
+Na mizi so {4|štirje} kozarci.
+Babica ima {2|dve} mački in {3|tri} kokoši.
+Ob cesti rastejo {3|trije} hrasti.
+Kupila sem {3|tri} zvezke in {1|eno} knjigo.
+Otrok je star {5|pet} let.
+Čakali smo z {2|dvema} otrokoma in {5|petimi} kovčki.
+Pri {17|sedemnajstih} letih je odšel v tujino.
+Pred {3|tremi} dnevi je še snežilo.
+V {4|štirih} mestih so odprli nove trgovine.
+Knjiga ima {204|dvesto štiri} strani.
+Zbralo se je {40.000|štirideset tisoč} ljudi.
+Videoposnetek ima {1.000.000|en milijon|milijon} ogledov.
+Mesto ima {2.345.678|dva milijona tristo petinštirideset tisoč šeststo oseminsedemdeset} prebivalcev.
+Povprečna družina ima {1,6|ena cela šest} otroka.
+Podpisalo se je {5 tisoč|pet tisoč} občanov.
+Kar {1 od 4|eden od štirih} vprašanih ne bere knjig.
+V delavnici je {101|sto en} stol.
+
+# range
+Dostava traja {3-5|tri do pet} dni.
+V skupini je od {10 do 15|desetih do petnajstih|deset do petnajst} otrok.
+Cene so zrasle za {5-7 %|pet do sedem odstotkov}.
+Naši so zmagali {3:1|tri proti ena}.
+Tekma se je končala z izidom {0:0|nič proti nič}.
+Župan je bil v letih {2010-2014|dva tisoč deset do dva tisoč štirinajst}.
+Zdravilo deluje v {6-8|šestih do osmih} urah.
+
+# year
+Dedek se je rodil leta {1954|tisoč devetsto štiriinpetdeset}.
+Prvenstvo bo leta {2026|dva tisoč šestindvajset}.
+Od leta {2003|dva tisoč tri} živimo na vasi.
+V {80.|osemdesetih} letih ni bilo mobilnikov.
+Sezona {2023/24|dva tisoč triindvajset štiriindvajset} je bila naša najboljša.
+Tempelj so zgradili v {2. st. pr. n. št.|drugem stoletju pred našim štetjem}
+
+# date
+Dobimo se {20. 11.|dvajsetega novembra} pred knjižnico.
+Pogodba je bila podpisana {5. 4. 2024|petega aprila dva tisoč štiriindvajset}.
+Dne {17.5.2013|sedemnajstega maja dva tisoč trinajst} je bila seja.
+Pouk se začne {1.|prvega} septembra.
+Pred {8.|osmim} februarjem oddaj nalogo.
+Počitnice trajajo od {24. 2. do 1. 3. 2025|štiriindvajsetega februarja do prvega marca dva tisoč petindvajset}.
+Tabor bo od {13. do 15.|trinajstega do petnajstega} julija.
+Po {1. 9. 2014|prvem septembru dva tisoč štirinajst} velja nov cenik.
+Vrnem se v {pon.|ponedeljek}, morda pa šele v sredo.
+
+# ordinal
+Stanujemo v {3.|tretjem} nadstropju.
+Hči hodi v {4.|četrti} razred.
+Učiteljica {4.|četrtega} razreda je zbolela.
+Osvojila je {2.|drugo} mesto.
+To je njihova {11.|enajsta} zmaga zapored.
+Izgubili so v {5.|petem} krogu.
+{II.|Druga} svetovna vojna se je začela v Evropi.
+Živimo v {21.|enaindvajsetem} stoletju.
+Tako določa {33.|triintrideseti} člen zakona.
+Napoleon {III.|tretji} je bil cesar.
+Vstopnice so za {8. in 9.|osmo in deveto} vrsto.
+
+# time
+Pridi ob {9h|devetih}, prosim.
+Vlak odpelje ob {6.45|šestih petinštirideset}.
+Film se začne ob {20:15|dvajsetih petnajst}.
+Banka dela od {8.00 do 12.00|osmih do dvanajstih}.
+Zdravnik sprejema med {7. in 13.|sedmo in trinajsto} uro.
+Trgovina: {8:00–19:00|od osmih do devetnajstih}
+Zbudila sem se ob {5.|petih|peti} uri.
+Pokliči me pred {8.|osmo} uro.
+Avtobus pride čez {10 min|deset minut}.
+Tekla je {4 h 12 min|štiri ure dvanajst minut}.
+Maraton je pretekel v {2:15:30|dve uri, petnajst minut, trideset sekund}.
+
+# unit
+Do morja je {85 km|petinosemdeset kilometrov}.
+Paket tehta {2 kg|dva kilograma}.
+Dodaj {250 ml|dvesto petdeset mililitrov} mleka.
+Prodam njivo, {3.400 m2|tri tisoč štiristo kvadratnih metrov}.
+Zjutraj je bilo {-4 °C|minus štiri stopinje Celzija}.
+Peci pri {180 °C|sto osemdesetih stopinjah Celzija|sto osemdeset stopinjah Celzija}.
+Peljal je {130 km/h|sto trideset kilometrov na uro}.
+Omara meri {60x45 cm|šestdeset krat petinštirideset centimetrov}.
+S {5 kg|petimi kilogrami} krompirja nahraniš vse.
+Deska je dolga {2,5 m|dve celi pet metra}.
+Udeležba je bila {62 %|dvainšestdeset odstotkov}.
+Na čevlje je {30% popust|tridesetodstotni popust}.
+Telefon ima {256 GB|dvesto šestinpetdeset gigabajtov} prostora.
+
+# money
+Kava stane {1,80 €|en evro in osemdeset centov}.
+Najemnina je {650 €/mesec|šeststo petdeset evrov na mesec}.
+Za {3 €|tri evre} dobiš sladoled.
+S {5 €|petimi evri} ne prideš daleč.
+Letalska karta stane {$320|tristo dvajset dolarjev|tristo dvajset dolarov}.
+Most je stal {4,5 mio €|štiri cele pet milijona evrov}.
+Hišo prodajajo za {185.000 EUR|sto petinosemdeset tisoč evrov}.
+Podjetje dolguje {2 mrd|dve milijardi} evrov.
+
+# other
+Pokliči {041 555 123|nič štiri ena, pet pet pet, ena dva tri}.
+V sili pokličite {112|ena ena dva}.
+Koda za vrata je {4821|štiri osem dva ena}.
+Prodajamo sadje, zelenjavo {itd.|in tako dalje}
+Vzemi {npr.|na primer} dežnik.
+Pogovarjal sem se z {dr.|doktorjem} Novakom.
+{Ga.|Gospa} Kovač je v pisarni.
+Stanujem na Dunajski {c. 21a|cesti enaindvajset a}.
+Vzemi {1/2|pol} žličke soli.
+Potrebuješ {3/4 l|tri četrt litra} vode.
+Prišel je {3-krat|trikrat}.
+Naš {16-letni|šestnajstletni} sin vozi moped.
+Jemljem vitamin {B12|B dvanajst}.
+Papir {A4|A štiri} je v predalu.
+Prebolela je {covid-19|covid devetnajst}.
+{2 + 2 = 4|Dva plus dva je štiri}
+{lp|Lep pozdrav}, Maja

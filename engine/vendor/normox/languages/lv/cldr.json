@@ -1,0 +1,3794 @@
+{
+ "numbers": {
+  "%spellout-numbering-year": {
+   "int": [
+    [0, 1, "=%spellout-numbering="]
+   ],
+   "dec": "=0.0="
+  },
+  "%spellout-numbering": {
+   "int": [
+    [0, 1, "=%spellout-cardinal-masculine="]
+   ]
+  },
+  "%%spellout-prefixed": {
+   "int": [
+    [0, 1, "ERROR"],
+    [1, 1, "vien"],
+    [2, 1, "div"],
+    [3, 1, "trīs"],
+    [4, 1, "četr"],
+    [5, 1, "piec"],
+    [6, 1, "seš"],
+    [7, 1, "septiņ"],
+    [8, 1, "astoņ"],
+    [9, 1, "deviņ"],
+    [10, 10, "ERROR"]
+   ]
+  },
+  "%spellout-cardinal-masculine": {
+   "int": [
+    [0, 1, "nulle"],
+    [1, 1, "viens"],
+    [2, 1, "divi"],
+    [3, 1, "trīs"],
+    [4, 1, "četri"],
+    [5, 1, "pieci"],
+    [6, 1, "seši"],
+    [7, 1, "septiņi"],
+    [8, 1, "astoņi"],
+    [9, 1, "deviņi"],
+    [10, 10, "desmit"],
+    [11, 10, ">%%spellout-prefixed>padsmit"],
+    [20, 10, "<%%spellout-prefixed<desmit[ >>]"],
+    [100, 100, "simt[ >>]"],
+    [200, 100, "<%%spellout-prefixed<simt[ >>]"],
+    [1000, 1000, "tūkstoš[ >>]"],
+    [2000, 1000, "<%%spellout-prefixed<tūkstoš[ >>]"],
+    [10000, 1000, "<%spellout-cardinal-masculine< tūkstoši[ >>]"],
+    [1000000, 1000000, "viens miljons[ >>]"],
+    [2000000, 1000000, "<%spellout-cardinal-masculine< miljoni[ >>]"],
+    [1000000000, 1000000000, "viens miljards[ >>]"],
+    [2000000000, 1000000000, "<%spellout-cardinal-masculine< miljardi[ >>]"],
+    [1000000000000, 1000000000000, "viens biljons[ >>]"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-masculine< biljoni[ >>]"],
+    [1000000000000000, 1000000000000000, "viens biljards[ >>]"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< biljardi[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< komats >>"
+  },
+  "%spellout-cardinal-feminine": {
+   "int": [
+    [0, 1, "nulle"],
+    [1, 1, "viena"],
+    [2, 1, "divas"],
+    [3, 1, "trīs"],
+    [4, 1, "četras"],
+    [5, 1, "piecas"],
+    [6, 1, "sešas"],
+    [7, 1, "septiņas"],
+    [8, 1, "astoņas"],
+    [9, 1, "deviņas"],
+    [10, 10, "=%spellout-cardinal-masculine="],
+    [20, 10, "<%%spellout-prefixed<desmit[ >>]"],
+    [100, 100, "simt[ >>]"],
+    [200, 100, "<%%spellout-prefixed<simt[ >>]"],
+    [1000, 1000, "tūkstoš[ >>]"],
+    [2000, 1000, "<%%spellout-prefixed<tūkstoš[ >>]"],
+    [10000, 1000, "<%spellout-cardinal-masculine< tūkstoši[ >>]"],
+    [1000000, 1000000, "viens miljons[ >>]"],
+    [2000000, 1000000, "<%spellout-cardinal-masculine< miljoni[ >>]"],
+    [1000000000, 1000000000, "viens miljards[ >>]"],
+    [2000000000, 1000000000, "<%spellout-cardinal-masculine< miljardi[ >>]"],
+    [1000000000000, 1000000000000, "viens biljons[ >>]"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-masculine< biljoni[ >>]"],
+    [1000000000000000, 1000000000000000, "viens biljards[ >>]"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< biljardi[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< komats >>"
+  }
+ },
+ "plurals": {
+  "zero": "n % 10 = 0 or n % 100 = 11..19 or v = 2 and f % 100 = 11..19",
+  "one": "n % 10 = 1 and n % 100 != 11 or v = 2 and f % 10 = 1 and f % 100 != 11 or v != 2 and f % 10 = 1"
+ },
+ "units": {
+  "acceleration-g-force": {
+   "gender": "masculine",
+   "short": [
+    "G"
+   ],
+   "forms": {
+    "zero|": "smagumspēku",
+    "zero|accusative": "smagumspēku",
+    "zero|dative": "smagumspēku",
+    "zero|genitive": "smagumspēku",
+    "zero|locative": "smagumspēku",
+    "one|": "smagumspēks",
+    "one|accusative": "smagumspēku",
+    "one|dative": "smagumspēkam",
+    "one|genitive": "smagumspēka",
+    "one|locative": "smagumspēkā",
+    "other|": "smagumspēks",
+    "other|accusative": "smagumspēkus",
+    "other|dative": "smagumspēkiem",
+    "other|genitive": "smagumspēku",
+    "other|locative": "smagumspēkos"
+   }
+  },
+  "acceleration-meter-per-square-second": {
+   "gender": "masculine",
+   "short": [
+    "m/s²"
+   ],
+   "forms": {
+    "zero|": "metru sekundē kvadrātā",
+    "zero|accusative": "metru sekundē kvadrātā",
+    "zero|dative": "metru sekundē kvadrātā",
+    "zero|genitive": "metru sekundē kvadrātā",
+    "zero|locative": "metru sekundē kvadrātā",
+    "one|": "metrs sekundē kvadrātā",
+    "one|accusative": "metru sekundē kvadrātā",
+    "one|dative": "metram sekundē kvadrātā",
+    "one|genitive": "metra sekundē kvadrātā",
+    "one|locative": "metrā sekundē kvadrātā",
+    "other|": "metri sekundē kvadrātā",
+    "other|accusative": "metrus sekundē kvadrātā",
+    "other|dative": "metriem sekundē kvadrātā",
+    "other|genitive": "metru sekundē kvadrātā",
+    "other|locative": "metros sekundē kvadrātā"
+   }
+  },
+  "angle-arc-minute": {
+   "gender": "feminine",
+   "short": [
+    "′"
+   ],
+   "forms": {
+    "zero|": "leņķa minūšu",
+    "zero|accusative": "leņķa minūšu",
+    "zero|dative": "leņķa minūšu",
+    "zero|genitive": "leņķa minūšu",
+    "zero|locative": "leņķa minūšu",
+    "one|": "leņķa minūte",
+    "one|accusative": "leņķa minūti",
+    "one|dative": "leņķa minūtei",
+    "one|genitive": "leņķa minūtes",
+    "one|locative": "leņķa minūtē",
+    "other|": "leņķa minūtes",
+    "other|accusative": "leņķa minūtes",
+    "other|dative": "leņķa minūtēm",
+    "other|genitive": "leņķa minūšu",
+    "other|locative": "leņķa minūtēs"
+   }
+  },
+  "angle-arc-second": {
+   "gender": "feminine",
+   "short": [
+    "″"
+   ],
+   "forms": {
+    "zero|": "leņķa sekunžu",
+    "zero|accusative": "leņķa sekunžu",
+    "zero|dative": "leņķa sekunžu",
+    "zero|genitive": "leņķa sekunžu",
+    "zero|locative": "leņķa sekunžu",
+    "one|": "leņķa sekunde",
+    "one|accusative": "leņķa sekundi",
+    "one|dative": "leņķa sekundei",
+    "one|genitive": "leņķa sekundes",
+    "one|locative": "leņķa sekundē",
+    "other|": "leņķa sekundes",
+    "other|accusative": "leņķa sekundes",
+    "other|dative": "leņķa sekundēm",
+    "other|genitive": "leņķa sekunžu",
+    "other|locative": "leņķa sekundēs"
+   }
+  },
+  "angle-degree": {
+   "gender": "masculine",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "zero|": "grādu",
+    "zero|accusative": "grādu",
+    "zero|dative": "grādu",
+    "zero|genitive": "grādu",
+    "zero|locative": "grādu",
+    "one|": "grāds",
+    "one|accusative": "grādu",
+    "one|dative": "grādam",
+    "one|genitive": "grāda",
+    "one|locative": "grādā",
+    "other|": "grādi",
+    "other|accusative": "grādus",
+    "other|dative": "grādiem",
+    "other|genitive": "grādu",
+    "other|locative": "grādos"
+   }
+  },
+  "angle-radian": {
+   "gender": "masculine",
+   "short": [
+    "rad"
+   ],
+   "forms": {
+    "zero|": "radiānu",
+    "zero|accusative": "radiānu",
+    "zero|dative": "radiānu",
+    "zero|genitive": "radiānu",
+    "zero|locative": "radiānu",
+    "one|": "radiāns",
+    "one|accusative": "radiānu",
+    "one|dative": "radiānam",
+    "one|genitive": "radiāna",
+    "one|locative": "radiānā",
+    "other|": "radiāni",
+    "other|accusative": "radiānus",
+    "other|dative": "radiāniem",
+    "other|genitive": "radiānu",
+    "other|locative": "radiānos"
+   }
+  },
+  "angle-revolution": {
+   "gender": "masculine",
+   "short": [
+    "rev",
+    "apgr."
+   ],
+   "forms": {
+    "zero|": "apgriezienu",
+    "zero|accusative": "apgriezienu",
+    "zero|dative": "apgriezienu",
+    "zero|genitive": "apgriezienu",
+    "zero|locative": "apgriezienu",
+    "one|": "apgrieziens",
+    "one|accusative": "apgriezienu",
+    "one|dative": "apgriezienam",
+    "one|genitive": "apgrieziena",
+    "one|locative": "apgriezienā",
+    "other|": "apgriezieni",
+    "other|accusative": "apgriezienus",
+    "other|dative": "apgriezieniem",
+    "other|genitive": "apgriezienu",
+    "other|locative": "apgriezienos"
+   }
+  },
+  "angle-steradian": {
+   "gender": "",
+   "short": [
+    "sr"
+   ],
+   "forms": {
+    "one|": "steradiāns",
+    "other|": "steradiāni"
+   }
+  },
+  "area-acre": {
+   "gender": "",
+   "short": [
+    "ac"
+   ],
+   "forms": {
+    "zero|": "akru",
+    "one|": "akrs",
+    "other|": "akri"
+   }
+  },
+  "area-dunam": {
+   "gender": "",
+   "short": [
+    "dunamu",
+    "dunams",
+    "dunami"
+   ],
+   "forms": {
+    "zero|": "dunamu",
+    "one|": "dunams",
+    "other|": "dunami"
+   }
+  },
+  "area-hectare": {
+   "gender": "masculine",
+   "short": [
+    "ha"
+   ],
+   "forms": {
+    "zero|": "hektāru",
+    "zero|accusative": "hektāru",
+    "zero|dative": "hektāru",
+    "zero|genitive": "hektāru",
+    "zero|locative": "hektāru",
+    "one|": "hektārs",
+    "one|accusative": "hektāru",
+    "one|dative": "hektāram",
+    "one|genitive": "hektāra",
+    "one|locative": "hektārā",
+    "other|": "hektāri",
+    "other|accusative": "hektāru",
+    "other|dative": "hektāriem",
+    "other|genitive": "hektāru",
+    "other|locative": "hektāros"
+   }
+  },
+  "area-square-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "cm²"
+   ],
+   "forms": {
+    "zero|": "kvadrātcentimetru",
+    "zero|accusative": "kvadrātcentimetru",
+    "zero|dative": "kvadrātcentimetru",
+    "zero|genitive": "kvadrātcentimetru",
+    "zero|locative": "kvadrātcentimetru",
+    "one|": "kvadrātcentimetrs",
+    "one|accusative": "kvadrātcentimetru",
+    "one|dative": "kvadrātcentimetram",
+    "one|genitive": "kvadrātcentimetra",
+    "one|locative": "kvadrātcentimetrā",
+    "other|": "kvadrātcentimetri",
+    "other|accusative": "kvadrātcentimetrus",
+    "other|dative": "kvadrātcentimetriem",
+    "other|genitive": "kvadrātcentimetru",
+    "other|locative": "kvadrātcentimetros"
+   }
+  },
+  "area-square-foot": {
+   "gender": "",
+   "short": [
+    "ft²"
+   ],
+   "forms": {
+    "zero|": "kvadrātpēdu",
+    "one|": "kvadrātpēda",
+    "other|": "kvadrātpēdas"
+   }
+  },
+  "area-square-inch": {
+   "gender": "",
+   "short": [
+    "in²"
+   ],
+   "forms": {
+    "zero|": "kvadrātcollu",
+    "one|": "kvadrātcolla",
+    "other|": "kvadrātcollas"
+   }
+  },
+  "area-square-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "km²"
+   ],
+   "forms": {
+    "zero|": "kvadrātkilometru",
+    "zero|accusative": "kvadrātkilometru",
+    "zero|dative": "kvadrātkilometru",
+    "zero|genitive": "kvadrātkilometru",
+    "zero|locative": "kvadrātkilometru",
+    "one|": "kvadrātkilometrs",
+    "one|accusative": "kvadrātkilometru",
+    "one|dative": "kvadrātkilometram",
+    "one|genitive": "kvadrātkilometra",
+    "one|locative": "kvadrātkilometrā",
+    "other|": "kvadrātkilometri",
+    "other|accusative": "kvadrātkilometrus",
+    "other|dative": "kvadrātkilometriem",
+    "other|genitive": "kvadrātkilometru",
+    "other|locative": "kvadrātkilometros"
+   }
+  },
+  "area-square-meter": {
+   "gender": "masculine",
+   "short": [
+    "m²"
+   ],
+   "forms": {
+    "zero|": "kvadrātmetru",
+    "zero|accusative": "kvadrātmetru",
+    "zero|dative": "kvadrātmetru",
+    "zero|genitive": "kvadrātmetru",
+    "zero|locative": "kvadrātmetru",
+    "one|": "kvadrātmetrs",
+    "one|accusative": "kvadrātmetru",
+    "one|dative": "kvadrātmetram",
+    "one|genitive": "kvadrātmetra",
+    "one|locative": "kvadrātmetrā",
+    "other|": "kvadrātmetri",
+    "other|accusative": "kvadrātmetrus",
+    "other|dative": "kvadrātmetriem",
+    "other|genitive": "kvadrātmetru",
+    "other|locative": "kvadrātmetros"
+   }
+  },
+  "area-square-mile": {
+   "gender": "",
+   "short": [
+    "mi²"
+   ],
+   "forms": {
+    "zero|": "kvadrātjūdžu",
+    "one|": "kvadrātjūdze",
+    "other|": "kvadrātjūdzes"
+   }
+  },
+  "area-square-yard": {
+   "gender": "",
+   "short": [
+    "yd²"
+   ],
+   "forms": {
+    "zero|": "kvadrātjardu",
+    "one|": "kvadrātjards",
+    "other|": "kvadrātjardi"
+   }
+  },
+  "concentr-item": {
+   "gender": "masculine",
+   "short": [
+    "vienuma",
+    "vienums",
+    "vienumi"
+   ],
+   "forms": {
+    "zero|": "vienumu",
+    "zero|accusative": "vienumu",
+    "zero|dative": "vienumu",
+    "zero|genitive": "vienumu",
+    "zero|locative": "vienumu",
+    "one|": "vienums",
+    "one|accusative": "vienumu",
+    "one|dative": "vienumam",
+    "one|genitive": "vienuma",
+    "one|locative": "vienumā",
+    "other|": "vienumi",
+    "other|accusative": "vienumus",
+    "other|dative": "vienumiem",
+    "other|genitive": "vienumu",
+    "other|locative": "vienumos"
+   }
+  },
+  "concentr-karat": {
+   "gender": "masculine",
+   "short": [
+    "kt"
+   ],
+   "forms": {
+    "zero|": "karātu",
+    "zero|accusative": "karātu",
+    "zero|dative": "karātu",
+    "zero|genitive": "karātu",
+    "zero|locative": "karātu",
+    "one|": "karāts",
+    "one|accusative": "karātu",
+    "one|dative": "karātam",
+    "one|genitive": "karāta",
+    "one|locative": "karātā",
+    "other|": "karāti",
+    "other|accusative": "karātus",
+    "other|dative": "karātiem",
+    "other|genitive": "karātu",
+    "other|locative": "karātos"
+   }
+  },
+  "concentr-katal": {
+   "gender": "",
+   "short": [
+    "kat"
+   ],
+   "forms": {
+    "zero|": "katalu",
+    "one|": "katals",
+    "other|": "katali"
+   }
+  },
+  "concentr-milligram-ofglucose-per-deciliter": {
+   "gender": "masculine",
+   "short": [
+    "mg/dL",
+    "mg/dl"
+   ],
+   "forms": {
+    "zero|": "miligramu uz decilitru",
+    "zero|accusative": "miligramu uz decilitru",
+    "zero|dative": "miligramu uz decilitru",
+    "zero|genitive": "miligramu uz decilitru",
+    "zero|locative": "miligramu uz decilitru",
+    "one|": "miligrams uz decilitru",
+    "one|accusative": "miligramu uz decilitru",
+    "one|dative": "miligramam uz decilitru",
+    "one|genitive": "miligrama uz decilitru",
+    "one|locative": "miligramā uz decilitru",
+    "other|": "miligrami uz decilitru",
+    "other|accusative": "miligramus uz decilitru",
+    "other|dative": "miligramiem uz decilitru",
+    "other|genitive": "miligramu uz decilitru",
+    "other|locative": "miligramos uz decilitru"
+   }
+  },
+  "concentr-millimole-per-liter": {
+   "gender": "masculine",
+   "short": [
+    "mmol/L",
+    "mmol/l"
+   ],
+   "forms": {
+    "zero|": "milimolu uz litru",
+    "zero|accusative": "milimolu uz litru",
+    "zero|dative": "milimolu uz litru",
+    "zero|genitive": "milimolu uz litru",
+    "zero|locative": "milimolu uz litru",
+    "one|": "milimols uz litru",
+    "one|accusative": "milimolu uz litru",
+    "one|dative": "milimolam uz litru",
+    "one|genitive": "milimola uz litru",
+    "one|locative": "milimolā uz litru",
+    "other|": "milimoli uz litru",
+    "other|accusative": "milimolus uz litru",
+    "other|dative": "milimoliem uz litru",
+    "other|genitive": "milimolu uz litru",
+    "other|locative": "milimolos uz litru"
+   }
+  },
+  "concentr-mole": {
+   "gender": "masculine",
+   "short": [
+    "mol"
+   ],
+   "forms": {
+    "zero|": "molu",
+    "zero|accusative": "molu",
+    "zero|dative": "molu",
+    "zero|genitive": "molu",
+    "zero|locative": "molu",
+    "one|": "mols",
+    "one|accusative": "molu",
+    "one|dative": "molam",
+    "one|genitive": "mola",
+    "one|locative": "molā",
+    "other|": "moli",
+    "other|accusative": "molus",
+    "other|dative": "moliem",
+    "other|genitive": "molu",
+    "other|locative": "molos"
+   }
+  },
+  "concentr-ofglucose": {
+   "gender": "",
+   "short": [
+    "Glc"
+   ],
+   "forms": {
+    "zero|": "glikozes vienība",
+    "one|": "glikozes vienība",
+    "other|": "glikozes vienības"
+   }
+  },
+  "concentr-part": {
+   "gender": "",
+   "short": [
+    "daļu",
+    "part",
+    "daļa"
+   ],
+   "forms": {
+    "zero|": "daļu",
+    "other|": "daļas"
+   }
+  },
+  "concentr-part-per-1e6": {
+   "gender": "feminine",
+   "short": [
+    "ppm"
+   ],
+   "forms": {
+    "zero|": "miljono daļu",
+    "zero|accusative": "miljono daļu",
+    "zero|dative": "miljono daļu",
+    "zero|genitive": "miljono daļu",
+    "zero|locative": "miljono daļu",
+    "one|": "miljonā daļa",
+    "one|accusative": "miljono daļu",
+    "one|dative": "miljonajai daļai",
+    "one|genitive": "miljonās daļas",
+    "one|locative": "miljonajā daļā",
+    "other|": "miljonās daļas",
+    "other|accusative": "miljonās daļas",
+    "other|dative": "miljonajām daļām",
+    "other|genitive": "miljono daļu",
+    "other|locative": "miljonajās daļās"
+   }
+  },
+  "concentr-part-per-1e9": {
+   "gender": "feminine",
+   "short": [
+    "ppb"
+   ],
+   "forms": {
+    "zero|": "miljarddaļu",
+    "zero|accusative": "miljarddaļu",
+    "zero|dative": "miljarddaļu",
+    "zero|genitive": "miljarddaļu",
+    "zero|locative": "miljarddaļu",
+    "one|": "miljarddaļa",
+    "one|accusative": "miljarddaļu",
+    "one|dative": "miljarddaļai",
+    "one|genitive": "miljarddaļas",
+    "one|locative": "miljarddaļā",
+    "other|": "miljarddaļas",
+    "other|accusative": "miljarddaļas",
+    "other|dative": "miljarddaļām",
+    "other|genitive": "miljarddaļu",
+    "other|locative": "miljarddaļās"
+   }
+  },
+  "concentr-percent": {
+   "gender": "masculine",
+   "short": [
+    "%"
+   ],
+   "forms": {
+    "zero|": "procentu",
+    "zero|accusative": "procentu",
+    "zero|dative": "procentu",
+    "zero|genitive": "procentu",
+    "zero|locative": "procentu",
+    "one|": "procents",
+    "one|accusative": "procentu",
+    "one|dative": "procentam",
+    "one|genitive": "procenta",
+    "one|locative": "procentā",
+    "other|": "procenti",
+    "other|accusative": "procentus",
+    "other|dative": "procentiem",
+    "other|genitive": "procentu",
+    "other|locative": "procentos"
+   }
+  },
+  "concentr-permille": {
+   "gender": "feminine",
+   "short": [
+    "‰"
+   ],
+   "forms": {
+    "zero|": "promiļu",
+    "zero|accusative": "promiļu",
+    "zero|dative": "promiļu",
+    "zero|genitive": "promiļu",
+    "zero|locative": "promiļu",
+    "one|": "promile",
+    "one|accusative": "promili",
+    "one|dative": "promilei",
+    "one|genitive": "promiles",
+    "one|locative": "promilē",
+    "other|": "promiles",
+    "other|accusative": "promiļu",
+    "other|dative": "promilēm",
+    "other|genitive": "promiļu",
+    "other|locative": "promilēs"
+   }
+  },
+  "concentr-permyriad": {
+   "gender": "feminine",
+   "short": [
+    "‱"
+   ],
+   "forms": {
+    "one|": "promiriāde",
+    "one|accusative": "promiriādi",
+    "one|dative": "promiriādei",
+    "one|genitive": "promiriādes",
+    "one|locative": "promiriādē",
+    "other|": "promiriādes",
+    "other|accusative": "promiriāžu",
+    "other|dative": "promiriādēm",
+    "other|genitive": "promiriāžu",
+    "other|locative": "promiriādēs"
+   }
+  },
+  "consumption-liter-per-100-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "L/100km",
+    "l/100 km"
+   ],
+   "forms": {
+    "zero|": "litru uz 100 kilometriem",
+    "zero|accusative": "litru uz 100 kilometriem",
+    "zero|dative": "litru uz 100 kilometriem",
+    "zero|genitive": "litru uz 100 kilometriem",
+    "zero|locative": "litru uz 100 kilometriem",
+    "one|": "litrs uz 100 kilometriem",
+    "one|accusative": "litru uz 100 kilometriem",
+    "one|dative": "litram uz 100 kilometriem",
+    "one|genitive": "litra uz 100 kilometriem",
+    "one|locative": "litrā uz 100 kilometriem",
+    "other|": "litri uz 100 kilometriem",
+    "other|accusative": "litrus uz 100 kilometriem",
+    "other|dative": "litriem uz 100 kilometriem",
+    "other|genitive": "litru uz 100 kilometriem",
+    "other|locative": "litros uz 100 kilometriem"
+   }
+  },
+  "consumption-liter-per-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "L/km",
+    "l/km"
+   ],
+   "forms": {
+    "zero|": "litru uz kilometru",
+    "zero|accusative": "litru uz kilometru",
+    "zero|dative": "litru uz kilometru",
+    "zero|genitive": "litru uz kilometru",
+    "zero|locative": "litru uz kilometru",
+    "one|": "litrs uz kilometru",
+    "one|accusative": "litru uz kilometru",
+    "one|dative": "litram uz kilometru",
+    "one|genitive": "litra uz kilometru",
+    "one|locative": "litrā uz kilometru",
+    "other|": "litri uz kilometru",
+    "other|accusative": "litrus uz kilometru",
+    "other|dative": "litriem uz kilometru",
+    "other|genitive": "litru uz kilometru",
+    "other|locative": "litros uz kilometru"
+   }
+  },
+  "consumption-mile-per-gallon": {
+   "gender": "",
+   "short": [
+    "mpg US",
+    "mpg"
+   ],
+   "forms": {
+    "zero|": "jūdžu uz galonu",
+    "one|": "jūdze uz galonu",
+    "other|": "jūdzes uz galonu"
+   }
+  },
+  "consumption-mile-per-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "mpg Imp."
+   ],
+   "forms": {
+    "zero|": "jūdžu uz britu galonu",
+    "one|": "jūdze uz britu galonu",
+    "other|": "jūdzes uz britu galonu"
+   }
+  },
+  "digital-bit": {
+   "gender": "masculine",
+   "short": [
+    "bit",
+    "b"
+   ],
+   "forms": {
+    "zero|": "bitu",
+    "zero|accusative": "bitu",
+    "zero|dative": "bitu",
+    "zero|genitive": "bitu",
+    "zero|locative": "bitu",
+    "one|": "bits",
+    "one|accusative": "bitu",
+    "one|dative": "bitam",
+    "one|genitive": "bita",
+    "one|locative": "bitā",
+    "other|": "biti",
+    "other|accusative": "bitus",
+    "other|dative": "bitiem",
+    "other|genitive": "bitu",
+    "other|locative": "bitos"
+   }
+  },
+  "digital-byte": {
+   "gender": "masculine",
+   "short": [
+    "byte",
+    "B"
+   ],
+   "forms": {
+    "zero|": "baitu",
+    "zero|accusative": "baitu",
+    "zero|dative": "baitu",
+    "zero|genitive": "baitu",
+    "zero|locative": "baitu",
+    "one|": "baits",
+    "one|accusative": "baitu",
+    "one|dative": "baitam",
+    "one|genitive": "baita",
+    "one|locative": "baitā",
+    "other|": "baiti",
+    "other|accusative": "baitus",
+    "other|dative": "baitiem",
+    "other|genitive": "baitu",
+    "other|locative": "baitos"
+   }
+  },
+  "digital-gigabit": {
+   "gender": "masculine",
+   "short": [
+    "Gb"
+   ],
+   "forms": {
+    "zero|": "gigabitu",
+    "zero|accusative": "gigabitu",
+    "zero|dative": "gigabitu",
+    "zero|genitive": "gigabitu",
+    "zero|locative": "gigabitu",
+    "one|": "gigabits",
+    "one|accusative": "gigabitu",
+    "one|dative": "gigabitam",
+    "one|genitive": "gigabita",
+    "one|locative": "gigabitā",
+    "other|": "gigabiti",
+    "other|accusative": "gigabitus",
+    "other|dative": "gigabitiem",
+    "other|genitive": "gigabitu",
+    "other|locative": "gigabitos"
+   }
+  },
+  "digital-gigabyte": {
+   "gender": "masculine",
+   "short": [
+    "GB"
+   ],
+   "forms": {
+    "zero|": "gigabaitu",
+    "zero|accusative": "gigabaitu",
+    "zero|dative": "gigabaitu",
+    "zero|genitive": "gigabaitu",
+    "zero|locative": "gigabaitu",
+    "one|": "gigabaits",
+    "one|accusative": "gigabaitu",
+    "one|dative": "gigabaitam",
+    "one|genitive": "gigabaita",
+    "one|locative": "gigabaitā",
+    "other|": "gigabaiti",
+    "other|accusative": "gigabaitus",
+    "other|dative": "gigabaitiem",
+    "other|genitive": "gigabaitu",
+    "other|locative": "gigabaitos"
+   }
+  },
+  "digital-kilobit": {
+   "gender": "masculine",
+   "short": [
+    "kb"
+   ],
+   "forms": {
+    "zero|": "kilobitu",
+    "zero|accusative": "kilobitu",
+    "zero|dative": "kilobitu",
+    "zero|genitive": "kilobitu",
+    "zero|locative": "kilobitu",
+    "one|": "kilobits",
+    "one|accusative": "kilobitu",
+    "one|dative": "kilobitam",
+    "one|genitive": "kilobita",
+    "one|locative": "kilobitā",
+    "other|": "kilobiti",
+    "other|accusative": "kilobitus",
+    "other|dative": "kilobitiem",
+    "other|genitive": "kilobitu",
+    "other|locative": "kilobitos"
+   }
+  },
+  "digital-kilobyte": {
+   "gender": "masculine",
+   "short": [
+    "kB"
+   ],
+   "forms": {
+    "zero|": "kilobaitu",
+    "zero|accusative": "kilobaitu",
+    "zero|dative": "kilobaitu",
+    "zero|genitive": "kilobaitu",
+    "zero|locative": "kilobaitu",
+    "one|": "kilobaits",
+    "one|accusative": "kilobaitu",
+    "one|dative": "kilobaitam",
+    "one|genitive": "kilobaita",
+    "one|locative": "kilobaitā",
+    "other|": "kilobaiti",
+    "other|accusative": "kilobaitus",
+    "other|dative": "kilobaitiem",
+    "other|genitive": "kilobaitu",
+    "other|locative": "kilobaitos"
+   }
+  },
+  "digital-megabit": {
+   "gender": "masculine",
+   "short": [
+    "Mb"
+   ],
+   "forms": {
+    "zero|": "megabitu",
+    "zero|accusative": "megabitu",
+    "zero|dative": "megabitu",
+    "zero|genitive": "megabitu",
+    "zero|locative": "megabitu",
+    "one|": "megabits",
+    "one|accusative": "megabitu",
+    "one|dative": "megabitam",
+    "one|genitive": "megabita",
+    "one|locative": "megabitā",
+    "other|": "megabiti",
+    "other|accusative": "megabitus",
+    "other|dative": "megabitiem",
+    "other|genitive": "megabitu",
+    "other|locative": "megabitos"
+   }
+  },
+  "digital-megabyte": {
+   "gender": "masculine",
+   "short": [
+    "MB"
+   ],
+   "forms": {
+    "zero|": "megabaitu",
+    "zero|accusative": "megabaitu",
+    "zero|dative": "megabaitu",
+    "zero|genitive": "megabaitu",
+    "zero|locative": "megabaitu",
+    "one|": "megabaits",
+    "one|accusative": "megabaitu",
+    "one|dative": "megabaitam",
+    "one|genitive": "megabaita",
+    "one|locative": "megabaitā",
+    "other|": "megabaits",
+    "other|accusative": "megabaitus",
+    "other|dative": "megabaitiem",
+    "other|genitive": "megabaitu",
+    "other|locative": "megabaitos"
+   }
+  },
+  "digital-petabyte": {
+   "gender": "masculine",
+   "short": [
+    "PB"
+   ],
+   "forms": {
+    "zero|": "petabaitu",
+    "zero|accusative": "petabaitu",
+    "zero|dative": "petabaitu",
+    "zero|genitive": "petabaitu",
+    "zero|locative": "petabaitu",
+    "one|": "petabaits",
+    "one|accusative": "petabaitu",
+    "one|dative": "petabaitam",
+    "one|genitive": "petabaita",
+    "one|locative": "petabaitā",
+    "other|": "petabaiti",
+    "other|accusative": "petabaitus",
+    "other|dative": "petabaitiem",
+    "other|genitive": "petabaitu",
+    "other|locative": "petabaitos"
+   }
+  },
+  "digital-terabit": {
+   "gender": "masculine",
+   "short": [
+    "Tb"
+   ],
+   "forms": {
+    "zero|": "terabitu",
+    "zero|accusative": "terabitu",
+    "zero|dative": "terabitu",
+    "zero|genitive": "terabitu",
+    "zero|locative": "terabitu",
+    "one|": "terabits",
+    "one|accusative": "terabitu",
+    "one|dative": "terabitam",
+    "one|genitive": "terabita",
+    "one|locative": "terabitā",
+    "other|": "terabiti",
+    "other|accusative": "terabitus",
+    "other|dative": "terabitiem",
+    "other|genitive": "terabitu",
+    "other|locative": "terabitos"
+   }
+  },
+  "digital-terabyte": {
+   "gender": "masculine",
+   "short": [
+    "TB"
+   ],
+   "forms": {
+    "zero|": "terabaitu",
+    "zero|accusative": "terabaitu",
+    "zero|dative": "terabaitu",
+    "zero|genitive": "terabaitu",
+    "zero|locative": "terabaitu",
+    "one|": "terabaits",
+    "one|accusative": "terabaitu",
+    "one|dative": "terabaitam",
+    "one|genitive": "terabaita",
+    "one|locative": "terabaitam",
+    "other|": "terabaiti",
+    "other|accusative": "terabaitus",
+    "other|dative": "terabaitiem",
+    "other|genitive": "terabaitu",
+    "other|locative": "terabaitos"
+   }
+  },
+  "duration-century": {
+   "gender": "masculine",
+   "short": [
+    "c",
+    "gs."
+   ],
+   "forms": {
+    "zero|": "gadsimtu",
+    "zero|accusative": "gadsimtu",
+    "zero|dative": "gadsimtu",
+    "zero|genitive": "gadsimtu",
+    "zero|locative": "gadsimtu",
+    "one|": "gadsimts",
+    "one|accusative": "gadsimtu",
+    "one|dative": "gadsimtam",
+    "one|genitive": "gadsimta",
+    "one|locative": "gadsimtā",
+    "other|": "gadsimti",
+    "other|accusative": "gadsimtus",
+    "other|dative": "gadsimtiem",
+    "other|genitive": "gadsimtu",
+    "other|locative": "gadsimtos"
+   }
+  },
+  "duration-day": {
+   "gender": "feminine",
+   "short": [
+    "d",
+    "d."
+   ],
+   "forms": {
+    "zero|": "dienu",
+    "zero|accusative": "dienu",
+    "zero|dative": "dienu",
+    "zero|genitive": "dienu",
+    "zero|locative": "dienu",
+    "one|": "diena",
+    "one|accusative": "dienu",
+    "one|dative": "dienai",
+    "one|genitive": "dienas",
+    "one|locative": "dienā",
+    "other|": "dienas",
+    "other|accusative": "dienas",
+    "other|dative": "dienām",
+    "other|genitive": "dienu",
+    "other|locative": "dienās"
+   }
+  },
+  "duration-decade": {
+   "gender": "feminine",
+   "short": [
+    "dec",
+    "dek"
+   ],
+   "forms": {
+    "zero|": "dekāžu",
+    "zero|accusative": "dekāžu",
+    "zero|dative": "dekāžu",
+    "zero|genitive": "dekāžu",
+    "zero|locative": "dekāžu",
+    "one|": "dekāde",
+    "one|accusative": "dekādi",
+    "one|dative": "dekādei",
+    "one|genitive": "dekādes",
+    "one|locative": "dekādē",
+    "other|": "dekādes",
+    "other|accusative": "dekādes",
+    "other|dative": "dekādēm",
+    "other|genitive": "dekāžu",
+    "other|locative": "dekādēs"
+   }
+  },
+  "duration-hour": {
+   "gender": "feminine",
+   "short": [
+    "h",
+    "st."
+   ],
+   "forms": {
+    "zero|": "stundu",
+    "zero|accusative": "stundu",
+    "zero|dative": "stundu",
+    "zero|genitive": "stundu",
+    "zero|locative": "stundu",
+    "one|": "stunda",
+    "one|accusative": "stundu",
+    "one|dative": "stundai",
+    "one|genitive": "stundas",
+    "one|locative": "stundā",
+    "other|": "stundas",
+    "other|accusative": "stundas",
+    "other|dative": "stundām",
+    "other|genitive": "stundu",
+    "other|locative": "stundās"
+   }
+  },
+  "duration-microsecond": {
+   "gender": "feminine",
+   "short": [
+    "μs"
+   ],
+   "forms": {
+    "zero|": "mikrosekunžu",
+    "zero|accusative": "mikrosekunžu",
+    "zero|dative": "mikrosekunžu",
+    "zero|genitive": "mikrosekunžu",
+    "zero|locative": "mikrosekunžu",
+    "one|": "mikrosekunde",
+    "one|accusative": "mikrosekundi",
+    "one|dative": "mikrosekundei",
+    "one|genitive": "mikrosekundes",
+    "one|locative": "mikrosekundē",
+    "other|": "mikrosekundes",
+    "other|accusative": "mikrosekundes",
+    "other|dative": "mikrosekundēm",
+    "other|genitive": "mikrosekunžu",
+    "other|locative": "mikrosekundēs"
+   }
+  },
+  "duration-millisecond": {
+   "gender": "feminine",
+   "short": [
+    "ms"
+   ],
+   "forms": {
+    "zero|": "milisekunžu",
+    "zero|accusative": "milisekunžu",
+    "zero|dative": "milisekunžu",
+    "zero|genitive": "milisekunžu",
+    "zero|locative": "milisekunžu",
+    "one|": "milisekunde",
+    "one|accusative": "milisekundi",
+    "one|dative": "milisekundei",
+    "one|genitive": "milisekundes",
+    "one|locative": "milisekundē",
+    "other|": "milisekundes",
+    "other|accusative": "milisekundes",
+    "other|dative": "milisekundēm",
+    "other|genitive": "milisekunžu",
+    "other|locative": "milisekundēs"
+   }
+  },
+  "duration-minute": {
+   "gender": "feminine",
+   "short": [
+    "min"
+   ],
+   "forms": {
+    "zero|": "minūšu",
+    "zero|accusative": "minūšu",
+    "zero|dative": "minūšu",
+    "zero|genitive": "minūšu",
+    "zero|locative": "minūšu",
+    "one|": "minūte",
+    "one|accusative": "minūti",
+    "one|dative": "minūtei",
+    "one|genitive": "minūtes",
+    "one|locative": "minūtē",
+    "other|": "minūtes",
+    "other|accusative": "minūtes",
+    "other|dative": "minūtēm",
+    "other|genitive": "minūšu",
+    "other|locative": "minūtēs"
+   }
+  },
+  "duration-month": {
+   "gender": "masculine",
+   "short": [
+    "m",
+    "mēn."
+   ],
+   "forms": {
+    "zero|": "mēnešu",
+    "zero|accusative": "mēnešu",
+    "zero|dative": "mēnešu",
+    "zero|genitive": "mēnešu",
+    "zero|locative": "mēnešu",
+    "one|": "mēnesis",
+    "one|accusative": "mēnesi",
+    "one|dative": "mēnesim",
+    "one|genitive": "mēneša",
+    "one|locative": "mēnesī",
+    "other|": "mēneši",
+    "other|accusative": "mēnešus",
+    "other|dative": "mēnešiem",
+    "other|genitive": "mēnešu",
+    "other|locative": "mēnešos"
+   }
+  },
+  "duration-nanosecond": {
+   "gender": "feminine",
+   "short": [
+    "ns"
+   ],
+   "forms": {
+    "zero|": "nanosekunžu",
+    "zero|accusative": "nanosekunžu",
+    "zero|dative": "nanosekunžu",
+    "zero|genitive": "nanosekunžu",
+    "zero|locative": "nanosekunžu",
+    "one|": "nanosekunde",
+    "one|accusative": "nanosekundi",
+    "one|dative": "nanosekundei",
+    "one|genitive": "nanosekundes",
+    "one|locative": "nanosekundē",
+    "other|": "nanosekundes",
+    "other|accusative": "nanosekundes",
+    "other|dative": "nanosekundēm",
+    "other|genitive": "nanosekunžu",
+    "other|locative": "nanosekundēs"
+   }
+  },
+  "duration-night": {
+   "gender": "feminine",
+   "short": [
+    "nakšu",
+    "nakts",
+    "naktis"
+   ],
+   "forms": {
+    "zero|": "nakšu",
+    "zero|accusative": "nakšu",
+    "zero|dative": "nakšu",
+    "zero|genitive": "nakšu",
+    "zero|locative": "nakšu",
+    "one|": "nakts",
+    "one|accusative": "nakti",
+    "one|dative": "naktij",
+    "one|genitive": "nakti",
+    "one|locative": "naktī",
+    "other|": "naktis",
+    "other|accusative": "naktis",
+    "other|dative": "naktīm",
+    "other|genitive": "nakšu",
+    "other|locative": "naktīs"
+   }
+  },
+  "duration-quarter": {
+   "gender": "masculine",
+   "short": [
+    "q",
+    "cet."
+   ],
+   "forms": {
+    "zero|": "ceturkšņa",
+    "zero|accusative": "ceturkšņa",
+    "zero|dative": "ceturkšņiem",
+    "zero|genitive": "ceturkšņa",
+    "zero|locative": "ceturkšņos",
+    "one|": "ceturksnis",
+    "one|accusative": "ceturksni",
+    "one|dative": "ceturksnim",
+    "one|genitive": "ceturkšņa",
+    "one|locative": "ceturksnī",
+    "other|": "ceturkšņi",
+    "other|accusative": "ceturkšņus",
+    "other|dative": "ceturkšņiem",
+    "other|genitive": "ceturkšņu",
+    "other|locative": "ceturkšņos"
+   }
+  },
+  "duration-second": {
+   "gender": "feminine",
+   "short": [
+    "s",
+    "sek."
+   ],
+   "forms": {
+    "zero|": "sekunžu",
+    "zero|accusative": "sekunžu",
+    "zero|dative": "sekunžu",
+    "zero|genitive": "sekunžu",
+    "zero|locative": "sekunžu",
+    "one|": "sekunde",
+    "one|accusative": "sekundi",
+    "one|dative": "sekundei",
+    "one|genitive": "sekundes",
+    "one|locative": "sekundē",
+    "other|": "sekundes",
+    "other|accusative": "sekundes",
+    "other|dative": "sekundēm",
+    "other|genitive": "sekunžu",
+    "other|locative": "sekundēs"
+   }
+  },
+  "duration-week": {
+   "gender": "feminine",
+   "short": [
+    "w",
+    "ned."
+   ],
+   "forms": {
+    "zero|": "nedēļu",
+    "zero|accusative": "nedēļu",
+    "zero|dative": "nedēļu",
+    "zero|genitive": "nedēļu",
+    "zero|locative": "nedēļu",
+    "one|": "nedēļa",
+    "one|accusative": "nedēļu",
+    "one|dative": "nedēļai",
+    "one|genitive": "nedēļas",
+    "one|locative": "nedēļā",
+    "other|": "nedēļas",
+    "other|accusative": "nedēļas",
+    "other|dative": "nedēļām",
+    "other|genitive": "nedēļu",
+    "other|locative": "nedēļās"
+   }
+  },
+  "duration-year": {
+   "gender": "masculine",
+   "short": [
+    "y",
+    "g."
+   ],
+   "forms": {
+    "zero|": "gadu",
+    "zero|accusative": "gadu",
+    "zero|dative": "gadu",
+    "zero|genitive": "gadu",
+    "zero|locative": "gadu",
+    "one|": "gads",
+    "one|accusative": "gadu",
+    "one|dative": "gadam",
+    "one|genitive": "gada",
+    "one|locative": "gadā",
+    "other|": "gadi",
+    "other|accusative": "gadus",
+    "other|dative": "gadiem",
+    "other|genitive": "gadu",
+    "other|locative": "gados"
+   }
+  },
+  "electric-ampere": {
+   "gender": "masculine",
+   "short": [
+    "A"
+   ],
+   "forms": {
+    "zero|": "ampēru",
+    "zero|accusative": "ampēru",
+    "zero|dative": "ampēru",
+    "zero|genitive": "ampēru",
+    "zero|locative": "ampēru",
+    "one|": "ampērs",
+    "one|accusative": "ampēru",
+    "one|dative": "ampēram",
+    "one|genitive": "ampēra",
+    "one|locative": "ampērā",
+    "other|": "ampēri",
+    "other|accusative": "ampērus",
+    "other|dative": "ampēriem",
+    "other|genitive": "ampēru",
+    "other|locative": "ampēros"
+   }
+  },
+  "electric-coulomb": {
+   "gender": "",
+   "short": [
+    "C"
+   ],
+   "forms": {
+    "zero|": "kulonu",
+    "one|": "kulons",
+    "other|": "kuloni"
+   }
+  },
+  "electric-farad": {
+   "gender": "",
+   "short": [
+    "F"
+   ],
+   "forms": {
+    "zero|": "faradu",
+    "one|": "farads",
+    "other|": "faradi"
+   }
+  },
+  "electric-henry": {
+   "gender": "",
+   "short": [
+    "H"
+   ],
+   "forms": {
+    "zero|": "henriju",
+    "one|": "henrijs",
+    "other|": "henriji"
+   }
+  },
+  "electric-milliampere": {
+   "gender": "masculine",
+   "short": [
+    "mA"
+   ],
+   "forms": {
+    "zero|": "miliampēru",
+    "zero|accusative": "miliampēru",
+    "zero|dative": "miliampēru",
+    "zero|genitive": "miliampēru",
+    "zero|locative": "miliampēru",
+    "one|": "miliampērs",
+    "one|accusative": "miliampēru",
+    "one|dative": "miliampēram",
+    "one|genitive": "miliampēra",
+    "one|locative": "miliampērā",
+    "other|": "miliampēri",
+    "other|accusative": "miliampērus",
+    "other|dative": "miliampēriem",
+    "other|genitive": "miliampēru",
+    "other|locative": "miliampēros"
+   }
+  },
+  "electric-ohm": {
+   "gender": "masculine",
+   "short": [
+    "Ω"
+   ],
+   "forms": {
+    "zero|": "omu",
+    "zero|accusative": "omu",
+    "zero|dative": "omu",
+    "zero|genitive": "omu",
+    "zero|locative": "omu",
+    "one|": "oms",
+    "one|accusative": "omu",
+    "one|dative": "omam",
+    "one|genitive": "oma",
+    "one|locative": "omā",
+    "other|": "omi",
+    "other|accusative": "omus",
+    "other|dative": "omiem",
+    "other|genitive": "omu",
+    "other|locative": "omos"
+   }
+  },
+  "electric-siemens": {
+   "gender": "",
+   "short": [
+    "S"
+   ],
+   "forms": {
+    "zero|": "sīmensu",
+    "one|": "sīmenss",
+    "other|": "sīmensi"
+   }
+  },
+  "electric-volt": {
+   "gender": "masculine",
+   "short": [
+    "V"
+   ],
+   "forms": {
+    "zero|": "voltu",
+    "zero|accusative": "voltu",
+    "zero|dative": "voltu",
+    "zero|genitive": "voltu",
+    "zero|locative": "voltu",
+    "one|": "volts",
+    "one|accusative": "voltu",
+    "one|dative": "voltam",
+    "one|genitive": "volta",
+    "one|locative": "voltā",
+    "other|": "volti",
+    "other|accusative": "voltus",
+    "other|dative": "voltiem",
+    "other|genitive": "voltu",
+    "other|locative": "voltos"
+   }
+  },
+  "energy-becquerel": {
+   "gender": "",
+   "short": [
+    "Bq"
+   ],
+   "forms": {
+    "zero|": "bekerels",
+    "one|": "bekerels",
+    "other|": "bekereli"
+   }
+  },
+  "energy-british-thermal-unit": {
+   "gender": "",
+   "short": [
+    "Btu"
+   ],
+   "forms": {
+    "zero|": "britu termisko mērvienību",
+    "one|": "britu termiskā mērvienība",
+    "other|": "britu termiskās mērvienības"
+   }
+  },
+  "energy-calorie": {
+   "gender": "feminine",
+   "short": [
+    "cal"
+   ],
+   "forms": {
+    "zero|": "kaloriju",
+    "zero|accusative": "kaloriju",
+    "zero|dative": "kaloriju",
+    "zero|genitive": "kaloriju",
+    "zero|locative": "kaloriju",
+    "one|": "kalorija",
+    "one|accusative": "kaloriju",
+    "one|dative": "kalorijai",
+    "one|genitive": "kalorijas",
+    "one|locative": "kalorijā",
+    "other|": "kalorijas",
+    "other|accusative": "kalorijas",
+    "other|dative": "kalorijām",
+    "other|genitive": "kaloriju",
+    "other|locative": "kalorijās"
+   }
+  },
+  "energy-calorie-it": {
+   "gender": "",
+   "short": [
+    "cal-IT"
+   ],
+   "forms": {
+    "zero|": "kalorija [IT]",
+    "one|": "kalorija [IT]",
+    "other|": "kalorijas [IT]"
+   }
+  },
+  "energy-electronvolt": {
+   "gender": "",
+   "short": [
+    "eV"
+   ],
+   "forms": {
+    "zero|": "elektronvoltu",
+    "one|": "elektronvolts",
+    "other|": "elektronvolti"
+   }
+  },
+  "energy-foodcalorie": {
+   "gender": "",
+   "short": [
+    "cal"
+   ],
+   "forms": {
+    "zero|": "kaloriju",
+    "one|": "kalorija",
+    "other|": "kalorijas"
+   }
+  },
+  "energy-gray": {
+   "gender": "",
+   "short": [
+    "Gy"
+   ],
+   "forms": {
+    "zero|": "greju",
+    "one|": "grejs",
+    "other|": "greji"
+   }
+  },
+  "energy-joule": {
+   "gender": "masculine",
+   "short": [
+    "J"
+   ],
+   "forms": {
+    "zero|": "džoulu",
+    "zero|accusative": "džoulu",
+    "zero|dative": "džoulu",
+    "zero|genitive": "džoulu",
+    "zero|locative": "džoulu",
+    "one|": "džouls",
+    "one|accusative": "džoulu",
+    "one|dative": "džoulam",
+    "one|genitive": "džoula",
+    "one|locative": "džoulā",
+    "other|": "džouli",
+    "other|accusative": "džoulus",
+    "other|dative": "džouliem",
+    "other|genitive": "džoulus",
+    "other|locative": "džoulos"
+   }
+  },
+  "energy-kilocalorie": {
+   "gender": "feminine",
+   "short": [
+    "kcal"
+   ],
+   "forms": {
+    "zero|": "kilokaloriju",
+    "zero|accusative": "kilokaloriju",
+    "zero|dative": "kilokaloriju",
+    "zero|genitive": "kilokaloriju",
+    "zero|locative": "kilokaloriju",
+    "one|": "kilokalorija",
+    "one|accusative": "kilokaloriju",
+    "one|dative": "kilokalorijai",
+    "one|genitive": "kilokalorijas",
+    "one|locative": "kilokalorijā",
+    "other|": "kilokalorijas",
+    "other|accusative": "kilokalorijas",
+    "other|dative": "kilokalorijām",
+    "other|genitive": "kilokaloriju",
+    "other|locative": "kilokalorijās"
+   }
+  },
+  "energy-kilojoule": {
+   "gender": "masculine",
+   "short": [
+    "kJ"
+   ],
+   "forms": {
+    "zero|": "kilodžoulu",
+    "zero|accusative": "kilodžoulu",
+    "zero|dative": "kilodžoulu",
+    "zero|genitive": "kilodžoulu",
+    "zero|locative": "kilodžoulu",
+    "one|": "kilodžouls",
+    "one|accusative": "kilodžoulu",
+    "one|dative": "kilodžoulam",
+    "one|genitive": "kilodžoula",
+    "one|locative": "kilodžoulā",
+    "other|": "kilodžouli",
+    "other|accusative": "kilodžoulus",
+    "other|dative": "kilodžouliem",
+    "other|genitive": "kilodžoulu",
+    "other|locative": "kilodžoulos"
+   }
+  },
+  "energy-kilowatt-hour": {
+   "gender": "feminine",
+   "short": [
+    "kWh"
+   ],
+   "forms": {
+    "zero|": "kilovatstundu",
+    "zero|accusative": "kilovatstundu",
+    "zero|dative": "kilovatstundu",
+    "zero|genitive": "kilovatstundu",
+    "zero|locative": "kilovatstundu",
+    "one|": "kilovatstunda",
+    "one|accusative": "kilovatstundu",
+    "one|dative": "kilovatstundai",
+    "one|genitive": "kilovatstundas",
+    "one|locative": "kilovatstundā",
+    "other|": "kilovatstundas",
+    "other|accusative": "kilovatstundas",
+    "other|dative": "kilovatstundām",
+    "other|genitive": "kilovatstundu",
+    "other|locative": "kilovatstundās"
+   }
+  },
+  "energy-sievert": {
+   "gender": "",
+   "short": [
+    "Sv"
+   ],
+   "forms": {
+    "zero|": "zīvertu",
+    "one|": "zīverts",
+    "other|": "zīverti"
+   }
+  },
+  "energy-therm-us": {
+   "gender": "",
+   "short": [
+    "US therm"
+   ],
+   "forms": {
+    "zero|": "ASV termisko vienību",
+    "one|": "ASV termiskā vienība",
+    "other|": "ASV termiskās vienības"
+   }
+  },
+  "force-kilogram-force": {
+   "gender": "",
+   "short": [
+    "kgf"
+   ],
+   "forms": {
+    "zero|": "spēka kilogramu",
+    "one|": "spēka kilograms",
+    "other|": "spēka kilogrami"
+   }
+  },
+  "force-kilowatt-hour-per-100-kilometer": {
+   "gender": "feminine",
+   "short": [
+    "kWh/100km"
+   ],
+   "forms": {
+    "zero|": "kilovatstundu uz 100 kilometriem",
+    "zero|accusative": "kilovatstundu uz 100 kilometriem",
+    "zero|dative": "kilovatstundu uz 100 kilometriem",
+    "zero|genitive": "kilovatstundu uz 100 kilometriem",
+    "zero|locative": "kilovatstundu uz 100 kilometriem",
+    "one|": "kilovatstunda uz 100 kilometriem",
+    "one|accusative": "kilovatstundu uz 100 kilometriem",
+    "one|dative": "kilovatstundai uz 100 kilometriem",
+    "one|genitive": "kilovatstundas uz 100 kilometriem",
+    "one|locative": "kilovatstundā uz 100 kilometriem",
+    "other|": "kilovatstundas uz 100 kilometriem",
+    "other|accusative": "kilovatstundas uz 100 kilometriem",
+    "other|dative": "kilovatstundām uz 100 kilometriem",
+    "other|genitive": "kilovatstundu uz 100 kilometriem",
+    "other|locative": "kilovatstundās uz 100 kilometriem"
+   }
+  },
+  "force-newton": {
+   "gender": "masculine",
+   "short": [
+    "N"
+   ],
+   "forms": {
+    "zero|": "ņūtonu",
+    "zero|accusative": "ņūtonu",
+    "zero|dative": "ņūtonu",
+    "zero|genitive": "ņūtonu",
+    "zero|locative": "ņūtonu",
+    "one|": "ņūtons",
+    "one|accusative": "ņūtonu",
+    "one|dative": "ņūtonam",
+    "one|genitive": "ņūtona",
+    "one|locative": "ņūtonā",
+    "other|": "ņūtoni",
+    "other|accusative": "ņūtonus",
+    "other|dative": "ņūtoniem",
+    "other|genitive": "ņūtonu",
+    "other|locative": "ņūtonos"
+   }
+  },
+  "force-pound-force": {
+   "gender": "",
+   "short": [
+    "lbf"
+   ],
+   "forms": {
+    "zero|": "jaudas mārciņu",
+    "one|": "jaudas mārciņa",
+    "other|": "jaudas mārciņas"
+   }
+  },
+  "frequency-gigahertz": {
+   "gender": "masculine",
+   "short": [
+    "GHz"
+   ],
+   "forms": {
+    "zero|": "gigahercu",
+    "zero|accusative": "gigahercu",
+    "zero|dative": "gigahercu",
+    "zero|genitive": "gigahercu",
+    "zero|locative": "gigahercu",
+    "one|": "gigahercs",
+    "one|accusative": "gigaherca",
+    "one|dative": "gigahercam",
+    "one|genitive": "gigaherca",
+    "one|locative": "gigahercā",
+    "other|": "gigaherci",
+    "other|accusative": "gigahercus",
+    "other|dative": "gigaherciem",
+    "other|genitive": "gigahercu",
+    "other|locative": "gigahercos"
+   }
+  },
+  "frequency-hertz": {
+   "gender": "masculine",
+   "short": [
+    "Hz"
+   ],
+   "forms": {
+    "zero|": "hercu",
+    "zero|accusative": "hercu",
+    "zero|dative": "hercu",
+    "zero|genitive": "hercu",
+    "zero|locative": "hercu",
+    "one|": "hercs",
+    "one|accusative": "hercu",
+    "one|dative": "hercam",
+    "one|genitive": "herca",
+    "one|locative": "hercā",
+    "other|": "herci",
+    "other|accusative": "hercus",
+    "other|dative": "herciem",
+    "other|genitive": "hercu",
+    "other|locative": "hercos"
+   }
+  },
+  "frequency-kilohertz": {
+   "gender": "masculine",
+   "short": [
+    "kHz"
+   ],
+   "forms": {
+    "zero|": "kilohercu",
+    "zero|accusative": "kilohercu",
+    "zero|dative": "kilohercu",
+    "zero|genitive": "kilohercu",
+    "zero|locative": "kilohercu",
+    "one|": "kilohercs",
+    "one|accusative": "kilohercu",
+    "one|dative": "kilohercam",
+    "one|genitive": "kiloherca",
+    "one|locative": "kilohercā",
+    "other|": "kiloherci",
+    "other|accusative": "kilohercus",
+    "other|dative": "kiloherciem",
+    "other|genitive": "kilohercu",
+    "other|locative": "kilohercos"
+   }
+  },
+  "frequency-megahertz": {
+   "gender": "masculine",
+   "short": [
+    "MHz"
+   ],
+   "forms": {
+    "zero|": "megahercu",
+    "zero|accusative": "megahercu",
+    "zero|dative": "megahercu",
+    "zero|genitive": "megahercu",
+    "zero|locative": "megahercu",
+    "one|": "megahercs",
+    "one|accusative": "megahercu",
+    "one|dative": "megahercam",
+    "one|genitive": "megaherca",
+    "one|locative": "megahercā",
+    "other|": "megaherci",
+    "other|accusative": "megahercus",
+    "other|dative": "megaherciem",
+    "other|genitive": "megahercu",
+    "other|locative": "megahercos"
+   }
+  },
+  "graphics-dot": {
+   "gender": "",
+   "short": [
+    "p."
+   ],
+   "forms": {
+    "one|": "p.",
+    "other|": "p."
+   }
+  },
+  "graphics-dot-per-centimeter": {
+   "gender": "",
+   "short": [
+    "dpc"
+   ],
+   "forms": {
+    "zero|": "dpc",
+    "one|": "punkts centimetrā",
+    "other|": "punkti centimetrā"
+   }
+  },
+  "graphics-megapixel": {
+   "gender": "masculine",
+   "short": [
+    "MP"
+   ],
+   "forms": {
+    "zero|": "megapikseļu",
+    "zero|accusative": "megapikseļu",
+    "zero|dative": "megapikseļu",
+    "zero|genitive": "megapikseļu",
+    "zero|locative": "megapikseļu",
+    "one|": "megapikselis",
+    "one|accusative": "megapikseli",
+    "one|dative": "megapikselim",
+    "one|genitive": "megapikseļa",
+    "one|locative": "megapikselī",
+    "other|": "megapikseļi",
+    "other|accusative": "megapikseļus",
+    "other|dative": "megapikseļiem",
+    "other|genitive": "megapikseļu",
+    "other|locative": "megapikseļos"
+   }
+  },
+  "graphics-pixel": {
+   "gender": "masculine",
+   "short": [
+    "px"
+   ],
+   "forms": {
+    "zero|": "pikseļu",
+    "zero|accusative": "pikseļu",
+    "zero|dative": "pikseļu",
+    "zero|genitive": "pikseļu",
+    "zero|locative": "pikseļu",
+    "one|": "pikselis",
+    "one|accusative": "pikseli",
+    "one|dative": "pikselim",
+    "one|genitive": "pikseļa",
+    "one|locative": "pikselī",
+    "other|": "pikseļi",
+    "other|accusative": "pikseļus",
+    "other|dative": "pikseļiem",
+    "other|genitive": "pikseļu",
+    "other|locative": "pikseļos"
+   }
+  },
+  "graphics-pixel-per-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "ppcm"
+   ],
+   "forms": {
+    "zero|": "pikseļu centimetrā",
+    "zero|accusative": "pikseļu centimetrā",
+    "zero|dative": "pikseļu centimetrā",
+    "zero|genitive": "pikseļu centimetrā",
+    "zero|locative": "pikseļu centimetrā",
+    "one|": "pikselis centimetrā",
+    "one|accusative": "pikseli centimetrā",
+    "one|dative": "pikselim centimetrā",
+    "one|genitive": "pikseļa centimetrā",
+    "one|locative": "pikselī centimetrā",
+    "other|": "pikseļi centimetrā",
+    "other|accusative": "pikseļus centimetrā",
+    "other|dative": "pikseļiem centimetrā",
+    "other|genitive": "pikseļu centimetrā",
+    "other|locative": "pikseļos centimetrā"
+   }
+  },
+  "graphics-pixel-per-inch": {
+   "gender": "",
+   "short": [
+    "ppi"
+   ],
+   "forms": {
+    "one|": "pikselis collā",
+    "other|": "pikseļi collā"
+   }
+  },
+  "length-astronomical-unit": {
+   "gender": "",
+   "short": [
+    "au",
+    "a.v."
+   ],
+   "forms": {
+    "zero|": "astronomisko vienību",
+    "one|": "astronomiskā vienība",
+    "other|": "astronomiskās vienības"
+   }
+  },
+  "length-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "cm"
+   ],
+   "forms": {
+    "zero|": "centimetru",
+    "zero|accusative": "centimetru",
+    "zero|dative": "centimetru",
+    "zero|genitive": "centimetru",
+    "zero|locative": "centimetru",
+    "one|": "centimetrs",
+    "one|accusative": "centimetru",
+    "one|dative": "centimetram",
+    "one|genitive": "centimetra",
+    "one|locative": "centimetrā",
+    "other|": "centimetri",
+    "other|accusative": "centimetrus",
+    "other|dative": "centimetriem",
+    "other|genitive": "centimetru",
+    "other|locative": "centimetros"
+   }
+  },
+  "length-decimeter": {
+   "gender": "masculine",
+   "short": [
+    "dm"
+   ],
+   "forms": {
+    "zero|": "decimetru",
+    "zero|accusative": "decimetru",
+    "zero|dative": "decimetru",
+    "zero|genitive": "decimetru",
+    "zero|locative": "decimetru",
+    "one|": "decimetrs",
+    "one|accusative": "decimetru",
+    "one|dative": "decimetram",
+    "one|genitive": "decimetra",
+    "one|locative": "decimetrā",
+    "other|": "decimetri",
+    "other|accusative": "decimetrus",
+    "other|dative": "decimetriem",
+    "other|genitive": "decimetru",
+    "other|locative": "decimetros"
+   }
+  },
+  "length-earth-radius": {
+   "gender": "",
+   "short": [
+    "R⊕"
+   ],
+   "forms": {
+    "one|": "Zemes rādiuss",
+    "other|": "Zemes rādiuss"
+   }
+  },
+  "length-fathom": {
+   "gender": "",
+   "short": [
+    "fatomu",
+    "fatoms",
+    "fatomi"
+   ],
+   "forms": {
+    "zero|": "fatomu",
+    "one|": "fatoms",
+    "other|": "fatomi"
+   }
+  },
+  "length-foot": {
+   "gender": "",
+   "short": [
+    "ft"
+   ],
+   "forms": {
+    "zero|": "pēdu",
+    "one|": "pēda",
+    "other|": "pēdas"
+   }
+  },
+  "length-furlong": {
+   "gender": "",
+   "short": [
+    "furlongu",
+    "furlongs",
+    "furlongi"
+   ],
+   "forms": {
+    "zero|": "furlongu",
+    "one|": "furlongs",
+    "other|": "furlongi"
+   }
+  },
+  "length-inch": {
+   "gender": "",
+   "short": [
+    "in"
+   ],
+   "forms": {
+    "zero|": "collu",
+    "one|": "colla",
+    "other|": "collas"
+   }
+  },
+  "length-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "km"
+   ],
+   "forms": {
+    "zero|": "kilometru",
+    "zero|accusative": "kilometru",
+    "zero|dative": "kilometru",
+    "zero|genitive": "kilometru",
+    "zero|locative": "kilometru",
+    "one|": "kilometrs",
+    "one|accusative": "kilometru",
+    "one|dative": "kilometram",
+    "one|genitive": "kilometra",
+    "one|locative": "kilometrā",
+    "other|": "kilometri",
+    "other|accusative": "kilometrus",
+    "other|dative": "kilometriem",
+    "other|genitive": "kilometru",
+    "other|locative": "kilometros"
+   }
+  },
+  "length-light-year": {
+   "gender": "",
+   "short": [
+    "ly",
+    "g.g."
+   ],
+   "forms": {
+    "zero|": "gaismas gadu",
+    "one|": "gaismas gads",
+    "other|": "gaismas gadi"
+   }
+  },
+  "length-meter": {
+   "gender": "masculine",
+   "short": [
+    "m"
+   ],
+   "forms": {
+    "zero|": "metru",
+    "zero|accusative": "metru",
+    "zero|dative": "metru",
+    "zero|genitive": "metru",
+    "zero|locative": "metru",
+    "one|": "metrs",
+    "one|accusative": "metru",
+    "one|dative": "metram",
+    "one|genitive": "metra",
+    "one|locative": "metrā",
+    "other|": "metri",
+    "other|accusative": "metrus",
+    "other|dative": "metriem",
+    "other|genitive": "metru",
+    "other|locative": "metros"
+   }
+  },
+  "length-micrometer": {
+   "gender": "masculine",
+   "short": [
+    "μm"
+   ],
+   "forms": {
+    "zero|": "mikrometru",
+    "zero|accusative": "mikrometru",
+    "zero|dative": "mikrometru",
+    "zero|genitive": "mikrometru",
+    "zero|locative": "mikrometru",
+    "one|": "mikrometrs",
+    "one|accusative": "mikrometru",
+    "one|dative": "mikrometram",
+    "one|genitive": "mikrometra",
+    "one|locative": "mikrometrā",
+    "other|": "mikrometri",
+    "other|accusative": "mikrometrus",
+    "other|dative": "mikrometriem",
+    "other|genitive": "mikrometru",
+    "other|locative": "mikrometros"
+   }
+  },
+  "length-mile": {
+   "gender": "",
+   "short": [
+    "mi",
+    "jūdze",
+    "jūdzes"
+   ],
+   "forms": {
+    "zero|": "jūdžu",
+    "one|": "jūdze",
+    "other|": "jūdzes"
+   }
+  },
+  "length-mile-scandinavian": {
+   "gender": "feminine",
+   "short": [
+    "smi",
+    "skandināvu jūdze",
+    "skandināvu jūdzes"
+   ],
+   "forms": {
+    "zero|": "skandināvu jūdžu",
+    "zero|accusative": "skandināvu jūdžu",
+    "zero|dative": "skandināvu jūdžu",
+    "zero|genitive": "skandināvu jūdžu",
+    "zero|locative": "skandināvu jūdžu",
+    "one|": "skandināvu jūdze",
+    "one|accusative": "skandināvu jūdzi",
+    "one|dative": "skandināvu jūdzei",
+    "one|genitive": "skandināvu jūdzes",
+    "one|locative": "skandināvu jūdzē",
+    "other|": "skandināvu jūdzes",
+    "other|accusative": "skandināvu jūdzes",
+    "other|dative": "skandināvu jūdzēm",
+    "other|genitive": "skandināvu jūdžu",
+    "other|locative": "skandināvu jūdzēs"
+   }
+  },
+  "length-millimeter": {
+   "gender": "masculine",
+   "short": [
+    "mm"
+   ],
+   "forms": {
+    "zero|": "milimetru",
+    "zero|accusative": "milimetru",
+    "zero|dative": "milimetru",
+    "zero|genitive": "milimetru",
+    "zero|locative": "milimetru",
+    "one|": "milimetrs",
+    "one|accusative": "milimetru",
+    "one|dative": "milimetram",
+    "one|genitive": "milimetra",
+    "one|locative": "milimetrā",
+    "other|": "milimetri",
+    "other|accusative": "milimetrus",
+    "other|dative": "milimetriem",
+    "other|genitive": "milimetru",
+    "other|locative": "milimetos"
+   }
+  },
+  "length-nanometer": {
+   "gender": "masculine",
+   "short": [
+    "nm"
+   ],
+   "forms": {
+    "zero|": "nanometru",
+    "zero|accusative": "nanometru",
+    "zero|dative": "nanometru",
+    "zero|genitive": "nanometru",
+    "zero|locative": "nanometru",
+    "one|": "nanometrs",
+    "one|accusative": "nanometru",
+    "one|dative": "nanometram",
+    "one|genitive": "nanometra",
+    "one|locative": "nanometrā",
+    "other|": "nanometri",
+    "other|accusative": "nanometrus",
+    "other|dative": "nanometriem",
+    "other|genitive": "nanometru",
+    "other|locative": "nanometros"
+   }
+  },
+  "length-nautical-mile": {
+   "gender": "",
+   "short": [
+    "nmi"
+   ],
+   "forms": {
+    "zero|": "jūras jūdžu",
+    "one|": "jūras jūdze",
+    "other|": "jūras jūdzes"
+   }
+  },
+  "length-parsec": {
+   "gender": "",
+   "short": [
+    "pc"
+   ],
+   "forms": {
+    "zero|": "parseku",
+    "one|": "parseks",
+    "other|": "parseki"
+   }
+  },
+  "length-picometer": {
+   "gender": "masculine",
+   "short": [
+    "pm"
+   ],
+   "forms": {
+    "zero|": "pikometru",
+    "zero|accusative": "pikometru",
+    "zero|dative": "pikometru",
+    "zero|genitive": "pikometru",
+    "zero|locative": "pikometru",
+    "one|": "pikometrs",
+    "one|accusative": "pikometru",
+    "one|dative": "pikometram",
+    "one|genitive": "pikometra",
+    "one|locative": "pikometrā",
+    "other|": "pikometri",
+    "other|accusative": "pikometrus",
+    "other|dative": "pikometriem",
+    "other|genitive": "pikometru",
+    "other|locative": "pikometros"
+   }
+  },
+  "length-point": {
+   "gender": "masculine",
+   "short": [
+    "pt",
+    "pk."
+   ],
+   "forms": {
+    "zero|": "punktu",
+    "zero|accusative": "punktu",
+    "zero|dative": "punktu",
+    "zero|genitive": "punktu",
+    "zero|locative": "punktu",
+    "one|": "punkts",
+    "one|accusative": "punktu",
+    "one|dative": "punktam",
+    "one|genitive": "punkta",
+    "one|locative": "punktā",
+    "other|": "punkti",
+    "other|accusative": "punktus",
+    "other|dative": "punktiem",
+    "other|genitive": "punktu",
+    "other|locative": "punktos"
+   }
+  },
+  "length-solar-radius": {
+   "gender": "",
+   "short": [
+    "R☉"
+   ],
+   "forms": {
+    "one|": "Saules rādiuss",
+    "other|": "Saules rādiusi"
+   }
+  },
+  "length-yard": {
+   "gender": "",
+   "short": [
+    "yd",
+    "jards",
+    "jardi"
+   ],
+   "forms": {
+    "zero|": "jardu",
+    "one|": "jards",
+    "other|": "jardi"
+   }
+  },
+  "light-candela": {
+   "gender": "feminine",
+   "short": [
+    "cd"
+   ],
+   "forms": {
+    "zero|": "kandelu",
+    "zero|accusative": "kandelu",
+    "zero|dative": "kandelu",
+    "zero|genitive": "kandelu",
+    "zero|locative": "kandelu",
+    "one|": "kandela",
+    "one|accusative": "kandelu",
+    "one|dative": "kandelai",
+    "one|genitive": "kandelas",
+    "one|locative": "kandelā",
+    "other|": "kandelas",
+    "other|accusative": "kandelas",
+    "other|dative": "kandelām",
+    "other|genitive": "kandelu",
+    "other|locative": "kandelām"
+   }
+  },
+  "light-lumen": {
+   "gender": "masculine",
+   "short": [
+    "lm"
+   ],
+   "forms": {
+    "zero|": "lūmenu",
+    "zero|accusative": "lūmenu",
+    "zero|dative": "lūmenu",
+    "zero|genitive": "lūmenu",
+    "zero|locative": "lūmenu",
+    "one|": "lūmens",
+    "one|accusative": "lūmenu",
+    "one|dative": "lūmenam",
+    "one|genitive": "lūmena",
+    "one|locative": "lūmenā",
+    "other|": "lūmeni",
+    "other|accusative": "lūmenus",
+    "other|dative": "lūmeniem",
+    "other|genitive": "lūmenu",
+    "other|locative": "lūmenos"
+   }
+  },
+  "light-lux": {
+   "gender": "masculine",
+   "short": [
+    "lx"
+   ],
+   "forms": {
+    "zero|": "luksu",
+    "zero|accusative": "luksu",
+    "zero|dative": "luksu",
+    "zero|genitive": "luksu",
+    "zero|locative": "luksu",
+    "one|": "lukss",
+    "one|accusative": "luksu",
+    "one|dative": "luksam",
+    "one|genitive": "luksa",
+    "one|locative": "luksā",
+    "other|": "luksi",
+    "other|accusative": "luksus",
+    "other|dative": "luksiem",
+    "other|genitive": "luksu",
+    "other|locative": "luksos"
+   }
+  },
+  "light-solar-luminosity": {
+   "gender": "",
+   "short": [
+    "L☉"
+   ],
+   "forms": {
+    "one|": "Saules starjauda",
+    "other|": "Saules starjaudas"
+   }
+  },
+  "magnetic-tesla": {
+   "gender": "",
+   "short": [
+    "T"
+   ],
+   "forms": {
+    "zero|": "teslu",
+    "one|": "tesla",
+    "other|": "teslas"
+   }
+  },
+  "magnetic-weber": {
+   "gender": "",
+   "short": [
+    "Wb"
+   ],
+   "forms": {
+    "zero|": "vēberu",
+    "one|": "vēbers",
+    "other|": "vēberi"
+   }
+  },
+  "mass-carat": {
+   "gender": "masculine",
+   "short": [
+    "ct",
+    "CD"
+   ],
+   "forms": {
+    "zero|": "karātu",
+    "zero|accusative": "karātu",
+    "zero|dative": "karātu",
+    "zero|genitive": "karātu",
+    "zero|locative": "karātu",
+    "one|": "karāts",
+    "one|accusative": "karātu",
+    "one|dative": "karātam",
+    "one|genitive": "karāta",
+    "one|locative": "karātā",
+    "other|": "karāti",
+    "other|accusative": "karātus",
+    "other|dative": "karātiem",
+    "other|genitive": "karātu",
+    "other|locative": "karātos"
+   }
+  },
+  "mass-dalton": {
+   "gender": "",
+   "short": [
+    "Da"
+   ],
+   "forms": {
+    "one|": "daltons",
+    "other|": "daltoni"
+   }
+  },
+  "mass-earth-mass": {
+   "gender": "",
+   "short": [
+    "M⊕"
+   ],
+   "forms": {
+    "one|": "Zemes masa",
+    "other|": "Zemes masas"
+   }
+  },
+  "mass-grain": {
+   "gender": "",
+   "short": [
+    "grain",
+    "gr."
+   ],
+   "forms": {
+    "zero|": "granu",
+    "one|": "grans",
+    "other|": "grana"
+   }
+  },
+  "mass-gram": {
+   "gender": "masculine",
+   "short": [
+    "g"
+   ],
+   "forms": {
+    "zero|": "gramu",
+    "zero|accusative": "gramu",
+    "zero|dative": "gramu",
+    "zero|genitive": "gramu",
+    "zero|locative": "gramu",
+    "one|": "grams",
+    "one|accusative": "gramu",
+    "one|dative": "gramam",
+    "one|genitive": "grama",
+    "one|locative": "gramā",
+    "other|": "grami",
+    "other|accusative": "gramus",
+    "other|dative": "gramiem",
+    "other|genitive": "gramu",
+    "other|locative": "gramos"
+   }
+  },
+  "mass-kilogram": {
+   "gender": "masculine",
+   "short": [
+    "kg"
+   ],
+   "forms": {
+    "zero|": "kilogramu",
+    "zero|accusative": "kilogramu",
+    "zero|dative": "kilogramu",
+    "zero|genitive": "kilogramu",
+    "zero|locative": "kilogramu",
+    "one|": "kilograms",
+    "one|accusative": "kilogramu",
+    "one|dative": "kilogramam",
+    "one|genitive": "kilograma",
+    "one|locative": "kilogramā",
+    "other|": "kilogrami",
+    "other|accusative": "kilogramus",
+    "other|dative": "kilogramiem",
+    "other|genitive": "kilogramu",
+    "other|locative": "kilogramos"
+   }
+  },
+  "mass-microgram": {
+   "gender": "masculine",
+   "short": [
+    "μg"
+   ],
+   "forms": {
+    "zero|": "mikrogramu",
+    "zero|accusative": "mikrogramu",
+    "zero|dative": "mikrogramu",
+    "zero|genitive": "mikrogramu",
+    "zero|locative": "mikrogramu",
+    "one|": "mikrograms",
+    "one|accusative": "mikrogramu",
+    "one|dative": "mikrogramam",
+    "one|genitive": "mikrograma",
+    "one|locative": "mikrogramā",
+    "other|": "mikrogrami",
+    "other|accusative": "mikrogramus",
+    "other|dative": "mikrogramiem",
+    "other|genitive": "mikrogramu",
+    "other|locative": "mikrogramos"
+   }
+  },
+  "mass-milligram": {
+   "gender": "masculine",
+   "short": [
+    "mg"
+   ],
+   "forms": {
+    "zero|": "miligramu",
+    "zero|accusative": "miligramu",
+    "zero|dative": "miligramu",
+    "zero|genitive": "miligramu",
+    "zero|locative": "miligramu",
+    "one|": "miligrams",
+    "one|accusative": "miligramu",
+    "one|dative": "miligramam",
+    "one|genitive": "miligrama",
+    "one|locative": "miligramā",
+    "other|": "miligrami",
+    "other|accusative": "miligramus",
+    "other|dative": "miligramiem",
+    "other|genitive": "miligramu",
+    "other|locative": "miligramos"
+   }
+  },
+  "mass-ounce": {
+   "gender": "",
+   "short": [
+    "unču",
+    "unce",
+    "unces"
+   ],
+   "forms": {
+    "zero|": "unču",
+    "one|": "unce",
+    "other|": "unces"
+   }
+  },
+  "mass-ounce-troy": {
+   "gender": "",
+   "short": [
+    "oz t",
+    "Trojas unce",
+    "Trojas unces"
+   ],
+   "forms": {
+    "zero|": "Trojas unču",
+    "one|": "Trojas unce",
+    "other|": "Trojas unces"
+   }
+  },
+  "mass-pound": {
+   "gender": "",
+   "short": [
+    "lb"
+   ],
+   "forms": {
+    "zero|": "mārciņu",
+    "one|": "mārciņa",
+    "other|": "mārciņas"
+   }
+  },
+  "mass-solar-mass": {
+   "gender": "",
+   "short": [
+    "M☉"
+   ],
+   "forms": {
+    "one|": "Saules masa",
+    "other|": "Saules masas"
+   }
+  },
+  "mass-stone": {
+   "gender": "",
+   "short": [
+    "stounu",
+    "stouns",
+    "stouni"
+   ],
+   "forms": {
+    "zero|": "stounu",
+    "one|": "stouns",
+    "other|": "stouni"
+   }
+  },
+  "mass-ton": {
+   "gender": "",
+   "short": [
+    "tn",
+    "tonna",
+    "tonnas"
+   ],
+   "forms": {
+    "zero|": "tonnu",
+    "one|": "tonna",
+    "other|": "tonnas"
+   }
+  },
+  "mass-tonne": {
+   "gender": "feminine",
+   "short": [
+    "t"
+   ],
+   "forms": {
+    "zero|": "metrisko tonnu",
+    "zero|accusative": "metrisko tonnu",
+    "zero|dative": "metrisko tonnu",
+    "zero|genitive": "metrisko tonnu",
+    "zero|locative": "metrisko tonnu",
+    "one|": "metriskā tonna",
+    "one|accusative": "metrisko tonnu",
+    "one|dative": "metriskajai tonnai",
+    "one|genitive": "metriskās tonnas",
+    "one|locative": "metriskajā tonnā",
+    "other|": "metriskās tonnas",
+    "other|accusative": "metriskās tonnas",
+    "other|dative": "metriskajām tonnām",
+    "other|genitive": "metrisko tonnu",
+    "other|locative": "metriskajās tonnās"
+   }
+  },
+  "power-gigawatt": {
+   "gender": "masculine",
+   "short": [
+    "GW"
+   ],
+   "forms": {
+    "zero|": "gigavatu",
+    "zero|accusative": "gigavatu",
+    "zero|dative": "gigavatu",
+    "zero|genitive": "gigavatu",
+    "zero|locative": "gigavatu",
+    "one|": "gigavats",
+    "one|accusative": "gigavatu",
+    "one|dative": "gigavatam",
+    "one|genitive": "gigavata",
+    "one|locative": "gigavatā",
+    "other|": "gigavati",
+    "other|accusative": "gigavatus",
+    "other|dative": "gigavatiem",
+    "other|genitive": "gigavatu",
+    "other|locative": "gigavatos"
+   }
+  },
+  "power-horsepower": {
+   "gender": "",
+   "short": [
+    "hp",
+    "ZS"
+   ],
+   "forms": {
+    "zero|": "zirgspēku",
+    "one|": "zirgspēks",
+    "other|": "zirgspēki"
+   }
+  },
+  "power-kilowatt": {
+   "gender": "masculine",
+   "short": [
+    "kW"
+   ],
+   "forms": {
+    "zero|": "kilovatu",
+    "zero|accusative": "kilovatu",
+    "zero|dative": "kilovatu",
+    "zero|genitive": "kilovatu",
+    "zero|locative": "kilovatu",
+    "one|": "kilovats",
+    "one|accusative": "kilovatu",
+    "one|dative": "kilovatam",
+    "one|genitive": "kilovata",
+    "one|locative": "kilovatā",
+    "other|": "kilovati",
+    "other|accusative": "kilovatus",
+    "other|dative": "kilovatiem",
+    "other|genitive": "kilovatu",
+    "other|locative": "kilovatos"
+   }
+  },
+  "power-megawatt": {
+   "gender": "masculine",
+   "short": [
+    "MW"
+   ],
+   "forms": {
+    "zero|": "megavatu",
+    "zero|accusative": "megavatu",
+    "zero|dative": "megavatu",
+    "zero|genitive": "megavatu",
+    "zero|locative": "megavatu",
+    "one|": "megavats",
+    "one|accusative": "megavatu",
+    "one|dative": "megavatam",
+    "one|genitive": "megavata",
+    "one|locative": "megavatā",
+    "other|": "megavati",
+    "other|accusative": "megavatus",
+    "other|dative": "megavatiem",
+    "other|genitive": "megavatu",
+    "other|locative": "megavatos"
+   }
+  },
+  "power-milliwatt": {
+   "gender": "masculine",
+   "short": [
+    "mW"
+   ],
+   "forms": {
+    "zero|": "milivatu",
+    "zero|accusative": "milivatu",
+    "zero|dative": "milivatu",
+    "zero|genitive": "milivatu",
+    "zero|locative": "milivatu",
+    "one|": "milivats",
+    "one|accusative": "milivatu",
+    "one|dative": "milivatam",
+    "one|genitive": "milivata",
+    "one|locative": "milivatā",
+    "other|": "milivati",
+    "other|accusative": "milivatus",
+    "other|dative": "milivatiem",
+    "other|genitive": "milivatu",
+    "other|locative": "milivatos"
+   }
+  },
+  "power-watt": {
+   "gender": "masculine",
+   "short": [
+    "W"
+   ],
+   "forms": {
+    "zero|": "vatu",
+    "zero|accusative": "vatu",
+    "zero|dative": "vatu",
+    "zero|genitive": "vatu",
+    "zero|locative": "vatu",
+    "one|": "vats",
+    "one|accusative": "vatu",
+    "one|dative": "vatam",
+    "one|genitive": "vata",
+    "one|locative": "vatā",
+    "other|": "vati",
+    "other|accusative": "vatus",
+    "other|dative": "vatiem",
+    "other|genitive": "vatu",
+    "other|locative": "vatos"
+   }
+  },
+  "pressure-atmosphere": {
+   "gender": "feminine",
+   "short": [
+    "atm"
+   ],
+   "forms": {
+    "zero|": "atmosfēras",
+    "zero|accusative": "atmosfēras",
+    "zero|dative": "atmosfēras",
+    "zero|genitive": "atmosfēras",
+    "zero|locative": "atmosfēras",
+    "one|": "atmosfēra",
+    "one|accusative": "atmosfēru",
+    "one|dative": "atmosfērai",
+    "one|genitive": "atmosfēras",
+    "one|locative": "atmosfērā",
+    "other|": "atmosfēras",
+    "other|accusative": "atmosfēras",
+    "other|dative": "atmosfērām",
+    "other|genitive": "atmosfēru",
+    "other|locative": "atmosfērās"
+   }
+  },
+  "pressure-bar": {
+   "gender": "masculine",
+   "short": [
+    "bar"
+   ],
+   "forms": {
+    "zero|": "bāru",
+    "zero|accusative": "bāru",
+    "zero|dative": "bāru",
+    "zero|genitive": "bāru",
+    "zero|locative": "bāru",
+    "one|": "bārs",
+    "one|accusative": "bāru",
+    "one|dative": "bāram",
+    "one|genitive": "bāra",
+    "one|locative": "bārā",
+    "other|": "bāri",
+    "other|accusative": "bārus",
+    "other|dative": "bāriem",
+    "other|genitive": "bāru",
+    "other|locative": "bāros"
+   }
+  },
+  "pressure-hectopascal": {
+   "gender": "masculine",
+   "short": [
+    "hPa"
+   ],
+   "forms": {
+    "zero|": "hektopaskālu",
+    "zero|accusative": "hektopaskālu",
+    "zero|dative": "hektopaskālu",
+    "zero|genitive": "hektopaskālu",
+    "zero|locative": "hektopaskālu",
+    "one|": "hektopaskāls",
+    "one|accusative": "hektopaskālu",
+    "one|dative": "hektopaskālam",
+    "one|genitive": "hektopaskāla",
+    "one|locative": "hektopaskālā",
+    "other|": "hektopaskāli",
+    "other|accusative": "hektopaskālus",
+    "other|dative": "hektopaskāiem",
+    "other|genitive": "hektopaskālu",
+    "other|locative": "hektopaskālos"
+   }
+  },
+  "pressure-inch-ofhg": {
+   "gender": "",
+   "short": [
+    "inHg"
+   ],
+   "forms": {
+    "zero|": "dzīvsudraba stabiņa collu",
+    "one|": "dzīvsudraba stabiņa colla",
+    "other|": "dzīvsudraba stabiņa collas"
+   }
+  },
+  "pressure-kilopascal": {
+   "gender": "masculine",
+   "short": [
+    "kPa"
+   ],
+   "forms": {
+    "zero|": "kilopaskālu",
+    "zero|accusative": "kilopaskālu",
+    "zero|dative": "kilopaskālu",
+    "zero|genitive": "kilopaskālu",
+    "zero|locative": "kilopaskālu",
+    "one|": "kilopaskāls",
+    "one|accusative": "kilopaskālu",
+    "one|dative": "kilopaskālam",
+    "one|genitive": "kilopaskāla",
+    "one|locative": "kilopaskālā",
+    "other|": "kilopaskāli",
+    "other|accusative": "kilopaskālus",
+    "other|dative": "kilopaskāliem",
+    "other|genitive": "kilopaskālu",
+    "other|locative": "kilopaskālos"
+   }
+  },
+  "pressure-megapascal": {
+   "gender": "masculine",
+   "short": [
+    "MPa"
+   ],
+   "forms": {
+    "zero|": "megapaskālu",
+    "zero|accusative": "megapaskālu",
+    "zero|dative": "megapaskālu",
+    "zero|genitive": "megapaskālu",
+    "zero|locative": "megapaskālu",
+    "one|": "megapaskāls",
+    "one|accusative": "megapaskālu",
+    "one|dative": "megapaskālam",
+    "one|genitive": "megapaskāla",
+    "one|locative": "megapaskālā",
+    "other|": "megapaskāli",
+    "other|accusative": "megapaskālus",
+    "other|dative": "megapaskāliem",
+    "other|genitive": "megapaskālu",
+    "other|locative": "megapaskālos"
+   }
+  },
+  "pressure-millibar": {
+   "gender": "masculine",
+   "short": [
+    "mbar"
+   ],
+   "forms": {
+    "zero|": "milibāru",
+    "zero|accusative": "milibāru",
+    "zero|dative": "milibāru",
+    "zero|genitive": "milibāru",
+    "zero|locative": "milibāru",
+    "one|": "milibārs",
+    "one|accusative": "milibāru",
+    "one|dative": "milibāram",
+    "one|genitive": "milibāra",
+    "one|locative": "milibārā",
+    "other|": "milibāri",
+    "other|accusative": "milibārus",
+    "other|dative": "milibāriem",
+    "other|genitive": "milibāru",
+    "other|locative": "milibāros"
+   }
+  },
+  "pressure-millimeter-ofhg": {
+   "gender": "masculine",
+   "short": [
+    "mm Hg",
+    "mmHg"
+   ],
+   "forms": {
+    "zero|": "dzīvsudraba stabiņa milimetru",
+    "zero|accusative": "dzīvsudraba stabiņa milimetru",
+    "zero|dative": "dzīvsudraba stabiņa milimetru",
+    "zero|genitive": "dzīvsudraba stabiņa milimetru",
+    "zero|locative": "dzīvsudraba stabiņa milimetru",
+    "one|": "dzīvsudraba stabiņa milimetrs",
+    "one|accusative": "dzīvsudraba stabiņa milimetru",
+    "one|dative": "dzīvsudraba stabiņa milimetram",
+    "one|genitive": "dzīvsudraba stabiņa milimetra",
+    "one|locative": "dzīvsudraba stabiņa milimetrā",
+    "other|": "dzīvsudraba stabiņa milimetri",
+    "other|accusative": "dzīvsudraba stabiņa milimetrus",
+    "other|dative": "dzīvsudraba stabiņa milimetriem",
+    "other|genitive": "dzīvsudraba stabiņa milimetru",
+    "other|locative": "dzīvsudraba stabiņa milimetros"
+   }
+  },
+  "pressure-ofhg": {
+   "gender": "",
+   "short": [
+    "Hg",
+    "pēc dzīvsudraba staba"
+   ],
+   "forms": {
+    "other|": "pēc dzīvsudraba staba"
+   }
+  },
+  "pressure-pascal": {
+   "gender": "masculine",
+   "short": [
+    "Pa"
+   ],
+   "forms": {
+    "zero|": "paskālu",
+    "zero|accusative": "paskālu",
+    "zero|dative": "paskālu",
+    "zero|genitive": "paskālu",
+    "zero|locative": "paskālu",
+    "one|": "paskāls",
+    "one|accusative": "paskālu",
+    "one|dative": "paskālam",
+    "one|genitive": "paskāla",
+    "one|locative": "paskālā",
+    "other|": "paskāli",
+    "other|accusative": "paskālus",
+    "other|dative": "paskāliem",
+    "other|genitive": "paskālu",
+    "other|locative": "paskālos"
+   }
+  },
+  "pressure-pound-force-per-square-inch": {
+   "gender": "",
+   "short": [
+    "psi"
+   ],
+   "forms": {
+    "zero|": "mārciņu uz kvadrātcollu",
+    "one|": "mārciņa uz kvadrātcollu",
+    "other|": "mārciņas uz kvadrātcollu"
+   }
+  },
+  "speed-beaufort": {
+   "gender": "",
+   "short": [
+    "B"
+   ],
+   "forms": {
+    "zero|": "baļļu pēc Boforta skalas",
+    "one|": "balle pēc Boforta skalas",
+    "other|": "balles pēc Boforta skalas"
+   }
+  },
+  "speed-kilometer-per-hour": {
+   "gender": "masculine",
+   "short": [
+    "km/h",
+    "km/st."
+   ],
+   "forms": {
+    "zero|": "kilometru stundā",
+    "zero|accusative": "kilometru stundā",
+    "zero|dative": "kilometru stundā",
+    "zero|genitive": "kilometru stundā",
+    "zero|locative": "kilometru stundā",
+    "one|": "kilometrs stundā",
+    "one|accusative": "kilometru stundā",
+    "one|dative": "kilometram stundā",
+    "one|genitive": "kilometra stundā",
+    "one|locative": "kilometrā stundā",
+    "other|": "kilometri stundā",
+    "other|accusative": "kilometrus stundā",
+    "other|dative": "kilometriem stundā",
+    "other|genitive": "kilometru stundā",
+    "other|locative": "kilometros stundā"
+   }
+  },
+  "speed-knot": {
+   "gender": "",
+   "short": [
+    "kn"
+   ],
+   "forms": {
+    "zero|": "mezglu",
+    "one|": "mezgls",
+    "other|": "mezgli"
+   }
+  },
+  "speed-light-speed": {
+   "gender": "feminine",
+   "short": [
+    "gaismu",
+    "gaisma",
+    "gaismas"
+   ],
+   "forms": {
+    "zero|": "gaismas",
+    "zero|accusative": "gaismas",
+    "zero|dative": "gaismas",
+    "zero|genitive": "gaismas",
+    "zero|locative": "gaismas",
+    "one|": "gaisma",
+    "one|accusative": "gaismu",
+    "one|dative": "gaismai",
+    "one|genitive": "gaismas",
+    "one|locative": "gaismā",
+    "other|": "gaismas",
+    "other|accusative": "gaismas",
+    "other|dative": "gaismām",
+    "other|genitive": "gaismu",
+    "other|locative": "gaismās"
+   }
+  },
+  "speed-meter-per-second": {
+   "gender": "masculine",
+   "short": [
+    "m/s"
+   ],
+   "forms": {
+    "zero|": "metru sekundē",
+    "zero|accusative": "metru sekundē",
+    "zero|dative": "metru sekundē",
+    "zero|genitive": "metru sekundē",
+    "zero|locative": "metru sekundē",
+    "one|": "metrs sekundē",
+    "one|accusative": "metru sekundē",
+    "one|dative": "metram sekundē",
+    "one|genitive": "metra sekundē",
+    "one|locative": "metrā sekundē",
+    "other|": "metri sekundē",
+    "other|accusative": "metrus sekundē",
+    "other|dative": "metriem sekundē",
+    "other|genitive": "metru sekundē",
+    "other|locative": "metros sekundē"
+   }
+  },
+  "speed-mile-per-hour": {
+   "gender": "",
+   "short": [
+    "mi/h"
+   ],
+   "forms": {
+    "zero|": "jūdžu stundā",
+    "one|": "jūdze stundā",
+    "other|": "jūdzes stundā"
+   }
+  },
+  "temperature-celsius": {
+   "gender": "masculine",
+   "short": [
+    "°C"
+   ],
+   "forms": {
+    "zero|": "Celsija grādu",
+    "zero|accusative": "Celsija grādu",
+    "zero|dative": "Celsija grādu",
+    "zero|genitive": "Celsija grādu",
+    "zero|locative": "Celsija grādu",
+    "one|": "Celsija grāds",
+    "one|accusative": "Celsija grādu",
+    "one|dative": "Celsija grādam",
+    "one|genitive": "Celsija grāda",
+    "one|locative": "Celsija grādā",
+    "other|": "Celsija grādi",
+    "other|accusative": "Celsija grādus",
+    "other|dative": "Celsija grādiem",
+    "other|genitive": "Celsija grādu",
+    "other|locative": "Celsija grādos"
+   }
+  },
+  "temperature-fahrenheit": {
+   "gender": "",
+   "short": [
+    "°F"
+   ],
+   "forms": {
+    "zero|": "Fārenheita grādu",
+    "one|": "Fārenheita grāds",
+    "other|": "Fārenheita grādi"
+   }
+  },
+  "temperature-generic": {
+   "gender": "masculine",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "zero|accusative": "grādu",
+    "zero|dative": "grādu",
+    "zero|genitive": "grādu",
+    "zero|locative": "grādu",
+    "one|": "grāds",
+    "one|accusative": "grādu",
+    "one|dative": "grādam",
+    "one|genitive": "grāda",
+    "one|locative": "grādā",
+    "other|": "grādi",
+    "other|accusative": "grādus",
+    "other|dative": "grādiem",
+    "other|genitive": "grādu",
+    "other|locative": "grādos"
+   }
+  },
+  "temperature-kelvin": {
+   "gender": "masculine",
+   "short": [
+    "K"
+   ],
+   "forms": {
+    "zero|": "kelvinu",
+    "zero|accusative": "kelvinu",
+    "zero|dative": "kelvinu",
+    "zero|genitive": "kelvinu",
+    "zero|locative": "kelvinu",
+    "one|": "kelvins",
+    "one|accusative": "kelvinu",
+    "one|dative": "kelvinam",
+    "one|genitive": "kelvina",
+    "one|locative": "kelvinā",
+    "other|": "kelvini",
+    "other|accusative": "kelvinus",
+    "other|dative": "kelvinam",
+    "other|genitive": "kelvinu",
+    "other|locative": "kelvinos"
+   }
+  },
+  "torque-newton-meter": {
+   "gender": "masculine",
+   "short": [
+    "N⋅m"
+   ],
+   "forms": {
+    "zero|": "ņūtonmetru",
+    "zero|accusative": "ņūtonmetru",
+    "zero|dative": "ņūtonmetru",
+    "zero|genitive": "ņūtonmetru",
+    "zero|locative": "ņūtonmetru",
+    "one|": "ņūtonmetrs",
+    "one|accusative": "ņūtonmetru",
+    "one|dative": "ņūtonmetram",
+    "one|genitive": "ņūtonmetra",
+    "one|locative": "ņūtonmetrā",
+    "other|": "ņūtonmetri",
+    "other|accusative": "ņūtonmetus",
+    "other|dative": "ņūtonmetriem",
+    "other|genitive": "ņūtonmetru",
+    "other|locative": "ņūtonmetros"
+   }
+  },
+  "torque-pound-force-foot": {
+   "gender": "",
+   "short": [
+    "mārc. pēdu",
+    "mārc. pēda",
+    "mārc. pēdas"
+   ],
+   "forms": {
+    "zero|": "mārciņpēdu",
+    "one|": "mārciņpēda",
+    "other|": "mārciņpēdas"
+   }
+  },
+  "volume-acre-foot": {
+   "gender": "",
+   "short": [
+    "ac ft"
+   ],
+   "forms": {
+    "zero|": "akrpēdu",
+    "one|": "akrpēda",
+    "other|": "akrpēdas"
+   }
+  },
+  "volume-barrel": {
+   "gender": "",
+   "short": [
+    "bbl"
+   ],
+   "forms": {
+    "one|": "barels",
+    "other|": "bareli"
+   }
+  },
+  "volume-bushel": {
+   "gender": "",
+   "short": [
+    "bu"
+   ],
+   "forms": {
+    "zero|": "bušeļu",
+    "one|": "bušelis",
+    "other|": "bušeļi"
+   }
+  },
+  "volume-centiliter": {
+   "gender": "masculine",
+   "short": [
+    "cL",
+    "cl"
+   ],
+   "forms": {
+    "zero|": "centilitru",
+    "zero|accusative": "centilitru",
+    "zero|dative": "centilitru",
+    "zero|genitive": "centilitru",
+    "zero|locative": "centilitru",
+    "one|": "centilitrs",
+    "one|accusative": "centilitru",
+    "one|dative": "centilitram",
+    "one|genitive": "centilitra",
+    "one|locative": "centilitrā",
+    "other|": "centilitri",
+    "other|accusative": "centilitrus",
+    "other|dative": "centilitriem",
+    "other|genitive": "centilitru",
+    "other|locative": "centilitros"
+   }
+  },
+  "volume-cubic-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "cm³"
+   ],
+   "forms": {
+    "zero|": "kubikcentimetru",
+    "zero|accusative": "kubikcentimetru",
+    "zero|dative": "kubikcentimetru",
+    "zero|genitive": "kubikcentimetru",
+    "zero|locative": "kubikcentimetru",
+    "one|": "kubikcentimetrs",
+    "one|accusative": "kubikcentimetru",
+    "one|dative": "kubikcentimetram",
+    "one|genitive": "kubikcentimetru",
+    "one|locative": "kubikcentimetrā",
+    "other|": "kubikcentimetri",
+    "other|accusative": "kubikcentimetrus",
+    "other|dative": "kubikcentimetriem",
+    "other|genitive": "kubikcentimetru",
+    "other|locative": "kubikcentimetros"
+   }
+  },
+  "volume-cubic-foot": {
+   "gender": "",
+   "short": [
+    "ft³"
+   ],
+   "forms": {
+    "zero|": "kubikpēdu",
+    "one|": "kubikpēda",
+    "other|": "kubikpēdas"
+   }
+  },
+  "volume-cubic-inch": {
+   "gender": "",
+   "short": [
+    "in³"
+   ],
+   "forms": {
+    "zero|": "kubikcollu",
+    "one|": "kubikcolla",
+    "other|": "kubikcollas"
+   }
+  },
+  "volume-cubic-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "km³"
+   ],
+   "forms": {
+    "zero|": "kubikkilometru",
+    "zero|accusative": "kubikkilometru",
+    "zero|dative": "kubikkilometru",
+    "zero|genitive": "kubikkilometru",
+    "zero|locative": "kubikkilometru",
+    "one|": "kubikkilometrs",
+    "one|accusative": "kubikkilometru",
+    "one|dative": "kubikkilometram",
+    "one|genitive": "kubikkilometra",
+    "one|locative": "kubikkilometrā",
+    "other|": "kubikkilometri",
+    "other|accusative": "kubikkilometrus",
+    "other|dative": "kubikkilometriem",
+    "other|genitive": "kubikkilometru",
+    "other|locative": "kubikkilometros"
+   }
+  },
+  "volume-cubic-meter": {
+   "gender": "masculine",
+   "short": [
+    "m³"
+   ],
+   "forms": {
+    "zero|": "kubikmetru",
+    "zero|accusative": "kubikmetru",
+    "zero|dative": "kubikmetru",
+    "zero|genitive": "kubikmetru",
+    "zero|locative": "kubikmetru",
+    "one|": "kubikmetrs",
+    "one|accusative": "kubikmetru",
+    "one|dative": "kubikmetram",
+    "one|genitive": "kubikmetra",
+    "one|locative": "kubikmetrā",
+    "other|": "kubikmetri",
+    "other|accusative": "kubikmetrus",
+    "other|dative": "kubikmetriem",
+    "other|genitive": "kubikmetru",
+    "other|locative": "kubikmetros"
+   }
+  },
+  "volume-cubic-mile": {
+   "gender": "",
+   "short": [
+    "mi³"
+   ],
+   "forms": {
+    "zero|": "kubikjūdžu",
+    "one|": "kubikjūdze",
+    "other|": "kubikjūdzes"
+   }
+  },
+  "volume-cubic-yard": {
+   "gender": "",
+   "short": [
+    "yd³"
+   ],
+   "forms": {
+    "zero|": "kubikjardu",
+    "one|": "kubikjards",
+    "other|": "kubikjardi"
+   }
+  },
+  "volume-cup": {
+   "gender": "",
+   "short": [
+    "c",
+    "gl."
+   ],
+   "forms": {
+    "zero|": "glāžu",
+    "one|": "glāze",
+    "other|": "glāzes"
+   }
+  },
+  "volume-cup-metric": {
+   "gender": "feminine",
+   "short": [
+    "mc",
+    "metr. gl."
+   ],
+   "forms": {
+    "zero|": "metrisko glāžu",
+    "zero|accusative": "metrisko glāžu",
+    "zero|dative": "metrisko glāžu",
+    "zero|genitive": "metrisko glāžu",
+    "zero|locative": "metrisko glāžu",
+    "one|": "metriskā glāze",
+    "one|accusative": "metrisko glāzi",
+    "one|dative": "metriskajai glāzei",
+    "one|genitive": "metriskās glāzes",
+    "one|locative": "metriskajā glāzē",
+    "other|": "metriskās glāzes",
+    "other|accusative": "metriskās glāzes",
+    "other|dative": "metriskajām glāzēm",
+    "other|genitive": "metrisko glāžu",
+    "other|locative": "metriskajās glāzēs"
+   }
+  },
+  "volume-deciliter": {
+   "gender": "masculine",
+   "short": [
+    "dL",
+    "dl"
+   ],
+   "forms": {
+    "zero|": "decilitru",
+    "zero|accusative": "decilitru",
+    "zero|dative": "decilitru",
+    "zero|genitive": "decilitru",
+    "zero|locative": "decilitru",
+    "one|": "decilitrs",
+    "one|accusative": "decilitru",
+    "one|dative": "decilitram",
+    "one|genitive": "decilitra",
+    "one|locative": "decilitrā",
+    "other|": "decilitri",
+    "other|accusative": "decilitrus",
+    "other|dative": "decilitriem",
+    "other|genitive": "decilitru",
+    "other|locative": "decilitros"
+   }
+  },
+  "volume-dessert-spoon": {
+   "gender": "",
+   "short": [
+    "dstspn",
+    "des. kar."
+   ],
+   "forms": {
+    "zero|": "deserta karošu",
+    "one|": "deserta karote",
+    "other|": "deserta karotes"
+   }
+  },
+  "volume-dessert-spoon-imperial": {
+   "gender": "",
+   "short": [
+    "dstspn Imp",
+    "britu des. kar."
+   ],
+   "forms": {
+    "zero|": "britu deserta karošu",
+    "one|": "britu deserta karote",
+    "other|": "britu deserta karotes"
+   }
+  },
+  "volume-dram": {
+   "gender": "",
+   "short": [
+    "šķi. drahmu",
+    "šķ. drahma",
+    "šķ. drahmas"
+   ],
+   "forms": {
+    "zero|": "šķidruma drahmu",
+    "one|": "šķidruma drahma",
+    "other|": "šķidruma drahmas"
+   }
+  },
+  "volume-drop": {
+   "gender": "",
+   "short": [
+    "drop",
+    "pil."
+   ],
+   "forms": {
+    "zero|": "pilienu",
+    "one|": "piliens",
+    "other|": "pilieni"
+   }
+  },
+  "volume-fluid-ounce": {
+   "gender": "",
+   "short": [
+    "fl oz US",
+    "fl oz"
+   ],
+   "forms": {
+    "zero|": "šķidruma unču",
+    "one|": "šķidruma unce",
+    "other|": "šķidruma unces"
+   }
+  },
+  "volume-fluid-ounce-imperial": {
+   "gender": "",
+   "short": [
+    "britu šķidr. unču",
+    "britu šķidr. unce",
+    "britu šķidr. unces"
+   ],
+   "forms": {
+    "zero|": "britu šķidruma unču",
+    "one|": "britu šķidruma unce",
+    "other|": "britu šķidruma unces"
+   }
+  },
+  "volume-fluid-ounce-metric": {
+   "gender": "",
+   "short": [
+    "fl oz m."
+   ],
+   "forms": {
+    "zero|": "metriskā šķidruma unces",
+    "one|": "metriskā šķidruma unce",
+    "other|": "metriskā šķidruma unces"
+   }
+  },
+  "volume-gallon": {
+   "gender": "",
+   "short": [
+    "gal US",
+    "gal"
+   ],
+   "forms": {
+    "zero|": "galonu",
+    "one|": "galons",
+    "other|": "galoni"
+   }
+  },
+  "volume-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "britu galonu",
+    "britu galons",
+    "britu galoni"
+   ],
+   "forms": {
+    "zero|": "britu galonu",
+    "one|": "britu galons",
+    "other|": "britu galoni"
+   }
+  },
+  "volume-hectoliter": {
+   "gender": "masculine",
+   "short": [
+    "hL",
+    "hl"
+   ],
+   "forms": {
+    "zero|": "hektolitru",
+    "zero|accusative": "hektolitru",
+    "zero|dative": "hektolitru",
+    "zero|genitive": "hektolitru",
+    "zero|locative": "hektolitru",
+    "one|": "hektolitrs",
+    "one|accusative": "hektolitru",
+    "one|dative": "hektolitram",
+    "one|genitive": "hektolitra",
+    "one|locative": "hektolitrā",
+    "other|": "hektolitri",
+    "other|accusative": "hektolitrus",
+    "other|dative": "hektolitriem",
+    "other|genitive": "hektolitru",
+    "other|locative": "hektolitros"
+   }
+  },
+  "volume-jigger": {
+   "gender": "",
+   "short": [
+    "jigger",
+    "mērgl."
+   ],
+   "forms": {
+    "zero|": "mērglāzīšu",
+    "one|": "mērglāzīte",
+    "other|": "mērglāzītes"
+   }
+  },
+  "volume-liter": {
+   "gender": "masculine",
+   "short": [
+    "l"
+   ],
+   "forms": {
+    "zero|": "litru",
+    "zero|accusative": "litru",
+    "zero|dative": "litru",
+    "zero|genitive": "litru",
+    "zero|locative": "litru",
+    "one|": "litrs",
+    "one|accusative": "litru",
+    "one|dative": "litram",
+    "one|genitive": "litra",
+    "one|locative": "litrā",
+    "other|": "litri",
+    "other|accusative": "litrus",
+    "other|dative": "litriem",
+    "other|genitive": "litru",
+    "other|locative": "litros"
+   }
+  },
+  "volume-megaliter": {
+   "gender": "masculine",
+   "short": [
+    "ML"
+   ],
+   "forms": {
+    "zero|": "megalitru",
+    "zero|accusative": "megalitru",
+    "zero|dative": "megalitru",
+    "zero|genitive": "megalitru",
+    "zero|locative": "megalitru",
+    "one|": "megalitrs",
+    "one|accusative": "megalitru",
+    "one|dative": "megalitram",
+    "one|genitive": "megalitra",
+    "one|locative": "megalitrā",
+    "other|": "megalitri",
+    "other|accusative": "megalitrus",
+    "other|dative": "megalitriem",
+    "other|genitive": "megalitru",
+    "other|locative": "megalitros"
+   }
+  },
+  "volume-milliliter": {
+   "gender": "masculine",
+   "short": [
+    "mL",
+    "ml"
+   ],
+   "forms": {
+    "zero|": "mililitru",
+    "zero|accusative": "mililitru",
+    "zero|dative": "mililitru",
+    "zero|genitive": "mililitru",
+    "zero|locative": "mililitru",
+    "one|": "mililitrs",
+    "one|accusative": "mililitru",
+    "one|dative": "mililitram",
+    "one|genitive": "mililitra",
+    "one|locative": "mililitrā",
+    "other|": "mililitri",
+    "other|accusative": "mililitrus",
+    "other|dative": "mililitriem",
+    "other|genitive": "mililitru",
+    "other|locative": "mililitros"
+   }
+  },
+  "volume-pinch": {
+   "gender": "",
+   "short": [
+    "pinch",
+    "šķipsn."
+   ],
+   "forms": {
+    "zero|": "šķipsniņu",
+    "one|": "šķipsniņa",
+    "other|": "šķipsniņas"
+   }
+  },
+  "volume-pint": {
+   "gender": "",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "zero|": "pinšu",
+    "one|": "pinte",
+    "other|": "pintes"
+   }
+  },
+  "volume-pint-metric": {
+   "gender": "feminine",
+   "short": [
+    "mpt"
+   ],
+   "forms": {
+    "zero|": "metrisko pinšu",
+    "zero|accusative": "metrisko pinšu",
+    "zero|dative": "metrisko pinšu",
+    "zero|genitive": "metrisko pinšu",
+    "zero|locative": "metrisko pinšu",
+    "one|": "metriskā pinte",
+    "one|accusative": "metrisko pinti",
+    "one|dative": "metriskajai pintei",
+    "one|genitive": "metriskās pintes",
+    "one|locative": "metriskajā pintē",
+    "other|": "metriskās pintes",
+    "other|accusative": "metriskās pintes",
+    "other|dative": "metriskajām pintēm",
+    "other|genitive": "metrisko pinšu",
+    "other|locative": "metriskajās pintēs"
+   }
+  },
+  "volume-quart": {
+   "gender": "",
+   "short": [
+    "qt"
+   ],
+   "forms": {
+    "zero|": "kvartu",
+    "one|": "kvarta",
+    "other|": "kvartas"
+   }
+  },
+  "volume-quart-imperial": {
+   "gender": "",
+   "short": [
+    "qt Imp.",
+    "IQT"
+   ],
+   "forms": {
+    "zero|": "britu kvartu",
+    "one|": "britu kvarta",
+    "other|": "britu kvartas"
+   }
+  },
+  "volume-tablespoon": {
+   "gender": "",
+   "short": [
+    "tbsp",
+    "ĒK"
+   ],
+   "forms": {
+    "zero|": "ēdamkarošu",
+    "one|": "ēdamkarote",
+    "other|": "ēdamkarotes"
+   }
+  },
+  "volume-teaspoon": {
+   "gender": "",
+   "short": [
+    "tsp",
+    "TK"
+   ],
+   "forms": {
+    "zero|": "tējkarošu",
+    "one|": "tējkarote",
+    "other|": "tējkarotes"
+   }
+  }
+ },
+ "scales": {
+  "tūkst": 1000,
+  "milj": 1000000,
+  "mljrd": 1000000000,
+  "trilj": 1000000000000
+ },
+ "decimal": ",",
+ "months": [
+  "janvāris",
+  "februāris",
+  "marts",
+  "aprīlis",
+  "maijs",
+  "jūnijs",
+  "jūlijs",
+  "augusts",
+  "septembris",
+  "oktobris",
+  "novembris",
+  "decembris"
+ ],
+ "date": "y. gada d. MMMM"
+}

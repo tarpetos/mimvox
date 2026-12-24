@@ -1,0 +1,1924 @@
+{
+ "numbers": {},
+ "plurals": {
+  "one": "n = 1"
+ },
+ "units": {
+  "acceleration-g-force": {
+   "gender": "",
+   "short": [
+    "G",
+    "Жи"
+   ],
+   "forms": {
+    "one|": "жи-хүч",
+    "other|": "жи-хүч"
+   }
+  },
+  "angle-arc-minute": {
+   "gender": "",
+   "short": [
+    "′",
+    "аркмин"
+   ],
+   "forms": {
+    "one|": "аркминут",
+    "other|": "аркминут"
+   }
+  },
+  "angle-arc-second": {
+   "gender": "",
+   "short": [
+    "″",
+    "арксек"
+   ],
+   "forms": {
+    "one|": "арксекунд",
+    "other|": "арксекунд"
+   }
+  },
+  "angle-degree": {
+   "gender": "",
+   "short": [
+    "°",
+    "хэм"
+   ],
+   "forms": {
+    "other|": "хэм"
+   }
+  },
+  "angle-radian": {
+   "gender": "",
+   "short": [
+    "rad",
+    "рад"
+   ],
+   "forms": {
+    "one|": "радиан",
+    "other|": "радиан"
+   }
+  },
+  "angle-revolution": {
+   "gender": "",
+   "short": [
+    "rev",
+    "эргэлт"
+   ],
+   "forms": {
+    "other|": "эргэлт"
+   }
+  },
+  "angle-steradian": {
+   "gender": "",
+   "short": [
+    "sr"
+   ],
+   "forms": {
+    "one|": "стерадиан",
+    "other|": "стерадиан"
+   }
+  },
+  "area-acre": {
+   "gender": "",
+   "short": [
+    "ac",
+    "акр"
+   ],
+   "forms": {
+    "other|": "акр"
+   }
+  },
+  "area-dunam": {
+   "gender": "",
+   "short": [
+    "dunam",
+    "дунам"
+   ],
+   "forms": {
+    "other|": "дунам"
+   }
+  },
+  "area-hectare": {
+   "gender": "",
+   "short": [
+    "ha",
+    "га"
+   ],
+   "forms": {
+    "one|": "гектар",
+    "other|": "гектар"
+   }
+  },
+  "area-square-centimeter": {
+   "gender": "",
+   "short": [
+    "cm²",
+    "см²"
+   ],
+   "forms": {
+    "one|": "квадрат сантиметр",
+    "other|": "квадрат сантиметр"
+   }
+  },
+  "area-square-foot": {
+   "gender": "",
+   "short": [
+    "ft²",
+    "фут²"
+   ],
+   "forms": {
+    "one|": "квадрат фут",
+    "other|": "квадрат фут"
+   }
+  },
+  "area-square-inch": {
+   "gender": "",
+   "short": [
+    "in²",
+    "инч²"
+   ],
+   "forms": {
+    "one|": "квадрат инч",
+    "other|": "квадрат инч"
+   }
+  },
+  "area-square-kilometer": {
+   "gender": "",
+   "short": [
+    "km²",
+    "км²"
+   ],
+   "forms": {
+    "one|": "квадрат километр",
+    "other|": "квадрат километр"
+   }
+  },
+  "area-square-meter": {
+   "gender": "",
+   "short": [
+    "m²",
+    "м²"
+   ],
+   "forms": {
+    "one|": "квадрат метр",
+    "other|": "квадрат метр"
+   }
+  },
+  "area-square-mile": {
+   "gender": "",
+   "short": [
+    "mi²",
+    "миль²"
+   ],
+   "forms": {
+    "one|": "квадрат миль",
+    "other|": "квадрат миль"
+   }
+  },
+  "area-square-yard": {
+   "gender": "",
+   "short": [
+    "yd²",
+    "ярд²"
+   ],
+   "forms": {
+    "one|": "квадрат ярд",
+    "other|": "квадрат ярд"
+   }
+  },
+  "concentr-item": {
+   "gender": "",
+   "short": [
+    "item",
+    "зүйл"
+   ],
+   "forms": {
+    "other|": "зүйл"
+   }
+  },
+  "concentr-karat": {
+   "gender": "",
+   "short": [
+    "kt",
+    "кар"
+   ],
+   "forms": {
+    "one|": "карат",
+    "other|": "карат"
+   }
+  },
+  "concentr-katal": {
+   "gender": "",
+   "short": [
+    "kat",
+    "кат"
+   ],
+   "forms": {
+    "one|": "катал",
+    "other|": "катал"
+   }
+  },
+  "concentr-milligram-ofglucose-per-deciliter": {
+   "gender": "",
+   "short": [
+    "mg/dL",
+    "мг/дл"
+   ],
+   "forms": {
+    "other|": "мг/дл"
+   }
+  },
+  "concentr-mole": {
+   "gender": "",
+   "short": [
+    "mol",
+    "моль"
+   ],
+   "forms": {
+    "other|": "моль"
+   }
+  },
+  "concentr-ofglucose": {
+   "gender": "",
+   "short": [
+    "Glc"
+   ],
+   "forms": {
+    "one|": "глюкоз",
+    "other|": "глюкоз"
+   }
+  },
+  "concentr-part-per-1e9": {
+   "gender": "",
+   "short": [
+    "мкг/кг"
+   ],
+   "forms": {
+    "one|": "мкг/кг",
+    "other|": "мкг/кг"
+   }
+  },
+  "concentr-percent": {
+   "gender": "",
+   "short": [
+    "%"
+   ],
+   "forms": {
+    "one|": "хувь",
+    "other|": "хувь"
+   }
+  },
+  "digital-bit": {
+   "gender": "",
+   "short": [
+    "bit",
+    "бит"
+   ],
+   "forms": {
+    "other|": "бит"
+   }
+  },
+  "digital-byte": {
+   "gender": "",
+   "short": [
+    "byte",
+    "байт"
+   ],
+   "forms": {
+    "other|": "байт"
+   }
+  },
+  "digital-gigabit": {
+   "gender": "",
+   "short": [
+    "Gb",
+    "Гб"
+   ],
+   "forms": {
+    "one|": "гигабит",
+    "other|": "гигабит"
+   }
+  },
+  "digital-gigabyte": {
+   "gender": "",
+   "short": [
+    "GB",
+    "ГБ"
+   ],
+   "forms": {
+    "one|": "гигабайт",
+    "other|": "гигабайт"
+   }
+  },
+  "digital-kilobit": {
+   "gender": "",
+   "short": [
+    "kb",
+    "кб"
+   ],
+   "forms": {
+    "one|": "килобит",
+    "other|": "килобит"
+   }
+  },
+  "digital-kilobyte": {
+   "gender": "",
+   "short": [
+    "kB",
+    "кБ"
+   ],
+   "forms": {
+    "one|": "килобайт",
+    "other|": "килобайт"
+   }
+  },
+  "digital-megabit": {
+   "gender": "",
+   "short": [
+    "Mb",
+    "Мб"
+   ],
+   "forms": {
+    "one|": "мегабит",
+    "other|": "мегабит"
+   }
+  },
+  "digital-megabyte": {
+   "gender": "",
+   "short": [
+    "MB",
+    "МБ"
+   ],
+   "forms": {
+    "one|": "мегабайт",
+    "other|": "мегабайт"
+   }
+  },
+  "digital-petabyte": {
+   "gender": "",
+   "short": [
+    "PB",
+    "ПБ"
+   ],
+   "forms": {
+    "one|": "петабайт",
+    "other|": "петабайт"
+   }
+  },
+  "digital-terabit": {
+   "gender": "",
+   "short": [
+    "Tb",
+    "Тб"
+   ],
+   "forms": {
+    "one|": "терабит",
+    "other|": "терабит"
+   }
+  },
+  "digital-terabyte": {
+   "gender": "",
+   "short": [
+    "TB",
+    "ТБ"
+   ],
+   "forms": {
+    "one|": "терабайт",
+    "other|": "терабайт"
+   }
+  },
+  "duration-century": {
+   "gender": "",
+   "short": [
+    "c",
+    "зуун"
+   ],
+   "forms": {
+    "other|": "зуун"
+   }
+  },
+  "duration-day": {
+   "gender": "",
+   "short": [
+    "d",
+    "хоног"
+   ],
+   "forms": {
+    "other|": "хоног"
+   }
+  },
+  "duration-decade": {
+   "gender": "",
+   "short": [
+    "dec",
+    "декад"
+   ],
+   "forms": {
+    "other|": "декад"
+   }
+  },
+  "duration-hour": {
+   "gender": "",
+   "short": [
+    "h",
+    "цаг"
+   ],
+   "forms": {
+    "other|": "цаг"
+   }
+  },
+  "duration-microsecond": {
+   "gender": "",
+   "short": [
+    "μs",
+    "μсек"
+   ],
+   "forms": {
+    "one|": "микросекунд",
+    "other|": "микросекунд"
+   }
+  },
+  "duration-millisecond": {
+   "gender": "",
+   "short": [
+    "ms",
+    "мс"
+   ],
+   "forms": {
+    "one|": "миллисекунд",
+    "other|": "миллисекунд"
+   }
+  },
+  "duration-minute": {
+   "gender": "",
+   "short": [
+    "min",
+    "мин"
+   ],
+   "forms": {
+    "one|": "минут",
+    "other|": "минут"
+   }
+  },
+  "duration-month": {
+   "gender": "",
+   "short": [
+    "m",
+    "сар"
+   ],
+   "forms": {
+    "other|": "сар"
+   }
+  },
+  "duration-nanosecond": {
+   "gender": "",
+   "short": [
+    "ns",
+    "нс"
+   ],
+   "forms": {
+    "one|": "наносекунд",
+    "other|": "наносекунд"
+   }
+  },
+  "duration-night": {
+   "gender": "",
+   "short": [
+    "шөнө"
+   ],
+   "forms": {
+    "one|": "шөнө",
+    "other|": "шөнө"
+   }
+  },
+  "duration-quarter": {
+   "gender": "",
+   "short": [
+    "q",
+    "улирал"
+   ],
+   "forms": {
+    "other|": "улирал"
+   }
+  },
+  "duration-second": {
+   "gender": "",
+   "short": [
+    "s",
+    "сек"
+   ],
+   "forms": {
+    "one|": "секунд",
+    "other|": "секунд"
+   }
+  },
+  "duration-week": {
+   "gender": "",
+   "short": [
+    "w",
+    "д.х"
+   ],
+   "forms": {
+    "one|": "долоо хоног",
+    "other|": "долоо хоног"
+   }
+  },
+  "duration-year": {
+   "gender": "",
+   "short": [
+    "y",
+    "жил"
+   ],
+   "forms": {
+    "other|": "жил"
+   }
+  },
+  "electric-ampere": {
+   "gender": "",
+   "short": [
+    "А",
+    "A"
+   ],
+   "forms": {
+    "one|": "Ампер",
+    "other|": "Ампер"
+   }
+  },
+  "electric-farad": {
+   "gender": "",
+   "short": [
+    "F"
+   ],
+   "forms": {
+    "one|": "фарад",
+    "other|": "фарад"
+   }
+  },
+  "electric-henry": {
+   "gender": "",
+   "short": [
+    "H"
+   ],
+   "forms": {
+    "one|": "генри",
+    "other|": "генри"
+   }
+  },
+  "electric-milliampere": {
+   "gender": "",
+   "short": [
+    "mA",
+    "мА"
+   ],
+   "forms": {
+    "one|": "миллиАмпер",
+    "other|": "миллиАмпер"
+   }
+  },
+  "electric-ohm": {
+   "gender": "",
+   "short": [
+    "Ω"
+   ],
+   "forms": {
+    "one|": "Ом",
+    "other|": "Ом"
+   }
+  },
+  "electric-siemens": {
+   "gender": "",
+   "short": [
+    "S"
+   ],
+   "forms": {
+    "one|": "зименс",
+    "other|": "зименс"
+   }
+  },
+  "electric-volt": {
+   "gender": "",
+   "short": [
+    "V",
+    "В"
+   ],
+   "forms": {
+    "one|": "Вольт",
+    "other|": "Вольт"
+   }
+  },
+  "energy-british-thermal-unit": {
+   "gender": "",
+   "short": [
+    "Btu"
+   ],
+   "forms": {
+    "one|": "британийн дулааны нэгж",
+    "other|": "британийн дулааны нэгж"
+   }
+  },
+  "energy-calorie": {
+   "gender": "",
+   "short": [
+    "cal",
+    "кал"
+   ],
+   "forms": {
+    "one|": "калори",
+    "other|": "калори"
+   }
+  },
+  "energy-calorie-it": {
+   "gender": "",
+   "short": [
+    "cal-IT",
+    "кал-IT"
+   ],
+   "forms": {
+    "one|": "калори [IT]",
+    "other|": "калори [IT]"
+   }
+  },
+  "energy-electronvolt": {
+   "gender": "",
+   "short": [
+    "eV",
+    "эВ"
+   ],
+   "forms": {
+    "one|": "электрон-Вольт",
+    "other|": "электрон-Вольт"
+   }
+  },
+  "energy-foodcalorie": {
+   "gender": "",
+   "short": [
+    "кал"
+   ],
+   "forms": {
+    "one|": "калори",
+    "other|": "калори"
+   }
+  },
+  "energy-joule": {
+   "gender": "",
+   "short": [
+    "J",
+    "Ж"
+   ],
+   "forms": {
+    "one|": "Жоуль",
+    "other|": "Жоуль"
+   }
+  },
+  "energy-kilocalorie": {
+   "gender": "",
+   "short": [
+    "kcal",
+    "ккал"
+   ],
+   "forms": {
+    "one|": "килокалори",
+    "other|": "килокалори"
+   }
+  },
+  "energy-kilojoule": {
+   "gender": "",
+   "short": [
+    "kJ",
+    "кЖ"
+   ],
+   "forms": {
+    "one|": "килоЖоуль",
+    "other|": "килоЖоуль"
+   }
+  },
+  "energy-kilowatt-hour": {
+   "gender": "",
+   "short": [
+    "kWh",
+    "кВтц"
+   ],
+   "forms": {
+    "one|": "килоВатт-цаг",
+    "other|": "килоВатт-цаг"
+   }
+  },
+  "energy-therm-us": {
+   "gender": "",
+   "short": [
+    "US therm",
+    "ам.дулаан"
+   ],
+   "forms": {
+    "one|": "америк дулаан",
+    "other|": "америк дулаан"
+   }
+  },
+  "force-kilogram-force": {
+   "gender": "",
+   "short": [
+    "kgf"
+   ],
+   "forms": {
+    "one|": "килограмм-хүч",
+    "other|": "килограмм-хүч"
+   }
+  },
+  "force-kilowatt-hour-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "kWh/100km",
+    "кВт.ц/100 км"
+   ],
+   "forms": {
+    "one|": "киловатт-цаг 100 километрт",
+    "other|": "киловатт-цаг 100 километрт"
+   }
+  },
+  "force-newton": {
+   "gender": "",
+   "short": [
+    "N",
+    "Н"
+   ],
+   "forms": {
+    "one|": "ньютон",
+    "other|": "ньютон"
+   }
+  },
+  "force-pound-force": {
+   "gender": "",
+   "short": [
+    "lbf"
+   ],
+   "forms": {
+    "one|": "фунт хүч",
+    "other|": "фунт хүч"
+   }
+  },
+  "frequency-gigahertz": {
+   "gender": "",
+   "short": [
+    "GHz",
+    "ГГц"
+   ],
+   "forms": {
+    "one|": "гигаГерц",
+    "other|": "гигаГерц"
+   }
+  },
+  "frequency-hertz": {
+   "gender": "",
+   "short": [
+    "Hz",
+    "Гц"
+   ],
+   "forms": {
+    "one|": "Герц",
+    "other|": "Герц"
+   }
+  },
+  "frequency-kilohertz": {
+   "gender": "",
+   "short": [
+    "kHz",
+    "кГц"
+   ],
+   "forms": {
+    "one|": "килоГерц",
+    "other|": "килоГерц"
+   }
+  },
+  "frequency-megahertz": {
+   "gender": "",
+   "short": [
+    "MHz",
+    "МГц"
+   ],
+   "forms": {
+    "one|": "мегаГерц",
+    "other|": "мегаГерц"
+   }
+  },
+  "graphics-dot": {
+   "gender": "",
+   "short": [
+    "цэг"
+   ],
+   "forms": {
+    "one|": "цэг",
+    "other|": "цэг"
+   }
+  },
+  "graphics-dot-per-centimeter": {
+   "gender": "",
+   "short": [
+    "цэг/см"
+   ],
+   "forms": {
+    "one|": "цэг/см",
+    "other|": "цэг/см"
+   }
+  },
+  "graphics-dot-per-inch": {
+   "gender": "",
+   "short": [
+    "цэг/инч"
+   ],
+   "forms": {
+    "one|": "цэг/инч",
+    "other|": "цэг/инч"
+   }
+  },
+  "graphics-pixel-per-centimeter": {
+   "gender": "",
+   "short": [
+    "ppcm"
+   ],
+   "forms": {
+    "one|": "пиксель/см",
+    "other|": "пиксель/см"
+   }
+  },
+  "graphics-pixel-per-inch": {
+   "gender": "",
+   "short": [
+    "ppi"
+   ],
+   "forms": {
+    "one|": "пиксель/инч",
+    "other|": "пиксель/инч"
+   }
+  },
+  "length-astronomical-unit": {
+   "gender": "",
+   "short": [
+    "au",
+    "о.о.н"
+   ],
+   "forms": {
+    "one|": "одон орны нэгж",
+    "other|": "одон орны нэгж"
+   }
+  },
+  "length-centimeter": {
+   "gender": "",
+   "short": [
+    "cm",
+    "см"
+   ],
+   "forms": {
+    "one|": "сантиметр",
+    "other|": "см"
+   }
+  },
+  "length-decimeter": {
+   "gender": "",
+   "short": [
+    "dm",
+    "дм"
+   ],
+   "forms": {
+    "one|": "дециметр",
+    "other|": "дециметр"
+   }
+  },
+  "length-earth-radius": {
+   "gender": "",
+   "short": [
+    "R⊕"
+   ],
+   "forms": {
+    "one|": "дэлхийн радиус",
+    "other|": "дэлхийн радиус"
+   }
+  },
+  "length-fathom": {
+   "gender": "",
+   "short": [
+    "fth"
+   ],
+   "forms": {
+    "one|": "фатом",
+    "other|": "фатом"
+   }
+  },
+  "length-foot": {
+   "gender": "",
+   "short": [
+    "ft",
+    "фут"
+   ],
+   "forms": {
+    "other|": "фут"
+   }
+  },
+  "length-furlong": {
+   "gender": "",
+   "short": [
+    "fur"
+   ],
+   "forms": {
+    "one|": "фурлонг",
+    "other|": "фурлонг"
+   }
+  },
+  "length-inch": {
+   "gender": "",
+   "short": [
+    "in",
+    "инч"
+   ],
+   "forms": {
+    "other|": "инч"
+   }
+  },
+  "length-kilometer": {
+   "gender": "",
+   "short": [
+    "km",
+    "км"
+   ],
+   "forms": {
+    "one|": "километр",
+    "other|": "километр"
+   }
+  },
+  "length-light-year": {
+   "gender": "",
+   "short": [
+    "ly",
+    "гэрл.жил"
+   ],
+   "forms": {
+    "one|": "гэрлийн жил",
+    "other|": "гэрлийн жил"
+   }
+  },
+  "length-meter": {
+   "gender": "",
+   "short": [
+    "m",
+    "м"
+   ],
+   "forms": {
+    "one|": "метр",
+    "other|": "метр"
+   }
+  },
+  "length-micrometer": {
+   "gender": "",
+   "short": [
+    "μm",
+    "μм"
+   ],
+   "forms": {
+    "one|": "микрометр",
+    "other|": "микрометр"
+   }
+  },
+  "length-mile": {
+   "gender": "",
+   "short": [
+    "mi",
+    "ми"
+   ],
+   "forms": {
+    "one|": "миль",
+    "other|": "миль"
+   }
+  },
+  "length-mile-scandinavian": {
+   "gender": "",
+   "short": [
+    "smi",
+    "ск. миль"
+   ],
+   "forms": {
+    "one|": "скандинавын миль",
+    "other|": "скандинавын миль"
+   }
+  },
+  "length-millimeter": {
+   "gender": "",
+   "short": [
+    "mm",
+    "мм"
+   ],
+   "forms": {
+    "one|": "миллиметр",
+    "other|": "миллиметр"
+   }
+  },
+  "length-nanometer": {
+   "gender": "",
+   "short": [
+    "nm",
+    "нм"
+   ],
+   "forms": {
+    "one|": "нанометр",
+    "other|": "нанометр"
+   }
+  },
+  "length-nautical-mile": {
+   "gender": "",
+   "short": [
+    "nmi",
+    "дми"
+   ],
+   "forms": {
+    "one|": "далайн миль",
+    "other|": "далайн миль"
+   }
+  },
+  "length-parsec": {
+   "gender": "",
+   "short": [
+    "pc",
+    "пк"
+   ],
+   "forms": {
+    "one|": "парсек",
+    "other|": "парсек"
+   }
+  },
+  "length-picometer": {
+   "gender": "",
+   "short": [
+    "pm",
+    "пм"
+   ],
+   "forms": {
+    "one|": "пикометр",
+    "other|": "пикометр"
+   }
+  },
+  "length-point": {
+   "gender": "",
+   "short": [
+    "pt",
+    "оноо"
+   ],
+   "forms": {
+    "other|": "оноо"
+   }
+  },
+  "length-solar-radius": {
+   "gender": "",
+   "short": [
+    "R☉"
+   ],
+   "forms": {
+    "one|": "нарны радиус",
+    "other|": "нарны радиус"
+   }
+  },
+  "length-yard": {
+   "gender": "",
+   "short": [
+    "yd",
+    "ярд"
+   ],
+   "forms": {
+    "other|": "ярд"
+   }
+  },
+  "light-candela": {
+   "gender": "",
+   "short": [
+    "cd"
+   ],
+   "forms": {
+    "one|": "кандел",
+    "other|": "кандел"
+   }
+  },
+  "light-lumen": {
+   "gender": "",
+   "short": [
+    "lm",
+    "люмен"
+   ],
+   "forms": {
+    "other|": "люмен"
+   }
+  },
+  "light-lux": {
+   "gender": "",
+   "short": [
+    "lx",
+    "люкс"
+   ],
+   "forms": {
+    "other|": "люкс"
+   }
+  },
+  "light-solar-luminosity": {
+   "gender": "",
+   "short": [
+    "L☉"
+   ],
+   "forms": {
+    "one|": "нарны гэрлийн урсгал",
+    "other|": "нарны гэрлийн урсгал"
+   }
+  },
+  "magnetic-tesla": {
+   "gender": "",
+   "short": [
+    "T"
+   ],
+   "forms": {
+    "one|": "тесла",
+    "other|": "тесла"
+   }
+  },
+  "magnetic-weber": {
+   "gender": "",
+   "short": [
+    "Wb"
+   ],
+   "forms": {
+    "one|": "вебер",
+    "other|": "вебер"
+   }
+  },
+  "mass-carat": {
+   "gender": "",
+   "short": [
+    "CD",
+    "кар"
+   ],
+   "forms": {
+    "one|": "карат",
+    "other|": "карат"
+   }
+  },
+  "mass-dalton": {
+   "gender": "",
+   "short": [
+    "Da",
+    "Да"
+   ],
+   "forms": {
+    "one|": "дальтон",
+    "other|": "дальтон"
+   }
+  },
+  "mass-earth-mass": {
+   "gender": "",
+   "short": [
+    "M⊕"
+   ],
+   "forms": {
+    "one|": "Дэлхийн масс",
+    "other|": "Дэлхийн масс"
+   }
+  },
+  "mass-grain": {
+   "gender": "",
+   "short": [
+    "grain",
+    "үр"
+   ],
+   "forms": {
+    "other|": "үр"
+   }
+  },
+  "mass-gram": {
+   "gender": "",
+   "short": [
+    "g",
+    "гр"
+   ],
+   "forms": {
+    "one|": "грамм",
+    "other|": "грамм"
+   }
+  },
+  "mass-kilogram": {
+   "gender": "",
+   "short": [
+    "kg",
+    "кг"
+   ],
+   "forms": {
+    "one|": "килограмм",
+    "other|": "килограмм"
+   }
+  },
+  "mass-microgram": {
+   "gender": "",
+   "short": [
+    "μg",
+    "μг"
+   ],
+   "forms": {
+    "one|": "микрограмм",
+    "other|": "микрограмм"
+   }
+  },
+  "mass-milligram": {
+   "gender": "",
+   "short": [
+    "mg",
+    "мг"
+   ],
+   "forms": {
+    "one|": "миллиграмм",
+    "other|": "миллиграмм"
+   }
+  },
+  "mass-ounce": {
+   "gender": "",
+   "short": [
+    "oz",
+    "унц"
+   ],
+   "forms": {
+    "other|": "унц"
+   }
+  },
+  "mass-ounce-troy": {
+   "gender": "",
+   "short": [
+    "oz t",
+    "тр.унц"
+   ],
+   "forms": {
+    "one|": "трой унц",
+    "other|": "трой унц"
+   }
+  },
+  "mass-pound": {
+   "gender": "",
+   "short": [
+    "lb",
+    "фунт"
+   ],
+   "forms": {
+    "other|": "фунт"
+   }
+  },
+  "mass-solar-mass": {
+   "gender": "",
+   "short": [
+    "M☉"
+   ],
+   "forms": {
+    "one|": "нарны масс",
+    "other|": "нарны масс"
+   }
+  },
+  "mass-stone": {
+   "gender": "",
+   "short": [
+    "st",
+    "ч"
+   ],
+   "forms": {
+    "one|": "чулуу",
+    "other|": "чулуу"
+   }
+  },
+  "mass-ton": {
+   "gender": "",
+   "short": [
+    "tn",
+    "ам. тн"
+   ],
+   "forms": {
+    "one|": "америк тонн",
+    "other|": "америк тонн"
+   }
+  },
+  "mass-tonne": {
+   "gender": "",
+   "short": [
+    "t",
+    "т"
+   ],
+   "forms": {
+    "one|": "тонн",
+    "other|": "тонн"
+   }
+  },
+  "power-gigawatt": {
+   "gender": "",
+   "short": [
+    "GW",
+    "ГВт"
+   ],
+   "forms": {
+    "one|": "гигаВатт",
+    "other|": "гигаВатт"
+   }
+  },
+  "power-horsepower": {
+   "gender": "",
+   "short": [
+    "hp",
+    "мх"
+   ],
+   "forms": {
+    "one|": "морины хүч",
+    "other|": "морины хүч"
+   }
+  },
+  "power-kilowatt": {
+   "gender": "",
+   "short": [
+    "kW",
+    "кВт"
+   ],
+   "forms": {
+    "one|": "килоВатт",
+    "other|": "килоВатт"
+   }
+  },
+  "power-megawatt": {
+   "gender": "",
+   "short": [
+    "MW",
+    "МВт"
+   ],
+   "forms": {
+    "one|": "мегаВатт",
+    "other|": "мегаВатт"
+   }
+  },
+  "power-milliwatt": {
+   "gender": "",
+   "short": [
+    "mW",
+    "мВт"
+   ],
+   "forms": {
+    "one|": "миллиВатт",
+    "other|": "миллиВатт"
+   }
+  },
+  "power-watt": {
+   "gender": "",
+   "short": [
+    "W",
+    "Вт"
+   ],
+   "forms": {
+    "one|": "Ватт",
+    "other|": "Ватт"
+   }
+  },
+  "pressure-atmosphere": {
+   "gender": "",
+   "short": [
+    "atm",
+    "атм"
+   ],
+   "forms": {
+    "one|": "уур амьсгал",
+    "other|": "уур амьсгал"
+   }
+  },
+  "pressure-bar": {
+   "gender": "",
+   "short": [
+    "bar",
+    "бар"
+   ],
+   "forms": {
+    "other|": "бар"
+   }
+  },
+  "pressure-hectopascal": {
+   "gender": "",
+   "short": [
+    "hPa",
+    "гПа"
+   ],
+   "forms": {
+    "one|": "гектоПаскал",
+    "other|": "гектоПаскал"
+   }
+  },
+  "pressure-inch-ofhg": {
+   "gender": "",
+   "short": [
+    "inHg",
+    "инч.муб"
+   ],
+   "forms": {
+    "one|": "мөнгөн усны баганын инч",
+    "other|": "мөнгөн усны баганын инч"
+   }
+  },
+  "pressure-kilopascal": {
+   "gender": "",
+   "short": [
+    "kPa",
+    "кПа"
+   ],
+   "forms": {
+    "one|": "килопаскаль",
+    "other|": "килопаскаль"
+   }
+  },
+  "pressure-megapascal": {
+   "gender": "",
+   "short": [
+    "MPa",
+    "МПа"
+   ],
+   "forms": {
+    "one|": "мегаПаскаль",
+    "other|": "мегаПаскаль"
+   }
+  },
+  "pressure-millibar": {
+   "gender": "",
+   "short": [
+    "mbar",
+    "мбар"
+   ],
+   "forms": {
+    "one|": "миллибар",
+    "other|": "миллибар"
+   }
+  },
+  "pressure-millimeter-ofhg": {
+   "gender": "",
+   "short": [
+    "mm Hg",
+    "мм.муб"
+   ],
+   "forms": {
+    "one|": "мөнгөн усны баганын миллиметр",
+    "other|": "мөнгөн усны баганын миллиметр"
+   }
+  },
+  "pressure-pascal": {
+   "gender": "",
+   "short": [
+    "Pa",
+    "Па"
+   ],
+   "forms": {
+    "one|": "Паскаль",
+    "other|": "Паскаль"
+   }
+  },
+  "speed-knot": {
+   "gender": "",
+   "short": [
+    "kn",
+    "занг."
+   ],
+   "forms": {
+    "other|": "занг."
+   }
+  },
+  "speed-light-speed": {
+   "gender": "",
+   "short": [
+    "light",
+    "гэрэл"
+   ],
+   "forms": {
+    "other|": "гэрэл"
+   }
+  },
+  "temperature-celsius": {
+   "gender": "",
+   "short": [
+    "°C"
+   ],
+   "forms": {
+    "one|": "Цельсийн хэм",
+    "other|": "Цельсийн хэм"
+   }
+  },
+  "temperature-fahrenheit": {
+   "gender": "",
+   "short": [
+    "°F"
+   ],
+   "forms": {
+    "one|": "Фаренгейтын хэм",
+    "other|": "Фаренгейтын хэм"
+   }
+  },
+  "temperature-kelvin": {
+   "gender": "",
+   "short": [
+    "K",
+    "°К"
+   ],
+   "forms": {
+    "one|": "Кельвиний хэм",
+    "other|": "Кельвиний хэм"
+   }
+  },
+  "torque-newton-meter": {
+   "gender": "",
+   "short": [
+    "N⋅m",
+    "Н⋅м"
+   ],
+   "forms": {
+    "one|": "ньютон метр",
+    "other|": "ньютон метр"
+   }
+  },
+  "torque-pound-force-foot": {
+   "gender": "",
+   "short": [
+    "lbf⋅ft"
+   ],
+   "forms": {
+    "one|": "фунт фүүт",
+    "other|": "фунт фүүт"
+   }
+  },
+  "volume-acre-foot": {
+   "gender": "",
+   "short": [
+    "ac ft",
+    "акр фут"
+   ],
+   "forms": {
+    "one|": "акр-фут",
+    "other|": "акр-фут"
+   }
+  },
+  "volume-barrel": {
+   "gender": "",
+   "short": [
+    "bbl",
+    "баррель"
+   ],
+   "forms": {
+    "other|": "баррель"
+   }
+  },
+  "volume-centiliter": {
+   "gender": "",
+   "short": [
+    "cL",
+    "цл"
+   ],
+   "forms": {
+    "one|": "центилитр",
+    "other|": "центилитр"
+   }
+  },
+  "volume-cubic-centimeter": {
+   "gender": "",
+   "short": [
+    "cm³",
+    "cм³"
+   ],
+   "forms": {
+    "one|": "куб сантиметр",
+    "other|": "куб сантиметр"
+   }
+  },
+  "volume-cubic-foot": {
+   "gender": "",
+   "short": [
+    "ft³",
+    "фут³"
+   ],
+   "forms": {
+    "one|": "куб фут",
+    "other|": "куб фут"
+   }
+  },
+  "volume-cubic-inch": {
+   "gender": "",
+   "short": [
+    "in³",
+    "инч³"
+   ],
+   "forms": {
+    "one|": "куб инч",
+    "other|": "куб инч"
+   }
+  },
+  "volume-cubic-kilometer": {
+   "gender": "",
+   "short": [
+    "km³",
+    "км³"
+   ],
+   "forms": {
+    "one|": "куб километр",
+    "other|": "куб километр"
+   }
+  },
+  "volume-cubic-meter": {
+   "gender": "",
+   "short": [
+    "m³",
+    "м³"
+   ],
+   "forms": {
+    "one|": "куб метр",
+    "other|": "куб метр"
+   }
+  },
+  "volume-cubic-mile": {
+   "gender": "",
+   "short": [
+    "mi³",
+    "ми³"
+   ],
+   "forms": {
+    "one|": "куб миль",
+    "other|": "куб миль"
+   }
+  },
+  "volume-cubic-yard": {
+   "gender": "",
+   "short": [
+    "yd³",
+    "ярд³"
+   ],
+   "forms": {
+    "one|": "куб ярд",
+    "other|": "куб ярд"
+   }
+  },
+  "volume-cup": {
+   "gender": "",
+   "short": [
+    "c",
+    "а"
+   ],
+   "forms": {
+    "one|": "аяга",
+    "other|": "аяга"
+   }
+  },
+  "volume-cup-metric": {
+   "gender": "",
+   "short": [
+    "mc",
+    "м.аяга"
+   ],
+   "forms": {
+    "one|": "метрийн аяга",
+    "other|": "метрийн аяга"
+   }
+  },
+  "volume-deciliter": {
+   "gender": "",
+   "short": [
+    "dL",
+    "дл"
+   ],
+   "forms": {
+    "one|": "децилитр",
+    "other|": "децилитр"
+   }
+  },
+  "volume-dessert-spoon": {
+   "gender": "",
+   "short": [
+    "dstspn",
+    "амт.х"
+   ],
+   "forms": {
+    "one|": "амттаны халбага",
+    "other|": "амттаны халбага"
+   }
+  },
+  "volume-dessert-spoon-imperial": {
+   "gender": "",
+   "short": [
+    "dstspn Imp",
+    "том амт.х"
+   ],
+   "forms": {
+    "one|": "том амттаны халбага",
+    "other|": "том амттаны халбага"
+   }
+  },
+  "volume-dram": {
+   "gender": "",
+   "short": [
+    "dram fl",
+    "драм.ш"
+   ],
+   "forms": {
+    "one|": "драм",
+    "other|": "драм"
+   }
+  },
+  "volume-drop": {
+   "gender": "",
+   "short": [
+    "drop",
+    "дусал"
+   ],
+   "forms": {
+    "other|": "дусал"
+   }
+  },
+  "volume-fluid-ounce": {
+   "gender": "",
+   "short": [
+    "fl oz US",
+    "ш.унц"
+   ],
+   "forms": {
+    "one|": "шингэн унц",
+    "other|": "шингэн унц"
+   }
+  },
+  "volume-fluid-ounce-imperial": {
+   "gender": "",
+   "short": [
+    "fl oz Imp.",
+    "анг. ш.унц"
+   ],
+   "forms": {
+    "one|": "анг. шингэн унц",
+    "other|": "анг. шингэн унц"
+   }
+  },
+  "volume-gallon": {
+   "gender": "",
+   "short": [
+    "gal US",
+    "гал"
+   ],
+   "forms": {
+    "one|": "галлон",
+    "other|": "галлон"
+   }
+  },
+  "volume-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "gal Imp.",
+    "анг. гал"
+   ],
+   "forms": {
+    "one|": "анг. галлон",
+    "other|": "анг. галлон"
+   }
+  },
+  "volume-hectoliter": {
+   "gender": "",
+   "short": [
+    "hL",
+    "хл"
+   ],
+   "forms": {
+    "one|": "хектолитр",
+    "other|": "хектолитр"
+   }
+  },
+  "volume-jigger": {
+   "gender": "",
+   "short": [
+    "jigger",
+    "джиггер"
+   ],
+   "forms": {
+    "other|": "джиггер"
+   }
+  },
+  "volume-liter": {
+   "gender": "",
+   "short": [
+    "l",
+    "л"
+   ],
+   "forms": {
+    "one|": "литр",
+    "other|": "литр"
+   }
+  },
+  "volume-megaliter": {
+   "gender": "",
+   "short": [
+    "ML",
+    "Мл"
+   ],
+   "forms": {
+    "one|": "мегалитр",
+    "other|": "мегалитр"
+   }
+  },
+  "volume-milliliter": {
+   "gender": "",
+   "short": [
+    "mL",
+    "мл"
+   ],
+   "forms": {
+    "one|": "миллилитр",
+    "other|": "миллилитр"
+   }
+  },
+  "volume-pinch": {
+   "gender": "",
+   "short": [
+    "pinch",
+    "чимх"
+   ],
+   "forms": {
+    "other|": "чимх"
+   }
+  },
+  "volume-pint": {
+   "gender": "",
+   "short": [
+    "pt",
+    "пт"
+   ],
+   "forms": {
+    "one|": "пинт",
+    "other|": "пинт"
+   }
+  },
+  "volume-pint-metric": {
+   "gender": "",
+   "short": [
+    "mpt",
+    "мпт"
+   ],
+   "forms": {
+    "one|": "метрийн пинт",
+    "other|": "метрийн пинт"
+   }
+  },
+  "volume-quart": {
+   "gender": "",
+   "short": [
+    "qt",
+    "крц"
+   ],
+   "forms": {
+    "one|": "кварц",
+    "other|": "кварц"
+   }
+  },
+  "volume-quart-imperial": {
+   "gender": "",
+   "short": [
+    "qt Imp.",
+    "том куарт"
+   ],
+   "forms": {
+    "other|": "том куарт"
+   }
+  },
+  "volume-tablespoon": {
+   "gender": "",
+   "short": [
+    "tbsp",
+    "х.х"
+   ],
+   "forms": {
+    "one|": "хоолны халбага",
+    "other|": "хоолны халбага"
+   }
+  },
+  "volume-teaspoon": {
+   "gender": "",
+   "short": [
+    "tsp",
+    "ц.х"
+   ],
+   "forms": {
+    "one|": "цайны халбага",
+    "other|": "цайны халбага"
+   }
+  }
+ },
+ "scales": {
+  "мян": 1000,
+  "сая": 1000000,
+  "тэрбум": 1000000000,
+  "их наяд": 1000000000000
+ },
+ "decimal": ".",
+ "months": [
+  "нэгдүгээр сар",
+  "хоёрдугаар сар",
+  "гуравдугаар сар",
+  "дөрөвдүгээр сар",
+  "тавдугаар сар",
+  "зургаадугаар сар",
+  "долоодугаар сар",
+  "наймдугаар сар",
+  "есдүгээр сар",
+  "аравдугаар сар",
+  "арван нэгдүгээр сар",
+  "арван хоёрдугаар сар"
+ ],
+ "date": "y оны MMMMын d"
+}

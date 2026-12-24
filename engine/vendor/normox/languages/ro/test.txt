@@ -1,0 +1,108 @@
+# count
+În clasă sunt {32 de|treizeci și doi de} elevi.
+Am cumpărat {12|douăsprezece} mere și {2|doi} pepeni.
+Pe masă erau {21 de|douăzeci și una de} farfurii.
+Bunicul are {71 de|șaptezeci și unu de} ani.
+Cartea are {204|două sute patru} pagini.
+La concert au venit {3.500 de|trei mii cinci sute de} oameni.
+Orașul are {105.000 de|o sută cinci mii de} locuitori.
+Satul are {2 039 locuitori|două mii treizeci și nouă de locuitori}.
+Avem {40 locuri|patruzeci de locuri} libere.
+Filmul a strâns {1.000.000 de|un milion de} vizualizări.
+În medie, o familie are {1,6|unu virgulă șase} copii.
+Mai avem {1|o} zi și {1|un} bilet.
+Cele {2|două} surori și cei {2|doi} frați au plecat.
+Au sosit {102|o sută două} echipe.
+Compania are {60 angajați|șaizeci de angajați}.
+Au trecut {22 de|douăzeci și două de} luni.
+Doar {1 din 5|unu din cinci} elevi a răspuns.
+
+# range
+Coletul ajunge în {3-5|trei până la cinci} zile.
+Revin peste {2-3|două-trei|două până la trei} zile.
+Grupa are {20-30 copii|douăzeci până la treizeci de copii}.
+Prețul crește cu {5-7%|cinci până la șapte la sută}.
+Steaua a câștigat cu {3-1|trei la unu}.
+Meciul s-a terminat {0-0|zero la zero}.
+A condus firma în perioada {2015-2020|două mii cincisprezece până la două mii douăzeci}.
+Vârsta este între {25 și 40 ani|douăzeci și cinci și patruzeci de ani}.
+
+# year
+S-a născut în {1954|o mie nouă sute cincizeci și patru}.
+Turneul are loc în {2026|două mii douăzeci și șase}.
+Casa e din anii {'70|șaptezeci}.
+Muzica anilor {1980|o mie nouă sute optzeci} revine la modă.
+Cetatea a căzut în anul {106 d.Hr.|o sută șase după Hristos}
+
+# date
+Ne vedem pe {20.11|douăzeci noiembrie}.
+Contractul a fost semnat la {5.04.2024|cinci aprilie două mii douăzeci și patru}.
+Școala începe pe {1 sept.|întâi septembrie} dimineața.
+Suntem închiși între {15-17 august|cincisprezece și șaptesprezece august}.
+Raportul pe {03/2024|martie două mii douăzeci și patru} este gata.
+Termenul este {2024-05-31|treizeci și unu mai două mii douăzeci și patru}.
+Magazinul e deschis {L-V|luni până vineri}, între orele {9-18|nouă și optsprezece}.
+Unirea a fost la {1 decembrie 1918|întâi decembrie o mie nouă sute optsprezece}.
+
+# ordinal
+Este a {3-a|treia} oară când vin la Iași.
+Locuim la al {4-lea|patrulea} etaj.
+Fiul meu e în clasa a {VII-a|șaptea}.
+Biserica este din secolul al {XVI-lea|șaisprezecelea}.
+Regele {Carol I|Carol întâi} a domnit mult.
+Papa Ioan Paul al {II-lea|doilea} a venit la București.
+Castelul e din {sec. XIX|secolul nouăsprezece}.
+A terminat pe locul {2|doi}.
+Fata e în {clasa I|clasa întâi}.
+
+# time
+Ședința începe la ora {8:30|opt și treizeci}.
+Trenul pleacă la {14:05|paisprezece și cinci minute}.
+Farmacia e deschisă între orele {8:00-22:00|opt și douăzeci și două}.
+Ajung pe la ora {2|două}.
+Vino la ora {18.30|optsprezece și treizeci}.
+A alergat maratonul în {2:45:30|două ore, patruzeci și cinci de minute și treizeci de secunde}.
+Mai stau {5 min.|cinci minute} și plec.
+
+# unit
+Drumul are {42,195 km|patruzeci și doi virgulă unu nouă cinci kilometri}.
+Mașina merge cu {80 km/h|optzeci de kilometri pe oră}.
+Apartamentul are {68 mp|șaizeci și opt de metri pătrați}.
+Afară sunt {-5°C|minus cinci grade Celsius}.
+Pune {500g|cinci sute de grame} de zahăr.
+Dulapul are {60 x 65 x 170 cm|șaizeci pe șaizeci și cinci pe o sută șaptezeci de centimetri}.
+Tensiunea este {120/80|o sută douăzeci pe optzeci}.
+Consumă {6,5 l/100 km|șase virgulă cinci litri la suta de kilometri}.
+Bateria are {5000 mAh|cinci mii de miliamperi-oră}.
+Motorul are {150 CP|o sută cincizeci de cai putere}.
+Adaugă {2 lg|două linguri} de ulei și {1 lgt|o linguriță} de sare.
+Bumbac {95%|nouăzeci și cinci la sută}.
+Mai sunt {2 buc.|două bucăți} în stoc.
+
+# money
+Biletul costă {50 lei|cincizeci de lei}.
+Total: {1.275,50 lei|o mie două sute șaptezeci și cinci de lei și cincizeci de bani}
+Chiria e {350 euro/lună|trei sute cincizeci de euro pe lună}.
+Merele sunt {4,99 lei/kg|patru lei și nouăzeci și nouă de bani pe kilogram}.
+Proiectul costă {4,3 mil. euro|patru virgulă trei milioane de euro}.
+Tricoul costă {$25|douăzeci și cinci de dolari}.
+La Chișinău am plătit {120 MDL|o sută douăzeci de lei moldovenești}.
+Premiul este de {10k|zece mii} de euro.
+
+# other
+Sună la {0722 123 456|zero șapte doi doi, unu doi trei, patru cinci șase} pentru rezervări.
+La Chișinău sună la {+373 22 123 456|plus trei sute șaptezeci și trei, doi doi, unu doi trei, patru cinci șase}.
+În caz de incendiu sună la {112|unu unu doi}.
+Codul {PIN|PIN} este {4821|patru opt doi unu}.
+Pune {1/2|o jumătate de} linguriță de sare.
+A mâncat {3/4|trei sferturi} din tort.
+{3 + 4 = 7|Trei plus patru egal șapte}.
+Am actualizat la versiunea {17.4.1|șaptesprezece punct patru punct unu}.
+Locuiește pe {str. Mihai Eminescu nr. 12, bl. A4, ap. 7|strada Mihai Eminescu numărul doisprezece, blocul A patru, apartamentul șapte}.
+Vezi {art. 5 alin. (2)|articolul cinci alineatul doi} din {Legea nr. 31/1990|Legea numărul treizeci și unu din o mie nouă sute nouăzeci}.
+{Dl. Popescu|Domnul Popescu} și {d-na Ionescu|doamna Ionescu} au semnat.
+Vaccinul contra {COVID-19|COVID nouăsprezece} e gratuit.
+Am mers la {Sf. Maria|Sfânta Maria} și la {Sf. Nicolae|Sfântul Nicolae}.
+{nush|Nu știu} ce să fac {pt|pentru} ziua ei.
+Echipa {FCSB|FCSB} joacă în {UEFA|UEFA}.
+Cei {3|trei} mai buni elevi iau premii.

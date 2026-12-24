@@ -59,7 +59,13 @@ OPENED = {'"': re.compile(r"(?:^|[^\w\"])\"(?=\S)[^\"]*$"), "”": re.compile(r"
 # The languages whose patterns read 17" as inches.
 INCH_LANGUAGES = {"de", "en", "es", "it", "pt"}
 QUOTE_OPENED = re.compile(r"(?:^|[^\w\"“«„])[\"“«„]$")
-LINK = re.compile(r"(?:https?://|www\.)[^\s\u3000-\u9fff\uac00-\ud7a3\uff00-\uffef]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+LINK = re.compile(
+    r"(?:https?://|www\.)[^\s\u3000-\u9fff\uac00-\ud7a3\uff00-\uffef]+|(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
+)
+# A page keeps its digits, but "http://192.168.1.254" alone is read. HELD stands for a page while the text around it is
+# prepared.
+PAGE = re.compile(r"(?!https?://\d+(?:\.\d+){3}(?!\S))(?:https?://|www\.)[^\s\u3000-\u9fff\uac00-\ud7a3\uff00-\uffef]+")
+HELD = "\ue010"
 # Links keep theirs, and so do "&nbsp;", "&#8230;" and "a=1&b=2", and what is left of such codes in broken web pages.
 # "&amp;" is a plain "&".
 AMPERSAND = re.compile(
@@ -193,7 +199,7 @@ class Finder:
         self.money_scale = re.compile(rf"{SPACE}?(?P<scale>{either([*language.money_scales])})\b")
         # "7 500 ₴Немає": a sign that is no letter may stand right before the next word.
         self.unit = re.compile(
-            rf"{SPACE}?(?P<unit>{either([*language.short])})(?P<stop>\.?)(?:(?![\w²³/])|(?<=[$€£¥₴₽₹%‰°])(?![²³/]))"
+            rf"{SPACE}?(?P<unit>{either([*language.short])})(?P<stop>\.?)(?:(?![\w²³/]|'[а-яіїєґё])|(?<=[$€£¥₴₽₹%‰°])(?![²³/]))"
         )
         self.roman = re.compile(
             rf"(?<![\w-])(?P<digits>[XVI]+)(?:(?P<suffix>{either([*language.endings])})(?!\w)|(?![\w-]))"
@@ -247,7 +253,13 @@ class Finder:
             )
 
     def prepare(self, text: str) -> str:
-        return self.everyday.stops(text, self._prepare(text))
+        """The text with its numbers written in one way. Links stay as they are: "/1356x668/image-20150910.jpg"."""
+        links = PAGE.findall(text)
+        out = self._prepare(PAGE.sub(HELD, text)) if links else ""
+        if out.count(HELD) != len(links) or not links:
+            return self.everyday.stops(text, self._prepare(text))
+        first, *rest = out.split(HELD)
+        return self.everyday.stops(text, first + "".join(map("".join, zip(links, rest, strict=True))))
 
     def _prepare(self, text: str) -> str:
         if "&" in text or "＆" in text:
@@ -1364,6 +1376,71 @@ class Piece(NamedTuple):
     options: tuple[tuple[str, float], ...] = ()
 
 
+# A text is read again for each sign with two meanings: no more than this, as a long table can have hundreds.
+MOST_OTHERS = 8
+# How many words two readings of one sign may differ in: more is another text.
+MOST_WORDS = 12
+# The model is sure of a place from this share on, and a reading under the other is not worth an offer.
+SURE, LIKELY, MOST_READINGS = 0.9, 0.02, 3
+# The shares of a reading that the code chose and of all the other ones.
+CHOSEN, REST = 0.6, 0.4
+
+
+def doubted(pieces: list[Piece], other: str, only: str = "") -> list[Piece]:
+    """The pieces with the words where they differ from the other reading as one piece that offers both."""
+    said = "".join(piece.said for piece in pieces)
+    mine, theirs = ([(m.start(), m.end(), m[0]) for m in re.finditer(r"\S+", text)] for text in (said, other))
+    first, last = 0, 0
+    shorter = min(len(mine), len(theirs))
+    while first < shorter and mine[first][2] == theirs[first][2]:
+        first += 1
+    while last < shorter - first and mine[-1 - last][2] == theirs[-1 - last][2]:
+        last += 1
+    if first + last in {len(mine), len(theirs)}:
+        # One reading only leaves words out: take the word after them along, or the one before.
+        if last:
+            last -= 1
+        elif first:
+            first -= 1
+    ours, others = mine[first : len(mine) - last], theirs[first : len(theirs) - last]
+    if not ours or not others or max(len(ours), len(others)) > MOST_WORDS:
+        return pieces
+    start, end = ours[0][0], ours[-1][1]
+    by = other[others[0][0] : others[-1][1]]
+    if by.lower() == said[start:end].lower() or not re.search(only, said[start:end]):
+        return pieces
+    left, inside, right, at = [], [], [], 0
+    for piece in pieces:
+        begins, at = at, at + len(piece.said)
+        if at <= start or begins >= end:
+            (left if at <= start else right).append(piece)
+        elif piece.written:
+            by = said[begins:start] + by + said[end:at]
+            start, end = min(start, begins), max(end, at)
+            inside.append((begins, piece))
+        else:
+            left += [Piece(piece.said[: start - begins])] if begins < start else []
+            right += [Piece(piece.said[end - begins :])] if at > end else []
+            inside.append((max(begins, start), Piece(said[max(begins, start) : min(at, end)])))
+    chosen = said[start:end]
+    # What the places inside offer already stays on offer.
+    readings = [by]
+    for begins, piece in inside:
+        if len(piece.options) > 1 and piece.options[0][1] < SURE:
+            top = piece.options[0][0]
+            for reading, share in piece.options[1:]:
+                word, new = (top, reading) if top in piece.said else (top.capitalize(), reading.capitalize())
+                if share >= LIKELY and word in piece.said:
+                    until = begins - start + len(piece.said)
+                    readings.append(chosen[: begins - start] + piece.said.replace(word, new, 1) + chosen[until:])
+    readings = [reading for reading in dict.fromkeys(readings) if reading != chosen][:MOST_READINGS]
+    parts_of_rest = len(readings) + 1
+    shares = [REST * (2 if n == 0 else 1) / parts_of_rest for n in range(len(readings))]
+    written = "".join(piece.written or piece.said for _, piece in inside)
+    options = ((chosen, CHOSEN), *zip(readings, shares, strict=True))
+    return [*left, Piece(chosen, written, options), *right]
+
+
 class Reader:
     def __init__(self, language: Language, model: Model | None = None, letters: Letters | None = None) -> None:
         self.language, self.model, self.letters = language, model, letters
@@ -1410,10 +1487,18 @@ class Reader:
         return "".join(piece.said for piece in self.pieces(text))
 
     def pieces(self, text: str) -> list[Piece]:
+        out = self._pieces(text)
+        if self.model:
+            for other in self.finder.rules.others(text)[:MOST_OTHERS]:
+                out = doubted(out, "".join(piece.said for piece in self._pieces(other.text)), other.only)
+        return out
+
+    def _pieces(self, text: str) -> list[Piece]:
         text = self.finder.prepare(text)
         found = self.finder.find(text)
         asked = [(p.start + p.minutes, p.end, p.key) for p in found if p.key]
-        picked = iter(self._pick(text, asked) if asked else [])
+        options = self._pick(text, asked) if asked else []
+        picked = iter(self.finder.rules.second(text, asked, options) if self.model and asked else options)
         lists = [next(picked) if place.key else [] for place in found]
         cases = self.language.cases
         lists = [
@@ -1427,6 +1512,7 @@ class Reader:
             else options
             for place, options in zip(found, lists, strict=True)
         ]
+        lists = [self._of_one(text, found, n, options) for n, options in enumerate(lists)]
         if self.language.one_case:
             lists = [self._one_case(text, found, n, options) for n, options in enumerate(lists)]
         ranged, froms = self._agree(text, found, lists)
@@ -1454,6 +1540,9 @@ class Reader:
                 # Minutes are never ordinals: "09:30" is not "девять тридцатого".
                 said = next((o for o, _ in options if not self._ordinal_only(place.key, o)), said)
                 said = self._minutes(place.key[0], said)
+                if not place.key[0]:
+                    # Nothing is said for ":00", so there is nothing to choose.
+                    options = []  # noqa: PLW2901
             elif place.space:
                 said += " "
             elif place.stop and re.match(r"\s*$|\s+[^\W\d_a-z]", text[place.end :]) and self._ends(text, place.end):
@@ -1492,6 +1581,20 @@ class Reader:
                 said += " "
             out.append(Piece(said, written, tuple(options)))
         return [piece for piece in [*out, Piece(text[position:])] if piece.said or piece.written]
+
+    def _of_one(
+        self, text: str, found: list[Found], n: int, options: list[tuple[str, float]]
+    ) -> list[tuple[str, float]]:
+        """The options for "ч." in "ч. 1 ст. 5" without those for many: one number follows it."""
+        following = found[n + 1] if n + 1 < len(found) else None
+        if not following or not following.agrees or found[n].key[:2] != ("w", following.agrees[0]):
+            return options
+        if re.match(r"(?: ?[-–—,/]| (?:і|й|та|и|i|a|oraz)) ?\d", text[following.end :]):
+            return options
+        name, number = following.agrees
+        return [
+            (said, share) for said, share in options if self.language.ordinal_of_word(name, said, number)
+        ] or options
 
     def _one_case(
         self, text: str, found: list[Found], n: int, options: list[tuple[str, float]]

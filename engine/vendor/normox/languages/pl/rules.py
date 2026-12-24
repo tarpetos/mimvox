@@ -3,7 +3,7 @@
 import re
 from typing import TYPE_CHECKING
 
-from mimvox_normalizer import rules
+from mimvox_normalizer import rules, slavic
 from mimvox_normalizer.rules import LETTER, Found, ahead
 from mimvox_normalizer.written import from_roman, roman
 
@@ -16,12 +16,15 @@ RANKED = (
     r"(?i:wojn\w+ światow\w+|miejsc[eau](?!\w)(?! (?:na|w|do|dla|z|pod|przy|gdzie)(?!\w))|stopnia|stopień|instancj\w+"
     r"|kwarta\w+|półrocz\w+|kadencj\w+|wiek(?:u|iem)?(?!\w)|tysiącleci\w+|klas[ay]?(?!\w)|kategorii|edycj\w+|zjazd\w*"
     r"|lig[aięą](?!\w)|lidze|etap\w*|piętr\w+|komuni[aięą](?!\w)|nagrod\w+|semestr\w*|rund[ayęą](?!\w)|rundzie)"
-    r"|(?:LO|RP|SA|KZ|CSK|OSK)(?!\w)|Liceum|Dam[aęąy](?!\w)|Kompani\w+|Rzeczy?pospolit\w+|Mistrzostw\w+|Ogólnopolsk\w+|Międzynarodow\w+"
+    r"|(?:LO|RP|SA|KZ|CSK|OSK)(?!\w)|Liceum|Dam[aęąy](?!\w)|Kompani\w+|Rzeczy?pospolit\w+|Mistrzostw\w+|"
+    r"Ogólnopolsk\w+|Międzynarodow\w+"
 )
 INSIDE = (
-    r"(?i:wojn\w+|miejsc\w+|lig\w*|połow\w+|część|części\w*|czes[cć]i?|akt\w*|akcie|sekretarz\w*|prezes\w*|wiceprezes\w*"
+    r"(?i:wojn\w+|miejsc\w+|lig\w*|połow\w+|część|części\w*|czes[cć]i?|akt\w*|akcie|sekretarz\w*|prezes\w*|"
+    r"wiceprezes\w*"
     r"|zastępc\w+|tur[aęyą]|turze|grup\w+|gatun\w+|klas\w*|rok\w*|tom\w*|oddział\w*|dywizj\w+|pułk\w*|brygad\w+|armi\w+"
-    r"|front\w*|kongres\w*|turniej\w*|konkurs\w*|festiwal\w*|sesj\w+|filar\w*|kategori\w+|generacj\w+|trymestr\w*|rzęd\w+"
+    r"|front\w*|kongres\w*|turniej\w*|konkurs\w*|festiwal\w*|sesj\w+|filar\w*|kategori\w+|generacj\w+|"
+    r"trymestr\w*|rzęd\w+"
     r"|sete?\w{0,2}|kwart\w+|drużyn\w+|zespo\w+|stopni\w*|poziom\w*|lekcj\w+|kurs\w*|randk\w+"
     r"|na świecie|kw|gat|st|kl|w|pol|poł)(?!\w)"
 )
@@ -38,7 +41,8 @@ RULERS = (
 )
 SURNAME = r"Wielk\w+|Star\w+|Odnowiciel\w*|Chrobr\w+|Pobożn\w+|Brodat\w+|Wysoki\w*|Pierwsz\w+|Habsbur\w+|Hohenzoller\w+"
 ENGLISH = re.compile(
-    r"(?<!\w)(?:the|and|you|that|this|it|have|had|will|would|can|am|but|of|for|with|not|love|want|think|know|when|what|if"
+    r"(?<!\w)(?:the|and|you|that|this|it|have|had|will|would|can|am|but|of|for|with|not|love|want|think|know|"
+    r"when|what|if"
     r"|is|are|your|like|don|ain)(?!\w)",
     re.IGNORECASE,
 )
@@ -130,6 +134,90 @@ HOUSE = re.compile(rf"(?: (?:{CAPITAL}[\w.'-]*|i|pod|nad|na)){{1,4}} $")
 LAST_HOUR = 24
 SEASON = 10
 
+# "27.12" after these words is a day.
+DAY_BEFORE = (
+    "na|za|po|przed|do|od|z|ze|dnia|dniu|dziś|dzisiaj|jutro|pojutrze|wczoraj|data|poniedziałek|wtorek|środa|środę"
+)
+DAY_BEFORE += "|czwartek|piątek|sobota|sobotę|niedziela|niedzielę"
+DAY_NAMES = (
+    "zapisy|licznika|bilety|spotkanie|koncert|egzamin|przyjazd|wyjazd|poniedziałek|wtorek|środa|środę|czwartek|piątek"
+)
+DAY_NAMES += "|sobota|sobotę|niedziela|niedzielę"
+DAY_FOLLOWS = (
+    "i|oraz|lub|albo|czy|o|w|we|na|z|ze|od|do|po|dla|jest|są|nie|ale|a|bo|będzie|był|była|było|wolne|już|jeszcze"
+)
+NO_DAYS = (
+    r"(?:wzr[oó]s|rośn|spad|zmniejsz|zwiększ|pomn[oó]ż|mnoż|dziel|podziel|aktualiz|wersj|kurs|więcej|"
+    r"mniej|skróc|obniż|podwyż)\w*"
+)
+CONTRACT = (
+    r"(?:umow\w+|faktur\w+|zamówieni\w+|polis\w+|kont[oa]|rachun\w+|licznik\w*|klient\w*|spraw\w*|przesyłk\w*|"
+    r"numer\w*|kod\w*)"
+    r"(?: (?:umowy|faktury|zamówienia|polisy|konta|rachunku|licznika|klienta|sprawy|przesyłki))?(?: (?:nr|numer))?"
+)
+PAY = r"(?:zapła|płat|wpła|odda|zwró|przes|wysła|złoż|termin|czynsz)\w*"
+RECORDED = (
+    ("rabat|podatek|wzrost|udział|roztwór|zadatek|spadek|zwrot|wkład", "owy"),
+    ("rabatem|podatkiem|wzrostem|udziałem|roztworem|zadatkiem|spadkiem|zwrotem|wkładem|prawdopodobieństwem", "owym"),
+    ("zniżka|obniżka|podwyżka|zaliczka|prowizja|marża|gwarancja|frekwencja|bonifikata|przedpłata", "owa"),
+    ("zniżkę|obniżkę|podwyżkę|zaliczkę|prowizję|marżę|gwarancję|bonifikatę|przedpłatę", "ową"),
+    (
+        "zniżką|obniżką|podwyżką|zaliczką|prowizją|marżą|gwarancją|frekwencją|bonifikatą|przedpłatą|stawką|skutecznością",
+        "ową",
+    ),
+)
+SHORT_MONTHS = {"sty": 1, "lut": 2, "mar": 3, "kwi": 4, "cze": 6, "czer": 6, "lip": 7, "sie": 8, "sier": 8, "wrz": 9}
+SHORT_MONTHS |= {"paź": 10, "lis": 11, "gru": 12}
+# "kl. 4-8": the classes of a school, with the preposition before them.
+CLASSES = re.compile(r"(?<!\w)(?:(dla|do|z|w|od) )?([Kk])l\. ?([1-8]) ?[-–] ?([1-8])(?![\w/-]|[.,]\d)")
+PHONES = re.compile(
+    r"(?<!\w)(Mi|Redmi|Redmi Note|iPhone|Galaxy|Pixel|Poco) (\d{1,2})(?=[,;.!?]?(?:\s|$))(?! ?(?:zł|szt|GB))"
+)
+HUNDREDS = ["", "sto", "dwustu", "trzystu", "czterystu", "pięćset", "sześćset", "siedemset", "osiemset", "dziewięćset"]
+PLOT = re.compile(r"(?<![\w.,/-])(\d{2,4}) ?m(?:etrow)? (działk(?:a|ę|ą)|działce)(?!\w)")
+PLOTS = {"działka": "a", "działkę": "ą", "działką": "ą", "działce": "ej"}
+SOUND = re.compile(rf"((?<!\w)o {LETTER}+ości(?: {LETTER}+ej)? )(\d{{1,3}}) dB(?!\w)")
+# "VII Bieg Uliczny" at the start of a line, with the gender of what is numbered.
+STARTS = re.compile(
+    rf"(?:(?m:^)|(?<=, ))([XVI]{{2,}}|[VX]) (?=(?:{CAPITAL}{LETTER}+ ){{0,2}}(?:"
+    r"(?P<masculine>Festiwal|Bieg|Konkurs|Zjazd|Turniej|Kongres|Maraton|Półmaraton|Rajd|Przegląd|Jarmark|Piknik|"
+    r"Memoriał|Plener|Puchar)"
+    r"|(?P<feminine>Edycja|Gala|Konferencja|Olimpiada|Sesja|Parada)"
+    r"|(?P<neuter>Święto|Forum|Spotkanie|Sympozjum|Seminarium|LO|Liceum|Mistrzostwa|Dni|Targi|Zawody|Igrzyska))(?!\w))"
+)
+SCORE = re.compile(
+    r"((?<!\w)(?:tie-?break\w*|secie|seta?|sety|wynik(?:i|iem|u)?|(?:wygra|przegra|pokona|"
+    r"prowadz)\w*)[^.!?\n\d]{0,25}(?<! o)(?<!od)(?<! do) )(\d{1,2}):(\d{2})(?![\w:]|[.,]\d)"
+)
+MOST_AHEAD = 15
+SHORT_SEASON = re.compile(
+    r"(?<!\w)((?i:sezon(?P<case>|u|ie|em)) )((?:19|20)\d\d)[-–/](?:(?:19|20)?)(\d\d)(?![\w/-]|[.,]\d)"
+)
+FLOOR_OF = re.compile(r"(?<![\w.,/-])(\d{1,2})/(\d{1,2}) p(?:\.|iętro)(?=[ ,;)]|$)")
+STAIRS = re.compile(r"(?<![\w.,/-])([1-9]) (?=klatka(?!\w))")
+READ = [
+    (re.compile(what), by)
+    for what, by in (
+        (r"(?<!\w)o pow(?:\.|ierzchnia)? ?(?=(?:[a-ząćęłńóśźż]+ej )?\d)", "o powierzchni "),
+        (r"(?<!\w)(ma|mają|miał[aoy]?|mający|posiada) pow\.? ?(?=(?:użytkową )?\d)", r"\1 powierzchnię "),
+        (r"(?<!\w)([Uu]mow\w+|[Ff]aktur\w+|[Zz]amówieni\w+|[Pp]olis\w+) nr\.? ?(?=\d)", r"\1 numer "),
+        (r"(?<!\w)([Bb])ud\. ?(?=\d)", r"\1udynek "),
+        (r"(?<!\w)([Kk])l\. ?(?=[A-H](?![\w.]))", r"\1latka "),
+        (r"(?<![\w.])s\. ?(?=\d+ ?[-–] ?\d)", "strony "),
+        (r"(?<!\w)([Rr])oz\. ?(?=\d)", r"\1ozmiar "),
+        (r"(?<![\w.,-])(\d{1,2}|[XVI]+) p\.(?=[,;)]|$)", r"\1 piętro"),
+        (r"(?<![\w.,-])([1-9])-?pok\.?(?=[,;)]|$)", r"\1-pokojowe"),
+        (r"(?<=\d )m-cy(?!\w)", "miesięcy"),
+        (r"(?<!\w)([Zz]) rozm\.? ?(?=\w{1,5} na )", r"\1 rozmiaru "),
+        (r"(?<=\d )m-ce(?!\w)", "miesiące"),
+        (r"(?<![\w.,/-])1 op(?:ak)?\.(?=[ ,;)]|$)", "jedno opakowanie"),
+        (r"(?<![\w.,/-])([2-4]) op(?:ak)?\.(?=[ ,;)]|$)", r"\1 opakowania"),
+        (r"(?<![\w.,/-])([5-9]|1\d|[2-9]0) op(?:ak)?\.(?=[ ,;)]|$)", r"\1 opakowań"),
+        (r"(średnic\w*:?(?: [a-ząćęłńóśźż]+)?) [Ø∅⌀] ?(?=\d)", r"\1 "),
+        (r"(?<![\w.,:/–—-])(\d{1,2}) (czy|albo|lub) (?=\1:[0-5]\d(?!\d))", r"\1:00 \2 "),
+    )
+]
+
 
 class Rules(rules.Rules):
     def __init__(self, language: Language) -> None:
@@ -140,8 +228,85 @@ class Rules(rules.Rules):
         self.ruler_goes_on = re.compile(rf"\W*$|[^\w ]| (?:{SURNAME}|[^\W\dA-ZĄĆĘŁŃÓŚŹŻ_]|[^\w ])")
         self.next, self.last = re.compile(rf"{AND} ([XVI]+)(?![\w-])"), re.compile(rf"(?<![\w-])([XVI]+){AND} $")
         self.street = re.compile(rf"(?<!\w)(?:{language.streets})$")
+        self.messages = rules.module(language, "messages").Messages(language)
+        self.weekdays = slavic.Weekdays(language, by_hour=True)
+        self.days = slavic.Days(language, DAY_BEFORE, DAY_NAMES, DAY_FOLLOWS, "i|oraz|lub|albo|czy", NO_DAYS)
+
+    def _slavic(self, text: str) -> str:
+        """Days, classes, scores and shorts as people write them in messages and small ads."""
+        language = self.language
+        text = self.days.read(self.weekdays.read(text))
+        text = slavic.short_months(language, text, SHORT_MONTHS)
+        text = slavic.below_zero(language, text, "od")
+        text = slavic.prices(language, text, "zł|PLN", "złotych")
+        text = slavic.between(
+            text,
+            "między",
+            "dzwoń|zadzwon|przyjd|przyjedź|spotka",
+            lambda n: language.ordinal(n, "feminine", "instrumental"),
+        )
+        text = slavic.midnight(text, "od", "do północy")
+        text = PHONES.sub(lambda m: f"{m[1]} {language.unbent(int(m[2]))}", text)
+        text = slavic.times(language, text, "razy", "raza")
+        text = FLOOR_OF.sub(lambda m: f"{m[1]} piętro z {self._of(int(m[2]))}", text)
+        for what, by in READ:
+            text = what.sub(by, text)
+        text = slavic.numbers(language, text, f"(?i:{CONTRACT})")
+        text = slavic.deadlines(text, PAY, lambda number: language.ordinal(number, "masculine", "genitive"))
+        text = slavic.per_cents(text, RECORDED, lambda n: f"{stem}procent" if (stem := self._stem(n)) else "")
+        text = CLASSES.sub(self._classes, text)
+        text = PLOT.sub(self._plot, text)
+        text = SOUND.sub(
+            lambda m: f"{m[1]}{language.say('%spellout-cardinal-masculine-genitive', int(m[2]))} decybeli", text
+        )
+        text = STARTS.sub(self._starts, text)
+        text = STAIRS.sub(lambda m: self._start(m, language.ordinal(int(m[1]), "feminine", "")) + " ", text)
+        text = SCORE.sub(self._score, text)
+        return SHORT_SEASON.sub(self._short_season, text)
+
+    def _start(self, found: re.Match[str], said: str) -> str:
+        """The words with a capital where a line starts."""
+        return said if found.string[: found.start()].strip() else self.language.capital(said)
+
+    def _of(self, number: int) -> str:
+        return self.language.say("%spellout-cardinal-masculine-genitive", number) or str(number)
+
+    def _score(self, found: re.Match[str]) -> str:
+        first, second = int(found[2]), int(found[3])
+        # "Wynik badania 12:30" is a time.
+        return (
+            found[0]
+            if abs(first - second) > MOST_AHEAD
+            else f"{found[1]}{self.language.unbent(first)} do {self._of(second)}"
+        )
+
+    def _classes(self, found: re.Match[str]) -> str:
+        first, last = (self.language.ordinal(int(found[n]), "feminine", "genitive") for n in (3, 4))
+        noun = {"": "lasy", "w": "lasach"}.get(found[1] or "", "las")
+        return f"{found[1] + ' ' if found[1] else ''}{found[2]}{noun} od {first} do {last}"
+
+    def _plot(self, found: re.Match[str]) -> str:
+        hundreds, rest = divmod(int(found[1]), 100)
+        stem = HUNDREDS[hundreds] + (self._stem(rest) if rest else "") if hundreds < len(HUNDREDS) else ""
+        return f"{stem}metrow{PLOTS[found[2]]} {found[2]}" if stem else found[0]
+
+    def _starts(self, found: re.Match[str]) -> str:
+        number = from_roman(found[1])
+        if roman(number) != found[1]:
+            return found[0]
+        plural = re.match(r"(?:\w+ ){0,2}(?:Mistrzostwa|Dni|Targi|Zawody|Igrzyska)", found.string[found.end() :])
+        # The plural of things has the ending of the neuter: "jedenaste targi".
+        said = self.language.ordinal(number, "neuter" if plural else str(found.lastgroup), "")
+        return f"{self._start(found, said)} " if said else found[0]
+
+    def _short_season(self, found: re.Match[str]) -> str:
+        first, second = int(found[3]), int(found[4])
+        if second != first % 100 + 1:
+            return found[0]
+        return f"{found[1]}{self.language.unbent(first)} – {self.language.unbent(second)}"
 
     def prepare(self, text: str) -> str:
+        text = self._slavic(self.messages.read(text))
         text = CAPITAL_YEAR.sub(" roku", text)
         text = GLUED_WORD.sub(r"\1 ", text)
         text = GLUED_MONEY.sub(r"\1 ", text)

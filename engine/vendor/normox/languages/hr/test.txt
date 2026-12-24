@@ -1,0 +1,121 @@
+# count
+U razredu nas je {28|dvadeset osam|dvadeset i osam}.
+Imamo {2|dvije} mačke i {1|jednog} psa.
+Kupi {3|tri} kruha i {2|dva} mlijeka.
+U autobusu je bilo {21|dvadeset jedan|dvadeset i jedan} putnik.
+Nestala je {1|jedna} osoba, a {2|dvije} su ozlijeđene.
+Tražim stan za {2|dvije} osobe.
+Doći će {4|četvero} djece i {6|šest} odraslih.
+Selo ima {1.250|tisuću dvjesto pedeset|tisuću dvjesto i pedeset} stanovnika.
+Na trgu je bilo {21.000|dvadeset jedna tisuća|dvadeset i jedna tisuća} ljudi.
+Video ima {2.000.000|dva milijuna} pregleda.
+Prodano je {12 500|dvanaest tisuća petsto} ulaznica.
+Knjiga ima {342|tristo četrdeset dvije|tristo četrdeset i dvije} stranice.
+Prosjek razreda je {4,35|četiri zarez trideset pet}.
+Vratio se nakon {1|jednog} dana.
+Vidimo se za {1|jednu} minutu.
+Skupilo se {30-ak|tridesetak} susjeda.
+
+# range
+Isporuka traje {3-5|tri do pet} dana.
+Trebaju mi {1-2|jedna do dvije} osobe za selidbu.
+Kuhajte {10 - 15|deset do petnaest} minuta.
+Cijene su porasle {5-7%|pet do sedam posto}.
+Hajduk je pobijedio {2:1|dva jedan}.
+Dinamo je slavio s {3-0|tri nula}.
+Cibona je izgubila {73:81|sedamdeset tri prema osamdeset jedan}.
+Radio je tamo od {2015.-2020.|dvije tisuće petnaeste do dvije tisuće dvadesete.}
+Za djecu od {6 do 12|šest do dvanaest} godina.
+
+# year
+Rođena je {1954.|tisuću devetsto pedeset četvrte} godine.
+Preselili smo se u Split {2014.|dvije tisuće četrnaeste} godine.
+U {2023.|dvije tisuće dvadeset trećoj} smo kupili auto.
+Od {1998.|tisuću devetsto devedeset osme} živim u Rijeci.
+Plan za {2025.|dvije tisuće dvadeset petu} godinu je gotov.
+Bila je to teška {2020.|dvije tisuće dvadeseta} godina.
+Rat je počeo {1914.|tisuću devetsto četrnaeste}, a završio {1918.|tisuću devetsto osamnaeste.}
+Izašlo je u {2000.|dvijetisućitoj} godini.
+Glazba {80-ih|osamdesetih} mi je najdraža.
+Tijekom {1990-ih|tisuću devetsto devedesetih} živio je u Beču.
+Trg je star od {14. st.|četrnaestog stoljeća.}
+
+# date
+Rođendan mi je {5. svibnja|petog svibnja}.
+Vjenčanje je u subotu, {24. rujna 2016.|dvadeset četvrtog rujna dvije tisuće šesnaeste} godine.
+Rok za prijavu je {15.3.2024.|petnaesti trećeg dvije tisuće dvadeset četvrte.|petnaesti ožujka dvije tisuće dvadeset četvrte.}
+Nema me od {1.8. do 15.8.|prvog osmog do petnaestog osmog.|prvog kolovoza do petnaestog kolovoza.}
+Sajam traje od {16. do 18.|šesnaestog do osamnaestog} svibnja.
+Vidimo se {12.6.|dvanaestog šestog|dvanaestog lipnja} u podne.
+Predavanje je {12. i 13.|dvanaestog i trinaestog} studenog.
+Račun od {05/09/2023|petog devetog dvije tisuće dvadeset treće|petog rujna dvije tisuće dvadeset treće} nije plaćen.
+Krajem {8. mj.|osmog mjeseca} idemo na more.
+Danas je {30. studeni|trideseti studeni}.
+
+# ordinal
+Živim na {3. katu|trećem katu}.
+Kći ide u {5. razred|peti razred}.
+Učenici {8. razreda|osmog razreda} idu na izlet.
+Osvojili smo {2. mjesto|drugo mjesto}.
+Pao je u {1. kolu|prvom kolu}.
+Gol je pao u {90. minuti|devedesetoj minuti}.
+Slavimo {25. obljetnicu|dvadeset petu obljetnicu} braka.
+Dvorac je iz {XVIII. stoljeća|osamnaestog stoljeća}.
+Papa Ivan Pavao {II.|Drugi} posjetio je Hrvatsku.
+Djed je preživio {II. svjetski rat|Drugi svjetski rat}.
+Prema {članku 5. stavku 2.|članku petom stavku drugom} Zakona o radu imate pravo na odmor.
+On je {1.|prvi} na listi.
+
+# time
+Sastanak je u {14:30|četrnaest i trideset}.
+Vlak kreće u {8.15 h|osam sati i petnaest minuta|osam i petnaest}
+Vidimo se u {19h|devetnaest sati}.
+Radimo {8-16h|osam do šesnaest sati}.
+Otvoreno {pon-pet|od ponedjeljka do petka|ponedjeljak do petak} od {08:00 do 20:00|osam do dvadeset sati}
+Trgovina radi od {7 do 21|sedam do dvadeset jedan|sedam do dvadeset i jedan} sat.
+Film traje {2 h|dva sata} i {15 min|petnaest minuta}.
+Javi se za {5 min|pet minuta}.
+Pretrčao je za {3:48,68|tri minute i četrdeset osam zarez šezdeset osam sekundi}
+
+# unit
+Do plaže ima {800 m|osamsto metara}.
+Stan od {62 m2|šezdeset dva kvadratna metra}, blizu tramvaja.
+Vozio je {130 km/h|sto trideset kilometara na sat} kroz naselje.
+Dodajte {250 g|dvjesto pedeset grama} brašna i {2 dl|dva decilitra} mlijeka.
+Vani je {-5°C|minus pet stupnjeva Celzija}.
+Beba ima {3,4 kg|tri zarez četiri kilograma}.
+Popust je {50%|pedeset posto} na sve.
+Krevet dimenzija {160x200 cm|sto šezdeset puta dvjesto centimetara}.
+Uzimati {1 tbl.|jednu tabletu} dnevno.
+Mobitel ima {128 GB|sto dvadeset osam gigabajta} memorije.
+Dionica je duga {1 km|jedan kilometar}.
+
+# money
+Karta košta {15 €|petnaest eura}.
+Prodajem bicikl za {120 eur|sto dvadeset eura}.
+Hladnjak je bio {4.799,00 kn|četiri tisuće sedamsto devedeset devet kuna}.
+Kava je {1,80 €|jedan euro i osamdeset centi}.
+Najam je {450€/mj|četiristo pedeset eura na mjesec}.
+Projekt vrijedi {2,5 mil. eura|dva zarez pet milijuna eura}.
+Plaća je {50k|pedeset tisuća} godišnje.
+Jabuke su {2 €/kg|dva eura po kilogramu}.
+Dužan si mi {22 kn|dvadeset dvije kune}.
+
+# other
+Nazovite {091 234 5678|nula devet jedan, dva tri četiri, pet šest sedam osam} za dogovor.
+U slučaju nesreće zovite {112|jedan jedan dva}.
+Dodajte {1/2|pola} žličice soli.
+Igraju u {1/4 finala|četvrtfinalu|četvrtfinala} kupa.
+{3 + 4 = 7|Tri plus četiri jednako sedam|tri plus četiri jednako sedam}
+Zarazio se virusom {COVID-19|COVID devetnaest|COVID-devetnaest}.
+Papir formata {A4|A četiri} je na stolu.
+Stanujem u {ul.|ulici} Matije Gupca {12a|dvanaest a}.
+Crkva {sv.|svete} Ane je na brdu.
+Dođi, {npr.|na primjer} u petak.
+Donesi piće, grickalice {itd.|i tako dalje.}
+Rješenje {br.|broj} {45/2010|četrdeset pet kroz dvije tisuće deset} je poništeno.
+Kontakt {dr.|doktor} Ivan Horvat.
+Uzimaj sirup {3x|tri puta} dnevno.
+{22-godišnjak|dvadesetdvogodišnjak} je uhićen.
+Idemo {10-godišnjim|desetogodišnjim} autom na more.
+Ažurirajte na verziju {17.4.1|sedamnaest točka četiri točka jedan}.

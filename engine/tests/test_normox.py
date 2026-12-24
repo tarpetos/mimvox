@@ -30,7 +30,8 @@ def changes(line, said):
 
 def test_every_language_is_offered_before_its_model_is_there():
     assert normox.languages() == sorted(folder.name for folder in normox.LANGUAGES.iterdir())
-    assert len(normox.languages()) == 16
+    assert len(normox.languages()) == 70
+    assert normox.with_doubts() == sorted(normox.MODELS)
 
 
 def test_changes_are_whole_words():
@@ -59,6 +60,26 @@ def test_a_space_that_comes_or_goes_belongs_to_the_change():
     assert changes("di 1 ora.", "di un'ora.") == [("1 ora", "un'ora")]
 
 
+def test_a_space_that_comes_between_words_that_stay_belongs_to_the_change():
+    assert changes("il-21 t'April.", "il-21 ta' April.") == [("t'April", "ta' April")]
+    assert changes("t'April", "t' April") == [("'April", "' April")]
+
+
+def test_a_number_does_not_take_its_whole_clause_along_where_words_have_no_spaces():
+    assert changes("ราคา5บาท", "ราคาห้าบาท") == [("5", "ห้า")]
+    assert changes("ទី៥", "ទីប្រាំ") == [("៥", "ប្រាំ")]
+    assert changes("ราคา 5 กม.", "ราคา ห้ากิโลเมตร") == [("5 กม.", "ห้ากิโลเมตร")]
+
+
+def test_the_languages_without_a_model_say_their_test_sentences():
+    for lang in set(normox.languages()) - normox.MODELS.keys():
+        for line in (normox.LANGUAGES / lang / "test.txt").read_text(encoding="utf-8").splitlines():
+            if line and not line.startswith("#"):
+                text = re.sub(r"\{([^|}]*)\|[^}]*\}", r"\1", line)
+                assert normox.read(text, lang) == normox._reader(lang).read(text), lang
+                assert not normox.unsure(text, lang), lang
+
+
 def test_style_marks_and_phonemes_never_change():
     assert changes("[B EY1 S] 5", "[B EY one S] five") == []
     text = "[laugh] 2000人 [whisper]\n\n5km\r\n"
@@ -68,7 +89,7 @@ def test_style_marks_and_phonemes_never_change():
 
 
 def test_a_language_without_normox_or_a_failure_keeps_the_text(monkeypatch):
-    assert normox.read("5 км", "bg") == "5 км"
+    assert normox.read("5 km", "la") == "5 km"
     assert normox.read("5 км", "uk") == "5 км"
     monkeypatch.setattr(normox, "pieces", lambda *_: 1 / 0)
     assert normox.read("5km", "zh") == "5km"
@@ -111,7 +132,7 @@ def test_the_method_gives_the_changed_parts():
     answer = asyncio.run(normox.text_normox(None, {"text": "跑了5km。", "language": "zh"}))
     assert answer == {"pieces": [{"text": "跑了"}, {"text": "五公里", "was": "5km"}, {"text": "。"}]}
     with pytest.raises(EngineError):
-        asyncio.run(normox.text_normox(None, {"text": "5 км", "language": "bg"}))
+        asyncio.run(normox.text_normox(None, {"text": "5 km", "language": "la"}))
 
 
 def test_the_changes_give_what_normox_says(models):

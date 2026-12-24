@@ -1427,6 +1427,18 @@
     "tonelada métrica": "tonelada"
   },
   "cents": {
+    "no_cents": [
+      "x-bedroom",
+      "x-decibel",
+      "x-gigabit-per-second",
+      "x-kilogram-force-meter",
+      "x-kilonewton",
+      "x-kilovolt-ampere",
+      "x-megabit-per-second",
+      "x-milliampere-hour",
+      "x-percentage-point",
+      "x-revolution-per-minute"
+    ],
     "join": " e ",
     "one": " centavo",
     "other": " centavos",
@@ -1578,6 +1590,7 @@
   "hms_at": [
     "às"
   ],
+  "month_abbr_alone": ["jan", "fev", "abr", "jun", "jul", "ago", "set", "nov", "dez"],
   "month_abbr": [
     [
       "jan"
@@ -1673,7 +1686,7 @@
       ["(?i)((?:gol|empat|placar|venc|ganh|perd|derrot|jogo|time)[^\\n]{0,70}?(?<![\\w,.]))(\\d)x(\\d)(?!\\w)", "\\1\\2 a \\3"]
     ],
     "sums": {"x": "vezes", ":": "dividido por"},
-    "week": {"short": ["seg", "ter", "qua", "qui", "sex", "sáb|sab", "dom"], "names": ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"], "join": " a ", "to": "a", "in": "de|na|no|às|aos|e", "clear": ["sáb"], "and": "e|ou"},
+    "week": {"short": ["seg", "ter", "qua", "qui", "sex", "sáb|sab", "dom"], "names": ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"], "join": " a ", "to": "a", "in": "de|na|no|às|aos|e", "clear": ["sáb", "sab"], "and": "e|ou"},
     "said": [["(?<!\\d)(\\d{3}/\\d{2}) ?R ?(\\d\\d)(?!\\d)", "{1} R {2:count}"]],
     "ends": {"after": "etc|a\\. ?C|d\\. ?C"}
   }

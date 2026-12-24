@@ -1,0 +1,5259 @@
+{
+ "numbers": {
+  "%spellout-numbering-year": {
+   "int": [
+    [0, 1, "=%spellout-ordinal-masculine-plural-genitive="]
+   ],
+   "dec": "=0.0="
+  },
+  "%spellout-numbering": {
+   "int": [
+    [0, 1, "=%spellout-cardinal-masculine="]
+   ]
+  },
+  "%%spellout-cardinal-stem-few": {
+   "int": [
+    [0, 1, "0"],
+    [1, 1, "1"],
+    [2, 1, "2"],
+    [3, 1, "3"],
+    [4, 1, "ketur"],
+    [5, 1, "penk"],
+    [6, 1, "šeš"],
+    [7, 1, "septyn"],
+    [8, 1, "aštuon"],
+    [9, 1, "devyn"],
+    [10, 10, "10"],
+    [11, 10, "vienuolik"],
+    [12, 10, "dvylik"],
+    [13, 10, "trylik"],
+    [14, 10, "keturiolik"],
+    [15, 10, "penkiolik"],
+    [16, 10, "šešiolik"],
+    [17, 10, "septyniolik"],
+    [18, 10, "aštuoniolik"],
+    [19, 10, "devyniolik"],
+    [20, 10, "=%spellout-cardinal-masculine="]
+   ]
+  },
+  "%spellout-cardinal-masculine": {
+   "int": [
+    [0, 1, "nulis"],
+    [1, 1, "vienas"],
+    [2, 1, "du"],
+    [3, 1, "trys"],
+    [4, 1, "=%%spellout-cardinal-stem-few=i"],
+    [10, 10, "dešimt"],
+    [11, 10, "=%%spellout-cardinal-stem-few=a"],
+    [20, 10, "<%spellout-cardinal-feminine-accusative<dešimt[ >>]"],
+    [100, 100, "šimtas[ >>]"],
+    [200, 100, "<%spellout-cardinal-masculine< šimtai[ >>]"],
+    [1000, 1000, "tūkstantis[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-masculine< $(cardinal,one{tūkstantis}few{tūkstančiai}other{tūkstančių})$[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< $(cardinal,one{milijonas}few{milijonai}other{milijonų})$[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine< $(cardinal,one{milijardas}few{milijardai}other{milijardų})$[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{trilijonas}few{trilijonai}other{trilijonų})$[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{kvadrilijonas}few{kvadrilijonai}other{kvadrilijonų})$[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "[<< ir ]>%%fractions-feminine>"
+  },
+  "%spellout-cardinal-feminine": {
+   "int": [
+    [0, 1, "nulis"],
+    [1, 1, "viena"],
+    [2, 1, "dvi"],
+    [3, 1, "trys"],
+    [4, 1, "=%%spellout-cardinal-stem-few=ios"],
+    [10, 10, "dešimt"],
+    [11, 10, "=%%spellout-cardinal-stem-few=a"],
+    [20, 10, "<%spellout-cardinal-feminine-accusative<dešimt[ >>]"],
+    [100, 100, "šimtas[ >>]"],
+    [200, 100, "<%spellout-cardinal-masculine< šimtai[ >>]"],
+    [1000, 1000, "tūkstantis[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-masculine< $(cardinal,one{tūkstantis}few{tūkstančiai}other{tūkstančių})$[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< $(cardinal,one{milijonas}few{milijonai}other{milijonų})$[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine< $(cardinal,one{milijardas}few{milijardai}other{milijardų})$[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{trilijonas}few{trilijonai}other{trilijonų})$[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{kvadrilijonas}few{kvadrilijonai}other{kvadrilijonų})$[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "[<< ir ]>%%fractions-feminine>"
+  },
+  "%%fractions-feminine": {
+   "int": [
+    [10, 10, "<%spellout-cardinal-feminine< $(cardinal,one{dešimtosio}other{dešimtosios})$"],
+    [100, 100, "<%spellout-cardinal-feminine< $(cardinal,one{šimtosio}other{šimtosios})$"],
+    [1000, 1000, "<%spellout-cardinal-feminine< $(cardinal,one{tūkstantosio}other{tūkstantosios})$"],
+    [10000, 10000, "<%spellout-cardinal-feminine< $(cardinal,one{dešimttūkstantosio}other{dešimttūkstantosios})$"],
+    [100000, 100000, "<%spellout-cardinal-feminine< $(cardinal,one{šimtatūkstantosio}other{šimtatūkstantosios})$"],
+    [1000000, 1000000, "<%spellout-cardinal-feminine< $(cardinal,one{milijonosio}other{milijonosios})$"],
+    [10000000, 10000000, "<%spellout-cardinal-feminine< $(cardinal,one{dešimtmilijonosio}other{dešimtmilijonosios})$"],
+    [100000000, 100000000, "<%spellout-cardinal-feminine< $(cardinal,one{šimtamilijonosio}other{šimtamilijonosios})$"],
+    [1000000000, 1000000000, "<0<"]
+   ]
+  },
+  "%spellout-cardinal-masculine-genitive": {
+   "int": [
+    [0, 1, "nulis"],
+    [1, 1, "vieno"],
+    [2, 1, "dviejų"],
+    [3, 1, "trijų"],
+    [4, 1, "=%%spellout-cardinal-stem-few=ių"],
+    [10, 10, "dešimt"],
+    [11, 10, "=%%spellout-cardinal-stem-few=os"],
+    [20, 10, "<%spellout-cardinal-feminine-accusative<dešimt[ >>]"],
+    [100, 100, "šimtas[ >>]"],
+    [200, 100, "<%spellout-cardinal-masculine< šimtai[ >>]"],
+    [1000, 1000, "tūkstantis[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-masculine< $(cardinal,one{tūkstantis}few{tūkstančiai}other{tūkstančių})$[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< $(cardinal,one{milijonas}few{milijonai}other{milijonų})$[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine< $(cardinal,one{milijardas}few{milijardai}other{milijardų})$[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{trilijonas}few{trilijonai}other{trilijonų})$[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{kvadrilijonas}few{kvadrilijonai}other{kvadrilijonų})$[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "[<< ir ]>%%fractions-feminine-genitive>"
+  },
+  "%spellout-cardinal-feminine-genitive": {
+   "int": [
+    [0, 1, "nulis"],
+    [1, 1, "vienos"],
+    [2, 1, "dviejų"],
+    [3, 1, "trijų"],
+    [4, 1, "=%%spellout-cardinal-stem-few=ių"],
+    [10, 10, "dešimt"],
+    [11, 10, "=%%spellout-cardinal-stem-few=os"],
+    [20, 10, "<%spellout-cardinal-feminine-accusative<dešimt[ >>]"],
+    [100, 100, "šimtas[ >>]"],
+    [200, 100, "<%spellout-cardinal-masculine< šimtai[ >>]"],
+    [1000, 1000, "tūkstantis[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-masculine< $(cardinal,one{tūkstantis}few{tūkstančiai}other{tūkstančių})$[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< $(cardinal,one{milijonas}few{milijonai}other{milijonų})$[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine< $(cardinal,one{milijardas}few{milijardai}other{milijardų})$[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{trilijonas}few{trilijonai}other{trilijonų})$[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{kvadrilijonas}few{kvadrilijonai}other{kvadrilijonų})$[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "[<< ir ]>%%fractions-feminine-genitive>"
+  },
+  "%%fractions-feminine-genitive": {
+   "int": [
+    [10, 10, "<%spellout-cardinal-feminine-genitive< $(cardinal,one{dešimtųjų}other{dešimtųjų})$"],
+    [100, 100, "<%spellout-cardinal-feminine-genitive< $(cardinal,one{šimtųjų}other{šimtųjų})$"],
+    [1000, 1000, "<%spellout-cardinal-feminine-genitive< $(cardinal,one{tūkstantųjų}other{tūkstantųjų})$"],
+    [10000, 10000, "<%spellout-cardinal-feminine-genitive< $(cardinal,one{dešimttūkstantųjų}other{dešimttūkstantųjų})$"],
+    [100000, 100000, "<%spellout-cardinal-feminine-genitive< $(cardinal,one{šimtatūkstantųjų}other{šimtatūkstantųjų})$"],
+    [1000000, 1000000, "<%spellout-cardinal-feminine-genitive< $(cardinal,one{milijonųjų}other{milijonųjų})$"],
+    [10000000, 10000000, "<%spellout-cardinal-feminine-genitive< $(cardinal,one{dešimtmilijonųjų}other{dešimtmilijonųjų})$"],
+    [100000000, 100000000, "<%spellout-cardinal-feminine-genitive< $(cardinal,one{šimtamilijonųjų}other{šimtamilijonųjų})$"],
+    [1000000000, 1000000000, "<0<"]
+   ]
+  },
+  "%spellout-cardinal-masculine-dative": {
+   "int": [
+    [0, 1, "nulis"],
+    [1, 1, "vienam"],
+    [2, 1, "dviem"],
+    [3, 1, "trims"],
+    [4, 1, "=%%spellout-cardinal-stem-few=iems"],
+    [10, 10, "dešimt"],
+    [11, 10, "=%%spellout-cardinal-stem-few=ai"],
+    [20, 10, "<%spellout-cardinal-feminine-accusative<dešimt[ >>]"],
+    [100, 100, "šimtas[ >>]"],
+    [200, 100, "<%spellout-cardinal-masculine< šimtai[ >>]"],
+    [1000, 1000, "tūkstantis[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-masculine< $(cardinal,one{tūkstantis}few{tūkstančiai}other{tūkstančių})$[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< $(cardinal,one{milijonas}few{milijonai}other{milijonų})$[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine< $(cardinal,one{milijardas}few{milijardai}other{milijardų})$[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{trilijonas}few{trilijonai}other{trilijonų})$[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{kvadrilijonas}few{kvadrilijonai}other{kvadrilijonų})$[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "[<< ir ]>%%fractions-feminine-dative>"
+  },
+  "%spellout-cardinal-feminine-dative": {
+   "int": [
+    [0, 1, "nulis"],
+    [1, 1, "vienai"],
+    [2, 1, "dviem"],
+    [3, 1, "trims"],
+    [4, 1, "=%%spellout-cardinal-stem-few=ioms"],
+    [10, 10, "dešimt"],
+    [11, 10, "=%%spellout-cardinal-stem-few=ai"],
+    [20, 10, "<%spellout-cardinal-feminine-accusative<dešimt[ >>]"],
+    [100, 100, "šimtas[ >>]"],
+    [200, 100, "<%spellout-cardinal-masculine< šimtai[ >>]"],
+    [1000, 1000, "tūkstantis[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-masculine< $(cardinal,one{tūkstantis}few{tūkstančiai}other{tūkstančių})$[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< $(cardinal,one{milijonas}few{milijonai}other{milijonų})$[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine< $(cardinal,one{milijardas}few{milijardai}other{milijardų})$[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{trilijonas}few{trilijonai}other{trilijonų})$[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{kvadrilijonas}few{kvadrilijonai}other{kvadrilijonų})$[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "[<< ir ]>%%fractions-feminine-dative>"
+  },
+  "%%fractions-feminine-dative": {
+   "int": [
+    [10, 10, "<%spellout-cardinal-feminine-dative< $(cardinal,one{dešimtosioms}other{dešimtosioms})$"],
+    [100, 100, "<%spellout-cardinal-feminine-dative< $(cardinal,one{šimtosioms}other{šimtosioms})$"],
+    [1000, 1000, "<%spellout-cardinal-feminine-dative< $(cardinal,one{tūkstantosioms}other{tūkstantosioms})$"],
+    [10000, 10000, "<%spellout-cardinal-feminine-dative< $(cardinal,one{dešimttūkstantosioms}other{dešimttūkstantosioms})$"],
+    [100000, 100000, "<%spellout-cardinal-feminine-dative< $(cardinal,one{šimtatūkstantosioms}other{šimtatūkstantosioms})$"],
+    [1000000, 1000000, "<%spellout-cardinal-feminine-dative< $(cardinal,one{milijonosioms}other{milijonosioms})$"],
+    [10000000, 10000000, "<%spellout-cardinal-feminine-dative< $(cardinal,one{dešimtmilijonosioms}other{dešimtmilijonosioms})$"],
+    [100000000, 100000000, "<%spellout-cardinal-feminine-dative< $(cardinal,one{šimtamilijonosioms}other{šimtamilijonosioms})$"],
+    [1000000000, 1000000000, "<0<"]
+   ]
+  },
+  "%spellout-cardinal-masculine-accusative": {
+   "int": [
+    [0, 1, "nulis"],
+    [1, 1, "vieną"],
+    [2, 1, "du"],
+    [3, 1, "tris"],
+    [4, 1, "=%%spellout-cardinal-stem-few=is"],
+    [10, 10, "dešimt"],
+    [11, 10, "=%%spellout-cardinal-stem-few=ą"],
+    [20, 10, "<%spellout-cardinal-feminine-accusative<dešimt[ >>]"],
+    [100, 100, "šimtas[ >>]"],
+    [200, 100, "<%spellout-cardinal-masculine< šimtai[ >>]"],
+    [1000, 1000, "tūkstantis[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-masculine< $(cardinal,one{tūkstantis}few{tūkstančiai}other{tūkstančių})$[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< $(cardinal,one{milijonas}few{milijonai}other{milijonų})$[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine< $(cardinal,one{milijardas}few{milijardai}other{milijardų})$[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{trilijonas}few{trilijonai}other{trilijonų})$[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{kvadrilijonas}few{kvadrilijonai}other{kvadrilijonų})$[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "[<< ir ]>%%fractions-feminine-accusative>"
+  },
+  "%spellout-cardinal-feminine-accusative": {
+   "int": [
+    [0, 1, "nulis"],
+    [1, 1, "vieną"],
+    [2, 1, "dvi"],
+    [3, 1, "tris"],
+    [4, 1, "=%%spellout-cardinal-stem-few=ias"],
+    [10, 10, "dešimt"],
+    [11, 10, "=%%spellout-cardinal-stem-few=ą"],
+    [20, 10, "<%spellout-cardinal-feminine-accusative<dešimt[ >>]"],
+    [100, 100, "šimtas[ >>]"],
+    [200, 100, "<%spellout-cardinal-masculine< šimtai[ >>]"],
+    [1000, 1000, "tūkstantis[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-masculine< $(cardinal,one{tūkstantis}few{tūkstančiai}other{tūkstančių})$[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< $(cardinal,one{milijonas}few{milijonai}other{milijonų})$[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine< $(cardinal,one{milijardas}few{milijardai}other{milijardų})$[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{trilijonas}few{trilijonai}other{trilijonų})$[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{kvadrilijonas}few{kvadrilijonai}other{kvadrilijonų})$[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "[<< ir ]>%%fractions-feminine-accusative>"
+  },
+  "%%fractions-feminine-accusative": {
+   "int": [
+    [10, 10, "<%spellout-cardinal-feminine-accusative< $(cardinal,one{dešimtąsias}other{dešimtąsias})$"],
+    [100, 100, "<%spellout-cardinal-feminine-accusative< $(cardinal,one{šimtąsias}other{šimtąsias})$"],
+    [1000, 1000, "<%spellout-cardinal-feminine-accusative< $(cardinal,one{tūkstantąsias}other{tūkstantąsias})$"],
+    [10000, 10000, "<%spellout-cardinal-feminine-accusative< $(cardinal,one{dešimttūkstantąsias}other{dešimttūkstantąsias})$"],
+    [100000, 100000, "<%spellout-cardinal-feminine-accusative< $(cardinal,one{šimtatūkstantąsias}other{šimtatūkstantąsias})$"],
+    [1000000, 1000000, "<%spellout-cardinal-feminine-accusative< $(cardinal,one{milijonąsias}other{milijonąsias})$"],
+    [10000000, 10000000, "<%spellout-cardinal-feminine-accusative< $(cardinal,one{dešimtmilijonąsias}other{dešimtmilijonąsias})$"],
+    [100000000, 100000000, "<%spellout-cardinal-feminine-accusative< $(cardinal,one{šimtamilijonąsias}other{šimtamilijonąsias})$"],
+    [1000000000, 1000000000, "<0<"]
+   ]
+  },
+  "%spellout-cardinal-masculine-instrumental": {
+   "int": [
+    [0, 1, "nulis"],
+    [1, 1, "vienu"],
+    [2, 1, "dviem"],
+    [3, 1, "trimis"],
+    [4, 1, "=%%spellout-cardinal-stem-few=iais"],
+    [10, 10, "dešimt"],
+    [11, 10, "=%%spellout-cardinal-stem-few=a"],
+    [20, 10, "<%spellout-cardinal-feminine-accusative<dešimt[ >>]"],
+    [100, 100, "šimtas[ >>]"],
+    [200, 100, "<%spellout-cardinal-masculine< šimtai[ >>]"],
+    [1000, 1000, "tūkstantis[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-masculine< $(cardinal,one{tūkstantis}few{tūkstančiai}other{tūkstančių})$[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< $(cardinal,one{milijonas}few{milijonai}other{milijonų})$[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine< $(cardinal,one{milijardas}few{milijardai}other{milijardų})$[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{trilijonas}few{trilijonai}other{trilijonų})$[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{kvadrilijonas}few{kvadrilijonai}other{kvadrilijonų})$[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "[<< ir ]>%%fractions-feminine-instrumental>"
+  },
+  "%spellout-cardinal-feminine-instrumental": {
+   "int": [
+    [0, 1, "nulis"],
+    [1, 1, "viena"],
+    [2, 1, "dviem"],
+    [3, 1, "trimis"],
+    [4, 1, "=%%spellout-cardinal-stem-few=iomis"],
+    [10, 10, "dešimt"],
+    [11, 10, "=%%spellout-cardinal-stem-few=a"],
+    [20, 10, "<%spellout-cardinal-feminine-accusative<dešimt[ >>]"],
+    [100, 100, "šimtas[ >>]"],
+    [200, 100, "<%spellout-cardinal-masculine< šimtai[ >>]"],
+    [1000, 1000, "tūkstantis[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-masculine< $(cardinal,one{tūkstantis}few{tūkstančiai}other{tūkstančių})$[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< $(cardinal,one{milijonas}few{milijonai}other{milijonų})$[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine< $(cardinal,one{milijardas}few{milijardai}other{milijardų})$[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{trilijonas}few{trilijonai}other{trilijonų})$[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{kvadrilijonas}few{kvadrilijonai}other{kvadrilijonų})$[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "[<< ir ]>%%fractions-feminine-instrumental>"
+  },
+  "%%fractions-feminine-instrumental": {
+   "int": [
+    [10, 10, "<%spellout-cardinal-feminine-instrumental< $(cardinal,one{dešimtosiomis}other{dešimtosiomis})$"],
+    [100, 100, "<%spellout-cardinal-feminine-instrumental< $(cardinal,one{šimtosiomis}other{šimtosiomis})$"],
+    [1000, 1000, "<%spellout-cardinal-feminine-instrumental< $(cardinal,one{tūkstantosiomis}other{tūkstantosiomis})$"],
+    [10000, 10000, "<%spellout-cardinal-feminine-instrumental< $(cardinal,one{dešimttūkstantosiomis}other{dešimttūkstantosiomis})$"],
+    [100000, 100000, "<%spellout-cardinal-feminine-instrumental< $(cardinal,one{šimtatūkstantosiomis}other{šimtatūkstantosiomis})$"],
+    [1000000, 1000000, "<%spellout-cardinal-feminine-instrumental< $(cardinal,one{milijonosiomis}other{milijonosiomis})$"],
+    [10000000, 10000000, "<%spellout-cardinal-feminine-instrumental< $(cardinal,one{dešimtmilijonosiomis}other{dešimtmilijonosiomis})$"],
+    [100000000, 100000000, "<%spellout-cardinal-feminine-instrumental< $(cardinal,one{šimtamilijonosiomis}other{šimtamilijonosiomis})$"],
+    [1000000000, 1000000000, "<0<"]
+   ]
+  },
+  "%spellout-cardinal-masculine-locative": {
+   "int": [
+    [0, 1, "nulis"],
+    [1, 1, "viename"],
+    [2, 1, "dviejuose"],
+    [3, 1, "trijuose"],
+    [4, 1, "=%%spellout-cardinal-stem-few=iuose"],
+    [10, 10, "dešimt"],
+    [11, 10, "=%%spellout-cardinal-stem-few=oje"],
+    [20, 10, "<%spellout-cardinal-feminine-accusative<dešimt[ >>]"],
+    [100, 100, "šimtas[ >>]"],
+    [200, 100, "<%spellout-cardinal-masculine< šimtai[ >>]"],
+    [1000, 1000, "tūkstantis[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-masculine< $(cardinal,one{tūkstantis}few{tūkstančiai}other{tūkstančių})$[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< $(cardinal,one{milijonas}few{milijonai}other{milijonų})$[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine< $(cardinal,one{milijardas}few{milijardai}other{milijardų})$[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{trilijonas}few{trilijonai}other{trilijonų})$[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{kvadrilijonas}few{kvadrilijonai}other{kvadrilijonų})$[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "[<< ir ]>%%fractions-feminine-locative>"
+  },
+  "%spellout-cardinal-feminine-locative": {
+   "int": [
+    [0, 1, "nulis"],
+    [1, 1, "vienoje"],
+    [2, 1, "dviejose"],
+    [3, 1, "trijose"],
+    [4, 1, "=%%spellout-cardinal-stem-few=iose"],
+    [10, 10, "dešimt"],
+    [11, 10, "=%%spellout-cardinal-stem-few=oje"],
+    [20, 10, "<%spellout-cardinal-feminine-accusative<dešimt[ >>]"],
+    [100, 100, "šimtas[ >>]"],
+    [200, 100, "<%spellout-cardinal-masculine< šimtai[ >>]"],
+    [1000, 1000, "tūkstantis[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-masculine< $(cardinal,one{tūkstantis}few{tūkstančiai}other{tūkstančių})$[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< $(cardinal,one{milijonas}few{milijonai}other{milijonų})$[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine< $(cardinal,one{milijardas}few{milijardai}other{milijardų})$[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{trilijonas}few{trilijonai}other{trilijonų})$[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{kvadrilijonas}few{kvadrilijonai}other{kvadrilijonų})$[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "[<< ir ]>%%fractions-feminine-locative>"
+  },
+  "%%fractions-feminine-locative": {
+   "int": [
+    [10, 10, "<%spellout-cardinal-feminine-locative< $(cardinal,one{dešimtosiose}other{dešimtosiose})$"],
+    [100, 100, "<%spellout-cardinal-feminine-locative< $(cardinal,one{šimtosiose}other{šimtosiose})$"],
+    [1000, 1000, "<%spellout-cardinal-feminine-locative< $(cardinal,one{tūkstantosiose}other{tūkstantosiose})$"],
+    [10000, 10000, "<%spellout-cardinal-feminine-locative< $(cardinal,one{dešimttūkstantosiose}other{dešimttūkstantosiose})$"],
+    [100000, 100000, "<%spellout-cardinal-feminine-locative< $(cardinal,one{šimtatūkstantosiose}other{šimtatūkstantosiose})$"],
+    [1000000, 1000000, "<%spellout-cardinal-feminine-locative< $(cardinal,one{milijonosiose}other{milijonosiose})$"],
+    [10000000, 10000000, "<%spellout-cardinal-feminine-locative< $(cardinal,one{dešimtmilijonosiose}other{dešimtmilijonosiose})$"],
+    [100000000, 100000000, "<%spellout-cardinal-feminine-locative< $(cardinal,one{šimtamilijonosiose}other{šimtamilijonosiose})$"],
+    [1000000000, 1000000000, "<0<"]
+   ]
+  },
+  "%%spellout-ordinal-base": {
+   "int": [
+    [0, 1, "nulin"],
+    [1, 1, "pirm"],
+    [2, 1, "antr"],
+    [3, 1, "treči"],
+    [4, 1, "ketvirt"],
+    [5, 1, "penkt"],
+    [6, 1, "šešt"],
+    [7, 1, "septint"],
+    [8, 1, "aštunt"],
+    [9, 1, "devint"],
+    [10, 10, "dešimt"],
+    [11, 10, "vienuolikt"],
+    [12, 10, "dvylikt"],
+    [13, 10, "trylikt"],
+    [14, 10, "keturiolikt"],
+    [15, 10, "penkiolikt"],
+    [16, 10, "šešiolikt"],
+    [17, 10, "septyniolikt"],
+    [18, 10, "aštuoniolikt"],
+    [19, 10, "devyniolikt"],
+    [20, 10, "<%spellout-cardinal-feminine-accusative<dešimt[ >>]"],
+    [100, 100, "šimt[as >>]"],
+    [200, 100, "<%spellout-cardinal-masculine< šimt[ai >>]"],
+    [1000, 1000, "tūkstant[is >>]"],
+    [2000, 1000, "<%spellout-cardinal-masculine< tūkstant[ai >>]"]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-base-i": {
+   "int": [
+    [0, 1, "nulinis"],
+    [1, 1, "pirm"],
+    [2, 1, "antr"],
+    [3, 1, "tret"],
+    [4, 1, "=%%spellout-ordinal-base="],
+    [20, 10, "<%spellout-cardinal-feminine-accusative<dešimt[ >>]"],
+    [100, 100, "šimt[as >>]"],
+    [200, 100, "<%spellout-cardinal-masculine< šimt[ai >>]"],
+    [1000, 1000, "tūkstant[is >>]"],
+    [2000, 1000, "<%spellout-cardinal-masculine< tūkstant[ai >>]"]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%spellout-ordinal-masculine": {
+   "int": [
+    [0, 1, "=%%spellout-ordinal-base=as"],
+    [100, 100, "šimt[as >>]"],
+    [200, 100, "<%spellout-cardinal-masculine< šimt[ai >>]"],
+    [1000, 1000, "tūkstant[is >>]"],
+    [2000, 1000, "<%spellout-cardinal-masculine< tūkstant[ai >>]"],
+    [10000, 10000, "=#,##0="]
+   ]
+  },
+  "%spellout-ordinal-feminine": {
+   "int": [
+    [0, 1, "=%%spellout-ordinal-base=a"],
+    [100, 100, "šimt[as >>|a]"],
+    [200, 100, "<%spellout-cardinal-masculine<šimt[ai >>|a]"],
+    [1000, 1000, "tūkstant[is >>|a]"],
+    [2000, 1000, "<%spellout-cardinal-masculine<tūkstant[ai >>|a]"],
+    [10000, 10000, "=#,##0="]
+   ]
+  },
+  "%spellout-ordinal-neuter": {
+   "int": [
+    [0, 1, "=%spellout-ordinal-feminine="]
+   ]
+  },
+  "%spellout-ordinal-masculine-plural": {
+   "int": [
+    [0, 1, "=%%spellout-ordinal-base-i=i"],
+    [100, 100, "šimt[as >>|i]"],
+    [200, 100, "<%spellout-cardinal-masculine<šimt[ai >>|i]"],
+    [1000, 1000, "tūkstant[is >>|i]"],
+    [2000, 1000, "<%spellout-cardinal-masculine<tūkstant[ai >>|i]"],
+    [10000, 10000, "=#,##0="]
+   ]
+  },
+  "%spellout-ordinal-feminine-plural": {
+   "int": [
+    [0, 1, "=%%spellout-ordinal-base=os"],
+    [10000, 10000, "=#,##0="]
+   ]
+  },
+  "%spellout-ordinal-masculine-genitive": {
+   "int": [
+    [0, 1, "=%%spellout-ordinal-base=o"],
+    [10000, 10000, "=#,##0="]
+   ]
+  },
+  "%spellout-ordinal-feminine-genitive": {
+   "int": [
+    [0, 1, "=%%spellout-ordinal-base=os"],
+    [10000, 10000, "=#,##0="]
+   ]
+  },
+  "%spellout-ordinal-masculine-plural-genitive": {
+   "int": [
+    [0, 1, "=%%spellout-ordinal-base=ų"],
+    [10000, 10000, "=#,##0="]
+   ]
+  },
+  "%spellout-ordinal-feminine-plural-genitive": {
+   "int": [
+    [0, 1, "=%spellout-ordinal-masculine-plural-genitive="]
+   ]
+  },
+  "%spellout-ordinal-masculine-dative": {
+   "int": [
+    [0, 1, "=%%spellout-ordinal-base=am"],
+    [10000, 10000, "=#,##0="]
+   ]
+  },
+  "%spellout-ordinal-feminine-dative": {
+   "int": [
+    [0, 1, "=%%spellout-ordinal-base=ai"],
+    [100, 100, "šimt[as >>|ai]"],
+    [200, 100, "<%spellout-cardinal-masculine<šimt[ai >>|ai]"],
+    [1000, 1000, "tūkstant[is >>|ai]"],
+    [2000, 1000, "<%spellout-cardinal-masculine<tūkstant[ai >>|ai]"],
+    [10000, 10000, "=#,##0="]
+   ]
+  },
+  "%spellout-ordinal-masculine-plural-dative": {
+   "int": [
+    [0, 1, "=%%spellout-ordinal-base-i=iems"],
+    [10000, 10000, "=#,##0="]
+   ]
+  },
+  "%spellout-ordinal-feminine-plural-dative": {
+   "int": [
+    [0, 1, "=%%spellout-ordinal-base=oms"],
+    [10000, 10000, "=#,##0="]
+   ]
+  },
+  "%spellout-ordinal-masculine-accusative": {
+   "int": [
+    [0, 1, "=%%spellout-ordinal-base=ą"],
+    [10000, 10000, "=#,##0="]
+   ]
+  },
+  "%spellout-ordinal-feminine-accusative": {
+   "int": [
+    [0, 1, "=%spellout-ordinal-masculine-accusative="]
+   ]
+  },
+  "%spellout-ordinal-masculine-plural-accusative": {
+   "int": [
+    [0, 1, "=%%spellout-ordinal-base=us"],
+    [10000, 10000, "=#,##0="]
+   ]
+  },
+  "%spellout-ordinal-feminine-plural-accusative": {
+   "int": [
+    [0, 1, "=%spellout-ordinal-masculine="]
+   ]
+  },
+  "%spellout-ordinal-masculine-instrumental": {
+   "int": [
+    [0, 1, "=%%spellout-ordinal-base=u"],
+    [10000, 10000, "=#,##0="]
+   ]
+  },
+  "%spellout-ordinal-feminine-instrumental": {
+   "int": [
+    [0, 1, "=%spellout-ordinal-feminine="]
+   ]
+  },
+  "%spellout-ordinal-masculine-plural-instrumental": {
+   "int": [
+    [0, 1, "=%%spellout-ordinal-base=ais"],
+    [10000, 10000, "=#,##0="]
+   ]
+  },
+  "%spellout-ordinal-feminine-plural-instrumental": {
+   "int": [
+    [0, 1, "=%%spellout-ordinal-base=omis"],
+    [10000, 10000, "=#,##0="]
+   ]
+  },
+  "%spellout-ordinal-masculine-locative": {
+   "int": [
+    [0, 1, "=%%spellout-ordinal-base=ame"],
+    [10000, 10000, "=#,##0="]
+   ]
+  },
+  "%spellout-ordinal-feminine-locative": {
+   "int": [
+    [0, 1, "=%%spellout-ordinal-base=oje"],
+    [10000, 10000, "=#,##0="]
+   ]
+  },
+  "%spellout-ordinal-masculine-plural-locative": {
+   "int": [
+    [0, 1, "=%%spellout-ordinal-base=uose"],
+    [10000, 10000, "=#,##0="]
+   ]
+  },
+  "%spellout-ordinal-feminine-plural-locative": {
+   "int": [
+    [0, 1, "=%%spellout-ordinal-base=ose"],
+    [10000, 10000, "=#,##0="]
+   ]
+  }
+ },
+ "plurals": {
+  "one": "n % 10 = 1 and n % 100 != 11..19",
+  "few": "n % 10 = 2..9 and n % 100 != 11..19",
+  "many": "f != 0"
+ },
+ "units": {
+  "acceleration-g-force": {
+   "gender": "masculine",
+   "short": [
+    "G"
+   ],
+   "forms": {
+    "one|": "laisvojo kritimo pagreitis",
+    "one|accusative": "laisvojo kritimo pagreitį",
+    "one|dative": "laisvojo kritimo pagreičiui",
+    "one|genitive": "laisvojo kritimo pagreičio",
+    "one|instrumental": "laisvojo kritimo pagreičiu",
+    "one|locative": "laisvojo kritimo pagreityje",
+    "few|": "laisvojo kritimo pagreičiai",
+    "few|accusative": "laisvojo kritimo pagreičius",
+    "few|dative": "laisvojo kritimo pagreičiams",
+    "few|genitive": "laisvojo kritimo pagreičių",
+    "few|instrumental": "laisvojo kritimo pagreičiais",
+    "few|locative": "laisvojo kritimo pagreičiuose",
+    "many|": "laisvojo kritimo pagreičio",
+    "many|accusative": "laisvojo kritimo pagreičio",
+    "many|dative": "laisvojo kritimo pagreičio",
+    "many|genitive": "laisvojo kritimo pagreičio",
+    "many|instrumental": "laisvojo kritimo pagreičio",
+    "many|locative": "laisvojo kritimo pagreičio",
+    "other|": "laisvojo kritimo pagreičių",
+    "other|accusative": "laisvojo kritimo pagreičių",
+    "other|dative": "laisvojo kritimo pagreičių",
+    "other|genitive": "laisvojo kritimo pagreičių",
+    "other|instrumental": "laisvojo kritimo pagreičių",
+    "other|locative": "laisvojo kritimo pagreičių"
+   }
+  },
+  "acceleration-meter-per-square-second": {
+   "gender": "masculine",
+   "short": [
+    "m/s²"
+   ],
+   "forms": {
+    "one|": "metras per kvadratinę sekundę",
+    "one|accusative": "metrą per kvadratinę sekundę",
+    "one|dative": "metrui per kvadratinę sekundę",
+    "one|genitive": "metro per kvadratinę sekundę",
+    "one|instrumental": "metru per kvadratinę sekundę",
+    "one|locative": "metre per kvadratinę sekundę",
+    "few|accusative": "metrus per kvadratinę sekundę",
+    "few|dative": "metrams per kvadratinę sekundę",
+    "few|genitive": "metrų per kvadratinę sekundę",
+    "few|instrumental": "metrais per kvadratinę sekundę",
+    "few|locative": "metruose per kvadratinę sekundę",
+    "many|accusative": "metro per kvadratinę sekundę",
+    "many|dative": "metro per kvadratinę sekundę",
+    "many|genitive": "metro per kvadratinę sekundę",
+    "many|instrumental": "metro per kvadratinę sekundę",
+    "many|locative": "metro per kvadratinę sekundę",
+    "other|": "metrų per kvadratinę sekundę",
+    "other|accusative": "metrų per kvadratinę sekundę",
+    "other|dative": "metrų per kvadratinę sekundę",
+    "other|genitive": "metrų per kvadratinę sekundę",
+    "other|instrumental": "metrų per kvadratinę sekundę",
+    "other|locative": "metrų per kvadratinę sekundę"
+   }
+  },
+  "angle-arc-minute": {
+   "gender": "feminine",
+   "short": [
+    "′"
+   ],
+   "forms": {
+    "one|": "kampo minutė",
+    "one|accusative": "kampo minutę",
+    "one|dative": "kampo minutei",
+    "one|genitive": "kampo minutės",
+    "one|instrumental": "kampo minute",
+    "one|locative": "kampo minutėje",
+    "few|": "kampo minutės",
+    "few|accusative": "kampo minutes",
+    "few|dative": "kampo minutėms",
+    "few|genitive": "kampo minučių",
+    "few|instrumental": "kampo minutėmis",
+    "few|locative": "kampo minutėse",
+    "many|": "kampo minutės",
+    "many|accusative": "kampo minutės",
+    "many|dative": "kampo minutės",
+    "many|genitive": "kampo minutės",
+    "many|instrumental": "kampo minutės",
+    "many|locative": "kampo minutės",
+    "other|": "kampo minučių",
+    "other|accusative": "kampo minučių",
+    "other|dative": "kampo minučių",
+    "other|genitive": "kampo minučių",
+    "other|instrumental": "kampo minučių",
+    "other|locative": "kampo minučių"
+   }
+  },
+  "angle-arc-second": {
+   "gender": "feminine",
+   "short": [
+    "″"
+   ],
+   "forms": {
+    "one|": "kampo sekundė",
+    "one|accusative": "kampo sekundę",
+    "one|dative": "kampo sekundei",
+    "one|genitive": "kampo sekundės",
+    "one|instrumental": "kampo sekunde",
+    "one|locative": "kampo sekundėje",
+    "few|": "kampo sekundės",
+    "few|accusative": "kampo sekundes",
+    "few|dative": "kampo sekundėms",
+    "few|genitive": "kampo sekundžių",
+    "few|instrumental": "kampo sekundėmis",
+    "few|locative": "kampo sekundėse",
+    "many|": "kampo sekundės",
+    "many|accusative": "kampo sekundės",
+    "many|dative": "kampo sekundės",
+    "many|genitive": "kampo sekundės",
+    "many|instrumental": "kampo sekundės",
+    "many|locative": "kampo sekundės",
+    "other|": "kampo sekundžių",
+    "other|accusative": "kampo sekundžių",
+    "other|dative": "kampo sekundžių",
+    "other|genitive": "kampo sekundžių",
+    "other|instrumental": "kampo sekundžių",
+    "other|locative": "kampo sekundžių"
+   }
+  },
+  "angle-degree": {
+   "gender": "masculine",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "one|": "laipsnis",
+    "one|accusative": "laipsnį",
+    "one|dative": "laipsniui",
+    "one|genitive": "laipsnio",
+    "one|instrumental": "laipsniu",
+    "one|locative": "laipsnyje",
+    "few|": "laipsniai",
+    "few|accusative": "laipsnius",
+    "few|dative": "laipsniams",
+    "few|genitive": "laipsnių",
+    "few|instrumental": "laipsniais",
+    "few|locative": "laipsniuose",
+    "many|": "laipsnio",
+    "many|accusative": "laipsnio",
+    "many|dative": "laipsnio",
+    "many|genitive": "laipsnio",
+    "many|instrumental": "laipsnio",
+    "many|locative": "laipsnio",
+    "other|": "laipsnių",
+    "other|accusative": "laipsnių",
+    "other|dative": "laipsnių",
+    "other|genitive": "laipsnių",
+    "other|instrumental": "laipsnių",
+    "other|locative": "laipsnių"
+   }
+  },
+  "angle-radian": {
+   "gender": "masculine",
+   "short": [
+    "rad"
+   ],
+   "forms": {
+    "one|": "radianas",
+    "one|accusative": "radianą",
+    "one|dative": "radianui",
+    "one|genitive": "radiano",
+    "one|instrumental": "radianu",
+    "one|locative": "radiane",
+    "few|": "radianai",
+    "few|accusative": "radianus",
+    "few|dative": "radianams",
+    "few|genitive": "radianų",
+    "few|instrumental": "radianais",
+    "few|locative": "radianuose",
+    "many|": "radiano",
+    "many|accusative": "radiano",
+    "many|dative": "radiano",
+    "many|genitive": "radiano",
+    "many|instrumental": "radiano",
+    "many|locative": "radiano",
+    "other|": "radianų",
+    "other|accusative": "radianų",
+    "other|dative": "radianų",
+    "other|genitive": "radianų",
+    "other|instrumental": "radianų",
+    "other|locative": "radianų"
+   }
+  },
+  "angle-revolution": {
+   "gender": "masculine",
+   "short": [
+    "rev",
+    "apsisuk."
+   ],
+   "forms": {
+    "one|": "pilnas apsisukimas",
+    "one|accusative": "pilną apsisukimą",
+    "one|dative": "pilnam apsisukimui",
+    "one|genitive": "pilno apsisukimo",
+    "one|instrumental": "pilnu apsisukimu",
+    "one|locative": "pilname apsisukime",
+    "few|": "pilni apsisukimai",
+    "few|accusative": "pilnus apsisukimus",
+    "few|dative": "pilniems apsisukimams",
+    "few|genitive": "pilnų apsisukimų",
+    "few|instrumental": "pilnais apsisukimais",
+    "few|locative": "pilnuose apsisukimuose",
+    "many|": "pilno apsisukimo",
+    "many|accusative": "pilno apsisukimo",
+    "many|dative": "pilno apsisukimo",
+    "many|genitive": "pilno apsisukimo",
+    "many|instrumental": "pilno apsisukimo",
+    "many|locative": "pilno apsisukimo",
+    "other|": "pilnų apsisukimų",
+    "other|accusative": "pilnų apsisukimų",
+    "other|dative": "pilnų apsisukimų",
+    "other|genitive": "pilnų apsisukimų",
+    "other|instrumental": "pilnų apsisukimų",
+    "other|locative": "pilnų apsisukimų"
+   }
+  },
+  "angle-steradian": {
+   "gender": "",
+   "short": [
+    "sr"
+   ],
+   "forms": {
+    "one|": "steradianas",
+    "few|": "steradianai",
+    "many|": "steradiano",
+    "other|": "steradianų"
+   }
+  },
+  "area-acre": {
+   "gender": "",
+   "short": [
+    "ac",
+    "akr."
+   ],
+   "forms": {
+    "one|": "akras",
+    "few|": "akrai",
+    "many|": "akro",
+    "other|": "akrų"
+   }
+  },
+  "area-dunam": {
+   "gender": "",
+   "short": [
+    "dunamas",
+    "dunamai",
+    "dunamo",
+    "dunamų"
+   ],
+   "forms": {
+    "one|": "dunamas",
+    "few|": "dunamai",
+    "many|": "dunamo",
+    "other|": "dunamų"
+   }
+  },
+  "area-hectare": {
+   "gender": "masculine",
+   "short": [
+    "ha"
+   ],
+   "forms": {
+    "one|": "hektaras",
+    "one|accusative": "hektarą",
+    "one|dative": "hektarui",
+    "one|genitive": "hektaro",
+    "one|instrumental": "hektaru",
+    "one|locative": "hektare",
+    "few|": "hektarai",
+    "few|accusative": "hektarus",
+    "few|dative": "hektarams",
+    "few|genitive": "hektarų",
+    "few|instrumental": "hektarais",
+    "few|locative": "hektaruose",
+    "many|": "hektaro",
+    "many|accusative": "hektaro",
+    "many|dative": "hektaro",
+    "many|genitive": "hektaro",
+    "many|instrumental": "hektaro",
+    "many|locative": "hektaro",
+    "other|": "hektarų",
+    "other|accusative": "hektarų",
+    "other|dative": "hektarų",
+    "other|genitive": "hektarų",
+    "other|instrumental": "hektarų",
+    "other|locative": "hektarų"
+   }
+  },
+  "area-square-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "cm²"
+   ],
+   "forms": {
+    "one|": "kvadratinis centimetras",
+    "one|accusative": "kvadratinį centimetrą",
+    "one|dative": "kvadratiniam centimetrui",
+    "one|genitive": "kvadratinio centimetro",
+    "one|instrumental": "kvadratiniam centimetrui",
+    "one|locative": "kvadratiniame centimetre",
+    "few|": "kvadratiniai centimetrai",
+    "few|accusative": "kvadratinius centimetrus",
+    "few|dative": "kvadratiniams centimetrams",
+    "few|genitive": "kvadratinių centimetrų",
+    "few|instrumental": "kvadratiniais centimetrais",
+    "few|locative": "kvadratiniuose centimetruose",
+    "many|": "kvadratinio centimetro",
+    "many|accusative": "kvadratinio centimetro",
+    "many|dative": "kvadratinio centimetro",
+    "many|genitive": "kvadratinio centimetro",
+    "many|instrumental": "kvadratinio centimetro",
+    "many|locative": "kvadratinio centimetro",
+    "other|": "kvadratinių centimetrų",
+    "other|accusative": "kvadratinių centimetrų",
+    "other|dative": "kvadratinių centimetrų",
+    "other|genitive": "kvadratinių centimetrų",
+    "other|instrumental": "kvadratinių centimetrų",
+    "other|locative": "kvadratinių centimetrų"
+   }
+  },
+  "area-square-foot": {
+   "gender": "",
+   "short": [
+    "kv. pėda",
+    "kv. pėdos",
+    "kv. pėdų"
+   ],
+   "forms": {
+    "one|": "kvadratinė pėda",
+    "few|": "kvadratinės pėdos",
+    "many|": "kvadratinės pėdos",
+    "other|": "kvadratinių pėdų"
+   }
+  },
+  "area-square-inch": {
+   "gender": "",
+   "short": [
+    "in²"
+   ],
+   "forms": {
+    "one|": "kvadratinis colis",
+    "few|": "kvadratiniai coliai",
+    "many|": "kvadratinio colio",
+    "other|": "kvadratinių colių"
+   }
+  },
+  "area-square-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "km²",
+    "kv. km"
+   ],
+   "forms": {
+    "one|": "kvadratinis kilometras",
+    "one|accusative": "kvadratinį kilometrą",
+    "one|dative": "kvadratiniam kilometrui",
+    "one|genitive": "kvadratinio kilometro",
+    "one|instrumental": "kvadratiniu kilometru",
+    "one|locative": "kvadratinį kilometrą",
+    "few|": "kvadratiniai kilometrai",
+    "few|accusative": "kvadratinius kilometrus",
+    "few|dative": "kvadratiniams kilometrams",
+    "few|genitive": "kvadratinių kilometrų",
+    "few|instrumental": "kvadratiniais kilometrais",
+    "few|locative": "kvadratiniuose kilometruose",
+    "many|": "kvadratinio kilometro",
+    "many|accusative": "kvadratinio kilometro",
+    "many|dative": "kvadratinio kilometro",
+    "many|genitive": "kvadratinio kilometro",
+    "many|instrumental": "kvadratinio kilometro",
+    "many|locative": "kvadratinio kilometro",
+    "other|": "kvadratinių kilometrų",
+    "other|accusative": "kvadratinių kilometrų",
+    "other|dative": "kvadratinių kilometrų",
+    "other|genitive": "kvadratinių kilometrų",
+    "other|instrumental": "kvadratinių kilometrų",
+    "other|locative": "kvadratinių kilometrų"
+   }
+  },
+  "area-square-meter": {
+   "gender": "masculine",
+   "short": [
+    "m²",
+    "kv. m"
+   ],
+   "forms": {
+    "one|": "kvadratinis metras",
+    "one|accusative": "kvadratinį metrą",
+    "one|dative": "kvadratiniam metrui",
+    "one|genitive": "kvadratinio metro",
+    "one|instrumental": "kvadratiniu metru",
+    "one|locative": "kvadratiniame metre",
+    "few|": "kvadratiniai metrai",
+    "few|accusative": "kvadratinius metrus",
+    "few|dative": "kvadratiniams metrams",
+    "few|genitive": "kvadratinių metrų",
+    "few|instrumental": "kvadratiniais metrais",
+    "few|locative": "kvadratiniuose metruose",
+    "many|": "kvadratinio metro",
+    "many|accusative": "kvadratinio metro",
+    "many|dative": "kvadratinio metro",
+    "many|genitive": "kvadratinio metro",
+    "many|instrumental": "kvadratinio metro",
+    "many|locative": "kvadratinio metro",
+    "other|": "kvadratinių metrų",
+    "other|accusative": "kvadratinių metrų",
+    "other|dative": "kvadratinių metrų",
+    "other|genitive": "kvadratinių metrų",
+    "other|instrumental": "kvadratinių metrų",
+    "other|locative": "kvadratinių metrų"
+   }
+  },
+  "area-square-mile": {
+   "gender": "",
+   "short": [
+    "mi²",
+    "kv. my"
+   ],
+   "forms": {
+    "one|": "kvadratinė mylia",
+    "few|": "kvadratinės mylios",
+    "many|": "kvadratinės mylios",
+    "other|": "kvadratinių mylių"
+   }
+  },
+  "area-square-yard": {
+   "gender": "",
+   "short": [
+    "yd²"
+   ],
+   "forms": {
+    "one|": "kvadratinis jardas",
+    "few|": "kvadratiniai jardai",
+    "many|": "kvadratinio jardo"
+   }
+  },
+  "concentr-item": {
+   "gender": "masculine",
+   "short": [
+    "item",
+    "elem."
+   ],
+   "forms": {
+    "one|": "elementas",
+    "one|accusative": "elementą",
+    "one|dative": "elementui",
+    "one|genitive": "elemento",
+    "one|instrumental": "elementu",
+    "one|locative": "elemente",
+    "few|": "elementai",
+    "few|accusative": "elementus",
+    "few|dative": "elementams",
+    "few|genitive": "elementų",
+    "few|instrumental": "elementais",
+    "few|locative": "elementuose",
+    "many|": "elemento",
+    "many|accusative": "elemento",
+    "many|dative": "elemento",
+    "many|genitive": "elemento",
+    "many|instrumental": "elemento",
+    "many|locative": "elemento",
+    "other|": "elementų",
+    "other|accusative": "elementų",
+    "other|dative": "elementų",
+    "other|genitive": "elementų",
+    "other|instrumental": "elementų",
+    "other|locative": "elementų"
+   }
+  },
+  "concentr-karat": {
+   "gender": "masculine",
+   "short": [
+    "kt"
+   ],
+   "forms": {
+    "one|": "karatas",
+    "one|accusative": "karatą",
+    "one|dative": "karatui",
+    "one|genitive": "karato",
+    "one|instrumental": "karatu",
+    "one|locative": "karate",
+    "few|": "karatai",
+    "few|accusative": "karatus",
+    "few|dative": "karatams",
+    "few|genitive": "karatų",
+    "few|instrumental": "karatais",
+    "few|locative": "karatuose",
+    "many|": "karato",
+    "many|accusative": "karato",
+    "many|dative": "karato",
+    "many|genitive": "karato",
+    "many|instrumental": "karato",
+    "many|locative": "karato",
+    "other|": "karatų",
+    "other|accusative": "karatų",
+    "other|dative": "karatų",
+    "other|genitive": "karatų",
+    "other|instrumental": "karatų",
+    "other|locative": "karatų"
+   }
+  },
+  "concentr-milligram-ofglucose-per-deciliter": {
+   "gender": "masculine",
+   "short": [
+    "mg/dL",
+    "mg/dl"
+   ],
+   "forms": {
+    "one|": "miligramas decilitre",
+    "one|accusative": "miligramą decilitre",
+    "one|dative": "miligramui decilitre",
+    "one|genitive": "miligramo decilitre",
+    "one|instrumental": "miligramu decilitre",
+    "one|locative": "miligrame decilitre",
+    "few|": "miligramai decilitre",
+    "few|accusative": "miligramus decilitre",
+    "few|dative": "miligramams decilitre",
+    "few|genitive": "miligramų decilitre",
+    "few|instrumental": "miligramais decilitre",
+    "few|locative": "miligramuose decilitre",
+    "many|": "miligramo decilitre",
+    "many|accusative": "miligramo decilitre",
+    "many|dative": "miligramo decilitre",
+    "many|genitive": "miligramo decilitre",
+    "many|instrumental": "miligramo decilitre",
+    "many|locative": "miligramo decilitre",
+    "other|": "miligramų decilitre",
+    "other|accusative": "miligramų decilitre",
+    "other|dative": "miligramų decilitre",
+    "other|genitive": "miligramų decilitre",
+    "other|instrumental": "miligramų decilitre",
+    "other|locative": "miligramų decilitre"
+   }
+  },
+  "concentr-millimole-per-liter": {
+   "gender": "masculine",
+   "short": [
+    "mmol/L",
+    "mmol/l"
+   ],
+   "forms": {
+    "one|": "milimolis litre",
+    "one|accusative": "milimolį litre",
+    "one|dative": "milimoliui litre",
+    "one|genitive": "milimolio litre",
+    "one|instrumental": "milimoliu litre",
+    "one|locative": "milimolyje litre",
+    "few|": "milimoliai litre",
+    "few|accusative": "milimolius litre",
+    "few|dative": "milimoliams litre",
+    "few|genitive": "milimolio litre",
+    "few|instrumental": "milimoliais litre",
+    "few|locative": "milimoliuose litre",
+    "many|": "milimoliai litre",
+    "many|accusative": "milimolio litre",
+    "many|dative": "milimolio litre",
+    "many|genitive": "milimolio litre",
+    "many|instrumental": "milimolio litre",
+    "many|locative": "milimolio litre",
+    "other|": "milimolių litre",
+    "other|accusative": "milimolių litre",
+    "other|dative": "milimolių litre",
+    "other|genitive": "milimolių litre",
+    "other|instrumental": "milimolių litre",
+    "other|locative": "milimolių litre"
+   }
+  },
+  "concentr-mole": {
+   "gender": "masculine",
+   "short": [
+    "mol"
+   ],
+   "forms": {
+    "one|": "molis",
+    "one|accusative": "molį",
+    "one|dative": "moliui",
+    "one|genitive": "molio",
+    "one|instrumental": "moliu",
+    "one|locative": "molyje",
+    "few|": "moliai",
+    "few|accusative": "molius",
+    "few|dative": "moliams",
+    "few|genitive": "molių",
+    "few|instrumental": "moliais",
+    "few|locative": "moliuose",
+    "many|": "molio",
+    "many|accusative": "molio",
+    "many|dative": "molio",
+    "many|genitive": "molio",
+    "many|instrumental": "molio",
+    "many|locative": "molio",
+    "other|": "molių",
+    "other|accusative": "molių",
+    "other|dative": "molių",
+    "other|genitive": "molių",
+    "other|instrumental": "molių",
+    "other|locative": "molių"
+   }
+  },
+  "concentr-part": {
+   "gender": "",
+   "short": [
+    "dalelė",
+    "dalelės",
+    "dalelių"
+   ],
+   "forms": {
+    "one|": "dalelė",
+    "few|": "dalelės",
+    "many|": "dalelės",
+    "other|": "dalelių"
+   }
+  },
+  "concentr-part-per-1e6": {
+   "gender": "feminine",
+   "short": [
+    "ppm"
+   ],
+   "forms": {
+    "one|": "milijoninė dalis",
+    "one|accusative": "milijoninę dalį",
+    "one|dative": "milijoninei daliai",
+    "one|genitive": "milijoninės dalies",
+    "one|instrumental": "milijonine dalimi",
+    "one|locative": "milijoninėje dalyje",
+    "few|": "milijoninės dalys",
+    "few|accusative": "milijonines dalis",
+    "few|dative": "milijoninėms dalims",
+    "few|genitive": "milijoninių dalių",
+    "few|instrumental": "milijoninėmis dalimis",
+    "few|locative": "milijoninėse dalyse",
+    "many|": "milijoninės dalies",
+    "many|accusative": "milijoninės dalies",
+    "many|dative": "milijoninės dalies",
+    "many|genitive": "milijoninės dalies",
+    "many|instrumental": "milijoninės dalies",
+    "many|locative": "milijoninės dalies",
+    "other|": "milijoninių dalių",
+    "other|accusative": "milijoninių dalių",
+    "other|dative": "milijoninių dalių",
+    "other|genitive": "milijoninių dalių",
+    "other|instrumental": "milijoninių dalių",
+    "other|locative": "milijoninių dalių"
+   }
+  },
+  "concentr-part-per-1e9": {
+   "gender": "feminine",
+   "short": [
+    "ppb",
+    "dal./mlrd."
+   ],
+   "forms": {
+    "one|": "milijardinė dalis",
+    "one|accusative": "milijardinę dalį",
+    "one|dative": "milijardinei daliai",
+    "one|genitive": "milijardinės dalies",
+    "one|instrumental": "milijardine dalimi",
+    "one|locative": "milijardinėje dalyje",
+    "few|": "milijardinės dalys",
+    "few|accusative": "milijardines dalis",
+    "few|dative": "milijardinėms dalims",
+    "few|genitive": "milijardinių dalių",
+    "few|instrumental": "milijardinėmis dalimis",
+    "few|locative": "milijardinėse dalyse",
+    "many|": "milijardinės dalies",
+    "many|accusative": "milijardinės dalies",
+    "many|dative": "milijardinės dalies",
+    "many|genitive": "milijardinės dalies",
+    "many|instrumental": "milijardinės dalies",
+    "many|locative": "milijardinės dalies",
+    "other|": "milijardinių dalių",
+    "other|accusative": "milijardinių dalių",
+    "other|dative": "milijardinių dalių",
+    "other|genitive": "milijardinių dalių",
+    "other|instrumental": "milijardinių dalių",
+    "other|locative": "milijardinių dalių"
+   }
+  },
+  "concentr-percent": {
+   "gender": "masculine",
+   "short": [
+    "%"
+   ],
+   "forms": {
+    "one|": "procentas",
+    "one|accusative": "procentą",
+    "one|dative": "procentui",
+    "one|genitive": "procento",
+    "one|instrumental": "procentu",
+    "one|locative": "procente",
+    "few|": "procentai",
+    "few|accusative": "procentus",
+    "few|dative": "procentams",
+    "few|genitive": "procentų",
+    "few|instrumental": "procentais",
+    "few|locative": "procentuose",
+    "many|": "procento",
+    "many|accusative": "procento",
+    "many|dative": "procento",
+    "many|genitive": "procento",
+    "many|instrumental": "procento",
+    "many|locative": "procento",
+    "other|": "procentas",
+    "other|accusative": "procentų",
+    "other|dative": "procentų",
+    "other|genitive": "procentų",
+    "other|instrumental": "procentų",
+    "other|locative": "procentų"
+   }
+  },
+  "concentr-permille": {
+   "gender": "feminine",
+   "short": [
+    "‰"
+   ],
+   "forms": {
+    "one|": "promilė",
+    "one|accusative": "promilę",
+    "one|dative": "promilei",
+    "one|genitive": "promilės",
+    "one|instrumental": "promile",
+    "one|locative": "promilėje",
+    "few|": "promilės",
+    "few|accusative": "promiles",
+    "few|dative": "promilėms",
+    "few|genitive": "promilių",
+    "few|instrumental": "promilėmis",
+    "few|locative": "promilėse",
+    "many|": "promilės",
+    "many|accusative": "promilės",
+    "many|dative": "promilės",
+    "many|genitive": "promilės",
+    "many|instrumental": "promilės",
+    "many|locative": "promilės",
+    "other|": "promilių",
+    "other|accusative": "promilių",
+    "other|dative": "promilių",
+    "other|genitive": "promilių",
+    "other|instrumental": "promilių",
+    "other|locative": "promilių"
+   }
+  },
+  "consumption-liter-per-100-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "L/100km",
+    "l/100 km"
+   ],
+   "forms": {
+    "one|": "litras 100 kilometrų",
+    "one|accusative": "litrą 100 kilometrų",
+    "one|dative": "litrui 100 kilometrų",
+    "one|genitive": "litro 100 kilometrų",
+    "one|instrumental": "litru 100 kilometrų",
+    "one|locative": "litre 100 kilometrų",
+    "few|": "litrai 100 kilometrų",
+    "few|accusative": "litrus 100 kilometrų",
+    "few|dative": "litrams 100 kilometrų",
+    "few|genitive": "litrų 100 kilometrų",
+    "few|instrumental": "litrais 100 kilometrų",
+    "few|locative": "litruose 100 kilometrų",
+    "many|": "litro 100 kilometrų",
+    "many|accusative": "litro 100 kilometrų",
+    "many|dative": "litro 100 kilometrų",
+    "many|genitive": "litro 100 kilometrų",
+    "many|instrumental": "litro 100 kilometrų",
+    "many|locative": "litro 100 kilometrų",
+    "other|": "litrų 100 kilometrų",
+    "other|accusative": "litrų 100 kilometrų",
+    "other|dative": "litrų 100 kilometrų",
+    "other|genitive": "litrų 100 kilometrų",
+    "other|instrumental": "litrų 100 kilometrų",
+    "other|locative": "litrų 100 kilometrų"
+   }
+  },
+  "consumption-liter-per-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "L/km",
+    "l/km"
+   ],
+   "forms": {
+    "one|": "litras kilometrui",
+    "one|accusative": "litrą kilometrui",
+    "one|dative": "litrui kilometrui",
+    "one|genitive": "litro kilometrui",
+    "one|instrumental": "litru kilometrui",
+    "one|locative": "litre kilometrui",
+    "few|": "litrai kilometrui",
+    "few|accusative": "litrus kilometrui",
+    "few|dative": "litrams kilometrui",
+    "few|genitive": "litrų kilometrui",
+    "few|instrumental": "litrais kilometrui",
+    "few|locative": "litruose kilometrui",
+    "many|": "litro kilometrui",
+    "many|accusative": "litro kilometrui",
+    "many|dative": "litro kilometrui",
+    "many|genitive": "litro kilometrui",
+    "many|instrumental": "litro kilometrui",
+    "many|locative": "litro kilometrui",
+    "other|": "litrų kilometrui",
+    "other|accusative": "litrų kilometrui",
+    "other|dative": "litrų kilometrui",
+    "other|genitive": "litrų kilometrui",
+    "other|instrumental": "litrų kilometrui",
+    "other|locative": "litrų kilometrui"
+   }
+  },
+  "consumption-mile-per-gallon": {
+   "gender": "",
+   "short": [
+    "mpg US",
+    "my/gal"
+   ],
+   "forms": {
+    "one|": "mylia už galoną",
+    "few|": "mylios už galoną",
+    "many|": "mylios už galoną",
+    "other|": "mylių už galoną"
+   }
+  },
+  "consumption-mile-per-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "mpg Imp.",
+    "my/imp. g"
+   ],
+   "forms": {
+    "one|": "mylia už imperinį galoną",
+    "few|": "mylios už imperinį galoną",
+    "many|": "mylios už imperinį galoną",
+    "other|": "mylių už imperinį galoną"
+   }
+  },
+  "digital-bit": {
+   "gender": "masculine",
+   "short": [
+    "bit",
+    "b"
+   ],
+   "forms": {
+    "one|": "bitas",
+    "one|accusative": "bitą",
+    "one|dative": "bitui",
+    "one|genitive": "bito",
+    "one|instrumental": "bitu",
+    "one|locative": "bite",
+    "few|": "bitai",
+    "few|accusative": "bitus",
+    "few|dative": "bitams",
+    "few|genitive": "bitų",
+    "few|instrumental": "bitais",
+    "few|locative": "bituose",
+    "many|": "bito",
+    "many|accusative": "bito",
+    "many|dative": "bito",
+    "many|genitive": "bito",
+    "many|instrumental": "bito",
+    "many|locative": "bito",
+    "other|": "bitų",
+    "other|accusative": "bitų",
+    "other|dative": "bitų",
+    "other|genitive": "bitų",
+    "other|instrumental": "bitų",
+    "other|locative": "bitų"
+   }
+  },
+  "digital-byte": {
+   "gender": "masculine",
+   "short": [
+    "byte",
+    "B"
+   ],
+   "forms": {
+    "one|": "baitas",
+    "one|accusative": "baitą",
+    "one|dative": "baitui",
+    "one|genitive": "baito",
+    "one|instrumental": "baitu",
+    "one|locative": "baite",
+    "few|": "baitai",
+    "few|accusative": "baitus",
+    "few|dative": "baitams",
+    "few|genitive": "baitų",
+    "few|instrumental": "baitais",
+    "few|locative": "baituose",
+    "many|": "baito",
+    "many|accusative": "baito",
+    "many|dative": "baito",
+    "many|genitive": "baito",
+    "many|instrumental": "baito",
+    "many|locative": "baito",
+    "other|": "baitų",
+    "other|accusative": "baitų",
+    "other|dative": "baitų",
+    "other|genitive": "baitų",
+    "other|instrumental": "baitų",
+    "other|locative": "baitų"
+   }
+  },
+  "digital-gigabit": {
+   "gender": "masculine",
+   "short": [
+    "Gb"
+   ],
+   "forms": {
+    "one|": "gigabitas",
+    "one|accusative": "gigabitą",
+    "one|dative": "gigabitui",
+    "one|genitive": "gigabito",
+    "one|instrumental": "gigabitu",
+    "one|locative": "gigabite",
+    "few|": "gigabitai",
+    "few|accusative": "gigabitus",
+    "few|dative": "gigabitams",
+    "few|genitive": "gigabitų",
+    "few|instrumental": "gigabitais",
+    "few|locative": "gigabituose",
+    "many|": "gigabito",
+    "many|accusative": "gigabito",
+    "many|dative": "gigabito",
+    "many|genitive": "gigabito",
+    "many|instrumental": "gigabito",
+    "many|locative": "gigabito",
+    "other|": "gigabitų",
+    "other|accusative": "gigabitų",
+    "other|dative": "gigabitų",
+    "other|genitive": "gigabitų",
+    "other|instrumental": "gigabitų",
+    "other|locative": "gigabitų"
+   }
+  },
+  "digital-gigabyte": {
+   "gender": "masculine",
+   "short": [
+    "GB"
+   ],
+   "forms": {
+    "one|": "gigabaitas",
+    "one|accusative": "gigabaitą",
+    "one|dative": "gigabaitui",
+    "one|genitive": "gigabaito",
+    "one|instrumental": "gigabaitu",
+    "one|locative": "gigabaite",
+    "few|": "gigabaitai",
+    "few|accusative": "gigabaitus",
+    "few|dative": "gigabaitams",
+    "few|genitive": "gigabaitų",
+    "few|instrumental": "gigabaitais",
+    "few|locative": "gigabaituose",
+    "many|": "gigabaito",
+    "many|accusative": "gigabaito",
+    "many|dative": "gigabaito",
+    "many|genitive": "gigabaito",
+    "many|instrumental": "gigabaito",
+    "many|locative": "gigabaito",
+    "other|": "gigabaitų",
+    "other|accusative": "gigabaitų",
+    "other|dative": "gigabaitų",
+    "other|genitive": "gigabaitų",
+    "other|instrumental": "gigabaitų",
+    "other|locative": "gigabaitų"
+   }
+  },
+  "digital-kilobit": {
+   "gender": "masculine",
+   "short": [
+    "kb"
+   ],
+   "forms": {
+    "one|": "kilobitas",
+    "one|accusative": "kilobitą",
+    "one|dative": "kilobitui",
+    "one|genitive": "kilobito",
+    "one|instrumental": "kilobitu",
+    "one|locative": "kilobite",
+    "few|": "kilobitai",
+    "few|accusative": "kilobitus",
+    "few|dative": "kilobitams",
+    "few|genitive": "kilobitų",
+    "few|instrumental": "kilobitais",
+    "few|locative": "kilobituose",
+    "many|": "kilobito",
+    "many|accusative": "kilobito",
+    "many|dative": "kilobito",
+    "many|genitive": "kilobito",
+    "many|instrumental": "kilobito",
+    "many|locative": "kilobito",
+    "other|": "kilobitų",
+    "other|accusative": "kilobitų",
+    "other|dative": "kilobitų",
+    "other|genitive": "kilobitų",
+    "other|instrumental": "kilobitų",
+    "other|locative": "kilobitų"
+   }
+  },
+  "digital-kilobyte": {
+   "gender": "masculine",
+   "short": [
+    "kB"
+   ],
+   "forms": {
+    "one|": "kilobaitas",
+    "one|accusative": "kilobaitą",
+    "one|dative": "kilobaitui",
+    "one|genitive": "kilobaito",
+    "one|instrumental": "kilobaitu",
+    "one|locative": "kilobaite",
+    "few|": "kilobaitai",
+    "few|accusative": "kilobaitus",
+    "few|dative": "kilobaitams",
+    "few|genitive": "kilobaitų",
+    "few|instrumental": "kilobaitais",
+    "few|locative": "kilobaituose",
+    "many|": "kilobaito",
+    "many|accusative": "kilobaito",
+    "many|dative": "kilobaito",
+    "many|genitive": "kilobaito",
+    "many|instrumental": "kilobaito",
+    "many|locative": "kilobaito",
+    "other|": "kilobaitų",
+    "other|accusative": "kilobaitų",
+    "other|dative": "kilobaitų",
+    "other|genitive": "kilobaitų",
+    "other|instrumental": "kilobaitų",
+    "other|locative": "kilobaitų"
+   }
+  },
+  "digital-megabit": {
+   "gender": "masculine",
+   "short": [
+    "Mb"
+   ],
+   "forms": {
+    "one|": "megabitas",
+    "one|accusative": "megabitą",
+    "one|dative": "megabitui",
+    "one|genitive": "megabito",
+    "one|instrumental": "megabitu",
+    "one|locative": "megabite",
+    "few|": "megabitai",
+    "few|accusative": "megabitus",
+    "few|dative": "megabitams",
+    "few|genitive": "megabitų",
+    "few|instrumental": "megabitais",
+    "few|locative": "megabituose",
+    "many|": "megabito",
+    "many|accusative": "megabito",
+    "many|dative": "megabito",
+    "many|genitive": "megabito",
+    "many|instrumental": "megabito",
+    "many|locative": "megabito",
+    "other|": "megabitų",
+    "other|accusative": "megabitų",
+    "other|dative": "megabitų",
+    "other|genitive": "megabitų",
+    "other|instrumental": "megabitų",
+    "other|locative": "megabitų"
+   }
+  },
+  "digital-megabyte": {
+   "gender": "masculine",
+   "short": [
+    "MB"
+   ],
+   "forms": {
+    "one|": "megabaitas",
+    "one|accusative": "megabaitą",
+    "one|dative": "megabaitui",
+    "one|genitive": "megabaito",
+    "one|instrumental": "megabaitu",
+    "one|locative": "megabaite",
+    "few|": "megabaitai",
+    "few|accusative": "megabaitus",
+    "few|dative": "megabaitams",
+    "few|genitive": "megabaitų",
+    "few|instrumental": "megabaitais",
+    "few|locative": "megabaituose",
+    "many|": "megabaito",
+    "many|accusative": "megabaito",
+    "many|dative": "megabaito",
+    "many|genitive": "megabaito",
+    "many|instrumental": "megabaito",
+    "many|locative": "megabaito",
+    "other|": "megabaitų",
+    "other|accusative": "megabaitų",
+    "other|dative": "megabaitų",
+    "other|genitive": "megabaitų",
+    "other|instrumental": "megabaitų",
+    "other|locative": "megabaitų"
+   }
+  },
+  "digital-petabyte": {
+   "gender": "masculine",
+   "short": [
+    "PB"
+   ],
+   "forms": {
+    "one|": "pentabaitas",
+    "one|accusative": "pentabaitą",
+    "one|dative": "pentabaitui",
+    "one|genitive": "pentabaito",
+    "one|instrumental": "pentabaitu",
+    "one|locative": "pentabaite",
+    "few|accusative": "pentabaitus",
+    "few|dative": "pentabaitams",
+    "few|genitive": "pentabaitų",
+    "few|instrumental": "pentabaitais",
+    "few|locative": "pentabaituose",
+    "many|accusative": "pentabaito",
+    "many|dative": "pentabaito",
+    "many|genitive": "pentabaito",
+    "many|instrumental": "pentabaito",
+    "many|locative": "pentabaito",
+    "other|": "pentabaitų",
+    "other|accusative": "pentabaitų",
+    "other|dative": "pentabaitų",
+    "other|genitive": "pentabaitų",
+    "other|instrumental": "pentabaitų",
+    "other|locative": "pentabaitų"
+   }
+  },
+  "digital-terabit": {
+   "gender": "masculine",
+   "short": [
+    "Tb"
+   ],
+   "forms": {
+    "one|": "terabitas",
+    "one|accusative": "terabitą",
+    "one|dative": "terabitui",
+    "one|genitive": "terabito",
+    "one|instrumental": "terabitu",
+    "one|locative": "terabite",
+    "few|": "terabitai",
+    "few|accusative": "terabitus",
+    "few|dative": "terabitams",
+    "few|genitive": "terabitų",
+    "few|instrumental": "terabitais",
+    "few|locative": "terabituose",
+    "many|": "terabito",
+    "many|accusative": "terabito",
+    "many|dative": "terabito",
+    "many|genitive": "terabito",
+    "many|instrumental": "terabito",
+    "many|locative": "terabito",
+    "other|": "terabitų",
+    "other|accusative": "terabitų",
+    "other|dative": "terabitų",
+    "other|genitive": "terabitų",
+    "other|instrumental": "terabitų",
+    "other|locative": "terabitų"
+   }
+  },
+  "digital-terabyte": {
+   "gender": "masculine",
+   "short": [
+    "TB"
+   ],
+   "forms": {
+    "one|": "terabaitas",
+    "one|accusative": "terabaitą",
+    "one|dative": "terabaitui",
+    "one|genitive": "terabaito",
+    "one|instrumental": "terabaitu",
+    "one|locative": "terabaite",
+    "few|": "terabaitai",
+    "few|accusative": "terabaitus",
+    "few|dative": "terabaitams",
+    "few|genitive": "terabaitų",
+    "few|instrumental": "terabaitais",
+    "few|locative": "terabaituose",
+    "many|": "terabaito",
+    "many|accusative": "terabaito",
+    "many|dative": "terabaito",
+    "many|genitive": "terabaito",
+    "many|instrumental": "terabaito",
+    "many|locative": "terabaito",
+    "other|": "terabaitų",
+    "other|accusative": "terabaitų",
+    "other|dative": "terabaitų",
+    "other|genitive": "terabaitų",
+    "other|instrumental": "terabaitų",
+    "other|locative": "terabaitų"
+   }
+  },
+  "duration-century": {
+   "gender": "masculine",
+   "short": [
+    "c",
+    "a."
+   ],
+   "forms": {
+    "one|": "amžius",
+    "one|accusative": "amžių",
+    "one|dative": "amžiui",
+    "one|genitive": "amžių",
+    "one|instrumental": "amžiumi",
+    "one|locative": "amžiuje",
+    "few|": "amžiai",
+    "few|accusative": "amžius",
+    "few|dative": "amžiams",
+    "few|genitive": "amžių",
+    "few|instrumental": "amžiais",
+    "few|locative": "amžiuose",
+    "many|": "amžiaus",
+    "many|accusative": "amžiaus",
+    "many|dative": "amžiaus",
+    "many|genitive": "amžiaus",
+    "many|instrumental": "amžiaus",
+    "many|locative": "amžiaus",
+    "other|": "amžių",
+    "other|accusative": "amžių",
+    "other|dative": "amžių",
+    "other|genitive": "amžių",
+    "other|instrumental": "amžių",
+    "other|locative": "amžių"
+   }
+  },
+  "duration-day": {
+   "gender": "feminine",
+   "short": [
+    "d",
+    "d."
+   ],
+   "forms": {
+    "one|": "diena",
+    "one|accusative": "dieną",
+    "one|dative": "dienai",
+    "one|genitive": "dienos",
+    "one|instrumental": "diena",
+    "one|locative": "dienoje",
+    "few|": "dienos",
+    "few|accusative": "dienas",
+    "few|dative": "dienoms",
+    "few|genitive": "dienų",
+    "few|instrumental": "dienomis",
+    "few|locative": "dienose",
+    "many|": "dienos",
+    "many|accusative": "dienos",
+    "many|dative": "dienos",
+    "many|genitive": "dienos",
+    "many|instrumental": "dienos",
+    "many|locative": "dienos",
+    "other|": "dienų",
+    "other|accusative": "dienų",
+    "other|dative": "dienų",
+    "other|genitive": "dienų",
+    "other|instrumental": "dienų",
+    "other|locative": "dienų"
+   }
+  },
+  "duration-decade": {
+   "gender": "feminine",
+   "short": [
+    "dec",
+    "dek."
+   ],
+   "forms": {
+    "one|": "dekada",
+    "one|accusative": "dekadą",
+    "one|dative": "dekadai",
+    "one|genitive": "dekados",
+    "one|instrumental": "dekada",
+    "one|locative": "dekadoje",
+    "few|": "dekados",
+    "few|accusative": "dekadas",
+    "few|dative": "dekadoms",
+    "few|genitive": "dekadų",
+    "few|instrumental": "dekadomis",
+    "few|locative": "dekadose",
+    "many|": "dekados",
+    "many|accusative": "dekados",
+    "many|dative": "dekados",
+    "many|genitive": "dekados",
+    "many|instrumental": "dekados",
+    "many|locative": "dekados",
+    "other|": "dekadų",
+    "other|accusative": "dekadų",
+    "other|dative": "dekadų",
+    "other|genitive": "dekadų",
+    "other|instrumental": "dekadų",
+    "other|locative": "dekadų"
+   }
+  },
+  "duration-hour": {
+   "gender": "feminine",
+   "short": [
+    "h",
+    "val."
+   ],
+   "forms": {
+    "one|": "valanda",
+    "one|accusative": "valandą",
+    "one|dative": "valandai",
+    "one|genitive": "valandos",
+    "one|instrumental": "valanda",
+    "one|locative": "valandoje",
+    "few|": "valandos",
+    "few|accusative": "valandas",
+    "few|dative": "valandoms",
+    "few|genitive": "valandų",
+    "few|instrumental": "valandomis",
+    "few|locative": "valandose",
+    "many|": "valandos",
+    "many|accusative": "valandos",
+    "many|dative": "valandos",
+    "many|genitive": "valandos",
+    "many|instrumental": "valandos",
+    "many|locative": "valandos",
+    "other|": "valandų",
+    "other|accusative": "valandų",
+    "other|dative": "valandų",
+    "other|genitive": "valandų",
+    "other|instrumental": "valandų",
+    "other|locative": "valandų"
+   }
+  },
+  "duration-microsecond": {
+   "gender": "feminine",
+   "short": [
+    "μs"
+   ],
+   "forms": {
+    "one|": "mikrosekundė",
+    "one|accusative": "mikrosekundę",
+    "one|dative": "mikrosekundei",
+    "one|genitive": "mikrosekundės",
+    "one|instrumental": "mikrosekunde",
+    "one|locative": "mikrosekundėje",
+    "few|": "mikrosekundės",
+    "few|accusative": "mikrosekundes",
+    "few|dative": "mikrosekundėms",
+    "few|genitive": "mikrosekundžių",
+    "few|instrumental": "mikrosekundėmis",
+    "few|locative": "mikrosekundėse",
+    "many|": "mikrosekundės",
+    "many|accusative": "mikrosekundės",
+    "many|dative": "mikrosekundės",
+    "many|genitive": "mikrosekundės",
+    "many|instrumental": "mikrosekundės",
+    "many|locative": "mikrosekundės",
+    "other|": "mikrosekundžių",
+    "other|accusative": "mikrosekundžių",
+    "other|dative": "mikrosekundžių",
+    "other|genitive": "mikrosekundžių",
+    "other|instrumental": "mikrosekundžių",
+    "other|locative": "mikrosekundžių"
+   }
+  },
+  "duration-millisecond": {
+   "gender": "feminine",
+   "short": [
+    "ms"
+   ],
+   "forms": {
+    "one|": "milisekundė",
+    "one|accusative": "milisekundę",
+    "one|dative": "milisekundei",
+    "one|genitive": "milisekundės",
+    "one|instrumental": "milisekunde",
+    "one|locative": "milisekundėje",
+    "few|": "milisekundės",
+    "few|accusative": "milisekundes",
+    "few|dative": "milisekundėms",
+    "few|genitive": "milisekundžių",
+    "few|instrumental": "milisekundėmis",
+    "few|locative": "milisekundėse",
+    "many|": "milisekundės",
+    "many|accusative": "milisekundės",
+    "many|dative": "milisekundės",
+    "many|genitive": "milisekundės",
+    "many|instrumental": "milisekundės",
+    "many|locative": "milisekundės",
+    "other|": "milisekundžių",
+    "other|accusative": "milisekundžių",
+    "other|dative": "milisekundžių",
+    "other|genitive": "milisekundžių",
+    "other|instrumental": "milisekundžių",
+    "other|locative": "milisekundžių"
+   }
+  },
+  "duration-minute": {
+   "gender": "feminine",
+   "short": [
+    "min",
+    "min."
+   ],
+   "forms": {
+    "one|": "minutė",
+    "one|accusative": "minutę",
+    "one|dative": "minutei",
+    "one|genitive": "minutės",
+    "one|instrumental": "minute",
+    "one|locative": "minutėje",
+    "few|": "minutės",
+    "few|accusative": "minutes",
+    "few|dative": "minutėms",
+    "few|genitive": "minučių",
+    "few|instrumental": "minutėms",
+    "few|locative": "minutėse",
+    "many|": "minutės",
+    "many|accusative": "minutės",
+    "many|dative": "minutės",
+    "many|genitive": "minutės",
+    "many|instrumental": "minutės",
+    "many|locative": "minutės",
+    "other|": "minučių",
+    "other|accusative": "minučių",
+    "other|dative": "minučių",
+    "other|genitive": "minučių",
+    "other|instrumental": "minučių",
+    "other|locative": "minučių"
+   }
+  },
+  "duration-month": {
+   "gender": "masculine",
+   "short": [
+    "m",
+    "mėn."
+   ],
+   "forms": {
+    "one|": "mėnuo",
+    "one|accusative": "mėnesį",
+    "one|dative": "mėnesiui",
+    "one|genitive": "mėnesio",
+    "one|instrumental": "mėnesiu",
+    "one|locative": "mėnesyje",
+    "few|": "mėnesiai",
+    "few|accusative": "mėnesius",
+    "few|dative": "mėnesiams",
+    "few|genitive": "mėnesių",
+    "few|instrumental": "mėnesiais",
+    "few|locative": "mėnesiuose",
+    "many|": "mėnesio",
+    "many|accusative": "mėnesio",
+    "many|dative": "mėnesio",
+    "many|genitive": "mėnesio",
+    "many|instrumental": "mėnesio",
+    "many|locative": "mėnesio",
+    "other|": "mėnesių",
+    "other|accusative": "mėnesių",
+    "other|dative": "mėnesių",
+    "other|genitive": "mėnesių",
+    "other|instrumental": "mėnesių",
+    "other|locative": "mėnesių"
+   }
+  },
+  "duration-nanosecond": {
+   "gender": "feminine",
+   "short": [
+    "ns"
+   ],
+   "forms": {
+    "one|": "nanosekundė",
+    "one|accusative": "nanosekundę",
+    "one|dative": "nanosekundei",
+    "one|genitive": "nanosekundės",
+    "one|instrumental": "nanosekunde",
+    "one|locative": "nanosekundėje",
+    "few|": "nanosekundės",
+    "few|accusative": "nanosekundes",
+    "few|dative": "nanosekundėms",
+    "few|genitive": "nanosekundžių",
+    "few|instrumental": "nanosekundėmis",
+    "few|locative": "nanosekundėse",
+    "many|": "nanosekundės",
+    "many|accusative": "nanosekundės",
+    "many|dative": "nanosekundės",
+    "many|genitive": "nanosekundės",
+    "many|instrumental": "nanosekundės",
+    "many|locative": "nanosekundės",
+    "other|": "nanosekundžių",
+    "other|accusative": "nanosekundžių",
+    "other|dative": "nanosekundžių",
+    "other|genitive": "nanosekundžių",
+    "other|instrumental": "nanosekundžių",
+    "other|locative": "nanosekundžių"
+   }
+  },
+  "duration-night": {
+   "gender": "feminine",
+   "short": [
+    "night",
+    "nakt."
+   ],
+   "forms": {
+    "one|": "naktis",
+    "one|accusative": "naktį",
+    "one|dative": "nakčiai",
+    "one|genitive": "nakties",
+    "one|instrumental": "naktimi",
+    "one|locative": "naktyje",
+    "few|": "naktys",
+    "few|accusative": "naktis",
+    "few|dative": "naktims",
+    "few|genitive": "naktų",
+    "few|instrumental": "naktimis",
+    "few|locative": "naktyse",
+    "many|": "nakties",
+    "many|accusative": "nakties",
+    "many|dative": "nakties",
+    "many|genitive": "nakties",
+    "many|instrumental": "nakties",
+    "many|locative": "nakties",
+    "other|": "naktų",
+    "other|accusative": "naktų",
+    "other|dative": "naktų",
+    "other|genitive": "naktų",
+    "other|instrumental": "naktų",
+    "other|locative": "naktų"
+   }
+  },
+  "duration-quarter": {
+   "gender": "masculine",
+   "short": [
+    "q",
+    "ketv."
+   ],
+   "forms": {
+    "one|": "ketvirtis",
+    "one|accusative": "ketvirtį",
+    "one|dative": "ketvirčiui",
+    "one|genitive": "ketvirčio",
+    "one|instrumental": "ketvirčiu",
+    "one|locative": "ketvirtyje",
+    "few|": "ketvirčiai",
+    "few|accusative": "ketvirčius",
+    "few|dative": "ketvirčiams",
+    "few|genitive": "ketvirčių",
+    "few|instrumental": "ketvirčiais",
+    "few|locative": "ketvirčiuose",
+    "many|": "ketvirčio",
+    "many|accusative": "ketvirčio",
+    "many|dative": "ketvirčio",
+    "many|genitive": "ketvirčio",
+    "many|instrumental": "ketvirčio",
+    "many|locative": "ketvirčio",
+    "other|": "ketvirčių",
+    "other|accusative": "ketvirčių",
+    "other|dative": "ketvirčių",
+    "other|genitive": "ketvirčių",
+    "other|instrumental": "ketvirčių",
+    "other|locative": "ketvirčių"
+   }
+  },
+  "duration-second": {
+   "gender": "feminine",
+   "short": [
+    "s",
+    "sek."
+   ],
+   "forms": {
+    "one|": "sekundė",
+    "one|accusative": "sekundę",
+    "one|dative": "sekundei",
+    "one|genitive": "sekundės",
+    "one|instrumental": "sekunde",
+    "one|locative": "sekundėje",
+    "few|": "sekundės",
+    "few|accusative": "sekundes",
+    "few|dative": "sekundėms",
+    "few|genitive": "sekundžių",
+    "few|instrumental": "sekundėmis",
+    "few|locative": "sekundėse",
+    "many|": "sekundės",
+    "many|accusative": "sekundės",
+    "many|dative": "sekundės",
+    "many|genitive": "sekundės",
+    "many|instrumental": "sekundės",
+    "many|locative": "sekundės",
+    "other|": "sekundžių",
+    "other|accusative": "sekundžių",
+    "other|dative": "sekundžių",
+    "other|genitive": "sekundžių",
+    "other|instrumental": "sekundžių",
+    "other|locative": "sekundžių"
+   }
+  },
+  "duration-week": {
+   "gender": "feminine",
+   "short": [
+    "w",
+    "sav."
+   ],
+   "forms": {
+    "one|": "savaitė",
+    "one|accusative": "savaitę",
+    "one|dative": "savaitei",
+    "one|genitive": "savaitės",
+    "one|instrumental": "savaite",
+    "one|locative": "savaitėje",
+    "few|": "savaitės",
+    "few|accusative": "savaites",
+    "few|dative": "savaitėms",
+    "few|genitive": "savaičių",
+    "few|instrumental": "savaitėmis",
+    "few|locative": "savaitėse",
+    "many|": "savaitės",
+    "many|accusative": "savaitės",
+    "many|dative": "savaitės",
+    "many|genitive": "savaitės",
+    "many|instrumental": "savaitės",
+    "many|locative": "savaitės",
+    "other|": "savaičių",
+    "other|accusative": "savaičių",
+    "other|dative": "savaičių",
+    "other|genitive": "savaičių",
+    "other|instrumental": "savaičių",
+    "other|locative": "savaičių"
+   }
+  },
+  "duration-year": {
+   "gender": "masculine",
+   "short": [
+    "y",
+    "m."
+   ],
+   "forms": {
+    "one|": "metai",
+    "one|accusative": "metus",
+    "one|dative": "metams",
+    "one|genitive": "metų",
+    "one|instrumental": "metais",
+    "one|locative": "metuose",
+    "few|": "metai",
+    "few|accusative": "metus",
+    "few|dative": "metams",
+    "few|genitive": "metų",
+    "few|instrumental": "metais",
+    "few|locative": "metuose",
+    "many|": "metų",
+    "many|accusative": "metų",
+    "many|dative": "metų",
+    "many|genitive": "metų",
+    "many|instrumental": "metų",
+    "many|locative": "metų",
+    "other|": "metų",
+    "other|accusative": "metų",
+    "other|dative": "metų",
+    "other|genitive": "metų",
+    "other|instrumental": "metų",
+    "other|locative": "metų"
+   }
+  },
+  "electric-ampere": {
+   "gender": "masculine",
+   "short": [
+    "A"
+   ],
+   "forms": {
+    "one|": "amperas",
+    "one|accusative": "amperą",
+    "one|dative": "amperui",
+    "one|genitive": "amperą",
+    "one|instrumental": "amperu",
+    "one|locative": "ampere",
+    "few|": "amperai",
+    "few|accusative": "amperus",
+    "few|dative": "amperams",
+    "few|genitive": "amperų",
+    "few|instrumental": "amperais",
+    "few|locative": "amperuose",
+    "many|": "ampero",
+    "many|accusative": "ampero",
+    "many|dative": "ampero",
+    "many|genitive": "ampero",
+    "many|instrumental": "ampero",
+    "many|locative": "ampero",
+    "other|": "amperų",
+    "other|accusative": "amperų",
+    "other|dative": "amperų",
+    "other|genitive": "amperų",
+    "other|instrumental": "amperų",
+    "other|locative": "amperų"
+   }
+  },
+  "electric-coulomb": {
+   "gender": "",
+   "short": [
+    "C"
+   ],
+   "forms": {
+    "one|": "kulonas",
+    "few|": "kulonai",
+    "many|": "kulono",
+    "other|": "kulonų"
+   }
+  },
+  "electric-farad": {
+   "gender": "",
+   "short": [
+    "F"
+   ],
+   "forms": {
+    "one|": "faradas",
+    "few|": "faradai",
+    "many|": "farado",
+    "other|": "faradų"
+   }
+  },
+  "electric-henry": {
+   "gender": "",
+   "short": [
+    "H"
+   ],
+   "forms": {
+    "one|": "henris",
+    "few|": "henriai",
+    "many|": "henrio",
+    "other|": "henrių"
+   }
+  },
+  "electric-milliampere": {
+   "gender": "masculine",
+   "short": [
+    "mA"
+   ],
+   "forms": {
+    "one|": "miliamperas",
+    "one|accusative": "miliamperą",
+    "one|dative": "miliamperui",
+    "one|genitive": "miliampero",
+    "one|instrumental": "miliamperu",
+    "one|locative": "miliampere",
+    "few|": "miliamperai",
+    "few|accusative": "miliamperus",
+    "few|dative": "miliamperams",
+    "few|genitive": "miliamperų",
+    "few|instrumental": "miliamperais",
+    "few|locative": "miliamperuose",
+    "many|": "miliampero",
+    "many|accusative": "miliampero",
+    "many|dative": "miliampero",
+    "many|genitive": "miliampero",
+    "many|instrumental": "miliampero",
+    "many|locative": "miliampero",
+    "other|": "miliamperų",
+    "other|accusative": "miliamperų",
+    "other|dative": "miliamperų",
+    "other|genitive": "miliamperų",
+    "other|instrumental": "miliamperų",
+    "other|locative": "miliamperų"
+   }
+  },
+  "electric-ohm": {
+   "gender": "masculine",
+   "short": [
+    "Ω"
+   ],
+   "forms": {
+    "one|": "omas",
+    "one|accusative": "omą",
+    "one|dative": "omui",
+    "one|genitive": "omo",
+    "one|instrumental": "omu",
+    "one|locative": "ome",
+    "few|": "omai",
+    "few|accusative": "omus",
+    "few|dative": "omams",
+    "few|genitive": "omų",
+    "few|instrumental": "omais",
+    "few|locative": "omuose",
+    "many|": "omo",
+    "many|accusative": "omo",
+    "many|dative": "omo",
+    "many|genitive": "omo",
+    "many|instrumental": "omo",
+    "many|locative": "omo",
+    "other|": "omų",
+    "other|accusative": "omų",
+    "other|dative": "omų",
+    "other|genitive": "omų",
+    "other|instrumental": "omų",
+    "other|locative": "omų"
+   }
+  },
+  "electric-siemens": {
+   "gender": "",
+   "short": [
+    "S"
+   ],
+   "forms": {
+    "one|": "simensas",
+    "few|": "simensai",
+    "many|": "simenso",
+    "other|": "simensų"
+   }
+  },
+  "electric-volt": {
+   "gender": "masculine",
+   "short": [
+    "V"
+   ],
+   "forms": {
+    "one|": "voltas",
+    "one|accusative": "voltą",
+    "one|dative": "voltui",
+    "one|genitive": "volto",
+    "one|instrumental": "voltu",
+    "one|locative": "volte",
+    "few|": "voltai",
+    "few|accusative": "voltus",
+    "few|dative": "voltams",
+    "few|genitive": "voltų",
+    "few|instrumental": "voltais",
+    "few|locative": "voltuose",
+    "many|": "volto",
+    "many|accusative": "volto",
+    "many|dative": "volto",
+    "many|genitive": "volto",
+    "many|instrumental": "volto",
+    "many|locative": "volto",
+    "other|": "voltų",
+    "other|accusative": "voltų",
+    "other|dative": "voltų",
+    "other|genitive": "voltų",
+    "other|instrumental": "voltų",
+    "other|locative": "voltų"
+   }
+  },
+  "energy-becquerel": {
+   "gender": "",
+   "short": [
+    "Bq"
+   ],
+   "forms": {
+    "one|": "< NBTSP>bekerelis",
+    "few|": "bekereliai",
+    "many|": "bekerelio",
+    "other|": "bekerelių"
+   }
+  },
+  "energy-calorie": {
+   "gender": "feminine",
+   "short": [
+    "cal"
+   ],
+   "forms": {
+    "one|": "kalorija",
+    "one|accusative": "kaloriją",
+    "one|dative": "kalorijai",
+    "one|genitive": "kalorijos",
+    "one|instrumental": "kalorija",
+    "one|locative": "kalorijoje",
+    "few|": "kalorijos",
+    "few|accusative": "kalorijas",
+    "few|dative": "kalorijoms",
+    "few|genitive": "kalorijų",
+    "few|instrumental": "kalorijomis",
+    "few|locative": "kalorijose",
+    "many|": "kalorijos",
+    "many|accusative": "kalorijos",
+    "many|dative": "kalorijos",
+    "many|genitive": "kalorijos",
+    "many|instrumental": "kalorijos",
+    "many|locative": "kalorijos",
+    "other|": "kalorijų",
+    "other|accusative": "kalorijų",
+    "other|dative": "kalorijų",
+    "other|genitive": "kalorijų",
+    "other|instrumental": "kalorijų",
+    "other|locative": "kalorijų"
+   }
+  },
+  "energy-calorie-it": {
+   "gender": "",
+   "short": [
+    "cal-IT"
+   ],
+   "forms": {
+    "one|": "kalorija",
+    "few|": "kalorijos",
+    "many|": "kalorijos",
+    "other|": "kalorijų"
+   }
+  },
+  "energy-electronvolt": {
+   "gender": "",
+   "short": [
+    "eV"
+   ],
+   "forms": {
+    "one|": "elektronvoltas",
+    "few|": "elektronvoltai",
+    "many|": "elektronvolto",
+    "other|": "elektronvoltų"
+   }
+  },
+  "energy-foodcalorie": {
+   "gender": "",
+   "short": [
+    "cal"
+   ],
+   "forms": {
+    "one|": "kalorija",
+    "few|": "kalorijos",
+    "many|": "kalorijos",
+    "other|": "kalorijų"
+   }
+  },
+  "energy-gray": {
+   "gender": "",
+   "short": [
+    "Gy"
+   ],
+   "forms": {
+    "one|": "grėjus",
+    "few|": "grėjai",
+    "many|": "grėjaus",
+    "other|": "grėjų"
+   }
+  },
+  "energy-joule": {
+   "gender": "masculine",
+   "short": [
+    "J"
+   ],
+   "forms": {
+    "one|": "džaulis",
+    "one|accusative": "džaulį",
+    "one|dative": "džauliui",
+    "one|genitive": "džaulio",
+    "one|instrumental": "džauliu",
+    "one|locative": "džaulyje",
+    "few|": "džauliai",
+    "few|accusative": "džaulius",
+    "few|dative": "džauliams",
+    "few|genitive": "džaulių",
+    "few|instrumental": "džauliais",
+    "few|locative": "džauliuose",
+    "many|": "džaulio",
+    "many|accusative": "džaulio",
+    "many|dative": "džaulio",
+    "many|genitive": "džaulio",
+    "many|instrumental": "džaulio",
+    "many|locative": "džaulio",
+    "other|": "džaulių",
+    "other|accusative": "džaulių",
+    "other|dative": "džaulių",
+    "other|genitive": "džaulių",
+    "other|instrumental": "džaulių",
+    "other|locative": "džaulių"
+   }
+  },
+  "energy-kilocalorie": {
+   "gender": "feminine",
+   "short": [
+    "kcal"
+   ],
+   "forms": {
+    "one|": "kilokalorija",
+    "one|accusative": "kilokaloriją",
+    "one|dative": "kilokalorijai",
+    "one|genitive": "kilokalorijos",
+    "one|instrumental": "kilokalorija",
+    "one|locative": "kilokalorijoje",
+    "few|": "kilokalorijos",
+    "few|accusative": "kilokalorijas",
+    "few|dative": "kilokalorijoms",
+    "few|genitive": "kilokalorijų",
+    "few|instrumental": "kilokalorijomis",
+    "few|locative": "kilokalorijose",
+    "many|": "kilokalorijos",
+    "many|accusative": "kilokalorijos",
+    "many|dative": "kilokalorijos",
+    "many|genitive": "kilokalorijos",
+    "many|instrumental": "kilokalorijos",
+    "many|locative": "kilokalorijos",
+    "other|": "kilokalorijų",
+    "other|accusative": "kilokalorijų",
+    "other|dative": "kilokalorijų",
+    "other|genitive": "kilokalorijų",
+    "other|instrumental": "kilokalorijų",
+    "other|locative": "kilokalorijų"
+   }
+  },
+  "energy-kilojoule": {
+   "gender": "masculine",
+   "short": [
+    "kJ"
+   ],
+   "forms": {
+    "one|": "kilodžaulis",
+    "one|accusative": "kilodžaulį",
+    "one|dative": "kilodžauliui",
+    "one|genitive": "kilodžaulio",
+    "one|instrumental": "kilodžauliu",
+    "one|locative": "kilodžaulyje",
+    "few|": "kilodžauliai",
+    "few|accusative": "kilodžaulius",
+    "few|dative": "kilodžauliams",
+    "few|genitive": "kilodžaulių",
+    "few|instrumental": "kilodžauliais",
+    "few|locative": "kilodžauliuose",
+    "many|": "kilodžaulio",
+    "many|accusative": "kilodžaulio",
+    "many|dative": "kilodžaulio",
+    "many|genitive": "kilodžaulio",
+    "many|instrumental": "kilodžaulio",
+    "many|locative": "kilodžaulio",
+    "other|": "kilodžaulių",
+    "other|accusative": "kilodžaulių",
+    "other|dative": "kilodžaulių",
+    "other|genitive": "kilodžaulių",
+    "other|instrumental": "kilodžaulių",
+    "other|locative": "kilodžaulių"
+   }
+  },
+  "energy-kilowatt-hour": {
+   "gender": "feminine",
+   "short": [
+    "kWh"
+   ],
+   "forms": {
+    "one|": "kilovatvalandė",
+    "one|accusative": "kilovatvalandę",
+    "one|dative": "kilovatvalandei",
+    "one|genitive": "kilovatvalandės",
+    "one|instrumental": "kilovatvalande",
+    "one|locative": "kilovatvalandėje",
+    "few|": "kilovatvalandės",
+    "few|accusative": "kilovatvalandes",
+    "few|dative": "kilovatvalandėms",
+    "few|genitive": "kilovatvalandžių",
+    "few|instrumental": "kilovatvalandėmis",
+    "few|locative": "kilovatvalandėse",
+    "many|": "kilovatvalandės",
+    "many|accusative": "kilovatvalandės",
+    "many|dative": "kilovatvalandės",
+    "many|genitive": "kilovatvalandės",
+    "many|instrumental": "kilovatvalandės",
+    "many|locative": "kilovatvalandės",
+    "other|": "kilovatvalandžių",
+    "other|accusative": "kilovatvalandžių",
+    "other|dative": "kilovatvalandžių",
+    "other|genitive": "kilovatvalandžių",
+    "other|instrumental": "kilovatvalandžių",
+    "other|locative": "kilovatvalandžių"
+   }
+  },
+  "energy-sievert": {
+   "gender": "",
+   "short": [
+    "Sv"
+   ],
+   "forms": {
+    "one|": "sivertas",
+    "few|": "sivertai",
+    "many|": "siverto",
+    "other|": "sivertų"
+   }
+  },
+  "energy-therm-us": {
+   "gender": "",
+   "short": [
+    "JAV terma",
+    "JAV termos",
+    "JAV termų"
+   ],
+   "forms": {
+    "one|": "JAV terma",
+    "few|": "JAV termos",
+    "many|": "JAV termos",
+    "other|": "JAV termų"
+   }
+  },
+  "force-kilogram-force": {
+   "gender": "",
+   "short": [
+    "kgf"
+   ],
+   "forms": {
+    "one|": "kilogramo jėga",
+    "few|": "kilogramo jėgos",
+    "many|": "kilogramo jėgos",
+    "other|": "kilogramo jėgų"
+   }
+  },
+  "force-kilowatt-hour-per-100-kilometer": {
+   "gender": "feminine",
+   "short": [
+    "kWh/100km"
+   ],
+   "forms": {
+    "one|": "kilovatvalandė šimtui kilometrų",
+    "one|accusative": "kilovatvalandę šimtui kilometrų",
+    "one|dative": "kilovatvalandei šimtui kilometrų",
+    "one|genitive": "kilovatvalandės šimtui kilometrų",
+    "one|instrumental": "kilovatvalande šimtui kilometrų",
+    "one|locative": "kilovatvalandėje šimtui kilometrų",
+    "few|": "kilovatvalandės šimtui kilometrų",
+    "few|accusative": "kilovatvalandes šimtui kilometrų",
+    "few|dative": "kilovatvalandėms šimtui kilometrų",
+    "few|genitive": "kilovatvalandžių šimtui kilometrų",
+    "few|instrumental": "kilovatvalandėmis šimtui kilometrų",
+    "few|locative": "kilovatvalandėse šimtui kilometrų",
+    "many|": "kilovatvalandės šimtui kilometrų",
+    "many|accusative": "kilovatvalandės šimtui kilometrų",
+    "many|dative": "kilovatvalandės šimtui kilometrų",
+    "many|genitive": "kilovatvalandės šimtui kilometrų",
+    "many|instrumental": "kilovatvalandės šimtui kilometrų",
+    "many|locative": "kilovatvalandės šimtui kilometrų",
+    "other|": "kilovatvalandžių šimtui kilometrų",
+    "other|accusative": "kilovatvalandžių šimtui kilometrų",
+    "other|dative": "kilovatvalandžių šimtui kilometrų",
+    "other|genitive": "kilovatvalandžių šimtui kilometrų",
+    "other|instrumental": "kilovatvalandžių šimtui kilometrų",
+    "other|locative": "kilovatvalandžių šimtui kilometrų"
+   }
+  },
+  "force-newton": {
+   "gender": "masculine",
+   "short": [
+    "N"
+   ],
+   "forms": {
+    "one|": "niutonas",
+    "one|accusative": "niutoną",
+    "one|dative": "niutonui",
+    "one|genitive": "niutono",
+    "one|instrumental": "niutonu",
+    "one|locative": "niutone",
+    "few|": "niutonai",
+    "few|accusative": "niutonus",
+    "few|dative": "niutonams",
+    "few|genitive": "niutonų",
+    "few|instrumental": "niutonais",
+    "few|locative": "niutonuose",
+    "many|": "niutono",
+    "many|accusative": "niutono",
+    "many|dative": "niutono",
+    "many|genitive": "niutono",
+    "many|instrumental": "niutono",
+    "many|locative": "niutono",
+    "other|": "niutonų",
+    "other|accusative": "niutonų",
+    "other|dative": "niutonų",
+    "other|genitive": "niutonų",
+    "other|instrumental": "niutonų",
+    "other|locative": "niutonų"
+   }
+  },
+  "force-pound-force": {
+   "gender": "",
+   "short": [
+    "lbf"
+   ],
+   "forms": {
+    "one|": "jėgos svaras",
+    "few|": "jėgos svarai",
+    "many|": "jėgos svaro",
+    "other|": "jėgos svarų"
+   }
+  },
+  "frequency-gigahertz": {
+   "gender": "masculine",
+   "short": [
+    "GHz"
+   ],
+   "forms": {
+    "one|": "gigahercas",
+    "one|accusative": "gigahercą",
+    "one|dative": "gigahercui",
+    "one|genitive": "gigaherco",
+    "one|instrumental": "gigahercu",
+    "one|locative": "gigaherce",
+    "few|": "gigahercai",
+    "few|accusative": "gigahercus",
+    "few|dative": "gigahercams",
+    "few|genitive": "gigahercų",
+    "few|instrumental": "gigahercais",
+    "few|locative": "gigahercuose",
+    "many|": "gigaherco",
+    "many|accusative": "gigaherco",
+    "many|dative": "gigaherco",
+    "many|genitive": "gigaherco",
+    "many|instrumental": "gigaherco",
+    "many|locative": "gigaherco",
+    "other|": "gigahercų",
+    "other|accusative": "gigahercų",
+    "other|dative": "gigahercų",
+    "other|genitive": "gigahercų",
+    "other|instrumental": "gigahercų",
+    "other|locative": "gigahercų"
+   }
+  },
+  "frequency-hertz": {
+   "gender": "masculine",
+   "short": [
+    "Hz"
+   ],
+   "forms": {
+    "one|": "hercas",
+    "one|accusative": "hercą",
+    "one|dative": "hercui",
+    "one|genitive": "herco",
+    "one|instrumental": "hercu",
+    "one|locative": "herce",
+    "few|": "hercai",
+    "few|accusative": "hercus",
+    "few|dative": "hercams",
+    "few|genitive": "hercų",
+    "few|instrumental": "hercais",
+    "few|locative": "hercuose",
+    "many|": "herco",
+    "many|accusative": "herco",
+    "many|dative": "herco",
+    "many|genitive": "herco",
+    "many|instrumental": "herco",
+    "many|locative": "herco",
+    "other|": "hercų",
+    "other|accusative": "hercų",
+    "other|dative": "hercų",
+    "other|genitive": "hercų",
+    "other|instrumental": "hercų",
+    "other|locative": "hercų"
+   }
+  },
+  "frequency-kilohertz": {
+   "gender": "masculine",
+   "short": [
+    "kHz"
+   ],
+   "forms": {
+    "one|": "kilohercas",
+    "one|accusative": "kilohercą",
+    "one|dative": "kilohercui",
+    "one|genitive": "kiloherco",
+    "one|instrumental": "kilohercu",
+    "one|locative": "kiloherce",
+    "few|": "kilohercai",
+    "few|accusative": "kilohercus",
+    "few|dative": "kilohercams",
+    "few|genitive": "kilohercų",
+    "few|instrumental": "kilohercais",
+    "few|locative": "kilohercuose",
+    "many|": "kiloherco",
+    "many|accusative": "kiloherco",
+    "many|dative": "kiloherco",
+    "many|genitive": "kiloherco",
+    "many|instrumental": "kiloherco",
+    "many|locative": "kiloherco",
+    "other|": "kilohercų",
+    "other|accusative": "kilohercų",
+    "other|dative": "kilohercų",
+    "other|genitive": "kilohercų",
+    "other|instrumental": "kilohercų",
+    "other|locative": "kilohercų"
+   }
+  },
+  "frequency-megahertz": {
+   "gender": "masculine",
+   "short": [
+    "MHz"
+   ],
+   "forms": {
+    "one|": "megahercas",
+    "one|accusative": "megahercą",
+    "one|dative": "megahercui",
+    "one|genitive": "megaherco",
+    "one|instrumental": "megahercu",
+    "one|locative": "megaherce",
+    "few|": "megahercai",
+    "few|accusative": "megahercus",
+    "few|dative": "megahercams",
+    "few|genitive": "megahercų",
+    "few|instrumental": "megahercais",
+    "few|locative": "megahercuose",
+    "many|": "megaherco",
+    "many|accusative": "megaherco",
+    "many|dative": "megaherco",
+    "many|genitive": "megaherco",
+    "many|instrumental": "megaherco",
+    "many|locative": "megaherco",
+    "other|": "megahercų",
+    "other|accusative": "megahercų",
+    "other|dative": "megahercų",
+    "other|genitive": "megahercų",
+    "other|instrumental": "megahercų",
+    "other|locative": "megahercų"
+   }
+  },
+  "graphics-dot": {
+   "gender": "",
+   "short": [
+    "tšk."
+   ],
+   "forms": {
+    "one|": "taškas",
+    "few|": "taškai",
+    "many|": "taško",
+    "other|": "taškų"
+   }
+  },
+  "graphics-dot-per-centimeter": {
+   "gender": "",
+   "short": [
+    "tšk./cm"
+   ],
+   "forms": {
+    "one|": "taškas centimetre",
+    "few|": "taškai centimetre",
+    "many|": "taško centimetre",
+    "other|": "taškų centimetre"
+   }
+  },
+  "graphics-dot-per-inch": {
+   "gender": "",
+   "short": [
+    "tšk./in"
+   ],
+   "forms": {
+    "one|": "taškas colyje",
+    "few|": "taškai colyje",
+    "many|": "taško colyje",
+    "other|": "taškų colyje"
+   }
+  },
+  "graphics-em": {
+   "gender": "masculine",
+   "short": [
+    "em"
+   ],
+   "forms": {
+    "one|": "tipografinis emas",
+    "one|accusative": "tipografinį emą",
+    "one|dative": "tipografiniam emui",
+    "one|genitive": "tipografinio emo",
+    "one|instrumental": "tipografiniam emui",
+    "one|locative": "tipografiniame eme",
+    "few|": "tipografiniai emai",
+    "few|accusative": "tipografinius emus",
+    "few|dative": "tipografiniams emams",
+    "few|genitive": "tipografinių emų",
+    "few|instrumental": "tipografiniais emais",
+    "few|locative": "tipografiniuose emuose",
+    "many|": "tipografinio emo",
+    "many|accusative": "tipografinio emo",
+    "many|dative": "tipografinio emo",
+    "many|genitive": "tipografinio emo",
+    "many|instrumental": "tipografinio emo",
+    "many|locative": "tipografinio emo",
+    "other|": "tipografinių emų",
+    "other|accusative": "tipografinių emų",
+    "other|dative": "tipografinių emų",
+    "other|genitive": "tipografinių emų",
+    "other|instrumental": "tipografinių emų",
+    "other|locative": "tipografinių emų"
+   }
+  },
+  "graphics-megapixel": {
+   "gender": "masculine",
+   "short": [
+    "MP"
+   ],
+   "forms": {
+    "one|": "megapikselis",
+    "one|accusative": "megapikselį",
+    "one|dative": "megapikseliui",
+    "one|genitive": "megapikselio",
+    "one|instrumental": "megapikseliu",
+    "one|locative": "megapikselyje",
+    "few|": "megapikseliai",
+    "few|accusative": "megapikselius",
+    "few|dative": "megapikseliams",
+    "few|genitive": "megapikselių",
+    "few|instrumental": "megapikseliais",
+    "few|locative": "megapikseliuose",
+    "many|": "megapikselio",
+    "many|accusative": "megapikselio",
+    "many|dative": "megapikselio",
+    "many|genitive": "megapikselio",
+    "many|instrumental": "megapikselio",
+    "many|locative": "megapikselio",
+    "other|": "megapikselių",
+    "other|accusative": "megapikselių",
+    "other|dative": "megapikselių",
+    "other|genitive": "megapikselių",
+    "other|instrumental": "megapikselių",
+    "other|locative": "megapikselių"
+   }
+  },
+  "graphics-pixel": {
+   "gender": "masculine",
+   "short": [
+    "px",
+    "p"
+   ],
+   "forms": {
+    "one|": "pikselis",
+    "one|accusative": "pikselį",
+    "one|dative": "pikseliui",
+    "one|genitive": "pikselio",
+    "one|instrumental": "pikseliu",
+    "one|locative": "pikselyje",
+    "few|": "pikseliai",
+    "few|accusative": "pikselius",
+    "few|dative": "pikseliams",
+    "few|genitive": "pikselių",
+    "few|instrumental": "pikseliais",
+    "few|locative": "pikseliuose",
+    "many|": "pikselio",
+    "many|accusative": "pikselio",
+    "many|dative": "pikselio",
+    "many|genitive": "pikselio",
+    "many|instrumental": "pikselio",
+    "many|locative": "pikselio",
+    "other|": "pikselių",
+    "other|accusative": "pikselių",
+    "other|dative": "pikselių",
+    "other|genitive": "pikselių",
+    "other|instrumental": "pikselių",
+    "other|locative": "pikselių"
+   }
+  },
+  "graphics-pixel-per-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "ppcm",
+    "p/cm"
+   ],
+   "forms": {
+    "one|": "pikselis centimetre",
+    "one|accusative": "pikselį centimetre",
+    "one|dative": "pikseliui centimetre",
+    "one|genitive": "pikselio centimetre",
+    "one|instrumental": "pikseliu centimetre",
+    "one|locative": "pikselyje centimetre",
+    "few|": "pikseliai centimetre",
+    "few|accusative": "pikselius centimetre",
+    "few|dative": "pikseliams centimetre",
+    "few|genitive": "pikselių centimetre",
+    "few|instrumental": "pikseliais centimetre",
+    "few|locative": "pikseliuose centimetre",
+    "many|": "pikselio centimetre",
+    "many|accusative": "pikselio centimetre",
+    "many|dative": "pikselio centimetre",
+    "many|genitive": "pikselio centimetre",
+    "many|instrumental": "pikselio centimetre",
+    "many|locative": "pikselio centimetre",
+    "other|": "pikselių centimetre",
+    "other|accusative": "pikselių centimetre",
+    "other|dative": "pikselių centimetre",
+    "other|genitive": "pikselių centimetre",
+    "other|instrumental": "pikselių centimetre",
+    "other|locative": "pikselių centimetre"
+   }
+  },
+  "graphics-pixel-per-inch": {
+   "gender": "",
+   "short": [
+    "ppi"
+   ],
+   "forms": {
+    "one|": "pikselis colyje",
+    "few|": "pikseliai colyje",
+    "many|": "pikselio colyje",
+    "other|": "pikselių colyje"
+   }
+  },
+  "length-astronomical-unit": {
+   "gender": "",
+   "short": [
+    "au",
+    "AV"
+   ],
+   "forms": {
+    "one|": "astronominis vienetas",
+    "few|": "astronominiai vienetai",
+    "many|": "astronominio vieneto",
+    "other|": "astronominių vienetų"
+   }
+  },
+  "length-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "cm"
+   ],
+   "forms": {
+    "one|": "centimetras",
+    "one|accusative": "centimetrą",
+    "one|dative": "centimetrui",
+    "one|genitive": "centimetro",
+    "one|instrumental": "centimetru",
+    "one|locative": "centimetre",
+    "few|": "centimetrai",
+    "few|accusative": "centimetrus",
+    "few|dative": "centimetrams",
+    "few|genitive": "centimetrų",
+    "few|instrumental": "centimetrais",
+    "few|locative": "centimetruose",
+    "many|": "centimetro",
+    "many|accusative": "centimetro",
+    "many|dative": "centimetro",
+    "many|genitive": "centimetro",
+    "many|instrumental": "centimetro",
+    "many|locative": "centimetro",
+    "other|": "centimetrų",
+    "other|accusative": "centimetrų",
+    "other|dative": "centimetrų",
+    "other|genitive": "centimetrų",
+    "other|instrumental": "centimetrų",
+    "other|locative": "centimetrų"
+   }
+  },
+  "length-decimeter": {
+   "gender": "masculine",
+   "short": [
+    "dm"
+   ],
+   "forms": {
+    "one|": "decimetras",
+    "one|accusative": "decimetrą",
+    "one|dative": "decimetrui",
+    "one|genitive": "decimetro",
+    "one|instrumental": "decimetru",
+    "one|locative": "decimetre",
+    "few|": "decimetrai",
+    "few|accusative": "decimetrus",
+    "few|dative": "decimetrams",
+    "few|genitive": "decimetrų",
+    "few|instrumental": "decimetrais",
+    "few|locative": "decimetruose",
+    "many|": "decimetro",
+    "many|accusative": "decimetro",
+    "many|dative": "decimetro",
+    "many|genitive": "decimetro",
+    "many|instrumental": "decimetro",
+    "many|locative": "decimetro",
+    "other|": "decimetrų",
+    "other|accusative": "decimetrų",
+    "other|dative": "decimetrų",
+    "other|genitive": "decimetrų",
+    "other|instrumental": "decimetrų",
+    "other|locative": "decimetrų"
+   }
+  },
+  "length-earth-radius": {
+   "gender": "",
+   "short": [
+    "R⊕"
+   ],
+   "forms": {
+    "one|": "žemės spindulys",
+    "other|": "žemės spindulių"
+   }
+  },
+  "length-fathom": {
+   "gender": "",
+   "short": [
+    "fth"
+   ],
+   "forms": {
+    "one|": "fadomas",
+    "few|": "fadomai",
+    "many|": "fadomo"
+   }
+  },
+  "length-foot": {
+   "gender": "",
+   "short": [
+    "ft"
+   ],
+   "forms": {
+    "one|": "pėda",
+    "few|": "pėdos",
+    "many|": "pėdos",
+    "other|": "pėdų"
+   }
+  },
+  "length-furlong": {
+   "gender": "",
+   "short": [
+    "fur"
+   ],
+   "forms": {
+    "one|": "furlongas",
+    "few|": "furlongai",
+    "many|": "furlongo",
+    "other|": "furlongų"
+   }
+  },
+  "length-inch": {
+   "gender": "",
+   "short": [
+    "in"
+   ],
+   "forms": {
+    "one|": "colis",
+    "few|": "coliai",
+    "many|": "colio",
+    "other|": "colių"
+   }
+  },
+  "length-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "km"
+   ],
+   "forms": {
+    "one|": "kilometras",
+    "one|accusative": "kilometrą",
+    "one|dative": "kilometrui",
+    "one|genitive": "kilometro",
+    "one|instrumental": "kilometru",
+    "one|locative": "kilometre",
+    "few|": "kilometrai",
+    "few|accusative": "kilometrus",
+    "few|dative": "kilometrams",
+    "few|genitive": "kilometrų",
+    "few|instrumental": "kilometrais",
+    "few|locative": "kilometruose",
+    "many|": "kilometro",
+    "many|accusative": "kilometro",
+    "many|dative": "kilometro",
+    "many|genitive": "kilometro",
+    "many|instrumental": "kilometro",
+    "many|locative": "kilometro",
+    "other|": "kilometrų",
+    "other|accusative": "kilometrų",
+    "other|dative": "kilometrų",
+    "other|genitive": "kilometrų",
+    "other|instrumental": "kilometrų",
+    "other|locative": "kilometrų"
+   }
+  },
+  "length-light-year": {
+   "gender": "",
+   "short": [
+    "ly",
+    "šviesm."
+   ],
+   "forms": {
+    "one|": "šviesmetis",
+    "few|": "šviesmečiai",
+    "many|": "šviesmečio",
+    "other|": "šviesmečių"
+   }
+  },
+  "length-meter": {
+   "gender": "masculine",
+   "short": [
+    "m"
+   ],
+   "forms": {
+    "one|": "metras",
+    "one|accusative": "metrą",
+    "one|dative": "metrui",
+    "one|genitive": "metro",
+    "one|instrumental": "metru",
+    "one|locative": "metre",
+    "few|": "metrai",
+    "few|accusative": "metrus",
+    "few|dative": "metrams",
+    "few|genitive": "metrų",
+    "few|instrumental": "metrais",
+    "few|locative": "metruose",
+    "many|": "metro",
+    "many|accusative": "metro",
+    "many|dative": "metro",
+    "many|genitive": "metro",
+    "many|instrumental": "metro",
+    "many|locative": "metro",
+    "other|": "metrų",
+    "other|accusative": "metrų",
+    "other|dative": "metrų",
+    "other|genitive": "metrų",
+    "other|instrumental": "metrų",
+    "other|locative": "metrų"
+   }
+  },
+  "length-micrometer": {
+   "gender": "masculine",
+   "short": [
+    "μm"
+   ],
+   "forms": {
+    "one|": "mikrometras",
+    "one|accusative": "mikrometrą",
+    "one|dative": "mikrometrui",
+    "one|genitive": "mikrometro",
+    "one|instrumental": "mikrometru",
+    "one|locative": "mikrometre",
+    "few|": "mikrometrai",
+    "few|accusative": "mikrometrus",
+    "few|dative": "mikrometrams",
+    "few|genitive": "mikrometrų",
+    "few|instrumental": "mikrometrais",
+    "few|locative": "mikrometruose",
+    "many|": "mikrometro",
+    "many|accusative": "mikrometro",
+    "many|dative": "mikrometro",
+    "many|genitive": "mikrometro",
+    "many|instrumental": "mikrometro",
+    "many|locative": "mikrometro",
+    "other|": "mikrometrų",
+    "other|accusative": "mikrometrų",
+    "other|dative": "mikrometrų",
+    "other|genitive": "mikrometrų",
+    "other|instrumental": "mikrometrų",
+    "other|locative": "mikrometrų"
+   }
+  },
+  "length-mile": {
+   "gender": "",
+   "short": [
+    "mi"
+   ],
+   "forms": {
+    "one|": "mylia",
+    "few|": "mylios",
+    "many|": "mylios",
+    "other|": "mylių"
+   }
+  },
+  "length-mile-scandinavian": {
+   "gender": "feminine",
+   "short": [
+    "smi",
+    "IM"
+   ],
+   "forms": {
+    "one|": "ilgoji mylia",
+    "one|accusative": "ilgąją mylią",
+    "one|dative": "ilgajai myliai",
+    "one|genitive": "ilgosios mylios",
+    "one|instrumental": "ilgąja mylia",
+    "one|locative": "ilgojoje mylioje",
+    "few|": "ilgosios mylios",
+    "few|accusative": "ilgąsias mylias",
+    "few|dative": "ilgosioms mylioms",
+    "few|genitive": "ilgųjų mylių",
+    "few|instrumental": "ilgosiomis myliomis",
+    "few|locative": "ilgosiose myliose",
+    "many|": "ilgosios mylios",
+    "many|accusative": "ilgosios mylios",
+    "many|dative": "ilgosios mylios",
+    "many|genitive": "ilgosios mylios",
+    "many|instrumental": "ilgosios mylios",
+    "many|locative": "ilgosios mylios",
+    "other|": "ilgųjų mylių",
+    "other|accusative": "ilgųjų mylių",
+    "other|dative": "ilgųjų mylių",
+    "other|genitive": "ilgųjų mylių",
+    "other|instrumental": "ilgųjų mylių",
+    "other|locative": "ilgųjų mylių"
+   }
+  },
+  "length-millimeter": {
+   "gender": "masculine",
+   "short": [
+    "mm"
+   ],
+   "forms": {
+    "one|": "milimetras",
+    "one|accusative": "milimetrą",
+    "one|dative": "milimetrui",
+    "one|genitive": "milimetro",
+    "one|instrumental": "milimetru",
+    "one|locative": "milimetre",
+    "few|": "milimetrai",
+    "few|accusative": "milimetrus",
+    "few|dative": "milimetrams",
+    "few|genitive": "milimetrų",
+    "few|instrumental": "milimetrais",
+    "few|locative": "milimetruose",
+    "many|": "milimetro",
+    "many|accusative": "milimetro",
+    "many|dative": "milimetro",
+    "many|genitive": "milimetro",
+    "many|instrumental": "milimetro",
+    "many|locative": "milimetro",
+    "other|": "milimetrų",
+    "other|accusative": "milimetrų",
+    "other|dative": "milimetrų",
+    "other|genitive": "milimetrų",
+    "other|instrumental": "milimetrų",
+    "other|locative": "milimetrų"
+   }
+  },
+  "length-nanometer": {
+   "gender": "masculine",
+   "short": [
+    "nm"
+   ],
+   "forms": {
+    "one|": "nanometras",
+    "one|accusative": "nanometrą",
+    "one|dative": "nanometrui",
+    "one|genitive": "nanometro",
+    "one|instrumental": "nanometru",
+    "one|locative": "nanometre",
+    "few|": "nanometrai",
+    "few|accusative": "nanometrus",
+    "few|dative": "nanometrams",
+    "few|genitive": "nanometrų",
+    "few|instrumental": "nanometrais",
+    "few|locative": "nanometruose",
+    "many|": "nanometro",
+    "many|accusative": "nanometro",
+    "many|dative": "nanometro",
+    "many|genitive": "nanometro",
+    "many|instrumental": "nanometro",
+    "many|locative": "nanometro",
+    "other|": "nanometrų",
+    "other|accusative": "nanometrų",
+    "other|dative": "nanometrų",
+    "other|genitive": "nanometrų",
+    "other|instrumental": "nanometrų",
+    "other|locative": "nanometrų"
+   }
+  },
+  "length-nautical-mile": {
+   "gender": "",
+   "short": [
+    "nmi",
+    "M"
+   ],
+   "forms": {
+    "one|": "jūrmylė",
+    "few|": "jūrmylės",
+    "many|": "jūrmylės",
+    "other|": "jūrmylių"
+   }
+  },
+  "length-parsec": {
+   "gender": "",
+   "short": [
+    "pc"
+   ],
+   "forms": {
+    "one|": "parsekas",
+    "few|": "parsekai",
+    "many|": "parseko",
+    "other|": "parsekų"
+   }
+  },
+  "length-picometer": {
+   "gender": "masculine",
+   "short": [
+    "pm"
+   ],
+   "forms": {
+    "one|": "pikometras",
+    "one|accusative": "pikometrą",
+    "one|dative": "pikometrui",
+    "one|genitive": "pikometro",
+    "one|instrumental": "pikometru",
+    "one|locative": "pikometre",
+    "few|": "pikometrai",
+    "few|accusative": "pikometrus",
+    "few|dative": "pikometrams",
+    "few|genitive": "pikometrų",
+    "few|instrumental": "pikometrais",
+    "few|locative": "pikometruose",
+    "many|": "pikometro",
+    "many|accusative": "pikometro",
+    "many|dative": "pikometro",
+    "many|genitive": "pikometro",
+    "many|instrumental": "pikometro",
+    "many|locative": "pikometro",
+    "other|": "pikometrų",
+    "other|accusative": "pikometrų",
+    "other|dative": "pikometrų",
+    "other|genitive": "pikometrų",
+    "other|instrumental": "pikometrų",
+    "other|locative": "pikometrų"
+   }
+  },
+  "length-point": {
+   "gender": "masculine",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "one|": "punktas",
+    "one|accusative": "punktą",
+    "one|dative": "punktui",
+    "one|genitive": "punkto",
+    "one|instrumental": "punktu",
+    "one|locative": "punkte",
+    "few|": "punktai",
+    "few|accusative": "punktus",
+    "few|dative": "punktams",
+    "few|genitive": "punktų",
+    "few|instrumental": "punktais",
+    "few|locative": "punktuose",
+    "many|": "punkto",
+    "many|accusative": "punkto",
+    "many|dative": "punkto",
+    "many|genitive": "punkto",
+    "many|instrumental": "punkto",
+    "many|locative": "punkto",
+    "other|": "punktų",
+    "other|accusative": "punktų",
+    "other|dative": "punktų",
+    "other|genitive": "punktų",
+    "other|instrumental": "punktų",
+    "other|locative": "punktų"
+   }
+  },
+  "length-yard": {
+   "gender": "",
+   "short": [
+    "yd"
+   ],
+   "forms": {
+    "one|": "jardas",
+    "few|": "jardai",
+    "many|": "jardo",
+    "other|": "jardų"
+   }
+  },
+  "light-candela": {
+   "gender": "feminine",
+   "short": [
+    "cd"
+   ],
+   "forms": {
+    "one|": "kandela",
+    "one|accusative": "kandelą",
+    "one|dative": "kandelai",
+    "one|genitive": "kandelos",
+    "one|instrumental": "kandela",
+    "one|locative": "kandeloje",
+    "few|": "kandelos",
+    "few|accusative": "kandelas",
+    "few|dative": "kandeloms",
+    "few|genitive": "kandelų",
+    "few|instrumental": "kandelomis",
+    "few|locative": "kandelose",
+    "many|accusative": "kandelos",
+    "many|dative": "kandelos",
+    "many|genitive": "kandelos",
+    "many|instrumental": "kandelos",
+    "many|locative": "kandelos",
+    "other|": "kandelų",
+    "other|accusative": "kandelų",
+    "other|dative": "kandelų",
+    "other|genitive": "kandelų",
+    "other|instrumental": "kandelų",
+    "other|locative": "kandelų"
+   }
+  },
+  "light-lumen": {
+   "gender": "masculine",
+   "short": [
+    "lm"
+   ],
+   "forms": {
+    "one|": "liumenas",
+    "one|accusative": "liumeną",
+    "one|dative": "liumenui",
+    "one|genitive": "liumeno",
+    "one|instrumental": "liumenu",
+    "one|locative": "liumene",
+    "few|accusative": "liumenus",
+    "few|dative": "liumenams",
+    "few|genitive": "liumenų",
+    "few|instrumental": "liumenais",
+    "few|locative": "liumenuose",
+    "many|accusative": "liumeno",
+    "many|dative": "liumeno",
+    "many|genitive": "liumeno",
+    "many|instrumental": "liumeno",
+    "many|locative": "liumeno",
+    "other|": "liumenų",
+    "other|accusative": "liumenų",
+    "other|dative": "liumenų",
+    "other|genitive": "liumenų",
+    "other|instrumental": "liumenų",
+    "other|locative": "liumenų"
+   }
+  },
+  "light-lux": {
+   "gender": "masculine",
+   "short": [
+    "lx"
+   ],
+   "forms": {
+    "one|": "liuksas",
+    "one|accusative": "liuksą",
+    "one|dative": "liuksui",
+    "one|genitive": "liukso",
+    "one|instrumental": "liuksu",
+    "one|locative": "liukse",
+    "few|": "liuksai",
+    "few|accusative": "liuksus",
+    "few|dative": "liuksams",
+    "few|genitive": "liuksų",
+    "few|instrumental": "liuksais",
+    "few|locative": "liuksuose",
+    "many|": "liukso",
+    "many|accusative": "liukso",
+    "many|dative": "liukso",
+    "many|genitive": "liukso",
+    "many|instrumental": "liukso",
+    "many|locative": "liukso",
+    "other|": "liuksų",
+    "other|accusative": "liuksų",
+    "other|dative": "liuksų",
+    "other|genitive": "liuksų",
+    "other|instrumental": "liuksų",
+    "other|locative": "liuksų"
+   }
+  },
+  "magnetic-tesla": {
+   "gender": "",
+   "short": [
+    "T"
+   ],
+   "forms": {
+    "one|": "tesla",
+    "few|": "teslos",
+    "many|": "teslos",
+    "other|": "teslų"
+   }
+  },
+  "magnetic-weber": {
+   "gender": "",
+   "short": [
+    "Wb"
+   ],
+   "forms": {
+    "one|": "vėberis",
+    "few|": "vėberiai",
+    "many|": "vėberio",
+    "other|": "vėberių"
+   }
+  },
+  "mass-carat": {
+   "gender": "masculine",
+   "short": [
+    "CD",
+    "ct"
+   ],
+   "forms": {
+    "one|": "karatas",
+    "one|accusative": "karatą",
+    "one|dative": "karatui",
+    "one|genitive": "karato",
+    "one|instrumental": "karatu",
+    "one|locative": "karate",
+    "few|": "karatai",
+    "few|accusative": "karatus",
+    "few|dative": "karatams",
+    "few|genitive": "karatų",
+    "few|instrumental": "karatais",
+    "few|locative": "karatuose",
+    "many|": "karato",
+    "many|accusative": "karato",
+    "many|dative": "karato",
+    "many|genitive": "karato",
+    "many|instrumental": "karato",
+    "many|locative": "karato",
+    "other|": "karatų",
+    "other|accusative": "karatų",
+    "other|dative": "karatų",
+    "other|genitive": "karatų",
+    "other|instrumental": "karatų",
+    "other|locative": "karatų"
+   }
+  },
+  "mass-dalton": {
+   "gender": "",
+   "short": [
+    "Da"
+   ],
+   "forms": {
+    "one|": "daltonas",
+    "few|": "daltonai",
+    "many|": "daltono",
+    "other|": "daltonų"
+   }
+  },
+  "mass-grain": {
+   "gender": "",
+   "short": [
+    "grūdas",
+    "grūdai",
+    "grūdo",
+    "grūdų"
+   ],
+   "forms": {
+    "one|": "grūdas",
+    "few|": "grūdai",
+    "many|": "grūdo",
+    "other|": "grūdų"
+   }
+  },
+  "mass-gram": {
+   "gender": "masculine",
+   "short": [
+    "g"
+   ],
+   "forms": {
+    "one|": "gramas",
+    "one|accusative": "gramą",
+    "one|dative": "gramui",
+    "one|genitive": "gramo",
+    "one|instrumental": "gramu",
+    "one|locative": "grame",
+    "few|": "gramai",
+    "few|accusative": "gramus",
+    "few|dative": "gramams",
+    "few|genitive": "gramų",
+    "few|instrumental": "gramais",
+    "few|locative": "gramuose",
+    "many|": "gramo",
+    "many|accusative": "gramo",
+    "many|dative": "gramo",
+    "many|genitive": "gramo",
+    "many|instrumental": "gramo",
+    "many|locative": "gramo",
+    "other|": "gramų",
+    "other|accusative": "gramų",
+    "other|dative": "gramų",
+    "other|genitive": "gramų",
+    "other|instrumental": "gramų",
+    "other|locative": "gramų"
+   }
+  },
+  "mass-kilogram": {
+   "gender": "masculine",
+   "short": [
+    "kg"
+   ],
+   "forms": {
+    "one|": "kilogramas",
+    "one|accusative": "kilogramą",
+    "one|dative": "kilogramui",
+    "one|genitive": "kilogramo",
+    "one|instrumental": "kilogramu",
+    "one|locative": "kilograme",
+    "few|": "kilogramai",
+    "few|accusative": "kilogramus",
+    "few|dative": "kilogramams",
+    "few|genitive": "kilogramų",
+    "few|instrumental": "kilogramais",
+    "few|locative": "kilogramuose",
+    "many|": "kilogramo",
+    "many|accusative": "kilogramo",
+    "many|dative": "kilogramo",
+    "many|genitive": "kilogramo",
+    "many|instrumental": "kilogramo",
+    "many|locative": "kilogramo",
+    "other|": "kilogramų",
+    "other|accusative": "kilogramų",
+    "other|dative": "kilogramų",
+    "other|genitive": "kilogramų",
+    "other|instrumental": "kilogramų",
+    "other|locative": "kilogramų"
+   }
+  },
+  "mass-microgram": {
+   "gender": "masculine",
+   "short": [
+    "μg"
+   ],
+   "forms": {
+    "one|": "mikrogramas",
+    "one|accusative": "mikrogramą",
+    "one|dative": "mikrogramui",
+    "one|genitive": "mikrogramo",
+    "one|instrumental": "mikrogramu",
+    "one|locative": "mikrograme",
+    "few|": "mikrogramai",
+    "few|accusative": "mikrogramus",
+    "few|dative": "mikrogramams",
+    "few|genitive": "mikrogramų",
+    "few|instrumental": "mikrogramais",
+    "few|locative": "mikrogramuose",
+    "many|": "mikrogramo",
+    "many|accusative": "mikrogramo",
+    "many|dative": "mikrogramo",
+    "many|genitive": "mikrogramo",
+    "many|instrumental": "mikrogramo",
+    "many|locative": "mikrogramo",
+    "other|": "mikrogramų",
+    "other|accusative": "mikrogramų",
+    "other|dative": "mikrogramų",
+    "other|genitive": "mikrogramų",
+    "other|instrumental": "mikrogramų",
+    "other|locative": "mikrogramų"
+   }
+  },
+  "mass-milligram": {
+   "gender": "masculine",
+   "short": [
+    "mg"
+   ],
+   "forms": {
+    "one|": "miligramas",
+    "one|accusative": "miligramą",
+    "one|dative": "miligramui",
+    "one|genitive": "miligramo",
+    "one|instrumental": "miligramu",
+    "one|locative": "miligrame",
+    "few|": "miligramai",
+    "few|accusative": "miligramus",
+    "few|dative": "miligramams",
+    "few|genitive": "miligramų",
+    "few|instrumental": "miligramais",
+    "few|locative": "miligramuose",
+    "many|": "miligramo",
+    "many|accusative": "miligramo",
+    "many|dative": "miligramo",
+    "many|genitive": "miligramo",
+    "many|instrumental": "miligramo",
+    "many|locative": "miligramo",
+    "other|": "miligramų",
+    "other|accusative": "miligramų",
+    "other|dative": "miligramų",
+    "other|genitive": "miligramų",
+    "other|instrumental": "miligramų",
+    "other|locative": "miligramų"
+   }
+  },
+  "mass-ounce": {
+   "gender": "",
+   "short": [
+    "oz"
+   ],
+   "forms": {
+    "one|": "uncija",
+    "few|": "uncijos",
+    "many|": "uncijos",
+    "other|": "uncijų"
+   }
+  },
+  "mass-ounce-troy": {
+   "gender": "",
+   "short": [
+    "oz t",
+    "ozt"
+   ],
+   "forms": {
+    "one|": "Trojos uncija",
+    "few|": "Trojos uncijos",
+    "many|": "Trojos uncijos",
+    "other|": "Trojos uncijų"
+   }
+  },
+  "mass-pound": {
+   "gender": "",
+   "short": [
+    "lb"
+   ],
+   "forms": {
+    "one|": "svaras",
+    "few|": "svarai",
+    "many|": "svaro",
+    "other|": "svarų"
+   }
+  },
+  "mass-stone": {
+   "gender": "",
+   "short": [
+    "st"
+   ],
+   "forms": {
+    "one|": "stonas",
+    "few|": "stonai",
+    "many|": "stono",
+    "other|": "stonų"
+   }
+  },
+  "mass-ton": {
+   "gender": "",
+   "short": [
+    "tn",
+    "t"
+   ],
+   "forms": {
+    "one|": "tona",
+    "few|": "tonos",
+    "many|": "tonos",
+    "other|": "tonų"
+   }
+  },
+  "mass-tonne": {
+   "gender": "feminine",
+   "short": [
+    "t",
+    "mt"
+   ],
+   "forms": {
+    "one|": "metrinė tona",
+    "one|accusative": "metrinę toną",
+    "one|dative": "metrinei tonai",
+    "one|genitive": "metrinės tonos",
+    "one|instrumental": "metrine tona",
+    "one|locative": "metrinėje tonoje",
+    "few|": "metrinės tonos",
+    "few|accusative": "metrines tonas",
+    "few|dative": "metrinėms tonoms",
+    "few|genitive": "metrinių tonų",
+    "few|instrumental": "metrinėmis tonomis",
+    "few|locative": "metrinėse tonose",
+    "many|": "metrinės tonos",
+    "many|accusative": "metrinės tonos",
+    "many|dative": "metrinės tonos",
+    "many|genitive": "metrinės tonos",
+    "many|instrumental": "metrinės tonos",
+    "many|locative": "metrinės tonos",
+    "other|": "metrinių tonų",
+    "other|accusative": "metrinių tonų",
+    "other|dative": "metrinių tonų",
+    "other|genitive": "metrinių tonų",
+    "other|instrumental": "metrinių tonų",
+    "other|locative": "metrinių tonų"
+   }
+  },
+  "power-gigawatt": {
+   "gender": "masculine",
+   "short": [
+    "GW"
+   ],
+   "forms": {
+    "one|": "gigavatas",
+    "one|accusative": "gigavatą",
+    "one|dative": "gigavatui",
+    "one|genitive": "gigavato",
+    "one|instrumental": "gigavatu",
+    "one|locative": "gigavate",
+    "few|": "gigavatai",
+    "few|accusative": "gigavatus",
+    "few|dative": "gigavatams",
+    "few|genitive": "gigavatų",
+    "few|instrumental": "gigavatais",
+    "few|locative": "gigavatuose",
+    "many|": "gigavato",
+    "many|accusative": "gigavato",
+    "many|dative": "gigavato",
+    "many|genitive": "gigavato",
+    "many|instrumental": "gigavato",
+    "many|locative": "gigavato",
+    "other|": "gigavatų",
+    "other|accusative": "gigavatų",
+    "other|dative": "gigavatų",
+    "other|genitive": "gigavatų",
+    "other|instrumental": "gigavatų",
+    "other|locative": "gigavatų"
+   }
+  },
+  "power-horsepower": {
+   "gender": "",
+   "short": [
+    "hp",
+    "AG"
+   ],
+   "forms": {
+    "one|": "arklio galia",
+    "few|": "arklio galios",
+    "many|": "arklio galios",
+    "other|": "arklio galių"
+   }
+  },
+  "power-kilowatt": {
+   "gender": "masculine",
+   "short": [
+    "kW"
+   ],
+   "forms": {
+    "one|": "kilovatas",
+    "one|accusative": "kilovatą",
+    "one|dative": "kilovatui",
+    "one|genitive": "kilovato",
+    "one|instrumental": "kilovatu",
+    "one|locative": "kilovate",
+    "few|": "kilovatai",
+    "few|accusative": "kilovatus",
+    "few|dative": "kilovatams",
+    "few|genitive": "kilovatų",
+    "few|instrumental": "kilovatais",
+    "few|locative": "kilovatuose",
+    "many|": "kilovato",
+    "many|accusative": "kilovato",
+    "many|dative": "kilovato",
+    "many|genitive": "kilovato",
+    "many|instrumental": "kilovato",
+    "many|locative": "kilovato",
+    "other|": "kilovatų",
+    "other|accusative": "kilovatų",
+    "other|dative": "kilovatų",
+    "other|genitive": "kilovatų",
+    "other|instrumental": "kilovatų",
+    "other|locative": "kilovatų"
+   }
+  },
+  "power-megawatt": {
+   "gender": "masculine",
+   "short": [
+    "MW"
+   ],
+   "forms": {
+    "one|": "megavatas",
+    "one|accusative": "megavatą",
+    "one|dative": "megavatui",
+    "one|genitive": "megavatų",
+    "one|instrumental": "megavatais",
+    "one|locative": "megavatuose",
+    "few|": "megavatai",
+    "few|accusative": "megavatus",
+    "few|dative": "megavatams",
+    "few|genitive": "megavatų",
+    "few|instrumental": "megavatais",
+    "few|locative": "megavatuose",
+    "many|": "megavato",
+    "many|accusative": "megavato",
+    "many|dative": "megavato",
+    "many|genitive": "megavato",
+    "many|instrumental": "megavato",
+    "many|locative": "megavato",
+    "other|": "megavatų",
+    "other|accusative": "megavatų",
+    "other|dative": "megavatų",
+    "other|genitive": "megavatų",
+    "other|instrumental": "megavatų",
+    "other|locative": "megavatų"
+   }
+  },
+  "power-milliwatt": {
+   "gender": "masculine",
+   "short": [
+    "mW"
+   ],
+   "forms": {
+    "one|": "milivatas",
+    "one|accusative": "milivatą",
+    "one|dative": "milivatui",
+    "one|genitive": "milivato",
+    "one|instrumental": "milivatu",
+    "one|locative": "milivate",
+    "few|": "milivatai",
+    "few|accusative": "milivatus",
+    "few|dative": "milivatams",
+    "few|genitive": "milivatų",
+    "few|instrumental": "milivatais",
+    "few|locative": "milivatuose",
+    "many|": "milivato",
+    "many|accusative": "milivato",
+    "many|dative": "milivato",
+    "many|genitive": "milivato",
+    "many|instrumental": "milivato",
+    "many|locative": "milivato",
+    "other|": "milivatų",
+    "other|accusative": "milivatų",
+    "other|dative": "milivatų",
+    "other|genitive": "milivatų",
+    "other|instrumental": "milivatų",
+    "other|locative": "milivatų"
+   }
+  },
+  "power-watt": {
+   "gender": "masculine",
+   "short": [
+    "W"
+   ],
+   "forms": {
+    "one|": "vatas",
+    "one|accusative": "vatą",
+    "one|dative": "vatui",
+    "one|genitive": "vato",
+    "one|instrumental": "vatu",
+    "one|locative": "vate",
+    "few|": "vatai",
+    "few|accusative": "vatus",
+    "few|dative": "vatams",
+    "few|genitive": "vatų",
+    "few|instrumental": "vatais",
+    "few|locative": "vatuose",
+    "many|": "vato",
+    "many|accusative": "vato",
+    "many|dative": "vato",
+    "many|genitive": "vato",
+    "many|instrumental": "vato",
+    "many|locative": "vato",
+    "other|": "vatų",
+    "other|accusative": "vatų",
+    "other|dative": "vatų",
+    "other|genitive": "vatų",
+    "other|instrumental": "vatų",
+    "other|locative": "vatų"
+   }
+  },
+  "pressure-atmosphere": {
+   "gender": "feminine",
+   "short": [
+    "atm"
+   ],
+   "forms": {
+    "one|": "atmosfera",
+    "one|accusative": "atmosferą",
+    "one|dative": "atmosferai",
+    "one|genitive": "atmosferos",
+    "one|instrumental": "atmosfera",
+    "one|locative": "atmosferoje",
+    "few|": "atmosferos",
+    "few|accusative": "atmosferas",
+    "few|dative": "atmosferoms",
+    "few|genitive": "atmosferų",
+    "few|instrumental": "atmosferomis",
+    "few|locative": "atmosferose",
+    "many|": "atmosferos",
+    "many|accusative": "atmosferos",
+    "many|dative": "atmosferos",
+    "many|genitive": "atmosferos",
+    "many|instrumental": "atmosferos",
+    "many|locative": "atmosferos",
+    "other|": "atmosferų",
+    "other|accusative": "atmosferų",
+    "other|dative": "atmosferų",
+    "other|genitive": "atmosferų",
+    "other|instrumental": "atmosferų",
+    "other|locative": "atmosferų"
+   }
+  },
+  "pressure-bar": {
+   "gender": "masculine",
+   "short": [
+    "bar",
+    "ba"
+   ],
+   "forms": {
+    "one|": "baras",
+    "one|accusative": "barą",
+    "one|dative": "barui",
+    "one|genitive": "baro",
+    "one|instrumental": "baru",
+    "one|locative": "bare",
+    "few|": "barai",
+    "few|accusative": "barus",
+    "few|dative": "barams",
+    "few|genitive": "barų",
+    "few|instrumental": "barais",
+    "few|locative": "baruose",
+    "many|": "baro",
+    "many|accusative": "baro",
+    "many|dative": "baro",
+    "many|genitive": "baro",
+    "many|instrumental": "baro",
+    "many|locative": "baro",
+    "other|": "barų",
+    "other|accusative": "barų",
+    "other|dative": "barų",
+    "other|genitive": "barų",
+    "other|instrumental": "barų",
+    "other|locative": "barų"
+   }
+  },
+  "pressure-hectopascal": {
+   "gender": "masculine",
+   "short": [
+    "hPa"
+   ],
+   "forms": {
+    "one|": "hektopaskalis",
+    "one|accusative": "hektopaskalį",
+    "one|dative": "hektopaskaliui",
+    "one|genitive": "hektopaskalio",
+    "one|instrumental": "hektopaskaliu",
+    "one|locative": "hektopaskalyje",
+    "few|": "hektopaskaliai",
+    "few|accusative": "hektopaskalius",
+    "few|dative": "hektopaskaliams",
+    "few|genitive": "hektopaskalių",
+    "few|instrumental": "hektopaskaliais",
+    "few|locative": "hektopaskaliuose",
+    "many|": "hektopaskalio",
+    "many|accusative": "hektopaskalio",
+    "many|dative": "hektopaskalio",
+    "many|genitive": "hektopaskalio",
+    "many|instrumental": "hektopaskalio",
+    "many|locative": "hektopaskalio",
+    "other|": "hektopaskalių",
+    "other|accusative": "hektopaskalių",
+    "other|dative": "hektopaskalių",
+    "other|genitive": "hektopaskalių",
+    "other|instrumental": "hektopaskalių",
+    "other|locative": "hektopaskalių"
+   }
+  },
+  "pressure-inch-ofhg": {
+   "gender": "",
+   "short": [
+    "inHg"
+   ],
+   "forms": {
+    "one|": "gyvsidabrio stulpelio colis",
+    "few|": "gyvsidabrio stulpelio coliai",
+    "many|": "gyvsidabrio stulpelio colio",
+    "other|": "gyvsidabrio stulpelio colių"
+   }
+  },
+  "pressure-kilopascal": {
+   "gender": "masculine",
+   "short": [
+    "kPa"
+   ],
+   "forms": {
+    "one|": "kilopaskalis",
+    "one|accusative": "kilopaskalį",
+    "one|dative": "kilopaskaliui",
+    "one|genitive": "kilopaskalio",
+    "one|instrumental": "kilopaskaliu",
+    "one|locative": "kilopaskaliuose",
+    "few|": "kilopaskaliai",
+    "few|accusative": "kilopaskalius",
+    "few|dative": "kilopaskaliams",
+    "few|genitive": "kilopaskalių",
+    "few|instrumental": "kilopaskaliais",
+    "few|locative": "kilopaskaliuose",
+    "many|": "kilopaskalio",
+    "many|accusative": "kilopaskalio",
+    "many|dative": "kilopaskalio",
+    "many|genitive": "kilopaskalio",
+    "many|instrumental": "kilopaskalio",
+    "many|locative": "kilopaskalio",
+    "other|": "kilopaskalių",
+    "other|accusative": "kilopaskalių",
+    "other|dative": "kilopaskalių",
+    "other|genitive": "kilopaskalių",
+    "other|instrumental": "kilopaskalių",
+    "other|locative": "kilopaskalių"
+   }
+  },
+  "pressure-megapascal": {
+   "gender": "masculine",
+   "short": [
+    "MPa"
+   ],
+   "forms": {
+    "one|": "megapaskalis",
+    "one|accusative": "megapaskalį",
+    "one|dative": "megapaskaliui",
+    "one|genitive": "megapaskalio",
+    "one|instrumental": "megapaskaliu",
+    "one|locative": "megapaskalyje",
+    "few|": "megapaskaliai",
+    "few|accusative": "megapaskalius",
+    "few|dative": "megapaskaliams",
+    "few|genitive": "megapaskalių",
+    "few|instrumental": "megapaskaliais",
+    "few|locative": "megapaskaliuose",
+    "many|": "megapaskalio",
+    "many|accusative": "megapaskalio",
+    "many|dative": "megapaskalio",
+    "many|genitive": "megapaskalio",
+    "many|instrumental": "megapaskalio",
+    "many|locative": "megapaskalio",
+    "other|": "megapaskalių",
+    "other|accusative": "megapaskalių",
+    "other|dative": "megapaskalių",
+    "other|genitive": "megapaskalių",
+    "other|instrumental": "megapaskalių",
+    "other|locative": "megapaskalių"
+   }
+  },
+  "pressure-millibar": {
+   "gender": "masculine",
+   "short": [
+    "mbar"
+   ],
+   "forms": {
+    "one|": "milibaras",
+    "one|accusative": "milibarą",
+    "one|dative": "milibarui",
+    "one|genitive": "milibaro",
+    "one|instrumental": "milibarais",
+    "one|locative": "milibaruose",
+    "few|": "milibarai",
+    "few|accusative": "milibarus",
+    "few|dative": "milibarams",
+    "few|genitive": "milibarų",
+    "few|instrumental": "milibarais",
+    "few|locative": "milibaruose",
+    "many|": "milibaro",
+    "many|accusative": "milibaro",
+    "many|dative": "milibaro",
+    "many|genitive": "milibaro",
+    "many|instrumental": "milibaro",
+    "many|locative": "milibaro",
+    "other|": "milibarų",
+    "other|accusative": "milibarų",
+    "other|dative": "milibarų",
+    "other|genitive": "milibarų",
+    "other|instrumental": "milibarų",
+    "other|locative": "milibarų"
+   }
+  },
+  "pressure-millimeter-ofhg": {
+   "gender": "masculine",
+   "short": [
+    "mm Hg"
+   ],
+   "forms": {
+    "one|": "gysidabrio stulpelio milimetras",
+    "one|accusative": "gysidabrio stulpelio milimetrą",
+    "one|dative": "gysidabrio stulpelio milimetrui",
+    "one|genitive": "gysidabrio stulpelio milimetro",
+    "one|instrumental": "gysidabrio stulpelio milimetru",
+    "one|locative": "gysidabrio stulpelio milimetre",
+    "few|": "gysidabrio stulpelio milimetrai",
+    "few|accusative": "gysidabrio stulpelio milimetrus",
+    "few|dative": "gysidabrio stulpelio milimetrams",
+    "few|genitive": "gysidabrio stulpelio milimetrų",
+    "few|instrumental": "gysidabrio stulpelio milimetrais",
+    "few|locative": "gysidabrio stulpelio milimetruose",
+    "many|": "gysidabrio stulpelio milimetro",
+    "many|accusative": "gysidabrio stulpelio milimetro",
+    "many|dative": "gysidabrio stulpelio milimetro",
+    "many|genitive": "gysidabrio stulpelio milimetro",
+    "many|instrumental": "gysidabrio stulpelio milimetro",
+    "many|locative": "gysidabrio stulpelio milimetro",
+    "other|": "gysidabrio stulpelio milimetrų",
+    "other|accusative": "gysidabrio stulpelio milimetrų",
+    "other|dative": "gysidabrio stulpelio milimetrų",
+    "other|genitive": "gysidabrio stulpelio milimetrų",
+    "other|instrumental": "gysidabrio stulpelio milimetrų",
+    "other|locative": "gysidabrio stulpelio milimetrų"
+   }
+  },
+  "pressure-pascal": {
+   "gender": "masculine",
+   "short": [
+    "Pa"
+   ],
+   "forms": {
+    "one|": "paskalis",
+    "one|accusative": "paskalį",
+    "one|dative": "paskaliui",
+    "one|genitive": "paskalį",
+    "one|instrumental": "paskaliu",
+    "one|locative": "paskalyje",
+    "few|": "paskaliai",
+    "few|accusative": "paskalius",
+    "few|dative": "paskaliams",
+    "few|genitive": "paskalių",
+    "few|instrumental": "paskaliais",
+    "few|locative": "paskaliuose",
+    "many|": "paskalio",
+    "many|accusative": "paskalio",
+    "many|dative": "paskalio",
+    "many|genitive": "paskalio",
+    "many|instrumental": "paskalio",
+    "many|locative": "paskalio",
+    "other|": "paskalių",
+    "other|accusative": "paskalių",
+    "other|dative": "paskalių",
+    "other|genitive": "paskalių",
+    "other|instrumental": "paskalių",
+    "other|locative": "paskalių"
+   }
+  },
+  "pressure-pound-force-per-square-inch": {
+   "gender": "",
+   "short": [
+    "psi",
+    "lb in²"
+   ],
+   "forms": {
+    "one|": "svaras kv. colyje",
+    "few|": "svarai kv. colyje",
+    "many|": "svaro kv. colyje",
+    "other|": "svarų kv. colyje"
+   }
+  },
+  "speed-kilometer-per-hour": {
+   "gender": "masculine",
+   "short": [
+    "km/h",
+    "km/val."
+   ],
+   "forms": {
+    "one|": "kilometras per valandą",
+    "one|accusative": "kilometrą per valandą",
+    "one|dative": "kilometrui per valandą",
+    "one|genitive": "kilometro per valandą",
+    "one|instrumental": "kilometru per valandą",
+    "one|locative": "kilometre per valandą",
+    "few|": "kilometrai per valandą",
+    "few|accusative": "kilometrus per valandą",
+    "few|dative": "kilometrams per valandą",
+    "few|genitive": "kilometrų per valandą",
+    "few|instrumental": "kilometrais per valandą",
+    "few|locative": "kilometruose per valandą",
+    "many|": "kilometro per valandą",
+    "many|accusative": "kilometro per valandą",
+    "many|dative": "kilometro per valandą",
+    "many|genitive": "kilometro per valandą",
+    "many|instrumental": "kilometro per valandą",
+    "many|locative": "kilometro per valandą",
+    "other|": "kilometrų per valandą",
+    "other|accusative": "kilometrų per valandą",
+    "other|dative": "kilometrų per valandą",
+    "other|genitive": "kilometrų per valandą",
+    "other|instrumental": "kilometrų per valandą",
+    "other|locative": "kilometrų per valandą"
+   }
+  },
+  "speed-knot": {
+   "gender": "",
+   "short": [
+    "kn",
+    "KN"
+   ],
+   "forms": {
+    "one|": "mazgas",
+    "few|": "mazgai",
+    "many|": "mazgo",
+    "other|": "mazgų"
+   }
+  },
+  "speed-light-speed": {
+   "gender": "",
+   "short": [
+    "light",
+    "šm"
+   ],
+   "forms": {
+    "other|": "šm"
+   }
+  },
+  "speed-meter-per-second": {
+   "gender": "masculine",
+   "short": [
+    "m/s",
+    "m/sek."
+   ],
+   "forms": {
+    "one|": "metras per sekundę",
+    "one|accusative": "metrą per sekundę",
+    "one|dative": "metrui per sekundę",
+    "one|genitive": "metro per sekundę",
+    "one|instrumental": "metru per sekundę",
+    "one|locative": "metre per sekundę",
+    "few|": "metrai per sekundę",
+    "few|accusative": "metrus per sekundę",
+    "few|dative": "metrams per sekundę",
+    "few|genitive": "metrų per sekundę",
+    "few|instrumental": "metrais per sekundę",
+    "few|locative": "metruose per sekundę",
+    "many|": "metro per sekundę",
+    "many|accusative": "metro per sekundę",
+    "many|dative": "metro per sekundę",
+    "many|genitive": "metro per sekundę",
+    "many|instrumental": "metro per sekundę",
+    "many|locative": "metro per sekundę",
+    "other|": "metrų per sekundę",
+    "other|accusative": "metrų per sekundę",
+    "other|dative": "metrų per sekundę",
+    "other|genitive": "metrų per sekundę",
+    "other|instrumental": "metrų per sekundę",
+    "other|locative": "metrų per sekundę"
+   }
+  },
+  "speed-mile-per-hour": {
+   "gender": "",
+   "short": [
+    "mi/h"
+   ],
+   "forms": {
+    "one|": "mylia per valandą",
+    "few|": "mylios per valandą",
+    "many|": "mylios per valandą",
+    "other|": "mylių per valandą"
+   }
+  },
+  "temperature-celsius": {
+   "gender": "masculine",
+   "short": [
+    "°C"
+   ],
+   "forms": {
+    "one|": "Celsijaus laipsnis",
+    "one|accusative": "Celsijaus laipsnį",
+    "one|dative": "Celsijaus laipsniui",
+    "one|genitive": "Celsijaus laipsnio",
+    "one|instrumental": "Celsijaus laipsniu",
+    "one|locative": "Celsijaus laipsnyje",
+    "few|": "Celsijaus laipsniai",
+    "few|accusative": "Celsijaus laipsnius",
+    "few|dative": "Celsijaus laipsniams",
+    "few|genitive": "Celsijaus laipsnių",
+    "few|instrumental": "Celsijaus laipsniais",
+    "few|locative": "Celsijaus laipsniuose",
+    "many|": "Celsijaus laipsnio",
+    "many|accusative": "Celsijaus laipsnio",
+    "many|dative": "Celsijaus laipsnio",
+    "many|genitive": "Celsijaus laipsnio",
+    "many|instrumental": "Celsijaus laipsnio",
+    "many|locative": "Celsijaus laipsnio",
+    "other|": "Celsijaus laipsnių",
+    "other|accusative": "Celsijaus laipsnių",
+    "other|dative": "Celsijaus laipsnių",
+    "other|genitive": "Celsijaus laipsnių",
+    "other|instrumental": "Celsijaus laipsnių",
+    "other|locative": "Celsijaus laipsnių"
+   }
+  },
+  "temperature-fahrenheit": {
+   "gender": "",
+   "short": [
+    "°F"
+   ],
+   "forms": {
+    "one|": "Farenheito laipsnis",
+    "few|": "Farenheito laipsniai",
+    "many|": "Farenheito laipsnio",
+    "other|": "Farenheito laipsnių"
+   }
+  },
+  "temperature-kelvin": {
+   "gender": "masculine",
+   "short": [
+    "K"
+   ],
+   "forms": {
+    "one|": "kelvinas",
+    "one|accusative": "kelviną",
+    "one|dative": "kelvinui",
+    "one|genitive": "kelvino",
+    "one|instrumental": "kelvinu",
+    "one|locative": "kelvine",
+    "few|": "kelvinai",
+    "few|accusative": "kelvinus",
+    "few|dative": "kelvinams",
+    "few|genitive": "kelvinų",
+    "few|instrumental": "kelvinais",
+    "few|locative": "kelvinuose",
+    "many|": "kelvino",
+    "many|accusative": "kelvino",
+    "many|dative": "kelvino",
+    "many|genitive": "kelvino",
+    "many|instrumental": "kelvino",
+    "many|locative": "kelvino",
+    "other|": "kelvinų",
+    "other|accusative": "kelvinų",
+    "other|dative": "kelvinų",
+    "other|genitive": "kelvinų",
+    "other|instrumental": "kelvinų",
+    "other|locative": "kelvinų"
+   }
+  },
+  "torque-newton-meter": {
+   "gender": "masculine",
+   "short": [
+    "N⋅m",
+    "N-m"
+   ],
+   "forms": {
+    "one|": "niutonmetras",
+    "one|accusative": "niutonmetrą",
+    "one|dative": "niutonmetrui",
+    "one|genitive": "niutonmetro",
+    "one|instrumental": "niutonmetru",
+    "one|locative": "niutonmetre",
+    "few|": "niutonmetrai",
+    "few|accusative": "niutonmetrus",
+    "few|dative": "niutonmetrams",
+    "few|genitive": "niutonmetrų",
+    "few|instrumental": "niutonmetrais",
+    "few|locative": "niutonmetruose",
+    "many|": "niutonmetro",
+    "many|accusative": "niutonmetro",
+    "many|dative": "niutonmetro",
+    "many|genitive": "niutonmetro",
+    "many|instrumental": "niutonmetro",
+    "many|locative": "niutonmetro",
+    "other|": "niutonmetrų",
+    "other|accusative": "niutonmetrų",
+    "other|dative": "niutonmetrų",
+    "other|genitive": "niutonmetrų",
+    "other|instrumental": "niutonmetrų",
+    "other|locative": "niutonmetrų"
+   }
+  },
+  "volume-acre-foot": {
+   "gender": "",
+   "short": [
+    "ac ft",
+    "ft akre"
+   ],
+   "forms": {
+    "one|": "pėda akre",
+    "few|": "pėdos akre",
+    "many|": "pėdos akre",
+    "other|": "pėdų akre"
+   }
+  },
+  "volume-barrel": {
+   "gender": "",
+   "short": [
+    "bbl"
+   ],
+   "forms": {
+    "one|": "barelis",
+    "few|": "bareliai",
+    "many|": "barelio",
+    "other|": "barelių"
+   }
+  },
+  "volume-bushel": {
+   "gender": "",
+   "short": [
+    "bu"
+   ],
+   "forms": {
+    "one|": "bušelis",
+    "few|": "bušeliai",
+    "many|": "bušelio",
+    "other|": "bušelių"
+   }
+  },
+  "volume-centiliter": {
+   "gender": "masculine",
+   "short": [
+    "cL",
+    "cl"
+   ],
+   "forms": {
+    "one|": "centilitras",
+    "one|accusative": "centilitrą",
+    "one|dative": "centilitrui",
+    "one|genitive": "centilitro",
+    "one|instrumental": "centilitru",
+    "one|locative": "centilitre",
+    "few|": "centilitrai",
+    "few|accusative": "centilitrus",
+    "few|dative": "centilitrams",
+    "few|genitive": "centilitrų",
+    "few|instrumental": "centilitrais",
+    "few|locative": "centilitruose",
+    "many|": "centilitro",
+    "many|accusative": "centilitro",
+    "many|dative": "centilitro",
+    "many|genitive": "centilitro",
+    "many|instrumental": "centilitro",
+    "many|locative": "centilitro",
+    "other|": "centilitrų",
+    "other|accusative": "centilitrų",
+    "other|dative": "centilitrų",
+    "other|genitive": "centilitrų",
+    "other|instrumental": "centilitrų",
+    "other|locative": "centilitrų"
+   }
+  },
+  "volume-cubic-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "cm³"
+   ],
+   "forms": {
+    "one|": "kubinis centimetras",
+    "one|accusative": "kubinį centimetrą",
+    "one|dative": "kubiniam centimetrui",
+    "one|genitive": "kubinio centimetro",
+    "one|instrumental": "kubiniu centimetru",
+    "one|locative": "kubiniame centimetre",
+    "few|": "kubiniai centimetrai",
+    "few|accusative": "kubinius centimetrus",
+    "few|dative": "kubiniams centimetrams",
+    "few|genitive": "kubinių centimetrų",
+    "few|instrumental": "kubiniais centimetrais",
+    "few|locative": "kubiniuose centimetruose",
+    "many|": "kubinio centimetro",
+    "many|accusative": "kubinio centimetro",
+    "many|dative": "kubinio centimetro",
+    "many|genitive": "kubinio centimetro",
+    "many|instrumental": "kubinio centimetro",
+    "many|locative": "kubinio centimetro",
+    "other|": "kubinių centimetrų",
+    "other|accusative": "kubinių centimetrų",
+    "other|dative": "kubinių centimetrų",
+    "other|genitive": "kubinių centimetrų",
+    "other|instrumental": "kubinių centimetrų",
+    "other|locative": "kubinių centimetrų"
+   }
+  },
+  "volume-cubic-foot": {
+   "gender": "",
+   "short": [
+    "ft³"
+   ],
+   "forms": {
+    "one|": "kubinė pėda",
+    "few|": "kubinės pėdos",
+    "many|": "kubinės pėdos",
+    "other|": "kubinių pėdų"
+   }
+  },
+  "volume-cubic-inch": {
+   "gender": "",
+   "short": [
+    "in³"
+   ],
+   "forms": {
+    "one|": "kubinis colis",
+    "few|": "kubiniai coliai",
+    "many|": "kubinio colio",
+    "other|": "kubinių colių"
+   }
+  },
+  "volume-cubic-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "km³"
+   ],
+   "forms": {
+    "one|": "kubinis kilometras",
+    "one|accusative": "kubinį kilometrą",
+    "one|dative": "kubiniam kilometrui",
+    "one|genitive": "kubinio kilometro",
+    "one|instrumental": "kubiniu kilometru",
+    "one|locative": "kubiniame kilometre",
+    "few|": "kubiniai kilimetrai",
+    "few|accusative": "kubinius kilometrus",
+    "few|dative": "kubiniams kilometrams",
+    "few|genitive": "kubinių kilometrų",
+    "few|instrumental": "kubiniais kilometrais",
+    "few|locative": "kubiniuose kilometruose",
+    "many|": "kubinio kilometro",
+    "many|accusative": "kubinio kilometro",
+    "many|dative": "kubinio kilometro",
+    "many|genitive": "kubinio kilometro",
+    "many|instrumental": "kubinio kilometro",
+    "many|locative": "kubinio kilometro",
+    "other|": "kubinių kilometrų",
+    "other|accusative": "kubinių kilometrų",
+    "other|dative": "kubinių kilometrų",
+    "other|genitive": "kubinių kilometrų",
+    "other|instrumental": "kubinių kilometrų",
+    "other|locative": "kubinių kilometrų"
+   }
+  },
+  "volume-cubic-meter": {
+   "gender": "masculine",
+   "short": [
+    "m³"
+   ],
+   "forms": {
+    "one|": "kubinis metras",
+    "one|accusative": "kubinį metrą",
+    "one|dative": "kubiniam metrui",
+    "one|genitive": "kubinio metro",
+    "one|instrumental": "kubiniu metru",
+    "one|locative": "kubiniame metre",
+    "few|": "kubiniai metrai",
+    "few|accusative": "kubinius metrus",
+    "few|dative": "kubiniams metrams",
+    "few|genitive": "kubinių metrų",
+    "few|instrumental": "kubiniais metrais",
+    "few|locative": "kubiniuose metruose",
+    "many|": "kubinio metro",
+    "many|accusative": "kubinio metro",
+    "many|dative": "kubinio metro",
+    "many|genitive": "kubinio metro",
+    "many|instrumental": "kubinio metro",
+    "many|locative": "kubinio metro",
+    "other|": "kubinių metrų",
+    "other|accusative": "kubinių metrų",
+    "other|dative": "kubinių metrų",
+    "other|genitive": "kubinių metrų",
+    "other|instrumental": "kubinių metrų",
+    "other|locative": "kubinių metrų"
+   }
+  },
+  "volume-cubic-mile": {
+   "gender": "",
+   "short": [
+    "mi³"
+   ],
+   "forms": {
+    "one|": "kubinė mylia",
+    "few|": "kubinės mylios",
+    "many|": "kubinės mylios",
+    "other|": "kubinių mylių"
+   }
+  },
+  "volume-cubic-yard": {
+   "gender": "",
+   "short": [
+    "yd³"
+   ],
+   "forms": {
+    "one|": "kubinis jardas",
+    "few|": "kubiniai jardai",
+    "many|": "kubinio jardo",
+    "other|": "kubinių jardų"
+   }
+  },
+  "volume-cup": {
+   "gender": "",
+   "short": [
+    "c",
+    "stikl."
+   ],
+   "forms": {
+    "one|": "stiklinė",
+    "few|": "stiklinės",
+    "many|": "stiklinės",
+    "other|": "stiklinių"
+   }
+  },
+  "volume-cup-metric": {
+   "gender": "masculine",
+   "short": [
+    "mat. puodelis",
+    "mat. puodeliai",
+    "mat. puodelio",
+    "mat. puodelių"
+   ],
+   "forms": {
+    "one|": "matavimo puodelis",
+    "one|accusative": "matavimo puodelį",
+    "one|dative": "matavimo puodeliui",
+    "one|genitive": "matavimo puodelio",
+    "one|instrumental": "matavimo puodeliu",
+    "one|locative": "matavimo puodelyje",
+    "few|": "matavimo puodeliai",
+    "few|accusative": "matavimo puodelius",
+    "few|dative": "matavimo puodeliams",
+    "few|genitive": "matavimo puodelių",
+    "few|instrumental": "matavimo puodeliais",
+    "few|locative": "matavimo puodeliuose",
+    "many|": "matavimo puodelio",
+    "many|accusative": "matavimo puodelio",
+    "many|dative": "matavimo puodelio",
+    "many|genitive": "matavimo puodelio",
+    "many|instrumental": "matavimo puodelio",
+    "many|locative": "matavimo puodelio",
+    "other|": "matavimo puodelių",
+    "other|accusative": "matavimo puodelių",
+    "other|dative": "matavimo puodelių",
+    "other|genitive": "matavimo puodelių",
+    "other|instrumental": "matavimo puodelių",
+    "other|locative": "matavimo puodelių"
+   }
+  },
+  "volume-deciliter": {
+   "gender": "masculine",
+   "short": [
+    "dL",
+    "dl"
+   ],
+   "forms": {
+    "one|": "decilitras",
+    "one|accusative": "decilitrą",
+    "one|dative": "decilitrui",
+    "one|genitive": "decilitro",
+    "one|instrumental": "decilitru",
+    "one|locative": "decilitre",
+    "few|": "decilitrai",
+    "few|accusative": "decilitrus",
+    "few|dative": "decilitrams",
+    "few|genitive": "decilitrų",
+    "few|instrumental": "decilitrais",
+    "few|locative": "decilitruose",
+    "many|": "decilitro",
+    "many|accusative": "decilitro",
+    "many|dative": "decilitro",
+    "many|genitive": "decilitro",
+    "many|instrumental": "decilitro",
+    "many|locative": "decilitro",
+    "other|": "decilitrų",
+    "other|accusative": "decilitrų",
+    "other|dative": "decilitrų",
+    "other|genitive": "decilitrų",
+    "other|instrumental": "decilitrų",
+    "other|locative": "decilitrų"
+   }
+  },
+  "volume-dessert-spoon": {
+   "gender": "",
+   "short": [
+    "dstspn",
+    "des. š."
+   ],
+   "forms": {
+    "one|": "desertinis šaukštelis",
+    "few|": "desertiniai šaukšteliai",
+    "many|": "desertinio šaukštelio",
+    "other|": "desertinių šaukštelių"
+   }
+  },
+  "volume-dessert-spoon-imperial": {
+   "gender": "",
+   "short": [
+    "dstspn Imp",
+    "imp. des. š."
+   ],
+   "forms": {
+    "one|": "imp. desertinis šaukštelis",
+    "few|": "imp. desertiniai šaukšteliai",
+    "many|": "imp. desertinio šaukštelio",
+    "other|": "imp. desertinių šaukštelių"
+   }
+  },
+  "volume-dram": {
+   "gender": "",
+   "short": [
+    "dram fl",
+    "sk. drach."
+   ],
+   "forms": {
+    "one|": "skysčio drachma",
+    "few|": "skysčio drachmos",
+    "many|": "skysčio drachmos",
+    "other|": "skysčio drachmų"
+   }
+  },
+  "volume-drop": {
+   "gender": "",
+   "short": [
+    "drop",
+    "laš."
+   ],
+   "forms": {
+    "one|": "lašas",
+    "few|": "lašai",
+    "many|": "lašo",
+    "other|": "lašų"
+   }
+  },
+  "volume-fluid-ounce": {
+   "gender": "",
+   "short": [
+    "fl oz US",
+    "skysčio oz"
+   ],
+   "forms": {
+    "one|": "skysčio uncija",
+    "few|": "skysčio uncijos",
+    "many|": "skysčio uncijos",
+    "other|": "skysčio uncijų"
+   }
+  },
+  "volume-fluid-ounce-imperial": {
+   "gender": "",
+   "short": [
+    "fl oz Imp.",
+    "imp. fl oz"
+   ],
+   "forms": {
+    "one|": "imp. skysčio uncija",
+    "few|": "imp. skysčio uncijos",
+    "many|": "imp. skysčio uncijos",
+    "other|": "imp. skysčio uncijų"
+   }
+  },
+  "volume-gallon": {
+   "gender": "",
+   "short": [
+    "gal US",
+    "gal"
+   ],
+   "forms": {
+    "one|": "galonas",
+    "few|": "galonai",
+    "many|": "galono",
+    "other|": "galonų"
+   }
+  },
+  "volume-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "imp. galonas",
+    "imp. galonai",
+    "imp. galono",
+    "imp. galonų"
+   ],
+   "forms": {
+    "one|": "imperinis galonas",
+    "few|": "imperiniai galonai",
+    "many|": "imperinio galono",
+    "other|": "imperinių galonų"
+   }
+  },
+  "volume-hectoliter": {
+   "gender": "masculine",
+   "short": [
+    "hL",
+    "hl"
+   ],
+   "forms": {
+    "one|": "hektolitras",
+    "one|accusative": "hektolitrą",
+    "one|dative": "hektolitrui",
+    "one|genitive": "hektolitro",
+    "one|instrumental": "hektolitru",
+    "one|locative": "hektolitre",
+    "few|": "hektolitrai",
+    "few|accusative": "hektolitrus",
+    "few|dative": "hektolitrams",
+    "few|genitive": "hektolitrų",
+    "few|instrumental": "hektolitrais",
+    "few|locative": "hektolitruose",
+    "many|": "hektolitro",
+    "many|accusative": "hektolitro",
+    "many|dative": "hektolitro",
+    "many|genitive": "hektolitro",
+    "many|instrumental": "hektolitro",
+    "many|locative": "hektolitro",
+    "other|": "hektolitrų",
+    "other|accusative": "hektolitrų",
+    "other|dative": "hektolitrų",
+    "other|genitive": "hektolitrų",
+    "other|instrumental": "hektolitrų",
+    "other|locative": "hektolitrų"
+   }
+  },
+  "volume-jigger": {
+   "gender": "",
+   "short": [
+    "džigeris",
+    "džigeriai",
+    "jigger",
+    "džigerio"
+   ],
+   "forms": {
+    "one|": "džigeris",
+    "few|": "džigeriai",
+    "other|": "džigerio"
+   }
+  },
+  "volume-liter": {
+   "gender": "masculine",
+   "short": [
+    "l"
+   ],
+   "forms": {
+    "one|": "litras",
+    "one|accusative": "litrą",
+    "one|dative": "litrui",
+    "one|genitive": "litro",
+    "one|instrumental": "litru",
+    "one|locative": "litre",
+    "few|": "litrai",
+    "few|accusative": "litrus",
+    "few|dative": "litrams",
+    "few|genitive": "litro",
+    "few|instrumental": "litrais",
+    "few|locative": "litruose",
+    "many|": "litro",
+    "many|accusative": "litro",
+    "many|dative": "litro",
+    "many|genitive": "litro",
+    "many|instrumental": "litro",
+    "many|locative": "litro",
+    "other|": "litrų",
+    "other|accusative": "litrų",
+    "other|dative": "litrų",
+    "other|genitive": "litrų",
+    "other|instrumental": "litrų",
+    "other|locative": "litrų"
+   }
+  },
+  "volume-megaliter": {
+   "gender": "masculine",
+   "short": [
+    "ML",
+    "Ml"
+   ],
+   "forms": {
+    "one|": "megalitras",
+    "one|accusative": "megalitrą",
+    "one|dative": "megalitrui",
+    "one|genitive": "megalitro",
+    "one|instrumental": "megalitru",
+    "one|locative": "megalitre",
+    "few|": "megalitrai",
+    "few|accusative": "megalitrus",
+    "few|dative": "megalitrams",
+    "few|genitive": "megalitrų",
+    "few|instrumental": "megalitrais",
+    "few|locative": "megalitruose",
+    "many|": "megalitro",
+    "many|accusative": "megalitro",
+    "many|dative": "megalitro",
+    "many|genitive": "megalitro",
+    "many|instrumental": "megalitro",
+    "many|locative": "megalitro",
+    "other|": "megalitrų",
+    "other|accusative": "megalitrų",
+    "other|dative": "megalitrų",
+    "other|genitive": "megalitrų",
+    "other|instrumental": "megalitrų",
+    "other|locative": "megalitrų"
+   }
+  },
+  "volume-milliliter": {
+   "gender": "masculine",
+   "short": [
+    "mL",
+    "ml"
+   ],
+   "forms": {
+    "one|": "mililitras",
+    "one|accusative": "mililitrą",
+    "one|dative": "mililitrui",
+    "one|genitive": "mililitro",
+    "one|instrumental": "mililitru",
+    "one|locative": "mililitre",
+    "few|": "mililitrai",
+    "few|accusative": "mililitrus",
+    "few|dative": "mililitrams",
+    "few|genitive": "mililitrų",
+    "few|instrumental": "mililitrais",
+    "few|locative": "mililitruose",
+    "many|": "mililitro",
+    "many|accusative": "mililitro",
+    "many|dative": "mililitro",
+    "many|genitive": "mililitro",
+    "many|instrumental": "mililitro",
+    "many|locative": "mililitro",
+    "other|": "mililitrų",
+    "other|accusative": "mililitrų",
+    "other|dative": "mililitrų",
+    "other|genitive": "mililitrų",
+    "other|instrumental": "mililitrų",
+    "other|locative": "mililitrų"
+   }
+  },
+  "volume-pinch": {
+   "gender": "",
+   "short": [
+    "pinch",
+    "žiupsn."
+   ],
+   "forms": {
+    "one|": "žiupsnelių",
+    "few|": "žiupsneliai",
+    "many|": "žiupsnelio",
+    "other|": "žiupsnelis"
+   }
+  },
+  "volume-pint": {
+   "gender": "",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "one|": "pinta",
+    "few|": "pintos",
+    "many|": "pintos",
+    "other|": "pintų"
+   }
+  },
+  "volume-pint-metric": {
+   "gender": "feminine",
+   "short": [
+    "mpt"
+   ],
+   "forms": {
+    "one|": "metrinė pinta",
+    "one|accusative": "metrinę pintą",
+    "one|dative": "metrinei pintai",
+    "one|genitive": "metrinės pintos",
+    "one|instrumental": "metrine pinta",
+    "one|locative": "metrinėje pintoje",
+    "few|": "metrinės pintos",
+    "few|accusative": "metrines pintas",
+    "few|dative": "metrinėms pintoms",
+    "few|genitive": "metrinių pintų",
+    "few|instrumental": "metrinėmis pintomis",
+    "few|locative": "metrinėse pintose",
+    "many|": "metrinės pintos",
+    "many|accusative": "metrinės pintos",
+    "many|dative": "metrinės pintos",
+    "many|genitive": "metrinės pintos",
+    "many|instrumental": "metrinės pintos",
+    "many|locative": "metrinės pintos",
+    "other|": "metrinių pintų",
+    "other|accusative": "metrinių pintų",
+    "other|dative": "metrinių pintų",
+    "other|genitive": "metrinių pintų",
+    "other|instrumental": "metrinių pintų",
+    "other|locative": "metrinių pintų"
+   }
+  },
+  "volume-quart": {
+   "gender": "",
+   "short": [
+    "kvorta",
+    "kvortos",
+    "kvortų"
+   ],
+   "forms": {
+    "one|": "kvorta",
+    "few|": "kvortos",
+    "many|": "kvortos",
+    "other|": "kvortų"
+   }
+  },
+  "volume-quart-imperial": {
+   "gender": "",
+   "short": [
+    "qt Imp.",
+    "imp. kv."
+   ],
+   "forms": {
+    "one|": "imp. kvorta",
+    "few|": "imp. kvortos",
+    "many|": "imp. kvortos",
+    "other|": "imp. kvortų"
+   }
+  },
+  "volume-tablespoon": {
+   "gender": "",
+   "short": [
+    "tbsp",
+    "v. š."
+   ],
+   "forms": {
+    "one|": "valgomasis šaukštas",
+    "few|": "valgomieji šaukštai",
+    "many|": "valgomojo šaukšto",
+    "other|": "valgomųjų šaukštų"
+   }
+  },
+  "volume-teaspoon": {
+   "gender": "",
+   "short": [
+    "tsp",
+    "a. š."
+   ],
+   "forms": {
+    "one|": "arbatinis šaukštelis",
+    "few|": "arbatiniai šaukšteliai",
+    "many|": "arbatinio šaukštelio",
+    "other|": "arbatinių šaukštelių"
+   }
+  }
+ },
+ "scales": {
+  "tūkst": 1000,
+  "mln": 1000000,
+  "mlrd": 1000000000,
+  "trln": 1000000000000
+ },
+ "decimal": ",",
+ "months": [
+  "sausio",
+  "vasario",
+  "kovo",
+  "balandžio",
+  "gegužės",
+  "birželio",
+  "liepos",
+  "rugpjūčio",
+  "rugsėjo",
+  "spalio",
+  "lapkričio",
+  "gruodžio"
+ ],
+ "date": "y m. MMMM d d."
+}

@@ -1,0 +1,2662 @@
+{
+ "numbers": {
+  "%spellout-numbering-year": {
+   "int": [
+    [0, 1, "=%spellout-numbering="],
+    [1100, 100, "<<­hundre[ og >>]"],
+    [10000, 10000, "=%spellout-numbering="]
+   ],
+   "dec": "=0.0="
+  },
+  "%spellout-numbering": {
+   "int": [
+    [0, 1, "=%%spellout-cardinal-reale="]
+   ]
+  },
+  "%spellout-cardinal-masculine": {
+   "int": [
+    [0, 1, "=%%spellout-cardinal-reale="]
+   ]
+  },
+  "%spellout-cardinal-feminine": {
+   "int": [
+    [0, 1, "null"],
+    [1, 1, "ei"],
+    [2, 1, "=%%spellout-cardinal-reale="],
+    [100, 100, "hundre[ og >>]"],
+    [200, 100, "<%spellout-cardinal-neuter< hundre[ og >>]"],
+    [1000, 1000, "tusen[ >%%and-small-f>]"],
+    [2000, 1000, "<%spellout-cardinal-neuter< tusen[ >%%and-small-f>]"],
+    [1000000, 1000000, "én million[ >>]"],
+    [2000000, 1000000, "<%%spellout-cardinal-reale< millioner[ >>]"],
+    [1000000000, 1000000000, "én milliard[ >>]"],
+    [2000000000, 1000000000, "<%%spellout-cardinal-reale< milliarder[ >>]"],
+    [1000000000000, 1000000000000, "én billion[ >>]"],
+    [2000000000000, 1000000000000, "<%%spellout-cardinal-reale< billioner[ >>]"],
+    [1000000000000000, 1000000000000000, "én billiard[ >>]"],
+    [2000000000000000, 1000000000000000, "<%%spellout-cardinal-reale< billiarder[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< komma >>"
+  },
+  "%%and-small-f": {
+   "int": [
+    [0, 1, "og =%spellout-cardinal-feminine="],
+    [100, 100, "=%spellout-cardinal-feminine="]
+   ]
+  },
+  "%spellout-cardinal-neuter": {
+   "int": [
+    [0, 1, "null"],
+    [1, 1, "ett"],
+    [2, 1, "=%%spellout-cardinal-reale="],
+    [20, 10, "tjue[­>>]"],
+    [30, 10, "tretti[­>>]"],
+    [40, 10, "førti[­>>]"],
+    [50, 10, "femti[­>>]"],
+    [60, 10, "seksti[­>>]"],
+    [70, 10, "sytti[­>>]"],
+    [80, 10, "åtti[­>>]"],
+    [90, 10, "nitti[­>>]"],
+    [100, 100, "hundre[ og >>]"],
+    [200, 100, "<%spellout-cardinal-neuter< hundre[ og >>]"],
+    [1000, 1000, "tusen[ >%%and-small-n>]"],
+    [2000, 1000, "<%spellout-cardinal-neuter< tusen[ >%%and-small-n>]"],
+    [1000000, 1000000, "én million[ >>]"],
+    [2000000, 1000000, "<%%spellout-cardinal-reale< millioner[ >>]"],
+    [1000000000, 1000000000, "én milliard[ >>]"],
+    [2000000000, 1000000000, "<%%spellout-cardinal-reale< milliarder[ >>]"],
+    [1000000000000, 1000000000000, "én billion[ >>]"],
+    [2000000000000, 1000000000000, "<%%spellout-cardinal-reale< billioner[ >>]"],
+    [1000000000000000, 1000000000000000, "én billiard[ >>]"],
+    [2000000000000000, 1000000000000000, "<%%spellout-cardinal-reale< billiarder[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< komma >>"
+  },
+  "%%and-small-n": {
+   "int": [
+    [0, 1, "og =%spellout-cardinal-neuter="],
+    [100, 100, "=%spellout-cardinal-neuter="]
+   ]
+  },
+  "%%spellout-cardinal-reale": {
+   "int": [
+    [0, 1, "null"],
+    [1, 1, "én"],
+    [2, 1, "to"],
+    [3, 1, "tre"],
+    [4, 1, "fire"],
+    [5, 1, "fem"],
+    [6, 1, "seks"],
+    [7, 1, "sju"],
+    [8, 1, "åtte"],
+    [9, 1, "ni"],
+    [10, 10, "ti"],
+    [11, 10, "elleve"],
+    [12, 10, "tolv"],
+    [13, 10, "tretten"],
+    [14, 10, "fjorten"],
+    [15, 10, "femten"],
+    [16, 10, "seksten"],
+    [17, 10, "sytten"],
+    [18, 10, "atten"],
+    [19, 10, "nitten"],
+    [20, 10, "tjue[­>>]"],
+    [30, 10, "tretti[­>>]"],
+    [40, 10, "førti[­>>]"],
+    [50, 10, "femti[­>>]"],
+    [60, 10, "seksti[­>>]"],
+    [70, 10, "sytti[­>>]"],
+    [80, 10, "åtti[­>>]"],
+    [90, 10, "nitti[­>>]"],
+    [100, 100, "hundre[ og >>]"],
+    [200, 100, "<%spellout-cardinal-neuter< hundre[ og >>]"],
+    [1000, 1000, "tusen[ >%%and-small>]"],
+    [2000, 1000, "<%spellout-cardinal-neuter< tusen[ >%%and-small>]"],
+    [1000000, 1000000, "én million[ >>]"],
+    [2000000, 1000000, "<< millioner[ >>]"],
+    [1000000000, 1000000000, "én milliard[ >>]"],
+    [2000000000, 1000000000, "<< milliarder[ >>]"],
+    [1000000000000, 1000000000000, "én billion[ >>]"],
+    [2000000000000, 1000000000000, "<< billioner[ >>]"],
+    [1000000000000000, 1000000000000000, "én billiard[ >>]"],
+    [2000000000000000, 1000000000000000, "<< billiarder[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< komma >>"
+  },
+  "%%and-small": {
+   "int": [
+    [0, 1, "og =%%spellout-cardinal-reale="],
+    [100, 100, "=%%spellout-cardinal-reale="]
+   ]
+  },
+  "%spellout-ordinal-masculine": {
+   "int": [
+    [0, 1, "nullte"],
+    [1, 1, "første"],
+    [2, 1, "andre"],
+    [3, 1, "tredje"],
+    [4, 1, "fjerde"],
+    [5, 1, "femte"],
+    [6, 1, "sjette"],
+    [7, 1, "sjuende"],
+    [8, 1, "åttende"],
+    [9, 1, "niende"],
+    [10, 10, "tiende"],
+    [11, 10, "ellevte"],
+    [12, 10, "tolvte"],
+    [13, 10, "=%spellout-cardinal-neuter=de"],
+    [20, 10, "tjue>%%ord-masc-nde>"],
+    [30, 10, "tretti>%%ord-masc-nde>"],
+    [40, 10, "førti>%%ord-masc-nde>"],
+    [50, 10, "femti>%%ord-masc-nde>"],
+    [60, 10, "seksti>%%ord-masc-nde>"],
+    [70, 10, "sytti>%%ord-masc-nde>"],
+    [80, 10, "åtti>%%ord-masc-nde>"],
+    [90, 10, "nitti>%%ord-masc-nde>"],
+    [100, 100, "<%spellout-numbering<­hundre>%%ord-masc-de>"],
+    [1000, 1000, "<%spellout-numbering<­tusen>%%ord-masc-de>"],
+    [1000000, 1000000, "én million>%%ord-masc-te>"],
+    [2000000, 1000000, "<%%spellout-cardinal-reale< million>%%ord-masc-teer>"],
+    [1000000000, 1000000000, "én milliard>%%ord-masc-te>"],
+    [2000000000, 1000000000, "<%%spellout-cardinal-reale< milliard>%%ord-masc-teer>"],
+    [1000000000000, 1000000000000, "én billion>%%ord-masc-te>"],
+    [2000000000000, 1000000000000, "<%%spellout-cardinal-reale< billion>%%ord-masc-teer>"],
+    [1000000000000000, 1000000000000000, "én billiard>%%ord-masc-te>"],
+    [2000000000000000, 1000000000000000, "<%%spellout-cardinal-reale< billiard>%%ord-masc-teer>"],
+    [1000000000000000000, 1000000000000000000, "=#,##0=."]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%ord-masc-nde": {
+   "int": [
+    [0, 1, "ende"],
+    [1, 1, "­=%spellout-ordinal-masculine="]
+   ]
+  },
+  "%%ord-masc-de": {
+   "int": [
+    [0, 1, "de"],
+    [1, 1, " =%spellout-ordinal-masculine="]
+   ]
+  },
+  "%%ord-masc-te": {
+   "int": [
+    [0, 1, "te"],
+    [1, 1, " =%spellout-ordinal-masculine="]
+   ]
+  },
+  "%%ord-masc-teer": {
+   "int": [
+    [0, 1, "te"],
+    [1, 1, "er =%spellout-ordinal-masculine="]
+   ]
+  },
+  "%spellout-ordinal-neuter": {
+   "int": [
+    [0, 1, "nullte"],
+    [1, 1, "første"],
+    [2, 1, "andre"],
+    [3, 1, "tredje"],
+    [4, 1, "fjerde"],
+    [5, 1, "femte"],
+    [6, 1, "sjette"],
+    [7, 1, "sjuende"],
+    [8, 1, "åttende"],
+    [9, 1, "niende"],
+    [10, 10, "tiende"],
+    [11, 10, "ellevte"],
+    [12, 10, "tolvte"],
+    [13, 10, "=%spellout-cardinal-neuter=de"],
+    [20, 10, "tjue>%%ord-neut-nde>"],
+    [30, 10, "tretti>%%ord-neut-nde>"],
+    [40, 10, "førti>%%ord-neut-nde>"],
+    [50, 10, "femti>%%ord-neut-nde>"],
+    [60, 10, "seksti>%%ord-neut-nde>"],
+    [70, 10, "sytti>%%ord-neut-nde>"],
+    [80, 10, "åtti>%%ord-neut-nde>"],
+    [90, 10, "nitti>%%ord-neut-nde>"],
+    [100, 100, "<%spellout-numbering<­hundre>%%ord-neut-de>"],
+    [1000, 1000, "<%spellout-numbering<­tusen>%%ord-neut-de>"],
+    [1000000, 1000000, "én million>%%ord-neut-te>"],
+    [2000000, 1000000, "<%%spellout-cardinal-reale< million>%%ord-neut-teer>"],
+    [1000000000, 1000000000, "én milliard>%%ord-neut-te>"],
+    [2000000000, 1000000000, "<%%spellout-cardinal-reale< milliard>%%ord-neut-teer>"],
+    [1000000000000, 1000000000000, "én billion>%%ord-neut-te>"],
+    [2000000000000, 1000000000000, "<%%spellout-cardinal-reale< billion>%%ord-neut-teer>"],
+    [1000000000000000, 1000000000000000, "én billiard>%%ord-neut-te>"],
+    [2000000000000000, 1000000000000000, "<%%spellout-cardinal-reale< billiard>%%ord-neut-teer>"],
+    [1000000000000000000, 1000000000000000000, "=#,##0=."]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%ord-neut-nde": {
+   "int": [
+    [0, 1, "ende"],
+    [1, 1, "­=%spellout-ordinal-neuter="]
+   ]
+  },
+  "%%ord-neut-de": {
+   "int": [
+    [0, 1, "de"],
+    [1, 1, " =%spellout-ordinal-neuter="]
+   ]
+  },
+  "%%ord-neut-te": {
+   "int": [
+    [0, 1, "te"],
+    [1, 1, " =%spellout-ordinal-neuter="]
+   ]
+  },
+  "%%ord-neut-teer": {
+   "int": [
+    [0, 1, "te"],
+    [1, 1, "er =%spellout-ordinal-neuter="]
+   ]
+  },
+  "%spellout-ordinal-feminine": {
+   "int": [
+    [0, 1, "nullte"],
+    [1, 1, "første"],
+    [2, 1, "andre"],
+    [3, 1, "tredje"],
+    [4, 1, "fjerde"],
+    [5, 1, "femte"],
+    [6, 1, "sjette"],
+    [7, 1, "sjuende"],
+    [8, 1, "åttende"],
+    [9, 1, "niende"],
+    [10, 10, "tiende"],
+    [11, 10, "ellevte"],
+    [12, 10, "tolvte"],
+    [13, 10, "=%spellout-cardinal-neuter=de"],
+    [20, 10, "tjue>%%ord-fem-nde>"],
+    [30, 10, "tretti>%%ord-fem-nde>"],
+    [40, 10, "førti>%%ord-fem-nde>"],
+    [50, 10, "femti>%%ord-fem-nde>"],
+    [60, 10, "seksti>%%ord-fem-nde>"],
+    [70, 10, "sytti>%%ord-fem-nde>"],
+    [80, 10, "åtti>%%ord-fem-nde>"],
+    [90, 10, "nitti>%%ord-fem-nde>"],
+    [100, 100, "<%spellout-numbering<­hundre>%%ord-fem-de>"],
+    [1000, 1000, "<%spellout-numbering<­tusen>%%ord-fem-de>"],
+    [1000000, 1000000, "én million>%%ord-fem-te>"],
+    [2000000, 1000000, "<%%spellout-cardinal-reale< million>%%ord-fem-teer>"],
+    [1000000000, 1000000000, "én milliard>%%ord-fem-te>"],
+    [2000000000, 1000000000, "<%%spellout-cardinal-reale< milliard>%%ord-fem-teer>"],
+    [1000000000000, 1000000000000, "én billion>%%ord-fem-te>"],
+    [2000000000000, 1000000000000, "<%%spellout-cardinal-reale< billion>%%ord-fem-teer>"],
+    [1000000000000000, 1000000000000000, "én billiard>%%ord-fem-te>"],
+    [2000000000000000, 1000000000000000, "<%%spellout-cardinal-reale< billiard>%%ord-fem-teer>"],
+    [1000000000000000000, 1000000000000000000, "=#,##0=."]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%ord-fem-nde": {
+   "int": [
+    [0, 1, "ende"],
+    [1, 1, "­=%spellout-ordinal-feminine="]
+   ]
+  },
+  "%%ord-fem-de": {
+   "int": [
+    [0, 1, "de"],
+    [1, 1, " =%spellout-ordinal-feminine="]
+   ]
+  },
+  "%%ord-fem-te": {
+   "int": [
+    [0, 1, "te"],
+    [1, 1, " =%spellout-ordinal-feminine="]
+   ]
+  },
+  "%%ord-fem-teer": {
+   "int": [
+    [0, 1, "te"],
+    [1, 1, "er =%spellout-ordinal-feminine="]
+   ]
+  },
+  "%spellout-ordinal-plural": {
+   "int": [
+    [0, 1, "nullte"],
+    [1, 1, "første"],
+    [2, 1, "andre"],
+    [3, 1, "tredje"],
+    [4, 1, "fjerde"],
+    [5, 1, "femte"],
+    [6, 1, "sjette"],
+    [7, 1, "sjuende"],
+    [8, 1, "åttende"],
+    [9, 1, "niende"],
+    [10, 10, "tiende"],
+    [11, 10, "ellevte"],
+    [12, 10, "tolvte"],
+    [13, 10, "=%spellout-cardinal-neuter=de"],
+    [20, 10, "tjue>%%ord-plural-nde>"],
+    [30, 10, "tretti>%%ord-plural-nde>"],
+    [40, 10, "førti>%%ord-plural-nde>"],
+    [50, 10, "femti>%%ord-plural-nde>"],
+    [60, 10, "seksti>%%ord-plural-nde>"],
+    [70, 10, "sytti>%%ord-plural-nde>"],
+    [80, 10, "åtti>%%ord-plural-nde>"],
+    [90, 10, "nitti>%%ord-plural-nde>"],
+    [100, 100, "<%spellout-numbering<­hundre>%%ord-plural-de>"],
+    [1000, 1000, "<%spellout-numbering<­tusen>%%ord-plural-de>"],
+    [1000000, 1000000, "én million>%%ord-plural-te>"],
+    [2000000, 1000000, "<%%spellout-cardinal-reale< million>%%ord-plural-teer>"],
+    [1000000000, 1000000000, "én milliard>%%ord-plural-te>"],
+    [2000000000, 1000000000, "<%%spellout-cardinal-reale< milliard>%%ord-plural-teer>"],
+    [1000000000000, 1000000000000, "én billion>%%ord-plural-te>"],
+    [2000000000000, 1000000000000, "<%%spellout-cardinal-reale< billion>%%ord-plural-teer>"],
+    [1000000000000000, 1000000000000000, "én billiard>%%ord-plural-te>"],
+    [2000000000000000, 1000000000000000, "<%%spellout-cardinal-reale< billiard>%%ord-plural-teer>"],
+    [1000000000000000000, 1000000000000000000, "=#,##0=."]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%ord-plural-nde": {
+   "int": [
+    [0, 1, "ende"],
+    [1, 1, "­=%spellout-ordinal-plural="]
+   ]
+  },
+  "%%ord-plural-de": {
+   "int": [
+    [0, 1, "de"],
+    [1, 1, " =%spellout-ordinal-plural="]
+   ]
+  },
+  "%%ord-plural-te": {
+   "int": [
+    [0, 1, "te"],
+    [1, 1, " =%spellout-ordinal-plural="]
+   ]
+  },
+  "%%ord-plural-teer": {
+   "int": [
+    [0, 1, "te"],
+    [1, 1, "er =%spellout-ordinal-plural="]
+   ]
+  }
+ },
+ "plurals": {
+  "one": "n = 1"
+ },
+ "units": {
+  "acceleration-g-force": {
+   "gender": "masculine",
+   "short": [
+    "G"
+   ],
+   "forms": {
+    "one|": "g-kraft",
+    "one|genitive": "g-krafts",
+    "other|": "g-kraft",
+    "other|genitive": "g-krafts"
+   }
+  },
+  "acceleration-meter-per-square-second": {
+   "gender": "masculine",
+   "short": [
+    "m/s²"
+   ],
+   "forms": {
+    "one|": "meter per sekund²",
+    "one|genitive": "meter per kvadratsekunds",
+    "other|": "meter per sekund²",
+    "other|genitive": "meter per kvadratsekunds"
+   }
+  },
+  "angle-arc-minute": {
+   "gender": "neuter",
+   "short": [
+    "′"
+   ],
+   "forms": {
+    "one|": "bueminutt",
+    "one|genitive": "bueminutts",
+    "other|": "bueminutter",
+    "other|genitive": "bueminutters"
+   }
+  },
+  "angle-arc-second": {
+   "gender": "neuter",
+   "short": [
+    "″"
+   ],
+   "forms": {
+    "one|": "buesekund",
+    "one|genitive": "buesekunds",
+    "other|": "buesekunder",
+    "other|genitive": "buesekunders"
+   }
+  },
+  "angle-degree": {
+   "gender": "masculine",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "one|": "grad",
+    "one|genitive": "grads",
+    "other|": "grader",
+    "other|genitive": "graders"
+   }
+  },
+  "angle-radian": {
+   "gender": "masculine",
+   "short": [
+    "rad"
+   ],
+   "forms": {
+    "one|": "radian",
+    "one|genitive": "radians",
+    "other|": "radianer",
+    "other|genitive": "radianers"
+   }
+  },
+  "angle-revolution": {
+   "gender": "masculine",
+   "short": [
+    "rev",
+    "omdr."
+   ],
+   "forms": {
+    "one|": "omdreining",
+    "one|genitive": "omdreinings",
+    "other|": "omdreininger",
+    "other|genitive": "omdreiningers"
+   }
+  },
+  "angle-steradian": {
+   "gender": "",
+   "short": [
+    "sr"
+   ],
+   "forms": {
+    "one|": "steradian",
+    "other|": "steradianer"
+   }
+  },
+  "area-acre": {
+   "gender": "masculine",
+   "short": [
+    "ac"
+   ],
+   "forms": {
+    "one|": "acre",
+    "other|": "acre"
+   }
+  },
+  "area-hectare": {
+   "gender": "neuter",
+   "short": [
+    "ha"
+   ],
+   "forms": {
+    "one|": "hektar",
+    "one|genitive": "hektars",
+    "other|": "hektar",
+    "other|genitive": "hektars"
+   }
+  },
+  "area-square-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "cm²"
+   ],
+   "forms": {
+    "one|": "kvadratcentimeter",
+    "one|genitive": "kvadratcentimeters",
+    "other|": "kvadratcentimeter",
+    "other|genitive": "kvadratcentimeters"
+   }
+  },
+  "area-square-foot": {
+   "gender": "masculine",
+   "short": [
+    "ft²",
+    "fot²"
+   ],
+   "forms": {
+    "one|": "kvadratfot",
+    "other|": "kvadratfot"
+   }
+  },
+  "area-square-inch": {
+   "gender": "",
+   "short": [
+    "tomme²",
+    "tommer²"
+   ],
+   "forms": {
+    "one|": "kvadrattomme",
+    "other|": "kvadrattommer"
+   }
+  },
+  "area-square-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "km²"
+   ],
+   "forms": {
+    "one|": "kvadratkilometer",
+    "one|genitive": "kvadratkilometers",
+    "other|": "kvadratkilometer",
+    "other|genitive": "kvadratkilometers"
+   }
+  },
+  "area-square-meter": {
+   "gender": "masculine",
+   "short": [
+    "m²"
+   ],
+   "forms": {
+    "one|": "kvadratmeter",
+    "one|genitive": "kvadratmeters",
+    "other|": "kvadratmeter",
+    "other|genitive": "kvadratmeters"
+   }
+  },
+  "area-square-mile": {
+   "gender": "masculine",
+   "short": [
+    "mile²",
+    "miles²"
+   ],
+   "forms": {
+    "one|": "kvadratmile",
+    "other|": "kvadratmile"
+   }
+  },
+  "area-square-yard": {
+   "gender": "",
+   "short": [
+    "yd²"
+   ],
+   "forms": {
+    "one|": "kvadratyard",
+    "other|": "kvadratyard"
+   }
+  },
+  "concentr-item": {
+   "gender": "neuter",
+   "short": [
+    "item"
+   ],
+   "forms": {
+    "one|genitive": "items",
+    "other|genitive": "items"
+   }
+  },
+  "concentr-karat": {
+   "gender": "masculine",
+   "short": [
+    "kt"
+   ],
+   "forms": {
+    "one|": "karat",
+    "one|genitive": "karats",
+    "other|": "karat",
+    "other|genitive": "karats"
+   }
+  },
+  "concentr-katal": {
+   "gender": "",
+   "short": [
+    "kat"
+   ],
+   "forms": {
+    "one|": "katal",
+    "other|": "katal"
+   }
+  },
+  "concentr-milligram-ofglucose-per-deciliter": {
+   "gender": "neuter",
+   "short": [
+    "mg/dL",
+    "mg/dl"
+   ],
+   "forms": {
+    "one|": "milligram per desiliter",
+    "one|genitive": "milligram per desiliters",
+    "other|": "milligram per desiliter",
+    "other|genitive": "milligram per desiliters"
+   }
+  },
+  "concentr-millimole-per-liter": {
+   "gender": "masculine",
+   "short": [
+    "mmol/L",
+    "mmol/l"
+   ],
+   "forms": {
+    "one|": "millimol per liter",
+    "one|genitive": "millimol per liters",
+    "other|": "millimol per liter",
+    "other|genitive": "millimol per liters"
+   }
+  },
+  "concentr-mole": {
+   "gender": "neuter",
+   "short": [
+    "mol"
+   ],
+   "forms": {
+    "one|genitive": "mols",
+    "other|genitive": "mols"
+   }
+  },
+  "concentr-ofglucose": {
+   "gender": "",
+   "short": [
+    "Glc",
+    "Glk"
+   ],
+   "forms": {
+    "one|": "glukose",
+    "other|": "glukose"
+   }
+  },
+  "concentr-part": {
+   "gender": "",
+   "short": [
+    "part",
+    "del"
+   ],
+   "forms": {
+    "other|": "deler"
+   }
+  },
+  "concentr-part-per-1e6": {
+   "gender": "masculine",
+   "short": [
+    "ppm"
+   ],
+   "forms": {
+    "one|": "del per million",
+    "one|genitive": "del per millions",
+    "other|": "deler per million",
+    "other|genitive": "deler per millions"
+   }
+  },
+  "concentr-part-per-1e9": {
+   "gender": "masculine",
+   "short": [
+    "ppb"
+   ],
+   "forms": {
+    "one|": "del per milliard",
+    "one|genitive": "del per milliards",
+    "other|": "deler per milliard",
+    "other|genitive": "deler per milliards"
+   }
+  },
+  "concentr-percent": {
+   "gender": "masculine",
+   "short": [
+    "%"
+   ],
+   "forms": {
+    "one|": "prosent",
+    "one|genitive": "prosents",
+    "other|": "prosent",
+    "other|genitive": "prosents"
+   }
+  },
+  "concentr-permille": {
+   "gender": "masculine",
+   "short": [
+    "‰"
+   ],
+   "forms": {
+    "one|": "promille",
+    "one|genitive": "promilles",
+    "other|": "promille",
+    "other|genitive": "promilles"
+   }
+  },
+  "concentr-permyriad": {
+   "gender": "masculine",
+   "short": [
+    "‱"
+   ],
+   "forms": {
+    "one|": "promyriade",
+    "one|genitive": "promyriades",
+    "other|": "promyriade",
+    "other|genitive": "promyriades"
+   }
+  },
+  "consumption-liter-per-100-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "L/100km",
+    "l/100 km"
+   ],
+   "forms": {
+    "one|": "liter per 100 kilometer",
+    "one|genitive": "liter per 100 kilometers",
+    "other|": "liter per 100 kilometer",
+    "other|genitive": "liter per 100 kilometers"
+   }
+  },
+  "consumption-liter-per-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "L/km",
+    "l/km"
+   ],
+   "forms": {
+    "one|": "liter per kilometer",
+    "one|genitive": "liter per kilometers",
+    "other|": "liter per kilometer",
+    "other|genitive": "liter per kilometers"
+   }
+  },
+  "consumption-mile-per-gallon": {
+   "gender": "masculine",
+   "short": [
+    "mpg US",
+    "mpg"
+   ],
+   "forms": {
+    "one|": "mile per gallon",
+    "other|": "miles per gallon"
+   }
+  },
+  "consumption-mile-per-gallon-imperial": {
+   "gender": "masculine",
+   "short": [
+    "mpg Imp.",
+    "mpg brit."
+   ],
+   "forms": {
+    "one|": "mile per britisk gallon",
+    "other|": "miles per britisk gallon"
+   }
+  },
+  "digital-bit": {
+   "gender": "masculine",
+   "short": [
+    "bit"
+   ],
+   "forms": {
+    "one|genitive": "bits",
+    "other|genitive": "bits"
+   }
+  },
+  "digital-byte": {
+   "gender": "masculine",
+   "short": [
+    "byte",
+    "B"
+   ],
+   "forms": {
+    "one|": "byte",
+    "one|genitive": "bytes",
+    "other|": "byte",
+    "other|genitive": "bytes"
+   }
+  },
+  "digital-gigabit": {
+   "gender": "masculine",
+   "short": [
+    "Gb"
+   ],
+   "forms": {
+    "one|": "gigabit",
+    "one|genitive": "gigabits",
+    "other|": "gigabit",
+    "other|genitive": "gigabits"
+   }
+  },
+  "digital-gigabyte": {
+   "gender": "masculine",
+   "short": [
+    "GB"
+   ],
+   "forms": {
+    "one|": "gigabyte",
+    "one|genitive": "gigabytes",
+    "other|": "gigabyte",
+    "other|genitive": "gigabytes"
+   }
+  },
+  "digital-kilobit": {
+   "gender": "masculine",
+   "short": [
+    "kb"
+   ],
+   "forms": {
+    "one|": "kilobit",
+    "one|genitive": "kilobits",
+    "other|": "kilobit",
+    "other|genitive": "kilobits"
+   }
+  },
+  "digital-kilobyte": {
+   "gender": "masculine",
+   "short": [
+    "kB"
+   ],
+   "forms": {
+    "one|": "kilobyte",
+    "one|genitive": "kilobytes",
+    "other|": "kilobyte",
+    "other|genitive": "kilobytes"
+   }
+  },
+  "digital-megabit": {
+   "gender": "masculine",
+   "short": [
+    "Mb"
+   ],
+   "forms": {
+    "one|": "megabit",
+    "one|genitive": "megabits",
+    "other|": "megabit",
+    "other|genitive": "megabits"
+   }
+  },
+  "digital-megabyte": {
+   "gender": "masculine",
+   "short": [
+    "MB"
+   ],
+   "forms": {
+    "one|": "megabyte",
+    "one|genitive": "megabytes",
+    "other|": "megabyte",
+    "other|genitive": "megabytes"
+   }
+  },
+  "digital-petabyte": {
+   "gender": "masculine",
+   "short": [
+    "PB"
+   ],
+   "forms": {
+    "one|": "petabyte",
+    "one|genitive": "petabytes",
+    "other|": "petabyte",
+    "other|genitive": "petabytes"
+   }
+  },
+  "digital-terabit": {
+   "gender": "masculine",
+   "short": [
+    "Tb"
+   ],
+   "forms": {
+    "one|": "terabit",
+    "one|genitive": "terabits",
+    "other|": "terabit",
+    "other|genitive": "terabits"
+   }
+  },
+  "digital-terabyte": {
+   "gender": "masculine",
+   "short": [
+    "TB"
+   ],
+   "forms": {
+    "one|": "terabyte",
+    "one|genitive": "terabytes",
+    "other|": "terabyte",
+    "other|genitive": "terabytes"
+   }
+  },
+  "duration-century": {
+   "gender": "neuter",
+   "short": [
+    "c",
+    "årh."
+   ],
+   "forms": {
+    "one|": "århundre",
+    "one|genitive": "århundres",
+    "other|": "århundrer",
+    "other|genitive": "århundrers"
+   }
+  },
+  "duration-day": {
+   "gender": "neuter",
+   "short": [
+    "d"
+   ],
+   "forms": {
+    "one|": "døgn",
+    "one|genitive": "døgns",
+    "other|": "døgn",
+    "other|genitive": "døgns"
+   }
+  },
+  "duration-decade": {
+   "gender": "neuter",
+   "short": [
+    "dec",
+    "tiår"
+   ],
+   "forms": {
+    "one|genitive": "tiårs",
+    "other|": "tiår",
+    "other|genitive": "tiårs"
+   }
+  },
+  "duration-hour": {
+   "gender": "masculine",
+   "short": [
+    "h",
+    "t"
+   ],
+   "forms": {
+    "one|": "time",
+    "one|genitive": "times",
+    "other|": "timer",
+    "other|genitive": "timers"
+   }
+  },
+  "duration-microsecond": {
+   "gender": "neuter",
+   "short": [
+    "μs"
+   ],
+   "forms": {
+    "one|": "mikrosekund",
+    "one|genitive": "mikrosekunds",
+    "other|": "mikrosekunder",
+    "other|genitive": "mikrosekunders"
+   }
+  },
+  "duration-millisecond": {
+   "gender": "neuter",
+   "short": [
+    "ms"
+   ],
+   "forms": {
+    "one|": "millisekund",
+    "one|genitive": "millisekunds",
+    "other|": "millisekunder",
+    "other|genitive": "millisekunders"
+   }
+  },
+  "duration-minute": {
+   "gender": "neuter",
+   "short": [
+    "min"
+   ],
+   "forms": {
+    "one|": "minutt",
+    "one|genitive": "minutts",
+    "other|": "minutter",
+    "other|genitive": "minutters"
+   }
+  },
+  "duration-month": {
+   "gender": "masculine",
+   "short": [
+    "m",
+    "md."
+   ],
+   "forms": {
+    "one|": "måned",
+    "one|genitive": "måneds",
+    "other|": "måneder",
+    "other|genitive": "måneders"
+   }
+  },
+  "duration-nanosecond": {
+   "gender": "neuter",
+   "short": [
+    "ns"
+   ],
+   "forms": {
+    "one|": "nanosekund",
+    "one|genitive": "nanosekunds",
+    "other|": "nanosekunder",
+    "other|genitive": "nanosekunders"
+   }
+  },
+  "duration-night": {
+   "gender": "masculine",
+   "short": [
+    "natt",
+    "netter"
+   ],
+   "forms": {
+    "one|": "natt",
+    "one|genitive": "natts",
+    "other|": "netter",
+    "other|genitive": "netters"
+   }
+  },
+  "duration-quarter": {
+   "gender": "neuter",
+   "short": [
+    "q",
+    "kvt"
+   ],
+   "forms": {
+    "one|": "kvartal",
+    "one|genitive": "kvartals",
+    "other|": "kvartaler",
+    "other|genitive": "kvartalers"
+   }
+  },
+  "duration-second": {
+   "gender": "neuter",
+   "short": [
+    "s",
+    "sek"
+   ],
+   "forms": {
+    "one|": "sekund",
+    "one|genitive": "sekunds",
+    "other|": "sekunder",
+    "other|genitive": "sekunders"
+   }
+  },
+  "duration-week": {
+   "gender": "masculine",
+   "short": [
+    "w",
+    "u"
+   ],
+   "forms": {
+    "one|": "uke",
+    "one|genitive": "ukes",
+    "other|": "uker",
+    "other|genitive": "ukers"
+   }
+  },
+  "duration-year": {
+   "gender": "neuter",
+   "short": [
+    "y",
+    "år"
+   ],
+   "forms": {
+    "one|genitive": "års",
+    "other|": "år",
+    "other|genitive": "års"
+   }
+  },
+  "electric-ampere": {
+   "gender": "masculine",
+   "short": [
+    "A"
+   ],
+   "forms": {
+    "one|": "ampere",
+    "one|genitive": "amperes",
+    "other|": "ampere",
+    "other|genitive": "amperes"
+   }
+  },
+  "electric-coulomb": {
+   "gender": "",
+   "short": [
+    "C"
+   ],
+   "forms": {
+    "one|": "coulomb",
+    "other|": "coulomb"
+   }
+  },
+  "electric-farad": {
+   "gender": "",
+   "short": [
+    "F"
+   ],
+   "forms": {
+    "one|": "farad",
+    "other|": "farad"
+   }
+  },
+  "electric-henry": {
+   "gender": "",
+   "short": [
+    "H"
+   ],
+   "forms": {
+    "one|": "henry",
+    "other|": "henry"
+   }
+  },
+  "electric-milliampere": {
+   "gender": "masculine",
+   "short": [
+    "mA"
+   ],
+   "forms": {
+    "one|": "milliampere",
+    "one|genitive": "milliamperes",
+    "other|": "milliampere",
+    "other|genitive": "milliamperes"
+   }
+  },
+  "electric-ohm": {
+   "gender": "masculine",
+   "short": [
+    "Ω"
+   ],
+   "forms": {
+    "one|": "ohm",
+    "one|genitive": "ohms",
+    "other|": "ohm",
+    "other|genitive": "ohms"
+   }
+  },
+  "electric-siemens": {
+   "gender": "",
+   "short": [
+    "S"
+   ],
+   "forms": {
+    "one|": "siemens",
+    "other|": "siemens"
+   }
+  },
+  "electric-volt": {
+   "gender": "masculine",
+   "short": [
+    "V"
+   ],
+   "forms": {
+    "one|": "volt",
+    "one|genitive": "volts",
+    "other|": "volt",
+    "other|genitive": "volts"
+   }
+  },
+  "energy-becquerel": {
+   "gender": "",
+   "short": [
+    "Bq"
+   ],
+   "forms": {
+    "one|": "becquerel",
+    "other|": "becquerel"
+   }
+  },
+  "energy-calorie": {
+   "gender": "masculine",
+   "short": [
+    "cal"
+   ],
+   "forms": {
+    "one|": "kalori",
+    "one|genitive": "kaloris",
+    "other|": "kalorier",
+    "other|genitive": "kaloriers"
+   }
+  },
+  "energy-calorie-it": {
+   "gender": "",
+   "short": [
+    "cal-IT"
+   ],
+   "forms": {
+    "one|": "kalori [IT]",
+    "other|": "kalorier [IT]"
+   }
+  },
+  "energy-electronvolt": {
+   "gender": "",
+   "short": [
+    "eV"
+   ],
+   "forms": {
+    "one|": "elektronvolt",
+    "other|": "elektronvolt"
+   }
+  },
+  "energy-gray": {
+   "gender": "",
+   "short": [
+    "Gy"
+   ],
+   "forms": {
+    "one|": "gray",
+    "other|": "gray"
+   }
+  },
+  "energy-joule": {
+   "gender": "masculine",
+   "short": [
+    "J"
+   ],
+   "forms": {
+    "one|": "joule",
+    "one|genitive": "joules",
+    "other|": "joule",
+    "other|genitive": "joules"
+   }
+  },
+  "energy-kilocalorie": {
+   "gender": "masculine",
+   "short": [
+    "kcal"
+   ],
+   "forms": {
+    "one|": "kilokalori",
+    "one|genitive": "kilokaloris",
+    "other|": "kilokalorier",
+    "other|genitive": "kilokaloriers"
+   }
+  },
+  "energy-kilojoule": {
+   "gender": "masculine",
+   "short": [
+    "kJ"
+   ],
+   "forms": {
+    "one|": "kilojoule",
+    "one|genitive": "kilojoules",
+    "other|": "kilojoule",
+    "other|genitive": "kilojoules"
+   }
+  },
+  "energy-kilowatt-hour": {
+   "gender": "masculine",
+   "short": [
+    "kWh"
+   ],
+   "forms": {
+    "one|": "kilowattime",
+    "one|genitive": "kilowattimes",
+    "other|": "kilowattimer",
+    "other|genitive": "kilowattimers"
+   }
+  },
+  "energy-sievert": {
+   "gender": "",
+   "short": [
+    "Sv"
+   ],
+   "forms": {
+    "one|": "sievert",
+    "other|": "sievert"
+   }
+  },
+  "energy-therm-us": {
+   "gender": "",
+   "short": [
+    "US therm",
+    "therm"
+   ],
+   "forms": {
+    "other|": "therm"
+   }
+  },
+  "force-kilogram-force": {
+   "gender": "",
+   "short": [
+    "kgf",
+    "kp"
+   ],
+   "forms": {
+    "one|": "kilopond",
+    "other|": "kilopond"
+   }
+  },
+  "force-kilowatt-hour-per-100-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "kWh/100km",
+    "kWh/100 km"
+   ],
+   "forms": {
+    "one|": "kWh per 100 km",
+    "one|genitive": "kWh per 100 kilometers",
+    "other|": "kWh per 100 km",
+    "other|genitive": "kWh per 100 kilometers"
+   }
+  },
+  "force-newton": {
+   "gender": "masculine",
+   "short": [
+    "N"
+   ],
+   "forms": {
+    "one|": "newton",
+    "one|genitive": "newtons",
+    "other|": "newton",
+    "other|genitive": "newtons"
+   }
+  },
+  "force-pound-force": {
+   "gender": "",
+   "short": [
+    "lbf"
+   ],
+   "forms": {
+    "one|": "pound-force",
+    "other|": "pound-force"
+   }
+  },
+  "frequency-gigahertz": {
+   "gender": "masculine",
+   "short": [
+    "GHz"
+   ],
+   "forms": {
+    "one|": "gigahertz",
+    "one|genitive": "gigahertz'",
+    "other|": "gigahertz",
+    "other|genitive": "gigahertz'"
+   }
+  },
+  "frequency-hertz": {
+   "gender": "masculine",
+   "short": [
+    "Hz"
+   ],
+   "forms": {
+    "one|": "hertz",
+    "one|genitive": "hertz'",
+    "other|": "hertz",
+    "other|genitive": "hertz'"
+   }
+  },
+  "frequency-kilohertz": {
+   "gender": "masculine",
+   "short": [
+    "kHz"
+   ],
+   "forms": {
+    "one|": "kilohertz",
+    "one|genitive": "kilohertz'",
+    "other|": "kilohertz",
+    "other|genitive": "kilohertz'"
+   }
+  },
+  "frequency-megahertz": {
+   "gender": "masculine",
+   "short": [
+    "MHz"
+   ],
+   "forms": {
+    "one|": "megahertz",
+    "one|genitive": "megahertz'",
+    "other|": "megahertz",
+    "other|genitive": "megahertz'"
+   }
+  },
+  "graphics-dot": {
+   "gender": "",
+   "short": [
+    "pkt"
+   ],
+   "forms": {
+    "one|": "punkt",
+    "other|": "punkter"
+   }
+  },
+  "graphics-dot-per-inch": {
+   "gender": "",
+   "short": [
+    "dpi"
+   ],
+   "forms": {
+    "one|": "punkt per tomme",
+    "other|": "punkter per tomme"
+   }
+  },
+  "graphics-em": {
+   "gender": "masculine",
+   "short": [
+    "em",
+    "gefirt"
+   ],
+   "forms": {
+    "one|genitive": "gefirts",
+    "other|": "gefirt",
+    "other|genitive": "gefirts"
+   }
+  },
+  "graphics-megapixel": {
+   "gender": "masculine",
+   "short": [
+    "MP"
+   ],
+   "forms": {
+    "one|": "megapiksel",
+    "one|genitive": "megapiksels",
+    "other|": "megapiksler",
+    "other|genitive": "megapikslers"
+   }
+  },
+  "graphics-pixel": {
+   "gender": "masculine",
+   "short": [
+    "px"
+   ],
+   "forms": {
+    "one|": "piksel",
+    "one|genitive": "piksels",
+    "other|": "piksler",
+    "other|genitive": "pikslers"
+   }
+  },
+  "graphics-pixel-per-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "ppcm"
+   ],
+   "forms": {
+    "one|": "piksel per centimeter",
+    "one|genitive": "piksel per centimeters",
+    "other|": "piksler per centimeter",
+    "other|genitive": "piksler per centimeters"
+   }
+  },
+  "graphics-pixel-per-inch": {
+   "gender": "",
+   "short": [
+    "ppi"
+   ],
+   "forms": {
+    "one|": "piksel per tomme",
+    "other|": "piksler per tomme"
+   }
+  },
+  "length-astronomical-unit": {
+   "gender": "",
+   "short": [
+    "au",
+    "AU"
+   ],
+   "forms": {
+    "one|": "astronomisk enhet",
+    "other|": "astronomiske enheter"
+   }
+  },
+  "length-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "cm"
+   ],
+   "forms": {
+    "one|": "centimeter",
+    "one|genitive": "centimeters",
+    "other|": "centimeter",
+    "other|genitive": "centimeters"
+   }
+  },
+  "length-decimeter": {
+   "gender": "masculine",
+   "short": [
+    "dm"
+   ],
+   "forms": {
+    "one|": "desimeter",
+    "one|genitive": "desimeters",
+    "other|": "desimeter",
+    "other|genitive": "desimeters"
+   }
+  },
+  "length-earth-radius": {
+   "gender": "",
+   "short": [
+    "R⊕"
+   ],
+   "forms": {
+    "one|": "jordradius",
+    "other|": "jordradier"
+   }
+  },
+  "length-fathom": {
+   "gender": "",
+   "short": [
+    "fth",
+    "fm"
+   ],
+   "forms": {
+    "one|": "favn",
+    "other|": "favner"
+   }
+  },
+  "length-foot": {
+   "gender": "masculine",
+   "short": [
+    "ft",
+    "fot"
+   ],
+   "forms": {
+    "other|": "fot"
+   }
+  },
+  "length-furlong": {
+   "gender": "",
+   "short": [
+    "fur"
+   ],
+   "forms": {
+    "one|": "furlong",
+    "other|": "furlong"
+   }
+  },
+  "length-inch": {
+   "gender": "masculine",
+   "short": [
+    "tomme",
+    "tommer"
+   ],
+   "forms": {
+    "one|": "tomme",
+    "other|": "tommer"
+   }
+  },
+  "length-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "km"
+   ],
+   "forms": {
+    "one|": "kilometer",
+    "one|genitive": "kilometers",
+    "other|": "kilometer",
+    "other|genitive": "kilometers"
+   }
+  },
+  "length-light-year": {
+   "gender": "",
+   "short": [
+    "ly"
+   ],
+   "forms": {
+    "one|": "lysår",
+    "other|": "lysår"
+   }
+  },
+  "length-meter": {
+   "gender": "masculine",
+   "short": [
+    "m"
+   ],
+   "forms": {
+    "one|": "meter",
+    "one|genitive": "meters",
+    "other|": "meter",
+    "other|genitive": "meters"
+   }
+  },
+  "length-micrometer": {
+   "gender": "masculine",
+   "short": [
+    "μm"
+   ],
+   "forms": {
+    "one|": "mikrometer",
+    "one|genitive": "mikrometers",
+    "other|": "mikrometer",
+    "other|genitive": "mikrometers"
+   }
+  },
+  "length-mile": {
+   "gender": "masculine",
+   "short": [
+    "mile",
+    "miles"
+   ],
+   "forms": {
+    "one|": "mile",
+    "other|": "miles"
+   }
+  },
+  "length-mile-scandinavian": {
+   "gender": "masculine",
+   "short": [
+    "smi",
+    "mil"
+   ],
+   "forms": {
+    "one|genitive": "mils",
+    "other|": "mil",
+    "other|genitive": "mils"
+   }
+  },
+  "length-millimeter": {
+   "gender": "masculine",
+   "short": [
+    "mm"
+   ],
+   "forms": {
+    "one|": "millimeter",
+    "one|genitive": "millimeters",
+    "other|": "millimeter",
+    "other|genitive": "millimeters"
+   }
+  },
+  "length-nanometer": {
+   "gender": "masculine",
+   "short": [
+    "nm"
+   ],
+   "forms": {
+    "one|": "nanometer",
+    "one|genitive": "nanometers",
+    "other|": "nanometer",
+    "other|genitive": "nanometers"
+   }
+  },
+  "length-nautical-mile": {
+   "gender": "",
+   "short": [
+    "nmi"
+   ],
+   "forms": {
+    "one|": "nautisk mil",
+    "other|": "nautiske mil"
+   }
+  },
+  "length-parsec": {
+   "gender": "masculine",
+   "short": [
+    "pc"
+   ],
+   "forms": {
+    "one|": "parsec",
+    "other|": "parsec"
+   }
+  },
+  "length-picometer": {
+   "gender": "masculine",
+   "short": [
+    "pm"
+   ],
+   "forms": {
+    "one|": "pikometer",
+    "one|genitive": "pikometers",
+    "other|": "pikometer",
+    "other|genitive": "pikometers"
+   }
+  },
+  "length-point": {
+   "gender": "neuter",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "one|": "typografisk punkt",
+    "one|genitive": "typografisk punkts",
+    "other|": "typografiske punkter",
+    "other|genitive": "typografiske punkters"
+   }
+  },
+  "length-solar-radius": {
+   "gender": "masculine",
+   "short": [
+    "R☉"
+   ],
+   "forms": {
+    "one|": "solradius",
+    "other|": "solradier"
+   }
+  },
+  "length-yard": {
+   "gender": "masculine",
+   "short": [
+    "yd",
+    "yard"
+   ],
+   "forms": {
+    "other|": "yard"
+   }
+  },
+  "light-candela": {
+   "gender": "masculine",
+   "short": [
+    "cd"
+   ],
+   "forms": {
+    "one|": "candela",
+    "one|genitive": "candelas",
+    "other|": "candela",
+    "other|genitive": "candelas"
+   }
+  },
+  "light-lumen": {
+   "gender": "masculine",
+   "short": [
+    "lm"
+   ],
+   "forms": {
+    "one|": "lumen",
+    "one|genitive": "lumens",
+    "other|": "lumen",
+    "other|genitive": "lumens"
+   }
+  },
+  "light-lux": {
+   "gender": "masculine",
+   "short": [
+    "lx"
+   ],
+   "forms": {
+    "one|": "lux",
+    "one|genitive": "lux'",
+    "other|": "lux",
+    "other|genitive": "lux'"
+   }
+  },
+  "magnetic-tesla": {
+   "gender": "",
+   "short": [
+    "T"
+   ],
+   "forms": {
+    "one|": "tesla",
+    "other|": "tesla"
+   }
+  },
+  "magnetic-weber": {
+   "gender": "",
+   "short": [
+    "Wb"
+   ],
+   "forms": {
+    "one|": "weber",
+    "other|": "weber"
+   }
+  },
+  "mass-carat": {
+   "gender": "masculine",
+   "short": [
+    "CD",
+    "c"
+   ],
+   "forms": {
+    "one|": "karat",
+    "one|genitive": "karats",
+    "other|": "karat",
+    "other|genitive": "karats"
+   }
+  },
+  "mass-dalton": {
+   "gender": "masculine",
+   "short": [
+    "Da"
+   ],
+   "forms": {
+    "one|": "dalton",
+    "other|": "dalton"
+   }
+  },
+  "mass-earth-mass": {
+   "gender": "masculine",
+   "short": [
+    "M⊕"
+   ],
+   "forms": {
+    "one|": "jordmasse",
+    "other|": "jordmasser"
+   }
+  },
+  "mass-gram": {
+   "gender": "neuter",
+   "short": [
+    "g"
+   ],
+   "forms": {
+    "one|": "gram",
+    "one|genitive": "grams",
+    "other|": "gram",
+    "other|genitive": "grams"
+   }
+  },
+  "mass-kilogram": {
+   "gender": "neuter",
+   "short": [
+    "kg"
+   ],
+   "forms": {
+    "one|": "kilogram",
+    "one|genitive": "kilograms",
+    "other|": "kilogram",
+    "other|genitive": "kilograms"
+   }
+  },
+  "mass-microgram": {
+   "gender": "neuter",
+   "short": [
+    "μg"
+   ],
+   "forms": {
+    "one|": "mikrogram",
+    "one|genitive": "mikrograms",
+    "other|": "mikrogram",
+    "other|genitive": "mikrograms"
+   }
+  },
+  "mass-milligram": {
+   "gender": "neuter",
+   "short": [
+    "mg"
+   ],
+   "forms": {
+    "one|": "milligram",
+    "one|genitive": "milligrams",
+    "other|": "milligram",
+    "other|genitive": "milligrams"
+   }
+  },
+  "mass-ounce": {
+   "gender": "masculine",
+   "short": [
+    "unse",
+    "unser"
+   ],
+   "forms": {
+    "one|": "unse",
+    "other|": "unser"
+   }
+  },
+  "mass-ounce-troy": {
+   "gender": "",
+   "short": [
+    "oz t",
+    "oz tr"
+   ],
+   "forms": {
+    "one|": "troy ounce",
+    "other|": "troy ounce"
+   }
+  },
+  "mass-pound": {
+   "gender": "neuter",
+   "short": [
+    "lb",
+    "pund"
+   ],
+   "forms": {
+    "other|": "pund"
+   }
+  },
+  "mass-solar-mass": {
+   "gender": "masculine",
+   "short": [
+    "M☉"
+   ],
+   "forms": {
+    "one|": "solmasse",
+    "other|": "solmasser"
+   }
+  },
+  "mass-stone": {
+   "gender": "",
+   "short": [
+    "st"
+   ],
+   "forms": {
+    "one|": "stone",
+    "other|": "stone"
+   }
+  },
+  "mass-ton": {
+   "gender": "",
+   "short": [
+    "tn",
+    "am. tonn"
+   ],
+   "forms": {
+    "one|": "amerikansk tonn",
+    "other|": "amerikanske tonn"
+   }
+  },
+  "mass-tonne": {
+   "gender": "neuter",
+   "short": [
+    "t"
+   ],
+   "forms": {
+    "one|": "tonn",
+    "one|genitive": "tonns",
+    "other|": "tonn",
+    "other|genitive": "tonns"
+   }
+  },
+  "power-gigawatt": {
+   "gender": "masculine",
+   "short": [
+    "GW"
+   ],
+   "forms": {
+    "one|": "gigawatt",
+    "one|genitive": "gigawatts",
+    "other|": "gigawatt",
+    "other|genitive": "gigawatts"
+   }
+  },
+  "power-horsepower": {
+   "gender": "",
+   "short": [
+    "hp",
+    "hk"
+   ],
+   "forms": {
+    "one|": "hestekraft",
+    "other|": "hestekrefter"
+   }
+  },
+  "power-kilowatt": {
+   "gender": "masculine",
+   "short": [
+    "kW"
+   ],
+   "forms": {
+    "one|": "kilowatt",
+    "one|genitive": "kilowatts",
+    "other|": "kilowatt",
+    "other|genitive": "kilowatts"
+   }
+  },
+  "power-megawatt": {
+   "gender": "masculine",
+   "short": [
+    "MW"
+   ],
+   "forms": {
+    "one|": "megawatt",
+    "one|genitive": "megawatts",
+    "other|": "megawatt",
+    "other|genitive": "megawatts"
+   }
+  },
+  "power-milliwatt": {
+   "gender": "masculine",
+   "short": [
+    "mW"
+   ],
+   "forms": {
+    "one|": "milliwatt",
+    "one|genitive": "milliwatts",
+    "other|": "milliwatt",
+    "other|genitive": "milliwatts"
+   }
+  },
+  "power-watt": {
+   "gender": "masculine",
+   "short": [
+    "W"
+   ],
+   "forms": {
+    "one|": "watt",
+    "one|genitive": "watts",
+    "other|": "watt",
+    "other|genitive": "watts"
+   }
+  },
+  "pressure-atmosphere": {
+   "gender": "masculine",
+   "short": [
+    "atm"
+   ],
+   "forms": {
+    "one|": "atmosfære",
+    "one|genitive": "atmosfæres",
+    "other|": "atmosfærer",
+    "other|genitive": "atmosfærers"
+   }
+  },
+  "pressure-bar": {
+   "gender": "masculine",
+   "short": [
+    "bar"
+   ],
+   "forms": {
+    "one|genitive": "bars",
+    "other|genitive": "bars"
+   }
+  },
+  "pressure-hectopascal": {
+   "gender": "masculine",
+   "short": [
+    "hPa"
+   ],
+   "forms": {
+    "one|": "hektopascal",
+    "one|genitive": "hektopascals",
+    "other|": "hektopascal",
+    "other|genitive": "hektopascals"
+   }
+  },
+  "pressure-inch-ofhg": {
+   "gender": "",
+   "short": [
+    "inHg"
+   ],
+   "forms": {
+    "one|": "tomme kvikksølv",
+    "other|": "tommer kvikksølv"
+   }
+  },
+  "pressure-kilopascal": {
+   "gender": "masculine",
+   "short": [
+    "kPa"
+   ],
+   "forms": {
+    "one|": "kilopascal",
+    "one|genitive": "kilopascals",
+    "other|": "kilopascal",
+    "other|genitive": "kilopascals"
+   }
+  },
+  "pressure-megapascal": {
+   "gender": "masculine",
+   "short": [
+    "MPa"
+   ],
+   "forms": {
+    "one|": "megapascal",
+    "one|genitive": "megapascals",
+    "other|": "megapascal",
+    "other|genitive": "megapascals"
+   }
+  },
+  "pressure-millibar": {
+   "gender": "masculine",
+   "short": [
+    "mbar"
+   ],
+   "forms": {
+    "one|": "millibar",
+    "one|genitive": "millibars",
+    "other|": "millibar",
+    "other|genitive": "millibars"
+   }
+  },
+  "pressure-millimeter-ofhg": {
+   "gender": "masculine",
+   "short": [
+    "mm Hg",
+    "mmHg"
+   ],
+   "forms": {
+    "one|": "millimeter kvikksølv",
+    "one|genitive": "millimeter kvikksølvs",
+    "other|": "millimeter kvikksølv",
+    "other|genitive": "millimeter kvikksølvs"
+   }
+  },
+  "pressure-ofhg": {
+   "gender": "",
+   "short": [
+    "Hg"
+   ],
+   "forms": {
+    "one|": "kvikksølv",
+    "other|": "kvikksølv"
+   }
+  },
+  "pressure-pascal": {
+   "gender": "masculine",
+   "short": [
+    "Pa"
+   ],
+   "forms": {
+    "one|": "pascal",
+    "one|genitive": "pascals",
+    "other|": "pascal",
+    "other|genitive": "pascals"
+   }
+  },
+  "pressure-pound-force-per-square-inch": {
+   "gender": "",
+   "short": [
+    "psi"
+   ],
+   "forms": {
+    "one|": "pund per kvadrattomme",
+    "other|": "pund per kvadrattomme"
+   }
+  },
+  "speed-kilometer-per-hour": {
+   "gender": "masculine",
+   "short": [
+    "km/h",
+    "km/t"
+   ],
+   "forms": {
+    "one|": "kilometer per time",
+    "one|genitive": "kilometer per times",
+    "other|": "kilometer per time",
+    "other|genitive": "kilometer per times"
+   }
+  },
+  "speed-knot": {
+   "gender": "",
+   "short": [
+    "kn"
+   ],
+   "forms": {
+    "one|": "knop",
+    "other|": "knop"
+   }
+  },
+  "speed-light-speed": {
+   "gender": "neuter",
+   "short": [
+    "light",
+    "lys"
+   ],
+   "forms": {
+    "one|genitive": "lys'",
+    "other|": "lys",
+    "other|genitive": "lys'"
+   }
+  },
+  "speed-meter-per-second": {
+   "gender": "masculine",
+   "short": [
+    "m/s"
+   ],
+   "forms": {
+    "one|": "meter per sekund",
+    "one|genitive": "meter per sekunds",
+    "other|": "meter per sekund",
+    "other|genitive": "meter per sekunds"
+   }
+  },
+  "speed-mile-per-hour": {
+   "gender": "masculine",
+   "short": [
+    "mile/t",
+    "miles/t"
+   ],
+   "forms": {
+    "one|": "engelsk mil per time",
+    "other|": "engelske mil per time"
+   }
+  },
+  "temperature-celsius": {
+   "gender": "masculine",
+   "short": [
+    "°C"
+   ],
+   "forms": {
+    "one|": "grad celsius",
+    "one|genitive": "celsiusgrads",
+    "other|": "grader celsius",
+    "other|genitive": "celsiusgraders"
+   }
+  },
+  "temperature-fahrenheit": {
+   "gender": "masculine",
+   "short": [
+    "°F"
+   ],
+   "forms": {
+    "one|": "grad fahrenheit",
+    "other|": "grader fahrenheit"
+   }
+  },
+  "temperature-generic": {
+   "gender": "masculine",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "one|": "grad",
+    "one|genitive": "grads",
+    "other|": "grader",
+    "other|genitive": "graders"
+   }
+  },
+  "temperature-kelvin": {
+   "gender": "masculine",
+   "short": [
+    "K"
+   ],
+   "forms": {
+    "one|": "kelvin",
+    "one|genitive": "kelvins",
+    "other|": "kelvin",
+    "other|genitive": "kelvins"
+   }
+  },
+  "torque-newton-meter": {
+   "gender": "masculine",
+   "short": [
+    "N⋅m",
+    "Nm"
+   ],
+   "forms": {
+    "one|": "newtonmeter",
+    "one|genitive": "newtonmeters",
+    "other|": "newtonmeter",
+    "other|genitive": "newtonmeters"
+   }
+  },
+  "torque-pound-force-foot": {
+   "gender": "",
+   "short": [
+    "lbf⋅ft"
+   ],
+   "forms": {
+    "one|": "pound-foot",
+    "other|": "pound-foot"
+   }
+  },
+  "volume-acre-foot": {
+   "gender": "",
+   "short": [
+    "ac ft",
+    "ac-fot"
+   ],
+   "forms": {
+    "one|": "acre-fot",
+    "other|": "acre-fot"
+   }
+  },
+  "volume-barrel": {
+   "gender": "neuter",
+   "short": [
+    "bbl",
+    "fat"
+   ],
+   "forms": {
+    "other|": "fat"
+   }
+  },
+  "volume-bushel": {
+   "gender": "",
+   "short": [
+    "bu"
+   ],
+   "forms": {
+    "one|": "bushel",
+    "other|": "bushel"
+   }
+  },
+  "volume-centiliter": {
+   "gender": "masculine",
+   "short": [
+    "cL",
+    "cl"
+   ],
+   "forms": {
+    "one|": "centiliter",
+    "one|genitive": "centiliters",
+    "other|": "centiliter",
+    "other|genitive": "centiliters"
+   }
+  },
+  "volume-cubic-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "cm³"
+   ],
+   "forms": {
+    "one|": "kubikkcentimeter",
+    "one|genitive": "kubikkcentimeters",
+    "other|": "kubikkcentimeter",
+    "other|genitive": "kubikkcentimeters"
+   }
+  },
+  "volume-cubic-foot": {
+   "gender": "masculine",
+   "short": [
+    "ft³",
+    "fot³"
+   ],
+   "forms": {
+    "one|": "kubikkfot",
+    "other|": "kubikkfot"
+   }
+  },
+  "volume-cubic-inch": {
+   "gender": "masculine",
+   "short": [
+    "tomme³",
+    "tommer³"
+   ],
+   "forms": {
+    "one|": "kubikktomme",
+    "other|": "kubikktommer"
+   }
+  },
+  "volume-cubic-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "km³"
+   ],
+   "forms": {
+    "one|": "kubikkilometer",
+    "one|genitive": "kubikkilometers",
+    "other|": "kubikkilometer",
+    "other|genitive": "kubikkilometers"
+   }
+  },
+  "volume-cubic-meter": {
+   "gender": "masculine",
+   "short": [
+    "m³"
+   ],
+   "forms": {
+    "one|": "kubikkmeter",
+    "one|genitive": "kubikkmeters",
+    "other|": "kubikkmeter",
+    "other|genitive": "kubikkmeters"
+   }
+  },
+  "volume-cubic-mile": {
+   "gender": "masculine",
+   "short": [
+    "mile³",
+    "miles³"
+   ],
+   "forms": {
+    "one|": "kubikkmile",
+    "other|": "kubikkmile"
+   }
+  },
+  "volume-cubic-yard": {
+   "gender": "",
+   "short": [
+    "yd³",
+    "yard³"
+   ],
+   "forms": {
+    "one|": "kubikkyard",
+    "other|": "kubikkyard"
+   }
+  },
+  "volume-cup": {
+   "gender": "masculine",
+   "short": [
+    "c",
+    "k"
+   ],
+   "forms": {
+    "one|": "kopp",
+    "other|": "kopper"
+   }
+  },
+  "volume-cup-metric": {
+   "gender": "masculine",
+   "short": [
+    "m. kopp",
+    "m. kopper"
+   ],
+   "forms": {
+    "one|": "metrisk kopp",
+    "one|genitive": "metrisk kopps",
+    "other|": "metriske kopper",
+    "other|genitive": "metriske koppers"
+   }
+  },
+  "volume-deciliter": {
+   "gender": "masculine",
+   "short": [
+    "dL",
+    "dl"
+   ],
+   "forms": {
+    "one|": "desiliter",
+    "one|genitive": "desiliters",
+    "other|": "desiliter",
+    "other|genitive": "desiliters"
+   }
+  },
+  "volume-dessert-spoon": {
+   "gender": "masculine",
+   "short": [
+    "dstspn",
+    "bs"
+   ],
+   "forms": {
+    "one|": "barneskje",
+    "other|": "barneskjeer"
+   }
+  },
+  "volume-dessert-spoon-imperial": {
+   "gender": "masculine",
+   "short": [
+    "dstspn Imp",
+    "imp. bs"
+   ],
+   "forms": {
+    "one|": "britisk barneskje",
+    "other|": "britiske barneskjeer"
+   }
+  },
+  "volume-dram": {
+   "gender": "masculine",
+   "short": [
+    "dram fl"
+   ],
+   "forms": {
+    "one|": "dram",
+    "other|": "dram"
+   }
+  },
+  "volume-drop": {
+   "gender": "masculine",
+   "short": [
+    "drop",
+    "dråpe"
+   ],
+   "forms": {
+    "other|": "dråper"
+   }
+  },
+  "volume-fluid-ounce": {
+   "gender": "masculine",
+   "short": [
+    "fl oz US",
+    "fl oz"
+   ],
+   "forms": {
+    "one|": "væskeunse",
+    "other|": "væskeunser"
+   }
+  },
+  "volume-fluid-ounce-imperial": {
+   "gender": "masculine",
+   "short": [
+    "fl oz Imp.",
+    "imp. fl oz"
+   ],
+   "forms": {
+    "one|": "britisk væskeunse",
+    "other|": "britiske væskeunser"
+   }
+  },
+  "volume-fluid-ounce-metric": {
+   "gender": "",
+   "short": [
+    "fl oz m."
+   ],
+   "forms": {
+    "one|": "metrisk væskeunse",
+    "other|": "metriske væskeunser"
+   }
+  },
+  "volume-gallon": {
+   "gender": "masculine",
+   "short": [
+    "gal US",
+    "gal"
+   ],
+   "forms": {
+    "one|": "gallon",
+    "other|": "gallon"
+   }
+  },
+  "volume-gallon-imperial": {
+   "gender": "masculine",
+   "short": [
+    "gal Imp.",
+    "brit. gal"
+   ],
+   "forms": {
+    "one|": "britisk gallon",
+    "other|": "britiske gallon"
+   }
+  },
+  "volume-hectoliter": {
+   "gender": "masculine",
+   "short": [
+    "hL",
+    "hl"
+   ],
+   "forms": {
+    "one|": "hektoliter",
+    "one|genitive": "hektoliters",
+    "other|": "hektoliter",
+    "other|genitive": "hektoliters"
+   }
+  },
+  "volume-jigger": {
+   "gender": "masculine",
+   "short": [
+    "jigger",
+    "shot"
+   ],
+   "forms": {
+    "other|": "shot"
+   }
+  },
+  "volume-liter": {
+   "gender": "masculine",
+   "short": [
+    "l"
+   ],
+   "forms": {
+    "one|": "liter",
+    "one|genitive": "liters",
+    "other|": "liter",
+    "other|genitive": "liters"
+   }
+  },
+  "volume-megaliter": {
+   "gender": "masculine",
+   "short": [
+    "ML",
+    "Ml"
+   ],
+   "forms": {
+    "one|": "megaliter",
+    "one|genitive": "megaliters",
+    "other|": "megaliter",
+    "other|genitive": "megaliters"
+   }
+  },
+  "volume-milliliter": {
+   "gender": "masculine",
+   "short": [
+    "mL",
+    "ml"
+   ],
+   "forms": {
+    "one|": "milliliter",
+    "one|genitive": "milliliters",
+    "other|": "milliliter",
+    "other|genitive": "milliliters"
+   }
+  },
+  "volume-pinch": {
+   "gender": "masculine",
+   "short": [
+    "klype",
+    "klyper"
+   ],
+   "forms": {
+    "one|": "klype",
+    "other|": "klyper"
+   }
+  },
+  "volume-pint": {
+   "gender": "masculine",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "one|": "pint",
+    "other|": "pint"
+   }
+  },
+  "volume-pint-metric": {
+   "gender": "masculine",
+   "short": [
+    "mpt"
+   ],
+   "forms": {
+    "one|": "metrisk pint",
+    "one|genitive": "metrisk pints",
+    "other|": "metriske pint",
+    "other|genitive": "metriske pints"
+   }
+  },
+  "volume-quart": {
+   "gender": "masculine",
+   "short": [
+    "qt"
+   ],
+   "forms": {
+    "one|": "quart",
+    "other|": "quart"
+   }
+  },
+  "volume-quart-imperial": {
+   "gender": "masculine",
+   "short": [
+    "qt Imp.",
+    "imp. quart"
+   ],
+   "forms": {
+    "one|": "britisk quart",
+    "other|": "britiske quart"
+   }
+  },
+  "volume-tablespoon": {
+   "gender": "masculine",
+   "short": [
+    "tbsp",
+    "ss"
+   ],
+   "forms": {
+    "one|": "spiseskje",
+    "other|": "spiseskjeer"
+   }
+  },
+  "volume-teaspoon": {
+   "gender": "masculine",
+   "short": [
+    "tsp",
+    "ts"
+   ],
+   "forms": {
+    "one|": "teskje",
+    "other|": "teskjeer"
+   }
+  }
+ },
+ "scales": {
+  "mill": 1000000,
+  "mrd": 1000000000,
+  "bill": 1000000000000
+ },
+ "decimal": ",",
+ "months": [
+  "januar",
+  "februar",
+  "mars",
+  "april",
+  "mai",
+  "juni",
+  "juli",
+  "august",
+  "september",
+  "oktober",
+  "november",
+  "desember"
+ ],
+ "date": "d. MMMM y"
+}

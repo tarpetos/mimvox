@@ -1,0 +1,116 @@
+# count
+Klassen har {28|tjugoåtta} elever.
+Det står {1|en} cykel utanför porten.
+De har {1|ett} barn och {1|en} katt.
+Vi sålde {21|tjugoen|tjugoett} biljetter på en timme.
+Han är {41|fyrtioett} år.
+Boken har {312|trehundratolv|tre hundra tolv} sidor.
+Byn har {1 045|ettusen fyrtiofem|tusen fyrtiofem} invånare.
+Arenan tar {40 000|fyrtiotusen} åskådare.
+Klippet har {1 000 000|en miljon} visningar.
+Landet har {10,5 miljoner|tio komma fem miljoner} invånare.
+Hon fick {1|ett} nytt jobb i våras.
+I snitt bor {2,2|två komma två} personer i varje hushåll.
+Rum {204|tvåhundrafyra} ligger längst bort.
+
+# range
+Paketet kommer om {3-5|tre till fem} dagar.
+Varje grupp har {10 - 15|tio till femton} personer.
+Priserna stiger med {5-7 %|fem till sju procent}.
+Sverige vann med {2-1|två ett} mot Norge.
+Det stod {0-0|noll noll} i paus.
+Hon var rektor {2015-2020|tjugohundrafemton till tjugohundratjugo}.
+Passar barn {3-6 år|tre till sex år}.
+Kriget varade {1939-45|nittonhundratrettionio till fyrtiofem}.
+Kom någon gång mellan {10-12|tio och tolv}.
+Kurs för {10-12-åringar|tio till tolvåringar} i sommar.
+
+# year
+Farmor är född {1954|nittonhundrafemtiofyra}.
+Valet hålls {2026|tjugohundratjugosex|tvåtusentjugosex}.
+Staden grundades {1252|tolvhundrafemtiotvå}.
+Rom brann år {64 e.Kr.|sextiofyra efter Kristus} enligt boken.
+Musiken från {80-talet|åttiotalet} är bäst.
+Kyrkan byggdes på {1700-talet|sjuttonhundratalet}.
+Sommaren {2005|tvåtusen fem} var regnig.
+
+# date
+Vi ses {20/11|tjugonde november} hos mig.
+Avtalet skrevs på {2024-04-05|femte april tjugohundratjugofyra}.
+Skolan börjar den {19 aug|nittonde augusti}.
+Läger {3-7 juli|tredje till sjunde juli} vid sjön.
+Festen är {lör 14/6|lördag fjortonde juni}.
+Han fyller år den {1 mars|första mars}.
+Rapporten kom {31.12.2019|trettioförsta december tjugohundranitton}.
+Hyran betalas senast den {30:e|trettionde}.
+Erbjudandet gäller {1/6-31/8|första juni till trettioförsta augusti}.
+
+# ordinal
+Hon slutade på {2:a|andra} plats.
+De bor på {4:e|fjärde} våningen.
+Det är {15:e|femtonde} året i rad.
+{Karl XII|Karl den tolfte} dog i Norge.
+Drottning {Elizabeth II|Elizabeth den andra} var populär.
+Läs {kapitel IV|kapitel fyra} till fredag.
+Min dotter går i {8:an|åttan}.
+Enligt {3 kap. 5 §|tredje kapitlet femte paragrafen} krävs tillstånd.
+
+# time
+Tåget går {kl. 14.20|klockan fjorton tjugo|klockan fjorton och tjugo}.
+Vi äter {kl 18|klockan arton}.
+Bion börjar {19:05|nitton noll fem}.
+Affären har öppet {10-18|tio till arton} på vardagar.
+Banken är öppen {mån-fre 9.30-15.00|måndag till fredag nio trettio till femton}.
+Hon somnade {halv 11|halv elva}.
+Klockan är {kvart i 5|kvart i fem}.
+Mötet tar {1 h 30 min|en timme trettio minuter}.
+
+# unit
+Stugan ligger {1,5 km|en komma fem kilometer|ett komma fem kilometer} bort.
+Man fick köra {70 km/h|sjuttio kilometer i timmen}.
+Köp {2 kg|två kilo} potatis.
+Det är {-7 °C|minus sju grader Celsius} ute.
+Rummet är {12 kvm|tolv kvadratmeter}.
+Telefonen har {256 GB|tvåhundrafemtiosex gigabyte}.
+Bordet är {60 x 120 cm|sextio gånger hundratjugo centimeter}.
+Häll i {1/2 dl|en halv deciliter} olja.
+Tillsätt {1 1/2 tsk|en och en halv tesked} salt.
+Väg upp {1/2 kg|ett halvt kilo} mjöl.
+Bilen drar {0,6 l/mil|noll komma sex liter per mil}.
+Motorn har {150 hk|hundrafemtio hästkrafter}.
+Kursen är på {15 hp|femton högskolepoäng}.
+Blodtrycket var {120/80|hundratjugo genom åttio}.
+
+# money
+Fikat kostade {85 kr|åttiofem kronor}.
+Cykeln kostar {1 500:-|ettusen femhundra kronor|femtonhundra kronor}.
+Mjölken kostar {16,90 kr|sexton kronor och nittio öre}.
+Hyran är {7 200 kr/mån|sjutusen tvåhundra kronor per månad}.
+Äpplen för {25 kr/kg|tjugofem kronor per kilo}.
+Bolaget omsätter {3,5 mkr|tre komma fem miljoner kronor}.
+Tröjan kostade {$25|tjugofem dollar}.
+Resan går på {400-500 €|fyrahundra till femhundra euro}.
+Muggar för {40 kr/st|fyrtio kronor styck}.
+Jag har bara {1 kr|en krona} kvar.
+
+# other
+Ring {08-123 45 67|noll åtta, ett två tre, fyra fem, sex sju} för att boka.
+Vid brand ringer du {112|ett ett två}.
+Är du sjuk kan du ringa {1177|elva sjuttiosju}.
+Koden är {4029|fyra noll två nio}.
+Bara {1/3|en tredjedel} röstade.
+{3 + 4 = 7|Tre plus fyra är lika med sju}.
+Uppdatera till version {17.4.1|sjutton punkt fyra punkt ett}.
+Vi bor på Storgatan {5B|fem B}, {211 42|två ett ett, fyra två} Malmö.
+Ta med {t.ex.|till exempel} frukt, bröd {m.m.|med mera} Vi grillar sen.
+Den {s.k.|så kallade} experten sa ett {s.k.|så kallat} skämt.
+En {36-årig|trettiosexårig} man bor i en {3-rummare|trerummare}.
+Kör {E4|E fyra} mot Uppsala i {ca|cirka} {20 min|tjugo minuter}.
+Tack {o|och} hej, det var {mkt|mycket} trevligt.
+Hon köpte en tom flaska på H och M.
+{Anst.form|Anställningsform}: vikariat, {tilltr.|tillträde} {1/9|första september}.
+Vi ses {lör|lördag} {el|eller} {sön|söndag} efter {kl. 18|klockan arton}.
+Han köpte en ny bil. {3|Tre} cyklar finns också i garaget.
+Bussen gick {före 6.30|före sex trettio} den {21:a|tjugoförsta}.
+Priset {per kWh|per kilowattimme} steg i natt.
+Meddela {ev.|eventuella} allergier till mig.

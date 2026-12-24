@@ -1,0 +1,112 @@
+# count
+A la classe hi ha {26|vint-i-sis} alumnes.
+Tinc {2|dues} germanes i {1|un} germà.
+Hi treballen {21|vint-i-una} persones.
+Avui faig {31|trenta-un} anys.
+El poble té {2.400|dos mil quatre-cents} habitants.
+Van venir {200|dues-centes} dones i {200|dos-cents} homes.
+S'han venut {1.250.000|un milió dues-centes cinquanta mil} entrades.
+Van repartir {22.500|vint-i-dues mil cinc-centes} mascaretes.
+De mitjana llegim {3,5|tres coma cinc} llibres l'any.
+La nota final és un {7,25|set coma vint-i-cinc}.
+En queden {2|dos} dels {10|deu}.
+Només {1|una} de les {2|dues} portes és oberta.
+Hi caben {10 000|deu mil} espectadors.
+Han vist el vídeo {3M|tres milions} de cops.
+
+# range
+Tardarà {3-5|tres a cinc} dies.
+Cal coure-ho entre {10 i 12|deu i dotze} minuts.
+Fa falta una colla de {15-20|quinze a vint} persones.
+Dura {1-2|una a dues} hores.
+El Girona va guanyar {3-1|tres a u}.
+El partit va acabar {0-0|zero a zero}.
+Va viure a París ({1921-1936|mil nou-cents vint-i-u a mil nou-cents trenta-sis}).
+Baixaran els preus un {5-10%|cinc a deu per cent}.
+Va guanyar la final per {6-4 i 7-5|sis a quatre i set a cinc}.
+
+# year
+La meva àvia va néixer el {1931|mil nou-cents trenta-u}.
+Els Jocs del {'92|noranta-dos} van canviar la ciutat.
+El {2021|dos mil vint-i-u} vam obrir la botiga.
+Vivien aquí l'any {218 aC|dos-cents divuit abans de Crist}.
+Als anys {70|setanta} hi havia una fàbrica.
+Són les fotos del curs {2022-23|dos mil vint-i-dos vint-i-tres}.
+
+# date
+Ens veiem el {14/3|catorze de març}.
+La factura és del {05/11/2023|cinc de novembre de dos mil vint-i-tres}.
+El mercat torna {l'1 d'octubre|l'u d'octubre}.
+La sessió serà el {dj. 21 de maig|dijous vint-i-u de maig}.
+Tancat {del 24/12 al 6/1|del vint-i-quatre de desembre al sis de gener}.
+Fitxer creat el {2024-02-09|nou de febrer de dos mil vint-i-quatre}.
+Obrim el {12 set.|dotze de setembre} al matí.
+La fira és {del 11 al 13|de l'onze al tretze} de juny.
+
+# ordinal
+Visc al {3r 2a|tercer segona}.
+És la {4a|quarta} vegada que truco.
+Han quedat els {1rs|primers} del grup.
+Fa {2n|segon} de batxillerat.
+Celebrem el {25è|vint-i-cinquè} aniversari.
+L'ermita és del segle {XII|dotze}.
+Va néixer al segle {V|cinquè}.
+Va regnar {Jaume I|Jaume primer}.
+Després va venir {Alfons XII|Alfons dotze}.
+Demà comencen les {III|Terceres} Jornades de Ràdio.
+Avui es presenta la {XXI|vint-i-unena} edició.
+
+# time
+Quedem a {les 9.30|les nou i trenta} al bar.
+El tren surt a {les 21:05|les vint-i-una i cinc}.
+La botiga obre {de 10 a 14 h|de deu a catorze hores}.
+Dinem a {la 1|la una}.
+La pel·lícula dura {2h 15min|dues hores i quinze minuts}.
+Arribaré a {2/4 de 8|dos quarts de vuit}.
+Obert {de dl. a dv.|de dilluns a divendres} al matí.
+El concert és a les {22 h|vint-i-dues hores}.
+Va fer els deu quilòmetres en un temps de {41:20|quaranta-un minuts i vint segons}.
+
+# unit
+Compra {1/2 kg|mig quilo} de tomàquets.
+Falta {1/2|mitja} hora.
+La ruta fa {12,5 km|dotze coma cinc quilòmetres}.
+No passis de {80 km/h|vuitanta quilòmetres per hora}.
+És un pis de {75m2|setanta-cinc metres quadrats}.
+Demà baixarem a {-3 ºC|menys tres graus Celsius}.
+Posa el forn a {180º|cent vuitanta graus}.
+La taula fa {80x120 cm|vuitanta per cent vint centímetres}.
+La finca té {21 ha|vint-i-una hectàrees}.
+Ha pujat un {2,1%|dos coma u per cent}.
+El mòbil té {128 GB|cent vint-i-vuit gigabytes}.
+Pren {500 mg|cinc-cents mil·ligrams} cada {8 h|vuit hores}.
+
+# money
+El menú val {14,50 €|catorze euros amb cinquanta cèntims}.
+Pago {750€/mes|set-cents cinquanta euros al mes} de lloguer.
+Les cireres van a {6€/kg|sis euros per quilo}.
+El projecte costa {2,5 M€|dos coma cinc milions d'euros}.
+Guanya {30k|trenta mil} l'any.
+Hi han posat {3 milions €|tres milions d'euros}.
+El llibre val {$20|vint dòlars}.
+Té entrades de {10-15 €|deu a quinze euros}.
+Abans costava {200 pts.|dues-centes pessetes}.
+
+# other
+Truca al {972 41 80 25|nou set dos, quatre u, vuit zero, dos cinc} al matí.
+Si hi ha foc, truca al {112|cent dotze}.
+El codi és {5830|cinc vuit tres zero}.
+Hi ha cues a l'{AP-7|AP set} i a la {C-31|C trenta-u}.
+Agafa la {L5|L cinc} del metro.
+És al {c/ Nou, 21|carrer Nou, vint-i-u}.
+L'oficina és a l'{Av. Roma, s/n|avinguda Roma, sense número}.
+La {Dra. Font|doctora Font} passa visita avui.
+Mira la {pàg. 21|pàgina vint-i-u} del llibre.
+Porta fruita, pa, {etc.|etcètera}
+La {COVID-19|COVID dinou} ho va aturar tot.
+{Tb|També} vindrà la Laia.
+No puc venir {pq|perquè} treballo.
+Llegeix el {cap. 3|capítol tres} per dilluns.
+Ho diu la Llei {7/1998|set barra mil nou-cents noranta-vuit}.
+Sabem que {3+4=7|tres més quatre és igual a set}.
+Em falten diòptries: {-2,25|menys dos coma vint-i-cinc}.

@@ -1,0 +1,2672 @@
+{
+ "numbers": {
+  "%spellout-numbering-year": {
+   "int": [
+    [0, 1, "=%spellout-numbering="]
+   ],
+   "dec": "=0.0="
+  },
+  "%spellout-numbering": {
+   "int": [
+    [0, 1, "אפס"],
+    [1, 1, "אחת"],
+    [2, 1, "שתיים"],
+    [3, 1, "שלוש"],
+    [4, 1, "ארבע"],
+    [5, 1, "חמש"],
+    [6, 1, "שש"],
+    [7, 1, "שבע"],
+    [8, 1, "שמונה"],
+    [9, 1, "תשע"],
+    [10, 10, "עשר"],
+    [11, 10, "אחת עשרה"],
+    [12, 10, "שתים עשרה"],
+    [13, 10, ">> עשרה"],
+    [20, 10, "עשרים[ >%%and-feminine>]"],
+    [30, 10, "שלושים[ >%%and-feminine>]"],
+    [40, 10, "ארבעים[ >%%and-feminine>]"],
+    [50, 10, "חמישים[ >%%and-feminine>]"],
+    [60, 10, "שישים[ >%%and-feminine>]"],
+    [70, 10, "שבעים[ >%%and-feminine>]"],
+    [80, 10, "שמונים[ >%%and-feminine>]"],
+    [90, 10, "תשעים[ >%%and-feminine>]"],
+    [100, 100, "מאה[ >%%and-feminine>]"],
+    [200, 100, "מאתיים[ >%%and-feminine>]"],
+    [300, 100, "<%spellout-numbering< מאות[ >%%and-feminine>]"],
+    [1000, 1000, "אלף[ >%%and-feminine>]"],
+    [2000, 1000, "אלפיים[ >%%and-feminine>]"],
+    [3000, 1000, "<%%thousands< אלפים[ >%%and-feminine>]"],
+    [11000, 1000, "<%%spellout-numbering-m< אלף[ >%%and-feminine>]"],
+    [1000000, 1000000, "מיליון[ >%%and-feminine>]"],
+    [2000000, 1000000, "שני מיליון[ >%%and-feminine>]"],
+    [3000000, 1000000, "<%%spellout-numbering-m< מיליון[ >%%and-feminine>]"],
+    [1000000000, 1000000000, "מיליארד[ >%%and-feminine>]"],
+    [2000000000, 1000000000, "שני מיליארד[ >%%and-feminine>]"],
+    [3000000000, 1000000000, "<%%spellout-numbering-m< מיליארד[ >%%and-feminine>]"],
+    [1000000000000, 1000000000000, "ביליון[ >%%and-feminine>]"],
+    [2000000000000, 1000000000000, "שני ביליון[ >%%and-feminine>]"],
+    [3000000000000, 1000000000000, "<%%spellout-numbering-m< ביליון[ >%%and-feminine>]"],
+    [1000000000000000, 1000000000000000, "טריליון[ >%%and-feminine>]"],
+    [2000000000000000, 1000000000000000, "שני טריליון[ >%%and-feminine>]"],
+    [3000000000000000, 1000000000000000, "<%%spellout-numbering-m< טריליון[ >%%and-feminine>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< נקודה >>"
+  },
+  "%%thousands": {
+   "int": [
+    [1, 1, "ERROR-=0="],
+    [3, 1, "=%spellout-numbering=ת"],
+    [8, 1, "שמונת"],
+    [9, 1, "=%spellout-numbering=ת"],
+    [11, 10, "ERROR-=0="]
+   ]
+  },
+  "%%and-masculine": {
+   "int": [
+    [1, 1, "ו=%%spellout-numbering-m="],
+    [20, 10, "עשרים"],
+    [21, 10, "עשרים >>"],
+    [30, 10, "שלושים"],
+    [31, 10, "שלושים >>"],
+    [40, 10, "ארבעים"],
+    [41, 10, "ארבעים >>"],
+    [50, 10, "חמישים"],
+    [51, 10, "חמישים >>"],
+    [60, 10, "שישים"],
+    [61, 10, "שישים >>"],
+    [70, 10, "שבעים"],
+    [71, 10, "שבעים >>"],
+    [80, 10, "שמונים"],
+    [81, 10, "שמונים >>"],
+    [90, 10, "תשעים"],
+    [91, 10, "תשעים >>"],
+    [100, 100, "מאה"],
+    [101, 100, "מאה >>"],
+    [200, 100, "מאתיים"],
+    [201, 100, "מאתיים >>"],
+    [300, 100, "שלוש מאות"],
+    [301, 100, "שלוש מאות >>"],
+    [400, 100, "ארבע מאות"],
+    [401, 100, "ארבע מאות >>"],
+    [500, 100, "חמש מאות"],
+    [501, 100, "חמש מאות >>"],
+    [600, 100, "שש מאות"],
+    [601, 100, "שש מאות >>"],
+    [700, 100, "שבע מאות"],
+    [701, 100, "שבע מאות >>"],
+    [800, 100, "שמונה מאות"],
+    [801, 100, "שמונה מאות >>"],
+    [900, 100, "תשע מאות"],
+    [901, 100, "תשע מאות >>"],
+    [1000, 1000, "אלף[ >>]"],
+    [2000, 1000, "אלפיים[ >>]"],
+    [3000, 1000, "ו<%%thousands< אלפים[ >>]"],
+    [11000, 1000, "<%%and-masculine< אלף[ >>]"],
+    [1000000, 1000000, "מיליון[ >>]"],
+    [2000000, 1000000, "שני מיליון[ >>]"],
+    [3000000, 1000000, "<%%and-masculine< מיליון[ >>]"],
+    [1000000000, 1000000000, "מיליארד[ >>]"],
+    [2000000000, 1000000000, "שני מיליארד[ >>]"],
+    [3000000000, 1000000000, "<%%and-masculine< מיליארד[ >>]"],
+    [1000000000000, 1000000000000, "ביליון[ >>]"],
+    [2000000000000, 1000000000000, "שני ביליון[ >>]"],
+    [3000000000000, 1000000000000, "<%%and-masculine< ביליון[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ]
+  },
+  "%%spellout-numbering-m": {
+   "int": [
+    [0, 1, "אפס"],
+    [1, 1, "אחד"],
+    [2, 1, "שניים"],
+    [3, 1, "שלושה"],
+    [4, 1, "ארבעה"],
+    [5, 1, "חמישה"],
+    [6, 1, "שישה"],
+    [7, 1, "שבעה"],
+    [8, 1, "שמונה"],
+    [9, 1, "תשעה"],
+    [10, 10, "עשרה"],
+    [11, 10, "אחד עשר"],
+    [12, 10, "שניים עשר"],
+    [13, 10, ">> עשר"],
+    [20, 10, "עשרים[ >%%and-masculine>]"],
+    [30, 10, "שלושים[ >%%and-masculine>]"],
+    [40, 10, "ארבעים[ >%%and-masculine>]"],
+    [50, 10, "חמישים[ >%%and-masculine>]"],
+    [60, 10, "שישים[ >%%and-masculine>]"],
+    [70, 10, "שבעים[ >%%and-masculine>]"],
+    [80, 10, "שמונים[ >%%and-masculine>]"],
+    [90, 10, "תשעים[ >%%and-masculine>]"],
+    [100, 100, "מאה[ >%%and-masculine>]"],
+    [200, 100, "מאתיים[ >%%and-masculine>]"],
+    [300, 100, "<%spellout-numbering< מאות[ >%%and-masculine>]"],
+    [1000, 1000, "אלף[ >%%and-masculine>]"],
+    [2000, 1000, "אלפיים[ >%%and-masculine>]"],
+    [3000, 1000, "<%%thousands< אלפים[ >%%and-masculine>]"],
+    [11000, 1000, "<%%spellout-numbering-m< אלף[ >%%and-masculine>]"],
+    [1000000, 1000000, "מיליון[ >%%and-masculine>]"],
+    [2000000, 1000000, "שני מיליון[ >%%and-masculine>]"],
+    [3000000, 1000000, "<%%spellout-numbering-m< מיליון[ >%%and-masculine>]"],
+    [1000000000, 1000000000, "מיליארד[ >%%and-masculine>]"],
+    [2000000000, 1000000000, "שני מיליארד[ >%%and-masculine>]"],
+    [3000000000, 1000000000, "<%%spellout-numbering-m< מיליארד[ >%%and-masculine>]"],
+    [1000000000000, 1000000000000, "ביליון[ >%%and-masculine>]"],
+    [2000000000000, 1000000000000, "שני ביליון[ >%%and-masculine>]"],
+    [3000000000000, 1000000000000, "<%%spellout-numbering-m< ביליון[ >%%and-masculine>]"],
+    [1000000000000000, 1000000000000000, "טריליון[ >%%and-masculine>]"],
+    [2000000000000000, 1000000000000000, "שני טריליון[ >%%and-masculine>]"],
+    [3000000000000000, 1000000000000000, "<%%spellout-numbering-m< טריליון[ >%%and-masculine>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ]
+  },
+  "%%and-feminine": {
+   "int": [
+    [1, 1, "ו=%spellout-numbering="],
+    [2, 1, "ושתיים"],
+    [3, 1, "ו=%spellout-numbering="],
+    [20, 10, "עשרים"],
+    [21, 10, "עשרים >>"],
+    [30, 10, "שלושים"],
+    [31, 10, "שלושים >>"],
+    [40, 10, "ארבעים"],
+    [41, 10, "ארבעים >>"],
+    [50, 10, "חמישים"],
+    [51, 10, "חמישים >>"],
+    [60, 10, "שישים"],
+    [61, 10, "שישים >>"],
+    [70, 10, "שבעים"],
+    [71, 10, "שבעים >>"],
+    [80, 10, "שמונים"],
+    [81, 10, "שמונים >>"],
+    [90, 10, "תשעים"],
+    [91, 10, "תשעים >>"],
+    [100, 100, "מאה"],
+    [101, 100, "מאה >>"],
+    [200, 100, "מאתיים"],
+    [201, 100, "מאתיים >>"],
+    [300, 100, "שלוש מאות"],
+    [301, 100, "שלוש מאות >>"],
+    [400, 100, "ארבע מאות"],
+    [401, 100, "ארבע מאות >>"],
+    [500, 100, "חמש מאות"],
+    [501, 100, "חמש מאות >>"],
+    [600, 100, "שש מאות"],
+    [601, 100, "שש מאות >>"],
+    [700, 100, "שבע מאות"],
+    [701, 100, "שבע מאות >>"],
+    [800, 100, "שמונה מאות"],
+    [801, 100, "שמונה מאות >>"],
+    [900, 100, "תשע מאות"],
+    [901, 100, "תשע מאות >>"],
+    [1000, 1000, "אלף[ >>]"],
+    [2000, 1000, "אלפיים[ >>]"],
+    [3000, 1000, "ו<%%thousands< אלפים[ >>]"],
+    [11000, 1000, "<%%and-masculine< אלף[ >>]"],
+    [1000000, 1000000, "מיליון[ >>]"],
+    [2000000, 1000000, "שני מיליון[ >>]"],
+    [3000000, 1000000, "<%%and-masculine< מיליון[ >>]"],
+    [1000000000, 1000000000, "מיליארד[ >>]"],
+    [2000000000, 1000000000, "שני מיליארד[ >>]"],
+    [3000000000, 1000000000, "<%%and-masculine< מיליארד[ >>]"],
+    [1000000000000, 1000000000000, "ביליון[ >>]"],
+    [2000000000000, 1000000000000, "שני ביליון[ >>]"],
+    [3000000000000, 1000000000000, "<%%and-masculine< ביליון[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ]
+  },
+  "%spellout-cardinal-masculine": {
+   "int": [
+    [0, 1, "אפס"],
+    [1, 1, "אחד"],
+    [2, 1, "שני"],
+    [3, 1, "שלושה"],
+    [4, 1, "ארבעה"],
+    [5, 1, "חמישה"],
+    [6, 1, "שישה"],
+    [7, 1, "שבעה"],
+    [8, 1, "שמונה"],
+    [9, 1, "תשעה"],
+    [10, 10, "עשרה"],
+    [11, 10, "אחד עשר"],
+    [12, 10, "שניים עשר"],
+    [13, 10, ">> עשר"],
+    [20, 10, "עשרים[ >%%and-masculine>]"],
+    [30, 10, "שלושים[ >%%and-masculine>]"],
+    [40, 10, "ארבעים[ >%%and-masculine>]"],
+    [50, 10, "חמישים[ >%%and-masculine>]"],
+    [60, 10, "שישים[ >%%and-masculine>]"],
+    [70, 10, "שבעים[ >%%and-masculine>]"],
+    [80, 10, "שמונים[ >%%and-masculine>]"],
+    [90, 10, "תשעים[ >%%and-masculine>]"],
+    [100, 100, "מאה[ >%%and-masculine>]"],
+    [200, 100, "מאתיים[ >%%and-masculine>]"],
+    [300, 100, "<%spellout-numbering< מאות[ >%%and-masculine>]"],
+    [1000, 1000, "אלף[ >%%and-masculine>]"],
+    [2000, 1000, "אלפיים[ >%%and-masculine>]"],
+    [3000, 1000, "<%%thousands< אלפים[ >%%and-masculine>]"],
+    [11000, 1000, "<%%spellout-numbering-m< אלף[ >%%and-masculine>]"],
+    [1000000, 1000000, "מיליון[ >%%and-masculine>]"],
+    [2000000, 1000000, "שני מיליון[ >%%and-masculine>]"],
+    [3000000, 1000000, "<%%spellout-numbering-m< מיליון[ >%%and-masculine>]"],
+    [1000000000, 1000000000, "מיליארד[ >%%and-masculine>]"],
+    [2000000000, 1000000000, "שני מיליארד[ >%%and-masculine>]"],
+    [3000000000, 1000000000, "<%%spellout-numbering-m< מיליארד[ >%%and-masculine>]"],
+    [1000000000000, 1000000000000, "ביליון[ >%%and-masculine>]"],
+    [2000000000000, 1000000000000, "שני ביליון[ >%%and-masculine>]"],
+    [3000000000000, 1000000000000, "<%%spellout-numbering-m< ביליון[ >%%and-masculine>]"],
+    [1000000000000000, 1000000000000000, "טריליון[ >%%and-masculine>]"],
+    [2000000000000000, 1000000000000000, "שני טריליון[ >%%and-masculine>]"],
+    [3000000000000000, 1000000000000000, "<%%spellout-numbering-m< טריליון[ >%%and-masculine>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<%%spellout-numbering-m< נקודה >>"
+  },
+  "%spellout-cardinal-feminine": {
+   "int": [
+    [0, 1, "=%spellout-numbering="],
+    [2, 1, "שתי"],
+    [3, 1, "=%spellout-numbering="]
+   ],
+   "dec": "<< נקודה >>"
+  },
+  "%spellout-cardinal-masculine-standalone": {
+   "int": [
+    [0, 1, "=%spellout-cardinal-masculine="],
+    [2, 1, "שניים"],
+    [3, 1, "=%spellout-cardinal-masculine="]
+   ],
+   "dec": "<%%spellout-numbering-m< נקודה >>"
+  },
+  "%spellout-cardinal-feminine-standalone": {
+   "int": [
+    [0, 1, "=%spellout-numbering="]
+   ]
+  },
+  "%spellout-construct-masculine": {
+   "int": [
+    [0, 1, "=%spellout-cardinal-masculine="],
+    [1, 1, "אחד"],
+    [2, 1, "שני"],
+    [3, 1, "שלושת"],
+    [4, 1, "ארבעת"],
+    [5, 1, "חמשת"],
+    [6, 1, "ששת"],
+    [7, 1, "שבעת"],
+    [8, 1, "שמונת"],
+    [9, 1, "תשעת"],
+    [10, 10, "עשרת"],
+    [11, 10, "=%spellout-cardinal-masculine="]
+   ],
+   "dec": "<< נקודה >>"
+  },
+  "%spellout-construct-feminine": {
+   "int": [
+    [0, 1, "=%spellout-cardinal-feminine="],
+    [2, 1, "שתי"],
+    [3, 1, "=%spellout-cardinal-feminine="]
+   ],
+   "dec": "<< נקודה >>"
+  },
+  "%spellout-ordinal-masculine": {
+   "int": [
+    [0, 1, "מספר אפס"],
+    [1, 1, "ראשון"],
+    [2, 1, "שני"],
+    [3, 1, "שלישי"],
+    [4, 1, "רביעי"],
+    [5, 1, "חמישי"],
+    [6, 1, "שישי"],
+    [7, 1, "שביעי"],
+    [8, 1, "שמיני"],
+    [9, 1, "תשיעי"],
+    [10, 10, "עשירי"],
+    [11, 10, "=%%spellout-numbering-m="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%spellout-ordinal-feminine": {
+   "int": [
+    [0, 1, "מספר אפס"],
+    [1, 1, "ראשונה"],
+    [2, 1, "שניה"],
+    [3, 1, "שלישית"],
+    [4, 1, "רביעית"],
+    [5, 1, "חמישית"],
+    [6, 1, "שישית"],
+    [7, 1, "שביעית"],
+    [8, 1, "שמינית"],
+    [9, 1, "תשיעית"],
+    [10, 10, "עשירית"],
+    [11, 10, "=%spellout-numbering="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%digits-ordinal": {
+   "int": [
+    [0, 1, "=#,##0="]
+   ]
+  }
+ },
+ "plurals": {
+  "one": "i = 1 and v = 0 or i = 0 and v != 0",
+  "two": "i = 2 and v = 0"
+ },
+ "units": {
+  "acceleration-g-force": {
+   "gender": "masculine",
+   "short": [
+    "G"
+   ],
+   "forms": {
+    "many|": "כוחות ג׳י",
+    "other|": "כוחות ג׳י"
+   }
+  },
+  "acceleration-meter-per-square-second": {
+   "gender": "masculine",
+   "short": [
+    "m/s²"
+   ],
+   "forms": {
+    "one|": "מטר לשנייה בריבוע",
+    "two|": "מטר לשנייה בריבוע",
+    "many|": "מטר לשנייה בריבוע",
+    "other|": "מטר לשנייה בריבוע"
+   }
+  },
+  "angle-arc-minute": {
+   "gender": "feminine",
+   "short": [
+    "ד׳ קשת",
+    "′",
+    "דק׳ קשת"
+   ],
+   "forms": {
+    "one|": "דקת קשת",
+    "two|": "דקות קשת",
+    "many|": "דקות קשת",
+    "other|": "דקות קשת"
+   }
+  },
+  "angle-arc-second": {
+   "gender": "feminine",
+   "short": [
+    "″",
+    "שנ׳ קשת"
+   ],
+   "forms": {
+    "one|": "שניית קשת",
+    "two|": "שניות קשת",
+    "many|": "שניות קשת",
+    "other|": "שניות קשת"
+   }
+  },
+  "angle-degree": {
+   "gender": "feminine",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "many|": "מעלות",
+    "other|": "מעלות"
+   }
+  },
+  "angle-radian": {
+   "gender": "masculine",
+   "short": [
+    "rad",
+    "π"
+   ],
+   "forms": {
+    "many|": "רדיאנים",
+    "other|": "רדיאנים"
+   }
+  },
+  "angle-revolution": {
+   "gender": "masculine",
+   "short": [
+    "rev",
+    "ס׳"
+   ],
+   "forms": {
+    "two|": "סיבובים",
+    "many|": "סיבובים",
+    "other|": "סיבובים"
+   }
+  },
+  "angle-steradian": {
+   "gender": "",
+   "short": [
+    "sr"
+   ],
+   "forms": {
+    "one|": "סטרדיאן",
+    "two|": "סטרדיאן",
+    "other|": "סטרדיאן"
+   }
+  },
+  "area-acre": {
+   "gender": "",
+   "short": [
+    "ac",
+    "אקר"
+   ],
+   "forms": {
+    "other|": "אקר"
+   }
+  },
+  "area-dunam": {
+   "gender": "",
+   "short": [
+    "dunam",
+    "דונם"
+   ],
+   "forms": {
+    "other|": "דונם"
+   }
+  },
+  "area-hectare": {
+   "gender": "masculine",
+   "short": [
+    "ha"
+   ],
+   "forms": {
+    "one|": "הקטאר",
+    "two|": "הקטאר",
+    "many|": "הקטאר",
+    "other|": "הקטאר"
+   }
+  },
+  "area-square-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "cm²",
+    "סמ״ר"
+   ],
+   "forms": {
+    "one|": "סנטימטר רבוע",
+    "two|": "סנטימטר רבוע",
+    "many|": "סנטימטר רבוע",
+    "other|": "סנטימטר רבוע"
+   }
+  },
+  "area-square-foot": {
+   "gender": "",
+   "short": [
+    "ft²",
+    "sq ft"
+   ],
+   "forms": {
+    "one|": "רגל רבועה",
+    "two|": "רגל רבועה",
+    "many|": "רגל רבועה",
+    "other|": "רגל רבועה"
+   }
+  },
+  "area-square-inch": {
+   "gender": "",
+   "short": [
+    "in²"
+   ],
+   "forms": {
+    "one|": "אינץ׳ רבוע",
+    "two|": "אינץ׳ רבוע",
+    "many|": "אינץ׳ רבוע",
+    "other|": "אינץ׳ רבוע"
+   }
+  },
+  "area-square-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "km²",
+    "קמ״ר"
+   ],
+   "forms": {
+    "one|": "קילומטר רבוע",
+    "two|": "קילומטר רבוע",
+    "many|": "קילומטר רבוע",
+    "other|": "קילומטר רבוע"
+   }
+  },
+  "area-square-meter": {
+   "gender": "masculine",
+   "short": [
+    "m²",
+    "מ״ר"
+   ],
+   "forms": {
+    "one|": "מטר רבוע",
+    "two|": "מטר רבוע",
+    "many|": "מטר רבוע",
+    "other|": "מטר רבוע"
+   }
+  },
+  "area-square-mile": {
+   "gender": "",
+   "short": [
+    "mi²",
+    "sq mi"
+   ],
+   "forms": {
+    "one|": "מייל רבוע",
+    "two|": "מייל רבוע",
+    "many|": "מייל רבוע",
+    "other|": "מייל רבוע"
+   }
+  },
+  "area-square-yard": {
+   "gender": "",
+   "short": [
+    "yd²"
+   ],
+   "forms": {
+    "one|": "יארד רבוע",
+    "two|": "יארד רבוע",
+    "many|": "יארד רבוע",
+    "other|": "יארד רבוע"
+   }
+  },
+  "concentr-item": {
+   "gender": "masculine",
+   "short": [
+    "פריט",
+    "item",
+    "פריטים"
+   ],
+   "forms": {
+    "one|": "פריט",
+    "other|": "פריטים"
+   }
+  },
+  "concentr-karat": {
+   "gender": "masculine",
+   "short": [
+    "kt"
+   ],
+   "forms": {
+    "one|": "קראט",
+    "two|": "קראט",
+    "many|": "קראט",
+    "other|": "קראט"
+   }
+  },
+  "concentr-katal": {
+   "gender": "",
+   "short": [
+    "kat"
+   ],
+   "forms": {
+    "one|": "קטאל",
+    "two|": "קטאל",
+    "other|": "קטאל"
+   }
+  },
+  "concentr-milligram-ofglucose-per-deciliter": {
+   "gender": "masculine",
+   "short": [
+    "mg/dL"
+   ],
+   "forms": {
+    "one|": "מיליגרם/דציליטר",
+    "two|": "מיליגרם/דציליטר",
+    "many|": "מיליגרם/דציליטר",
+    "other|": "מיליגרם/דציליטר"
+   }
+  },
+  "concentr-millimole-per-liter": {
+   "gender": "masculine",
+   "short": [
+    "mmol/L"
+   ],
+   "forms": {
+    "one|": "מילימול/ליטר",
+    "two|": "מילימול/ליטר",
+    "many|": "מילימול/ליטר",
+    "other|": "מילימול/ליטר"
+   }
+  },
+  "concentr-mole": {
+   "gender": "masculine",
+   "short": [
+    "mol"
+   ],
+   "forms": {
+    "one|": "מול",
+    "two|": "מול",
+    "many|": "מול",
+    "other|": "מול"
+   }
+  },
+  "concentr-ofglucose": {
+   "gender": "",
+   "short": [
+    "גלוקוז",
+    "Glc"
+   ],
+   "forms": {
+    "one|": "גלוקוז",
+    "two|": "גלוקוז",
+    "other|": "גלוקוז"
+   }
+  },
+  "concentr-part": {
+   "gender": "",
+   "short": [
+    "part",
+    "חלקים",
+    "חלק"
+   ],
+   "forms": {
+    "two|": "חלקים",
+    "other|": "חלקים"
+   }
+  },
+  "concentr-part-per-1e6": {
+   "gender": "masculine",
+   "short": [
+    "ppm"
+   ],
+   "forms": {
+    "one|": "חלקים למיליון",
+    "two|": "חלקים למיליון",
+    "many|": "חלקים למיליון",
+    "other|": "חלקים למיליון"
+   }
+  },
+  "concentr-part-per-1e9": {
+   "gender": "masculine",
+   "short": [
+    "ppb"
+   ],
+   "forms": {
+    "one|": "חלקים למיליארד",
+    "two|": "חלקים למיליארד",
+    "other|": "חלקים למיליארד"
+   }
+  },
+  "concentr-percent": {
+   "gender": "masculine",
+   "short": [
+    "%"
+   ],
+   "forms": {
+    "one|": "אחוז",
+    "two|": "אחוז",
+    "many|": "אחוז",
+    "other|": "אחוז"
+   }
+  },
+  "concentr-permille": {
+   "gender": "masculine",
+   "short": [
+    "‰"
+   ],
+   "forms": {
+    "one|": "פרומיל",
+    "two|": "פרומיל",
+    "many|": "פרומיל",
+    "other|": "פרומיל"
+   }
+  },
+  "concentr-permyriad": {
+   "gender": "feminine",
+   "short": [
+    "‱"
+   ],
+   "forms": {
+    "one|": "רבבית",
+    "two|": "רבביות",
+    "many|": "רבביות",
+    "other|": "רבביות"
+   }
+  },
+  "consumption-liter-per-100-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "L/100km",
+    "ל׳/100 ק״מ"
+   ],
+   "forms": {
+    "two|": "ליטר/100 ק״מ",
+    "many|": "ליטר/100 ק״מ",
+    "other|": "ליטר/100 ק״מ"
+   }
+  },
+  "consumption-liter-per-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "L/km",
+    "ל׳/ק״מ"
+   ],
+   "forms": {
+    "one|": "ליטר/קילומטר",
+    "two|": "ליטרים/קילומטר",
+    "many|": "ליטרים/קילומטר",
+    "other|": "ליטרים/קילומטר"
+   }
+  },
+  "consumption-mile-per-gallon": {
+   "gender": "",
+   "short": [
+    "mpg US",
+    "mpg"
+   ],
+   "forms": {
+    "one|": "מייל/גלון",
+    "two|": "מייל/גלון",
+    "many|": "מייל/גלון",
+    "other|": "מייל/גלון"
+   }
+  },
+  "consumption-mile-per-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "mpg Imp."
+   ],
+   "forms": {
+    "one|": "מייל/גלון אימפריאלי",
+    "two|": "מייל/גלון אימפריאלי",
+    "many|": "מייל/גלון אימפריאלי",
+    "other|": "מייל/גלון אימפריאלי"
+   }
+  },
+  "digital-bit": {
+   "gender": "masculine",
+   "short": [
+    "bit",
+    "ביט"
+   ],
+   "forms": {
+    "other|": "ביט"
+   }
+  },
+  "digital-byte": {
+   "gender": "masculine",
+   "short": [
+    "byte",
+    "בייט"
+   ],
+   "forms": {
+    "other|": "בייט"
+   }
+  },
+  "digital-gigabit": {
+   "gender": "masculine",
+   "short": [
+    "Gb‏",
+    "Gb"
+   ],
+   "forms": {
+    "one|": "ג׳יגה-ביט",
+    "two|": "ג׳יגה-ביט",
+    "many|": "ג׳יגה-ביט",
+    "other|": "ג׳יגה-ביט"
+   }
+  },
+  "digital-gigabyte": {
+   "gender": "masculine",
+   "short": [
+    "GB‏",
+    "GB"
+   ],
+   "forms": {
+    "one|": "ג׳יגה-בייט",
+    "two|": "ג׳יגה-בייט",
+    "many|": "ג׳יגה-בייט",
+    "other|": "ג׳יגה-בייט"
+   }
+  },
+  "digital-kilobit": {
+   "gender": "masculine",
+   "short": [
+    "kb‏",
+    "kb"
+   ],
+   "forms": {
+    "one|": "קילוביט",
+    "two|": "קילוביט",
+    "many|": "קילוביט",
+    "other|": "קילוביט"
+   }
+  },
+  "digital-kilobyte": {
+   "gender": "masculine",
+   "short": [
+    "kB‏",
+    "kB"
+   ],
+   "forms": {
+    "one|": "קילו-בייט",
+    "two|": "קילו-בייט",
+    "many|": "קילו-בייט",
+    "other|": "קילו-בייט"
+   }
+  },
+  "digital-megabit": {
+   "gender": "masculine",
+   "short": [
+    "Mb‏",
+    "Mb"
+   ],
+   "forms": {
+    "one|": "מגה-ביט",
+    "two|": "מגה-ביט",
+    "many|": "מגה-ביט",
+    "other|": "מגה-ביט"
+   }
+  },
+  "digital-megabyte": {
+   "gender": "masculine",
+   "short": [
+    "MB‏",
+    "MB"
+   ],
+   "forms": {
+    "one|": "מגה-בייט",
+    "two|": "מגה-בייט",
+    "many|": "מגה-בייט",
+    "other|": "מגה-בייט"
+   }
+  },
+  "digital-petabyte": {
+   "gender": "masculine",
+   "short": [
+    "PB",
+    "PB‏"
+   ],
+   "forms": {
+    "one|": "פטה-בייט",
+    "two|": "פטה-בייט",
+    "many|": "פטה-בייט",
+    "other|": "פטה-בייט"
+   }
+  },
+  "digital-terabit": {
+   "gender": "masculine",
+   "short": [
+    "Tb",
+    "Tb‏"
+   ],
+   "forms": {
+    "one|": "טרה-ביט",
+    "two|": "טרה-ביט",
+    "many|": "טרה-ביט",
+    "other|": "טרה-ביט"
+   }
+  },
+  "digital-terabyte": {
+   "gender": "masculine",
+   "short": [
+    "TB‏",
+    "TB"
+   ],
+   "forms": {
+    "one|": "טרה-בייט",
+    "two|": "טרה-בייט",
+    "many|": "טרה-בייט",
+    "other|": "טרה-בייט"
+   }
+  },
+  "duration-century": {
+   "gender": "feminine",
+   "short": [
+    "מאה",
+    "c",
+    "מאות"
+   ],
+   "forms": {
+    "one|": "מאה",
+    "other|": "מאות"
+   }
+  },
+  "duration-day": {
+   "gender": "masculine",
+   "short": [
+    "יום",
+    "d",
+    "ימ׳"
+   ],
+   "forms": {
+    "one|": "יום",
+    "many|": "יום",
+    "other|": "ימים"
+   }
+  },
+  "duration-decade": {
+   "gender": "masculine",
+   "short": [
+    "עשור",
+    "dec",
+    "עשורים"
+   ],
+   "forms": {
+    "one|": "עשור",
+    "other|": "עשורים"
+   }
+  },
+  "duration-hour": {
+   "gender": "feminine",
+   "short": [
+    "שעה",
+    "h",
+    "שע׳"
+   ],
+   "forms": {
+    "one|": "שעה",
+    "many|": "שעות",
+    "other|": "שעות"
+   }
+  },
+  "duration-microsecond": {
+   "gender": "feminine",
+   "short": [
+    "μs"
+   ],
+   "forms": {
+    "one|": "מיליונית שנייה",
+    "two|": "מיליוניות שנייה",
+    "many|": "מיליוניות שנייה",
+    "other|": "מיליוניות שנייה"
+   }
+  },
+  "duration-millisecond": {
+   "gender": "feminine",
+   "short": [
+    "ms"
+   ],
+   "forms": {
+    "one|": "אלפית שנייה",
+    "two|": "אלפיות שנייה",
+    "many|": "אלפיות שנייה",
+    "other|": "אלפיות שנייה"
+   }
+  },
+  "duration-minute": {
+   "gender": "feminine",
+   "short": [
+    "min",
+    "דק׳"
+   ],
+   "forms": {
+    "one|": "דקה",
+    "many|": "דקות",
+    "other|": "דקות"
+   }
+  },
+  "duration-month": {
+   "gender": "masculine",
+   "short": [
+    "m",
+    "ח׳"
+   ],
+   "forms": {
+    "one|": "חודש",
+    "many|": "חודשים",
+    "other|": "חודשים"
+   }
+  },
+  "duration-nanosecond": {
+   "gender": "feminine",
+   "short": [
+    "ns"
+   ],
+   "forms": {
+    "one|": "ננו שנייה",
+    "two|": "ננו שניות",
+    "many|": "ננו שניות",
+    "other|": "ננו שניות"
+   }
+  },
+  "duration-night": {
+   "gender": "masculine",
+   "short": [
+    "לילה",
+    "night",
+    "לילות"
+   ],
+   "forms": {
+    "one|": "לילה",
+    "other|": "לילות"
+   }
+  },
+  "duration-quarter": {
+   "gender": "masculine",
+   "short": [
+    "q"
+   ],
+   "forms": {
+    "one|": "רבעון",
+    "two|": "רבעונים",
+    "many|": "רבעונים",
+    "other|": "רבעונים"
+   }
+  },
+  "duration-second": {
+   "gender": "feminine",
+   "short": [
+    "s",
+    "שנ׳"
+   ],
+   "forms": {
+    "one|": "שניה",
+    "many|": "שניות",
+    "other|": "שניות"
+   }
+  },
+  "duration-week": {
+   "gender": "masculine",
+   "short": [
+    "שבוע",
+    "w",
+    "שבועות"
+   ],
+   "forms": {
+    "one|": "שבוע",
+    "other|": "שבועות"
+   }
+  },
+  "duration-year": {
+   "gender": "feminine",
+   "short": [
+    "שנה",
+    "y",
+    "שנים"
+   ],
+   "forms": {
+    "one|": "שנה",
+    "other|": "שנים"
+   }
+  },
+  "electric-ampere": {
+   "gender": "masculine",
+   "short": [
+    "A"
+   ],
+   "forms": {
+    "one|": "אמפר",
+    "two|": "אמפר",
+    "many|": "אמפר",
+    "other|": "אמפר"
+   }
+  },
+  "electric-milliampere": {
+   "gender": "masculine",
+   "short": [
+    "mA"
+   ],
+   "forms": {
+    "one|": "מיליאמפר",
+    "two|": "מיליאמפר",
+    "many|": "מיליאמפר",
+    "other|": "מיליאמפר"
+   }
+  },
+  "electric-ohm": {
+   "gender": "masculine",
+   "short": [
+    "Ω"
+   ],
+   "forms": {
+    "one|": "אוהם",
+    "two|": "אוהם",
+    "many|": "אוהם",
+    "other|": "אוהם"
+   }
+  },
+  "electric-volt": {
+   "gender": "masculine",
+   "short": [
+    "V"
+   ],
+   "forms": {
+    "one|": "וולט",
+    "two|": "וולט",
+    "many|": "וולט",
+    "other|": "וולט"
+   }
+  },
+  "energy-becquerel": {
+   "gender": "",
+   "short": [
+    "Bq"
+   ],
+   "forms": {
+    "one|": "בקרל",
+    "two|": "בקרל",
+    "other|": "בקרל"
+   }
+  },
+  "energy-british-thermal-unit": {
+   "gender": "",
+   "short": [
+    "Btu"
+   ],
+   "forms": {
+    "one|": "יחידה תרמית בריטית",
+    "two|": "יחידות תרמיות בריטיות",
+    "many|": "יחידות תרמיות בריטיות",
+    "other|": "יחידות תרמיות בריטיות"
+   }
+  },
+  "energy-calorie": {
+   "gender": "feminine",
+   "short": [
+    "cal"
+   ],
+   "forms": {
+    "one|": "קלוריה",
+    "two|": "קלוריות",
+    "many|": "קלוריות",
+    "other|": "קלוריות"
+   }
+  },
+  "energy-electronvolt": {
+   "gender": "",
+   "short": [
+    "eV"
+   ],
+   "forms": {
+    "one|": "אלקטרון וולט",
+    "two|": "אלקטרון וולט",
+    "many|": "אלקטרון וולט",
+    "other|": "אלקטרון וולט"
+   }
+  },
+  "energy-foodcalorie": {
+   "gender": "",
+   "short": [
+    "קלו׳"
+   ],
+   "forms": {
+    "one|": "קלוריה",
+    "two|": "קלוריות",
+    "many|": "קלוריות",
+    "other|": "קלוריות"
+   }
+  },
+  "energy-joule": {
+   "gender": "masculine",
+   "short": [
+    "J"
+   ],
+   "forms": {
+    "one|": "ג׳אול",
+    "two|": "ג׳אול",
+    "many|": "ג׳אול",
+    "other|": "ג׳אול"
+   }
+  },
+  "energy-kilocalorie": {
+   "gender": "feminine",
+   "short": [
+    "kcal"
+   ],
+   "forms": {
+    "one|": "קילו קלוריה",
+    "two|": "קילו קלוריות",
+    "many|": "קילו קלוריות",
+    "other|": "קילו קלוריות"
+   }
+  },
+  "energy-kilojoule": {
+   "gender": "masculine",
+   "short": [
+    "kJ"
+   ],
+   "forms": {
+    "one|": "קילו ג׳אול",
+    "two|": "קילו ג׳אול",
+    "many|": "קילו ג׳אול",
+    "other|": "קילו ג׳אול"
+   }
+  },
+  "energy-kilowatt-hour": {
+   "gender": "masculine",
+   "short": [
+    "kWh",
+    "קוט״ש"
+   ],
+   "forms": {
+    "one|": "קילוואט־שעה",
+    "two|": "קילוואט-שעה",
+    "many|": "קילוואט-שעה",
+    "other|": "קילוואט-שעה"
+   }
+  },
+  "force-kilogram-force": {
+   "gender": "",
+   "short": [
+    "kgf",
+    "ק״ג כוח"
+   ],
+   "forms": {
+    "one|": "קילוגרם כוח",
+    "two|": "קילוגרם כוח",
+    "other|": "קילוגרם כוח"
+   }
+  },
+  "force-kilowatt-hour-per-100-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "kWh/100km",
+    "קוט״ש/100 ק״מ"
+   ],
+   "forms": {
+    "one|": "קילוואט/שעה ל-100 קילומטר",
+    "two|": "קילוואט/שעה ל-100 קילומטר",
+    "many|": "קילוואט/שעה ל-100 קילומטר",
+    "other|": "קילוואט/שעה ל-100 קילומטר"
+   }
+  },
+  "force-newton": {
+   "gender": "masculine",
+   "short": [
+    "N"
+   ],
+   "forms": {
+    "one|": "ניוטון",
+    "two|": "ניוטון",
+    "many|": "ניוטון",
+    "other|": "ניוטון"
+   }
+  },
+  "force-pound-force": {
+   "gender": "",
+   "short": [
+    "lbf"
+   ],
+   "forms": {
+    "one|": "ליברת-כוח",
+    "two|": "ליברות-כוח",
+    "many|": "ליברות-כוח",
+    "other|": "ליברות-כוח"
+   }
+  },
+  "frequency-gigahertz": {
+   "gender": "masculine",
+   "short": [
+    "GHz"
+   ],
+   "forms": {
+    "one|": "ג׳יגה-הרץ",
+    "two|": "ג׳יגה-הרץ",
+    "many|": "ג׳יגה-הרץ",
+    "other|": "ג׳יגה-הרץ"
+   }
+  },
+  "frequency-hertz": {
+   "gender": "masculine",
+   "short": [
+    "Hz"
+   ],
+   "forms": {
+    "one|": "הרץ",
+    "two|": "הרץ",
+    "many|": "הרץ",
+    "other|": "הרץ"
+   }
+  },
+  "frequency-kilohertz": {
+   "gender": "masculine",
+   "short": [
+    "kHz"
+   ],
+   "forms": {
+    "one|": "קילו-הרץ",
+    "two|": "קילו-הרץ",
+    "many|": "קילו-הרץ",
+    "other|": "קילו-הרץ"
+   }
+  },
+  "frequency-megahertz": {
+   "gender": "masculine",
+   "short": [
+    "MHz"
+   ],
+   "forms": {
+    "one|": "מגה-הרץ",
+    "two|": "מגה-הרץ",
+    "many|": "מגה-הרץ",
+    "other|": "מגה-הרץ"
+   }
+  },
+  "graphics-dot": {
+   "gender": "",
+   "short": [
+    "נק׳ קטנה אחת ()",
+    "נק׳ קטנות"
+   ],
+   "forms": {
+    "two|": "נקודות קטנות",
+    "many|": "נקודות קטנות",
+    "other|": "נקודות קטנות"
+   }
+  },
+  "graphics-dot-per-centimeter": {
+   "gender": "",
+   "short": [
+    "dpcm‏"
+   ],
+   "forms": {
+    "one|": "נקודות לסנטימטר",
+    "two|": "נקודות לסנטימטר",
+    "many|": "נקודות לסנטימטר",
+    "other|": "נקודות לסנטימטר"
+   }
+  },
+  "graphics-dot-per-inch": {
+   "gender": "",
+   "short": [
+    "dpi ‏"
+   ],
+   "forms": {
+    "one|": "נק׳ לאינץ׳",
+    "other|": "נק׳ לאינץ׳"
+   }
+  },
+  "graphics-pixel-per-inch": {
+   "gender": "",
+   "short": [
+    "ppi",
+    "ppi ‏"
+   ],
+   "forms": {
+    "one|": "פיקסל לאינץ׳",
+    "two|": "פיקסלים לאינץ׳",
+    "many|": "פיקסלים לאינץ׳",
+    "other|": "פיקסלים לאינץ׳"
+   }
+  },
+  "length-astronomical-unit": {
+   "gender": "",
+   "short": [
+    "au"
+   ],
+   "forms": {
+    "one|": "יחידה אסטרונומית",
+    "two|": "יחידות אסטרונומיות",
+    "many|": "יחידות אסטרונומיות",
+    "other|": "יחידות אסטרונומיות"
+   }
+  },
+  "length-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "cm",
+    "ס״מ"
+   ],
+   "forms": {
+    "one|": "סנטימטר",
+    "two|": "סנטימטרים",
+    "many|": "סנטימטרים",
+    "other|": "סנטימטרים"
+   }
+  },
+  "length-decimeter": {
+   "gender": "masculine",
+   "short": [
+    "dm",
+    "ד״מ"
+   ],
+   "forms": {
+    "one|": "דצימטר",
+    "two|": "דצימטרים",
+    "many|": "דצימטרים",
+    "other|": "דצימטרים"
+   }
+  },
+  "length-earth-radius": {
+   "gender": "",
+   "short": [
+    "R⊕"
+   ],
+   "forms": {
+    "one|": "רדיוס כדור-הארץ",
+    "two|": "רדיוס כדור-הארץ",
+    "many|": "רדיוס כדור-הארץ",
+    "other|": "רדיוס כדור-הארץ"
+   }
+  },
+  "length-fathom": {
+   "gender": "",
+   "short": [
+    "fth"
+   ],
+   "forms": {
+    "one|": "פתום",
+    "two|": "פתום",
+    "many|": "פתום",
+    "other|": "פתום"
+   }
+  },
+  "length-foot": {
+   "gender": "",
+   "short": [
+    "ft"
+   ],
+   "forms": {
+    "one|": "רגל",
+    "two|": "רגל",
+    "many|": "רגל",
+    "other|": "רגל"
+   }
+  },
+  "length-furlong": {
+   "gender": "",
+   "short": [
+    "fur"
+   ],
+   "forms": {
+    "one|": "פורלונג",
+    "two|": "פורלונג",
+    "many|": "פורלונג",
+    "other|": "פורלונג"
+   }
+  },
+  "length-inch": {
+   "gender": "",
+   "short": [
+    "in"
+   ],
+   "forms": {
+    "one|": "אינץ׳",
+    "two|": "אינץ׳",
+    "many|": "אינץ׳",
+    "other|": "אינץ׳"
+   }
+  },
+  "length-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "km",
+    "ק״מ"
+   ],
+   "forms": {
+    "one|": "קילומטר",
+    "two|": "קילומטרים",
+    "many|": "קילומטרים",
+    "other|": "קילומטרים"
+   }
+  },
+  "length-light-year": {
+   "gender": "",
+   "short": [
+    "שנת אור",
+    "ly",
+    "שנות אור"
+   ],
+   "forms": {
+    "one|": "שנת אור",
+    "other|": "שנות אור"
+   }
+  },
+  "length-meter": {
+   "gender": "masculine",
+   "short": [
+    "m",
+    "מ׳"
+   ],
+   "forms": {
+    "one|": "מטר",
+    "two|": "מטרים",
+    "many|": "מטרים",
+    "other|": "מטרים"
+   }
+  },
+  "length-micrometer": {
+   "gender": "masculine",
+   "short": [
+    "μm"
+   ],
+   "forms": {
+    "one|": "מיקרומטר",
+    "two|": "מיקרומטרים",
+    "many|": "מיקרומטרים",
+    "other|": "מיקרומטרים"
+   }
+  },
+  "length-mile": {
+   "gender": "",
+   "short": [
+    "mi",
+    "מייל"
+   ],
+   "forms": {
+    "other|": "מייל"
+   }
+  },
+  "length-mile-scandinavian": {
+   "gender": "masculine",
+   "short": [
+    "smi"
+   ],
+   "forms": {
+    "one|": "מייל-סקנדינביה",
+    "two|": "מייל-סקנדינביה",
+    "many|": "מייל-סקנדינביה",
+    "other|": "מייל-סקנדינביה"
+   }
+  },
+  "length-millimeter": {
+   "gender": "masculine",
+   "short": [
+    "מ″מ",
+    "mm",
+    "מ״מ"
+   ],
+   "forms": {
+    "one|": "מילימטר",
+    "two|": "מילימטרים",
+    "many|": "מילימטרים",
+    "other|": "מילימטרים"
+   }
+  },
+  "length-nanometer": {
+   "gender": "masculine",
+   "short": [
+    "nm"
+   ],
+   "forms": {
+    "one|": "ננומטר",
+    "two|": "ננומטרים",
+    "many|": "ננומטרים",
+    "other|": "ננומטרים"
+   }
+  },
+  "length-nautical-mile": {
+   "gender": "",
+   "short": [
+    "nmi",
+    "מ״י"
+   ],
+   "forms": {
+    "one|": "מייל ימי",
+    "two|": "מייל ימי",
+    "many|": "מייל ימי",
+    "other|": "מייל ימי"
+   }
+  },
+  "length-parsec": {
+   "gender": "",
+   "short": [
+    "pc"
+   ],
+   "forms": {
+    "one|": "פארסק",
+    "two|": "פארסק",
+    "many|": "פארסק",
+    "other|": "פארסק"
+   }
+  },
+  "length-picometer": {
+   "gender": "masculine",
+   "short": [
+    "פ“מ",
+    "pm",
+    "פ״מ"
+   ],
+   "forms": {
+    "one|": "פיקומטר",
+    "two|": "פיקומטרים",
+    "many|": "פיקומטרים",
+    "other|": "פיקומטרים"
+   }
+  },
+  "length-point": {
+   "gender": "feminine",
+   "short": [
+    "pt",
+    "נק׳"
+   ],
+   "forms": {
+    "two|": "נקודות",
+    "many|": "נקודות",
+    "other|": "נקודות"
+   }
+  },
+  "length-solar-radius": {
+   "gender": "",
+   "short": [
+    "R☉",
+    "R☉‎"
+   ],
+   "forms": {
+    "one|": "רדיוס סולרי",
+    "two|": "רדיוס סולרי",
+    "many|": "רדיוס סולרי",
+    "other|": "רדיוס סולרי"
+   }
+  },
+  "length-yard": {
+   "gender": "",
+   "short": [
+    "yd",
+    "יארד"
+   ],
+   "forms": {
+    "other|": "יארד"
+   }
+  },
+  "light-candela": {
+   "gender": "feminine",
+   "short": [
+    "cd"
+   ],
+   "forms": {
+    "one|": "קנדלה",
+    "two|": "קנדלה",
+    "many|": "קנדלה",
+    "other|": "קנדלה"
+   }
+  },
+  "light-lumen": {
+   "gender": "masculine",
+   "short": [
+    "lm"
+   ],
+   "forms": {
+    "one|": "לומן",
+    "two|": "לומן",
+    "many|": "לומן",
+    "other|": "לומן"
+   }
+  },
+  "light-lux": {
+   "gender": "masculine",
+   "short": [
+    "lx"
+   ],
+   "forms": {
+    "one|": "לוקס",
+    "two|": "לוקס",
+    "many|": "לוקס",
+    "other|": "לוקס"
+   }
+  },
+  "magnetic-tesla": {
+   "gender": "",
+   "short": [
+    "T"
+   ],
+   "forms": {
+    "one|": "טסלה",
+    "two|": "טסלה",
+    "other|": "טסלה"
+   }
+  },
+  "magnetic-weber": {
+   "gender": "",
+   "short": [
+    "Wb"
+   ],
+   "forms": {
+    "one|": "ובר",
+    "two|": "ובר",
+    "other|": "ובר"
+   }
+  },
+  "mass-carat": {
+   "gender": "masculine",
+   "short": [
+    "CD"
+   ],
+   "forms": {
+    "one|": "קרט",
+    "two|": "קרט",
+    "many|": "קרט",
+    "other|": "קרט"
+   }
+  },
+  "mass-dalton": {
+   "gender": "",
+   "short": [
+    "Da"
+   ],
+   "forms": {
+    "one|": "דלטון",
+    "two|": "דלטון",
+    "many|": "דלטון",
+    "other|": "דלטון"
+   }
+  },
+  "mass-earth-mass": {
+   "gender": "",
+   "short": [
+    "M⊕"
+   ],
+   "forms": {
+    "one|": "מסת כדור הארץ",
+    "two|": "מסות כדור הארץ",
+    "many|": "מסות כדור הארץ",
+    "other|": "מסות כדור הארץ"
+   }
+  },
+  "mass-grain": {
+   "gender": "",
+   "short": [
+    "גרעין",
+    "grain",
+    "גרעינים"
+   ],
+   "forms": {
+    "one|": "גרעין",
+    "other|": "גרעינים"
+   }
+  },
+  "mass-gram": {
+   "gender": "masculine",
+   "short": [
+    "g",
+    "גר׳"
+   ],
+   "forms": {
+    "one|": "גרם",
+    "two|": "גרם",
+    "many|": "גרם",
+    "other|": "גרם"
+   }
+  },
+  "mass-kilogram": {
+   "gender": "masculine",
+   "short": [
+    "kg",
+    "ק״ג"
+   ],
+   "forms": {
+    "one|": "קילוגרם",
+    "two|": "קילוגרם",
+    "many|": "קילוגרם",
+    "other|": "קילוגרם"
+   }
+  },
+  "mass-microgram": {
+   "gender": "masculine",
+   "short": [
+    "μg",
+    "מק״ג"
+   ],
+   "forms": {
+    "one|": "מיקרוגרם",
+    "two|": "מיקרוגרם",
+    "many|": "מיקרוגרם",
+    "other|": "מיקרוגרם"
+   }
+  },
+  "mass-milligram": {
+   "gender": "masculine",
+   "short": [
+    "mg",
+    "מ״ג"
+   ],
+   "forms": {
+    "one|": "מיליגרם",
+    "two|": "מיליגרם",
+    "many|": "מיליגרם",
+    "other|": "מיליגרם"
+   }
+  },
+  "mass-ounce": {
+   "gender": "",
+   "short": [
+    "oz"
+   ],
+   "forms": {
+    "one|": "אונקיה",
+    "two|": "אונקיות",
+    "many|": "אונקיות",
+    "other|": "אונקיות"
+   }
+  },
+  "mass-ounce-troy": {
+   "gender": "",
+   "short": [
+    "oz t"
+   ],
+   "forms": {
+    "one|": "אונקיית טרוי",
+    "two|": "אונקיות טרוי",
+    "many|": "אונקיות טרוי",
+    "other|": "אונקיות טרוי"
+   }
+  },
+  "mass-pound": {
+   "gender": "",
+   "short": [
+    "lb",
+    "lbs"
+   ],
+   "forms": {
+    "one|": "פאונד",
+    "two|": "פאונד",
+    "many|": "פאונד",
+    "other|": "פאונד"
+   }
+  },
+  "mass-solar-mass": {
+   "gender": "",
+   "short": [
+    "M☉"
+   ],
+   "forms": {
+    "one|": "מסת השמש",
+    "two|": "מסות שמש",
+    "many|": "מסות שמש",
+    "other|": "מסות שמש"
+   }
+  },
+  "mass-stone": {
+   "gender": "",
+   "short": [
+    "סטון",
+    "st"
+   ],
+   "forms": {
+    "one|": "סטון",
+    "other|": "סטון"
+   }
+  },
+  "mass-ton": {
+   "gender": "",
+   "short": [
+    "tn",
+    "ט׳"
+   ],
+   "forms": {
+    "one|": "טונה",
+    "two|": "טונות",
+    "many|": "טונות",
+    "other|": "טונות"
+   }
+  },
+  "mass-tonne": {
+   "gender": "masculine",
+   "short": [
+    "t",
+    "טון מ׳"
+   ],
+   "forms": {
+    "one|": "טון מטרי",
+    "two|": "טון מטרי",
+    "many|": "טון מטרי",
+    "other|": "טון מטרי"
+   }
+  },
+  "power-gigawatt": {
+   "gender": "masculine",
+   "short": [
+    "GW"
+   ],
+   "forms": {
+    "one|": "ג׳יגה ואט",
+    "two|": "ג׳יגה ואט",
+    "many|": "ג׳יגה ואט",
+    "other|": "ג׳יגה ואט"
+   }
+  },
+  "power-horsepower": {
+   "gender": "",
+   "short": [
+    "hp",
+    "כ״ס"
+   ],
+   "forms": {
+    "one|": "כוח סוס",
+    "two|": "כוח סוס",
+    "many|": "כוח סוס",
+    "other|": "כוח סוס"
+   }
+  },
+  "power-kilowatt": {
+   "gender": "masculine",
+   "short": [
+    "kW"
+   ],
+   "forms": {
+    "one|": "קילוואט",
+    "two|": "קילוואט",
+    "many|": "קילוואט",
+    "other|": "קילוואט"
+   }
+  },
+  "power-megawatt": {
+   "gender": "masculine",
+   "short": [
+    "MW"
+   ],
+   "forms": {
+    "one|": "מגה ואט",
+    "two|": "מגה ואט",
+    "many|": "מגה ואט",
+    "other|": "מגה ואט"
+   }
+  },
+  "power-milliwatt": {
+   "gender": "masculine",
+   "short": [
+    "mW"
+   ],
+   "forms": {
+    "one|": "מיליוואט",
+    "two|": "מיליוואט",
+    "many|": "מיליוואט",
+    "other|": "מיליוואט"
+   }
+  },
+  "power-watt": {
+   "gender": "masculine",
+   "short": [
+    "W"
+   ],
+   "forms": {
+    "one|": "ואט",
+    "two|": "ואט",
+    "many|": "ואט",
+    "other|": "ואט"
+   }
+  },
+  "pressure-atmosphere": {
+   "gender": "feminine",
+   "short": [
+    "atm"
+   ],
+   "forms": {
+    "one|": "אטמוספרה",
+    "two|": "אטמוספרה",
+    "many|": "אטמוספרה",
+    "other|": "אטמוספרות"
+   }
+  },
+  "pressure-bar": {
+   "gender": "masculine",
+   "short": [
+    "bar",
+    "בר"
+   ],
+   "forms": {
+    "other|": "בר"
+   }
+  },
+  "pressure-hectopascal": {
+   "gender": "masculine",
+   "short": [
+    "hPa"
+   ],
+   "forms": {
+    "one|": "הקטופסקל",
+    "two|": "הקטופסקל",
+    "many|": "הקטופסקל",
+    "other|": "הקטופסקל"
+   }
+  },
+  "pressure-inch-ofhg": {
+   "gender": "",
+   "short": [
+    "inHg"
+   ],
+   "forms": {
+    "one|": "אינץ׳ כספית",
+    "two|": "אינץ׳ כספית",
+    "many|": "אינץ׳ כספית",
+    "other|": "אינץ׳ כספית"
+   }
+  },
+  "pressure-kilopascal": {
+   "gender": "masculine",
+   "short": [
+    "kPa"
+   ],
+   "forms": {
+    "one|": "קילו-פסקל",
+    "two|": "קילו-פסקל",
+    "many|": "קילו-פסקל",
+    "other|": "קילו-פסקל"
+   }
+  },
+  "pressure-megapascal": {
+   "gender": "masculine",
+   "short": [
+    "MPa"
+   ],
+   "forms": {
+    "one|": "מגה-פסקל",
+    "two|": "מגה-פסקל",
+    "many|": "מגה-פסקל",
+    "other|": "מגה-פסקל"
+   }
+  },
+  "pressure-millibar": {
+   "gender": "masculine",
+   "short": [
+    "mbar"
+   ],
+   "forms": {
+    "one|": "מיליבר",
+    "two|": "מיליבר",
+    "many|": "מיליבר",
+    "other|": "מיליבר"
+   }
+  },
+  "pressure-millimeter-ofhg": {
+   "gender": "masculine",
+   "short": [
+    "mm Hg"
+   ],
+   "forms": {
+    "one|": "מילימטר כספית",
+    "two|": "מילימטר כספית",
+    "many|": "מילימטר כספית",
+    "other|": "מילימטר כספית"
+   }
+  },
+  "pressure-ofhg": {
+   "gender": "",
+   "short": [
+    "Hg"
+   ],
+   "forms": {
+    "one|": "כספית",
+    "two|": "כספית",
+    "other|": "כספית"
+   }
+  },
+  "pressure-pascal": {
+   "gender": "masculine",
+   "short": [
+    "Pa"
+   ],
+   "forms": {
+    "one|": "פסקל",
+    "two|": "פסקל",
+    "many|": "פסקל",
+    "other|": "פסקל"
+   }
+  },
+  "pressure-pound-force-per-square-inch": {
+   "gender": "",
+   "short": [
+    "psi"
+   ],
+   "forms": {
+    "two|": "פאונד לאינץ׳ רבוע",
+    "many|": "פאונד לאינץ׳ רבוע",
+    "other|": "פאונד לאינץ׳ רבוע"
+   }
+  },
+  "speed-beaufort": {
+   "gender": "",
+   "short": [
+    "B"
+   ],
+   "forms": {
+    "one|": "בופורט",
+    "two|": "בופורט",
+    "other|": "בופורט"
+   }
+  },
+  "speed-kilometer-per-hour": {
+   "gender": "masculine",
+   "short": [
+    "km/h",
+    "קמ״ש"
+   ],
+   "forms": {
+    "one|": "קילומטר לשעה",
+    "two|": "קילומטר לשעה",
+    "many|": "קילומטר לשעה",
+    "other|": "קילומטר לשעה"
+   }
+  },
+  "speed-knot": {
+   "gender": "",
+   "short": [
+    "kn"
+   ],
+   "forms": {
+    "one|": "קשר",
+    "two|": "קשר",
+    "many|": "קשר",
+    "other|": "קשר"
+   }
+  },
+  "speed-light-speed": {
+   "gender": "masculine",
+   "short": [
+    "light",
+    "אור"
+   ],
+   "forms": {
+    "other|": "אור"
+   }
+  },
+  "speed-meter-per-second": {
+   "gender": "masculine",
+   "short": [
+    "m/s",
+    "מ׳/שנ׳"
+   ],
+   "forms": {
+    "one|": "מטר לשנייה",
+    "two|": "מטר לשנייה",
+    "many|": "מטר לשנייה",
+    "other|": "מטר לשנייה"
+   }
+  },
+  "speed-mile-per-hour": {
+   "gender": "",
+   "short": [
+    "mi/h",
+    "mph"
+   ],
+   "forms": {
+    "one|": "מייל לשעה",
+    "two|": "מייל לשעה",
+    "many|": "מייל לשעה",
+    "other|": "מייל לשעה"
+   }
+  },
+  "temperature-celsius": {
+   "gender": "feminine",
+   "short": [
+    "°C"
+   ],
+   "forms": {
+    "one|": "מעלת צלזיוס",
+    "two|": "מעלות צלזיוס",
+    "many|": "מעלות צלזיוס",
+    "other|": "מעלות צלזיוס"
+   }
+  },
+  "temperature-fahrenheit": {
+   "gender": "",
+   "short": [
+    "°F"
+   ],
+   "forms": {
+    "one|": "מעלת פרנהייט",
+    "two|": "מעלות פרנהייט",
+    "many|": "מעלות פרנהייט",
+    "other|": "מעלות פרנהייט"
+   }
+  },
+  "temperature-kelvin": {
+   "gender": "feminine",
+   "short": [
+    "K"
+   ],
+   "forms": {
+    "one|": "קלווין",
+    "two|": "קלווין",
+    "many|": "קלווין",
+    "other|": "קלווין"
+   }
+  },
+  "torque-newton-meter": {
+   "gender": "masculine",
+   "short": [
+    "N⋅m"
+   ],
+   "forms": {
+    "one|": "ניוטון-מטר",
+    "two|": "ניוטון-מטר",
+    "many|": "ניוטון-מטר",
+    "other|": "ניוטון-מטר"
+   }
+  },
+  "torque-pound-force-foot": {
+   "gender": "",
+   "short": [
+    "lbf⋅ft"
+   ],
+   "forms": {
+    "one|": "רגל-פאונד",
+    "two|": "רגל-פאונד",
+    "many|": "רגל-פאונד",
+    "other|": "רגל-פאונד"
+   }
+  },
+  "volume-acre-foot": {
+   "gender": "",
+   "short": [
+    "ac ft"
+   ],
+   "forms": {
+    "one|": "אקר-רגל",
+    "two|": "אקר-רגל",
+    "many|": "אקר-רגל",
+    "other|": "אקר-רגל"
+   }
+  },
+  "volume-barrel": {
+   "gender": "",
+   "short": [
+    "bbl"
+   ],
+   "forms": {
+    "one|": "חבית",
+    "two|": "חביות",
+    "many|": "חביות",
+    "other|": "חביות"
+   }
+  },
+  "volume-bushel": {
+   "gender": "",
+   "short": [
+    "bu"
+   ],
+   "forms": {
+    "one|": "בושל",
+    "two|": "בושל",
+    "many|": "בושל",
+    "other|": "בושל"
+   }
+  },
+  "volume-centiliter": {
+   "gender": "masculine",
+   "short": [
+    "cL"
+   ],
+   "forms": {
+    "one|": "סנטיליטר",
+    "two|": "סנטיליטר",
+    "many|": "סנטיליטר",
+    "other|": "סנטיליטר"
+   }
+  },
+  "volume-cubic-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "cm³",
+    "סמ״ק"
+   ],
+   "forms": {
+    "one|": "סנטימטר מעוקב",
+    "two|": "סנטימטר מעוקב",
+    "many|": "סנטימטר מעוקב",
+    "other|": "סנטימטר מעוקב"
+   }
+  },
+  "volume-cubic-foot": {
+   "gender": "",
+   "short": [
+    "ft³"
+   ],
+   "forms": {
+    "one|": "רגל מעוקב",
+    "two|": "רגל מעוקב",
+    "many|": "רגל מעוקב",
+    "other|": "רגל מעוקב"
+   }
+  },
+  "volume-cubic-inch": {
+   "gender": "",
+   "short": [
+    "in³"
+   ],
+   "forms": {
+    "one|": "אינץ׳ מעוקב",
+    "two|": "אינץ׳ מעוקב",
+    "many|": "אינץ׳ מעוקב",
+    "other|": "אינץ׳ מעוקב"
+   }
+  },
+  "volume-cubic-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "km³",
+    "קמ״ק"
+   ],
+   "forms": {
+    "one|": "קילומטר מעוקב",
+    "two|": "קילומטר מעוקב",
+    "many|": "קילומטר מעוקב",
+    "other|": "קילומטר מעוקב"
+   }
+  },
+  "volume-cubic-meter": {
+   "gender": "masculine",
+   "short": [
+    "m³",
+    "מ״ק"
+   ],
+   "forms": {
+    "one|": "מטר מעוקב",
+    "two|": "מטר מעוקב",
+    "many|": "מטר מעוקב",
+    "other|": "מטר מעוקב"
+   }
+  },
+  "volume-cubic-mile": {
+   "gender": "",
+   "short": [
+    "mi³"
+   ],
+   "forms": {
+    "one|": "מייל מעוקב",
+    "two|": "מייל מעוקב",
+    "many|": "מייל מעוקב",
+    "other|": "מייל מעוקב"
+   }
+  },
+  "volume-cubic-yard": {
+   "gender": "",
+   "short": [
+    "yd³"
+   ],
+   "forms": {
+    "one|": "יארד מעוקב",
+    "two|": "יארד מעוקב",
+    "many|": "יארד מעוקב",
+    "other|": "יארד מעוקב"
+   }
+  },
+  "volume-cup": {
+   "gender": "",
+   "short": [
+    "c",
+    "כ׳"
+   ],
+   "forms": {
+    "one|": "כוס",
+    "two|": "כוסות",
+    "many|": "כוסות",
+    "other|": "כוסות"
+   }
+  },
+  "volume-cup-metric": {
+   "gender": "feminine",
+   "short": [
+    "mc"
+   ],
+   "forms": {
+    "one|": "כוס מידה מטרית",
+    "two|": "כ׳ מידה מטרית",
+    "many|": "כ׳ מידה מטרית",
+    "other|": "כ׳ מידה מטרית"
+   }
+  },
+  "volume-deciliter": {
+   "gender": "masculine",
+   "short": [
+    "dL",
+    "דצ״ל"
+   ],
+   "forms": {
+    "one|": "דציליטר",
+    "two|": "דציליטר",
+    "many|": "דציליטר",
+    "other|": "דציליטר"
+   }
+  },
+  "volume-dessert-spoon": {
+   "gender": "",
+   "short": [
+    "dstspn"
+   ],
+   "forms": {
+    "one|": "כפית קינוחים",
+    "two|": "כפיות קינוחים",
+    "many|": "כפיות קינוחים",
+    "other|": "כפיות קינוחים"
+   }
+  },
+  "volume-dessert-spoon-imperial": {
+   "gender": "",
+   "short": [
+    "dstspn Imp"
+   ],
+   "forms": {
+    "one|": "כפית קינוחים בארה״ב",
+    "two|": "כפיות קינוחים בארה״ב",
+    "many|": "כפיות קינוחים בארה״ב",
+    "other|": "כפיות קינוחים בארה״ב"
+   }
+  },
+  "volume-dram": {
+   "gender": "",
+   "short": [
+    "dram fl"
+   ],
+   "forms": {
+    "one|": "דראם אלכוהול",
+    "two|": "דראם אלכוהול",
+    "many|": "דראם אלכוהול",
+    "other|": "דראם אלכוהול"
+   }
+  },
+  "volume-drop": {
+   "gender": "",
+   "short": [
+    "drop",
+    "טיפות"
+   ],
+   "forms": {
+    "other|": "טיפות"
+   }
+  },
+  "volume-fluid-ounce": {
+   "gender": "",
+   "short": [
+    "fl oz US",
+    "fl oz"
+   ],
+   "forms": {
+    "one|": "אונקיית נוזלים",
+    "two|": "אונקיות נוזלים",
+    "many|": "אונקיות נוזלים",
+    "other|": "אונקיות נוזלים"
+   }
+  },
+  "volume-fluid-ounce-imperial": {
+   "gender": "",
+   "short": [
+    "fl oz Imp."
+   ],
+   "forms": {
+    "one|": "אונקיית נוזלים אימפריאלית",
+    "two|": "אונקיית נוזלים אימפריאלית",
+    "many|": "אונקיית נוזלים אימפריאלית",
+    "other|": "אונקיית נוזלים אימפריאלית"
+   }
+  },
+  "volume-fluid-ounce-metric": {
+   "gender": "",
+   "short": [
+    "fl oz m."
+   ],
+   "forms": {
+    "one|": "אונקיית נוזל",
+    "other|": "אונקיית נוזל"
+   }
+  },
+  "volume-gallon": {
+   "gender": "",
+   "short": [
+    "gal US",
+    "גל׳"
+   ],
+   "forms": {
+    "one|": "גלון",
+    "two|": "גלונים",
+    "many|": "גלונים",
+    "other|": "גלונים"
+   }
+  },
+  "volume-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "gal Imp.",
+    "גלון בריטי"
+   ],
+   "forms": {
+    "one|": "גלון אימפריאלי",
+    "two|": "גלון אימפריאלי",
+    "many|": "גלון אימפריאלי",
+    "other|": "גלון אימפריאלי"
+   }
+  },
+  "volume-hectoliter": {
+   "gender": "masculine",
+   "short": [
+    "hL"
+   ],
+   "forms": {
+    "one|": "הקטוליטר",
+    "two|": "הקטוליטר",
+    "many|": "הקטוליטר",
+    "other|": "הקטוליטר"
+   }
+  },
+  "volume-jigger": {
+   "gender": "",
+   "short": [
+    "jigger"
+   ],
+   "forms": {
+    "one|": "ג׳יגר",
+    "two|": "ג׳יגר",
+    "many|": "ג׳יגר",
+    "other|": "ג׳יגר"
+   }
+  },
+  "volume-liter": {
+   "gender": "masculine",
+   "short": [
+    "l",
+    "ל׳"
+   ],
+   "forms": {
+    "one|": "ליטר",
+    "two|": "ליטר",
+    "many|": "ליטר",
+    "other|": "ליטר"
+   }
+  },
+  "volume-megaliter": {
+   "gender": "masculine",
+   "short": [
+    "ML"
+   ],
+   "forms": {
+    "one|": "מגה ליטר",
+    "two|": "מגה ליטר",
+    "many|": "מגה ליטר",
+    "other|": "מגה ליטר"
+   }
+  },
+  "volume-milliliter": {
+   "gender": "masculine",
+   "short": [
+    "mL",
+    "מ״ל"
+   ],
+   "forms": {
+    "one|": "מיליליטר",
+    "two|": "מיליליטר",
+    "many|": "מיליליטר",
+    "other|": "מיליליטר"
+   }
+  },
+  "volume-pinch": {
+   "gender": "",
+   "short": [
+    "pinch",
+    "פינץ׳"
+   ],
+   "forms": {
+    "other|": "פינץ׳"
+   }
+  },
+  "volume-pint": {
+   "gender": "",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "one|": "פינט",
+    "two|": "פינט",
+    "many|": "פינט",
+    "other|": "פינט"
+   }
+  },
+  "volume-pint-metric": {
+   "gender": "masculine",
+   "short": [
+    "mpt"
+   ],
+   "forms": {
+    "one|": "פינט מטרי",
+    "two|": "פינט מטרי",
+    "many|": "פינט מטרי",
+    "other|": "פינט מטרי"
+   }
+  },
+  "volume-quart": {
+   "gender": "",
+   "short": [
+    "qt"
+   ],
+   "forms": {
+    "one|": "קווארטה",
+    "two|": "קווארטות",
+    "many|": "קווארטות",
+    "other|": "קווארטות"
+   }
+  },
+  "volume-quart-imperial": {
+   "gender": "",
+   "short": [
+    "qt Imp."
+   ],
+   "forms": {
+    "one|": "קווארט אימפריאלי",
+    "two|": "קווארטות אימפריאליות",
+    "many|": "קווארטות אימפריאליות",
+    "other|": "קווארטות אימפריאליות"
+   }
+  },
+  "volume-tablespoon": {
+   "gender": "",
+   "short": [
+    "tbsp",
+    "כפ׳"
+   ],
+   "forms": {
+    "two|": "כפות",
+    "many|": "כפות",
+    "other|": "כפות"
+   }
+  },
+  "volume-teaspoon": {
+   "gender": "",
+   "short": [
+    "tsp",
+    "כפי׳"
+   ],
+   "forms": {
+    "one|": "כפית",
+    "two|": "כפיות",
+    "many|": "כפיות",
+    "other|": "כפיות"
+   }
+  }
+ },
+ "scales": {},
+ "decimal": ".",
+ "months": [
+  "ינואר",
+  "פברואר",
+  "מרץ",
+  "אפריל",
+  "מאי",
+  "יוני",
+  "יולי",
+  "אוגוסט",
+  "ספטמבר",
+  "אוקטובר",
+  "נובמבר",
+  "דצמבר"
+ ],
+ "date": "d בMMMM y"
+}

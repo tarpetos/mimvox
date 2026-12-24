@@ -1,0 +1,109 @@
+# count
+Mae {35|tri deg pump} o blant yn y dosbarth.
+Mae gen i {4|bedair} cath.
+Prynais {6|chwe} wy yn y farchnad.
+Mae {3|tair} merch a {2|dau} fachgen yn y teulu.
+Daeth {5|pump} o bobl i'r cyfarfod.
+Mae {200|dau gan} disgybl yn yr ysgol.
+Tua {300|thri chant} o bobl oedd yno.
+Mae'r llyfr yn {204|ddau gant a phedair} tudalen o hyd.
+Mwy na {1,000|mil} o gartrefi.
+Mae {21,500|dau ddeg un fil pum cant} o bobl yn byw yn y dref.
+Mae'r fideo wedi cael {1,000,000|miliwn} o wylwyr.
+Poblogaeth y ddinas yw {2,345,678|dwy filiwn tri chant pedwar deg pum mil chwe chant saith deg wyth}.
+Diolch am y {2|ddau} docyn.
+Mae gan y clwb {2|ddau} dîm.
+Bron i {100|gant} o blant.
+Symudais yma {2|ddwy} flynedd yn ôl.
+
+# range
+Bydd y parsel yn cyrraedd mewn {2-3|dwy i dair} wythnos.
+Mae'n costio rhwng {£5-£10|pump a deg punt}.
+Bydd prisiau'n codi {5-7%|pump i saith y cant}.
+Enillodd Bangor {2-0|dwy i ddim}.
+Collodd y tîm {24-17|dau ddeg pedwar i un deg saith}.
+Clwb i blant {5-11|pump i un ar ddeg} oed.
+Bu'n brifathro {2015-2020|dwy fil un deg pump i ddwy fil ac ugain}.
+
+# year
+Cafodd fy nain ei geni {yn 1954|ym mil naw cant pum deg pedwar}.
+Agorodd yr amgueddfa yn {2019|nwy fil un deg naw}.
+Ers {2010|dwy fil a deg} rydym yn byw yma.
+Erbyn {2050|dwy fil pum deg} bydd pethau'n well.
+Hanes y pentref cyn {1900|mil naw cant}.
+Roedd cerddoriaeth yr {80au|wythdegau} yn wych.
+
+# date
+Cyfarfod ddydd Gwener {6 Ebrill|y chweched o Ebrill}.
+Ganwyd ef ar {1 Ionawr 2000|y cyntaf o Ionawr dwy fil}.
+Llofnodwyd y cytundeb ar {5/4/2024|y pumed o Ebrill dwy fil dau ddeg pedwar}.
+Dyddiad cau: {31 Mawrth 2025|yr unfed ar ddeg ar hugain o Fawrth dwy fil dau ddeg pump}
+Mae'r siop ar gau {o 24 Rhagfyr|o'r pedwerydd ar hugain o Ragfyr}.
+Cynhelir yr ŵyl {12-14 Awst|y deuddegfed i'r pedwerydd ar ddeg o Awst}.
+Gwelwn ni chi ar {Fedi 12|Fedi y deuddegfed}.
+Mae'r gêm ar ddydd Sadwrn {27|y seithfed ar hugain}.
+Dyddiad geni: {1991-08-07|y seithfed o Awst mil naw cant naw deg un}
+
+# ordinal
+Adeiladwyd y castell yn {y 13eg ganrif|y drydedd ganrif ar ddeg}.
+Dechrau'r {20fed|ugeinfed} ganrif oedd hi.
+Rydym yn byw yn {yr 21ain ganrif|yr unfed ganrif ar hugain}.
+Llawysgrif {o'r 18g|o'r ddeunawfed ganrif}.
+Daeth hi'n {2il|ail} yn y ras.
+Enillodd y wobr {1af|gyntaf}.
+Dyma'r {5ed|bumed} bennod.
+Roedd {Harri VIII|Harri yr wythfed} yn frenin.
+Darllenwch {Pennod II|Pennod dau}.
+Mae hi ym {Mlwyddyn 6|Mlwyddyn chwech}.
+
+# time
+Mae'r cyfarfod am {8:30|hanner awr wedi wyth}.
+Mae'r trên yn gadael am {14:05|bum munud wedi dau y prynhawn}.
+Mae'r bws yn dod am {8:45|chwarter i naw}.
+Cwrdd am {2pm|ddau o'r gloch y prynhawn} yn y caffi.
+Ar agor {9am-5pm|naw o'r gloch y bore tan bump o'r gloch y prynhawn} bob dydd.
+Drysau'n agor am {7.30yh|hanner awr wedi saith yr hwyr}.
+Dechreuodd y tân tua {01:51|naw munud i ddau}.
+Rhedodd y marathon mewn {2:45:30|dwy awr, pedwar deg pum munud a thri deg eiliad}.
+Dewch am {7|saith} o'r gloch.
+Arhosais am {20|ugain} munud.
+
+# unit
+Mae'r llwybr yn {42.195 km|bedwar deg dau pwynt un naw pump cilometr}.
+Y terfyn cyflymder yw {20mya|ugain milltir yr awr}.
+Mae'r fflat yn mesur {68 m²|chwe deg wyth metr sgwâr}.
+Heno bydd hi'n {-5°C|minws pum gradd Celsius}.
+Ychwanegwch {500g|bum can gram|pum can gram} o siwgr.
+Rhedais i {3km|dri chilometr} ddoe.
+Mae'r bwrdd yn {60 x 65 cm|chwe deg wrth chwe deg pum centimetr}.
+Mae'r ffôn yn {128GB|gant dau ddeg wyth gigabeit}.
+Cotwm {95%|naw deg pump y cant}.
+Gostyngiad o {20%|ddau ddeg y cant}.
+
+# money
+Mae'r tocyn yn costio {£5|pum punt}.
+Mynediad: {£2.50|dwy bunt a phum deg ceiniog}
+Codwyd {£2,600|dwy fil chwe chant o bunnoedd} at yr elusen.
+Mae'r rhent yn {£650/mis|chwe chant pum deg punt y mis}.
+Buddsoddiad o {£2.3m|ddau pwynt tri miliwn o bunnoedd}.
+Costiodd y coffi {3 ewro|tri ewro}.
+Talais {85c|wyth deg pum ceiniog}.
+Gwerthwyd y tŷ am {£250k|ddau gant pum deg mil o bunnoedd}.
+
+# other
+Ffoniwch {01286 672 211|sero un dau wyth chwech, chwech saith dau, dau un un} i archebu.
+Ffoniwch {+44 7700 900123|plws pedwar pedwar, saith saith sero sero, naw sero sero un dau tri}.
+Mewn argyfwng ffoniwch {999|naw naw naw}.
+Y cod yw {482913|pedwar wyth dau, naw un tri}.
+Ychwanegwch {1/2|hanner} llwy de o halen.
+Bwytodd {3/4|tri chwarter} o'r gacen.
+{3 + 4 = 7|Tri plws pedwar yn hafal i saith}.
+Gosodwch fersiwn {17.4.1|un deg saith pwynt pedwar pwynt un}.
+Mae'r {A470|A pedwar saith sero} ar gau.
+Gwyliwch {S4C|S pedwar C} heno.
+Darllenwch {Ioan 3:16|Ioan tri, adnod un deg chwech}.
+Cafodd frechlyn {COVID-19|COVID un deg naw}.
+Mae {Dr Jones|Doctor Jones} a {Mrs Evans|Misus Evans} yma.
+Dewch â bwyd, {e.e.|er enghraifft} bara.
+Gweler {tud. 15|tudalen un deg pump}.
+Darllenodd y newyddion ar y {BBC|BBC}.

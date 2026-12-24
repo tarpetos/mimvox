@@ -50,7 +50,8 @@ there, so the old text is every `was` (or `text`) joined. Languages: `hello`'s `
 stress marks stay as they are. A change Normox is unsure of (its choice has a share under 0.9) also has `sure: false`
 and `others`, up to three other readings of that place, the likeliest first; Speak shows it in yellow.
 
-Chinese, Hindi, Indonesian, Japanese and Korean need no model. The other 11 languages have one each, 27 MB together, in
+Czech, English, French, German, Italian, Polish, Portuguese, Russian, Spanish, Turkish and Ukrainian have a model each,
+27 MB together. The other 59 languages need none, and none of their changes is unsure. The models are in
 `<runtime>/models/normox`; setup does not fetch them. The first request that needs one downloads all of them and waits
 (`normox.prepare` does only that), and requests at the same time share the download. When a new version of Mimvox
 brings newer models, the engine fetches them at start, but only if there are models already. `normox.progress` says how

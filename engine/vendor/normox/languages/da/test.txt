@@ -1,0 +1,115 @@
+# count
+Der går {28|otteogtyve} elever i klassen.
+Der står {1|en} cykel uden for porten.
+De har {1|et} barn og {1|en} kat.
+Vi solgte {21|enogtyve} billetter på en time.
+Min far er {53|treoghalvtreds} år.
+Bogen har {312|trehundrede og tolv|tre hundrede og tolv} sider.
+Landsbyen har {1.045|tusind og femogfyrre|et tusind og femogfyrre} indbyggere.
+Stadion har plads til {38.000|otteogtredive tusind} tilskuere.
+Videoen har {1.000.000|en million} visninger.
+Landet har {5,9 millioner|fem komma ni millioner} indbyggere.
+Hun fik {1|et} nyt job i foråret.
+Der bor i snit {2,2|to komma to} personer i hver bolig.
+Kun {1|en} ud af {10|ti} svarede.
+
+# range
+Pakken kommer om {3-5|tre til fem} dage.
+Der er {10 - 15|ti til femten} personer på hvert hold.
+Priserne stiger med {5-7 %|fem til syv procent}.
+Danmark vandt {2-1|to et} over Sverige.
+Det stod {0-0|nul nul} ved pausen.
+Hun var rektor {2015-2020|to tusind og femten til to tusind og tyve}.
+Passer til børn {3-6 år|tre til seks år}.
+Krigen varede {1939-45|nittenhundrede og niogtredive til femogfyrre}.
+Kom en gang mellem {10-12|ti og tolv}.
+Kursus for {10-12-årige|ti til tolvårige} i sommerferien.
+Elever i {1.-3. klasse|første til tredje klasse} har fri.
+
+# year
+Farmor er født i {1954|nittenhundrede og fireoghalvtreds}.
+Valget er i {2026|to tusind og seksogtyve}.
+Byen blev grundlagt i {1252|tolvhundrede og tooghalvtreds}.
+Rom brændte i år {64 e.Kr.|fireogtres efter Kristus} ifølge bogen.
+Musikken fra {80'erne|firserne} er bedst.
+Kirken er bygget i {1700-tallet|syttenhundredetallet}.
+Hun voksede op i {1970'erne|nittenhundrede og halvfjerdserne|nittenhalvfjerdserne}.
+
+# date
+Vi ses {d. 20/11|den tyvende november} hos mig.
+Aftalen blev skrevet {05-04-2024|femte april to tusind og fireogtyve}.
+Skolen begynder {den 12. aug.|den tolvte august} {kl. 8|klokken otte}.
+Lejren er {3.-7. juli|tredje til syvende juli} ved søen.
+Festen er {lør. d. 14/6|lørdag den fjortende juni}.
+Han har fødselsdag den {1. marts|første marts}.
+Rapporten kom {31.12.2019|enogtredivte december to tusind og nitten}.
+Huslejen betales senest den {30.|tredivte.}
+Tilbuddet gælder {1/6-31/8|første juni til enogtredivte august}.
+
+# ordinal
+Hun sluttede på {2.|anden} plads.
+De bor på {4.|fjerde} sal.
+Det er {15.|femtende} år i træk.
+{Christian 4.|Christian den fjerde} byggede Rundetårn.
+Dronning {Margrethe II|Margrethe den anden} var afholdt.
+Læs {kapitel IV|kapitel fire} til fredag.
+Det var hendes {50.|halvtredsindstyvende} fødselsdag.
+Han scorede i {2.|andet} forsøg.
+Efter {2.|anden} verdenskrig flyttede de.
+Efter {§ 5, stk. 2|paragraf fem, stykke to} kræves en tilladelse.
+
+# time
+Toget går {kl. 14.20|klokken fjorten tyve}.
+Vi spiser {kl 18|klokken atten}.
+Filmen begynder {19:05|nitten nul fem}.
+Butikken har åbent {10-18|ti til atten} på hverdage.
+Banken er åben {man-fre 9.30-15.00|mandag til fredag ni tredive til femten}.
+Hun faldt i søvn {halv 11|halv elleve}.
+Klokken er {kvart i 5|kvart i fem}.
+Mødet varer {1 time og 30 min.|en time og tredive minutter}
+Vi ventede i {1½ time|halvanden time}.
+
+# unit
+Hytten ligger {1,5 km|en komma fem kilometer} væk.
+Man måtte køre {80 km/t|firs kilometer i timen}.
+Køb {2 kg|to kilo} kartofler.
+Det er {-7 °C|minus syv grader celsius} udenfor.
+Værelset er {12 kvm|tolv kvadratmeter}.
+Telefonen har {256 GB|tohundrede og seksoghalvtreds gigabyte}.
+Bordet er {60 x 120 cm|tres gange hundrede og tyve centimeter}.
+Hæld {1/2 dl|en halv deciliter} olie i.
+Tilsæt {2½ tsk.|to en halv teskefulde} salt.
+Vej {1/2 kg|et halvt kilo} mel af.
+Bilen kører {20 km/l|tyve kilometer per liter}.
+Motoren har {150 hk|hundrede og halvtreds hestekræfter}.
+Blodtrykket var {120/80|hundrede og tyve over firs}.
+
+# money
+Kaffen kostede {85 kr.|femogfirs kroner.}
+Cyklen koster {1.500,-|et tusind femhundrede kroner|femtenhundrede kroner}.
+Mælken koster {16,90 kr|seksten kroner og halvfems øre}.
+Huslejen er {7.200 kr./md.|syv tusind tohundrede kroner per måned.}
+Æbler til {25 kr/kg|femogtyve kroner per kilo}.
+Firmaet omsætter for {3,5 mio. kr.|tre komma fem millioner kroner.}
+Trøjen kostede {$25|femogtyve dollar}.
+Rejsen koster {400-500 €|firehundrede til femhundrede euro}.
+Krus til {40 kr. pr. stk.|fyrre kroner per styk.}
+Jeg har kun {1 kr|en krone} tilbage.
+
+# other
+Ring på {20 45 67 89|tyve, femogfyrre, syvogtres, niogfirs} for at bestille.
+Ved brand skal du ringe {112|et et to}.
+Koden er {4029|fyrre, niogtyve}.
+Kun {1/3|en tredjedel} stemte.
+{3 + 4 = 7|Tre plus fire er lig med syv}.
+Opdater til version {17.4.1|sytten punkt fire punkt et}.
+Vi bor på Nygade {21 A|enogtyve A}, {3. tv.|tredje til venstre}, {5000|fem tusind} Odense.
+Send det til Strandvejen {5|fem}, {2100|enogtyve hundrede} København Ø.
+Tag {f.eks.|for eksempel} frugt og brød med {m.m.|med mere.} Vi griller bagefter.
+En {36-årig|seksogtrediveårig} mand bor i en {3-værelses|treværelses} lejlighed.
+Kør ad {E45|E femogfyrre} mod Aarhus i {ca.|cirka} {20 min.|tyve minutter.}
+Han fik en {10'er|tier} og to {50'ere|halvtredsere}.
+Tak {o|og} hej, det var hyggeligt.
+Han købte en ny bil. {3|Tre} cykler står også i garagen.
+Vi spiser {m/|med} børnene, {evt.|eventuelt} ude.
+Meld {evt.|eventuelle} allergier til mig.

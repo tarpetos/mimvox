@@ -1,0 +1,86 @@
+# count
+Lớp tôi có {35|ba mươi lăm} học sinh.
+Trên bàn có {4|bốn} cái cốc.
+Bà nội năm nay {71|bảy mươi mốt} tuổi.
+Quyển sách dày {204|hai trăm linh tư|hai trăm linh bốn|hai trăm lẻ bốn} trang.
+Cả xã có {1.005|một nghìn không trăm linh năm|một ngàn không trăm lẻ năm} hộ dân.
+Sân vận động chứa được {40.000|bốn mươi nghìn|bốn mươi ngàn} người.
+Video đã có {1.000.000|một triệu} lượt xem.
+Dân số tỉnh là {2.345.678|hai triệu ba trăm bốn mươi lăm nghìn sáu trăm bảy mươi tám} người.
+Trung bình mỗi nhà có {3,5|ba phẩy năm} người.
+Anh ấy đứng thứ {24|hai mươi tư|hai mươi bốn} trên bảng xếp hạng.
+
+# range
+Hàng sẽ tới sau {3-5|ba đến năm} ngày.
+Mỗi nhóm có {10 - 15|mười đến mười lăm} người.
+Giá tăng {5-7%|năm đến bảy phần trăm}.
+Việt Nam thắng {2-1|hai một} trước Thái Lan.
+Hai đội hòa {0-0|không không} sau hiệp một.
+Ông làm giám đốc giai đoạn {2015-2020|hai nghìn không trăm mười lăm đến hai nghìn không trăm hai mươi}.
+Thuê người {18-25t|mười tám đến hai mươi lăm tuổi} làm ca tối.
+
+# year
+Bà sinh năm {1954|một nghìn chín trăm năm mươi tư|một nghìn chín trăm năm mươi bốn}.
+Giải đấu diễn ra vào năm {2026|hai nghìn không trăm hai mươi sáu}.
+Khởi nghĩa nổ ra năm {40 sau CN|bốn mươi sau Công nguyên}.
+
+# date
+Hẹn gặp vào ngày {20/11|hai mươi tháng mười một}.
+Hợp đồng ký ngày {5/4/2024|năm tháng tư năm hai nghìn không trăm hai mươi tư}.
+Khai giảng {05/09|ngày năm tháng chín}.
+Nghỉ từ ngày {15-17/8|mười lăm đến mười bảy tháng tám}.
+Báo cáo của {tháng 4|tháng tư} đã xong.
+Lợi nhuận {quý IV/2024|quý tư năm hai nghìn không trăm hai mươi tư} tăng mạnh.
+Cửa hàng mở từ {T2-T6|thứ hai đến thứ sáu}, {CN|chủ nhật} nghỉ.
+Học vào tối {2-4-6|hai, bốn, sáu}.
+Nhà ở số bảy đường {3/2|ba tháng hai}.
+
+# ordinal
+Đây là lần {thứ 4|thứ tư} tôi tới Huế.
+Đội nhà đứng {hạng 1|hạng nhất}.
+Kiến trúc này có từ thế kỷ {XIX|mười chín}.
+Nữ hoàng Elizabeth {II|đệ nhị} qua đời.
+Xem lại mục {III.2|ba chấm hai} của biên bản.
+
+# time
+Họp lúc {8h30|tám giờ ba mươi} nhé.
+Tàu chạy lúc {14:05|mười bốn giờ năm phút}.
+Quán mở từ {7h-22h|bảy giờ đến hai mươi hai giờ}.
+Tiệm mở {7g sáng|bảy giờ sáng}, đóng {9g tối|chín giờ tối}.
+Luộc trứng {6p30s|sáu phút ba mươi giây} là vừa.
+Chờ mình {5p|năm phút} nữa.
+
+# unit
+Quãng đường dài {42,195 km|bốn mươi hai phẩy một chín năm ki lô mét}.
+Xe chạy {80 km/h|tám mươi ki lô mét trên giờ}.
+Căn hộ rộng {68m2|sáu mươi tám mét vuông}.
+Ngoài trời {-5°C|âm năm độ C}.
+Con cao {1m65|một mét sáu mươi lăm}, nặng {50kg|năm mươi ki lô gam}.
+Áo {95%cotton|chín mươi lăm phần trăm cotton}.
+Tủ có kích thước {60 x 65 x 170 cm|sáu mươi nhân sáu mươi lăm nhân một trăm bảy mươi xăng ti mét}.
+Huyết áp {120/80|một trăm hai mươi trên tám mươi} là tốt.
+Xe hao {1,8 lít/100km|một phẩy tám lít trên một trăm ki lô mét}.
+Cho {500g|năm trăm gam} đường vào nồi.
+
+# money
+Vé vào cửa {50k|năm mươi nghìn} một người.
+Tổng cộng {1.275.000 VNĐ|một triệu hai trăm bảy mươi lăm nghìn đồng}.
+Phòng giá {2tr5/tháng|hai triệu rưỡi một tháng}.
+Cam giá {25.000đ/kg|hai mươi lăm nghìn đồng một ki lô gam}.
+Dự án trị giá {4,35 tỷ USD|bốn phẩy ba mươi lăm tỷ đô la Mỹ}.
+Cái áo giá {$25|hai mươi lăm đô la}.
+
+# other
+Gọi {0912 345 678|không chín một hai, ba bốn năm, sáu bảy tám} để đặt bàn.
+Có cháy thì gọi {114|một một bốn}.
+Mã {OTP|OTP} là {402917|bốn không hai, chín một bảy}.
+Cho {1/2|một phần hai} thìa muối.
+Trong đó {3/4|ba phần tư} là học sinh giỏi.
+{3 + 4 = 7|Ba cộng bốn bằng bảy}.
+Còn {12 - 5 = 7|mười hai trừ năm bằng bảy}.
+Cập nhật lên iOS {17.4.1|mười bảy chấm bốn chấm một}.
+Nhà ở {Q.1|quận một}, {TP.HCM|Thành phố Hồ Chí Minh}.
+Pha theo tỉ lệ {1:1:5|một một năm}.
+Biển số xe là {30A-123.45|ba mươi A, một hai ba bốn năm}.
+Nhóm mình {7ng|bảy người}, {e|em} đặt bàn rồi.
+Tam giác có cạnh a và cạnh b.

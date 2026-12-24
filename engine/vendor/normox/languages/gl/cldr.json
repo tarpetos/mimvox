@@ -1,0 +1,2103 @@
+{
+ "numbers": {},
+ "plurals": {
+  "one": "i = 1 and v = 0",
+  "many": "e = 0 and i != 0 and i % 1000000 = 0 and v = 0 or e != 0..5"
+ },
+ "units": {
+  "acceleration-g-force": {
+   "gender": "",
+   "short": [
+    "G"
+   ],
+   "forms": {
+    "one|": "forza G",
+    "other|": "forzas G"
+   }
+  },
+  "acceleration-meter-per-square-second": {
+   "gender": "",
+   "short": [
+    "m/s²"
+   ],
+   "forms": {
+    "one|": "metro por segundo cadrado",
+    "other|": "metros por segundo cadrado"
+   }
+  },
+  "angle-arc-minute": {
+   "gender": "",
+   "short": [
+    "′"
+   ],
+   "forms": {
+    "one|": "minuto de arco",
+    "other|": "minutos de arco"
+   }
+  },
+  "angle-arc-second": {
+   "gender": "",
+   "short": [
+    "″",
+    "′′"
+   ],
+   "forms": {
+    "one|": "segundo de arco",
+    "other|": "segundos de arco"
+   }
+  },
+  "angle-degree": {
+   "gender": "",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "one|": "grao",
+    "other|": "graos"
+   }
+  },
+  "angle-radian": {
+   "gender": "",
+   "short": [
+    "rad"
+   ],
+   "forms": {
+    "one|": "radián",
+    "other|": "radiáns"
+   }
+  },
+  "angle-revolution": {
+   "gender": "",
+   "short": [
+    "rev"
+   ],
+   "forms": {
+    "one|": "revolución",
+    "other|": "revolucións"
+   }
+  },
+  "angle-steradian": {
+   "gender": "",
+   "short": [
+    "sr"
+   ],
+   "forms": {
+    "one|": "estereorradián",
+    "other|": "estereorradiáns"
+   }
+  },
+  "area-acre": {
+   "gender": "",
+   "short": [
+    "acre",
+    "acres"
+   ],
+   "forms": {
+    "one|": "acre",
+    "other|": "acres"
+   }
+  },
+  "area-dunam": {
+   "gender": "",
+   "short": [
+    "dunam",
+    "dunams"
+   ],
+   "forms": {
+    "one|": "dunam",
+    "other|": "dunams"
+   }
+  },
+  "area-hectare": {
+   "gender": "",
+   "short": [
+    "ha"
+   ],
+   "forms": {
+    "one|": "hectárea",
+    "other|": "hectáreas"
+   }
+  },
+  "area-square-centimeter": {
+   "gender": "",
+   "short": [
+    "cm²"
+   ],
+   "forms": {
+    "one|": "centímetro cadrado",
+    "other|": "centímetros cadrados"
+   }
+  },
+  "area-square-foot": {
+   "gender": "",
+   "short": [
+    "ft²"
+   ],
+   "forms": {
+    "one|": "pé cadrado",
+    "other|": "pés cadrados"
+   }
+  },
+  "area-square-inch": {
+   "gender": "",
+   "short": [
+    "in²"
+   ],
+   "forms": {
+    "one|": "polgada cadrada",
+    "other|": "polgadas cadradas"
+   }
+  },
+  "area-square-kilometer": {
+   "gender": "",
+   "short": [
+    "km²"
+   ],
+   "forms": {
+    "one|": "quilómetro cadrado",
+    "other|": "quilómetros cadrados"
+   }
+  },
+  "area-square-meter": {
+   "gender": "",
+   "short": [
+    "m²"
+   ],
+   "forms": {
+    "one|": "metro cadrado",
+    "other|": "metros cadrados"
+   }
+  },
+  "area-square-mile": {
+   "gender": "",
+   "short": [
+    "mi²"
+   ],
+   "forms": {
+    "one|": "milla cadrada",
+    "other|": "millas cadradas"
+   }
+  },
+  "area-square-yard": {
+   "gender": "",
+   "short": [
+    "yd²"
+   ],
+   "forms": {
+    "one|": "iarda cadrada",
+    "other|": "iardas cadradas"
+   }
+  },
+  "concentr-item": {
+   "gender": "",
+   "short": [
+    "ude.",
+    "udes."
+   ],
+   "forms": {
+    "one|": "unidade",
+    "other|": "unidades"
+   }
+  },
+  "concentr-karat": {
+   "gender": "",
+   "short": [
+    "kt"
+   ],
+   "forms": {
+    "one|": "quilate",
+    "other|": "quilates"
+   }
+  },
+  "concentr-katal": {
+   "gender": "",
+   "short": [
+    "kat"
+   ],
+   "forms": {
+    "one|": "katal",
+    "other|": "katais"
+   }
+  },
+  "concentr-milligram-ofglucose-per-deciliter": {
+   "gender": "",
+   "short": [
+    "mg/dL",
+    "mg/dl"
+   ],
+   "forms": {
+    "one|": "miligramo por decilitro",
+    "other|": "miligramos por decilitro"
+   }
+  },
+  "concentr-millimole-per-liter": {
+   "gender": "",
+   "short": [
+    "mmol/L",
+    "mmol/l"
+   ],
+   "forms": {
+    "one|": "milimol por litro",
+    "other|": "milimoles por litro"
+   }
+  },
+  "concentr-mole": {
+   "gender": "",
+   "short": [
+    "mol"
+   ],
+   "forms": {
+    "other|": "moles"
+   }
+  },
+  "concentr-ofglucose": {
+   "gender": "",
+   "short": [
+    "Glc"
+   ],
+   "forms": {
+    "one|": "de glicosa",
+    "other|": "de glicosa"
+   }
+  },
+  "concentr-part": {
+   "gender": "",
+   "short": [
+    "parte",
+    "partes"
+   ],
+   "forms": {
+    "one|": "parte",
+    "other|": "partes"
+   }
+  },
+  "concentr-part-per-1e6": {
+   "gender": "",
+   "short": [
+    "ppm"
+   ],
+   "forms": {
+    "one|": "parte por millón",
+    "other|": "partes por millón"
+   }
+  },
+  "concentr-part-per-1e9": {
+   "gender": "",
+   "short": [
+    "ppb",
+    "ppmm"
+   ],
+   "forms": {
+    "one|": "parte por mil millóns",
+    "other|": "partes por mil millóns"
+   }
+  },
+  "concentr-percent": {
+   "gender": "",
+   "short": [
+    "%"
+   ],
+   "forms": {
+    "other|": "%"
+   }
+  },
+  "concentr-permille": {
+   "gender": "",
+   "short": [
+    "‰"
+   ],
+   "forms": {
+    "other|": "‰"
+   }
+  },
+  "concentr-permyriad": {
+   "gender": "",
+   "short": [
+    "‱"
+   ],
+   "forms": {
+    "other|": "‱"
+   }
+  },
+  "consumption-liter-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "L/100km",
+    "l/100 km"
+   ],
+   "forms": {
+    "one|": "litro por 100 quilómetros",
+    "other|": "litros por 100 quilómetros"
+   }
+  },
+  "consumption-liter-per-kilometer": {
+   "gender": "",
+   "short": [
+    "L/km",
+    "l/km"
+   ],
+   "forms": {
+    "one|": "litro por quilómetro",
+    "other|": "litros por quilómetro"
+   }
+  },
+  "consumption-mile-per-gallon": {
+   "gender": "",
+   "short": [
+    "mpg US",
+    "mpg EUA"
+   ],
+   "forms": {
+    "one|": "milla por galón estadounidense",
+    "other|": "millas por galón estadounidense"
+   }
+  },
+  "consumption-mile-per-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "mpg Imp.",
+    "mpg imp."
+   ],
+   "forms": {
+    "one|": "milla por galón imperial",
+    "other|": "millas por galón imperial"
+   }
+  },
+  "digital-bit": {
+   "gender": "",
+   "short": [
+    "bit",
+    "b"
+   ],
+   "forms": {
+    "one|": "bit",
+    "other|": "bits"
+   }
+  },
+  "digital-byte": {
+   "gender": "",
+   "short": [
+    "byte",
+    "B"
+   ],
+   "forms": {
+    "one|": "byte",
+    "other|": "bytes"
+   }
+  },
+  "digital-gigabit": {
+   "gender": "",
+   "short": [
+    "Gb"
+   ],
+   "forms": {
+    "one|": "xigabit",
+    "other|": "xigabits"
+   }
+  },
+  "digital-gigabyte": {
+   "gender": "",
+   "short": [
+    "GB"
+   ],
+   "forms": {
+    "one|": "xigabyte",
+    "other|": "xigabytes"
+   }
+  },
+  "digital-kilobit": {
+   "gender": "",
+   "short": [
+    "kb"
+   ],
+   "forms": {
+    "one|": "kilobit",
+    "other|": "kilobits"
+   }
+  },
+  "digital-kilobyte": {
+   "gender": "",
+   "short": [
+    "kB"
+   ],
+   "forms": {
+    "one|": "kilobyte",
+    "other|": "kilobytes"
+   }
+  },
+  "digital-megabit": {
+   "gender": "",
+   "short": [
+    "Mb"
+   ],
+   "forms": {
+    "one|": "megabit",
+    "other|": "megabits"
+   }
+  },
+  "digital-megabyte": {
+   "gender": "",
+   "short": [
+    "MB"
+   ],
+   "forms": {
+    "one|": "megabyte",
+    "other|": "megabytes"
+   }
+  },
+  "digital-petabyte": {
+   "gender": "",
+   "short": [
+    "PB"
+   ],
+   "forms": {
+    "one|": "petabyte",
+    "other|": "petabytes"
+   }
+  },
+  "digital-terabit": {
+   "gender": "",
+   "short": [
+    "Tb"
+   ],
+   "forms": {
+    "one|": "terabit",
+    "other|": "terabits"
+   }
+  },
+  "digital-terabyte": {
+   "gender": "",
+   "short": [
+    "TB"
+   ],
+   "forms": {
+    "one|": "terabyte",
+    "other|": "terabytes"
+   }
+  },
+  "duration-century": {
+   "gender": "",
+   "short": [
+    "c",
+    "séc."
+   ],
+   "forms": {
+    "one|": "século",
+    "other|": "séculos"
+   }
+  },
+  "duration-day": {
+   "gender": "",
+   "short": [
+    "día",
+    "días"
+   ],
+   "forms": {
+    "one|": "día",
+    "other|": "días"
+   }
+  },
+  "duration-decade": {
+   "gender": "",
+   "short": [
+    "dec",
+    "déc."
+   ],
+   "forms": {
+    "one|": "década",
+    "other|": "décadas"
+   }
+  },
+  "duration-hour": {
+   "gender": "",
+   "short": [
+    "h"
+   ],
+   "forms": {
+    "one|": "hora",
+    "other|": "horas"
+   }
+  },
+  "duration-microsecond": {
+   "gender": "",
+   "short": [
+    "μs"
+   ],
+   "forms": {
+    "one|": "microsegundo",
+    "other|": "microsegundos"
+   }
+  },
+  "duration-millisecond": {
+   "gender": "",
+   "short": [
+    "ms"
+   ],
+   "forms": {
+    "one|": "milisegundo",
+    "other|": "milisegundos"
+   }
+  },
+  "duration-minute": {
+   "gender": "",
+   "short": [
+    "min"
+   ],
+   "forms": {
+    "one|": "minuto",
+    "other|": "minutos"
+   }
+  },
+  "duration-month": {
+   "gender": "",
+   "short": [
+    "mes",
+    "meses"
+   ],
+   "forms": {
+    "one|": "mes",
+    "other|": "meses"
+   }
+  },
+  "duration-nanosecond": {
+   "gender": "",
+   "short": [
+    "ns"
+   ],
+   "forms": {
+    "one|": "nanosegundo",
+    "other|": "nanosegundos"
+   }
+  },
+  "duration-night": {
+   "gender": "",
+   "short": [
+    "noite",
+    "noites"
+   ],
+   "forms": {
+    "one|": "noite",
+    "other|": "noites"
+   }
+  },
+  "duration-quarter": {
+   "gender": "",
+   "short": [
+    "q",
+    "trim."
+   ],
+   "forms": {
+    "one|": "trimestre",
+    "other|": "trimestres"
+   }
+  },
+  "duration-second": {
+   "gender": "",
+   "short": [
+    "s"
+   ],
+   "forms": {
+    "one|": "segundo",
+    "other|": "segundos"
+   }
+  },
+  "duration-week": {
+   "gender": "",
+   "short": [
+    "w",
+    "sem."
+   ],
+   "forms": {
+    "one|": "semana",
+    "other|": "semanas"
+   }
+  },
+  "duration-year": {
+   "gender": "",
+   "short": [
+    "ano",
+    "anos"
+   ],
+   "forms": {
+    "one|": "ano",
+    "other|": "anos"
+   }
+  },
+  "electric-ampere": {
+   "gender": "",
+   "short": [
+    "A"
+   ],
+   "forms": {
+    "one|": "ampere",
+    "other|": "amperes"
+   }
+  },
+  "electric-coulomb": {
+   "gender": "",
+   "short": [
+    "C"
+   ],
+   "forms": {
+    "one|": "coulomb",
+    "other|": "coulombs"
+   }
+  },
+  "electric-farad": {
+   "gender": "",
+   "short": [
+    "F"
+   ],
+   "forms": {
+    "one|": "farad",
+    "other|": "farads"
+   }
+  },
+  "electric-henry": {
+   "gender": "",
+   "short": [
+    "H"
+   ],
+   "forms": {
+    "one|": "henry",
+    "other|": "henrys"
+   }
+  },
+  "electric-milliampere": {
+   "gender": "",
+   "short": [
+    "mA"
+   ],
+   "forms": {
+    "one|": "miliampere",
+    "other|": "miliamperes"
+   }
+  },
+  "electric-ohm": {
+   "gender": "",
+   "short": [
+    "Ω"
+   ],
+   "forms": {
+    "one|": "ohm",
+    "other|": "ohms"
+   }
+  },
+  "electric-siemens": {
+   "gender": "",
+   "short": [
+    "S"
+   ],
+   "forms": {
+    "one|": "siemens",
+    "other|": "siemens"
+   }
+  },
+  "electric-volt": {
+   "gender": "",
+   "short": [
+    "V"
+   ],
+   "forms": {
+    "one|": "volt",
+    "other|": "volts"
+   }
+  },
+  "energy-becquerel": {
+   "gender": "",
+   "short": [
+    "Bq"
+   ],
+   "forms": {
+    "one|": "becquerel",
+    "other|": "becquereis"
+   }
+  },
+  "energy-british-thermal-unit": {
+   "gender": "",
+   "short": [
+    "Btu",
+    "BTU"
+   ],
+   "forms": {
+    "one|": "unidade térmica británica",
+    "other|": "unidades térmicas británicas"
+   }
+  },
+  "energy-calorie": {
+   "gender": "",
+   "short": [
+    "cal"
+   ],
+   "forms": {
+    "one|": "caloría",
+    "other|": "calorías"
+   }
+  },
+  "energy-calorie-it": {
+   "gender": "",
+   "short": [
+    "cal-IT",
+    "cal IT"
+   ],
+   "forms": {
+    "one|": "caloría internacional",
+    "other|": "calorías internacionais"
+   }
+  },
+  "energy-electronvolt": {
+   "gender": "",
+   "short": [
+    "eV"
+   ],
+   "forms": {
+    "one|": "electronvolt",
+    "other|": "electronvolts"
+   }
+  },
+  "energy-gray": {
+   "gender": "",
+   "short": [
+    "Gy"
+   ],
+   "forms": {
+    "one|": "gray",
+    "other|": "grays"
+   }
+  },
+  "energy-joule": {
+   "gender": "",
+   "short": [
+    "J"
+   ],
+   "forms": {
+    "one|": "joule",
+    "other|": "joules"
+   }
+  },
+  "energy-kilocalorie": {
+   "gender": "",
+   "short": [
+    "kcal"
+   ],
+   "forms": {
+    "one|": "quilocaloría",
+    "other|": "quilocalorías"
+   }
+  },
+  "energy-kilojoule": {
+   "gender": "",
+   "short": [
+    "kJ"
+   ],
+   "forms": {
+    "one|": "quilojoule",
+    "other|": "quilojoules"
+   }
+  },
+  "energy-kilowatt-hour": {
+   "gender": "",
+   "short": [
+    "kWh"
+   ],
+   "forms": {
+    "one|": "quilowatt hora",
+    "other|": "quilowatts hora"
+   }
+  },
+  "energy-sievert": {
+   "gender": "",
+   "short": [
+    "Sv"
+   ],
+   "forms": {
+    "one|": "sievert",
+    "other|": "sieverts"
+   }
+  },
+  "energy-therm-us": {
+   "gender": "",
+   "short": [
+    "US therm",
+    "thm U.S."
+   ],
+   "forms": {
+    "one|": "therm estadounidense",
+    "other|": "therms estadounidenses"
+   }
+  },
+  "force-kilogram-force": {
+   "gender": "",
+   "short": [
+    "kgf"
+   ],
+   "forms": {
+    "one|": "quilogramo forza",
+    "other|": "quilogramos forza"
+   }
+  },
+  "force-kilowatt-hour-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "kWh/100km",
+    "kWh/100 km"
+   ],
+   "forms": {
+    "one|": "quilowatt/hora por cen quilómetros",
+    "other|": "quilowatts/hora por cen quilómetros"
+   }
+  },
+  "force-newton": {
+   "gender": "",
+   "short": [
+    "N"
+   ],
+   "forms": {
+    "one|": "newton",
+    "other|": "newtons"
+   }
+  },
+  "force-pound-force": {
+   "gender": "",
+   "short": [
+    "lbf"
+   ],
+   "forms": {
+    "one|": "libra de forza",
+    "other|": "libras de forza"
+   }
+  },
+  "frequency-gigahertz": {
+   "gender": "",
+   "short": [
+    "GHz"
+   ],
+   "forms": {
+    "one|": "xigahertz",
+    "other|": "xigahertzs"
+   }
+  },
+  "frequency-hertz": {
+   "gender": "",
+   "short": [
+    "Hz"
+   ],
+   "forms": {
+    "one|": "hertz",
+    "other|": "hertzs"
+   }
+  },
+  "frequency-kilohertz": {
+   "gender": "",
+   "short": [
+    "kHz"
+   ],
+   "forms": {
+    "one|": "quilohertz",
+    "other|": "quilohertzs"
+   }
+  },
+  "frequency-megahertz": {
+   "gender": "",
+   "short": [
+    "MHz"
+   ],
+   "forms": {
+    "one|": "megahertz",
+    "other|": "megahertzs"
+   }
+  },
+  "graphics-dot": {
+   "gender": "",
+   "short": [
+    "pto.",
+    "ptos."
+   ],
+   "forms": {
+    "one|": "punto",
+    "other|": "puntos"
+   }
+  },
+  "graphics-dot-per-centimeter": {
+   "gender": "",
+   "short": [
+    "ppcm"
+   ],
+   "forms": {
+    "one|": "punto por centímetro",
+    "other|": "puntos por centímetro"
+   }
+  },
+  "graphics-dot-per-inch": {
+   "gender": "",
+   "short": [
+    "ppp"
+   ],
+   "forms": {
+    "one|": "punto por polgada",
+    "other|": "puntos por polgada"
+   }
+  },
+  "graphics-em": {
+   "gender": "",
+   "short": [
+    "em"
+   ],
+   "forms": {
+    "one|": "cuadratín",
+    "other|": "cuadratíns"
+   }
+  },
+  "graphics-megapixel": {
+   "gender": "",
+   "short": [
+    "MP",
+    "Mpx"
+   ],
+   "forms": {
+    "one|": "megapíxel",
+    "other|": "megapíxeles"
+   }
+  },
+  "graphics-pixel": {
+   "gender": "",
+   "short": [
+    "px"
+   ],
+   "forms": {
+    "one|": "píxel",
+    "other|": "píxeles"
+   }
+  },
+  "graphics-pixel-per-centimeter": {
+   "gender": "",
+   "short": [
+    "ppcm",
+    "px/cm"
+   ],
+   "forms": {
+    "one|": "píxel por centímetro",
+    "other|": "píxeles por centímetro"
+   }
+  },
+  "graphics-pixel-per-inch": {
+   "gender": "",
+   "short": [
+    "ppi",
+    "px/in"
+   ],
+   "forms": {
+    "one|": "píxel por polgada",
+    "other|": "píxeles por polgada"
+   }
+  },
+  "length-astronomical-unit": {
+   "gender": "",
+   "short": [
+    "au",
+    "ua"
+   ],
+   "forms": {
+    "one|": "unidade astronómica",
+    "other|": "unidades astronómicas"
+   }
+  },
+  "length-centimeter": {
+   "gender": "",
+   "short": [
+    "cm"
+   ],
+   "forms": {
+    "one|": "centímetro",
+    "other|": "centímetros"
+   }
+  },
+  "length-decimeter": {
+   "gender": "",
+   "short": [
+    "dm"
+   ],
+   "forms": {
+    "one|": "decímetro",
+    "other|": "decímetros"
+   }
+  },
+  "length-earth-radius": {
+   "gender": "",
+   "short": [
+    "R⊕"
+   ],
+   "forms": {
+    "one|": "raio terrestre",
+    "other|": "raios terrestres"
+   }
+  },
+  "length-fathom": {
+   "gender": "",
+   "short": [
+    "fth"
+   ],
+   "forms": {
+    "one|": "braza inglesa",
+    "other|": "brazas inglesas"
+   }
+  },
+  "length-foot": {
+   "gender": "",
+   "short": [
+    "ft"
+   ],
+   "forms": {
+    "one|": "pé",
+    "other|": "pés"
+   }
+  },
+  "length-furlong": {
+   "gender": "",
+   "short": [
+    "fur"
+   ],
+   "forms": {
+    "one|": "furlong",
+    "other|": "furlongs"
+   }
+  },
+  "length-inch": {
+   "gender": "",
+   "short": [
+    "in"
+   ],
+   "forms": {
+    "one|": "polgada",
+    "other|": "polgadas"
+   }
+  },
+  "length-kilometer": {
+   "gender": "",
+   "short": [
+    "km"
+   ],
+   "forms": {
+    "one|": "quilómetro",
+    "other|": "quilómetros"
+   }
+  },
+  "length-light-year": {
+   "gender": "",
+   "short": [
+    "ly",
+    "a.l."
+   ],
+   "forms": {
+    "one|": "ano luz",
+    "other|": "anos luz"
+   }
+  },
+  "length-meter": {
+   "gender": "",
+   "short": [
+    "m"
+   ],
+   "forms": {
+    "one|": "metro",
+    "other|": "metros"
+   }
+  },
+  "length-micrometer": {
+   "gender": "",
+   "short": [
+    "μm"
+   ],
+   "forms": {
+    "one|": "micrómetro",
+    "other|": "micrómetros"
+   }
+  },
+  "length-mile": {
+   "gender": "",
+   "short": [
+    "mi"
+   ],
+   "forms": {
+    "one|": "milla",
+    "other|": "millas"
+   }
+  },
+  "length-mile-scandinavian": {
+   "gender": "",
+   "short": [
+    "smi",
+    "mi esc."
+   ],
+   "forms": {
+    "one|": "milla escandinava",
+    "other|": "millas escandinavas"
+   }
+  },
+  "length-millimeter": {
+   "gender": "",
+   "short": [
+    "mm"
+   ],
+   "forms": {
+    "one|": "milímetro",
+    "other|": "milímetros"
+   }
+  },
+  "length-nanometer": {
+   "gender": "",
+   "short": [
+    "nm"
+   ],
+   "forms": {
+    "one|": "nanómetro",
+    "other|": "nanómetros"
+   }
+  },
+  "length-nautical-mile": {
+   "gender": "",
+   "short": [
+    "nmi",
+    "M"
+   ],
+   "forms": {
+    "one|": "milla náutica",
+    "other|": "millas náuticas"
+   }
+  },
+  "length-parsec": {
+   "gender": "",
+   "short": [
+    "pc"
+   ],
+   "forms": {
+    "one|": "parsec",
+    "other|": "parsecs"
+   }
+  },
+  "length-picometer": {
+   "gender": "",
+   "short": [
+    "pm"
+   ],
+   "forms": {
+    "one|": "picómetro",
+    "other|": "picómetros"
+   }
+  },
+  "length-point": {
+   "gender": "",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "one|": "punto tipográfico",
+    "other|": "puntos tipográficos"
+   }
+  },
+  "length-solar-radius": {
+   "gender": "",
+   "short": [
+    "R☉"
+   ],
+   "forms": {
+    "one|": "raio solar",
+    "other|": "raios solares"
+   }
+  },
+  "length-yard": {
+   "gender": "",
+   "short": [
+    "yd"
+   ],
+   "forms": {
+    "one|": "iarda",
+    "other|": "iardas"
+   }
+  },
+  "light-candela": {
+   "gender": "",
+   "short": [
+    "cd"
+   ],
+   "forms": {
+    "one|": "candela",
+    "other|": "candelas"
+   }
+  },
+  "light-lumen": {
+   "gender": "",
+   "short": [
+    "lm"
+   ],
+   "forms": {
+    "one|": "lumen",
+    "other|": "lumens"
+   }
+  },
+  "light-lux": {
+   "gender": "",
+   "short": [
+    "lx"
+   ],
+   "forms": {
+    "one|": "lux",
+    "other|": "lux"
+   }
+  },
+  "light-solar-luminosity": {
+   "gender": "",
+   "short": [
+    "L☉"
+   ],
+   "forms": {
+    "one|": "luminosidade solar",
+    "other|": "luminosidades solares"
+   }
+  },
+  "magnetic-tesla": {
+   "gender": "",
+   "short": [
+    "T"
+   ],
+   "forms": {
+    "one|": "tesla",
+    "other|": "teslas"
+   }
+  },
+  "magnetic-weber": {
+   "gender": "",
+   "short": [
+    "Wb"
+   ],
+   "forms": {
+    "one|": "wéber",
+    "other|": "wébers"
+   }
+  },
+  "mass-carat": {
+   "gender": "",
+   "short": [
+    "CD",
+    "ct"
+   ],
+   "forms": {
+    "one|": "quilate",
+    "other|": "quilates"
+   }
+  },
+  "mass-dalton": {
+   "gender": "",
+   "short": [
+    "Da"
+   ],
+   "forms": {
+    "one|": "dalton",
+    "other|": "daltons"
+   }
+  },
+  "mass-earth-mass": {
+   "gender": "",
+   "short": [
+    "M⊕"
+   ],
+   "forms": {
+    "one|": "masa da Terra",
+    "other|": "masas da Terra"
+   }
+  },
+  "mass-grain": {
+   "gender": "",
+   "short": [
+    "gran",
+    "grans"
+   ],
+   "forms": {
+    "one|": "gran",
+    "other|": "grans"
+   }
+  },
+  "mass-gram": {
+   "gender": "",
+   "short": [
+    "g"
+   ],
+   "forms": {
+    "one|": "gramo",
+    "other|": "gramos"
+   }
+  },
+  "mass-kilogram": {
+   "gender": "",
+   "short": [
+    "kg"
+   ],
+   "forms": {
+    "one|": "quilogramo",
+    "other|": "quilogramos"
+   }
+  },
+  "mass-microgram": {
+   "gender": "",
+   "short": [
+    "μg"
+   ],
+   "forms": {
+    "one|": "microgramo",
+    "other|": "microgramos"
+   }
+  },
+  "mass-milligram": {
+   "gender": "",
+   "short": [
+    "mg"
+   ],
+   "forms": {
+    "one|": "miligramo",
+    "other|": "miligramos"
+   }
+  },
+  "mass-ounce": {
+   "gender": "",
+   "short": [
+    "oz"
+   ],
+   "forms": {
+    "one|": "onza",
+    "other|": "onzas"
+   }
+  },
+  "mass-ounce-troy": {
+   "gender": "",
+   "short": [
+    "oz t"
+   ],
+   "forms": {
+    "one|": "onza troy",
+    "other|": "onzas troy"
+   }
+  },
+  "mass-pound": {
+   "gender": "",
+   "short": [
+    "lb"
+   ],
+   "forms": {
+    "one|": "libra",
+    "other|": "libras"
+   }
+  },
+  "mass-solar-mass": {
+   "gender": "",
+   "short": [
+    "M☉"
+   ],
+   "forms": {
+    "one|": "masa solar",
+    "other|": "masas solares"
+   }
+  },
+  "mass-stone": {
+   "gender": "",
+   "short": [
+    "st"
+   ],
+   "forms": {
+    "one|": "stone",
+    "other|": "stones"
+   }
+  },
+  "mass-ton": {
+   "gender": "",
+   "short": [
+    "tn",
+    "tn EUA"
+   ],
+   "forms": {
+    "one|": "tonelada estadounidense",
+    "other|": "toneladas estadounidenses"
+   }
+  },
+  "mass-tonne": {
+   "gender": "",
+   "short": [
+    "t"
+   ],
+   "forms": {
+    "one|": "tonelada métrica",
+    "other|": "toneladas métricas"
+   }
+  },
+  "power-gigawatt": {
+   "gender": "",
+   "short": [
+    "GW"
+   ],
+   "forms": {
+    "one|": "xigawatt",
+    "other|": "xigawatts"
+   }
+  },
+  "power-horsepower": {
+   "gender": "",
+   "short": [
+    "hp"
+   ],
+   "forms": {
+    "one|": "cabalo de potencia",
+    "other|": "cabalos de potencia"
+   }
+  },
+  "power-kilowatt": {
+   "gender": "",
+   "short": [
+    "kW"
+   ],
+   "forms": {
+    "one|": "quilowatt",
+    "other|": "quilowatts"
+   }
+  },
+  "power-megawatt": {
+   "gender": "",
+   "short": [
+    "MW"
+   ],
+   "forms": {
+    "one|": "megawatt",
+    "other|": "megawatts"
+   }
+  },
+  "power-milliwatt": {
+   "gender": "",
+   "short": [
+    "mW"
+   ],
+   "forms": {
+    "one|": "miliwatt",
+    "other|": "miliwatts"
+   }
+  },
+  "power-watt": {
+   "gender": "",
+   "short": [
+    "W"
+   ],
+   "forms": {
+    "one|": "watt",
+    "other|": "watts"
+   }
+  },
+  "pressure-atmosphere": {
+   "gender": "",
+   "short": [
+    "atm"
+   ],
+   "forms": {
+    "one|": "atmosfera",
+    "other|": "atmosferas"
+   }
+  },
+  "pressure-bar": {
+   "gender": "",
+   "short": [
+    "bar"
+   ],
+   "forms": {
+    "other|": "bares"
+   }
+  },
+  "pressure-hectopascal": {
+   "gender": "",
+   "short": [
+    "hPa"
+   ],
+   "forms": {
+    "one|": "hectopascal",
+    "other|": "hectopascais"
+   }
+  },
+  "pressure-inch-ofhg": {
+   "gender": "",
+   "short": [
+    "inHg"
+   ],
+   "forms": {
+    "one|": "polgada de mercurio",
+    "other|": "polgadas de mercurio"
+   }
+  },
+  "pressure-kilopascal": {
+   "gender": "",
+   "short": [
+    "kPa"
+   ],
+   "forms": {
+    "one|": "quilopascal",
+    "other|": "quilopascais"
+   }
+  },
+  "pressure-megapascal": {
+   "gender": "",
+   "short": [
+    "MPa"
+   ],
+   "forms": {
+    "one|": "megapascal",
+    "other|": "megapascais"
+   }
+  },
+  "pressure-millibar": {
+   "gender": "",
+   "short": [
+    "mbar"
+   ],
+   "forms": {
+    "one|": "milibar",
+    "other|": "milibares"
+   }
+  },
+  "pressure-millimeter-ofhg": {
+   "gender": "",
+   "short": [
+    "mm Hg",
+    "mmHg"
+   ],
+   "forms": {
+    "one|": "milímetro de mercurio",
+    "other|": "milímetros de mercurio"
+   }
+  },
+  "pressure-ofhg": {
+   "gender": "",
+   "short": [
+    "Hg"
+   ],
+   "forms": {
+    "one|": "de mercurio",
+    "other|": "de mercurio"
+   }
+  },
+  "pressure-pascal": {
+   "gender": "",
+   "short": [
+    "Pa"
+   ],
+   "forms": {
+    "one|": "pascal",
+    "other|": "pascais"
+   }
+  },
+  "pressure-pound-force-per-square-inch": {
+   "gender": "",
+   "short": [
+    "psi"
+   ],
+   "forms": {
+    "one|": "libra por polgada cadrada",
+    "other|": "libras por polgada cadrada"
+   }
+  },
+  "speed-kilometer-per-hour": {
+   "gender": "",
+   "short": [
+    "km/h"
+   ],
+   "forms": {
+    "one|": "quilómetro por hora",
+    "other|": "quilómetros por hora"
+   }
+  },
+  "speed-knot": {
+   "gender": "",
+   "short": [
+    "kn",
+    "nós"
+   ],
+   "forms": {
+    "one|": "nó",
+    "other|": "nós"
+   }
+  },
+  "speed-light-speed": {
+   "gender": "",
+   "short": [
+    "light",
+    "luz"
+   ],
+   "forms": {
+    "other|": "luz"
+   }
+  },
+  "speed-meter-per-second": {
+   "gender": "",
+   "short": [
+    "m/s"
+   ],
+   "forms": {
+    "one|": "metro por segundo",
+    "other|": "metros por segundo"
+   }
+  },
+  "speed-mile-per-hour": {
+   "gender": "",
+   "short": [
+    "mi/h"
+   ],
+   "forms": {
+    "one|": "milla por hora",
+    "other|": "millas por hora"
+   }
+  },
+  "temperature-celsius": {
+   "gender": "",
+   "short": [
+    "°C"
+   ],
+   "forms": {
+    "one|": "grao Celsius",
+    "other|": "graos Celsius"
+   }
+  },
+  "temperature-fahrenheit": {
+   "gender": "",
+   "short": [
+    "°F"
+   ],
+   "forms": {
+    "one|": "grao Fahrenheit",
+    "other|": "graos Fahrenheit"
+   }
+  },
+  "temperature-generic": {
+   "gender": "",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "one|": "grao",
+    "other|": "graos"
+   }
+  },
+  "temperature-kelvin": {
+   "gender": "",
+   "short": [
+    "K"
+   ],
+   "forms": {
+    "one|": "kelvin",
+    "other|": "kelvins"
+   }
+  },
+  "torque-newton-meter": {
+   "gender": "",
+   "short": [
+    "N⋅m"
+   ],
+   "forms": {
+    "one|": "newton metro",
+    "other|": "newtons metro"
+   }
+  },
+  "torque-pound-force-foot": {
+   "gender": "",
+   "short": [
+    "lbf⋅ft",
+    "lbf ft"
+   ],
+   "forms": {
+    "one|": "libra pé",
+    "other|": "libras pés"
+   }
+  },
+  "volume-acre-foot": {
+   "gender": "",
+   "short": [
+    "ac ft"
+   ],
+   "forms": {
+    "one|": "acre-pé",
+    "other|": "acre-pés"
+   }
+  },
+  "volume-barrel": {
+   "gender": "",
+   "short": [
+    "bbl"
+   ],
+   "forms": {
+    "one|": "barril",
+    "other|": "barrís"
+   }
+  },
+  "volume-bushel": {
+   "gender": "",
+   "short": [
+    "bu"
+   ],
+   "forms": {
+    "one|": "bushel",
+    "other|": "bushels"
+   }
+  },
+  "volume-centiliter": {
+   "gender": "",
+   "short": [
+    "cL",
+    "cl"
+   ],
+   "forms": {
+    "one|": "centilitro",
+    "other|": "centilitros"
+   }
+  },
+  "volume-cubic-centimeter": {
+   "gender": "",
+   "short": [
+    "cm³"
+   ],
+   "forms": {
+    "one|": "centímetro cúbico",
+    "other|": "centímetros cúbicos"
+   }
+  },
+  "volume-cubic-foot": {
+   "gender": "",
+   "short": [
+    "ft³"
+   ],
+   "forms": {
+    "one|": "pé cúbico",
+    "other|": "pés cúbicos"
+   }
+  },
+  "volume-cubic-inch": {
+   "gender": "",
+   "short": [
+    "in³"
+   ],
+   "forms": {
+    "one|": "polgada cúbica",
+    "other|": "polgadas cúbicas"
+   }
+  },
+  "volume-cubic-kilometer": {
+   "gender": "",
+   "short": [
+    "km³"
+   ],
+   "forms": {
+    "one|": "quilómetro cúbico",
+    "other|": "quilómetros cúbicos"
+   }
+  },
+  "volume-cubic-meter": {
+   "gender": "",
+   "short": [
+    "m³"
+   ],
+   "forms": {
+    "one|": "metro cúbico",
+    "other|": "metros cúbicos"
+   }
+  },
+  "volume-cubic-mile": {
+   "gender": "",
+   "short": [
+    "mi³"
+   ],
+   "forms": {
+    "one|": "milla cúbica",
+    "other|": "millas cúbicas"
+   }
+  },
+  "volume-cubic-yard": {
+   "gender": "",
+   "short": [
+    "yd³"
+   ],
+   "forms": {
+    "one|": "iarda cúbica",
+    "other|": "iardas cúbicas"
+   }
+  },
+  "volume-cup": {
+   "gender": "",
+   "short": [
+    "c"
+   ],
+   "forms": {
+    "one|": "cunca",
+    "other|": "cuncas"
+   }
+  },
+  "volume-cup-metric": {
+   "gender": "",
+   "short": [
+    "mc"
+   ],
+   "forms": {
+    "one|": "cunca métrica",
+    "other|": "cuncas métricas"
+   }
+  },
+  "volume-deciliter": {
+   "gender": "",
+   "short": [
+    "dL",
+    "dl"
+   ],
+   "forms": {
+    "one|": "decilitro",
+    "other|": "decilitros"
+   }
+  },
+  "volume-dessert-spoon": {
+   "gender": "",
+   "short": [
+    "dstspn",
+    "cull. sobr."
+   ],
+   "forms": {
+    "one|": "cullerada de sobremesa",
+    "other|": "culleradas de sobremesa"
+   }
+  },
+  "volume-dessert-spoon-imperial": {
+   "gender": "",
+   "short": [
+    "dstspn Imp",
+    "cull. sobr. imp."
+   ],
+   "forms": {
+    "one|": "cullerada de sobremesa imperial",
+    "other|": "culleradas de sobremesa imperiais"
+   }
+  },
+  "volume-dram": {
+   "gender": "",
+   "short": [
+    "dracma",
+    "dracmas"
+   ],
+   "forms": {
+    "one|": "dracma líquida",
+    "other|": "dracmas líquidas"
+   }
+  },
+  "volume-drop": {
+   "gender": "",
+   "short": [
+    "gota",
+    "gotas"
+   ],
+   "forms": {
+    "one|": "gota",
+    "other|": "gotas"
+   }
+  },
+  "volume-fluid-ounce": {
+   "gender": "",
+   "short": [
+    "fl oz US",
+    "fl oz"
+   ],
+   "forms": {
+    "one|": "onza líquida",
+    "other|": "onzas líquidas"
+   }
+  },
+  "volume-fluid-ounce-imperial": {
+   "gender": "",
+   "short": [
+    "fl oz Imp.",
+    "fl oz imp."
+   ],
+   "forms": {
+    "one|": "onza líquida imperial",
+    "other|": "onzas líquidas imperiais"
+   }
+  },
+  "volume-fluid-ounce-metric": {
+   "gender": "",
+   "short": [
+    "fl oz m."
+   ],
+   "forms": {
+    "one|": "onza líquida métrica",
+    "other|": "onzas líquidas métricas"
+   }
+  },
+  "volume-gallon": {
+   "gender": "",
+   "short": [
+    "gal US",
+    "gal EUA"
+   ],
+   "forms": {
+    "one|": "galón estadounidense",
+    "other|": "galóns estadounidenses"
+   }
+  },
+  "volume-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "gal Imp.",
+    "gal imp."
+   ],
+   "forms": {
+    "one|": "galón imperial",
+    "other|": "galóns imperiais"
+   }
+  },
+  "volume-hectoliter": {
+   "gender": "",
+   "short": [
+    "hL",
+    "hl"
+   ],
+   "forms": {
+    "one|": "hectolitro",
+    "other|": "hectolitros"
+   }
+  },
+  "volume-jigger": {
+   "gender": "",
+   "short": [
+    "medidor",
+    "medidores"
+   ],
+   "forms": {
+    "one|": "medidor de cóctel",
+    "other|": "medidores de cóctel"
+   }
+  },
+  "volume-liter": {
+   "gender": "",
+   "short": [
+    "l"
+   ],
+   "forms": {
+    "one|": "litro",
+    "other|": "litros"
+   }
+  },
+  "volume-megaliter": {
+   "gender": "",
+   "short": [
+    "ML",
+    "Ml"
+   ],
+   "forms": {
+    "one|": "megalitro",
+    "other|": "megalitros"
+   }
+  },
+  "volume-milliliter": {
+   "gender": "",
+   "short": [
+    "mL",
+    "ml"
+   ],
+   "forms": {
+    "one|": "mililitro",
+    "other|": "mililitros"
+   }
+  },
+  "volume-pinch": {
+   "gender": "",
+   "short": [
+    "chisco",
+    "chiscos"
+   ],
+   "forms": {
+    "one|": "chisco",
+    "other|": "chiscos"
+   }
+  },
+  "volume-pint": {
+   "gender": "",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "one|": "pinta",
+    "other|": "pintas"
+   }
+  },
+  "volume-pint-metric": {
+   "gender": "",
+   "short": [
+    "mpt",
+    "ptm"
+   ],
+   "forms": {
+    "one|": "pinta métrica",
+    "other|": "pintas métricas"
+   }
+  },
+  "volume-quart": {
+   "gender": "",
+   "short": [
+    "qt"
+   ],
+   "forms": {
+    "one|": "cuarto",
+    "other|": "cuartos"
+   }
+  },
+  "volume-quart-imperial": {
+   "gender": "",
+   "short": [
+    "cto. imp.",
+    "ctos. imp."
+   ],
+   "forms": {
+    "one|": "cuarto imperial",
+    "other|": "cuartos imperiais"
+   }
+  },
+  "volume-tablespoon": {
+   "gender": "",
+   "short": [
+    "tbsp",
+    "cull."
+   ],
+   "forms": {
+    "one|": "cullerada",
+    "other|": "culleradas"
+   }
+  },
+  "volume-teaspoon": {
+   "gender": "",
+   "short": [
+    "cullña.",
+    "cullñs."
+   ],
+   "forms": {
+    "one|": "culleradiña",
+    "other|": "culleradiñas"
+   }
+  }
+ },
+ "scales": {
+  "M": 1000000,
+  "B": 1000000000000
+ },
+ "decimal": ",",
+ "months": [
+  "xaneiro",
+  "febreiro",
+  "marzo",
+  "abril",
+  "maio",
+  "xuño",
+  "xullo",
+  "agosto",
+  "setembro",
+  "outubro",
+  "novembro",
+  "decembro"
+ ],
+ "date": "d de MMMM de y"
+}

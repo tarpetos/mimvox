@@ -1,0 +1,294 @@
+{
+ "needs_model": false,
+ "minus": "minws",
+ "ampersand": {"": " & "},
+ "said": {
+  "units": {
+   "km": "cilometr|cilometrau|m", "Km": "cilometr|cilometrau|m", "KM": "cilometr|cilometrau|m", "m": "metr|metrau|m",
+   "cm": "centimetr|centimetrau|m", "Cm": "centimetr|centimetrau|m", "CM": "centimetr|centimetrau|m", "mm": "milimetr|milimetrau|m",
+   "MM": "milimetr|milimetrau|m", "µm": "micrometr|micrometrau|m", "μm": "micrometr|micrometrau|m", "um": "micrometr|micrometrau|m",
+   "nm": "nanometr|nanometrau|m", "kg": "cilogram|cilogramau|m", "Kg": "cilogram|cilogramau|m", "KG": "cilogram|cilogramau|m",
+   "kgs": "cilogram|cilogramau|m", "kilo": "cilogram|cilogramau|m", "g": "=gram|=gramau|m", "gm": "=gram|=gramau|m",
+   "ng": "nanogram|nanogramau|m", "pg": "picogram|picogramau|m", "rpm": "cylchdro y funud|cylchdroeon y funud|m",
+   "mg": "miligram|miligramau|m", "mcg": "microgram|microgramau|m", "µg": "microgram|microgramau|m", "μg": "microgram|microgramau|m",
+   "l": "litr|litrau|m", "L": "litr|litrau|m", "ml": "mililitr|mililitrau|m", "mL": "mililitr|mililitrau|m",
+   "ML": "mililitr|mililitrau|m", "cl": "centilitr|centilitrau|m", "dl": "decilitr|decilitrau|m", "ha": "hectar|hectarau|m",
+   "m2": "metr sgwâr|metrau sgwâr|m", "m²": "metr sgwâr|metrau sgwâr|m", "sqm": "metr sgwâr|metrau sgwâr|m",
+   "km2": "cilometr sgwâr|cilometrau sgwâr|m", "km²": "cilometr sgwâr|cilometrau sgwâr|m",
+   "cm2": "centimetr sgwâr|centimetrau sgwâr|m", "cm²": "centimetr sgwâr|centimetrau sgwâr|m", "m3": "metr ciwbig|metrau ciwbig|m",
+   "m³": "metr ciwbig|metrau ciwbig|m", "cm3": "centimetr ciwbig|centimetrau ciwbig|m", "cm³": "centimetr ciwbig|centimetrau ciwbig|m",
+   "cc": "centimetr ciwbig|centimetrau ciwbig|m", "CC": "centimetr ciwbig|centimetrau ciwbig|m", "tr": "troedfedd|troedfeddi|f",
+   "ft": "troedfedd|troedfeddi|f", "tr²": "troedfedd sgwâr|troedfeddi sgwâr|f", "ft²": "troedfedd sgwâr|troedfeddi sgwâr|f",
+   "sqft": "troedfedd sgwâr|troedfeddi sgwâr|f", "tr2": "troedfedd sgwâr|troedfeddi sgwâr|f",
+   "ft2": "troedfedd sgwâr|troedfeddi sgwâr|f", "mod": "modfedd|modfeddi|f", "modf": "modfedd|modfeddi|f",
+   "mya": "milltir yr awr|milltiroedd yr awr|f", "m.y.a.": "milltir yr awr|milltiroedd yr awr|f",
+   "m.y.a": "milltir yr awr|milltiroedd yr awr|f", "MYA": "milltir yr awr|milltiroedd yr awr|f",
+   "mph": "milltir yr awr|milltiroedd yr awr|f", "km/h": "cilometr yr awr|cilometrau yr awr|m",
+   "km/a": "cilometr yr awr|cilometrau yr awr|m", "kmh": "cilometr yr awr|cilometrau yr awr|m",
+   "kph": "cilometr yr awr|cilometrau yr awr|m", "kmya": "cilometr yr awr|cilometrau yr awr|m",
+   "cya": "cilometr yr awr|cilometrau yr awr|m", "m/s": "metr yr eiliad|metrau yr eiliad|m", "lb": "pwys|pwysi|m",
+   "lbs": "pwys|pwysi|m", "oz": "owns|ownsys|f", "mpg": "milltir y galwyn|milltiroedd y galwyn|f", "hrs": "awr|oriau|f",
+   "hr": "awr|oriau|f", "mun": "munud|munudau|m", "mins": "munud|munudau|m", "min": "munud|munudau|m", "eil": "eiliad|eiliadau|f",
+   "secs": "eiliad|eiliadau|f", "sec": "eiliad|eiliadau|f", "ms": "milieiliad|milieiliadau|f", "%": "y cant||c", "‰": "y fil||c",
+   "°C": "gradd Celsius|graddau Celsius|f", "° C": "gradd Celsius|graddau Celsius|f", "ºC": "gradd Celsius|graddau Celsius|f",
+   "º C": "gradd Celsius|graddau Celsius|f", "˚C": "gradd Celsius|graddau Celsius|f", "℃": "gradd Celsius|graddau Celsius|f",
+   "°F": "gradd Fahrenheit|graddau Fahrenheit|f", "ºF": "gradd Fahrenheit|graddau Fahrenheit|f", "°": "gradd|graddau|f",
+   "º": "gradd|graddau|f", "˚": "gradd|graddau|f", "GB": "=gigabeit|=gigabeitiau|m", "Gb": "=gigabeit|=gigabeitiau|m",
+   "gb": "=gigabeit|=gigabeitiau|m", "MB": "=megabeit|=megabeitiau|m", "mb": "=megabeit|=megabeitiau|m",
+   "KB": "cilobeit|cilobeitiau|m", "kB": "cilobeit|cilobeitiau|m", "kb": "cilobeit|cilobeitiau|m", "TB": "=terabeit|=terabeitiau|m",
+   "tb": "=terabeit|=terabeitiau|m", "Mb": "=megadid|=megadidau|m", "Mbit": "=megadid|=megadidau|m",
+   "Mbps": "=megadid yr eiliad|=megadidau yr eiliad|m", "mbps": "=megadid yr eiliad|=megadidau yr eiliad|m",
+   "Mb/s": "=megadid yr eiliad|=megadidau yr eiliad|m", "Mbit/s": "=megadid yr eiliad|=megadidau yr eiliad|m",
+   "Gbps": "=gigadid yr eiliad|=gigadidau yr eiliad|m", "MP": "=megapicsel|=megapicseli|m", "px": "picsel|picseli|m",
+   "fps": "ffrâm yr eiliad|fframiau yr eiliad|f", "W": "=wat|=watiau|m", "w": "=wat|=watiau|m", "kW": "cilowat|cilowatiau|m",
+   "KW": "cilowat|cilowatiau|m", "kw": "cilowat|cilowatiau|m", "MW": "=megawat|=megawatiau|m", "GW": "=gigawat|=gigawatiau|m",
+   "kWh": "cilowat awr|cilowatiau awr|m", "KWh": "cilowat awr|cilowatiau awr|m", "kwh": "cilowat awr|cilowatiau awr|m",
+   "kWa": "cilowat awr|cilowatiau awr|m", "MWh": "=megawat awr|=megawatiau awr|m", "GWh": "=gigawat awr|=gigawatiau awr|m",
+   "TWh": "=terawat awr|=terawatiau awr|m", "V": "folt|foltiau|m", "kV": "cilofolt|cilofoltiau|m",
+   "mAh": "miliamper awr|miliamperau awr|m", "kva": "cilofolt amper|cilofoltiau amper|m", "kVA": "cilofolt amper|cilofoltiau amper|m",
+   "KVA": "cilofolt amper|cilofoltiau amper|m", "Hz": "herts|herts|m", "kHz": "cilohertz|cilohertz|m",
+   "MHz": "=megahertz|=megahertz|m", "GHz": "=gigahertz|=gigahertz|m", "dB": "desibel|desibelau|m", "bhp": "marchnerth|marchnerth|m",
+   "hp": "marchnerth|marchnerth|m", "kcal": "cilocalori|cilocalorïau|m", "kJ": "cilojoule|cilojouliau|m",
+   "kj": "cilojoule|cilojouliau|m", "mmHg": "milimetr o fercwri|milimetrau o fercwri|m", "mmol/L": "milimôl y litr|milimolau y litr|m",
+   "mmol/l": "milimôl y litr|milimolau y litr|m", "CO2e": "CO dau e||c"
+  },
+  "per": {
+   "kg": "y cilogram", "km": "y cilometr", "m2": "y metr sgwâr", "m²": "y metr sgwâr", "m": "y metr", "l": "y litr", "L": "y litr",
+   "h": "yr awr", "hr": "yr awr", "awr": "yr awr", "dydd": "y dydd", "d": "y dydd", "diwrnod": "y diwrnod", "wythnos": "yr wythnos",
+   "wyth": "yr wythnos", "wk": "yr wythnos", "mis": "y mis", "blwyddyn": "y flwyddyn", "flwyddyn": "y flwyddyn", "bl": "y flwyddyn",
+   "noson": "y noson", "nos": "y noson", "person": "y person", "pen": "y pen", "pp": "y pen", "kWh": "y cilowat awr",
+   "ml": "y mililitr", "munud": "y munud", "min": "y munud", "eiliad": "yr eiliad", "s": "yr eiliad", "100g": "y can gram", "plentyn": "y plentyn",
+   "tocyn": "y tocyn", "uned": "yr uned"
+  },
+  "money": {
+   "£": "punt|bunnoedd|f|ceiniog|f", "GBP": "punt|bunnoedd|f|ceiniog|f", "€": "ewro|ewros|m|sent|m", "EUR": "ewro|ewros|m|sent|m",
+   "$": "doler|ddoleri|f|sent|m", "US$": "doler|ddoleri|f|sent|m", "USD": "doler|ddoleri|f|sent|m", "¥": "ien|ien|m|sen|m"
+  },
+  "big": {
+   "k": "mil", "K": "mil", "m": "miliwn", "M": "miliwn", "mil": "mil", "miliwn": "miliwn", "filiwn": "miliwn", "million": "miliwn",
+   "mn": "miliwn", "bn": "biliwn", "b": "biliwn", "biliwn": "biliwn", "billion": "biliwn", "tn": "triliwn", "triliwn": "triliwn"
+  },
+  "months": [
+   "Ionawr", "Chwefror", "Mawrth", "Ebrill", "Mai", "Mehefin", "Gorffennaf", "Awst", "Medi", "Hydref", "Tachwedd", "Rhagfyr"
+  ],
+  "short_months": {
+   "Ion": 1, "Chwe": 2, "Chwef": 2, "Maw": 3, "Ebr": 4, "Meh": 6, "Gor": 7, "Gorff": 7, "Med": 9, "Hyd": 10, "Tach": 11, "Rhag": 12
+  },
+  "days": {
+   "Llun": "dydd Llun", "Mawrth": "dydd Mawrth", "Mercher": "dydd Mercher", "Iau": "dydd Iau", "Gwener": "dydd Gwener",
+   "Sadwrn": "dydd Sadwrn", "Sul": "dydd Sul", "Maw": "dydd Mawrth", "Mer": "dydd Mercher", "Gwe": "dydd Gwener", "Sad": "dydd Sadwrn"
+  },
+  "words": {
+   "e.e.": "er enghraifft", "ee.": "er enghraifft", "ee": "er enghraifft", "h.y.": "hynny yw", "ayyb": "ac yn y blaen",
+   "ayyb.": "ac yn y blaen", "a.y.y.b.": "ac yn y blaen", "ayb": "ac yn y blaen", "ayb.": "ac yn y blaen", "a.y.b.": "ac yn y blaen",
+   "etc": "ac yn y blaen", "etc.": "ac yn y blaen", "y.b.": "y bore", "y.h.": "yr hwyr", "y.p.": "y prynhawn", "O.N.": "Ôl-nodyn",
+   "D.S.": "Dalier sylw", "D.U.": "Deyrnas Unedig", "O.C.": "Oed Crist", "C.C.": "Cyn Crist", "U.D.A.": "Unol Daleithiau America",
+   "m.y.a.": "milltir yr awr", "Parch": "Parchedig", "Parch.": "Parchedig", "Dr": "Doctor", "Dr.": "Doctor", "Mr": "Mistar",
+   "Mr.": "Mistar", "Mrs": "Misus", "Mrs.": "Misus", "Ms.": "Ms", "Cyf": "Cyfyngedig", "Cyf.": "Cyfyngedig", "Cyng": "Cynghorydd",
+   "Cyng.": "Cynghorydd", "Bnr": "Bonwr", "Bnr.": "Bonwr", "Bns": "Bones", "Bns.": "Bones", "gol.": "golygydd", "goln.": "golygyddion",
+   "gw.": "gweler", "cyf.": "cyfrol", "tud.": "tudalen", "tel.": "ffôn", "cymh.": "cymharer", "adol.": "adolygiad",
+   "arg.": "argraffiad", "lluos.": "lluosog", "wsos": "wythnos", "msg": "neges", "e.e": "er enghraifft", "h.y": "hynny yw",
+   "a.y.b": "ac yn y blaen", "incl.": "gan gynnwys", "approx.": "tua", "approx": "tua", "Ysg.": "Ysgrifennydd", "Cad.": "Cadeirydd",
+   "Trys.": "Trysorydd", "St.": "Sant", "amc.": "amcangyfrif", "p/w": "yr wythnos", "p/m": "y mis", "c/o": "dan ofal",
+   "w/c": "wythnos yn cychwyn", "Athr.": "Athro", "apt.": "fflat", "btw": "gyda llaw", "Anrh": "Anrhydeddus", "Anrh.": "Anrhydeddus"
+  },
+  "before_number": {
+   "temp.": "tymheredd", "Temp.": "Tymheredd", "max.": "uchafswm", "Max.": "Uchafswm", "est.": "estyniad", "Est.": "Estyniad",
+   "ext.": "estyniad", "t.": "tudalen", "tt.": "tudalennau", "Tud": "Tudalen", "Tud.": "Tudalen", "tud": "tudalen", "tud.": "tudalen", "td.": "tudalen", "Bl": "Blwyddyn",
+   "Bl.": "Blwyddyn", "bl": "blwyddyn", "bl.": "blwyddyn", "rh.": "rhif", "Rh.": "Rhif", "rh": "rhif", "rhif.": "rhif",
+   "Rhif.": "Rhif", "no.": "rhif", "No.": "Rhif", "Nr.": "Rhif", "nr.": "rhif", "§": "adran", "adr.": "adran", "Adr.": "Adran",
+   "pen.": "pennod", "Pen.": "Pennod", "ff.": "ffôn", "Ff.": "Ffôn", "ff": "ffôn", "p.": "tudalen", "pp.": "tudalennau", "Ff": "Ffôn",
+   "Tel": "Ffôn", "Tel.": "Ffôn", "tel": "ffôn", "Mob": "Ffôn symudol", "cyf.": "cyfrol", "Cyf.": "Cyfrol", "ll.": "llinell",
+   "ca.": "tua", "c.": "tua", "v.": "fersiwn", "v": "fersiwn", "V": "fersiwn", "ffig.": "ffigur", "Ffig.": "Ffigur",
+   "erth.": "erthygl", "Erth.": "Erthygl", "gr.": "gradd", "Gr.": "Gradd", "pt.": "rhan"
+  },
+  "label": [
+   "opsiwn", "rhif", "blwyddyn", "bl", "pennod", "lefel", "cam", "rhan", "uned", "adran", "erthygl", "atodiad", "tabl", "ffigur",
+   "cwestiwn", "grŵp", "dosbarth", "safle", "ystafell", "stafell", "tudalen", "llinell", "cyfrol", "cyfres", "radio", "sianel", "ochr",
+   "llawr", "cyfnod", "allwedd", "mynediad", "nodyn", "paragraff", "haen", "parth", "llwybr", "plot", "bloc", "fflat", "model",
+   "opsiwn", "fersiwn", "gwers", "tasg", "eitem", "pwynt", "cymal", "deddf", "atodlen", "rheoliad", "gradd"
+  ],
+  "feminine": [
+   "acer", "aceri", "act", "actores", "adran", "adrannau", "afon", "afonydd", "agwedd", "agweddau", "ambiwlans", "ambiwlansys",
+   "amgueddfa", "amgueddfeydd", "anrheg", "anrhegion", "apeliadau", "apêl", "archeb", "archebion", "ardal", "ardaloedd", "arddangosfa",
+   "arddangosfeydd", "astudiaeth", "astudiaethau", "athrawes", "athrawesau", "awr", "awyren", "awyrennau", "bargen", "blaenoriaeth",
+   "blaenoriaethau", "blwyddyn", "blynedd", "blynyddoedd", "braich", "brawddeg", "brawddegau", "brechdan", "brechdanau", "breichiau",
+   "brenhines", "bricsen", "brwydr", "brwydrau", "buchod", "buddugoliaeth", "buddugoliaethau", "bunnoedd", "buwch", "bwced", "bwydlen",
+   "bwydlenni", "byddin", "cacen", "cacennau", "cadair", "cadeiriau", "caib", "caneuon", "canhwyllau", "cannwyll", "canolfan",
+   "canolfannau", "canran", "canrif", "canrifoedd", "cantores", "carafanau", "carafán", "carfan", "carfannau", "carol", "carolau",
+   "carreg", "caseg", "cath", "cathod", "cegin", "ceiniog", "ceiniogau", "cenedl", "cenedlaethau", "cenhedlaeth", "cenhedloedd",
+   "cenhinen", "cerdd", "cerddi", "cerrig", "cesig", "chwaer", "chwiorydd", "cic", "ciciau", "clinig", "clust", "clustiau", "cneuen",
+   "coeden", "coedwig", "coedwigoedd", "coes", "coesau", "colled", "colofn", "colofnau", "cot", "cotiau", "cronfa", "cronfeydd",
+   "cwpan", "cwpanaid", "cwpanau", "cyfraith", "cyfran", "cyfreithiau", "cyfres", "cyfresi", "cyfrol", "cyfrolau", "cyllell",
+   "cyllideb", "cyllyll", "cymdeithas", "cymdeithasau", "cymuned", "cymunedau", "cynadleddau", "cynhadledd", "cystadlaethau",
+   "cystadleuaeth", "cân", "dafad", "damcaniaeth", "damwain", "damweiniau", "deddf", "deddfau", "defaid", "degawd", "degawdau",
+   "deilen", "delwedd", "delweddau", "derwen", "desg", "desgiau", "dinas", "dinasoedd", "dirwy", "dirwyon", "dogfen", "dogfennau",
+   "doler", "doleri", "drama", "dramâu", "dwylo", "dynes", "eglwys", "eglwysi", "egwyddor", "egwyddorion", "eiliad", "eiliadau",
+   "eirinen", "eisteddfod", "eisteddfodau", "elfen", "elfennau", "elusen", "elusennau", "enghraifft", "enghreifftiau", "ergyd",
+   "ergydion", "erthygl", "erthyglau", "erw", "erwau", "esgid", "esgidiau", "etholaeth", "etholaethau", "fan", "faniau", "ffair",
+   "ffaith", "ffatri", "ffatrïoedd", "ffeiriau", "ffeithiau", "ffenest", "ffenestr", "ffenestri", "ffenomen", "fferm", "ffermydd",
+   "ffi", "ffilm", "ffilmiau", "ffioedd", "fflat", "fflatiau", "fforc", "ffordd", "ffurflen", "ffurflenni", "ffynhonnell",
+   "ffynonellau", "ffyrc", "ffyrdd", "gafr", "galwad", "galwadau", "gardd", "geifr", "gemau", "genedigaeth", "genedigaethau", "gerddi",
+   "gitâr", "goliau", "golygfa", "golygfeydd", "gorsaf", "gorsafoedd", "gradd", "graddau", "gwaedlif", "gwaith", "gwarchodfa",
+   "gwefan", "gwefannau", "gwefus", "gwers", "gwersi", "gwialen", "gwlad", "gwledydd", "gwobr", "gwobrau", "gwragedd", "gwraig",
+   "gwyliau", "gyrfa", "gêm", "gôl", "gŵyl", "heol", "heolydd", "her", "heriau", "het", "hetiau", "hosan", "hosanau", "iaith", "ieir",
+   "ieithoedd", "injan", "injans", "iâr", "lefel", "lefelau", "llath", "llathen", "llaw", "llawdriniaeth", "llawdriniaethau", "llen",
+   "llinell", "llinellau", "llofft", "llofftydd", "llong", "llongau", "llwy", "llwyaid", "llwyau", "llyfrgell", "llyfrgelloedd",
+   "llygoden", "llythrennau", "llythyren", "lolfa", "lori", "lorïau", "lôn", "mam", "mamau", "maneg", "marchnad", "marchnadoedd",
+   "marwolaeth", "marwolaethau", "medal", "medalau", "mefusen", "melin", "melinau", "menig", "menter", "mentrau", "menyw", "menywod",
+   "merch", "merched", "merlen", "milltir", "milltiroedd", "modfedd", "modfeddi", "modrwy", "modrwyau", "modryb", "modrybedd",
+   "moronen", "nain", "nant", "neges", "negeseuon", "nentydd", "neuadd", "neuaddau", "nodwedd", "nodweddion", "nofel", "nofelau",
+   "noson", "nosweithiau", "nyrs", "nyrsys", "oedfa", "olwyn", "olwynion", "oriau", "oriawr", "owns", "pabell", "paned",
+   "partneriaeth", "partneriaethau", "pebyll", "pedol", "peli", "pennod", "penodau", "perthynas", "pils", "pilsen", "plaid", "planed",
+   "planedau", "pleidiau", "pleidlais", "pleidleisiau", "pont", "pontydd", "potel", "poteli", "pregeth", "prentisiaeth",
+   "prentisiaethau", "prifysgol", "prifysgolion", "problem", "problemau", "punnoedd", "punt", "pêl", "rhaglen", "rhaglenni", "rhan",
+   "rhannau", "rhaw", "rheilffordd", "rheol", "rheolau", "rhes", "rhesi", "rhestr", "rhestrau", "rhywogaeth", "rhywogaethau", "rownd",
+   "rowndiau", "sach", "sachau", "safon", "safonau", "salm", "sedd", "seddau", "seddi", "selsigen", "seren", "sesiwn", "sesiynau",
+   "set", "setiau", "sgert", "sgwrs", "sgyrsiau", "siambr", "silff", "silffoedd", "siop", "siopau", "sir", "siroedd", "sleisen",
+   "stafell", "stafelloedd", "stori", "storïau", "straeon", "strategaeth", "strategaethau", "stryd", "strydoedd", "swydd", "swyddfa",
+   "swyddfeydd", "swyddi", "swyddogaeth", "system", "systemau", "tabled", "tabledi", "tafarn", "tafarndai", "taith", "tasg", "tasgau",
+   "taten", "teisen", "teisennau", "teithiau", "telyn", "telynau", "telyneg", "thema", "themâu", "theori", "ton", "tonnau", "torth",
+   "torthau", "traed", "trafodaeth", "trafodaethau", "traphont", "tref", "trefi", "troed", "troedfedd", "troedfeddi", "trwydded",
+   "trwyddedau", "tudalen", "tudalennau", "tunelli", "tunnell", "tystysgrif", "tystysgrifau", "uned", "unedau", "wal", "waliau",
+   "ward", "wardiau", "wythnos", "wythnosau", "ymgyrch", "ymgyrchoedd", "ynys", "ynysoedd", "ysgol", "ysgolion", "ysgoloriaeth",
+   "ysgoloriaethau", "ystafell", "ystafelloedd", "ystyr"
+  ],
+  "masculine": [
+   "achos", "achosion", "adeilad", "adeiladau", "adolygiad", "adroddiad", "adroddiadau", "aelod", "aelodau", "afal", "afalau", "ap",
+   "apiau", "argraffiad", "argymhelliad", "argymhellion", "bachgen", "bag", "bagiau", "bechgyn", "blwch", "blychau", "bocs", "bocsys",
+   "brawd", "brodyr", "busnes", "busnesau", "bws", "bwyty", "bysiau", "cais", "cam", "camau", "car", "cartref", "cartrefi", "ceffyl",
+   "ceffylau", "ceir", "ceisiau", "chwaraewr", "chwaraewyr", "ci", "cilogram", "cilometr", "claf", "cleifion", "copi", "copïau",
+   "cwestiwn", "cwestiynau", "cwmni", "cwmnïau", "cwrs", "cyfarfod", "cyfarfodydd", "cyfranogwr", "cynghorau", "cynghorwyr",
+   "cynghorydd", "cyngor", "cynllun", "cynlluniau", "cynnig", "cynnyrch", "cyrsiau", "cŵn", "darn", "darnau", "digwyddiad",
+   "digwyddiadau", "disgybl", "disgyblion", "diwrnod", "diwrnodau", "dosbarth", "dosbarthiadau", "dydd", "dyddiau", "dyn", "dynion",
+   "eitem", "eitemau", "ewro", "fideo", "gair", "galwyn", "geiriau", "gram", "grwpiau", "grŵp", "gweithiwr", "gweithwyr", "gwely",
+   "gwelyau", "gwestai", "gwesty", "gwydraid", "litr", "llawr", "lle", "llefydd", "lloriau", "llun", "lluniau", "llyfr", "llyfrau",
+   "mab", "marc", "marciau", "meibion", "metr", "mis", "misoedd", "mlwydd", "munud", "munudau", "myfyriwr", "myfyrwyr", "niwrnod",
+   "opsiwn", "paned", "pecyn", "pecynnau", "peint", "peintiau", "pen-blwydd", "penblwydd", "perfformiad", "perfformiadau", "person",
+   "plant", "plentyn", "pobl", "prosiect", "prosiectau", "pryd", "prydau", "pwynt", "pwyntiau", "pwys", "record", "rhifyn", "rhwystr",
+   "safle", "safleoedd", "sgôr", "swm", "swyddog", "swyddogion", "tai", "ticed", "timau", "tocyn", "tocynnau", "trenau", "tro", "trên",
+   "tun", "tuniau", "tymhorau", "tymor", "tîm", "tŷ", "wy", "wyau", "ymosodiad", "ymosodiadau", "ymweliad", "ymweliadau"
+  ],
+  "stop": [
+   "a", "ac", "aeth", "ag", "agorwyd", "allan", "am", "ap", "ar", "arall", "at", "bach", "bellach", "ble", "bob", "bod", "bron", "bu",
+   "bydd", "byddai", "byddwch", "byddwn", "byth", "cafodd", "can", "cant", "cawsant", "chi", "cyhoeddwyd", "cyn", "cynhaliwyd",
+   "cyntaf", "daeth", "dan", "ddiwethaf", "ddoe", "dechreuodd", "dim", "diwethaf", "dros", "drwy", "dy", "dylai", "dyma", "dyna",
+   "dywedodd", "ef", "efo", "ei", "eich", "ein", "eleni", "enillodd", "er", "eraill", "erbyn", "ers", "eto", "eu", "fach", "fawr",
+   "fe", "fel", "felly", "fesul", "fo", "fod", "fu", "fwy", "fy", "gafodd", "gall", "gan", "ganwyd", "gellir", "gloch", "gorau",
+   "graddiodd", "gwnaeth", "gyda", "gyntaf", "hanner", "heb", "heddiw", "hefyd", "heno", "hi", "hon", "hwn", "hyd", "hynny", "i",
+   "isaf", "lle", "lluosi", "llynedd", "mae", "maen", "mai", "mawr", "meddai", "mewn", "mi", "mor", "mwy", "na", "nac", "nad", "nag",
+   "nawr", "nesaf", "neu", "newydd", "nhw", "ni", "nid", "nol", "nôl", "o", "oed", "oedd", "oes", "ohonoch", "ohonom", "ohonyn",
+   "ohonynt", "olaf", "ond", "os", "pa", "pan", "plus", "pob", "pwy", "rhain", "rheiny", "rhwng", "roedd", "rwan", "sawl", "sef",
+   "sefydlwyd", "sy", "sydd", "symudodd", "tan", "ti", "trwy", "tua", "uchaf", "wedi", "wnaeth", "wrth", "y", "ydi", "ydy", "yfory",
+   "yma", "ymlaen", "ymunodd", "yn", "yna", "yno", "yr", "yw", "â"
+  ],
+  "bible": [
+   "Genesis", "Gen", "Exodus", "Ecsodus", "Lefiticus", "Numeri", "Deuteronomium", "Josua", "Barnwyr", "Ruth", "Samuel", "Brenhinoedd",
+   "Cronicl", "Esra", "Nehemeia", "Esther", "Job", "Salm", "Salmau", "Diarhebion", "Pregethwr", "Caniad", "Eseia", "Jeremeia",
+   "Galarnad", "Eseciel", "Daniel", "Hosea", "Joel", "Amos", "Obadeia", "Jona", "Micha", "Nahum", "Habacuc", "Seffaneia", "Haggai",
+   "Sechareia", "Malachi", "Mathew", "Math", "Marc", "Luc", "Ioan", "Actau", "Rhufeiniaid", "Corinthiaid", "Galatiaid", "Effesiaid",
+   "Philipiaid", "Colosiaid", "Thesaloniaid", "Timotheus", "Titus", "Philemon", "Hebreaid", "Iago", "Pedr", "Jwdas", "Datguddiad"
+  ],
+  "kings": [
+   "Alecsander", "Bened", "Benedict", "Charles", "Clement", "Edward", "Elisabeth", "Elizabeth", "Ffransis", "Frederick", "Friedrich",
+   "George", "Gregory", "Gwilym", "Harri", "Henry", "Iago", "Ioan", "James", "Leo", "Llywelyn", "Louis", "Mari", "Mary", "Napoleon",
+   "Nicolas", "Pab", "Paul", "Pedr", "Philip", "Pius", "Ramses", "Rhisiart", "Rhodri", "Richard", "Siarl", "Sior", "Siôr", "Wiliam",
+   "William"
+  ],
+  "phone_near": [
+   "ffôn", "ffoniwch", "ffonio", "ffoniwch:", "ffon", "tel", "symudol", "mobile", "phone", "galwch", "galw", "alw", "ffacs",
+   "rhadffôn", "cysylltwch", "deialwch", "whatsapp"
+  ],
+  "fitted": [
+   "gwaith", "blynedd", "milltir", "munud", "diwrnod", "mis", "metr", "cilometr", "centimetr", "milimetr", "modfedd", "troedfedd",
+   "gradd", "ceiniog", "punt", "tunnell", "litr", "cilogram", "galwyn", "llath", "wythnos", "canrif", "degawd", "peint", "pwys",
+   "paned"
+  ],
+  "code_near": [
+   "elusen", "elusen rhif", "elusen gofrestredig", "rhif elusen", "cod", "côd", "pin", "cyfeirnod", "id", "isbn", "rhif cwmni",
+   "rhif cofrestru", "rhif cyfrif", "rhif archeb", "archeb", "meeting id", "id cyfarfod"
+  ],
+  "helplines": [
+   "999", "101", "111", "112", "911", "105", "119", "116 123", "0800", "0845", "0300", "141", "1471"
+  ],
+  "english": {
+   "ones": [
+    "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen",
+    "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"
+   ],
+   "tens": [
+    "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"
+   ],
+   "months": [
+    "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"
+   ],
+   "ordinals": {
+    "one": "first", "two": "second", "three": "third", "five": "fifth", "eight": "eighth", "nine": "ninth", "twelve": "twelfth"
+   },
+   "units": {
+    "%": "percent", "cm": "centimetres", "km": "kilometres", "kg": "kilograms", "GB": "gigabytes", "MB": "megabytes",
+    "mm": "millimetres", "m": "metres", "ml": "millilitres", "g": "grams", "mph": "miles per hour", "km/h": "kilometres per hour",
+    "ft": "feet", "KB": "kilobytes", "TB": "terabytes", "kW": "kilowatts", "MW": "megawatts", "hrs": "hours", "mins": "minutes",
+    "lb": "pounds"
+   },
+   "money": {
+    "$": "dollars", "US$": "US dollars", "USD": "US dollars", "£": "pounds", "€": "euros", "EUR": "euros"
+   },
+   "sizes": [["billion", 1000000000], ["million", 1000000], ["thousand", 1000], ["hundred", 100]],
+   "words": [
+    "abilities", "about", "above", "acre", "acres", "across", "address", "adults", "after", "afternoon", "again", "against", "agenda",
+    "ago", "all", "already", "also", "although", "always", "and", "another", "any", "apparently", "april", "are", "around", "article",
+    "asked", "association", "at", "august", "author", "autumn", "available", "awards", "back", "beach", "because", "been", "before",
+    "began", "behind", "being", "below", "best", "better", "between", "birthday", "black", "blue", "book", "books", "both", "bottom",
+    "boy", "boys", "bridge", "british", "broken", "brother", "browser", "browsing", "building", "buildings", "built", "but", "buy",
+    "by", "call", "calls", "came", "can", "care", "castle", "centre", "challenging", "chapter", "charity", "child", "children", "chips",
+    "christmas", "church", "city", "click", "closed", "coast", "coastal", "college", "combination", "come", "comes", "comments",
+    "committee", "communities", "community", "company", "consists", "contact", "copyright", "costs", "could", "council", "countryside",
+    "county", "course", "cycles", "cycling", "dates", "day", "days", "dear", "december", "degrees", "delivery", "details", "develop",
+    "developed", "different", "discount", "do", "does", "doing", "done", "down", "download", "drink", "drinks", "during", "each",
+    "early", "easter", "edited", "edition", "education", "either", "employment", "empty", "english", "enrolled", "episode", "even",
+    "evening", "event", "events", "every", "expired", "expires", "family", "farm", "father", "february", "feel", "few", "find", "fire",
+    "first", "fish", "follow", "food", "for", "forward", "found", "free", "friday", "from", "front", "full", "gallery", "games", "gave",
+    "get", "getting", "girl", "girls", "give", "given", "going", "gone", "good", "government", "great", "green", "grey", "guests",
+    "had", "happy", "has", "have", "he", "head", "health", "heard", "height", "help", "here", "high", "highly", "hill", "his",
+    "history", "holiday", "holidays", "home", "hospital", "hours", "house", "houses", "how", "however", "if", "including",
+    "information", "instructions", "international", "into", "introduce", "is", "it", "its", "january", "jobs", "join", "journal",
+    "july", "june", "know", "known", "landed", "language", "languages", "large", "last", "lasts", "late", "later", "league", "learn",
+    "left", "length", "less", "library", "life", "like", "limited", "lines", "little", "live", "living", "loads", "look", "looking",
+    "lost", "love", "low", "made", "major", "make", "making", "many", "marks", "married", "match", "may", "measurements", "medium",
+    "meeting", "meetings", "member", "members", "mile", "miles", "mins", "minute", "minutes", "module", "modules", "monday", "money",
+    "month", "months", "more", "morning", "most", "mother", "mountain", "moved", "movie", "much", "museum", "music", "must", "my",
+    "national", "near", "need", "needed", "needs", "never", "new", "next", "night", "no", "not", "november", "now", "number", "numbers",
+    "october", "of", "off", "office", "often", "on", "one", "only", "open", "opening", "order", "orders", "originally", "other",
+    "others", "our", "out", "over", "page", "paid", "payment", "pence", "people", "per", "picture", "pictures", "picturesque",
+    "platform", "played", "player", "players", "police", "popular", "posted", "pound", "pounds", "press", "price", "prices", "product",
+    "products", "programme", "programmes", "published", "publisher", "quality", "raised", "read", "regards", "registered", "report",
+    "reports", "research", "reserved", "right", "rights", "river", "road", "room", "round", "said", "sale", "same", "saturday", "says",
+    "school", "schools", "score", "scored", "season", "see", "sell", "september", "service", "services", "several", "shades", "she",
+    "shop", "shopping", "should", "silver", "since", "sincerely", "sister", "size", "small", "society", "sold", "some", "song", "songs",
+    "soon", "space", "spend", "spring", "stage", "star", "stars", "starting", "starts", "station", "step", "steps", "still", "store",
+    "street", "student", "students", "successful", "such", "summer", "sunday", "support", "supports", "take", "takes", "team", "teams",
+    "telephone", "than", "that", "the", "theatre", "their", "them", "then", "there", "therefore", "these", "they", "think", "this",
+    "this's", "those", "thought", "thread", "through", "thursday", "ticket", "tickets", "time", "title", "titles", "to", "today",
+    "told", "traditional", "train", "training", "transformation", "tuesday", "two", "under", "university", "unless", "until", "up",
+    "updated", "us", "use", "used", "users", "using", "valley", "version", "very", "view", "visit", "volume", "walk", "walking",
+    "walks", "want", "wanted", "was", "water", "we", "website", "wednesday", "week", "weekend", "weeks", "weight", "welcome", "welsh",
+    "went", "were", "what", "when", "where", "whether", "which", "while", "white", "who", "width", "will", "winner", "winners",
+    "winter", "with", "within", "without", "women", "won", "work", "worked", "working", "works", "world", "would", "written", "year",
+    "years", "yellow", "yet", "you", "young", "your"
+   ],
+   "shared": [
+    "all", "and", "are", "at", "awards", "but", "click", "do", "download", "family", "first", "for", "free", "has", "he", "her", "his",
+    "home", "is", "it", "its", "make", "money", "no", "now", "of", "on", "one", "page", "per", "platform", "research", "the", "to",
+    "up", "us", "with"
+   ],
+   "short": {
+    "bn": " billion", " bn": " billion", "m": " million", " m": " million", "k": " thousand", " k": " thousand"
+   },
+   "digits": {
+    "sero": "zero", "un": "one", "dau": "two", "tri": "three", "pedwar": "four", "pump": "five", "chwech": "six", "saith": "seven",
+    "wyth": "eight", "naw": "nine", "plws": "plus", "seren": "star"
+   }
+  }
+ }
+}

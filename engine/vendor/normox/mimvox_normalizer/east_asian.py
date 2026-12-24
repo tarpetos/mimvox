@@ -52,7 +52,7 @@ ROMAN = {chr(0x2160 + i): i + 1 for i in range(12)}
 SYMBOLS = {
     "length-kilometer": ("km", "KM", "Km"),
     "length-meter": ("m",),
-    "length-centimeter": ("cm", "CM"),
+    "length-centimeter": ("cm", "CM", "Cm"),
     "length-millimeter": ("mm", "MM"),
     "energy-kilojoule": ("kJ",),
     "speed-mile-per-hour": ("mph",),
@@ -64,7 +64,7 @@ SYMBOLS = {
     "mass-microgram": ("μg", "µg"),
     "mass-tonne": ("t",),
     "volume-liter": ("L", "l", "ℓ"),
-    "volume-milliliter": ("ml", "mL", "ML"),
+    "volume-milliliter": ("ml", "mL", "ML", "Ml"),
     # "125cc" is said with the letters, as an engine is.
     "x-cc": ("cc",),
     "volume-cubic-meter": ("m³", "m3"),
@@ -86,18 +86,18 @@ SYMBOLS = {
     "speed-kilometer-per-hour": ("km/h", "Km/h", "KM/H", "kph"),
     "speed-meter-per-second": ("m/s",),
     "frequency-hertz": ("Hz", "HZ", "hz"),
-    "frequency-kilohertz": ("kHz", "KHz"),
-    "frequency-megahertz": ("MHz", "MHZ", "Mhz"),
-    "frequency-gigahertz": ("GHz", "GHZ", "Ghz"),
+    "frequency-kilohertz": ("kHz", "KHz", "KHZ", "khz"),
+    "frequency-megahertz": ("MHz", "MHZ", "Mhz", "mhz"),
+    "frequency-gigahertz": ("GHz", "GHZ", "Ghz", "ghz"),
     "digital-kilobyte": ("KB", "kB"),
-    "digital-megabyte": ("MB",),
-    "digital-gigabyte": ("GB",),
+    "digital-megabyte": ("MB", "mb"),
+    "digital-gigabyte": ("GB", "gb"),
     "digital-terabyte": ("TB",),
     "power-watt": ("W",),
-    "power-kilowatt": ("kW", "KW"),
+    "power-kilowatt": ("kW", "KW", "Kw", "kw"),
     "power-megawatt": ("MW",),
     "power-gigawatt": ("GW",),
-    "energy-kilowatt-hour": ("kWh", "KWh"),
+    "energy-kilowatt-hour": ("kWh", "KWh", "KWH", "Kwh", "kwh"),
     "x-gigawatt-hour": ("GWh",),
     "energy-kilocalorie": ("kcal", "Kcal"),
     "energy-calorie": ("cal",),
@@ -110,7 +110,7 @@ SYMBOLS = {
     "length-mile": ("mi",),
     "x-decibel": ("dB",),
     "x-ohm": ("Ω", "Ω", "ohm"),
-    "x-milliampere-hour": ("mAh",),
+    "x-milliampere-hour": ("mAh", "MAH", "mah"),
     "x-pascal": ("Pa", "pa"),
     "length-inch": ("inch",),
     "x-kilobit": ("Kb",),
@@ -222,6 +222,8 @@ class Rules(Everyday, rules.Rules):
     glued = "(?!)"
     # What stands before the number of a house: "길 75-6".
     street = "(?!)"
+    # What stands before the number of a figure, "图7-12", and what comes after two numbers of something else.
+    figures = ("(?!)", "(?!)")
     # Words for a part of the day, which may stand between "~" and a number.
     parts_of_day = "(?!)"
     # What stands before the chapter and verse of a book: "마 5:3-7".
@@ -360,7 +362,7 @@ class Rules(Everyday, rules.Rules):
     def prepare(self, text: str) -> str:
         text = text.translate(WIDE)
         # "1100*2000mm" is a product.
-        text = re.sub(r"(?<=\d)\*(?=\d)", "×", text)
+        text = re.sub(r"(?<=\d)(?:\*| \* )(?=\d)", "×", text)
         text = re.sub(r"(?<![\d.,])(\d+) ?([½⅓⅔¼¾])", lambda m: self.mixed(m[1], *VULGAR[m[2]]), text)
         text = re.sub(r"(?<!\d)[½⅓⅔¼¾]", lambda m: self.fraction(*VULGAR[m[0]]), text)
         for square, letters in SQUARE.items():
@@ -773,7 +775,11 @@ class Rules(Everyday, rules.Rules):
         season = 1900 <= low < 2100 and len(m["b"]) == 2 and (low + 1) % 100 == high
         years = 1900 <= low < 2100 and len(m["a"]) == 4 and len(m["b"]) == 2 and low % 100 + 1 < high
         if m["to"] in DASH and not last and not season and not years:
-            if re.search(rf"(?:{self.street}) ?$", before) or self.address(low, high, before):
+            if (
+                re.search(rf"(?:{self.street}) ?$", before)
+                or self.address(low, high, before)
+                or self._figure(before, after)
+            ):
                 word = self.hyphen
             elif re.search(r"[A-Z]{2}(?:/[A-Z]+)?[ -]?$", before) and low < 1900 <= high < 2100:
                 # A standard and its year: "GB/T 79-2011".
@@ -808,6 +814,11 @@ class Rules(Everyday, rules.Rules):
     def address(self, _low: float, _high: float, _before: str) -> bool:
         """Whether two numbers with a hyphen are the number of a house: "字惣慶1830-8"."""
         return False
+
+    def _figure(self, before: str, after: str) -> bool:
+        """Whether two numbers name a figure of a chapter: "图7-12"."""
+        words, others = self.figures
+        return bool(re.search(rf"(?:{words}) ?$", before)) and not re.match(rf" ?(?:{others})", after)
 
     def _counted(self, unit: str) -> str:
         return "" if "{}" in self.short[unit] else self.counted

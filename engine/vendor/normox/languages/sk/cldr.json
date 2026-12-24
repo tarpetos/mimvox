@@ -1,0 +1,5661 @@
+{
+ "numbers": {
+  "%spellout-numbering-year": {
+   "int": [
+    [0, 1, "=%spellout-numbering="]
+   ],
+   "dec": "=0.0="
+  },
+  "%spellout-numbering": {
+   "int": [
+    [0, 1, "=%spellout-cardinal-masculine="]
+   ]
+  },
+  "%spellout-cardinal-masculine": {
+   "int": [
+    [0, 1, "nula"],
+    [1, 1, "jeden"],
+    [2, 1, "dva"],
+    [3, 1, "tri"],
+    [4, 1, "štyri"],
+    [5, 1, "päť"],
+    [6, 1, "šesť"],
+    [7, 1, "sedem"],
+    [8, 1, "osem"],
+    [9, 1, "deväť"],
+    [10, 10, "desať"],
+    [11, 10, "jedenásť"],
+    [12, 10, "dvanásť"],
+    [13, 10, "trinásť"],
+    [14, 10, "štrnásť"],
+    [15, 10, "pätnásť"],
+    [16, 10, "šestnásť"],
+    [17, 10, "sedemnásť"],
+    [18, 10, "osemnásť"],
+    [19, 10, "devätnásť"],
+    [20, 10, "dvadsať[­>>]"],
+    [30, 10, "tridsať[­>>]"],
+    [40, 10, "štyridsať[­>>]"],
+    [50, 10, "<<desiat[­>>]"],
+    [100, 100, "sto[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine<­sto[ >>]"],
+    [1000, 1000, "tisíc[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine< $(cardinal,one{tisíc}few{tisíce}other{tisíc})$[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< $(cardinal,one{milión}few{milióny}other{miliónov})$[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-feminine< $(cardinal,one{miliarda}few{miliardy}other{miliárd})$[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{bilión}few{bilióny}other{biliónov})$[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-feminine< $(cardinal,one{biliarda}few{biliardy}other{biliárd})$[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< čiarka >>"
+  },
+  "%spellout-cardinal-neuter": {
+   "int": [
+    [0, 1, "nula"],
+    [1, 1, "jedno"],
+    [2, 1, "dve"],
+    [3, 1, "=%spellout-cardinal-masculine="],
+    [20, 10, "dvadsať[­>>]"],
+    [30, 10, "tridsať[­>>]"],
+    [40, 10, "štyridsať[­>>]"],
+    [50, 10, "<<desiat[­>>]"],
+    [100, 100, "sto[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine<­sto[ >>]"],
+    [1000, 1000, "tisíc[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine< $(cardinal,one{tisíc}few{tisíce}other{tisíc})$[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< $(cardinal,one{milión}few{milióny}other{miliónov})$[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-feminine< $(cardinal,one{miliarda}few{miliardy}other{miliárd})$[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{bilión}few{bilióny}other{biliónov})$[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-feminine< $(cardinal,one{biliarda}few{biliardy}other{biliárd})$[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< čiarka >>"
+  },
+  "%spellout-cardinal-feminine": {
+   "int": [
+    [0, 1, "nula"],
+    [1, 1, "jedna"],
+    [2, 1, "dve"],
+    [3, 1, "=%spellout-cardinal-masculine="],
+    [20, 10, "dvadsať[­>>]"],
+    [30, 10, "tridsať[­>>]"],
+    [40, 10, "štyridsať[­>>]"],
+    [50, 10, "<<desiat[­>>]"],
+    [100, 100, "sto[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine<­sto[ >>]"],
+    [1000, 1000, "tisíc[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine< $(cardinal,one{tisíc}few{tisíce}other{tisíc})$[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< $(cardinal,one{milión}few{milióny}other{miliónov})$[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-feminine< $(cardinal,one{miliarda}few{miliardy}other{miliárd})$[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{bilión}few{bilióny}other{biliónov})$[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-feminine< $(cardinal,one{biliarda}few{biliardy}other{biliárd})$[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< čiarka >>"
+  },
+  "%spellout-cardinal-masculine-genitive": {
+   "int": [
+    [0, 1, "nuly"],
+    [1, 1, "jedného"],
+    [2, 1, "dvoch"],
+    [3, 1, "troch"],
+    [4, 1, "štyroch"],
+    [5, 1, "piatich"],
+    [6, 1, "šiestich"],
+    [7, 1, "siedmich"],
+    [8, 1, "ôsmich"],
+    [9, 1, "deviatich"],
+    [10, 10, "desiatich"],
+    [11, 10, "jedenástich"],
+    [12, 10, "dvanástich"],
+    [13, 10, "trinástich"],
+    [14, 10, "štrnástich"],
+    [15, 10, "pätnástich"],
+    [16, 10, "šestnástich"],
+    [17, 10, "sedemnástich"],
+    [18, 10, "osemnástich"],
+    [19, 10, "devätnástich"],
+    [20, 10, "[dvadsať­>>|dvadsiatich]"],
+    [30, 10, "[tridsať­>>|tridsiatich]"],
+    [40, 10, "[štyridsať­>>|štyridsiatich]"],
+    [50, 10, "[päťdesiat­>>|päťdesiatich]"],
+    [60, 10, "[šesťdesiat­>>|šesťdesiatich]"],
+    [70, 10, "[sedemdesiat­>>|sedemdesiatich]"],
+    [80, 10, "[osemdesiat­>>|osemdesiatich]"],
+    [90, 10, "[deväťdesiat­>>|deväťdesiatich]"],
+    [100, 100, "sto[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine<­sto[ >>]"],
+    [1000, 1000, "tisíc[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine-genitive< $(cardinal,one{tisíc}few{tisícov}other{tisíc})$[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine-genitive< $(cardinal,one{milióna}few{miliónov}other{miliónov})$[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-feminine-genitive< $(cardinal,one{miliardy}few{miliárd}other{miliárd})$[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine-genitive< $(cardinal,one{bilióna}few{biliónov}other{biliónov})$[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-feminine-genitive< $(cardinal,one{biliardy}few{biliárd}other{biliárd})$[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< čiarka >>"
+  },
+  "%spellout-cardinal-neuter-genitive": {
+   "int": [
+    [0, 1, "=%spellout-cardinal-masculine-genitive="]
+   ]
+  },
+  "%spellout-cardinal-feminine-genitive": {
+   "int": [
+    [0, 1, "nuly"],
+    [1, 1, "jednej"],
+    [2, 1, "dvoch"],
+    [3, 1, "troch"],
+    [4, 1, "štyroch"],
+    [5, 1, "piatich"],
+    [6, 1, "šiestich"],
+    [7, 1, "siedmich"],
+    [8, 1, "ôsmich"],
+    [9, 1, "deviatich"],
+    [10, 10, "desiatich"],
+    [11, 10, "jedenástich"],
+    [12, 10, "dvanástich"],
+    [13, 10, "trinástich"],
+    [14, 10, "štrnástich"],
+    [15, 10, "pätnástich"],
+    [16, 10, "šestnástich"],
+    [17, 10, "sedemnástich"],
+    [18, 10, "osemnástich"],
+    [19, 10, "devätnástich"],
+    [20, 10, "[dvadsať­>>|dvadsiatich]"],
+    [30, 10, "[tridsať­>>|tridsiatich]"],
+    [40, 10, "[štyridsať­>>|štyridsiatich]"],
+    [50, 10, "[päťdesiat­>>|päťdesiatich]"],
+    [60, 10, "[šesťdesiat­>>|šesťdesiatich]"],
+    [70, 10, "[sedemdesiat­>>|sedemdesiatich]"],
+    [80, 10, "[osemdesiat­>>|osemdesiatich]"],
+    [90, 10, "[deväťdesiat­>>|deväťdesiatich]"],
+    [100, 100, "sto[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine<­sto[ >>]"],
+    [1000, 1000, "tisíc[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine-genitive< $(cardinal,one{tisíc}few{tisícov}other{tisíc})$[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine-genitive< $(cardinal,one{milióna}few{miliónov}other{miliónov})$[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-feminine-genitive< $(cardinal,one{miliardy}few{miliárd}other{miliárd})$[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine-genitive< $(cardinal,one{bilióna}few{biliónov}other{biliónov})$[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-feminine-genitive< $(cardinal,one{biliardy}few{biliárd}other{biliárd})$[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< čiarka >>"
+  },
+  "%spellout-cardinal-masculine-dative": {
+   "int": [
+    [0, 1, "nule"],
+    [1, 1, "jednému"],
+    [2, 1, "dvom"],
+    [3, 1, "trom"],
+    [4, 1, "štyrom"],
+    [5, 1, "piatim"],
+    [6, 1, "šiestim"],
+    [7, 1, "siedmim"],
+    [8, 1, "ôsmim"],
+    [9, 1, "deviatim"],
+    [10, 10, "desiatim"],
+    [11, 10, "jedenástim"],
+    [12, 10, "dvanástim"],
+    [13, 10, "trinástim"],
+    [14, 10, "štrnástim"],
+    [15, 10, "pätnástim"],
+    [16, 10, "šestnástim"],
+    [17, 10, "sedemnástim"],
+    [18, 10, "osemnástim"],
+    [19, 10, "devätnástim"],
+    [20, 10, "[dvadsať­>>|dvadsiatim]"],
+    [30, 10, "[tridsať­>>|tridsiatim]"],
+    [40, 10, "[štyridsať­>>|štyridsiatim]"],
+    [50, 10, "[päťdesiat­>>|päťdesiatim]"],
+    [60, 10, "[šesťdesiat­>>|šesťdesiatim]"],
+    [70, 10, "[sedemdesiat­>>|sedemdesiatim]"],
+    [80, 10, "[osemdesiat­>>|osemdesiatim]"],
+    [90, 10, "[deväťdesiat­>>|deväťdesiatim]"],
+    [100, 100, "sto[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine<­sto[ >>]"],
+    [1000, 1000, "tisíc[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine-dative< $(cardinal,one{tisíc}few{tisícom}other{tisíc})$[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine-dative< $(cardinal,one{miliónu}few{miliónom}other{miliónom})$[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-feminine-dative< $(cardinal,one{miliarde}few{miliardám}other{miliardám})$[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine-dative< $(cardinal,one{biliónu}few{biliónom}other{biliónom})$[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-feminine-dative< $(cardinal,one{biliarde}few{biliardám}other{biliardám})$[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< čiarka >>"
+  },
+  "%spellout-cardinal-neuter-dative": {
+   "int": [
+    [0, 1, "=%spellout-cardinal-masculine-dative="]
+   ]
+  },
+  "%spellout-cardinal-feminine-dative": {
+   "int": [
+    [0, 1, "nule"],
+    [1, 1, "jednej"],
+    [2, 1, "dvom"],
+    [3, 1, "trom"],
+    [4, 1, "štyrom"],
+    [5, 1, "piatim"],
+    [6, 1, "šiestim"],
+    [7, 1, "siedmim"],
+    [8, 1, "ôsmim"],
+    [9, 1, "deviatim"],
+    [10, 10, "desiatim"],
+    [11, 10, "jedenástim"],
+    [12, 10, "dvanástim"],
+    [13, 10, "trinástim"],
+    [14, 10, "štrnástim"],
+    [15, 10, "pätnástim"],
+    [16, 10, "šestnástim"],
+    [17, 10, "sedemnástim"],
+    [18, 10, "osemnástim"],
+    [19, 10, "devätnástim"],
+    [20, 10, "[dvadsať­>>|dvadsiatim]"],
+    [30, 10, "[tridsať­>>|tridsiatim]"],
+    [40, 10, "[štyridsať­>>|štyridsiatim]"],
+    [50, 10, "[päťdesiat­>>|päťdesiatim]"],
+    [60, 10, "[šesťdesiat­>>|šesťdesiatim]"],
+    [70, 10, "[sedemdesiat­>>|sedemdesiatim]"],
+    [80, 10, "[osemdesiat­>>|osemdesiatim]"],
+    [90, 10, "[deväťdesiat­>>|deväťdesiatim]"],
+    [100, 100, "sto[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine<­sto[ >>]"],
+    [1000, 1000, "tisíc[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine-dative< $(cardinal,one{tisíc}few{tisícom}other{tisíc})$[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine-dative< $(cardinal,one{miliónu}few{miliónom}other{miliónom})$[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-feminine-dative< $(cardinal,one{miliarde}few{miliardám}other{miliardám})$[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine-dative< $(cardinal,one{biliónu}few{biliónom}other{biliónom})$[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-feminine-dative< $(cardinal,one{biliarde}few{biliardám}other{biliardám})$[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< čiarka >>"
+  },
+  "%spellout-cardinal-masculine-accusative": {
+   "int": [
+    [0, 1, "=%spellout-cardinal-masculine="]
+   ]
+  },
+  "%spellout-cardinal-masculine-animate-accusative": {
+   "int": [
+    [0, 1, "=%spellout-cardinal-masculine-genitive="]
+   ]
+  },
+  "%spellout-cardinal-neuter-accusative": {
+   "int": [
+    [0, 1, "=%spellout-cardinal-neuter="]
+   ]
+  },
+  "%spellout-cardinal-feminine-accusative": {
+   "int": [
+    [0, 1, "nulu"],
+    [1, 1, "jednu"],
+    [2, 1, "dve"],
+    [3, 1, "=%spellout-cardinal-masculine="],
+    [20, 10, "dvadsať[­>>]"],
+    [30, 10, "tridsať[­>>]"],
+    [40, 10, "štyridsať[­>>]"],
+    [50, 10, "<<desiat[­>>]"],
+    [100, 100, "sto[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine<­sto[ >>]"],
+    [1000, 1000, "tisíc[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine< $(cardinal,one{tisíc}few{tisíce}other{tisíc})$[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< $(cardinal,one{milión}few{milióny}other{miliónov})$[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-feminine< $(cardinal,one{miliarda}few{miliardy}other{miliárd})$[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{bilión}few{bilióny}other{biliónov})$[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-feminine< $(cardinal,one{biliarda}few{biliardy}other{biliárd})$[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< čiarka >>"
+  },
+  "%spellout-cardinal-masculine-locative": {
+   "int": [
+    [0, 1, "nule"],
+    [1, 1, "jednom"],
+    [2, 1, "=%spellout-cardinal-masculine-genitive="],
+    [20, 10, "[dvadsať­>>|dvadsiatich]"],
+    [30, 10, "[tridsať­>>|tridsiatich]"],
+    [40, 10, "[štyridsať­>>|štyridsiatich]"],
+    [50, 10, "[päťdesiat­>>|päťdesiatich]"],
+    [60, 10, "[šesťdesiat­>>|šesťdesiatich]"],
+    [70, 10, "[sedemdesiat­>>|sedemdesiatich]"],
+    [80, 10, "[osemdesiat­>>|osemdesiatich]"],
+    [90, 10, "[deväťdesiat­>>|deväťdesiatich]"],
+    [100, 100, "sto[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine<­sto[ >>]"],
+    [1000, 1000, "tisíc[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine-locative< $(cardinal,one{tisíc}few{tisícoch}other{tisícoch})$[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine-locative< $(cardinal,one{milióne}few{miliónoch}other{miliónoch})$[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-feminine-locative< $(cardinal,one{miliarde}few{miliardách}other{miliardách})$[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine-locative< $(cardinal,one{bilióne}few{biliónoch}other{biliónoch})$[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-feminine-locative< $(cardinal,one{biliarde}few{biliardách}other{biliardách})$[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< čiarka >>"
+  },
+  "%spellout-cardinal-neuter-locative": {
+   "int": [
+    [0, 1, "=%spellout-cardinal-masculine-locative="]
+   ]
+  },
+  "%spellout-cardinal-feminine-locative": {
+   "int": [
+    [0, 1, "nule"],
+    [1, 1, "jednej"],
+    [2, 1, "=%spellout-cardinal-masculine-genitive="],
+    [20, 10, "[dvadsať­>>|dvadsiatich]"],
+    [30, 10, "[tridsať­>>|tridsiatich]"],
+    [40, 10, "[štyridsať­>>|štyridsiatich]"],
+    [50, 10, "[päťdesiat­>>|päťdesiatich]"],
+    [60, 10, "[šesťdesiat­>>|šesťdesiatich]"],
+    [70, 10, "[sedemdesiat­>>|sedemdesiatich]"],
+    [80, 10, "[osemdesiat­>>|osemdesiatich]"],
+    [90, 10, "[deväťdesiat­>>|deväťdesiatich]"],
+    [100, 100, "sto[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine<­sto[ >>]"],
+    [1000, 1000, "tisíc[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine-locative< $(cardinal,one{tisíc}few{tisícoch}other{tisícoch})$[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine-locative< $(cardinal,one{milióne}few{miliónoch}other{miliónoch})$[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-feminine-locative< $(cardinal,one{miliarde}few{miliardách}other{miliardách})$[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine-locative< $(cardinal,one{bilióne}few{biliónoch}other{biliónoch})$[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-feminine-locative< $(cardinal,one{biliarde}few{biliardách}other{biliardách})$[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< čiarka >>"
+  },
+  "%spellout-cardinal-masculine-instrumental": {
+   "int": [
+    [0, 1, "nulou"],
+    [1, 1, "jedným"],
+    [2, 1, "dvoma"],
+    [3, 1, "troma"],
+    [4, 1, "štyrmi"],
+    [5, 1, "piatimi"],
+    [6, 1, "šiestimi"],
+    [7, 1, "siedmimi"],
+    [8, 1, "ôsmimi"],
+    [9, 1, "deviatimi"],
+    [10, 10, "desiatimi"],
+    [11, 10, "jedenástimi"],
+    [12, 10, "dvanástimi"],
+    [13, 10, "trinástimi"],
+    [14, 10, "štrnástimi"],
+    [15, 10, "pätnástimi"],
+    [16, 10, "šestnástimi"],
+    [17, 10, "sedemnástimi"],
+    [18, 10, "osemnástimi"],
+    [19, 10, "devätnástimi"],
+    [20, 10, "[dvadsať­>>|dvadsiatimi]"],
+    [30, 10, "[tridsať­>>|tridsiatimi]"],
+    [40, 10, "[štyridsať­>>|štyridsiatimi]"],
+    [50, 10, "[päťdesiat­>>|päťdesiatimi]"],
+    [60, 10, "[šesťdesiat­>>|šesťdesiatimi]"],
+    [70, 10, "[sedemdesiat­>>|sedemdesiatimi]"],
+    [80, 10, "[osemdesiat­>>|osemdesiatimi]"],
+    [90, 10, "[deväťdesiat­>>|deväťdesiatimi]"],
+    [100, 100, "sto[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine<­sto[ >>]"],
+    [1000, 1000, "tisíc[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine-instrumental< $(cardinal,one{tisícom}few{tisícmi}other{tisícmi})$[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine-instrumental< $(cardinal,one{miliónom}few{miliónmi}other{miliónmi})$[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-feminine-instrumental< $(cardinal,one{miliardou}few{miliardami}other{miliardami})$[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine-instrumental< $(cardinal,one{biliónom}few{biliónmi}other{biliónmi})$[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-feminine-instrumental< $(cardinal,one{biliardou}few{biliardami}other{biliardami})$[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< čiarka >>"
+  },
+  "%spellout-cardinal-neuter-instrumental": {
+   "int": [
+    [0, 1, "=%spellout-cardinal-masculine-instrumental="]
+   ]
+  },
+  "%spellout-cardinal-feminine-instrumental": {
+   "int": [
+    [0, 1, "nulou"],
+    [1, 1, "jednou"],
+    [2, 1, "=%spellout-cardinal-masculine-instrumental="],
+    [20, 10, "[dvadsať­>>|dvadsiatimi]"],
+    [30, 10, "[tridsať­>>|tridsiatimi]"],
+    [40, 10, "[štyridsať­>>|štyridsiatimi]"],
+    [50, 10, "[päťdesiat­>>|päťdesiatimi]"],
+    [60, 10, "[šesťdesiat­>>|šesťdesiatimi]"],
+    [70, 10, "[sedemdesiat­>>|sedemdesiatimi]"],
+    [80, 10, "[osemdesiat­>>|osemdesiatimi]"],
+    [90, 10, "[deväťdesiat­>>|deväťdesiatimi]"],
+    [100, 100, "sto[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine<­sto[ >>]"],
+    [1000, 1000, "tisíc[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine-instrumental< $(cardinal,one{tisícom}few{tisícmi}other{tisícmi})$[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine-instrumental< $(cardinal,one{miliónom}few{miliónmi}other{miliónmi})$[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-feminine-instrumental< $(cardinal,one{miliardou}few{miliardami}other{miliardami})$[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine-instrumental< $(cardinal,one{biliónom}few{biliónmi}other{biliónmi})$[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-feminine-instrumental< $(cardinal,one{biliardou}few{biliardami}other{biliardami})$[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< čiarka >>"
+  },
+  "%%ordinal-teens-stem": {
+   "int": [
+    [0, 1, "desia"],
+    [1, 1, "jedenás"],
+    [2, 1, "dvanás"],
+    [3, 1, "trinás"],
+    [4, 1, "štrnás"],
+    [5, 1, "pätnás"],
+    [6, 1, "šestnás"],
+    [7, 1, "sedemnás"],
+    [8, 1, "osemnás"],
+    [9, 1, "devätnás"]
+   ]
+  },
+  "%%ordinal-tens-stem": {
+   "int": [
+    [1, 1, "desiat"],
+    [2, 1, "dvadsiat"],
+    [3, 1, "tridsiat"],
+    [4, 1, "štyridsiat"],
+    [5, 1, "päťdesiat"],
+    [6, 1, "šesťdesiat"],
+    [7, 1, "sedemdesiat"],
+    [8, 1, "osemdesiat"],
+    [9, 1, "deväťdesiat"]
+   ]
+  },
+  "%spellout-ordinal-masculine": {
+   "int": [
+    [0, 1, "nultý"],
+    [1, 1, "prvý"],
+    [2, 1, "druhý"],
+    [3, 1, "tretí"],
+    [4, 1, "štvrtý"],
+    [5, 1, "piaty"],
+    [6, 1, "šiesty"],
+    [7, 1, "siedmy"],
+    [8, 1, "ôsmy"],
+    [9, 1, "deviaty"],
+    [10, 10, ">%%ordinal-teens-stem>ty"],
+    [20, 10, "<%%ordinal-tens-stem<y[ >>]"],
+    [100, 100, "stý[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine<­stý[ >>]"],
+    [1000, 1000, "tisíci[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine<­tisíci[ >>]"],
+    [1000000, 1000000, "milióntý[ >>]"],
+    [2000000, 1000000, "<%spellout-cardinal-masculine< milióntý[ >>]"],
+    [1000000000, 1000000000, "miliardtý[ >>]"],
+    [2000000000, 1000000000, "<%spellout-cardinal-feminine< miliardtý[ >>]"],
+    [1000000000000, 1000000000000, "bilióntý[ >>]"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-masculine< bilióntý[ >>]"],
+    [1000000000000000, 1000000000000000, "biliardtý[ >>]"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-feminine< biliardtý[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0=."]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%spellout-ordinal-neuter": {
+   "int": [
+    [0, 1, "nulté"],
+    [1, 1, "prvé"],
+    [2, 1, "druhé"],
+    [3, 1, "tretie"],
+    [4, 1, "štvrté"],
+    [5, 1, "piate"],
+    [6, 1, "šieste"],
+    [7, 1, "siedme"],
+    [8, 1, "ôsme"],
+    [9, 1, "deviate"],
+    [10, 10, ">%%ordinal-teens-stem>te"],
+    [20, 10, "<%%ordinal-tens-stem<e[ >>]"],
+    [100, 100, "sté[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine<­sté[ >>]"],
+    [1000, 1000, "tisície[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine<­tisície[ >>]"],
+    [1000000, 1000000, "miliónte[ >>]"],
+    [2000000, 1000000, "<%spellout-cardinal-masculine< miliónte[ >>]"],
+    [1000000000, 1000000000, "miliardté[ >>]"],
+    [2000000000, 1000000000, "<%spellout-cardinal-feminine< miliardté[ >>]"],
+    [1000000000000, 1000000000000, "biliónte[ >>]"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-masculine< biliónte[ >>]"],
+    [1000000000000000, 1000000000000000, "biliardté[ >>]"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-feminine< biliardté[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0=."]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%spellout-ordinal-feminine": {
+   "int": [
+    [0, 1, "nultá"],
+    [1, 1, "prvá"],
+    [2, 1, "druhá"],
+    [3, 1, "tretia"],
+    [4, 1, "štvrtá"],
+    [5, 1, "piata"],
+    [6, 1, "šiesta"],
+    [7, 1, "siedma"],
+    [8, 1, "ôsma"],
+    [9, 1, "deviata"],
+    [10, 10, ">%%ordinal-teens-stem>ta"],
+    [20, 10, "<%%ordinal-tens-stem<a[ >>]"],
+    [100, 100, "stá[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine<­stá[ >>]"],
+    [1000, 1000, "tisícia[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine<­tisícia[ >>]"],
+    [1000000, 1000000, "miliónta[ >>]"],
+    [2000000, 1000000, "<%spellout-cardinal-masculine< miliónta[ >>]"],
+    [1000000000, 1000000000, "miliardtá[ >>]"],
+    [2000000000, 1000000000, "<%spellout-cardinal-feminine< miliardtá[ >>]"],
+    [1000000000000, 1000000000000, "biliónta[ >>]"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-masculine< biliónta[ >>]"],
+    [1000000000000000, 1000000000000000, "biliardtá[ >>]"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-feminine< biliardtá[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0=."]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%spellout-ordinal-masculine-human-plural": {
+   "int": [
+    [0, 1, "nultí"],
+    [1, 1, "prví"],
+    [2, 1, "druhí"],
+    [3, 1, "tretí"],
+    [4, 1, "štvrtí"],
+    [5, 1, "piati"],
+    [6, 1, "šiesti"],
+    [7, 1, "siedmi"],
+    [8, 1, "ôsmi"],
+    [9, 1, "deviati"],
+    [10, 10, ">%%ordinal-teens-stem>ti"],
+    [20, 10, "<%%ordinal-tens-stem<i[ >>]"],
+    [100, 100, "stí[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine<­stí[ >>]"],
+    [1000, 1000, "tisíci[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine<­tisíci[ >>]"],
+    [1000000, 1000000, "milióntí[ >>]"],
+    [2000000, 1000000, "<%spellout-cardinal-masculine< milióntí[ >>]"],
+    [1000000000, 1000000000, "miliardtí[ >>]"],
+    [2000000000, 1000000000, "<%spellout-cardinal-feminine< miliardtí[ >>]"],
+    [1000000000000, 1000000000000, "bilióntí[ >>]"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-masculine< bilióntí[ >>]"],
+    [1000000000000000, 1000000000000000, "biliardtí[ >>]"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-feminine< biliardtí[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0=."]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%spellout-ordinal-masculine-plural": {
+   "int": [
+    [0, 1, "=%spellout-ordinal-neuter="]
+   ]
+  },
+  "%spellout-ordinal-neuter-plural": {
+   "int": [
+    [0, 1, "=%spellout-ordinal-neuter="]
+   ]
+  },
+  "%spellout-ordinal-feminine-plural": {
+   "int": [
+    [0, 1, "=%spellout-ordinal-neuter="]
+   ]
+  },
+  "%spellout-ordinal-masculine-genitive": {
+   "int": [
+    [0, 1, "nultého"],
+    [1, 1, "prvého"],
+    [2, 1, "druhého"],
+    [3, 1, "tretieho"],
+    [4, 1, "štvrtého"],
+    [5, 1, "piateho"],
+    [6, 1, "šiesteho"],
+    [7, 1, "siedmeho"],
+    [8, 1, "ôsmeho"],
+    [9, 1, "deviateho"],
+    [10, 10, ">%%ordinal-teens-stem>teho"],
+    [20, 10, "<%%ordinal-tens-stem<eho[ >>]"],
+    [100, 100, "stého[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine<­stého[ >>]"],
+    [1000, 1000, "tisícieho[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine<­tisícieho[ >>]"],
+    [1000000, 1000000, "milióntého[ >>]"],
+    [2000000, 1000000, "<%spellout-cardinal-masculine< milióntého[ >>]"],
+    [1000000000, 1000000000, "miliardtého[ >>]"],
+    [2000000000, 1000000000, "<%spellout-cardinal-feminine< miliardtého[ >>]"],
+    [1000000000000, 1000000000000, "bilióntého[ >>]"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-masculine< bilióntého[ >>]"],
+    [1000000000000000, 1000000000000000, "biliardtého[ >>]"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-feminine< biliardtého[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0=."]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%spellout-ordinal-neuter-genitive": {
+   "int": [
+    [0, 1, "=%spellout-ordinal-masculine-genitive="]
+   ]
+  },
+  "%spellout-ordinal-feminine-genitive": {
+   "int": [
+    [0, 1, "nultej"],
+    [1, 1, "prvej"],
+    [2, 1, "druhej"],
+    [3, 1, "tretej"],
+    [4, 1, "štvrtej"],
+    [5, 1, "piatej"],
+    [6, 1, "šiestej"],
+    [7, 1, "siedmej"],
+    [8, 1, "ôsmej"],
+    [9, 1, "deviatej"],
+    [10, 10, ">%%ordinal-teens-stem>tej"],
+    [20, 10, "<%%ordinal-tens-stem<ej[ >>]"],
+    [100, 100, "stej[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine<­stej[ >>]"],
+    [1000, 1000, "tisícej[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine<­tisícej[ >>]"],
+    [1000000, 1000000, "milióntej[ >>]"],
+    [2000000, 1000000, "<%spellout-cardinal-masculine< milióntej[ >>]"],
+    [1000000000, 1000000000, "miliardtej[ >>]"],
+    [2000000000, 1000000000, "<%spellout-cardinal-feminine< miliardtej[ >>]"],
+    [1000000000000, 1000000000000, "bilióntej[ >>]"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-masculine< bilióntej[ >>]"],
+    [1000000000000000, 1000000000000000, "biliardtej[ >>]"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-feminine< biliardtej[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0=."]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%spellout-ordinal-plural-genitive": {
+   "int": [
+    [0, 1, "nultých"],
+    [1, 1, "prvých"],
+    [2, 1, "druhých"],
+    [3, 1, "tretích"],
+    [4, 1, "štvrtých"],
+    [5, 1, "piatych"],
+    [6, 1, "šiestych"],
+    [7, 1, "siedmych"],
+    [8, 1, "ôsmych"],
+    [9, 1, "deviatych"],
+    [10, 10, ">%%ordinal-teens-stem>tych"],
+    [20, 10, "<%%ordinal-tens-stem<ych[ >>]"],
+    [100, 100, "stých[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine<­stých[ >>]"],
+    [1000, 1000, "tisícich[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine<­tisícich[ >>]"],
+    [1000000, 1000000, "milióntých[ >>]"],
+    [2000000, 1000000, "<%spellout-cardinal-masculine< milióntých[ >>]"],
+    [1000000000, 1000000000, "miliardtých[ >>]"],
+    [2000000000, 1000000000, "<%spellout-cardinal-feminine< miliardtých[ >>]"],
+    [1000000000000, 1000000000000, "bilióntých[ >>]"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-masculine< bilióntých[ >>]"],
+    [1000000000000000, 1000000000000000, "biliardtých[ >>]"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-feminine< biliardtých[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0=."]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%spellout-ordinal-masculine-dative": {
+   "int": [
+    [0, 1, "nultému"],
+    [1, 1, "prvému"],
+    [2, 1, "druhému"],
+    [3, 1, "tretiemu"],
+    [4, 1, "štvrtému"],
+    [5, 1, "piatemu"],
+    [6, 1, "šiestemu"],
+    [7, 1, "siedmemu"],
+    [8, 1, "ôsmemu"],
+    [9, 1, "deviatemu"],
+    [10, 10, ">%%ordinal-teens-stem>temu"],
+    [20, 10, "<%%ordinal-tens-stem<emu[ >>]"],
+    [100, 100, "stému[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine<­stému[ >>]"],
+    [1000, 1000, "tisíciemu[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine<­tisíciemu[ >>]"],
+    [1000000, 1000000, "milióntému[ >>]"],
+    [2000000, 1000000, "<%spellout-cardinal-masculine< milióntému[ >>]"],
+    [1000000000, 1000000000, "miliardtému[ >>]"],
+    [2000000000, 1000000000, "<%spellout-cardinal-feminine< miliardtému[ >>]"],
+    [1000000000000, 1000000000000, "bilióntému[ >>]"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-masculine< bilióntému[ >>]"],
+    [1000000000000000, 1000000000000000, "biliardtému[ >>]"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-feminine< biliardtému[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0=."]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%spellout-ordinal-neuter-dative": {
+   "int": [
+    [0, 1, "=%spellout-ordinal-masculine-dative="]
+   ]
+  },
+  "%spellout-ordinal-feminine-dative": {
+   "int": [
+    [0, 1, "=%spellout-ordinal-feminine-genitive="]
+   ]
+  },
+  "%spellout-ordinal-plural-dative": {
+   "int": [
+    [0, 1, "nultým"],
+    [1, 1, "prvým"],
+    [2, 1, "druhým"],
+    [3, 1, "tretím"],
+    [4, 1, "štvrtým"],
+    [5, 1, "piatym"],
+    [6, 1, "šiestym"],
+    [7, 1, "siedmym"],
+    [8, 1, "ôsmym"],
+    [9, 1, "deviatym"],
+    [10, 10, ">%%ordinal-teens-stem>tym"],
+    [20, 10, "<%%ordinal-tens-stem<ym[ >>]"],
+    [100, 100, "stým[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine<­stým[ >>]"],
+    [1000, 1000, "tisícim[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine<­tisícim[ >>]"],
+    [1000000, 1000000, "milióntým[ >>]"],
+    [2000000, 1000000, "<%spellout-cardinal-masculine< milióntým[ >>]"],
+    [1000000000, 1000000000, "miliardtým[ >>]"],
+    [2000000000, 1000000000, "<%spellout-cardinal-feminine< miliardtým[ >>]"],
+    [1000000000000, 1000000000000, "bilióntým[ >>]"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-masculine< bilióntým[ >>]"],
+    [1000000000000000, 1000000000000000, "biliardtým[ >>]"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-feminine< biliardtým[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0=."]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%spellout-ordinal-masculine-accusative": {
+   "int": [
+    [0, 1, "=%spellout-ordinal-masculine="]
+   ]
+  },
+  "%spellout-ordinal-masculine-animate-accusative": {
+   "int": [
+    [0, 1, "=%spellout-ordinal-masculine-genitive="]
+   ]
+  },
+  "%spellout-ordinal-neuter-accusative": {
+   "int": [
+    [0, 1, "=%spellout-ordinal-neuter="]
+   ]
+  },
+  "%spellout-ordinal-feminine-accusative": {
+   "int": [
+    [0, 1, "nultú"],
+    [1, 1, "prvú"],
+    [2, 1, "druhú"],
+    [3, 1, "tretiu"],
+    [4, 1, "štvrtú"],
+    [5, 1, "piatu"],
+    [6, 1, "šiestu"],
+    [7, 1, "siedmu"],
+    [8, 1, "ôsmu"],
+    [9, 1, "deviatu"],
+    [10, 10, ">%%ordinal-teens-stem>tu"],
+    [20, 10, "<%%ordinal-tens-stem<u[ >>]"],
+    [100, 100, "stú[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine<­stú[ >>]"],
+    [1000, 1000, "tisíciu[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine<­tisíciu[ >>]"],
+    [1000000, 1000000, "milióntú[ >>]"],
+    [2000000, 1000000, "<%spellout-cardinal-masculine< milióntú[ >>]"],
+    [1000000000, 1000000000, "miliardtú[ >>]"],
+    [2000000000, 1000000000, "<%spellout-cardinal-feminine< miliardtú[ >>]"],
+    [1000000000000, 1000000000000, "bilióntú[ >>]"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-masculine< bilióntú[ >>]"],
+    [1000000000000000, 1000000000000000, "biliardtú[ >>]"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-feminine< biliardtú[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0=."]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%spellout-ordinal-masculine-human-plural-accusative": {
+   "int": [
+    [0, 1, "=%spellout-ordinal-plural-genitive="]
+   ]
+  },
+  "%spellout-ordinal-plural-accusative": {
+   "int": [
+    [0, 1, "=%spellout-ordinal-neuter="]
+   ]
+  },
+  "%spellout-ordinal-masculine-locative": {
+   "int": [
+    [0, 1, "nultom"],
+    [1, 1, "prvom"],
+    [2, 1, "druhom"],
+    [3, 1, "tretom"],
+    [4, 1, "štvrtom"],
+    [5, 1, "piatom"],
+    [6, 1, "šiestom"],
+    [7, 1, "siedmom"],
+    [8, 1, "ôsmom"],
+    [9, 1, "deviatom"],
+    [10, 10, ">%%ordinal-teens-stem>tom"],
+    [20, 10, "<%%ordinal-tens-stem<om[ >>]"],
+    [100, 100, "stom[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine<­stom[ >>]"],
+    [1000, 1000, "tisícom[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine<­tisícom[ >>]"],
+    [1000000, 1000000, "milióntom[ >>]"],
+    [2000000, 1000000, "<%spellout-cardinal-masculine< milióntom[ >>]"],
+    [1000000000, 1000000000, "miliardtom[ >>]"],
+    [2000000000, 1000000000, "<%spellout-cardinal-feminine< miliardtom[ >>]"],
+    [1000000000000, 1000000000000, "bilióntom[ >>]"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-masculine< bilióntom[ >>]"],
+    [1000000000000000, 1000000000000000, "biliardtom[ >>]"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-feminine< biliardtom[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0=."]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%spellout-ordinal-neuter-locative": {
+   "int": [
+    [0, 1, "=%spellout-ordinal-masculine-locative="]
+   ]
+  },
+  "%spellout-ordinal-feminine-locative": {
+   "int": [
+    [0, 1, "=%spellout-ordinal-feminine-genitive="]
+   ]
+  },
+  "%spellout-ordinal-plural-locative": {
+   "int": [
+    [0, 1, "=%spellout-ordinal-plural-genitive="]
+   ]
+  },
+  "%spellout-ordinal-masculine-instrumental": {
+   "int": [
+    [0, 1, "=%spellout-ordinal-plural-dative="]
+   ]
+  },
+  "%spellout-ordinal-neuter-instrumental": {
+   "int": [
+    [0, 1, "=%spellout-ordinal-plural-dative="]
+   ]
+  },
+  "%spellout-ordinal-feminine-instrumental": {
+   "int": [
+    [0, 1, "nultou"],
+    [1, 1, "prvou"],
+    [2, 1, "druhou"],
+    [3, 1, "tretou"],
+    [4, 1, "štvrtou"],
+    [5, 1, "piatou"],
+    [6, 1, "šiestou"],
+    [7, 1, "siedmou"],
+    [8, 1, "ôsmou"],
+    [9, 1, "deviatou"],
+    [10, 10, ">%%ordinal-teens-stem>tou"],
+    [20, 10, "<%%ordinal-tens-stem<ou[ >>]"],
+    [100, 100, "stou[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine<­stou[ >>]"],
+    [1000, 1000, "tisícou[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine<­tisícou[ >>]"],
+    [1000000, 1000000, "milióntou[ >>]"],
+    [2000000, 1000000, "<%spellout-cardinal-masculine< milióntou[ >>]"],
+    [1000000000, 1000000000, "miliardtou[ >>]"],
+    [2000000000, 1000000000, "<%spellout-cardinal-feminine< miliardtou[ >>]"],
+    [1000000000000, 1000000000000, "bilióntou[ >>]"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-masculine< bilióntou[ >>]"],
+    [1000000000000000, 1000000000000000, "biliardtou[ >>]"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-feminine< biliardtou[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0=."]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%spellout-ordinal-plural-instrumental": {
+   "int": [
+    [0, 1, "nultými"],
+    [1, 1, "prvými"],
+    [2, 1, "druhými"],
+    [3, 1, "tretími"],
+    [4, 1, "štvrtými"],
+    [5, 1, "piatymi"],
+    [6, 1, "šiestymi"],
+    [7, 1, "siedmymi"],
+    [8, 1, "ôsmymi"],
+    [9, 1, "deviatymi"],
+    [10, 10, ">%%ordinal-teens-stem>tymi"],
+    [20, 10, "<%%ordinal-tens-stem<ymi[ >>]"],
+    [100, 100, "stými[ >>]"],
+    [200, 100, "<%spellout-cardinal-feminine<­stými[ >>]"],
+    [1000, 1000, "tisícimi[ >>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine<­tisícimi[ >>]"],
+    [1000000, 1000000, "milióntými[ >>]"],
+    [2000000, 1000000, "<%spellout-cardinal-masculine< milióntými[ >>]"],
+    [1000000000, 1000000000, "miliardtými[ >>]"],
+    [2000000000, 1000000000, "<%spellout-cardinal-feminine< miliardtými[ >>]"],
+    [1000000000000, 1000000000000, "bilióntými[ >>]"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-masculine< bilióntými[ >>]"],
+    [1000000000000000, 1000000000000000, "biliardtými[ >>]"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-feminine< biliardtými[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0=."]
+   ],
+   "dec": "=#,##0.#="
+  }
+ },
+ "plurals": {
+  "one": "i = 1 and v = 0",
+  "few": "i = 2..4 and v = 0",
+  "many": "v != 0"
+ },
+ "units": {
+  "acceleration-g-force": {
+   "gender": "feminine",
+   "short": [
+    "G"
+   ],
+   "forms": {
+    "one|": "jednotka preťaženia",
+    "one|accusative": "jednotku preťaženia",
+    "one|dative": "jednotke preťaženia",
+    "one|genitive": "jednotky preťaženia",
+    "one|instrumental": "jednotkou preťaženia",
+    "one|locative": "jednotke preťaženia",
+    "few|": "jednotky preťaženia",
+    "few|accusative": "jednotky preťaženia",
+    "few|dative": "jednotkám preťaženia",
+    "few|genitive": "jednotiek preťaženia",
+    "few|instrumental": "jednotkami preťaženia",
+    "few|locative": "jednotkách preťaženia",
+    "many|": "jednotky preťaženia",
+    "many|accusative": "jednotky preťaženia",
+    "many|dative": "jednotky preťaženia",
+    "many|genitive": "jednotky preťaženia",
+    "many|instrumental": "jednotky preťaženia",
+    "many|locative": "jednotky preťaženia",
+    "other|": "jednotiek preťaženia",
+    "other|accusative": "jednotiek preťaženia",
+    "other|dative": "jednotkám preťaženia",
+    "other|genitive": "jednotiek preťaženia",
+    "other|instrumental": "jednotkami preťaženia",
+    "other|locative": "jednotkách preťaženia"
+   }
+  },
+  "acceleration-meter-per-square-second": {
+   "gender": "inanimate",
+   "short": [
+    "m/s²"
+   ],
+   "forms": {
+    "one|": "meter za sekundu na druhú",
+    "one|accusative": "meter za sekundu na druhú",
+    "one|dative": "metru za sekundu na druhú",
+    "one|genitive": "metra za sekundu na druhú",
+    "one|instrumental": "metrom za sekundu na druhú",
+    "one|locative": "metri za sekundu na druhú",
+    "few|": "metre za sekundu na druhú",
+    "few|accusative": "metre za sekundu na druhú",
+    "few|dative": "metrom za sekundu na druhú",
+    "few|genitive": "metrov za sekundu na druhú",
+    "few|instrumental": "metrami za sekundu na druhú",
+    "few|locative": "metroch za sekundu na druhú",
+    "many|": "metra za sekundu na druhú",
+    "many|accusative": "metra za sekundu na druhú",
+    "many|dative": "metra za sekundu na druhú",
+    "many|genitive": "metra za sekundu na druhú",
+    "many|instrumental": "metra za sekundu na druhú",
+    "many|locative": "metra za sekundu na druhú",
+    "other|": "metrov za sekundu na druhú",
+    "other|accusative": "metrov za sekundu na druhú",
+    "other|dative": "metrom za sekundu na druhú",
+    "other|genitive": "metrov za sekundu na druhú",
+    "other|instrumental": "metrami za sekundu na druhú",
+    "other|locative": "metroch za sekundu na druhú"
+   }
+  },
+  "angle-arc-minute": {
+   "gender": "feminine",
+   "short": [
+    "′"
+   ],
+   "forms": {
+    "one|": "arcminúta",
+    "one|accusative": "arcminútu",
+    "one|dative": "arcminúte",
+    "one|genitive": "arcminúty",
+    "one|instrumental": "arcminútou",
+    "one|locative": "arcminúte",
+    "few|": "arcminúty",
+    "few|accusative": "arcminúty",
+    "few|dative": "arcminútam",
+    "few|genitive": "arcminút",
+    "few|instrumental": "arcminútami",
+    "few|locative": "arcminútach",
+    "many|": "arcminúty",
+    "many|accusative": "arcminúty",
+    "many|dative": "arcminúty",
+    "many|genitive": "arcminúty",
+    "many|instrumental": "arcminúty",
+    "many|locative": "arcminúty",
+    "other|": "arcminút",
+    "other|accusative": "arcminút",
+    "other|dative": "arcminútam",
+    "other|genitive": "arcminút",
+    "other|instrumental": "arcminútami",
+    "other|locative": "arcminútach"
+   }
+  },
+  "angle-arc-second": {
+   "gender": "feminine",
+   "short": [
+    "″"
+   ],
+   "forms": {
+    "one|": "arcsekunda",
+    "one|accusative": "arcsekundu",
+    "one|dative": "arcsekunde",
+    "one|genitive": "arcsekundy",
+    "one|instrumental": "arcsekundou",
+    "one|locative": "arcsekunde",
+    "few|": "arcsekundy",
+    "few|accusative": "arcsekundy",
+    "few|dative": "arcsekundám",
+    "few|genitive": "arcsekúnd",
+    "few|instrumental": "arcsekundami",
+    "few|locative": "arcsekundách",
+    "many|": "arcsekundy",
+    "many|accusative": "arcsekundy",
+    "many|dative": "arcsekundy",
+    "many|genitive": "arcsekundy",
+    "many|instrumental": "arcsekundy",
+    "many|locative": "arcsekundy",
+    "other|": "arcsekúnd",
+    "other|accusative": "arcsekúnd",
+    "other|dative": "arcsekundám",
+    "other|genitive": "arcsekúnd",
+    "other|instrumental": "arcsekundami",
+    "other|locative": "arcsekundách"
+   }
+  },
+  "angle-degree": {
+   "gender": "inanimate",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "one|": "stupeň",
+    "one|accusative": "stupeň",
+    "one|dative": "stupňu",
+    "one|genitive": "stupňa",
+    "one|instrumental": "stupňom",
+    "one|locative": "stupni",
+    "few|": "stupne",
+    "few|accusative": "stupne",
+    "few|dative": "stupňom",
+    "few|genitive": "stupňov",
+    "few|instrumental": "stupňami",
+    "few|locative": "stupňoch",
+    "many|": "stupňa",
+    "many|accusative": "stupňa",
+    "many|dative": "stupňa",
+    "many|genitive": "stupňa",
+    "many|instrumental": "stupňa",
+    "many|locative": "stupňa",
+    "other|": "stupňov",
+    "other|accusative": "stupňov",
+    "other|dative": "stupňom",
+    "other|genitive": "stupňov",
+    "other|instrumental": "stupňami",
+    "other|locative": "stupňoch"
+   }
+  },
+  "angle-radian": {
+   "gender": "inanimate",
+   "short": [
+    "rad"
+   ],
+   "forms": {
+    "one|": "radián",
+    "one|accusative": "radián",
+    "one|dative": "radiánu",
+    "one|genitive": "radiánu",
+    "one|instrumental": "radiánom",
+    "one|locative": "radiáne",
+    "few|": "radiány",
+    "few|accusative": "radiány",
+    "few|dative": "radiánom",
+    "few|genitive": "radiánov",
+    "few|instrumental": "radiánmi",
+    "few|locative": "radiánoch",
+    "many|": "radiánu",
+    "many|accusative": "radiánu",
+    "many|dative": "radiánu",
+    "many|genitive": "radiánu",
+    "many|instrumental": "radiánu",
+    "many|locative": "radiánu",
+    "other|": "radiánov",
+    "other|accusative": "radiánov",
+    "other|dative": "radiánom",
+    "other|genitive": "radiánov",
+    "other|instrumental": "radiánmi",
+    "other|locative": "radiánoch"
+   }
+  },
+  "angle-revolution": {
+   "gender": "feminine",
+   "short": [
+    "rev",
+    "ot."
+   ],
+   "forms": {
+    "one|": "otáčka",
+    "one|accusative": "otáčku",
+    "one|dative": "otáčke",
+    "one|genitive": "otáčky",
+    "one|instrumental": "otáčkou",
+    "one|locative": "otáčke",
+    "few|": "otáčky",
+    "few|accusative": "otáčky",
+    "few|dative": "otáčkam",
+    "few|genitive": "otáčok",
+    "few|instrumental": "otáčkami",
+    "few|locative": "otáčkach",
+    "many|": "otáčky",
+    "many|accusative": "otáčky",
+    "many|dative": "otáčky",
+    "many|genitive": "otáčky",
+    "many|instrumental": "otáčky",
+    "many|locative": "otáčky",
+    "other|": "otáčok",
+    "other|accusative": "otáčok",
+    "other|dative": "otáčkam",
+    "other|genitive": "otáčok",
+    "other|instrumental": "otáčkami",
+    "other|locative": "otáčkach"
+   }
+  },
+  "angle-steradian": {
+   "gender": "",
+   "short": [
+    "sr"
+   ],
+   "forms": {
+    "one|": "steradián",
+    "few|": "steradiány",
+    "many|": "steradiánu",
+    "other|": "steradiánov"
+   }
+  },
+  "area-acre": {
+   "gender": "",
+   "short": [
+    "ac"
+   ],
+   "forms": {
+    "one|": "aker",
+    "few|": "akre",
+    "many|": "akra",
+    "other|": "akrov"
+   }
+  },
+  "area-dunam": {
+   "gender": "",
+   "short": [
+    "dunam",
+    "dun."
+   ],
+   "forms": {
+    "one|": "dunam",
+    "few|": "dunamy",
+    "many|": "dunamu",
+    "other|": "dunamov"
+   }
+  },
+  "area-hectare": {
+   "gender": "inanimate",
+   "short": [
+    "ha"
+   ],
+   "forms": {
+    "one|": "hektár",
+    "one|accusative": "hektár",
+    "one|dative": "hektáru",
+    "one|genitive": "hektára",
+    "one|instrumental": "hektárom",
+    "one|locative": "hektári",
+    "few|": "hektáre",
+    "few|accusative": "hektáre",
+    "few|dative": "hektárom",
+    "few|genitive": "hektárov",
+    "few|instrumental": "hektármi",
+    "few|locative": "hektároch",
+    "many|": "hektára",
+    "many|accusative": "hektára",
+    "many|dative": "hektára",
+    "many|genitive": "hektára",
+    "many|instrumental": "hektára",
+    "many|locative": "hektára",
+    "other|": "hektárov",
+    "other|accusative": "hektárov",
+    "other|dative": "hektárom",
+    "other|genitive": "hektárov",
+    "other|instrumental": "hektármi",
+    "other|locative": "hektároch"
+   }
+  },
+  "area-square-centimeter": {
+   "gender": "inanimate",
+   "short": [
+    "cm²"
+   ],
+   "forms": {
+    "one|": "centimeter štvorcový",
+    "one|accusative": "centimeter štvorcový",
+    "one|dative": "centimetru štvorcovému",
+    "one|genitive": "centimetra štvorcového",
+    "one|instrumental": "centimetrom štvorcovým",
+    "one|locative": "centimetri štvorcovom",
+    "few|": "centimetre štvorcové",
+    "few|accusative": "centimetre štvorcové",
+    "few|dative": "centimetrom štvorcovým",
+    "few|genitive": "centimetrov štvorcových",
+    "few|instrumental": "centimetrami štvorcovými",
+    "few|locative": "centimetroch štvorcových",
+    "many|": "centimetra štvorcového",
+    "many|accusative": "centimetra štvorcového",
+    "many|dative": "centimetra štvorcového",
+    "many|genitive": "centimetra štvorcového",
+    "many|instrumental": "centimetra štvorcového",
+    "many|locative": "centimetra štvorcového",
+    "other|": "centimetrov štvorcových",
+    "other|accusative": "centimetrov štvorcových",
+    "other|dative": "centimetrom štvorcovým",
+    "other|genitive": "centimetrov štvorcových",
+    "other|instrumental": "centimetrami štvorcovými",
+    "other|locative": "centimetroch štvorcových"
+   }
+  },
+  "area-square-foot": {
+   "gender": "",
+   "short": [
+    "ft²"
+   ],
+   "forms": {
+    "one|": "štvorcová stopa",
+    "few|": "štvorcové stopy",
+    "many|": "štvorcovej stopy",
+    "other|": "štvorcových stôp"
+   }
+  },
+  "area-square-inch": {
+   "gender": "",
+   "short": [
+    "in²"
+   ],
+   "forms": {
+    "one|": "štvorcový palec",
+    "few|": "štvorcové palce",
+    "many|": "štvorcového palca",
+    "other|": "štvorcových palcov"
+   }
+  },
+  "area-square-kilometer": {
+   "gender": "inanimate",
+   "short": [
+    "km²"
+   ],
+   "forms": {
+    "one|": "kilometer štvorcový",
+    "one|accusative": "kilometer štvorcový",
+    "one|dative": "kilometru štvorcovému",
+    "one|genitive": "kilometra štvorcového",
+    "one|instrumental": "kilometrom štvorcovým",
+    "one|locative": "kilometri štvorcovom",
+    "few|": "kilometre štvorcové",
+    "few|accusative": "kilometre štvorcové",
+    "few|dative": "kilometrom štvorcovým",
+    "few|genitive": "kilometrov štvorcových",
+    "few|instrumental": "kilometrami štvorcovými",
+    "few|locative": "kilometroch štvorcových",
+    "many|": "kilometra štvorcového",
+    "many|accusative": "kilometra štvorcového",
+    "many|dative": "kilometra štvorcového",
+    "many|genitive": "kilometra štvorcového",
+    "many|instrumental": "kilometra štvorcového",
+    "many|locative": "kilometra štvorcového",
+    "other|": "kilometrov štvorcových",
+    "other|accusative": "kilometrov štvorcových",
+    "other|dative": "kilometrom štvorcovým",
+    "other|genitive": "kilometrov štvorcových",
+    "other|instrumental": "kilometrami štvorcovými",
+    "other|locative": "kilometroch štvorcových"
+   }
+  },
+  "area-square-meter": {
+   "gender": "inanimate",
+   "short": [
+    "m²"
+   ],
+   "forms": {
+    "one|": "meter štvorcový",
+    "one|accusative": "meter štvorcový",
+    "one|dative": "metru štvorcovému",
+    "one|genitive": "metra štvorcového",
+    "one|instrumental": "metrom štvorcovým",
+    "one|locative": "metri štvorcovom",
+    "few|": "metre štvorcové",
+    "few|accusative": "metre štvorcové",
+    "few|dative": "metrom štvorcovým",
+    "few|genitive": "metrov štvorcových",
+    "few|instrumental": "metrami štvorcovými",
+    "few|locative": "metroch štvorcových",
+    "many|": "metra štvorcového",
+    "many|accusative": "metra štvorcového",
+    "many|dative": "metra štvorcového",
+    "many|genitive": "metra štvorcového",
+    "many|instrumental": "metra štvorcového",
+    "many|locative": "metra štvorcového",
+    "other|": "metrov štvorcových",
+    "other|accusative": "metrov štvorcových",
+    "other|dative": "metrom štvorcovým",
+    "other|genitive": "metrov štvorcových",
+    "other|instrumental": "metrami štvorcovými",
+    "other|locative": "metroch štvorcových"
+   }
+  },
+  "area-square-mile": {
+   "gender": "",
+   "short": [
+    "mi²"
+   ],
+   "forms": {
+    "one|": "míľa štvorcová",
+    "few|": "míle štvorcové",
+    "many|": "míle štvorcovej",
+    "other|": "míľ štvorcových"
+   }
+  },
+  "area-square-yard": {
+   "gender": "",
+   "short": [
+    "yd²"
+   ],
+   "forms": {
+    "one|": "štvorcový yard",
+    "few|": "štvorcové yardy",
+    "many|": "štvorcového yardu",
+    "other|": "štvorcových yardov"
+   }
+  },
+  "concentr-item": {
+   "gender": "feminine",
+   "short": [
+    "item",
+    "pol."
+   ],
+   "forms": {
+    "one|": "položka",
+    "one|accusative": "položku",
+    "one|dative": "položke",
+    "one|genitive": "položky",
+    "one|instrumental": "položkou",
+    "one|locative": "položke",
+    "few|": "položky",
+    "few|accusative": "položky",
+    "few|dative": "položkám",
+    "few|genitive": "položiek",
+    "few|instrumental": "položkami",
+    "few|locative": "položkách",
+    "many|": "položky",
+    "many|accusative": "položky",
+    "many|dative": "položky",
+    "many|genitive": "položky",
+    "many|instrumental": "položky",
+    "many|locative": "položky",
+    "other|": "položiek",
+    "other|accusative": "položiek",
+    "other|dative": "položkám",
+    "other|genitive": "položiek",
+    "other|instrumental": "položkami",
+    "other|locative": "položkách"
+   }
+  },
+  "concentr-karat": {
+   "gender": "inanimate",
+   "short": [
+    "kt"
+   ],
+   "forms": {
+    "one|": "karát",
+    "one|accusative": "karát",
+    "one|dative": "karátu",
+    "one|genitive": "karátu",
+    "one|instrumental": "karátom",
+    "one|locative": "karáte",
+    "few|": "karáty",
+    "few|accusative": "karáty",
+    "few|dative": "karátom",
+    "few|genitive": "karátov",
+    "few|instrumental": "karátmi",
+    "few|locative": "karátoch",
+    "many|": "karátu",
+    "many|accusative": "karátu",
+    "many|dative": "karátu",
+    "many|genitive": "karátu",
+    "many|instrumental": "karátu",
+    "many|locative": "karátu",
+    "other|": "karátov",
+    "other|accusative": "karátov",
+    "other|dative": "karátom",
+    "other|genitive": "karátov",
+    "other|instrumental": "karátmi",
+    "other|locative": "karátoch"
+   }
+  },
+  "concentr-katal": {
+   "gender": "",
+   "short": [
+    "kat"
+   ],
+   "forms": {
+    "one|": "katal",
+    "few|": "kataly",
+    "many|": "katalu",
+    "other|": "katalov"
+   }
+  },
+  "concentr-milligram-ofglucose-per-deciliter": {
+   "gender": "inanimate",
+   "short": [
+    "mg/dL",
+    "mg/dl"
+   ],
+   "forms": {
+    "one|": "miligram na deciliter",
+    "one|accusative": "miligram na deciliter",
+    "one|dative": "miligramu na deciliter",
+    "one|genitive": "miligramu na deciliter",
+    "one|instrumental": "miligramom na deciliter",
+    "one|locative": "miligrame na deciliter",
+    "few|": "miligramy na deciliter",
+    "few|accusative": "miligramy na deciliter",
+    "few|dative": "miligramom na deciliter",
+    "few|genitive": "miligramov na deciliter",
+    "few|instrumental": "miligramami na deciliter",
+    "few|locative": "miligramoch na deciliter",
+    "many|": "miligramu na deciliter",
+    "many|accusative": "miligramu na deciliter",
+    "many|dative": "miligramu na deciliter",
+    "many|genitive": "miligramu na deciliter",
+    "many|instrumental": "miligramu na deciliter",
+    "many|locative": "miligramu na deciliter",
+    "other|": "miligramov na deciliter",
+    "other|accusative": "miligramov na deciliter",
+    "other|dative": "miligramom na deciliter",
+    "other|genitive": "miligramov na deciliter",
+    "other|instrumental": "miligramami na deciliter",
+    "other|locative": "miligramoch na deciliter"
+   }
+  },
+  "concentr-millimole-per-liter": {
+   "gender": "inanimate",
+   "short": [
+    "mmol/L",
+    "mmol/l"
+   ],
+   "forms": {
+    "one|": "milimol na liter",
+    "one|accusative": "milimol na liter",
+    "one|dative": "milimolu na liter",
+    "one|genitive": "milimolu na liter",
+    "one|instrumental": "milimolom na liter",
+    "one|locative": "milimole na liter",
+    "few|": "milimoly na liter",
+    "few|accusative": "milimoly na liter",
+    "few|dative": "milimolom na liter",
+    "few|genitive": "milimolov na liter",
+    "few|instrumental": "milimolmi na liter",
+    "few|locative": "milimoloch na liter",
+    "many|": "milimolu na liter",
+    "many|accusative": "milimolu na liter",
+    "many|dative": "milimolu na liter",
+    "many|genitive": "milimolu na liter",
+    "many|instrumental": "milimolu na liter",
+    "many|locative": "milimolu na liter",
+    "other|": "milimolov na liter",
+    "other|accusative": "milimolov na liter",
+    "other|dative": "milimolom na liter",
+    "other|genitive": "milimolov na liter",
+    "other|instrumental": "milimolmi na liter",
+    "other|locative": "milimoloch na liter"
+   }
+  },
+  "concentr-mole": {
+   "gender": "inanimate",
+   "short": [
+    "mol"
+   ],
+   "forms": {
+    "one|dative": "molu",
+    "one|genitive": "molu",
+    "one|instrumental": "molom",
+    "one|locative": "mole",
+    "few|": "moly",
+    "few|accusative": "moly",
+    "few|dative": "molom",
+    "few|genitive": "molov",
+    "few|instrumental": "molmi",
+    "few|locative": "moloch",
+    "many|": "molu",
+    "many|accusative": "molu",
+    "many|dative": "molu",
+    "many|genitive": "molu",
+    "many|instrumental": "molu",
+    "many|locative": "molu",
+    "other|": "molov",
+    "other|accusative": "molov",
+    "other|dative": "molom",
+    "other|genitive": "molov",
+    "other|instrumental": "molmi",
+    "other|locative": "moloch"
+   }
+  },
+  "concentr-part": {
+   "gender": "",
+   "short": [
+    "part"
+   ],
+   "forms": {
+    "one|": "častica",
+    "few|": "častice",
+    "many|": "častice",
+    "other|": "častíc"
+   }
+  },
+  "concentr-part-per-1e6": {
+   "gender": "feminine",
+   "short": [
+    "ppm"
+   ],
+   "forms": {
+    "one|": "milióntina",
+    "one|accusative": "milióntinu",
+    "one|dative": "milióntine",
+    "one|genitive": "milióntiny",
+    "one|instrumental": "milióntinou",
+    "one|locative": "milióntine",
+    "few|": "milióntiny",
+    "few|accusative": "milióntiny",
+    "few|dative": "milióntinám",
+    "few|genitive": "milióntin",
+    "few|instrumental": "milióntinami",
+    "few|locative": "milióntinách",
+    "many|": "milióntiny",
+    "many|accusative": "milióntiny",
+    "many|dative": "milióntiny",
+    "many|genitive": "milióntiny",
+    "many|instrumental": "milióntiny",
+    "many|locative": "milióntiny",
+    "other|": "milióntin",
+    "other|accusative": "milióntin",
+    "other|dative": "milióntinám",
+    "other|genitive": "milióntin",
+    "other|instrumental": "milióntinami",
+    "other|locative": "milióntinách"
+   }
+  },
+  "concentr-part-per-1e9": {
+   "gender": "feminine",
+   "short": [
+    "ppb"
+   ],
+   "forms": {
+    "one|": "častica na miliardu",
+    "one|accusative": "časticu na miliardu",
+    "one|dative": "častici na miliardu",
+    "one|genitive": "častice na miliardu",
+    "one|instrumental": "časticou na miliardu",
+    "one|locative": "častici na miliardu",
+    "few|": "častice na miliardu",
+    "few|accusative": "častice na miliardu",
+    "few|dative": "časticiam na miliardu",
+    "few|genitive": "častíc na miliardu",
+    "few|instrumental": "časticami na miliardu",
+    "few|locative": "časticiach na miliardu",
+    "many|": "častice na miliardu",
+    "many|accusative": "častice na miliardu",
+    "many|dative": "častice na miliardu",
+    "many|genitive": "častice na miliardu",
+    "many|instrumental": "častice na miliardu",
+    "many|locative": "častice na miliardu",
+    "other|": "častíc na miliardu",
+    "other|accusative": "častíc na miliardu",
+    "other|dative": "časticiam na miliardu",
+    "other|genitive": "častíc na miliardu",
+    "other|instrumental": "časticami na miliardu",
+    "other|locative": "časticiach na miliardu"
+   }
+  },
+  "concentr-percent": {
+   "gender": "neuter",
+   "short": [
+    "%"
+   ],
+   "forms": {
+    "one|": "percento",
+    "one|accusative": "percento",
+    "one|dative": "percentu",
+    "one|genitive": "percenta",
+    "one|instrumental": "percentom",
+    "one|locative": "percente",
+    "few|": "percentá",
+    "few|accusative": "percentá",
+    "few|dative": "percentám",
+    "few|genitive": "percent",
+    "few|instrumental": "percentami",
+    "few|locative": "percentách",
+    "many|": "percenta",
+    "many|accusative": "percenta",
+    "many|dative": "percenta",
+    "many|genitive": "percenta",
+    "many|instrumental": "percenta",
+    "many|locative": "percenta",
+    "other|": "percent",
+    "other|accusative": "percent",
+    "other|dative": "percentám",
+    "other|genitive": "percent",
+    "other|instrumental": "percentami",
+    "other|locative": "percentách"
+   }
+  },
+  "concentr-permille": {
+   "gender": "neuter",
+   "short": [
+    "‰"
+   ],
+   "forms": {
+    "one|": "promile",
+    "one|accusative": "promile",
+    "one|dative": "promile",
+    "one|genitive": "promile",
+    "one|instrumental": "promile",
+    "one|locative": "promile",
+    "few|": "promile",
+    "few|accusative": "promile",
+    "few|dative": "promile",
+    "few|genitive": "promile",
+    "few|instrumental": "promile",
+    "few|locative": "promile",
+    "many|": "promile",
+    "many|accusative": "promile",
+    "many|dative": "promile",
+    "many|genitive": "promile",
+    "many|instrumental": "promile",
+    "many|locative": "promile",
+    "other|": "promile",
+    "other|accusative": "promile",
+    "other|dative": "promile",
+    "other|genitive": "promile",
+    "other|instrumental": "promile",
+    "other|locative": "promile"
+   }
+  },
+  "concentr-permyriad": {
+   "gender": "feminine",
+   "short": [
+    "‱"
+   ],
+   "forms": {
+    "one|": "desatina promile",
+    "one|accusative": "desatinu promile",
+    "one|dative": "desatine promile",
+    "one|genitive": "desatiny promile",
+    "one|instrumental": "desatinou promile",
+    "one|locative": "desatine promile",
+    "few|": "desatiny promile",
+    "few|accusative": "desatiny promile",
+    "few|dative": "desatinám promile",
+    "few|genitive": "desatín promile",
+    "few|instrumental": "desatinami promile",
+    "few|locative": "desatinách promile",
+    "many|": "desatiny promile",
+    "many|accusative": "desatiny promile",
+    "many|dative": "desatiny promile",
+    "many|genitive": "desatiny promile",
+    "many|instrumental": "desatiny promile",
+    "many|locative": "desatiny promile",
+    "other|": "desatín promile",
+    "other|accusative": "desatín promile",
+    "other|dative": "desatinám promile",
+    "other|genitive": "desatín promile",
+    "other|instrumental": "desatinami promile",
+    "other|locative": "desatinách promile"
+   }
+  },
+  "consumption-liter-per-100-kilometer": {
+   "gender": "inanimate",
+   "short": [
+    "L/100km",
+    "l/100 km"
+   ],
+   "forms": {
+    "one|": "liter na 100 kilometrov",
+    "one|accusative": "liter na 100 kilometrov",
+    "one|dative": "litru na 100 kilometrov",
+    "one|genitive": "litra na 100 kilometrov",
+    "one|instrumental": "litrom na 100 kilometrov",
+    "one|locative": "litri na 100 kilometrov",
+    "few|": "litre na 100 kilometrov",
+    "few|accusative": "litre na 100 kilometrov",
+    "few|dative": "litrom na 100 kilometrov",
+    "few|genitive": "litrov na 100 kilometrov",
+    "few|instrumental": "litrami na 100 kilometrov",
+    "few|locative": "litroch na 100 kilometrov",
+    "many|": "litra na 100 kilometrov",
+    "many|accusative": "litra na 100 kilometrov",
+    "many|dative": "litra na 100 kilometrov",
+    "many|genitive": "litra na 100 kilometrov",
+    "many|instrumental": "litra na 100 kilometrov",
+    "many|locative": "litra na 100 kilometrov",
+    "other|": "litrov na 100 kilometrov",
+    "other|accusative": "litrov na 100 kilometrov",
+    "other|dative": "litrom na 100 kilometrov",
+    "other|genitive": "litrov na 100 kilometrov",
+    "other|instrumental": "litrami na 100 kilometrov",
+    "other|locative": "litroch na 100 kilometrov"
+   }
+  },
+  "consumption-liter-per-kilometer": {
+   "gender": "inanimate",
+   "short": [
+    "L/km",
+    "l/km"
+   ],
+   "forms": {
+    "one|": "liter na kilometer",
+    "one|accusative": "liter na kilometer",
+    "one|dative": "litru na kilometer",
+    "one|genitive": "litra na kilometer",
+    "one|instrumental": "litrom na kilometer",
+    "one|locative": "litri na kilometer",
+    "few|": "litre na kilometer",
+    "few|accusative": "litre na kilometer",
+    "few|dative": "litrom na kilometer",
+    "few|genitive": "litrov na kilometer",
+    "few|instrumental": "litrami na kilometer",
+    "few|locative": "litroch na kilometer",
+    "many|": "litra na kilometer",
+    "many|accusative": "litra na kilometer",
+    "many|dative": "litra na kilometer",
+    "many|genitive": "litra na kilometer",
+    "many|instrumental": "litra na kilometer",
+    "many|locative": "litra na kilometer",
+    "other|": "litrov na kilometer",
+    "other|accusative": "litrov na kilometer",
+    "other|dative": "litrom na kilometer",
+    "other|genitive": "litrov na kilometer",
+    "other|instrumental": "litrami na kilometer",
+    "other|locative": "litroch na kilometer"
+   }
+  },
+  "consumption-mile-per-gallon": {
+   "gender": "",
+   "short": [
+    "mpg US",
+    "mpg"
+   ],
+   "forms": {
+    "one|": "míľa na galón",
+    "few|": "míle na galón",
+    "many|": "míle na galón",
+    "other|": "míľ na galón"
+   }
+  },
+  "consumption-mile-per-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "mpg Imp.",
+    "mpg brit."
+   ],
+   "forms": {
+    "one|": "míľa na britský galón",
+    "few|": "míle na britský galón",
+    "many|": "míle na britský galón",
+    "other|": "míľ na britský galón"
+   }
+  },
+  "digital-bit": {
+   "gender": "inanimate",
+   "short": [
+    "bit",
+    "b"
+   ],
+   "forms": {
+    "one|": "bit",
+    "one|accusative": "bit",
+    "one|dative": "bitu",
+    "one|genitive": "bitu",
+    "one|instrumental": "bitom",
+    "one|locative": "bite",
+    "few|": "bity",
+    "few|accusative": "bity",
+    "few|dative": "bitom",
+    "few|genitive": "bitov",
+    "few|instrumental": "bitmi",
+    "few|locative": "bitoch",
+    "many|": "bitu",
+    "many|accusative": "bitu",
+    "many|dative": "bitu",
+    "many|genitive": "bitu",
+    "many|instrumental": "bitu",
+    "many|locative": "bitu",
+    "other|": "bitov",
+    "other|accusative": "bitov",
+    "other|dative": "bitom",
+    "other|genitive": "bitov",
+    "other|instrumental": "bitmi",
+    "other|locative": "bitoch"
+   }
+  },
+  "digital-byte": {
+   "gender": "inanimate",
+   "short": [
+    "byte",
+    "B"
+   ],
+   "forms": {
+    "one|": "bajt",
+    "one|accusative": "bajt",
+    "one|dative": "bajtu",
+    "one|genitive": "bajtu",
+    "one|instrumental": "bajtom",
+    "one|locative": "bajte",
+    "few|": "bajty",
+    "few|accusative": "bajty",
+    "few|dative": "bajtom",
+    "few|genitive": "bajtov",
+    "few|instrumental": "bajtmi",
+    "few|locative": "bajtoch",
+    "many|": "bajtu",
+    "many|accusative": "bajtu",
+    "many|dative": "bajtu",
+    "many|genitive": "bajtu",
+    "many|instrumental": "bajtu",
+    "many|locative": "bajtu",
+    "other|": "bajtov",
+    "other|accusative": "bajtov",
+    "other|dative": "bajtom",
+    "other|genitive": "bajtov",
+    "other|instrumental": "bajtmi",
+    "other|locative": "bajtoch"
+   }
+  },
+  "digital-gigabit": {
+   "gender": "inanimate",
+   "short": [
+    "Gb"
+   ],
+   "forms": {
+    "one|": "gigabit",
+    "one|accusative": "gigabit",
+    "one|dative": "gigabitu",
+    "one|genitive": "gigabitu",
+    "one|instrumental": "gigabitom",
+    "one|locative": "gigabite",
+    "few|": "gigabity",
+    "few|accusative": "gigabity",
+    "few|dative": "gigabitom",
+    "few|genitive": "gigabitov",
+    "few|instrumental": "gigabitmi",
+    "few|locative": "gigabitoch",
+    "many|": "gigabitu",
+    "many|accusative": "gigabitu",
+    "many|dative": "gigabitu",
+    "many|genitive": "gigabitu",
+    "many|instrumental": "gigabitu",
+    "many|locative": "gigabitu",
+    "other|": "gigabitov",
+    "other|accusative": "gigabitov",
+    "other|dative": "gigabitom",
+    "other|genitive": "gigabitov",
+    "other|instrumental": "gigabitmi",
+    "other|locative": "gigabitoch"
+   }
+  },
+  "digital-gigabyte": {
+   "gender": "inanimate",
+   "short": [
+    "GB"
+   ],
+   "forms": {
+    "one|": "gigabajt",
+    "one|accusative": "gigabajt",
+    "one|dative": "gigabajtu",
+    "one|genitive": "gigabajtu",
+    "one|instrumental": "gigabajtom",
+    "one|locative": "gigabajte",
+    "few|": "gigabajty",
+    "few|accusative": "gigabajty",
+    "few|dative": "gigabajtom",
+    "few|genitive": "gigabajtov",
+    "few|instrumental": "gigabajtmi",
+    "few|locative": "gigabajtoch",
+    "many|": "gigabajtu",
+    "many|accusative": "gigabajtu",
+    "many|dative": "gigabajtu",
+    "many|genitive": "gigabajtu",
+    "many|instrumental": "gigabajtu",
+    "many|locative": "gigabajtu",
+    "other|": "gigabajtov",
+    "other|accusative": "gigabajtov",
+    "other|dative": "gigabajtom",
+    "other|genitive": "gigabajtov",
+    "other|instrumental": "gigabajtmi",
+    "other|locative": "gigabajtoch"
+   }
+  },
+  "digital-kilobit": {
+   "gender": "inanimate",
+   "short": [
+    "kb"
+   ],
+   "forms": {
+    "one|": "kilobit",
+    "one|accusative": "kilobit",
+    "one|dative": "kilobitu",
+    "one|genitive": "kilobitu",
+    "one|instrumental": "kilobitom",
+    "one|locative": "kilobite",
+    "few|": "kilobity",
+    "few|accusative": "kilobity",
+    "few|dative": "kilobitom",
+    "few|genitive": "kilobitov",
+    "few|instrumental": "kilobitmi",
+    "few|locative": "kilobitoch",
+    "many|": "kilobitu",
+    "many|accusative": "kilobitu",
+    "many|dative": "kilobitu",
+    "many|genitive": "kilobitu",
+    "many|instrumental": "kilobitu",
+    "many|locative": "kilobitu",
+    "other|": "kilobitov",
+    "other|accusative": "kilobitov",
+    "other|dative": "kilobitom",
+    "other|genitive": "kilobitov",
+    "other|instrumental": "kilobitmi",
+    "other|locative": "kilobitoch"
+   }
+  },
+  "digital-kilobyte": {
+   "gender": "inanimate",
+   "short": [
+    "kB"
+   ],
+   "forms": {
+    "one|": "kilobajt",
+    "one|accusative": "kilobajt",
+    "one|dative": "kilobajtu",
+    "one|genitive": "kilobajtu",
+    "one|instrumental": "kilobajtom",
+    "one|locative": "kilobajte",
+    "few|": "kilobajty",
+    "few|accusative": "kilobajty",
+    "few|dative": "kilobajtom",
+    "few|genitive": "kilobajtov",
+    "few|instrumental": "kilobajtmi",
+    "few|locative": "kilobajtoch",
+    "many|": "kilobajtu",
+    "many|accusative": "kilobajtu",
+    "many|dative": "kilobajtu",
+    "many|genitive": "kilobajtu",
+    "many|instrumental": "kilobajtu",
+    "many|locative": "kilobajtu",
+    "other|": "kilobajtov",
+    "other|accusative": "kilobajtov",
+    "other|dative": "kilobajtom",
+    "other|genitive": "kilobajtov",
+    "other|instrumental": "kilobajtmi",
+    "other|locative": "kilobajtoch"
+   }
+  },
+  "digital-megabit": {
+   "gender": "inanimate",
+   "short": [
+    "Mb"
+   ],
+   "forms": {
+    "one|": "megabit",
+    "one|accusative": "megabit",
+    "one|dative": "megabitu",
+    "one|genitive": "megabitu",
+    "one|instrumental": "megabitom",
+    "one|locative": "megabite",
+    "few|": "megabity",
+    "few|accusative": "megabity",
+    "few|dative": "megabitom",
+    "few|genitive": "megabitov",
+    "few|instrumental": "megabitmi",
+    "few|locative": "megabitoch",
+    "many|": "megabitu",
+    "many|accusative": "megabitu",
+    "many|dative": "megabitu",
+    "many|genitive": "megabitu",
+    "many|instrumental": "megabitu",
+    "many|locative": "megabitu",
+    "other|": "megabitov",
+    "other|accusative": "megabitov",
+    "other|dative": "megabitom",
+    "other|genitive": "megabitov",
+    "other|instrumental": "megabitmi",
+    "other|locative": "megabitoch"
+   }
+  },
+  "digital-megabyte": {
+   "gender": "inanimate",
+   "short": [
+    "MB"
+   ],
+   "forms": {
+    "one|": "megabajt",
+    "one|accusative": "megabajt",
+    "one|dative": "megabajtu",
+    "one|genitive": "megabajtu",
+    "one|instrumental": "megabajtom",
+    "one|locative": "megabajte",
+    "few|": "megabajty",
+    "few|accusative": "megabajty",
+    "few|dative": "megabajtom",
+    "few|genitive": "megabajtov",
+    "few|instrumental": "megabajtmi",
+    "few|locative": "megabajtoch",
+    "many|": "megabajtu",
+    "many|accusative": "megabajtu",
+    "many|dative": "megabajtu",
+    "many|genitive": "megabajtu",
+    "many|instrumental": "megabajtu",
+    "many|locative": "megabajtu",
+    "other|": "megabajtov",
+    "other|accusative": "megabajtov",
+    "other|dative": "megabajtom",
+    "other|genitive": "megabajtov",
+    "other|instrumental": "megabajtmi",
+    "other|locative": "megabajtoch"
+   }
+  },
+  "digital-petabyte": {
+   "gender": "inanimate",
+   "short": [
+    "PB"
+   ],
+   "forms": {
+    "one|": "petabajt",
+    "one|accusative": "petabajt",
+    "one|dative": "petabajtu",
+    "one|genitive": "petabajtu",
+    "one|instrumental": "petabajtom",
+    "one|locative": "petabajte",
+    "few|": "petabajty",
+    "few|accusative": "petabajty",
+    "few|dative": "petabajtom",
+    "few|genitive": "petabajtov",
+    "few|instrumental": "petabajtmi",
+    "few|locative": "petabajtoch",
+    "many|": "petabajtu",
+    "many|accusative": "petabajtu",
+    "many|dative": "petabajtu",
+    "many|genitive": "petabajtu",
+    "many|instrumental": "petabajtu",
+    "many|locative": "petabajtu",
+    "other|": "petabajtov",
+    "other|accusative": "petabajtov",
+    "other|dative": "petabajtom",
+    "other|genitive": "petabajtov",
+    "other|instrumental": "petabajtmi",
+    "other|locative": "petabajtoch"
+   }
+  },
+  "digital-terabit": {
+   "gender": "inanimate",
+   "short": [
+    "Tb"
+   ],
+   "forms": {
+    "one|": "terabit",
+    "one|accusative": "terabit",
+    "one|dative": "terabitu",
+    "one|genitive": "terabitu",
+    "one|instrumental": "terabitom",
+    "one|locative": "terabite",
+    "few|": "terabity",
+    "few|accusative": "terabity",
+    "few|dative": "terabitom",
+    "few|genitive": "terabitov",
+    "few|instrumental": "terabitmi",
+    "few|locative": "terabitoch",
+    "many|": "terabitu",
+    "many|accusative": "terabitu",
+    "many|dative": "terabitu",
+    "many|genitive": "terabitu",
+    "many|instrumental": "terabitu",
+    "many|locative": "terabitu",
+    "other|": "terabitov",
+    "other|accusative": "terabitov",
+    "other|dative": "terabitom",
+    "other|genitive": "terabitov",
+    "other|instrumental": "terabitmi",
+    "other|locative": "terabitoch"
+   }
+  },
+  "digital-terabyte": {
+   "gender": "inanimate",
+   "short": [
+    "TB"
+   ],
+   "forms": {
+    "one|": "terabajt",
+    "one|accusative": "terabajt",
+    "one|dative": "terabajtu",
+    "one|genitive": "terabajtu",
+    "one|instrumental": "terabajtom",
+    "one|locative": "terabajte",
+    "few|": "terabajty",
+    "few|accusative": "terabajty",
+    "few|dative": "terabajtom",
+    "few|genitive": "terabajtov",
+    "few|instrumental": "terabajtmi",
+    "few|locative": "terabajtoch",
+    "many|": "terabajtu",
+    "many|accusative": "terabajtu",
+    "many|dative": "terabajtu",
+    "many|genitive": "terabajtu",
+    "many|instrumental": "terabajtu",
+    "many|locative": "terabajtu",
+    "other|": "terabajtov",
+    "other|accusative": "terabajtov",
+    "other|dative": "terabajtom",
+    "other|genitive": "terabajtov",
+    "other|instrumental": "terabajtmi",
+    "other|locative": "terabajtoch"
+   }
+  },
+  "duration-century": {
+   "gender": "neuter",
+   "short": [
+    "c",
+    "stor."
+   ],
+   "forms": {
+    "one|": "storočie",
+    "one|accusative": "storočie",
+    "one|dative": "storočiu",
+    "one|genitive": "storočia",
+    "one|instrumental": "storočím",
+    "one|locative": "storočí",
+    "few|": "storočia",
+    "few|accusative": "storočia",
+    "few|dative": "storočiam",
+    "few|genitive": "storočí",
+    "few|instrumental": "storočiami",
+    "few|locative": "storočiach",
+    "many|": "storočia",
+    "many|accusative": "storočia",
+    "many|dative": "storočia",
+    "many|genitive": "storočia",
+    "many|instrumental": "storočia",
+    "many|locative": "storočia",
+    "other|": "storočí",
+    "other|accusative": "storočí",
+    "other|dative": "storočiam",
+    "other|genitive": "storočí",
+    "other|instrumental": "storočiami",
+    "other|locative": "storočiach"
+   }
+  },
+  "duration-day": {
+   "gender": "inanimate",
+   "short": [
+    "deň",
+    "dni",
+    "dňa",
+    "dní"
+   ],
+   "forms": {
+    "one|": "deň",
+    "one|accusative": "deň",
+    "one|dative": "dňu",
+    "one|genitive": "dňa",
+    "one|instrumental": "dňom",
+    "one|locative": "dni",
+    "few|": "dni",
+    "few|accusative": "dni",
+    "few|dative": "dňom",
+    "few|genitive": "dní",
+    "few|instrumental": "dňami",
+    "few|locative": "dňoch",
+    "many|": "dňa",
+    "many|accusative": "dňa",
+    "many|dative": "dňa",
+    "many|genitive": "dňa",
+    "many|instrumental": "dňa",
+    "many|locative": "dňa",
+    "other|": "dní",
+    "other|accusative": "dní",
+    "other|dative": "dňom",
+    "other|genitive": "dní",
+    "other|instrumental": "dňami",
+    "other|locative": "dňoch"
+   }
+  },
+  "duration-decade": {
+   "gender": "neuter",
+   "short": [
+    "dec",
+    "desaťr."
+   ],
+   "forms": {
+    "one|": "desaťročie",
+    "one|accusative": "desaťročie",
+    "one|dative": "desaťročiu",
+    "one|genitive": "desaťročia",
+    "one|instrumental": "desaťročím",
+    "one|locative": "desaťročí",
+    "few|": "desaťročia",
+    "few|accusative": "desaťročia",
+    "few|dative": "desaťročiam",
+    "few|genitive": "desaťročí",
+    "few|instrumental": "desaťročiami",
+    "few|locative": "desaťročiach",
+    "many|": "desaťročia",
+    "many|accusative": "desaťročia",
+    "many|dative": "desaťročia",
+    "many|genitive": "desaťročia",
+    "many|instrumental": "desaťročia",
+    "many|locative": "desaťročia",
+    "other|": "desaťročí",
+    "other|accusative": "desaťročí",
+    "other|dative": "desaťročiam",
+    "other|genitive": "desaťročí",
+    "other|instrumental": "desaťročiami",
+    "other|locative": "desaťročiach"
+   }
+  },
+  "duration-hour": {
+   "gender": "feminine",
+   "short": [
+    "h"
+   ],
+   "forms": {
+    "one|": "hodina",
+    "one|accusative": "hodinu",
+    "one|dative": "hodine",
+    "one|genitive": "hodiny",
+    "one|instrumental": "hodinou",
+    "one|locative": "hodine",
+    "few|": "hodiny",
+    "few|accusative": "hodiny",
+    "few|dative": "hodinám",
+    "few|genitive": "hodín",
+    "few|instrumental": "hodinami",
+    "few|locative": "hodinách",
+    "many|": "hodiny",
+    "many|accusative": "hodiny",
+    "many|dative": "hodiny",
+    "many|genitive": "hodiny",
+    "many|instrumental": "hodiny",
+    "many|locative": "hodiny",
+    "other|": "hodín",
+    "other|accusative": "hodín",
+    "other|dative": "hodinám",
+    "other|genitive": "hodín",
+    "other|instrumental": "hodinami",
+    "other|locative": "hodinách"
+   }
+  },
+  "duration-microsecond": {
+   "gender": "feminine",
+   "short": [
+    "μs"
+   ],
+   "forms": {
+    "one|": "mikrosekunda",
+    "one|accusative": "mikrosekundu",
+    "one|dative": "mikrosekunde",
+    "one|genitive": "mikrosekundy",
+    "one|instrumental": "mikrosekundou",
+    "one|locative": "mikrosekunde",
+    "few|": "mikrosekundy",
+    "few|accusative": "mikrosekundy",
+    "few|dative": "mikrosekundám",
+    "few|genitive": "mikrosekúnd",
+    "few|instrumental": "mikrosekundami",
+    "few|locative": "mikrosekundách",
+    "many|": "mikrosekundy",
+    "many|accusative": "mikrosekundy",
+    "many|dative": "mikrosekundy",
+    "many|genitive": "mikrosekundy",
+    "many|instrumental": "mikrosekundy",
+    "many|locative": "mikrosekundy",
+    "other|": "mikrosekúnd",
+    "other|accusative": "mikrosekúnd",
+    "other|dative": "mikrosekundám",
+    "other|genitive": "mikrosekúnd",
+    "other|instrumental": "mikrosekundami",
+    "other|locative": "mikrosekundách"
+   }
+  },
+  "duration-millisecond": {
+   "gender": "feminine",
+   "short": [
+    "ms"
+   ],
+   "forms": {
+    "one|": "milisekunda",
+    "one|accusative": "milisekundu",
+    "one|dative": "milisekunde",
+    "one|genitive": "milisekundy",
+    "one|instrumental": "milisekundou",
+    "one|locative": "milisekunde",
+    "few|": "milisekundy",
+    "few|accusative": "milisekundy",
+    "few|dative": "milisekundám",
+    "few|genitive": "milisekúnd",
+    "few|instrumental": "milisekundami",
+    "few|locative": "milisekundách",
+    "many|": "milisekundy",
+    "many|accusative": "milisekundy",
+    "many|dative": "milisekundy",
+    "many|genitive": "milisekundy",
+    "many|instrumental": "milisekundy",
+    "many|locative": "milisekundy",
+    "other|": "milisekúnd",
+    "other|accusative": "milisekúnd",
+    "other|dative": "milisekundám",
+    "other|genitive": "milisekúnd",
+    "other|instrumental": "milisekundami",
+    "other|locative": "milisekundách"
+   }
+  },
+  "duration-minute": {
+   "gender": "feminine",
+   "short": [
+    "min"
+   ],
+   "forms": {
+    "one|": "minúta",
+    "one|accusative": "minútu",
+    "one|dative": "minúte",
+    "one|genitive": "minúty",
+    "one|instrumental": "minútou",
+    "one|locative": "minúte",
+    "few|": "minúty",
+    "few|accusative": "minúty",
+    "few|dative": "minútam",
+    "few|genitive": "minút",
+    "few|instrumental": "minútami",
+    "few|locative": "minútach",
+    "many|": "minúty",
+    "many|accusative": "minúty",
+    "many|dative": "minúty",
+    "many|genitive": "minúty",
+    "many|instrumental": "minúty",
+    "many|locative": "minúty",
+    "other|": "minút",
+    "other|accusative": "minút",
+    "other|dative": "minútam",
+    "other|genitive": "minút",
+    "other|instrumental": "minútami",
+    "other|locative": "minútach"
+   }
+  },
+  "duration-month": {
+   "gender": "inanimate",
+   "short": [
+    "m",
+    "mes."
+   ],
+   "forms": {
+    "one|": "mesiac",
+    "one|accusative": "mesiac",
+    "one|dative": "mesiacu",
+    "one|genitive": "mesiaca",
+    "one|instrumental": "mesiacom",
+    "one|locative": "mesiaci",
+    "few|": "mesiace",
+    "few|accusative": "mesiace",
+    "few|dative": "mesiacom",
+    "few|genitive": "mesiacov",
+    "few|instrumental": "mesiacmi",
+    "few|locative": "mesiacoch",
+    "many|": "mesiaca",
+    "many|accusative": "mesiaca",
+    "many|dative": "mesiaca",
+    "many|genitive": "mesiaca",
+    "many|instrumental": "mesiaca",
+    "many|locative": "mesiaca",
+    "other|": "mesiacov",
+    "other|accusative": "mesiacov",
+    "other|dative": "mesiacom",
+    "other|genitive": "mesiacov",
+    "other|instrumental": "mesiacmi",
+    "other|locative": "mesiacoch"
+   }
+  },
+  "duration-nanosecond": {
+   "gender": "feminine",
+   "short": [
+    "ns"
+   ],
+   "forms": {
+    "one|": "nanosekunda",
+    "one|accusative": "nanosekundu",
+    "one|dative": "nanosekunde",
+    "one|genitive": "nanosekundy",
+    "one|instrumental": "nanosekundou",
+    "one|locative": "nanosekunde",
+    "few|": "nanosekundy",
+    "few|accusative": "nanosekundy",
+    "few|dative": "nanosekundám",
+    "few|genitive": "nanosekúnd",
+    "few|instrumental": "nanosekundami",
+    "few|locative": "nanosekundách",
+    "many|": "nanosekundy",
+    "many|accusative": "nanosekundy",
+    "many|dative": "nanosekundy",
+    "many|genitive": "nanosekundy",
+    "many|instrumental": "nanosekundy",
+    "many|locative": "nanosekundy",
+    "other|": "nanosekúnd",
+    "other|accusative": "nanosekúnd",
+    "other|dative": "nanosekundám",
+    "other|genitive": "nanosekúnd",
+    "other|instrumental": "nanosekundami",
+    "other|locative": "nanosekundách"
+   }
+  },
+  "duration-night": {
+   "gender": "feminine",
+   "short": [
+    "noc",
+    "noci",
+    "nocí"
+   ],
+   "forms": {
+    "one|": "noc",
+    "one|accusative": "noc",
+    "few|": "noci",
+    "few|accusative": "noci",
+    "few|dative": "nociam",
+    "few|genitive": "nocí",
+    "few|instrumental": "nocami",
+    "few|locative": "nociach",
+    "many|": "noci",
+    "many|accusative": "noci",
+    "many|dative": "noci",
+    "many|genitive": "noci",
+    "many|instrumental": "noci",
+    "many|locative": "noci",
+    "other|": "nocí",
+    "other|accusative": "nocí",
+    "other|dative": "nociam",
+    "other|genitive": "nocí",
+    "other|instrumental": "nocami",
+    "other|locative": "nociach"
+   }
+  },
+  "duration-quarter": {
+   "gender": "inanimate",
+   "short": [
+    "štvrťrok",
+    "štvrťroky",
+    "štvrťroka",
+    "štvrťrokov"
+   ],
+   "forms": {
+    "one|": "štvrťrok",
+    "one|accusative": "štvrťrok",
+    "one|dative": "štvrťroku",
+    "one|genitive": "štvrťroka",
+    "one|instrumental": "štvrťrokom",
+    "one|locative": "štvrťroku",
+    "few|": "štvrťroky",
+    "few|accusative": "štvrťroky",
+    "few|dative": "štvrťrokom",
+    "few|genitive": "štvrťrokov",
+    "few|instrumental": "štvrťrokmi",
+    "few|locative": "štvrťrokoch",
+    "many|": "štvrťroka",
+    "many|accusative": "štvrťroka",
+    "many|dative": "štvrťroka",
+    "many|genitive": "štvrťroka",
+    "many|instrumental": "štvrťroka",
+    "many|locative": "štvrťroka",
+    "other|": "štvrťrokov",
+    "other|accusative": "štvrťrokov",
+    "other|dative": "štvrťrokom",
+    "other|genitive": "štvrťrokov",
+    "other|instrumental": "štvrťrokmi",
+    "other|locative": "štvrťrokoch"
+   }
+  },
+  "duration-second": {
+   "gender": "feminine",
+   "short": [
+    "s"
+   ],
+   "forms": {
+    "one|": "sekunda",
+    "one|accusative": "sekundu",
+    "one|dative": "sekunde",
+    "one|genitive": "sekundy",
+    "one|instrumental": "sekundou",
+    "one|locative": "sekunde",
+    "few|": "sekundy",
+    "few|accusative": "sekundy",
+    "few|dative": "sekundám",
+    "few|genitive": "sekúnd",
+    "few|instrumental": "sekundami",
+    "few|locative": "sekundách",
+    "many|": "sekundy",
+    "many|accusative": "sekundy",
+    "many|dative": "sekundy",
+    "many|genitive": "sekundy",
+    "many|instrumental": "sekundy",
+    "many|locative": "sekundy",
+    "other|": "sekúnd",
+    "other|accusative": "sekúnd",
+    "other|dative": "sekundám",
+    "other|genitive": "sekúnd",
+    "other|instrumental": "sekundami",
+    "other|locative": "sekundách"
+   }
+  },
+  "duration-week": {
+   "gender": "inanimate",
+   "short": [
+    "w",
+    "týž."
+   ],
+   "forms": {
+    "one|": "týždeň",
+    "one|accusative": "týždeň",
+    "one|dative": "týždňu",
+    "one|genitive": "týždňa",
+    "one|instrumental": "týždňom",
+    "one|locative": "týždni",
+    "few|": "týždne",
+    "few|accusative": "týždne",
+    "few|dative": "týždňom",
+    "few|genitive": "týždňov",
+    "few|instrumental": "týždňami",
+    "few|locative": "týždňoch",
+    "many|": "týždňa",
+    "many|accusative": "týždňa",
+    "many|dative": "týždňa",
+    "many|genitive": "týždňa",
+    "many|instrumental": "týždňa",
+    "many|locative": "týždňa",
+    "other|": "týždňov",
+    "other|accusative": "týždňov",
+    "other|dative": "týždňom",
+    "other|genitive": "týždňov",
+    "other|instrumental": "týždňami",
+    "other|locative": "týždňoch"
+   }
+  },
+  "duration-year": {
+   "gender": "inanimate",
+   "short": [
+    "y",
+    "r."
+   ],
+   "forms": {
+    "one|": "rok",
+    "one|accusative": "rok",
+    "one|dative": "roku",
+    "one|genitive": "roka",
+    "one|instrumental": "rokom",
+    "one|locative": "roku",
+    "few|": "roky",
+    "few|accusative": "roky",
+    "few|dative": "rokom",
+    "few|genitive": "rokov",
+    "few|instrumental": "rokmi",
+    "few|locative": "rokoch",
+    "many|": "roka",
+    "many|accusative": "roka",
+    "many|dative": "roka",
+    "many|genitive": "roka",
+    "many|instrumental": "roka",
+    "many|locative": "roka",
+    "other|": "rokov",
+    "other|accusative": "rokov",
+    "other|dative": "rokom",
+    "other|genitive": "rokov",
+    "other|instrumental": "rokmi",
+    "other|locative": "rokoch"
+   }
+  },
+  "electric-ampere": {
+   "gender": "inanimate",
+   "short": [
+    "A"
+   ],
+   "forms": {
+    "one|": "ampér",
+    "one|accusative": "ampér",
+    "one|dative": "ampéru",
+    "one|genitive": "ampéra",
+    "one|instrumental": "ampérom",
+    "one|locative": "ampéri",
+    "few|": "ampéry",
+    "few|accusative": "ampéry",
+    "few|dative": "ampérom",
+    "few|genitive": "ampérov",
+    "few|instrumental": "ampérmi",
+    "few|locative": "ampéroch",
+    "many|": "ampéra",
+    "many|accusative": "ampéra",
+    "many|dative": "ampéra",
+    "many|genitive": "ampéra",
+    "many|instrumental": "ampéra",
+    "many|locative": "ampéra",
+    "other|": "ampérov",
+    "other|accusative": "ampérov",
+    "other|dative": "ampérom",
+    "other|genitive": "ampérov",
+    "other|instrumental": "ampérmi",
+    "other|locative": "ampéroch"
+   }
+  },
+  "electric-coulomb": {
+   "gender": "",
+   "short": [
+    "C"
+   ],
+   "forms": {
+    "one|": "coulomb",
+    "few|": "coulomby",
+    "many|": "coulombu",
+    "other|": "coulombov"
+   }
+  },
+  "electric-farad": {
+   "gender": "",
+   "short": [
+    "F"
+   ],
+   "forms": {
+    "one|": "farad",
+    "few|": "farady",
+    "many|": "faradu",
+    "other|": "faradov"
+   }
+  },
+  "electric-henry": {
+   "gender": "",
+   "short": [
+    "H"
+   ],
+   "forms": {
+    "one|": "henry",
+    "few|": "henry",
+    "many|": "henry",
+    "other|": "henry"
+   }
+  },
+  "electric-milliampere": {
+   "gender": "inanimate",
+   "short": [
+    "mA"
+   ],
+   "forms": {
+    "one|": "miliampér",
+    "one|accusative": "miliampér",
+    "one|dative": "miliampéru",
+    "one|genitive": "miliampéra",
+    "one|instrumental": "miliampérom",
+    "one|locative": "miliampéri",
+    "few|": "miliampéry",
+    "few|accusative": "miliampéry",
+    "few|dative": "miliampérom",
+    "few|genitive": "miliampérov",
+    "few|instrumental": "miliampérmi",
+    "few|locative": "miliampéroch",
+    "many|": "miliampéra",
+    "many|accusative": "miliampéra",
+    "many|dative": "miliampéra",
+    "many|genitive": "miliampéra",
+    "many|instrumental": "miliampéra",
+    "many|locative": "miliampéra",
+    "other|": "miliampérov",
+    "other|accusative": "miliampérov",
+    "other|dative": "miliampérom",
+    "other|genitive": "miliampérov",
+    "other|instrumental": "miliampérmi",
+    "other|locative": "miliampéroch"
+   }
+  },
+  "electric-ohm": {
+   "gender": "inanimate",
+   "short": [
+    "Ω"
+   ],
+   "forms": {
+    "one|": "ohm",
+    "one|accusative": "ohm",
+    "one|dative": "ohmu",
+    "one|genitive": "ohmu",
+    "one|instrumental": "ohmom",
+    "one|locative": "ohme",
+    "few|": "ohmy",
+    "few|accusative": "ohmy",
+    "few|dative": "ohmom",
+    "few|genitive": "ohmov",
+    "few|instrumental": "ohmami",
+    "few|locative": "ohmoch",
+    "many|": "ohmu",
+    "many|accusative": "ohmu",
+    "many|dative": "ohmu",
+    "many|genitive": "ohmu",
+    "many|instrumental": "ohmu",
+    "many|locative": "ohmu",
+    "other|": "ohmov",
+    "other|accusative": "ohmov",
+    "other|dative": "ohmom",
+    "other|genitive": "ohmov",
+    "other|instrumental": "ohmami",
+    "other|locative": "ohmoch"
+   }
+  },
+  "electric-siemens": {
+   "gender": "",
+   "short": [
+    "S"
+   ],
+   "forms": {
+    "one|": "siemens",
+    "few|": "siemensy",
+    "many|": "siemensu",
+    "other|": "siemensov"
+   }
+  },
+  "electric-volt": {
+   "gender": "inanimate",
+   "short": [
+    "V"
+   ],
+   "forms": {
+    "one|": "volt",
+    "one|accusative": "volt",
+    "one|dative": "voltu",
+    "one|genitive": "voltu",
+    "one|instrumental": "voltom",
+    "one|locative": "volte",
+    "few|": "volty",
+    "few|accusative": "volty",
+    "few|dative": "voltom",
+    "few|genitive": "voltov",
+    "few|instrumental": "voltmi",
+    "few|locative": "voltoch",
+    "many|": "voltu",
+    "many|accusative": "voltu",
+    "many|dative": "voltu",
+    "many|genitive": "voltu",
+    "many|instrumental": "voltom",
+    "many|locative": "voltu",
+    "other|": "voltov",
+    "other|accusative": "voltov",
+    "other|dative": "voltom",
+    "other|genitive": "voltov",
+    "other|instrumental": "voltmi",
+    "other|locative": "voltoch"
+   }
+  },
+  "energy-british-thermal-unit": {
+   "gender": "",
+   "short": [
+    "Btu",
+    "BTU"
+   ],
+   "forms": {
+    "one|": "britská tepelná jednotka",
+    "few|": "britské tepelné jednotky",
+    "many|": "britskej tepelnej jednotky",
+    "other|": "britských tepelných jednotiek"
+   }
+  },
+  "energy-calorie": {
+   "gender": "feminine",
+   "short": [
+    "cal"
+   ],
+   "forms": {
+    "one|": "kalória",
+    "one|accusative": "kalóriu",
+    "one|dative": "kalórii",
+    "one|genitive": "kalórie",
+    "one|instrumental": "kalóriou",
+    "one|locative": "kalórii",
+    "few|": "kalórie",
+    "few|accusative": "kalórie",
+    "few|dative": "kalóriám",
+    "few|genitive": "kalórií",
+    "few|instrumental": "kalóriami",
+    "few|locative": "kalóriách",
+    "many|": "kalórie",
+    "many|accusative": "kalórie",
+    "many|dative": "kalórie",
+    "many|genitive": "kalórie",
+    "many|instrumental": "kalórie",
+    "many|locative": "kalórie",
+    "other|": "kalórií",
+    "other|accusative": "kalórií",
+    "other|dative": "kalóriám",
+    "other|genitive": "kalórií",
+    "other|instrumental": "kalóriami",
+    "other|locative": "kalóriách"
+   }
+  },
+  "energy-calorie-it": {
+   "gender": "",
+   "short": [
+    "cal-IT"
+   ],
+   "forms": {
+    "one|": "kalória [IT]",
+    "few|": "kalórie [IT]",
+    "many|": "kalórie [IT]",
+    "other|": "kalórií [IT]"
+   }
+  },
+  "energy-electronvolt": {
+   "gender": "",
+   "short": [
+    "eV"
+   ],
+   "forms": {
+    "one|": "elektrónvolt",
+    "few|": "elektrónvolty",
+    "many|": "elektrónvoltu",
+    "other|": "elektrónvoltov"
+   }
+  },
+  "energy-foodcalorie": {
+   "gender": "",
+   "short": [
+    "cal"
+   ],
+   "forms": {
+    "one|": "kalória",
+    "few|": "kalórie",
+    "many|": "kalórie",
+    "other|": "kalórií"
+   }
+  },
+  "energy-joule": {
+   "gender": "inanimate",
+   "short": [
+    "J"
+   ],
+   "forms": {
+    "one|accusative": "joule",
+    "one|dative": "joulu",
+    "one|genitive": "joulu",
+    "one|instrumental": "joulom",
+    "one|locative": "joule",
+    "few|": "jouly",
+    "few|accusative": "jouly",
+    "few|dative": "joulom",
+    "few|genitive": "joulov",
+    "few|instrumental": "joulami",
+    "few|locative": "jouloch",
+    "many|": "joulu",
+    "many|accusative": "joulu",
+    "many|dative": "joulu",
+    "many|genitive": "joulu",
+    "many|instrumental": "joulu",
+    "many|locative": "joulu",
+    "other|": "joulov",
+    "other|accusative": "joulov",
+    "other|dative": "joulom",
+    "other|genitive": "joulov",
+    "other|instrumental": "joulami",
+    "other|locative": "jouloch"
+   }
+  },
+  "energy-kilocalorie": {
+   "gender": "feminine",
+   "short": [
+    "kcal"
+   ],
+   "forms": {
+    "one|": "kilokalória",
+    "one|accusative": "kilokalóriu",
+    "one|dative": "kilokalórii",
+    "one|genitive": "kilokalórie",
+    "one|instrumental": "kilokalóriou",
+    "one|locative": "kilokalórii",
+    "few|": "kilokalórie",
+    "few|accusative": "kilokalórie",
+    "few|dative": "kilokalóriám",
+    "few|genitive": "kilokalórií",
+    "few|instrumental": "kilokalóriami",
+    "few|locative": "kilokalóriách",
+    "many|": "kilokalórie",
+    "many|accusative": "kilokalórie",
+    "many|dative": "kilokalórie",
+    "many|genitive": "kilokalórie",
+    "many|instrumental": "kilokalórie",
+    "many|locative": "kilokalórie",
+    "other|": "kilokalórií",
+    "other|accusative": "kilokalórii",
+    "other|dative": "kilokalóriám",
+    "other|genitive": "kilokalórii",
+    "other|instrumental": "kilokalóriami",
+    "other|locative": "kilokalóriách"
+   }
+  },
+  "energy-kilojoule": {
+   "gender": "inanimate",
+   "short": [
+    "kJ"
+   ],
+   "forms": {
+    "one|": "kilojoule",
+    "one|accusative": "kilojoule",
+    "one|dative": "kilojoulu",
+    "one|genitive": "kilojoulu",
+    "one|instrumental": "kilojoulom",
+    "one|locative": "kilojoule",
+    "few|": "kilojouly",
+    "few|accusative": "kilojouly",
+    "few|dative": "kilojoulom",
+    "few|genitive": "kilojoulov",
+    "few|instrumental": "kilojoulami",
+    "few|locative": "kilojouloch",
+    "many|": "kilojoulu",
+    "many|accusative": "kilojoulu",
+    "many|dative": "kilojoulu",
+    "many|genitive": "kilojoulu",
+    "many|instrumental": "kilojoulu",
+    "many|locative": "kilojoulu",
+    "other|": "kilojoulov",
+    "other|accusative": "kilojoulov",
+    "other|dative": "kilojoulom",
+    "other|genitive": "kilojoulov",
+    "other|instrumental": "kilojoulami",
+    "other|locative": "kilojouloch"
+   }
+  },
+  "energy-kilowatt-hour": {
+   "gender": "feminine",
+   "short": [
+    "kWh"
+   ],
+   "forms": {
+    "one|": "kilowatthodina",
+    "one|accusative": "kilowatthodinu",
+    "one|dative": "kilowatthodine",
+    "one|genitive": "kilowatthodiny",
+    "one|instrumental": "kilowatthodinou",
+    "one|locative": "kilowatthodine",
+    "few|": "kilowatthodiny",
+    "few|accusative": "kilowatthodiny",
+    "few|dative": "kilowatthodinám",
+    "few|genitive": "kilowatthodín",
+    "few|instrumental": "kilowatthodinami",
+    "few|locative": "kilowatthodinách",
+    "many|": "kilowatthodiny",
+    "many|accusative": "kilowatthodiny",
+    "many|dative": "kilowatthodiny",
+    "many|genitive": "kilowatthodiny",
+    "many|instrumental": "kilowatthodiny",
+    "many|locative": "kilowatthodiny",
+    "other|": "kilowatthodín",
+    "other|accusative": "kilowatthodín",
+    "other|dative": "kilowatthodinám",
+    "other|genitive": "kilowatthodín",
+    "other|instrumental": "kilowatthodinami",
+    "other|locative": "kilowatthodinách"
+   }
+  },
+  "energy-therm-us": {
+   "gender": "",
+   "short": [
+    "US therm",
+    "thm"
+   ],
+   "forms": {
+    "one|": "americký term",
+    "few|": "americké termy",
+    "many|": "amerického termu",
+    "other|": "amerických termov"
+   }
+  },
+  "force-kilogram-force": {
+   "gender": "",
+   "short": [
+    "kgf",
+    "kp"
+   ],
+   "forms": {
+    "one|": "kilopond",
+    "few|": "kilopondy",
+    "many|": "kilopondu",
+    "other|": "kilopondov"
+   }
+  },
+  "force-kilowatt-hour-per-100-kilometer": {
+   "gender": "feminine",
+   "short": [
+    "kWh/100km",
+    "kWh/100 km"
+   ],
+   "forms": {
+    "one|": "kilowatthodina na 100 kilometrov",
+    "one|accusative": "kilowatthodinu na 100 kilometrov",
+    "one|dative": "kilowatthodine na 100 kilometrov",
+    "one|genitive": "kilowatthodiny na 100 kilometrov",
+    "one|instrumental": "kilowatthodinou na 100 kilometrov",
+    "one|locative": "kilowatthodine na 100 kilometrov",
+    "few|": "kilowatthodiny na 100 kilometrov",
+    "few|accusative": "kilowatthodiny na 100 kilometrov",
+    "few|dative": "kilowatthodinám na 100 kilometrov",
+    "few|genitive": "kilowatthodín na 100 kilometrov",
+    "few|instrumental": "kilowatthodinami na 100 kilometrov",
+    "few|locative": "kilowatthodinách na 100 kilometrov",
+    "many|": "kilowatthodiny na 100 kilometrov",
+    "many|accusative": "kilowatthodiny na 100 kilometrov",
+    "many|dative": "kilowatthodiny na 100 kilometrov",
+    "many|genitive": "kilowatthodiny na 100 kilometrov",
+    "many|instrumental": "kilowatthodiny na 100 kilometrov",
+    "many|locative": "kilowatthodiny na 100 kilometrov",
+    "other|": "kilowatthodín na 100 kilometrov",
+    "other|accusative": "kilowatthodín na 100 kilometrov",
+    "other|dative": "kilowatthodinám na 100 kilometrov",
+    "other|genitive": "kilowatthodín na 100 kilometrov",
+    "other|instrumental": "kilowatthodinami na 100 kilometrov",
+    "other|locative": "kilowatthodinách na 100 kilometrov"
+   }
+  },
+  "force-newton": {
+   "gender": "inanimate",
+   "short": [
+    "N"
+   ],
+   "forms": {
+    "one|": "newton",
+    "one|accusative": "newton",
+    "one|dative": "newtonu",
+    "one|genitive": "newtona",
+    "one|instrumental": "newtonom",
+    "one|locative": "newtone",
+    "few|": "newtony",
+    "few|accusative": "newtony",
+    "few|dative": "newtonom",
+    "few|genitive": "newtonov",
+    "few|instrumental": "newtonmi",
+    "few|locative": "newtonoch",
+    "many|": "newtona",
+    "many|accusative": "newtona",
+    "many|dative": "newtona",
+    "many|genitive": "newtona",
+    "many|instrumental": "newtona",
+    "many|locative": "newtona",
+    "other|": "newtonov",
+    "other|accusative": "newtonov",
+    "other|dative": "newtonom",
+    "other|genitive": "newtonov",
+    "other|instrumental": "newtonmi",
+    "other|locative": "newtonoch"
+   }
+  },
+  "force-pound-force": {
+   "gender": "",
+   "short": [
+    "lbf"
+   ],
+   "forms": {
+    "one|": "libra sily",
+    "few|": "libry sily",
+    "many|": "libry sily",
+    "other|": "libier sily"
+   }
+  },
+  "frequency-gigahertz": {
+   "gender": "inanimate",
+   "short": [
+    "GHz"
+   ],
+   "forms": {
+    "one|": "gigahertz",
+    "one|accusative": "gigahertz",
+    "one|dative": "gigahertzu",
+    "one|genitive": "gigahertza",
+    "one|instrumental": "gigahertzom",
+    "one|locative": "gigahertzi",
+    "few|": "gigahertze",
+    "few|accusative": "gigahertze",
+    "few|dative": "gigahertzom",
+    "few|genitive": "gigahertzov",
+    "few|instrumental": "gigahertzmi",
+    "few|locative": "gigahertzoch",
+    "many|": "gigahertza",
+    "many|accusative": "gigahertza",
+    "many|dative": "gigahertza",
+    "many|genitive": "gigahertza",
+    "many|instrumental": "gigahertza",
+    "many|locative": "gigahertza",
+    "other|": "gigahertzov",
+    "other|accusative": "gigahertzov",
+    "other|dative": "gigahertzom",
+    "other|genitive": "gigahertzov",
+    "other|instrumental": "gigahertzmi",
+    "other|locative": "gigahertzoch"
+   }
+  },
+  "frequency-hertz": {
+   "gender": "inanimate",
+   "short": [
+    "Hz"
+   ],
+   "forms": {
+    "one|": "hertz",
+    "one|accusative": "hertz",
+    "one|dative": "hertzu",
+    "one|genitive": "hertza",
+    "one|instrumental": "hertzom",
+    "one|locative": "hertzi",
+    "few|": "hertze",
+    "few|accusative": "hertze",
+    "few|dative": "hertzom",
+    "few|genitive": "hertzov",
+    "few|instrumental": "hertzmi",
+    "few|locative": "hertzoch",
+    "many|": "hertza",
+    "many|accusative": "hertza",
+    "many|dative": "hertza",
+    "many|genitive": "hertza",
+    "many|instrumental": "hertza",
+    "many|locative": "hertza",
+    "other|": "hertzov",
+    "other|accusative": "hertzov",
+    "other|dative": "hertzom",
+    "other|genitive": "hertzov",
+    "other|instrumental": "hertzmi",
+    "other|locative": "hertzoch"
+   }
+  },
+  "frequency-kilohertz": {
+   "gender": "inanimate",
+   "short": [
+    "kHz"
+   ],
+   "forms": {
+    "one|": "kilohertz",
+    "one|accusative": "kilohertz",
+    "one|dative": "kilohertzu",
+    "one|genitive": "kilohertza",
+    "one|instrumental": "kilohertzom",
+    "one|locative": "kilohertzi",
+    "few|": "kilohertze",
+    "few|accusative": "kilohertze",
+    "few|dative": "kilohertzom",
+    "few|genitive": "kilohertzov",
+    "few|instrumental": "kilohertzmi",
+    "few|locative": "kilohertzoch",
+    "many|": "kilohertza",
+    "many|accusative": "kilohertza",
+    "many|dative": "kilohertza",
+    "many|genitive": "kilohertza",
+    "many|instrumental": "kilohertza",
+    "many|locative": "kilohertza",
+    "other|": "kilohertzov",
+    "other|accusative": "kilohertzov",
+    "other|dative": "kilohertzom",
+    "other|genitive": "kilohertzov",
+    "other|instrumental": "kilohertzmi",
+    "other|locative": "kilohertzoch"
+   }
+  },
+  "frequency-megahertz": {
+   "gender": "inanimate",
+   "short": [
+    "MHz"
+   ],
+   "forms": {
+    "one|": "megahertz",
+    "one|accusative": "megahertz",
+    "one|dative": "megahertzu",
+    "one|genitive": "megahertza",
+    "one|instrumental": "megahertzom",
+    "one|locative": "megahertzi",
+    "few|": "megahertze",
+    "few|accusative": "megahertze",
+    "few|dative": "megahertzom",
+    "few|genitive": "megahertzov",
+    "few|instrumental": "megahertzmi",
+    "few|locative": "megahertzoch",
+    "many|": "megahertza",
+    "many|accusative": "megahertza",
+    "many|dative": "megahertza",
+    "many|genitive": "megahertza",
+    "many|instrumental": "megahertza",
+    "many|locative": "megahertza",
+    "other|": "megahertzov",
+    "other|accusative": "megahertzov",
+    "other|dative": "megahertzom",
+    "other|genitive": "megahertzov",
+    "other|instrumental": "megahertzmi",
+    "other|locative": "megahertzoch"
+   }
+  },
+  "graphics-dot": {
+   "gender": "",
+   "short": [
+    "bod"
+   ],
+   "forms": {
+    "one|": "bod",
+    "few|": "body",
+    "many|": "bodu",
+    "other|": "bodov"
+   }
+  },
+  "graphics-dot-per-centimeter": {
+   "gender": "",
+   "short": [
+    "dpcm"
+   ],
+   "forms": {
+    "one|": "bod na centimeter",
+    "few|": "body na centimeter",
+    "many|": "bodu na centimeter",
+    "other|": "bodov na centimeter"
+   }
+  },
+  "graphics-dot-per-inch": {
+   "gender": "",
+   "short": [
+    "dpi"
+   ],
+   "forms": {
+    "one|": "bod na palec",
+    "few|": "body na palec",
+    "many|": "bodu na palec",
+    "other|": "bodov na palec"
+   }
+  },
+  "graphics-megapixel": {
+   "gender": "inanimate",
+   "short": [
+    "MP",
+    "Mpx"
+   ],
+   "forms": {
+    "one|": "megapixel",
+    "one|accusative": "megapixel",
+    "one|dative": "megapixelu",
+    "one|genitive": "megapixela",
+    "one|instrumental": "megapixelom",
+    "one|locative": "megapixeli",
+    "few|": "megapixely",
+    "few|accusative": "megapixely",
+    "few|dative": "megapixelom",
+    "few|genitive": "megapixelov",
+    "few|instrumental": "megapixelmi",
+    "few|locative": "megapixeloch",
+    "many|": "megapixela",
+    "many|accusative": "megapixela",
+    "many|dative": "megapixela",
+    "many|genitive": "megapixela",
+    "many|instrumental": "megapixela",
+    "many|locative": "megapixela",
+    "other|": "megapixelov",
+    "other|accusative": "megapixelov",
+    "other|dative": "megapixelom",
+    "other|genitive": "megapixelov",
+    "other|instrumental": "megapixelmi",
+    "other|locative": "megapixeloch"
+   }
+  },
+  "graphics-pixel": {
+   "gender": "inanimate",
+   "short": [
+    "px"
+   ],
+   "forms": {
+    "one|": "pixel",
+    "one|accusative": "pixel",
+    "one|dative": "pixelu",
+    "one|genitive": "pixela",
+    "one|instrumental": "pixelom",
+    "one|locative": "pixeli",
+    "few|": "pixely",
+    "few|accusative": "pixely",
+    "few|dative": "pixelom",
+    "few|genitive": "pixelov",
+    "few|instrumental": "pixelmi",
+    "few|locative": "pixeloch",
+    "many|": "pixela",
+    "many|accusative": "pixela",
+    "many|dative": "pixela",
+    "many|genitive": "pixela",
+    "many|instrumental": "pixela",
+    "many|locative": "pixela",
+    "other|": "pixelov",
+    "other|accusative": "pixelov",
+    "other|dative": "pixelom",
+    "other|genitive": "pixelov",
+    "other|instrumental": "pixelmi",
+    "other|locative": "pixeloch"
+   }
+  },
+  "graphics-pixel-per-centimeter": {
+   "gender": "inanimate",
+   "short": [
+    "ppcm"
+   ],
+   "forms": {
+    "one|": "pixel na centimeter",
+    "one|accusative": "pixel na centimeter",
+    "one|dative": "pixelu na centimeter",
+    "one|genitive": "pixela na centimeter",
+    "one|instrumental": "pixelom na centimeter",
+    "one|locative": "pixeli na centimeter",
+    "few|": "pixely na centimeter",
+    "few|accusative": "pixely na centimeter",
+    "few|dative": "pixelom na centimeter",
+    "few|genitive": "pixelov na centimeter",
+    "few|instrumental": "pixelmi na centimeter",
+    "few|locative": "pixeloch na centimeter",
+    "many|": "pixela na centimeter",
+    "many|accusative": "pixela na centimeter",
+    "many|dative": "pixela na centimeter",
+    "many|genitive": "pixela na centimeter",
+    "many|instrumental": "pixela na centimeter",
+    "many|locative": "pixela na centimeter",
+    "other|": "pixelov na centimeter",
+    "other|accusative": "pixelov na centimeter",
+    "other|dative": "pixelom na centimeter",
+    "other|genitive": "pixelov na centimeter",
+    "other|instrumental": "pixelmi na centimeter",
+    "other|locative": "pixeloch na centimeter"
+   }
+  },
+  "graphics-pixel-per-inch": {
+   "gender": "",
+   "short": [
+    "ppi"
+   ],
+   "forms": {
+    "one|": "pixel na palec",
+    "few|": "pixely na palec",
+    "many|": "pixela na palec",
+    "other|": "pixelov na palec"
+   }
+  },
+  "length-astronomical-unit": {
+   "gender": "",
+   "short": [
+    "au"
+   ],
+   "forms": {
+    "one|": "astronomická jednotka",
+    "few|": "astronomické jednotky",
+    "many|": "astronomickej jednotky",
+    "other|": "astronomických jednotiek"
+   }
+  },
+  "length-centimeter": {
+   "gender": "inanimate",
+   "short": [
+    "cm"
+   ],
+   "forms": {
+    "one|": "centimeter",
+    "one|accusative": "centimeter",
+    "one|dative": "centimetru",
+    "one|genitive": "centimetra",
+    "one|instrumental": "centimetrom",
+    "one|locative": "centimetri",
+    "few|": "centimetre",
+    "few|accusative": "centimetre",
+    "few|dative": "centimetrom",
+    "few|genitive": "centimetrov",
+    "few|instrumental": "centimetrami",
+    "few|locative": "centimetroch",
+    "many|": "centimetra",
+    "many|accusative": "centimetra",
+    "many|dative": "centimetra",
+    "many|genitive": "centimetra",
+    "many|instrumental": "centimetra",
+    "many|locative": "centimetra",
+    "other|": "centimetrov",
+    "other|accusative": "centimetrov",
+    "other|dative": "centimetrom",
+    "other|genitive": "centimetrov",
+    "other|instrumental": "centimetrami",
+    "other|locative": "centimetroch"
+   }
+  },
+  "length-decimeter": {
+   "gender": "inanimate",
+   "short": [
+    "dm"
+   ],
+   "forms": {
+    "one|": "decimeter",
+    "one|accusative": "decimeter",
+    "one|dative": "decimetru",
+    "one|genitive": "decimetra",
+    "one|instrumental": "decimetrom",
+    "one|locative": "decimetri",
+    "few|": "decimetre",
+    "few|accusative": "decimetre",
+    "few|dative": "decimetrom",
+    "few|genitive": "decimetrov",
+    "few|instrumental": "decimetrami",
+    "few|locative": "decimetroch",
+    "many|": "decimetra",
+    "many|accusative": "decimetra",
+    "many|dative": "decimetra",
+    "many|genitive": "decimetra",
+    "many|instrumental": "decimetra",
+    "many|locative": "decimetra",
+    "other|": "decimetrov",
+    "other|accusative": "decimetrov",
+    "other|dative": "decimetrom",
+    "other|genitive": "decimetrov",
+    "other|instrumental": "decimetrami",
+    "other|locative": "decimetroch"
+   }
+  },
+  "length-earth-radius": {
+   "gender": "",
+   "short": [
+    "R⊕"
+   ],
+   "forms": {
+    "one|": "polomer Zeme",
+    "few|": "polomery Zeme",
+    "many|": "polomeru Zeme",
+    "other|": "polomerov Zeme"
+   }
+  },
+  "length-fathom": {
+   "gender": "",
+   "short": [
+    "fth"
+   ],
+   "forms": {
+    "one|": "siaha",
+    "few|": "siahy",
+    "many|": "siahy",
+    "other|": "siah"
+   }
+  },
+  "length-foot": {
+   "gender": "",
+   "short": [
+    "ft"
+   ],
+   "forms": {
+    "one|": "stopa",
+    "few|": "stopy",
+    "many|": "stopy",
+    "other|": "stôp"
+   }
+  },
+  "length-furlong": {
+   "gender": "",
+   "short": [
+    "fur"
+   ],
+   "forms": {
+    "one|": "furlong",
+    "few|": "furlongy",
+    "many|": "furlongu",
+    "other|": "furlongov"
+   }
+  },
+  "length-inch": {
+   "gender": "",
+   "short": [
+    "in"
+   ],
+   "forms": {
+    "one|": "palec",
+    "few|": "palce",
+    "many|": "palca",
+    "other|": "palcov"
+   }
+  },
+  "length-kilometer": {
+   "gender": "inanimate",
+   "short": [
+    "km"
+   ],
+   "forms": {
+    "one|": "kilometer",
+    "one|accusative": "kilometer",
+    "one|dative": "kilometru",
+    "one|genitive": "kilometra",
+    "one|instrumental": "kilometrom",
+    "one|locative": "kilometri",
+    "few|": "kilometre",
+    "few|accusative": "kilometre",
+    "few|dative": "kilometrom",
+    "few|genitive": "kilometrov",
+    "few|instrumental": "kilometrami",
+    "few|locative": "kilometroch",
+    "many|": "kilometra",
+    "many|accusative": "kilometra",
+    "many|dative": "kilometra",
+    "many|genitive": "kilometra",
+    "many|instrumental": "kilometra",
+    "many|locative": "kilometra",
+    "other|": "kilometrov",
+    "other|accusative": "kilometrov",
+    "other|dative": "kilometrom",
+    "other|genitive": "kilometrov",
+    "other|instrumental": "kilometrami",
+    "other|locative": "kilometroch"
+   }
+  },
+  "length-light-year": {
+   "gender": "",
+   "short": [
+    "ly"
+   ],
+   "forms": {
+    "one|": "svetelný rok",
+    "few|": "svetelné roky",
+    "many|": "svetelného roku",
+    "other|": "svetelných rokov"
+   }
+  },
+  "length-meter": {
+   "gender": "inanimate",
+   "short": [
+    "m"
+   ],
+   "forms": {
+    "one|": "meter",
+    "one|accusative": "meter",
+    "one|dative": "metru",
+    "one|genitive": "metra",
+    "one|instrumental": "metrom",
+    "one|locative": "metri",
+    "few|": "metre",
+    "few|accusative": "metre",
+    "few|dative": "metrom",
+    "few|genitive": "metrov",
+    "few|instrumental": "metrami",
+    "few|locative": "metroch",
+    "many|": "metra",
+    "many|accusative": "metra",
+    "many|dative": "metra",
+    "many|genitive": "metra",
+    "many|instrumental": "metra",
+    "many|locative": "metra",
+    "other|": "metrov",
+    "other|accusative": "metrov",
+    "other|dative": "metrom",
+    "other|genitive": "metrov",
+    "other|instrumental": "metrami",
+    "other|locative": "metroch"
+   }
+  },
+  "length-micrometer": {
+   "gender": "inanimate",
+   "short": [
+    "μm"
+   ],
+   "forms": {
+    "one|": "mikrometer",
+    "one|accusative": "mikrometer",
+    "one|dative": "mikrometru",
+    "one|genitive": "mikrometra",
+    "one|instrumental": "mikrometrom",
+    "one|locative": "mikrometri",
+    "few|": "mikrometre",
+    "few|accusative": "mikrometre",
+    "few|dative": "mikrometrom",
+    "few|genitive": "mikrometrov",
+    "few|instrumental": "mikrometrami",
+    "few|locative": "mikrometroch",
+    "many|": "mikrometra",
+    "many|accusative": "mikrometra",
+    "many|dative": "mikrometra",
+    "many|genitive": "mikrometra",
+    "many|instrumental": "mikrometra",
+    "many|locative": "mikrometra",
+    "other|": "mikrometrov",
+    "other|accusative": "mikrometrov",
+    "other|dative": "mikrometrom",
+    "other|genitive": "mikrometrov",
+    "other|instrumental": "mikrometrami",
+    "other|locative": "mikrometroch"
+   }
+  },
+  "length-mile": {
+   "gender": "",
+   "short": [
+    "mi"
+   ],
+   "forms": {
+    "one|": "míľa",
+    "few|": "míle",
+    "many|": "míle",
+    "other|": "míľ"
+   }
+  },
+  "length-mile-scandinavian": {
+   "gender": "feminine",
+   "short": [
+    "smi",
+    "ŠM"
+   ],
+   "forms": {
+    "one|": "škandinávska míľa",
+    "one|accusative": "škandinávsku míľu",
+    "one|dative": "škandinávskej míli",
+    "one|genitive": "škandinávskej míle",
+    "one|instrumental": "škandinávskou míľou",
+    "one|locative": "škandinávskej míli",
+    "few|": "škandinávske míle",
+    "few|accusative": "škandinávske míle",
+    "few|dative": "škandinávskym míľam",
+    "few|genitive": "škandinávskych míľ",
+    "few|instrumental": "škandinávskymi míľami",
+    "few|locative": "škandinávskych míľach",
+    "many|": "škandinávskej míle",
+    "many|accusative": "škandinávskej míle",
+    "many|dative": "škandinávskej míle",
+    "many|genitive": "škandinávskej míle",
+    "many|instrumental": "škandinávskej míle",
+    "many|locative": "škandinávskej míle",
+    "other|": "škandinávskych míľ",
+    "other|accusative": "škandinávskych míľ",
+    "other|dative": "škandinávskym míľam",
+    "other|genitive": "škandinávskych míľ",
+    "other|instrumental": "škandinávskymi míľami",
+    "other|locative": "škandinávskych míľach"
+   }
+  },
+  "length-millimeter": {
+   "gender": "inanimate",
+   "short": [
+    "mm"
+   ],
+   "forms": {
+    "one|": "milimeter",
+    "one|accusative": "milimeter",
+    "one|dative": "milimetru",
+    "one|genitive": "milimetra",
+    "one|instrumental": "milimetrom",
+    "one|locative": "milimetri",
+    "few|": "milimetre",
+    "few|accusative": "milimetre",
+    "few|dative": "milimetrom",
+    "few|genitive": "milimetrov",
+    "few|instrumental": "milimetrami",
+    "few|locative": "milimetroch",
+    "many|": "milimetra",
+    "many|accusative": "milimetra",
+    "many|dative": "milimetra",
+    "many|genitive": "milimetra",
+    "many|instrumental": "milimetra",
+    "many|locative": "milimetra",
+    "other|": "milimetrov",
+    "other|accusative": "milimetrov",
+    "other|dative": "milimetrom",
+    "other|genitive": "milimetrov",
+    "other|instrumental": "milimetrami",
+    "other|locative": "milimetroch"
+   }
+  },
+  "length-nanometer": {
+   "gender": "inanimate",
+   "short": [
+    "nm"
+   ],
+   "forms": {
+    "one|": "nanometer",
+    "one|accusative": "nanometer",
+    "one|dative": "nanometru",
+    "one|genitive": "nanometra",
+    "one|instrumental": "nanometrom",
+    "one|locative": "nanometri",
+    "few|": "nanometre",
+    "few|accusative": "nanometre",
+    "few|dative": "nanometrom",
+    "few|genitive": "nanometrov",
+    "few|instrumental": "nanometrami",
+    "few|locative": "nanometroch",
+    "many|": "nanometra",
+    "many|accusative": "nanometra",
+    "many|dative": "nanometra",
+    "many|genitive": "nanometra",
+    "many|instrumental": "nanometra",
+    "many|locative": "nanometra",
+    "other|": "nanometrov",
+    "other|accusative": "nanometrov",
+    "other|dative": "nanometrom",
+    "other|genitive": "nanometrov",
+    "other|instrumental": "nanometrami",
+    "other|locative": "nanometroch"
+   }
+  },
+  "length-nautical-mile": {
+   "gender": "",
+   "short": [
+    "nmi",
+    "NM"
+   ],
+   "forms": {
+    "one|": "námorná míľa",
+    "few|": "námorné míle",
+    "many|": "námornej míle",
+    "other|": "námorných míľ"
+   }
+  },
+  "length-parsec": {
+   "gender": "",
+   "short": [
+    "pc"
+   ],
+   "forms": {
+    "one|": "parsek",
+    "few|": "parseky",
+    "many|": "parseku",
+    "other|": "parsekov"
+   }
+  },
+  "length-picometer": {
+   "gender": "inanimate",
+   "short": [
+    "pm"
+   ],
+   "forms": {
+    "one|": "pikometer",
+    "one|accusative": "pikometer",
+    "one|dative": "pikometru",
+    "one|genitive": "pikometra",
+    "one|instrumental": "pikometrom",
+    "one|locative": "pikometri",
+    "few|": "pikometre",
+    "few|accusative": "pikometre",
+    "few|dative": "pikometrom",
+    "few|genitive": "pikometrov",
+    "few|instrumental": "pikometrami",
+    "few|locative": "pikometroch",
+    "many|": "pikometra",
+    "many|accusative": "pikometra",
+    "many|dative": "pikometra",
+    "many|genitive": "pikometra",
+    "many|instrumental": "pikometra",
+    "many|locative": "pikometra",
+    "other|": "pikometrov",
+    "other|accusative": "pikometrov",
+    "other|dative": "pikometrom",
+    "other|genitive": "pikometrov",
+    "other|instrumental": "pikometrami",
+    "other|locative": "pikometroch"
+   }
+  },
+  "length-point": {
+   "gender": "inanimate",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "one|": "typografický bod",
+    "one|accusative": "typografický bod",
+    "one|dative": "typografickému bodu",
+    "one|genitive": "typografického bodu",
+    "one|instrumental": "typografickým bodom",
+    "one|locative": "typografickom bode",
+    "few|": "typografické body",
+    "few|accusative": "typografické body",
+    "few|dative": "typografickým bodom",
+    "few|genitive": "typografických bodov",
+    "few|instrumental": "typografickými bodmi",
+    "few|locative": "typografických bodoch",
+    "many|": "typografického bodu",
+    "many|accusative": "typografického bodu",
+    "many|dative": "typografického bodu",
+    "many|genitive": "typografického bodu",
+    "many|instrumental": "typografického bodu",
+    "many|locative": "typografického bodu",
+    "other|": "typografických bodov",
+    "other|accusative": "typografických bodov",
+    "other|dative": "typografickým bodom",
+    "other|genitive": "typografických bodov",
+    "other|instrumental": "typografickými bodmi",
+    "other|locative": "typografických bodoch"
+   }
+  },
+  "length-solar-radius": {
+   "gender": "",
+   "short": [
+    "R☉"
+   ],
+   "forms": {
+    "one|": "polomer Slnka",
+    "few|": "polomery Slnka",
+    "many|": "polomeru Slnka",
+    "other|": "polomerov Slnka"
+   }
+  },
+  "length-yard": {
+   "gender": "",
+   "short": [
+    "yd"
+   ],
+   "forms": {
+    "one|": "yard",
+    "few|": "yardy",
+    "many|": "yardu",
+    "other|": "yardov"
+   }
+  },
+  "light-candela": {
+   "gender": "feminine",
+   "short": [
+    "cd"
+   ],
+   "forms": {
+    "one|": "kandela",
+    "one|accusative": "kandelu",
+    "one|dative": "kandele",
+    "one|genitive": "kandely",
+    "one|instrumental": "kandelou",
+    "one|locative": "kandele",
+    "few|": "kandely",
+    "few|accusative": "kandely",
+    "few|dative": "kandelám",
+    "few|genitive": "kandel",
+    "few|instrumental": "kandelami",
+    "few|locative": "kandelách",
+    "many|": "kandely",
+    "many|accusative": "kandely",
+    "many|dative": "kandely",
+    "many|genitive": "kandely",
+    "many|instrumental": "kandely",
+    "many|locative": "kandely",
+    "other|": "kandel",
+    "other|accusative": "kandel",
+    "other|dative": "kandelám",
+    "other|genitive": "kandel",
+    "other|instrumental": "kandelami",
+    "other|locative": "kandelách"
+   }
+  },
+  "light-lumen": {
+   "gender": "inanimate",
+   "short": [
+    "lm"
+   ],
+   "forms": {
+    "one|": "lúmen",
+    "one|accusative": "lúmen",
+    "one|dative": "lúmenu",
+    "one|genitive": "lúmenu",
+    "one|instrumental": "lúmenom",
+    "one|locative": "lúmene",
+    "few|": "lúmeny",
+    "few|accusative": "lúmeny",
+    "few|dative": "lúmenom",
+    "few|genitive": "lúmenov",
+    "few|instrumental": "lúmenmi",
+    "few|locative": "lúmenoch",
+    "many|": "lúmenu",
+    "many|accusative": "lúmenu",
+    "many|dative": "lúmenu",
+    "many|genitive": "lúmenu",
+    "many|instrumental": "lúmenu",
+    "many|locative": "lúmenu",
+    "other|": "lúmenov",
+    "other|accusative": "lúmenov",
+    "other|dative": "lúmenom",
+    "other|genitive": "lúmenov",
+    "other|instrumental": "lúmenmi",
+    "other|locative": "lúmenoch"
+   }
+  },
+  "light-lux": {
+   "gender": "inanimate",
+   "short": [
+    "lx"
+   ],
+   "forms": {
+    "one|": "lux",
+    "one|accusative": "lux",
+    "one|dative": "luxu",
+    "one|genitive": "luxu",
+    "one|instrumental": "luxom",
+    "one|locative": "luxe",
+    "few|": "luxy",
+    "few|accusative": "luxy",
+    "few|dative": "luxom",
+    "few|genitive": "luxov",
+    "few|instrumental": "luxmi",
+    "few|locative": "luxoch",
+    "many|": "luxu",
+    "many|accusative": "luxu",
+    "many|dative": "luxu",
+    "many|genitive": "luxu",
+    "many|instrumental": "luxu",
+    "many|locative": "luxu",
+    "other|": "luxov",
+    "other|accusative": "luxov",
+    "other|dative": "luxom",
+    "other|genitive": "luxov",
+    "other|instrumental": "luxmi",
+    "other|locative": "luxoch"
+   }
+  },
+  "light-solar-luminosity": {
+   "gender": "",
+   "short": [
+    "L☉"
+   ],
+   "forms": {
+    "one|": "svietivosť Slnka",
+    "few|": "svietivosti Slnka",
+    "many|": "svietivosti Slnka",
+    "other|": "svietivostí Slnka"
+   }
+  },
+  "magnetic-weber": {
+   "gender": "",
+   "short": [
+    "Wb"
+   ],
+   "forms": {
+    "one|": "weber",
+    "few|": "webery",
+    "many|": "weberu",
+    "other|": "weberov"
+   }
+  },
+  "mass-carat": {
+   "gender": "inanimate",
+   "short": [
+    "CD",
+    "ct"
+   ],
+   "forms": {
+    "one|": "karát",
+    "one|accusative": "karát",
+    "one|dative": "karátu",
+    "one|genitive": "karátu",
+    "one|instrumental": "karátom",
+    "one|locative": "karáte",
+    "few|": "karáty",
+    "few|accusative": "karáty",
+    "few|dative": "karátom",
+    "few|genitive": "karátov",
+    "few|instrumental": "karátmi",
+    "few|locative": "karátoch",
+    "many|": "karátu",
+    "many|accusative": "karátu",
+    "many|dative": "karátu",
+    "many|genitive": "karátu",
+    "many|instrumental": "karátu",
+    "many|locative": "karátu",
+    "other|": "karátov",
+    "other|accusative": "karátov",
+    "other|dative": "karátom",
+    "other|genitive": "karátov",
+    "other|instrumental": "karátmi",
+    "other|locative": "karátoch"
+   }
+  },
+  "mass-dalton": {
+   "gender": "",
+   "short": [
+    "Da"
+   ],
+   "forms": {
+    "one|": "dalton",
+    "few|": "daltony",
+    "many|": "daltona",
+    "other|": "daltonov"
+   }
+  },
+  "mass-earth-mass": {
+   "gender": "",
+   "short": [
+    "M⊕"
+   ],
+   "forms": {
+    "one|": "hmotnosť Zeme",
+    "few|": "hmotnosti Zeme",
+    "many|": "hmotnosti Zeme",
+    "other|": "hmotností Zeme"
+   }
+  },
+  "mass-grain": {
+   "gender": "",
+   "short": [
+    "gran",
+    "grany",
+    "granu",
+    "granov"
+   ],
+   "forms": {
+    "one|": "gran",
+    "few|": "grany",
+    "many|": "granu",
+    "other|": "granov"
+   }
+  },
+  "mass-gram": {
+   "gender": "inanimate",
+   "short": [
+    "g"
+   ],
+   "forms": {
+    "one|": "gram",
+    "one|accusative": "gram",
+    "one|dative": "gramu",
+    "one|genitive": "gramu",
+    "one|instrumental": "gramom",
+    "one|locative": "grame",
+    "few|": "gramy",
+    "few|accusative": "gramy",
+    "few|dative": "gramom",
+    "few|genitive": "gramov",
+    "few|instrumental": "gramami",
+    "few|locative": "gramoch",
+    "many|": "gramu",
+    "many|accusative": "gramu",
+    "many|dative": "gramu",
+    "many|genitive": "gramu",
+    "many|instrumental": "gramu",
+    "many|locative": "gramu",
+    "other|": "gramov",
+    "other|accusative": "gramov",
+    "other|dative": "gramom",
+    "other|genitive": "gramov",
+    "other|instrumental": "gramami",
+    "other|locative": "gramoch"
+   }
+  },
+  "mass-kilogram": {
+   "gender": "inanimate",
+   "short": [
+    "kg"
+   ],
+   "forms": {
+    "one|": "kilogram",
+    "one|accusative": "kilogram",
+    "one|dative": "kilogramu",
+    "one|genitive": "kilogramu",
+    "one|instrumental": "kilogramom",
+    "one|locative": "kilograme",
+    "few|": "kilogramy",
+    "few|accusative": "kilogramy",
+    "few|dative": "kilogramom",
+    "few|genitive": "kilogramov",
+    "few|instrumental": "kilogramami",
+    "few|locative": "kilogramoch",
+    "many|": "kilogramu",
+    "many|accusative": "kilogramu",
+    "many|dative": "kilogramu",
+    "many|genitive": "kilogramu",
+    "many|instrumental": "kilogramu",
+    "many|locative": "kilogramu",
+    "other|": "kilogramov",
+    "other|accusative": "kilogramov",
+    "other|dative": "kilogramom",
+    "other|genitive": "kilogramov",
+    "other|instrumental": "kilogramami",
+    "other|locative": "kilogramoch"
+   }
+  },
+  "mass-microgram": {
+   "gender": "inanimate",
+   "short": [
+    "μg"
+   ],
+   "forms": {
+    "one|": "mikrogram",
+    "one|accusative": "mikrogram",
+    "one|dative": "mikrogramu",
+    "one|genitive": "mikrogramu",
+    "one|instrumental": "mikrogramom",
+    "one|locative": "mikrograme",
+    "few|": "mikrogramy",
+    "few|accusative": "mikrogramy",
+    "few|dative": "mikrogramom",
+    "few|genitive": "mikrogramov",
+    "few|instrumental": "mikrogramami",
+    "few|locative": "mikrogramoch",
+    "many|": "mikrogramu",
+    "many|accusative": "mikrogramu",
+    "many|dative": "mikrogramu",
+    "many|genitive": "mikrogramu",
+    "many|instrumental": "mikrogramu",
+    "many|locative": "mikrogramu",
+    "other|": "mikrogramov",
+    "other|accusative": "mikrogramov",
+    "other|dative": "mikrogramom",
+    "other|genitive": "mikrogramov",
+    "other|instrumental": "mikrogramami",
+    "other|locative": "mikrogramoch"
+   }
+  },
+  "mass-milligram": {
+   "gender": "inanimate",
+   "short": [
+    "mg"
+   ],
+   "forms": {
+    "one|": "miligram",
+    "one|accusative": "miligram",
+    "one|dative": "miligramu",
+    "one|genitive": "miligramu",
+    "one|instrumental": "miligramom",
+    "one|locative": "miligrame",
+    "few|": "miligramy",
+    "few|accusative": "miligramy",
+    "few|dative": "miligramom",
+    "few|genitive": "miligramov",
+    "few|instrumental": "miligramami",
+    "few|locative": "miligramoch",
+    "many|": "miligramu",
+    "many|accusative": "miligramu",
+    "many|dative": "miligramu",
+    "many|genitive": "miligramu",
+    "many|instrumental": "miligramu",
+    "many|locative": "miligramu",
+    "other|": "miligramov",
+    "other|accusative": "miligramov",
+    "other|dative": "miligramom",
+    "other|genitive": "miligramov",
+    "other|instrumental": "miligramami",
+    "other|locative": "miligramoch"
+   }
+  },
+  "mass-ounce": {
+   "gender": "",
+   "short": [
+    "oz"
+   ],
+   "forms": {
+    "one|": "unca",
+    "few|": "unce",
+    "many|": "unce",
+    "other|": "uncí"
+   }
+  },
+  "mass-ounce-troy": {
+   "gender": "",
+   "short": [
+    "oz t"
+   ],
+   "forms": {
+    "one|": "trojská unca",
+    "few|": "trojské unce",
+    "many|": "trojskej unce",
+    "other|": "trojských uncí"
+   }
+  },
+  "mass-pound": {
+   "gender": "",
+   "short": [
+    "lb"
+   ],
+   "forms": {
+    "one|": "libra",
+    "few|": "libry",
+    "many|": "libry",
+    "other|": "libier"
+   }
+  },
+  "mass-solar-mass": {
+   "gender": "",
+   "short": [
+    "M☉"
+   ],
+   "forms": {
+    "one|": "hmotnosť Slnka",
+    "few|": "hmotnosti Slnka",
+    "many|": "hmotnosti Slnka",
+    "other|": "hmotností Slnka"
+   }
+  },
+  "mass-stone": {
+   "gender": "",
+   "short": [
+    "st"
+   ],
+   "forms": {
+    "one|": "kameň",
+    "few|": "kamene",
+    "many|": "kameňa",
+    "other|": "kameňov"
+   }
+  },
+  "mass-ton": {
+   "gender": "",
+   "short": [
+    "tn",
+    "to"
+   ],
+   "forms": {
+    "one|": "americká tona",
+    "few|": "americké tony",
+    "many|": "americkej tony",
+    "other|": "amerických ton"
+   }
+  },
+  "mass-tonne": {
+   "gender": "feminine",
+   "short": [
+    "t"
+   ],
+   "forms": {
+    "one|": "tona",
+    "one|accusative": "tonu",
+    "one|dative": "tone",
+    "one|genitive": "tony",
+    "one|instrumental": "tonou",
+    "one|locative": "tone",
+    "few|": "tony",
+    "few|accusative": "tony",
+    "few|dative": "tonám",
+    "few|genitive": "ton",
+    "few|instrumental": "tonami",
+    "few|locative": "tonách",
+    "many|": "tony",
+    "many|accusative": "tony",
+    "many|dative": "tony",
+    "many|genitive": "tony",
+    "many|instrumental": "tony",
+    "many|locative": "tony",
+    "other|": "ton",
+    "other|accusative": "ton",
+    "other|dative": "tonám",
+    "other|genitive": "ton",
+    "other|instrumental": "tonami",
+    "other|locative": "tonách"
+   }
+  },
+  "power-gigawatt": {
+   "gender": "inanimate",
+   "short": [
+    "GW"
+   ],
+   "forms": {
+    "one|": "gigawatt",
+    "one|accusative": "gigawatt",
+    "one|dative": "gigawattu",
+    "one|genitive": "gigawattu",
+    "one|instrumental": "gigawattom",
+    "one|locative": "gigawatte",
+    "few|": "gigawatty",
+    "few|accusative": "gigawatty",
+    "few|dative": "gigawattom",
+    "few|genitive": "gigawattov",
+    "few|instrumental": "gigawattmi",
+    "few|locative": "gigawattoch",
+    "many|": "gigawattu",
+    "many|accusative": "gigawattu",
+    "many|dative": "gigawattu",
+    "many|genitive": "gigawattu",
+    "many|instrumental": "gigawattu",
+    "many|locative": "gigawattu",
+    "other|": "gigawattov",
+    "other|accusative": "gigawattov",
+    "other|dative": "gigawattom",
+    "other|genitive": "gigawattov",
+    "other|instrumental": "gigawattmi",
+    "other|locative": "gigawattoch"
+   }
+  },
+  "power-horsepower": {
+   "gender": "",
+   "short": [
+    "hp"
+   ],
+   "forms": {
+    "one|": "konská sila",
+    "few|": "konské sily",
+    "many|": "konskej sily",
+    "other|": "konských síl"
+   }
+  },
+  "power-kilowatt": {
+   "gender": "inanimate",
+   "short": [
+    "kW"
+   ],
+   "forms": {
+    "one|": "kilowatt",
+    "one|accusative": "kilowatt",
+    "one|dative": "kilowattu",
+    "one|genitive": "kilowattu",
+    "one|instrumental": "kilowattom",
+    "one|locative": "kilowatte",
+    "few|": "kilowatty",
+    "few|accusative": "kilowatty",
+    "few|dative": "kilowattom",
+    "few|genitive": "kilowattov",
+    "few|instrumental": "kilowattmi",
+    "few|locative": "kilowattoch",
+    "many|": "kilowattu",
+    "many|accusative": "kilowattu",
+    "many|dative": "kilowattu",
+    "many|genitive": "kilowattu",
+    "many|instrumental": "kilowattu",
+    "many|locative": "kilowattu",
+    "other|": "kilowattov",
+    "other|accusative": "kilowattov",
+    "other|dative": "kilowattom",
+    "other|genitive": "kilowattov",
+    "other|instrumental": "kilowattmi",
+    "other|locative": "kilowattoch"
+   }
+  },
+  "power-megawatt": {
+   "gender": "inanimate",
+   "short": [
+    "MW"
+   ],
+   "forms": {
+    "one|": "megawatt",
+    "one|accusative": "megawatt",
+    "one|dative": "megawattu",
+    "one|genitive": "megawattu",
+    "one|instrumental": "megawattom",
+    "one|locative": "megawatte",
+    "few|": "megawatty",
+    "few|accusative": "megawatty",
+    "few|dative": "megawattom",
+    "few|genitive": "megawattov",
+    "few|instrumental": "megawattmi",
+    "few|locative": "megawattoch",
+    "many|": "megawattu",
+    "many|accusative": "megawattu",
+    "many|dative": "megawattu",
+    "many|genitive": "megawattu",
+    "many|instrumental": "megawattu",
+    "many|locative": "megawattu",
+    "other|": "megawattov",
+    "other|accusative": "megawattov",
+    "other|dative": "megawattom",
+    "other|genitive": "megawattov",
+    "other|instrumental": "megawattmi",
+    "other|locative": "megawattoch"
+   }
+  },
+  "power-milliwatt": {
+   "gender": "inanimate",
+   "short": [
+    "mW"
+   ],
+   "forms": {
+    "one|": "milliwatt",
+    "one|accusative": "milliwatt",
+    "one|dative": "milliwattu",
+    "one|genitive": "milliwattu",
+    "one|instrumental": "milliwattom",
+    "one|locative": "milliwatte",
+    "few|": "milliwatty",
+    "few|accusative": "milliwatty",
+    "few|dative": "milliwattom",
+    "few|genitive": "milliwattov",
+    "few|instrumental": "milliwattmi",
+    "few|locative": "milliwattoch",
+    "many|": "milliwattu",
+    "many|accusative": "milliwattu",
+    "many|dative": "milliwattu",
+    "many|genitive": "milliwattu",
+    "many|instrumental": "milliwattu",
+    "many|locative": "milliwattu",
+    "other|": "milliwattov",
+    "other|accusative": "milliwattov",
+    "other|dative": "milliwattom",
+    "other|genitive": "milliwattov",
+    "other|instrumental": "milliwattmi",
+    "other|locative": "milliwattoch"
+   }
+  },
+  "power-watt": {
+   "gender": "inanimate",
+   "short": [
+    "W"
+   ],
+   "forms": {
+    "one|": "watt",
+    "one|accusative": "watt",
+    "one|dative": "wattu",
+    "one|genitive": "wattu",
+    "one|instrumental": "wattom",
+    "one|locative": "watte",
+    "few|": "watty",
+    "few|accusative": "watty",
+    "few|dative": "wattom",
+    "few|genitive": "wattov",
+    "few|instrumental": "wattmi",
+    "few|locative": "wattoch",
+    "many|": "wattu",
+    "many|accusative": "wattu",
+    "many|dative": "wattu",
+    "many|genitive": "wattu",
+    "many|instrumental": "wattu",
+    "many|locative": "wattu",
+    "other|": "wattov",
+    "other|accusative": "wattov",
+    "other|dative": "wattom",
+    "other|genitive": "wattov",
+    "other|instrumental": "wattmi",
+    "other|locative": "wattoch"
+   }
+  },
+  "pressure-atmosphere": {
+   "gender": "feminine",
+   "short": [
+    "atm"
+   ],
+   "forms": {
+    "one|": "atmosféra",
+    "one|accusative": "atmosféru",
+    "one|dative": "atmosfére",
+    "one|genitive": "atmosféry",
+    "one|instrumental": "atmosférou",
+    "one|locative": "atmosfére",
+    "few|": "atmosféry",
+    "few|accusative": "atmosféry",
+    "few|dative": "atmosféram",
+    "few|genitive": "atmosfér",
+    "few|instrumental": "atmosférami",
+    "few|locative": "atmosférach",
+    "many|": "atmosféry",
+    "many|accusative": "atmosféry",
+    "many|dative": "atmosféry",
+    "many|genitive": "atmosféry",
+    "many|instrumental": "atmosféry",
+    "many|locative": "atmosféry",
+    "other|": "atmosfér",
+    "other|accusative": "atmosfér",
+    "other|dative": "atmosféram",
+    "other|genitive": "atmosfér",
+    "other|instrumental": "atmosférami",
+    "other|locative": "atmosférach"
+   }
+  },
+  "pressure-bar": {
+   "gender": "inanimate",
+   "short": [
+    "bar"
+   ],
+   "forms": {
+    "one|dative": "baru",
+    "one|genitive": "baru",
+    "one|instrumental": "barom",
+    "one|locative": "bare",
+    "few|": "bary",
+    "few|accusative": "bary",
+    "few|dative": "barom",
+    "few|genitive": "barov",
+    "few|instrumental": "barmi",
+    "few|locative": "baroch",
+    "many|": "baru",
+    "many|accusative": "baru",
+    "many|dative": "baru",
+    "many|genitive": "baru",
+    "many|instrumental": "baru",
+    "many|locative": "baru",
+    "other|": "barov",
+    "other|accusative": "barov",
+    "other|dative": "barom",
+    "other|genitive": "barov",
+    "other|instrumental": "barmi",
+    "other|locative": "baroch"
+   }
+  },
+  "pressure-hectopascal": {
+   "gender": "inanimate",
+   "short": [
+    "hPa"
+   ],
+   "forms": {
+    "one|": "hektopascal",
+    "one|accusative": "hektopascal",
+    "one|dative": "hektopascalu",
+    "one|genitive": "hektopascala",
+    "one|instrumental": "hektopascalom",
+    "one|locative": "hektopascale",
+    "few|": "hektopascaly",
+    "few|accusative": "hektopascaly",
+    "few|dative": "hektopascalom",
+    "few|genitive": "hektopascalov",
+    "few|instrumental": "hektopascalmi",
+    "few|locative": "hektopascaloch",
+    "many|": "hektopascala",
+    "many|accusative": "hektopascala",
+    "many|dative": "hektopascala",
+    "many|genitive": "hektopascala",
+    "many|instrumental": "hektopascala",
+    "many|locative": "hektopascala",
+    "other|": "hektopascalov",
+    "other|accusative": "hektopascalov",
+    "other|dative": "hektopascalom",
+    "other|genitive": "hektopascalov",
+    "other|instrumental": "hektopascalmi",
+    "other|locative": "hektopascaloch"
+   }
+  },
+  "pressure-inch-ofhg": {
+   "gender": "",
+   "short": [
+    "inHg"
+   ],
+   "forms": {
+    "one|": "palec ortuťového stĺpca",
+    "few|": "palce ortuťového stĺpca",
+    "many|": "palca ortuťového stĺpca",
+    "other|": "palcov ortuťového stĺpca"
+   }
+  },
+  "pressure-kilopascal": {
+   "gender": "inanimate",
+   "short": [
+    "kPa"
+   ],
+   "forms": {
+    "one|": "kilopascal",
+    "one|accusative": "kilopascal",
+    "one|dative": "kilopascalu",
+    "one|genitive": "kilopascala",
+    "one|instrumental": "kilopascalom",
+    "one|locative": "kilopascale",
+    "few|": "kilopascaly",
+    "few|accusative": "kilopascaly",
+    "few|dative": "kilopascalom",
+    "few|genitive": "kilopascalov",
+    "few|instrumental": "kilopascalmi",
+    "few|locative": "kilopascaloch",
+    "many|": "kilopascala",
+    "many|accusative": "kilopascala",
+    "many|dative": "kilopascala",
+    "many|genitive": "kilopascala",
+    "many|instrumental": "kilopascala",
+    "many|locative": "kilopascala",
+    "other|": "kilopascalov",
+    "other|accusative": "kilopascalov",
+    "other|dative": "kilopascalom",
+    "other|genitive": "kilopascalov",
+    "other|instrumental": "kilopascalmi",
+    "other|locative": "kilopascaloch"
+   }
+  },
+  "pressure-megapascal": {
+   "gender": "inanimate",
+   "short": [
+    "MPa"
+   ],
+   "forms": {
+    "one|": "megapascal",
+    "one|accusative": "megapascal",
+    "one|dative": "megapascalu",
+    "one|genitive": "megapascala",
+    "one|instrumental": "megapascalom",
+    "one|locative": "megapascale",
+    "few|": "megapascaly",
+    "few|accusative": "megapascaly",
+    "few|dative": "megapascalom",
+    "few|genitive": "megapascalov",
+    "few|instrumental": "megapascalmi",
+    "few|locative": "megapascaloch",
+    "many|": "megapascala",
+    "many|accusative": "megapascala",
+    "many|dative": "megapascala",
+    "many|genitive": "megapascala",
+    "many|instrumental": "megapascala",
+    "many|locative": "megapascala",
+    "other|": "megapascalov",
+    "other|accusative": "megapascalov",
+    "other|dative": "megapascalom",
+    "other|genitive": "megapascalov",
+    "other|instrumental": "megapascalmi",
+    "other|locative": "megapascaloch"
+   }
+  },
+  "pressure-millibar": {
+   "gender": "inanimate",
+   "short": [
+    "mbar"
+   ],
+   "forms": {
+    "one|": "milibar",
+    "one|accusative": "milibar",
+    "one|dative": "milibaru",
+    "one|genitive": "milibaru",
+    "one|instrumental": "milibarom",
+    "one|locative": "milibare",
+    "few|": "milibary",
+    "few|accusative": "milibary",
+    "few|dative": "milibarom",
+    "few|genitive": "milibarov",
+    "few|instrumental": "milibarmi",
+    "few|locative": "milibaroch",
+    "many|": "milibaru",
+    "many|accusative": "milibaru",
+    "many|dative": "milibaru",
+    "many|genitive": "milibaru",
+    "many|instrumental": "milibaru",
+    "many|locative": "milibaru",
+    "other|": "milibarov",
+    "other|accusative": "milibarov",
+    "other|dative": "milibarom",
+    "other|genitive": "milibarov",
+    "other|instrumental": "milibarmi",
+    "other|locative": "milibaroch"
+   }
+  },
+  "pressure-millimeter-ofhg": {
+   "gender": "inanimate",
+   "short": [
+    "mm Hg"
+   ],
+   "forms": {
+    "one|": "milimeter ortuťového stĺpca",
+    "one|accusative": "milimeter ortuťového stĺpca",
+    "one|dative": "milimetru ortuťového stĺpca",
+    "one|genitive": "milimetra ortuťového stĺpca",
+    "one|instrumental": "milimetrom ortuťového stĺpca",
+    "one|locative": "milimetri ortuťového stĺpca",
+    "few|": "milimetre ortuťového stĺpca",
+    "few|accusative": "milimetre ortuťového stĺpca",
+    "few|dative": "milimetrom ortuťového stĺpca",
+    "few|genitive": "milimetrov ortuťového stĺpca",
+    "few|instrumental": "milimetrami ortuťového stĺpca",
+    "few|locative": "milimetroch ortuťového stĺpca",
+    "many|": "milimetra ortuťového stĺpca",
+    "many|accusative": "milimetra ortuťového stĺpca",
+    "many|dative": "milimetra ortuťového stĺpca",
+    "many|genitive": "milimetra ortuťového stĺpca",
+    "many|instrumental": "milimetra ortuťového stĺpca",
+    "many|locative": "milimetra ortuťového stĺpca",
+    "other|": "milimetrov ortuťového stĺpca",
+    "other|accusative": "milimetrov ortuťového stĺpca",
+    "other|dative": "milimetrom ortuťového stĺpca",
+    "other|genitive": "milimetrov ortuťového stĺpca",
+    "other|instrumental": "milimetrami ortuťového stĺpca",
+    "other|locative": "milimetroch ortuťového stĺpca"
+   }
+  },
+  "pressure-pascal": {
+   "gender": "inanimate",
+   "short": [
+    "Pa"
+   ],
+   "forms": {
+    "one|dative": "pascalu",
+    "one|genitive": "pascala",
+    "one|instrumental": "pascalom",
+    "one|locative": "pascale",
+    "few|": "pascaly",
+    "few|accusative": "pascaly",
+    "few|dative": "pascalom",
+    "few|genitive": "pascalov",
+    "few|instrumental": "pascalmi",
+    "few|locative": "pascaloch",
+    "many|": "pascala",
+    "many|accusative": "pascala",
+    "many|dative": "pascala",
+    "many|genitive": "pascala",
+    "many|instrumental": "pascala",
+    "many|locative": "pascala",
+    "other|": "pascalov",
+    "other|accusative": "pascalov",
+    "other|dative": "pascalom",
+    "other|genitive": "pascalov",
+    "other|instrumental": "pascalmi",
+    "other|locative": "pascaloch"
+   }
+  },
+  "pressure-pound-force-per-square-inch": {
+   "gender": "",
+   "short": [
+    "psi"
+   ],
+   "forms": {
+    "one|": "libra sily na štvorcový palec",
+    "few|": "libry sily na štvorcový palec",
+    "many|": "libry sily na štvorcový palec",
+    "other|": "libier sily na štvorcový palec"
+   }
+  },
+  "speed-beaufort": {
+   "gender": "",
+   "short": [
+    "B"
+   ],
+   "forms": {
+    "one|": "stupeň Beaufortovej stupnice",
+    "few|": "stupne Beaufortovej stupnice",
+    "many|": "stupňa Beaufortovej stupnice",
+    "other|": "stupňov Beaufortovej stupnice"
+   }
+  },
+  "speed-kilometer-per-hour": {
+   "gender": "inanimate",
+   "short": [
+    "km/h"
+   ],
+   "forms": {
+    "one|": "kilometer za hodinu",
+    "one|accusative": "kilometer za hodinu",
+    "one|dative": "kilometru za hodinu",
+    "one|genitive": "kilometra za hodinu",
+    "one|instrumental": "kilometrom za hodinu",
+    "one|locative": "kilometri za hodinu",
+    "few|": "kilometre za hodinu",
+    "few|accusative": "kilometre za hodinu",
+    "few|dative": "kilometrom za hodinu",
+    "few|genitive": "kilometrov za hodinu",
+    "few|instrumental": "kilometrami za hodinu",
+    "few|locative": "kilometroch za hodinu",
+    "many|": "kilometra za hodinu",
+    "many|accusative": "kilometra za hodinu",
+    "many|dative": "kilometra za hodinu",
+    "many|genitive": "kilometra za hodinu",
+    "many|instrumental": "kilometra za hodinu",
+    "many|locative": "kilometra za hodinu",
+    "other|": "kilometrov za hodinu",
+    "other|accusative": "kilometrov za hodinu",
+    "other|dative": "kilometrom za hodinu",
+    "other|genitive": "kilometrov za hodinu",
+    "other|instrumental": "kilometrami za hodinu",
+    "other|locative": "kilometroch za hodinu"
+   }
+  },
+  "speed-knot": {
+   "gender": "",
+   "short": [
+    "kn"
+   ],
+   "forms": {
+    "one|": "uzol",
+    "few|": "uzly",
+    "many|": "uzla",
+    "other|": "uzlov"
+   }
+  },
+  "speed-meter-per-second": {
+   "gender": "inanimate",
+   "short": [
+    "m/s"
+   ],
+   "forms": {
+    "one|": "meter za sekundu",
+    "one|accusative": "meter za sekundu",
+    "one|dative": "metru za sekundu",
+    "one|genitive": "metra za sekundu",
+    "one|instrumental": "metrom za sekundu",
+    "one|locative": "metri za sekundu",
+    "few|": "metre za sekundu",
+    "few|accusative": "metre za sekundu",
+    "few|dative": "metrom za sekundu",
+    "few|genitive": "metrov za sekundu",
+    "few|instrumental": "metrami za sekundu",
+    "few|locative": "metroch za sekundu",
+    "many|": "metra za sekundu",
+    "many|accusative": "metra za sekundu",
+    "many|dative": "metra za sekundu",
+    "many|genitive": "metra za sekundu",
+    "many|instrumental": "metra za sekundu",
+    "many|locative": "metra za sekundu",
+    "other|": "metrov za sekundu",
+    "other|accusative": "metrov za sekundu",
+    "other|dative": "metrom za sekundu",
+    "other|genitive": "metrov za sekundu",
+    "other|instrumental": "metrami za sekundu",
+    "other|locative": "metroch za sekundu"
+   }
+  },
+  "speed-mile-per-hour": {
+   "gender": "",
+   "short": [
+    "mi/h"
+   ],
+   "forms": {
+    "one|": "míľa za hodinu",
+    "few|": "míle za hodinu",
+    "many|": "míle za hodinu",
+    "other|": "míľ za hodinu"
+   }
+  },
+  "temperature-celsius": {
+   "gender": "inanimate",
+   "short": [
+    "°C"
+   ],
+   "forms": {
+    "one|": "stupeň Celzia",
+    "one|accusative": "stupeň Celzia",
+    "one|dative": "stupňu Celzia",
+    "one|genitive": "stupňa Celzia",
+    "one|instrumental": "stupňom Celzia",
+    "one|locative": "stupni Celzia",
+    "few|": "stupne Celzia",
+    "few|accusative": "stupne Celzia",
+    "few|dative": "stupňom Celzia",
+    "few|genitive": "stupňov Celzia",
+    "few|instrumental": "stupňami Celzia",
+    "few|locative": "stupňoch Celzia",
+    "many|": "stupňa Celzia",
+    "many|accusative": "stupňa Celzia",
+    "many|dative": "stupňa Celzia",
+    "many|genitive": "stupňa Celzia",
+    "many|instrumental": "stupňa Celzia",
+    "many|locative": "stupňa Celzia",
+    "other|": "stupňov Celzia",
+    "other|accusative": "stupňov Celzia",
+    "other|dative": "stupňom Celzia",
+    "other|genitive": "stupňov Celzia",
+    "other|instrumental": "stupňami Celzia",
+    "other|locative": "stupňoch Celzia"
+   }
+  },
+  "temperature-fahrenheit": {
+   "gender": "",
+   "short": [
+    "°F"
+   ],
+   "forms": {
+    "one|": "stupeň Fahrenheita",
+    "few|": "stupne Fahrenheita",
+    "many|": "stupňa Fahrenheita",
+    "other|": "stupňov Fahrenheita"
+   }
+  },
+  "temperature-generic": {
+   "gender": "inanimate",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "one|": "stupeň",
+    "one|accusative": "stupeň",
+    "one|dative": "stupňu",
+    "one|genitive": "stupňa",
+    "one|instrumental": "stupňom",
+    "one|locative": "stupni",
+    "few|": "stupne",
+    "few|accusative": "stupne",
+    "few|dative": "stupňom",
+    "few|genitive": "stupňov",
+    "few|instrumental": "stupňami",
+    "few|locative": "stupňoch",
+    "many|": "stupňa",
+    "many|accusative": "stupňa",
+    "many|dative": "stupňa",
+    "many|genitive": "stupňa",
+    "many|instrumental": "stupňa",
+    "many|locative": "stupňa",
+    "other|": "stupňov",
+    "other|accusative": "stupňov",
+    "other|dative": "stupňom",
+    "other|genitive": "stupňov",
+    "other|instrumental": "stupňami",
+    "other|locative": "stupňoch"
+   }
+  },
+  "temperature-kelvin": {
+   "gender": "inanimate",
+   "short": [
+    "K"
+   ],
+   "forms": {
+    "one|": "kelvin",
+    "one|accusative": "kelvin",
+    "one|dative": "kelvinu",
+    "one|genitive": "kelvina",
+    "one|instrumental": "kelvinom",
+    "one|locative": "kelvine",
+    "few|": "kelviny",
+    "few|accusative": "kelviny",
+    "few|dative": "kelvinom",
+    "few|genitive": "kelvinov",
+    "few|instrumental": "kelvinmi",
+    "few|locative": "kelvinoch",
+    "many|": "kelvina",
+    "many|accusative": "kelvina",
+    "many|dative": "kelvina",
+    "many|genitive": "kelvina",
+    "many|instrumental": "kelvina",
+    "many|locative": "kelvina",
+    "other|": "kelvinov",
+    "other|accusative": "kelvinov",
+    "other|dative": "kelvinom",
+    "other|genitive": "kelvinov",
+    "other|instrumental": "kelvinmi",
+    "other|locative": "kelvinoch"
+   }
+  },
+  "torque-newton-meter": {
+   "gender": "inanimate",
+   "short": [
+    "N⋅m",
+    "Nm"
+   ],
+   "forms": {
+    "one|": "newtonmeter",
+    "one|accusative": "newtonmeter",
+    "one|dative": "newtonmetru",
+    "one|genitive": "newtonmetra",
+    "one|instrumental": "newtonmetrom",
+    "one|locative": "newtonmetri",
+    "few|": "newtonmetre",
+    "few|accusative": "newtonmetre",
+    "few|dative": "newtonmetrom",
+    "few|genitive": "newtonmetrov",
+    "few|instrumental": "newtonmetrami",
+    "few|locative": "newtonmetroch",
+    "many|": "newtonmetra",
+    "many|accusative": "newtonmetra",
+    "many|dative": "newtonmetra",
+    "many|genitive": "newtonmetra",
+    "many|instrumental": "newtonmetra",
+    "many|locative": "newtonmetra",
+    "other|": "newtonmetrov",
+    "other|accusative": "newtonmetrov",
+    "other|dative": "newtonmetrom",
+    "other|genitive": "newtonmetrov",
+    "other|instrumental": "newtonmetrami",
+    "other|locative": "newtonmetroch"
+   }
+  },
+  "torque-pound-force-foot": {
+   "gender": "",
+   "short": [
+    "lbf⋅ft"
+   ],
+   "forms": {
+    "one|": "librostopa",
+    "few|": "librostopy",
+    "many|": "librostopy",
+    "other|": "librostôp"
+   }
+  },
+  "volume-acre-foot": {
+   "gender": "",
+   "short": [
+    "ac ft"
+   ],
+   "forms": {
+    "one|": "akrová stopa",
+    "few|": "akrové stopy",
+    "many|": "akrovej stopy",
+    "other|": "akrových stôp"
+   }
+  },
+  "volume-barrel": {
+   "gender": "",
+   "short": [
+    "bbl"
+   ],
+   "forms": {
+    "one|": "barel",
+    "few|": "barely",
+    "many|": "barelu",
+    "other|": "barelov"
+   }
+  },
+  "volume-bushel": {
+   "gender": "",
+   "short": [
+    "bu"
+   ],
+   "forms": {
+    "one|": "bušel",
+    "few|": "bušle",
+    "many|": "bušla",
+    "other|": "bušlov"
+   }
+  },
+  "volume-centiliter": {
+   "gender": "inanimate",
+   "short": [
+    "cL",
+    "cl"
+   ],
+   "forms": {
+    "one|": "centiliter",
+    "one|accusative": "centiliter",
+    "one|dative": "centilitru",
+    "one|genitive": "centilitra",
+    "one|instrumental": "centilitrom",
+    "one|locative": "centilitri",
+    "few|": "centilitre",
+    "few|accusative": "centilitrov",
+    "few|dative": "centilitrom",
+    "few|genitive": "centilitrov",
+    "few|instrumental": "centilitrami",
+    "few|locative": "centilitroch",
+    "many|": "centilitra",
+    "many|accusative": "centilitra",
+    "many|dative": "centilitra",
+    "many|genitive": "centilitra",
+    "many|instrumental": "centilitra",
+    "many|locative": "centilitra",
+    "other|": "centilitrov",
+    "other|accusative": "centilitrov",
+    "other|dative": "centilitrom",
+    "other|genitive": "centilitrov",
+    "other|instrumental": "centilitrami",
+    "other|locative": "centilitroch"
+   }
+  },
+  "volume-cubic-centimeter": {
+   "gender": "inanimate",
+   "short": [
+    "cm³"
+   ],
+   "forms": {
+    "one|": "kubický centimeter",
+    "one|accusative": "kubický centimeter",
+    "one|dative": "kubickému centimetru",
+    "one|genitive": "kubického centimetra",
+    "one|instrumental": "kubickým centimetrom",
+    "one|locative": "kubickom centimetri",
+    "few|": "kubické centimetre",
+    "few|accusative": "kubické centimetre",
+    "few|dative": "kubickým centimetrom",
+    "few|genitive": "kubických centimetrov",
+    "few|instrumental": "kubickými centimetrami",
+    "few|locative": "kubických centimetroch",
+    "many|": "kubického centimetra",
+    "many|accusative": "kubického centimetra",
+    "many|dative": "kubického centimetra",
+    "many|genitive": "kubického centimetra",
+    "many|instrumental": "kubického centimetra",
+    "many|locative": "kubického centimetra",
+    "other|": "kubických centimetrov",
+    "other|accusative": "kubických centimetrov",
+    "other|dative": "kubickým centimetrom",
+    "other|genitive": "kubických centimetrov",
+    "other|instrumental": "kubickými centimetrami",
+    "other|locative": "kubických centimetroch"
+   }
+  },
+  "volume-cubic-foot": {
+   "gender": "",
+   "short": [
+    "ft³"
+   ],
+   "forms": {
+    "one|": "kubická stopa",
+    "few|": "kubické stopy",
+    "many|": "kubickej stopy",
+    "other|": "kubických stôp"
+   }
+  },
+  "volume-cubic-inch": {
+   "gender": "",
+   "short": [
+    "in³"
+   ],
+   "forms": {
+    "one|": "kubický palec",
+    "few|": "kubické palce",
+    "many|": "kubického palca",
+    "other|": "kubických palcov"
+   }
+  },
+  "volume-cubic-kilometer": {
+   "gender": "inanimate",
+   "short": [
+    "km³"
+   ],
+   "forms": {
+    "one|": "kubický kilometer",
+    "one|accusative": "kubický kilometer",
+    "one|dative": "kubickému kilometru",
+    "one|genitive": "kubického kilometra",
+    "one|instrumental": "kubickým kilometrom",
+    "one|locative": "kubickom kilometri",
+    "few|": "kubické kilometre",
+    "few|accusative": "kubické kilometre",
+    "few|dative": "kubickým kilometrom",
+    "few|genitive": "kubických kilometrov",
+    "few|instrumental": "kubickými kilometrami",
+    "few|locative": "kubických kilometroch",
+    "many|": "kubického kilometra",
+    "many|accusative": "kubického kilometra",
+    "many|dative": "kubického kilometra",
+    "many|genitive": "kubického kilometra",
+    "many|instrumental": "kubického kilometra",
+    "many|locative": "kubického kilometra",
+    "other|": "kubických kilometrov",
+    "other|accusative": "kubických kilometrov",
+    "other|dative": "kubickým kilometrom",
+    "other|genitive": "kubických kilometrov",
+    "other|instrumental": "kubickými kilometrami",
+    "other|locative": "kubických kilometroch"
+   }
+  },
+  "volume-cubic-meter": {
+   "gender": "inanimate",
+   "short": [
+    "m³"
+   ],
+   "forms": {
+    "one|": "kubický meter",
+    "one|accusative": "kubický meter",
+    "one|dative": "kubickému metru",
+    "one|genitive": "kubického metra",
+    "one|instrumental": "kubickým metrom",
+    "one|locative": "kubickom metri",
+    "few|": "kubické metre",
+    "few|accusative": "kubické metre",
+    "few|dative": "kubickým metrom",
+    "few|genitive": "kubických metrov",
+    "few|instrumental": "kubickými metrami",
+    "few|locative": "kubických metroch",
+    "many|": "kubického metra",
+    "many|accusative": "kubického metra",
+    "many|dative": "kubického metra",
+    "many|genitive": "kubického metra",
+    "many|instrumental": "kubického metra",
+    "many|locative": "kubického metra",
+    "other|": "kubických metrov",
+    "other|accusative": "kubických metrov",
+    "other|dative": "kubickým metrom",
+    "other|genitive": "kubických metrov",
+    "other|instrumental": "kubickými metrami",
+    "other|locative": "kubických metroch"
+   }
+  },
+  "volume-cubic-mile": {
+   "gender": "",
+   "short": [
+    "mi³"
+   ],
+   "forms": {
+    "one|": "kubická míľa",
+    "few|": "kubické míle",
+    "many|": "kubickej míle",
+    "other|": "kubických míľ"
+   }
+  },
+  "volume-cubic-yard": {
+   "gender": "",
+   "short": [
+    "yd³"
+   ],
+   "forms": {
+    "one|": "kubický yard",
+    "few|": "kubické yardy",
+    "many|": "kubického yardu",
+    "other|": "kubických yardov"
+   }
+  },
+  "volume-cup": {
+   "gender": "",
+   "short": [
+    "c"
+   ],
+   "forms": {
+    "one|": "hrnček",
+    "few|": "hrnčeky",
+    "many|": "hrnčeka",
+    "other|": "hrnčekov"
+   }
+  },
+  "volume-cup-metric": {
+   "gender": "inanimate",
+   "short": [
+    "mc"
+   ],
+   "forms": {
+    "one|": "metrický hrnček",
+    "one|accusative": "metrický hrnček",
+    "one|dative": "metrickému hrnčeku",
+    "one|genitive": "metrického hrnčeka",
+    "one|instrumental": "metrickým hrnčekom",
+    "one|locative": "metrickom hrnčeku",
+    "few|": "metrické hrnčeky",
+    "few|accusative": "metrické hrnčeky",
+    "few|dative": "metrickým hrnčekom",
+    "few|genitive": "metrických hrnčekov",
+    "few|instrumental": "metrickými hrnčekmi",
+    "few|locative": "metrických hrnčekoch",
+    "many|": "metrického hrnčeka",
+    "many|accusative": "metrického hrnčeka",
+    "many|dative": "metrického hrnčeka",
+    "many|genitive": "metrického hrnčeka",
+    "many|instrumental": "metrického hrnčeka",
+    "many|locative": "metrického hrnčeka",
+    "other|": "metrických hrnčekov",
+    "other|accusative": "metrických hrnčekov",
+    "other|dative": "metrickým hrnčekom",
+    "other|genitive": "metrických hrnčekov",
+    "other|instrumental": "metrickými hrnčekmi",
+    "other|locative": "metrických hrnčekoch"
+   }
+  },
+  "volume-deciliter": {
+   "gender": "inanimate",
+   "short": [
+    "dL",
+    "dl"
+   ],
+   "forms": {
+    "one|": "deciliter",
+    "one|accusative": "deciliter",
+    "one|dative": "decilitru",
+    "one|genitive": "decilitra",
+    "one|instrumental": "decilitrom",
+    "one|locative": "decilitri",
+    "few|": "decilitre",
+    "few|accusative": "decilitre",
+    "few|dative": "decilitrom",
+    "few|genitive": "decilitrov",
+    "few|instrumental": "decilitrami",
+    "few|locative": "decilitroch",
+    "many|": "decilitra",
+    "many|accusative": "decilitra",
+    "many|dative": "decilitra",
+    "many|genitive": "decilitra",
+    "many|instrumental": "decilitra",
+    "many|locative": "decilitra",
+    "other|": "decilitrov",
+    "other|accusative": "decilitrov",
+    "other|dative": "decilitrom",
+    "other|genitive": "decilitrov",
+    "other|instrumental": "decilitrami",
+    "other|locative": "decilitroch"
+   }
+  },
+  "volume-dessert-spoon": {
+   "gender": "",
+   "short": [
+    "dstspn"
+   ],
+   "forms": {
+    "one|": "dezertná lyžička",
+    "few|": "dezertné lyžičky",
+    "many|": "dezertnej lyžičky",
+    "other|": "dezertných lyžičiek"
+   }
+  },
+  "volume-dessert-spoon-imperial": {
+   "gender": "",
+   "short": [
+    "dstspn Imp"
+   ],
+   "forms": {
+    "one|": "britská dezertná lyžička",
+    "few|": "britské dezertné lyžičky",
+    "many|": "britskej dezertnej lyžičky",
+    "other|": "britských dezertných lyžičiek"
+   }
+  },
+  "volume-dram": {
+   "gender": "",
+   "short": [
+    "dram fl",
+    "dr"
+   ],
+   "forms": {
+    "one|": "drachma",
+    "few|": "drachmy",
+    "many|": "drachmy",
+    "other|": "drachiem"
+   }
+  },
+  "volume-drop": {
+   "gender": "",
+   "short": [
+    "kvapka",
+    "kvapky",
+    "kvapiek"
+   ],
+   "forms": {
+    "one|": "kvapka",
+    "few|": "kvapky",
+    "many|": "kvapky",
+    "other|": "kvapiek"
+   }
+  },
+  "volume-fluid-ounce": {
+   "gender": "",
+   "short": [
+    "fl oz US",
+    "fl oz"
+   ],
+   "forms": {
+    "one|": "tekutá unca",
+    "few|": "tekuté unce",
+    "many|": "tekutej unce",
+    "other|": "tekutých uncí"
+   }
+  },
+  "volume-fluid-ounce-imperial": {
+   "gender": "",
+   "short": [
+    "fl oz Imp.",
+    "brit. fl oz"
+   ],
+   "forms": {
+    "one|": "britská tekutá unca",
+    "few|": "britské tekuté unce",
+    "many|": "britskej tekutej unce",
+    "other|": "britských tekutých uncí"
+   }
+  },
+  "volume-fluid-ounce-metric": {
+   "gender": "",
+   "short": [
+    "fl oz m.",
+    "fl oz m"
+   ],
+   "forms": {
+    "one|": "metrická tekutá unca",
+    "few|": "metrické tekuté unce",
+    "many|": "metrickej tekutej unce",
+    "other|": "metrických tekutých uncí"
+   }
+  },
+  "volume-gallon": {
+   "gender": "",
+   "short": [
+    "gal US",
+    "gal"
+   ],
+   "forms": {
+    "one|": "galón",
+    "few|": "galóny",
+    "many|": "galónu",
+    "other|": "galónov"
+   }
+  },
+  "volume-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "gal Imp.",
+    "brit. gal."
+   ],
+   "forms": {
+    "one|": "britský galón",
+    "few|": "britské galóny",
+    "many|": "britského galónu",
+    "other|": "britských galónov"
+   }
+  },
+  "volume-hectoliter": {
+   "gender": "inanimate",
+   "short": [
+    "hL",
+    "hl"
+   ],
+   "forms": {
+    "one|": "hektoliter",
+    "one|accusative": "hektoliter",
+    "one|dative": "hektolitru",
+    "one|genitive": "hektolitra",
+    "one|instrumental": "hektolitrom",
+    "one|locative": "hektolitri",
+    "few|": "hektolitre",
+    "few|accusative": "hektolitre",
+    "few|dative": "hektolitrom",
+    "few|genitive": "hektolitrov",
+    "few|instrumental": "hektolitrami",
+    "few|locative": "hektolitroch",
+    "many|": "hektolitra",
+    "many|accusative": "hektolitra",
+    "many|dative": "hektolitra",
+    "many|genitive": "hektolitra",
+    "many|instrumental": "hektolitra",
+    "many|locative": "hektolitra",
+    "other|": "hektolitrov",
+    "other|accusative": "hektolitrov",
+    "other|dative": "hektolitrom",
+    "other|genitive": "hektolitrov",
+    "other|instrumental": "hektolitrami",
+    "other|locative": "hektolitroch"
+   }
+  },
+  "volume-jigger": {
+   "gender": "",
+   "short": [
+    "odmerka",
+    "odmerky",
+    "odmeriek"
+   ],
+   "forms": {
+    "one|": "barmanská odmerka",
+    "few|": "barmanské odmerky",
+    "many|": "barmanskej odmerky",
+    "other|": "barmanských odmeriek"
+   }
+  },
+  "volume-liter": {
+   "gender": "inanimate",
+   "short": [
+    "l"
+   ],
+   "forms": {
+    "one|": "liter",
+    "one|accusative": "liter",
+    "one|dative": "litru",
+    "one|genitive": "litra",
+    "one|instrumental": "litrom",
+    "one|locative": "litri",
+    "few|": "litre",
+    "few|accusative": "litre",
+    "few|dative": "litrom",
+    "few|genitive": "litrov",
+    "few|instrumental": "litrami",
+    "few|locative": "litroch",
+    "many|": "litra",
+    "many|accusative": "litra",
+    "many|dative": "litra",
+    "many|genitive": "litra",
+    "many|instrumental": "litra",
+    "many|locative": "litra",
+    "other|": "litrov",
+    "other|accusative": "litrov",
+    "other|dative": "litrom",
+    "other|genitive": "litrov",
+    "other|instrumental": "litrami",
+    "other|locative": "litroch"
+   }
+  },
+  "volume-megaliter": {
+   "gender": "inanimate",
+   "short": [
+    "ML",
+    "Ml"
+   ],
+   "forms": {
+    "one|": "megaliter",
+    "one|accusative": "megaliter",
+    "one|dative": "megalitru",
+    "one|genitive": "megalitra",
+    "one|instrumental": "megalitrom",
+    "one|locative": "megalitri",
+    "few|": "megalitre",
+    "few|accusative": "megalitre",
+    "few|dative": "megalitrom",
+    "few|genitive": "megalitrov",
+    "few|instrumental": "megalitrami",
+    "few|locative": "megalitroch",
+    "many|": "megalitra",
+    "many|accusative": "megalitra",
+    "many|dative": "megalitra",
+    "many|genitive": "megalitra",
+    "many|instrumental": "megalitra",
+    "many|locative": "megalitra",
+    "other|": "megalitrov",
+    "other|accusative": "megalitrov",
+    "other|dative": "megalitrom",
+    "other|genitive": "megalitrov",
+    "other|instrumental": "megalitrami",
+    "other|locative": "megalitroch"
+   }
+  },
+  "volume-milliliter": {
+   "gender": "inanimate",
+   "short": [
+    "mL",
+    "ml"
+   ],
+   "forms": {
+    "one|": "mililiter",
+    "one|accusative": "mililiter",
+    "one|dative": "mililitru",
+    "one|genitive": "mililitra",
+    "one|instrumental": "mililitrom",
+    "one|locative": "mililitri",
+    "few|": "mililitre",
+    "few|accusative": "mililitre",
+    "few|dative": "mililitrom",
+    "few|genitive": "mililitrov",
+    "few|instrumental": "mililitrami",
+    "few|locative": "mililitroch",
+    "many|": "mililitra",
+    "many|accusative": "mililitra",
+    "many|dative": "mililitra",
+    "many|genitive": "mililitra",
+    "many|instrumental": "mililitra",
+    "many|locative": "mililitra",
+    "other|": "mililitrov",
+    "other|accusative": "mililitrov",
+    "other|dative": "mililitrom",
+    "other|genitive": "mililitrov",
+    "other|instrumental": "mililitrami",
+    "other|locative": "mililitroch"
+   }
+  },
+  "volume-pinch": {
+   "gender": "",
+   "short": [
+    "štipka",
+    "štipky",
+    "štipiek"
+   ],
+   "forms": {
+    "one|": "štipka",
+    "few|": "štipky",
+    "many|": "štipky",
+    "other|": "štipiek"
+   }
+  },
+  "volume-pint": {
+   "gender": "",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "one|": "pinta",
+    "few|": "pinty",
+    "many|": "pinty",
+    "other|": "pínt"
+   }
+  },
+  "volume-pint-metric": {
+   "gender": "feminine",
+   "short": [
+    "mpt"
+   ],
+   "forms": {
+    "one|": "metrická pinta",
+    "one|accusative": "metrickú pintu",
+    "one|dative": "metrickej pinte",
+    "one|genitive": "metrickej pinty",
+    "one|instrumental": "metrickou pintou",
+    "one|locative": "metrickej pinte",
+    "few|": "metrické pinty",
+    "few|accusative": "metrické pinty",
+    "few|dative": "metrickým pintám",
+    "few|genitive": "metrických pínt",
+    "few|instrumental": "metrickými pintami",
+    "few|locative": "metrických pintách",
+    "many|": "metrickej pinty",
+    "many|accusative": "metrickej pinty",
+    "many|dative": "metrickej pinty",
+    "many|genitive": "metrickej pinty",
+    "many|instrumental": "metrickej pinty",
+    "many|locative": "metrickej pinty",
+    "other|": "metrických pínt",
+    "other|accusative": "metrických pínt",
+    "other|dative": "metrickým pintám",
+    "other|genitive": "metrických pínt",
+    "other|instrumental": "metrickými pintami",
+    "other|locative": "metrických pintách"
+   }
+  },
+  "volume-quart": {
+   "gender": "",
+   "short": [
+    "qt"
+   ],
+   "forms": {
+    "one|": "quart",
+    "few|": "quarty",
+    "many|": "quartu",
+    "other|": "quartov"
+   }
+  },
+  "volume-quart-imperial": {
+   "gender": "",
+   "short": [
+    "qt Imp.",
+    "qt Imp"
+   ],
+   "forms": {
+    "one|": "britský kvart",
+    "few|": "britské kvarty",
+    "many|": "britského kvartu",
+    "other|": "britských kvartov"
+   }
+  },
+  "volume-tablespoon": {
+   "gender": "",
+   "short": [
+    "tbsp"
+   ],
+   "forms": {
+    "one|": "polievková lyžica",
+    "few|": "polievkové lyžice",
+    "many|": "polievkovej lyžice",
+    "other|": "polievkových lyžíc"
+   }
+  },
+  "volume-teaspoon": {
+   "gender": "",
+   "short": [
+    "tsp"
+   ],
+   "forms": {
+    "one|": "čajová lyžica",
+    "few|": "čajové lyžice",
+    "many|": "čajovej lyžice",
+    "other|": "čajových lyžíc"
+   }
+  }
+ },
+ "scales": {
+  "tis": 1000,
+  "mil": 1000000,
+  "mld": 1000000000,
+  "bil": 1000000000000
+ },
+ "decimal": ",",
+ "months": [
+  "januára",
+  "februára",
+  "marca",
+  "apríla",
+  "mája",
+  "júna",
+  "júla",
+  "augusta",
+  "septembra",
+  "októbra",
+  "novembra",
+  "decembra"
+ ],
+ "date": "d. MMMM y"
+}

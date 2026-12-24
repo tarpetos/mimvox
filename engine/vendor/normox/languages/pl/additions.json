@@ -7,9 +7,10 @@
     "other": "razy",
     "table": "%spellout-cardinal-masculine"
   },
-  "phrase": "(?i)(?<!\\w)(?:do|dla|od|po|bez|obok|z|ze|za)(?: (?!(?:około|prawie|ponad|więcej|mniej|niż|co|najmniej|poziomu|głębokości\\w*|wysokości\\w*|temperatur\\w*|prędkości\\w*|wag\\w*|kwot\\w*|wartości\\w*|cen\\w*|odległości\\w*|długości\\w*|rozmiar\\w*|powierzchni\\w*|mocy|granicy|wieku|ostatni\\w*|pierwsz\\w*|następn\\w*|kolejn\\w*|każd\\w*|minus|plus|jakichś|tylko|całych|kurs\\w*|nawet|maksym\\w*|minim\\w*|nie|\\w+(?:nia|niu|niem|cia|ciu|ciem)|pojemności\\w*|objętości\\w*|maksimum|odległość|upływ\\w*|zakup\\w*|wpłac\\w*|wypłac\\w*|kredyt\\w*) )[^\\W\\d_]{3,}){1,2} $|(?:^|[\\w²³)][,:;] |[^\\W\\d_]{4,}\\. )$|(?<! (?:na|за|на|об|по|от|із|od|po|ze|do|до))(?<! [оувзcкowzс])(?<!^[ОУВЗНOWZС]) (?:zużycie|spalanie|frekwencja|waga|długość|szerokość|wysokość|głębokość|powierzchnia|cena|koszt|temperatura|prędkość|moc|pojemność|odległość|wzrost|przebieg|dostawa|wynajem|bilet|rabat):? $|^(?:zużycie|spalanie|frekwencja|waga|długość|szerokość|wysokość|głębokość|powierzchnia|cena|koszt|temperatura|prędkość|moc|pojemność|odległość|wzrost|przebieg|dostawa|wynajem|bilet|rabat):? $|(?:^|[\\w%°²³)][,;:] )(?!(?i:około|prawie|ponad|więcej|mniej|niż|co|najmniej|poziomu|głębokości\\w*|wysokości\\w*|temperatur\\w*|prędkości\\w*|wag\\w*|kwot\\w*|wartości\\w*|cen\\w*|odległości\\w*|długości\\w*|rozmiar\\w*|powierzchni\\w*|mocy|granicy|wieku|ostatni\\w*|pierwsz\\w*|następn\\w*|kolejn\\w*|każd\\w*|minus|plus|jakichś|tylko|całych|kurs\\w*|nawet|maksym\\w*|minim\\w*|nie|\\w+(?:nia|niu|niem|cia|ciu|ciem)|pojemności\\w*|objętości\\w*|maksimum|odległość|upływ\\w*|zakup\\w*|wpłac\\w*|wypłac\\w*|kredyt\\w*|do|dla|od|po|bez|obok|z|ze|za|przed|między|pomiędzy|przez|wobec|oprócz|podczas|wśród|wokół|zamiast|każd\\w*|wszystkich|tych|tamtych|moich|naszych|blisko|powyżej|poniżej|obok|koło|mimo|według|wzdłuż|dokładnie|równo|osiągn\\w*) )(?!\\w+(?:ю|ом|ем|ям|ям|ах|ими|ых|их|ym|em|om|ach|ami|ich|ych) )[^\\W\\d_]{4,} $",
+  "phrase": "(?i)(?<!\\w)(?:do|dla|od|po|bez|obok|z|ze|za)(?: (?!(?:około|prawie|ponad|więcej|mniej|niż|co|najmniej|poziomu|głębokości\\w*|wysokości\\w*|temperatur\\w*|prędkości\\w*|wag\\w*|kwot\\w*|wartości\\w*|cen\\w*|odległości\\w*|długości\\w*|rozmiar\\w*|powierzchni\\w*|mocy|granicy|wieku|ostatni\\w*|pierwsz\\w*|następn\\w*|kolejn\\w*|każd\\w*|minus|plus|jakichś|tylko|całych|kurs\\w*|nawet|maksym\\w*|minim\\w*|nie|\\w+(?:nia|niu|niem|cia|ciu|ciem)|pojemności\\w*|objętości\\w*|maksimum|odległość|upływ\\w*|zakup\\w*|wpłac\\w*|wypłac\\w*|kredyt\\w*) )[^\\W\\d_]{3,}){1,2} $|(?:^|[\\w²³)][,:;] |[^\\W\\d_]{4,}\\. )$|(?<! (?:na|за|на|об|по|от|із|od|po|ze|do|до))(?<! [оувзcкowzс])(?<!^[ОУВЗНOWZС]) (?:zużycie|spalanie|frekwencja|waga|długość|szerokość|wysokość|głębokość|powierzchnia|cena|koszt|temperatura|prędkość|moc|pojemność|odległość|wzrost|przebieg|dostawa|wynajem|bilet|rabat):? $|^(?:zużycie|spalanie|frekwencja|waga|długość|szerokość|wysokość|głębokość|powierzchnia|cena|koszt|temperatura|prędkość|moc|pojemność|odległość|wzrost|przebieg|dostawa|wynajem|bilet|rabat):? $|(?:^|[\\w%°²³)][,;:] )(?!(?i:około|prawie|ponad|więcej|mniej|niż|co|najmniej|poziomu|głębokości\\w*|wysokości\\w*|temperatur\\w*|prędkości\\w*|wag\\w*|kwot\\w*|wartości\\w*|cen\\w*|odległości\\w*|długości\\w*|rozmiar\\w*|powierzchni\\w*|mocy|granicy|wieku|ostatni\\w*|pierwsz\\w*|następn\\w*|kolejn\\w*|każd\\w*|minus|plus|jakichś|tylko|całych|kurs\\w*|nawet|maksym\\w*|minim\\w*|nie|\\w+(?:nia|niu|niem|cia|ciu|ciem)|pojemności\\w*|objętości\\w*|maksimum|odległość|upływ\\w*|zakup\\w*|wpłac\\w*|wypłac\\w*|kredyt\\w*|do|dla|od|po|bez|obok|z|ze|za|przed|między|pomiędzy|przez|wobec|oprócz|podczas|wśród|wokół|zamiast|każd\\w*|wszystkich|tych|tamtych|moich|naszych|blisko|powyżej|poniżej|obok|koło|mimo|według|wzdłuż|dokładnie|równo|osiągn\\w*) )(?!\\w+(?:ю|ом|ем|ям|ям|ах|ими|ых|их|ym|em|om|ach|ami|ich|ych) )(?:[^\\W\\d_]{4,}|ser|sól|ryż|miód|sok|mak|por) $",
   "one_case": {
-    "genitive": ["blisko", "około", "powyżej", "poniżej", "spośród", "oprócz", "bez", "dla"],
+    "genitive": [
+      "terminem","blisko", "około", "powyżej", "poniżej", "spośród", "oprócz", "bez", "dla"],
     "locative": [
       "przy"
     ],
@@ -2406,6 +2407,25 @@
     "l": "na litr"
   },
   "per_money": {
+    "t": "za tonę",
+    "mp": "za metr przestrzenny",
+    "mb": "za metr bieżący",
+    "m.b.": "za metr bieżący",
+    "m.b": "za metr bieżący",
+    "kWh": "za kilowatogodzinę",
+    "op": "za opakowanie",
+    "opak": "za opakowanie",
+    "km": "za kilometr",
+    "rbh": "za roboczogodzinę",
+    "tona": "za tonę",
+    "tonę": "za tonę",
+    "litr": "za litr",
+    "worek": "za worek",
+    "sztuka": "za sztukę",
+    "sztukę": "za sztukę",
+    "ar": "za ar",
+    "m": "za metr",
+    "kurs": "za kurs",
     "pokój": "za pokój",
     "osobę": "za osobę",
     "osoba": "za osobę",
@@ -2791,9 +2811,9 @@
       ["(?<!\\w)(dwie|trzy|cztery) 4(?=[,.;!?](?!\\d)|$| (?:и|i|по|z|за|za) )", "\\1 czwórki"],
       ["(?<!\\w)(jedną|drugą|pierwszą) 4(?=[,.;!?](?!\\d)|$| (?:и|i|по|z|за|za) )", "\\1 czwórkę"],
       ["(?i)(?<!\\w)(dostał\\w*|postawił\\w*|przyniósł|przyniosła|poprawił\\w*) 4 (?=z (?=[a-ząćęłńóśźż]{4,}))", "\\1 czwórkę "],
-      ["(?<!\\w)(dwie|trzy|cztery) 3(?=[,.;!?](?!\\d)|$| (?:и|i|по|z|за|za) )", "\\1 tróki"],
-      ["(?<!\\w)(jedną|drugą|pierwszą) 3(?=[,.;!?](?!\\d)|$| (?:и|i|по|z|за|za) )", "\\1 trókę"],
-      ["(?i)(?<!\\w)(dostał\\w*|postawił\\w*|przyniósł|przyniosła|poprawił\\w*) 3 (?=z (?=[a-ząćęłńóśźż]{4,}))", "\\1 trókę "],
+      ["(?<!\\w)(dwie|trzy|cztery) 3(?=[,.;!?](?!\\d)|$| (?:и|i|по|z|за|za) )", "\\1 trójki"],
+      ["(?<!\\w)(jedną|drugą|pierwszą) 3(?=[,.;!?](?!\\d)|$| (?:и|i|по|z|за|za) )", "\\1 trójkę"],
+      ["(?i)(?<!\\w)(dostał\\w*|postawił\\w*|przyniósł|przyniosła|poprawił\\w*) 3 (?=z (?=[a-ząćęłńóśźż]{4,}))", "\\1 trójkę "],
       ["(?<!\\w)(dwie|trzy|cztery) 2(?=[,.;!?](?!\\d)|$| (?:и|i|по|z|за|za) )", "\\1 dwójki"],
       ["(?<!\\w)(jedną|drugą|pierwszą) 2(?=[,.;!?](?!\\d)|$| (?:и|i|по|z|за|za) )", "\\1 dwójkę"],
       ["(?i)(?<!\\w)(dostał\\w*|postawił\\w*|przyniósł|przyniosła|poprawił\\w*) 2 (?=z (?=[a-ząćęłńóśźż]{4,}))", "\\1 dwójkę "],

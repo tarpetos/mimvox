@@ -1,0 +1,2835 @@
+{
+ "numbers": {
+  "%spellout-numbering-year": {
+   "int": [
+    [0, 1, "=%spellout-numbering="]
+   ],
+   "dec": "=0.0="
+  },
+  "%spellout-numbering": {
+   "int": [
+    [0, 1, "صفر"],
+    [1, 1, "واحد"],
+    [2, 1, "إثنان"],
+    [3, 1, "ثلاثة"],
+    [4, 1, "أربعة"],
+    [5, 1, "خمسة"],
+    [6, 1, "ستة"],
+    [7, 1, "سبعة"],
+    [8, 1, "ثمانية"],
+    [9, 1, "تسعة"],
+    [10, 10, "عشرة"],
+    [11, 10, "إحدى عشر"],
+    [12, 10, "إثنا عشر"],
+    [13, 10, ">%spellout-numbering> عشر"],
+    [20, 10, "[>%spellout-numbering> و]عشرون"],
+    [30, 10, "[>%spellout-numbering> و]ثلاثون"],
+    [40, 10, "[>%spellout-numbering> و]أربعون"],
+    [50, 10, "[>%spellout-numbering> و]خمسون"],
+    [60, 10, "[>%spellout-numbering> و]ستون"],
+    [70, 10, "[>%spellout-numbering> و]سبعون"],
+    [80, 10, "[>%spellout-numbering> و]ثمانون"],
+    [90, 10, "[>%spellout-numbering> و]تسعون"],
+    [100, 100, "مائة[ و>%spellout-numbering>]"],
+    [200, 100, "مائتان[ و>%spellout-numbering>]"],
+    [300, 100, "<%spellout-numbering< مائة[ و>%spellout-numbering>]"],
+    [1000, 1000, "ألف[ و>%spellout-numbering>]"],
+    [2000, 1000, "ألفين[ و>%spellout-numbering>]"],
+    [3000, 1000, "<%spellout-numbering< آلاف[ و>%spellout-numbering>]"],
+    [11000, 1000, "<%%spellout-numbering-m< ألف[ و>%spellout-numbering>]"],
+    [1000000, 1000000, "مليون[ و>%spellout-numbering>]"],
+    [2000000, 1000000, "<%%spellout-numbering-m< مليون[ و>%spellout-numbering>]"],
+    [1000000000, 1000000000, "مليار[ و>%spellout-numbering>]"],
+    [2000000000, 1000000000, "<%%spellout-numbering-m< مليار[ و>%spellout-numbering>]"],
+    [1000000000000, 1000000000000, "ترليون[ و>%spellout-numbering>]"],
+    [2000000000000, 1000000000000, "<%%spellout-numbering-m< ترليون[ و>%spellout-numbering>]"],
+    [1000000000000000, 1000000000000000, "كوادرليون[ و>%spellout-numbering>]"],
+    [2000000000000000, 1000000000000000, "<%%spellout-numbering-m< كوادرليون[ و>%spellout-numbering>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< فاصل >>"
+  },
+  "%spellout-cardinal-feminine": {
+   "int": [
+    [0, 1, "صفر"],
+    [1, 1, "واحدة"],
+    [2, 1, "إثنتان"],
+    [3, 1, "ثلاثة"],
+    [4, 1, "أربعة"],
+    [5, 1, "خمسة"],
+    [6, 1, "ستة"],
+    [7, 1, "سبعة"],
+    [8, 1, "ثمانية"],
+    [9, 1, "تسعة"],
+    [10, 10, "عشرة"],
+    [11, 10, "إحدى عشر"],
+    [12, 10, "إثنتا عشرة"],
+    [13, 10, ">%spellout-numbering> عشر"],
+    [20, 10, "[>%spellout-numbering> و]عشرون"],
+    [30, 10, "[>%spellout-numbering> و]ثلاثون"],
+    [40, 10, "[>%spellout-numbering> و]أربعون"],
+    [50, 10, "[>%spellout-numbering> و]خمسون"],
+    [60, 10, "[>%spellout-numbering> و]ستون"],
+    [70, 10, "[>%spellout-numbering> و]سبعون"],
+    [80, 10, "[>%spellout-numbering> و]ثمانون"],
+    [90, 10, "[>%spellout-numbering> و]تسعون"],
+    [100, 100, "مائة[ و>%spellout-numbering>]"],
+    [200, 100, "مائتان[ و>%spellout-numbering>]"],
+    [300, 100, "<%spellout-numbering< مائة[ و>%spellout-numbering>]"],
+    [1000, 1000, "ألف[ و>%spellout-numbering>]"],
+    [2000, 1000, "ألفي[ و>%spellout-numbering>]"],
+    [3000, 1000, "<%spellout-numbering< آلاف[ و>%spellout-numbering>]"],
+    [11000, 1000, "<%%spellout-numbering-m< ألف[ و>%spellout-numbering>]"],
+    [1000000, 1000000, "مليون[ و>%spellout-numbering>]"],
+    [2000000, 1000000, "<%%spellout-numbering-m< مليون[ و>%spellout-numbering>]"],
+    [1000000000, 1000000000, "مليار[ و>%spellout-numbering>]"],
+    [2000000000, 1000000000, "<%%spellout-numbering-m< مليار[ و>%spellout-numbering>]"],
+    [1000000000000, 1000000000000, "ترليون[ و>%spellout-numbering>]"],
+    [2000000000000, 1000000000000, "<%%spellout-numbering-m< ترليون[ و>%spellout-numbering>]"],
+    [1000000000000000, 1000000000000000, "كوادرليون[ و>%spellout-numbering>]"],
+    [2000000000000000, 1000000000000000, "<%%spellout-numbering-m< كوادرليون[ و>%spellout-numbering>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< فاصل >>"
+  },
+  "%%spellout-numbering-m": {
+   "int": [
+    [0, 1, "صفر"],
+    [1, 1, "واحد"],
+    [2, 1, "إثنان"],
+    [3, 1, "ثلاثة"],
+    [4, 1, "أربعة"],
+    [5, 1, "خمسة"],
+    [6, 1, "ستة"],
+    [7, 1, "سبعة"],
+    [8, 1, "ثمانية"],
+    [9, 1, "تسعة"],
+    [10, 10, "عشرة"],
+    [11, 10, "إحدى عشر"],
+    [12, 10, "إثنا عشر"],
+    [13, 10, ">> عشر"],
+    [20, 10, "[>%%spellout-numbering-m> و]عشرون"],
+    [30, 10, "[>%%spellout-numbering-m> و]ثلاثون"],
+    [40, 10, "[>%%spellout-numbering-m> و]أربعون"],
+    [50, 10, "[>%%spellout-numbering-m> و]خمسون"],
+    [60, 10, "[>%%spellout-numbering-m> و]ستون"],
+    [70, 10, "[>%%spellout-numbering-m> و]سبعون"],
+    [80, 10, "[>%%spellout-numbering-m> و]ثمانون"],
+    [90, 10, "[>%%spellout-numbering-m> و]تسعون"],
+    [100, 100, "مائة[ و>%%spellout-numbering-m>]"],
+    [200, 100, "مائتان[ و>%%spellout-numbering-m>]"],
+    [300, 100, "<%spellout-numbering< مائة[ و>%%spellout-numbering-m>]"],
+    [1000, 1000, "ألف[ و>%%spellout-numbering-m>]"],
+    [2000, 1000, "ألفي[ و>%%spellout-numbering-m>]"],
+    [3000, 1000, "<%spellout-numbering< آلاف[ و>%%spellout-numbering-m>]"],
+    [11000, 1000, "<%%spellout-numbering-m< ألف[ و>%%spellout-numbering-m>]"],
+    [1000000, 1000000, "مليون[ و>%%spellout-numbering-m>]"],
+    [2000000, 1000000, "<%%spellout-numbering-m< مليون[ و>%%spellout-numbering-m>]"],
+    [1000000000, 1000000000, "مليار[ و>%%spellout-numbering-m>]"],
+    [2000000000, 1000000000, "<%%spellout-numbering-m< مليار[ و>%%spellout-numbering-m>]"],
+    [1000000000000, 1000000000000, "ترليون[ و>%%spellout-numbering-m>]"],
+    [2000000000000, 1000000000000, "<%%spellout-numbering-m< ترليون[ و>%%spellout-numbering-m>]"],
+    [1000000000000000, 1000000000000000, "كوادرليون[ و>%%spellout-numbering-m>]"],
+    [2000000000000000, 1000000000000000, "<%%spellout-numbering-m< كوادرليون[ و>%%spellout-numbering-m>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ]
+  },
+  "%spellout-cardinal-masculine": {
+   "int": [
+    [0, 1, "صفر"],
+    [1, 1, "واحد"],
+    [2, 1, "إثنان"],
+    [3, 1, "ثلاثة"],
+    [4, 1, "أربعة"],
+    [5, 1, "خمسة"],
+    [6, 1, "ستة"],
+    [7, 1, "سبعة"],
+    [8, 1, "ثمانية"],
+    [9, 1, "تسعة"],
+    [10, 10, "عشرة"],
+    [11, 10, "إحدى عشر"],
+    [12, 10, "إثنا عشر"],
+    [13, 10, ">> عشر"],
+    [20, 10, "[>%%spellout-numbering-m> و]عشرون"],
+    [30, 10, "[>%%spellout-numbering-m> و]ثلاثون"],
+    [40, 10, "[>%%spellout-numbering-m> و]أربعون"],
+    [50, 10, "[>%%spellout-numbering-m> و]خمسون"],
+    [60, 10, "[>%%spellout-numbering-m> و]ستون"],
+    [70, 10, "[>%%spellout-numbering-m> و]سبعون"],
+    [80, 10, "[>%%spellout-numbering-m> و]ثمانون"],
+    [90, 10, "[>%%spellout-numbering-m> و]تسعون"],
+    [100, 100, "مائة[ و>%%spellout-numbering-m>]"],
+    [200, 100, "مائتان[ و>%%spellout-numbering-m>]"],
+    [300, 100, "<%spellout-numbering< مائة[ و>%%spellout-numbering-m>]"],
+    [1000, 1000, "ألف[ و>%%spellout-numbering-m>]"],
+    [2000, 1000, "ألفي[ و>%%spellout-numbering-m>]"],
+    [3000, 1000, "<%spellout-numbering< آلاف[ و>%%spellout-numbering-m>]"],
+    [11000, 1000, "<%%spellout-numbering-m< ألف[ و>%%spellout-numbering-m>]"],
+    [1000000, 1000000, "مليون[ و>%%spellout-numbering-m>]"],
+    [2000000, 1000000, "<%%spellout-numbering-m< مليون[ و>%%spellout-numbering-m>]"],
+    [1000000000, 1000000000, "مليار[ و>%%spellout-numbering-m>]"],
+    [2000000000, 1000000000, "<%%spellout-numbering-m< مليار[ و>%%spellout-numbering-m>]"],
+    [1000000000000, 1000000000000, "ترليون[ و>%%spellout-numbering-m>]"],
+    [2000000000000, 1000000000000, "<%%spellout-numbering-m< ترليون[ و>%%spellout-numbering-m>]"],
+    [1000000000000000, 1000000000000000, "كوادرليون[ و>%%spellout-numbering-m>]"],
+    [2000000000000000, 1000000000000000, "<%%spellout-numbering-m< كوادرليون[ و>%%spellout-numbering-m>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<%%spellout-numbering-m< فاصل >>"
+  },
+  "%%ordinal-ones-feminine": {
+   "int": [
+    [1, 1, "الحادية "],
+    [2, 1, "=%spellout-ordinal-feminine="],
+    [11, 10, "الحادية عشرة"],
+    [12, 10, "=%spellout-ordinal-feminine="]
+   ]
+  },
+  "%spellout-ordinal-feminine": {
+   "int": [
+    [0, 1, "صفر"],
+    [1, 1, "الأولى"],
+    [2, 1, "الثانية"],
+    [3, 1, "الثالثة"],
+    [4, 1, "الرابعة"],
+    [5, 1, "الخامسة"],
+    [6, 1, "السادسة"],
+    [7, 1, "السابعة"],
+    [8, 1, "الثامنة"],
+    [9, 1, "التاسعة"],
+    [10, 10, "العاشرة"],
+    [11, 10, "الحادية عشرة"],
+    [12, 10, ">> عشرة"],
+    [20, 10, "العشرون"],
+    [21, 10, ">%%ordinal-ones-feminine> والعشرون"],
+    [30, 10, "الثلاثون"],
+    [31, 10, ">%%ordinal-ones-feminine> والثلاثون"],
+    [40, 10, "الأربعون"],
+    [41, 10, ">%%ordinal-ones-feminine> والأربعون"],
+    [50, 10, "الخمسون"],
+    [51, 10, ">%%ordinal-ones-feminine> والخمسون"],
+    [60, 10, "الستون"],
+    [61, 10, ">%%ordinal-ones-feminine> والستون"],
+    [70, 10, "السبعون"],
+    [71, 10, ">%%ordinal-ones-feminine> والسبعون"],
+    [80, 10, "الثمانون"],
+    [81, 10, ">%%ordinal-ones-feminine> والثمانون"],
+    [90, 10, "التسعون"],
+    [91, 10, ">%%ordinal-ones-feminine> والتسعون"],
+    [100, 100, "المائة[ و>%spellout-cardinal-feminine>]"],
+    [200, 100, "المائتان[ و>%spellout-cardinal-feminine>]"],
+    [300, 100, "<%spellout-numbering< مائة[ و>%spellout-cardinal-feminine>]"],
+    [1000, 1000, "الألف[ و>%spellout-cardinal-feminine>]"],
+    [2000, 1000, "الألفي[ و>%spellout-cardinal-feminine>]"],
+    [3000, 1000, "<%spellout-cardinal-feminine< آلاف[ و>%spellout-cardinal-feminine>]"],
+    [11000, 1000, "<%spellout-cardinal-feminine< ألف[ و>%spellout-cardinal-feminine>]"],
+    [1000000, 1000000, "المليون[ و>%spellout-cardinal-feminine>]"],
+    [2000000, 1000000, "<%spellout-cardinal-feminine< الألف[ و>%spellout-cardinal-feminine>]"],
+    [1000000000, 1000000000, "المليار[ و>%spellout-cardinal-feminine>]"],
+    [2000000000, 1000000000, "<%spellout-cardinal-feminine< مليار[ و>%spellout-cardinal-feminine>]"],
+    [1000000000000, 1000000000000, "ترليون[ و>%spellout-cardinal-feminine>]"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-feminine< ترليون[ و>%spellout-cardinal-feminine>]"],
+    [1000000000000000, 1000000000000000, "كوادرليون[ و>%spellout-cardinal-feminine>]"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-feminine< كوادرليون[ و>%spellout-cardinal-feminine>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< فاصل >>"
+  },
+  "%%ordinal-ones-masculine": {
+   "int": [
+    [1, 1, "الحادي "],
+    [2, 1, "=%spellout-ordinal-masculine="],
+    [11, 10, "الحادي عشر"],
+    [12, 10, "=%spellout-ordinal-masculine="]
+   ]
+  },
+  "%spellout-ordinal-masculine": {
+   "int": [
+    [0, 1, "صفر"],
+    [1, 1, "الأول"],
+    [2, 1, "الثاني"],
+    [3, 1, "الثالث"],
+    [4, 1, "الرابع"],
+    [5, 1, "الخامس"],
+    [6, 1, "السادس"],
+    [7, 1, "السابع"],
+    [8, 1, "الثامن"],
+    [9, 1, "التاسع"],
+    [10, 10, "العاشر"],
+    [11, 10, "الحادي عشر"],
+    [12, 10, ">> عشر"],
+    [20, 10, "العشرون"],
+    [21, 10, ">%%ordinal-ones-masculine> والعشرون"],
+    [30, 10, "الثلاثون"],
+    [31, 10, ">%%ordinal-ones-masculine> والثلاثون"],
+    [40, 10, "الأربعون"],
+    [41, 10, ">%%ordinal-ones-masculine> والأربعون"],
+    [50, 10, "الخمسون"],
+    [51, 10, ">%%ordinal-ones-masculine> والخمسون"],
+    [60, 10, "الستون"],
+    [61, 10, ">%%ordinal-ones-masculine> والستون"],
+    [70, 10, "السبعون"],
+    [71, 10, ">%%ordinal-ones-masculine> والسبعون"],
+    [80, 10, "الثمانون"],
+    [81, 10, ">%%ordinal-ones-masculine> والثمانون"],
+    [90, 10, "التسعون"],
+    [91, 10, ">%%ordinal-ones-masculine> والتسعون"],
+    [100, 100, "المائة[ و>%%spellout-numbering-m>]"],
+    [200, 100, "المائتان[ و>%%spellout-numbering-m>]"],
+    [300, 100, "<%spellout-numbering< مائة[ و>%%spellout-numbering-m>]"],
+    [1000, 1000, "الألف[ و>%%spellout-numbering-m>]"],
+    [2000, 1000, "الألفي[ و>%%spellout-numbering-m>]"],
+    [3000, 1000, "<%spellout-numbering< آلاف[ و>%%spellout-numbering-m>]"],
+    [11000, 1000, "<%%spellout-numbering-m< ألف[ و>%%spellout-numbering-m>]"],
+    [1000000, 1000000, "المليون[ و>%%spellout-numbering-m>]"],
+    [2000000, 1000000, "<%%spellout-numbering-m< الألف[ و>%%spellout-numbering-m>]"],
+    [1000000000, 1000000000, "المليار[ و>%%spellout-numbering-m>]"],
+    [2000000000, 1000000000, "<%%spellout-numbering-m< مليار[ و>%%spellout-numbering-m>]"],
+    [1000000000000, 1000000000000, "ترليون[ و>%%spellout-numbering-m>]"],
+    [2000000000000, 1000000000000, "<%%spellout-numbering-m< ترليون[ و>%%spellout-numbering-m>]"],
+    [1000000000000000, 1000000000000000, "كوادرليون[ و>%%spellout-numbering-m>]"],
+    [2000000000000000, 1000000000000000, "<%%spellout-numbering-m< كوادرليون[ و>%%spellout-numbering-m>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< فاصل >>"
+  },
+  "%digits-ordinal": {
+   "int": [
+    [0, 1, "=#,##0="]
+   ]
+  }
+ },
+ "plurals": {
+  "zero": "n = 0",
+  "one": "n = 1",
+  "two": "n = 2",
+  "few": "n % 100 = 3..10",
+  "many": "n % 100 = 11..99"
+ },
+ "units": {
+  "acceleration-g-force": {
+   "gender": "feminine",
+   "short": [
+    "G",
+    "قوة تسارع"
+   ],
+   "forms": {
+    "other|": "قوة تسارع"
+   }
+  },
+  "acceleration-meter-per-square-second": {
+   "gender": "masculine",
+   "short": [
+    "m/s²",
+    "م/ث²"
+   ],
+   "forms": {
+    "zero|": "متر في الثانية المربعة",
+    "one|": "متر في الثانية المربعة",
+    "two|": "متر في الثانية المربعة",
+    "few|": "متر في الثانية المربعة",
+    "many|": "متر في الثانية المربعة",
+    "other|": "متر في الثانية المربعة"
+   }
+  },
+  "angle-arc-minute": {
+   "gender": "feminine",
+   "short": [
+    "′",
+    "دقائق قوسية",
+    "دقيقة قوسية"
+   ],
+   "forms": {
+    "few|": "دقائق قوسية",
+    "other|": "دقيقة قوسية"
+   }
+  },
+  "angle-arc-second": {
+   "gender": "feminine",
+   "short": [
+    "″",
+    "ثوانٍ قوسية",
+    "ثانية قوسية"
+   ],
+   "forms": {
+    "few|": "ثوانٍ قوسية",
+    "other|": "ثانية قوسية"
+   }
+  },
+  "angle-degree": {
+   "gender": "feminine",
+   "short": [
+    "°",
+    "درجات",
+    "درجة"
+   ],
+   "forms": {
+    "few|": "درجات",
+    "other|": "درجة"
+   }
+  },
+  "angle-radian": {
+   "gender": "masculine",
+   "short": [
+    "rad",
+    "راديان"
+   ],
+   "forms": {
+    "other|": "راديان"
+   }
+  },
+  "angle-revolution": {
+   "gender": "feminine",
+   "short": [
+    "rev",
+    "دورة"
+   ],
+   "forms": {
+    "few|": "دورات",
+    "other|": "دورة"
+   }
+  },
+  "angle-steradian": {
+   "gender": "",
+   "short": [
+    "sr",
+    "ستراديان"
+   ],
+   "forms": {
+    "other|": "ستراديان"
+   }
+  },
+  "area-acre": {
+   "gender": "",
+   "short": [
+    "ac",
+    "فدان"
+   ],
+   "forms": {
+    "other|": "فدان"
+   }
+  },
+  "area-dunam": {
+   "gender": "",
+   "short": [
+    "dunam",
+    "دونم"
+   ],
+   "forms": {
+    "other|": "دونم"
+   }
+  },
+  "area-hectare": {
+   "gender": "masculine",
+   "short": [
+    "ha",
+    "هكتار"
+   ],
+   "forms": {
+    "other|": "هكتار"
+   }
+  },
+  "area-square-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "cm²",
+    "سم²"
+   ],
+   "forms": {
+    "zero|": "سنتيمتر مربع",
+    "one|": "سنتيمتر مربع",
+    "two|": "سنتيمتر مربع",
+    "few|": "سنتيمتر مربع",
+    "many|": "سنتيمتر مربع",
+    "other|": "سنتيمتر مربع"
+   }
+  },
+  "area-square-foot": {
+   "gender": "",
+   "short": [
+    "ft²",
+    "قدم²"
+   ],
+   "forms": {
+    "zero|": "قدم مربعة",
+    "two|": "قدم مربعة",
+    "few|": "قدم مربعة",
+    "many|": "قدم مربعة",
+    "other|": "قدم مربعة"
+   }
+  },
+  "area-square-inch": {
+   "gender": "",
+   "short": [
+    "in²",
+    "بوصة²"
+   ],
+   "forms": {
+    "zero|": "بوصة مربعة",
+    "one|": "بوصة مربعة",
+    "two|": "بوصة مربعة",
+    "few|": "بوصة مربعة",
+    "many|": "بوصة مربعة",
+    "other|": "بوصة مربعة"
+   }
+  },
+  "area-square-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "km²",
+    "كم²"
+   ],
+   "forms": {
+    "zero|": "كيلومتر مربع",
+    "one|": "كيلومتر مربع",
+    "two|": "كيلومتر مربع",
+    "few|": "كيلومتر مربع",
+    "many|": "كيلومتر مربع",
+    "other|": "كيلومتر مربع"
+   }
+  },
+  "area-square-meter": {
+   "gender": "masculine",
+   "short": [
+    "m²",
+    "م²"
+   ],
+   "forms": {
+    "zero|": "متر مربع",
+    "one|": "متر مربع",
+    "two|": "متر مربع",
+    "few|": "متر مربع",
+    "many|": "متر مربع",
+    "other|": "متر مربع"
+   }
+  },
+  "area-square-mile": {
+   "gender": "",
+   "short": [
+    "mi²",
+    "ميل²"
+   ],
+   "forms": {
+    "zero|": "ميل مربع",
+    "one|": "ميل مربع",
+    "two|": "ميل مربع",
+    "few|": "ميل مربع",
+    "many|": "ميل مربع",
+    "other|": "ميل مربع"
+   }
+  },
+  "area-square-yard": {
+   "gender": "",
+   "short": [
+    "yd²",
+    "ياردة²"
+   ],
+   "forms": {
+    "zero|": "ياردة مربعة",
+    "one|": "ياردة مربعة",
+    "two|": "ياردة مربعة",
+    "few|": "ياردة مربعة",
+    "many|": "ياردة مربعة",
+    "other|": "ياردة مربعة"
+   }
+  },
+  "concentr-item": {
+   "gender": "masculine",
+   "short": [
+    "item",
+    "عناصر",
+    "عنصرًا",
+    "عنصر"
+   ],
+   "forms": {
+    "few|": "عناصر",
+    "many|": "عنصرًا",
+    "other|": "عنصر"
+   }
+  },
+  "concentr-karat": {
+   "gender": "masculine",
+   "short": [
+    "kt",
+    "قيراط"
+   ],
+   "forms": {
+    "few|": "قراريط",
+    "many|": "قيراطًا",
+    "other|": "قيراط"
+   }
+  },
+  "concentr-katal": {
+   "gender": "",
+   "short": [
+    "kat",
+    "كات"
+   ],
+   "forms": {
+    "zero|": "كاتال",
+    "one|": "كاتال",
+    "two|": "كاتال",
+    "few|": "كاتال",
+    "many|": "كاتال",
+    "other|": "كاتال"
+   }
+  },
+  "concentr-milligram-ofglucose-per-deciliter": {
+   "gender": "masculine",
+   "short": [
+    "mg/dL",
+    "مغم/ديسيل"
+   ],
+   "forms": {
+    "few|": "مغم/ديسيلتر",
+    "many|": "مغم/ديسيلتر",
+    "other|": "مغم/ديسيلتر"
+   }
+  },
+  "concentr-millimole-per-liter": {
+   "gender": "masculine",
+   "short": [
+    "mmol/L",
+    "م.مول/ل"
+   ],
+   "forms": {
+    "zero|": "ملي مول/لتر",
+    "one|": "ملي مول/لتر",
+    "two|": "ملي مول/لتر",
+    "few|": "ملي مول/لتر",
+    "many|": "ملي مول/لتر",
+    "other|": "ملي مول/لتر"
+   }
+  },
+  "concentr-mole": {
+   "gender": "masculine",
+   "short": [
+    "mol",
+    "مول"
+   ],
+   "forms": {
+    "other|": "مول"
+   }
+  },
+  "concentr-ofglucose": {
+   "gender": "",
+   "short": [
+    "Glc",
+    "سكّري"
+   ],
+   "forms": {
+    "other|": "سكّري"
+   }
+  },
+  "concentr-part": {
+   "gender": "",
+   "short": [
+    "part",
+    "أجزاء",
+    "جزءًا",
+    "جزء"
+   ],
+   "forms": {
+    "few|": "أجزاء",
+    "many|": "جزءًا",
+    "other|": "جزء"
+   }
+  },
+  "concentr-part-per-1e6": {
+   "gender": "masculine",
+   "short": [
+    "ppm",
+    "جزء/مليون"
+   ],
+   "forms": {
+    "zero|": "جزء في المليون",
+    "one|": "جزء في المليون",
+    "few|": "أجزاء في المليون",
+    "many|": "جزءًا في المليون",
+    "other|": "جزء في المليون"
+   }
+  },
+  "concentr-part-per-1e9": {
+   "gender": "masculine",
+   "short": [
+    "ppb",
+    "أجزاء/مليار",
+    "جزءًا/مليار",
+    "جزء/مليار"
+   ],
+   "forms": {
+    "zero|": "جزء بالمليار",
+    "one|": "جزء بالمليار",
+    "few|": "أجزاء بالمليار",
+    "many|": "جزءًا بالمليار",
+    "other|": "جزء بالمليار"
+   }
+  },
+  "concentr-percent": {
+   "gender": "feminine",
+   "short": [
+    "%",
+    "٪"
+   ],
+   "forms": {
+    "one|": "بالمائة",
+    "other|": "بالمائة"
+   }
+  },
+  "concentr-permille": {
+   "gender": "masculine",
+   "short": [
+    "‰",
+    "؉"
+   ],
+   "forms": {
+    "zero|": "في الألف",
+    "one|": "في الألف",
+    "two|": "في الألف",
+    "few|": "في الألف",
+    "many|": "في الألف",
+    "other|": "في الألف"
+   }
+  },
+  "consumption-liter-per-100-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "L/100km",
+    "لتر/١٠٠ كم"
+   ],
+   "forms": {
+    "zero|": "لتر لكل ١٠٠ كيلومتر",
+    "one|": "لتر لكل ١٠٠ كيلومتر",
+    "few|": "لترات لكل ١٠٠ كيلومتر",
+    "many|": "لترًا لكل ١٠٠ كيلومتر",
+    "other|": "لتر لكل ١٠٠ كيلومتر"
+   }
+  },
+  "consumption-liter-per-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "L/km",
+    "لتر/كم"
+   ],
+   "forms": {
+    "zero|": "لتر لكل كيلومتر",
+    "one|": "لتر لكل كيلومتر",
+    "few|": "لترات لكل كيلومتر",
+    "many|": "لترًا لكل كيلومتر",
+    "other|": "لتر لكل كيلومتر"
+   }
+  },
+  "consumption-mile-per-gallon": {
+   "gender": "",
+   "short": [
+    "mpg US",
+    "ميل/غالون"
+   ],
+   "forms": {
+    "zero|": "ميل لكل غالون",
+    "one|": "ميل لكل غالون",
+    "few|": "أميال لكل غالون",
+    "many|": "ميلًا لكل غالون",
+    "other|": "ميل لكل غالون"
+   }
+  },
+  "consumption-mile-per-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "mpg Imp.",
+    "ميل/غ. إمبراطوري"
+   ],
+   "forms": {
+    "zero|": "ميل لكل غالون إمبراطوري",
+    "one|": "ميل لكل غالون إمبراطوري",
+    "few|": "أميال لكل غالون إمبراطوري",
+    "many|": "ميلًا لكل غالون إمبراطوري",
+    "other|": "ميل لكل غالون إمبراطوري"
+   }
+  },
+  "digital-bit": {
+   "gender": "masculine",
+   "short": [
+    "bit",
+    "بت"
+   ],
+   "forms": {
+    "other|": "بت"
+   }
+  },
+  "digital-byte": {
+   "gender": "masculine",
+   "short": [
+    "byte",
+    "بايت"
+   ],
+   "forms": {
+    "other|": "بايت"
+   }
+  },
+  "digital-gigabit": {
+   "gender": "masculine",
+   "short": [
+    "Gb",
+    "غيغابت"
+   ],
+   "forms": {
+    "other|": "غيغابت"
+   }
+  },
+  "digital-gigabyte": {
+   "gender": "masculine",
+   "short": [
+    "GB",
+    "غ.ب"
+   ],
+   "forms": {
+    "zero|": "غيغابايت",
+    "one|": "غيغابايت",
+    "two|": "غيغابايت",
+    "few|": "غيغابايت",
+    "many|": "غيغابايت",
+    "other|": "غيغابايت"
+   }
+  },
+  "digital-kilobit": {
+   "gender": "masculine",
+   "short": [
+    "kb",
+    "كيلوبت"
+   ],
+   "forms": {
+    "other|": "كيلوبت"
+   }
+  },
+  "digital-kilobyte": {
+   "gender": "masculine",
+   "short": [
+    "kB",
+    "كيلوبايت"
+   ],
+   "forms": {
+    "other|": "كيلوبايت"
+   }
+  },
+  "digital-megabit": {
+   "gender": "masculine",
+   "short": [
+    "Mb",
+    "ميغابت"
+   ],
+   "forms": {
+    "other|": "ميغابت"
+   }
+  },
+  "digital-megabyte": {
+   "gender": "masculine",
+   "short": [
+    "MB",
+    "م.ب"
+   ],
+   "forms": {
+    "zero|": "ميغابايت",
+    "one|": "ميغابايت",
+    "two|": "ميغابايت",
+    "few|": "ميغابايت",
+    "many|": "ميغابايت",
+    "other|": "ميغابايت"
+   }
+  },
+  "digital-petabyte": {
+   "gender": "masculine",
+   "short": [
+    "PB",
+    "بيتابايت"
+   ],
+   "forms": {
+    "other|": "بيتابايت"
+   }
+  },
+  "digital-terabit": {
+   "gender": "masculine",
+   "short": [
+    "Tb",
+    "تيرابت"
+   ],
+   "forms": {
+    "other|": "تيرابت"
+   }
+  },
+  "digital-terabyte": {
+   "gender": "masculine",
+   "short": [
+    "TB",
+    "تيرابايت"
+   ],
+   "forms": {
+    "other|": "تيرابايت"
+   }
+  },
+  "duration-century": {
+   "gender": "masculine",
+   "short": [
+    "c",
+    "قرون",
+    "قرنًا",
+    "قرن"
+   ],
+   "forms": {
+    "few|": "قرون",
+    "many|": "قرنًا",
+    "other|": "قرن"
+   }
+  },
+  "duration-day": {
+   "gender": "masculine",
+   "short": [
+    "d",
+    "أيام",
+    "يومًا",
+    "يوم"
+   ],
+   "forms": {
+    "few|": "أيام",
+    "many|": "يومًا",
+    "other|": "يوم"
+   }
+  },
+  "duration-decade": {
+   "gender": "masculine",
+   "short": [
+    "dec",
+    "عقود",
+    "عقدًا",
+    "عقد"
+   ],
+   "forms": {
+    "few|": "عقود",
+    "many|": "عقدًا",
+    "other|": "عقد"
+   }
+  },
+  "duration-hour": {
+   "gender": "feminine",
+   "short": [
+    "h",
+    "س"
+   ],
+   "forms": {
+    "zero|": "ساعة",
+    "few|": "ساعات",
+    "many|": "ساعة",
+    "other|": "ساعة"
+   }
+  },
+  "duration-microsecond": {
+   "gender": "feminine",
+   "short": [
+    "μs",
+    "م.ث."
+   ],
+   "forms": {
+    "zero|": "ميكروثانية",
+    "one|": "ميكروثانية",
+    "two|": "ميكروثانية",
+    "few|": "ميكروثانية",
+    "many|": "ميكروثانية",
+    "other|": "ميكروثانية"
+   }
+  },
+  "duration-millisecond": {
+   "gender": "feminine",
+   "short": [
+    "ms",
+    "ملي ث"
+   ],
+   "forms": {
+    "zero|": "ملي ثانية",
+    "one|": "ملي ثانية",
+    "two|": "ملي ثانية",
+    "few|": "ملي ثانية",
+    "many|": "ملي ثانية",
+    "other|": "ملي ثانية"
+   }
+  },
+  "duration-minute": {
+   "gender": "feminine",
+   "short": [
+    "min",
+    "د"
+   ],
+   "forms": {
+    "zero|": "دقيقة",
+    "few|": "دقائق",
+    "many|": "دقيقة",
+    "other|": "دقيقة"
+   }
+  },
+  "duration-month": {
+   "gender": "masculine",
+   "short": [
+    "m",
+    "أشهر",
+    "شهرًا",
+    "شهر"
+   ],
+   "forms": {
+    "few|": "أشهر",
+    "many|": "شهرًا",
+    "other|": "شهر"
+   }
+  },
+  "duration-nanosecond": {
+   "gender": "feminine",
+   "short": [
+    "ns",
+    "ن.ث."
+   ],
+   "forms": {
+    "zero|": "نانو ثانية",
+    "one|": "نانو ثانية",
+    "two|": "نانو ثانية",
+    "few|": "نانو ثانية",
+    "many|": "نانو ثانية",
+    "other|": "نانو ثانية"
+   }
+  },
+  "duration-night": {
+   "gender": "feminine",
+   "short": [
+    "night",
+    "ليالٍ",
+    "ليلةً",
+    "ليلة"
+   ],
+   "forms": {
+    "few|": "ليالٍ",
+    "many|": "ليلةً",
+    "other|": "ليلة"
+   }
+  },
+  "duration-quarter": {
+   "gender": "masculine",
+   "short": [
+    "q",
+    "أرباع",
+    "ربعًا",
+    "ربع"
+   ],
+   "forms": {
+    "zero|": "ربع سنوي",
+    "few|": "أرباع سنوية",
+    "many|": "ربعًا سنويًا",
+    "other|": "ربع سنوي"
+   }
+  },
+  "duration-second": {
+   "gender": "feminine",
+   "short": [
+    "s",
+    "ث"
+   ],
+   "forms": {
+    "zero|": "ثانية",
+    "few|": "ثوان",
+    "many|": "ثانية",
+    "other|": "ثانية"
+   }
+  },
+  "duration-week": {
+   "gender": "masculine",
+   "short": [
+    "w",
+    "أسابيع",
+    "أسبوعًا",
+    "أسبوع"
+   ],
+   "forms": {
+    "few|": "أسابيع",
+    "many|": "أسبوعًا",
+    "other|": "أسبوع"
+   }
+  },
+  "duration-year": {
+   "gender": "feminine",
+   "short": [
+    "y",
+    "سنوات",
+    "سنة"
+   ],
+   "forms": {
+    "few|": "سنوات",
+    "other|": "سنة"
+   }
+  },
+  "electric-ampere": {
+   "gender": "masculine",
+   "short": [
+    "A",
+    "أمبير"
+   ],
+   "forms": {
+    "other|": "أمبير"
+   }
+  },
+  "electric-coulomb": {
+   "gender": "",
+   "short": [
+    "C",
+    "كول"
+   ],
+   "forms": {
+    "zero|": "كولوم",
+    "one|": "كولوم",
+    "two|": "كولوم",
+    "few|": "كولوم",
+    "many|": "كولوم",
+    "other|": "كولوم"
+   }
+  },
+  "electric-farad": {
+   "gender": "",
+   "short": [
+    "F",
+    "ف"
+   ],
+   "forms": {
+    "zero|": "فاراد",
+    "one|": "فاراد",
+    "two|": "فاراد",
+    "few|": "فاراد",
+    "many|": "فاراد",
+    "other|": "فاراد"
+   }
+  },
+  "electric-henry": {
+   "gender": "",
+   "short": [
+    "H",
+    "ه"
+   ],
+   "forms": {
+    "zero|": "هنري",
+    "one|": "هنري",
+    "two|": "هنري",
+    "few|": "هنري",
+    "many|": "هنري",
+    "other|": "هنري"
+   }
+  },
+  "electric-milliampere": {
+   "gender": "masculine",
+   "short": [
+    "mA",
+    "م أمبير"
+   ],
+   "forms": {
+    "zero|": "ملي أمبير",
+    "one|": "ملي أمبير",
+    "two|": "ملي أمبير",
+    "few|": "ملي أمبير",
+    "many|": "ملي أمبير",
+    "other|": "ملي أمبير"
+   }
+  },
+  "electric-ohm": {
+   "gender": "masculine",
+   "short": [
+    "Ω",
+    "أوم"
+   ],
+   "forms": {
+    "other|": "أوم"
+   }
+  },
+  "electric-siemens": {
+   "gender": "",
+   "short": [
+    "S",
+    "س"
+   ],
+   "forms": {
+    "zero|": "سيمنز",
+    "one|": "سيمنز",
+    "two|": "سيمنز",
+    "few|": "سيمنز",
+    "many|": "سيمنز",
+    "other|": "سيمنز"
+   }
+  },
+  "electric-volt": {
+   "gender": "masculine",
+   "short": [
+    "V",
+    "فولت"
+   ],
+   "forms": {
+    "other|": "فولت"
+   }
+  },
+  "energy-becquerel": {
+   "gender": "",
+   "short": [
+    "Bq",
+    "بيكريل"
+   ],
+   "forms": {
+    "other|": "بيكريل"
+   }
+  },
+  "energy-british-thermal-unit": {
+   "gender": "",
+   "short": [
+    "Btu",
+    "وحدات حرارية بريطانية",
+    "وحدة حرارية بريطانية"
+   ],
+   "forms": {
+    "few|": "وحدات حرارية بريطانية",
+    "other|": "وحدة حرارية بريطانية"
+   }
+  },
+  "energy-calorie": {
+   "gender": "feminine",
+   "short": [
+    "cal",
+    "سع"
+   ],
+   "forms": {
+    "zero|": "سعرة",
+    "one|": "سعرة",
+    "two|": "سعرة",
+    "few|": "سعرة",
+    "many|": "سعرة",
+    "other|": "سعرة"
+   }
+  },
+  "energy-calorie-it": {
+   "gender": "",
+   "short": [
+    "cal-IT",
+    "سع-it"
+   ],
+   "forms": {
+    "zero|": "سعرة-it",
+    "one|": "سعرة-it",
+    "two|": "سعرة-it",
+    "few|": "سعرة-it",
+    "many|": "سعرة-it",
+    "other|": "سعرة-it"
+   }
+  },
+  "energy-electronvolt": {
+   "gender": "",
+   "short": [
+    "eV",
+    "إلكترون فولت"
+   ],
+   "forms": {
+    "other|": "إلكترون فولت"
+   }
+  },
+  "energy-foodcalorie": {
+   "gender": "",
+   "short": [
+    "سع"
+   ],
+   "forms": {
+    "zero|": "سعرة",
+    "one|": "سعرة",
+    "two|": "سعرة",
+    "few|": "سعرة",
+    "many|": "سعرة",
+    "other|": "سعرة"
+   }
+  },
+  "energy-gray": {
+   "gender": "",
+   "short": [
+    "Gy",
+    "جراي"
+   ],
+   "forms": {
+    "other|": "جراي"
+   }
+  },
+  "energy-joule": {
+   "gender": "masculine",
+   "short": [
+    "J",
+    "جول"
+   ],
+   "forms": {
+    "other|": "جول"
+   }
+  },
+  "energy-kilocalorie": {
+   "gender": "masculine",
+   "short": [
+    "kcal",
+    "ك سعرة"
+   ],
+   "forms": {
+    "zero|": "كيلو سعرة",
+    "one|": "كيلو سعرة",
+    "two|": "كيلو سعرة",
+    "few|": "كيلو سعرة",
+    "many|": "كيلو سعرة",
+    "other|": "كيلو سعرة"
+   }
+  },
+  "energy-kilojoule": {
+   "gender": "masculine",
+   "short": [
+    "kJ",
+    "ك جول"
+   ],
+   "forms": {
+    "zero|": "كيلو جول",
+    "one|": "كيلو جول",
+    "two|": "كيلو جول",
+    "few|": "كيلو جول",
+    "many|": "كيلو جول",
+    "other|": "كيلو جول"
+   }
+  },
+  "energy-kilowatt-hour": {
+   "gender": "masculine",
+   "short": [
+    "kWh",
+    "ك.و.س"
+   ],
+   "forms": {
+    "zero|": "كيلو واط/ساعة",
+    "one|": "كيلو واط/ساعة",
+    "two|": "كيلو واط/ساعة",
+    "few|": "كيلو واط/ساعة",
+    "many|": "كيلو واط/ساعة",
+    "other|": "كيلو واط/ساعة"
+   }
+  },
+  "energy-sievert": {
+   "gender": "",
+   "short": [
+    "Sv",
+    "زيف"
+   ],
+   "forms": {
+    "zero|": "زيفرت",
+    "one|": "زيفرت",
+    "two|": "زيفرت",
+    "few|": "زيفرت",
+    "many|": "زيفرت",
+    "other|": "زيفرت"
+   }
+  },
+  "energy-therm-us": {
+   "gender": "",
+   "short": [
+    "US therm",
+    "وحدات حرارية أمريكية",
+    "وحدة حرارية أمريكية"
+   ],
+   "forms": {
+    "few|": "وحدات حرارية أمريكية",
+    "other|": "وحدة حرارية أمريكية"
+   }
+  },
+  "force-kilogram-force": {
+   "gender": "",
+   "short": [
+    "kgf",
+    "كغ ث"
+   ],
+   "forms": {
+    "zero|": "كيلوغرام ثقلي",
+    "one|": "كيلوغرام ثقلي",
+    "two|": "كيلوغرام ثقلي",
+    "few|": "كيلوغرام ثقلي",
+    "many|": "كيلوغرام ثقلي",
+    "other|": "كيلوغرام ثقلي"
+   }
+  },
+  "force-kilowatt-hour-per-100-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "kWh/100km",
+    "ك.و.س لكل 100 كم"
+   ],
+   "forms": {
+    "zero|": "كيلوواط ساعة لكل 100 كيلومتر",
+    "one|": "كيلوواط ساعة لكل 100 كيلومتر",
+    "two|": "كيلوواط ساعة لكل 100 كيلومتر",
+    "few|": "كيلوواط ساعة لكل 100 كيلومتر",
+    "many|": "كيلوواط ساعة لكل 100 كيلومتر",
+    "other|": "كيلوواط ساعة لكل 100 كيلومتر"
+   }
+  },
+  "force-newton": {
+   "gender": "masculine",
+   "short": [
+    "N",
+    "نيوتن"
+   ],
+   "forms": {
+    "other|": "نيوتن"
+   }
+  },
+  "force-pound-force": {
+   "gender": "",
+   "short": [
+    "lbf",
+    "باوند قوة"
+   ],
+   "forms": {
+    "other|": "باوند قوة"
+   }
+  },
+  "frequency-gigahertz": {
+   "gender": "masculine",
+   "short": [
+    "GHz",
+    "غ هرتز"
+   ],
+   "forms": {
+    "zero|": "غيغا هرتز",
+    "one|": "غيغا هرتز",
+    "two|": "غيغا هرتز",
+    "few|": "غيغا هرتز",
+    "many|": "غيغا هرتز",
+    "other|": "غيغا هرتز"
+   }
+  },
+  "frequency-hertz": {
+   "gender": "masculine",
+   "short": [
+    "Hz",
+    "هرتز"
+   ],
+   "forms": {
+    "other|": "هرتز"
+   }
+  },
+  "frequency-kilohertz": {
+   "gender": "masculine",
+   "short": [
+    "kHz",
+    "ك هرتز"
+   ],
+   "forms": {
+    "zero|": "كيلو هرتز",
+    "one|": "كيلو هرتز",
+    "two|": "كيلو هرتز",
+    "few|": "كيلو هرتز",
+    "many|": "كيلو هرتز",
+    "other|": "كيلو هرتز"
+   }
+  },
+  "frequency-megahertz": {
+   "gender": "masculine",
+   "short": [
+    "MHz",
+    "م هرتز"
+   ],
+   "forms": {
+    "zero|": "ميغا هرتز",
+    "one|": "ميغا هرتز",
+    "two|": "ميغا هرتز",
+    "few|": "ميغا هرتز",
+    "many|": "ميغا هرتز",
+    "other|": "ميغا هرتز"
+   }
+  },
+  "graphics-dot-per-centimeter": {
+   "gender": "",
+   "short": [
+    "نقطة/سم",
+    "نقاط/سم"
+   ],
+   "forms": {
+    "zero|": "نقطة لكل سنتيمتر",
+    "one|": "نقطة لكل سنتيمتر",
+    "few|": "نقاط لكل سنتيمتر",
+    "many|": "نقطة لكل سنتيمتر",
+    "other|": "نقطة لكل سنتيمتر"
+   }
+  },
+  "graphics-dot-per-inch": {
+   "gender": "",
+   "short": [
+    "نقطة/بوصة",
+    "نقاط/بوصة"
+   ],
+   "forms": {
+    "zero|": "نقطة لكل بوصة",
+    "one|": "نقطة لكل بوصة",
+    "few|": "نقاط لكل بوصة",
+    "many|": "نقطة لكل بوصة",
+    "other|": "نقطة لكل بوصة"
+   }
+  },
+  "graphics-em": {
+   "gender": "masculine",
+   "short": [
+    "em",
+    "إم"
+   ],
+   "forms": {
+    "other|": "إم"
+   }
+  },
+  "graphics-megapixel": {
+   "gender": "masculine",
+   "short": [
+    "MP",
+    "م.بكسل"
+   ],
+   "forms": {
+    "zero|": "ميغابكسل",
+    "one|": "ميغابكسل",
+    "two|": "ميغابكسل",
+    "few|": "ميغابكسل",
+    "many|": "ميغابكسل",
+    "other|": "ميغابكسل"
+   }
+  },
+  "graphics-pixel": {
+   "gender": "masculine",
+   "short": [
+    "px",
+    "بكسل"
+   ],
+   "forms": {
+    "other|": "بكسل"
+   }
+  },
+  "graphics-pixel-per-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "ppcm",
+    "بكسل/سم"
+   ],
+   "forms": {
+    "zero|": "بكسل لكل سنتيمتر",
+    "one|": "بكسل لكل سنتيمتر",
+    "two|": "بكسل لكل سنتيمتر",
+    "few|": "بكسل لكل سنتيمتر",
+    "many|": "بكسل لكل سنتيمتر",
+    "other|": "بكسل لكل سنتيمتر"
+   }
+  },
+  "graphics-pixel-per-inch": {
+   "gender": "",
+   "short": [
+    "ppi",
+    "بكسل/بوصة"
+   ],
+   "forms": {
+    "zero|": "بكسل لكل بوصة",
+    "one|": "بكسل لكل بوصة",
+    "two|": "بكسل لكل بوصة",
+    "few|": "بكسل لكل بوصة",
+    "many|": "بكسل لكل بوصة",
+    "other|": "بكسل لكل بوصة"
+   }
+  },
+  "length-astronomical-unit": {
+   "gender": "",
+   "short": [
+    "au",
+    "و.ف."
+   ],
+   "forms": {
+    "zero|": "وحدة فلكية",
+    "two|": "وحدة فلكية",
+    "few|": "وحدة فلكية",
+    "many|": "وحدة فلكية",
+    "other|": "وحدة فلكية"
+   }
+  },
+  "length-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "cm",
+    "سم"
+   ],
+   "forms": {
+    "zero|": "سنتيمتر",
+    "one|": "سنتيمتر",
+    "two|": "سنتيمتر",
+    "few|": "سنتيمتر",
+    "many|": "سنتيمتر",
+    "other|": "سنتيمتر"
+   }
+  },
+  "length-decimeter": {
+   "gender": "masculine",
+   "short": [
+    "dm",
+    "دسم"
+   ],
+   "forms": {
+    "zero|": "ديسيمتر",
+    "one|": "ديسيمتر",
+    "two|": "ديسيمتر",
+    "few|": "ديسيمتر",
+    "many|": "ديسيمتر",
+    "other|": "ديسيمتر"
+   }
+  },
+  "length-earth-radius": {
+   "gender": "",
+   "short": [
+    "R⊕",
+    "نق أرضي"
+   ],
+   "forms": {
+    "zero|": "نصف قطر أرضي",
+    "one|": "نصف قطر أرضي",
+    "two|": "نصف قطر أرضي",
+    "few|": "نصف قطر أرضي",
+    "many|": "نصف قطر أرضي",
+    "other|": "نصف قطر أرضي"
+   }
+  },
+  "length-fathom": {
+   "gender": "",
+   "short": [
+    "fth",
+    "قامة"
+   ],
+   "forms": {
+    "other|": "قامة"
+   }
+  },
+  "length-foot": {
+   "gender": "",
+   "short": [
+    "ft",
+    "قدم"
+   ],
+   "forms": {
+    "other|": "قدم"
+   }
+  },
+  "length-furlong": {
+   "gender": "",
+   "short": [
+    "fur",
+    "فرلنغ"
+   ],
+   "forms": {
+    "other|": "فرلنغ"
+   }
+  },
+  "length-inch": {
+   "gender": "",
+   "short": [
+    "in",
+    "بوصة"
+   ],
+   "forms": {
+    "other|": "بوصة"
+   }
+  },
+  "length-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "km",
+    "كم"
+   ],
+   "forms": {
+    "zero|": "كيلومتر",
+    "one|": "كيلومتر",
+    "two|": "كيلومتر",
+    "few|": "كيلومترات",
+    "many|": "كيلومترًا",
+    "other|": "كيلومتر"
+   }
+  },
+  "length-light-year": {
+   "gender": "",
+   "short": [
+    "ly",
+    "سنوات ضوئية",
+    "سنة ضوئية"
+   ],
+   "forms": {
+    "few|": "سنوات ضوئية",
+    "other|": "سنة ضوئية"
+   }
+  },
+  "length-meter": {
+   "gender": "masculine",
+   "short": [
+    "m",
+    "أمتار",
+    "مترًا",
+    "متر"
+   ],
+   "forms": {
+    "two|": "متر",
+    "few|": "أمتار",
+    "many|": "مترًا",
+    "other|": "متر"
+   }
+  },
+  "length-micrometer": {
+   "gender": "masculine",
+   "short": [
+    "μm",
+    "ميكرومتر"
+   ],
+   "forms": {
+    "other|": "ميكرومتر"
+   }
+  },
+  "length-mile": {
+   "gender": "",
+   "short": [
+    "mi",
+    "ميل"
+   ],
+   "forms": {
+    "few|": "أميال",
+    "many|": "ميلاً",
+    "other|": "ميل"
+   }
+  },
+  "length-mile-scandinavian": {
+   "gender": "masculine",
+   "short": [
+    "smi",
+    "ميل اسكندنافي"
+   ],
+   "forms": {
+    "other|": "ميل اسكندنافي"
+   }
+  },
+  "length-millimeter": {
+   "gender": "masculine",
+   "short": [
+    "mm",
+    "مم"
+   ],
+   "forms": {
+    "zero|": "مليمتر",
+    "one|": "مليمتر",
+    "two|": "مليمتر",
+    "few|": "مليمتر",
+    "many|": "مليمتر",
+    "other|": "مليمتر"
+   }
+  },
+  "length-nanometer": {
+   "gender": "masculine",
+   "short": [
+    "nm",
+    "نانو متر"
+   ],
+   "forms": {
+    "other|": "نانو متر"
+   }
+  },
+  "length-nautical-mile": {
+   "gender": "",
+   "short": [
+    "nmi",
+    "ميل بحري"
+   ],
+   "forms": {
+    "other|": "ميل بحري"
+   }
+  },
+  "length-parsec": {
+   "gender": "",
+   "short": [
+    "pc",
+    "فرسخ فلكي"
+   ],
+   "forms": {
+    "other|": "فرسخ فلكي"
+   }
+  },
+  "length-picometer": {
+   "gender": "masculine",
+   "short": [
+    "pm",
+    "بيكومتر"
+   ],
+   "forms": {
+    "other|": "بيكومتر"
+   }
+  },
+  "length-point": {
+   "gender": "feminine",
+   "short": [
+    "pt",
+    "نقاط",
+    "نقطة"
+   ],
+   "forms": {
+    "few|": "نقاط",
+    "other|": "نقطة"
+   }
+  },
+  "length-solar-radius": {
+   "gender": "",
+   "short": [
+    "R☉",
+    "نق شمسي"
+   ],
+   "forms": {
+    "zero|": "نصف قطر شمسي",
+    "one|": "نصف قطر شمسي",
+    "two|": "نصف قطر شمسي",
+    "few|": "نصف قطر شمسي",
+    "many|": "نصف قطر شمسي",
+    "other|": "نصف قطر شمسي"
+   }
+  },
+  "length-yard": {
+   "gender": "",
+   "short": [
+    "yd",
+    "ياردة"
+   ],
+   "forms": {
+    "other|": "ياردة"
+   }
+  },
+  "light-candela": {
+   "gender": "feminine",
+   "short": [
+    "cd",
+    "شمعة"
+   ],
+   "forms": {
+    "other|": "شمعة"
+   }
+  },
+  "light-lumen": {
+   "gender": "masculine",
+   "short": [
+    "lm",
+    "لومن"
+   ],
+   "forms": {
+    "other|": "لومن"
+   }
+  },
+  "light-lux": {
+   "gender": "masculine",
+   "short": [
+    "lx",
+    "لكس"
+   ],
+   "forms": {
+    "other|": "لكس"
+   }
+  },
+  "light-solar-luminosity": {
+   "gender": "",
+   "short": [
+    "L☉",
+    "ضياء شمسي"
+   ],
+   "forms": {
+    "other|": "ضياء شمسي"
+   }
+  },
+  "magnetic-tesla": {
+   "gender": "",
+   "short": [
+    "T",
+    "تسلا"
+   ],
+   "forms": {
+    "other|": "تسلا"
+   }
+  },
+  "magnetic-weber": {
+   "gender": "",
+   "short": [
+    "Wb",
+    "ويبر"
+   ],
+   "forms": {
+    "other|": "ويبر"
+   }
+  },
+  "mass-carat": {
+   "gender": "masculine",
+   "short": [
+    "CD",
+    "قيراط"
+   ],
+   "forms": {
+    "few|": "قراريط",
+    "many|": "قيراطًا",
+    "other|": "قيراط"
+   }
+  },
+  "mass-dalton": {
+   "gender": "",
+   "short": [
+    "Da",
+    "دالتون"
+   ],
+   "forms": {
+    "other|": "دالتون"
+   }
+  },
+  "mass-earth-mass": {
+   "gender": "",
+   "short": [
+    "M⊕",
+    "كتلة أرضية"
+   ],
+   "forms": {
+    "other|": "كتلة أرضية"
+   }
+  },
+  "mass-grain": {
+   "gender": "",
+   "short": [
+    "grain",
+    "قمحة"
+   ],
+   "forms": {
+    "other|": "قمحة"
+   }
+  },
+  "mass-gram": {
+   "gender": "masculine",
+   "short": [
+    "g",
+    "غرام"
+   ],
+   "forms": {
+    "few|": "غرامات",
+    "many|": "غرامًا",
+    "other|": "غرام"
+   }
+  },
+  "mass-kilogram": {
+   "gender": "masculine",
+   "short": [
+    "kg",
+    "كغم"
+   ],
+   "forms": {
+    "zero|": "كيلوغرام",
+    "one|": "كيلوغرام",
+    "two|": "كيلوغرام",
+    "few|": "كيلوغرام",
+    "many|": "كيلوغرام",
+    "other|": "كيلوغرام"
+   }
+  },
+  "mass-microgram": {
+   "gender": "masculine",
+   "short": [
+    "μg",
+    "مكغم"
+   ],
+   "forms": {
+    "zero|": "ميكروغرام",
+    "one|": "ميكروغرام",
+    "two|": "ميكروغرام",
+    "few|": "ميكروغرام",
+    "many|": "ميكروغرام",
+    "other|": "ميكروغرام"
+   }
+  },
+  "mass-milligram": {
+   "gender": "masculine",
+   "short": [
+    "mg",
+    "مغم"
+   ],
+   "forms": {
+    "zero|": "مليغرام",
+    "one|": "مليغرام",
+    "two|": "مليغرام",
+    "few|": "مليغرام",
+    "many|": "مليغرام",
+    "other|": "مليغرام"
+   }
+  },
+  "mass-ounce": {
+   "gender": "",
+   "short": [
+    "oz",
+    "أونصة"
+   ],
+   "forms": {
+    "one|": "أونصة",
+    "other|": "أونصة"
+   }
+  },
+  "mass-ounce-troy": {
+   "gender": "",
+   "short": [
+    "oz t",
+    "أونصة ترويسية"
+   ],
+   "forms": {
+    "other|": "أونصة ترويسية"
+   }
+  },
+  "mass-pound": {
+   "gender": "",
+   "short": [
+    "lb",
+    "رطل"
+   ],
+   "forms": {
+    "many|": "رطلًا",
+    "other|": "رطل"
+   }
+  },
+  "mass-solar-mass": {
+   "gender": "",
+   "short": [
+    "M☉",
+    "كتلة شمسية"
+   ],
+   "forms": {
+    "other|": "كتلة شمسية"
+   }
+  },
+  "mass-stone": {
+   "gender": "",
+   "short": [
+    "st",
+    "ستون"
+   ],
+   "forms": {
+    "other|": "ستون"
+   }
+  },
+  "mass-ton": {
+   "gender": "",
+   "short": [
+    "tn",
+    "طن"
+   ],
+   "forms": {
+    "few|": "أطنان",
+    "many|": "طنًا",
+    "other|": "طن"
+   }
+  },
+  "mass-tonne": {
+   "gender": "masculine",
+   "short": [
+    "t",
+    "ط.م"
+   ],
+   "forms": {
+    "zero|": "طن متري",
+    "one|": "طن متري",
+    "two|": "طن متري",
+    "few|": "طن متري",
+    "many|": "طن متري",
+    "other|": "طن متري"
+   }
+  },
+  "power-gigawatt": {
+   "gender": "masculine",
+   "short": [
+    "GW",
+    "غ واط"
+   ],
+   "forms": {
+    "zero|": "غيغا واط",
+    "one|": "غيغا واط",
+    "two|": "غيغا واط",
+    "few|": "غيغا واط",
+    "many|": "غيغا واط",
+    "other|": "غيغا واط"
+   }
+  },
+  "power-horsepower": {
+   "gender": "",
+   "short": [
+    "hp",
+    "حصان"
+   ],
+   "forms": {
+    "zero|": "قوة حصان",
+    "one|": "قوة حصان",
+    "two|": "قوة حصان",
+    "few|": "قوة حصان",
+    "many|": "قوة حصان",
+    "other|": "قوة حصان"
+   }
+  },
+  "power-kilowatt": {
+   "gender": "masculine",
+   "short": [
+    "kW",
+    "كيلوواط"
+   ],
+   "forms": {
+    "other|": "كيلوواط"
+   }
+  },
+  "power-megawatt": {
+   "gender": "masculine",
+   "short": [
+    "MW",
+    "م واط"
+   ],
+   "forms": {
+    "zero|": "ميغا واط",
+    "one|": "ميغا واط",
+    "two|": "ميغا واط",
+    "few|": "ميغا واط",
+    "many|": "ميغا واط",
+    "other|": "ميغا واط"
+   }
+  },
+  "power-milliwatt": {
+   "gender": "masculine",
+   "short": [
+    "mW",
+    "ملي واط"
+   ],
+   "forms": {
+    "other|": "ملي واط"
+   }
+  },
+  "power-watt": {
+   "gender": "masculine",
+   "short": [
+    "W",
+    "واط"
+   ],
+   "forms": {
+    "other|": "واط"
+   }
+  },
+  "pressure-atmosphere": {
+   "gender": "masculine",
+   "short": [
+    "atm",
+    "ض.ج"
+   ],
+   "forms": {
+    "one|": "ضغط جوي",
+    "other|": "ضغط جوي"
+   }
+  },
+  "pressure-bar": {
+   "gender": "masculine",
+   "short": [
+    "bar",
+    "بار"
+   ],
+   "forms": {
+    "other|": "بار"
+   }
+  },
+  "pressure-hectopascal": {
+   "gender": "masculine",
+   "short": [
+    "hPa",
+    "هكتوباسكال"
+   ],
+   "forms": {
+    "other|": "هكتوباسكال"
+   }
+  },
+  "pressure-inch-ofhg": {
+   "gender": "",
+   "short": [
+    "inHg",
+    "ب. زئبقية"
+   ],
+   "forms": {
+    "zero|": "بوصة زئبقية",
+    "one|": "بوصة زئبقية",
+    "two|": "بوصة زئبقية",
+    "few|": "بوصة زئبقية",
+    "many|": "بوصة زئبقية",
+    "other|": "بوصة زئبقية"
+   }
+  },
+  "pressure-kilopascal": {
+   "gender": "masculine",
+   "short": [
+    "kPa",
+    "ك.باسكال"
+   ],
+   "forms": {
+    "zero|": "كيلوباسكال",
+    "one|": "كيلوباسكال",
+    "two|": "كيلوباسكال",
+    "few|": "كيلوباسكال",
+    "many|": "كيلوباسكال",
+    "other|": "كيلوباسكال"
+   }
+  },
+  "pressure-megapascal": {
+   "gender": "masculine",
+   "short": [
+    "MPa",
+    "م.باسكال"
+   ],
+   "forms": {
+    "zero|": "ميغاباسكال",
+    "one|": "ميغاباسكال",
+    "two|": "ميغاباسكال",
+    "few|": "ميغاباسكال",
+    "many|": "ميغاباسكال",
+    "other|": "ميغاباسكال"
+   }
+  },
+  "pressure-millibar": {
+   "gender": "masculine",
+   "short": [
+    "mbar",
+    "م. بار"
+   ],
+   "forms": {
+    "zero|": "ملي بار",
+    "one|": "ملي بار",
+    "two|": "ملي بار",
+    "few|": "ملي بار",
+    "many|": "ملي بار",
+    "other|": "ملي بار"
+   }
+  },
+  "pressure-millimeter-ofhg": {
+   "gender": "masculine",
+   "short": [
+    "mm Hg",
+    "ملم زئبقي"
+   ],
+   "forms": {
+    "zero|": "مليمتر زئبقي",
+    "one|": "مليمتر زئبقي",
+    "two|": "مليمتر زئبقي",
+    "few|": "مليمتر زئبقي",
+    "many|": "مليمتر زئبقي",
+    "other|": "مليمتر زئبقي"
+   }
+  },
+  "pressure-ofhg": {
+   "gender": "",
+   "short": [
+    "Hg",
+    "زئبقي"
+   ],
+   "forms": {
+    "other|": "زئبقي"
+   }
+  },
+  "pressure-pascal": {
+   "gender": "masculine",
+   "short": [
+    "Pa",
+    "باسكال"
+   ],
+   "forms": {
+    "other|": "باسكال"
+   }
+  },
+  "pressure-pound-force-per-square-inch": {
+   "gender": "",
+   "short": [
+    "psi",
+    "رطل/بوصة²"
+   ],
+   "forms": {
+    "zero|": "رطل لكل بوصة مربعة",
+    "one|": "رطل لكل بوصة مربعة",
+    "two|": "رطل لكل بوصة مربعة",
+    "few|": "رطل لكل بوصة مربعة",
+    "many|": "رطل لكل بوصة مربعة",
+    "other|": "رطل لكل بوصة مربعة"
+   }
+  },
+  "speed-kilometer-per-hour": {
+   "gender": "masculine",
+   "short": [
+    "km/h",
+    "كم/س"
+   ],
+   "forms": {
+    "zero|": "كيلومتر في الساعة",
+    "one|": "كيلومتر في الساعة",
+    "two|": "كيلومتر في الساعة",
+    "few|": "كيلومتر في الساعة",
+    "many|": "كيلومتر في الساعة",
+    "other|": "كيلومتر في الساعة"
+   }
+  },
+  "speed-knot": {
+   "gender": "",
+   "short": [
+    "kn",
+    "عقدة"
+   ],
+   "forms": {
+    "other|": "عقدة"
+   }
+  },
+  "speed-light-speed": {
+   "gender": "",
+   "short": [
+    "light",
+    "ضوئية",
+    "ضوئي"
+   ],
+   "forms": {
+    "few|": "ضوئية",
+    "other|": "ضوئي"
+   }
+  },
+  "speed-meter-per-second": {
+   "gender": "masculine",
+   "short": [
+    "m/s",
+    "م/ث"
+   ],
+   "forms": {
+    "zero|": "متر في الثانية",
+    "one|": "متر في الثانية",
+    "two|": "متر في الثانية",
+    "few|": "متر في الثانية",
+    "many|": "متر في الثانية",
+    "other|": "متر في الثانية"
+   }
+  },
+  "speed-mile-per-hour": {
+   "gender": "",
+   "short": [
+    "mi/h",
+    "ميل/س"
+   ],
+   "forms": {
+    "zero|": "ميل في الساعة",
+    "one|": "ميل في الساعة",
+    "two|": "ميل في الساعة",
+    "few|": "ميل في الساعة",
+    "many|": "ميل في الساعة",
+    "other|": "ميل في الساعة"
+   }
+  },
+  "temperature-celsius": {
+   "gender": "feminine",
+   "short": [
+    "°C",
+    "°م"
+   ],
+   "forms": {
+    "zero|": "درجة مئوية",
+    "one|": "درجة مئوية",
+    "two|": "درجة مئوية",
+    "few|": "درجة مئوية",
+    "many|": "درجة مئوية",
+    "other|": "درجة مئوية"
+   }
+  },
+  "temperature-fahrenheit": {
+   "gender": "",
+   "short": [
+    "°F",
+    "°ف"
+   ],
+   "forms": {
+    "zero|": "درجة فهرنهايت",
+    "one|": "درجة فهرنهايت",
+    "two|": "درجة فهرنهايت",
+    "few|": "درجة فهرنهايت",
+    "many|": "درجة فهرنهايت",
+    "other|": "درجة فهرنهايت"
+   }
+  },
+  "temperature-kelvin": {
+   "gender": "feminine",
+   "short": [
+    "K",
+    "د كلفن"
+   ],
+   "forms": {
+    "zero|": "درجة كلفن",
+    "one|": "درجة كلفن",
+    "two|": "درجة كلفن",
+    "few|": "درجة كلفن",
+    "many|": "درجة كلفن",
+    "other|": "درجة كلفن"
+   }
+  },
+  "torque-newton-meter": {
+   "gender": "masculine",
+   "short": [
+    "N⋅m",
+    "نيوتن متر"
+   ],
+   "forms": {
+    "other|": "نيوتن متر"
+   }
+  },
+  "torque-pound-force-foot": {
+   "gender": "",
+   "short": [
+    "lbf⋅ft",
+    "باوند قدم"
+   ],
+   "forms": {
+    "other|": "باوند قدم"
+   }
+  },
+  "volume-acre-foot": {
+   "gender": "",
+   "short": [
+    "ac ft",
+    "فدان قدم"
+   ],
+   "forms": {
+    "other|": "فدان قدم"
+   }
+  },
+  "volume-barrel": {
+   "gender": "",
+   "short": [
+    "bbl",
+    "براميل",
+    "برميلًا",
+    "برميل"
+   ],
+   "forms": {
+    "few|": "براميل",
+    "many|": "برميلًا",
+    "other|": "برميل"
+   }
+  },
+  "volume-bushel": {
+   "gender": "",
+   "short": [
+    "bu",
+    "بوشل"
+   ],
+   "forms": {
+    "other|": "بوشل"
+   }
+  },
+  "volume-centiliter": {
+   "gender": "masculine",
+   "short": [
+    "cL",
+    "سنتيلتر"
+   ],
+   "forms": {
+    "other|": "سنتيلتر"
+   }
+  },
+  "volume-cubic-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "cm³",
+    "سم³"
+   ],
+   "forms": {
+    "zero|": "سنتيمتر مكعب",
+    "one|": "سنتيمتر مكعب",
+    "two|": "سنتيمتر مكعب",
+    "few|": "سنتيمتر مكعب",
+    "many|": "سنتيمتر مكعب",
+    "other|": "سنتيمتر مكعب"
+   }
+  },
+  "volume-cubic-foot": {
+   "gender": "",
+   "short": [
+    "ft³",
+    "قدم³"
+   ],
+   "forms": {
+    "zero|": "قدم مكعبة",
+    "two|": "قدم مكعبة",
+    "few|": "قدم مكعبة",
+    "many|": "قدم مكعبة",
+    "other|": "قدم مكعبة"
+   }
+  },
+  "volume-cubic-inch": {
+   "gender": "",
+   "short": [
+    "in³",
+    "بوصة مكعبة"
+   ],
+   "forms": {
+    "other|": "بوصة مكعبة"
+   }
+  },
+  "volume-cubic-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "km³",
+    "كم³"
+   ],
+   "forms": {
+    "zero|": "كيلومتر مكعب",
+    "one|": "كيلومتر مكعب",
+    "two|": "كيلومتر مكعب",
+    "few|": "كيلومتر مكعب",
+    "many|": "كيلومتر مكعب",
+    "other|": "كيلومتر مكعب"
+   }
+  },
+  "volume-cubic-meter": {
+   "gender": "masculine",
+   "short": [
+    "m³",
+    "م³"
+   ],
+   "forms": {
+    "zero|": "متر مكعب",
+    "one|": "متر مكعب",
+    "two|": "متر مكعب",
+    "few|": "متر مكعب",
+    "many|": "متر مكعب",
+    "other|": "متر مكعب"
+   }
+  },
+  "volume-cubic-mile": {
+   "gender": "",
+   "short": [
+    "mi³",
+    "ميل³"
+   ],
+   "forms": {
+    "zero|": "ميل مكعب",
+    "one|": "ميل مكعب",
+    "two|": "ميل مكعب",
+    "few|": "ميل مكعب",
+    "many|": "ميل مكعب",
+    "other|": "ميل مكعب"
+   }
+  },
+  "volume-cubic-yard": {
+   "gender": "",
+   "short": [
+    "yd³",
+    "ياردة³"
+   ],
+   "forms": {
+    "zero|": "ياردة مكعبة",
+    "one|": "ياردة مكعبة",
+    "two|": "ياردة مكعبة",
+    "few|": "ياردة مكعبة",
+    "many|": "ياردة مكعبة",
+    "other|": "ياردة مكعبة"
+   }
+  },
+  "volume-cup": {
+   "gender": "",
+   "short": [
+    "c",
+    "كوب"
+   ],
+   "forms": {
+    "few|": "أكواب",
+    "many|": "كوبًا",
+    "other|": "كوب"
+   }
+  },
+  "volume-cup-metric": {
+   "gender": "masculine",
+   "short": [
+    "mc",
+    "كوب متري"
+   ],
+   "forms": {
+    "other|": "كوب متري"
+   }
+  },
+  "volume-deciliter": {
+   "gender": "masculine",
+   "short": [
+    "dL",
+    "ديسيلتر"
+   ],
+   "forms": {
+    "other|": "ديسيلتر"
+   }
+  },
+  "volume-dessert-spoon": {
+   "gender": "",
+   "short": [
+    "dstspn",
+    "ملعقة ح."
+   ],
+   "forms": {
+    "zero|": "ملعقة حلو",
+    "one|": "ملعقة حلو",
+    "two|": "ملعقة حلو",
+    "few|": "ملعقة حلو",
+    "many|": "ملعقة حلو",
+    "other|": "ملعقة حلو"
+   }
+  },
+  "volume-dessert-spoon-imperial": {
+   "gender": "",
+   "short": [
+    "dstspn Imp",
+    "ملعقة ح. إمبراطوري"
+   ],
+   "forms": {
+    "zero|": "ملعقة حلو إمبراطوري",
+    "one|": "ملعقة حلو إمبراطوري",
+    "two|": "ملعقة حلو إمبراطوري",
+    "few|": "ملعقة حلو إمبراطوري",
+    "many|": "ملعقة حلو إمبراطوري",
+    "other|": "ملعقة حلو إمبراطوري"
+   }
+  },
+  "volume-dram": {
+   "gender": "",
+   "short": [
+    "dram fl",
+    "درهم سائل"
+   ],
+   "forms": {
+    "one|": "درهم",
+    "other|": "درهم"
+   }
+  },
+  "volume-drop": {
+   "gender": "",
+   "short": [
+    "drop",
+    "قطرة"
+   ],
+   "forms": {
+    "few|": "قطرات",
+    "other|": "قطرة"
+   }
+  },
+  "volume-fluid-ounce": {
+   "gender": "",
+   "short": [
+    "fl oz US",
+    "أونصة س",
+    "أونصات سائلة",
+    "أونصة سائلة"
+   ],
+   "forms": {
+    "few|": "أونصة سائلة",
+    "many|": "أونصة سائلة",
+    "other|": "أونصة سائلة"
+   }
+  },
+  "volume-fluid-ounce-imperial": {
+   "gender": "",
+   "short": [
+    "fl oz Imp.",
+    "أونصة سائلة إمبراطورية"
+   ],
+   "forms": {
+    "one|": "أونصة سائلة إمبراطورية",
+    "few|": "أونصات سائلة إمبراطورية",
+    "other|": "أونصة سائلة إمبراطورية"
+   }
+  },
+  "volume-fluid-ounce-metric": {
+   "gender": "",
+   "short": [
+    "fl oz m.",
+    "أونصة س مترية"
+   ],
+   "forms": {
+    "zero|": "أونصة سائلة مترية",
+    "one|": "أونصة سائلة مترية",
+    "two|": "أونصة سائلة مترية",
+    "few|": "أونصة سائلة مترية",
+    "many|": "أونصة سائلة مترية",
+    "other|": "أونصة سائلة مترية"
+   }
+  },
+  "volume-gallon": {
+   "gender": "",
+   "short": [
+    "gal US",
+    "غالون"
+   ],
+   "forms": {
+    "other|": "غالون"
+   }
+  },
+  "volume-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "gal Imp.",
+    "غالون إمبراطوري"
+   ],
+   "forms": {
+    "other|": "غالون إمبراطوري"
+   }
+  },
+  "volume-hectoliter": {
+   "gender": "masculine",
+   "short": [
+    "hL",
+    "هكتولتر"
+   ],
+   "forms": {
+    "other|": "هكتولتر"
+   }
+  },
+  "volume-jigger": {
+   "gender": "",
+   "short": [
+    "jigger",
+    "أقداح",
+    "قدح"
+   ],
+   "forms": {
+    "few|": "أقداح",
+    "other|": "قدح"
+   }
+  },
+  "volume-liter": {
+   "gender": "masculine",
+   "short": [
+    "l",
+    "لتر"
+   ],
+   "forms": {
+    "other|": "لتر"
+   }
+  },
+  "volume-megaliter": {
+   "gender": "masculine",
+   "short": [
+    "ML",
+    "ميغالتر"
+   ],
+   "forms": {
+    "other|": "ميغالتر"
+   }
+  },
+  "volume-milliliter": {
+   "gender": "masculine",
+   "short": [
+    "mL",
+    "ملتر"
+   ],
+   "forms": {
+    "zero|": "مليلتر",
+    "one|": "مليلتر",
+    "two|": "مليلتر",
+    "few|": "مليلتر",
+    "many|": "مليلتر",
+    "other|": "مليلتر"
+   }
+  },
+  "volume-pinch": {
+   "gender": "",
+   "short": [
+    "pinch",
+    "رشّة"
+   ],
+   "forms": {
+    "few|": "رشّات",
+    "other|": "رشّة"
+   }
+  },
+  "volume-pint": {
+   "gender": "",
+   "short": [
+    "pt",
+    "باينت"
+   ],
+   "forms": {
+    "other|": "باينت"
+   }
+  },
+  "volume-pint-metric": {
+   "gender": "masculine",
+   "short": [
+    "mpt",
+    "مكيال متري"
+   ],
+   "forms": {
+    "other|": "مكيال متري"
+   }
+  },
+  "volume-quart": {
+   "gender": "",
+   "short": [
+    "qt",
+    "ربع غالون"
+   ],
+   "forms": {
+    "other|": "ربع غالون"
+   }
+  },
+  "volume-quart-imperial": {
+   "gender": "",
+   "short": [
+    "qt Imp.",
+    "ربع غالون إمبراطوري"
+   ],
+   "forms": {
+    "other|": "ربع غالون إمبراطوري"
+   }
+  },
+  "volume-tablespoon": {
+   "gender": "",
+   "short": [
+    "tbsp",
+    "ملعقة ك."
+   ],
+   "forms": {
+    "zero|": "ملعقة كبيرة",
+    "two|": "ملعقة كبيرة",
+    "few|": "ملعقة كبيرة",
+    "many|": "ملعقة كبيرة",
+    "other|": "ملعقة كبيرة"
+   }
+  },
+  "volume-teaspoon": {
+   "gender": "",
+   "short": [
+    "tsp",
+    "ملعقة ص"
+   ],
+   "forms": {
+    "zero|": "ملعقة صغيرة",
+    "two|": "ملعقة صغيرة",
+    "few|": "ملعقة صغيرة",
+    "many|": "ملعقة صغيرة",
+    "other|": "ملعقة صغيرة"
+   }
+  }
+ },
+ "scales": {
+  "آلاف": 1000,
+  "ألف": 1000,
+  "مليون": 1000000,
+  "مليار": 1000000000,
+  "ترليون": 1000000000000
+ },
+ "decimal": ".",
+ "months": [
+  "يناير",
+  "فبراير",
+  "مارس",
+  "أبريل",
+  "مايو",
+  "يونيو",
+  "يوليو",
+  "أغسطس",
+  "سبتمبر",
+  "أكتوبر",
+  "نوفمبر",
+  "ديسمبر"
+ ],
+ "date": "d MMMM y"
+}

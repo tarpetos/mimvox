@@ -1,0 +1,3139 @@
+{
+ "numbers": {
+  "%spellout-numbering-year": {
+   "int": [
+    [0, 1, "=%spellout-numbering="]
+   ],
+   "dec": "=0.0="
+  },
+  "%spellout-numbering": {
+   "int": [
+    [0, 1, "=%spellout-cardinal="]
+   ]
+  },
+  "%spellout-cardinal": {
+   "int": [
+    [0, 1, "nulla"],
+    [1, 1, "egy"],
+    [2, 1, "kettő"],
+    [3, 1, "három"],
+    [4, 1, "négy"],
+    [5, 1, "öt"],
+    [6, 1, "hat"],
+    [7, 1, "hét"],
+    [8, 1, "nyolc"],
+    [9, 1, "kilenc"],
+    [10, 10, "tíz"],
+    [11, 10, "tizen­>>"],
+    [20, 10, "húsz"],
+    [21, 10, "huszon­>>"],
+    [30, 10, "harminc[­>>]"],
+    [40, 10, "negyven[­>>]"],
+    [50, 10, "ötven[­>>]"],
+    [60, 10, "hatvan[­>>]"],
+    [70, 10, "hetven[­>>]"],
+    [80, 10, "nyolcvan[­>>]"],
+    [90, 10, "kilencven[­>>]"],
+    [100, 100, "száz[­>>]"],
+    [200, 100, "<%%spellout-cardinal-initial<­száz[­>>]"],
+    [1000, 1000, "ezer[­>>]"],
+    [2000, 1000, "<%%spellout-cardinal-initial<­ezer[­>>]"],
+    [1000000, 1000000, "<%%spellout-cardinal-initial<­millió[­>>]"],
+    [1000000000, 1000000000, "<%%spellout-cardinal-initial<­milliárd[­>>]"],
+    [1000000000000, 1000000000000, "<%%spellout-cardinal-initial<­billió[­>>]"],
+    [1000000000000000, 1000000000000000, "<%%spellout-cardinal-initial<­billiárd[­>>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< egész >>"
+  },
+  "%spellout-cardinal-verbose": {
+   "int": [
+    [0, 1, "=%spellout-cardinal="],
+    [100, 100, "<<­száz[­>>]"],
+    [1000, 1000, "<<­ezer[­>>]"],
+    [1000000, 1000000, "<<­millió[­>>]"],
+    [1000000000, 1000000000, "<<­milliárd[­>>]"],
+    [1000000000000, 1000000000000, "<<­billió[­>>]"],
+    [1000000000000000, 1000000000000000, "<<­billiárd[­>>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< egész >>"
+  },
+  "%%spellout-cardinal-initial": {
+   "int": [
+    [1, 1, "egy"],
+    [2, 1, "két"],
+    [3, 1, "=%spellout-cardinal="]
+   ]
+  },
+  "%spellout-ordinal": {
+   "int": [
+    [0, 1, "nulla"],
+    [1, 1, "első"],
+    [2, 1, "második"],
+    [3, 1, "=%%spellout-ordinal-larger="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-adik": {
+   "int": [
+    [0, 1, "adik"],
+    [1, 1, "=%%spellout-ordinal-larger="]
+   ]
+  },
+  "%%spellout-ordinal-odik": {
+   "int": [
+    [0, 1, "odik"],
+    [1, 1, "=%%spellout-ordinal-larger="]
+   ]
+  },
+  "%%spellout-ordinal-larger": {
+   "int": [
+    [0, 1, "edik"],
+    [1, 1, "egyedik"],
+    [2, 1, "kettedik"],
+    [3, 1, "harmadik"],
+    [4, 1, "negyedik"],
+    [5, 1, "ötödik"],
+    [6, 1, "hatodik"],
+    [7, 1, "hetedik"],
+    [8, 1, "nyolcadik"],
+    [9, 1, "kilencedik"],
+    [10, 10, "tizedik"],
+    [11, 10, "tizen>>"],
+    [20, 10, "huszadik"],
+    [21, 10, "huszon>>"],
+    [30, 10, "harminc>%%spellout-ordinal-adik>"],
+    [40, 10, "negyven>>"],
+    [50, 10, "ötven>>"],
+    [60, 10, "hatvan>%%spellout-ordinal-adik>"],
+    [70, 10, "hetven>>"],
+    [80, 10, "nyolcvan>%%spellout-ordinal-adik>"],
+    [90, 10, "kilencven>>"],
+    [100, 100, "száz>%%spellout-ordinal-adik>"],
+    [200, 100, "<%%spellout-cardinal-initial<száz>%%spellout-ordinal-adik>"],
+    [1000, 1000, "ezr>>"],
+    [1001, 1000, "ezer­>>"],
+    [2000, 1000, "<%%spellout-cardinal-initial<­ezr>>"],
+    [2001, 1000, "<%%spellout-cardinal-initial<­ezer­>>"],
+    [1000000, 1000000, "<%%spellout-cardinal-initial<­milliom­>%%spellout-ordinal-odik>"],
+    [1000000000, 1000000000, "=#,##0=."]
+   ]
+  },
+  "%spellout-ordinal-verbose": {
+   "int": [
+    [0, 1, "nulladik"],
+    [1, 1, "első"],
+    [2, 1, "második"],
+    [3, 1, "=%%spellout-ordinal-verbose-larger="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-verbose-adik": {
+   "int": [
+    [0, 1, "adik"],
+    [1, 1, "=%%spellout-ordinal-verbose-larger="]
+   ]
+  },
+  "%%spellout-ordinal-verbose-odik": {
+   "int": [
+    [0, 1, "odik"],
+    [1, 1, "=%%spellout-ordinal-verbose-larger="]
+   ]
+  },
+  "%%spellout-ordinal-verbose-larger": {
+   "int": [
+    [0, 1, "=%%spellout-ordinal-larger="],
+    [100, 100, "<%spellout-cardinal-verbose<száz>%%spellout-ordinal-verbose-adik>"],
+    [1000, 1000, "<%spellout-cardinal-verbose<­ezr>>"],
+    [1001, 1000, "<%spellout-cardinal-verbose<­ezer­>>"],
+    [1000000, 1000000, "<%spellout-cardinal-verbose<­milliom­>%%spellout-ordinal-verbose-odik>"],
+    [1000000000, 1000000000, "=#,##0=."]
+   ]
+  }
+ },
+ "plurals": {
+  "one": "n = 1"
+ },
+ "units": {
+  "acceleration-g-force": {
+   "gender": "",
+   "short": [
+    "G"
+   ],
+   "forms": {
+    "one|": "g gyorsulás",
+    "one|accusative": "g gyorsulást",
+    "one|instrumental": "g gyorsulással",
+    "one|terminative": "g gyorsulásig",
+    "one|translative": "g gyorsulássá",
+    "other|": "g gyorsulás",
+    "other|accusative": "g gyorsulást",
+    "other|instrumental": "g gyorsulással",
+    "other|terminative": "g gyorsulásig",
+    "other|translative": "g gyorsulássá"
+   }
+  },
+  "acceleration-meter-per-square-second": {
+   "gender": "",
+   "short": [
+    "m/s²"
+   ],
+   "forms": {
+    "one|": "méter per másodpercnégyzet",
+    "one|accusative": "méter per másodpercnégyzetet",
+    "one|instrumental": "méter per másodpercnégyzettel",
+    "one|terminative": "méter per másodpercnégyzetig",
+    "one|translative": "méter per másodpercnégyzetté",
+    "other|": "méter per másodpercnégyzet",
+    "other|accusative": "méter per másodpercnégyzetet",
+    "other|instrumental": "méter per másodpercnégyzettel",
+    "other|terminative": "méter per másodpercnégyzetig",
+    "other|translative": "méter per másodpercnégyzetté"
+   }
+  },
+  "angle-arc-minute": {
+   "gender": "",
+   "short": [
+    "′"
+   ],
+   "forms": {
+    "one|": "ívperc",
+    "one|accusative": "ívpercet",
+    "one|instrumental": "ívperccel",
+    "one|terminative": "ívpercig",
+    "one|translative": "ívperccé",
+    "other|": "ívperc",
+    "other|accusative": "ívpercet",
+    "other|instrumental": "ívperccel",
+    "other|terminative": "ívpercig",
+    "other|translative": "ívperccé"
+   }
+  },
+  "angle-arc-second": {
+   "gender": "",
+   "short": [
+    "″"
+   ],
+   "forms": {
+    "one|": "ívmásodperc",
+    "one|accusative": "ívmásodpercet",
+    "one|instrumental": "ívmásodperccel",
+    "one|terminative": "ívmásodpercig",
+    "one|translative": "ívmásodperccé",
+    "other|": "ívmásodperc",
+    "other|accusative": "ívmásodpercet",
+    "other|instrumental": "ívmásodperccel",
+    "other|terminative": "ívmásodpercig",
+    "other|translative": "ívmásodperccé"
+   }
+  },
+  "angle-degree": {
+   "gender": "",
+   "short": [
+    "°",
+    "fok"
+   ],
+   "forms": {
+    "one|accusative": "fokot",
+    "one|instrumental": "fokkal",
+    "one|terminative": "fokig",
+    "one|translative": "fokká",
+    "other|": "fok",
+    "other|accusative": "fokot",
+    "other|instrumental": "fokkal",
+    "other|terminative": "fokig",
+    "other|translative": "fokká"
+   }
+  },
+  "angle-radian": {
+   "gender": "",
+   "short": [
+    "rad"
+   ],
+   "forms": {
+    "one|": "radián",
+    "one|accusative": "radiánt",
+    "one|instrumental": "radiánnal",
+    "one|terminative": "radiánig",
+    "one|translative": "radiánná",
+    "other|": "radián",
+    "other|accusative": "radiánt",
+    "other|instrumental": "radiánnal",
+    "other|terminative": "radiánig",
+    "other|translative": "radiánná"
+   }
+  },
+  "angle-revolution": {
+   "gender": "",
+   "short": [
+    "rev",
+    "ford."
+   ],
+   "forms": {
+    "one|": "fordulat",
+    "one|accusative": "fordulatot",
+    "one|instrumental": "fordulattal",
+    "one|terminative": "fordulatig",
+    "one|translative": "fordulattá",
+    "other|": "fordulat",
+    "other|accusative": "fordulatot",
+    "other|instrumental": "fordulattal",
+    "other|terminative": "fordulatig",
+    "other|translative": "fordulattá"
+   }
+  },
+  "angle-steradian": {
+   "gender": "",
+   "short": [
+    "sr"
+   ],
+   "forms": {
+    "one|": "szteradián",
+    "other|": "szteradián"
+   }
+  },
+  "area-acre": {
+   "gender": "",
+   "short": [
+    "ac",
+    "kh"
+   ],
+   "forms": {
+    "one|": "hold",
+    "other|": "hold"
+   }
+  },
+  "area-hectare": {
+   "gender": "",
+   "short": [
+    "ha"
+   ],
+   "forms": {
+    "one|": "hektár",
+    "one|accusative": "hektárt",
+    "one|instrumental": "hektárral",
+    "one|terminative": "hektárig",
+    "one|translative": "hektárrá",
+    "other|": "hektár",
+    "other|accusative": "hektárt",
+    "other|instrumental": "hektárral",
+    "other|terminative": "hektárig",
+    "other|translative": "hektárrá"
+   }
+  },
+  "area-square-centimeter": {
+   "gender": "",
+   "short": [
+    "cm²"
+   ],
+   "forms": {
+    "one|": "négyzetcentiméter",
+    "one|accusative": "négyzetcentimétert",
+    "one|instrumental": "négyzetcentiméterrel",
+    "one|terminative": "négyzetcentiméterig",
+    "one|translative": "négyzetcentiméterré",
+    "other|": "négyzetcentiméter",
+    "other|accusative": "négyzetcentimétert",
+    "other|instrumental": "négyzetcentiméterrel",
+    "other|terminative": "négyzetcentiméterig",
+    "other|translative": "négyzetcentiméterré"
+   }
+  },
+  "area-square-foot": {
+   "gender": "",
+   "short": [
+    "ft²"
+   ],
+   "forms": {
+    "one|": "négyzetláb",
+    "other|": "négyzetláb"
+   }
+  },
+  "area-square-inch": {
+   "gender": "",
+   "short": [
+    "in²"
+   ],
+   "forms": {
+    "one|": "négyzethüvelyk",
+    "other|": "négyzethüvelyk"
+   }
+  },
+  "area-square-kilometer": {
+   "gender": "",
+   "short": [
+    "km²"
+   ],
+   "forms": {
+    "one|": "négyzetkilométer",
+    "one|accusative": "négyzetkilométert",
+    "one|instrumental": "négyzetkilométerrel",
+    "one|terminative": "négyzetkilométerig",
+    "one|translative": "négyzetkilométerré",
+    "other|": "négyzetkilométer",
+    "other|accusative": "négyzetkilométert",
+    "other|instrumental": "négyzetkilométerrel",
+    "other|terminative": "négyzetkilométerig",
+    "other|translative": "négyzetkilométerré"
+   }
+  },
+  "area-square-meter": {
+   "gender": "",
+   "short": [
+    "m²"
+   ],
+   "forms": {
+    "one|": "négyzetméter",
+    "one|accusative": "négyzetmétert",
+    "one|instrumental": "négyzetméterrel",
+    "one|terminative": "négyzetméterig",
+    "one|translative": "négyzetméterré",
+    "other|": "négyzetméter",
+    "other|accusative": "négyzetmétert",
+    "other|instrumental": "négyzetméterrel",
+    "other|terminative": "négyzetméterig",
+    "other|translative": "négyzetméterré"
+   }
+  },
+  "area-square-mile": {
+   "gender": "",
+   "short": [
+    "mi²"
+   ],
+   "forms": {
+    "one|": "négyzetmérföld",
+    "other|": "négyzetmérföld"
+   }
+  },
+  "area-square-yard": {
+   "gender": "",
+   "short": [
+    "yd²"
+   ],
+   "forms": {
+    "one|": "négyzetyard",
+    "other|": "négyzetyard"
+   }
+  },
+  "concentr-item": {
+   "gender": "",
+   "short": [
+    "item"
+   ],
+   "forms": {
+    "one|accusative": "itemet",
+    "one|instrumental": "itemmel",
+    "one|terminative": "itemig",
+    "one|translative": "itemmé",
+    "other|accusative": "itemet",
+    "other|instrumental": "itemmel",
+    "other|terminative": "itemig",
+    "other|translative": "itemmé"
+   }
+  },
+  "concentr-karat": {
+   "gender": "",
+   "short": [
+    "kt"
+   ],
+   "forms": {
+    "one|": "karát",
+    "one|accusative": "karátot",
+    "one|instrumental": "karáttal",
+    "one|terminative": "karátig",
+    "one|translative": "karáttá",
+    "other|": "karát",
+    "other|accusative": "karátot",
+    "other|instrumental": "karáttal",
+    "other|terminative": "karátig",
+    "other|translative": "karáttá"
+   }
+  },
+  "concentr-katal": {
+   "gender": "",
+   "short": [
+    "kat"
+   ],
+   "forms": {
+    "one|": "katal",
+    "other|": "katal"
+   }
+  },
+  "concentr-milligram-ofglucose-per-deciliter": {
+   "gender": "",
+   "short": [
+    "mg/dL",
+    "mg/dl"
+   ],
+   "forms": {
+    "one|": "milligramm/deciliter",
+    "one|accusative": "milligramm/decilitert",
+    "one|instrumental": "milligramm/deciliterrel",
+    "one|terminative": "milligramm/deciliterig",
+    "one|translative": "milligramm/deciliterré",
+    "other|": "milligramm/deciliter",
+    "other|accusative": "milligramm/decilitert",
+    "other|instrumental": "milligramm/deciliterrel",
+    "other|terminative": "milligramm/deciliterig",
+    "other|translative": "milligramm/deciliterré"
+   }
+  },
+  "concentr-millimole-per-liter": {
+   "gender": "",
+   "short": [
+    "mmol/L",
+    "mmol/l"
+   ],
+   "forms": {
+    "one|": "millimól/liter",
+    "one|accusative": "millimól/litert",
+    "one|instrumental": "millimól/literrel",
+    "one|terminative": "millimól/literig",
+    "one|translative": "millimól/literré",
+    "other|": "millimól/liter",
+    "other|accusative": "millimól/litert",
+    "other|instrumental": "millimól/literrel",
+    "other|terminative": "millimól/literig",
+    "other|translative": "millimól/literré"
+   }
+  },
+  "concentr-mole": {
+   "gender": "",
+   "short": [
+    "mol"
+   ],
+   "forms": {
+    "one|": "mól",
+    "one|accusative": "mólt",
+    "one|instrumental": "móllal",
+    "one|terminative": "mólig",
+    "one|translative": "móllá",
+    "other|": "mól",
+    "other|accusative": "mólt",
+    "other|instrumental": "móllal",
+    "other|terminative": "mólig",
+    "other|translative": "móllá"
+   }
+  },
+  "concentr-ofglucose": {
+   "gender": "",
+   "short": [
+    "Glc"
+   ],
+   "forms": {
+    "one|": "glükóz",
+    "other|": "glükóz"
+   }
+  },
+  "concentr-part": {
+   "gender": "",
+   "short": [
+    "part",
+    "rész"
+   ],
+   "forms": {
+    "one|": "rész",
+    "other|": "rész"
+   }
+  },
+  "concentr-part-per-1e6": {
+   "gender": "",
+   "short": [
+    "ppm"
+   ],
+   "forms": {
+    "one|": "részecske/millió",
+    "one|accusative": "részecske/milliót",
+    "one|instrumental": "részecske/millióval",
+    "one|terminative": "részecske/millióig",
+    "one|translative": "részecske/millióvá",
+    "other|": "részecske/millió",
+    "other|accusative": "részecske/milliót",
+    "other|instrumental": "részecske/millióval",
+    "other|terminative": "részecske/millióig",
+    "other|translative": "részecske/millióvá"
+   }
+  },
+  "concentr-percent": {
+   "gender": "",
+   "short": [
+    "%"
+   ],
+   "forms": {
+    "one|": "százalék",
+    "one|accusative": "százalékot",
+    "one|instrumental": "százalékkal",
+    "one|terminative": "százalékig",
+    "one|translative": "százalékká",
+    "other|": "százalék",
+    "other|accusative": "százalékot",
+    "other|instrumental": "százalékkal",
+    "other|terminative": "százalékig",
+    "other|translative": "százalékká"
+   }
+  },
+  "concentr-permille": {
+   "gender": "",
+   "short": [
+    "‰"
+   ],
+   "forms": {
+    "one|": "ezrelék",
+    "one|accusative": "ezreléket",
+    "one|instrumental": "ezrelékkel",
+    "one|terminative": "ezrelékig",
+    "one|translative": "ezrelékké",
+    "other|": "ezrelék",
+    "other|accusative": "ezreléket",
+    "other|instrumental": "ezrelékkel",
+    "other|terminative": "ezrelékig",
+    "other|translative": "ezrelékké"
+   }
+  },
+  "concentr-permyriad": {
+   "gender": "",
+   "short": [
+    "‱"
+   ],
+   "forms": {
+    "one|": "tízezrelék",
+    "one|accusative": "tízezreléket",
+    "one|instrumental": "tízezrelékkel",
+    "one|terminative": "tízezrelékig",
+    "one|translative": "tízezrelékké",
+    "other|": "tízezrelék",
+    "other|accusative": "tízezreléket",
+    "other|instrumental": "tízezrelékkel",
+    "other|terminative": "tízezrelékig",
+    "other|translative": "tízezrelékké"
+   }
+  },
+  "consumption-liter-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "l/100 km",
+    "l/100km"
+   ],
+   "forms": {
+    "one|": "liter/100 km",
+    "one|accusative": "liter/100 km-t",
+    "one|instrumental": "liter/100 km-rel",
+    "one|terminative": "liter/100 km-ig",
+    "one|translative": "liter/100 km-ré",
+    "other|": "liter/100 km",
+    "other|accusative": "liter/100 km-t",
+    "other|instrumental": "liter/100 km-rel",
+    "other|terminative": "liter/100 km-ig",
+    "other|translative": "liter/100 km-ré"
+   }
+  },
+  "consumption-liter-per-kilometer": {
+   "gender": "",
+   "short": [
+    "L/km",
+    "l/km"
+   ],
+   "forms": {
+    "one|": "liter per kilométer",
+    "one|accusative": "liter per kilométert",
+    "one|instrumental": "liter per kilométerrel",
+    "one|terminative": "liter per kilométerig",
+    "one|translative": "liter per kilométerré",
+    "other|": "liter per kilométer",
+    "other|accusative": "liter per kilométert",
+    "other|instrumental": "liter per kilométerrel",
+    "other|terminative": "liter per kilométerig",
+    "other|translative": "liter per kilométerré"
+   }
+  },
+  "consumption-mile-per-gallon": {
+   "gender": "",
+   "short": [
+    "mpg US",
+    "mpg"
+   ],
+   "forms": {
+    "one|": "mérföld per gallon",
+    "other|": "mérföld per gallon"
+   }
+  },
+  "consumption-mile-per-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "mpg Imp.",
+    "mpg bir."
+   ],
+   "forms": {
+    "one|": "mérföld/birodalmi gallon",
+    "other|": "mérföld/birodalmi gallon"
+   }
+  },
+  "digital-bit": {
+   "gender": "",
+   "short": [
+    "bit"
+   ],
+   "forms": {
+    "one|accusative": "bitet",
+    "one|instrumental": "bittel",
+    "one|terminative": "bitig",
+    "one|translative": "bitté",
+    "other|accusative": "bitet",
+    "other|instrumental": "bittel",
+    "other|terminative": "bitig",
+    "other|translative": "bitté"
+   }
+  },
+  "digital-byte": {
+   "gender": "",
+   "short": [
+    "byte",
+    "bájt"
+   ],
+   "forms": {
+    "one|accusative": "bájtot",
+    "one|instrumental": "bájttal",
+    "one|terminative": "bájtig",
+    "one|translative": "bájttá",
+    "other|": "bájt",
+    "other|accusative": "bájtot",
+    "other|instrumental": "bájttal",
+    "other|terminative": "bájtig",
+    "other|translative": "bájttá"
+   }
+  },
+  "digital-gigabit": {
+   "gender": "",
+   "short": [
+    "Gb"
+   ],
+   "forms": {
+    "one|": "gigabit",
+    "one|accusative": "gigabitet",
+    "one|instrumental": "gigabittel",
+    "one|terminative": "gigabitig",
+    "one|translative": "gigabitté",
+    "other|": "gigabit",
+    "other|accusative": "gigabitet",
+    "other|instrumental": "gigabittel",
+    "other|terminative": "gigabitig",
+    "other|translative": "gigabitté"
+   }
+  },
+  "digital-gigabyte": {
+   "gender": "",
+   "short": [
+    "GB"
+   ],
+   "forms": {
+    "one|": "gigabájt",
+    "one|accusative": "gigabájtot",
+    "one|instrumental": "gigabájttal",
+    "one|terminative": "gigabájtig",
+    "one|translative": "gigabájttá",
+    "other|": "gigabájt",
+    "other|accusative": "gigabájtot",
+    "other|instrumental": "gigabájttal",
+    "other|terminative": "gigabájtig",
+    "other|translative": "gigabájttá"
+   }
+  },
+  "digital-kilobit": {
+   "gender": "",
+   "short": [
+    "kb"
+   ],
+   "forms": {
+    "one|": "kilobit",
+    "one|accusative": "kilobitet",
+    "one|instrumental": "kilobittel",
+    "one|terminative": "kilobitig",
+    "one|translative": "kilobitté",
+    "other|": "kilobit",
+    "other|accusative": "kilobitet",
+    "other|instrumental": "kilobittel",
+    "other|terminative": "kilobitig",
+    "other|translative": "kilobitté"
+   }
+  },
+  "digital-kilobyte": {
+   "gender": "",
+   "short": [
+    "kB"
+   ],
+   "forms": {
+    "one|": "kilobájt",
+    "one|accusative": "kilobájtot",
+    "one|instrumental": "kilobájttal",
+    "one|terminative": "kilobájtig",
+    "one|translative": "kilobájttá",
+    "other|": "kilobájt",
+    "other|accusative": "kilobájtot",
+    "other|instrumental": "kilobájttal",
+    "other|terminative": "kilobájtig",
+    "other|translative": "kilobájttá"
+   }
+  },
+  "digital-megabit": {
+   "gender": "",
+   "short": [
+    "Mb"
+   ],
+   "forms": {
+    "one|": "megabit",
+    "one|accusative": "megabitet",
+    "one|instrumental": "megabittel",
+    "one|terminative": "megabitig",
+    "one|translative": "megabitté",
+    "other|": "megabit",
+    "other|accusative": "megabitet",
+    "other|instrumental": "megabittel",
+    "other|terminative": "megabitig",
+    "other|translative": "megabitté"
+   }
+  },
+  "digital-megabyte": {
+   "gender": "",
+   "short": [
+    "MB"
+   ],
+   "forms": {
+    "one|": "megabájt",
+    "one|accusative": "megabájtot",
+    "one|instrumental": "megabájttal",
+    "one|terminative": "megabájtig",
+    "one|translative": "megabájttá",
+    "other|": "megabájt",
+    "other|accusative": "megabájtot",
+    "other|instrumental": "megabájttal",
+    "other|terminative": "megabájtig",
+    "other|translative": "megabájttá"
+   }
+  },
+  "digital-petabyte": {
+   "gender": "",
+   "short": [
+    "PB"
+   ],
+   "forms": {
+    "one|": "petabájt",
+    "one|accusative": "petabájtot",
+    "one|instrumental": "petabájttal",
+    "one|terminative": "petabájtig",
+    "one|translative": "petabájttá",
+    "other|": "petabájt",
+    "other|accusative": "petabájtot",
+    "other|instrumental": "petabájttal",
+    "other|terminative": "petabájtig",
+    "other|translative": "petabájttá"
+   }
+  },
+  "digital-terabit": {
+   "gender": "",
+   "short": [
+    "Tb"
+   ],
+   "forms": {
+    "one|": "terabit",
+    "one|accusative": "terabitet",
+    "one|instrumental": "terabittel",
+    "one|terminative": "terabitig",
+    "one|translative": "terabitté",
+    "other|": "terabit",
+    "other|accusative": "terabitet",
+    "other|instrumental": "terabittel",
+    "other|terminative": "terabitig",
+    "other|translative": "terabitté"
+   }
+  },
+  "digital-terabyte": {
+   "gender": "",
+   "short": [
+    "TB"
+   ],
+   "forms": {
+    "one|": "terabájt",
+    "one|accusative": "terabájtot",
+    "one|instrumental": "terabájttal",
+    "one|terminative": "terabájtig",
+    "one|translative": "terabájttá",
+    "other|": "terabájt",
+    "other|accusative": "terabájtot",
+    "other|instrumental": "terabájttal",
+    "other|terminative": "terabájtig",
+    "other|translative": "terabájttá"
+   }
+  },
+  "duration-century": {
+   "gender": "",
+   "short": [
+    "c",
+    "sz."
+   ],
+   "forms": {
+    "one|": "évszázad",
+    "one|accusative": "évszázadot",
+    "one|instrumental": "évszázaddal",
+    "one|terminative": "évszázadig",
+    "one|translative": "évszázaddá",
+    "other|": "évszázad",
+    "other|accusative": "évszázadot",
+    "other|instrumental": "évszázaddal",
+    "other|terminative": "évszázadig",
+    "other|translative": "évszázaddá"
+   }
+  },
+  "duration-day": {
+   "gender": "",
+   "short": [
+    "d",
+    "nap"
+   ],
+   "forms": {
+    "one|accusative": "napot",
+    "one|instrumental": "nappal",
+    "one|terminative": "napig",
+    "one|translative": "nappá",
+    "other|": "nap",
+    "other|accusative": "napot",
+    "other|instrumental": "nappal",
+    "other|terminative": "napig",
+    "other|translative": "nappá"
+   }
+  },
+  "duration-decade": {
+   "gender": "",
+   "short": [
+    "dec",
+    "dek"
+   ],
+   "forms": {
+    "one|": "évtized",
+    "one|accusative": "évtizedet",
+    "one|instrumental": "évtizeddel",
+    "one|terminative": "évtizedig",
+    "one|translative": "évtizeddé",
+    "other|": "évtized",
+    "other|accusative": "évtizedet",
+    "other|instrumental": "évtizeddel",
+    "other|terminative": "évtizedig",
+    "other|translative": "évtizeddé"
+   }
+  },
+  "duration-hour": {
+   "gender": "",
+   "short": [
+    "h",
+    "ó"
+   ],
+   "forms": {
+    "one|": "óra",
+    "one|accusative": "órát",
+    "one|instrumental": "órával",
+    "one|terminative": "óráig",
+    "one|translative": "órává",
+    "other|": "óra",
+    "other|accusative": "órát",
+    "other|instrumental": "órával",
+    "other|terminative": "óráig",
+    "other|translative": "órává"
+   }
+  },
+  "duration-microsecond": {
+   "gender": "",
+   "short": [
+    "μs"
+   ],
+   "forms": {
+    "one|": "mikroszekundum",
+    "one|accusative": "mikroszekundumot",
+    "one|instrumental": "mikroszekundummal",
+    "one|terminative": "mikroszekundumig",
+    "one|translative": "mikroszekundummá",
+    "other|": "mikroszekundum",
+    "other|accusative": "mikroszekundumot",
+    "other|instrumental": "mikroszekundummal",
+    "other|terminative": "mikroszekundumig",
+    "other|translative": "mikroszekundummá"
+   }
+  },
+  "duration-millisecond": {
+   "gender": "",
+   "short": [
+    "ms"
+   ],
+   "forms": {
+    "one|": "ezredmásodperc",
+    "one|accusative": "ezredmásodpercet",
+    "one|instrumental": "ezredmásodperccel",
+    "one|terminative": "ezredmásodpercig",
+    "one|translative": "ezredmásodperccé",
+    "other|": "ezredmásodperc",
+    "other|accusative": "ezredmásodpercig",
+    "other|instrumental": "ezredmásodperccel",
+    "other|terminative": "ezredmásodpercig",
+    "other|translative": "ezredmásodperccé"
+   }
+  },
+  "duration-minute": {
+   "gender": "",
+   "short": [
+    "min",
+    "p"
+   ],
+   "forms": {
+    "one|": "perc",
+    "one|accusative": "percet",
+    "one|instrumental": "perccel",
+    "one|terminative": "percig",
+    "one|translative": "perccé",
+    "other|": "perc",
+    "other|accusative": "percet",
+    "other|instrumental": "perccel",
+    "other|terminative": "percig",
+    "other|translative": "perccé"
+   }
+  },
+  "duration-month": {
+   "gender": "",
+   "short": [
+    "m",
+    "hónap"
+   ],
+   "forms": {
+    "one|accusative": "hónapot",
+    "one|instrumental": "hónappal",
+    "one|terminative": "hónapig",
+    "one|translative": "hónappá",
+    "other|": "hónap",
+    "other|accusative": "hónapot",
+    "other|instrumental": "hónappal",
+    "other|terminative": "hónapig",
+    "other|translative": "hónappá"
+   }
+  },
+  "duration-nanosecond": {
+   "gender": "",
+   "short": [
+    "ns"
+   ],
+   "forms": {
+    "one|": "nanoszekundum",
+    "one|accusative": "nanoszekundumot",
+    "one|instrumental": "nanoszekundummal",
+    "one|terminative": "nanoszekundumig",
+    "one|translative": "nanoszekundummá",
+    "other|": "nanoszekundum",
+    "other|accusative": "nanoszekundumot",
+    "other|instrumental": "nanoszekundummal",
+    "other|terminative": "nanoszekundumig",
+    "other|translative": "nanoszekundummá"
+   }
+  },
+  "duration-night": {
+   "gender": "",
+   "short": [
+    "night",
+    "éjszaka"
+   ],
+   "forms": {
+    "one|accusative": "éjszakát",
+    "one|instrumental": "éjszakával",
+    "one|terminative": "éjszakáig",
+    "one|translative": "éjszakává",
+    "other|": "éjszaka",
+    "other|accusative": "éjszakát",
+    "other|instrumental": "éjszakával",
+    "other|terminative": "éjszakáig",
+    "other|translative": "éjszakává"
+   }
+  },
+  "duration-quarter": {
+   "gender": "",
+   "short": [
+    "q",
+    "n.év"
+   ],
+   "forms": {
+    "one|": "negyedév",
+    "one|accusative": "negyedévet",
+    "one|instrumental": "negyedévvel",
+    "one|terminative": "negyedévig",
+    "one|translative": "negyedévvé",
+    "other|": "negyedév",
+    "other|accusative": "negyedévet",
+    "other|instrumental": "negyedévvel",
+    "other|terminative": "negyedévig",
+    "other|translative": "negyedévvé"
+   }
+  },
+  "duration-second": {
+   "gender": "",
+   "short": [
+    "s",
+    "mp"
+   ],
+   "forms": {
+    "one|": "másodperc",
+    "one|accusative": "másodpercet",
+    "one|instrumental": "másodperccel",
+    "one|terminative": "másodpercig",
+    "one|translative": "másodperccé",
+    "other|": "másodperc",
+    "other|accusative": "másodpercet",
+    "other|instrumental": "másodperccel",
+    "other|terminative": "másodpercig",
+    "other|translative": "másodperccé"
+   }
+  },
+  "duration-week": {
+   "gender": "",
+   "short": [
+    "w",
+    "hét"
+   ],
+   "forms": {
+    "one|accusative": "hetet",
+    "one|instrumental": "héttel",
+    "one|terminative": "hétig",
+    "one|translative": "hétté",
+    "other|": "hét",
+    "other|accusative": "hetet",
+    "other|instrumental": "héttel",
+    "other|terminative": "hétig",
+    "other|translative": "hétté"
+   }
+  },
+  "duration-year": {
+   "gender": "",
+   "short": [
+    "y",
+    "év"
+   ],
+   "forms": {
+    "one|accusative": "évet",
+    "one|instrumental": "évvel",
+    "one|terminative": "évig",
+    "one|translative": "évvé",
+    "other|": "év",
+    "other|accusative": "évet",
+    "other|instrumental": "évvel",
+    "other|terminative": "évig",
+    "other|translative": "évvé"
+   }
+  },
+  "electric-ampere": {
+   "gender": "",
+   "short": [
+    "A"
+   ],
+   "forms": {
+    "one|": "amper",
+    "one|accusative": "ampert",
+    "one|instrumental": "amperrel",
+    "one|terminative": "amperig",
+    "one|translative": "amperré",
+    "other|": "amper",
+    "other|accusative": "ampert",
+    "other|instrumental": "amperrel",
+    "other|terminative": "amperig",
+    "other|translative": "amperré"
+   }
+  },
+  "electric-coulomb": {
+   "gender": "",
+   "short": [
+    "C"
+   ],
+   "forms": {
+    "one|": "coulomb",
+    "other|": "coulomb"
+   }
+  },
+  "electric-farad": {
+   "gender": "",
+   "short": [
+    "F"
+   ],
+   "forms": {
+    "one|": "farad",
+    "other|": "farad"
+   }
+  },
+  "electric-henry": {
+   "gender": "",
+   "short": [
+    "H"
+   ],
+   "forms": {
+    "one|": "henry",
+    "other|": "henry"
+   }
+  },
+  "electric-milliampere": {
+   "gender": "",
+   "short": [
+    "mA"
+   ],
+   "forms": {
+    "one|": "milliamper",
+    "one|accusative": "milliampert",
+    "one|instrumental": "milliamperrel",
+    "one|terminative": "milliamperig",
+    "one|translative": "milliamperré",
+    "other|": "milliamper",
+    "other|accusative": "milliampert",
+    "other|instrumental": "milliamperrel",
+    "other|terminative": "milliamperig",
+    "other|translative": "milliamperré"
+   }
+  },
+  "electric-ohm": {
+   "gender": "",
+   "short": [
+    "Ω"
+   ],
+   "forms": {
+    "one|": "ohm",
+    "one|accusative": "ohmot",
+    "one|instrumental": "ohmmal",
+    "one|terminative": "ohmig",
+    "one|translative": "ohmmá",
+    "other|": "ohm",
+    "other|accusative": "ohmot",
+    "other|instrumental": "ohmmal",
+    "other|terminative": "ohmig",
+    "other|translative": "ohmmá"
+   }
+  },
+  "electric-siemens": {
+   "gender": "",
+   "short": [
+    "S"
+   ],
+   "forms": {
+    "one|": "siemens",
+    "other|": "siemens"
+   }
+  },
+  "electric-volt": {
+   "gender": "",
+   "short": [
+    "V"
+   ],
+   "forms": {
+    "one|": "volt",
+    "one|accusative": "voltot",
+    "one|instrumental": "volttal",
+    "one|terminative": "voltig",
+    "one|translative": "volttá",
+    "other|": "volt",
+    "other|accusative": "voltot",
+    "other|instrumental": "volttal",
+    "other|terminative": "voltig",
+    "other|translative": "volttá"
+   }
+  },
+  "energy-becquerel": {
+   "gender": "",
+   "short": [
+    "Bq"
+   ],
+   "forms": {
+    "one|": "becquerel",
+    "other|": "becquerel"
+   }
+  },
+  "energy-british-thermal-unit": {
+   "gender": "",
+   "short": [
+    "Btu"
+   ],
+   "forms": {
+    "one|": "brit hőegység",
+    "other|": "brit hőegység"
+   }
+  },
+  "energy-calorie": {
+   "gender": "",
+   "short": [
+    "cal"
+   ],
+   "forms": {
+    "one|": "kalória",
+    "one|accusative": "kalóriát",
+    "one|instrumental": "kalóriával",
+    "one|terminative": "kalóriáig",
+    "one|translative": "kalóriává",
+    "other|": "kalória",
+    "other|accusative": "kalóriát",
+    "other|instrumental": "kalóriával",
+    "other|terminative": "kalóriáig",
+    "other|translative": "kalóriává"
+   }
+  },
+  "energy-calorie-it": {
+   "gender": "",
+   "short": [
+    "cal-IT"
+   ],
+   "forms": {
+    "one|": "kalória [IT]",
+    "other|": "kalória [IT]"
+   }
+  },
+  "energy-electronvolt": {
+   "gender": "",
+   "short": [
+    "eV"
+   ],
+   "forms": {
+    "one|": "elektronvolt",
+    "other|": "elektronvolt"
+   }
+  },
+  "energy-foodcalorie": {
+   "gender": "",
+   "short": [
+    "cal"
+   ],
+   "forms": {
+    "one|": "kalória",
+    "other|": "kalória"
+   }
+  },
+  "energy-gray": {
+   "gender": "",
+   "short": [
+    "Gy"
+   ],
+   "forms": {
+    "one|": "gray",
+    "other|": "gray"
+   }
+  },
+  "energy-joule": {
+   "gender": "",
+   "short": [
+    "J"
+   ],
+   "forms": {
+    "one|": "joule",
+    "one|accusative": "joule-t",
+    "one|instrumental": "joule-lal",
+    "one|terminative": "joule-ig",
+    "one|translative": "joule-lá",
+    "other|": "joule",
+    "other|accusative": "joule-t",
+    "other|instrumental": "joule-lal",
+    "other|terminative": "joule-ig",
+    "other|translative": "joule-lá"
+   }
+  },
+  "energy-kilocalorie": {
+   "gender": "",
+   "short": [
+    "kcal"
+   ],
+   "forms": {
+    "one|": "kilokalória",
+    "one|accusative": "kilokalóriát",
+    "one|instrumental": "kilokalóriával",
+    "one|terminative": "kilokalóriáig",
+    "one|translative": "kilokalóriává",
+    "other|": "kilokalória",
+    "other|accusative": "kilokalóriát",
+    "other|instrumental": "kilokalóriával",
+    "other|terminative": "kilokalóriáig",
+    "other|translative": "kilokalóriává"
+   }
+  },
+  "energy-kilojoule": {
+   "gender": "",
+   "short": [
+    "kJ"
+   ],
+   "forms": {
+    "one|": "kilojoule",
+    "one|accusative": "kilojoule-t",
+    "one|instrumental": "kilojoule-lal",
+    "one|terminative": "kilojoule-ig",
+    "one|translative": "kilojoule-lá",
+    "other|": "kilojoule",
+    "other|accusative": "kilojoule-t",
+    "other|instrumental": "kilojoule-lal",
+    "other|terminative": "kilojoule-ig",
+    "other|translative": "kilojoule-lá"
+   }
+  },
+  "energy-kilowatt-hour": {
+   "gender": "",
+   "short": [
+    "kWh"
+   ],
+   "forms": {
+    "one|": "kilowattóra",
+    "one|accusative": "kilowattórát",
+    "one|instrumental": "kilowattórával",
+    "one|terminative": "kilowattóráig",
+    "one|translative": "kilowattórává",
+    "other|": "kilowattóra",
+    "other|accusative": "kilowattórát",
+    "other|instrumental": "kilowattórával",
+    "other|terminative": "kilowattóráig",
+    "other|translative": "kilowattórává"
+   }
+  },
+  "energy-sievert": {
+   "gender": "",
+   "short": [
+    "Sv"
+   ],
+   "forms": {
+    "one|": "sievert",
+    "other|": "sievert"
+   }
+  },
+  "energy-therm-us": {
+   "gender": "",
+   "short": [
+    "US therm",
+    "USA therm"
+   ],
+   "forms": {
+    "one|": "amerikai therm",
+    "other|": "amerikai therm"
+   }
+  },
+  "force-kilogram-force": {
+   "gender": "",
+   "short": [
+    "kgf"
+   ],
+   "forms": {
+    "one|": "kilogramm-erő",
+    "other|": "kilogramm-erő"
+   }
+  },
+  "force-kilowatt-hour-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "kWh/100km",
+    "kWh/100 km"
+   ],
+   "forms": {
+    "one|accusative": "kWh/100 km-t",
+    "one|instrumental": "kWh/100 km-rel",
+    "one|terminative": "kWh/100 km-ig",
+    "one|translative": "kWh/100 km-ré",
+    "other|": "kWh/100 km",
+    "other|accusative": "kWh/100 km-t",
+    "other|instrumental": "kWh/100 km-rel",
+    "other|terminative": "kWh/100 km-ig",
+    "other|translative": "kWh/100 km-ré"
+   }
+  },
+  "force-newton": {
+   "gender": "",
+   "short": [
+    "N"
+   ],
+   "forms": {
+    "one|": "newton",
+    "one|accusative": "newtont",
+    "one|instrumental": "newtonnal",
+    "one|terminative": "newtonig",
+    "one|translative": "newtonná",
+    "other|": "newton",
+    "other|accusative": "newtont",
+    "other|instrumental": "newtonnal",
+    "other|terminative": "newtonig",
+    "other|translative": "newtonná"
+   }
+  },
+  "force-pound-force": {
+   "gender": "",
+   "short": [
+    "lbf"
+   ],
+   "forms": {
+    "one|": "fonterő",
+    "other|": "fonterő"
+   }
+  },
+  "frequency-gigahertz": {
+   "gender": "",
+   "short": [
+    "GHz"
+   ],
+   "forms": {
+    "one|": "gigahertz",
+    "one|accusative": "gigahertzet",
+    "one|instrumental": "gigahertzcel",
+    "one|terminative": "gigahertzig",
+    "one|translative": "gigahertzcé",
+    "other|": "gigahertz",
+    "other|accusative": "gigahertzet",
+    "other|instrumental": "gigahertzcel",
+    "other|terminative": "gigahertzig",
+    "other|translative": "gigahertzcé"
+   }
+  },
+  "frequency-hertz": {
+   "gender": "",
+   "short": [
+    "Hz"
+   ],
+   "forms": {
+    "one|": "hertz",
+    "one|accusative": "hertzet",
+    "one|instrumental": "hertzcel",
+    "one|terminative": "hertzig",
+    "one|translative": "hertzcé",
+    "other|": "hertz",
+    "other|accusative": "hertzet",
+    "other|instrumental": "hertzcel",
+    "other|terminative": "hertzig",
+    "other|translative": "hertzcé"
+   }
+  },
+  "frequency-kilohertz": {
+   "gender": "",
+   "short": [
+    "kHz"
+   ],
+   "forms": {
+    "one|": "kilohertz",
+    "one|accusative": "kilohertzet",
+    "one|instrumental": "kilohertzcel",
+    "one|terminative": "kilohertzig",
+    "one|translative": "kilohertzcé",
+    "other|": "kilohertz",
+    "other|accusative": "kilohertzet",
+    "other|instrumental": "kilohertzcel",
+    "other|terminative": "kilohertzig",
+    "other|translative": "kilohertzcé"
+   }
+  },
+  "frequency-megahertz": {
+   "gender": "",
+   "short": [
+    "MHz"
+   ],
+   "forms": {
+    "one|": "megahertz",
+    "one|accusative": "megahertzet",
+    "one|instrumental": "megahertzcel",
+    "one|terminative": "megahertzig",
+    "one|translative": "megahertzcé",
+    "other|": "megahertz",
+    "other|accusative": "megahertzet",
+    "other|instrumental": "megahertzcel",
+    "other|terminative": "megahertzig",
+    "other|translative": "megahertzcé"
+   }
+  },
+  "graphics-dot": {
+   "gender": "",
+   "short": [
+    "képpont"
+   ],
+   "forms": {
+    "one|": "képpont",
+    "other|": "képpont"
+   }
+  },
+  "graphics-dot-per-centimeter": {
+   "gender": "",
+   "short": [
+    "dpcm"
+   ],
+   "forms": {
+    "one|": "pont per centiméter",
+    "other|": "pont per centiméter"
+   }
+  },
+  "graphics-dot-per-inch": {
+   "gender": "",
+   "short": [
+    "dpi"
+   ],
+   "forms": {
+    "one|": "pont per hüvelyk",
+    "other|": "pont per hüvelyk"
+   }
+  },
+  "graphics-em": {
+   "gender": "",
+   "short": [
+    "em"
+   ],
+   "forms": {
+    "one|": "kvirt",
+    "one|accusative": "kvirtet",
+    "one|instrumental": "kvirttel",
+    "one|terminative": "kvirtig",
+    "one|translative": "kvirtté",
+    "other|": "kvirt",
+    "other|accusative": "kvirtet",
+    "other|instrumental": "kvirttel",
+    "other|terminative": "kvirtig",
+    "other|translative": "kvirtté"
+   }
+  },
+  "graphics-megapixel": {
+   "gender": "",
+   "short": [
+    "MP"
+   ],
+   "forms": {
+    "one|": "millió képpont",
+    "one|accusative": "millió képpontot",
+    "one|instrumental": "millió képponttal",
+    "one|terminative": "millió képpontig",
+    "one|translative": "millió képponttá",
+    "other|": "millió képpont",
+    "other|accusative": "millió képpontot",
+    "other|instrumental": "millió képponttal",
+    "other|terminative": "millió képpontig",
+    "other|translative": "millió képponttá"
+   }
+  },
+  "graphics-pixel": {
+   "gender": "",
+   "short": [
+    "px"
+   ],
+   "forms": {
+    "one|": "képpont",
+    "one|accusative": "képpontot",
+    "one|instrumental": "képponttal",
+    "one|terminative": "képpontig",
+    "one|translative": "képponttá",
+    "other|": "képpont",
+    "other|accusative": "képpontot",
+    "other|instrumental": "képponttal",
+    "other|terminative": "képpontig",
+    "other|translative": "képponttá"
+   }
+  },
+  "graphics-pixel-per-centimeter": {
+   "gender": "",
+   "short": [
+    "ppcm"
+   ],
+   "forms": {
+    "one|": "képpont per centiméter",
+    "one|accusative": "képpont per centimétert",
+    "one|instrumental": "képpont per centiméterrel",
+    "one|terminative": "képpont per centiméterig",
+    "one|translative": "képpont per centiméterré",
+    "other|": "képpont per centiméter",
+    "other|accusative": "képpont per centimétert",
+    "other|instrumental": "képpont per centiméterrel",
+    "other|terminative": "képpont per centiméterig",
+    "other|translative": "képpont per centiméterré"
+   }
+  },
+  "graphics-pixel-per-inch": {
+   "gender": "",
+   "short": [
+    "ppi"
+   ],
+   "forms": {
+    "one|": "képpont per hüvelyk",
+    "other|": "képpont per hüvelyk"
+   }
+  },
+  "length-astronomical-unit": {
+   "gender": "",
+   "short": [
+    "au",
+    "CsE"
+   ],
+   "forms": {
+    "one|": "csillagászati egység",
+    "other|": "csillagászati egység"
+   }
+  },
+  "length-centimeter": {
+   "gender": "",
+   "short": [
+    "cm"
+   ],
+   "forms": {
+    "one|": "centiméter",
+    "one|accusative": "centimétert",
+    "one|instrumental": "centiméterrel",
+    "one|terminative": "centiméterig",
+    "one|translative": "centiméterré",
+    "other|": "centiméter",
+    "other|accusative": "centimétert",
+    "other|instrumental": "centiméterrel",
+    "other|terminative": "centiméterig",
+    "other|translative": "centiméterré"
+   }
+  },
+  "length-decimeter": {
+   "gender": "",
+   "short": [
+    "dm"
+   ],
+   "forms": {
+    "one|": "deciméter",
+    "one|accusative": "decimétert",
+    "one|instrumental": "deciméterrel",
+    "one|terminative": "deciméterig",
+    "one|translative": "deciméterré",
+    "other|": "deciméter",
+    "other|accusative": "decimétert",
+    "other|instrumental": "deciméterrel",
+    "other|terminative": "deciméterig",
+    "other|translative": "deciméterré"
+   }
+  },
+  "length-earth-radius": {
+   "gender": "",
+   "short": [
+    "R⊕"
+   ],
+   "forms": {
+    "one|": "földsugár",
+    "other|": "földsugár"
+   }
+  },
+  "length-fathom": {
+   "gender": "",
+   "short": [
+    "fth",
+    "öl"
+   ],
+   "forms": {
+    "other|": "öl"
+   }
+  },
+  "length-foot": {
+   "gender": "",
+   "short": [
+    "ft",
+    "láb"
+   ],
+   "forms": {
+    "other|": "láb"
+   }
+  },
+  "length-furlong": {
+   "gender": "",
+   "short": [
+    "fur"
+   ],
+   "forms": {
+    "one|": "furlong",
+    "other|": "furlong"
+   }
+  },
+  "length-inch": {
+   "gender": "",
+   "short": [
+    "in",
+    "hüvelyk"
+   ],
+   "forms": {
+    "other|": "hüvelyk"
+   }
+  },
+  "length-kilometer": {
+   "gender": "",
+   "short": [
+    "km"
+   ],
+   "forms": {
+    "one|": "kilométer",
+    "one|accusative": "kilométert",
+    "one|instrumental": "kilométerrel",
+    "one|terminative": "kilométerig",
+    "one|translative": "kilométerré",
+    "other|": "kilométer",
+    "other|accusative": "kilométert",
+    "other|instrumental": "kilométerrel",
+    "other|terminative": "kilométerig",
+    "other|translative": "kilométerré"
+   }
+  },
+  "length-light-year": {
+   "gender": "",
+   "short": [
+    "ly",
+    "fényév"
+   ],
+   "forms": {
+    "other|": "fényév"
+   }
+  },
+  "length-meter": {
+   "gender": "",
+   "short": [
+    "m"
+   ],
+   "forms": {
+    "one|": "méter",
+    "one|accusative": "métert",
+    "one|instrumental": "méterrel",
+    "one|terminative": "méterig",
+    "one|translative": "méterré",
+    "other|": "méter",
+    "other|accusative": "métert",
+    "other|instrumental": "méterrel",
+    "other|terminative": "méterig",
+    "other|translative": "méterré"
+   }
+  },
+  "length-micrometer": {
+   "gender": "",
+   "short": [
+    "μm"
+   ],
+   "forms": {
+    "one|": "mikrométer",
+    "one|accusative": "mikrométert",
+    "one|instrumental": "mikrométerrel",
+    "one|terminative": "mikrométerig",
+    "one|translative": "mikrométerré",
+    "other|": "mikrométer",
+    "other|accusative": "mikrométert",
+    "other|instrumental": "mikrométerrel",
+    "other|terminative": "mikrométerig",
+    "other|translative": "mikrométerré"
+   }
+  },
+  "length-mile": {
+   "gender": "",
+   "short": [
+    "mi",
+    "mf"
+   ],
+   "forms": {
+    "one|": "mérföld",
+    "other|": "mérföld"
+   }
+  },
+  "length-mile-scandinavian": {
+   "gender": "",
+   "short": [
+    "smi",
+    "mil"
+   ],
+   "forms": {
+    "one|": "svéd mérföld",
+    "one|accusative": "svéd mérföldet",
+    "one|instrumental": "svéd mérfölddel",
+    "one|terminative": "svéd mérföldig",
+    "one|translative": "svéd mérfölddé",
+    "other|": "svéd mérföld",
+    "other|accusative": "svéd mérföldet",
+    "other|instrumental": "svéd mérfölddel",
+    "other|terminative": "svéd mérföldig",
+    "other|translative": "svéd mérfölddé"
+   }
+  },
+  "length-millimeter": {
+   "gender": "",
+   "short": [
+    "mm"
+   ],
+   "forms": {
+    "one|": "milliméter",
+    "one|accusative": "millimétert",
+    "one|instrumental": "milliméterrel",
+    "one|terminative": "milliméterig",
+    "one|translative": "milliméterré",
+    "other|": "milliméter",
+    "other|accusative": "millimétert",
+    "other|instrumental": "milliméterrel",
+    "other|terminative": "milliméterig",
+    "other|translative": "milliméterré"
+   }
+  },
+  "length-nanometer": {
+   "gender": "",
+   "short": [
+    "nm"
+   ],
+   "forms": {
+    "one|": "nanométer",
+    "one|accusative": "nanométert",
+    "one|instrumental": "nanométerrel",
+    "one|terminative": "nanométerig",
+    "one|translative": "nanométerré",
+    "other|": "nanométer",
+    "other|accusative": "nanométert",
+    "other|instrumental": "nanométerrel",
+    "other|terminative": "nanométerig",
+    "other|translative": "nanométerré"
+   }
+  },
+  "length-nautical-mile": {
+   "gender": "",
+   "short": [
+    "nmi"
+   ],
+   "forms": {
+    "one|": "tengeri mérföld",
+    "other|": "tengeri mérföld"
+   }
+  },
+  "length-parsec": {
+   "gender": "",
+   "short": [
+    "pc"
+   ],
+   "forms": {
+    "one|": "parszek",
+    "other|": "parszek"
+   }
+  },
+  "length-picometer": {
+   "gender": "",
+   "short": [
+    "pm"
+   ],
+   "forms": {
+    "one|": "pikométer",
+    "one|accusative": "pikométert",
+    "one|instrumental": "pikométerrel",
+    "one|terminative": "pikométerig",
+    "one|translative": "pikométerré",
+    "other|": "pikométer",
+    "other|accusative": "pikométert",
+    "other|instrumental": "pikométerrel",
+    "other|terminative": "pikométerig",
+    "other|translative": "pikométerré"
+   }
+  },
+  "length-point": {
+   "gender": "",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "one|": "pont",
+    "one|accusative": "pontot",
+    "one|instrumental": "ponttal",
+    "one|terminative": "pontig",
+    "one|translative": "ponttá",
+    "other|": "pont",
+    "other|accusative": "pontot",
+    "other|instrumental": "ponttal",
+    "other|terminative": "pontig",
+    "other|translative": "ponttá"
+   }
+  },
+  "length-solar-radius": {
+   "gender": "",
+   "short": [
+    "R☉"
+   ],
+   "forms": {
+    "one|": "Nap-sugár",
+    "other|": "Nap-sugár"
+   }
+  },
+  "length-yard": {
+   "gender": "",
+   "short": [
+    "yd"
+   ],
+   "forms": {
+    "one|": "yard",
+    "other|": "yard"
+   }
+  },
+  "light-candela": {
+   "gender": "",
+   "short": [
+    "cd"
+   ],
+   "forms": {
+    "one|": "kandela",
+    "one|accusative": "kandelát",
+    "one|instrumental": "kandelával",
+    "one|terminative": "kandeláig",
+    "one|translative": "kandelává",
+    "other|": "kandela",
+    "other|accusative": "kandelát",
+    "other|instrumental": "kandelával",
+    "other|terminative": "kandeláig",
+    "other|translative": "kandelává"
+   }
+  },
+  "light-lumen": {
+   "gender": "",
+   "short": [
+    "lm"
+   ],
+   "forms": {
+    "one|": "lumen",
+    "one|accusative": "lument",
+    "one|instrumental": "lumennel",
+    "one|terminative": "lumenig",
+    "one|translative": "lumenné",
+    "other|": "lumen",
+    "other|accusative": "lument",
+    "other|instrumental": "lumennel",
+    "other|terminative": "lumenig",
+    "other|translative": "lumenné"
+   }
+  },
+  "light-lux": {
+   "gender": "",
+   "short": [
+    "lx"
+   ],
+   "forms": {
+    "one|": "lux",
+    "one|accusative": "luxot",
+    "one|instrumental": "luxszal",
+    "one|terminative": "luxig",
+    "one|translative": "luxszá",
+    "other|": "lux",
+    "other|accusative": "luxot",
+    "other|instrumental": "luxszal",
+    "other|terminative": "luxig",
+    "other|translative": "luxszá"
+   }
+  },
+  "light-solar-luminosity": {
+   "gender": "",
+   "short": [
+    "L☉"
+   ],
+   "forms": {
+    "one|": "Nap-fényerő",
+    "other|": "Nap-fényerő"
+   }
+  },
+  "magnetic-tesla": {
+   "gender": "",
+   "short": [
+    "T"
+   ],
+   "forms": {
+    "one|": "tesla",
+    "other|": "tesla"
+   }
+  },
+  "magnetic-weber": {
+   "gender": "",
+   "short": [
+    "Wb"
+   ],
+   "forms": {
+    "one|": "weber",
+    "other|": "weber"
+   }
+  },
+  "mass-carat": {
+   "gender": "",
+   "short": [
+    "CD",
+    "Kt"
+   ],
+   "forms": {
+    "one|": "karát",
+    "one|accusative": "karátot",
+    "one|instrumental": "karáttal",
+    "one|terminative": "karátig",
+    "one|translative": "karáttá",
+    "other|": "karát",
+    "other|accusative": "karátot",
+    "other|instrumental": "karáttal",
+    "other|terminative": "karátig",
+    "other|translative": "karáttá"
+   }
+  },
+  "mass-dalton": {
+   "gender": "",
+   "short": [
+    "Da"
+   ],
+   "forms": {
+    "one|": "dalton",
+    "other|": "dalton"
+   }
+  },
+  "mass-earth-mass": {
+   "gender": "",
+   "short": [
+    "M⊕"
+   ],
+   "forms": {
+    "one|": "Föld-tömeg",
+    "other|": "Föld-tömeg"
+   }
+  },
+  "mass-gram": {
+   "gender": "",
+   "short": [
+    "g"
+   ],
+   "forms": {
+    "one|": "gramm",
+    "one|accusative": "grammot",
+    "one|instrumental": "grammal",
+    "one|terminative": "grammig",
+    "one|translative": "grammá",
+    "other|": "gramm",
+    "other|accusative": "grammot",
+    "other|instrumental": "grammal",
+    "other|terminative": "grammig",
+    "other|translative": "grammá"
+   }
+  },
+  "mass-kilogram": {
+   "gender": "",
+   "short": [
+    "kg"
+   ],
+   "forms": {
+    "one|": "kilogramm",
+    "one|accusative": "kilogrammot",
+    "one|instrumental": "kilogrammal",
+    "one|terminative": "kilogrammig",
+    "one|translative": "kilogrammá",
+    "other|": "kilogramm",
+    "other|accusative": "kilogrammot",
+    "other|instrumental": "kilogrammal",
+    "other|terminative": "kilogrammig",
+    "other|translative": "kilogrammá"
+   }
+  },
+  "mass-microgram": {
+   "gender": "",
+   "short": [
+    "μg"
+   ],
+   "forms": {
+    "one|": "mikrogramm",
+    "one|accusative": "mikrogrammot",
+    "one|instrumental": "mikrogrammal",
+    "one|terminative": "mikrogrammig",
+    "one|translative": "mikrogrammá",
+    "other|": "mikrogramm",
+    "other|accusative": "mikrogrammot",
+    "other|instrumental": "mikrogrammal",
+    "other|terminative": "mikrogrammig",
+    "other|translative": "mikrogrammá"
+   }
+  },
+  "mass-milligram": {
+   "gender": "",
+   "short": [
+    "mg"
+   ],
+   "forms": {
+    "one|": "milligramm",
+    "one|accusative": "milligrammot",
+    "one|instrumental": "milligrammal",
+    "one|terminative": "milligrammig",
+    "one|translative": "milligrammá",
+    "other|": "milligramm",
+    "other|accusative": "milligrammot",
+    "other|instrumental": "milligrammal",
+    "other|terminative": "milligrammig",
+    "other|translative": "milligrammá"
+   }
+  },
+  "mass-ounce": {
+   "gender": "",
+   "short": [
+    "oz"
+   ],
+   "forms": {
+    "one|": "uncia",
+    "other|": "uncia"
+   }
+  },
+  "mass-ounce-troy": {
+   "gender": "",
+   "short": [
+    "oz t"
+   ],
+   "forms": {
+    "one|": "troy uncia",
+    "other|": "troy uncia"
+   }
+  },
+  "mass-pound": {
+   "gender": "",
+   "short": [
+    "lb"
+   ],
+   "forms": {
+    "one|": "font",
+    "other|": "font"
+   }
+  },
+  "mass-solar-mass": {
+   "gender": "",
+   "short": [
+    "M☉"
+   ],
+   "forms": {
+    "one|": "Nap-tömeg",
+    "other|": "Nap-tömeg"
+   }
+  },
+  "mass-stone": {
+   "gender": "",
+   "short": [
+    "st"
+   ],
+   "forms": {
+    "one|": "stone",
+    "other|": "stone"
+   }
+  },
+  "mass-ton": {
+   "gender": "",
+   "short": [
+    "tn"
+   ],
+   "forms": {
+    "one|": "amerikai tonna",
+    "other|": "amerikai tonna"
+   }
+  },
+  "mass-tonne": {
+   "gender": "",
+   "short": [
+    "t"
+   ],
+   "forms": {
+    "one|": "metrikus tonna",
+    "one|accusative": "metrikus tonnát",
+    "one|instrumental": "metrikus tonnával",
+    "one|terminative": "metrikus tonnáig",
+    "one|translative": "metrikus tonnává",
+    "other|": "metrikus tonna",
+    "other|accusative": "metrikus tonnát",
+    "other|instrumental": "metrikus tonnával",
+    "other|terminative": "metrikus tonnáig",
+    "other|translative": "metrikus tonnává"
+   }
+  },
+  "power-gigawatt": {
+   "gender": "",
+   "short": [
+    "GW"
+   ],
+   "forms": {
+    "one|": "gigawatt",
+    "one|accusative": "gigawattot",
+    "one|instrumental": "gigawattal",
+    "one|terminative": "gigawattig",
+    "one|translative": "gigawattá",
+    "other|": "gigawatt",
+    "other|accusative": "gigawattot",
+    "other|instrumental": "gigawattal",
+    "other|terminative": "gigawattig",
+    "other|translative": "gigawattá"
+   }
+  },
+  "power-horsepower": {
+   "gender": "",
+   "short": [
+    "hp",
+    "LE"
+   ],
+   "forms": {
+    "one|": "lóerő",
+    "other|": "lóerő"
+   }
+  },
+  "power-kilowatt": {
+   "gender": "",
+   "short": [
+    "kW"
+   ],
+   "forms": {
+    "one|": "kilowatt",
+    "one|accusative": "kilowattot",
+    "one|instrumental": "kilowattal",
+    "one|terminative": "kilowattig",
+    "one|translative": "kilowattá",
+    "other|": "kilowatt",
+    "other|accusative": "kilowattot",
+    "other|instrumental": "kilowattal",
+    "other|terminative": "kilowattig",
+    "other|translative": "kilowattá"
+   }
+  },
+  "power-megawatt": {
+   "gender": "",
+   "short": [
+    "MW"
+   ],
+   "forms": {
+    "one|": "megawatt",
+    "one|accusative": "megawattot",
+    "one|instrumental": "megawattal",
+    "one|terminative": "megawattig",
+    "one|translative": "megawattá",
+    "other|": "megawatt",
+    "other|accusative": "megawattot",
+    "other|instrumental": "megawattal",
+    "other|terminative": "megawattig",
+    "other|translative": "megawattá"
+   }
+  },
+  "power-milliwatt": {
+   "gender": "",
+   "short": [
+    "mW"
+   ],
+   "forms": {
+    "one|": "milliwatt",
+    "one|accusative": "milliwattot",
+    "one|instrumental": "milliwattal",
+    "one|terminative": "milliwattig",
+    "one|translative": "milliwattá",
+    "other|": "milliwatt",
+    "other|accusative": "milliwattot",
+    "other|instrumental": "milliwattal",
+    "other|terminative": "milliwattig",
+    "other|translative": "milliwattá"
+   }
+  },
+  "power-watt": {
+   "gender": "",
+   "short": [
+    "W"
+   ],
+   "forms": {
+    "one|": "watt",
+    "one|accusative": "wattot",
+    "one|instrumental": "wattal",
+    "one|terminative": "wattig",
+    "one|translative": "wattá",
+    "other|": "watt",
+    "other|accusative": "wattot",
+    "other|instrumental": "wattal",
+    "other|terminative": "wattig",
+    "other|translative": "wattá"
+   }
+  },
+  "pressure-atmosphere": {
+   "gender": "",
+   "short": [
+    "atm"
+   ],
+   "forms": {
+    "one|": "atmoszféra",
+    "one|accusative": "atmoszférát",
+    "one|instrumental": "atmoszférával",
+    "one|terminative": "atmoszféráig",
+    "one|translative": "atmoszférává",
+    "other|": "atmoszféra",
+    "other|accusative": "atmoszférát",
+    "other|instrumental": "atmoszférával",
+    "other|terminative": "atmoszféráig",
+    "other|translative": "atmoszférává"
+   }
+  },
+  "pressure-bar": {
+   "gender": "",
+   "short": [
+    "bar"
+   ],
+   "forms": {
+    "one|accusative": "bart",
+    "one|instrumental": "barral",
+    "one|terminative": "barig",
+    "one|translative": "barrá",
+    "other|accusative": "bart",
+    "other|instrumental": "barral",
+    "other|terminative": "barig",
+    "other|translative": "barrá"
+   }
+  },
+  "pressure-hectopascal": {
+   "gender": "",
+   "short": [
+    "hPa"
+   ],
+   "forms": {
+    "one|": "hektopascal",
+    "one|accusative": "hektopascalt",
+    "one|instrumental": "hektopascallal",
+    "one|terminative": "hektopascalig",
+    "one|translative": "hektopascallá",
+    "other|": "hektopascal",
+    "other|accusative": "hektopascalt",
+    "other|instrumental": "hektopascallal",
+    "other|terminative": "hektopascalig",
+    "other|translative": "hektopascallá"
+   }
+  },
+  "pressure-inch-ofhg": {
+   "gender": "",
+   "short": [
+    "inHg"
+   ],
+   "forms": {
+    "one|": "higanyhüvelyk",
+    "other|": "higanyhüvelyk"
+   }
+  },
+  "pressure-kilopascal": {
+   "gender": "",
+   "short": [
+    "kPa"
+   ],
+   "forms": {
+    "one|": "kilopascal",
+    "one|accusative": "kilopascalt",
+    "one|instrumental": "kilopascallal",
+    "one|terminative": "kilopascalig",
+    "one|translative": "kilopascallá",
+    "other|": "kilopascal",
+    "other|accusative": "kilopascalt",
+    "other|instrumental": "kilopascallal",
+    "other|terminative": "kilopascalig",
+    "other|translative": "kilopascallá"
+   }
+  },
+  "pressure-megapascal": {
+   "gender": "",
+   "short": [
+    "MPa"
+   ],
+   "forms": {
+    "one|": "megapascal",
+    "one|accusative": "megapascalt",
+    "one|instrumental": "megapascallal",
+    "one|terminative": "megapascalig",
+    "one|translative": "megapascallá",
+    "other|": "megapascal",
+    "other|accusative": "megapascalt",
+    "other|instrumental": "megapascallal",
+    "other|terminative": "megapascalig",
+    "other|translative": "megapascallá"
+   }
+  },
+  "pressure-millibar": {
+   "gender": "",
+   "short": [
+    "mbar",
+    "mb"
+   ],
+   "forms": {
+    "one|": "millibar",
+    "one|accusative": "millibart",
+    "one|instrumental": "millibarral",
+    "one|terminative": "millibarig",
+    "one|translative": "millibarrá",
+    "other|": "millibar",
+    "other|accusative": "millibart",
+    "other|instrumental": "millibarral",
+    "other|terminative": "millibarig",
+    "other|translative": "millibarrá"
+   }
+  },
+  "pressure-millimeter-ofhg": {
+   "gender": "",
+   "short": [
+    "mm Hg",
+    "Hgmm"
+   ],
+   "forms": {
+    "one|": "higanymilliméter",
+    "one|accusative": "higanymillimétert",
+    "one|instrumental": "higanymilliméterrel",
+    "one|terminative": "higanymilliméterig",
+    "one|translative": "higanymilliméterré",
+    "other|": "higanymilliméter",
+    "other|accusative": "higanymillimétert",
+    "other|instrumental": "higanymilliméterrel",
+    "other|terminative": "higanymilliméterig",
+    "other|translative": "higanymilliméterré"
+   }
+  },
+  "pressure-ofhg": {
+   "gender": "",
+   "short": [
+    "Hg"
+   ],
+   "forms": {
+    "one|": "higany",
+    "other|": "higany"
+   }
+  },
+  "pressure-pascal": {
+   "gender": "",
+   "short": [
+    "Pa"
+   ],
+   "forms": {
+    "one|": "pascal",
+    "one|accusative": "pascalt",
+    "one|instrumental": "pascallal",
+    "one|terminative": "pascalig",
+    "one|translative": "pascallá",
+    "other|": "pascal",
+    "other|accusative": "pascalt",
+    "other|instrumental": "pascallal",
+    "other|terminative": "pascalig",
+    "other|translative": "pascallá"
+   }
+  },
+  "pressure-pound-force-per-square-inch": {
+   "gender": "",
+   "short": [
+    "psi"
+   ],
+   "forms": {
+    "one|": "font per négyzethüvelyk",
+    "other|": "font per négyzethüvelyk"
+   }
+  },
+  "speed-kilometer-per-hour": {
+   "gender": "",
+   "short": [
+    "km/h"
+   ],
+   "forms": {
+    "one|": "kilométer per óra",
+    "one|accusative": "kilométer per órát",
+    "one|instrumental": "kilométer per órával",
+    "one|terminative": "kilométer per óráig",
+    "one|translative": "kilométer per órává",
+    "other|": "kilométer per óra",
+    "other|accusative": "kilométer per órát",
+    "other|instrumental": "kilométer per órával",
+    "other|terminative": "kilométer per óráig",
+    "other|translative": "kilométer per órává"
+   }
+  },
+  "speed-knot": {
+   "gender": "",
+   "short": [
+    "kn"
+   ],
+   "forms": {
+    "one|": "csomó",
+    "other|": "csomó"
+   }
+  },
+  "speed-light-speed": {
+   "gender": "",
+   "short": [
+    "light"
+   ],
+   "forms": {
+    "one|": "fény",
+    "one|accusative": "fény",
+    "one|instrumental": "fény",
+    "one|terminative": "fény",
+    "one|translative": "fény"
+   }
+  },
+  "speed-meter-per-second": {
+   "gender": "",
+   "short": [
+    "m/s"
+   ],
+   "forms": {
+    "one|": "méter per másodperc",
+    "one|accusative": "méter per másodpercet",
+    "one|instrumental": "méter per másodperccel",
+    "one|terminative": "méter per másodpercig",
+    "one|translative": "méter per másodperccé",
+    "other|": "méter per másodperc",
+    "other|accusative": "méter per másodpercet",
+    "other|instrumental": "méter per másodperccel",
+    "other|terminative": "méter per másodpercig",
+    "other|translative": "méter per másodperccé"
+   }
+  },
+  "speed-mile-per-hour": {
+   "gender": "",
+   "short": [
+    "mi/h",
+    "mph"
+   ],
+   "forms": {
+    "one|": "mérföld per óra",
+    "other|": "mérföld per óra"
+   }
+  },
+  "temperature-celsius": {
+   "gender": "",
+   "short": [
+    "°C"
+   ],
+   "forms": {
+    "one|": "Celsius-fok",
+    "one|accusative": "Celsius-fokot",
+    "one|instrumental": "Celsius-fokkal",
+    "one|terminative": "Celsius-fokig",
+    "one|translative": "Celsius-fokká",
+    "other|": "Celsius-fok",
+    "other|accusative": "Celsius-fokot",
+    "other|instrumental": "Celsius-fokkal",
+    "other|terminative": "Celsius-fokig",
+    "other|translative": "Celsius-fokká"
+   }
+  },
+  "temperature-fahrenheit": {
+   "gender": "",
+   "short": [
+    "°F"
+   ],
+   "forms": {
+    "one|": "Fahrenheit-fok",
+    "other|": "Fahrenheit-fok"
+   }
+  },
+  "temperature-generic": {
+   "gender": "",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "one|": "fok",
+    "one|accusative": "fokot",
+    "one|instrumental": "fokkal",
+    "one|terminative": "fokig",
+    "one|translative": "fokká",
+    "other|": "fok",
+    "other|accusative": "fokot",
+    "other|instrumental": "fokkal",
+    "other|terminative": "fokig",
+    "other|translative": "fokká"
+   }
+  },
+  "temperature-kelvin": {
+   "gender": "",
+   "short": [
+    "K"
+   ],
+   "forms": {
+    "one|": "kelvin",
+    "one|accusative": "kelvint",
+    "one|instrumental": "kelvinnel",
+    "one|terminative": "kelvinig",
+    "one|translative": "kelvinné",
+    "other|": "kelvin",
+    "other|accusative": "kelvint",
+    "other|instrumental": "kelvinnel",
+    "other|terminative": "kelvinig",
+    "other|translative": "kelvinné"
+   }
+  },
+  "torque-newton-meter": {
+   "gender": "",
+   "short": [
+    "N⋅m",
+    "Nm"
+   ],
+   "forms": {
+    "one|": "newtonméter",
+    "one|accusative": "newtonmétert",
+    "one|instrumental": "newtonméterrel",
+    "one|terminative": "newtonméterig",
+    "one|translative": "newtonméterré",
+    "other|": "newtonméter",
+    "other|accusative": "newtonmétert",
+    "other|instrumental": "newtonméterrel",
+    "other|terminative": "newtonméterig",
+    "other|translative": "newtonméterré"
+   }
+  },
+  "torque-pound-force-foot": {
+   "gender": "",
+   "short": [
+    "lbf⋅ft"
+   ],
+   "forms": {
+    "one|": "fontláb",
+    "other|": "fontláb"
+   }
+  },
+  "volume-acre-foot": {
+   "gender": "",
+   "short": [
+    "ac ft"
+   ],
+   "forms": {
+    "one|": "hold-láb",
+    "other|": "hold-láb"
+   }
+  },
+  "volume-barrel": {
+   "gender": "",
+   "short": [
+    "bbl",
+    "hordó"
+   ],
+   "forms": {
+    "other|": "hordó"
+   }
+  },
+  "volume-bushel": {
+   "gender": "",
+   "short": [
+    "bu",
+    "véka"
+   ],
+   "forms": {
+    "other|": "véka"
+   }
+  },
+  "volume-centiliter": {
+   "gender": "",
+   "short": [
+    "cL",
+    "cl"
+   ],
+   "forms": {
+    "one|": "centiliter",
+    "one|accusative": "centilitert",
+    "one|instrumental": "centiliterrel",
+    "one|terminative": "centiliterig",
+    "one|translative": "centiliterré",
+    "other|": "centiliter",
+    "other|accusative": "centilitert",
+    "other|instrumental": "centiliterrel",
+    "other|terminative": "centiliterig",
+    "other|translative": "centiliterré"
+   }
+  },
+  "volume-cubic-centimeter": {
+   "gender": "",
+   "short": [
+    "cm³"
+   ],
+   "forms": {
+    "one|": "köbcentiméter",
+    "one|accusative": "köbcentimétert",
+    "one|instrumental": "köbcentiméterrel",
+    "one|terminative": "köbcentiméterig",
+    "one|translative": "köbcentiméterré",
+    "other|": "köbcentiméter",
+    "other|accusative": "köbcentimétert",
+    "other|instrumental": "köbcentiméterrel",
+    "other|terminative": "köbcentiméterig",
+    "other|translative": "köbcentiméterré"
+   }
+  },
+  "volume-cubic-foot": {
+   "gender": "",
+   "short": [
+    "ft³"
+   ],
+   "forms": {
+    "one|": "köbláb",
+    "other|": "köbláb"
+   }
+  },
+  "volume-cubic-inch": {
+   "gender": "",
+   "short": [
+    "in³"
+   ],
+   "forms": {
+    "one|": "köbhüvelyk",
+    "other|": "köbhüvelyk"
+   }
+  },
+  "volume-cubic-kilometer": {
+   "gender": "",
+   "short": [
+    "km³"
+   ],
+   "forms": {
+    "one|": "köbkilométer",
+    "one|accusative": "köbkilométert",
+    "one|instrumental": "köbkilométerrel",
+    "one|terminative": "köbkilométerig",
+    "one|translative": "köbkilométerré",
+    "other|": "köbkilométer",
+    "other|accusative": "köbkilométert",
+    "other|instrumental": "köbkilométerrel",
+    "other|terminative": "köbkilométerig",
+    "other|translative": "köbkilométerré"
+   }
+  },
+  "volume-cubic-meter": {
+   "gender": "",
+   "short": [
+    "m³"
+   ],
+   "forms": {
+    "one|": "köbméter",
+    "one|accusative": "köbmétert",
+    "one|instrumental": "köbméterrel",
+    "one|terminative": "köbméterig",
+    "one|translative": "köbméterré",
+    "other|": "köbméter",
+    "other|accusative": "köbmétert",
+    "other|instrumental": "köbméterrel",
+    "other|terminative": "köbméterig",
+    "other|translative": "köbméterré"
+   }
+  },
+  "volume-cubic-mile": {
+   "gender": "",
+   "short": [
+    "mi³"
+   ],
+   "forms": {
+    "one|": "köbmérföld",
+    "other|": "köbmérföld"
+   }
+  },
+  "volume-cubic-yard": {
+   "gender": "",
+   "short": [
+    "yd³"
+   ],
+   "forms": {
+    "one|": "köbyard",
+    "other|": "köbyard"
+   }
+  },
+  "volume-cup": {
+   "gender": "",
+   "short": [
+    "c",
+    "cs."
+   ],
+   "forms": {
+    "one|": "csésze",
+    "other|": "csésze"
+   }
+  },
+  "volume-cup-metric": {
+   "gender": "",
+   "short": [
+    "mc",
+    "bg"
+   ],
+   "forms": {
+    "one|": "bögre",
+    "one|accusative": "bögrét",
+    "one|instrumental": "bögrével",
+    "one|terminative": "bögréig",
+    "one|translative": "bögrévé",
+    "other|": "bögre",
+    "other|accusative": "bögrét",
+    "other|instrumental": "bögrével",
+    "other|terminative": "bögréig",
+    "other|translative": "bögrévé"
+   }
+  },
+  "volume-deciliter": {
+   "gender": "",
+   "short": [
+    "dL",
+    "dl"
+   ],
+   "forms": {
+    "one|": "deciliter",
+    "one|accusative": "decilitert",
+    "one|instrumental": "deciliterrel",
+    "one|terminative": "deciliterig",
+    "one|translative": "deciliterré",
+    "other|": "deciliter",
+    "other|accusative": "decilitert",
+    "other|instrumental": "deciliterrel",
+    "other|terminative": "deciliterig",
+    "other|translative": "deciliterré"
+   }
+  },
+  "volume-dessert-spoon": {
+   "gender": "",
+   "short": [
+    "dstspn",
+    "desszertkanál"
+   ],
+   "forms": {
+    "other|": "desszertkanál"
+   }
+  },
+  "volume-dessert-spoon-imperial": {
+   "gender": "",
+   "short": [
+    "dstspn Imp",
+    "bir. desszertkanál"
+   ],
+   "forms": {
+    "other|": "bir. desszertkanál"
+   }
+  },
+  "volume-dram": {
+   "gender": "",
+   "short": [
+    "dram fl",
+    "fl dram"
+   ],
+   "forms": {
+    "one|": "dram",
+    "other|": "dram"
+   }
+  },
+  "volume-drop": {
+   "gender": "",
+   "short": [
+    "drop",
+    "csepp"
+   ],
+   "forms": {
+    "other|": "csepp"
+   }
+  },
+  "volume-fluid-ounce": {
+   "gender": "",
+   "short": [
+    "fl oz US",
+    "fl oz"
+   ],
+   "forms": {
+    "one|": "folyadékuncia",
+    "other|": "folyadékuncia"
+   }
+  },
+  "volume-fluid-ounce-imperial": {
+   "gender": "",
+   "short": [
+    "fl oz Imp.",
+    "bir. f. uncia"
+   ],
+   "forms": {
+    "one|": "bir. folyadék uncia",
+    "other|": "bir. folyadék uncia"
+   }
+  },
+  "volume-fluid-ounce-metric": {
+   "gender": "",
+   "short": [
+    "fl oz m."
+   ],
+   "forms": {
+    "one|": "metrikus folyadékuncia",
+    "other|": "metrikus folyadékuncia"
+   }
+  },
+  "volume-gallon": {
+   "gender": "",
+   "short": [
+    "gal US",
+    "gal"
+   ],
+   "forms": {
+    "one|": "gallon",
+    "other|": "gallon"
+   }
+  },
+  "volume-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "gal Imp.",
+    "bir. gal"
+   ],
+   "forms": {
+    "one|": "birodalmi gallon",
+    "other|": "birodalmi gallon"
+   }
+  },
+  "volume-hectoliter": {
+   "gender": "",
+   "short": [
+    "hL",
+    "hl"
+   ],
+   "forms": {
+    "one|": "hektoliter",
+    "one|accusative": "hektolitert",
+    "one|instrumental": "hektoliterrel",
+    "one|terminative": "hektoliterig",
+    "one|translative": "hektoliterré",
+    "other|": "hektoliter",
+    "other|accusative": "hektolitert",
+    "other|instrumental": "hektoliterrel",
+    "other|terminative": "hektoliterig",
+    "other|translative": "hektoliterré"
+   }
+  },
+  "volume-jigger": {
+   "gender": "",
+   "short": [
+    "jigger",
+    "adagolópohár"
+   ],
+   "forms": {
+    "other|": "adagolópohár"
+   }
+  },
+  "volume-liter": {
+   "gender": "",
+   "short": [
+    "l"
+   ],
+   "forms": {
+    "one|": "liter",
+    "one|accusative": "litert",
+    "one|instrumental": "literrel",
+    "one|terminative": "literig",
+    "one|translative": "literré",
+    "other|": "liter",
+    "other|accusative": "litert",
+    "other|instrumental": "literrel",
+    "other|terminative": "literig",
+    "other|translative": "literré"
+   }
+  },
+  "volume-megaliter": {
+   "gender": "",
+   "short": [
+    "ML",
+    "Ml"
+   ],
+   "forms": {
+    "one|": "megaliter",
+    "one|accusative": "megalitert",
+    "one|instrumental": "megaliterrel",
+    "one|terminative": "megaliterig",
+    "one|translative": "megaliterré",
+    "other|": "megaliter",
+    "other|accusative": "megalitert",
+    "other|instrumental": "megaliterrel",
+    "other|terminative": "megaliterig",
+    "other|translative": "megaliterré"
+   }
+  },
+  "volume-milliliter": {
+   "gender": "",
+   "short": [
+    "mL",
+    "ml"
+   ],
+   "forms": {
+    "one|": "milliliter",
+    "one|accusative": "millilitert",
+    "one|instrumental": "milliliterrel",
+    "one|terminative": "milliliterig",
+    "one|translative": "milliliterré",
+    "other|": "milliliter",
+    "other|accusative": "millilitert",
+    "other|instrumental": "milliliterrel",
+    "other|terminative": "milliliterig",
+    "other|translative": "milliliterré"
+   }
+  },
+  "volume-pinch": {
+   "gender": "",
+   "short": [
+    "pinch",
+    "csipet"
+   ],
+   "forms": {
+    "other|": "csipet"
+   }
+  },
+  "volume-pint": {
+   "gender": "",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "one|": "pint",
+    "other|": "pint"
+   }
+  },
+  "volume-pint-metric": {
+   "gender": "",
+   "short": [
+    "mpt"
+   ],
+   "forms": {
+    "one|": "metrikus pint",
+    "one|accusative": "metrikus pintet",
+    "one|instrumental": "metrikus pinttel",
+    "one|terminative": "metrikus pintig",
+    "one|translative": "metrikus pintté",
+    "other|": "metrikus pint",
+    "other|accusative": "metrikus pintet",
+    "other|instrumental": "metrikus pinttel",
+    "other|terminative": "metrikus pintig",
+    "other|translative": "metrikus pintté"
+   }
+  },
+  "volume-quart": {
+   "gender": "",
+   "short": [
+    "qt"
+   ],
+   "forms": {
+    "one|": "quart",
+    "other|": "quart"
+   }
+  },
+  "volume-quart-imperial": {
+   "gender": "",
+   "short": [
+    "qt Imp.",
+    "bir. qt"
+   ],
+   "forms": {
+    "one|": "birodalmi kvart",
+    "other|": "birodalmi kvart"
+   }
+  },
+  "volume-tablespoon": {
+   "gender": "",
+   "short": [
+    "tbsp",
+    "ek."
+   ],
+   "forms": {
+    "one|": "evőkanál",
+    "other|": "evőkanál"
+   }
+  },
+  "volume-teaspoon": {
+   "gender": "",
+   "short": [
+    "tsp",
+    "kk."
+   ],
+   "forms": {
+    "one|": "kávéskanál",
+    "other|": "kávéskanál"
+   }
+  }
+ },
+ "scales": {
+  "E": 1000,
+  "M": 1000000,
+  "Mrd": 1000000000,
+  "B": 1000000000000
+ },
+ "decimal": ",",
+ "months": [
+  "január",
+  "február",
+  "március",
+  "április",
+  "május",
+  "június",
+  "július",
+  "augusztus",
+  "szeptember",
+  "október",
+  "november",
+  "december"
+ ],
+ "date": "y. MMMM d."
+}

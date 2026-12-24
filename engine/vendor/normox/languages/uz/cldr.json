@@ -1,0 +1,2052 @@
+{
+ "numbers": {},
+ "plurals": {
+  "one": "n = 1"
+ },
+ "units": {
+  "acceleration-g-force": {
+   "gender": "",
+   "short": [
+    "G"
+   ],
+   "forms": {
+    "one|": "grav. kuchi",
+    "other|": "grav. kuchi"
+   }
+  },
+  "acceleration-meter-per-square-second": {
+   "gender": "",
+   "short": [
+    "m/s²"
+   ],
+   "forms": {
+    "one|": "metr/soniya kvadrat",
+    "other|": "metr/soniya kvadrat"
+   }
+  },
+  "angle-arc-minute": {
+   "gender": "",
+   "short": [
+    "′",
+    "yoy daq."
+   ],
+   "forms": {
+    "one|": "yoy daqiqasi",
+    "other|": "yoy daqiqasi"
+   }
+  },
+  "angle-arc-second": {
+   "gender": "",
+   "short": [
+    "″",
+    "yoy son."
+   ],
+   "forms": {
+    "one|": "yoy soniyasi",
+    "other|": "yoy soniyasi"
+   }
+  },
+  "angle-degree": {
+   "gender": "",
+   "short": [
+    "°",
+    "grad"
+   ],
+   "forms": {
+    "one|": "gradus",
+    "other|": "gradus"
+   }
+  },
+  "angle-radian": {
+   "gender": "",
+   "short": [
+    "rad"
+   ],
+   "forms": {
+    "one|": "radian",
+    "other|": "radian"
+   }
+  },
+  "angle-revolution": {
+   "gender": "",
+   "short": [
+    "rev",
+    "marta ayl."
+   ],
+   "forms": {
+    "one|": "marta aylanish",
+    "other|": "marta aylanish"
+   }
+  },
+  "angle-steradian": {
+   "gender": "",
+   "short": [
+    "sr"
+   ],
+   "forms": {
+    "one|": "steradian",
+    "other|": "steradian"
+   }
+  },
+  "area-acre": {
+   "gender": "",
+   "short": [
+    "ac",
+    "akr"
+   ],
+   "forms": {
+    "other|": "akr"
+   }
+  },
+  "area-hectare": {
+   "gender": "",
+   "short": [
+    "ha",
+    "ga"
+   ],
+   "forms": {
+    "one|": "gektar",
+    "other|": "gektar"
+   }
+  },
+  "area-square-centimeter": {
+   "gender": "",
+   "short": [
+    "cm²",
+    "sm²"
+   ],
+   "forms": {
+    "one|": "kvadrat santimetr",
+    "other|": "kvadrat santimetr"
+   }
+  },
+  "area-square-foot": {
+   "gender": "",
+   "short": [
+    "ft²",
+    "kv. fut"
+   ],
+   "forms": {
+    "one|": "kvadrat fut",
+    "other|": "kvadrat fut"
+   }
+  },
+  "area-square-inch": {
+   "gender": "",
+   "short": [
+    "in²",
+    "kv. duym"
+   ],
+   "forms": {
+    "one|": "kvadrat dyum",
+    "other|": "kvadrat dyum"
+   }
+  },
+  "area-square-kilometer": {
+   "gender": "",
+   "short": [
+    "km²"
+   ],
+   "forms": {
+    "one|": "kvadrat kilometr",
+    "other|": "kvadrat kilometr"
+   }
+  },
+  "area-square-meter": {
+   "gender": "",
+   "short": [
+    "m²"
+   ],
+   "forms": {
+    "one|": "kvadrat metr",
+    "other|": "kvadrat metr"
+   }
+  },
+  "area-square-mile": {
+   "gender": "",
+   "short": [
+    "mi²",
+    "kv. mil"
+   ],
+   "forms": {
+    "one|": "kvadrat mil",
+    "other|": "kvadrat mil"
+   }
+  },
+  "area-square-yard": {
+   "gender": "",
+   "short": [
+    "yd²",
+    "yard²"
+   ],
+   "forms": {
+    "one|": "kvadrat yard",
+    "other|": "kvadrat yard"
+   }
+  },
+  "concentr-item": {
+   "gender": "",
+   "short": [
+    "element",
+    "ta element"
+   ],
+   "forms": {
+    "one|": "element",
+    "other|": "ta element"
+   }
+  },
+  "concentr-karat": {
+   "gender": "",
+   "short": [
+    "kt"
+   ],
+   "forms": {
+    "one|": "karat",
+    "other|": "karat"
+   }
+  },
+  "concentr-katal": {
+   "gender": "",
+   "short": [
+    "kat"
+   ],
+   "forms": {
+    "one|": "katal",
+    "other|": "katal"
+   }
+  },
+  "concentr-milligram-ofglucose-per-deciliter": {
+   "gender": "",
+   "short": [
+    "mg/dL"
+   ],
+   "forms": {
+    "one|": "milligramm/detsilitr",
+    "other|": "milligramm/detsilitr"
+   }
+  },
+  "concentr-millimole-per-liter": {
+   "gender": "",
+   "short": [
+    "mmol/L"
+   ],
+   "forms": {
+    "one|": "millimol/litr",
+    "other|": "millimol/litr"
+   }
+  },
+  "concentr-ofglucose": {
+   "gender": "",
+   "short": [
+    "Glc",
+    "Glk"
+   ],
+   "forms": {
+    "one|": "glyukoza",
+    "other|": "glyukoza"
+   }
+  },
+  "concentr-part": {
+   "gender": "",
+   "short": [
+    "part",
+    "qismi"
+   ],
+   "forms": {
+    "other|": "qismi"
+   }
+  },
+  "concentr-part-per-1e6": {
+   "gender": "",
+   "short": [
+    "ppm"
+   ],
+   "forms": {
+    "one|": "milliondan ulush",
+    "other|": "milliondan ulush"
+   }
+  },
+  "concentr-part-per-1e9": {
+   "gender": "",
+   "short": [
+    "ppb"
+   ],
+   "forms": {
+    "one|": "milliarddan ulush",
+    "other|": "milliarddan ulush"
+   }
+  },
+  "concentr-percent": {
+   "gender": "",
+   "short": [
+    "%"
+   ],
+   "forms": {
+    "one|": "foiz",
+    "other|": "foiz"
+   }
+  },
+  "concentr-permille": {
+   "gender": "",
+   "short": [
+    "‰"
+   ],
+   "forms": {
+    "one|": "promille",
+    "other|": "promille"
+   }
+  },
+  "concentr-permyriad": {
+   "gender": "",
+   "short": [
+    "‱"
+   ],
+   "forms": {
+    "one|": "promiriada",
+    "other|": "promiriada"
+   }
+  },
+  "consumption-liter-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "L/100km",
+    "L/100 km"
+   ],
+   "forms": {
+    "one|": "litr/100 km",
+    "other|": "litr/100 km"
+   }
+  },
+  "consumption-liter-per-kilometer": {
+   "gender": "",
+   "short": [
+    "L/km"
+   ],
+   "forms": {
+    "one|": "litr/kilometr",
+    "other|": "litr/kilometr"
+   }
+  },
+  "consumption-mile-per-gallon": {
+   "gender": "",
+   "short": [
+    "mpg US",
+    "mil/gal"
+   ],
+   "forms": {
+    "one|": "mil/gallon",
+    "other|": "mil/gallon"
+   }
+  },
+  "consumption-mile-per-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "mpg Imp.",
+    "mil/imp.gal"
+   ],
+   "forms": {
+    "one|": "mil/imp. gallon",
+    "other|": "mil/imp. gallon"
+   }
+  },
+  "digital-byte": {
+   "gender": "",
+   "short": [
+    "byte",
+    "bayt"
+   ],
+   "forms": {
+    "other|": "bayt"
+   }
+  },
+  "digital-gigabit": {
+   "gender": "",
+   "short": [
+    "Gb",
+    "Gbit"
+   ],
+   "forms": {
+    "one|": "gigabit",
+    "other|": "gigabit"
+   }
+  },
+  "digital-gigabyte": {
+   "gender": "",
+   "short": [
+    "GB"
+   ],
+   "forms": {
+    "one|": "gigabayt",
+    "other|": "gigabayt"
+   }
+  },
+  "digital-kilobit": {
+   "gender": "",
+   "short": [
+    "kb",
+    "kbit"
+   ],
+   "forms": {
+    "one|": "kilobit",
+    "other|": "kilobit"
+   }
+  },
+  "digital-kilobyte": {
+   "gender": "",
+   "short": [
+    "kB"
+   ],
+   "forms": {
+    "one|": "kilobayt",
+    "other|": "kilobayt"
+   }
+  },
+  "digital-megabit": {
+   "gender": "",
+   "short": [
+    "Mb",
+    "Mbit"
+   ],
+   "forms": {
+    "one|": "megabit",
+    "other|": "megabit"
+   }
+  },
+  "digital-megabyte": {
+   "gender": "",
+   "short": [
+    "MB"
+   ],
+   "forms": {
+    "one|": "megabayt",
+    "other|": "megabayt"
+   }
+  },
+  "digital-petabyte": {
+   "gender": "",
+   "short": [
+    "PB"
+   ],
+   "forms": {
+    "one|": "petabayt",
+    "other|": "petabayt"
+   }
+  },
+  "digital-terabit": {
+   "gender": "",
+   "short": [
+    "Tb",
+    "Tbit"
+   ],
+   "forms": {
+    "one|": "terabit",
+    "other|": "terabit"
+   }
+  },
+  "digital-terabyte": {
+   "gender": "",
+   "short": [
+    "TB"
+   ],
+   "forms": {
+    "one|": "terabayt",
+    "other|": "terabayt"
+   }
+  },
+  "duration-century": {
+   "gender": "",
+   "short": [
+    "c",
+    "asr"
+   ],
+   "forms": {
+    "other|": "asr"
+   }
+  },
+  "duration-day": {
+   "gender": "",
+   "short": [
+    "d",
+    "kun"
+   ],
+   "forms": {
+    "other|": "kun"
+   }
+  },
+  "duration-decade": {
+   "gender": "",
+   "short": [
+    "dec",
+    "dekada"
+   ],
+   "forms": {
+    "other|": "dekada"
+   }
+  },
+  "duration-hour": {
+   "gender": "",
+   "short": [
+    "h",
+    "soat"
+   ],
+   "forms": {
+    "other|": "soat"
+   }
+  },
+  "duration-microsecond": {
+   "gender": "",
+   "short": [
+    "μs",
+    "mks"
+   ],
+   "forms": {
+    "one|": "mikrosoniya",
+    "other|": "mikrosoniya"
+   }
+  },
+  "duration-millisecond": {
+   "gender": "",
+   "short": [
+    "ms"
+   ],
+   "forms": {
+    "one|": "millisoniya",
+    "other|": "millisoniya"
+   }
+  },
+  "duration-minute": {
+   "gender": "",
+   "short": [
+    "min",
+    "daq."
+   ],
+   "forms": {
+    "one|": "daqiqa",
+    "other|": "daqiqa"
+   }
+  },
+  "duration-month": {
+   "gender": "",
+   "short": [
+    "m",
+    "oy"
+   ],
+   "forms": {
+    "other|": "oy"
+   }
+  },
+  "duration-nanosecond": {
+   "gender": "",
+   "short": [
+    "ns"
+   ],
+   "forms": {
+    "one|": "nanosoniya",
+    "other|": "nanosoniya"
+   }
+  },
+  "duration-night": {
+   "gender": "",
+   "short": [
+    "night",
+    "kecha"
+   ],
+   "forms": {
+    "other|": "kecha"
+   }
+  },
+  "duration-quarter": {
+   "gender": "",
+   "short": [
+    "q",
+    "chorak"
+   ],
+   "forms": {
+    "other|": "chorak"
+   }
+  },
+  "duration-second": {
+   "gender": "",
+   "short": [
+    "s",
+    "son."
+   ],
+   "forms": {
+    "one|": "soniya",
+    "other|": "soniya"
+   }
+  },
+  "duration-week": {
+   "gender": "",
+   "short": [
+    "w",
+    "hafta"
+   ],
+   "forms": {
+    "other|": "hafta"
+   }
+  },
+  "duration-year": {
+   "gender": "",
+   "short": [
+    "y",
+    "yil"
+   ],
+   "forms": {
+    "other|": "yil"
+   }
+  },
+  "electric-ampere": {
+   "gender": "",
+   "short": [
+    "A"
+   ],
+   "forms": {
+    "one|": "amper",
+    "other|": "amper"
+   }
+  },
+  "electric-coulomb": {
+   "gender": "",
+   "short": [
+    "C"
+   ],
+   "forms": {
+    "one|": "kulon",
+    "other|": "kulon"
+   }
+  },
+  "electric-farad": {
+   "gender": "",
+   "short": [
+    "F"
+   ],
+   "forms": {
+    "one|": "farad",
+    "other|": "farad"
+   }
+  },
+  "electric-henry": {
+   "gender": "",
+   "short": [
+    "H"
+   ],
+   "forms": {
+    "one|": "genri",
+    "other|": "genri"
+   }
+  },
+  "electric-milliampere": {
+   "gender": "",
+   "short": [
+    "mA"
+   ],
+   "forms": {
+    "one|": "milliamper",
+    "other|": "milliamper"
+   }
+  },
+  "electric-ohm": {
+   "gender": "",
+   "short": [
+    "Ω"
+   ],
+   "forms": {
+    "one|": "om",
+    "other|": "om"
+   }
+  },
+  "electric-siemens": {
+   "gender": "",
+   "short": [
+    "S"
+   ],
+   "forms": {
+    "one|": "simens",
+    "other|": "simens"
+   }
+  },
+  "electric-volt": {
+   "gender": "",
+   "short": [
+    "V"
+   ],
+   "forms": {
+    "one|": "volt",
+    "other|": "volt"
+   }
+  },
+  "energy-becquerel": {
+   "gender": "",
+   "short": [
+    "Bq"
+   ],
+   "forms": {
+    "one|": "bekkerel",
+    "other|": "bekkerel"
+   }
+  },
+  "energy-british-thermal-unit": {
+   "gender": "",
+   "short": [
+    "Btu",
+    "BTU"
+   ],
+   "forms": {
+    "one|": "Britaniya issiqlik birligi",
+    "other|": "Britaniya issiqlik birligi"
+   }
+  },
+  "energy-calorie": {
+   "gender": "",
+   "short": [
+    "cal",
+    "kal"
+   ],
+   "forms": {
+    "other|": "kaloriya"
+   }
+  },
+  "energy-calorie-it": {
+   "gender": "",
+   "short": [
+    "cal-IT",
+    "kal-IT"
+   ],
+   "forms": {
+    "one|": "kaloriya-IT",
+    "other|": "kaloriya-IT"
+   }
+  },
+  "energy-electronvolt": {
+   "gender": "",
+   "short": [
+    "eV"
+   ],
+   "forms": {
+    "one|": "elektronvolt",
+    "other|": "elektronvolt"
+   }
+  },
+  "energy-foodcalorie": {
+   "gender": "",
+   "short": [
+    "kal"
+   ],
+   "forms": {
+    "one|": "kaloriya",
+    "other|": "kaloriya"
+   }
+  },
+  "energy-gray": {
+   "gender": "",
+   "short": [
+    "Gy",
+    "Gr"
+   ],
+   "forms": {
+    "one|": "grey",
+    "other|": "grey"
+   }
+  },
+  "energy-joule": {
+   "gender": "",
+   "short": [
+    "J"
+   ],
+   "forms": {
+    "one|": "joul",
+    "other|": "joul"
+   }
+  },
+  "energy-kilocalorie": {
+   "gender": "",
+   "short": [
+    "kcal",
+    "kkal"
+   ],
+   "forms": {
+    "one|": "kilokaloriya",
+    "other|": "kilokaloriya"
+   }
+  },
+  "energy-kilojoule": {
+   "gender": "",
+   "short": [
+    "kJ"
+   ],
+   "forms": {
+    "one|": "kilojoul",
+    "other|": "kilojoul"
+   }
+  },
+  "energy-kilowatt-hour": {
+   "gender": "",
+   "short": [
+    "kWh",
+    "kVt-soat"
+   ],
+   "forms": {
+    "one|": "kilovatt-soat",
+    "other|": "kilovatt-soat"
+   }
+  },
+  "energy-sievert": {
+   "gender": "",
+   "short": [
+    "Sv"
+   ],
+   "forms": {
+    "one|": "zivert",
+    "other|": "zivert"
+   }
+  },
+  "energy-therm-us": {
+   "gender": "",
+   "short": [
+    "US therm",
+    "AQSH termi"
+   ],
+   "forms": {
+    "other|": "AQSH termi"
+   }
+  },
+  "force-kilogram-force": {
+   "gender": "",
+   "short": [
+    "kgf"
+   ],
+   "forms": {
+    "one|": "kilogramm-kuch",
+    "other|": "kilogramm-kuch"
+   }
+  },
+  "force-newton": {
+   "gender": "",
+   "short": [
+    "N"
+   ],
+   "forms": {
+    "one|": "nyuton",
+    "other|": "nyuton"
+   }
+  },
+  "force-pound-force": {
+   "gender": "",
+   "short": [
+    "lbf",
+    "funt-kuch"
+   ],
+   "forms": {
+    "other|": "funt-kuch"
+   }
+  },
+  "frequency-gigahertz": {
+   "gender": "",
+   "short": [
+    "GHz",
+    "GGs"
+   ],
+   "forms": {
+    "one|": "gigagers",
+    "other|": "gigagers"
+   }
+  },
+  "frequency-hertz": {
+   "gender": "",
+   "short": [
+    "Hz",
+    "Gs"
+   ],
+   "forms": {
+    "one|": "gers",
+    "other|": "gers"
+   }
+  },
+  "frequency-kilohertz": {
+   "gender": "",
+   "short": [
+    "kHz",
+    "kGs"
+   ],
+   "forms": {
+    "one|": "kilogers",
+    "other|": "kilogers"
+   }
+  },
+  "frequency-megahertz": {
+   "gender": "",
+   "short": [
+    "MHz",
+    "MGs"
+   ],
+   "forms": {
+    "one|": "megagers",
+    "other|": "megagers"
+   }
+  },
+  "graphics-dot": {
+   "gender": "",
+   "short": [
+    "piksel"
+   ],
+   "forms": {
+    "one|": "piksel",
+    "other|": "piksel"
+   }
+  },
+  "graphics-dot-per-centimeter": {
+   "gender": "",
+   "short": [
+    "nuqta/sm"
+   ],
+   "forms": {
+    "one|": "nuqta/santimetr",
+    "other|": "nuqta/santimetr"
+   }
+  },
+  "graphics-dot-per-inch": {
+   "gender": "",
+   "short": [
+    "nuqta/duym"
+   ],
+   "forms": {
+    "one|": "nuqta/duym",
+    "other|": "nuqta/duym"
+   }
+  },
+  "graphics-megapixel": {
+   "gender": "",
+   "short": [
+    "MP"
+   ],
+   "forms": {
+    "one|": "megapiksel",
+    "other|": "megapiksel"
+   }
+  },
+  "graphics-pixel": {
+   "gender": "",
+   "short": [
+    "px"
+   ],
+   "forms": {
+    "one|": "piksel",
+    "other|": "piksel"
+   }
+  },
+  "graphics-pixel-per-centimeter": {
+   "gender": "",
+   "short": [
+    "ppcm",
+    "px/sm"
+   ],
+   "forms": {
+    "one|": "piksel/santimetr",
+    "other|": "piksel/santimetr"
+   }
+  },
+  "graphics-pixel-per-inch": {
+   "gender": "",
+   "short": [
+    "ppi",
+    "piksel/duym"
+   ],
+   "forms": {
+    "other|": "piksel/duym"
+   }
+  },
+  "length-astronomical-unit": {
+   "gender": "",
+   "short": [
+    "au",
+    "a.b."
+   ],
+   "forms": {
+    "one|": "astronomik birlik",
+    "other|": "astronomik birlik"
+   }
+  },
+  "length-centimeter": {
+   "gender": "",
+   "short": [
+    "cm",
+    "sm"
+   ],
+   "forms": {
+    "one|": "santimetr",
+    "other|": "santimetr"
+   }
+  },
+  "length-decimeter": {
+   "gender": "",
+   "short": [
+    "dm"
+   ],
+   "forms": {
+    "one|": "detsimetr",
+    "other|": "detsimetr"
+   }
+  },
+  "length-earth-radius": {
+   "gender": "",
+   "short": [
+    "R⊕",
+    "yer radiusi"
+   ],
+   "forms": {
+    "other|": "yer radiusi"
+   }
+  },
+  "length-fathom": {
+   "gender": "",
+   "short": [
+    "fth",
+    "fatom"
+   ],
+   "forms": {
+    "other|": "fatom"
+   }
+  },
+  "length-foot": {
+   "gender": "",
+   "short": [
+    "ft",
+    "fut"
+   ],
+   "forms": {
+    "other|": "fut"
+   }
+  },
+  "length-furlong": {
+   "gender": "",
+   "short": [
+    "fur",
+    "farlong"
+   ],
+   "forms": {
+    "other|": "farlong"
+   }
+  },
+  "length-inch": {
+   "gender": "",
+   "short": [
+    "in",
+    "dy"
+   ],
+   "forms": {
+    "one|": "duym",
+    "other|": "duym"
+   }
+  },
+  "length-kilometer": {
+   "gender": "",
+   "short": [
+    "km"
+   ],
+   "forms": {
+    "one|": "kilometr",
+    "other|": "kilometr"
+   }
+  },
+  "length-light-year": {
+   "gender": "",
+   "short": [
+    "ly",
+    "y.y."
+   ],
+   "forms": {
+    "one|": "yorug‘lik yili",
+    "other|": "yorug‘lik yili"
+   }
+  },
+  "length-meter": {
+   "gender": "",
+   "short": [
+    "m"
+   ],
+   "forms": {
+    "one|": "metr",
+    "other|": "metr"
+   }
+  },
+  "length-micrometer": {
+   "gender": "",
+   "short": [
+    "μm"
+   ],
+   "forms": {
+    "one|": "mikrometr",
+    "other|": "mikrometr"
+   }
+  },
+  "length-mile": {
+   "gender": "",
+   "short": [
+    "mi",
+    "mil"
+   ],
+   "forms": {
+    "other|": "mil"
+   }
+  },
+  "length-mile-scandinavian": {
+   "gender": "",
+   "short": [
+    "smi",
+    "sk. mili"
+   ],
+   "forms": {
+    "one|": "skandinav mili",
+    "other|": "skandinav mili"
+   }
+  },
+  "length-millimeter": {
+   "gender": "",
+   "short": [
+    "mm"
+   ],
+   "forms": {
+    "one|": "millimetr",
+    "other|": "millimetr"
+   }
+  },
+  "length-nanometer": {
+   "gender": "",
+   "short": [
+    "nm"
+   ],
+   "forms": {
+    "one|": "nanometr",
+    "other|": "nanometr"
+   }
+  },
+  "length-nautical-mile": {
+   "gender": "",
+   "short": [
+    "nmi",
+    "den. mili"
+   ],
+   "forms": {
+    "one|": "dengiz mili",
+    "other|": "dengiz mili"
+   }
+  },
+  "length-parsec": {
+   "gender": "",
+   "short": [
+    "pc",
+    "pk"
+   ],
+   "forms": {
+    "one|": "parsek",
+    "other|": "parsek"
+   }
+  },
+  "length-picometer": {
+   "gender": "",
+   "short": [
+    "pm"
+   ],
+   "forms": {
+    "one|": "pikometr",
+    "other|": "pikometr"
+   }
+  },
+  "length-point": {
+   "gender": "",
+   "short": [
+    "pt",
+    "nuqta"
+   ],
+   "forms": {
+    "other|": "nuqta"
+   }
+  },
+  "length-solar-radius": {
+   "gender": "",
+   "short": [
+    "R☉"
+   ],
+   "forms": {
+    "one|": "quyosh radiusi",
+    "other|": "quyosh radiusi"
+   }
+  },
+  "length-yard": {
+   "gender": "",
+   "short": [
+    "yd",
+    "yard"
+   ],
+   "forms": {
+    "other|": "yard"
+   }
+  },
+  "light-candela": {
+   "gender": "",
+   "short": [
+    "cd",
+    "kandela"
+   ],
+   "forms": {
+    "other|": "kandela"
+   }
+  },
+  "light-lumen": {
+   "gender": "",
+   "short": [
+    "lm"
+   ],
+   "forms": {
+    "one|": "lumen",
+    "other|": "lumen"
+   }
+  },
+  "light-lux": {
+   "gender": "",
+   "short": [
+    "lx",
+    "lk"
+   ],
+   "forms": {
+    "one|": "lyuks",
+    "other|": "lyuks"
+   }
+  },
+  "light-solar-luminosity": {
+   "gender": "",
+   "short": [
+    "L☉"
+   ],
+   "forms": {
+    "one|": "quyosh nuri kuchi",
+    "other|": "quyosh nuri kuchi"
+   }
+  },
+  "magnetic-tesla": {
+   "gender": "",
+   "short": [
+    "T"
+   ],
+   "forms": {
+    "one|": "tesla",
+    "other|": "tesla"
+   }
+  },
+  "magnetic-weber": {
+   "gender": "",
+   "short": [
+    "Wb"
+   ],
+   "forms": {
+    "one|": "veber",
+    "other|": "veber"
+   }
+  },
+  "mass-carat": {
+   "gender": "",
+   "short": [
+    "CD",
+    "kar"
+   ],
+   "forms": {
+    "one|": "karat",
+    "other|": "karat"
+   }
+  },
+  "mass-dalton": {
+   "gender": "",
+   "short": [
+    "Da"
+   ],
+   "forms": {
+    "one|": "dalton",
+    "other|": "dalton"
+   }
+  },
+  "mass-earth-mass": {
+   "gender": "",
+   "short": [
+    "M⊕"
+   ],
+   "forms": {
+    "one|": "Yer massasi",
+    "other|": "Yer massasi"
+   }
+  },
+  "mass-grain": {
+   "gender": "",
+   "short": [
+    "grain",
+    "gran"
+   ],
+   "forms": {
+    "other|": "gran"
+   }
+  },
+  "mass-gram": {
+   "gender": "",
+   "short": [
+    "g"
+   ],
+   "forms": {
+    "one|": "gramm",
+    "other|": "gramm"
+   }
+  },
+  "mass-kilogram": {
+   "gender": "",
+   "short": [
+    "kg"
+   ],
+   "forms": {
+    "one|": "kilogramm",
+    "other|": "kilogramm"
+   }
+  },
+  "mass-microgram": {
+   "gender": "",
+   "short": [
+    "μg"
+   ],
+   "forms": {
+    "one|": "mikrogramm",
+    "other|": "mikrogramm"
+   }
+  },
+  "mass-milligram": {
+   "gender": "",
+   "short": [
+    "mg"
+   ],
+   "forms": {
+    "one|": "milligramm",
+    "other|": "milligramm"
+   }
+  },
+  "mass-ounce": {
+   "gender": "",
+   "short": [
+    "oz",
+    "unsiya"
+   ],
+   "forms": {
+    "other|": "unsiya"
+   }
+  },
+  "mass-ounce-troy": {
+   "gender": "",
+   "short": [
+    "oz t",
+    "troya unsiyasi"
+   ],
+   "forms": {
+    "other|": "troya unsiyasi"
+   }
+  },
+  "mass-pound": {
+   "gender": "",
+   "short": [
+    "lb",
+    "funt"
+   ],
+   "forms": {
+    "other|": "funt"
+   }
+  },
+  "mass-solar-mass": {
+   "gender": "",
+   "short": [
+    "M☉"
+   ],
+   "forms": {
+    "one|": "quyosh massasi",
+    "other|": "quyosh massasi"
+   }
+  },
+  "mass-stone": {
+   "gender": "",
+   "short": [
+    "st",
+    "tosh"
+   ],
+   "forms": {
+    "other|": "tosh"
+   }
+  },
+  "mass-ton": {
+   "gender": "",
+   "short": [
+    "tn",
+    "amer. t"
+   ],
+   "forms": {
+    "one|": "amerika tonnasi",
+    "other|": "amerika tonnasi"
+   }
+  },
+  "mass-tonne": {
+   "gender": "",
+   "short": [
+    "t"
+   ],
+   "forms": {
+    "one|": "tonna",
+    "other|": "tonna"
+   }
+  },
+  "power-gigawatt": {
+   "gender": "",
+   "short": [
+    "GW",
+    "GVt"
+   ],
+   "forms": {
+    "one|": "gigavatt",
+    "other|": "gigavatt"
+   }
+  },
+  "power-horsepower": {
+   "gender": "",
+   "short": [
+    "hp",
+    "o.k."
+   ],
+   "forms": {
+    "one|": "ot kuchi",
+    "other|": "ot kuchi"
+   }
+  },
+  "power-kilowatt": {
+   "gender": "",
+   "short": [
+    "kW",
+    "kVt"
+   ],
+   "forms": {
+    "one|": "kilovatt",
+    "other|": "kilovatt"
+   }
+  },
+  "power-megawatt": {
+   "gender": "",
+   "short": [
+    "MW",
+    "MVt"
+   ],
+   "forms": {
+    "one|": "megavatt",
+    "other|": "megavatt"
+   }
+  },
+  "power-milliwatt": {
+   "gender": "",
+   "short": [
+    "mW",
+    "mVt"
+   ],
+   "forms": {
+    "one|": "millivatt",
+    "other|": "millivatt"
+   }
+  },
+  "power-watt": {
+   "gender": "",
+   "short": [
+    "W",
+    "Vt"
+   ],
+   "forms": {
+    "one|": "vatt",
+    "other|": "vatt"
+   }
+  },
+  "pressure-atmosphere": {
+   "gender": "",
+   "short": [
+    "atm"
+   ],
+   "forms": {
+    "one|": "atmosfera",
+    "other|": "atmosfera"
+   }
+  },
+  "pressure-hectopascal": {
+   "gender": "",
+   "short": [
+    "hPa",
+    "gPa"
+   ],
+   "forms": {
+    "one|": "gektopaskal",
+    "other|": "gektopaskal"
+   }
+  },
+  "pressure-inch-ofhg": {
+   "gender": "",
+   "short": [
+    "inHg"
+   ],
+   "forms": {
+    "one|": "duym simob ustuni",
+    "other|": "duym simob ustuni"
+   }
+  },
+  "pressure-kilopascal": {
+   "gender": "",
+   "short": [
+    "kPa"
+   ],
+   "forms": {
+    "one|": "kilopaskal",
+    "other|": "kilopaskal"
+   }
+  },
+  "pressure-megapascal": {
+   "gender": "",
+   "short": [
+    "MPa"
+   ],
+   "forms": {
+    "one|": "megapaskal",
+    "other|": "megapaskal"
+   }
+  },
+  "pressure-millibar": {
+   "gender": "",
+   "short": [
+    "mbar"
+   ],
+   "forms": {
+    "one|": "millibar",
+    "other|": "millibar"
+   }
+  },
+  "pressure-millimeter-ofhg": {
+   "gender": "",
+   "short": [
+    "mm Hg",
+    "mmHg"
+   ],
+   "forms": {
+    "one|": "mm simob ustuni",
+    "other|": "mm simob ustuni"
+   }
+  },
+  "pressure-ofhg": {
+   "gender": "",
+   "short": [
+    "Hg"
+   ],
+   "forms": {
+    "one|": "simob",
+    "other|": "simob"
+   }
+  },
+  "pressure-pascal": {
+   "gender": "",
+   "short": [
+    "Pa"
+   ],
+   "forms": {
+    "one|": "paskal",
+    "other|": "paskal"
+   }
+  },
+  "pressure-pound-force-per-square-inch": {
+   "gender": "",
+   "short": [
+    "psi",
+    "funt/dy.kv"
+   ],
+   "forms": {
+    "one|": "funt/duym kvadrat",
+    "other|": "funt/duym kvadrat"
+   }
+  },
+  "speed-kilometer-per-hour": {
+   "gender": "",
+   "short": [
+    "km/h",
+    "km/soat"
+   ],
+   "forms": {
+    "other|": "km/soat"
+   }
+  },
+  "speed-knot": {
+   "gender": "",
+   "short": [
+    "kn",
+    "uzel"
+   ],
+   "forms": {
+    "other|": "uzel"
+   }
+  },
+  "speed-light-speed": {
+   "gender": "",
+   "short": [
+    "light",
+    "yorug‘lik"
+   ],
+   "forms": {
+    "one|": "yorug‘lik tezligi",
+    "other|": "yorug‘lik tezligi"
+   }
+  },
+  "speed-meter-per-second": {
+   "gender": "",
+   "short": [
+    "m/s"
+   ],
+   "forms": {
+    "one|": "metr/soniya",
+    "other|": "metr/soniya"
+   }
+  },
+  "speed-mile-per-hour": {
+   "gender": "",
+   "short": [
+    "mi/h",
+    "mil/soat"
+   ],
+   "forms": {
+    "other|": "mil/soat"
+   }
+  },
+  "temperature-celsius": {
+   "gender": "",
+   "short": [
+    "°C"
+   ],
+   "forms": {
+    "one|": "Selsiy darajasi",
+    "other|": "Selsiy darajasi"
+   }
+  },
+  "temperature-fahrenheit": {
+   "gender": "",
+   "short": [
+    "°F"
+   ],
+   "forms": {
+    "one|": "Farengeyt darajasi",
+    "other|": "Farengeyt darajasi"
+   }
+  },
+  "temperature-kelvin": {
+   "gender": "",
+   "short": [
+    "K"
+   ],
+   "forms": {
+    "one|": "kelvin",
+    "other|": "kelvin"
+   }
+  },
+  "torque-newton-meter": {
+   "gender": "",
+   "short": [
+    "N⋅m"
+   ],
+   "forms": {
+    "one|": "nyuton-metr",
+    "other|": "nyuton-metr"
+   }
+  },
+  "torque-pound-force-foot": {
+   "gender": "",
+   "short": [
+    "lbf⋅ft",
+    "funt-kuch-fut"
+   ],
+   "forms": {
+    "other|": "funt-kuch-fut"
+   }
+  },
+  "volume-acre-foot": {
+   "gender": "",
+   "short": [
+    "ac ft",
+    "akrofut"
+   ],
+   "forms": {
+    "other|": "akrofut"
+   }
+  },
+  "volume-barrel": {
+   "gender": "",
+   "short": [
+    "bbl",
+    "barrel"
+   ],
+   "forms": {
+    "other|": "barrel"
+   }
+  },
+  "volume-bushel": {
+   "gender": "",
+   "short": [
+    "bu",
+    "bushel"
+   ],
+   "forms": {
+    "other|": "bushel"
+   }
+  },
+  "volume-centiliter": {
+   "gender": "",
+   "short": [
+    "cL",
+    "sL"
+   ],
+   "forms": {
+    "one|": "santilitr",
+    "other|": "santilitr"
+   }
+  },
+  "volume-cubic-centimeter": {
+   "gender": "",
+   "short": [
+    "cm³",
+    "sm³"
+   ],
+   "forms": {
+    "one|": "kub santimetr",
+    "other|": "kub santimetr"
+   }
+  },
+  "volume-cubic-foot": {
+   "gender": "",
+   "short": [
+    "ft³",
+    "kub fut"
+   ],
+   "forms": {
+    "other|": "kub fut"
+   }
+  },
+  "volume-cubic-inch": {
+   "gender": "",
+   "short": [
+    "in³",
+    "kub duym"
+   ],
+   "forms": {
+    "other|": "kub duym"
+   }
+  },
+  "volume-cubic-kilometer": {
+   "gender": "",
+   "short": [
+    "km³"
+   ],
+   "forms": {
+    "one|": "kub kilometr",
+    "other|": "kub kilometr"
+   }
+  },
+  "volume-cubic-meter": {
+   "gender": "",
+   "short": [
+    "m³"
+   ],
+   "forms": {
+    "one|": "kub metr",
+    "other|": "kub metr"
+   }
+  },
+  "volume-cubic-mile": {
+   "gender": "",
+   "short": [
+    "mi³",
+    "kub mil"
+   ],
+   "forms": {
+    "other|": "kub mil"
+   }
+  },
+  "volume-cubic-yard": {
+   "gender": "",
+   "short": [
+    "yd³",
+    "yard³"
+   ],
+   "forms": {
+    "one|": "kub yard",
+    "other|": "kub yard"
+   }
+  },
+  "volume-cup": {
+   "gender": "",
+   "short": [
+    "c",
+    "piyola"
+   ],
+   "forms": {
+    "other|": "piyola"
+   }
+  },
+  "volume-cup-metric": {
+   "gender": "",
+   "short": [
+    "mc",
+    "m. piyola"
+   ],
+   "forms": {
+    "one|": "metrik piyola",
+    "other|": "metrik piyola"
+   }
+  },
+  "volume-deciliter": {
+   "gender": "",
+   "short": [
+    "dL"
+   ],
+   "forms": {
+    "one|": "detsilitr",
+    "other|": "detsilitr"
+   }
+  },
+  "volume-dessert-spoon": {
+   "gender": "",
+   "short": [
+    "dstspn",
+    "desert qoshiq"
+   ],
+   "forms": {
+    "other|": "desert qoshiq"
+   }
+  },
+  "volume-dessert-spoon-imperial": {
+   "gender": "",
+   "short": [
+    "dstspn Imp",
+    "imp. desert qoshiq"
+   ],
+   "forms": {
+    "other|": "imp. desert qoshiq"
+   }
+  },
+  "volume-dram": {
+   "gender": "",
+   "short": [
+    "dram fl",
+    "suyuqlik draxmasi"
+   ],
+   "forms": {
+    "one|": "draxma",
+    "other|": "draxma"
+   }
+  },
+  "volume-drop": {
+   "gender": "",
+   "short": [
+    "drop",
+    "tomchi"
+   ],
+   "forms": {
+    "other|": "tomchi"
+   }
+  },
+  "volume-fluid-ounce": {
+   "gender": "",
+   "short": [
+    "fl oz US",
+    "suyuq unsiya"
+   ],
+   "forms": {
+    "other|": "suyuq unsiya"
+   }
+  },
+  "volume-fluid-ounce-imperial": {
+   "gender": "",
+   "short": [
+    "fl oz Imp.",
+    "ing. suyuq uns."
+   ],
+   "forms": {
+    "one|": "ingliz suyuq unsiyasi",
+    "other|": "ingliz suyuq unsiyasi"
+   }
+  },
+  "volume-fluid-ounce-metric": {
+   "gender": "",
+   "short": [
+    "fl oz m."
+   ],
+   "forms": {
+    "one|": "metrik suyuqlik unsiyasi",
+    "other|": "metrik suyuqlik unsiyasi"
+   }
+  },
+  "volume-gallon": {
+   "gender": "",
+   "short": [
+    "gal US",
+    "gal"
+   ],
+   "forms": {
+    "one|": "gallon",
+    "other|": "gallon"
+   }
+  },
+  "volume-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "gal Imp.",
+    "imp. gal."
+   ],
+   "forms": {
+    "one|": "imp. gallon",
+    "other|": "imp. gallon"
+   }
+  },
+  "volume-hectoliter": {
+   "gender": "",
+   "short": [
+    "hL",
+    "gL"
+   ],
+   "forms": {
+    "one|": "gektolitr",
+    "other|": "gektolitr"
+   }
+  },
+  "volume-jigger": {
+   "gender": "",
+   "short": [
+    "jigger",
+    "qadah"
+   ],
+   "forms": {
+    "other|": "qadah"
+   }
+  },
+  "volume-liter": {
+   "gender": "",
+   "short": [
+    "l",
+    "L"
+   ],
+   "forms": {
+    "one|": "litr",
+    "other|": "litr"
+   }
+  },
+  "volume-megaliter": {
+   "gender": "",
+   "short": [
+    "ML"
+   ],
+   "forms": {
+    "one|": "megalitr",
+    "other|": "megalitr"
+   }
+  },
+  "volume-milliliter": {
+   "gender": "",
+   "short": [
+    "mL"
+   ],
+   "forms": {
+    "one|": "millilitr",
+    "other|": "millilitr"
+   }
+  },
+  "volume-pinch": {
+   "gender": "",
+   "short": [
+    "pinch",
+    "chimdim"
+   ],
+   "forms": {
+    "other|": "chimdim"
+   }
+  },
+  "volume-pint": {
+   "gender": "",
+   "short": [
+    "pt",
+    "pint"
+   ],
+   "forms": {
+    "other|": "pint"
+   }
+  },
+  "volume-pint-metric": {
+   "gender": "",
+   "short": [
+    "mpt"
+   ],
+   "forms": {
+    "one|": "metrik pint",
+    "other|": "metrik pint"
+   }
+  },
+  "volume-quart": {
+   "gender": "",
+   "short": [
+    "qt",
+    "kvart"
+   ],
+   "forms": {
+    "other|": "kvart"
+   }
+  },
+  "volume-quart-imperial": {
+   "gender": "",
+   "short": [
+    "qt Imp.",
+    "imp. kvarta"
+   ],
+   "forms": {
+    "other|": "imp. kvarta"
+   }
+  },
+  "volume-tablespoon": {
+   "gender": "",
+   "short": [
+    "tbsp",
+    "osh qoshiq"
+   ],
+   "forms": {
+    "other|": "osh qoshiq"
+   }
+  },
+  "volume-teaspoon": {
+   "gender": "",
+   "short": [
+    "tsp",
+    "choy qoshiq"
+   ],
+   "forms": {
+    "other|": "choy qoshiq"
+   }
+  }
+ },
+ "scales": {
+  "ming": 1000,
+  "mln": 1000000,
+  "mlrd": 1000000000,
+  "trln": 1000000000000
+ },
+ "decimal": ",",
+ "months": [
+  "yanvar",
+  "fevral",
+  "mart",
+  "aprel",
+  "may",
+  "iyun",
+  "iyul",
+  "avgust",
+  "sentabr",
+  "oktabr",
+  "noyabr",
+  "dekabr"
+ ],
+ "date": "d-MMMM, y"
+}

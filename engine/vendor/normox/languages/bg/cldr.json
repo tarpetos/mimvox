@@ -1,0 +1,2693 @@
+{
+ "numbers": {
+  "%spellout-numbering-year": {
+   "int": [
+    [0, 1, "=%spellout-numbering="]
+   ],
+   "dec": "=0.0="
+  },
+  "%spellout-numbering": {
+   "int": [
+    [0, 1, "=%spellout-cardinal-neuter="]
+   ]
+  },
+  "%spellout-cardinal-masculine": {
+   "int": [
+    [0, 1, "нула"],
+    [1, 1, "един"],
+    [2, 1, "два"],
+    [3, 1, "три"],
+    [4, 1, "четири"],
+    [5, 1, "пет"],
+    [6, 1, "шест"],
+    [7, 1, "седем"],
+    [8, 1, "осем"],
+    [9, 1, "девет"],
+    [10, 10, "десет"],
+    [11, 10, "единайсет"],
+    [12, 10, "дванайсет"],
+    [13, 10, ">>найсет"],
+    [20, 10, "<<йсет[ и >>]"],
+    [40, 10, "четиресет[ и >>]"],
+    [50, 10, "<<десет[ и >>]"],
+    [60, 10, "шейсет[ и >>]"],
+    [70, 10, "<<десет[ и >>]"],
+    [100, 100, "сто[ >%%spellout-cardinal-masculine-and>]"],
+    [200, 100, "двеста[ >%%spellout-cardinal-masculine-and>]"],
+    [300, 100, "триста[ >%%spellout-cardinal-masculine-and>]"],
+    [400, 100, "<<стотин[ >%%spellout-cardinal-masculine-and>]"],
+    [1000, 1000, "хиляда[ >%%spellout-cardinal-masculine-and>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine< хиляди[ >%%spellout-cardinal-masculine-and>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< $(cardinal,one{милион}other{милиона})$[ >%%spellout-cardinal-masculine-and>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine< $(cardinal,one{милиард}other{милиарда})$[ >%%spellout-cardinal-masculine-and>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{трилион}other{трилиона})$[ >%%spellout-cardinal-masculine-and>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{квадрилион}other{квадрилиона})$[ >%%spellout-cardinal-masculine-and>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< цяло и >>"
+  },
+  "%%spellout-cardinal-masculine-and": {
+   "int": [
+    [0, 1, "и =%spellout-cardinal-masculine="],
+    [20, 10, "и <%spellout-cardinal-masculine<йсет"],
+    [21, 10, "<%spellout-cardinal-masculine<йсет >>"],
+    [40, 10, "и четиресет"],
+    [41, 10, "четиресет >>"],
+    [50, 10, "и <%spellout-cardinal-masculine<десет"],
+    [51, 10, "<%spellout-cardinal-masculine<десет >>"],
+    [60, 10, "и шейсет"],
+    [61, 10, "шейсет >>"],
+    [70, 10, "и <%spellout-cardinal-masculine<десет"],
+    [71, 10, "<%spellout-cardinal-masculine<десет >>"],
+    [100, 100, "=%spellout-cardinal-masculine="]
+   ]
+  },
+  "%spellout-cardinal-feminine": {
+   "int": [
+    [0, 1, "нула"],
+    [1, 1, "една"],
+    [2, 1, "две"],
+    [3, 1, "=%spellout-cardinal-masculine="],
+    [20, 10, "<%spellout-cardinal-masculine<йсет[ и >>]"],
+    [40, 10, "четиресет[ и >>]"],
+    [50, 10, "<%spellout-cardinal-masculine<десет[ и >>]"],
+    [60, 10, "шейсет[ и >>]"],
+    [70, 10, "<%spellout-cardinal-masculine<десет[ и >>]"],
+    [100, 100, "сто[ >%%spellout-cardinal-feminine-and>]"],
+    [200, 100, "двеста[ >%%spellout-cardinal-feminine-and>]"],
+    [300, 100, "триста[ >%%spellout-cardinal-feminine-and>]"],
+    [400, 100, "<<стотин[ >%%spellout-cardinal-feminine-and>]"],
+    [1000, 1000, "хиляда[ >%%spellout-cardinal-feminine-and>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine< хиляди[ >%%spellout-cardinal-feminine-and>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< $(cardinal,one{милион}other{милиона})$[ >%%spellout-cardinal-feminine-and>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine< $(cardinal,one{милиард}other{милиарда})$[ >%%spellout-cardinal-feminine-and>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{трилион}other{трилиона})$[ >%%spellout-cardinal-feminine-and>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{квадрилион}other{квадрилиона})$[ >%%spellout-cardinal-feminine-and>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< цяло и >>"
+  },
+  "%%spellout-cardinal-feminine-and": {
+   "int": [
+    [0, 1, "и =%spellout-cardinal-feminine="],
+    [20, 10, "и <%spellout-cardinal-masculine<йсет"],
+    [21, 10, "<%spellout-cardinal-masculine<йсет >>"],
+    [40, 10, "и четиресет"],
+    [41, 10, "четиресет >>"],
+    [50, 10, "и <%spellout-cardinal-masculine<десет"],
+    [51, 10, "<%spellout-cardinal-masculine<десет >>"],
+    [60, 10, "и шейсет"],
+    [61, 10, "шейсет >>"],
+    [70, 10, "и <%spellout-cardinal-masculine<десет"],
+    [71, 10, "<%spellout-cardinal-masculine<десет >>"],
+    [100, 100, "=%spellout-cardinal-feminine="]
+   ]
+  },
+  "%spellout-cardinal-neuter": {
+   "int": [
+    [0, 1, "нула"],
+    [1, 1, "едно"],
+    [2, 1, "две"],
+    [3, 1, "=%spellout-cardinal-masculine="],
+    [20, 10, "<%spellout-cardinal-masculine<йсет[ и >>]"],
+    [40, 10, "четиресет[ и >>]"],
+    [50, 10, "<%spellout-cardinal-masculine<десет[ и >>]"],
+    [60, 10, "шейсет[ и >>]"],
+    [70, 10, "<%spellout-cardinal-masculine<десет[ и >>]"],
+    [100, 100, "сто[ >%%spellout-cardinal-neuter-and>]"],
+    [200, 100, "двеста[ >%%spellout-cardinal-neuter-and>]"],
+    [300, 100, "триста[ >%%spellout-cardinal-neuter-and>]"],
+    [400, 100, "<<стотин[ >%%spellout-cardinal-neuter-and>]"],
+    [1000, 1000, "хиляда[ >%%spellout-cardinal-neuter-and>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine< хиляди[ >%%spellout-cardinal-neuter-and>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< $(cardinal,one{милион}other{милиона})$[ >%%spellout-cardinal-neuter-and>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine< $(cardinal,one{милиард}other{милиарда})$[ >%%spellout-cardinal-neuter-and>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{трилион}other{трилиона})$[ >%%spellout-cardinal-neuter-and>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{квадрилион}other{квадрилиона})$[ >%%spellout-cardinal-neuter-and>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< цяло и >>"
+  },
+  "%%spellout-cardinal-neuter-and": {
+   "int": [
+    [0, 1, "и =%spellout-cardinal-neuter="],
+    [20, 10, "и <%spellout-cardinal-masculine<йсет"],
+    [21, 10, "<%spellout-cardinal-masculine<йсет >>"],
+    [40, 10, "и четиресет"],
+    [41, 10, "четиресет >>"],
+    [50, 10, "и <%spellout-cardinal-masculine<десет"],
+    [51, 10, "<%spellout-cardinal-masculine<десет >>"],
+    [60, 10, "и шейсет"],
+    [61, 10, "шейсет >>"],
+    [70, 10, "и <%spellout-cardinal-masculine<десет"],
+    [71, 10, "<%spellout-cardinal-masculine<десет >>"],
+    [100, 100, "=%spellout-cardinal-neuter="]
+   ]
+  },
+  "%spellout-cardinal-masculine-personal": {
+   "int": [
+    [0, 1, "нула"],
+    [1, 1, "един"],
+    [2, 1, "двама"],
+    [3, 1, "трима"],
+    [4, 1, "четирима"],
+    [5, 1, "петима"],
+    [6, 1, "шестима"],
+    [7, 1, "=%spellout-cardinal-masculine="],
+    [20, 10, "<%spellout-cardinal-masculine<йсет[ и >>]"],
+    [40, 10, "четиресет[ и >>]"],
+    [50, 10, "<%spellout-cardinal-masculine<десет[ и >>]"],
+    [60, 10, "шейсет[ и >>]"],
+    [70, 10, "<%spellout-cardinal-masculine<десет[ и >>]"],
+    [100, 100, "сто[ >%%spellout-cardinal-masculine-personal-and>]"],
+    [200, 100, "двеста[ >%%spellout-cardinal-masculine-personal-and>]"],
+    [300, 100, "триста[ >%%spellout-cardinal-masculine-personal-and>]"],
+    [400, 100, "<%spellout-cardinal-masculine<стотин[ >%%spellout-cardinal-masculine-personal-and>]"],
+    [1000, 1000, "хиляда[ >%%spellout-cardinal-masculine-personal-and>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine< хиляди[ >%%spellout-cardinal-masculine-personal-and>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< $(cardinal,one{милион}other{милиона})$[ >%%spellout-cardinal-masculine-personal-and>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine< $(cardinal,one{милиард}other{милиарда})$[ >%%spellout-cardinal-masculine-personal-and>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{трилион}other{трилиона})$[ >%%spellout-cardinal-masculine-personal-and>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< $(cardinal,one{квадрилион}other{квадрилиона})$[ >%%spellout-cardinal-masculine-personal-and>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< цяло и >>"
+  },
+  "%%spellout-cardinal-masculine-personal-and": {
+   "int": [
+    [0, 1, "и =%spellout-cardinal-masculine-personal="],
+    [20, 10, "и <%spellout-cardinal-masculine-personal<йсет"],
+    [21, 10, "<%spellout-cardinal-masculine<йсет >>"],
+    [40, 10, "и четиресет"],
+    [41, 10, "четиресет >>"],
+    [50, 10, "и <%spellout-cardinal-masculine<десет"],
+    [51, 10, "<%spellout-cardinal-masculine<десет >>"],
+    [60, 10, "и шейсет"],
+    [61, 10, "шейсет >>"],
+    [70, 10, "и <%spellout-cardinal-masculine<десет"],
+    [71, 10, "<%spellout-cardinal-masculine<десет >>"],
+    [100, 100, "=%spellout-cardinal-masculine-personal="]
+   ]
+  },
+  "%spellout-cardinal-masculine-personal-financial": {
+   "int": [
+    [0, 1, "нула"],
+    [1, 1, "един"],
+    [2, 1, "двама"],
+    [3, 1, "трима"],
+    [4, 1, "четирима"],
+    [5, 1, "петима"],
+    [6, 1, "шестима"],
+    [7, 1, "=%spellout-cardinal-masculine-financial="],
+    [20, 10, "<%spellout-cardinal-masculine<десет[ и >>]"],
+    [100, 100, "сто[ >%%spellout-cardinal-masculine-personal-financial-and>]"],
+    [200, 100, "двеста[ >%%spellout-cardinal-masculine-personal-financial-and>]"],
+    [300, 100, "триста[ >%%spellout-cardinal-masculine-personal-financial-and>]"],
+    [400, 100, "<%spellout-cardinal-masculine-financial<стотин[ >%%spellout-cardinal-masculine-personal-financial-and>]"],
+    [1000, 1000, "хиляда[ >%%spellout-cardinal-masculine-personal-financial-and>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine-financial< хиляди[ >%%spellout-cardinal-masculine-personal-financial-and>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine-financial< $(cardinal,one{милион}other{милиона})$[ >%%spellout-cardinal-masculine-personal-financial-and>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine-financial< $(cardinal,one{милиард}other{милиарда})$[ >%%spellout-cardinal-masculine-personal-financial-and>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine-financial< $(cardinal,one{трилион}other{трилиона})$[ >%%spellout-cardinal-masculine-personal-financial-and>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine-financial< $(cardinal,one{квадрилион}other{квадрилиона})$[ >%%spellout-cardinal-masculine-personal-financial-and>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< цяло и >>"
+  },
+  "%%spellout-cardinal-masculine-personal-financial-and": {
+   "int": [
+    [0, 1, "и =%spellout-cardinal-masculine-personal-financial="],
+    [20, 10, "и <%spellout-cardinal-masculine-personal-financial<десет"],
+    [21, 10, "<%spellout-cardinal-masculine-personal-financial<десет >>"],
+    [100, 100, "=%spellout-cardinal-masculine-personal-financial="]
+   ]
+  },
+  "%spellout-cardinal-masculine-financial": {
+   "int": [
+    [0, 1, "нула"],
+    [1, 1, "един"],
+    [2, 1, "два"],
+    [3, 1, "три"],
+    [4, 1, "четири"],
+    [5, 1, "пет"],
+    [6, 1, "шест"],
+    [7, 1, "седем"],
+    [8, 1, "осем"],
+    [9, 1, "девет"],
+    [10, 10, "десет"],
+    [11, 10, "единадесет"],
+    [12, 10, "дванадесет"],
+    [13, 10, ">>надесет"],
+    [20, 10, "двадесет[ и >>]"],
+    [30, 10, "<<десет[ и >>]"],
+    [100, 100, "сто[ >%%spellout-cardinal-masculine-financial-and>]"],
+    [200, 100, "двеста[ >%%spellout-cardinal-masculine-financial-and>]"],
+    [300, 100, "триста[ >%%spellout-cardinal-masculine-financial-and>]"],
+    [400, 100, "<<стотин[ >%%spellout-cardinal-masculine-financial-and>]"],
+    [1000, 1000, "хиляда[ >%%spellout-cardinal-masculine-financial-and>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine-financial< хиляди[ >%%spellout-cardinal-masculine-financial-and>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine-financial< $(cardinal,one{милион}other{милиона})$[ >%%spellout-cardinal-masculine-financial-and>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine-financial< $(cardinal,one{милиард}other{милиарда})$[ >%%spellout-cardinal-masculine-financial-and>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine-financial< $(cardinal,one{трилион}other{трилиона})$[ >%%spellout-cardinal-masculine-financial-and>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine-financial< $(cardinal,one{квадрилион}other{квадрилиона})$[ >%%spellout-cardinal-masculine-financial-and>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< цяло и >>"
+  },
+  "%%spellout-cardinal-masculine-financial-and": {
+   "int": [
+    [0, 1, "и =%spellout-cardinal-masculine-financial="],
+    [20, 10, "и <%spellout-cardinal-masculine-financial<десет"],
+    [21, 10, "<%spellout-cardinal-masculine-financial<десет >>"],
+    [100, 100, "=%spellout-cardinal-masculine-financial="]
+   ]
+  },
+  "%spellout-cardinal-feminine-financial": {
+   "int": [
+    [0, 1, "нула"],
+    [1, 1, "една"],
+    [2, 1, "две"],
+    [3, 1, "=%spellout-cardinal-masculine-financial="],
+    [20, 10, "двадесет[ и >>]"],
+    [30, 10, "<<десет[ и >>]"],
+    [100, 100, "сто[ >%%spellout-cardinal-feminine-financial-and>]"],
+    [200, 100, "двеста[ >%%spellout-cardinal-feminine-financial-and>]"],
+    [300, 100, "триста[ >%%spellout-cardinal-feminine-financial-and>]"],
+    [400, 100, "<<стотин[ >%%spellout-cardinal-feminine-financial-and>]"],
+    [1000, 1000, "хиляда[ >%%spellout-cardinal-feminine-financial-and>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine-financial< хиляди[ >%%spellout-cardinal-feminine-financial-and>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine-financial< $(cardinal,one{милион}other{милиона})$[ >%%spellout-cardinal-feminine-financial-and>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine-financial< $(cardinal,one{милиард}other{милиарда})$[ >%%spellout-cardinal-feminine-financial-and>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine-financial< $(cardinal,one{трилион}other{трилиона})$[ >%%spellout-cardinal-feminine-financial-and>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine-financial< $(cardinal,one{квадрилион}other{квадрилиона})$[ >%%spellout-cardinal-feminine-financial-and>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< цяло и >>"
+  },
+  "%%spellout-cardinal-feminine-financial-and": {
+   "int": [
+    [0, 1, "и =%spellout-cardinal-feminine-financial="],
+    [20, 10, "и <%spellout-cardinal-masculine-financial<десет"],
+    [21, 10, "<%spellout-cardinal-masculine-financial<десет >>"],
+    [100, 100, "=%spellout-cardinal-feminine-financial="]
+   ]
+  },
+  "%spellout-cardinal-neuter-financial": {
+   "int": [
+    [0, 1, "нула"],
+    [1, 1, "едно"],
+    [2, 1, "две"],
+    [3, 1, "=%spellout-cardinal-masculine-financial="],
+    [20, 10, "двадесет[ и >>]"],
+    [30, 10, "<<десет[ и >>]"],
+    [100, 100, "сто[ >%%spellout-cardinal-neuter-financial-and>]"],
+    [200, 100, "двеста[ >%%spellout-cardinal-neuter-financial-and>]"],
+    [300, 100, "триста[ >%%spellout-cardinal-neuter-financial-and>]"],
+    [400, 100, "<<стотин[ >%%spellout-cardinal-neuter-financial-and>]"],
+    [1000, 1000, "хиляда[ >%%spellout-cardinal-neuter-financial-and>]"],
+    [2000, 1000, "<%spellout-cardinal-feminine-financial< хиляди[ >%%spellout-cardinal-neuter-financial-and>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine-financial< $(cardinal,one{милион}other{милиона})$[ >%%spellout-cardinal-neuter-financial-and>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine-financial< $(cardinal,one{милиард}other{милиарда})$[ >%%spellout-cardinal-neuter-financial-and>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine-financial< $(cardinal,one{трилион}other{трилиона})$[ >%%spellout-cardinal-neuter-financial-and>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine-financial< $(cardinal,one{квадрилион}other{квадрилиона})$[ >%%spellout-cardinal-neuter-financial-and>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< цяло и >>"
+  },
+  "%%spellout-cardinal-neuter-financial-and": {
+   "int": [
+    [0, 1, "и =%spellout-cardinal-neuter-financial="],
+    [20, 10, "и <%spellout-cardinal-masculine-financial<десет"],
+    [21, 10, "<%spellout-cardinal-masculine-financial<десет >>"],
+    [100, 100, "=%spellout-cardinal-neuter-financial="]
+   ]
+  },
+  "%spellout-ordinal-masculine": {
+   "int": [
+    [0, 1, "нула"],
+    [1, 1, "първи"],
+    [2, 1, "втори"],
+    [3, 1, "трети"],
+    [4, 1, "четвърти"],
+    [5, 1, "пети"],
+    [6, 1, "шести"],
+    [7, 1, "седми"],
+    [8, 1, "осми"],
+    [9, 1, "девети"],
+    [10, 10, "десети"],
+    [11, 10, "единайсети"],
+    [12, 10, ">%spellout-cardinal-masculine>найсети"],
+    [20, 10, "двайсет>%%spellout-ordinal-masculine-and-suffix>"],
+    [30, 10, "трийсет>%%spellout-ordinal-masculine-and-suffix>"],
+    [40, 10, "четиресет>%%spellout-ordinal-masculine-and-suffix>"],
+    [50, 10, "петдесет>%%spellout-ordinal-masculine-and-suffix>"],
+    [60, 10, "шейсет>%%spellout-ordinal-masculine-and-suffix>"],
+    [70, 10, "<%spellout-cardinal-masculine<десет>%%spellout-ordinal-masculine-and-suffix>"],
+    [100, 100, "сто>%%spellout-ordinal-masculine-hundreds-and-suffix>"],
+    [200, 100, "<%spellout-cardinal-masculine<сто>%%spellout-ordinal-masculine-hundreds-and-suffix>"],
+    [1000, 1000, "хиляд>%%spellout-ordinal-masculine-thousand-and-suffix>"],
+    [2000, 1000, "<%spellout-cardinal-feminine< хиляд>%%spellout-ordinal-masculine-thousands-and-suffix>"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< милион>%%spellout-ordinal-masculine-million-and-suffix>"],
+    [2000000, 1000000, "<%spellout-cardinal-masculine< милион>%%spellout-ordinal-masculine-thousand-and-suffix>"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine< милиард>%%spellout-ordinal-masculine-million-and-suffix>"],
+    [2000000000, 1000000000, "<%spellout-cardinal-masculine< милиард>%%spellout-ordinal-masculine-thousand-and-suffix>"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< трилион>%%spellout-ordinal-masculine-million-and-suffix>"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-masculine< трилион>%%spellout-ordinal-masculine-thousand-and-suffix>"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< квадрилион>%%spellout-ordinal-masculine-million-and-suffix>"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< квадрилион>%%spellout-ordinal-masculine-thousand-and-suffix>"],
+    [1000000000000000000, 1000000000000000000, "=#,##0=-и"]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-masculine-and-suffix": {
+   "int": [
+    [0, 1, "и"],
+    [1, 1, " и =%spellout-ordinal-masculine="]
+   ]
+  },
+  "%%spellout-ordinal-masculine-hundreds-and-suffix": {
+   "int": [
+    [0, 1, "тен"],
+    [1, 1, " и =%spellout-ordinal-masculine="],
+    [20, 10, " и =%spellout-ordinal-masculine="],
+    [21, 10, " =%spellout-ordinal-masculine="],
+    [30, 10, " и =%spellout-ordinal-masculine="],
+    [31, 10, " =%spellout-ordinal-masculine="],
+    [40, 10, " и =%spellout-ordinal-masculine="],
+    [41, 10, " =%spellout-ordinal-masculine="],
+    [50, 10, " и =%spellout-ordinal-masculine="],
+    [51, 10, " =%spellout-ordinal-masculine="],
+    [60, 10, " и =%spellout-ordinal-masculine="],
+    [61, 10, " =%spellout-ordinal-masculine="],
+    [70, 10, " и =%spellout-ordinal-masculine="],
+    [71, 10, " =%spellout-ordinal-masculine="],
+    [80, 10, " и =%spellout-ordinal-masculine="],
+    [81, 10, " =%spellout-ordinal-masculine="],
+    [90, 10, " и =%spellout-ordinal-masculine="],
+    [91, 10, " =%spellout-ordinal-masculine="],
+    [100, 100, " =%spellout-ordinal-masculine="]
+   ]
+  },
+  "%%spellout-ordinal-masculine-thousand-and-suffix": {
+   "int": [
+    [0, 1, "ен"],
+    [1, 1, "а и =%spellout-ordinal-masculine="],
+    [10, 10, "а =%spellout-ordinal-masculine="]
+   ]
+  },
+  "%%spellout-ordinal-masculine-thousands-and-suffix": {
+   "int": [
+    [0, 1, "ен"],
+    [1, 1, "и и =%spellout-ordinal-masculine="],
+    [10, 10, "и =%spellout-ordinal-masculine="]
+   ]
+  },
+  "%%spellout-ordinal-masculine-million-and-suffix": {
+   "int": [
+    [0, 1, "ен"],
+    [1, 1, " и =%spellout-ordinal-masculine="],
+    [10, 10, " =%spellout-ordinal-masculine="]
+   ]
+  },
+  "%spellout-ordinal-feminine": {
+   "int": [
+    [0, 1, "нула"],
+    [1, 1, "първа"],
+    [2, 1, "втора"],
+    [3, 1, "трета"],
+    [4, 1, "четвърта"],
+    [5, 1, "пета"],
+    [6, 1, "шеста"],
+    [7, 1, "седма"],
+    [8, 1, "осма"],
+    [9, 1, "девета"],
+    [10, 10, "десета"],
+    [11, 10, "единайсета"],
+    [12, 10, ">%spellout-cardinal-masculine>найсета"],
+    [20, 10, "двайсет>%%spellout-ordinal-feminine-and-suffix>"],
+    [30, 10, "трийсет>%%spellout-ordinal-feminine-and-suffix>"],
+    [40, 10, "четиресет>%%spellout-ordinal-feminine-and-suffix>"],
+    [50, 10, "петдесет>%%spellout-ordinal-feminine-and-suffix>"],
+    [60, 10, "шейсет>%%spellout-ordinal-feminine-and-suffix>"],
+    [70, 10, "<%spellout-cardinal-masculine<десет>%%spellout-ordinal-feminine-and-suffix>"],
+    [100, 100, "сто>%%spellout-ordinal-feminine-hundreds-and-suffix>"],
+    [200, 100, "<%spellout-cardinal-masculine<сто>%%spellout-ordinal-feminine-hundreds-and-suffix>"],
+    [1000, 1000, "хиляд>%%spellout-ordinal-feminine-thousand-and-suffix>"],
+    [2000, 1000, "<%spellout-cardinal-feminine< хиляд>%%spellout-ordinal-feminine-thousands-and-suffix>"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< милион>%%spellout-ordinal-feminine-million-and-suffix>"],
+    [2000000, 1000000, "<%spellout-cardinal-masculine< милион>%%spellout-ordinal-feminine-thousand-and-suffix>"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine< милиард>%%spellout-ordinal-feminine-million-and-suffix>"],
+    [2000000000, 1000000000, "<%spellout-cardinal-masculine< милиард>%%spellout-ordinal-feminine-thousand-and-suffix>"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< трилион>%%spellout-ordinal-feminine-million-and-suffix>"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-masculine< трилион>%%spellout-ordinal-feminine-thousand-and-suffix>"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< квадрилион>%%spellout-ordinal-feminine-million-and-suffix>"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< квадрилион>%%spellout-ordinal-feminine-thousand-and-suffix>"],
+    [1000000000000000000, 1000000000000000000, "=#,##0=-а"]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-feminine-and-suffix": {
+   "int": [
+    [0, 1, "а"],
+    [1, 1, " и =%spellout-ordinal-feminine="]
+   ]
+  },
+  "%%spellout-ordinal-feminine-hundreds-and-suffix": {
+   "int": [
+    [0, 1, "тна"],
+    [1, 1, " и =%spellout-ordinal-feminine="],
+    [20, 10, " и =%spellout-ordinal-feminine="],
+    [21, 10, " =%spellout-ordinal-feminine="],
+    [30, 10, " и =%spellout-ordinal-feminine="],
+    [31, 10, " =%spellout-ordinal-feminine="],
+    [40, 10, " и =%spellout-ordinal-feminine="],
+    [41, 10, " =%spellout-ordinal-feminine="],
+    [50, 10, " и =%spellout-ordinal-feminine="],
+    [51, 10, " =%spellout-ordinal-feminine="],
+    [60, 10, " и =%spellout-ordinal-feminine="],
+    [61, 10, " =%spellout-ordinal-feminine="],
+    [70, 10, " и =%spellout-ordinal-feminine="],
+    [71, 10, " =%spellout-ordinal-feminine="],
+    [80, 10, " и =%spellout-ordinal-feminine="],
+    [81, 10, " =%spellout-ordinal-feminine="],
+    [90, 10, " и =%spellout-ordinal-feminine="],
+    [91, 10, " =%spellout-ordinal-feminine="],
+    [100, 100, " =%spellout-ordinal-feminine="]
+   ]
+  },
+  "%%spellout-ordinal-feminine-thousand-and-suffix": {
+   "int": [
+    [0, 1, "на"],
+    [1, 1, "а и =%spellout-ordinal-feminine="],
+    [10, 10, "а =%spellout-ordinal-feminine="]
+   ]
+  },
+  "%%spellout-ordinal-feminine-thousands-and-suffix": {
+   "int": [
+    [0, 1, "на"],
+    [1, 1, "и и =%spellout-ordinal-feminine="],
+    [10, 10, "и =%spellout-ordinal-feminine="]
+   ]
+  },
+  "%%spellout-ordinal-feminine-million-and-suffix": {
+   "int": [
+    [0, 1, "на"],
+    [1, 1, " и =%spellout-ordinal-feminine="],
+    [10, 10, " =%spellout-ordinal-feminine="]
+   ]
+  },
+  "%spellout-ordinal-neuter": {
+   "int": [
+    [0, 1, "нула"],
+    [1, 1, "първо"],
+    [2, 1, "второ"],
+    [3, 1, "трето"],
+    [4, 1, "четвърто"],
+    [5, 1, "пето"],
+    [6, 1, "шесто"],
+    [7, 1, "седмо"],
+    [8, 1, "осмо"],
+    [9, 1, "девето"],
+    [10, 10, "десето"],
+    [11, 10, "единайсето"],
+    [12, 10, ">%spellout-cardinal-masculine>найсето"],
+    [20, 10, "двайсет>%%spellout-ordinal-neuter-and-suffix>"],
+    [30, 10, "трийсет>%%spellout-ordinal-neuter-and-suffix>"],
+    [40, 10, "четиресет>%%spellout-ordinal-neuter-and-suffix>"],
+    [50, 10, "петдесет>%%spellout-ordinal-neuter-and-suffix>"],
+    [60, 10, "шейсет>%%spellout-ordinal-neuter-and-suffix>"],
+    [70, 10, "<%spellout-cardinal-masculine<десет>%%spellout-ordinal-neuter-and-suffix>"],
+    [100, 100, "сто>%%spellout-ordinal-neuter-hundreds-and-suffix>"],
+    [200, 100, "<%spellout-cardinal-masculine<сто>%%spellout-ordinal-neuter-hundreds-and-suffix>"],
+    [1000, 1000, "хиляд>%%spellout-ordinal-neuter-thousand-and-suffix>"],
+    [2000, 1000, "<%spellout-cardinal-feminine< хиляд>%%spellout-ordinal-neuter-thousands-and-suffix>"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< милион>%%spellout-ordinal-neuter-million-and-suffix>"],
+    [2000000, 1000000, "<%spellout-cardinal-masculine< милион>%%spellout-ordinal-neuter-thousand-and-suffix>"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine< милиард>%%spellout-ordinal-neuter-million-and-suffix>"],
+    [2000000000, 1000000000, "<%spellout-cardinal-masculine< милиард>%%spellout-ordinal-neuter-thousand-and-suffix>"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< трилион>%%spellout-ordinal-neuter-million-and-suffix>"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-masculine< трилион>%%spellout-ordinal-neuter-thousand-and-suffix>"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< квадрилион>%%spellout-ordinal-neuter-million-and-suffix>"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< квадрилион>%%spellout-ordinal-neuter-thousand-and-suffix>"],
+    [1000000000000000000, 1000000000000000000, "=#,##0=-о"]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%%spellout-ordinal-neuter-and-suffix": {
+   "int": [
+    [0, 1, "о"],
+    [1, 1, " и =%spellout-ordinal-neuter="]
+   ]
+  },
+  "%%spellout-ordinal-neuter-hundreds-and-suffix": {
+   "int": [
+    [0, 1, "тно"],
+    [1, 1, " и =%spellout-ordinal-neuter="],
+    [20, 10, " и =%spellout-ordinal-neuter="],
+    [21, 10, " =%spellout-ordinal-neuter="],
+    [30, 10, " и =%spellout-ordinal-neuter="],
+    [31, 10, " =%spellout-ordinal-neuter="],
+    [40, 10, " и =%spellout-ordinal-neuter="],
+    [41, 10, " =%spellout-ordinal-neuter="],
+    [50, 10, " и =%spellout-ordinal-neuter="],
+    [51, 10, " =%spellout-ordinal-neuter="],
+    [60, 10, " и =%spellout-ordinal-neuter="],
+    [61, 10, " =%spellout-ordinal-neuter="],
+    [70, 10, " и =%spellout-ordinal-neuter="],
+    [71, 10, " =%spellout-ordinal-neuter="],
+    [80, 10, " и =%spellout-ordinal-neuter="],
+    [81, 10, " =%spellout-ordinal-neuter="],
+    [90, 10, " и =%spellout-ordinal-neuter="],
+    [91, 10, " =%spellout-ordinal-neuter="],
+    [100, 100, " =%spellout-ordinal-neuter="]
+   ]
+  },
+  "%%spellout-ordinal-neuter-thousand-and-suffix": {
+   "int": [
+    [0, 1, "но"],
+    [1, 1, "а и =%spellout-ordinal-neuter="],
+    [10, 10, "а =%spellout-ordinal-neuter="]
+   ]
+  },
+  "%%spellout-ordinal-neuter-thousands-and-suffix": {
+   "int": [
+    [0, 1, "но"],
+    [1, 1, "и и =%spellout-ordinal-neuter="],
+    [10, 10, "и =%spellout-ordinal-neuter="]
+   ]
+  },
+  "%%spellout-ordinal-neuter-million-and-suffix": {
+   "int": [
+    [0, 1, "но"],
+    [1, 1, " и =%spellout-ordinal-neuter="],
+    [10, 10, " =%spellout-ordinal-neuter="]
+   ]
+  },
+  "%digits-ordinal-masculine": {
+   "int": [
+    [0, 1, "=#,##0=-$(ordinal,one{ви}two{ри}few{ти}other{и})$"]
+   ]
+  },
+  "%digits-ordinal-feminine": {
+   "int": [
+    [0, 1, "=#,##0=-$(ordinal,one{ва}two{ра}few{та}other{а})$"]
+   ]
+  },
+  "%digits-ordinal-neuter": {
+   "int": [
+    [0, 1, "=#,##0=-$(ordinal,one{во}two{ро}few{то}other{о})$"]
+   ]
+  },
+  "%digits-ordinal": {
+   "int": [
+    [0, 1, "=#,##0=."]
+   ]
+  }
+ },
+ "plurals": {
+  "one": "n = 1"
+ },
+ "units": {
+  "acceleration-meter-per-square-second": {
+   "gender": "",
+   "short": [
+    "m/s²"
+   ],
+   "forms": {
+    "one|": "метър за секунда на квадрат",
+    "other|": "метра за секунда на квадрат"
+   }
+  },
+  "angle-arc-minute": {
+   "gender": "",
+   "short": [
+    "′"
+   ],
+   "forms": {
+    "one|": "дъгова минута",
+    "other|": "дъгови минути"
+   }
+  },
+  "angle-arc-second": {
+   "gender": "",
+   "short": [
+    "″"
+   ],
+   "forms": {
+    "one|": "дъгова секунда",
+    "other|": "дъгови секунди"
+   }
+  },
+  "angle-degree": {
+   "gender": "",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "one|": "градус",
+    "other|": "градуса"
+   }
+  },
+  "angle-radian": {
+   "gender": "",
+   "short": [
+    "rad"
+   ],
+   "forms": {
+    "one|": "радиан",
+    "other|": "радиана"
+   }
+  },
+  "angle-revolution": {
+   "gender": "",
+   "short": [
+    "rev",
+    "об."
+   ],
+   "forms": {
+    "one|": "оборот",
+    "other|": "оборота"
+   }
+  },
+  "angle-steradian": {
+   "gender": "",
+   "short": [
+    "sr"
+   ],
+   "forms": {
+    "one|": "стерадиан",
+    "other|": "стерадиана"
+   }
+  },
+  "area-acre": {
+   "gender": "",
+   "short": [
+    "акър",
+    "акра"
+   ],
+   "forms": {
+    "one|": "акър",
+    "other|": "акра"
+   }
+  },
+  "area-dunam": {
+   "gender": "",
+   "short": [
+    "дюнюм",
+    "дюнюма"
+   ],
+   "forms": {
+    "one|": "дюнюм",
+    "other|": "дюнюма"
+   }
+  },
+  "area-hectare": {
+   "gender": "",
+   "short": [
+    "ha"
+   ],
+   "forms": {
+    "one|": "хектар",
+    "other|": "хектара"
+   }
+  },
+  "area-square-centimeter": {
+   "gender": "",
+   "short": [
+    "cm²"
+   ],
+   "forms": {
+    "one|": "квадратен сантиметър",
+    "other|": "квадратни сантиметра"
+   }
+  },
+  "area-square-foot": {
+   "gender": "",
+   "short": [
+    "ft²"
+   ],
+   "forms": {
+    "one|": "квадратен фут",
+    "other|": "квадратни фута"
+   }
+  },
+  "area-square-inch": {
+   "gender": "",
+   "short": [
+    "in²"
+   ],
+   "forms": {
+    "one|": "квадратен инч",
+    "other|": "квадратни инча"
+   }
+  },
+  "area-square-kilometer": {
+   "gender": "",
+   "short": [
+    "km²"
+   ],
+   "forms": {
+    "one|": "квадратен километър",
+    "other|": "квадратни километра"
+   }
+  },
+  "area-square-meter": {
+   "gender": "",
+   "short": [
+    "m²"
+   ],
+   "forms": {
+    "one|": "квадратен метър",
+    "other|": "квадратни метра"
+   }
+  },
+  "area-square-mile": {
+   "gender": "",
+   "short": [
+    "mi²"
+   ],
+   "forms": {
+    "one|": "квадратна миля",
+    "other|": "квадратни мили"
+   }
+  },
+  "area-square-yard": {
+   "gender": "",
+   "short": [
+    "yd²"
+   ],
+   "forms": {
+    "one|": "квадратен ярд",
+    "other|": "квадратни ярда"
+   }
+  },
+  "concentr-item": {
+   "gender": "",
+   "short": [
+    "item",
+    "ед."
+   ],
+   "forms": {
+    "one|": "единица",
+    "other|": "единици"
+   }
+  },
+  "concentr-karat": {
+   "gender": "",
+   "short": [
+    "kt"
+   ],
+   "forms": {
+    "one|": "карат",
+    "other|": "карата"
+   }
+  },
+  "concentr-katal": {
+   "gender": "",
+   "short": [
+    "kat"
+   ],
+   "forms": {
+    "one|": "катал",
+    "other|": "катала"
+   }
+  },
+  "concentr-milligram-ofglucose-per-deciliter": {
+   "gender": "",
+   "short": [
+    "mg/dL",
+    "mg/dl"
+   ],
+   "forms": {
+    "one|": "милиграм на децилитър",
+    "other|": "милиграма на децилитър"
+   }
+  },
+  "concentr-millimole-per-liter": {
+   "gender": "",
+   "short": [
+    "mmol/L"
+   ],
+   "forms": {
+    "one|": "милимол на литър",
+    "other|": "милимола на литър"
+   }
+  },
+  "concentr-mole": {
+   "gender": "",
+   "short": [
+    "mol"
+   ],
+   "forms": {
+    "other|": "мола"
+   }
+  },
+  "concentr-ofglucose": {
+   "gender": "",
+   "short": [
+    "Glc"
+   ],
+   "forms": {
+    "one|": "глюкоза",
+    "other|": "глюкоза"
+   }
+  },
+  "concentr-part": {
+   "gender": "",
+   "short": [
+    "part",
+    "част"
+   ],
+   "forms": {
+    "other|": "части"
+   }
+  },
+  "concentr-part-per-1e6": {
+   "gender": "",
+   "short": [
+    "ppm"
+   ],
+   "forms": {
+    "one|": "част на милион",
+    "other|": "части на милион"
+   }
+  },
+  "concentr-part-per-1e9": {
+   "gender": "",
+   "short": [
+    "ppb"
+   ],
+   "forms": {
+    "one|": "част на милиард",
+    "other|": "части на милиард"
+   }
+  },
+  "concentr-percent": {
+   "gender": "",
+   "short": [
+    "%"
+   ],
+   "forms": {
+    "one|": "процент",
+    "other|": "процента"
+   }
+  },
+  "concentr-permille": {
+   "gender": "",
+   "short": [
+    "‰"
+   ],
+   "forms": {
+    "one|": "промил",
+    "other|": "промила"
+   }
+  },
+  "concentr-permyriad": {
+   "gender": "",
+   "short": [
+    "‱"
+   ],
+   "forms": {
+    "one|": "базисен пункт",
+    "other|": "базисни пункта"
+   }
+  },
+  "consumption-liter-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "L/100km",
+    "l/100 km"
+   ],
+   "forms": {
+    "one|": "литър на 100 километра",
+    "other|": "литра на 100 километра"
+   }
+  },
+  "consumption-liter-per-kilometer": {
+   "gender": "",
+   "short": [
+    "L/km",
+    "l/km"
+   ],
+   "forms": {
+    "one|": "литър на километър",
+    "other|": "литра на километър"
+   }
+  },
+  "consumption-mile-per-gallon": {
+   "gender": "",
+   "short": [
+    "mpg US",
+    "mpg"
+   ],
+   "forms": {
+    "one|": "миля на галон",
+    "other|": "мили на галон"
+   }
+  },
+  "consumption-mile-per-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "mpg Imp."
+   ],
+   "forms": {
+    "one|": "миля на имперски галон",
+    "other|": "мили на имперски галон"
+   }
+  },
+  "digital-bit": {
+   "gender": "",
+   "short": [
+    "bit",
+    "b"
+   ],
+   "forms": {
+    "one|": "бит",
+    "other|": "бита"
+   }
+  },
+  "digital-byte": {
+   "gender": "",
+   "short": [
+    "byte",
+    "B"
+   ],
+   "forms": {
+    "one|": "байт",
+    "other|": "байта"
+   }
+  },
+  "digital-gigabit": {
+   "gender": "",
+   "short": [
+    "Gb"
+   ],
+   "forms": {
+    "one|": "гигабит",
+    "other|": "гигабита"
+   }
+  },
+  "digital-gigabyte": {
+   "gender": "",
+   "short": [
+    "GB"
+   ],
+   "forms": {
+    "one|": "гигабайт",
+    "other|": "гигабайта"
+   }
+  },
+  "digital-kilobit": {
+   "gender": "",
+   "short": [
+    "kb"
+   ],
+   "forms": {
+    "one|": "килобит",
+    "other|": "килобита"
+   }
+  },
+  "digital-kilobyte": {
+   "gender": "",
+   "short": [
+    "kB"
+   ],
+   "forms": {
+    "one|": "килобайт",
+    "other|": "килобайта"
+   }
+  },
+  "digital-megabit": {
+   "gender": "",
+   "short": [
+    "Mb"
+   ],
+   "forms": {
+    "one|": "мегабит",
+    "other|": "мегабита"
+   }
+  },
+  "digital-megabyte": {
+   "gender": "",
+   "short": [
+    "MB"
+   ],
+   "forms": {
+    "one|": "мегабайт",
+    "other|": "мегабайта"
+   }
+  },
+  "digital-petabyte": {
+   "gender": "",
+   "short": [
+    "PB"
+   ],
+   "forms": {
+    "one|": "петабайт",
+    "other|": "петабайта"
+   }
+  },
+  "digital-terabit": {
+   "gender": "",
+   "short": [
+    "Tb"
+   ],
+   "forms": {
+    "one|": "терабит",
+    "other|": "терабита"
+   }
+  },
+  "digital-terabyte": {
+   "gender": "",
+   "short": [
+    "TB"
+   ],
+   "forms": {
+    "one|": "терабайт",
+    "other|": "терабайта"
+   }
+  },
+  "duration-century": {
+   "gender": "",
+   "short": [
+    "c",
+    "в."
+   ],
+   "forms": {
+    "one|": "век",
+    "other|": "века"
+   }
+  },
+  "duration-day": {
+   "gender": "",
+   "short": [
+    "d",
+    "д"
+   ],
+   "forms": {
+    "one|": "ден",
+    "other|": "дни"
+   }
+  },
+  "duration-decade": {
+   "gender": "",
+   "short": [
+    "декада",
+    "декади"
+   ],
+   "forms": {
+    "one|": "десетилетие",
+    "other|": "десетилетия"
+   }
+  },
+  "duration-hour": {
+   "gender": "",
+   "short": [
+    "h",
+    "ч"
+   ],
+   "forms": {
+    "one|": "час",
+    "other|": "часа"
+   }
+  },
+  "duration-microsecond": {
+   "gender": "",
+   "short": [
+    "μs"
+   ],
+   "forms": {
+    "one|": "микросекунда",
+    "other|": "микросекунди"
+   }
+  },
+  "duration-millisecond": {
+   "gender": "",
+   "short": [
+    "ms",
+    "мсек"
+   ],
+   "forms": {
+    "one|": "милисекунда",
+    "other|": "милисекунди"
+   }
+  },
+  "duration-minute": {
+   "gender": "",
+   "short": [
+    "min",
+    "мин"
+   ],
+   "forms": {
+    "one|": "минута",
+    "other|": "минути"
+   }
+  },
+  "duration-month": {
+   "gender": "",
+   "short": [
+    "m",
+    "мес."
+   ],
+   "forms": {
+    "one|": "месец",
+    "other|": "месеца"
+   }
+  },
+  "duration-nanosecond": {
+   "gender": "",
+   "short": [
+    "ns"
+   ],
+   "forms": {
+    "one|": "наносекунда",
+    "other|": "наносекунди"
+   }
+  },
+  "duration-night": {
+   "gender": "",
+   "short": [
+    "нощ",
+    "нощи"
+   ],
+   "forms": {
+    "one|": "нощ",
+    "other|": "нощи"
+   }
+  },
+  "duration-quarter": {
+   "gender": "",
+   "short": [
+    "q",
+    "тримес."
+   ],
+   "forms": {
+    "one|": "тримесечие",
+    "other|": "тримесечия"
+   }
+  },
+  "duration-second": {
+   "gender": "",
+   "short": [
+    "s",
+    "сек"
+   ],
+   "forms": {
+    "one|": "секунда",
+    "other|": "секунди"
+   }
+  },
+  "duration-week": {
+   "gender": "",
+   "short": [
+    "w",
+    "седм."
+   ],
+   "forms": {
+    "one|": "седмица",
+    "other|": "седмици"
+   }
+  },
+  "duration-year": {
+   "gender": "",
+   "short": [
+    "y",
+    "год."
+   ],
+   "forms": {
+    "one|": "година",
+    "other|": "години"
+   }
+  },
+  "electric-ampere": {
+   "gender": "",
+   "short": [
+    "A"
+   ],
+   "forms": {
+    "one|": "ампер",
+    "other|": "ампера"
+   }
+  },
+  "electric-coulomb": {
+   "gender": "",
+   "short": [
+    "C"
+   ],
+   "forms": {
+    "one|": "кулон",
+    "other|": "кулона"
+   }
+  },
+  "electric-farad": {
+   "gender": "",
+   "short": [
+    "F"
+   ],
+   "forms": {
+    "one|": "фарад",
+    "other|": "фарада"
+   }
+  },
+  "electric-henry": {
+   "gender": "",
+   "short": [
+    "H"
+   ],
+   "forms": {
+    "one|": "хенри",
+    "other|": "хенри"
+   }
+  },
+  "electric-milliampere": {
+   "gender": "",
+   "short": [
+    "mA"
+   ],
+   "forms": {
+    "one|": "милиампер",
+    "other|": "милиампера"
+   }
+  },
+  "electric-ohm": {
+   "gender": "",
+   "short": [
+    "Ω"
+   ],
+   "forms": {
+    "one|": "ом",
+    "other|": "ома"
+   }
+  },
+  "electric-siemens": {
+   "gender": "",
+   "short": [
+    "S"
+   ],
+   "forms": {
+    "one|": "сименс",
+    "other|": "сименса"
+   }
+  },
+  "electric-volt": {
+   "gender": "",
+   "short": [
+    "V"
+   ],
+   "forms": {
+    "one|": "волт",
+    "other|": "волта"
+   }
+  },
+  "energy-becquerel": {
+   "gender": "",
+   "short": [
+    "Bq"
+   ],
+   "forms": {
+    "one|": "бекерел",
+    "other|": "бекерела"
+   }
+  },
+  "energy-british-thermal-unit": {
+   "gender": "",
+   "short": [
+    "Btu",
+    "BTU"
+   ],
+   "forms": {
+    "one|": "британска термална единица",
+    "other|": "британски термални единици"
+   }
+  },
+  "energy-calorie": {
+   "gender": "",
+   "short": [
+    "cal"
+   ],
+   "forms": {
+    "one|": "калория",
+    "other|": "калории"
+   }
+  },
+  "energy-calorie-it": {
+   "gender": "",
+   "short": [
+    "cal-IT"
+   ],
+   "forms": {
+    "one|": "калория [IT]",
+    "other|": "калории [IT]"
+   }
+  },
+  "energy-electronvolt": {
+   "gender": "",
+   "short": [
+    "eV"
+   ],
+   "forms": {
+    "one|": "електронволт",
+    "other|": "електронволта"
+   }
+  },
+  "energy-foodcalorie": {
+   "gender": "",
+   "short": [
+    "cal"
+   ],
+   "forms": {
+    "one|": "калория",
+    "other|": "калории"
+   }
+  },
+  "energy-gray": {
+   "gender": "",
+   "short": [
+    "Gy"
+   ],
+   "forms": {
+    "one|": "грей",
+    "other|": "грея"
+   }
+  },
+  "energy-joule": {
+   "gender": "",
+   "short": [
+    "J"
+   ],
+   "forms": {
+    "one|": "джаул",
+    "other|": "джаула"
+   }
+  },
+  "energy-kilocalorie": {
+   "gender": "",
+   "short": [
+    "kcal"
+   ],
+   "forms": {
+    "one|": "килокалория",
+    "other|": "килокалории"
+   }
+  },
+  "energy-kilojoule": {
+   "gender": "",
+   "short": [
+    "kJ"
+   ],
+   "forms": {
+    "one|": "килоджаул",
+    "other|": "килоджаула"
+   }
+  },
+  "energy-kilowatt-hour": {
+   "gender": "",
+   "short": [
+    "kWh"
+   ],
+   "forms": {
+    "one|": "киловатчас",
+    "other|": "киловатчаса"
+   }
+  },
+  "energy-sievert": {
+   "gender": "",
+   "short": [
+    "Sv"
+   ],
+   "forms": {
+    "one|": "сиверт",
+    "other|": "сиверта"
+   }
+  },
+  "energy-therm-us": {
+   "gender": "",
+   "short": [
+    "US therm",
+    "амер. терм. ед."
+   ],
+   "forms": {
+    "one|": "американска термална единица",
+    "other|": "американски термални единици"
+   }
+  },
+  "force-kilogram-force": {
+   "gender": "",
+   "short": [
+    "kgf"
+   ],
+   "forms": {
+    "one|": "килограм-сила",
+    "other|": "килограма-сила"
+   }
+  },
+  "force-kilowatt-hour-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "kWh/100km",
+    "kWh/100 km"
+   ],
+   "forms": {
+    "one|": "киловатчас на 100 километра",
+    "other|": "киловатчаса на 100 километра"
+   }
+  },
+  "force-newton": {
+   "gender": "",
+   "short": [
+    "N"
+   ],
+   "forms": {
+    "one|": "нютон",
+    "other|": "нютона"
+   }
+  },
+  "force-pound-force": {
+   "gender": "",
+   "short": [
+    "lbf"
+   ],
+   "forms": {
+    "one|": "фунт сила",
+    "other|": "фунта сила"
+   }
+  },
+  "frequency-gigahertz": {
+   "gender": "",
+   "short": [
+    "GHz"
+   ],
+   "forms": {
+    "one|": "гигахерц",
+    "other|": "гигахерца"
+   }
+  },
+  "frequency-hertz": {
+   "gender": "",
+   "short": [
+    "Hz"
+   ],
+   "forms": {
+    "one|": "херц",
+    "other|": "херца"
+   }
+  },
+  "frequency-kilohertz": {
+   "gender": "",
+   "short": [
+    "kHz"
+   ],
+   "forms": {
+    "one|": "килохерц",
+    "other|": "килохерца"
+   }
+  },
+  "frequency-megahertz": {
+   "gender": "",
+   "short": [
+    "MHz"
+   ],
+   "forms": {
+    "one|": "мегахерц",
+    "other|": "мегахерца"
+   }
+  },
+  "graphics-dot": {
+   "gender": "",
+   "short": [
+    "точка",
+    "точки"
+   ],
+   "forms": {
+    "one|": "точка",
+    "other|": "точки"
+   }
+  },
+  "graphics-dot-per-centimeter": {
+   "gender": "",
+   "short": [
+    "dpcm"
+   ],
+   "forms": {
+    "one|": "точка на сантиметър",
+    "other|": "точки на сантиметър"
+   }
+  },
+  "graphics-dot-per-inch": {
+   "gender": "",
+   "short": [
+    "dpi"
+   ],
+   "forms": {
+    "one|": "точка на инч",
+    "other|": "точки на инч"
+   }
+  },
+  "graphics-em": {
+   "gender": "",
+   "short": [
+    "em",
+    "ем"
+   ],
+   "forms": {
+    "other|": "ем"
+   }
+  },
+  "graphics-megapixel": {
+   "gender": "",
+   "short": [
+    "MP"
+   ],
+   "forms": {
+    "one|": "мегапиксел",
+    "other|": "мегапиксела"
+   }
+  },
+  "graphics-pixel": {
+   "gender": "",
+   "short": [
+    "px"
+   ],
+   "forms": {
+    "one|": "пиксел",
+    "other|": "пиксела"
+   }
+  },
+  "graphics-pixel-per-centimeter": {
+   "gender": "",
+   "short": [
+    "ppcm"
+   ],
+   "forms": {
+    "one|": "пиксел на сантиметър",
+    "other|": "пиксела на сантиметър"
+   }
+  },
+  "graphics-pixel-per-inch": {
+   "gender": "",
+   "short": [
+    "ppi"
+   ],
+   "forms": {
+    "one|": "пиксел на инч",
+    "other|": "пиксела на инч"
+   }
+  },
+  "length-astronomical-unit": {
+   "gender": "",
+   "short": [
+    "au",
+    "AU"
+   ],
+   "forms": {
+    "one|": "астрономическа единица",
+    "other|": "астрономически единици"
+   }
+  },
+  "length-centimeter": {
+   "gender": "",
+   "short": [
+    "cm"
+   ],
+   "forms": {
+    "one|": "сантиметър",
+    "other|": "сантиметра"
+   }
+  },
+  "length-decimeter": {
+   "gender": "",
+   "short": [
+    "dm"
+   ],
+   "forms": {
+    "one|": "дециметър",
+    "other|": "дециметра"
+   }
+  },
+  "length-earth-radius": {
+   "gender": "",
+   "short": [
+    "R⊕"
+   ],
+   "forms": {
+    "one|": "земен радиус",
+    "other|": "земни радиуса"
+   }
+  },
+  "length-fathom": {
+   "gender": "",
+   "short": [
+    "fth"
+   ],
+   "forms": {
+    "one|": "фатом",
+    "other|": "фатома"
+   }
+  },
+  "length-foot": {
+   "gender": "",
+   "short": [
+    "ft"
+   ],
+   "forms": {
+    "one|": "фут",
+    "other|": "фута"
+   }
+  },
+  "length-furlong": {
+   "gender": "",
+   "short": [
+    "fur"
+   ],
+   "forms": {
+    "one|": "фърлонг",
+    "other|": "фърлонга"
+   }
+  },
+  "length-inch": {
+   "gender": "",
+   "short": [
+    "in"
+   ],
+   "forms": {
+    "one|": "инч",
+    "other|": "инча"
+   }
+  },
+  "length-kilometer": {
+   "gender": "",
+   "short": [
+    "km"
+   ],
+   "forms": {
+    "one|": "километър",
+    "other|": "километра"
+   }
+  },
+  "length-light-year": {
+   "gender": "",
+   "short": [
+    "ly",
+    "св.г."
+   ],
+   "forms": {
+    "one|": "светлинна година",
+    "other|": "светлинни години"
+   }
+  },
+  "length-meter": {
+   "gender": "",
+   "short": [
+    "m"
+   ],
+   "forms": {
+    "one|": "метър",
+    "other|": "метра"
+   }
+  },
+  "length-micrometer": {
+   "gender": "",
+   "short": [
+    "μm"
+   ],
+   "forms": {
+    "one|": "микрометър",
+    "other|": "микрометра"
+   }
+  },
+  "length-mile": {
+   "gender": "",
+   "short": [
+    "mi"
+   ],
+   "forms": {
+    "one|": "миля",
+    "other|": "мили"
+   }
+  },
+  "length-mile-scandinavian": {
+   "gender": "",
+   "short": [
+    "smi"
+   ],
+   "forms": {
+    "one|": "шведска миля",
+    "other|": "шведски мили"
+   }
+  },
+  "length-millimeter": {
+   "gender": "",
+   "short": [
+    "mm"
+   ],
+   "forms": {
+    "one|": "милиметър",
+    "other|": "милиметра"
+   }
+  },
+  "length-nanometer": {
+   "gender": "",
+   "short": [
+    "nm"
+   ],
+   "forms": {
+    "one|": "нанометър",
+    "other|": "нанометра"
+   }
+  },
+  "length-nautical-mile": {
+   "gender": "",
+   "short": [
+    "nmi"
+   ],
+   "forms": {
+    "one|": "морска миля",
+    "other|": "морски мили"
+   }
+  },
+  "length-parsec": {
+   "gender": "",
+   "short": [
+    "pc"
+   ],
+   "forms": {
+    "one|": "парсек",
+    "other|": "парсека"
+   }
+  },
+  "length-picometer": {
+   "gender": "",
+   "short": [
+    "pm"
+   ],
+   "forms": {
+    "one|": "пикометър",
+    "other|": "пикометра"
+   }
+  },
+  "length-point": {
+   "gender": "",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "one|": "пункт",
+    "other|": "пункта"
+   }
+  },
+  "length-solar-radius": {
+   "gender": "",
+   "short": [
+    "R☉"
+   ],
+   "forms": {
+    "one|": "слънчев радиус",
+    "other|": "слънчеви радиуси"
+   }
+  },
+  "length-yard": {
+   "gender": "",
+   "short": [
+    "yd"
+   ],
+   "forms": {
+    "one|": "ярд",
+    "other|": "ярда"
+   }
+  },
+  "light-candela": {
+   "gender": "",
+   "short": [
+    "cd"
+   ],
+   "forms": {
+    "one|": "кандела",
+    "other|": "кандели"
+   }
+  },
+  "light-lumen": {
+   "gender": "",
+   "short": [
+    "lm"
+   ],
+   "forms": {
+    "one|": "лумен",
+    "other|": "лумена"
+   }
+  },
+  "light-lux": {
+   "gender": "",
+   "short": [
+    "lx"
+   ],
+   "forms": {
+    "one|": "лукс",
+    "other|": "лукса"
+   }
+  },
+  "light-solar-luminosity": {
+   "gender": "",
+   "short": [
+    "L☉"
+   ],
+   "forms": {
+    "one|": "слънчева светимост",
+    "other|": "слънчеви светимости"
+   }
+  },
+  "magnetic-tesla": {
+   "gender": "",
+   "short": [
+    "T"
+   ],
+   "forms": {
+    "one|": "тесла",
+    "other|": "тесла"
+   }
+  },
+  "magnetic-weber": {
+   "gender": "",
+   "short": [
+    "Wb"
+   ],
+   "forms": {
+    "one|": "вебер",
+    "other|": "вебера"
+   }
+  },
+  "mass-carat": {
+   "gender": "",
+   "short": [
+    "CD"
+   ],
+   "forms": {
+    "one|": "карат",
+    "other|": "карата"
+   }
+  },
+  "mass-dalton": {
+   "gender": "",
+   "short": [
+    "Da"
+   ],
+   "forms": {
+    "one|": "далтон",
+    "other|": "далтона"
+   }
+  },
+  "mass-earth-mass": {
+   "gender": "",
+   "short": [
+    "M⊕"
+   ],
+   "forms": {
+    "one|": "маса на Земята",
+    "other|": "маси на Земята"
+   }
+  },
+  "mass-grain": {
+   "gender": "",
+   "short": [
+    "гран",
+    "грана"
+   ],
+   "forms": {
+    "one|": "гран",
+    "other|": "грана"
+   }
+  },
+  "mass-gram": {
+   "gender": "",
+   "short": [
+    "g"
+   ],
+   "forms": {
+    "one|": "грам",
+    "other|": "грама"
+   }
+  },
+  "mass-kilogram": {
+   "gender": "",
+   "short": [
+    "kg"
+   ],
+   "forms": {
+    "one|": "килограм",
+    "other|": "килограма"
+   }
+  },
+  "mass-microgram": {
+   "gender": "",
+   "short": [
+    "μg"
+   ],
+   "forms": {
+    "one|": "микрограм",
+    "other|": "микрограма"
+   }
+  },
+  "mass-milligram": {
+   "gender": "",
+   "short": [
+    "mg"
+   ],
+   "forms": {
+    "one|": "милиграм",
+    "other|": "милиграма"
+   }
+  },
+  "mass-ounce": {
+   "gender": "",
+   "short": [
+    "oz"
+   ],
+   "forms": {
+    "one|": "унция",
+    "other|": "унции"
+   }
+  },
+  "mass-ounce-troy": {
+   "gender": "",
+   "short": [
+    "oz t",
+    "тр. унц."
+   ],
+   "forms": {
+    "one|": "тройунция",
+    "other|": "тройунции"
+   }
+  },
+  "mass-pound": {
+   "gender": "",
+   "short": [
+    "lb"
+   ],
+   "forms": {
+    "one|": "фунт",
+    "other|": "фунта"
+   }
+  },
+  "mass-solar-mass": {
+   "gender": "",
+   "short": [
+    "M☉"
+   ],
+   "forms": {
+    "one|": "слънчева маса",
+    "other|": "слънчеви маси"
+   }
+  },
+  "mass-stone": {
+   "gender": "",
+   "short": [
+    "st"
+   ],
+   "forms": {
+    "one|": "стоун",
+    "other|": "стоуна"
+   }
+  },
+  "mass-ton": {
+   "gender": "",
+   "short": [
+    "tn"
+   ],
+   "forms": {
+    "one|": "къс тон",
+    "other|": "къси тона"
+   }
+  },
+  "mass-tonne": {
+   "gender": "",
+   "short": [
+    "t"
+   ],
+   "forms": {
+    "one|": "метричен тон",
+    "other|": "метрични тона"
+   }
+  },
+  "power-gigawatt": {
+   "gender": "",
+   "short": [
+    "GW"
+   ],
+   "forms": {
+    "one|": "гигават",
+    "other|": "гигавата"
+   }
+  },
+  "power-horsepower": {
+   "gender": "",
+   "short": [
+    "hp",
+    "к. с."
+   ],
+   "forms": {
+    "one|": "конска сила",
+    "other|": "конски сили"
+   }
+  },
+  "power-kilowatt": {
+   "gender": "",
+   "short": [
+    "kW"
+   ],
+   "forms": {
+    "one|": "киловат",
+    "other|": "киловата"
+   }
+  },
+  "power-megawatt": {
+   "gender": "",
+   "short": [
+    "MW"
+   ],
+   "forms": {
+    "one|": "мегават",
+    "other|": "мегавата"
+   }
+  },
+  "power-milliwatt": {
+   "gender": "",
+   "short": [
+    "mW"
+   ],
+   "forms": {
+    "one|": "миливат",
+    "other|": "миливата"
+   }
+  },
+  "power-watt": {
+   "gender": "",
+   "short": [
+    "W"
+   ],
+   "forms": {
+    "one|": "ват",
+    "other|": "вата"
+   }
+  },
+  "pressure-atmosphere": {
+   "gender": "",
+   "short": [
+    "atm"
+   ],
+   "forms": {
+    "one|": "атмосфера",
+    "other|": "атмосфери"
+   }
+  },
+  "pressure-bar": {
+   "gender": "",
+   "short": [
+    "bar"
+   ],
+   "forms": {
+    "one|": "бар",
+    "other|": "бара"
+   }
+  },
+  "pressure-hectopascal": {
+   "gender": "",
+   "short": [
+    "hPa"
+   ],
+   "forms": {
+    "one|": "хектопаскал",
+    "other|": "хектопаскала"
+   }
+  },
+  "pressure-inch-ofhg": {
+   "gender": "",
+   "short": [
+    "inHg"
+   ],
+   "forms": {
+    "one|": "инч живачен стълб",
+    "other|": "инча живачен стълб"
+   }
+  },
+  "pressure-kilopascal": {
+   "gender": "",
+   "short": [
+    "kPa"
+   ],
+   "forms": {
+    "one|": "килопаскал",
+    "other|": "килопаскала"
+   }
+  },
+  "pressure-megapascal": {
+   "gender": "",
+   "short": [
+    "MPa"
+   ],
+   "forms": {
+    "one|": "мегапаскал",
+    "other|": "мегапаскала"
+   }
+  },
+  "pressure-millibar": {
+   "gender": "",
+   "short": [
+    "mbar"
+   ],
+   "forms": {
+    "one|": "милибар",
+    "other|": "милибара"
+   }
+  },
+  "pressure-millimeter-ofhg": {
+   "gender": "",
+   "short": [
+    "mm Hg",
+    "mmHg"
+   ],
+   "forms": {
+    "one|": "милиметър живачен стълб",
+    "other|": "милиметра живачен стълб"
+   }
+  },
+  "pressure-pascal": {
+   "gender": "",
+   "short": [
+    "Pa"
+   ],
+   "forms": {
+    "one|": "паскал",
+    "other|": "паскала"
+   }
+  },
+  "pressure-pound-force-per-square-inch": {
+   "gender": "",
+   "short": [
+    "psi"
+   ],
+   "forms": {
+    "one|": "фунт на квадратен инч",
+    "other|": "фунта на квадратен инч"
+   }
+  },
+  "speed-beaufort": {
+   "gender": "",
+   "short": [
+    "B",
+    "по Bft"
+   ],
+   "forms": {
+    "one|": "по Бофорт",
+    "other|": "по Бофорт"
+   }
+  },
+  "speed-kilometer-per-hour": {
+   "gender": "",
+   "short": [
+    "km/h"
+   ],
+   "forms": {
+    "one|": "километър в час",
+    "other|": "километра в час"
+   }
+  },
+  "speed-knot": {
+   "gender": "",
+   "short": [
+    "kn"
+   ],
+   "forms": {
+    "one|": "възел",
+    "other|": "възла"
+   }
+  },
+  "speed-light-speed": {
+   "gender": "",
+   "short": [
+    "light",
+    "светлина"
+   ],
+   "forms": {
+    "other|": "светлина"
+   }
+  },
+  "speed-meter-per-second": {
+   "gender": "",
+   "short": [
+    "m/s"
+   ],
+   "forms": {
+    "one|": "метър за секунда",
+    "other|": "метра за секунда"
+   }
+  },
+  "speed-mile-per-hour": {
+   "gender": "",
+   "short": [
+    "mi/h",
+    "mph"
+   ],
+   "forms": {
+    "one|": "миля в час",
+    "other|": "мили в час"
+   }
+  },
+  "temperature-celsius": {
+   "gender": "",
+   "short": [
+    "°C"
+   ],
+   "forms": {
+    "one|": "градус Целзий",
+    "other|": "градуса Целзий"
+   }
+  },
+  "temperature-fahrenheit": {
+   "gender": "",
+   "short": [
+    "°F"
+   ],
+   "forms": {
+    "one|": "градус по Фаренхайт",
+    "other|": "градуса по Фаренхайт"
+   }
+  },
+  "temperature-kelvin": {
+   "gender": "",
+   "short": [
+    "K"
+   ],
+   "forms": {
+    "one|": "келвин",
+    "other|": "келвина"
+   }
+  },
+  "torque-newton-meter": {
+   "gender": "",
+   "short": [
+    "N⋅m"
+   ],
+   "forms": {
+    "one|": "нютон-метър",
+    "other|": "нютон-метра"
+   }
+  },
+  "torque-pound-force-foot": {
+   "gender": "",
+   "short": [
+    "lbf⋅ft"
+   ],
+   "forms": {
+    "one|": "паунд-фут сила",
+    "other|": "паунд-фута сила"
+   }
+  },
+  "volume-acre-foot": {
+   "gender": "",
+   "short": [
+    "ac ft"
+   ],
+   "forms": {
+    "one|": "акър-фут",
+    "other|": "акър-фута"
+   }
+  },
+  "volume-barrel": {
+   "gender": "",
+   "short": [
+    "bbl"
+   ],
+   "forms": {
+    "one|": "барел",
+    "other|": "барела"
+   }
+  },
+  "volume-bushel": {
+   "gender": "",
+   "short": [
+    "bu"
+   ],
+   "forms": {
+    "one|": "бушел",
+    "other|": "бушела"
+   }
+  },
+  "volume-centiliter": {
+   "gender": "",
+   "short": [
+    "cL",
+    "cl"
+   ],
+   "forms": {
+    "one|": "сентилитър",
+    "other|": "сентилитра"
+   }
+  },
+  "volume-cubic-centimeter": {
+   "gender": "",
+   "short": [
+    "cm³"
+   ],
+   "forms": {
+    "one|": "кубически сантиметър",
+    "other|": "кубически сантиметра"
+   }
+  },
+  "volume-cubic-foot": {
+   "gender": "",
+   "short": [
+    "ft³"
+   ],
+   "forms": {
+    "one|": "кубически фут",
+    "other|": "кубически фута"
+   }
+  },
+  "volume-cubic-inch": {
+   "gender": "",
+   "short": [
+    "in³"
+   ],
+   "forms": {
+    "one|": "кубически инч",
+    "other|": "кубически инча"
+   }
+  },
+  "volume-cubic-kilometer": {
+   "gender": "",
+   "short": [
+    "km³"
+   ],
+   "forms": {
+    "one|": "кубически километър",
+    "other|": "кубически километра"
+   }
+  },
+  "volume-cubic-meter": {
+   "gender": "",
+   "short": [
+    "m³"
+   ],
+   "forms": {
+    "one|": "кубически метър",
+    "other|": "кубически метра"
+   }
+  },
+  "volume-cubic-mile": {
+   "gender": "",
+   "short": [
+    "mi³"
+   ],
+   "forms": {
+    "one|": "кубическа миля",
+    "other|": "кубически мили"
+   }
+  },
+  "volume-cubic-yard": {
+   "gender": "",
+   "short": [
+    "yd³"
+   ],
+   "forms": {
+    "one|": "кубически ярд",
+    "other|": "кубически ярда"
+   }
+  },
+  "volume-cup": {
+   "gender": "",
+   "short": [
+    "c",
+    "ч."
+   ],
+   "forms": {
+    "one|": "чаша",
+    "other|": "чаши"
+   }
+  },
+  "volume-cup-metric": {
+   "gender": "",
+   "short": [
+    "mc"
+   ],
+   "forms": {
+    "one|": "метрична чаша",
+    "other|": "метрични чаши"
+   }
+  },
+  "volume-deciliter": {
+   "gender": "",
+   "short": [
+    "dL",
+    "dl"
+   ],
+   "forms": {
+    "one|": "децилитър",
+    "other|": "децилитра"
+   }
+  },
+  "volume-dessert-spoon": {
+   "gender": "",
+   "short": [
+    "дес. лъжица",
+    "дес. лъжици"
+   ],
+   "forms": {
+    "one|": "десертна лъжица",
+    "other|": "десертни лъжици"
+   }
+  },
+  "volume-dessert-spoon-imperial": {
+   "gender": "",
+   "short": [
+    "брит. дес. лъжица",
+    "брит. дес. лъжици"
+   ],
+   "forms": {
+    "one|": "брит. дес. лъжица",
+    "other|": "брит. дес. лъжици"
+   }
+  },
+  "volume-dram": {
+   "gender": "",
+   "short": [
+    "теч. драм",
+    "теч. драма"
+   ],
+   "forms": {
+    "one|": "драм",
+    "other|": "драма"
+   }
+  },
+  "volume-drop": {
+   "gender": "",
+   "short": [
+    "капка",
+    "капки"
+   ],
+   "forms": {
+    "one|": "капка",
+    "other|": "капки"
+   }
+  },
+  "volume-fluid-ounce": {
+   "gender": "",
+   "short": [
+    "fl oz US"
+   ],
+   "forms": {
+    "one|": "течна унция",
+    "other|": "течни унции"
+   }
+  },
+  "volume-fluid-ounce-imperial": {
+   "gender": "",
+   "short": [
+    "fl oz Imp."
+   ],
+   "forms": {
+    "one|": "имперска течна унция",
+    "other|": "имперски течни унции"
+   }
+  },
+  "volume-fluid-ounce-metric": {
+   "gender": "",
+   "short": [
+    "fl oz m."
+   ],
+   "forms": {
+    "one|": "метрична течна унция",
+    "other|": "метрични течни унции"
+   }
+  },
+  "volume-gallon": {
+   "gender": "",
+   "short": [
+    "gal US"
+   ],
+   "forms": {
+    "one|": "галон",
+    "other|": "галона"
+   }
+  },
+  "volume-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "имп. галон",
+    "имп. галона"
+   ],
+   "forms": {
+    "one|": "имперски галон",
+    "other|": "имперски галона"
+   }
+  },
+  "volume-hectoliter": {
+   "gender": "",
+   "short": [
+    "hL",
+    "hl"
+   ],
+   "forms": {
+    "one|": "хектолитър",
+    "other|": "хектолитра"
+   }
+  },
+  "volume-jigger": {
+   "gender": "",
+   "short": [
+    "джигър",
+    "джигъра"
+   ],
+   "forms": {
+    "one|": "джигър",
+    "other|": "джигъра"
+   }
+  },
+  "volume-liter": {
+   "gender": "",
+   "short": [
+    "l"
+   ],
+   "forms": {
+    "one|": "литър",
+    "other|": "литра"
+   }
+  },
+  "volume-megaliter": {
+   "gender": "",
+   "short": [
+    "ML",
+    "Ml"
+   ],
+   "forms": {
+    "one|": "мегалитър",
+    "other|": "мегалитра"
+   }
+  },
+  "volume-milliliter": {
+   "gender": "",
+   "short": [
+    "mL",
+    "ml"
+   ],
+   "forms": {
+    "one|": "милилитър",
+    "other|": "милилитра"
+   }
+  },
+  "volume-pinch": {
+   "gender": "",
+   "short": [
+    "щипка",
+    "щипки"
+   ],
+   "forms": {
+    "one|": "щипка",
+    "other|": "щипки"
+   }
+  },
+  "volume-pint": {
+   "gender": "",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "one|": "пинта",
+    "other|": "пинти"
+   }
+  },
+  "volume-pint-metric": {
+   "gender": "",
+   "short": [
+    "mpt"
+   ],
+   "forms": {
+    "one|": "метрична пинта",
+    "other|": "метрични пинти"
+   }
+  },
+  "volume-quart": {
+   "gender": "",
+   "short": [
+    "qt"
+   ],
+   "forms": {
+    "one|": "кварта",
+    "other|": "кварти"
+   }
+  },
+  "volume-quart-imperial": {
+   "gender": "",
+   "short": [
+    "имп. кварта",
+    "имп. кварти"
+   ],
+   "forms": {
+    "one|": "имперска кварта",
+    "other|": "имперски кварти"
+   }
+  },
+  "volume-tablespoon": {
+   "gender": "",
+   "short": [
+    "tbsp",
+    "с. л."
+   ],
+   "forms": {
+    "one|": "супена лъжица",
+    "other|": "супени лъжици"
+   }
+  },
+  "volume-teaspoon": {
+   "gender": "",
+   "short": [
+    "tsp",
+    "ч. л."
+   ],
+   "forms": {
+    "one|": "чаена лъжица",
+    "other|": "чаени лъжици"
+   }
+  }
+ },
+ "scales": {
+  "хил": 1000,
+  "млн": 1000000,
+  "млрд": 1000000000,
+  "трлн": 1000000000000
+ },
+ "decimal": ",",
+ "months": [
+  "януари",
+  "февруари",
+  "март",
+  "април",
+  "май",
+  "юни",
+  "юли",
+  "август",
+  "септември",
+  "октомври",
+  "ноември",
+  "декември"
+ ],
+ "date": "d MMMM y г."
+}

@@ -1,0 +1,1608 @@
+{
+ "numbers": {
+  "%spellout-numbering-year": {
+   "int": [
+    [0, 1, "=%spellout-cardinal="]
+   ],
+   "dec": "=0.0="
+  },
+  "%spellout-numbering": {
+   "int": [
+    [0, 1, "=%spellout-cardinal="]
+   ]
+  },
+  "%spellout-cardinal": {
+   "int": [
+    [0, 1, "သုည"],
+    [1, 1, "တစ်"],
+    [2, 1, "နှစ်"],
+    [3, 1, "သုံး"],
+    [4, 1, "လေး"],
+    [5, 1, "ငါး"],
+    [6, 1, "ခြောက်"],
+    [7, 1, "ခုနှစ်"],
+    [8, 1, "ရှစ်"],
+    [9, 1, "ကိုး"],
+    [10, 10, "ဆယ်"],
+    [11, 10, "ဆယ့်[>>]"],
+    [20, 10, "<<ဆယ်[>>]"],
+    [100, 100, "<<ရာ"],
+    [101, 100, "<<ရာ့[>>]"],
+    [1000, 1000, "<<ထောင်"],
+    [1001, 1000, "<<ထောင့်[>>]"],
+    [10000, 10000, "<<သောင်း[>>]"],
+    [100000, 100000, "<<သိန်း[>>]"],
+    [1000000, 1000000, "<<သန်း[>>]"],
+    [10000000, 10000000, "<<ကုဋေ[>>]"],
+    [100000000000000, 100000000000000, "<<ကောဋိ[>>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<<ဒသမ>>"
+  },
+  "%spellout-ordinal": {
+   "int": [
+    [0, 1, "=%spellout-cardinal="],
+    [1, 1, "ပထမ"],
+    [2, 1, "ဒုတိယ"],
+    [3, 1, "တတိယ"],
+    [4, 1, "စတုတ္ထ"],
+    [5, 1, "ပဉ္စမ"],
+    [6, 1, "ဆဋ္ဌမ"],
+    [7, 1, "သတ္တမ"],
+    [8, 1, "အဋ္ဌမ"],
+    [9, 1, "နဝမ"],
+    [10, 10, "ဒသမ"],
+    [11, 10, "=%spellout-cardinal="]
+   ],
+   "dec": "=#,##0.#="
+  }
+ },
+ "plurals": {},
+ "units": {
+  "acceleration-g-force": {
+   "gender": "",
+   "short": [
+    "G"
+   ],
+   "forms": {
+    "other|": "ဆွဲငင်အား"
+   }
+  },
+  "acceleration-meter-per-square-second": {
+   "gender": "",
+   "short": [
+    "m/s²"
+   ],
+   "forms": {
+    "other|": "မီတာ/စက္ကန့်နှစ်ထပ်ကိန်း"
+   }
+  },
+  "angle-arc-minute": {
+   "gender": "",
+   "short": [
+    "′"
+   ],
+   "forms": {
+    "other|": "မိနစ်"
+   }
+  },
+  "angle-arc-second": {
+   "gender": "",
+   "short": [
+    "″"
+   ],
+   "forms": {
+    "other|": "စက္ကန့်"
+   }
+  },
+  "angle-degree": {
+   "gender": "",
+   "short": [
+    "deg"
+   ],
+   "forms": {
+    "other|": "ဒီဂရီ"
+   }
+  },
+  "angle-radian": {
+   "gender": "",
+   "short": [
+    "rad"
+   ],
+   "forms": {
+    "other|": "ရေဒီယဲန်း"
+   }
+  },
+  "angle-revolution": {
+   "gender": "",
+   "short": [
+    "rev"
+   ],
+   "forms": {
+    "other|": "လည်ပတ်ခြင်း"
+   }
+  },
+  "angle-steradian": {
+   "gender": "",
+   "short": [
+    "sr"
+   ],
+   "forms": {
+    "other|": "စတယ်ရေဒီယန်"
+   }
+  },
+  "area-acre": {
+   "gender": "",
+   "short": [
+    "ac"
+   ],
+   "forms": {
+    "other|": "ဧက"
+   }
+  },
+  "area-hectare": {
+   "gender": "",
+   "short": [
+    "ha"
+   ],
+   "forms": {
+    "other|": "ဟက်တာ"
+   }
+  },
+  "area-square-centimeter": {
+   "gender": "",
+   "short": [
+    "cm²"
+   ],
+   "forms": {
+    "other|": "စတုရန်းစင်တီမီတာ"
+   }
+  },
+  "area-square-foot": {
+   "gender": "",
+   "short": [
+    "ft²"
+   ],
+   "forms": {
+    "other|": "စတုရန်းပေ"
+   }
+  },
+  "area-square-inch": {
+   "gender": "",
+   "short": [
+    "in²"
+   ],
+   "forms": {
+    "other|": "စတုရန်းလက်မ"
+   }
+  },
+  "area-square-kilometer": {
+   "gender": "",
+   "short": [
+    "km²"
+   ],
+   "forms": {
+    "other|": "စတုရန်းကီလိုမီတာ"
+   }
+  },
+  "area-square-meter": {
+   "gender": "",
+   "short": [
+    "m²"
+   ],
+   "forms": {
+    "other|": "စတုရန်းမီတာ"
+   }
+  },
+  "area-square-mile": {
+   "gender": "",
+   "short": [
+    "mi²"
+   ],
+   "forms": {
+    "other|": "စတုရန်းမိုင်"
+   }
+  },
+  "area-square-yard": {
+   "gender": "",
+   "short": [
+    "yd²"
+   ],
+   "forms": {
+    "other|": "စတုရန်းကိုက်"
+   }
+  },
+  "concentr-karat": {
+   "gender": "",
+   "short": [
+    "kt"
+   ],
+   "forms": {
+    "other|": "ကာရက်"
+   }
+  },
+  "concentr-katal": {
+   "gender": "",
+   "short": [
+    "kat"
+   ],
+   "forms": {
+    "other|": "ကတ်တဲလ်"
+   }
+  },
+  "concentr-ofglucose": {
+   "gender": "",
+   "short": [
+    "ဂလူးကို့စ်"
+   ],
+   "forms": {
+    "other|": "ဂလူးကို့စ်"
+   }
+  },
+  "concentr-part": {
+   "gender": "",
+   "short": [
+    "ပိုင်း"
+   ],
+   "forms": {
+    "other|": "ပိုင်း"
+   }
+  },
+  "concentr-percent": {
+   "gender": "",
+   "short": [
+    "%"
+   ],
+   "forms": {
+    "other|": "ရာခိုင်နှုန်း"
+   }
+  },
+  "concentr-permille": {
+   "gender": "",
+   "short": [
+    "‰"
+   ],
+   "forms": {
+    "other|": "ထောင်လီစိတ်"
+   }
+  },
+  "concentr-permyriad": {
+   "gender": "",
+   "short": [
+    "‱"
+   ],
+   "forms": {
+    "other|": "ပါမီရိတ်"
+   }
+  },
+  "digital-bit": {
+   "gender": "",
+   "short": [
+    "bit"
+   ],
+   "forms": {
+    "other|": "ဘစ်"
+   }
+  },
+  "digital-byte": {
+   "gender": "",
+   "short": [
+    "byte"
+   ],
+   "forms": {
+    "other|": "ဘိုက်"
+   }
+  },
+  "digital-gigabit": {
+   "gender": "",
+   "short": [
+    "Gb"
+   ],
+   "forms": {
+    "other|": "ဂစ်ဂါဘစ်"
+   }
+  },
+  "digital-gigabyte": {
+   "gender": "",
+   "short": [
+    "GB"
+   ],
+   "forms": {
+    "other|": "ဂစ်ဂါဘိုက်"
+   }
+  },
+  "digital-kilobit": {
+   "gender": "",
+   "short": [
+    "kb"
+   ],
+   "forms": {
+    "other|": "ကီလိုဘစ်"
+   }
+  },
+  "digital-kilobyte": {
+   "gender": "",
+   "short": [
+    "kB"
+   ],
+   "forms": {
+    "other|": "ကီလိုဘိုက်"
+   }
+  },
+  "digital-megabit": {
+   "gender": "",
+   "short": [
+    "Mb"
+   ],
+   "forms": {
+    "other|": "မီဂါဘစ်"
+   }
+  },
+  "digital-megabyte": {
+   "gender": "",
+   "short": [
+    "MB"
+   ],
+   "forms": {
+    "other|": "မီဂါဘိုက်"
+   }
+  },
+  "digital-petabyte": {
+   "gender": "",
+   "short": [
+    "PB"
+   ],
+   "forms": {
+    "other|": "ပက်တာဘိုက်"
+   }
+  },
+  "digital-terabit": {
+   "gender": "",
+   "short": [
+    "Tb"
+   ],
+   "forms": {
+    "other|": "တယ်ရာဘစ်"
+   }
+  },
+  "digital-terabyte": {
+   "gender": "",
+   "short": [
+    "TB"
+   ],
+   "forms": {
+    "other|": "တယ်ရာဘိုက်"
+   }
+  },
+  "duration-century": {
+   "gender": "",
+   "short": [
+    "ရာစု"
+   ],
+   "forms": {
+    "other|": "ရာစုနှစ်"
+   }
+  },
+  "duration-day": {
+   "gender": "",
+   "short": [
+    "ရက်"
+   ],
+   "forms": {
+    "other|": "ရက်"
+   }
+  },
+  "duration-decade": {
+   "gender": "",
+   "short": [
+    "ဆယ်စု"
+   ],
+   "forms": {
+    "other|": "ဆယ်စုနှစ်"
+   }
+  },
+  "duration-hour": {
+   "gender": "",
+   "short": [
+    "နာရီ"
+   ],
+   "forms": {
+    "other|": "နာရီ"
+   }
+  },
+  "duration-microsecond": {
+   "gender": "",
+   "short": [
+    "μs"
+   ],
+   "forms": {
+    "other|": "မိုက်ခရိုစက္ကန့်"
+   }
+  },
+  "duration-millisecond": {
+   "gender": "",
+   "short": [
+    "မီလီစက္ကန့်"
+   ],
+   "forms": {
+    "other|": "မီလီစက္ကန့်"
+   }
+  },
+  "duration-minute": {
+   "gender": "",
+   "short": [
+    "မိနစ်"
+   ],
+   "forms": {
+    "other|": "မိနစ်"
+   }
+  },
+  "duration-month": {
+   "gender": "",
+   "short": [
+    "လ"
+   ],
+   "forms": {
+    "other|": "လ"
+   }
+  },
+  "duration-nanosecond": {
+   "gender": "",
+   "short": [
+    "ns"
+   ],
+   "forms": {
+    "other|": "နာနိုစက္ကန့်"
+   }
+  },
+  "duration-night": {
+   "gender": "",
+   "short": [
+    "ည"
+   ],
+   "forms": {
+    "other|": "ည"
+   }
+  },
+  "duration-quarter": {
+   "gender": "",
+   "short": [
+    "q"
+   ],
+   "forms": {
+    "other|": "ကွာတား"
+   }
+  },
+  "duration-second": {
+   "gender": "",
+   "short": [
+    "sec"
+   ],
+   "forms": {
+    "other|": "စက္ကန့်"
+   }
+  },
+  "duration-week": {
+   "gender": "",
+   "short": [
+    "ပတ်"
+   ],
+   "forms": {
+    "other|": "ပတ်"
+   }
+  },
+  "duration-year": {
+   "gender": "",
+   "short": [
+    "နှစ်"
+   ],
+   "forms": {
+    "other|": "နှစ်"
+   }
+  },
+  "electric-ampere": {
+   "gender": "",
+   "short": [
+    "A"
+   ],
+   "forms": {
+    "other|": "အမ်ပီယာ"
+   }
+  },
+  "electric-farad": {
+   "gender": "",
+   "short": [
+    "F"
+   ],
+   "forms": {
+    "other|": "ဖာရက်ဒ်"
+   }
+  },
+  "electric-henry": {
+   "gender": "",
+   "short": [
+    "H"
+   ],
+   "forms": {
+    "other|": "ဟင်နရီ"
+   }
+  },
+  "electric-milliampere": {
+   "gender": "",
+   "short": [
+    "mA"
+   ],
+   "forms": {
+    "other|": "မီလီအမ်ပီယာ"
+   }
+  },
+  "electric-ohm": {
+   "gender": "",
+   "short": [
+    "Ω"
+   ],
+   "forms": {
+    "other|": "အုမ်း"
+   }
+  },
+  "electric-siemens": {
+   "gender": "",
+   "short": [
+    "S"
+   ],
+   "forms": {
+    "other|": "စီးမန်"
+   }
+  },
+  "electric-volt": {
+   "gender": "",
+   "short": [
+    "V"
+   ],
+   "forms": {
+    "other|": "ဗို့"
+   }
+  },
+  "energy-british-thermal-unit": {
+   "gender": "",
+   "short": [
+    "Btu"
+   ],
+   "forms": {
+    "other|": "ဗြိတိသျှ သာမယ်လ်ယူနစ်"
+   }
+  },
+  "energy-calorie": {
+   "gender": "",
+   "short": [
+    "cal"
+   ],
+   "forms": {
+    "other|": "ကယ်လိုရီ"
+   }
+  },
+  "energy-calorie-it": {
+   "gender": "",
+   "short": [
+    "ကယ်လိုရီ-IT"
+   ],
+   "forms": {
+    "other|": "ကယ်လိုရီ [IT]"
+   }
+  },
+  "energy-electronvolt": {
+   "gender": "",
+   "short": [
+    "eV"
+   ],
+   "forms": {
+    "other|": "အီလက်ထရွန်ဗို့"
+   }
+  },
+  "energy-foodcalorie": {
+   "gender": "",
+   "short": [
+    "Cal"
+   ],
+   "forms": {
+    "other|": "ကယ်လိုရီ"
+   }
+  },
+  "energy-gray": {
+   "gender": "",
+   "short": [
+    "Gy"
+   ],
+   "forms": {
+    "other|": "ဂရေးစ်"
+   }
+  },
+  "energy-joule": {
+   "gender": "",
+   "short": [
+    "J"
+   ],
+   "forms": {
+    "other|": "ဂျူးလ်"
+   }
+  },
+  "energy-kilocalorie": {
+   "gender": "",
+   "short": [
+    "kcal"
+   ],
+   "forms": {
+    "other|": "ကီလိုကယ်လိုရီ"
+   }
+  },
+  "energy-kilojoule": {
+   "gender": "",
+   "short": [
+    "kJ"
+   ],
+   "forms": {
+    "other|": "ကီလိုဂျူးလ်"
+   }
+  },
+  "energy-kilowatt-hour": {
+   "gender": "",
+   "short": [
+    "kWh"
+   ],
+   "forms": {
+    "other|": "ကီလိုဝပ်-နာရီ"
+   }
+  },
+  "energy-therm-us": {
+   "gender": "",
+   "short": [
+    "ယူအက်စ်သာမယ်လ်"
+   ],
+   "forms": {
+    "other|": "ယူအက်စ် သာမယ်လ်"
+   }
+  },
+  "force-kilogram-force": {
+   "gender": "",
+   "short": [
+    "kgf"
+   ],
+   "forms": {
+    "other|": "ကီလိုဂရမ်စွမ်းအင်"
+   }
+  },
+  "force-newton": {
+   "gender": "",
+   "short": [
+    "N"
+   ],
+   "forms": {
+    "other|": "နယူတန်"
+   }
+  },
+  "frequency-gigahertz": {
+   "gender": "",
+   "short": [
+    "GHz"
+   ],
+   "forms": {
+    "other|": "ဂီဂါဟတ်ဇ်"
+   }
+  },
+  "frequency-hertz": {
+   "gender": "",
+   "short": [
+    "Hz"
+   ],
+   "forms": {
+    "other|": "ဟတ်ဇ်"
+   }
+  },
+  "frequency-kilohertz": {
+   "gender": "",
+   "short": [
+    "kHz"
+   ],
+   "forms": {
+    "other|": "ကီလိုဟတ်ဇ်"
+   }
+  },
+  "frequency-megahertz": {
+   "gender": "",
+   "short": [
+    "MHz"
+   ],
+   "forms": {
+    "other|": "မီဂါဟတ်ဇ်"
+   }
+  },
+  "graphics-em": {
+   "gender": "",
+   "short": [
+    "em"
+   ],
+   "forms": {
+    "other|": "ems"
+   }
+  },
+  "graphics-megapixel": {
+   "gender": "",
+   "short": [
+    "MP"
+   ],
+   "forms": {
+    "other|": "မီဂါပစ်ဆယ်"
+   }
+  },
+  "graphics-pixel": {
+   "gender": "",
+   "short": [
+    "px"
+   ],
+   "forms": {
+    "other|": "ပစ်ဆယ်"
+   }
+  },
+  "length-astronomical-unit": {
+   "gender": "",
+   "short": [
+    "au"
+   ],
+   "forms": {
+    "other|": "နက္ခတဗေဒ ယူနစ်"
+   }
+  },
+  "length-centimeter": {
+   "gender": "",
+   "short": [
+    "cm"
+   ],
+   "forms": {
+    "other|": "စင်တီမီတာ"
+   }
+  },
+  "length-decimeter": {
+   "gender": "",
+   "short": [
+    "dm"
+   ],
+   "forms": {
+    "other|": "ဒက်စီမီတာ"
+   }
+  },
+  "length-earth-radius": {
+   "gender": "",
+   "short": [
+    "ကမ္ဘာ့အချင်းဝက်"
+   ],
+   "forms": {
+    "other|": "ကမ္ဘာ့အချင်းဝက်"
+   }
+  },
+  "length-fathom": {
+   "gender": "",
+   "short": [
+    "fth"
+   ],
+   "forms": {
+    "other|": "ဖန်တမ်"
+   }
+  },
+  "length-foot": {
+   "gender": "",
+   "short": [
+    "ft"
+   ],
+   "forms": {
+    "other|": "ပေ"
+   }
+  },
+  "length-furlong": {
+   "gender": "",
+   "short": [
+    "fur"
+   ],
+   "forms": {
+    "other|": "ဖာလုံ"
+   }
+  },
+  "length-inch": {
+   "gender": "",
+   "short": [
+    "လက်မ"
+   ],
+   "forms": {
+    "other|": "လက်မ"
+   }
+  },
+  "length-kilometer": {
+   "gender": "",
+   "short": [
+    "km"
+   ],
+   "forms": {
+    "other|": "ကီလိုမီတာ"
+   }
+  },
+  "length-light-year": {
+   "gender": "",
+   "short": [
+    "အလင်းနှစ်"
+   ],
+   "forms": {
+    "other|": "အလင်းနှစ်"
+   }
+  },
+  "length-meter": {
+   "gender": "",
+   "short": [
+    "m"
+   ],
+   "forms": {
+    "other|": "မီတာ"
+   }
+  },
+  "length-micrometer": {
+   "gender": "",
+   "short": [
+    "μm"
+   ],
+   "forms": {
+    "other|": "မိုက်ခရိုမီတာ"
+   }
+  },
+  "length-mile": {
+   "gender": "",
+   "short": [
+    "mi"
+   ],
+   "forms": {
+    "other|": "မိုင်"
+   }
+  },
+  "length-mile-scandinavian": {
+   "gender": "",
+   "short": [
+    "smi"
+   ],
+   "forms": {
+    "other|": "စကင်ဒီနေဗီးယန်း မိုင်"
+   }
+  },
+  "length-millimeter": {
+   "gender": "",
+   "short": [
+    "mm"
+   ],
+   "forms": {
+    "other|": "မီလီမီတာ"
+   }
+  },
+  "length-nanometer": {
+   "gender": "",
+   "short": [
+    "nm"
+   ],
+   "forms": {
+    "other|": "နာနိုမီတာ"
+   }
+  },
+  "length-nautical-mile": {
+   "gender": "",
+   "short": [
+    "nmi"
+   ],
+   "forms": {
+    "other|": "ရေမိုင်"
+   }
+  },
+  "length-parsec": {
+   "gender": "",
+   "short": [
+    "pc"
+   ],
+   "forms": {
+    "other|": "ပါစက်ခ်"
+   }
+  },
+  "length-picometer": {
+   "gender": "",
+   "short": [
+    "pm"
+   ],
+   "forms": {
+    "other|": "ပီကိုမီတာ"
+   }
+  },
+  "length-point": {
+   "gender": "",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "other|": "ပွိုင့်"
+   }
+  },
+  "length-solar-radius": {
+   "gender": "",
+   "short": [
+    "R☉"
+   ],
+   "forms": {
+    "other|": "ဆိုလာ ရာဒီ"
+   }
+  },
+  "length-yard": {
+   "gender": "",
+   "short": [
+    "ကိုက်"
+   ],
+   "forms": {
+    "other|": "ကိုက်"
+   }
+  },
+  "light-candela": {
+   "gender": "",
+   "short": [
+    "cd"
+   ],
+   "forms": {
+    "other|": "ကန်ဒဲလာ"
+   }
+  },
+  "light-lumen": {
+   "gender": "",
+   "short": [
+    "လူမန်"
+   ],
+   "forms": {
+    "other|": "လူမန်"
+   }
+  },
+  "light-lux": {
+   "gender": "",
+   "short": [
+    "lx"
+   ],
+   "forms": {
+    "other|": "လတ်ခ်"
+   }
+  },
+  "light-solar-luminosity": {
+   "gender": "",
+   "short": [
+    "L☉"
+   ],
+   "forms": {
+    "other|": "ဆိုလာ လူမီနိုစီးတီးစ်"
+   }
+  },
+  "magnetic-tesla": {
+   "gender": "",
+   "short": [
+    "T"
+   ],
+   "forms": {
+    "other|": "တက်စလာ"
+   }
+  },
+  "mass-carat": {
+   "gender": "",
+   "short": [
+    "CD"
+   ],
+   "forms": {
+    "other|": "ကာရက်"
+   }
+  },
+  "mass-dalton": {
+   "gender": "",
+   "short": [
+    "Da"
+   ],
+   "forms": {
+    "other|": "ဒဲလ်တန်စ်"
+   }
+  },
+  "mass-earth-mass": {
+   "gender": "",
+   "short": [
+    "M⊕"
+   ],
+   "forms": {
+    "other|": "ကမ္ဘာ့ဒြပ်ထု"
+   }
+  },
+  "mass-grain": {
+   "gender": "",
+   "short": [
+    "ဂရိန်"
+   ],
+   "forms": {
+    "other|": "ဂရိန်"
+   }
+  },
+  "mass-gram": {
+   "gender": "",
+   "short": [
+    "g"
+   ],
+   "forms": {
+    "other|": "ဂရမ်"
+   }
+  },
+  "mass-kilogram": {
+   "gender": "",
+   "short": [
+    "kg"
+   ],
+   "forms": {
+    "other|": "ကီလိုဂရမ်"
+   }
+  },
+  "mass-microgram": {
+   "gender": "",
+   "short": [
+    "μg"
+   ],
+   "forms": {
+    "other|": "မိုက်ခရို ဂရမ်"
+   }
+  },
+  "mass-milligram": {
+   "gender": "",
+   "short": [
+    "mg"
+   ],
+   "forms": {
+    "other|": "မီလီဂရမ်"
+   }
+  },
+  "mass-ounce": {
+   "gender": "",
+   "short": [
+    "oz"
+   ],
+   "forms": {
+    "other|": "အောင်စ"
+   }
+  },
+  "mass-ounce-troy": {
+   "gender": "",
+   "short": [
+    "oz t"
+   ],
+   "forms": {
+    "other|": "ထရိုအောင်စ"
+   }
+  },
+  "mass-pound": {
+   "gender": "",
+   "short": [
+    "lb"
+   ],
+   "forms": {
+    "other|": "ပေါင်"
+   }
+  },
+  "mass-solar-mass": {
+   "gender": "",
+   "short": [
+    "M☉"
+   ],
+   "forms": {
+    "other|": "နေရောင်ခြည် ဒြပ်ထု"
+   }
+  },
+  "mass-stone": {
+   "gender": "",
+   "short": [
+    "စတုန်"
+   ],
+   "forms": {
+    "other|": "စတုန်"
+   }
+  },
+  "mass-ton": {
+   "gender": "",
+   "short": [
+    "tn"
+   ],
+   "forms": {
+    "other|": "တန်"
+   }
+  },
+  "mass-tonne": {
+   "gender": "",
+   "short": [
+    "t"
+   ],
+   "forms": {
+    "other|": "မက်ထရစ်တန်"
+   }
+  },
+  "power-gigawatt": {
+   "gender": "",
+   "short": [
+    "GW"
+   ],
+   "forms": {
+    "other|": "ဂစ်ဂါဝပ်"
+   }
+  },
+  "power-horsepower": {
+   "gender": "",
+   "short": [
+    "hp"
+   ],
+   "forms": {
+    "other|": "မြင်းကောင်ရေအား"
+   }
+  },
+  "power-kilowatt": {
+   "gender": "",
+   "short": [
+    "kW"
+   ],
+   "forms": {
+    "other|": "ကီလိုဝပ်"
+   }
+  },
+  "power-megawatt": {
+   "gender": "",
+   "short": [
+    "MW"
+   ],
+   "forms": {
+    "other|": "မီဂါဝပ်"
+   }
+  },
+  "power-milliwatt": {
+   "gender": "",
+   "short": [
+    "mW"
+   ],
+   "forms": {
+    "other|": "မီလီဝပ်"
+   }
+  },
+  "power-watt": {
+   "gender": "",
+   "short": [
+    "W"
+   ],
+   "forms": {
+    "other|": "ဝပ်"
+   }
+  },
+  "pressure-atmosphere": {
+   "gender": "",
+   "short": [
+    "atm"
+   ],
+   "forms": {
+    "other|": "ကမ္ဘာ့လေထု"
+   }
+  },
+  "pressure-bar": {
+   "gender": "",
+   "short": [
+    "ဘား"
+   ],
+   "forms": {
+    "other|": "ဘား"
+   }
+  },
+  "pressure-hectopascal": {
+   "gender": "",
+   "short": [
+    "hPa"
+   ],
+   "forms": {
+    "other|": "ဟက်တိုပါစကယ်"
+   }
+  },
+  "pressure-inch-ofhg": {
+   "gender": "",
+   "short": [
+    "inHg"
+   ],
+   "forms": {
+    "other|": "ပြဒါးလက်မ"
+   }
+  },
+  "pressure-kilopascal": {
+   "gender": "",
+   "short": [
+    "kPa"
+   ],
+   "forms": {
+    "other|": "ကီလိုပါစကယ်"
+   }
+  },
+  "pressure-megapascal": {
+   "gender": "",
+   "short": [
+    "MPa"
+   ],
+   "forms": {
+    "other|": "မီဂါပါစကယ်"
+   }
+  },
+  "pressure-millibar": {
+   "gender": "",
+   "short": [
+    "mbar"
+   ],
+   "forms": {
+    "other|": "မီလီဘား"
+   }
+  },
+  "pressure-millimeter-ofhg": {
+   "gender": "",
+   "short": [
+    "mm Hg"
+   ],
+   "forms": {
+    "other|": "ပြဒါးမီလီမီတာ"
+   }
+  },
+  "pressure-ofhg": {
+   "gender": "",
+   "short": [
+    "Hg"
+   ],
+   "forms": {
+    "other|": "ပြဒါး"
+   }
+  },
+  "speed-knot": {
+   "gender": "",
+   "short": [
+    "kn"
+   ],
+   "forms": {
+    "other|": "နော့တီကယ်မိုင်"
+   }
+  },
+  "speed-light-speed": {
+   "gender": "",
+   "short": [
+    "အလင်း"
+   ],
+   "forms": {
+    "other|": "အလင်း"
+   }
+  },
+  "temperature-celsius": {
+   "gender": "",
+   "short": [
+    "°C"
+   ],
+   "forms": {
+    "other|": "ဒီဂရီ စင်တီဂရိတ်"
+   }
+  },
+  "temperature-fahrenheit": {
+   "gender": "",
+   "short": [
+    "°F"
+   ],
+   "forms": {
+    "other|": "ဒီဂရီ ဖာရင်ဟိုက်"
+   }
+  },
+  "temperature-kelvin": {
+   "gender": "",
+   "short": [
+    "K"
+   ],
+   "forms": {
+    "other|": "ကယ်လ်ဗင်"
+   }
+  },
+  "torque-newton-meter": {
+   "gender": "",
+   "short": [
+    "N.m"
+   ],
+   "forms": {
+    "other|": "နယူတန်−မီတာ"
+   }
+  },
+  "torque-pound-force-foot": {
+   "gender": "",
+   "short": [
+    "lbf.ft"
+   ],
+   "forms": {
+    "other|": "lbf.ft"
+   }
+  },
+  "volume-acre-foot": {
+   "gender": "",
+   "short": [
+    "ac ft"
+   ],
+   "forms": {
+    "other|": "ဧက-ပေ"
+   }
+  },
+  "volume-barrel": {
+   "gender": "",
+   "short": [
+    "bbl"
+   ],
+   "forms": {
+    "other|": "ဘယ်ရလ်စ်"
+   }
+  },
+  "volume-centiliter": {
+   "gender": "",
+   "short": [
+    "cL"
+   ],
+   "forms": {
+    "other|": "စင်တီလီတာ"
+   }
+  },
+  "volume-cubic-centimeter": {
+   "gender": "",
+   "short": [
+    "cm³"
+   ],
+   "forms": {
+    "other|": "ကုဗစင်တီမီတာ"
+   }
+  },
+  "volume-cubic-foot": {
+   "gender": "",
+   "short": [
+    "ft³"
+   ],
+   "forms": {
+    "other|": "ကုဗပေ"
+   }
+  },
+  "volume-cubic-inch": {
+   "gender": "",
+   "short": [
+    "in³"
+   ],
+   "forms": {
+    "other|": "ကုဗလက်မ"
+   }
+  },
+  "volume-cubic-kilometer": {
+   "gender": "",
+   "short": [
+    "km³"
+   ],
+   "forms": {
+    "other|": "ကုဗကီလိုမီတာ"
+   }
+  },
+  "volume-cubic-meter": {
+   "gender": "",
+   "short": [
+    "m³"
+   ],
+   "forms": {
+    "other|": "ကုဗမီတာ"
+   }
+  },
+  "volume-cubic-mile": {
+   "gender": "",
+   "short": [
+    "mi³"
+   ],
+   "forms": {
+    "other|": "ကုဗမိုင်"
+   }
+  },
+  "volume-cubic-yard": {
+   "gender": "",
+   "short": [
+    "yd³"
+   ],
+   "forms": {
+    "other|": "ကုဗကိုက်"
+   }
+  },
+  "volume-cup": {
+   "gender": "",
+   "short": [
+    "c"
+   ],
+   "forms": {
+    "other|": "ခွက်"
+   }
+  },
+  "volume-cup-metric": {
+   "gender": "",
+   "short": [
+    "mc"
+   ],
+   "forms": {
+    "other|": "မထ္ထရစ် ခွက်"
+   }
+  },
+  "volume-deciliter": {
+   "gender": "",
+   "short": [
+    "dL"
+   ],
+   "forms": {
+    "other|": "ဒက်စီလီတာ"
+   }
+  },
+  "volume-dram": {
+   "gender": "",
+   "short": [
+    "ဒရမ်"
+   ],
+   "forms": {
+    "other|": "ဒရမ်"
+   }
+  },
+  "volume-drop": {
+   "gender": "",
+   "short": [
+    "စက်"
+   ],
+   "forms": {
+    "other|": "စက်"
+   }
+  },
+  "volume-fluid-ounce": {
+   "gender": "",
+   "short": [
+    "fl oz"
+   ],
+   "forms": {
+    "other|": "အရည်အောင်စ"
+   }
+  },
+  "volume-fluid-ounce-imperial": {
+   "gender": "",
+   "short": [
+    "fl oz Imp."
+   ],
+   "forms": {
+    "other|": "Imp. fl oz"
+   }
+  },
+  "volume-fluid-ounce-metric": {
+   "gender": "",
+   "short": [
+    "fl oz m."
+   ],
+   "forms": {
+    "other|": "မက်ထရစ် အရည် အောင်စ"
+   }
+  },
+  "volume-gallon": {
+   "gender": "",
+   "short": [
+    "ဂါလံ"
+   ],
+   "forms": {
+    "other|": "ဂါလံ"
+   }
+  },
+  "volume-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "ယူကေ ဂါလံ"
+   ],
+   "forms": {
+    "other|": "ယူကေ ဂါလံ"
+   }
+  },
+  "volume-hectoliter": {
+   "gender": "",
+   "short": [
+    "hL"
+   ],
+   "forms": {
+    "other|": "ဟက်တိုမီတာ"
+   }
+  },
+  "volume-jigger": {
+   "gender": "",
+   "short": [
+    "ပက်"
+   ],
+   "forms": {
+    "other|": "ပက်"
+   }
+  },
+  "volume-liter": {
+   "gender": "",
+   "short": [
+    "လီတာ"
+   ],
+   "forms": {
+    "other|": "လီတာ"
+   }
+  },
+  "volume-megaliter": {
+   "gender": "",
+   "short": [
+    "ML"
+   ],
+   "forms": {
+    "other|": "မီဂါလီတာ"
+   }
+  },
+  "volume-milliliter": {
+   "gender": "",
+   "short": [
+    "mL"
+   ],
+   "forms": {
+    "other|": "မီလီလီတာ"
+   }
+  },
+  "volume-pinch": {
+   "gender": "",
+   "short": [
+    "ဆိတ်"
+   ],
+   "forms": {
+    "other|": "ဆိတ်"
+   }
+  },
+  "volume-pint": {
+   "gender": "",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "other|": "ပိုင့်"
+   }
+  },
+  "volume-pint-metric": {
+   "gender": "",
+   "short": [
+    "mpt"
+   ],
+   "forms": {
+    "other|": "မထ္ထရစ် ပိုင့်"
+   }
+  },
+  "volume-quart": {
+   "gender": "",
+   "short": [
+    "qt"
+   ],
+   "forms": {
+    "other|": "ကွတ်"
+   }
+  }
+ },
+ "scales": {
+  "ထောင်": 1000,
+  "သောင်း": 10000,
+  "သိန်း": 100000,
+  "သန်း": 1000000,
+  "ကုဋေ": 10000000,
+  "ကောဋိ": 100000000000000
+ },
+ "decimal": ".",
+ "months": [
+  "ဇန်နဝါရီ",
+  "ဖေဖော်ဝါရီ",
+  "မတ်",
+  "ဧပြီ",
+  "မေ",
+  "ဇွန်",
+  "ဇူလိုင်",
+  "ဩဂုတ်",
+  "စက်တင်ဘာ",
+  "အောက်တိုဘာ",
+  "နိုဝင်ဘာ",
+  "ဒီဇင်ဘာ"
+ ],
+ "date": "y MMMM d"
+}

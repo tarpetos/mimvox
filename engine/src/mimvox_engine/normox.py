@@ -1,5 +1,5 @@
 """Normox, our own small model that writes numbers, dates, units and abbreviations as words (``engine/vendor/normox``).
-The first use downloads its models into ``<runtime>/models/normox``; five languages need none."""
+The first use downloads its models into ``<runtime>/models/normox``; most languages need none."""
 
 from __future__ import annotations
 
@@ -32,10 +32,10 @@ log = logging.getLogger(__name__)
 
 VENDOR = Path(__file__).resolve().parents[2] / "vendor" / "normox"
 LANGUAGES = VENDOR / "languages"
-WITHOUT_MODEL = frozenset({"hi", "id", "ja", "ko", "zh"})
+_LANGUAGES = sorted(folder.name for folder in LANGUAGES.iterdir()) if LANGUAGES.is_dir() else []
 # The release of the code in VENDOR and of the models, each with its size and SHA-256.
-VERSION = "0.5.7"
-URL = "https://huggingface.co/tarpetos/normox/resolve/526a00cb95ee04b403c55d849fa5189d8a2b2be5/{}/normox.safetensors"
+VERSION = "1.0.0"
+URL = "https://huggingface.co/tarpetos/normox/resolve/71578e5ace82f503f4289b07abfdfdd9897cc860/{}/normox.safetensors"
 MODELS = {
     "cs": (2_489_896, "5f0da0ff122b8335d8f7e8c723cbc8e9c38b61937af587e8567adab822468a4b"),
     "de": (2_481_580, "9e2a7924a0cde418eed30981d2b9f36083020647f6b6b986bdeb26ef55236191"),
@@ -62,6 +62,9 @@ _PROTECTED = r"(?<!\d)\[(?:[A-Za-z]+|[A-Z]{1,2}[0-2]?(?: [A-Z]{1,2}[0-2]?)*)\]"
 _SIGNS = "\u0300-\u036f\u0591-\u05c7\u064b-\u065f\u0900-\u0963\u0966-\u109f\u1780-\u17d3"
 _TOKEN = re.compile(rf"{_PROTECTED}|[{_CJK}]|(?:[^\W{_CJK}]|[{_SIGNS}])+|[^\w\s]")
 _KEPT = re.compile(_PROTECTED)
+# Thai, Lao, Burmese and Khmer put no space between words: a number is one token with the whole clause.
+_UNSPACED = "\u0e00-\u0e4f\u0e80-\u0ecf\u1000-\u103f\u1780-\u17d3"
+_CLAUSE = re.compile(rf"([{_UNSPACED}]*)(.*?)([{_UNSPACED}]*)", re.DOTALL)
 # Normox writes these as a plain apostrophe; that alone is no change, and the text keeps its own sign.
 _APOSTROPHES = str.maketrans(dict.fromkeys("’ʼ‘`´", "'"))
 
@@ -120,7 +123,12 @@ def _there(lang: str) -> bool:
 
 
 def languages() -> list[str]:
-    return sorted(WITHOUT_MODEL | MODELS.keys()) if LANGUAGES.is_dir() else []
+    return list(_LANGUAGES)
+
+
+def with_doubts() -> list[str]:
+    """The languages where a model can be unsure; the rules of the others never are."""
+    return [lang for lang in _LANGUAGES if lang in MODELS]
 
 
 def _outdated() -> list[str]:
@@ -321,6 +329,26 @@ def _glued(tokens: list[re.Match[str]], i: int) -> bool:
     return tokens[i - 1].end() == tokens[i].start()
 
 
+def _span(spans: list[list[int]], line: str, old: list[re.Match[str]], new: list[int]) -> None:
+    """Adds ``new``, or joins it to the last one when no word stands between them."""
+    if spans and (
+        new[0] <= spans[-1][1] or not re.search(r"[\w\s]", line[old[spans[-1][1] - 1].end() : old[new[0]].start()])
+    ):
+        spans[-1][1], spans[-1][3] = new[1], new[3]
+    else:
+        spans.append(new)
+
+
+def _bare(line: str, start: int, end: int, said: str, at: int) -> _Change:
+    """The change without the words of its clause that stay, when a digit stands next to them."""
+    before, was, after = _CLAUSE.fullmatch(line, start, end).groups()  # type: ignore[union-attr]
+    if before and was[:1].isdigit() and said.startswith(before):
+        start, said, at = start + len(before), said[len(before) :], at + len(before)
+    if after and was[-1:].isdigit() and said.endswith(after) and len(said) > len(after):
+        end, said = end - len(after), said[: -len(after)]
+    return _Change(start, end, said, at)
+
+
 def _changes(line: str, said: str) -> Iterator[_Change]:
     """What to replace in ``line`` to get ``said``, as whole words."""
     old, new = (list(_TOKEN.finditer(text.translate(_APOSTROPHES))) for text in (line, said))
@@ -330,8 +358,14 @@ def _changes(line: str, said: str) -> Iterator[_Change]:
     texts = [[m[0] for m in tokens[: len(tokens) - end]] for tokens in (old, new)]
     matcher = SequenceMatcher(None, *texts, autojunk=False)
     spans: list[list[int]] = []
-    for tag, *span in matcher.get_opcodes():
-        if tag == "equal":
+    opcodes = [*matcher.get_opcodes(), ("equal", len(old) - end, len(old), len(new) - end, len(new))]
+    for tag, *span in opcodes:
+        if tag == "equal":  # "t'April" -> "ta' April": only the space inside is new
+            a, b, c, _ = span
+            for i in range(a + 1, b):
+                j = c + i - a
+                if _glued(old, i) != _glued(new, j) and not (spans and spans[-1][1] > i):
+                    _span(spans, line, old, [i - 1, i + 1, j - 1, j + 1])
             continue
         a, b, c, d = span
         if a == b or c == d:  # nothing to show on one side: a neighbour comes along
@@ -344,15 +378,10 @@ def _changes(line: str, said: str) -> Iterator[_Change]:
             a, c = a - 1, c - 1
         while b < len(old) and d < len(new) and _glued(old, b) != _glued(new, d):
             b, d = b + 1, d + 1
-        if spans and (
-            a <= spans[-1][1] or not re.search(r"[\w\s]", line[old[spans[-1][1] - 1].end() : old[a].start()])
-        ):
-            spans[-1][1], spans[-1][3] = b, d
-        else:
-            spans.append([a, b, c, d])
+        _span(spans, line, old, [a, b, c, d])
     for a, b, c, d in spans:
         if not any(_KEPT.fullmatch(m[0]) for m in old[a:b]):
-            yield _Change(old[a].start(), old[b - 1].end(), said[new[c].start() : new[d - 1].end()], new[c].start())
+            yield _bare(line, old[a].start(), old[b - 1].end(), said[new[c].start() : new[d - 1].end()], new[c].start())
 
 
 def _other(said: str, chosen: str, reading: str) -> str | None:

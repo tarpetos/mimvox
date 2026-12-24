@@ -1,0 +1,2359 @@
+{
+ "numbers": {
+  "%spellout-numbering-year": {
+   "int": [
+    [0, 1, "=%spellout-numbering="]
+   ],
+   "dec": "=0.0="
+  },
+  "%spellout-numbering": {
+   "int": [
+    [0, 1, "=%spellout-cardinal-masculine="]
+   ]
+  },
+  "%spellout-cardinal-masculine": {
+   "int": [
+    [0, 1, "nula"],
+    [1, 1, "jedan"],
+    [2, 1, "dva"],
+    [3, 1, "tri"],
+    [4, 1, "četiri"],
+    [5, 1, "pet"],
+    [6, 1, "šest"],
+    [7, 1, "sedam"],
+    [8, 1, "osam"],
+    [9, 1, "devet"],
+    [10, 10, "deset"],
+    [11, 10, "jedenaest"],
+    [12, 10, "dvanaest"],
+    [13, 10, "trinaest"],
+    [14, 10, "četrnaest"],
+    [15, 10, "petnaest"],
+    [16, 10, "šestnaest"],
+    [17, 10, "sedamnaest"],
+    [18, 10, "osamnaest"],
+    [19, 10, "devetnaest"],
+    [20, 10, "dvadeset[ >>]"],
+    [30, 10, "trideset[ >>]"],
+    [40, 10, "četrdeset[ >>]"],
+    [50, 10, "pedeset[ >>]"],
+    [60, 10, "šezdeset[ >>]"],
+    [70, 10, "sedamdeset[ >>]"],
+    [80, 10, "osamdeset[ >>]"],
+    [90, 10, "devedeset[ >>]"],
+    [100, 100, "sto[ >>]"],
+    [200, 100, "dvesta[ >>]"],
+    [300, 100, "trista[ >>]"],
+    [400, 100, "četristo[ >>]"],
+    [500, 100, "petsto[ >>]"],
+    [600, 100, "šesto[ >>]"],
+    [700, 100, "sedamsto[ >>]"],
+    [800, 100, "osamsto[ >>]"],
+    [900, 100, "devetsto[ >>]"],
+    [1000, 1000, "<%spellout-cardinal-feminine< hiljada[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< milion[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine< miliard[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< bilion[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< biliard[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< zarez >>"
+  },
+  "%spellout-cardinal-neuter": {
+   "int": [
+    [0, 1, "nula"],
+    [1, 1, "jedno"],
+    [2, 1, "dva"],
+    [3, 1, "=%spellout-cardinal-masculine="],
+    [20, 10, "dvadeset[ >>]"],
+    [30, 10, "trideset[ >>]"],
+    [40, 10, "četrdeset[ >>]"],
+    [50, 10, "pedeset[ >>]"],
+    [60, 10, "šezdeset[ >>]"],
+    [70, 10, "sedamdeset[ >>]"],
+    [80, 10, "osamdeset[ >>]"],
+    [90, 10, "devedeset[ >>]"],
+    [100, 100, "sto[ >>]"],
+    [200, 100, "dvesta[ >>]"],
+    [300, 100, "trista[ >>]"],
+    [400, 100, "četristo[ >>]"],
+    [500, 100, "petsto[ >>]"],
+    [600, 100, "šesto[ >>]"],
+    [700, 100, "sedamsto[ >>]"],
+    [800, 100, "osamsto[ >>]"],
+    [900, 100, "devetsto[ >>]"],
+    [1000, 1000, "<%spellout-cardinal-feminine< hiljada[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< milion[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine< miliard[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< bilion[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< biliard[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< zarez >>"
+  },
+  "%spellout-cardinal-feminine": {
+   "int": [
+    [0, 1, "nula"],
+    [1, 1, "jedinica"],
+    [2, 1, "dve"],
+    [3, 1, "=%spellout-cardinal-masculine="],
+    [20, 10, "dvadeset[ >>]"],
+    [30, 10, "trideset[ >>]"],
+    [40, 10, "četrdeset[ >>]"],
+    [50, 10, "pedeset[ >>]"],
+    [60, 10, "šezdeset[ >>]"],
+    [70, 10, "sedamdeset[ >>]"],
+    [80, 10, "osamdeset[ >>]"],
+    [90, 10, "devedeset[ >>]"],
+    [100, 100, "sto[ >>]"],
+    [200, 100, "dvesta[ >>]"],
+    [300, 100, "trista[ >>]"],
+    [400, 100, "četristo[ >>]"],
+    [500, 100, "petsto[ >>]"],
+    [600, 100, "šesto[ >>]"],
+    [700, 100, "sedamsto[ >>]"],
+    [800, 100, "osamsto[ >>]"],
+    [900, 100, "devetsto[ >>]"],
+    [1000, 1000, "<%spellout-cardinal-feminine< hiljada[ >>]"],
+    [1000000, 1000000, "<%spellout-cardinal-masculine< milion[ >>]"],
+    [1000000000, 1000000000, "<%spellout-cardinal-masculine< miliard[ >>]"],
+    [1000000000000, 1000000000000, "<%spellout-cardinal-masculine< bilion[ >>]"],
+    [1000000000000000, 1000000000000000, "<%spellout-cardinal-masculine< biliard[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< zarez >>"
+  }
+ },
+ "plurals": {
+  "one": "v = 0 and i % 10 = 1 and i % 100 != 11 or f % 10 = 1 and f % 100 != 11",
+  "few": "v = 0 and i % 10 = 2..4 and i % 100 != 12..14 or f % 10 = 2..4 and f % 100 != 12..14"
+ },
+ "units": {
+  "acceleration-meter-per-square-second": {
+   "gender": "",
+   "short": [
+    "m/s²"
+   ],
+   "forms": {
+    "one|": "metar u sekundi na kvadrat",
+    "few|": "metra u sekundi na kvadrat",
+    "other|": "metara u sekundi na kvadrat"
+   }
+  },
+  "angle-arc-minute": {
+   "gender": "",
+   "short": [
+    "′"
+   ],
+   "forms": {
+    "one|": "ugaona minuta",
+    "few|": "ugaona minuta",
+    "other|": "ugaonih minuta"
+   }
+  },
+  "angle-arc-second": {
+   "gender": "",
+   "short": [
+    "″"
+   ],
+   "forms": {
+    "one|": "ugaona sekunda",
+    "few|": "ugaone sekunde",
+    "other|": "ugaonih sekundi"
+   }
+  },
+  "angle-degree": {
+   "gender": "",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "one|": "stepen",
+    "few|": "stepena",
+    "other|": "stepeni"
+   }
+  },
+  "angle-radian": {
+   "gender": "",
+   "short": [
+    "rad"
+   ],
+   "forms": {
+    "one|": "radijan",
+    "few|": "radijana",
+    "other|": "radijana"
+   }
+  },
+  "angle-revolution": {
+   "gender": "",
+   "short": [
+    "rev",
+    "okr."
+   ],
+   "forms": {
+    "one|": "okret",
+    "few|": "okreta",
+    "other|": "okreta"
+   }
+  },
+  "angle-steradian": {
+   "gender": "",
+   "short": [
+    "sr"
+   ],
+   "forms": {
+    "one|": "steradijan",
+    "few|": "steradijana",
+    "other|": "steradijana"
+   }
+  },
+  "area-acre": {
+   "gender": "",
+   "short": [
+    "ac"
+   ],
+   "forms": {
+    "one|": "katastarsko jutro",
+    "few|": "katastarska jutra",
+    "other|": "katastarskih jutara"
+   }
+  },
+  "area-dunam": {
+   "gender": "",
+   "short": [
+    "dunum",
+    "dunam",
+    "dunuma"
+   ],
+   "forms": {
+    "one|": "dunum",
+    "other|": "dunuma"
+   }
+  },
+  "area-hectare": {
+   "gender": "",
+   "short": [
+    "ha"
+   ],
+   "forms": {
+    "one|": "hektar",
+    "few|": "hektara",
+    "other|": "hektara"
+   }
+  },
+  "area-square-centimeter": {
+   "gender": "",
+   "short": [
+    "cm²"
+   ],
+   "forms": {
+    "one|": "kvadratni centimetar",
+    "few|": "kvadratna centimetra",
+    "other|": "kvadratnih centimetara"
+   }
+  },
+  "area-square-foot": {
+   "gender": "",
+   "short": [
+    "ft²"
+   ],
+   "forms": {
+    "one|": "kvadratna stopa",
+    "few|": "kvadratne stope",
+    "other|": "kvadratnih stopa"
+   }
+  },
+  "area-square-inch": {
+   "gender": "",
+   "short": [
+    "in²"
+   ],
+   "forms": {
+    "one|": "kvadratni inč",
+    "few|": "kvadratna inča",
+    "other|": "kvadratnih inča"
+   }
+  },
+  "area-square-kilometer": {
+   "gender": "",
+   "short": [
+    "km²"
+   ],
+   "forms": {
+    "one|": "kvadratni kilometar",
+    "few|": "kvadratna kilometra",
+    "other|": "kvadratnih kilometara"
+   }
+  },
+  "area-square-meter": {
+   "gender": "",
+   "short": [
+    "m²"
+   ],
+   "forms": {
+    "one|": "kvadratni metar",
+    "few|": "kvadratna metra",
+    "other|": "kvadratnih metara"
+   }
+  },
+  "area-square-mile": {
+   "gender": "",
+   "short": [
+    "mi²"
+   ],
+   "forms": {
+    "one|": "kvadratna milja",
+    "few|": "kvadratne milje",
+    "other|": "kvadratnih milja"
+   }
+  },
+  "area-square-yard": {
+   "gender": "",
+   "short": [
+    "yd²"
+   ],
+   "forms": {
+    "one|": "kvadratni jard",
+    "few|": "kvadratna jarda",
+    "other|": "kvadratnih jarda"
+   }
+  },
+  "concentr-item": {
+   "gender": "",
+   "short": [
+    "stavka",
+    "stavke",
+    "stavki"
+   ],
+   "forms": {
+    "one|": "stavka",
+    "few|": "stavke",
+    "other|": "stavki"
+   }
+  },
+  "concentr-karat": {
+   "gender": "",
+   "short": [
+    "kt"
+   ],
+   "forms": {
+    "one|": "karat",
+    "few|": "karata",
+    "other|": "karata"
+   }
+  },
+  "concentr-katal": {
+   "gender": "",
+   "short": [
+    "kat"
+   ],
+   "forms": {
+    "one|": "katal",
+    "few|": "katala",
+    "other|": "katala"
+   }
+  },
+  "concentr-milligram-ofglucose-per-deciliter": {
+   "gender": "",
+   "short": [
+    "mg/dL"
+   ],
+   "forms": {
+    "one|": "miligram po decilitru",
+    "few|": "miligrama po decilitru",
+    "other|": "miligrama po decilitru"
+   }
+  },
+  "concentr-millimole-per-liter": {
+   "gender": "",
+   "short": [
+    "mmol/L"
+   ],
+   "forms": {
+    "one|": "milimol po litru",
+    "few|": "milimola po litru",
+    "other|": "milimola po litru"
+   }
+  },
+  "concentr-mole": {
+   "gender": "",
+   "short": [
+    "mol"
+   ],
+   "forms": {
+    "few|": "mola",
+    "other|": "mola"
+   }
+  },
+  "concentr-ofglucose": {
+   "gender": "",
+   "short": [
+    "Glc"
+   ],
+   "forms": {
+    "one|": "glukoze",
+    "few|": "glukoze",
+    "other|": "glukoze"
+   }
+  },
+  "concentr-part": {
+   "gender": "",
+   "short": [
+    "dio",
+    "dijela",
+    "dijelova"
+   ],
+   "forms": {
+    "one|": "dio",
+    "few|": "dijela",
+    "other|": "dijelova"
+   }
+  },
+  "concentr-part-per-1e6": {
+   "gender": "",
+   "short": [
+    "ppm"
+   ],
+   "forms": {
+    "one|": "dio na milion",
+    "few|": "dijela na milion",
+    "other|": "dijelova na milion"
+   }
+  },
+  "concentr-part-per-1e9": {
+   "gender": "",
+   "short": [
+    "ppb"
+   ],
+   "forms": {
+    "one|": "dio na milijardu",
+    "few|": "dijela na milijardu",
+    "other|": "dijelova na milijardu"
+   }
+  },
+  "concentr-percent": {
+   "gender": "",
+   "short": [
+    "%"
+   ],
+   "forms": {
+    "one|": "procenat",
+    "few|": "procenta",
+    "other|": "procenata"
+   }
+  },
+  "concentr-permille": {
+   "gender": "",
+   "short": [
+    "‰"
+   ],
+   "forms": {
+    "one|": "promil",
+    "few|": "promila",
+    "other|": "promila"
+   }
+  },
+  "concentr-permyriad": {
+   "gender": "",
+   "short": [
+    "‱"
+   ],
+   "forms": {
+    "one|": "permyriad",
+    "few|": "permyriada",
+    "other|": "permyriada"
+   }
+  },
+  "consumption-liter-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "L/100km",
+    "L/100 km"
+   ],
+   "forms": {
+    "one|": "litar na 100 kilometara",
+    "few|": "litra na 100 kilometara",
+    "other|": "litara na 100 kilometara"
+   }
+  },
+  "consumption-liter-per-kilometer": {
+   "gender": "",
+   "short": [
+    "L/km"
+   ],
+   "forms": {
+    "one|": "litar po kilometru",
+    "few|": "litra po kilometru",
+    "other|": "litara po kilometru"
+   }
+  },
+  "consumption-mile-per-gallon": {
+   "gender": "",
+   "short": [
+    "mpg US",
+    "mpg"
+   ],
+   "forms": {
+    "one|": "milja po galonu",
+    "few|": "milje po galonu",
+    "other|": "milja po galonu"
+   }
+  },
+  "consumption-mile-per-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "mpg Imp.",
+    "mi/b. gal"
+   ],
+   "forms": {
+    "one|": "milja po brit. galonu",
+    "few|": "milje po brit. galonu",
+    "other|": "milja po brit. galonu"
+   }
+  },
+  "digital-bit": {
+   "gender": "",
+   "short": [
+    "bit"
+   ],
+   "forms": {
+    "few|": "bita",
+    "other|": "bita"
+   }
+  },
+  "digital-byte": {
+   "gender": "",
+   "short": [
+    "byte",
+    "bajt"
+   ],
+   "forms": {
+    "few|": "bajta",
+    "other|": "bajtova"
+   }
+  },
+  "digital-gigabit": {
+   "gender": "",
+   "short": [
+    "Gb"
+   ],
+   "forms": {
+    "one|": "gigabit",
+    "few|": "gigabita",
+    "other|": "gigabita"
+   }
+  },
+  "digital-gigabyte": {
+   "gender": "",
+   "short": [
+    "GB"
+   ],
+   "forms": {
+    "one|": "gigabajt",
+    "few|": "gigabajta",
+    "other|": "gigabajta"
+   }
+  },
+  "digital-kilobit": {
+   "gender": "",
+   "short": [
+    "kb"
+   ],
+   "forms": {
+    "one|": "kilobit",
+    "few|": "kilobita",
+    "other|": "kilobita"
+   }
+  },
+  "digital-kilobyte": {
+   "gender": "",
+   "short": [
+    "kB"
+   ],
+   "forms": {
+    "one|": "kilobajt",
+    "few|": "kilobajta",
+    "other|": "kilobajta"
+   }
+  },
+  "digital-megabit": {
+   "gender": "",
+   "short": [
+    "Mb"
+   ],
+   "forms": {
+    "one|": "megabit",
+    "few|": "megabita",
+    "other|": "megabita"
+   }
+  },
+  "digital-megabyte": {
+   "gender": "",
+   "short": [
+    "MB"
+   ],
+   "forms": {
+    "one|": "megabajt",
+    "few|": "megabajta",
+    "other|": "megabajta"
+   }
+  },
+  "digital-petabyte": {
+   "gender": "",
+   "short": [
+    "PB"
+   ],
+   "forms": {
+    "one|": "petabajt",
+    "few|": "petabajta",
+    "other|": "petabajta"
+   }
+  },
+  "digital-terabit": {
+   "gender": "",
+   "short": [
+    "Tb"
+   ],
+   "forms": {
+    "one|": "terabit",
+    "few|": "terabita",
+    "other|": "terabita"
+   }
+  },
+  "digital-terabyte": {
+   "gender": "",
+   "short": [
+    "TB"
+   ],
+   "forms": {
+    "one|": "terabajt",
+    "few|": "terabajta",
+    "other|": "terabajta"
+   }
+  },
+  "duration-century": {
+   "gender": "",
+   "short": [
+    "c",
+    "st."
+   ],
+   "forms": {
+    "one|": "stoljeće",
+    "few|": "stoljeća",
+    "other|": "stoljeća"
+   }
+  },
+  "duration-day": {
+   "gender": "",
+   "short": [
+    "dan",
+    "d",
+    "dana"
+   ],
+   "forms": {
+    "one|": "dan",
+    "other|": "dana"
+   }
+  },
+  "duration-decade": {
+   "gender": "",
+   "short": [
+    "dec",
+    "dec."
+   ],
+   "forms": {
+    "one|": "decenija",
+    "few|": "decenije",
+    "other|": "decenija"
+   }
+  },
+  "duration-hour": {
+   "gender": "",
+   "short": [
+    "h"
+   ],
+   "forms": {
+    "one|": "sat",
+    "few|": "sata",
+    "other|": "sati"
+   }
+  },
+  "duration-microsecond": {
+   "gender": "",
+   "short": [
+    "μs"
+   ],
+   "forms": {
+    "one|": "mikrosekunda",
+    "few|": "mikrosekunde",
+    "other|": "mikrosekundi"
+   }
+  },
+  "duration-millisecond": {
+   "gender": "",
+   "short": [
+    "ms"
+   ],
+   "forms": {
+    "one|": "milisekunda",
+    "few|": "milisekunde",
+    "other|": "milisekundi"
+   }
+  },
+  "duration-minute": {
+   "gender": "",
+   "short": [
+    "min",
+    "min."
+   ],
+   "forms": {
+    "one|": "minuta",
+    "few|": "minute",
+    "other|": "minuta"
+   }
+  },
+  "duration-month": {
+   "gender": "",
+   "short": [
+    "m",
+    "mj."
+   ],
+   "forms": {
+    "one|": "mjesec",
+    "few|": "mjeseca",
+    "other|": "mjeseci"
+   }
+  },
+  "duration-nanosecond": {
+   "gender": "",
+   "short": [
+    "ns"
+   ],
+   "forms": {
+    "one|": "nanosekunda",
+    "few|": "nanosekunde",
+    "other|": "nanosekundi"
+   }
+  },
+  "duration-night": {
+   "gender": "",
+   "short": [
+    "noć",
+    "night",
+    "noći"
+   ],
+   "forms": {
+    "one|": "noć",
+    "other|": "noći"
+   }
+  },
+  "duration-quarter": {
+   "gender": "",
+   "short": [
+    "q",
+    "čet."
+   ],
+   "forms": {
+    "one|": "četvrtina",
+    "few|": "četvrtine",
+    "other|": "četvrtina"
+   }
+  },
+  "duration-second": {
+   "gender": "",
+   "short": [
+    "s",
+    "sek."
+   ],
+   "forms": {
+    "one|": "sekunda",
+    "few|": "sekunde",
+    "other|": "sekundi"
+   }
+  },
+  "duration-week": {
+   "gender": "",
+   "short": [
+    "w",
+    "sedm."
+   ],
+   "forms": {
+    "one|": "sedmica",
+    "few|": "sedmice",
+    "other|": "sedmica"
+   }
+  },
+  "duration-year": {
+   "gender": "",
+   "short": [
+    "y",
+    "god."
+   ],
+   "forms": {
+    "one|": "godina",
+    "few|": "godine",
+    "other|": "godina"
+   }
+  },
+  "electric-ampere": {
+   "gender": "",
+   "short": [
+    "A"
+   ],
+   "forms": {
+    "one|": "amper",
+    "few|": "ampera",
+    "other|": "ampera"
+   }
+  },
+  "electric-coulomb": {
+   "gender": "",
+   "short": [
+    "C"
+   ],
+   "forms": {
+    "one|": "kulon",
+    "few|": "kulona",
+    "other|": "kulona"
+   }
+  },
+  "electric-farad": {
+   "gender": "",
+   "short": [
+    "F"
+   ],
+   "forms": {
+    "one|": "farad",
+    "few|": "farada",
+    "other|": "farada"
+   }
+  },
+  "electric-henry": {
+   "gender": "",
+   "short": [
+    "H"
+   ],
+   "forms": {
+    "one|": "henri",
+    "few|": "henrija",
+    "other|": "henrija"
+   }
+  },
+  "electric-milliampere": {
+   "gender": "",
+   "short": [
+    "mA"
+   ],
+   "forms": {
+    "one|": "miliamper",
+    "few|": "miliampera",
+    "other|": "miliampera"
+   }
+  },
+  "electric-ohm": {
+   "gender": "",
+   "short": [
+    "Ω"
+   ],
+   "forms": {
+    "one|": "om",
+    "few|": "oma",
+    "other|": "oma"
+   }
+  },
+  "electric-siemens": {
+   "gender": "",
+   "short": [
+    "S"
+   ],
+   "forms": {
+    "one|": "simens",
+    "few|": "simensa",
+    "other|": "simensa"
+   }
+  },
+  "electric-volt": {
+   "gender": "",
+   "short": [
+    "V"
+   ],
+   "forms": {
+    "one|": "volt",
+    "few|": "volta",
+    "other|": "volti"
+   }
+  },
+  "energy-becquerel": {
+   "gender": "",
+   "short": [
+    "Bq"
+   ],
+   "forms": {
+    "one|": "bekerel",
+    "few|": "bekerela",
+    "other|": "bekerela"
+   }
+  },
+  "energy-british-thermal-unit": {
+   "gender": "",
+   "short": [
+    "Btu",
+    "BTU"
+   ],
+   "forms": {
+    "one|": "britanska termalna jedinica",
+    "few|": "britanske termalne jedinice",
+    "other|": "britanskih termalnih jedinica"
+   }
+  },
+  "energy-calorie": {
+   "gender": "",
+   "short": [
+    "cal",
+    "kal."
+   ],
+   "forms": {
+    "one|": "kalorija",
+    "few|": "kalorije",
+    "other|": "kalorija"
+   }
+  },
+  "energy-calorie-it": {
+   "gender": "",
+   "short": [
+    "cal-IT",
+    "cal IT"
+   ],
+   "forms": {
+    "one|": "kalorija [IT]",
+    "few|": "kalorije [IT]",
+    "other|": "kalorija [IT]"
+   }
+  },
+  "energy-electronvolt": {
+   "gender": "",
+   "short": [
+    "eV"
+   ],
+   "forms": {
+    "one|": "elektron volt",
+    "few|": "elektron volta",
+    "other|": "elektron volti"
+   }
+  },
+  "energy-gray": {
+   "gender": "",
+   "short": [
+    "Gy"
+   ],
+   "forms": {
+    "one|": "grej",
+    "few|": "greja",
+    "other|": "grejeva"
+   }
+  },
+  "energy-joule": {
+   "gender": "",
+   "short": [
+    "J"
+   ],
+   "forms": {
+    "one|": "džul",
+    "few|": "džula",
+    "other|": "džula"
+   }
+  },
+  "energy-kilocalorie": {
+   "gender": "",
+   "short": [
+    "kcal"
+   ],
+   "forms": {
+    "one|": "kilokalorija",
+    "few|": "kilokalorije",
+    "other|": "kilokalorija"
+   }
+  },
+  "energy-kilojoule": {
+   "gender": "",
+   "short": [
+    "kJ"
+   ],
+   "forms": {
+    "one|": "kilodžul",
+    "few|": "kilodžula",
+    "other|": "kilodžula"
+   }
+  },
+  "energy-kilowatt-hour": {
+   "gender": "",
+   "short": [
+    "kWh"
+   ],
+   "forms": {
+    "one|": "kilovat-sat",
+    "few|": "kilovat-sata",
+    "other|": "kilovat-sati"
+   }
+  },
+  "energy-sievert": {
+   "gender": "",
+   "short": [
+    "Sv"
+   ],
+   "forms": {
+    "one|": "sivert",
+    "few|": "siverta",
+    "other|": "siverta"
+   }
+  },
+  "force-kilogram-force": {
+   "gender": "",
+   "short": [
+    "kgf"
+   ],
+   "forms": {
+    "one|": "kilogram-sila",
+    "few|": "kilogram-sile",
+    "other|": "kilogram-sila"
+   }
+  },
+  "force-kilowatt-hour-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "kWh/100km",
+    "kWh/100 km"
+   ],
+   "forms": {
+    "other|": "kWh/100 km"
+   }
+  },
+  "force-newton": {
+   "gender": "",
+   "short": [
+    "N"
+   ],
+   "forms": {
+    "one|": "njutn",
+    "few|": "njutna",
+    "other|": "njutna"
+   }
+  },
+  "force-pound-force": {
+   "gender": "",
+   "short": [
+    "lbf"
+   ],
+   "forms": {
+    "one|": "funta sile",
+    "few|": "funte sile",
+    "other|": "funti sile"
+   }
+  },
+  "frequency-gigahertz": {
+   "gender": "",
+   "short": [
+    "GHz"
+   ],
+   "forms": {
+    "one|": "gigaherc",
+    "few|": "gigaherca",
+    "other|": "gigaherca"
+   }
+  },
+  "frequency-hertz": {
+   "gender": "",
+   "short": [
+    "Hz"
+   ],
+   "forms": {
+    "one|": "herc",
+    "few|": "herca",
+    "other|": "herca"
+   }
+  },
+  "frequency-kilohertz": {
+   "gender": "",
+   "short": [
+    "kHz"
+   ],
+   "forms": {
+    "one|": "kiloherc",
+    "few|": "kiloherca",
+    "other|": "kiloherca"
+   }
+  },
+  "frequency-megahertz": {
+   "gender": "",
+   "short": [
+    "MHz"
+   ],
+   "forms": {
+    "one|": "megaherc",
+    "few|": "megaherca",
+    "other|": "megaherca"
+   }
+  },
+  "graphics-dot": {
+   "gender": "",
+   "short": [
+    "tačka",
+    "tačaka"
+   ],
+   "forms": {
+    "one|": "tačka",
+    "other|": "tačaka"
+   }
+  },
+  "graphics-dot-per-centimeter": {
+   "gender": "",
+   "short": [
+    "dpcm"
+   ],
+   "forms": {
+    "one|": "tačka po centimetru",
+    "few|": "dpcm",
+    "other|": "tačaka po centimetru"
+   }
+  },
+  "graphics-dot-per-inch": {
+   "gender": "",
+   "short": [
+    "dpi"
+   ],
+   "forms": {
+    "one|": "tačka po inču",
+    "few|": "dpi",
+    "other|": "tačaka po inču"
+   }
+  },
+  "graphics-pixel": {
+   "gender": "",
+   "short": [
+    "px"
+   ],
+   "forms": {
+    "one|": "piksel"
+   }
+  },
+  "graphics-pixel-per-centimeter": {
+   "gender": "",
+   "short": [
+    "ppcm"
+   ],
+   "forms": {
+    "one|": "piksel po centimetru",
+    "other|": "piksela po centimetru"
+   }
+  },
+  "graphics-pixel-per-inch": {
+   "gender": "",
+   "short": [
+    "ppi"
+   ],
+   "forms": {
+    "one|": "piksel po inču",
+    "other|": "piksela po inču"
+   }
+  },
+  "length-astronomical-unit": {
+   "gender": "",
+   "short": [
+    "au",
+    "aj"
+   ],
+   "forms": {
+    "one|": "astronomska jedinica",
+    "few|": "astronomske jedinice",
+    "other|": "astronomskih jedinica"
+   }
+  },
+  "length-centimeter": {
+   "gender": "",
+   "short": [
+    "cm"
+   ],
+   "forms": {
+    "one|": "centimetar",
+    "few|": "centimetra",
+    "other|": "centimetara"
+   }
+  },
+  "length-decimeter": {
+   "gender": "",
+   "short": [
+    "dm"
+   ],
+   "forms": {
+    "one|": "decimetar",
+    "few|": "decimetra",
+    "other|": "decimetara"
+   }
+  },
+  "length-earth-radius": {
+   "gender": "",
+   "short": [
+    "R⊕"
+   ],
+   "forms": {
+    "one|": "radijus Zemlje",
+    "few|": "radijusa Zemlje",
+    "other|": "radijusa Zemlje"
+   }
+  },
+  "length-fathom": {
+   "gender": "",
+   "short": [
+    "hvat",
+    "fth",
+    "hvata"
+   ],
+   "forms": {
+    "one|": "hvat",
+    "other|": "hvata"
+   }
+  },
+  "length-foot": {
+   "gender": "",
+   "short": [
+    "ft"
+   ],
+   "forms": {
+    "one|": "stopa",
+    "few|": "stope",
+    "other|": "stopa"
+   }
+  },
+  "length-furlong": {
+   "gender": "",
+   "short": [
+    "fur",
+    "osmine milje",
+    "osmina milje"
+   ],
+   "forms": {
+    "few|": "osmine milje",
+    "other|": "osmina milje"
+   }
+  },
+  "length-inch": {
+   "gender": "",
+   "short": [
+    "in"
+   ],
+   "forms": {
+    "one|": "inč",
+    "few|": "inča",
+    "other|": "inča"
+   }
+  },
+  "length-kilometer": {
+   "gender": "",
+   "short": [
+    "km"
+   ],
+   "forms": {
+    "one|": "kilometar",
+    "few|": "kilometra",
+    "other|": "kilometara"
+   }
+  },
+  "length-light-year": {
+   "gender": "",
+   "short": [
+    "ly",
+    "sg"
+   ],
+   "forms": {
+    "one|": "svjetlosna godina",
+    "few|": "svjetlosne godine",
+    "other|": "svjetlosnih godina"
+   }
+  },
+  "length-meter": {
+   "gender": "",
+   "short": [
+    "m"
+   ],
+   "forms": {
+    "one|": "metar",
+    "few|": "metra",
+    "other|": "metara"
+   }
+  },
+  "length-micrometer": {
+   "gender": "",
+   "short": [
+    "μm"
+   ],
+   "forms": {
+    "one|": "mikrometar",
+    "few|": "mikrometra",
+    "other|": "mikrometara"
+   }
+  },
+  "length-mile": {
+   "gender": "",
+   "short": [
+    "mi"
+   ],
+   "forms": {
+    "one|": "milja",
+    "few|": "milje",
+    "other|": "milja"
+   }
+  },
+  "length-mile-scandinavian": {
+   "gender": "",
+   "short": [
+    "smi"
+   ],
+   "forms": {
+    "one|": "skandinavska milja",
+    "few|": "skandinavske milje",
+    "other|": "skandinavskih milja"
+   }
+  },
+  "length-millimeter": {
+   "gender": "",
+   "short": [
+    "mm"
+   ],
+   "forms": {
+    "one|": "milimetar",
+    "few|": "milimetra",
+    "other|": "milimetara"
+   }
+  },
+  "length-nanometer": {
+   "gender": "",
+   "short": [
+    "nm"
+   ],
+   "forms": {
+    "one|": "nanometar",
+    "few|": "nanometra",
+    "other|": "nanometara"
+   }
+  },
+  "length-nautical-mile": {
+   "gender": "",
+   "short": [
+    "nmi"
+   ],
+   "forms": {
+    "one|": "nautička milja",
+    "few|": "nautičke milje",
+    "other|": "nautičkih milja"
+   }
+  },
+  "length-parsec": {
+   "gender": "",
+   "short": [
+    "pc"
+   ],
+   "forms": {
+    "one|": "parsek",
+    "few|": "parseka",
+    "other|": "parseka"
+   }
+  },
+  "length-picometer": {
+   "gender": "",
+   "short": [
+    "pm"
+   ],
+   "forms": {
+    "one|": "pikometar",
+    "few|": "pikometra",
+    "other|": "pikometara"
+   }
+  },
+  "length-point": {
+   "gender": "",
+   "short": [
+    "pt",
+    "DTP tč"
+   ],
+   "forms": {
+    "one|": "DTP tačka",
+    "few|": "DTP tačke",
+    "other|": "DTP tačaka"
+   }
+  },
+  "length-solar-radius": {
+   "gender": "",
+   "short": [
+    "R☉"
+   ],
+   "forms": {
+    "one|": "Sunčev radijus",
+    "few|": "Sunčeva radijusa",
+    "other|": "Sunčevih radijusa"
+   }
+  },
+  "length-yard": {
+   "gender": "",
+   "short": [
+    "yd"
+   ],
+   "forms": {
+    "one|": "jard",
+    "few|": "jarda",
+    "other|": "jardi"
+   }
+  },
+  "light-candela": {
+   "gender": "",
+   "short": [
+    "cd"
+   ],
+   "forms": {
+    "one|": "kandela",
+    "few|": "kandele",
+    "other|": "kandela"
+   }
+  },
+  "light-lumen": {
+   "gender": "",
+   "short": [
+    "lm"
+   ],
+   "forms": {
+    "one|": "lumen",
+    "few|": "lumena",
+    "other|": "lumena"
+   }
+  },
+  "light-lux": {
+   "gender": "",
+   "short": [
+    "lx"
+   ],
+   "forms": {
+    "one|": "luks",
+    "few|": "luksa",
+    "other|": "luksa"
+   }
+  },
+  "light-solar-luminosity": {
+   "gender": "",
+   "short": [
+    "L☉"
+   ],
+   "forms": {
+    "one|": "Sunčevo zračenje",
+    "few|": "Sunčeva zračenja",
+    "other|": "Sunčevih zračenja"
+   }
+  },
+  "magnetic-tesla": {
+   "gender": "",
+   "short": [
+    "T"
+   ],
+   "forms": {
+    "one|": "tesla",
+    "few|": "tesle",
+    "other|": "tesle"
+   }
+  },
+  "magnetic-weber": {
+   "gender": "",
+   "short": [
+    "Wb"
+   ],
+   "forms": {
+    "one|": "veber",
+    "few|": "vebera",
+    "other|": "vebera"
+   }
+  },
+  "mass-carat": {
+   "gender": "",
+   "short": [
+    "ct",
+    "CD"
+   ],
+   "forms": {
+    "one|": "karat",
+    "few|": "karata",
+    "other|": "karata"
+   }
+  },
+  "mass-dalton": {
+   "gender": "",
+   "short": [
+    "Da"
+   ],
+   "forms": {
+    "one|": "dalton",
+    "few|": "daltona",
+    "other|": "daltona"
+   }
+  },
+  "mass-earth-mass": {
+   "gender": "",
+   "short": [
+    "M⊕"
+   ],
+   "forms": {
+    "one|": "Zemljina masa",
+    "few|": "Zemljine mase",
+    "other|": "Zemljinih masa"
+   }
+  },
+  "mass-gram": {
+   "gender": "",
+   "short": [
+    "g"
+   ],
+   "forms": {
+    "one|": "gram",
+    "few|": "grama",
+    "other|": "grama"
+   }
+  },
+  "mass-kilogram": {
+   "gender": "",
+   "short": [
+    "kg"
+   ],
+   "forms": {
+    "one|": "kilogram",
+    "few|": "kilograma",
+    "other|": "kilograma"
+   }
+  },
+  "mass-microgram": {
+   "gender": "",
+   "short": [
+    "μg"
+   ],
+   "forms": {
+    "one|": "mikrogram",
+    "few|": "mikrograma",
+    "other|": "mikrograma"
+   }
+  },
+  "mass-milligram": {
+   "gender": "",
+   "short": [
+    "mg"
+   ],
+   "forms": {
+    "one|": "miligram",
+    "few|": "miligrama",
+    "other|": "miligrama"
+   }
+  },
+  "mass-ounce": {
+   "gender": "",
+   "short": [
+    "oz"
+   ],
+   "forms": {
+    "one|": "unca",
+    "few|": "unce",
+    "other|": "unci"
+   }
+  },
+  "mass-ounce-troy": {
+   "gender": "",
+   "short": [
+    "oz t"
+   ],
+   "forms": {
+    "one|": "fina unca",
+    "few|": "fine unce",
+    "other|": "finih unci"
+   }
+  },
+  "mass-pound": {
+   "gender": "",
+   "short": [
+    "lb",
+    "lbs"
+   ],
+   "forms": {
+    "one|": "funta",
+    "few|": "funte",
+    "other|": "funti"
+   }
+  },
+  "mass-solar-mass": {
+   "gender": "",
+   "short": [
+    "M☉"
+   ],
+   "forms": {
+    "one|": "Sunčeva masa",
+    "few|": "Sunčeve mase",
+    "other|": "Sunčevih masa"
+   }
+  },
+  "mass-stone": {
+   "gender": "",
+   "short": [
+    "st"
+   ],
+   "forms": {
+    "one|": "stone",
+    "few|": "stone",
+    "other|": "stone"
+   }
+  },
+  "mass-ton": {
+   "gender": "",
+   "short": [
+    "tn"
+   ],
+   "forms": {
+    "one|": "tona",
+    "few|": "tone",
+    "other|": "tona"
+   }
+  },
+  "mass-tonne": {
+   "gender": "",
+   "short": [
+    "t"
+   ],
+   "forms": {
+    "one|": "metrička tona",
+    "few|": "metričke tone",
+    "other|": "metričkih tona"
+   }
+  },
+  "power-gigawatt": {
+   "gender": "",
+   "short": [
+    "GW"
+   ],
+   "forms": {
+    "one|": "gigavat",
+    "few|": "gigavata",
+    "other|": "gigavata"
+   }
+  },
+  "power-horsepower": {
+   "gender": "",
+   "short": [
+    "hp",
+    "ks"
+   ],
+   "forms": {
+    "one|": "konjska snaga",
+    "few|": "konjske snage",
+    "other|": "konjskih snaga"
+   }
+  },
+  "power-kilowatt": {
+   "gender": "",
+   "short": [
+    "kW"
+   ],
+   "forms": {
+    "one|": "kilovat",
+    "few|": "kilovata",
+    "other|": "kilovata"
+   }
+  },
+  "power-megawatt": {
+   "gender": "",
+   "short": [
+    "MW"
+   ],
+   "forms": {
+    "one|": "megavat",
+    "few|": "megavata",
+    "other|": "megavata"
+   }
+  },
+  "power-milliwatt": {
+   "gender": "",
+   "short": [
+    "mW"
+   ],
+   "forms": {
+    "one|": "milivat",
+    "few|": "milivata",
+    "other|": "milivata"
+   }
+  },
+  "power-watt": {
+   "gender": "",
+   "short": [
+    "W"
+   ],
+   "forms": {
+    "one|": "vat",
+    "few|": "vata",
+    "other|": "vati"
+   }
+  },
+  "pressure-atmosphere": {
+   "gender": "",
+   "short": [
+    "atm"
+   ],
+   "forms": {
+    "one|": "atmosfera",
+    "few|": "atmosfere",
+    "other|": "atmosfera"
+   }
+  },
+  "pressure-bar": {
+   "gender": "",
+   "short": [
+    "bar"
+   ],
+   "forms": {
+    "few|": "bara",
+    "other|": "bara"
+   }
+  },
+  "pressure-hectopascal": {
+   "gender": "",
+   "short": [
+    "hPa"
+   ],
+   "forms": {
+    "one|": "hektopaskal",
+    "few|": "hektopaskala",
+    "other|": "hektopaskala"
+   }
+  },
+  "pressure-inch-ofhg": {
+   "gender": "",
+   "short": [
+    "inHg"
+   ],
+   "forms": {
+    "one|": "inč živinog stuba",
+    "few|": "inča živinog stuba",
+    "other|": "inča živinog stuba"
+   }
+  },
+  "pressure-kilopascal": {
+   "gender": "",
+   "short": [
+    "kPa"
+   ],
+   "forms": {
+    "one|": "kilopaskal",
+    "few|": "kilopaskala",
+    "other|": "kilopaskala"
+   }
+  },
+  "pressure-megapascal": {
+   "gender": "",
+   "short": [
+    "MPa"
+   ],
+   "forms": {
+    "one|": "megapaskal",
+    "few|": "megapaskala",
+    "other|": "megapaskala"
+   }
+  },
+  "pressure-millibar": {
+   "gender": "",
+   "short": [
+    "mbar"
+   ],
+   "forms": {
+    "one|": "milibar",
+    "few|": "milibara",
+    "other|": "milibara"
+   }
+  },
+  "pressure-millimeter-ofhg": {
+   "gender": "",
+   "short": [
+    "mm Hg",
+    "mmHg"
+   ],
+   "forms": {
+    "one|": "milimetar živinog stuba",
+    "few|": "milimetra živinog stuba",
+    "other|": "milimetara živinog stuba"
+   }
+  },
+  "pressure-ofhg": {
+   "gender": "",
+   "short": [
+    "Hg"
+   ],
+   "forms": {
+    "one|": "žive",
+    "few|": "žive",
+    "other|": "žive"
+   }
+  },
+  "pressure-pascal": {
+   "gender": "",
+   "short": [
+    "Pa"
+   ],
+   "forms": {
+    "one|": "paskal",
+    "few|": "paskala",
+    "other|": "paskala"
+   }
+  },
+  "pressure-pound-force-per-square-inch": {
+   "gender": "",
+   "short": [
+    "psi"
+   ],
+   "forms": {
+    "one|": "funta po kvadratnom inču",
+    "few|": "funte po kvadratnom inču",
+    "other|": "funti po kvadratnom inču"
+   }
+  },
+  "speed-kilometer-per-hour": {
+   "gender": "",
+   "short": [
+    "km/h"
+   ],
+   "forms": {
+    "one|": "kilometar na sat",
+    "few|": "kilometra na sat",
+    "other|": "kilometara na sat"
+   }
+  },
+  "speed-knot": {
+   "gender": "",
+   "short": [
+    "kn",
+    "čv"
+   ],
+   "forms": {
+    "one|": "čvor",
+    "few|": "čvora",
+    "other|": "čvorova"
+   }
+  },
+  "speed-light-speed": {
+   "gender": "",
+   "short": [
+    "svjetlo",
+    "svjetla",
+    "svjetala"
+   ],
+   "forms": {
+    "one|": "svjetlo",
+    "few|": "svjetla",
+    "other|": "svjetala"
+   }
+  },
+  "speed-meter-per-second": {
+   "gender": "",
+   "short": [
+    "m/s"
+   ],
+   "forms": {
+    "one|": "metar u sekundi",
+    "few|": "metra u sekundi",
+    "other|": "metara u sekundi"
+   }
+  },
+  "speed-mile-per-hour": {
+   "gender": "",
+   "short": [
+    "mi/h"
+   ],
+   "forms": {
+    "one|": "milja na sat",
+    "few|": "milje na sat",
+    "other|": "milja na sat"
+   }
+  },
+  "temperature-celsius": {
+   "gender": "",
+   "short": [
+    "°C"
+   ],
+   "forms": {
+    "one|": "stepen Celzijusa",
+    "few|": "stepena Celzijusa",
+    "other|": "stepeni Celzijusa"
+   }
+  },
+  "temperature-fahrenheit": {
+   "gender": "",
+   "short": [
+    "°F"
+   ],
+   "forms": {
+    "one|": "stepen Farenhajta",
+    "few|": "stepena Farenhajta",
+    "other|": "stepeni Farenhajta"
+   }
+  },
+  "temperature-kelvin": {
+   "gender": "",
+   "short": [
+    "K"
+   ],
+   "forms": {
+    "one|": "kelvin",
+    "few|": "kelvina",
+    "other|": "kelvina"
+   }
+  },
+  "torque-newton-meter": {
+   "gender": "",
+   "short": [
+    "N⋅m",
+    "Nm"
+   ],
+   "forms": {
+    "one|": "njutn-metar",
+    "few|": "njutn-metra",
+    "other|": "njutn-metara"
+   }
+  },
+  "torque-pound-force-foot": {
+   "gender": "",
+   "short": [
+    "lbf⋅ft"
+   ],
+   "forms": {
+    "one|": "funta sile po stopi",
+    "few|": "funte sile po stopi",
+    "other|": "funti sile po stopi"
+   }
+  },
+  "volume-acre-foot": {
+   "gender": "",
+   "short": [
+    "ac ft"
+   ],
+   "forms": {
+    "one|": "jutar-stopa",
+    "few|": "jutar-stope",
+    "other|": "jutar-stopa"
+   }
+  },
+  "volume-barrel": {
+   "gender": "",
+   "short": [
+    "bbl"
+   ],
+   "forms": {
+    "one|": "barel",
+    "few|": "barela",
+    "other|": "barela"
+   }
+  },
+  "volume-bushel": {
+   "gender": "",
+   "short": [
+    "bu"
+   ],
+   "forms": {
+    "one|": "bušel",
+    "few|": "bušela",
+    "other|": "bušela"
+   }
+  },
+  "volume-centiliter": {
+   "gender": "",
+   "short": [
+    "cL",
+    "cl"
+   ],
+   "forms": {
+    "one|": "centilitar",
+    "few|": "centilitra",
+    "other|": "centilitara"
+   }
+  },
+  "volume-cubic-centimeter": {
+   "gender": "",
+   "short": [
+    "cm³"
+   ],
+   "forms": {
+    "one|": "kubni centimetar",
+    "few|": "kubna centimetra",
+    "other|": "kubnih centimetara"
+   }
+  },
+  "volume-cubic-foot": {
+   "gender": "",
+   "short": [
+    "ft³"
+   ],
+   "forms": {
+    "one|": "kubna stopa",
+    "few|": "kubne stope",
+    "other|": "kubnih stopa"
+   }
+  },
+  "volume-cubic-inch": {
+   "gender": "",
+   "short": [
+    "in³"
+   ],
+   "forms": {
+    "one|": "kubni inč",
+    "few|": "kubna inča",
+    "other|": "kubnih inča"
+   }
+  },
+  "volume-cubic-kilometer": {
+   "gender": "",
+   "short": [
+    "km³"
+   ],
+   "forms": {
+    "one|": "kubni kilometar",
+    "few|": "kubna kilometra",
+    "other|": "kubnih kilometara"
+   }
+  },
+  "volume-cubic-meter": {
+   "gender": "",
+   "short": [
+    "m³"
+   ],
+   "forms": {
+    "one|": "kubni metar",
+    "few|": "kubna metra",
+    "other|": "kubnih metara"
+   }
+  },
+  "volume-cubic-mile": {
+   "gender": "",
+   "short": [
+    "mi³"
+   ],
+   "forms": {
+    "one|": "kubna milja",
+    "few|": "kubne milje",
+    "other|": "kubnih milja"
+   }
+  },
+  "volume-cubic-yard": {
+   "gender": "",
+   "short": [
+    "yd³"
+   ],
+   "forms": {
+    "one|": "kubni jard",
+    "few|": "kubna jarda",
+    "other|": "kubnih jarda"
+   }
+  },
+  "volume-cup": {
+   "gender": "",
+   "short": [
+    "c"
+   ],
+   "forms": {
+    "one|": "šolja",
+    "few|": "šolje",
+    "other|": "šolja"
+   }
+  },
+  "volume-cup-metric": {
+   "gender": "",
+   "short": [
+    "mc"
+   ],
+   "forms": {
+    "one|": "metrička šolja",
+    "few|": "metričke šolje",
+    "other|": "metričkih šolja"
+   }
+  },
+  "volume-deciliter": {
+   "gender": "",
+   "short": [
+    "dL",
+    "dl"
+   ],
+   "forms": {
+    "one|": "decilitar",
+    "few|": "decilitra",
+    "other|": "decilitara"
+   }
+  },
+  "volume-dessert-spoon": {
+   "gender": "",
+   "short": [
+    "dstspn",
+    "kš. des."
+   ],
+   "forms": {
+    "one|": "kašika za desert",
+    "few|": "kašike za desert",
+    "other|": "kašika za desert"
+   }
+  },
+  "volume-dessert-spoon-imperial": {
+   "gender": "",
+   "short": [
+    "dstspn Imp",
+    "imp. kš. des."
+   ],
+   "forms": {
+    "one|": "imperijalna kašika za desert",
+    "few|": "imperijalne kašike za desert",
+    "other|": "imperijalnih kašika za desert"
+   }
+  },
+  "volume-dram": {
+   "gender": "",
+   "short": [
+    "teč. dram",
+    "dram fl",
+    "teč. drama"
+   ],
+   "forms": {
+    "one|": "tečni dram",
+    "few|": "tečna drama",
+    "other|": "tečnih drama"
+   }
+  },
+  "volume-drop": {
+   "gender": "",
+   "short": [
+    "kap",
+    "drop",
+    "kapi"
+   ],
+   "forms": {
+    "one|": "kap",
+    "other|": "kapi"
+   }
+  },
+  "volume-fluid-ounce": {
+   "gender": "",
+   "short": [
+    "fl oz US",
+    "fl oz"
+   ],
+   "forms": {
+    "one|": "tečna unca",
+    "few|": "tečne unce",
+    "other|": "tečnih unci"
+   }
+  },
+  "volume-fluid-ounce-imperial": {
+   "gender": "",
+   "short": [
+    "fl oz Imp.",
+    "imp. fl oz"
+   ],
+   "forms": {
+    "one|": "imp. tekuća unca",
+    "few|": "imp. tekuće unce",
+    "other|": "imp. tekućih unci"
+   }
+  },
+  "volume-fluid-ounce-metric": {
+   "gender": "",
+   "short": [
+    "fl oz m."
+   ],
+   "forms": {
+    "one|": "tekuća unca",
+    "few|": "tekuće unce",
+    "other|": "tekućih unci"
+   }
+  },
+  "volume-gallon": {
+   "gender": "",
+   "short": [
+    "gal US",
+    "gal"
+   ],
+   "forms": {
+    "one|": "galon",
+    "few|": "galona",
+    "other|": "galona"
+   }
+  },
+  "volume-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "gal Imp.",
+    "b. gal"
+   ],
+   "forms": {
+    "one|": "brit. galon",
+    "few|": "brit. galona",
+    "other|": "brit. galona"
+   }
+  },
+  "volume-hectoliter": {
+   "gender": "",
+   "short": [
+    "hL",
+    "hl"
+   ],
+   "forms": {
+    "one|": "hektolitar",
+    "few|": "hektolitra",
+    "other|": "hektolitara"
+   }
+  },
+  "volume-jigger": {
+   "gender": "",
+   "short": [
+    "mala čašica",
+    "male čašice",
+    "malih čašica"
+   ],
+   "forms": {
+    "one|": "mala čašica",
+    "few|": "male čašice",
+    "other|": "malih čašica"
+   }
+  },
+  "volume-liter": {
+   "gender": "",
+   "short": [
+    "l"
+   ],
+   "forms": {
+    "one|": "litar",
+    "few|": "litra",
+    "other|": "litara"
+   }
+  },
+  "volume-megaliter": {
+   "gender": "",
+   "short": [
+    "ML",
+    "Ml"
+   ],
+   "forms": {
+    "one|": "megalitar",
+    "few|": "megalitra",
+    "other|": "megalitara"
+   }
+  },
+  "volume-milliliter": {
+   "gender": "",
+   "short": [
+    "mL",
+    "ml"
+   ],
+   "forms": {
+    "one|": "mililitar",
+    "few|": "mililitra",
+    "other|": "mililitara"
+   }
+  },
+  "volume-pinch": {
+   "gender": "",
+   "short": [
+    "prstohvat",
+    "pinch",
+    "prstohvata"
+   ],
+   "forms": {
+    "one|": "prstohvat",
+    "other|": "prstohvata"
+   }
+  },
+  "volume-pint": {
+   "gender": "",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "one|": "pinta",
+    "few|": "pinte",
+    "other|": "pinti"
+   }
+  },
+  "volume-pint-metric": {
+   "gender": "",
+   "short": [
+    "mpt"
+   ],
+   "forms": {
+    "one|": "metrička pinta",
+    "few|": "metričke pinte",
+    "other|": "metričkih pinti"
+   }
+  },
+  "volume-quart": {
+   "gender": "",
+   "short": [
+    "qt"
+   ],
+   "forms": {
+    "one|": "četvrtina",
+    "few|": "četvrtine",
+    "other|": "četvrtina"
+   }
+  },
+  "volume-quart-imperial": {
+   "gender": "",
+   "short": [
+    "imp. kvart",
+    "imp. kvarta",
+    "imp. kvarata"
+   ],
+   "forms": {
+    "one|": "imperijalni kvarc",
+    "few|": "imperijalna kvarca",
+    "other|": "imperijalnih kvarca"
+   }
+  },
+  "volume-tablespoon": {
+   "gender": "",
+   "short": [
+    "tbsp",
+    "kšk."
+   ],
+   "forms": {
+    "one|": "kašika",
+    "few|": "kašike",
+    "other|": "kašika"
+   }
+  },
+  "volume-teaspoon": {
+   "gender": "",
+   "short": [
+    "tsp",
+    "kšč."
+   ],
+   "forms": {
+    "one|": "kašičica",
+    "few|": "kašičice",
+    "other|": "kašičica"
+   }
+  }
+ },
+ "scales": {
+  "hilj": 1000,
+  "mil": 1000000,
+  "mlrd": 1000000000,
+  "bil": 1000000000000
+ },
+ "decimal": ",",
+ "months": [
+  "januar",
+  "februar",
+  "mart",
+  "april",
+  "maj",
+  "juni",
+  "juli",
+  "august",
+  "septembar",
+  "oktobar",
+  "novembar",
+  "decembar"
+ ],
+ "date": "d. MMMM y."
+}

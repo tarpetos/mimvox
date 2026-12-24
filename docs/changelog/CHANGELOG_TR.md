@@ -109,11 +109,11 @@
   görüntüyle dışa aktarılır. Şarkı söyleme müzikte kalır. **Konuşma, müzik ve efektler**'i **Ayarlar** > **Modüller**
   bölümünden yükleyin.
 * **Normox sayıları yazıyla yazar:** Konuşma sekmesinde sayılar, tarihler, birimler ve kısaltmalar için bir **Normox**
-  paneli var. **Değiştir** bunları cümleye uygun biçimde yazıyla yazar. **Vurgula** metni olduğu gibi bırakır,
-  konuşmada sözcükler söylenir. Tüm metin için, seçili bir bölüm için veya siz yazarken kendiliğinden çalışır. Başka
-  bir okunuş seçmek veya geri almak için değişen yere tıklayın; geri alma da çalışır. Kitap ve Düzenleme'de **Normox**
-  anahtarı vardır. 16 dilde çalışır, siz kullanana kadar kapalıdır ve diğer dillerde gösterilmez. İlk kullanımda
-  modelleri (27 MB) indirilir ve Mimvox onları güncel tutar.
+  paneli var. **Değiştir** bunları cümleye uygun biçimde yazıyla yazar. **Vurgula** metni olduğu gibi bırakır, konuşmada
+  sözcükler söylenir. Tüm metin için, seçili bir bölüm için veya siz yazarken kendiliğinden çalışır. Başka bir okunuş
+  seçmek veya geri almak için değişen yere tıklayın; geri alma da çalışır. Kitap ve Düzenleme'de **Normox** anahtarı
+  vardır. 70 dilin tümünde çalışır ve siz kullanana kadar kapalıdır. İlk kullanımda modelleri (27 MB) indirilir ve
+  Mimvox onları güncel tutar.
 * **Kitaptaki emin olunmayan sayıların nasıl okunacağını seçin:** **Normox** açıkken Kitap, Normox'un emin olmadığı
   yerleri gösterir. Kitap okunmadan önce başka bir okunuş seçin veya kendinizinkini yazın. Kitabın metninde rakamlar
   kalır.

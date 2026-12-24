@@ -92,6 +92,22 @@
     "T"
   ],
   "cents": {
+    "no_cents": [
+      "x-batang",
+      "x-buah",
+      "x-butir",
+      "x-decibel",
+      "x-gigabit-per-second",
+      "x-kepala-keluarga",
+      "x-kilometer-per-liter",
+      "x-kilonewton",
+      "x-mdpl",
+      "x-megabit-per-second",
+      "x-milliampere-hour",
+      "x-psi",
+      "x-times",
+      "x-vdc"
+    ],
     "join": " ",
     "one": " sen",
     "other": " sen"
@@ -1089,7 +1105,7 @@
       "-an"
     ],
     [
-      "\\b(\\d+) ?[xX](?= ?\\d)",
+      "\\b(\\d+) ?[xX] ?(?=\\d)",
       "\\1 kali "
     ],
     [

@@ -104,8 +104,8 @@
   **Replace** writes them as words in the form the sentence needs. **Highlight** leaves the text as it is, and the
   speech says the words. Use them for the whole text, for a selected part, or by themselves while you type. Click a
   changed place to pick another reading or bring it back; undo works too. Book and Edit have a **Normox** switch. It
-  works in 16 languages, stays off until you use it, and is not shown for other languages. The first use downloads its
-  models (27 MB), and Mimvox keeps them up to date.
+  works in all 70 languages and stays off until you use it. The first use downloads its models (27 MB), and Mimvox keeps
+  them up to date.
 * **Choose how a book's unsure numbers are said:** with **Normox** on, Book lists the places Normox is not sure of. Pick
   another reading or type your own before the book is read. The book's text keeps its digits.
 * **Choose a man's or a woman's voice in Generate:** in Book, **Generate** next to a role now asks for **Auto**,

@@ -1,0 +1,113 @@
+# count
+Az osztályunkba {28|huszonnyolc} gyerek jár.
+Vettem {2|két} kenyeret meg {12|tizenkét} tojást.
+A macskánk már {14|tizennégy} éves.
+A könyv {312|háromszáztizenkét} oldalas.
+A faluban {1 204|ezerkétszáznégy} ember lakik.
+A stadion {67.215|hatvanhétezer-kétszáztizenöt|hatvanhétezer-kétszáztizenöt} nézőt fogad be.
+A videót {1 000 000|egymillió} ember látta.
+Átlagosan {2,5|két egész öt tized|két és fél|kettő egész öt tized} liter vizet iszom naponta.
+Hányan jöttök? Mi {2-en|ketten} leszünk, ők meg {5-en|öten}.
+Már {3-szor|háromszor} hívtalak, a múltkor meg {2-szer|kétszer}.
+
+# range
+A csomag {3-5|három-öt} munkanap alatt ér oda.
+Még {2-3|két-három} napig esni fog.
+Főzd {10-12|tíz-tizenkét} percig, aztán vedd le a tűzről.
+A Fradi {3-2-re|három-kettőre} nyert tegnap.
+A meccs {0-0-s|nulla-nullás} döntetlen lett.
+Ott dolgoztam {2014-2019 között|kétezer-tizennégy és kétezer-tizenkilenc között}.
+A nyugdíjasoknak {10-15%|tíz-tizenöt százalék} kedvezmény jár.
+
+# year
+Nagyapám {1932-ben|ezerkilencszázharminckettőben} született.
+A ház {2005|kétezer-öt} óta a miénk.
+Az {1848-as|ezernyolcszáznegyvennyolcas} forradalomról írok dolgozatot.
+A {90-es|kilencvenes} években még nem volt mobilunk.
+A {2024-es|kétezer-huszonnégyes} modell drágább.
+Az {'56-os|ötvenhatos} emlékműnél találkozunk.
+{2010-től|kétezer-tíztől} {2015-ig|kétezer-tizenötig} Bécsben éltem.
+A {2021. évi|kétezer-huszonegyedik évi|kétezer-huszonegyes évi|kétezer-huszonegy évi} beszámolót elfogadták.
+
+# date
+A szülinapom {május 12-én|május tizenkettedikén} lesz.
+A bérlet {június 18-ig|június tizennyolcadikáig} érvényes.
+Az ovi {szeptember 1-jén|szeptember elsején} nyit.
+Az ünnep {március 15.|március tizenötödike.}
+Kelt: Szeged, {2024. 05. 12.|kétezer-huszonnégy május tizenkettedike.}
+Szállítás legkésőbb {2025.03.31-ig|kétezer-huszonöt március harmincegyedikéig}.
+A pályázat {október 5-től|október ötödikétől} nyújtható be.
+Találkozunk {3-án|harmadikán}, a fizetés meg {10-én|tizedikén} jön.
+A tábor {július 7-11. között|július hetedike és tizenegyedike között} lesz.
+A {május 1-i|május elsejei} majálison főzünk.
+A szerződést {2023. december 20-án|kétezer-huszonhárom december huszadikán} írtuk alá.
+Gyertek {dec. 24-én|december huszonnegyedikén} ebédre!
+
+# ordinal
+A {3. emeleten|harmadik emeleten} lakunk, lift nincs.
+Már a {2.|második} kávét iszom.
+A fiam {5. osztályos|ötödik osztályos}.
+A {XIII. kerületben|tizenharmadik kerületben} keresünk lakást.
+{II. Rákóczi|Második Rákóczi|második Rákóczi} Ferencről tanulunk.
+A {XX. század|huszadik század} elején épült a templom.
+A {4-ik|negyedik} próbálkozásra sikerült.
+A {12. fejezetnél|tizenkettedik fejezetnél} tartok.
+Az {I. és II. világháború|első és második világháború} között történt.
+Ez a törvény {5. §-a|ötödik paragrafusa}.
+
+# time
+A vonat {17:30-kor|tizenhét óra harminckor|tizenhét harminckor|tizenhét óra harminc perckor|fél hatkor} indul.
+Találkozzunk {fél 8-kor|fél nyolckor} a kapuban.
+{3/4 9-re|Háromnegyed kilencre|háromnegyed kilencre} ott vagyok.
+Nyitva: {8:00-16:00|nyolc órától tizenhat óráig|nyolctól tizenhatig}.
+A rendelés {8-tól|nyolctól} {12-ig|tizenkettőig} tart.
+{5-kor|Ötkor|ötkor} végzek, utána elmegyek a gyerekért.
+A buszom {6:05-kor|hat óra ötkor|hat óra öt perckor|hat nulla ötkor} megy.
+Holnap {du. 3-kor|délután háromkor} lesz a fogorvos.
+Kezdés {18.00 órakor|tizennyolc órakor}, kapunyitás {17.30-tól|tizenhét óra harminctól|tizenhét harminctól}.
+A bolt {H-P 9-17 óráig|hétfőtől péntekig kilenctől tizenhét óráig} van nyitva.
+
+# unit
+A csomag {5 kg|öt kilogramm|öt kiló} lett.
+Még {12 km-re|tizenkét kilométerre} vagyunk a határtól.
+Egy {10 kg-os|tíz kilogrammos|tíz kilós} zsák krumplit vettem.
+Kell hozzá {20 dkg|húsz dekagramm|húsz deka} liszt és {2 dl|két deciliter|két deci} tej.
+Kint {-5 °C|mínusz öt Celsius-fok|mínusz öt fok} van.
+Eladó egy {54 nm-es|ötvennégy négyzetméteres} lakás.
+A telek {800 m2|nyolcszáz négyzetméter}, a ház {120 m²|százhúsz négyzetméter}.
+A tilosban {90 km/h-val|kilencven kilométer per órával|kilencven kilométer/órával} ment.
+A keret {60x90 cm|hatvanszor kilencven centiméter|hatvan x kilencven centiméter}.
+Az akksi {5000 mAh-s|ötezer milliamperórás}.
+Az új {128 GB-os|százhuszonnyolc gigabájtos} telefont kérem.
+
+# money
+A belépő {2500 Ft|kétezer-ötszáz forint}, gyereknek {1.200,- Ft|ezerkétszáz forint}.
+{20 Ft-ért|Húsz forintért|húsz forintért} adják a kiflit az akcióban.
+Az albérlet {180 eFt/hó|száznyolcvanezer forint per hó|száznyolcvanezer forint havonta} plusz rezsi.
+Az autó ára {3,2 M Ft|három egész két tized millió forint}.
+Kábé {50 ezer forintot|ötven ezer forintot|ötvenezer forintot} költöttem.
+A szállás {45 €|negyvenöt euró} éjszakánként.
+A beruházás {12 mrd Ft-ba|tizenkét milliárd forintba} került.
+Két {500-ast|ötszázast} adott vissza.
+
+# other
+Az adatok {30%-os|harminc százalékos} növekedést mutatnak.
+A diákok {50%-a|ötven százaléka} elkésett.
+Az árak {7,5%-kal|hét egész öt tized százalékkal|hét és fél százalékkal} nőttek.
+Kaptam egy {4-est|négyest} matekból meg egy {5-öst|ötöst} tesiből.
+A {6-os|hatos} villamossal gyere, ne a {4-essel|négyessel}.
+Az {M7-esen|M hetesen} dugó van.
+A lakosság {2/3-a|kétharmada} nem szavazott.
+Adj hozzá {1/2 kg|fél kilogramm|fél kiló} cukrot.
+Hívj a {06-30/123-4567|nulla hat, harminc, egy kettő három, négy öt hat hét} számon.
+A felhasználók {10-ből|tízből} {8-an|nyolcan} elégedettek.
+A Fő {u.|utca} {12.|tizenkettes|tizenkettő} szám alatt lakom.
+Vegyél {pl.|például} almát, körtét {stb.|és a többi|satöbbi.}
+{Kb.|Körülbelül} {20|húsz} perc múlva ott vagyok.
+A {3-as|hármas} metró pótlása {ill.|illetve} a busz is késik.
+Csak {2 db|két darab} maradt raktáron, {max.|maximum} {4 fő|négy fő} fér be.
+Vigyél a {8-ra|nyolcra} is egy széket.
+A {COVID-19|COVID tizenkilenc} után sokan otthonról dolgoznak.
+A tanulók {1/3-a|egyharmada} busszal jár, {1/2-e|fele} gyalog.
+Csatolom az {1. sz.|egyes számú|első számú} mellékletet.
+{Vki|Valaki} hívott a {112-ről|száztizenkettőről}?

@@ -100,12 +100,11 @@
   ostatní zvuky. Stopu můžete ztlumit nebo smazat, vystřihnout z ní část, vzít krok zpět, přidat na ni vlastní zvuk a
   posouvat ho po časové ose. Mix přehrajete od libovolného místa a exportujete jako zvuk, u videa i s původním obrazem.
   Zpěv zůstane v hudbě. Modul **Řeč, hudba a efekty** nainstalujte v **Nastavení** > **Moduly**.
-* **Normox píše čísla slovy:** karta Řeč má panel **Normox** pro čísla, data, jednotky a zkratky. **Nahradit** je
-  zapíše slovy ve tvaru, který věta potřebuje. **Zvýraznit** nechá text, jak je, a řeč řekne slova. Lze to použít na
-  celý text, na vybranou část nebo automaticky při psaní. Kliknutím na změněné místo vyberete jinou podobu nebo ho
-  vrátíte; funguje i krok zpět. Kniha a Úpravy mají přepínač **Normox**. Funguje v 16 jazycích, je vypnutý, dokud ho
-  nepoužijete, a u jiných jazyků se nezobrazuje. Při prvním použití se stáhnou jeho modely (27 MB) a Mimvox je pak
-  udržuje aktuální.
+* **Normox píše čísla slovy:** karta Řeč má panel **Normox** pro čísla, data, jednotky a zkratky. **Nahradit** je zapíše
+  slovy ve tvaru, který věta potřebuje. **Zvýraznit** nechá text, jak je, a řeč řekne slova. Lze to použít na celý text,
+  na vybranou část nebo automaticky při psaní. Kliknutím na změněné místo vyberete jinou podobu nebo ho vrátíte; funguje
+  i krok zpět. Kniha a Úpravy mají přepínač **Normox**. Funguje ve všech 70 jazycích a je vypnutý, dokud ho nepoužijete.
+  Při prvním použití se stáhnou jeho modely (27 MB) a Mimvox je pak udržuje aktuální.
 * **Vyberte, jak číst nejistá čísla v knize:** se zapnutým **Normox** ukáže Kniha místa, kterými si Normox není jistý.
   Než se kniha načte, vyberte jinou podobu nebo napište vlastní. V textu knihy číslice zůstanou.
 * **Mužský nebo ženský hlas se vybírá v Generovat:** v Knize se tlačítko **Generovat** u role nově ptá na **Auto**,

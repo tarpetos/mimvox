@@ -55,6 +55,9 @@ class Language:
         cldr = json.loads((self.folder / "cldr.json").read_text("utf-8"))
         more = json.loads((self.folder / "additions.json").read_text("utf-8"))
         self.rules = cldr["numbers"]
+        # Words that CLDR has wrong: its Ukrainian trillion is "більйон", which nobody says for 10 to the 12th.
+        for wrong, right in more.get("number_words", {}).items():
+            self.rules = json.loads(json.dumps(self.rules, ensure_ascii=False).replace(wrong, right))
         for table, changes in more.get("rules", {}).items():
             rules = self.rules[table]["int"]
             self.rules[table]["int"] = [[first, by, changes.get(str(first), body)] for first, by, body in rules]
@@ -359,7 +362,7 @@ class Language:
         self.more_tables = set(more.get("more_tables", []))
         self.tables |= dict.fromkeys(more.get("more_tables", []), (False, "", "", False))
         self.prefix = "%%prefixconjoined" if "%%prefixconjoined" in self.rules else ""
-        self.first = more.get("first_table", next(iter(self.tables)))
+        self.first = more.get("first_table", next(iter(self.tables), ""))
         # The masculine count, as it stands before "million".
         self.counting = next(
             (n for n, about in self.tables.items() if about[:3] == (False, "masculine", "")), self.first

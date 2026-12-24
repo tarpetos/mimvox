@@ -1,0 +1,2920 @@
+{
+ "numbers": {
+  "%spellout-numbering-year": {
+   "int": [
+    [0, 1, "=%spellout-numbering="],
+    [1100, 100, "<< hundrað[ og >>]"],
+    [10000, 10000, "=%spellout-numbering="]
+   ],
+   "dec": "=0.0="
+  },
+  "%spellout-numbering": {
+   "int": [
+    [0, 1, "=%spellout-cardinal-masculine="]
+   ]
+  },
+  "%spellout-cardinal-masculine": {
+   "int": [
+    [0, 1, "núll"],
+    [1, 1, "einn"],
+    [2, 1, "tveir"],
+    [3, 1, "þrír"],
+    [4, 1, "fjórir"],
+    [5, 1, "fimm"],
+    [6, 1, "sex"],
+    [7, 1, "sjó"],
+    [8, 1, "átta"],
+    [9, 1, "níu"],
+    [10, 10, "tíu"],
+    [11, 10, "ellefu"],
+    [12, 10, "tólf"],
+    [13, 10, "þrettán"],
+    [14, 10, "fjórtán"],
+    [15, 10, "fimmtán"],
+    [16, 10, "sextán"],
+    [17, 10, "sautján"],
+    [18, 10, "átján"],
+    [19, 10, "nítján"],
+    [20, 10, "tuttugu[ og >>]"],
+    [30, 10, "þrjátíu[ og >>]"],
+    [40, 10, "fjörutíu[ og >>]"],
+    [50, 10, "fimmtíu[ og >>]"],
+    [60, 10, "sextíu[ og >>]"],
+    [70, 10, "sjötíu[ og >>]"],
+    [80, 10, "áttatíu[ og >>]"],
+    [90, 10, "níutíu[ og >>]"],
+    [100, 100, "<%spellout-cardinal-neuter<­hundrað[ og >>]"],
+    [1000, 1000, "<%spellout-cardinal-neuter< þúsund[ og >>]"],
+    [1000000, 1000000, "ein millión[ og >>]"],
+    [2000000, 1000000, "<%spellout-cardinal-feminine< milliónur[ og >>]"],
+    [1000000000, 1000000000, "ein milliarð[ og >>]"],
+    [2000000000, 1000000000, "<%spellout-cardinal-feminine< milliarður[ og >>]"],
+    [1000000000000, 1000000000000, "ein billión[ og >>]"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-feminine< billiónur[ og >>]"],
+    [1000000000000000, 1000000000000000, "ein billiarð[ og >>]"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-feminine< billiarður[ og >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< komma >>"
+  },
+  "%spellout-cardinal-neuter": {
+   "int": [
+    [0, 1, "núll"],
+    [1, 1, "eitt"],
+    [2, 1, "tvö"],
+    [3, 1, "þrjú"],
+    [4, 1, "fjögur"],
+    [5, 1, "=%spellout-cardinal-masculine="],
+    [20, 10, "tuttugu[ og >>]"],
+    [30, 10, "þrjátíu[ og >>]"],
+    [40, 10, "fjörutíu[ og >>]"],
+    [50, 10, "fimmtíu[ og >>]"],
+    [60, 10, "sextíu[ og >>]"],
+    [70, 10, "sjötíu[ og >>]"],
+    [80, 10, "áttatíu[ og >>]"],
+    [90, 10, "níutíu[ og >>]"],
+    [100, 100, "<%spellout-cardinal-neuter<­hundrað[ og >>]"],
+    [1000, 1000, "<%spellout-cardinal-neuter< þúsund[ og >>]"],
+    [1000000, 1000000, "ein millión[ og >>]"],
+    [2000000, 1000000, "<%spellout-cardinal-feminine< milliónur[ og >>]"],
+    [1000000000, 1000000000, "ein milliarð[ og >>]"],
+    [2000000000, 1000000000, "<%spellout-cardinal-feminine< milliarður[ og >>]"],
+    [1000000000000, 1000000000000, "ein billión[ og >>]"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-feminine< billiónur[ og >>]"],
+    [1000000000000000, 1000000000000000, "ein billiarð[ og >>]"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-feminine< billiarður[ og >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<< komma >>"
+  },
+  "%spellout-cardinal-feminine": {
+   "int": [
+    [0, 1, "núll"],
+    [1, 1, "ein"],
+    [2, 1, "tvær"],
+    [3, 1, "þrjár"],
+    [4, 1, "fjórar"],
+    [5, 1, "=%spellout-cardinal-masculine="],
+    [20, 10, "tuttugu[ og >>]"],
+    [30, 10, "þrjátíu[ og >>]"],
+    [40, 10, "fjörutíu[ og >>]"],
+    [50, 10, "fimmtíu[ og >>]"],
+    [60, 10, "sextíu[ og >>]"],
+    [70, 10, "sjötíu[ og >>]"],
+    [80, 10, "áttatíu[ og >>]"],
+    [90, 10, "níutíu[ og >>]"],
+    [100, 100, "<%spellout-cardinal-neuter<­hundrað[ og >>]"],
+    [1000, 1000, "<%spellout-cardinal-neuter< þúsund[ og >>]"],
+    [1000000, 1000000, "ein millión[ og >>]"],
+    [2000000, 1000000, "<%spellout-cardinal-feminine< milliónur[ og >>]"],
+    [1000000000, 1000000000, "ein milliarð[ og >>]"],
+    [2000000000, 1000000000, "<%spellout-cardinal-feminine< milliarður[ og >>]"],
+    [1000000000000, 1000000000000, "ein billión[ og >>]"],
+    [2000000000000, 1000000000000, "<%spellout-cardinal-feminine< billiónur[ og >>]"],
+    [1000000000000000, 1000000000000000, "ein billiarð[ og >>]"],
+    [2000000000000000, 1000000000000000, "<%spellout-cardinal-feminine< billiarður[ og >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0.#="]
+   ],
+   "dec": "<< komma >>"
+  }
+ },
+ "plurals": {
+  "one": "t = 0 and i % 10 = 1 and i % 100 != 11 or t % 10 = 1 and t % 100 != 11"
+ },
+ "units": {
+  "acceleration-g-force": {
+   "gender": "feminine",
+   "short": [
+    "G"
+   ],
+   "forms": {
+    "one|": "þyngdarhröðun",
+    "one|accusative": "þyngdarhröðun",
+    "one|dative": "þyngdarhröðun",
+    "one|genitive": "þyngdarhröðunar",
+    "other|": "þyngdarhraðanir",
+    "other|accusative": "þyngdarhraðanir",
+    "other|dative": "þyngdarhröðunum",
+    "other|genitive": "þyngdarhraðana"
+   }
+  },
+  "acceleration-meter-per-square-second": {
+   "gender": "masculine",
+   "short": [
+    "m/s²"
+   ],
+   "forms": {
+    "one|": "metri á sekúndu, á sekúndu",
+    "one|accusative": "metra á sekúndu, á sekúndu",
+    "one|dative": "metra á sekúndu, á sekúndu",
+    "one|genitive": "metra á sekúndu, á sekúndu",
+    "other|": "metrar á sekúndu, á sekúndu",
+    "other|accusative": "metra á sekúndu, á sekúndu",
+    "other|dative": "metrum á sekúndu, á sekúndu",
+    "other|genitive": "metra á sekúndu, á sekúndu"
+   }
+  },
+  "angle-arc-minute": {
+   "gender": "feminine",
+   "short": [
+    "′",
+    "bogamín."
+   ],
+   "forms": {
+    "one|": "bogamínúta",
+    "one|accusative": "bogamínútu",
+    "one|dative": "bogamínútu",
+    "one|genitive": "bogamínútu",
+    "other|": "bogamínútur",
+    "other|accusative": "bogamínútur",
+    "other|dative": "bogamínútum",
+    "other|genitive": "bogamínútna"
+   }
+  },
+  "angle-arc-second": {
+   "gender": "feminine",
+   "short": [
+    "″",
+    "bogasek."
+   ],
+   "forms": {
+    "one|": "bogasekúnda",
+    "one|accusative": "bogasekúndu",
+    "one|dative": "bogasekúndu",
+    "one|genitive": "bogasekúndu",
+    "other|": "bogasekúndur",
+    "other|accusative": "bogasekúndur",
+    "other|dative": "bogasekúndum",
+    "other|genitive": "bogasekúndna"
+   }
+  },
+  "angle-degree": {
+   "gender": "feminine",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "one|": "gráða",
+    "one|accusative": "gráðu",
+    "one|dative": "gráðu",
+    "one|genitive": "gráðu",
+    "other|": "gráður",
+    "other|accusative": "gráður",
+    "other|dative": "gráðum",
+    "other|genitive": "gráða"
+   }
+  },
+  "angle-radian": {
+   "gender": "masculine",
+   "short": [
+    "rad"
+   ],
+   "forms": {
+    "one|": "radían",
+    "one|accusative": "radían",
+    "one|dative": "radíani",
+    "one|genitive": "radíans",
+    "other|": "radíanar",
+    "other|accusative": "radíana",
+    "other|dative": "radíönum",
+    "other|genitive": "radíana"
+   }
+  },
+  "angle-revolution": {
+   "gender": "masculine",
+   "short": [
+    "rev",
+    "sn."
+   ],
+   "forms": {
+    "one|": "snúningur",
+    "one|accusative": "snúning",
+    "one|dative": "snúningi",
+    "one|genitive": "snúnings",
+    "other|": "snúningar",
+    "other|accusative": "snúninga",
+    "other|dative": "snúningum",
+    "other|genitive": "snúninga"
+   }
+  },
+  "angle-steradian": {
+   "gender": "",
+   "short": [
+    "sr"
+   ],
+   "forms": {
+    "one|": "steradíani",
+    "other|": "steradíanar"
+   }
+  },
+  "area-acre": {
+   "gender": "",
+   "short": [
+    "ac",
+    "ek."
+   ],
+   "forms": {
+    "one|": "ekra",
+    "other|": "ekrur"
+   }
+  },
+  "area-dunam": {
+   "gender": "",
+   "short": [
+    "dunam",
+    "dúnam"
+   ],
+   "forms": {
+    "other|": "dúnöm"
+   }
+  },
+  "area-hectare": {
+   "gender": "masculine",
+   "short": [
+    "ha"
+   ],
+   "forms": {
+    "one|": "hektari",
+    "one|accusative": "hektara",
+    "one|dative": "hektara",
+    "one|genitive": "hektara",
+    "other|": "hektarar",
+    "other|accusative": "hektara",
+    "other|dative": "hekturum",
+    "other|genitive": "hektara"
+   }
+  },
+  "area-square-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "cm²"
+   ],
+   "forms": {
+    "one|": "fersentimetri",
+    "one|accusative": "fersentimetra",
+    "one|dative": "fersentimetra",
+    "one|genitive": "fersentimetra",
+    "other|": "fersentimetrar",
+    "other|accusative": "fersentimetra",
+    "other|dative": "fersentimetrum",
+    "other|genitive": "fersentimetra"
+   }
+  },
+  "area-square-foot": {
+   "gender": "",
+   "short": [
+    "ft²",
+    "ferfet"
+   ],
+   "forms": {
+    "other|": "ferfet"
+   }
+  },
+  "area-square-inch": {
+   "gender": "",
+   "short": [
+    "in²",
+    "t²"
+   ],
+   "forms": {
+    "one|": "fertomma",
+    "other|": "fertommur"
+   }
+  },
+  "area-square-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "km²"
+   ],
+   "forms": {
+    "one|": "ferkílómetri",
+    "one|accusative": "ferkílómetra",
+    "one|dative": "ferkílómetra",
+    "one|genitive": "ferkílómetra",
+    "other|": "ferkílómetrar",
+    "other|accusative": "ferkílómetra",
+    "other|dative": "ferkílómetrum",
+    "other|genitive": "ferkílómetra"
+   }
+  },
+  "area-square-meter": {
+   "gender": "masculine",
+   "short": [
+    "m²"
+   ],
+   "forms": {
+    "one|": "fermetri",
+    "one|accusative": "fermetra",
+    "one|dative": "fermetra",
+    "one|genitive": "fermetra",
+    "other|": "fermetrar",
+    "other|accusative": "fermetra",
+    "other|dative": "fermetrum",
+    "other|genitive": "fermetra"
+   }
+  },
+  "area-square-mile": {
+   "gender": "",
+   "short": [
+    "fermíla",
+    "fermílur"
+   ],
+   "forms": {
+    "one|": "fermíla",
+    "other|": "fermílur"
+   }
+  },
+  "area-square-yard": {
+   "gender": "",
+   "short": [
+    "yd²"
+   ],
+   "forms": {
+    "one|": "feryard",
+    "other|": "feryardar"
+   }
+  },
+  "concentr-item": {
+   "gender": "neuter",
+   "short": [
+    "item",
+    "atriði"
+   ],
+   "forms": {
+    "one|genitive": "atriðis",
+    "other|": "atriði",
+    "other|accusative": "atriði",
+    "other|dative": "atriðum",
+    "other|genitive": "atriða"
+   }
+  },
+  "concentr-karat": {
+   "gender": "neuter",
+   "short": [
+    "kt"
+   ],
+   "forms": {
+    "one|": "karat",
+    "one|accusative": "karat",
+    "one|dative": "karati",
+    "one|genitive": "karats",
+    "other|": "karöt",
+    "other|accusative": "karöt",
+    "other|dative": "karötum",
+    "other|genitive": "karata"
+   }
+  },
+  "concentr-katal": {
+   "gender": "",
+   "short": [
+    "kat"
+   ],
+   "forms": {
+    "one|": "katal",
+    "other|": "katöl"
+   }
+  },
+  "concentr-milligram-ofglucose-per-deciliter": {
+   "gender": "neuter",
+   "short": [
+    "mg/dL",
+    "mg/dl"
+   ],
+   "forms": {
+    "one|": "milligramm á desílítra",
+    "one|accusative": "milligramm á desílítra",
+    "one|dative": "milligrammi á desílítra",
+    "one|genitive": "milligramms á desílítra",
+    "other|": "milligrömm á desílítra",
+    "other|accusative": "milligrömm á desílítra",
+    "other|dative": "milligrömmum á desílítra",
+    "other|genitive": "milligramma á desílítra"
+   }
+  },
+  "concentr-millimole-per-liter": {
+   "gender": "neuter",
+   "short": [
+    "mmol/L",
+    "mmól/l"
+   ],
+   "forms": {
+    "one|": "millimól á lítra",
+    "one|accusative": "millimól á lítra",
+    "one|dative": "millimóli á lítra",
+    "one|genitive": "millimóls á lítra",
+    "other|": "millimól á lítra",
+    "other|accusative": "millimól á lítra",
+    "other|dative": "millimólum á lítra",
+    "other|genitive": "millimóla á lítra"
+   }
+  },
+  "concentr-mole": {
+   "gender": "neuter",
+   "short": [
+    "mol",
+    "mól"
+   ],
+   "forms": {
+    "one|dative": "móli",
+    "one|genitive": "móls",
+    "other|": "mól",
+    "other|accusative": "mól",
+    "other|dative": "mólum",
+    "other|genitive": "móla"
+   }
+  },
+  "concentr-ofglucose": {
+   "gender": "",
+   "short": [
+    "Glc"
+   ],
+   "forms": {
+    "one|": "af glúkósa",
+    "other|": "af glúkósa"
+   }
+  },
+  "concentr-part": {
+   "gender": "",
+   "short": [
+    "hluti",
+    "hlutar"
+   ],
+   "forms": {
+    "one|": "hluti",
+    "other|": "hlutar"
+   }
+  },
+  "concentr-part-per-1e6": {
+   "gender": "masculine",
+   "short": [
+    "ppm"
+   ],
+   "forms": {
+    "one|": "milljónarhluti",
+    "one|accusative": "milljónarhluta",
+    "one|dative": "milljónarhluta",
+    "one|genitive": "milljónarhluta",
+    "other|": "milljónarhlutar",
+    "other|accusative": "milljónarhluta",
+    "other|dative": "milljónarhlutum",
+    "other|genitive": "milljónarhluta"
+   }
+  },
+  "concentr-part-per-1e9": {
+   "gender": "masculine",
+   "short": [
+    "ppb"
+   ],
+   "forms": {
+    "one|": "hluti á milljarð",
+    "one|accusative": "hluta á milljarð",
+    "one|dative": "hluta á milljarð",
+    "one|genitive": "hluta á milljarð",
+    "other|": "hlutar á milljarð",
+    "other|accusative": "hluta á milljarð",
+    "other|dative": "hlutum á milljarð",
+    "other|genitive": "hluta á milljarð"
+   }
+  },
+  "concentr-percent": {
+   "gender": "neuter",
+   "short": [
+    "%"
+   ],
+   "forms": {
+    "one|": "prósent",
+    "one|accusative": "prósent",
+    "one|dative": "prósenti",
+    "one|genitive": "prósents",
+    "other|": "prósent",
+    "other|accusative": "prósent",
+    "other|dative": "prósentum",
+    "other|genitive": "prósenta"
+   }
+  },
+  "concentr-permille": {
+   "gender": "neuter",
+   "short": [
+    "‰"
+   ],
+   "forms": {
+    "one|": "prómill",
+    "one|accusative": "prómill",
+    "one|dative": "prómilli",
+    "one|genitive": "prómills",
+    "other|": "prómill",
+    "other|accusative": "prómill",
+    "other|dative": "prómillum",
+    "other|genitive": "prómilla"
+   }
+  },
+  "concentr-permyriad": {
+   "gender": "neuter",
+   "short": [
+    "‱"
+   ],
+   "forms": {
+    "one|": "permyriad",
+    "one|accusative": "permyriad",
+    "one|dative": "permyriadi",
+    "one|genitive": "permyriads",
+    "other|": "permyriad",
+    "other|accusative": "permyriad",
+    "other|dative": "permyriadum",
+    "other|genitive": "permyriada"
+   }
+  },
+  "consumption-liter-per-100-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "L/100km",
+    "l/100 km"
+   ],
+   "forms": {
+    "one|": "lítri á 100 kílómetra",
+    "one|accusative": "lítra á 100 kílómetra",
+    "one|dative": "lítra á 100 kílómetra",
+    "one|genitive": "lítra á 100 kílómetra",
+    "other|": "lítrar á 100 kílómetra",
+    "other|accusative": "lítra á 100 kílómetra",
+    "other|dative": "lítrum á 100 kílómetra",
+    "other|genitive": "lítra á 100 kílómetra"
+   }
+  },
+  "consumption-liter-per-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "L/km",
+    "l/km"
+   ],
+   "forms": {
+    "one|": "lítri á kílómetra",
+    "one|accusative": "lítra á kílómetra",
+    "one|dative": "lítra á kílómetra",
+    "one|genitive": "lítra á kílómetra",
+    "other|": "lítrar á kílómetra",
+    "other|accusative": "lítra á kílómetra",
+    "other|dative": "lítrum á kílómetra",
+    "other|genitive": "lítra á kílómetra"
+   }
+  },
+  "consumption-mile-per-gallon": {
+   "gender": "",
+   "short": [
+    "mpg US",
+    "mí./gal."
+   ],
+   "forms": {
+    "one|": "míla á gallon",
+    "other|": "mílur á gallon"
+   }
+  },
+  "consumption-mile-per-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "mpg Imp.",
+    "mí./br.g."
+   ],
+   "forms": {
+    "one|": "míla á breskt gallon",
+    "other|": "mílur á breskt gallon"
+   }
+  },
+  "digital-bit": {
+   "gender": "masculine",
+   "short": [
+    "biti",
+    "bitar"
+   ],
+   "forms": {
+    "one|": "biti",
+    "one|accusative": "bita",
+    "one|dative": "bita",
+    "one|genitive": "bita",
+    "other|": "bitar",
+    "other|accusative": "bita",
+    "other|dative": "bitum",
+    "other|genitive": "bita"
+   }
+  },
+  "digital-byte": {
+   "gender": "neuter",
+   "short": [
+    "byte",
+    "bæti"
+   ],
+   "forms": {
+    "one|genitive": "bætis",
+    "other|": "bæti",
+    "other|accusative": "bæti",
+    "other|dative": "bætum",
+    "other|genitive": "bæta"
+   }
+  },
+  "digital-gigabit": {
+   "gender": "masculine",
+   "short": [
+    "Gb"
+   ],
+   "forms": {
+    "one|": "gígabiti",
+    "one|accusative": "gígabita",
+    "one|dative": "gígabita",
+    "one|genitive": "gígabita",
+    "other|": "gígabitar",
+    "other|accusative": "gígabita",
+    "other|dative": "gígabitum",
+    "other|genitive": "gígabita"
+   }
+  },
+  "digital-gigabyte": {
+   "gender": "neuter",
+   "short": [
+    "GB"
+   ],
+   "forms": {
+    "one|": "gígabæti",
+    "one|accusative": "gígabæti",
+    "one|dative": "gígabæti",
+    "one|genitive": "gígabætis",
+    "other|": "gígabæti",
+    "other|accusative": "gígabæti",
+    "other|dative": "gígabætum",
+    "other|genitive": "gígabæta"
+   }
+  },
+  "digital-kilobit": {
+   "gender": "masculine",
+   "short": [
+    "kb"
+   ],
+   "forms": {
+    "one|": "kílóbiti",
+    "one|accusative": "kílóbita",
+    "one|dative": "kílóbita",
+    "one|genitive": "kílóbita",
+    "other|": "kílóbitar",
+    "other|accusative": "kílóbita",
+    "other|dative": "kílóbitum",
+    "other|genitive": "kílóbita"
+   }
+  },
+  "digital-kilobyte": {
+   "gender": "neuter",
+   "short": [
+    "kB"
+   ],
+   "forms": {
+    "one|": "kílóbæti",
+    "one|accusative": "kílóbæti",
+    "one|dative": "kílóbæti",
+    "one|genitive": "kílóbætis",
+    "other|": "kílóbæti",
+    "other|accusative": "kílóbæti",
+    "other|dative": "kílóbætum",
+    "other|genitive": "kílóbæta"
+   }
+  },
+  "digital-megabit": {
+   "gender": "masculine",
+   "short": [
+    "Mb"
+   ],
+   "forms": {
+    "one|": "megabiti",
+    "one|accusative": "megabita",
+    "one|dative": "megabita",
+    "one|genitive": "megabita",
+    "other|": "megabitar",
+    "other|accusative": "megabita",
+    "other|dative": "megabitum",
+    "other|genitive": "megabita"
+   }
+  },
+  "digital-megabyte": {
+   "gender": "neuter",
+   "short": [
+    "MB"
+   ],
+   "forms": {
+    "one|": "megabæti",
+    "one|accusative": "megabæti",
+    "one|dative": "megabæti",
+    "one|genitive": "megabætis",
+    "other|": "megabæti",
+    "other|accusative": "megabæti",
+    "other|dative": "megabætum",
+    "other|genitive": "megabæta"
+   }
+  },
+  "digital-petabyte": {
+   "gender": "neuter",
+   "short": [
+    "PB"
+   ],
+   "forms": {
+    "one|": "petabæti",
+    "one|accusative": "petabæti",
+    "one|dative": "petabæti",
+    "one|genitive": "petabætis",
+    "other|": "petabæti",
+    "other|accusative": "petabæti",
+    "other|dative": "petabætum",
+    "other|genitive": "petabæta"
+   }
+  },
+  "digital-terabit": {
+   "gender": "masculine",
+   "short": [
+    "Tb"
+   ],
+   "forms": {
+    "one|": "terabiti",
+    "one|accusative": "terabita",
+    "one|dative": "terabita",
+    "one|genitive": "terabita",
+    "other|": "terabitar",
+    "other|accusative": "terabita",
+    "other|dative": "terabitum",
+    "other|genitive": "terabita"
+   }
+  },
+  "digital-terabyte": {
+   "gender": "neuter",
+   "short": [
+    "TB"
+   ],
+   "forms": {
+    "one|": "terabæti",
+    "one|accusative": "terabæti",
+    "one|dative": "terabæti",
+    "one|genitive": "terabætis",
+    "other|": "terabæti",
+    "other|accusative": "terabæti",
+    "other|dative": "terabætum",
+    "other|genitive": "terabæta"
+   }
+  },
+  "duration-century": {
+   "gender": "feminine",
+   "short": [
+    "c",
+    "árh"
+   ],
+   "forms": {
+    "one|": "öld",
+    "one|accusative": "öld",
+    "one|dative": "öld",
+    "one|genitive": "aldar",
+    "other|": "aldir",
+    "other|accusative": "aldir",
+    "other|dative": "öldum",
+    "other|genitive": "alda"
+   }
+  },
+  "duration-day": {
+   "gender": "masculine",
+   "short": [
+    "dagur",
+    "dagar"
+   ],
+   "forms": {
+    "one|": "dagur",
+    "one|accusative": "dag",
+    "one|dative": "degi",
+    "one|genitive": "dags",
+    "other|": "dagar",
+    "other|accusative": "daga",
+    "other|dative": "dögum",
+    "other|genitive": "daga"
+   }
+  },
+  "duration-decade": {
+   "gender": "masculine",
+   "short": [
+    "dec",
+    "árat."
+   ],
+   "forms": {
+    "one|": "áratugur",
+    "one|accusative": "áratug",
+    "one|dative": "áratugi",
+    "one|genitive": "áratugs",
+    "other|": "áratugir",
+    "other|accusative": "áratugi",
+    "other|dative": "áratugum",
+    "other|genitive": "áratuga"
+   }
+  },
+  "duration-hour": {
+   "gender": "feminine",
+   "short": [
+    "h",
+    "klst."
+   ],
+   "forms": {
+    "one|": "klukkustund",
+    "one|accusative": "klukkustund",
+    "one|dative": "klukkustund",
+    "one|genitive": "klukkustundar",
+    "other|": "klukkustundir",
+    "other|accusative": "klukkustundir",
+    "other|dative": "klukkustundum",
+    "other|genitive": "klukkustunda"
+   }
+  },
+  "duration-microsecond": {
+   "gender": "feminine",
+   "short": [
+    "μs"
+   ],
+   "forms": {
+    "one|": "míkrósekúnda",
+    "one|accusative": "míkrósekúndu",
+    "one|dative": "míkrósekúndu",
+    "one|genitive": "míkrósekúndu",
+    "other|": "míkrósekúndur",
+    "other|accusative": "míkrósekúndur",
+    "other|dative": "míkrósekúndum",
+    "other|genitive": "míkrósekúndna"
+   }
+  },
+  "duration-millisecond": {
+   "gender": "feminine",
+   "short": [
+    "ms"
+   ],
+   "forms": {
+    "one|": "millisekúnda",
+    "one|accusative": "millisekúndu",
+    "one|dative": "millisekúndu",
+    "one|genitive": "millisekúndu",
+    "other|": "millisekúndur",
+    "other|accusative": "millisekúndur",
+    "other|dative": "millisekúndum",
+    "other|genitive": "millisekúndna"
+   }
+  },
+  "duration-minute": {
+   "gender": "feminine",
+   "short": [
+    "min",
+    "mín."
+   ],
+   "forms": {
+    "one|": "mínúta",
+    "one|accusative": "mínútu",
+    "one|dative": "mínútu",
+    "one|genitive": "mínútu",
+    "other|": "mínútur",
+    "other|accusative": "mínútur",
+    "other|dative": "mínútum",
+    "other|genitive": "mínútna"
+   }
+  },
+  "duration-month": {
+   "gender": "masculine",
+   "short": [
+    "m",
+    "mán."
+   ],
+   "forms": {
+    "one|": "mánuður",
+    "one|accusative": "mánuð",
+    "one|dative": "mánuði",
+    "one|genitive": "mánaðar",
+    "other|": "mánuðir",
+    "other|accusative": "mánuði",
+    "other|dative": "mánuðum",
+    "other|genitive": "mánaða"
+   }
+  },
+  "duration-nanosecond": {
+   "gender": "feminine",
+   "short": [
+    "ns"
+   ],
+   "forms": {
+    "one|": "nanósekúnda",
+    "one|accusative": "nanósekúndu",
+    "one|dative": "nanósekúndu",
+    "one|genitive": "nanósekúndu",
+    "other|": "nanósekúndur",
+    "other|accusative": "nanósekúndur",
+    "other|dative": "nanósekúndum",
+    "other|genitive": "nanósekúndna"
+   }
+  },
+  "duration-night": {
+   "gender": "feminine",
+   "short": [
+    "nótt",
+    "næt."
+   ],
+   "forms": {
+    "one|": "nótt",
+    "one|accusative": "nótt",
+    "one|dative": "nótt",
+    "one|genitive": "nætur",
+    "other|": "nætur",
+    "other|accusative": "nætur",
+    "other|dative": "nóttum",
+    "other|genitive": "nótta"
+   }
+  },
+  "duration-quarter": {
+   "gender": "masculine",
+   "short": [
+    "q",
+    "ársfj."
+   ],
+   "forms": {
+    "one|": "ársfjórðungur",
+    "one|accusative": "ársfjórðung",
+    "one|dative": "ársfjórðungi",
+    "one|genitive": "ársfjórðungs",
+    "other|": "ársfjórðungar",
+    "other|accusative": "ársfjórðunga",
+    "other|dative": "ársfjórðungum",
+    "other|genitive": "ársfjórðunga"
+   }
+  },
+  "duration-second": {
+   "gender": "feminine",
+   "short": [
+    "s",
+    "sek."
+   ],
+   "forms": {
+    "one|": "sekúnda",
+    "one|accusative": "sekúndu",
+    "one|dative": "sekúndu",
+    "one|genitive": "sekúndu",
+    "other|": "sekúndur",
+    "other|accusative": "sekúndur",
+    "other|dative": "sekúndum",
+    "other|genitive": "sekúndna"
+   }
+  },
+  "duration-week": {
+   "gender": "feminine",
+   "short": [
+    "vika",
+    "vikur"
+   ],
+   "forms": {
+    "one|": "vika",
+    "one|accusative": "viku",
+    "one|dative": "viku",
+    "one|genitive": "viku",
+    "other|": "vikur",
+    "other|accusative": "vikur",
+    "other|dative": "vikum",
+    "other|genitive": "vikna"
+   }
+  },
+  "duration-year": {
+   "gender": "neuter",
+   "short": [
+    "y",
+    "ár"
+   ],
+   "forms": {
+    "one|dative": "ári",
+    "one|genitive": "árs",
+    "other|": "ár",
+    "other|accusative": "ár",
+    "other|dative": "árum",
+    "other|genitive": "ára"
+   }
+  },
+  "electric-ampere": {
+   "gender": "neuter",
+   "short": [
+    "A"
+   ],
+   "forms": {
+    "one|": "amper",
+    "one|accusative": "amper",
+    "one|dative": "amperi",
+    "one|genitive": "ampers",
+    "other|": "amper",
+    "other|accusative": "amper",
+    "other|dative": "amperum",
+    "other|genitive": "ampera"
+   }
+  },
+  "electric-coulomb": {
+   "gender": "",
+   "short": [
+    "C"
+   ],
+   "forms": {
+    "one|": "kúlomb",
+    "other|": "kúlomb"
+   }
+  },
+  "electric-farad": {
+   "gender": "",
+   "short": [
+    "F"
+   ],
+   "forms": {
+    "one|": "farad",
+    "other|": "faröd"
+   }
+  },
+  "electric-henry": {
+   "gender": "",
+   "short": [
+    "H"
+   ],
+   "forms": {
+    "one|": "henry",
+    "other|": "henry"
+   }
+  },
+  "electric-milliampere": {
+   "gender": "neuter",
+   "short": [
+    "mA"
+   ],
+   "forms": {
+    "one|": "milliamper",
+    "one|accusative": "milliamper",
+    "one|dative": "milliamperi",
+    "one|genitive": "milliampers",
+    "other|": "milliamper",
+    "other|accusative": "milliamper",
+    "other|dative": "milliamperum",
+    "other|genitive": "milliampera"
+   }
+  },
+  "electric-ohm": {
+   "gender": "neuter",
+   "short": [
+    "Ω"
+   ],
+   "forms": {
+    "one|": "óm",
+    "one|accusative": "óm",
+    "one|dative": "ómi",
+    "one|genitive": "óms",
+    "other|": "óm",
+    "other|accusative": "óm",
+    "other|dative": "ómum",
+    "other|genitive": "óma"
+   }
+  },
+  "electric-siemens": {
+   "gender": "",
+   "short": [
+    "S"
+   ],
+   "forms": {
+    "one|": "símens",
+    "other|": "símens"
+   }
+  },
+  "electric-volt": {
+   "gender": "neuter",
+   "short": [
+    "V"
+   ],
+   "forms": {
+    "one|": "volt",
+    "one|accusative": "volt",
+    "one|dative": "volti",
+    "one|genitive": "volts",
+    "other|": "volt",
+    "other|accusative": "volt",
+    "other|dative": "voltum",
+    "other|genitive": "volta"
+   }
+  },
+  "energy-becquerel": {
+   "gender": "",
+   "short": [
+    "Bq"
+   ],
+   "forms": {
+    "one|": "bekerel",
+    "other|": "bekerel"
+   }
+  },
+  "energy-british-thermal-unit": {
+   "gender": "",
+   "short": [
+    "Btu"
+   ],
+   "forms": {
+    "one|": "Bresk varmaeining",
+    "other|": "Breskar varmaeiningar"
+   }
+  },
+  "energy-calorie": {
+   "gender": "feminine",
+   "short": [
+    "cal"
+   ],
+   "forms": {
+    "one|": "kaloría",
+    "one|accusative": "kaloríu",
+    "one|dative": "kaloríu",
+    "one|genitive": "kaloríu",
+    "other|": "kaloríur",
+    "other|accusative": "kaloríur",
+    "other|dative": "kaloríum",
+    "other|genitive": "kaloría"
+   }
+  },
+  "energy-calorie-it": {
+   "gender": "",
+   "short": [
+    "cal-IT",
+    "kal-IT"
+   ],
+   "forms": {
+    "one|": "hitaeining [IT]",
+    "other|": "hitaeiningar [IT]"
+   }
+  },
+  "energy-electronvolt": {
+   "gender": "",
+   "short": [
+    "eV"
+   ],
+   "forms": {
+    "one|": "rafeindarvolt",
+    "other|": "rafeindarvolt"
+   }
+  },
+  "energy-foodcalorie": {
+   "gender": "",
+   "short": [
+    "kal"
+   ],
+   "forms": {
+    "one|": "hitaeining",
+    "other|": "hitaeiningar"
+   }
+  },
+  "energy-gray": {
+   "gender": "",
+   "short": [
+    "Gy"
+   ],
+   "forms": {
+    "one|": "grei",
+    "other|": "grei"
+   }
+  },
+  "energy-joule": {
+   "gender": "neuter",
+   "short": [
+    "J"
+   ],
+   "forms": {
+    "one|": "júl",
+    "one|accusative": "júl",
+    "one|dative": "júli",
+    "one|genitive": "júls",
+    "other|": "júl",
+    "other|accusative": "júl",
+    "other|dative": "júlum",
+    "other|genitive": "júla"
+   }
+  },
+  "energy-kilocalorie": {
+   "gender": "feminine",
+   "short": [
+    "kcal"
+   ],
+   "forms": {
+    "one|": "kílókaloría",
+    "one|accusative": "kílókaloríu",
+    "one|dative": "kílókaloríu",
+    "one|genitive": "kílókaloríu",
+    "other|": "kílókaloríur",
+    "other|accusative": "kílókaloríur",
+    "other|dative": "kílókaloríum",
+    "other|genitive": "kílókaloría"
+   }
+  },
+  "energy-kilojoule": {
+   "gender": "neuter",
+   "short": [
+    "kJ"
+   ],
+   "forms": {
+    "one|": "kílójúl",
+    "one|accusative": "kílójúl",
+    "one|dative": "kílójúli",
+    "one|genitive": "kílójúls",
+    "other|": "kílójúl",
+    "other|accusative": "kílójúl",
+    "other|dative": "kílójúlum",
+    "other|genitive": "kílójúla"
+   }
+  },
+  "energy-kilowatt-hour": {
+   "gender": "feminine",
+   "short": [
+    "kWh"
+   ],
+   "forms": {
+    "one|": "kílóvattstund",
+    "one|accusative": "kílóvattstund",
+    "one|dative": "kílóvattstund",
+    "one|genitive": "kílóvattstundar",
+    "other|": "kílóvattstundir",
+    "other|accusative": "kílóvattstundir",
+    "other|dative": "kílóvattstundum",
+    "other|genitive": "kílóvattstunda"
+   }
+  },
+  "energy-sievert": {
+   "gender": "",
+   "short": [
+    "Sv"
+   ],
+   "forms": {
+    "one|": "sívert",
+    "other|": "sívert"
+   }
+  },
+  "energy-therm-us": {
+   "gender": "",
+   "short": [
+    "bna varmaeining",
+    "bna varmaeiningar"
+   ],
+   "forms": {
+    "one|": "bandarísk varmaeining",
+    "other|": "bandarískar varmaeiningar"
+   }
+  },
+  "force-kilogram-force": {
+   "gender": "",
+   "short": [
+    "kgf"
+   ],
+   "forms": {
+    "one|": "kílópond",
+    "other|": "kílópond"
+   }
+  },
+  "force-kilowatt-hour-per-100-kilometer": {
+   "gender": "neuter",
+   "short": [
+    "kWh/100km"
+   ],
+   "forms": {
+    "one|": "kílóvatt á 100 kílómetra",
+    "one|accusative": "kílóvatt á 100 kílómetra",
+    "one|dative": "kílóvatti á 100 kílómetra",
+    "one|genitive": "kílóvatts á 100 kílómetra",
+    "other|": "kílóvött á 100 kílómetra",
+    "other|accusative": "kílóvött á 100 kílómetra",
+    "other|dative": "kílóvöttum á 100 kílómetra",
+    "other|genitive": "kílóvatta á 100 kílómetra"
+   }
+  },
+  "force-newton": {
+   "gender": "neuter",
+   "short": [
+    "N"
+   ],
+   "forms": {
+    "one|": "njúton",
+    "one|accusative": "njúton",
+    "one|dative": "njútoni",
+    "one|genitive": "njútons",
+    "other|": "njúton",
+    "other|accusative": "njúton",
+    "other|dative": "njútoni",
+    "other|genitive": "njútons"
+   }
+  },
+  "force-pound-force": {
+   "gender": "",
+   "short": [
+    "lbf"
+   ],
+   "forms": {
+    "one|": "kraftur punds",
+    "other|": "kraftar punds"
+   }
+  },
+  "frequency-gigahertz": {
+   "gender": "neuter",
+   "short": [
+    "GHz"
+   ],
+   "forms": {
+    "one|": "gígahertz",
+    "one|accusative": "gígahertz",
+    "one|dative": "gígahertzi",
+    "one|genitive": "gígahertz",
+    "other|": "gígahertz",
+    "other|accusative": "gígahertz",
+    "other|dative": "gígahertzum",
+    "other|genitive": "gígahertza"
+   }
+  },
+  "frequency-hertz": {
+   "gender": "neuter",
+   "short": [
+    "Hz"
+   ],
+   "forms": {
+    "one|": "hertz",
+    "one|accusative": "hertz",
+    "one|dative": "hertzi",
+    "one|genitive": "hertz",
+    "other|": "hertz",
+    "other|accusative": "hertz",
+    "other|dative": "hertzum",
+    "other|genitive": "hertza"
+   }
+  },
+  "frequency-kilohertz": {
+   "gender": "neuter",
+   "short": [
+    "kHz"
+   ],
+   "forms": {
+    "one|": "kílóhertz",
+    "one|accusative": "kílóhertz",
+    "one|dative": "kílóhertzi",
+    "one|genitive": "kílóhertz",
+    "other|": "kílóhertz",
+    "other|accusative": "kílóhertz",
+    "other|dative": "kílóhertzum",
+    "other|genitive": "kílóhertza"
+   }
+  },
+  "frequency-megahertz": {
+   "gender": "neuter",
+   "short": [
+    "MHz"
+   ],
+   "forms": {
+    "one|": "megahertz",
+    "one|accusative": "megahertz",
+    "one|dative": "megahertzi",
+    "one|genitive": "megahertz",
+    "other|": "megahertz",
+    "other|accusative": "megahertz",
+    "other|dative": "megahertzum",
+    "other|genitive": "megahertza"
+   }
+  },
+  "graphics-dot-per-centimeter": {
+   "gender": "",
+   "short": [
+    "dpcm"
+   ],
+   "forms": {
+    "one|": "pixill á sentimetra",
+    "other|": "pixlar á sentimetra"
+   }
+  },
+  "graphics-dot-per-inch": {
+   "gender": "",
+   "short": [
+    "dpi"
+   ],
+   "forms": {
+    "one|": "pixill á tommu",
+    "other|": "pixlar á tommu"
+   }
+  },
+  "graphics-megapixel": {
+   "gender": "masculine",
+   "short": [
+    "MP"
+   ],
+   "forms": {
+    "one|": "megapixill",
+    "one|accusative": "megapixil",
+    "one|dative": "megapixli",
+    "one|genitive": "megapixils",
+    "other|": "megapixlar",
+    "other|accusative": "megapixla",
+    "other|dative": "megapixlum",
+    "other|genitive": "megapixla"
+   }
+  },
+  "graphics-pixel": {
+   "gender": "masculine",
+   "short": [
+    "px"
+   ],
+   "forms": {
+    "one|": "pixill",
+    "one|accusative": "pixil",
+    "one|dative": "pixli",
+    "one|genitive": "pixils",
+    "other|": "pixlar",
+    "other|accusative": "pixla",
+    "other|dative": "pixlum",
+    "other|genitive": "pixla"
+   }
+  },
+  "graphics-pixel-per-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "ppcm"
+   ],
+   "forms": {
+    "one|": "pixill á sentimetra",
+    "one|accusative": "pixil á sentimetra",
+    "one|dative": "pixli á sentimetra",
+    "one|genitive": "pixils á sentimetra",
+    "other|": "pixlar á sentimetra",
+    "other|accusative": "pixla á sentimetra",
+    "other|dative": "pixlum á sentimetra",
+    "other|genitive": "pixla á sentimetra"
+   }
+  },
+  "graphics-pixel-per-inch": {
+   "gender": "",
+   "short": [
+    "ppi"
+   ],
+   "forms": {
+    "one|": "pixill á tommu",
+    "other|": "pixlar á tommu"
+   }
+  },
+  "length-astronomical-unit": {
+   "gender": "",
+   "short": [
+    "au",
+    "se"
+   ],
+   "forms": {
+    "one|": "stjarnfræðieining",
+    "other|": "stjarnfræðieiningar"
+   }
+  },
+  "length-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "cm"
+   ],
+   "forms": {
+    "one|": "sentimetri",
+    "one|accusative": "sentimetra",
+    "one|dative": "sentimetra",
+    "one|genitive": "sentimetra",
+    "other|": "sentimetrar",
+    "other|accusative": "sentimetra",
+    "other|dative": "sentimetrum",
+    "other|genitive": "sentimetra"
+   }
+  },
+  "length-decimeter": {
+   "gender": "masculine",
+   "short": [
+    "dm"
+   ],
+   "forms": {
+    "one|": "desimetri",
+    "one|accusative": "desimetra",
+    "one|dative": "desimetra",
+    "one|genitive": "desimetra",
+    "other|": "desimetrar",
+    "other|accusative": "desimetra",
+    "other|dative": "desimetrum",
+    "other|genitive": "desimetra"
+   }
+  },
+  "length-earth-radius": {
+   "gender": "",
+   "short": [
+    "R⊕"
+   ],
+   "forms": {
+    "one|": "geisli jarðar",
+    "other|": "geisli jarðar"
+   }
+  },
+  "length-fathom": {
+   "gender": "",
+   "short": [
+    "fth"
+   ],
+   "forms": {
+    "one|": "faðmur",
+    "other|": "faðmar"
+   }
+  },
+  "length-foot": {
+   "gender": "",
+   "short": [
+    "ft",
+    "fet"
+   ],
+   "forms": {
+    "other|": "fet"
+   }
+  },
+  "length-furlong": {
+   "gender": "",
+   "short": [
+    "fur"
+   ],
+   "forms": {
+    "one|": "furlong",
+    "other|": "furlong"
+   }
+  },
+  "length-inch": {
+   "gender": "",
+   "short": [
+    "in",
+    "t."
+   ],
+   "forms": {
+    "one|": "tomma",
+    "other|": "tommur"
+   }
+  },
+  "length-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "km"
+   ],
+   "forms": {
+    "one|": "kílómetri",
+    "one|accusative": "kílómetra",
+    "one|dative": "kílómetra",
+    "one|genitive": "kílómetra",
+    "other|": "kílómetrar",
+    "other|accusative": "kílómetra",
+    "other|dative": "kílómetrum",
+    "other|genitive": "kílómetra"
+   }
+  },
+  "length-light-year": {
+   "gender": "",
+   "short": [
+    "ly",
+    "ljósár"
+   ],
+   "forms": {
+    "other|": "ljósár"
+   }
+  },
+  "length-meter": {
+   "gender": "masculine",
+   "short": [
+    "m"
+   ],
+   "forms": {
+    "one|": "metri",
+    "one|accusative": "metra",
+    "one|dative": "metra",
+    "one|genitive": "metra",
+    "other|": "metrar",
+    "other|accusative": "metra",
+    "other|dative": "metrum",
+    "other|genitive": "metra"
+   }
+  },
+  "length-micrometer": {
+   "gender": "masculine",
+   "short": [
+    "μm"
+   ],
+   "forms": {
+    "one|": "míkrómetri",
+    "one|accusative": "míkrómetra",
+    "one|dative": "míkrómetra",
+    "one|genitive": "míkrómetra",
+    "other|": "míkrómetrar",
+    "other|accusative": "míkrómetra",
+    "other|dative": "míkrómetrum",
+    "other|genitive": "míkrómetra"
+   }
+  },
+  "length-mile": {
+   "gender": "",
+   "short": [
+    "mi",
+    "mí"
+   ],
+   "forms": {
+    "one|": "míla",
+    "other|": "mílur"
+   }
+  },
+  "length-mile-scandinavian": {
+   "gender": "feminine",
+   "short": [
+    "smi",
+    "sæ. míl."
+   ],
+   "forms": {
+    "one|": "sænsk míla",
+    "one|accusative": "sænska mílu",
+    "one|dative": "sænskri mílu",
+    "one|genitive": "sænskrar mílu",
+    "other|": "sænskar mílur",
+    "other|accusative": "sænskar mílur",
+    "other|dative": "sænskum mílum",
+    "other|genitive": "sænskra mílna"
+   }
+  },
+  "length-millimeter": {
+   "gender": "masculine",
+   "short": [
+    "mm"
+   ],
+   "forms": {
+    "one|": "millimetri",
+    "one|accusative": "millimetra",
+    "one|dative": "millimetra",
+    "one|genitive": "millimetra",
+    "other|": "millimetrar",
+    "other|accusative": "millimetra",
+    "other|dative": "millimetrum",
+    "other|genitive": "millimetra"
+   }
+  },
+  "length-nanometer": {
+   "gender": "masculine",
+   "short": [
+    "nm"
+   ],
+   "forms": {
+    "one|": "nanómetri",
+    "one|accusative": "nanómetra",
+    "one|dative": "nanómetra",
+    "one|genitive": "nanómetra",
+    "other|": "nanómetrar",
+    "other|accusative": "nanómetra",
+    "other|dative": "nanómetrum",
+    "other|genitive": "nanómetra"
+   }
+  },
+  "length-nautical-mile": {
+   "gender": "",
+   "short": [
+    "nmi",
+    "sml"
+   ],
+   "forms": {
+    "one|": "sjómíla",
+    "other|": "sjómílur"
+   }
+  },
+  "length-parsec": {
+   "gender": "",
+   "short": [
+    "pc"
+   ],
+   "forms": {
+    "one|": "parsek",
+    "other|": "parsek"
+   }
+  },
+  "length-picometer": {
+   "gender": "masculine",
+   "short": [
+    "pm"
+   ],
+   "forms": {
+    "one|": "píkómetri",
+    "one|accusative": "píkómetra",
+    "one|dative": "píkómetra",
+    "one|genitive": "píkómetra",
+    "other|": "píkómetrar",
+    "other|accusative": "píkómetra",
+    "other|dative": "píkómetrum",
+    "other|genitive": "píkómetra"
+   }
+  },
+  "length-point": {
+   "gender": "neuter",
+   "short": [
+    "pt",
+    "stig"
+   ],
+   "forms": {
+    "one|dative": "stigi",
+    "one|genitive": "stigs",
+    "other|": "stig",
+    "other|accusative": "stig",
+    "other|dative": "stigum",
+    "other|genitive": "stiga"
+   }
+  },
+  "length-solar-radius": {
+   "gender": "",
+   "short": [
+    "R☉",
+    "Rsól"
+   ],
+   "forms": {
+    "one|": "sólarradíus",
+    "other|": "sólarradíusar"
+   }
+  },
+  "length-yard": {
+   "gender": "",
+   "short": [
+    "yd"
+   ],
+   "forms": {
+    "one|": "yard",
+    "other|": "yardar"
+   }
+  },
+  "light-candela": {
+   "gender": "neuter",
+   "short": [
+    "cd",
+    "kerti"
+   ],
+   "forms": {
+    "one|genitive": "kertis",
+    "other|": "kerti",
+    "other|accusative": "kerti",
+    "other|dative": "kertum",
+    "other|genitive": "kerta"
+   }
+  },
+  "light-lumen": {
+   "gender": "neuter",
+   "short": [
+    "lm"
+   ],
+   "forms": {
+    "one|": "lúmen",
+    "one|accusative": "lúmen",
+    "one|dative": "lúmeni",
+    "one|genitive": "lúmens",
+    "other|": "lúmen",
+    "other|accusative": "lúmen",
+    "other|dative": "lúmenum",
+    "other|genitive": "lúmena"
+   }
+  },
+  "light-lux": {
+   "gender": "neuter",
+   "short": [
+    "lx"
+   ],
+   "forms": {
+    "one|": "lúx",
+    "one|accusative": "lúx",
+    "one|dative": "lúxi",
+    "one|genitive": "lúx",
+    "other|": "lúx",
+    "other|accusative": "lúx",
+    "other|dative": "lúxum",
+    "other|genitive": "lúxa"
+   }
+  },
+  "light-solar-luminosity": {
+   "gender": "",
+   "short": [
+    "L☉",
+    "Lsól"
+   ],
+   "forms": {
+    "one|": "ljósafl sólar",
+    "other|": "ljósafl sólar"
+   }
+  },
+  "magnetic-tesla": {
+   "gender": "",
+   "short": [
+    "T"
+   ],
+   "forms": {
+    "one|": "tesla",
+    "other|": "teslur"
+   }
+  },
+  "magnetic-weber": {
+   "gender": "",
+   "short": [
+    "Wb"
+   ],
+   "forms": {
+    "one|": "veber",
+    "other|": "veber"
+   }
+  },
+  "mass-carat": {
+   "gender": "neuter",
+   "short": [
+    "CD",
+    "kt."
+   ],
+   "forms": {
+    "one|": "karat",
+    "one|accusative": "karat",
+    "one|dative": "karati",
+    "one|genitive": "karats",
+    "other|": "karöt",
+    "other|accusative": "karöt",
+    "other|dative": "karötum",
+    "other|genitive": "karata"
+   }
+  },
+  "mass-dalton": {
+   "gender": "",
+   "short": [
+    "Da"
+   ],
+   "forms": {
+    "one|": "dalton",
+    "other|": "dalton"
+   }
+  },
+  "mass-earth-mass": {
+   "gender": "",
+   "short": [
+    "M⊕"
+   ],
+   "forms": {
+    "one|": "jarðmassi",
+    "other|": "jarðmassar"
+   }
+  },
+  "mass-grain": {
+   "gender": "",
+   "short": [
+    "ögn",
+    "agnir"
+   ],
+   "forms": {
+    "one|": "ögn",
+    "other|": "agnir"
+   }
+  },
+  "mass-gram": {
+   "gender": "neuter",
+   "short": [
+    "g"
+   ],
+   "forms": {
+    "one|": "gramm",
+    "one|accusative": "gramm",
+    "one|dative": "grammi",
+    "one|genitive": "gramms",
+    "other|": "grömm",
+    "other|accusative": "grömm",
+    "other|dative": "grömmum",
+    "other|genitive": "gramma"
+   }
+  },
+  "mass-kilogram": {
+   "gender": "neuter",
+   "short": [
+    "kg"
+   ],
+   "forms": {
+    "one|": "kílógramm",
+    "one|accusative": "kílógramm",
+    "one|dative": "kílógrammi",
+    "one|genitive": "kílógramms",
+    "other|": "kílógrömm",
+    "other|accusative": "kílógrömm",
+    "other|dative": "kílógrömmum",
+    "other|genitive": "kílógramma"
+   }
+  },
+  "mass-microgram": {
+   "gender": "neuter",
+   "short": [
+    "μg"
+   ],
+   "forms": {
+    "one|": "míkrógramm",
+    "one|accusative": "míkrógramm",
+    "one|dative": "míkrógrammi",
+    "one|genitive": "míkrógramms",
+    "other|": "míkrógrömm",
+    "other|accusative": "míkrógrömm",
+    "other|dative": "míkrógrömmum",
+    "other|genitive": "míkrógramma"
+   }
+  },
+  "mass-milligram": {
+   "gender": "neuter",
+   "short": [
+    "mg"
+   ],
+   "forms": {
+    "one|": "milligramm",
+    "one|accusative": "milligramm",
+    "one|dative": "milligrammi",
+    "one|genitive": "milligramms",
+    "other|": "milligrömm",
+    "other|accusative": "milligrömm",
+    "other|dative": "milligrömmum",
+    "other|genitive": "milligramma"
+   }
+  },
+  "mass-ounce": {
+   "gender": "",
+   "short": [
+    "oz"
+   ],
+   "forms": {
+    "one|": "únsa",
+    "other|": "únsur"
+   }
+  },
+  "mass-ounce-troy": {
+   "gender": "",
+   "short": [
+    "oz t"
+   ],
+   "forms": {
+    "one|": "troyesúnsa",
+    "other|": "troyesúnsur"
+   }
+  },
+  "mass-pound": {
+   "gender": "",
+   "short": [
+    "lb"
+   ],
+   "forms": {
+    "one|": "pund",
+    "other|": "pund"
+   }
+  },
+  "mass-solar-mass": {
+   "gender": "",
+   "short": [
+    "M☉",
+    "Msól"
+   ],
+   "forms": {
+    "one|": "sólmassi",
+    "other|": "sólmassar"
+   }
+  },
+  "mass-stone": {
+   "gender": "",
+   "short": [
+    "st"
+   ],
+   "forms": {
+    "one|": "stone",
+    "other|": "stones"
+   }
+  },
+  "mass-ton": {
+   "gender": "",
+   "short": [
+    "tn",
+    "BNA tn"
+   ],
+   "forms": {
+    "one|": "bandarískt tonn",
+    "other|": "bandarísk tonn"
+   }
+  },
+  "mass-tonne": {
+   "gender": "neuter",
+   "short": [
+    "t",
+    "tn"
+   ],
+   "forms": {
+    "one|": "tonn",
+    "one|accusative": "tonn",
+    "one|dative": "tonni",
+    "one|genitive": "tonns",
+    "other|": "tonn",
+    "other|accusative": "tonn",
+    "other|dative": "tonnum",
+    "other|genitive": "tonna"
+   }
+  },
+  "power-gigawatt": {
+   "gender": "neuter",
+   "short": [
+    "GW"
+   ],
+   "forms": {
+    "one|": "gígavatt",
+    "one|accusative": "gígavatt",
+    "one|dative": "gígavatti",
+    "one|genitive": "gígavatts",
+    "other|": "gígavött",
+    "other|accusative": "gígavött",
+    "other|dative": "gígavöttum",
+    "other|genitive": "gígavatta"
+   }
+  },
+  "power-horsepower": {
+   "gender": "",
+   "short": [
+    "hp",
+    "hö"
+   ],
+   "forms": {
+    "one|": "hestafl",
+    "other|": "hestöfl"
+   }
+  },
+  "power-kilowatt": {
+   "gender": "neuter",
+   "short": [
+    "kW"
+   ],
+   "forms": {
+    "one|": "kílóvatt",
+    "one|accusative": "kílóvatt",
+    "one|dative": "kílóvatti",
+    "one|genitive": "kílóvatts",
+    "other|": "kílóvött",
+    "other|accusative": "kílóvött",
+    "other|dative": "kílóvöttum",
+    "other|genitive": "kílóvatta"
+   }
+  },
+  "power-megawatt": {
+   "gender": "neuter",
+   "short": [
+    "MW"
+   ],
+   "forms": {
+    "one|": "megavatt",
+    "one|accusative": "megavatt",
+    "one|dative": "megavatti",
+    "one|genitive": "megavatts",
+    "other|": "megavött",
+    "other|accusative": "megavött",
+    "other|dative": "megavöttum",
+    "other|genitive": "megavatta"
+   }
+  },
+  "power-milliwatt": {
+   "gender": "neuter",
+   "short": [
+    "mW"
+   ],
+   "forms": {
+    "one|": "millivatt",
+    "one|accusative": "millivatt",
+    "one|dative": "millivatti",
+    "one|genitive": "millivatts",
+    "other|": "millivött",
+    "other|accusative": "millivött",
+    "other|dative": "millivöttum",
+    "other|genitive": "millivatta"
+   }
+  },
+  "power-watt": {
+   "gender": "neuter",
+   "short": [
+    "W"
+   ],
+   "forms": {
+    "one|": "vatt",
+    "one|accusative": "vatt",
+    "one|dative": "vatti",
+    "one|genitive": "vatts",
+    "other|": "vött",
+    "other|accusative": "vött",
+    "other|dative": "vöttum",
+    "other|genitive": "vatta"
+   }
+  },
+  "pressure-atmosphere": {
+   "gender": "feminine",
+   "short": [
+    "atm"
+   ],
+   "forms": {
+    "one|": "loftþyngd",
+    "one|accusative": "loftþyngd",
+    "one|dative": "loftþyngd",
+    "one|genitive": "loftþyngdar",
+    "other|": "loftþyngdir",
+    "other|accusative": "loftþyngdir",
+    "other|dative": "loftþyngdum",
+    "other|genitive": "loftþyngda"
+   }
+  },
+  "pressure-bar": {
+   "gender": "neuter",
+   "short": [
+    "bar",
+    "bör"
+   ],
+   "forms": {
+    "one|": "bar",
+    "one|accusative": "bar",
+    "one|dative": "bari",
+    "one|genitive": "bars",
+    "other|": "bör",
+    "other|accusative": "bör",
+    "other|dative": "börum",
+    "other|genitive": "bara"
+   }
+  },
+  "pressure-hectopascal": {
+   "gender": "neuter",
+   "short": [
+    "hPa"
+   ],
+   "forms": {
+    "one|": "hektópaskal",
+    "one|accusative": "hektópaskal",
+    "one|dative": "hektópaskali",
+    "one|genitive": "hektópaskals",
+    "other|": "hektópasköl",
+    "other|accusative": "hektópasköl",
+    "other|dative": "hektópaskölum",
+    "other|genitive": "hektópaskala"
+   }
+  },
+  "pressure-inch-ofhg": {
+   "gender": "",
+   "short": [
+    "inHg",
+    "to Hg"
+   ],
+   "forms": {
+    "one|": "tomma af kvikasilfri",
+    "other|": "tommur af kvikasilfri"
+   }
+  },
+  "pressure-kilopascal": {
+   "gender": "neuter",
+   "short": [
+    "kPa"
+   ],
+   "forms": {
+    "one|": "kílópaskal",
+    "one|accusative": "kílópaskal",
+    "one|dative": "kílópaskali",
+    "one|genitive": "kílópaskals",
+    "other|": "kílópasköl",
+    "other|accusative": "kílópasköl",
+    "other|dative": "kílópaskölum",
+    "other|genitive": "kílópaskala"
+   }
+  },
+  "pressure-megapascal": {
+   "gender": "neuter",
+   "short": [
+    "MPa"
+   ],
+   "forms": {
+    "one|": "megapaskal",
+    "one|accusative": "megapaskal",
+    "one|dative": "megapaskali",
+    "one|genitive": "megapaskals",
+    "other|": "megapasköl",
+    "other|accusative": "megapasköl",
+    "other|dative": "megapaskölum",
+    "other|genitive": "megapaskala"
+   }
+  },
+  "pressure-millibar": {
+   "gender": "neuter",
+   "short": [
+    "mbar",
+    "mbör"
+   ],
+   "forms": {
+    "one|": "millibar",
+    "one|accusative": "millibar",
+    "one|dative": "millibari",
+    "one|genitive": "millibars",
+    "other|": "millibör",
+    "other|accusative": "millibör",
+    "other|dative": "millibörum",
+    "other|genitive": "millibara"
+   }
+  },
+  "pressure-millimeter-ofhg": {
+   "gender": "masculine",
+   "short": [
+    "mm Hg"
+   ],
+   "forms": {
+    "one|": "millimetri af kvikasilfri",
+    "one|accusative": "millimetra af kvikasilfri",
+    "one|dative": "millimetra af kvikasilfri",
+    "one|genitive": "millimetra af kvikasilfri",
+    "other|": "millimetrar af kvikasilfri",
+    "other|accusative": "millimetra af kvikasilfri",
+    "other|dative": "millimetrum af kvikasilfri",
+    "other|genitive": "millimetra af kvikasilfri"
+   }
+  },
+  "pressure-ofhg": {
+   "gender": "",
+   "short": [
+    "Hg",
+    "af Hg"
+   ],
+   "forms": {
+    "one|": "af kvikasilfri",
+    "other|": "af kvikasilfri"
+   }
+  },
+  "pressure-pascal": {
+   "gender": "neuter",
+   "short": [
+    "Pa"
+   ],
+   "forms": {
+    "one|": "paskal",
+    "one|accusative": "paskal",
+    "one|dative": "paskali",
+    "one|genitive": "paskals",
+    "other|": "pasköl",
+    "other|accusative": "pasköl",
+    "other|dative": "paskölum",
+    "other|genitive": "paskala"
+   }
+  },
+  "pressure-pound-force-per-square-inch": {
+   "gender": "",
+   "short": [
+    "psi"
+   ],
+   "forms": {
+    "one|": "pund á fertommu",
+    "other|": "pund á fertommu"
+   }
+  },
+  "speed-beaufort": {
+   "gender": "",
+   "short": [
+    "B"
+   ],
+   "forms": {
+    "one|": "Beaufort",
+    "other|": "Beaufort"
+   }
+  },
+  "speed-kilometer-per-hour": {
+   "gender": "masculine",
+   "short": [
+    "km/h",
+    "km/klst."
+   ],
+   "forms": {
+    "one|": "kílómetri á klukkustund",
+    "one|accusative": "kílómetra á klukkustund",
+    "one|dative": "kílómetra á klukkustund",
+    "one|genitive": "kílómetra á klukkustund",
+    "other|": "kílómetrar á klukkustund",
+    "other|accusative": "kílómetra á klukkustund",
+    "other|dative": "kílómetrum á klukkustund",
+    "other|genitive": "kílómetra á klukkustund"
+   }
+  },
+  "speed-knot": {
+   "gender": "",
+   "short": [
+    "kn"
+   ],
+   "forms": {
+    "one|": "hnútur",
+    "other|": "hnútar"
+   }
+  },
+  "speed-light-speed": {
+   "gender": "",
+   "short": [
+    "ljóshraði",
+    "ljóshraðar"
+   ],
+   "forms": {
+    "one|": "ljóshraði",
+    "other|": "ljóshraðar"
+   }
+  },
+  "speed-meter-per-second": {
+   "gender": "masculine",
+   "short": [
+    "m/s"
+   ],
+   "forms": {
+    "one|": "metri á sekúndu",
+    "one|accusative": "metra á sekúndu",
+    "one|dative": "metra á sekúndu",
+    "one|genitive": "metra á sekúndu",
+    "other|": "metrar á sekúndu",
+    "other|accusative": "metra á sekúndu",
+    "other|dative": "metrum á sekúndu",
+    "other|genitive": "metra á sekúndu"
+   }
+  },
+  "speed-mile-per-hour": {
+   "gender": "",
+   "short": [
+    "míla/klst.",
+    "mílur/klst."
+   ],
+   "forms": {
+    "one|": "míla á klukkustund",
+    "other|": "mílur á klukkustund"
+   }
+  },
+  "temperature-celsius": {
+   "gender": "feminine",
+   "short": [
+    "°C"
+   ],
+   "forms": {
+    "one|": "gráða á Celsíus",
+    "one|accusative": "gráðu á Celsíus",
+    "one|dative": "gráðu á Celsíus",
+    "one|genitive": "gráðu á Celsíus",
+    "other|": "gráður á Celsíus",
+    "other|accusative": "gráður á Celsíus",
+    "other|dative": "gráðum á Celsíus",
+    "other|genitive": "gráða á Celsíus"
+   }
+  },
+  "temperature-fahrenheit": {
+   "gender": "",
+   "short": [
+    "°F"
+   ],
+   "forms": {
+    "one|": "gráða á Fahrenheit",
+    "other|": "gráður á Fahrenheit"
+   }
+  },
+  "temperature-generic": {
+   "gender": "feminine",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "one|": "gráða",
+    "one|accusative": "gráðu",
+    "one|dative": "gráðu",
+    "one|genitive": "gráðu",
+    "other|": "gráður",
+    "other|accusative": "gráður",
+    "other|dative": "gráðum",
+    "other|genitive": "gráða"
+   }
+  },
+  "temperature-kelvin": {
+   "gender": "neuter",
+   "short": [
+    "K"
+   ],
+   "forms": {
+    "one|": "kelvin",
+    "one|accusative": "kelvin",
+    "one|dative": "kelvin",
+    "one|genitive": "kelvins",
+    "other|": "kelvin",
+    "other|accusative": "kelvin",
+    "other|dative": "kelvinum",
+    "other|genitive": "kelvina"
+   }
+  },
+  "torque-newton-meter": {
+   "gender": "masculine",
+   "short": [
+    "N⋅m"
+   ],
+   "forms": {
+    "one|": "njútonmetri",
+    "one|accusative": "njútonmetra",
+    "one|dative": "njútonmetra",
+    "one|genitive": "njútonmetra",
+    "other|": "njútonmetrar",
+    "other|accusative": "njútonmetra",
+    "other|dative": "njútonmetrum",
+    "other|genitive": "njútonmetra"
+   }
+  },
+  "torque-pound-force-foot": {
+   "gender": "",
+   "short": [
+    "lbf⋅ft"
+   ],
+   "forms": {
+    "one|": "pundfet",
+    "other|": "pundfet"
+   }
+  },
+  "volume-acre-foot": {
+   "gender": "",
+   "short": [
+    "ac ft",
+    "ekrufet"
+   ],
+   "forms": {
+    "other|": "ekrufet"
+   }
+  },
+  "volume-barrel": {
+   "gender": "",
+   "short": [
+    "tunna",
+    "tunnur"
+   ],
+   "forms": {
+    "one|": "tunna",
+    "other|": "tunnur"
+   }
+  },
+  "volume-bushel": {
+   "gender": "",
+   "short": [
+    "skeppa",
+    "skeppur"
+   ],
+   "forms": {
+    "one|": "skeppa",
+    "other|": "skeppur"
+   }
+  },
+  "volume-centiliter": {
+   "gender": "masculine",
+   "short": [
+    "cL",
+    "cl"
+   ],
+   "forms": {
+    "one|": "sentilítri",
+    "one|accusative": "sentilítra",
+    "one|dative": "sentilítra",
+    "one|genitive": "sentilítra",
+    "other|": "sentilítrar",
+    "other|accusative": "sentilítra",
+    "other|dative": "sentilítrum",
+    "other|genitive": "sentilítra"
+   }
+  },
+  "volume-cubic-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "cm³"
+   ],
+   "forms": {
+    "one|": "rúmsentimetri",
+    "one|accusative": "rúmsentimetra",
+    "one|dative": "rúmsentimetra",
+    "one|genitive": "rúmsentimetra",
+    "other|": "rúmsentimetrar",
+    "other|accusative": "rúmsentimetra",
+    "other|dative": "rúmsentimetrum",
+    "other|genitive": "rúmsentimetra"
+   }
+  },
+  "volume-cubic-foot": {
+   "gender": "",
+   "short": [
+    "ft³",
+    "fet³"
+   ],
+   "forms": {
+    "one|": "rúmfet",
+    "other|": "rúmfet"
+   }
+  },
+  "volume-cubic-inch": {
+   "gender": "",
+   "short": [
+    "in³",
+    "t³"
+   ],
+   "forms": {
+    "one|": "rúmtomma",
+    "other|": "rúmtommur"
+   }
+  },
+  "volume-cubic-kilometer": {
+   "gender": "masculine",
+   "short": [
+    "km³"
+   ],
+   "forms": {
+    "one|": "rúmkílómetri",
+    "one|accusative": "rúmkílómetra",
+    "one|dative": "rúmkílómetra",
+    "one|genitive": "rúmkílómetra",
+    "other|": "rúmkílómetrar",
+    "other|accusative": "rúmkílómetra",
+    "other|dative": "rúmkílómetrum",
+    "other|genitive": "rúmkílómetra"
+   }
+  },
+  "volume-cubic-meter": {
+   "gender": "masculine",
+   "short": [
+    "m³"
+   ],
+   "forms": {
+    "one|": "rúmmetri",
+    "one|accusative": "rúmmetra",
+    "one|dative": "rúmmetra",
+    "one|genitive": "rúmmetra",
+    "other|": "rúmmetrar",
+    "other|accusative": "rúmmetra",
+    "other|dative": "rúmmetrum",
+    "other|genitive": "rúmmetra"
+   }
+  },
+  "volume-cubic-mile": {
+   "gender": "",
+   "short": [
+    "mi³",
+    "mí³"
+   ],
+   "forms": {
+    "one|": "rúmmíla",
+    "other|": "rúmmílur"
+   }
+  },
+  "volume-cubic-yard": {
+   "gender": "",
+   "short": [
+    "yd³"
+   ],
+   "forms": {
+    "one|": "rúmyard",
+    "other|": "rúmyardar"
+   }
+  },
+  "volume-cup": {
+   "gender": "",
+   "short": [
+    "bolli",
+    "bollar"
+   ],
+   "forms": {
+    "one|": "bolli",
+    "other|": "bollar"
+   }
+  },
+  "volume-cup-metric": {
+   "gender": "masculine",
+   "short": [
+    "ástr. bolli",
+    "ástr. bollar"
+   ],
+   "forms": {
+    "one|": "ástralskur bolli",
+    "one|accusative": "ástralskan bolla",
+    "one|dative": "áströlskum bolla",
+    "one|genitive": "ástralsks bolla",
+    "other|": "ástralskir bollar",
+    "other|accusative": "ástralska bolla",
+    "other|dative": "áströlskum bollum",
+    "other|genitive": "ástralskra bolla"
+   }
+  },
+  "volume-deciliter": {
+   "gender": "masculine",
+   "short": [
+    "dL",
+    "dl"
+   ],
+   "forms": {
+    "one|": "desilítri",
+    "one|accusative": "desilítra",
+    "one|dative": "desilítra",
+    "one|genitive": "desilítra",
+    "other|": "desilítrar",
+    "other|accusative": "desilítra",
+    "other|dative": "desilítrum",
+    "other|genitive": "desilítra"
+   }
+  },
+  "volume-dessert-spoon": {
+   "gender": "",
+   "short": [
+    "dstspn",
+    "ábætissk."
+   ],
+   "forms": {
+    "one|": "ábætisskeið",
+    "other|": "ábætisskeið"
+   }
+  },
+  "volume-dessert-spoon-imperial": {
+   "gender": "",
+   "short": [
+    "dstspn Imp",
+    "bresk ábætissk."
+   ],
+   "forms": {
+    "one|": "bresk ábætisskeið",
+    "other|": "bresk ábætisskeið"
+   }
+  },
+  "volume-dram": {
+   "gender": "",
+   "short": [
+    "dramm",
+    "drömm"
+   ],
+   "forms": {
+    "one|": "dramm",
+    "other|": "drömm"
+   }
+  },
+  "volume-drop": {
+   "gender": "",
+   "short": [
+    "dropi",
+    "dropar"
+   ],
+   "forms": {
+    "one|": "dropi",
+    "other|": "dropar"
+   }
+  },
+  "volume-fluid-ounce": {
+   "gender": "",
+   "short": [
+    "fl oz US",
+    "fl oz"
+   ],
+   "forms": {
+    "one|": "vökvaúnsa",
+    "other|": "vökvaúnsur"
+   }
+  },
+  "volume-fluid-ounce-imperial": {
+   "gender": "",
+   "short": [
+    "bresk fl oz",
+    "breskar fl oz"
+   ],
+   "forms": {
+    "one|": "bresk vökvaúnsa",
+    "other|": "breskar vökvaúnsur"
+   }
+  },
+  "volume-fluid-ounce-metric": {
+   "gender": "",
+   "short": [
+    "fl oz m."
+   ],
+   "forms": {
+    "one|": "vökvaúnsa í metrakerfi",
+    "other|": "vökvaúnsur í metrakerfi"
+   }
+  },
+  "volume-gallon": {
+   "gender": "",
+   "short": [
+    "gal US",
+    "gal"
+   ],
+   "forms": {
+    "one|": "gallon",
+    "other|": "gallon"
+   }
+  },
+  "volume-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "gal Imp.",
+    "breskt gal."
+   ],
+   "forms": {
+    "one|": "breskt gallon",
+    "other|": "breskt gallon"
+   }
+  },
+  "volume-hectoliter": {
+   "gender": "masculine",
+   "short": [
+    "hL",
+    "hl"
+   ],
+   "forms": {
+    "one|": "hektólítri",
+    "one|accusative": "hektólítra",
+    "one|dative": "hektólítra",
+    "one|genitive": "hektólítra",
+    "other|": "hektólítrar",
+    "other|accusative": "hektólítra",
+    "other|dative": "hektólítrum",
+    "other|genitive": "hektólítra"
+   }
+  },
+  "volume-jigger": {
+   "gender": "",
+   "short": [
+    "sjúss",
+    "sjússar"
+   ],
+   "forms": {
+    "one|": "sjúss",
+    "other|": "sjússar"
+   }
+  },
+  "volume-liter": {
+   "gender": "masculine",
+   "short": [
+    "l"
+   ],
+   "forms": {
+    "one|": "lítri",
+    "one|accusative": "lítra",
+    "one|dative": "lítra",
+    "one|genitive": "lítra",
+    "other|": "lítrar",
+    "other|accusative": "lítra",
+    "other|dative": "lítrum",
+    "other|genitive": "lítra"
+   }
+  },
+  "volume-megaliter": {
+   "gender": "masculine",
+   "short": [
+    "ML",
+    "Ml"
+   ],
+   "forms": {
+    "one|": "megalítri",
+    "one|accusative": "megalítra",
+    "one|dative": "megalítra",
+    "one|genitive": "megalítra",
+    "other|": "megalítrar",
+    "other|accusative": "megalítra",
+    "other|dative": "megalítrum",
+    "other|genitive": "megalítra"
+   }
+  },
+  "volume-milliliter": {
+   "gender": "masculine",
+   "short": [
+    "mL",
+    "ml"
+   ],
+   "forms": {
+    "one|": "millilítri",
+    "one|accusative": "millilítra",
+    "one|dative": "millilítra",
+    "one|genitive": "millilítra",
+    "other|": "millilítrar",
+    "other|accusative": "millilítra",
+    "other|dative": "millilítrum",
+    "other|genitive": "millilítra"
+   }
+  },
+  "volume-pinch": {
+   "gender": "",
+   "short": [
+    "klípa",
+    "klípur"
+   ],
+   "forms": {
+    "one|": "klípa",
+    "other|": "klípur"
+   }
+  },
+  "volume-pint": {
+   "gender": "",
+   "short": [
+    "pt",
+    "hálfp."
+   ],
+   "forms": {
+    "one|": "hálfpottur",
+    "other|": "hálfpottar"
+   }
+  },
+  "volume-pint-metric": {
+   "gender": "feminine",
+   "short": [
+    "mpt"
+   ],
+   "forms": {
+    "one|": "hálflítri",
+    "one|accusative": "hálflítra",
+    "one|dative": "hálflítra",
+    "one|genitive": "hálflítra",
+    "other|": "hálflítrar",
+    "other|accusative": "hálflítra",
+    "other|dative": "hálflítrum",
+    "other|genitive": "hálflítra"
+   }
+  },
+  "volume-quart": {
+   "gender": "",
+   "short": [
+    "qt"
+   ],
+   "forms": {
+    "one|": "kvart",
+    "other|": "kvartar"
+   }
+  },
+  "volume-quart-imperial": {
+   "gender": "",
+   "short": [
+    "qt Imp.",
+    "lagarmál"
+   ],
+   "forms": {
+    "other|": "lagarmál"
+   }
+  },
+  "volume-tablespoon": {
+   "gender": "",
+   "short": [
+    "tbsp",
+    "msk"
+   ],
+   "forms": {
+    "one|": "matskeið",
+    "other|": "matskeiðar"
+   }
+  },
+  "volume-teaspoon": {
+   "gender": "",
+   "short": [
+    "tsp",
+    "tsk"
+   ],
+   "forms": {
+    "one|": "teskeið",
+    "other|": "teskeiðar"
+   }
+  }
+ },
+ "scales": {
+  "þ": 1000,
+  "m": 1000000,
+  "ma": 1000000000,
+  "bn": 1000000000000
+ },
+ "decimal": ",",
+ "months": [
+  "janúar",
+  "febrúar",
+  "mars",
+  "apríl",
+  "maí",
+  "júní",
+  "júlí",
+  "ágúst",
+  "september",
+  "október",
+  "nóvember",
+  "desember"
+ ],
+ "date": "d. MMMM y"
+}

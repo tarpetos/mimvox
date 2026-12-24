@@ -1,0 +1,115 @@
+# count
+Meie klassis on {35|kolmkümmend viis} õpilast.
+Laual on {4|neli} tassi ja {1|üks} kann.
+Vanaema on {71|seitsekümmend üks} aastat vana.
+Raamatus on {204|kakssada neli} lehekülge.
+Vallas elab {1 005|tuhat viis} inimest.
+Staadionile mahub {40 000|nelikümmend tuhat} pealtvaatajat.
+Videot on vaadatud {1 000 000|üks miljon|miljon} korda.
+Linnas on {2 345 678|kaks miljonit kolmsada nelikümmend viis tuhat kuussada seitsekümmend kaheksa} elanikku.
+Sõitsime sinna {3|kolme} autoga.
+Kingitusi jagus {12|kaheteistkümnele} lapsele.
+Üks {5-st|viiest} eestlasest suitsetab.
+Saalis oli üle {100|saja} inimese.
+Tööd jätkus {7|seitsme} päevani nädalas.
+Ta kirjutas sellest {4|neljas} raamatus.
+Ootame {5|viit} inimest.
+{2|Kahe} väikese lapse ema otsib tööd.
+Pakume tööd {20|kahekümnele} noorele inimesele.
+Tuli kaotada {1|ühe} punktiga.
+Keskmiselt on peres {2,3|kaks koma kolm} liiget.
+
+# range
+Pakk jõuab kohale {3-5|kolme kuni viie} päeva jooksul.
+Remont võtab {2–3|kaks kuni kolm} nädalat.
+Hinnad tõusid {5-7%|viie kuni seitsme protsendi} võrra.
+Flora võitis Levadiat {2-1|kaks üks}.
+Kohtumine lõppes {0:0|null null}.
+Ta oli direktor aastatel {2015-2020|kaks tuhat viisteist kuni kaks tuhat kakskümmend}.
+Otsime {18-25-aastaseid|kaheksateistkümne kuni kahekümne viie aastaseid} töötajaid.
+
+# year
+Ema sündis {1954.|tuhande üheksasaja viiekümne neljandal} aastal.
+Mäng toimub aastal {2026|kaks tuhat kakskümmend kuus}.
+Linn asutati {1248.|tuhande kahesaja neljakümne kaheksandal} aastal.
+Alates {2000.|kahe tuhandendast} aastast elab ta Soomes.
+Eelarve kinnitati {2023.|kahe tuhande kahekümne kolmanda} aasta lõpus.
+Muusika {90ndatest|üheksakümnendatest} meeldib kõigile.
+See juhtus {1980.|tuhande üheksasaja kaheksakümnendatel} aastatel.
+
+# date
+Kohtume {5. mail|viiendal mail}.
+Täna on {24. veebruar|kahekümne neljas veebruar}.
+Leping sõlmiti {15.03.2024|viieteistkümnendal märtsil kaks tuhat kakskümmend neli}.
+Kooliaasta algab {1. septembril|esimesel septembril}.
+Taotlusi saab esitada kuni {30. juunini|kolmekümnenda juunini}.
+Tähtaeg: {01.06.2025|esimene juuni kaks tuhat kakskümmend viis}.
+Pakkumine kehtib {01.03–31.03|esimesest märtsist kuni kolmekümne esimese märtsini}.
+Laager on {5.-7. juulil|viiendal kuni seitsmendal juulil}.
+Aruanne tuleb esitada {15. oktoobriks|viieteistkümnendaks oktoobriks}.
+Näitus avati {12. okt.|kaheteistkümnendal oktoobril} linnamuuseumis.
+
+# ordinal
+Elame {3. korrusel|kolmandal korrusel}.
+Poeg käib {7. klassis|seitsmendas klassis}.
+Ta sai võistlusel {2. koha|teise koha}.
+Meie {1. ja 3. klassi|esimese ja kolmanda klassi} õpilased laulsid.
+Tähistame vanaisa {80. sünnipäeva|kaheksakümnendat sünnipäeva}.
+Iga {10. inimene|kümnes inimene} vajab abi.
+Kirik ehitati {XV sajandil|viieteistkümnendal sajandil}.
+{II maailmasõja|Teise maailmasõja} ajal põgenes pere Rootsi.
+Kuningas oli siis {Karl XII|Karl kaheteistkümnes}.
+
+# time
+Rong väljub {kell 9.30|kell üheksa kolmkümmend}.
+Koosolek algab {kell 14:00|kell neliteist}.
+Jõuan koju {kella 6ks|kella kuueks}.
+Helista enne {kella 9|kella üheksat}.
+Pood on avatud {E-R 9-18|esmaspäevast reedeni üheksast kaheksateistkümneni}.
+Tulen {kella 20|kella kahekümne} paiku.
+Buss läheb {kl 7.05|kell seitse null viis}.
+Film kestab {1:45:30|üks tund nelikümmend viis minutit kolmkümmend sekundit}.
+
+# unit
+Pood on {500 m|viiesaja meetri} kaugusel.
+Osta {2 kg|kaks kilogrammi} kartuleid.
+Lubatud on {90 km/h|üheksakümmend kilomeetrit tunnis}.
+Väljas on {-15 °C|miinus viisteist kraadi}.
+Korteri pindala on {45,5 m²|nelikümmend viis koma viis ruutmeetrit}.
+Küpseta {180 °C|saja kaheksakümne kraadi} juures.
+Laud on {120x80 cm|sada kakskümmend korda kaheksakümmend sentimeetrit}.
+Lisa {2 spl|kaks supilusikatäit} õli ja {1 tl|üks teelusikatäis} soola.
+Puhka {10 min|kümme minutit}.
+Telefonil on {128GB|sada kakskümmend kaheksa gigabaiti} mälu.
+Toetab {60%|kuuskümmend protsenti} vastanutest.
+Käibemaks tõuseb {24%-ni|kahekümne nelja protsendini}.
+See on {20%-line|kahekümneprotsendiline} soodustus.
+
+# money
+Pilet maksab {15 €|viisteist eurot}.
+Kohv maksab {2,50 €|kaks eurot ja viiskümmend senti}.
+Üür on {450 €/kuus|nelisada viiskümmend eurot kuus}.
+Kartul maksab {0,89 €/kg|kaheksakümmend üheksa senti kilogrammi kohta}.
+Pileteid saab {alates 18€|alates kaheksateistkümnest eurost}.
+Eelarve on {1,2 mln eurot|üks koma kaks miljonit eurot}.
+Maja müüdi üle {3 miljoni euro|kolme miljoni euro}.
+Arve on {$20|kakskümmend dollarit}.
+
+# other
+Helista numbril {5123 4567|viis üks kaks kolm, neli viis kuus seitse}.
+Hädaabi saab numbrilt {112|üks üks kaks}.
+Müüa {2-toaline|kahetoaline} korter.
+Otsitakse {8-aastast|kaheksa-aastast} poissi.
+Elan aadressil Pärnu {mnt 21-5|maantee kakskümmend üks viis}.
+Vaata {lk 15|lehekülg viisteist}.
+Osta puuvilju, {nt|näiteks} õunu, pirne {jne.|ja nii edasi.}
+{Vastavalt § 5 lg 2|Vastavalt paragrahv viis lõige kaks} on see keelatud.
+Võta ravimit {3x|kolm korda} päevas.
+Haigus {COVID-19|COVID üheksateist} levis kiiresti.
+Ostsin uue {iPhone 13|iPhone kolmteist} telefoni.
+Mul on {1/2|pool} tassi suhkrut.
+{pmst|Põhimõtteliselt} olen nõus.
+Uus pood avatakse {2026 kevadel|kahe tuhande kahekümne kuuenda aasta kevadel}.
+Kohtume {laup 7. veebruaril|laupäeval seitsmendal veebruaril} jõe ääres.
+Pannkoogid: {2 kl|kaks klaasi} jahu ja {1/2 kl|pool klaasi} suhkrut.
+Arst kirjutas: {1 tbl|üks tablett} hommikul.

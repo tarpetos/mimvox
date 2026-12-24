@@ -44,6 +44,21 @@
     " [IT]": ""
   },
   "cents": {
+    "no_cents": [
+      "x-celsius",
+      "x-decibel",
+      "x-gigabit-per-second",
+      "x-gigabyte-per-second",
+      "x-kilonewton",
+      "x-kmh",
+      "x-megabit-per-second",
+      "x-megabyte-per-second",
+      "x-milliampere-hour",
+      "x-mph",
+      "x-ms",
+      "x-percent",
+      "x-promille"
+    ],
     "join": " ",
     "one": " sent",
     "other": " sent",

@@ -1,0 +1,3797 @@
+{
+ "numbers": {
+  "%spellout-numbering-year": {
+   "int": [
+    [0, 1, "=%spellout-numbering="]
+   ],
+   "dec": "=0.0="
+  },
+  "%spellout-numbering": {
+   "int": [
+    [0, 1, "=%spellout-cardinal="]
+   ]
+  },
+  "%spellout-cardinal": {
+   "int": [
+    [0, 1, "शून्य"],
+    [1, 1, "एक"],
+    [2, 1, "दोन"],
+    [3, 1, "तीन"],
+    [4, 1, "चार"],
+    [5, 1, "पाच"],
+    [6, 1, "सहा"],
+    [7, 1, "सात"],
+    [8, 1, "आठ"],
+    [9, 1, "नऊ"],
+    [10, 10, "दहा"],
+    [11, 10, "अकरा"],
+    [12, 10, "बारा"],
+    [13, 10, "तेरा"],
+    [14, 10, "चौदा"],
+    [15, 10, "पंधरा"],
+    [16, 10, "सोळा"],
+    [17, 10, "सतरा"],
+    [18, 10, "अठरा"],
+    [19, 10, "एकोणीस"],
+    [20, 10, "वीस"],
+    [21, 10, "एकवीस"],
+    [22, 10, "बावीस"],
+    [23, 10, "तेवीस"],
+    [24, 10, "चोवीस"],
+    [25, 10, "पंचवीस"],
+    [26, 10, "सव्वीस"],
+    [27, 10, "सत्तावीस"],
+    [28, 10, "अठ्ठावीस"],
+    [29, 10, "एकोणतीस"],
+    [30, 10, "तीस"],
+    [31, 10, "एकतीस"],
+    [32, 10, "बत्तीस"],
+    [33, 10, "तेहतीस"],
+    [34, 10, "चौतीस"],
+    [35, 10, "पस्तीस"],
+    [36, 10, "छत्तीस"],
+    [37, 10, "सदतीस"],
+    [38, 10, "अडतीस"],
+    [39, 10, "एकोणचाळीस"],
+    [40, 10, "चाळीस"],
+    [41, 10, "एक्केचाळीस"],
+    [42, 10, "बेचाळीस"],
+    [43, 10, "त्रेचाळीस"],
+    [44, 10, "चव्वेचाळीस"],
+    [45, 10, "पंचेचाळीस"],
+    [46, 10, "सेहेचाळीस"],
+    [47, 10, "सत्तेचाळीस"],
+    [48, 10, "अठ्ठेचाळीस"],
+    [49, 10, "एकोणपन्नास"],
+    [50, 10, "पन्नास"],
+    [51, 10, "एक्कावन्न"],
+    [52, 10, "बावन्न"],
+    [53, 10, "त्रेपन्न"],
+    [54, 10, "चौपन्न"],
+    [55, 10, "पंचावन्न"],
+    [56, 10, "छप्पन्न"],
+    [57, 10, "सत्तावन्न"],
+    [58, 10, "अठ्ठावन्न"],
+    [59, 10, "एकोणसाठ"],
+    [60, 10, "साठ"],
+    [61, 10, "एकसष्ट"],
+    [62, 10, "बासष्ट"],
+    [63, 10, "त्रेसष्ट"],
+    [64, 10, "चौसष्ट"],
+    [65, 10, "पासष्ट"],
+    [66, 10, "सहासष्ट"],
+    [67, 10, "सदुसष्ट"],
+    [68, 10, "अडुसष्ट"],
+    [69, 10, "एकोणसत्तर"],
+    [70, 10, "सत्तर"],
+    [71, 10, "एकाहत्तर"],
+    [72, 10, "बाहत्तर"],
+    [73, 10, "त्र्याहत्तर"],
+    [74, 10, "चौर्‍याहत्तर"],
+    [75, 10, "पंच्याहत्तर"],
+    [76, 10, "शहात्तर"],
+    [77, 10, "सत्त्याहत्तर"],
+    [78, 10, "अठ्ठ्याहत्तर"],
+    [79, 10, "एकोणऐंशी"],
+    [80, 10, "ऐंशी"],
+    [81, 10, "एक्क्याऐंशी"],
+    [82, 10, "ब्याऐंशी"],
+    [83, 10, "त्र्याऐंशी"],
+    [84, 10, "चौर्‍याऐंशी"],
+    [85, 10, "पंच्याऐंशी"],
+    [86, 10, "शहाऐंशी"],
+    [87, 10, "सत्त्याऐंशी"],
+    [88, 10, "अठ्ठ्याऐंशी"],
+    [89, 10, "एकोणनव्वद"],
+    [90, 10, "नव्वद"],
+    [91, 10, "एक्याण्णव"],
+    [92, 10, "ब्याण्णव"],
+    [93, 10, "त्र्याण्णव"],
+    [94, 10, "चौर्‍याण्णव"],
+    [95, 10, "पंच्याण्णव"],
+    [96, 10, "शहाण्णव"],
+    [97, 10, "सत्त्याण्णव"],
+    [98, 10, "अठ्ठ्याण्णव"],
+    [99, 10, "नव्व्याण्णव"],
+    [100, 100, "शंभर"],
+    [101, 100, "एकशे >>"],
+    [200, 100, "दोनशे[ >>]"],
+    [300, 100, "तीनशे[ >>]"],
+    [400, 100, "चारशे[ >>]"],
+    [500, 100, "पाचशे[ >>]"],
+    [600, 100, "सहाशे[ >>]"],
+    [700, 100, "सातशे[ >>]"],
+    [800, 100, "आठशे[ >>]"],
+    [900, 100, "नऊशे[ >>]"],
+    [1000, 1000, "<< हजार[ >>]"],
+    [100000, 100000, "<< लाख[ >>]"],
+    [10000000, 10000000, "<< कोटी[ >>]"],
+    [1000000000, 1000000000, "<< अब्ज[ >>]"],
+    [100000000000, 100000000000, "<< खर्व[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##,##0="]
+   ],
+   "dec": "<< दशांश >>"
+  },
+  "%spellout-ordinal-masculine": {
+   "int": [
+    [0, 1, "शून्यवा"],
+    [1, 1, "पहिला"],
+    [2, 1, "दुसरा"],
+    [3, 1, "तिसरा"],
+    [4, 1, "चौथा"],
+    [5, 1, "पाचवा"],
+    [6, 1, "सहावा"],
+    [7, 1, "सातवा"],
+    [8, 1, "आठवा"],
+    [9, 1, "नववा"],
+    [10, 10, "दहावा"],
+    [11, 10, "=%spellout-cardinal=वा"],
+    [19, 10, "=%spellout-cardinal=ावा"],
+    [50, 10, "=%spellout-cardinal=वा"],
+    [51, 10, "=%spellout-cardinal=ावा"],
+    [79, 10, "=%spellout-cardinal=वा"],
+    [89, 10, "=%spellout-cardinal=ावा"],
+    [10000000, 10000000, "=%spellout-cardinal=वा"],
+    [10000001, 10000000, "=%spellout-cardinal=ावा"],
+    [100000000, 100000000, "=%spellout-cardinal=वा"],
+    [100000001, 100000000, "=%spellout-cardinal=ावा"]
+   ],
+   "dec": "=#,##,##0.0="
+  },
+  "%spellout-ordinal-feminine": {
+   "int": [
+    [0, 1, "शून्यवी"],
+    [1, 1, "पहिली"],
+    [2, 1, "दुसरी"],
+    [3, 1, "तिसरी"],
+    [4, 1, "चौथी"],
+    [5, 1, "पाचवी"],
+    [6, 1, "सहावी"],
+    [7, 1, "सातवी"],
+    [8, 1, "आठवी"],
+    [9, 1, "नववी"],
+    [10, 10, "दहावी"],
+    [11, 10, "=%spellout-cardinal=वी"],
+    [19, 10, "=%spellout-cardinal=ावी"],
+    [50, 10, "=%spellout-cardinal=वी"],
+    [51, 10, "=%spellout-cardinal=ावी"],
+    [79, 10, "=%spellout-cardinal=वी"],
+    [89, 10, "=%spellout-cardinal=ावी"],
+    [10000000, 10000000, "=%spellout-cardinal=वी"],
+    [10000001, 10000000, "=%spellout-cardinal=ावी"],
+    [100000000, 100000000, "=%spellout-cardinal=वी"],
+    [100000001, 100000000, "=%spellout-cardinal=ावी"]
+   ],
+   "dec": "=#,##,##0.0="
+  },
+  "%spellout-ordinal-neuter": {
+   "int": [
+    [0, 1, "शून्यवे"],
+    [1, 1, "पहिले"],
+    [2, 1, "दुसरे"],
+    [3, 1, "तिसरे"],
+    [4, 1, "चौथे"],
+    [5, 1, "पाचवे"],
+    [6, 1, "सहावे"],
+    [7, 1, "सातवे"],
+    [8, 1, "आठवे"],
+    [9, 1, "नववे"],
+    [10, 10, "दहावे"],
+    [11, 10, "=%spellout-cardinal=वे"],
+    [19, 10, "=%spellout-cardinal=ावे"],
+    [50, 10, "=%spellout-cardinal=वे"],
+    [51, 10, "=%spellout-cardinal=ावे"],
+    [79, 10, "=%spellout-cardinal=वे"],
+    [89, 10, "=%spellout-cardinal=ावे"],
+    [10000000, 10000000, "=%spellout-cardinal=वे"],
+    [10000001, 10000000, "=%spellout-cardinal=ावे"],
+    [100000000, 100000000, "=%spellout-cardinal=वे"],
+    [100000001, 100000000, "=%spellout-cardinal=ावे"]
+   ],
+   "dec": "=#,##,##0.0="
+  },
+  "%digits-ordinal-masculine": {
+   "int": [
+    [0, 1, "=#,##,##0=$(ordinal,one{ला}two{रा}few{था}other{वा})$"]
+   ],
+   "dec": "=#,##,##0.0="
+  },
+  "%digits-ordinal-feminine": {
+   "int": [
+    [0, 1, "=#,##,##0=$(ordinal,one{ली}two{री}few{थी}other{वी})$"]
+   ],
+   "dec": "=#,##,##0.0="
+  },
+  "%digits-ordinal-neuter": {
+   "int": [
+    [0, 1, "=#,##,##0=$(ordinal,one{ले}two{रे}few{थे}other{वे})$"]
+   ],
+   "dec": "=#,##,##0.0="
+  },
+  "%digits-ordinal": {
+   "int": [
+    [0, 1, "=%digits-ordinal-masculine="]
+   ]
+  }
+ },
+ "plurals": {
+  "one": "n = 1"
+ },
+ "units": {
+  "acceleration-g-force": {
+   "gender": "masculine",
+   "short": [
+    "G"
+   ],
+   "forms": {
+    "one|": "जी-फोर्स",
+    "one|ablative": "जी-फोर्सपासून",
+    "one|accusative": "जी-फोर्सला",
+    "one|dative": "जी-फोर्सला",
+    "one|ergative": "जी-फोर्सने",
+    "one|genitive": "जी-फोर्सचा",
+    "one|locative": "जी-फोर्सशी",
+    "one|oblique": "जी-फोर्स",
+    "other|": "जी-फोर्स",
+    "other|ablative": "जी-फोर्सहून",
+    "other|accusative": "जी-फोर्सना",
+    "other|dative": "जी-फोर्ससाठी",
+    "other|ergative": "जी-फोर्सनी",
+    "other|genitive": "जी-फोर्सचे",
+    "other|locative": "जी-फोर्सचा",
+    "other|oblique": "जी-फोर्स"
+   }
+  },
+  "acceleration-meter-per-square-second": {
+   "gender": "neuter",
+   "short": [
+    "m/s²",
+    "मी/से²"
+   ],
+   "forms": {
+    "one|": "मीटर प्रति सेकंद चौरस",
+    "one|ablative": "मीटर प्रति सेकंद चौरसपासून",
+    "one|accusative": "मीटर प्रति सेकंद चौरसला",
+    "one|dative": "मीटर प्रति सेकंद चौरससाठी",
+    "one|ergative": "मीटर प्रति सेकंद चौरसने",
+    "one|genitive": "मीटर प्रति सेकंद चौरसचा",
+    "one|locative": "मीटर प्रति सेकंद चौरसमध्ये",
+    "other|": "मीटर प्रति सेकंद चौरस",
+    "other|ablative": "मीटर प्रति सेकंद चौरसपासून",
+    "other|accusative": "मीटर प्रति सेकंद चौरसना",
+    "other|dative": "मीटर प्रति सेकंद चौरसना",
+    "other|ergative": "मीटर प्रति सेकंद चौरसाने",
+    "other|genitive": "मीटर प्रति सेकंद चौरसाचा",
+    "other|locative": "मीटर प्रति सेकंद चौरसात"
+   }
+  },
+  "angle-arc-minute": {
+   "gender": "masculine",
+   "short": [
+    "′",
+    "आर्कमिनि"
+   ],
+   "forms": {
+    "one|": "आर्कमिनिट",
+    "one|ablative": "आर्कमिनिटापासून",
+    "one|accusative": "आर्कमिनिटाला",
+    "one|dative": "आर्कमिनिटाला",
+    "one|ergative": "आर्कमिनिटाने",
+    "one|genitive": "आर्कमिनिटाचा",
+    "one|locative": "आर्कमिनिटाशी",
+    "one|oblique": "आर्कमिनिट",
+    "other|": "आर्कमिनिटे",
+    "other|ablative": "आर्कमिनिटांहून",
+    "other|accusative": "आर्कमिनिटांना",
+    "other|dative": "आर्कमिनिटांसाठी",
+    "other|ergative": "आर्कमिनिटांनी",
+    "other|genitive": "आर्कमिनिटांचे",
+    "other|locative": "आर्कमिनिटांचा",
+    "other|oblique": "आर्कमिनिटे"
+   }
+  },
+  "angle-arc-second": {
+   "gender": "masculine",
+   "short": [
+    "″",
+    "आर्कसेक"
+   ],
+   "forms": {
+    "one|": "आर्कसेकंद",
+    "one|ablative": "आर्कसेकंदापासून",
+    "one|accusative": "आर्कसेकंदास",
+    "one|dative": "आर्कसेकंदाला",
+    "one|ergative": "आर्कसेकंदाने",
+    "one|genitive": "आर्कसेकंदाचा",
+    "one|locative": "आर्कसेकंदाशी",
+    "one|oblique": "आर्कसेकंद",
+    "other|": "आर्कसेकंद",
+    "other|ablative": "आर्कसेकंदांपासून",
+    "other|accusative": "आर्कसेकंदांना",
+    "other|dative": "आर्कसेकंदांसाठी",
+    "other|ergative": "आर्कसेकंदांनी",
+    "other|genitive": "आर्कसेकंदांचे",
+    "other|locative": "आर्कसेकंदांचा",
+    "other|oblique": "आर्कसेकंद"
+   }
+  },
+  "angle-degree": {
+   "gender": "masculine",
+   "short": [
+    "°",
+    "अंश"
+   ],
+   "forms": {
+    "one|ablative": "अंशापासून",
+    "one|accusative": "अंशाला",
+    "one|dative": "अंशाला",
+    "one|ergative": "अंशाने",
+    "one|genitive": "अंशाचा",
+    "one|locative": "अंशाशी",
+    "other|": "अंश",
+    "other|ablative": "अंशांहून",
+    "other|accusative": "अंशांना",
+    "other|dative": "अंशांसाठी",
+    "other|ergative": "अंशांनी",
+    "other|genitive": "अंशांचे",
+    "other|locative": "अंशांचा",
+    "other|oblique": "अंश"
+   }
+  },
+  "angle-radian": {
+   "gender": "feminine",
+   "short": [
+    "rad"
+   ],
+   "forms": {
+    "one|": "रेडियन",
+    "one|ablative": "रेडियनपासून",
+    "one|accusative": "रेडियनला",
+    "one|dative": "रेडियनला",
+    "one|ergative": "रेडियनने",
+    "one|genitive": "रेडियनचा",
+    "one|locative": "रेडियनशी",
+    "one|oblique": "रेडियन",
+    "other|": "रेडियन",
+    "other|ablative": "रेडियनहून",
+    "other|accusative": "रेडियनना",
+    "other|dative": "रेडियनसाठी",
+    "other|ergative": "रेडियननी",
+    "other|genitive": "रेडियनचे",
+    "other|locative": "रेडियनचा",
+    "other|oblique": "रेडियन"
+   }
+  },
+  "angle-revolution": {
+   "gender": "neuter",
+   "short": [
+    "rev",
+    "परिभ्र."
+   ],
+   "forms": {
+    "one|": "परिभ्रमण",
+    "one|ablative": "परिभ्रमणापासून",
+    "one|accusative": "परिभ्रमणाला",
+    "one|dative": "परिभ्रमणाला",
+    "one|ergative": "परिभ्रमणाने",
+    "one|genitive": "परिभ्रमणाचा",
+    "one|locative": "परिभ्रमणाशी",
+    "one|oblique": "रिव्हॉल्यूशन",
+    "other|": "परिभ्रमणे",
+    "other|ablative": "परिभ्रमणांहून",
+    "other|accusative": "परिभ्रमणांना",
+    "other|dative": "परिभ्रमणांसाठी",
+    "other|ergative": "परिभ्रमणांनी",
+    "other|genitive": "परिभ्रमणांचे",
+    "other|locative": "परिभ्रमणांचा",
+    "other|oblique": "रिव्हॉल्यूशन्स"
+   }
+  },
+  "angle-steradian": {
+   "gender": "",
+   "short": [
+    "sr"
+   ],
+   "forms": {
+    "one|": "स्टेराडियन"
+   }
+  },
+  "area-acre": {
+   "gender": "",
+   "short": [
+    "ac",
+    "एकर"
+   ],
+   "forms": {
+    "other|": "एकर"
+   }
+  },
+  "area-dunam": {
+   "gender": "",
+   "short": [
+    "dunam",
+    "दुनाम"
+   ],
+   "forms": {
+    "other|": "दुनाम"
+   }
+  },
+  "area-hectare": {
+   "gender": "masculine",
+   "short": [
+    "ha",
+    "हेक्टर"
+   ],
+   "forms": {
+    "one|ablative": "हेक्टरपासून",
+    "one|accusative": "हेक्टरला",
+    "one|dative": "हेक्टरला",
+    "one|ergative": "हेक्टरने",
+    "one|genitive": "हेक्टरचा",
+    "one|locative": "हेक्टरशी",
+    "other|": "हेक्टर",
+    "other|ablative": "हेक्टरहून",
+    "other|accusative": "हेक्टरना",
+    "other|dative": "हेक्टरसाठी",
+    "other|ergative": "हेक्टरनी",
+    "other|genitive": "हेक्टरचे",
+    "other|locative": "हेक्टरचा",
+    "other|oblique": "हेक्टर"
+   }
+  },
+  "area-square-centimeter": {
+   "gender": "neuter",
+   "short": [
+    "cm²",
+    "सेंमी²"
+   ],
+   "forms": {
+    "one|": "चौरस सेंटीमीटर",
+    "one|ablative": "चौरस सेंटीमीटरहून",
+    "one|accusative": "चौरस सेंटीमीटरला",
+    "one|dative": "चौरस सेंटीमीटरला",
+    "one|ergative": "चौरस सेंटीमीटरने",
+    "one|genitive": "चौरस सेंटीमीटरचा",
+    "one|locative": "चौरस सेंटीमीटरमध्ये",
+    "other|": "चौरस सेंटीमीटर",
+    "other|ablative": "चौरस सेंटीमीटरपासून",
+    "other|accusative": "चौरस सेंटीमीटरनी",
+    "other|dative": "चौरस सेंटीमीटरसाठी",
+    "other|ergative": "चौरस सेंटीमीटरनी",
+    "other|genitive": "चौरस सेंटीमीटरचे",
+    "other|locative": "चौरस सेंटीमीटरमध्ये"
+   }
+  },
+  "area-square-foot": {
+   "gender": "",
+   "short": [
+    "ft²",
+    "चौ फूट"
+   ],
+   "forms": {
+    "one|": "चौरस फूट",
+    "other|": "चौरस फूट"
+   }
+  },
+  "area-square-inch": {
+   "gender": "",
+   "short": [
+    "in²",
+    "इंच²"
+   ],
+   "forms": {
+    "one|": "चौरस इंच",
+    "other|": "चौरस इंच"
+   }
+  },
+  "area-square-kilometer": {
+   "gender": "neuter",
+   "short": [
+    "km²",
+    "किमी²"
+   ],
+   "forms": {
+    "one|": "चौरस किलोमीटर",
+    "one|ablative": "चौरस किलोमीटरहून",
+    "one|accusative": "चौरस किलोमीटरला",
+    "one|dative": "चौरस किलोमीटरला",
+    "one|ergative": "चौरस किलोमीटरने",
+    "one|genitive": "चौरस किलोमीटरचा",
+    "one|locative": "चौरस किलोमीटरमध्ये",
+    "other|": "चौरस किलोमीटर",
+    "other|ablative": "चौरस किलोमीटरपासून",
+    "other|accusative": "चौरस किलोमीटरना",
+    "other|dative": "चौरस किलोमीटरसाठी",
+    "other|ergative": "चौरस किलोमीटरनी",
+    "other|genitive": "चौरस किलोमीटरचे",
+    "other|locative": "चौरस किलोमीटरमध्ये"
+   }
+  },
+  "area-square-meter": {
+   "gender": "neuter",
+   "short": [
+    "m²",
+    "मी²"
+   ],
+   "forms": {
+    "one|": "चौरस मीटर",
+    "one|ablative": "चौरस मीटरहून",
+    "one|accusative": "चौरस मीटरला",
+    "one|dative": "चौरस मीटरला",
+    "one|ergative": "चौरस मीटरने",
+    "one|genitive": "चौरस मीटरचा",
+    "one|locative": "चौरस मीटरमध्ये",
+    "other|": "चौरस मीटर",
+    "other|ablative": "चौरस मीटरपासून",
+    "other|accusative": "चौरस मीटरनी",
+    "other|dative": "चौरस मीटरसाठी",
+    "other|ergative": "चौरस मीटरनी",
+    "other|genitive": "चौरस मीटरचे",
+    "other|locative": "चौरस मीटरमध्ये"
+   }
+  },
+  "area-square-mile": {
+   "gender": "",
+   "short": [
+    "mi²",
+    "चौ मै"
+   ],
+   "forms": {
+    "one|": "चौरस मैल",
+    "other|": "चौरस मैल"
+   }
+  },
+  "area-square-yard": {
+   "gender": "",
+   "short": [
+    "yd²",
+    "यार्ड²"
+   ],
+   "forms": {
+    "one|": "वर्ग यार्ड",
+    "other|": "वर्ग यार्ड"
+   }
+  },
+  "concentr-item": {
+   "gender": "masculine",
+   "short": [
+    "item",
+    "आयटम"
+   ],
+   "forms": {
+    "one|ablative": "आयटमहून",
+    "one|accusative": "आयटमला",
+    "one|dative": "आयटमला",
+    "one|ergative": "आयटमने",
+    "one|genitive": "आयटमचा",
+    "one|locative": "आयटममध्ये",
+    "other|": "आयटम",
+    "other|ablative": "आयटमपासून",
+    "other|accusative": "आयटमना",
+    "other|dative": "आयटमना",
+    "other|ergative": "आयटमनी",
+    "other|genitive": "आयटमचे",
+    "other|locative": "आयटममध्ये"
+   }
+  },
+  "concentr-karat": {
+   "gender": "neuter",
+   "short": [
+    "kt"
+   ],
+   "forms": {
+    "one|": "कॅरेट",
+    "one|ablative": "कॅरेटपासून",
+    "one|accusative": "कॅरेटला",
+    "one|dative": "कॅरेटला",
+    "one|ergative": "कॅरेटने",
+    "one|genitive": "कॅरेटचा",
+    "one|locative": "कॅरेटशी",
+    "one|oblique": "कॅरेट",
+    "other|": "कॅरेट्स",
+    "other|ablative": "कॅरेट्सहून",
+    "other|accusative": "कॅरेट्सना",
+    "other|dative": "कॅरेट्ससाठी",
+    "other|ergative": "कॅरेट्सनी",
+    "other|genitive": "कॅरेट्सचे",
+    "other|locative": "कॅरेट्सचा",
+    "other|oblique": "कॅरेट्स"
+   }
+  },
+  "concentr-katal": {
+   "gender": "",
+   "short": [
+    "kat",
+    "कॅ"
+   ],
+   "forms": {
+    "one|": "कॅटल",
+    "other|": "कॅ"
+   }
+  },
+  "concentr-milligram-ofglucose-per-deciliter": {
+   "gender": "neuter",
+   "short": [
+    "mg/dL"
+   ],
+   "forms": {
+    "one|": "मिलीग्रॅम प्रति डेसीलिटर",
+    "one|ablative": "मिलीग्रॅम प्रति डेसीलिटरनी",
+    "one|accusative": "मिलीग्रॅम प्रति डेसीलिटरला",
+    "one|dative": "मिलीग्रॅम प्रति डेसीलिटरसाठी",
+    "one|ergative": "मिलीग्रॅम प्रति डेसीलिटरने",
+    "one|genitive": "मिलीग्रॅम प्रति डेसीलिटरचे",
+    "one|locative": "मिलीग्रॅम प्रति डेसीलिटरहून",
+    "other|": "मिलीग्रॅम्स प्रति डेसीलिटर",
+    "other|ablative": "मिलीग्रॅम्स प्रति डेसीलिटरहून",
+    "other|accusative": "मिलीग्रॅम्स प्रति डेसीलिटरना",
+    "other|dative": "मिलीग्रॅम्स प्रति डेसीलिटरसाठी",
+    "other|ergative": "मिलीग्रॅम्स प्रति डेसीलिटरने",
+    "other|genitive": "मिलीग्रॅम्स प्रति डेसीलिटरचे",
+    "other|locative": "मिलीग्रॅम्स प्रति डेसीलिटरहून"
+   }
+  },
+  "concentr-millimole-per-liter": {
+   "gender": "neuter",
+   "short": [
+    "mmol/L",
+    "मिलीमो. /लि."
+   ],
+   "forms": {
+    "one|": "मिलीमोल पर लिटर",
+    "one|ablative": "मिलीमोल पर लिटरपासून",
+    "one|accusative": "मिलीमोल पर लिटरला",
+    "one|dative": "मिलीमोल पर लिटरला",
+    "one|ergative": "मिलीमोल पर लिटरने",
+    "one|genitive": "मिलीमोल पर लिटरचा",
+    "one|locative": "मिलीमोल पर लिटरमध्ये",
+    "other|": "मिलीमोलस् पर लिटर",
+    "other|ablative": "मिलीमोलस् पर लिटरपासून",
+    "other|accusative": "मिलीमोलस् पर लिटरना",
+    "other|dative": "मिलीमोलस् पर लिटरसाठी",
+    "other|ergative": "मिलीमोलस् पर लिटरने",
+    "other|genitive": "मिलीमोलस् पर लिटरचा",
+    "other|locative": "मिलीमोलस् पर लिटरमध्ये"
+   }
+  },
+  "concentr-mole": {
+   "gender": "masculine",
+   "short": [
+    "mol",
+    "मोल"
+   ],
+   "forms": {
+    "one|ablative": "मोलपासून",
+    "one|accusative": "मोलला",
+    "one|dative": "मोलला",
+    "one|ergative": "मोलने",
+    "one|genitive": "मोलचा",
+    "one|locative": "मोलशी",
+    "other|": "मोल्स",
+    "other|ablative": "मोल्सहून",
+    "other|accusative": "मोल्सना",
+    "other|dative": "मोल्ससाठी",
+    "other|ergative": "मोलनी",
+    "other|genitive": "मोल्सचे",
+    "other|locative": "मोल्सचा",
+    "other|oblique": "मोल्स"
+   }
+  },
+  "concentr-part": {
+   "gender": "",
+   "short": [
+    "पार्ट"
+   ],
+   "forms": {
+    "one|": "पार्ट",
+    "other|": "पार्ट"
+   }
+  },
+  "concentr-part-per-1e6": {
+   "gender": "neuter",
+   "short": [
+    "ppm"
+   ],
+   "forms": {
+    "one|": "भाग प्रति दशलक्ष",
+    "one|ablative": "भाग प्रति दशलक्षापासून",
+    "one|accusative": "भाग प्रति दशलक्षास",
+    "one|dative": "भाग प्रति दशलक्षाला",
+    "one|ergative": "भाग प्रति दशलक्षाने",
+    "one|genitive": "भाग प्रति दशलक्षाचा",
+    "one|locative": "भाग प्रति दशलक्षाशी",
+    "one|oblique": "ppm",
+    "other|": "भाग प्रति दशलक्ष",
+    "other|ablative": "भाग प्रति दशलक्षांपासून",
+    "other|accusative": "भाग प्रति दशलक्षांना",
+    "other|dative": "भाग प्रति दशलक्षांसाठी",
+    "other|ergative": "भाग प्रति दशलक्षांनी",
+    "other|genitive": "भाग प्रति दशलक्षांचे",
+    "other|locative": "भाग प्रति दशलक्षांचा",
+    "other|oblique": "ppm"
+   }
+  },
+  "concentr-part-per-1e9": {
+   "gender": "neuter",
+   "short": [
+    "भाग प्रति अब्ज",
+    "भाप्रअ"
+   ],
+   "forms": {
+    "one|": "भाग प्रति अब्ज",
+    "one|ablative": "भाग प्रति अब्जाहून",
+    "one|accusative": "भाग प्रति अब्जना",
+    "one|dative": "भाग प्रति अब्जासाठी",
+    "one|ergative": "भाग प्रति अब्जाने",
+    "one|genitive": "भाग प्रति अब्जचे",
+    "one|locative": "भाग प्रति अब्जहून",
+    "other|": "भाग प्रति अब्ज",
+    "other|ablative": "भाग प्रति अब्जांहून",
+    "other|accusative": "भाग प्रति अब्जांना",
+    "other|dative": "भाग प्रति अब्जांसाठी",
+    "other|ergative": "भाग प्रति अब्जांनी",
+    "other|genitive": "भाग प्रति अब्जांचे",
+    "other|locative": "भाग प्रति अब्जांहून"
+   }
+  },
+  "concentr-percent": {
+   "gender": "neuter",
+   "short": [
+    "%"
+   ],
+   "forms": {
+    "one|": "टक्के",
+    "one|ablative": "टक्क्यापासून",
+    "one|accusative": "टक्क्यास",
+    "one|dative": "टक्क्याला",
+    "one|ergative": "टक्क्याने",
+    "one|genitive": "टक्क्याचा",
+    "one|locative": "टक्क्याशी",
+    "one|oblique": "टक्के",
+    "other|": "टक्के",
+    "other|ablative": "टक्क्यांपासून",
+    "other|accusative": "टक्क्यांना",
+    "other|dative": "टक्क्यांसाठी",
+    "other|ergative": "टक्क्यांनी",
+    "other|genitive": "टक्क्यांचे",
+    "other|locative": "टक्क्यांचा",
+    "other|oblique": "टक्के"
+   }
+  },
+  "concentr-permille": {
+   "gender": "masculine",
+   "short": [
+    "‰"
+   ],
+   "forms": {
+    "one|": "प्रतिमैल",
+    "one|ablative": "प्रतिमैलापासून",
+    "one|accusative": "प्रतिमैलास",
+    "one|dative": "प्रतिमैलाला",
+    "one|ergative": "प्रतिमैलाने",
+    "one|genitive": "प्रतिमैलाचा",
+    "one|locative": "प्रतिमैलाशी",
+    "one|oblique": "प्रतिमैल",
+    "other|": "प्रतिमैल",
+    "other|ablative": "प्रतिमैलांपासून",
+    "other|accusative": "प्रतिमैलांना",
+    "other|dative": "प्रतिमैलांसाठी",
+    "other|ergative": "प्रतिमैलांनी",
+    "other|genitive": "प्रतिमैलांचे",
+    "other|locative": "प्रतिमैलांचा",
+    "other|oblique": "प्रतिमैल"
+   }
+  },
+  "concentr-permyriad": {
+   "gender": "masculine",
+   "short": [
+    "‱"
+   ],
+   "forms": {
+    "one|": "पर्मिरेड",
+    "one|ablative": "पर्मिरेडपासून",
+    "one|accusative": "पर्मिरेडला",
+    "one|dative": "पर्मिरेडला",
+    "one|ergative": "पर्मिरेडने",
+    "one|genitive": "पर्मिरेडचा",
+    "one|locative": "पर्मिरेडशी",
+    "one|oblique": "पर्मिरेड",
+    "other|": "पर्मिरेड",
+    "other|ablative": "पर्मिरेडहून",
+    "other|accusative": "पर्मिरेडना",
+    "other|dative": "पर्मिरेडसाठी",
+    "other|ergative": "पर्मिरेडनी",
+    "other|genitive": "पर्मिरेडचे",
+    "other|locative": "पर्मिरेडचा",
+    "other|oblique": "पर्मिरेड"
+   }
+  },
+  "consumption-liter-per-100-kilometer": {
+   "gender": "neuter",
+   "short": [
+    "L/100km",
+    "ली/100किमी"
+   ],
+   "forms": {
+    "one|": "लीटर प्रति 100 किलोमीटर",
+    "one|ablative": "लीटर प्रति 100 किलोमीटरहून",
+    "one|accusative": "लीटर प्रति 100 किलोमीटरला",
+    "one|dative": "लीटर प्रति 100 किलोमीटरला",
+    "one|ergative": "लीटर प्रति 100 किलोमीटरने",
+    "one|genitive": "लीटर प्रति 100 किलोमीटरचा",
+    "one|locative": "लीटर प्रति 100 किलोमीटरमध्ये",
+    "other|": "लीटर प्रति 100 किलोमीटर",
+    "other|ablative": "लीटर प्रति 100 किलोमीटरपासून",
+    "other|accusative": "लीटर प्रति 100 किलोमीटरना",
+    "other|dative": "लीटर प्रति 100 किलोमीटरना",
+    "other|ergative": "लीटर प्रति 100 किलोमीटरनी",
+    "other|genitive": "लीटर प्रति 100 किलोमीटरची",
+    "other|locative": "लीटर प्रति 100 किलोमीटरमध्ये"
+   }
+  },
+  "consumption-liter-per-kilometer": {
+   "gender": "neuter",
+   "short": [
+    "L/km",
+    "ली/किमी"
+   ],
+   "forms": {
+    "one|": "लीटर प्रति किलोमीटर",
+    "one|ablative": "लीटर प्रति किलोमीटरहून",
+    "one|accusative": "लीटर प्रति किलोमीटरला",
+    "one|dative": "लीटर प्रति किलोमीटरला",
+    "one|ergative": "लीटर प्रति किलोमीटरने",
+    "one|genitive": "लीटर प्रति किलोमीटरचा",
+    "one|locative": "लीटर प्रति किलोमीटरमध्ये",
+    "other|": "लीटर प्रति किलोमीटर",
+    "other|ablative": "लीटर प्रति किलोमीटरपासून",
+    "other|accusative": "लीटर प्रति किलोमीटरना",
+    "other|dative": "लीटर प्रति किलोमीटरसाठी",
+    "other|ergative": "लीटर प्रति किलोमीटरने",
+    "other|genitive": "लीटर प्रति किलोमीटरचा",
+    "other|locative": "लीटर प्रति किलोमीटरमध्ये"
+   }
+  },
+  "consumption-mile-per-gallon": {
+   "gender": "",
+   "short": [
+    "mpg US",
+    "mpg"
+   ],
+   "forms": {
+    "one|": "मैल प्रति गॅलन",
+    "other|": "मैल प्रति गॅलन"
+   }
+  },
+  "consumption-mile-per-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "mpg Imp."
+   ],
+   "forms": {
+    "one|": "मैल प्रति इम्पि गॅलन",
+    "other|": "मैल प्रति इम्पि गॅलन"
+   }
+  },
+  "digital-bit": {
+   "gender": "masculine",
+   "short": [
+    "bit",
+    "बिट"
+   ],
+   "forms": {
+    "one|ablative": "बिटपासून",
+    "one|accusative": "बिटला",
+    "one|dative": "बिटला",
+    "one|ergative": "बिटने",
+    "one|genitive": "बिटचा",
+    "one|locative": "बिटशी",
+    "other|": "बिट",
+    "other|ablative": "बिटहून",
+    "other|accusative": "बिटना",
+    "other|dative": "बिटसाठी",
+    "other|ergative": "बिटनी",
+    "other|genitive": "बिटचे",
+    "other|locative": "बिटचा",
+    "other|oblique": "बिट"
+   }
+  },
+  "digital-byte": {
+   "gender": "neuter",
+   "short": [
+    "byte",
+    "बाइट"
+   ],
+   "forms": {
+    "one|ablative": "बाइटपासून",
+    "one|accusative": "बाइटला",
+    "one|dative": "बाइटला",
+    "one|ergative": "बाइटने",
+    "one|genitive": "बाइटचा",
+    "one|locative": "बाइटशी",
+    "other|": "बाइट",
+    "other|ablative": "बाइटहून",
+    "other|accusative": "बाइटना",
+    "other|dative": "बाइटसाठी",
+    "other|ergative": "बाइटनी",
+    "other|genitive": "बाइटचे",
+    "other|locative": "बाइटचा",
+    "other|oblique": "बाइट"
+   }
+  },
+  "digital-gigabit": {
+   "gender": "masculine",
+   "short": [
+    "Gb"
+   ],
+   "forms": {
+    "one|": "गिगाबिट",
+    "one|ablative": "गिगाबिटहून",
+    "one|accusative": "गिगाबिटला",
+    "one|dative": "गिगाबिटला",
+    "one|ergative": "गिगाबिटने",
+    "one|genitive": "गिगाबिटचा",
+    "one|locative": "गिगाबिटमध्ये",
+    "other|": "गिगाबिट",
+    "other|ablative": "गिगाबिटपासून",
+    "other|accusative": "गिगाबिटना",
+    "other|dative": "गिगाबिटसाठी",
+    "other|ergative": "गिगाबिटनी",
+    "other|genitive": "गिगाबिटचे",
+    "other|locative": "गिगाबिटमध्ये"
+   }
+  },
+  "digital-gigabyte": {
+   "gender": "masculine",
+   "short": [
+    "GB"
+   ],
+   "forms": {
+    "one|": "गिगाबाइट",
+    "one|ablative": "गिगाबाइटहून",
+    "one|accusative": "गिगाबाइटला",
+    "one|dative": "गिगाबाइटला",
+    "one|ergative": "गिगाबाइटने",
+    "one|genitive": "गिगाबाइटचा",
+    "one|locative": "गिगाबाइटमध्ये",
+    "other|": "गिगाबाइट",
+    "other|ablative": "गिगाबाइटपासून",
+    "other|accusative": "गिगाबाइटना",
+    "other|dative": "गिगाबाइटसाठी",
+    "other|ergative": "गिगाबाइटनी",
+    "other|genitive": "गिगाबाइटचे",
+    "other|locative": "गिगाबाइटमध्ये"
+   }
+  },
+  "digital-kilobit": {
+   "gender": "masculine",
+   "short": [
+    "kb"
+   ],
+   "forms": {
+    "one|": "किलोबिट",
+    "one|ablative": "किलोबिटहून",
+    "one|accusative": "किलोबिटला",
+    "one|dative": "किलोबिटला",
+    "one|ergative": "किलोबिटने",
+    "one|genitive": "किलोबिटचा",
+    "one|locative": "किलोबिटमध्ये",
+    "other|": "किलोबिट",
+    "other|ablative": "किलोबिटपासून",
+    "other|accusative": "किलोबिटना",
+    "other|dative": "किलोबिटसाठी",
+    "other|ergative": "किलोबिटनी",
+    "other|genitive": "किलोबिटचे",
+    "other|locative": "किलोबिटमध्ये"
+   }
+  },
+  "digital-kilobyte": {
+   "gender": "masculine",
+   "short": [
+    "kB"
+   ],
+   "forms": {
+    "one|": "किलोबाइट",
+    "one|ablative": "किलोबाइटहून",
+    "one|accusative": "किलोबाइटला",
+    "one|dative": "किलोबाइटला",
+    "one|ergative": "किलोबाइटने",
+    "one|genitive": "किलोबाइटचा",
+    "one|locative": "किलोबाइटमध्ये",
+    "other|": "किलोबाइट",
+    "other|ablative": "किलोबाइटपासून",
+    "other|accusative": "किलोबाइटना",
+    "other|dative": "किलोबाइटसाठी",
+    "other|ergative": "किलोबाइटने",
+    "other|genitive": "किलोबाइटचे",
+    "other|locative": "किलोबाइटमध्ये"
+   }
+  },
+  "digital-megabit": {
+   "gender": "masculine",
+   "short": [
+    "Mb"
+   ],
+   "forms": {
+    "one|": "मेगाबिट",
+    "one|ablative": "मेगाबिटहून",
+    "one|accusative": "मेगाबिटला",
+    "one|dative": "मेगाबिटला",
+    "one|ergative": "मेगाबिटने",
+    "one|genitive": "मेगाबिटचा",
+    "one|locative": "मेगाबिटमध्ये",
+    "other|": "मेगाबिट",
+    "other|ablative": "मेगाबिटपासून",
+    "other|accusative": "मेगाबिटना",
+    "other|dative": "मेगाबिटसाठी",
+    "other|ergative": "मेगाबिटनी",
+    "other|genitive": "मेगाबिटचा",
+    "other|locative": "मेगाबिटमध्ये"
+   }
+  },
+  "digital-megabyte": {
+   "gender": "masculine",
+   "short": [
+    "MB"
+   ],
+   "forms": {
+    "one|": "मेगाबाइट",
+    "one|ablative": "मेगाबाइटहून",
+    "one|accusative": "मेगाबाइटला",
+    "one|dative": "मेगाबाइटला",
+    "one|ergative": "मेगाबाइटने",
+    "one|genitive": "मेगाबाइटचा",
+    "one|locative": "मेगाबाइटमध्ये",
+    "other|": "मेगाबाइट",
+    "other|ablative": "मेगाबाइटपासून",
+    "other|accusative": "मेगाबाइटना",
+    "other|dative": "मेगाबाइटसाठी",
+    "other|ergative": "मेगाबाइटनी",
+    "other|genitive": "मेगाबाइटचे",
+    "other|locative": "मेगाबाइटमध्ये"
+   }
+  },
+  "digital-petabyte": {
+   "gender": "masculine",
+   "short": [
+    "PB"
+   ],
+   "forms": {
+    "one|": "पेटाबाइट",
+    "one|ablative": "पेटाबाइटहून",
+    "one|accusative": "पेटाबाइटला",
+    "one|dative": "पेटाबाइटला",
+    "one|ergative": "पेटाबाइटने",
+    "one|genitive": "पेटाबाइटचा",
+    "one|locative": "पेटाबाइटमध्ये",
+    "other|": "पेटाबाइट्स",
+    "other|ablative": "पेटाबाइट्सपासून",
+    "other|accusative": "पेटाबाइट्सना",
+    "other|dative": "पेटाबाइट्ससाठी",
+    "other|ergative": "पेटाबाइट्सनी",
+    "other|genitive": "पेटाबाइट्सचे",
+    "other|locative": "पेटाबाइट्समध्ये"
+   }
+  },
+  "digital-terabit": {
+   "gender": "masculine",
+   "short": [
+    "Tb"
+   ],
+   "forms": {
+    "one|": "टेराबिट",
+    "one|ablative": "टेराबिटहून",
+    "one|accusative": "टेराबिटला",
+    "one|dative": "टेराबिटला",
+    "one|ergative": "टेराबिटने",
+    "one|genitive": "टेराबिटचा",
+    "one|locative": "टेराबिटमध्ये",
+    "other|": "टेराबिट",
+    "other|ablative": "टेराबिटपासून",
+    "other|accusative": "टेराबिटना",
+    "other|dative": "टेराबिटसाठी",
+    "other|ergative": "टेराबिटनी",
+    "other|genitive": "टेराबिटचे",
+    "other|locative": "टेराबिटमध्ये"
+   }
+  },
+  "digital-terabyte": {
+   "gender": "masculine",
+   "short": [
+    "TB"
+   ],
+   "forms": {
+    "one|": "टेराबाइट",
+    "one|ablative": "टेराबाइटहून",
+    "one|accusative": "टेराबाइटला",
+    "one|dative": "टेराबाइटला",
+    "one|ergative": "टेराबाइटने",
+    "one|genitive": "टेराबाइटचा",
+    "one|locative": "टेराबाइट",
+    "other|": "टेराबाइट्स",
+    "other|ablative": "टेराबाइट्सपासून",
+    "other|accusative": "टेराबाइट्सना",
+    "other|dative": "टेराबाइट्ससाठी",
+    "other|ergative": "टेराबाइट्सनी",
+    "other|genitive": "टेराबाइट्सचे",
+    "other|locative": "टेराबाइट्समध्ये"
+   }
+  },
+  "duration-century": {
+   "gender": "neuter",
+   "short": [
+    "c",
+    "श"
+   ],
+   "forms": {
+    "one|": "शतक",
+    "one|ablative": "शतकापासून",
+    "one|accusative": "शतकास",
+    "one|dative": "शतकाला",
+    "one|ergative": "शतकाने",
+    "one|genitive": "शतकाचा",
+    "one|locative": "शतकाशी",
+    "one|oblique": "शतक",
+    "other|": "शतके",
+    "other|ablative": "शतकांपासून",
+    "other|accusative": "शतकांना",
+    "other|dative": "शतकांसाठी",
+    "other|ergative": "शतकांनी",
+    "other|genitive": "शतकांचे",
+    "other|locative": "शतकांचा",
+    "other|oblique": "शतके"
+   }
+  },
+  "duration-day": {
+   "gender": "masculine",
+   "short": [
+    "d",
+    "दिवस"
+   ],
+   "forms": {
+    "one|ablative": "दिवसाहून",
+    "one|accusative": "दिवसास",
+    "one|dative": "दिवसाने",
+    "one|ergative": "दिवसाशी",
+    "one|genitive": "दिवसाची",
+    "one|locative": "दिवसा",
+    "other|": "दिवस",
+    "other|ablative": "दिवसांहून",
+    "other|accusative": "दिवसांनी",
+    "other|dative": "दिवसांना",
+    "other|ergative": "दिवसांशी",
+    "other|genitive": "दिवसांचे",
+    "other|locative": "दिवसांच्या",
+    "other|oblique": "दिवस"
+   }
+  },
+  "duration-decade": {
+   "gender": "neuter",
+   "short": [
+    "dec",
+    "द"
+   ],
+   "forms": {
+    "one|": "दशक",
+    "one|ablative": "दशकापासून",
+    "one|accusative": "दशकास",
+    "one|dative": "दशकाला",
+    "one|ergative": "दशकाने",
+    "one|genitive": "दशकाचा",
+    "one|locative": "दशकाशी",
+    "one|oblique": "दशक",
+    "other|": "दशके",
+    "other|ablative": "दशकांपासून",
+    "other|accusative": "दशकांना",
+    "other|dative": "दशकांसाठी",
+    "other|ergative": "दशकांनी",
+    "other|genitive": "दशकांचे",
+    "other|locative": "दशकांचा",
+    "other|oblique": "दशके"
+   }
+  },
+  "duration-hour": {
+   "gender": "masculine",
+   "short": [
+    "h",
+    "ता"
+   ],
+   "forms": {
+    "one|": "तास",
+    "one|ablative": "तासापासून",
+    "one|accusative": "तासास",
+    "one|dative": "तासाला",
+    "one|ergative": "तासाने",
+    "one|genitive": "तासाचा",
+    "one|locative": "तासाशी",
+    "one|oblique": "तास",
+    "other|": "तास",
+    "other|ablative": "तासांपासून",
+    "other|accusative": "तासांना",
+    "other|dative": "तासांसाठी",
+    "other|ergative": "तासांनी",
+    "other|genitive": "तासांचे",
+    "other|locative": "तासांचा",
+    "other|oblique": "तास"
+   }
+  },
+  "duration-microsecond": {
+   "gender": "masculine",
+   "short": [
+    "μs"
+   ],
+   "forms": {
+    "one|": "मायक्रोसेकंद",
+    "one|ablative": "मायक्रोसेकंदापासून",
+    "one|accusative": "मायक्रोसेकंदाला",
+    "one|dative": "मायक्रोसेकंदासाठी",
+    "one|ergative": "मायक्रोसेकंदाने",
+    "one|genitive": "मायक्रोसेकंदाचा",
+    "one|locative": "मायक्रोसेकंदात",
+    "other|": "मायक्रोसेकंद",
+    "other|ablative": "मायक्रोसेकंदांपासून",
+    "other|accusative": "मायक्रोसेकंदांना",
+    "other|dative": "मायक्रोसेकंदांसाठी",
+    "other|ergative": "मायक्रोसेकंदांनी",
+    "other|genitive": "मायक्रोसेकंदांचे",
+    "other|locative": "मायक्रोसेकंदांत"
+   }
+  },
+  "duration-millisecond": {
+   "gender": "masculine",
+   "short": [
+    "ms",
+    "मिलिसे"
+   ],
+   "forms": {
+    "one|": "मिलिसेकंद",
+    "one|ablative": "मिलिसेकंदापासून",
+    "one|accusative": "मिलिसेकंदाला",
+    "one|dative": "मिलिसेकंदासाठी",
+    "one|ergative": "मिलिसेकंदाने",
+    "one|genitive": "मिलिसेकंदाचा",
+    "one|locative": "मिलिसेकंदात",
+    "other|": "मिलिसेकंद",
+    "other|ablative": "मिलिसेकंदांहून",
+    "other|accusative": "मिलिसेकंदांनी",
+    "other|dative": "मिलिसेकंदांसाठी",
+    "other|ergative": "मिलिसेकंदांत",
+    "other|genitive": "मिलिसेकंदांचा",
+    "other|locative": "मिलिसेकंदांत"
+   }
+  },
+  "duration-minute": {
+   "gender": "neuter",
+   "short": [
+    "मि."
+   ],
+   "forms": {
+    "one|": "मिनिट",
+    "one|ablative": "मिनिटापासून",
+    "one|accusative": "मिनिटास",
+    "one|dative": "मिनिटाला",
+    "one|ergative": "मिनिटाने",
+    "one|genitive": "मिनिटाचा",
+    "one|locative": "मिनिटाशी",
+    "one|oblique": "मिनिट",
+    "other|": "मिनिटे",
+    "other|ablative": "मिनिटांपासून",
+    "other|accusative": "मिनिटांना",
+    "other|dative": "मिनिटांसाठी",
+    "other|ergative": "मिनिटांनी",
+    "other|genitive": "मिनिटांचे",
+    "other|locative": "मिनिटांचा",
+    "other|oblique": "मिनिटे"
+   }
+  },
+  "duration-month": {
+   "gender": "masculine",
+   "short": [
+    "महिना",
+    "महिने"
+   ],
+   "forms": {
+    "one|": "महिना",
+    "one|ablative": "महिन्यापासून",
+    "one|accusative": "महिन्यास",
+    "one|dative": "महिन्याला",
+    "one|ergative": "महिन्याने",
+    "one|genitive": "महिन्याचा",
+    "one|locative": "महिन्याशी",
+    "one|oblique": "महिना",
+    "other|": "महिने",
+    "other|ablative": "महिन्यांपासून",
+    "other|accusative": "महिन्यांना",
+    "other|dative": "महिन्यांसाठी",
+    "other|ergative": "महिन्यांनी",
+    "other|genitive": "महिन्यांचे",
+    "other|locative": "महिन्यांचा",
+    "other|oblique": "महिने"
+   }
+  },
+  "duration-nanosecond": {
+   "gender": "masculine",
+   "short": [
+    "ns",
+    "नॅसे"
+   ],
+   "forms": {
+    "one|": "नॅनोसेकंद",
+    "one|ablative": "नॅनोसेकंदाहून",
+    "one|accusative": "नॅनोसेकंदाला",
+    "one|dative": "नॅनोसेकंदासाठी",
+    "one|ergative": "नॅनोसेकंदाने",
+    "one|genitive": "नॅनोसेकंदाचा",
+    "one|locative": "नॅनोसेकंदात",
+    "other|": "नॅनोसेकंद",
+    "other|ablative": "नॅनोसेकंदांहून",
+    "other|accusative": "नॅनोसेकंदांनी",
+    "other|dative": "नॅनोसेकंदांसाठी",
+    "other|ergative": "नॅनोसेकंदांनी",
+    "other|genitive": "नॅनोसेकंदांचे",
+    "other|locative": "नॅनोसेकंदांत"
+   }
+  },
+  "duration-night": {
+   "gender": "feminine",
+   "short": [
+    "night",
+    "रात्र"
+   ],
+   "forms": {
+    "one|ablative": "रात्रीपासून",
+    "one|ergative": "रात्रीने",
+    "other|": "रात्री",
+    "other|ablative": "रात्रीपासून",
+    "other|accusative": "रात्री",
+    "other|dative": "रात्री",
+    "other|ergative": "रात्रीने",
+    "other|genitive": "रात्रीला",
+    "other|locative": "रात्रीस"
+   }
+  },
+  "duration-quarter": {
+   "gender": "feminine",
+   "short": [
+    "q",
+    "तिमाही"
+   ],
+   "forms": {
+    "one|ablative": "तिमाहीपासून",
+    "one|accusative": "तिमाहीस",
+    "one|dative": "तिमाहीला",
+    "one|ergative": "तिमाहीने",
+    "one|genitive": "तिमाहीचा",
+    "one|locative": "तिमाहीत",
+    "other|": "तिमाही",
+    "other|ablative": "तिमाहींपासून",
+    "other|accusative": "तिमाहींनी",
+    "other|dative": "तिमाहींसाठी",
+    "other|ergative": "तिमाहींनी",
+    "other|genitive": "तिमाहींचा",
+    "other|locative": "तिमाहींचे"
+   }
+  },
+  "duration-second": {
+   "gender": "masculine",
+   "short": [
+    "s",
+    "से"
+   ],
+   "forms": {
+    "one|": "सेकंद",
+    "one|ablative": "सेकंदापासून",
+    "one|accusative": "सेकंदास",
+    "one|dative": "सेकंदाला",
+    "one|ergative": "सेकंदाने",
+    "one|genitive": "सेकंदाचा",
+    "one|locative": "सेकंदाशी",
+    "one|oblique": "सेकंद",
+    "other|": "सेकंद",
+    "other|ablative": "सेकंदांपासून",
+    "other|accusative": "सेकंदांना",
+    "other|dative": "सेकंदांसाठी",
+    "other|ergative": "सेकंदांनी",
+    "other|genitive": "सेकंदांचे",
+    "other|locative": "सेकंदांचा",
+    "other|oblique": "सेकंद"
+   }
+  },
+  "duration-week": {
+   "gender": "masculine",
+   "short": [
+    "w",
+    "आ"
+   ],
+   "forms": {
+    "one|": "आठवडा",
+    "one|ablative": "आठवड्यापासून",
+    "one|accusative": "आठवड्यास",
+    "one|dative": "आठवड्याला",
+    "one|ergative": "आठवड्याने",
+    "one|genitive": "आठवड्याचा",
+    "one|locative": "आठवड्याशी",
+    "one|oblique": "आठवडा",
+    "other|": "आठवडे",
+    "other|ablative": "आठवड्यांपासून",
+    "other|accusative": "आठवड्यांना",
+    "other|dative": "आठवड्यांसाठी",
+    "other|ergative": "आठवड्यांनी",
+    "other|genitive": "आठवड्यांचे",
+    "other|locative": "आठवड्यांचा",
+    "other|oblique": "आठवडे"
+   }
+  },
+  "duration-year": {
+   "gender": "neuter",
+   "short": [
+    "वर्ष",
+    "वर्षे"
+   ],
+   "forms": {
+    "one|": "वर्ष",
+    "one|ablative": "वर्षापासून",
+    "one|accusative": "वर्षास",
+    "one|dative": "वर्षाला",
+    "one|ergative": "वर्षाने",
+    "one|genitive": "वर्षाचा",
+    "one|locative": "वर्षाशी",
+    "one|oblique": "वर्ष",
+    "other|": "वर्षे",
+    "other|ablative": "वर्षांपासून",
+    "other|accusative": "वर्षांना",
+    "other|dative": "वर्षांसाठी",
+    "other|ergative": "वर्षांनी",
+    "other|genitive": "वर्षांचे",
+    "other|locative": "वर्षांचा",
+    "other|oblique": "वर्षे"
+   }
+  },
+  "electric-ampere": {
+   "gender": "masculine",
+   "short": [
+    "A"
+   ],
+   "forms": {
+    "one|": "अँपियर",
+    "one|ablative": "अँपियरपासून",
+    "one|accusative": "अँपियरला",
+    "one|dative": "अँपियरला",
+    "one|ergative": "अँपियरने",
+    "one|genitive": "अँपियरचा",
+    "one|locative": "अँपियरशी",
+    "one|oblique": "अँपियर",
+    "other|": "अँपियर",
+    "other|ablative": "अँपियरहून",
+    "other|accusative": "अँपियरना",
+    "other|dative": "अँपियरसाठी",
+    "other|ergative": "अँपियरनी",
+    "other|genitive": "अँपियरचे",
+    "other|locative": "अँपियरचा",
+    "other|oblique": "अँपियर"
+   }
+  },
+  "electric-coulomb": {
+   "gender": "",
+   "short": [
+    "C",
+    "कू"
+   ],
+   "forms": {
+    "other|": "कूलोम्स"
+   }
+  },
+  "electric-farad": {
+   "gender": "",
+   "short": [
+    "F",
+    "फॅ"
+   ],
+   "forms": {
+    "one|": "फॅरड",
+    "other|": "फॅरड्स"
+   }
+  },
+  "electric-henry": {
+   "gender": "",
+   "short": [
+    "हेन्रीज"
+   ],
+   "forms": {
+    "one|": "हेन्री",
+    "other|": "हेन्रीज"
+   }
+  },
+  "electric-milliampere": {
+   "gender": "neuter",
+   "short": [
+    "mA"
+   ],
+   "forms": {
+    "one|": "मिलिअँपियर",
+    "one|ablative": "मिलिअँपियरहून",
+    "one|accusative": "मिलिअँपियरला",
+    "one|dative": "मिलिअँपियरला",
+    "one|ergative": "मिलिअँपियरने",
+    "one|genitive": "मिलिअँपियरचा",
+    "one|locative": "मिलिअँपियरमध्ये",
+    "other|": "मिलिअँपियर",
+    "other|ablative": "मिलिअँपियरपासून",
+    "other|accusative": "मिलिअँपियरना",
+    "other|dative": "मिलिअँपियरसाठी",
+    "other|ergative": "मिलिअँपियरने",
+    "other|genitive": "मिलिअँपियरचा",
+    "other|locative": "मिलिअँपियरमध्ये"
+   }
+  },
+  "electric-ohm": {
+   "gender": "masculine",
+   "short": [
+    "Ω"
+   ],
+   "forms": {
+    "one|": "ओहम",
+    "one|ablative": "ओहमपासून",
+    "one|accusative": "ओहमला",
+    "one|dative": "ओहमला",
+    "one|ergative": "ओहमने",
+    "one|genitive": "ओहमचा",
+    "one|locative": "ओहमशी",
+    "one|oblique": "ओहम",
+    "other|": "ओहम",
+    "other|ablative": "ओहमहून",
+    "other|accusative": "ओहमना",
+    "other|dative": "ओहमसाठी",
+    "other|ergative": "ओहमनी",
+    "other|genitive": "ओहमचे",
+    "other|locative": "ओहमचा",
+    "other|oblique": "ओहम"
+   }
+  },
+  "electric-siemens": {
+   "gender": "",
+   "short": [
+    "S",
+    "सि"
+   ],
+   "forms": {
+    "one|": "सिमेन्स",
+    "other|": "सिमेन्स"
+   }
+  },
+  "electric-volt": {
+   "gender": "masculine",
+   "short": [
+    "V"
+   ],
+   "forms": {
+    "one|": "व्होल्ट",
+    "one|ablative": "व्होल्टपासून",
+    "one|accusative": "व्होल्टला",
+    "one|dative": "व्होल्टला",
+    "one|ergative": "व्होल्टने",
+    "one|genitive": "व्होल्टचा",
+    "one|locative": "व्होल्टशी",
+    "one|oblique": "व्होल्ट",
+    "other|": "व्होल्ट",
+    "other|ablative": "व्होल्टहून",
+    "other|accusative": "व्होल्टना",
+    "other|dative": "व्होल्टसाठी",
+    "other|ergative": "व्होल्टनी",
+    "other|genitive": "व्होल्टचे",
+    "other|locative": "व्होल्टचा",
+    "other|oblique": "व्होल्ट"
+   }
+  },
+  "energy-becquerel": {
+   "gender": "",
+   "short": [
+    "Bq",
+    "बेक"
+   ],
+   "forms": {
+    "one|": "बेकरल",
+    "other|": "बेकरल्स"
+   }
+  },
+  "energy-british-thermal-unit": {
+   "gender": "",
+   "short": [
+    "Btu",
+    "बिटीयू"
+   ],
+   "forms": {
+    "one|": "ब्रिटिश थर्मल युनिट",
+    "other|": "ब्रिटिश थर्मल युनिट"
+   }
+  },
+  "energy-calorie": {
+   "gender": "feminine",
+   "short": [
+    "cal"
+   ],
+   "forms": {
+    "one|": "कॅलरी",
+    "one|ablative": "कॅलरीपासून",
+    "one|accusative": "कॅलरीला",
+    "one|dative": "कॅलरीला",
+    "one|ergative": "कॅलरीने",
+    "one|genitive": "कॅलरीचा",
+    "one|locative": "कॅलरीशी",
+    "one|oblique": "कॅलरी",
+    "other|": "कॅलरीज",
+    "other|ablative": "कॅलरीजहून",
+    "other|accusative": "कॅलरीजना",
+    "other|dative": "कॅलरीजसाठी",
+    "other|ergative": "कॅलरीजनी",
+    "other|genitive": "कॅलरीजचे",
+    "other|locative": "कॅलरीजचा",
+    "other|oblique": "कॅलरीज"
+   }
+  },
+  "energy-calorie-it": {
+   "gender": "",
+   "short": [
+    "कॅ-IT"
+   ],
+   "forms": {
+    "one|": "कॅलरी-IT",
+    "other|": "कॅ-IT"
+   }
+  },
+  "energy-electronvolt": {
+   "gender": "",
+   "short": [
+    "eV"
+   ],
+   "forms": {
+    "one|": "इलेक्ट्रॉनव्होल्ट",
+    "other|": "इलेक्ट्रॉनव्होल्ट्स"
+   }
+  },
+  "energy-foodcalorie": {
+   "gender": "",
+   "short": [
+    "Cal"
+   ],
+   "forms": {
+    "one|": "कॅलरी",
+    "other|": "कॅलरीज"
+   }
+  },
+  "energy-gray": {
+   "gender": "",
+   "short": [
+    "ग्रे",
+    "ग्रेज"
+   ],
+   "forms": {
+    "one|": "ग्रे",
+    "other|": "ग्रेज"
+   }
+  },
+  "energy-joule": {
+   "gender": "masculine",
+   "short": [
+    "J"
+   ],
+   "forms": {
+    "one|": "ज्यूल",
+    "one|ablative": "ज्यूलपासून",
+    "one|accusative": "ज्यूलला",
+    "one|dative": "ज्यूलला",
+    "one|ergative": "ज्यूलने",
+    "one|genitive": "ज्यूलचा",
+    "one|locative": "ज्यूलशी",
+    "one|oblique": "ज्यूल",
+    "other|": "ज्यूल",
+    "other|ablative": "ज्यूलहून",
+    "other|accusative": "ज्यूलना",
+    "other|dative": "ज्यूलसाठी",
+    "other|ergative": "ज्यूलनी",
+    "other|genitive": "ज्यूलचे",
+    "other|locative": "ज्यूलचा",
+    "other|oblique": "ज्यूल"
+   }
+  },
+  "energy-kilocalorie": {
+   "gender": "feminine",
+   "short": [
+    "kcal",
+    "किकॅ"
+   ],
+   "forms": {
+    "one|": "किलोकॅलरी",
+    "one|ablative": "किलोकॅलरीतून",
+    "one|accusative": "किलोकॅलरीला",
+    "one|dative": "किलोकॅलोरीसाठी",
+    "one|ergative": "किलोकॅलरीने",
+    "one|genitive": "किलोकॅलरीचा",
+    "one|locative": "किलोकॅलरीला",
+    "other|": "किलोकॅलरी",
+    "other|ablative": "किलोकॅलरीहून",
+    "other|accusative": "किलोकॅलरींना",
+    "other|dative": "किलोकॅलरीसाठी",
+    "other|ergative": "किलोकॅलरी",
+    "other|genitive": "किलोकॅलरीची",
+    "other|locative": "किलोकॅलरीतून"
+   }
+  },
+  "energy-kilojoule": {
+   "gender": "neuter",
+   "short": [
+    "kJ"
+   ],
+   "forms": {
+    "one|": "किलोज्यूल",
+    "one|ablative": "किलोज्यूलहून",
+    "one|accusative": "किलोज्यूलला",
+    "one|dative": "किलोज्यूलला",
+    "one|ergative": "किलोज्यूलने",
+    "one|genitive": "किलोज्यूलचा",
+    "one|locative": "किलोज्यूलमध्ये",
+    "other|": "किलोज्यूल",
+    "other|ablative": "किलोज्यूलपासून",
+    "other|accusative": "किलोज्यूलना",
+    "other|dative": "किलोज्यूलसाठी",
+    "other|ergative": "किलोज्यूलनी",
+    "other|genitive": "किलोज्यूलचा",
+    "other|locative": "किलोज्यूलमध्ये"
+   }
+  },
+  "energy-kilowatt-hour": {
+   "gender": "neuter",
+   "short": [
+    "kWh"
+   ],
+   "forms": {
+    "one|": "किलोवॉट तास",
+    "one|ablative": "किलोवॉट तासहून",
+    "one|accusative": "किलोवॉट तासाला",
+    "one|dative": "किलोवॉट तासाला",
+    "one|ergative": "किलोवॉट तासाने",
+    "one|genitive": "किलोवॉट तासाचा",
+    "one|locative": "किलोवॉट तासात",
+    "other|": "किलोवॉट-तास",
+    "other|ablative": "किलोवॉट-तासांपासून",
+    "other|accusative": "किलोवॉट-तासांनी",
+    "other|dative": "किलोवॉट-तासांसाठी",
+    "other|ergative": "किलोवॉट-तासांनी",
+    "other|genitive": "किलोवॉट-तासांचा",
+    "other|locative": "किलोवॉट-तासांमध्ये"
+   }
+  },
+  "energy-sievert": {
+   "gender": "",
+   "short": [
+    "सिव्हर्ट",
+    "सिव्ह"
+   ],
+   "forms": {
+    "one|": "सिव्हर्ट",
+    "other|": "सिव्हर्ट्स"
+   }
+  },
+  "force-kilogram-force": {
+   "gender": "",
+   "short": [
+    "kgf"
+   ],
+   "forms": {
+    "one|": "किलोग्रॅम्स-फोर्स"
+   }
+  },
+  "force-kilowatt-hour-per-100-kilometer": {
+   "gender": "neuter",
+   "short": [
+    "kWh/100km"
+   ],
+   "forms": {
+    "one|": "किलोवॉट-तास प्रति 100 किलोमीटर",
+    "one|ablative": "किलोवॉट-तास प्रति 100 किलोमीटरपासून",
+    "one|accusative": "किलोवॉट-तास प्रति 100 किलोमीटरला",
+    "one|dative": "किलोवॉट-तास प्रति 100 किलोमीटरला",
+    "one|ergative": "किलोवॉट-तास प्रति 100 किलोमीटरने",
+    "one|genitive": "किलोवॉट-तास प्रति 100 किलोमीटरचा",
+    "one|locative": "किलोवॉट-तास प्रति 100 किलोमीटरमध्ये",
+    "other|": "किलोवॉट-तास प्रति 100 किलोमीटर",
+    "other|ablative": "किलोवॉट-तास प्रति 100 किलोमीटरपासून",
+    "other|accusative": "किलोवॉट-तास प्रति 100 किलोमीटरना",
+    "other|dative": "किलोवॉट-तास प्रति 100 किलोमीटरसाठी",
+    "other|ergative": "किलोवॉट-तास प्रति 100 किलोमीटरनी",
+    "other|genitive": "किलोवॉट-तास प्रति 100 किलोमीटरचा",
+    "other|locative": "किलोवॉट-तास प्रति 100 किलोमीटरमध्ये"
+   }
+  },
+  "force-newton": {
+   "gender": "masculine",
+   "short": [
+    "N"
+   ],
+   "forms": {
+    "one|": "न्यूटन",
+    "one|ablative": "न्यूटनपासून",
+    "one|accusative": "न्यूटनला",
+    "one|dative": "न्यूटनला",
+    "one|ergative": "न्यूटनने",
+    "one|genitive": "न्यूटनचा",
+    "one|locative": "न्यूटनशी",
+    "one|oblique": "न्यूटन",
+    "other|": "न्यूटन्स",
+    "other|ablative": "न्यूटनहून",
+    "other|accusative": "न्यूटनना",
+    "other|dative": "न्यूटनसाठी",
+    "other|ergative": "न्यूटननी",
+    "other|genitive": "न्यूटनचे",
+    "other|locative": "न्यूटनचा",
+    "other|oblique": "न्यूटन"
+   }
+  },
+  "force-pound-force": {
+   "gender": "",
+   "short": [
+    "lbf"
+   ],
+   "forms": {
+    "one|": "पाउंड ऑफ फोर्स",
+    "other|": "पाउंड्स ऑफ फोर्स"
+   }
+  },
+  "frequency-gigahertz": {
+   "gender": "neuter",
+   "short": [
+    "GHz"
+   ],
+   "forms": {
+    "one|": "गिगाहर्ट्झ",
+    "one|ablative": "गिगाहर्ट्झहून",
+    "one|accusative": "गिगाहर्ट्झला",
+    "one|dative": "गिगाहर्ट्झला",
+    "one|ergative": "गिगाहर्ट्झने",
+    "one|genitive": "गिगाहर्ट्झचा",
+    "one|locative": "गिगाहर्ट्झमध्ये",
+    "other|": "गिगाहर्ट्झ",
+    "other|ablative": "गिगाहर्ट्झपासून",
+    "other|accusative": "गिगाहर्ट्झना",
+    "other|dative": "गिगाहर्ट्झसाठी",
+    "other|ergative": "गिगाहर्ट्झनी",
+    "other|genitive": "गिगाहर्ट्झचा",
+    "other|locative": "गिगाहर्ट्झमध्ये"
+   }
+  },
+  "frequency-hertz": {
+   "gender": "neuter",
+   "short": [
+    "Hz"
+   ],
+   "forms": {
+    "one|": "हर्ट्झ",
+    "one|ablative": "हर्ट्झपासून",
+    "one|accusative": "हर्ट्झला",
+    "one|dative": "हर्ट्झला",
+    "one|ergative": "हर्ट्झने",
+    "one|genitive": "हर्ट्झचा",
+    "one|locative": "हर्ट्झशी",
+    "one|oblique": "हर्ट्झ",
+    "other|": "हर्ट्झ",
+    "other|ablative": "हर्ट्झहून",
+    "other|accusative": "हर्ट्झना",
+    "other|dative": "हर्ट्झसाठी",
+    "other|ergative": "हर्ट्झनी",
+    "other|genitive": "हर्ट्झचे",
+    "other|locative": "हर्ट्झचा",
+    "other|oblique": "हर्ट्झ"
+   }
+  },
+  "frequency-kilohertz": {
+   "gender": "neuter",
+   "short": [
+    "kHz"
+   ],
+   "forms": {
+    "one|": "किलोहर्ट्झ",
+    "one|ablative": "किलोहर्ट्झहून",
+    "one|accusative": "किलोहर्ट्झला",
+    "one|dative": "किलोहर्ट्झला",
+    "one|ergative": "किलोहर्ट्झने",
+    "one|genitive": "किलोहर्ट्झचा",
+    "one|locative": "किलोहर्ट्झमध्ये",
+    "other|": "किलोहर्ट्झ",
+    "other|ablative": "किलोहर्ट्झपासून",
+    "other|accusative": "किलोहर्ट्झना",
+    "other|dative": "किलोहर्ट्झसाठी",
+    "other|ergative": "किलोहर्ट्झनी",
+    "other|genitive": "किलोहर्ट्झचे",
+    "other|locative": "किलोहर्ट्झमध्ये"
+   }
+  },
+  "frequency-megahertz": {
+   "gender": "neuter",
+   "short": [
+    "MHz"
+   ],
+   "forms": {
+    "one|": "मेगाहर्ट्झ",
+    "one|ablative": "मेगाहर्ट्झहून",
+    "one|accusative": "मेगाहर्ट्झला",
+    "one|dative": "मेगाहर्ट्झला",
+    "one|ergative": "मेगाहर्ट्झने",
+    "one|genitive": "मेगाहर्ट्झचा",
+    "one|locative": "मेगाहर्ट्झमध्ये",
+    "other|": "मेगाहर्ट्झ",
+    "other|ablative": "मेगाहर्ट्झपासून",
+    "other|accusative": "मेगाहर्ट्झना",
+    "other|dative": "मेगाहर्ट्झसाठी",
+    "other|ergative": "मेगाहर्ट्झने",
+    "other|genitive": "मेगाहर्ट्झचा",
+    "other|locative": "मेगाहर्ट्झमध्ये"
+   }
+  },
+  "graphics-em": {
+   "gender": "masculine",
+   "short": [
+    "em"
+   ],
+   "forms": {
+    "one|ablative": "em पासून",
+    "one|accusative": "em ला",
+    "one|dative": "em ला",
+    "one|ergative": "em ने",
+    "one|genitive": "em चा",
+    "one|locative": "em शी",
+    "other|": "ems",
+    "other|ablative": "em पासून",
+    "other|accusative": "em ना",
+    "other|dative": "em साठी",
+    "other|ergative": "em नी",
+    "other|genitive": "em चे",
+    "other|locative": "em चा",
+    "other|oblique": "ems"
+   }
+  },
+  "graphics-megapixel": {
+   "gender": "masculine",
+   "short": [
+    "MP",
+    "मे पि"
+   ],
+   "forms": {
+    "one|": "मेगापिक्सेल",
+    "one|ablative": "मेगापिक्सेलहून",
+    "one|accusative": "मेगापिक्सेलला",
+    "one|dative": "मेगापिक्सेलला",
+    "one|ergative": "मेगापिक्सेलने",
+    "one|genitive": "मेगापिक्सेलचा",
+    "one|locative": "मेगापिक्सेलनी",
+    "other|": "मेगापिक्सेल्स",
+    "other|ablative": "मेगापिक्सेल्सहून",
+    "other|accusative": "मेगापिक्सेल्सला",
+    "other|dative": "मेगापिक्सेल्ससाठी",
+    "other|ergative": "मेगापिक्सेल्सनी",
+    "other|genitive": "मेगापिक्सेल्सचा",
+    "other|locative": "मेगापिक्सेल्समध्ये"
+   }
+  },
+  "graphics-pixel": {
+   "gender": "masculine",
+   "short": [
+    "px",
+    "पि"
+   ],
+   "forms": {
+    "one|": "पिक्सेल",
+    "one|ablative": "पिक्सेलपासून",
+    "one|accusative": "पिक्सेलला",
+    "one|dative": "पिक्सेलला",
+    "one|ergative": "पिक्सेलने",
+    "one|genitive": "पिक्सेलचा",
+    "one|locative": "पिक्सेलशी",
+    "one|oblique": "पिक्सेल",
+    "other|": "पिक्सेल्स",
+    "other|ablative": "पिक्सेल्सपासून",
+    "other|accusative": "पिक्सेल्सना",
+    "other|dative": "पिक्सेल्ससाठी",
+    "other|ergative": "पिक्सेल्सनी",
+    "other|genitive": "पिक्सेल्सचे",
+    "other|locative": "पिक्सेल्सचा",
+    "other|oblique": "पिक्सेल्स"
+   }
+  },
+  "graphics-pixel-per-centimeter": {
+   "gender": "masculine",
+   "short": [
+    "ppcm",
+    "पि प्र सेंमी"
+   ],
+   "forms": {
+    "one|": "पिक्सेल प्रति सेंटीमीटर",
+    "one|ablative": "पिक्सेल प्रति सेंटीमीटरहून",
+    "one|accusative": "पिक्सेल प्रति सेंटीमीटरला",
+    "one|dative": "पिक्सेल प्रति सेंटीमीटरला",
+    "one|ergative": "पिक्सेल प्रति सेंटीमीटरने",
+    "one|genitive": "पिक्सेल प्रति सेंटीमीटरचा",
+    "one|locative": "पिक्सेल प्रति सेंटीमीटरमध्ये",
+    "other|": "पिक्सेल्स प्रति सेंटीमीटर",
+    "other|ablative": "पिक्सेल्स प्रति सेंटीमीटरपासून",
+    "other|accusative": "पिक्सेल्स प्रति सेंटीमीटरला",
+    "other|dative": "पिक्सेल्स प्रति सेंटीमीटरला",
+    "other|ergative": "पिक्सेल्स प्रति सेंटीमीटरनी",
+    "other|genitive": "पिक्सेल्स प्रति सेंटीमीटरचा",
+    "other|locative": "पिक्सेल्स प्रति सेंटीमीटरमध्ये"
+   }
+  },
+  "graphics-pixel-per-inch": {
+   "gender": "",
+   "short": [
+    "ppi",
+    "पि प्र इं"
+   ],
+   "forms": {
+    "one|": "पिक्सेल प्रति इंच",
+    "other|": "पिक्सेल्स प्रति इंच"
+   }
+  },
+  "length-astronomical-unit": {
+   "gender": "",
+   "short": [
+    "au"
+   ],
+   "forms": {
+    "one|": "खगोलीय एकक",
+    "other|": "खगोलीय एकके"
+   }
+  },
+  "length-centimeter": {
+   "gender": "neuter",
+   "short": [
+    "cm",
+    "सेंमी"
+   ],
+   "forms": {
+    "one|": "सेंटीमीटर",
+    "one|ablative": "सेंटीमीटरपासून",
+    "one|accusative": "सेंटीमीटरला",
+    "one|dative": "सेंटीमीटरला",
+    "one|ergative": "सेंटीमीटरने",
+    "one|genitive": "सेंटीमीटरचा",
+    "one|locative": "सेंटीमीटरमध्ये",
+    "other|": "सेंटीमीटर",
+    "other|ablative": "सेंटीमीटरपासून",
+    "other|accusative": "सेंटीमीटरना",
+    "other|dative": "सेंटीमीटरसाठी",
+    "other|ergative": "सेंटीमीटरने",
+    "other|genitive": "सेंटीमीटरचा",
+    "other|locative": "सेंटीमीटरमध्ये"
+   }
+  },
+  "length-decimeter": {
+   "gender": "neuter",
+   "short": [
+    "dm"
+   ],
+   "forms": {
+    "one|": "डेसीमीटर",
+    "one|ablative": "डेसीमीटरहून",
+    "one|accusative": "डेसीमीटरला",
+    "one|dative": "डेसीमीटरला",
+    "one|ergative": "डेसीमीटरने",
+    "one|genitive": "डेसीमीटरचा",
+    "one|locative": "डेसीमीटरमध्ये",
+    "other|": "डेसीमीटर",
+    "other|ablative": "डेसीमीटरपासून",
+    "other|accusative": "डेसीमीटरना",
+    "other|dative": "डेसीमीटरना",
+    "other|ergative": "डेसीमीटरनी",
+    "other|genitive": "डेसीमीटरचे",
+    "other|locative": "डेसीमीटरमध्ये"
+   }
+  },
+  "length-earth-radius": {
+   "gender": "",
+   "short": [
+    "R⊕"
+   ],
+   "forms": {
+    "one|": "पृथ्वी त्रिज्या",
+    "other|": "पृथ्वी त्रिज्या"
+   }
+  },
+  "length-fathom": {
+   "gender": "",
+   "short": [
+    "fth"
+   ],
+   "forms": {
+    "one|": "फॅदम",
+    "other|": "फॅदम"
+   }
+  },
+  "length-foot": {
+   "gender": "",
+   "short": [
+    "ft",
+    "फूट"
+   ],
+   "forms": {
+    "other|": "फूट"
+   }
+  },
+  "length-furlong": {
+   "gender": "",
+   "short": [
+    "fur"
+   ],
+   "forms": {
+    "one|": "फर्लांग",
+    "other|": "फर्लांग"
+   }
+  },
+  "length-inch": {
+   "gender": "",
+   "short": [
+    "in",
+    "इंच"
+   ],
+   "forms": {
+    "other|": "इंच"
+   }
+  },
+  "length-kilometer": {
+   "gender": "neuter",
+   "short": [
+    "km",
+    "किमी"
+   ],
+   "forms": {
+    "one|": "किलोमीटर",
+    "one|ablative": "किलोमीटरहून",
+    "one|accusative": "किलोमीटरला",
+    "one|dative": "किलोमीटरला",
+    "one|ergative": "किलोमीटरने",
+    "one|genitive": "किलोमीटरचा",
+    "one|locative": "किलोमीटरमध्ये",
+    "other|": "किलोमीटर",
+    "other|ablative": "किलोमीटरपासून",
+    "other|accusative": "किलोमीटरना",
+    "other|dative": "किलोमीटरना",
+    "other|ergative": "किलोमीटरनी",
+    "other|genitive": "किलोमीटरचे",
+    "other|locative": "किलोमीटरमध्ये"
+   }
+  },
+  "length-light-year": {
+   "gender": "",
+   "short": [
+    "ly",
+    "प्रव"
+   ],
+   "forms": {
+    "one|": "प्रकाश वर्ष",
+    "other|": "प्रकाश वर्षे"
+   }
+  },
+  "length-meter": {
+   "gender": "masculine",
+   "short": [
+    "m",
+    "मी"
+   ],
+   "forms": {
+    "one|": "मीटर",
+    "one|ablative": "मीटरपासून",
+    "one|accusative": "मीटरला",
+    "one|dative": "मीटरला",
+    "one|ergative": "मीटरने",
+    "one|genitive": "मीटरचा",
+    "one|locative": "मीटरशी",
+    "one|oblique": "मीटर",
+    "other|": "मीटर",
+    "other|ablative": "मीटरपासून",
+    "other|accusative": "मीटरना",
+    "other|dative": "मीटरसाठी",
+    "other|ergative": "मीटरनी",
+    "other|genitive": "मीटरचे",
+    "other|locative": "मीटरचा",
+    "other|oblique": "मीटर"
+   }
+  },
+  "length-micrometer": {
+   "gender": "neuter",
+   "short": [
+    "μm"
+   ],
+   "forms": {
+    "one|": "मायक्रोमीटर",
+    "one|ablative": "मायक्रोमीटरहून",
+    "one|accusative": "मायक्रोमीटरला",
+    "one|dative": "मायक्रोमीटरला",
+    "one|ergative": "मायक्रोमीटरने",
+    "one|genitive": "मायक्रोमीटरचा",
+    "one|locative": "मायक्रोमीटरमध्ये",
+    "other|": "मायक्रोमीटर",
+    "other|ablative": "मायक्रोमीटरपासून",
+    "other|accusative": "मायक्रोमीटरना",
+    "other|dative": "मायक्रोमीटरसाठी",
+    "other|ergative": "मायक्रोमीटरनी",
+    "other|genitive": "मायक्रोमीटरचे",
+    "other|locative": "मायक्रोमीटरमध्ये"
+   }
+  },
+  "length-mile": {
+   "gender": "",
+   "short": [
+    "mi",
+    "मैल"
+   ],
+   "forms": {
+    "other|": "मैल"
+   }
+  },
+  "length-mile-scandinavian": {
+   "gender": "masculine",
+   "short": [
+    "smi"
+   ],
+   "forms": {
+    "one|": "मैल-स्कॅन्डीनेव्हियन",
+    "one|ablative": "मैल-स्कॅन्डीनेव्हियनपासून",
+    "one|accusative": "मैल-स्कॅन्डीनेव्हियनला",
+    "one|dative": "मैल-स्कॅन्डीनेव्हियनला",
+    "one|ergative": "मैल-स्कॅन्डीनेव्हियनने",
+    "one|genitive": "मैल-स्कॅन्डीनेव्हियनचा",
+    "one|locative": "मैल-स्कॅन्डीनेव्हियनशी",
+    "one|oblique": "मैल-स्कॅन्डीनेव्हियन",
+    "other|": "मैल-स्कॅन्डीनेव्हियन",
+    "other|ablative": "मैल-स्कॅन्डीनेव्हियनपासून",
+    "other|accusative": "मैल-स्कॅन्डीनेव्हियनना",
+    "other|dative": "मैल-स्कॅन्डीनेव्हियनसाठी",
+    "other|ergative": "मैल-स्कॅन्डीनेव्हियननी",
+    "other|genitive": "मैल-स्कॅन्डीनेव्हियनचे",
+    "other|locative": "मैल-स्कॅन्डीनेव्हियनचा",
+    "other|oblique": "मैल-स्कॅन्डीनेव्हियन"
+   }
+  },
+  "length-millimeter": {
+   "gender": "neuter",
+   "short": [
+    "mm",
+    "मिमी"
+   ],
+   "forms": {
+    "one|": "मिलिमीटर",
+    "one|ablative": "मिलिमीटरपासून",
+    "one|accusative": "मिलिमीटरला",
+    "one|dative": "मिलिमीटरला",
+    "one|ergative": "मिलिमीटरने",
+    "one|genitive": "मिलिमीटरचा",
+    "one|locative": "मिलिमीटरमध्ये",
+    "other|": "मिलिमीटर",
+    "other|ablative": "मिलिमीटरपासून",
+    "other|accusative": "मिलिमीटरना",
+    "other|dative": "मिलिमीटरसाठी",
+    "other|ergative": "मिलिमीटरनी",
+    "other|genitive": "मिलिमीटरचे",
+    "other|locative": "मिलिमीटरमध्ये"
+   }
+  },
+  "length-nanometer": {
+   "gender": "neuter",
+   "short": [
+    "nm",
+    "नॅमी"
+   ],
+   "forms": {
+    "one|": "नॅनोमीटर",
+    "one|ablative": "नॅनोमीटरहून",
+    "one|accusative": "नॅनोमीटरला",
+    "one|dative": "नॅनोमीटरला",
+    "one|ergative": "नॅनोमीटरने",
+    "one|genitive": "नॅनोमीटरचा",
+    "one|locative": "नॅनोमीटरमध्ये",
+    "other|": "नॅनोमीटर",
+    "other|ablative": "नॅनोमीटरपासून",
+    "other|accusative": "नॅनोमीटरना",
+    "other|dative": "नॅनोमीटरसाठी",
+    "other|ergative": "नॅनोमीटरने",
+    "other|genitive": "नॅनोमीटरचा",
+    "other|locative": "नॅनोमीटरमध्ये"
+   }
+  },
+  "length-nautical-mile": {
+   "gender": "",
+   "short": [
+    "nmi"
+   ],
+   "forms": {
+    "one|": "नॉटिकल मैल",
+    "other|": "नॉटिकल मैल"
+   }
+  },
+  "length-parsec": {
+   "gender": "",
+   "short": [
+    "pc"
+   ],
+   "forms": {
+    "one|": "पार्सेक",
+    "other|": "पार्सेक"
+   }
+  },
+  "length-picometer": {
+   "gender": "neuter",
+   "short": [
+    "pm",
+    "पिमी"
+   ],
+   "forms": {
+    "one|": "पिकोमीटर",
+    "one|ablative": "पिकोमीटरहून",
+    "one|accusative": "पिकोमीटरला",
+    "one|dative": "पिकोमीटरला",
+    "one|ergative": "पिकोमीटरने",
+    "one|genitive": "पिकोमीटरचा",
+    "one|locative": "पिकोमीटरमध्ये",
+    "other|": "पिकोमीटर",
+    "other|ablative": "पिकोमीटरपासून",
+    "other|accusative": "पिकोमीटरना",
+    "other|dative": "पिकोमीटरना",
+    "other|ergative": "पिकोमीटरनी",
+    "other|genitive": "पिकोमीटरचे",
+    "other|locative": "पिकोमीटरमध्ये"
+   }
+  },
+  "length-point": {
+   "gender": "masculine",
+   "short": [
+    "pt",
+    "बिंदु"
+   ],
+   "forms": {
+    "one|ablative": "बिंदुपासून",
+    "one|accusative": "बिंदूला",
+    "one|dative": "बिंदूसाठी",
+    "one|ergative": "बिंदुने",
+    "one|genitive": "बिंदूच्या",
+    "other|": "बिंदु",
+    "other|ablative": "बिंदुपासून",
+    "other|accusative": "बिंदुला",
+    "other|dative": "बिंदुस",
+    "other|ergative": "बिंदुने",
+    "other|genitive": "बिंदुच्या",
+    "other|locative": "बिंदुचा"
+   }
+  },
+  "length-solar-radius": {
+   "gender": "",
+   "short": [
+    "R☉"
+   ],
+   "forms": {
+    "one|": "सौर त्रिज्या",
+    "other|": "सौर त्रिज्या"
+   }
+  },
+  "length-yard": {
+   "gender": "",
+   "short": [
+    "yd",
+    "यार्ड"
+   ],
+   "forms": {
+    "other|": "यार्ड"
+   }
+  },
+  "light-candela": {
+   "gender": "feminine",
+   "short": [
+    "cd"
+   ],
+   "forms": {
+    "one|": "कँडेला",
+    "one|ablative": "कँडेलापासून",
+    "one|accusative": "कँडेलाला",
+    "one|dative": "कँडेलास",
+    "one|ergative": "कँडेलाने",
+    "one|genitive": "कँडेलाचा",
+    "one|locative": "कँडेलाशी",
+    "one|oblique": "कँडेला",
+    "other|": "कँडेला",
+    "other|ablative": "कँडेलाहून",
+    "other|accusative": "कँडेलाना",
+    "other|dative": "कँडेलासाठी",
+    "other|ergative": "कँडेलानी",
+    "other|genitive": "कँडेलाचे",
+    "other|locative": "कँडेलाचा",
+    "other|oblique": "कँडेला"
+   }
+  },
+  "light-lumen": {
+   "gender": "masculine",
+   "short": [
+    "lm"
+   ],
+   "forms": {
+    "one|": "लुमेन",
+    "one|ablative": "लुमेनपासून",
+    "one|accusative": "लुमेनला",
+    "one|dative": "लुमेनला",
+    "one|ergative": "लुमेनने",
+    "one|genitive": "लुमेनचा",
+    "one|locative": "लुमेनशी",
+    "one|oblique": "लुमेन",
+    "other|": "लुमेन",
+    "other|ablative": "लुमेनहून",
+    "other|accusative": "लुमेनना",
+    "other|dative": "लुमेनसाठी",
+    "other|ergative": "लुमेननी",
+    "other|genitive": "लुमेनचे",
+    "other|locative": "लुमेनचा",
+    "other|oblique": "लुमेन"
+   }
+  },
+  "light-lux": {
+   "gender": "feminine",
+   "short": [
+    "lx"
+   ],
+   "forms": {
+    "one|": "लक्स",
+    "one|ablative": "लक्सपासून",
+    "one|accusative": "लक्सला",
+    "one|dative": "लक्सला",
+    "one|ergative": "लक्सने",
+    "one|genitive": "लक्सचा",
+    "one|locative": "लक्सशी",
+    "one|oblique": "लक्स",
+    "other|": "लक्स",
+    "other|ablative": "लक्सहून",
+    "other|accusative": "लक्सना",
+    "other|dative": "लक्ससाठी",
+    "other|ergative": "लक्सनी",
+    "other|genitive": "लक्सचे",
+    "other|locative": "लक्सचा",
+    "other|oblique": "लक्स"
+   }
+  },
+  "light-solar-luminosity": {
+   "gender": "",
+   "short": [
+    "L☉"
+   ],
+   "forms": {
+    "one|": "सौर प्रकाश",
+    "other|": "सौर प्रकाश"
+   }
+  },
+  "magnetic-tesla": {
+   "gender": "",
+   "short": [
+    "T"
+   ],
+   "forms": {
+    "one|": "टेस्ला",
+    "other|": "टेस्लाज"
+   }
+  },
+  "magnetic-weber": {
+   "gender": "",
+   "short": [
+    "Wb"
+   ],
+   "forms": {
+    "other|": "वेबर"
+   }
+  },
+  "mass-carat": {
+   "gender": "neuter",
+   "short": [
+    "CD"
+   ],
+   "forms": {
+    "one|": "कॅरेट",
+    "one|ablative": "कॅरेटपासून",
+    "one|accusative": "कॅरेटला",
+    "one|dative": "कॅरेटला",
+    "one|ergative": "कॅरेटने",
+    "one|genitive": "कॅरेटचा",
+    "one|locative": "कॅरेटशी",
+    "one|oblique": "कॅरेट",
+    "other|": "कॅरेट्स",
+    "other|ablative": "कॅरेट्सहून",
+    "other|accusative": "कॅरेट्सना",
+    "other|dative": "कॅरेट्ससाठी",
+    "other|ergative": "कॅरेट्सनी",
+    "other|genitive": "कॅरेट्सचे",
+    "other|locative": "कॅरेट्सचा",
+    "other|oblique": "कॅरेट्स"
+   }
+  },
+  "mass-dalton": {
+   "gender": "",
+   "short": [
+    "Da",
+    "डाल्टन"
+   ],
+   "forms": {
+    "other|": "डाल्टन"
+   }
+  },
+  "mass-earth-mass": {
+   "gender": "",
+   "short": [
+    "M⊕"
+   ],
+   "forms": {
+    "one|": "पृथ्वी द्रव्यमान",
+    "other|": "पृथ्वी द्रव्यमान"
+   }
+  },
+  "mass-grain": {
+   "gender": "",
+   "short": [
+    "grain",
+    "अल्पांश"
+   ],
+   "forms": {
+    "other|": "अल्पांश"
+   }
+  },
+  "mass-gram": {
+   "gender": "masculine",
+   "short": [
+    "g",
+    "ग्रॅ"
+   ],
+   "forms": {
+    "one|": "ग्रॅम",
+    "one|ablative": "ग्रॅमपासून",
+    "one|accusative": "ग्रॅमला",
+    "one|dative": "ग्रॅमला",
+    "one|ergative": "ग्रॅमने",
+    "one|genitive": "ग्रॅमचा",
+    "one|locative": "ग्रॅमशी",
+    "one|oblique": "ग्रॅम",
+    "other|": "ग्रॅम",
+    "other|ablative": "ग्रॅमहून",
+    "other|accusative": "ग्रॅमना",
+    "other|dative": "ग्रॅमसाठी",
+    "other|ergative": "ग्रॅमनी",
+    "other|genitive": "ग्रॅमचे",
+    "other|locative": "ग्रॅमचा",
+    "other|oblique": "ग्रॅम"
+   }
+  },
+  "mass-kilogram": {
+   "gender": "masculine",
+   "short": [
+    "kg",
+    "किग्रॅ"
+   ],
+   "forms": {
+    "one|": "किलोग्रॅम",
+    "one|ablative": "किलोग्रॅमपासून",
+    "one|accusative": "किलोग्रॅमला",
+    "one|dative": "किलोग्रॅमला",
+    "one|ergative": "किलोग्रॅमने",
+    "one|genitive": "किलोग्रॅमचा",
+    "one|locative": "किलोग्रॅमशी",
+    "one|oblique": "किलोग्रॅम",
+    "other|": "किलोग्रॅम",
+    "other|ablative": "किलोग्रॅमहून",
+    "other|accusative": "किलोग्रॅमना",
+    "other|dative": "किलोग्रॅमसाठी",
+    "other|ergative": "किलोग्रॅमनी",
+    "other|genitive": "किलोग्रॅमचे",
+    "other|locative": "किलोग्रॅमचा",
+    "other|oblique": "किलोग्रॅम"
+   }
+  },
+  "mass-microgram": {
+   "gender": "neuter",
+   "short": [
+    "μg"
+   ],
+   "forms": {
+    "one|": "मायक्रोग्रॅम",
+    "one|ablative": "मायक्रोग्रॅमहून",
+    "one|accusative": "मायक्रोग्रॅमला",
+    "one|dative": "मायक्रोग्रॅमला",
+    "one|ergative": "मायक्रोग्रॅमने",
+    "one|genitive": "मायक्रोग्रॅमचा",
+    "one|locative": "मायक्रोग्रॅममध्ये",
+    "other|": "मायक्रोग्रॅम",
+    "other|ablative": "मायक्रोग्रॅमपासून",
+    "other|accusative": "मायक्रोग्रॅमना",
+    "other|dative": "मायक्रोग्रॅमसाठी",
+    "other|ergative": "मायक्रोग्रॅमनी",
+    "other|genitive": "मायक्रोग्रॅमचे",
+    "other|locative": "मायक्रोग्रॅममध्ये"
+   }
+  },
+  "mass-milligram": {
+   "gender": "neuter",
+   "short": [
+    "mg",
+    "मिग्रॅ"
+   ],
+   "forms": {
+    "one|": "मिलिग्रॅम",
+    "one|ablative": "मिलिग्रॅमहून",
+    "one|accusative": "मिलिग्रॅमला",
+    "one|dative": "मिलिग्रॅमला",
+    "one|ergative": "मिलिग्रॅमने",
+    "one|genitive": "मिलिग्रॅमचा",
+    "one|locative": "मिलिग्रॅममध्ये",
+    "other|": "मिलिग्रॅम",
+    "other|ablative": "मिलिग्रॅमपासून",
+    "other|accusative": "मिलिग्रॅमना",
+    "other|dative": "मिलिग्रॅमसाठी",
+    "other|ergative": "मिलिग्रॅमनी",
+    "other|genitive": "मिलिग्रॅमचे",
+    "other|locative": "मिलिग्रॅममध्ये"
+   }
+  },
+  "mass-ounce": {
+   "gender": "",
+   "short": [
+    "oz",
+    "औंस"
+   ],
+   "forms": {
+    "other|": "औंस"
+   }
+  },
+  "mass-ounce-troy": {
+   "gender": "",
+   "short": [
+    "oz t"
+   ],
+   "forms": {
+    "one|": "ट्रॉय औंस",
+    "other|": "ट्रॉय औंस"
+   }
+  },
+  "mass-pound": {
+   "gender": "",
+   "short": [
+    "lb",
+    "पाउंड"
+   ],
+   "forms": {
+    "other|": "पाउंड"
+   }
+  },
+  "mass-solar-mass": {
+   "gender": "",
+   "short": [
+    "M☉"
+   ],
+   "forms": {
+    "one|": "सौर द्रव्यमान",
+    "other|": "सौर द्रव्यमान"
+   }
+  },
+  "mass-stone": {
+   "gender": "",
+   "short": [
+    "st",
+    "स्टोन"
+   ],
+   "forms": {
+    "other|": "स्टोन"
+   }
+  },
+  "mass-ton": {
+   "gender": "",
+   "short": [
+    "tn",
+    "टन"
+   ],
+   "forms": {
+    "other|": "टन"
+   }
+  },
+  "mass-tonne": {
+   "gender": "neuter",
+   "short": [
+    "t"
+   ],
+   "forms": {
+    "one|": "मेट्रिक टन",
+    "one|ablative": "मेट्रिक टनपासून",
+    "one|accusative": "मेट्रिक टनला",
+    "one|dative": "मेट्रिक टनला",
+    "one|ergative": "मेट्रिक टनने",
+    "one|genitive": "मेट्रिक टनचा",
+    "one|locative": "मेट्रिक टनशी",
+    "one|oblique": "मेट्रिक टन",
+    "other|": "मेट्रिक टन",
+    "other|ablative": "मेट्रिक टनहून",
+    "other|accusative": "मेट्रिक टनना",
+    "other|dative": "मेट्रिक टनना",
+    "other|ergative": "मेट्रिक टनसाठी",
+    "other|genitive": "मेट्रिक टननी",
+    "other|locative": "मेट्रिक टनचे",
+    "other|oblique": "मेट्रिक टन"
+   }
+  },
+  "power-gigawatt": {
+   "gender": "neuter",
+   "short": [
+    "GW"
+   ],
+   "forms": {
+    "one|": "गिगावॉट",
+    "one|ablative": "गिगावॉटहून",
+    "one|accusative": "गिगावॉटला",
+    "one|dative": "गिगावॉटला",
+    "one|ergative": "गिगावॉटने",
+    "one|genitive": "गिगावॉटचा",
+    "one|locative": "गिगावॉटमध्ये",
+    "other|": "गिगावॉट",
+    "other|ablative": "गिगावॉटपासून",
+    "other|accusative": "गिगावॉटना",
+    "other|dative": "गिगावॉटसाठी",
+    "other|ergative": "गिगावॉटनी",
+    "other|genitive": "गिगावॉटचे",
+    "other|locative": "गिगावॉटमध्ये"
+   }
+  },
+  "power-horsepower": {
+   "gender": "",
+   "short": [
+    "hp"
+   ],
+   "forms": {
+    "one|": "हॉर्सपॉवर",
+    "other|": "हॉर्सपॉवर"
+   }
+  },
+  "power-kilowatt": {
+   "gender": "neuter",
+   "short": [
+    "kW",
+    "किवॉ"
+   ],
+   "forms": {
+    "one|": "किलोवॉट",
+    "one|ablative": "किलोवॉटहून",
+    "one|accusative": "किलोवॉटला",
+    "one|dative": "किलोवॉटला",
+    "one|ergative": "किलोवॉटने",
+    "one|genitive": "किलोवॉटचा",
+    "one|locative": "किलोवॉटमध्ये",
+    "other|": "किलोवॉट",
+    "other|ablative": "किलोवॉटपासून",
+    "other|accusative": "किलोवॉटना",
+    "other|dative": "किलोवॉटसाठी",
+    "other|ergative": "किलोवॉटनी",
+    "other|genitive": "किलोवॉटचे",
+    "other|locative": "किलोवॉटमध्ये"
+   }
+  },
+  "power-megawatt": {
+   "gender": "neuter",
+   "short": [
+    "MW"
+   ],
+   "forms": {
+    "one|": "मेगावॉट",
+    "one|ablative": "मेगावॉटहून",
+    "one|accusative": "मेगावॉटला",
+    "one|dative": "मेगावॉटला",
+    "one|ergative": "मेगावॉटने",
+    "one|genitive": "मेगावॉटचा",
+    "one|locative": "मेगावॉटमध्ये",
+    "other|": "मेगावॉट",
+    "other|ablative": "मेगावॉटपासून",
+    "other|accusative": "मेगावॉटना",
+    "other|dative": "मेगावॉटना",
+    "other|ergative": "मेगावॉटनी",
+    "other|genitive": "मेगावॉटचे",
+    "other|locative": "मेगावॉटमध्ये"
+   }
+  },
+  "power-milliwatt": {
+   "gender": "neuter",
+   "short": [
+    "mW"
+   ],
+   "forms": {
+    "one|": "मिलिवॉट",
+    "one|ablative": "मिलिवॉटहून",
+    "one|accusative": "मिलिवॉटला",
+    "one|dative": "मिलिवॉटला",
+    "one|ergative": "मिलिवॉटने",
+    "one|genitive": "मिलिवॉटचा",
+    "one|locative": "मिलिवॉटमध्ये",
+    "other|": "मिलिवॉट",
+    "other|ablative": "मिलिवॉटपासून",
+    "other|accusative": "मिलिवॉटना",
+    "other|dative": "मिलिवॉटसाठी",
+    "other|ergative": "मिलिवॉटनी",
+    "other|genitive": "मिलिवॉटचे",
+    "other|locative": "मिलिवॉटमध्ये"
+   }
+  },
+  "power-watt": {
+   "gender": "masculine",
+   "short": [
+    "W",
+    "वॉ"
+   ],
+   "forms": {
+    "one|": "वॉट",
+    "one|ablative": "वॉटपासून",
+    "one|accusative": "वॉटला",
+    "one|dative": "वॉटला",
+    "one|ergative": "वॉटने",
+    "one|genitive": "वॉटचा",
+    "one|locative": "वॉटशी",
+    "one|oblique": "वॉट",
+    "other|": "वॉट",
+    "other|ablative": "वॉटहून",
+    "other|accusative": "वॉटना",
+    "other|dative": "वॉटसाठी",
+    "other|ergative": "वॉटनी",
+    "other|genitive": "वॉटचे",
+    "other|locative": "वॉटचा",
+    "other|oblique": "वॉट"
+   }
+  },
+  "pressure-atmosphere": {
+   "gender": "neuter",
+   "short": [
+    "atm"
+   ],
+   "forms": {
+    "one|": "वातावरण",
+    "one|ablative": "वातावरणापासून",
+    "one|accusative": "वातावरणाला",
+    "one|dative": "वातावरणाला",
+    "one|ergative": "वातावरणाने",
+    "one|genitive": "वातावरणाचा",
+    "one|locative": "वातावरणाशी",
+    "one|oblique": "वातावरण",
+    "other|": "वातावरण",
+    "other|ablative": "वातावरणांहून",
+    "other|accusative": "वातावरणांना",
+    "other|dative": "वातावरणांसाठी",
+    "other|ergative": "वातावरणांनी",
+    "other|genitive": "वातावरणांचे",
+    "other|locative": "वातावरणांचा",
+    "other|oblique": "वातावरण"
+   }
+  },
+  "pressure-bar": {
+   "gender": "masculine",
+   "short": [
+    "bar",
+    "बार"
+   ],
+   "forms": {
+    "one|ablative": "बारपासून",
+    "one|accusative": "बारला",
+    "one|dative": "बारला",
+    "one|ergative": "बारने",
+    "one|genitive": "बारचा",
+    "one|locative": "बारशी",
+    "other|": "बार",
+    "other|ablative": "बारहून",
+    "other|accusative": "बारना",
+    "other|dative": "बारसाठी",
+    "other|ergative": "बारनी",
+    "other|genitive": "बारचे",
+    "other|locative": "बारचा",
+    "other|oblique": "बार"
+   }
+  },
+  "pressure-hectopascal": {
+   "gender": "masculine",
+   "short": [
+    "hPa"
+   ],
+   "forms": {
+    "one|": "हेक्टोपास्कल",
+    "one|ablative": "हेक्टोपास्कलहून",
+    "one|accusative": "हेक्टोपास्कलला",
+    "one|dative": "हेक्टोपास्कलला",
+    "one|ergative": "हेक्टोपास्कलने",
+    "one|genitive": "हेक्टोपास्कलचा",
+    "one|locative": "हेक्टोपास्कलमध्ये",
+    "other|": "हेक्टोपास्कल",
+    "other|ablative": "हेक्टोपास्कलपासून",
+    "other|accusative": "हेक्टोपास्कलना",
+    "other|dative": "हेक्टोपास्कलसाठी",
+    "other|ergative": "हेक्टोपास्कलनी",
+    "other|genitive": "हेक्टोपास्कलचा",
+    "other|locative": "हेक्टोपास्कलमध्ये"
+   }
+  },
+  "pressure-inch-ofhg": {
+   "gender": "",
+   "short": [
+    "inHg"
+   ],
+   "forms": {
+    "one|": "मर्क्यूरी इंच",
+    "other|": "मर्क्यूरी इंच"
+   }
+  },
+  "pressure-kilopascal": {
+   "gender": "masculine",
+   "short": [
+    "kPa"
+   ],
+   "forms": {
+    "one|": "किलोपास्कल",
+    "one|ablative": "किलोपास्कलहून",
+    "one|accusative": "किलोपास्कलला",
+    "one|dative": "किलोपास्कलला",
+    "one|ergative": "किलोपास्कलने",
+    "one|genitive": "किलोपास्कलचा",
+    "one|locative": "किलोपास्कलमध्ये",
+    "other|": "किलोपास्कल",
+    "other|ablative": "किलोपास्कलपासून",
+    "other|accusative": "किलोपास्कलना",
+    "other|dative": "किलोपास्कलसाठी",
+    "other|ergative": "किलोपास्कलनी",
+    "other|genitive": "किलोपास्कलचे",
+    "other|locative": "किलोपास्कलमध्ये"
+   }
+  },
+  "pressure-megapascal": {
+   "gender": "masculine",
+   "short": [
+    "MPa"
+   ],
+   "forms": {
+    "one|": "मेगापास्कल",
+    "one|ablative": "मेगापास्कलहून",
+    "one|accusative": "मेगापास्कलला",
+    "one|dative": "मेगापास्कलला",
+    "one|ergative": "मेगापास्कलने",
+    "one|genitive": "मेगापास्कलचा",
+    "one|locative": "मेगापास्कलमध्ये",
+    "other|": "मेगापास्कल्स",
+    "other|ablative": "मेगापास्कल्सपासून",
+    "other|accusative": "मेगापास्कल्सना",
+    "other|dative": "मेगापास्कल्ससाठी",
+    "other|ergative": "मेगापास्कल्सनी",
+    "other|genitive": "मेगापास्कल्सचा",
+    "other|locative": "मेगापास्कल्समध्ये"
+   }
+  },
+  "pressure-millibar": {
+   "gender": "masculine",
+   "short": [
+    "mbar"
+   ],
+   "forms": {
+    "one|": "मिलिबार",
+    "one|ablative": "मिलिबारहून",
+    "one|accusative": "मिलिबारला",
+    "one|dative": "मिलिबारला",
+    "one|ergative": "मिलिबारने",
+    "one|genitive": "मिलिबारचा",
+    "one|locative": "मिलिबारमध्ये",
+    "other|": "मिलिबार",
+    "other|ablative": "मिलिबारपासून",
+    "other|accusative": "मिलिबारना",
+    "other|dative": "मिलिबारसाठी",
+    "other|ergative": "मिलिबारनी",
+    "other|genitive": "मिलिबारचे",
+    "other|locative": "मिलिबारमध्ये"
+   }
+  },
+  "pressure-millimeter-ofhg": {
+   "gender": "neuter",
+   "short": [
+    "mm Hg"
+   ],
+   "forms": {
+    "one|": "मर्क्यूरी मिलिमीटर",
+    "one|ablative": "मर्क्यूरी मिलिमीटरहून",
+    "one|accusative": "मर्क्यूरी मिलिमीटरला",
+    "one|dative": "मर्क्यूरी मिलिमीटरसाठी",
+    "one|ergative": "मर्क्यूरी मिलिमीटरने",
+    "one|genitive": "मर्क्यूरी मिलिमीटरचे",
+    "one|locative": "मर्क्यूरी मिलिमीटरचा",
+    "other|": "मर्क्यूरी मिलिमीटर",
+    "other|ablative": "मर्क्यूरी मिलिमीटरहून",
+    "other|accusative": "मर्क्यूरी मिलिमीटरना",
+    "other|dative": "मर्क्यूरी मिलिमीटरला",
+    "other|ergative": "मर्क्यूरी मिलिमीटरने",
+    "other|genitive": "मर्क्यूरी मिलिमीटरच्या",
+    "other|locative": "मर्क्यूरी मिलिमीटरपासून"
+   }
+  },
+  "pressure-pascal": {
+   "gender": "masculine",
+   "short": [
+    "Pa"
+   ],
+   "forms": {
+    "one|": "पास्कल",
+    "one|ablative": "पास्कलपासून",
+    "one|dative": "पास्कलला",
+    "one|ergative": "पास्कलने",
+    "one|genitive": "पास्कलचा",
+    "one|locative": "पास्कलशी",
+    "one|oblique": "पास्कल",
+    "other|": "पास्कल",
+    "other|ablative": "पास्कलहून",
+    "other|accusative": "पास्कलना",
+    "other|dative": "पास्कलसाठी",
+    "other|ergative": "पास्कलनी",
+    "other|genitive": "पास्कल",
+    "other|locative": "पास्कलचा",
+    "other|oblique": "पास्कल"
+   }
+  },
+  "pressure-pound-force-per-square-inch": {
+   "gender": "",
+   "short": [
+    "psi"
+   ],
+   "forms": {
+    "one|": "प्रति चौरस इंच पाउंड",
+    "other|": "प्रति चौरस इंच पाउंड"
+   }
+  },
+  "speed-beaufort": {
+   "gender": "",
+   "short": [
+    "ब्यु",
+    "B"
+   ],
+   "forms": {
+    "one|": "ब्युफोर्ट",
+    "other|": "ब्युफोर्ट"
+   }
+  },
+  "speed-kilometer-per-hour": {
+   "gender": "neuter",
+   "short": [
+    "km/h",
+    "किप्रता"
+   ],
+   "forms": {
+    "one|": "किलोमीटर प्रति तास",
+    "one|ablative": "किलोमीटर प्रति तासपासून",
+    "one|accusative": "किलोमीटर प्रति तासाला",
+    "one|dative": "किलोमीटर प्रति तासाला",
+    "one|ergative": "किलोमीटर प्रति तासाने",
+    "one|genitive": "किलोमीटर प्रति तासाचा",
+    "one|locative": "किलोमीटर प्रति तासात",
+    "other|": "किलोमीटर प्रति तास",
+    "other|ablative": "किलोमीटर प्रति तासांपासून",
+    "other|accusative": "किलोमीटर प्रति तासांनी",
+    "other|dative": "किलोमीटर प्रति तासासाठी",
+    "other|ergative": "किलोमीटर प्रति तासांनी",
+    "other|genitive": "किलोमीटर प्रति तासांचा",
+    "other|locative": "किलोमीटर प्रति तासात"
+   }
+  },
+  "speed-knot": {
+   "gender": "",
+   "short": [
+    "kn"
+   ],
+   "forms": {
+    "one|": "नॉट",
+    "other|": "नॉट"
+   }
+  },
+  "speed-light-speed": {
+   "gender": "masculine",
+   "short": [
+    "light",
+    "प्रकाश"
+   ],
+   "forms": {
+    "other|": "प्रकाश",
+    "other|ablative": "प्रकाशापासून",
+    "other|accusative": "प्रकाशाला",
+    "other|dative": "प्रकाशासाठी",
+    "other|ergative": "प्रकाश",
+    "other|genitive": "प्रकाशांचे",
+    "other|locative": "प्रकाशामध्ये"
+   }
+  },
+  "speed-meter-per-second": {
+   "gender": "neuter",
+   "short": [
+    "m/s",
+    "मी/से"
+   ],
+   "forms": {
+    "one|": "मीटर प्रति सेकंद",
+    "one|ablative": "मीटर प्रति सेकंदापासून",
+    "one|accusative": "मीटर प्रति सेकंदाला",
+    "one|dative": "मीटर प्रति सेकंदाला",
+    "one|ergative": "मीटर प्रति सेकंदाने",
+    "one|genitive": "मीटर प्रति सेकंदाचा",
+    "one|locative": "मीटर प्रति सेकंदात",
+    "other|": "मीटर प्रति सेकंद",
+    "other|ablative": "मीटर प्रति सेकंदांपासून",
+    "other|accusative": "मीटर प्रति सेकंदांनी",
+    "other|dative": "मीटर प्रति सेकंदांसाठी",
+    "other|ergative": "मीटर प्रति सेकंदांनी",
+    "other|genitive": "मीटर प्रति सेकंदांचा",
+    "other|locative": "मीटर प्रति सेकंदांत"
+   }
+  },
+  "speed-mile-per-hour": {
+   "gender": "",
+   "short": [
+    "mi/h",
+    "मैप्रता"
+   ],
+   "forms": {
+    "one|": "मैल प्रति तास",
+    "other|": "मैल प्रति तास"
+   }
+  },
+  "temperature-celsius": {
+   "gender": "neuter",
+   "short": [
+    "°C",
+    "°से"
+   ],
+   "forms": {
+    "one|": "अंश सेल्सिअस",
+    "one|ablative": "अंश सेल्सिअसपासून",
+    "one|accusative": "अंश सेल्सिअसला",
+    "one|dative": "अंश सेल्सिअसला",
+    "one|ergative": "अंश सेल्सिअसने",
+    "one|genitive": "अंश सेल्सिअसचा",
+    "one|locative": "अंश सेल्सिअसशी",
+    "one|oblique": "अंश सेल्सिअस",
+    "other|": "अंश सेल्सिअस",
+    "other|ablative": "अंश सेल्सिअसहून",
+    "other|accusative": "अंश सेल्सिअसना",
+    "other|dative": "अंश सेल्सिअससाठी",
+    "other|ergative": "अंश सेल्सिअसनी",
+    "other|genitive": "अंश सेल्सिअसचे",
+    "other|locative": "अंश सेल्सिअसचा",
+    "other|oblique": "अंश सेल्सिअस"
+   }
+  },
+  "temperature-fahrenheit": {
+   "gender": "",
+   "short": [
+    "°F",
+    "°फॅ"
+   ],
+   "forms": {
+    "one|": "अंश फॅरनहाईट",
+    "other|": "अंश फॅरनहाईट"
+   }
+  },
+  "temperature-generic": {
+   "gender": "masculine",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "one|ablative": "अंशापासून",
+    "one|accusative": "अंशाला",
+    "one|dative": "अंशाला",
+    "one|ergative": "अंशाने",
+    "one|genitive": "अंशाचा",
+    "one|locative": "अंशाशी",
+    "one|oblique": "अंश",
+    "other|": "अंश",
+    "other|ablative": "अंशांहून",
+    "other|accusative": "अंशांना",
+    "other|dative": "अंशांसाठी",
+    "other|ergative": "अंशांनी",
+    "other|genitive": "अंशांचे",
+    "other|locative": "अंशांचा",
+    "other|oblique": "अंश"
+   }
+  },
+  "temperature-kelvin": {
+   "gender": "neuter",
+   "short": [
+    "K"
+   ],
+   "forms": {
+    "one|": "केल्व्हिन",
+    "one|ablative": "केल्व्हिनपासून",
+    "one|accusative": "केल्व्हिनला",
+    "one|dative": "केल्व्हिनला",
+    "one|ergative": "केल्व्हिनने",
+    "one|genitive": "केल्व्हिनचा",
+    "one|locative": "केल्व्हिनशी",
+    "one|oblique": "केल्व्हिन",
+    "other|": "केल्व्हिन",
+    "other|ablative": "केल्व्हिनहून",
+    "other|accusative": "केल्व्हिनना",
+    "other|dative": "केल्व्हिनसाठी",
+    "other|ergative": "केल्व्हिननी",
+    "other|genitive": "केल्व्हिनचे",
+    "other|locative": "केल्व्हिनचा",
+    "other|oblique": "केल्व्हिन"
+   }
+  },
+  "torque-newton-meter": {
+   "gender": "neuter",
+   "short": [
+    "N⋅m"
+   ],
+   "forms": {
+    "one|": "न्यूटन-मीटर",
+    "one|ablative": "न्यूटन-मीटरहून",
+    "one|accusative": "न्यूटन-मीटरला",
+    "one|dative": "न्यूटन-मीटरला",
+    "one|ergative": "न्यूटन-मीटरने",
+    "one|genitive": "न्यूटन-मीटरचा",
+    "one|locative": "न्यूटन-मीटरमध्ये",
+    "other|": "न्यूटन-मीटर",
+    "other|ablative": "न्यूटन-मीटरपासून",
+    "other|accusative": "न्यूटन-मीटरना",
+    "other|dative": "न्यूटन-मीटरसाठी",
+    "other|ergative": "न्यूटन-मीटरनी",
+    "other|genitive": "न्यूटन-मीटरचा",
+    "other|locative": "न्यूटन-मीटरमध्ये"
+   }
+  },
+  "torque-pound-force-foot": {
+   "gender": "",
+   "short": [
+    "lbf⋅ft"
+   ],
+   "forms": {
+    "one|": "पाउंड-फुट",
+    "other|": "पाउंड-फूट"
+   }
+  },
+  "volume-acre-foot": {
+   "gender": "",
+   "short": [
+    "ac ft"
+   ],
+   "forms": {
+    "one|": "एकर-फूट",
+    "other|": "एकर-फूट"
+   }
+  },
+  "volume-barrel": {
+   "gender": "",
+   "short": [
+    "bbl"
+   ],
+   "forms": {
+    "one|": "बॅरल",
+    "other|": "बॅरल"
+   }
+  },
+  "volume-bushel": {
+   "gender": "",
+   "short": [
+    "bu"
+   ],
+   "forms": {
+    "one|": "बुशेल",
+    "other|": "बुशेल"
+   }
+  },
+  "volume-centiliter": {
+   "gender": "neuter",
+   "short": [
+    "cL"
+   ],
+   "forms": {
+    "one|": "सेंटीलीटर",
+    "one|ablative": "सेंटीलीटरहून",
+    "one|accusative": "सेंटीलीटरला",
+    "one|dative": "सेंटीलीटरला",
+    "one|ergative": "सेंटीलीटरने",
+    "one|genitive": "सेंटीलीटरचा",
+    "one|locative": "सेंटीलीटरमध्ये",
+    "other|": "सेंटीलीटर",
+    "other|ablative": "सेंटीलीटरपासून",
+    "other|accusative": "सेंटीलीटरना",
+    "other|dative": "सेंटीलीटरसाठी",
+    "other|ergative": "सेंटीलीटरनी",
+    "other|genitive": "सेंटीलीटरचे",
+    "other|locative": "सेंटीलीटरमध्ये"
+   }
+  },
+  "volume-cubic-centimeter": {
+   "gender": "neuter",
+   "short": [
+    "cm³",
+    "सेंमी³"
+   ],
+   "forms": {
+    "one|": "घन सेंटीमीटर",
+    "one|ablative": "घन सेंटीमीटरहून",
+    "one|accusative": "घन सेंटीमीटरला",
+    "one|dative": "घन सेंटीमीटरला",
+    "one|ergative": "घन सेंटीमीटरने",
+    "one|genitive": "घन सेंटीमीटरचा",
+    "one|locative": "घन सेंटीमीटरमध्ये",
+    "other|": "घन सेंटीमीटर",
+    "other|ablative": "घन सेंटीमीटरहून",
+    "other|accusative": "घन सेंटीमीटरहला",
+    "other|dative": "घन सेंटीमीटरला",
+    "other|ergative": "घन सेंटीमीटरने",
+    "other|genitive": "घन सेंटीमीटरचा",
+    "other|locative": "घन सेंटीमीटरमध्ये"
+   }
+  },
+  "volume-cubic-foot": {
+   "gender": "",
+   "short": [
+    "ft³",
+    "फूट³"
+   ],
+   "forms": {
+    "one|": "घन फूट",
+    "other|": "घन फूट"
+   }
+  },
+  "volume-cubic-inch": {
+   "gender": "",
+   "short": [
+    "in³",
+    "इंच³"
+   ],
+   "forms": {
+    "one|": "घन इंच",
+    "other|": "घन इंच"
+   }
+  },
+  "volume-cubic-kilometer": {
+   "gender": "neuter",
+   "short": [
+    "km³",
+    "किमी³"
+   ],
+   "forms": {
+    "one|": "घन किलोमीटर",
+    "one|ablative": "घन किलोमीटरहून",
+    "one|accusative": "घन किलोमीटरला",
+    "one|dative": "घन किलोमीटरला",
+    "one|ergative": "घन किलोमीटरने",
+    "one|genitive": "घन किलोमीटरचा",
+    "one|locative": "घन किलोमीटरमध्ये",
+    "other|": "घन किलोमीटर",
+    "other|ablative": "घन किलोमीटरपासून",
+    "other|accusative": "घन किलोमीटरना",
+    "other|dative": "घन किलोमीटरना",
+    "other|ergative": "घन किलोमीटरनी",
+    "other|genitive": "घन किलोमीटरचे",
+    "other|locative": "घन किलोमीटरमध्ये"
+   }
+  },
+  "volume-cubic-meter": {
+   "gender": "neuter",
+   "short": [
+    "m³",
+    "मी³"
+   ],
+   "forms": {
+    "one|": "घन मीटर",
+    "one|ablative": "घन मीटरहून",
+    "one|accusative": "घन मीटरला",
+    "one|dative": "घन मीटरला",
+    "one|ergative": "घन मीटरने",
+    "one|genitive": "घन मीटरचा",
+    "one|locative": "घन मीटरमध्ये",
+    "other|": "घन मीटर",
+    "other|ablative": "घन मीटरहून",
+    "other|accusative": "घन मीटरनी",
+    "other|dative": "घन मीटरसाठी",
+    "other|ergative": "घन मीटरने",
+    "other|genitive": "घन मीटरचे",
+    "other|locative": "घन मीटरमध्ये"
+   }
+  },
+  "volume-cubic-mile": {
+   "gender": "",
+   "short": [
+    "mi³",
+    "मै³"
+   ],
+   "forms": {
+    "one|": "घन मैल",
+    "other|": "घन मैल"
+   }
+  },
+  "volume-cubic-yard": {
+   "gender": "",
+   "short": [
+    "yd³",
+    "यार्ड³"
+   ],
+   "forms": {
+    "one|": "घन यार्ड",
+    "other|": "घन यार्ड"
+   }
+  },
+  "volume-cup": {
+   "gender": "",
+   "short": [
+    "c"
+   ],
+   "forms": {
+    "one|": "कप",
+    "other|": "कप"
+   }
+  },
+  "volume-cup-metric": {
+   "gender": "neuter",
+   "short": [
+    "mc"
+   ],
+   "forms": {
+    "one|": "मेट्रिक कप",
+    "one|ablative": "मेट्रिक कपपासून",
+    "one|accusative": "मेट्रिक कपला",
+    "one|dative": "मेट्रिक कपला",
+    "one|ergative": "मेट्रिक कपने",
+    "one|genitive": "मेट्रिक कपचा",
+    "one|locative": "मेट्रिक कपशी",
+    "one|oblique": "मेट्रिक कप",
+    "other|": "मेट्रिक कप",
+    "other|ablative": "मेट्रिक कपहून",
+    "other|accusative": "मेट्रिक कपना",
+    "other|dative": "मेट्रिक कपसाठी",
+    "other|ergative": "मेट्रिक कपनी",
+    "other|genitive": "मेट्रिक कपचे",
+    "other|locative": "मेट्रिक कपचा",
+    "other|oblique": "मेट्रिक कप"
+   }
+  },
+  "volume-deciliter": {
+   "gender": "neuter",
+   "short": [
+    "dL"
+   ],
+   "forms": {
+    "one|": "डेसीलीटर",
+    "one|ablative": "डेसीलीटरहून",
+    "one|accusative": "डेसीलीटरला",
+    "one|dative": "डेसीलीटरला",
+    "one|ergative": "डेसीलीटरने",
+    "one|genitive": "डेसीलीटरचा",
+    "one|locative": "डेसीलीटरमध्ये",
+    "other|": "डेसीलीटर",
+    "other|ablative": "डेसीलीटरपासून",
+    "other|accusative": "डेसीलीटरना",
+    "other|dative": "डेसीलीटरसाठी",
+    "other|ergative": "डेसीलीटरनी",
+    "other|genitive": "डेसीलीटरचे",
+    "other|locative": "डेसीलीटरमध्ये"
+   }
+  },
+  "volume-dessert-spoon": {
+   "gender": "",
+   "short": [
+    "dstspn"
+   ],
+   "forms": {
+    "one|": "डेझर्ट स्पून",
+    "other|": "डेझर्ट स्पून"
+   }
+  },
+  "volume-dessert-spoon-imperial": {
+   "gender": "",
+   "short": [
+    "dstspn Imp"
+   ],
+   "forms": {
+    "one|": "इंपि. डेझर्ट स्पून",
+    "other|": "इंपि. डेझर्ट स्पून"
+   }
+  },
+  "volume-dram": {
+   "gender": "",
+   "short": [
+    "dram fl"
+   ],
+   "forms": {
+    "one|": "ड्रॅम",
+    "other|": "ड्रॅम"
+   }
+  },
+  "volume-drop": {
+   "gender": "",
+   "short": [
+    "drop",
+    "पात"
+   ],
+   "forms": {
+    "other|": "पात"
+   }
+  },
+  "volume-fluid-ounce": {
+   "gender": "",
+   "short": [
+    "fl oz US",
+    "fl oz"
+   ],
+   "forms": {
+    "one|": "फ्लूइड औंस",
+    "other|": "फ्लूइड औंस"
+   }
+  },
+  "volume-fluid-ounce-imperial": {
+   "gender": "",
+   "short": [
+    "fl oz Imp."
+   ],
+   "forms": {
+    "one|": "इम्पे. फ्लुईड औंस",
+    "other|": "इम्पे. फ्लुईड औंस"
+   }
+  },
+  "volume-fluid-ounce-metric": {
+   "gender": "",
+   "short": [
+    "मेट्रिक फ्लुइड औंस",
+    "मेट्रिक फ्लुइड औंसेस"
+   ],
+   "forms": {
+    "one|": "मेट्रिक फ्लुइड औंस",
+    "other|": "मेट्रिक फ्लुइड औंसेस"
+   }
+  },
+  "volume-gallon": {
+   "gender": "",
+   "short": [
+    "gal US",
+    "gal"
+   ],
+   "forms": {
+    "one|": "गॅलन",
+    "other|": "गॅलन"
+   }
+  },
+  "volume-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "gal Imp.",
+    "गॅ इम्पि"
+   ],
+   "forms": {
+    "one|": "इम्पिरीयल गॅलन",
+    "other|": "इम्पिरीयल गॅलन"
+   }
+  },
+  "volume-hectoliter": {
+   "gender": "neuter",
+   "short": [
+    "hL"
+   ],
+   "forms": {
+    "one|": "हेक्टोलीटर",
+    "one|ablative": "हेक्टोलीटरहून",
+    "one|accusative": "हेक्टोलीटरला",
+    "one|dative": "हेक्टोलीटरला",
+    "one|ergative": "हेक्टोलीटरने",
+    "one|genitive": "हेक्टोलीटरचा",
+    "one|locative": "हेक्टोलीटरमध्ये",
+    "other|": "हेक्टोलीटर",
+    "other|ablative": "हेक्टोलीटरपासून",
+    "other|accusative": "हेक्टोलीटरना",
+    "other|dative": "हेक्टोलीटरना",
+    "other|ergative": "हेक्टोलीटरनी",
+    "other|genitive": "हेक्टोलीटरचे",
+    "other|locative": "हेक्टोलीटरमध्ये"
+   }
+  },
+  "volume-jigger": {
+   "gender": "",
+   "short": [
+    "jigger",
+    "जिगर"
+   ],
+   "forms": {
+    "other|": "जिगर"
+   }
+  },
+  "volume-liter": {
+   "gender": "neuter",
+   "short": [
+    "l",
+    "ली"
+   ],
+   "forms": {
+    "one|": "लीटर",
+    "one|ablative": "लीटरपासून",
+    "one|accusative": "लीटरला",
+    "one|dative": "लीटरला",
+    "one|ergative": "लीटरने",
+    "one|genitive": "लीटरचा",
+    "one|locative": "लीटरशी",
+    "one|oblique": "लीटर",
+    "other|": "लीटर",
+    "other|ablative": "लीटरहून",
+    "other|accusative": "लीटरना",
+    "other|dative": "लीटरसाठी",
+    "other|ergative": "लीटरनी",
+    "other|genitive": "लीटरचे",
+    "other|locative": "लीटरचा",
+    "other|oblique": "लीटर"
+   }
+  },
+  "volume-megaliter": {
+   "gender": "neuter",
+   "short": [
+    "ML"
+   ],
+   "forms": {
+    "one|": "मेगालीटर",
+    "one|ablative": "मेगालीटरहून",
+    "one|accusative": "मेगालीटरला",
+    "one|dative": "मेगालीटरला",
+    "one|ergative": "मेगालीटरने",
+    "one|genitive": "मेगालीटरचा",
+    "one|locative": "मेगालीटरमध्ये",
+    "other|": "मेगालीटर",
+    "other|ablative": "मेगालीटरपासून",
+    "other|accusative": "मेगालीटरना",
+    "other|dative": "मेगालीटरसाठी",
+    "other|ergative": "मेगालीटरनी",
+    "other|genitive": "मेगालीटरचे",
+    "other|locative": "मेगालीटरमध्ये"
+   }
+  },
+  "volume-milliliter": {
+   "gender": "neuter",
+   "short": [
+    "mL",
+    "मिली"
+   ],
+   "forms": {
+    "one|": "मिलीलीटर",
+    "one|ablative": "मिलीलीटरहून",
+    "one|accusative": "मिलीलीटरला",
+    "one|dative": "मिलीलीटरला",
+    "one|ergative": "मिलीलीटरने",
+    "one|genitive": "मिलीलीटरचा",
+    "one|locative": "मिलीलीटरमध्ये",
+    "other|": "मिलीलीटर",
+    "other|ablative": "मिलीलीटरपासून",
+    "other|accusative": "मिलीलीटरना",
+    "other|dative": "मिलीलीटरना",
+    "other|ergative": "मिलीलीटरने",
+    "other|genitive": "मिलीलीटरचे",
+    "other|locative": "मिलीलीटरमध्ये"
+   }
+  },
+  "volume-pinch": {
+   "gender": "",
+   "short": [
+    "pinch",
+    "आकुंचन"
+   ],
+   "forms": {
+    "other|": "आकुंचन"
+   }
+  },
+  "volume-pint": {
+   "gender": "",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "one|": "पिंट",
+    "other|": "पिंट"
+   }
+  },
+  "volume-pint-metric": {
+   "gender": "neuter",
+   "short": [
+    "mpt"
+   ],
+   "forms": {
+    "one|": "मेट्रिक पिंट",
+    "one|ablative": "मेट्रिक पिंटपासून",
+    "one|accusative": "मेट्रिक पिंटला",
+    "one|dative": "मेट्रिक पिंटला",
+    "one|ergative": "मेट्रिक पिंटने",
+    "one|genitive": "मेट्रिक पिंटचा",
+    "one|locative": "मेट्रिक पिंटशी",
+    "one|oblique": "मेट्रिक पिंट",
+    "other|": "मेट्रिक पिंट",
+    "other|ablative": "मेट्रिक पिंटहून",
+    "other|accusative": "मेट्रिक पिंटना",
+    "other|dative": "मेट्रिक पिंटसाठी",
+    "other|ergative": "मेट्रिक पिंटनी",
+    "other|genitive": "मेट्रिक पिंटचे",
+    "other|locative": "मेट्रिक पिंटचा",
+    "other|oblique": "मेट्रिक पिंट"
+   }
+  },
+  "volume-quart": {
+   "gender": "",
+   "short": [
+    "qt"
+   ],
+   "forms": {
+    "one|": "क्वार्ट",
+    "other|": "क्वार्ट"
+   }
+  },
+  "volume-quart-imperial": {
+   "gender": "",
+   "short": [
+    "qt Imp."
+   ],
+   "forms": {
+    "one|": "इंपि. क्वार्ट",
+    "other|": "इंपि. क्वार्ट"
+   }
+  },
+  "volume-tablespoon": {
+   "gender": "",
+   "short": [
+    "tbsp"
+   ],
+   "forms": {
+    "one|": "टेबलस्पून",
+    "other|": "टेबलस्पून"
+   }
+  },
+  "volume-teaspoon": {
+   "gender": "",
+   "short": [
+    "tsp"
+   ],
+   "forms": {
+    "one|": "टीस्पून",
+    "other|": "टीस्पून"
+   }
+  }
+ },
+ "scales": {
+  "ह": 1000,
+  "लाख": 100000,
+  "कोटी": 10000000,
+  "अब्ज": 1000000000,
+  "खर्व": 100000000000,
+  "पद्म": 10000000000000
+ },
+ "decimal": ".",
+ "months": [
+  "जानेवारी",
+  "फेब्रुवारी",
+  "मार्च",
+  "एप्रिल",
+  "मे",
+  "जून",
+  "जुलै",
+  "ऑगस्ट",
+  "सप्टेंबर",
+  "ऑक्टोबर",
+  "नोव्हेंबर",
+  "डिसेंबर"
+ ],
+ "date": "d MMMM, y"
+}

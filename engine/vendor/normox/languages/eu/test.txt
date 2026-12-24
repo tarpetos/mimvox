@@ -1,0 +1,116 @@
+# count
+Gelan {25|hogeita bost} ikasle daude.
+Mahai gainean {3|hiru} liburu eta {1 sagar|sagar bat} zeuden.
+Amonak {98|laurogeita hemezortzi} urte bete ditu.
+Aretoan {150|ehun eta berrogeita hamar} aulki jarri dituzte.
+Herriak {2.350|bi mila hirurehun eta berrogeita hamar} biztanle ditu.
+Manifestazioan {40.000|berrogei mila} lagun bildu ziren.
+Bideoak {1.200.000|milioi bat eta berrehun mila} ikustaldi izan ditu.
+Hiriak {345.821|hirurehun eta berrogeita bost mila zortziehun eta hogeita bat} biztanle zituen.
+Batez beste {2,4|bi koma lau} seme-alaba dituzte.
+{12tik|hamabitik} {5ek|bostek} bakarrik gainditu dute azterketa.
+Eskaera {30ek|hogeita hamarrek} sinatu dute.
+Hiru aldiz galdetu diot {4ri|lauri}.
+Laguntza eskatu dute {11k|hamaikak}.
+{101|ehun eta bat} dalmatarren filma ikusi dugu.
+{1.000|mila} esker denoi!
+{1 astean|aste batean} bukatuko dute obra.
+
+# range
+{10-15|hamar-hamabost} minutu barru helduko naiz.
+{3-4|hiru-lau} egun beharko ditut.
+{2-5|bi eta bost} urte bitarteko haurrentzat da.
+Athleticek {2-1|bi eta bat} irabazi zuen atzo.
+Partida {0-0|zero eta zero} amaitu zen.
+Prezioa {%5-10|ehuneko bost-hamar} igo da.
+Zuzendaria izan zen garai hartan ({1998-2006|mila bederatziehun eta laurogeita hemezortzitik bi mila eta seira}).
+{2021-2022|bi mila eta hogeita bat–bi mila eta hogeita bi} ikasturtean hasi zen.
+{5etik 10era|bostetik hamarrera} bitarteko nota jarri.
+
+# year
+Aita {1954an|mila bederatziehun eta berrogeita hamalauan} jaio zen.
+{2010ean|bi mila eta hamarrean} ezkondu ginen.
+{2011n|bi mila eta hamaikan} itxi zuten lantegia.
+{1985az|mila bederatziehun eta laurogeita bostaz} geroztik egiten da festa.
+{2003ko|bi mila eta hiruko} uda oso beroa izan zen.
+{1936. urtean|mila bederatziehun eta hogeita hamaseigarren urtean} hasi zen gerra.
+{80ko|laurogeiko} hamarkadan sortu zen taldea.
+{90eko|laurogeita hamarreko} hamarkadako musika gustatzen zait.
+{2000n|bi milan} iritsi zen herrira.
+{2030erako|bi mila eta hogeita hamarrerako} egina egongo da.
+
+# date
+{2014ko maiatzaren 5ean|bi mila eta hamalauko maiatzaren bostean} jaio zen gure alaba.
+Bilera {ekainaren 11n|ekainaren hamaikan} izango da.
+Tolosan, {2023ko urriaren 3a|bi mila eta hogeita hiruko urriaren hirua}.
+Kontzertua: {uztailak 12|uztailak hamabi}, larunbata.
+Epea {martxoaren 1etik 31ra|martxoaren batetik hogeita hamaikara} izango da.
+Eguneratze-data: {2021/06/30|bi mila eta hogeita bateko ekainaren hogeita hamarra}
+Sinatuta: {15/09/2022|bi mila eta hogeita biko irailaren hamabosta}
+{2019-12-04an|bi mila eta hemeretziko abenduaren lauan} argitaratu zen.
+Hurrengo saioa {hilaren 20an|hilaren hogeian} da.
+Azken eguna {abe. 22|abenduak hogeita bi} da.
+
+# ordinal
+{3. solairuan|hirugarren solairuan} bizi gara.
+{1. postuan|lehen postuan|lehenengo postuan} sailkatu da.
+{5. eta 6. mailako|bosgarren eta seigarren mailako} ikasleak etorri dira.
+{XIX. mendean|hemeretzigarren mendean} eraiki zuten eliza.
+{XXI. mendeko|hogeita batgarren mendeko} erronkak dira.
+Karrera hartan {10.a|hamargarrena} izan nintzen.
+Felipe {VI.a|seigarrena} erregeak ez du ezer esan.
+Durangoko {58. Azoka|berrogeita hemezortzigarren Azoka} abenduan da.
+{2.mailan|bigarren mailan} jokatuko dute datorren urtean.
+Aurten {25. urteurrena|hogeita bosgarren urteurrena} ospatuko dugu.
+{II. Mundu Gerra|bigarren Mundu Gerra} amaitu zenean itzuli zen.
+
+# time
+Goizeko {10:00etan|hamarretan} hasiko gara.
+{9:30ean|bederatzi eta erdietan} elkartuko gara plazan.
+Autobusa {8:15ean|zortziak eta laurdenean} irteten da.
+Trena {17:42an|hamazazpiak eta berrogeita bian} heldu da.
+{13:00etatik 15:00etara|hamahiruretatik hamabostetara} itxita dago.
+Ordutegia: {9:00-14:00|bederatzietatik hamalauretara}
+Gaueko {11etan|hamaiketan} deituko dizut.
+Arratsaldeko {18.30etan|hemezortzi eta erdietan} hitzaldia dago.
+{20:00ak|hogeiak} arte egongo naiz.
+Eguerdiko {1:00etan|ordu batean} bazkalduko dugu.
+{16:30erako|hamasei eta erdietarako} prest egon behar du.
+Maratoia {2:45:10|bi ordu, berrogeita bost minutu eta hamar segundoko} denboran egin du.
+
+# unit
+Etxetik lanera {12 km|hamabi kilometro} daude.
+{5 kg-ko|bost kiloko} poltsa erosi dut.
+{1 l|litro bat} esne eta {250 g|berrehun eta berrogeita hamar gramo} gurin behar dira.
+Autoa {120 km/h-ko|orduko ehun eta hogei kilometroko} abiaduran zihoan.
+Gaur {35 ºC|hogeita hamabost gradu|hogeita hamabost Celsius gradu} egingo ditu.
+Goizean {-3 gradu|minus hiru gradu} zeuden.
+Pisuak {90 m2|laurogeita hamar metro karratu} ditu.
+Herritarren {%23k|ehuneko hogeita hiruk} {65|hirurogeita bost} urte baino gehiago du.
+Langabezia {% 9,8koa|ehuneko bederatzi koma zortzikoa} da.
+{50%eko|ehuneko berrogeita hamarreko} deskontua!
+Mahaia {60x90 cm|hirurogei bider laurogeita hamar zentimetro} da.
+Telefonoak {128 GB|ehun eta hogeita zortzi gigabyte} ditu.
+
+# money
+Sarrerak {8 €|zortzi euro} balio du.
+Ordenagailua {450€tan|laurehun eta berrogeita hamar eurotan} saltzen dut.
+Menua {12,50 €|hamabi euro eta berrogeita hamar zentimo} da.
+{3,5 milioi euroko|hiru koma bost milioi euroko} aurrekontua onartu dute.
+Sagarrak {2 €/kg|kiloko bi euro} daude.
+Kamiseta {15$|hamabost dolar} ordaindu nuen.
+Kuota {20€-koa|hogei eurokoa} da.
+Kafeak {1 €|euro bat} balio zuen lehen.
+
+# other
+Deitu {943 12 34 56|bederatzi lau hiru, bat bi, hiru lau, bost sei} telefonora.
+Larrialdietan deitu {112ra|bat bat bira}.
+{COVID-19aren|COVID hemeretziaren} ondorioak dira.
+Erosketa {1/2|erdi} prezioan egin dut.
+Lanaren {2/3|bi heren} eginda dago.
+Fruta, barazkiak, arraina {etab.|eta abar.} saltzen dute.
+Errege-erreginak, {adib.|adibidez} Antso Azkarra.
+Erroma, {K.a. 44|Kristo aurretik berrogeita lau}.
+Kalkulatu: {5 + 3 = 8|bost gehi hiru berdin zortzi}
+Bulegoa Kale Nagusia {12, 3. ezk.|hamabi, hirugarren ezkerra.}
+Idatzi kaixo2024@adibidea.eus helbidera.

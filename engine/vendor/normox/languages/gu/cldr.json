@@ -1,0 +1,2133 @@
+{
+ "numbers": {
+  "%spellout-numbering-year": {
+   "int": [
+    [0, 1, "=%spellout-numbering="]
+   ],
+   "dec": "=0.0="
+  },
+  "%spellout-numbering": {
+   "int": [
+    [0, 1, "=%spellout-cardinal="]
+   ]
+  },
+  "%spellout-cardinal": {
+   "int": [
+    [0, 1, "શૂન્ય"],
+    [1, 1, "એક"],
+    [2, 1, "બે"],
+    [3, 1, "ત્રણ"],
+    [4, 1, "ચાર"],
+    [5, 1, "પાંચ"],
+    [6, 1, "છ"],
+    [7, 1, "સાત"],
+    [8, 1, "આઠ"],
+    [9, 1, "નવ"],
+    [10, 10, "દસ"],
+    [11, 10, "અગિયાર"],
+    [12, 10, "બાર"],
+    [13, 10, "તેર"],
+    [14, 10, "ચૌદ"],
+    [15, 10, "પંદર"],
+    [16, 10, "સોળ"],
+    [17, 10, "સત્તર"],
+    [18, 10, "અઢાર"],
+    [19, 10, "ઓગણીસ"],
+    [20, 10, "વીસ"],
+    [21, 10, "એકવીસ"],
+    [22, 10, "બાવીસ"],
+    [23, 10, "તેવીસ"],
+    [24, 10, "ચોવીસ"],
+    [25, 10, "પચ્ચીસ"],
+    [26, 10, "છવીસ"],
+    [27, 10, "સત્તાવીસ"],
+    [28, 10, "અઠ્ઠાવીસ"],
+    [29, 10, "ઓગણત્રીસ"],
+    [30, 10, "ત્રીસ"],
+    [31, 10, "એકત્રીસ"],
+    [32, 10, "બત્રીસ"],
+    [33, 10, "તેત્રીસ"],
+    [34, 10, "ચોત્રીસ"],
+    [35, 10, "પાંત્રીસ"],
+    [36, 10, "છત્રીસ"],
+    [37, 10, "સાડત્રીસ"],
+    [38, 10, "આડત્રીસ"],
+    [39, 10, "ઓગણચાલીસ"],
+    [40, 10, "ચાલીસ"],
+    [41, 10, "એકતાલીસ"],
+    [42, 10, "બેતાલીસ"],
+    [43, 10, "તેતાલીસ"],
+    [44, 10, "ચુંમાલીસ"],
+    [45, 10, "પિસ્તાલીસ"],
+    [46, 10, "છેતાલીસ"],
+    [47, 10, "સુડતાલીસ"],
+    [48, 10, "અડતાલીસ"],
+    [49, 10, "ઓગણપચાસ"],
+    [50, 10, "પચાસ"],
+    [51, 10, "એકાવન"],
+    [52, 10, "બાવન"],
+    [53, 10, "ત્રેપન"],
+    [54, 10, "ચોપન"],
+    [55, 10, "પંચાવન"],
+    [56, 10, "છપ્પન"],
+    [57, 10, "સત્તાવન"],
+    [58, 10, "અઠ્ઠાવન"],
+    [59, 10, "ઓગણસાઠ"],
+    [60, 10, "સાઠ"],
+    [61, 10, "એકસઠ"],
+    [62, 10, "બાસઠ"],
+    [63, 10, "ત્રેસઠ"],
+    [64, 10, "ચોસઠ"],
+    [65, 10, "પાંસઠ"],
+    [66, 10, "છાસઠ"],
+    [67, 10, "સડસઠ"],
+    [68, 10, "અડસઠ"],
+    [69, 10, "ઓગણસિત્તેર"],
+    [70, 10, "સિત્તેર"],
+    [71, 10, "એકોતેર"],
+    [72, 10, "બોતેર"],
+    [73, 10, "તોતેર"],
+    [74, 10, "ચુમોતેર"],
+    [75, 10, "પંચોતેર"],
+    [76, 10, "છોતેર"],
+    [77, 10, "સિત્યોતેર"],
+    [78, 10, "અઠ્યોતેર"],
+    [79, 10, "ઓગણએંસી"],
+    [80, 10, "એંસી"],
+    [81, 10, "એક્યાસી"],
+    [82, 10, "બ્યાસી"],
+    [83, 10, "ત્યાસી"],
+    [84, 10, "ચોર્યાસી"],
+    [85, 10, "પંચાસી"],
+    [86, 10, "છ્યાસી"],
+    [87, 10, "સિત્યાસી"],
+    [88, 10, "અઠ્યાસી"],
+    [89, 10, "નેવ્યાસી"],
+    [90, 10, "નેવું"],
+    [91, 10, "એકાણું"],
+    [92, 10, "બાણું"],
+    [93, 10, "ત્રાણું"],
+    [94, 10, "ચોરાણું"],
+    [95, 10, "પંચાણું"],
+    [96, 10, "છન્નું"],
+    [97, 10, "સત્તાણું"],
+    [98, 10, "અઠ્ઠાણું"],
+    [99, 10, "નવાણું"],
+    [100, 100, "<< સો[ >>]"],
+    [1000, 1000, "<< હજાર[ >>]"],
+    [100000, 100000, "<< લાખ[ >>]"],
+    [10000000, 10000000, "<< કરોડ[ >>]"],
+    [1000000000, 1000000000, "<< અબજ[ >>]"],
+    [100000000000, 100000000000, "<< ખરબ[ >>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##,##0="]
+   ],
+   "dec": "<< દશાંશ >>"
+  },
+  "%spellout-ordinal-masculine": {
+   "int": [
+    [0, 1, "શૂન્યમો"],
+    [1, 1, "પહેલો"],
+    [2, 1, "બીજો"],
+    [3, 1, "ત્રીજો"],
+    [4, 1, "ચોથો"],
+    [5, 1, "પાંચમો"],
+    [6, 1, "છઠ્ઠો"],
+    [7, 1, "=%spellout-cardinal=મો"]
+   ],
+   "dec": "=#,##,##0.0="
+  },
+  "%spellout-ordinal-feminine": {
+   "int": [
+    [0, 1, "શૂન્યમી"],
+    [1, 1, "પહેલી"],
+    [2, 1, "બીજી"],
+    [3, 1, "ત્રીજી"],
+    [4, 1, "ચોથી"],
+    [5, 1, "પાંચમી"],
+    [6, 1, "છઠ્ઠી"],
+    [7, 1, "=%spellout-cardinal=મી"]
+   ],
+   "dec": "=#,##,##0.0="
+  },
+  "%spellout-ordinal-neuter": {
+   "int": [
+    [0, 1, "શૂન્યમું"],
+    [1, 1, "પહેલું"],
+    [2, 1, "બીજું"],
+    [3, 1, "ત્રીજું"],
+    [4, 1, "ચોથું"],
+    [5, 1, "પાંચમું"],
+    [6, 1, "છઠ્ઠું"],
+    [7, 1, "=%spellout-cardinal=મું"]
+   ],
+   "dec": "=#,##,##0.0="
+  },
+  "%digits-ordinal-masculine": {
+   "int": [
+    [0, 1, "=#,##,##0=$(ordinal,one{લો}two{જો}few{થો}many{ઠો}other{મો})$"]
+   ],
+   "dec": "=#,##,##0.0="
+  },
+  "%digits-ordinal-masculine-oblique": {
+   "int": [
+    [0, 1, "=#,##,##0=$(ordinal,one{લા}two{જા}few{થા}many{ઠા}other{મા})$"]
+   ],
+   "dec": "=#,##,##0.0="
+  },
+  "%digits-ordinal-locative": {
+   "int": [
+    [0, 1, "=#,##,##0=$(ordinal,one{લે}two{જે}few{થે}many{ઠે}other{મે})$"]
+   ],
+   "dec": "=#,##,##0.0="
+  },
+  "%digits-ordinal-feminine": {
+   "int": [
+    [0, 1, "=#,##,##0=$(ordinal,one{લી}two{જી}few{થી}many{ઠી}other{મી})$"]
+   ],
+   "dec": "=#,##,##0.0="
+  },
+  "%digits-ordinal-neuter": {
+   "int": [
+    [0, 1, "=#,##,##0=$(ordinal,one{લું}two{જું}few{થું}many{ઠું}other{મું})$"]
+   ],
+   "dec": "=#,##,##0.0="
+  },
+  "%digits-ordinal-neuter-plural": {
+   "int": [
+    [0, 1, "=#,##,##0=$(ordinal,one{લાં}two{જાં}few{થાં}many{ઠાં}other{માં})$"]
+   ],
+   "dec": "=#,##,##0.0="
+  },
+  "%digits-ordinal": {
+   "int": [
+    [0, 1, "=%digits-ordinal-masculine="]
+   ]
+  }
+ },
+ "plurals": {
+  "one": "i = 0 or n = 1"
+ },
+ "units": {
+  "acceleration-g-force": {
+   "gender": "masculine",
+   "short": [
+    "G",
+    "ગુ"
+   ],
+   "forms": {
+    "one|": "ગુ-બળ",
+    "other|": "ગુ-બળ"
+   }
+  },
+  "acceleration-meter-per-square-second": {
+   "gender": "",
+   "short": [
+    "m/s²",
+    "મી/સે²"
+   ],
+   "forms": {
+    "one|": "મીટર પ્રતિ સેકન્ડ²",
+    "other|": "મીટર પ્રતિ સેકન્ડ²"
+   }
+  },
+  "angle-arc-minute": {
+   "gender": "feminine",
+   "short": [
+    "ચાપમિનિટ",
+    "ચાપ મિનિટ"
+   ],
+   "forms": {
+    "one|": "ચાપમિનિટ",
+    "other|": "ચાપમિનિટ"
+   }
+  },
+  "angle-arc-second": {
+   "gender": "feminine",
+   "short": [
+    "″",
+    "ચાપસેકન્ડ"
+   ],
+   "forms": {
+    "other|": "ચાપસેકન્ડ"
+   }
+  },
+  "angle-degree": {
+   "gender": "masculine",
+   "short": [
+    "°",
+    "અંશ"
+   ],
+   "forms": {
+    "other|": "અંશ"
+   }
+  },
+  "angle-radian": {
+   "gender": "masculine",
+   "short": [
+    "rad",
+    "સમત્રિ."
+   ],
+   "forms": {
+    "one|": "સમત્રિજ્યાકોણ",
+    "other|": "સમત્રિજ્યાકોણ"
+   }
+  },
+  "angle-revolution": {
+   "gender": "masculine",
+   "short": [
+    "rev",
+    "પરિભ્રમણ"
+   ],
+   "forms": {
+    "other|": "પરિભ્રમણ"
+   }
+  },
+  "area-acre": {
+   "gender": "",
+   "short": [
+    "ac",
+    "એકર"
+   ],
+   "forms": {
+    "other|": "એકર"
+   }
+  },
+  "area-dunam": {
+   "gender": "",
+   "short": [
+    "dunam",
+    "ડનમ"
+   ],
+   "forms": {
+    "other|": "ડનમ"
+   }
+  },
+  "area-hectare": {
+   "gender": "masculine",
+   "short": [
+    "ha",
+    "હેક્ટર"
+   ],
+   "forms": {
+    "other|": "હેક્ટર"
+   }
+  },
+  "area-square-centimeter": {
+   "gender": "",
+   "short": [
+    "cm²",
+    "ચોરસ સેમી"
+   ],
+   "forms": {
+    "one|": "ચોરસ સેન્ટીમીટર",
+    "other|": "ચોરસ સેન્ટીમીટર"
+   }
+  },
+  "area-square-foot": {
+   "gender": "",
+   "short": [
+    "ft²",
+    "ચોરસ ફૂટ"
+   ],
+   "forms": {
+    "other|": "ચોરસ ફૂટ"
+   }
+  },
+  "area-square-inch": {
+   "gender": "",
+   "short": [
+    "in²",
+    "ચોરસ ઇંચ"
+   ],
+   "forms": {
+    "other|": "ચોરસ ઇંચ"
+   }
+  },
+  "area-square-kilometer": {
+   "gender": "",
+   "short": [
+    "km²",
+    "ચોરસ કિમી"
+   ],
+   "forms": {
+    "one|": "ચોરસ કિલોમીટર",
+    "other|": "ચોરસ કિલોમીટર"
+   }
+  },
+  "area-square-meter": {
+   "gender": "",
+   "short": [
+    "m²",
+    "ચોરસ મીટર"
+   ],
+   "forms": {
+    "other|": "ચોરસ મીટર"
+   }
+  },
+  "area-square-mile": {
+   "gender": "",
+   "short": [
+    "mi²",
+    "ચોરસ માઇલ"
+   ],
+   "forms": {
+    "other|": "ચોરસ માઇલ"
+   }
+  },
+  "area-square-yard": {
+   "gender": "",
+   "short": [
+    "yd²",
+    "ચોરસ વાર"
+   ],
+   "forms": {
+    "other|": "ચોરસ વાર"
+   }
+  },
+  "concentr-item": {
+   "gender": "",
+   "short": [
+    "item",
+    "વસ્તુ"
+   ],
+   "forms": {
+    "other|": "વસ્તુ"
+   }
+  },
+  "concentr-karat": {
+   "gender": "feminine",
+   "short": [
+    "kt",
+    "કૅરેટ"
+   ],
+   "forms": {
+    "other|": "કૅરેટ"
+   }
+  },
+  "concentr-milligram-ofglucose-per-deciliter": {
+   "gender": "",
+   "short": [
+    "mg/dL"
+   ],
+   "forms": {
+    "one|": "મિલિગ્રામ પ્રતિ ડેસિલિટર",
+    "other|": "મિલિગ્રામ પ્રતિ ડેસિલિટર"
+   }
+  },
+  "concentr-millimole-per-liter": {
+   "gender": "",
+   "short": [
+    "mmol/L"
+   ],
+   "forms": {
+    "one|": "મિલિમોલ પ્રતિ લિટર",
+    "other|": "મિલિમોલ પ્રતિ લિટર"
+   }
+  },
+  "concentr-mole": {
+   "gender": "masculine",
+   "short": [
+    "mol",
+    "મોલ"
+   ],
+   "forms": {
+    "other|": "મોલ"
+   }
+  },
+  "concentr-ofglucose": {
+   "gender": "",
+   "short": [
+    "Glc",
+    "ગ્લૂકોઝ"
+   ],
+   "forms": {
+    "other|": "ગ્લૂકોઝ"
+   }
+  },
+  "concentr-part": {
+   "gender": "",
+   "short": [
+    "part",
+    "ભાગ"
+   ],
+   "forms": {
+    "other|": "ભાગ"
+   }
+  },
+  "concentr-part-per-1e6": {
+   "gender": "masculine",
+   "short": [
+    "ppm"
+   ],
+   "forms": {
+    "one|": "કણ પ્રતિ મિલિયન",
+    "other|": "કણ પ્રતિ મિલિયન"
+   }
+  },
+  "concentr-part-per-1e9": {
+   "gender": "",
+   "short": [
+    "ppb",
+    "પ્રતિ અબજ ભાગ"
+   ],
+   "forms": {
+    "other|": "પ્રતિ અબજ ભાગ"
+   }
+  },
+  "concentr-percent": {
+   "gender": "masculine",
+   "short": [
+    "%"
+   ],
+   "forms": {
+    "one|": "ટકા",
+    "other|": "ટકા"
+   }
+  },
+  "concentr-permille": {
+   "gender": "feminine",
+   "short": [
+    "‰"
+   ],
+   "forms": {
+    "one|": "પ્રતિમાઈલ",
+    "other|": "પ્રતિમાઈલ"
+   }
+  },
+  "concentr-permyriad": {
+   "gender": "masculine",
+   "short": [
+    "‱"
+   ],
+   "forms": {
+    "one|": "પરમિરિયડ",
+    "other|": "પરમિરિયડ"
+   }
+  },
+  "consumption-liter-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "L/100km",
+    "લિ/100 કિમી"
+   ],
+   "forms": {
+    "one|": "લિટર પ્રતિ 100 કિલોમીટર",
+    "other|": "લિટર પ્રતિ 100 કિલોમીટર"
+   }
+  },
+  "consumption-liter-per-kilometer": {
+   "gender": "",
+   "short": [
+    "L/km",
+    "લીટર/કિમી"
+   ],
+   "forms": {
+    "one|": "લીટર પ્રતિ કિલોમીટર",
+    "other|": "લીટર પ્રતિ કિલોમીટર"
+   }
+  },
+  "consumption-mile-per-gallon": {
+   "gender": "",
+   "short": [
+    "mpg US",
+    "માઇલ/ગૅલન"
+   ],
+   "forms": {
+    "one|": "માઇલ પ્રતિ ગૅલન",
+    "other|": "માઇલ પ્રતિ ગૅલન"
+   }
+  },
+  "consumption-mile-per-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "mpg Imp."
+   ],
+   "forms": {
+    "one|": "માઈલ પ્રતિ ઈમ્પે. ગેલન",
+    "other|": "માઈલ પ્રતિ ઈમ્પે. ગેલન"
+   }
+  },
+  "digital-bit": {
+   "gender": "feminine",
+   "short": [
+    "bit",
+    "બિટ"
+   ],
+   "forms": {
+    "other|": "બિટ"
+   }
+  },
+  "digital-byte": {
+   "gender": "feminine",
+   "short": [
+    "byte",
+    "બાઇટ"
+   ],
+   "forms": {
+    "other|": "બાઇટ"
+   }
+  },
+  "digital-gigabit": {
+   "gender": "",
+   "short": [
+    "Gb"
+   ],
+   "forms": {
+    "one|": "ગીગાબિટ",
+    "other|": "ગીગાબિટ"
+   }
+  },
+  "digital-gigabyte": {
+   "gender": "",
+   "short": [
+    "GB"
+   ],
+   "forms": {
+    "one|": "ગીગાબાઇટ",
+    "other|": "ગીગાબાઇટ"
+   }
+  },
+  "digital-kilobit": {
+   "gender": "",
+   "short": [
+    "kb"
+   ],
+   "forms": {
+    "one|": "કિલોબિટ",
+    "other|": "કિલોબિટ"
+   }
+  },
+  "digital-kilobyte": {
+   "gender": "",
+   "short": [
+    "kB"
+   ],
+   "forms": {
+    "one|": "કિલોબાઇટ",
+    "other|": "કિલોબાઇટ"
+   }
+  },
+  "digital-megabit": {
+   "gender": "",
+   "short": [
+    "Mb"
+   ],
+   "forms": {
+    "one|": "મેગાબિટ",
+    "other|": "મેગાબિટ"
+   }
+  },
+  "digital-megabyte": {
+   "gender": "",
+   "short": [
+    "MB"
+   ],
+   "forms": {
+    "one|": "મેગાબાઇટ",
+    "other|": "મેગાબાઇટ"
+   }
+  },
+  "digital-petabyte": {
+   "gender": "",
+   "short": [
+    "PB"
+   ],
+   "forms": {
+    "one|": "પેટાબાઈટ",
+    "other|": "પેટાબાઈટ્સ"
+   }
+  },
+  "digital-terabit": {
+   "gender": "",
+   "short": [
+    "Tb"
+   ],
+   "forms": {
+    "one|": "ટેરાબિટ",
+    "other|": "ટેરાબિટ"
+   }
+  },
+  "digital-terabyte": {
+   "gender": "",
+   "short": [
+    "TB"
+   ],
+   "forms": {
+    "one|": "ટેરાબાઇટ",
+    "other|": "ટેરાબાઇટ"
+   }
+  },
+  "duration-century": {
+   "gender": "feminine",
+   "short": [
+    "c",
+    "સદી"
+   ],
+   "forms": {
+    "other|": "સદીઓ"
+   }
+  },
+  "duration-day": {
+   "gender": "masculine",
+   "short": [
+    "d",
+    "દિવસ"
+   ],
+   "forms": {
+    "other|": "દિવસ"
+   }
+  },
+  "duration-decade": {
+   "gender": "masculine",
+   "short": [
+    "dec",
+    "દા"
+   ],
+   "forms": {
+    "one|": "દાયકો",
+    "other|": "દાયકા"
+   }
+  },
+  "duration-hour": {
+   "gender": "masculine",
+   "short": [
+    "h",
+    "કલાક"
+   ],
+   "forms": {
+    "other|": "કલાક"
+   }
+  },
+  "duration-microsecond": {
+   "gender": "",
+   "short": [
+    "μs"
+   ],
+   "forms": {
+    "one|": "માઇક્રોસેકંડ",
+    "other|": "માઇક્રોસેકંડ"
+   }
+  },
+  "duration-millisecond": {
+   "gender": "",
+   "short": [
+    "ms",
+    "મિસે"
+   ],
+   "forms": {
+    "one|": "મિલિસેકન્ડ",
+    "other|": "મિલિસેકન્ડ"
+   }
+  },
+  "duration-minute": {
+   "gender": "masculine",
+   "short": [
+    "min",
+    "મિનિટ"
+   ],
+   "forms": {
+    "other|": "મિનિટ"
+   }
+  },
+  "duration-month": {
+   "gender": "masculine",
+   "short": [
+    "મહિનો",
+    "મહિના"
+   ],
+   "forms": {
+    "one|": "મહિનો",
+    "other|": "મહિના"
+   }
+  },
+  "duration-nanosecond": {
+   "gender": "",
+   "short": [
+    "ns"
+   ],
+   "forms": {
+    "one|": "નેનોસેકંડ",
+    "other|": "નેનોસેકંડ"
+   }
+  },
+  "duration-night": {
+   "gender": "",
+   "short": [
+    "night",
+    "રાત"
+   ],
+   "forms": {
+    "other|": "રાત"
+   }
+  },
+  "duration-quarter": {
+   "gender": "",
+   "short": [
+    "q",
+    "ત્રિ"
+   ],
+   "forms": {
+    "one|": "ત્રિમાસિક",
+    "other|": "ત્રિમાસિક"
+   }
+  },
+  "duration-second": {
+   "gender": "masculine",
+   "short": [
+    "s",
+    "સેકંડ"
+   ],
+   "forms": {
+    "other|": "સેકંડ"
+   }
+  },
+  "duration-week": {
+   "gender": "masculine",
+   "short": [
+    "w",
+    "અઠ."
+   ],
+   "forms": {
+    "one|": "અઠવાડિયું",
+    "other|": "અઠવાડિયા"
+   }
+  },
+  "duration-year": {
+   "gender": "masculine",
+   "short": [
+    "y",
+    "વર્ષ"
+   ],
+   "forms": {
+    "other|": "વર્ષ"
+   }
+  },
+  "electric-ampere": {
+   "gender": "feminine",
+   "short": [
+    "A"
+   ],
+   "forms": {
+    "one|": "એમ્પીયર",
+    "other|": "એમ્પીયર"
+   }
+  },
+  "electric-milliampere": {
+   "gender": "",
+   "short": [
+    "mA"
+   ],
+   "forms": {
+    "one|": "મિલિએમ્પીયર",
+    "other|": "મિલિએમ્પીયર"
+   }
+  },
+  "electric-ohm": {
+   "gender": "masculine",
+   "short": [
+    "Ω"
+   ],
+   "forms": {
+    "one|": "ઓહ્મ",
+    "other|": "ઓહ્મ"
+   }
+  },
+  "electric-volt": {
+   "gender": "masculine",
+   "short": [
+    "V"
+   ],
+   "forms": {
+    "one|": "વૉલ્ટ",
+    "other|": "વૉલ્ટ્"
+   }
+  },
+  "energy-british-thermal-unit": {
+   "gender": "",
+   "short": [
+    "Btu"
+   ],
+   "forms": {
+    "one|": "બ્રિટીશ થર્મલ યુનિટ",
+    "other|": "બ્રિટીશ થર્મલ યુનિટ"
+   }
+  },
+  "energy-calorie": {
+   "gender": "feminine",
+   "short": [
+    "Cal",
+    "cal"
+   ],
+   "forms": {
+    "one|": "કેલરી",
+    "other|": "કેલરી"
+   }
+  },
+  "energy-electronvolt": {
+   "gender": "",
+   "short": [
+    "eV"
+   ],
+   "forms": {
+    "one|": "ઇલેક્ટ્રોનવૉલ્ટ",
+    "other|": "ઇલેક્ટ્રોનવૉલ્ટ"
+   }
+  },
+  "energy-foodcalorie": {
+   "gender": "",
+   "short": [
+    "કેલરી"
+   ],
+   "forms": {
+    "one|": "કેલરી",
+    "other|": "કેલરી"
+   }
+  },
+  "energy-joule": {
+   "gender": "masculine",
+   "short": [
+    "J"
+   ],
+   "forms": {
+    "one|": "જૂલ",
+    "other|": "જૂલ"
+   }
+  },
+  "energy-kilocalorie": {
+   "gender": "",
+   "short": [
+    "kcal"
+   ],
+   "forms": {
+    "one|": "કિલોકેલરી",
+    "other|": "કિલોકેલરી"
+   }
+  },
+  "energy-kilojoule": {
+   "gender": "",
+   "short": [
+    "kJ"
+   ],
+   "forms": {
+    "one|": "કિલોજૂલ",
+    "other|": "કિલોજૂલ"
+   }
+  },
+  "energy-kilowatt-hour": {
+   "gender": "",
+   "short": [
+    "kWh"
+   ],
+   "forms": {
+    "one|": "કિલોવૉટ કલાક",
+    "other|": "કિલોવૉટ-કલાક"
+   }
+  },
+  "energy-therm-us": {
+   "gender": "",
+   "short": [
+    "US therm",
+    "યુએસ થર્મ"
+   ],
+   "forms": {
+    "other|": "યુએસ થર્મ"
+   }
+  },
+  "force-kilowatt-hour-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "kWh/100km"
+   ],
+   "forms": {
+    "one|": "કિલોવૉટ કલાક પ્રતિ 100 કિલોમીટર",
+    "other|": "કિલોવૉટ કલાક પ્રતિ 100 કિલોમીટર"
+   }
+  },
+  "force-newton": {
+   "gender": "masculine",
+   "short": [
+    "N"
+   ],
+   "forms": {
+    "one|": "ન્યૂટન",
+    "other|": "ન્યૂટન"
+   }
+  },
+  "force-pound-force": {
+   "gender": "",
+   "short": [
+    "lbf"
+   ],
+   "forms": {
+    "one|": "પાઉન્ડ બળ",
+    "other|": "પાઉન્ડ બળ"
+   }
+  },
+  "frequency-gigahertz": {
+   "gender": "",
+   "short": [
+    "GHz"
+   ],
+   "forms": {
+    "one|": "ગીગાહર્ટ્ઝ",
+    "other|": "ગીગાહર્ટ્ઝ"
+   }
+  },
+  "frequency-hertz": {
+   "gender": "feminine",
+   "short": [
+    "Hz"
+   ],
+   "forms": {
+    "one|": "હર્ટ્ઝ",
+    "other|": "હર્ટ્ઝ"
+   }
+  },
+  "frequency-kilohertz": {
+   "gender": "",
+   "short": [
+    "kHz"
+   ],
+   "forms": {
+    "one|": "કિલોહર્ટ્ઝ",
+    "other|": "કિલોહર્ટ્ઝ"
+   }
+  },
+  "frequency-megahertz": {
+   "gender": "",
+   "short": [
+    "MHz"
+   ],
+   "forms": {
+    "one|": "મેગાહર્ટ્ઝ",
+    "other|": "મેગાહર્ટ્ઝ"
+   }
+  },
+  "graphics-dot": {
+   "gender": "",
+   "short": [
+    "ડૉટ"
+   ],
+   "forms": {
+    "one|": "ડૉટ",
+    "other|": "ડૉટ"
+   }
+  },
+  "graphics-dot-per-centimeter": {
+   "gender": "",
+   "short": [
+    "dpcm"
+   ],
+   "forms": {
+    "one|": "ડૉટ પ્રતિ સેન્ટિમીટર",
+    "other|": "ડૉટ પ્રતિ સેન્ટિમીટર"
+   }
+  },
+  "graphics-dot-per-inch": {
+   "gender": "",
+   "short": [
+    "dpi"
+   ],
+   "forms": {
+    "one|": "ડૉટ પ્રતિ ઇંચ",
+    "other|": "ડૉટ પ્રતિ ઇંચ"
+   }
+  },
+  "graphics-em": {
+   "gender": "masculine",
+   "short": [
+    "em"
+   ],
+   "forms": {
+    "other|": "ems"
+   }
+  },
+  "graphics-megapixel": {
+   "gender": "",
+   "short": [
+    "MP"
+   ],
+   "forms": {
+    "one|": "મેગાપિક્સેલ",
+    "other|": "મેગાપિક્સેલ"
+   }
+  },
+  "graphics-pixel": {
+   "gender": "masculine",
+   "short": [
+    "px"
+   ],
+   "forms": {
+    "one|": "પિક્સેલ",
+    "other|": "પિક્સેલ"
+   }
+  },
+  "graphics-pixel-per-centimeter": {
+   "gender": "",
+   "short": [
+    "ppcm"
+   ],
+   "forms": {
+    "one|": "પિક્સેલ પ્રતિ સેન્ટિમીટર",
+    "other|": "પિક્સેલ પ્રતિ સેન્ટિમીટર"
+   }
+  },
+  "graphics-pixel-per-inch": {
+   "gender": "",
+   "short": [
+    "ppi"
+   ],
+   "forms": {
+    "one|": "પિક્સેલ પ્રતિ ઇંચ",
+    "other|": "પિક્સેલ પ્રતિ ઇંચ"
+   }
+  },
+  "length-astronomical-unit": {
+   "gender": "",
+   "short": [
+    "au"
+   ],
+   "forms": {
+    "one|": "ખગોળીય યુનિટ",
+    "other|": "ખગોળીય યુનિટ"
+   }
+  },
+  "length-centimeter": {
+   "gender": "",
+   "short": [
+    "cm",
+    "સેમી"
+   ],
+   "forms": {
+    "one|": "સેન્ટિમીટર",
+    "other|": "સેન્ટિમીટર"
+   }
+  },
+  "length-decimeter": {
+   "gender": "",
+   "short": [
+    "dm",
+    "ડેમી"
+   ],
+   "forms": {
+    "one|": "ડેસિમીટર",
+    "other|": "ડેસિમીટર"
+   }
+  },
+  "length-fathom": {
+   "gender": "",
+   "short": [
+    "fth"
+   ],
+   "forms": {
+    "one|": "ફૅધમ",
+    "other|": "ફૅધમ"
+   }
+  },
+  "length-foot": {
+   "gender": "",
+   "short": [
+    "ft",
+    "ફૂટ"
+   ],
+   "forms": {
+    "other|": "ફૂટ"
+   }
+  },
+  "length-furlong": {
+   "gender": "",
+   "short": [
+    "fur"
+   ],
+   "forms": {
+    "one|": "ફર્લાંગ",
+    "other|": "ફર્લાંગ"
+   }
+  },
+  "length-inch": {
+   "gender": "",
+   "short": [
+    "in",
+    "ઇંચ"
+   ],
+   "forms": {
+    "other|": "ઇંચ"
+   }
+  },
+  "length-kilometer": {
+   "gender": "",
+   "short": [
+    "km",
+    "કિમી"
+   ],
+   "forms": {
+    "one|": "કિલોમીટર",
+    "other|": "કિલોમીટર"
+   }
+  },
+  "length-light-year": {
+   "gender": "",
+   "short": [
+    "ly",
+    "પ્રકાશ વર્ષ"
+   ],
+   "forms": {
+    "other|": "પ્રકાશ વર્ષ"
+   }
+  },
+  "length-meter": {
+   "gender": "masculine",
+   "short": [
+    "m",
+    "મી"
+   ],
+   "forms": {
+    "one|": "મીટર",
+    "other|": "મીટર"
+   }
+  },
+  "length-micrometer": {
+   "gender": "",
+   "short": [
+    "μm",
+    "μમી"
+   ],
+   "forms": {
+    "one|": "માઇક્રોમીટર",
+    "other|": "માઇક્રોમીટર"
+   }
+  },
+  "length-mile": {
+   "gender": "",
+   "short": [
+    "mi",
+    "માઇલ"
+   ],
+   "forms": {
+    "other|": "માઇલ"
+   }
+  },
+  "length-mile-scandinavian": {
+   "gender": "feminine",
+   "short": [
+    "smi"
+   ],
+   "forms": {
+    "one|": "માઈલ-સ્કૅન્ડિનેવિઅન",
+    "other|": "માઈલ-સ્કૅન્ડિનેવિઅન"
+   }
+  },
+  "length-millimeter": {
+   "gender": "",
+   "short": [
+    "mm",
+    "મિમી"
+   ],
+   "forms": {
+    "one|": "મિલિમીટર",
+    "other|": "મિલિમીટર"
+   }
+  },
+  "length-nanometer": {
+   "gender": "",
+   "short": [
+    "nm",
+    "નેનોમીટર"
+   ],
+   "forms": {
+    "other|": "નેનોમીટર"
+   }
+  },
+  "length-nautical-mile": {
+   "gender": "",
+   "short": [
+    "nmi"
+   ],
+   "forms": {
+    "one|": "નૉટિકલ માઇલ",
+    "other|": "નૉટિકલ માઇલ"
+   }
+  },
+  "length-parsec": {
+   "gender": "",
+   "short": [
+    "pc",
+    "પરસેક"
+   ],
+   "forms": {
+    "other|": "પરસેક"
+   }
+  },
+  "length-picometer": {
+   "gender": "",
+   "short": [
+    "pm",
+    "પિસૉમીટર"
+   ],
+   "forms": {
+    "other|": "પિસૉમીટર"
+   }
+  },
+  "length-point": {
+   "gender": "",
+   "short": [
+    "pt",
+    "પોઈન્ટ"
+   ],
+   "forms": {
+    "other|": "પોઈન્ટ્સ"
+   }
+  },
+  "length-solar-radius": {
+   "gender": "",
+   "short": [
+    "R☉"
+   ],
+   "forms": {
+    "one|": "સૌર ત્રિજ્યા",
+    "other|": "સૌર ત્રિજ્યા"
+   }
+  },
+  "length-yard": {
+   "gender": "",
+   "short": [
+    "yd",
+    "વાર"
+   ],
+   "forms": {
+    "other|": "વાર"
+   }
+  },
+  "light-candela": {
+   "gender": "masculine",
+   "short": [
+    "cd"
+   ],
+   "forms": {
+    "one|": "કેન્ડેલા",
+    "other|": "કેન્ડેલા"
+   }
+  },
+  "light-lumen": {
+   "gender": "feminine",
+   "short": [
+    "lm"
+   ],
+   "forms": {
+    "one|": "લૂમેન",
+    "other|": "લૂમેન"
+   }
+  },
+  "light-lux": {
+   "gender": "masculine",
+   "short": [
+    "lx",
+    "લક્સ"
+   ],
+   "forms": {
+    "other|": "લક્સ"
+   }
+  },
+  "light-solar-luminosity": {
+   "gender": "",
+   "short": [
+    "L☉"
+   ],
+   "forms": {
+    "one|": "સૌર તેજસ્વિતા",
+    "other|": "સૌર તેજસ્વિતા"
+   }
+  },
+  "mass-carat": {
+   "gender": "masculine",
+   "short": [
+    "CD",
+    "કેરેટ"
+   ],
+   "forms": {
+    "other|": "કેરેટ"
+   }
+  },
+  "mass-dalton": {
+   "gender": "",
+   "short": [
+    "Da"
+   ],
+   "forms": {
+    "one|": "ડાલ્ટન",
+    "other|": "ડાલ્ટન"
+   }
+  },
+  "mass-earth-mass": {
+   "gender": "",
+   "short": [
+    "M⊕"
+   ],
+   "forms": {
+    "one|": "પૃથ્વી ઘનતા",
+    "other|": "પૃથ્વી ઘનતા"
+   }
+  },
+  "mass-grain": {
+   "gender": "",
+   "short": [
+    "grain",
+    "ગ્રેન"
+   ],
+   "forms": {
+    "other|": "ગ્રેન"
+   }
+  },
+  "mass-gram": {
+   "gender": "masculine",
+   "short": [
+    "g",
+    "ગ્રા"
+   ],
+   "forms": {
+    "one|": "ગ્રામ",
+    "other|": "ગ્રામ"
+   }
+  },
+  "mass-kilogram": {
+   "gender": "masculine",
+   "short": [
+    "kg",
+    "કિગ્રા"
+   ],
+   "forms": {
+    "one|": "કિલોગ્રામ",
+    "other|": "કિલોગ્રામ"
+   }
+  },
+  "mass-microgram": {
+   "gender": "",
+   "short": [
+    "μg",
+    "μગ્રામ"
+   ],
+   "forms": {
+    "one|": "માઇક્રોગ્રામ",
+    "other|": "માઇક્રોગ્રામ"
+   }
+  },
+  "mass-milligram": {
+   "gender": "",
+   "short": [
+    "mg",
+    "મિગ્રા"
+   ],
+   "forms": {
+    "one|": "મિલિગ્રામ",
+    "other|": "મિલિગ્રામ"
+   }
+  },
+  "mass-ounce": {
+   "gender": "",
+   "short": [
+    "oz",
+    "ઔંસ"
+   ],
+   "forms": {
+    "other|": "ઔંસ"
+   }
+  },
+  "mass-ounce-troy": {
+   "gender": "",
+   "short": [
+    "oz t",
+    "ટ્રોય ઔંસ"
+   ],
+   "forms": {
+    "other|": "ટ્રોય ઔંસ"
+   }
+  },
+  "mass-pound": {
+   "gender": "",
+   "short": [
+    "lb",
+    "પાઉન્ડ"
+   ],
+   "forms": {
+    "other|": "પાઉન્ડ"
+   }
+  },
+  "mass-solar-mass": {
+   "gender": "",
+   "short": [
+    "M☉"
+   ],
+   "forms": {
+    "one|": "સૌર ઘનતા",
+    "other|": "સૌર ઘનતા"
+   }
+  },
+  "mass-stone": {
+   "gender": "",
+   "short": [
+    "st",
+    "સ્ટોન"
+   ],
+   "forms": {
+    "other|": "સ્ટોન"
+   }
+  },
+  "mass-ton": {
+   "gender": "",
+   "short": [
+    "tn",
+    "ટન"
+   ],
+   "forms": {
+    "other|": "ટન"
+   }
+  },
+  "mass-tonne": {
+   "gender": "masculine",
+   "short": [
+    "t"
+   ],
+   "forms": {
+    "one|": "મેટ્રિક ટન",
+    "other|": "મેટ્રિક ટન"
+   }
+  },
+  "power-gigawatt": {
+   "gender": "",
+   "short": [
+    "GW"
+   ],
+   "forms": {
+    "one|": "ગીગાવૉટ",
+    "other|": "ગીગાવૉટ"
+   }
+  },
+  "power-horsepower": {
+   "gender": "",
+   "short": [
+    "hp"
+   ],
+   "forms": {
+    "one|": "હોર્સપાવર",
+    "other|": "હોર્સપાવર"
+   }
+  },
+  "power-kilowatt": {
+   "gender": "",
+   "short": [
+    "kW"
+   ],
+   "forms": {
+    "one|": "કિલોવૉટ",
+    "other|": "કિલોવૉટ"
+   }
+  },
+  "power-megawatt": {
+   "gender": "",
+   "short": [
+    "MW"
+   ],
+   "forms": {
+    "one|": "મેગાવૉટ",
+    "other|": "મેગાવૉટ"
+   }
+  },
+  "power-milliwatt": {
+   "gender": "",
+   "short": [
+    "mW"
+   ],
+   "forms": {
+    "one|": "મિલિવૉટ",
+    "other|": "મિલિવૉટ"
+   }
+  },
+  "power-watt": {
+   "gender": "masculine",
+   "short": [
+    "W"
+   ],
+   "forms": {
+    "one|": "વૉટ",
+    "other|": "વૉટ"
+   }
+  },
+  "pressure-atmosphere": {
+   "gender": "masculine",
+   "short": [
+    "atm"
+   ],
+   "forms": {
+    "one|": "વાતાવરણ",
+    "other|": "વાતાવરણ"
+   }
+  },
+  "pressure-bar": {
+   "gender": "masculine",
+   "short": [
+    "bar",
+    "બાર"
+   ],
+   "forms": {
+    "other|": "બાર"
+   }
+  },
+  "pressure-hectopascal": {
+   "gender": "",
+   "short": [
+    "hPa"
+   ],
+   "forms": {
+    "one|": "હેક્ટૉપાસ્કલ",
+    "other|": "હેક્ટૉપાસ્કલ"
+   }
+  },
+  "pressure-inch-ofhg": {
+   "gender": "",
+   "short": [
+    "inHg"
+   ],
+   "forms": {
+    "one|": "પારાના ઇંચ",
+    "other|": "પારાના ઇંચ"
+   }
+  },
+  "pressure-kilopascal": {
+   "gender": "",
+   "short": [
+    "kPa"
+   ],
+   "forms": {
+    "one|": "કિલોપાસ્કલ",
+    "other|": "કિલોપાસ્કલ"
+   }
+  },
+  "pressure-megapascal": {
+   "gender": "",
+   "short": [
+    "MPa"
+   ],
+   "forms": {
+    "one|": "મેગાપાસ્કલ",
+    "other|": "મેગાપાસ્કલ"
+   }
+  },
+  "pressure-millibar": {
+   "gender": "",
+   "short": [
+    "mbar"
+   ],
+   "forms": {
+    "one|": "મિલિબાર",
+    "other|": "મિલિબાર"
+   }
+  },
+  "pressure-millimeter-ofhg": {
+   "gender": "",
+   "short": [
+    "mm Hg",
+    "mmHg"
+   ],
+   "forms": {
+    "one|": "પારાનું મિલિમીટર",
+    "other|": "પારાનું મિલિમીટર"
+   }
+  },
+  "pressure-pascal": {
+   "gender": "masculine",
+   "short": [
+    "Pa"
+   ],
+   "forms": {
+    "one|": "પાસ્કલ",
+    "other|": "પાસ્કલ"
+   }
+  },
+  "pressure-pound-force-per-square-inch": {
+   "gender": "",
+   "short": [
+    "psi"
+   ],
+   "forms": {
+    "one|": "પાઉન્ડ પ્રતિ વર્ગ ઇંચ",
+    "other|": "પાઉન્ડ પ્રતિ વર્ગ ઇંચ"
+   }
+  },
+  "speed-kilometer-per-hour": {
+   "gender": "",
+   "short": [
+    "km/h",
+    "કિમી/કલાક"
+   ],
+   "forms": {
+    "one|": "કિલોમીટર પ્રતિ કલાક",
+    "other|": "કિલોમીટર પ્રતિ કલાક"
+   }
+  },
+  "speed-knot": {
+   "gender": "",
+   "short": [
+    "kn",
+    "નોટ"
+   ],
+   "forms": {
+    "other|": "નોટ"
+   }
+  },
+  "speed-light-speed": {
+   "gender": "",
+   "short": [
+    "light",
+    "લાઇટ"
+   ],
+   "forms": {
+    "other|": "લાઇટ"
+   }
+  },
+  "speed-meter-per-second": {
+   "gender": "",
+   "short": [
+    "m/s",
+    "મીટર/સેકન્ડ"
+   ],
+   "forms": {
+    "one|": "મીટર પ્રતિ સેકન્ડ",
+    "other|": "મીટર પ્રતિ સેકન્ડ"
+   }
+  },
+  "speed-mile-per-hour": {
+   "gender": "",
+   "short": [
+    "mi/h",
+    "માઇલ/કલાક"
+   ],
+   "forms": {
+    "one|": "માઇલ પ્રતિ કલાક",
+    "other|": "માઇલ પ્રતિ કલાક"
+   }
+  },
+  "temperature-celsius": {
+   "gender": "feminine",
+   "short": [
+    "°C"
+   ],
+   "forms": {
+    "one|": "ડિગ્રી સેલ્સિયસ",
+    "other|": "ડિગ્રી સેલ્સિયસ"
+   }
+  },
+  "temperature-fahrenheit": {
+   "gender": "",
+   "short": [
+    "°F"
+   ],
+   "forms": {
+    "one|": "ડિગ્રી ફેરનહીટ",
+    "other|": "ડિગ્રી ફેરનહીટ"
+   }
+  },
+  "temperature-kelvin": {
+   "gender": "feminine",
+   "short": [
+    "K"
+   ],
+   "forms": {
+    "one|": "કેલ્વિન",
+    "other|": "કેલ્વિન"
+   }
+  },
+  "torque-newton-meter": {
+   "gender": "",
+   "short": [
+    "N⋅m"
+   ],
+   "forms": {
+    "one|": "ન્યૂટન-મીટર",
+    "other|": "ન્યૂટન-મીટર"
+   }
+  },
+  "torque-pound-force-foot": {
+   "gender": "",
+   "short": [
+    "lbf⋅ft"
+   ],
+   "forms": {
+    "one|": "પાઉન્ડ ફૂટ",
+    "other|": "પાઉન્ડ ફૂટ"
+   }
+  },
+  "volume-acre-foot": {
+   "gender": "",
+   "short": [
+    "ac ft",
+    "એકર-ફૂટ"
+   ],
+   "forms": {
+    "other|": "એકર-ફૂટ"
+   }
+  },
+  "volume-barrel": {
+   "gender": "",
+   "short": [
+    "bbl"
+   ],
+   "forms": {
+    "one|": "બેરલ",
+    "other|": "બેરલ"
+   }
+  },
+  "volume-bushel": {
+   "gender": "",
+   "short": [
+    "bu"
+   ],
+   "forms": {
+    "one|": "બુશલ",
+    "other|": "બુશલ"
+   }
+  },
+  "volume-centiliter": {
+   "gender": "",
+   "short": [
+    "cL",
+    "સેન્ટિલીટર"
+   ],
+   "forms": {
+    "other|": "સેન્ટિલીટર"
+   }
+  },
+  "volume-cubic-centimeter": {
+   "gender": "",
+   "short": [
+    "cm³",
+    "ઘન સેમી"
+   ],
+   "forms": {
+    "one|": "ઘન સેન્ટિમીટર",
+    "other|": "ઘન સેન્ટિમીટર"
+   }
+  },
+  "volume-cubic-foot": {
+   "gender": "",
+   "short": [
+    "ft³",
+    "ઘન ફૂટ"
+   ],
+   "forms": {
+    "other|": "ઘન ફૂટ"
+   }
+  },
+  "volume-cubic-inch": {
+   "gender": "",
+   "short": [
+    "in³",
+    "ઘન ઇંચ"
+   ],
+   "forms": {
+    "other|": "ઘન ઇંચ"
+   }
+  },
+  "volume-cubic-kilometer": {
+   "gender": "",
+   "short": [
+    "km³",
+    "ઘન કિમી"
+   ],
+   "forms": {
+    "one|": "ઘન કિલોમીટર",
+    "other|": "ઘન કિલોમીટર"
+   }
+  },
+  "volume-cubic-meter": {
+   "gender": "",
+   "short": [
+    "m³",
+    "ઘન મીટર"
+   ],
+   "forms": {
+    "other|": "ઘન મીટર"
+   }
+  },
+  "volume-cubic-mile": {
+   "gender": "",
+   "short": [
+    "mi³",
+    "ઘન માઇલ"
+   ],
+   "forms": {
+    "other|": "ઘન માઇલ"
+   }
+  },
+  "volume-cubic-yard": {
+   "gender": "",
+   "short": [
+    "yd³",
+    "ઘન વાર"
+   ],
+   "forms": {
+    "other|": "ઘન વાર"
+   }
+  },
+  "volume-cup": {
+   "gender": "",
+   "short": [
+    "c",
+    "કપ"
+   ],
+   "forms": {
+    "other|": "કપ"
+   }
+  },
+  "volume-cup-metric": {
+   "gender": "masculine",
+   "short": [
+    "mc",
+    "મે. કપ"
+   ],
+   "forms": {
+    "one|": "મેટ્રિક કપ",
+    "other|": "મેટ્રિક કપ"
+   }
+  },
+  "volume-deciliter": {
+   "gender": "",
+   "short": [
+    "dL",
+    "ડેસિલીટર"
+   ],
+   "forms": {
+    "other|": "ડેસિલીટર"
+   }
+  },
+  "volume-dessert-spoon": {
+   "gender": "",
+   "short": [
+    "dstspn"
+   ],
+   "forms": {
+    "one|": "ડેઝર્ટ સ્પૂન",
+    "other|": "ડેઝર્ટ સ્પૂન"
+   }
+  },
+  "volume-dessert-spoon-imperial": {
+   "gender": "",
+   "short": [
+    "dstspn Imp"
+   ],
+   "forms": {
+    "one|": "ઇમ્પીરિયલ ડેઝર્ટ સ્પૂન",
+    "other|": "ઇમ્પીરિયલ ડેઝર્ટ સ્પૂન"
+   }
+  },
+  "volume-dram": {
+   "gender": "",
+   "short": [
+    "dram fl"
+   ],
+   "forms": {
+    "one|": "ડ્રામ",
+    "other|": "ડ્રામ"
+   }
+  },
+  "volume-drop": {
+   "gender": "",
+   "short": [
+    "drop",
+    "ડ્રોપ"
+   ],
+   "forms": {
+    "other|": "ડ્રોપ"
+   }
+  },
+  "volume-fluid-ounce": {
+   "gender": "",
+   "short": [
+    "fl oz US",
+    "પ્રવાહી ઔંસ"
+   ],
+   "forms": {
+    "other|": "પ્રવાહી ઔંસ"
+   }
+  },
+  "volume-fluid-ounce-imperial": {
+   "gender": "",
+   "short": [
+    "fl oz Imp.",
+    "પ્રવાહી ઔંસ ઇમ્પીરિયલ"
+   ],
+   "forms": {
+    "one|": "ઇમ્પીરિયલ પ્રવાહી ઔંસ",
+    "other|": "ઇમ્પીરિયલ પ્રવાહી ઔંસ"
+   }
+  },
+  "volume-gallon": {
+   "gender": "",
+   "short": [
+    "gal US",
+    "ગૅલન"
+   ],
+   "forms": {
+    "other|": "ગૅલન"
+   }
+  },
+  "volume-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "gal Imp.",
+    "ગૅલન ઈમ્પિ."
+   ],
+   "forms": {
+    "one|": "ઈમ્પિ. ગૅલન",
+    "other|": "ઈમ્પિ. ગૅલન"
+   }
+  },
+  "volume-hectoliter": {
+   "gender": "",
+   "short": [
+    "hL",
+    "હેક્ટોલીટર"
+   ],
+   "forms": {
+    "other|": "હેક્ટોલીટર"
+   }
+  },
+  "volume-jigger": {
+   "gender": "",
+   "short": [
+    "jigger",
+    "જિગર"
+   ],
+   "forms": {
+    "other|": "જિગર"
+   }
+  },
+  "volume-liter": {
+   "gender": "masculine",
+   "short": [
+    "l",
+    "લિ"
+   ],
+   "forms": {
+    "one|": "લિટર",
+    "other|": "લિટર"
+   }
+  },
+  "volume-megaliter": {
+   "gender": "",
+   "short": [
+    "ML",
+    "મેગાલીટર"
+   ],
+   "forms": {
+    "other|": "મેગાલીટર"
+   }
+  },
+  "volume-milliliter": {
+   "gender": "",
+   "short": [
+    "mL",
+    "મિલિલીટર"
+   ],
+   "forms": {
+    "other|": "મિલિલીટર"
+   }
+  },
+  "volume-pinch": {
+   "gender": "",
+   "short": [
+    "pinch",
+    "ચપટી"
+   ],
+   "forms": {
+    "other|": "ચપટી"
+   }
+  },
+  "volume-pint": {
+   "gender": "",
+   "short": [
+    "pt",
+    "પિન્ટ"
+   ],
+   "forms": {
+    "other|": "પિન્ટ"
+   }
+  },
+  "volume-pint-metric": {
+   "gender": "feminine",
+   "short": [
+    "mpt",
+    "મે.પિન્ટ"
+   ],
+   "forms": {
+    "one|": "મેટ્રિક પિન્ટ",
+    "other|": "મેટ્રિક પિન્ટ"
+   }
+  },
+  "volume-quart": {
+   "gender": "",
+   "short": [
+    "qt",
+    "ક્વાર્ટ"
+   ],
+   "forms": {
+    "other|": "ક્વાર્ટ"
+   }
+  },
+  "volume-quart-imperial": {
+   "gender": "",
+   "short": [
+    "qt Imp."
+   ],
+   "forms": {
+    "one|": "ઇમ્પીરિયલ ક્વૉર્ટ",
+    "other|": "ઇમ્પીરિયલ ક્વૉર્ટ"
+   }
+  },
+  "volume-tablespoon": {
+   "gender": "",
+   "short": [
+    "tbsp",
+    "ટેબલસ્પૂન"
+   ],
+   "forms": {
+    "other|": "ટેબલસ્પૂન"
+   }
+  },
+  "volume-teaspoon": {
+   "gender": "",
+   "short": [
+    "tsp",
+    "ટીસ્પૂન"
+   ],
+   "forms": {
+    "other|": "ટીસ્પૂન"
+   }
+  }
+ },
+ "scales": {
+  "હજાર": 1000,
+  "લાખ": 100000,
+  "કરોડ": 10000000,
+  "અબજ": 1000000000,
+  "નિખર્વ": 100000000000,
+  "મહાપદ્મ": 1000000000000,
+  "શંકુ": 10000000000000,
+  "જલધિ": 100000000000000
+ },
+ "decimal": ".",
+ "months": [
+  "જાન્યુઆરી",
+  "ફેબ્રુઆરી",
+  "માર્ચ",
+  "એપ્રિલ",
+  "મે",
+  "જૂન",
+  "જુલાઈ",
+  "ઑગસ્ટ",
+  "સપ્ટેમ્બર",
+  "ઑક્ટોબર",
+  "નવેમ્બર",
+  "ડિસેમ્બર"
+ ],
+ "date": "d MMMM, y"
+}

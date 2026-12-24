@@ -1,0 +1,116 @@
+# count
+Mūsų klasėje mokosi {24|dvidešimt keturi} mokiniai.
+Ant stalo stovi {5|penkios} lėkštės.
+Kieme žaidė {3|trys} berniukai ir {4|keturios} mergaitės.
+Močiutė augina {2|dvi} karves ir {12|dvylika} vištų.
+Skaitau knygą, kurioje yra {341|trys šimtai keturiasdešimt vienas} puslapis.
+Į šventę atėjo {21|dvidešimt vienas} žmogus.
+Atostogausime su {3|trimis} draugais.
+Laiškas parašytas {2|dviem} kalbomis.
+Mieste gyvena {105 000|šimtas penki tūkstančiai} žmonių.
+Parduotuvėje liko tik {1|viena} suknelė.
+Prieš {2|dvi} dienas snigo.
+Jis neturi nė {5|penkių} draugų.
+Senelis turėjo {7|septynis} brolius.
+Miške radau {31|trisdešimt vieną} baravyką.
+Vidutiniškai šeimoje auga {1,7|vienas ir septynios dešimtosios} vaiko.
+
+# range
+Kelionė truks {3–4|tris keturias} dienas.
+Atvyks {10–15|nuo dešimties iki penkiolikos} svečių.
+Kaina svyruoja {20–30 eurų|nuo dvidešimties iki trisdešimties eurų}.
+Čia dirbo {2010–2015 m.|nuo du tūkstančiai dešimtų iki du tūkstančiai penkioliktų metų.}
+Krepšininkai laimėjo rezultatu {3:1|trys vienas}.
+Lietuvė finale pralaimėjo {0:2|nulis du}.
+Šalčiausia bus nuo {-5|minus penkių} iki {-8 °C|minus aštuonių laipsnių Celsijaus}.
+
+# year
+Įmonė įkurta {1998 m.|tūkstantis devyni šimtai devyniasdešimt aštuntais metais.}
+Jis čia gyvena nuo {2003 metų|du tūkstančiai trečių metų}.
+{2000 metais|Du tūkstantaisiais metais} gimė mano sesuo.
+{2024-ieji|Du tūkstančiai dvidešimt ketvirtieji} buvo geri metai.
+Seku šią grupę nuo {2011-ųjų|du tūkstančiai vienuoliktųjų}.
+Vestuvės vyks {2026 m. vasarą|du tūkstančiai dvidešimt šeštų metų vasarą}.
+Tėvai susipažino {80-aisiais|aštuoniasdešimtaisiais}.
+Pilis pastatyta {XIV a. pabaigoje|keturiolikto amžiaus pabaigoje}.
+Miestas pirmąkart paminėtas {XIII a.|tryliktame amžiuje.}
+
+# date
+Susitiksime {gegužės 5 d.|gegužės penktą dieną.}
+Gimiau {1992 m. birželio 23 d.|tūkstantis devyni šimtai devyniasdešimt antrų metų birželio dvidešimt trečią dieną.}
+Registracija vyksta iki {spalio 1 d.|spalio pirmos dienos.}
+Dokumentas pasirašytas {2021-03-18|du tūkstančiai dvidešimt pirmų metų kovo aštuonioliktą dieną}.
+Mugė veiks {rugsėjo 6–8 d.|nuo rugsėjo šeštos iki aštuntos dienos.}
+{Kovo 11-ąją|Kovo vienuoliktąją} švenčiame nepriklausomybės atkūrimą.
+Skaitome {2019 m. kovo 7 d. įsakymą|du tūkstančiai devynioliktų metų kovo septintos dienos įsakymą}.
+Mokslo metai prasideda {rugsėjo 1 dieną|rugsėjo pirmą dieną}.
+
+# ordinal
+Sūnus eina į {6|šeštą} klasę.
+Gyvename {9|devintame} aukšte.
+Tai jau {3-iasis|trečiasis} mūsų susitikimas.
+{5–8 klasių|Nuo penktos iki aštuntos klasės} mokiniai vyks į muziejų.
+Laimėjome {2-ąją|antrąją} vietą.
+{12 kl.|Dvyliktos klasės} abiturientai laiko egzaminus.
+Karalius {Zigmantas III|Zigmantas Trečiasis} mirė Varšuvoje.
+Skaityk {II skyrių|antrą skyrių}.
+Senelis kovojo per {II pasaulinį karą|Antrąjį pasaulinį karą}.
+{16-metis|Šešiolikmetis} pasiekė rekordą.
+
+# time
+Ateik {18:30|aštuonioliktą valandą trisdešimt minučių}.
+Pamoka prasideda {8 val.|aštuntą valandą.}
+Parduotuvė dirba {9–20 val.|nuo devintos iki dvidešimtos valandos.}
+Autobusas išvyksta {7.15 val.|septintą valandą penkiolika minučių.}
+Laukiame iki {17 val.|septynioliktos valandos.}
+Filmas trunka {2 val. 10 min.|dvi valandas dešimt minučių.}
+Kasa dirba {I–V 8–16 val.|nuo pirmadienio iki penktadienio nuo aštuntos iki šešioliktos valandos.}
+Vaistinė aptarnauja {24 val. per parą|dvidešimt keturias valandas per parą|dvidešimt keturios valandos per parą}.
+Traukiniai važiuoja kas {20 min.|dvidešimt minučių.}
+
+# unit
+Pirk {2 kg|du kilogramus} bulvių.
+Vaikas sveria {21 kg|dvidešimt vieną kilogramą}.
+Iki jūros {35 km|trisdešimt penki kilometrai}.
+Greitis buvo {110 km/h|šimtas dešimt kilometrų per valandą}.
+Išgeriu {1,5 l|pusantro litro} vandens.
+Butas {54 m²|penkiasdešimt keturi kvadratiniai metrai}.
+Reikia {0,5 kg|pusės kilogramo} sūrio.
+Algos didėjo {4 proc.|keturiais procentais.}
+Iki {40 %|keturiasdešimties procentų} darbuotojų serga.
+Lentos yra {5 cm storio|penkių centimetrų storio}.
+Oras įšilo iki {25 °C|dvidešimt penkių laipsnių Celsijaus}.
+Atmintis yra {128 GB|šimtas dvidešimt aštuoni gigabaitai}.
+
+# money
+Bilietas kainuoja {5 €|penkis eurus}.
+Už pietus sumokėjau {12,50 Eur|dvylika eurų penkiasdešimt centų}.
+Skolinga {21 eurą|dvidešimt vieną eurą}.
+Projektui skyrė {1,2 mln. eurų|vieną ir dvi dešimtąsias milijono eurų}.
+Butas kainavo {85 tūkst. Eur|aštuoniasdešimt penkis tūkstančius eurų}.
+Nuoma {300 €/mėn.|trys šimtai eurų per mėnesį.}
+Kaina nuo {2 Eur|dviejų eurų} už porciją.
+
+# other
+Skambink {+370 612 34567|plius trys septyni nulis, šeši vienas du, trys keturi penki, šeši septyni}.
+Nelaimės atveju skambinkite {112|vienas vienas du}.
+Gyvena {Liepų g. 14|Liepų gatvėje keturiolika}.
+Parduodu {2 k. butą|dviejų kambarių butą}.
+Turiu vaisių, {pvz.|pavyzdžiui}, obuolių.
+Pirkau pieno, duonos {ir t. t.|ir taip toliau.}
+{Šv. Jono|Švento Jono} bažnyčia uždaryta.
+Rašyk {el. paštu|elektroniniu paštu}.
+Persirgau {COVID-19|COVID devyniolika}.
+{Dr. Petraitis|Daktaras Petraitis} šiandien nedirba.
+Žaidimas skirtas vaikams nuo {3 m.|trejų metų.}
+Pagal {25 str. 2 d.|dvidešimt penkto straipsnio antrą dalį.}
+{2/3|Du trečdaliai} gyventojų balsavo.
+Pratimą daryk po {30-40|trisdešimt keturiasdešimt} minučių kiekvieną dieną.
+Klubas pritraukė {300|tris šimtus} žiūrovų.
+Įmonė atleido {4|keturis} darbuotojus.
+Skolino {120 ha|šimto dvidešimties hektarų} žemės ūkio savininkas.
+Tinka vyresniems nei {40|keturiasdešimties} metų žmonėms.
+Paskaita vyks {III|trečiuosiuose} rūmuose.
+Dirbame {I–VI|nuo pirmadienio iki šeštadienio}.
+Praėjus {15|penkiolikai} minučių, išjunkite.
+Pagal {87 straipsnio 2 dalį|aštuoniasdešimt septinto straipsnio antrą dalį}.

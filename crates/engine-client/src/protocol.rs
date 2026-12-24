@@ -230,6 +230,9 @@ pub struct Hello {
     pub translators: Vec<String>,
     #[serde(default)]
     pub normox_languages: Vec<String>,
+    /// Those of them where it can be unsure of a place.
+    #[serde(default)]
+    pub normox_unsure: Vec<String>,
     #[serde(default)]
     pub normox_version: String,
     #[serde(default)]

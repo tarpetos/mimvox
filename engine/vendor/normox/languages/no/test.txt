@@ -1,0 +1,116 @@
+# count
+Klassen har {28|tjueåtte} elever.
+Det står {1|én|en} sykkel utenfor døra.
+De har {1|ett|et} barn og {1|én|en} katt.
+Hun er {21|tjueett|tjueen} år i dag.
+Vi solgte {21|tjueén|tjueen|tjueett} billetter på en time.
+Boka har {312|tre hundre og tolv} sider.
+Bygda har {1 045|tusen og førtifem|ett tusen og førtifem} innbyggere.
+Arenaen tar {40 000|førti tusen} tilskuere.
+Klippet har {1 000 000|én million|en million} visninger.
+Landet har {5,5 millioner|fem komma fem millioner} innbyggere.
+Hun fikk {1|ett|et} nytt tilbud i går.
+I snitt bor {2,2|to komma to} personer i hvert hus.
+Rom {204|to hundre og fire} ligger innerst i gangen.
+
+# range
+Pakken kommer om {3-5|tre til fem} dager.
+Hver gruppe har {10 - 15|ti til femten} personer.
+Prisene stiger med {5-7 %|fem til sju prosent}.
+Norge vant {2-1|to én|to en} mot Danmark.
+Det sto {0-0|null null} til pause.
+Hun var rektor {2015-2020|to tusen og femten til to tusen og tjue}.
+Passer for barn {3-6 år|tre til seks år}.
+Krigen varte {1939-45|nittenhundre og trettini til førtifem}.
+Kom en gang mellom {10-12|ti og tolv}.
+Leiren er for {10-12-åringer|ti til tolvåringer} i sommer.
+Elever i {5.-7. klasse|femte til sjuende klasse} får gratis frukt.
+
+# year
+Bestemor er født i {1954|nittenhundre og femtifire}.
+Valget holdes i {2025|to tusen og tjuefem}.
+Byen ble grunnlagt i {1299|tolvhundre og nittini}.
+Roma brant i år {64 e.Kr.|sekstifire etter Kristus} ifølge boka.
+Musikken fra {80-tallet|åttitallet} er best.
+Kirken ble bygd på {1700-tallet|syttenhundretallet}.
+Stilen fra {1990-tallet|nittennittitallet} er tilbake.
+Sommeren {2005|to tusen og fem} var våt.
+
+# date
+Vi sees {20/11|tjuende november} hos meg.
+Avtalen ble signert {2024-04-05|femte april to tusen og tjuefire}.
+Skolen begynner {19. aug.|nittende august} i år.
+Leiren er {3.-7. juli|tredje til sjuende juli} ved fjorden.
+Festen er {lør. 14/6|lørdag fjortende juni}.
+Han fyller år {1. mars|første mars}.
+Rapporten kom {31.12.2019|trettiførste desember to tusen og nitten}.
+Husleia betales innen den {20.|tjuende} hver måned.
+Tilbudet gjelder {1/6-31/8|første juni til trettiførste august}.
+Vi feirer {17. mai|syttende mai} hver vår.
+
+# ordinal
+Hun kom på {2. plass|andre plass}.
+De bor i {4. etasje|fjerde etasje}.
+Det er {15. året|femtende året} på rad.
+{Harald V|Harald den femte} er konge i Norge.
+Dronning {Elizabeth II|Elizabeth den andre} var populær.
+Les {kapittel IV|kapittel fire} til fredag.
+Datteren min går i {8. klasse|åttende klasse}.
+Etter {§ 5|paragraf fem} kreves det tillatelse.
+Vi spiser lutefisk {2. juledag|andre juledag}.
+
+# time
+Toget går {kl. 14.20|klokka fjorten tjue|klokken fjorten tjue}.
+Vi spiser {kl 18|klokka atten|klokken atten}.
+Filmen begynner {19:05|nitten null fem}.
+Butikken er åpen {10-18|ti til atten} på hverdager.
+Banken er åpen {man-fre 9.30-15.00|mandag til fredag ni tretti til femten}.
+Hun sovnet {halv 11|halv elleve}.
+Klokka er {kvart på 5|kvart på fem}.
+Møtet varer i {1 t 30 min|én time tretti minutter|en time tretti minutter}.
+
+# unit
+Hytta ligger {1,5 km|én komma fem kilometer|en komma fem kilometer} unna.
+Man kunne kjøre {70 km/t|sytti kilometer i timen}.
+Kjøp {2 kg|to kilo} poteter.
+Det er {-7 °C|minus sju grader celsius} ute.
+Rommet er {12 kvm|tolv kvadratmeter}.
+Telefonen har {256 GB|to hundre og femtiseks gigabyte}.
+Bordet er {60 x 120 cm|seksti ganger hundre og tjue centimeter}.
+Hell i {1/2 dl|en halv desiliter} olje.
+Ha i {1 1/2 ts|én og en halv teskje|en og en halv teskje} salt.
+Vei opp {1/2 kg|et halvt kilo} mel.
+Tilsett {2 ss|to spiseskjeer} sukker.
+Motoren har {150 hk|hundre og femti hestekrefter}.
+Toppen er {1 833 moh.|tusen åtte hundre og trettitre meter over havet} og bratt.
+Blodtrykket var {120/80|hundre og tjue over åtti}.
+
+# money
+Kaffen kostet {85 kr|åttifem kroner}.
+Sykkelen koster {kr 1 500,-|tusen fem hundre kroner|femtenhundre kroner}.
+Melka koster {21,90 kr|tjueén kroner og nitti øre|tjueen kroner og nitti øre}.
+Husleia er {7 200 kr/mnd|sju tusen to hundre kroner per måned}.
+Epler til {25 kr/kg|tjuefem kroner per kilo}.
+Selskapet omsetter for {3,5 mill. kr|tre komma fem millioner kroner}.
+Genseren kostet {$25|tjuefem dollar}.
+Turen koster {400-500 €|fire hundre til fem hundre euro}.
+Kopper til {40 kr/stk|førti kroner per stykk}.
+Jeg har bare {1 kr|én krone|en krone} igjen.
+
+# other
+Ring {22 33 44 55|to to, tre tre, fire fire, fem fem} for å bestille.
+Ved akutt sykdom ringer du {113|én én tre|en en tre}.
+Koden er {4029|fire null to ni}.
+Bare {1/3|en tredjedel} stemte.
+{3 + 4 = 7|Tre pluss fire er lik sju}.
+Oppdater til versjon {17.4.1|sytten punkt fire punkt én|sytten punkt fire punkt en}.
+Vi bor i Storgata {5B|fem B}, {4614|fire seks én fire|fire seks en fire} Kristiansand.
+Ta med {f.eks.|for eksempel} frukt, brød {o.l.|og lignende} Vi griller etterpå.
+En {36-årig|trettiseksårig} mann bor i en {3-roms|treroms} leilighet.
+Kjør {E6|E seks} mot Hamar i {ca.|cirka} {20 min|tjue minutter}.
+Takk {o|og} hei, {d|det} var hyggelig.
+Hun kjøpte en tom flaske på H og M.
+Vi sees {lør|lørdag} {el|eller} {søn|søndag} etter {kl. 18|klokka atten|klokken atten}.
+Han kjøpte ny bil. {3|Tre} sykler står også i garasjen.
+Møte {v/|ved} Kari, ta {m/|med} matpakke.
+Jeg fikk {5|fem}. Det var bra.

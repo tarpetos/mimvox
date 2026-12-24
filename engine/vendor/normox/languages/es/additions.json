@@ -1650,6 +1650,19 @@
     "y unmilésim": "y un milésim"
   },
   "cents": {
+    "no_cents": [
+      "x-decibel",
+      "x-gigabit-per-second",
+      "x-kilo",
+      "x-kilonewton",
+      "x-kilovolt-ampere",
+      "x-megabit-per-second",
+      "x-milliampere-hour",
+      "x-piece",
+      "x-revolution-per-minute",
+      "x-tablet",
+      "x-unit"
+    ],
     "join": " con "
   },
   "big_words": [
@@ -1805,6 +1818,7 @@
   "hms_at": [
     "a"
   ],
+  "month_abbr_alone": ["ene", "feb", "abr", "jun", "jul", "ago", "sep", "sept", "oct", "nov", "dic"],
   "month_abbr": [
     [
       "ene"
@@ -1901,7 +1915,7 @@
       ["(?<=\\d)pm(?!\\w)", " p. m."]
     ],
     "sums": {"x": "por", ":": "entre"},
-    "week": {"short": ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"], "names": ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"], "join": " a ", "to": "a", "in": "el|El|los|del|al", "clear": ["sáb", "mié"], "and": "y|o"},
+    "week": {"short": ["lun", "mar", "mié|mie", "jue", "vie", "sáb|sab", "dom"], "names": ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"], "join": " a ", "in": "el|El|los|del|al", "clear": ["sáb", "sab", "mié", "mie", "jue", "vie"], "and": "y|o"},
     "said": [["(?<!\\d)(\\d{3}/\\d{2}) ?R ?(\\d\\d)(?!\\d)", "{1} R {2:count}"]],
     "ends": {"after": "etc|a\\. ?m|p\\. ?m"}
   }

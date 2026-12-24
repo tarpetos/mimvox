@@ -4254,6 +4254,14 @@
               "description": "Language code"
             }
           },
+          "normox_unsure": {
+            "type": "array",
+            "description": "The normox_languages where Normox can be unsure of a place; book.unsure finds nothing in the others",
+            "items": {
+              "type": "string",
+              "description": "Language code"
+            }
+          },
           "normox_version": {
             "type": "string",
             "description": "Release of Normox; with another one the places of book.unsure may differ"
@@ -4588,6 +4596,7 @@
           "languages",
           "translators",
           "normox_languages",
+          "normox_unsure",
           "normox_version",
           "zero_shot_vc",
           "components",

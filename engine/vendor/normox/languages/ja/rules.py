@@ -55,6 +55,19 @@ class Rules(east_asian.Rules):
     squared, cubed, plus, hash_word = "の二乗", "の三乗", "プラス", "シャープ"
     codes = r"認証(?:コード|番号)|確認(?:コード|番号)|暗証番号|パスワード|パスコード"
     pressure = ("血圧", "の")
+    star_word, keys = "こめじるし", "押|暗証番号|オートロック|ダイヤル|解錠"
+    metre, quarter = "メートル", r"\1年第\2四半期"
+    sides = "[横縦高幅]さ?|奥行き?|背幅"
+    models = "シャオミ|ビーボ|オッポ"
+    day_before = r"(?:締め?切り?|〆切|期限|開催日|日時|日程|日付)[はが:： ]{0,2}"
+    day_after = (
+        r"(?<=\.\d\d)まで(?:に(?!上|下|増|減|低|高|引|な|達|回|縮|落|伸)|(?=[!！。、\s]|$|開催|受付|営業|限定|の(?:予約|申|受付|期間)))"
+        r"|に(?:会[おうえい]|行[くきこっ]|帰|集合|開催|届|来|締|予約|引っ越|入荷|発送)|の?(?:締め?切|〆切|当日|午前|午後|ライブ|公演)"
+    )
+    no_day = "バージョン|震度|マグニチュード|約|平均|倍率|レート"
+    history = "の?(?:事件|テロ|(?:東日本)?大?震災|同時多発|独立運動)"
+    famous: ClassVar[set[str]] = {"3.1", "5.4"}
+    figures = ("図|(?<![一-鿿])表|問|第?[式例]|例題|写真", "[年月日人個枚本点名倍つ歳位]")
     how_many = (
         "何",
         {
@@ -164,6 +177,35 @@ class Rules(east_asian.Rules):
         text = re.sub(r"(?<=Windows )(7|8|10|11)(?![\d.])", lambda m: windows[m[1]], text)
         # "十分" alone reads as "enough".
         text = re.sub(r"(?<![\d時])10分(?=[置待休歩走煮焼茹蒸寝])", "10分間", text)
+        # "R6.4.1", "B1F", "3000r/min", "3M社", "5月3-5日"
+        text = re.sub(
+            r"(?<![A-Za-z\d])([HSR])(\d{1,2})\.(1[0-2]|0?[1-9])\.(3[01]|[12]\d|0?[1-9])(?![\d.])",
+            lambda m: f"{ERAS[m[1]]}{int(m[2])}年{int(m[3])}月{int(m[4])}日",
+            text,
+        )
+        text = re.sub(r"(?<![A-Za-z\d])B([1-9])F(?![A-Za-z\d])", r"地下\1階", text)
+        text = re.sub(r"(?<=\d) ?r/min(?![A-Za-z])", "回転毎分", text)
+        text = re.sub(
+            r"(?<![\w.,])3M(?=社|ジャパン|製|™|の?(?:テープ|ポスト|マスク|付箋|フィルター|スコッチ))",
+            "スリーエム",
+            text,
+            flags=re.ASCII,
+        )
+        text = re.sub(r"(?<=\d月)(\d\d?) ?[-~～〜—–] ?(\d\d?)(?=日)", r"\1日~\2", text)
+        # The number of a room: "6410教室".
+        text = re.sub(
+            r"(?<![\d.,約計全])([1-9]\d{3})(?=教室|号室|講義室|会議室|研究室)",
+            lambda m: m[0] if m[1].endswith("00") else self.digits(m[1]),
+            text,
+        )
+        # Days of history: "2・26事件", "3・11".
+        text = re.sub(
+            rf"(?<![\d・])(?:([1-9]|1[0-2])・([0-3]\d)(?={self.history})|(3)・(11)|(9)・(11))(?![\d・%])",
+            lambda m: self.day_of_history(
+                *next((int(a), b) for a, b in zip(m.groups()[::2], m.groups()[1::2], strict=True) if a)
+            ),
+            text,
+        )
         text = re.sub(r"(?<=\d) ?mg/dL", "ミリグラムパーデシリットル", text)
         text = re.sub(r"(?<![\w&#/])#(?=\d{1,4}(?![\dA-Za-z]))", "ナンバー", text)
         text = re.sub(r"(?<=\d)(L|kg|g|ml|mL)(?=\d+円)", r"\1 ", text)
@@ -194,7 +236,8 @@ class Rules(east_asian.Rules):
         text = re.sub(r"(?<=\d)φ", "ファイ", text)
         text = re.sub(r"(?<=\d)yen(?![A-Za-z])", "円", text)
         text = re.sub(r"(?<=\d)view(?![A-Za-z])", "ビュー", text)
-        text = re.sub(rf"(?<=\d)((?:{MONEY}|{east_asian.longest(self.money)}))/(?=[ぁ-ヿ一-鿿])", r"\1毎", text)
+        text = re.sub(r"(?<=\d)円/(kg|g|km|L|ml|mL)(?![A-Za-z\d/²³])", lambda m: f"円毎{self.how_many[1][m[1]]}", text)
+        text = re.sub(rf"(?<=\d)((?:万|{MONEY}|{east_asian.longest(self.money)}))/(?=[ぁ-ヿ一-鿿])", r"\1毎", text)
         text = re.sub(r"(?<=L/)([2-6])L(?![A-Za-z])", lambda m: ENGLISH[int(m[1])] + "エル", text)
         text = re.sub(r"(?<![\dA-Za-z])(20\d)X(?![A-Za-z])", lambda m: self._year_digits(m[1]) + "エックス", text)
         text = re.sub(r"(?<![\d.])(\d{1,3})\.(\d{3})(?=円)", r"\1\2", text)
@@ -202,7 +245,7 @@ class Rules(east_asian.Rules):
         text = re.sub(r"(?<!\d)36(?=協定)", "三六", text)
         text = re.sub(r"(?<=第)0(?=[1-9](?!\d))", "", text)
         # "1F" is the first floor, "2014.9月" and "2013_02_18" are dates.
-        text = re.sub(r"(?<![\w.,/-])([1-9]\d?)F(?![\w%])", r"\1階", text, flags=re.ASCII)
+        text = re.sub(r"(?<![\w.,/-])([1-9]\d?)F(?![\w%]|/W)", r"\1階", text, flags=re.ASCII)
         text = re.sub(r"(?<!\d)([12]\d{3})\.(1[0-2]|0?[1-9])(?=月)", r"\1年\2", text)
         text = re.sub(r"(?<!\w)([12]\d{3})(?:_| / )(\d\d)(?:_| / )(\d\d)(?!\w)", r"\1-\2-\3", text, flags=re.ASCII)
         text = re.sub(r"(?<![A-Za-z])[Vv](?:ol|OL)\.? ?(?=\d)", "ボリューム", text)
@@ -218,6 +261,7 @@ class Rules(east_asian.Rules):
             text,
             flags=re.ASCII,
         )
+        text = re.sub(r"(?<![\d.,])((?:36|48|72|108|144|216)0)[Pp](?!\w)", r"\1ピー", text, flags=re.ASCII)
         text = re.sub(r"(?<=\d)[Pp](?![\w])", "ポイント", text, flags=re.ASCII)
         text = re.sub(r"(?<=\d)\+(?=\d)", "プラス", text)
         # "20+" and the grade of a climb "7b+"; "090+" is no number.
@@ -263,6 +307,10 @@ class Rules(east_asian.Rules):
         ):
             return found[0]
         return ORDINALS[int(found[1]) - 1]
+
+    def day_of_history(self, month: int, day: str) -> str:
+        """As in "2.26事件", which is "二・二六事件"."""
+        return f"{self.count(month, '', '', '')}・{self.digits(day)}"
 
     @staticmethod
     def _year_digits(digits: str) -> str:

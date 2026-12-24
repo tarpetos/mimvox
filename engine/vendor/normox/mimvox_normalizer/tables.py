@@ -2,6 +2,7 @@
 
 import json
 import re
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from typing import TYPE_CHECKING
@@ -21,14 +22,23 @@ def clean(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+# Unicode keeps Tagalog under the name of its standard form, Filipino.
+FILES = {"tl": "fil"}
+
+
 def fetch(code: str, folder: Path) -> None:
-    """Download the three CLDR files of a language."""
+    """Download the CLDR files of a language. Some languages, such as Assamese, have no rules for number words."""
+    code = FILES.get(code, code)
     for part, name in (("rbnf", code), ("main", code), ("main", "root"), ("supplemental", "plurals")):
         target = folder / part / f"{name}.xml"
         if not target.exists():
             target.parent.mkdir(parents=True, exist_ok=True)
-            with urllib.request.urlopen(f"{SOURCE}/{part}/{name}.xml", timeout=60) as reply:
-                target.write_bytes(reply.read())
+            try:
+                with urllib.request.urlopen(f"{SOURCE}/{part}/{name}.xml", timeout=60) as reply:
+                    target.write_bytes(reply.read())
+            except urllib.error.HTTPError as error:
+                if part != "rbnf" or error.code != 404:
+                    raise
 
 
 def number_rules(path: Path) -> dict[str, dict]:
@@ -146,20 +156,25 @@ def calendar(root: ET.Element) -> dict:
         if length.get("type") == "long"
         for pattern in length.iter("pattern")
     )
-    return {"months": [months[m] for m in range(1, 13)], "date": clean(date.replace("'", ""))}
+    date = "y MMMM d" if date == INHERITED else clean(date.replace("'", ""))
+    return {"months": [months[m] for m in range(1, 13)], "date": date}
 
 
 def read(code: str, folder: Path) -> dict:
+    code = FILES.get(code, code)
     root = ET.parse(folder / "main" / f"{code}.xml").getroot()  # noqa: S314
     plurals = folder / "supplemental" / "plurals.xml"
+    spelled = folder / "rbnf" / f"{code}.xml"
     comma = next(
         mark.text
         for symbols in root.iter("symbols")
         if symbols.get("numberSystem") == "latn"
         for mark in symbols.iter("decimal")
     )
+    # The root file, which the others inherit from, has a point.
+    comma = "." if comma == INHERITED else comma
     return {
-        "numbers": number_rules(folder / "rbnf" / f"{code}.xml"),
+        "numbers": number_rules(spelled) if spelled.exists() else {},
         "plurals": plural_rules(plurals, code) if plurals.exists() else {},
         "units": units(root, ET.parse(base).getroot() if (base := folder / "main" / "root.xml").exists() else None),  # noqa: S314
         "scales": scales(root),

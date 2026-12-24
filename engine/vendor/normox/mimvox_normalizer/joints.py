@@ -225,5 +225,8 @@ class Joints:
         }
         if opened[sign] or (sign == '"' and opened["”"]):
             return found[0]
+        if re.search(r"[^\W\d_]-$", found.string[: found.start()][-2:]):
+            # 'COVID-19"' ends a quotation.
+            return found[0]
         inch = self.language.inch
         return f"{found['part']} {inch['of']}" if found["part"] else f"{found['size']} {inch['word']}"

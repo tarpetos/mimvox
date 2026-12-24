@@ -1,0 +1,1539 @@
+{
+ "numbers": {
+  "%spellout-numbering-year": {
+   "int": [
+    [0, 1, "=%spellout-numbering="]
+   ],
+   "dec": "=0.0="
+  },
+  "%spellout-numbering": {
+   "int": [
+    [0, 1, "=%spellout-cardinal="]
+   ]
+  },
+  "%spellout-cardinal": {
+   "int": [
+    [0, 1, "ศูนย์"],
+    [1, 1, "ໜຶ່ງ"],
+    [2, 1, "ສອງ"],
+    [3, 1, "ສາມ"],
+    [4, 1, "ສີ່"],
+    [5, 1, "ຫ້າ"],
+    [6, 1, "ຫົກ"],
+    [7, 1, "ເຈັດ"],
+    [8, 1, "ແປດ"],
+    [9, 1, "ເກົ້າ"],
+    [10, 10, "ສິບ[​>%%alt-ones>]"],
+    [20, 10, "ຊາວ[​>%%alt-ones>]"],
+    [30, 10, "<<​ສິບ[​>%%alt-ones>]"],
+    [100, 100, "<<​ร้อย[​>>]"],
+    [1000, 1000, "<<​พัน[​>>]"],
+    [10000, 10000, "<<​หมื่น[​>>]"],
+    [100000, 100000, "<<​แสน[​>>]"],
+    [1000000, 1000000, "<<​ล้าน[​>>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##0="]
+   ],
+   "dec": "<<​จุด​>>>"
+  },
+  "%%alt-ones": {
+   "int": [
+    [1, 1, "ເອັດ"],
+    [2, 1, "=%spellout-cardinal="]
+   ]
+  },
+  "%spellout-ordinal": {
+   "int": [
+    [0, 1, "ที่​=%spellout-cardinal="]
+   ],
+   "dec": "=#,##0.#="
+  },
+  "%digits-ordinal": {
+   "int": [
+    [0, 1, "ที่​=#,##0="]
+   ]
+  }
+ },
+ "plurals": {},
+ "units": {
+  "acceleration-g-force": {
+   "gender": "",
+   "short": [
+    "G"
+   ],
+   "forms": {
+    "other|": "ແຮງຕົກຕາມລຳພັງ"
+   }
+  },
+  "acceleration-meter-per-square-second": {
+   "gender": "",
+   "short": [
+    "ມ/ວນທ²"
+   ],
+   "forms": {
+    "other|": "ແມັດຕໍ່ວິນາທີກໍາລັງສອງ"
+   }
+  },
+  "angle-arc-minute": {
+   "gender": "",
+   "short": [
+    "arcmins"
+   ],
+   "forms": {
+    "other|": "arcmins"
+   }
+  },
+  "angle-arc-second": {
+   "gender": "",
+   "short": [
+    "arcsecs"
+   ],
+   "forms": {
+    "other|": "arcsecs"
+   }
+  },
+  "angle-degree": {
+   "gender": "",
+   "short": [
+    "ອົງສາ"
+   ],
+   "forms": {
+    "other|": "ອົງສາ"
+   }
+  },
+  "angle-radian": {
+   "gender": "",
+   "short": [
+    "rad"
+   ],
+   "forms": {
+    "other|": "radians"
+   }
+  },
+  "area-acre": {
+   "gender": "",
+   "short": [
+    "ເອເຄີ"
+   ],
+   "forms": {
+    "other|": "ເອເຄີ"
+   }
+  },
+  "area-dunam": {
+   "gender": "",
+   "short": [
+    "ດູ​ນຳ"
+   ],
+   "forms": {
+    "other|": "ດູ​ນຳ"
+   }
+  },
+  "area-hectare": {
+   "gender": "",
+   "short": [
+    "ຮຕ."
+   ],
+   "forms": {
+    "other|": "ເຮັກຕາ"
+   }
+  },
+  "area-square-centimeter": {
+   "gender": "",
+   "short": [
+    "ຊມ²"
+   ],
+   "forms": {
+    "other|": "ຊັງຕີຕາແມັດ"
+   }
+  },
+  "area-square-foot": {
+   "gender": "",
+   "short": [
+    "ຟຸດ²"
+   ],
+   "forms": {
+    "other|": "ຕາ​ຟຸດ"
+   }
+  },
+  "area-square-inch": {
+   "gender": "",
+   "short": [
+    "in²"
+   ],
+   "forms": {
+    "other|": "ຕາລາງນິ້ວ"
+   }
+  },
+  "area-square-kilometer": {
+   "gender": "",
+   "short": [
+    "ກມ²"
+   ],
+   "forms": {
+    "other|": "ກິໂລຕາແມັດ"
+   }
+  },
+  "area-square-meter": {
+   "gender": "",
+   "short": [
+    "ມ²"
+   ],
+   "forms": {
+    "other|": "ຕາແມັດ"
+   }
+  },
+  "area-square-mile": {
+   "gender": "",
+   "short": [
+    "mi²"
+   ],
+   "forms": {
+    "other|": "ຕາ​ລາງໄມລ໌"
+   }
+  },
+  "area-square-yard": {
+   "gender": "",
+   "short": [
+    "yd²"
+   ],
+   "forms": {
+    "other|": "ຕາລາງຢາດ"
+   }
+  },
+  "concentr-item": {
+   "gender": "",
+   "short": [
+    "ອັນ"
+   ],
+   "forms": {
+    "other|": "ອັນ"
+   }
+  },
+  "concentr-karat": {
+   "gender": "",
+   "short": [
+    "kt"
+   ],
+   "forms": {
+    "other|": "ກະຣັດ"
+   }
+  },
+  "concentr-millimole-per-liter": {
+   "gender": "",
+   "short": [
+    "mmol/L"
+   ],
+   "forms": {
+    "other|": "ມິລິໂມລຕໍ່ລິດ"
+   }
+  },
+  "concentr-mole": {
+   "gender": "",
+   "short": [
+    "mol"
+   ],
+   "forms": {
+    "other|": "ໂມ​ລ"
+   }
+  },
+  "concentr-part-per-1e6": {
+   "gender": "",
+   "short": [
+    "ppm"
+   ],
+   "forms": {
+    "other|": "ພາດຕໍ່ລ້ານ"
+   }
+  },
+  "concentr-part-per-1e9": {
+   "gender": "",
+   "short": [
+    "ppb"
+   ],
+   "forms": {
+    "other|": "ສ່ວນໃນພັນລ້ານສ່ວນ"
+   }
+  },
+  "concentr-percent": {
+   "gender": "",
+   "short": [
+    "%"
+   ],
+   "forms": {
+    "other|": "ເປີເຊັນ"
+   }
+  },
+  "concentr-permille": {
+   "gender": "",
+   "short": [
+    "‰"
+   ],
+   "forms": {
+    "other|": "ຕໍ່ພັນ"
+   }
+  },
+  "concentr-permyriad": {
+   "gender": "",
+   "short": [
+    "‱"
+   ],
+   "forms": {
+    "other|": "ເປີ​ມີ​ຣຽດ"
+   }
+  },
+  "consumption-liter-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "L/100km"
+   ],
+   "forms": {
+    "other|": "ລິດຕໍ່ 100 ກີໂລແມັດ"
+   }
+  },
+  "consumption-liter-per-kilometer": {
+   "gender": "",
+   "short": [
+    "ລ/ກມ"
+   ],
+   "forms": {
+    "other|": "ລິດຕໍ່ກິໂລແມັດ"
+   }
+  },
+  "consumption-mile-per-gallon": {
+   "gender": "",
+   "short": [
+    "mpg"
+   ],
+   "forms": {
+    "other|": "ໄມລ໌ຕໍ່ແກລອນ"
+   }
+  },
+  "consumption-mile-per-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "mpg Imp."
+   ],
+   "forms": {
+    "other|": "ໄມລ໌ຕໍ່ແກລລອນອັງກິດ"
+   }
+  },
+  "digital-gigabit": {
+   "gender": "",
+   "short": [
+    "Gb"
+   ],
+   "forms": {
+    "other|": "gigabit"
+   }
+  },
+  "digital-gigabyte": {
+   "gender": "",
+   "short": [
+    "GB"
+   ],
+   "forms": {
+    "other|": "gigabyte"
+   }
+  },
+  "digital-kilobit": {
+   "gender": "",
+   "short": [
+    "kb"
+   ],
+   "forms": {
+    "other|": "kilobit"
+   }
+  },
+  "digital-kilobyte": {
+   "gender": "",
+   "short": [
+    "kB"
+   ],
+   "forms": {
+    "other|": "kilobyte"
+   }
+  },
+  "digital-megabit": {
+   "gender": "",
+   "short": [
+    "Mb"
+   ],
+   "forms": {
+    "other|": "megabit"
+   }
+  },
+  "digital-megabyte": {
+   "gender": "",
+   "short": [
+    "MB"
+   ],
+   "forms": {
+    "other|": "megabyte"
+   }
+  },
+  "digital-petabyte": {
+   "gender": "",
+   "short": [
+    "PB"
+   ],
+   "forms": {
+    "other|": "ເພຕາໄບຕ໌"
+   }
+  },
+  "digital-terabit": {
+   "gender": "",
+   "short": [
+    "Tb"
+   ],
+   "forms": {
+    "other|": "terabit"
+   }
+  },
+  "duration-century": {
+   "gender": "",
+   "short": [
+    "ສຕວ"
+   ],
+   "forms": {
+    "other|": "ສັດຕະວັດ"
+   }
+  },
+  "duration-day": {
+   "gender": "",
+   "short": [
+    "ມື້"
+   ],
+   "forms": {
+    "other|": "ມື້"
+   }
+  },
+  "duration-decade": {
+   "gender": "",
+   "short": [
+    "ທົດສະວັດ"
+   ],
+   "forms": {
+    "other|": "ທົດສະວັດ"
+   }
+  },
+  "duration-hour": {
+   "gender": "",
+   "short": [
+    "ຊມ"
+   ],
+   "forms": {
+    "other|": "ຊົ່ວໂມງ"
+   }
+  },
+  "duration-microsecond": {
+   "gender": "",
+   "short": [
+    "μວິ"
+   ],
+   "forms": {
+    "other|": "ໄມ​ໂຄຣ​ວິ​ນາ​ທີ"
+   }
+  },
+  "duration-millisecond": {
+   "gender": "",
+   "short": [
+    "ມລວ"
+   ],
+   "forms": {
+    "other|": "ມິນລີວິນາທີ"
+   }
+  },
+  "duration-minute": {
+   "gender": "",
+   "short": [
+    "ນທ"
+   ],
+   "forms": {
+    "other|": "ນາທີ"
+   }
+  },
+  "duration-month": {
+   "gender": "",
+   "short": [
+    "ດ."
+   ],
+   "forms": {
+    "other|": "ເດືອນ"
+   }
+  },
+  "duration-nanosecond": {
+   "gender": "",
+   "short": [
+    "ນນ​ວິ"
+   ],
+   "forms": {
+    "other|": "ນາ​ໂນ​ວິ​ນາ​ທີ"
+   }
+  },
+  "duration-night": {
+   "gender": "",
+   "short": [
+    "ຄືນ"
+   ],
+   "forms": {
+    "other|": "ຄືນ"
+   }
+  },
+  "duration-quarter": {
+   "gender": "",
+   "short": [
+    "ໄຕມາດ"
+   ],
+   "forms": {
+    "other|": "ໄຕມາດ"
+   }
+  },
+  "duration-second": {
+   "gender": "",
+   "short": [
+    "ວິ"
+   ],
+   "forms": {
+    "other|": "ວິນາທີ"
+   }
+  },
+  "duration-week": {
+   "gender": "",
+   "short": [
+    "ອທ."
+   ],
+   "forms": {
+    "other|": "ອາທິດ"
+   }
+  },
+  "duration-year": {
+   "gender": "",
+   "short": [
+    "ປີ"
+   ],
+   "forms": {
+    "other|": "ປີ"
+   }
+  },
+  "electric-ampere": {
+   "gender": "",
+   "short": [
+    "A"
+   ],
+   "forms": {
+    "other|": "ແອັມແປ"
+   }
+  },
+  "electric-coulomb": {
+   "gender": "",
+   "short": [
+    "C"
+   ],
+   "forms": {
+    "other|": "coulombs"
+   }
+  },
+  "electric-milliampere": {
+   "gender": "",
+   "short": [
+    "mA"
+   ],
+   "forms": {
+    "other|": "ມິນລິແອັມແປ"
+   }
+  },
+  "electric-volt": {
+   "gender": "",
+   "short": [
+    "ໂວລ"
+   ],
+   "forms": {
+    "other|": "ໂວລ"
+   }
+  },
+  "energy-british-thermal-unit": {
+   "gender": "",
+   "short": [
+    "Btu"
+   ],
+   "forms": {
+    "other|": "ຫົວ​ໜ່ວຍ​ວັດ​ແທກ​ປະ​ລິ​ມານ​ຄວາມ​ຮ້ອນ​ຂ​ອງ​ອັງ​ກິດ"
+   }
+  },
+  "energy-calorie": {
+   "gender": "",
+   "short": [
+    "ຄລ"
+   ],
+   "forms": {
+    "other|": "ແຄລໍລີ່"
+   }
+  },
+  "energy-electronvolt": {
+   "gender": "",
+   "short": [
+    "eV"
+   ],
+   "forms": {
+    "other|": "ເອ​ເລັກ​ຕ​ຣົງ​ໂວນ"
+   }
+  },
+  "energy-foodcalorie": {
+   "gender": "",
+   "short": [
+    "ຄລ"
+   ],
+   "forms": {
+    "other|": "ແຄລໍລີ່"
+   }
+  },
+  "energy-joule": {
+   "gender": "",
+   "short": [
+    "J"
+   ],
+   "forms": {
+    "other|": "ຈູນ"
+   }
+  },
+  "energy-kilocalorie": {
+   "gender": "",
+   "short": [
+    "ກິໂລແຄລໍລີ່"
+   ],
+   "forms": {
+    "other|": "ກິໂລແຄລໍລີ່"
+   }
+  },
+  "energy-kilojoule": {
+   "gender": "",
+   "short": [
+    "kJ"
+   ],
+   "forms": {
+    "other|": "ກິໂລຈູນ"
+   }
+  },
+  "energy-kilowatt-hour": {
+   "gender": "",
+   "short": [
+    "kWh"
+   ],
+   "forms": {
+    "other|": "ກິໂລວັດໂມງ"
+   }
+  },
+  "force-kilowatt-hour-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "kWh/100km"
+   ],
+   "forms": {
+    "other|": "ກິໂລວັດໂມງຕໍ່ 100 ກິໂລແມັດ"
+   }
+  },
+  "force-newton": {
+   "gender": "",
+   "short": [
+    "N"
+   ],
+   "forms": {
+    "other|": "ນິວ​ເຕິນ"
+   }
+  },
+  "force-pound-force": {
+   "gender": "",
+   "short": [
+    "lbf"
+   ],
+   "forms": {
+    "other|": "ແຮງປ​ອນ"
+   }
+  },
+  "frequency-gigahertz": {
+   "gender": "",
+   "short": [
+    "GHz"
+   ],
+   "forms": {
+    "other|": "gigahertz"
+   }
+  },
+  "frequency-hertz": {
+   "gender": "",
+   "short": [
+    "Hz"
+   ],
+   "forms": {
+    "other|": "hertz"
+   }
+  },
+  "frequency-kilohertz": {
+   "gender": "",
+   "short": [
+    "kHz"
+   ],
+   "forms": {
+    "other|": "kilohertz"
+   }
+  },
+  "frequency-megahertz": {
+   "gender": "",
+   "short": [
+    "MHz"
+   ],
+   "forms": {
+    "other|": "megahertz"
+   }
+  },
+  "graphics-dot": {
+   "gender": "",
+   "short": [
+    "ດັອດ"
+   ],
+   "forms": {
+    "other|": "ດັອດ"
+   }
+  },
+  "graphics-dot-per-centimeter": {
+   "gender": "",
+   "short": [
+    "dpcm"
+   ],
+   "forms": {
+    "other|": "dpcm"
+   }
+  },
+  "graphics-dot-per-inch": {
+   "gender": "",
+   "short": [
+    "dpi"
+   ],
+   "forms": {
+    "other|": "dpi"
+   }
+  },
+  "length-astronomical-unit": {
+   "gender": "",
+   "short": [
+    "au"
+   ],
+   "forms": {
+    "other|": "astronomical units"
+   }
+  },
+  "length-centimeter": {
+   "gender": "",
+   "short": [
+    "ຊມ"
+   ],
+   "forms": {
+    "other|": "ຊັງຕີແມັດ"
+   }
+  },
+  "length-decimeter": {
+   "gender": "",
+   "short": [
+    "ດມ"
+   ],
+   "forms": {
+    "other|": "ເດຊີແມັດ"
+   }
+  },
+  "length-fathom": {
+   "gender": "",
+   "short": [
+    "ftm"
+   ],
+   "forms": {
+    "other|": "ftm"
+   }
+  },
+  "length-foot": {
+   "gender": "",
+   "short": [
+    "ຟ"
+   ],
+   "forms": {
+    "other|": "ຟຸດ"
+   }
+  },
+  "length-inch": {
+   "gender": "",
+   "short": [
+    "ນິ"
+   ],
+   "forms": {
+    "other|": "ນິ້ວ"
+   }
+  },
+  "length-kilometer": {
+   "gender": "",
+   "short": [
+    "ກມ"
+   ],
+   "forms": {
+    "other|": "ກິໂລແມັດ"
+   }
+  },
+  "length-light-year": {
+   "gender": "",
+   "short": [
+    "ປສ"
+   ],
+   "forms": {
+    "other|": "ປີແສງ"
+   }
+  },
+  "length-meter": {
+   "gender": "",
+   "short": [
+    "ມ"
+   ],
+   "forms": {
+    "other|": "ແມັດ"
+   }
+  },
+  "length-micrometer": {
+   "gender": "",
+   "short": [
+    "μm"
+   ],
+   "forms": {
+    "other|": "micrometers"
+   }
+  },
+  "length-mile": {
+   "gender": "",
+   "short": [
+    "ໄມ"
+   ],
+   "forms": {
+    "other|": "ໄມລ໌"
+   }
+  },
+  "length-mile-scandinavian": {
+   "gender": "",
+   "short": [
+    "smi"
+   ],
+   "forms": {
+    "other|": "ໄມລ໌ສະກັງດີນາວຽນ"
+   }
+  },
+  "length-millimeter": {
+   "gender": "",
+   "short": [
+    "ມມ"
+   ],
+   "forms": {
+    "other|": "ມິນລິແມັດ"
+   }
+  },
+  "length-nanometer": {
+   "gender": "",
+   "short": [
+    "ນມ"
+   ],
+   "forms": {
+    "other|": "ນາໂນແມັດ"
+   }
+  },
+  "length-nautical-mile": {
+   "gender": "",
+   "short": [
+    "nmi"
+   ],
+   "forms": {
+    "other|": "ໄມລ໌ທະເລ"
+   }
+  },
+  "length-parsec": {
+   "gender": "",
+   "short": [
+    "pc"
+   ],
+   "forms": {
+    "other|": "parsecs"
+   }
+  },
+  "length-picometer": {
+   "gender": "",
+   "short": [
+    "ປມ"
+   ],
+   "forms": {
+    "other|": "ປິໂກແມັດ"
+   }
+  },
+  "length-point": {
+   "gender": "",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "other|": "ຈຸດ"
+   }
+  },
+  "length-solar-radius": {
+   "gender": "",
+   "short": [
+    "R☉"
+   ],
+   "forms": {
+    "other|": "ລັດ​ສະ​ໝີ​ດວງ​ຕາ​ເວັນ"
+   }
+  },
+  "length-yard": {
+   "gender": "",
+   "short": [
+    "ຫລາ"
+   ],
+   "forms": {
+    "other|": "ຫລາ"
+   }
+  },
+  "light-candela": {
+   "gender": "",
+   "short": [
+    "cd"
+   ],
+   "forms": {
+    "other|": "ແຄນເດລາ"
+   }
+  },
+  "light-lumen": {
+   "gender": "",
+   "short": [
+    "lm"
+   ],
+   "forms": {
+    "other|": "ລູເມນ"
+   }
+  },
+  "light-lux": {
+   "gender": "",
+   "short": [
+    "lx"
+   ],
+   "forms": {
+    "other|": "lux"
+   }
+  },
+  "light-solar-luminosity": {
+   "gender": "",
+   "short": [
+    "L☉"
+   ],
+   "forms": {
+    "other|": "ຄວາມ​ແຈ້ງດວງ​ຕາ​ເວັນ"
+   }
+  },
+  "mass-dalton": {
+   "gender": "",
+   "short": [
+    "Da"
+   ],
+   "forms": {
+    "other|": "ດໍ​ຕັນ"
+   }
+  },
+  "mass-earth-mass": {
+   "gender": "",
+   "short": [
+    "M⊕"
+   ],
+   "forms": {
+    "other|": "ມວນ​ສານ​ໜ່ວຍ​ໂລກ"
+   }
+  },
+  "mass-grain": {
+   "gender": "",
+   "short": [
+    "gr"
+   ],
+   "forms": {
+    "other|": "ເກຣນ"
+   }
+  },
+  "mass-gram": {
+   "gender": "",
+   "short": [
+    "ກຼ"
+   ],
+   "forms": {
+    "other|": "ກຣາມ"
+   }
+  },
+  "mass-kilogram": {
+   "gender": "",
+   "short": [
+    "ກິໂລ"
+   ],
+   "forms": {
+    "other|": "ກິໂລກຣາມ"
+   }
+  },
+  "mass-milligram": {
+   "gender": "",
+   "short": [
+    "ມກ"
+   ],
+   "forms": {
+    "other|": "ມິນລີກຣາມ"
+   }
+  },
+  "mass-ounce": {
+   "gender": "",
+   "short": [
+    "ອ"
+   ],
+   "forms": {
+    "other|": "ອອນສ"
+   }
+  },
+  "mass-pound": {
+   "gender": "",
+   "short": [
+    "ປ"
+   ],
+   "forms": {
+    "other|": "ປອນ"
+   }
+  },
+  "mass-solar-mass": {
+   "gender": "",
+   "short": [
+    "M☉"
+   ],
+   "forms": {
+    "other|": "ມວນ​ສານດວງ​ຕາ​ເວັນ"
+   }
+  },
+  "mass-stone": {
+   "gender": "",
+   "short": [
+    "st"
+   ],
+   "forms": {
+    "other|": "stones"
+   }
+  },
+  "mass-ton": {
+   "gender": "",
+   "short": [
+    "ຕ"
+   ],
+   "forms": {
+    "other|": "ໂຕນ"
+   }
+  },
+  "mass-tonne": {
+   "gender": "",
+   "short": [
+    "t"
+   ],
+   "forms": {
+    "other|": "ເມທຣິກໂຕນ"
+   }
+  },
+  "power-horsepower": {
+   "gender": "",
+   "short": [
+    "hp"
+   ],
+   "forms": {
+    "other|": "ແຮງມ້າ"
+   }
+  },
+  "power-kilowatt": {
+   "gender": "",
+   "short": [
+    "ກລ. ວັດ"
+   ],
+   "forms": {
+    "other|": "ກິໂລວັດ"
+   }
+  },
+  "power-megawatt": {
+   "gender": "",
+   "short": [
+    "MW"
+   ],
+   "forms": {
+    "other|": "ເມກາວັດ"
+   }
+  },
+  "power-milliwatt": {
+   "gender": "",
+   "short": [
+    "mW"
+   ],
+   "forms": {
+    "other|": "ມິນລິວັດ"
+   }
+  },
+  "power-watt": {
+   "gender": "",
+   "short": [
+    "ວັດ"
+   ],
+   "forms": {
+    "other|": "ວັດ"
+   }
+  },
+  "pressure-atmosphere": {
+   "gender": "",
+   "short": [
+    "atm"
+   ],
+   "forms": {
+    "other|": "atmospheres"
+   }
+  },
+  "pressure-hectopascal": {
+   "gender": "",
+   "short": [
+    "hPA"
+   ],
+   "forms": {
+    "other|": "hectopascals"
+   }
+  },
+  "pressure-inch-ofhg": {
+   "gender": "",
+   "short": [
+    "in Hg"
+   ],
+   "forms": {
+    "other|": "ນິ້ວໃນບາຫຼອດ"
+   }
+  },
+  "pressure-kilopascal": {
+   "gender": "",
+   "short": [
+    "kPa"
+   ],
+   "forms": {
+    "other|": "ກິ​ໂລ​ປາ​ສ​ການ"
+   }
+  },
+  "pressure-megapascal": {
+   "gender": "",
+   "short": [
+    "MPa"
+   ],
+   "forms": {
+    "other|": "ເມ​ກາ​ປາ​ສ​ການ"
+   }
+  },
+  "pressure-millibar": {
+   "gender": "",
+   "short": [
+    "mbar"
+   ],
+   "forms": {
+    "other|": "ມິນລິບາ"
+   }
+  },
+  "pressure-millimeter-ofhg": {
+   "gender": "",
+   "short": [
+    "mm Hg"
+   ],
+   "forms": {
+    "other|": "ມິນລີແມັດໃນບາຫຼອດ"
+   }
+  },
+  "pressure-pound-force-per-square-inch": {
+   "gender": "",
+   "short": [
+    "psi"
+   ],
+   "forms": {
+    "other|": "ປອນຕໍ່ຕະລາງນິ້້ວ"
+   }
+  },
+  "speed-beaufort": {
+   "gender": "",
+   "short": [
+    "B"
+   ],
+   "forms": {
+    "other|": "ໂບຝອດ"
+   }
+  },
+  "speed-kilometer-per-hour": {
+   "gender": "",
+   "short": [
+    "ກມ/ຊມ"
+   ],
+   "forms": {
+    "other|": "ກິໂລແມັດຕໍ່ຊົ່ວໂມງ"
+   }
+  },
+  "speed-knot": {
+   "gender": "",
+   "short": [
+    "kn"
+   ],
+   "forms": {
+    "other|": "ນ໋ອດ"
+   }
+  },
+  "speed-light-speed": {
+   "gender": "",
+   "short": [
+    "ແສງ"
+   ],
+   "forms": {
+    "other|": "ແສງ"
+   }
+  },
+  "speed-meter-per-second": {
+   "gender": "",
+   "short": [
+    "ມ/ວ"
+   ],
+   "forms": {
+    "other|": "ແມັດຕໍ່ວິນາທີ"
+   }
+  },
+  "speed-mile-per-hour": {
+   "gender": "",
+   "short": [
+    "ມ/ຊມ"
+   ],
+   "forms": {
+    "other|": "ໄມລ໌ຕໍ່ຊົ່ວໂມງ"
+   }
+  },
+  "temperature-celsius": {
+   "gender": "",
+   "short": [
+    "ອົງສາ ຊີ."
+   ],
+   "forms": {
+    "other|": "ອົງສາ ຊີ."
+   }
+  },
+  "temperature-fahrenheit": {
+   "gender": "",
+   "short": [
+    "ອົງສາ ຟ."
+   ],
+   "forms": {
+    "other|": "ອົງສາຟາເຣນຮາຍ"
+   }
+  },
+  "temperature-kelvin": {
+   "gender": "",
+   "short": [
+    "°K"
+   ],
+   "forms": {
+    "other|": "ອົງສາເຄວິນ"
+   }
+  },
+  "torque-newton-meter": {
+   "gender": "",
+   "short": [
+    "N⋅m"
+   ],
+   "forms": {
+    "other|": "ນິວ​ເຕິນ​ແມັດ"
+   }
+  },
+  "torque-pound-force-foot": {
+   "gender": "",
+   "short": [
+    "lbf⋅ft"
+   ],
+   "forms": {
+    "other|": "ປອນ​-ຟຸດ"
+   }
+  },
+  "volume-acre-foot": {
+   "gender": "",
+   "short": [
+    "ac ft"
+   ],
+   "forms": {
+    "other|": "ເອເຄີຟຸດ"
+   }
+  },
+  "volume-barrel": {
+   "gender": "",
+   "short": [
+    "bbl"
+   ],
+   "forms": {
+    "other|": "ບາ​ເຣວ"
+   }
+  },
+  "volume-centiliter": {
+   "gender": "",
+   "short": [
+    "cL"
+   ],
+   "forms": {
+    "other|": "ຊັງຕີລິດ"
+   }
+  },
+  "volume-cubic-centimeter": {
+   "gender": "",
+   "short": [
+    "cm³"
+   ],
+   "forms": {
+    "other|": "ຊັງຕີແມັດກ້ອນ"
+   }
+  },
+  "volume-cubic-foot": {
+   "gender": "",
+   "short": [
+    "ft³"
+   ],
+   "forms": {
+    "other|": "ຟຸດ³"
+   }
+  },
+  "volume-cubic-inch": {
+   "gender": "",
+   "short": [
+    "in³"
+   ],
+   "forms": {
+    "other|": "ນິ້ວ³"
+   }
+  },
+  "volume-cubic-kilometer": {
+   "gender": "",
+   "short": [
+    "ກມ³"
+   ],
+   "forms": {
+    "other|": "ກິໂລແມັດກ້ອນ"
+   }
+  },
+  "volume-cubic-meter": {
+   "gender": "",
+   "short": [
+    "ມ³"
+   ],
+   "forms": {
+    "other|": "ແມັດກ້ອນ"
+   }
+  },
+  "volume-cubic-mile": {
+   "gender": "",
+   "short": [
+    "mi³"
+   ],
+   "forms": {
+    "other|": "ໄມລ໌ກ້ອນ"
+   }
+  },
+  "volume-cubic-yard": {
+   "gender": "",
+   "short": [
+    "yd³"
+   ],
+   "forms": {
+    "other|": "yard³"
+   }
+  },
+  "volume-cup": {
+   "gender": "",
+   "short": [
+    "c"
+   ],
+   "forms": {
+    "other|": "cup"
+   }
+  },
+  "volume-cup-metric": {
+   "gender": "",
+   "short": [
+    "mc"
+   ],
+   "forms": {
+    "other|": "metric cups"
+   }
+  },
+  "volume-deciliter": {
+   "gender": "",
+   "short": [
+    "dL"
+   ],
+   "forms": {
+    "other|": "ເດຊີລິດ"
+   }
+  },
+  "volume-dessert-spoon": {
+   "gender": "",
+   "short": [
+    "dstspn"
+   ],
+   "forms": {
+    "other|": "ບ່ວງຂອງຫວານ"
+   }
+  },
+  "volume-dram": {
+   "gender": "",
+   "short": [
+    "dr fl"
+   ],
+   "forms": {
+    "other|": "ແດຣມ"
+   }
+  },
+  "volume-drop": {
+   "gender": "",
+   "short": [
+    "ຢອດ"
+   ],
+   "forms": {
+    "other|": "ຢອດ"
+   }
+  },
+  "volume-fluid-ounce": {
+   "gender": "",
+   "short": [
+    "fl oz"
+   ],
+   "forms": {
+    "other|": "ອອນສຂອງແຫຼວ"
+   }
+  },
+  "volume-gallon": {
+   "gender": "",
+   "short": [
+    "ແກລລອນ"
+   ],
+   "forms": {
+    "other|": "ແກລລອນ"
+   }
+  },
+  "volume-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "gal Imp."
+   ],
+   "forms": {
+    "other|": "ແກລລອນອັງກິດ"
+   }
+  },
+  "volume-hectoliter": {
+   "gender": "",
+   "short": [
+    "hL"
+   ],
+   "forms": {
+    "other|": "hectoliter"
+   }
+  },
+  "volume-liter": {
+   "gender": "",
+   "short": [
+    "L"
+   ],
+   "forms": {
+    "other|": "ລິດ"
+   }
+  },
+  "volume-megaliter": {
+   "gender": "",
+   "short": [
+    "ML"
+   ],
+   "forms": {
+    "other|": "megaliter"
+   }
+  },
+  "volume-milliliter": {
+   "gender": "",
+   "short": [
+    "mL"
+   ],
+   "forms": {
+    "other|": "ມິນລີລິດ"
+   }
+  },
+  "volume-pinch": {
+   "gender": "",
+   "short": [
+    "ຢິບ"
+   ],
+   "forms": {
+    "other|": "ຢິບ"
+   }
+  },
+  "volume-pint": {
+   "gender": "",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "other|": "ພິນ"
+   }
+  },
+  "volume-pint-metric": {
+   "gender": "",
+   "short": [
+    "mpt"
+   ],
+   "forms": {
+    "other|": "metric pints"
+   }
+  },
+  "volume-quart": {
+   "gender": "",
+   "short": [
+    "qt"
+   ],
+   "forms": {
+    "other|": "ຄວາດ"
+   }
+  },
+  "volume-tablespoon": {
+   "gender": "",
+   "short": [
+    "tbsp"
+   ],
+   "forms": {
+    "other|": "ບ່ວງແກງ"
+   }
+  },
+  "volume-teaspoon": {
+   "gender": "",
+   "short": [
+    "tsp"
+   ],
+   "forms": {
+    "other|": "ບ່ວງຊາ"
+   }
+  }
+ },
+ "scales": {
+  "ພັນ": 1000,
+  "ລ້ານ": 1000000,
+  "ຕື້": 1000000000,
+  "ລ້ານລ້ານ": 1000000000000
+ },
+ "decimal": ",",
+ "months": [
+  "ມັງກອນ",
+  "ກຸມພາ",
+  "ມີນາ",
+  "ເມສາ",
+  "ພຶດສະພາ",
+  "ມິຖຸນາ",
+  "ກໍລະກົດ",
+  "ສິງຫາ",
+  "ກັນຍາ",
+  "ຕຸລາ",
+  "ພະຈິກ",
+  "ທັນວາ"
+ ],
+ "date": "d MMMM y"
+}

@@ -110,12 +110,12 @@
   áudio em uma faixa e movê-lo na linha do tempo. A mixagem toca a partir de qualquer ponto e é exportada como áudio ou,
   no caso de um vídeo, com a imagem original. O canto fica com a música. Instale **Fala, música e efeitos** em
   **Configurações** > **Módulos**.
-* **O Normox escreve números por extenso:** Falar tem um painel **Normox** para números, datas, unidades e
-  abreviações. **Substituir** escreve-os por extenso, na forma que a frase pede. **Destacar** deixa o texto como está,
-  e a fala diz as palavras. Vale para o texto inteiro, para uma parte selecionada ou automaticamente enquanto você
-  digita. Clique em um trecho alterado para escolher outra leitura ou restaurá-lo; desfazer também funciona. Livro e
-  Editar têm uma chave **Normox**. Funciona em 16 idiomas, fica desligado até você usar e não aparece para outros
-  idiomas. O primeiro uso baixa os modelos (27 MB), e o Mimvox os mantém atualizados.
+* **O Normox escreve números por extenso:** Falar tem um painel **Normox** para números, datas, unidades e abreviações.
+  **Substituir** escreve-os por extenso, na forma que a frase pede. **Destacar** deixa o texto como está, e a fala diz
+  as palavras. Vale para o texto inteiro, para uma parte selecionada ou automaticamente enquanto você digita. Clique em
+  um trecho alterado para escolher outra leitura ou restaurá-lo; desfazer também funciona. Livro e Editar têm uma chave
+  **Normox**. Funciona em todos os 70 idiomas e fica desligado até você usar. O primeiro uso baixa os modelos (27 MB), e
+  o Mimvox os mantém atualizados.
 * **Escolha como ler os números incertos de um livro:** com o **Normox** ligado, Livro mostra os trechos de que o Normox
   não tem certeza. Escolha outra leitura ou digite a sua antes de ler o livro. O texto do livro mantém os algarismos.
 * **Voz de homem ou de mulher ao gerar:** em Livro, **Gerar** ao lado de um papel agora pergunta **Auto**, **Homem** ou

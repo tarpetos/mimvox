@@ -1,0 +1,111 @@
+# count
+Kelas saya ada {32|tiga puluh dua} orang murid.
+Di atas meja ada {4|empat} biji cawan.
+Nenek berumur {71|tujuh puluh satu} tahun.
+Buku itu setebal {218|dua ratus lapan belas} muka surat.
+Kampung itu ada {1,005|seribu lima} buah rumah.
+Stadium boleh memuatkan {80,000|lapan puluh ribu} penonton.
+Video itu ditonton {1,000,000|satu juta|sejuta} kali.
+Penduduk daerah itu {2,345,678|dua juta tiga ratus empat puluh lima ribu enam ratus tujuh puluh lapan} orang.
+Setiap keluarga ada purata {3.5|tiga perpuluhan lima} orang anak.
+Hutan itu ada {126 000|seratus dua puluh enam ribu} batang pokok.
+Kaji selidik itu melibatkan {10.5 juta|sepuluh perpuluhan lima juta} pengguna.
+
+# range
+Barang sampai dalam {3-5|tiga hingga lima} hari.
+Setiap kumpulan ada {10 - 15|sepuluh hingga lima belas} orang.
+Harga naik {5-7%|lima hingga tujuh peratus}.
+Pasukan kami menang {2-1|dua satu} semalam.
+Perlawanan berakhir seri {0-0|kosong kosong}.
+Beliau menjadi pengarah dari {2015-2020|dua ribu lima belas hingga dua ribu dua puluh}.
+Beg itu seberat {5 kg - 7 kg|lima kilogram hingga tujuh kilogram}.
+Sudah {2,3|dua, tiga} minggu hujan turun.
+
+# year
+Datuk lahir pada tahun {1954|seribu sembilan ratus lima puluh empat}.
+Pertandingan itu diadakan pada {2026|dua ribu dua puluh enam}.
+Lagu {80-an|lapan puluhan} masih diminati.
+Baginda mangkat pada tahun {1442H|seribu empat ratus empat puluh dua Hijrah}.
+Sesi {2025/2026|dua ribu dua puluh lima, dua ribu dua puluh enam} dibuka esok.
+
+# date
+Kami berjumpa pada {20/11|dua puluh November}.
+Kontrak ditandatangani pada {5/4/2024|lima April dua ribu dua puluh empat}.
+Sekolah dibuka pada {05-01-2026|lima Januari dua ribu dua puluh enam}.
+Gaji masuk {25hb|dua puluh lima hari bulan} ini.
+Cuti bermula {3-7 Jun|tiga hingga tujuh Jun}.
+Dia pulang pada {9 Ogos 2023|sembilan Ogos dua ribu dua puluh tiga}.
+Pameran dibuka dari {28 Mei - 2 Jun 2024|dua puluh lapan Mei hingga dua Jun dua ribu dua puluh empat}.
+Kemas kini terakhir: {March 9, 2021|sembilan Mac dua ribu dua puluh satu}.
+Bil bulan {3/2025|Mac dua ribu dua puluh lima} belum dibayar.
+Lesen ini luput {12 Dis 2027|dua belas Disember dua ribu dua puluh tujuh}.
+
+# ordinal
+Dia mendapat tempat {ke-3|ketiga} dalam larian itu.
+Ini kali {ke-1|pertama} saya ke sini.
+Istana itu dibina pada abad {ke-19|kesembilan belas}.
+Mereka menyambut ulang tahun {ke-25|kedua puluh lima}.
+Bab {IV|empat} membincangkan sejarah kampung.
+Perang Dunia {II|Kedua} meninggalkan banyak kesan.
+
+# time
+Kita jumpa pukul {8.30 pagi|lapan tiga puluh pagi}.
+Kedai dibuka {9.00 pagi - 5.30 petang|sembilan pagi hingga lima tiga puluh petang}.
+Bas bertolak jam {14:05|empat belas kosong lima}.
+Filem bermula {9.15pm|sembilan lima belas malam}.
+Klinik tutup {12.00 tengah hari|dua belas tengah hari}.
+Kami tidur pukul {11|sebelas} malam.
+Mesyuarat ditunda ke jam {0830|kosong lapan tiga puluh}.
+Rakaman itu selama {1:45:30|satu empat puluh lima tiga puluh} sahaja.
+
+# unit
+Pekan itu {12 km|dua belas kilometer} dari sini.
+Saya beli ayam {2kg|dua kilogram} dan udang {500g|lima ratus gram}.
+Had laju ialah {110km/j|seratus sepuluh kilometer sejam}.
+Suhu petang ini {34°C|tiga puluh empat darjah Celsius}.
+Di puncak gunung suhu turun ke {-5°C|negatif lima darjah Celsius}.
+Rumah itu seluas {1,200 kps|seribu dua ratus kaki persegi}.
+Tanah seluas {450 m²|empat ratus lima puluh meter persegi} itu kosong.
+Telefon ini ada {128GB|seratus dua puluh lapan gigabait}.
+Diskaun {70%|tujuh puluh peratus} untuk semua kasut.
+Kadar faedah ialah {3.25%|tiga perpuluhan dua lima peratus}.
+Saiz meja {120x60cm|seratus dua puluh kali enam puluh sentimeter}.
+Masukkan {1/2|setengah} sudu teh garam.
+Rebus selama {2 1/2|dua setengah} jam.
+Hampir {2/3|dua pertiga} daripada murid hadir.
+Makan ubat {3x|tiga kali} sehari.
+
+# money
+Nasi lemak ini {RM3.50|tiga ringgit lima puluh sen} sahaja.
+Gajinya {RM2,800|dua ribu lapan ratus ringgit} sebulan.
+Projek itu menelan belanja {RM1.2 bilion|satu perpuluhan dua bilion ringgit}.
+Durian dijual {RM35/kg|tiga puluh lima ringgit sekilogram}.
+Sewa bilik {RM350/bln|tiga ratus lima puluh ringgit sebulan}.
+Bajet saya {RM20-RM50|dua puluh hingga lima puluh ringgit}.
+Gula-gula itu {RM0.20|dua puluh sen} sebiji.
+Tiket konsert {USD45|empat puluh lima dolar Amerika}.
+Syarikat itu bernilai {AS$25 juta|dua puluh lima juta dolar Amerika}.
+Rumah itu dijual {RM450k|empat ratus lima puluh ribu ringgit}.
+
+# other
+Hubungi saya di {012-345 6789|kosong satu dua, tiga empat lima, enam tujuh lapan sembilan}.
+Talian pejabat {03-8888 8000|kosong tiga, lapan lapan lapan lapan, lapan kosong kosong kosong}.
+WhatsApp {+60123456789|tambah enam kosong, satu dua, tiga empat lima, enam tujuh lapan sembilan} sekarang.
+Kod OTP anda ialah {482913|empat lapan dua, sembilan satu tiga}.
+Rumah saya {No. 12|nombor dua belas}, {Jln|Jalan} Mawar.
+Surat ke {50450|lima kosong empat lima kosong} Kuala Lumpur.
+{Dr.|Doktor} Aminah dan {Pn.|Puan} Siti sudah sampai.
+Syarikat Maju {Sdn. Bhd.|Sendirian Berhad} mencari pekerja.
+Bawa baju, kasut, ubat {dll|dan lain-lain}.
+{Sy|Saya} {x|tak} boleh {dtg|datang} esok.
+{Kanak2|Kanak-kanak} bermain di padang.
+Mereka {berjalan2|berjalan-jalan} di tepi pantai.
+Kita makan mi {n|dan} minum teh.
+Kereta itu bernombor WXY {1234|satu dua tiga empat}.
+Pesawat {MH370|MH tiga tujuh kosong} hilang pada {2014|dua ribu empat belas}.
+Markah Aiman {85/100|lapan puluh lima daripada seratus}.
+Tekanan darah ayah {120/80|seratus dua puluh per lapan puluh}.
+Versi {2.4.1|dua titik empat titik satu} sudah keluar.
+Kertas {A4|A empat} sudah habis.
+Kes itu disiasat di bawah Seksyen {39B|tiga puluh sembilan B}.
+{5 + 3 = 8|Lima tambah tiga sama dengan lapan}.

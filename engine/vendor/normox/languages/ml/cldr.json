@@ -1,0 +1,2781 @@
+{
+ "numbers": {
+  "%spellout-numbering-year": {
+   "int": [
+    [0, 1, "=%spellout-numbering="]
+   ],
+   "dec": "=0.0="
+  },
+  "%spellout-numbering": {
+   "int": [
+    [0, 1, "=%spellout-cardinal="],
+    [1, 1, "ഒന്ന്"],
+    [2, 1, "=%spellout-cardinal="]
+   ],
+   "dec": "<< ദശാംശം >>"
+  },
+  "%%spellout-cardinal-compound": {
+   "int": [
+    [0, 1, ""],
+    [1, 1, "=%%spellout-prefix-compound=്"],
+    [10, 10, "=%spellout-cardinal="],
+    [500, 100, "യഞ്ഞൂറ[്റി>%%spellout-cardinal-compound>|്]"],
+    [600, 100, "യറുനൂറ[്റി>%%spellout-cardinal-compound>|്]"],
+    [700, 100, "യെഴുനൂറ[്റി>%%spellout-cardinal-compound>|്]"],
+    [800, 100, "യെണ്ണൂറ[്റി>%%spellout-cardinal-compound>|്]"],
+    [900, 100, "=%spellout-cardinal="]
+   ]
+  },
+  "%%spellout-prefix-compound": {
+   "int": [
+    [1, 1, "യൊന്ന"],
+    [2, 1, "രണ്ട"],
+    [3, 1, "മൂന്ന"],
+    [4, 1, "നാല"],
+    [5, 1, "യഞ്ച"],
+    [6, 1, "യാറ"],
+    [7, 1, "യേഴ"],
+    [8, 1, "യെട്ട"],
+    [9, 1, "യൊൻപത"],
+    [10, 10, "=%%spellout-prefix="]
+   ]
+  },
+  "%%spellout-prefix": {
+   "int": [
+    [1, 1, "ഒന്ന"],
+    [2, 1, "രണ്ട"],
+    [3, 1, "മൂന്ന"],
+    [4, 1, "നാല"],
+    [5, 1, "അഞ്ച"],
+    [6, 1, "ആറ"],
+    [7, 1, "ഏഴ"],
+    [8, 1, "എട്ട"],
+    [9, 1, "ഒൻപതിന"],
+    [10, 10, "പതിന"],
+    [11, 10, "പതിനൊന്ന"],
+    [12, 10, "പന്ത്രണ്ട"],
+    [13, 10, "പതിമൂന്ന"],
+    [14, 10, "പതിനാല"],
+    [15, 10, "പതിനഞ്ച"],
+    [16, 10, "പതിനാറ"],
+    [17, 10, "പതിനേഴ"],
+    [18, 10, "പതിനെട്ട"],
+    [19, 10, "പത്തൊൻപത"],
+    [20, 10, "ഇരുപത[്തി>%%spellout-prefix-compound>]"],
+    [30, 10, "മുപ്പത[്തി>%%spellout-prefix-compound>]"],
+    [40, 10, "നാൽപ്പത[്തി>%%spellout-prefix-compound>]"],
+    [50, 10, "അൻപത[്തി>%%spellout-prefix-compound>]"],
+    [60, 10, "അറുപത[്തി>%%spellout-prefix-compound>]"],
+    [70, 10, "എഴുപത[്തി>%%spellout-prefix-compound>]"],
+    [80, 10, "എൺപത[്തി>%%spellout-prefix-compound>]"],
+    [90, 10, "തൊണ്ണൂറ[്റി>%%spellout-prefix-compound>]"]
+   ]
+  },
+  "%spellout-cardinal": {
+   "int": [
+    [0, 1, "പൂജ്യം"],
+    [1, 1, "ഒരു"],
+    [2, 1, "രണ്ട്"],
+    [3, 1, "മൂന്ന്"],
+    [4, 1, "നാല്"],
+    [5, 1, "അഞ്ച്"],
+    [6, 1, "ആറ്"],
+    [7, 1, "ഏഴ്"],
+    [8, 1, "എട്ട്"],
+    [9, 1, "ഒൻപത്"],
+    [10, 10, "പത്ത്"],
+    [11, 10, "=%%spellout-prefix=്"],
+    [20, 10, "ഇരുപത[്തി>%%spellout-cardinal-compound>|്]"],
+    [30, 10, "മുപ്പത[്തി>%%spellout-cardinal-compound>|്]"],
+    [40, 10, "നാൽപ്പത[്തി>%%spellout-cardinal-compound>|്]"],
+    [50, 10, "അൻപത[്തി>%%spellout-cardinal-compound>|്]"],
+    [60, 10, "അറുപത[്തി>%%spellout-cardinal-compound>|്]"],
+    [70, 10, "എഴുപത[്തി>%%spellout-cardinal-compound>|്]"],
+    [80, 10, "എൺപത[്തി>%%spellout-cardinal-compound>|്]"],
+    [90, 10, "തൊണ്ണൂറ[്റി>%%spellout-cardinal-compound>|്]"],
+    [100, 100, "നൂറ[്റി>%%spellout-cardinal-compound>|്]"],
+    [200, 100, "ഇരുനൂറ[്റി>%%spellout-cardinal-compound>|്]"],
+    [300, 100, "മുന്നൂറ[്റി>%%spellout-cardinal-compound>|്]"],
+    [400, 100, "നാന്നൂറ[്റി>%%spellout-cardinal-compound>|്]"],
+    [500, 100, "അഞ്ഞൂറ[്റി>%%spellout-cardinal-compound>|്]"],
+    [600, 100, "അറുന്നൂറ[്റി>%%spellout-cardinal-compound>|്]"],
+    [700, 100, "എഴുന്നൂറ[്റി>%%spellout-cardinal-compound>|്]"],
+    [800, 100, "എണ്ണൂറ[്റി>%%spellout-cardinal-compound>|്]"],
+    [900, 100, "തൊള്ളായിര[ത്തി>%%spellout-cardinal-compound>|ം]"],
+    [1000, 1000, "ആയിര[ത്തി>%%spellout-cardinal-compound>|ം]"],
+    [2000, 1000, "<%%spellout-prefix<ായിര[ത്തി>%%spellout-cardinal-compound>|ം]"],
+    [100000, 100000, "ഒരു ലക്ഷ[ത്തി>%%spellout-cardinal-compound>|ം]"],
+    [200000, 100000, "<%spellout-cardinal< ലക്ഷ[ത്തി>%%spellout-cardinal-compound>|ം]"],
+    [10000000, 10000000, "ഒരു കോടി[>%%spellout-cardinal-compound>]"],
+    [20000000, 10000000, "<%spellout-cardinal< കോടി[>%%spellout-cardinal-compound>]"],
+    [1000000000, 1000000000, "ഒരു അറബ്[ >%%spellout-cardinal-compound>]"],
+    [2000000000, 1000000000, "<< അറബ്[ >%%spellout-cardinal-compound>]"],
+    [100000000000, 100000000000, "ഒരു ഖറബ്[ >%%spellout-cardinal-compound>]"],
+    [200000000000, 100000000000, "<< ഖറബ്[ >%%spellout-cardinal-compound>]"],
+    [1000000000000000000, 1000000000000000000, "=#,##,##0="]
+   ],
+   "dec": "<< ദശാംശം >>"
+  },
+  "%%spellout-ordinal-compound": {
+   "int": [
+    [0, 1, ""],
+    [1, 1, "=%%spellout-prefix-compound=ാം"],
+    [10, 10, "=%spellout-ordinal="],
+    [500, 100, "യഞ്ഞൂറ[്റി>%%spellout-ordinal-compound>|ാം]"],
+    [600, 100, "യറുന്നൂറ[്റി>%%spellout-ordinal-compound>|ാം]"],
+    [700, 100, "യെഴുന്നൂറ[്റി>%%spellout-ordinal-compound>|ാം]"],
+    [800, 100, "യെണ്ണൂറ[്റി>%%spellout-ordinal-compound>|ാം]"],
+    [900, 100, "=%spellout-ordinal="]
+   ]
+  },
+  "%spellout-ordinal": {
+   "int": [
+    [0, 1, "പൂജ്യം"],
+    [1, 1, "ഒന്നാം"],
+    [2, 1, "രണ്ടാം"],
+    [3, 1, "മൂന്നാം"],
+    [4, 1, "നാലാം"],
+    [5, 1, "അഞ്ചാം"],
+    [6, 1, "ആറാം"],
+    [7, 1, "ഏഴാം"],
+    [8, 1, "എട്ടാം"],
+    [9, 1, "ഒൻപതാം"],
+    [10, 10, "പത്താം"],
+    [11, 10, "=%%spellout-prefix=ാം"],
+    [100, 100, "നൂറ[്റി>%%spellout-ordinal-compound>|ാം]"],
+    [200, 100, "ഇരുന്നൂറ[്റി>%%spellout-ordinal-compound>|ാം]"],
+    [300, 100, "മുന്നൂറ[്റി>%%spellout-ordinal-compound>|ാം]"],
+    [400, 100, "നാന്നൂറ[്റി>%%spellout-ordinal-compound>|ാം]"],
+    [500, 100, "അഞ്ഞൂറ[്റി>%%spellout-ordinal-compound>|ാം]"],
+    [600, 100, "അറുന്നൂറ[്റി>%%spellout-ordinal-compound>|ാം]"],
+    [700, 100, "എഴുന്നൂറ[്റി>%%spellout-ordinal-compound>|ാം]"],
+    [800, 100, "എണ്ണൂറ[്റി>%%spellout-ordinal-compound>|ാം]"],
+    [900, 100, "തൊള്ളായിരത്ത[ി>%%spellout-ordinal-compound>|ാം]"],
+    [1000, 1000, "ആയിരത്ത[ി>%%spellout-ordinal-compound>|ാം]"],
+    [2000, 1000, "<%%spellout-prefix<ായിരത്ത[ി>%%spellout-ordinal-compound>|ാം]"],
+    [100000, 100000, "ഒരു ലക്ഷത്ത[ി>%%spellout-ordinal-compound>|ാം]"],
+    [200000, 100000, "<%spellout-cardinal< ലക്ഷത്ത[ി>%%spellout-ordinal-compound>|ാം]"],
+    [10000000, 10000000, "ഒരു കോടി[>%%spellout-ordinal-compound>|യാം]"],
+    [20000000, 10000000, "<%spellout-cardinal< കോടി[>%%spellout-ordinal-compound>|യാം]"],
+    [1000000000, 1000000000, "ഒരു അറബ[് >%%spellout-ordinal-compound>|ാം]"],
+    [2000000000, 1000000000, "<%spellout-cardinal< അറബ[് >%%spellout-ordinal-compound>|ാം]"],
+    [100000000000, 100000000000, "ഒരു ഖറബ[് >%%spellout-ordinal-compound>|ാം]"],
+    [200000000000, 100000000000, "<%spellout-cardinal< ഖറബ[് >%%spellout-ordinal-compound>|ാം]"],
+    [1000000000000000000, 1000000000000000000, "=#,##,##0=ാം"]
+   ],
+   "dec": "=0.#="
+  },
+  "%digits-ordinal": {
+   "int": [
+    [0, 1, "=#,##,##0=-ആം"]
+   ]
+  }
+ },
+ "plurals": {
+  "one": "n = 1"
+ },
+ "units": {
+  "acceleration-g-force": {
+   "gender": "neuter",
+   "short": [
+    "G"
+   ],
+   "forms": {
+    "one|": "ജി-ഫോഴ്‌സ്",
+    "one|accusative": "ജി-ഫോഴ്‌സിനെ",
+    "one|dative": "ജി-ഫോഴ്‌സിന്",
+    "one|genitive": "ജി-ഫോഴ്‌സിന്റെ",
+    "one|instrumental": "ജി-ഫോഴ്‌സിനാൽ",
+    "one|locative": "ജി-ഫോഴ്‌സിൽ",
+    "one|sociative": "ജി-ഫോഴ്‌സിനോട്",
+    "other|": "ജി-ഫോഴ്‌സ്",
+    "other|accusative": "ജി-ഫോഴ്‌സിനെ",
+    "other|dative": "ജി-ഫോഴ്‌സിന്",
+    "other|genitive": "ജി-ഫോഴ്‌സിന്റെ",
+    "other|instrumental": "ജി-ഫോഴ്‌സിനാൽ",
+    "other|locative": "ജി-ഫോഴ്‌സിൽ",
+    "other|sociative": "ജി-ഫോഴ്‌സിനോട്"
+   }
+  },
+  "acceleration-meter-per-square-second": {
+   "gender": "",
+   "short": [
+    "m/s²"
+   ],
+   "forms": {
+    "one|": "മീറ്റർ/സെക്കൻഡ്²",
+    "other|": "മീറ്റർ/സെക്കൻഡ്²"
+   }
+  },
+  "angle-arc-minute": {
+   "gender": "neuter",
+   "short": [
+    "arcmin",
+    "arcmins"
+   ],
+   "forms": {
+    "one|": "ആർക്ക്മിനിറ്റ്",
+    "one|accusative": "ആർക്ക്മിനിറ്റിനെ",
+    "one|dative": "ആർക്ക്മിനിറ്റിന്",
+    "one|genitive": "ആക്ക്മിനിറ്റിന്റെ",
+    "one|instrumental": "ആർക്ക്മിറ്റിനാൽ",
+    "one|locative": "ആർക്ക്മിനിറ്റിൽ",
+    "one|sociative": "ആർക്ക്മിനിറ്റിനോട്",
+    "other|": "ആർക്ക്മിനിറ്റ്",
+    "other|accusative": "ആർക്ക്മിനിറ്റിനെ",
+    "other|dative": "ആർക്ക്മിനിറ്റിന്",
+    "other|genitive": "ആർക്ക്മിനിറ്റിന്റെ",
+    "other|instrumental": "ആർക്ക്മിനിറ്റിനാൽ",
+    "other|locative": "ആർക്ക്മിനിറ്റിൽ",
+    "other|sociative": "ആർക്ക്മിനിറ്റിനോട്"
+   }
+  },
+  "angle-arc-second": {
+   "gender": "neuter",
+   "short": [
+    "arcsec",
+    "arcsecs"
+   ],
+   "forms": {
+    "one|": "ആർക്ക്സെക്കൻഡ്",
+    "one|accusative": "ആർക്ക്സെക്കൻഡിനെ",
+    "one|dative": "ആർക്ക്സെക്കൻഡിന്",
+    "one|genitive": "ആർക്ക്സെക്കൻഡിന്റെ",
+    "one|instrumental": "ആർക്ക്സെക്കൻഡിനാൽ",
+    "one|locative": "ആർക്ക്സെക്കൻഡിൽ",
+    "one|sociative": "ആർക്ക്സെക്കൻഡിനോട്",
+    "other|": "ആർക്ക്സെക്കൻഡ്",
+    "other|accusative": "ആർക്ക്സെക്കൻഡിനെ",
+    "other|dative": "ആർക്ക്സെക്കൻഡിന്",
+    "other|genitive": "ആർക്ക്സെക്കൻഡിന്റെ",
+    "other|instrumental": "ആർക്ക്സെക്കൻഡിനാൽ",
+    "other|locative": "ആർക്ക്സെക്കൻഡിൽ",
+    "other|sociative": "ആർക്ക്സെക്കൻഡിനോട്"
+   }
+  },
+  "angle-degree": {
+   "gender": "neuter",
+   "short": [
+    "°",
+    "ഡിഗ്രി"
+   ],
+   "forms": {
+    "one|accusative": "ഡിഗ്രിയെ",
+    "one|dative": "ഡിഗ്രിക്ക്",
+    "one|genitive": "ഡിഗ്രിയുടെ",
+    "one|instrumental": "ഡിഗ്രിയാൽ",
+    "one|locative": "ഡിഗ്രിയിൽ",
+    "one|sociative": "ഡിഗ്രിയോട്",
+    "other|": "ഡിഗ്രി",
+    "other|accusative": "ഡിഗ്രിയെ",
+    "other|dative": "ഡിഗ്രിക്ക്",
+    "other|genitive": "ഡിഗ്രിയുടെ",
+    "other|instrumental": "ഡിഗ്രിയാൽ",
+    "other|locative": "ഡിഗ്രിയിൽ",
+    "other|sociative": "ഡിഗ്രിയോട്"
+   }
+  },
+  "angle-radian": {
+   "gender": "neuter",
+   "short": [
+    "rad"
+   ],
+   "forms": {
+    "one|": "റേഡിയൻ",
+    "one|accusative": "റേഡിയനിനെ",
+    "one|dative": "റേഡിയന്",
+    "one|genitive": "റേഡിയന്റെ",
+    "one|instrumental": "റേഡിയനാൽ",
+    "one|locative": "റേഡിയനിൽ",
+    "one|sociative": "റേഡിയനോട്",
+    "other|": "റേഡിയൻ",
+    "other|accusative": "റേഡിയനെ",
+    "other|dative": "റേഡിയന്",
+    "other|genitive": "റേഡിയന്റെ",
+    "other|instrumental": "റേഡിയനാൽ",
+    "other|locative": "റേഡിയനിൽ",
+    "other|sociative": "റേഡിയനോട്"
+   }
+  },
+  "angle-revolution": {
+   "gender": "neuter",
+   "short": [
+    "rev"
+   ],
+   "forms": {
+    "one|": "റെവല്യൂഷൻ",
+    "one|accusative": "റെവല്യൂഷനെ",
+    "one|dative": "റെവല്യൂഷന്",
+    "one|genitive": "റെവല്യൂഷന്റെ",
+    "one|instrumental": "റെവല്യൂഷനാൽ",
+    "one|locative": "റെവല്യൂഷനിൽ",
+    "one|sociative": "റെവല്യൂഷനോട്",
+    "other|": "റെവല്യൂഷൻ",
+    "other|accusative": "റെവല്യൂഷനെ",
+    "other|dative": "റെവല്യൂഷന്",
+    "other|genitive": "റെവല്യൂഷന്റെ",
+    "other|instrumental": "റെവല്യൂഷനാൽ",
+    "other|locative": "റെവല്യൂഷനിൽ",
+    "other|sociative": "റെവല്യൂഷനോട്"
+   }
+  },
+  "angle-steradian": {
+   "gender": "",
+   "short": [
+    "sr"
+   ],
+   "forms": {
+    "one|": "സ്റ്ററേഡിയൻ",
+    "other|": "സ്റ്ററേഡിയൻ"
+   }
+  },
+  "area-acre": {
+   "gender": "",
+   "short": [
+    "ac"
+   ],
+   "forms": {
+    "one|": "ഏക്കർ",
+    "other|": "ഏക്കർ"
+   }
+  },
+  "area-dunam": {
+   "gender": "",
+   "short": [
+    "dunam",
+    "ദുനം"
+   ],
+   "forms": {
+    "other|": "ദുനങ്ങൾ"
+   }
+  },
+  "area-hectare": {
+   "gender": "neuter",
+   "short": [
+    "ha"
+   ],
+   "forms": {
+    "one|": "ഹെക്‌ടർ",
+    "one|accusative": "ഹെക്‌ടറിനെ",
+    "one|dative": "ഹെക്‌ടറിന്",
+    "one|genitive": "ഹെക്‌ടറിന്റെ",
+    "one|instrumental": "ഹെക്‌ടറിനാൽ",
+    "one|locative": "ഹെക്‌ടറിൽ",
+    "one|sociative": "ഹെക്‌ടറിനോട്",
+    "other|": "ഹെക്‌ടർ",
+    "other|accusative": "ഹെക്‌ടറിനെ",
+    "other|dative": "ഹെക്‌ടറിന്",
+    "other|genitive": "ഹെക്‌ടറുകളുടെ",
+    "other|instrumental": "ഹെക്‌ടറുകളാൽ",
+    "other|locative": "ഹെക്‌ടറുകളിൽ",
+    "other|sociative": "ഹെക്‌ടറുകളോട്"
+   }
+  },
+  "area-square-centimeter": {
+   "gender": "",
+   "short": [
+    "cm²"
+   ],
+   "forms": {
+    "one|": "ചതുരശ്ര സെന്റിമീറ്റർ",
+    "other|": "ചതുരശ്ര സെന്റിമീറ്റർ"
+   }
+  },
+  "area-square-foot": {
+   "gender": "",
+   "short": [
+    "ft²"
+   ],
+   "forms": {
+    "one|": "ചതുരശ്ര അടി",
+    "other|": "ചതുരശ്ര അടി"
+   }
+  },
+  "area-square-inch": {
+   "gender": "",
+   "short": [
+    "in²"
+   ],
+   "forms": {
+    "one|": "ചതുരശ്ര ഇഞ്ച്",
+    "other|": "ചതുരശ്ര ഇഞ്ച്"
+   }
+  },
+  "area-square-kilometer": {
+   "gender": "",
+   "short": [
+    "km²"
+   ],
+   "forms": {
+    "one|": "ചതുരശ്ര കിലോമീറ്റർ",
+    "other|": "ചതുരശ്ര കിലോമീറ്റർ"
+   }
+  },
+  "area-square-meter": {
+   "gender": "",
+   "short": [
+    "m²"
+   ],
+   "forms": {
+    "one|": "ചതുരശ്ര മീറ്റർ",
+    "other|": "ചതുരശ്ര മീറ്റർ"
+   }
+  },
+  "area-square-mile": {
+   "gender": "",
+   "short": [
+    "mi²"
+   ],
+   "forms": {
+    "one|": "ചതുരശ്ര മൈൽ",
+    "other|": "ചതുരശ്ര മൈൽ"
+   }
+  },
+  "area-square-yard": {
+   "gender": "",
+   "short": [
+    "yd²"
+   ],
+   "forms": {
+    "one|": "ചതുരശ്ര വാര",
+    "other|": "ചതുരശ്ര വാര"
+   }
+  },
+  "concentr-item": {
+   "gender": "",
+   "short": [
+    "item",
+    "ഇനം"
+   ],
+   "forms": {
+    "other|": "ഇനങ്ങൾ"
+   }
+  },
+  "concentr-karat": {
+   "gender": "neuter",
+   "short": [
+    "kt"
+   ],
+   "forms": {
+    "one|": "കാരറ്റ്",
+    "one|accusative": "കാരറ്റിനെ",
+    "one|dative": "കാരറ്റിന്",
+    "one|genitive": "കാരറ്റിന്റെ",
+    "one|instrumental": "കാരറ്റിനാൽ",
+    "one|locative": "കാരറ്റിൽ",
+    "one|sociative": "കാരറ്റിനോട്",
+    "other|": "കാരറ്റ്",
+    "other|accusative": "കാരറ്റിനെ",
+    "other|dative": "കാരറ്റിന്",
+    "other|genitive": "കാരറ്റിന്റെ",
+    "other|instrumental": "കാരറ്റിനാൽ",
+    "other|locative": "കാരറ്റിൽ",
+    "other|sociative": "കാരറ്റിനോട്"
+   }
+  },
+  "concentr-katal": {
+   "gender": "",
+   "short": [
+    "kat"
+   ],
+   "forms": {
+    "one|": "കാറ്റൽ",
+    "other|": "കാറ്റൽ"
+   }
+  },
+  "concentr-milligram-ofglucose-per-deciliter": {
+   "gender": "",
+   "short": [
+    "mg/dL"
+   ],
+   "forms": {
+    "one|": "മില്ലിഗ്രാം / ഡെസിലിറ്റർ",
+    "other|": "മില്ലിഗ്രാം / ഡെസിലിറ്റർ"
+   }
+  },
+  "concentr-millimole-per-liter": {
+   "gender": "",
+   "short": [
+    "mmol/L"
+   ],
+   "forms": {
+    "one|": "മില്ലിമോൾ / ലിറ്റർ",
+    "other|": "മില്ലിമോൾ / ലിറ്റർ"
+   }
+  },
+  "concentr-mole": {
+   "gender": "neuter",
+   "short": [
+    "mol"
+   ],
+   "forms": {
+    "one|": "mol",
+    "one|accusative": "മോളിനെ",
+    "one|dative": "മോളിന്",
+    "one|genitive": "മോളിന്റെ",
+    "one|instrumental": "മോളിനാൽ",
+    "one|locative": "മോളിൽ",
+    "one|sociative": "മോളിനോട്",
+    "other|accusative": "മോളിനെ",
+    "other|dative": "മോളിന്",
+    "other|genitive": "മോളിന്റെ",
+    "other|instrumental": "മോളിനാൽ",
+    "other|locative": "മോളിൽ",
+    "other|sociative": "മോളിനോട്"
+   }
+  },
+  "concentr-ofglucose": {
+   "gender": "",
+   "short": [
+    "Glc"
+   ],
+   "forms": {
+    "one|": "ഗ്ലൂക്കോസ്",
+    "other|": "ഗ്ലൂക്കോസ്"
+   }
+  },
+  "concentr-part": {
+   "gender": "",
+   "short": [
+    "part",
+    "പാർട്ട്"
+   ],
+   "forms": {
+    "other|": "പാർട്ട്"
+   }
+  },
+  "concentr-part-per-1e6": {
+   "gender": "neuter",
+   "short": [
+    "ppm"
+   ],
+   "forms": {
+    "one|": "പാർട്ട് / മില്ല്യൺ",
+    "one|accusative": "പാർട്ട് / മില്ല്യണിനെ",
+    "one|dative": "പാർട്ട് / മില്ല്യണിന്",
+    "one|genitive": "പാർട്ട് / മില്ല്യണിന്റെ",
+    "one|instrumental": "പാർട്ട് / മില്ല്യണിനാൽ",
+    "one|locative": "പാർട്ട് / മില്ല്യണിൽ",
+    "one|sociative": "പാർട്ട് / മില്ല്യണിനോട്",
+    "other|": "പാർട്ട്സ് / മില്ല്യൺ",
+    "other|accusative": "പാർട്ട്സ് / മില്ല്യണിനെ",
+    "other|dative": "പാർട്ട്സ് / മില്ല്യണിന്",
+    "other|genitive": "പാർട്ട്സ് / മില്ല്യണിന്റെ",
+    "other|instrumental": "പാർട്ട്സ് / മില്ല്യണിനാൽ",
+    "other|locative": "പാർട്ട്സ് / മില്ല്യണിൽ",
+    "other|sociative": "പാർട്ട്സ് / മില്ല്യണിനോട്"
+   }
+  },
+  "concentr-part-per-1e9": {
+   "gender": "",
+   "short": [
+    "ppb"
+   ],
+   "forms": {
+    "one|": "പാർട്ട് / ബില്ല്യൺ",
+    "other|": "പാർട്ട്സ് / ബില്ല്യൺ"
+   }
+  },
+  "concentr-percent": {
+   "gender": "neuter",
+   "short": [
+    "%"
+   ],
+   "forms": {
+    "one|accusative": "ശതമാനത്തിനെ",
+    "one|dative": "ശതമാനത്തിന്",
+    "one|genitive": "ശതമാനത്തിന്റെ",
+    "one|instrumental": "ശതമാനത്തിനാൽ",
+    "one|locative": "ശതമാനത്തിൽ",
+    "one|sociative": "ശതമാനത്തിനോട്",
+    "other|accusative": "ശതമാനത്തിനെ",
+    "other|dative": "ശതമാനത്തിന്",
+    "other|genitive": "ശതമാനത്തിന്റെ",
+    "other|instrumental": "ശതമാനത്തിനാൽ",
+    "other|locative": "ശതമാനത്തിൽ",
+    "other|sociative": "ശതമാനത്തിനോട്"
+   }
+  },
+  "concentr-permille": {
+   "gender": "neuter",
+   "short": [
+    "‰"
+   ],
+   "forms": {
+    "one|": "പ്രതിമില്ലി",
+    "one|accusative": "പ്രതിമില്ലിയെ",
+    "one|dative": "പ്രതിമില്ലിക്ക്",
+    "one|genitive": "പ്രതിമില്ലിയുടെ",
+    "one|instrumental": "പ്രതിമില്ലിയാൽ",
+    "one|locative": "പ്രതിമില്ലിയിൽ",
+    "one|sociative": "പ്രതിമില്ലിയോട്",
+    "other|": "പ്രതിമില്ലി",
+    "other|accusative": "പ്രതിമില്ലിയെ",
+    "other|dative": "പ്രതിമില്ലിക്ക്",
+    "other|genitive": "പ്രതിമില്ലിയുടെ",
+    "other|instrumental": "പ്രതിമില്ലിയാൽ",
+    "other|locative": "പ്രതിമില്ലിയിൽ",
+    "other|sociative": "പ്രതിമില്ലിയോട്"
+   }
+  },
+  "concentr-permyriad": {
+   "gender": "neuter",
+   "short": [
+    "‱"
+   ],
+   "forms": {
+    "one|": "പെ൪മിറിയാഡ്",
+    "one|accusative": "പിരമിഡിനെ",
+    "one|genitive": "പെ൪മിറിയാഡിന്റെ",
+    "other|": "പെ൪മിറിയാഡ്",
+    "other|accusative": "പെ൪മിറിയാഡിനെ",
+    "other|dative": "പെ൪മിറിയാഡിന്",
+    "other|genitive": "പെ൪മിറിയാഡിന്റെ",
+    "other|instrumental": "പെ൪മിറിയാഡിനാൽ",
+    "other|locative": "പെ൪മിറിയാഡിൽ",
+    "other|sociative": "പെ൪മിറിയാഡിനോട്"
+   }
+  },
+  "consumption-liter-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "L/100 km"
+   ],
+   "forms": {
+    "one|": "ലിറ്റർ/100 കിലോമീറ്റർ",
+    "other|": "ലിറ്റർ/100 കിലോമീറ്റർ"
+   }
+  },
+  "consumption-liter-per-kilometer": {
+   "gender": "",
+   "short": [
+    "L/km"
+   ],
+   "forms": {
+    "one|": "ലിറ്റർ/കിലോമീറ്റർ",
+    "other|": "ലിറ്റർ/കിലോമീറ്റർ"
+   }
+  },
+  "consumption-mile-per-gallon": {
+   "gender": "",
+   "short": [
+    "mpg US",
+    "mpg"
+   ],
+   "forms": {
+    "one|": "മൈൽ/ഗാലൻ",
+    "other|": "മൈൽ/ഗാലൻ"
+   }
+  },
+  "consumption-mile-per-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "mpg Imp."
+   ],
+   "forms": {
+    "one|": "മൈൽ / ഇംപീ. ഗാലൺ",
+    "other|": "മൈൽ / ഇംപീ. ഗാലൺ"
+   }
+  },
+  "digital-bit": {
+   "gender": "neuter",
+   "short": [
+    "bit"
+   ],
+   "forms": {
+    "one|": "bit",
+    "one|accusative": "ബിറ്റിനെ",
+    "one|dative": "ബിറ്റിന്",
+    "one|genitive": "ബിറ്റിന്റെ",
+    "one|instrumental": "ബിറ്റിനാൽ",
+    "one|locative": "ബിറ്റിൽ",
+    "one|sociative": "ബിറ്റിനോട്",
+    "other|accusative": "ബിറ്റിനെ",
+    "other|dative": "ബിറ്റിന്",
+    "other|genitive": "ബിറ്റിന്റെ",
+    "other|instrumental": "ബിറ്റിനാൽ",
+    "other|locative": "ബിറ്റിൽ",
+    "other|sociative": "ബിറ്റിനോട്"
+   }
+  },
+  "digital-byte": {
+   "gender": "neuter",
+   "short": [
+    "byte",
+    "ബൈറ്റ്"
+   ],
+   "forms": {
+    "one|accusative": "ബൈറ്റിനെ",
+    "one|dative": "ബൈറ്റിന്",
+    "one|genitive": "ബൈറ്റിന്റെ",
+    "one|instrumental": "ബൈറ്റിനാൽ",
+    "one|locative": "ബൈറ്റിൽ",
+    "one|sociative": "ബൈറ്റിനോട്",
+    "other|": "ബൈറ്റ്",
+    "other|accusative": "ബൈറ്റിനെ",
+    "other|dative": "ബൈറ്റിന്",
+    "other|genitive": "ബൈറ്റിന്റെ",
+    "other|instrumental": "ബൈറ്റിനാൽ",
+    "other|locative": "ബൈറ്റിൽ",
+    "other|sociative": "ബൈറ്റിനോട്"
+   }
+  },
+  "digital-gigabit": {
+   "gender": "",
+   "short": [
+    "Gb"
+   ],
+   "forms": {
+    "one|": "ജിഗാബിറ്റ്",
+    "other|": "ജിഗാബിറ്റ്"
+   }
+  },
+  "digital-gigabyte": {
+   "gender": "",
+   "short": [
+    "GB"
+   ],
+   "forms": {
+    "one|": "ഗിഗാബൈറ്റ്",
+    "other|": "ഗിഗാബൈറ്റ്"
+   }
+  },
+  "digital-kilobit": {
+   "gender": "",
+   "short": [
+    "kb"
+   ],
+   "forms": {
+    "one|": "കിലോബിറ്റ്",
+    "other|": "കിലോബിറ്റ്"
+   }
+  },
+  "digital-kilobyte": {
+   "gender": "",
+   "short": [
+    "kB"
+   ],
+   "forms": {
+    "one|": "കിലോബൈറ്റ്",
+    "other|": "കിലോബൈറ്റ്"
+   }
+  },
+  "digital-megabit": {
+   "gender": "",
+   "short": [
+    "Mb"
+   ],
+   "forms": {
+    "one|": "മെഗാബിറ്റ്",
+    "other|": "മെഗാബിറ്റ്"
+   }
+  },
+  "digital-megabyte": {
+   "gender": "",
+   "short": [
+    "MB"
+   ],
+   "forms": {
+    "one|": "മെഗാബൈറ്റ്",
+    "other|": "മെഗാബൈറ്റ്"
+   }
+  },
+  "digital-petabyte": {
+   "gender": "",
+   "short": [
+    "PB"
+   ],
+   "forms": {
+    "one|": "പെറ്റാബൈറ്റ്",
+    "other|": "പെറ്റാബൈറ്റ്"
+   }
+  },
+  "digital-terabit": {
+   "gender": "",
+   "short": [
+    "Tb"
+   ],
+   "forms": {
+    "one|": "ടെറാബിറ്റ്",
+    "other|": "ടെറാബിറ്റ്"
+   }
+  },
+  "digital-terabyte": {
+   "gender": "",
+   "short": [
+    "TB"
+   ],
+   "forms": {
+    "one|": "ടെറാബൈറ്റ്",
+    "other|": "ടെറാബൈറ്റ്"
+   }
+  },
+  "duration-century": {
+   "gender": "neuter",
+   "short": [
+    "c",
+    "നൂ."
+   ],
+   "forms": {
+    "one|": "നൂറ്റാണ്ട്",
+    "one|accusative": "നൂറ്റാണ്ടിനെ",
+    "one|dative": "നൂറ്റാണ്ടിന്",
+    "one|genitive": "നൂറ്റാണ്ടിന്റെ",
+    "one|instrumental": "നൂറ്റാണ്ട് കൊണ്ട്",
+    "one|locative": "നൂറ്റാണ്ടിൽ",
+    "one|sociative": "നൂറ്റാണ്ടിനോട്",
+    "other|": "നൂറ്റാണ്ടുകൾ",
+    "other|accusative": "നൂറ്റാണ്ടുകളുടെ",
+    "other|dative": "നൂറ്റാണ്ടിലെ",
+    "other|genitive": "നൂറ്റാണ്ടിന്റെ",
+    "other|instrumental": "നൂറ്റാണ്ട് കൊണ്ട്",
+    "other|locative": "നൂറ്റാണ്ടിൽ",
+    "other|sociative": "നൂറ്റാണ്ടിനോട്"
+   }
+  },
+  "duration-day": {
+   "gender": "neuter",
+   "short": [
+    "d",
+    "ദിവസം‌"
+   ],
+   "forms": {
+    "one|": "ദിവസം",
+    "one|accusative": "ദിവസത്തെ",
+    "one|dative": "ദിവസത്തിന്",
+    "one|genitive": "ദിവസത്തിന്റെ",
+    "one|instrumental": "ദിവസം കൊണ്ട്",
+    "one|locative": "ദിവസത്തിൽ",
+    "one|sociative": "ദിവസത്തോട്",
+    "other|": "ദിവസം",
+    "other|accusative": "ദിവസത്തെ",
+    "other|dative": "ദിവസത്തിന്",
+    "other|genitive": "ദിവസത്തിന്റെ",
+    "other|instrumental": "ദിവസം കൊണ്ട്",
+    "other|locative": "ദിവസത്തിൽ",
+    "other|sociative": "ദിവസത്തോട്"
+   }
+  },
+  "duration-decade": {
+   "gender": "neuter",
+   "short": [
+    "dec",
+    "ദശാബ്‌ദം"
+   ],
+   "forms": {
+    "one|accusative": "ദശാബ്‌ദത്തിനെ",
+    "one|dative": "ദശാബ്‌ദത്തിന്",
+    "one|genitive": "ദശാബ്‌ദത്തിന്റെ",
+    "one|instrumental": "ദശാബ്‌ദം കൊണ്ട്",
+    "one|locative": "ദശാബ്‌ദത്തിൽ",
+    "one|sociative": "ദശാബ്‌ദത്തിനോട്",
+    "other|": "ദശാബ്‌ദം",
+    "other|accusative": "ദശാബ്‌ദങ്ങളിലെ",
+    "other|dative": "ദശാബ്‌ദങ്ങളിലെ",
+    "other|genitive": "ദശാബ്‌ദത്തിന്റെ",
+    "other|instrumental": "ദശാബ്‌ദത്തിനാൽ",
+    "other|locative": "ദശാബ്‌ദങ്ങളിൽ",
+    "other|sociative": "ദശാബ്‌ദങ്ങളോട്"
+   }
+  },
+  "duration-hour": {
+   "gender": "neuter",
+   "short": [
+    "hr"
+   ],
+   "forms": {
+    "one|": "മണിക്കൂർ",
+    "one|accusative": "മണിക്കൂറിനെ",
+    "one|dative": "മണിക്കൂറിന്",
+    "one|genitive": "മണിക്കൂറിന്റെ",
+    "one|instrumental": "മണിക്കൂർ കൊണ്ട്",
+    "one|locative": "മണിക്കൂറിൽ",
+    "one|sociative": "മണിക്കൂറിനോട്",
+    "other|": "മണിക്കൂർ",
+    "other|accusative": "മണിക്കൂറിനെ",
+    "other|dative": "മണിക്കൂറിന്",
+    "other|genitive": "മണിക്കൂറിന്റെ",
+    "other|instrumental": "മണിക്കൂർ കൊണ്ട്",
+    "other|locative": "മണിക്കൂറിൽ",
+    "other|sociative": "മണിക്കൂറിനോട്"
+   }
+  },
+  "duration-microsecond": {
+   "gender": "",
+   "short": [
+    "μs"
+   ],
+   "forms": {
+    "one|": "മൈക്രോസെക്കൻഡ്",
+    "other|": "മൈക്രോസെക്കൻഡ്"
+   }
+  },
+  "duration-millisecond": {
+   "gender": "",
+   "short": [
+    "ms"
+   ],
+   "forms": {
+    "one|": "മില്ലിസെക്കൻഡ്",
+    "other|": "മില്ലിസെക്കൻഡ്"
+   }
+  },
+  "duration-minute": {
+   "gender": "neuter",
+   "short": [
+    "min"
+   ],
+   "forms": {
+    "one|": "മിനിറ്റ്",
+    "one|accusative": "മിനിറ്റിനെ",
+    "one|dative": "മിനിറ്റിന്",
+    "one|genitive": "മിനിറ്റിന്റെ",
+    "one|instrumental": "മിനിറ്റ് കൊണ്ട്",
+    "one|locative": "മിനിറ്റിൽ",
+    "one|sociative": "മിനിറ്റിനോട്",
+    "other|": "മിനിറ്റ്",
+    "other|accusative": "മിനിറ്റിനെ",
+    "other|dative": "മിനിറ്റിന്",
+    "other|genitive": "മിനിറ്റിന്റെ",
+    "other|instrumental": "മിനിറ്റ് കൊണ്ട്",
+    "other|locative": "മിനിറ്റിൽ",
+    "other|sociative": "മിനിറ്റിനോട്"
+   }
+  },
+  "duration-month": {
+   "gender": "neuter",
+   "short": [
+    "m",
+    "മാസം"
+   ],
+   "forms": {
+    "one|accusative": "മാസത്തെ",
+    "one|dative": "മാസത്തിന്",
+    "one|genitive": "മാസത്തിന്റെ",
+    "one|instrumental": "മാസം കൊണ്ട്",
+    "one|locative": "മാസത്തിൽ",
+    "one|sociative": "മാസത്തോട്",
+    "other|": "മാസം",
+    "other|accusative": "മാസത്തെ",
+    "other|dative": "മാസത്തിന്",
+    "other|genitive": "മാസത്തിന്റെ",
+    "other|instrumental": "മാസം കൊണ്ട്",
+    "other|locative": "മാസത്തിൽ",
+    "other|sociative": "മാസത്തോട്"
+   }
+  },
+  "duration-nanosecond": {
+   "gender": "",
+   "short": [
+    "ns"
+   ],
+   "forms": {
+    "one|": "നാനോസെക്കൻഡ്",
+    "other|": "നാനോസെക്കൻഡ്"
+   }
+  },
+  "duration-night": {
+   "gender": "",
+   "short": [
+    "രാത്രി",
+    "രാത്രികൾ"
+   ],
+   "forms": {
+    "one|": "രാത്രി",
+    "other|": "രാത്രികൾ"
+   }
+  },
+  "duration-quarter": {
+   "gender": "",
+   "short": [
+    "പാദം",
+    "പാദങ്ങൾ"
+   ],
+   "forms": {
+    "one|": "പാദം",
+    "other|": "പാദങ്ങൾ"
+   }
+  },
+  "duration-second": {
+   "gender": "neuter",
+   "short": [
+    "sec"
+   ],
+   "forms": {
+    "one|": "സെക്കൻഡ്",
+    "one|accusative": "സെക്കൻഡിനെ",
+    "one|dative": "സെക്കൻഡിന്",
+    "one|genitive": "സെക്കൻഡിന്റെ",
+    "one|instrumental": "സെക്കൻഡ് കൊണ്ട്",
+    "one|locative": "സെക്കൻഡിൽ",
+    "one|sociative": "സെക്കൻഡിനോട്",
+    "other|": "സെക്കൻഡ്",
+    "other|accusative": "സെക്കൻഡിനെ",
+    "other|dative": "സെക്കൻഡിന്",
+    "other|genitive": "സെക്കൻഡിന്റെ",
+    "other|instrumental": "സെക്കൻഡ് കൊണ്ട്",
+    "other|locative": "സെക്കൻഡിൽ",
+    "other|sociative": "സെക്കൻഡിനോട്"
+   }
+  },
+  "duration-week": {
+   "gender": "neuter",
+   "short": [
+    "w",
+    "ആ"
+   ],
+   "forms": {
+    "one|": "ആഴ്ച",
+    "one|accusative": "ആഴ്ചയെ",
+    "one|dative": "ആഴ്ചയ്ക്ക്",
+    "one|genitive": "ആഴ്ചയുടെ",
+    "one|instrumental": "ആഴ്ച കൊണ്ട്",
+    "one|locative": "ആഴ്ചയിൽ",
+    "one|sociative": "ആഴ്ചയോട്",
+    "other|": "ആഴ്ച",
+    "other|accusative": "ആഴ്ചയെ",
+    "other|dative": "ആഴ്ചയ്ക്ക്",
+    "other|genitive": "ആഴ്ചയുടെ",
+    "other|instrumental": "ആഴ്ച കൊണ്ട്",
+    "other|locative": "ആഴ്ചയിൽ",
+    "other|sociative": "ആഴ്ചയോട്"
+   }
+  },
+  "duration-year": {
+   "gender": "neuter",
+   "short": [
+    "y",
+    "വ"
+   ],
+   "forms": {
+    "one|": "വർഷം",
+    "one|accusative": "വർഷത്തെ",
+    "one|dative": "വർഷത്തിന്",
+    "one|genitive": "വർഷത്തിന്റെ",
+    "one|instrumental": "വർഷം കൊണ്ട്",
+    "one|locative": "വർഷത്തിൽ",
+    "one|sociative": "വർഷത്തോട്",
+    "other|": "വർഷം",
+    "other|accusative": "വർഷത്തെ",
+    "other|dative": "വർഷത്തിന്",
+    "other|genitive": "വർഷത്തിന്റെ",
+    "other|instrumental": "വർഷം കൊണ്ട്",
+    "other|locative": "വർഷത്തിൽ",
+    "other|sociative": "വർഷത്തോട്"
+   }
+  },
+  "electric-ampere": {
+   "gender": "neuter",
+   "short": [
+    "A"
+   ],
+   "forms": {
+    "one|": "ആമ്പിയർ",
+    "one|accusative": "ആമ്പിയറിനെ",
+    "one|dative": "ആമ്പിയറിന്",
+    "one|genitive": "ആമ്പിയറിന്റെ",
+    "one|locative": "ആമ്പിയറിൽ",
+    "one|sociative": "ആമ്പിയറിനോട്",
+    "other|": "ആമ്പിയർ",
+    "other|accusative": "ആമ്പിയറിനെ",
+    "other|dative": "ആമ്പിയറിന്",
+    "other|genitive": "ആമ്പിയറിന്റെ",
+    "other|instrumental": "ആമ്പിയറിനാൽ",
+    "other|locative": "ആമ്പിയറിൽ",
+    "other|sociative": "ആമ്പിയറിനോട്"
+   }
+  },
+  "electric-coulomb": {
+   "gender": "",
+   "short": [
+    "C"
+   ],
+   "forms": {
+    "one|": "കൂളോം",
+    "other|": "കൂളോം"
+   }
+  },
+  "electric-farad": {
+   "gender": "",
+   "short": [
+    "F"
+   ],
+   "forms": {
+    "one|": "ഫാരഡ്",
+    "other|": "ഫാരഡ്"
+   }
+  },
+  "electric-henry": {
+   "gender": "",
+   "short": [
+    "H"
+   ],
+   "forms": {
+    "one|": "ഹെൻറി",
+    "other|": "ഹെൻറി"
+   }
+  },
+  "electric-milliampere": {
+   "gender": "",
+   "short": [
+    "mA"
+   ],
+   "forms": {
+    "one|": "മില്ലിആമ്പിയർ",
+    "other|": "മില്ലിആമ്പിയർ"
+   }
+  },
+  "electric-ohm": {
+   "gender": "neuter",
+   "short": [
+    "Ω"
+   ],
+   "forms": {
+    "one|": "ഓം",
+    "one|accusative": "ഓമിനെ",
+    "one|dative": "ഓമിന്",
+    "one|genitive": "ഓമിന്റെ",
+    "one|instrumental": "ഓമിനാൽ",
+    "one|locative": "ഓമിൽ",
+    "one|sociative": "ഓമിനോട്",
+    "other|": "ഓം",
+    "other|accusative": "ഓമിനെ",
+    "other|dative": "ഓമിന്",
+    "other|genitive": "ഓമിന്റെ",
+    "other|instrumental": "ഓമിനാൽ",
+    "other|locative": "ഓമിൽ",
+    "other|sociative": "ഓമിനോട്"
+   }
+  },
+  "electric-siemens": {
+   "gender": "",
+   "short": [
+    "S"
+   ],
+   "forms": {
+    "one|": "സീമൻസ്",
+    "other|": "സീമൻസ്"
+   }
+  },
+  "electric-volt": {
+   "gender": "neuter",
+   "short": [
+    "V"
+   ],
+   "forms": {
+    "one|": "വോൾട്ട്",
+    "one|accusative": "വോൾട്ടിനെ",
+    "one|dative": "വോൾട്ടിന്",
+    "one|genitive": "വോൾട്ടിന്റെ",
+    "one|instrumental": "വോൾട്ടിനാൽ",
+    "one|locative": "വോൾട്ടിൽ",
+    "one|sociative": "വോൾട്ടിനോട്",
+    "other|": "വോൾട്ട്",
+    "other|accusative": "വോൾട്ടിനെ",
+    "other|dative": "വോൾട്ടിന്",
+    "other|genitive": "വോൾട്ടിന്റെ",
+    "other|instrumental": "വോൾട്ടിനാൽ",
+    "other|locative": "വോൾട്ടിൽ",
+    "other|sociative": "വോൾട്ടിനോട്"
+   }
+  },
+  "energy-becquerel": {
+   "gender": "",
+   "short": [
+    "Bq"
+   ],
+   "forms": {
+    "other|": "ബെക്കറൽ"
+   }
+  },
+  "energy-british-thermal-unit": {
+   "gender": "",
+   "short": [
+    "Btu"
+   ],
+   "forms": {
+    "one|": "ബ്രിട്ടീഷ് തെർമൽ യൂണിറ്റ്",
+    "other|": "ബ്രിട്ടീഷ് തെർമൽ യൂണിറ്റുകൾ"
+   }
+  },
+  "energy-calorie": {
+   "gender": "neuter",
+   "short": [
+    "cal"
+   ],
+   "forms": {
+    "one|": "കലോറി",
+    "one|accusative": "കലോറിയെ",
+    "one|dative": "കലോറിക്ക്",
+    "one|genitive": "കലോറിയുടെ",
+    "one|instrumental": "കലോറിയാൽ",
+    "one|locative": "കലോറിയിൽ",
+    "one|sociative": "കലോറിയോട്",
+    "other|": "കലോറി",
+    "other|accusative": "കലോറിയെ",
+    "other|dative": "കലോറിക്ക്",
+    "other|genitive": "കലോറിയുടെ",
+    "other|instrumental": "കലോറിയാൽ",
+    "other|locative": "കലോറിയിൽ",
+    "other|sociative": "കലോറിയോട്"
+   }
+  },
+  "energy-calorie-it": {
+   "gender": "",
+   "short": [
+    "cal-IT"
+   ],
+   "forms": {
+    "one|": "കലോറി [IT]",
+    "other|": "കലോറി [IT]"
+   }
+  },
+  "energy-electronvolt": {
+   "gender": "",
+   "short": [
+    "eV"
+   ],
+   "forms": {
+    "one|": "ഇലക്ട്രോൺവോൾട്ട്",
+    "other|": "ഇലക്ട്രോൺവോൾട്ട്"
+   }
+  },
+  "energy-foodcalorie": {
+   "gender": "",
+   "short": [
+    "Cal"
+   ],
+   "forms": {
+    "one|": "കലോറി",
+    "other|": "കലോറി"
+   }
+  },
+  "energy-gray": {
+   "gender": "",
+   "short": [
+    "Gy"
+   ],
+   "forms": {
+    "one|": "ഗ്രേ",
+    "other|": "ഗ്രേ"
+   }
+  },
+  "energy-joule": {
+   "gender": "neuter",
+   "short": [
+    "J"
+   ],
+   "forms": {
+    "one|": "ജൂൾ",
+    "one|accusative": "ജൂളിനെ",
+    "one|dative": "ജൂളിന്",
+    "one|genitive": "ജൂളിന്റെ",
+    "one|instrumental": "ജൂളിനാൽ",
+    "one|locative": "ജൂളിൽ",
+    "one|sociative": "ജൂളിനോട്",
+    "other|": "ജൂൾ",
+    "other|accusative": "ജൂളിനെ",
+    "other|dative": "ജൂളിന്",
+    "other|genitive": "ജൂളിന്റെ",
+    "other|instrumental": "ജൂളിനാൽ",
+    "other|locative": "ജൂളിൽ",
+    "other|sociative": "ജൂളിനോട്"
+   }
+  },
+  "energy-kilocalorie": {
+   "gender": "",
+   "short": [
+    "kcal"
+   ],
+   "forms": {
+    "one|": "കിലോകലോറി",
+    "other|": "കിലോകലോറി"
+   }
+  },
+  "energy-kilojoule": {
+   "gender": "",
+   "short": [
+    "kJ"
+   ],
+   "forms": {
+    "one|": "കിലോജൂൾ",
+    "other|": "കിലോജൂൾ"
+   }
+  },
+  "energy-kilowatt-hour": {
+   "gender": "",
+   "short": [
+    "kWh"
+   ],
+   "forms": {
+    "one|": "കിലോവാട്ട്/മണിക്കൂർ",
+    "other|": "കിലോവാട്ട്/മണിക്കൂർ"
+   }
+  },
+  "energy-sievert": {
+   "gender": "",
+   "short": [
+    "Sv"
+   ],
+   "forms": {
+    "one|": "സീവെർട്ട്",
+    "other|": "സീവെർട്ട്"
+   }
+  },
+  "energy-therm-us": {
+   "gender": "",
+   "short": [
+    "US therm",
+    "US തേം"
+   ],
+   "forms": {
+    "other|": "US തേം"
+   }
+  },
+  "force-kilogram-force": {
+   "gender": "",
+   "short": [
+    "kgf"
+   ],
+   "forms": {
+    "one|": "കിലോഗ്രാം ഫോഴ്സ്",
+    "other|": "കിലോഗ്രാം ഫോഴ്സ്"
+   }
+  },
+  "force-kilowatt-hour-per-100-kilometer": {
+   "gender": "",
+   "short": [
+    "kWh/100km"
+   ],
+   "forms": {
+    "one|": "കിലോവാട്ട് മണിക്കൂ൪ പെ൪ 100 കിലോമീറ്റ൪",
+    "other|": "കിലോവാട്ട് മണിക്കൂ൪ പെ൪ 100 കിലോമീറ്റ൪"
+   }
+  },
+  "force-newton": {
+   "gender": "neuter",
+   "short": [
+    "N"
+   ],
+   "forms": {
+    "one|": "ന്യൂട്ടൻ",
+    "one|accusative": "ന്യൂട്ടനെ",
+    "one|dative": "ന്യൂട്ടന്",
+    "one|genitive": "ന്യൂട്ടന്റെ",
+    "one|instrumental": "ന്യൂട്ടനാൽ",
+    "one|locative": "ന്യൂട്ടനിൽ",
+    "one|sociative": "ന്യൂട്ടനോട്",
+    "other|": "ന്യൂട്ടൻ",
+    "other|accusative": "ന്യൂട്ടനെ",
+    "other|dative": "ന്യൂട്ടന്",
+    "other|genitive": "ന്യൂട്ടന്റെ",
+    "other|instrumental": "ന്യൂട്ടനാൽ",
+    "other|locative": "ന്യൂട്ടനിൽ",
+    "other|sociative": "ന്യൂട്ടനോട്"
+   }
+  },
+  "force-pound-force": {
+   "gender": "",
+   "short": [
+    "lbf"
+   ],
+   "forms": {
+    "one|": "പൗണ്ട് ഓഫ് ഫോഴ്സ്",
+    "other|": "പൗണ്ട്സ് ഓഫ് ഫോഴ്സ്"
+   }
+  },
+  "frequency-gigahertz": {
+   "gender": "",
+   "short": [
+    "GHz"
+   ],
+   "forms": {
+    "one|": "ഗിഗാഹെർട്സ്",
+    "other|": "ഗിഗാഹെർട്സ്"
+   }
+  },
+  "frequency-hertz": {
+   "gender": "neuter",
+   "short": [
+    "Hz"
+   ],
+   "forms": {
+    "one|": "ഹെർട്സ്",
+    "one|accusative": "ഹെർട്സിനെ",
+    "one|dative": "ഹെർ‌ട്സിന്",
+    "one|genitive": "ഹെർട്സിന്റെ",
+    "one|instrumental": "ഹെർട്സിനാൽ",
+    "one|locative": "ഹെർട്സിൽ",
+    "one|sociative": "ഹെർട്സിനോട്",
+    "other|": "ഹെർട്സ്",
+    "other|accusative": "ഹെർട്സിനെ",
+    "other|dative": "ഹെർട്സിന്",
+    "other|genitive": "ഹെർട്സിന്റെ",
+    "other|instrumental": "ഹെർട്‌സിനാൽ",
+    "other|locative": "ഹെർട്സിൽ",
+    "other|sociative": "ഹെർട്സിനോട്"
+   }
+  },
+  "frequency-kilohertz": {
+   "gender": "",
+   "short": [
+    "kHz"
+   ],
+   "forms": {
+    "one|": "കിലോഹെർട്സ്",
+    "other|": "കിലോഹെർട്സ്"
+   }
+  },
+  "frequency-megahertz": {
+   "gender": "",
+   "short": [
+    "MHz"
+   ],
+   "forms": {
+    "one|": "മെഗാഹെർട്സ്",
+    "other|": "മെഗാഹെർട്സ്"
+   }
+  },
+  "graphics-dot": {
+   "gender": "",
+   "short": [
+    "ഡോട്ട്",
+    "ഡോട്ട്സ്"
+   ],
+   "forms": {
+    "one|": "ഡോട്ട്",
+    "other|": "ഡോട്ട്സ്"
+   }
+  },
+  "graphics-dot-per-centimeter": {
+   "gender": "",
+   "short": [
+    "dpcm"
+   ],
+   "forms": {
+    "one|": "ഡോട്ട് പ൪ സെന്റിമീറ്റ൪",
+    "other|": "ഡോട്ട്സ് പ൪ സെന്റിമീറ്റ൪"
+   }
+  },
+  "graphics-dot-per-inch": {
+   "gender": "",
+   "short": [
+    "dpi"
+   ],
+   "forms": {
+    "one|": "ഡോട്ട്സ് പ൪ ഇഞ്ച്",
+    "other|": "ഡോട്ട്സ് പ൪ ഇഞ്ച്"
+   }
+  },
+  "graphics-em": {
+   "gender": "neuter",
+   "short": [
+    "em"
+   ],
+   "forms": {
+    "one|accusative": "em-നെ",
+    "one|dative": "em-ന്",
+    "one|genitive": "em-ന്റെ",
+    "one|instrumental": "em കൊണ്ട്",
+    "one|locative": "em-ൽ",
+    "one|sociative": "em-നോട്",
+    "other|": "ems",
+    "other|accusative": "ems-നെ",
+    "other|dative": "ems-ന്",
+    "other|genitive": "ems-ന്റെ",
+    "other|instrumental": "ems കൊണ്ട്",
+    "other|locative": "ems-ൽ",
+    "other|sociative": "ems-നോട്"
+   }
+  },
+  "graphics-megapixel": {
+   "gender": "",
+   "short": [
+    "MP"
+   ],
+   "forms": {
+    "one|": "മെഗാപിക്സൽ",
+    "other|": "മെഗാപിക്സൽസ്"
+   }
+  },
+  "graphics-pixel": {
+   "gender": "neuter",
+   "short": [
+    "px"
+   ],
+   "forms": {
+    "one|": "പിക്സൽ",
+    "one|accusative": "പിക്സലിനെ",
+    "one|dative": "പിക്സലിന്",
+    "one|genitive": "പിക്സലിന്റെ",
+    "one|instrumental": "പിക്സൽ കൊണ്ട്",
+    "one|locative": "പിക്സലിൽ",
+    "one|sociative": "പിക്സലിനോട്",
+    "other|": "പിക്സൽ",
+    "other|accusative": "പിക്സലിനെ",
+    "other|dative": "പിക്സലിന്",
+    "other|genitive": "പിക്സലിന്റെ",
+    "other|instrumental": "പിക്സൽ കൊണ്ട്",
+    "other|locative": "പിക്സലിൽ",
+    "other|sociative": "പിക്സലിനോട്"
+   }
+  },
+  "graphics-pixel-per-centimeter": {
+   "gender": "",
+   "short": [
+    "ppcm"
+   ],
+   "forms": {
+    "one|": "പിക്സൽ പ൪ സെന്റിമീറ്റ൪",
+    "other|": "പിക്സൽസ് പ൪ സെന്റിമീറ്റ൪"
+   }
+  },
+  "graphics-pixel-per-inch": {
+   "gender": "",
+   "short": [
+    "ppi"
+   ],
+   "forms": {
+    "one|": "പിക്സൽ പ൪ ഇഞ്ച്",
+    "other|": "പിക്സൽസ് പ൪ ഇഞ്ച്"
+   }
+  },
+  "length-astronomical-unit": {
+   "gender": "",
+   "short": [
+    "au"
+   ],
+   "forms": {
+    "one|": "ജ്യോതിശാസ്‌ത്ര യൂണിറ്റ്",
+    "other|": "ജ്യോതിശാസ്‌ത്ര യൂണിറ്റ്"
+   }
+  },
+  "length-centimeter": {
+   "gender": "",
+   "short": [
+    "cm"
+   ],
+   "forms": {
+    "one|": "സെന്റീമീറ്റർ",
+    "other|": "സെന്റീമീറ്റർ"
+   }
+  },
+  "length-decimeter": {
+   "gender": "",
+   "short": [
+    "dm"
+   ],
+   "forms": {
+    "one|": "ഡെസീമീറ്റർ",
+    "other|": "ഡെസീമീറ്റർ"
+   }
+  },
+  "length-fathom": {
+   "gender": "",
+   "short": [
+    "fth",
+    "ഫാ."
+   ],
+   "forms": {
+    "one|": "ഫാതം",
+    "other|": "ഫാതം"
+   }
+  },
+  "length-foot": {
+   "gender": "",
+   "short": [
+    "ft"
+   ],
+   "forms": {
+    "one|": "ft"
+   }
+  },
+  "length-furlong": {
+   "gender": "",
+   "short": [
+    "fur",
+    "ഫർ."
+   ],
+   "forms": {
+    "one|": "ഫർലോങ്",
+    "other|": "ഫർലോങ്"
+   }
+  },
+  "length-inch": {
+   "gender": "",
+   "short": [
+    "in"
+   ],
+   "forms": {
+    "one|": "in"
+   }
+  },
+  "length-kilometer": {
+   "gender": "",
+   "short": [
+    "km"
+   ],
+   "forms": {
+    "one|": "കിലോമീറ്റർ",
+    "other|": "കിലോമീറ്റർ"
+   }
+  },
+  "length-light-year": {
+   "gender": "",
+   "short": [
+    "ly"
+   ],
+   "forms": {
+    "one|": "പ്രകാശവർഷം",
+    "other|": "പ്രകാശവർഷം"
+   }
+  },
+  "length-meter": {
+   "gender": "neuter",
+   "short": [
+    "m"
+   ],
+   "forms": {
+    "one|": "മീറ്റർ",
+    "one|accusative": "മീറ്ററിനെ",
+    "one|dative": "മീറ്ററിന്",
+    "one|genitive": "മീറ്ററിന്റെ",
+    "one|instrumental": "മീറ്റർ കൊണ്ട്",
+    "one|locative": "മീറ്ററിൽ",
+    "one|sociative": "മീറ്ററിനോട്",
+    "other|": "മീറ്റർ",
+    "other|accusative": "മീറ്ററിനെ",
+    "other|dative": "മീറ്ററിന്",
+    "other|genitive": "മീറ്ററിന്റെ",
+    "other|instrumental": "മീറ്റർ കൊണ്ട്",
+    "other|locative": "മീറ്ററിൽ",
+    "other|sociative": "മീറ്ററിനോട്"
+   }
+  },
+  "length-micrometer": {
+   "gender": "",
+   "short": [
+    "μm"
+   ],
+   "forms": {
+    "one|": "മൈക്രോമീറ്റർ",
+    "other|": "മൈക്രോമീറ്റർ"
+   }
+  },
+  "length-mile": {
+   "gender": "",
+   "short": [
+    "mi"
+   ],
+   "forms": {
+    "one|": "mi"
+   }
+  },
+  "length-mile-scandinavian": {
+   "gender": "neuter",
+   "short": [
+    "smi"
+   ],
+   "forms": {
+    "one|": "സ്കാൻഡിനേവിയൻ മൈൽ",
+    "one|accusative": "സ്കാൻഡിനേവിയൻ മൈലിനെ",
+    "one|dative": "സ്കാൻഡിനേവിയൻ മൈലിന്",
+    "one|genitive": "സ്കാൻഡിനേവിയൻ മൈലിന്റെ",
+    "one|instrumental": "സ്കാൻഡിനേവിയൻ മൈൽ കൊണ്ട്",
+    "one|locative": "സ്കാൻഡിനേവിയൻ മൈലിൽ",
+    "one|sociative": "സ്കാൻഡിനേവിയൻ മൈലിനോട്",
+    "other|": "സ്കാൻഡിനേവിയൻ മൈൽ",
+    "other|accusative": "സ്കാൻഡിനേവിയൻ മൈലിനെ",
+    "other|dative": "സ്കാൻഡിനേവിയൻ മൈലിന്റെ",
+    "other|genitive": "സ്കാൻഡിനേവിയൻ മൈലിന്",
+    "other|instrumental": "സ്കാൻഡിനേവിയൻ മൈൽ കൊണ്ട്",
+    "other|locative": "സ്കാൻഡിനേവിയൻ മൈലിൽ",
+    "other|sociative": "സ്കാൻഡിനേവിയൻ മൈലിനോട്"
+   }
+  },
+  "length-millimeter": {
+   "gender": "",
+   "short": [
+    "mm"
+   ],
+   "forms": {
+    "one|": "മില്ലീമീറ്റർ",
+    "other|": "മില്ലീമീറ്റർ"
+   }
+  },
+  "length-nanometer": {
+   "gender": "",
+   "short": [
+    "nm"
+   ],
+   "forms": {
+    "one|": "നാനോമീറ്റർ",
+    "other|": "നാനോമീറ്റർ"
+   }
+  },
+  "length-nautical-mile": {
+   "gender": "",
+   "short": [
+    "nmi"
+   ],
+   "forms": {
+    "one|": "നോട്ടിക്കൽ മൈൽ",
+    "other|": "നോട്ടിക്കൽ മൈൽ"
+   }
+  },
+  "length-parsec": {
+   "gender": "",
+   "short": [
+    "pc"
+   ],
+   "forms": {
+    "one|": "പാർസെക്",
+    "other|": "പാർസെക്"
+   }
+  },
+  "length-picometer": {
+   "gender": "",
+   "short": [
+    "pm"
+   ],
+   "forms": {
+    "one|": "പൈക്കോമീറ്റർ",
+    "other|": "പൈക്കോമീറ്റർ"
+   }
+  },
+  "length-point": {
+   "gender": "",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "one|": "പോയിന്റ്",
+    "other|": "പോയിന്റ്"
+   }
+  },
+  "length-yard": {
+   "gender": "",
+   "short": [
+    "yd"
+   ],
+   "forms": {
+    "one|": "യാർഡ്",
+    "other|": "യാർഡ്"
+   }
+  },
+  "light-candela": {
+   "gender": "neuter",
+   "short": [
+    "cd"
+   ],
+   "forms": {
+    "one|accusative": "കാൻഡെലയെ",
+    "one|dative": "കാൻഡെലയ്ക്ക്",
+    "one|genitive": "കാൻഡെലയുടെ",
+    "one|instrumental": "കാൻഡെലയാൽ",
+    "one|locative": "കാൻഡെലയിൽ",
+    "one|sociative": "കാൻഡെലയോട്",
+    "other|accusative": "കാൻഡെലയെ",
+    "other|dative": "കാൻഡെലയ്ക്ക്",
+    "other|genitive": "കാൻഡെലയുടെ",
+    "other|instrumental": "കാൻഡെലയാൽ",
+    "other|locative": "കാൻഡെലയിൽ",
+    "other|sociative": "കാൻഡെലയോട്"
+   }
+  },
+  "light-lumen": {
+   "gender": "neuter",
+   "short": [
+    "lm"
+   ],
+   "forms": {
+    "one|accusative": "ലൂമെനെ",
+    "one|dative": "ലൂമെന്",
+    "one|genitive": "ലൂമെന്റെ",
+    "one|instrumental": "ലൂമെനാൽ",
+    "one|locative": "ലൂമെനിൽ",
+    "one|sociative": "ലൂമെനോട്",
+    "other|accusative": "ലൂമെനെ",
+    "other|dative": "ലൂമെന്",
+    "other|genitive": "ലൂമെന്റെ",
+    "other|instrumental": "ലൂമെനാൽ",
+    "other|locative": "ലൂമെനിൽ",
+    "other|sociative": "ലൂമെനോട്"
+   }
+  },
+  "light-lux": {
+   "gender": "neuter",
+   "short": [
+    "lx"
+   ],
+   "forms": {
+    "one|": "ലക്സ്",
+    "one|accusative": "ലക്സിനെ",
+    "one|dative": "ലക്‌സിന്",
+    "one|genitive": "ലക്‌സിന്റെ",
+    "one|instrumental": "ലക്‌സിനാൽ",
+    "one|locative": "ലക്‌സിൽ",
+    "one|sociative": "ലക്‌സിനോട്",
+    "other|": "ലക്സ്",
+    "other|accusative": "ലക്‌സിനെ",
+    "other|dative": "ലക്‌സിന്",
+    "other|genitive": "ലക്‌സിന്റെ",
+    "other|instrumental": "ലക്‌സിനാൽ",
+    "other|locative": "ലക്‌സിൽ",
+    "other|sociative": "ലക്‌സിനോട്"
+   }
+  },
+  "light-solar-luminosity": {
+   "gender": "",
+   "short": [
+    "L☉"
+   ],
+   "forms": {
+    "one|": "സോളാർ ലുമിനോസിറ്റി",
+    "other|": "സോളാർ ലുമിനോസിറ്റീസ്"
+   }
+  },
+  "magnetic-tesla": {
+   "gender": "",
+   "short": [
+    "T"
+   ],
+   "forms": {
+    "one|": "ടെസ്‌ല",
+    "other|": "ടെസ്‌ല"
+   }
+  },
+  "magnetic-weber": {
+   "gender": "",
+   "short": [
+    "Wb"
+   ],
+   "forms": {
+    "one|": "വെയ്ബർ",
+    "other|": "വെയ്ബർ"
+   }
+  },
+  "mass-carat": {
+   "gender": "neuter",
+   "short": [
+    "CD"
+   ],
+   "forms": {
+    "one|": "കാരറ്റ്",
+    "one|accusative": "കാരറ്റിനെ",
+    "one|dative": "കാരറ്റിന്",
+    "one|genitive": "കാരറ്റിന്റെ",
+    "one|instrumental": "കാരറ്റിനാൽ",
+    "one|locative": "കാരറ്റിൽ",
+    "one|sociative": "കാരറ്റിനോട്",
+    "other|": "കാരറ്റ്",
+    "other|accusative": "കാരറ്റിനെ",
+    "other|dative": "കാരറ്റിന്",
+    "other|genitive": "കാരറ്റിന്റെ",
+    "other|instrumental": "കാരറ്റിനാൽ",
+    "other|locative": "കാരറ്റിൽ",
+    "other|sociative": "കാരറ്റിനോട്"
+   }
+  },
+  "mass-dalton": {
+   "gender": "",
+   "short": [
+    "Da"
+   ],
+   "forms": {
+    "one|": "ഡാൽട്ടൺ",
+    "other|": "ഡാൽട്ടൺ"
+   }
+  },
+  "mass-earth-mass": {
+   "gender": "",
+   "short": [
+    "M⊕"
+   ],
+   "forms": {
+    "one|": "ഭൂപിണ്ഡം",
+    "other|": "ഭൂപിണ്ഡം"
+   }
+  },
+  "mass-grain": {
+   "gender": "",
+   "short": [
+    "grain",
+    "gr"
+   ],
+   "forms": {
+    "other|": "gr"
+   }
+  },
+  "mass-gram": {
+   "gender": "neuter",
+   "short": [
+    "g"
+   ],
+   "forms": {
+    "one|": "g",
+    "one|accusative": "ഗ്രാമിനെ",
+    "one|dative": "ഗ്രാമിന്",
+    "one|genitive": "ഗ്രാമിന്റെ",
+    "one|instrumental": "ഗ്രാമിനാൽ",
+    "one|locative": "ഗ്രാമിൽ",
+    "one|sociative": "ഗ്രാമിനോട്",
+    "other|accusative": "ഗ്രാമിനെ",
+    "other|dative": "ഗ്രാമിന്",
+    "other|genitive": "ഗ്രാമിന്റെ",
+    "other|instrumental": "ഗ്രാമിനാൽ",
+    "other|locative": "ഗ്രാമിൽ",
+    "other|sociative": "ഗ്രാമിനോട്"
+   }
+  },
+  "mass-kilogram": {
+   "gender": "neuter",
+   "short": [
+    "kg"
+   ],
+   "forms": {
+    "one|": "കിലോഗ്രാം",
+    "one|accusative": "കിലോഗ്രാമിനെ",
+    "one|dative": "കിലോഗ്രാമിന്",
+    "one|genitive": "കിലോഗ്രാമിന്റെ",
+    "one|instrumental": "കിലോഗ്രാമിനാൽ",
+    "one|locative": "കിലോഗ്രാമിൽ",
+    "one|sociative": "കിലോഗ്രാമിനോട്",
+    "other|": "കിലോഗ്രാം",
+    "other|accusative": "കിലോഗ്രാമിനാൽ",
+    "other|dative": "കിലോഗ്രാമിന്",
+    "other|genitive": "കിലോഗ്രാമിന്റെ",
+    "other|instrumental": "കിലോഗ്രാമിനാൽ",
+    "other|locative": "കിലോഗ്രാമിൽ",
+    "other|sociative": "കിലോഗ്രാമിനോട്"
+   }
+  },
+  "mass-microgram": {
+   "gender": "",
+   "short": [
+    "μg"
+   ],
+   "forms": {
+    "one|": "മൈക്രോഗ്രാം",
+    "other|": "മൈക്രോഗ്രാം"
+   }
+  },
+  "mass-milligram": {
+   "gender": "",
+   "short": [
+    "mg"
+   ],
+   "forms": {
+    "one|": "മില്ലിഗ്രാം",
+    "other|": "മില്ലിഗ്രാം"
+   }
+  },
+  "mass-ounce": {
+   "gender": "",
+   "short": [
+    "oz"
+   ],
+   "forms": {
+    "one|": "ഔൺസ്",
+    "other|": "ഔൺസ്"
+   }
+  },
+  "mass-ounce-troy": {
+   "gender": "",
+   "short": [
+    "oz t"
+   ],
+   "forms": {
+    "one|": "ട്രോയ് ഔൺസ്",
+    "other|": "ട്രോയ് ഔൺസ്"
+   }
+  },
+  "mass-pound": {
+   "gender": "",
+   "short": [
+    "lb"
+   ],
+   "forms": {
+    "one|": "പൗണ്ട്",
+    "other|": "പൗണ്ട്"
+   }
+  },
+  "mass-solar-mass": {
+   "gender": "",
+   "short": [
+    "M☉"
+   ],
+   "forms": {
+    "one|": "സൂര്യപിണ്ഡം",
+    "other|": "സൂര്യപിണ്ഡം"
+   }
+  },
+  "mass-stone": {
+   "gender": "",
+   "short": [
+    "st",
+    "സ്റ്റോ."
+   ],
+   "forms": {
+    "one|": "സ്റ്റോൺ",
+    "other|": "സ്റ്റോൺ"
+   }
+  },
+  "mass-ton": {
+   "gender": "",
+   "short": [
+    "tn"
+   ],
+   "forms": {
+    "one|": "tn"
+   }
+  },
+  "mass-tonne": {
+   "gender": "neuter",
+   "short": [
+    "t"
+   ],
+   "forms": {
+    "one|": "മെട്രിക് ടൺ",
+    "one|accusative": "മെട്രിക് ടണ്ണിനെ",
+    "one|dative": "മെട്രിക് ടണ്ണിന്",
+    "one|genitive": "മെട്രിക് ടണ്ണിന്റെ",
+    "one|instrumental": "മെട്രിക് ടണ്ണിനാൽ",
+    "one|locative": "മെട്രിക് ടണ്ണിൽ",
+    "one|sociative": "മെട്രിക് ടണ്ണിനോട്",
+    "other|": "മെട്രിക് ടൺ",
+    "other|accusative": "മെട്രിക് ടണ്ണിനെ",
+    "other|dative": "മെട്രിക് ടണ്ണിന്",
+    "other|genitive": "മെട്രിക് ടണ്ണിന്റെ",
+    "other|instrumental": "മെട്രിക് ടണ്ണിനാൽ",
+    "other|locative": "മെട്രിക് ടണ്ണിൽ",
+    "other|sociative": "മെട്രിക് ടണ്ണിനോട്"
+   }
+  },
+  "power-gigawatt": {
+   "gender": "",
+   "short": [
+    "GW"
+   ],
+   "forms": {
+    "one|": "ഗിഗാവാട്ട്",
+    "other|": "ഗിഗാവാട്ട്"
+   }
+  },
+  "power-horsepower": {
+   "gender": "",
+   "short": [
+    "hp"
+   ],
+   "forms": {
+    "one|": "കുതിരശക്തി",
+    "other|": "കുതിരശക്തി"
+   }
+  },
+  "power-kilowatt": {
+   "gender": "",
+   "short": [
+    "kW"
+   ],
+   "forms": {
+    "one|": "കിലോവാട്ട്",
+    "other|": "കിലോവാട്ട്"
+   }
+  },
+  "power-megawatt": {
+   "gender": "",
+   "short": [
+    "MW"
+   ],
+   "forms": {
+    "one|": "മെഗാവാട്ട്",
+    "other|": "മെഗാവാട്ട്"
+   }
+  },
+  "power-milliwatt": {
+   "gender": "",
+   "short": [
+    "mW"
+   ],
+   "forms": {
+    "one|": "മില്ലിവാട്ട്",
+    "other|": "മില്ലിവാട്ട്"
+   }
+  },
+  "power-watt": {
+   "gender": "neuter",
+   "short": [
+    "W"
+   ],
+   "forms": {
+    "one|": "വാട്ട്",
+    "one|accusative": "വാട്ടിനെ",
+    "one|dative": "വാട്ടിന്",
+    "one|genitive": "വാട്ടിന്റെ",
+    "one|instrumental": "വാട്ടിനാൽ",
+    "one|locative": "വാട്ടിൽ",
+    "one|sociative": "വാട്ടിനോട്",
+    "other|": "വാട്ട്",
+    "other|accusative": "വാട്ടിനെ",
+    "other|dative": "വാട്ടിന്",
+    "other|genitive": "വാട്ടിന്റെ",
+    "other|instrumental": "വാട്ടിനാൽ",
+    "other|locative": "വാട്ടിൽ",
+    "other|sociative": "വാട്ടിനോട്"
+   }
+  },
+  "pressure-atmosphere": {
+   "gender": "neuter",
+   "short": [
+    "atm"
+   ],
+   "forms": {
+    "one|": "അറ്റ്‌മോസ്‌ഫിയർ",
+    "one|accusative": "അറ്റ്‌മോസ്‌ഫിയറിനെ",
+    "one|dative": "അറ്റ്‌മോസ്‌ഫിയറിന്",
+    "one|genitive": "അറ്റ്‌മോസ്‌ഫിയറിന്റെ",
+    "one|instrumental": "അറ്റ്‌മോസ്‌ഫിയറിനാൽ",
+    "one|locative": "അറ്റ്‌മോസ്‌ഫിയറിൽ",
+    "one|sociative": "അറ്റ്‌മോസ്‌ഫിയറിനോട്",
+    "other|": "അറ്റ്‌മോസ്‌ഫിയർ",
+    "other|accusative": "അറ്റ്‌മോസ്‌ഫിയറിനെ",
+    "other|dative": "അറ്റ്‌മോസ്‌ഫിയറിന്",
+    "other|genitive": "അറ്റ്‌മോസ്‌ഫിയറിന്റെ",
+    "other|instrumental": "അറ്റ്‌മോസ്‌ഫിയറിനാൽ",
+    "other|locative": "അറ്റ്‌മോസ്‌ഫിയറിൽ",
+    "other|sociative": "അറ്റ്‌മോസ്‌ഫിയറിനോട്"
+   }
+  },
+  "pressure-bar": {
+   "gender": "neuter",
+   "short": [
+    "bar"
+   ],
+   "forms": {
+    "one|": "bar",
+    "one|accusative": "ബാറിനെ",
+    "one|dative": "ബാറിന്",
+    "one|genitive": "ബാറിന്റെ",
+    "one|instrumental": "ബാറിനാൽ",
+    "one|locative": "ബാറിൽ",
+    "one|sociative": "ബാറിനോട്",
+    "other|accusative": "ബാറിനെ",
+    "other|dative": "ബാറിന്",
+    "other|genitive": "ബാറിന്റെ",
+    "other|instrumental": "ബാറിനാൽ",
+    "other|locative": "ബാറിൽ",
+    "other|sociative": "ബാറിനോട്"
+   }
+  },
+  "pressure-hectopascal": {
+   "gender": "",
+   "short": [
+    "hPa"
+   ],
+   "forms": {
+    "one|": "ഹെക്‌ടോപാസ്‌കൽ",
+    "other|": "ഹെക്‌ടോപാസ്‌കൽ"
+   }
+  },
+  "pressure-inch-ofhg": {
+   "gender": "",
+   "short": [
+    "inHg"
+   ],
+   "forms": {
+    "one|": "ഇഞ്ച് ഓഫ് മെർക്കുറി",
+    "other|": "ഇഞ്ച് ഓഫ് മെർക്കുറി"
+   }
+  },
+  "pressure-kilopascal": {
+   "gender": "",
+   "short": [
+    "kPa"
+   ],
+   "forms": {
+    "one|": "കിലോപാസ്കൽ",
+    "other|": "കിലോപാസ്കൽ"
+   }
+  },
+  "pressure-megapascal": {
+   "gender": "",
+   "short": [
+    "MPa"
+   ],
+   "forms": {
+    "one|": "മെഗാപാസ്കൽ",
+    "other|": "മെഗാപാസ്കൽ"
+   }
+  },
+  "pressure-millibar": {
+   "gender": "",
+   "short": [
+    "mbar"
+   ],
+   "forms": {
+    "one|": "മില്ലിബാർ",
+    "other|": "മില്ലിബാർ"
+   }
+  },
+  "pressure-millimeter-ofhg": {
+   "gender": "",
+   "short": [
+    "mm Hg",
+    "mmHg"
+   ],
+   "forms": {
+    "one|": "മില്ലീമീറ്റർ മെർക്കുറി",
+    "other|": "മില്ലീമീറ്റർ മെർക്കുറി"
+   }
+  },
+  "pressure-ofhg": {
+   "gender": "",
+   "short": [
+    "Hg"
+   ],
+   "forms": {
+    "one|": "മെർക്കുറി",
+    "other|": "മെർക്കുറി"
+   }
+  },
+  "pressure-pascal": {
+   "gender": "neuter",
+   "short": [
+    "Pa"
+   ],
+   "forms": {
+    "one|": "പാസ്കൽ",
+    "one|accusative": "പാസ്‌കലിനെ",
+    "one|dative": "പാസ്‌കലിന്",
+    "one|genitive": "പാസ്‌കലിന്റെ",
+    "one|instrumental": "പാസ്‌കലിനാൽ",
+    "one|locative": "പാസ്‌കലിൽ",
+    "one|sociative": "പാസ്‌കലിനോട്",
+    "other|": "പാസ്കൽസ്",
+    "other|accusative": "പാസ്‌കലിനെ",
+    "other|dative": "പാസ്‌കലിന്",
+    "other|genitive": "പാസ്‌കലിന്റെ",
+    "other|instrumental": "പാസ്‌കലിനാൽ",
+    "other|locative": "പാസ്‌കലിൽ",
+    "other|sociative": "പാസ്‌കലിനോട്"
+   }
+  },
+  "pressure-pound-force-per-square-inch": {
+   "gender": "",
+   "short": [
+    "psi"
+   ],
+   "forms": {
+    "one|": "പൗണ്ട് / ചതുരശ്ര ഇഞ്ച്",
+    "other|": "പൗണ്ട് / ചതുരശ്ര ഇഞ്ച്"
+   }
+  },
+  "speed-kilometer-per-hour": {
+   "gender": "",
+   "short": [
+    "km/h"
+   ],
+   "forms": {
+    "one|": "കിലോമീറ്റർ/മണിക്കൂർ",
+    "other|": "കിലോമീറ്റർ/മണിക്കൂർ"
+   }
+  },
+  "speed-knot": {
+   "gender": "",
+   "short": [
+    "kn"
+   ],
+   "forms": {
+    "one|": "kn"
+   }
+  },
+  "speed-light-speed": {
+   "gender": "",
+   "short": [
+    "light",
+    "പ്രകാശ"
+   ],
+   "forms": {
+    "other|": "പ്രകാശ"
+   }
+  },
+  "speed-meter-per-second": {
+   "gender": "",
+   "short": [
+    "m/s"
+   ],
+   "forms": {
+    "one|": "മീറ്റർ/സെക്കൻഡ്",
+    "other|": "മീറ്റർ/സെക്കൻഡ്"
+   }
+  },
+  "speed-mile-per-hour": {
+   "gender": "",
+   "short": [
+    "mph"
+   ],
+   "forms": {
+    "one|": "മൈൽ/മണിക്കൂർ",
+    "other|": "മൈൽ/മണിക്കൂർ"
+   }
+  },
+  "temperature-celsius": {
+   "gender": "neuter",
+   "short": [
+    "°C"
+   ],
+   "forms": {
+    "one|": "ഡിഗ്രി സെൽഷ്യസ്",
+    "one|accusative": "ഡിഗ്രി സെൽഷ്യസിനെ",
+    "one|dative": "ഡിഗ്രി സെൽഷ്യസിന്",
+    "one|genitive": "ഡിഗ്രി സെൽഷ്യസിന്റെ",
+    "one|instrumental": "ഡിഗ്രി സെൽഷ്യസിനാൽ",
+    "one|locative": "ഡിഗ്രി സെൽഷ്യസിൽ",
+    "one|sociative": "ഡിഗ്രി സെൽഷ്യസിനോട്",
+    "other|": "ഡിഗ്രി സെൽഷ്യസ്",
+    "other|accusative": "ഡിഗ്രി സെൽഷ്യസിനെ",
+    "other|dative": "ഡിഗ്രി സെൽഷ്യസിന്",
+    "other|genitive": "ഡിഗ്രി സെൽഷ്യസിന്റെ",
+    "other|instrumental": "ഡിഗ്രി സെൽഷ്യസിനാൽ",
+    "other|locative": "ഡിഗ്രി സെൽഷ്യസിൽ",
+    "other|sociative": "ഡിഗ്രി സെൽഷ്യസിനോട്"
+   }
+  },
+  "temperature-fahrenheit": {
+   "gender": "",
+   "short": [
+    "°F"
+   ],
+   "forms": {
+    "one|": "ഡിഗ്രി ഫാരൻഹീറ്റ്",
+    "other|": "ഡിഗ്രി ഫാരൻഹീറ്റ്"
+   }
+  },
+  "temperature-generic": {
+   "gender": "neuter",
+   "short": [
+    "°"
+   ],
+   "forms": {
+    "one|": "ഡിഗ്രി",
+    "one|accusative": "ഡിഗ്രിയെ",
+    "one|dative": "ഡിഗ്രിക്ക്",
+    "one|genitive": "ഡിഗ്രിയുടെ",
+    "one|instrumental": "ഡിഗ്രിയാൽ",
+    "one|locative": "ഡിഗ്രിയിൽ",
+    "one|sociative": "ഡിഗ്രിയോട്",
+    "other|": "ഡിഗ്രി",
+    "other|accusative": "ഡിഗ്രിയെ",
+    "other|dative": "ഡിഗ്രിക്ക്",
+    "other|genitive": "ഡിഗ്രിയുടെ",
+    "other|instrumental": "ഡിഗ്രിയാൽ",
+    "other|locative": "ഡിഗ്രിയിൽ",
+    "other|sociative": "ഡിഗ്രിയോട്"
+   }
+  },
+  "temperature-kelvin": {
+   "gender": "neuter",
+   "short": [
+    "K"
+   ],
+   "forms": {
+    "one|": "കെൽവിൻ",
+    "one|accusative": "കെൽവിനെ",
+    "one|dative": "കെൽവിന്",
+    "one|genitive": "കെൽവിന്റെ",
+    "one|instrumental": "കെൽവിനാൽ",
+    "one|locative": "കെൽവിനിൽ",
+    "one|sociative": "കെൽവിനോട്",
+    "other|": "കെൽവിൻ",
+    "other|accusative": "കെൽവിനെ",
+    "other|dative": "കെൽ‌വിന്",
+    "other|genitive": "കെൽവിന്റെ",
+    "other|instrumental": "കെൽവിനാൽ",
+    "other|locative": "കെൽവിനിൽ",
+    "other|sociative": "കെൽവിനോട്"
+   }
+  },
+  "torque-newton-meter": {
+   "gender": "",
+   "short": [
+    "N⋅m"
+   ],
+   "forms": {
+    "one|": "ന്യൂട്ടൺ മീറ്റർ",
+    "other|": "ന്യൂട്ടൺ മീറ്റർ"
+   }
+  },
+  "torque-pound-force-foot": {
+   "gender": "",
+   "short": [
+    "lbf⋅ft"
+   ],
+   "forms": {
+    "one|": "പൗണ്ട് ഫൂട്ട്",
+    "other|": "പൗണ്ട് ഫീറ്റ്"
+   }
+  },
+  "volume-acre-foot": {
+   "gender": "",
+   "short": [
+    "ac ft"
+   ],
+   "forms": {
+    "one|": "ഏക്കർ അടി",
+    "other|": "ഏക്കർ അടി"
+   }
+  },
+  "volume-barrel": {
+   "gender": "",
+   "short": [
+    "bbl"
+   ],
+   "forms": {
+    "one|": "ബാരൽ",
+    "other|": "ബാരൽ"
+   }
+  },
+  "volume-centiliter": {
+   "gender": "",
+   "short": [
+    "cL"
+   ],
+   "forms": {
+    "one|": "സെന്റീലിറ്റർ",
+    "other|": "സെന്റീലിറ്റർ"
+   }
+  },
+  "volume-cubic-centimeter": {
+   "gender": "",
+   "short": [
+    "cm³"
+   ],
+   "forms": {
+    "one|": "ക്യൂബിക് സെന്റീമീറ്റർ",
+    "other|": "ക്യൂബിക് സെന്റീമീറ്റർ"
+   }
+  },
+  "volume-cubic-foot": {
+   "gender": "",
+   "short": [
+    "ft³"
+   ],
+   "forms": {
+    "one|": "ക്യൂബിക് അടി",
+    "other|": "ക്യൂബിക് അടി"
+   }
+  },
+  "volume-cubic-inch": {
+   "gender": "",
+   "short": [
+    "in³"
+   ],
+   "forms": {
+    "one|": "ക്യൂബിക് ഇഞ്ച്",
+    "other|": "ക്യൂബിക് ഇഞ്ച്"
+   }
+  },
+  "volume-cubic-kilometer": {
+   "gender": "",
+   "short": [
+    "km³"
+   ],
+   "forms": {
+    "one|": "ക്യൂബിക് കിലോമീറ്റർ",
+    "other|": "ക്യൂബിക് കിലോമീറ്റർ"
+   }
+  },
+  "volume-cubic-meter": {
+   "gender": "",
+   "short": [
+    "m³"
+   ],
+   "forms": {
+    "one|": "ക്യൂബിക് മീറ്റർ",
+    "other|": "ക്യൂബിക് മീറ്റർ"
+   }
+  },
+  "volume-cubic-mile": {
+   "gender": "",
+   "short": [
+    "mi³"
+   ],
+   "forms": {
+    "one|": "ക്യൂബിക്ക് മൈൽ",
+    "other|": "ക്യൂബിക്ക് മൈൽ"
+   }
+  },
+  "volume-cubic-yard": {
+   "gender": "",
+   "short": [
+    "yd³"
+   ],
+   "forms": {
+    "one|": "ക്യൂബിക് യാർഡ്",
+    "other|": "ക്യൂബിക് യാർഡ്"
+   }
+  },
+  "volume-cup": {
+   "gender": "",
+   "short": [
+    "c"
+   ],
+   "forms": {
+    "one|": "c"
+   }
+  },
+  "volume-cup-metric": {
+   "gender": "neuter",
+   "short": [
+    "mc"
+   ],
+   "forms": {
+    "one|": "മെട്രിക് കപ്പ്",
+    "one|accusative": "മെട്രിക് കപ്പിനെ",
+    "one|dative": "മെട്രിക് കപ്പിന്",
+    "one|genitive": "മെട്രിക് കപ്പിന്റെ",
+    "one|instrumental": "മെട്രിക് കപ്പ് കൊണ്ട്",
+    "one|locative": "മെട്രിക് കപ്പിൽ",
+    "one|sociative": "മെട്രിക് കപ്പിനോട്",
+    "other|": "മെട്രിക് കപ്പ്",
+    "other|accusative": "മെട്രിക് കപ്പിനെ",
+    "other|dative": "മെട്രിക് കപ്പിന്",
+    "other|genitive": "മെട്രിക് കപ്പിന്റെ",
+    "other|instrumental": "മെട്രിക് കപ്പ് കൊണ്ട്",
+    "other|locative": "മെട്രിക് കപ്പിൽ",
+    "other|sociative": "മെട്രിക് കപ്പിനോട്"
+   }
+  },
+  "volume-deciliter": {
+   "gender": "",
+   "short": [
+    "dL"
+   ],
+   "forms": {
+    "one|": "ഡെസിലിറ്റർ",
+    "other|": "ഡെസിലിറ്റർ"
+   }
+  },
+  "volume-dessert-spoon": {
+   "gender": "",
+   "short": [
+    "dsp"
+   ],
+   "forms": {
+    "one|": "dsp",
+    "other|": "dsp"
+   }
+  },
+  "volume-dram": {
+   "gender": "",
+   "short": [
+    "dram fl"
+   ],
+   "forms": {
+    "one|": "dram",
+    "other|": "dram"
+   }
+  },
+  "volume-drop": {
+   "gender": "",
+   "short": [
+    "drop",
+    "തുള്ളി"
+   ],
+   "forms": {
+    "other|": "തുള്ളികൾ"
+   }
+  },
+  "volume-fluid-ounce": {
+   "gender": "",
+   "short": [
+    "fl oz"
+   ],
+   "forms": {
+    "one|": "ഫ്ലൂയിഡ് ഔൺസ്",
+    "other|": "ഫ്ലൂയിഡ് ഔൺസ്"
+   }
+  },
+  "volume-fluid-ounce-metric": {
+   "gender": "",
+   "short": [
+    "fl oz m."
+   ],
+   "forms": {
+    "one|": "മെട്രിക് ഫ്ലൂയിഡ് ഔൺസ്",
+    "other|": "മെട്രിക് ഫ്ലൂയിഡ് ഔൺസ്"
+   }
+  },
+  "volume-gallon": {
+   "gender": "",
+   "short": [
+    "gal"
+   ],
+   "forms": {
+    "one|": "ഗാലൺ",
+    "other|": "ഗാലൺ"
+   }
+  },
+  "volume-gallon-imperial": {
+   "gender": "",
+   "short": [
+    "gal Imp."
+   ],
+   "forms": {
+    "one|": "ഇംപീ. ഗാലൺ",
+    "other|": "ഇംപീ. ഗാലൺ"
+   }
+  },
+  "volume-hectoliter": {
+   "gender": "",
+   "short": [
+    "hL"
+   ],
+   "forms": {
+    "one|": "ഹെക്ടോലിറ്റർ",
+    "other|": "ഹെക്ടോലിറ്റർ"
+   }
+  },
+  "volume-jigger": {
+   "gender": "",
+   "short": [
+    "jigger",
+    "ജിഗർ"
+   ],
+   "forms": {
+    "other|": "ജിഗർ"
+   }
+  },
+  "volume-liter": {
+   "gender": "neuter",
+   "short": [
+    "L"
+   ],
+   "forms": {
+    "one|": "ലിറ്റർ",
+    "one|accusative": "ലിറ്ററിനെ",
+    "one|dative": "ലിറ്ററിന്",
+    "one|genitive": "ലിറ്ററിന്റെ",
+    "one|instrumental": "ലിറ്റർ കൊണ്ട്",
+    "one|locative": "ലിറ്ററിൽ",
+    "one|sociative": "ലിറ്ററിനോട്",
+    "other|": "ലിറ്റർ",
+    "other|accusative": "ലിറ്ററിനെ",
+    "other|dative": "ലിറ്ററിന്",
+    "other|genitive": "ലിറ്ററിന്റെ",
+    "other|instrumental": "ലിറ്റർ കൊണ്ട്",
+    "other|locative": "ലിറ്ററിൽ",
+    "other|sociative": "ലിറ്ററിനോട്"
+   }
+  },
+  "volume-megaliter": {
+   "gender": "",
+   "short": [
+    "ML"
+   ],
+   "forms": {
+    "one|": "മെഗാലിറ്റർ",
+    "other|": "മെഗാലിറ്റർ"
+   }
+  },
+  "volume-milliliter": {
+   "gender": "",
+   "short": [
+    "mL"
+   ],
+   "forms": {
+    "one|": "മില്ലിലിറ്റർ",
+    "other|": "മില്ലിലിറ്റർ"
+   }
+  },
+  "volume-pinch": {
+   "gender": "",
+   "short": [
+    "pn"
+   ],
+   "forms": {
+    "one|": "pn",
+    "other|": "pn"
+   }
+  },
+  "volume-pint": {
+   "gender": "",
+   "short": [
+    "pt"
+   ],
+   "forms": {
+    "one|": "പൈന്റ്",
+    "other|": "പൈന്റ്"
+   }
+  },
+  "volume-pint-metric": {
+   "gender": "neuter",
+   "short": [
+    "mpt"
+   ],
+   "forms": {
+    "one|": "മെട്രിക് പൈന്റ്",
+    "one|accusative": "മെട്രിക് പൈന്റിനെ",
+    "one|dative": "മെട്രിക് പൈന്റിന്",
+    "one|genitive": "മെട്രിക് പൈന്റിന്റെ",
+    "one|instrumental": "മെട്രിക് പൈന്റ് കൊണ്ട്",
+    "one|locative": "മെട്രിക് പൈന്റിൽ",
+    "one|sociative": "മെട്രിക് പൈന്റിനോട്",
+    "other|": "മെട്രിക് പൈന്റ്",
+    "other|accusative": "മെട്രിക് പൈന്റിനെ",
+    "other|dative": "മെട്രിക് പൈന്റിന്",
+    "other|genitive": "മെട്രിക് പൈന്റിന്റെ",
+    "other|instrumental": "മെട്രിക് പൈന്റ് കൊണ്ട്",
+    "other|locative": "മെട്രിക് പൈന്റിൽ",
+    "other|sociative": "മെട്രിക് പൈന്റിനോട്"
+   }
+  },
+  "volume-quart": {
+   "gender": "",
+   "short": [
+    "qt"
+   ],
+   "forms": {
+    "one|": "ക്വാർട്ട്",
+    "other|": "ക്വാർട്ട്"
+   }
+  },
+  "volume-tablespoon": {
+   "gender": "",
+   "short": [
+    "Tbsp"
+   ],
+   "forms": {
+    "one|": "ടേബിൾസ്‌പൂൺ",
+    "other|": "ടേബിൾസ്‌പൂൺ"
+   }
+  },
+  "volume-teaspoon": {
+   "gender": "",
+   "short": [
+    "tsp"
+   ],
+   "forms": {
+    "one|": "ടീസ്‌പൂൺ",
+    "other|": "ടീസ്‌പൂൺ"
+   }
+  }
+ },
+ "scales": {},
+ "decimal": ".",
+ "months": [
+  "ജനുവരി",
+  "ഫെബ്രുവരി",
+  "മാർച്ച്",
+  "ഏപ്രിൽ",
+  "മേയ്",
+  "ജൂൺ",
+  "ജൂലൈ",
+  "ഓഗസ്റ്റ്",
+  "സെപ്റ്റംബർ",
+  "ഒക്‌ടോബർ",
+  "നവംബർ",
+  "ഡിസംബർ"
+ ],
+ "date": "y MMMM d"
+}
