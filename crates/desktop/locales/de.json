@@ -1621,6 +1621,7 @@
   "book.cast_failed": "Die Sprechersuche ist fehlgeschlagen. Versuchen Sie es erneut.",
   "book.ready": "Das Buch ist fertig: {len} Audio.",
   "book.ready_no_m4b": "Das Buch ist fertig: {len} Audio. Die M4B-Datei konnte nicht erstellt werden (dafür wird ffmpeg mit AAC benötigt).",
+  "book.ready_m4b_failed": "Das Buch ist fertig: {len} Audio. Die M4B-Datei konnte nicht erstellt werden.",
   "book.stopped_error": "Das Buch wurde wegen eines Fehlers angehalten. Setzen Sie es fort, um es erneut zu versuchen.",
   "book.len_hours": "{h} h {min} min",
   "book.len_whole_hours": "{h} h",

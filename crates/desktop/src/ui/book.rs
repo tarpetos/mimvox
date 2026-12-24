@@ -2558,10 +2558,12 @@ fn on_event(s: &mut AppState, name: &str, data: &Value) {
                 let (id, totals) = (p.id.clone(), p.totals.clone());
                 turn::ended(s, &id, End::Done(&totals));
                 let len = fmt_len(totals.audio_s);
-                let ready = if done.m4b_requested && done.m4b.is_none() {
+                let ready = if !done.m4b_requested || done.m4b.is_some() {
+                    tf("book.ready", &[("len", &len)])
+                } else if queue::view::no_aac(s).is_some() {
                     tf("book.ready_no_m4b", &[("len", &len)])
                 } else {
-                    tf("book.ready", &[("len", &len)])
+                    tf("book.ready_m4b_failed", &[("len", &len)])
                 };
                 shell::toast(s, Tone::Success, ready);
             }
@@ -5967,6 +5969,17 @@ mod m4b_tests {
         assert_eq!(read_blocker(&s), Some(t("book.all_ticked_read")));
         on_event(&mut s, "book.done", &done(None, false));
         assert_eq!(read_blocker(&s), Some(t("book.all_ticked_read")), "nobody asked for it");
+    }
+
+    #[test]
+    fn a_missing_m4b_is_put_down_to_ffmpeg_only_when_it_has_no_aac() {
+        for (export, said) in [("m4a", "book.ready_m4b_failed"), ("wav", "book.ready_no_m4b")] {
+            let mut s = begun();
+            s.formats.export = vec![export.into()];
+            on_event(&mut s, "book.done", &json!({ "id": "moby", "m4b": null, "m4b_requested": true }));
+            let toast = s.shell.toasts.last().expect("told");
+            assert_eq!(toast.text, tf(said, &[("len", &fmt_len(0.0))]), "{export}");
+        }
     }
 
     #[test]

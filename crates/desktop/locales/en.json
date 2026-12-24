@@ -1621,6 +1621,7 @@
   "book.cast_failed": "Finding the speakers failed. Try again.",
   "book.ready": "The book is ready: {len} of audio.",
   "book.ready_no_m4b": "The book is ready: {len} of audio. The M4B could not be made (it needs ffmpeg with AAC).",
+  "book.ready_m4b_failed": "The book is ready: {len} of audio. The M4B could not be made.",
   "book.stopped_error": "The book stopped because of an error. Resume it to try again.",
   "book.len_hours": "{h} h {min} min",
   "book.len_whole_hours": "{h} h",

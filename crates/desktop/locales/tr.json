@@ -1621,6 +1621,7 @@
   "book.cast_failed": "Konuşmacıları bulma başarısız oldu. Tekrar deneyin.",
   "book.ready": "Kitap hazır: {len} ses.",
   "book.ready_no_m4b": "Kitap hazır: {len} ses. M4B oluşturulamadı (AAC destekli ffmpeg gerekir).",
+  "book.ready_m4b_failed": "Kitap hazır: {len} ses. M4B oluşturulamadı.",
   "book.stopped_error": "Kitap bir hata nedeniyle durdu. Tekrar denemek için sürdürün.",
   "book.len_hours": "{h} sa {min} dk",
   "book.len_whole_hours": "{h} sa",

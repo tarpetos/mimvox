@@ -1678,6 +1678,7 @@
   "book.cast_failed": "Nie udało się znaleźć mówców. Spróbuj ponownie.",
   "book.ready": "Książka jest gotowa: {len} audio.",
   "book.ready_no_m4b": "Książka jest gotowa: {len} audio. Nie udało się utworzyć pliku M4B (potrzebny jest ffmpeg z AAC).",
+  "book.ready_m4b_failed": "Książka jest gotowa: {len} audio. Nie udało się utworzyć pliku M4B.",
   "book.stopped_error": "Książka zatrzymała się z powodu błędu. Wznów ją, aby spróbować ponownie.",
   "book.len_hours": "{h} h {min} min",
   "book.len_whole_hours": "{h} h",

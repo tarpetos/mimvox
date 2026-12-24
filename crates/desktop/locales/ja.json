@@ -1564,6 +1564,7 @@
   "book.cast_failed": "話者を検出できませんでした。もう一度お試しください。",
   "book.ready": "本ができました：音声{len}。",
   "book.ready_no_m4b": "本ができました：音声{len}。M4Bは作成できませんでした（AAC対応のffmpegが必要です）。",
+  "book.ready_m4b_failed": "本ができました：音声{len}。M4Bは作成できませんでした。",
   "book.stopped_error": "エラーのため本の読み上げが停止しました。「再開」でもう一度お試しください。",
   "book.len_hours": "{h}時間{min}分",
   "book.len_whole_hours": "{h}時間",

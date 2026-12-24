@@ -1621,6 +1621,7 @@
   "book.cast_failed": "La recherche des locuteurs a échoué. Réessayez.",
   "book.ready": "Le livre est prêt : {len} d'audio.",
   "book.ready_no_m4b": "Le livre est prêt : {len} d'audio. Le M4B n'a pas pu être créé (il faut ffmpeg avec AAC).",
+  "book.ready_m4b_failed": "Le livre est prêt : {len} d'audio. Le M4B n'a pas pu être créé.",
   "book.stopped_error": "Le livre s'est arrêté à cause d'une erreur. Reprenez-le pour réessayer.",
   "book.len_hours": "{h} h {min} min",
   "book.len_whole_hours": "{h} h",

@@ -1564,6 +1564,7 @@
   "book.cast_failed": "Pencarian penutur gagal. Coba lagi.",
   "book.ready": "Buku sudah siap: {len} audio.",
   "book.ready_no_m4b": "Buku sudah siap: {len} audio. M4B tidak dapat dibuat (perlu ffmpeg dengan AAC).",
+  "book.ready_m4b_failed": "Buku sudah siap: {len} audio. M4B tidak dapat dibuat.",
   "book.stopped_error": "Buku berhenti karena terjadi kesalahan. Lanjutkan untuk mencoba lagi.",
   "book.len_hours": "{h} j {min} mnt",
   "book.len_whole_hours": "{h} j",

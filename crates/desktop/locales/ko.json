@@ -1564,6 +1564,7 @@
   "book.cast_failed": "화자를 찾지 못했습니다. 다시 시도하십시오.",
   "book.ready": "책이 완성되었습니다: 오디오 {len}.",
   "book.ready_no_m4b": "책이 완성되었습니다: 오디오 {len}. M4B는 만들 수 없었습니다(AAC를 지원하는 ffmpeg가 필요합니다).",
+  "book.ready_m4b_failed": "책이 완성되었습니다: 오디오 {len}. M4B는 만들 수 없었습니다.",
   "book.stopped_error": "오류로 책 읽기가 중지되었습니다. 다시 시도하려면 재개하십시오.",
   "book.len_hours": "{h}시간 {min}분",
   "book.len_whole_hours": "{h}시간",

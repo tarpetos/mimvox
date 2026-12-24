@@ -1678,6 +1678,7 @@
   "book.cast_failed": "Nepodařilo se zjistit, kdo mluví. Zkuste to znovu.",
   "book.ready": "Kniha je hotová: {len} zvuku.",
   "book.ready_no_m4b": "Kniha je hotová: {len} zvuku. Soubor M4B se nepodařilo vytvořit (vyžaduje ffmpeg s AAC).",
+  "book.ready_m4b_failed": "Kniha je hotová: {len} zvuku. Soubor M4B se nepodařilo vytvořit.",
   "book.stopped_error": "Čtení knihy se zastavilo kvůli chybě. Klikněte na „Pokračovat“ a zkuste to znovu.",
   "book.len_hours": "{h} h {min} min",
   "book.len_whole_hours": "{h} h",

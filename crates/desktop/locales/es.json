@@ -1621,6 +1621,7 @@
   "book.cast_failed": "Falló la búsqueda de los hablantes. Inténtalo de nuevo.",
   "book.ready": "El libro está listo: {len} de audio.",
   "book.ready_no_m4b": "El libro está listo: {len} de audio. No se pudo crear el M4B (necesita ffmpeg con AAC).",
+  "book.ready_m4b_failed": "El libro está listo: {len} de audio. No se pudo crear el M4B.",
   "book.stopped_error": "El libro se detuvo por un error. Reanúdalo para intentarlo de nuevo.",
   "book.len_hours": "{h} h {min} min",
   "book.len_whole_hours": "{h} h",

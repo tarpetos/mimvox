@@ -1564,6 +1564,7 @@
   "book.cast_failed": "识别说话人失败。请重试。",
   "book.ready": "这本书已完成：音频时长 {len}。",
   "book.ready_no_m4b": "这本书已完成：音频时长 {len}。无法制作 M4B（需要支持 AAC 的 ffmpeg）。",
+  "book.ready_m4b_failed": "这本书已完成：音频时长 {len}。无法制作 M4B。",
   "book.stopped_error": "这本书因出错而停止。按“继续”可重试。",
   "book.len_hours": "{h}小时{min}分",
   "book.len_whole_hours": "{h}小时",
