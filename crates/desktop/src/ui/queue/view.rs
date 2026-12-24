@@ -214,6 +214,8 @@ fn list(s: &AppState, p: Palette) -> El {
         lines.len(),
         ROW_H,
         move |_: &AppState, i| match keys[i] {
+            // Rune keeps the first row in view where it is: at the top that must be a row that never leaves.
+            _ if i == 0 => Cow::Borrowed("queue-top"),
             Line::Now => Cow::Borrowed("queue-now"),
             Line::Paused => Cow::Borrowed("queue-paused-items"),
             Line::Waiting(_) => Cow::Borrowed("queue-waiting"),
@@ -1249,6 +1251,49 @@ mod tests {
         assert_eq!(said("ready", "paused", waits), (vec![String::new()], line("engine.training")));
         assert_eq!(said("ready", "missing", waits), (vec![], None));
         assert!(said("paused", "paused", scene_empty).0.is_empty());
+    }
+
+    #[test]
+    fn the_list_stays_at_its_top_and_a_scrolled_one_where_it_was_scrolled() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = drawn(|s| {
+            scene_trainings(s);
+            for _ in 0..30 {
+                let id = s.queue.add(queue::tests::new("a"), 1.0);
+                s.queue.stopped(id);
+            }
+        });
+        let top = |rt: &Runtime<AppState>, key: &str| {
+            rt.elements().iter().find(|e| !e.exiting && e.key.as_deref() == Some(key)).map(|e| e.rect[1])
+        };
+        let settled = |rt: &mut Runtime<AppState>| {
+            rt.invalidate();
+            (0..60).for_each(|_| _ = rt.frame(0.1));
+        };
+        let all = |s: &AppState, status| -> Vec<u64> {
+            s.queue.items.iter().filter(|i| i.status == status).map(|i| i.id).collect()
+        };
+        settled(&mut rt);
+        let list = top(&rt, "queue-list").unwrap();
+        let paused = format!("queue-item-{}", all(&rt.state, Status::Paused)[0]);
+        for id in [all(&rt.state, Status::Waiting), all(&rt.state, Status::Running)].concat() {
+            rt.state.queue.stopped(id);
+        }
+        settled(&mut rt);
+        let at = top(&rt, &paused).map(|y| y - list);
+        assert!(at.is_some_and(|y| (0.0..60.0).contains(&y)), "{at:?}");
+
+        rt.wheel(600.0, list + 300.0, -900.0);
+        settled(&mut rt);
+        assert_eq!(top(&rt, &paused).filter(|y| *y > list), None, "scrolled");
+        let stopped = all(&rt.state, Status::Stopped);
+        let rows = || stopped.iter().map(|id| format!("queue-item-{id}"));
+        let row = rows().find(|row| top(&rt, row).is_some_and(|y| y > list + 200.0)).unwrap();
+        let before = top(&rt, &row);
+        let next = rt.state.queue.add(queue::tests::new("b"), 1.0);
+        rt.state.queue.started(next);
+        settled(&mut rt);
+        assert_eq!(top(&rt, &row), before);
     }
 
     #[test]
