@@ -782,7 +782,7 @@ def test_a_read_book_goes_on_after_a_reread_with_an_allowed_voice_but_not_with_a
     data = config.data_dir(ctx)
     licence.load(NUMBER)
     started = []
-    monkeypatch.setattr(book, "_start", lambda ctx, data, bid, vs: started.append(vs) or "job1")
+    monkeypatch.setattr(book, "_start", lambda ctx, data, bid, vs, *_: started.append(vs) or "job1")
     settings = book._settings({"language": "en", "m4b": True, "voice_id": refused_voice}) | {"model": model}
     chapters = [{"title": f"{i}", "text": "Hi.", "words": 1} for i in range(2)]
     bid = book._create(data, "Novel", None, None, chapters, settings, None)["id"]

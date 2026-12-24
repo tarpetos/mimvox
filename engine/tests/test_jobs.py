@@ -656,6 +656,40 @@ def test_a_book_waits_for_the_models_only_to_find_its_speakers(
     assert projects == (0 if refused and ask is start_book else 1)
 
 
+@pytest.mark.parametrize(("state", "reason"), [("loading", "loading"), ("paused", "paused")])
+def test_a_resume_refused_right_before_the_slot_leaves_the_book_as_it_was(root, models, monkeypatch, state, reason):
+    """The models begin to load, or a training takes the card, while the book is looked at for its search."""
+    data = config.DataDir(root)
+    settings = book._settings({"voice_id": "v", "language": "en", "voices": {"men": "m"}})
+    chapters = [{"title": "One", "text": SPOKEN, "words": 4}]
+    bid = book._create(data, "Book", None, None, chapters, settings)["id"]
+    book._save_state(data, bid, book._load(data, bid)[1])
+    files = [book.book_dir(data, bid) / name for name in ("book.json", "state.json")]
+    saved = [file.read_bytes() for file in files]
+    look = book._check_search
+
+    async def ready_voice(*_args):
+        return voice()
+
+    async def changed_meanwhile(*args):
+        searches = await look(*args)
+        tts._set_status(None, tts=state, rvc=state)
+        return searches
+
+    async def run():
+        models(Speech())
+        tts._set_status(None, tts="ready", rvc="ready")
+        with pytest.raises(EngineError) as refused:
+            await book.book_resume(Engine(root), {"id": bid, "m4b": True, "read_titles": True})
+        return refused.value
+
+    monkeypatch.setattr(book, "_voice", ready_voice)
+    monkeypatch.setattr(book, "_check_search", changed_meanwhile)
+    refused = asyncio.run(run())
+    assert (refused.code, refused.reason) == ("not_ready", reason)
+    assert [file.read_bytes() for file in files] == saved
+
+
 async def ask_for_a_text(srv):
     return await tts.tts_generate(srv, {"text": "Hello.", "voice_id": "v", "accent": "own"})
 
@@ -1642,7 +1676,7 @@ def test_the_separation_of_a_cancelled_edit_does_not_run_beside_a_training(
     async def run():
         srv, _model = reloading()
         srv.go.set()
-        worker = speech.SpeechWorker(root, True)
+        worker = speech.SpeechWorker([root], True)
         client = worker.client
         client.argv = make_client("speech").argv
         monkeypatch.setattr(speech, "get", lambda *_args: worker)
@@ -1711,7 +1745,7 @@ def test_the_preload_of_an_edit_is_not_started_again_beside_a_training(
     async def run():
         srv, _model = reloading()
         srv.go.set()
-        worker = speech.SpeechWorker(root, True)
+        worker = speech.SpeechWorker([root], True)
         client = worker.client
         client.argv = make_client("speech").argv
         resume = threading.Event()
