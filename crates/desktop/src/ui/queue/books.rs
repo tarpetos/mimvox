@@ -386,8 +386,14 @@ impl QueueState {
 
     /// The engine reads the item's book.
     pub fn goes_on(&mut self, id: u64, book: &str) {
+        let ended = self.get(id).is_some_and(|i| i.status.finished());
         self.started(id);
-        self.change_book(id, |b| b.interrupted = false);
+        self.change_book(id, |b| {
+            b.interrupted = false;
+            if ended {
+                b.rest = None;
+            }
+        });
         self.book_begun(id, book);
     }
 

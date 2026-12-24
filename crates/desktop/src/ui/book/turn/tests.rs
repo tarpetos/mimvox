@@ -699,6 +699,21 @@ fn a_paused_book_resumed_by_another_program_runs_in_its_row() {
 }
 
 #[test]
+fn a_book_that_another_program_reads_on_after_a_chapter_read_again_says_its_whole_length() {
+    let mut s = reads_moby();
+    read_to_its_end(&mut s, 750.0, 100.0);
+    again(&mut s, 0);
+    reread_begun(&mut s);
+    read_to_its_end(&mut s, 760.0, 110.0);
+    assert_eq!(made(&s), [(60.0, Some(20.0))]);
+    event(&mut s, "book.progress", reads(BOOK));
+    assert_eq!(states(&s), [("Moby", Status::Running)]);
+    read_to_its_end(&mut s, 770.0, 120.0);
+    assert_eq!(made(&s), [(770.0, Some(120.0))]);
+    assert_eq!(state(&s, &s.queue.items[0]).0, "", "it names no chapters");
+}
+
+#[test]
 fn a_book_another_program_started_gets_a_row() {
     let mut s = app();
     event(&mut s, "book.progress", reads("api-1"));
