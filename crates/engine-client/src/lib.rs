@@ -561,8 +561,8 @@ impl EngineClient {
                     // EOF: the process is ending. Wait for it (stdout closes at the very end of the interpreter's
                     // shutdown), then give stderr a moment to deliver its last lines.
                     let code = child.lock().unwrap_or_else(|e| e.into_inner()).wait().ok().and_then(|s| s.code());
-                    let _ = exited_tx.send(());
                     let _ = stderr_done_rx.recv_timeout(STDERR_FLUSH);
+                    let _ = exited_tx.send(());
                     sink(client_id, EngineMsg::Exited { code, stderr_tail: tail_string(&tail) });
                 })
                 .context("cannot start the stdout reader")?;
@@ -958,6 +958,20 @@ while not (data / "release").exists():
             assert!(std::time::Instant::now() < deadline, "timed out waiting for {what}");
             thread::sleep(Duration::from_millis(50));
         }
+    }
+
+    #[test]
+    fn the_last_lines_of_the_engine_are_in_the_log_when_it_has_ended() {
+        const TALKS_TO_THE_END: &str = "import sys\nsys.stdin.readline()\nsys.stderr.write('a line of forty characters or thereabout\\n' * 5000 + 'the last line\\n')\n";
+        let base = std::env::temp_dir().join(format!("mimvox-last-lines-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        let cfg = fake_engine(&base, TALKS_TO_THE_END);
+        let client = EngineClient::spawn(&cfg, Arc::new(|_, _| {})).unwrap();
+        client.shutdown();
+        let log = client.log_path().read_to_string().unwrap();
+        assert!(log.ends_with("the last line\n"), "{} lines", log.lines().count());
+        drop(client);
+        let _ = fs::remove_dir_all(&base);
     }
 
     #[test]
