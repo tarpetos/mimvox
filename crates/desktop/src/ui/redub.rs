@@ -1,6 +1,10 @@
 pub(super) mod projects;
+pub mod to_cloud;
 pub mod turn;
 
+use super::away::{Where, pack};
+use super::cloud;
+use super::cloud::chooser::{self, Chooser, Order, Press};
 use super::components::{
     Button, Tone, accent_glass, badge, empty_state, glass_card, glass_panel, icon_button, icon_button_if, icon_el,
     icons, progress_bar, section_panel, segmented_help, status_dot, well,
@@ -11,6 +15,7 @@ use super::lang;
 use super::licence::{self, Item};
 use super::photos::{self, Photos};
 use super::playbar;
+use super::queue;
 use super::shell::{self, EngineStatus, VoiceInfo};
 use super::speak;
 use super::theme::{self, Palette, motion, radius, ty};
@@ -23,6 +28,7 @@ use crate::engine::protocol::{
 };
 use crate::i18n::{Said, t, tf, tn};
 use crate::state::{AppState, Screen};
+use mimvox_licence::cloud::{MAX_FILE, wav_ms};
 use rune::{Cx, El, ScrollSpec, TextEdit, col, edit_access, el, row, text, text_input};
 use serde_json::json;
 use std::path::{Path, PathBuf};
@@ -61,7 +67,8 @@ fn mode_from_key(k: &str) -> Option<RedubMode> {
 #[derive(Clone, Debug)]
 enum Probe {
     Pending,
-    Asking(u64),
+    /// The request, and the file as it was then.
+    Asking(u64, Option<pack::Stamp>),
     Ready(RedubProbe),
     Failed(String),
 }
@@ -72,6 +79,51 @@ struct Source {
     name: String,
     probe: Probe,
     prepared: bool,
+    size: Result<Size, NoSize>,
+}
+
+/// What a price of the cloud is made from. It is read with the probe's answer: the engine empties the folder of the
+/// preview at its next start.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Size {
+    bytes: u64,
+    /// Milliseconds, as in [`pack::Stamp`].
+    modified: u64,
+    /// The longer of what the header says and what plays, as the cloud measures it; `None` when either is not known.
+    seconds: Option<f32>,
+}
+
+/// Why a file has no [`Size`].
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum NoSize {
+    Unknown,
+    /// The answer can be of the file from before.
+    ChangedWhileRead,
+}
+
+impl NoSize {
+    fn says(self) -> String {
+        match self {
+            NoSize::Unknown => t("cloud.no_length"),
+            NoSize::ChangedWhileRead => t("cloud.changed_while_read"),
+        }
+    }
+}
+
+/// `was` is the file's stamp from before the engine was asked for `probe`.
+fn size_of(path: &Path, was: Option<pack::Stamp>, probe: &RedubProbe) -> Result<Size, NoSize> {
+    let now = stamp_of(path);
+    if now != was {
+        return Err(NoSize::ChangedWhileRead);
+    }
+    let pack::Stamp { bytes, modified } = now.ok_or(NoSize::Unknown)?;
+    let plays = probe.preview_path.as_deref().and_then(|preview| wav_ms(preview).ok());
+    let seconds = plays.filter(|_| probe.duration_s > 0.0).map(|ms| probe.duration_s.max(ms as f32 / 1000.0));
+    Ok(Size { bytes, modified, seconds })
+}
+
+fn stamp_of(path: &Path) -> Option<pack::Stamp> {
+    pack::Stamp::of(&FullPath::full(path).ok()?).ok()
 }
 
 impl Source {
@@ -304,6 +356,7 @@ pub struct RedubState {
     result: Option<u64>,
     pub(crate) error: Option<String>,
     picking: bool,
+    chooser: Chooser,
     next_id: u64,
     next_seg: u64,
 }
@@ -343,6 +396,7 @@ impl Default for RedubState {
             result: None,
             error: None,
             picking: false,
+            chooser: Chooser::new("redub-where", chooser, start_dub).with_rules(RULES),
             next_id: 0,
             next_seg: 0,
         }
@@ -546,7 +600,13 @@ fn restore_session(r: &mut RedubState, saved: Work) -> bool {
     }
     let name =
         saved.file.file_name().map_or_else(|| saved.file.display().to_string(), |n| n.to_string_lossy().into_owned());
-    r.file = Some(Source { path: saved.file.clone(), name, probe: Probe::Pending, prepared: false });
+    r.file = Some(Source {
+        path: saved.file.clone(),
+        name,
+        probe: Probe::Pending,
+        prepared: false,
+        size: Err(NoSize::Unknown),
+    });
     restore_work(r, saved);
     true
 }
@@ -638,6 +698,11 @@ fn keep_session(r: &mut RedubState) -> bool {
 /// Taken as video until `redub.probe` says whether the file has a picture track.
 const VIDEO_EXTS: &[&str] = &["mp4", "mkv", "mov", "webm", "avi", "m4v"];
 
+pub(super) fn is_video_name(name: &str) -> bool {
+    let ext = Path::new(name).extension().and_then(|ext| ext.to_str());
+    ext.is_some_and(|ext| VIDEO_EXTS.iter().any(|video| video.eq_ignore_ascii_case(ext)))
+}
+
 /// Without a file: true.
 pub(super) fn source_is_video(r: &RedubState) -> bool {
     let Some(f) = r.file.as_ref() else { return true };
@@ -649,6 +714,10 @@ pub(super) fn source_is_video(r: &RedubState) -> bool {
 
 /// From the last results of this kind: their work time for a second of the source, taken at the median.
 fn make_estimate(s: &AppState) -> Option<String> {
+    Some(tf("speed.about_here", &[("time", &make_time(s)?)]))
+}
+
+fn make_time(s: &AppState) -> Option<String> {
     let total = source_duration(s);
     let mut rates: Vec<f32> = s
         .redub
@@ -662,7 +731,7 @@ fn make_estimate(s: &AppState) -> Option<String> {
         return None;
     }
     rates.sort_by(f32::total_cmp);
-    Some(tf("speed.about_here", &[("time", &super::book::fmt_len(total * rates[rates.len() / 2]))]))
+    Some(super::book::fmt_len(total * rates[rates.len() / 2]))
 }
 
 fn with_estimate(s: &AppState, ready: String) -> String {
@@ -1120,13 +1189,14 @@ fn engine_blocker(s: &AppState) -> Option<String> {
 
 /// The bool: whether it deserves the warning colour.
 fn transcribe_blocker(s: &AppState) -> Option<(String, bool)> {
-    if let Some(b) = engine_blocker(s) {
-        return Some((b, true));
-    }
+    engine_blocker(s).map(|why| (why, true)).or_else(|| source_blocker(s))
+}
+
+fn source_blocker(s: &AppState) -> Option<(String, bool)> {
     match s.redub.file.as_ref().map(|f| &f.probe) {
         None => Some((t("redub.choose_first"), false)),
         Some(Probe::Failed(m)) => Some((m.clone(), true)),
-        Some(Probe::Pending | Probe::Asking(_)) => Some((t("redub.reading_file"), false)),
+        Some(Probe::Pending | Probe::Asking(..)) => Some((t("redub.reading_file"), false)),
         Some(Probe::Ready(_)) => None,
     }
 }
@@ -1165,9 +1235,10 @@ pub(super) fn splitting(s: &AppState) -> bool {
 
 /// The bool: whether it deserves the warning colour.
 pub(super) fn render_blocker(s: &AppState) -> Option<(String, bool)> {
-    if let Some(b) = transcribe_blocker(s) {
-        return Some(b);
-    }
+    transcribe_blocker(s).or_else(|| job_blocker(s))
+}
+
+fn job_blocker(s: &AppState) -> Option<(String, bool)> {
     if let Some(why) = licence::personal_only(s, Item::Result { personal: source_is_personal(s) }) {
         return Some((why, true));
     }
@@ -1198,7 +1269,7 @@ pub(super) fn render_blocker(s: &AppState) -> Option<(String, bool)> {
 /// Nothing for the user to do about the [`render_blocker`]: it goes by itself in a moment.
 pub(super) fn soon(s: &AppState) -> bool {
     matches!(s.shell.engine, EngineStatus::Idle | EngineStatus::Starting { .. })
-        || matches!(s.redub.file.as_ref().map(|f| &f.probe), Some(Probe::Pending | Probe::Asking(_)))
+        || matches!(s.redub.file.as_ref().map(|f| &f.probe), Some(Probe::Pending | Probe::Asking(..)))
 }
 
 fn empty_transcript_hint(r: &RedubState) -> String {
@@ -1242,7 +1313,13 @@ pub fn set_file(s: &mut AppState, path: FullPath) {
     put_away(s);
     close_file(s);
     let r = &mut s.redub;
-    r.file = Some(Source { path: path.to_path_buf(), name, probe: Probe::Pending, prepared: false });
+    r.file = Some(Source {
+        path: path.to_path_buf(),
+        name,
+        probe: Probe::Pending,
+        prepared: false,
+        size: Err(NoSize::Unknown),
+    });
     if let Some(work) = r.projects.take(&path) {
         restore_work(r, work);
     }
@@ -1348,20 +1425,11 @@ fn start_primary(s: &mut AppState) {
     }
 }
 
-fn start_dub(s: &mut AppState) {
-    if let Some((why, _)) = render_blocker(s) {
-        shell::toast(s, Tone::Warning, why);
-        return;
-    }
-    if licence::asks_origin_of_active(s) {
-        return;
-    }
-    let (Some(src), Some(voice)) = (s.redub.file.clone(), shell::active_voice(s).cloned()) else { return };
-    let out = formats::output_format(s);
-    let Some(path) = shell::checked(s, &src.path) else { return };
+/// Of `redub.dub` for this file and voice.
+fn dub_params(s: &AppState, path: &FullPath, voice_id: &str) -> protocol::Request {
     let (method, mut params) = protocol::redub_dub(&RedubDubParams {
-        path: &path,
-        voice_id: &voice.id,
+        path,
+        voice_id,
         source_language: &s.redub.from,
         target_language: &s.redub.to,
         translator: translator(s),
@@ -1370,14 +1438,180 @@ fn start_dub(s: &mut AppState) {
         expressiveness: s.speak.expressiveness,
         quality: s.speak.quality,
         speed: s.speak.speed,
-        output_format: &out,
+        output_format: &formats::output_format(s),
         accent: speak::accent_param(s, &s.redub.to),
         timing: timing(&s.redub),
         output: output(&s.redub),
     });
     with_model(s, &mut params);
-    let to = s.redub.to.clone();
-    turn::add(s, (method, params), to.clone(), Some(to));
+    (method, params)
+}
+
+fn chooser(s: &mut AppState) -> &mut Chooser {
+    &mut s.redub.chooser
+}
+
+/// Seconds: a shorter file is not worth the wait for a machine.
+const SHORTEST_IN_CLOUD: f32 = 60.0;
+
+/// Bytes a second of what the engine writes for a dub at most: 16-bit stereo at 44.1 kHz, or 320 kbit/s.
+const WHOLE_SOUND: f64 = 176_400.0;
+const LOSSY_SOUND: f64 = 40_000.0;
+
+/// The picture is encoded again for subtitles. x264's CRF 18 made it 5.00 times an HEVC source and 4.19 times an AV1 one.
+const SUBTITLED_GROWTH: f64 = 5.0;
+
+/// The size of the largest file of the result: its sound, or its video, which keeps the picture of the source and gets
+/// a compressed sound.
+fn result_bytes(output: RedubOutput, format: &str, size: Size, seconds: f32) -> u64 {
+    let lasts = f64::from(seconds);
+    let is_lossy = matches!(format, "mp3" | "ogg" | "opus" | "m4a");
+    let sound = lasts * if is_lossy { LOSSY_SOUND } else { WHOLE_SOUND };
+    if !output.video {
+        return sound as u64;
+    }
+    let picture = size.bytes as f64 * if output.subtitles.is_some() { SUBTITLED_GROWTH } else { 1.0 };
+    sound.max(picture + lasts * LOSSY_SOUND) as u64
+}
+
+const RULES: chooser::Rules = chooser::Rules { refuses, lacks, says: |_| None };
+
+/// The job as the cloud sells it, else why it does not: only the Dub button of a long file, without a review and
+/// without photos, can send it.
+fn priced(s: &AppState) -> Result<Order, cloud::Lack> {
+    cloud::check_mode(s)?;
+    let r = &s.redub;
+    if r.mode != RedubMode::Dub {
+        return Err(tf("cloud.only_dub", &[("mode", &t("redub.mode_dub"))]).into());
+    }
+    if r.reviewing {
+        return Err(tf("cloud.review_open", &[("button", &t("redub.discard_review"))]).into());
+    }
+    if r.review_first {
+        return Err(tf("cloud.no_review", &[("option", &t("redub.review_first"))]).into());
+    }
+    if r.photos.on && !r.photos.list.is_empty() {
+        return Err(t("cloud.no_photos").into());
+    }
+    if let Some((why, _)) = source_blocker(s) {
+        return Err(why.into());
+    }
+    let size = r.file.as_ref().map_or(Err(NoSize::Unknown), |file| file.size).map_err(NoSize::says)?;
+    let seconds = priced_seconds(size, source_duration(s))?;
+    if let Some((why, _)) = job_blocker(s) {
+        return Err(why.into());
+    }
+    if let Some(voice) = shell::active_voice(s) {
+        cloud::check_origin(s, &voice.id)?;
+    }
+    let model = speak::reads(s, &r.to);
+    cloud::check_model(s, &model)?;
+    if let Some(why) = engine_blocker(s) {
+        return Err(why.into());
+    }
+    let (params, path, model) = request(s).ok_or_else(|| t("cloud.no_offer"))?;
+    Order::dub(&pack::dub(params, &path, seconds, &model), seconds.into()).ok_or_else(|| t("cloud.no_length").into())
+}
+
+fn order(s: &AppState) -> Option<Order> {
+    priced(s).ok()
+}
+
+fn lacks(s: &AppState) -> Option<cloud::Lack> {
+    (s.screen == Screen::Redub).then(|| priced(s).err())?
+}
+
+/// `source_s` is what the header of the file says.
+fn priced_seconds(size: Size, source_s: f32) -> Result<f32, String> {
+    let seconds = size.seconds.unwrap_or(source_s);
+    if seconds.max(source_s) < SHORTEST_IN_CLOUD { Err(t("cloud.dub_short")) } else { Ok(seconds) }
+}
+
+fn refuses(s: &AppState, order: &Order) -> Option<String> {
+    let size = s.redub.file.as_ref()?.size.ok()?;
+    refuses_file(s, order, size, output(&s.redub), &formats::output_format(s))
+}
+
+/// Why the cloud cannot make the dub at any price.
+fn refuses_file(s: &AppState, order: &Order, size: Size, output: RedubOutput, format: &str) -> Option<String> {
+    let Some(seconds) = size.seconds else { return Some(t("cloud.no_length")) };
+    let is_too_big = |output| size.bytes > MAX_FILE || result_bytes(output, format, size, seconds) > MAX_FILE;
+    if order.is_over_the_most(s) || is_too_big(RedubOutput { subtitles: None, ..output }) {
+        return Some(t("cloud.too_big"));
+    }
+    is_too_big(output).then(|| t("cloud.too_big_subtitles"))
+}
+
+/// The order, while the chooser follows it.
+fn followed(s: &AppState) -> Option<Order> {
+    s.redub.chooser.needs_order().then(|| order(s))?
+}
+
+fn follow_place(s: &mut AppState) -> bool {
+    let (order, is_shown) = (followed(s), s.screen == Screen::Redub);
+    chooser::follow(s, chooser, order.as_ref(), is_shown)
+}
+
+pub fn where_overlay(s: &AppState, p: Palette) -> Option<El> {
+    if !s.redub.chooser.choosing || s.screen != Screen::Redub {
+        return None;
+    }
+    s.redub.chooser.menu(s, p, order(s).as_ref(), make_time(s))
+}
+
+/// What Dub would send for a job without a review, its source and the model that would speak.
+pub(super) fn request(s: &AppState) -> Option<(serde_json::Value, FullPath, String)> {
+    let path = FullPath::full(&s.redub.file.as_ref()?.path).ok()?;
+    let (_, params) = dub_params(s, &path, &shell::active_voice(s)?.id);
+    Some((params, path, speak::reads(s, &s.redub.to)))
+}
+
+fn cloud_job(s: &AppState) -> Option<(queue::New, pack::Draft)> {
+    let (params, path, model) = request(s)?;
+    let (source, voice) = (s.redub.file.as_ref()?, shell::active_voice(s)?);
+    let Size { bytes, modified, seconds } = source.size.ok()?;
+    let draft = pack::dub(params.clone(), &path, seconds?, &model);
+    let new = queue::New {
+        kind: queue::Kind::Dub,
+        text: source.name.clone(),
+        voice_id: voice.id.clone(),
+        voice: voice.name.clone(),
+        lang: s.redub.to.clone(),
+        preset: String::new(),
+        params: cloud::with_media(params, draft.parts.iter().sum(), pack::Stamp { bytes, modified }),
+        accent: None,
+        away: None,
+    };
+    Some((new, draft))
+}
+
+fn start_dub(s: &mut AppState) {
+    let Some(pressed) = chooser::pressed(s, chooser, false) else { return };
+    if let Some((why, _)) = render_blocker(s) {
+        shell::toast(s, Tone::Warning, why);
+        return;
+    }
+    if licence::asks_origin_of_active(s) {
+        return;
+    }
+    let order = order(s);
+    let job = order.as_ref().and_then(|_| cloud_job(s));
+    match pressed.go(s, order.as_ref()) {
+        Press::Here => start_dub_here(s),
+        Press::Cloud(go) => {
+            if let Some((new, draft)) = job {
+                chooser::send(s, go, new, draft);
+            }
+        }
+        Press::Asked | Press::Refused | Press::Covered => {}
+    }
+}
+
+fn start_dub_here(s: &mut AppState) {
+    let (Some(src), Some(voice)) = (s.redub.file.clone(), shell::active_voice(s).cloned()) else { return };
+    let Some(path) = shell::checked(s, &src.path) else { return };
+    let (request, to) = (dub_params(s, &path, &voice.id), s.redub.to.clone());
+    turn::add(s, request, to.clone(), Some(to));
 }
 
 fn start_render(s: &mut AppState) {
@@ -1485,7 +1719,13 @@ pub(super) fn export_tracks(s: &mut AppState, video: bool) {
 
 #[cfg(test)]
 pub(super) fn open_for_test(s: &mut AppState, path: &str) {
-    s.redub.file = Some(Source { path: path.into(), name: path.into(), probe: Probe::Pending, prepared: true });
+    s.redub.file = Some(Source {
+        path: path.into(),
+        name: path.into(),
+        probe: Probe::Pending,
+        prepared: true,
+        size: Err(NoSize::Unknown),
+    });
 }
 
 /// The Studio on the screen, without a result.
@@ -1572,8 +1812,9 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
 }
 
 fn on_probe(s: &mut AppState, msg: &EngineMsg) {
-    let Some(Source { probe, .. }) = s.redub.file.as_mut() else { return };
-    let Probe::Asking(req) = probe else { return };
+    let Some(Source { probe, path, size, .. }) = s.redub.file.as_mut() else { return };
+    let Probe::Asking(req, was) = probe else { return };
+    let was = *was;
     match msg {
         EngineMsg::Response { id, result } if id == req => {
             *probe = match result {
@@ -1584,6 +1825,7 @@ fn on_probe(s: &mut AppState, msg: &EngineMsg) {
                 },
                 Err(e) => Probe::Failed(friendly_error(e)),
             };
+            *size = if let Probe::Ready(probe) = probe { size_of(path, was, probe) } else { Err(NoSize::Unknown) };
         }
         // The engine went away before it answered: ask again once it is back.
         EngineMsg::Exited { .. } => *probe = Probe::Pending,
@@ -1657,10 +1899,11 @@ pub fn settle(s: &mut AppState) -> bool {
     {
         let path = s.redub.file.as_ref().and_then(|f| FullPath::full(&f.path).ok());
         if let Some((method, params)) = path.map(|path| protocol::redub_probe(&path))
+            && let was = s.redub.file.as_ref().and_then(|f| stamp_of(&f.path))
             && let Some(req) = shell::request(s, method, params)
         {
             if let Some(f) = s.redub.file.as_mut() {
-                f.probe = Probe::Asking(req);
+                f.probe = Probe::Asking(req, was);
             }
             changed = true;
         }
@@ -1685,7 +1928,7 @@ pub fn settle(s: &mut AppState) -> bool {
         }
     }
 
-    changed
+    changed | follow_place(s)
 }
 
 pub fn clock_origin(s: &AppState) -> Option<f64> {
@@ -1874,7 +2117,7 @@ fn drop_zone(s: &AppState, p: Palette, over: bool) -> El {
 
 fn file_meta(f: &Source) -> (String, Tone) {
     match &f.probe {
-        Probe::Pending | Probe::Asking(_) => (t("redub.reading_file"), Tone::Neutral),
+        Probe::Pending | Probe::Asking(..) => (t("redub.reading_file"), Tone::Neutral),
         Probe::Failed(m) => (m.clone(), Tone::Danger),
         Probe::Ready(pr) => {
             let khz = pr.sample_rate as f32 / 1000.0;
@@ -1966,7 +2209,7 @@ fn file_card(s: &AppState, p: Palette, f: &Source, over: bool) -> El {
                                 .gap(8.0)
                                 .center_y()
                                 .children(
-                                    matches!(f.probe, Probe::Pending | Probe::Asking(_))
+                                    matches!(f.probe, Probe::Pending | Probe::Asking(..))
                                         .then(|| status_dot(p, Tone::Accent, true)),
                                 )
                                 .child(
@@ -2819,6 +3062,10 @@ fn run_bar(s: &AppState, p: Palette) -> Option<El> {
 }
 
 fn action_bar(s: &AppState, p: Palette) -> El {
+    let order = order(s);
+    let chooser::Bar { chip, send } = s.redub.chooser.bar(s, p, order.as_ref(), false);
+    let send = send.map(chooser::Label::text);
+    let glyph = if send.is_some() { &icons::COIN } else { &icons::SPARKLE };
     let block = render_blocker(s);
     let caption =
         |b: &(String, bool)| text(b.0.clone()).font(ty::CAPTION).color(if b.1 { p.warn } else { p.text_faint });
@@ -2863,6 +3110,8 @@ fn action_bar(s: &AppState, p: Palette) -> El {
                     }
                     None if s.redub.mode == RedubMode::Dub && !s.redub.reviewing => text(if s.redub.review_first {
                         tf("redub.ready_review", &[("lang", &lang_name(&s.redub.to))])
+                    } else if send.is_some() {
+                        tf("redub.ready_dub", &[("lang", &lang_name(&s.redub.to))])
                     } else {
                         with_estimate(s, tf("redub.ready_dub", &[("lang", &lang_name(&s.redub.to))]))
                     })
@@ -2877,10 +3126,6 @@ fn action_bar(s: &AppState, p: Palette) -> El {
             .child(text(t("redub.no_voice")).font(ty::LABEL).color(p.text))
             .child(text(t("redub.add_voice_first")).font(ty::CAPTION).color(p.warn).wrap()),
     };
-    let bar = |go: Vec<El>| {
-        let line = col().grow(1.0).min_w(0.0).gap(2.0).child(voice_line).children(queue_paused(s, p));
-        row().key("bar-idle").w_full().gap(20.0).center_y().child(line).child(row().gap(10.0).children(go))
-    };
     let label = match (s.redub.mode, s.redub.reviewing) {
         _ if turn::waits(s) => t("speak.add_to_queue"),
         (RedubMode::Dub, false) => t("redub.go_dub"),
@@ -2888,15 +3133,20 @@ fn action_bar(s: &AppState, p: Palette) -> El {
         (RedubMode::Subtitles, _) => t("redub.go_video"),
         _ => t("redub.go_render"),
     };
-    let go = Button::new(label)
+    let go = Button::new(send.unwrap_or(label))
         .primary()
         .large()
-        .icon(&icons::SPARKLE)
+        .icon(glyph)
         .key("render")
         .disabled(block.is_some())
         .on_press(start_primary)
         .build(p);
-    bar(vec![go])
+    let line = |said: El| col().min_w(0.0).gap(2.0).child(said).children(queue_paused(s, p));
+    if let Some(chip) = chip {
+        let places = row().w_full().flex_wrap().justify_end().gap(12.0).center_y().child(chip).child(go);
+        return col().key("bar-idle").w_full().gap(12.0).child(line(voice_line).w_full()).child(places);
+    }
+    row().key("bar-idle").w_full().gap(20.0).center_y().child(line(voice_line).grow(1.0)).child(go)
 }
 
 /// Why the queue paused itself: what is added here does not start.
@@ -3102,6 +3352,7 @@ fn demo_file(s: &mut AppState) {
             preview_path: Some("/tmp/interview-take-2-preview.wav".into()),
         }),
         prepared: true,
+        size: Ok(Size { bytes: 6_440_000, modified: 0, seconds: Some(161.0) }),
     });
 }
 
@@ -3820,6 +4071,74 @@ fn scene_editor_wide(s: &mut AppState) {
     s.settings.side = false;
 }
 
+/// A long video that the cloud can dub, with the menu of places open.
+fn scene_where_menu(s: &mut AppState) {
+    scene_to_cloud(s);
+    s.redub.chooser.choosing = true;
+}
+
+/// The menu on a file that the cloud does not take.
+pub(super) fn scene_where_lacks(s: &mut AppState, change: fn(&mut AppState)) {
+    demo_cloud_dub(s);
+    change(s);
+    s.redub.chooser.choosing = true;
+}
+
+pub(super) fn scene_where_review(s: &mut AppState) {
+    scene_where_lacks(s, |s| s.redub.review_first = true);
+}
+
+pub(super) fn scene_where_origin(s: &mut AppState) {
+    scene_where_lacks(s, |s| s.shell.voices[0].origin_unknown = true);
+}
+
+pub(super) fn scene_where_convert(s: &mut AppState) {
+    scene_where_lacks(s, |s| s.redub.mode = RedubMode::Convert);
+}
+
+/// The same with the menu closed.
+pub(super) fn scene_to_cloud(s: &mut AppState) {
+    demo_cloud_dub(s);
+    let order = order(s);
+    chooser::pick(s, chooser, order.as_ref(), Where::Cloud { tier: 0 });
+}
+
+/// This computer dubs while the cloud is chosen for the next dub.
+fn scene_where_busy(s: &mut AppState) {
+    demo_cloud_dub(s);
+    demo_making(s);
+    let _ = action_bar(s, Palette::new());
+    let order = order(s);
+    chooser::pick(s, chooser, order.as_ref(), Where::Cloud { tier: 0 });
+}
+
+fn demo_making(s: &mut AppState) {
+    turn::demo(s, "redub.dub", ("speak", 12.0), 0.0);
+}
+
+fn scene_where_too_big(s: &mut AppState) {
+    demo_cloud_dub(s);
+    if let Some(Source { size: Ok(size), .. }) = &mut s.redub.file {
+        size.bytes = 450 << 20;
+    }
+    s.redub.subtitles = true;
+    s.redub.chooser.choosing = true;
+}
+
+fn demo_cloud_dub(s: &mut AppState) {
+    scene_dub_ready(s);
+    demo_video(s);
+    s.redub.history[1].mode = Some(RedubMode::Dub);
+    speak::demo_models(s);
+    s.speak.model = "zonos".into();
+    if let Some(Source { path, probe: Probe::Ready(probe), size, .. }) = &mut s.redub.file {
+        *path = std::env::temp_dir().join("game-tour.mp4");
+        probe.duration_s = 2_940.0;
+        *size = Ok(Size { bytes: 700 << 20, modified: 0, seconds: Some(2_940.0) });
+    }
+    cloud::demo(s);
+}
+
 pub fn scenes() -> &'static [super::Scene] {
     &[
         ("redub_tracks", scene_tracks),
@@ -3874,6 +4193,9 @@ pub fn scenes() -> &'static [super::Scene] {
         ("redub_respeak_foreign", scene_respeak_foreign),
         ("redub_respeak_transcription", scene_respeak_transcription),
         ("redub_model_menu", scene_model_menu),
+        ("redub-where-menu", scene_where_menu),
+        ("redub-where-too-big", scene_where_too_big),
+        ("redub-where-busy", scene_where_busy),
         ("redub_respeak_no_translation", scene_respeak_no_translation),
         ("redub_empty", scene_empty),
         ("redub_drop_hover", scene_drop_hover),
@@ -3940,7 +4262,13 @@ mod tests {
         std::fs::write(&clip, b"x").unwrap();
         std::fs::write(&photo, b"x").unwrap();
         let mut r = RedubState {
-            file: Some(Source { path: clip.clone(), name: "clip.mp4".into(), probe: Probe::Pending, prepared: false }),
+            file: Some(Source {
+                path: clip.clone(),
+                name: "clip.mp4".into(),
+                probe: Probe::Pending,
+                prepared: false,
+                size: Err(NoSize::Unknown),
+            }),
             transcript_lang: Some("uk".into()),
             ..Default::default()
         };
@@ -4153,5 +4481,628 @@ mod tests {
             (r.mode, mode_past(&r), r.name.as_str()),
             (Some(RedubMode::Subtitles), t("redub.past_subtitles"), "talk.mp4")
         );
+    }
+}
+
+#[cfg(all(test, not(feature = "appstore")))]
+mod away_tests {
+    use super::*;
+    use crate::i18n::{Lang, set_for_thread};
+    use crate::ui::cloud::chooser::tests::{ORDER_CHANGED, asks_in_the_menu, says_why};
+    use crate::ui::queue::store::Folder;
+    use rune::Tx;
+    use rune::runtime::{Env, Runtime};
+
+    /// As in the cloud: 49 minutes at 400,000 credits for 1,000,000 seconds.
+    const SEND: &str = "Send to the cloud · 1,176 credits";
+
+    fn ready() -> AppState {
+        set_for_thread(Lang::En);
+        let mut s = AppState::default();
+        demo_cloud_dub(&mut s);
+        s.shell.asked = Some(Vec::new());
+        s
+    }
+
+    /// As it is for everybody today.
+    fn before(s: &mut AppState) {
+        cloud::demo_closed(s);
+    }
+
+    /// The cloud is chosen, and the user agreed to its text before.
+    fn chosen() -> AppState {
+        let mut s = ready();
+        s.settings.cloud_consent.insert(cloud::Kind::Dub, 1);
+        let order = order(&s);
+        chooser::pick(&mut s, chooser, order.as_ref(), Where::Cloud { tier: 0 });
+        s
+    }
+
+    fn window(s: AppState) -> Runtime<AppState> {
+        let text = rune::text::TextSystem::new(&[crate::NOTO_REGULAR, crate::NOTO_BOLD], ("Noto Sans", "Noto Sans"));
+        let mut rt = Runtime::with_text(s, crate::ui::view, (1040.0, 700.0), Env::new(true, 1.0), text);
+        rt.poll = Some(|s, _, tx| {
+            shell::settle(s, tx);
+            false
+        });
+        draw(&mut rt);
+        rt
+    }
+
+    /// Long enough for the next press to count.
+    fn draw(rt: &mut Runtime<AppState>) {
+        rt.frame(0.0);
+        rt.frame(0.6);
+        for _ in 0..40 {
+            if !rt.frame(0.1) {
+                break;
+            }
+        }
+    }
+
+    fn click(rt: &mut Runtime<AppState>, key: &str) {
+        rt.click(key);
+        draw(rt);
+    }
+
+    fn has(rt: &Runtime<AppState>, key: &str) -> bool {
+        rt.elements().iter().any(|e| e.path.rsplit('/').next() == Some(key))
+    }
+
+    /// The texts inside the element `key`.
+    fn said(rt: &Runtime<AppState>, key: &str) -> Vec<String> {
+        let inside = |path: &str| path.split('/').any(|part| part == key);
+        rt.elements().into_iter().filter(|e| inside(&e.path)).filter_map(|e| e.text).collect()
+    }
+
+    fn asked(s: &AppState) -> Vec<&str> {
+        s.shell.asked.iter().flatten().map(|(method, _)| method.as_str()).collect()
+    }
+
+    fn size(s: &mut AppState) -> &mut Size {
+        s.redub.file.as_mut().unwrap().size.as_mut().unwrap()
+    }
+
+    fn probe(s: &mut AppState) -> &mut RedubProbe {
+        let Some(Source { probe: Probe::Ready(probe), .. }) = &mut s.redub.file else { panic!() };
+        probe
+    }
+
+    fn lasts(s: &mut AppState, seconds: f32) {
+        probe(s).duration_s = seconds;
+        size(s).seconds = Some(seconds);
+    }
+
+    /// `PARAMS` in the worker's `crates/worker/src/recipe/dub.rs`: any other param refuses the job.
+    const ALLOWED: [&str; 19] = [
+        "path",
+        "voice_id",
+        "source_language",
+        "target_language",
+        "translator",
+        "review",
+        "expressiveness",
+        "voice_match",
+        "quality",
+        "speed",
+        "accent",
+        "native_voice",
+        "output_format",
+        "output",
+        "keep_background",
+        "subtitles",
+        "subtitle_position",
+        "timing",
+        "model",
+    ];
+
+    #[test]
+    fn the_cloud_gets_only_params_that_it_takes() {
+        let mut s = ready();
+        (s.redub.subtitles, s.redub.subtitles_top) = (true, true);
+        (s.speak.native_accent, s.shell.translators) = (true, vec![TRANSLATOR_BETTER.into(), TRANSLATOR_FASTER.into()]);
+        // A model that copies the accent of the clip.
+        s.speak.model = "chatterbox".into();
+        s.shell.voices.iter_mut().for_each(|voice| voice.language = "uk".into());
+        let (new, draft) = cloud_job(&s).unwrap();
+        let sent = draft.recipe.params.as_object().unwrap();
+        for name in ["subtitles", "subtitle_position", "translator", "accent", "keep_background", "model"] {
+            assert!(sent.contains_key(name), "{name} {sent:?}");
+        }
+        for name in sent.keys() {
+            assert!(ALLOWED.contains(&name.as_str()), "{name}");
+        }
+        assert_eq!((sent["review"].as_bool(), sent.get("path")), (Some(false), None));
+        let film = std::env::temp_dir().join("game-tour.mp4");
+        assert_eq!(new.params["path"], json!(film), "the item finds the file after a restart");
+    }
+
+    #[test]
+    fn a_row_of_the_queue_asks_for_what_the_tab_would_have_sent() {
+        let folder = Folder::new("redub-row");
+        let film = folder.dir().join("game-tour.mp4");
+        film.write("a film").unwrap();
+        let changes: [fn(&mut AppState); 3] = [
+            |_| (),
+            |s| (s.redub.subtitles, s.redub.subtitles_top, s.speak.speed) = (true, true, 1.2),
+            |s| {
+                crate::ui::formats::pick_output(s, "mp3");
+                (s.redub.video_out, s.speak.model) = (false, "chatterbox".into());
+            },
+        ];
+        for change in changes {
+            let mut s = ready();
+            let pack::Stamp { bytes, modified } = pack::Stamp::of(&film).unwrap();
+            s.redub.file.as_mut().unwrap().path = film.to_path_buf();
+            *size(&mut s) = Size { bytes, modified, seconds: Some(2_940.0) };
+            change(&mut s);
+            s.queue.set_paused(true);
+            let ((new, by_tab), priced) = (cloud_job(&s).unwrap(), order(&s).unwrap());
+            start_dub_here(&mut s);
+            // The tab goes on with other settings.
+            (s.speak.speed, s.redub.to, s.speak.model) = (0.7, "de".into(), "auto".into());
+            let row = s.queue.items.last().unwrap().clone();
+            assert_eq!((row.status, &row.away), (queue::Status::Waiting, &None));
+            queue::measure::demo(&mut s, &row, to_cloud::demo_found(&row, 2_940.0));
+            let model = queue::to_cloud::model(&s, &row).unwrap();
+            let by_row = queue::to_cloud::draft(&s, &row, &model).unwrap();
+            assert_eq!(queue::to_cloud::order(&s, &row, &by_row), Some(priced));
+            let sent = queue::to_cloud::sent(&s, &row, &by_row).unwrap();
+            assert_eq!((by_row.recipe, by_row.parts, by_row.media), (by_tab.recipe, by_tab.parts, by_tab.media));
+            assert_eq!((by_row.model, sent.params), (by_tab.model, new.params));
+            let said = |text: &str, voice: &str, lang: &str| [text, voice, lang].map(str::to_owned);
+            assert_eq!(said(&sent.text, &sent.voice, &sent.lang), said(&new.text, &new.voice, &new.lang));
+        }
+    }
+
+    #[test]
+    fn the_seconds_on_the_button_are_the_seconds_that_are_sent() {
+        let mut s = ready();
+        for seconds in [60.0, 61.02, 2_939.4, 7_321.7] {
+            lasts(&mut s, seconds);
+            let (_, draft) = cloud_job(&s).unwrap();
+            assert_eq!(draft.parts, [seconds.ceil() as u64]);
+            assert_eq!(order(&s), Order::dub(&draft, draft.parts[0] as f64));
+        }
+    }
+
+    #[test]
+    fn without_the_cloud_the_tab_is_as_before() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let all = |change: fn(&mut AppState), scene: fn(&mut AppState)| {
+            set_for_thread(Lang::En);
+            let mut s = AppState::default();
+            scene(&mut s);
+            change(&mut s);
+            let rt = window(s);
+            assert!(!has(&rt, "where"));
+            rt.elements().into_iter().map(|e| (e.path, e.text, format!("{:?}", e.rect))).collect::<Vec<_>>()
+        };
+        fn plain(s: &mut AppState) {
+            demo_cloud_dub(s);
+            s.cloud = Default::default();
+        }
+        for mode in
+            [(|_| ()) as fn(&mut AppState), |s| licence::demo(s, false, false), |s| licence::demo(s, true, false)]
+        {
+            let shown = all(mode, plain);
+            assert!(shown.iter().any(|(path, ..)| path.contains("/bar-idle")));
+            assert!(shown.iter().any(|(_, text, _)| text.as_deref() == Some("Translate & dub")));
+        }
+        assert_eq!(all(before, demo_cloud_dub), all(|_| (), plain));
+        let none: fn(&mut AppState) = licence::demo_none;
+        assert_eq!(all(none, demo_cloud_dub), all(none, plain), "the cloud is open, and there is no licence");
+    }
+
+    #[test]
+    fn the_menu_says_why_the_cloud_does_not_take_the_file() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        fn file(s: &mut AppState) {
+            s.redub.file = ready().redub.file;
+        }
+        fn source(s: &mut AppState) -> &mut Source {
+            s.redub.file.as_mut().unwrap()
+        }
+        fn personal(s: &mut AppState, personal: bool) {
+            let path = source(s).path.clone();
+            let result = &mut s.redub.history[0];
+            (result.path, result.personal) = (path, personal);
+        }
+        type Change = fn(&mut AppState);
+        let cases: [(Change, &str, Change); 17] = [
+            (
+                |s| licence::demo(s, true, false),
+                "The cloud works in Commercial mode only.",
+                |s| licence::demo(s, true, true),
+            ),
+            (
+                |s| s.redub.mode = RedubMode::Convert,
+                "The cloud takes a file only to dub it. Choose \"Translate & dub\".",
+                |s| s.redub.mode = RedubMode::Dub,
+            ),
+            (
+                |s| {
+                    demo_segments(s);
+                    s.redub.reviewing = true;
+                },
+                "This review goes on here. To send the file, press \"Discard review\" first.",
+                |s| s.redub.reviewing = false,
+            ),
+            (
+                |s| s.redub.review_first = true,
+                "The cloud dubs without a review. Turn off \"Review text before dubbing\".",
+                |s| s.redub.review_first = false,
+            ),
+            (
+                |s| s.redub.photos.restore(true, vec![("/tmp/a.jpg".into(), "0:00".into())]),
+                "The cloud cannot add photos yet. Take the photos off to send this file.",
+                |s| s.redub.photos.on = false,
+            ),
+            (|s| s.redub.file = None, "Choose a file first.", file),
+            (|s| source(s).probe = Probe::Pending, "Reading the file…", file),
+            (|s| source(s).probe = Probe::Failed("No sound in it.".into()), "No sound in it.", file),
+            (
+                |s| source(s).size = Err(NoSize::Unknown),
+                "The length of this file cannot be measured, so the cloud cannot make it.",
+                file,
+            ),
+            (
+                |s| lasts(s, 59.9),
+                "This file is too short for the cloud. It takes a minute or more.",
+                |s| lasts(s, 60.0),
+            ),
+            (|s| personal(s, true), "Made in Personal mode, so the licence does not cover it.", |s| personal(s, false)),
+            (
+                |s| s.shell.active_voice = None,
+                "Add a voice first (from files or by reading aloud), or pick one at the top right.",
+                |s| s.shell.active_voice = Some(s.shell.voices[0].id.clone()),
+            ),
+            (
+                |s| s.shell.voices[0].not_commercial = true,
+                "Choose another voice: this one is for personal use only.",
+                |s| s.shell.voices[0].not_commercial = false,
+            ),
+            (
+                |s| s.shell.voices[0].origin_unknown = true,
+                "Mimvox does not know whether a model made this voice. Answer the question, then choose the cloud.",
+                |s| s.shell.voices[0].origin_unknown = false,
+            ),
+            (
+                |s| s.speak.model = "auto".into(),
+                "No voice model that the cloud may use reads this language here. Choose another model or language.",
+                |s| s.speak.model = "zonos".into(),
+            ),
+            (
+                |s| s.shell.components = Some(vec![]),
+                "Translate & dub needs the translation model: install it under Mode.",
+                |s| s.shell.components = Some(vec!["translation".into()]),
+            ),
+            (
+                |s| s.shell.set_engine(EngineStatus::Starting { since: 0.0 }),
+                "Waiting for the engine to start…",
+                |s| s.shell.set_engine(EngineStatus::Ready { device: None, tts: None, rvc: None }),
+            ),
+        ];
+        for (change, why, mended) in cases {
+            let mut s = ready();
+            change(&mut s);
+            says_why(&mut window(s), "redub-where", why, mended);
+        }
+    }
+
+    #[test]
+    fn a_chosen_cloud_falls_back_to_this_computer() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let changes: [fn(&mut AppState); 5] = [
+            |s| s.redub.review_first = true,
+            |s| {
+                demo_segments(s);
+                s.redub.reviewing = true;
+            },
+            |s| s.redub.photos.restore(true, vec![("/tmp/a.jpg".into(), "0:00".into())]),
+            |s| s.redub.mode = RedubMode::Convert,
+            |s| s.shell.voices[0].origin_unknown = true,
+        ];
+        for (at, change) in changes.into_iter().enumerate() {
+            let mut rt = window(chosen());
+            assert_ne!(rt.state.redub.chooser.place(), Where::Here, "{at}");
+            rt.update(|s, _| change(s));
+            draw(&mut rt);
+            assert_eq!(rt.state.redub.chooser.place(), Where::Here, "{at}");
+            assert_eq!(said(&rt, "where"), ["This computer"], "{at}");
+        }
+    }
+
+    #[test]
+    fn a_voice_of_unknown_origin_is_asked_about_also_while_this_computer_is_busy() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let busy: [fn(&mut AppState); 3] = [
+            |s| {
+                s.book.project =
+                    Some(crate::engine::protocol::BookSummary { status: "running".into(), ..Default::default() })
+            },
+            |s| speak::making(s, 1, &[]),
+            crate::ui::train::demo_training,
+        ];
+        for begin in busy {
+            let mut s = ready();
+            begin(&mut s);
+            s.shell.voices[0].origin_unknown = true;
+            asks_in_the_menu(&mut window(s), "redub-where");
+        }
+    }
+
+    #[test]
+    fn a_file_that_the_cloud_does_not_take_says_why() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        const TOO_BIG: &str = "This file is too large for the cloud. Choose a smaller or shorter one.";
+        const SUBTITLED: &str = "With subtitles in the picture, this video could get too large for the cloud. \
+            Choose a smaller file, or turn “Subtitles” off.";
+        const UNKNOWN: &str = "The length of this file cannot be measured, so the cloud cannot make it.";
+        type Case = (fn(&mut AppState), &'static str);
+        let cases: [Case; 5] = [
+            (|s| size(s).bytes = (2 << 30) + 1, TOO_BIG),
+            (
+                |s| {
+                    crate::ui::formats::pick_output(s, "mp3");
+                    lasts(s, 36_001.0);
+                    size(s).bytes = 1 << 20;
+                },
+                TOO_BIG,
+            ),
+            (
+                |s| {
+                    size(s).bytes = 450 << 20;
+                    s.redub.subtitles = true;
+                },
+                SUBTITLED,
+            ),
+            (
+                |s| {
+                    size(s).bytes = (2 << 30) + 1;
+                    s.redub.subtitles = true;
+                },
+                TOO_BIG,
+            ),
+            (|s| size(s).seconds = None, UNKNOWN),
+        ];
+        for (change, why) in cases {
+            let mut s = chosen();
+            change(&mut s);
+            let mut rt = window(s);
+            assert_eq!((said(&rt, "where"), said(&rt, "render").len()), (vec!["This computer".to_owned()], 1), "{why}");
+            click(&mut rt, "where");
+            assert_eq!(said(&rt, "redub-where-note"), [why]);
+            assert!(has(&rt, "redub-where-here") && said(&rt, "redub-where-cloud-0") == ["Cloud"]);
+            assert_eq!(rt.state.cloud.asked, 0);
+            click(&mut rt, "redub-where-here");
+            click(&mut rt, "render");
+            assert_eq!(rt.state.queue.away_open().count(), 0);
+        }
+        for bytes in [2_u64 << 30, 400 << 20] {
+            let mut s = ready();
+            size(&mut s).bytes = bytes - (200 << 20);
+            s.redub.subtitles = bytes < 1 << 30;
+            assert_eq!(refuses(&s, &order(&s).unwrap()), None, "{bytes}");
+        }
+    }
+
+    #[test]
+    fn the_result_is_estimated_from_the_source() {
+        let video = |subtitles| RedubOutput { video: true, keep_background: true, subtitles };
+        let (size, gib) = (Size { bytes: 1 << 30, modified: 0, seconds: None }, 1_u64 << 30);
+        assert_eq!(result_bytes(RedubOutput::default(), "wav", size, 600.0), 105_840_000);
+        assert_eq!(result_bytes(RedubOutput::default(), "mp3", size, 600.0), 24_000_000);
+        assert_eq!(result_bytes(video(None), "wav", size, 600.0), gib + 24_000_000);
+        let subtitled = result_bytes(video(Some(SubtitlePosition::Top)), "wav", size, 600.0);
+        assert!(subtitled >= 5 * gib, "an HEVC source grew 5.00 times: {subtitled}");
+        assert!(result_bytes(RedubOutput::default(), "wav", size, 12_200.0) > MAX_FILE);
+    }
+
+    #[test]
+    fn a_source_is_as_long_as_the_longer_of_its_header_and_its_sound() {
+        let folder = Folder::new("redub-size");
+        let (film, preview) = (folder.dir().join("a.mp4"), folder.dir().join("p.wav"));
+        film.write("a film").unwrap();
+        let modified = pack::Stamp::of(&film).unwrap().modified;
+        // Two seconds of 16-bit mono at 100 Hz.
+        preview.write(crate::ui::away::fetch::test_wav(100, 1, None, &[0; 200])).unwrap();
+        let size = |says: f32, preview: Option<&FullPath>| {
+            let preview_path = preview.map(|preview| preview.to_path_buf());
+            size_of(
+                &film,
+                stamp_of(&film),
+                &RedubProbe { duration_s: says, preview_path, ..probe(&mut ready()).clone() },
+            )
+        };
+        let expected = |seconds| Ok(Size { bytes: 6, modified, seconds });
+        assert_eq!(size(1.0, Some(&preview)), expected(Some(2.0)));
+        assert_eq!(size(3.5, Some(&preview)), expected(Some(3.5)));
+        assert_eq!((size(0.0, Some(&preview)), size(3.5, None)), (expected(None), expected(None)));
+    }
+
+    #[test]
+    fn a_source_replaced_while_it_is_read_has_no_price() {
+        let folder = Folder::new("redub-replaced");
+        let film = folder.dir().join("a.mp4");
+        for is_replaced in [false, true] {
+            let mut s = ready();
+            let answer = json!({ "duration_s": 2_940.0, "has_audio": true, "has_video": true, "format": "mp4" });
+            film.write("a film").unwrap();
+            let source = s.redub.file.as_mut().unwrap();
+            source.path = film.to_path_buf();
+            source.probe = Probe::Asking(7, stamp_of(&film));
+            if is_replaced {
+                film.write("another film").unwrap();
+            }
+            on_engine(&mut s, &EngineMsg::Response { id: 7, result: Ok(answer) });
+            assert_eq!(s.redub.file.as_ref().unwrap().size.is_ok(), !is_replaced);
+            let why = "The file changed while it was being read, so it has no price. Try again when it is saved.";
+            assert_eq!(priced(&s).is_err_and(|lack| lack == why.to_owned().into()), is_replaced);
+        }
+    }
+
+    #[test]
+    fn the_menu_has_this_computer_and_one_cloud_row() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = window(ready());
+        assert_eq!((said(&rt, "where"), rt.state.cloud.asked), (vec!["This computer".to_owned()], 0));
+        click(&mut rt, "where");
+        assert_eq!(rt.state.cloud.asked, 1, "opening the menu asks");
+        let here = make_time(&rt.state).unwrap();
+        assert_eq!(said(&rt, "redub-where-here"), ["This computer".to_owned(), format!("about {here}"), "free".into()]);
+        assert_eq!(said(&rt, "redub-where-cloud-0"), ["Cloud", "about 22\u{a0}min", "1,176 credits"]);
+        assert!(!has(&rt, "redub-where-cloud-1"));
+        click(&mut rt, "redub-where-cloud-0");
+        assert_eq!(
+            (said(&rt, "where"), said(&rt, "render")),
+            (vec!["Cloud · 1,176 credits".into()], vec![SEND.into()])
+        );
+        assert!(rt.state.queue.items.is_empty());
+    }
+
+    #[test]
+    fn dub_with_the_cloud_chosen_adds_a_dub_item() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = window(chosen());
+        assert_eq!(said(&rt, "render"), [SEND]);
+        click(&mut rt, "render");
+        let item = &rt.state.queue.items[0];
+        assert_eq!((item.kind, item.text.as_str(), item.lang.as_str()), (queue::Kind::Dub, "game-tour.mp4", "en"));
+        let away = item.away.as_ref().unwrap();
+        assert_eq!((away.credits, away.model.as_str(), away.parts), (1_176, "zonos", 1));
+        assert!(!rt.state.redub.busy() && !asked(&rt.state).contains(&"redub.dub"));
+        assert_eq!(said(&rt, "render"), ["Translate & dub"]);
+        click(&mut rt, "render");
+        let local = rt.state.queue.items.last().unwrap();
+        assert_eq!((rt.state.queue.items.len(), &local.away), (2, &None));
+        assert!(asked(&rt.state).contains(&"redub.dub"));
+    }
+
+    #[test]
+    fn yes_in_the_consent_sends_this_dub_for_the_credits_it_named() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        for (key, items) in [("cloud-consent-yes", 1), ("cloud-consent-no", 0)] {
+            let mut s = chosen();
+            s.settings.cloud_consent.clear();
+            s.settings.cloud_consent.insert(cloud::Kind::Speak, 1);
+            let mut rt = window(s);
+            click(&mut rt, "render");
+            assert!(rt.state.queue.items.is_empty());
+            let shown = said(&rt, "cloud-consent");
+            assert!(shown.iter().any(|text| text.starts_with("The media file,")), "{shown:?}");
+            assert!(shown.iter().any(|text| text == "1,176 credits"), "{shown:?}");
+            click(&mut rt, key);
+            let sent: Vec<_> =
+                rt.state.queue.items.iter().map(|i| (i.kind, i.away.as_ref().unwrap().credits)).collect();
+            assert_eq!(sent, vec![(queue::Kind::Dub, 1_176); items]);
+            assert!(!rt.state.redub.busy());
+        }
+    }
+
+    #[test]
+    fn the_scene_of_the_consent_is_a_dubs() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        set_for_thread(Lang::En);
+        let mut s = AppState::default();
+        cloud::scenes().iter().find(|(name, _)| *name == "cloud-consent-dub").unwrap().1(&mut s);
+        let rt = window(s);
+        assert_eq!((rt.state.screen, said(&rt, "render")), (Screen::Redub, vec![SEND.to_owned()]));
+        assert!(said(&rt, "cloud-consent").iter().any(|text| text == "1,176 credits"));
+    }
+
+    #[test]
+    fn while_this_computer_dubs_the_file_can_go_to_the_cloud() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = window(chosen());
+        rt.update(|s, _| demo_making(s));
+        draw(&mut rt);
+        assert_eq!((said(&rt, "render"), has(&rt, "cancel-render")), (vec![SEND.to_owned()], true));
+        click(&mut rt, "render");
+        let away: Vec<bool> = rt.state.queue.items.iter().map(|item| item.away.is_some()).collect();
+        assert_eq!(away, [false, true]);
+        assert!(rt.state.redub.busy() && has(&rt, "cancel-render"));
+        assert_eq!(
+            (said(&rt, "where"), said(&rt, "render")),
+            (vec!["This computer".into()], vec!["Add to queue".into()])
+        );
+        assert!(!asked(&rt.state).contains(&"redub.dub"));
+    }
+
+    #[test]
+    fn a_job_of_another_tab_does_not_hold_up_a_dub_for_the_cloud() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let jobs: [fn(&mut AppState); 2] =
+            [|s| speak::making(s, 1, &[]), |s| s.train.phase = crate::ui::train::Phase::Running];
+        for (at, job) in jobs.into_iter().enumerate() {
+            let mut s = chosen();
+            job(&mut s);
+            let before = s.queue.items.len();
+            let mut rt = window(s);
+            assert_eq!(said(&rt, "render"), [SEND], "{at}");
+            click(&mut rt, "render");
+            let sent: Vec<bool> = rt.state.queue.items[before..].iter().map(|item| item.made_elsewhere()).collect();
+            assert_eq!(sent, [true], "{at}");
+        }
+    }
+
+    #[test]
+    fn what_changed_before_the_click_at_the_same_price_is_not_sent() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        type Change = fn(&mut AppState);
+        let changes: [(&str, Change); 5] = [
+            ("voice", |s| crate::ui::voices::select(s, "pro")),
+            ("model", |s| s.speak.model = "chatterbox".into()),
+            ("language", |s| s.redub.to = "de".into()),
+            ("setting", |s| s.speak.expressiveness = 0.5),
+            ("file", |s| s.redub.file.as_mut().unwrap().path = std::env::temp_dir().join("other.mp4")),
+        ];
+        for (what, change) in changes {
+            for drawn in [false, true] {
+                let mut s = chosen();
+                let rows = &mut s.cloud.prices.as_mut().unwrap().rows;
+                rows.push(rows[2].clone());
+                rows.last_mut().unwrap().model = "chatterbox".into();
+                let mut rt = window(s);
+                let before = order(&rt.state).unwrap();
+                rt.update(|s, _| {
+                    change(s);
+                    shell::settle(s, &mut Tx::default());
+                });
+                let after = order(&rt.state).unwrap();
+                assert_eq!((before != after, before.parts()), (true, after.parts()), "{what}");
+                if drawn {
+                    rt.frame(0.02);
+                    assert_ne!(said(&rt, "render"), [SEND], "{what}");
+                }
+                rt.update(|s, _| start_primary(s));
+                assert!(rt.state.queue.items.is_empty() && !rt.state.redub.busy(), "{what} {drawn}");
+                let toasts: Vec<_> = rt.state.shell.toasts.iter().map(|toast| toast.text.as_str()).collect();
+                assert_eq!((toasts, rt.state.redub.chooser.place()), (vec![ORDER_CHANGED], Where::Here), "{what}");
+            }
+        }
+    }
+
+    #[test]
+    fn another_file_is_never_sent_for_the_credits_of_the_one_before() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = window(chosen());
+        rt.update(|s, _| {
+            lasts(s, 5_000.0);
+            start_primary(s);
+        });
+        assert!(rt.state.queue.items.is_empty(), "before a frame shows the new price");
+        let mut rt = window(chosen());
+        rt.update(|s, _| lasts(s, 5_000.0));
+        draw(&mut rt);
+        assert_ne!(said(&rt, "render"), [SEND]);
+        rt.update(|s, _| {
+            let order = order(s);
+            chooser::pick(s, chooser, order.as_ref(), Where::Cloud { tier: 0 });
+        });
+        draw(&mut rt);
+        assert_eq!(said(&rt, "render"), ["Send to the cloud · 2,000 credits"]);
+        click(&mut rt, "render");
+        assert_eq!(rt.state.queue.items[0].away.as_ref().unwrap().credits, 2_000);
     }
 }

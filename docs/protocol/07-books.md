@@ -146,8 +146,8 @@ only shows it.
   from the next paragraph or change of voice on; what is spoken keeps its sound.
 - `book.resume` goes on from the next unfinished segment (see [Resume](#resume-what-is-on-disk)); a chapter whose segments were
   all made before the stop but whose file was not written is finished first (`book.chapter`).
-- `skip` of `book.resume`, `book.add` and `book.reread`: the indexes of the chapters not to read now. Indexes never
-  change, and a chapter that is read is ignored in it. The book keeps the list (`skipped` in `book.json`) until another
+- `skip` of `book.resume`, `book.add`, `book.reread` and `book.settings`: the indexes of the chapters not to read now.
+  Indexes never change, and a chapter that is read is ignored in it. The book keeps the list (`skipped` in `book.json`) until another
   one comes; a chapter added later is not in it, and one read again leaves it. `chapters`, `place`, `percent`, `eta_s`,
   `est_audio_s` and `audio_s` cover the other chapters only, and the book is `done`, with its M4B, once those are read. A
   `done` book goes on when a new list leaves a chapter to read. A half-read chapter in the list keeps its part, also

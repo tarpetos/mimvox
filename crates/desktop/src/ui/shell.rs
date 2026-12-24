@@ -187,6 +187,11 @@ impl ShellState {
     pub fn scripted(&self) -> bool {
         self.scripted
     }
+    /// Only for a test in its own process and data folder: the app then writes its files.
+    #[cfg(test)]
+    pub fn write_files(&mut self) {
+        self.scripted = false;
+    }
     /// Test/scene helper: pretend the engine is in this state.
     pub fn set_engine(&mut self, status: EngineStatus) {
         self.engine = status;
@@ -433,6 +438,8 @@ pub(super) fn all_asked() -> impl Iterator<Item = &'static Asked> {
         listen::ASKED,
         super::check::ASKED,
         super::receivers::ASKED,
+        super::away::pack::ASKED,
+        super::cloud::ASKED,
     ]
     .into_iter()
     .flatten()
@@ -469,6 +476,12 @@ pub fn voices_listed(s: &AppState) -> bool {
     !s.shell.voices.is_empty() || !s.shell.first_voice_list
 }
 
+/// As when the engine has said that there are none.
+#[cfg(all(test, not(feature = "appstore")))]
+pub(super) fn demo_no_voices(s: &mut AppState) {
+    (s.shell.voices, s.shell.first_voice_list) = (Vec::new(), false);
+}
+
 pub fn refresh_voices(s: &mut AppState) {
     s.shell.voices_req = request(s, "voices.list", json!({}));
 }
@@ -493,6 +506,8 @@ pub(super) fn language_changed(s: &mut AppState) {
     s.design.error = None;
     s.voiceimport.error = None;
     s.queue.memory_said_again();
+    s.queue.cloud_said_again();
+    super::queue::rest::said_again(s);
 }
 
 pub fn active_voice(s: &AppState) -> Option<&VoiceInfo> {
@@ -742,6 +757,7 @@ pub fn settle(s: &mut AppState, tx: &mut Tx) -> bool {
     if let Some(due) = super::queue::asks_again_at(s) {
         tx.wake_at(due);
     }
+    super::cloud::settle(s);
     changed |= super::api::settle(s);
     changed |= super::receiver::settle(s, tx);
     changed |= super::settings::settle(s);
@@ -773,7 +789,7 @@ pub fn settle(s: &mut AppState, tx: &mut Tx) -> bool {
     if let Some(due) = super::onboarding::next_due(s) {
         tx.wake_at(due);
     }
-    if let Some(due) = super::book::due(s) {
+    for due in [super::cloud::due(s), super::book::due(s)].into_iter().flatten() {
         tx.wake_at(due);
     }
     changed
@@ -826,6 +842,7 @@ fn screens_hear(s: &mut AppState, m: &EngineMsg) {
     super::speak::on_engine(s, m);
     super::normox::on_engine(s, m);
     super::unsure::on_engine(s, m);
+    super::cloud::on_engine(s, m);
     super::book::on_engine(s, m);
     super::modules::on_engine(s, m);
     super::redub::on_engine(s, m);
@@ -1026,7 +1043,7 @@ pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
     let header_w = cx.layout_with("header", |r| r[2]).unwrap_or(1300.0);
     let trailing = if insets.trailing > 0.0 { insets.trailing + 14.0 } else { 12.0 };
     let leading = 16.0 + insets.leading;
-    let fit = if licence::switch_width(s, true).is_some() {
+    let fit = if licence::switch_width(s, true, true).is_some() {
         header_fit(s, header_w, leading, trailing, switch_left(insets))
     } else {
         let side = |key: &str| cx.layout_with(key, |r| r[2]).unwrap_or(0.0);
@@ -1115,6 +1132,7 @@ pub(super) fn overlays(s: &AppState, p: Palette) -> Vec<El> {
     overlays.extend(super::settings::overlay(s, &p));
     overlays.extend(licence::overlay(s, p));
     overlays.extend(licence::origin_overlay(s, p));
+    overlays.extend(super::cloud::overlay(s, p));
     overlays.extend(super::relocate::overlay(s, &p));
     overlays.extend(super::record::over_dialog(s, &p));
     overlays.extend(super::train::close_overlay(s, &p));
@@ -1122,6 +1140,11 @@ pub(super) fn overlays(s: &AppState, p: Palette) -> Vec<El> {
     overlays.extend(super::book::voice_overlay(s, p));
     overlays.extend(super::formats::output_overlay(s, p));
     overlays.extend(super::speak::model_overlay(s, p));
+    overlays.extend(super::speak::where_overlay(s, p));
+    overlays.extend(super::book::where_overlay(s, p));
+    overlays.extend(super::queue::rest::overlay(s, p));
+    overlays.extend(super::train::where_overlay(s, p));
+    overlays.extend(super::redub::where_overlay(s, p));
     overlays.extend(super::queue::models::overlay(s, p));
     overlays.extend(super::marks::overlay(s, p));
     overlays.extend(super::marks::guide(s, p));
@@ -1250,6 +1273,8 @@ struct HeaderFit {
     word: bool,
     /// The licence switch has its name.
     named: bool,
+    /// The credits in the licence switch have their number.
+    numbered: bool,
     /// The licence switch stands on the left.
     switch_left: bool,
     /// Right minus left side width: positive pads the left gap, negative the right one.
@@ -1265,6 +1290,7 @@ const WIDE: HeaderFit = HeaderFit {
     engine_w: f32::INFINITY,
     word: true,
     named: true,
+    numbered: true,
     switch_left: true,
     balance: 0.0,
 };
@@ -1279,6 +1305,15 @@ const SWITCH_FITS: [HeaderFit; 9] = {
     let short_icons = HeaderFit { compact: true, ..short_voice };
     [WIDE, wide_dot, unnamed, dot, short_voice, names, icons, short_icons, HeaderFit { word: false, ..short_icons }]
 };
+/// The same with the credits in the switch: its name goes before the engine's label, and that before their number.
+const CREDITS_FITS: [HeaderFit; 10] = {
+    let [_, _, unnamed, dot, short_voice, names, icons, short_icons, _] = SWITCH_FITS;
+    let coin = HeaderFit { numbered: false, ..short_voice };
+    let coin_names = HeaderFit { numbered: false, ..names };
+    let coin_icons = HeaderFit { numbered: false, ..short_icons };
+    let coin_only = HeaderFit { word: false, ..coin_icons };
+    [WIDE, unnamed, dot, short_voice, coin, coin_names, icons, short_icons, coin_icons, coin_only]
+};
 const NAMED_TABS: f32 = 1200.0;
 
 fn text_width(said: &str, style: rune::TextStyle) -> f32 {
@@ -1292,12 +1327,14 @@ fn switch_left(insets: ChromeInsets) -> bool {
 
 fn left_width(s: &AppState, fit: HeaderFit) -> f32 {
     let word = if fit.word { text_width("Mimvox", ty::TITLE) + 10.0 } else { 0.0 };
-    let switch = licence::switch_width(s, fit.named).filter(|_| fit.switch_left).map_or(0.0, |w| 10.0 + w);
+    let switch =
+        licence::switch_width(s, fit.named, fit.numbered).filter(|_| fit.switch_left).map_or(0.0, |w| 10.0 + w);
     32.0 + 10.0 + word + super::update::version_width() + switch
 }
 
 fn right_width(s: &AppState, fit: HeaderFit, engine: f32, voice: f32) -> f32 {
-    let switch = licence::switch_width(s, fit.named).filter(|_| !fit.switch_left).map_or(0.0, |w| w + 10.0);
+    let switch =
+        licence::switch_width(s, fit.named, fit.numbered).filter(|_| !fit.switch_left).map_or(0.0, |w| w + 10.0);
     let engine = 13.0 + 8.0 + if fit.tight { 0.0 } else { 8.0 + engine.min(fit.engine_w) } + 8.0 + 14.0 + 11.0;
     let voice = 12.0 + 14.0 + 8.0 + voice + 8.0 + 12.0 + 12.0;
     switch + engine + 1.0 + voice
@@ -1325,18 +1362,23 @@ fn header_fit(s: &AppState, width: f32, leading: f32, trailing: f32, switch_left
         let uneven = trailing + right - leading - left_width(s, fit);
         (uneven.abs() <= free(fit, right)).then_some(uneven)
     };
-    let steps = SWITCH_FITS.map(|fit| HeaderFit { switch_left, ..fit });
+    let has_credits = super::cloud::has_tag(s);
+    let steps = if has_credits { &CREDITS_FITS[..] } else { &SWITCH_FITS };
+    let steps: Vec<HeaderFit> = steps.iter().map(|fit| HeaderFit { switch_left, ..*fit }).collect();
     let fits: Vec<HeaderFit> = steps
-        .into_iter()
+        .iter()
+        .copied()
         .filter(|fit| fit.compact || width >= NAMED_TABS)
         .filter(|fit| free(*fit, right_width(s, *fit, longest, fit.voice_w)) >= 8.0)
         .collect();
     // The first with the tabs in the middle, with the engine's label if one can, or else the narrowest, as long as the
-    // tabs and the word stay as they are.
-    let look = |fit: &HeaderFit| (fit.compact, fit.names_only, fit.word);
+    // tabs, the word and the credits stay as they are.
+    let look = |fit: &HeaderFit| (fit.compact, fit.names_only, fit.word, fit.numbered);
     let alike = || fits.iter().filter(|fit| look(fit) == look(&fits[0]));
     let ready = text_width(&t("engine.ready"), ty::LABEL);
-    let middle = |tight| alike().find(|fit| centred(HeaderFit { tight, ..**fit }, ready).is_some());
+    let may_be = |fit: &HeaderFit, tight| !(has_credits && fit.named && tight);
+    let middle =
+        |tight| alike().find(|fit| may_be(fit, tight) && centred(HeaderFit { tight, ..**fit }, ready).is_some());
     let fit = middle(false).or_else(|| middle(true)).or(alike().next_back());
     let fit = *fit.unwrap_or(&steps[steps.len() - 1]);
     let voice = voice(fit);
@@ -1345,7 +1387,13 @@ fn header_fit(s: &AppState, width: f32, leading: f32, trailing: f32, switch_left
     // What is free without a label, less what is uneven then: a label takes from the one and adds to the other.
     let label = (free(fit, bare) - (trailing + bare - leading - left_width(s, fit))) / 2.0;
     let label = label.floor().min(longest);
-    let least = if fit.compact { longest } else { ready };
+    let least = if !fit.numbered {
+        f32::INFINITY
+    } else if fit.compact {
+        longest
+    } else {
+        ready
+    };
     let centred_fit =
         if label >= least { HeaderFit { engine_w: label, ..open } } else { HeaderFit { tight: true, ..fit } };
     let now = text_width(&engine_look(s).label, ty::LABEL);
@@ -1428,7 +1476,7 @@ fn header(s: &AppState, p: Palette, insets: ChromeInsets, fit: HeaderFit) -> El 
     let language = (s.screen == Screen::Onboarding).then(|| language_part(s, p, language_code()));
     let voice = has_tabs(s).then(|| voice_part(s, p, fit.voice_w));
     let pill = pill_of(p, "right-pill", [language, engine, voice].into_iter().flatten().collect());
-    let (switch_l, switch_r) = match licence::switch(s, p, fit.named) {
+    let (switch_l, switch_r) = match licence::switch(s, p, fit.named, fit.numbered) {
         switch if switch_left(insets) => (switch, None),
         switch => (None, switch),
     };
@@ -2187,7 +2235,9 @@ mod tests {
         for lang in Lang::ALL {
             i18n::set_for_thread(lang);
             rune::text::set_language(Some(lang.code()));
-            for name in ["licence-switch", "licence-greyed-design", "licence-settings-none"] {
+            let scenes = ["licence-switch", "licence-greyed-design", "licence-settings-none"];
+            let tags = ["credits-tag", "credits-tag-long", "credits-tag-unknown"];
+            for name in scenes.into_iter().chain(tags) {
                 for width in [1040.0, 1180.0, 1320.0, 1900.0] {
                     let mut s = AppState::default();
                     scene(name)(&mut s);
@@ -2296,6 +2346,13 @@ mod tests {
     }
 
     #[test]
+    fn the_credits_lose_their_number_before_the_app_loses_its_name() {
+        assert!(CREDITS_FITS.iter().all(|fit| fit.word || !fit.numbered));
+        assert!(CREDITS_FITS.iter().any(|fit| fit.word && !fit.numbered && fit.compact));
+        assert!(!CREDITS_FITS[CREDITS_FITS.len() - 1].word);
+    }
+
+    #[test]
     fn without_the_switch_the_header_takes_the_steps_it_always_took() {
         in_each_language(|wrong| {
             for mac in [true, false] {
@@ -2380,6 +2437,232 @@ mod tests {
                 }
             }
         });
+    }
+
+    #[cfg(not(feature = "appstore"))]
+    fn with_credits(credits: Option<i64>, commercial: bool) -> AppState {
+        let mut s = AppState::default();
+        scene("credits-tag")(&mut s);
+        licence::demo(&mut s, true, commercial);
+        s.cloud.balance = credits;
+        s
+    }
+
+    /// The words of the tag that are drawn whole.
+    #[cfg(not(feature = "appstore"))]
+    fn tag_text(rt: &rune::runtime::Runtime<AppState>) -> Vec<String> {
+        let all = rt.elements().into_iter();
+        all.filter(|e| e.path.contains("credits-tag") && !e.text_cut).filter_map(|e| e.text).collect()
+    }
+
+    #[cfg(not(feature = "appstore"))]
+    fn has_key(rt: &rune::runtime::Runtime<AppState>, key: &str) -> bool {
+        rt.elements().iter().any(|e| e.key.as_deref() == Some(key))
+    }
+
+    #[test]
+    #[cfg(not(feature = "appstore"))]
+    fn the_credits_fit_into_the_commercial_button() {
+        const BALANCES: [Option<i64>; 5] = [Some(12_345), Some(1_234_567), Some(-1_234_567), Some(168), None];
+        in_each_language(|wrong| {
+            for (mac, width) in [(true, 1040.0), (false, 1040.0), (true, 1200.0), (false, 1200.0), (true, 1900.0)] {
+                for credits in BALANCES {
+                    for (commercial, voice) in [(true, "Wilhelmina from the recordings of 2019"), (false, "I")] {
+                        let mut s = with_credits(credits, commercial);
+                        s.shell.voices[0].name = voice.into();
+                        s.shell.caption_preview = (!mac).then(rune::CaptionView::default);
+                        let rt = drawn(s, width, mac);
+                        let case = format!("{width} mac={mac} {credits:?} {voice}");
+                        let [button, tag, track, brand, tabs, right, left] =
+                            ["licence-switch", "credits-tag", "licence-switch-track", "brand", "tabs", "right", "left"]
+                                .map(|key| rect(&rt, key));
+                        let end = |r: [f32; 4]| r[0] + r[2];
+                        let near = |a: f32, b: f32| (a - b).abs() < 0.6;
+                        let number = credits.map_or("\u{2013}".to_owned(), |n| {
+                            format!("{}{}", if n < 0 { "\u{2212}" } else { "" }, i18n::grouped(n.unsigned_abs()))
+                        });
+                        let said = tag_text(&rt);
+                        if said != [number] && !(said.is_empty() && tag[2] == 26.0) {
+                            wrong.push(format!("{case}: the tag says {said:?}"));
+                        }
+                        let name = rt.elements().into_iter().find(|e| {
+                            e.path.contains("licence-switch") && e.text == Some(t("licence.commercial")) && !e.text_cut
+                        });
+                        let before = name.map_or(button[0] + 12.0 + 14.0, |e| end(e.rect));
+                        let middle = tag[1] + tag[3] / 2.0 - button[1] - button[3] / 2.0;
+                        let is_placed = near(tag[0] - before, 8.0)
+                            && near(track[0] - end(tag), 10.0)
+                            && (12.0..13.0).contains(&(end(button) - end(track)))
+                            && tag[3] == 20.0
+                            && near(middle, 0.0);
+                        if !is_placed {
+                            wrong.push(format!("{case}: {tag:?} in {button:?}, after {before}, before {track:?}"));
+                        }
+                        let edge = width - if mac { 12.0 } else { 3.0 * super::super::caption::CELL + 14.0 };
+                        let gaps = [tabs[0] - end(left), tabs[0] - end(brand), right[0] - end(tabs)];
+                        if gaps.iter().any(|gap| *gap < 11.5) || end(right) > edge + 0.5 {
+                            wrong.push(format!("{case}: gaps {gaps:?}, ends at {} of {edge}", end(right)));
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    #[test]
+    #[cfg(not(feature = "appstore"))]
+    fn the_word_commercial_goes_before_ready_and_ready_before_the_credits() {
+        in_each_language(|wrong| {
+            let mut seen = std::collections::HashSet::new();
+            for mac in [true, false] {
+                for credits in [12_345, 1_234_567] {
+                    for voice in ["I", "Wilhelmina from the recordings of 2019"] {
+                        for width in (1040..=1900).step_by(20) {
+                            let mut s = with_credits(Some(credits), true);
+                            s.shell.voices[0].name = voice.into();
+                            s.shell.caption_preview = (!mac).then(rune::CaptionView::default);
+                            let rt = drawn(s, width as f32, mac);
+                            let all = rt.elements();
+                            let says = |part: &str, said: &str| {
+                                all.iter()
+                                    .any(|e| e.path.contains(part) && e.text.as_deref() == Some(said) && !e.text_cut)
+                            };
+                            let now = [
+                                says("licence-switch", &t("licence.commercial")),
+                                says("engine-pill", &t("engine.ready")),
+                                says("credits-tag", &i18n::grouped(credits as u64)),
+                            ];
+                            if !now.is_sorted() {
+                                wrong.push(format!("{width} mac={mac} {credits} {voice}: {now:?}"));
+                            }
+                            seen.insert(now);
+                        }
+                    }
+                }
+            }
+            for step in [[true, true, true], [false, true, true], [false, false, true]] {
+                if !seen.contains(&step) {
+                    wrong.push(format!("{step:?} is at no width, only {seen:?}"));
+                }
+            }
+        });
+    }
+
+    /// The button of a build without the cloud, part by part.
+    #[test]
+    fn without_a_tag_the_commercial_button_is_the_one_it_always_was() {
+        in_each_language(|wrong| {
+            let cases: [super::super::Scene; 3] = [
+                ("closed", |s| s.cloud = super::super::cloud::CloudState::default()),
+                ("no licence", licence::demo_none),
+                ("helper", |s| s.screen = Screen::Receiver),
+            ];
+            for (name, change) in cases {
+                for (width, commercial) in [(1040.0, true), (1900.0, true), (1900.0, false)] {
+                    let mut s = AppState::default();
+                    scene("credits-tag")(&mut s);
+                    licence::demo(&mut s, true, commercial);
+                    change(&mut s);
+                    if s.screen == Screen::Receiver && !commercial {
+                        continue;
+                    }
+                    let rt = drawn(s, width, true);
+                    let all = rt.elements();
+                    if all.iter().any(|e| e.path.contains("credits-tag")) {
+                        wrong.push(format!("{name} {width}: a tag"));
+                    }
+                    let button = rect(&rt, "licence-switch");
+                    let word = t("licence.commercial");
+                    let is_named =
+                        all.iter().any(|e| e.path.contains("licence-switch") && e.text == Some(word.clone()));
+                    let word = if is_named { 7.0 + text_width(&word, ty::LABEL) } else { 0.0 };
+                    let track = rect(&rt, "licence-switch-track");
+                    let now = [button[2], button[3], (track[0] - button[0]).ceil()];
+                    if now != [12.0 + 14.0 + word + 10.0 + 28.0 + 12.0, 32.0, 12.0 + 14.0 + word + 10.0] {
+                        wrong.push(format!("{name} {width} {commercial}: {now:?}"));
+                    }
+                }
+            }
+        });
+    }
+
+    #[test]
+    #[cfg(not(feature = "appstore"))]
+    fn a_press_on_the_credits_opens_them_and_one_beside_them_turns_the_mode() {
+        for (lang, width) in [(Lang::En, 1040.0), (Lang::En, 1900.0), (Lang::De, 1200.0)] {
+            i18n::set_for_thread(lang);
+            for commercial in [true, false] {
+                let app = || drawn(with_credits(Some(5_300), commercial), width, true);
+                let press = |rt: &mut rune::runtime::Runtime<AppState>, x: f32, y: f32| {
+                    rt.pointer_move(x, y);
+                    rt.pointer_down(x, y);
+                    rt.pointer_up(x, y);
+                    for _ in 0..3 {
+                        rt.frame(0.1);
+                    }
+                };
+                let mut rt = app();
+                let (tag, button) = (rect(&rt, "credits-tag"), rect(&rt, "licence-switch"));
+                let (middle, right) = (tag[1] + tag[3] / 2.0, tag[0] + tag[2]);
+                for x in [tag[0] + 1.0, tag[0] + tag[2] / 2.0, right - 1.0] {
+                    let mut rt = app();
+                    press(&mut rt, x, middle);
+                    let open = (rt.state.settings.open, rt.state.settings.fold);
+                    assert_eq!(open, (true, Some(super::super::settings::Section::Licence)), "{width} {x}");
+                    assert_eq!(licence::commercial(&rt.state), commercial);
+                    assert!(has_key(&rt, "cloud-balance"));
+                }
+                let beside = [
+                    (tag[0] - 2.0, middle),
+                    (right + 2.0, middle),
+                    (tag[0] + 12.0, button[1] + 2.0),
+                    (tag[0] + 12.0, button[1] + button[3] - 2.0),
+                    (button[0] + 14.0, middle),
+                    (button[0] + button[2] - 14.0, middle),
+                ];
+                for (x, y) in beside {
+                    let mut rt = app();
+                    press(&mut rt, x, y);
+                    assert!(!rt.state.settings.open, "{width} {x} {y}");
+                    let turned = licence::commercial(&rt.state) != commercial
+                        || licence::overlay(&rt.state, Palette::new()).is_some();
+                    assert!(turned, "{width} {commercial} {x} {y}");
+                }
+                rt.click("credits-tag");
+                assert!(rt.state.settings.open);
+            }
+        }
+    }
+
+    #[test]
+    #[cfg(not(feature = "appstore"))]
+    fn the_credits_are_a_button_for_the_keyboard_and_the_screen_reader() {
+        i18n::set_for_thread(Lang::En);
+        for (credits, commercial, said) in [
+            (Some(5_300), true, "5,300 credits"),
+            (Some(5_300), false, "5,300 credits"),
+            (None, true, "The number of credits is not known."),
+            (None, false, "The number of credits shows while Commercial mode is on."),
+        ] {
+            let mut rt = drawn(with_credits(credits, commercial), 1900.0, true);
+            let tag = rt.elements().into_iter().find(|e| e.key.as_deref() == Some("credits-tag")).expect("a tag");
+            assert_eq!((tag.role, tag.label.as_deref(), tag.help.as_deref()), ("button", Some(said), Some(said)));
+            assert_eq!(tag_text(&rt), [if credits.is_some() { "5,300" } else { "\u{2013}" }]);
+            let mut stops = Vec::new();
+            for _ in 0..40 {
+                rt.key(rune::KeyEvent { key: rune::Key::Tab, mods: Default::default() });
+                rt.frame(0.1);
+                stops.extend(rt.elements().into_iter().find(|e| e.focused).and_then(|e| e.key));
+                if stops.last().is_some_and(|key| key == "credits-tag") {
+                    break;
+                }
+            }
+            assert!(stops.iter().any(|key| key == "licence-switch"), "{stops:?}");
+            assert_eq!(stops.last().map(String::as_str), Some("credits-tag"), "{stops:?}");
+            rt.key(rune::KeyEvent { key: rune::Key::Text(" ".into()), mods: Default::default() });
+            rt.frame(0.1);
+            assert_eq!((rt.state.settings.open, licence::commercial(&rt.state)), (true, commercial));
+        }
     }
 
     #[test]

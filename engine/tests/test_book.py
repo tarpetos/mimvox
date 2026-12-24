@@ -2216,7 +2216,9 @@ def test_a_chapter_read_in_part_is_replaced(licensed, tmp_path, monkeypatch):
 
 def test_a_book_is_done_once_its_wanted_chapters_are_taken(licensed, tmp_path):
     bid = make_texts(licensed)
-    book._set_settings(licensed, bid, {}, skip=[1])
+    asyncio.run(book.book_settings(Ctx(licensed.root), {"id": bid, "skip": [1]}))
+    with pytest.raises(EngineError, match="'skip' must be"):
+        asyncio.run(book.book_settings(Ctx(licensed.root), {"id": bid, "skip": [3]}))
     take(licensed, bid, cloud_file(tmp_path / "away", "1.wav", 1.0), "The first text.")
     out = take(licensed, bid, cloud_file(tmp_path / "away", "3.wav", 3.0), "The third text.")
     assert (out["status"], out["chapters"], out["chapters_done"]) == ("done", 2, 2)

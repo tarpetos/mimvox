@@ -53,6 +53,18 @@ fn notes(item: &queue::Item) -> Arc<Notes> {
     item.job.as_ref().map(|job| job.about.read()).unwrap_or_default()
 }
 
+pub(super) fn length(item: &queue::Item) -> f32 {
+    notes(item).audio_s
+}
+
+pub(super) fn is_dub(item: &queue::Item) -> bool {
+    makes(item, "redub.dub")
+}
+
+pub(super) fn is_personal(s: &AppState, item: &queue::Item) -> bool {
+    notes(item).personal || file_is_personal(s, source_of(item))
+}
+
 fn source_of(item: &queue::Item) -> &Path {
     item.job.as_ref().and_then(|job| job.source.as_deref()).unwrap_or(Path::new(""))
 }
@@ -270,7 +282,7 @@ fn cannot_make(s: &AppState, item: &queue::Item) -> Option<String> {
         RedubMode::Tracks if lacks("tracks") => Some(t("redub.tracks_need_module")),
         _ => None,
     };
-    let personal = notes.personal || file_is_personal(s, source_of(item));
+    let personal = is_personal(s, item);
     let model = item.params["model"].as_str();
     let refused = (!makes(item, "redub.transcribe"))
         .then(|| licence::personal_only(s, Item::Result { personal }))

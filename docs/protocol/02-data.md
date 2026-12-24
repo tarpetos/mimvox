@@ -257,10 +257,15 @@ the quick check, and only then delete the old directory.
                                              #  {<role>: {"item", "voice"}}, the item that makes the voice and the voice once it
                                              #  is made. It becomes "book" when the engine takes it.
                                              #  An item of any kind that was added in Commercial mode has "commercial": true.
+                                             #  An item of kind "cloud" is made on rented computers: "makes" says what ("speak",
+                                             #  "book", "train", "dub"), "away" holds its job and progress, "after" is as in a
+                                             #  "book"; "params" is null for a book, whose text is not saved here.
                                              #  An item of another "kind" (a missing one means "speak"), or one
                                              #  that does not parse, is not shown or run and is written back as it was, after
                                              #  the others. "next_id" stays above the ids of all items
 <data>/queue-books/<id>-<time>.json          # the "chapters" of a book or "cast" item, named by its "text", until the engine has them (a book) or it is done
+<data>/away/<item id>/                       # the app's work folder of a queue item that is made elsewhere
+                                             #  (placed.json: which files of a book are in outputs/ already)
 <data>/queue.unreadable.json                 # a queue.json the app could not read (damaged, or of a newer version), set aside;
                                              #  the app then starts with an empty queue
 <data>/api-queue.json                        # the queue of the HTTP API (see The queue), written by the app or mimvox-server only

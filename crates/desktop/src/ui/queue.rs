@@ -1,21 +1,30 @@
 pub mod books;
 pub mod jobs;
 pub mod listen;
+pub mod measure;
 pub(super) mod models;
+pub mod rest;
+mod sent;
 pub mod store;
+pub(super) mod to_cloud;
 pub mod view;
 
+use super::cloud::chooser::Chooser;
 use super::components::Tone;
 use super::shell::{self, EngineStatus};
-use super::{api, book, events, history, licence, modules, playbar, receiver, redub, setuprun, speak, train};
+use super::{
+    api, away, book, cloud, events, history, licence, modules, playbar, receiver, redub, setuprun, speak, train,
+};
 use crate::engine::EngineMsg;
 use crate::engine::path::FullPath;
 use crate::engine::protocol::NativeVoice;
-use crate::i18n::{t, tf};
+use crate::i18n::{self, t, tf};
 use crate::state::AppState;
 use mimvox_api::{LineItem, LineState};
 use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
+use std::collections::{BTreeMap, HashSet};
+use std::io;
 use std::path::PathBuf;
 
 pub const MAX_STARTS: u8 = 3;
@@ -55,6 +64,137 @@ pub enum Kind {
     Role,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Phase {
+    Packing,
+    Sending,
+    Starting,
+    Making,
+    Fetching,
+    Joining,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Away {
+    /// The client's own name for the job; the same one always means the same job.
+    pub reference: String,
+    #[serde(default)]
+    pub job: Option<String>,
+    pub tier: u8,
+    pub credits: u32,
+    #[serde(default)]
+    pub returned: u32,
+    pub phase: Phase,
+    #[serde(default)]
+    pub pct: f32,
+    #[serde(default)]
+    pub about_s: Option<f32>,
+    #[serde(default)]
+    pub seq: u64,
+    /// Results that are on this computer already, by their name in the cloud.
+    #[serde(default)]
+    pub have: Vec<String>,
+    /// Those that were damaged on this computer and not fetched again since.
+    #[serde(default)]
+    pub cut: Vec<String>,
+    /// How many bytes each listed result has, until the item ends: a later run may never hear it again.
+    #[serde(default)]
+    pub sizes: BTreeMap<String, u64>,
+    /// Why it cannot be followed now; cleared by the next answer.
+    #[serde(default)]
+    pub held: Option<String>,
+    /// The speech model that was asked for, never "auto".
+    #[serde(default)]
+    pub model: String,
+    /// The revision of the price table that `credits` is from.
+    #[serde(default)]
+    pub rev: u32,
+    /// The results the job makes, each a sound with its sidecar.
+    #[serde(default)]
+    pub parts: u32,
+    /// The id of the licence that pays for the job.
+    #[serde(default)]
+    pub licence: Option<String>,
+    /// The job is to be cancelled, until the server has taken that.
+    #[serde(default)]
+    pub cancelling: bool,
+    /// Why the app itself gives the job up: the item fails with it once the job is cancelled.
+    #[serde(default)]
+    pub fault: Option<String>,
+    /// The item has ended and the server does not know yet that its files can go.
+    #[serde(default)]
+    pub unreported: bool,
+    /// Of a book.
+    #[serde(default)]
+    pub chapters: Option<Chapters>,
+    /// The packed files are the agreed ones. The server is asked for the job only after this is saved, and then it may
+    /// have taken the job, whatever answer came.
+    #[serde(default)]
+    pub checked: bool,
+    /// The server is asked to start the job of a row only after this is saved, and then the job may have been made.
+    #[serde(default)]
+    pub starting: bool,
+    /// The row of this computer that was sent, until the job is known to be started. It comes back when the server was
+    /// never asked to start it; else only a press makes it here.
+    #[serde(default, with = "books::whole", skip_serializing_if = "Option::is_none")]
+    pub was: Option<Box<Item>>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Chapters {
+    /// Stands for the book's title and the texts of its chapters.
+    pub key: u64,
+    /// Counted when a job of the book ends: those in its folder, and all that are read.
+    pub came: usize,
+    pub all: usize,
+    /// The places in the request of those that did not come and can be sent alone.
+    pub left: Vec<u32>,
+    #[serde(default)]
+    pub begun: Option<Begun>,
+}
+
+/// A book that this computer began: the job reads chapters of it, and they go into the same book.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Begun {
+    /// The engine's id of the book.
+    pub id: String,
+    /// The chapters by their places in the request.
+    pub sent: Vec<Sent>,
+    /// The results that are in the book, by their names in the cloud.
+    #[serde(default)]
+    pub taken: Vec<String>,
+    /// Those that the book does not take: they go into a folder of their own.
+    #[serde(default)]
+    pub refused: Vec<String>,
+    /// The book was deleted here.
+    #[serde(default)]
+    pub is_lost: bool,
+    /// All chapters are in, and this computer is still to make the one M4B file.
+    #[serde(default)]
+    pub wants_m4b: bool,
+    /// The M4B was given up.
+    #[serde(default)]
+    pub lacks_m4b: bool,
+    /// The book is to have one M4B file.
+    #[serde(default)]
+    pub asks_m4b: bool,
+    /// Of a job that is over: the chapters asked for that did not get into the book, while its M4B waits for them.
+    #[serde(default)]
+    pub missing: Vec<Sent>,
+    /// How many chapters that a book with an M4B is to read are not read.
+    #[serde(default)]
+    pub left_out: usize,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Sent {
+    /// The chapter's place in the text file, from 1.
+    pub number: u32,
+    /// Stands for its text.
+    pub key: u64,
+}
+
 /// The engine does not say when a take of another program is made.
 const ASK_AGAIN_S: f64 = 10.0;
 /// A model loads in minutes even from a slow disk: one still loading after half an hour never will.
@@ -83,7 +223,8 @@ pub struct Item {
     pub voice: String,
     pub lang: String,
     pub preset: String,
-    /// The `tts.generate` params, as sent.
+    /// The `tts.generate` params, as sent; null for a book, whose text is never in the queue's file. For a dub those of
+    /// `redub.dub`, and `media_units`.
     pub params: serde_json::Value,
     #[serde(default)]
     pub accent: Option<Accent>,
@@ -105,16 +246,22 @@ pub struct Item {
     /// The id of the model that made the item, as the engine names it.
     #[serde(default)]
     pub made_by: Option<String>,
-    /// Why it failed; on a waiting item, why the queue paused at it.
+    /// Why it failed; on a waiting item, why the queue paused at it; on a stopped one, what goes on in the cloud.
     #[serde(default)]
     pub error: Option<String>,
+    /// Why it did not go to the cloud, in this run.
+    #[serde(skip)]
+    pub unsent: Option<String>,
     #[serde(skip)]
     pub book: Option<books::Book>,
     #[serde(skip)]
     pub job: Option<jobs::Job>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub away: Option<Away>,
 }
 
 pub struct New {
+    pub kind: Kind,
     pub text: String,
     pub voice_id: String,
     pub voice: String,
@@ -122,6 +269,7 @@ pub struct New {
     pub preset: String,
     pub params: serde_json::Value,
     pub accent: Option<Accent>,
+    pub away: Option<Away>,
 }
 
 pub struct Made {
@@ -146,15 +294,24 @@ pub struct QueueState {
     next_id: u64,
     loaded: bool,
     dirty: bool,
+    /// Items that left the list or the cloud, whose work folders are to go.
+    dropped: Vec<(u64, (away::Why, bool))>,
     place: Option<store::Place>,
     /// Items from this id on were added after the file was read.
     first_new: u64,
+    /// A result on the disk that no item has.
+    left_result: Option<FullPath>,
+    /// The item whose trained voice is being copied to a file the user named.
+    pub(super) saving: Option<u64>,
     refused: bool,
     /// When a refused item is tried again even if the engine says nothing, on the app clock.
     ask_at: Option<f64>,
     loading: Option<Loading>,
-    /// The view asks before it clears the finished items.
     asks: Option<Ask>,
+    /// What a row is to send, and where it is made.
+    chosen: Option<rest::Chosen>,
+    measured: Option<measure::Measured>,
+    chooser: Chooser,
     menu: Option<models::Menu>,
     /// The item whose whole text shows.
     open_row: Option<u64>,
@@ -163,6 +320,13 @@ pub struct QueueState {
     /// The last press on a button that Stop can take the place of.
     start_pressed: Option<StartPress>,
     pub(super) play_req: Option<listen::PlayReq>,
+    /// What the queue's file is known to say.
+    on_disk: HashSet<store::Fact>,
+    /// The last save failed for want of space.
+    pub(super) is_disk_full: bool,
+    /// A test writes the files itself.
+    #[cfg(test)]
+    pub(super) saves: Option<Vec<store::File>>,
 }
 
 #[derive(Clone, Copy)]
@@ -180,11 +344,12 @@ struct Loading {
     asked: f64,
 }
 
-/// What the tab asks before it removes something.
-#[derive(Clone, Copy, Debug, PartialEq)]
+/// What the tab asks about before it does it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Ask {
     Clear,
     Remove(u64),
+    MakeHere(u64),
 }
 
 impl Default for QueueState {
@@ -198,22 +363,117 @@ impl Default for QueueState {
             next_id: 1,
             loaded: false,
             dirty: false,
+            dropped: Vec::new(),
             place: None,
             first_new: 0,
+            left_result: None,
+            saving: None,
             refused: false,
             ask_at: None,
             loading: None,
             asks: None,
+            chosen: None,
+            measured: None,
+            chooser: rest::chooser(),
             menu: None,
             open_row: None,
             cursor: None,
             start_pressed: None,
             play_req: None,
+            on_disk: HashSet::new(),
+            is_disk_full: false,
+            #[cfg(test)]
+            saves: None,
         }
     }
 }
 
 impl Item {
+    pub(super) fn made_elsewhere(&self) -> bool {
+        self.status == Status::Running && self.away.is_some()
+    }
+
+    /// The queue plays it: a text, or a dub of the cloud.
+    fn has_sound(&self) -> bool {
+        self.kind == Kind::Speak || self.kind == Kind::Dub && self.away.is_some()
+    }
+
+    /// A row that the cloud did not take, and that only its own buttons start again.
+    fn is_refused(&self) -> bool {
+        self.status == Status::Failed && self.unsent.is_some()
+    }
+
+    /// The file has no field for why the cloud did not take it.
+    fn into_saved(mut self) -> Item {
+        if self.is_refused() {
+            let said = self.error.take().into_iter().chain(self.why_unsent()).collect::<Vec<_>>().join(" ");
+            self.error = Some(said);
+        }
+        self
+    }
+
+    /// Why the row did not go to the cloud.
+    fn why_unsent(&self) -> Option<String> {
+        self.unsent.as_ref().map(|why| tf("cloud.unsent", &[("why", why)]))
+    }
+
+    pub(super) fn may_be_made_here(&self) -> bool {
+        self.away.as_ref().is_some_and(|away| self.kind == Kind::Speak || away.was.is_some())
+    }
+
+    /// Its work folder holds what was paid for and is in no result, or in no voice.
+    fn keeps_paid_parts(&self) -> bool {
+        self.away.as_ref().is_some_and(|away| match self.status {
+            Status::Failed | Status::Stopped => !away.have.is_empty(),
+            Status::Running => away.phase == Phase::Joining || away.held.is_some(),
+            Status::Done => self.holds_a_voice(),
+            _ => false,
+        })
+    }
+
+    /// How many chapters a book has that is not whole.
+    fn came(&self) -> Option<String> {
+        let has_ended = matches!(self.status, Status::Failed | Status::Stopped);
+        let book = self.away.as_ref()?.chapters.as_ref().filter(|book| has_ended && book.came > 0)?;
+        Some(tf("cloud.book_part", &[("done", &book.came), ("all", &book.all)]))
+    }
+
+    /// The book of this computer that the job reads for.
+    pub(super) fn begun(&self) -> Option<&Begun> {
+        self.away.as_ref()?.chapters.as_ref()?.begun.as_ref()
+    }
+
+    /// A trained voice that is in this item's work folder only.
+    pub(super) fn holds_a_voice(&self) -> bool {
+        let has_model = self.away.as_ref().is_some_and(|away| !away.have.is_empty());
+        self.kind == Kind::Train && self.status == Status::Done && has_model
+    }
+
+    /// A result of this name in its work folder can be its own.
+    fn may_have_made(&self, file: &str) -> bool {
+        if file == away::TRAINED {
+            self.may_have_a_voice()
+        } else {
+            self.away.as_ref().is_some_and(|a| a.job.is_some())
+        }
+    }
+
+    /// A trained voice in its work folder is its own. Otherwise it is of an item of a queue that was lost.
+    pub(super) fn may_have_a_voice(&self) -> bool {
+        self.kind == Kind::Train && self.away.as_ref().is_some_and(|away| away.job.is_some())
+    }
+
+    /// Why its work folder goes when the row does, and whether a trained voice in it goes too. The user was asked where
+    /// that loses a result.
+    fn why_folder_goes(&self) -> (away::Why, bool) {
+        let why = match self.status {
+            Status::Done if !self.holds_a_voice() => away::Why::Placed,
+            _ if self.keeps_paid_parts() => away::Why::Agreed,
+            _ => away::Why::Unused,
+        };
+        (why, self.may_have_a_voice())
+    }
+
     /// JSON does not keep the last digit of `added`.
     fn same(&self, other: &Item) -> bool {
         self.id == other.id && self.text == other.text && (self.added - other.added).abs() < 0.001
@@ -235,15 +495,15 @@ impl QueueState {
         self.next_id += 1;
         self.items.push(Item {
             id,
-            kind: Kind::Speak,
-            status: Status::Waiting,
+            kind: new.kind,
+            status: if new.away.is_some() { Status::Running } else { Status::Waiting },
             added: now_unix,
             text: new.text,
             voice_id: new.voice_id,
             voice: new.voice,
             lang: new.lang,
             preset: new.preset,
-            params: new.params,
+            params: if new.kind == Kind::Book { serde_json::Value::Null } else { new.params },
             accent: new.accent,
             starts: 0,
             path: None,
@@ -254,8 +514,10 @@ impl QueueState {
             commercial: self.commercial,
             made_by: None,
             error: None,
+            unsent: None,
             book: None,
             job: None,
+            away: new.away,
         });
         self.dirty = true;
         id
@@ -270,12 +532,13 @@ impl QueueState {
         self.first(Status::Waiting)
     }
 
+    /// The item the engine of this computer makes.
     pub fn running(&self) -> Option<u64> {
         self.first(Status::Running)
     }
 
     fn first(&self, status: Status) -> Option<u64> {
-        self.items.iter().find(|i| i.status == status).map(|i| i.id)
+        self.items.iter().find(|i| i.status == status && i.away.is_none()).map(|i| i.id)
     }
 
     /// What waits or is being made; a paused item holds nothing up.
@@ -283,12 +546,23 @@ impl QueueState {
         self.items.iter().filter(|i| matches!(i.status, Status::Waiting | Status::Running)).count()
     }
 
+    pub fn away_open(&self) -> impl Iterator<Item = &Item> {
+        self.items.iter().filter(|i| i.made_elsewhere())
+    }
+
+    pub fn away_mut(&mut self, id: u64, change: impl FnOnce(&mut Away)) {
+        if let Some(away) = self.items.iter_mut().find(|i| i.id == id).and_then(|i| i.away.as_mut()) {
+            change(away);
+            self.dirty = true;
+        }
+    }
+
     pub fn started(&mut self, id: u64) {
         self.menu.take_if(|menu| *menu == models::Menu::Change(id));
         self.change(id, |i| {
             i.status = Status::Running;
             i.starts = i.starts.saturating_add(1);
-            i.error = None;
+            (i.error, i.unsent) = (None, None);
         });
     }
 
@@ -309,6 +583,57 @@ impl QueueState {
             i.personal = made.personal;
             i.made_by = made.made_by;
         });
+        self.drop_oldest_finished();
+    }
+
+    /// The folder that the chapters of a book are in, as soon as there is one.
+    pub fn kept_in(&mut self, id: u64, folder: Option<PathBuf>) {
+        if self.get(id).is_some_and(|i| i.path != folder) {
+            self.change(id, |i| i.path = folder);
+        }
+    }
+
+    /// All chapters are in the book's folder. The queue plays none of them.
+    pub fn away_book_done(&mut self, id: u64) {
+        self.change(id, |i| {
+            i.status = Status::Done;
+            i.made_by = i.away.as_ref().map(|away| away.model.clone());
+        });
+        self.drop_oldest_finished();
+    }
+
+    /// The new item `id` reads for a book of this computer, whose files are in `folder`.
+    pub(super) fn begins(&mut self, id: u64, begun: Begun, folder: Option<PathBuf>) {
+        self.away_mut(id, |away| away.chapters = Some(Chapters { begun: Some(begun), ..Chapters::default() }));
+        self.kept_in(id, folder);
+    }
+
+    /// The unfinished job that reads chapters of the book `book` of this computer.
+    pub(super) fn reads_for(&self, book: &str) -> Option<&Item> {
+        self.away_open().find(|item| item.begun().is_some_and(|begun| begun.id == book && !begun.is_lost))
+    }
+
+    /// What the item had is gone, and the server has it still.
+    pub(super) fn fetch_again(&mut self, id: u64) {
+        let Some(item) = self.items.iter_mut().find(|i| i.id == id) else { return };
+        let Some(away) = item.away.as_mut() else { return };
+        self.on_disk.remove(&store::Fact::Ended(away.reference.clone()));
+        away.have.clear();
+        (away.phase, away.unreported) = (Phase::Fetching, false);
+        item.status = Status::Running;
+        self.dirty = true;
+    }
+
+    /// Why the trained voice is in no voice yet.
+    pub(super) fn not_added(&mut self, id: u64, why: Option<String>) {
+        self.change(id, |i| i.error = why);
+    }
+
+    /// The trained voice is in the item's work folder.
+    pub(super) fn trained(&mut self, id: u64, elapsed_s: Option<f32>) {
+        self.change(id, |i| (i.status, i.elapsed_s) = (Status::Done, elapsed_s));
+        // The user was asked before there was this voice to lose.
+        self.asks.take_if(|asked| *asked == Ask::Clear);
         self.drop_oldest_finished();
     }
 
@@ -352,6 +677,20 @@ impl QueueState {
         }
     }
 
+    /// The same for what a cloud item says: it is stored as it was said.
+    pub fn cloud_said_again(&mut self) {
+        for item in &mut self.items {
+            let of_job = item.away.as_mut().map(|away| [&mut item.error, &mut away.held, &mut away.fault]);
+            let said = of_job.into_iter().flatten().chain([&mut item.unsent]);
+            for said in said.flatten() {
+                if let Some(again) = i18n::said_again(said, "cloud.").filter(|again| again != said) {
+                    *said = again;
+                    self.dirty = true;
+                }
+            }
+        }
+    }
+
     pub fn paused_why(&self) -> Option<&str> {
         self.paused_why.as_deref()
     }
@@ -359,6 +698,17 @@ impl QueueState {
     pub fn stopped(&mut self, id: u64) {
         self.change(id, |i| i.status = Status::Stopped);
         self.drop_oldest_finished();
+    }
+
+    /// `note` says what the cancel did not do.
+    pub fn stopped_with(&mut self, id: u64, note: Option<String>) {
+        self.change(id, |i| i.error = note);
+        self.stopped(id);
+    }
+
+    /// What a finished item says beside its time.
+    pub fn noted(&mut self, id: u64, note: String) {
+        self.change(id, |i| i.error = Some(note));
     }
 
     pub fn interrupted(&mut self, id: u64, why: String) {
@@ -385,13 +735,93 @@ impl QueueState {
         if self.get(id).is_some_and(Item::is_interrupted) {
             return self.go_on(id);
         }
-        let again = |i: &Item| i.id == id && matches!(i.status, Status::Failed | Status::Stopped);
+        self.wait_at_the_end(id, |i| i.away.is_none());
+    }
+
+    /// A cloud item that failed or was cancelled becomes a waiting item made here.
+    pub fn make_here(&mut self, id: u64) {
+        self.wait_at_the_end(id, Item::may_be_made_here);
+    }
+
+    /// An ended cloud item is made elsewhere again, as the newest.
+    pub fn goes_again(&mut self, id: u64, away: Away) {
+        let has_ended = |i: &Item| i.id == id && i.status.finished() && i.away.is_some();
+        let Some(at) = self.items.iter().position(has_ended) else { return };
+        let item = self.items.remove(at);
+        self.items.push(Item { status: Status::Running, error: None, away: Some(away), ..item });
+        self.dirty = true;
+    }
+
+    /// The row of this computer is made elsewhere, in the same place, and keeps what it was in `away`.
+    pub(super) fn goes_to_cloud(&mut self, id: u64, sent: Item, away: Away) {
+        self.menu.take_if(|menu| *menu == models::Menu::Change(id));
+        self.change(id, |i| {
+            let was = Some(Box::new(std::mem::replace(i, sent)));
+            if i.book.take().is_some() {
+                i.params = serde_json::Value::Null;
+            }
+            i.job = None;
+            (i.status, i.starts, i.error, i.unsent) = (Status::Running, 0, None, None);
+            i.away = Some(Away { was, ..away });
+        });
+    }
+
+    /// Nothing was made of the row that was sent. It is what it was, but does not wait: only a press starts it here.
+    /// `unsent` says why the cloud did not take it; without one the user cancelled it.
+    pub(super) fn comes_back(&mut self, id: u64, unsent: Option<String>) {
+        let mut paused_here = false;
+        self.change(id, |i| {
+            let Some(was) = i.away.as_mut().and_then(|away| away.was.take()) else { return };
+            // What a waiting row says is why the queue paused at it.
+            paused_here = was.status == Status::Waiting && was.error.is_some();
+            let error = was.error.filter(|_| was.status != Status::Waiting);
+            let status = if unsent.is_some() { Status::Failed } else { Status::Stopped };
+            *i = Item { id, status, error, unsent, ..*was };
+        });
+        if paused_here && self.paused_why.is_some() {
+            self.set_paused(false);
+        }
+    }
+
+    /// The job of the row that was `was` is started: nothing brings the row back.
+    pub(super) fn has_gone(&mut self, id: u64, was: &Item) {
+        if was.status == Status::Waiting {
+            if was.error.is_some() && self.paused_why.is_some() {
+                self.set_paused(false);
+            }
+            return;
+        }
+        // The newest results are the last to go from a full list.
+        self.play_again(id);
+        if let Some(at) = self.items.iter().position(|i| i.id == id) {
+            let item = self.items.remove(at);
+            self.items.push(item);
+            self.dirty = true;
+        }
+    }
+
+    /// The newest cloud item of the book `key` that is being made or gave chapters.
+    fn same_book(&self, key: u64) -> Option<&Item> {
+        let is_same = |i: &&Item| {
+            let chapters = i.away.as_ref().and_then(|away| away.chapters.as_ref()).filter(|book| book.key == key);
+            chapters.is_some_and(|book| book.came > 0 || matches!(i.status, Status::Running | Status::Done))
+        };
+        self.items.iter().rev().find(is_same)
+    }
+
+    fn wait_at_the_end(&mut self, id: u64, may: impl Fn(&Item) -> bool) {
+        let again = |i: &Item| i.id == id && matches!(i.status, Status::Failed | Status::Stopped) && may(i);
         let Some(at) = self.items.iter().position(again) else { return };
         self.play_again(id);
         let item = self.items.remove(at);
+        self.dropped.extend(item.away.is_some().then(|| (id, item.why_folder_goes())));
         let commercial = item.commercial || self.commercial;
+        // A text is still in its row, with a model that may have been chosen since.
+        let was =
+            item.away.as_ref().and_then(|away| away.was.as_deref()).filter(|was| was.kind != Kind::Speak).cloned();
+        let item = was.map_or(item, |was| Item { id, ..was });
         let (status, added) = (Status::Waiting, history::now_unix());
-        self.items.push(Item { status, starts: 0, error: None, added, commercial, ..item });
+        self.items.push(Item { status, starts: 0, error: None, unsent: None, away: None, added, commercial, ..item });
         self.dirty = true;
     }
 
@@ -409,12 +839,16 @@ impl QueueState {
     }
 
     pub fn remove(&mut self, id: u64) {
+        if self.saving == Some(id) || self.away_open().any(|i| i.id == id) {
+            return;
+        }
         self.memory_eased(id);
         self.keep(|i| i.id != id);
     }
 
     pub fn clear_finished(&mut self) {
-        self.keep(|i| !i.can_go());
+        let saving = self.saving;
+        self.keep(|i| !i.can_go() || saving == Some(i.id));
     }
 
     pub fn set_paused(&mut self, on: bool) {
@@ -432,14 +866,17 @@ impl QueueState {
             paused: self.paused,
             paused_why: self.paused_why.clone(),
             next_id: self.next_id,
-            items: self.items.clone(),
+            items: self.items.iter().cloned().map(Item::into_saved).collect(),
             kept: self.kept.clone(),
         }
     }
 
     pub fn load(&mut self, file: store::File) {
-        // Results of earlier runs do not start by themselves; what still waits does.
-        let cursor = file.items.iter().rfind(|i| i.status.finished()).map(|i| i.id);
+        // Results of earlier runs do not start by themselves; what still waits does, and what comes after it.
+        let waits = file.items.iter().position(|i| !i.status.finished() && i.away.is_none() && i.book.is_none());
+        let before = &file.items[..waits.unwrap_or(file.items.len())];
+        let cursor = before.iter().rfind(|i| i.status.finished()).map(|i| i.id);
+        let file_holds = file.facts().into_iter().collect();
         *self = QueueState {
             items: file.items,
             kept: file.kept,
@@ -449,24 +886,33 @@ impl QueueState {
             next_id: file.next_id,
             loaded: true,
             dirty: false,
+            dropped: std::mem::take(&mut self.dropped),
             place: self.place.take(),
             first_new: self.first_new,
+            left_result: self.left_result.take(),
+            saving: self.saving,
             refused: self.refused,
             ask_at: self.ask_at,
             loading: self.loading.take(),
             asks: None,
+            chosen: None,
+            measured: None,
+            chooser: rest::chooser(),
             menu: None,
             open_row: None,
             cursor,
             start_pressed: self.start_pressed,
+            on_disk: file_holds,
+            is_disk_full: false,
             play_req: None,
+            #[cfg(test)]
+            saves: None,
         };
     }
 
     /// True when it read a queue. The folder in use can change without a restart: in onboarding, or when the data moves.
     pub(super) fn follow(&mut self, data_dir: &FullPath, path: impl FnOnce() -> Option<FullPath>) -> bool {
-        let here = self.place.as_ref().is_some_and(|place| place.path.parent().as_ref() == Some(data_dir));
-        if self.loaded && here && !self.dirty {
+        if self.loaded && self.is_of(data_dir) && !self.dirty {
             return false;
         }
         let was = self.place.as_ref().map(|place| &place.path);
@@ -491,8 +937,51 @@ impl QueueState {
         self.asks = None;
     }
 
-    pub fn not_saved(&mut self) {
+    /// The data folder of this queue; none while it is away or another one is in use.
+    pub(super) fn data_dir(&self, path: impl FnOnce() -> Option<FullPath>) -> Option<FullPath> {
+        let path = path()?;
+        self.place.as_ref().filter(|place| place.path == path)?.path.parent()
+    }
+
+    /// [`Self::data_dir`] without a look at the disk.
+    pub(super) fn is_of(&self, data_dir: &FullPath) -> bool {
+        self.place.as_ref().is_some_and(|place| place.path.parent().as_ref() == Some(data_dir))
+    }
+
+    fn forget_dropped(&mut self, path: impl Fn() -> Option<FullPath>) {
+        if self.dropped.is_empty() {
+            return;
+        }
+        for (id, why) in std::mem::take(&mut self.dropped) {
+            away::removed(self, id, why, &path);
+        }
+        // What held a result has stayed, and no row names it now.
+        self.look_for_left_result();
+    }
+
+    /// True when it is news that the disk is full.
+    pub fn not_saved(&mut self, e: &io::Error) -> bool {
         self.dirty = true;
+        let is_full = matches!(e.kind(), io::ErrorKind::StorageFull | io::ErrorKind::QuotaExceeded);
+        std::mem::replace(&mut self.is_disk_full, is_full) != is_full
+    }
+
+    /// The file says this, whatever happens to the app now.
+    pub fn saved(&mut self, facts: Vec<store::Fact>) {
+        self.on_disk.extend(facts);
+        self.is_disk_full = false;
+    }
+
+    pub(super) fn is_end_saved(&self, reference: &str) -> bool {
+        self.on_disk.contains(&store::Fact::Ended(reference.to_owned()))
+    }
+
+    pub(super) fn is_check_saved(&self, reference: &str) -> bool {
+        self.on_disk.contains(&store::Fact::Checked(reference.to_owned()))
+    }
+
+    pub(super) fn is_start_saved(&self, reference: &str) -> bool {
+        self.on_disk.contains(&store::Fact::Starting(reference.to_owned()))
     }
 
     /// Reads the queue of the data folder now in use.
@@ -504,22 +993,43 @@ impl QueueState {
         match file {
             Some(file) if !moved(&file) => self.join(file),
             file => {
-                if let (Some(_), Some(from), Some(to)) = (file, from, to) {
-                    store::moved(&mut self.items, &from, &to);
+                match (file, from, &to) {
+                    (Some(_), Some(from), Some(to)) => store::moved(&mut self.items, &from, to),
+                    (_, None, Some(to)) => {
+                        let early = self.items.iter().filter(|i| i.away.is_some());
+                        away::clear(to, early.map(|i| i.id).collect());
+                    }
+                    _ => {}
                 }
                 self.dirty |= !(self.items.is_empty() && self.kept.is_empty());
                 self.loaded = true;
             }
         }
+        if let Some(to) = &to {
+            self.next_id = self.next_id.max(away::free_id(to));
+        }
         self.first_new = self.next_id;
+        self.look_for_left_result();
+    }
+
+    pub(super) fn look_for_left_result(&mut self) {
+        let data = self.place.as_ref().and_then(|place| place.path.parent());
+        let is_own = |id, file: &str| self.get(id).is_some_and(|item| item.may_have_made(file));
+        self.left_result = data.and_then(|data| away::left_result(&data, is_own));
     }
 
     /// The items added in this run keep their ids: a job may be making one of them.
     fn join(&mut self, mut file: store::File) {
         let new: Vec<Item> = self.items.iter().filter(|i| i.id >= self.first_new).cloned().collect();
         let added = !new.is_empty();
-        let cursor = self.cursor.filter(|id| new.iter().any(|i| i.id == *id));
+        let ended = new.iter().rfind(|i| i.status.finished()).map(|i| i.id);
+        let cursor = self.cursor.filter(|id| new.iter().any(|i| i.id == *id)).or(ended);
         if added {
+            if let Some(data) = self.place.as_ref().and_then(|place| place.path.parent()) {
+                let away = |items: &[Item]| items.iter().filter(|i| i.away.is_some()).map(|i| i.id).collect();
+                away::renumber(&data, away(&file.items), self.next_id);
+                away::clear(&data, away(&new));
+            }
             file.items.iter_mut().for_each(|i| {
                 i.id += self.next_id;
                 let awaits = i.book.iter_mut().flat_map(|b| b.awaits.values_mut());
@@ -586,6 +1096,8 @@ impl QueueState {
             let kept = keep(i);
             if kept {
                 last_kept = Some(i.id);
+            } else if i.away.is_some() {
+                self.dropped.push((i.id, i.why_folder_goes()));
             }
             if self.cursor == Some(i.id) {
                 cursor = last_kept;
@@ -603,7 +1115,7 @@ impl QueueState {
     fn drop_oldest_finished(&mut self) {
         let mut extra = self.items.iter().filter(|i| i.can_go()).count().saturating_sub(KEEP_FINISHED);
         self.keep(|i| {
-            let drop = extra > 0 && i.can_go();
+            let drop = extra > 0 && i.can_go() && !i.keeps_paid_parts();
             extra -= usize::from(drop);
             !drop
         });
@@ -612,7 +1124,11 @@ impl QueueState {
 
 pub fn add(s: &mut AppState, new: New) -> u64 {
     let alone = no_texts(s);
+    let elsewhere = new.away.is_some();
     let id = s.queue.add(new, history::now_unix());
+    if elsewhere {
+        return id;
+    }
     if alone {
         play_last_next(s);
     }
@@ -661,24 +1177,58 @@ fn can_start(s: &AppState, item: &Item) -> bool {
 
 /// The queue plays only texts, so nothing else keeps a text from being the next to play.
 fn no_texts(s: &AppState) -> bool {
-    let open = |i: &Item| i.kind == Kind::Speak && (i.status == Status::Running || can_start(s, i));
+    let open = |i: &Item| i.kind == Kind::Speak && i.away.is_none() && (i.status == Status::Running || can_start(s, i));
     !s.queue.items.iter().any(open)
+}
+
+/// Says that the book `key` was sent before.
+pub fn book_again(s: &AppState, key: u64) -> Option<String> {
+    let item = s.queue.same_book(key)?;
+    Some(std::iter::once(t("cloud.book_again")).chain(item.came()).collect::<Vec<_>>().join(" "))
+}
+
+/// A result of the cloud does not start by itself.
+pub(super) fn arrived(s: &mut AppState, id: u64, made: Made) {
+    s.queue.done(id, made);
+    if listen::next(s, false) == listen::Next::File(id) {
+        s.queue.cursor = Some(id);
+    }
 }
 
 pub fn retry(s: &mut AppState, id: u64) {
     if !s.queue.get(id).is_some_and(|item| jobs::not_again(s, item).is_none()) {
         return;
     }
+    waits_again(s, id, |queue| queue.retry(id));
+}
+
+pub fn remove(s: &mut AppState, id: u64) {
+    if s.queue.get(id).is_some_and(Item::made_elsewhere) {
+        cloud::discard(s, id);
+    } else {
+        s.queue.remove(id);
+    }
+}
+
+pub fn make_here(s: &mut AppState, id: u64) {
+    if !s.queue.get(id).is_some_and(|item| jobs::not_again(s, item).is_none()) {
+        return;
+    }
+    waits_again(s, id, |queue| queue.make_here(id));
+}
+
+fn waits_again(s: &mut AppState, id: u64, change: impl FnOnce(&mut QueueState)) {
     let alone = no_texts(s);
     book::samples::asked_again(s, id);
-    s.queue.retry(id);
+    change(&mut s.queue);
     if alone && !no_texts(s) {
         play_last_next(s);
     }
 }
 
 pub fn retry_failed(s: &mut AppState) {
-    let failed: Vec<u64> = s.queue.items.iter().filter(|i| i.status == Status::Failed).map(|i| i.id).collect();
+    let failed = |i: &&Item| i.status == Status::Failed && !i.is_refused();
+    let failed: Vec<u64> = s.queue.items.iter().filter(failed).map(|i| i.id).collect();
     for id in failed {
         retry(s, id);
     }
@@ -722,10 +1272,10 @@ pub(super) fn open(s: &AppState) -> usize {
     s.queue.open() + line_running(s).count() + s.api.line.iter().filter(|i| i.state == LineState::Waiting).count()
 }
 
-/// As [`open`], without what waits for the licence: it holds nothing up.
+/// As [`open`], without what the cloud makes and what waits for the licence: they hold nothing up.
 fn to_make(s: &AppState) -> usize {
     let own = s.queue.items.iter().filter(|i| waits_for_licence(s, i)).count();
-    open(s) - own - s.api.line.iter().filter(|i| i.waits_for_licence).count()
+    open(s) - s.queue.away_open().count() - own - s.api.line.iter().filter(|i| i.waits_for_licence).count()
 }
 
 /// The jobs of the line that run, without those that have a row of the app's own: it adds one for every book, training
@@ -772,7 +1322,7 @@ fn waits_since(s: &AppState) -> Option<f64> {
 
 /// With the item that was sent: the engine may still refuse it, and a job of the line could take its turn meanwhile.
 fn takes_turn_since(s: &AppState) -> Option<f64> {
-    oldest(s, |i| i.status == Status::Running || can_start(s, i))
+    oldest(s, |i| i.status == Status::Running && i.away.is_none() || can_start(s, i))
 }
 
 fn oldest(s: &AppState, of: impl Fn(&Item) -> bool) -> Option<f64> {
@@ -837,7 +1387,26 @@ pub fn asks_again_at(s: &AppState) -> Option<f64> {
     s.queue.ask_at
 }
 
+/// The queue's file, as a save writes it.
+#[cfg(all(test, not(feature = "appstore")))]
+pub(super) fn demo_save(path: FullPath, file: store::File) {
+    store::save(&store::Place::new(path, false), file).unwrap();
+}
+
+/// The queue of an app that starts with this file.
+#[cfg(all(test, not(feature = "appstore")))]
+pub(super) fn demo_read(path: FullPath) -> QueueState {
+    let mut queue = QueueState::default();
+    queue.read(path);
+    queue.saves = Some(Vec::new());
+    queue
+}
+
 pub fn settle(s: &mut AppState) -> bool {
+    if !s.shell.scripted() {
+        // Before another folder's queue is read: the ids are of this one.
+        s.queue.forget_dropped(store::path);
+    }
     let mut read = !s.shell.scripted() && s.queue.follow(&s.shell.data_dir, store::path);
     read |= train::turn::listed(s);
     s.queue.commercial = !licence::makes_personal(s);
@@ -849,12 +1418,35 @@ pub fn settle(s: &mut AppState) -> bool {
     // After it: a paused queue holds what was saved too.
     read |= api::keep_line(s);
     s.queue.ask_at = s.queue.refused.then(|| s.queue.ask_at.unwrap_or(s.shell.now + ASK_AGAIN_S));
+    let turned = rest::follow(s);
+    save(s);
+    read || started || turned
+}
+
+/// Writes what changed since the last time.
+pub(super) fn save(s: &mut AppState) {
+    #[cfg(test)]
+    if let Some(mut saves) = s.queue.saves.take() {
+        saves.extend(std::mem::take(&mut s.queue.dirty).then(|| s.queue.file()));
+        s.queue.saves = Some(saves);
+        return;
+    }
     if !s.shell.scripted()
         && let Some((place, file)) = s.queue.take_save(store::path)
     {
-        store::save_in_background(place, file, || events::post_quietly(|s| s.queue.not_saved()));
+        store::save_in_background(place, file, |saved| match saved {
+            Ok(facts) if facts.is_empty() => events::post_quietly(|s| {
+                s.queue.saved(facts);
+                false
+            }),
+            // Not quietly: `settle` goes to the server next.
+            Ok(facts) => events::post_if(|s| {
+                s.queue.saved(facts);
+                false
+            }),
+            Err(e) => events::post_quietly(move |s| s.queue.not_saved(&e)),
+        });
     }
-    read || started
 }
 
 pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
@@ -865,6 +1457,17 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
     if s.queue.full() && matches!(msg, EngineMsg::Event(ev) if ends(ev)) {
         redub::turn::keep_lines(s);
     }
+    measure::on_engine(s, msg);
+}
+
+/// As when a job of the book `id` ended with so many of its chapters.
+#[cfg(all(test, not(feature = "appstore")))]
+pub(super) fn demo_came(s: &mut AppState, id: u64, came: usize, all: usize) {
+    s.queue.away_mut(id, |away| {
+        let chapters = away.chapters.get_or_insert_default();
+        (chapters.came, chapters.all) = (came, all);
+        chapters.left = (came as u32..all as u32).collect();
+    });
 }
 
 #[cfg(test)]
@@ -874,6 +1477,7 @@ pub(super) mod tests {
 
     pub(in crate::ui) fn new(text: &str) -> New {
         New {
+            kind: Kind::Speak,
             text: text.into(),
             voice_id: "v".into(),
             voice: "V".into(),
@@ -881,8 +1485,40 @@ pub(super) mod tests {
             preset: String::new(),
             params: json!({ "text": text }),
             accent: None,
+            away: None,
         }
     }
+
+    pub(super) fn away(kind: Kind, text: &str) -> New {
+        let away = Away {
+            reference: format!("ref-{text}"),
+            job: Some(format!("job-{text}")),
+            tier: 2,
+            credits: 120,
+            returned: 0,
+            phase: Phase::Making,
+            pct: 0.5,
+            about_s: Some(60.0),
+            seq: 7,
+            have: vec!["a.wav".into()],
+            cut: vec![],
+            sizes: BTreeMap::new(),
+            held: None,
+            model: "zonos".into(),
+            rev: 1,
+            parts: 1,
+            licence: None,
+            cancelling: false,
+            fault: None,
+            unreported: false,
+            chapters: None,
+            checked: false,
+            starting: false,
+            was: None,
+        };
+        New { kind, away: Some(away), ..new(text) }
+    }
+
     fn made() -> Made {
         Made {
             path: "/o/a.mp3".into(),
@@ -903,6 +1539,201 @@ pub(super) mod tests {
         assert_eq!((q.running(), q.first_waiting()), (Some(a), Some(b)));
         q.done(a, made());
         assert_eq!((q.get(a).unwrap().status, q.running(), q.open()), (Status::Done, None, 1));
+    }
+
+    #[test]
+    fn an_item_made_elsewhere_does_not_hold_the_local_queue() {
+        let mut q = QueueState::default();
+        let (cloud, local) = (q.add(away(Kind::Speak, "cloud"), 1.0), q.add(new("local"), 2.0));
+        assert_eq!((q.get(cloud).unwrap().status, q.get(cloud).unwrap().starts), (Status::Running, 0));
+        assert_eq!((q.running(), q.first_waiting()), (None, Some(local)));
+        q.started(local);
+        assert_eq!(q.running(), Some(local));
+    }
+
+    #[test]
+    fn two_cloud_items_and_a_local_one_can_all_be_open() {
+        let mut q = QueueState::default();
+        let ids = [q.add(away(Kind::Speak, "a"), 1.0), q.add(new("b"), 2.0), q.add(away(Kind::Book, "c"), 3.0)];
+        q.started(ids[1]);
+        assert_eq!(q.open(), 3);
+        assert_eq!(q.away_open().map(|i| i.id).collect::<Vec<_>>(), [ids[0], ids[2]]);
+        q.failed(ids[0], "no".into());
+        assert_eq!((q.open(), q.away_open().count()), (2, 1));
+    }
+
+    #[test]
+    fn an_unfinished_cloud_item_cannot_be_removed() {
+        let mut q = QueueState::default();
+        let id = q.add(away(Kind::Speak, "a"), 1.0);
+        q.remove(id);
+        q.clear_finished();
+        assert_eq!(texts(&q), ["a"]);
+        q.stopped(id);
+        q.remove(id);
+        assert!(q.items.is_empty());
+    }
+
+    #[test]
+    fn a_failed_cloud_speak_item_can_be_made_here() {
+        for end in [|q: &mut QueueState, id| q.failed(id, "no".into()), QueueState::stopped] {
+            let mut q = QueueState::default();
+            let speak = q.add(away(Kind::Speak, "speak"), 1.0);
+            let book = q.add(away(Kind::Book, "book"), 2.0);
+            q.make_here(speak);
+            assert_eq!((texts(&q), q.away_open().count()), (vec!["speak", "book"], 2), "both are still being made");
+            end(&mut q, speak);
+            end(&mut q, book);
+            let was = q.get(book).unwrap().clone();
+            q.make_here(book);
+            q.make_here(speak);
+            assert_eq!((texts(&q), q.get(book)), (vec!["book", "speak"], Some(&was)));
+            let item = q.get(speak).unwrap();
+            assert_eq!((&item.away, item.status, item.starts, &item.error), (&None, Status::Waiting, 0, &None));
+            assert_eq!(q.first_waiting(), Some(speak));
+        }
+    }
+
+    #[test]
+    fn a_text_of_a_lost_job_is_made_here_by_the_model_that_was_chosen_since() {
+        let mut q = QueueState::default();
+        let id = q.add(new("a"), 1.0);
+        q.goes_to_cloud(id, q.get(id).unwrap().clone(), away(Kind::Speak, "a").away.unwrap());
+        q.failed(id, "no".into());
+        q.change(id, |i| i.params["model"] = "omnivoice".into());
+        q.make_here(id);
+        let item = q.get(id).unwrap();
+        assert_eq!(
+            (item.status, &item.away, item.params["model"].as_str()),
+            (Status::Waiting, &None, Some("omnivoice"))
+        );
+    }
+
+    #[test]
+    fn trying_again_does_not_bring_a_cloud_item_to_the_local_queue() {
+        let mut q = QueueState::default();
+        let id = q.add(away(Kind::Speak, "a"), 1.0);
+        q.failed(id, "no".into());
+        q.retry(id);
+        assert_eq!((q.get(id).unwrap().status, q.first_waiting()), (Status::Failed, None));
+    }
+
+    #[test]
+    fn only_an_item_made_elsewhere_has_its_progress_changed() {
+        let mut q = QueueState::default();
+        let (cloud, local) = (q.add(away(Kind::Speak, "a"), 1.0), q.add(new("b"), 2.0));
+        q.load(q.file());
+        q.away_mut(local, |_| panic!("it is made here"));
+        assert!(!q.dirty);
+        q.away_mut(cloud, |a| a.phase = Phase::Fetching);
+        assert_eq!((q.get(cloud).unwrap().away.as_ref().unwrap().phase, q.dirty), (Phase::Fetching, true));
+    }
+
+    #[test]
+    fn the_work_folder_moves_with_the_data_folder() {
+        use crate::ui::away;
+        let (from, to) = (store::Folder::new("work-from"), store::Folder::new("work-to"));
+        let mut q = QueueState::default();
+        assert!(away::made(&q, 1, || Some(from.path())).is_none(), "the queue was not read yet");
+        q.read(from.path());
+        let id = q.add(self::away(Kind::Speak, "a"), 1.0);
+        let first = away::made(&q, id, || Some(from.path())).unwrap();
+        assert!(first == from.dir().join("away/1") && first.is_dir());
+        assert!(away::made(&q, id, || None).is_none(), "the data folder is away");
+        assert!(away::made(&q, id, || Some(to.path())).is_none(), "the queue there was not read yet");
+
+        to.write(&serde_json::to_string(&q.file()).unwrap());
+        q.read(to.path());
+        let second = away::made(&q, id, || Some(to.path())).unwrap();
+        assert!(second == to.dir().join("away/1") && second.is_dir());
+        assert!(away::folder(&AppState::default(), id).is_none(), "a scripted run makes no folder");
+    }
+
+    #[test]
+    fn work_folders_follow_the_new_ids_of_another_queue() {
+        use crate::ui::away;
+        let (first, second) = (store::Folder::new("ids-one"), store::Folder::new("ids-two"));
+        let mut theirs = QueueState::default();
+        theirs.read(second.path());
+        for text in ["x", "y", "z"] {
+            let id = theirs.add(self::away(Kind::Speak, text), 1.0);
+            away::made(&theirs, id, || Some(second.path())).unwrap().join("name").write(text).unwrap();
+        }
+        second.write(&serde_json::to_string(&theirs.file()).unwrap());
+
+        let mut q = QueueState::default();
+        q.read(first.path());
+        let mine = q.add(self::away(Kind::Speak, "mine"), 2.0);
+        q.read(second.path());
+        for item in q.items.iter().filter(|i| i.id != mine) {
+            let folder = away::made(&q, item.id, || Some(second.path())).unwrap();
+            assert_eq!(folder.join("name").read_to_string().unwrap(), item.text);
+        }
+        assert!(!away::made(&q, mine, || Some(second.path())).unwrap().join("name").exists());
+    }
+
+    #[test]
+    fn a_leftover_work_folder_is_not_taken_for_another_items() {
+        use crate::ui::away;
+        let (first, second) = (store::Folder::new("left-one"), store::Folder::new("left-two"));
+        let mut theirs = QueueState::default();
+        theirs.add(self::away(Kind::Speak, "theirs"), 1.0);
+        second.write(&serde_json::to_string(&theirs.file()).unwrap());
+        let left = |id: &str, name: &str| {
+            let folder = second.dir().join("away").child(id).unwrap();
+            folder.create_dir_all().unwrap();
+            folder.child(name).unwrap().write("").unwrap();
+        };
+        // Theirs, id 1, becomes 1 + 3; ids 2 and 4 belong to no item there.
+        left("1", "theirs");
+        left("2", "stray");
+        left("4", "stray");
+
+        let mut q = QueueState::default();
+        q.read(first.path());
+        q.add(new("local"), 2.0);
+        let mine = q.add(self::away(Kind::Speak, "mine"), 3.0);
+        q.read(second.path());
+        assert_eq!((mine, q.items[0].id), (2, 4));
+        let has = |id, name| {
+            let folder = away::made(&q, id, || Some(second.path())).unwrap();
+            folder.child(name).unwrap().exists()
+        };
+        assert!(has(4, "theirs") && !has(4, "stray") && !has(mine, "stray"));
+    }
+
+    #[test]
+    fn an_item_that_goes_or_is_made_here_loses_its_work_folder() {
+        use crate::ui::away;
+        type End = fn(&mut QueueState);
+        let ends: [(&str, End); 4] = [
+            ("removed", |q| q.remove(1)),
+            ("cleared", |q| q.clear_finished()),
+            ("made-here", |q| q.make_here(1)),
+            ("limit", |q| {
+                q.away_mut(1, |away| away.have.clear());
+                for _ in 0..KEEP_FINISHED {
+                    let id = q.add(new("x"), 2.0);
+                    q.stopped(id);
+                }
+            }),
+        ];
+        for (name, end) in ends {
+            let folder = store::Folder::new(name);
+            let mut q = QueueState::default();
+            q.read(folder.path());
+            let made = |q: &QueueState, id| away::made(q, id, || Some(folder.path())).unwrap();
+            q.add(self::away(Kind::Speak, "a"), 1.0);
+            q.add(self::away(Kind::Speak, "still made"), 1.0);
+            let (gone, kept) = (made(&q, 1), made(&q, 2));
+            q.remove(1);
+            q.forget_dropped(|| Some(folder.path()));
+            assert!(gone.is_dir(), "{name}: it is still made");
+            q.stopped(1);
+            end(&mut q);
+            q.forget_dropped(|| Some(folder.path()));
+            assert!(!gone.exists() && kept.is_dir(), "{name}");
+        }
     }
 
     #[test]
@@ -971,6 +1802,20 @@ pub(super) mod tests {
         let waiting = q.add(new("w"), 0.0);
         assert_eq!(q.items.len(), KEEP_FINISHED + 1);
         assert_eq!((q.items[0].id, q.items.last().unwrap().id), (3, waiting));
+    }
+
+    #[test]
+    fn the_limit_never_drops_parts_that_were_paid_for() {
+        let mut q = QueueState::default();
+        let paid = q.add(self::away(Kind::Speak, "paid"), 0.0);
+        q.failed(paid, "no".into());
+        let cancelled = q.add(self::away(Kind::Speak, "cancelled"), 0.0);
+        q.stopped(cancelled);
+        for n in 0..KEEP_FINISHED + 2 {
+            let id = q.add(new("x"), n as f64);
+            q.stopped(id);
+        }
+        assert_eq!((q.items.len(), q.items[0].id, q.items[1].id), (KEEP_FINISHED, paid, cancelled));
     }
 
     #[test]
@@ -1050,6 +1895,158 @@ pub(super) mod tests {
 
         assert!(q.follow(&second.dir(), || Some(second.path())));
         assert_eq!(texts(&q), ["second"]);
+    }
+
+    #[test]
+    fn a_queue_that_starts_anew_takes_no_number_of_a_folder_that_is_there() {
+        for text in [None, Some("damaged")] {
+            let folder = store::Folder::new("numbers");
+            let data = folder.dir();
+            text.into_iter().for_each(|text| folder.write(text));
+            for name in ["2", "14", "notes"] {
+                data.join("away").child(name).unwrap().create_dir_all().unwrap();
+            }
+            let mut q = QueueState::default();
+            assert!(q.follow(&data, || Some(folder.path())));
+            assert_eq!(q.add(new("a"), 1.0), 15, "{text:?}");
+        }
+    }
+
+    /// An item can be added before the first look at the folder: it has an id from an empty queue.
+    #[test]
+    fn a_trained_voice_of_a_lost_queue_is_in_no_new_items_folder() {
+        use crate::ui::away;
+        let readable = serde_json::to_string(&{
+            let mut q = QueueState::default();
+            for n in 1..=3 {
+                q.add(self::away(Kind::Train, &format!("theirs {n}")), 1.0);
+            }
+            q.items.retain(|item| item.id == 3);
+            q.file()
+        });
+        for text in [None, Some("damaged".to_owned()), Some(readable.unwrap())] {
+            let folder = store::Folder::new("early");
+            let data = folder.dir();
+            text.iter().for_each(|text| folder.write(text));
+            for id in ["1", "4"] {
+                let old = data.join("away").child(id).unwrap();
+                old.create_dir_all().unwrap();
+                old.join(away::TRAINED).write(format!("old {id}")).unwrap();
+            }
+            let mut q = QueueState::default();
+            let early = q.add(self::away(Kind::Train, "early"), 2.0);
+            assert_eq!(early, 1);
+            assert!(q.follow(&data, || Some(folder.path())));
+            q.add(self::away(Kind::Train, "late"), 3.0);
+            for item in &q.items {
+                let own = away::made(&q, item.id, || Some(folder.path())).unwrap();
+                assert!(!own.join(away::TRAINED).exists(), "{text:?}: {}", item.text);
+            }
+            let folders = data.join("away").read_dir().unwrap();
+            let mut old: Vec<_> =
+                folders.filter_map(|(folder, _)| folder.join(away::TRAINED).read_to_string().ok()).collect();
+            old.sort();
+            assert_eq!(old, ["old 1", "old 4"], "{text:?}");
+        }
+    }
+
+    #[test]
+    fn a_trained_voice_that_no_item_has_is_named_until_its_file_is_gone() {
+        use crate::ui::away;
+        let folder = store::Folder::new("left-voice");
+        let mut q = QueueState::default();
+        q.follow(&folder.dir(), || Some(folder.path()));
+        let id = q.add(self::away(Kind::Train, "a"), 1.0);
+        let file = away::made(&q, id, || Some(folder.path())).unwrap().join(away::TRAINED);
+        file.write("PK").unwrap();
+        folder.write(&serde_json::to_string(&q.file()).unwrap());
+        for (text, left) in [(None, None), (Some("damaged"), Some(&file))] {
+            text.into_iter().for_each(|text| folder.write(text));
+            let mut q = QueueState::default();
+            q.follow(&folder.dir(), || Some(folder.path()));
+            assert_eq!(q.left_result.as_ref(), left);
+            if left.is_some() {
+                file.remove_file().unwrap();
+                q.look_for_left_result();
+                assert_eq!(q.left_result, None);
+            }
+        }
+    }
+
+    #[test]
+    fn an_item_made_here_does_not_hide_the_trained_voice_in_a_folder_with_its_number() {
+        use crate::ui::away;
+        let folder = store::Folder::new("left-number");
+        saved(&folder, "made here");
+        let left = folder.dir().join("away/1");
+        left.create_dir_all().unwrap();
+        left.join(away::TRAINED).write("PK").unwrap();
+        let mut q = QueueState::default();
+        q.follow(&folder.dir(), || Some(folder.path()));
+        assert_eq!((q.items[0].id, &q.left_result), (1, &Some(left.join(away::TRAINED))));
+    }
+
+    #[test]
+    fn an_item_that_goes_takes_no_trained_voice_of_another_with_it() {
+        use crate::ui::away;
+        for (kind, has_job) in [(Kind::Train, false), (Kind::Speak, true), (Kind::Train, true)] {
+            let folder = store::Folder::new("left-gone");
+            let mut q = QueueState::default();
+            q.read(folder.path());
+            let id = q.add(self::away(kind, "a"), 1.0);
+            q.away_mut(id, |away| away.job = away.job.take().filter(|_| has_job));
+            let file = away::made(&q, id, || Some(folder.path())).unwrap().join(away::TRAINED);
+            file.write("PK").unwrap();
+            q.trained(id, None);
+            let is_own = kind == Kind::Train;
+            let why = if is_own { away::Why::Agreed } else { away::Why::Placed };
+            assert_eq!(q.get(id).unwrap().why_folder_goes(), (why, is_own && has_job));
+            q.stopped(id);
+            q.remove(id);
+            q.forget_dropped(|| Some(folder.path()));
+            assert_eq!(file.is_file(), !(kind == Kind::Train && has_job), "{kind:?} {has_job}");
+        }
+    }
+
+    #[test]
+    fn a_trained_voice_is_named_while_the_item_with_its_number_is_there_and_once_it_is_moved() {
+        use crate::ui::away::{self, pack};
+        let folder = store::Folder::new("left-moved");
+        let mut s = AppState::default();
+        s.away.root = Some(folder.dir());
+        s.shell.asked = Some(Vec::new());
+        s.shell.set_engine(shell::EngineStatus::Ready { device: None, tts: None, rvc: None });
+        s.queue.read(folder.path());
+        let id = s.queue.add(self::away(Kind::Speak, "a"), 1.0);
+        let left = away::folder(&s, id).unwrap().join(away::TRAINED);
+        left.write("PK").unwrap();
+        s.queue.look_for_left_result();
+        assert_eq!(s.queue.left_result.as_ref(), Some(&left));
+        assert!(pack::start(
+            &mut s,
+            id,
+            pack::speak(serde_json::json!({ "voice_id": "anna", "text": "Hi." }), "zonos")
+        ));
+        let kept = folder.dir().join("away/1-kept-1").join(away::TRAINED);
+        assert_eq!((left.exists(), s.queue.left_result.as_ref()), (false, Some(&kept)));
+    }
+
+    #[test]
+    fn a_result_that_stays_when_its_row_goes_is_named_above_the_list() {
+        use crate::ui::away;
+        for name in ["out-0000.wav", away::TRAINED] {
+            let folder = store::Folder::new("left-row");
+            let mut q = QueueState::default();
+            q.read(folder.path());
+            let id = q.add(self::away(Kind::Speak, "a"), 1.0);
+            let file = away::made(&q, id, || Some(folder.path())).unwrap().join(name);
+            file.write("x").unwrap();
+            q.away_mut(id, |away| away.have.clear());
+            q.stopped(id);
+            q.remove(id);
+            q.forget_dropped(|| Some(folder.path()));
+            assert!(file.is_file() && q.left_result.as_ref() == Some(&file), "{name}: {:?}", q.left_result);
+        }
     }
 
     #[test]
@@ -1135,7 +2132,7 @@ pub(super) mod tests {
 #[cfg(test)]
 mod run_tests {
     use super::super::speak;
-    use super::tests::new;
+    use super::tests::{away, new};
     use super::*;
     use crate::engine::protocol::{EngineError, Event};
     use serde_json::{Value, json};
@@ -1149,6 +2146,18 @@ mod run_tests {
 
     fn ready() -> AppState {
         engine("ready", "ready")
+    }
+
+    #[test]
+    fn a_cloud_item_is_not_sent_to_the_engine_and_the_local_one_is_the_next_to_play() {
+        let mut s = ready();
+        s.playbar.listening = false;
+        let cloud = add(&mut s, away(Kind::Speak, "cloud"));
+        assert!(!pump(&mut s) && asked(&s).is_empty() && s.shell.toasts.is_empty() && !s.playbar.listening);
+        let local = add(&mut s, new("local"));
+        assert_eq!((s.queue.cursor, s.shell.toasts.len()), (Some(cloud), 0));
+        assert!(pump(&mut s));
+        assert_eq!((s.queue.running(), asked(&s).len()), (Some(local), 1));
     }
 
     fn asked(s: &AppState) -> Vec<(String, Value)> {
@@ -1297,6 +2306,33 @@ mod run_tests {
         settle(&mut s);
         retry(&mut s, personal);
         assert!(commercial(&s, personal), "asked for again in Commercial mode");
+    }
+
+    #[test]
+    fn what_the_cloud_makes_holds_neither_side_of_the_line_up() {
+        let (mut s, ids) = with_line(&[2.0], &[3.0]);
+        s.queue.add(away(Kind::Speak, "cloud"), 1.0);
+        assert_eq!((takes_turn_since(&s), s.queue.running()), (Some(2.0), None));
+        s.queue.remove(ids[0]);
+        s.api.line.clear();
+        assert_eq!((takes_turn_since(&s), waits_turn(&s), open(&s)), (None, false, 1));
+        s.queue.add(new("a"), 4.0);
+        assert!(waits_turn(&s) && pump(&mut s), "it starts beside the cloud's");
+    }
+
+    #[test]
+    fn a_cloud_item_that_is_made_here_again_waits_for_the_licence() {
+        let (mut s, _) = lost(&[], &[]);
+        for (kind, commercial) in [(Kind::Speak, true), (Kind::Speak, false)] {
+            s.queue.commercial = commercial;
+            let id = s.queue.add(away(kind, "cloud"), 1.0);
+            assert!(!waits_for_licence(&s, s.queue.get(id).unwrap()), "the server is making it");
+            s.queue.commercial = false;
+            s.queue.failed(id, "no".into());
+            make_here(&mut s, id);
+            assert_eq!(s.queue.get(id).unwrap().status, Status::Waiting);
+            assert_eq!(next(&s), (!commercial).then_some(id));
+        }
     }
 
     #[test]
@@ -1988,6 +3024,17 @@ mod run_tests {
         old.as_object_mut().unwrap().remove("paused_why");
         q.load(serde_json::from_value(old).unwrap());
         assert_eq!((q.paused, q.paused_why()), (true, None), "a queue saved before reasons were");
+    }
+
+    #[test]
+    fn a_cloud_item_saved_before_sizes_were_is_read() {
+        let mut q = QueueState::default();
+        q.add(super::tests::away(Kind::Speak, "a"), 1.0);
+        let mut old = serde_json::to_value(q.file()).unwrap();
+        let away = old["items"][0]["away"].as_object_mut().unwrap();
+        assert!(away.remove("sizes").is_some() && away.remove("cut").is_some());
+        q.load(serde_json::from_value(old).unwrap());
+        assert_eq!(q.items[0].away.as_ref().unwrap().job.as_deref(), Some("job-a"));
     }
 
     #[test]

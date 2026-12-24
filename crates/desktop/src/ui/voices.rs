@@ -225,8 +225,13 @@ fn save_to_file(s: &mut AppState, id: &str) {
     if s.shell.scripted() {
         return;
     }
-    let name = format!("{}.{FILE_EXT}", voice_name(s, id).unwrap_or(id));
-    let id = id.to_owned();
+    let (name, id) = (voice_name(s, id).unwrap_or(id).to_owned(), id.to_owned());
+    ask_for_file(name, move |s, dest| save_chosen(s, &id, dest));
+}
+
+/// Asks where to save the voice `name`. The file the user named can lack the extension.
+pub(super) fn ask_for_file(name: String, then: impl FnOnce(&mut AppState, std::path::PathBuf) + Send + 'static) {
+    let name = format!("{name}.{FILE_EXT}");
     std::thread::spawn(move || {
         let choice = rfd::FileDialog::new()
             .set_title(t("dialog.voice_file_save_title"))
@@ -235,22 +240,25 @@ fn save_to_file(s: &mut AppState, id: &str) {
             .save_file();
         crate::ui::events::post(move |s| {
             if let Some(dest) = choice {
-                save_chosen(s, &id, dest);
+                then(s, dest);
             }
         });
     });
 }
 
-fn save_chosen(s: &mut AppState, id: &str, mut dest: std::path::PathBuf) {
+pub(super) fn voice_file(mut dest: std::path::PathBuf) -> Result<crate::engine::path::FullPath, String> {
     if dest.extension().is_none_or(|e| !e.eq_ignore_ascii_case(FILE_EXT)) {
         dest.as_mut_os_string().push(format!(".{FILE_EXT}"));
     }
-    let export = crate::engine::path::FullPath::save_file(dest)
+    crate::engine::path::FullPath::save_file(dest)
         .map_err(|refused| super::errors::logged(&super::errors::cannot_save(&refused), refused))
-        .and_then(|dest| {
-            crate::ui::handoff::export_to(&s.shell.data_dir, dest)
-                .map_err(|e| super::errors::logged(&t("formats.not_saved"), e))
-        });
+}
+
+fn save_chosen(s: &mut AppState, id: &str, dest: std::path::PathBuf) {
+    let export = voice_file(dest).and_then(|dest| {
+        crate::ui::handoff::export_to(&s.shell.data_dir, dest)
+            .map_err(|e| super::errors::logged(&t("formats.not_saved"), e))
+    });
     match export {
         Ok(export) => {
             let params = json!({ "id": id, "dest": export.engine_path });

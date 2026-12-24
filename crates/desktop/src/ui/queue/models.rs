@@ -6,7 +6,7 @@ use crate::ui::components::{dropdown_chip, icon_button_if, icons};
 use crate::ui::shell::{self, EngineStatus};
 use crate::ui::theme::Palette;
 use crate::ui::{book, lang, licence, speak};
-use rune::El;
+use rune::{El, Side};
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::mem::replace;
@@ -18,9 +18,10 @@ fn chosen(s: &AppState, item: &Item) -> String {
     if holos { "holos".into() } else { model.to_owned() }
 }
 
-/// The model that made the item, else the one it was added with.
+/// The model that made the item, else the one it was added with. The cloud was never asked for "auto".
 fn of_item(s: &AppState, item: &Item) -> String {
-    item.made_by.clone().unwrap_or_else(|| chosen(s, item))
+    let asked = item.away.as_ref().filter(|away| !has_chip(s, item) && !away.model.is_empty());
+    item.made_by.clone().or_else(|| asked.map(|away| away.model.clone())).unwrap_or_else(|| chosen(s, item))
 }
 
 pub(super) fn name(s: &AppState, item: &Item) -> String {
@@ -35,7 +36,11 @@ pub(super) enum Menu {
 }
 
 fn can_change(item: &Item) -> bool {
-    matches!(item.status, Status::Waiting | Status::Failed | Status::Stopped)
+    item.kind == Kind::Speak && matches!(item.status, Status::Waiting | Status::Failed | Status::Stopped)
+}
+
+fn can_repeat(item: &Item) -> bool {
+    item.kind == Kind::Speak && item.status == Status::Done
 }
 
 /// False while the engine has not said which models there are.
@@ -65,13 +70,13 @@ pub(super) fn has_chip(s: &AppState, item: &Item) -> bool {
         && (speak::has_model_choice(s, speak::holos_speaks(s, &item.lang)) || model_gone(s, item))
 }
 
-fn engine_off(s: &AppState) -> Option<String> {
+pub(super) fn engine_off(s: &AppState) -> Option<String> {
     let off = matches!(s.shell.engine, EngineStatus::Stopped { .. } | EngineStatus::Unavailable { .. });
     off.then(|| shell::engine_down(s, t("speak.engine_not_running")))
 }
 
 /// Why the item's request cannot be built again.
-fn no_voice(s: &AppState, item: &Item) -> Option<String> {
+pub(super) fn no_voice(s: &AppState, item: &Item) -> Option<String> {
     if s.shell.voices.iter().any(|v| v.id == item.voice_id) {
         return None;
     }
@@ -117,7 +122,7 @@ pub(in crate::ui) fn overlay(s: &AppState, p: Palette) -> Option<El> {
     let menu = s.queue.menu.filter(|_| s.screen == Screen::Queue)?;
     let (item, anchor) = match menu {
         Menu::Change(id) => (s.queue.get(id).filter(|item| can_change(item))?, format!("queue-model-{id}")),
-        Menu::Again(id) => (s.queue.get(id).filter(|item| item.status == Status::Done)?, format!("queue-again-{id}")),
+        Menu::Again(id) => (s.queue.get(id).filter(|item| can_repeat(item))?, format!("queue-again-{id}")),
     };
     let now = of_item(s, item);
     let rows = speak::offered_models(s, speak::holos_speaks(s, &item.lang)).into_iter().map(|model| {
@@ -132,7 +137,7 @@ pub(in crate::ui) fn overlay(s: &AppState, p: Palette) -> Option<El> {
         let pick = greyed(s, &model, &item.lang).map_or(Ok(pick), Err);
         speak::model_item(s, p, key, &model, &item.lang, on, pick)
     });
-    Some(speak::model_menu(p, "queue-models", anchor, |s| s.queue.menu = None, rows))
+    Some(speak::model_menu(p, "queue-models", (anchor, Side::Bottom), |s| s.queue.menu = None, rows))
 }
 
 /// The request, preset and accent choice `speak::generate` would make of the item with this model.
@@ -200,13 +205,14 @@ impl Choice {
 
 fn again(s: &mut AppState, id: u64, model: &str) {
     s.queue.asks = None;
-    let Some(item) = s.queue.get(id).filter(|item| item.status == Status::Done).cloned() else { return };
+    let Some(item) = s.queue.get(id).filter(|item| can_repeat(item)).cloned() else { return };
     if cannot_add(s, &item).is_some() || licence::asks_origin(s, &item.voice_id, licence::Pick::Nothing) {
         return;
     }
     let (params, preset, accent) = request(s, &item, model);
     let Item { text, voice_id, voice, lang, .. } = item;
-    super::add(s, New { text, voice_id, voice, lang, preset, params, accent: Some(accent) });
+    let kind = Kind::Speak;
+    super::add(s, New { kind, text, voice_id, voice, lang, preset, params, accent: Some(accent), away: None });
 }
 
 fn change(s: &mut AppState, id: u64, model: &str) {
@@ -216,7 +222,9 @@ fn change(s: &mut AppState, id: u64, model: &str) {
         return;
     }
     let (params, preset, accent) = request(s, &item, model);
-    s.queue.change(id, |i| (i.params, i.preset, i.accent) = (params, preset, Some(accent)));
+    s.queue.change(id, |i| {
+        (i.params, i.preset, i.accent, i.unsent) = (params, preset, Some(accent), None);
+    });
     s.queue.memory_eased(id);
 }
 

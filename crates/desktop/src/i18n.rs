@@ -282,6 +282,30 @@ pub fn tf(key: &str, args: &[(&str, &dyn Display)]) -> String {
     fill(t(key), args)
 }
 
+/// `text`, which is a whole text of the keys that start with `keys` in any language, in the language of now. Its `{n}`
+/// may be filled.
+pub fn said_again(text: &str, keys: &str) -> Option<String> {
+    let of = |lang: Lang| {
+        let texts: HashMap<String, String> = serde_json::from_str(lang.source()).unwrap_or_default();
+        texts.into_iter().filter(|(key, _)| key.starts_with(keys)).find_map(|(key, own)| {
+            if own == text {
+                return Some(t(&key));
+            }
+            let n = number_in(text, &own)?;
+            Some(tn(key.rsplit_once('.')?.0, n, &[("n", &grouped(n))]))
+        })
+    };
+    Lang::ALL.into_iter().find_map(of)
+}
+
+/// The number that fills the `{n}` of `form` in `text`.
+fn number_in(text: &str, form: &str) -> Option<u64> {
+    let (before, after) = form.split_once("{n}")?;
+    let n = text.strip_prefix(before)?.strip_suffix(after)?;
+    let is_number = n.chars().all(|c| c.is_ascii_digit() || c.is_whitespace() || ".,'\u{2019}".contains(c));
+    if is_number { n.chars().filter(char::is_ascii_digit).collect::<String>().parse().ok() } else { None }
+}
+
 /// `n` with the language's separator between every three digits.
 pub fn grouped(n: u64) -> String {
     lang().grouped(n)
@@ -427,6 +451,16 @@ mod tests {
             let own = read(lang);
             assert_eq!(plain(&own), plain(&english), "{}", lang.code());
             assert!(own.values().all(|text| !text.trim().is_empty()), "{}", lang.code());
+        }
+    }
+
+    #[test]
+    fn the_consent_for_a_text_names_all_that_is_sent_with_a_voice() {
+        for lang in Lang::ALL {
+            let own = read(lang);
+            let [text, book] = ["", "_book"].map(|kind| own[&format!("cloud.consent_text{kind}")].chars().rev());
+            let other = text.clone().zip(book).skip_while(|(a, b)| a == b).count();
+            assert!(other <= "Der Text".len(), "only the first words differ in {}", lang.code());
         }
     }
 

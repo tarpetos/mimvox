@@ -12,7 +12,7 @@ enum Press {
     Sample,
 }
 
-use Press::*;
+use self::Press::*;
 
 /// Every pair that the screen lets the user add for a new book, a finished one and a paused one.
 const PAIRS: [(Press, Press); 10] = [

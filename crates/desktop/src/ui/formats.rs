@@ -403,7 +403,7 @@ pub(super) fn saved(s: &mut AppState, export: Export) {
     super::handoff::save(s, &dest.clone(), || export.finish(), move |s, copied| say_saved(s, &dest, copied));
 }
 
-fn say_saved(s: &mut AppState, dest: &FullPath, copied: std::io::Result<u64>) {
+pub(super) fn say_saved(s: &mut AppState, dest: &FullPath, copied: std::io::Result<u64>) {
     match copied {
         Ok(size) => shell::toast(s, Tone::Success, exported(dest, Some(size))),
         Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => {
@@ -1292,6 +1292,25 @@ mod tests {
             export_wav(&mut s, &take, &to.join("take.wav"));
             assert_eq!(said(&s), [t("paths.open_failed")]);
             assert!(names(&to).is_empty());
+            let _ = (fs::remove_dir_all(&from), fs::remove_dir_all(&to));
+        }
+
+        #[test]
+        fn only_the_app_store_build_copies_a_wav_beside_the_window() {
+            let (from, to) = (scratch("wav-from"), scratch("wav-to"));
+            let take = from.join("take.wav");
+            fs::write(&take, b"RIFF take").unwrap();
+            let mut s = AppState::default();
+            let answers = crate::ui::handoff::answers();
+            export_wav(&mut s, &take, &to.join("export.wav"));
+            assert_eq!(
+                (s.handoff.saving(), said(&s).len()),
+                if crate::flavour::APP_STORE { (true, 0) } else { (false, 1) }
+            );
+            if crate::flavour::APP_STORE {
+                answers.recv().unwrap()(&mut s);
+            }
+            assert_eq!((names(&to), said(&s).len()), (vec!["export.wav".to_owned()], 1));
             let _ = (fs::remove_dir_all(&from), fs::remove_dir_all(&to));
         }
 

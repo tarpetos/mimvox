@@ -49,7 +49,7 @@ impl Card {
         self.stop().await;
         let (hub, mut exits) = Hub::new();
         let mut events = hub.subscribe();
-        let options = SpawnOptions { own_process_group: true, commercial: self.commercial };
+        let options = SpawnOptions { own_process_group: true, commercial: self.commercial, ..Default::default() };
         match EngineClient::spawn_with(&self.cfg, hub.sink(), options) {
             Ok(engine) => hub.attach(engine),
             Err(e) => {

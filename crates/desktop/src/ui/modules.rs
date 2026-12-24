@@ -70,9 +70,13 @@ fn busy_with(s: &AppState, item: bool) -> Option<String> {
         Some(t("modules.busy_redub"))
     } else if super::book::finding_speakers(s) {
         Some(t("modules.busy_finding"))
-    } else if s.formats.exporting() || s.handoff.saving() {
+    } else if s.formats.exporting()
+        || s.handoff.saving()
+        || !super::away::pack::running(s).is_empty()
+        || super::cloud::is_converting(s)
+    {
         Some(t("modules.busy_export"))
-    } else if super::voiceimport::busy(s) {
+    } else if super::voiceimport::busy(s) || super::cloud::is_adding_any(s) {
         Some(t("modules.busy_import"))
     } else if s.voices.refclip.media.busy() {
         Some(t("modules.busy_clip"))

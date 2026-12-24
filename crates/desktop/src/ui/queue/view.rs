@@ -1,16 +1,21 @@
 use super::books::{NewBook, Step};
 use super::jobs::Question;
-use super::{Ask, Item, Kind, Made, New, Status, Turn, jobs, listen, models};
-use crate::i18n::{Said, t, tf};
+use super::{Ask, Away, Chapters, Item, Kind, Made, New, Phase, Status, Turn, jobs, listen, measure, models, rest};
+use crate::engine::path::FullPath;
+#[cfg(test)]
+use crate::i18n::Lang;
+use crate::i18n::{Said, grouped, t, tf, tn};
 use crate::state::{AppState, Screen};
+use crate::ui::away::{TRAINED, pack};
 use crate::ui::components::{
     Button, Tone, badge, empty_state, glass_card, glass_panel, icon_button, icon_el, icons, play_button, progress_bar,
+    with_coin,
 };
 use crate::ui::onboarding::DeviceInfo;
 use crate::ui::shell::{self, EngineStatus};
 use crate::ui::speak::{self, fmt_time, one_line};
 use crate::ui::theme::{self, Palette, ty};
-use crate::ui::{api, book, design, formats, lang, licence, modules, playbar, receivers, redub, train};
+use crate::ui::{api, book, cloud, design, formats, lang, licence, modules, playbar, receivers, redub, train};
 use mimvox_api::{LineItem, LineState};
 use rune::{Cx, El, GrowthSpec, ScrollSpec, col, el, row, text};
 use serde_json::json;
@@ -46,6 +51,7 @@ const ROW_H: f32 = 64.0;
 #[derive(Clone)]
 enum Line {
     Now,
+    Cloud,
     Paused,
     Waiting(usize),
     Finished,
@@ -55,17 +61,20 @@ enum Line {
 }
 
 fn lines(s: &AppState) -> Vec<Line> {
-    let ids = |of: fn(Status) -> bool| s.queue.items.iter().filter(move |i| of(i.status)).map(|i| Line::Item(i.id));
+    let ids = |of: fn(&Item) -> bool| s.queue.items.iter().filter(move |i| of(i)).map(|i| Line::Item(i.id));
     let api = |job: &LineItem| Line::Api(job.id.clone());
-    let now: Vec<Line> = ids(|st| st == Status::Running).chain(super::line_running(s).map(api)).collect();
+    let own = ids(|i| i.status == Status::Running && !i.made_elsewhere());
+    let now: Vec<Line> = own.chain(super::line_running(s).map(api)).collect();
+    let cloud: Vec<Line> = ids(Item::made_elsewhere).collect();
     let turn = |turn| match turn {
         Turn::Own(item) => Line::Item(item.id),
         Turn::Line(job) => api(job),
     };
     let waiting: Vec<Line> = super::waiting(s).into_iter().map(turn).collect();
-    let finished: Vec<Line> = ids(Status::finished).rev().collect();
-    let paused: Vec<Line> = ids(|st| st == Status::Paused).collect();
-    [(Line::Now, now), (Line::Paused, paused), (Line::Waiting(waiting.len()), waiting), (Line::Finished, finished)]
+    let finished: Vec<Line> = ids(|i| i.status.finished()).rev().collect();
+    let paused: Vec<Line> = ids(|i| i.status == Status::Paused).collect();
+    let waits = Line::Waiting(waiting.len());
+    [(Line::Now, now), (Line::Cloud, cloud), (Line::Paused, paused), (waits, waiting), (Line::Finished, finished)]
         .into_iter()
         .filter(|(_, items)| !items.is_empty())
         .flat_map(|(head, items)| std::iter::once(head).chain(items))
@@ -75,7 +84,7 @@ fn lines(s: &AppState) -> Vec<Line> {
 pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
     let p = theme::palette(s, cx);
     let note = |key: &str, said: String| text(said).key(key.to_owned()).font(ty::CAPTION).color(p.warn).wrap();
-    let clearable = s.queue.items.iter().any(Item::can_go);
+    let clearable = s.queue.items.iter().any(|i| i.can_go() && s.queue.saving != Some(i.id));
     let panel = glass_panel(p)
         .key("queue-panel")
         .w_full()
@@ -84,11 +93,32 @@ pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
         .padding(22.0)
         .gap(14.0)
         .child(header(s, p, clearable))
-        .children((clearable && s.queue.asks == Some(Ask::Clear)).then(|| confirm_clear(s, p)))
+        .children(question(s).map(|asked| asked_above(s, p, asked)))
+        .children(s.queue.left_result.as_ref().map(|file| left_result(p, file)))
         .children(paused_note(s).map(|said| note("queue-paused", said)))
         .children(waits_for(s).map(|why| note("queue-waits", tf("queue.waits_for", &[("why", &why)]))))
         .child(if s.queue.items.is_empty() && s.api.line.is_empty() { empty(p) } else { list(s, p) });
     col().key("queue").w_full().h_full().px(16.0).pb(16.0).child(panel)
+}
+
+/// `file` belongs to no item of the list.
+fn left_result(p: Palette, file: &FullPath) -> El {
+    let is_voice = file.file_name().is_some_and(|name| name == TRAINED);
+    let said =
+        if is_voice { tf("cloud.left_voice", &[("button", &t("voices.import"))]) } else { t("cloud.left_result") };
+    let show = Button::new(t("speak.show_in_folder")).small().key("queue-left-voice-show").on_press(|s| {
+        s.queue.look_for_left_result();
+        if let Some(Err(e)) = s.queue.left_result.as_ref().map(|file| speak::reveal_file(file)) {
+            shell::toast(s, Tone::Danger, e);
+        }
+    });
+    row()
+        .key("queue-left-voice")
+        .w_full()
+        .gap(10.0)
+        .center_y()
+        .child(text(said).font(ty::CAPTION).color(p.warn).wrap().shrink())
+        .child(show.build(p))
 }
 
 pub(in crate::ui) fn paused_note(s: &AppState) -> Option<String> {
@@ -164,11 +194,14 @@ fn header(s: &AppState, p: Palette, clearable: bool) -> El {
         .key("queue-pause")
         .on_press(|s| s.queue.set_paused(!s.queue.paused));
     let pause = if paused { pause } else { pause.help(t("queue.pause_help")) };
-    let failed = s.queue.items.iter().any(|i| i.status == Status::Failed && jobs::not_again(s, i).is_none());
+    let is_failed = |i: &Item| i.status == Status::Failed && i.away.is_none() && !i.is_refused();
+    let may_again = |i: &Item| is_failed(i) && jobs::not_again(s, i).is_none();
+    let failed = s.queue.items.iter().any(may_again);
     let again = Button::new(t("queue.retry_failed")).small().key("queue-try-failed").on_press(|s| {
         s.queue.asks = None;
         super::retry_failed(s);
     });
+    let clearable = clearable && !cloud::is_adding_any(s);
     let clear = Button::new(t("queue.clear"))
         .small()
         .icon(&icons::TRASH)
@@ -180,6 +213,7 @@ fn header(s: &AppState, p: Palette, clearable: bool) -> El {
         });
     let only_needed = !clearable && s.queue.items.iter().any(Item::needed);
     let clear = if only_needed { clear.help(t("queue.clear_keeps")) } else { clear };
+    let clear = if !clearable && s.queue.saving.is_some() { clear.help(t("modules.busy_export")) } else { clear };
     row()
         .key("queue-head")
         .w_full()
@@ -196,12 +230,51 @@ fn header(s: &AppState, p: Palette, clearable: bool) -> El {
         .child(clear.build(p))
 }
 
-fn confirm_clear(s: &AppState, p: Palette) -> El {
-    let stays = s.queue.items.iter().any(Item::needed).then(|| t("queue.clear_keeps"));
-    let said = std::iter::once(t("queue.clear_confirm")).chain(stays).collect::<Vec<_>>().join(" ");
-    confirm(p, "queue-clear", Question::remove(said), |s| {
-        redub::turn::keep_lines(s);
-        s.queue.clear_finished();
+/// None once its row has changed, and for the job of a row that asks by itself.
+fn question(s: &AppState) -> Option<Ask> {
+    let stays = |id| s.queue.saving == Some(id);
+    s.queue.asks.filter(|asked| match *asked {
+        Ask::Clear => s.queue.items.iter().any(|i| i.can_go() && !stays(i.id)),
+        Ask::Remove(id) | Ask::MakeHere(id) => s.queue.get(id).is_some_and(|item| {
+            !stays(id) && item.keeps_paid_parts() && (item.status.finished() || cloud::can_discard(s, id))
+        }),
+    })
+}
+
+/// What goes with an item that keeps something paid.
+fn lost(item: &Item) -> String {
+    let is_split = item.away.as_ref().is_some_and(|away| away.parts > 1);
+    match item.kind {
+        Kind::Book => t("cloud.chapters_lost"),
+        Kind::Train => t("cloud.model_lost"),
+        _ if is_split => t("cloud.parts_lost"),
+        _ => t("cloud.result_lost"),
+    }
+}
+
+fn asked_above(s: &AppState, p: Palette, asked: Ask) -> El {
+    let said = match asked {
+        Ask::Clear => {
+            let is_lost = |i: &&Item| i.can_go() && i.keeps_paid_parts() && s.queue.saving != Some(i.id);
+            let mut lost: Vec<String> = s.queue.items.iter().filter(is_lost).map(lost).collect();
+            lost.sort();
+            lost.dedup();
+            let stays = s.queue.items.iter().any(Item::needed).then(|| t("queue.clear_keeps"));
+            std::iter::once(t("queue.clear_confirm")).chain(lost).chain(stays).collect::<Vec<_>>().join(" ")
+        }
+        Ask::Remove(id) | Ask::MakeHere(id) => s.queue.get(id).map(lost).unwrap_or_default(),
+    };
+    let mut asks = Question::remove(said);
+    if matches!(asked, Ask::MakeHere(_)) {
+        asks.yes = t("cloud.make_here");
+    }
+    confirm(p, "queue-clear", asks, move |s| match asked {
+        Ask::Clear => {
+            redub::turn::keep_lines(s);
+            s.queue.clear_finished();
+        }
+        Ask::Remove(id) => super::remove(s, id),
+        Ask::MakeHere(id) => super::make_here(s, id),
     })
 }
 
@@ -245,6 +318,7 @@ fn list(s: &AppState, p: Palette) -> El {
             // Rune keeps the first row in view where it is: at the top that must be a row that never leaves.
             _ if i == 0 => Cow::Borrowed("queue-top"),
             Line::Now => Cow::Borrowed("queue-now"),
+            Line::Cloud => Cow::Borrowed("queue-cloud"),
             Line::Paused => Cow::Borrowed("queue-paused-items"),
             Line::Waiting(_) => Cow::Borrowed("queue-waiting"),
             Line::Finished => Cow::Borrowed("queue-finished"),
@@ -253,11 +327,13 @@ fn list(s: &AppState, p: Palette) -> El {
         },
         move |s: &AppState, i| match &lines[i] {
             Line::Now => heading(p, t("queue.now")),
+            Line::Cloud => heading(p, t("cloud.section")),
             Line::Paused => heading(p, t("book.status_paused")),
             Line::Waiting(n) => heading(p, tf("queue.waiting", &[("n", &n)])),
             Line::Finished => heading(p, t("queue.finished")),
             Line::Api(id) => s.api.line.iter().find(|job| job.id == *id).map_or_else(el, |job| api_row(s, p, job)),
             Line::Item(id) => s.queue.get(*id).map_or_else(el, |item| match item.kind {
+                _ if item.away.is_some() => item_row(s, p, item),
                 Kind::Speak => item_row(s, p, item),
                 Kind::Book => book_row(s, p, item),
                 kind => jobs::maker(kind).map_or_else(el, |maker| job_row(s, p, item, maker)),
@@ -284,30 +360,86 @@ pub(in crate::ui) fn made_in(item: &Item, said: fn(f32) -> String) -> Option<Str
     Some(tf("queue.made_in", &[("time", &said(time))]))
 }
 
-fn meta(s: &AppState, item: &Item) -> String {
-    let mut parts = vec![item.voice.clone()];
-    if !models::has_chip(s, item) {
+/// What the row says of its item: a training has no text.
+fn title(item: &Item) -> String {
+    if item.kind == Kind::Train { tf("cloud.training_of", &[("name", &item.voice)]) } else { item.text.clone() }
+}
+
+pub(in crate::ui) fn meta(s: &AppState, item: &Item) -> String {
+    let is_training = item.kind == Kind::Train;
+    let epochs = || item.params["epochs"].as_u64().map(|n| tn("train.epochs", n, &[]));
+    let mut parts = if is_training { Vec::from_iter(epochs()) } else { vec![item.voice.clone()] };
+    if !models::has_chip(s, item) && !is_training {
         parts.push(models::name(s, item));
     }
+    // Two dubs of one file differ in it.
+    if item.kind == Kind::Dub {
+        parts.push(lang::name(&item.lang));
+    }
+    if let Some(begun) = item.begun() {
+        let n = begun.sent.len() as u64;
+        parts.push(tn("cloud.chapters", n, &[("n", &grouped(n))]));
+    }
+    let waits = || cloud::rest_waits(s, item).then(|| t("cloud.rest_waits"));
+    let ended = || {
+        item.error
+            .clone()
+            .into_iter()
+            .chain(item.came())
+            .chain(waits())
+            .chain(item.why_unsent())
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
     match item.status {
         Status::Waiting => {
-            parts.push(lang::name(&item.lang));
+            parts.extend((item.kind != Kind::Dub).then(|| lang::name(&item.lang)));
             parts.extend(waits_licence(s, item).or_else(|| item.error.clone()));
+            parts.extend(item.why_unsent());
         }
-        Status::Running => {
-            parts.push(lang::name(&item.lang));
-            parts.extend(receivers::computers(s));
-        }
+        Status::Running => match &item.away {
+            Some(away) => parts.extend(cloud_state(s, item, away)),
+            None => {
+                parts.extend((item.kind != Kind::Dub).then(|| lang::name(&item.lang)));
+                parts.extend(receivers::computers(s));
+            }
+        },
         Status::Done => {
-            parts.push(fmt_time(item.duration_s));
+            let is_known = has_a_sound(item.kind) && (item.away.is_none() || item.duration_s > 0.0);
+            parts.extend(is_known.then(|| fmt_time(item.duration_s)));
             parts.extend(made_in(item, fmt_time));
+            parts.extend(item.holds_a_voice().then(|| t("cloud.voice_waits")));
+            parts.extend(item.error.clone());
         }
-        Status::Failed => parts.extend(item.error.clone()),
-        Status::Stopped => parts.push(t("queue.stopped")),
+        Status::Failed => parts.push(ended()),
+        Status::Stopped => parts.extend([t("queue.stopped"), ended()]),
         Status::Paused => {}
+    }
+    if item.status.finished() {
+        parts.extend(m4b_says(s, item));
+    }
+    if matches!(item.status, Status::Failed | Status::Stopped) {
+        let returned = item.away.as_ref().map(|away| away.returned).filter(|n| *n > 0);
+        parts.extend(returned.map(|n| tn("cloud.came_back", n.into(), &[("n", &grouped(n.into()))])));
     }
     parts.retain(|part| !part.is_empty());
     parts.join(" · ")
+}
+
+/// What becomes of the M4B of the book that the item read for.
+pub(in crate::ui) fn m4b_says(s: &AppState, item: &Item) -> Option<String> {
+    let begun = item.begun()?;
+    let button = super::super::book::goes_on_with(s, &begun.id);
+    if begun.lacks_m4b {
+        return no_aac(s).or_else(|| Some(tf("cloud.m4b_not_made", &[("button", &button)])));
+    }
+    if !begun.wants_m4b && !begun.missing.is_empty() {
+        let numbers: Vec<u32> = begun.missing.iter().map(|sent| sent.number).collect();
+        let missing = tn("cloud.not_got", numbers.len() as u64, &[("list", &ranges(&numbers))]);
+        let when = no_aac(s).unwrap_or_else(|| tf("cloud.m4b_waits", &[("button", &button)]));
+        return Some(format!("{missing} {when}"));
+    }
+    (begun.wants_m4b || begun.left_out > 0).then(|| m4b_line(s, begun.left_out))
 }
 
 /// "3–7, 9": rising numbers for a sentence, the first few of many.
@@ -330,11 +462,50 @@ pub(in crate::ui) fn no_aac(s: &AppState) -> Option<String> {
     (!s.formats.export.iter().any(|format| format == "m4a")).then(|| t("book.m4b_needs_aac"))
 }
 
+/// When the M4B of a book is made whose chapters the cloud reads, all but `left_out` of those that it waits for.
+pub(in crate::ui) fn m4b_line(s: &AppState, left_out: usize) -> String {
+    if let Some(why) = no_aac(s) {
+        return why;
+    }
+    t(if left_out == 0 { "cloud.m4b_here" } else { "book.m4b_when_all" })
+}
+
+fn phase_name(phase: Phase) -> String {
+    match phase {
+        Phase::Packing => t("cloud.packing"),
+        Phase::Sending => t("cloud.sending"),
+        Phase::Starting => t("cloud.starting"),
+        Phase::Making => t("cloud.making"),
+        Phase::Fetching => t("cloud.fetching"),
+        Phase::Joining => t("cloud.joining"),
+    }
+}
+
+fn cloud_state(s: &AppState, item: &Item, away: &Away) -> Vec<String> {
+    let waiting = cloud::waiting(s, item).filter(|_| away.phase == Phase::Starting);
+    let state = match (&away.fault, &away.held) {
+        (Some(why), _) => Some(why.clone()),
+        _ if away.cancelling => Some(t("cloud.cancelling")),
+        (None, Some(_)) => None,
+        (None, None) => Some(waiting.clone().unwrap_or_else(|| phase_name(away.phase))),
+    };
+    let left = away.about_s.filter(|_| !away.cancelling && away.held.is_none() && waiting.is_none());
+    let left = left.map(|about_s| tf("cloud.left", &[("time", &book::fmt_len(about_s))]));
+    state.into_iter().chain(away.held.clone()).chain(left).collect()
+}
+
+/// Whether what is made is one file that can be heard.
+fn has_a_sound(kind: Kind) -> bool {
+    matches!(kind, Kind::Speak | Kind::Dub)
+}
+
 fn item_row(s: &AppState, p: Palette, item: &Item) -> El {
     let id = item.id;
+    let in_cloud = item.away.as_ref().filter(|_| item.made_elsewhere());
+    let is_speech = item.kind == Kind::Speak;
     let loaded = player_item(s).filter(|(of, _)| *of == id);
     let mark = |glyph, ink| el().size(SLOT, SLOT).center().child(icon_el(glyph, 16.0, ink).a11y_hidden());
-    let has_sound = item.status == Status::Done || listen::has_live_sound(s, id);
+    let has_sound = item.status == Status::Done && has_a_sound(item.kind) || listen::has_live_sound(s, id);
     let lead = match item.status {
         Status::Running | Status::Done if has_sound => {
             let on = loaded.is_some_and(|(_, playing)| playing);
@@ -348,11 +519,15 @@ fn item_row(s: &AppState, p: Palette, item: &Item) -> El {
     let why = licence::personal_only(s, licence::Item::Result { personal: item.personal });
     let open = s.queue.open_row == Some(id);
     let ink = match item.status {
+        Status::Failed => p.bad,
         Status::Waiting if super::waits_for_licence(s, item) => p.warn,
         Status::Waiting if item.error.is_some() => p.bad,
-        Status::Failed => p.bad,
+        Status::Waiting if item.unsent.is_some() => p.warn,
+        Status::Done if item.holds_a_voice() && item.error.is_some() => p.bad,
+        Status::Running if in_cloud.is_some_and(|away| away.held.is_some() || away.fault.is_some()) => p.warn,
         _ => p.text_faint,
     };
+    let from_cloud = item.status.finished() && item.away.is_some();
     let said = col()
         .grow(1.0)
         .min_w(0.0)
@@ -364,8 +539,22 @@ fn item_row(s: &AppState, p: Palette, item: &Item) -> El {
                 .gap(8.0)
                 .center_y()
                 .child(text(meta(s, item)).font(ty::CAPTION).color(ink).wrap().shrink())
+                .children(
+                    from_cloud
+                        .then(|| badge(p, &t("cloud.badge"), Tone::Neutral).key(format!("queue-cloud-badge-{id}"))),
+                )
                 .children(why.clone().map(|why| licence::personal_note(p, format!("queue-personal{id}"), why))),
         );
+    let ended_badly = matches!(item.status, Status::Failed | Status::Stopped);
+    let last = match in_cloud {
+        Some(away) if !away.cancelling && cloud::cancellable(s, id) => Some(cancel_button(p, id)),
+        Some(_) => cloud::can_discard(s, id).then(|| remove_button(s, p, item)),
+        None if item.status == Status::Running => Some(stop_button(p, id, speak::cancel)),
+        None => Some(remove_button(s, p, item)),
+    };
+    let is_book = item.kind == Kind::Book;
+    let has_file = item.status == Status::Done && !is_book;
+    let has_folder = is_book && item.path.is_some() && (item.status.finished() || item.begun().is_some());
     let card = glass_card(p).w_full().padding(10.0);
     let card = if loaded.is_some() { card.border(1.5, p.accent) } else { card };
     card.child(
@@ -375,17 +564,17 @@ fn item_row(s: &AppState, p: Palette, item: &Item) -> El {
             .center_y()
             .child(lead)
             .child(said)
-            .children((item.status == Status::Running).then(|| progress(s)).flatten().map(|made| part(p, made)))
+            .children((s.queue.running() == Some(id)).then(|| progress(s)).flatten().map(|made| part(p, made)))
+            .children(in_cloud.map(|away| cloud_progress(p, id, away)).unwrap_or_default())
             .children(models::has_chip(s, item).then(|| models::chip(s, p, item)))
-            .children(if item.status == Status::Done { done_buttons(s, p, item, why) } else { Vec::new() })
+            .children(if has_file { done_buttons(s, p, item, why) } else { Vec::new() })
+            .children(has_folder.then(|| reveal_button(p, id)))
             .children(can_be_next(s, item).then(|| next_button(p, id)))
-            .child(speak_button(p, id))
-            .children(matches!(item.status, Status::Failed | Status::Stopped).then(|| retry_button(p, id, None)))
-            .child(if item.status == Status::Running {
-                stop_button(p, id, speak::cancel)
-            } else {
-                remove_button(p, id, t("queue.remove_help"))
-            }),
+            .children(is_speech.then(|| speak_button(p, id)))
+            .children((ended_badly && item.away.is_none()).then(|| retry_button(p, id, None)))
+            .children((ended_badly && item.may_be_made_here()).then(|| here_button(s, p, item)))
+            .children(rest::button(s, p, item))
+            .children(last),
     )
 }
 
@@ -417,6 +606,7 @@ pub(in crate::ui) fn book_meta(s: &AppState, item: &Item) -> String {
         }
         _ => {}
     }
+    parts.extend(item.why_unsent());
     parts.retain(|part| !part.is_empty());
     parts.join(" · ")
 }
@@ -442,7 +632,7 @@ fn book_row(s: &AppState, p: Palette, item: &Item) -> El {
         book::turn::cannot_go_on(s, item).is_none() && matches!(s.shell.engine, EngineStatus::Ready { .. });
     let ink = match item.status {
         Status::Failed => p.bad,
-        _ if blocked || book::turn::notice(s, item).is_some() => p.warn,
+        _ if blocked || item.unsent.is_some() || book::turn::notice(s, item).is_some() => p.warn,
         _ => p.text_faint,
     };
     let title =
@@ -473,11 +663,11 @@ fn book_row(s: &AppState, p: Palette, item: &Item) -> El {
         Status::Paused if can_cancel && !item.reads_more() => {
             vec![resume_book(s, p, id, why), cancel_book(s, p, item)]
         }
-        Status::Paused => vec![resume_book(s, p, id, why), remove_button(p, id, t("queue.remove_book_help"))],
+        Status::Paused => vec![resume_book(s, p, id, why), remove_button(s, p, item)],
         Status::Failed | Status::Stopped => {
-            vec![retry_button(p, id, why), remove_button(p, id, t("queue.remove_book_help"))]
+            vec![retry_button(p, id, why), remove_button(s, p, item)]
         }
-        Status::Waiting | Status::Done => vec![remove_button(p, id, t("queue.remove_book_help"))],
+        Status::Waiting | Status::Done => vec![remove_button(s, p, item)],
     };
     glass_card(p).w_full().padding(10.0).child(
         row()
@@ -489,6 +679,7 @@ fn book_row(s: &AppState, p: Palette, item: &Item) -> El {
             .children(made.map(|part| el().w(BOOK_BAR_W).child(progress_bar(p, Some(part)))))
             .children(can_be_next(s, item).then(|| next_button(p, id)))
             .child(opens)
+            .children(rest::button(s, p, item))
             .children(ends),
     )
 }
@@ -509,10 +700,11 @@ fn job_row(s: &AppState, p: Palette, item: &Item, maker: &jobs::Maker) -> El {
     let name = text(item.text.clone()).key("queue-name").font(ty::LABEL).color(p.text).truncate().shrink().min_w(0.0);
     let ink = match item.status {
         Status::Failed => p.bad,
-        _ if waits.is_some() => p.warn,
+        _ if waits.is_some() || item.unsent.is_some() => p.warn,
         _ => p.text_faint,
     };
-    let said = std::iter::once(said).chain(waits).filter(|part| !part.is_empty()).collect::<Vec<_>>().join(" · ");
+    let said = std::iter::once(said).chain(waits).chain(item.why_unsent()).filter(|part| !part.is_empty());
+    let said = said.collect::<Vec<_>>().join(" · ");
     let why = licence::personal_only(s, licence::Item::Result { personal: item.personal });
     let said = col()
         .grow(1.0)
@@ -530,10 +722,7 @@ fn job_row(s: &AppState, p: Palette, item: &Item, maker: &jobs::Maker) -> El {
     let again = matches!(item.status, Status::Failed | Status::Stopped) || item.is_interrupted();
     let end = match item.status {
         Status::Running => stop_button(p, id, move |s| ask_or_end(s, id)),
-        _ => {
-            let help = (maker.asks)(item).map_or_else(|| t("queue.remove_help"), |asks| asks.help);
-            remove_button(p, id, help)
-        }
+        _ => remove_button(s, p, item),
     };
     let asks = (s.queue.asks == Some(Ask::Remove(id))).then(|| (maker.asks)(item)).flatten();
     let asks = asks.map(|asks| confirm(p, "queue-remove-ask", asks, move |s| jobs::stop_or_remove(s, id)));
@@ -553,6 +742,7 @@ fn job_row(s: &AppState, p: Palette, item: &Item, maker: &jobs::Maker) -> El {
                 .children(buttons)
                 .children(again.then(|| retry_button(p, id, (maker.not_again)(s, item))))
                 .children(maker.pauses.as_ref().and_then(|pauses| pause_or_resume(s, p, item, pauses)))
+                .children(rest::button(s, p, item))
                 .child(end),
         )
         .children(asks)
@@ -703,9 +893,10 @@ fn cancel_book(s: &AppState, p: Palette, item: &Item) -> El {
 /// The item's text: one line, or all of it once it is pressed.
 fn said_text(p: Palette, item: &Item, open: bool) -> El {
     let id = item.id;
-    let line = one_line(&item.text);
+    let title = title(item);
+    let line = one_line(&title);
     let shown = if open {
-        let whole = text(item.text.clone()).font(ty::LABEL).color(p.text).wrap();
+        let whole = text(title).font(ty::LABEL).color(p.text).wrap();
         col()
             .key("queue-whole")
             .w_full()
@@ -742,8 +933,40 @@ fn speak_button(p: Palette, id: u64) -> El {
     icon_button(p, &format!("queue-speak-{id}"), &icons::VOLUME, &help, move |s| open_in_speak(s, id))
 }
 
+fn add_button(s: &AppState, p: Palette, id: u64) -> El {
+    let why = cloud::cannot_add_voice(s);
+    let button = Button::new(t("cloud.as_new_voice"))
+        .small()
+        .key(format!("queue-cloud-add-{id}"))
+        .disabled(cloud::is_adding(s, id) || why.is_some())
+        .on_press(move |s| {
+            s.queue.asks = None;
+            cloud::add_voice(s, id);
+        });
+    if let Some(why) = why { button.help(why) } else { button }.build(p)
+}
+
+fn save_button(s: &AppState, p: Palette, id: u64) -> El {
+    let button = Button::new(t("voices.save_file"))
+        .small()
+        .key(format!("queue-cloud-save-{id}"))
+        .disabled(s.relocate.busy() || s.queue.saving.is_some())
+        .on_press(move |s| cloud::save_voice(s, id));
+    if s.relocate.busy() {
+        button.help(t("data.moving"))
+    } else if s.queue.saving.is_some() {
+        button.help(t("modules.busy_export"))
+    } else {
+        button
+    }
+    .build(p)
+}
+
 fn done_buttons(s: &AppState, p: Palette, item: &Item, refused: Option<String>) -> Vec<El> {
     let id = item.id;
+    if item.kind == Kind::Train {
+        return if item.holds_a_voice() { vec![add_button(s, p, id), save_button(s, p, id)] } else { Vec::new() };
+    }
     let anchor = format!("queue-export-{id}");
     let menu = formats::Menu { anchor: anchor.clone(), ..Default::default() };
     let allowed = refused.is_none();
@@ -751,21 +974,29 @@ fn done_buttons(s: &AppState, p: Palette, item: &Item, refused: Option<String>) 
     if allowed {
         export = export.on_press(move |s: &mut AppState| export_menu(s, id, &anchor));
     }
-    let reveal = icon_button(p, &format!("queue-reveal-{id}"), &icons::FOLDER, &t("speak.show_in_folder"), move |s| {
+    let again = (item.kind == Kind::Speak).then(|| models::again_button(s, p, item));
+    again.into_iter().chain([export, reveal_button(p, id)]).collect()
+}
+
+fn reveal_button(p: Palette, id: u64) -> El {
+    icon_button(p, &format!("queue-reveal-{id}"), &icons::FOLDER, &t("speak.show_in_folder"), move |s| {
         if let Some(Err(e)) = listen::file_or_drop(s, id).map(|path| speak::reveal_file(&path)) {
             shell::toast(s, Tone::Danger, e);
         }
-    });
-    vec![models::again_button(s, p, item), export, reveal]
+    })
 }
 
 fn export_menu(s: &mut AppState, id: u64, anchor: &str) {
     let Some(src) = listen::file_or_drop(s, id) else { return };
     let Some(item) = s.queue.get(id) else { return };
+    let audio = item.play.clone().unwrap_or_else(|| src.clone());
+    // The file of a dub is its video, if it has one, and its sound is beside it.
+    let video = src.to_str().is_some_and(redub::is_video_name).then(|| src.clone());
     let menu = formats::Menu {
         anchor: anchor.to_owned(),
-        audio: item.play.clone().unwrap_or_else(|| src.clone()),
-        src,
+        src: if video.is_some() { audio.clone() } else { src },
+        audio,
+        video,
         duration_s: item.duration_s,
         ..Default::default()
     };
@@ -779,6 +1010,42 @@ fn part(p: Palette, (k, total, fraction): (usize, usize, Option<f32>)) -> El {
         .gap(6.0)
         .child(text(tf("queue.part", &[("k", &k), ("total", &total)])).font(ty::CAPTION).color(p.text_dim).wrap())
         .child(progress_bar(p, fraction))
+}
+
+fn cloud_progress(p: Palette, id: u64, away: &Away) -> Vec<El> {
+    let moves = !away.cancelling && matches!(away.phase, Phase::Sending | Phase::Making | Phase::Fetching);
+    let bar = || el().key(format!("queue-cloud-bar-{id}")).w(PROGRESS_W).child(progress_bar(p, Some(away.pct)));
+    let held = tn("cloud.credits", away.credits.into(), &[("n", &grouped(away.credits.into()))]);
+    let credits = with_coin(text(held).font(ty::CAPTION), 12.0, p.text_dim).key(format!("queue-cloud-credits-{id}"));
+    moves.then(bar).into_iter().chain([credits]).collect()
+}
+
+fn cancel_button(p: Palette, id: u64) -> El {
+    Button::new(t("cloud.cancel"))
+        .small()
+        .key(format!("queue-cloud-cancel-{id}"))
+        .on_press(move |s| cloud::cancel(s, id))
+        .build(p)
+}
+
+fn here_button(s: &AppState, p: Palette, item: &Item) -> El {
+    let (id, asks) = (item.id, item.keeps_paid_parts());
+    let why = jobs::not_again(s, item);
+    let here = Button::new(t("cloud.make_here"))
+        .small()
+        .key(format!("queue-cloud-here-{id}"))
+        .disabled(why.is_some())
+        .on_press(move |s| {
+            s.queue.asks = asks.then_some(Ask::MakeHere(id));
+            if !asks {
+                super::start_pressed(s, Some(id));
+                super::make_here(s, id);
+            }
+        });
+    match why {
+        Some(why) => here.help(why).build(p),
+        None => here.build(p),
+    }
 }
 
 fn stop_button(p: Palette, id: u64, stop: impl Fn(&mut AppState) + 'static) -> El {
@@ -805,13 +1072,29 @@ fn retry_button(p: Palette, id: u64, why: Option<String>) -> El {
     }
 }
 
-fn remove_button(p: Palette, id: u64, help: String) -> El {
+fn remove_button(s: &AppState, p: Palette, item: &Item) -> El {
+    let (id, asks, is_away) = (item.id, item.keeps_paid_parts(), item.away.is_some());
+    let is_saving = s.queue.saving == Some(id);
+    let help = match (is_saving, asks) {
+        (true, _) => t("modules.busy_export"),
+        (_, true) => lost(item),
+        _ if item.book.is_some() => t("queue.remove_book_help"),
+        _ => jobs::question(item).filter(|_| !is_away).map_or_else(|| t("queue.remove_help"), |asks| asks.help),
+    };
     Button::new(t("queue.remove"))
         .ghost()
         .small()
         .key(format!("queue-remove-{id}"))
+        .disabled(is_saving || cloud::is_adding(s, id))
         .help(help)
         .on_press(move |s| {
+            if is_away {
+                s.queue.asks = asks.then_some(Ask::Remove(id));
+                if !asks {
+                    super::remove(s, id);
+                }
+                return;
+            }
             redub::turn::keep_lines(s);
             ask_or_end(s, id);
         })
@@ -827,7 +1110,12 @@ fn ask_or_end(s: &mut AppState, id: u64) {
 }
 
 fn demo(s: &mut AppState, said: &str, voice: &str, lang: &str, model: &str) -> u64 {
-    let new = New {
+    s.queue.add(demo_new(said, voice, lang, model), 0.0)
+}
+
+fn demo_new(said: &str, voice: &str, lang: &str, model: &str) -> New {
+    New {
+        kind: Kind::Speak,
         text: said.into(),
         voice_id: "me".into(),
         voice: voice.into(),
@@ -835,8 +1123,45 @@ fn demo(s: &mut AppState, said: &str, voice: &str, lang: &str, model: &str) -> u
         preset: String::new(),
         params: json!({ "model": model, "exact_stress": true }),
         accent: None,
+        away: None,
+    }
+}
+
+fn demo_cloud(s: &mut AppState, kind: Kind, phase: Phase, change: impl FnOnce(&mut Away)) -> u64 {
+    let mut away = Away {
+        reference: "demo".into(),
+        job: Some("job".into()),
+        tier: 1,
+        credits: 1_240,
+        returned: 0,
+        phase,
+        pct: 0.4,
+        about_s: Some(260.0),
+        seq: 0,
+        have: Vec::new(),
+        cut: vec![],
+        sizes: Default::default(),
+        held: None,
+        model: "zonos".into(),
+        rev: 1,
+        parts: 1,
+        licence: Some("demo".into()),
+        cancelling: false,
+        fault: None,
+        unreported: false,
+        chapters: None,
+        checked: false,
+        starting: false,
+        was: None,
     };
-    s.queue.add(new, 0.0)
+    change(&mut away);
+    let said = match kind {
+        Kind::Speak => "A long text that is made in the cloud.",
+        Kind::Book => "The Long Winter",
+        Kind::Train => "Sage",
+        _ => "game-tour.mp4",
+    };
+    s.queue.add(New { kind, away: Some(away), ..demo_new(said, "Sage", "en", "auto") }, 0.0)
 }
 
 pub(in crate::ui) fn demo_waiting(s: &mut AppState) {
@@ -1219,6 +1544,339 @@ fn scene_clear_confirm(s: &mut AppState) {
     s.queue.asks = Some(Ask::Clear);
 }
 
+fn scene_parts_lost(s: &mut AppState, asks: impl Fn(u64) -> Ask) {
+    scene_commercial(s);
+    let parts = |away: &mut Away| (away.parts, away.have) = (3, vec!["out-0000.wav".into()]);
+    let id = demo_cloud(s, Kind::Speak, Phase::Joining, parts);
+    s.queue.failed(id, "The cloud no longer has the result.".into());
+    s.queue.asks = Some(asks(id));
+}
+
+const PHASES: [Phase; 6] =
+    [Phase::Packing, Phase::Sending, Phase::Starting, Phase::Making, Phase::Fetching, Phase::Joining];
+
+const HELD: &str = "The cloud cannot be reached. It will be asked again.";
+
+fn scene_commercial(s: &mut AppState) {
+    scene_empty(s);
+    licence::demo(s, true, true);
+}
+
+fn scene_cloud(s: &mut AppState) {
+    scene_commercial(s);
+    for phase in PHASES {
+        let about_s = matches!(phase, Phase::Starting | Phase::Making).then_some(260.0);
+        demo_cloud(s, Kind::Speak, phase, |away| away.about_s = about_s);
+    }
+    demo_cloud(s, Kind::Speak, Phase::Making, |away| away.held = Some(HELD.into()));
+}
+
+/// The rows that [`scene_cloud`] has below the edge of the smallest window.
+fn scene_cloud_held(s: &mut AppState) {
+    scene_commercial(s);
+    demo_cloud(s, Kind::Speak, Phase::Making, |away| away.held = Some(HELD.into()));
+    demo_cloud(s, Kind::Speak, Phase::Making, |_| ());
+    demo_cloud(s, Kind::Speak, Phase::Joining, |away| away.about_s = None);
+    demo_cloud(s, Kind::Speak, Phase::Making, |away| (away.cancelling, away.held) = (true, Some(HELD.into())));
+    demo_cloud(s, Kind::Book, Phase::Fetching, |_| ());
+}
+
+/// The first job waits for a computer, the second for less than a minute more, the third is about to start.
+fn scene_cloud_waits(s: &mut AppState) {
+    scene_commercial(s);
+    for wait_s in [Some(720), Some(30), None] {
+        let id = demo_cloud(s, Kind::Speak, Phase::Starting, |_| ());
+        if let Some(wait_s) = wait_s {
+            cloud::demo_waits(s, id, wait_s);
+        }
+    }
+}
+
+fn scene_cloud_finished(s: &mut AppState) {
+    scene_commercial(s);
+    let made = |path: &str| Made {
+        path: path.into(),
+        play: path.into(),
+        duration_s: 151.0,
+        elapsed_s: Some(48.0),
+        personal: false,
+        made_by: Some("zonos".into()),
+    };
+    let book = demo_cloud(s, Kind::Book, Phase::Joining, |_| ());
+    s.queue.done(book, made("/tmp/The Long Winter"));
+    let failed_book = demo_cloud(s, Kind::Book, Phase::Making, |away| away.returned = 1);
+    s.queue.failed(failed_book, "This took too long in the cloud.".into());
+    let stopped = demo_cloud(s, Kind::Speak, Phase::Making, |away| away.returned = 320);
+    s.queue.stopped(stopped);
+    let failed = demo_cloud(s, Kind::Speak, Phase::Making, |away| away.returned = 1_240);
+    s.queue.failed(failed, "The computer in the cloud did not get ready.".into());
+    let done = demo_cloud(s, Kind::Speak, Phase::Fetching, |_| ());
+    s.queue.done(done, made("/tmp/queue5.wav"));
+}
+
+fn scene_book(s: &mut AppState) {
+    scene_commercial(s);
+    let some = |away: &mut Away| {
+        away.returned = 880;
+        away.chapters = Some(Chapters { came: 7, all: 24, left: (7..24).collect(), ..Default::default() });
+    };
+    let folder = || Some("/tmp/The Long Winter".into());
+    demo_cloud(s, Kind::Book, Phase::Making, |away| away.about_s = Some(2_600.0));
+    let failed = demo_cloud(s, Kind::Book, Phase::Making, some);
+    s.queue.failed(failed, t("cloud.failed_timeout"));
+    let stopped = demo_cloud(s, Kind::Book, Phase::Making, some);
+    s.queue.stopped(stopped);
+    let done = demo_cloud(s, Kind::Book, Phase::Fetching, |_| ());
+    s.queue.away_book_done(done);
+    for id in [failed, stopped, done] {
+        s.queue.kept_in(id, folder());
+    }
+}
+
+/// The request of a book with chapters of `chars` characters.
+pub(in crate::ui) fn demo_book_params(chapters: usize, chars: usize) -> serde_json::Value {
+    let text = "word ".repeat(chars.div_ceil(5));
+    let chapter = |n| json!({ "title": format!("Part {n}"), "text": &text[..chars - 6] });
+    json!({ "title": "The Long Winter", "voice_id": "me", "chapters": (1..=chapters).map(chapter).collect::<Vec<_>>() })
+}
+
+/// A book that ended with three of its five chapters, below one that is being made.
+pub(in crate::ui) fn scene_book_rest(s: &mut AppState) {
+    scene_commercial(s);
+    cloud::demo(s);
+    s.shell.set_engine(EngineStatus::Ready { device: None, tts: None, rvc: None });
+    demo_cloud(s, Kind::Book, Phase::Making, |away| away.about_s = Some(2_600.0));
+    let id = demo_cloud(s, Kind::Book, Phase::Making, |away| {
+        away.returned = 880;
+        away.chapters = Some(Chapters { came: 3, all: 5, left: vec![3, 4], ..Default::default() });
+    });
+    s.queue.failed(id, t("cloud.failed_timeout"));
+    s.queue.kept_in(id, Some("/tmp/The Long Winter".into()));
+}
+
+/// A book that ended with some of its chapters.
+pub(in crate::ui) fn demo_sent(s: &mut AppState, key: u64) {
+    let came = Chapters { key, came: 1_999, all: 2_000, left: vec![1_999], ..Default::default() };
+    let id = demo_cloud(s, Kind::Book, Phase::Making, |away| away.chapters = Some(came));
+    s.queue.stopped(id);
+}
+
+/// The cloud reads these chapters of a book of this computer, and the first of them are in it.
+pub(in crate::ui) fn demo_begun(s: &mut AppState, book: &str, keys: &[u64], taken: usize) {
+    let sent: Vec<_> = (4..).zip(keys).map(|(number, key)| super::Sent { number, key: *key }).collect();
+    let all = sent.len();
+    let taken_names = (0..taken).map(|n| format!("out-{n:04}.mp3")).collect();
+    let begun = super::Begun { id: book.into(), sent, taken: taken_names, ..Default::default() };
+    let id = demo_cloud(s, Kind::Book, Phase::Making, |away| {
+        (away.parts, away.about_s) = (all as u32, Some(1_500.0));
+        away.chapters = Some(Chapters { came: taken, all, begun: Some(begun), ..Default::default() });
+    });
+    s.queue.change(id, |item| item.text = "Moby-Dick".into());
+    s.queue.kept_in(id, Some("/tmp/books".into()));
+}
+
+fn scene_book_begun(s: &mut AppState) {
+    scene_commercial(s);
+    cloud::demo(s);
+    demo_begun(s, "book", &[0; 6], 2);
+}
+
+/// Three books are over: one has chapters left out, the M4B of the next was not made, and two chapters of the last did
+/// not come.
+fn scene_book_begun_m4b(s: &mut AppState) {
+    scene_commercial(s);
+    cloud::demo(s);
+    for (left_out, lacks_m4b, taken) in [(2, false, 6), (0, true, 6), (0, false, 4)] {
+        demo_begun(s, "book", &[0; 6], taken);
+        let id = s.queue.items.last().map_or(0, |item| item.id);
+        s.queue.away_mut(id, |away| {
+            let begun = away.chapters.as_mut().and_then(|chapters| chapters.begun.as_mut()).expect("it reads for one");
+            (begun.left_out, begun.lacks_m4b) = (left_out, lacks_m4b);
+            begun.missing = begun.sent[taken..].to_vec();
+        });
+        s.queue.change(id, |item| item.status = if taken < 6 { Status::Stopped } else { Status::Done });
+    }
+}
+
+/// The rest of the book is to be sent: the menu, or what stands in the row once an offer is chosen.
+fn scene_rest(s: &mut AppState, is_open: bool) {
+    scene_book_rest(s);
+    let id = s.queue.items.last().map_or(0, |item| item.id);
+    rest::demo(s, id, pack::book(demo_book_params(2, 10_000), "zonos"), is_open);
+}
+
+/// A text and a book of this computer wait below one that is being made, and a text has failed. Each is long enough for
+/// the cloud.
+pub(in crate::ui) fn scene_rows(s: &mut AppState) {
+    scene_commercial(s);
+    cloud::demo(s);
+    s.shell.set_engine(EngineStatus::Ready { device: None, tts: None, rvc: None });
+    let running = demo(s, "The first text of the queue is being made now.", "Sage", "en", "zonos");
+    s.queue.started(running);
+    let line = "The second chapter starts on a cold morning, long before anyone in the house is awake.\n";
+    let text = |s: &mut AppState, model| {
+        let said = line.repeat(300);
+        let id = demo(s, said.trim(), "Sage", "en", model);
+        s.queue.change(id, |i| i.params["text"] = said.trim().into());
+        id
+    };
+    let failed = text(s, "zonos");
+    s.queue.started(failed);
+    s.queue.failed(failed, "There is not enough memory for this. Close other programs and try again.".into());
+    text(s, "zonos");
+    let book = demo_book(s, "The Long Winter", "Sage", None);
+    let mut params = demo_book_params(5, 10_000);
+    let chapters = params["chapters"].take();
+    (params["model"], params["output_format"]) = (json!("zonos"), json!("mp3"));
+    s.queue.change(book, |i| {
+        i.params = params;
+        if let Some(book) = &mut i.book {
+            book.chapters = Some(std::sync::Arc::new(chapters));
+        }
+    });
+}
+
+pub(in crate::ui) const FAILED_ROW: u64 = 2;
+pub(in crate::ui) const TEXT_ROW: u64 = 3;
+pub(in crate::ui) const BOOK_ROW: u64 = 4;
+
+/// The menu of a row, or what stands in it once an offer is chosen.
+pub(in crate::ui) fn scene_row(s: &mut AppState, id: u64, is_open: bool, change: impl FnOnce(&mut AppState)) {
+    scene_rows(s);
+    change(s);
+    rest::demo_row(s, id, is_open);
+}
+
+/// The same for a waiting job of Edit, or for a training.
+fn scene_job_row(s: &mut AppState, kind: Kind, is_open: bool) {
+    scene_rows(s);
+    cloud::demo_training(s);
+    let voice = s.queue.get(BOOK_ROW).map(|book| book.voice_id.clone());
+    let job = |kind, title: &str, method, params, about| jobs::NewJob {
+        kind,
+        title: title.into(),
+        voice_id: voice.clone().unwrap_or_default(),
+        voice: "Sage".into(),
+        lang: "en".into(),
+        preset: String::new(),
+        method,
+        params,
+        source: None,
+        about,
+        chapters: None,
+    };
+    let film = std::env::temp_dir().join("game-tour.mp4");
+    let params = json!({
+        "path": film, "voice_id": voice, "target_language": "en", "model": "zonos", "output": "video",
+        "output_format": "mp3",
+    });
+    let about = json!({ "mode": "dub", "to": "en", "audio_s": 2_940.0 });
+    let dub = s.queue.add_job(job(Kind::Dub, "game-tour.mp4", "redub.dub", params, about), 0.0);
+    let params = json!({ "voice_id": voice, "epochs": 300 });
+    let training = s.queue.add_job(job(Kind::Train, "My voice", "train.start", params, json!({ "epochs": 300 })), 0.0);
+    let (id, found) = match kind {
+        Kind::Train => (training, train::to_cloud::demo_recordings(384_000)),
+        _ => (dub, redub::to_cloud::demo_film(2_940.0)),
+    };
+    if let Some(row) = s.queue.get(id).cloned() {
+        measure::demo(s, &row, found);
+    }
+    rest::demo_row(s, id, is_open);
+}
+
+/// The rows after nothing came of sending them.
+fn scene_unsent(s: &mut AppState) {
+    scene_rows(s);
+    for id in [FAILED_ROW, TEXT_ROW, BOOK_ROW] {
+        s.queue.change(id, |i| (i.status, i.unsent) = (Status::Failed, Some(t("cloud.balance_held"))));
+    }
+}
+
+/// Nobody knows what became of the jobs of a text and a book.
+fn scene_unknown(s: &mut AppState) {
+    scene_rows(s);
+    let away = |s: &mut AppState, id: u64| {
+        let of = demo_cloud(s, Kind::Speak, Phase::Sending, |away| away.starting = true);
+        let away = s.queue.get(of).and_then(|item| item.away.clone());
+        s.queue.items.retain(|item| item.id != of);
+        let row = s.queue.get(id).cloned().expect("a row");
+        s.queue.goes_to_cloud(id, row, away.expect("demo_cloud adds one"));
+        s.queue.failed(id, t("cloud.unknown"));
+    };
+    for id in [TEXT_ROW, BOOK_ROW] {
+        away(s, id);
+    }
+}
+
+/// All is made, and the last chapters cannot be written.
+fn scene_book_stuck(s: &mut AppState) {
+    scene_commercial(s);
+    let id = demo_cloud(s, Kind::Book, Phase::Fetching, |away| {
+        (away.held, away.about_s) = (Some(t("cloud.unwritable")), None);
+    });
+    cloud::demo_ended(s, id);
+    s.queue.asks = Some(Ask::Remove(id));
+}
+
+/// The licence was replaced while the book was being made.
+fn scene_book_foreign(s: &mut AppState) {
+    scene_commercial(s);
+    let id = demo_cloud(s, Kind::Book, Phase::Making, |away| {
+        (away.licence, away.job) = (Some("before".into()), Some("job".into()));
+        (away.held, away.about_s) = (Some(t("cloud.no_licence")), None);
+    });
+    s.queue.asks = Some(Ask::Remove(id));
+}
+
+fn demo_training(s: &mut AppState, phase: Phase, change: impl FnOnce(&mut Away)) -> u64 {
+    let id = demo_cloud(s, Kind::Train, phase, change);
+    s.queue.change(id, |i| (i.text, i.params) = (i.voice.clone(), json!({ "epochs": 300, "units": 1_920 })));
+    id
+}
+
+/// A training that ended, one whose voice was added, one that failed and one that goes on.
+fn scene_training(s: &mut AppState) {
+    scene_commercial(s);
+    s.shell.set_engine(shell::EngineStatus::Ready { device: None, tts: None, rvc: None });
+    let has_model = |away: &mut Away| away.have = vec!["out-0000.mimvoice".into()];
+    let waits = demo_training(s, Phase::Fetching, has_model);
+    s.queue.trained(waits, Some(3_310.0));
+    let added = demo_training(s, Phase::Fetching, |_| ());
+    s.queue.trained(added, Some(3_310.0));
+    let failed = demo_training(s, Phase::Making, |away| away.returned = 1_240);
+    s.queue.failed(failed, t("cloud.failed_recordings"));
+    demo_training(s, Phase::Making, |_| ());
+}
+
+fn scene_left_result(s: &mut AppState) {
+    scene_training(s);
+    s.queue.left_result = Some(s.shell.data_dir.join("away/1-kept-1/out-0000.mp3"));
+}
+
+fn scene_left_voice(s: &mut AppState) {
+    scene_training(s);
+    s.queue.left_result = Some(s.shell.data_dir.join("away/1").join(TRAINED));
+}
+
+/// A dub on its way, one that failed and one that is done.
+fn scene_cloud_dub(s: &mut AppState) {
+    scene_commercial(s);
+    demo_cloud(s, Kind::Dub, Phase::Sending, |away| away.about_s = None);
+    demo_cloud(s, Kind::Dub, Phase::Making, |_| ());
+    let failed = demo_cloud(s, Kind::Dub, Phase::Making, |away| away.returned = 1_240);
+    s.queue.failed(failed, t("cloud.media_changed"));
+    let done = demo_cloud(s, Kind::Dub, Phase::Fetching, |_| ());
+    let made = Made {
+        path: "/tmp/redub_1.mp4".into(),
+        play: "/tmp/redub_1.wav".into(),
+        duration_s: 2_940.0,
+        elapsed_s: Some(1_260.0),
+        personal: false,
+        made_by: Some("zonos".into()),
+    };
+    s.queue.done(done, made);
+}
+
 fn scene_waits(s: &mut AppState) {
     train::scene_running(s);
     s.screen = Screen::Queue;
@@ -1261,9 +1919,54 @@ pub fn scenes() -> &'static [crate::ui::Scene] {
         ("queue_left_failed", scene_left_failed),
         ("queue_whole", scene_whole),
         ("queue_clear_confirm", scene_clear_confirm),
+        ("queue-cloud-parts-lost", |s| scene_parts_lost(s, Ask::Remove)),
+        ("queue-cloud-parts-lost-here", |s| scene_parts_lost(s, Ask::MakeHere)),
+        ("queue-cloud-parts-lost-clear", |s| scene_parts_lost(s, |_| Ask::Clear)),
         ("queue_waits", scene_waits),
         ("queue_api", scene_api),
         ("queue_licence", scene_licence),
+        ("queue-cloud", scene_cloud),
+        ("queue-cloud-held", scene_cloud_held),
+        ("queue-cloud-waits", scene_cloud_waits),
+        ("queue-cloud-finished", scene_cloud_finished),
+        ("queue-cloud-book", scene_book),
+        ("queue-cloud-book-stuck", scene_book_stuck),
+        ("queue-cloud-book-rest", scene_book_rest),
+        ("queue-cloud-book-begun", scene_book_begun),
+        ("queue-cloud-book-begun-m4b", scene_book_begun_m4b),
+        ("queue-cloud-book-foreign", scene_book_foreign),
+        ("queue-cloud-book-rest-waits", |s| {
+            scene_book_rest(s);
+            let id = s.queue.items.last().map_or(0, |item| item.id);
+            s.queue.away_mut(id, |away| away.unreported = true);
+        }),
+        ("queue-cloud-book-rest-menu", |s| scene_rest(s, true)),
+        ("queue-cloud-book-rest-chosen", |s| scene_rest(s, false)),
+        ("queue-rows", scene_rows),
+        ("queue-rows-unsent", scene_unsent),
+        ("queue-rows-unknown", scene_unknown),
+        ("queue-row-text-chosen", |s| scene_row(s, TEXT_ROW, false, |_| ())),
+        ("queue-row-book-chosen", |s| scene_row(s, BOOK_ROW, false, |_| ())),
+        ("queue-row-failed-chosen", |s| scene_row(s, FAILED_ROW, false, |_| ())),
+        ("queue-row-dub-menu", |s| scene_job_row(s, Kind::Dub, true)),
+        ("queue-row-dub-chosen", |s| scene_job_row(s, Kind::Dub, false)),
+        ("queue-row-train-menu", |s| scene_job_row(s, Kind::Train, true)),
+        ("queue-row-train-chosen", |s| scene_job_row(s, Kind::Train, false)),
+        ("queue-cloud-train", scene_training),
+        ("queue-left-voice", scene_left_voice),
+        ("queue-left-result", scene_left_result),
+        ("queue-cloud-train-refused", |s| {
+            scene_training(s);
+            let why = "This voice file is damaged. Ask for a new copy.";
+            let args: [(&str, &dyn std::fmt::Display); 3] =
+                [("why", &why), ("mail", &"mimvox@hevlich.com"), ("job", &"b6aab4d6-3bc7-4c79-9cff-8738e4a6b933")];
+            s.queue.not_added(1, Some(tf("cloud.not_added", &args)));
+        }),
+        ("queue-cloud-train-lost", |s| {
+            scene_training(s);
+            s.queue.asks = Some(Ask::Remove(1));
+        }),
+        ("queue-cloud-dub", scene_cloud_dub),
     ]
 }
 
@@ -1288,12 +1991,56 @@ fn open_in_speak(s: &mut AppState, id: u64) {
     }
 }
 
+/// Every sentence the transport can store with an item, in the language of now. The scenes cannot show them all, and
+/// not in this language: once stored, a sentence keeps its own.
+#[cfg(test)]
+pub(in crate::ui) fn stored_sentences() -> Vec<String> {
+    let english: std::collections::BTreeMap<String, String> = serde_json::from_str(Lang::En.source()).unwrap();
+    let is_plural = |key: &str| key.ends_with(".one") || key.ends_with(".other");
+    let of_cloud = english.iter().filter(|(key, said)| key.starts_with("cloud.") && said.ends_with('.'));
+    let others = [
+        "errors.unknown",
+        "licence.choose_voice",
+        "licence.origin_refused",
+        "licence.revoked",
+        "licence.unconfirmed",
+        "licence.why_model",
+        "licence.why_stress",
+        "speak.voice_not_found",
+        "speak.wait_engine",
+        "voices.engine_not_running",
+        "voices.save_file_failed",
+    ];
+    let keys = of_cloud.map(|(key, _)| key.as_str()).filter(|key| !is_plural(key)).chain(others);
+    let owed: [(&str, &dyn std::fmt::Display); 1] = [("n", &grouped(1_240))];
+    let plurals =
+        [tn("cloud.debt", 1_240, &owed), tn("cloud.short", 1_240, &owed), tn("cloud.several_files", 12, &[("n", &12)])];
+    let count = tf("cloud.book_part", &[("done", &1_999), ("all", &2_000)]);
+    let of_a_book = ["cloud.failed_timeout", "cloud.failed_not_ready"].map(|why| format!("{} {count}", t(why)));
+    let is_whole = |key: &&str| !["cloud.book_part", "cloud.book_again"].contains(key) && !key.contains("too_long");
+    keys.filter(is_whole).map(t).chain(plurals).chain(of_a_book).collect()
+}
+
+/// A held, a given up, a failed, a stopped and a finished row with the sentence.
+#[cfg(test)]
+pub(in crate::ui) fn demo_stored(s: &mut AppState, said: &str) {
+    scene_commercial(s);
+    let said = || Some(said.to_owned());
+    demo_cloud(s, Kind::Speak, Phase::Making, |away| away.held = said());
+    demo_cloud(s, Kind::Speak, Phase::Making, |away| {
+        (away.cancelling, away.fault, away.held) = (true, said(), Some(t("cloud.held")));
+    });
+    for status in [Status::Failed, Status::Stopped, Status::Done] {
+        let id = demo_cloud(s, Kind::Speak, Phase::Making, |away| away.returned = 1_240);
+        s.queue.change(id, |i| (i.status, i.error) = (status, said()));
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::engine::EngineMsg;
     use crate::engine::protocol::Event;
-    use crate::i18n::Lang;
     use crate::ui::queue::listen::tests::Made;
     use crate::ui::{CPU_HEAVY, queue, settings};
     use rune::runtime::{Env, Runtime};
@@ -1378,6 +2125,53 @@ mod tests {
         assert_eq!([status(&rt, 1), status(&rt, 2)], [Status::Running, Status::Waiting]);
         click(&mut rt, "queue-stop");
         assert_eq!(status(&rt, 1), Status::Stopped);
+    }
+
+    #[test]
+    fn a_cloud_item_does_not_turn_generate_into_add_to_queue() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        crate::i18n::set_for_thread(crate::i18n::Lang::En);
+        for local in [false, true] {
+            let mut s = AppState::default();
+            speak::scene_typed(&mut s);
+            s.queue.add(super::super::tests::away(Kind::Speak, "cloud"), 0.0);
+            if local {
+                demo_waiting(&mut s);
+            }
+            let texts = crate::ui::language_tests::texts(s);
+            let shown = [t("speak.generate"), t("speak.add_to_queue")].map(|said| texts.contains(&said));
+            assert_eq!(shown, [!local, local]);
+        }
+    }
+
+    #[test]
+    fn what_a_cloud_item_says_follows_the_language() {
+        use crate::i18n::set_for_thread;
+        set_for_thread(Lang::Uk);
+        let mut s = AppState::default();
+        scene_book(&mut s);
+        let held = demo_cloud(&mut s, Kind::Book, Phase::Fetching, |away| away.held = Some(t("cloud.unwritable")));
+        let own = demo_cloud(&mut s, Kind::Book, Phase::Making, |_| ());
+        s.queue.failed(own, "A sentence of the engine.".into());
+        let numbers = [("cloud.short", 1_234), ("cloud.debt", 1), ("cloud.short", 3)].map(|(key, n)| {
+            let id = demo_cloud(&mut s, Kind::Book, Phase::Making, |_| ());
+            s.queue.failed(id, tn(key, n, &[("n", &grouped(n))]));
+            id
+        });
+        set_for_thread(Lang::En);
+        shell::language_changed(&mut s);
+        let says = |id| meta(&s, s.queue.get(id).unwrap());
+        assert!(says(2).contains("This took too long in the cloud. 7 of 24 chapters arrived."), "{}", says(2));
+        assert!(says(held).ends_with("The result cannot be saved. Check the free disk space."), "{}", says(held));
+        assert!(says(own).ends_with("A sentence of the engine."), "{}", says(own));
+        let said = [
+            "Not enough credits: you have 1,234.",
+            "1 credit is owed after a refund.",
+            "Not enough credits: you have 3.",
+        ];
+        for (id, said) in numbers.into_iter().zip(said) {
+            assert!(says(id).ends_with(said), "{}", says(id));
+        }
     }
 
     #[test]
@@ -1580,6 +2374,33 @@ mod tests {
         rt.state.queue.started(next);
         settled(&mut rt);
         assert_eq!(top(&rt, &row), before);
+    }
+
+    #[test]
+    fn a_done_dub_can_be_played_and_says_its_length_and_a_training_has_neither() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let rt = drawn(scene_cloud_dub);
+        let dub = rt.state.queue.items.last().unwrap();
+        assert_eq!(keys(&rt, "queue-play-"), [dub.id.to_string()]);
+        assert!(meta(&rt.state, dub).contains(&fmt_time(dub.duration_s)));
+        assert!(keys(&drawn(scene_training), "queue-play-").is_empty());
+    }
+
+    #[test]
+    fn a_dub_is_exported_as_its_video_and_as_its_sound() {
+        let made = [Made::new("dub.mp4"), Made::new("dub.wav")];
+        for (path, has_video) in [(&made[0].0, true), (&made[1].0, false)] {
+            let mut s = AppState::default();
+            scene_cloud_dub(&mut s);
+            let id = s.queue.items.last().unwrap().id;
+            s.queue.change(id, |i| (i.path, i.play) = (Some(path.clone()), Some(made[1].0.clone())));
+            export_menu(&mut s, id, "queue-export");
+            let menu = s.formats.menu.as_ref().unwrap();
+            assert_eq!(
+                (menu.video.as_ref(), &menu.src, &menu.audio),
+                (has_video.then_some(path), &made[1].0, &made[1].0)
+            );
+        }
     }
 
     #[test]
@@ -2384,5 +3205,628 @@ mod tests {
         assert!(rt.state.queue.get(4).is_none());
         assert!(rt.state.book.recent.iter().any(|b| b.id == "eighty-days"), "it stays in Your books");
         assert_eq!(rt.state.shell.asked, Some(Vec::new()));
+    }
+
+    fn row_says(rt: &Runtime<AppState>, id: u64, said: &str) -> bool {
+        let row = format!("queue-item-{id}");
+        rt.elements().iter().any(|e| e.path.split('/').any(|key| key == row) && e.text.as_deref() == Some(said))
+    }
+
+    /// Of the row, without its number: `cancel` for `queue-cloud-cancel-7`.
+    fn cloud_keys(rt: &Runtime<AppState>, id: u64) -> Vec<String> {
+        let id = format!("-{id}");
+        keys(rt, "queue-cloud-").iter().filter_map(|key| key.strip_suffix(&id).map(str::to_owned)).collect()
+    }
+
+    fn of_phase(s: &mut AppState, phase: Phase, change: impl FnOnce(&mut Away)) -> u64 {
+        demo_cloud(s, Kind::Speak, phase, change)
+    }
+
+    #[test]
+    fn cloud_items_have_their_own_section_between_now_and_waiting() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let rt = drawn(|s| {
+            scene_mixed(s);
+            of_phase(s, Phase::Making, |_| ());
+            let done = of_phase(s, Phase::Fetching, |_| ());
+            s.queue.stopped(done);
+            of_phase(s, Phase::Packing, |_| ());
+        });
+        let is_line =
+            |key: &String| matches!(key.as_str(), "top" | "cloud" | "waiting" | "finished") || key.starts_with("item-");
+        let lines: Vec<String> = keys(&rt, "queue-").into_iter().filter(is_line).collect();
+        let cloud = ["cloud", "item-7", "item-9"];
+        let finished = ["finished", "item-8", "item-3", "item-2", "item-1"];
+        let wanted = [&["top", "item-4"][..], &cloud, &["waiting", "item-5", "item-6"], &finished].concat();
+        assert_eq!(lines, wanted);
+        assert!(says(&rt, "In the cloud"));
+    }
+
+    #[test]
+    fn without_an_unfinished_cloud_item_there_is_no_section() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        for rt in [drawn(scene_mixed), drawn(scene_cloud_finished)] {
+            assert!(!keys(&rt, "queue-item-").is_empty() && !keys(&rt, "queue-").contains(&"cloud".to_owned()));
+            assert!(!says(&rt, "In the cloud"));
+        }
+        assert_eq!(keys(&drawn(scene_mixed), "queue-cloud"), [""; 0]);
+    }
+
+    #[test]
+    fn each_phase_has_its_caption() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let captions =
+            ["Getting ready", "Sending", "Waiting for a machine", "Making", "Fetching", "Putting it together"];
+        for (phase, caption) in PHASES.into_iter().zip(captions) {
+            for (about_s, left) in [(None, ""), (Some(260.0), " · about 4\u{a0}min left")] {
+                let rt = drawn(|s| {
+                    scene_empty(s);
+                    of_phase(s, phase, |away| away.about_s = about_s);
+                });
+                let model = speak::model_label(&rt.state, "zonos");
+                assert!(row_says(&rt, 1, &format!("Sage · {model} · {caption}{left}")), "{phase:?}");
+                assert!(row_says(&rt, 1, "1,240 credits"), "{phase:?}");
+                let has_bar = matches!(phase, Phase::Sending | Phase::Making | Phase::Fetching);
+                assert_eq!(cloud_keys(&rt, 1).contains(&"bar".to_owned()), has_bar, "{phase:?}");
+                assert_eq!(keys(&rt, "bar").len(), usize::from(has_bar), "{phase:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_job_that_waits_for_a_computer_says_how_long_in_place_of_its_caption() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = drawn(|s| {
+            scene_cloud_waits(s);
+            let making = of_phase(s, Phase::Making, |_| ());
+            cloud::demo_waits(s, making, 720);
+        });
+        let model = speak::model_label(&rt.state, "zonos");
+        let says = |rt: &Runtime<AppState>, id, said: &str| row_says(rt, id, &format!("Sage · {model} · {said}"));
+        assert!(says(&rt, 1, "Waiting for a free computer · about 12\u{a0}min"));
+        assert!(says(&rt, 2, "Waiting for a free computer"));
+        assert!(says(&rt, 3, "Waiting for a machine · about 4\u{a0}min left"));
+        assert!(says(&rt, 4, "Making · about 4\u{a0}min left"));
+        rt.update(|s, _| s.queue.away_mut(1, |away| away.held = Some(HELD.into())));
+        rt.update(|s, _| s.queue.away_mut(2, |away| away.cancelling = true));
+        rt.frame(0.1);
+        assert!(says(&rt, 1, HELD) && says(&rt, 2, "Cancelling"));
+    }
+
+    #[test]
+    fn a_cloud_row_never_shows_or_stops_what_is_made_here() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = drawn(|s| {
+            scene_empty(s);
+            of_phase(s, Phase::Packing, |_| ());
+            let here = demo(s, "Made here.", "Sage", "en", "zonos");
+            s.queue.started(here);
+            speak::demo_part(s, here, 12, 47);
+        });
+        assert_eq!(keys(&rt, "queue-item-"), ["2", "1"]);
+        let part = tf("queue.part", &[("k", &12), ("total", &47)]);
+        assert_eq!((row_says(&rt, 2, &part), row_says(&rt, 1, &part)), (true, false));
+        assert_eq!((keys(&rt, "queue-stop").len(), keys(&rt, "queue-part").len()), (1, 1));
+        click(&mut rt, "queue-cloud-cancel-1");
+        assert_eq!((speak::item_made(&rt.state), rt.state.queue.running()), (Some(2), Some(2)));
+    }
+
+    #[test]
+    fn a_held_item_says_why_and_has_only_cancel() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let why = "The licence is in use on another computer.";
+        let rt = drawn(|s| {
+            scene_empty(s);
+            of_phase(s, Phase::Making, |away| away.held = Some(why.into()));
+            of_phase(s, Phase::Making, |_| ());
+        });
+        let model = speak::model_label(&rt.state, "zonos");
+        assert!(row_says(&rt, 1, &format!("Sage · {model} · {why}")), "in place of the phase and the time");
+        for id in [1, 2] {
+            assert_eq!(cloud_keys(&rt, id), ["bar", "credits", "cancel"], "{id}");
+        }
+        assert!(crate::ui::components::has_icon(&rt, "1,240 credits"));
+        let row = |key: &str| rt.elements().into_iter().filter(|e| e.path.contains(key)).count();
+        assert_eq!(row("queue-item-1"), row("queue-item-2"), "a held row has nothing more");
+    }
+
+    #[test]
+    fn cancel_calls_the_cloud_and_remove_is_not_offered() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = drawn(|s| {
+            scene_commercial(s);
+            of_phase(s, Phase::Making, |_| ());
+        });
+        assert_eq!((keys(&rt, "queue-remove-").len(), label(&rt, "queue-cloud-cancel-1")), (0, "Cancel".into()));
+        click(&mut rt, "queue-cloud-cancel-1");
+        let item = rt.state.queue.get(1).unwrap();
+        assert!(item.away.as_ref().unwrap().cancelling && item.status == Status::Running);
+    }
+
+    #[test]
+    fn an_item_whose_parts_are_joined_says_so_and_cannot_be_cancelled() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let why = "The result cannot be saved. Check the free disk space.";
+        for (held, said, removes) in [(None, "Putting it together", 0), (Some(why.to_owned()), why, 1)] {
+            let rt = drawn(|s| {
+                scene_commercial(s);
+                of_phase(s, Phase::Joining, |away| (away.about_s, away.held) = (None, held));
+            });
+            assert!(row_says(&rt, 1, &format!("Sage · {} · {said}", speak::model_label(&rt.state, "zonos"))));
+            assert_eq!((cloud_keys(&rt, 1), keys(&rt, "queue-remove-").len()), (vec!["credits".into()], removes));
+        }
+    }
+
+    /// A row that keeps paid parts, one of the cloud without any and one of this computer: 1, 2 and 3, all failed.
+    fn scene_paid(s: &mut AppState) {
+        scene_commercial(s);
+        of_phase(s, Phase::Joining, |away| (away.parts, away.have) = (3, vec!["out-0000.wav".into()]));
+        of_phase(s, Phase::Making, |away| away.parts = 3);
+        demo(s, "A text that could not be made.", "Sage", "en", "auto");
+        (1..=3).for_each(|id| s.queue.failed(id, "No.".into()));
+    }
+
+    #[test]
+    fn a_row_with_paid_parts_goes_only_after_a_question_that_names_them() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let lost = "Parts made in the cloud that are not put together yet will be deleted. \
+                    They were paid for and cannot be fetched again.";
+        let all = format!("Remove all finished items from this list? The files stay. {lost}");
+        for (key, said, left) in [
+            ("queue-remove-1", lost, vec![(2, Status::Failed), (3, Status::Failed)]),
+            ("queue-cloud-here-1", lost, vec![(2, Status::Failed), (3, Status::Failed), (1, Status::Waiting)]),
+            ("queue-clear", all.as_str(), vec![]),
+        ] {
+            let mut rt = drawn(scene_paid);
+            let before = rt.state.queue.items.clone();
+            click(&mut rt, key);
+            assert!(says(&rt, said), "{key}");
+            click(&mut rt, "queue-clear-no");
+            assert!(rt.state.queue.items == before && !says(&rt, said), "{key}");
+            click(&mut rt, key);
+            click(&mut rt, "queue-clear-yes");
+            let rows: Vec<_> = rt.state.queue.items.iter().map(|item| (item.id, item.status)).collect();
+            assert_eq!((rows, keys(&rt, "queue-clear-yes").len()), (left, 0), "{key}");
+        }
+    }
+
+    #[test]
+    fn the_row_of_a_training_names_the_voice_and_offers_to_add_it() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = drawn(scene_training);
+        for id in 1..=4 {
+            assert!(row_says(&rt, id, "Training of Sage"), "{id}");
+            for prefix in ["play", "speak", "export", "reveal", "again", "model", "cloud-here", "retry"] {
+                assert!(!keys(&rt, "queue-").contains(&format!("{prefix}-{id}")), "{prefix}-{id}");
+            }
+        }
+        assert!(row_says(&rt, 1, "300 epochs · made in 55:10 · not among your voices yet"));
+        assert!(row_says(&rt, 2, "300 epochs · made in 55:10"));
+        assert!(row_says(&rt, 4, "300 epochs · Making · about 4\u{a0}min left"));
+        assert_eq!(keys(&rt, "queue-cloud-add-"), ["1"]);
+        assert_eq!(label(&rt, "queue-cloud-add-1"), "Add as a new voice");
+        assert_eq!(keys(&rt, "queue-cloud-save-"), ["1"]);
+        assert_eq!(label(&rt, "queue-cloud-save-1"), "Save to a file…");
+        rt.update(|s, _| cloud::demo_adding(s, 1));
+        rt.frame(0.1);
+        for key in ["queue-cloud-add-1", "queue-remove-1", "queue-clear"] {
+            click(&mut rt, key);
+            assert!(keys(&rt, "queue-clear-yes").is_empty(), "{key}");
+        }
+        assert_eq!(rt.state.queue.items.len(), 4);
+    }
+
+    #[test]
+    fn a_grey_button_of_a_trained_voice_says_why() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        type Change = fn(&mut AppState);
+        let starts: Change = |s| s.shell.set_engine(shell::EngineStatus::Starting { since: 0.0 });
+        let moves: Change = |s| {
+            let data = s.shell.data_dir.clone();
+            crate::ui::relocate::scene_confirm(s);
+            (s.shell.data_dir, s.screen) = (data, crate::state::Screen::Queue);
+        };
+        for (change, why) in [(starts, t("speak.wait_engine")), (moves, t("data.moving"))] {
+            let mut rt = drawn(scene_training);
+            rt.update(|s, _| change(s));
+            rt.frame(0.1);
+            let help = |key: &str| rt.elements().into_iter().find(|e| e.key.as_deref() == Some(key)).expect(key).help;
+            assert_eq!(help("queue-cloud-add-1"), Some(why));
+        }
+    }
+
+    #[test]
+    fn a_trained_voice_stays_while_it_is_copied_to_a_file() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let ids = |rt: &Runtime<AppState>| rt.state.queue.items.iter().map(|item| item.id).collect::<Vec<_>>();
+        let help = |rt: &Runtime<AppState>, key: &str| {
+            rt.elements().into_iter().find(|e| e.key.as_deref() == Some(key)).expect(key).help
+        };
+        let mut rt = drawn(scene_training);
+        click(&mut rt, "queue-remove-1");
+        rt.update(|s, _| s.queue.saving = Some(1));
+        rt.frame(0.1);
+        assert!(keys(&rt, "queue-clear-yes").is_empty(), "the open question");
+        click(&mut rt, "queue-remove-1");
+        assert!(keys(&rt, "queue-clear-yes").is_empty());
+        for key in ["queue-remove-1", "queue-cloud-save-1"] {
+            assert_eq!(help(&rt, key), Some(t("modules.busy_export")), "{key}");
+        }
+        click(&mut rt, "queue-clear");
+        assert!(says(&rt, "Remove all finished items from this list? The files stay."));
+        click(&mut rt, "queue-clear-yes");
+        assert_eq!(ids(&rt), [1, 4]);
+        click(&mut rt, "queue-clear");
+        assert_eq!((keys(&rt, "queue-clear-yes").len(), help(&rt, "queue-clear")), (0, Some(t("modules.busy_export"))));
+        rt.update(|s, _| s.queue.saving = None);
+        rt.frame(0.1);
+        click(&mut rt, "queue-remove-1");
+        click(&mut rt, "queue-clear-yes");
+        assert_eq!(ids(&rt), [4]);
+    }
+
+    #[test]
+    fn a_trained_voice_of_a_lost_list_is_named_above_the_list() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        assert!(keys(&drawn(scene_empty), "queue-left-voice").is_empty());
+        let rt = drawn(scene_left_voice);
+        let said = "A trained voice that is no longer in this list is still on this computer. \
+                    Add it with \"Import voice model…\" in Voices, then delete its folder.";
+        assert!(says(&rt, said));
+        assert_eq!(label(&rt, "queue-left-voice-show"), "Show in folder");
+        let rt = drawn(scene_left_result);
+        let said = "A result from the cloud that is no longer in this list is still on this computer. \
+                    Move its files where you want them, then delete the folder.";
+        assert!(says(&rt, said));
+        assert_eq!(label(&rt, "queue-left-voice-show"), "Show in folder");
+    }
+
+    #[test]
+    fn a_training_that_ends_closes_the_question_about_the_finished_ones() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = drawn(scene_training);
+        click(&mut rt, "queue-clear");
+        assert_eq!(keys(&rt, "queue-clear-yes").len(), 1);
+        rt.update(|s, _| s.queue.trained(4, None));
+        rt.frame(0.1);
+        assert!(keys(&rt, "queue-clear-yes").is_empty());
+    }
+
+    #[test]
+    fn a_trained_voice_that_is_in_no_voice_goes_only_after_a_question() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let lost = "A trained voice that is not among your voices yet will be deleted. \
+                    It was paid for and cannot be fetched again.";
+        let all = format!("Remove all finished items from this list? The files stay. {lost}");
+        for (key, said, left) in [("queue-remove-1", lost, vec![2, 3, 4]), ("queue-clear", all.as_str(), vec![4])] {
+            let mut rt = drawn(scene_training);
+            click(&mut rt, key);
+            assert!(says(&rt, said), "{key}");
+            click(&mut rt, "queue-clear-no");
+            assert_eq!(rt.state.queue.items.len(), 4);
+            click(&mut rt, key);
+            click(&mut rt, "queue-clear-yes");
+            assert_eq!(rt.state.queue.items.iter().map(|item| item.id).collect::<Vec<_>>(), left, "{key}");
+        }
+        let mut rt = drawn(scene_training);
+        click(&mut rt, "queue-remove-2");
+        assert_eq!(rt.state.queue.items.len(), 3, "its voice was added");
+    }
+
+    #[test]
+    fn a_trained_voice_that_is_in_no_voice_is_never_dropped_for_the_length_of_the_list() {
+        let mut s = AppState::default();
+        scene_training(&mut s);
+        for _ in 0..=queue::KEEP_FINISHED {
+            let id = demo(&mut s, "A text.", "Sage", "en", "auto");
+            s.queue.stopped(id);
+        }
+        assert!(s.queue.get(1).is_some() && s.queue.get(2).is_none());
+    }
+
+    #[test]
+    fn a_row_without_paid_parts_goes_without_a_question() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let ids = |rt: &Runtime<AppState>| rt.state.queue.items.iter().map(|item| item.id).collect::<Vec<_>>();
+        let mut rt = drawn(scene_paid);
+        click(&mut rt, "queue-remove-3");
+        assert_eq!(ids(&rt), [1, 2]);
+        click(&mut rt, "queue-cloud-here-2");
+        assert_eq!(rt.state.queue.get(2).unwrap().status, Status::Waiting);
+        let mut rt = drawn(scene_paid);
+        click(&mut rt, "queue-remove-2");
+        rt.state.queue.remove(1);
+        rt.invalidate();
+        rt.frame(0.1);
+        click(&mut rt, "queue-clear");
+        assert!(says(&rt, "Remove all finished items from this list? The files stay."));
+    }
+
+    #[test]
+    fn a_held_join_is_removed_after_the_question_and_not_once_it_goes_on() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let held = |s: &mut AppState| {
+            scene_commercial(s);
+            of_phase(s, Phase::Joining, |away| (away.parts, away.held) = (3, Some(HELD.into())));
+        };
+        let mut rt = drawn(held);
+        click(&mut rt, "queue-remove-1");
+        assert_eq!((rt.state.queue.items.len(), keys(&rt, "queue-clear-yes").len()), (1, 1));
+        click(&mut rt, "queue-clear-yes");
+        assert!(rt.state.queue.items.is_empty());
+
+        let mut rt = drawn(held);
+        click(&mut rt, "queue-remove-1");
+        rt.state.queue.away_mut(1, |away| away.held = None);
+        rt.invalidate();
+        rt.frame(0.1);
+        assert!(keys(&rt, "queue-clear-yes").is_empty() && keys(&rt, "queue-remove-").is_empty());
+    }
+
+    #[test]
+    fn an_item_that_is_being_cancelled_says_so_and_is_not_cancelled_twice() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let rt = drawn(|s| {
+            scene_empty(s);
+            of_phase(s, Phase::Making, |away| away.cancelling = true);
+            of_phase(s, Phase::Making, |away| (away.cancelling, away.held) = (true, Some(HELD.into())));
+        });
+        let model = speak::model_label(&rt.state, "zonos");
+        assert!(row_says(&rt, 1, &format!("Sage · {model} · Cancelling")));
+        assert!(row_says(&rt, 2, &format!("Sage · {model} · Cancelling · {HELD}")));
+        assert_eq!((cloud_keys(&rt, 1), cloud_keys(&rt, 2)), (vec!["credits".into()], vec!["credits".into()]));
+    }
+
+    #[test]
+    fn a_job_the_app_gives_up_says_why_and_not_that_it_is_cancelled() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let why = "The result arrived damaged.";
+        for (held, more) in [(None, String::new()), (Some(HELD.to_owned()), format!(" · {HELD}"))] {
+            let rt = drawn(|s| {
+                scene_empty(s);
+                of_phase(s, Phase::Making, |away| {
+                    (away.cancelling, away.fault, away.held) = (true, Some(why.into()), held);
+                });
+            });
+            let said = format!("Sage · {} · {why}{more}", speak::model_label(&rt.state, "zonos"));
+            assert!(row_says(&rt, 1, &said), "{said}");
+            let rows = rt.elements();
+            let line = rows.iter().find(|e| e.text.as_deref() == Some(&said)).unwrap();
+            assert_eq!(line.text_color, Some(Palette::new().warn));
+            assert_eq!(cloud_keys(&rt, 1), ["credits"]);
+        }
+    }
+
+    #[test]
+    fn the_section_shows_in_personal_mode_too() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let rt = drawn(|s| {
+            scene_cloud(s);
+            licence::demo(s, true, false);
+        });
+        assert!(!cloud::usable(&rt.state) && says(&rt, "In the cloud"));
+        assert_eq!(cloud_keys(&rt, 1), ["credits", "cancel"]);
+    }
+
+    #[test]
+    fn a_cloud_row_without_a_choice_of_models_names_the_one_the_cloud_was_asked_for() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        for status in [Status::Running, Status::Failed, Status::Stopped] {
+            let rt = drawn(|s| {
+                scene_empty(s);
+                s.shell.speech_models.retain(|m| m.id == "zonos");
+                let id = of_phase(s, Phase::Making, |_| ());
+                s.queue.change(id, |i| i.status = status);
+            });
+            assert_eq!(keys(&rt, "queue-model-").len(), 0);
+            let name = format!("Sage · {}", speak::model_label(&rt.state, "zonos"));
+            let is_named = rt.elements().iter().any(|e| e.text.as_deref().is_some_and(|t| t.starts_with(&name)));
+            assert!(is_named, "{status:?}");
+        }
+    }
+
+    #[test]
+    fn made_here_a_lone_item_is_the_next_to_play_and_another_waits_its_turn() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        for (has_waiting, next) in [(false, listen::Next::File(1)), (true, listen::Next::File(2))] {
+            let mut rt = drawn(|s| {
+                scene_empty(s);
+                let failed = of_phase(s, Phase::Making, |_| ());
+                s.queue.failed(failed, "no".into());
+                let done = demo(s, "Made before.", "Sage", "en", "zonos");
+                s.queue.change(done, |i| i.status = Status::Done);
+                if has_waiting {
+                    demo(s, "Waits.", "Sage", "en", "zonos");
+                }
+                (s.queue.cursor, s.playbar.listening) = (None, false);
+            });
+            click(&mut rt, "queue-cloud-here-1");
+            let queue = &mut rt.state.queue;
+            assert_eq!(queue.items.last().map(|i| (i.id, i.status)), Some((1, Status::Waiting)));
+            queue.change(1, |i| i.status = Status::Done);
+            assert_eq!(listen::next_after(&queue.items, queue.cursor, false), next, "{has_waiting}");
+            assert_eq!(rt.state.playbar.listening, !has_waiting);
+        }
+    }
+
+    #[test]
+    fn a_finished_cloud_item_has_the_badge_and_plays_like_any_other() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let made = Made::new("view-cloud.wav");
+        let mut rt = drawn(|s| {
+            scene_mixed(s);
+            playbar::stop(s);
+            s.playbar.opened = Some(Vec::new());
+            s.queue.items.truncate(1);
+            s.queue.items[0].play = Some(made.0.clone());
+            let id = of_phase(s, Phase::Fetching, |away| away.returned = 5);
+            let result = Item { id, away: s.queue.get(id).unwrap().away.clone(), ..s.queue.items[0].clone() };
+            s.queue.items[1] = result;
+        });
+        assert_eq!(keys(&rt, "queue-item-"), ["7", "1"]);
+        assert!(row_says(&rt, 7, "cloud") && !row_says(&rt, 1, "cloud"));
+        assert_eq!(cloud_keys(&rt, 7), ["badge"]);
+        for buttons in ["play", "again", "export", "reveal", "speak", "remove"] {
+            assert_eq!(keys(&rt, &format!("queue-{buttons}-")), ["7", "1"], "{buttons}");
+        }
+        click(&mut rt, "queue-play-7");
+        assert_eq!(loaded(&rt), Some((7, false, playbar::Status::Playing)));
+    }
+
+    #[test]
+    fn a_failed_one_shows_what_came_back_and_can_be_made_here() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let why = "The cloud could not make this.";
+        let ended = |status: Status, returned: u32, error: Option<&str>| {
+            drawn(|s| {
+                scene_empty(s);
+                let id = of_phase(s, Phase::Making, |away| (away.returned, away.cancelling) = (returned, true));
+                s.queue.change(id, |i| (i.status, i.error) = (status, error.map(str::to_owned)));
+            })
+        };
+        let note = "It goes on in the cloud.";
+        for (status, returned, error, said) in [
+            (Status::Failed, 0, Some(why), format!("Sage · {why}")),
+            (Status::Failed, 1, Some(why), format!("Sage · {why} · 1 credit came back")),
+            (Status::Failed, 1_240, Some(why), format!("Sage · {why} · 1,240 credits came back")),
+            (Status::Stopped, 2, None, "Sage · Stopped · 2 credits came back".into()),
+            (Status::Stopped, 0, None, "Sage · Stopped".into()),
+            (Status::Stopped, 0, Some(note), format!("Sage · Stopped · {note}")),
+        ] {
+            let mut rt = ended(status, returned, error);
+            assert!(row_says(&rt, 1, &said), "{said}");
+            assert_eq!(cloud_keys(&rt, 1), ["badge", "here"], "{said}");
+            assert_eq!(label(&rt, "queue-cloud-here-1"), "Make it here");
+            click(&mut rt, "queue-cloud-here-1");
+            let item = rt.state.queue.get(1).unwrap();
+            assert_eq!((item.status, &item.away), (Status::Waiting, &None), "{said}");
+        }
+    }
+
+    #[test]
+    fn no_cloud_item_is_tried_again() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = drawn(scene_cloud_finished);
+        assert_eq!((keys(&rt, "queue-item-").len(), keys(&rt, "queue-retry-").len()), (5, 0));
+        assert_eq!(keys(&rt, "queue-try-failed").len(), 0);
+        let here = demo(&mut rt.state, "Made here.", "Sage", "en", "zonos");
+        rt.state.queue.failed(here, "no".into());
+        rt.invalidate();
+        rt.frame(0.1);
+        assert_eq!((keys(&rt, "queue-retry-"), keys(&rt, "queue-try-failed").len()), (vec![here.to_string()], 1));
+    }
+
+    #[test]
+    fn a_book_has_only_the_buttons_that_fit_a_folder() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let of_book = |status: Status| {
+            drawn(move |s| {
+                scene_empty(s);
+                licence::demo(s, true, false);
+                let id = demo_cloud(s, Kind::Book, Phase::Making, |_| ());
+                let path = Some(std::env::temp_dir());
+                s.queue.change(id, |i| (i.status, i.path, i.duration_s) = (status, path, 151.0));
+            })
+        };
+        for (status, buttons) in [
+            (Status::Running, vec!["cloud-bar-1", "cloud-credits-1", "cloud-cancel-1"]),
+            (Status::Done, vec!["cloud-badge-1", "reveal-1", "remove-1"]),
+            (Status::Failed, vec!["cloud-badge-1", "reveal-1", "remove-1"]),
+            (Status::Stopped, vec!["cloud-badge-1", "reveal-1", "remove-1"]),
+        ] {
+            let mut rt = of_book(status);
+            let of_row = |key: &String| key.ends_with("-1") && !key.starts_with("item-") && !key.starts_with("text-");
+            assert_eq!(keys(&rt, "queue-").into_iter().filter(of_row).collect::<Vec<_>>(), buttons, "{status:?}");
+            let model = speak::model_label(&rt.state, "zonos");
+            assert!(rt.elements().iter().any(|e| e.text.as_deref().is_some_and(|t| t.contains(&model))), "{status:?}");
+            rt.state.queue.menu = Some(models::Menu::Again(1));
+            rt.invalidate();
+            rt.frame(0.1);
+            assert_eq!(keys(&rt, "queue-pick-").len(), 0, "{status:?}");
+            rt.state.queue.menu = Some(models::Menu::Change(1));
+            rt.invalidate();
+            rt.frame(0.1);
+            assert_eq!(keys(&rt, "queue-pick-").len(), 0, "{status:?}");
+        }
+    }
+
+    #[test]
+    fn a_books_folder_is_found_and_a_deleted_one_removes_the_item() {
+        let mut s = AppState::default();
+        let id = demo_cloud(&mut s, Kind::Book, Phase::Joining, |_| ());
+        for (path, is_there) in [(std::env::temp_dir(), true), ("/nowhere/a book".into(), false)] {
+            s.queue.change(id, |i| (i.status, i.path) = (Status::Done, Some(path.clone())));
+            assert_eq!(listen::file_or_drop(&mut s, id), is_there.then_some(path));
+            assert_eq!(s.queue.get(id).is_some(), is_there);
+        }
+    }
+
+    #[test]
+    fn a_book_without_a_chapter_has_no_folder_to_show() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let rt = drawn(|s| {
+            scene_empty(s);
+            let id = demo_cloud(s, Kind::Book, Phase::Making, |_| ());
+            s.queue.failed(id, "No.".into());
+        });
+        assert!(keys(&rt, "queue-reveal-").is_empty());
+    }
+
+    #[test]
+    fn a_finished_book_says_no_length() {
+        crate::i18n::set_for_thread(Lang::En);
+        let mut s = AppState::default();
+        scene_empty(&mut s);
+        let id = demo_cloud(&mut s, Kind::Book, Phase::Fetching, |_| ());
+        s.queue.away_book_done(id);
+        assert_eq!(meta(&s, s.queue.get(id).unwrap()), format!("Sage · {}", speak::model_label(&s, "zonos")));
+    }
+
+    #[test]
+    fn a_book_of_another_licence_is_removed_after_the_question_and_not_cancelled() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = drawn(|s| {
+            scene_book_foreign(s);
+            s.queue.asks = None;
+        });
+        assert!(keys(&rt, "queue-cloud-cancel-").is_empty());
+        assert_eq!(keys(&rt, "queue-remove-"), ["1"]);
+        click(&mut rt, "queue-remove-1");
+        let lost = t("cloud.chapters_lost");
+        assert!(rt.elements().iter().any(|e| e.text.as_ref() == Some(&lost)));
+        rt.update(|s, _| licence::demo_replaced(s, "before"));
+        rt.frame(0.1);
+        rt.frame(0.1);
+        assert_eq!((keys(&rt, "queue-cloud-cancel-"), keys(&rt, "queue-remove-").len()), (vec!["1".to_owned()], 0));
+    }
+
+    #[test]
+    fn the_question_names_what_is_lost() {
+        let mut s = AppState::default();
+        for (kind, parts, key) in [
+            (Kind::Speak, 1, "cloud.result_lost"),
+            (Kind::Dub, 1, "cloud.result_lost"),
+            (Kind::Speak, 3, "cloud.parts_lost"),
+            (Kind::Book, 3, "cloud.chapters_lost"),
+            (Kind::Train, 1, "cloud.model_lost"),
+        ] {
+            let id = demo_cloud(&mut s, kind, Phase::Fetching, |away| away.parts = parts);
+            assert_eq!(lost(s.queue.get(id).unwrap()), t(key), "{kind:?} {parts}");
+        }
+    }
+
+    #[test]
+    fn a_book_whose_last_chapters_do_not_come_asks_before_it_is_removed() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = drawn(|s| {
+            scene_book_stuck(s);
+            s.queue.asks = None;
+        });
+        assert_eq!(keys(&rt, "queue-remove-"), ["1"]);
+        click(&mut rt, "queue-remove-1");
+        assert_eq!(rt.state.queue.items.len(), 1);
+        let lost = t("cloud.chapters_lost");
+        assert!(rt.elements().iter().any(|e| e.text.as_ref() == Some(&lost)));
+        assert!(!rt.elements().iter().any(|e| e.text.as_ref() == Some(&t("cloud.parts_lost"))));
     }
 }

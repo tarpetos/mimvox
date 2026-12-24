@@ -231,15 +231,17 @@ impl Line {
             commercial: self.commercial,
             made_by: None,
             error: self.error,
+            unsent: None,
             book: Some(book),
             job: None,
+            away: None,
         };
         (item, self.after)
     }
 }
 
 /// Puts the others among the texts by the item each one follows, or by when it was added if that item is gone. An id
-/// that comes twice stays with the first item that has it.
+/// that comes twice stays with the item in the cloud, whose work folder has its name, or else with the first one.
 pub(super) fn in_order(texts: Vec<Item>, mut others: Vec<(Item, Option<u64>)>, next_id: &mut u64) -> Vec<Item> {
     struct Placed {
         id: u64,
@@ -267,8 +269,13 @@ pub(super) fn in_order(texts: Vec<Item>, mut others: Vec<(Item, Option<u64>)>, n
     }
     let mut items: Vec<Item> = placed.into_iter().map(|p| p.item).collect();
     let mut seen = HashSet::new();
-    for texts in [true, false] {
-        for item in items.iter_mut().filter(|i| (i.kind == Kind::Speak) == texts) {
+    let ranks: [fn(&Item) -> bool; 3] = [
+        |i| i.away.is_some(),
+        |i| i.away.is_none() && i.kind == Kind::Speak,
+        |i| i.away.is_none() && i.kind != Kind::Speak,
+    ];
+    for is_one in ranks {
+        for item in items.iter_mut().filter(|i| is_one(i)) {
             if !seen.insert(item.id) {
                 item.id = *next_id;
                 *next_id = next_id.saturating_add(1);
@@ -279,13 +286,49 @@ pub(super) fn in_order(texts: Vec<Item>, mut others: Vec<(Item, Option<u64>)>, n
     items
 }
 
+/// A row with its book or its job, as the queue's file has rows.
+pub(super) mod whole {
+    use super::super::{Item, jobs};
+    use super::Line;
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+    pub fn serialize<S: Serializer>(item: &Option<Box<Item>>, serializer: S) -> Result<S::Ok, S::Error> {
+        let Some(row) = item else { return serializer.serialize_none() };
+        if let Some(line) = Line::of(row, None) {
+            return line.serialize(serializer);
+        }
+        match jobs::Line::of(row, None) {
+            Some(line) => line.serialize(serializer),
+            None => item.serialize(serializer),
+        }
+    }
+
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Row {
+        Book(Box<Line>),
+        Job(Box<jobs::Line>),
+        Other(Box<Item>),
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<Box<Item>>, D::Error> {
+        Ok(match Option::<Row>::deserialize(deserializer)? {
+            Some(Row::Book(line)) => Some(Box::new(line.item().0)),
+            Some(Row::Job(line)) => line.item().map(|(item, _)| Box::new(item)),
+            Some(Row::Other(item)) => Some(item),
+            None => None,
+        })
+    }
+}
+
 impl Item {
     /// Its `chapters`, and the file that holds them.
     pub(super) fn texts(&self) -> Option<(Option<&Arc<Value>>, Option<&PathBuf>)> {
         match (&self.book, &self.job) {
             (Some(book), _) => Some((book.chapters.as_ref(), book.text.as_ref())),
             (_, Some(job)) => Some((job.chapters.as_ref(), job.text.as_ref())),
-            _ => None,
+            // The row is on its way to the cloud.
+            _ => self.away.as_ref()?.was.as_ref()?.texts(),
         }
     }
 
@@ -357,6 +400,7 @@ impl QueueState {
             commercial: self.commercial,
             made_by: None,
             error: None,
+            unsent: None,
             book: Some(Book {
                 step: new.step,
                 id: new.id,
@@ -372,6 +416,7 @@ impl QueueState {
                 other: Map::new(),
             }),
             job: None,
+            away: None,
         });
         self.dirty = true;
         if paused.is_some() {

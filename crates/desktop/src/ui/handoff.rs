@@ -237,27 +237,64 @@ pub fn banner(s: &AppState, p: Palette) -> Option<El> {
     Some(rune::el().w_full().px(16.0).child(card))
 }
 
-/// Runs `copy`, which may take minutes for a large file on an external disk, beside the window, then `then`.
+/// Runs `copy`, then `then`. In the App Store build it goes on beside the window, as [`save_beside`] does.
 pub fn save(
     s: &mut AppState,
     dest: &FullPath,
     copy: impl FnOnce() -> io::Result<u64> + Send + 'static,
     then: impl FnOnce(&mut AppState, io::Result<u64>) + Send + 'static,
 ) {
-    if !crate::flavour::APP_STORE || events::app().is_none() {
+    if !crate::flavour::APP_STORE {
         return then(s, copy());
     }
+    save_beside(s, dest, copy, then);
+}
+
+type Answer = Box<dyn FnOnce(&mut AppState) + Send>;
+
+/// Runs `copy`, which may take minutes for a large file on an external disk, beside the window, then `then`.
+pub fn save_beside(
+    s: &mut AppState,
+    dest: &FullPath,
+    copy: impl FnOnce() -> io::Result<u64> + Send + 'static,
+    then: impl FnOnce(&mut AppState, io::Result<u64>) + Send + 'static,
+) {
+    // Without a running app (the tests) nothing would carry the answer back.
+    let Some(post) = carrier() else { return then(s, copy()) };
     let name = super::formats::file_name(dest);
     s.handoff.saving.push(name.clone());
     std::thread::spawn(move || {
         let copied = copy();
-        events::post(move |s| {
+        post(Box::new(move |s| {
             if let Some(at) = s.handoff.saving.iter().position(|n| *n == name) {
                 s.handoff.saving.remove(at);
             }
             then(s, copied);
-        });
+        }));
     });
+}
+
+#[cfg(not(test))]
+fn carrier() -> Option<impl FnOnce(Answer) + Send + 'static> {
+    events::app().map(|_| events::post)
+}
+
+#[cfg(test)]
+thread_local! {
+    static CARRIER: std::cell::Cell<Option<std::sync::mpsc::Sender<Answer>>> = const { std::cell::Cell::new(None) };
+}
+
+#[cfg(test)]
+fn carrier() -> Option<impl FnOnce(Answer) + Send + 'static> {
+    CARRIER.take().map(|to| move |answer| to.send(answer).unwrap())
+}
+
+/// The next copy beside the window sends its answer here, as if the app ran.
+#[cfg(test)]
+pub(super) fn answers() -> std::sync::mpsc::Receiver<Answer> {
+    let (to, answers) = std::sync::mpsc::channel();
+    CARRIER.set(Some(to));
+    answers
 }
 
 /// Where the engine writes a file the user asked to save at `dest`.
@@ -540,5 +577,27 @@ mod tests {
         clean_up(&data);
         assert!(film.is_file() && book.is_file());
         assert!(!gone.exists() && !data.join(EXPORTS).exists());
+    }
+
+    #[test]
+    fn a_large_file_is_copied_beside_the_window() {
+        let mut s = AppState::default();
+        let dest = FullPath::full(std::env::temp_dir()).unwrap().child("Anna.mimvoice").unwrap();
+        let told = answers();
+        let (end, ends) = std::sync::mpsc::channel();
+        let window = std::thread::current().id();
+        let copy = move || {
+            ends.recv_timeout(std::time::Duration::from_secs(5)).unwrap();
+            assert_ne!(std::thread::current().id(), window);
+            Ok(7)
+        };
+        let then = |s: &mut AppState, copied: io::Result<u64>| {
+            shell::toast(s, Tone::Success, copied.unwrap().to_string());
+        };
+        save_beside(&mut s, &dest, copy, then);
+        assert!(s.handoff.saving() && s.shell.toasts.is_empty());
+        end.send(()).unwrap();
+        told.recv().unwrap()(&mut s);
+        assert!(!s.handoff.saving() && s.shell.toasts[0].text == "7");
     }
 }

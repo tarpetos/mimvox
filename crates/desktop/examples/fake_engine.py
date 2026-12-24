@@ -1007,6 +1007,13 @@ def handle(data_dir, req):
             if method == "book.delete":
                 BOOKS.pop(book["id"])
             result = book_summary(book) if method in ("book.add", "book.reread") else {}
+        elif method == "book.take":
+            recorded(data_dir, method, params)
+            book = BOOKS[params["id"]]
+            for chapter in book["chapters"]:
+                if chapter["text"] == params["chapter"]["text"]:
+                    chapter["done"] = True
+            result = book_summary(book)
         elif method == "book.list":
             result = {"books": [book_summary(b) for b in BOOKS.values()]}
         elif method == "receivers.list":

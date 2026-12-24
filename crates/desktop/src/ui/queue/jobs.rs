@@ -167,6 +167,7 @@ impl NewJob {
             commercial: false,
             made_by: None,
             error: None,
+            unsent: None,
             book: None,
             job: Some(Job {
                 method: self.method,
@@ -178,6 +179,7 @@ impl NewJob {
                 needed: false,
                 other: Map::new(),
             }),
+            away: None,
         }
     }
 }

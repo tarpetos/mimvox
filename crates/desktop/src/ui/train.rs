@@ -8,14 +8,19 @@ use crate::engine::EngineMsg;
 use crate::engine::protocol::PausedTraining;
 use crate::i18n::{Said, t, tf, tn};
 use crate::state::{AppState, Screen};
-use crate::ui::components::{Tone, icon_el, icons};
+use crate::ui::away::recordings::{self, Recording, Recordings, Refusal};
+use crate::ui::away::{Where, pack};
+use crate::ui::cloud::chooser::{self, Chooser, Order, Press};
+use crate::ui::components::{Button, Tone, icon_el, icons};
 use crate::ui::theme::{self, Palette, radius, ty};
 use crate::ui::voices::{
     self,
     kit::{self, BtnKind},
 };
-use crate::ui::{errors, shell};
+use crate::ui::{cloud, errors, queue, shell, speed};
+use mimvox_licence::cloud::train_units;
 
+pub(in crate::ui) mod to_cloud;
 pub(in crate::ui) mod turn;
 
 const EPOCH_MIN: u32 = 25;
@@ -139,6 +144,12 @@ pub struct TrainState {
     list_tries: u8,
     last_screen: Option<Screen>,
     last_voice: Option<String>,
+    chooser: Chooser,
+    /// What a training in the cloud would send of the active voice.
+    recordings: Option<Recordings>,
+    /// Raised when the recordings are measured: an earlier answer no longer counts.
+    measuring: u64,
+    is_measuring: bool,
 }
 
 impl Default for TrainState {
@@ -176,12 +187,21 @@ impl Default for TrainState {
             list_tries: 0,
             last_screen: None,
             last_voice: None,
+            chooser: Chooser::new("train-where", chooser, start).with_rules(RULES),
+            recordings: None,
+            measuring: 0,
+            is_measuring: false,
         }
     }
 }
 
 pub fn is_training(s: &AppState) -> bool {
     matches!(s.train.phase, Phase::Starting | Phase::Running)
+}
+
+#[cfg(all(test, not(feature = "appstore")))]
+pub(super) fn demo_training(s: &mut AppState) {
+    s.train.phase = Phase::Running;
 }
 
 pub(super) fn saving(s: &AppState) -> bool {
@@ -287,8 +307,11 @@ pub fn settle(s: &mut AppState) -> bool {
         s.train.summary = None;
         s.train.summary_error = None;
         s.train.confirm_discard = false;
+        s.train.recordings = None;
+        s.train.measuring += 1;
+        s.train.is_measuring = false;
     }
-    let mut changed = false;
+    let mut changed = measure_late(s) | follow_place(s);
     if (screen_changed && s.screen == Screen::Train || voice_changed)
         && shell::engine_ready(s)
         && !(is_training(s) && of_active(s))
@@ -369,6 +392,185 @@ fn level_ok(level: &str) -> bool {
     matches!(level, "trainable" | "great")
 }
 
+const RULES: chooser::Rules = chooser::Rules { refuses, lacks, says: comes_as_new };
+
+fn chooser(s: &mut AppState) -> &mut Chooser {
+    &mut s.train.chooser
+}
+
+/// How many epochs the tab shows: the user's number, else the one for the length of the recordings.
+fn epochs_shown(tr: &TrainState) -> Option<u32> {
+    let recommended = || tr.summary.as_ref().map(|(_, sum)| sum.recommended_epochs).filter(|n| *n > 0);
+    if tr.manual { Some(tr.epochs) } else { recommended() }
+}
+
+/// The training that Start would send, else why it does not.
+fn cloud_job(s: &AppState) -> Result<(Order, queue::New, pack::Draft), String> {
+    if !has_place(s) {
+        return Err(t("train.again_open"));
+    }
+    cloud::check_mode(s)?;
+    if !super::setuprun::has(s, "training") {
+        return Err(t("cloud.training_module"));
+    }
+    let voice = voices::active_voice_info(s).ok_or_else(|| t("speak.add_voice_first"))?;
+    if super::speak::active_is_greyed(s) {
+        return Err(t("licence.choose_voice"));
+    }
+    if turn::paused_of(s, voice).is_some() {
+        return Err(tf("cloud.training_paused", &[("button", &t("train.discard"))]));
+    }
+    let Some((_, summary)) = s.train.summary.as_ref().filter(|(of, _)| *of == voice.id) else {
+        return Err(no_summary(s));
+    };
+    if !level_ok(&summary.level) {
+        return Err(too_little(&summary.level));
+    }
+    let epochs = epochs_shown(&s.train).ok_or_else(|| t("cloud.choose_epochs"))?;
+    let recordings = s.train.recordings.as_ref().ok_or_else(|| t("cloud.measuring"))?;
+    let draft = drafted(&voice.id, recordings, epochs);
+    let order = Order::train(&draft, priced_ms(recordings), epochs).ok_or_else(|| t("train.too_short"))?;
+    let new = queue::New {
+        kind: queue::Kind::Train,
+        text: voice.name.clone(),
+        voice_id: voice.id.clone(),
+        voice: voice.name.clone(),
+        lang: voice.lang().to_owned(),
+        preset: String::new(),
+        params: cloud::with_recordings(epochs, &draft),
+        accent: None,
+        away: None,
+    };
+    Ok((order, new, draft))
+}
+
+/// Refused recordings may have no length; the menu says why.
+fn priced_ms(recordings: &Recordings) -> u64 {
+    recordings.ms.max(recordings.refusal.is_some().into())
+}
+
+fn drafted(voice: &str, recordings: &Recordings, epochs: u32) -> pack::Draft {
+    let units = train_units(priced_ms(recordings), epochs);
+    pack::train(voice, recordings.files.clone(), epochs, units)
+}
+
+fn no_summary(s: &AppState) -> String {
+    let is_ready = matches!(s.shell.engine, shell::EngineStatus::Ready { .. });
+    s.train.summary_error.clone().unwrap_or_else(|| if is_ready { t("cloud.measuring") } else { cloud::engine_wait(s) })
+}
+
+fn too_little(level: &str) -> String {
+    if level == "zero_shot" { t("train.zero_shot_only") } else { t("train.too_short") }
+}
+
+fn order(s: &AppState) -> Option<Order> {
+    Some(cloud_job(s).ok()?.0)
+}
+
+/// The tab shows no training of the active voice that is made here or waits.
+fn has_place(s: &AppState) -> bool {
+    let is_here = |voice| turn::of_voice(s, voice).is_some_and(|item| item.status != queue::Status::Paused);
+    *shown_phase(s) == Phase::Idle && !voices::active_voice(s).is_some_and(is_here)
+}
+
+fn lacks(s: &AppState) -> Option<cloud::Lack> {
+    let is_shown = s.screen == Screen::Train && has_place(s);
+    is_shown.then(|| cloud_job(s).err())?.map(Into::into)
+}
+
+/// The chip where the tab has no Start beside it.
+fn place(s: &AppState, p: &Palette) -> Option<El> {
+    let bar = s.train.chooser.bar(s, *p, order(s).as_ref(), false);
+    bar.chip.map(|chip| row().w_full().justify_center().child(chip))
+}
+
+fn follow_place(s: &mut AppState) -> bool {
+    let order = s.train.chooser.needs_order().then(|| order(s)).flatten();
+    let is_shown = s.screen == Screen::Train;
+    chooser::follow(s, chooser, order.as_ref(), is_shown)
+}
+
+pub fn where_overlay(s: &AppState, p: Palette) -> Option<El> {
+    if !s.train.chooser.choosing || s.screen != Screen::Train {
+        return None;
+    }
+    let starts_here = super::setuprun::has(s, "training")
+        && voices::active_voice_info(s)
+            .is_some_and(|voice| turn::paused_of(s, voice).is_none() && !super::speak::active_is_greyed(s));
+    let here = epochs_shown(&s.train).filter(|_| starts_here).and_then(|epochs| here_s(s, epochs));
+    let here = here.and_then(|seconds| speed::time_for(&[(Some(speed::Rate::Measured(1.0)), seconds)]));
+    s.train.chooser.menu(s, p, order(s).as_ref(), here)
+}
+
+fn refuses(s: &AppState, order: &Order) -> Option<String> {
+    refuses_recordings(s, s.train.recordings.as_ref()?, order)
+}
+
+fn refuses_recordings(s: &AppState, recordings: &Recordings, order: &Order) -> Option<String> {
+    match recordings.refusal {
+        Some(Refusal::TooMany) => {
+            Some(tf("cloud.too_many_recordings", &[("n", &recordings.files.len()), ("max", &recordings::MOST)]))
+        }
+        Some(Refusal::Personal) => Some(t("cloud.recordings_personal")),
+        Some(Refusal::Unreadable) => Some(t("cloud.recordings_unreadable")),
+        None => order.is_over_the_most(s).then(|| t("cloud.training_too_large")),
+    }
+}
+
+fn comes_as_new(s: &AppState) -> Option<String> {
+    Some(tf("cloud.comes_as_new", &[("name", &voices::active_voice_info(s)?.name)]))
+}
+
+fn measure(s: &mut AppState, voice: String) {
+    if !cloud::usable(s) {
+        return;
+    }
+    s.train.measuring += 1;
+    let (turn, data) = (s.train.measuring, s.shell.data_dir.clone());
+    if s.shell.scripted() {
+        s.train.recordings = Some(recordings::measure(&data, &voice));
+        return;
+    }
+    s.train.is_measuring = true;
+    std::thread::spawn(move || {
+        let recordings = recordings::measure(&data, &voice);
+        super::events::post(move |s| measured(s, turn, recordings));
+    });
+}
+
+/// Commercial mode came on after the summary.
+fn measure_late(s: &mut AppState) -> bool {
+    let is_due = s.train.recordings.is_none() && !s.train.is_measuring && cloud::usable(s);
+    let voice = s.train.summary.as_ref().filter(|_| is_due).map(|(voice, _)| voice.clone());
+    let voice = voice.filter(|voice| voices::active_voice(s) == Some(voice.as_str()));
+    voice.map(|voice| measure(s, voice)).is_some()
+}
+
+fn measured(s: &mut AppState, turn: u64, recordings: Recordings) {
+    if s.train.measuring == turn {
+        s.train.is_measuring = false;
+        s.train.recordings = Some(recordings);
+    }
+}
+
+fn start(s: &mut AppState) {
+    let is_making = matches!(shown_phase(s), Phase::Starting | Phase::Running);
+    let Some(pressed) = chooser::pressed(s, chooser, is_making) else { return };
+    if super::licence::asks_origin_of_active(s) {
+        return;
+    }
+    let order = order(s);
+    match pressed.go(s, order.as_ref()) {
+        Press::Here => turn::add(s),
+        Press::Cloud(go) => {
+            if let Ok((_, new, draft)) = cloud_job(s) {
+                chooser::send(s, go, new, draft);
+            }
+        }
+        Press::Asked | Press::Refused | Press::Covered => {}
+    }
+}
+
 fn can_pause(s: &AppState) -> bool {
     let tr = &s.train;
     tr.phase == Phase::Running && tr.stage == Stage::Train && tr.job.is_some() && !tr.pausing && !tr.stopping
@@ -437,7 +639,8 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
                         if !s.train.manual && sum.recommended_epochs > 0 {
                             s.train.epochs = sum.recommended_epochs.clamp(EPOCH_MIN, EPOCH_MAX);
                         }
-                        s.train.summary = Some((voice, sum));
+                        s.train.summary = Some((voice.clone(), sum));
+                        measure(s, voice);
                     }
                 }
                 (Tag::Summary(_), Err(e)) => {
@@ -597,6 +800,15 @@ fn fmt_dur(secs: f32) -> String {
     }
 }
 
+/// `None` where only a sentence can be said.
+fn here_s(s: &AppState, epochs: u32) -> Option<f32> {
+    let guess = || match crate::ui::onboarding::training_backend(s) {
+        Some("mps" | "cpu") => None,
+        _ => Some(SECONDS_PER_EPOCH_CUDA),
+    };
+    Some(epochs as f32 * s.train.epoch_s.or_else(guess)?)
+}
+
 /// The CUDA estimate stands for every graphics card: nothing was measured on ROCm or XPU yet.
 fn estimate(backend: Option<&str>, epochs: u32) -> String {
     match backend {
@@ -642,22 +854,26 @@ pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
 
     match phase {
         Phase::Idle if !super::setuprun::has(s, "training") => {
-            body = body.child(super::setuprun::install_card(s, p, "training", ""));
+            body = body.child(super::setuprun::install_card(s, p, "training", "")).children(place(s, &p));
         }
         Phase::Idle => {
             if name.is_none() {
-                body = body.child(no_voice(&p));
+                body = body.child(no_voice(&p)).children(place(s, &p));
             } else if super::speak::active_is_greyed(s) {
-                body = body.child(kit::notice(&p, Tone::Warning, &t("licence.choose_voice")));
+                let why = kit::notice(&p, Tone::Warning, &t("licence.choose_voice"));
+                body = body.child(why).children(place(s, &p));
             } else if let Some(item) = waits {
                 body = body.child(turn::waiting_view(s, &p, item, name_or));
             } else if let Some(pz) = &paused {
-                body = body.child(paused_view(s, &p, pz, name_or));
+                body = body.child(paused_view(s, &p, pz, name_or)).children(place(s, &p));
             } else {
                 body = body.child(setup_view(s, &p));
             }
         }
-        Phase::Starting | Phase::Running => body = body.child(progress_view(s, &p, name_or)),
+        Phase::Starting | Phase::Running => {
+            let _ = tr.chooser.bar(s, p, None, true);
+            body = body.child(progress_view(s, &p, name_or));
+        }
         Phase::Done { epochs, elapsed_s } => body = body.child(done_view(&p, *epochs, *elapsed_s, name_or)),
         Phase::Failed(msg) => body = body.child(failed_view(&p, msg)),
     }
@@ -739,7 +955,7 @@ fn setup_view(s: &AppState, p: &Palette) -> El {
     let can_train = sum.is_some_and(|x| level_ok(&x.level));
     if !can_train && sum.is_some() {
         let zero = sum.is_some_and(|x| x.level == "zero_shot");
-        let msg = if zero { t("train.zero_shot_only") } else { t("train.too_short") };
+        let msg = sum.map(|sum| too_little(&sum.level)).unwrap_or_default();
         out = out.child(
             kit::card(p).gap(12.0).child(text(msg).font(ty::BODY).color(p.text).wrap()).child(
                 row()
@@ -752,7 +968,7 @@ fn setup_view(s: &AppState, p: &Palette) -> El {
                     })),
             ),
         );
-        return out;
+        return out.children(place(s, p));
     }
 
     out = out.child(epochs_card(s, p));
@@ -763,6 +979,15 @@ fn setup_view(s: &AppState, p: &Palette) -> El {
         Some(e) => tf("speed.about_here", &[("time", &fmt_dur(epochs as f32 * e))]),
         None => estimate(backend, epochs),
     };
+    let bar = tr.chooser.bar(s, *p, order(s).as_ref(), false);
+    if let Some(send) = bar.send {
+        let send = send.text();
+        let key = format!("big-{send}");
+        let send = Button::new(send).primary().large().icon(&icons::COIN).key(key).on_press(start).build(*p);
+        let button = row().gap(10.0).center_y().children(bar.chip).child(send);
+        let note = comes_as_new(s).map(|said| text(said).font(ty::CAPTION).color(p.text_dim).wrap());
+        return out.child(col().w_full().items_center().gap(10.0).pt(6.0).child(button).children(note));
+    }
     let queued = super::queue::waits_turn(s) || shell::models_away(s).is_some();
     let why = super::queue::view::why_it_would_wait(s).filter(|_| queued);
     let trained = voices::active_voice_info(s).is_some_and(|v| v.trained);
@@ -772,6 +997,11 @@ fn setup_view(s: &AppState, p: &Palette) -> El {
         (true, false) => t("train.train_again"),
         (true, true) => format!("{} · {}", t("train.train_again"), t("speak.add_to_queue")),
     };
+    let button = kit::big_button(p, &label, can_train, start);
+    let button = match bar.chip {
+        Some(chip) => row().gap(10.0).center_y().child(chip).child(button),
+        None => button,
+    };
     out.child(
         col()
             .w_full()
@@ -779,7 +1009,7 @@ fn setup_view(s: &AppState, p: &Palette) -> El {
             .gap(10.0)
             .pt(6.0)
             .children(trained.then(|| text(t("train.again_replaces")).font(ty::CAPTION).color(p.text_dim).wrap()))
-            .child(kit::big_button(p, &label, can_train, turn::add))
+            .child(button)
             .children(why.map(|why| text(why).font(ty::CAPTION).color(p.warn).wrap()))
             .child(text(est).font(ty::CAPTION).color(p.text_dim))
             .child(text(t("train.keep_using")).font(ty::CAPTION).color(p.text_faint)),
@@ -1342,8 +1572,54 @@ fn scene_close_pausing(s: &mut AppState) {
     s.train.close = CloseDialog::Pausing;
 }
 
+fn demo_cloud(s: &mut AppState) {
+    base(s);
+    cloud::demo_training(s);
+    let part = |n| crate::engine::path::FullPath::full(std::env::temp_dir().join(format!("part{n}.wav")));
+    let stamp = pack::Stamp { bytes: 6_773_760, modified: 0 };
+    let files = (1..=5).filter_map(|n| Some(Recording { path: part(n).ok()?, stamp })).collect();
+    s.train.recordings = Some(Recordings { files, ms: 384_000, refusal: None });
+}
+
+fn pick_place(s: &mut AppState, tier: u8) {
+    let order = order(s);
+    chooser::pick(s, chooser, order.as_ref(), Where::Cloud { tier });
+}
+
+fn scene_where(s: &mut AppState) {
+    demo_cloud(s);
+    pick_place(s, 1);
+}
+
+fn scene_where_menu(s: &mut AppState) {
+    scene_where(s);
+    s.train.chooser.choosing = true;
+}
+
+/// The menu where this computer cannot start a training, and the cloud neither.
+fn scene_where_lacks(s: &mut AppState, change: fn(&mut AppState)) {
+    demo_cloud(s);
+    change(s);
+    s.train.chooser.choosing = true;
+}
+
+fn scene_where_refused(s: &mut AppState, refusal: Refusal) {
+    demo_cloud(s);
+    let recordings = s.train.recordings.as_mut().expect("demo_cloud sets them");
+    recordings.refusal = Some(refusal);
+    recordings.files = vec![recordings.files[0].clone(); 500];
+    s.train.chooser.choosing = true;
+}
+
 pub fn scenes() -> &'static [super::Scene] {
     &[
+        ("train-where", scene_where),
+        ("train-where-menu", scene_where_menu),
+        ("train-where-many", |s| scene_where_refused(s, Refusal::TooMany)),
+        ("train-where-personal", |s| scene_where_refused(s, Refusal::Personal)),
+        ("train-where-unreadable", |s| scene_where_refused(s, Refusal::Unreadable)),
+        ("train-where-module", |s| scene_where_lacks(s, |s| s.shell.components = Some(vec![]))),
+        ("train-where-paused", |s| scene_where_lacks(s, |s| paused_at(s, 115, false))),
         ("train-pausing", scene_pausing),
         ("train-paused", scene_paused),
         ("train-discard", scene_discard_confirm),
@@ -1400,5 +1676,641 @@ mod tests {
         assert_eq!(estimate(None, 300), cuda);
         assert_ne!(estimate(Some("cpu"), 300), cuda);
         assert_ne!(estimate(Some("mps"), 300), cuda);
+    }
+}
+
+#[cfg(all(test, not(feature = "appstore")))]
+mod away_tests {
+    use super::*;
+    use crate::i18n::{Lang, set_for_thread};
+    use crate::ui::cloud::chooser::tests::{ORDER_CHANGED, says_why};
+    use crate::ui::licence;
+    use crate::ui::queue::store::Folder;
+    use rune::runtime::{Env, Runtime};
+
+    const SEND: &str = "Send to the cloud · 288 credits";
+
+    fn today() -> AppState {
+        set_for_thread(Lang::En);
+        let mut s = AppState::default();
+        base(&mut s);
+        s.shell.asked = Some(Vec::new());
+        s
+    }
+
+    /// 6.4 minutes of recordings and 300 epochs: 1,920 units.
+    fn ready() -> AppState {
+        let mut s = today();
+        demo_cloud(&mut s);
+        s
+    }
+
+    fn agreed() -> AppState {
+        let mut s = ready();
+        s.settings.cloud_consent.insert(cloud::Kind::Train, 1);
+        s
+    }
+
+    fn window(s: AppState) -> Runtime<AppState> {
+        let text = rune::text::TextSystem::new(&[crate::NOTO_REGULAR, crate::NOTO_BOLD], ("Noto Sans", "Noto Sans"));
+        let mut rt = Runtime::with_text(s, crate::ui::view, (1040.0, 900.0), Env::new(true, 1.0), text);
+        rt.poll = Some(|s, _, tx| {
+            shell::settle(s, tx);
+            false
+        });
+        draw(&mut rt);
+        rt
+    }
+
+    /// The cloud is chosen, and the user had time to read what the button says.
+    fn chosen(s: AppState) -> Runtime<AppState> {
+        let mut rt = window(s);
+        rt.update(|s, _| pick_place(s, 0));
+        draw(&mut rt);
+        assert!(has(&rt, &format!("big-{SEND}")), "{:?}", keys(&rt));
+        rt
+    }
+
+    /// Long enough for the next press to count.
+    fn draw(rt: &mut Runtime<AppState>) {
+        rt.frame(0.0);
+        rt.frame(0.6);
+        for _ in 0..40 {
+            if !rt.frame(0.1) {
+                break;
+            }
+        }
+    }
+
+    fn click(rt: &mut Runtime<AppState>, key: &str) {
+        rt.click(key);
+        draw(rt);
+    }
+
+    fn keys(rt: &Runtime<AppState>) -> Vec<String> {
+        rt.elements().iter().filter_map(|e| e.path.rsplit('/').next().map(str::to_owned)).collect()
+    }
+
+    fn has(rt: &Runtime<AppState>, key: &str) -> bool {
+        keys(rt).iter().any(|of| of == key)
+    }
+
+    fn said(rt: &Runtime<AppState>, key: &str) -> Vec<String> {
+        let inside = |path: &str| path.split('/').any(|part| part == key);
+        rt.elements().into_iter().filter(|e| inside(&e.path)).filter_map(|e| e.text).collect()
+    }
+
+    type Change = fn(&mut AppState);
+
+    /// Its path, its text and its place.
+    type Shown = (String, Option<String>, [f32; 4]);
+
+    fn shown(rt: &Runtime<AppState>) -> Vec<Shown> {
+        rt.elements().into_iter().map(|e| (e.path, e.text, e.rect)).collect()
+    }
+
+    fn toasts(s: &AppState) -> Vec<&str> {
+        s.shell.toasts.iter().map(|toast| toast.text.as_str()).collect()
+    }
+
+    /// The epochs of every training that was started here.
+    fn started(s: &AppState) -> Vec<Value> {
+        let asked = s.shell.asked.as_ref().unwrap();
+        asked.iter().filter(|(of, _)| of == "train.start").map(|(_, params)| params["epochs"].clone()).collect()
+    }
+
+    fn nothing_was_started(s: &AppState) -> bool {
+        s.queue.items.is_empty() && started(s).is_empty() && s.train.phase == Phase::Idle
+    }
+
+    #[test]
+    fn without_the_cloud_the_tab_is_as_before() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let before = shown(&window(today()));
+        assert!(before.len() > 30);
+        for close in [cloud::demo_closed as fn(&mut AppState), licence::demo_none] {
+            let mut s = ready();
+            close(&mut s);
+            // The mode shows in the title bar.
+            let tab = |all: &[Shown]| {
+                let of_tab = all.iter().filter(|(path, ..)| path.contains("train") || path.contains("big-"));
+                of_tab.cloned().collect::<Vec<_>>()
+            };
+            let mut rt = window(s);
+            assert!(!has(&rt, "where"));
+            assert_eq!(tab(&shown(&rt)), tab(&before));
+            click(&mut rt, "big-Start training");
+            assert_eq!((started(&rt.state), rt.state.queue.away_open().count()), (vec![json!(300)], 0));
+        }
+        assert!(has(&window(ready()), "where"));
+    }
+
+    #[test]
+    fn what_the_tab_cannot_start_is_not_sent() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let nothing: [(&str, Change); 10] = [
+            ("a paused run", |s| paused_at(s, 115, false)),
+            ("no summary", |s| s.train.summary = None),
+            ("too short", |s| s.train.summary.as_mut().unwrap().1.level = "zero_shot".into()),
+            ("not measured", |s| s.train.recordings = None),
+            ("no voice", |s| s.shell.active_voice = None),
+            ("a voice for personal use", |s| s.shell.voices[0].not_commercial = true),
+            ("training here", |s| s.train.phase = Phase::Running),
+            ("trained", |s| s.train.phase = Phase::Done { epochs: 300, elapsed_s: 1.0 }),
+            ("failed", |s| s.train.phase = Phase::Failed("No.".into())),
+            ("no training component", |s| s.shell.components = Some(Default::default())),
+        ];
+        assert_eq!(order(&ready()).map(|order| order.parts().to_vec()), Some(vec![1_920]));
+        for (what, change) in nothing {
+            let mut rt = window(agreed());
+            rt.update(|s, _| {
+                pick_place(s, 0);
+                change(s);
+                assert_eq!(order(s), None, "{what}");
+                follow_place(s);
+            });
+            assert_eq!(rt.state.train.chooser.place(), Where::Here, "{what}");
+            rt.update(start_pressed);
+            assert!(rt.state.queue.items.is_empty(), "{what}");
+        }
+    }
+
+    #[test]
+    fn the_menu_says_why_the_cloud_does_not_train() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        fn measured_again(s: &mut AppState) {
+            let fresh = ready();
+            (s.shell.active_voice, s.train.last_voice) = (fresh.shell.active_voice, fresh.train.last_voice);
+            (s.train.summary, s.train.recordings) = (fresh.train.summary, fresh.train.recordings);
+        }
+        fn summary(s: &mut AppState) -> &mut Summary {
+            &mut s.train.summary.as_mut().unwrap().1
+        }
+        const MEASURING: &str = "The recordings are being measured…";
+        let cases: [(Change, &str, Change); 13] = [
+            (
+                |s| licence::demo(s, true, false),
+                "The cloud works in Commercial mode only.",
+                |s| licence::demo(s, true, true),
+            ),
+            (
+                |s| s.shell.components = Some(vec![]),
+                "The cloud can train once voice training is installed on this computer. Install it first.",
+                |s| s.shell.components = Some(vec!["training".into()]),
+            ),
+            (
+                |s| s.shell.active_voice = None,
+                "Add a voice first (from files or by reading aloud), or pick one at the top right.",
+                measured_again,
+            ),
+            (
+                |s| s.shell.voices[0].not_commercial = true,
+                "Choose another voice: this one is for personal use only.",
+                |s| s.shell.voices[0].not_commercial = false,
+            ),
+            (
+                |s| paused_at(s, 115, false),
+                "The training of this voice is paused here. Resume it, or press \"Discard\" to train in the cloud.",
+                |s| s.shell.voices[0].paused = None,
+            ),
+            (|s| s.train.summary = None, MEASURING, measured_again),
+            (
+                |s| (s.train.summary, s.train.summary_error) = (None, Some("They cannot be read.".into())),
+                "They cannot be read.",
+                measured_again,
+            ),
+            (
+                |s| {
+                    s.train.summary = None;
+                    s.shell.set_engine(shell::EngineStatus::Starting { since: 0.0 });
+                },
+                "Waiting for the engine to start…",
+                measured_again,
+            ),
+            (
+                |s| summary(s).level = "zero_shot".into(),
+                "This is enough for a quick voice you can use right away, but not for training. Record more for the \
+                 full quality.",
+                |s| summary(s).level = "trainable".into(),
+            ),
+            (
+                |s| summary(s).level = "too_short".into(),
+                "There is not enough audio yet. Record at least a few minutes first.",
+                |s| summary(s).level = "great".into(),
+            ),
+            (|s| (s.train.recordings, s.train.is_measuring) = (None, true), MEASURING, measured_again),
+            (
+                |s| s.train.recordings.as_mut().unwrap().ms = 0,
+                "There is not enough audio yet. Record at least a few minutes first.",
+                measured_again,
+            ),
+            (|s| summary(s).recommended_epochs = 0, "Choose the number of epochs first.", |s| s.train.manual = true),
+        ];
+        for (change, why, mended) in cases {
+            let mut s = ready();
+            change(&mut s);
+            says_why(&mut window(s), "train-where", why, mended);
+        }
+    }
+
+    #[test]
+    fn a_training_that_cannot_start_here_has_no_time_here() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let changes: [(Change, usize); 3] =
+            [(|_| (), 3), (|s| s.shell.components = Some(vec![]), 2), (|s| paused_at(s, 115, false), 2)];
+        for (change, lines) in changes {
+            let mut s = ready();
+            change(&mut s);
+            let mut rt = window(s);
+            click(&mut rt, "where");
+            assert_eq!(said(&rt, "train-where-here").len(), lines);
+        }
+    }
+
+    #[test]
+    fn a_row_of_the_queue_asks_for_what_the_tab_would_have_sent() {
+        let folder = Folder::new("train-row");
+        let dataset = folder.dir().join("voices/my-voice/dataset");
+        dataset.create_dir_all().unwrap();
+        for name in ["part1.wav", "part2.wav"] {
+            dataset.join(name).write(crate::ui::away::pack::tests::wav(200.0)).unwrap();
+        }
+        for manual in [None, Some(120)] {
+            let mut s = ready();
+            s.shell.data_dir = folder.dir();
+            (s.train.manual, s.train.epochs) = (manual.is_some(), manual.unwrap_or(300));
+            s.train.recordings = Some(recordings::measure(&folder.dir(), "my-voice"));
+            s.queue.set_paused(true);
+            let (priced, new, by_tab) = cloud_job(&s).unwrap();
+            turn::add(&mut s);
+            s.train.epochs = 500;
+            let row = s.queue.items.last().unwrap().clone();
+            assert_eq!((row.status, &row.away), (queue::Status::Waiting, &None));
+            let found = to_cloud::demo_found(&s, &row);
+            queue::measure::demo(&mut s, &row, found);
+            let model = queue::to_cloud::model(&s, &row).unwrap();
+            let by_row = queue::to_cloud::draft(&s, &row, &model).unwrap();
+            assert_eq!(queue::to_cloud::order(&s, &row, &by_row), Some(priced));
+            let sent = queue::to_cloud::sent(&s, &row, &by_row).unwrap();
+            assert_eq!((by_row.recipe, by_row.parts), (by_tab.recipe, by_tab.parts));
+            assert_eq!((by_row.recordings, by_row.model), (by_tab.recordings, by_tab.model));
+            assert_eq!((sent.params, sent.text, sent.voice, sent.lang), (new.params, new.text, new.voice, new.lang));
+        }
+    }
+
+    #[test]
+    fn a_running_or_ended_training_has_no_chip() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let phases = [Phase::Running, Phase::Done { epochs: 300, elapsed_s: 1.0 }, Phase::Failed("No.".into())];
+        for phase in phases {
+            let mut s = ready();
+            s.train.phase = phase;
+            assert!(!has(&window(s), "where"));
+        }
+    }
+
+    fn start_pressed(s: &mut AppState, _: &mut Tx) {
+        start(s);
+    }
+
+    #[test]
+    fn auto_epochs_are_the_summarys_recommendation() {
+        let mut s = ready();
+        s.train.summary.as_mut().unwrap().1.recommended_epochs = 250;
+        s.train.epochs = 25;
+        let parts = |s: &AppState| order(s).unwrap().parts().to_vec();
+        assert_eq!(parts(&s), [1_600]);
+        s.train.manual = true;
+        assert_eq!(parts(&s), [160]);
+        s.train.epochs = EPOCH_MAX;
+        assert_eq!(parts(&s), [6_400]);
+    }
+
+    #[test]
+    fn start_with_the_cloud_chosen_adds_a_train_item() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut s = agreed();
+        s.shell.voices[0].language = "uk".into();
+        let mut rt = chosen(s);
+        assert_eq!(said(&rt, "where"), ["Cloud · 288 credits"]);
+        assert!(crate::ui::components::has_icon(&rt, SEND));
+        click(&mut rt, &format!("big-{SEND}"));
+        let s = &rt.state;
+        let item = &s.queue.items[0];
+        assert_eq!((s.queue.items.len(), item.kind), (1, queue::Kind::Train));
+        assert_eq!((item.voice_id.as_str(), item.voice.as_str(), item.lang.as_str()), ("my-voice", "My voice", "uk"));
+        assert_eq!((&item.params["epochs"], &item.params["units"]), (&json!(300), &json!(1_920)));
+        assert_eq!(item.params["recordings"].as_array().unwrap().len(), 5);
+        let away = item.away.as_ref().unwrap();
+        assert_eq!((away.credits, away.tier, away.model.as_str(), away.parts), (288, 0, "rvc", 1));
+        assert_eq!((started(s), &s.train.phase), (vec![], &Phase::Idle));
+        assert_eq!(toasts(s), ["Sent to the cloud. It is in the Queue. 288 credits"]);
+        assert_eq!(s.train.chooser.place(), Where::Here);
+        assert!(has(&rt, "big-Start training"));
+    }
+
+    #[test]
+    fn this_computer_trains_as_before_while_the_cloud_is_offered() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        for manual in [false, true] {
+            let mut s = agreed();
+            s.train.manual = manual;
+            let mut rt = window(s);
+            assert_eq!(said(&rt, "where"), ["This computer"]);
+            click(&mut rt, "big-Start training");
+            assert_eq!((started(&rt.state), rt.state.queue.away_open().count()), (vec![json!(300)], 0));
+            assert_eq!(rt.state.train.phase, Phase::Starting);
+        }
+    }
+
+    #[test]
+    fn epochs_that_changed_before_the_click_do_not_spend_more_than_was_shown() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let more = |s: &mut AppState| (s.train.manual, s.train.epochs) = (true, 600);
+        for is_settled in [false, true] {
+            let mut rt = chosen(agreed());
+            rt.update(|s, _| {
+                more(s);
+                if is_settled {
+                    shell::settle(s, &mut Tx::default());
+                }
+                start(s);
+            });
+            assert!(nothing_was_started(&rt.state), "{is_settled}");
+            assert_eq!(toasts(&rt.state), [ORDER_CHANGED]);
+        }
+        let mut rt = chosen(agreed());
+        rt.update(|s, _| more(s));
+        rt.frame(0.02);
+        assert_eq!(said(&rt, "where"), ["This computer"]);
+        rt.update(|s, _| pick_place(s, 0));
+        rt.frame(0.02);
+        assert_eq!(said(&rt, "where"), ["Cloud · 576 credits"]);
+        rt.update(start_pressed);
+        assert!(nothing_was_started(&rt.state), "too soon to have been read");
+        draw(&mut rt);
+        rt.update(start_pressed);
+        let item = &rt.state.queue.items[0];
+        assert_eq!((item.away.as_ref().unwrap().credits, &item.params["epochs"]), (576, &json!(600)));
+    }
+
+    #[test]
+    fn what_changed_before_the_click_at_the_same_price_is_not_sent() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        // A training has no model or language of its own to choose.
+        let changes: [(&str, Change); 3] = [
+            ("voice", |s| {
+                let mut other = voices::active_voice_info(s).unwrap().clone();
+                other.id = "other".into();
+                s.shell.voices.push(other);
+                s.shell.active_voice = Some("other".into());
+                s.train.last_voice = Some("other".into());
+                s.train.summary.as_mut().unwrap().0 = "other".into();
+            }),
+            ("epochs", |s| {
+                (s.train.manual, s.train.epochs) = (true, 600);
+                s.train.recordings.as_mut().unwrap().ms /= 2;
+            }),
+            ("recordings", |s| {
+                s.train.recordings.as_mut().unwrap().files.pop();
+            }),
+        ];
+        for (what, change) in changes {
+            for drawn in [false, true] {
+                let mut rt = chosen(agreed());
+                let before = order(&rt.state).unwrap();
+                rt.update(|s, _| {
+                    change(s);
+                    follow_place(s);
+                });
+                let after = order(&rt.state).unwrap();
+                assert_eq!((before != after, before.parts()), (true, after.parts()), "{what}");
+                if drawn {
+                    rt.frame(0.02);
+                    assert!(!has(&rt, &format!("big-{SEND}")), "{what}");
+                }
+                rt.update(start_pressed);
+                assert!(nothing_was_started(&rt.state), "{what} {drawn}");
+                assert_eq!(toasts(&rt.state), [ORDER_CHANGED], "{what}");
+                assert_eq!(rt.state.train.chooser.place(), Where::Here, "{what}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_yes_to_the_consent_sends_the_training_with_the_credits_it_named() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = chosen(ready());
+        click(&mut rt, &format!("big-{SEND}"));
+        assert!(nothing_was_started(&rt.state));
+        let consent = said(&rt, "cloud-consent");
+        assert!(consent[1].starts_with("The recordings and") && consent[2] == "288 credits", "{consent:?}");
+        click(&mut rt, "cloud-consent-yes");
+        let item = &rt.state.queue.items[0];
+        assert_eq!((item.kind, item.away.as_ref().unwrap().credits), (queue::Kind::Train, 288));
+        assert!(started(&rt.state).is_empty());
+
+        let mut rt = chosen(ready());
+        click(&mut rt, &format!("big-{SEND}"));
+        click(&mut rt, "cloud-consent-no");
+        assert!(nothing_was_started(&rt.state));
+    }
+
+    #[test]
+    fn the_menu_says_why_the_cloud_does_not_take_these_recordings() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        for (refusal, why) in [
+            (Refusal::TooMany, "This voice has 500 recordings. The cloud takes at most 398."),
+            (
+                Refusal::Personal,
+                "One of these recordings was made for personal use only. The cloud cannot train with it.",
+            ),
+            (Refusal::Unreadable, "One of these recordings cannot be read. Check them in Record."),
+        ] {
+            let mut s = agreed();
+            let recordings = s.train.recordings.as_mut().unwrap();
+            (recordings.refusal, recordings.files) = (Some(refusal), vec![recordings.files[0].clone(); 500]);
+            let mut rt = window(s);
+            assert_eq!(said(&rt, "where"), ["This computer"]);
+            click(&mut rt, "where");
+            assert_eq!(said(&rt, "train-where-note"), [why]);
+            assert!(has(&rt, "train-where-here") && said(&rt, "train-where-cloud-0") == ["Cloud"]);
+            rt.update(|s, _| pick_place(s, 0));
+            assert_eq!(rt.state.train.chooser.place(), Where::Here);
+        }
+        let mut rt = chosen(agreed());
+        rt.update(|s, _| {
+            s.train.recordings.as_mut().unwrap().refusal = Some(Refusal::Personal);
+            start(s);
+        });
+        assert!(nothing_was_started(&rt.state));
+        assert!(toasts(&rt.state)[0].starts_with("One of these recordings was made for personal use"));
+    }
+
+    #[test]
+    fn a_training_over_the_largest_job_is_too_large_and_not_unknown() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut s = agreed();
+        s.train.recordings.as_mut().unwrap().ms = 60_000 * 4_000;
+        let mut rt = window(s);
+        click(&mut rt, "where");
+        assert_eq!(said(&rt, "train-where-note"), ["This training is too large for the cloud. Choose fewer epochs."]);
+    }
+
+    #[test]
+    fn the_menu_asks_for_the_prices_and_the_chip_is_there_before_them() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut s = agreed();
+        s.cloud.prices = None;
+        let mut rt = window(s);
+        assert_eq!((said(&rt, "where"), rt.state.cloud.asked), (vec!["This computer".to_owned()], 0));
+        click(&mut rt, "where");
+        assert_eq!((rt.state.cloud.asked, rt.state.train.chooser.choosing), (1, true));
+        rt.update(|s, _| s.screen = Screen::Record);
+        draw(&mut rt);
+        assert!(!rt.state.train.chooser.choosing);
+    }
+
+    /// The confirmed stop of a training here is where Start is, or not far from it.
+    #[test]
+    fn a_press_on_stop_as_the_training_ends_sends_and_starts_nothing() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        for picks_again in [false, true] {
+            let mut rt = chosen(agreed());
+            rt.update(|s, _| s.train.phase = Phase::Running);
+            draw(&mut rt);
+            assert_eq!(rt.state.train.chooser.place(), Where::Here, "the choice was made in the other bar");
+            rt.update(|s, _| {
+                s.train.phase = Phase::Idle;
+                if picks_again {
+                    pick_place(s, 0);
+                    start(s);
+                }
+            });
+            assert!(nothing_was_started(&rt.state), "no frame has shown Start yet");
+            rt.frame(0.02);
+            rt.click("big-Start training");
+            assert!(nothing_was_started(&rt.state), "{picks_again}");
+            assert_eq!(rt.state.train.chooser.place(), Where::Here);
+            draw(&mut rt);
+            rt.click("big-Start training");
+            assert_eq!((started(&rt.state).len(), rt.state.queue.away_open().count()), (1, 0), "a press for Start");
+        }
+    }
+
+    #[test]
+    fn a_press_on_start_as_a_training_begins_does_nothing() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = chosen(agreed());
+        rt.update(|s, _| {
+            s.train.phase = Phase::Running;
+            start(s);
+        });
+        assert!(rt.state.queue.items.is_empty() && started(&rt.state).is_empty());
+    }
+
+    #[test]
+    fn a_book_that_holds_the_graphics_card_does_not_hold_the_cloud() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut s = agreed();
+        s.book.start_req = Some(7);
+        let mut rt = window(s);
+        assert!(has(&rt, "big-Add to queue"));
+        rt.update(|s, _| pick_place(s, 0));
+        draw(&mut rt);
+        click(&mut rt, &format!("big-{SEND}"));
+        let sent: Vec<bool> = rt.state.queue.items.iter().map(queue::Item::made_elsewhere).collect();
+        assert_eq!((sent, started(&rt.state)), (vec![true], vec![]));
+    }
+
+    #[test]
+    fn a_voice_of_unknown_origin_is_asked_about_before_anything_is_sent() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = chosen(agreed());
+        rt.update(|s, _| s.shell.voices[0].origin_unknown = true);
+        draw(&mut rt);
+        rt.update(start_pressed);
+        assert!(nothing_was_started(&rt.state));
+        assert!(!shell::overlays(&rt.state, Palette::new()).is_empty());
+    }
+
+    #[test]
+    fn the_recordings_are_measured_with_the_summary_where_the_cloud_is_usable() {
+        let folder = Folder::new("train-measure");
+        let dataset = folder.dir().join("voices/my-voice/dataset");
+        dataset.create_dir_all().unwrap();
+        for name in ["part1.wav", "part2.wav"] {
+            dataset.child(name).unwrap().write(pack::tests::wav(90.0)).unwrap();
+        }
+        let summary = |s: &mut AppState| {
+            refresh_summary(s);
+            let id = *s.train.pending.keys().next().unwrap();
+            let result = Ok(json!({ "level": "trainable", "recommended_epochs": 200 }));
+            on_engine(s, &EngineMsg::Response { id, result });
+        };
+        let mut s = ready();
+        s.shell.data_dir = folder.dir();
+        s.train.recordings = None;
+        summary(&mut s);
+        let measured = s.train.recordings.clone().unwrap();
+        assert_eq!((measured.files.len(), measured.ms, measured.refusal), (2, 180_000, None));
+        assert_eq!(order(&s).unwrap().parts(), [600]);
+        s.shell.active_voice = None;
+        settle(&mut s);
+        assert_eq!(s.train.recordings, None);
+
+        let mut s = ready();
+        s.shell.data_dir = folder.dir();
+        s.train.recordings = None;
+        cloud::demo_closed(&mut s);
+        summary(&mut s);
+        assert_eq!(s.train.recordings, None, "for a user of today no recording is opened");
+
+        let mut s = ready();
+        s.shell.data_dir = folder.dir();
+        s.train.recordings = None;
+        licence::demo(&mut s, true, false);
+        settle(&mut s);
+        assert_eq!(s.train.recordings, None);
+        licence::demo(&mut s, true, true);
+        settle(&mut s);
+        assert_eq!(s.train.recordings.unwrap().ms, 180_000, "Commercial mode came on after the summary");
+    }
+
+    #[test]
+    fn the_lengths_of_the_voice_before_are_not_taken_for_this_ones() {
+        let mut s = ready();
+        let late = s.train.recordings.take().unwrap();
+        let turn = s.train.measuring;
+        let other = shell::VoiceInfo { id: "other".into(), ..Default::default() };
+        s.shell.voices.push(other);
+        s.shell.active_voice = Some("other".into());
+        settle(&mut s);
+        measured(&mut s, turn, late.clone());
+        assert_eq!(s.train.recordings, None);
+        let turn = s.train.measuring;
+        measured(&mut s, turn, late.clone());
+        assert_eq!(s.train.recordings, Some(late));
+    }
+
+    #[test]
+    fn the_bar_says_that_a_new_voice_comes_back() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let says = |rt: &Runtime<AppState>, said: &str| rt.elements().iter().any(|e| e.text.as_deref() == Some(said));
+        let named = || {
+            let mut s = agreed();
+            let voice = voices::active_voice_info(&s).unwrap().id.clone();
+            s.shell.voices.iter_mut().find(|v| v.id == voice).unwrap().name = "Anna".into();
+            s
+        };
+        let comes = "You get a new trained voice, to add in the Queue. \"Anna\" stays as it is, and the new voice \
+                     has no recordings.";
+        let here = t("train.keep_using");
+        let mut rt = window(named());
+        assert!(says(&rt, &here) && !says(&rt, comes));
+        click(&mut rt, "where");
+        assert_eq!(said(&rt, "train-where-under"), [comes]);
+        let rt = chosen(named());
+        assert!(!says(&rt, &here) && says(&rt, comes));
     }
 }

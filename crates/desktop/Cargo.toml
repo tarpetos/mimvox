@@ -16,7 +16,7 @@ self-update = ["dep:cargo-packager-updater"]
 # Speech made on other computers (see src/ui/receiver.rs).
 receivers = ["dep:mimvox-receivers"]
 # The Mac App Store build: `--no-default-features --features appstore`.
-appstore = ["mimvox-engine-client/appstore", "dep:reqwest", "dep:sha2", "dep:mimvox-storekit", "mimvox-storekit/appstore"]
+appstore = ["mimvox-engine-client/appstore", "dep:mimvox-storekit", "mimvox-storekit/appstore"]
 licence-dev = ["mimvox-licence/licence-dev"]
 
 [dependencies]
@@ -50,6 +50,11 @@ fasttext = "0.8"
 unicode-normalization = "0.1"
 # Python's `\w` and `\d` on the same Unicode 16.0 as the engine (see src/ui/stress.rs).
 unicode-general-category = "1.1"
+# The files of a cloud job (see src/ui/cloud/wire.rs) and the App Store build's model downloads (see src/weights.rs).
+reqwest = { version = "0.12.28", default-features = false, features = ["rustls-tls-native-roots", "blocking", "system-proxy"] }
+sha2 = "0.10"
+# The app's own name for a cloud job.
+uuid = { version = "1.29.3", features = ["v4"] }
 
 [target.'cfg(windows)'.dependencies]
 # The seek strip, the player's knob in a small window of its own (see src/ui/seekstrip.rs).
@@ -60,9 +65,6 @@ windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_
 objc2 = "0.6"
 objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSWorkspace"] }
 objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSURL", "NSString", "NSArray", "NSProcessInfo", "NSObject"] }
-# The App Store build's model downloads (see src/weights.rs).
-reqwest = { version = "0.12.28", optional = true, default-features = false, features = ["rustls-tls-native-roots", "blocking", "system-proxy"] }
-sha2 = { version = "0.10", optional = true }
 mimvox-storekit = { workspace = true, optional = true }
 
 [target.'cfg(target_os = "linux")'.dependencies]
@@ -72,6 +74,9 @@ zbus = "5.19"
 
 [dev-dependencies]
 mimvox-licence = { workspace = true, features = ["sign"] }
+axum = "0.8.9"
+tempfile = "3"
+tokio = { workspace = true, features = ["net", "time"] }
 
 [build-dependencies]
 # Embeds assets/icon.ico (and version info) into the Windows executable; build.rs does nothing on other targets.

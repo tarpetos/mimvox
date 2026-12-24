@@ -128,7 +128,7 @@ fn cancel(s: &mut AppState) {
     s.relocate.phase = Phase::Idle;
 }
 
-fn blocked(s: &AppState, target: &Path) -> Option<String> {
+pub(super) fn blocked(s: &AppState, target: &Path) -> Option<String> {
     let cur = &s.shell.data_dir;
     if crate::engine::path::same(target, cur) {
         return Some(t("data.same_folder"));
@@ -147,6 +147,9 @@ fn blocked(s: &AppState, target: &Path) -> Option<String> {
     }
     if s.speak.is_generating() {
         return Some(t("data.speaking"));
+    }
+    if super::cloud::is_at_files(s) {
+        return Some(t("data.cloud"));
     }
     None
 }
@@ -398,6 +401,12 @@ pub fn scene_confirm(s: &mut AppState) {
     super::settings::scene_data(s);
     let facts = Facts { size: Some(31_400_000_000), free: Some(212_000_000_000), done: true };
     s.relocate.phase = Phase::Confirm { target: FullPath::given("/mnt/d/Voices/mimvox").expect("a full path"), facts };
+}
+
+/// The dialog for the new folder is open: nothing covers the window.
+#[cfg(all(test, not(feature = "appstore")))]
+pub(super) fn demo_picking(s: &mut AppState) {
+    s.relocate.phase = Phase::Picking;
 }
 
 pub fn scene_running(s: &mut AppState) {

@@ -1511,6 +1511,7 @@ mod tests {
         demo(&mut s);
         for _ in 0..2 {
             let new = queue::New {
+                kind: queue::Kind::Speak,
                 text: "word ".repeat(260),
                 voice_id: "v".into(),
                 voice: "V".into(),
@@ -1518,6 +1519,7 @@ mod tests {
                 preset: PRESET.into(),
                 params: json!({}),
                 accent: None,
+                away: None,
             };
             queue::add(&mut s, new);
         }

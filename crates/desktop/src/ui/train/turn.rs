@@ -59,12 +59,12 @@ fn is_open(item: &queue::Item) -> bool {
 
 /// The voice's training that waits, runs or is paused.
 pub(super) fn of_voice<'a>(s: &'a AppState, voice: &str) -> Option<&'a queue::Item> {
-    s.queue.items.iter().find(|i| i.kind == Kind::Train && i.voice_id == voice && is_open(i))
+    s.queue.items.iter().find(|i| i.kind == Kind::Train && i.away.is_none() && i.voice_id == voice && is_open(i))
 }
 
 fn gave_up(i: &queue::Item, voice: &str) -> bool {
     let ended = matches!(i.status, Status::Failed | Status::Stopped) || i.is_interrupted();
-    i.kind == Kind::Train && i.voice_id == voice && ended
+    i.kind == Kind::Train && i.away.is_none() && i.voice_id == voice && ended
 }
 
 /// A voice has one row: its next training takes the place of those that failed, were stopped or interrupted.

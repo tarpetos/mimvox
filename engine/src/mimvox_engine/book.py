@@ -1164,13 +1164,16 @@ async def book_unsure(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
 
 @method("book.settings")
 async def book_settings(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
-    """``{"id", ...}`` -> ``{}``: the settings of ``book.add`` for what the book reads from now on, also while it is
-    read (an M4B ticked then is made when the reading ends)."""
+    """``{"id", "skip"?, ...}`` -> ``{}``: the settings of ``book.add`` for what the book reads from now on, also while
+    it is read (an M4B ticked then is made when the reading ends)."""
     data = config.data_dir(ctx)
     bid = str(params.get("id") or "")
     overrides = await _overrides(data, params)
-    if overrides:
-        await aio.run_io(_set_settings, data, bid, overrides)
+    skip = None
+    if params.get("skip") is not None:
+        skip = _skip(params, len((await aio.run_io(_load, data, bid))[0]["chapters"]))
+    if overrides or skip is not None:
+        await aio.run_io(_set_settings, data, bid, overrides, skip=skip)
     return {}
 
 

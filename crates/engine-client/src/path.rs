@@ -1,6 +1,6 @@
 mod full;
 
-pub use full::{FullPath, PathArgs, program};
+pub use full::{FullPath, PathArgs, program, sync_file};
 
 use std::ffi::{OsStr, OsString};
 use std::fs;

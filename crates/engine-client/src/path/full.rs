@@ -1,6 +1,6 @@
 use std::ffi::OsStr;
 use std::fs::{self, DirEntry, File, Metadata, OpenOptions};
-use std::io;
+use std::io::{self, Write};
 use std::ops::Deref;
 use std::path::{Component, Path, PathBuf};
 use std::process::Command;
@@ -211,6 +211,31 @@ impl FullPath {
         })
     }
 
+    /// [`Self::write_whole`] that a power cut after it does not undo, where the file system can do that.
+    pub fn write_synced(&self, contents: impl AsRef<[u8]>) -> io::Result<()> {
+        let part = self.part()?;
+        let written = || {
+            let mut file = File::create(&part.0)?;
+            file.write_all(contents.as_ref())?;
+            sync_file(&file)?;
+            drop(file);
+            part.rename(self)
+        };
+        written().inspect_err(|_| {
+            let _ = part.remove_file();
+        })?;
+        if let Some(folder) = self.parent() {
+            folder.sync_names();
+        }
+        Ok(())
+    }
+
+    /// The names of the files in this folder outlive a power cut. Not every system can do it.
+    pub fn sync_names(&self) {
+        #[cfg(unix)]
+        let _ = File::open(&self.0).and_then(|folder| folder.sync_all());
+    }
+
     /// [`Self::copy`] the way [`Self::write_whole`] writes.
     pub fn copy_whole(&self, to: &FullPath) -> io::Result<u64> {
         let part = to.part()?;
@@ -247,6 +272,41 @@ impl FullPath {
     pub fn symlink_to(&self, target: &Path) -> io::Result<()> {
         std::os::unix::fs::symlink(target, &self.0)
     }
+}
+
+/// Success also where the file system cannot do it, as some network volumes: the file is written there all the same.
+pub fn sync_file(file: &File) -> io::Result<()> {
+    or_else_plain(file.sync_all(), || plain_sync(file))
+}
+
+fn or_else_plain(synced: io::Result<()>, plain: impl FnOnce() -> io::Result<()>) -> io::Result<()> {
+    match synced {
+        Err(e) if is_unsupported(&e) => plain().or_else(|e| if is_unsupported(&e) { Ok(()) } else { Err(e) }),
+        synced => synced,
+    }
+}
+
+/// On macOS `sync_all` is `F_FULLFSYNC` alone, which not every volume with an `fsync` has.
+#[cfg(target_os = "macos")]
+fn plain_sync(file: &File) -> io::Result<()> {
+    use std::os::fd::AsRawFd;
+    // SAFETY: the descriptor is open as long as `file` is borrowed.
+    if unsafe { libc::fsync(file.as_raw_fd()) } == 0 { Ok(()) } else { Err(io::Error::last_os_error()) }
+}
+
+#[cfg(not(target_os = "macos"))]
+fn plain_sync(_: &File) -> io::Result<()> {
+    Ok(())
+}
+
+fn is_unsupported(e: &io::Error) -> bool {
+    // EINVAL is what Linux documents for it, EINVAL and ENOTTY come from macOS' F_FULLFSYNC.
+    #[cfg(unix)]
+    const UNSUPPORTED: [i32; 2] = [22, 25];
+    // ERROR_INVALID_FUNCTION and ERROR_NOT_SUPPORTED.
+    #[cfg(not(unix))]
+    const UNSUPPORTED: [i32; 2] = [1, 50];
+    e.kind() == io::ErrorKind::Unsupported || e.raw_os_error().is_some_and(|code| UNSUPPORTED.contains(&code))
 }
 
 impl Deref for FullPath {
@@ -326,6 +386,42 @@ impl PathArgs for Command {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_volume_without_the_full_sync_gets_the_plain_one() {
+        let cannot = || Err(io::ErrorKind::Unsupported.into());
+        let broken = || Err(io::Error::other("the disk is broken"));
+        assert!(or_else_plain(cannot(), broken).is_err(), "the plain sync was not tried");
+        assert!(or_else_plain(cannot(), cannot).is_ok());
+        assert!(or_else_plain(cannot(), || Ok(())).is_ok());
+        assert!(or_else_plain(Ok(()), broken).is_ok());
+        assert!(or_else_plain(broken(), || Ok(())).is_err());
+        let path = std::env::temp_dir().join(format!("mimvox-plain-sync-{}", std::process::id()));
+        let file = File::create(&path).unwrap();
+        assert!(plain_sync(&file).is_ok() && sync_file(&file).is_ok());
+        drop(file);
+        fs::remove_file(&path).unwrap();
+    }
+
+    #[test]
+    fn a_volume_that_cannot_sync_does_not_fail_the_write() {
+        let system = io::Error::from_raw_os_error;
+        let cannot: &[i32] = if cfg!(target_os = "macos") {
+            &[22, 25, 45, 102]
+        } else if cfg!(unix) {
+            &[22, 25, 95]
+        } else {
+            &[1, 50]
+        };
+        for code in cannot {
+            assert!(is_unsupported(&system(*code)), "{code}");
+        }
+        assert!(is_unsupported(&io::ErrorKind::Unsupported.into()));
+        // An I/O error, and a full disk.
+        for code in if cfg!(unix) { [5, 28] } else { [1117, 112] } {
+            assert!(!is_unsupported(&system(code)), "{code}");
+        }
+    }
 
     #[test]
     fn a_child_is_not_told_of_certificates_that_are_missing() {

@@ -17,7 +17,7 @@ fn outside(inner: [f32; 4], outer: [f32; 4]) -> f32 {
     [outer[0] - inner[0], outer[1] - inner[1], inner[2] - outer[2], inner[3] - outer[3]].into_iter().fold(0.0, f32::max)
 }
 
-fn misfits(scene: &str, apply: fn(&mut AppState), size: (f32, f32)) -> Vec<String> {
+fn misfits(scene: &str, apply: impl Fn(&mut AppState), size: (f32, f32)) -> Vec<String> {
     let mut state = AppState::default();
     apply(&mut state);
     let text = TEXT
@@ -74,6 +74,21 @@ fn misfits(scene: &str, apply: fn(&mut AppState), size: (f32, f32)) -> Vec<Strin
 }
 
 #[test]
+fn the_sentences_a_cloud_job_stores_fit_in_every_language() {
+    let _heavy = super::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+    let mut all = Vec::new();
+    for lang in Lang::ALL {
+        i18n::set_for_thread(lang);
+        rune::text::set_language(Some(lang.code()));
+        for said in super::queue::view::stored_sentences() {
+            let row = |s: &mut AppState| super::queue::view::demo_stored(s, &said);
+            all.extend(misfits("stored", row, SIZES[0]).into_iter().map(|m| format!("{}: {m}", lang.code())));
+        }
+    }
+    assert!(all.is_empty(), "{} texts do not fit:\n{}", all.len(), all.join("\n"));
+}
+
+#[test]
 fn every_text_fits_its_box_in_every_language() {
     let _heavy = super::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
     let mut all = Vec::new();
@@ -87,4 +102,41 @@ fn every_text_fits_its_box_in_every_language() {
         all.extend(found.into_iter().map(|m| format!("{}: {m}", lang.code())));
     }
     assert!(all.is_empty(), "{} texts do not fit:\n{}", all.len(), all.join("\n"));
+}
+
+/// The menu grows with what it has to say. It would scroll in a window that is too low for it.
+#[test]
+fn the_menu_of_the_place_is_whole_in_the_smallest_window_in_every_language() {
+    let _heavy = super::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+    let window = [0.0, 0.0, SIZES[0].0, SIZES[0].1];
+    let mut all = Vec::new();
+    for lang in Lang::ALL {
+        i18n::set_for_thread(lang);
+        rune::text::set_language(Some(lang.code()));
+        for &(scene, apply) in super::cloud::scenes().iter().filter(|(scene, _)| scene.contains("-where-")) {
+            let mut state = AppState::default();
+            apply(&mut state);
+            let text = TextSystem::new(&[crate::NOTO_REGULAR, crate::NOTO_BOLD], ("Noto Sans", "Noto Sans"));
+            let mut rt = Runtime::with_text(state, super::view, SIZES[0], Env::new(true, 1.0), text);
+            rt.frame(0.0);
+            for _ in 0..40 {
+                if !rt.frame(0.1) {
+                    break;
+                }
+            }
+            let its = rt.elements();
+            let Some(list) = its.iter().find(|e| e.key.as_deref().is_some_and(|key| key.ends_with("-where-list")))
+            else {
+                assert_eq!(scene, "speak-where-busy", "its menu is open");
+                continue;
+            };
+            let inside = format!("{}/", list.path);
+            let by = its.iter().filter(|e| e.path.starts_with(&inside)).map(|e| outside(e.rect, list.rect));
+            let by = by.fold(outside(list.rect, window), f32::max);
+            if by > SLACK {
+                all.push(format!("{} {scene}: {by:.0}", lang.code()));
+            }
+        }
+    }
+    assert!(all.is_empty(), "{} menus are not whole:\n{}", all.len(), all.join("\n"));
 }

@@ -32,6 +32,11 @@ pub mod icons {
     stroke_icon!(PAUSE, "pause", r#"<path d="M5.6 3.8V12.2M10.4 3.8V12.2"/>"#);
     stroke_icon!(STOP, "stop", r#"<rect x="4" y="4" width="8" height="8" rx="1.6"/>"#);
     stroke_icon!(
+        CLOUD,
+        "cloud",
+        r#"<path d="M4.8 12.4A2.8 2.8 0 0 1 4.6 6.8A3.6 3.6 0 0 1 11.5 7.2A2.6 2.6 0 0 1 11.4 12.4Z"/>"#
+    );
+    stroke_icon!(
         CHIP,
         "chip",
         r#"<rect x="4" y="4" width="8" height="8" rx="1.6"/><path d="M6.6 6.6H9.4V9.4H6.6ZM6 1.8V4M10 1.8V4M6 12V14.2M10 12V14.2M1.8 6H4M1.8 10H4M12 6H14.2M12 10H14.2"/>"#
@@ -157,10 +162,31 @@ pub mod icons {
         "volume",
         r#"<path d="M2.6 6.2H5L8.2 3.4V12.6L5 9.8H2.6Z" stroke-width="1.3"/><path d="M10.4 5.8A3.2 3.2 0 0 1 10.4 10.2M12.2 4A5.6 5.6 0 0 1 12.2 12"/>"#
     );
+    pub static COIN: Icon = Icon {
+        name: "coin",
+        view: 16.0,
+        body: concat!(
+            r##"<g stroke="#5C3A00" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">"##,
+            r##"<circle cx="10" cy="10" r="5" fill="#D9962E"/><circle cx="6.4" cy="6.4" r="5.4" fill="#FFD27A"/>"##,
+            r##"<path d="M5.1 5.1L6.7 4V8.9" fill="none" stroke-width="1.5"/></g>"##
+        ),
+    };
 }
 
 pub fn icon_el(i: &'static Icon, size: f32, color: Color) -> El {
     icon(i, size).color(color)
+}
+
+pub fn with_coin(amount: El, size: f32, color: Color) -> El {
+    row().gap(size / 2.0).center_y().child(icon_el(&icons::COIN, size, color).a11y_hidden()).child(amount.color(color))
+}
+
+/// Whether an icon stands beside the text `said`, under one parent.
+#[cfg(test)]
+pub fn has_icon(rt: &rune::runtime::Runtime<AppState>, said: &str) -> bool {
+    let all = rt.elements();
+    let text = all.iter().find(|e| e.text.as_deref() == Some(said)).unwrap_or_else(|| panic!("no text {said}"));
+    all.iter().any(|e| e.role == "icon" && e.parent == text.parent && e.rect[0] < text.rect[0])
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -591,6 +617,20 @@ pub fn dropdown_chip(
     enabled: bool,
     on_press: impl Fn(&mut AppState) + 'static,
 ) -> El {
+    let label = text(label.to_owned()).key(format!("{key}-name")).max_w(150.0).truncate();
+    dropdown(p, key, glyph, label, a11y, enabled, on_press)
+}
+
+/// A [`dropdown_chip`] with a label of its own.
+pub fn dropdown(
+    p: Palette,
+    key: &str,
+    glyph: &'static Icon,
+    label: El,
+    a11y: String,
+    enabled: bool,
+    on_press: impl Fn(&mut AppState) + 'static,
+) -> El {
     let b = row()
         .key(key.to_owned())
         .role("button")
@@ -608,15 +648,7 @@ pub fn dropdown_chip(
     let b = glass_edge(p, b)
         .motion(motion::UI)
         .child(icon_el(glyph, 13.0, p.accent))
-        .child(
-            text(label.to_owned())
-                .key(format!("{key}-name"))
-                .font(ty::LABEL)
-                .color(p.text)
-                .max_w(150.0)
-                .truncate()
-                .a11y_hidden(),
-        )
+        .child(label.font(ty::LABEL).color(p.text).a11y_hidden())
         .child(icon_el(&icons::CHEVRON_DOWN, 11.0, p.text_dim));
     if enabled { b.hover(p.glass_hover).focusable(true).on_press(on_press) } else { b.opacity(0.5) }
 }
@@ -875,7 +907,7 @@ impl<'a> TextArea<'a> {
         self.on_link = Some(open);
         self
     }
-    /// Runs on Ctrl/Cmd+Enter.
+    /// Runs on Ctrl/Cmd+Enter, once however long it is held.
     pub fn on_submit(mut self, f: impl Fn(&mut AppState) + 'static) -> Self {
         self.on_submit = Some(Rc::new(f));
         self

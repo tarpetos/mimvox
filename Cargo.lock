@@ -2912,6 +2912,7 @@ name = "mimvox"
 version = "0.14.1"
 dependencies = [
  "anyhow",
+ "axum",
  "cargo-packager-updater",
  "chrono",
  "cpal",
@@ -2936,10 +2937,12 @@ dependencies = [
  "serde_json",
  "sha2 0.10.9",
  "sys-locale",
+ "tempfile",
  "tokio",
  "toml 0.8.23",
  "unicode-general-category",
  "unicode-normalization",
+ "uuid",
  "windows-sys 0.59.0",
  "winresource",
  "zbus",

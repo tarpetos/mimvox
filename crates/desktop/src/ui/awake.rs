@@ -11,6 +11,7 @@ pub(super) struct Work {
     jobs: HashSet<String>,
     // A job's final event can precede the answer naming it.
     ended: HashSet<String>,
+    away: bool,
     inhibitor: Option<Sender<()>>,
     /// Speech for another computer.
     pub lending: bool,
@@ -79,13 +80,24 @@ impl Work {
                     self.ended.insert(job.clone());
                 }
             }
-            EngineMsg::Exited { .. } => *self = Self::default(),
+            EngineMsg::Exited { .. } => *self = Self { away: self.away, ..Self::default() },
             _ => {}
         }
     }
 
+    /// Whether files are being sent or fetched now.
+    pub fn away(&mut self, on: bool) {
+        self.away = on;
+    }
+
+    #[cfg(all(test, not(feature = "appstore")))]
+    pub fn is_away(&self) -> bool {
+        self.away
+    }
+
     pub fn update(&mut self, enabled: bool, acquire: impl FnOnce() -> Sender<()>) {
-        if enabled && (self.lending || self.serving || !(self.pending.is_empty() && self.jobs.is_empty())) {
+        if enabled && (self.lending || self.serving || self.away || !(self.pending.is_empty() && self.jobs.is_empty()))
+        {
             self.inhibitor.get_or_insert_with(acquire);
         } else {
             self.inhibitor = None;
@@ -198,6 +210,21 @@ mod tests {
         assert_eq!(released.try_recv(), Err(Empty));
         work.on_engine(&EngineMsg::Exited { code: Some(1), stderr_tail: String::new() });
         assert_eq!(released.try_recv(), Err(Disconnected));
+    }
+
+    #[test]
+    fn files_on_their_way_outlast_the_engine() {
+        let mut work = Work::default();
+        let (held, released) = mpsc::channel();
+        work.away(true);
+        work.update(true, || held);
+        work.on_engine(&EngineMsg::Exited { code: None, stderr_tail: String::new() });
+        let (again, still) = mpsc::channel();
+        work.update(true, || again);
+        assert_eq!((released.try_recv(), still.try_recv()), (Err(Disconnected), Err(Empty)));
+        work.away(false);
+        work.update(true, || panic!("nothing is sent"));
+        assert_eq!(still.try_recv(), Err(Disconnected));
     }
 
     #[test]

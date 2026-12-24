@@ -1,5 +1,6 @@
 use super::api::{self, Status};
 use super::awake;
+use super::cloud::Kind;
 use super::components::{Button, Tone, icon_button, icon_el, icons, segmented, status_dot, switch};
 use super::shell::{self, EngineStatus};
 use super::theme::{Palette, radius, ty};
@@ -10,6 +11,7 @@ use crate::state::{AppState, Screen};
 use mimvox_api::token::TokenSource;
 use rune::{Color, El, ScrollSpec, Span, Tx, col, el, row, text};
 use serde_json::{Value, json};
+use std::collections::HashMap;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Section {
@@ -78,7 +80,15 @@ pub struct SettingsState {
     /// The section the person left open; Settings opens on it.
     pub last: Option<Section>,
     last_read: bool,
+    /// The version of each of the cloud's consent texts that the user agreed to.
+    pub(super) cloud_consent: HashMap<Kind, u32>,
     pub(super) last_dirty: bool,
+}
+
+impl SettingsState {
+    pub(super) fn agreed_to(&self, kind: Kind) -> Option<u32> {
+        self.cloud_consent.get(&kind).copied()
+    }
 }
 
 impl Default for SettingsState {
@@ -91,6 +101,7 @@ impl Default for SettingsState {
             fold: None,
             last: Some(Section::Api),
             last_read: false,
+            cloud_consent: HashMap::new(),
             last_dirty: false,
         }
     }
@@ -150,6 +161,12 @@ pub fn open_modules(s: &mut AppState, tx: &mut Tx) {
     tx.scroll_key_to(Section::Modules.key(), 0.0);
 }
 
+/// The section that has the credits with "Buy more".
+pub fn open_credits(s: &mut AppState, tx: &mut Tx) {
+    show(s, Some(Section::Licence));
+    tx.scroll_key_to(Section::Licence.key(), 0.0);
+}
+
 fn show(s: &mut AppState, which: Option<Section>) {
     s.settings.open = true;
     s.settings.fold = which;
@@ -157,6 +174,13 @@ fn show(s: &mut AppState, which: Option<Section>) {
     super::receivers::reset(s);
     super::licence::reset(s);
     super::relocate::measure_free(s);
+    ask_credits(s);
+}
+
+fn ask_credits(s: &mut AppState) {
+    if s.settings.open && s.settings.fold == Some(Section::Licence) {
+        super::cloud::refresh(s);
+    }
 }
 
 fn toggle(s: &mut AppState, which: Section) {
@@ -167,6 +191,7 @@ pub(super) fn unfold(s: &mut AppState, fold: Option<Section>) {
     s.settings.fold = fold;
     s.settings.last = fold;
     s.settings.last_dirty = true;
+    ask_credits(s);
 }
 
 fn switched_on(saved: &Value, key: &str) -> bool {
@@ -184,6 +209,10 @@ pub fn settle(s: &mut AppState) -> bool {
         s.settings.autoplay = switched_on(&saved, AUTOPLAY);
         s.settings.side = switched_on(&saved, SIDE);
         s.settings.last = from_saved(saved.get(SAVED_KEY));
+        s.settings.cloud_consent = [Kind::Speak, Kind::Book, Kind::Dub, Kind::Train]
+            .into_iter()
+            .filter_map(|kind| Some((kind, saved.get(consent_key(kind))?.as_u64()?.try_into().ok()?)))
+            .collect();
     }
     s.shell.work.update(s.settings.keep_awake, awake::acquire);
     if s.settings.last_dirty {
@@ -305,6 +334,22 @@ fn save_switch(s: &AppState, key: &str, on: bool) {
 pub(super) fn set_side(s: &mut AppState, on: bool) {
     s.settings.side = on;
     save_switch(s, SIDE, on);
+}
+
+fn consent_key(kind: Kind) -> &'static str {
+    match kind {
+        Kind::Speak => "cloud_consent",
+        Kind::Book => "cloud_consent_book",
+        Kind::Dub => "cloud_consent_dub",
+        Kind::Train => "cloud_consent_train",
+    }
+}
+
+pub(super) fn agree_to_cloud(s: &mut AppState, kind: Kind, version: u32) {
+    s.settings.cloud_consent.insert(kind, version);
+    if !s.shell.scripted() {
+        super::onboarding::save_setting(consent_key(kind), json!(version));
+    }
 }
 
 pub(super) fn set_autoplay(s: &mut AppState, on: bool) {
@@ -912,6 +957,55 @@ pub fn scenes() -> &'static [super::Scene] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_consent_is_kept_in_the_settings_file() {
+        const NAME: &str = "ui::settings::tests::the_consent_is_kept_in_the_settings_file";
+        const FOLDER: &str = "MIMVOX_TEST_CONSENT";
+        let started = || {
+            let mut s = AppState::default();
+            s.shell.write_files();
+            settle(&mut s);
+            s
+        };
+        if let Some(dir) = std::env::var_os(FOLDER) {
+            let file = std::path::Path::new(&dir).join("settings.json");
+            std::fs::write(&file, r#"{"screen": "speak"}"#).unwrap();
+            let mut s = started();
+            assert_eq!(s.settings.agreed_to(Kind::Speak), None, "a file from before the cloud");
+            agree_to_cloud(&mut s, Kind::Speak, 3);
+            let saved: Value = serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
+            assert_eq!(saved, json!({ "screen": "speak", "cloud_consent": 3 }));
+            assert_eq!(started().settings.agreed_to(Kind::Speak), Some(3));
+            for (kind, key) in [
+                (Kind::Book, "cloud_consent_book"),
+                (Kind::Dub, "cloud_consent_dub"),
+                (Kind::Train, "cloud_consent_train"),
+            ] {
+                std::fs::write(&file, r#"{"cloud_consent": 3}"#).unwrap();
+                let mut s = started();
+                assert_eq!(s.settings.cloud_consent, HashMap::from([(Kind::Speak, 3)]), "what is saved today");
+                agree_to_cloud(&mut s, kind, 2);
+                let saved: Value = serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
+                assert_eq!(saved, json!({ "cloud_consent": 3, key: 2 }));
+                assert_eq!(started().settings.cloud_consent, HashMap::from([(Kind::Speak, 3), (kind, 2)]));
+            }
+            std::fs::write(&file, r#"{"cloud_consent": "yes"}"#).unwrap();
+            assert_eq!(started().settings.agreed_to(Kind::Speak), None);
+            return;
+        }
+        let dir = std::env::temp_dir().join(format!("mimvox-consent-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let out = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", NAME])
+            .env(FOLDER, &dir)
+            .env("MIMVOX_DATA", &dir)
+            .output()
+            .unwrap();
+        let said = String::from_utf8_lossy(&out.stdout);
+        assert!(out.status.success() && said.contains("1 passed"), "{said}{}", String::from_utf8_lossy(&out.stderr));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn settings_reopen_on_the_section_left_open_unless_something_needs_attention() {

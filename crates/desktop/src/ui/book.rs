@@ -4,6 +4,11 @@ pub(super) mod samples;
 pub(super) mod search;
 pub(super) mod turn;
 
+use super::away::{Where, pack};
+use super::cloud::{
+    self,
+    chooser::{self, Chooser, Order, Press},
+};
 use super::components::{
     Button, Tone, accent_glass, dropdown_chip, empty_state, glass_card, icon_button, icon_el, icons, popover,
     progress_bar, progress_pieces, section_panel, segmented, status_dot,
@@ -50,6 +55,15 @@ enum Purpose {
     Book,
 }
 
+/// What is read from a whole text once: a 46-chapter book took 0.8 ms a commit to hash in a release build.
+#[derive(Clone, Copy, Debug)]
+struct TextKey {
+    /// [`text_key`] of the text.
+    key: u64,
+    /// Characters; `None` when there is no word in it.
+    chars: Option<usize>,
+}
+
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct DraftChapter {
     pub title: String,
@@ -57,14 +71,20 @@ pub struct DraftChapter {
     pub words: u32,
     pub est_s: f32,
     pub include: bool,
-    /// [`text_key`] of `text`, hashed once: a 46-chapter book took 0.8 ms a commit to hash in a release build.
     #[serde(skip)]
-    key: OnceLock<u64>,
+    key: OnceLock<TextKey>,
 }
 
 impl DraftChapter {
+    fn text_key(&self) -> TextKey {
+        *self.key.get_or_init(|| TextKey {
+            key: text_key(&self.text),
+            chars: pack::has_words(&self.text).then(|| self.text.chars().count()),
+        })
+    }
+
     pub(super) fn key(&self) -> u64 {
-        *self.key.get_or_init(|| text_key(&self.text))
+        self.text_key().key
     }
 }
 
@@ -205,6 +225,8 @@ pub struct BookState {
     picking: bool,
     importing: Option<(u64, Purpose)>,
     pub draft: Option<Draft>,
+    /// Where the draft is read.
+    chooser: Chooser,
     /// The book being read, or else the last one loaded.
     pub project: Option<BookSummary>,
     /// The draft's book while another one is being read.
@@ -281,6 +303,7 @@ impl Default for BookState {
             picking: false,
             importing: None,
             draft: None,
+            chooser: Chooser::new("book-where", chooser, read_book).with_rules(RULES),
             project: None,
             aside: None,
             stopping: None,
@@ -679,6 +702,11 @@ fn cast_blocker(s: &AppState) -> Option<String> {
         }
     }
     None
+}
+
+/// A voice for the book is still to be made or brought in.
+fn waits_for_voice(s: &AppState) -> bool {
+    !s.book.cast.imports.is_empty() || used_roles(s).into_iter().any(|role| samples::coming(s, role))
 }
 
 fn character_roles(voices: u8, second: Role) -> &'static [Role] {
@@ -1135,12 +1163,22 @@ fn start(s: &mut AppState) {
     if asks_origin(s) || import_samples(s) {
         return;
     }
-    let Some(d) = s.book.draft.as_ref() else { return };
+    let Some((_, mut params)) = start_request(s) else { return };
+    let chapters = params["chapters"].take();
+    params.as_object_mut().map(|p| p.remove("chapters"));
+    await_voices(s, &mut params);
+    let picked = s.book.draft.iter().flat_map(|d| &d.chapters).filter(|c| c.include);
+    let audio_s = picked.map(|c| c.est_s).sum();
+    turn::add(s, Step::Start, params, Some(chapters), audio_s);
+}
+
+fn start_request(s: &AppState) -> Option<protocol::Request> {
+    let d = s.book.draft.as_ref()?;
     let voice = role_voice(s, Role::Narrator).map(|v| v.id.as_str()).unwrap_or_default();
     let lang = book_language(s);
     let out = super::formats::output_format(s);
     let title = book_title(d);
-    let (_, mut params) = protocol::book_start(&BookParams {
+    Some(protocol::book_start(&BookParams {
         title: &title,
         source: d.file.path.to_str(),
         format: Some(&d.file.format),
@@ -1163,12 +1201,7 @@ fn start(s: &mut AppState) {
         men: cast_voice(s, Role::Men),
         women: cast_voice(s, Role::Women),
         cast: if s.book.voices > 1 { s.book.cast_mode } else { CastMode::Fast },
-    });
-    let chapters = params["chapters"].take();
-    params.as_object_mut().map(|p| p.remove("chapters"));
-    await_voices(s, &mut params);
-    let audio_s = d.chapters.iter().filter(|c| c.include).map(|c| c.est_s).sum();
-    turn::add(s, Step::Start, params, Some(chapters), audio_s);
+    }))
 }
 
 fn resume(s: &mut AppState) {
@@ -1288,6 +1321,23 @@ fn book_texts(rows: &Value) -> Vec<BookText> {
     rows.map(|text| BookText { key: text_key(&text), text }).collect()
 }
 
+/// Stands for a book of this title and these texts.
+pub(super) fn book_key<'a>(title: &str, texts: impl Iterator<Item = &'a str>) -> u64 {
+    key_of(title, texts.map(text_key))
+}
+
+fn draft_key(d: &Draft) -> u64 {
+    key_of(&book_title(d), d.chapters.iter().filter(|c| c.include).map(DraftChapter::key))
+}
+
+fn key_of(title: &str, keys: impl Iterator<Item = u64>) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    title.hash(&mut h);
+    keys.for_each(|key| key.hash(&mut h));
+    h.finish()
+}
+
 /// The book the draft's chapters are read into, while it is the one loaded.
 fn linked(s: &AppState) -> Option<&BookSummary> {
     loaded(s, s.book.draft.as_ref()?.book_id.as_deref()?)
@@ -1398,11 +1448,18 @@ const LINK_LATER: f64 = 30.0;
 /// The engine did not give the draft's book.
 struct LinkFailed {
     times: u8,
+    why: String,
     again_at: f64,
 }
 
-/// The first failures are asked again soon.
+/// The first failures are asked again soon and not said.
 const QUIET_FAILURES: u8 = 3;
+
+/// What the draft's book waits for while its settings are not known.
+fn not_opened(s: &AppState) -> String {
+    let failed = s.book.link_failed.as_ref().filter(|failed| failed.times >= QUIET_FAILURES);
+    failed.map_or_else(|| t("modules.busy_opening"), |failed| failed.why.clone())
+}
 
 /// When the draft's book is asked for again.
 pub fn due(s: &AppState) -> Option<f64> {
@@ -1410,11 +1467,24 @@ pub fn due(s: &AppState) -> Option<f64> {
     Some(failed.again_at).filter(|at| *at > shell::clock_now(s))
 }
 
+fn cloud_mark(p: Palette) -> (El, String) {
+    (icon_el(&icons::CLOUD, 15.0, p.accent), t("cloud.chapter_reads"))
+}
+
 /// The cells of a chapter read into the book: how far, read again, play.
-fn read_cells(s: &AppState, p: Palette, mut r: El, meta: El, b: &BookSummary, c: &BookChapterRow) -> El {
+fn read_cells(
+    s: &AppState,
+    p: Palette,
+    mut r: El,
+    meta: El,
+    b: &BookSummary,
+    c: &BookChapterRow,
+    in_the_cloud: bool,
+) -> El {
     let idx = c.index;
     let running = b.status == "running";
     let (mark, help): (El, String) = match c.status.as_str() {
+        _ if in_the_cloud => cloud_mark(p),
         "done" => (icon_el(&icons::CHECK, 14.0, p.ok), tf("book.chapter_read", &[("len", &fmt_len(c.audio_s))])),
         "partial" if running => (
             status_dot(p, Tone::Accent, true),
@@ -1430,7 +1500,7 @@ fn read_cells(s: &AppState, p: Palette, mut r: El, meta: El, b: &BookSummary, c:
         ),
         _ => (el().size(10.0, 10.0).radius(5.0).border(1.0, p.text_faint), t("book.chapter_waiting")),
     };
-    if c.status == "done" && other_mode(s, b).is_none() {
+    if c.status == "done" && in_cloud(s).is_none() && other_mode(s, b).is_none() {
         r = r.child(turn::again_button(s, p, idx));
     }
     let state =
@@ -1545,8 +1615,16 @@ fn send_settings(s: &mut AppState) {
     }
     let Some(id) = linked(s).map(|b| b.id.clone()) else { return };
     let params = json!({ "id": id, "m4b": s.book.m4b, "read_titles": s.book.read_titles });
-    if let Some((_, own)) = s.book.settings.as_mut().filter(|(of, _)| *of == id) {
-        own["m4b"] = json!(s.book.m4b);
+    set_book(s, params);
+}
+
+/// Changes the settings of a book for what it reads from now on.
+fn set_book(s: &mut AppState, params: Value) {
+    if let Some((_, own)) = s.book.settings.as_mut().filter(|(of, _)| params["id"] == **of) {
+        own["m4b"] = params["m4b"].clone();
+    }
+    if let Some((id, asks_m4b)) = params["id"].as_str().zip(params["m4b"].as_bool()) {
+        cloud::book_asks(s, id, asks_m4b);
     }
     let req = shell::request(s, "book.settings", params);
     s.book.changes.extend(req);
@@ -1571,7 +1649,18 @@ pub(super) fn has_sound(s: &AppState) -> bool {
 
 /// While the draft's book is read, its chapters and voices stay as they are: Pause unlocks them.
 pub(super) fn reading_locked(s: &AppState) -> bool {
-    linked(s).is_some_and(|b| b.status == "running") || turn::starting(s)
+    in_cloud(s).is_some() || linked(s).is_some_and(|b| b.status == "running") || turn::starting(s)
+}
+
+/// The job that reads chapters of the draft's book in the cloud.
+fn in_cloud(s: &AppState) -> Option<&queue::Begun> {
+    s.queue.reads_for(s.book.draft.as_ref()?.book_id.as_deref()?)?.begun()
+}
+
+/// The cloud has this chapter of the draft's book still to give.
+fn cloud_reads(s: &AppState, c: &DraftChapter) -> bool {
+    let is_sent = in_cloud(s).is_some_and(|begun| begun.sent.iter().any(|sent| sent.key == c.key()));
+    is_sent && book_row(s, c).is_none_or(|(_, row)| row.status != "done")
 }
 
 fn settings(s: &AppState) -> Option<&Value> {
@@ -1579,14 +1668,15 @@ fn settings(s: &AppState) -> Option<&Value> {
     linked(s).filter(|b| b.id == *id).map(|_| settings)
 }
 
-/// A finished book without its M4B needs them: Resume reads any other book on with what the screen shows.
+/// Only the cloud and a finished book without its M4B need them: Resume reads the book on with what the screen shows.
 fn ask_settings(s: &mut AppState) {
     let is_linking = s.book.link_req.is_some() || s.book.link_failed.is_some() || s.book.relink;
     if is_linking || !matches!(s.shell.engine, EngineStatus::Ready { .. }) {
         return;
     }
-    let lacks_m4b = |b: &&BookSummary| b.status == "done" && s.book.m4b && b.m4b.is_none();
-    let Some(id) = linked(s).filter(lacks_m4b).map(|b| b.id.clone()) else { return };
+    let lacks_m4b = |b: &BookSummary| b.status == "done" && s.book.m4b && b.m4b.is_none();
+    let needs = |b: &&BookSummary| b.status != "running" && (cloud::usable(s) || lacks_m4b(b));
+    let Some(id) = linked(s).filter(needs).map(|b| b.id.clone()) else { return };
     let is_asked = s.book.settings_req.as_ref().is_some_and(|(_, of)| *of == id);
     if is_asked || settings(s).is_some() {
         return;
@@ -1614,7 +1704,7 @@ fn new_chapters(s: &AppState) -> Vec<(usize, &DraftChapter)> {
 fn lacks_only_m4b(s: &AppState) -> bool {
     let was_asked = settings(s).is_some_and(|own| own["m4b"] == true);
     let is_ended = |b: &&BookSummary| match b.status.as_str() {
-        "paused" | "error" | "cancelled" => true,
+        "paused" | "error" | "cancelled" => in_cloud(s).is_none(),
         "done" => s.book.m4b && was_asked && b.m4b.is_none(),
         _ => false,
     };
@@ -1658,6 +1748,9 @@ fn read_blocker(s: &AppState) -> Option<String> {
     }
     if let Some(why) = other_mode(s, b) {
         return Some(why);
+    }
+    if in_cloud(s).is_some() {
+        return Some(t("cloud.book_reads"));
     }
     let why = if lacks_only_m4b(s) {
         let why = queue::view::no_aac(s).filter(|_| s.book.m4b);
@@ -1761,16 +1854,101 @@ fn skip_now(s: &AppState, params: &mut Value) {
     }
 }
 
+fn chooser(s: &mut AppState) -> &mut Chooser {
+    &mut s.book.chooser
+}
+
+const RULES: chooser::Rules = chooser::Rules { refuses, lacks, says };
+
+/// The draft while its bar has a place to choose.
+fn placeable(s: &AppState) -> Option<&Draft> {
+    let is_shown = s.screen == Screen::Speak && s.book.shown;
+    let is_of_mode = linked(s).is_none_or(|b| other_mode(s, b).is_none());
+    s.book.draft.as_ref().filter(|_| is_shown && is_of_mode && !turn::waits(s))
+}
+
+/// The draft while the bar has the button that starts it, or that goes on with its book.
+fn startable(s: &AppState) -> Option<&Draft> {
+    placeable(s).filter(|_| !is_read_here(s))
+}
+
+/// The same for a draft that is not a project yet.
+fn unlinked(s: &AppState) -> Option<&Draft> {
+    startable(s).filter(|d| d.book_id.is_none())
+}
+
+fn priced(s: &AppState) -> Result<Order, cloud::Lack> {
+    let (_, draft) = cloud_job(s)?;
+    Order::book(&draft).ok_or_else(|| t("cloud.no_offer").into())
+}
+
+fn order(s: &AppState) -> Option<Order> {
+    priced(s).ok()
+}
+
+fn lacks(s: &AppState) -> Option<cloud::Lack> {
+    placeable(s).and_then(|_| priced(s).err())
+}
+
+/// Why the cloud cannot make the draft at any price.
+fn refuses(s: &AppState, order: &Order) -> Option<String> {
+    startable(s)?;
+    let own = settings(s);
+    if (s.book.voices > 1 || own.is_some_and(pack::has_character_voices)) && !cloud::CHARACTER_VOICES {
+        return Some(t("cloud.no_characters"));
+    }
+    let format = own.and_then(|own| own["output_format"].as_str()).map(str::to_owned);
+    let format = format.unwrap_or_else(|| super::formats::output_format(s));
+    let too_long = |format: &str| unread(s).into_iter().find(|(_, c)| is_too_long(s, c, format));
+    if let Some((_, chapter)) = too_long(&format) {
+        let title = super::speak::one_line(&chapter.title);
+        let fits_mp3 = too_long("mp3").is_none();
+        return Some(if own.is_some() {
+            tf("cloud.chapter_too_long_begun", &[("title", &title)])
+        } else if fits_mp3 {
+            tf("cloud.chapter_too_long", &[("title", &title)])
+        } else {
+            tf("cloud.chapter_too_long_split", &[("title", &title)])
+        });
+    }
+    let is_too_large = order.parts().len() > cloud::MOST_CHAPTERS
+        || own.is_none() && s.book.m4b && rest_s(s) > cloud::longest_m4b_s()
+        || order.is_over_the_most(s);
+    is_too_large.then(|| t("cloud.too_large"))
+}
+
+/// Whether the chapter's sound in this format would be larger than the cloud can hand over.
+fn is_too_long(s: &AppState, c: &DraftChapter, format: &str) -> bool {
+    let Some(chars) = c.text_key().chars else { return false };
+    if c.est_s > 0.0 {
+        return c.est_s / read_speed(s) > cloud::longest_chapter_s(format);
+    }
+    (chars + c.title.chars().count()) as u64 > cloud::longest_text(format)
+}
+
+fn says(s: &AppState) -> Option<String> {
+    let again = unlinked(s).and_then(|d| queue::book_again(s, draft_key(d)));
+    let said: Vec<String> = again.into_iter().chain(one_machine(s)).collect();
+    (!said.is_empty()).then(|| said.join(" "))
+}
+
 /// How many chapters of the draft's book are neither read nor ticked, and how many of them the draft does not have.
 fn left_out(s: &AppState) -> (usize, usize) {
     let left = unticked(s).unwrap_or_default();
     (left.len(), left.iter().filter(|(_, drafted)| !drafted).count())
 }
 
+/// When the M4B of the draft's book is made, once the cloud has read what is ticked.
+fn m4b_line(s: &AppState) -> Option<String> {
+    s.book.m4b.then(|| queue::view::m4b_line(s, 0))
+}
+
 /// The ticked chapters that the M4B of the draft's book waits for, and when it is made.
 fn m4b_waits(s: &AppState) -> Option<String> {
     let numbers: Vec<u32> = unread(s).into_iter().map(|(at, _)| at as u32 + 1).collect();
-    let when = s.book.m4b.then(|| queue::view::no_aac(s).unwrap_or_else(|| t("book.m4b_when_all")))?;
+    let is_here = s.book.chooser.place() == Where::Here;
+    let here = || queue::view::no_aac(s).unwrap_or_else(|| t("book.m4b_when_all"));
+    let when = if is_here { s.book.m4b.then(here) } else { m4b_line(s) }?;
     let list = queue::view::ranges(&numbers);
     Some(format!("{} {when}", tn("book.not_read", numbers.len() as u64, &[("list", &list)])))
 }
@@ -1788,11 +1966,193 @@ fn nothing_to_read(s: &AppState) -> String {
     ticks.into_iter().chain(gone).collect::<Vec<_>>().join(" ")
 }
 
-/// Reads the ticked chapters: a new book the first time, then more chapters into the same one.
+fn one_machine(s: &AppState) -> Option<String> {
+    if linked(s).is_some() {
+        return m4b_line(s);
+    }
+    (s.book.m4b || s.book.voices > 1).then(|| t("cloud.one_machine"))
+}
+
+/// What Start would send for this draft, and the model that would read it; else why nothing. What this computer reads
+/// now does not stand in the way.
+fn request(s: &AppState) -> Result<(Value, String), cloud::Lack> {
+    cloud::check_mode(s)?;
+    let d = placeable(s).ok_or_else(|| t("cloud.no_offer"))?;
+    if in_cloud(s).is_some() {
+        return Err(t("cloud.book_reads").into());
+    }
+    if is_read_here(s) || turn::starting(s) {
+        return Err(t("cloud.book_pause").into());
+    }
+    if d.book_id.is_some() && settings(s).is_none() && matches!(s.shell.engine, EngineStatus::Ready { .. }) {
+        return Err(not_opened(s).into());
+    }
+    if !d.chapters.iter().any(|c| c.include) {
+        return Err(t("book.tick_one").into());
+    }
+    if unread(s).is_empty() {
+        return Err(nothing_to_read(s).into());
+    }
+    if size(s) < pack::MIN_PART {
+        return Err(tf("cloud.book_short", &[("n", &grouped(pack::MIN_PART as u64))]).into());
+    }
+    if waits_for_voice(s) {
+        return Err(t("book.wait_voice").into());
+    }
+    let roles = used_roles(s);
+    // A sample has no voice to send before a book starts here.
+    if roles.iter().any(|role| sample(s, *role).is_some()) {
+        return Err(t("cloud.book_sample").into());
+    }
+    let voice = role_voice(s, Role::Narrator).ok_or_else(|| t("book.need_narrator"))?;
+    if roles.iter().any(|role| role_greyed(s, *role).is_some()) {
+        return Err(t("licence.choose_voice").into());
+    }
+    cloud::check_origin(s, &voice.id)?;
+    let own = settings(s);
+    let model = match own {
+        Some(own) => {
+            let own = |key: &str| own[key].as_str().unwrap_or_default();
+            super::speak::read_by(s, own("language"), own("model"), false)
+        }
+        None => super::speak::reads(s, &book_language(s)),
+    };
+    cloud::check_model(s, &model)?;
+    match &s.shell.engine {
+        EngineStatus::Ready { .. } => {}
+        EngineStatus::Idle | EngineStatus::Starting { .. } => return Err(t("book.wait_engine").into()),
+        _ => return Err(shell::engine_down(s, t("book.engine_down")).into()),
+    }
+    if d.book_id.is_some() {
+        let own = own.ok_or_else(|| t("cloud.no_offer"))?;
+        return Ok((rest_params(s, d, own), model));
+    }
+    let (_, params) = start_request(s).ok_or_else(|| t("cloud.no_offer"))?;
+    Ok((params, model))
+}
+
+/// `book.start` of the chapters that the draft's book lacks, with the settings it goes on with here. The one file is
+/// made here, of all chapters.
+fn rest_params(s: &AppState, d: &Draft, own: &Value) -> Value {
+    let mut params = own.clone();
+    if let Some(params) = params.as_object_mut() {
+        params.retain(|_, set| !set.is_null());
+    }
+    settings_now(s, &mut params);
+    params["m4b"] = json!(false);
+    params["title"] = json!(book_title(d));
+    params["format"] = json!(d.file.format);
+    params["chapters"] =
+        unread(s).into_iter().map(|(_, c)| json!({ "title": c.title.trim(), "text": c.text })).collect();
+    params
+}
+
+/// Characters that are read.
+fn size(s: &AppState) -> usize {
+    let title = |c: &DraftChapter| if s.book.read_titles { c.title.chars().count() } else { 0 };
+    let size = |c: &DraftChapter| c.text_key().chars.map(|chars| chars + title(c));
+    unread(s).into_iter().filter_map(|(_, c)| size(c)).sum()
+}
+
+/// What Start sends to the cloud, made anew for each order: the units are counted in what is sent.
+fn cloud_job(s: &AppState) -> Result<(queue::New, pack::Draft), cloud::Lack> {
+    let (params, model) = request(s)?;
+    let voice = role_voice(s, Role::Narrator).ok_or_else(|| t("book.need_narrator"))?;
+    let d = s.book.draft.as_ref().ok_or_else(|| t("cloud.no_offer"))?;
+    let new = queue::New {
+        kind: queue::Kind::Book,
+        text: book_title(d),
+        voice_id: voice.id.clone(),
+        voice: voice.name.clone(),
+        lang: book_language(s),
+        preset: preset(s, Job::Book),
+        params: Value::Null,
+        accent: None,
+        away: None,
+    };
+    Ok((new, pack::book(params, &model)))
+}
+
+fn follow_place(s: &mut AppState) -> bool {
+    let order = s.book.chooser.needs_order().then(|| order(s)).flatten();
+    chooser::follow(s, chooser, order.as_ref(), true)
+}
+
+/// Pause and Cancel, or Remove from the queue, stand in the bar in place of Start.
+fn is_read_here(s: &AppState) -> bool {
+    turn::waits(s) || linked(s).is_some_and(|b| b.status == "running")
+}
+
+pub fn where_overlay(s: &AppState, p: Palette) -> Option<El> {
+    if !s.book.chooser.choosing || placeable(s).is_none() {
+        return None;
+    }
+    let is_open = in_cloud(s).is_none() && !unread(s).is_empty();
+    let here = startable(s).filter(|_| is_open);
+    let here = here.and_then(|_| super::speed::time_for(&[(make_rate(s, Job::Book), rest_s(s))]));
+    s.book.chooser.menu(s, p, order(s).as_ref(), here)
+}
+
+fn speed(s: &AppState) -> f32 {
+    s.speak.speed.max(0.5)
+}
+
+/// Seconds of speech in what is not read yet: a book keeps the speed it was begun with.
+fn rest_s(s: &AppState) -> f32 {
+    unread_s(s) / read_speed(s)
+}
+
+fn read_speed(s: &AppState) -> f32 {
+    let own = settings(s).and_then(|own| own["speed"].as_f64());
+    own.map_or_else(|| speed(s), |own| (own as f32).max(0.5))
+}
+
 fn read_book(s: &mut AppState) {
     if s.book.link_req.is_some() {
         return;
     }
+    if s.book.chooser.place() != Where::Here && s.book.renaming.is_some() {
+        commit_rename(s);
+    }
+    let Some(pressed) = chooser::pressed(s, chooser, is_read_here(s)) else { return };
+    if s.book.chooser.place() != Where::Here && s.relocate.busy() {
+        return shell::toast(s, Tone::Warning, t("data.moving"));
+    }
+    let order = order(s);
+    match pressed.go(s, order.as_ref()) {
+        Press::Here => read_here(s),
+        Press::Cloud(go) => {
+            if let Ok((new, draft)) = cloud_job(s) {
+                let begun = begun(s);
+                let sent = chooser::send(s, go, new, draft);
+                if let (Some(id), Some((begun, folder))) = (sent, begun) {
+                    keep_settings(s, &begun.id);
+                    s.queue.begins(id, begun, folder);
+                }
+            }
+        }
+        Press::Asked | Press::Refused | Press::Covered => {}
+    }
+}
+
+/// What the item keeps of the draft's book, and the folder that the book has already.
+fn begun(s: &AppState) -> Option<(queue::Begun, Option<PathBuf>)> {
+    let b = linked(s)?;
+    let sent = unread(s).into_iter().map(|(at, c)| queue::Sent { number: at as u32 + 1, key: c.key() }).collect();
+    let folder = b.folder.clone().filter(|_| has_files(s));
+    Some((queue::Begun { id: b.id.clone(), sent, asks_m4b: s.book.m4b, ..Default::default() }, folder))
+}
+
+/// The book goes on with what the screen shows, as when it is read on here.
+fn keep_settings(s: &mut AppState, id: &str) {
+    let mut params = json!({ "id": id });
+    settings_now(s, &mut params);
+    skip_now(s, &mut params);
+    set_book(s, params);
+}
+
+/// Reads the ticked chapters: a new book the first time, then more chapters into the same one.
+fn read_here(s: &mut AppState) {
     if linked(s).is_none() {
         start(s);
         return;
@@ -2265,6 +2625,7 @@ fn forget_book(s: &mut AppState, id: &str) {
     let (m, p) = protocol::book_id_request("book.delete", id);
     if let Some(req) = shell::request(s, m, p) {
         s.book.changes.insert(req);
+        cloud::book_ended(s, id, &cloud::Ended::Deleted);
         s.book.recent.retain(|b| b.id != id);
         for slot in [&mut s.book.project, &mut s.book.aside] {
             slot.take_if(|p| p.id == id);
@@ -2509,7 +2870,8 @@ fn on_response(s: &mut AppState, id: u64, result: &Result<Value, protocol::Engin
                 if e.code != "not_found" {
                     let times = failed.map_or(0, |failed| failed.times).saturating_add(1);
                     let wait = if times < QUIET_FAILURES { 2.0 } else { LINK_LATER };
-                    s.book.link_failed = Some(LinkFailed { times, again_at: shell::clock_now(s) + wait });
+                    s.book.link_failed =
+                        Some(LinkFailed { times, why: friendly(&e), again_at: shell::clock_now(s) + wait });
                 }
             }
         }
@@ -2565,6 +2927,32 @@ fn on_response(s: &mut AppState, id: u64, result: &Result<Value, protocol::Engin
     }
 }
 
+/// The cloud has the engine go on with a book.
+pub(super) fn goes_on(s: &mut AppState, started: &Value) {
+    let Ok(st) = protocol::parse_result::<BookStarted>(started.clone()) else { return };
+    turn::heard(s, &st.id);
+    if let Some(b) = s.book.project.as_mut().filter(|b| b.id == st.id) {
+        b.job = st.job;
+    }
+    super::speak::job_notes(s, st.accent_note.as_deref(), st.reference_note.as_deref());
+    request_list(s);
+}
+
+/// The engine has put a chapter from the cloud into this book.
+pub(super) fn took(s: &mut AppState, book: &Value) {
+    if let Ok(new) = protocol::parse_result::<BookSummary>(book.clone())
+        && let Some(old) = s.book.project.iter_mut().chain(&mut s.book.aside).find(|old| old.id == new.id)
+    {
+        let has_more = new.chapter_list.len() > old.chapter_list.len();
+        s.book.settings = Some((new.id.clone(), book["settings"].clone()));
+        *old = new;
+        if has_more {
+            link_book(s);
+        }
+    }
+    request_list(s);
+}
+
 fn of_active_voice(s: &AppState, b: &BookSummary) -> bool {
     b.voice_id.is_some() && b.voice_id == s.shell.active_voice
 }
@@ -2595,6 +2983,17 @@ fn on_event(s: &mut AppState, name: &str, data: &Value) {
         turn::heard(s, id);
     }
     let shown = s.book.project.as_ref().is_some_and(|p| p.id == id);
+    if matches!(name, "book.done" | "book.paused" | "book.error") {
+        let lacks_m4b = data["m4b_requested"] == true && data["m4b"].is_null();
+        let count = |key: &str| data[key].as_u64().and_then(|n| usize::try_from(n).ok());
+        let unread = count("chapters").zip(count("chapters_done")).map(|(all, done)| all.saturating_sub(done));
+        let ended =
+            if name == "book.done" { cloud::Ended::Done { lacks_m4b } } else { cloud::Ended::Stopped { unread } };
+        cloud::book_ended(s, id, &ended);
+    }
+    if let Some(left) = data["chapters_left"].as_u64().filter(|_| name == "book.chapter") {
+        cloud::chapter_read(s, id, usize::try_from(left).unwrap_or(usize::MAX));
+    }
     match name {
         "book.progress" if shown => {
             let Ok(pr) = serde_json::from_value::<BookProgress>(data.clone()) else { return };
@@ -2850,6 +3249,7 @@ fn keep_draft(s: &mut AppState) -> bool {
 pub fn settle(s: &mut AppState) -> bool {
     let mut changed = drop_stale_cast(s) | super::unsure::settle(s);
     ask_settings(s);
+    changed |= follow_place(s);
     ask_status(s);
     if s.book.relink && matches!(s.shell.engine, EngineStatus::Ready { .. }) {
         s.book.relink = false;
@@ -3174,7 +3574,12 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
     let linked = linked(s);
     let block = read_blocker(s);
     let voice = role_voice(s, Role::Narrator).map(|v| v.name.clone()).unwrap_or_else(|| t("book.no_voice"));
-    let hint = block.clone().unwrap_or_else(|| {
+    let hint = |block: Option<String>| {
+        if let Some(why) = block {
+            let why = if in_cloud(s).is_some() { t("cloud.book_wait") } else { why };
+            let at_the_end = in_cloud(s).and_then(|_| m4b_line(s));
+            return std::iter::once(why).chain(at_the_end).collect::<Vec<_>>().join(" ");
+        }
         if linked.is_some() {
             if lacks_only_m4b(s) {
                 let button = goes_on_with(s, linked.map_or("", |b| &b.id));
@@ -3196,33 +3601,61 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
                 ("format", &super::formats::output_format(s).to_uppercase()),
             ],
         )
-    });
+    };
     let starting = turn::starting(s);
     let read = match starting {
         true => t("book.starting"),
         false if super::queue::waits_turn(s) => t("speak.add_to_queue"),
         false => t("book.read"),
     };
+    let mut least_h = CHAPTERS_H;
     let bar = match linked.filter(|b| b.status == "running") {
-        None if turn::waits(s) => queue_bar(s, p),
-        Some(b) => project_bar(s, p, b),
+        None if turn::waits(s) => {
+            let _ = s.book.chooser.bar(s, p, None, true);
+            queue_bar(s, p)
+        }
+        Some(b) => {
+            let chip = s.book.chooser.bar(s, p, None, true).chip;
+            project_bar(s, p, b, chip)
+        }
         None if linked.is_some_and(|b| other_mode(s, b).is_some()) => other_mode_bar(s, p),
         None if let Some(b) = linked.filter(|b| b.status == "paused" && !starting) => {
-            paused_bar(s, p, b, (block.is_some(), hint))
+            let bar = s.book.chooser.bar(s, p, order(s).as_ref(), false);
+            if bar.chip.is_some() {
+                least_h = BEGUN_CHAPTERS_H;
+            }
+            let is_blocked = block.is_some();
+            paused_bar(s, p, b, (is_blocked, hint(block)), bar)
         }
         None => {
-            let voice = other_voice(s).filter(|_| block.is_none()).map(|said| (said, p.warn));
-            let hints = voice.into_iter().chain([(hint, if block.is_some() { p.warn } else { p.text_faint })]);
-            let hints = hints.map(|(said, ink)| text(said).font(ty::CAPTION).color(ink).wrap()).collect();
-            let start = Button::new(read)
+            let chooser::Bar { chip, send } = s.book.chooser.bar(s, p, order(s).as_ref(), false);
+            let send = send.map(chooser::Label::text);
+            let block = block.filter(|_| send.is_none());
+            let is_off = block.is_some();
+            let glyph = if send.is_some() { &icons::COIN } else { &icons::SPARKLE };
+            let start = send.unwrap_or(read);
+            let start = Button::new(start)
                 .primary()
                 .large()
-                .icon(&icons::SPARKLE)
+                .icon(glyph)
                 .key("book-start")
-                .disabled(block.is_some() || starting || s.book.link_req.is_some())
+                .disabled(is_off || starting || s.book.link_req.is_some())
                 .on_press(read_book)
                 .build(p);
-            still_bar(s, p, t("book.ready_to_read"), hints, vec![start])
+            // Side by side they leave no room for the words in the smallest window, and above each other none for the
+            // chapters of a book with its progress.
+            let (here, above) = if linked.is_some() { (chip, None) } else { (None, chip) };
+            if here.is_some() {
+                least_h = BEGUN_CHAPTERS_H;
+            }
+            let voice = other_voice(s).filter(|_| !is_off).map(|said| (said, p.warn));
+            let hints = voice.into_iter().chain([(hint(block), if is_off { p.warn } else { p.text_faint })]);
+            let hints = hints.map(|(said, ink)| text(said).font(ty::CAPTION).color(ink).wrap()).collect();
+            let start = match above {
+                Some(chip) => col().gap(8.0).child(row().w_full().justify_end().child(chip)).child(start),
+                None => start,
+            };
+            still_bar(s, p, t("book.ready_to_read"), here, hints, vec![start])
         }
     };
     let mut c =
@@ -3245,9 +3678,8 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
     if let Some(b) = linked.filter(|b| b.status == "running" || b.chapters_done > 0) {
         c = c.child(progress_block(s, p, b)).children(crew);
     }
-    let chapters = chapter_scroller(p, Some(select_all_row(p, d)), list);
-    let two_rows = if beside_crew { chapters.min_h(136.0) } else { chapters };
-    c = c.child(two_rows).children(turn::again_line(s, p));
+    let least_h = if beside_crew { 136.0 } else { least_h };
+    c = c.child(chapter_scroller(p, Some(select_all_row(p, d)), list, least_h)).children(turn::again_line(s, p));
     let cast = || {
         col()
             .key("book-cast-scroll")
@@ -3269,8 +3701,9 @@ fn folder_button(s: &AppState) -> Option<Button> {
     })
 }
 
-fn still_bar(s: &AppState, p: Palette, title: String, hints: Vec<El>, buttons: Vec<El>) -> El {
-    let title = text(title).font(ty::LABEL).color(p.text);
+fn still_bar(s: &AppState, p: Palette, title: String, chip: Option<El>, hints: Vec<El>, buttons: Vec<El>) -> El {
+    let title = text(bar_title(s, title)).key("book-ready").font(ty::LABEL).color(p.text);
+    let title = beside(title, chip);
     let folder = folder_button(s);
     // Beside the others "Read all chapters again" leaves the hints too little width in the smallest window.
     let (above, title, folder) = match reread_all_button(s, p) {
@@ -3341,31 +3774,45 @@ pub(super) fn goes_on_with(s: &AppState, id: &str) -> String {
     t(if known.is_some_and(|b| b.status == "paused") { "book.resume" } else { "book.read" })
 }
 
-fn paused_bar(s: &AppState, p: Palette, b: &BookSummary, (blocked, hint): (bool, String)) -> El {
+/// How many chapters of the draft's book the cloud has still to give, or else `other`.
+fn bar_title(s: &AppState, other: String) -> String {
+    in_cloud(s).map_or(other, |begun| {
+        let n = begun.sent.len().saturating_sub(begun.taken.len()) as u64;
+        tn("cloud.book_reads_n", n, &[("n", &grouped(n))])
+    })
+}
+
+fn paused_bar(s: &AppState, p: Palette, b: &BookSummary, (is_blocked, hint): (bool, String), bar: chooser::Bar) -> El {
+    let send = bar.send.map(chooser::Label::text);
+    let is_sent = send.is_some();
+    let blocked = is_blocked && !is_sent;
     let hints = if blocked {
         vec![(hint, p.warn)]
     } else {
         let voice = other_voice(s).map(|said| (said, p.warn));
-        let in_line = super::queue::waits_turn(s).then(|| (t("queue.resume_in_line"), p.text_faint));
+        let in_line = (!is_sent && super::queue::waits_turn(s)).then(|| (t("queue.resume_in_line"), p.text_faint));
         voice.into_iter().chain(in_line).chain([(hint, p.text_faint)]).collect()
     };
     let ready = matches!(s.shell.engine, EngineStatus::Ready { .. });
     let hints = hints.into_iter().map(|(said, ink)| text(said).font(ty::CAPTION).color(ink).wrap()).collect();
-    let cancel = Button::new(t("book.cancel"))
-        .ghost()
-        .key("book-cancel")
-        .help(turn::cancel_help(s, &b.id))
-        .on_press(|s| stop(s, "cancel"))
-        .build(p);
-    let resume = Button::new(t("book.resume"))
+    let glyph = if is_sent { &icons::COIN } else { &icons::PLAY };
+    let cancel = in_cloud(s).is_none().then(|| {
+        Button::new(t("book.cancel"))
+            .ghost()
+            .key("book-cancel")
+            .help(turn::cancel_help(s, &b.id))
+            .on_press(|s| stop(s, "cancel"))
+            .build(p)
+    });
+    let resume = Button::new(send.unwrap_or_else(|| t("book.resume")))
         .primary()
         .large()
-        .icon(&icons::PLAY)
+        .icon(glyph)
         .key("book-resume")
         .disabled(blocked || !ready || s.book.link_req.is_some())
         .on_press(read_book)
         .build(p);
-    still_bar(s, p, status_word(b).0, hints, vec![cancel, resume])
+    still_bar(s, p, status_word(b).0, bar.chip, hints, cancel.into_iter().chain([resume]).collect())
 }
 
 fn other_mode_bar(s: &AppState, p: Palette) -> El {
@@ -3499,6 +3946,9 @@ fn roles_view(s: &AppState, p: Palette) -> El {
     let mut c = col().key("book-roles").w_full().gap(6.0);
     for role in roles {
         c = c.child(role_row(s, p, role, blocker.is_none())).children(samples::waits_line(s, p, role));
+    }
+    if in_cloud(s).is_some() {
+        return c;
     }
     if reading_locked(s) {
         return c.child(text(t("book.locked")).font(ty::CAPTION).color(p.text_faint).wrap());
@@ -3728,7 +4178,12 @@ fn role_menu(s: &AppState, p: Palette, role: Role) -> El {
     )
 }
 
-fn chapter_scroller(p: Palette, head: Option<El>, list: El) -> El {
+/// The least height of the list of chapters.
+const CHAPTERS_H: f32 = 120.0;
+/// The same under the progress of a begun book, with the cloud's chip in the bar.
+const BEGUN_CHAPTERS_H: f32 = 96.0;
+
+fn chapter_scroller(p: Palette, head: Option<El>, list: El, least_h: f32) -> El {
     let scroll = col()
         .key("book-chapters-scroll")
         .w_full()
@@ -3741,7 +4196,7 @@ fn chapter_scroller(p: Palette, head: Option<El>, list: El) -> El {
         .key("book-chapters")
         .w_full()
         .grow(1.0)
-        .min_h(120.0)
+        .min_h(least_h)
         .padding(6.0)
         .child(col().w_full().grow(1.0).min_h(0.0).gap(4.0).children(head).child(scroll))
 }
@@ -3897,7 +4352,11 @@ fn draft_row(s: &AppState, p: Palette, i: usize, c: &DraftChapter, last: bool, l
     }
     let meta = cells.child(count);
     if let Some((b, row)) = book_row(s, c) {
-        r = read_cells(s, p, r, meta, b, row);
+        r = read_cells(s, p, r, meta, b, row, cloud_reads(s, c));
+    } else if cloud_reads(s, c) {
+        let (mark, help) = cloud_mark(p);
+        let state = el().key(format!("book-new-state{i}")).size(28.0, 28.0).center().label(help.clone()).help(help);
+        r = r.child(meta).child(state.child(mark));
     } else {
         if !last {
             r = r.child(small_icon(p, format!("book-merge{i}"), &MERGE, &t("book.join_next"), move |s| {
@@ -3999,7 +4458,7 @@ fn progress_block(s: &AppState, p: Palette, b: &BookSummary) -> El {
         Some(est) => tf("book.audio_of_about", &[("len", &fmt_len(tot.audio_s)), ("est", &fmt_len(est))]),
         None => tf("book.audio_len", &[("len", &fmt_len(tot.audio_s))]),
     }];
-    facts.extend(time_left(s, b));
+    facts.extend(time_left(s, b).filter(|_| making || in_cloud(s).is_none()));
     let speed = if running { tot.speed } else { tot.rtf.filter(|r| *r > 0.0 && b.status == "done").map(|r| 1.0 / r) };
     let in_panel = running && super::receivers::has_crew(s);
     if let Some(speed) = speed.filter(|speed| *speed > 0.0 && !making && !in_panel) {
@@ -4039,7 +4498,16 @@ fn progress_block(s: &AppState, p: Palette, b: &BookSummary) -> El {
         })
 }
 
-fn project_bar(s: &AppState, p: Palette, b: &BookSummary) -> El {
+fn beside(said: El, chip: Option<El>) -> El {
+    match chip {
+        Some(chip) => {
+            row().key("book-bar-title").w_full().gap(8.0).center_y().child(said.grow(1.0).min_w(0.0).wrap()).child(chip)
+        }
+        None => said,
+    }
+}
+
+fn project_bar(s: &AppState, p: Palette, b: &BookSummary, chip: Option<El>) -> El {
     let going_on = s.book.stopping.is_none();
     let (title, hint) = if let Some(wait) = s.book.memory_wait.filter(|_| going_on) {
         (t("book.memory_wait"), tf("book.memory_wait_hint", &[("len", &fmt_len(wait))]))
@@ -4066,7 +4534,7 @@ fn project_bar(s: &AppState, p: Palette, b: &BookSummary) -> El {
                 .grow(1.0)
                 .min_w(0.0)
                 .gap(2.0)
-                .child(text(title).font(ty::LABEL).color(p.text))
+                .child(beside(text(title).font(ty::LABEL).color(p.text), chip))
                 .child(text(hint).font(ty::CAPTION).color(p.text_faint).wrap()),
         )
         .child(
@@ -4387,6 +4855,167 @@ pub fn scene_imported(s: &mut AppState) {
         totals: protocol::BookTotals { audio_s: 31_200.0, ..Default::default() },
         ..Default::default()
     }];
+}
+
+/// Two hours in seven chapters, sent to three machines.
+pub(super) fn scene_where_menu(s: &mut AppState) {
+    scene_imported(s);
+    super::speak::demo_models(s);
+    s.speak.model = "zonos".into();
+    s.book.m4b = false;
+    if let Some(d) = &mut s.book.draft {
+        for chapter in &mut d.chapters {
+            chapter.text = "word ".repeat(chapter.words as usize);
+        }
+    }
+    cloud::demo(s);
+    let order = order(s);
+    chooser::pick(s, chooser, order.as_ref(), Where::Cloud { tier: 1 });
+    s.book.chooser.choosing = true;
+}
+
+/// The menu on a book that this computer has read, in Personal mode.
+pub(super) fn scene_where_finished(s: &mut AppState) {
+    scene_finished(s);
+    cloud::demo(s);
+    licence::demo(s, true, false);
+    s.book.chooser.choosing = true;
+}
+
+pub(super) fn scene_where_origin(s: &mut AppState) {
+    scene_where_menu(s);
+    s.shell.voices[0].origin_unknown = true;
+    follow_place(s);
+    s.book.chooser.choosing = true;
+}
+
+/// The menu on a book that was begun on this computer.
+pub(super) fn scene_where_begun(s: &mut AppState) {
+    demo_begun(s, "paused", 3, (37, 112));
+    s.book.chooser.choosing = true;
+}
+
+/// The same with all that a menu can say under its offers.
+pub(super) fn scene_where_begun_m4b(s: &mut AppState) {
+    demo_begun(s, "paused", 3, (37, 112));
+    s.book.m4b = true;
+    s.cloud.balance = Some(1);
+    s.book.chooser.choosing = true;
+}
+
+/// The menu while this computer reads the book.
+pub(super) fn scene_where_begun_runs(s: &mut AppState) {
+    demo_begun(s, "running", 3, (37, 112));
+    s.book.chooser.choosing = true;
+}
+
+/// The cloud reads the last six chapters, and two of them are in the book.
+pub(super) fn scene_cloud_reads(s: &mut AppState) {
+    demo_begun(s, "paused", 5, (0, 0));
+    let draft = s.book.draft.as_ref().expect("a book is open");
+    let project = draft.book_id.clone().expect("a book is open");
+    let keys: Vec<u64> = draft.chapters[3..].iter().map(DraftChapter::key).collect();
+    queue::view::demo_begun(s, &project, &keys, 2);
+}
+
+pub(super) fn scene_cloud_reads_m4b(s: &mut AppState) {
+    scene_cloud_reads(s);
+    s.book.m4b = true;
+}
+
+/// The menu while two chapters of a book with an M4B are left out.
+pub(super) fn scene_where_begun_left(s: &mut AppState) {
+    scene_where_begun_m4b(s);
+    untick(s, 3..5);
+}
+
+pub(super) fn scene_cloud_reads_left(s: &mut AppState) {
+    scene_cloud_reads_m4b(s);
+    untick(s, 7..9);
+}
+
+/// The ticked chapters are read, and two others are not.
+pub(super) fn scene_begun_left(s: &mut AppState) {
+    demo_begun(s, "paused", CHAPTERS.len() - 2, (0, 0));
+    s.book.m4b = true;
+    untick(s, CHAPTERS.len() - 2..CHAPTERS.len());
+}
+
+/// This computer is to read on, with two chapters unticked.
+pub(super) fn scene_begun_unticked(s: &mut AppState) {
+    demo_begun(s, "paused", 3, (0, 0));
+    s.book.m4b = true;
+    untick(s, 3..5);
+}
+
+pub(super) fn scene_m4b_missing(s: &mut AppState) {
+    demo_begun(s, "error", CHAPTERS.len(), (0, 0));
+    s.book.m4b = true;
+}
+
+/// All chapters are in, some of them from the cloud.
+pub(super) fn scene_cloud_done(s: &mut AppState) {
+    demo_begun(s, "done", CHAPTERS.len(), (0, 0));
+}
+
+/// A book of Commercial mode with texts of their real length.
+fn demo_begun(s: &mut AppState, status: &str, done: usize, seg: (u32, u32)) {
+    scene_project(s, status, done, seg);
+    super::speak::demo_models(s);
+    s.speak.model = "zonos".into();
+    s.book.m4b = false;
+    cloud::demo(s);
+    let chapters = &mut s.book.draft.as_mut().expect("scene_project opens one").chapters;
+    for (i, chapter) in chapters.iter_mut().enumerate() {
+        chapter.text = format!("{i} {}", "word ".repeat(chapter.words as usize));
+    }
+    s.book.book_texts = chapters.iter().map(|c| BookText { key: c.key(), text: c.text.clone() }).collect();
+    let voice = role_voice(s, Role::Narrator).map(|v| v.id.clone());
+    let project = s.book.project.as_mut().expect("scene_project opens one");
+    project.licence = Some("MVX-0427193".into());
+    let settings = json!({
+        "voice_id": voice, "language": "en", "model": "zonos", "speed": 1.0, "output_format": "mp3", "m4b": false,
+        "voices": { "men": null, "women": null }, "cast": null, "accent": "own", "quality": "best",
+    });
+    s.book.settings = Some((project.id.clone(), settings));
+}
+
+/// The balance covers the first speed only.
+pub(super) fn scene_where_short(s: &mut AppState) {
+    scene_where_menu(s);
+    let order = order(s);
+    chooser::pick(s, chooser, order.as_ref(), Where::Cloud { tier: 0 });
+    let offers = order.map(|order| cloud::offers(s, cloud::Kind::Book, "zonos", order.parts()));
+    s.cloud.balance = offers.and_then(|offers| Some(offers.first()?.credits.into()));
+    s.book.chooser.choosing = true;
+}
+
+/// A book in one file, or with character voices.
+pub(super) fn scene_where_one(s: &mut AppState, characters: bool) {
+    scene_where_menu(s);
+    s.book.m4b = true;
+    s.book.voices = if characters { 2 } else { 1 };
+    let order = order(s);
+    chooser::pick(s, chooser, order.as_ref(), Where::Cloud { tier: 1 });
+    s.book.chooser.choosing = true;
+}
+
+/// The same draft was sent before.
+pub(super) fn scene_where_again(s: &mut AppState) {
+    scene_where_menu(s);
+    let key = s.book.draft.as_ref().map(draft_key).unwrap_or_default();
+    queue::view::demo_sent(s, key);
+}
+
+/// A chapter whose sound would be larger than the cloud can hand over.
+pub(super) fn scene_where_too_long(s: &mut AppState) {
+    scene_where_menu(s);
+    if let Some(chapter) = s.book.draft.as_mut().and_then(|d| d.chapters.iter_mut().find(|c| c.include)) {
+        chapter.title =
+            "What the Captain Said to the Crew on the Morning After the Storm, and What They Answered".into();
+        chapter.est_s = 20_000.0;
+    }
+    s.book.chooser.choosing = true;
 }
 
 pub fn scene_imported_uk(s: &mut AppState) {
@@ -6072,5 +6701,1158 @@ mod m4b_tests {
     fn many_chapters_are_named_as_ranges() {
         assert_eq!(queue::view::ranges(&[3, 4, 5, 6, 7, 9]), "3–7, 9");
         assert_eq!(queue::view::ranges(&[1, 3, 5, 7, 9, 11, 13]), "1, 3, 5, 7, 9, 11, …");
+    }
+}
+
+#[cfg(all(test, not(feature = "appstore")))]
+mod away_tests {
+    use super::*;
+    use crate::i18n::{Lang, set_for_thread};
+    use crate::ui::cloud::chooser::tests::{ORDER_CHANGED, asks_in_the_menu, says_why};
+    use crate::ui::{away::pack, queue};
+    use rune::Tx;
+    use rune::runtime::{Env, Runtime};
+
+    const PRICE_CHANGED: &str = "The price changed. Choose again.";
+    const TOO_LARGE: &str = "This is too large for the cloud.";
+    const TOO_LONG: &str = "The chapter \"Part\" is too long for the cloud. Split it, or choose MP3.";
+    const NO_CHARACTERS: &str =
+        "The cloud cannot find who speaks in a book yet, so a book with character voices is made on this computer.";
+    const ONE_MACHINE: &str = "One M4B file and character voices are made by one machine, so there is one speed.";
+
+    /// Three ticked chapters of these characters with their titles, and one that is not ticked.
+    fn opened(sizes: [usize; 3]) -> AppState {
+        set_for_thread(Lang::En);
+        let mut s = AppState::default();
+        scene_imported(&mut s);
+        crate::ui::speak::demo_models(&mut s);
+        s.speak.model = "zonos".into();
+        s.book.m4b = false;
+        s.shell.asked = Some(Vec::new());
+        let chapters = &mut s.book.draft.as_mut().unwrap().chapters;
+        chapters.truncate(4);
+        for (chapter, size) in chapters[1..].iter_mut().zip(sizes) {
+            chapter.title = "Part".into();
+            chapter.text = "a".repeat(size - 4);
+        }
+        s
+    }
+
+    fn ready(sizes: [usize; 3]) -> AppState {
+        let mut s = opened(sizes);
+        cloud::demo(&mut s);
+        s
+    }
+
+    const SIZES: [usize; 3] = [10_000, 20_000, 26_000];
+
+    /// The cloud is chosen, and the user agreed to its text before.
+    fn chosen() -> AppState {
+        let mut s = ready(SIZES);
+        s.settings.cloud_consent.insert(cloud::Kind::Book, 1);
+        choose(&mut s, 0);
+        s
+    }
+
+    fn choose(s: &mut AppState, tier: u8) {
+        let order = order(s);
+        chooser::pick(s, chooser, order.as_ref(), Where::Cloud { tier });
+        assert_eq!(s.book.chooser.place(), Where::Cloud { tier });
+        seen(s);
+    }
+
+    fn choose_here(s: &mut AppState) {
+        chooser::pick(s, chooser, None, Where::Here);
+        seen(s);
+    }
+
+    /// As after a frame that the user had time to read.
+    fn seen(s: &mut AppState) {
+        let _ = draft_view(s, Palette::new(), s.book.draft.as_ref().unwrap());
+        s.book.chooser.demo_read();
+    }
+
+    fn window(s: AppState) -> Runtime<AppState> {
+        let text = rune::text::TextSystem::new(&[crate::NOTO_REGULAR, crate::NOTO_BOLD], ("Noto Sans", "Noto Sans"));
+        let mut rt = Runtime::with_text(s, crate::ui::view, (1040.0, 900.0), Env::new(true, 1.0), text);
+        rt.poll = Some(|s, _, tx| {
+            shell::settle(s, tx);
+            false
+        });
+        draw(&mut rt);
+        rt
+    }
+
+    /// Long enough for the next press to count.
+    fn draw(rt: &mut Runtime<AppState>) {
+        rt.frame(0.0);
+        rt.frame(0.6);
+        for _ in 0..40 {
+            if !rt.frame(0.1) {
+                break;
+            }
+        }
+    }
+
+    fn click(rt: &mut Runtime<AppState>, key: &str) {
+        rt.click(key);
+        draw(rt);
+    }
+
+    fn has(rt: &Runtime<AppState>, key: &str) -> bool {
+        rt.elements().iter().any(|e| e.path.rsplit('/').next() == Some(key))
+    }
+
+    fn said(rt: &Runtime<AppState>, key: &str) -> Vec<String> {
+        let inside = |path: &str| path.split('/').any(|part| part == key);
+        rt.elements().into_iter().filter(|e| inside(&e.path)).filter_map(|e| e.text).collect()
+    }
+
+    fn toasts(s: &AppState) -> Vec<&str> {
+        s.shell.toasts.iter().map(|toast| toast.text.as_str()).collect()
+    }
+
+    /// Chapters that are each short enough, and more than 40 hours together.
+    fn lengthen(s: &mut AppState) {
+        let chapters = &mut s.book.draft.as_mut().unwrap().chapters;
+        *chapters = vec![DraftChapter { est_s: 14_500.0, ..chapters[1].clone() }; 10];
+    }
+
+    /// The items for the cloud, and whether a book was started here.
+    fn made(s: &AppState) -> (usize, bool) {
+        let started = s.shell.asked.iter().flatten().any(|(method, _)| method == "book.start");
+        (s.queue.items.iter().filter(|i| i.away.is_some()).count(), started)
+    }
+
+    fn heavy() -> std::sync::RwLockReadGuard<'static, ()> {
+        crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner())
+    }
+
+    #[test]
+    fn without_the_cloud_the_tab_is_as_before() {
+        let _heavy = heavy();
+        let all = |s: AppState| {
+            let rt = window(s);
+            assert!(!has(&rt, "where"));
+            rt.elements()
+                .into_iter()
+                .map(|e| (e.path, e.text))
+                .filter(|(path, _)| path.contains("/book-panel"))
+                .collect::<Vec<_>>()
+        };
+        let before = all(opened(SIZES));
+        assert!(before.len() > 30);
+        let closed: [fn(&mut AppState); 2] = [cloud::demo_closed, licence::demo_none];
+        for close in closed {
+            let mut s = ready(SIZES);
+            close(&mut s);
+            assert_eq!(all(s), before);
+        }
+    }
+
+    #[test]
+    fn without_the_cloud_start_is_the_local_start_at_once() {
+        let mut s = opened(SIZES);
+        read_book(&mut s);
+        assert_eq!(made(&s), (0, true));
+    }
+
+    #[test]
+    fn the_order_is_what_would_be_sent() {
+        let mut s = ready(SIZES);
+        let chapters = &mut s.book.draft.as_mut().unwrap().chapters;
+        chapters[2].text = " * * *".into();
+        for (titles, m4b, parts) in [
+            (true, false, vec![10_000, 26_000]),
+            (false, false, vec![9_996, 25_996]),
+            (true, true, vec![36_000]),
+            (false, true, vec![35_992]),
+        ] {
+            (s.book.read_titles, s.book.m4b) = (titles, m4b);
+            let order = order(&s).unwrap();
+            let (params, model) = request(&s).unwrap();
+            let draft = pack::book(params, &model);
+            assert_eq!((order.parts(), &draft.parts, draft.model.as_str()), (&parts[..], &parts, "zonos"));
+        }
+        s.book.draft.as_mut().unwrap().chapters.iter_mut().for_each(|c| c.include = false);
+        assert_eq!(order(&s), None);
+    }
+
+    #[test]
+    fn a_draft_has_the_chip_and_so_has_a_begun_book() {
+        let _heavy = heavy();
+        let rt = window(ready(SIZES));
+        assert_eq!((said(&rt, "where"), said(&rt, "book-start")), (vec!["This computer".into()], vec![t("book.read")]));
+        let mut s = ready(SIZES);
+        begin(&mut s);
+        assert_eq!(said(&window(s), "where"), ["This computer"]);
+        assert_eq!(order(&ready([500, 500, 999])), None, "as short as in Speak");
+        assert!(order(&ready([500, 500, 1_000])).is_some());
+    }
+
+    #[test]
+    fn the_menu_says_why_the_cloud_does_not_take_the_book() {
+        let _heavy = heavy();
+        fn draft(s: &mut AppState) -> &mut Draft {
+            s.book.draft.as_mut().unwrap()
+        }
+        fn resize(s: &mut AppState, size: usize) {
+            for chapter in &mut draft(s).chapters[1..] {
+                (chapter.text, chapter.key) = ("a".repeat(size), OnceLock::new());
+            }
+        }
+        type Change = fn(&mut AppState);
+        let cases: [(Change, &str, Change); 15] = [
+            (
+                |s| licence::demo(s, true, false),
+                "The cloud works in Commercial mode only.",
+                |s| licence::demo(s, true, true),
+            ),
+            (
+                |s| {
+                    begin(s);
+                    s.book.settings = None;
+                },
+                "A book is being opened.",
+                begin,
+            ),
+            (
+                |s| {
+                    begin(s);
+                    s.book.project.as_mut().unwrap().status = "running".into();
+                },
+                "This book is being read here. Pause it first.",
+                begin,
+            ),
+            (
+                |s| {
+                    begin(s);
+                    draft(s).chapters.iter_mut().zip(0..).for_each(|(c, at)| c.include = at == 1);
+                },
+                "2 chapters of this book are not read yet. Tick them to read them.",
+                |s| draft(s).chapters[2].include = true,
+            ),
+            (
+                |s| {
+                    begin(s);
+                    send_begun(s);
+                },
+                "The cloud is reading this book. Wait for it, or cancel it in the Queue.",
+                |s| s.queue.stopped(s.queue.items[0].id),
+            ),
+            (
+                |s| draft(s).chapters.iter_mut().for_each(|c| c.include = false),
+                "Tick at least one chapter.",
+                |s| draft(s).chapters.iter_mut().for_each(|c| c.include = true),
+            ),
+            (|s| resize(s, 600), "The cloud takes 2,000 characters or more. Tick more chapters.", |s| resize(s, 700)),
+            (|s| samples::add(s, Role::Narrator), "Wait for the voice being made.", |s| s.queue.items.clear()),
+            (
+                |s| s.book.cast.imports.push((9, Role::Narrator)),
+                "Wait for the voice being made.",
+                |s| s.book.cast.imports.clear(),
+            ),
+            (
+                |s| s.book.cast.samples.push((Role::Narrator, json!({ "path": "/t/a.wav", "reference": "/t/r.wav" }))),
+                "A new voice made for this book is not among your voices yet. Pick another voice, or start the book \
+                 here.",
+                |s| s.book.cast.samples.clear(),
+            ),
+            (
+                |s| (s.shell.active_voice, s.book.cast.narrator) = (None, None),
+                "Pick or generate a voice for the narrator.",
+                |s| s.shell.active_voice = Some(s.shell.voices[0].id.clone()),
+            ),
+            (
+                |s| s.shell.voices[0].not_commercial = true,
+                "Choose another voice: this one is for personal use only.",
+                |s| s.shell.voices[0].not_commercial = false,
+            ),
+            (
+                |s| s.shell.voices[0].origin_unknown = true,
+                "Mimvox does not know whether a model made this voice. Answer the question, then choose the cloud.",
+                |s| s.shell.voices[0].origin_unknown = false,
+            ),
+            (
+                |s| s.speak.model = "auto".into(),
+                "No voice model that the cloud may use reads this language here. Choose another model or language.",
+                |s| s.speak.model = "zonos".into(),
+            ),
+            (
+                |s| s.shell.set_engine(EngineStatus::Starting { since: 0.0 }),
+                "Waiting for the engine to start…",
+                |s| s.shell.set_engine(EngineStatus::Ready { device: None, tts: None, rvc: None }),
+            ),
+        ];
+        for (change, why, mended) in cases {
+            let mut s = ready(SIZES);
+            change(&mut s);
+            says_why(&mut window(s), "book-where", why, mended);
+        }
+    }
+
+    #[test]
+    fn a_voice_of_unknown_origin_is_asked_about_also_while_this_computer_is_busy() {
+        let _heavy = heavy();
+        let busy: [fn(&mut AppState); 3] = [
+            |s| {
+                s.book.project =
+                    Some(BookSummary { id: "other".into(), status: "running".into(), ..Default::default() })
+            },
+            |s| crate::ui::speak::making(s, 1, &[]),
+            crate::ui::train::demo_training,
+        ];
+        for begin in busy {
+            let mut s = ready(SIZES);
+            begin(&mut s);
+            s.shell.voices[0].origin_unknown = true;
+            asks_in_the_menu(&mut window(s), "book-where");
+        }
+    }
+
+    #[test]
+    fn a_begun_book_goes_on_here_with_its_button() {
+        let _heavy = heavy();
+        let mut s = ready(SIZES);
+        reads_here(&mut s, true);
+        let book = s.book.project.as_mut().unwrap();
+        (book.status, book.licence) = ("paused".into(), Some("MVX-0427193".into()));
+        let mut rt = window(s);
+        click(&mut rt, "book-resume");
+        let asked: Vec<_> = rt.state.shell.asked.iter().flatten().map(|(method, _)| method.as_str()).collect();
+        assert!(asked.contains(&"book.add") && made(&rt.state) == (0, false), "{asked:?}");
+    }
+
+    const LICENCE: &str = "MVX-0427193";
+
+    fn row(index: u32, status: &str) -> BookChapterRow {
+        BookChapterRow { index, title: "Part".into(), status: status.into(), ..Default::default() }
+    }
+
+    fn settings_told(m4b: bool) -> Value {
+        json!({
+            "voice_id": "old", "language": "en", "model": "zonos", "speed": 1.25, "output_format": "mp3", "m4b": m4b,
+            "voices": { "men": null, "women": null }, "cast": null, "accent": "own", "quality": "best",
+        })
+    }
+
+    /// The draft is a paused book of this computer: its second chapter is read, its third one in part, and the fourth
+    /// one is not in the book yet.
+    fn begin(s: &mut AppState) {
+        let d = s.book.draft.as_mut().unwrap();
+        d.book_id = Some("moby".into());
+        s.book.book_texts = d.chapters[..3].iter().map(|c| BookText { key: c.key(), text: c.text.clone() }).collect();
+        s.book.project = Some(BookSummary {
+            id: "moby".into(),
+            status: "paused".into(),
+            licence: Some(LICENCE.into()),
+            chapters: 3,
+            chapters_done: 1,
+            chapter_list: vec![row(0, "waiting"), row(1, "done"), row(2, "partial")],
+            ..Default::default()
+        });
+        s.book.settings = Some(("moby".into(), settings_told(false)));
+    }
+
+    fn send_begun(s: &mut AppState) {
+        s.settings.cloud_consent.insert(cloud::Kind::Book, 1);
+        choose(s, 0);
+        read_book(s);
+        assert_eq!(s.queue.items.len(), 1, "{:?}", toasts(s));
+    }
+
+    fn begun_book() -> AppState {
+        let mut s = ready(SIZES);
+        begin(&mut s);
+        s
+    }
+
+    #[test]
+    fn a_begun_book_is_priced_for_its_ticked_chapters_that_are_not_read() {
+        let mut s = begun_book();
+        assert_eq!(order(&s).unwrap().parts(), [20_000, 26_000]);
+        s.book.draft.as_mut().unwrap().chapters[3].include = false;
+        assert_eq!(order(&s).unwrap().parts(), [20_000]);
+        let _heavy = heavy();
+        let mut rt = window(s);
+        click(&mut rt, "where");
+        assert_eq!(said(&rt, "book-where-cloud-0")[2], "400 credits");
+        assert!(!has(&rt, "book-where-note") && !has(&rt, "book-where-under"));
+    }
+
+    #[test]
+    fn a_begun_book_is_sent_as_it_would_go_on_here() {
+        let mut s = begun_book();
+        (s.book.m4b, s.book.read_titles, s.speak.speed) = (true, false, 0.8);
+        let (params, model) = request(&s).unwrap();
+        let voice = role_voice(&s, Role::Narrator).unwrap().id.clone();
+        assert_eq!((model.as_str(), &params["voice_id"], &params["speed"]), ("zonos", &json!(voice), &json!(1.25)));
+        assert_eq!((&params["output_format"], &params["m4b"]), (&json!("mp3"), &json!(false)));
+        assert_eq!((&params["read_titles"], &params["title"]), (&json!(false), &json!("Moby-Dick")));
+        assert!(params["chapters"].as_array().unwrap().iter().all(|chapter| chapter.get("number").is_none()));
+        send_begun(&mut s);
+        let item = &s.queue.items[0];
+        let begun = item.begun().unwrap();
+        assert_eq!((begun.id.as_str(), begun.sent.iter().map(|sent| sent.number).collect()), ("moby", vec![3, 4]));
+        assert_eq!((item.text.as_str(), item.away.as_ref().unwrap().parts), ("Moby-Dick", 2));
+        let asked = s.shell.asked.as_ref().unwrap();
+        let (_, kept) = asked.iter().find(|(method, _)| method == "book.settings").unwrap();
+        assert_eq!((&kept["id"], &kept["m4b"], &kept["voice_id"]), (&json!("moby"), &json!(true), &json!(voice)));
+        assert!(!asked.iter().any(|(method, _)| method == "book.start" || method == "book.add"));
+    }
+
+    #[test]
+    fn the_menu_says_that_the_one_file_of_a_begun_book_is_made_here() {
+        let _heavy = heavy();
+        let mut s = begun_book();
+        s.book.m4b = true;
+        s.book.draft.as_mut().unwrap().chapters[0].include = true;
+        let mut rt = window(s);
+        click(&mut rt, "where");
+        assert!(has(&rt, "book-where-cloud-1"), "each chapter can have a machine of its own");
+        assert_eq!(said(&rt, "book-where-under"), ["This computer makes the M4B at the end."]);
+    }
+
+    #[test]
+    fn a_begun_book_with_character_voices_or_a_chapter_too_long_is_refused() {
+        let mut s = begun_book();
+        s.book.settings.as_mut().unwrap().1["voices"]["men"] = json!("tom");
+        assert_eq!(refuses(&s, &order(&s).unwrap()).as_deref(), Some(NO_CHARACTERS));
+        let mut s = begun_book();
+        s.formats.output = "wav".into();
+        let chapters = &mut s.book.draft.as_mut().unwrap().chapters;
+        (chapters[1].est_s, chapters[3].est_s) = (90_000.0, 40_000.0);
+        assert_eq!(refuses(&s, &order(&s).unwrap()), None, "the book's own format is MP3, and the first one is read");
+        s.book.settings.as_mut().unwrap().1["output_format"] = json!("wav");
+        let why = "The chapter \"Part\" is too long for the cloud. Untick it, or read it here.";
+        assert_eq!(refuses(&s, &order(&s).unwrap()).as_deref(), Some(why));
+    }
+
+    #[test]
+    fn a_book_of_personal_mode_has_no_place_to_choose() {
+        let _heavy = heavy();
+        let mut s = begun_book();
+        s.book.project.as_mut().unwrap().licence = None;
+        assert!(order(&s).is_none() && lacks(&s).is_none());
+        let rt = window(s);
+        assert!(!has(&rt, "where") && !has(&rt, "book-start"));
+    }
+
+    #[test]
+    fn while_the_cloud_reads_a_book_it_is_marked_and_not_read_here() {
+        let _heavy = heavy();
+        let mut s = begun_book();
+        send_begun(&mut s);
+        s.book.m4b = true;
+        s.book.project.as_mut().unwrap().chapter_list[0].status = "done".into();
+        let mut rt = window(s);
+        assert_eq!(said(&rt, "book-ready"), ["The cloud is reading 2 chapters of this book"]);
+        let bar = said(&rt, "book-bar").join(" ");
+        assert!(bar.contains("Wait for it, or cancel it in the Queue.") && bar.contains(&t("cloud.m4b_here")), "{bar}");
+        assert_eq!(bar.matches("The cloud is reading").count(), 1, "{bar}");
+        let marks = |rt: &Runtime<AppState>| {
+            let said = t("cloud.chapter_reads");
+            let of =
+                |key: &&str| rt.elements().iter().any(|e| e.path.ends_with(key) && e.label.as_ref() == Some(&said));
+            ["book-state1", "book-state2", "book-new-state3"].iter().filter(|key| of(key)).copied().collect::<Vec<_>>()
+        };
+        assert_eq!(marks(&rt), ["book-state2", "book-new-state3"]);
+        assert!(has(&rt, "book-play1") && !has(&rt, "book-redo1"));
+        assert!(!rt.elements().iter().any(|e| e.text.as_ref() == Some(&t("book.locked"))), "no pause is offered");
+        rt.update(|s, _| {
+            s.shell.asked = Some(Vec::new());
+            read_here(s);
+            toggle_include(s, 1);
+        });
+        assert!(rt.state.book.draft.as_ref().unwrap().chapters[1].include);
+        assert!(!rt.state.shell.asked.iter().flatten().any(|(method, _)| method.starts_with("book.")));
+        rt.update(|s, _| {
+            let id = s.queue.items[0].id;
+            s.queue.away_mut(id, |away| {
+                away.chapters.as_mut().unwrap().begun.as_mut().unwrap().taken.push("out-0000.mp3".into());
+            });
+            took(s, &taken_book(&["waiting", "done", "done"]));
+        });
+        draw(&mut rt);
+        assert_eq!(said(&rt, "book-ready"), ["The cloud is reading 1 chapter of this book"]);
+        assert!(marks(&rt) == ["book-new-state3"] && has(&rt, "book-play2"));
+        rt.update(|s, _| s.queue.stopped(s.queue.items[0].id));
+        draw(&mut rt);
+        assert_eq!((said(&rt, "book-ready"), marks(&rt)), (vec![t("book.status_paused")], vec![]));
+        assert_eq!(order(&rt.state).unwrap().parts(), [26_000], "the rest can be sent again");
+    }
+
+    #[test]
+    fn resume_in_the_row_of_a_book_reads_here_though_the_cloud_is_chosen() {
+        let mut s = begun_book();
+        turn::heard(&mut s, "moby");
+        s.queue.book_paused(s.queue.items[0].id, false);
+        s.book.project.as_mut().unwrap().status = "paused".into();
+        s.settings.cloud_consent.insert(cloud::Kind::Book, 1);
+        choose(&mut s, 0);
+        let local = s.queue.items[0].clone();
+        turn::resume(&mut s, &local);
+        assert_eq!((made(&s).0, turn::starting(&s)), (0, true), "{:?}", toasts(&s));
+    }
+
+    #[test]
+    fn a_paused_row_does_not_go_on_with_a_book_that_the_cloud_reads() {
+        for is_open in [true, false] {
+            let mut s = begun_book();
+            turn::heard(&mut s, "moby");
+            s.queue.book_paused(s.queue.items[0].id, false);
+            s.book.project.as_mut().unwrap().status = "paused".into();
+            let local = s.queue.items[0].clone();
+            assert_eq!((local.book.is_some(), turn::cannot_resume(&s, &local)), (true, None));
+            s.settings.cloud_consent.insert(cloud::Kind::Book, 1);
+            choose(&mut s, 0);
+            read_book(&mut s);
+            assert_eq!(made(&s), (1, false));
+            if !is_open {
+                s.book.draft = None;
+            }
+            assert_eq!(turn::cannot_resume(&s, &local), Some(t("cloud.book_reads")));
+            let cloud = s.queue.items.iter().find(|i| i.away.is_some()).unwrap().id;
+            s.queue.stopped(cloud);
+            assert_eq!(turn::cannot_resume(&s, &local), None);
+        }
+    }
+
+    #[test]
+    fn a_chapter_left_out_of_a_begun_book_does_not_hold_its_m4b_up() {
+        let _heavy = heavy();
+        let mut s = begun_book();
+        s.book.m4b = true;
+        s.book.draft.as_mut().unwrap().chapters[0].include = true;
+        assert_eq!(says(&s), Some(t("cloud.m4b_here")));
+        s.book.draft.as_mut().unwrap().chapters[0].include = false;
+        assert_eq!(says(&s), Some(t("cloud.m4b_here")));
+        s.shell.asked = Some(Vec::new());
+        send_begun(&mut s);
+        assert_eq!(s.queue.items[0].begun().unwrap().left_out, 0);
+        let told: Vec<_> = s.shell.asked.iter().flatten().filter(|(method, _)| method == "book.settings").collect();
+        assert_eq!((told.len(), &told[0].1["skip"]), (1, &json!([0])), "the engine reads the others only");
+        let bar = |rt: &Runtime<AppState>| said(rt, "book-bar").join(" ");
+        let mut rt = window(s);
+        assert!(bar(&rt).contains(&t("cloud.m4b_here")), "{}", bar(&rt));
+        rt.update(|s, _| {
+            s.queue.stopped(s.queue.items[0].id);
+            took(s, &taken_book(&["waiting", "done", "done"]));
+            s.book.draft.as_mut().unwrap().chapters.truncate(3);
+        });
+        draw(&mut rt);
+        assert_eq!(draft_status(&rt.state).0, t("book.status_paused"));
+        assert!(bar(&rt).contains("Only the M4B is missing."), "{}", bar(&rt));
+        rt.update(|s, _| s.book.draft.as_mut().unwrap().chapters[0].include = true);
+        assert_eq!(read_blocker(&rt.state), None);
+        assert_eq!(unread(&rt.state).len(), 1);
+    }
+
+    #[test]
+    fn a_book_that_cannot_be_opened_is_asked_for_again_and_says_why() {
+        let mut s = begun_book();
+        s.book.settings = None;
+        s.shell.asked = Some(Vec::new());
+        let gets = |s: &AppState| s.shell.asked.iter().flatten().filter(|(method, _)| method == "book.get").count();
+        let answers = |s: &mut AppState, result: Result<Value, protocol::EngineError>| {
+            let id = s.book.link_req.expect("the book is asked for");
+            on_engine(s, &EngineMsg::Response { id, result });
+        };
+        let why = |s: &AppState| request(s).err();
+        let opening = Some(t("modules.busy_opening").into());
+        let broken = protocol::EngineError::new("internal", "The disk cannot be read.");
+        link_book(&mut s);
+        for time in 1..=3 {
+            assert_eq!((gets(&s), why(&s)), (time, opening.clone()));
+            answers(&mut s, Err(broken.clone()));
+            settle(&mut s);
+            assert_eq!(gets(&s), time, "not at once");
+            s.shell.now = due(&s).expect("the app wakes for it");
+            settle(&mut s);
+        }
+        assert_eq!((gets(&s), why(&s)), (4, Some(friendly(&broken).into())));
+        on_engine(&mut s, &EngineMsg::Exited { code: None, stderr_tail: String::new() });
+        assert!(s.book.relink, "the next engine is asked");
+        link_book(&mut s);
+        let mut book = taken_book(&["waiting", "done", "partial"]);
+        book["settings"] = settings_told(false);
+        answers(&mut s, Ok(book));
+        assert!(why(&s) != opening && due(&s).is_none(), "{:?}", why(&s));
+    }
+
+    #[test]
+    fn a_book_that_wants_its_m4b_names_the_chapters_it_lacks() {
+        let _heavy = heavy();
+        let mut s = begun_book();
+        s.book.m4b = true;
+        s.book.settings = Some(("moby".into(), settings_told(true)));
+        send_begun(&mut s);
+        s.queue.stopped(s.queue.items[0].id);
+        took(&mut s, &taken_book(&["done", "done", "done"]));
+        s.book.settings = Some(("moby".into(), settings_told(true)));
+        choose_here(&mut s);
+        let mut rt = window(s);
+        let bar = |rt: &Runtime<AppState>| said(rt, "book-bar").join(" ");
+        let lacks = "Chapter 4 is not read yet. The M4B is made when the ticked chapters are read.";
+        assert!(bar(&rt).contains(lacks), "{}", bar(&rt));
+        rt.update(|s, _| choose(s, 0));
+        draw(&mut rt);
+        assert!(
+            bar(&rt).contains("Chapter 4 is not read yet. This computer makes the M4B at the end."),
+            "{}",
+            bar(&rt)
+        );
+        rt.update(|s, _| {
+            choose_here(s);
+            toggle_include(s, 3);
+        });
+        draw(&mut rt);
+        assert!(bar(&rt).contains("Only the M4B is missing."), "{}", bar(&rt));
+    }
+
+    #[test]
+    fn without_aac_no_m4b_is_promised_before_the_book_is_sent() {
+        let mut s = begun_book();
+        s.book.m4b = true;
+        s.formats.export.retain(|format| format != "m4a");
+        let why = "The M4B needs ffmpeg with AAC. This computer does not have it.";
+        s.book.draft.as_mut().unwrap().chapters[0].include = true;
+        assert_eq!(says(&s).as_deref(), Some(why));
+        s.book.draft.as_mut().unwrap().chapters[0].include = false;
+        assert_eq!(says(&s).as_deref(), Some(why));
+    }
+
+    /// The engine's book with chapters of these states.
+    fn taken_book(states: &[&str]) -> Value {
+        let is_done = states.iter().all(|state| *state == "done");
+        let rows: Vec<Value> = (0..).zip(states).map(|(index, state)| json!(row(index, state))).collect();
+        json!({
+            "id": "moby", "title": "Moby-Dick", "status": if is_done { "done" } else { "paused" }, "licence": LICENCE,
+            "chapters": rows.len(), "chapters_done": states.iter().filter(|state| **state == "done").count(),
+            "chapter_list": rows,
+        })
+    }
+
+    #[test]
+    fn a_book_whose_last_chapter_came_from_the_cloud_is_finished() {
+        let _heavy = heavy();
+        let mut s = begun_book();
+        took(&mut s, &taken_book(&["done", "done", "done"]));
+        let texts = s.book.draft.as_ref().unwrap().chapters[..3].iter();
+        s.book.draft.as_mut().unwrap().chapters = texts.cloned().collect();
+        assert_eq!(draft_status(&s).0, t("book.status_finished"));
+        assert_eq!(read_blocker(&s), Some(t("book.all_ticked_read")));
+    }
+
+    #[test]
+    fn a_book_started_in_this_run_is_asked_for_its_settings_when_it_pauses() {
+        let asked = |s: &AppState| {
+            let all = s.shell.asked.iter().flatten();
+            all.filter(|(method, params)| method == "book.get" && params.get("text").is_none()).count()
+        };
+        for is_open in [true, false] {
+            let mut s = begun_book();
+            s.book.settings = None;
+            if !is_open {
+                cloud::demo_closed(&mut s);
+            }
+            s.book.project.as_mut().unwrap().status = "running".into();
+            settle(&mut s);
+            assert_eq!(asked(&s), 0);
+            s.book.project.as_mut().unwrap().status = "paused".into();
+            settle(&mut s);
+            settle(&mut s);
+            assert_eq!((asked(&s), read_blocker(&s)), (is_open.into(), None), "it can go on here meanwhile");
+            if let Some((req, _)) = s.book.settings_req.clone() {
+                assert!(order(&s).is_none());
+                on_response(&mut s, req, &Ok(json!({ "id": "moby", "settings": settings_told(false) })));
+                assert!(order(&s).is_some());
+            }
+        }
+    }
+
+    #[test]
+    fn what_this_computer_reads_does_not_stop_a_send() {
+        let _heavy = heavy();
+        let mut s = chosen();
+        s.book.project = Some(BookSummary { id: "other".into(), status: "running".into(), ..Default::default() });
+        let mut rt = window(s);
+        let bar = said(&rt, "book-bar");
+        assert!(bar.iter().any(|said| said.starts_with("Read by")), "{bar:?}");
+        click(&mut rt, "book-start");
+        assert_eq!(made(&rt.state), (1, false));
+    }
+
+    #[test]
+    fn the_menu_has_the_time_here_and_an_offer_for_each_speed_and_asks_only_when_opened() {
+        let _heavy = heavy();
+        let mut s = ready(SIZES);
+        s.book.draft.as_mut().unwrap().chapters.iter_mut().for_each(|c| c.est_s = 1_200.0);
+        let preset = preset(&s, Job::Book);
+        s.book.rates.insert(preset, 0.5);
+        let mut rt = window(s);
+        assert_eq!(rt.state.cloud.asked, 0);
+        click(&mut rt, "where");
+        assert_eq!(rt.state.cloud.asked, 1);
+        assert_eq!(said(&rt, "book-where-here"), ["This computer", "about 30\u{a0}min", "free"]);
+        assert_eq!(said(&rt, "book-where-cloud-0"), ["Cloud", "about 5\u{a0}min", "1,120 credits"]);
+        assert_eq!(said(&rt, "book-where-cloud-1")[2], "2,240 credits");
+        assert!(!has(&rt, "book-where-cloud-2"), "three chapters keep three machines busy at most");
+        assert!(!has(&rt, "book-where-note") && !has(&rt, "book-where-under"));
+    }
+
+    #[test]
+    fn a_book_in_one_file_has_one_speed_and_the_menu_says_why() {
+        let _heavy = heavy();
+        let mut s = ready(SIZES);
+        s.book.m4b = true;
+        let mut rt = window(s);
+        click(&mut rt, "where");
+        assert!(has(&rt, "book-where-cloud-0") && !has(&rt, "book-where-cloud-1"));
+        assert_eq!(said(&rt, "book-where-under"), [ONE_MACHINE]);
+    }
+
+    const AGAIN: &str = "This book is already in the Queue.";
+
+    /// Sends the draft, and gives the line under the offers of the next menu.
+    fn sent_and_opened(rt: &mut Runtime<AppState>, then: impl FnOnce(&mut AppState)) -> Vec<String> {
+        click(rt, "book-start");
+        assert_eq!(made(&rt.state), (1, false));
+        rt.update(|s, _| then(s));
+        click(rt, "where");
+        said(rt, "book-where-under")
+    }
+
+    #[test]
+    fn a_draft_that_is_sent_twice_says_that_it_is_in_the_queue_and_is_still_sent() {
+        let _heavy = heavy();
+        let mut rt = window(ready(SIZES));
+        rt.update(|s, _| {
+            s.settings.cloud_consent.insert(cloud::Kind::Book, 1);
+        });
+        click(&mut rt, "where");
+        assert!(!has(&rt, "book-where-under"), "the first time");
+        click(&mut rt, "book-where-cloud-0");
+        assert_eq!(sent_and_opened(&mut rt, |_| ()), [AGAIN]);
+        click(&mut rt, "book-where-cloud-0");
+        click(&mut rt, "book-start");
+        assert_eq!(made(&rt.state), (2, false), "a second copy may be wanted");
+        let first = rt.state.queue.items[0].id;
+        rt.update(|s, _| {
+            s.queue.failed(first, "This took too long in the cloud.".into());
+            queue::demo_came(s, first, 2, 3);
+        });
+        click(&mut rt, "where");
+        assert_eq!(said(&rt, "book-where-under"), [AGAIN], "the newest one is being made");
+    }
+
+    #[test]
+    fn a_book_that_ended_part_way_says_how_many_chapters_arrived() {
+        let _heavy = heavy();
+        let came = |came| {
+            move |s: &mut AppState| {
+                let id = s.queue.items[0].id;
+                s.queue.failed(id, "This took too long in the cloud.".into());
+                queue::demo_came(s, id, came, 3);
+            }
+        };
+        let said = format!("{AGAIN} 2 of 3 chapters arrived.");
+        assert_eq!(sent_and_opened(&mut window(chosen()), came(2)), [said.as_str()]);
+        assert!(sent_and_opened(&mut window(chosen()), came(0)).is_empty(), "nothing came of it");
+        let done = |s: &mut AppState| s.queue.away_book_done(s.queue.items[0].id);
+        assert_eq!(sent_and_opened(&mut window(chosen()), done), [AGAIN]);
+        let mut rt = window(chosen());
+        assert_eq!(sent_and_opened(&mut rt, came(2)).len(), 1);
+        rt.update(|s, _| s.book.m4b = true);
+        draw(&mut rt);
+        assert_eq!(self::said(&rt, "book-where-under"), [format!("{said} {ONE_MACHINE}")]);
+        rt.update(|s, _| (s.book.m4b, s.book.draft.as_mut().unwrap().chapters[1].include) = (false, false));
+        draw(&mut rt);
+        assert!(!has(&rt, "book-where-under"), "other chapters are another book");
+    }
+
+    #[test]
+    fn a_book_that_the_cloud_cannot_make_has_only_this_computer_and_the_reason() {
+        let _heavy = heavy();
+        type Change = (fn(&mut AppState), &'static str);
+        let changes: [Change; 5] = [
+            (|s| s.book.voices = 2, NO_CHARACTERS),
+            (|s| s.book.draft.as_mut().unwrap().chapters[1].est_s = 17_044.0, TOO_LONG),
+            (|s| s.cloud.prices.as_mut().unwrap().rows[1].max_units = 55_999, TOO_LARGE),
+            (
+                |s| {
+                    let draft = s.book.draft.as_mut().unwrap();
+                    draft.chapters[1].text = "word ".repeat(400);
+                    draft.chapters = vec![draft.chapters[1].clone(); cloud::MOST_CHAPTERS + 1];
+                    s.cloud.prices.as_mut().unwrap().rows[1].max_units = u64::MAX;
+                },
+                TOO_LARGE,
+            ),
+            (
+                |s| {
+                    s.book.m4b = true;
+                    lengthen(s);
+                },
+                TOO_LARGE,
+            ),
+        ];
+        for (at, (change, why)) in changes.into_iter().enumerate() {
+            let mut s = ready(SIZES);
+            change(&mut s);
+            let mut rt = window(s);
+            click(&mut rt, "where");
+            assert!(has(&rt, "book-where-here"), "{at}");
+            assert_eq!(said(&rt, "book-where-cloud-0"), ["Cloud"], "{at}");
+            assert_eq!((said(&rt, "book-where-note"), rt.state.cloud.asked), (vec![why.to_owned()], 0), "{at}");
+        }
+    }
+
+    #[test]
+    fn a_book_that_grew_past_the_limit_is_not_sent() {
+        let mut s = chosen();
+        s.book.voices = 2;
+        read_book(&mut s);
+        assert_eq!((made(&s), toasts(&s)), ((0, false), vec![NO_CHARACTERS]));
+        assert!(s.book.chooser.choosing);
+    }
+
+    #[test]
+    fn a_book_past_a_limit_is_refused_without_a_new_frame_and_again_as_it_is_added() {
+        let changes: [fn(&mut AppState); 2] =
+            [lengthen, |s| s.cloud.prices.as_mut().unwrap().rows[1].max_units = 55_999];
+        for (at, change) in changes.into_iter().enumerate() {
+            for is_pressed_before in [false, true] {
+                let mut s = ready(SIZES);
+                s.settings.cloud_consent.insert(cloud::Kind::Book, 1);
+                s.book.m4b = true;
+                choose(&mut s, 0);
+                if is_pressed_before {
+                    let order = order(&s);
+                    let pressed = chooser::pressed(&mut s, chooser, false).unwrap();
+                    let Press::Cloud(go) = pressed.go(&mut s, order.as_ref()) else { panic!("{at}") };
+                    let (new, draft) = cloud_job(&s).unwrap();
+                    change(&mut s);
+                    chooser::send(&mut s, go, new, draft);
+                } else {
+                    change(&mut s);
+                    read_book(&mut s);
+                }
+                assert_eq!((made(&s), toasts(&s)), ((0, false), vec![TOO_LARGE]), "{at} {is_pressed_before}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_chapter_too_long_for_one_file_is_named_with_what_to_do() {
+        const SPLIT: &str = "The chapter \"Part\" is too long for the cloud. Split it.";
+        for (format, est_s, speed, why) in [
+            ("wav", 17_044.0, 1.0, Some(TOO_LONG)),
+            ("flac", 17_044.0, 1.0, Some(TOO_LONG)),
+            ("aiff", 17_044.0, 1.0, Some(TOO_LONG)),
+            ("aiff", 17_043.0, 1.0, None),
+            ("wav", 20_000.0, 1.25, None),
+            ("wav", 14_000.0, 0.8, Some(TOO_LONG)),
+            ("wav", 37_600.0, 1.0, Some(SPLIT)),
+            ("mp3", 37_580.0, 1.0, None),
+            ("mp3", 37_600.0, 1.0, Some(SPLIT)),
+            ("m4a", 37_600.0, 1.0, Some(SPLIT)),
+        ] {
+            let mut s = ready(SIZES);
+            (s.formats.output, s.speak.speed) = (format.into(), speed);
+            s.book.draft.as_mut().unwrap().chapters[2].est_s = est_s;
+            assert_eq!(refuses(&s, &order(&s).unwrap()).as_deref(), why, "{format} {est_s} {speed}");
+        }
+    }
+
+    #[test]
+    fn a_long_novels_chapter_is_judged_by_its_length_and_not_by_its_letters() {
+        let long = |format: &str, chars: usize, est_s: f32| {
+            let mut s = ready(SIZES);
+            s.formats.output = format.into();
+            let chapter = &mut s.book.draft.as_mut().unwrap().chapters[1];
+            (chapter.text, chapter.est_s) = ("a".repeat(chars - 4), est_s);
+            refuses(&s, &order(&s).unwrap())
+        };
+        assert_eq!(long("wav", 200_000, 13_000.0), None);
+        // Without an estimate the letters are all there is.
+        assert_eq!(long("wav", 58_434, 0.0), None);
+        assert_eq!(long("wav", 58_435, 0.0).as_deref(), Some(TOO_LONG));
+        assert_eq!(long("mp3", 128_849, 0.0), None);
+        assert!(long("mp3", 128_850, 0.0).is_some());
+    }
+
+    #[test]
+    fn a_refused_book_keeps_no_price_on_its_chip_and_button() {
+        let mut s = chosen();
+        s.book.voices = 2;
+        let bar = s.book.chooser.bar(&s, Palette::new(), order(&s).as_ref(), false);
+        assert!(bar.chip.is_some() && bar.send.is_none());
+        let _heavy = heavy();
+        let mut rt = window(chosen());
+        rt.update(|s, _| s.book.voices = 2);
+        rt.poll = None;
+        rt.frame(0.02);
+        assert_eq!((said(&rt, "where"), said(&rt, "book-start")), (vec!["This computer".into()], vec![t("book.read")]));
+    }
+
+    #[test]
+    fn a_book_is_not_sent_while_the_data_folder_is_being_moved() {
+        let mut s = chosen();
+        crate::ui::relocate::demo_picking(&mut s);
+        read_book(&mut s);
+        assert_eq!((made(&s), toasts(&s)), ((0, false), vec!["Moving your data…"]));
+        assert_eq!(s.book.chooser.place(), Where::Cloud { tier: 0 }, "the choice stays");
+    }
+
+    #[test]
+    fn a_choice_does_not_hold_for_a_book_that_the_cloud_cannot_make() {
+        let mut s = chosen();
+        s.book.voices = 2;
+        settle(&mut s);
+        assert_eq!(s.book.chooser.place(), Where::Here);
+    }
+
+    #[test]
+    fn a_press_on_start_as_a_reading_begins_does_nothing() {
+        let _heavy = heavy();
+        let mut rt = window(ready(SIZES));
+        rt.update(|s, _| {
+            reads_here(s, true);
+            s.shell.asked = Some(Vec::new());
+            read_book(s);
+        });
+        assert_eq!((&rt.state.shell.asked, toasts(&rt.state)), (&Some(vec![]), vec![]));
+    }
+
+    #[test]
+    fn start_with_the_cloud_chosen_adds_a_book_item_without_its_text_in_the_queue_file() {
+        let _heavy = heavy();
+        let mut rt = window(chosen());
+        assert_eq!(said(&rt, "where"), ["Cloud · 1,120 credits"]);
+        assert_eq!(said(&rt, "book-start"), ["Send to the cloud · 1,120 credits"]);
+        click(&mut rt, "book-start");
+        let s = &rt.state;
+        assert_eq!(made(s), (1, false));
+        let item = &s.queue.items[0];
+        assert_eq!((item.kind, item.text.as_str(), &item.params), (queue::Kind::Book, "Moby-Dick", &Value::Null));
+        let away = item.away.as_ref().unwrap();
+        assert_eq!((away.credits, away.tier, away.parts, away.model.as_str()), (1_120, 0, 3, "zonos"));
+        assert_eq!(Some(item.voice_id.as_str()), role_voice(s, Role::Narrator).map(|v| v.id.as_str()));
+        assert!(!serde_json::to_string(&s.queue.file()).unwrap().contains("aaaa"));
+        assert_eq!(toasts(s), ["The book went to the cloud. Follow it in the Queue tab. 1,120 credits"]);
+        assert!(s.book.draft.is_some() && s.book.project.is_none());
+        assert_eq!(s.book.chooser.place(), Where::Here);
+        assert_eq!(said(&rt, "book-start"), [t("book.read")]);
+    }
+
+    #[test]
+    fn a_row_of_the_queue_asks_for_what_the_screen_would_have_sent() {
+        let mut s = chosen();
+        let (_, by_screen) = cloud_job(&s).unwrap();
+        s.queue.set_paused(true);
+        start(&mut s);
+        let item = s.queue.items.last().unwrap();
+        let by_row = queue::to_cloud::draft(&s, item, &by_screen.model).unwrap();
+        assert_eq!((by_row.recipe, by_row.parts), (by_screen.recipe, by_screen.parts));
+    }
+
+    #[test]
+    fn a_chapter_title_that_is_being_typed_is_kept_and_the_cloud_is_chosen_again() {
+        let mut s = chosen();
+        s.book.renaming = Some((1, TextEdit::new("Port")));
+        read_book(&mut s);
+        assert_eq!((made(&s), toasts(&s), s.book.renaming.is_none()), ((0, false), vec![ORDER_CHANGED], true));
+        assert_eq!(s.book.draft.as_ref().unwrap().chapters[1].title, "Port");
+        assert_eq!((s.book.chooser.place(), s.book.chooser.choosing), (Where::Here, true));
+        s.book.chooser.choosing = false;
+        choose(&mut s, 0);
+        read_book(&mut s);
+        assert_eq!(made(&s), (1, false));
+
+        let mut s = chosen();
+        s.book.renaming = Some((1, TextEdit::new("Part")));
+        read_book(&mut s);
+        assert_eq!(made(&s), (1, false), "the same title");
+    }
+
+    #[test]
+    fn what_changed_before_the_click_at_the_same_price_is_not_sent() {
+        let _heavy = heavy();
+        type Change = fn(&mut AppState);
+        let changes: [(&str, Change); 6] = [
+            ("ticks", |s| {
+                let chapters = &mut s.book.draft.as_mut().unwrap().chapters;
+                (chapters[0].title, chapters[0].text) = (chapters[1].title.clone(), "b".repeat(9_996));
+                (chapters[0].include, chapters[1].include) = (true, false);
+            }),
+            ("voice", |s| crate::ui::voices::select(s, "pro")),
+            ("model", |s| s.speak.model = "chatterbox".into()),
+            ("language", |s| s.book.draft.as_mut().unwrap().file.language = "de".into()),
+            ("setting", |s| s.speak.speed = 1.1),
+            ("text", |s| s.book.draft.as_mut().unwrap().chapters[1].title = "Port".into()),
+        ];
+        for (what, change) in changes {
+            for drawn in [false, true] {
+                let mut s = chosen();
+                let rows = &mut s.cloud.prices.as_mut().unwrap().rows;
+                rows.push(rows[1].clone());
+                rows.last_mut().unwrap().model = "chatterbox".into();
+                let mut rt = window(s);
+                let before = order(&rt.state).unwrap();
+                rt.update(|s, _| {
+                    change(s);
+                    shell::settle(s, &mut Tx::default());
+                });
+                let after = order(&rt.state).unwrap();
+                assert_eq!((before != after, before.parts()), (true, after.parts()), "{what}");
+                if drawn {
+                    rt.frame(0.02);
+                    assert_eq!(said(&rt, "book-start"), [t("book.read")], "{what}");
+                }
+                rt.update(|s, _| read_book(s));
+                let was = (made(&rt.state), toasts(&rt.state));
+                assert_eq!(was, ((0, false), vec![ORDER_CHANGED]), "{what} {drawn}");
+                assert_eq!(rt.state.book.chooser.place(), Where::Here, "{what}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_yes_in_the_consent_sends_this_book_for_the_credits_it_named() {
+        let _heavy = heavy();
+        let mut s = chosen();
+        s.settings.cloud_consent.clear();
+        choose(&mut s, 1);
+        let mut rt = window(s);
+        click(&mut rt, "book-start");
+        assert_eq!(made(&rt.state), (0, false));
+        let consent = said(&rt, "cloud-consent");
+        assert!(consent[1].starts_with("The book's text") && consent.contains(&"2,240 credits".into()), "{consent:?}");
+        click(&mut rt, "cloud-consent-no");
+        assert_eq!(made(&rt.state), (0, false));
+        click(&mut rt, "book-start");
+        click(&mut rt, "cloud-consent-yes");
+        assert_eq!(made(&rt.state), (1, false));
+        let item = &rt.state.queue.items[0];
+        assert_eq!((item.kind, item.away.as_ref().unwrap().credits), (queue::Kind::Book, 2_240));
+    }
+
+    #[test]
+    fn a_press_after_the_price_changed_sends_nothing() {
+        let _heavy = heavy();
+        let mut rt = window(chosen());
+        rt.update(|s, _| {
+            s.cloud.prices.as_mut().unwrap().rows[1].per_million[0] = 30_000;
+            read_book(s);
+        });
+        assert_eq!((made(&rt.state), toasts(&rt.state)), ((0, false), vec![PRICE_CHANGED]));
+        assert!(rt.state.book.chooser.choosing);
+    }
+
+    #[test]
+    fn a_double_press_sends_once_and_starts_nothing_here() {
+        let _heavy = heavy();
+        let mut rt = window(chosen());
+        rt.update(|s, _| {
+            read_book(s);
+            read_book(s);
+        });
+        assert_eq!(made(&rt.state), (1, false));
+        rt.frame(0.02);
+        rt.update(|s, _| read_book(s));
+        assert_eq!(made(&rt.state), (1, false), "the button is another one now");
+    }
+
+    fn center(rt: &Runtime<AppState>, key: &str) -> [f32; 2] {
+        let all = rt.elements();
+        let found = all.iter().find(|e| e.path.rsplit('/').next() == Some(key)).unwrap_or_else(|| panic!("no {key}"));
+        let [x, y, w, h] = found.rect;
+        [x + w / 2.0, y + h / 2.0]
+    }
+
+    fn click_at(rt: &mut Runtime<AppState>, [x, y]: [f32; 2]) {
+        rt.pointer_move(x, y);
+        rt.pointer_down(x, y);
+        rt.pointer_up(x, y);
+    }
+
+    /// The draft's own book is being read here; it ends, and the draft is one to read again.
+    #[test]
+    fn a_press_on_pause_as_the_book_ends_sends_and_starts_nothing() {
+        let _heavy = heavy();
+        for drawn in [false, true] {
+            let mut s = chosen();
+            reads_here(&mut s, true);
+            let mut rt = window(s);
+            assert_eq!(said(&rt, "where"), ["This computer"]);
+            let pause = center(&rt, "book-pause");
+            rt.update(|s, _| {
+                reads_here(s, false);
+                shell::settle(s, &mut Tx::default());
+            });
+            if drawn {
+                rt.frame(0.02);
+                assert_eq!(said(&rt, "book-start"), [t("book.read")]);
+            }
+            click_at(&mut rt, pause);
+            rt.frame(0.02);
+            rt.update(|s, _| read_book(s));
+            assert_eq!(made(&rt.state), (0, false), "{drawn}");
+            assert_eq!(rt.state.book.chooser.place(), Where::Here);
+            // Where Pause was is the chip now: its menu asks for nothing to be made.
+            rt.update(|s, _| s.book.chooser.choosing = false);
+            draw(&mut rt);
+            click(&mut rt, "book-start");
+            assert_eq!(made(&rt.state), (0, true), "the button is there");
+        }
+    }
+
+    fn reads_here(s: &mut AppState, on: bool) {
+        let licence = Some(LICENCE.into());
+        let book = BookSummary { id: "moby".into(), status: "running".into(), licence, ..Default::default() };
+        s.book.draft.as_mut().unwrap().book_id = on.then(|| "moby".into());
+        s.book.project = on.then_some(book);
+        s.book.recent.clear();
+    }
+
+    #[test]
+    fn a_book_that_waits_for_this_computer_is_not_sent() {
+        let _heavy = heavy();
+        let mut s = ready(SIZES);
+        s.queue.set_paused(true);
+        read_book(&mut s);
+        assert!(turn::waits(&s) && order(&s).is_none());
+        let mut rt = window(s);
+        assert!(has(&rt, "book-unqueue") && !has(&rt, "where") && !has(&rt, "book-start"));
+        rt.update(|s, _| read_book(s));
+        assert_eq!((made(&rt.state), rt.state.queue.items.len()), ((0, false), 1));
+        click(&mut rt, "book-unqueue");
+        assert!(has(&rt, "where") && has(&rt, "book-start"));
+    }
+
+    #[test]
+    fn the_choice_and_the_menu_go_when_the_bar_is_not_on_the_screen() {
+        let leaves: [fn(&mut AppState); 3] =
+            [|s| s.screen = Screen::Queue, |s| s.book.shown = false, |s| s.book.draft = None];
+        for (at, leave) in leaves.into_iter().enumerate() {
+            let mut s = chosen();
+            s.book.chooser.choosing = true;
+            assert!(where_overlay(&s, Palette::new()).is_some());
+            leave(&mut s);
+            assert!(where_overlay(&s, Palette::new()).is_none(), "{at}");
+            settle(&mut s);
+            assert_eq!((s.book.chooser.place(), s.book.chooser.choosing), (Where::Here, false), "{at}");
+        }
+    }
+
+    #[test]
+    fn speaks_choice_and_the_books_are_two() {
+        let mut s = chosen();
+        crate::ui::speak::scene_where_menu(&mut s);
+        assert_ne!(s.speak.chooser.place(), Where::Here);
+        s.speak.chooser.choosing = false;
+        (s.book.shown, s.screen) = (true, Screen::Speak);
+        settle(&mut s);
+        assert_eq!(s.book.chooser.place(), Where::Cloud { tier: 0 });
     }
 }

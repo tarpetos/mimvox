@@ -1,5 +1,6 @@
-use super::{Item, Kind, QueueState, Status, books, jobs};
+use super::{Item, Kind, QueueState, Status, books, jobs, sent};
 use crate::engine::path::FullPath;
+use crate::i18n::t;
 use serde::{Deserialize, Serialize, Serializer};
 use serde_json::Value;
 use serde_json::value::RawValue;
@@ -9,6 +10,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 pub const VERSION: u32 = 1;
+/// Only builds that were never released wrote it: an item in the cloud was one of its own kind with `away`.
+const TRIAL: u32 = 2;
 const UNREADABLE: &str = "queue.unreadable.json";
 
 #[derive(Deserialize)]
@@ -61,8 +64,16 @@ impl File {
                 others.push(job);
                 continue;
             }
+            if let Some(line) = sent::read(raw.get()) {
+                others.push(line);
+                continue;
+            }
+            let is_text = |i: &Item| match i.away {
+                Some(_) => saved.version == TRIAL,
+                None => i.kind == Kind::Speak,
+            };
             match serde_json::from_str::<Item>(raw.get()) {
-                Ok(item) if item.kind == Kind::Speak && item.status != Status::Paused => texts.push(item),
+                Ok(item) if is_text(&item) && item.status != Status::Paused => texts.push(item),
                 _ => kept.push(raw),
             }
         }
@@ -79,11 +90,15 @@ impl Serialize for File {
             Known(&'a Item),
             Book(Box<books::Line>),
             Job(Box<jobs::Line>),
+            Cloud(serde_json::Value),
             Kept(&'a RawValue),
         }
-        let known = self.items.iter().filter(|i| i.kind == Kind::Speak).map(Line::Known);
+        let known = self.items.iter().filter(|i| i.kind == Kind::Speak && i.away.is_none()).map(Line::Known);
         let before = std::iter::once(None).chain(self.items.iter().map(|i| Some(i.id)));
         let others = self.items.iter().zip(before).filter_map(|(item, after)| {
+            if item.away.is_some() {
+                return sent::line(item, after).map(Line::Cloud);
+            }
             let book = books::Line::of(item, after).map(|line| Line::Book(Box::new(line)));
             book.or_else(|| jobs::Line::of(item, after).map(|line| Line::Job(Box::new(line))))
         });
@@ -98,12 +113,39 @@ impl Serialize for File {
     }
 }
 
+/// What the server may be asked or told only once the queue's file has it, with the reference of the job.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum Fact {
+    /// The item has ended, and the server must still hear of it.
+    Ended(String),
+    /// The packed files are the agreed ones, and the item has no job yet.
+    Checked(String),
+    /// The server is asked to start the job.
+    Starting(String),
+}
+
+impl File {
+    pub fn facts(&self) -> Vec<Fact> {
+        let fact = |item: &Item| {
+            let away = item.away.as_ref()?;
+            if item.status.finished() {
+                return away.unreported.then(|| Fact::Ended(away.reference.clone()));
+            }
+            match away.job {
+                None => away.checked.then(|| Fact::Checked(away.reference.clone())),
+                Some(_) => away.starting.then(|| Fact::Starting(away.reference.clone())),
+            }
+        };
+        self.items.iter().filter_map(fact).collect()
+    }
+}
+
 pub fn path() -> Option<FullPath> {
     crate::ui::onboarding::data_dir_in_use().map(|dir| dir.join("queue.json"))
 }
 
 fn read(text: &str) -> Option<File> {
-    serde_json::from_str::<File>(text).ok().filter(|f| f.version == VERSION)
+    serde_json::from_str::<File>(text).ok().filter(|f| [VERSION, TRIAL].contains(&f.version))
 }
 
 #[derive(Clone)]
@@ -143,6 +185,12 @@ pub fn open(path: &FullPath, engine_stopped: &str) -> (Option<File>, bool) {
 
 /// Changes the paths of the items; one that `change` gives nothing for stays.
 fn each_result(items: &mut [Item], change: impl Fn(&Path) -> Option<PathBuf>) {
+    let sent = items.iter_mut().filter_map(|i| i.away.as_mut()?.was.as_deref_mut());
+    sent.for_each(|was| change_paths(std::slice::from_mut(was), &change));
+    change_paths(items, &change);
+}
+
+fn change_paths(items: &mut [Item], change: &dyn Fn(&Path) -> Option<PathBuf>) {
     let paths = items.iter_mut().flat_map(|i| {
         let (source, text) = i.book.as_mut().map(|b| (&mut b.source, &mut b.text)).unzip();
         let [file, video, chapters] =
@@ -156,10 +204,10 @@ fn each_result(items: &mut [Item], change: impl Fn(&Path) -> Option<PathBuf>) {
     }
     for params in items.iter_mut().filter(|i| i.kind != Kind::Speak).map(|i| &mut i.params) {
         for name in ["source", "path"] {
-            change_text(params.get_mut(name), &change);
+            change_text(params.get_mut(name), change);
         }
         for image in params.get_mut("images").and_then(Value::as_array_mut).into_iter().flatten() {
-            change_text(image.get_mut("path"), &change);
+            change_text(image.get_mut("path"), change);
         }
     }
 }
@@ -172,7 +220,7 @@ fn change_text(path: Option<&mut Value>, change: impl Fn(&Path) -> Option<PathBu
     }
 }
 
-fn inside(path: &Path, folder: &FullPath) -> Option<PathBuf> {
+pub(in crate::ui) fn inside(path: &Path, folder: &FullPath) -> Option<PathBuf> {
     // The engine gets the plain form of the folder and names its results by that.
     let plain = folder.plain().ok();
     let names = path.strip_prefix(folder).ok().or_else(|| path.strip_prefix(plain?).ok())?;
@@ -192,8 +240,10 @@ pub fn moved(items: &mut [Item], from: &FullPath, to: &FullPath) {
 fn wait_again(file: File, engine_stopped: &str) -> File {
     let mut queue = QueueState::default();
     queue.load(file);
-    let begun =
-        |i: &&Item| i.status == Status::Running || i.job.is_some() && i.status == Status::Waiting && i.starts > 0;
+    let begun = |i: &&Item| {
+        i.away.is_none()
+            && (i.status == Status::Running || i.job.is_some() && i.status == Status::Waiting && i.starts > 0)
+    };
     let begun: Vec<(u64, bool)> = queue.items.iter().filter(begun).map(|i| (i.id, i.job.is_some())).collect();
     for (id, job) in begun {
         if job {
@@ -201,6 +251,11 @@ fn wait_again(file: File, engine_stopped: &str) -> File {
         } else {
             queue.cut_off(id, engine_stopped.to_owned());
         }
+    }
+    let nowhere = |i: &&Item| i.status == Status::Waiting && i.away.is_some();
+    let lost: Vec<u64> = queue.items.iter().filter(nowhere).map(|i| i.id).collect();
+    for id in lost {
+        queue.failed(id, t("speak.generation_failed"));
     }
     queue.file()
 }
@@ -217,14 +272,19 @@ pub fn save_last(place: Place, file: File) {
 }
 
 /// Two writes at once would share one `.part` file, and an older queue could land last.
-pub fn save_in_background(place: Place, file: File, failed: impl FnOnce() + Send + 'static) {
+/// `tell` gets what the file now says, or why it was not saved.
+pub fn save_in_background(place: Place, file: File, tell: impl FnOnce(io::Result<Vec<Fact>>) + Send + 'static) {
     *NEWEST.lock().unwrap_or_else(|e| e.into_inner()) = Some((place, file));
     std::thread::spawn(move || {
         let _one = WRITING.lock().unwrap_or_else(|e| e.into_inner());
         let Some((place, file)) = NEWEST.lock().unwrap_or_else(|e| e.into_inner()).take() else { return };
-        if let Err(e) = save(&place, file) {
-            eprintln!("mimvox: the queue could not be saved: {e}");
-            failed();
+        let facts = file.facts();
+        match save(&place, file) {
+            Ok(()) => tell(Ok(facts)),
+            Err(e) => {
+                eprintln!("mimvox: the queue could not be saved: {e}");
+                tell(Err(e));
+            }
         }
     });
 }
@@ -236,6 +296,7 @@ pub(super) fn save(place: &Place, mut file: File) -> io::Result<()> {
         write_texts(folder, &file.items)?;
         each_result(&mut file.items, |path| slashes(&inside(path, folder)?));
     }
+    let is_waited_for = !file.facts().is_empty();
     let text = serde_json::to_string(&file)?;
     if place.unreadable.load(Ordering::Relaxed) {
         match place.path.rename(&place.path.with_file_name(UNREADABLE)?) {
@@ -245,7 +306,8 @@ pub(super) fn save(place: &Place, mut file: File) -> io::Result<()> {
         }
         place.unreadable.store(false, Ordering::Relaxed);
     }
-    place.path.write_whole(text)?;
+    // Once this file is written, the server is told to delete its copy of a result, or asked for a training.
+    if is_waited_for { place.path.write_synced(text) } else { place.path.write_whole(text) }?;
     if let Some(folder) = folder.filter(|_| file.kept.is_empty()) {
         delete_texts(&folder, &file.items);
     }
@@ -332,7 +394,8 @@ impl Drop for Folder {
 
 #[cfg(test)]
 mod tests {
-    use super::super::{MAX_STARTS, Made, listen, tests::new};
+    use super::super::tests::{away, new};
+    use super::super::{Kind, MAX_STARTS, Made, listen};
     use super::*;
 
     #[test]
@@ -343,6 +406,50 @@ mod tests {
         let text = serde_json::to_string(&q.file()).unwrap();
         let f = wait_again(read(&text).unwrap(), "stopped");
         assert_eq!((f.items[0].status, f.items[0].starts, f.next_id), (Status::Waiting, 1, 2));
+    }
+
+    #[test]
+    fn after_a_restart_a_cloud_item_is_still_in_the_cloud() {
+        let folder = Folder::new("cloud");
+        let mut q = QueueState::default();
+        let (cloud, local) = (q.add(away(Kind::Speak, "a"), 1.0), q.add(new("b"), 2.0));
+        q.started(local);
+        folder.write(&serde_json::to_string(&q.file()).unwrap());
+        let items = open(&folder.path(), "stopped").0.unwrap().items;
+        assert_eq!(Some(&items[0]), q.get(cloud));
+        assert_eq!((items[0].status, items[1].status), (Status::Running, Status::Waiting));
+        assert_eq!(items[0].away.as_ref().unwrap().job.as_deref(), Some("job-a"));
+    }
+
+    #[test]
+    fn a_waiting_item_that_says_it_is_made_elsewhere_fails() {
+        let folder = Folder::new("damaged-cloud");
+        let mut q = QueueState::default();
+        q.add(away(Kind::Speak, "a"), 1.0);
+        q.add(new("b"), 2.0);
+        q.items[0].status = Status::Waiting;
+        folder.write(&serde_json::to_string(&q.file()).unwrap());
+        let file = open(&folder.path(), "stopped").0.unwrap();
+        let why = t("speak.generation_failed");
+        assert_eq!((file.items[0].status, &file.items[0].error), (Status::Failed, &Some(why)));
+        assert_eq!(file.items[1].status, Status::Waiting);
+        assert_eq!(listen::next_after(&file.items, None, false), listen::Next::Wait);
+        q.load(file);
+        assert_eq!(q.first_waiting(), Some(2));
+    }
+
+    #[test]
+    fn a_book_item_keeps_no_text_in_the_file() {
+        let folder = Folder::new("book");
+        let mut q = QueueState::default();
+        let chapter = "It was a cold morning.";
+        q.add(super::super::New { params: serde_json::json!({ "text": chapter }), ..away(Kind::Book, "Title") }, 1.0);
+        save(&Place::new(folder.path(), false), q.file()).unwrap();
+        let text = folder.path().read_to_string().unwrap();
+        assert!(!text.contains(chapter), "{text}");
+        let saved: serde_json::Value = serde_json::from_str(&text).unwrap();
+        assert_eq!((&saved["items"][0]["makes"], &saved["items"][0]["params"]), (&"book".into(), &().into()));
+        assert_eq!(open(&folder.path(), "").0.unwrap().items, q.items);
     }
 
     #[test]
@@ -362,7 +469,7 @@ mod tests {
     fn only_a_file_that_is_there_and_not_ours_to_read_is_set_aside() {
         let folder = Folder::new("which");
         let ours = serde_json::to_string(&QueueState::default().file()).unwrap();
-        let newer = ours.replace(r#""version":1"#, r#""version":2"#);
+        let newer = ours.replace(r#""version":1"#, r#""version":3"#);
         assert_ne!(ours, newer);
         assert!(matches!(open(&folder.path(), ""), (None, false)));
         for (text, readable) in [(ours.as_str(), true), (newer.as_str(), false), ("{", false), ("", false)] {
@@ -548,10 +655,43 @@ mod tests {
         folder.path().create_dir_all().unwrap();
         let (place, file) = q.take_save(|| Some(folder.path())).unwrap();
         let (failed, heard) = std::sync::mpsc::channel();
-        save_in_background(place, file, move || failed.send(()).unwrap());
-        assert!(heard.recv().is_ok() && q.take_save(|| Some(folder.path())).is_none());
-        q.not_saved();
+        save_in_background(place, file, move |saved| failed.send(saved).unwrap());
+        assert!(heard.recv().unwrap().is_err() && q.take_save(|| Some(folder.path())).is_none());
+        q.not_saved(&io::ErrorKind::StorageFull.into());
         assert!(q.take_save(|| Some(folder.path())).is_some());
+    }
+
+    #[test]
+    fn what_the_server_waits_for_is_known_when_the_file_is_read() {
+        let folder = Folder::new("ended");
+        let mut q = QueueState::default();
+        q.follow(&folder.dir(), || Some(folder.path()));
+        for text in ["ended", "running", "reported", "checked", "starting"] {
+            let id = q.add(away(Kind::Train, text), 1.0);
+            q.away_mut(id, |away| {
+                away.unreported = text != "reported";
+                away.checked = true;
+                away.job = away.job.take().filter(|_| text != "checked");
+                away.starting = text == "starting";
+            });
+            if ["ended", "reported"].contains(&text) {
+                q.stopped(id);
+            }
+        }
+        let (place, file) = q.take_save(|| Some(folder.path())).unwrap();
+        let facts = [
+            Fact::Ended("ref-ended".into()),
+            Fact::Checked("ref-checked".into()),
+            Fact::Starting("ref-starting".into()),
+        ];
+        assert_eq!(file.facts(), facts);
+        save(&place, file).unwrap();
+        let mut again = QueueState::default();
+        again.follow(&folder.dir(), || Some(folder.path()));
+        assert!(again.is_end_saved("ref-ended") && !again.is_end_saved("ref-running"));
+        assert!(again.is_check_saved("ref-checked") && !again.is_check_saved("ref-ended"));
+        assert!(!again.is_end_saved("ref-checked"));
+        assert!(again.is_start_saved("ref-starting") && !again.is_start_saved("ref-running"));
     }
 
     /// A queue with one finished item whose result is `path`.

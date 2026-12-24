@@ -256,7 +256,10 @@ fn is_open(s: &AppState, item: &queue::Item) -> bool {
 
 pub(in crate::ui) fn resume(s: &mut AppState, item: &queue::Item) {
     if is_open(s, item) && !item.reads_more() {
-        return read_book(s);
+        if s.book.link_req.is_none() {
+            read_here(s);
+        }
+        return;
     }
     s.queue.go_on(item.id);
     queue::pump(s);
@@ -359,8 +362,13 @@ fn fill_voices(s: &AppState, book: &queue::books::Book, params: &mut Value) -> R
     Ok(())
 }
 
-/// Why the item's book cannot be read now: it goes on only in the mode it was started in.
+/// Why the item's book cannot be read now: it goes on only in the mode it was started in, and not while the cloud reads
+/// chapters of it.
 pub(in crate::ui) fn cannot_go_on(s: &AppState, item: &queue::Item) -> Option<String> {
+    let id = item.book.as_ref()?.id.as_deref();
+    if id.is_some_and(|id| s.queue.reads_for(id).is_some()) {
+        return Some(t("cloud.book_reads"));
+    }
     let b = summary_of(s, item)?;
     let commercial = licence::made_commercially(s, b).then(|| t("licence.commercial_book"));
     commercial.or_else(|| licence::personal_only(s, Item::Book(b)))

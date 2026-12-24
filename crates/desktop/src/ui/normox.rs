@@ -1,6 +1,7 @@
 //! Normox writes numbers, dates and units as words. In Speak it changes the text or only highlights the places, whose
 //! words are then spoken; Book and Edit have a switch, and the engine changes only what is spoken.
 
+use super::cloud::chooser::{self, Pressed};
 use super::components::{Tone, glass_edge, glass_panel, icon_el, icons, menu_panel, segmented_fill, switch};
 use super::shell::{self, EngineStatus};
 use super::speak;
@@ -67,14 +68,22 @@ struct Piece {
 struct Ask {
     id: u64,
     how: How,
-    /// The whole lines that were sent.
+    /// The language, the text that was sent, and the whole lines that it is.
+    lang: String,
+    sent: String,
     lines: Range<usize>,
     /// Only the places in this part are changed.
     part: Option<Range<usize>>,
     /// Asked while typing, not by a press.
     live: bool,
     /// Generate was pressed and waits for the answer.
-    then: bool,
+    then: Option<Pressed>,
+}
+
+impl Ask {
+    fn live(how: How, lines: Range<usize>) -> Ask {
+        Ask { id: 0, how, lang: String::new(), sent: String::new(), lines, part: None, live: true, then: None }
+    }
 }
 
 /// Places of a text that an edit rewrote, in order: where each was and where it is now.
@@ -114,8 +123,10 @@ pub struct Normox {
     marks: Vec<Mark>,
     /// The text that `marks` are places of.
     seen: String,
-    /// The part of `seen` that changed since the text was read.
+    /// The part of `seen` that changed since the text was read. It is not asked about again by itself without one.
     unread: Option<Range<usize>>,
+    /// The text that Normox has read to the last line, and in which language. Only this one is sent to the cloud.
+    whole: Option<(String, String)>,
     changed: f64,
     past: Vec<(String, Vec<Mark>)>,
     done: Vec<Step>,
@@ -124,6 +135,8 @@ pub struct Normox {
     /// Marks changed that the file beside the text does not have yet.
     unsaved: bool,
     ask: Option<Ask>,
+    /// A press for the cloud waited for an answer that is of no use now, and the user was not told yet.
+    has_lost: bool,
     menu: Option<Menu>,
     selected: Selected,
     /// The engine downloads the models.
@@ -164,6 +177,7 @@ impl Default for Normox {
             marks: Vec::new(),
             seen: String::new(),
             unread: None,
+            whole: None,
             changed: 0.0,
             past: Vec::new(),
             done: Vec::new(),
@@ -171,6 +185,7 @@ impl Default for Normox {
             rewrites: Vec::new(),
             unsaved: false,
             ask: None,
+            has_lost: false,
             menu: None,
             selected: Selected::default(),
             fetch: None,
@@ -274,12 +289,17 @@ impl Normox {
             match places {
                 Some(places) => *part = carried(&places, part.start, false)..carried(&places, part.end, true),
                 // The part was of the other text.
-                None => self.ask = None,
+                None => self.has_lost |= self.drops_paid(),
             }
+        }
+        let moved = moved(&self.marks, &old, &new, &before, text);
+        if moved.len() < self.marks.len() {
+            // The same text may come back without the words of its highlighted places.
+            self.whole = None;
         }
         let marks = match self.past.iter().find(|(past, _)| kept && past == text) {
             Some((_, marks)) => marks.clone(),
-            None => moved(&self.marks, &old, &new, &before, text),
+            None => moved,
         };
         if marks.len() < self.marks.len() {
             self.keep(before, self.marks.clone());
@@ -301,6 +321,11 @@ impl Normox {
                 None
             }
         })
+    }
+
+    /// Forgets the question. True when a press for the cloud waited for its answer.
+    fn drops_paid(&mut self) -> bool {
+        self.ask.take().and_then(|ask| ask.then).is_some_and(|pressed| pressed.is_for_cloud())
     }
 
     fn rewrote(&mut self, from: String, to: String, places: Option<Places>) {
@@ -347,10 +372,12 @@ impl Normox {
         }
     }
 
-    /// Another text takes the place of this one: an answer still on its way is for the old one.
-    pub fn leave(&mut self, text: &str, next: &str) {
-        self.ask = None;
-        self.rewrote(text.to_owned(), next.to_owned(), None);
+    /// With these lines read in `lang`, all of the text is: what was read before differs from it only in them.
+    fn completes(&self, read: &Range<usize>, lang: &str) -> bool {
+        let before = self.whole.as_ref().filter(|(_, of)| of == lang).map_or("", |(text, _)| text);
+        let (_, new) = edit(before, &self.seen);
+        let new = lines(&self.seen, &new);
+        read.start <= new.start && new.end <= read.end
     }
 
     /// The place holds what was typed and is spoken so.
@@ -583,6 +610,10 @@ pub fn settle(s: &mut AppState) -> (bool, Option<f64>) {
     if changed {
         s.normox.changed = now;
     }
+    if std::mem::take(&mut s.normox.has_lost) {
+        says_changed(s);
+        changed = true;
+    }
     let caret = (s.speak.text.anchor, s.speak.text.focus);
     let left = !s.speak.text.focused && !s.shell.scripted();
     if let Some(menu) = &mut s.normox.menu
@@ -605,7 +636,7 @@ pub fn settle(s: &mut AppState) -> (bool, Option<f64>) {
     if s.normox.ask.is_none() && s.speak.text.preedit().is_none() && unread(s) {
         let at = s.normox.changed + REST_S;
         if now + 1e-3 >= at {
-            live(s, false);
+            live(s);
         } else {
             due = Some(due.map_or(at, |due| due.min(at)));
         }
@@ -615,45 +646,133 @@ pub fn settle(s: &mut AppState) -> (bool, Option<f64>) {
 
 fn send(s: &mut AppState, ask: Ask) -> bool {
     s.normox.menu = None;
-    let params = json!({ "text": s.normox.source(&ask.lines).0, "language": speak::language(s) });
-    let id = shell::request(s, "text.normox", params);
-    s.normox.ask = id.map(|id| Ask { id, ..ask });
+    let (sent, lang) = (s.normox.source(&ask.lines).0, speak::language(s));
+    let id = shell::request(s, "text.normox", json!({ "text": sent, "language": lang }));
+    s.normox.ask = id.map(|id| Ask { id, lang, sent, ..ask });
     id.is_some()
 }
 
 /// Reads the lines that changed since they were read last.
-fn live(s: &mut AppState, then: bool) {
+fn live(s: &mut AppState) {
     let Some(how) = s.normox.live else { return };
     let Some(part) = &s.normox.unread else { return };
     let lines = s.normox.around(part);
-    if s.normox.seen[lines.clone()].trim().is_empty()
-        || !send(s, Ask { id: 0, how, lines, part: None, live: true, then })
-    {
+    if s.normox.seen[lines.clone()].trim().is_empty() {
+        let lang = speak::language(s);
+        if s.normox.completes(&lines, &lang) {
+            s.normox.whole = Some((s.normox.seen.clone(), lang));
+        }
         s.normox.unread = None;
+    } else if !send(s, Ask::live(how, lines)) {
+        gives_up(s);
     }
 }
 
-/// Generate waits until the text is read, so that what was just typed is said right too.
-pub fn first(s: &mut AppState) -> bool {
+/// The next edit tries again, or a press for the cloud.
+fn gives_up(s: &mut AppState) {
+    s.normox.unread = None;
+}
+
+/// Digits that nobody read are not paid for.
+fn says_unsent(s: &mut AppState, why: &str) {
+    shell::toast(s, Tone::Danger, tf("cloud.normox_failed", &[("why", &why)]));
+}
+
+fn says_waits(s: &mut AppState) {
+    if matches!(s.shell.engine, EngineStatus::Stopped { .. } | EngineStatus::Unavailable { .. }) {
+        let down = shell::engine_down(s, t("speak.engine_not_running"));
+        return says_unsent(s, &down);
+    }
+    shell::toast(s, Tone::Warning, t("cloud.normox_waits"));
+}
+
+/// Generate waits until the text is read, so that what was just typed is said right too. `None` while it waits: the
+/// press goes on later.
+pub fn first(s: &mut AppState, pressed: Pressed) -> Option<Pressed> {
+    let is_paid = pressed.is_for_cloud() && s.normox.live.is_some();
     if s.normox.live.is_none() {
         s.normox.ask.take_if(|ask| ask.live);
     }
-    if let Some(ask) = &mut s.normox.ask {
-        ask.then = true;
-        return true;
+    if is_paid {
+        if s.normox.ask.is_none() && !asks_for_all(s) {
+            return is_read(s).then_some(pressed);
+        }
+    } else if s.normox.ask.is_none() {
+        s.normox.follow(&s.speak.text.text);
+        if unread(s) {
+            live(s);
+        }
     }
+    match &mut s.normox.ask {
+        Some(ask) => {
+            ask.then = Some(pressed);
+            None
+        }
+        None => Some(pressed),
+    }
+}
+
+/// What a press for the cloud waits for.
+pub fn says_it_reads(s: &mut AppState) {
+    let then = s.normox.ask.as_ref().filter(|_| s.normox.live.is_some()).and_then(|ask| ask.then.as_ref());
+    if then.is_some_and(Pressed::is_for_cloud) {
+        chooser::says_once(s, Tone::Accent, t("cloud.normox_reading"));
+    }
+}
+
+/// Normox has read exactly this text, or has nothing to read in its language.
+fn is_read(s: &AppState) -> bool {
+    let (text, lang) = (&s.speak.text.text, speak::language(s));
+    let is_ready = matches!(s.shell.engine, EngineStatus::Ready { .. });
+    let is_whole = s.normox.whole.as_ref().is_some_and(|(read, of)| read == text && *of == lang);
+    is_whole || is_ready && !reads(s, &lang)
+}
+
+/// Asks about the whole text for a press for the cloud. False when there is no need, or no way: then the user is told.
+fn asks_for_all(s: &mut AppState) -> bool {
     s.normox.follow(&s.speak.text.text);
-    if unread(s) {
-        live(s, true);
+    let Some(how) = s.normox.live.filter(|_| !is_read(s)) else { return false };
+    if !matches!(s.shell.engine, EngineStatus::Ready { .. }) {
+        says_waits(s);
+        return false;
     }
-    s.normox.ask.is_some()
+    let is_asked = send(s, Ask::live(how, 0..s.normox.seen.len()));
+    if !is_asked {
+        says_unsent(s, &t("normox.failed"));
+    }
+    is_asked
+}
+
+/// Another text takes the place of this one: an answer still on its way is for the old one.
+pub fn leave(s: &mut AppState, next: &str) {
+    forgets(s);
+    s.normox.rewrote(s.speak.text.text.clone(), next.to_owned(), None);
+}
+
+fn forgets(s: &mut AppState) {
+    if s.normox.drops_paid() {
+        says_changed(s);
+    }
+}
+
+fn says_changed(s: &mut AppState) {
+    chooser::says_once(s, Tone::Warning, t("cloud.order_changed"));
+}
+
+/// Generate was pressed before the answer came.
+fn go_on(s: &mut AppState, then: Option<Pressed>, is_reworded: bool) {
+    if let Some(pressed) = then {
+        let pressed = pressed.after_wait(s, is_reworded);
+        speak::go_on(s, pressed);
+    }
 }
 
 fn press(s: &mut AppState, how: How, part: Option<Range<usize>>) {
+    forgets(s);
     s.normox.follow(&s.speak.text.text);
     let whole = 0..s.normox.seen.len();
     let lines = s.normox.around(part.as_ref().unwrap_or(&whole));
-    if !send(s, Ask { id: 0, how, lines, part, live: false, then: false }) {
+    if !send(s, Ask { part, live: false, ..Ask::live(how, lines) }) {
         let down = shell::engine_down(s, t("normox.failed"));
         shell::toast(s, Tone::Danger, down);
     }
@@ -668,25 +787,35 @@ fn bring_back(s: &mut AppState, part: Option<Range<usize>>) {
     s.speak.text.focused = true;
 }
 
-fn answered(s: &mut AppState, ask: Ask, pieces: Vec<Piece>) {
+fn answered(s: &mut AppState, mut ask: Ask, pieces: Vec<Piece>) {
     let sent: String = pieces.iter().map(|p| p.was.as_deref().unwrap_or(&p.text)).collect();
+    let is_paid = s.normox.live.is_some() && ask.then.as_ref().is_some_and(Pressed::is_for_cloud);
+    if is_paid && sent != ask.sent {
+        gives_up(s);
+        return says_unsent(s, &t("normox.failed"));
+    }
     let fits = s.normox.seen.get(ask.lines.clone()).is_some()
         && s.normox.cut(&ask.lines).is_none()
         && s.normox.source(&ask.lines).0 == sent;
+    let then = ask.then.take();
     if !fits {
         // Edited meanwhile.
-        if ask.live && ask.then {
-            speak::generate(s);
-        } else if !ask.live {
+        if ask.live {
+            go_on(s, then, false);
+        } else {
             press(s, ask.how, ask.part);
-            if let Some(again) = &mut s.normox.ask {
-                again.then = ask.then;
+            match &mut s.normox.ask {
+                Some(again) => again.then = then,
+                None if is_paid => says_unsent(s, &t("normox.failed")),
+                None => {}
             }
         }
         return;
     }
+    let is_whole = ask.part.is_none() && s.normox.completes(&ask.lines, &ask.lang);
     let found = s.normox.found(&ask.lines, pieces, &ask);
-    if !found.is_empty() {
+    let is_reworded = !found.is_empty();
+    if is_reworded {
         s.normox.put(&mut s.speak.text, found, false);
     } else if !ask.live && s.normox.in_part(ask.part.as_ref()).is_empty() {
         shell::toast(s, Tone::Accent, t("normox.nothing"));
@@ -694,9 +823,10 @@ fn answered(s: &mut AppState, ask: Ask, pieces: Vec<Piece>) {
     if ask.live || ask.part.is_none() {
         s.normox.unread = None;
     }
-    if ask.then {
-        speak::generate(s);
+    if is_whole {
+        s.normox.whole = Some((s.normox.seen.clone(), ask.lang));
     }
+    go_on(s, then, is_reworded);
 }
 
 pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
@@ -708,13 +838,13 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
             match result {
                 Ok(v) => answered(s, ask, Vec::<Piece>::deserialize(&v["pieces"]).unwrap_or_default()),
                 Err(e) => {
-                    // The next edit tries again.
-                    s.normox.unread = None;
+                    gives_up(s);
                     let why = super::errors::say_or(e, &t("normox.failed"));
-                    shell::toast(s, Tone::Danger, why);
-                    if ask.then {
-                        speak::generate(s);
+                    if s.normox.live.is_some() && ask.then.as_ref().is_some_and(Pressed::is_for_cloud) {
+                        return says_unsent(s, &why);
                     }
+                    shell::toast(s, Tone::Danger, why);
+                    go_on(s, ask.then, false);
                 }
             }
         }
@@ -728,7 +858,10 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
         EngineMsg::Event(ev) if ev.event == "normox.progress" => s.normox.fetch = Fetch::deserialize(&ev.data).ok(),
         EngineMsg::Event(ev) if ev.event == "normox.prepared" => s.normox.fetch = None,
         EngineMsg::Ready(_) | EngineMsg::Exited { .. } => {
-            (s.normox.ask, s.normox.fetch, s.normox.fetch_req) = (None, None, None);
+            if s.normox.drops_paid() {
+                says_waits(s);
+            }
+            (s.normox.fetch, s.normox.fetch_req) = (None, None);
         }
         _ => {}
     }
@@ -753,6 +886,7 @@ fn set_live(s: &mut AppState, live: Option<How>) {
     s.normox.live = live;
     if begins {
         s.normox.unread = Some(0..s.normox.seen.len());
+        s.normox.whole = None;
         let lang = speak::language(s);
         prepare(s, &lang);
     }
@@ -1743,5 +1877,622 @@ mod tests {
         set_live(&mut s, Some(How::Highlight));
         set_live(&mut s, Some(How::Replace));
         assert_eq!(asked(&s), ["normox.prepare", "normox.prepare"]);
+    }
+}
+
+#[cfg(all(test, not(feature = "appstore")))]
+mod away_tests {
+    use super::*;
+    use crate::ui::away::Where;
+    use crate::ui::cloud;
+    use crate::ui::cloud::chooser::tests::ORDER_CHANGED;
+    use crate::ui::speak::away_tests::{PRICE_CHANGED, choose, chosen, made, one_part, raise_the_price, seen, toasts};
+
+    const CLOUD: Where = Where::Cloud { tier: 0 };
+    const REWORDED: &str = "Normox changed the text, so the price may be different. Choose again.";
+
+    /// Generate was pressed with this place on its button, and Normox still reads the text.
+    fn pressed(place: Where) -> AppState {
+        let mut s = chosen(&format!("{} 5 km", one_part(56_000)));
+        choose(&mut s, place);
+        s.shell.normox_languages = vec![speak::language(&s)];
+        s.normox = Normox { on: false, live: Some(How::Replace), ..Normox::default() };
+        speak::generate(&mut s);
+        assert!(s.normox.ask.is_some() && s.queue.items.is_empty());
+        s.shell.toasts.clear();
+        s
+    }
+
+    fn reply(s: &mut AppState, said: Option<&str>) {
+        s.shell.now += 2.0;
+        let id = s.normox.ask.as_ref().unwrap().id;
+        let text = asked(s).pop().unwrap();
+        let pieces = match said {
+            Some(said) => json!([{ "text": text.strip_suffix("5 km").unwrap() }, { "text": said, "was": "5 km" }]),
+            None => json!([{ "text": text }]),
+        };
+        on_engine(s, &EngineMsg::Response { id, result: Ok(json!({ "pieces": pieces })) });
+    }
+
+    fn fail(s: &mut AppState) {
+        s.shell.now += 2.0;
+        let id = s.normox.ask.as_ref().unwrap().id;
+        let error = crate::engine::protocol::EngineError {
+            code: "not_ready".into(),
+            message: "No internet.".into(),
+            detail: None,
+            reason: None,
+        };
+        on_engine(s, &EngineMsg::Response { id, result: Err(error) });
+    }
+
+    #[test]
+    fn a_press_for_this_computer_stays_here_when_the_cloud_is_chosen_while_it_waits() {
+        for answer in [(|s| reply(s, None)) as fn(&mut AppState), |s| reply(s, Some("five kilometers")), fail] {
+            let mut s = pressed(Where::Here);
+            choose(&mut s, CLOUD);
+            answer(&mut s);
+            assert_eq!(made(&s), ["here"]);
+        }
+    }
+
+    #[test]
+    fn a_press_for_the_cloud_is_sent_once_when_nothing_changed_while_it_waited() {
+        let mut s = pressed(CLOUD);
+        reply(&mut s, None);
+        assert_eq!(made(&s), ["cloud"]);
+    }
+
+    const UNREAD: &str = "Nothing was sent, because Normox did not read the text. No internet. Press again, or turn \
+                          Normox off.";
+
+    #[test]
+    fn a_press_for_the_cloud_sends_nothing_when_normox_fails_and_the_next_one_asks_it_again() {
+        let mut s = pressed(CLOUD);
+        for _ in 0..2 {
+            s.shell.toasts.clear();
+            fail(&mut s);
+            assert_eq!((made(&s), toasts(&s)), (vec![], vec![UNREAD]));
+            assert_eq!(s.speak.chooser.place(), CLOUD, "the choice stays");
+            for _ in 0..5 {
+                s.shell.now += 5.0;
+                shell::settle(&mut s, &mut rune::Tx::default());
+            }
+            assert!(s.normox.ask.is_none(), "only a press asks again");
+            seen(&mut s);
+            speak::generate(&mut s);
+            assert!(s.normox.ask.is_some() && made(&s).is_empty());
+        }
+        reply(&mut s, None);
+        assert_eq!(made(&s), ["cloud"]);
+    }
+
+    #[test]
+    fn a_text_that_normox_failed_to_read_as_it_was_typed_is_not_sent_unread() {
+        let failed = || {
+            let mut s = chosen(&format!("{} 5 km", one_part(56_000)));
+            s.shell.normox_languages = vec![speak::language(&s)];
+            s.normox = Normox { on: false, live: Some(How::Replace), ..Normox::default() };
+            s.normox.follow(&s.speak.text.text);
+            live(&mut s);
+            fail(&mut s);
+            assert_eq!(toasts(&s), ["No internet."]);
+            seen(&mut s);
+            s
+        };
+        let mut s = failed();
+        speak::generate(&mut s);
+        assert!(s.normox.ask.is_some() && made(&s).is_empty());
+
+        let mut s = failed();
+        s.normox.live = None;
+        speak::generate(&mut s);
+        assert_eq!(made(&s), ["cloud"], "Normox is off");
+
+        let mut s = failed();
+        s.shell.normox_languages.clear();
+        speak::generate(&mut s);
+        assert_eq!(made(&s), ["cloud"], "Normox does not read this language");
+
+        let mut s = failed();
+        choose(&mut s, Where::Here);
+        speak::generate(&mut s);
+        assert_eq!(made(&s), ["here"]);
+    }
+
+    #[test]
+    fn a_press_for_the_cloud_sends_nothing_when_normox_cannot_be_asked() {
+        for (place, items) in [(CLOUD, vec![]), (Where::Here, vec!["here"])] {
+            let mut s = chosen(&format!("{} 5 km", one_part(56_000)));
+            choose(&mut s, place);
+            s.shell.normox_languages = vec![speak::language(&s)];
+            s.normox = Normox { on: false, live: Some(How::Replace), ..Normox::default() };
+            s.shell.asked = None;
+            speak::generate(&mut s);
+            let said = UNREAD.replace("No internet.", "Normox could not change this text.");
+            let said = if place == CLOUD { vec![said] } else { vec![] };
+            assert_eq!((made(&s), toasts(&s)), (items, said.iter().map(String::as_str).collect()));
+        }
+    }
+
+    const READING: &str = "Normox is reading the text. Nothing is sent until it has read all of it.";
+    const WAITS: &str = "Nothing was sent, because Normox can read the text only once the engine has started. Wait for \
+                         that and press again, or turn Normox off.";
+
+    /// Three paragraphs in a cloud price, and Normox is on. It has read nothing.
+    fn unread_text() -> AppState {
+        let mut s = chosen(&format!("It is 5 km.\n{}\nThe end.", one_part(56_000)));
+        s.shell.normox_languages = vec!["en".into(), "de".into()];
+        s.normox = Normox { on: false, live: Some(How::Replace), ..Normox::default() };
+        s
+    }
+
+    /// Normox answers what it was asked last, and changes nothing.
+    fn reads_it(s: &mut AppState) {
+        s.shell.now += 2.0;
+        let (id, text) = (s.normox.ask.as_ref().unwrap().id, asked(s).pop().unwrap());
+        on_engine(s, &EngineMsg::Response { id, result: Ok(json!({ "pieces": [{ "text": text }] })) });
+    }
+
+    fn asked(s: &AppState) -> Vec<String> {
+        let asked = s.shell.asked.iter().flatten().filter(|(method, _)| method == "text.normox");
+        asked.map(|(_, params)| params["text"].as_str().unwrap().to_owned()).collect()
+    }
+
+    /// The text rests until Normox is asked by itself.
+    fn rests(s: &mut AppState) {
+        for _ in 0..2 {
+            s.shell.now += 5.0;
+            shell::settle(s, &mut rune::Tx::default());
+        }
+    }
+
+    fn write(s: &mut AppState, from: &str, to: &str) {
+        let text = s.speak.text.text.replacen(from, to, 1);
+        assert_ne!(text, s.speak.text.text);
+        s.speak.text = rune::TextEdit::new(text);
+    }
+
+    fn all_read() -> AppState {
+        let mut s = unread_text();
+        rests(&mut s);
+        reads_it(&mut s);
+        s
+    }
+
+    fn presses(s: &mut AppState) {
+        choose(s, CLOUD);
+        s.shell.toasts.clear();
+        speak::generate(s);
+    }
+
+    #[test]
+    fn a_press_for_the_cloud_sends_only_what_normox_has_read_to_the_last_line() {
+        type Start = fn() -> AppState;
+        type Change = fn(&mut AppState);
+        let edited: Change = |s| {
+            write(s, "The end.", "The end of it.");
+            rests(s);
+            assert_eq!(asked(s).pop().unwrap(), "The end of it.");
+            reads_it(s);
+        };
+        let cases: [(&str, Start, Change); 12] = [
+            ("never read", unread_text, |_| ()),
+            ("failed, then another line was read", unread_text, |s| {
+                rests(s);
+                fail(s);
+                write(s, "The end.", "The end of it.");
+                rests(s);
+                reads_it(s);
+            }),
+            ("failed after a press, then another line was read", unread_text, |s| {
+                speak::generate(s);
+                fail(s);
+                write(s, "The end.", "The end of it.");
+                rests(s);
+                reads_it(s);
+            }),
+            ("a line failed, then another was read", all_read, |s| {
+                write(s, "5 km", "6 km");
+                rests(s);
+                fail(s);
+                write(s, "The end.", "The end of it.");
+                rests(s);
+                reads_it(s);
+            }),
+            ("edited after it was read", all_read, |s| write(s, "5 km", "6 km")),
+            ("edited while another line was read", all_read, |s| {
+                write(s, "5 km", "6 km");
+                rests(s);
+                write(s, "The end.", "The end is at 7.");
+                reads_it(s);
+                rests(s);
+            }),
+            ("only a part was read", unread_text, |s| {
+                s.normox.follow(&s.speak.text.text);
+                s.normox.unread = None;
+                press(s, How::Replace, Some(6..10));
+                reads_it(s);
+            }),
+            ("another language", all_read, |s| {
+                speak::set_language(s, "de");
+                rests(s);
+            }),
+            ("another voice of another language", all_read, |s| {
+                s.speak.languages.insert("pro".into(), "de".into());
+                crate::ui::voices::select(s, "pro");
+                rests(s);
+            }),
+            ("off and on again", all_read, |s| {
+                set_live(s, None);
+                set_live(s, Some(How::Replace));
+            }),
+            ("another document, whose reading failed", all_read, |s| {
+                speak::take_text(s, &format!("It is 8 km.\n{}\nThe end.", one_part(50_000)));
+                rests(s);
+                fail(s);
+                write(s, "The end.", "The end of it.");
+                rests(s);
+                reads_it(s);
+            }),
+            ("the app started again", all_read, |s| {
+                s.normox = Normox { on: false, live: Some(How::Replace), ..Normox::default() };
+            }),
+        ];
+        let mut sent_unread = Vec::new();
+        for (what, start, change) in cases {
+            let mut s = start();
+            change(&mut s);
+            if s.normox.ask.is_some() {
+                reads_it(&mut s);
+            }
+            assert!(made(&s).is_empty(), "{what}");
+            presses(&mut s);
+            if !made(&s).is_empty() {
+                sent_unread.push(what);
+                continue;
+            }
+            assert_eq!(toasts(&s), [READING], "{what}");
+            assert_eq!(asked(&s).pop().as_ref(), Some(&s.speak.text.text), "{what}: all of it is read");
+            speak::generate(&mut s);
+            assert_eq!(toasts(&s), [READING], "{what}: said once");
+            reads_it(&mut s);
+            assert_eq!(made(&s), ["cloud"], "{what}");
+        }
+        assert!(sent_unread.is_empty(), "{sent_unread:?}");
+        let nothing: Change = |_| ();
+        for change in [nothing, edited] {
+            let mut s = all_read();
+            change(&mut s);
+            let before = asked(&s).len();
+            presses(&mut s);
+            assert_eq!((made(&s), asked(&s).len()), (vec!["cloud"], before), "all of it was read before");
+        }
+    }
+
+    /// Normox answers what it was asked last, and has words for "5 km".
+    fn says_the_words(s: &mut AppState) {
+        s.shell.now += 2.0;
+        let (id, text) = (s.normox.ask.as_ref().unwrap().id, asked(s).pop().unwrap());
+        let (before, after) = text.split_once("5 km").unwrap();
+        let pieces = json!([{ "text": before }, { "text": "five kilometers", "was": "5 km" }, { "text": after }]);
+        on_engine(s, &EngineMsg::Response { id, result: Ok(json!({ "pieces": pieces })) });
+    }
+
+    fn highlighted() -> AppState {
+        let mut s = unread_text();
+        s.normox.live = Some(How::Highlight);
+        rests(&mut s);
+        says_the_words(&mut s);
+        s
+    }
+
+    /// The words of the row that was sent.
+    fn sent_words(s: &AppState) -> Option<&str> {
+        s.queue.items[0].params["spoken"].as_str()?.lines().next()
+    }
+
+    #[test]
+    fn a_press_for_the_cloud_sends_the_words_of_the_highlighted_places() {
+        let mut s = unread_text();
+        s.normox.live = Some(How::Highlight);
+        presses(&mut s);
+        assert_eq!((made(&s), toasts(&s)), (vec![], vec![READING]));
+        s.shell.toasts.clear();
+        says_the_words(&mut s);
+        assert_eq!((made(&s), toasts(&s)), (vec![], vec![REWORDED]));
+        assert!(s.speak.text.text.starts_with("It is 5 km."), "the text stays");
+        for mut s in [s, highlighted()] {
+            let before = asked(&s).len();
+            presses(&mut s);
+            assert_eq!((made(&s), asked(&s).len()), (vec!["cloud"], before));
+            assert_eq!(sent_words(&s), Some("It is five kilometers."));
+        }
+    }
+
+    #[test]
+    fn a_text_typed_again_without_its_highlight_is_read_again_for_the_cloud() {
+        let retype = |s: &mut AppState, steps: &[(&str, &str)]| {
+            for (from, to) in steps {
+                write(s, from, to);
+                shell::settle(s, &mut rune::Tx::default());
+            }
+        };
+        let ways: [&[(&str, &str)]; 2] = [
+            &[("The end!", "The end"), ("5 km", ""), ("The end", "The end!"), ("It is .", "It is 5 km.")],
+            &[("The end!", "The end"), ("5 km", ""), ("The end", "The end of it."), ("It is .", "It is 5 km.")],
+        ];
+        for (at, way) in ways.into_iter().enumerate() {
+            let mut s = highlighted();
+            write(&mut s, "The end.", "The end!");
+            rests(&mut s);
+            reads_it(&mut s);
+            retype(&mut s, way);
+            assert!(s.normox.ask.is_none() && s.normox.spoken(&s.speak.text.text).is_none());
+            presses(&mut s);
+            assert_eq!((made(&s), toasts(&s)), (vec![], vec![READING]), "{at}");
+            says_the_words(&mut s);
+            presses(&mut s);
+            assert_eq!((made(&s), sent_words(&s)), (vec!["cloud"], Some("It is five kilometers.")), "{at}");
+        }
+    }
+
+    #[test]
+    fn a_blank_line_makes_no_text_read_for_the_cloud() {
+        for (answers, is_whole) in [(reads_it as fn(&mut AppState), true), (fail, false)] {
+            let mut s = unread_text();
+            write(&mut s, "The end.", "The end.\n");
+            rests(&mut s);
+            answers(&mut s);
+            write(&mut s, "The end.\n", "The end.\n\n");
+            let before = asked(&s).len();
+            rests(&mut s);
+            assert!(asked(&s).len() == before && !unread(&s), "nothing to ask about");
+            presses(&mut s);
+            assert_eq!(made(&s).len(), usize::from(is_whole));
+            assert_eq!(asked(&s).len(), before + usize::from(!is_whole));
+        }
+    }
+
+    #[test]
+    fn while_the_engine_starts_a_press_for_the_cloud_sends_only_a_text_that_was_read() {
+        for languages in [vec!["en".to_owned()], vec![]] {
+            let mut s = all_read();
+            write(&mut s, "5 km", "6 km");
+            s.shell.normox_languages = languages;
+            s.shell.set_engine(EngineStatus::Starting { since: 0.0 });
+            rests(&mut s);
+            presses(&mut s);
+            assert_eq!((made(&s), toasts(&s), s.speak.chooser.place()), (vec![], vec![WAITS], CLOUD));
+            s.shell.normox_languages = vec!["en".into()];
+            s.shell.set_engine(EngineStatus::Ready { device: None, tts: None, rvc: None });
+            presses(&mut s);
+            reads_it(&mut s);
+            assert_eq!(made(&s), ["cloud"]);
+        }
+        let mut s = all_read();
+        s.shell.set_engine(EngineStatus::Starting { since: 0.0 });
+        presses(&mut s);
+        assert_eq!(made(&s), ["cloud"]);
+
+        let mut s = unread_text();
+        s.shell.set_engine(EngineStatus::Starting { since: 0.0 });
+        choose(&mut s, Where::Here);
+        speak::generate(&mut s);
+        assert_eq!(made(&s), ["here"]);
+    }
+
+    #[test]
+    fn a_press_for_the_cloud_that_loses_its_reading_says_so() {
+        for msg in
+            [EngineMsg::Exited { code: None, stderr_tail: Default::default() }, EngineMsg::Ready(Default::default())]
+        {
+            let mut s = unread_text();
+            presses(&mut s);
+            s.shell.toasts.clear();
+            s.shell.set_engine(EngineStatus::Starting { since: 0.0 });
+            on_engine(&mut s, &msg);
+            assert_eq!((made(&s), toasts(&s), s.normox.ask.is_none()), (vec![], vec![WAITS], true));
+        }
+
+        // The user reads a selection instead.
+        let mut s = unread_text();
+        presses(&mut s);
+        s.shell.toasts.clear();
+        press(&mut s, How::Replace, Some(0..5));
+        assert!(s.normox.ask.as_ref().is_some_and(|ask| ask.then.is_none()));
+        assert_eq!((made(&s), toasts(&s)), (vec![], vec![ORDER_CHANGED]));
+
+        let mut s = unread_text();
+        presses(&mut s);
+        s.shell.toasts.clear();
+        speak::take_text(&mut s, "Short.");
+        shell::settle(&mut s, &mut rune::Tx::default());
+        assert_eq!((made(&s), toasts(&s)), (vec![], vec![ORDER_CHANGED]));
+
+        // The text it waits for a part of is undone.
+        let mut s = chosen("Short.");
+        s.shell.normox_languages = vec!["en".into()];
+        s.normox = Normox { on: false, live: Some(How::Replace), ..Normox::default() };
+        speak::take_text(&mut s, &format!("It is 5 km.\n{}", one_part(56_000)));
+        press(&mut s, How::Replace, Some(6..10));
+        presses(&mut s);
+        assert!(s.normox.ask.as_ref().is_some_and(|ask| ask.then.is_some()));
+        s.shell.toasts.clear();
+        step(&mut s, true);
+        shell::settle(&mut s, &mut rune::Tx::default());
+        assert_eq!((s.speak.text.text.as_str(), made(&s), toasts(&s)), ("Short.", vec![], vec![ORDER_CHANGED]));
+        assert!(s.normox.ask.is_none());
+
+        // An answer that is not about the text that was sent.
+        let mut s = unread_text();
+        presses(&mut s);
+        s.shell.toasts.clear();
+        let id = s.normox.ask.as_ref().unwrap().id;
+        on_engine(&mut s, &EngineMsg::Response { id, result: Ok(json!({ "pieces": [] })) });
+        let said = UNREAD.replace("No internet.", "Normox could not change this text.");
+        assert_eq!((made(&s), toasts(&s), s.normox.ask.is_none()), (vec![], vec![said.as_str()], true));
+
+        // The text was edited meanwhile and cannot be asked about again.
+        let mut s = unread_text();
+        press(&mut s, How::Replace, None);
+        presses(&mut s);
+        write(&mut s, "The end.", "The end of it.");
+        s.shell.toasts.clear();
+        let (id, text) = (s.normox.ask.as_ref().unwrap().id, asked(&s).pop().unwrap());
+        s.shell.asked = None;
+        on_engine(&mut s, &EngineMsg::Response { id, result: Ok(json!({ "pieces": [{ "text": text }] })) });
+        assert!(made(&s).is_empty() && s.normox.ask.is_none());
+        assert!(toasts(&s).contains(&said.as_str()), "{:?}", toasts(&s));
+    }
+
+    #[test]
+    fn with_normox_turned_off_a_waiting_press_for_the_cloud_goes_on_when_it_fails() {
+        let mut s = unread_text();
+        presses(&mut s);
+        set_live(&mut s, None);
+        fail(&mut s);
+        assert_eq!(made(&s), ["cloud"]);
+    }
+
+    #[test]
+    fn with_normox_turned_off_a_new_press_does_not_wait_for_the_reading() {
+        for (place, items) in [(CLOUD, ["cloud"]), (Where::Here, ["here"])] {
+            let mut s = unread_text();
+            choose(&mut s, place);
+            speak::generate(&mut s);
+            assert!(made(&s).is_empty() && s.normox.ask.is_some());
+            set_live(&mut s, None);
+            seen(&mut s);
+            speak::generate(&mut s);
+            assert_eq!((made(&s), s.normox.ask.is_none()), (items.to_vec(), true));
+        }
+    }
+
+    #[test]
+    fn a_press_for_the_cloud_sends_nothing_when_its_place_or_price_changed_while_it_waited() {
+        for change in [
+            (|s| choose(s, Where::Here)) as fn(&mut AppState),
+            raise_the_price,
+            |s| {
+                raise_the_price(s);
+                choose(s, CLOUD);
+            },
+            |s| s.speak.chooser.choosing = true,
+        ] {
+            let mut s = pressed(CLOUD);
+            change(&mut s);
+            seen(&mut s);
+            reply(&mut s, None);
+            assert_eq!((made(&s), toasts(&s)), (vec![], vec![PRICE_CHANGED]));
+            assert!(s.speak.chooser.choosing);
+        }
+    }
+
+    /// All that reaches the worker and leaves the length, and so the credits, as they were.
+    const OTHERS: [fn(&mut AppState); 5] = [
+        |s| crate::ui::voices::select(s, "pro"),
+        |s| speak::set_language(s, "de"),
+        |s| s.speak.expressiveness = 0.5,
+        |s| s.speak.speed = 1.1,
+        |s| s.speak.text = rune::TextEdit::new(format!("{} 6 km", one_part(56_000))),
+    ];
+
+    #[test]
+    fn a_press_for_the_cloud_sends_nothing_when_what_it_asks_for_changed_while_it_waited() {
+        for (at, change) in OTHERS.into_iter().enumerate() {
+            let mut s = pressed(CLOUD);
+            let first = shell::active_voice(&s).unwrap().id.clone();
+            change(&mut s);
+            assert_eq!(shell::active_voice(&s).unwrap().id != first, at == 0);
+            shell::settle(&mut s, &mut rune::Tx::default());
+            seen(&mut s);
+            while s.normox.ask.is_some() {
+                reply(&mut s, None);
+            }
+            assert_eq!((made(&s), toasts(&s)), (vec![], vec![ORDER_CHANGED]), "{at}");
+            assert!(s.speak.chooser.choosing);
+        }
+    }
+
+    #[test]
+    fn a_stress_is_paid_for_only_by_a_press_that_showed_its_price() {
+        let stress = |s: &mut AppState| {
+            let vowel = s.speak.text.text.find('у').unwrap();
+            s.speak.text.set_selection(vowel, vowel);
+            speak::stress_vowel(&mut s.speak.text);
+            assert!(s.speak.text.text.ends_with("му\u{301}ка"));
+        };
+        let text = format!("{} мука", one_part(56_000));
+
+        // Before the next frame.
+        let mut s = chosen(&text);
+        stress(&mut s);
+        speak::generate(&mut s);
+        assert_eq!((made(&s), toasts(&s)), (vec![], vec![ORDER_CHANGED]));
+
+        // While the press waits for Normox.
+        let mut s = chosen(&text);
+        s.shell.normox_languages = vec![speak::language(&s)];
+        s.normox = Normox { on: false, live: Some(How::Replace), ..Normox::default() };
+        presses(&mut s);
+        s.shell.toasts.clear();
+        stress(&mut s);
+        shell::settle(&mut s, &mut rune::Tx::default());
+        reads_it(&mut s);
+        assert_eq!((made(&s), toasts(&s)), (vec![], vec![ORDER_CHANGED]));
+
+        presses(&mut s);
+        reads_it(&mut s);
+        assert_eq!(made(&s), ["cloud"]);
+        assert!(s.queue.items[0].params["text"].as_str().unwrap().ends_with("му\u{301}ка"));
+    }
+
+    #[test]
+    fn the_yes_of_the_consent_sends_nothing_when_what_it_asks_for_changed_under_it() {
+        for (at, change) in OTHERS.into_iter().enumerate() {
+            let mut s = chosen(&format!("{} 5 km", one_part(56_000)));
+            s.settings.cloud_consent.clear();
+            speak::generate(&mut s);
+            assert!(cloud::is_asking(&s));
+            change(&mut s);
+            shell::settle(&mut s, &mut rune::Tx::default());
+            seen(&mut s);
+            cloud::demo_yes(&mut s);
+            assert_eq!((made(&s), toasts(&s)), (vec![], vec![ORDER_CHANGED]), "{at}");
+        }
+    }
+
+    #[test]
+    fn a_press_for_the_cloud_says_that_normox_changed_the_text() {
+        let mut s = pressed(CLOUD);
+        reply(&mut s, Some("five kilometers"));
+        assert_eq!((made(&s), toasts(&s)), (vec![], vec![REWORDED]));
+        assert_eq!((s.speak.chooser.place(), s.speak.chooser.choosing), (Where::Here, true));
+    }
+
+    #[test]
+    fn the_last_press_says_where_it_is_made() {
+        let mut s = pressed(Where::Here);
+        choose(&mut s, CLOUD);
+        speak::generate(&mut s);
+        reply(&mut s, None);
+        assert_eq!(made(&s), ["cloud"]);
+        let mut s = pressed(CLOUD);
+        choose(&mut s, Where::Here);
+        speak::generate(&mut s);
+        reply(&mut s, None);
+        assert_eq!(made(&s), ["here"]);
+    }
+
+    #[test]
+    fn a_press_that_waited_still_needs_the_consent() {
+        let mut s = chosen(&format!("{} 5 km", one_part(56_000)));
+        s.settings.cloud_consent.clear();
+        s.shell.normox_languages = vec![speak::language(&s)];
+        s.normox = Normox { on: false, live: Some(How::Replace), ..Normox::default() };
+        speak::generate(&mut s);
+        reply(&mut s, None);
+        assert!(s.queue.items.is_empty() && cloud::is_asking(&s));
     }
 }
