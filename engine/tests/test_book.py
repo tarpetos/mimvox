@@ -1822,6 +1822,15 @@ def test_a_stop_after_the_last_look_puts_no_m4b_in_place(data, monkeypatch, ffmp
     assert stop.is_set() and files(folder) == MADE[:1] and st["m4b"] is None
 
 
+@pytest.mark.parametrize("kind", [threading.Event, book._Stop])
+def test_both_kinds_of_stop_end_ffmpeg(kind):
+    """The video export and Redub pass a plain event."""
+    goes_on = "import time\nwhile True: print('out_time_us=1000000', flush=True); time.sleep(0.01)"
+    stop = kind()
+    code, _ = book._ffmpeg_with_progress([sys.executable, "-c", goes_on], 2.0, lambda *_: stop.set(), stop)
+    assert stop.is_set() and code != 0
+
+
 def test_a_stop_waits_for_the_rename_that_has_begun(tmp_path, monkeypatch):
     stop, replace, seen = book._Stop(), Path.replace, []
     part, dest = tmp_path / "a.part", tmp_path / "a.m4b"

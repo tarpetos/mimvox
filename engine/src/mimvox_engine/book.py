@@ -1866,7 +1866,7 @@ def _make_m4b(
 
 
 def _ffmpeg_with_progress(
-    cmd: list[str | Path], total_s: float, on_progress: Any, stop: _Stop | None
+    cmd: list[str | Path], total_s: float, on_progress: Any, stop: threading.Event | None
 ) -> tuple[int, bytes]:
     """Runs ffmpeg with ``-progress pipe:1``: ``on_progress(pct, eta_s)`` about once a second; ``stop`` kills it."""
     cmd = config.arguments(cmd)
@@ -1876,13 +1876,16 @@ def _ffmpeg_with_progress(
         )
     except OSError as exc:
         return -1, str(exc).encode()
-    if stop is not None:
+    if isinstance(stop, _Stop):
         stop.watch(proc)
     err: list[bytes] = []
     reader = threading.Thread(target=lambda: err.append(proc.stderr.read()), daemon=True)  # type: ignore[union-attr]
     reader.start()
     t0, last = time.time(), 0.0
     for line in proc.stdout:  # type: ignore[union-attr]
+        if stop is not None and stop.is_set():
+            proc.kill()
+            break
         key, _, value = line.decode("ascii", errors="replace").strip().partition("=")
         if key != "out_time_us" or not value.isdigit() or on_progress is None or total_s <= 0:
             continue
