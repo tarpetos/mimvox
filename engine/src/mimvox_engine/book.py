@@ -463,6 +463,13 @@ async def _voices(ctx: Context, data: config.DataDir, st: dict[str, Any]) -> dic
     return out
 
 
+async def _check_commercial(data: config.DataDir, st: dict[str, Any]) -> None:
+    """What ``_voices`` refuses in Commercial mode, for a book that needs no voice any more."""
+    for vid in (st["voice_id"], *(st.get("voices") or {}).values()):
+        if vid:
+            await voices.check_commercial(data, vid)
+
+
 async def _voice(ctx: Context, data: config.DataDir, st: dict[str, Any], voice_id: str | None = None) -> _Voice:
     lang, backend = tts.speech_language(st)
     tts.check_backend_ready(backend)
@@ -1098,6 +1105,7 @@ async def _resume(
 ) -> dict[str, Any]:
     licence.check_book(book.get("licence"))
     if all(cs.get("status") == "done" for cs in state["chapters"]):
+        await _check_commercial(data, book["settings"])
         if source.numbers:
             await aio.run_io(_set_settings, data, bid, {}, source)
         return {"job": _start(ctx, data, bid, None)}

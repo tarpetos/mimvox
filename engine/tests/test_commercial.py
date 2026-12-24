@@ -656,6 +656,43 @@ def test_every_use_of_a_voice_is_refused_in_commercial_mode(ctx, tmp_path, make,
         assert refusal(fn, ctx, params).reason == reason, name
 
 
+@pytest.mark.parametrize(("make", "reason"), [("old", "voice_origin_unknown"), ("designed", "personal_voice")])
+@pytest.mark.parametrize("role", ["narrator", "men", "women"])
+@pytest.mark.parametrize("status", ["paused", "error", "cancelled", "done"])
+def test_a_read_book_makes_no_m4b_with_a_voice_that_commercial_mode_refuses(
+    ctx, tmp_path, monkeypatch, make, reason, role, status
+):
+    from mimvox_engine import book
+
+    vid = old_voice(ctx)["id"] if make == "old" else voice_from(ctx, take(ctx, "omnivoice"))["id"]
+    own = voice_from(ctx, clip(tmp_path / "me.wav"))["id"]
+    data = config.data_dir(ctx)
+    licence.load(NUMBER)
+    started = []
+    monkeypatch.setattr(book, "_start", lambda ctx, data, bid, vs: started.append(vs) or "job1")
+
+    def read_by(ref, **voices_of_it):
+        settings = book._settings({"voice_id": own, "language": "en", "m4b": True, **voices_of_it})
+        chapters = [{"title": "One", "text": "Hi.", "words": 1}]
+        bid = book._create(data, "Novel", None, None, chapters, settings, ref)["id"]
+        state = book._load(data, bid)[1]
+        state["status"] = status
+        state["chapters"][0]["status"] = "done"
+        book._save_state(data, bid, state)
+        return bid
+
+    asked = read_by("asked", **({"voice_id": vid} if role == "narrator" else {"voices": {role: vid}}))
+    calls = [(book.book_resume, {"id": asked})]
+    if status != "done":  # a finished book is only reported by its ref
+        calls.append((book.book_start, {"ref": "asked"}))
+    for fn, params in calls:
+        refused = refusal(fn, ctx, params)
+        assert (refused.code, refused.reason) == ("bad_request", reason)
+    assert started == []
+    asyncio.run(book.book_resume(ctx, {"id": read_by("own", voices={"men": own})}))
+    assert started == [None]
+
+
 def test_an_older_voice_with_recordings_is_the_users_own(ctx):
     voice = old_voice(ctx)
     clip(config.data_dir(ctx).voice("old") / "dataset" / "part1.wav")
