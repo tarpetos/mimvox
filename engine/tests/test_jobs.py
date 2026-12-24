@@ -861,8 +861,22 @@ def test_a_training_taken_while_a_book_is_checked_refuses_the_book(root, reloadi
     assert projects == (0 if ask is start_book else 1)
 
 
-def test_no_search_starts_when_the_models_begin_to_load_as_the_book_is_written(root, reloading, monkeypatch):
-    write = book._create
+async def resume_book_with_places(srv, settings):
+    chapters = [{"title": "One", "text": SPOKEN, "words": 4}]
+    st = book._settings({"voice_id": "v", "language": "en", **settings})
+    bid = book._create(config.data_dir(srv), "Book", None, None, chapters, st)["id"]
+    return await book.book_resume(srv, {"id": bid, "numbers": [1], "total": 1})
+
+
+@pytest.mark.parametrize(
+    ("ask", "step", "left"),
+    [(start_book, "_create", 0), (resume_book_with_places, "_set_settings", 1)],
+    ids=["start", "resume"],
+)
+def test_no_search_starts_when_the_models_begin_to_load_as_the_book_is_written(
+    root, reloading, monkeypatch, ask, step, left
+):
+    write = getattr(book, step)
 
     async def run():
         srv, model = reloading()
@@ -871,17 +885,17 @@ def test_no_search_starts_when_the_models_begin_to_load_as_the_book_is_written(r
             model._status = "loading"
             return write(*args)
 
-        monkeypatch.setattr(book, "_create", then_a_reload)
+        monkeypatch.setattr(book, step, then_a_reload)
         monkeypatch.setattr(book, "_run", nothing)
         try:
             with pytest.raises(EngineError) as refused:
-                await start_book(srv, {"voices": {"men": "v"}})
+                await ask(srv, {"voices": {"men": "v"}})
         finally:
             await srv.end()
-        return refused.value, list(book.books_dir(config.data_dir(srv)).iterdir())
+        return refused.value, len(list(book.books_dir(config.data_dir(srv)).iterdir()))
 
     refused, projects = asyncio.run(run())
-    assert (refused.code, refused.reason, projects) == ("not_ready", "loading", [])
+    assert (refused.code, refused.reason, projects) == ("not_ready", "loading", left)
 
 
 class Second:
