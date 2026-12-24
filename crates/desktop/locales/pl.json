@@ -370,6 +370,7 @@
   "train.cancel": "Anuluj",
   "train.voice_name": "Głos: {name}",
   "train.pausing_help": "Wstrzymanie nastąpi przy następnym zapisanym punkcie kontrolnym (kilka epok, do minuty). „Anuluj” nadal zatrzymuje wszystko.",
+  "train.pausing_why": "Oczekiwanie na następny zapisany punkt kontrolny (kilka epok)",
   "train.hint_resuming": "Wznawianie od zapisanego punktu kontrolnego. Podczas trenowania głosu mowa znów jest niedostępna.",
   "train.hint_training": "Wstrzymanie nastąpi po bieżącej epoce; w tym czasie mowa będzie dostępna. Podczas treningu możesz też korzystać z innych ekranów.",
   "train.hint_preparing": "To może chwilę potrwać. W tym czasie możesz korzystać z innych ekranów; trening trwa w tle. „Wstrzymaj” będzie dostępne, gdy zacznie się właściwa nauka.",

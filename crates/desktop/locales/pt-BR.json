@@ -365,6 +365,7 @@
   "train.cancel": "Cancelar",
   "train.voice_name": "Voz: {name}",
   "train.pausing_help": "Pausando no próximo ponto de salvamento (algumas épocas, até um minuto). Cancelar ainda interrompe tudo.",
+  "train.pausing_why": "Aguardando o próximo ponto de salvamento (algumas épocas)",
   "train.hint_resuming": "Continuando a partir do ponto de salvamento. A fala fica indisponível de novo enquanto a voz treina.",
   "train.hint_training": "Pausa após a época atual; enquanto isso, a fala fica disponível. Você também pode usar as outras telas durante o treinamento.",
   "train.hint_preparing": "Isso pode demorar. Enquanto isso, você pode usar as outras telas; o treinamento continua em segundo plano. Pausar fica disponível quando o aprendizado começar.",

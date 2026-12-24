@@ -365,6 +365,7 @@
   "train.cancel": "Annuler",
   "train.voice_name": "Voix : {name}",
   "train.pausing_help": "Mise en pause au prochain point de sauvegarde (quelques époques, jusqu'à une minute). « Annuler » arrête toujours tout.",
+  "train.pausing_why": "En attente du prochain point de sauvegarde (quelques époques)",
   "train.hint_resuming": "Reprise depuis le point de sauvegarde. La synthèse vocale est de nouveau indisponible pendant l'entraînement de la voix.",
   "train.hint_training": "Se met en pause après l'époque en cours ; la synthèse vocale redevient disponible entre-temps. Vous pouvez aussi utiliser les autres écrans pendant l'entraînement.",
   "train.hint_preparing": "Cela peut prendre un moment. Vous pouvez utiliser les autres écrans en attendant ; l'entraînement continue en arrière-plan. « Pause » devient disponible dès que l'apprentissage commence.",

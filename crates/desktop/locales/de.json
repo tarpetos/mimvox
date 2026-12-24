@@ -365,6 +365,7 @@
   "train.cancel": "Abbrechen",
   "train.voice_name": "Stimme: {name}",
   "train.pausing_help": "Pausiert beim nächsten gespeicherten Zwischenstand (einige Epochen, bis zu einer Minute). „Abbrechen“ stoppt weiterhin alles.",
+  "train.pausing_why": "Warten auf den nächsten gespeicherten Zwischenstand (einige Epochen)",
   "train.hint_resuming": "Es geht ab dem gespeicherten Zwischenstand weiter. Solange die Stimme trainiert wird, ist Sprache wieder nicht verfügbar.",
   "train.hint_training": "Pausiert nach der aktuellen Epoche; Sprache ist dann in der Zwischenzeit verfügbar. Sie können während des Trainings auch die anderen Bildschirme nutzen.",
   "train.hint_preparing": "Das kann eine Weile dauern. Sie können in der Zwischenzeit die anderen Bildschirme nutzen; das Training läuft im Hintergrund weiter. „Pausieren“ ist verfügbar, sobald das eigentliche Lernen beginnt.",

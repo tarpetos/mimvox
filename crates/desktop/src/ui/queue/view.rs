@@ -850,6 +850,11 @@ fn scene_trainings(s: &mut AppState) {
     s.screen = Screen::Queue;
 }
 
+fn scene_pausing(s: &mut AppState) {
+    scene_trainings(s);
+    s.train.pausing = true;
+}
+
 /// The jobs of Design and of the Book screen beside a training, a text and a book.
 fn scene_side_jobs(s: &mut AppState) {
     scene_trainings(s);
@@ -1062,6 +1067,7 @@ pub fn scenes() -> &'static [crate::ui::Scene] {
         ("queue_edits", scene_edits),
         ("queue_remove_lines", scene_remove_lines),
         ("queue_trainings", scene_trainings),
+        ("queue_pausing", scene_pausing),
         ("queue_side_jobs", scene_side_jobs),
         ("queue_interrupted", scene_interrupted),
         ("queue_discard_training", scene_discard),

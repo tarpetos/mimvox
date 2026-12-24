@@ -365,6 +365,7 @@
   "train.cancel": "Annulla",
   "train.voice_name": "Voce: {name}",
   "train.pausing_help": "Pausa al prossimo punto di salvataggio (qualche epoca, fino a un minuto). Annulla ferma comunque tutto.",
+  "train.pausing_why": "In attesa del prossimo punto di salvataggio (qualche epoca)",
   "train.hint_resuming": "Ripresa dal punto di salvataggio. Il parlato è di nuovo non disponibile durante l'addestramento della voce.",
   "train.hint_training": "Si mette in pausa dopo l'epoca in corso; nel frattempo il parlato torna disponibile. Durante l'addestramento puoi anche usare le altre schermate.",
   "train.hint_preparing": "Può richiedere un po' di tempo. Nel frattempo puoi usare le altre schermate; l'addestramento continua in background. Pausa sarà disponibile quando inizia l'apprendimento.",

@@ -360,6 +360,7 @@
   "train.cancel": "Batal",
   "train.voice_name": "Suara: {name}",
   "train.pausing_help": "Akan dijeda pada titik simpan berikutnya (beberapa epoch, hingga satu menit). Batal tetap menghentikan semuanya.",
+  "train.pausing_why": "Menunggu titik simpan berikutnya (beberapa epoch)",
   "train.hint_resuming": "Melanjutkan dari titik simpan. Ucapan kembali tidak tersedia selama suara dilatih.",
   "train.hint_training": "Dijeda setelah epoch saat ini; sementara itu ucapan bisa dipakai. Anda juga bisa memakai layar lain selama pelatihan.",
   "train.hint_preparing": "Ini bisa memakan waktu. Sementara itu Anda bisa memakai layar lain; pelatihan berlanjut di latar belakang. Jeda tersedia setelah pembelajaran dimulai.",

@@ -365,6 +365,7 @@
   "train.cancel": "İptal",
   "train.voice_name": "Ses: {name}",
   "train.pausing_help": "Bir sonraki kayıt noktasında duraklatılacak (birkaç tur, en fazla bir dakika). İptal yine her şeyi durdurur.",
+  "train.pausing_why": "Bir sonraki kayıt noktası bekleniyor (birkaç tur)",
   "train.hint_resuming": "Kaydedilen noktadan devam ediliyor. Ses eğitilirken konuşma yine kullanılamaz.",
   "train.hint_training": "Geçerli turdan sonra duraklar; bu arada konuşma kullanılabilir. Eğitim sürerken diğer ekranları da kullanabilirsiniz.",
   "train.hint_preparing": "Bu biraz sürebilir. Bu arada diğer ekranları kullanabilirsiniz; eğitim arka planda devam eder. Öğrenme başlayınca Duraklat kullanılabilir olur.",

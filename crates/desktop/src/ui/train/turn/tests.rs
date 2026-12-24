@@ -266,6 +266,9 @@ fn pause_and_resume_do_the_same_everywhere() {
         click(&mut rt, &pause);
         assert_eq!(methods(&rt.state), [START, "train.pause"], "{screen:?}");
         assert_eq!(shown(&rt.state), (Running, Some(t("train.status_pausing"))));
+        let row = format!("{} · {} · ", t("train.status_pausing"), t("train.pausing_why"));
+        let told = |e: &rune::runtime::ElementInfo| e.text.as_ref().is_some_and(|said| said.starts_with(&row));
+        assert_eq!(rt.elements().iter().any(told), screen == Screen::Queue);
         super::pause(&mut rt.state);
         assert_eq!(methods(&rt.state).len(), 2, "once");
         engine_paused(&mut rt.state, 120);

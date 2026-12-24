@@ -360,6 +360,7 @@
   "train.cancel": "取消",
   "train.voice_name": "声音：{name}",
   "train.pausing_help": "将在下一个保存的检查点暂停（几轮，最多一分钟）。“取消”仍会停止一切。",
+  "train.pausing_why": "正在等待下一个保存的检查点（几轮）",
   "train.hint_resuming": "正在从保存的检查点继续。训练声音期间，语音将再次不可用。",
   "train.hint_training": "在当前一轮结束后暂停；暂停期间可以使用语音。训练期间你也可以使用其他界面。",
   "train.hint_preparing": "这可能需要一段时间。期间你可以使用其他界面，训练会在后台继续。开始学习后即可使用“暂停”。",

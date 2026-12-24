@@ -365,6 +365,7 @@
   "train.cancel": "Cancel",
   "train.voice_name": "Voice: {name}",
   "train.pausing_help": "Pausing at the next saved checkpoint (a few epochs, up to a minute). Cancel still stops everything.",
+  "train.pausing_why": "Waiting for the next saved checkpoint (a few epochs)",
   "train.hint_resuming": "Continuing from the saved checkpoint. Speech is unavailable again while the voice trains.",
   "train.hint_training": "Pauses after the current epoch; speech becomes available meanwhile. You can also use the other screens while it trains.",
   "train.hint_preparing": "This can take a while. You can use the other screens in the meantime; training continues in the background. Pause becomes available once learning starts.",

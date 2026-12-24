@@ -370,6 +370,7 @@
   "train.cancel": "Zrušit",
   "train.voice_name": "Hlas: {name}",
   "train.pausing_help": "Pozastaví se u dalšího uloženého bodu (několik epoch, nejvýš minuta). „Zrušit“ stále zastaví všechno.",
+  "train.pausing_why": "Čeká se na další uložený bod (několik epoch)",
   "train.hint_resuming": "Pokračuje se od uloženého bodu. Řeč je během tréninku hlasu znovu nedostupná.",
   "train.hint_training": "Pozastaví se po aktuální epoše a řeč mezitím bude dostupná. Během tréninku můžete používat i ostatní obrazovky.",
   "train.hint_preparing": "Může to chvíli trvat. Mezitím můžete používat ostatní obrazovky; trénink pokračuje na pozadí. Pozastavit ho půjde, jakmile začne samotné učení.",

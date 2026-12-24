@@ -505,7 +505,8 @@ fn running_said(s: &AppState, tr: &TrainState) -> Vec<String> {
         .then(|| tf("train.epoch_of", &[("epoch", &tr.epoch), ("total", &tr.total_epochs)]))
         .or_else(|| (tr.total_epochs > 0).then(|| tn("train.epochs", u64::from(tr.total_epochs), &[])));
     let left = tr.eta_s.filter(|_| !tr.pausing).map(|eta| tf("book.left", &[("len", &book::fmt_len(eta))]));
-    std::iter::once(state).chain(epoch).chain(left).collect()
+    let why = tr.pausing.then(|| t("train.pausing_why"));
+    std::iter::once(state).chain(why).chain(epoch).chain(left).collect()
 }
 
 /// The tab for a voice whose training waits its turn.
