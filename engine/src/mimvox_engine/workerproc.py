@@ -134,7 +134,7 @@ class WorkerCancelled(Exception):
 
 
 class CardTaken(EngineError):
-    """A training or a speaker search has the card: no worker is started for this."""
+    """A training or a speaker search has the card."""
 
     def __init__(self) -> None:
         super().__init__("not_ready", t("tts.paused"), reason="paused")
@@ -144,7 +144,7 @@ _CARD_TAKEN = [False]  # loop thread only
 
 
 def take_card(taken: bool) -> None:
-    """While taken, work that gives way starts no worker and ends with ``CardTaken``."""
+    """While taken, work that gives way is not started and ends with ``CardTaken``."""
     _CARD_TAKEN[0] = taken
 
 
@@ -420,14 +420,14 @@ class WorkerClient:
             if req.abandoned or req.done.done():
                 continue
             try:
+                if self._cut(req):  # also with a worker that runs, for work that does not give way
+                    raise CardTaken
                 if not self.alive():
                     if not req.start:
                         req.done.set_result({})
                         continue
                     if aio.closing():
                         raise WorkerDied(f"the engine is shutting down: the {self.name} worker is not started again")
-                    if self._cut(req):
-                        raise CardTaken
                     await self._spawn(req)
                     if self._cut(req):
                         await self.stop()

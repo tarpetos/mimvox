@@ -74,6 +74,17 @@ def test_only_work_that_gives_way_is_refused_while_the_card_is_taken(tmp_path, g
     assert _run(tmp_path, body) == ("paused" if gives_way else {"op": "synth"}, {"op": "synth"})
 
 
+def test_a_worker_that_runs_for_other_work_does_not_take_what_gives_way(tmp_path):
+    async def body(client):
+        await client.call("clean", gives_way=False)
+        workerproc.take_card(True)
+        with pytest.raises(EngineError) as refused:
+            await client.call("synth", gives_way=True)
+        return refused.value.reason, client.alive(), await client.call("clean", gives_way=False)
+
+    assert _run(tmp_path, body) == ("paused", True, {"op": "clean"})
+
+
 @pytest.mark.parametrize("error", [WorkerError("no_vram", "full"), WorkerDied("gone", memory=True)])
 def test_a_card_taken_while_room_is_made_is_not_called_want_of_memory(tmp_path, monkeypatch, error):
     async def full(*_args):

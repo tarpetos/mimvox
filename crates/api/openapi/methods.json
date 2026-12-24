@@ -9564,7 +9564,7 @@
     {
       "name": "voices.warm",
       "summary": "Warm a voice up in the background",
-      "description": "Precomputes the speaker conditioning of reference.wav (and loads a trained voice's RVC model) in the background, ending with the voice.warm event (ok false, reason paused, when a training starts meanwhile). Errors: not_found (voice or no reference.wav), not_ready, no_memory.",
+      "description": "Precomputes the speaker conditioning of reference.wav (and loads a trained voice's RVC model) in the background, ending with the voice.warm event (ok false, reason paused, when a training or a speaker search starts meanwhile). Errors: not_found (voice or no reference.wav), not_ready, no_memory.",
       "job": false,
       "events": [
         "voice.warm"

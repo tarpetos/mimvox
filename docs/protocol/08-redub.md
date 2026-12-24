@@ -8,7 +8,8 @@ time). The voice work is `mono 44.1 kHz`. For a video source the result can also
 
 All Redub jobs that use the GPU take the same single slot as `tts.generate`: while one runs, `tts.generate`, another
 Redub job and `train.start` answer `busy`; during a training (models `paused`) every such job answers `not_ready` with
-the `reason` `paused`.
+the `reason` `paused`. Only what is wrong with the file, the source language or the `mode`, and everything that
+`redub.tracks` is refused for, is said first.
 `redub.cancel` works for all of them. The app does not send a job into a busy slot: it waits in the app's queue and is
 sent at its turn (see `queue.json` in [Data folder](02-data.md)).
 
@@ -29,8 +30,8 @@ Whisper is already loaded. With `separate` it first splits the file into voice a
 second file's prepare only adds its separation while a Whisper preload is still running. While the speech model is
 still loading at engine start it waits
 (up to 3 minutes) instead of competing for the GPU. A job that arrives meanwhile simply queues behind the load.
-`redub.prepared` always follows a `warming:true` answer: `ok:false` also when a training took the GPU meanwhile
-(`not_ready` with the `reason` `paused`; the preload is not done again after it), or when a GPU job (`tts.generate`,
+`redub.prepared` always follows a `warming:true` answer: `ok:false` also when a training or a speaker search took the
+GPU meanwhile (`not_ready` with the `reason` `paused`; the preload is not done again after it), or when a GPU job (`tts.generate`,
 `redub.render`) asked the preload to stop.
 
 ## `redub.transcribe`

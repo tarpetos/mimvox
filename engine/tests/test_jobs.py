@@ -14,7 +14,22 @@ from pathlib import Path
 import numpy as np
 import pytest
 import soundfile as sf
-from mimvox_engine import aio, book, config, design, i18n, server, speech, tts, videoexport, watermark
+from mimvox_engine import (
+    aio,
+    backends,
+    book,
+    config,
+    design,
+    i18n,
+    licence,
+    server,
+    speech,
+    tts,
+    videoexport,
+    voices,
+    watermark,
+    workerproc,
+)
 from mimvox_engine import cast as casting
 from mimvox_engine.backends import clone, holos, omnivoice
 from mimvox_engine.dataset import media_ref
@@ -1395,6 +1410,148 @@ def test_redub_says_that_the_models_load(reloading, edits, method, more, trained
 
     refused = asyncio.run(run())
     assert (refused.code, refused.reason) == ("not_ready", "loading")
+
+
+SPOKEN_EDITS = pytest.mark.parametrize(
+    ("method", "more"),
+    [
+        (redub.redub_transcribe, {"translate_to": "en"}),
+        (redub.redub_dub, {"target_language": "en"}),
+        (redub.redub_render, {"mode": "respeak", "segments": SEGMENTS, "language": "en"}),
+        (redub.redub_render, {"mode": "respeak", "segments": SEGMENTS, "translated": True, "target_language": "en"}),
+        (redub.redub_render, {"mode": "respeak", "segments": SEGMENTS, "model": "zonos"}),
+    ],
+    ids=["transcribe", "dub", "respeak", "respeak translated", "respeak named model"],
+)
+
+
+@SPOKEN_EDITS
+@pytest.mark.parametrize("beside", [Clone], indirect=True)
+@pytest.mark.parametrize("mode", ["commercial", "personal"])
+@pytest.mark.parametrize("use", ["training", "search"])
+def test_an_edit_without_omnivoice_is_told_what_has_the_card(
+    root, beside, edits, trainable, monkeypatch, method, more, mode, use
+):
+    """A clone model that is paused must not look as if it was not installed."""
+
+    async def run():
+        srv, omni, _clone = beside()
+        srv.left.set()
+        if mode == "commercial":
+            licence.load(427193)
+        else:
+            omni._absent, omni._status = True, "missing"
+            omni.load = omni.release = nothing
+        monkeypatch.setattr(training, "_train", srv.block)
+        monkeypatch.setattr(voices, "check_commercial", nothing)
+        monkeypatch.setattr(casting, "analyze", srv.block)
+        job = (await (trainable if use == "training" else ask_for_the_cast)(srv))["job"]
+        await asyncio.wait_for(srv.at_work.wait(), 10)
+        try:
+            with pytest.raises(EngineError) as refused:
+                await edits(srv, method, more, False)
+            return refused.value
+        finally:
+            srv.cancel(job)
+            await srv.end()
+            await reloaded()
+
+    refused = asyncio.run(run())
+    said = ("not_ready", "paused") if use == "training" else ("busy", "cast")
+    assert (refused.code, refused.reason) == said
+
+
+@SPOKEN_EDITS
+@pytest.mark.parametrize("beside", [Clone], indirect=True)
+def test_commercial_mode_refuses_an_edit_in_its_own_words_with_the_card_free(beside, edits, monkeypatch, method, more):
+    async def run():
+        srv, _omni, second = beside()
+        second._status = "missing"
+        monkeypatch.setattr(second, "installed", lambda *_args: False)
+        monkeypatch.setattr(voices, "check_commercial", nothing)
+        licence.load(427193)
+        with pytest.raises(EngineError) as refused:
+            await edits(srv, method, more, False)
+        return refused.value, backends.advice("en")
+
+    refused, advice = asyncio.run(run())
+    if more.get("model"):
+        advice, code = i18n.t("tts.model_not_installed", model="ZONOS3-Mini"), "not_ready"
+    else:
+        code = "bad_request"
+    assert (refused.code, refused.reason, refused.message) == (code, None, advice)
+
+
+def test_the_separation_of_a_cancelled_edit_does_not_run_beside_a_training(
+    root, reloading, hanging, trainable, monkeypatch
+):
+    make_client, starts = hanging
+    path = root / "a.wav"
+    sf.write(path, np.zeros(48_000, np.float32), 48_000)
+
+    def decode(_path, folder):
+        folder.mkdir(parents=True)
+        np.save(folder / "mix.npy", np.zeros((1, 8), np.float32))
+        return folder / "mix.npy", 1, 8
+
+    async def run():
+        srv, _model = reloading()
+        srv.go.set()
+        worker = speech.SpeechWorker(root, True)
+        client = worker.client
+        client.argv = make_client("speech").argv
+        monkeypatch.setattr(speech, "get", lambda *_args: worker)
+        monkeypatch.setattr(speech, "shutdown", worker.stop)
+        monkeypatch.setattr(video, "installed", lambda _data: True)
+        monkeypatch.setattr(video, "_decode", decode)
+        monkeypatch.setattr(training, "_train", srv.block)
+
+        async def edit(_job, finish):
+            await video.separate(srv, config.data_dir(srv), path)
+
+        edited = redub._reg_job(srv, edit, speech_job=True)
+        await until(lambda: client.current is not None)
+        separation = next(iter(video._RUNS.values())).task
+        srv.cancel(edited)
+        await srv.end()
+        try:
+            job = (await trainable(srv))["job"]
+            await asyncio.wait({separation}, timeout=10)
+            ended = separation.done() and separation.exception()
+            during = starts(), client.alive(), dict(video._RUNS)
+            srv.cancel(job)
+            await srv.end()
+            await reloaded()
+        finally:
+            await client.close()
+        return ended, during
+
+    ended, during = asyncio.run(run())
+    assert isinstance(ended, workerproc.CardTaken)
+    assert during == (1, False, {})
+
+
+def test_the_models_can_load_again_after_a_training(root, reloading, hanging, trainable, monkeypatch):
+    """With a worker, which the taken card would refuse."""
+    make_client, starts = hanging
+
+    async def run():
+        srv, _model = reloading()
+        model = omnivoice.OmniVoiceBackend()
+        model._status, model._runtime, model._client = "ready", {}, make_client("omnivoice")
+        monkeypatch.setattr(omnivoice, "installed", lambda _runtime: True)
+        monkeypatch.setattr(tts, "OMNIVOICE", model)
+        monkeypatch.setattr(tts.backends, "all_backends", lambda: [model])
+        monkeypatch.setattr(tts, "_warm_up", nothing)
+        await trainable(srv)
+        await srv.end()
+        await reloaded()
+        try:
+            return model.status(), starts()
+        finally:
+            await model._client.close()
+
+    assert asyncio.run(run()) == ("ready", 1)
 
 
 @pytest.mark.parametrize("at", ["separating", "decoding", "loading Whisper"])

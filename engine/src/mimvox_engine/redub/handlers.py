@@ -61,8 +61,16 @@ def _num(params: dict[str, Any], key: str, default: float, lo: float, hi: float)
     return min(hi, max(lo, float(v)))
 
 
+def _check_card() -> None:
+    """Before the languages are checked: a clone model that is paused counts as one that is not installed."""
+    if "paused" in tts.models_status().values():
+        if tts.is_busy():  # a speaker search has the card
+            raise tts.busy_error(t("busy.generation_or_redub"))
+        tts.check_card_free()
+
+
 def _models_not_loading() -> None:
-    tts.check_card_free()
+    _check_card()
     if "loading" in tts.models_status().values():
         raise EngineError("not_ready", t("redub.models_loading"), reason="loading")
 
@@ -242,6 +250,7 @@ _PREPARING = [False]  # loop-thread state
 async def redub_transcribe(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     path = await aio.run_io(_path, params)
     lang = _language(params, "language")
+    _check_card()
     translate_to = _translate_to(params)
     want = _translator(params)
     if translate_to and lang == translate_to:
@@ -548,7 +557,7 @@ class _Voice:
         st = tts.models_status()
         if not self.ref.is_file():
             raise EngineError("not_found", t("redub.no_recording"))
-        tts.check_card_free()
+        _check_card()
         backend = self.backend(lang)
         try:
             tts.check_backend_ready(backend)
@@ -576,6 +585,7 @@ async def redub_dub(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     await aio.run_io(licence.check_file, path)
     data = config.data_dir(ctx)
     lang = _language(params, "source_language")
+    _check_card()
     target = params.get("target_language")
     target = "en" if target in (None, "") else target_language(target, "target_language")
     review = params.get("review", False)
@@ -730,6 +740,7 @@ async def redub_render(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
         return await _subtitles_only(ctx, data, path, params)
     if mode not in ("convert", "respeak"):
         raise EngineError("bad_request", '\'mode\' must be "convert", "respeak" or "subtitles"')
+    _check_card()
     # A reviewed Translate & dub finishes as a respeak that the app still calls a dub.
     result_mode = "dub" if mode == "respeak" and params.get("result_mode") == "dub" else mode
     voice = await _voice(ctx, data, params)
@@ -748,7 +759,7 @@ async def redub_render(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     clip: render.ClipConverter | None = None
     if mode == "convert":
         if trained:
-            tts.check_card_free()
+            _check_card()
             worker = rvc.get(ctx.runtime)
             if worker is None or st["rvc"] != "ready":
                 raise EngineError("not_ready", t("redub.trained_voice_loading"), reason="loading")

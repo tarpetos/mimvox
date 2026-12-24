@@ -205,6 +205,7 @@ async def _separate(ctx: Context, data: config.DataDir, path: str | Path, key: s
             progress,
             background_out=folder / "background.npy",
             tag=key if run.background else None,
+            gives_way=True,
         )
         await aio.run_io(mix.unlink)
         stems = Stems(

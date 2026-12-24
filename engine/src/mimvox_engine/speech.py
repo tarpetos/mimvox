@@ -115,10 +115,10 @@ class SpeechWorker:
         progress: Progress | None = None,
         timeout: float = OP_TIMEOUT_S,
         start: bool = True,
-        preload: bool = False,
+        gives_way: bool = False,
     ) -> dict[str, Any]:
-        """Cancel by cancelling the awaiting task. A ``preload`` gives way to a training (``workerproc.take_card``). An
-        op the Intel GPU fails runs again on the processor, where speech stays for the session."""
+        """Cancel by cancelling the awaiting task. ``gives_way``: see ``workerproc.take_card``. An op the Intel
+        GPU fails runs again on the processor, where speech stays for the session."""
         params = dict(params or {})
         params.setdefault("allow_cuda", self.allow_cuda)
         if gpu_fallback.on_cpu(gpu_fallback.SPEECH):
@@ -131,7 +131,7 @@ class SpeechWorker:
 
         try:
             try:
-                return await self.client.call(op, params, cb, timeout=timeout, start=start, gives_way=preload)
+                return await self.client.call(op, params, cb, timeout=timeout, start=start, gives_way=gives_way)
             except WorkerError as exc:
                 on_gpu = bool(params.get("allow_cuda") or params.get("gpu"))
                 if not on_gpu or not gpu_fallback.speech_failed("xpu", exc):
@@ -139,7 +139,7 @@ class SpeechWorker:
                 gpu_fallback.fall_back(gpu_fallback.SPEECH, f"{op}: {exc.english}")
                 await self.client.stop()
                 return await self.client.call(
-                    op, {**params, **_on_cpu(params)}, cb, timeout=timeout, start=start, gives_way=preload
+                    op, {**params, **_on_cpu(params)}, cb, timeout=timeout, start=start, gives_way=gives_way
                 )
         except WorkerCancelled:
             raise Cancelled from None
@@ -150,7 +150,7 @@ class SpeechWorker:
             raise SpeechError("internal", t("speech.keeps_stopping")) from None
 
     async def prepare(self) -> dict[str, Any]:
-        return await self.request("load_asr", {"model": ASR_MODEL}, preload=True)
+        return await self.request("load_asr", {"model": ASR_MODEL}, gives_way=True)
 
     async def transcribe(
         self, audio_npy: str, language: str | None, progress: Progress | None, use_omniasr: bool = False
@@ -175,8 +175,10 @@ class SpeechWorker:
         allow_cuda: bool | None = None,
         background_out: str | Path | None = None,
         tag: str | None = None,
+        gives_way: bool = False,
     ) -> dict[str, Any]:
-        """``tag`` marks a background run that ``release_gpu`` may stop while the tag is in ``background_tags``."""
+        """``tag`` marks a background run that ``release_gpu`` may stop while the tag is in ``background_tags``.
+        ``gives_way``: see ``workerproc.take_card``."""
         params: dict[str, Any] = {"audio": audio_npy, "out": out_npy, "mps": self.mps}
         if background_out:
             params["background_out"] = background_out
@@ -184,7 +186,9 @@ class SpeechWorker:
             params["tag"] = tag
         if allow_cuda is not None:
             params["allow_cuda"] = bool(allow_cuda) and self.allow_cuda
-        return await self.request("separate_vocals", params, progress, OP_TIMEOUT_S + 20.0 * seconds, preload=bool(tag))
+        return await self.request(
+            "separate_vocals", params, progress, OP_TIMEOUT_S + 20.0 * seconds, gives_way=gives_way
+        )
 
     async def separate_tracks(
         self, audio_npy: str | Path, outs: dict[str, Path], seconds: float, progress: Progress | None
