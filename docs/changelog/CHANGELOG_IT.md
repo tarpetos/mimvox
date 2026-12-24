@@ -179,6 +179,12 @@
   l'ffmpeg di questo computer non può creare un M4B.
 * **Un libro aperto viene richiesto di nuovo:** se il motore non riusciva a fornire il libro aperto, i suoi capitoli
   sembravano non letti fino al riavvio di Mimvox. Ora Mimvox lo richiede da solo.
+* **I modelli di un motore fuori dalla cartella dei dati vengono trovati:** se il motore vocale era installato in
+  un'altra cartella, i modelli che si trovano lì sembravano non installati. Ora Mimvox li trova e li usa.
+* **L'annullamento di un libro aspetta un capitolo:** se annullavi un libro o lo rimuovevi dall'elenco proprio mentre un
+  capitolo veniva preparato per essere riletto, una cosa poteva disfare l'altra. Ora Mimvox finisce prima il capitolo.
+* **I nomi lunghi delle voci si vedono per intero:** nella domanda su di chi è la voce nei file, un nome lungo era
+  tagliato. Ora continua nella riga successiva.
 
 ## 0.13.3
 

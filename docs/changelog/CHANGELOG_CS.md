@@ -162,6 +162,12 @@
   počítači M4B vytvořit neumí.
 * **O otevřenou knihu si Mimvox řekne znovu:** když engine nedokázal otevřenou knihu předat, vypadaly její kapitoly až
   do restartu Mimvoxu jako nepřečtené. Mimvox si o ni teď řekne znovu sám.
+* **Modely jádra mimo složku s daty se najdou:** když bylo hlasové jádro nainstalované v jiné složce, modely, které tam
+  leží, vypadaly jako nenainstalované. Mimvox je teď najde a použije.
+* **Zrušení knihy počká na kapitolu:** když jste knihu zrušili nebo odebrali ze seznamu právě ve chvíli, kdy se kapitola
+  vracela k novému přečtení, mohlo jedno zrušit druhé. Mimvox teď nejdřív dokončí kapitolu.
+* **Dlouhé názvy hlasů jsou vidět celé:** v otázce, čí hlas je v souborech, byl dlouhý název hlasu uříznutý. Teď
+  pokračuje na dalším řádku.
 
 ## 0.13.3
 

@@ -174,6 +174,12 @@
   bildiriyor.
 * **Açık kitap yeniden isteniyor:** motor açık olan kitabı veremediğinde bölümleri, Mimvox yeniden başlatılana kadar
   okunmamış görünüyordu. Mimvox artık onu kendiliğinden yeniden istiyor.
+* **Veri klasörünün dışındaki motorun modelleri bulunuyor:** konuşma motoru başka bir klasöre kuruluysa oradaki modeller
+  kurulu değilmiş gibi görünüyordu. Mimvox artık onları bulup kullanıyor.
+* **Kitabı iptal etmek bölümü bekliyor:** bir bölüm yeniden okunmak üzere hazırlanırken kitabı iptal ederseniz veya
+  listeden kaldırırsanız biri diğerini geri alabiliyordu. Mimvox artık önce bölümü bitiriyor.
+* **Uzun ses adları tam görünüyor:** dosyalardaki sesin kime ait olduğu sorusunda uzun bir ses adı kesiliyordu. Artık
+  sonraki satırda devam ediyor.
 
 ## 0.13.3
 

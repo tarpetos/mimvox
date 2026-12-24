@@ -185,6 +185,12 @@
   bisa membuat M4B.
 * **Buku yang terbuka diminta lagi:** jika mesin tidak bisa memberikan buku yang terbuka, bab-babnya tampak belum
   dibacakan sampai Mimvox dimulai ulang. Kini Mimvox memintanya lagi dengan sendirinya.
+* **Model dari mesin di luar folder data ditemukan:** jika mesin suara dipasang di folder lain, model yang ada di sana
+  tampak belum terpasang. Kini Mimvox menemukan dan memakainya.
+* **Pembatalan buku menunggu bab:** jika Anda membatalkan buku atau menghapusnya dari daftar tepat saat sebuah bab
+  disiapkan untuk dibacakan ulang, yang satu bisa membatalkan yang lain. Kini Mimvox menyelesaikan babnya dulu.
+* **Nama suara yang panjang tampil utuh:** dalam pertanyaan suara siapa di file Anda, nama suara yang panjang terpotong.
+  Kini nama itu berlanjut di baris berikutnya.
 
 ## 0.13.3
 

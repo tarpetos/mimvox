@@ -196,6 +196,13 @@
   ffmpeg de cet ordinateur ne peut pas créer de M4B.
 * **Un livre ouvert est redemandé :** quand le moteur ne pouvait pas fournir le livre ouvert, ses chapitres semblaient
   non lus jusqu'au redémarrage de Mimvox. Mimvox le redemande maintenant de lui-même.
+* **Les modèles d'un moteur hors du dossier de données sont trouvés :** quand le moteur vocal était installé dans un
+  autre dossier, les modèles qui s'y trouvent semblaient ne pas être installés. Mimvox les trouve et les utilise
+  maintenant.
+* **L'annulation d'un livre attend un chapitre :** si vous annuliez un livre ou le retiriez de la liste juste quand un
+  chapitre était préparé pour être relu, l'un pouvait défaire l'autre. Mimvox termine maintenant d'abord le chapitre.
+* **Les longs noms de voix sont affichés en entier :** dans la question sur la voix des fichiers, un long nom de voix
+  était coupé. Il continue maintenant à la ligne suivante.
 
 ## 0.13.3
 

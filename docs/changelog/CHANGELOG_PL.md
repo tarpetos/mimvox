@@ -177,6 +177,12 @@
   informuje, gdy ffmpeg na tym komputerze nie może utworzyć M4B.
 * **Mimvox ponownie prosi o otwartą książkę:** gdy silnik nie mógł przekazać otwartej książki, jej rozdziały wyglądały
   na nieprzeczytane aż do ponownego uruchomienia Mimvox. Teraz Mimvox sam prosi o nią ponownie.
+* **Modele silnika spoza folderu danych są znajdowane:** gdy silnik mowy był zainstalowany w innym folderze, leżące tam
+  modele wyglądały na niezainstalowane. Teraz Mimvox je znajduje i z nich korzysta.
+* **Anulowanie książki czeka na rozdział:** gdy książka była anulowana lub usuwana z listy właśnie wtedy, gdy rozdział
+  był przygotowywany do ponownego przeczytania, jedno mogło cofnąć drugie. Teraz Mimvox najpierw kończy z rozdziałem.
+* **Długie nazwy głosów widać w całości:** w pytaniu, czyj głos jest w plikach, długa nazwa głosu była ucięta. Teraz
+  przechodzi do następnego wiersza.
 
 ## 0.13.3
 

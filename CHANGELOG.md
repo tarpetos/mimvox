@@ -163,6 +163,12 @@
   cannot make an M4B.
 * **An open book is asked for again:** when the engine could not give the book that is open, its chapters looked unread
   until Mimvox was restarted. Mimvox now asks for it again by itself.
+* **Models of an engine outside the data folder are found:** when the voice engine was installed in another folder,
+  models that lie there looked as if they were not installed. Mimvox now finds and uses them.
+* **Cancelling a book waits for a chapter:** when you cancelled a book or removed it from the list just as a chapter was
+  being put back to be read again, one could undo the other. Mimvox now finishes the chapter first.
+* **Long voice names are shown whole:** in the question whose voice is in your files, a long voice name was cut off. It
+  now goes on in the next line.
 
 ## 0.13.3
 
