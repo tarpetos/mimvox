@@ -27,8 +27,7 @@
   PyTorch para Linux solo trae código para el chip de las RX 6800 y 6900, que las demás RX 6000 también ejecutan. Aún
   sin probar en una de esas tarjetas.
 * **Tarjeta AMD junto a un procesador con gráficos AMD:** los modelos de voz podían arrancar en el chip gráfico del
-  procesador y detenerse al instante. Ahora usan solo la tarjeta que encontró la instalación. Aún sin probar en un
-  ordenador así.
+  procesador y detenerse al instante. Ahora usan solo la tarjeta que encontró la instalación.
 * **Subtítulos en los vídeos hechos en Docker:** a la imagen de Docker le faltaban fuentes y una biblioteca del sistema,
   así que un vídeo doblado salía sin subtítulos en pantalla y la exportación de un vídeo con subtítulos fallaba. Ahora
   funcionan ambas cosas.
