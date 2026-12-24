@@ -1174,7 +1174,7 @@ fn start(s: &mut AppState) {
 fn resume(s: &mut AppState) {
     let Some(id) = on_show(s).map(|p| p.id.clone()) else { return };
     let mut params = json!({ "id": id });
-    if lacks_only_m4b(s) {
+    if needs_no_voice(s) {
         output_now(s, &mut params);
     } else {
         settings_now(s, &mut params);
@@ -1473,7 +1473,7 @@ fn voices_now(s: &AppState, params: &mut Value) {
 /// Who reads the draft's book now, and who after Resume or Read the book.
 fn readers(s: &AppState, b: &BookSummary) -> (Readers, Readers) {
     let mut sent = json!({});
-    if !lacks_only_m4b(s) {
+    if !needs_no_voice(s) {
         voices_now(s, &mut sent);
     }
     (Readers::of(b), Readers::of(b).after(&sent))
@@ -1585,6 +1585,13 @@ fn lacks_only_m4b(s: &AppState) -> bool {
     };
     let is_read = |b: &BookSummary| !b.chapter_list.is_empty() && b.chapter_list.iter().all(|c| c.status == "done");
     linked(s).filter(is_ended).is_some_and(is_read) && new_chapters(s).is_empty()
+}
+
+/// Only the M4B is left to make, and the book's own voices may stay: Commercial mode refuses some for the M4B too.
+fn needs_no_voice(s: &AppState) -> bool {
+    let is_allowed = |id: &str| s.shell.voices.iter().any(|v| v.id == id && !v.not_commercial);
+    let may_stay = |b: &BookSummary| b.licence.is_none() || Readers::of(b).ids().into_iter().flatten().all(is_allowed);
+    lacks_only_m4b(s) && linked(s).is_some_and(may_stay)
 }
 
 fn read_blocker(s: &AppState) -> Option<String> {
@@ -1709,7 +1716,7 @@ fn read_book(s: &mut AppState) {
         shell::toast(s, Tone::Warning, why);
         return;
     }
-    if !lacks_only_m4b(s) && asks_origin(s) {
+    if !needs_no_voice(s) && asks_origin(s) {
         return;
     }
     let Some(id) = s.book.draft.as_ref().and_then(|d| d.book_id.clone()) else { return };
@@ -5061,6 +5068,32 @@ mod commercial_tests {
         assert_eq!(start_blocker(&s), Some(t("licence.choose_voice")));
         assert!(s.book.recent.iter().any(|b| b.id == id), "the Personal book stays");
         assert!(same_file_book(&s).is_none(), "the copy is a book of its own");
+    }
+
+    #[test]
+    fn a_read_book_takes_another_voice_for_its_m4b_when_its_own_is_refused() {
+        for (refused, picked) in [(false, "me"), (true, "me"), (true, "pro")] {
+            let mut s = scene("licence-greyed-books");
+            let d = s.book.draft.as_mut().unwrap();
+            d.chapters.truncate(1);
+            s.book.book_texts = vec![BookText { key: d.chapters[0].key(), text: d.chapters[0].text.clone() }];
+            let project = s.book.project.as_mut().unwrap();
+            let row = BookChapterRow { status: "done".into(), ..Default::default() };
+            (project.chapter_list, project.voice_id, project.voices) = (vec![row], Some("pro".into()), None);
+            project.licence = Some("MVX-0427193".into());
+            s.shell.voices.iter_mut().find(|v| v.id == "pro").unwrap().not_commercial = refused;
+            s.book.cast.narrator = Some(picked.into());
+            if refused && picked == "pro" {
+                assert_eq!(read_blocker(&s), Some(t("licence.choose_voice")));
+                continue;
+            }
+            assert_eq!(read_blocker(&s), None, "{refused}");
+            resume(&mut s);
+            let asked = asked(&s);
+            let [(method, sent)] = asked.as_slice() else { panic!("{refused} {asked:?}") };
+            let voice = sent.get("voice_id").and_then(Value::as_str);
+            assert_eq!((method.as_str(), voice), ("book.resume", refused.then_some("me")));
+        }
     }
 
     /// The titles of a Commercial copy whose book has these chapters, each with its place; its M4B plays the last first.
