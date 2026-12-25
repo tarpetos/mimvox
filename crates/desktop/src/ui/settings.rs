@@ -345,8 +345,7 @@ fn general_section(s: &AppState, p: Palette) -> El {
         // As high as its title: the chip is taller and would widen the gap below.
         .child(setting_row(p, &t("language.choose"), "", shell::language_chip(s, p)).h(17.0))
         .child(setting_row(p, &t("settings.awake"), &t("settings.awake_detail"), awake))
-        .child(setting_row(p, &t("settings.autoplay"), &t("settings.autoplay_detail"), autoplay))
-        .children(super::receiver::settings_row(s, p));
+        .child(setting_row(p, &t("settings.autoplay"), &t("settings.autoplay_detail"), autoplay));
     let data = part(p, "settings-data", &t("settings.data"), super::relocate::section(s, &p));
     col().key("general-section").w_full().gap(14.0).child(switches).child(data)
 }

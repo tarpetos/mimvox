@@ -150,9 +150,9 @@
   Männerstimme für die Frauen zeigt eine Warnung.
 * **Andere Computer können helfen:** Mimvox auf einem anderen Computer oder eine zweite Grafikkarte in diesem kann
   Sprache für diesen Computer erzeugen, sodass ein Buch, eine Vertonung oder ein langer Text auf mehreren zugleich
-  entsteht. Schalten Sie auf dem anderen Computer **Einem anderen Mimvox helfen** ein und fügen Sie die angezeigte
-  Adresse hier unter **Einstellungen** > **Andere Computer** ein. Die Texte und der Stimmclip gehen über eine
-  verschlüsselte Verbindung dorthin. Mit dem Modul **Stimmtraining** gibt er der Sprache auch den Klang einer
+  entsteht. Drücken Sie auf dem anderen Computer unter **Einstellungen** > **Helfer-Computer** auf **In den Helfermodus
+  wechseln** und fügen Sie die angezeigte Adresse hier an derselben Stelle ein. Die Texte und der Stimmclip gehen über
+  eine verschlüsselte Verbindung dorthin. Mit dem Modul **Stimmtraining** gibt er der Sprache auch den Klang einer
   trainierten Stimme; diese wird dann ebenfalls dorthin gesendet, ohne ihre Aufnahmen, sofern Sie das nicht ausschalten.
   Fällt der andere Computer weg, geht die Arbeit hier weiter. Beide Computer sagen, wenn eine Firewall im Weg sein kann.
   Aus den meisten anderen Netzwerken genügt der Code. Für andere Computer braucht dieser die kommerzielle Lizenz: Eine

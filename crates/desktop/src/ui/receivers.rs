@@ -310,7 +310,8 @@ fn look_of(s: &AppState, r: &Receiver) -> Look {
     match r.reason.as_deref() {
         None => look(Tone::Neutral, &t("receivers.connecting"), None),
         Some("closed") => {
-            let what = tf("receivers.closed_what", &[("switch", &t("receiver.turn_on"))]);
+            let what =
+                tf("receivers.closed_what", &[("section", &t("receivers.title")), ("button", &t("receiver.switch"))]);
             look(Tone::Warning, &t("receivers.closed"), Some(&what))
         }
         Some("firewall") => {
@@ -683,8 +684,9 @@ pub fn crew_panel(s: &AppState, p: Palette) -> Option<El> {
 
 pub fn summary(s: &AppState) -> String {
     if !licensed(s) {
+        // A computer that is to help needs no licence and finds its button here.
         let none = licence::number(s).is_none();
-        return if none { t("receivers.needs_licence") } else { t("receivers.not_used") };
+        return if none { String::new() } else { t("receivers.not_used") };
     }
     match others(s).count() {
         0 => t("receivers.none"),
@@ -700,7 +702,9 @@ pub fn section(s: &AppState, p: Palette) -> El {
     let body = col().key("receivers-section").w_full().gap(12.0).px(6.0).pb(6.0);
     let cards = || s.receivers.list.cards.iter().map(|card| card_row(s, p, card));
     if !licensed(s) {
-        return body.child(offer(s, p)).children(others(s).map(|r| computer_row(s, p, r))).children(cards());
+        let rows = others(s).map(|r| computer_row(s, p, r));
+        let helps = super::receiver::settings_row(s, p);
+        return body.children(helps).child(offer(s, p)).children(rows).children(cards());
     }
     let empty = others(s).next().is_none();
     let error = s.receivers.error.as_ref().filter(|(line, _)| *line == s.receivers.address.text);
@@ -710,11 +714,11 @@ pub fn section(s: &AppState, p: Palette) -> El {
         .w_full()
         .gap(8.0)
         .children(empty.then(|| {
-            let switch = t("receiver.turn_on");
+            let (section, button) = (t("receivers.title"), t("receiver.switch"));
             caption(if super::receiver::code_is_enough(s) {
-                tf("receivers.where_code", &[("switch", &switch)])
+                tf("receivers.where_code", &[("section", &section), ("button", &button)])
             } else {
-                tf("receivers.where", &[("switch", &switch)])
+                tf("receivers.where", &[("section", &section), ("button", &button)])
             })
         }))
         .child(
@@ -740,6 +744,7 @@ pub fn section(s: &AppState, p: Palette) -> El {
         .child(address)
         .children(others(s).map(|r| computer_row(s, p, r)))
         .children(cards())
+        .children(super::receiver::settings_row(s, p))
 }
 
 fn buys(s: &AppState) -> bool {
@@ -1565,7 +1570,7 @@ mod tests {
             s.shell.asked = Some(Vec::new());
             on_engine(&mut s, &EngineMsg::Ready(Box::default()));
             assert_eq!(s.shell.asked.as_ref().unwrap().len(), usize::from(offered(&s)));
-            assert_eq!(summary(&s) == t("receivers.needs_licence"), licence::number(&s).is_none());
+            assert_eq!(summary(&s).is_empty(), licence::number(&s).is_none());
             let added = others(&s).next().is_some();
             let said = shown(s);
             assert_eq!(said.contains(&t("receivers.offer")) && said.contains(&t(button)), cfg!(feature = "receivers"));

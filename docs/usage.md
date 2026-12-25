@@ -601,14 +601,14 @@ from the Mac App Store does not have other computers or a second card.
 
 1. On the other computer, install Mimvox. Its first start asks what the computer will do: choose **Help another
    Mimvox**, and it offers only the voice models to install, those that Commercial mode can use. Take the one you use
-   here. When Mimvox is already set up there, turn on **Use this computer to help another Mimvox** in **Settings** >
-   **General** instead. With OmniVoice alone it cannot help; it then says which voice models to install.
+   here. When Mimvox is already set up there, press **Switch to helper mode** in **Settings** > **Helper computers**
+   instead. With OmniVoice alone it cannot help; it then says which voice models to install.
 2. Mimvox there now shows what to enter here, in one of two ways. **Copy** copies it, and nobody gets in without it.
    - **Direct:** one line that starts with `mimvox://`. The two connect straight through it: in the same network, over
      a VPN, or through a port opened in the router. A firewall can block it. Take the whole line: its end is the code.
    - **P2P:** the code alone, for a computer anywhere on the internet, in most cases with no port to open. See
      **A computer elsewhere** below.
-3. On this computer, switch to **Commercial**, open **Settings** > **Other computers**, paste the line or type the code,
+3. On this computer, switch to **Commercial**, open **Settings** > **Helper computers**, paste the line or type the code,
    and press **Add**. The computer appears in the list and says **Connected**.
 4. Start a book, a dub or a text as always. The list says which computer is working and how much speech it made.
    Mimvox there says what it is doing, how much speech it has made for this computer and how fast.

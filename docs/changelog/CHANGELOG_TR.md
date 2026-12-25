@@ -134,8 +134,8 @@
   sesi bir uyarı gösterir.
 * **Diğer bilgisayarlar yardım edebilir:** başka bir bilgisayardaki Mimvox ya da bu bilgisayardaki ikinci bir ekran
   kartı bu bilgisayar için konuşma oluşturabilir; böylece bir kitap, dublaj veya uzun metin aynı anda birkaçında
-  hazırlanır. Diğer bilgisayarda **Başka bir Mimvox'a yardım et** seçeneğini açın ve gösterdiği adresi burada
-  **Ayarlar** > **Diğer bilgisayarlar** bölümüne yapıştırın. Metinler ve ses klibi oraya şifreli bir bağlantıyla gider.
+  hazırlanır. Diğer bilgisayarda **Ayarlar** > **Yardımcı bilgisayarlar** bölümünde **Yardımcı moduna geç** düğmesine
+  basın ve gösterdiği adresi burada aynı yere yapıştırın. Metinler ve ses klibi oraya şifreli bir bağlantıyla gider.
   **Ses eğitimi** modülü varsa konuşmaya eğitilmiş bir sesin tınısını da verir; siz kapatmadıkça o ses de kayıtları
   olmadan oraya gönderilir. O bilgisayar kaybolursa iş burada sürer. Bir güvenlik duvarı engel olabilecekse iki
   bilgisayar da bunu söyler. Diğer ağların çoğundan yalnızca kod yeterlidir. Diğer bilgisayarları kullanmak için bu

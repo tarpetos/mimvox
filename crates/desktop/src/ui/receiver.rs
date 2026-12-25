@@ -10,7 +10,7 @@ use mimvox_receivers::{PORT, code};
 use rune::{Align, Anim, Cx, El, ScrollSpec, Spring, Transition, Tx, col, el, row, text};
 use serde_json::{Value, json};
 
-use super::components::{Button, Tone, badge, glass_card, icon_el, icons, segmented, segmented_fill_sized, switch};
+use super::components::{Button, Tone, badge, glass_card, icon_el, icons, segmented, segmented_fill_sized};
 use super::setuprun;
 use super::shell::{self, EngineStatus};
 use super::theme::{self, Palette, motion, radius, ty};
@@ -442,23 +442,22 @@ fn new_code(s: &mut AppState) {
     }
 }
 
-/// The switch in Settings > General.
+/// The way into receiver mode, beside the computers in Settings.
 pub fn settings_row(s: &AppState, p: Palette) -> Option<El> {
-    let on = on(s);
-    let why = if on { None } else { cannot_turn_on(s) };
-    let toggle =
-        switch(
-            p,
-            "receiver-on",
-            &t("receiver.turn_on"),
-            on,
-            why.is_none(),
-            move |s: &mut AppState| {
-                if on { leave(s) } else { turn_on(s) }
-            },
-        );
+    let why = cannot_turn_on(s);
+    let switch = Button::new(t("receiver.switch")).key("receiver-on");
+    let switch = switch.disabled(why.is_some()).on_press(turn_on).build(p);
     let detail = why.unwrap_or_else(|| t("receiver.turn_on_detail"));
-    Some(settings::setting_row(p, &t("receiver.turn_on"), &detail, toggle))
+    let mark = el().size(36.0, 36.0).radius(radius::CONTROL).center().fill(p.accent.alpha(0.1));
+    let said = col()
+        .grow(1.0)
+        .min_w(0.0)
+        .gap(3.0)
+        .child(text(t("receiver.turn_on")).font(ty::LABEL).color(p.text).wrap())
+        .child(text(detail).font(ty::CAPTION).color(p.text_dim).wrap());
+    let card = row().key("receiver-mode").w_full().gap(12.0).padding(12.0).center_y();
+    let card = card.radius(radius::CONTROL).fill(p.well).border(1.0, p.well_rim);
+    Some(card.child(mark.child(icon_el(&icons::COMPUTERS, 19.0, p.accent))).child(said).child(switch))
 }
 
 /// First setup: what this computer is for.
@@ -735,7 +734,8 @@ fn address_card(s: &AppState, p: Palette) -> Option<El> {
     };
     let mut card = kit::card(&p).key("receiver-address-card").gap(8.0).child(head).children(way).child(well);
     if look(s).link == Link::Dots || matches!(s.receiver.status, Status::Listening(..)) {
-        let how = if by_code { t("receiver.enter_code") } else { t("receiver.waiting_detail") };
+        let section = [("section", &t("receivers.title") as &dyn std::fmt::Display)];
+        let how = if by_code { tf("receiver.enter_code", &section) } else { tf("receiver.waiting_detail", &section) };
         card = card.child(said(how, "receiver-how", p.text_dim));
     }
     if s.receiver.confirm_new_code {

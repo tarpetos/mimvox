@@ -3084,7 +3084,7 @@ impl Mimvox {
     #[tool(description = ENGINE_CALL)]
     async fn engine_call(&self, Parameters(args): Parameters<EngineCallArgs>) -> Result<CallToolResult, ErrorData> {
         if USER_ONLY.contains(&args.method.trim()) {
-            let why = "only the user can add another computer or turn it on: in Mimvox, Settings > Other computers";
+            let why = "only the user can add another computer or turn it on: in Mimvox, Settings > Helper computers";
             return Ok(fail(&ApiError::new("forbidden", why)));
         }
         let mut params = args.params.map(Value::Object).unwrap_or_else(|| json!({}));
