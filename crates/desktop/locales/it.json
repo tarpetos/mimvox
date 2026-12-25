@@ -256,8 +256,6 @@
   "queue.starts_after": "Inizierà dopo questo: {why}",
   "queue.from_api": "Dall'API",
   "queue.remove_api_help": "Rimuovi dalla coda. Non verrà eseguito.",
-  "queue.api_close_title": "Ci sono lavori di un altro programma in attesa",
-  "queue.api_close_body": "Se chiudi l'app ora, vanno persi. Non tornano quando la riapri.",
   "queue.empty_title": "Nessun elemento in coda",
   "queue.empty_sub": "Premi Genera in Parla o Leggi il libro, addestra una voce, creane una in Design oppure avvia un lavoro in Modifica. Aggiungine quanti ne vuoi: vengono eseguiti uno dopo l'altro, anche di notte.",
   "queue.model_language": "{model} non parla la lingua {lang}.",

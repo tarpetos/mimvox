@@ -259,8 +259,6 @@
   "queue.starts_after": "Začne po tomto: {why}",
   "queue.from_api": "Přes API",
   "queue.remove_api_help": "Odebrat z fronty. Nezpracuje se.",
-  "queue.api_close_title": "Práce jiného programu ještě čekají",
-  "queue.api_close_body": "Pokud aplikaci teď zavřete, ztratí se a po dalším otevření se nevrátí.",
   "queue.empty_title": "Fronta je prázdná",
   "queue.empty_sub": "Stiskněte Generovat na kartě Řeč nebo Přečíst knihu, trénujte hlas, vytvořte hlas na kartě Návrh, nebo spusťte práci na kartě Úpravy. Přidejte jich libovolný počet: zpracují se jeden po druhém, třeba i přes noc.",
   "queue.model_language": "{model} tímto jazykem nemluví ({lang}).",

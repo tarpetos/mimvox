@@ -256,8 +256,6 @@
   "queue.starts_after": "Empezará después de esto: {why}",
   "queue.from_api": "Desde la API",
   "queue.remove_api_help": "Quitar de la cola. No se hará.",
-  "queue.api_close_title": "Hay trabajos de otro programa en espera",
-  "queue.api_close_body": "Si cierras la app ahora, se pierden. No vuelven cuando la abras de nuevo.",
   "queue.empty_title": "No hay nada en la cola",
   "queue.empty_sub": "Pulsa Generar en Hablar o Leer el libro, entrena una voz, crea una en Diseñar o empieza un trabajo en Editar. Añade todos los que quieras: se hacen uno tras otro, incluso durante la noche.",
   "queue.model_language": "{model} no habla {lang}.",

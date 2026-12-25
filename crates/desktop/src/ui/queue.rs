@@ -761,6 +761,8 @@ pub fn settle(s: &mut AppState) -> bool {
     }
     let started = pump(s);
     api::tell_line(s, waits_since(s), holds_line(s));
+    // After it: a paused queue holds what was saved too.
+    read |= api::keep_line(s);
     s.queue.ask_at = s.queue.refused.then(|| s.queue.ask_at.unwrap_or(s.shell.now + ASK_AGAIN_S));
     if !s.shell.scripted()
         && let Some((place, file)) = s.queue.take_save(store::path)
@@ -1236,6 +1238,20 @@ mod run_tests {
         assert_eq!((s.queue.open(), open(&s)), (1, 1));
         s.api.line[0].method = "tts.generate".into();
         assert_eq!(open(&s), 2);
+    }
+
+    #[test]
+    fn a_book_of_another_program_has_one_row_when_the_engine_stops_and_when_it_is_read_on() {
+        let (mut s, _) = with_line(&[], &[1.0]);
+        (s.api.line[0].method, s.api.line[0].state) = ("book.start".into(), LineState::Running);
+        s.queue.adopt("dracula", books::tests::book("Dracula"), 2.0);
+        let id = s.queue.running().unwrap();
+        s.queue.cut_off(id, "stopped".into());
+        s.api.line.clear();
+        assert_eq!((status(&s, id), open(&s), s.queue.items.len()), (Status::Paused, 0, 1));
+        s.api.line = vec![LineItem { state: LineState::Running, method: "book.resume".into(), ..job(2, 3.0) }];
+        s.queue.goes_on(id, "dracula");
+        assert_eq!((status(&s, id), open(&s), s.queue.items.len()), (Status::Running, 1, 1));
     }
 
     #[test]

@@ -623,7 +623,7 @@ pub fn start_again(s: &mut AppState) {
     s.player = old.player;
     s.update = old.update;
     // The API's host keeps the hub it was started with.
-    s.api.hub = old.api.hub;
+    (s.api.hub, s.api.kept_in) = (old.api.hub, old.api.kept_in);
     let (shell, kept) = (&mut s.shell, old.shell);
     shell.now = kept.now;
     shell.epoch = kept.epoch;

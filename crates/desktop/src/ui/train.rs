@@ -99,8 +99,6 @@ pub enum CloseDialog {
     #[default]
     Hidden,
     Ask,
-    /// Jobs of the API wait, and they end with the app.
-    AskLine,
     /// Waiting for `train.paused`, then the app exits by itself.
     Pausing,
 }
@@ -302,10 +300,6 @@ pub fn settle(s: &mut AppState) -> bool {
         s.train.close = CloseDialog::Hidden; // the training ended meanwhile: nothing left to ask
         changed = true;
     }
-    if s.train.close == CloseDialog::AskLine && super::api::line_waits_since(s).is_none() {
-        s.train.close = CloseDialog::Hidden;
-        changed = true;
-    }
     changed
 }
 
@@ -321,9 +315,9 @@ pub fn on_close(s: &mut AppState, tx: &mut Tx) {
     if let Some(tab) = s.screen.key() {
         super::onboarding::save_setting("screen", serde_json::json!(tab)); // and the tab that was open
     }
-    if let Some(ask) = asks_to_close(s).filter(|_| !rune::quitting()) {
+    if is_training(s) && !rune::quitting() {
         if s.train.close == CloseDialog::Hidden {
-            s.train.close = ask;
+            s.train.close = CloseDialog::Ask;
             s.train.close_note = None;
         }
         if let Some(app) = crate::ui::events::app() {
@@ -334,15 +328,12 @@ pub fn on_close(s: &mut AppState, tx: &mut Tx) {
     quit_now(s, tx);
 }
 
-fn asks_to_close(s: &AppState) -> Option<CloseDialog> {
-    if is_training(s) { Some(CloseDialog::Ask) } else { super::api::line_waits_since(s).map(|_| CloseDialog::AskLine) }
-}
-
 /// Only asks the engine to exit: waiting here froze the window and Windows painted it white; `main` waits instead.
 fn quit_now(s: &mut AppState, tx: &mut Tx) {
     super::stats::write();
     turn::closing(s);
     super::queue::save_now(s);
+    super::api::save_line_now(s);
     if let Some(c) = super::api::detach(s) {
         c.request_shutdown();
         *CLOSING_ENGINE.lock().unwrap_or_else(|e| e.into_inner()) = Some(c);
@@ -536,7 +527,7 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
                     tr.note = None;
                     tr.pausing = false;
                     tr.resuming = false;
-                    if matches!(tr.close, CloseDialog::Ask | CloseDialog::Pausing) {
+                    if tr.close != CloseDialog::Hidden {
                         tr.close = CloseDialog::Hidden;
                         tr.quit_requested = true; // the user wanted to leave and the voice is trained: nothing left to wait for
                     }
@@ -1087,15 +1078,10 @@ pub fn close_overlay(s: &AppState, p: &Palette) -> Option<El> {
         .fill(rune::oklcha(0.2, 0.03, 255.0, 0.96))
         .border_gradient(1.0, p.rim_top, p.rim_bottom)
         .shadow(18.0, 50.0, p.shadow);
-    let ends = match tr.close {
-        CloseDialog::Pausing => Some((t("train.close_pausing_title"), t("train.close_pausing_body"))),
-        CloseDialog::AskLine => Some((t("queue.api_close_title"), t("queue.api_close_body"))),
-        CloseDialog::Ask | CloseDialog::Hidden => None,
-    };
-    if let Some((title, body)) = ends {
+    if tr.close == CloseDialog::Pausing {
         card = card
-            .child(text(title).font(ty::TITLE).color(p.text))
-            .child(text(body).font(ty::BODY).color(p.text_dim).wrap())
+            .child(text(t("train.close_pausing_title")).font(ty::TITLE).color(p.text))
+            .child(text(t("train.close_pausing_body")).font(ty::BODY).color(p.text_dim).wrap())
             .child(
                 row()
                     .w_full()
@@ -1396,27 +1382,7 @@ pub(super) const ASKED: &[shell::Asked] = &[
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-    use crate::ui::queue::view::demo_job;
-    use mimvox_api::LineState;
-
-    #[test]
-    fn closing_asks_while_jobs_of_the_api_wait_and_not_for_the_apps_own() {
-        let mut s = AppState::default();
-        s.queue.add(crate::ui::queue::tests::new("a"), 1.0);
-        s.api.line = vec![demo_job("queue-1", "tts.generate", "a", 1.0, LineState::Running)];
-        assert_eq!(asks_to_close(&s), None);
-        s.api.line.push(demo_job("queue-2", "tts.generate", "b", 2.0, LineState::Waiting));
-        assert_eq!(asks_to_close(&s), Some(CloseDialog::AskLine));
-        s.train.phase = Phase::Running;
-        assert_eq!(asks_to_close(&s), Some(CloseDialog::Ask));
-        (s.train.phase, s.train.close) = (Phase::Idle, CloseDialog::AskLine);
-        settle(&mut s);
-        assert_eq!(s.train.close, CloseDialog::AskLine);
-        s.api.line.pop();
-        settle(&mut s);
-        assert_eq!(s.train.close, CloseDialog::Hidden, "nothing is lost any more");
-    }
+    use super::estimate;
 
     #[test]
     fn every_graphics_card_gets_the_cuda_estimate() {

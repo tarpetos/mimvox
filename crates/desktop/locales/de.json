@@ -256,8 +256,6 @@
   "queue.starts_after": "Es beginnt danach: {why}",
   "queue.from_api": "Über die API",
   "queue.remove_api_help": "Aus der Warteschlange entfernen. Der Auftrag wird nicht ausgeführt.",
-  "queue.api_close_title": "Aufträge eines anderen Programms warten noch",
-  "queue.api_close_body": "Wenn Sie die App jetzt schließen, gehen sie verloren. Beim nächsten Öffnen sind sie nicht mehr da.",
   "queue.empty_title": "Die Warteschlange ist leer",
   "queue.empty_sub": "Klicken Sie unter „Sprechen“ auf „Erzeugen“ oder auf „Buch vorlesen“, trainieren Sie eine Stimme, entwerfen Sie eine unter „Gestaltung“ oder starten Sie etwas in „Bearbeitung“. Fügen Sie beliebig viel hinzu: Alles wird nacheinander erzeugt, auch über Nacht.",
   "queue.model_language": "{model} spricht kein {lang}.",

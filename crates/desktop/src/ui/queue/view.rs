@@ -847,11 +847,6 @@ pub(in crate::ui) fn demo_job(id: &str, method: &str, title: &str, added: f64, s
     LineItem { id: id.into(), method: method.into(), title: title.into(), voice_id: None, added, state }
 }
 
-fn scene_api_close(s: &mut AppState) {
-    scene_api(s);
-    s.train.close = train::CloseDialog::AskLine;
-}
-
 fn scene_empty(s: &mut AppState) {
     speak::demo_voice(s, true);
     speak::demo_models(s);
@@ -1221,7 +1216,6 @@ pub fn scenes() -> &'static [crate::ui::Scene] {
         ("queue_clear_confirm", scene_clear_confirm),
         ("queue_waits", scene_waits),
         ("queue_api", scene_api),
-        ("queue_api_close", scene_api_close),
     ]
 }
 

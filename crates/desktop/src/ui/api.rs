@@ -96,6 +96,8 @@ pub struct ApiState {
     pub line: Vec<LineItem>,
     /// What the hub knows of the app's own queue.
     told: Option<(Option<f64>, bool)>,
+    /// The data folder that the hub keeps its line in.
+    pub kept_in: Option<FullPath>,
     pub prefs: Prefs,
     pub prefs_read: bool,
     pub status: Status,
@@ -120,6 +122,7 @@ impl Default for ApiState {
             hub,
             line: Vec::new(),
             told: None,
+            kept_in: None,
             prefs: Prefs::default(),
             prefs_read: false,
             status: Status::Off,
@@ -168,6 +171,23 @@ pub fn tell_line(s: &mut AppState, waits_since: Option<f64>, held: bool) {
     if s.api.told != now {
         s.api.told = now;
         s.api.hub.set_other_queue(waits_since, held);
+    }
+}
+
+/// Only with an engine: without one, the lock of the folder and the line saved there can be mimvox-server's.
+/// True when the line changed.
+pub fn keep_line(s: &mut AppState) -> bool {
+    if s.shell.scripted() || s.engine.is_none() || s.api.kept_in.as_ref() == Some(&s.shell.data_dir) {
+        return false;
+    }
+    s.api.hub.keep_line_in(&s.shell.data_dir);
+    s.api.kept_in = Some(s.shell.data_dir.clone());
+    read_line(s)
+}
+
+pub fn save_line_now(s: &AppState) {
+    if !s.shell.scripted() {
+        s.api.hub.save_line_now();
     }
 }
 
