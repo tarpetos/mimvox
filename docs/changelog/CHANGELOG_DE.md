@@ -129,8 +129,8 @@
   **Module**.
 * **Projekte in der Bearbeitung:** jede geöffnete Datei bleibt mit Ihrer Arbeit in der neuen Liste **Projekte**: Text,
   Fotos, Spuren und Modus. Öffnen Sie eine andere Datei und kehren Sie jederzeit zurück.
-* **Mehr Platz:** ein Reiter am rechten Fensterrand blendet die Seitenleiste aus. Bewegen Sie den Mauszeiger an diesen
-  Rand, um sie zurückzuholen. Der obere Teil der Bearbeitung ist niedriger.
+* **Mehr Platz:** eine Schaltfläche am rechten Fensterrand blendet die Seitenleiste aus. Bewegen Sie den Mauszeiger an
+  diesen Rand, um sie zurückzuholen. Der obere Teil der Bearbeitung ist niedriger.
 * **Dateien aus „Bearbeitung“ haben einen neuen Namen:** ein neues Ergebnis wird als `edit_<Datum>_<Uhrzeit>` statt
   `redub_<Datum>_<Uhrzeit>` gespeichert. Frühere Ergebnisse behalten ihren Namen und bleiben in der Ergebnisliste.
 * **Normox schreibt Zahlen als Wörter:** „Sprechen“ hat einen Bereich **Normox** für Zahlen, Daten, Einheiten und

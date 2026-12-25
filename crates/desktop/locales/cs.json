@@ -432,8 +432,6 @@
   "speak.open_file_help": "TXT, Markdown, HTML, EPUB, DOCX, ODT, RTF, FB2, PDF nebo titulky. Dlouhý text se otevře v režimu Kniha.",
   "speak.side_show": "Zobrazit boční panel",
   "speak.side_hide": "Skrýt boční panel",
-  "speak.side_show_tab": "Zobrazit",
-  "speak.side_hide_tab": "Skrýt",
   "speak.undo": "Zpět ({keys})",
   "speak.redo": "Opakovat ({keys})",
   "speak.clear": "Vymazat text",

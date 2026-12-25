@@ -425,8 +425,6 @@
   "speak.open_file_help": "TXT, Markdown, HTML, EPUB, DOCX, ODT, RTF, FB2, PDF oder Untertitel. Ein langer Text öffnet sich im Modus „Buch“.",
   "speak.side_show": "Seitenleiste einblenden",
   "speak.side_hide": "Seitenleiste ausblenden",
-  "speak.side_show_tab": "Einblenden",
-  "speak.side_hide_tab": "Ausblenden",
   "speak.undo": "Rückgängig ({keys})",
   "speak.redo": "Wiederholen ({keys})",
   "speak.clear": "Text löschen",

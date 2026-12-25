@@ -418,8 +418,6 @@
   "speak.open_file_help": "TXT、Markdown、HTML、EPUB、DOCX、ODT、RTF、FB2、PDF、または字幕。長いテキストはブックモードで開きます。",
   "speak.side_show": "サイドパネルを表示",
   "speak.side_hide": "サイドパネルを隠す",
-  "speak.side_show_tab": "表示",
-  "speak.side_hide_tab": "隠す",
   "speak.undo": "取り消す（{keys}）",
   "speak.redo": "やり直す（{keys}）",
   "speak.clear": "テキストを消去",

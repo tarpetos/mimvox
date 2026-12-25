@@ -418,8 +418,6 @@
   "speak.open_file_help": "TXT, Markdown, HTML, EPUB, DOCX, ODT, RTF, FB2, PDF 또는 자막. 긴 텍스트는 오디오북 모드에서 열립니다.",
   "speak.side_show": "사이드 패널 표시",
   "speak.side_hide": "사이드 패널 숨기기",
-  "speak.side_show_tab": "표시",
-  "speak.side_hide_tab": "숨기기",
   "speak.undo": "실행 취소({keys})",
   "speak.redo": "다시 실행({keys})",
   "speak.clear": "텍스트 지우기",

@@ -425,8 +425,6 @@
   "speak.open_file_help": "TXT, Markdown, HTML, EPUB, DOCX, ODT, RTF, FB2, PDF या सबटाइटल। लंबा टेक्स्ट ऑडियोबुक मोड में खुलता है।",
   "speak.side_show": "साइड पैनल दिखाएँ",
   "speak.side_hide": "साइड पैनल छिपाएँ",
-  "speak.side_show_tab": "दिखाएँ",
-  "speak.side_hide_tab": "छिपाएँ",
   "speak.undo": "पूर्ववत करें ({keys})",
   "speak.redo": "फिर से करें ({keys})",
   "speak.clear": "टेक्स्ट मिटाएँ",

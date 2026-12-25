@@ -425,8 +425,6 @@
   "speak.open_file_help": "TXT, Markdown, HTML, EPUB, DOCX, ODT, RTF, FB2, PDF o subtítulos. Un texto largo se abre en el modo Libro.",
   "speak.side_show": "Mostrar el panel lateral",
   "speak.side_hide": "Ocultar el panel lateral",
-  "speak.side_show_tab": "Mostrar",
-  "speak.side_hide_tab": "Ocultar",
   "speak.undo": "Deshacer ({keys})",
   "speak.redo": "Rehacer ({keys})",
   "speak.clear": "Borrar el texto",

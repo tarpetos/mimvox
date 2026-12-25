@@ -432,8 +432,6 @@
   "speak.open_file_help": "TXT, Markdown, HTML, EPUB, DOCX, ODT, RTF, FB2, PDF або субтитри. Довгий текст відкривається в режимі «Книга».",
   "speak.side_show": "Показати бічну панель",
   "speak.side_hide": "Сховати бічну панель",
-  "speak.side_show_tab": "Показати",
-  "speak.side_hide_tab": "Сховати",
   "speak.undo": "Скасувати ({keys})",
   "speak.redo": "Повторити ({keys})",
   "speak.clear": "Очистити текст",

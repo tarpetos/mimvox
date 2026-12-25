@@ -119,8 +119,8 @@
   effetti** in **Impostazioni** > **Moduli**.
 * **Progetti in Modifica:** ogni file che apri resta nel nuovo elenco **Progetti** con il tuo lavoro: il testo, le foto,
   le tracce e la modalità. Apri un altro file e torna quando vuoi.
-* **Più spazio:** una linguetta sul bordo destro della finestra nasconde il pannello laterale. Porta il puntatore su
-  quel bordo per riaverlo. La parte alta di Modifica occupa meno spazio.
+* **Più spazio:** un pulsante sul bordo destro della finestra nasconde il pannello laterale. Porta il puntatore su quel
+  bordo per riaverlo. La parte alta di Modifica occupa meno spazio.
 * **I file creati in Modifica hanno un nuovo nome:** un nuovo risultato viene salvato come `edit_<data>_<ora>` invece di
   `redub_<data>_<ora>`. I risultati precedenti mantengono il loro nome e restano nell'elenco dei risultati.
 * **Normox scrive i numeri in parole:** Parla ha un pannello **Normox** per numeri, date, unità e abbreviazioni.

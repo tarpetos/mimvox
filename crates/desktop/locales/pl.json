@@ -432,8 +432,6 @@
   "speak.open_file_help": "TXT, Markdown, HTML, EPUB, DOCX, ODT, RTF, FB2, PDF lub napisy. Długi tekst otwiera się w trybie Książka.",
   "speak.side_show": "Pokaż panel boczny",
   "speak.side_hide": "Ukryj panel boczny",
-  "speak.side_show_tab": "Pokaż",
-  "speak.side_hide_tab": "Ukryj",
   "speak.undo": "Cofnij ({keys})",
   "speak.redo": "Ponów ({keys})",
   "speak.clear": "Wyczyść tekst",

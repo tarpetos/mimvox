@@ -418,8 +418,6 @@
   "speak.open_file_help": "TXT, Markdown, HTML, EPUB, DOCX, ODT, RTF, FB2, PDF, atau subtitle. Teks panjang dibuka di mode Buku.",
   "speak.side_show": "Tampilkan panel samping",
   "speak.side_hide": "Sembunyikan panel samping",
-  "speak.side_show_tab": "Tampilkan",
-  "speak.side_hide_tab": "Sembunyikan",
   "speak.undo": "Urungkan ({keys})",
   "speak.redo": "Ulangi ({keys})",
   "speak.clear": "Hapus teks",

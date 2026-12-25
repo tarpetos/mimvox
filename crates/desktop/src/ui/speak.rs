@@ -952,29 +952,15 @@ fn side_tab(p: Palette, shown: bool) -> El {
         body: r#"<path d="M12.4 4L8.4 8L12.4 12M7.4 4L3.4 8L7.4 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>"#,
     };
     const W: f32 = 24.0;
-    let word = if shown { t("speak.side_hide_tab") } else { t("speak.side_show_tab") };
-    let long = rune::text::measure(&word, &[], ty::CAPTION, None).0.ceil();
     let help = if shown { t("speak.side_hide") } else { t("speak.side_show") };
-    let turned = el().size(W, long).center().child(
-        text(word)
-            .key("side-word-turned")
-            .font(ty::CAPTION)
-            .color(p.text)
-            .w(long)
-            .min_w(long)
-            .rotate(-std::f32::consts::FRAC_PI_2)
-            .a11y_hidden(),
-    );
     let tab = col()
         .key("side-toggle")
         .role("button")
         .label(help.clone())
         .help(help)
-        .w(W)
-        .py(8.0)
-        .gap(6.0)
-        .items_center()
-        .corners([10.0, 0.0, 0.0, 10.0])
+        .size(W, 56.0)
+        .center()
+        .corners([8.0, 0.0, 0.0, 8.0])
         .fill(rune::oklcha(0.2, 0.03, 255.0, 1.0))
         .gradient(p.glass_top, p.glass_bottom)
         .border(1.0, p.rim_top)
@@ -983,8 +969,7 @@ fn side_tab(p: Palette, shown: bool) -> El {
         .focusable(true)
         .cursor(rune::Cursor::Pointer)
         .on_press(|s: &mut AppState| super::settings::set_side(s, !s.settings.side))
-        .child(icon_el(if shown { &CLOSE } else { &OPEN }, 14.0, p.text))
-        .child(turned);
+        .child(icon_el(if shown { &CLOSE } else { &OPEN }, 14.0, p.text));
     let edge = col().key("side-edge").pin(None, Some(0.0), Some(0.0), Some(16.0)).w(W).justify_center();
     if shown {
         return edge.child(tab);

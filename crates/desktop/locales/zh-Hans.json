@@ -418,8 +418,6 @@
   "speak.open_file_help": "TXT、Markdown、HTML、EPUB、DOCX、ODT、RTF、FB2、PDF 或字幕。长文本会在有声书模式中打开。",
   "speak.side_show": "显示侧边栏",
   "speak.side_hide": "隐藏侧边栏",
-  "speak.side_show_tab": "显示",
-  "speak.side_hide_tab": "隐藏",
   "speak.undo": "撤销（{keys}）",
   "speak.redo": "重做（{keys}）",
   "speak.clear": "清除文本",

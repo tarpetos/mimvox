@@ -425,8 +425,6 @@
   "speak.open_file_help": "TXT, Markdown, HTML, EPUB, DOCX, ODT, RTF, FB2, PDF ou legendas. Um texto longo abre no modo Livro.",
   "speak.side_show": "Mostrar o painel lateral",
   "speak.side_hide": "Ocultar o painel lateral",
-  "speak.side_show_tab": "Mostrar",
-  "speak.side_hide_tab": "Ocultar",
   "speak.undo": "Desfazer ({keys})",
   "speak.redo": "Refazer ({keys})",
   "speak.clear": "Limpar o texto",

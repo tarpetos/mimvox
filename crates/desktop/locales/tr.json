@@ -425,8 +425,6 @@
   "speak.open_file_help": "TXT, Markdown, HTML, EPUB, DOCX, ODT, RTF, FB2, PDF veya altyazı. Uzun bir metin Kitap modunda açılır.",
   "speak.side_show": "Yan paneli göster",
   "speak.side_hide": "Yan paneli gizle",
-  "speak.side_show_tab": "Göster",
-  "speak.side_hide_tab": "Gizle",
   "speak.undo": "Geri al ({keys})",
   "speak.redo": "Yinele ({keys})",
   "speak.clear": "Metni temizle",

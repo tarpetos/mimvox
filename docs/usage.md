@@ -1695,8 +1695,8 @@ There are five modes.
 | **Subtitle video** | Transcribes the speech, lets you fix the words, then makes a video with the original sound and your text drawn in as subtitles, over your photos for an audio file. Nothing is spoken again. | No voice. |
 | **Studio** | Splits the sound into tracks, one for each speaker, the music and the other sounds, to mute, cut, add your own audio to and save as one mix. | No voice; the Speech, music and effects module. |
 
-The tab at the right edge of the window (**»**) hides the right-hand panels in Speak and in every mode of Edit. While they
-are hidden, move the pointer to that edge: the tab (**«**) comes out, and a click on it brings the panels back. Mimvox
+The button at the right edge of the window (**»**) hides the right-hand panels in Speak and in every mode of Edit. While they
+are hidden, move the pointer to that edge: the button (**«**) comes out, and a click on it brings the panels back. Mimvox
 remembers the choice.
 
 The Style panel on the right (Speed, Expressiveness, Voice match, Quality) is the same as on Speak. Speed and
@@ -1908,7 +1908,7 @@ subtitled videos yet* before the first one); each row says *Subtitled* and has *
    **Remove** takes it out of the queue and **Open Queue** shows it there.
 3. A time scale opens with a track for each speaker (up to 8), **Music** and **Effects** (every other sound). Singing
    stays in the music. The **?** next to the time scale says how to use the tracks. For more room, hide the panels at
-   the right with the tab at the edge of the window.
+   the right with the button at the edge of the window.
    - The player is in the row under the tracks: **Play** plays the mix as edited from the playhead (Space), and the seek
      bar and the playhead move together. Click the scale or a track to move the playhead. While the original or a result
      plays, the row says so and the playhead stays; **Play** goes back to the mix. The round knob on the scale moves the

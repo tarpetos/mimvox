@@ -114,7 +114,7 @@
   bölümünden yükleyin.
 * **Düzenlemede projeler:** açtığınız her dosya, üzerindeki çalışmanızla birlikte yeni **Projeler** listesinde kalır:
   metin, fotoğraflar, parçalar ve mod. Başka bir dosya açın, istediğinizde geri dönün.
-* **Daha çok yer:** pencerenin sağ kenarındaki sekme yan paneli gizler. Geri getirmek için imleci o kenara götürün.
+* **Daha çok yer:** pencerenin sağ kenarındaki düğme yan paneli gizler. Geri getirmek için imleci o kenara götürün.
   Düzenlemenin üst kısmı daha az yer kaplar.
 * **Düzenleme'de yapılan dosyaların adı değişti:** yeni bir sonuç `redub_<tarih>_<saat>` yerine `edit_<tarih>_<saat>`
   adıyla kaydedilir. Önceki sonuçlar adlarını korur ve sonuç listesinde kalır.
