@@ -60,7 +60,7 @@ pub(super) fn start(s: &mut AppState, asked: VoiceMenu, files: Vec<FullPath>) {
 
 pub(super) fn demo(s: &mut AppState, order: Order) {
     let Some(project) = s.redub.editor.project.as_ref().map(|p| p.id.clone()) else { return };
-    let Ok(file) = FullPath::full("/tmp/narrator.mp3") else { return };
+    let Ok(file) = FullPath::full(std::env::temp_dir().join("narrator.mp3")) else { return };
     let asked = VoiceMenu { order, under: Ok(String::new()), lacks: None };
     editor(s).making = Some(Making { req: None, step: Step::Create, name: "narrator".into(), file, asked, project });
 }
