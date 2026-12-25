@@ -571,14 +571,14 @@
               "number",
               "null"
             ],
-            "description": "Seconds of audio made in a second now, over about the last 20 segments; null while the book is not read and until some segments are made"
+            "description": "Seconds of audio made in a second now: the sum of what the computers that work on the book add; null while the book is not read and until one of them has made a segment"
           },
           "eta_s": {
             "type": [
               "number",
               "null"
             ],
-            "description": "Time left at the measured pace; null until the first segment"
+            "description": "Time left at the speed of the computers that work on the book; null until one of them has made a segment"
           },
           "est_audio_s": {
             "type": [
@@ -1022,14 +1022,14 @@
                     "number",
                     "null"
                   ],
-                  "description": "Seconds of audio made in a second now, over about the last 20 segments; null while the book is not read and until some segments are made"
+                  "description": "Seconds of audio made in a second now: the sum of what the computers that work on the book add; null while the book is not read and until one of them has made a segment"
                 },
                 "eta_s": {
                   "type": [
                     "number",
                     "null"
                   ],
-                  "description": "Time left at the measured pace; null until the first segment"
+                  "description": "Time left at the speed of the computers that work on the book; null until one of them has made a segment"
                 },
                 "est_audio_s": {
                   "type": [
@@ -1447,14 +1447,14 @@
               "number",
               "null"
             ],
-            "description": "Seconds of audio made in a second now, over about the last 20 segments; null while the book is not read and until some segments are made"
+            "description": "Seconds of audio made in a second now: the sum of what the computers that work on the book add; null while the book is not read and until one of them has made a segment"
           },
           "eta_s": {
             "type": [
               "number",
               "null"
             ],
-            "description": "Time left at the measured pace; null until the first segment"
+            "description": "Time left at the speed of the computers that work on the book; null until one of them has made a segment"
           },
           "est_audio_s": {
             "type": [
@@ -2035,14 +2035,14 @@
               "number",
               "null"
             ],
-            "description": "Seconds of audio made in a second now, over about the last 20 segments; null while the book is not read and until some segments are made"
+            "description": "Seconds of audio made in a second now: the sum of what the computers that work on the book add; null while the book is not read and until one of them has made a segment"
           },
           "eta_s": {
             "type": [
               "number",
               "null"
             ],
-            "description": "Time left at the measured pace; null until the first segment"
+            "description": "Time left at the speed of the computers that work on the book; null until one of them has made a segment"
           },
           "est_audio_s": {
             "type": [
@@ -9961,7 +9961,7 @@
                     "number",
                     "null"
                   ],
-                  "description": "Seconds of speech it makes in a second, over its last blocks; null until it is known"
+                  "description": "Seconds of speech it makes in a second, over its last blocks; while a book is read, what it adds to the book, waits included. Null until it is known"
                 }
               },
               "required": [
@@ -10038,7 +10038,7 @@
                   "number",
                   "null"
                 ],
-                "description": "Seconds of speech it makes in a second, over its last blocks; null until it is known"
+                "description": "Seconds of speech it makes in a second, over its last blocks; while a book is read, what it adds to the book, waits included. Null until it is known"
               }
             },
             "required": [
@@ -10236,7 +10236,7 @@
                     "number",
                     "null"
                   ],
-                  "description": "Seconds of speech it makes in a second, over its last blocks; null until it is known"
+                  "description": "Seconds of speech it makes in a second, over its last blocks; while a book is read, what it adds to the book, waits included. Null until it is known"
                 }
               },
               "required": [
@@ -10313,7 +10313,7 @@
                   "number",
                   "null"
                 ],
-                "description": "Seconds of speech it makes in a second, over its last blocks; null until it is known"
+                "description": "Seconds of speech it makes in a second, over its last blocks; while a book is read, what it adds to the book, waits included. Null until it is known"
               }
             },
             "required": [
@@ -10523,7 +10523,7 @@
                     "number",
                     "null"
                   ],
-                  "description": "Seconds of speech it makes in a second, over its last blocks; null until it is known"
+                  "description": "Seconds of speech it makes in a second, over its last blocks; while a book is read, what it adds to the book, waits included. Null until it is known"
                 }
               },
               "required": [
@@ -10600,7 +10600,7 @@
                   "number",
                   "null"
                 ],
-                "description": "Seconds of speech it makes in a second, over its last blocks; null until it is known"
+                "description": "Seconds of speech it makes in a second, over its last blocks; while a book is read, what it adds to the book, waits included. Null until it is known"
               }
             },
             "required": [
@@ -10798,7 +10798,7 @@
                     "number",
                     "null"
                   ],
-                  "description": "Seconds of speech it makes in a second, over its last blocks; null until it is known"
+                  "description": "Seconds of speech it makes in a second, over its last blocks; while a book is read, what it adds to the book, waits included. Null until it is known"
                 }
               },
               "required": [
@@ -10875,7 +10875,7 @@
                   "number",
                   "null"
                 ],
-                "description": "Seconds of speech it makes in a second, over its last blocks; null until it is known"
+                "description": "Seconds of speech it makes in a second, over its last blocks; while a book is read, what it adds to the book, waits included. Null until it is known"
               }
             },
             "required": [
@@ -11484,7 +11484,7 @@
                     "number",
                     "null"
                   ],
-                  "description": "Seconds of speech it makes in a second, over its last blocks; null until it is known"
+                  "description": "Seconds of speech it makes in a second, over its last blocks; while a book is read, what it adds to the book, waits included. Null until it is known"
                 }
               },
               "required": [
@@ -11561,7 +11561,7 @@
                   "number",
                   "null"
                 ],
-                "description": "Seconds of speech it makes in a second, over its last blocks; null until it is known"
+                "description": "Seconds of speech it makes in a second, over its last blocks; while a book is read, what it adds to the book, waits included. Null until it is known"
               }
             },
             "required": [
@@ -12617,14 +12617,14 @@
               "number",
               "null"
             ],
-            "description": "Seconds of audio made in a second now, over about the last 20 segments; null while the book is not read and until some segments are made"
+            "description": "Seconds of audio made in a second now: the sum of what the computers that work on the book add; null while the book is not read and until one of them has made a segment"
           },
           "eta_s": {
             "type": [
               "number",
               "null"
             ],
-            "description": "Time left at the measured pace; null until the first segment"
+            "description": "Time left at the speed of the computers that work on the book; null until one of them has made a segment"
           },
           "est_audio_s": {
             "type": [
@@ -12754,14 +12754,14 @@
               "number",
               "null"
             ],
-            "description": "Seconds of audio made in a second now, over about the last 20 segments; null while the book is not read and until some segments are made"
+            "description": "Seconds of audio made in a second now: the sum of what the computers that work on the book add; null while the book is not read and until one of them has made a segment"
           },
           "eta_s": {
             "type": [
               "number",
               "null"
             ],
-            "description": "Time left at the measured pace; null until the first segment"
+            "description": "Time left at the speed of the computers that work on the book; null until one of them has made a segment"
           },
           "est_audio_s": {
             "type": [
@@ -12852,14 +12852,14 @@
               "number",
               "null"
             ],
-            "description": "Seconds of audio made in a second now, over about the last 20 segments; null while the book is not read and until some segments are made"
+            "description": "Seconds of audio made in a second now: the sum of what the computers that work on the book add; null while the book is not read and until one of them has made a segment"
           },
           "eta_s": {
             "type": [
               "number",
               "null"
             ],
-            "description": "Time left at the measured pace; null until the first segment"
+            "description": "Time left at the speed of the computers that work on the book; null until one of them has made a segment"
           },
           "est_audio_s": {
             "type": [
@@ -13126,14 +13126,14 @@
               "number",
               "null"
             ],
-            "description": "Seconds of audio made in a second now, over about the last 20 segments; null while the book is not read and until some segments are made"
+            "description": "Seconds of audio made in a second now: the sum of what the computers that work on the book add; null while the book is not read and until one of them has made a segment"
           },
           "eta_s": {
             "type": [
               "number",
               "null"
             ],
-            "description": "Time left at the measured pace; null until the first segment"
+            "description": "Time left at the speed of the computers that work on the book; null until one of them has made a segment"
           },
           "est_audio_s": {
             "type": [

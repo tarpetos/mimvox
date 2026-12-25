@@ -486,13 +486,20 @@ pub fn pieces(s: &AppState, p: Palette, audio_s: f32) -> Option<Vec<(Color, f32,
 }
 
 fn row_h(s: &AppState) -> f32 {
-    if low(s) { 24.0 } else { 42.0 }
+    const ROW: f32 = 42.0;
+    let all = (crew(s).count() + 1) as f32;
+    match low(s) {
+        true => 24.0,
+        false if s.receivers.crew_open && all * ROW > s.receivers.window_h.get() - 561.0 => 36.0,
+        false => ROW,
+    }
 }
 
 /// How many of `all` computers stand in the closed list: whole rows that fit beside two chapters.
 fn crew_rows(s: &AppState, all: usize) -> usize {
     let beside = if low(s) { 572.0 } else { 636.0 };
     let room = ((s.receivers.window_h.get() - beside).max(0.0) / row_h(s)) as usize;
+    let room = if s.receivers.crew_open && !low(s) { CREW } else { room };
     match all {
         _ if all <= (room + 1).min(CREW + 1) => all,
         _ => room.clamp(1, CREW),

@@ -3114,6 +3114,7 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
         true => s.book.m4b_progress.1,
         false => b.totals.eta_s,
     });
+    let reading = read.is_some_and(|b| b.status == "running");
     let make = make_rate(s, Job::Book).filter(|_| audio > 0.0);
     let stat = |value: String, what: String| {
         col()
@@ -3137,6 +3138,7 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
             _ if left.is_some_and(|s| s > 0.0) => {
                 stat(format!("~{}", fmt_len(left.unwrap_or(0.0))), t("book.stat_left"))
             }
+            _ if reading => stat("—".into(), t("book.stat_left")),
             Some(rate) => stat(rate.label(audio), t("book.stat_make")),
             None if inc.is_empty() => stat("—".into(), t("book.stat_make")),
             None => stat(t("book.stat_after_first"), t("book.stat_make_time")),

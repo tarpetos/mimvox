@@ -353,7 +353,8 @@ an engine of its own that sees only card `n` (`CUDA_VISIBLE_DEVICES`, `HIP_VISIB
   with the same code are one receiver, which keeps the address.
 - `doing`: `speech`, `loading` (the model), `waiting`, `own` (it works for itself) or null while it is not connected.
   `made_s`: seconds of speech of its blocks that the book, text or dub of now uses; it starts again with the next job, and
-  a book goes on with it after a pause. `speed`: seconds of speech in a second of work over its last five blocks. `here`
+  a book goes on with it after a pause. `speed`: seconds of speech in a second of work over its last five blocks; while a book is
+  read, what the computer adds to it in a second, waits included, so that together they are the speed of the book. `here`
   is the same for the host, which can also be at `voice`: it gives made speech the sound of the voice.
 - Event `receivers` with that list, whenever a connection, a state or these numbers change, at most once a second.
 - Kept in `<data>/receivers.json`, readable by its owner only, because it holds the codes. A drive without
