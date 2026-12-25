@@ -927,7 +927,7 @@ pub enum EngineEvent {
     },
     RedubDone {
         job: Option<String>,
-        done: RedubDone,
+        done: Box<RedubDone>,
     },
     RedubError {
         job: Option<String>,

@@ -378,7 +378,7 @@ pub(super) fn on_engine(s: &mut AppState, msg: &EngineMsg) {
             }
             EngineEvent::RedubTranscript { transcript, .. } => on_transcript(s, run, transcript),
             EngineEvent::RedubReview { review, .. } if run.mode == RedubMode::Dub => on_review(s, run, review),
-            EngineEvent::RedubDone { done, .. } => on_done(s, run, done),
+            EngineEvent::RedubDone { done, .. } => on_done(s, run, *done),
             EngineEvent::RedubError { error, .. } | EngineEvent::JobError { error, .. } => {
                 s.redub.run = None;
                 not_made(s, &run, &error);
