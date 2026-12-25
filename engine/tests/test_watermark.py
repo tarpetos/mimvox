@@ -408,7 +408,7 @@ def test_reading_is_cancelled_at_once_and_one_at_a_time(tmp_path, monkeypatch):
         await asyncio.to_thread(going.wait, 5)
         with pytest.raises(EngineError) as e:
             await watermark.watermark_read(ctx, {"path": str(path)})
-        assert e.value.code == "busy"
+        assert (e.value.code, e.value.reason) == ("busy", "watermark")
         assert await watermark.watermark_cancel(ctx, {"job": "job-2"}) == {"cancelled": False}
         assert await watermark.watermark_cancel(ctx, {}) == {"cancelled": True}
         await asyncio.wait_for(asyncio.gather(*ctx.tasks.values(), return_exceptions=True), 2)

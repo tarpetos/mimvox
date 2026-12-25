@@ -396,6 +396,8 @@ pub struct SpawnOptions {
     pub commercial: Option<u32>,
 }
 
+/// Starts the `detail` of the answer to a request that could not be written to the engine.
+pub const NOT_RUNNING: &str = "engine is not running";
 const SHUTDOWN_GRACE: Duration = Duration::from_millis(2500);
 /// How long the exit report waits for the last stderr lines after the process is gone.
 const STDERR_FLUSH: Duration = Duration::from_millis(300);
@@ -620,7 +622,7 @@ impl EngineClient {
                 EngineMsg::Response {
                     id,
                     result: Err(protocol::EngineError::new("internal", "The voice engine is not running.")
-                        .with_detail(format!("engine is not running: {e}"))),
+                        .with_detail(format!("{NOT_RUNNING}: {e}"))),
                 },
             );
         }

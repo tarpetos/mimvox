@@ -466,6 +466,8 @@ async fn docs_and_openapi() {
     let routes = [
         ("get", "/health"),
         ("post", "/rpc"),
+        ("get", "/queue"),
+        ("delete", "/queue/{job}"),
         ("get", "/events"),
         ("post", "/files"),
         ("get", "/files"),

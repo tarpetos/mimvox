@@ -36,9 +36,9 @@
   app sends the `params` as they are, one request at a time: the next one goes out only when the last job ended and no
   other work of the app or the API runs.
   - An answer `busy`, or `not_ready` with the `reason` `loading` or `paused`, means that the engine is not free yet: the
-    item waits again, without a message to the user, and is sent again only after the engine's next event, never on a
-    timer. The exception is `loading` for a trained voice while the RVC status is `missing`: it never passes, so the
-    item fails.
+    item waits again, without a message to the user, and is sent again after the engine's next event, or after 10 s
+    without one. A model that still loads after 30 minutes never will (as `loading` for a trained voice while the RVC
+    status is `missing`), so the item then fails.
   - `no_memory`, in the answer or in the end event, puts the item back to its place when others wait, and the app sends
     nothing more until the user resumes the queue, removes that item or changes its model. With no other item waiting,
     the item fails.

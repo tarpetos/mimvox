@@ -1009,7 +1009,7 @@ async def _run(ctx: Context, job: str, req: Request) -> None:
 async def video_export(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     req = await aio.run_io(request, params)
     if _running:
-        raise EngineError("busy", t("video.busy"))
+        raise EngineError("busy", t("video.busy"), reason="video")
 
     async def run(job: str) -> None:
         await _run(ctx, job, req)

@@ -615,7 +615,7 @@ def test_one_export_at_a_time(tmp_path, clip):
                     Ctx(tmp_path), {"path": str(clip), "dest": str(tmp_path / "x.mp4"), "format": "mp4"}
                 )
             )
-        assert err.value.code == "busy"
+        assert (err.value.code, err.value.reason) == ("busy", "video")
         ctx = Ctx(tmp_path)
         assert asyncio.run(videoexport.video_cancel(ctx, {})) == {"cancelled": True}
         assert ctx.cancelled == ["job-0"]

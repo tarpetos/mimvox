@@ -13549,6 +13549,69 @@
       }
     },
     {
+      "name": "queue.waiting",
+      "job": true,
+      "description": "Sent by the API server when a job sent with queue has to wait for its turn; job is its queue-N id, which its events keep to the end.",
+      "data": {
+        "type": "object",
+        "properties": {
+          "ahead": {
+            "type": "integer",
+            "description": "Jobs before it in the queue, the one that runs included"
+          }
+        },
+        "required": [
+          "ahead"
+        ]
+      }
+    },
+    {
+      "name": "queue.started",
+      "job": true,
+      "description": "Sent by the API server when the engine took a job that waited: the answer of its method, without job.",
+      "data": {
+        "type": "object"
+      }
+    },
+    {
+      "name": "queue.done",
+      "job": true,
+      "description": "Sent by the API server when the engine had nothing to make at the turn of a job (its method answered with job null, such as book.cast for speakers found before): the answer, without job. No queue.started comes before it.",
+      "data": {
+        "type": "object"
+      }
+    },
+    {
+      "name": "queue.error",
+      "job": true,
+      "description": "Sent by the API server when a job that waited could not start, was taken out (cancelled) or lost its engine while it ran (internal). It ends the job.",
+      "data": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Error code, as in an error answer: cancelled, bad_request, not_found, busy, not_ready, no_memory or internal"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable message"
+          },
+          "reason": {
+            "type": "string",
+            "description": "The cause as a word, where a client acts on it"
+          },
+          "detail": {
+            "type": "string",
+            "description": "Technical text: the exception, path or tool output"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      }
+    },
+    {
       "name": "engine.exited",
       "job": false,
       "description": "Sent by the API server, not the engine: the engine exited; a new ready follows when it starts again.",

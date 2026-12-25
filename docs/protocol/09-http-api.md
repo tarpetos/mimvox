@@ -128,12 +128,13 @@ mimvox serve [the same arguments]
 | Endpoint | |
 | --- | --- |
 | `GET /health` | `{"status":"ok","api_version","engine":<hello result>}`; 503 while the engine is down or does not answer within 10 s |
-| `POST /rpc` | `{"method","params"?}` -> the engine's `result` as is. Any method, `shutdown` included (the server then starts a fresh engine: use it after `components.set`), except those marked `internal` in the table (`block.*`, for a [receiver's](11-receivers.md) own listener): `not_found`. `receivers.add` and `receivers.set` work here, for a host run with `mimvox-server`, but not through the [MCP server](10-mcp.md). Body up to 16 MiB, and a request line to the engine (whose stdin lines end at 64 MiB) up to 32 MiB: larger is `too_large` 413 |
-| `GET /events` | Server-Sent Events: every engine event as one `data:` line, the same JSON as the engine's stdout (`{"event","job","data"}`, default SSE event type). Added by the server: `engine.exited {"code"}` (a new `ready` follows the restart) and `api.lagged {"missed"}` when a slow client fell 4096 events behind |
+| `POST /rpc` | `{"method","params"?}` -> the engine's `result` as is. Any method, `shutdown` included (the server then starts a fresh engine: use it after `components.set`), except those marked `internal` in the table (`block.*`, for a [receiver's](11-receivers.md) own listener): `not_found`. `receivers.add` and `receivers.set` work here, for a host run with `mimvox-server`, but not through the [MCP server](10-mcp.md). With `"queue": true` a job waits for its turn, see [The queue](#the-queue). Body up to 16 MiB, and a request line to the engine (whose stdin lines end at 64 MiB) up to 32 MiB: larger is `too_large` 413 |
+| `GET /events` | Server-Sent Events: every engine event as one `data:` line, the same JSON as the engine's stdout (`{"event","job","data"}`, default SSE event type). Added by the server: `engine.exited {"code"}` (a new `ready` follows the restart) and `api.lagged {"missed"}` when a slow client fell 4096 events behind, and the events of [the queue](#the-queue) |
+| `GET /queue`, `DELETE /queue/{job}` | [the queue](#the-queue) and the way out of it |
 | `POST /files?name=<file name>` | the raw body (streamed, not multipart) saved to `<data>/api/uploads/<uuid>-<safe name>` -> `{"path","size_bytes"}`; pass `path` to methods that take files. Over `--max-upload-mb` is 413 and nothing is kept. Uploads older than 24 h are deleted at start and after each upload |
 | `GET /files?path=<absolute path>` | the file, streamed, if it lies inside `<data>/outputs`, `<data>/tmp`, `<data>/api/uploads` or `<data>/design` (Design takes), or is a book's `<data>/books/<book_id>/segments/<NNN>.json` (a `segments_path`; nothing else under `<data>/books`): first checked on the path alone (`..` resolved, Windows `\\?\` and `\\.\` paths refused, a UNC path only inside a data folder on that share), so nothing outside is ever opened, then again after resolving symlinks. 403 outside, 400 relative or a folder, 404 missing. Voices, models and the token are never served |
-| `POST /v1/audio/speech` | OpenAI-compatible: `{"model","input","voice","response_format"?,"speed"?}` (+ `"language"`, default the voice's, and `"quality"`, `"expressiveness"`, `"voice_match"`, `"accent"`, `"native_voice"`, `"exact_stress"`, `"normox"`, passed to `tts.generate` as they are) -> audio bytes. `model` names an installed speech model (`GET /v1/models`); any other value (`mimvox`, `tts-1`) lets the engine choose; `voice` is a voice id or name (case-insensitive). `response_format`: `mp3` (default), `wav`, `flac`, `opus` (Ogg), `aac` (raw ADTS, `audio/aac`: the engine's `m4a` remuxed without re-encoding by the ffmpeg the engine would use, found the same way; `not_ready` 503 without one), `pcm` (raw 16-bit signed little-endian mono at 24 kHz, as OpenAI's, resampled from the engine's WAV); the engine's `output_format` rules apply (`not_ready` without the encoder). `speed` is clamped to 0.8-1.3 by the engine; `input` is at most 4096 characters (400). Runs `tts.generate`, waits for its `tts.done` event, returns the file and deletes it with `outputs.delete`. Requests queue one at a time, and a turn lasts until its job has ended: a client that disconnects, a job past 30 minutes (`timeout` 504) or missed events cancel the job (waiting up to 30 s for its end) and delete its result |
-| `POST /v1/audio/transcriptions` | OpenAI-compatible, multipart: `file` (audio or video), `language`?, `response_format`? (`json` default, `text`, `srt`, `vtt`, `verbose_json`); `model`, `prompt` and `temperature` are accepted and ignored. The file is saved as an upload (the same limit, 413 over it), `redub.transcribe` runs on it (Whisper turbo, or Omnilingual ASR for its languages when installed and `language` names one) and the upload is deleted. `json`: `{"text"}`; `verbose_json`: `{"task","language","duration","text","segments":[{"id","start","end","text"}]}`. It queues with `/v1/audio/speech`, and a client that disconnects cancels the job; errors as there |
+| `POST /v1/audio/speech` | OpenAI-compatible: `{"model","input","voice","response_format"?,"speed"?}` (+ `"language"`, default the voice's, and `"quality"`, `"expressiveness"`, `"voice_match"`, `"accent"`, `"native_voice"`, `"exact_stress"`, `"normox"`, passed to `tts.generate` as they are) -> audio bytes. `model` names an installed speech model (`GET /v1/models`); any other value (`mimvox`, `tts-1`) lets the engine choose; `voice` is a voice id or name (case-insensitive). `response_format`: `mp3` (default), `wav`, `flac`, `opus` (Ogg), `aac` (raw ADTS, `audio/aac`: the engine's `m4a` remuxed without re-encoding by the ffmpeg the engine would use, found the same way; `not_ready` 503 without one), `pcm` (raw 16-bit signed little-endian mono at 24 kHz, as OpenAI's, resampled from the engine's WAV); the engine's `output_format` rules apply (`not_ready` without the encoder). `speed` is clamped to 0.8-1.3 by the engine; `input` is at most 4096 characters (400). Runs `tts.generate`, waits for its `tts.done` event, returns the file and deletes it with `outputs.delete`. A request takes its turn in [the queue](#the-queue), also without `"queue"`: a client that disconnects while it waits takes it out; one that disconnects later, a job past 30 minutes (`timeout` 504) or missed events cancel the job (waiting up to 30 s for its end) and delete its result |
+| `POST /v1/audio/transcriptions` | OpenAI-compatible, multipart: `file` (audio or video), `language`?, `response_format`? (`json` default, `text`, `srt`, `vtt`, `verbose_json`); `model`, `prompt` and `temperature` are accepted and ignored. The file is saved as an upload (the same limit, 413 over it), `redub.transcribe` runs on it (Whisper turbo, or Omnilingual ASR for its languages when installed and `language` names one) and the upload is deleted. `json`: `{"text"}`; `verbose_json`: `{"task","language","duration","text","segments":[{"id","start","end","text"}]}`. It takes its turn as `/v1/audio/speech` does, and a client that disconnects takes the job out or cancels it; errors as there |
 | `GET /v1/models` | `{"object":"list","data":[{"id":"mimvox",...},{"id":"omnivoice",...}]}`: `mimvox` and the speech models in `hello`'s `speech_models`, so only installed ones, and in Commercial mode only those it allows |
 | `GET /v1/audio/voices` | the `voices.list` result |
 | `GET /openapi.json` | OpenAPI 3.1 description of every endpoint above, each `/rpc` method and each `/events` event, built from `crates/api/openapi/methods.json` (a unit test keeps it equal to the engine's methods); `info.version` is the API crate's version |
@@ -148,3 +149,40 @@ The same rules as the app apply. Only your own voice or one whose owner gave exp
 only, whichever model speaks; the OmniVoice weights are CC BY-NC 4.0 in any case. What is made in
 [Commercial mode](01-messages.md#commercial-mode) may be used commercially under its licence, and the engine then
 refuses OmniVoice and everything else that is for non-commercial use only.
+
+## The queue
+
+`POST /rpc` with `"queue": true` lets a job wait for its turn instead of being refused as `busy`. It works for every
+method that starts a job (`tts.generate`, `book.start`, `train.start`, ...) and is ignored for the others. The queue
+starts one job at a time, in the order they came.
+
+- **The answer.** When nothing waits and the engine takes the job, it is the engine's own, with the engine's job id. Else
+  it is `{"job":"queue-3","queued":true,"ahead":2}`: `ahead` counts the jobs of this queue before it, the one that runs
+  included. `queue-3` stays the job's id to its end. Every event of the engine's job comes on `/events` under it, and a
+  `*.cancel` (or `train.pause`) with `"job":"queue-3"` reaches the job, or takes it out while it waits. No id comes back
+  while the server runs. (`book.cancel` takes it as `id` as well as the book's own id.) When the turn of `book.start`
+  finds its book being read already, the events of that job come under both ids.
+- **What waits.** A job waits when the engine answers `busy` with a `reason` that names another job
+  ([Message shapes](01-messages.md#message-shapes)), or `not_ready` with `loading` (at most 30 minutes, then that error
+  ends it) or `paused`. Any other error is answered at once, or ends the job at its turn, a `busy` without a `reason`
+  too (this very book is being read). At most 100 jobs wait; one more is `busy` with the reason `queue`.
+- **When it is tried.** After an event that may have freed the engine, else every 10 s.
+- **`GET /queue`** -> `{"paused","items":[{"job","method","added","state":"waiting"|"running","title"}]}`, oldest first;
+  `added` is in Unix seconds, `title` the start of the text or the file's name. A job the engine took at once is listed
+  under the engine's id while it runs.
+- **`DELETE /queue/{job}`** -> `{"cancelled":true}`: takes a waiting job out; one that runs is cancelled by its method's
+  `*.cancel` and ends with its own event. 404 when it is not in the queue.
+- **Events**, all with the job's `queue-N`:
+
+  | Event | |
+  | --- | --- |
+  | `queue.waiting` | `{"ahead"}`, when it joins |
+  | `queue.started` | the engine's answer without `job`, before the first event of the job |
+  | `queue.done` | the engine's answer without `job`, when it had nothing to make (`job` null: `book.cast` of speakers found before, `book.start` of a finished book). It ends the job, with no `queue.started` before it |
+  | `queue.error` | `{"code","message","reason"?,"detail"?}`: it could not start, was taken out (`cancelled`), or the engine stopped while it ran (`internal`). It ends the job |
+
+- **A new engine** goes on with what waits. A job the engine was just asked for when it stopped is sent once more, a
+  second time it ends with `internal`.
+- **It is kept in memory only.** When the server or the app closes, the queue is gone, without events.
+- **With the app.** The app's own queue and this one follow one order: what was added first goes first. Pausing the app's
+  queue holds this one too (`paused`).

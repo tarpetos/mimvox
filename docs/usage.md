@@ -303,8 +303,10 @@ knob, and seeking is off.
 The **API** section lets scripts and other programs on your computer (or your local network) use Mimvox over HTTP while
 the app is open: generate speech, list voices, call any engine method. It is off by default and stops when the app
 closes. The app serves it with its own engine, so what the app does and what the API asks share one engine and wait
-for each other (a generation the API asks for while one runs is refused as busy; a text in the app's
-[queue](#the-queue) waits).
+for each other. A job sent to the API with `"queue": true` waits for its turn while something else is being made;
+without it, the API refuses it as busy. Speech and transcription through `/v1` always wait. What was added first goes
+first, in the app's [queue](#the-queue) or through the API, and **Pause queue** holds both. What waits in the API's
+queue is gone when the app closes.
 
 ![Settings with the API turned on](screenshots/usage-settings-api.png)
 

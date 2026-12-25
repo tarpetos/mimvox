@@ -120,8 +120,12 @@ optional `detail` (on errors and on every `*.error` event), which the HTTP API a
 in the language set with [`engine.language`](#enginelanguage), English until then; `detail`, codes and protocol words
 never change. A client that acts on the cause reads `reason`, never the words: `not_ready` with `loading` (a model is
 still loading) or `paused` (a voice trains), and `busy` from the one generation slot with `generation` (a generation
-or Redub job), `book` (a book is being read), `cast` (the speakers of a book are being found) or `design` (Design is
-making a voice). In [Commercial mode](#commercial-mode) `bad_request` has `commercial` (the named model is for
+or Redub job), `book` (a book is being read), `cast` (the speakers of a book are being found), `design` (Design is
+making a voice) or `receiver` (this computer works for another one). `busy` also has `training` (a voice trains),
+`video` (another video is being made), `watermark` (another file is being checked) and `media` (recordings are already
+being combined for this voice). After each of these the same request can be sent again once that job has ended; `busy`
+without a `reason` is about the thing asked for, such as a book that is being read already. In
+[Commercial mode](#commercial-mode) `bad_request` has `commercial` (the named model is for
 non-commercial use only), `personal_voice` (the voice is), `voice_origin_unknown` (nobody has said where the voice comes
 from; `detail` is its id), `personal_book` (the book was started in Personal mode) or `personal_file` (Mimvox made the
 file in Personal mode); in Personal mode it has `commercial_book`, or `needs_licence` (help from other computers, see

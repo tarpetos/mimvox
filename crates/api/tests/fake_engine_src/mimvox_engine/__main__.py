@@ -1,0 +1,118 @@
+"""An engine with one slot, whose jobs end only when a test says so. The ``text`` of a job tells how it starts."""
+
+import itertools
+import json
+import os
+import sys
+from pathlib import Path
+
+ENDS = {
+    "tts.generate": "tts.done",
+    "book.start": "book.done",
+    "train.start": "train.done",
+    "redub.transcribe": "redub.transcript",
+}
+VOICE = {"id": "v1", "name": "One", "language": "en"}
+
+data = Path(sys.argv[sys.argv.index("--data-dir") + 1])
+numbers = itertools.count(1)
+running: dict[str, str] = {}
+unanswered: list[dict] = []
+asked: list[dict] = []
+refusal: dict | None = None
+
+
+def send(message: dict) -> None:
+    sys.stdout.write(json.dumps(message) + "\n")
+    sys.stdout.flush()
+
+
+def event(name: str, job: str | None, **fields: object) -> None:
+    send({"event": name, "job": job, "data": fields})
+
+
+def end(job: str) -> None:
+    outputs = data / "outputs"
+    outputs.mkdir(exist_ok=True)
+    path = outputs / f"{job}.wav"
+    path.write_bytes(b"RIFF")
+    event(ENDS[running.pop(job)], job, path=str(path), format="wav", segments=[])
+
+
+def refused(params: dict) -> dict | None:
+    if refusal:
+        return refusal
+    if params.get("text") == "bad":
+        return {"code": "bad_request", "message": "Bad.", "detail": "the text"}
+    if running:
+        return {"code": "busy", "message": "Busy.", "reason": "generation"}
+    return None
+
+
+def start(request: dict) -> None:
+    params = request["params"]
+    how = params.get("text")
+    if how == "die" or (how == "die once" and not (data / "died").exists()):
+        (data / "died").touch()
+        os._exit(3)
+    if how == "hang":
+        unanswered.append(request)
+        return
+    if how == "again" and running:
+        send({"id": request["id"], "result": {"job": next(iter(running)), "existing": True}})
+        return
+    if error := refused(params):
+        send({"id": request["id"], "error": error})
+        return
+    if how == "nothing":
+        send({"id": request["id"], "result": {"job": None, "key": "cast1"}})
+        return
+    job = f"job-{next(numbers)}"
+    running[job] = request["method"]
+    if how in ("early", "short"):
+        event("tts.chunk", job, index=0)
+    if how == "short":
+        end(job)
+    send({"id": request["id"], "result": {"job": job, "id": "book-1"}})
+
+
+def control(method: str, params: dict) -> object:
+    global refusal
+    if method == "test.refuse":
+        refusal = params or None
+    elif method == "test.end":
+        for job in list(running):
+            end(job)
+    elif method == "test.event":
+        event(params["name"], params.get("job"))
+    elif method == "test.answer":
+        while unanswered:
+            request = unanswered.pop()
+            start({**request, "params": {**request["params"], "text": params.get("text")}})
+    elif method == "test.asked":
+        return {"asked": asked}
+    elif method == "voices.list":
+        return {"voices": [VOICE]}
+    return {}
+
+
+def main() -> None:
+    event("ready", None, version="fake")
+    for line in sys.stdin:
+        request = json.loads(line)
+        method, params = request["method"], request.setdefault("params", {})
+        if not method.startswith("test."):
+            asked.append({"method": method, "params": params})
+        if method in ENDS:
+            start(request)
+            continue
+        send({"id": request["id"], "result": control(method, params)})
+        if method == "shutdown":
+            return
+        if method.endswith("cancel"):
+            for job in [job for job in running if params.get("job", job) == job]:
+                kind = running.pop(job).split(".", maxsplit=1)[0]
+                event(f"{kind}.error", job, code="cancelled", message="Cancelled.")
+
+
+main()

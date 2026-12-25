@@ -590,6 +590,22 @@ def test_no_training_starts_while_the_speech_model_warms_up(root, models, traina
     assert status == {"tts": "ready", "rvc": "loading"} and active is None
 
 
+@pytest.mark.parametrize("holder", [None, "book"])
+def test_a_training_is_told_what_holds_the_engine(root, models, trainable, monkeypatch, holder):
+    monkeypatch.setattr(tts, "_ACTIVE", ["another"])
+    monkeypatch.setattr(tts, "_HOLDER", [holder])
+
+    async def run():
+        models(Speech())
+        with pytest.raises(EngineError) as refused:
+            await trainable(Engine(root))
+        return refused.value
+
+    refused = asyncio.run(run())
+    said = (refused.code, refused.message, refused.reason)
+    assert said == ("busy", i18n.t("training.speech_running"), holder or "generation")
+
+
 def test_a_second_training_is_told_about_the_first(root, models, trainable, monkeypatch):
     monkeypatch.setattr(training, "_active", "other")
 
@@ -601,7 +617,8 @@ def test_a_second_training_is_told_about_the_first(root, models, trainable, monk
         return refused.value
 
     refused = asyncio.run(run())
-    assert (refused.code, refused.message) == ("busy", i18n.t("training.already_running"))
+    said = (refused.code, refused.message, refused.reason)
+    assert said == ("busy", i18n.t("training.already_running"), "training")
 
 
 async def start_book(srv, settings):
@@ -2054,5 +2071,5 @@ def test_a_request_is_answered_whatever_the_text(root, monkeypatch):
 
 def test_the_engine_knows_the_events_that_end_a_job():
     for event in TABLE["events"]:
-        if event.get("job"):
+        if event.get("job") and not event["name"].startswith("queue."):  # those are the API server's
             assert server.ends_job(event["name"]) == ends(event["name"]), event["name"]

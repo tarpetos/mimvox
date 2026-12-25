@@ -114,7 +114,7 @@ async def _run(ctx: Context, job: str, path: Path, stop: threading.Event) -> Non
 async def watermark_read(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     path = await aio.run_io(media._check_file, params.get("path"))
     if _running:
-        raise EngineError("busy", t("watermark.busy"))
+        raise EngineError("busy", t("watermark.busy"), reason="watermark")
 
     stop = threading.Event()
 

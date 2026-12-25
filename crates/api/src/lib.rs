@@ -5,6 +5,7 @@ mod ffmpeg;
 mod files;
 pub mod host;
 mod hub;
+mod line;
 mod openai;
 pub mod token;
 
@@ -14,14 +15,15 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use axum::extract::rejection::JsonRejection;
-use axum::extract::{DefaultBodyLimit, Request, State};
+use axum::extract::{DefaultBodyLimit, Path, Request, State};
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::middleware::{self, Next};
 use axum::response::sse::{Event as SseEvent, KeepAlive, Sse};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{get, post};
+use axum::routing::{delete, get, post};
 use axum::{Json, Router};
 use futures_util::Stream;
+use line::Joined;
 use mimvox_engine_client::path::FullPath;
 use mimvox_engine_client::protocol::EngineError;
 use serde::Deserialize;
@@ -32,6 +34,7 @@ use tokio_util::sync::CancellationToken;
 pub use docs::commercial_voice_models;
 pub use files::{UPLOAD_MAX_AGE, prune_uploads, uploads_dir};
 pub use hub::{EngineEvent, EngineExit, Hub, Reply};
+pub use line::{LineItem, LineState};
 
 pub const DEFAULT_BIND: &str = "127.0.0.1:8765";
 pub const DEFAULT_MAX_UPLOAD_BYTES: u64 = 2 << 30;
@@ -94,16 +97,17 @@ pub async fn shutdown_signal() {
 struct AppState {
     hub: Hub,
     cfg: Arc<ApiConfig>,
-    speech: Arc<tokio::sync::Mutex<()>>,
     stop: CancellationToken,
 }
 
 /// `stop` ends the open `/events` streams, so a graceful shutdown does not wait for them.
 pub fn router(hub: Hub, cfg: ApiConfig, stop: CancellationToken) -> Router {
-    let state = AppState { hub, cfg: Arc::new(cfg), speech: Arc::default(), stop };
+    let state = AppState { hub, cfg: Arc::new(cfg), stop };
     let mut app = Router::new()
         .route("/health", get(health))
         .route("/rpc", post(rpc).layer(DefaultBodyLimit::max(RPC_BODY_LIMIT)))
+        .route("/queue", get(queue))
+        .route("/queue/{job}", delete(leave_queue))
         .route("/events", get(events))
         .route("/files", post(files::upload).get(files::download))
         .route("/v1/models", get(openai::models))
@@ -243,6 +247,8 @@ struct RpcRequest {
     method: String,
     #[serde(default)]
     params: Value,
+    #[serde(default)]
+    queue: bool,
 }
 
 async fn rpc(
@@ -257,7 +263,32 @@ async fn rpc(
         return Err(ApiError::new(StatusCode::NOT_FOUND, "not_found", "the engine has no such method"));
     }
     let params = if req.params.is_null() { json!({}) } else { req.params };
-    Ok(Json(st.hub.call(&req.method, params).await?))
+    let Some((method, params)) = st.hub.aim(&req.method, params) else {
+        return Ok(Json(json!({ "cancelled": true })));
+    };
+    if !req.queue || !line::queues(&method) {
+        return Ok(Json(st.hub.call(&method, params).await?));
+    }
+    Ok(Json(match st.hub.call_in_turn(&method, params).await? {
+        Joined::Answer(answer) => answer,
+        Joined::Waits { id, ahead } => json!({ "job": id, "queued": true, "ahead": ahead }),
+    }))
+}
+
+async fn queue(State(st): State<AppState>) -> Json<Value> {
+    let item = |i: LineItem| {
+        let state = if i.state == LineState::Running { "running" } else { "waiting" };
+        json!({ "job": i.id, "method": i.method, "added": i.added, "state": state, "title": i.title })
+    };
+    let items: Vec<Value> = st.hub.line().into_iter().map(item).collect();
+    Json(json!({ "paused": st.hub.line_held(), "items": items }))
+}
+
+async fn leave_queue(State(st): State<AppState>, Path(job): Path<String>) -> Result<Json<Value>, ApiError> {
+    if !st.hub.leave_line(&job) {
+        return Err(ApiError::new(StatusCode::NOT_FOUND, "not_found", "no such job waits or runs in the queue"));
+    }
+    Ok(Json(json!({ "cancelled": true })))
 }
 
 async fn events(State(st): State<AppState>) -> Sse<impl Stream<Item = Result<SseEvent, Infallible>>> {

@@ -18,10 +18,11 @@ use serde_json::{Value, json};
 use tokio::io::AsyncWriteExt;
 use tokio::sync::broadcast;
 use tokio::sync::broadcast::error::RecvError;
-use tokio::sync::{OwnedMutexGuard, oneshot};
+use tokio::sync::oneshot;
 
 use crate::files::content_type;
 use crate::hub::{EngineEvent, Hold, Hub};
+use crate::line::Started;
 use crate::{ApiError, AppState};
 
 pub const MAX_INPUT_CHARS: usize = 4096;
@@ -232,10 +233,8 @@ pub async fn speech(
         _ => None,
     };
 
-    // One generation at a time in the engine: queue here instead of answering busy.
-    let turn = st.speech.clone().lock_owned().await;
     let (tx, rx) = oneshot::channel();
-    tokio::spawn(run_job(st.hub.clone(), params, format, adts, (hold, turn), tx));
+    tokio::spawn(run_job(st.hub.clone(), params, format, adts, hold, tx));
     let (audio, saved) = rx.await.map_err(|_| ApiError::internal("the speech task ended early"))??;
 
     if response_format == "pcm" && saved == "wav" {
@@ -246,12 +245,33 @@ pub async fn speech(
     Ok(([(header::CONTENT_TYPE, ctype)], audio).into_response())
 }
 
-/// Waits for `job`'s `done` event. A client that went away, a timeout or missed events cancel it with `cancel`, and
+/// Waits for the turn of a job in the line, which a client that went away leaves. `hold` ends meanwhile: the app would
+/// start nothing of its own, while the line lets an older item of the app go first.
+async fn at_turn<T>(
+    hub: &Hub,
+    method: &str,
+    params: Value,
+    hold: Hold,
+    tx: &mut oneshot::Sender<T>,
+) -> Result<Started, ApiError> {
+    let (place, mut turn) = hub.take_turn(method, params)?;
+    drop(hold);
+    let started = tokio::select! {
+        started = &mut turn => started,
+        _ = tx.closed() => {
+            hub.leave_turn(place);
+            turn.await
+        }
+    };
+    Ok(started.map_err(ApiError::internal)??)
+}
+
+/// Waits for the job's `done` event. A client that went away, a timeout or missed events cancel it with `cancel`, and
 /// the error that gave up on it comes back beside the outcome.
 async fn job_end<T>(
     hub: &Hub,
     events: &mut broadcast::Receiver<Arc<EngineEvent>>,
-    job: &str,
+    (job, engine_job): (&str, &str),
     done: &str,
     cancel: &str,
     tx: &mut oneshot::Sender<T>,
@@ -282,7 +302,7 @@ async fn job_end<T>(
         };
         if let Some(e) = give_up {
             gave_up = Some(e);
-            let _ = hub.call(cancel, json!({ "job": job })).await;
+            let _ = hub.call(cancel, json!({ "job": engine_job })).await;
             timer.as_mut().reset(tokio::time::Instant::now() + CANCEL_GRACE);
         }
     };
@@ -345,22 +365,17 @@ pub async fn transcriptions(
 
     let params = json!({ "path": path, "language": language.unwrap_or_else(|| "auto".into()) });
     let hold = st.hub.hold();
-    let turn = st.speech.clone().lock_owned().await;
     let (tx, rx) = oneshot::channel();
     tokio::spawn(async move {
-        let _until_done = (hold, turn);
         let mut tx = tx;
-        let mut events = st.hub.subscribe();
-        let outcome = match st.hub.call("redub.transcribe", params).await {
-            Ok(started) => match started["job"].as_str() {
-                Some(job) => {
-                    let (outcome, gave_up) =
-                        job_end(&st.hub, &mut events, job, "redub.transcript", "redub.cancel", &mut tx).await;
-                    gave_up.map_or(outcome, Err)
-                }
-                None => Err(ApiError::internal("redub.transcribe answered without a job")),
-            },
-            Err(e) => Err(e.into()),
+        let outcome = match at_turn(&st.hub, "redub.transcribe", params, hold, &mut tx).await {
+            Ok(Started { job, engine_job, mut events, hold: _until_done }) => {
+                let job = (job.as_str(), engine_job.as_str());
+                let (outcome, gave_up) =
+                    job_end(&st.hub, &mut events, job, "redub.transcript", "redub.cancel", &mut tx).await;
+                gave_up.map_or(outcome, Err)
+            }
+            Err(e) => Err(e),
         };
         let _ = path.remove_file();
         let _ = tx.send(outcome);
@@ -421,32 +436,26 @@ fn transcript_response(t: &Value, format: &str) -> Response {
 
 type JobResult = Result<(Vec<u8>, String), ApiError>;
 
-/// Holds the speech turn until the job has ended, also when the client left, so the next request never meets a
-/// running job; a job given up on is cancelled and its output deleted.
+/// Goes on until the job has ended, also when the client left: a job given up on is cancelled and its output deleted.
 async fn run_job(
     hub: Hub,
     params: Value,
     format: &str,
     adts: Option<FullPath>,
-    _until_done: (Hold, OwnedMutexGuard<()>),
+    hold: Hold,
     mut tx: oneshot::Sender<JobResult>,
 ) {
-    let mut events = hub.subscribe();
-    let job = match hub.call("tts.generate", params).await {
-        Ok(started) => match started["job"].as_str() {
-            Some(job) => job.to_string(),
-            None => {
-                let _ = tx.send(Err(ApiError::internal("tts.generate answered without a job")));
-                return;
-            }
-        },
+    let started = match at_turn(&hub, "tts.generate", params, hold, &mut tx).await {
+        Ok(started) => started,
         Err(e) => {
-            let _ = tx.send(Err(e.into()));
+            let _ = tx.send(Err(e));
             return;
         }
     };
+    let Started { job, engine_job, mut events, hold: _until_done } = started;
 
-    let (outcome, gave_up) = job_end(&hub, &mut events, &job, "tts.done", "tts.cancel", &mut tx).await;
+    let job = (job.as_str(), engine_job.as_str());
+    let (outcome, gave_up) = job_end(&hub, &mut events, job, "tts.done", "tts.cancel", &mut tx).await;
 
     let result = match outcome {
         Ok(done) => {

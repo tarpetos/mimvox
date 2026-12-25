@@ -491,7 +491,7 @@ async def reference_from_media(ctx: Context, params: dict[str, Any]) -> dict[str
     if tts.is_busy():
         raise tts.busy_error(t("busy.add_media"))
     if vid in _RUNNING:
-        raise EngineError("busy", t("media_ref.already_combining"))
+        raise EngineError("busy", t("media_ref.already_combining"), reason="media")
 
     async def run(job: str) -> None:
         try:

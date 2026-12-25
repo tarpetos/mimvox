@@ -228,6 +228,11 @@ pub fn spec() -> Value {
         let detail = m["description"].as_str().unwrap_or_default();
         let job = m["job"].as_bool().unwrap_or(false);
         let (req, res) = (format!("rpc.{name}"), format!("result.{name}"));
+        let mut properties = json!({ "method": { "const": name }, "params": m["params"] });
+        if crate::line::queues(name) {
+            let what = "Wait for its turn instead of being refused while another job runs";
+            properties["queue"] = json!({ "type": "boolean", "default": false, "description": what });
+        }
         schemas.insert(
             req.clone(),
             json!({
@@ -235,7 +240,7 @@ pub fn spec() -> Value {
                 "description": format!("{summary}. {detail}"),
                 "type": "object",
                 "required": ["method"],
-                "properties": { "method": { "const": name }, "params": m["params"] },
+                "properties": properties,
             }),
         );
         schemas.insert(res.clone(), titled(m["result"].clone(), name));
@@ -250,6 +255,20 @@ pub fn spec() -> Value {
         let events = events.map(|e| format!("`{e}`")).collect::<Vec<_>>().join(", ");
         method_rows += &format!("| `{name}` | {} | {} | {events} |\n", cell(summary), if job { "yes" } else { "" });
     }
+    schemas.insert(
+        "Queued".into(),
+        json!({
+            "description": "The answer to a job sent with queue that has to wait",
+            "type": "object",
+            "required": ["job", "queued", "ahead"],
+            "properties": {
+                "job": { "type": "string", "description": "Its id to the end, in every event and *.cancel", "examples": ["queue-3"] },
+                "queued": { "const": true },
+                "ahead": { "type": "integer", "description": "Jobs before it in the queue, the one that runs included" },
+            },
+        }),
+    );
+    results.push(schema_ref("Queued"));
     let (mut event_refs, mut event_rows) = (Vec::new(), String::new());
     for e in table["events"].as_array().into_iter().flatten().filter(|e| e["internal"] != true) {
         let name = e["name"].as_str().unwrap_or_default();
@@ -288,7 +307,7 @@ pub fn spec() -> Value {
                 "reason": {
                     "type": "string",
                     "description": "The cause as a word, where a client acts on it",
-                    "examples": ["loading", "paused", "generation", "book", "cast", "design", "path.denied", "path.no_folder"],
+                    "examples": ["loading", "paused", "generation", "book", "cast", "design", "training", "video", "watermark", "media", "queue", "path.denied", "path.no_folder"],
                 },
                 "detail": { "type": "string", "description": "Technical text: the exception, path or tool output" },
             },
@@ -370,6 +389,30 @@ pub fn spec() -> Value {
             } } },
         }),
     );
+    let mut queue_responses = with(&[]);
+    queue_responses.insert(
+        "200".into(),
+        json!({ "description": "The jobs, oldest first", "content": { "application/json": { "schema": {
+            "type": "object",
+            "properties": {
+                "paused": { "type": "boolean", "description": "The app holds its queue, and this one with it" },
+                "items": { "type": "array", "items": { "type": "object", "properties": {
+                    "job": { "type": "string" },
+                    "method": { "type": "string" },
+                    "added": { "type": "number", "description": "Unix seconds" },
+                    "state": { "type": "string", "enum": ["waiting", "running"] },
+                    "title": { "type": "string", "description": "The start of the text, or the file's name" },
+                } } },
+            },
+        } } } }),
+    );
+    let mut leave_responses = with(&[("404", "NotFound")]);
+    leave_responses.insert(
+        "200".into(),
+        json!({ "description": "Taken out, or asked to stop", "content": { "application/json": { "schema": {
+            "type": "object", "properties": { "cancelled": { "const": true } },
+        } } } }),
+    );
     let mut events_responses = with(&[]);
     events_responses.insert(
         "200".into(),
@@ -447,7 +490,7 @@ pub fn spec() -> Value {
     );
     let speech_path = json!({ "post": {
         "tags": ["OpenAI-compatible"], "operationId": "speech", "summary": "Speak text",
-        "description": "Runs tts.generate and returns the audio. Requests queue one at a time; a client that leaves cancels its job.",
+        "description": "Runs tts.generate and returns the audio. It takes its turn in the queue (GET /queue); a client that leaves takes its job out or cancels it.",
         "requestBody": { "required": true, "content": { "application/json": { "schema": {
             "type": "object",
             "required": ["input", "voice"],
@@ -472,7 +515,7 @@ pub fn spec() -> Value {
     } });
     let transcriptions_path = json!({ "post": {
         "tags": ["OpenAI-compatible"], "operationId": "transcriptions", "summary": "Transcribe speech",
-        "description": "Runs redub.transcribe on the uploaded file (Whisper turbo; Omnilingual ASR for the languages Whisper writes down badly, when installed and language names one) and deletes the file. Queues with /v1/audio/speech; a client that leaves cancels its job. The file is limited as /files uploads are.",
+        "description": "Runs redub.transcribe on the uploaded file (Whisper turbo; Omnilingual ASR for the languages Whisper writes down badly, when installed and language names one) and deletes the file. It takes its turn in the queue as /v1/audio/speech does; a client that leaves takes its job out or cancels it. The file is limited as /files uploads are.",
         "requestBody": { "required": true, "content": { "multipart/form-data": { "schema": {
             "type": "object",
             "required": ["file"],
@@ -510,7 +553,7 @@ pub fn spec() -> Value {
             } },
             "/rpc": { "post": {
                 "tags": ["Engine"], "operationId": "rpc", "summary": "Call an engine method",
-                "description": "Any engine method, `shutdown` included (the server then starts a fresh engine). Body up to 16 MiB. Methods that answer `{job}` report through /events. Pick a method in the examples.",
+                "description": "Any engine method, `shutdown` included (the server then starts a fresh engine). Body up to 16 MiB. Methods that answer `{job}` report through /events; with `queue` true such a job waits for its turn instead of being refused as busy. Pick a method in the examples.",
                 "requestBody": { "required": true, "content": { "application/json": {
                     "schema": { "oneOf": requests, "discriminator": { "propertyName": "method", "mapping": mapping } },
                     "examples": examples,
@@ -519,8 +562,19 @@ pub fn spec() -> Value {
             } },
             "/events": { "get": {
                 "tags": ["Events"], "operationId": "events", "summary": "Stream engine events",
-                "description": "Every engine event as one `data:` line, the same JSON as the engine's stdout. The server adds engine.exited and api.lagged.",
+                "description": "Every engine event as one `data:` line, the same JSON as the engine's stdout. The server adds engine.exited, api.lagged and queue.*, and names a job that waited by its queue-N id.",
                 "responses": events_responses,
+            } },
+            "/queue": { "get": {
+                "tags": ["Engine"], "operationId": "queue", "summary": "List the queue",
+                "description": "The jobs sent with queue, and those of /v1/audio, that wait or run. The queue is kept in memory only: it is gone when the server or the app closes.",
+                "responses": queue_responses,
+            } },
+            "/queue/{job}": { "delete": {
+                "tags": ["Engine"], "operationId": "leave_queue", "summary": "Take a job out of the queue",
+                "description": "A waiting job ends with queue.error (cancelled); one that runs is cancelled as by its method's *.cancel and ends with its own event.",
+                "parameters": [{ "name": "job", "in": "path", "required": true, "schema": { "type": "string" } }],
+                "responses": leave_responses,
             } },
             "/files": {
                 "post": {
