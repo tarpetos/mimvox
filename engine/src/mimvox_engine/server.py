@@ -122,6 +122,8 @@ class Server:
             log.warning("stdout writer did not finish")
 
     def emit(self, event: str, data: dict[str, Any], job: str | None = None) -> None:
+        if self._closing and job is not None and "code" in data:
+            data = {"reason": "shutdown", **data}
         message = {"event": event, "job": job, "data": data}
         if job is None or not ends_job(event):
             self._put(self._line(message))
@@ -234,7 +236,7 @@ class Server:
         except ValueError as exc:
             self._error(rid, EngineError("bad_request", t("errors.invalid_request"), f"invalid request: {exc}"))
         except asyncio.CancelledError:
-            self._error(rid, EngineError("cancelled", t("errors.shutting_down")))
+            self._error(rid, EngineError("cancelled", t("errors.shutting_down"), reason="shutdown"))
             raise
         except Exception as exc:
             refused = system_error(exc)

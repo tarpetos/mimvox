@@ -757,6 +757,32 @@ async fn ctrl_break_shuts_the_engine_down() {
     assert!(lock.try_lock().is_ok(), "engine.lock is still held");
 }
 
+#[cfg(unix)]
+#[tokio::test]
+async fn the_queue_goes_on_after_a_restart() {
+    let setup = Setup::new();
+    let mut server = setup.start(&[], &[]).await;
+    server.wait_line("ready").await;
+    let client = reqwest::Client::new();
+    for text in ["One. Two. Three. Four. Five. Six. Seven. Eight.", "Next."] {
+        let params = json!({ "text": text, "voice_id": "fake-voice" });
+        let job = json!({ "method": "tts.generate", "params": params, "queue": true });
+        let res = client.post(server.url("/rpc")).json(&job).send().await.unwrap();
+        assert_eq!(res.status(), StatusCode::OK, "{}", res.text().await.unwrap());
+    }
+    let pid = server.child.id().unwrap().to_string();
+    assert!(std::process::Command::new("kill").args(["-TERM", &pid]).status().unwrap().success());
+    server.child.wait().await.unwrap();
+    drop(server);
+
+    let server = setup.start(&[], &[]).await;
+    let queue: Value = client.get(server.url("/queue")).send().await.unwrap().json().await.unwrap();
+    let ids: Vec<_> = queue["items"].as_array().unwrap().iter().map(|i| i["job"].as_str().unwrap()).collect();
+    assert_eq!(ids, ["queue-1", "queue-2"]);
+    let mut events = Events::open(&server).await;
+    events.until(|e| e["event"] == "tts.done" && e["job"] == "queue-2").await;
+}
+
 #[tokio::test]
 async fn speech_turn_outlives_a_client_that_leaves() {
     let setup = Setup::new();

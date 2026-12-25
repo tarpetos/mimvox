@@ -1,16 +1,20 @@
 use std::collections::HashSet;
 use std::sync::{Arc, Weak};
+use std::thread::Thread;
 use std::time::{Duration, Instant, SystemTime};
 
+use mimvox_engine_client::path::FullPath;
 use mimvox_engine_client::protocol::EngineError;
 use mimvox_engine_client::{EngineClient, NOT_RUNNING};
 use serde_json::{Value, json};
-use tokio::sync::{Notify, broadcast, oneshot};
+use tokio::sync::{broadcast, oneshot};
 
 use crate::hub::{
     API_CLIENT, EngineEvent, Hold, Hub, Inner, Pending, Reply, Slot, check_size, ends_job, exited_error, lock,
     no_engine,
 };
+
+pub(crate) mod store;
 
 const MAX_WAITING: usize = 100;
 /// The engine does not say when a take of another program is made.
@@ -18,6 +22,10 @@ const ASK_AGAIN: Duration = Duration::from_secs(10);
 /// As the app's queue has it: a model still loading after half an hour never will.
 const LOADING_LIMIT: Duration = Duration::from_secs(1800);
 const TITLE_CHARS: usize = 80;
+/// Each ended with the engine: one more could end it again.
+const MAX_STARTS: u8 = 3;
+/// Starts no job: its answer is the end of it.
+const DESIGN: &str = "voices.design";
 /// The `reason`s of a `busy` that means "another job runs". One without a reason is about the request itself.
 const OTHER_JOB: [&str; 9] =
     ["generation", "book", "cast", "design", "receiver", "training", "video", "watermark", "media"];
@@ -75,15 +83,19 @@ struct Item {
     /// `None` until the engine first answers.
     id: Option<String>,
     method: String,
-    params: Value,
+    params: Arc<Value>,
     title: String,
     voice_id: Option<String>,
     added: f64,
     state: State,
     caller: Option<Caller>,
+    /// Its caller waits for the end of the job: it is neither saved nor started again.
+    followed: bool,
     cancelled: bool,
-    /// An engine ended before it answered this one.
-    lost: bool,
+    /// The engine was told to cancel it.
+    stopping: bool,
+    /// Starts that ended with the engine, and the one that runs.
+    starts: u8,
     loading_since: Option<Instant>,
     book: Value,
     /// The job ran before this item asked for it: others know it by the engine's id.
@@ -102,12 +114,43 @@ pub(crate) struct Line {
     refused: bool,
     /// Something did happen while the engine was asked.
     freed: bool,
-    driven: bool,
+    /// The thread that starts the jobs, while there are any.
+    driver: Option<Thread>,
     /// Jobs that events have named and not ended.
     seen: HashSet<(u64, String)>,
     /// Events of unknown jobs that came while the engine was asked: one of them may be the job it starts.
     early: Vec<(String, String, Value)>,
+    /// The data folder the line is kept in, and whether the file there could not be read.
+    folder: Option<(FullPath, bool)>,
+    kept: store::Kept,
+    /// Number and `added` of the items in that file when it was last read or written.
+    known: Vec<(u64, f64)>,
+    /// No engine of the hub holds the folder, or the file has not been read since: another program may change it.
+    away: bool,
+    dirty: bool,
 }
+
+/// How a request ended whose engine did not answer it.
+#[derive(Clone, Copy, PartialEq)]
+enum Lost {
+    No,
+    /// The engine was at its end already.
+    Unasked,
+    /// The engine may have begun it, and may have broken down over it.
+    Asked,
+}
+
+/// Work the engine keeps and goes on with by another method: sent again it would be made twice.
+fn resumed_by(method: &str) -> Option<&'static str> {
+    match method {
+        "book.start" | "book.resume" => Some("book.resume"),
+        "train.start" | "train.resume" => Some("train.resume"),
+        _ => None,
+    }
+}
+
+/// The `reason` of the errors that an engine on its way out ends its jobs and requests with.
+const SHUTDOWN: &str = "shutdown";
 
 /// What is left to do once the hub is unlocked.
 #[derive(Default)]
@@ -117,7 +160,7 @@ struct After {
     unused: Option<Started>,
 }
 
-/// The method that cancels a job of `method`; `None` for a method that starts none.
+/// The method that cancels a job of `method`; `None` for a method that cannot wait.
 fn cancel_method(method: &str) -> Option<&'static str> {
     Some(match method {
         "tts.generate" | "voices.make_reference" => "tts.cancel",
@@ -133,6 +176,7 @@ fn cancel_method(method: &str) -> Option<&'static str> {
         "train.start" | "train.resume" => "train.cancel",
         "video.export" => "video.cancel",
         "watermark.read" => "watermark.cancel",
+        DESIGN => "voices.design_cancel",
         _ => return None,
     })
 }
@@ -166,7 +210,7 @@ fn taken_out() -> EngineError {
 }
 
 impl Item {
-    fn new(n: u64, method: &str, params: Value, caller: Caller) -> Self {
+    fn new(n: u64, method: &str, params: Value, caller: Option<Caller>) -> Self {
         let of_voice = method.starts_with("voices.").then(|| &params["id"]);
         let voice_id = params["voice_id"].as_str().or_else(|| of_voice?.as_str()).map(str::to_owned);
         let added = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).unwrap_or_default().as_secs_f64();
@@ -175,21 +219,36 @@ impl Item {
             id: None,
             method: method.to_owned(),
             title: title(&params),
-            params,
+            params: Arc::new(params),
             voice_id,
             added,
             state: State::Waiting,
-            caller: Some(caller),
+            followed: matches!(caller, Some(Caller::Turn(_))),
+            caller,
             cancelled: false,
-            lost: false,
+            stopping: false,
+            starts: 0,
             loading_since: None,
             book: Value::Null,
             shared: false,
         }
     }
 
+    fn saved(n: u64, entry: store::Entry) -> Self {
+        let (id, added, starts) = (Some(format!("queue-{n}")), entry.added, entry.starts);
+        Self { id, added, starts, ..Self::new(n, &entry.method, entry.params, None) }
+    }
+
+    fn is_saved(&self) -> bool {
+        self.id.is_some() && !(self.followed || self.cancelled || self.stopping)
+    }
+
     fn runs(&self) -> bool {
         matches!(self.state, State::Running(..))
+    }
+
+    fn designs(&self) -> bool {
+        self.method == DESIGN && matches!(self.state, State::Starting(_))
     }
 
     fn is_job(&self, client: u64, job: &str) -> bool {
@@ -200,10 +259,26 @@ impl Item {
         let method = cancel_method(&self.method).unwrap_or("tts.cancel");
         let params = match method {
             "book.cancel" => json!({ "id": self.book }),
-            "book.cast_cancel" => json!({}),
+            "book.cast_cancel" | "voices.design_cancel" => json!({}),
             _ => json!({ "job": job }),
         };
         (method.to_owned(), params)
+    }
+
+    /// Why a job that ran when its engine ended does not start again.
+    fn ends_with_engine(&self) -> Option<EngineError> {
+        let ended = |said: String| Some(EngineError::new("internal", said));
+        if self.stopping {
+            Some(taken_out())
+        } else if self.followed {
+            ended("The voice engine stopped during the job.".into())
+        } else if let Some(method) = resumed_by(&self.method) {
+            ended(format!("The voice engine stopped during the job. {method} goes on with what is made."))
+        } else if self.starts >= MAX_STARTS {
+            ended(format!("The voice engine stopped {MAX_STARTS} times during the job."))
+        } else {
+            None
+        }
     }
 
     /// Whether the engine may take the job later.
@@ -225,12 +300,18 @@ impl Item {
 }
 
 impl Line {
+    fn wake(&self) {
+        if let Some(driver) = &self.driver {
+            driver.unpark();
+        }
+    }
+
     fn waiting(&self) -> usize {
         self.items.iter().filter(|i| !i.runs()).count()
     }
 
     fn starting_on(&self, client: u64) -> bool {
-        self.items.iter().any(|i| i.state == State::Starting(client))
+        self.items.iter().any(|i| i.state == State::Starting(client) && i.method != DESIGN)
     }
 
     fn at(&self, id: &str) -> Option<usize> {
@@ -248,10 +329,96 @@ impl Line {
     }
 
     fn next_for(&self, client: u64) -> Option<usize> {
-        if self.refused || self.ready != Some(client) || self.items.iter().any(|i| i.state != State::Waiting) {
+        if self.away
+            || self.refused
+            || self.ready != Some(client)
+            || self.items.iter().any(|i| i.state != State::Waiting)
+        {
             return None;
         }
         self.items.first().filter(|i| self.may_go(i.added)).map(|_| 0)
+    }
+}
+
+type Ended = Vec<(String, EngineError)>;
+
+fn same_folder(a: &FullPath, b: &FullPath) -> bool {
+    a == b || a.canonicalize().is_ok_and(|a| b.canonicalize().is_ok_and(|b| a == b))
+}
+
+fn same(a: (u64, f64), b: (u64, f64)) -> bool {
+    a.0 == b.0 && (a.1 - b.1).abs() < 0.001
+}
+
+impl Line {
+    fn take_save(&mut self) -> Option<(FullPath, store::Contents, bool)> {
+        let (folder, unreadable) = self.folder.clone().filter(|_| !self.away && std::mem::take(&mut self.dirty))?;
+        let entry = |i: &Item| {
+            let began = i.runs() && resumed_by(&i.method).is_some();
+            let params = if began { json!({}) } else { Value::clone(&i.params) };
+            let starts = i.starts + u8::from(i.designs());
+            store::Entry::new(i.n, &i.method, params, i.added, i.runs() || i.designs(), starts)
+        };
+        let items = self.items.iter().filter(|i| i.is_saved()).map(entry).collect();
+        Some((folder, store::Contents { next_id: self.last + 1, items, kept: self.kept.clone() }, unreadable))
+    }
+
+    /// Takes over the file of a folder: the one it has, which another program may have changed, or another one. Its
+    /// own items that are in no file yet come along.
+    fn read(&mut self, folder: &FullPath, file: Option<store::Contents>, unreadable: bool) -> Ended {
+        let from = self.folder.replace((folder.clone(), unreadable)).map(|(from, _)| from);
+        let mut known = std::mem::take(&mut self.known);
+        let mut ended = Ended::new();
+        if file.is_none() && from.as_ref() == Some(folder) {
+            known.clear();
+        } else {
+            self.kept.clear();
+        }
+        let mut file = file.unwrap_or_default();
+        let was_known = |key| known.iter().any(|k| same(*k, key));
+        self.known = file.keys();
+        let from = from.filter(|from| from != folder && self.known.iter().any(|key| was_known(*key)));
+
+        let mut newer = Vec::new();
+        self.items.retain(|i| {
+            let key = (i.n, i.added);
+            if i.followed || !was_known(key) {
+                return true;
+            }
+            match file.items.iter().find(|e| same(e.key(), key)) {
+                Some(entry) if entry.starts > i.starts => newer.push(key),
+                Some(_) => return true,
+                None => {
+                    let gone = EngineError::new("cancelled", "The job is not in this queue any more.");
+                    ended.extend(i.id.clone().map(|id| (id, gone)));
+                }
+            }
+            false
+        });
+        file.items.retain(|e| !was_known(e.key()) || newer.iter().any(|key| same(*key, e.key())));
+        if let Some(from) = from {
+            for item in &mut self.items {
+                store::moved(Arc::make_mut(&mut item.params), &from, folder);
+            }
+        }
+
+        self.last = self.last.max(file.next_id.saturating_sub(1));
+        for entry in file.items {
+            let mut n = entry.key().0;
+            if self.items.iter().any(|i| i.n == n) {
+                self.last += 1;
+                n = self.last;
+            }
+            let running = entry.running;
+            let item = Item::saved(n, entry);
+            match item.ends_with_engine().filter(|_| running) {
+                Some(error) => ended.extend(item.id.map(|id| (id, error))),
+                None => self.items.push(item),
+            }
+        }
+        self.items.sort_by(|a, b| a.added.total_cmp(&b.added));
+        self.kept.extend(file.kept);
+        ended
     }
 }
 
@@ -259,10 +426,10 @@ impl Line {
 fn begin(p: &mut Pending, at: usize, key: (u64, u64)) -> (String, Value) {
     let item = &mut p.line.items[at];
     item.state = State::Starting(key.0);
-    p.slots.insert(key, Slot { tx: None, starts_job: true, item: Some(item.n), holds_engine: false });
+    p.slots.insert(key, Slot { tx: None, starts_job: item.method != DESIGN, item: Some(item.n), holds_engine: false });
     p.line.freed = false;
     let item = &p.line.items[at];
-    (item.method.clone(), item.params.clone())
+    (item.method.clone(), Value::clone(&item.params))
 }
 
 impl Hub {
@@ -275,7 +442,7 @@ impl Hub {
                 title: i.title.clone(),
                 voice_id: i.voice_id.clone(),
                 added: i.added,
-                state: if i.runs() { LineState::Running } else { LineState::Waiting },
+                state: if i.runs() || i.designs() { LineState::Running } else { LineState::Waiting },
             })
         };
         lock(&self.0.pending).line.items.iter().filter_map(shown).collect()
@@ -283,7 +450,7 @@ impl Hub {
 
     /// When the oldest that waits was added, unix seconds.
     pub fn line_waits_since(&self) -> Option<f64> {
-        lock(&self.0.pending).line.items.iter().find(|i| !i.runs()).map(|i| i.added)
+        lock(&self.0.pending).line.items.iter().find(|i| !(i.runs() || i.designs())).map(|i| i.added)
     }
 
     /// Takes a waiting job out, or cancels one that runs. False when the line has no such job.
@@ -312,11 +479,18 @@ impl Hub {
                     after.changed = true;
                     None
                 }
-                State::Starting(_) => {
+                State::Starting(client) => {
+                    let request = item.designs().then(|| (*client, item.cancel_request("")));
                     item.cancelled = true;
-                    None
+                    after.changed = request.is_some();
+                    request
                 }
-                State::Running(client, job) => Some((*client, item.cancel_request(job))),
+                State::Running(client, job) => {
+                    let request = (*client, item.cancel_request(job));
+                    item.stopping = true;
+                    after.changed = true;
+                    Some(request)
+                }
             }
         };
         if let Some((client, (method, params))) = request
@@ -324,7 +498,7 @@ impl Hub {
         {
             engine.request_as(engine.reserve_id(), Some(API_CLIENT), &method, params);
         }
-        self.0.wake.notify_one();
+        lock(&self.0.pending).line.wake();
         self.finish(after);
         true
     }
@@ -347,11 +521,110 @@ impl Hub {
         let _ = self.0.on_line.set(Box::new(then));
     }
 
+    /// Reads the line saved in this data folder and keeps it there from now on; another folder later moves to that
+    /// one's. Call only while holding the folder's engine.lock (or as the app that is about to), after
+    /// [`Hub::set_other_queue`]. It is written while an engine of the hub runs on the folder, which holds that lock,
+    /// and read again when one comes back.
+    pub fn keep_line_in(&self, data_dir: &FullPath) {
+        if lock(&self.0.pending).line.folder.as_ref().is_none_or(|(folder, _)| folder != data_dir) {
+            self.read_line(data_dir);
+        }
+    }
+
+    /// Everything is on disk when it returns: the app or the server is about to end.
+    pub fn save_line_now(&self) {
+        // One write at a time: two would share a `.part` file, and an older line could land last.
+        let _one = lock(&self.0.writing);
+        self.write_line();
+    }
+
+    /// Lets go of the engine, whose owner may release the folder at once, with the line on disk.
+    pub(crate) fn leave_folder(&self, client: Option<u64>) -> Option<Arc<EngineClient>> {
+        let _one = lock(&self.0.writing);
+        self.engine().filter(|e| client.is_none_or(|id| e.id() == id))?;
+        self.write_line();
+        let mut p = lock(&self.0.pending);
+        p.line.away = p.line.folder.is_some();
+        lock(&self.0.engine).take()
+    }
+
+    /// A new engine is about to run on `data_dir`.
+    pub(crate) fn come_back(&self, data_dir: &FullPath) {
+        let folder = lock(&self.0.pending).line.folder.as_ref().map(|(folder, _)| folder.clone());
+        if let Some(folder) = folder.filter(|folder| same_folder(folder, data_dir)) {
+            self.read_line(&folder);
+        }
+    }
+
+    fn read_line(&self, folder: &FullPath) {
+        {
+            let _one = lock(&self.0.writing);
+            let holds = self.engine().is_some_and(|e| same_folder(e.data_dir(), folder));
+            let (file, unreadable) = store::open(folder, queues);
+            let ended = {
+                let line = &mut lock(&self.0.pending).line;
+                let ended = line.read(folder, file, unreadable);
+                line.away = !holds;
+                self.driven(line);
+                ended
+            };
+            for (id, error) in ended {
+                self.emit("queue.error", Some(&id), &serde_json::to_value(&error).unwrap_or_default());
+            }
+        }
+        self.may_be_free();
+        self.line_changed();
+    }
+
+    /// Called with `writing` held.
+    fn write_line(&self) {
+        // Holds the lock of the folder until the file is there.
+        let Some(_engine) = self.engine() else { return };
+        let Some((folder, contents, unreadable)) = lock(&self.0.pending).line.take_save() else { return };
+        let known = contents.keys();
+        let written = store::save(&folder, contents, unreadable);
+        let line = &mut lock(&self.0.pending).line;
+        match written {
+            Ok(()) => {
+                line.known = known;
+                line.folder = Some((folder, false));
+            }
+            Err(e) => {
+                eprintln!("mimvox: the API's queue could not be saved: {e}");
+                line.dirty = true;
+            }
+        }
+    }
+
+    fn save_soon(&self) {
+        {
+            let line = &mut lock(&self.0.pending).line;
+            line.dirty = true;
+            if line.folder.is_none() || line.away {
+                return;
+            }
+        }
+        let hub = self.clone();
+        std::thread::spawn(move || hub.save_line_now());
+    }
+
+    fn driven(&self, line: &mut Line) {
+        if line.driver.is_some() || line.items.is_empty() {
+            return;
+        }
+        let hub = Arc::downgrade(&self.0);
+        match std::thread::Builder::new().name("api-line".into()).spawn(move || drive(&hub)) {
+            Ok(driver) => line.driver = Some(driver.thread().clone()),
+            Err(e) => eprintln!("mimvox: the API's queue cannot run: {e}"),
+        }
+    }
+
     pub(crate) fn line_held(&self) -> bool {
         lock(&self.0.pending).line.held
     }
 
     pub(crate) fn line_changed(&self) {
+        self.save_soon();
         if let Some(then) = self.0.on_line.get() {
             then();
         }
@@ -368,7 +641,7 @@ impl Hub {
     pub(crate) fn may_be_free(&self) {
         let line = &mut lock(&self.0.pending).line;
         (line.refused, line.freed) = (false, true);
-        self.0.wake.notify_one();
+        line.wake();
     }
 
     /// Calls a method that starts a job, or lets it wait for its turn.
@@ -394,14 +667,17 @@ impl Hub {
                 full.reason = Some("queue".into());
                 return Err(full);
             }
-            let item = Item::new(p.line.last + 1, method, params, caller);
+            let item = Item::new(p.line.last + 1, method, params, Some(caller));
             let n = item.n;
-            let goes = p.line.items.is_empty() && p.line.may_go(item.added);
-            let request = if goes {
+            let mut goes = None;
+            if p.line.items.is_empty() && p.line.may_go(item.added) {
                 let engine = self.engine().ok_or_else(no_engine)?;
                 if p.exited.contains(&engine.id()) {
                     return Err(exited_error());
                 }
+                goes = (!p.line.away).then_some(engine);
+            }
+            let request = if let Some(engine) = goes {
                 p.line.items.push(item);
                 let id = engine.reserve_id();
                 let (method, params) = begin(&mut p, 0, (engine.id(), id));
@@ -414,9 +690,7 @@ impl Hub {
                 None
             };
             p.line.last = n;
-            if !std::mem::replace(&mut p.line.driven, true) {
-                tokio::spawn(drive(Arc::downgrade(&self.0), self.0.wake.clone()));
-            }
+            self.driven(&mut p.line);
             (n, request)
         };
         if let Some((engine, id, method, params)) = request {
@@ -429,18 +703,34 @@ impl Hub {
     fn wait(&self, p: &mut Pending, at: usize) {
         let item = &mut p.line.items[at];
         item.state = State::Waiting;
-        if item.id.is_some() {
-            return;
+        if item.id.is_none() {
+            self.waits(item, at, json!({ "ahead": at }));
         }
+    }
+
+    fn waits(&self, item: &mut Item, at: usize, data: Value) {
         let id = format!("queue-{}", item.n);
         item.id = Some(id.clone());
-        self.emit("queue.waiting", Some(&id), &json!({ "ahead": at }));
+        self.emit("queue.waiting", Some(&id), &data);
         match item.caller.take() {
             Some(Caller::Rpc(tx)) => {
                 let _ = tx.send(Ok(Joined::Waits { id, ahead: at }));
             }
             turn => item.caller = turn,
         }
+    }
+
+    /// The engine ended during the job of the item. One that did not have to wait gets its `queue-N` now: the next
+    /// engine gives the id it had to another job.
+    fn wait_again(&self, p: &mut Pending, at: usize) {
+        let item = &mut p.line.items[at];
+        let had = item.id.take().filter(|id| !id.starts_with("queue-"));
+        (item.state, item.shared, item.loading_since) = (State::Waiting, false, None);
+        let mut data = json!({ "ahead": at });
+        if let Some(had) = had {
+            data["was"] = had.into();
+        }
+        self.waits(item, at, data);
     }
 
     /// Ends an item that has no job in the engine.
@@ -461,15 +751,20 @@ impl Hub {
         let mut after = After::default();
         {
             let mut p = lock(&self.0.pending);
-            let not_running = |e: &EngineError| e.detail.as_deref().is_some_and(|d| d.starts_with(NOT_RUNNING));
-            let lost = result.as_ref().err().is_some_and(not_running);
+            let ends = |e: &EngineError| {
+                e.detail.as_deref().is_some_and(|d| d.starts_with(NOT_RUNNING)) || e.reason.as_deref() == Some(SHUTDOWN)
+            };
+            let lost = if result.as_ref().err().is_some_and(ends) { Lost::Unasked } else { Lost::No };
+            if lost == Lost::Unasked && p.line.ready == Some(key.0) {
+                p.line.ready = None;
+            }
             self.answered(&mut p, key, n, result, lost, &mut after);
+            p.line.wake();
         }
-        self.0.wake.notify_one();
         self.finish(after);
     }
 
-    fn answered(&self, p: &mut Pending, key: (u64, u64), n: u64, result: &Reply, lost: bool, after: &mut After) {
+    fn answered(&self, p: &mut Pending, key: (u64, u64), n: u64, result: &Reply, lost: Lost, after: &mut After) {
         let client = key.0;
         let job = result.as_ref().ok().and_then(|answer| answer["job"].as_str());
         let known = job.is_some_and(|job| {
@@ -491,12 +786,15 @@ impl Hub {
             }
             Err(e) => {
                 let gone = matches!(&item.caller, Some(Caller::Rpc(tx)) if tx.is_closed());
-                let again = if lost {
-                    !first && !std::mem::replace(&mut item.lost, true)
-                } else {
-                    !gone && item.waits_after(e, Instant::now())
+                let again = match lost {
+                    Lost::No => !gone && item.waits_after(e, Instant::now()),
+                    Lost::Unasked => !first,
+                    Lost::Asked => {
+                        item.starts += 1;
+                        !first && item.starts < MAX_STARTS && resumed_by(&item.method).is_none()
+                    }
                 };
-                after.changed |= first == again;
+                after.changed |= first == again || lost == Lost::Asked;
                 if again {
                     self.wait(p, at);
                     p.line.refused = !p.line.freed;
@@ -529,7 +827,7 @@ impl Hub {
             return;
         };
         item.state = State::Running(client, job.to_owned());
-        item.params = Value::Null;
+        item.starts += 1;
         item.book = data["id"].clone();
         match &item.id {
             Some(id) => {
@@ -561,6 +859,9 @@ impl Hub {
         let known = (client, job.to_owned());
         if let Some(at) = p.line.items.iter().position(|i| i.is_job(client, job)) {
             let item = &p.line.items[at];
+            if ends_job(event) && data["reason"] == SHUTDOWN && !item.stopping && !item.followed {
+                return false;
+            }
             self.emit(event, item.id.as_deref(), data);
             if item.shared {
                 self.emit(event, Some(job), data);
@@ -585,66 +886,82 @@ impl Hub {
         false
     }
 
-    /// What waits goes on with the next engine; the job that ran has ended.
-    pub(crate) fn line_lost_engine(&self, client: u64) {
+    /// The next engine goes on with what waits and starts the job that ran again.
+    pub(crate) fn line_lost_engine(&self, client: u64, code: Option<i32>) {
         let mut after = After::default();
         {
             let mut p = lock(&self.0.pending);
+            if p.line.ready == Some(client) {
+                p.line.ready = None;
+            }
+            let lost = if code == Some(0) { Lost::Unasked } else { Lost::Asked };
             let open = p.slots.iter().filter(|(key, _)| key.0 == client);
             let open: Vec<_> = open.filter_map(|(key, slot)| Some((*key, slot.item?))).collect();
             for (key, n) in open {
-                self.answered(&mut p, key, n, &Err(exited_error()), true, &mut after);
+                self.answered(&mut p, key, n, &Err(exited_error()), lost, &mut after);
             }
             while let Some(at) =
                 p.line.items.iter().position(|i| matches!(i.state, State::Running(c, _) if c == client))
             {
                 after.changed = true;
-                let ended = EngineError::new("internal", "The voice engine stopped during the job.");
-                if p.line.items[at].id.as_deref().is_some_and(|id| id.starts_with("queue-")) {
-                    self.end_item(&mut p, at, ended);
-                } else {
-                    p.line.remove(at);
-                }
+                self.cut_off(&mut p, at);
             }
             p.line.seen.retain(|job| job.0 != client);
-            if p.line.ready == Some(client) {
-                p.line.ready = None;
-            }
         }
         self.finish(after);
+    }
+
+    fn cut_off(&self, p: &mut Pending, at: usize) {
+        let item = &mut p.line.items[at];
+        match item.ends_with_engine() {
+            Some(error) => {
+                // A caller that follows a job of its own knows the end from the end of the engine.
+                item.id = item.id.take().filter(|id| !item.followed || id.starts_with("queue-"));
+                self.end_item(p, at, error);
+            }
+            None => self.wait_again(p, at),
+        }
     }
 
     /// Where a call that names a job of the line goes; `None` when it took a waiting one out.
     pub(crate) fn aim(&self, method: &str, mut params: Value) -> Option<(String, Value)> {
         let cancels = method.ends_with("cancel");
         let named = params["job"].as_str().or_else(|| params["id"].as_str().filter(|_| cancels));
-        let Some(id) = named.filter(|id| id.starts_with("queue-")).map(str::to_owned) else {
-            return Some((method.to_owned(), params));
-        };
+        let Some(id) = named.map(str::to_owned) else { return Some((method.to_owned(), params)) };
+        let mut method = method.to_owned();
+        let own = id.starts_with("queue-");
         {
-            let p = lock(&self.0.pending);
-            let item = p.line.at(&id).map(|at| &p.line.items[at]);
-            match item.map(|i| (i, &i.state)) {
-                Some((item, State::Running(_, job))) if cancels => return Some(item.cancel_request(job)),
-                Some((_, State::Running(_, job))) => {
-                    params["job"] = json!(job);
-                    return Some((method.to_owned(), params));
+            let mut p = lock(&self.0.pending);
+            let Some(at) = p.line.at(&id) else { return Some((method, params)) };
+            let item = &mut p.line.items[at];
+            match &item.state {
+                State::Running(_, job) if cancels && (own || cancel_method(&item.method) == Some(method.as_str())) => {
+                    (method, params) = item.cancel_request(job);
+                    item.stopping = true;
                 }
-                Some(_) if cancels => {}
-                _ => return Some((method.to_owned(), params)),
+                State::Running(_, job) => {
+                    params["job"] = json!(job);
+                    return Some((method, params));
+                }
+                _ if cancels => {
+                    drop(p);
+                    self.leave_line(&id);
+                    return None;
+                }
+                _ => return Some((method, params)),
             }
         }
-        self.leave_line(&id);
-        None
+        self.save_soon();
+        Some((method, params))
     }
 
     /// Starts the first item when it may go. False when the line is empty.
     fn advance(&self) -> bool {
-        let mut requests = Vec::new();
+        let (mut requests, mut design) = (Vec::new(), None);
         let engine = {
             let mut p = lock(&self.0.pending);
             if p.line.items.is_empty() {
-                p.line.driven = false;
+                p.line.driver = None;
                 return false;
             }
             let id = lock(&self.0.engine).as_ref().map(|e| e.id());
@@ -655,6 +972,7 @@ impl Hub {
                     && std::mem::take(&mut item.cancelled)
                 {
                     requests.push((None, item.cancel_request(job)));
+                    item.stopping = true;
                 }
             }
             let next = p.line.next_for(client);
@@ -665,19 +983,32 @@ impl Hub {
             if let Some(at) = next {
                 let id = engine.reserve_id();
                 requests.push((Some(id), begin(&mut p, at, (client, id))));
+                let item = &p.line.items[at];
+                design = item.designs().then_some(item.n);
             }
             engine
         };
         for (id, (method, params)) in requests {
             engine.request_as(id.unwrap_or_else(|| engine.reserve_id()), Some(API_CLIENT), &method, params);
         }
+        if let Some(n) = design {
+            let cancelled = |i: &&Item| i.n == n && i.designs() && i.cancelled;
+            let cancel = lock(&self.0.pending).line.items.iter().find(cancelled).map(|i| i.cancel_request(""));
+            // The first one may have reached the engine before the request it cancels.
+            if let Some((method, params)) = cancel {
+                engine.request_as(engine.reserve_id(), Some(API_CLIENT), &method, params);
+            }
+            self.line_changed();
+        }
         true
     }
 }
 
-async fn drive(hub: Weak<Inner>, wake: Arc<Notify>) {
+fn drive(hub: &Weak<Inner>) {
     while hub.upgrade().is_some_and(|inner| Hub(inner).advance()) {
-        if tokio::time::timeout(ASK_AGAIN, wake.notified()).await.is_err()
+        let parked = Instant::now();
+        std::thread::park_timeout(ASK_AGAIN);
+        if parked.elapsed() >= ASK_AGAIN
             && let Some(inner) = hub.upgrade()
         {
             lock(&inner.pending).line.refused = false;
@@ -697,7 +1028,7 @@ mod tests {
     }
 
     fn item(added: f64) -> Item {
-        let caller = Caller::Rpc(oneshot::channel().0);
+        let caller = Some(Caller::Rpc(oneshot::channel().0));
         Item { added, ..Item::new(1, "tts.generate", json!({ "text": "a" }), caller) }
     }
 
@@ -707,7 +1038,7 @@ mod tests {
         let methods = table["methods"].as_array().unwrap();
         for method in methods {
             let name = method["name"].as_str().unwrap();
-            let starts = method["job"] == true && method["result"]["properties"]["job"].is_object();
+            let starts = method["job"] == true && method["result"]["properties"]["job"].is_object() || name == DESIGN;
             assert_eq!(queues(name), starts, "{name}");
             if let Some(cancel) = cancel_method(name) {
                 let cancel = methods.iter().find(|m| m["name"] == cancel).unwrap();

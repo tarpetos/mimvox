@@ -153,14 +153,14 @@ refuses OmniVoice and everything else that is for non-commercial use only.
 ## The queue
 
 `POST /rpc` with `"queue": true` lets a job wait for its turn instead of being refused as `busy`. It works for every
-method that starts a job (`tts.generate`, `book.start`, `train.start`, ...) and is ignored for the others. The queue
-starts one job at a time, in the order they came.
+method that starts a job (`tts.generate`, `book.start`, `train.start`, ...) and for `voices.design`, and is ignored for
+the others. The queue starts one job at a time, in the order they came.
 
 - **The answer.** When nothing waits and the engine takes the job, it is the engine's own, with the engine's job id. Else
   it is `{"job":"queue-3","queued":true,"ahead":2}`: `ahead` counts the jobs of this queue before it, the one that runs
   included. `queue-3` stays the job's id to its end. Every event of the engine's job comes on `/events` under it, and a
-  `*.cancel` (or `train.pause`) with `"job":"queue-3"` reaches the job, or takes it out while it waits. No id comes back
-  while the server runs. (`book.cancel` takes it as `id` as well as the book's own id.) When the turn of `book.start`
+  `*.cancel` (or `train.pause`) with `"job":"queue-3"` reaches the job, or takes it out while it waits. No id is
+  given twice in one data folder. (`book.cancel` takes it as `id` as well as the book's own id.) When the turn of `book.start`
   finds its book being read already, the events of that job come under both ids.
 - **What waits.** A job waits when the engine answers `busy` with a `reason` that names another job
   ([Message shapes](01-messages.md#message-shapes)), or `not_ready` with `loading` (at most 30 minutes, then that error
@@ -176,13 +176,18 @@ starts one job at a time, in the order they came.
 
   | Event | |
   | --- | --- |
-  | `queue.waiting` | `{"ahead"}`, when it joins |
+  | `queue.waiting` | `{"ahead"}`, when it joins, and again when the engine ended during the job. Then with `"was":"job-5"` for a job that had not waited: from now on `queue-N` is its id |
   | `queue.started` | the engine's answer without `job`, before the first event of the job |
-  | `queue.done` | the engine's answer without `job`, when it had nothing to make (`job` null: `book.cast` of speakers found before, `book.start` of a finished book). It ends the job, with no `queue.started` before it |
-  | `queue.error` | `{"code","message","reason"?,"detail"?}`: it could not start, was taken out (`cancelled`), or the engine stopped while it ran (`internal`). It ends the job |
+  | `queue.done` | the engine's answer without `job`, for a method that made nothing (`job` null: `book.cast` of speakers found before, `book.start` of a finished book) or whose answer is its result (`voices.design`). It ends the job, with no `queue.started` before it |
+  | `queue.error` | `{"code","message","reason"?,"detail"?}`: it could not start, was taken out (`cancelled`), or does not go on after the end of its engine (`internal`). It ends the job |
 
-- **A new engine** goes on with what waits. A job the engine was just asked for when it stopped is sent once more, a
-  second time it ends with `internal`.
-- **It is kept in memory only.** When the server or the app closes, the queue is gone, without events.
+- **When the engine ends** (it crashed, was restarted, or its program closed), the job that ran goes back to its place
+  and starts from the beginning with the next engine: `engine.exited`, `queue.waiting`, later `queue.started`. The third
+  time it ends with `queue.error`. A book or a training that began is not sent again, as the engine keeps it: it ends
+  with `queue.error`, and `book.resume` or `train.resume` goes on with it. A job of `/v1/audio` ends with its request.
+- **It is kept on disk**, in `api-queue.json` of the data folder ([Data dir](02-data.md)), and comes back with the
+  same ids and order. No events tell of what ended meanwhile: after a new connection read `GET /queue`. When another
+  Mimvox program (the app, mimvox-server) took over the folder for a while, the jobs it finished end here with
+  `queue.error` (`cancelled`).
 - **With the app.** The app's own queue and this one follow one order: what was added first goes first. Pausing the app's
   queue holds this one too (`paused`).

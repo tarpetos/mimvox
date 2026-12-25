@@ -303,6 +303,32 @@ def test_a_book_cancelled_while_it_pauses_is_cancelled(root, monkeypatch):
     assert book._load(data, bid)[1]["status"] == "cancelled"
 
 
+def test_a_job_the_closing_engine_ends_says_so(root):
+    async def run():
+        out = io.BytesIO()
+        srv = server.Server(out, {}, root)
+        at_work = asyncio.Event()
+
+        async def work(job):
+            at_work.set()
+            try:
+                await asyncio.sleep(60)
+            except asyncio.CancelledError:
+                srv.emit("tts.error", {"code": "cancelled", "message": "No."}, job=job)
+
+        for _ in range(2):
+            job = srv.start_job(work)
+            await at_work.wait()
+            at_work.clear()
+            srv.cancel(job)
+            await asyncio.gather(*srv._jobs.values())
+            srv._closing = True
+        await srv.flush()
+        return [json.loads(line)["data"].get("reason") for line in out.getvalue().splitlines()]
+
+    assert asyncio.run(run()) == [None, "shutdown"]
+
+
 def test_a_book_the_closing_engine_stops_stays_recorded_as_running(root, monkeypatch):
     async def run():
         srv = Engine(root)

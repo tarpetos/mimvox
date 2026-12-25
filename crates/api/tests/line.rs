@@ -54,12 +54,25 @@ struct Rig {
     changes: Arc<AtomicUsize>,
     stop: CancellationToken,
     // Last: the engine ends before its folder goes.
-    _dir: tempfile::TempDir,
+    dir: Arc<tempfile::TempDir>,
 }
 
 impl Rig {
     async fn new() -> Self {
-        let dir = tempfile::tempdir().unwrap();
+        let rig = Self::program(Arc::new(tempfile::tempdir().unwrap())).await;
+        rig.start_engine().await;
+        rig
+    }
+
+    /// One that keeps its line, as mimvox-server does.
+    async fn kept(dir: Arc<tempfile::TempDir>) -> Self {
+        let rig = Self::program(dir).await;
+        rig.start_engine().await;
+        rig.hub.keep_line_in(&rig.cfg.data_dir);
+        rig
+    }
+
+    async fn program(dir: Arc<tempfile::TempDir>) -> Self {
         let cfg = config(dir.path());
         let hub = Hub::new().0;
         let changes = Arc::new(AtomicUsize::new(0));
@@ -72,9 +85,50 @@ impl Rig {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let addr = listener.local_addr().unwrap();
         tokio::spawn(axum::serve(listener, mimvox_api::router(hub.clone(), api, stop.clone())).into_future());
-        let rig = Self { hub, addr, cfg, app_saw: Arc::default(), changes, stop, _dir: dir };
-        rig.start_engine().await;
-        rig
+        Self { hub, addr, cfg, app_saw: Arc::default(), changes, stop, dir }
+    }
+
+    /// Lets go of the engine as the app and the server do, and waits for its end.
+    async fn stop_engine(&self) {
+        let mut events = self.hub.subscribe();
+        let engine = self.hub.take_engine().unwrap();
+        tokio::task::spawn_blocking(move || engine.shutdown()).await.unwrap();
+        until(&mut events, "engine.exited", None).await;
+    }
+
+    async fn crash(&self) {
+        let mut events = self.hub.subscribe();
+        let _ = self.hub.call("test.crash", json!({})).await;
+        until(&mut events, "engine.exited", None).await;
+    }
+
+    async fn next_program(self) -> Self {
+        self.stop_engine().await;
+        Self::kept(self.dir.clone()).await
+    }
+
+    fn file(&self) -> Value {
+        let text = self.cfg.data_dir.join("api-queue.json").read_to_string().unwrap_or_default();
+        serde_json::from_str(&text).unwrap_or_default()
+    }
+
+    /// The ids in the file, with "+" for the one that runs.
+    fn saved(&self) -> Vec<String> {
+        let id = |i: &Value| format!("{}{}", i["id"].as_str().unwrap(), if i["running"] == true { "+" } else { "" });
+        self.file()["items"].as_array().into_iter().flatten().map(id).collect()
+    }
+
+    async fn until_saved(&self, ids: &[String]) {
+        soon(&format!("{ids:?} in the file"), async {
+            while self.file().is_null() || self.saved() != ids {
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        })
+        .await;
+    }
+
+    fn ids(&self) -> Vec<String> {
+        self.hub.line().into_iter().map(|i| i.id).collect()
     }
 
     async fn start_engine(&self) {
@@ -150,6 +204,15 @@ impl Rig {
     async fn until_asked(&self, times: usize) {
         soon("the start", async {
             while self.asked("tts.generate").await.len() < times {
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        })
+        .await;
+    }
+
+    async fn until_designs(&self, times: usize) {
+        soon("the design", async {
+            while self.asked("voices.design").await.len() < times {
                 tokio::time::sleep(Duration::from_millis(5)).await;
             }
         })
@@ -255,7 +318,7 @@ async fn a_job_waits_its_turn_and_keeps_its_id() {
 async fn only_methods_that_start_a_job_wait() {
     let rig = Rig::new().await;
     rig.runs("One.").await;
-    for method in ["voices.list", "train.pause", "voices.design"] {
+    for method in ["voices.list", "train.pause"] {
         let (status, said) = rig.queue(method, json!({})).await;
         assert_eq!((status, &said["queued"]), (StatusCode::OK, &Value::Null), "{method}");
     }
@@ -433,24 +496,25 @@ async fn a_new_engine_goes_on_with_what_waits() {
     rig.end().await;
     until(&mut events, "queue.started", Some(&a)).await;
     rig.tell("shutdown", json!({})).await;
-    let seen = until(&mut events, "engine.exited", None).await;
-    let error = seen.iter().find(|e| e.event == "queue.error").unwrap();
-    assert_eq!((error.job.as_ref(), &error.data["code"]), (Some(&a), &json!("internal")));
-    assert!(names(&seen, &first).is_empty());
-    assert_eq!(rig.states(), [(b.clone(), LineState::Waiting)]);
+    let seen = until(&mut events, "queue.waiting", Some(&a)).await;
+    assert_eq!((names(&seen, &a), names(&seen, &first)), (vec!["queue.waiting".to_owned()], vec![]));
+    assert!(seen.iter().any(|e| e.event == "engine.exited"), "the end of the engine comes first");
+    assert_eq!(rig.states(), [(a.clone(), LineState::Waiting), (b.clone(), LineState::Waiting)]);
     let c = rig.waits("c").await;
 
     rig.start_engine().await;
-    until(&mut events, "queue.started", Some(&b)).await;
-    rig.end().await;
-    until(&mut events, "queue.started", Some(&c)).await;
+    for id in [&a, &b, &c] {
+        until(&mut events, "queue.started", Some(id)).await;
+        rig.end().await;
+    }
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn a_job_whose_engine_ends_at_the_start_is_sent_once_more() {
+async fn a_job_whose_engine_ends_is_started_three_times() {
     let rig = Rig::new().await;
     let (status, said) = rig.queue("tts.generate", json!({ "text": "die" })).await;
     assert_eq!((status, &said["code"]), (StatusCode::INTERNAL_SERVER_ERROR, &json!("internal")));
+    soon("the end", async { while rig.hub.take_engine().is_some() {} }).await;
     let (status, said) = rig.queue("tts.generate", json!({ "text": "One." })).await;
     assert_eq!((status, &said["code"]), (StatusCode::SERVICE_UNAVAILABLE, &json!("not_ready")), "no engine");
     rig.cfg.data_dir.join("died").remove_file().unwrap();
@@ -461,18 +525,309 @@ async fn a_job_whose_engine_ends_at_the_start_is_sent_once_more() {
     let (once, always, next) = (rig.waits("die once").await, rig.waits("die").await, rig.waits("Next.").await);
     rig.end().await;
     until(&mut events, "engine.exited", None).await;
-    assert_eq!(rig.states().len(), 3);
     rig.start_engine().await;
     until(&mut events, "queue.started", Some(&once)).await;
 
     rig.end().await;
-    let seen = until(&mut events, "engine.exited", None).await;
-    assert!(names(&seen, &always).is_empty(), "it gets another engine");
-    rig.start_engine().await;
-    let seen = until(&mut events, "engine.exited", None).await;
+    for _ in 0..2 {
+        until(&mut events, "engine.exited", None).await;
+        a_while().await;
+        assert_eq!(rig.ids(), [always.clone(), next.clone()]);
+        rig.start_engine().await;
+    }
+    let seen = until(&mut events, "queue.error", Some(&always)).await;
     assert_eq!(names(&seen, &always), ["queue.error"]);
+
+    for start in 1..=3 {
+        rig.start_engine().await;
+        until(&mut events, "queue.started", Some(&next)).await;
+        assert_eq!(rig.asked("tts.generate").await.len(), 1);
+        rig.crash().await;
+        let seen = until(&mut events, if start < 3 { "queue.waiting" } else { "queue.error" }, Some(&next)).await;
+        assert_eq!(names(&seen, &next).len(), 1, "{start}");
+    }
+    assert!(rig.hub.line().is_empty());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_job_that_did_not_wait_gets_an_id_that_outlives_its_engine() {
+    let rig = Rig::new().await;
+    let mut events = rig.hub.subscribe();
+    assert_eq!(rig.runs("One.").await, "job-1");
+    let added = rig.hub.line()[0].added;
+    rig.crash().await;
+    rig.until_line("it waits again", |l| l[0].state == LineState::Waiting).await;
+    let id = rig.ids()[0].clone();
+    assert_eq!((id.starts_with("queue-"), rig.hub.line()[0].added), (true, added));
+    let seen = until(&mut events, "queue.waiting", Some(&id)).await;
+    assert_eq!(seen.last().unwrap().data, json!({ "ahead": 0, "was": "job-1" }));
     rig.start_engine().await;
-    until(&mut events, "queue.started", Some(&next)).await;
+    until(&mut events, "queue.started", Some(&id)).await;
+    assert_eq!(rig.asked("tts.generate").await, [json!({ "text": "One." })]);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_book_and_a_training_that_began_are_not_sent_again() {
+    let rig = Rig::kept(Arc::new(tempfile::tempdir().unwrap())).await;
+    let mut events = rig.hub.subscribe();
+    rig.runs("One.").await;
+    let (_, book) = rig.queue("book.start", json!({ "title": "Tale" })).await;
+    let (_, voice) = rig.queue("train.start", json!({ "voice_id": "v1" })).await;
+    let (book, voice) = (book["job"].as_str().unwrap().to_owned(), voice["job"].as_str().unwrap().to_owned());
+    rig.end().await;
+    for (id, others) in [(&book, vec![voice.clone()]), (&voice, vec![])] {
+        until(&mut events, "queue.started", Some(id)).await;
+        rig.until_saved(&[vec![format!("{id}+")], others.clone()].concat()).await;
+        rig.stop_engine().await;
+        let seen = until(&mut events, "queue.error", Some(id)).await;
+        assert_eq!(names(&seen, id), ["queue.error"], "not cancelled: it is paused");
+        assert_eq!(rig.ids(), others);
+        rig.start_engine().await;
+    }
+    a_while().await;
+    assert!(rig.asked("train.start").await.is_empty() && rig.asked("book.start").await.is_empty());
+    rig.until_saved(&[]).await;
+
+    let (_, book) = rig.queue("book.start", json!({ "title": "Tale" })).await;
+    assert_eq!(book["job"], "job-1");
+    let next = rig.next_program().await;
+    a_while().await;
+    assert!(next.hub.line().is_empty() && next.asked("book.start").await.is_empty());
+
+    // It may have begun: the engine ended before it answered.
+    let mut events = next.hub.subscribe();
+    next.runs("One.").await;
+    let (_, lost) = next.queue("book.start", json!({ "text": "die" })).await;
+    next.end().await;
+    until(&mut events, "queue.error", lost["job"].as_str()).await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn the_line_outlives_the_program() {
+    let rig = Rig::kept(Arc::new(tempfile::tempdir().unwrap())).await;
+    rig.runs("One.").await;
+    let a = rig.waits("a").await;
+    let speech = json!({ "model": "tts-1", "input": "Spoken.", "voice": "v1", "response_format": "wav" });
+    let url = format!("http://{}/v1/audio/speech", rig.addr);
+    let speech = tokio::spawn(reqwest::Client::new().post(url).json(&speech).send());
+    rig.until_line("the speech", |l| l.len() == 3).await;
+    let b = rig.waits("b").await;
+    let before = rig.hub.line();
+    rig.until_saved(&["queue-1+".into(), a.clone(), b.clone()]).await;
+    assert!(!rig.file().to_string().contains("Spoken."));
+
+    let rig = rig.next_program().await;
+    speech.abort();
+    let mut events = rig.hub.subscribe();
+    rig.until_line("the first", |l| l[0].state == LineState::Running).await;
+    let after = rig.hub.line();
+    assert_eq!(rig.ids(), ["queue-1".to_owned(), a.clone(), b.clone()]);
+    for (after, before) in after.iter().zip([&before[0], &before[1], &before[3]]) {
+        assert!((after.added - before.added).abs() < 0.001);
+        assert_eq!((&after.title, &after.voice_id), (&before.title, &before.voice_id));
+    }
+    assert_eq!(rig.asked("tts.generate").await, [json!({ "text": "One." })], "it starts from the beginning");
+    let c = rig.waits("c").await;
+    let number = |id: &str| id["queue-".len()..].parse::<u64>().unwrap();
+    assert!(number(&c) > number(&b));
+    assert!(rig.hub.leave_line(&a));
+    rig.end().await;
+    until(&mut events, "queue.started", Some(&b)).await;
+
+    let rig = rig.next_program().await;
+    assert_eq!(rig.ids(), [b.clone(), c.clone()]);
+    for id in [b, c.clone()] {
+        rig.until_line("the turn", |l| l[0].id == id && l[0].state == LineState::Running).await;
+        rig.end().await;
+    }
+    rig.until_saved(&[]).await;
+    let rig = rig.next_program().await;
+    rig.runs("One.").await;
+    assert_eq!(number(&rig.waits("d").await), number(&c) + 2, "an id is used once in a folder");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_cancelled_job_does_not_come_back() {
+    let rig = Rig::kept(Arc::new(tempfile::tempdir().unwrap())).await;
+    rig.runs("One.").await;
+    let a = rig.waits("deaf").await;
+    rig.end().await;
+    rig.until_saved(&[format!("{a}+")]).await;
+    assert_eq!(rig.rpc("tts.cancel", json!({ "job": a })).await.0, StatusCode::OK);
+    rig.until_saved(&[]).await;
+    let mut events = rig.hub.subscribe();
+    rig.crash().await;
+    assert_eq!(until(&mut events, "queue.error", Some(&a)).await.last().unwrap().data["code"], "cancelled");
+    assert!(rig.hub.line().is_empty());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_design_holds_its_turn_until_its_answer() {
+    let rig = Rig::kept(Arc::new(tempfile::tempdir().unwrap())).await;
+    let mut events = rig.hub.subscribe();
+    let design = async |text: &str| {
+        let (_, said) = rig.queue("voices.design", json!({ "text": text })).await;
+        assert_eq!(said["queued"], true, "{said}");
+        said["job"].as_str().unwrap().to_owned()
+    };
+    rig.runs("One.").await;
+    let (a, b, c, last) = (design("a").await, design("b").await, design("c").await, rig.waits("last").await);
+    rig.end().await;
+    rig.until_saved(&[format!("{a}+"), b.clone(), c.clone(), last.clone()]).await;
+    assert_eq!(rig.states()[0], (a.clone(), LineState::Running));
+    rig.until_designs(1).await;
+    rig.end().await;
+    let seen = until(&mut events, "queue.done", Some(&a)).await;
+    assert_eq!(seen.last().unwrap().data["take"], "t1");
+
+    rig.until_line("b", |l| l[0].id == b && l[0].state == LineState::Running).await;
+    let (status, said) = rig.rpc("voices.design_cancel", json!({ "job": b })).await;
+    assert_eq!((status, said), (StatusCode::OK, json!({ "cancelled": true })));
+    let seen = until(&mut events, "queue.error", Some(&b)).await;
+    assert_eq!(seen.last().unwrap().data["code"], "cancelled");
+
+    rig.until_saved(&[format!("{c}+"), last.clone()]).await;
+    rig.stop_engine().await;
+    rig.until_line("c waits again", |l| l[0].id == c && l[0].state == LineState::Waiting).await;
+    let next = Rig::kept(rig.dir.clone()).await;
+    let mut events = next.hub.subscribe();
+    next.until_line("c", |l| l[0].id == c && l[0].state == LineState::Running).await;
+    next.until_designs(1).await;
+    next.end().await;
+    until(&mut events, "queue.done", Some(&c)).await;
+    until(&mut events, "queue.started", Some(&last)).await;
+    next.end().await;
+    next.until_line("the end", <[LineItem]>::is_empty).await;
+
+    let answer = tokio::spawn({
+        let (hub, params) = (next.hub.clone(), json!({ "text": "d" }));
+        let url = format!("http://{}/rpc", next.addr);
+        let body = json!({ "method": "voices.design", "params": params, "queue": true });
+        async move { (hub, reqwest::Client::new().post(url).json(&body).send().await.unwrap().json::<Value>().await) }
+    });
+    next.until_designs(2).await;
+    next.end().await;
+    assert_eq!(answer.await.unwrap().1.unwrap()["take"], "t1", "nothing waited: the answer as it is");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_file_that_cannot_be_read_is_set_aside() {
+    let dir = Arc::new(tempfile::tempdir().unwrap());
+    let rig = Rig::kept(dir.clone()).await;
+    rig.runs("One.").await;
+    let a = rig.waits("a").await;
+    rig.stop_engine().await;
+    let path = rig.cfg.data_dir.join("api-queue.json");
+    let good = path.read_to_string().unwrap();
+    drop(rig);
+    for bad in ["{".to_owned(), good.replace(r#""version":1"#, r#""version":2"#)] {
+        path.write(&bad).unwrap();
+        let rig = Rig::kept(dir.clone()).await;
+        assert!(rig.hub.line().is_empty());
+        rig.runs("New.").await;
+        rig.until_saved(&["queue-1+".into()]).await;
+        assert_eq!(rig.cfg.data_dir.join("api-queue.unreadable.json").read_to_string().unwrap(), bad);
+        rig.stop_engine().await;
+    }
+
+    let later = r#"{ "id":"queue-40", "method":"song.make", "added":1.50, "song":[1] }"#;
+    path.write(good.replace(r#""items":["#, &format!(r#""items":[{later},{{"id":7}},"#))).unwrap();
+    let rig = Rig::kept(dir).await;
+    assert_eq!(rig.ids(), ["queue-1".to_owned(), a]);
+    assert_eq!(rig.waits("b").await, "queue-41");
+    rig.until_line("the file", |_| rig.file()["items"].as_array().is_some_and(|i| i.len() == 5)).await;
+    let text = path.read_to_string().unwrap();
+    assert!(text.contains(later) && text.contains(r#"{"id":7}"#), "{text}");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn two_programs_take_turns_with_one_folder() {
+    let dir = Arc::new(tempfile::tempdir().unwrap());
+    let app = Rig::kept(dir.clone()).await;
+    let mut events = app.hub.subscribe();
+    app.runs("One.").await;
+    let (a, b, c) = (app.waits("a").await, app.waits("b").await, app.waits("c").await);
+    app.stop_engine().await;
+    app.until_line("all wait", |l| l.iter().all(|i| i.state == LineState::Waiting)).await;
+
+    let server = Rig::kept(dir).await;
+    assert_eq!(server.ids(), ["queue-1".to_owned(), a.clone(), b.clone(), c.clone()]);
+    server.until_line("the first", |l| l[0].state == LineState::Running).await;
+    // Neither may reach the file, which is the server's now.
+    assert!(app.hub.leave_line(&c));
+    let own = app.waits("own").await;
+    server.end().await;
+    server.until_line("a", |l| l[0].id == a && l[0].state == LineState::Running).await;
+    assert!(server.hub.leave_line(&b));
+    let theirs = server.waits("theirs").await;
+    server.until_saved(&[format!("{a}+"), c.clone(), theirs.clone()]).await;
+    assert_eq!(theirs, own, "both gave the same number");
+    let theirs_added = server.hub.line()[2].added;
+    server.stop_engine().await;
+
+    app.start_engine().await;
+    let line = app.hub.line();
+    assert_eq!(line.iter().map(|i| i.title.as_str()).collect::<Vec<_>>(), ["a", "own", "theirs"]);
+    assert_eq!((&line[0].id, &line[1].id), (&a, &own));
+    assert!(line[2].id != own && (line[2].added - theirs_added).abs() < 0.001);
+    app.until_saved(&[format!("{a}+"), own.clone(), line[2].id.clone()]).await;
+    let seen = until(&mut events, "queue.started", Some(&a)).await;
+    for gone in ["queue-1", &b] {
+        assert_eq!(names(&seen, gone).last().unwrap(), "queue.error", "{gone}: the other program had it");
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn the_line_follows_the_data_folder() {
+    let mut rig = Rig::kept(Arc::new(tempfile::tempdir().unwrap())).await;
+    let old = rig.cfg.data_dir.clone();
+    let inside = old.join("api/uploads/a b.mp3").to_string();
+    let outside = rig.dir.path().join("data2.mp3").display().to_string();
+    rig.runs("One.").await;
+    let params = json!({ "path": inside, "images": [{ "path": outside }] });
+    let (_, said) = rig.queue("redub.transcribe", params.clone()).await;
+    let id = said["job"].as_str().unwrap().to_owned();
+    rig.until_saved(&["queue-1+".into(), id.clone()]).await;
+    let saved = &rig.file()["items"][1];
+    assert_eq!((&saved["params"]["path"], &saved["inside"]), (&json!("api/uploads/a b.mp3"), &json!(["/path"])));
+    assert_eq!(saved["params"]["images"], params["images"]);
+
+    // The data moves, with the file.
+    rig.stop_engine().await;
+    let moved = rig.dir.path().join("moved");
+    std::fs::create_dir_all(&moved).unwrap();
+    std::fs::rename(old.join("api-queue.json").as_path(), moved.join("api-queue.json")).unwrap();
+    rig.cfg.data_dir = FullPath::full(&moved).unwrap();
+    rig.start_engine().await;
+    rig.hub.keep_line_in(&rig.cfg.data_dir);
+    assert_eq!(rig.ids(), ["queue-1".to_owned(), id.clone()]);
+    rig.until_line("the first", |l| l[0].state == LineState::Running).await;
+    rig.end().await;
+    rig.until_line("the file", |l| l[0].id == id && l[0].state == LineState::Running).await;
+    let asked = rig.asked("redub.transcribe").await;
+    assert_eq!(asked[0]["path"], rig.cfg.data_dir.join("api/uploads/a b.mp3").to_string());
+    assert_eq!(asked[0]["images"], params["images"]);
+    assert!(!old.join("api-queue.json").exists());
+
+    // Another folder: what is saved stays, what is in no file yet comes along.
+    let mut events = rig.hub.subscribe();
+    rig.stop_engine().await;
+    let new = rig.waits("new").await;
+    let left = rig.saved();
+    let other = rig.dir.path().join("other");
+    std::fs::create_dir_all(&other).unwrap();
+    rig.cfg.data_dir = FullPath::full(&other).unwrap();
+    rig.start_engine().await;
+    rig.hub.keep_line_in(&rig.cfg.data_dir);
+    rig.until_saved(&[format!("{new}+")]).await;
+    until(&mut events, "queue.error", Some(&id)).await;
+
+    rig.stop_engine().await;
+    rig.cfg.data_dir = FullPath::full(&moved).unwrap();
+    assert_eq!(rig.saved(), left);
+    rig.start_engine().await;
+    rig.hub.keep_line_in(&rig.cfg.data_dir);
+    assert_eq!(rig.ids(), std::slice::from_ref(&id));
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -587,11 +942,15 @@ async fn the_engine_is_asked_again_when_it_may_be_free() {
         rig.end().await;
         until(&mut events, "tts.done", Some(&id)).await;
     }
-    rig.tell("test.refuse", json!({ "code": "busy", "message": "No.", "reason": "design" })).await;
+    let design = tokio::spawn({
+        let hub = rig.hub.clone();
+        async move { hub.call("voices.design", json!({})).await }
+    });
+    rig.until_designs(1).await;
     let id = rig.waits("x").await;
-    rig.tell("test.refuse", json!({})).await;
     let since = Instant::now();
-    rig.tell("voices.design", json!({})).await;
+    rig.end().await;
+    assert_eq!(design.await.unwrap().unwrap()["take"], "t1");
     until(&mut events, "queue.started", Some(&id)).await;
     assert!(since.elapsed() < Duration::from_secs(5));
 }

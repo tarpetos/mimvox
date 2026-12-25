@@ -567,7 +567,7 @@ pub fn spec() -> Value {
             } },
             "/queue": { "get": {
                 "tags": ["Engine"], "operationId": "queue", "summary": "List the queue",
-                "description": "The jobs sent with queue, and those of /v1/audio, that wait or run. The queue is kept in memory only: it is gone when the server or the app closes.",
+                "description": "The jobs sent with queue, and those of /v1/audio, that wait or run. The queue is kept in the data folder and goes on after a restart.",
                 "responses": queue_responses,
             } },
             "/queue/{job}": { "delete": {

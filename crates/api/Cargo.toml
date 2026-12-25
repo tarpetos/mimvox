@@ -9,7 +9,7 @@ publish = false
 mimvox-engine-client.workspace = true
 anyhow.workspace = true
 serde.workspace = true
-serde_json.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
 tokio = { workspace = true, features = ["rt", "sync", "fs", "io-util", "net", "macros", "time", "process", "signal"] }
 axum = { version = "0.8.9", features = ["multipart"] }
 tokio-util = { version = "0.7.20", features = ["io"] }

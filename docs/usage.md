@@ -306,7 +306,7 @@ closes. The app serves it with its own engine, so what the app does and what the
 for each other. A job sent to the API with `"queue": true` waits for its turn while something else is being made;
 without it, the API refuses it as busy. Speech and transcription through `/v1` always wait. What was added first goes
 first, in the app's [queue](#the-queue) or through the API, and **Pause queue** holds both. What waits in the API's
-queue is gone when the app closes.
+queue comes back when the app starts again, and a job that was being made starts from the beginning.
 
 ![Settings with the API turned on](screenshots/usage-settings-api.png)
 
@@ -2045,12 +2045,14 @@ Everything the app makes lives in one folder (the one you chose during setup; se
                                  your recordings) until their rows are removed, and whether it is paused
   queue-books/                   the texts of the books, and of the searches for speakers, that wait in the queue
   queue.unreadable.json          a queue file the app could not read, kept aside
+  api-queue.json                 the queue of the API: the jobs with their texts and settings
+  api-queue.unreadable.json      a file of that queue which could not be read, kept aside
   settings.json                  your app settings (microphone, last choices, "Save as" format, "Remove background music",
                                  the API section)
   receivers.json                 the other computers that help this one, with their codes
   receiver.json                  this computer's own code, for when it helps another one
   cards/                         working files of a second graphics card
-  api/token, api/uploads/        the local API's token and the files sent to it (uploads go after 24 hours)
+  api/token, api/uploads/        the local API's token and the files sent to it (they go after 24 hours, unless a job waits for them)
   books/                         each audiobook's progress, so it can be paused and resumed
   engine.lock                    held while an engine runs, so the app and mimvox-server never share the folder
   runtime/, runtime.toml         the installed engine and models (13 to 70 GB)

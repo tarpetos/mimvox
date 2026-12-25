@@ -262,6 +262,17 @@ the quick check, and only then delete the old directory.
 <data>/queue-books/<id>-<time>.json          # the "chapters" of a book or "cast" item, named by its "text", until the engine has them (a book) or it is done
 <data>/queue.unreadable.json                 # a queue.json the app could not read (damaged, or of a newer version), set aside;
                                              #  the app then starts with an empty queue
+<data>/api-queue.json                        # the queue of the HTTP API (see The queue), written by the app or mimvox-server while
+                                             #  its engine runs, so only under engine.lock, and read again at every engine start:
+                                             #  {"version":1,"next_id","items"}. An item is {"id":"queue-<n>","method","params",
+                                             #  "added","running","starts"} and, with a path inside <data> in its params, "inside":
+                                             #  the JSON pointers of those, saved relative to <data> with "/". "starts" counts the
+                                             #  starts that the end of an engine cut off, and the one that runs. A "running" one
+                                             #  waits again when it is read; a book or a training that began is saved without
+                                             #  "params" and leaves the queue then. Requests of /v1/audio are not in it. An item
+                                             #  with an unknown "method", or that does not parse, is written back as it was.
+                                             #  "next_id" stays above every id given in this folder
+<data>/api-queue.unreadable.json             # an api-queue.json that could not be read (damaged, or of a newer version), set aside
 <data>/engine.lock                           # OS file lock held by the app or mimvox-server while its engine runs (and by the engine on Unix)
 <data>/receivers.json                        # a host's receivers with their codes, owner-only (see Receivers)
 <data>/receiver.json                         # {"code"}: this computer's own code as a receiver, owner-only; the app and `mimvox-server
@@ -269,7 +280,7 @@ the quick check, and only then delete the old directory.
 <data>/tmp/receiver/                         # clips a host sent, by their hash, at most 2 GiB; deleted when the connection ends and at the start
 <data>/cards/<n>/                            # the data folder of the engine that speaks on graphics card <n> of this computer
 <data>/api/token                             # HTTP API token, user-only (see HTTP API)
-<data>/api/uploads/<uuid>-<name>             # files sent to POST /files, deleted after 24 h
+<data>/api/uploads/<uuid>-<name>             # files sent to POST /files, deleted after 24 h unless api-queue.json names them
 ```
 
 Voice ids are `[a-z0-9][a-z0-9_-]*`, made from the name (`Anna` -> `anna`, a second one `anna-2`). Names in another

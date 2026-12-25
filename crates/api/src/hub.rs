@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 use mimvox_engine_client::protocol::EngineError;
 use mimvox_engine_client::{EngineClient, EngineMsg, EngineSink};
 use serde_json::{Value, json};
-use tokio::sync::{Notify, broadcast, mpsc, oneshot};
+use tokio::sync::{broadcast, mpsc, oneshot};
 
 use crate::line::Line;
 
@@ -113,8 +113,8 @@ pub(crate) struct Inner {
     exits: mpsc::UnboundedSender<EngineExit>,
     freed: OnceLock<Box<dyn Fn() + Send + Sync>>,
     pub(crate) on_line: OnceLock<Box<dyn Fn() + Send + Sync>>,
-    /// Wakes the task that starts the jobs of the line.
-    pub(crate) wake: Arc<Notify>,
+    /// Held while the file of the line is read or written.
+    pub(crate) writing: Mutex<()>,
 }
 
 /// Async front of an [`EngineClient`]: requests answered by id, every event broadcast, exits reported. Survives engine
@@ -154,7 +154,7 @@ impl Hub {
             exits,
             freed: OnceLock::new(),
             on_line: OnceLock::new(),
-            wake: Arc::default(),
+            writing: Mutex::default(),
         };
         (Self(Arc::new(inner)), exits_rx)
     }
@@ -182,16 +182,23 @@ impl Hub {
 
     /// [`Hub::attach`] for a client its owner keeps too; the hub lets go of it when it exits or on [`Hub::take_engine`].
     pub fn attach_shared(&self, client: Arc<EngineClient>) {
+        let data_dir = client.data_dir().clone();
+        if !lock(&self.0.pending).exited.contains(&client.id()) {
+            drop(self.leave_folder(None));
+        }
         let dead = {
             let p = lock(&self.0.pending);
             if p.exited.contains(&client.id()) { Some(client) } else { lock(&self.0.engine).replace(client) }
         };
+        if dead.is_none() {
+            self.come_back(&data_dir);
+        }
         drop(dead);
         self.may_be_free();
     }
 
     pub fn take_engine(&self) -> Option<Arc<EngineClient>> {
-        lock(&self.0.engine).take()
+        self.leave_folder(None)
     }
 
     /// A call of [`Hub::call`] is open, a job one started runs, or a [`Hold`] is kept.
@@ -317,13 +324,9 @@ impl Hub {
                         }
                     }
                 }
-                let gone = {
-                    let mut engine = lock(&self.0.engine);
-                    if engine.as_ref().is_some_and(|e| e.id() == client) { engine.take() } else { None }
-                };
-                drop(gone);
-                self.line_lost_engine(client);
                 self.emit("engine.exited", None, &json!({ "code": code }));
+                self.line_lost_engine(client, *code);
+                drop(self.leave_folder(Some(client)));
                 let _ = self.0.exits.send(EngineExit { client, code: *code, stderr_tail: stderr_tail.clone() });
             }
         }

@@ -58,10 +58,13 @@ pub fn prune_uploads(data_dir: &FullPath) {
     let Some(cutoff) = SystemTime::now().checked_sub(UPLOAD_MAX_AGE) else {
         return;
     };
+    let line = data_dir.join(crate::line::store::FILE).read_to_string().unwrap_or_default();
+    let waits =
+        |path: &FullPath| path.file_name().and_then(|name| name.to_str()).is_some_and(|name| line.contains(name));
     for (path, entry) in entries {
         let old =
             entry.metadata().ok().filter(|m| m.is_file()).and_then(|m| m.modified().ok()).is_some_and(|t| t < cutoff);
-        if old {
+        if old && !waits(&path) {
             let _ = path.remove_file();
         }
     }
@@ -268,6 +271,23 @@ mod tests {
         assert!(cjk.len() <= NAME_MAX_BYTES && cjk.ends_with(".mp3"), "{cjk}");
         let no_ext = safe_name(&"ж".repeat(300));
         assert!(no_ext.len() <= NAME_MAX_BYTES && no_ext.chars().all(|c| c == 'ж'));
+    }
+
+    #[test]
+    fn an_old_upload_goes_unless_a_job_waits_for_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let data = FullPath::full(dir.path()).unwrap();
+        uploads_dir(&data).create_dir_all().unwrap();
+        let paths = ["a.mp3", "b.mp3", "c.mp3"].map(|name| new_upload(&data, name).unwrap());
+        let old = SystemTime::now() - UPLOAD_MAX_AGE - Duration::from_secs(60);
+        for path in &paths[..2] {
+            path.create().unwrap().set_modified(old).unwrap();
+        }
+        paths[2].write("new").unwrap();
+        let line = serde_json::json!([{ "path": paths[0].file_name().unwrap().to_str() }]).to_string();
+        data.join(crate::line::store::FILE).write(line).unwrap();
+        prune_uploads(&data);
+        assert_eq!(paths.map(|path| path.exists()), [true, false, true]);
     }
 
     #[test]

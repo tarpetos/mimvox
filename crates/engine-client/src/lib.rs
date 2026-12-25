@@ -412,6 +412,7 @@ pub struct EngineClient {
     next_id: AtomicU64,
     stderr_tail: StderrTail,
     log_path: FullPath,
+    data_dir: FullPath,
     shut_down: AtomicBool,
     _lock: Option<File>,
     #[cfg(windows)]
@@ -579,11 +580,17 @@ impl EngineClient {
             next_id: AtomicU64::new(1),
             stderr_tail,
             log_path,
+            data_dir: cfg.data_dir.clone(),
             shut_down: AtomicBool::new(false),
             _lock: lock,
             #[cfg(windows)]
             _job: job,
         })
+    }
+
+    /// The folder this client holds the lock of.
+    pub fn data_dir(&self) -> &FullPath {
+        &self.data_dir
     }
 
     /// Unique per spawned process (the first argument of every [`EngineSink`] call).

@@ -45,7 +45,8 @@
   stops a running training's Applio process tree (Windows: `taskkill /T`; the run stays resumable as an interrupted
   one), cancels the remaining jobs, stops the workers (`quit`, exit awaited, killed after 5 s) and exits. From the start of
   the shutdown a worker that exits is not started again: a request it was running fails instead of being retried. A request
-  still running at that point answers `cancelled`. No child process outlives it.
+  still running at that point answers `cancelled`. That answer and the `*.error` of a job ended this way have the
+  `reason` `shutdown`. No child process outlives it.
 
 Command line helper (no running engine needed, prints the `voices.import` result as JSON):
 

@@ -166,6 +166,7 @@ async fn serve(cli: Cli, data_dir: FullPath, named: bool) -> anyhow::Result<()> 
     let (hub, exits) = Hub::new();
     let mode = start.mode;
     let starting = engine::start(&cfg, &hub, mode)?;
+    hub.keep_line_in(&data_dir);
     start.check_in();
     tokio::task::spawn_blocking({
         let data_dir = data_dir.clone();
@@ -191,6 +192,7 @@ async fn serve(cli: Cli, data_dir: FullPath, named: bool) -> anyhow::Result<()> 
     stop.cancel();
     supervisor.abort();
     let _ = tokio::time::timeout(DRAIN_TIMEOUT, server).await;
+    hub.save_line_now();
     if let Some(engine) = hub.take_engine() {
         tokio::task::spawn_blocking(move || stop_engine(engine)).await?;
     }
