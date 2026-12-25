@@ -1059,9 +1059,9 @@ pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
             .instant_entrances()
             .child(page),
     );
-    let window_h = cx.layout_with("root", |r| r[3]);
+    let (window_w, window_h) = cx.layout_with("root", |r| (r[2], r[3])).unzip();
     s.receivers.short.set(window_h.is_some_and(|h| h < 720.0));
-    s.receivers.rows.set(3 + window_h.map_or(0, |h| ((h - 820.0).max(0.0) / 44.0) as usize));
+    s.receivers.fit(window_w.unwrap_or(0.0), window_h.unwrap_or(0.0));
     // Header, background and glass panels are cached textures (`El::cache`): uncached, hovering across the window
     // on a 165 Hz display drew whole frames at 36 W on the GPU against 12 W idle.
     let mut overlays = overlays(s, p);

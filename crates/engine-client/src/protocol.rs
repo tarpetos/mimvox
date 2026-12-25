@@ -1599,6 +1599,9 @@ pub struct BookChapterRow {
     /// `waiting` | `partial` | `done`.
     #[serde(default)]
     pub status: String,
+    /// Left out for now.
+    #[serde(default)]
+    pub skipped: bool,
     #[serde(default, deserialize_with = "de::u32_or_zero")]
     pub segment: u32,
     #[serde(default, deserialize_with = "de::u32_or_zero")]

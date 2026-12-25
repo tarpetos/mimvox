@@ -24,8 +24,8 @@ pub struct ReceiversState {
     error: Option<(String, Said)>,
     /// The window is too low for the large picture.
     pub(super) short: std::cell::Cell<bool>,
-    /// How many computers the window has room for on the Book screen, the others are scrolled to.
-    pub(super) rows: std::cell::Cell<usize>,
+    /// The rows and columns the window has for the computers on the Book screen; the rest is scrolled to.
+    room: std::cell::Cell<(usize, usize)>,
     confirm_remove: Option<String>,
     /// The other computers that have worked on what is being made now.
     helping: BTreeSet<String>,
@@ -76,6 +76,13 @@ fn wrong(_: &str, _: bool) -> Option<Said> {
 
 fn making(s: &AppState) -> bool {
     s.speak.is_generating() || s.book.running() || s.redub.busy()
+}
+
+impl ReceiversState {
+    pub(super) fn fit(&self, window_w: f32, window_h: f32) {
+        let rows = 3 + ((window_h - 620.0).max(0.0) / 50.0) as usize;
+        self.room.set((rows, if window_w >= 1280.0 { 2 } else { 1 }));
+    }
 }
 
 /// "3 computers", while others work on what is being made too.
@@ -367,10 +374,11 @@ pub fn who(s: &AppState, p: Palette) -> Option<El> {
     }
     let line = |id: &str, name: String, tone: Tone, said: String, what: Option<String>, work: &Work| {
         let facts = [made(work), speed(work)].into_iter().flatten().collect::<Vec<_>>().join(" · ");
-        let said = text(said).font(ty::CAPTION).color(p.text_dim).shrink().min_w(0.0);
+        let said = text(said).font(ty::CAPTION).color(p.text_dim).shrink().min_w(0.0).truncate();
         row()
             .key(format!("who-{id}"))
-            .w_full()
+            .grow(1.0)
+            .min_w(0.0)
             .h(ROW_H)
             .gap(8.0)
             .center_y()
@@ -403,9 +411,21 @@ pub fn who(s: &AppState, p: Palette) -> Option<El> {
         };
         line(&r.id, name, tone, said, look.what, &r.work)
     });
-    let rows = col().w_full().children(std::iter::once(first).chain(others));
-    let (all, room) = (helpers.len() + 1, s.receivers.rows.get().max(3));
-    let shown = if all > room { room as f32 + 0.5 } else { all as f32 };
+    let mut lines: Vec<El> = std::iter::once(first).chain(others).collect();
+    let (room, columns) = s.receivers.room.get();
+    let all = if lines.len() > 3 && columns == 2 {
+        if lines.len() % 2 == 1 {
+            lines.push(el().grow(1.0));
+        }
+        let half = lines.len() / 2;
+        let right = lines.split_off(half);
+        lines = lines.into_iter().zip(right).map(|(a, b)| row().w_full().gap(28.0).child(a).child(b)).collect();
+        half
+    } else {
+        lines.len()
+    };
+    let rows = col().w_full().children(lines);
+    let shown = if all > room.max(3) { room.max(3) as f32 + 0.5 } else { all as f32 };
     let list = col()
         .key("who-scroll")
         .w_full()

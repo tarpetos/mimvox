@@ -3106,7 +3106,14 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
     let words: u32 = inc.iter().map(|c| c.words).sum();
     let speed = s.speak.speed.max(0.5);
     let longer = longer(s, d);
-    let audio = inc.iter().map(|c| read_len(s, c).unwrap_or(c.est_s / speed * longer)).sum::<f32>();
+    let read = as_it_reads(s, d);
+    let audio = read
+        .and_then(|b| b.totals.est_audio_s)
+        .unwrap_or_else(|| inc.iter().map(|c| read_len(s, c).unwrap_or(c.est_s / speed * longer)).sum());
+    let left = read.filter(|b| b.status != "done").and_then(|b| match b.status == "running" && s.book.m4b_making {
+        true => s.book.m4b_progress.1,
+        false => b.totals.eta_s,
+    });
     let make = make_rate(s, Job::Book).filter(|_| audio > 0.0);
     let stat = |value: String, what: String| {
         col()
@@ -3127,6 +3134,9 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
         .child(stat(group(words), tn("book.stat_words", words.into(), &[])))
         .child(stat(format!("~{}", fmt_len(audio)), t("book.stat_audio")))
         .child(match make {
+            _ if left.is_some_and(|s| s > 0.0) => {
+                stat(format!("~{}", fmt_len(left.unwrap_or(0.0))), t("book.stat_left"))
+            }
             Some(rate) => stat(rate.label(audio), t("book.stat_make")),
             None if inc.is_empty() => stat("—".into(), t("book.stat_make")),
             None => stat(t("book.stat_after_first"), t("book.stat_make_time")),
@@ -3780,6 +3790,19 @@ fn read_len(s: &AppState, c: &DraftChapter) -> Option<f32> {
     book_row(s, c).filter(|(_, row)| row.status == "done" && row.audio_s > 0.0).map(|(_, row)| row.audio_s)
 }
 
+/// The draft's book, when what it reads is what is ticked: its own figures are the ones to show.
+fn as_it_reads<'a>(s: &'a AppState, d: &Draft) -> Option<&'a BookSummary> {
+    let b = linked(s)?;
+    let left = not_now(s)?;
+    let same = |c: &DraftChapter| match book_row(s, c) {
+        Some((_, row)) => row.status != "done" || c.include,
+        None => !c.include,
+    };
+    let unread = || b.chapter_list.iter().filter(|row| row.status != "done");
+    let as_ticked = || unread().all(|row| row.skipped == left.contains(&row.index)) && d.chapters.iter().all(same);
+    (b.status == "running" || as_ticked()).then_some(b)
+}
+
 /// How many times longer than estimated the book comes out so far. The more is read, the more it counts.
 fn longer(s: &AppState, d: &Draft) -> f32 {
     const DOUBT_S: f32 = 60.0;
@@ -4005,10 +4028,7 @@ fn project_bar(s: &AppState, p: Palette, b: &BookSummary) -> El {
         let title = match s.book.stopping {
             Some("pause") => t("book.pausing"),
             Some(_) => t("book.cancelling"),
-            None => {
-                let others = super::receivers::computers(s);
-                [t("book.reading")].into_iter().chain(others).collect::<Vec<_>>().join(" · ")
-            }
+            None => t("book.reading"),
         };
         (title, t("book.reading_hint"))
     };
@@ -4253,6 +4273,7 @@ fn scene_project(s: &mut AppState, status: &str, done: usize, seg: (u32, u32)) {
                 title: (*t).into(),
                 words: *w,
                 status: st.into(),
+                skipped: false,
                 segment: if st == "partial" { seg.0 } else { 0 },
                 segments: if st == "partial" { seg.1 } else { 0 },
                 audio_s: if st == "done" {
@@ -4512,6 +4533,7 @@ pub fn scene_three_of_ten(s: &mut AppState) {
     }
     d.chapters.truncate(10);
     d.chapters[3..].iter_mut().for_each(|c| c.include = false);
+    b.chapter_list[3..].iter_mut().for_each(|c| c.skipped = true);
     b.chapter_list.iter_mut().for_each(|c| c.audio_s *= 1.3);
     let audio = b.chapter_list.iter().map(|c| c.audio_s).sum::<f32>();
     let est = d.chapters[..3].iter().map(|c| c.est_s * 1.3).sum::<f32>();
