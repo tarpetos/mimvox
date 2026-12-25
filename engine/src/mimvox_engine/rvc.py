@@ -41,6 +41,21 @@ def _error(exc: Exception) -> RvcError:
     return error
 
 
+class Converting:
+    """How many clips get the sound of a voice for this computer's own work."""
+
+    now = 0
+
+    def __enter__(self) -> None:
+        self.now += 1
+
+    def __exit__(self, *_exc: object) -> None:
+        self.now -= 1
+
+
+CONVERTING = Converting()
+
+
 class RvcWorker:
     def __init__(self, python: str | Path, applio: str | Path) -> None:
         self.python = python
@@ -106,7 +121,8 @@ class RvcWorker:
         self, src: str, dst: str, pth: str, index: str, index_rate: float, timeout: float = 180.0, pitch: int = 0
     ) -> float:
         """Returns the worker's elapsed seconds. A conversion the Intel GPU fails is done again on the processor."""
-        took = await self._convert({"pth": pth, "index": index}, src, dst, index_rate, timeout, pitch)
+        with CONVERTING:
+            took = await self._convert({"pth": pth, "index": index}, src, dst, index_rate, timeout, pitch)
         self.loaded_model, self.holds_received = model_sig(pth), False
         return took
 

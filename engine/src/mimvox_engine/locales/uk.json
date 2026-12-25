@@ -10,6 +10,7 @@
   "backends.stress_failed": "Не вдалося розставити наголоси.",
   "backends.ukrainian_failed": "Не вдалося створити українське мовлення.",
   "backends.ukrainian_stopped": "Українське мовлення зупинилося посеред створення.",
+  "book.all_left_out": "Нема чого читати: усі розділи пропущено.",
   "book.being_started": "Ця книга саме запускається.",
   "book.cancelled": "читання книги скасовано",
   "book.chapter_audio_gone": "Аудіо цього розділу більше немає.",

@@ -3,10 +3,11 @@ import heapq
 import itertools
 import json
 import random
+import types
 from pathlib import Path
 
 import pytest
-from mimvox_engine import aio, lanes, zsvc
+from mimvox_engine import aio, lanes, rvc, zsvc
 from mimvox_engine.backends import SynthParams, TtsBackend
 from mimvox_engine.backends.omnivoice import OMNIVOICE
 from mimvox_engine.registry import EngineError
@@ -1088,3 +1089,37 @@ def test_stopping_the_work_stops_what_was_handed_over(tmp_path):
         assert far.attempt is None
 
     run(go())
+
+
+def test_each_lane_is_credited_with_the_speech_that_is_used_and_its_speed(tmp_path):
+    async def body():
+        where, far = lanes.Lanes(), Helper("far", HOST_S / 2)
+        where.receivers.append(far)
+        voice = Voice()
+        where.begin()
+
+        async def one(i, text):
+            path = await where.synthesize(voice, text, "en", "ref.wav", SynthParams(tmp_path / f"{i}.wav"))
+            seconds = size(text) * 0.1  # so the host makes 2 seconds in one, and the other 4
+            where.count(path, seconds)
+            return seconds
+
+        whole = sum(await asyncio.gather(*(one(i, text) for i, text in enumerate(texts(30)))))
+        assert set(where.made) == {"here", "far"} and sum(where.made.values()) == pytest.approx(whole)
+        assert (where.host.times(), far.times()) == (2.0, 4.0)
+        assert where.made["far"] > where.made["here"]
+        where.begin({"here": 5.0})
+        assert where.made == {"here": 5.0} and where.host.times() is None
+
+    run(body())
+
+
+def test_what_this_computer_does():
+    host = lanes.Lanes().host
+    assert host.doing() == "waiting"
+    with rvc.CONVERTING:
+        assert host.doing() == "voice"
+        host.attempt = types.SimpleNamespace(cold=False)
+        assert host.doing() == "speech"
+    host.loading = object()
+    assert host.doing() == "loading"

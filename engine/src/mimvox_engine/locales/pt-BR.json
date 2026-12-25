@@ -10,6 +10,7 @@
   "backends.stress_failed": "Não foi possível colocar as marcas de acento tônico.",
   "backends.ukrainian_failed": "Não foi possível gerar a fala em ucraniano.",
   "backends.ukrainian_stopped": "A fala em ucraniano parou enquanto era gerada.",
+  "book.all_left_out": "Não há nada para ler: todos os capítulos ficaram de fora.",
   "book.being_started": "Este livro está sendo iniciado.",
   "book.cancelled": "o livro foi cancelado",
   "book.chapter_audio_gone": "O áudio deste capítulo não existe mais.",

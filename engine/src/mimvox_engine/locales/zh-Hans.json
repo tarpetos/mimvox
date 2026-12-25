@@ -10,6 +10,7 @@
   "backends.stress_failed": "无法标注重音。",
   "backends.ukrainian_failed": "无法生成乌克兰语语音。",
   "backends.ukrainian_stopped": "乌克兰语语音在生成过程中停止了。",
+  "book.all_left_out": "没有可朗读的内容：所有章节都未选入。",
   "book.being_started": "这本书正在启动。",
   "book.cancelled": "已取消朗读这本书",
   "book.chapter_audio_gone": "这一章的音频已不存在。",

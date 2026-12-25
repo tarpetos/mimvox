@@ -389,6 +389,7 @@ async def respeak(
                 urgent=not early,
             )
             clips.append(await aio.run_io(_load_trimmed, path))
+            LANES.count(path, len(clips[-1][0]) / float(clips[-1][1]))
         clip, sr = _join(clips)
         rate.update(len(clip) / float(sr) / factor, len(said[i]))
         return _Line(clip, sr, time.time() - t0)

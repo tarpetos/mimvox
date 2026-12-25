@@ -594,6 +594,19 @@ def test_a_book_through_the_real_lanes(data, clock, real_lanes):
         assert single / seconds > faster * 0.97, receivers
 
 
+def test_a_book_tells_its_speed_of_now_and_who_made_it(data, clock, real_lanes, monkeypatch):
+    where, complete = real_lanes(Receiver(0.025), Receiver(0.05)), book._complete
+    bid = long_book(data, chapters=8, paragraphs=12)
+    made = []
+    monkeypatch.setattr(book, "_complete", lambda *args: made.append(dict(where.made)) or complete(*args))
+    ctx, seconds = read(data, bid, clock, Host())
+    told = [d for e, d in ctx.events if e == "book.progress" and d["speed"]]
+    audio = book._load(data, bid)[1]["audio_s"]
+    assert told[-1]["speed"] == pytest.approx(audio / seconds, rel=0.25)
+    assert "here" in made[0] and len(made[0]) > 1
+    assert sum(made[0].values()) == pytest.approx(audio, abs=0.5)
+
+
 def test_a_pause_with_the_real_lanes_and_one_receiver_less_after_it(data, clock, real_lanes):
     real_lanes()
     alone = long_book(data)

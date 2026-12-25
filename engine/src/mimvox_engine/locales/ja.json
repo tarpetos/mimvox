@@ -10,6 +10,7 @@
   "backends.stress_failed": "強勢記号を付けられませんでした。",
   "backends.ukrainian_failed": "ウクライナ語の音声を作成できませんでした。",
   "backends.ukrainian_stopped": "ウクライナ語の音声の作成中に停止しました。",
+  "book.all_left_out": "読み上げる内容がありません。すべての章が対象から外されています。",
   "book.being_started": "この本は開始処理中です。",
   "book.cancelled": "本の読み上げはキャンセルされました",
   "book.chapter_audio_gone": "この章の音声はもうありません。",

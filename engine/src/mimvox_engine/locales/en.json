@@ -10,6 +10,7 @@
   "backends.stress_failed": "The stress marks could not be placed.",
   "backends.ukrainian_failed": "Ukrainian speech could not be made.",
   "backends.ukrainian_stopped": "Ukrainian speech stopped while making the speech.",
+  "book.all_left_out": "There is nothing to read: every chapter is left out.",
   "book.being_started": "This book is being started.",
   "book.cancelled": "the book was cancelled",
   "book.chapter_audio_gone": "The audio of this chapter is not there any more.",

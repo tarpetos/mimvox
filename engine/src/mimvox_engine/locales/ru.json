@@ -10,6 +10,7 @@
   "backends.stress_failed": "Не удалось расставить ударения.",
   "backends.ukrainian_failed": "Не удалось создать украинскую речь.",
   "backends.ukrainian_stopped": "Украинская речь остановилась посреди создания.",
+  "book.all_left_out": "Читать нечего: все главы пропущены.",
   "book.being_started": "Эта книга сейчас запускается.",
   "book.cancelled": "чтение книги отменено",
   "book.chapter_audio_gone": "Аудио этой главы больше нет.",

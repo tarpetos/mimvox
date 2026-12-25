@@ -10,6 +10,7 @@
   "backends.stress_failed": "Die Betonungszeichen konnten nicht gesetzt werden.",
   "backends.ukrainian_failed": "Ukrainische Sprache konnte nicht erzeugt werden.",
   "backends.ukrainian_stopped": "Die ukrainische Sprache wurde beim Erzeugen beendet.",
+  "book.all_left_out": "Es gibt nichts vorzulesen: Alle Kapitel sind ausgelassen.",
   "book.being_started": "Dieses Buch wird gerade gestartet.",
   "book.cancelled": "das Buch wurde abgebrochen",
   "book.chapter_audio_gone": "Das Audio dieses Kapitels ist nicht mehr vorhanden.",

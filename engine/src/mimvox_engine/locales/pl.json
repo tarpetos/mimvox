@@ -10,6 +10,7 @@
   "backends.stress_failed": "Nie udało się oznaczyć akcentów.",
   "backends.ukrainian_failed": "Nie udało się utworzyć mowy ukraińskiej.",
   "backends.ukrainian_stopped": "Mowa ukraińska zatrzymała się w trakcie tworzenia.",
+  "book.all_left_out": "Nie ma czego czytać: wszystkie rozdziały są pominięte.",
   "book.being_started": "Ta książka właśnie się uruchamia.",
   "book.cancelled": "anulowano czytanie książki",
   "book.chapter_audio_gone": "Dźwięk tego rozdziału już nie istnieje.",

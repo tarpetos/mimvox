@@ -10,6 +10,7 @@
   "backends.stress_failed": "Vurgu işaretleri yerleştirilemedi.",
   "backends.ukrainian_failed": "Ukraynaca konuşma oluşturulamadı.",
   "backends.ukrainian_stopped": "Ukraynaca konuşma, konuşmayı oluştururken durdu.",
+  "book.all_left_out": "Okunacak bir şey yok: tüm bölümler dışarıda bırakıldı.",
   "book.being_started": "Bu kitap şu anda başlatılıyor.",
   "book.cancelled": "kitap iptal edildi",
   "book.chapter_audio_gone": "Bu bölümün ses dosyası artık yok.",

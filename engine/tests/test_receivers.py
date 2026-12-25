@@ -135,6 +135,8 @@ def run(tmp_path, monkeypatch):
     program = tmp_path / "link.py"
     program.write_text(LINK, encoding="utf-8")
     monkeypatch.setenv("MIMVOX_LINK", str(program))
+    monkeypatch.setattr(receivers, "TELL_S", 0.0)
+    monkeypatch.setattr(receivers, "SETTLE_S", 0.0)
     monkeypatch.setattr(aio, "_loop", None)
     monkeypatch.setattr(aio, "_loop_thread", None)
     monkeypatch.setattr(receivers, "_argv", lambda p, d: [sys.executable, p, "--data-dir", str(d), "link"])
@@ -238,7 +240,11 @@ def test_added_changed_kept_and_removed(run, tmp_path):
             "speech_s": 0.0,
             "trained_voices": True,
             "converting": "old",
+            "doing": "waiting",
+            "made_s": 0.0,
+            "speed": None,
         }
+        assert first["here"] == {"doing": "waiting", "made_s": 0.0, "speed": None}
         assert where.width(Voice(), "en") == 3
 
         kept = tmp_path / "receivers.json"
@@ -376,7 +382,6 @@ def test_a_block_goes_there_and_back(run, tmp_path):
         assert (tmp_path / "s.wav").read_bytes().endswith(b"far:Hello.")
         said = await ctx.until(lambda r: r["blocks"] == 1 and not r["busy"])
         assert said["speech_s"] == 2.0
-        assert any(told["receivers"] and told["receivers"][0]["busy"] for told in ctx.told)
 
     run(body)
     sent = log(tmp_path)[1]
@@ -677,7 +682,8 @@ def test_a_build_without_the_link_has_none(run, tmp_path, monkeypatch):
     keep(tmp_path, LINE)
 
     async def body(ctx, where):
-        assert await receivers.receivers_list(ctx, {}) == {"receivers": [], "cards": []}
+        listed = await receivers.receivers_list(ctx, {})
+        assert (listed["receivers"], listed["cards"]) == ([], [])
         with pytest.raises(EngineError) as refused:
             await receivers.receivers_add(ctx, {"address": LINE})
         return refused.value
@@ -937,3 +943,42 @@ def test_a_list_from_before_the_setting_sends_the_voices(tmp_path):
     kept = tmp_path / "receivers.json"
     kept.write_text(json.dumps({"receivers": [{"id": "a1", "address": LINE, "on": True}]}), encoding="utf-8")
     assert receivers._read(kept)[0].trained_voices
+
+
+def test_the_host_hears_who_does_what_and_how_much(run, tmp_path):
+    async def body(ctx, where):
+        first = (await receivers.receivers_add(ctx, {"address": LINE}))["receivers"][0]
+        await ctx.until(connected)
+        working = asyncio.create_task(make(where, tmp_path, "hang", Voice(cpu=True)))
+        assert (await ctx.until(lambda r: r["doing"] == "speech"))["busy"]
+        working.cancel()
+        await ctx.until(lambda r: r["doing"] == "waiting")
+        where.begin({first["id"]: 100.0, "here": 7.0})
+        for text in ("one", "two", "three"):
+            await make(where, tmp_path, text, Voice(cpu=True))
+            where.count(tmp_path / "out.wav", 2.0)
+        there = await ctx.until(lambda r: r["made_s"] == 106.0)
+        assert there["speed"] > 0
+        assert ctx.told[-1]["here"] == {"doing": "waiting", "made_s": 7.0, "speed": None}
+        where.begin()
+        assert (await ctx.until(lambda r: r["made_s"] == 0.0))["speed"] is None
+
+    run(body)
+
+
+def test_the_event_comes_once_a_second_at_most(run, monkeypatch):
+    async def body(ctx, _where):
+        monkeypatch.setattr(receivers, "TELL_S", 1.0)
+        ours = receivers.RECEIVERS
+        await receivers.receivers_add(ctx, {"address": LINE})
+        await ctx.until(connected)
+        await asyncio.sleep(receivers.TELL_S)
+        ctx.told.clear()
+        loop = asyncio.get_running_loop()
+        end = loop.time() + 2.5 * receivers.TELL_S
+        while loop.time() < end:
+            ours.tell()
+            await asyncio.sleep(0.01)
+        assert len(ctx.told) == 3
+
+    run(body)

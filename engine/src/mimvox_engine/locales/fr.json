@@ -10,6 +10,7 @@
   "backends.stress_failed": "Les accents toniques n'ont pas pu être placés.",
   "backends.ukrainian_failed": "La synthèse en ukrainien n'a pas pu être produite.",
   "backends.ukrainian_stopped": "La synthèse en ukrainien s'est arrêtée en cours de route.",
+  "book.all_left_out": "Il n'y a rien à lire : tous les chapitres sont laissés de côté.",
   "book.being_started": "Ce livre est en cours de démarrage.",
   "book.cancelled": "le livre a été annulé",
   "book.chapter_audio_gone": "L'audio de ce chapitre n'existe plus.",

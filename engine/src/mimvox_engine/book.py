@@ -71,6 +71,7 @@ EMPTY_S = 0.05  # OmniVoice now and then gives no audio for a two-word piece suc
 EMPTY_TRIES = 2
 _CASTING: list[str | None] = [None]  # loop thread only: the job of a running book.cast
 PACE_SEGMENTS = 20
+SPEED_SEGMENTS = 3  # read before a speed is told
 MEMORY_RETRY_WAIT_S = (20.0, 60.0, 180.0, 300.0)
 
 _RUNNING: dict[str, str] = {}  # loop thread only
@@ -294,20 +295,41 @@ def _status(book_id: str, state: dict[str, Any]) -> tuple[str, bool]:
     return st, False
 
 
+def _wanted(book: dict[str, Any], state: dict[str, Any]) -> list[int]:
+    """The chapters read so far and those to read now: all but the ones ``book.resume`` was told to leave out."""
+    skipped, chs = set(book.get("skipped") or []), state.get("chapters") or []
+    return [
+        k
+        for k in range(len(book.get("chapters") or []))
+        if k not in skipped or (k < len(chs) and chs[k].get("status") == "done")
+    ]
+
+
+def _to_read(book: dict[str, Any], state: dict[str, Any]) -> list[int]:
+    return [k for k in _wanted(book, state) if state["chapters"][k].get("status") != "done"]
+
+
 def _totals(book: dict[str, Any], state: dict[str, Any]) -> dict[str, Any]:
     chapters = book.get("chapters") or []
     chs = state.get("chapters") or []
-    total = sum(int(c.get("chars") or 0) for c in chapters) or 1
+    wanted = _wanted(book, state)
+    others = [cs for k, cs in enumerate(chs) if k not in set(wanted)]
+    total = sum(int(chapters[k].get("chars") or 0) for k in wanted) or 1
     done_chars = written = said = 0
-    for i, c in enumerate(chapters):
-        cs = chs[i] if i < len(chs) else {}
+    for i in wanted:
+        c, cs = chapters[i], chs[i] if i < len(chs) else {}
         chars, part = int(c.get("chars") or 0), int(cs.get("chars_done") or 0)
         if spoken := int(cs.get("chars_spoken") or 0):  # written as words, the text is longer than it was
             part = round(chars * min(part / spoken, 1.0))
             written, said = written + chars, said + spoken
         done_chars += chars if cs.get("status") == "done" else part
-    audio = float(state.get("audio_s") or 0.0)
-    elapsed = float(state.get("elapsed_s") or 0.0)
+    audio, elapsed = (
+        max(0.0, float(state.get(key) or 0.0) - sum(float(cs.get(key) or 0.0) for cs in others))
+        for key in ("audio_s", "elapsed_s")
+    )
+    now, speed = state.get("now") or {}, None
+    if state.get("status") == "running" and now.get("n", 0) >= SPEED_SEGMENTS and now["s"] > 0:
+        speed = round(now["audio_s"] / now["s"], 2)
     eta = None
     if done_chars > 0 and elapsed > 0:
         per_char = elapsed / done_chars
@@ -320,6 +342,7 @@ def _totals(book: dict[str, Any], state: dict[str, Any]) -> dict[str, Any]:
         "audio_s": round(audio, 2),
         "elapsed_s": round(elapsed, 1),
         "rtf": round(elapsed / audio, 3) if audio > 0 else None,
+        "speed": speed,
         "eta_s": eta,
         "est_audio_s": round(est_audio, 1) if est_audio else None,
         "chars": total,
@@ -327,10 +350,16 @@ def _totals(book: dict[str, Any], state: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _place(book: dict[str, Any], state: dict[str, Any], k: int) -> int:
+    """Which of the wanted chapters it is, from 1."""
+    return max(1, sum(1 for i in _wanted(book, state) if i <= k))
+
+
 def summary(data: config.DataDir, book: dict[str, Any], state: dict[str, Any]) -> dict[str, Any]:
     bid = str(book["id"])
     status, interrupted = _status(bid, state)
     chs = state.get("chapters") or []
+    current = int(state.get("current") or 0)
     out = {
         "id": bid,
         "title": book.get("title"),
@@ -342,9 +371,10 @@ def summary(data: config.DataDir, book: dict[str, Any], state: dict[str, Any]) -
         "status": status,
         "interrupted": interrupted,
         "job": _RUNNING.get(bid),
-        "chapters": len(book.get("chapters") or []),
+        "chapters": len(_wanted(book, state)),
         "chapters_done": sum(1 for c in chs if c.get("status") == "done"),
-        "current": int(state.get("current") or 0),
+        "current": current,
+        "place": _place(book, state, current),
         "folder": book.get("folder"),
         "m4b": state.get("m4b"),
         "output_format": (book.get("settings") or {}).get("output_format"),
@@ -361,7 +391,7 @@ def summary(data: config.DataDir, book: dict[str, Any], state: dict[str, Any]) -
 
 def _chapter_rows(book: dict[str, Any], state: dict[str, Any]) -> list[dict[str, Any]]:
     rows = []
-    chs = state.get("chapters") or []
+    chs, wanted = state.get("chapters") or [], set(_wanted(book, state))
     plays = {i: at for at, i in enumerate(_order(book.get("chapters") or []), 1)}
     for i, c in enumerate(book.get("chapters") or []):
         cs = chs[i] if i < len(chs) else _new_chapter_state()
@@ -375,6 +405,7 @@ def _chapter_rows(book: dict[str, Any], state: dict[str, Any]) -> list[dict[str,
                 "words": c.get("words"),
                 "chars": c.get("chars"),
                 "status": cs.get("status") or "waiting",
+                "skipped": i not in wanted,
                 "segment": int(cs.get("segment") or 0),
                 "segments": int(cs.get("segments") or 0),
                 "audio_s": round(audio, 2),
@@ -532,10 +563,12 @@ async def _check_search(data: config.DataDir, st: dict[str, Any], chapters: list
     return True
 
 
-async def _readers(ctx: Context, data: config.DataDir, book: dict[str, Any]) -> tuple[dict[str, _Voice], bool]:
+async def _readers(
+    ctx: Context, data: config.DataDir, book: dict[str, Any], state: dict[str, Any]
+) -> tuple[dict[str, _Voice], bool]:
     """The voices the book is read with, and whether it must first find who speaks. Refuses what cannot be read."""
     vs = await _voices(ctx, data, book["settings"])
-    return vs, await _check_search(data, book["settings"], book["chapters"])
+    return vs, await _check_search(data, book["settings"], [book["chapters"][k] for k in _wanted(book, state)])
 
 
 def _is_place(value: Any) -> bool:
@@ -1027,12 +1060,36 @@ def _apply(book: dict[str, Any], overrides: dict[str, Any]) -> bool:
     return changed
 
 
+def _skip(params: dict[str, Any], n: int) -> list[int] | None:
+    raw = params.get("skip")
+    if raw is None:
+        return None
+    if isinstance(raw, list) and all(isinstance(k, int) and not isinstance(k, bool) and 0 <= k < n for k in raw):
+        return sorted(set(raw))
+    raise EngineError("bad_request", f"'skip' must be chapter indexes from 0 to {n - 1}")
+
+
+def _leave_out(book: dict[str, Any], state: dict[str, Any], skip: list[int] | None) -> bool:
+    """Puts the chapters not to read now in the book, those of before when ``skip`` is None; whether they changed."""
+    if skip is None:
+        return False
+    skipped = [k for k in skip if state["chapters"][k].get("status") != "done"]
+    changed = skipped != (book.get("skipped") or [])
+    if changed:
+        book["skipped"] = skipped
+    return changed
+
+
 def _set_settings(
-    data: config.DataDir, bid: str, overrides: dict[str, Any], source: _Source = _Source()
+    data: config.DataDir,
+    bid: str,
+    overrides: dict[str, Any],
+    source: _Source = _Source(),
+    skip: list[int] | None = None,
 ) -> dict[str, Any]:
     with _LOCK:
-        book, _ = _load(data, bid)
-        if _apply(book, overrides) | _fill_places(book, source):
+        book, state = _load(data, bid)
+        if _apply(book, overrides) | _fill_places(book, source) | _leave_out(book, state, skip):
             _write_book(data, bid, book)
         return book
 
@@ -1085,6 +1142,7 @@ async def book_settings(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
 
 @method("book.resume")
 async def book_resume(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
+    """``skip``: the indexes of the chapters not to read now. The book keeps them until another list comes."""
     data = config.data_dir(ctx)
     bid = str(params.get("id") or "")
     book, state = await aio.run_io(_load, data, bid)
@@ -1093,16 +1151,22 @@ async def book_resume(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     licence.check_book(book.get("licence"))
     source = _source(params)
     overrides = await _overrides(data, params)
+    skip = _skip(params, len(book["chapters"]))
     wants_m4b = overrides.get("m4b", book["settings"].get("m4b")) and not state.get("m4b")
-    if state.get("status") == "done" and not wants_m4b:
+    now = {**book}
+    _leave_out(now, state, skip)
+    if not _wanted(now, state):
+        raise EngineError("bad_request", t("book.all_left_out"))
+    is_read = not _to_read(now, state)
+    if state.get("status") == "done" and is_read and not wants_m4b:
         raise EngineError("bad_request", t("book.finished"))
-    if state.get("status") == "done":
+    if state.get("status") == "done" and is_read:
         await _check_commercial(data, book["settings"])  # a voice named now did not read the book
     return {
         "id": bid,
         "folder": book["folder"],
-        "chapters": len(book["chapters"]),
-        **await _resume(ctx, data, bid, book, state, overrides, source),
+        "chapters": len(_wanted(now, state)),
+        **await _resume(ctx, data, bid, book, state, overrides, source, skip),
     }
 
 
@@ -1114,21 +1178,22 @@ async def _resume(
     state: dict[str, Any],
     overrides: dict[str, Any] | None = None,
     source: _Source = _Source(),
+    skip: list[int] | None = None,
 ) -> dict[str, Any]:
-    """The book keeps ``overrides`` and ``source`` only when nothing refuses the reading."""
+    """The book keeps ``overrides``, ``source`` and ``skip`` only when nothing refuses the reading."""
     licence.check_book(book.get("licence"))
-    is_changed = _apply(book, overrides or {}) | _fill_places(book, source)
+    is_changed = _apply(book, overrides or {}) | _fill_places(book, source) | _leave_out(book, state, skip)
 
     def start(vs: dict[str, _Voice] | None, searches: bool = False) -> str:
         _check_free(bid, vs, searches)
         if is_changed:  # on the loop thread: an await here would let another job take the slot after the write
-            _set_settings(data, bid, overrides or {}, source)
+            _set_settings(data, bid, overrides or {}, source, skip)
         return _start(ctx, data, bid, vs, searches)
 
-    if all(cs.get("status") == "done" for cs in state["chapters"]):
+    if not _to_read(book, state):
         await _check_commercial(data, book["settings"])
         return {"job": start(None)}
-    vs, searches = await _readers(ctx, data, book)
+    vs, searches = await _readers(ctx, data, book, state)
     v = vs["narrator"]
     return {"job": start(vs, searches), **v.choice.fields(), **v.ref_fields}
 
@@ -1147,7 +1212,7 @@ def _check_free(bid: str, vs: dict[str, _Voice] | None, searches: bool) -> None:
 
 
 def _start(ctx: Context, data: config.DataDir, bid: str, vs: dict[str, _Voice] | None, searches: bool = False) -> str:
-    """Loop thread, with no await since the busy checks. Without voices when every chapter is read."""
+    """Loop thread, with no await since the busy checks. Without voices when every wanted chapter is read."""
     _check_free(bid, vs, searches)
     job = tts.start_exclusive(
         ctx,
@@ -1199,16 +1264,33 @@ async def book_cancel(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     return {}
 
 
+def _drop_work(data: config.DataDir, bid: str, book: dict[str, Any], state: dict[str, Any]) -> None:
+    """All but what a chapter left out for now is to go on with."""
+    wanted = _wanted(book, state)
+    halves = [k for k, cs in enumerate(state["chapters"]) if k not in wanted and cs.get("status") == "partial"]
+    if not halves:
+        pathcheck.remove_tree(_work(data, bid), ignore_errors=True)
+        return
+    kept = {path(data, bid, k).name for k in halves for path in (_pcm_path, _segs_path)}
+    with contextlib.suppress(OSError):
+        for path in list(_work(data, bid).iterdir()):
+            if path.name not in kept:
+                with contextlib.suppress(OSError):
+                    path.unlink()
+
+
 def _drop_partial(data: config.DataDir, bid: str, book: dict[str, Any], state: dict[str, Any], status: str) -> None:
     _drop_m4b_parts(book)
+    wanted = _wanted(book, state)
     for k, cs in enumerate(state.get("chapters") or []):
-        if cs.get("status") != "done":
+        if k in wanted and cs.get("status") != "done":
             cs.clear()
             cs.update(_new_chapter_state())
             with contextlib.suppress(OSError):
                 _timing_path(data, bid, k).unlink()
-    pathcheck.remove_tree(_work(data, bid), ignore_errors=True)
+    _drop_work(data, bid, book, state)
     _work(data, bid).mkdir(parents=True, exist_ok=True)
+    state.pop("made_by", None)
     state["status"] = status
     _save_state(data, bid, state)
 
@@ -1298,7 +1380,7 @@ async def _reread_checked(ctx: Context, data: config.DataDir, bid: str, params: 
     if chapters:  # a refusal only at the resume would come after the files are gone
         after = {**book, "settings": dict(book["settings"])}
         _apply(after, overrides)
-        await _readers(ctx, data, after)
+        await _readers(ctx, data, after, state)
     await aio.run_io(_reread, data, bid, book, state, overrides, chapters, source)
     return {**summary(data, book, state), "settings": book.get("settings"), "chapter_list": _chapter_rows(book, state)}
 
@@ -1318,7 +1400,8 @@ def _reread(
     source: _Source = _Source(),
 ) -> None:
     with _LOCK:
-        if _apply(book, overrides) | _fill_places(book, source):
+        rest = [k for k in book.get("skipped") or [] if k not in chapters]
+        if _apply(book, overrides) | _fill_places(book, source) | _leave_out(book, state, rest):
             _write_book(data, bid, book)
         for k in chapters:
             cs = state["chapters"][k]
@@ -1341,12 +1424,12 @@ def _reread(
             with contextlib.suppress(OSError):
                 Path(state["m4b"]).unlink()
             state["m4b"] = None
-        chs = state["chapters"]
-        if not all(cs.get("status") == "done" for cs in chs):
+        chs, todo = state["chapters"], _to_read(book, state)
+        if todo:
             started = any(cs.get("status") in ("done", "partial") for cs in chs)
             state["status"] = "paused" if started else "new"
             state["error"] = None
-        state["current"] = next((k for k, cs in enumerate(chs) if cs.get("status") != "done"), 0)
+        state["current"] = todo[0] if todo else 0
         _save_state(data, bid, state)
 
 
@@ -1523,13 +1606,14 @@ def _commit(
     dt: float,
     stat: dict[str, Any],
     lanes: int = 1,
+    maker: str = "here",
 ) -> float:
     parts = [au.silence(narration.LEAD_MS)] if i == 0 else []
     parts += [x, au.silence(narration.gap(pause_ms))]
     data_bytes = _pcm(np.concatenate(parts))
     pcm = _pcm_path(data, bid, k)
     with _LOCK:
-        return _append(data, bid, state, k, i, pcm, data_bytes, chars, dt, stat, lanes)
+        return _append(data, bid, state, k, i, pcm, data_bytes, chars, dt, stat, lanes, maker)
 
 
 def _pace(state: dict[str, Any], chars: int, dt: float) -> dict[str, float]:
@@ -1541,6 +1625,19 @@ def _pace(state: dict[str, Any], chars: int, dt: float) -> dict[str, float]:
         was = {"chars": done * share, "s": float(state.get("elapsed_s") or 0.0) * share}
     keep = 1 - 1 / PACE_SEGMENTS
     return {"chars": round(was["chars"] * keep + chars, 1), "s": round(was["s"] * keep + dt, 3)}
+
+
+def _now(state: dict[str, Any], audio_s: float, dt: float) -> dict[str, float]:
+    """As ``_pace``, of this run alone and without its first segment, which waited for the models."""
+    was = state.get("now")
+    if not was:
+        return {"n": 0, "audio_s": 0.0, "s": 0.0}
+    keep = 1 - 1 / PACE_SEGMENTS
+    return {
+        "n": was["n"] + 1,
+        "audio_s": round(was["audio_s"] * keep + audio_s, 3),
+        "s": round(was["s"] * keep + dt, 3),
+    }
 
 
 def _append(
@@ -1555,6 +1652,7 @@ def _append(
     dt: float,
     stat: dict[str, Any],
     lanes: int = 1,
+    maker: str = "here",
 ) -> float:
     cs = state["chapters"][k]
     stats = cs.setdefault("stats", [])
@@ -1582,6 +1680,9 @@ def _append(
     state["audio_s"] = round(float(state.get("audio_s") or 0.0) + added, 3)
     if lanes > 1 or state.get("pace"):
         state["pace"] = _pace(state, chars, dt)
+    state["now"] = _now(state, added, dt)
+    made_by = state.setdefault("made_by", {})
+    made_by[maker] = round(made_by.get(maker, 0.0) + added, 3)
     state["elapsed_s"] = round(float(state.get("elapsed_s") or 0.0) + dt, 3)
     state["current"] = k
     _save_state(data, bid, state)
@@ -1922,7 +2023,8 @@ def _progress_locked(book: dict[str, Any], state: dict[str, Any], k: int) -> dic
     return {
         "id": book["id"],
         "chapter": k,
-        "chapters": len(book["chapters"]),
+        "chapters": len(_wanted(book, state)),
+        "place": _place(book, state, k),
         "title": book["chapters"][k]["title"],
         "segment": int(cs.get("segment") or 0),
         "segments": int(cs.get("segments") or 0),
@@ -2078,13 +2180,14 @@ def _cast_key(book: dict[str, Any]) -> str:
 
 async def _cast_stage(
     ctx: Context, job: str, data: config.DataDir, bid: str, book: dict[str, Any], state: dict[str, Any]
-) -> list[dict[str, Any]]:
-    """Each chapter's speech paragraphs, their roles and remarks, found once per book (and kept from book.cast)."""
-    texts = [str(c.get("text") or "") for c in book["chapters"]]
+) -> dict[int, dict[str, Any]]:
+    """The speech paragraphs of each wanted chapter, their roles and remarks, found once (and kept from book.cast)."""
+    wanted = _wanted(book, state)
+    texts = [str(book["chapters"][k].get("text") or "") for k in wanted]
     st = book["settings"]
     found = await aio.run_io(_cached_cast, data, texts, str(st.get("language")), str(st["cast"]))
     if found is None:
-        k = next((k for k, cs in enumerate(state["chapters"]) if cs.get("status") != "done"), 0)
+        k = next(iter(_to_read(book, state)), 0)
 
         def progress(pct: float) -> None:
             ctx.emit(
@@ -2096,7 +2199,7 @@ async def _cast_stage(
         progress(0.0)
         todo = await aio.run_io(_unsearched, data, texts, str(st.get("language")), str(st["cast"]))
         found = await _search(ctx, data, texts, todo, book, progress, job)
-    return list(found.get("chapters") or [])
+    return dict(zip(wanted, found.get("chapters") or []))
 
 
 async def _search(
@@ -2165,11 +2268,11 @@ async def _over(work: asyncio.Future[Any], timeout: float) -> None:
 async def _complete(
     ctx: Context, job: str, data: config.DataDir, bid: str, book: dict[str, Any], state: dict[str, Any]
 ) -> dict[str, Any]:
-    """Every chapter is read: the M4B when it is wanted, then the book is done."""
+    """Every wanted chapter is read: the M4B when it is wanted, then the book is done."""
     m4b = None
     latest = await aio.run_io(_read_json, book_dir(data, bid) / "book.json")  # M4B may be ticked while it reads
     if (latest or book)["settings"].get("m4b"):
-        last_k = len(book["chapters"]) - 1
+        last_k = _wanted(book, state)[-1]
         ctx.emit("book.progress", {**_progress(book, state, last_k), "stage": "m4b", "stage_pct": 0.0}, job=job)
 
         def m4b_progress(pct: float, eta_s: float) -> None:
@@ -2193,25 +2296,26 @@ async def _complete(
             await _over(making, M4B_STOP_S)
             raise
     state["status"] = "done"
+    state.pop("made_by", None)
     await aio.run_io(_save_state, data, bid, state)
-    await aio.run_io(pathcheck.remove_tree, _work(data, bid), ignore_errors=True)
+    await aio.run_io(_drop_work, data, bid, book, state)
     return {
         "folder": book["folder"],
         "m4b": m4b,
         "m4b_requested": bool((latest or book)["settings"].get("m4b")),
-        "chapters": len(book["chapters"]),
+        "chapters": len(_wanted(book, state)),
         **_totals(book, state),
     }
 
 
 async def _finish(ctx: Context, job: str, data: config.DataDir, bid: str) -> None:
-    """The job of a book that lacks no chapter: it needs no voice."""
+    """The job of a book that lacks no wanted chapter: it needs no voice."""
     t_start = time.time()
     book: dict[str, Any] | None = None
     state: dict[str, Any] | None = None
     try:
         book, state = await aio.run_io(_load, data, bid)
-        if any(cs.get("status") != "done" for cs in state["chapters"]):  # reread since the request
+        if _to_read(book, state):  # reread since the request
             _RUNNING.pop(bid, None)
             return _end(ctx, job, bid, "book.paused", summary(data, book, {**state, "status": "paused"}))
         state["status"], state["error"] = "running", None
@@ -2269,7 +2373,9 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
 
     try:
         book, state = await aio.run_io(_load, data, bid)
-        state["status"], state["error"] = "running", None
+        state["status"], state["error"], state["m4b"] = "running", None, None  # it would lack the chapters read now
+        state.pop("now", None)
+        LANES.begin(state.get("made_by"))
         await aio.run_io(_save_state, data, bid, state)
         await aio.run_io(jobdir.mkdir, parents=True, exist_ok=True)
         if v.normox:
@@ -2278,7 +2384,7 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
         lives = {name: await _live(vv) for name, vv in vs.items()}
         choice = lives["narrator"].choice
         await speech.yield_gpu()
-        todo_ch = [k for k, cs in enumerate(state["chapters"]) if cs.get("status") != "done"]
+        todo_ch = _to_read(book, state)
         log.info(
             "book %s (%s): %d of %d chapter(s) to read, %s, accent %s, voices %s",
             bid,
@@ -2391,6 +2497,7 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
             src = await convert(k, i, take, voice)
             files.append(src)
             x, m = await aio.run_io(_segment_audio, src, len(seg))
+            used = take[0]
             for again in range(EMPTY_TRIES):
                 if m["dur"] >= EMPTY_S:
                     break
@@ -2398,6 +2505,7 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
                 take_again = await synth(k, i, s, f"empty{again}")
                 s_again = await convert(k, i, take_again, voice, f"e{again}")
                 files += [take_again[0], s_again]
+                used = take_again[0]
                 x, m = await aio.run_io(_segment_audio, s_again, len(seg))
             silent = m["dur"] < EMPTY_S
             if silent:
@@ -2433,7 +2541,7 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
                     score2,
                 )
                 if score2 < score:
-                    x, m = x2, m2
+                    x, m, used = x2, m2, take2[0]
             fix_db = judge.level_fix_db(m) if checked else 0.0
             if fix_db:
                 x = x * np.float32(10 ** (fix_db / 20.0))
@@ -2457,7 +2565,7 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
             dt, last_at[0] = now - last_at[0], now
             # The commit finishes even when the job is stopped meanwhile: the PCM and its record stay together.
             fut = asyncio.ensure_future(
-                aio.run_io(_commit, data, bid, state, k, i, x, pause, len(seg), dt, stat, lanes())
+                aio.run_io(_commit, data, bid, state, k, i, x, pause, len(seg), dt, stat, lanes(), LANES.maker(used))
             )
             try:
                 added = await asyncio.shield(fut)
@@ -2465,6 +2573,7 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
                 with contextlib.suppress(Exception):
                     await fut
                 raise
+            LANES.count(used, added)
             session["audio_s"] += added
             session["elapsed_s"] += dt
             for p in {Path(f) for f in files}:
@@ -2554,13 +2663,13 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
                         attempt,
                         len(MEMORY_RETRY_WAIT_S),
                     )
-                    k = next((k for k, cs in enumerate(state["chapters"]) if cs.get("status") != "done"), 0)
+                    k = next(iter(_to_read(book, state)), 0)
                     ctx.emit(
                         "book.progress", {**_progress(book, state, k), "stage": "memory", "retry_in_s": wait}, job=job
                     )
                     gc.collect()
                     await asyncio.sleep(wait)
-                    todo_ch = [k for k, cs in enumerate(state["chapters"]) if cs.get("status") != "done"]
+                    todo_ch = _to_read(book, state)
                     last_at[0] = time.time()
         done = await _complete(ctx, job, data, bid, book, state)
         log.info("book %s done in %.1fs (this session: %.1fs of audio)", bid, time.time() - t_start, session["audio_s"])

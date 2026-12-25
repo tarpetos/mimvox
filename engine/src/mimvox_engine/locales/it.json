@@ -10,6 +10,7 @@
   "backends.stress_failed": "Impossibile inserire i segni dell'accento tonico.",
   "backends.ukrainian_failed": "Impossibile generare il parlato ucraino.",
   "backends.ukrainian_stopped": "Il parlato ucraino si è fermato durante la generazione.",
+  "book.all_left_out": "Non c'è niente da leggere: tutti i capitoli sono esclusi.",
   "book.being_started": "Questo libro è in fase di avvio.",
   "book.cancelled": "il libro è stato annullato",
   "book.chapter_audio_gone": "L'audio di questo capitolo non c'è più.",

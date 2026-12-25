@@ -867,6 +867,7 @@ async def _generate(
                 last = i == len(segs) - 1
                 x, chunk, dur, spoken[i] = await aio.run_io(_chunk_from, src, i, last, segs[i].pause, jobdir)
                 chunks[i] = x
+                LANES.count(path, dur)
                 now = time.time() - t_start
                 if not first_chunk_at:
                     first_chunk_at.append(now)
@@ -956,6 +957,7 @@ def start_exclusive(
     _ACTIVE[0] = job
     _HOLDER[0] = holder
     backends.new_job()
+    LANES.begin()
     _changed()
     return job
 

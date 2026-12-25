@@ -10,6 +10,7 @@
   "backends.stress_failed": "강세 표시를 넣지 못했습니다.",
   "backends.ukrainian_failed": "우크라이나어 음성을 만들지 못했습니다.",
   "backends.ukrainian_stopped": "우크라이나어 음성을 만드는 중에 멈췄습니다.",
+  "book.all_left_out": "읽을 내용이 없습니다. 모든 챕터가 제외되어 있습니다.",
   "book.being_started": "이 책을 시작하는 중입니다.",
   "book.cancelled": "책 읽기가 취소되었습니다",
   "book.chapter_audio_gone": "이 챕터의 오디오가 더 이상 없습니다.",

@@ -33,6 +33,9 @@ class Lanes:
     def deeper(self, backend):
         return 0
 
+    def count(self, path, seconds):
+        pass
+
     async def synthesize(self, backend, text, lang, ref, params, turn=None, urgent=False):
         i = int(params.out_path.name[1:].split("_")[0])
         async with self.free:

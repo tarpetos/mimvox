@@ -1907,3 +1907,163 @@ def test_a_change_waits_for_a_chapter_that_is_being_reread(data, monkeypatch, ca
         assert not book.book_dir(data, bid).exists()
     else:
         assert book._load(data, bid)[1]["status"] == "cancelled"
+
+
+def paused_after(data, monkeypatch, bid, done, segment=None, **how):
+    """Reads until ``done`` chapters are read, and ``segment`` segments of the next one."""
+    holder, real = {}, book._commit
+
+    def commit_then_pause(d, b, st, k, i, *rest):
+        out = real(d, b, st, k, i, *rest)
+        if (k, i) == (done, (segment or 1) - 1):
+            holder["loop"].call_soon_threadsafe(pause, holder["task"], b)
+        return out
+
+    with monkeypatch.context() as m:
+        m.setattr(book, "_commit", commit_then_pause)
+        return run(data, bid, lambda loop, task: holder.update(loop=loop, task=task), **how)
+
+
+def rows(data, bid):
+    return [(cs["status"], cs["segment"]) for cs in book._load(data, bid)[1]["chapters"]]
+
+
+def test_a_paused_book_of_ten_chapters_reads_on_with_the_three_wanted(data, monkeypatch, readable):
+    bid = make_texts(data, (TEXT,) * 10)
+    paused_after(data, monkeypatch, bid, 2, segment=2)
+    assert rows(data, bid)[:3] == [("done", 3), ("done", 3), ("partial", 2)]
+
+    out, ctx = asyncio.run(resumed(data, bid, id=bid, skip=list(range(3, 10))))
+    assert out["chapters"] == 3 and ctx.chapters() == [2]
+    seen = [d for e, d in ctx.events if e == "book.progress"]
+    assert {(d["place"], d["chapters"]) for d in seen} == {(3, 3)}
+    assert seen[-1]["percent"] == 100.0 and seen[-1]["eta_s"] == 0.0
+    done = ctx.events[-1][1]
+    assert ctx.events[-1][0] == "book.done" and done["chapters"] == 3 and done["percent"] == 100.0
+    b, state = book._load(data, bid)
+    told = book.summary(data, b, state)
+    assert (told["status"], told["chapters"], told["chapters_done"]) == ("done", 3, 3)
+    whole = sum(c["audio_s"] for c in state["chapters"])
+    assert (told["audio_s"], told["est_audio_s"]) == pytest.approx((whole, whole), abs=0.1)
+    assert [r["skipped"] for r in book._chapter_rows(b, state)] == [False] * 3 + [True] * 7
+
+    with pytest.raises(EngineError, match="finished"):
+        asyncio.run(resumed(data, bid))
+    _, later = asyncio.run(resumed(data, bid, id=bid, skip=[3, *range(5, 10)]))
+    assert later.chapters() == [4]
+    assert {(d["place"], d["chapters"]) for e, d in later.events if e == "book.progress"} == {(4, 4)}
+    assert book._load(data, bid)[1]["status"] == "done"
+
+
+def test_a_book_keeps_its_left_out_chapters_until_told_otherwise(data, monkeypatch, readable):
+    bid = make_texts(data, tuple(f"The words of chapter {k}." for k in range(1, 11)))
+    paused_after(data, monkeypatch, bid, 1)
+    refused = {"id": bid, "skip": [8, 9], "numbers": "none"}
+    with pytest.raises(EngineError):
+        asyncio.run(resumed(data, bid, **refused))
+    assert "skipped" not in book._load(data, bid)[0]
+    book._set_settings(data, bid, {}, skip=[0, 1, 8, 9])
+    assert book._load(data, bid)[0]["skipped"] == [1, 8, 9], "what is read stays"
+    asyncio.run(resumed(data, bid))
+    assert [k for k, (status, _) in enumerate(rows(data, bid)) if status != "done"] == [1, 8, 9]
+    add(data, bid, [{"title": "New", "text": "The words of a new one."}])
+    assert book.summary(data, *book._load(data, bid))["chapters"] == 8
+    _, ctx = asyncio.run(resumed(data, bid))
+    assert ctx.chapters() == [10]
+    _, ctx = asyncio.run(resumed(data, bid, id=bid, skip=[]))
+    assert ctx.chapters() == [1, 8, 9]
+
+
+def test_a_half_read_chapter_left_out_goes_on_later_where_it_was(data, monkeypatch, readable):
+    bid = make_texts(data, (TEXT,) * 3)
+    paused_after(data, monkeypatch, bid, 0, segment=2)
+    kept = book._pcm_path(data, bid, 0).read_bytes()
+    _, ctx = asyncio.run(resumed(data, bid, id=bid, skip=[0, 2]))
+    assert ctx.chapters() == [1] and ctx.names("book.done")
+    assert rows(data, bid)[0] == ("partial", 2) and book._pcm_path(data, bid, 0).read_bytes() == kept
+    assert [p.name for p in book._work(data, bid).glob("*.pcm")] == ["001.pcm"]
+    set_status(data, bid, "paused")
+    asyncio.run(book.book_cancel(Ctx(data.root), {"id": bid}))
+    assert rows(data, bid)[0] == ("partial", 2) and book._pcm_path(data, bid, 0).read_bytes() == kept
+
+    commits, real = [], book._commit
+    monkeypatch.setattr(book, "_commit", lambda *a, **k: commits.append(a[3:5]) or real(*a, **k))
+    _, ctx = asyncio.run(resumed(data, bid, id=bid, skip=[2]))
+    assert ctx.chapters() == [0] and commits == [(0, 2)]
+
+
+def test_the_chapters_of_the_m4b_and_of_the_search_are_the_wanted_ones(data, monkeypatch):
+    bid = make_texts(data, m4b=True)
+    b, st = book._load(data, bid)
+    b["skipped"] = [1]
+    st["chapters"][0].update(status="done", audio_s=1.0)
+    searched = []
+
+    async def check(_data, _settings, chapters):
+        searched.append([c["text"] for c in chapters])
+        return False
+
+    async def voices(*_args):
+        return {}
+
+    monkeypatch.setattr(book, "_check_search", check)
+    monkeypatch.setattr(book, "_voices", voices)
+    asyncio.run(book._readers(Ctx(), data, b, st))
+    assert searched == [["The first text.", "The third text."]]
+    found = {"chapters": [{"roles": {"0": "m"}}, {"roles": {"0": "f"}}]}
+    monkeypatch.setattr(book, "_cached_cast", lambda *_args: found)
+    b["settings"]["cast"] = "careful"
+    assert asyncio.run(book._cast_stage(Ctx(), "j", data, bid, b, st)) == dict(zip((0, 2), found["chapters"]))
+    st["chapters"][2].update(status="done", audio_s=1.0)
+    book._write_book(data, bid, b)
+    book._save_state(data, bid, st)
+    monkeypatch.setattr(book, "_make_m4b", lambda *a, **k: "x.m4b")
+    _, ctx = asyncio.run(resumed(data, bid))
+    assert ctx.names("book.chapter", "book.done") == ["book.done"] and ctx.events[-1][1]["m4b"] == "x.m4b"
+
+
+@pytest.mark.parametrize("skip", ["1", [3], [-1], [True], [0.0]])
+def test_a_wrong_list_of_left_out_chapters_is_refused(data, readable, skip):
+    bid = make_texts(data)
+    with pytest.raises(EngineError) as refused:
+        asyncio.run(resumed(data, bid, id=bid, skip=skip))
+    assert refused.value.code == "bad_request"
+
+
+def test_a_book_with_every_chapter_left_out_is_refused(data, readable):
+    bid = make_texts(data)
+    with pytest.raises(EngineError, match="left out"):
+        asyncio.run(resumed(data, bid, id=bid, skip=[0, 1, 2]))
+    assert "skipped" not in book._load(data, bid)[0]
+
+
+def test_a_left_out_chapter_read_again_is_wanted(data, readable):
+    bid = make_texts(data)
+    asyncio.run(resumed(data, bid, id=bid, skip=[0, 2]))
+    out = asyncio.run(book.book_reread(Ctx(data.root), {"id": bid, "chapters": [1, 2]}))
+    assert (out["status"], out["chapters"], out["chapters_done"], out["current"]) == ("new", 2, 0, 1)
+    assert book._load(data, bid)[0]["skipped"] == [0]
+
+
+def test_the_speed_is_that_of_the_last_segments():
+    b = {"chapters": [{"chars": 10**6}]}
+    state = {"status": "running", "chapters": [{}], "audio_s": 1000.0, "elapsed_s": 1000.0}
+    seen = []
+    for dt in [60.0] + [5.0] * 40 + [20.0] * 60:
+        state["now"] = book._now(state, 10.0, dt)
+        seen.append(book._totals(b, state)["speed"])
+    assert seen[:4] == [None, None, None, 2.0] and seen[40] == 2.0
+    assert seen[-1] == pytest.approx(0.5, abs=0.06)
+    assert book._totals(b, {**state, "status": "paused"})["speed"] is None
+
+
+def test_a_reading_counts_who_made_it_also_after_a_pause(data, monkeypatch, readable):
+    bid = make(data)
+    monkeypatch.setattr(book.LANES, "maker", lambda path: "far" if "_s1_" in str(path) else "here")
+    paused_after(data, monkeypatch, bid, 0, segment=2)
+    made = book._load(data, bid)[1]["made_by"]
+    assert set(made) == {"here", "far"}
+    begun = []
+    monkeypatch.setattr(book.LANES, "begin", lambda made=None: begun.append(made and dict(made)))
+    asyncio.run(resumed(data, bid))
+    assert begun == [None, made] and "made_by" not in book._load(data, bid)[1]

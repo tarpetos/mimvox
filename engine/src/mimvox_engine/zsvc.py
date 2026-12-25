@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from . import components, config
+from .rvc import CONVERTING
 from .workerproc import WorkerCancelled, WorkerClient, WorkerDied, WorkerError, for_want_of_memory
 
 log = logging.getLogger("mimvox.zsvc")
@@ -128,8 +129,9 @@ class Bound:
         self.steps = STEPS.get(quality, STEPS["best"])
 
     async def convert(self, src: str, dst: str, timeout: float = CONVERT_TIMEOUT_S) -> float:
-        async with gpu_turn(self.turn):
-            return await self.worker.convert(src, dst, self.ref, timeout, self.steps)
+        with CONVERTING:
+            async with gpu_turn(self.turn):
+                return await self.worker.convert(src, dst, self.ref, timeout, self.steps)
 
 
 @dataclass(eq=False)

@@ -10,6 +10,7 @@
   "backends.stress_failed": "Tanda tekanan kata tidak dapat ditempatkan.",
   "backends.ukrainian_failed": "Ucapan bahasa Ukraina tidak dapat dibuat.",
   "backends.ukrainian_stopped": "Ucapan bahasa Ukraina berhenti saat membuat ucapan.",
+  "book.all_left_out": "Tidak ada yang bisa dibacakan: semua bab dilewati.",
   "book.being_started": "Buku ini sedang dimulai.",
   "book.cancelled": "buku dibatalkan",
   "book.chapter_audio_gone": "Audio bab ini sudah tidak ada.",

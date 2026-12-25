@@ -10,6 +10,7 @@
   "backends.stress_failed": "Značky přízvuku se nepodařilo doplnit.",
   "backends.ukrainian_failed": "Ukrajinskou řeč se nepodařilo vytvořit.",
   "backends.ukrainian_stopped": "Ukrajinská řeč se při vytváření zastavila.",
+  "book.all_left_out": "Není co číst: všechny kapitoly jsou vynechané.",
   "book.being_started": "Tato kniha se právě spouští.",
   "book.cancelled": "čtení knihy bylo zrušeno",
   "book.chapter_audio_gone": "Zvuk této kapitoly už neexistuje.",

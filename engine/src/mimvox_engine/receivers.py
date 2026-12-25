@@ -25,7 +25,7 @@ from . import aio, config, licence, rvc, voicefile, zsvc
 from . import audio_util as au
 from .backends import TtsBackend
 from .i18n import t
-from .lanes import LANES, Attempt, Block, Busy, Lane, Refused
+from .lanes import LANES, SETTLE_S, Attempt, Block, Busy, Lane, Refused
 from .registry import Context, EngineError, method
 from .workerproc import WorkerClient, WorkerDied, WorkerError, child_env
 
@@ -38,6 +38,7 @@ CANCEL_S = 30.0  # the link answers a cancel at once
 LONGEST_WAIT_S = 30.0
 MAX_MODELS = 32
 MOST_AHEAD = 128
+TELL_S = 1.0  # between two events
 NO_CONVERTING_S, LONGEST_NO_CONVERTING_S = 30.0, 300.0  # after a receiver could not convert
 
 _ADDRESS = re.compile(
@@ -176,6 +177,20 @@ class Receiver(Lane):
         return self.saved.name or self.called or host or self.place
 
     @property
+    def id(self) -> str:
+        return self.saved.id
+
+    def doing(self) -> str | None:
+        """Also ``own``: it works for itself; None while it is not connected."""
+        if not self.connected:
+            return None
+        if self.attempt is not None:
+            return super().doing()
+        if self.busy:
+            return "own"
+        return "loading" if "loading" in self.models.values() else "waiting"
+
+    @property
     def _logged(self) -> str:
         return self.label or "a computer known by its code"
 
@@ -196,6 +211,7 @@ class Receiver(Lane):
             "speech_s": round(self.speech_s, 1),
             "trained_voices": self.gets_voices(),
             "converting": "no_accent" if self._accent_here else self.converting(),
+            **_work(self),
         }
 
     def gets_voices(self) -> bool:
@@ -467,19 +483,42 @@ class Receiver(Lane):
         RECEIVERS.tell()
 
 
+def _work(lane: Lane) -> dict[str, Any]:
+    doing = lane.doing()
+    return {
+        "doing": doing,
+        "made_s": round(LANES.made.get(lane.id, 0.0), 1),
+        "speed": lane.times() if doing is not None else None,
+    }
+
+
 class Receivers:
     def __init__(self) -> None:
         self.ctx: Context | None = None
         self.found: list[Receiver] = []
         self.cards: list[dict[str, str]] = []
         self._writing: asyncio.Lock | None = None
+        self._telling: asyncio.TimerHandle | None = None
+        self._told = -TELL_S
 
     def listed(self) -> dict[str, Any]:
-        return {"receivers": [r.shown() for r in self.found], "cards": self.cards}
+        return {"receivers": [r.shown() for r in self.found], "cards": self.cards, "here": _work(LANES.host)}
 
     def tell(self) -> None:
-        if self.ctx is not None:
-            self.ctx.emit("receivers", self.listed())
+        """The event comes once a second at most, and not between two blocks, when a lane is idle for an instant."""
+        if self.ctx is not None and self._telling is None:
+            loop = asyncio.get_running_loop()
+            at = max(loop.time() + SETTLE_S, self._told + TELL_S)
+            self._telling = loop.call_at(at, self._tell)
+
+    def _tell(self) -> None:
+        self._telling, self._told = None, asyncio.get_running_loop().time()
+        assert self.ctx is not None
+        self.ctx.emit("receivers", self.listed())
+
+    def _host_news(self) -> None:
+        if LANES.receivers:
+            self.tell()
 
     def changed(self) -> None:
         self.tell()
@@ -489,6 +528,7 @@ class Receivers:
         if link_program() is None:
             return
         self.ctx = ctx
+        LANES.host.tell = self._host_news
         async with self._change(ctx):  # a request to change the list waits until it is read
             for saved in await aio.run_io(_read, _path(ctx)):
                 with contextlib.suppress(EngineError):
@@ -580,6 +620,9 @@ class Receivers:
     async def close(self) -> None:
         LANES.receivers.clear()
         await asyncio.gather(*(r.close() for r in self.found))
+        if self._telling is not None:
+            self._telling.cancel()
+            self._telling = None
 
 
 RECEIVERS = Receivers()

@@ -10,6 +10,7 @@
   "backends.stress_failed": "ज़ोर के निशान नहीं लगाए जा सके।",
   "backends.ukrainian_failed": "यूक्रेनी स्पीच नहीं बन सकी।",
   "backends.ukrainian_stopped": "यूक्रेनी स्पीच बनते-बनते रुक गई।",
+  "book.all_left_out": "पढ़ने के लिए कुछ नहीं है: हर अध्याय छोड़ा गया है।",
   "book.being_started": "यह किताब अभी शुरू की जा रही है।",
   "book.cancelled": "किताब रद्द कर दी गई",
   "book.chapter_audio_gone": "इस अध्याय का ऑडियो अब मौजूद नहीं है।",
