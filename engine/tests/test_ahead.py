@@ -229,6 +229,7 @@ def clock(monkeypatch):
 
     clock = Clock()
     monkeypatch.setattr(aio, "run_io", at_once)
+    monkeypatch.setattr(lanes.LANES.host, "alone", {})  # measured by the tests before
     monkeypatch.setattr("mimvox_engine.watermark.mark", mark)
     for module in (book, tts):
         now = types.SimpleNamespace(**{**vars(time), "time": lambda: 1e9 + clock.now})

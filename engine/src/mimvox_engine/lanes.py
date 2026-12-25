@@ -269,7 +269,7 @@ class Host(Lane):
         super().__init__()
         self.loading: asyncio.Task[None] | None = None
         self._model: TtsBackend | None = None  # the one that is loading
-        self.alone: dict[str, float] = {}  # as `pace` by the model's name, without what the converter took
+        self.alone: dict[str, float] = {}  # as `pace` by model and quality, without what the converter took
         self.tell: Callable[[], None] = lambda: None  # called on the loop when what it does may have changed
 
     @property
@@ -327,7 +327,7 @@ class Host(Lane):
                 made = await block.backend.synthesize(block.text, block.lang, block.reference, params)
         self.learn(block, attempt.ran())
         block.here_s = _without(attempt.ran(), converting)
-        self.alone[block.backend.name] = block.here_s / block.size
+        self.alone[f"{block.backend.name} {params.quality}"] = block.here_s / block.size
         return Path(made)
 
     def _begin_loading(self, block: Block) -> asyncio.Task[None]:
@@ -436,7 +436,7 @@ class Lanes:
         there = self._there(backend)
         speaks = self.host.on_card(backend) or not any(lane.on_card(backend) for lane in there)
         needs = {lane.id: pace for lane in there if (pace := lane.pace(backend))}
-        if alone := self.host.alone.get(backend.name):
+        if alone := self.host.alone.get(self.speeds.of):
             needs[HERE] = alone
         return self.speeds.there_are([lane.id for lane in there], needs, speaks)
 
@@ -487,7 +487,7 @@ class Lanes:
             if self.speeds is not None:
                 work_s = _without(took, converting) if loaded else None
                 if work_s:
-                    self.host.alone[backend.name] = work_s / (len(text) + FIXED_CHARS)
+                    self.host.alone[f"{backend.name} {params.quality}"] = work_s / (len(text) + FIXED_CHARS)
                 self._makers[str(made)] = Made(self.host, work_s, len(text))
             return made
         await backend.look_at_card()
