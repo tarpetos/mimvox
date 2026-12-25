@@ -1479,6 +1479,7 @@
   "receivers.does_voice": "Накладає голос",
   "receivers.does_loading": "Завантажує модель",
   "receivers.does_waiting": "Чекає на роботу",
+  "receivers.does_memory": "Замало вільної пам'яті",
   "receivers.does_own": "Зайнятий своєю роботою",
   "receivers.other_card": "Інша відеокарта",
   "receivers.crew": "Комп'ютери",

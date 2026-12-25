@@ -1441,6 +1441,7 @@
   "receivers.does_voice": "आवाज़ लगा रहा है",
   "receivers.does_loading": "मॉडल लोड कर रहा है",
   "receivers.does_waiting": "काम का इंतज़ार",
+  "receivers.does_memory": "खाली मेमोरी कम है",
   "receivers.does_own": "अपने काम में व्यस्त",
   "receivers.other_card": "दूसरा ग्राफ़िक्स कार्ड",
   "receivers.crew": "कंप्यूटर",

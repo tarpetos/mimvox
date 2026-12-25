@@ -1479,6 +1479,7 @@
   "receivers.does_voice": "Накладывает голос",
   "receivers.does_loading": "Загружает модель",
   "receivers.does_waiting": "Ждёт работы",
+  "receivers.does_memory": "Мало свободной памяти",
   "receivers.does_own": "Занят своей работой",
   "receivers.other_card": "Другая видеокарта",
   "receivers.crew": "Компьютеры",

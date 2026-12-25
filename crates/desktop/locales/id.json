@@ -1403,6 +1403,7 @@
   "receivers.does_voice": "Menerapkan suara",
   "receivers.does_loading": "Memuat model",
   "receivers.does_waiting": "Menunggu pekerjaan",
+  "receivers.does_memory": "Memori kosong terlalu sedikit",
   "receivers.does_own": "Sibuk dengan pekerjaannya sendiri",
   "receivers.other_card": "Kartu grafis lain",
   "receivers.crew": "Komputer",

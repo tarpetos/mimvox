@@ -1441,6 +1441,7 @@
   "receivers.does_voice": "Überträgt die Stimme",
   "receivers.does_loading": "Lädt das Modell",
   "receivers.does_waiting": "Wartet auf Arbeit",
+  "receivers.does_memory": "Zu wenig freier Speicher",
   "receivers.does_own": "Mit eigener Arbeit beschäftigt",
   "receivers.other_card": "Andere Grafikkarte",
   "receivers.crew": "Computer",

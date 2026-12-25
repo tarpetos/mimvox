@@ -228,6 +228,19 @@ def for_want_of_memory(exc: Exception) -> bool:
     return isinstance(exc, WorkerDied) and exc.memory
 
 
+def short_of_memory(exc: BaseException | None) -> bool:
+    """Worth waiting for: not when the worker says retrying cannot help (too little RAM in all)."""
+    chain = []
+    while exc is not None:
+        chain.append(exc)
+        exc = exc.__cause__
+    if any(getattr(e, "permanent", False) for e in chain):
+        return False
+    return any(
+        isinstance(e, (MemoryError, WorkerDied)) or getattr(e, "code", None) in ("no_memory", "no_vram") for e in chain
+    )
+
+
 class WorkerClient:
     def __init__(
         self,

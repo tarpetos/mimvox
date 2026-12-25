@@ -388,6 +388,7 @@ fn does(work: &Work) -> Option<String> {
         "voice" => t("receivers.does_voice"),
         "loading" => t("receivers.does_loading"),
         "own" => t("receivers.does_own"),
+        "memory" => t("receivers.does_memory"),
         _ => return None,
     })
 }
@@ -541,7 +542,11 @@ pub fn crew_panel(s: &AppState, p: Palette) -> Option<El> {
             None if standing == Standing::Works => {
                 (p.text_dim, does(work).unwrap_or_else(|| t("receivers.does_speech")), None)
             }
-            None => (p.text_dim, does(work).unwrap_or_else(|| t("receivers.does_waiting")), None),
+            None => {
+                let short = work.doing.as_deref() == Some("memory");
+                let ink = if short { p.warn } else { p.text_dim };
+                (ink, does(work).unwrap_or_else(|| t("receivers.does_waiting")), None)
+            }
         };
         Row { id, name, glyph: &icons::COMPUTER, ink, said, what, standing, work }
     };
@@ -1141,6 +1146,19 @@ fn scene_book_with(s: &mut AppState, n: usize) {
     scene_read_by(s, n, super::book::scene_three_of_ten);
 }
 
+/// This computer has too little memory, and the one that helped is gone.
+fn scene_book_short(s: &mut AppState) {
+    scene_read_by(s, 1, super::book::scene_next_of_ten);
+    super::book::waits_for_memory(s, 180.0);
+    (s.receivers.list.here.doing, s.receivers.list.here.speed) = (Some("memory".into()), None);
+    for r in &mut s.receivers.list.receivers {
+        (r.connected, r.reason, r.busy) = (false, Some("unreachable".into()), false);
+        (r.work.doing, r.work.speed) = (None, None);
+    }
+    s.receivers.crew.clear();
+    settle(s, Instant::now());
+}
+
 fn scene_read_by(s: &mut AppState, n: usize, book: fn(&mut AppState)) {
     book(s);
     licence::demo(s, true, true);
@@ -1227,6 +1245,7 @@ pub fn scenes() -> &'static [super::Scene] {
         ("receivers_book", |s| scene_helped(s, "book_generating")),
         ("receivers_book_one", |s| scene_book_with(s, 1)),
         ("receivers_book_two", |s| scene_book_with(s, 2)),
+        ("receivers_book_short", scene_book_short),
         ("receivers_book_next", |s| scene_read_by(s, 1, super::book::scene_next_of_ten)),
         ("receivers_book_six", |s| scene_book_with(s, 6)),
         ("receivers_book_open", scene_book_open),

@@ -4446,7 +4446,11 @@ pub fn scene_m4b(s: &mut AppState) {
 
 pub fn scene_memory_wait(s: &mut AppState) {
     scene_project(s, "running", 3, (37, 112));
-    s.book.memory_wait = Some(60.0);
+    waits_for_memory(s, 60.0);
+}
+
+pub fn waits_for_memory(s: &mut AppState, seconds: f32) {
+    s.book.memory_wait = Some(seconds);
 }
 
 pub fn scene_paused(s: &mut AppState) {

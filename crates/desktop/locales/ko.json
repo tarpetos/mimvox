@@ -1403,6 +1403,7 @@
   "receivers.does_voice": "목소리를 입히는 중",
   "receivers.does_loading": "모델을 불러오는 중",
   "receivers.does_waiting": "작업을 기다리는 중",
+  "receivers.does_memory": "여유 메모리 부족",
   "receivers.does_own": "자체 작업 중",
   "receivers.other_card": "다른 그래픽 카드",
   "receivers.crew": "컴퓨터",

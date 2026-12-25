@@ -412,6 +412,39 @@ def test_a_book_waits_for_memory_and_goes_on_from_the_last_segment(data, monkeyp
     assert sum(d.get("stage") == "memory" for e, d in ctx.events if e == "book.progress") == 3
 
 
+def test_a_book_that_waits_for_memory_goes_on_at_once_with_a_receiver(data, monkeypatch, clock):
+    class Other(lanes.Lane):
+        def usable(self, _backend):
+            return True
+
+        def on_card(self, _backend):
+            return True
+
+    def told_and_seconds(at):
+        fake, failed = FakeLanes(monkeypatch, 1), []
+        monkeypatch.setattr(lanes.LANES, "receivers", [])
+
+        def fail(name):
+            if fake.n > 1 or name != "c0_s2":
+                return None
+            failed.append(name)
+            return EngineError("no_memory", "too little")
+
+        def come(_task):
+            lanes.LANES.receivers.append(Other())
+            fake.connect(1)
+
+        fake.fail = fail
+        bid = long_book(data)
+        ctx, seconds = read(data, bid, clock, Say(), [(at, come)])
+        assert ctx.names("book.done", "book.paused", "book.error") == ["book.done"]
+        return len(failed), [d.get("stage") for e, d in ctx.events if e == "book.progress"], seconds
+
+    failed, stages, soon = told_and_seconds(110.0)  # in the third wait, of 180 s
+    assert failed == 3 and stages.count("memory") == 3
+    assert soon < 180
+
+
 def test_waiting_blocks_are_bounded_while_the_first_one_is_slow(data, monkeypatch, clock):
     first = [500.0]
     fake = FakeLanes(monkeypatch, 5, lambda: first.pop() if first else 1.0)

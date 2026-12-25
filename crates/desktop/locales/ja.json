@@ -1403,6 +1403,7 @@
   "receivers.does_voice": "声を適用中",
   "receivers.does_loading": "モデルを読み込み中",
   "receivers.does_waiting": "作業待ち",
+  "receivers.does_memory": "空きメモリ不足",
   "receivers.does_own": "自分の作業中",
   "receivers.other_card": "別のグラフィックカード",
   "receivers.crew": "コンピューター",

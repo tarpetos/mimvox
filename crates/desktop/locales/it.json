@@ -1441,6 +1441,7 @@
   "receivers.does_voice": "Applica la voce",
   "receivers.does_loading": "Carica il modello",
   "receivers.does_waiting": "In attesa di lavoro",
+  "receivers.does_memory": "Poca memoria libera",
   "receivers.does_own": "Occupato con il proprio lavoro",
   "receivers.other_card": "Altra scheda grafica",
   "receivers.crew": "Computer",

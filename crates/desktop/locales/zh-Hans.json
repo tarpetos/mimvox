@@ -1403,6 +1403,7 @@
   "receivers.does_voice": "正在应用声音",
   "receivers.does_loading": "正在加载模型",
   "receivers.does_waiting": "等待任务",
+  "receivers.does_memory": "可用内存不足",
   "receivers.does_own": "正忙于自己的任务",
   "receivers.other_card": "另一块显卡",
   "receivers.crew": "电脑",

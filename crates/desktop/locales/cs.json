@@ -1479,6 +1479,7 @@
   "receivers.does_voice": "Aplikuje hlas",
   "receivers.does_loading": "Načítá model",
   "receivers.does_waiting": "Čeká na práci",
+  "receivers.does_memory": "Málo volné paměti",
   "receivers.does_own": "Zaneprázdněný vlastní prací",
   "receivers.other_card": "Jiná grafická karta",
   "receivers.crew": "Počítače",

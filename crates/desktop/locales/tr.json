@@ -1441,6 +1441,7 @@
   "receivers.does_voice": "Sesi uyguluyor",
   "receivers.does_loading": "Modeli yüklüyor",
   "receivers.does_waiting": "İş bekliyor",
+  "receivers.does_memory": "Yeterli boş bellek yok",
   "receivers.does_own": "Kendi işiyle meşgul",
   "receivers.other_card": "Diğer ekran kartı",
   "receivers.crew": "Bilgisayarlar",

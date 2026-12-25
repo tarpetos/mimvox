@@ -1441,6 +1441,7 @@
   "receivers.does_voice": "Applying the voice",
   "receivers.does_loading": "Loading the model",
   "receivers.does_waiting": "Waiting for work",
+  "receivers.does_memory": "Too little free memory",
   "receivers.does_own": "Busy with its own work",
   "receivers.other_card": "Other graphics card",
   "receivers.crew": "Computers",

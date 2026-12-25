@@ -19,6 +19,7 @@ from .backends import SynthParams, TtsBackend
 from .backends.omnivoice import OMNIVOICE, reference_for
 from .registry import EngineError
 from .speeds import FIXED_CHARS, HERE, Speeds
+from .workerproc import short_of_memory
 
 Conversion = rvc.Conversion | zsvc.Conversion
 
@@ -38,6 +39,7 @@ RECENT = 5  # used blocks that the speed on show is of
 TRIAL_PAUSE = 10.0  # times the length of a trial that did not help
 AHEAD_S = 120.0  # of work handed over ahead
 FAR = 0.05  # the part of a block's time that goes to the way there and back, from which work is handed over ahead
+BEGUN = 2  # blocks handed over that a lane far away may have begun already
 USUAL_SIZE = 200 + FIXED_CHARS
 
 Kind = tuple[str, str, bool]  # what a speed is measured of: OmniVoice makes the first block in fewer steps
@@ -269,6 +271,7 @@ class Host(Lane):
         super().__init__()
         self.loading: asyncio.Task[None] | None = None
         self._model: TtsBackend | None = None  # the one that is loading
+        self.short = False  # of memory, at its last block
         self.alone: dict[str, float] = {}  # as `pace` by model and quality, without what the converter took
         self.tell: Callable[[], None] = lambda: None  # called on the loop when what it does may have changed
 
@@ -277,15 +280,21 @@ class Host(Lane):
         return HERE
 
     def doing(self) -> str:
-        """Also ``voice`` while it gives made speech the sound of the voice."""
+        """Also ``voice`` while it gives made speech the sound of the voice, and ``memory`` while it has too little."""
         if self.loading is not None:
             return "loading"
         if rvc.CONVERTING.now and (self.attempt is None or self.attempt.cold):
             return "voice"
-        return "waiting" if self.attempt is None else "speech"
+        if self.attempt is None:
+            return "memory" if self.short else "waiting"
+        return "speech"
 
     def freed(self) -> None:
         self.tell()
+
+    def worked(self) -> None:
+        super().worked()
+        self.short = False
 
     def usable(self, backend: TtsBackend) -> bool:
         return True
@@ -388,6 +397,7 @@ class Lanes:
         """A job begins; ``made``: what the lanes made of it before a pause."""
         self.made, self.speeds, self._converted_s = dict(made or {}), speeds, rvc.CONVERTING.seconds()
         self._makers.clear()
+        self.host.short = False
         for lane in (self.host, *self.receivers):
             lane.recent.clear()
         self.host.tell()
@@ -549,6 +559,16 @@ class Lanes:
             listener()
         self._schedule()
 
+    async def somebody_else(self, backend: TtsBackend, seconds: float) -> None:
+        """Returns once a receiver can work that could not before, after ``seconds`` at the latest."""
+        before, came = set(self._there(backend)), asyncio.Event()
+        with self.watched(came.set), contextlib.suppress(TimeoutError):
+            async with asyncio.timeout(seconds):
+                while not (now := set(self._there(backend))) - before:
+                    before = now
+                    await came.wait()
+                    came.clear()
+
     def _there(self, backend: TtsBackend) -> list[Lane]:
         return [lane for lane in self.receivers if lane.usable(backend) and not lane.resting()]
 
@@ -614,6 +634,8 @@ class Lanes:
                 room = block.queued is None and len(best.queue) < self._ahead(best, block.backend)
                 if room and best.measured(block.kind):
                     self._hand_over(best, block)
+            elif best.queue and block.queued is None:
+                self._hand_over(best, block)
             else:
                 continue
             free_in[best] = ends[best]
@@ -711,6 +733,10 @@ class Lanes:
         self._run(attempt)
 
     def _hand_over(self, lane: Lane, block: Block) -> None:
+        """The lane makes them in the order of the work: later ones not begun yet are planned anew."""
+        for attempt in list(lane.queue)[BEGUN:]:
+            if self._open.index(attempt.block) > self._open.index(block):
+                self._withdraw(attempt)
         attempt = block.queued = Attempt(block, lane, self._cost(lane, block))
         attempt.queued = True
         lane.queue.append(attempt)
@@ -820,6 +846,7 @@ class Lanes:
                 for other in block.attempts:
                     other.lane.drop(other)
             else:
+                self.host.short = short_of_memory(exc)
                 lane.failed()
 
     async def transcript(self, block: Block, clip: Path) -> None:

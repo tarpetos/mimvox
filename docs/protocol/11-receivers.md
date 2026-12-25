@@ -351,7 +351,8 @@ an engine of its own that sees only card `n` (`CUDA_VISIBLE_DEVICES`, `HIP_VISIB
   With `trained_voices: false` the receiver deletes those it has, and the next block is converted on the host.
   Adding a host and port that are there already gives them the new code and turns them on. A code alone and an address
   with the same code are one receiver, which keeps the address.
-- `doing`: `speech`, `loading` (the model), `waiting`, `own` (it works for itself) or null while it is not connected.
+- `doing`: `speech`, `loading` (the model), `waiting`, `own` (it works for itself) or null while it is not connected;
+  `here` also has `memory`: this computer had too little free memory for its last block.
   `made_s`: seconds of speech of its blocks that the book, text or dub of now uses; it starts again with the next job, and
   a book goes on with it after a pause. `speed`: seconds of speech in a second of work over its last five blocks; while a book is
   read, what the computer adds to it in a second, waits included, so that together they are the speed of the book. `here`

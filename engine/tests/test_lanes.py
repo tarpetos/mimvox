@@ -935,11 +935,13 @@ class Far(Helper):
         super().__init__("far", work)
         self.takes, self.turn, self.work_s, self.breaks = takes, asyncio.Lock(), 0.0, asyncio.Event()
         self.breaks.set()
+        self.sent = 0.0
 
     async def make(self, attempt):
         ahead, given = attempt.queued, now()
+        self.sent += 1e-6  # those sent at the same moment arrive in that order
         try:
-            await asyncio.sleep(self.WAY_S)
+            await asyncio.sleep(self.WAY_S + self.sent)
             async with self.turn:
                 self.calls.append(attempt.block.text)
                 took = size(attempt.block.text) * self.work
@@ -1042,6 +1044,21 @@ def test_a_block_the_work_waits_for_goes_before_those_handed_over(tmp_path):
     run(go())
 
 
+@pytest.mark.parametrize("held_up", [0.0, 30.0, 400.0])
+@pytest.mark.parametrize(("far_s", "host_s", "way_s"), [(0.012, 0.12, 1.5), (0.02, 0.3, 0.6), (0.03, 0.06, 1.5)])
+def test_the_work_does_not_stand_still_beside_a_receiver_with_a_queue(tmp_path, far_s, host_s, way_s, held_up):
+    async def go():
+        far, voice = Far(far_s), Voice(host_s)
+        far.WAY_S, voice.held_up = way_s, {3: held_up}
+        _, ready, _ = await ask_all(team(far), voice, said := texts(250), tmp_path)
+        assert not [s for s in far.cancelled if far.calls.count(s) > 1], "a block it had begun was taken back"
+        used = list(itertools.accumulate((ready[i] for i in range(len(said))), max))
+        late = lanes.LATE * host_s + (lanes.BEGUN + 2) * far_s  # the receiver ends what it has begun, then makes it
+        assert max(b - a for a, b in itertools.pairwise(used)) < max(map(size, said)) * late + 2 * way_s
+
+    run(go())
+
+
 @pytest.mark.parametrize("away", [30.0, 5000.0])
 def test_a_break_does_not_take_the_blocks_handed_over(tmp_path, away):
     async def go():
@@ -1126,3 +1143,41 @@ def test_what_this_computer_does():
         assert host.doing() == "loading"
 
     asyncio.run(main())
+
+
+def test_a_computer_with_too_little_memory_says_so_until_it_makes_a_block(tmp_path):
+    async def go():
+        far, voice = Helper("far", HOST_S), Voice()
+        where, said = team(far), texts(12)
+        voice.fail = {s: EngineError("no_memory", "too little") for s in said}
+        who, _, _ = await read(where, voice, said, tmp_path)
+        assert set(who) == {"far"} and where.host.doing() == "memory"
+        voice.fail = {}
+        await asyncio.sleep(lanes.LONGEST_REST_S)
+        who, _, _ = await read(where, voice, said, tmp_path)
+        assert "host" in who and where.host.doing() == "waiting"
+
+    run(go())
+
+
+def test_a_wait_ends_when_a_receiver_comes(tmp_path):
+    async def waited(before, *changes):
+        far, near = Helper("far", HOST_S), Helper("near", HOST_S)
+        (far.connected, near.connected), where = before, team(far, near)
+
+        def change(lane, on):
+            lane.connected = on
+            where.changed()
+
+        for at, name, on in changes:
+            asyncio.get_running_loop().call_later(at, change, {"far": far, "near": near}[name], on)
+        began = now()
+        await where.somebody_else(Voice(), 180.0)
+        assert not where.listeners
+        return now() - began
+
+    assert run(waited((False, False))) == pytest.approx(180)
+    assert run(waited((False, False), (7.0, "far", True))) == pytest.approx(7)
+    assert run(waited((True, False), (7.0, "far", False))) == pytest.approx(180), "it only left"
+    assert run(waited((True, False), (7.0, "far", False), (9.0, "far", True))) == pytest.approx(9)
+    assert run(waited((True, False), (5.0, "near", True))) == pytest.approx(5)

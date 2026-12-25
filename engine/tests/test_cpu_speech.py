@@ -7,7 +7,7 @@ import textwrap
 import numpy as np
 import pytest
 import soundfile as sf
-from mimvox_engine import aio, backends, book, config, lanes, speech, tts, workerproc
+from mimvox_engine import aio, backends, config, lanes, speech, tts, workerproc
 from mimvox_engine.backends import SynthParams, clone, holos, omnivoice
 from mimvox_engine.registry import EngineError
 from mimvox_engine.workerproc import WorkerClient, WorkerDied, WorkerError
@@ -391,7 +391,7 @@ def test_a_cpu_worker_short_of_ram_is_short_of_memory_for_a_book(tmp_path):
     with pytest.raises(EngineError, match="not enough free memory") as info:
         _synth(b, tmp_path)
     assert info.value.code == "no_memory"
-    assert book._short_of_memory(info.value)
+    assert workerproc.short_of_memory(info.value)
 
 
 @pytest.mark.parametrize(("device", "forgets"), [("cpu", True), ("cuda", False)])

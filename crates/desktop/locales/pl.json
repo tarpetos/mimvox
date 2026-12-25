@@ -1479,6 +1479,7 @@
   "receivers.does_voice": "Nakłada głos",
   "receivers.does_loading": "Wczytuje model",
   "receivers.does_waiting": "Czeka na pracę",
+  "receivers.does_memory": "Za mało wolnej pamięci",
   "receivers.does_own": "Zajęty własną pracą",
   "receivers.other_card": "Inna karta graficzna",
   "receivers.crew": "Komputery",

@@ -53,7 +53,7 @@ from .i18n import t
 from .lanes import LANES, Conversion
 from .registry import Context, EngineError, failure, method
 from .speeds import Speeds
-from .workerproc import WorkerDied
+from .workerproc import short_of_memory
 
 log = logging.getLogger("mimvox.book")
 
@@ -2635,9 +2635,11 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
                     if unsaid:
                         ctx.emit("book.progress", _progress(book, state, unsaid.pop(0)), job=job)
 
+        waits = [False]  # for memory
+
         def others() -> None:
             """The time left is told anew at once when a computer comes or goes."""
-            if LANES.look(v.backend):
+            if LANES.look(v.backend) and not waits[0]:
                 state["speeds"] = speeds.kept(LANES.waiting())
                 if session["audio_s"]:
                     ctx.emit("book.progress", _progress(book, state, state["current"]), job=job)
@@ -2656,7 +2658,7 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
                     await aio.gather_or_cancel(produce(), consume())
                     break
                 except Exception as exc:
-                    if not _short_of_memory(exc):
+                    if not short_of_memory(exc):
                         raise
                     if session["audio_s"] > audio_at_failure:
                         attempt = 0
@@ -2678,7 +2680,11 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
                         "book.progress", {**_progress(book, state, k), "stage": "memory", "retry_in_s": wait}, job=job
                     )
                     gc.collect()
-                    await asyncio.sleep(wait)
+                    waits[0] = True
+                    try:
+                        await LANES.somebody_else(v.backend, wait)
+                    finally:
+                        waits[0] = False
                     todo_ch = _to_read(book, state)
                     last_at[0] = time.time()
         done = await _complete(ctx, job, data, bid, book, state)
@@ -2707,19 +2713,6 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
         LANES.speeds = None
         tts.release_job(job)
         await aio.run_io(pathcheck.remove_tree, jobdir, ignore_errors=True)
-
-
-def _short_of_memory(exc: BaseException | None) -> bool:
-    """Worth waiting for: not when the worker says retrying cannot help (too little RAM in all)."""
-    chain = []
-    while exc is not None:
-        chain.append(exc)
-        exc = exc.__cause__
-    if any(getattr(e, "permanent", False) for e in chain):
-        return False
-    return any(
-        isinstance(e, (MemoryError, WorkerDied)) or getattr(e, "code", None) in ("no_memory", "no_vram") for e in chain
-    )
 
 
 async def _failed(data: config.DataDir, bid: str, state: dict[str, Any] | None, error: dict[str, str]) -> None:
