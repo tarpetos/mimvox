@@ -22,6 +22,9 @@ from mimvox_engine import (
     design,
     i18n,
     licence,
+    media,
+    reflang,
+    results,
     server,
     speech,
     tts,
@@ -327,6 +330,95 @@ def test_a_job_the_closing_engine_ends_says_so(root):
         return [json.loads(line)["data"].get("reason") for line in out.getvalue().splitlines()]
 
     assert asyncio.run(run()) == [None, "shutdown"]
+
+
+def encoder_that_hangs(srv, monkeypatch):
+    def encode(_src, dst, *_args):
+        dst.write_bytes(b"half")
+        aio.call_soon(srv.at_work.set)
+        media._run([sys.executable, "-c", "import time; time.sleep(30)"])
+
+    monkeypatch.setattr(media, "ffmpeg_path", lambda: "ffmpeg")
+    monkeypatch.setattr(media, "_encode_ffmpeg", encode)
+
+
+def files(root):
+    return sorted(p.name for folder in ("outputs", "tmp/play") for p in (root / folder).glob("*"))
+
+
+@pytest.mark.parametrize("cancels", [1, 2])
+@pytest.mark.parametrize("at", ["encoder", "wav", "record"])
+def test_a_speech_stopped_while_it_is_saved_is_whole_or_not_there(root, monkeypatch, at, cancels):
+    monkeypatch.setattr(speech, "yield_gpu", nothing)
+    monkeypatch.setattr(watermark, "mark", nothing)
+    monkeypatch.setattr(reflang, "fields", lambda *_: {})
+
+    async def run():
+        srv = Engine(root)
+
+        def slowly(do):
+            def slow(*args):
+                aio.call_soon(srv.at_work.set)
+                time.sleep(0.2)
+                return do(*args)
+
+            return slow
+
+        if at == "encoder":
+            encoder_that_hangs(srv, monkeypatch)
+        elif at == "wav":
+            monkeypatch.setattr(media, "save_result", slowly(media.save_result))
+        else:
+            monkeypatch.setattr(results, "record", slowly(results.record))
+        segs = [types.SimpleNamespace(text="Hello.", speed=None, style=None, pause=0)]
+        data, fmt = config.data_dir(srv), "mp3" if at == "encoder" else "wav"
+
+        def body(job):
+            return tts._generate(srv, job, data, Backend(), "en", "", segs, 0.8, "fast", "", "", 0.0, None, 1.0, fmt)
+
+        aio.bind_loop(asyncio.get_running_loop())
+        tts.start_exclusive(srv, body)
+        await asyncio.wait_for(srv.at_work.wait(), 10)
+        for _ in range(cancels):
+            for task in srv._jobs.values():
+                task.cancel()
+            await asyncio.sleep(0.01)
+        return await srv.end()
+
+    since = time.monotonic()
+    ((event, data),) = asyncio.run(run())
+    assert time.monotonic() - since < 8
+    if at == "encoder":
+        assert (event, data["code"], files(root)) == ("tts.error", "cancelled", [])
+    else:
+        path = Path(data["path"])
+        assert (event, files(root)) == ("tts.done", sorted([path.name, results.sidecar_path(path).name]))
+
+
+@pytest.mark.parametrize("at", ["save", "mux"])
+def test_a_dub_stopped_while_it_is_saved_leaves_nothing(root, monkeypatch, at):
+    monkeypatch.setattr(video, "write_mix_wav", lambda path, _mix: path)
+    monkeypatch.setattr(redub, "_mix", lambda track, *_: (track, {}))
+
+    async def run():
+        srv = Engine(root)
+        aio.bind_loop(asyncio.get_running_loop())
+        encoder_that_hangs(srv, monkeypatch)
+        if at == "mux":
+            monkeypatch.setattr(video, "mux", lambda _src, _wav, dest, *_: media._encode_ffmpeg(None, dest))
+        out = video.Output("video", False, True, "mp4")
+        emit = types.SimpleNamespace(stage=lambda *_: None)
+        fmt = "mp3" if at == "save" else "wav"
+        track = np.zeros(4800, np.float32)
+        work = redub._finish(config.data_dir(srv), root / "a.mp4", track, None, out, fmt, emit, root, None, None, None)
+        task = asyncio.create_task(aio.finish_or_stop(work))
+        await asyncio.wait_for(srv.at_work.wait(), 10)
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await asyncio.wait_for(task, 8)
+
+    asyncio.run(run())
+    assert [name for name in files(root) if not name.endswith(".mp4")] == []
 
 
 def test_a_book_the_closing_engine_stops_stays_recorded_as_running(root, monkeypatch):

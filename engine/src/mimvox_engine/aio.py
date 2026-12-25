@@ -11,7 +11,7 @@ import signal
 import subprocess
 import sys
 import threading
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable, Coroutine
 from typing import Any, BinaryIO, TypeVar
 
 log = logging.getLogger("mimvox.aio")
@@ -91,6 +91,32 @@ async def run_gpu[T](fn: Callable[..., T], *args: Any, **kwargs: Any) -> T:
 
 async def run_io[T](fn: Callable[..., T], *args: Any, **kwargs: Any) -> T:
     return await asyncio.get_running_loop().run_in_executor(IO, _in_context(fn, *args, **kwargs))
+
+
+class Stopped(Exception):
+    pass
+
+
+# Set for the work of :func:`finish_or_stop`: ``media._run`` ends its program when the event is set.
+STOP: contextvars.ContextVar[threading.Event | None] = contextvars.ContextVar("stop", default=None)
+
+
+async def finish_or_stop[T](work: Coroutine[Any, Any, T]) -> T:
+    """For saving a result. A cancel ends a program ``work`` runs, and ``work`` then leaves nothing; without one it goes
+    on to its end, and the caller too, as if there had been no cancel."""
+    stop = threading.Event()
+    context = contextvars.copy_context()
+    context.run(STOP.set, stop)
+    task = asyncio.create_task(work, context=context)
+    while not task.done():
+        try:
+            await asyncio.wait([task])
+        except asyncio.CancelledError:
+            stop.set()
+    try:
+        return task.result()
+    except Stopped:
+        raise asyncio.CancelledError from None
 
 
 def run_sync[T](coro: Awaitable[T]) -> T:

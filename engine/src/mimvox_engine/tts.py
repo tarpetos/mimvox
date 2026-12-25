@@ -882,22 +882,21 @@ async def _generate(
         done = [c for c in chunks if c is not None]
         full = np.concatenate(done)
         lines = _timeline([s.text for s in segs], done, spoken)
-        saved = await aio.run_io(media.save_result, data, full, au.OUT_SR, "", out_fmt)
+        saved = await aio.finish_or_stop(aio.run_io(media.save_result, data, full, au.OUT_SR, "", out_fmt))
         # Read again: the first synthesis from a new clip has just transcribed it (and detected its language).
-        ref_fields = await aio.run_io(reflang.fields, ref, lang, native is not None, backend.copies_accent)
-        duration_s, elapsed_s = au.duration_s(full), round(time.time() - t_start, 2)
-        await aio.run_io(
-            results.record,
-            saved,
-            {
-                **(about or {"kind": "speak"}),
-                "accent": choice.accent,
-                "duration_s": duration_s,
-                "elapsed_s": elapsed_s,
-                "segments": results.segments(lines),
-                "ai_generated": True,
-            },
+        ref_fields = await aio.finish_or_stop(
+            aio.run_io(reflang.fields, ref, lang, native is not None, backend.copies_accent)
         )
+        duration_s, elapsed_s = au.duration_s(full), round(time.time() - t_start, 2)
+        about = {
+            **(about or {"kind": "speak"}),
+            "accent": choice.accent,
+            "duration_s": duration_s,
+            "elapsed_s": elapsed_s,
+            "segments": results.segments(lines),
+            "ai_generated": True,
+        }
+        await aio.finish_or_stop(aio.run_io(results.record, saved, about))
         finish(
             "tts.done",
             {

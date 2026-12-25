@@ -390,6 +390,11 @@ def _mix(track: np.ndarray, stems: video.Stems | None, keep_background: bool) ->
     return dubmix.mix(track, render.SR, background, vocals)
 
 
+def _discard(saved: dict[str, Any]) -> None:
+    for path in (saved["path"], saved["path_play"]):
+        Path(path).unlink(missing_ok=True)
+
+
 async def _finish(
     data: config.DataDir,
     path: Path,
@@ -431,7 +436,11 @@ async def _finish(
         subs = (
             subtitles.Plan(lines, language, out.subtitle_position, workdir / "subtitles.ass") if out.subtitles else None
         )
-        info = await aio.run_io(video.mux, path, wav, dest, out.container, video.language_tag(language), subs)
+        try:
+            info = await aio.run_io(video.mux, path, wav, dest, out.container, video.language_tag(language), subs)
+        except aio.Stopped:
+            await aio.run_io(_discard, saved)
+            raise
         fields.update(video_path=dest, mux_s=round(time.time() - t0, 2), video_audio_codec=info["audio_codec"])
         fields.update(info["subtitles"])
         emit.stage("mux", 100)
@@ -692,8 +701,8 @@ async def redub_dub(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
                 with_normox=voice.normox,
             )
             accent_fields.update(await voice.ref_fields(accent.Choice(accent_fields["accent"]), target))
-            saved, final, vfields = await _finish(
-                data, path, track, stems, out, out_fmt, emit, workdir, target, note, stats["lines"]
+            saved, final, vfields = await aio.finish_or_stop(
+                _finish(data, path, track, stems, out, out_fmt, emit, workdir, target, note, stats["lines"])
             )
             timings = emit.timings()
             elapsed = round(time.time() - t0, 2)
@@ -705,19 +714,21 @@ async def redub_dub(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
                 timings,
                 f" -> {vfields['video_path']}" if vfields["video_path"] else "",
             )
-            await aio.run_io(
-                _record,
-                saved,
-                voice,
-                path,
-                "dub",
-                au.duration_s(final, render.SR),
-                elapsed,
-                vfields,
-                res["language"],
-                target,
-                accent_fields.get("accent"),
-                stats["lines"],
+            await aio.finish_or_stop(
+                aio.run_io(
+                    _record,
+                    saved,
+                    voice,
+                    path,
+                    "dub",
+                    au.duration_s(final, render.SR),
+                    elapsed,
+                    vfields,
+                    res["language"],
+                    target,
+                    accent_fields.get("accent"),
+                    stats["lines"],
+                )
             )
             finish(
                 "redub.done",
@@ -840,8 +851,9 @@ async def redub_render(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
                 extra.update(accent_fields)
                 extra.update(await voice.ref_fields(accent.Choice(accent_fields["accent"]), lang))
                 extra["timing_forced"] = forced
-            saved, final, vfields = await _finish(
-                data, path, track, stems, out, out_fmt, emit, workdir, lang if mode == "respeak" else None, note, lines
+            to = lang if mode == "respeak" else None
+            saved, final, vfields = await aio.finish_or_stop(
+                _finish(data, path, track, stems, out, out_fmt, emit, workdir, to, note, lines)
             )
             elapsed = round(time.time() - t0, 2)
             timings = emit.timings()
@@ -854,20 +866,12 @@ async def redub_render(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
                 timings,
                 f" -> {vfields['video_path']}" if vfields["video_path"] else "",
             )
-            spoken = lang if mode == "respeak" else None
-            await aio.run_io(
-                _record,
-                saved,
-                voice,
-                path,
-                result_mode,
-                au.duration_s(final, render.SR),
-                elapsed,
-                vfields,
-                spoken,
-                spoken,
-                extra.get("accent"),
-                lines,
+            heard_s = au.duration_s(final, render.SR)
+            accent_name = extra.get("accent")
+            await aio.finish_or_stop(
+                aio.run_io(
+                    _record, saved, voice, path, result_mode, heard_s, elapsed, vfields, to, to, accent_name, lines
+                )
             )
             finish(
                 "redub.done",
@@ -957,31 +961,28 @@ async def _subtitles_only(ctx: Context, data: config.DataDir, path: Path, params
             await videoexport.make(req, workdir, workdir / f"video.part.{fmt}", subs, progress)
             emit.stage("save", 0)
             track = await aio.run_io(_decode_source, path, int(info.get("channels") or 0))
-            saved = await aio.run_io(
-                media.save_result, data, track, render.SR, media.EDIT_PREFIX, out_fmt, (fmt,), tag or False
+            saved = await aio.finish_or_stop(
+                aio.run_io(media.save_result, data, track, render.SR, media.EDIT_PREFIX, out_fmt, (fmt,), tag or False)
             )
             dest = Path(saved["path"]).with_suffix("." + fmt)
-            await aio.run_io(shutil.move, req.dest, dest)
+            await aio.finish_or_stop(aio.run_io(shutil.move, req.dest, dest))
             emit.stage("save", 100)
             duration = au.duration_s(track, render.SR)
             elapsed = round(time.time() - t0, 2)
             log.info("job %s (subtitles): %.1fs in %.1fs -> %s", job, duration, elapsed, dest)
-            await aio.run_io(
-                results.record,
-                saved,
-                {
-                    "kind": "redub",
-                    "mode": "subtitles",
-                    "source_name": path.name,
-                    "language": lang,
-                    "duration_s": duration,
-                    "elapsed_s": elapsed,
-                    "video_path": dest,
-                    "segments": results.segments(lines),
-                    "ai_generated": tag is not None,
-                    "licence": licence.read_label(made_under),
-                },
-            )
+            about = {
+                "kind": "redub",
+                "mode": "subtitles",
+                "source_name": path.name,
+                "language": lang,
+                "duration_s": duration,
+                "elapsed_s": elapsed,
+                "video_path": dest,
+                "segments": results.segments(lines),
+                "ai_generated": tag is not None,
+                "licence": licence.read_label(made_under),
+            }
+            await aio.finish_or_stop(aio.run_io(results.record, saved, about))
             done = {
                 **saved,
                 "duration_s": duration,

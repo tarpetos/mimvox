@@ -515,6 +515,31 @@ def test_a_new_voice_for_a_removed_project(split, converter, monkeypatch, at):
 
 
 @needs_ffmpeg
+def test_a_new_voice_cancelled_when_it_is_in_the_project_is_done(split, converter, monkeypatch):
+    ctx, project, _ = split
+    saved_voice(ctx)
+    started = ask_voice(ctx, project, piece(project["tracks"][0]["file"], 0.0, 0.0, 1.0))
+    add = tracks._add
+
+    async def run():
+        loop = asyncio.get_running_loop()
+        task = asyncio.create_task(ctx.jobs[started["job"]](started["job"]))
+
+        def added(*args):
+            made = add(*args)
+            loop.call_soon_threadsafe(task.cancel)
+            time.sleep(0.2)
+            return made
+
+        monkeypatch.setattr(tracks, "_add", added)
+        await task
+
+    asyncio.run(run())
+    event, data = ctx.events[-1]
+    assert event == "redub.done" and data["added"]["file"] in tags_of(project)
+
+
+@needs_ffmpeg
 @pytest.mark.parametrize("at", ["convert", "save"])
 def test_a_cancelled_new_voice_leaves_nothing(split, converter, monkeypatch, at):
     ctx, project, _ = split

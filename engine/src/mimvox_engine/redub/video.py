@@ -528,9 +528,15 @@ def mux(
     part = dest.with_name(f"{dest.name}.part.{container}")
     last = ""
     for attempt in _attempts(files):
-        res = media._run(
-            mux_command(exe, source, audio, part, container, choices[0], start, language, attempt, files, ai_generated)
-        )
+        try:
+            res = media._run(
+                mux_command(
+                    exe, source, audio, part, container, choices[0], start, language, attempt, files, ai_generated
+                )
+            )
+        except aio.Stopped:
+            part.unlink(missing_ok=True)
+            raise
         if res.returncode == 0 and part.is_file():
             part.replace(dest)
             if files is not None:

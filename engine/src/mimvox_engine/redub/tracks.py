@@ -395,7 +395,7 @@ async def redub_tracks_export(ctx: Context, params: dict[str, Any]) -> dict[str,
                 wav = await aio.run_io(video.write_mix_wav, workdir / "mix.wav", mix, SR)
                 await aio.run_io(video.mux, source, wav, made, out.container, None, None, tag or False)
             emit.stage("save", 0)
-            saved, fields = await aio.run_io(save, mix)
+            saved, fields = await aio.finish_or_stop(aio.run_io(save, mix))
             emit.stage("save", 100)
             video_path = fields["video_path"]
             log.info("job %s (tracks export): %.1fs -> %s", job, fields["duration_s"], video_path or saved["path"])
@@ -497,7 +497,8 @@ async def redub_tracks_voice(ctx: Context, params: dict[str, Any]) -> dict[str, 
             except asyncio.CancelledError:
                 stopped.set()
                 await asyncio.gather(saving, return_exceptions=True)
-                raise
+                if saving.exception() is not None:
+                    raise
             added = {**saving.result(), "name": voice.name}
             emit.stage("save", 100)
             elapsed = round(time.time() - t0, 2)

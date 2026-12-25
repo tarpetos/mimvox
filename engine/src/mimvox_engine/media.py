@@ -22,8 +22,8 @@ import numpy as np
 import soundfile as sf
 from scipy.signal import resample_poly
 
+from . import aio, config, licence, pathcheck
 from . import audio_util as au
-from . import config, licence, pathcheck
 from .i18n import t
 from .registry import EngineError, method
 
@@ -182,12 +182,37 @@ def _run(
     """``data`` is fed to stdin, otherwise stdin is closed."""
     stdin: dict[str, Any] = {"stdin": subprocess.DEVNULL} if data is None else {"input": data}
     cmd = config.arguments(cmd)
+    stop = aio.STOP.get()
     try:
+        if stop is not None:
+            return _run_until(stop, cmd, timeout, data)
         return subprocess.run(cmd, capture_output=True, timeout=timeout, creationflags=_FLAGS, check=False, **stdin)
     except subprocess.TimeoutExpired as exc:
         raise EngineError("internal", t("media.timed_out"), "ffmpeg timed out") from exc
     except OSError as exc:
         raise EngineError("not_ready", t("media.no_ffmpeg"), f"ffmpeg could not be started: {exc}") from exc
+
+
+def _run_until(
+    stop: threading.Event, cmd: list[str], timeout: float, data: bytes | None
+) -> subprocess.CompletedProcess[bytes]:
+    if stop.is_set():
+        raise aio.Stopped
+    end = time.monotonic() + timeout
+    stdin = subprocess.DEVNULL if data is None else subprocess.PIPE
+    pipe = subprocess.PIPE
+    with subprocess.Popen(cmd, stdin=stdin, stdout=pipe, stderr=pipe, creationflags=_FLAGS) as proc:
+        while True:
+            try:
+                out, err = proc.communicate(data, timeout=0.05)
+                return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
+            except subprocess.TimeoutExpired:
+                if stop.is_set():
+                    proc.kill()
+                    raise aio.Stopped from None
+                if time.monotonic() > end:
+                    proc.kill()
+                    raise
 
 
 def _tail(err: bytes) -> str:
@@ -978,6 +1003,9 @@ def save_result(
     au.write_wav(play, track, sr, ai_generated)
     try:
         export(play, fmt, path, "high", ai_generated)
+    except aio.Stopped:
+        play.unlink(missing_ok=True)
+        raise
     except EngineError as exc:
         log.warning("saving %s as %s failed (%s): keeping it as WAV", name, fmt, exc.message)
         path = data.outputs / f"{name}.wav"
