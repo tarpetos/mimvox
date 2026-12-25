@@ -123,8 +123,8 @@
   dan efek** di **Pengaturan** > **Modul**.
 * **Proyek di Sunting:** setiap file yang Anda buka tetap ada di daftar baru **Proyek** beserta pekerjaan Anda: teks,
   foto, trek, dan mode. Buka file lain dan kembali kapan saja.
-* **Ruang lebih luas:** tombol di tepi kanan jendela menyembunyikan panel samping. Arahkan penunjuk ke tepi itu untuk
-  menampilkannya lagi. Bagian atas Sunting lebih ringkas.
+* **Ruang lebih luas:** arahkan penunjuk ke tepi kanan jendela, lalu tombol di sana menyembunyikan atau menampilkan lagi
+  panel samping. Bagian atas Sunting lebih ringkas.
 * **File dari Sunting punya nama baru:** hasil baru disimpan sebagai `edit_<tanggal>_<waktu>`, bukan
   `redub_<tanggal>_<waktu>`. Hasil sebelumnya tetap memakai namanya dan tetap ada di daftar hasil.
 * **Normox menulis angka sebagai kata:** Bicara memiliki panel **Normox** untuk angka, tanggal, satuan, dan singkatan.

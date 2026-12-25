@@ -131,8 +131,8 @@
   musique. Installez **Voix, musique et effets** dans **Réglages** > **Modules**.
 * **Projets dans « Montage » :** chaque fichier ouvert reste dans la nouvelle liste **Projets** avec votre travail : le
   texte, les photos, les pistes et le mode. Ouvrez un autre fichier et revenez quand vous voulez.
-* **Plus de place :** un bouton au bord droit de la fenêtre masque le panneau latéral. Approchez le pointeur de ce bord
-  pour le retrouver. Le haut de « Montage » prend moins de place.
+* **Plus de place :** approchez le pointeur du bord droit de la fenêtre : un bouton y masque le panneau latéral ou le
+  fait revenir. Le haut de « Montage » prend moins de place.
 * **Les fichiers créés dans Montage ont un nouveau nom :** un nouveau résultat est enregistré sous `edit_<date>_<heure>`
   au lieu de `redub_<date>_<heure>`. Les résultats précédents gardent leur nom et restent dans la liste des résultats.
 * **Normox écrit les nombres en toutes lettres :** Parler a un panneau **Normox** pour les nombres, les dates, les

@@ -1695,9 +1695,8 @@ There are five modes.
 | **Subtitle video** | Transcribes the speech, lets you fix the words, then makes a video with the original sound and your text drawn in as subtitles, over your photos for an audio file. Nothing is spoken again. | No voice. |
 | **Studio** | Splits the sound into tracks, one for each speaker, the music and the other sounds, to mute, cut, add your own audio to and save as one mix. | No voice; the Speech, music and effects module. |
 
-The button at the right edge of the window (**»**) hides the right-hand panels in Speak and in every mode of Edit. While they
-are hidden, move the pointer to that edge: the button (**«**) comes out, and a click on it brings the panels back. Mimvox
-remembers the choice.
+Move the pointer to the right edge of the window, and a button comes out there: **»** hides the right-hand panels in
+Speak and in every mode of Edit, **«** brings them back. Mimvox remembers the choice.
 
 The Style panel on the right (Speed, Expressiveness, Voice match, Quality) is the same as on Speak. Speed and
 Expressiveness do not apply to Convert voice, which keeps the original pace. Subtitle video, and Convert voice with a

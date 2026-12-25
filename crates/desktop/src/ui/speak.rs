@@ -939,7 +939,7 @@ pub(crate) fn with_side(
     page.child(side_tab(p, shown))
 }
 
-/// Hides and shows the side panel. With the panel hidden, it comes out only under the pointer or keyboard focus.
+/// Hides and shows the side panel. It comes out only under the pointer or keyboard focus.
 fn side_tab(p: Palette, shown: bool) -> El {
     static CLOSE: rune::Icon = rune::Icon {
         name: "side-close",
@@ -951,31 +951,29 @@ fn side_tab(p: Palette, shown: bool) -> El {
         view: 16.0,
         body: r#"<path d="M12.4 4L8.4 8L12.4 12M7.4 4L3.4 8L7.4 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>"#,
     };
-    const W: f32 = 24.0;
-    let help = if shown { t("speak.side_hide") } else { t("speak.side_show") };
-    let tab = col()
-        .key("side-toggle")
-        .role("button")
-        .label(help.clone())
-        .help(help)
-        .size(W, 56.0)
-        .center()
-        .corners([8.0, 0.0, 0.0, 8.0])
-        .fill(rune::oklcha(0.2, 0.03, 255.0, 1.0))
-        .gradient(p.glass_top, p.glass_bottom)
-        .border(1.0, p.rim_top)
-        .shadow(6.0, 18.0, p.shadow_soft)
-        .hover_brightness(1.25)
-        .focusable(true)
-        .cursor(rune::Cursor::Pointer)
-        .on_press(|s: &mut AppState| super::settings::set_side(s, !s.settings.side))
-        .child(icon_el(if shown { &CLOSE } else { &OPEN }, 14.0, p.text));
-    let edge = col().key("side-edge").pin(None, Some(0.0), Some(0.0), Some(16.0)).w(W).justify_center();
-    if shown {
-        return edge.child(tab);
-    }
+    let (glyph, help) = if shown { (&CLOSE, t("speak.side_hide")) } else { (&OPEN, t("speak.side_show")) };
+    // Opaque under the glass: the edge of the panel behind it showed through.
+    let tab = icon_button(p, "side-toggle", glyph, &help, |_| {})
+        .on_press_tx(|s: &mut AppState, tx| {
+            // Sliding redrew the whole window for 0.7 s, and the first frames were late on a card at rest.
+            tx.instant();
+            super::settings::set_side(s, !s.settings.side);
+        })
+        .size(26.0, 56.0)
+        .pr(2.0)
+        .corners([12.0, 0.0, 0.0, 12.0])
+        .fill(rune::oklcha(0.18, 0.018, 255.0, 1.0))
+        .hover(rune::oklcha(0.215, 0.022, 255.0, 1.0));
     let fade = rune::Curve::tween(0.15, rune::Easing::EASE_IN_OUT);
-    edge.hover_group().hover_motion(fade, fade).child(tab.group_opacity(0.0, 1.0))
+    col()
+        .key("side-edge")
+        // The window cuts the right rim off.
+        .pin(None, Some(0.0), Some(-2.0), Some(16.0))
+        .w(26.0)
+        .justify_center()
+        .hover_group()
+        .hover_motion(fade, fade)
+        .child(tab.group_opacity(0.0, 1.0))
 }
 
 const RESULTS_MIN_H: f32 = 240.0;

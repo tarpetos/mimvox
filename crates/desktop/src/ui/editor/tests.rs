@@ -913,10 +913,25 @@ fn the_side_panel_hides_and_the_tracks_take_its_place() {
     assert!(rects(&rt, "ed-lanes")[0][2] > narrow + 300.0);
     let edge = rects(&rt, "side-edge")[0];
     let tab = rects(&rt, "side-toggle")[0];
-    assert_eq!((edge[0] + edge[2], tab[0] + tab[2]), (1320.0, 1320.0));
+    assert_eq!((edge[0] + edge[2], tab[0] + tab[2]), (1322.0, 1322.0));
     assert!((2.0 * tab[1] + tab[3] - 2.0 * edge[1] - edge[3]).abs() <= 1.0, "{tab:?} in {edge:?}");
     press(&mut rt, "side-toggle");
     assert_eq!((lists(&rt), rects(&rt, "ed-lanes")[0][2]), ([1, 1], narrow));
+}
+
+#[test]
+fn the_side_panel_hides_in_one_step() {
+    let mut rt = edited((1320.0, 900.0), demo);
+    let [left, top, w, h] = rects(&rt, "side-toggle")[0];
+    let (x, y) = (left + w / 2.0, top + h / 2.0);
+    rt.pointer_move(x, y);
+    rt.pointer_down(x, y);
+    rt.pointer_up(x, y);
+    rt.frame(0.001);
+    let places = |rt: &Runtime<AppState>| ["redub-panel", "modes", "ed-lanes"].map(|key| rects(rt, key)[0]);
+    let first = places(&rt);
+    settled(&mut rt);
+    assert_eq!(first, places(&rt));
 }
 
 #[test]

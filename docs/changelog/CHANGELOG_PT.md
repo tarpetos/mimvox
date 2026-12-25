@@ -116,8 +116,8 @@
   **Módulos**.
 * **Projetos na edição:** cada arquivo que você abre fica na nova lista **Projetos** com o seu trabalho: o texto, as
   fotos, as faixas e o modo. Abra outro arquivo e volte quando quiser.
-* **Mais espaço:** um botão na borda direita da janela oculta o painel lateral. Leve o ponteiro até essa borda para
-  trazê-lo de volta. A parte de cima da edição ocupa menos espaço.
+* **Mais espaço:** leve o ponteiro até a borda direita da janela: um botão ali oculta o painel lateral ou o traz de
+  volta. A parte de cima da edição ocupa menos espaço.
 * **Os arquivos feitos no Editar têm um novo nome:** um novo resultado é salvo como `edit_<data>_<hora>` em vez de
   `redub_<data>_<hora>`. Os resultados anteriores mantêm o nome e continuam na lista de resultados.
 * **O Normox escreve números por extenso:** Falar tem um painel **Normox** para números, datas, unidades e abreviações.

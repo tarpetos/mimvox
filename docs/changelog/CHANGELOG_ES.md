@@ -118,8 +118,8 @@
   > **Módulos**.
 * **Proyectos en la edición:** cada archivo que abres queda en la nueva lista **Proyectos** con tu trabajo: el texto,
   las fotos, las pistas y el modo. Abre otro archivo y vuelve cuando quieras.
-* **Más espacio:** un botón en el borde derecho de la ventana oculta el panel lateral. Lleva el puntero a ese borde para
-  recuperarlo. La parte superior de la edición ocupa menos.
+* **Más espacio:** lleva el puntero al borde derecho de la ventana y aparecerá un botón que oculta el panel lateral o lo
+  recupera. La parte superior de la edición ocupa menos.
 * **Los archivos de Editar tienen un nombre nuevo:** un resultado nuevo se guarda como `edit_<fecha>_<hora>` en vez de
   `redub_<fecha>_<hora>`. Los resultados anteriores conservan su nombre y siguen en la lista de resultados.
 * **Normox escribe los números con palabras:** Hablar tiene un panel **Normox** para números, fechas, unidades y
