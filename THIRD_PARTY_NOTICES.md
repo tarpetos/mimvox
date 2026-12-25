@@ -41,16 +41,16 @@ and the Bandit v2 weights are CC BY-SA.
   used unmodified as a library for number spelling), gradio (Apache-2.0, a dependency of the package, not used), and
   others (**verify** with `pip-licenses` in the installed environment).
 
-### Whisper and Hy-MT3 (Redub, reference transcripts)
+### Whisper and Hy-MT3 (Edit, reference transcripts)
 
-- **OpenAI Whisper** (`openai-whisper` package and the `large-v3-turbo` checkpoint): MIT. Used for Redub transcription
+- **OpenAI Whisper** (`openai-whisper` package and the `large-v3-turbo` checkpoint): MIT. Used for Edit's transcription
   and once per reference clip to cut it at sentence boundaries for OmniVoice.
 - **Omnilingual ASR** (Meta; `hf-audio/omniasr-ctc-1b-v2`, the CTC 1B v2 model): **Apache-2.0** (the licence field
   of the repository). The optional "Omnilingual ASR" component: setup downloads it into
   `<data>/runtime/models/omniasr` at a pinned revision (checked by SHA-256), and it transcribes the 19 languages Whisper
   writes down badly. Code: `github.com/facebookresearch/omnilingual-asr`.
 - **Hy-MT3 1.8B and 7B** (Tencent; `tencent/Hy-MT3-1.8B-GGUF` and `tencent/Hy-MT3-7B-GGUF`, the Q4_K_M files):
-  **Apache-2.0** (the `LICENSE.txt` of the repositories, checked 2026-12-13). Used for Redub translation, run by
+  **Apache-2.0** (the `LICENSE.txt` of the repositories, checked 2026-12-13). Used for Edit's translation, run by
   llama.cpp (below). Setup downloads them into `<data>/runtime/models/hy-mt3` at pinned revisions (checked by SHA-256);
   the 7B is the optional "better translation" component.
 - **fastText language identification** (`lid.176.ftz`, Meta, <https://fasttext.cc/docs/en/language-identification.html>):

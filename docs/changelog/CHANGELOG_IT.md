@@ -117,6 +117,8 @@
   elencati sotto la loro traccia, dove puoi sostituirli o eliminarli. Il mix si riproduce da qualsiasi punto e si
   esporta come audio o, per un video, con l'immagine originale. Il canto resta con la musica. Installa **Voce, musica ed
   effetti** in **Impostazioni** > **Moduli**.
+* **I file creati in Modifica hanno un nuovo nome:** un nuovo risultato viene salvato come `edit_<data>_<ora>` invece di
+  `redub_<data>_<ora>`. I risultati precedenti mantengono il loro nome e restano nell'elenco dei risultati.
 * **Normox scrive i numeri in parole:** Parla ha un pannello **Normox** per numeri, date, unità e abbreviazioni.
   **Sostituisci** li scrive in parole, nella forma richiesta dalla frase. **Evidenzia** lascia il testo com'è e la voce
   dice le parole. Funziona su tutto il testo, su una parte selezionata o in automatico mentre scrivi. Fai clic su un

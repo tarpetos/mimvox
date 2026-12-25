@@ -19,14 +19,14 @@ body:
     attributes:
       label: Steps to reproduce
       placeholder: |
-        1. Open Redub, choose a 2-minute MP4
+        1. Open Edit, choose a 2-minute MP4
         2. Translate & dub from Ukrainian to English
         3. ...
   - type: dropdown
     id: screen
     attributes:
       label: Screen
-      options: [Setup / first start, Record, Train, Speak, Redub, Voices, Other]
+      options: [Setup / first start, Voice, Speak, Edit, Design, Queue, Other]
     validations:
       required: true
   - type: input

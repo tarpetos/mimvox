@@ -942,6 +942,9 @@ def output_format(params: dict[str, Any], key: str = "output_format") -> str:
     return fmt
 
 
+EDIT_PREFIX = "edit_"  # of the results of Edit; "redub_" until 0.13
+
+
 def save_result(
     data: config.DataDir,
     track: np.ndarray,

@@ -104,6 +104,8 @@
   hlasy jsou vypsané pod svou stopou, kde je nahradíte nebo smažete. Mix přehrajete od libovolného místa a exportujete
   jako zvuk, u videa i s původním obrazem. Zpěv zůstane v hudbě. Modul **Řeč, hudba a efekty** nainstalujte v
   **Nastavení** > **Moduly**.
+* **Soubory z Úprav mají nový název:** nový výsledek se uloží jako `edit_<datum>_<čas>` místo `redub_<datum>_<čas>`.
+  Dřívější výsledky si názvy ponechají a zůstanou v seznamu výsledků.
 * **Normox píše čísla slovy:** karta Řeč má panel **Normox** pro čísla, data, jednotky a zkratky. **Nahradit** je zapíše
   slovy ve tvaru, který věta potřebuje. **Zvýraznit** nechá text, jak je, a řeč řekne slova. Lze to použít na celý text,
   na vybranou část nebo automaticky při psaní. Kliknutím na změněné místo vyberete jinou podobu nebo ho vrátíte; funguje

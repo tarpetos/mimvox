@@ -187,7 +187,7 @@ GPU meanwhile (`not_ready` with the `reason` `paused`; the preload is not done a
   mix 2 (when mixing), save 2, mux 4 (a video); audio only that is decode 0-3.5, convert/speak 3.5-97.6, save
   97.6-100.
 - The result is one file
-  `<data>/outputs/redub_<YYYYMMDD_HHMMSS>.<ext>` in `output_format` (44.1 kHz, mono, or stereo when a
+  `<data>/outputs/edit_<YYYYMMDD_HHMMSS>.<ext>` in `output_format` (44.1 kHz, mono, or stereo when a
   stereo background is kept; `_2`, `_3` on a clash), and for a video output the video next to it,
   plus a playback WAV for other formats, see [Saved results](06-results.md#saved-results-output_format). The job slot is free again
   when the end event arrives.
@@ -297,7 +297,7 @@ bed too). The pipeline:
    Non-speech vocals of the original (laughs, singing, shouts) are in the vocals stem and are therefore lost with the
    original voice; the background keeps the music and effects only.
 4. **Save** the mix as the audio result in `output_format` (`path`, `path_play`: the audio plays in the app) and, for
-   `output:"video"`, **mux** it with ffmpeg into `<data>/outputs/redub_<same stamp>.<ext>` in the source's container
+   `output:"video"`, **mux** it with ffmpeg into `<data>/outputs/edit_<same stamp>.<ext>` in the source's container
    (mp4 / m4v / mov: AAC 192 kbps; mkv: Opus 160 kbps, else AAC; webm: Opus 160 kbps, else Vorbis q6; avi: MP3
    192 kbps, else AAC; another container is written as mkv; always 48 kHz): every video stream is **copied**
    (`-c copy`, never re-encoded), subtitles, attachments, chapters and the global metadata are kept (when the

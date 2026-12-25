@@ -421,7 +421,7 @@ async def _finish(
         fields.update(mix_s=round(time.time() - t0, 2), mix=report)
     emit.stage("save", 0)
     saved = await aio.run_io(
-        media.save_result, data, final, render.SR, "redub_", out_fmt, (out.container,) if out.video else ()
+        media.save_result, data, final, render.SR, media.EDIT_PREFIX, out_fmt, (out.container,) if out.video else ()
     )
     if out.video:
         emit.stage("mux", 0)
@@ -957,7 +957,9 @@ async def _subtitles_only(ctx: Context, data: config.DataDir, path: Path, params
             await videoexport.make(req, workdir, workdir / f"video.part.{fmt}", subs, progress)
             emit.stage("save", 0)
             track = await aio.run_io(_decode_source, path, int(info.get("channels") or 0))
-            saved = await aio.run_io(media.save_result, data, track, render.SR, "redub_", out_fmt, (fmt,), tag or False)
+            saved = await aio.run_io(
+                media.save_result, data, track, render.SR, media.EDIT_PREFIX, out_fmt, (fmt,), tag or False
+            )
             dest = Path(saved["path"]).with_suffix("." + fmt)
             await aio.run_io(shutil.move, req.dest, dest)
             emit.stage("save", 100)

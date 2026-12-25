@@ -2828,11 +2828,7 @@ fn result_card(s: &AppState, p: Palette, r: &Redub) -> El {
     meta.push(mode_past(r));
     meta.extend(r.drift_s.map(|d| tf("redub.longer", &[("secs", &format!("{d:.1}"))])));
     let meta = meta.join(" · ");
-    let title = if r.mode == Some(RedubMode::Tracks) {
-        tf("redub.edit_ready_title", &[("name", &r.name)])
-    } else {
-        tf("redub.ready_title", &[("name", &r.name)])
-    };
+    let title = tf("redub.edit_ready_title", &[("name", &r.name)]);
     let head = row().w_full().gap(10.0).center_y().child(badge(p, &t("redub.done_badge"), Tone::Success)).child(
         col()
             .grow(1.0)
@@ -3133,7 +3129,7 @@ fn history_row(s: &AppState, p: Palette, r: &Redub) -> El {
         .as_ref()
         .and_then(|v| v.file_name())
         .map(|n| n.to_string_lossy().into_owned())
-        .filter(|_| r.name.starts_with("redub_"))
+        .filter(|_| ["edit_", "redub_"].iter().any(|made| r.name.starts_with(made)))
         .unwrap_or_else(|| r.name.clone());
     let mut meta = format!("{} · {}", mode_past_first(r.mode, r.to.as_deref()), fmt_time(r.duration_s));
     if let Some(e) = r.elapsed_s {
@@ -3320,12 +3316,12 @@ fn scene_file(s: &mut AppState) {
 fn scene_history(s: &mut AppState) {
     demo(s, true);
     let page = serde_json::json!({ "more": true, "results": [
-        { "id": "redub_20261113_140210", "kind": "redub", "legacy": false, "name": "redub_20261113_140210.mp3", "created": 1_794_578_530.2,
-          "path": "/data/outputs/redub_20261113_140210.mp3", "path_play": null, "video_path": "/data/outputs/redub_20261113_140210.mp4",
+        { "id": "edit_20261113_140210", "kind": "redub", "legacy": false, "name": "edit_20261113_140210.mp3", "created": 1_794_578_530.2,
+          "path": "/data/outputs/edit_20261113_140210.mp3", "path_play": null, "video_path": "/data/outputs/edit_20261113_140210.mp4",
           "duration_s": 119.4, "elapsed_s": 88.0, "format": "mp3", "voice_id": "me", "voice_name": "My voice", "mode": "dub",
           "source_name": "game-tour.mp4", "language": "uk", "to": "en", "accent": "native-us" },
-        { "id": "redub_20261113_120501", "kind": "redub", "legacy": false, "name": "redub_20261113_120501.wav", "created": 1_794_571_501.0,
-          "path": "/data/outputs/redub_20261113_120501.wav", "path_play": "/data/outputs/redub_20261113_120501.wav", "video_path": null,
+        { "id": "edit_20261113_120501", "kind": "redub", "legacy": false, "name": "edit_20261113_120501.wav", "created": 1_794_571_501.0,
+          "path": "/data/outputs/edit_20261113_120501.wav", "path_play": "/data/outputs/edit_20261113_120501.wav", "video_path": null,
           "duration_s": 161.0, "elapsed_s": 70.2, "format": "wav", "voice_id": "me", "voice_name": "My voice", "mode": "convert",
           "source_name": "interview-take-1.mp3" },
         { "id": "redub_20261113_013139", "kind": "redub", "legacy": true, "name": "redub_20261113_013139.mp3", "created": 1_794_533_499.0,
@@ -3825,7 +3821,7 @@ fn scene_trash_confirm(s: &mut AppState) {
         s,
         "/tmp/redub1.wav",
         "interview-take-1.mp3",
-        "Redub · result",
+        "Edit · result",
         playbar::Source::Redub,
         playbar::Status::Paused,
         97.0,

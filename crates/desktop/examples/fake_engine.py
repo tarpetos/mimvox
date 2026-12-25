@@ -283,7 +283,7 @@ def video_export(params):
 def redub_result(data_dir, job_params, fields):
     out = data_dir / "outputs"
     out.mkdir(parents=True, exist_ok=True)
-    stem = f"redub_{time.time_ns()}"
+    stem = f"edit_{time.time_ns()}"
     write_tone(out / f"{stem}.wav", 1.0, 330)
     video = None
     if job_params.get("output") == "video" or job_params.get("mode") == "subtitles":
@@ -383,7 +383,7 @@ def redub_tracks_voice(data_dir, params):
 
 def redub_tracks_export(data_dir):
     def finish():
-        path = data_dir / "outputs" / f"redub_{time.time_ns()}.wav"
+        path = data_dir / "outputs" / f"edit_{time.time_ns()}.wav"
         path.parent.mkdir(parents=True, exist_ok=True)
         write_tone(path, 1.0, 440)
         name = str(path.absolute())

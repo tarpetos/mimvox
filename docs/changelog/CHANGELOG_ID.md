@@ -121,6 +121,8 @@
   di bawah treknya, tempat Anda bisa mengganti atau menghapusnya. Campurannya bisa diputar dari posisi mana pun dan
   diekspor sebagai audio atau, untuk video, dengan gambar aslinya. Nyanyian tetap bersama musik. Instal **Ucapan, musik,
   dan efek** di **Pengaturan** > **Modul**.
+* **File dari Sunting punya nama baru:** hasil baru disimpan sebagai `edit_<tanggal>_<waktu>`, bukan
+  `redub_<tanggal>_<waktu>`. Hasil sebelumnya tetap memakai namanya dan tetap ada di daftar hasil.
 * **Normox menulis angka sebagai kata:** Bicara memiliki panel **Normox** untuk angka, tanggal, satuan, dan singkatan.
   **Ganti** menulisnya sebagai kata dalam bentuk yang sesuai kalimat. **Sorot** membiarkan teks seperti semula, dan
   suara mengucapkan katanya. Ini berlaku untuk seluruh teks, untuk bagian yang dipilih, atau otomatis saat Anda

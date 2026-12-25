@@ -114,6 +114,8 @@
   fragment wszystkich ścieżek naraz. Dodane audio i zmienione głosy są wymienione pod swoją ścieżką, gdzie można je
   zastąpić lub usunąć. Miks odtworzysz od dowolnego miejsca i wyeksportujesz jako dźwięk, a w przypadku wideo z
   oryginalnym obrazem. Śpiew zostaje w muzyce. Zainstaluj **Mowa, muzyka i efekty** w **Ustawienia** > **Moduły**.
+* **Pliki z Montażu mają nową nazwę:** nowy wynik zapisuje się jako `edit_<data>_<godzina>` zamiast
+  `redub_<data>_<godzina>`. Wcześniejsze wyniki zachowują nazwy i zostają na liście wyników.
 * **Normox zapisuje liczby słowami:** zakładka Mowa ma panel **Normox** dla liczb, dat, jednostek i skrótów. **Zamień**
   zapisuje je słowami w formie, której wymaga zdanie. **Podświetl** pozostawia tekst bez zmian, a mowa wypowiada słowa.
   Można to zrobić z całym tekstem, z zaznaczoną częścią albo automatycznie podczas pisania. Kliknij zmienione miejsce,

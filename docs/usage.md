@@ -246,7 +246,7 @@ manual install.
   Record, on Speak or on Voice > Train are somebody's voice: a dialog asks whether they are **a new voice** or **more
   recordings of the active one** (see [Use recordings you already have](#use-recordings-you-already-have)). While a
   reading is open on Voice > Record they become the current part's take, on Voices they build a reference from media
-  for the active voice, and on Edit a single file is the file to redub.
+  for the active voice, and on Edit a single file is the file to edit.
 - **The window** opens where and as large as you closed it, and on the tab you closed it on; the first time it opens
   in the middle of the main display, not maximized, on Speak. Closed maximized, it opens maximized on the same
   display.
@@ -472,7 +472,7 @@ OpenAI-compatible speech server, or an AI assistant.
 ### Use Mimvox from Claude and other AI assistants (MCP)
 
 `mimvox-mcp` lets an AI assistant that speaks the Model Context Protocol (Claude Desktop, Claude Code and others) use
-Mimvox: make and train voices, speak text and get the audio back, read a document as an audiobook, redub and
+Mimvox: make and train voices, speak text and get the audio back, read a document as an audiobook, dub and
 subtitle files, make videos, follow long jobs, and call any engine method. It only talks to the local API, so **turn
 on the API** above first (or run `mimvox serve` without the window). Consent and licence as everywhere: only your own voice or one you have permission for, and
 non-commercial use unless the app runs in [Commercial mode](#commercial-mode).
@@ -1453,7 +1453,8 @@ those a video's subtitles would get (below), cut into the same lines of at most 
 
 - **Subtitles** (off by default) draw the spoken text at the **Bottom** or the **Top**. Results made since this
   version know where each sentence is spoken; for older ones the times are estimated from the text and the pauses in
-  the audio, so nothing has to be transcribed. A redub made by an older version has no text and gets no subtitles.
+  the audio, so nothing has to be transcribed. A result of Edit made by an older version has no text and gets no
+  subtitles.
 - **Pictures:** a black picture, or **Photos**. Photos change at even intervals (10 photos in a 60 s result: every
   6 s); type another start time (seconds or m:ss) for any photo after the first. Each frame is 1920×1080: the photo
   fills the frame blurred behind it and sits on top at its own shape. Phone photos are turned upright. In the photos'
@@ -1785,7 +1786,7 @@ Example: a Ukrainian video into English, keeping the music.
 3. Leave **Output** as it is: the line reads *Video with the new voice · music and sounds kept · original timing*.
 4. Press **Translate & dub**. After the speaking, the progress shows *Mixing your voice with the background* and
    *Writing the video*.
-5. The Done card has **Result** to play it in the app (with its picture over the player bar), **Original** to compare, and **Show in folder**. The result is `outputs/redub_<date>_<time>.mp4`, next to the
+5. The Done card has **Result** to play it in the app (with its picture over the player bar), **Original** to compare, and **Show in folder**. The result is `outputs/edit_<date>_<time>.mp4`, next to the
    audio file of the same name. In **Results** the row has a **Video** badge.
 
 The video keeps its container (MP4, MOV, MKV, WebM, AVI), its subtitles, chapters and metadata; its sound track is
@@ -1934,18 +1935,18 @@ on another one. Mimvox keeps the tracks of the 5 recordings you worked on last, 
 - **Input:** WAV, MP3, M4A, AAC, FLAC, OGG, Opus, AIFF, WMA (when your ffmpeg can decode it), and the video formats
   MP4, MKV, MOV, WebM and AVI. From a video, the first audio track is used.
 - **Output:** 44.1 kHz audio (mono, or stereo with a kept stereo background), saved automatically as one file,
-  `outputs/redub_<date>_<time>.wav`, or in the format chosen with **Save as** in the Results header (shared with
+  `outputs/edit_<date>_<time>.wav`, or in the format chosen with **Save as** in the Results header (shared with
   Speak, see [Results and export](#results-and-export)). For a video with **Output: Video with new voice**, also
-  `outputs/redub_<date>_<time>.mp4` (or the source's container) next to it.
+  `outputs/edit_<date>_<time>.mp4` (or the source's container) next to it.
 - **Export as…** on a result converts its audio to WAV, MP3, FLAC, OGG, Opus, M4A or AIFF, makes a video (MP4,
   MKV, WebM, MOV) or saves its text as subtitles (SRT, WebVTT, SBV), as on Speak. A result with a video exports that video, in another container when asked.
 - The **trash** button on a result in the Results list deletes it, after asking, exactly as on Speak: the saved file
   in `outputs` and its playback copy are removed and the row leaves the list. The original file you dropped is never
   touched.
 - **Original** and **Result** play in the [player bar](#the-player-bar); press one again to pause it.
-- The Results list survives a restart, as on Speak: your latest 50 redubs, **Show older** for more. **Original** plays
-  only for redubs made since the app started (the original file is not kept). A redub saved by an older version of
-  the app shows its file name and "Redubbed".
+- The Results list survives a restart, as on Speak: your latest 50 results, **Show older** for more. **Original** plays
+  only for results made since the app started (the original file is not kept). A result saved by an older version of
+  the app shows its file name and "Edited".
 
 Edit uses the GPU like Speak: only one job runs at a time. While something else is being made or a voice trains, the
 button reads **Add to queue**, and the job waits in [the queue](#edit-jobs-in-the-queue).
@@ -2021,8 +2022,8 @@ Everything the app makes lives in one folder (the one you chose during setup; se
       original/part1.wav ...     a recording kept aside while its part uses No noise
       clean/part1.wav ...        a No noise copy kept aside while its part uses Original
       rvc/model.pth, model.index the trained voice model (after training)
-  outputs/                       every generated phrase and redub, one file each (WAV unless "Save as" says otherwise),
-                                 each with a <name>.result.json that lets the Results lists come back after a restart
+  outputs/                       every generated phrase and every result of Edit, one file each (WAV unless
+                                 "Save as" says otherwise), each with a <name>.result.json that lets the Results lists come back after a restart
   logs/engine.log                the engine log
   tmp/                           scratch files, emptied at every engine start (tmp/setup: setup's own)
   cache/uv/                      the Python package cache setup installs from (safe to delete; a move leaves it behind)

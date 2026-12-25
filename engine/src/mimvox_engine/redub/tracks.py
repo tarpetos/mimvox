@@ -370,7 +370,7 @@ async def redub_tracks_export(ctx: Context, params: dict[str, Any]) -> dict[str,
         # In one step at the end: a cancelled export leaves nothing in the results.
         def save(mix: np.ndarray) -> tuple[dict[str, Any], dict[str, Any]]:
             also = (out.container,) if out.video else ()
-            saved = media.save_result(data, mix, SR, "redub_", out_fmt, also, tag or False)
+            saved = media.save_result(data, mix, SR, media.EDIT_PREFIX, out_fmt, also, tag or False)
             video_path = None
             if out.video:
                 video_path = Path(saved["path"]).with_suffix("." + out.container)

@@ -116,6 +116,8 @@
   donde puedes reemplazarlos o eliminarlos. La mezcla se reproduce desde cualquier punto y se exporta como audio o, si
   es un vídeo, con la imagen original. El canto se queda con la música. Instala **Voz, música y efectos** en **Ajustes**
   > **Módulos**.
+* **Los archivos de Editar tienen un nombre nuevo:** un resultado nuevo se guarda como `edit_<fecha>_<hora>` en vez de
+  `redub_<fecha>_<hora>`. Los resultados anteriores conservan su nombre y siguen en la lista de resultados.
 * **Normox escribe los números con palabras:** Hablar tiene un panel **Normox** para números, fechas, unidades y
   abreviaturas. **Reemplazar** los escribe con palabras en la forma que pide la frase. **Resaltar** deja el texto como
   está y la voz dice las palabras. Sirve para todo el texto, para una parte seleccionada o de forma automática mientras

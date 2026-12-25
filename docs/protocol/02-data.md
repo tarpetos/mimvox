@@ -176,8 +176,8 @@ the quick check, and only then delete the old directory.
 <data>/voices/<voice_id>/rvc/model.index
 <data>/outputs/<YYYYMMDD_HHMMSS>.<ext>       # generated speech: ONE file per result in the job's `output_format` (default
                                              #  wav; 44.1 kHz mono, opus 48 kHz; a `_2`, `_3` suffix on a name clash)
-<data>/outputs/redub_<YYYYMMDD_HHMMSS>.<ext> # Redub results (same rules); a video output adds
-                                             #  redub_<same stamp>.<mp4|mov|m4v|mkv|webm|avi> next to it
+<data>/outputs/edit_<YYYYMMDD_HHMMSS>.<ext>  # Redub results (same rules); a video output adds
+                                             #  edit_<same stamp>.<mp4|mov|m4v|mkv|webm|avi> next to it
 <data>/outputs/<same stem>.result.json       # the sidecar of every Speak / Redub result (what made it), see Saved results
 <data>/tracks/<id>/                          # a recording split into tracks (redub.tracks); the 5 used last are kept
 <data>/tmp/redub_sep_<key>/                  # Redub's voice / background stems of one source (vocals.npy, background.npy:

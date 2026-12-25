@@ -558,7 +558,7 @@ def test_a_saved_result_is_tagged_unless_it_is_the_users_own_sound(tmp_path, ffm
     assert comment(wav["path"]) == au.AI_TAG
     mp3 = media.save_result(data, tone, au.OUT_SR, "", "mp3")
     assert comment(mp3["path_play"]) == au.AI_TAG and tag_in(ffmpeg.cmds[-1])
-    own = media.save_result(data, tone, au.OUT_SR, "redub_", "mp3", ai_generated=False)
+    own = media.save_result(data, tone, au.OUT_SR, media.EDIT_PREFIX, "mp3", ai_generated=False)
     assert comment(own["path_play"]) == "" and not tag_in(ffmpeg.cmds[-1])
 
 

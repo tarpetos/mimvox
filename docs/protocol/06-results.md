@@ -3,7 +3,7 @@
 ## Saved results (`output_format`)
 
 `tts.generate`, `redub.dub` and `redub.render` save each finished result as **one file** in `<data>/outputs`:
-`<YYYYMMDD_HHMMSS>.<ext>` (Speak) or `redub_<YYYYMMDD_HHMMSS>.<ext>` (Redub), `<ext>` being the request's
+`<YYYYMMDD_HHMMSS>.<ext>` (Speak) or `edit_<YYYYMMDD_HHMMSS>.<ext>` (Redub; `redub_` until 0.13), `<ext>` being the request's
 `output_format` (`wav` default, `mp3`, `flac`, `ogg`, `opus`, `m4a`, `aiff`; `aif`/`oga`/`wave` aliases as in
 `audio.export`). A name already taken in `outputs` with that extension, or by a playback WAV, gets `_2`, `_3`, ....
 - `wav` is written directly (16-bit PCM, 44.1 kHz mono). Every other format is encoded from a 16-bit 44.1 kHz playback WAV
@@ -105,7 +105,7 @@ it at once. What an answer means:
 
 ## `outputs.list` (the saved results, after a restart too)
 - `books/` and other folders in `<data>/outputs` are skipped.
-- One entry per result: the files with one stem are one entry (`redub_<stamp>.mp3` + `redub_<stamp>.mp4` + its
+- One entry per result: the files with one stem are one entry (`edit_<stamp>.mp3` + `edit_<stamp>.mp4` + its
   sidecar).
 - A result saved before sidecars (`legacy: true`) is recognised by its name only: `<YYYYMMDD_HHMMSS>[_N]` is Speak,
   `redub_<YYYYMMDD_HHMMSS>[_N]` is Redub. Any other audio or video file without a sidecar was put there from outside
@@ -133,7 +133,7 @@ it at once. What an answer means:
 
 ## `outputs.delete` (delete a saved result)
 - Every path is resolved first (symlinks and `..` included) and checked before anything is removed, so one path outside
-  the two folders deletes nothing. A Redub of a video saves `redub_<stamp>.<audio ext>` and `redub_<stamp>.<video ext>`
+  the two folders deletes nothing. A Redub of a video saves `edit_<stamp>.<audio ext>` and `edit_<stamp>.<video ext>`
   side by side: they go together, with the sidecar. A file held open by another program on Windows is `internal`.
 - **App side:** the trash button on a Speak take card and on a Redub Results row asks "Delete this result?" inline,
   stops the result if it is playing, sends this request and drops the entry from the list when the answer arrives (an

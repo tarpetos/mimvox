@@ -127,6 +127,8 @@
   löschen können. Der Mix lässt sich von jeder Stelle abspielen und als Audio exportieren, bei einem Video auch mit dem
   Originalbild. Gesang bleibt bei der Musik. Installieren Sie **Sprache, Musik und Effekte** unter **Einstellungen** >
   **Module**.
+* **Dateien aus „Bearbeitung“ haben einen neuen Namen:** ein neues Ergebnis wird als `edit_<Datum>_<Uhrzeit>` statt
+  `redub_<Datum>_<Uhrzeit>` gespeichert. Frühere Ergebnisse behalten ihren Namen und bleiben in der Ergebnisliste.
 * **Normox schreibt Zahlen als Wörter:** „Sprechen“ hat einen Bereich **Normox** für Zahlen, Daten, Einheiten und
   Abkürzungen. **Ersetzen** schreibt sie als Wörter in der Form, die der Satz braucht. **Markieren** lässt den Text, wie
   er ist, und gesprochen werden die Wörter. Das geht für den ganzen Text, für einen ausgewählten Teil oder automatisch

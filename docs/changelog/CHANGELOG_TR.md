@@ -112,6 +112,8 @@
   listelenir; orada değiştirebilir veya silebilirsiniz. Miks istenen yerden çalınır ve ses olarak ya da videolarda özgün
   görüntüyle dışa aktarılır. Şarkı söyleme müzikte kalır. **Konuşma, müzik ve efektler**'i **Ayarlar** > **Modüller**
   bölümünden yükleyin.
+* **Düzenleme'de yapılan dosyaların adı değişti:** yeni bir sonuç `redub_<tarih>_<saat>` yerine `edit_<tarih>_<saat>`
+  adıyla kaydedilir. Önceki sonuçlar adlarını korur ve sonuç listesinde kalır.
 * **Normox sayıları yazıyla yazar:** Konuşma sekmesinde sayılar, tarihler, birimler ve kısaltmalar için bir **Normox**
   paneli var. **Değiştir** bunları cümleye uygun biçimde yazıyla yazar. **Vurgula** metni olduğu gibi bırakır, konuşmada
   sözcükler söylenir. Tüm metin için, seçili bir bölüm için veya siz yazarken kendiliğinden çalışır. Başka bir okunuş

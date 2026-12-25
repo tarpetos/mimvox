@@ -129,6 +129,8 @@
   ajouté et les voix changées sont listés sous leur piste, où vous pouvez les remplacer ou les supprimer. Le mix se lit
   depuis n'importe quel endroit et s'exporte en audio ou, pour une vidéo, avec l'image d'origine. Le chant reste avec la
   musique. Installez **Voix, musique et effets** dans **Réglages** > **Modules**.
+* **Les fichiers créés dans Montage ont un nouveau nom :** un nouveau résultat est enregistré sous `edit_<date>_<heure>`
+  au lieu de `redub_<date>_<heure>`. Les résultats précédents gardent leur nom et restent dans la liste des résultats.
 * **Normox écrit les nombres en toutes lettres :** Parler a un panneau **Normox** pour les nombres, les dates, les
   unités et les abréviations. **Remplacer** les écrit en toutes lettres, sous la forme que demande la phrase.
   **Surligner** laisse le texte tel quel, et la voix dit les mots. Cela s'applique à tout le texte, à une partie

@@ -114,6 +114,8 @@
   substituí-los ou excluí-los. A mixagem toca a partir de qualquer ponto e é exportada como áudio ou, no caso de um
   vídeo, com a imagem original. O canto fica com a música. Instale **Fala, música e efeitos** em **Configurações** >
   **Módulos**.
+* **Os arquivos feitos no Editar têm um novo nome:** um novo resultado é salvo como `edit_<data>_<hora>` em vez de
+  `redub_<data>_<hora>`. Os resultados anteriores mantêm o nome e continuam na lista de resultados.
 * **O Normox escreve números por extenso:** Falar tem um painel **Normox** para números, datas, unidades e abreviações.
   **Substituir** escreve-os por extenso, na forma que a frase pede. **Destacar** deixa o texto como está, e a fala diz
   as palavras. Vale para o texto inteiro, para uma parte selecionada ou automaticamente enquanto você digita. Clique em
