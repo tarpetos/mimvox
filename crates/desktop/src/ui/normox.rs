@@ -628,6 +628,9 @@ fn live(s: &mut AppState, then: bool) {
 
 /// Generate waits until the text is read, so that what was just typed is said right too.
 pub fn first(s: &mut AppState) -> bool {
+    if s.normox.live.is_none() {
+        s.normox.ask.take_if(|ask| ask.live);
+    }
     if let Some(ask) = &mut s.normox.ask {
         ask.then = true;
         return true;
@@ -665,7 +668,7 @@ fn answered(s: &mut AppState, ask: Ask, pieces: Vec<Piece>) {
     if !fits {
         // Edited meanwhile.
         if ask.live && ask.then {
-            live(s, true);
+            speak::generate(s);
         } else if !ask.live {
             press(s, ask.how, ask.part);
             if let Some(again) = &mut s.normox.ask {
@@ -1573,6 +1576,38 @@ mod tests {
         assert_eq!((item.text.as_str(), &item.params["text"]), ("Це 5 км", &json!("Це 5 км")));
         assert_eq!(item.params["spoken"], "Це п'ять кілометрів");
         assert_eq!(s.queue.items.len(), 1);
+    }
+
+    #[test]
+    fn a_text_edited_while_generate_waits_is_still_generated() {
+        let edits = [(None, "Так.\nЦе 6 км", "Так.\nЦе 6 км"), (Some(How::Highlight), "Так.\n\n", "Так.")];
+        for (live, left, made) in edits {
+            let mut s = app("Так.\n");
+            s.normox.live = Some(How::Highlight);
+            wait(&mut s, 1.1);
+            reply(&mut s);
+            write(&mut s, "Це 5 км");
+            speak::generate(&mut s);
+            let (id, old) = (s.normox.ask.as_ref().unwrap().id, answer(&sent(&s)));
+            set_live(&mut s, live);
+            s.speak.text = TextEdit::new(left);
+            on_engine(&mut s, &EngineMsg::Response { id, result: Ok(old) });
+            assert_eq!(s.queue.items.iter().map(|item| item.text.as_str()).collect::<Vec<_>>(), [made]);
+        }
+    }
+
+    #[test]
+    fn with_while_i_type_turned_off_a_new_press_adds_the_text_at_once_and_only_once() {
+        let mut s = app("Це 5 км");
+        s.normox.live = Some(How::Replace);
+        speak::generate(&mut s);
+        let (id, late) = (s.normox.ask.as_ref().unwrap().id, answer(&sent(&s)));
+        assert!(s.queue.items.is_empty());
+        set_live(&mut s, None);
+        speak::generate(&mut s);
+        assert_eq!(s.queue.items.len(), 1);
+        on_engine(&mut s, &EngineMsg::Response { id, result: Ok(late) });
+        assert_eq!((s.queue.items.len(), s.speak.text.text.as_str()), (1, "Це 5 км"));
     }
 
     #[test]
