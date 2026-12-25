@@ -100,7 +100,7 @@ fn part(name: &std::ffi::OsStr) -> bool {
 
 fn hello(protocol: u32) -> Hello {
     let models = vec![Model { id: "chatterbox".into(), status: "ready".into() }];
-    let state = State { device: "RX 9070".into(), models, busy: false, converts: None };
+    let state = State { device: "RX 9070".into(), models, busy: false, converts: None, accents: None };
     Hello {
         protocol,
         app: "9.9.9".into(),
@@ -244,7 +244,7 @@ async fn a_transcript_goes_along_only_when_it_is_of_this_clip() {
 #[tokio::test]
 async fn a_state_that_changes_is_told() {
     let (mut test, far) = Test::connected().await;
-    let state = State { device: "CPU".into(), models: vec![], busy: true, converts: None };
+    let state = State { device: "CPU".into(), models: vec![], busy: true, converts: None, accents: None };
     far.tx.send(&Message::State(state)).await.unwrap();
     let said = test.said().await;
     assert_eq!((&said["name"], &said["device"], &said["busy"]), (&json!("Attic"), &json!("CPU"), &json!(true)));
@@ -265,7 +265,7 @@ async fn a_state_is_told_only_when_it_differs() {
 async fn states_wait_while_the_engine_does_not_read() {
     let (mut test, far) = Test::connected().await;
     for n in 0..500 {
-        let state = State { device: n.to_string(), models: vec![], busy: false, converts: None };
+        let state = State { device: n.to_string(), models: vec![], busy: false, converts: None, accents: None };
         far.tx.send(&Message::State(state)).await.unwrap();
     }
     soon("states", async {
@@ -288,7 +288,7 @@ async fn the_words_of_a_receiver_are_cleaned_and_cut() {
     let mut test = Test::new().await;
     let mut far = test.greeted().await;
     let models = vec![Model { id: long.clone(), status: long.clone() }; 500];
-    let state = State { device: long.clone(), models, busy: false, converts: None };
+    let state = State { device: long.clone(), models, busy: false, converts: None, accents: None };
     let hello = Hello {
         protocol: crate::PROTOCOL,
         app: long.clone(),

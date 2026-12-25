@@ -10793,13 +10793,22 @@
               "ready",
               "missing"
             ]
+          },
+          "accents": {
+            "type": "string",
+            "description": "Whether it can give speech with a native accent the voice of the host: missing without the converter's model",
+            "enum": [
+              "ready",
+              "missing"
+            ]
           }
         },
         "required": [
           "device",
           "models",
           "busy",
-          "converts"
+          "converts",
+          "accents"
         ]
       }
     },
@@ -11199,13 +11208,22 @@
               "ready",
               "missing"
             ]
+          },
+          "accents": {
+            "type": "string",
+            "description": "Whether it can give speech with a native accent the voice of the host: missing without the converter's model",
+            "enum": [
+              "ready",
+              "missing"
+            ]
           }
         },
         "required": [
           "device",
           "models",
           "busy",
-          "converts"
+          "converts",
+          "accents"
         ]
       }
     },

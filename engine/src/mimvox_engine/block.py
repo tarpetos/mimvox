@@ -8,12 +8,13 @@ import logging
 import math
 import re
 import time
+from collections.abc import Awaitable, Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 import soundfile as sf
 
-from . import aio, backends, gpu_fallback, reflang, rvc, tts
+from . import aio, backends, config, gpu_fallback, reflang, rvc, tts, zsvc
 from . import audio_util as au
 from .backends import SynthParams
 from .i18n import t
@@ -44,7 +45,12 @@ def _state(ctx: Context) -> dict[str, Any]:
         "models": [{"id": b.name, "status": b.status()} for b in installed],
         "busy": tts.is_busy() and tts.holder() != HOLDER,
         "converts": "ready" if rvc.available(ctx.runtime) else "missing",
+        "accents": "ready" if _zero_shot(ctx) is not None else "missing",
     }
+
+
+def _zero_shot(ctx: Context) -> zsvc.ZsvcWorker | None:
+    return zsvc.get(ctx.runtime, config.data_dir(ctx).root)
 
 
 def _watch() -> None:
@@ -81,7 +87,11 @@ async def block_synth(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     style = _text(given, "style") if given.get("style") else None
     if not _LANG.fullmatch(lang) or quality not in ("best", "fast") or (style and not _STYLE.fullmatch(style)):
         raise EngineError("bad_request", "'lang', 'quality' or 'style' is none that Mimvox knows")
-    conversion = _conversion(params.get("convert"))
+    conversion: Asked | AskedAccent | None = _conversion(params.get("convert"))
+    if given.get("convert_steps") is not None:  # the clip is for the converter then, not for the speech model
+        if timbre is None:
+            raise EngineError("bad_request", "'convert_steps' needs 'timbre'")
+        conversion, timbre = AskedAccent(Path(timbre), round(_number(given, "convert_steps", 1, 1, 100))), None
     how = SynthParams(
         out_path=Path(_text(params, "out")),
         temperature=_number(given, "temperature", 0.8, 0.0, 5.0),
@@ -115,6 +125,13 @@ async def block_synth(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
 Asked = tuple[Path, float, int]  # a trained voice of the host, its index rate and the pitch
 
 
+class AskedAccent(NamedTuple):
+    """The block was spoken by a native clip and gets the voice of this one."""
+
+    clip: Path
+    steps: int
+
+
 def _conversion(asked: Any) -> Asked | None:
     if asked is None:
         return None
@@ -131,8 +148,10 @@ async def _block(
     lang: str,
     clip: Path,
     how: SynthParams,
-    conversion: Asked | None,
+    conversion: Asked | AskedAccent | None,
 ) -> dict[str, Any]:
+    if isinstance(conversion, AskedAccent):
+        return await _with_accent(ctx, backend, text, lang, clip, how, conversion)
     worker = rvc.get(ctx.runtime) if conversion is not None else None
     held = worker is not None and worker.holds_received
     made = await _make(ctx, backend, text, lang, clip, how)
@@ -147,6 +166,28 @@ async def _block(
     return {**made, **told, "elapsed_s": round(made["elapsed_s"] + time.monotonic() - began, 3)}
 
 
+async def _with_accent(
+    ctx: Context,
+    backend: backends.TtsBackend,
+    text: str,
+    lang: str,
+    clip: Path,
+    how: SynthParams,
+    asked: AskedAccent,
+) -> dict[str, Any]:
+    if not await aio.run_io(_short, asked.clip):
+        raise EngineError("bad_request", t("backends.could_not_speak", model=backend.label), "no usable clip")
+    worker = _zero_shot(ctx)
+    if worker is None:
+        return {**await _make(ctx, backend, text, lang, clip, how), "converted": False, "trouble": "failed"}
+    made = await _make(ctx, backend, text, lang, clip, how)
+    began = time.monotonic()
+    told = await _replaced(
+        backend, Path(made["path"]), lambda src, dst: worker.convert(src, dst, str(asked.clip), steps=asked.steps)
+    )
+    return {**made, **told, "elapsed_s": round(made["elapsed_s"] + time.monotonic() - began, 3)}
+
+
 async def _convert(
     backend: backends.TtsBackend, worker: rvc.RvcWorker, path: Path, voice: Path, index_rate: float, pitch: int
 ) -> dict[str, Any]:
@@ -154,11 +195,17 @@ async def _convert(
     why the host had better convert by itself: also when both models have no room beside each other."""
     if not await aio.run_io(voice.is_file):
         return {"converted": False, "trouble": "voice"}
+    return await _replaced(backend, path, lambda src, dst: worker.convert_received(src, dst, voice, index_rate, pitch))
+
+
+async def _replaced(
+    backend: backends.TtsBackend, path: Path, convert: Callable[[Path, Path], Awaitable[Any]]
+) -> dict[str, Any]:
     converted, there = path.with_name(f"{path.stem}-converted.wav"), backend.loaded()
     try:
-        await worker.convert_received(path, converted, voice, index_rate, pitch)
+        await convert(path, converted)
         await aio.run_io(converted.replace, path)
-    except (rvc.RvcError, OSError) as exc:
+    except (rvc.RvcError, zsvc.ZsvcError, OSError) as exc:
         log.warning("a block could not be given the voice of the host: %s", exc)
         return {"converted": False, "trouble": "memory" if getattr(exc, "memory", False) else "failed"}
     finally:

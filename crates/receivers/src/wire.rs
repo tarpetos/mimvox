@@ -78,6 +78,9 @@ pub struct State {
     /// Whether it can give speech the sound of a trained voice; an older Mimvox does not say.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub converts: Option<String>,
+    /// The same of a native accent, which another model makes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub accents: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

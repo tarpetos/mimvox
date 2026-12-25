@@ -18,6 +18,8 @@ from .backends import SynthParams, TtsBackend
 from .backends.omnivoice import OMNIVOICE, reference_for
 from .registry import EngineError
 
+Conversion = rvc.Conversion | zsvc.Conversion
+
 log = logging.getLogger("mimvox.lanes")
 
 REST_S, LONGEST_REST_S = 30.0, 600.0
@@ -57,7 +59,7 @@ class Block:
         reference: str,
         params: SynthParams,
         turn: asyncio.Lock | None,
-        conversion: rvc.Conversion | None = None,
+        conversion: Conversion | None = None,
     ) -> None:
         self.seq, self.backend, self.text, self.lang = seq, backend, text, lang
         self.reference, self.params, self.turn, self.conversion = reference, params, turn, conversion
@@ -360,7 +362,7 @@ class Lanes:
         params: SynthParams,
         turn: asyncio.Lock | None = None,
         urgent: bool = False,
-        conversion: rvc.Conversion | None = None,
+        conversion: Conversion | None = None,
     ) -> str:
         """As ``TtsBackend.synthesize``. ``turn``: the converter's lock, taken around a block on this computer's own
         models. ``urgent``: the work waits for this block, so it goes before those handed over. ``conversion``: what the

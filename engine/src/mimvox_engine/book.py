@@ -50,7 +50,7 @@ from . import audio_util as au
 from .ahead import Ahead
 from .backends import SynthParams
 from .i18n import t
-from .lanes import LANES
+from .lanes import LANES, Conversion
 from .registry import Context, EngineError, failure, method
 from .workerproc import WorkerDied
 
@@ -1383,7 +1383,7 @@ def _pcm(x: np.ndarray) -> bytes:
 
 
 Seg = tuple[str, int, str, str, str | None, str | None]  # text, pause, kind, voice, style mark, speed mark
-Take = tuple[str, rvc.Conversion | None]
+Take = tuple[str, Conversion | None]
 Made = tuple[int, int, int, Take | None, Seg]  # chapter, segment, segments of the chapter
 
 
@@ -2310,8 +2310,10 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
         async def synth(k: int, i: int, s: Seg, tag: str = "tts") -> Take:
             seg, voice, style, speed = s[0], s[3], s[4], s[5]
             lv, temperature, _ = who(voice)
-            conversion = None
-            if lv.zs is None and lv.v.worker is not None:
+            conversion: Conversion | None = None
+            if lv.zs is not None:
+                conversion = zsvc.Conversion(lv.zs)
+            elif lv.v.worker is not None:
                 conversion = rvc.Conversion(lv.v.worker, lv.v.pth, lv.v.idx, lv.index_rate, lv.pitch)
             path = await LANES.synthesize(
                 v.backend,
@@ -2334,13 +2336,11 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
 
         async def convert(k: int, i: int, take: Take, voice: str, tag: str = "") -> str | Path:
             """The segment's final speech, watermarked."""
-            lv, (path, conversion) = who(voice)[0], take
+            path, conversion = take
             dst: str | Path = path
-            if lv.zs is not None:
-                dst = jobdir / f"c{k}_s{i}_vc{tag}.wav"
-                await lv.zs.convert(path, dst)
-            elif conversion is not None:
-                dst = await conversion.finish(path, jobdir / f"c{k}_s{i}_rvc{tag}.wav")
+            if conversion is not None:
+                by = "rvc" if who(voice)[0].zs is None else "vc"
+                dst = await conversion.finish(path, jobdir / f"c{k}_s{i}_{by}{tag}.wav")
             await watermark.mark(dst)
             return dst
 
@@ -2524,8 +2524,8 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
                         ctx.emit("book.progress", _progress(book, state, unsaid.pop(0)), job=job)
 
         def unconverted(made: Made) -> bool:
-            take, voice = made[3], made[4][3]
-            return take is not None and (who(voice)[0].zs is not None or (take[1] is not None and not take[1].done))
+            take = made[3]
+            return take is not None and take[1] is not None and not take[1].done
 
         converts = unconverted if any(lv.zs is not None or lv.v.worker is not None for lv in lives.values()) else None
         attempt, audio_at_failure = 0, 0.0

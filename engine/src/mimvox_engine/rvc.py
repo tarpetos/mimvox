@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from . import aio, components, config, gpu_fallback
-from .workerproc import WorkerCancelled, WorkerClient, WorkerDied, WorkerError, child_env, isolated
+from .workerproc import WorkerCancelled, WorkerClient, WorkerDied, WorkerError, child_env, for_want_of_memory, isolated
 
 log = logging.getLogger("mimvox.rvc")
 
@@ -37,8 +37,7 @@ class RvcError(RuntimeError):
 
 def _error(exc: Exception) -> RvcError:
     error = RvcError(str(exc))
-    code = exc.code if isinstance(exc, WorkerError) else ""
-    error.memory = code in ("no_memory", "no_vram") or (isinstance(exc, WorkerDied) and exc.memory)
+    error.memory = for_want_of_memory(exc)
     return error
 
 

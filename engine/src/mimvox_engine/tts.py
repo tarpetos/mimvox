@@ -40,7 +40,7 @@ from .backends.holos import HOLOS
 from .backends.omnivoice import OMNIVOICE
 from .backends.omnivoice import installed as omnivoice_installed
 from .i18n import t
-from .lanes import LANES
+from .lanes import LANES, Conversion
 from .registry import Context, EngineError, failure, method
 from .textlang import ORDINAL
 
@@ -818,18 +818,20 @@ async def _generate(
         chunks: list[np.ndarray | None] = [None] * len(segs)
         spoken = [0] * len(segs)
         converts = zs is not None or worker is not None
-        ahead: Ahead[tuple[int, str, rvc.Conversion | None]] = Ahead(
+        ahead: Ahead[tuple[int, str, Conversion | None]] = Ahead(
             lambda: LANES.width(backend, lang),
-            (lambda made: made[2] is None or not made[2].done) if converts else None,
+            (lambda made: made[2] is not None and not made[2].done) if converts else None,
             deeper=lambda: LANES.deeper(backend),
         )
         first_chunk_at: list[float] = []
         ready_at: list[float] = []
 
-        async def make(i: int, seg: Segment) -> tuple[int, str, rvc.Conversion | None]:
+        async def make(i: int, seg: Segment) -> tuple[int, str, Conversion | None]:
             t0 = time.time()
-            conversion = None
-            if zs is None and worker is not None:
+            conversion: Conversion | None = None
+            if zs is not None:
+                conversion = zsvc.Conversion(zs)
+            elif worker is not None:
                 conversion = rvc.Conversion(worker, pth, idx, index_rate, pitch)
             path = await LANES.synthesize(
                 backend,
@@ -859,11 +861,8 @@ async def _generate(
         async def consume() -> None:
             async for i, path, conversion in ahead:
                 src: str | Path = path
-                if zs is not None:
-                    src = jobdir / f"s{i}_vc.wav"
-                    await zs.convert(path, src)
-                elif conversion is not None:
-                    src = await conversion.finish(path, jobdir / f"s{i}_rvc.wav")
+                if conversion is not None:
+                    src = await conversion.finish(path, jobdir / f"s{i}_{'rvc' if zs is None else 'vc'}.wav")
                 await watermark.mark(src)
                 last = i == len(segs) - 1
                 x, chunk, dur, spoken[i] = await aio.run_io(_chunk_from, src, i, last, segs[i].pause, jobdir)

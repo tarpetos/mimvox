@@ -7,11 +7,12 @@ import contextlib
 import functools
 import logging
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from . import components, config
-from .workerproc import WorkerCancelled, WorkerClient, WorkerDied, WorkerError
+from .workerproc import WorkerCancelled, WorkerClient, WorkerDied, WorkerError, for_want_of_memory
 
 log = logging.getLogger("mimvox.zsvc")
 
@@ -24,7 +25,7 @@ STEPS = {"best": 10, "fast": 6}  # measured: 6 matched 10 in similarity and wron
 
 
 class ZsvcError(RuntimeError):
-    pass
+    memory = False
 
 
 def model_dir(runtime: dict[str, Any], data_root: str | Path) -> Path:
@@ -71,7 +72,9 @@ class ZsvcWorker:
                 return await self.client.call(f"zs_{op}", {**params, **self.where}, timeout=timeout, start=start)
         except (WorkerError, WorkerDied, WorkerCancelled) as exc:
             self.warm_refs.clear()
-            raise ZsvcError(str(exc) or type(exc).__name__) from exc
+            error = ZsvcError(str(exc) or type(exc).__name__)
+            error.memory = for_want_of_memory(exc)
+            raise error from exc
 
     async def convert(
         self, src: str, dst: str, ref: str, timeout: float = CONVERT_TIMEOUT_S, steps: int = STEPS["best"]
@@ -127,6 +130,20 @@ class Bound:
     async def convert(self, src: str, dst: str, timeout: float = CONVERT_TIMEOUT_S) -> float:
         async with gpu_turn(self.turn):
             return await self.worker.convert(src, dst, self.ref, timeout, self.steps)
+
+
+@dataclass(eq=False)
+class Conversion:
+    """As ``rvc.Conversion``, by the zero-shot converter."""
+
+    bound: Bound
+    done: bool = False
+
+    async def finish(self, path: str | Path, dst: Path) -> Path:
+        if self.done:
+            return Path(path)
+        await self.bound.convert(path, dst)
+        return dst
 
 
 _WORKER: ZsvcWorker | None = None

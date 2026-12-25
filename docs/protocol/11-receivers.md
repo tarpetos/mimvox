@@ -160,7 +160,7 @@ message is at most 1 MiB; more ends the connection.
 | Receiver sends | Meaning |
 | --- | --- |
 | `hello` | `protocol`, `app`, `name`, `system`, `state`, `ahead`: how many blocks it takes beside the one it works on |
-| `state` | `device`, `models`, `busy`, `converts`: again whenever they change |
+| `state` | `device`, `models`, `busy`, `converts`, `accents`: again whenever they change |
 | `need` | `id`, `sha256` of the files it does not hold |
 | `file` | a result; its bytes follow, then `done` |
 | `done` | `id`, `result`, `files` |
@@ -214,6 +214,9 @@ message is at most 1 MiB; more ends the connection.
   error: the block comes as it was made, `converted: false`, and the host converts it. `trouble` says why the host had
   better do that for a while: `memory`, also when the speech model had to leave the memory for the converter, `failed`, or
   `voice` when the voice is not there. `block.forget` lets go of such a voice in the memory.
+- `convert_steps` in `params` is for the native accent: `reference` is then the native clip that speaks, and the zero-shot
+  converter gives the block the voice of `timbre` in that many steps. It answers as for `convert`. A host asks for it only
+  when `accents` of the state is `ready`.
 - A receiver never writes down what a clip says, so it needs no Whisper: a block of a model that needs the text, without it,
   is a `bad_request`, and so is one whose transcript no Mimvox writes. The engine makes a transcript that came with a clip
   valid for the clip's new time.
@@ -221,9 +224,10 @@ message is at most 1 MiB; more ends the connection.
   host makes that block itself.
 - `block.cancel`: `{"id"}` of the request. The cancelled `block.synth` answers `cancelled` once the slot is free. The
   `block.*` requests are begun in the order they come in.
-- `block.state`: `{"device","models":[{"id","status"}],"busy","converts"}`, and from then on the event `block.state` with the same data
+- `block.state`: `{"device","models":[{"id","status"}],"busy","converts","accents"}`, and from then on the event `block.state` with the same data
   when it changes. `device` is the card's name, or `cpu`; `status` is `ready`, `idle`, `loading` or `paused`; `busy` means the
-  receiver's own work, not a host's block. `converts` is `ready`, or `missing` without the Voice training part.
+  receiver's own work, not a host's block. `converts` is `ready`, or `missing` without the Voice training part, `accents` the
+  same for the zero-shot converter.
 - They are for the receiver's own listener (`internal` in `methods.json`): `POST /rpc` answers `not_found` for them, and
   the API's description and the MCP server leave them out.
 - The engine of a receiver works for one block at a time. While its own generation slot is taken it answers `busy`.
@@ -238,7 +242,7 @@ command line, where other users of the computer could read it. The engine starts
 the engine.
 
 - `{"event":"ready"}` once it runs, before it is connected. It connects by itself, again after 1, 2, 4 ... 30 s.
-- `{"event":"state","connected":true,"name","app","system","device","models","busy","ahead"?,"converts"?}` and
+- `{"event":"state","connected":true,"name","app","system","device","models","busy","ahead"?,"converts"?,"accents"?}` and
   `{"event":"state","connected":false,"reason"}`, `reason` one of `refused` (wrong code), `protocol`,
   `busy`, `lost` and those below; with `busy` also `by`, the name of the host it helps, with `protocol` also `app`, the receiver's version.
 - A `state` is told only when it differs from the last one. Of a receiver's words the link passes on 32 models, 64
@@ -323,7 +327,7 @@ block is on disk. `Lanes.width(backend, lang)` says how many blocks to ask for a
   single short text; the host converts until it is there. Nothing more is sent once the work is over. After `memory` or
   `failed` the host converts for 30 s before it asks that receiver again, each time twice as long, at most 5 minutes. Dubbing, which first fits a
   sentence to its time, converts on the host.
-- **The host's converter first.** What comes unconverted, and every block with the native accent, is converted on the
+- **The host's converter first.** What comes unconverted is converted on the
   host, one at a time and in order. While three made blocks in a row wait for that, the host makes no speech of its
   own, which would only slow the converter down on the same hardware; it does again as soon as fewer wait or no receiver
   is left. The converter then sets the pace of the whole job: receivers wait once `3 * width` blocks are unused.

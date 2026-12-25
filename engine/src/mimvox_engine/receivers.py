@@ -21,7 +21,7 @@ from typing import Any
 import numpy as np
 import soundfile as sf
 
-from . import aio, config, licence, rvc, voicefile
+from . import aio, config, licence, rvc, voicefile, zsvc
 from . import audio_util as au
 from .backends import TtsBackend
 from .i18n import t
@@ -152,6 +152,7 @@ class Receiver(Lane):
         self._connections = 0
         self._no_room: set[str] = set()  # models that run on its processor although it has a card
         self.converts: str | None = None  # what it says of itself; an older Mimvox says nothing
+        self.accents = False  # whether it has the zero-shot converter
         self._voices: dict[tuple, str] = {}  # the trained voices it has, by their hash
         self._sending: dict[tuple, asyncio.Task[None]] = {}
         self._trouble: str | None = None  # why it does not convert now
@@ -214,7 +215,11 @@ class Receiver(Lane):
         """The hash of the block's trained voice when the receiver has it. Else it is sent, and this computer converts
         until it is there. A single short text is not worth sending one."""
         how = block.conversion
-        if how is None or not self.gets_voices() or self.converting() not in ("ready", "sending"):
+        if (
+            not isinstance(how, rvc.Conversion)
+            or not self.gets_voices()
+            or self.converting() not in ("ready", "sending")
+        ):
             return None
         voice = await aio.run_io(how.voice)
         if voice not in self._voices and voice not in self._sending and not block.alone:
@@ -239,6 +244,7 @@ class Receiver(Lane):
 
     def _no_converting(self, why: str) -> None:
         if self._trouble is None:
+            log.warning("%s converts no speech for %d s: %s", self._logged, self._no_converting_s, why)
             self._better = asyncio.get_running_loop().call_later(self._no_converting_s, self._converting_again)
             self._no_converting_s = min(2 * self._no_converting_s, LONGEST_NO_CONVERTING_S)
         self._trouble = why
@@ -330,6 +336,7 @@ class Receiver(Lane):
         self.models = {_clean(m.get("id")): _clean(m.get("status")) for m in models[:MAX_MODELS]}
         self.busy = bool(msg.get("busy"))
         self.converts = _clean(msg.get("converts")) or None
+        self.accents = msg.get("accents") == "ready"
         if not self.models:  # its engine starts again and deletes what it was sent
             self._voices.clear()
         takes = msg.get("ahead")
@@ -340,7 +347,7 @@ class Receiver(Lane):
         if self.connected or reason not in (None, self.reason):
             log.info("%s is not connected: %s", self._logged, reason or "turned off")
         self.connected, self.reason, self.by = False, reason, by or None
-        self.models, self.busy, self.converts = {}, False, None
+        self.models, self.busy, self.converts, self.accents = {}, False, None, False
         self._voices.clear()
         self._no_room.clear()
         RECEIVERS.changed()
@@ -371,6 +378,8 @@ class Receiver(Lane):
         clip = block.clip()
         await LANES.transcript(block, clip)
         how, voice = block.conversion, await self._voice(client, block)
+        accents = self.accents and self._trouble is None and block.params.timbre is None
+        accent = how.bound if isinstance(how, zsvc.Conversion) and accents else None
         if attempt.lost:
             raise asyncio.CancelledError
         given = asyncio.get_running_loop().time()
@@ -396,11 +405,12 @@ class Receiver(Lane):
                         "first": p.first,
                         "reference_text": p.reference_text,
                         "style": p.style,
+                        **({"convert_steps": accent.steps} if accent else {}),
                     },
-                    **({"timbre": str(p.timbre)} if p.timbre else {}),
+                    **({"timbre": str(accent.ref if accent else p.timbre)} if accent or p.timbre else {}),
                     **(
                         {"convert": {"voice": voice, "index_rate": how.index_rate, "pitch": how.pitch}}
-                        if how is not None and voice is not None
+                        if isinstance(how, rvc.Conversion) and voice is not None
                         else {}
                     ),
                     "out": str(attempt.out),
@@ -422,14 +432,14 @@ class Receiver(Lane):
         except WorkerDied as exc:
             raise WorkerError("lost", str(exc)) from exc
         seconds, ran = await aio.run_io(_check_sound, attempt.out), attempt.ran()
-        if how is not None and voice is not None:
+        if voice is not None or accent is not None:
             attempt.converted = done.get("converted") is True
             trouble = done.get("trouble")
             if trouble in ("memory", "failed"):
                 self._no_converting(trouble)
             elif attempt.converted:
                 self._no_converting_s = NO_CONVERTING_S
-            else:
+            elif voice is not None:
                 self._voices = {sig: sha for sig, sha in self._voices.items() if sha != voice}
         if done.get("device") == "cpu":
             self._no_room.add(block.backend.name)

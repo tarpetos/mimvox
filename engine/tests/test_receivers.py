@@ -7,7 +7,7 @@ import sys
 import numpy as np
 import pytest
 import soundfile as sf
-from mimvox_engine import aio, lanes, licence, receivers, rvc, workerproc
+from mimvox_engine import aio, lanes, licence, receivers, rvc, workerproc, zsvc
 from mimvox_engine.backends import SynthParams
 from mimvox_engine.registry import EngineError
 from test_lanes import Voice
@@ -45,6 +45,8 @@ state = {"event": "state", "connected": True, "name": "studio", "app": "1", "sys
          "models": [{"id": "chatterbox", "status": "ready"}], "busy": False}
 if (data / "converts").exists():
     state["converts"] = (data / "converts").read_text(encoding="utf-8")
+if (data / "accents").exists():
+    state["accents"] = "ready"
 first = json.loads(sys.stdin.readline())
 note({**first, "argv": sys.argv[1:]})
 say(event="ready")
@@ -98,7 +100,8 @@ for line in sys.stdin:
         Path(msg["out"]).write_bytes(b"RIFF, or so it says")
     if text == "no file":
         Path(msg["out"]).unlink()
-    convert = {"converted": text not in ("memory", "voice"), "trouble": text} if "convert" in msg else {}
+    converts = "convert" in msg or "convert_steps" in msg["params"]
+    convert = {"converted": text not in ("memory", "voice"), "trouble": text} if converts else {}
     took = {"cold: ages": 1e308, "cold: less than nothing": -5.0, "cold: words": "0.1", "cold: true": True}
     say(id=msg["id"], ok=True, result={"path": msg["out"], "duration_s": 1e308, "elapsed_s": took.get(text, 0.1),
                                           "device": "cpu" if text == "no room" else "RTX", **convert})
@@ -860,6 +863,29 @@ def test_what_comes_back_unconverted_is_converted_here(run, tmp_path, trouble):
         assert len(worker.exported) == (1 if trouble == "memory" else 2)
 
     run(body)
+
+
+@pytest.mark.parametrize("ready", [True, False])
+def test_a_native_accent_gets_its_voice_where_the_block_is_made(run, tmp_path, ready):
+    if ready:
+        (tmp_path / "accents").touch()
+    clip = tmp_path / "reference.wav"
+
+    async def body(ctx, where):
+        await receivers.receivers_add(ctx, {"address": LINE})
+        await ctx.until(connected)
+        done = []
+        for text in ("One.", "memory", "Two."):
+            how = zsvc.Conversion(zsvc.Bound(None, str(clip), None, "fast"))
+            params = SynthParams(tmp_path / "1.wav")
+            await where.synthesize(Voice(work=1e6, cpu=True), text, "en", str(clip), params, conversion=how)
+            done.append(how.done)
+        return done
+
+    assert run(body) == [ready, False, False]
+    steps = [(m["params"].get("convert_steps"), m.get("timbre")) for m in log(tmp_path) if m.get("op") == "synth"]
+    with_voice = (zsvc.STEPS["fast"], str(clip)) if ready else (None, None)
+    assert steps == [with_voice, with_voice, (None, None)]
 
 
 def test_a_voice_that_is_not_needed_any_more_is_not_sent_on(run, tmp_path):

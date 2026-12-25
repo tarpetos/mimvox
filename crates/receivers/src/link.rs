@@ -355,7 +355,7 @@ impl Link {
 
     async fn connected(&mut self, hello: &Hello) {
         let name = |text: &str| clean(text, MAX_NAME);
-        let State { device, models, busy, converts } = hello.state.clone().unwrap_or_default();
+        let State { device, models, busy, converts, accents } = hello.state.clone().unwrap_or_default();
         let models: Vec<Model> =
             models.iter().take(MAX_MODELS).map(|m| Model { id: name(&m.id), status: name(&m.status) }).collect();
         let mut event = json!({
@@ -367,6 +367,9 @@ impl Link {
         }
         if let Some(converts) = converts {
             event["converts"] = name(&converts).into();
+        }
+        if let Some(accents) = accents {
+            event["accents"] = name(&accents).into();
         }
         self.show(event).await;
     }

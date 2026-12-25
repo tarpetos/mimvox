@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 import soundfile as sf
-from mimvox_engine import aio, backends, block, config, licence, normox, reflang, rvc, server, tts
+from mimvox_engine import aio, backends, block, config, licence, normox, reflang, rvc, server, tts, zsvc
 from mimvox_engine.backends import SynthParams, clone, omnivoice_text
 from test_book import Backend
 
@@ -406,7 +406,7 @@ def test_the_state_is_told_when_it_changes(run, clip, tmp_path):
     first, told = run(body)
     models = [[(m["id"], m["status"]) for m in s["models"]] for s in told]
     idle = [{"id": "voxcpm", "status": "idle"}]
-    assert first == {"device": "RTX 4070", "models": idle, "busy": False, "converts": "missing"}
+    assert first == {"device": "RTX 4070", "models": idle, "busy": False, "converts": "missing", "accents": "missing"}
     assert models == [[("voxcpm", "ready")]] * 3 + [[("voxcpm", "paused")]]
     assert [s["busy"] for s in told] == [False, True, False, False]
 
@@ -513,6 +513,56 @@ def test_a_block_gets_the_sound_of_the_host_s_voice(run, clip, tmp_path, monkeyp
     assert made.startswith(b"RIFF")
     assert made.endswith(b"anna") == told["converted"]
     assert not list(tmp_path.glob("*-converted.wav"))
+
+
+class Accents:
+    def __init__(self, fail=None):
+        self.asked, self.fail = [], fail
+
+    async def convert(self, src, dst, ref, timeout=None, steps=0):
+        self.asked.append((ref, steps))
+        if self.fail is not None:
+            raise self.fail
+        dst.write_bytes(src.read_bytes() + b"anna")
+
+
+def too_little():
+    error = zsvc.ZsvcError("no memory")
+    error.memory = True
+    return error
+
+
+@pytest.mark.parametrize(
+    ("worker", "told"),
+    [
+        (Accents(), {"converted": True}),
+        (Accents(too_little()), {"converted": False, "trouble": "memory"}),
+        (Accents(zsvc.ZsvcError("no")), {"converted": False, "trouble": "failed"}),
+        (None, {"converted": False, "trouble": "failed"}),
+    ],
+)
+def test_a_native_accent_gets_the_voice_of_the_host(run, clip, tmp_path, monkeypatch, worker, told):
+    voice_clip = tmp_path / "timbre.wav"
+    voice_clip.write_bytes(clip.read_bytes())
+
+    async def body(engine, voice):
+        monkeypatch.setattr(zsvc, "get", lambda *_: worker)
+        given = asked(clip, tmp_path, timbre=str(voice_clip))
+        given["params"]["convert_steps"] = 6
+        engine.ask("1", "block.synth", **given)
+        await engine.done()
+        given["timbre"] = None
+        engine.ask("2", "block.synth", **given)
+        answers, _ = await engine.answered()
+        assert answers["2"]["error"]["code"] == "bad_request"
+        ((_, _, reference, params),) = voice.calls
+        assert (reference, params.timbre) == (str(clip), None)
+        return answers["1"]["result"]
+
+    result = run(body)
+    assert {k: v for k, v in result.items() if k in ("converted", "trouble")} == told
+    assert Path(result["path"]).read_bytes().endswith(b"anna") == told["converted"]
+    assert worker is None or worker.asked == [(str(voice_clip), 6)]
 
 
 @pytest.mark.parametrize("convert", ["x", {}, {"voice": 5}, {"voice": "a.voice", "index_rate": 7}])

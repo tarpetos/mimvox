@@ -222,6 +222,12 @@ async def stop_idle(asking: WorkerClient | None, until: float | None = None) -> 
     return stopped
 
 
+def for_want_of_memory(exc: Exception) -> bool:
+    if isinstance(exc, WorkerError):
+        return exc.code in ("no_memory", "no_vram")
+    return isinstance(exc, WorkerDied) and exc.memory
+
+
 class WorkerClient:
     def __init__(
         self,
