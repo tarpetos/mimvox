@@ -364,7 +364,7 @@ async def respeak(
         room = max(next_start - GAP_S - pos_s, MIN_AVAIL_S)
         return _Spot(pos_s, own, room, segment_factor(rate.per_char * len(said[i]), own, room, user_factor))
 
-    async def speak(i: int, factor: float) -> _Line | None:
+    async def speak(i: int, factor: float, early: bool) -> _Line | None:
         t0 = time.time()
         parts = tts.segment_text(said[i], backend.count_tokens, fixed=LINE_TOKENS, supported=backend.marks)
         if not parts:
@@ -386,6 +386,7 @@ async def respeak(
                     style=part.style,
                 ),
                 turn=zs.turn if zs is not None else None,
+                urgent=not early,
             )
             clips.append(await aio.run_io(_load_trimmed, path))
         clip, sr = _join(clips)
@@ -395,13 +396,14 @@ async def respeak(
     asked: dict[int, _Asked] = {}
 
     def ask(i: int, factor: float, early: bool) -> None:
-        asked[i] = _Asked(asyncio.create_task(speak(i, factor)), factor, early)
+        asked[i] = _Asked(asyncio.create_task(speak(i, factor, early)), factor, early)
 
     async def ask_ahead(i: int, last_end: float | None) -> None:
         """Line ``i`` and, with free lanes, the next ones, each where the lines before it should leave it."""
         width = LANES.width(backend, lang)
-        free = width - sum(not a.task.done() for a in asked.values())
-        for j in range(i, min(i + 2 * width, n) if width > 1 else i + 1):
+        most = width + LANES.deeper(backend)
+        free = most - sum(not a.task.done() for a in asked.values())
+        for j in range(i, min(i + most + width, n) if width > 1 else i + 1):
             if j > i and j not in asked and free <= 0:
                 return
             await read_to(j)
@@ -502,10 +504,14 @@ async def respeak(
             await aio.run_io(track.mix, pos, _fade(y))
             progress("speak", 5 + 90.0 * (i + 1) / n, segment=i, segments=n)
 
+    converts = zs is not None or worker is not None
     try:
+        if converts:
+            LANES.behind.add(todo.full)
         with normox.job():
             await aio.gather_or_cancel(produce(), consume())
     finally:
+        LANES.behind.discard(todo.full)
         for a in asked.values():
             a.task.cancel()
         await asyncio.gather(*(a.task for a in asked.values()), return_exceptions=True)

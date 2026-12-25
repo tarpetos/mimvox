@@ -9736,7 +9736,7 @@
                 },
                 "address": {
                   "type": "string",
-                  "description": "Its address without the code",
+                  "description": "Its address without the code; empty when only the code was given",
                   "examples": [
                     "mimvox://192.168.1.20:7862",
                     "mimvox-card://1"
@@ -9744,7 +9744,7 @@
                 },
                 "name": {
                   "type": "string",
-                  "description": "The name given with receivers.set, else the one the receiver gives itself, else its host"
+                  "description": "The name given with receivers.set, else the one the receiver gives itself, else its host; empty when none is known"
                 },
                 "on": {
                   "type": "boolean",
@@ -9759,12 +9759,14 @@
                     "string",
                     "null"
                   ],
-                  "description": "Why it is not connected: unreachable (that computer is off, asleep or in another network), closed (it is on, but no Mimvox waits for work there), firewall (it is on and gives no answer: a firewall is in the way, or on Windows no Mimvox waits there), silent (no answer from outside this network: off, or a firewall), not_allowed (this computer does not let Mimvox reach it), refused (the code is not the receiver's), protocol (its version of Mimvox does not fit this one), busy (it works for another computer), lost (the connection broke), needs_licence (another computer is turned on, but this one runs in Personal mode); null while connected, turned off or before the first try",
+                  "description": "Why it is not connected: unreachable (that computer is off, asleep or in another network), closed (it is on, but no Mimvox waits for work there), firewall (it is on and gives no answer: a firewall is in the way, or on Windows no Mimvox waits there), silent (no answer from outside this network: off, or a firewall), no_way (it is on, and the two networks let no direct connection through), no_server (the server that joins two networks does not answer), not_allowed (this computer does not let Mimvox reach it), refused (the code is not the receiver's), protocol (its version of Mimvox does not fit this one), busy (it works for another computer), lost (the connection broke), needs_licence (another computer is turned on, but this one runs in Personal mode); null while connected, turned off or before the first try",
                   "enum": [
                     "unreachable",
                     "closed",
                     "firewall",
                     "silent",
+                    "no_way",
+                    "no_server",
                     "not_allowed",
                     "refused",
                     "protocol",
@@ -9833,6 +9835,26 @@
                 "speech_s": {
                   "type": "number",
                   "description": "Seconds of speech in those blocks"
+                },
+                "trained_voices": {
+                  "type": "boolean",
+                  "description": "A trained voice may be sent there, so that it also gives the speech the sound of that voice; always true for a second card of this computer"
+                },
+                "converting": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Whether it gives speech the sound of a trained voice. ready; sending: a voice is on its way there; missing: it has no Voice training part; old: its Mimvox is an older one; memory and failed: it could not and is asked again after some minutes; null while it is not connected. In every case but ready this computer does it",
+                  "enum": [
+                    "ready",
+                    "sending",
+                    "missing",
+                    "old",
+                    "memory",
+                    "failed",
+                    null
+                  ]
                 }
               },
               "required": [
@@ -9848,7 +9870,9 @@
                 "models",
                 "busy",
                 "blocks",
-                "speech_s"
+                "speech_s",
+                "trained_voices",
+                "converting"
               ]
             }
           },
@@ -9886,7 +9910,7 @@
     {
       "name": "receivers.add",
       "summary": "Add a receiver",
-      "description": "Keeps the receiver, turned on, and answers at once; it connects in the background, and the receivers event says how that went. One with the same host and port is not added twice: it gets the new code and keeps its id and name. bad_request with reason address for a text that is not a receiver's address, with reason needs_licence for another computer in Personal mode.",
+      "description": "Keeps the receiver, turned on, and answers at once; it connects in the background, and the receivers event says how that went. One with the same host and port is not added twice: it gets the new code and keeps its id and name; nor is one known by its code alone. bad_request with reason address for a text that is not a receiver's address, with reason needs_licence for another computer in Personal mode.",
       "job": false,
       "events": [
         "receivers"
@@ -9896,7 +9920,7 @@
         "properties": {
           "address": {
             "type": "string",
-            "description": "The line the receiver shows, mimvox://<host>:<port>/<code>, or mimvox-card://<n> for graphics card n of this computer"
+            "description": "The line the receiver shows, mimvox://<host>:<port>/<code>, its code alone, or mimvox-card://<n> for graphics card n of this computer"
           }
         },
         "required": [
@@ -9919,7 +9943,7 @@
                 },
                 "address": {
                   "type": "string",
-                  "description": "Its address without the code",
+                  "description": "Its address without the code; empty when only the code was given",
                   "examples": [
                     "mimvox://192.168.1.20:7862",
                     "mimvox-card://1"
@@ -9927,7 +9951,7 @@
                 },
                 "name": {
                   "type": "string",
-                  "description": "The name given with receivers.set, else the one the receiver gives itself, else its host"
+                  "description": "The name given with receivers.set, else the one the receiver gives itself, else its host; empty when none is known"
                 },
                 "on": {
                   "type": "boolean",
@@ -9942,12 +9966,14 @@
                     "string",
                     "null"
                   ],
-                  "description": "Why it is not connected: unreachable (that computer is off, asleep or in another network), closed (it is on, but no Mimvox waits for work there), firewall (it is on and gives no answer: a firewall is in the way, or on Windows no Mimvox waits there), silent (no answer from outside this network: off, or a firewall), not_allowed (this computer does not let Mimvox reach it), refused (the code is not the receiver's), protocol (its version of Mimvox does not fit this one), busy (it works for another computer), lost (the connection broke), needs_licence (another computer is turned on, but this one runs in Personal mode); null while connected, turned off or before the first try",
+                  "description": "Why it is not connected: unreachable (that computer is off, asleep or in another network), closed (it is on, but no Mimvox waits for work there), firewall (it is on and gives no answer: a firewall is in the way, or on Windows no Mimvox waits there), silent (no answer from outside this network: off, or a firewall), no_way (it is on, and the two networks let no direct connection through), no_server (the server that joins two networks does not answer), not_allowed (this computer does not let Mimvox reach it), refused (the code is not the receiver's), protocol (its version of Mimvox does not fit this one), busy (it works for another computer), lost (the connection broke), needs_licence (another computer is turned on, but this one runs in Personal mode); null while connected, turned off or before the first try",
                   "enum": [
                     "unreachable",
                     "closed",
                     "firewall",
                     "silent",
+                    "no_way",
+                    "no_server",
                     "not_allowed",
                     "refused",
                     "protocol",
@@ -10016,6 +10042,26 @@
                 "speech_s": {
                   "type": "number",
                   "description": "Seconds of speech in those blocks"
+                },
+                "trained_voices": {
+                  "type": "boolean",
+                  "description": "A trained voice may be sent there, so that it also gives the speech the sound of that voice; always true for a second card of this computer"
+                },
+                "converting": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Whether it gives speech the sound of a trained voice. ready; sending: a voice is on its way there; missing: it has no Voice training part; old: its Mimvox is an older one; memory and failed: it could not and is asked again after some minutes; null while it is not connected. In every case but ready this computer does it",
+                  "enum": [
+                    "ready",
+                    "sending",
+                    "missing",
+                    "old",
+                    "memory",
+                    "failed",
+                    null
+                  ]
                 }
               },
               "required": [
@@ -10031,7 +10077,9 @@
                 "models",
                 "busy",
                 "blocks",
-                "speech_s"
+                "speech_s",
+                "trained_voices",
+                "converting"
               ]
             }
           },
@@ -10068,7 +10116,7 @@
     },
     {
       "name": "receivers.set",
-      "summary": "Turn a receiver on or off, or name it",
+      "summary": "Turn a receiver on or off, name it, or choose whether it gets trained voices",
       "description": "A receiver that is turned off is disconnected and stays in the list; a block it was making is made elsewhere. bad_request with reason needs_licence when another computer is turned on in Personal mode. not_found for an unknown id.",
       "job": false,
       "events": [
@@ -10088,6 +10136,10 @@
           "name": {
             "type": "string",
             "description": "New name; empty goes back to the receiver's own"
+          },
+          "trained_voices": {
+            "type": "boolean",
+            "description": "true lets trained voices be sent there while it helps; false deletes those it has and leaves the conversion to this computer, from the next block on"
           }
         },
         "required": [
@@ -10110,7 +10162,7 @@
                 },
                 "address": {
                   "type": "string",
-                  "description": "Its address without the code",
+                  "description": "Its address without the code; empty when only the code was given",
                   "examples": [
                     "mimvox://192.168.1.20:7862",
                     "mimvox-card://1"
@@ -10118,7 +10170,7 @@
                 },
                 "name": {
                   "type": "string",
-                  "description": "The name given with receivers.set, else the one the receiver gives itself, else its host"
+                  "description": "The name given with receivers.set, else the one the receiver gives itself, else its host; empty when none is known"
                 },
                 "on": {
                   "type": "boolean",
@@ -10133,12 +10185,14 @@
                     "string",
                     "null"
                   ],
-                  "description": "Why it is not connected: unreachable (that computer is off, asleep or in another network), closed (it is on, but no Mimvox waits for work there), firewall (it is on and gives no answer: a firewall is in the way, or on Windows no Mimvox waits there), silent (no answer from outside this network: off, or a firewall), not_allowed (this computer does not let Mimvox reach it), refused (the code is not the receiver's), protocol (its version of Mimvox does not fit this one), busy (it works for another computer), lost (the connection broke), needs_licence (another computer is turned on, but this one runs in Personal mode); null while connected, turned off or before the first try",
+                  "description": "Why it is not connected: unreachable (that computer is off, asleep or in another network), closed (it is on, but no Mimvox waits for work there), firewall (it is on and gives no answer: a firewall is in the way, or on Windows no Mimvox waits there), silent (no answer from outside this network: off, or a firewall), no_way (it is on, and the two networks let no direct connection through), no_server (the server that joins two networks does not answer), not_allowed (this computer does not let Mimvox reach it), refused (the code is not the receiver's), protocol (its version of Mimvox does not fit this one), busy (it works for another computer), lost (the connection broke), needs_licence (another computer is turned on, but this one runs in Personal mode); null while connected, turned off or before the first try",
                   "enum": [
                     "unreachable",
                     "closed",
                     "firewall",
                     "silent",
+                    "no_way",
+                    "no_server",
                     "not_allowed",
                     "refused",
                     "protocol",
@@ -10207,6 +10261,26 @@
                 "speech_s": {
                   "type": "number",
                   "description": "Seconds of speech in those blocks"
+                },
+                "trained_voices": {
+                  "type": "boolean",
+                  "description": "A trained voice may be sent there, so that it also gives the speech the sound of that voice; always true for a second card of this computer"
+                },
+                "converting": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Whether it gives speech the sound of a trained voice. ready; sending: a voice is on its way there; missing: it has no Voice training part; old: its Mimvox is an older one; memory and failed: it could not and is asked again after some minutes; null while it is not connected. In every case but ready this computer does it",
+                  "enum": [
+                    "ready",
+                    "sending",
+                    "missing",
+                    "old",
+                    "memory",
+                    "failed",
+                    null
+                  ]
                 }
               },
               "required": [
@@ -10222,7 +10296,9 @@
                 "models",
                 "busy",
                 "blocks",
-                "speech_s"
+                "speech_s",
+                "trained_voices",
+                "converting"
               ]
             }
           },
@@ -10293,7 +10369,7 @@
                 },
                 "address": {
                   "type": "string",
-                  "description": "Its address without the code",
+                  "description": "Its address without the code; empty when only the code was given",
                   "examples": [
                     "mimvox://192.168.1.20:7862",
                     "mimvox-card://1"
@@ -10301,7 +10377,7 @@
                 },
                 "name": {
                   "type": "string",
-                  "description": "The name given with receivers.set, else the one the receiver gives itself, else its host"
+                  "description": "The name given with receivers.set, else the one the receiver gives itself, else its host; empty when none is known"
                 },
                 "on": {
                   "type": "boolean",
@@ -10316,12 +10392,14 @@
                     "string",
                     "null"
                   ],
-                  "description": "Why it is not connected: unreachable (that computer is off, asleep or in another network), closed (it is on, but no Mimvox waits for work there), firewall (it is on and gives no answer: a firewall is in the way, or on Windows no Mimvox waits there), silent (no answer from outside this network: off, or a firewall), not_allowed (this computer does not let Mimvox reach it), refused (the code is not the receiver's), protocol (its version of Mimvox does not fit this one), busy (it works for another computer), lost (the connection broke), needs_licence (another computer is turned on, but this one runs in Personal mode); null while connected, turned off or before the first try",
+                  "description": "Why it is not connected: unreachable (that computer is off, asleep or in another network), closed (it is on, but no Mimvox waits for work there), firewall (it is on and gives no answer: a firewall is in the way, or on Windows no Mimvox waits there), silent (no answer from outside this network: off, or a firewall), no_way (it is on, and the two networks let no direct connection through), no_server (the server that joins two networks does not answer), not_allowed (this computer does not let Mimvox reach it), refused (the code is not the receiver's), protocol (its version of Mimvox does not fit this one), busy (it works for another computer), lost (the connection broke), needs_licence (another computer is turned on, but this one runs in Personal mode); null while connected, turned off or before the first try",
                   "enum": [
                     "unreachable",
                     "closed",
                     "firewall",
                     "silent",
+                    "no_way",
+                    "no_server",
                     "not_allowed",
                     "refused",
                     "protocol",
@@ -10390,6 +10468,26 @@
                 "speech_s": {
                   "type": "number",
                   "description": "Seconds of speech in those blocks"
+                },
+                "trained_voices": {
+                  "type": "boolean",
+                  "description": "A trained voice may be sent there, so that it also gives the speech the sound of that voice; always true for a second card of this computer"
+                },
+                "converting": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Whether it gives speech the sound of a trained voice. ready; sending: a voice is on its way there; missing: it has no Voice training part; old: its Mimvox is an older one; memory and failed: it could not and is asked again after some minutes; null while it is not connected. In every case but ready this computer does it",
+                  "enum": [
+                    "ready",
+                    "sending",
+                    "missing",
+                    "old",
+                    "memory",
+                    "failed",
+                    null
+                  ]
                 }
               },
               "required": [
@@ -10405,7 +10503,9 @@
                 "models",
                 "busy",
                 "blocks",
-                "speech_s"
+                "speech_s",
+                "trained_voices",
+                "converting"
               ]
             }
           },
@@ -10522,6 +10622,29 @@
           "out": {
             "type": "string",
             "description": "Absolute path of the WAV to write"
+          },
+          "convert": {
+            "type": "object",
+            "description": "Give the speech the sound of a trained voice of the host as well",
+            "properties": {
+              "voice": {
+                "type": "string",
+                "description": "Absolute path of the voice as the host sent it: numbers and settings, no pickle"
+              },
+              "index_rate": {
+                "type": "number",
+                "description": "How far the speech is drawn to the recordings, 0 to 1",
+                "default": 1
+              },
+              "pitch": {
+                "type": "integer",
+                "description": "Semitones",
+                "default": 0
+              }
+            },
+            "required": [
+              "voice"
+            ]
           }
         },
         "required": [
@@ -10551,6 +10674,19 @@
           "device": {
             "type": "string",
             "description": "Device the model ran on"
+          },
+          "converted": {
+            "type": "boolean",
+            "description": "With convert only: false when the WAV has the sound of the clip and not of the trained voice"
+          },
+          "trouble": {
+            "type": "string",
+            "description": "Why the host had better convert by itself: no such voice here, too little memory for both models, or another failure",
+            "enum": [
+              "voice",
+              "memory",
+              "failed"
+            ]
           }
         },
         "required": [
@@ -10559,6 +10695,21 @@
           "elapsed_s",
           "device"
         ]
+      }
+    },
+    {
+      "name": "block.forget",
+      "summary": "Forget the trained voices of the host",
+      "description": "For the listener of a receiver only. The model that converts drops a voice that came from a host.",
+      "job": false,
+      "internal": true,
+      "params": {
+        "type": "object",
+        "properties": {}
+      },
+      "result": {
+        "type": "object",
+        "properties": {}
       }
     },
     {
@@ -10634,12 +10785,21 @@
           "busy": {
             "type": "boolean",
             "description": "The engine generates speech itself or makes a block"
+          },
+          "converts": {
+            "type": "string",
+            "description": "Whether it can give speech the sound of a trained voice of the host: missing without the Voice training part",
+            "enum": [
+              "ready",
+              "missing"
+            ]
           }
         },
         "required": [
           "device",
           "models",
-          "busy"
+          "busy",
+          "converts"
         ]
       }
     },
@@ -10818,7 +10978,7 @@
                 },
                 "address": {
                   "type": "string",
-                  "description": "Its address without the code",
+                  "description": "Its address without the code; empty when only the code was given",
                   "examples": [
                     "mimvox://192.168.1.20:7862",
                     "mimvox-card://1"
@@ -10826,7 +10986,7 @@
                 },
                 "name": {
                   "type": "string",
-                  "description": "The name given with receivers.set, else the one the receiver gives itself, else its host"
+                  "description": "The name given with receivers.set, else the one the receiver gives itself, else its host; empty when none is known"
                 },
                 "on": {
                   "type": "boolean",
@@ -10841,12 +11001,14 @@
                     "string",
                     "null"
                   ],
-                  "description": "Why it is not connected: unreachable (that computer is off, asleep or in another network), closed (it is on, but no Mimvox waits for work there), firewall (it is on and gives no answer: a firewall is in the way, or on Windows no Mimvox waits there), silent (no answer from outside this network: off, or a firewall), not_allowed (this computer does not let Mimvox reach it), refused (the code is not the receiver's), protocol (its version of Mimvox does not fit this one), busy (it works for another computer), lost (the connection broke), needs_licence (another computer is turned on, but this one runs in Personal mode); null while connected, turned off or before the first try",
+                  "description": "Why it is not connected: unreachable (that computer is off, asleep or in another network), closed (it is on, but no Mimvox waits for work there), firewall (it is on and gives no answer: a firewall is in the way, or on Windows no Mimvox waits there), silent (no answer from outside this network: off, or a firewall), no_way (it is on, and the two networks let no direct connection through), no_server (the server that joins two networks does not answer), not_allowed (this computer does not let Mimvox reach it), refused (the code is not the receiver's), protocol (its version of Mimvox does not fit this one), busy (it works for another computer), lost (the connection broke), needs_licence (another computer is turned on, but this one runs in Personal mode); null while connected, turned off or before the first try",
                   "enum": [
                     "unreachable",
                     "closed",
                     "firewall",
                     "silent",
+                    "no_way",
+                    "no_server",
                     "not_allowed",
                     "refused",
                     "protocol",
@@ -10915,6 +11077,26 @@
                 "speech_s": {
                   "type": "number",
                   "description": "Seconds of speech in those blocks"
+                },
+                "trained_voices": {
+                  "type": "boolean",
+                  "description": "A trained voice may be sent there, so that it also gives the speech the sound of that voice; always true for a second card of this computer"
+                },
+                "converting": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Whether it gives speech the sound of a trained voice. ready; sending: a voice is on its way there; missing: it has no Voice training part; old: its Mimvox is an older one; memory and failed: it could not and is asked again after some minutes; null while it is not connected. In every case but ready this computer does it",
+                  "enum": [
+                    "ready",
+                    "sending",
+                    "missing",
+                    "old",
+                    "memory",
+                    "failed",
+                    null
+                  ]
                 }
               },
               "required": [
@@ -10930,7 +11112,9 @@
                 "models",
                 "busy",
                 "blocks",
-                "speech_s"
+                "speech_s",
+                "trained_voices",
+                "converting"
               ]
             }
           },
@@ -11007,12 +11191,21 @@
           "busy": {
             "type": "boolean",
             "description": "The engine generates speech itself or makes a block"
+          },
+          "converts": {
+            "type": "string",
+            "description": "Whether it can give speech the sound of a trained voice of the host: missing without the Voice training part",
+            "enum": [
+              "ready",
+              "missing"
+            ]
           }
         },
         "required": [
           "device",
           "models",
-          "busy"
+          "busy",
+          "converts"
         ]
       }
     },

@@ -52,18 +52,23 @@ pub fn offered(s: &AppState) -> bool {
 
 /// What is wrong with a pasted line.
 #[cfg(feature = "receivers")]
-fn wrong(line: &str) -> Option<Said> {
+fn wrong(line: &str, code_is_enough: bool) -> Option<Said> {
     use mimvox_receivers::address::{self, Address, AddressError};
+    let alone = !line.contains("://");
     match address::parse(line) {
         Ok(Address::Net { .. }) => None,
-        Ok(Address::Card(_)) | Err(AddressError::NotAnAddress) => Some(Said::key("receivers.not_address")),
+        Ok(Address::Code(_)) if code_is_enough => None,
+        Err(AddressError::BadCode) if alone && code_is_enough => Some(Said::key("receivers.bad_code_alone")),
+        Err(AddressError::NotAnAddress) if code_is_enough => Some(Said::key("receivers.not_code_or_address")),
+        Ok(_) | Err(AddressError::NotAnAddress) => Some(Said::key("receivers.not_address")),
+        Err(AddressError::BadCode) if alone => Some(Said::key("receivers.not_address")),
         Err(AddressError::NoCode) => Some(Said::key("receivers.no_code")),
         Err(AddressError::BadCode) => Some(Said::key("receivers.bad_code")),
     }
 }
 
 #[cfg(not(feature = "receivers"))]
-fn wrong(_: &str) -> Option<Said> {
+fn wrong(_: &str, _: bool) -> Option<Said> {
     None
 }
 
@@ -202,7 +207,7 @@ fn add(s: &mut AppState) {
     if line.trim().is_empty() || !ready(s) || s.receivers.add_req.is_some() {
         return;
     }
-    if let Some(said) = wrong(&line) {
+    if let Some(said) = wrong(&line, super::receiver::code_is_enough(s)) {
         s.receivers.error = Some((line, said));
         return;
     }
@@ -215,6 +220,14 @@ fn set_on(s: &mut AppState, id: &str, on: bool) {
     s.receivers.change_req = Some(req);
     if let Some(r) = s.receivers.list.receivers.iter_mut().find(|r| r.id == id) {
         r.on = on;
+    }
+}
+
+fn set_trained_voices(s: &mut AppState, id: &str, on: bool) {
+    let Some(req) = ask(s, protocol::receivers_trained_voices(id, on)) else { return };
+    s.receivers.change_req = Some(req);
+    if let Some(r) = s.receivers.list.receivers.iter_mut().find(|r| r.id == id) {
+        r.trained_voices = on;
     }
 }
 
@@ -271,6 +284,14 @@ fn look_of(s: &AppState, r: &Receiver) -> Look {
             let what = tf("receivers.silent_what", &[("port", &port(r))]);
             look(Tone::Warning, &t("receivers.unreachable"), Some(&what))
         }
+        Some("no_way") => {
+            let what = tf("receivers.no_way_what", &[("port", &port(r))]);
+            look(Tone::Warning, &t("receivers.no_way"), Some(&what))
+        }
+        Some("no_server") => look(Tone::Warning, &t("receivers.no_server"), Some(&t("receivers.no_server_what"))),
+        Some("unreachable") if r.address.is_empty() => {
+            look(Tone::Warning, &t("receivers.unreachable"), Some(&t("receivers.unreachable_code")))
+        }
         Some("not_allowed") => {
             let mac = cfg!(target_os = "macos");
             let what = if mac { t("receivers.not_allowed_mac") } else { t("receivers.not_allowed_what") };
@@ -289,8 +310,13 @@ fn look_of(s: &AppState, r: &Receiver) -> Look {
     }
 }
 
+/// One known by its code has no address; its port is then the usual one.
 fn port(r: &Receiver) -> &str {
-    r.address.rsplit_once(':').map_or("", |(_, port)| port)
+    r.address.rsplit_once(':').map_or("7862", |(_, port)| port)
+}
+
+fn called(r: &Receiver) -> String {
+    if r.name.is_empty() { t("receiver.other_computer") } else { r.name.clone() }
 }
 
 fn shares_a_model(s: &AppState, r: &Receiver) -> bool {
@@ -338,7 +364,14 @@ pub fn section(s: &AppState, p: Palette) -> El {
         .key("receivers-new")
         .w_full()
         .gap(8.0)
-        .children(empty.then(|| caption(tf("receivers.where", &[("switch", &t("receiver.turn_on"))]))))
+        .children(empty.then(|| {
+            let switch = t("receiver.turn_on");
+            caption(if super::receiver::code_is_enough(s) {
+                tf("receivers.where_code", &[("switch", &switch)])
+            } else {
+                tf("receivers.where", &[("switch", &switch)])
+            })
+        }))
         .child(
             row()
                 .key("receivers-new-line")
@@ -439,6 +472,11 @@ fn together(p: Palette, short: bool) -> El {
 
 fn address_field(s: &AppState, p: Palette, wrong: bool) -> El {
     let edit = &s.receivers.address;
+    let (name, hint) = if super::receiver::code_is_enough(s) {
+        (t("receivers.code_or_address"), t("receivers.code_or_address"))
+    } else {
+        (t("receivers.address"), "mimvox://".into())
+    };
     let rim = if wrong {
         p.bad.alpha(0.8)
     } else if edit.focused {
@@ -459,11 +497,11 @@ fn address_field(s: &AppState, p: Palette, wrong: bool) -> El {
         .child(
             rune::text_input(edit, ty::BODY)
                 .key("receivers-address")
-                .label(t("receivers.address"))
+                .label(name)
                 .single_line()
                 .w_full()
                 .color(p.text)
-                .placeholder("mimvox://", p.text_faint)
+                .placeholder(hint, p.text_faint)
                 .caret(p.accent, p.accent.alpha(0.35))
                 .on_edit(|s: &mut AppState| &mut s.receivers.address)
                 .on_submit(|s: &mut AppState, _| add(s)),
@@ -487,7 +525,7 @@ fn computer_row(s: &AppState, p: Palette, r: &Receiver) -> El {
     let id = &r.id;
     let facts = [device(r), made(r)].into_iter().flatten().collect::<Vec<_>>().join(" · ");
     let line = |said: String| text(said).font(ty::CAPTION).color(p.text_dim).wrap();
-    let name = text(r.name.clone()).key(format!("receiver-name-{id}")).font(ty::LABEL).color(p.text);
+    let name = text(called(r)).key(format!("receiver-name-{id}")).font(ty::LABEL).color(p.text);
     let info = col()
         .grow(1.0)
         .min_w(0.0)
@@ -496,7 +534,9 @@ fn computer_row(s: &AppState, p: Palette, r: &Receiver) -> El {
             row().w_full().gap(8.0).center_y().child(name.min_w(0.0).shrink().truncate()).child(badge(p, &said, tone)),
         )
         .children((!facts.is_empty()).then(|| line(facts)))
-        .children(what.map(line));
+        .children(what.map(line))
+        .child(trained_voices(s, p, r))
+        .children(converts_here(r).map(line));
     let mut actions = row().key(format!("receiver-actions-{id}")).gap(8.0).center_y().instant_changes();
     if s.receivers.confirm_remove.as_ref() == Some(id) {
         let gone = id.clone();
@@ -518,8 +558,8 @@ fn computer_row(s: &AppState, p: Palette, r: &Receiver) -> El {
             );
     } else {
         let (turned, asked, on) = (id.clone(), id.clone(), r.on);
-        let label = tf("receivers.switch", &[("name", &r.name)]);
-        let bin = tf("receivers.remove", &[("name", &r.name)]);
+        let label = tf("receivers.switch", &[("name", &called(r))]);
+        let bin = tf("receivers.remove", &[("name", &called(r))]);
         actions = actions
             .child(switch(
                 p,
@@ -534,6 +574,29 @@ fn computer_row(s: &AppState, p: Palette, r: &Receiver) -> El {
             }));
     }
     framed(p, format!("receiver-{id}")).child(info).child(actions)
+}
+
+/// Why the trained voices do not go there although they may.
+fn converts_here(r: &Receiver) -> Option<String> {
+    if !(r.on && r.connected && r.trained_voices) {
+        return None;
+    }
+    match r.converting.as_deref()? {
+        "missing" => Some(tf("receivers.trained_voices_missing", &[("part", &t("components.training.name"))])),
+        "old" => Some(t("receivers.trained_voices_old")),
+        _ => None,
+    }
+}
+
+fn trained_voices(s: &AppState, p: Palette, r: &Receiver) -> El {
+    let (id, on) = (r.id.clone(), r.trained_voices);
+    let label = t("receivers.trained_voices");
+    kit::checkbox_if(&p, on, ready(s) && licensed(s), &label, move |s| set_trained_voices(s, &id, !on))
+        .key(format!("receiver-trained-{}", r.id))
+        .gap(8.0)
+        .mt(6.0)
+        .items_center()
+        .help(tf("receivers.trained_voices_help", &[("part", &t("components.training.name"))]))
 }
 
 fn card_row(s: &AppState, p: Palette, card: &OtherCard) -> El {
@@ -568,6 +631,7 @@ fn demo(s: &mut AppState) {
         address: format!("mimvox://{id}:7862"),
         name: name.into(),
         on: true,
+        trained_voices: true,
         connected: true,
         device: Some(device.into()),
         models: vec![ReceiverModel { id: "omnivoice".into(), status: "ready".into() }],
@@ -581,6 +645,11 @@ fn demo(s: &mut AppState) {
     ];
 }
 
+fn scene_empty_code(s: &mut AppState) {
+    scene_empty(s);
+    super::receiver::demo_code(s);
+}
+
 fn scene_empty(s: &mut AppState) {
     super::settings::scene_receivers(s);
     licence::demo(s, true, true);
@@ -590,6 +659,12 @@ fn scene_two(s: &mut AppState) {
     scene_empty(s);
     demo(s);
     s.receivers.list.receivers[1].busy = false;
+}
+
+fn scene_trained_voices(s: &mut AppState) {
+    scene_two(s);
+    s.receivers.list.receivers[0].converting = Some("ready".into());
+    s.receivers.list.receivers[1].converting = Some("missing".into());
 }
 
 fn scene_working(s: &mut AppState) {
@@ -617,6 +692,22 @@ fn scene_firewall(s: &mut AppState) {
 
 fn scene_silent(s: &mut AppState) {
     broken(s, "silent");
+}
+
+fn scene_no_way(s: &mut AppState) {
+    broken(s, "no_way");
+}
+
+fn scene_no_server(s: &mut AppState) {
+    broken(s, "no_server");
+}
+
+/// Added by its code, and never reached yet.
+fn scene_code(s: &mut AppState) {
+    broken(s, "unreachable");
+    super::receiver::demo_code(s);
+    let r = &mut s.receivers.list.receivers[1];
+    (r.address, r.name) = Default::default();
 }
 
 fn scene_not_allowed(s: &mut AppState) {
@@ -697,12 +788,17 @@ pub(in crate::ui) fn scene_queue_books(s: &mut AppState) {
 pub fn scenes() -> &'static [super::Scene] {
     &[
         ("receivers_empty", scene_empty),
+        ("receivers_empty_code", scene_empty_code),
         ("receivers_two", scene_two),
+        ("receivers_trained_voices", scene_trained_voices),
         ("receivers_working", scene_working),
         ("receivers_unreachable", scene_unreachable),
         ("receivers_closed", scene_closed),
         ("receivers_firewall", scene_firewall),
         ("receivers_silent", scene_silent),
+        ("receivers_no_way", scene_no_way),
+        ("receivers_no_server", scene_no_server),
+        ("receivers_code", scene_code),
         ("receivers_not_allowed", scene_not_allowed),
         ("receivers_wrong_code", scene_wrong_code),
         ("receivers_other_version", scene_other_version),
@@ -802,18 +898,50 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "receivers")]
+    fn a_code_alone_is_taken_only_when_it_finds_its_computer() {
+        let mut s = running();
+        let code = "01234-56789-abcde-fghjk-mnpqrs";
+        for (enough, line, said) in [
+            (false, code, Some("receivers.not_address")),
+            (false, &code[3..], Some("receivers.not_address")),
+            (true, &code[3..], Some("receivers.bad_code_alone")),
+            (true, "my-computer", Some("receivers.not_code_or_address")),
+            (true, code, None),
+        ] {
+            assert_eq!(wrong(line, enough).map(|said| said.get()), said.map(t), "{line}");
+        }
+        s.receivers.address = TextEdit::new(code);
+        add(&mut s);
+        assert_eq!(s.receivers.error.as_ref().unwrap().1.get(), t("receivers.not_address"));
+        super::super::receiver::demo_code(&mut s);
+        add(&mut s);
+        assert_eq!(s.shell.asked, Some(vec![("receivers.add".into(), json!({ "address": code }))]));
+    }
+
+    #[test]
     fn each_reason_says_what_to_do() {
         let mut s = running();
         let mut seen = BTreeSet::new();
-        for (reason, names) in
-            [("unreachable", ""), ("closed", ""), ("firewall", "7862"), ("silent", "7862"), ("not_allowed", "")]
-        {
+        for (reason, names) in [
+            ("unreachable", ""),
+            ("closed", ""),
+            ("firewall", "7862"),
+            ("silent", "7862"),
+            ("no_way", "7862"),
+            ("no_server", ""),
+            ("not_allowed", ""),
+        ] {
             broken(&mut s, reason);
             let look = look_of(&s, &s.receivers.list.receivers[1]);
             let what = look.what.unwrap();
             assert!(what.contains(names) && !what.contains('{'), "{reason}: {what}");
             assert!(seen.insert(what), "{reason} says what another does");
         }
+        scene_code(&mut s);
+        let r = &s.receivers.list.receivers[1];
+        assert!(seen.insert(look_of(&s, r).what.unwrap()), "a wrong code is a reason of its own");
+        assert_eq!(called(r), t("receiver.other_computer"));
     }
 
     #[test]
@@ -827,6 +955,21 @@ mod tests {
         assert_eq!(s.shell.toasts.len(), 1);
         on_engine(&mut s, &EngineMsg::Response { id: 2, result: Ok(before) });
         assert!(s.receivers.list.receivers[0].on);
+    }
+
+    #[test]
+    fn trained_voices_go_to_a_computer_until_it_is_turned_off() {
+        let mut s = running();
+        let other = json!({ "id": "a", "address": "mimvox://192.168.1.31:7862", "on": true, "trained_voices": true });
+        s.receivers.list = serde_json::from_value(json!({ "receivers": [other] })).unwrap();
+        assert!(s.receivers.list.receivers[0].trained_voices);
+        let r =
+            Receiver { connected: true, converting: Some("missing".into()), ..s.receivers.list.receivers[0].clone() };
+        assert!(converts_here(&r).is_some());
+        assert_eq!(converts_here(&Receiver { trained_voices: false, ..r }), None);
+        set_trained_voices(&mut s, "a", false);
+        assert!(!s.receivers.list.receivers[0].trained_voices);
+        assert_eq!(s.shell.asked, Some(vec![("receivers.set".into(), json!({ "id": "a", "trained_voices": false }))]));
     }
 
     #[test]

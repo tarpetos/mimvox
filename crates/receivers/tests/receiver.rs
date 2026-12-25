@@ -1,4 +1,7 @@
-//! A receiver with an engine that needs no model, and hosts that reach it over TCP.
+//! A receiver with an engine that needs no model, and hosts that reach it.
+
+#[path = "common/meeting.rs"]
+mod meeting;
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -9,10 +12,12 @@ use mimvox_engine_client::{EngineClient, EngineConfig, SpawnOptions};
 use mimvox_receivers::address::Code;
 use mimvox_receivers::channel::{self, Folder, Incoming, Received};
 use mimvox_receivers::receiver::{Failure, Listen, Receiver, Status};
+use mimvox_receivers::through::{self, Standing};
 use mimvox_receivers::wire::{FileRef, Hello, Message, State};
 use mimvox_receivers::{PROTOCOL, code};
 use serde_json::{Value, json};
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use sha2::{Digest, Sha256};
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 #[cfg(not(target_os = "macos"))]
 use tokio::net::TcpSocket;
 use tokio::net::{TcpListener, TcpStream};
@@ -40,6 +45,7 @@ struct Setup {
     cfg: EngineConfig,
     port: u16,
     code: Code,
+    meeting: Option<String>,
     dir: tempfile::TempDir,
 }
 
@@ -59,6 +65,10 @@ impl Setup {
     }
 
     fn without_engine() -> Self {
+        Self::keeping(mimvox_receivers::KEEP)
+    }
+
+    fn keeping(keep: Duration) -> Self {
         let dir = tempfile::tempdir().unwrap();
         let data = dir.path().join("data");
         std::fs::create_dir(&data).unwrap();
@@ -72,9 +82,11 @@ impl Setup {
         };
         let (hub, exits) = Hub::new();
         let (tell, statuses) = unbounded_channel();
-        let receiver = Receiver::start(&tokio::runtime::Handle::current(), hub.clone(), move |s| drop(tell.send(s)));
+        let receiver = Receiver::start_keeping(&tokio::runtime::Handle::current(), hub.clone(), keep, move |s| {
+            drop(tell.send(s));
+        });
         let code = code::load_or_create(&cfg.data_dir).unwrap();
-        Self { receiver, statuses, hub, exits, cfg, port: 0, code, dir }
+        Self { receiver, statuses, hub, exits, cfg, port: 0, code, meeting: None, dir }
     }
 
     async fn start_engine(&mut self) {
@@ -108,8 +120,8 @@ impl Setup {
     }
 
     fn listen(&self, port: u16) {
-        let data_dir = self.cfg.data_dir.clone();
-        self.receiver.apply(Some(Listen { port, code: self.code.clone(), name: "attic".into(), data_dir }));
+        let (data_dir, meeting) = (self.cfg.data_dir.clone(), self.meeting.clone());
+        self.receiver.apply(Some(Listen { port, code: self.code.clone(), name: "attic".into(), data_dir, meeting }));
     }
 
     async fn status(&mut self) -> Status {
@@ -122,7 +134,7 @@ impl Setup {
 
     async fn until_listening(&mut self) -> u16 {
         loop {
-            if let Status::Listening(addr) = self.status().await {
+            if let Status::Listening(addr, _) = self.status().await {
                 return addr.port();
             }
         }
@@ -134,7 +146,10 @@ impl Setup {
 
     /// A host that knows what the engine can do: the hello has no models when the engine has not told them yet.
     async fn host(&self, name: &str) -> Host {
-        let mut host = self.early_host(name).await;
+        Self::informed(self.early_host(name).await).await
+    }
+
+    async fn informed(mut host: Host) -> Host {
         if host.state.models.is_empty() {
             host.state = host.new_state().await;
         }
@@ -142,7 +157,10 @@ impl Setup {
     }
 
     async fn early_host(&self, name: &str) -> Host {
-        let mut host = self.stranger(&self.code).await.unwrap();
+        self.greeted(self.stranger(&self.code).await.unwrap(), name).await
+    }
+
+    async fn greeted(&self, mut host: Host, name: &str) -> Host {
         host.say(&hello(name, PROTOCOL)).await;
         let Message::Hello(answer) = host.message().await else { panic!("no hello") };
         assert_eq!((answer.name.as_str(), answer.protocol), ("attic", PROTOCOL));
@@ -150,11 +168,29 @@ impl Setup {
         host
     }
 
+    /// A host that hands blocks over ahead, and comes back to them under the same `session`.
+    async fn planner(&self, name: &str, session: &str) -> Host {
+        let mut host = self.stranger(&self.code).await.unwrap();
+        let (app, name, system) = ("test".into(), name.into(), "linux".into());
+        let session = Some(session.into());
+        host.say(&Message::Hello(Hello { protocol: PROTOCOL, app, name, system, session, ..Hello::default() })).await;
+        let Message::Hello(answer) = host.message().await else { panic!("no hello") };
+        assert!(answer.ahead > 0);
+        host.state = answer.state.expect("the hello has no state");
+        if host.state.models.is_empty() {
+            host.state = host.new_state().await;
+        }
+        host
+    }
+
     async fn stranger(&self, code: &Code) -> Result<Host, channel::Fault> {
         self.over(self.connect().await, code).await
     }
 
-    async fn over(&self, stream: TcpStream, code: &Code) -> Result<Host, channel::Fault> {
+    async fn over<S>(&self, stream: S, code: &Code) -> Result<Host, channel::Fault>
+    where
+        S: AsyncRead + AsyncWrite + Send + Unpin + 'static,
+    {
         let path = FullPath::full(self.dir.path()).unwrap();
         let folder = Folder { path, private: true, max_file: 1 << 20 };
         let (tx, rx) = channel::connect(stream, code, folder).await?;
@@ -178,6 +214,15 @@ impl Setup {
         .await;
     }
 
+    async fn until_forgotten(&self, times: usize) {
+        soon("block.forget", async {
+            while self.asked("block.forget").len() < times {
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        })
+        .await;
+    }
+
     async fn end(self) {
         drop(self.receiver);
         let engine = self.hub.take_engine();
@@ -186,7 +231,8 @@ impl Setup {
 }
 
 fn hello(name: &str, protocol: u32) -> Message {
-    Message::Hello(Hello { protocol, app: "test".into(), name: name.into(), system: "linux".into(), state: None })
+    let (app, name, system) = ("test".into(), name.into(), "linux".into());
+    Message::Hello(Hello { protocol, app, name, system, ..Hello::default() })
 }
 
 struct Host {
@@ -194,6 +240,17 @@ struct Host {
     rx: channel::Receiver,
     state: State,
     dir: PathBuf,
+}
+
+const PART: usize = 4 << 20;
+
+struct Voice {
+    sha256: String,
+    parts: Vec<Vec<u8>>,
+}
+
+fn sha(bytes: &[u8]) -> String {
+    Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
 }
 
 type Failed = (Option<u64>, String, Option<String>);
@@ -234,6 +291,44 @@ impl Host {
         self.say(&Message::Run { id, op: "synth".into(), params, files }).await;
     }
 
+    /// Asks for a trained voice of these bytes to be kept, and tells which parts are asked for.
+    async fn voice(&mut self, id: u64, bytes: &[u8]) -> (Voice, Vec<String>) {
+        let parts: Vec<&[u8]> = bytes.chunks(PART).collect();
+        let files = (0..).zip(&parts).map(|(n, part)| {
+            let (role, name, sha256) = ("voice".into(), format!("{n}"), sha(part));
+            FileRef { role, name, sha256, size: part.len() as u64 }
+        });
+        let voice = Voice { sha256: sha(bytes), parts: parts.iter().map(|p| p.to_vec()).collect() };
+        let params = json!({ "sha256": voice.sha256, "size": bytes.len() });
+        self.say(&Message::Run { id, op: "voice".into(), params, files: files.collect() }).await;
+        match self.message().await {
+            Message::Need { id: of, sha256 } if of == id => (voice, sha256),
+            Message::Done { id: of, .. } if of == id => (voice, Vec::new()),
+            other => panic!("{other:?}"),
+        }
+    }
+
+    async fn part(&self, bytes: &[u8]) {
+        let path = self.dir.join("part");
+        std::fs::write(&path, bytes).unwrap();
+        self.tx.send_file(channel::hashed(&FullPath::full(path).unwrap()).await.unwrap()).await.unwrap();
+    }
+
+    async fn whole_voice(&mut self, id: u64, bytes: &[u8]) -> String {
+        let (voice, _) = self.voice(id, bytes).await;
+        for part in &voice.parts {
+            self.part(part).await;
+        }
+        assert!(matches!(self.message().await, Message::Done { id: of, .. } if of == id));
+        voice.sha256
+    }
+
+    async fn converted(&mut self, id: u64, text: &str, clip: FileRef, voice: &str) {
+        let convert = json!({ "voice": voice, "index_rate": 0.3, "pitch": -2, "path": "/etc/passwd" });
+        let params = json!({ "backend": "chatterbox", "text": text, "lang": "en", "convert": convert });
+        self.say(&Message::Run { id, op: "synth".into(), params, files: vec![clip] }).await;
+    }
+
     /// A block whose clip the receiver does not have.
     async fn begin(&mut self, id: u64, text: &str, clip: &[u8]) {
         let (named, file) = self.clip(clip).await;
@@ -247,6 +342,23 @@ impl Host {
         let Message::Done { id: of, result, files } = self.message().await else { panic!("not done") };
         assert_eq!((of, files.len(), &files[0].sha256), (id, 1, &sha256));
         (std::fs::read(file.path()).unwrap(), result)
+    }
+
+    /// Of several blocks: a file may overtake the `done` of the one before it.
+    async fn results(&mut self, count: usize) -> Vec<(u64, Vec<u8>)> {
+        let (mut files, mut made) = (std::collections::HashMap::new(), Vec::new());
+        while made.len() < count {
+            match self.next().await.unwrap() {
+                Incoming::File(Received { sha256, file, .. }) => {
+                    files.insert(sha256, std::fs::read(file.path()).unwrap());
+                }
+                Incoming::Message(Message::Done { id, files: named, .. }) => {
+                    made.push((id, files[&named[0].sha256].clone()));
+                }
+                other => panic!("{other:?}"),
+            }
+        }
+        made
     }
 
     async fn error(&mut self) -> Failed {
@@ -444,6 +556,253 @@ async fn one_block_at_a_time_and_a_cancelled_one_makes_room() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn blocks_handed_over_ahead_are_made_one_after_another() {
+    let mut s = Setup::new().await;
+    let mut host = s.planner("desk", "one").await;
+    s.long_block(&mut host, 1).await;
+    let (named, _) = host.clip(b"clip ").await;
+    for (id, text) in [(2, "two"), (3, "three"), (4, "four")] {
+        host.run(id, text, vec![named.clone()]).await;
+    }
+    host.say(&Message::Cancel { id: 3 }).await;
+    assert_eq!(host.error().await, error(3, "cancelled", None));
+    assert_eq!(s.asked("block.synth").len(), 1, "one at a time");
+    host.say(&Message::Cancel { id: 1 }).await;
+    assert_eq!(host.error().await, error(1, "cancelled", None));
+    let mut made = host.results(2).await;
+    made.sort();
+    assert_eq!(made, [(2, b"clip two".to_vec()), (4, b"clip four".to_vec())]);
+    let texts: Vec<_> = s.asked("block.synth").iter().map(|p| p["text"].clone()).collect();
+    assert_eq!(texts, ["wait", "two", "four"]);
+    host.say(&Message::Bye).await;
+    s.until_listening().await;
+    s.until_no_files().await;
+    s.end().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_clip_is_asked_for_again_when_the_block_it_was_asked_for_with_is_cancelled() {
+    let s = Setup::new().await;
+    let mut host = s.planner("desk", "one").await;
+    let (named, file) = host.clip(b"clip ").await;
+    let need = |id| Message::Need { id, sha256: vec![named.sha256.clone()] };
+    host.run(1, "one", vec![named.clone()]).await;
+    assert_eq!(host.message().await, need(1));
+    host.run(2, "two", vec![named.clone()]).await;
+    host.say(&Message::Cancel { id: 1 }).await;
+    assert_eq!(host.error().await, error(1, "cancelled", None));
+    assert_eq!(host.message().await, need(2));
+    host.tx.send_file(file).await.unwrap();
+    assert_eq!(host.result(2).await.0, b"clip two");
+    s.end().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_host_that_comes_back_gets_what_was_made_meanwhile() {
+    let mut s = Setup::new().await;
+    let mut host = s.planner("desk", "one").await;
+    s.long_block(&mut host, 1).await;
+    let (named, _) = host.clip(b"clip ").await;
+    host.run(2, "two", vec![named.clone()]).await;
+    host.run(3, "three", vec![named.clone()]).await;
+    host.say(&Message::Cancel { id: 1 }).await;
+    assert_eq!(host.error().await.0, Some(1));
+    drop(host);
+
+    let mut host = s.planner("desk", "one").await;
+    for (id, text) in [(2, "two"), (3, "three")] {
+        host.run(id, text, vec![named.clone()]).await;
+    }
+    let mut made = host.results(2).await;
+    made.sort();
+    assert_eq!(made, [(2, b"clip two".to_vec()), (3, b"clip three".to_vec())]);
+    assert_eq!(s.asked("block.synth").len(), 3, "a block was made twice");
+    host.say(&Message::Bye).await;
+    s.until_listening().await;
+    s.until_no_files().await;
+    s.end().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn an_answer_is_kept_until_the_host_says_that_it_has_it() {
+    let s = Setup::new().await;
+    let mut host = s.planner("desk", "one").await;
+    host.begin(1, "one", b"clip ").await;
+    host.result(1).await;
+    drop(host);
+
+    let mut host = s.planner("desk", "one").await;
+    let (named, _) = host.clip(b"clip ").await;
+    host.run(1, "one", vec![named.clone()]).await;
+    assert_eq!(host.result(1).await.0, b"clip one");
+    assert_eq!(s.asked("block.synth").len(), 1, "what was sent into a broken connection is made again");
+    host.say(&Message::Got { id: 1 }).await;
+    host.run(1, "one", vec![named]).await;
+    host.result(1).await;
+    assert_eq!(s.asked("block.synth").len(), 2);
+    s.end().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_block_that_ends_the_engine_fails_once_whatever_breaks() {
+    let mut s = Setup::new().await;
+    let mut host = s.planner("desk", "one").await;
+    let (named, _) = host.clip(b"clip ").await;
+    host.begin(1, "one", b"clip ").await;
+    host.result(1).await;
+    host.run(2, "crash", vec![named.clone()]).await;
+    drop(host);
+    soon("exit", s.exits.recv()).await.unwrap();
+    s.start_engine().await;
+
+    let mut host = s.planner("desk", "one").await;
+    host.run(2, "crash", vec![named]).await;
+    loop {
+        match host.message().await {
+            Message::Error { id: Some(2), .. } => break,
+            Message::State(_) => {}
+            other => panic!("{other:?}"),
+        }
+    }
+    assert_eq!(s.asked("block.synth").len(), 2, "it is made again");
+    s.end().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn blocks_that_are_kept_do_not_keep_another_host_out() {
+    let mut s = Setup::new().await;
+    let mut host = s.planner("desk", "one").await;
+    s.long_block(&mut host, 1).await;
+    drop(host);
+    let mut other = s.planner("laptop", "two").await;
+    s.until(connected("laptop")).await;
+    other.begin(1, "one", b"clip ").await;
+    assert_eq!(other.result(1).await.0, b"clip one");
+    s.end().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_host_that_stays_away_leaves_nothing_behind() {
+    let mut s = Setup::keeping(Duration::from_millis(50));
+    s.start_engine().await;
+    s.listen(0);
+    s.port = s.until_listening().await;
+    let mut host = s.planner("desk", "one").await;
+    host.whole_voice(1, b"timbre").await;
+    drop(host);
+    s.until_listening().await;
+    s.until_no_files().await;
+    s.until_forgotten(1).await;
+    s.end().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_block_gets_the_sound_of_a_trained_voice_of_the_host() {
+    let s = Setup::new().await;
+    let mut host = s.planner("desk", "one").await;
+    assert_eq!(host.state.converts.as_deref(), Some("ready"));
+    let sent = host.whole_voice(1, b"timbre").await;
+    host.begin(2, "one", b"clip ").await;
+    assert_eq!(host.result(2).await.0, b"clip one");
+    let (clip, _) = host.clip(b"clip ").await;
+    host.converted(3, "two", clip.clone(), &sent).await;
+    let (made, result) = host.result(3).await;
+    assert_eq!((made.as_slice(), &result["converted"]), (&b"timbr two"[..], &json!(true)));
+    let convert = &s.asked("block.synth")[1]["convert"];
+    let voice = PathBuf::from(convert["voice"].as_str().unwrap());
+    assert!(voice.starts_with(s.cfg.data_dir.join("tmp/receiver").as_path()), "{voice:?}");
+    assert_eq!(voice.file_name().unwrap().to_str(), Some(format!("{sent}.voice").as_str()));
+    assert_eq!(convert, &json!({ "voice": convert["voice"], "index_rate": 0.3, "pitch": -2 }));
+
+    for (id, other) in [(4, sha(b"another")), (5, "../../voices/anna/model".into())] {
+        host.converted(id, "three", clip.clone(), &other).await;
+        let (made, result) = host.result(id).await;
+        assert_eq!((made.as_slice(), &result["converted"]), (&b"clip three"[..], &Value::Null));
+    }
+    host.say(&Message::Run { id: 6, op: "forget".into(), params: json!({}), files: vec![] }).await;
+    assert!(matches!(host.message().await, Message::Done { id: 6, .. }));
+    assert!(!voice.exists());
+    s.until_forgotten(1).await;
+    host.converted(7, "four", clip, &sent).await;
+    assert_eq!(host.result(7).await.0, b"clip four");
+    s.end().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_break_in_a_trained_voice_costs_only_the_part_on_its_way() {
+    let mut s = Setup::new().await;
+    let mut host = s.planner("desk", "one").await;
+    let bytes: Vec<u8> = (0..PART * 2 + 7).map(|n| (n / PART) as u8 + 1).collect();
+    let (voice, lacking) = host.voice(1, &bytes).await;
+    assert_eq!(lacking, [sha(&voice.parts[0]), sha(&voice.parts[1]), sha(&voice.parts[2])]);
+    host.part(&voice.parts[1]).await;
+    host.begin(2, "one", b"clip ").await;
+    assert_eq!(host.result(2).await.0, b"clip one", "a block waits for the voice");
+    drop(host);
+
+    let mut host = s.planner("desk", "one").await;
+    assert_eq!(host.voice(1, &bytes).await.1, [sha(&voice.parts[0]), sha(&voice.parts[2])]);
+    host.part(&voice.parts[2]).await;
+    host.part(&voice.parts[0]).await;
+    assert!(matches!(host.message().await, Message::Done { id: 1, .. }));
+    let root = std::fs::read_dir(s.cfg.data_dir.join("tmp/receiver").as_path()).unwrap().next().unwrap().unwrap();
+    assert!(std::fs::read(root.path().join(format!("{}.voice", voice.sha256))).unwrap() == bytes);
+
+    drop(host);
+    let mut host = s.planner("desk", "one").await;
+    assert!(host.voice(4, &bytes).await.1.is_empty(), "it is sent again after a break");
+    host.say(&Message::Bye).await;
+    s.until_listening().await;
+    s.until_no_files().await;
+    s.until_forgotten(1).await;
+    s.end().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_trained_voice_goes_when_the_listening_ends_and_after_a_crash() {
+    let mut s = Setup::new().await;
+    let mut host = s.planner("desk", "one").await;
+    host.whole_voice(1, b"timbre").await;
+    s.receiver.apply(None);
+    s.until(Status::Off).await;
+    s.until_no_files().await;
+    s.until_forgotten(1).await;
+
+    let left = s.cfg.data_dir.join("tmp/receiver").as_path().join("77");
+    std::fs::create_dir_all(&left).unwrap();
+    std::fs::write(left.join(format!("{}.voice", sha(b"timbre"))), "timbre").unwrap();
+    s.listen(0);
+    s.until_listening().await;
+    s.until_no_files().await;
+    s.end().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn only_the_parts_of_a_trained_voice_are_taken() {
+    let s = Setup::new().await;
+    let mut host = s.planner("desk", "one").await;
+    let good = FileRef { role: "voice".into(), name: "0".into(), sha256: sha(b"timbre"), size: 6 };
+    let whole = |sha256: &str, size: u64| json!({ "sha256": sha256, "size": size });
+    let right = whole(&good.sha256, 6);
+    let bad = [
+        (whole("../../voices", 6), vec![good.clone()]),
+        (whole(&good.sha256, 7), vec![good.clone()]),
+        (whole(&good.sha256, 2 << 30), vec![good.clone()]),
+        (whole(&good.sha256, 0), vec![]),
+        (json!({}), vec![good.clone()]),
+        (right.clone(), vec![FileRef { name: "../0".into(), ..good.clone() }]),
+        (right.clone(), vec![FileRef { role: "reference".into(), ..good.clone() }]),
+        (right.clone(), vec![FileRef { sha256: "x".into(), ..good.clone() }]),
+        (right, vec![good.clone(), FileRef { name: "1".into(), ..good }]),
+    ];
+    for (id, (params, files)) in (1..).zip(bad) {
+        host.say(&Message::Run { id, op: "voice".into(), params, files }).await;
+        assert_eq!(host.error().await, error(id, "internal", Some("files")));
+    }
+    s.end().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn strangers_get_nothing_and_do_not_keep_a_host_out() {
     let mut s = Setup::new().await;
     let mut silent = Vec::new();
@@ -551,6 +910,38 @@ async fn the_host_stays_while_the_engine_starts_again() {
     // The engine deletes its temporary files when it starts, the clip with them.
     host.begin(3, "three", b"clip ").await;
     assert_eq!(host.result(3).await.0, b"clip three");
+    s.end().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_host_from_another_network_makes_a_block_and_turned_off_nothing_of_it_is_left() {
+    let mut s = Setup::idle(None).await;
+    let tasks = || tokio::runtime::Handle::current().metrics().num_alive_tasks();
+    let (at, meeting) = meeting::start().await;
+    let before = tasks();
+    s.meeting = Some(at.clone());
+    s.listen(0);
+    let known = |status: &Status| matches!(status, Status::Listening(_, Some(Standing::Known)));
+    while !known(&s.status().await) {}
+
+    let stream = soon("way", through::dial(&at, &s.code)).await.unwrap();
+    let host = s.greeted(s.over(stream, &s.code).await.unwrap(), "desk").await;
+    let mut host = Setup::informed(host).await;
+    s.until(connected("desk")).await;
+    host.begin(1, "one", b"clip ").await;
+    assert_eq!(host.result(1).await.0, b"clip one");
+    assert!(through::dial(&at, &Code::random()).await.is_err());
+
+    s.receiver.apply(None);
+    s.until(Status::Off).await;
+    drop(host);
+    soon("end of the tasks", async {
+        while tasks() > before {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+    })
+    .await;
+    assert!(!meeting.is_finished());
     s.end().await;
 }
 

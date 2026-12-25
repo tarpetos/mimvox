@@ -9,10 +9,11 @@ import dataclasses
 import itertools
 import logging
 import math
+from collections import deque
 from collections.abc import Callable
 from pathlib import Path
 
-from . import aio, backends, reflang, zsvc
+from . import aio, backends, reflang, rvc, zsvc
 from .backends import SynthParams, TtsBackend
 from .backends.omnivoice import OMNIVOICE, reference_for
 from .registry import EngineError
@@ -31,6 +32,9 @@ CPU_TIMES = 10.0  # how much slower than a card a processor is taken to be until
 FORGET_S = 600.0
 MEASURES = 3  # one block may have been held up by other work
 TRIAL_PAUSE = 10.0  # times the length of a trial that did not help
+AHEAD_S = 120.0  # of work handed over ahead
+FAR = 0.05  # the part of a block's time that goes to the way there and back, from which work is handed over ahead
+USUAL_SIZE = 200 + FIXED_CHARS
 
 Kind = tuple[str, str, bool]  # what a speed is measured of: OmniVoice makes the first block in fewer steps
 
@@ -53,15 +57,17 @@ class Block:
         reference: str,
         params: SynthParams,
         turn: asyncio.Lock | None,
+        conversion: rvc.Conversion | None = None,
     ) -> None:
         self.seq, self.backend, self.text, self.lang = seq, backend, text, lang
-        self.reference, self.params, self.turn = reference, params, turn
+        self.reference, self.params, self.turn, self.conversion = reference, params, turn, conversion
         self.kind: Kind = (backend.name, params.quality, params.first)
         self.size = len(text) + FIXED_CHARS
         self.done: asyncio.Future[Path] = asyncio.get_running_loop().create_future()
         self.context = contextvars.copy_context()  # the client's language, for the sentences of errors
         self.alone = False  # asked for while no other was there
         self.attempts: list[Attempt] = []
+        self.queued: Attempt | None = None  # handed over ahead to a lane that is still busy with another block
         self.tried = itertools.count(1)
         self.refused: set[Lane] = set()
         self.lost_by: set[Lane] = set()
@@ -84,6 +90,8 @@ class Attempt:
         self.unknown = lane.speed(block.kind) is None
         self.cold = False  # something is prepared first: its time says nothing about the lane's speed
         self.lost = False
+        self.queued = False
+        self.converted = False  # it has the sound of the trained voice already
         self.task: asyncio.Task[Path] | None = None
         out = Path(block.params.out_path)
         self.out = out.with_name(f"{out.stem}.{block.seq}-{next(block.tried)}{out.suffix}")
@@ -126,6 +134,9 @@ class Lane:
 
     def __init__(self) -> None:
         self.attempt: Attempt | None = None
+        self.queue: deque[Attempt] = deque()  # handed over ahead, in the order they are made
+        self.takes = 0  # how many it can be handed over ahead
+        self._ways: tuple[tuple[float, ...], float] = ((), 0.0)
         self.idle_since = 0.0
         self.made_at = 0.0
         self.rests_until = 0.0
@@ -154,8 +165,20 @@ class Lane:
         assert attempt.task is not None
         attempt.task.cancel()
 
+    def way(self, ran: float, worked: float) -> None:
+        """What part of a block's time the lane did not work."""
+        before = self._ways[0] if _now() - self._ways[1] < FORGET_S else ()
+        self._ways = ((*before, 1 - worked / ran)[-MEASURES:] if ran > 0 else before, _now())
+
+    def far(self) -> bool:
+        ways, at = self._ways
+        return len(ways) == MEASURES and _now() - at < FORGET_S and sorted(ways)[(len(ways) - 1) // 2] > FAR
+
     def freed(self) -> None:
         """Its block ended, one way or another."""
+
+    def work_over(self) -> None:
+        """No block is asked for any more."""
 
     def resting(self) -> bool:
         return _now() < self.rests_until
@@ -299,6 +322,7 @@ class Lanes:
         self.host = Host()
         self.receivers: list[Lane] = []  # those turned on, connected or not
         self.listeners: set[Callable[[], None]] = set()  # called on the loop when a width may have changed
+        self.behind: set[Callable[[], bool]] = set()  # each says whether made blocks wait for this computer's converter
         self._open: list[Block] = []  # in the order they were asked for
         self._seq = itertools.count()
         self._asked = 0.0  # when the latest block was
@@ -314,6 +338,19 @@ class Lanes:
             return 1
         return len(there) + (self._host_helps(backend, there) and not self.host.resting()) + 1
 
+    def deeper(self, backend: TtsBackend) -> int:
+        """How many blocks more to ask for, to be handed over ahead."""
+        return sum(self._ahead(lane, backend) for lane in self._there(backend))
+
+    def _ahead(self, lane: Lane, backend: TtsBackend) -> int:
+        """A lane that is far away would stand idle between two blocks. Where the converter falls behind, it is this
+        computer that would keep the lane waiting."""
+        pace = lane.pace(backend) if lane.takes else None
+        if pace is None or not (lane.far() or any(behind() for behind in self.behind)):
+            return 0
+        sizes = [b.size for b in self._open] or [USUAL_SIZE]
+        return max(1, min(lane.takes, int(AHEAD_S * len(sizes) / (pace * sum(sizes)))))
+
     async def synthesize(
         self,
         backend: TtsBackend,
@@ -322,9 +359,13 @@ class Lanes:
         reference: str,
         params: SynthParams,
         turn: asyncio.Lock | None = None,
+        urgent: bool = False,
+        conversion: rvc.Conversion | None = None,
     ) -> str:
         """As ``TtsBackend.synthesize``. ``turn``: the converter's lock, taken around a block on this computer's own
-        models. Cancelling the caller's task cancels the block on every lane."""
+        models. ``urgent``: the work waits for this block, so it goes before those handed over. ``conversion``: what the
+        block still needs; a receiver may do it too and it is then ``done``. Cancelling the caller's task cancels the
+        block on every lane."""
         if not self.receivers:
             async with zsvc.gpu_turn(turn):
                 loaded, began = backend.loaded(), _now()
@@ -333,9 +374,14 @@ class Lanes:
                 self.host.learn(Block(-1, backend, text, lang, reference, params, None), _now() - began)
             return made
         await backend.look_at_card()
-        block = Block(next(self._seq), backend, text, (lang or "").lower(), reference, params, turn)
+        block = Block(next(self._seq), backend, text, (lang or "").lower(), reference, params, turn, conversion)
         block.alone = not self._open
-        self._open.append(block)
+        if urgent:
+            self._open.insert(0, block)
+            for lane in self.receivers:
+                self.take_back(lane)
+        else:
+            self._open.append(block)
         self._asked = _now()
         self._schedule()
         try:
@@ -352,9 +398,18 @@ class Lanes:
             raise
         finally:
             self._open.remove(block)
+            if block.queued is not None:
+                self._withdraw(block.queued)
             if not self._open:
                 self._stop_measuring()
+                self.work_over()
             self._schedule()
+
+    def work_over(self) -> None:
+        """Made blocks that wait for the converter are work too, although none is asked for meanwhile."""
+        if not self._open and not self.behind:
+            for lane in self.receivers:
+                lane.work_over()
 
     def _stop_measuring(self) -> None:
         """The work is over, so no lane goes on only to be measured."""
@@ -376,8 +431,10 @@ class Lanes:
         return [lane for lane in self.receivers if lane.usable(backend) and not lane.resting()]
 
     def _host_helps(self, backend: TtsBackend, there: list[Lane]) -> bool:
-        """Not where it would load a model onto the processor that a receiver runs on a card, unless it is known to be
-        as quick there."""
+        """Not while blocks wait for its converter, which its own speech would only hold up. Nor where it would load a
+        model onto the processor that a receiver runs on a card, unless it is known to be as quick there."""
+        if there and any(behind() for behind in self.behind):
+            return False
         cards = [lane for lane in there if lane.on_card(backend)]
         if self.host.on_card(backend) or not cards:
             return True
@@ -415,7 +472,10 @@ class Lanes:
             if block.done.done() or not all(a.late() for a in relied_on):
                 continue
             at_it = [a.lane for a in block.attempts]
-            ends = {o: free_in[o] + self._cost(o, block) for o in self._candidates(block) if o not in at_it}
+            able = self._candidates(block)
+            if block.queued is not None and block.queued.lane not in able:
+                able.append(block.queued.lane)  # its connection broke; it goes on with what it has
+            ends = {o: free_in[o] + self._cost(o, block) for o in able if o not in at_it}
             if not ends:
                 if not at_it:
                     block.done.set_exception(block.error or EngineError("internal", "no lane can make this block"))
@@ -424,9 +484,14 @@ class Lanes:
             if relied_on and ends[best] >= min(a.left() for a in relied_on):
                 continue
             if best.attempt is None:
+                if block.queued is not None:
+                    self._withdraw(block.queued)
                 self._start(best, block)
             elif not relied_on:
                 waiting.append(block)
+                room = block.queued is None and len(best.queue) < self._ahead(best, block.backend)
+                if room and best.measured(block.kind):
+                    self._hand_over(best, block)
             else:
                 continue
             free_in[best] = ends[best]
@@ -521,24 +586,67 @@ class Lanes:
         attempt = Attempt(block, lane, self._cost(lane, block), trial)
         lane.attempt = attempt
         block.attempts.append(attempt)
+        self._run(attempt)
+
+    def _hand_over(self, lane: Lane, block: Block) -> None:
+        attempt = block.queued = Attempt(block, lane, self._cost(lane, block))
+        attempt.queued = True
+        lane.queue.append(attempt)
+        self._run(attempt)
+
+    def _withdraw(self, attempt: Attempt) -> None:
+        attempt.lane.queue.remove(attempt)
+        attempt.block.queued = None
+        attempt.lost = True
+        assert attempt.task is not None
+        attempt.task.cancel()
+
+    def take_back(self, lane: Lane) -> None:
+        """What was handed over and has not begun is planned anew."""
+        for attempt in list(lane.queue):
+            self._withdraw(attempt)
+
+    def _next(self, lane: Lane) -> None:
+        """The lane has begun the next of the blocks that were handed over to it."""
+        if lane.attempt is not None or not lane.queue:
+            return
+        attempt = lane.attempt = lane.queue.popleft()
+        attempt.block.queued, attempt.queued, attempt.began = None, False, _now()
+        attempt.block.attempts.append(attempt)
+
+    def _run(self, attempt: Attempt) -> None:
+        lane, block = attempt.lane, attempt.block
         attempt.task = asyncio.get_running_loop().create_task(lane.make(attempt), name="lane", context=block.context)
         attempt.task.add_done_callback(lambda task: self._ended(attempt, task))
 
     def _ended(self, attempt: Attempt, task: asyncio.Task[Path]) -> None:
         block, lane = attempt.block, attempt.lane
-        lane.attempt, lane.idle_since = None, _now()
-        block.attempts.remove(attempt)
+        if not attempt.queued:
+            lane.attempt, lane.idle_since = None, _now()
+            block.attempts.remove(attempt)
+        elif attempt.lost:
+            aio.spawn(aio.run_io(_remove, attempt.out), name="lane-tidy")
+            return
+        else:
+            lane.queue.remove(attempt)
+            block.queued = None
         if attempt.trial:
             lane.tried(block.kind, attempt.ran())
         lane.freed()
         rested = lane.rests_until
         if task.cancelled():
-            pass
+            self._next(lane)
         elif (exc := task.exception()) is not None:
             self._failed(attempt, exc)
+            if lane is not self.host and not isinstance(exc, Refused):
+                self.take_back(lane)
+            self._next(lane)
         else:
+            self._next(lane)
             lane.worked()
             if not block.done.done():
+                if block.conversion is not None:
+                    block.conversion.done = attempt.converted
                 block.done.set_result(task.result())
                 log.info(
                     "block %s %s %d chars on %s in %.2fs%s",
@@ -553,6 +661,8 @@ class Lanes:
                     if not other.cold:
                         other.lane.at_least(block, other.ran())
                     other.lane.drop(other)
+                if block.queued is not None:
+                    self._withdraw(block.queued)
                 if self.host.loading is not None and not self._host_helps(block.backend, self._there(block.backend)):
                     self.host.loading.cancel()
                 self._schedule()

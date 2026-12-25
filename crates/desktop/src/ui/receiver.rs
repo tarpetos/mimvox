@@ -5,14 +5,15 @@ use std::time::Duration;
 use mimvox_receivers::address::{self as pairing, Code};
 use mimvox_receivers::firewall::{self, Allowed, Firewall};
 use mimvox_receivers::receiver::{self as listener, Failure, Listen, Receiver, Status};
+use mimvox_receivers::through::{self, Standing};
 use mimvox_receivers::{PORT, code};
-use rune::{Align, Cx, El, ScrollSpec, Tx, col, el, row, text};
+use rune::{Align, Anim, Cx, El, ScrollSpec, Spring, Transition, Tx, col, el, row, text};
 use serde_json::{Value, json};
 
-use super::components::{Button, Tone, badge, glass_card, icon_el, icons, segmented, switch};
+use super::components::{Button, Tone, badge, glass_card, icon_el, icons, segmented, segmented_fill_sized, switch};
 use super::setuprun;
 use super::shell::{self, EngineStatus};
-use super::theme::{self, Palette, radius, ty};
+use super::theme::{self, Palette, motion, radius, ty};
 use super::voices::kit;
 use super::{licence, modules, playbar, settings};
 use crate::i18n::{t, tf};
@@ -28,23 +29,32 @@ const ADDRESSES_SHOWN: usize = 4;
 const SPEECH_RECOGNITION: &str = "runtime/models/whisper/large-v3-turbo.pt";
 /// How long the copied address stays on the clipboard.
 const COPY_CLEAR: Duration = Duration::from_secs(10 * 60);
+const COPIED_S: f64 = 1.6;
 
 pub struct ReceiverState {
     on: bool,
     unsaved: bool,
     address: Option<IpAddr>,
     addresses: Vec<IpAddr>,
+    /// The code alone is shown, not the address.
+    by_code: bool,
     looked: bool,
     code: Option<Code>,
     code_failed: bool,
     status: Status,
     confirm_new_code: bool,
+    /// How often a new code was asked for in this run: each time turns the icon once more.
+    renewed: u16,
+    /// The copy icon is a tick until then, on the app's clock.
+    copied_until: Option<f64>,
     /// A computer has connected at least once: a firewall whose rules cannot be read is not in the way.
     reached: bool,
     /// None until it was looked at.
     firewall: Option<Firewall>,
     /// The question of Windows is open.
     allowing: bool,
+    /// The server where two computers in different networks find each other.
+    meeting: Option<String>,
     /// When a block was last being made, on the app's clock.
     worked_at: Option<f64>,
 }
@@ -52,7 +62,8 @@ pub struct ReceiverState {
 impl Default for ReceiverState {
     fn default() -> Self {
         let real = !shell::headless_run() && !cfg!(test);
-        ReceiverState::from_saved(&real.then(|| super::onboarding::setting(SETTINGS_KEY)).flatten().unwrap_or_default())
+        let saved = real.then(|| super::onboarding::setting(SETTINGS_KEY)).flatten().unwrap_or_default();
+        ReceiverState { meeting: through::meeting().filter(|_| real), ..ReceiverState::from_saved(&saved) }
     }
 }
 
@@ -63,20 +74,29 @@ impl ReceiverState {
             unsaved: false,
             address: saved["address"].as_str().and_then(|a| a.parse().ok()),
             addresses: Vec::new(),
+            by_code: saved["by_code"] == json!(true),
             looked: false,
             code: None,
             code_failed: false,
             status: Status::Off,
             confirm_new_code: false,
+            renewed: 0,
+            copied_until: None,
             reached: saved["reached"] == json!(true),
             firewall: None,
             allowing: false,
+            meeting: None,
             worked_at: None,
         }
     }
 
     fn to_saved(&self) -> Value {
-        json!({ "on": self.on, "address": self.address.map(|a| a.to_string()), "reached": self.reached })
+        json!({
+            "on": self.on,
+            "address": self.address.map(|a| a.to_string()),
+            "by_code": self.by_code,
+            "reached": self.reached,
+        })
     }
 }
 
@@ -85,9 +105,19 @@ pub fn on(s: &AppState) -> bool {
     s.receiver.on
 }
 
+/// A code finds its computer without an address.
+pub fn code_is_enough(s: &AppState) -> bool {
+    s.receiver.meeting.is_some()
+}
+
 /// The parts of setup a receiver uses beside the engine: a host is in Commercial mode and sends no other model's work.
 pub fn needs(id: &str) -> bool {
-    licence::allowed(id)
+    licence::allowed(id) || id == "training"
+}
+
+/// What a part is for on this computer.
+pub fn part_what(s: &AppState, c: &setuprun::Component) -> String {
+    if on(s) && c.id == "training" { t("receiver.training_what") } else { c.what() }
 }
 
 pub fn working(s: &AppState) -> bool {
@@ -205,8 +235,18 @@ fn open_settings(s: &AppState, found: Firewall) {
     }
 }
 
-/// What the firewall keeps out, while nobody is connected.
+fn standing(s: &AppState) -> Option<Standing> {
+    match s.receiver.status {
+        Status::Listening(_, standing) => standing,
+        _ => None,
+    }
+}
+
+/// What the firewall keeps out, while nobody is connected and there is no way around it.
 fn blocked(s: &AppState) -> Option<Firewall> {
+    if matches!(standing(s), Some(Standing::Asking | Standing::Known)) {
+        return None;
+    }
     match s.receiver.firewall? {
         Firewall::Open | Firewall::Unknown => None,
         Firewall::Linux if s.receiver.reached => None,
@@ -228,6 +268,15 @@ pub fn settle(s: &mut AppState, tx: &mut Tx) -> bool {
     if on(s) && s.screen == Screen::Onboarding && s.onboarding.runtime_present && !setuprun::running(s) {
         shell::set_screen(s, Screen::Receiver);
         changed = true;
+    }
+    if let Some(until) = s.receiver.copied_until {
+        if s.shell.now < until {
+            tx.wake_at(until);
+        } else {
+            s.receiver.copied_until = None;
+            tx.animated();
+            changed = true;
+        }
     }
     if s.shell.scripted() {
         return changed;
@@ -309,7 +358,8 @@ fn apply(s: &AppState, code: Option<Code>) {
     }
     if let Some(h) = hosting.as_mut() {
         let data_dir = s.shell.data_dir.clone();
-        let want = code.map(|code| Listen { port: PORT, code, name: h.name.clone(), data_dir });
+        let (name, meeting) = (h.name.clone(), s.receiver.meeting.clone());
+        let want = code.map(|code| Listen { port: PORT, code, name, data_dir, meeting });
         if h.applied != want {
             h.applied = want.clone();
             h.receiver.apply(want);
@@ -322,6 +372,7 @@ pub fn stop_on_exit() {
     let hosting = HOSTING.lock().unwrap_or_else(|e| e.into_inner()).take();
     if let Some(Hosting { rt, receiver, .. }) = hosting {
         drop(receiver);
+        rt.block_on(through::left());
         rt.shutdown_timeout(Duration::from_secs(1));
     }
 }
@@ -353,22 +404,37 @@ fn line(s: &AppState) -> Option<String> {
     Some(pairing::line(&address(s)?.to_string(), PORT, s.receiver.code.as_ref()?))
 }
 
+/// The code without an address is shown.
+fn by_code(s: &AppState) -> bool {
+    s.receiver.by_code && code_is_enough(s)
+}
+
+/// The line to enter on the other computer.
+fn shown_line(s: &AppState) -> Option<String> {
+    if by_code(s) { s.receiver.code.as_ref().map(Code::grouped) } else { line(s) }
+}
+
 fn copy(s: &mut AppState, tx: &mut Tx) {
-    if let Some(line) = line(s) {
+    if let Some(line) = shown_line(s) {
         let _ = tx.copy_secret(line, COPY_CLEAR);
-        shell::toast(s, Tone::Success, t("receiver.copied"));
+        let until = tx.clock().max(s.shell.now) + COPIED_S;
+        s.receiver.copied_until = Some(until);
+        tx.wake_at(until);
     }
 }
 
 fn new_code(s: &mut AppState) {
     s.receiver.confirm_new_code = false;
+    s.receiver.renewed = s.receiver.renewed.wrapping_add(1);
+    s.receiver.copied_until = None;
     if s.shell.scripted() {
         return;
     }
     match code::rotate(&s.shell.data_dir) {
         Ok(code) => {
             s.receiver.code = Some(code);
-            shell::toast(s, Tone::Success, t("receiver.new_code_made"));
+            let made = if by_code(s) { t("receiver.code_made") } else { t("receiver.new_code_made") };
+            shell::toast(s, Tone::Success, made);
         }
         Err(e) => shell::toast(s, Tone::Danger, super::errors::logged(&t("receiver.code_unsaved"), e)),
     }
@@ -492,11 +558,11 @@ fn look(s: &AppState) -> Look {
             said(Link::Wave, tf("receiver.working", &[("name", name)]))
         }
         Status::Connected { name } => said(Link::Quiet, tf("receiver.connected", &[("name", name)])),
-        Status::Listening(_) if address(s).is_none() => {
+        Status::Listening(..) if address(s).is_none() => {
             broken(Tone::Warning, t("receiver.no_network"), t("receiver.no_network_detail"))
         }
-        Status::Listening(_) if let Some(found) = blocked(s) => firewall_look(found),
-        Status::Listening(_) if matches!(s.shell.engine, EngineStatus::Ready { .. }) => {
+        Status::Listening(..) if let Some(found) = blocked(s) => firewall_look(found),
+        Status::Listening(..) if matches!(s.shell.engine, EngineStatus::Ready { .. }) => {
             said(Link::Dots, t("receiver.waiting"))
         }
         _ => said(Link::Dots, t("receiver.getting_ready")),
@@ -593,35 +659,68 @@ fn caption(p: Palette, said: String) -> El {
 }
 
 fn address_card(s: &AppState, p: Palette) -> Option<El> {
-    let well = row()
-        .key("receiver-address-well")
+    let by_code = by_code(s);
+    let line = text(shown_line(s)?)
+        .key(if by_code { "receiver-code" } else { "receiver-address" })
+        .font(ty::NUM)
+        .color(p.text)
+        .wrap();
+    let line = row()
+        .key(format!("receiver-line-{}-{by_code}", s.receiver.renewed))
         .grow(1.0)
         .min_w(0.0)
-        .min_h(34.0)
-        .px(12.0)
-        .py(8.0)
+        .transition(Transition::offset(0.0, 8.0).combined(Transition::opacity()))
+        .transition_motion(motion::SOFT, Anim::INSTANT)
+        .child(line);
+    let well = row()
+        .key("receiver-address-well")
+        .w_full()
+        .min_h(40.0)
+        .pl(14.0)
+        .pr(5.0)
+        .py(4.0)
+        .gap(2.0)
         .center_y()
         .radius(radius::CONTROL)
         .fill(p.well)
         .border(1.0, p.well_rim)
-        .child(text(line(s)?).key("receiver-address").font(ty::NUM).color(p.text).wrap());
-    let copy = Button::new(t("receiver.copy")).primary().key("receiver-copy").on_press_tx(copy).build(p);
-    let renew = Button::new(t("receiver.new_code")).small().icon(&icons::REFRESH).key("receiver-new-code");
-    let title = text(t("receiver.address")).font(ty::TITLE).color(p.text).grow(1.0).min_w(0.0).wrap();
-    let head = row().w_full().gap(12.0).center_y().child(title);
-    let mut card = kit::card(&p)
-        .key("receiver-address-card")
-        .gap(10.0)
-        .child(head.child(renew.on_press(|s| s.receiver.confirm_new_code = true).build(p)))
-        .child(row().w_full().gap(10.0).center_y().child(well).child(copy));
-    if look(s).link == Link::Dots || matches!(s.receiver.status, Status::Listening(_)) {
-        card = card.child(text(t("receiver.waiting_detail")).font(ty::BODY).color(p.text_dim).wrap());
+        .child(line)
+        .child(renew_button(s, p))
+        .child(copy_button(s, p));
+    let head = if code_is_enough(s) {
+        let (address, code) = (t("receiver.by_address"), t("receiver.by_code"));
+        let pick = |s: &mut AppState, i| {
+            s.receiver.by_code = i == 1;
+            s.receiver.copied_until = None;
+            s.receiver.unsaved = true;
+        };
+        let tabs =
+            segmented_fill_sized(p, "receiver-way", &[&address, &code], &[], usize::from(by_code), true, 36.0, pick);
+        row().w_full().pb(8.0).child(tabs)
+    } else {
+        row().w_full().child(text(t("receiver.address")).font(ty::TITLE).color(p.text).wrap())
+    };
+    let said = |said: String, id: &str, color| text(said).key(id).font(ty::BODY).color(color).wrap();
+    // What to allow in a firewall comes first, and the page stays in view.
+    let way = if blocked(s).is_some() || !code_is_enough(s) {
+        None
+    } else if !by_code {
+        Some(said(t("receiver.by_address_detail"), "receiver-by-address", p.text))
+    } else if standing(s) == Some(Standing::NoAnswer) {
+        Some(said(t("receiver.no_server"), "receiver-no-server", p.warn))
+    } else {
+        Some(said(t("receiver.by_code_detail"), "receiver-by-code", p.text))
+    };
+    let mut card = kit::card(&p).key("receiver-address-card").gap(8.0).child(head).children(way).child(well);
+    if look(s).link == Link::Dots || matches!(s.receiver.status, Status::Listening(..)) {
+        let how = if by_code { t("receiver.enter_code") } else { t("receiver.waiting_detail") };
+        card = card.child(said(how, "receiver-how", p.text_dim));
     }
     if s.receiver.confirm_new_code {
-        card = card.child(new_code_ask(p));
+        card = card.child(new_code_ask(s, p));
     }
     let shown = addresses(s);
-    if shown.len() > 1 {
+    if !by_code && shown.len() > 1 {
         let names: Vec<String> = shown.iter().map(IpAddr::to_string).collect();
         let names: Vec<&str> = names.iter().map(String::as_str).collect();
         let at = address(s).and_then(|now| shown.iter().position(|a| *a == now)).unwrap_or(0);
@@ -632,10 +731,52 @@ fn address_card(s: &AppState, p: Palette) -> Option<El> {
         let which = caption(p, t("receiver.which_address")).w(260.0).grow(1.0);
         card = card.child(row().w_full().gap(12.0).center_y().flex_wrap().child(pick).child(which));
     }
-    Some(card.child(caption(p, t("receiver.address_detail"))))
+    Some(card.child(caption(p, if by_code { t("receiver.code_detail") } else { t("receiver.address_detail") })))
 }
 
-fn new_code_ask(p: Palette) -> El {
+/// A button of the address field: an icon alone, named by its tooltip.
+fn field_button(p: Palette, key: &str, name: String, icon: El) -> El {
+    el().key(key.to_owned())
+        .role("button")
+        .label(name.clone())
+        .help(name)
+        .size(30.0, 30.0)
+        .radius(radius::CONTROL - 2.0)
+        .center()
+        .motion(motion::UI)
+        .hover(p.glass_hover)
+        .press(p.glass_press)
+        .focusable(true)
+        .child(icon)
+}
+
+/// Its arrow makes half a turn with the question and the other half with the new code.
+fn renew_button(s: &AppState, p: Palette) -> El {
+    let turns = f32::from(s.receiver.renewed) + if s.receiver.confirm_new_code { 0.5 } else { 0.0 };
+    let icon = icon_el(&icons::REFRESH, 18.0, if s.receiver.confirm_new_code { p.accent } else { p.text_dim })
+        .key("receiver-new-code-icon")
+        .rotate(turns * std::f32::consts::TAU)
+        .rotate_motion(Spring::new(0.6, 0.15));
+    field_button(p, "receiver-new-code", t("receiver.new_code"), icon)
+        .on_press(|s: &mut AppState| s.receiver.confirm_new_code = !s.receiver.confirm_new_code)
+}
+
+fn copy_button(s: &AppState, p: Palette) -> El {
+    let (key, name, icon) = match (s.receiver.copied_until.is_some(), by_code(s)) {
+        (false, _) => ("receiver-copy-icon", t("receiver.copy"), icon_el(&icons::COPY, 18.0, p.accent)),
+        (true, true) => ("receiver-copied-icon", t("receiver.code_copied"), icon_el(&icons::CHECK, 18.0, p.ok)),
+        (true, false) => ("receiver-copied-icon", t("receiver.copied"), icon_el(&icons::CHECK, 18.0, p.ok)),
+    };
+    let icon = icon
+        .key(key)
+        .transition(Transition::scale(0.4).combined(Transition::opacity()))
+        .transition_motion(motion::BOUNCY, Anim::INSTANT);
+    let fill = if s.receiver.copied_until.is_some() { p.ok.alpha(0.16) } else { p.accent.alpha(0.14) };
+    field_button(p, "receiver-copy", name, icon).fill(fill).on_press_tx(copy)
+}
+
+fn new_code_ask(s: &AppState, p: Palette) -> El {
+    let ask = if by_code(s) { t("receiver.code_changes") } else { t("receiver.new_code_ask") };
     let keep = Button::new(t("receiver.keep_code")).small().key("receiver-keep-code");
     let make = Button::new(t("receiver.new_code")).small().danger().key("receiver-new-code-yes");
     row()
@@ -647,13 +788,13 @@ fn new_code_ask(p: Palette) -> El {
         .radius(radius::CONTROL)
         .fill(p.warn.alpha(0.1))
         .border(1.0, p.warn.alpha(0.35))
-        .child(text(t("receiver.new_code_ask")).font(ty::BODY).color(p.text).wrap().grow(1.0).min_w(0.0))
+        .child(text(ask).font(ty::BODY).color(p.text).wrap().grow(1.0).min_w(0.0))
         .child(keep.on_press(|s| s.receiver.confirm_new_code = false).build(p))
         .child(make.on_press(new_code).build(p))
 }
 
 fn models_card(s: &AppState, p: Palette) -> El {
-    let useful = || setuprun::COMPONENTS.iter().filter(|c| needs(c.id));
+    let useful = || setuprun::COMPONENTS.iter().filter(|c| licence::allowed(c.id));
     let models: Vec<El> = useful()
         .filter(|c| modules::status(s, c.id) == modules::Status::On)
         .map(|c| badge(p, &c.label(), Tone::Neutral))
@@ -680,7 +821,7 @@ fn models_card(s: &AppState, p: Palette) -> El {
 pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
     let p = theme::palette(s, cx);
     let leave = Button::new(t("receiver.leave")).secondary().key("receiver-leave").on_press(leave).build(p);
-    let page = col().w_full().max_w(660.0).gap(16.0).items_center().child(status(s, p));
+    let page = col().w_full().max_w(660.0).gap(14.0).items_center().child(status(s, p));
     let page = page.children(address_card(s, p)).child(models_card(s, p));
     // The room left over goes above and below.
     col()
@@ -709,7 +850,16 @@ fn scene(s: &mut AppState, status: Status) {
 }
 
 fn listening() -> Status {
-    Status::Listening(([0, 0, 0, 0], PORT).into())
+    Status::Listening(([0, 0, 0, 0], PORT).into(), None)
+}
+
+pub fn demo_code(s: &mut AppState) {
+    s.receiver.meeting = Some("meeting".into());
+}
+
+fn found_by_code(s: &mut AppState, standing: Standing) {
+    demo_code(s);
+    s.receiver.status = Status::Listening(([0, 0, 0, 0], PORT).into(), Some(standing));
 }
 
 fn scene_waiting(s: &mut AppState) {
@@ -719,6 +869,37 @@ fn scene_waiting(s: &mut AppState) {
 fn scene_addresses(s: &mut AppState) {
     scene_waiting(s);
     s.receiver.addresses.extend([IpAddr::from([10, 8, 0, 2]), IpAddr::from([100, 101, 102, 103])]);
+}
+
+fn scene_code(s: &mut AppState) {
+    scene_waiting(s);
+    found_by_code(s, Standing::Known);
+}
+
+fn scene_copied(s: &mut AppState) {
+    scene_by_code(s);
+    s.receiver.copied_until = Some(f64::MAX);
+}
+
+fn scene_code_addresses(s: &mut AppState) {
+    scene_addresses(s);
+    found_by_code(s, Standing::Known);
+}
+
+fn scene_by_code(s: &mut AppState) {
+    scene_code(s);
+    s.receiver.by_code = true;
+}
+
+fn scene_no_server(s: &mut AppState) {
+    scene_waiting(s);
+    s.receiver.by_code = true;
+    found_by_code(s, Standing::NoAnswer);
+}
+
+fn scene_code_firewall(s: &mut AppState) {
+    scene_firewall(s);
+    found_by_code(s, Standing::Blocked);
 }
 
 fn scene_new_code(s: &mut AppState) {
@@ -811,6 +992,12 @@ pub fn scenes() -> &'static [super::Scene] {
         ("receiver_setup", scene_setup),
         ("receiver_waiting", scene_waiting),
         ("receiver_addresses", scene_addresses),
+        ("receiver_code", scene_code),
+        ("receiver_by_code", scene_by_code),
+        ("receiver_copied", scene_copied),
+        ("receiver_code_addresses", scene_code_addresses),
+        ("receiver_no_server", scene_no_server),
+        ("receiver_code_firewall", scene_code_firewall),
         ("receiver_new_code", scene_new_code),
         ("receiver_connected", scene_connected),
         ("receiver_working", scene_working),
@@ -853,7 +1040,7 @@ mod tests {
 
     #[test]
     fn the_mode_and_the_address_are_the_same_after_a_restart() {
-        let saved = json!({ "on": true, "address": "192.168.1.23", "reached": true });
+        let saved = json!({ "on": true, "address": "192.168.1.23", "by_code": true, "reached": true });
         assert_eq!(ReceiverState::from_saved(&saved).to_saved(), saved);
         let new = ReceiverState::from_saved(&Value::Null);
         assert!(!new.on && new.address.is_none());
@@ -867,7 +1054,7 @@ mod tests {
     }
 
     #[test]
-    fn first_setup_of_a_receiver_offers_only_voice_models_and_ticks_one() {
+    fn first_setup_of_a_receiver_offers_what_helps_and_ticks_one_model() {
         let mut s = AppState::default();
         super::super::onboarding::base(&mut s);
         let normal = s.setup.left_out.clone();
@@ -877,7 +1064,7 @@ mod tests {
         };
         assert_eq!(ticked(&s), ["speech", "zonos"]);
         let offered: Vec<_> = setuprun::COMPONENTS.iter().map(|c| c.id).filter(|id| needs(id)).collect();
-        assert_eq!(offered, ["voxcpm", "chatterbox", "zonos", "dots", "qwen"]);
+        assert_eq!(offered, ["voxcpm", "chatterbox", "zonos", "dots", "qwen", "training"]);
         choose(&mut s, false);
         assert_eq!(s.setup.left_out, normal);
     }
@@ -1010,6 +1197,40 @@ mod tests {
         scene_firewall_public(&mut s);
         let shown = keys(s);
         assert!(has(&shown, "receiver-settings") && !has(&shown, "receiver-allow"));
+    }
+
+    #[test]
+    fn a_firewall_that_has_a_way_around_it_is_named_only_when_the_way_failed() {
+        let mut s = AppState::default();
+        for (standing, named) in
+            [(Standing::Asking, false), (Standing::Known, false), (Standing::NoAnswer, true), (Standing::Blocked, true)]
+        {
+            scene_firewall(&mut s);
+            found_by_code(&mut s, standing);
+            assert_eq!(look(&s).act == Act::Allow, named, "{standing:?}");
+        }
+    }
+
+    #[test]
+    fn the_address_and_the_code_alone_have_a_tab_each() {
+        for (scene, tabs, way) in [
+            (scene_waiting as fn(&mut AppState), false, None),
+            (scene_code, true, Some("receiver-by-address")),
+            (scene_by_code, true, Some("receiver-by-code")),
+            (scene_no_server, true, Some("receiver-no-server")),
+            (scene_code_firewall, true, None),
+        ] {
+            let mut s = AppState::default();
+            scene(&mut s);
+            let line = shown_line(&s).unwrap();
+            assert_eq!(line.starts_with("mimvox://"), !by_code(&s), "{line}");
+            let shown = keys(s);
+            assert_eq!(has(&shown, "receiver-code"), !has(&shown, "receiver-address"));
+            assert_eq!(shown.iter().any(|k| k.starts_with("receiver-way")), tabs);
+            for key in ["receiver-by-address", "receiver-by-code", "receiver-no-server"] {
+                assert_eq!(has(&shown, key), way == Some(key), "{key}");
+            }
+        }
     }
 
     #[test]
