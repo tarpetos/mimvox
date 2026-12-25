@@ -222,6 +222,10 @@
   eine andere Stimme geben, für eine gestaltete Stimme einen Clip in einer anderen Sprache erstellen, die Zahlen in
   einem Text mit Normox als Wörter schreiben und wählen, wie unsichere Zahlen im Buch gelesen werden. Für Programme:
   `/v1/audio/speech` nimmt `normox` an.
+* **Auch andere Programme und KI-Assistenten nutzen die Warteschlange:** Ein Auftrag, den ein anderes Programm oder ein
+  KI-Assistent schickt, wartet jetzt in derselben Warteschlange wie Ihre eigenen und wird nicht mehr abgelehnt, weil
+  Mimvox beschäftigt ist. Sie sehen ihn im Tab „Warteschlange“, wo Sie ihn entfernen oder stoppen können, und nach einem
+  Neustart geht er weiter. Programme verlangen das mit `"queue": true` in `/rpc`.
 
 ## 0.13.3
 

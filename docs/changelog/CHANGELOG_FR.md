@@ -224,6 +224,10 @@
   à une partie, créer un extrait dans une autre langue pour une voix créée, écrire en toutes lettres les nombres d'un
   texte avec Normox et choisir comment lire les nombres incertains d'un livre. Pour les programmes : `/v1/audio/speech`
   accepte `normox`.
+* **Les autres programmes et les assistants IA utilisent aussi la file :** une tâche envoyée par un autre programme ou
+  un assistant IA attend désormais dans la même file que les vôtres, au lieu d’être refusée parce que Mimvox est occupé.
+  Elle apparaît dans l’onglet **File**, où vous pouvez la retirer ou l’arrêter, et elle continue après un redémarrage.
+  Les programmes le demandent avec `"queue": true` dans `/rpc`.
 
 ## 0.13.3
 

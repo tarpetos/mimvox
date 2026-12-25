@@ -205,6 +205,10 @@
 * **Los asistentes de IA pueden hacer más:** un asistente conectado por MCP puede dar otra voz a una pista de Estudio o
   a una parte, crear un clip en otro idioma para una voz diseñada, escribir con palabras los números de un texto con
   Normox y elegir cómo se leen los números dudosos de un libro. Para programas: `/v1/audio/speech` acepta `normox`.
+* **Otros programas y los asistentes de IA también usan la cola:** un trabajo que envía otro programa o un asistente de
+  IA ahora espera en la misma cola que los tuyos, en vez de rechazarse porque Mimvox está ocupado. Aparece en la pestaña
+  **Cola**, donde puedes quitarlo o detenerlo, y sigue adelante después de reiniciar. Los programas lo piden con
+  `"queue": true` en `/rpc`.
 
 ## 0.13.3
 

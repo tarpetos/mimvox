@@ -205,6 +205,10 @@
   o a una sua parte, creare una clip in un'altra lingua per una voce creata in Design, scrivere in parole i numeri di un
   testo con Normox e scegliere come leggere i numeri incerti di un libro. Per i programmi: `/v1/audio/speech` accetta
   `normox`.
+* **Anche altri programmi e gli assistenti IA usano la coda:** un lavoro inviato da un altro programma o da un
+  assistente IA ora aspetta nella stessa coda dei tuoi, invece di essere rifiutato perché Mimvox è occupato. Compare
+  nella scheda **Coda**, dove puoi rimuoverlo o fermarlo, e dopo un riavvio va avanti. I programmi lo chiedono con
+  `"queue": true` in `/rpc`.
 
 ## 0.13.3
 

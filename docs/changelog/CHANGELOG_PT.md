@@ -202,6 +202,10 @@
   uma parte dela, criar um clipe em outro idioma para uma voz criada em Design, escrever por extenso os números de um
   texto com o Normox e escolher como ler os números incertos de um livro. Para programas: `/v1/audio/speech` aceita
   `normox`.
+* **Outros programas e assistentes de IA também usam a fila:** uma tarefa enviada por outro programa ou por um
+  assistente de IA agora espera na mesma fila que as suas, em vez de ser recusada porque o Mimvox está ocupado. Ela
+  aparece na aba **Fila**, onde você pode removê-la ou pará-la, e continua depois de reiniciar. Os programas pedem isso
+  com `"queue": true` em `/rpc`.
 
 ## 0.13.3
 

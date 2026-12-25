@@ -188,6 +188,10 @@
 * **AI assistants can do more:** an assistant connected through MCP can give a track in Studio, or a part of it, another
   voice, make a clip in another language for a designed voice, write the numbers in a text as words with Normox, and
   choose how a book's unsure numbers are said. For programs, `/v1/audio/speech` takes `normox`.
+* **Other programs and AI assistants use the queue too:** a job that another program or an AI assistant sends now waits
+  in the same queue as your own, instead of being refused because Mimvox is busy. It shows in the **Queue** tab,
+  where you can take it out or stop it, and goes on after a restart. Programs ask for this with `"queue": true` in
+  `/rpc`.
 
 ## 0.13.3
 

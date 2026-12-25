@@ -185,6 +185,9 @@
 * **Asistenti AI toho umí víc:** asistent připojený přes MCP může dát stopě ve Studiu nebo její části jiný hlas,
   vytvořit pro navržený hlas nahrávku v jiném jazyce, přepsat čísla v textu na slova pomocí Normox a vybrat, jak číst
   nejistá čísla v knize. Pro programy: `/v1/audio/speech` přijímá `normox`.
+* **Frontu používají i jiné programy a asistenti AI:** úloha, kterou pošle jiný program nebo asistent AI, teď čeká ve
+  stejné frontě jako vaše vlastní a není odmítnuta jen proto, že Mimvox má práci. Vidíte ji na kartě **Fronta**, kde ji
+  můžete odebrat nebo zastavit, a po restartu pokračuje. Programy o to požádají pomocí `"queue": true` v `/rpc`.
 
 ## 0.13.3
 

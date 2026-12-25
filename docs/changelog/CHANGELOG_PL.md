@@ -201,6 +201,10 @@
 * **Asystenci AI mogą więcej:** asystent połączony przez MCP może nadać ścieżce w Studiu lub jej fragmentowi inny głos,
   utworzyć próbkę w innym języku dla zaprojektowanego głosu, zapisać liczby w tekście słowami za pomocą Normox i wybrać,
   jak czytać niepewne liczby w książce. Dla programów: `/v1/audio/speech` przyjmuje `normox`.
+* **Inne programy i asystenci AI też korzystają z kolejki:** zadanie wysłane przez inny program lub asystenta AI czeka
+  teraz w tej samej kolejce co Twoje, zamiast być odrzucone, bo Mimvox jest zajęty. Widać je w zakładce **Kolejka**,
+  gdzie można je usunąć lub zatrzymać, a po ponownym uruchomieniu jest kontynuowane. Programy proszą o to przez
+  `"queue": true` w `/rpc`.
 
 ## 0.13.3
 

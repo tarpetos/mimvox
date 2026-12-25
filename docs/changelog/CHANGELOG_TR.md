@@ -200,6 +200,10 @@
   bölümüne başka bir ses verebilir, tasarlanan bir ses için başka bir dilde klip oluşturabilir, bir metindeki sayıları
   Normox ile sözcüklerle yazabilir ve kitaptaki emin olunmayan sayıların nasıl okunacağını seçebilir. Programlar için:
   `/v1/audio/speech` artık `normox` alıyor.
+* **Başka programlar ve yapay zekâ asistanları da kuyruğu kullanıyor:** Başka bir programın veya yapay zekâ asistanının
+  gönderdiği iş artık Mimvox meşgul olduğu için reddedilmiyor, sizin işlerinizle aynı kuyrukta bekliyor. **Kuyruk**
+  sekmesinde görünür, orada onu kaldırabilir veya durdurabilirsiniz; yeniden başlatmadan sonra da devam eder. Programlar
+  bunu `/rpc` içinde `"queue": true` ile ister.
 
 ## 0.13.3
 

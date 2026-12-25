@@ -209,6 +209,10 @@
 * **Asisten AI bisa lebih banyak:** asisten yang terhubung lewat MCP bisa memberi trek di Studio atau bagiannya suara
   lain, membuat klip dalam bahasa lain untuk suara hasil desain, menulis angka dalam teks sebagai kata dengan Normox,
   dan memilih cara membaca angka yang belum pasti dalam buku. Untuk program: `/v1/audio/speech` menerima `normox`.
+* **Program lain dan asisten AI juga memakai antrean:** pekerjaan yang dikirim program lain atau asisten AI kini
+  menunggu di antrean yang sama dengan milik Anda, tidak lagi ditolak karena Mimvox sedang sibuk. Pekerjaan itu tampil
+  di tab **Antrean**, tempat Anda dapat menghapus atau menghentikannya, dan berlanjut setelah aplikasi dimulai ulang.
+  Program memintanya dengan `"queue": true` di `/rpc`.
 
 ## 0.13.3
 
