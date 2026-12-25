@@ -463,6 +463,7 @@ pub(super) fn resumed(s: &mut AppState, result: &Result<Value, protocol::EngineE
     let item = running(s);
     if let Some(p) = s.book.project.as_mut() {
         (p.status, p.job, p.error, p.interrupted) = ("running".into(), st.job, None, false);
+        p.reading = st.reading;
         if let Some(item) = item.as_ref().filter(|i| i.book.as_ref().is_some_and(|b| !b.begun)) {
             let after = Readers::of(p).after(&item.params);
             (p.voice_id, p.voices) = (after.narrator, after.voices);
@@ -659,7 +660,7 @@ pub(super) fn listed(s: &mut AppState) {
 /// The seconds of speech an item has still to make.
 pub(in crate::ui) fn left_s(s: &AppState, item: &queue::Item) -> f32 {
     let begun = item.book.as_ref().is_some_and(|b| b.begun);
-    let totals = summary_of(s, item).filter(|b| begun && b.totals.audio_s > 0.0).map(|b| &b.totals);
+    let totals = summary_of(s, item).filter(|_| begun).map(|b| b.now().totals).filter(|tot| tot.audio_s > 0.0);
     let left = totals.and_then(|tot| Some((tot.est_audio_s? - tot.audio_s).max(0.0)));
     left.or_else(|| item.book.as_ref().map(|b| b.audio_s)).unwrap_or_default()
 }

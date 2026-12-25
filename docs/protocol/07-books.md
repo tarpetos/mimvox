@@ -152,6 +152,11 @@ only shows it.
   `est_audio_s` and `audio_s` cover the other chapters only, and the book is `done`, with its M4B, once those are read. A
   `done` book goes on when a new list leaves a chapter to read. A half-read chapter in the list keeps its part, also
   after `book.cancel`.
+- `reading`, in the summary, `book.progress`, `book.chapter`, `book.done` and the answer of `book.resume`: the same
+  figures without the chapters read before this reading: `{"indexes","chapters","chapters_done","place","percent",
+  "audio_s","elapsed_s","rtf","speed","eta_s","est_audio_s","chars","chars_done"}`. A reading goes on over a pause and
+  ends with `done` or `book.cancel`; `state.json` keeps its chapters as `reading`. Before one begins these are the
+  chapters it is to read.
 - `speed`: seconds of audio made in a second now, the sum of the `speed` of the computers that work on the book
   ([11](11-receivers.md)): one that comes or goes changes it, and `eta_s`, at once. What each can do is kept while others
   come and go and over a pause; another model or `quality` begins anew. Both are null while no computer that works on the
@@ -251,7 +256,7 @@ How a book with `voices` is read (`cast.py`):
   "chapters":[{"title","text","words","file","chars"}],"skipped"?}`; `state.json`: `{"status","current",
   "chapters":[{"status","segment","segments","bytes","chars_done","chars_spoken","audio_s","elapsed_s","path","duration_s",
   "level","segments_path"}],
-  "m4b","error","updated","made_by"?,"speeds"?}`. `made_by`: seconds of speech of the reading by receiver id, `here` for
+  "m4b","error","updated","reading"?,"made_by"?,"speeds"?}`. `made_by`: seconds of speech of the reading by receiver id, `here` for
   this computer. `speeds`: how fast each of them is.
 
 ## Output files

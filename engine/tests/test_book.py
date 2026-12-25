@@ -2053,6 +2053,41 @@ def test_a_book_with_every_chapter_left_out_is_refused(data, readable):
     assert "skipped" not in book._load(data, bid)[0]
 
 
+def test_a_reading_is_told_without_the_chapters_read_before_it(data, monkeypatch, readable):
+    bid = make_texts(data, (TEXT,) * 5)
+    asyncio.run(resumed(data, bid, id=bid, skip=[2, 3, 4]))
+    first = book.summary(data, *book._load(data, bid))
+    assert first["reading"]["indexes"] == [0, 1] and first["reading"]["audio_s"] == first["audio_s"]
+
+    skip = [0, 1, 3, 4]
+    out, ctx = asyncio.run(resumed(data, bid, id=bid, skip=skip))
+    begins = out["reading"]
+    assert (begins["indexes"], begins["chapters_done"], begins["percent"], begins["audio_s"]) == ([2], 0, 0.0, 0.0)
+    told = [d["reading"] for e, d in ctx.events if e in ("book.progress", "book.chapter", "book.done")]
+    assert {(r["place"], r["chapters"], *r["indexes"]) for r in told} == {(1, 1, 2)}
+    assert told[0]["percent"] < 50 and told[-1]["percent"] == 100.0
+    b, state = book._load(data, bid)
+    whole, now = book.summary(data, b, state), book.summary(data, b, state)["reading"]
+    assert now["audio_s"] == pytest.approx(state["chapters"][2]["audio_s"], abs=0.01)
+    assert whole["chapters"] == 3 and whole["audio_s"] == pytest.approx(3 * now["audio_s"], abs=0.1)
+
+
+def test_a_reading_keeps_its_chapters_over_a_pause(data, monkeypatch, readable):
+    bid = make_texts(data, (TEXT,) * 4)
+    asyncio.run(resumed(data, bid, id=bid, skip=[1, 2, 3]))
+    b, state = book._load(data, bid)
+    book._write_book(data, bid, {**b, "skipped": [3]})
+    book._save_state(data, bid, {**state, "status": "paused"})
+    paused_after(data, monkeypatch, bid, 2)
+    paused = book.summary(data, *book._load(data, bid))
+    assert (paused["status"], paused["reading"]["indexes"]) == ("paused", [1, 2])
+    assert (paused["reading"]["chapters_done"], paused["reading"]["place"]) == (1, 2)
+    out, ctx = asyncio.run(resumed(data, bid, id=bid, skip=[3]))
+    assert out["reading"]["indexes"] == [1, 2] and ctx.events[-1][1]["reading"]["indexes"] == [1, 2]
+    asyncio.run(book.book_reread(Ctx(data.root), {"id": bid, "chapters": [0]}))
+    assert book.summary(data, *book._load(data, bid))["reading"]["indexes"] == [0]
+
+
 def test_a_left_out_chapter_read_again_is_wanted(data, readable):
     bid = make_texts(data)
     asyncio.run(resumed(data, bid, id=bid, skip=[0, 2]))

@@ -306,10 +306,30 @@ def _to_read(book: dict[str, Any], state: dict[str, Any]) -> list[int]:
     return [k for k in _wanted(book, state) if state["chapters"][k].get("status") != "done"]
 
 
-def _totals(book: dict[str, Any], state: dict[str, Any]) -> dict[str, Any]:
+def _reading(book: dict[str, Any], state: dict[str, Any]) -> list[int]:
+    """The chapters of the reading that goes on or was the last, else of the next one."""
+    wanted = _wanted(book, state)
+    is_begun = state.get("status") in ("running", "done") or bool(state.get("made_by"))
+    of = set(state.get("reading") or wanted) if is_begun else set()
+    return [k for k in wanted if k in of or state["chapters"][k].get("status") != "done"] or wanted
+
+
+def _of_reading(book: dict[str, Any], state: dict[str, Any], k: int) -> dict[str, Any]:
+    """Without the chapters read before it."""
+    chapters = _reading(book, state)
+    return {
+        "indexes": chapters,
+        "chapters": len(chapters),
+        "chapters_done": sum(1 for i in chapters if state["chapters"][i].get("status") == "done"),
+        "place": max(1, sum(1 for i in chapters if i <= k)),
+        **_totals(book, state, chapters),
+    }
+
+
+def _totals(book: dict[str, Any], state: dict[str, Any], of: list[int] | None = None) -> dict[str, Any]:
     chapters = book.get("chapters") or []
     chs = state.get("chapters") or []
-    wanted = _wanted(book, state)
+    wanted = _wanted(book, state) if of is None else of
     total = sum(int(chapters[k].get("chars") or 0) for k in wanted) or 1
     done_chars = 0
     for i in wanted:
@@ -379,6 +399,7 @@ def summary(data: config.DataDir, book: dict[str, Any], state: dict[str, Any]) -
         "error": state.get("error"),
     }
     out.update(_totals(book, state))
+    out["reading"] = _of_reading(book, state, current)
     return out
 
 
@@ -1158,10 +1179,12 @@ async def book_resume(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
         raise EngineError("bad_request", t("book.finished"))
     if state.get("status") == "done" and is_read:
         await _check_commercial(data, book["settings"])  # a voice named now did not read the book
+    begins = {**state, "status": "paused"} if state.get("status") == "done" and not is_read else state
     return {
         "id": bid,
         "folder": book["folder"],
         "chapters": len(_wanted(now, state)),
+        "reading": _of_reading(now, begins, int(state.get("current") or 0)),
         **await _resume(ctx, data, bid, book, state, overrides, source, skip),
     }
 
@@ -1998,6 +2021,7 @@ def _progress_locked(book: dict[str, Any], state: dict[str, Any], k: int) -> dic
         "segments": int(cs.get("segments") or 0),
         "chapter_audio_s": round(float(cs.get("audio_s") or 0.0), 2),
         **_totals(book, state),
+        "reading": _of_reading(book, state, k),
     }
 
 
@@ -2273,6 +2297,7 @@ async def _complete(
         "m4b_requested": bool((latest or book)["settings"].get("m4b")),
         "chapters": len(_wanted(book, state)),
         **_totals(book, state),
+        "reading": _of_reading(book, state, int(state.get("current") or 0)),
     }
 
 
@@ -2341,6 +2366,9 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
 
     try:
         book, state = await aio.run_io(_load, data, bid)
+        if state.get("status") == "done":
+            state["status"] = "paused"
+        state["reading"] = _reading(book, state)
         state["status"], state["error"], state["m4b"] = "running", None, None  # it would lack the chapters read now
         speeds = Speeds(state.get("speeds"), f"{v.backend.name} {v.quality}", asyncio.get_running_loop().time)
         LANES.begin(state.get("made_by"), speeds)
@@ -2597,6 +2625,7 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
                             "rtf": round(el / audio, 3) if audio else None,
                             "level": cs.get("level"),
                             **_totals(book, state),
+                            "reading": _of_reading(book, state, k),
                         },
                         job=job,
                     )

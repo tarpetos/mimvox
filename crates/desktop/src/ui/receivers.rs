@@ -1138,7 +1138,11 @@ fn scene_helped(s: &mut AppState, scene: &str) {
 
 /// Who made which part of the read audio, and how fast; together as much as the book says.
 fn scene_book_with(s: &mut AppState, n: usize) {
-    super::book::scene_three_of_ten(s);
+    scene_read_by(s, n, super::book::scene_three_of_ten);
+}
+
+fn scene_read_by(s: &mut AppState, n: usize, book: fn(&mut AppState)) {
+    book(s);
     licence::demo(s, true, true);
     demo(s);
     let book = s.book.licensed_demo();
@@ -1223,6 +1227,7 @@ pub fn scenes() -> &'static [super::Scene] {
         ("receivers_book", |s| scene_helped(s, "book_generating")),
         ("receivers_book_one", |s| scene_book_with(s, 1)),
         ("receivers_book_two", |s| scene_book_with(s, 2)),
+        ("receivers_book_next", |s| scene_read_by(s, 1, super::book::scene_next_of_ten)),
         ("receivers_book_six", |s| scene_book_with(s, 6)),
         ("receivers_book_open", scene_book_open),
         ("receivers_queue", scene_queue),
@@ -1266,6 +1271,24 @@ mod tests {
         s.shell.asked = Some(Vec::new());
         licence::demo(&mut s, true, true);
         s
+    }
+
+    #[test]
+    fn what_was_read_before_is_not_in_the_figures_of_a_reading() {
+        let texts = |scene: fn(&mut AppState)| {
+            let mut s = AppState::default();
+            scene(&mut s);
+            let b = s.book.project.as_ref().unwrap().now();
+            let earlier = pieces(&s, Palette::new(), b.totals.audio_s).unwrap().iter().any(|p| p.2.contains("earlier"));
+            (crate::ui::language_tests::texts(s), earlier)
+        };
+        let (said, earlier) = texts(|s| scene_read_by(s, 1, crate::ui::book::scene_next_of_ten));
+        for shown in ["Chapter 1 of 1 · 33%", "1 of 10", "1,900", "~17 min"] {
+            assert!(said.iter().any(|text| text.replace('\u{a0}', " ") == shown), "{shown}: {said:?}");
+        }
+        assert!(!earlier);
+        let (said, _) = texts(|s| scene_read_by(s, 1, crate::ui::book::scene_three_of_ten));
+        assert!(said.iter().any(|text| text.starts_with("Chapter 3 of 3")), "{said:?}");
     }
 
     fn list(s: &AppState) -> Value {

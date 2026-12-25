@@ -1588,6 +1588,21 @@ pub struct BookTotals {
     pub est_audio_s: Option<f32>,
 }
 
+/// The chapters that are read now, were read last or are read next, without those read before.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct BookReading {
+    #[serde(default)]
+    pub indexes: Vec<u32>,
+    #[serde(default, deserialize_with = "de::u32_or_zero")]
+    pub chapters: u32,
+    #[serde(default, deserialize_with = "de::u32_or_zero")]
+    pub chapters_done: u32,
+    #[serde(default, deserialize_with = "de::u32_or_zero")]
+    pub place: u32,
+    #[serde(flatten)]
+    pub totals: BookTotals,
+}
+
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct BookChapterRow {
     #[serde(default, deserialize_with = "de::u32_or_zero")]
@@ -1663,7 +1678,22 @@ pub struct BookSummary {
     #[serde(flatten)]
     pub totals: BookTotals,
     #[serde(default)]
+    pub reading: Option<BookReading>,
+    #[serde(default)]
     pub chapter_list: Vec<BookChapterRow>,
+}
+
+impl BookSummary {
+    /// The whole book when the engine did not tell.
+    pub fn now(&self) -> BookReading {
+        self.reading.clone().unwrap_or_else(|| BookReading {
+            indexes: Vec::new(),
+            chapters: self.chapters,
+            chapters_done: self.chapters_done,
+            place: self.place,
+            totals: self.totals.clone(),
+        })
+    }
 }
 
 /// `book.start` / `book.resume`.
@@ -1678,6 +1708,8 @@ pub struct BookStarted {
     pub accent_note: Option<String>,
     #[serde(default)]
     pub reference_note: Option<String>,
+    #[serde(default)]
+    pub reading: Option<BookReading>,
 }
 
 /// `book.progress`: after every segment and when a chapter starts.
@@ -1708,6 +1740,8 @@ pub struct BookProgress {
     pub stage_eta_s: Option<f32>,
     #[serde(flatten)]
     pub totals: BookTotals,
+    #[serde(default)]
+    pub reading: Option<BookReading>,
 }
 
 /// `book.chapter`
@@ -1722,6 +1756,8 @@ pub struct BookChapterDone {
     pub duration_s: f32,
     #[serde(default)]
     pub rtf: Option<f32>,
+    #[serde(default)]
+    pub reading: Option<BookReading>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -1737,6 +1773,8 @@ pub struct BookDone {
     pub chapters: u32,
     #[serde(flatten)]
     pub totals: BookTotals,
+    #[serde(default)]
+    pub reading: Option<BookReading>,
 }
 
 #[derive(Clone, Debug, Serialize)]

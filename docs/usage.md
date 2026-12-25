@@ -1626,8 +1626,8 @@ after closing the app.
    title (within its first few short lines) is read as it is, so the heading is not heard twice.
 4. Press **Read the book** (**Add to queue** while something else is being made: the book then waits in
    [the queue](#the-queue)). The panel shows *Chapter k of n*, the percentage, how much audio is made out of the
-   expected total, when the whole book will be ready, and the speed (for example *20× faster than real time*: an hour
-   of audio takes three minutes). Finished chapters show their length, how long they took to make and a play button
+   expected total, when it will be ready, and the speed (for example *20× faster than real time*: an hour of audio
+   takes three minutes). All of it is about the chapters being read now, not those read before. Finished chapters show their length, how long they took to make and a play button
    (the [player bar](#the-player-bar)); when a chapter ends, the next one plays if it is made (not with loop on). The
    one being read shows *part i of n*.
 5. **Pause** stops at once and frees the GPU (Speak, Edit and training wait while a book is read); **Resume**
