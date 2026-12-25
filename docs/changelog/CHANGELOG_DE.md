@@ -236,6 +236,8 @@
   Stimmen. Seit 0.9.0 war das in der App nicht erreichbar, und jedes Kapitel musste einzeln neu gelesen werden. Beim
   erneuten Lesen gehen Kapitel nicht mehr verloren, wenn eine Stimme des Buchs gelöscht wurde oder nicht verwendet
   werden darf: Mimvox prüft das jetzt zuerst und behält die alten Dateien.
+* **Ein helfender Computer sagt, was er tut:** Sein Fenster zeigt, wie viel Sprache er für den anderen Computer erzeugt
+  hat und wie schnell, und sagt, wann er das Stimmmodell vorbereitet oder auf den nächsten Teil wartet.
 
 ## 0.13.3
 

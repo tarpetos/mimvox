@@ -333,7 +333,11 @@ fn device(r: &Receiver) -> Option<String> {
 }
 
 fn made(r: &Receiver) -> Option<String> {
-    (r.speech_s >= 1.0).then(|| tf("receivers.made", &[("len", &super::book::fmt_len(r.speech_s))]))
+    speech_made(r.speech_s)
+}
+
+pub fn speech_made(seconds: f32) -> Option<String> {
+    (seconds >= 1.0).then(|| tf("receivers.made", &[("len", &super::book::fmt_len(seconds))]))
 }
 
 pub fn summary(s: &AppState) -> String {

@@ -2330,6 +2330,8 @@
   "receiver.waiting_detail": "Am anderen Computer „Einstellungen“, dann „Andere Computer“ öffnen und diese Adresse einfügen.",
   "receiver.connected": "Verbunden mit {name}",
   "receiver.working": "Erzeugt Sprache für {name}",
+  "receiver.next_part": "Warten auf den nächsten Teil von {name}",
+  "receiver.loading": "Das Stimmmodell wird vorbereitet…",
   "receiver.not_ready": "Dieser Computer kann gerade nicht helfen",
   "receiver.not_ready_detail": "Die Sprach-Engine läuft nicht. Klicken Sie oben auf „Erneut versuchen“, um sie zu starten.",
   "receiver.cannot_connect": "Der andere Computer kann sich nicht verbinden",

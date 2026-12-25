@@ -37,6 +37,8 @@ const SEAT_WAIT: Duration = Duration::from_secs(7);
 /// Blocks that wait here beside the one at work.
 const MAX_AHEAD: usize = 128;
 const ACCEPT_PAUSE: Duration = Duration::from_millis(200);
+/// Blocks that the speed is taken from.
+const RECENT: usize = 10;
 const APP: &str = env!("CARGO_PKG_VERSION");
 
 /// Never the same folder twice: the engine may still write to that of a host that has left.
@@ -53,16 +55,28 @@ pub struct Listen {
     pub meeting: Option<String>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// What this computer has made for the host since it connected.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Tally {
+    pub speech_s: f64,
+    /// Seconds of speech made in one second of work, lately.
+    pub speed: Option<f64>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
 pub enum Status {
     Off,
     /// No host is connected. With a meeting point, whether a host finds the way without the port.
     Listening(SocketAddr, Option<Standing>),
     Connected {
         name: String,
+        tally: Tally,
     },
     Working {
         name: String,
+        tally: Tally,
+        /// The voice model is not in the memory yet.
+        loading: bool,
     },
     Failed(Failure),
 }
@@ -393,6 +407,7 @@ struct Waiting {
 
 struct Block {
     id: u64,
+    model: String,
     cancel: CancellationToken,
     task: JoinHandle<Made>,
 }
@@ -408,6 +423,28 @@ struct Made {
     id: u64,
     answer: Result<Value, EngineError>,
     out: Out,
+}
+
+#[derive(Default)]
+struct Counter {
+    tally: Tally,
+    /// Seconds of speech and of work.
+    recent: VecDeque<(f64, f64)>,
+}
+
+impl Counter {
+    fn add(&mut self, result: &Value) {
+        let seconds = |key: &str| result[key].as_f64().filter(|s| *s > 0.0);
+        let Some(speech) = seconds("duration_s") else { return };
+        self.tally.speech_s += speech;
+        let Some(work) = seconds("elapsed_s") else { return };
+        if self.recent.len() == RECENT {
+            self.recent.pop_front();
+        }
+        self.recent.push_back((speech, work));
+        let (speech, work) = self.recent.iter().fold((0.0, 0.0), |sum, one| (sum.0 + one.0, sum.1 + one.1));
+        self.tally.speed = Some(speech / work);
+    }
 }
 
 struct Kept {
@@ -433,6 +470,7 @@ struct Session {
     files: Files,
     bridge: Bridge,
     report: Report,
+    counter: Counter,
     waiting: VecDeque<Waiting>,
     running: Option<Block>,
     /// Answers on their way.
@@ -465,6 +503,7 @@ impl Session {
             files,
             bridge,
             report,
+            counter: Counter::default(),
             waiting: VecDeque::new(),
             running: None,
             giving: JoinSet::new(),
@@ -533,7 +572,7 @@ impl Session {
                 guest = back.recv() => return guest,
                 () = &mut too_long => return None,
                 made = ended(&mut self.running) => {
-                    self.ended();
+                    self.ended(made.as_ref());
                     self.kept.extend(made.map(|made| Kept { made: Arc::new(made), given: false }));
                     self.begin().await;
                 }
@@ -556,9 +595,7 @@ impl Session {
         if self.tx.send(&Message::Hello(hello)).await.is_err() {
             return None;
         }
-        if self.running.is_none() {
-            (self.report)(Status::Connected { name: self.host.clone() });
-        }
+        self.tell();
         loop {
             tokio::select! {
                 incoming = rx.recv() => match incoming {
@@ -572,10 +609,13 @@ impl Session {
                 Some(guest) = back.recv() => return Some(guest),
                 Ok(()) = states.changed() => {
                     let state = states.borrow_and_update().clone();
+                    if self.running.is_some() {
+                        self.tell();
+                    }
                     let _ = self.tx.send(&Message::State(state)).await;
                 }
                 made = ended(&mut self.running) => {
-                    self.ended();
+                    self.ended(made.as_ref());
                     if let Some(made) = made.map(Arc::new) {
                         if self.ahead {
                             self.kept.push(Kept { made: made.clone(), given: true });
@@ -589,9 +629,20 @@ impl Session {
         }
     }
 
-    fn ended(&mut self) {
+    fn tell(&self) {
+        let (name, tally) = (self.host.clone(), self.counter.tally);
+        (self.report)(match &self.running {
+            Some(block) => Status::Working { name, tally, loading: self.bridge.has_to_load(&block.model) },
+            None => Status::Connected { name, tally },
+        });
+    }
+
+    fn ended(&mut self, made: Option<&Made>) {
         self.running = None;
-        (self.report)(Status::Connected { name: self.host.clone() });
+        if let Some(Ok(result)) = made.map(|made| &made.answer) {
+            self.counter.add(result);
+        }
+        self.tell();
         if std::mem::take(&mut self.forget_after) {
             let bridge = self.bridge.clone();
             tokio::spawn(async move { bridge.forget().await });
@@ -825,13 +876,14 @@ impl Session {
                     json!({ "voice": voice, "index_rate": convert["index_rate"], "pitch": convert["pitch"] });
             }
             let cancel = CancellationToken::new();
-            (self.report)(Status::Working { name: self.host.clone() });
             let (bridge, id, stop) = (self.bridge.clone(), waiting.id, cancel.clone());
             let task = tokio::spawn(async move {
                 let out = Out(out);
                 Made { id, answer: bridge.synth(params, stop).await, out }
             });
-            self.running = Some(Block { id, cancel, task });
+            let model = waiting.params["backend"].as_str().unwrap_or_default().to_owned();
+            self.running = Some(Block { id, model, cancel, task });
+            self.tell();
         }
     }
 }
@@ -958,6 +1010,24 @@ mod tests {
         assert_eq!(params["commercial"], true);
         assert_eq!(params["reference"], dir.join("reference.wav").display().to_string());
         assert!(params.get("timbre").is_none() && params.get("more").is_none());
+    }
+
+    #[test]
+    fn the_speed_is_that_of_the_last_blocks_and_the_speech_of_all() {
+        let mut counter = Counter::default();
+        assert_eq!(counter.tally, Tally::default());
+        for _ in 0..RECENT {
+            counter.add(&json!({ "duration_s": 6.0, "elapsed_s": 6.0 }));
+        }
+        assert_eq!(counter.tally, Tally { speech_s: 60.0, speed: Some(1.0) });
+        for _ in 0..RECENT {
+            counter.add(&json!({ "duration_s": 6.0, "elapsed_s": 1.5 }));
+        }
+        assert_eq!(counter.tally, Tally { speech_s: 120.0, speed: Some(4.0) });
+        for nothing in [json!({ "duration_s": 0.0, "elapsed_s": 1.0 }), json!({ "elapsed_s": 1.0 }), Value::Null] {
+            counter.add(&nothing);
+        }
+        assert_eq!(counter.tally, Tally { speech_s: 120.0, speed: Some(4.0) });
     }
 
     #[test]

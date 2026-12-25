@@ -411,6 +411,22 @@ def test_the_state_is_told_when_it_changes(run, clip, tmp_path):
     assert [s["busy"] for s in told] == [False, True, False, False]
 
 
+def test_a_loaded_model_is_told_before_the_block_is_made(run, clip, tmp_path):
+    async def body(engine, voice):
+        voice.go_on.clear()
+        engine.ask("1", "block.state")
+        engine.ask("2", "block.synth", **asked(clip, tmp_path))
+        await voice.at_work.wait()
+        await engine.flush()
+        so_far = engine.lines.getvalue().decode()
+        voice.go_on.set()
+        await engine.done()
+        return [json.loads(line) for line in so_far.splitlines()]
+
+    told = [m["data"]["models"] for m in run(body) if m.get("event") == "block.state"]
+    assert told == [[{"id": "voxcpm", "status": "ready"}]]
+
+
 @pytest.mark.parametrize("own", [None, 7])
 def test_a_commercial_block_uses_nothing_that_is_not_for_commercial_use(run, clip, tmp_path, own):
     licence.load(own)

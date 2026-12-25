@@ -201,6 +201,8 @@
   all 12 chapters again** reads its finished chapters again, in the voices chosen now. Since 0.9.0 this could not be
   reached in the app, and each chapter had to be read again on its own. Reading chapters again no longer loses them when
   a voice of the book was deleted or may not be used: Mimvox now checks that first and keeps the old files.
+* **A computer that helps says what it does:** its window shows how much speech it has made for the other computer and
+  how fast, and says when it loads the voice model or waits for the next part.
 
 ## 0.13.3
 

@@ -219,6 +219,8 @@
   esto en la aplicación, y había que volver a leer cada capítulo por separado. Al volver a leer capítulos ya no se
   pierden si una voz del libro se eliminó o no se puede usar: Mimvox lo comprueba antes y conserva los archivos
   anteriores.
+* **El ordenador que ayuda dice lo que hace:** su ventana muestra cuánta voz ha generado para el otro ordenador y a qué
+  velocidad, y dice cuándo prepara el modelo de voz o espera la siguiente parte.
 
 ## 0.13.3
 

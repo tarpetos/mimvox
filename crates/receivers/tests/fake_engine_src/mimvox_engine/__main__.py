@@ -1,5 +1,6 @@
 """An engine that makes blocks without a model: the result is the reference clip and the text behind it. A text of
-``wait`` is answered only once it is cancelled, ``crash`` ends the engine. ``<data>/asked`` has every request."""
+``wait`` is answered only once it is cancelled, ``load`` too, with the model loaded, ``crash`` ends the engine.
+``<data>/asked`` has every request."""
 
 import json
 import os
@@ -31,8 +32,11 @@ def main() -> int:
             text = params["text"]
             if text == "crash":
                 return 1
-            if text == "wait":
+            if text in ("wait", "load"):
                 waiting = rid
+                if text == "load":
+                    state["models"][0]["status"] = "ready"
+                    send({"event": "block.state", "job": None, "data": state})
                 send({"event": "test.waiting", "job": None, "data": {}})
             elif text == "bad":
                 send({"id": rid, "error": {"code": "bad_request", "message": "no", "reason": "language"}})

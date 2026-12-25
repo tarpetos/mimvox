@@ -2399,6 +2399,8 @@
   "receiver.waiting_detail": "Na druhém počítači otevřete Nastavení, pak Další počítače, a vložte tuto adresu.",
   "receiver.connected": "Připojeno k {name}",
   "receiver.working": "Vytváří se řeč pro {name}",
+  "receiver.next_part": "Čeká se na další část od {name}",
+  "receiver.loading": "Připravuje se hlasový model…",
   "receiver.not_ready": "Tento počítač teď nemůže pomoci",
   "receiver.not_ready_detail": "Hlasové jádro neběží. Spustíte ho nahoře tlačítkem „Zkusit znovu“.",
   "receiver.cannot_connect": "Druhý počítač se nemůže připojit",

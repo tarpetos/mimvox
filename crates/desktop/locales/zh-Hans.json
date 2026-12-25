@@ -2261,6 +2261,8 @@
   "receiver.waiting_detail": "在另一台电脑上打开“设置”，再打开“其他电脑”，然后粘贴此地址。",
   "receiver.connected": "已连接到 {name}",
   "receiver.working": "正在为 {name} 生成语音",
+  "receiver.next_part": "正在等待 {name} 的下一部分",
+  "receiver.loading": "正在准备声音模型…",
   "receiver.not_ready": "这台电脑现在无法帮忙",
   "receiver.not_ready_detail": "语音引擎未运行。请按上方的“重试”来启动它。",
   "receiver.cannot_connect": "另一台电脑无法连接",

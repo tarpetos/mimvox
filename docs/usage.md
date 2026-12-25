@@ -611,6 +611,7 @@ from the Mac App Store does not have other computers or a second card.
 3. On this computer, switch to **Commercial**, open **Settings** > **Other computers**, paste the line or type the code,
    and press **Add**. The computer appears in the list and says **Connected**.
 4. Start a book, a dub or a text as always. The list says which computer is working and how much speech it made.
+   Mimvox there says what it is doing, how much speech it has made for this computer and how fast.
 
 If Windows or macOS asks on either computer whether Mimvox may use the network, allow it. Mimvox on the other computer
 looks at its firewall itself and says when it may be in the way. On Windows, **Allow** opens it for Mimvox in private

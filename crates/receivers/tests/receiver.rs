@@ -11,7 +11,7 @@ use mimvox_engine_client::path::FullPath;
 use mimvox_engine_client::{EngineClient, EngineConfig, SpawnOptions};
 use mimvox_receivers::address::Code;
 use mimvox_receivers::channel::{self, Folder, Incoming, Received};
-use mimvox_receivers::receiver::{Failure, Listen, Receiver, Status};
+use mimvox_receivers::receiver::{Failure, Listen, Receiver, Status, Tally};
 use mimvox_receivers::through::{self, Standing};
 use mimvox_receivers::wire::{FileRef, Hello, Message, State};
 use mimvox_receivers::{PROTOCOL, code};
@@ -374,11 +374,17 @@ fn error(id: u64, code: &str, reason: Option<&str>) -> Failed {
 }
 
 fn connected(name: &str) -> Status {
-    Status::Connected { name: name.into() }
+    Status::Connected { name: name.into(), tally: Tally::default() }
 }
 
+/// Every block of the engine has 1.5 s of speech and takes 0.5 s.
+fn after(name: &str, speech_s: f64) -> Status {
+    Status::Connected { name: name.into(), tally: Tally { speech_s, speed: Some(3.0) } }
+}
+
+/// With a model that is not loaded.
 fn working(name: &str) -> Status {
-    Status::Working { name: name.into() }
+    Status::Working { name: name.into(), tally: Tally::default(), loading: true }
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -394,7 +400,7 @@ async fn blocks_are_made_and_nothing_is_left_behind() {
     assert_eq!(made, b"clip one");
     assert_eq!(result, json!({ "duration_s": 1.5, "elapsed_s": 0.5, "device": "Fake card" }));
     assert_eq!(s.status().await, working("desk"));
-    assert_eq!(s.status().await, connected("desk"));
+    assert_eq!(s.status().await, after("desk", 1.5));
 
     let (named, _) = host.clip(b"clip ").await;
     host.run(2, "two", vec![named.clone()]).await;
@@ -408,6 +414,54 @@ async fn blocks_are_made_and_nothing_is_left_behind() {
     drop(host);
     s.until_listening().await;
     s.until_no_files().await;
+    s.end().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn it_counts_the_speech_made_for_the_host_that_is_connected() {
+    let mut s = Setup::new().await;
+    let mut host = s.planner("desk", "a").await;
+    host.begin(1, "one", b"clip ").await;
+    host.results(1).await;
+    let (named, _) = host.clip(b"clip ").await;
+    host.run(2, "bad", vec![named.clone()]).await;
+    assert_eq!(host.error().await, error(2, "bad_request", Some("language")));
+    host.run(3, "three", vec![named]).await;
+    host.results(1).await;
+    s.until(after("desk", 3.0)).await;
+
+    drop(host);
+    let _back = s.planner("desk", "a").await;
+    assert_eq!(s.status().await, after("desk", 3.0), "a break is no new connection");
+    let _other = s.host("laptop").await;
+    let first = soon("the other host", async {
+        loop {
+            match s.statuses.recv().await.unwrap() {
+                status @ Status::Connected { .. } if status != after("desk", 3.0) => break status,
+                _ => {}
+            }
+        }
+    });
+    assert_eq!(first.await, connected("laptop"));
+    s.end().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn it_says_when_the_model_is_loading() {
+    let mut s = Setup::new().await;
+    let mut host = s.host("desk").await;
+    assert_eq!(s.status().await, connected("desk"));
+    host.begin(1, "load", b"clip ").await;
+    assert_eq!(s.status().await, working("desk"));
+    let speaking = Status::Working { name: "desk".into(), tally: Tally::default(), loading: false };
+    assert_eq!(s.status().await, speaking);
+    assert_eq!(host.new_state().await.models[0].status, "ready");
+    host.say(&Message::Cancel { id: 1 }).await;
+    assert_eq!(host.error().await, error(1, "cancelled", None));
+    assert_eq!(s.status().await, connected("desk"));
+    let (named, _) = host.clip(b"clip ").await;
+    host.run(2, "two", vec![named]).await;
+    assert_eq!(s.status().await, speaking, "it is loaded once");
     s.end().await;
 }
 

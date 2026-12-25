@@ -222,6 +222,7 @@ async def _make(
     if backend.transcript and not how.reference_text and not await aio.run_io(_transcript_fits, clip):
         raise EngineError("bad_request", t("backends.could_not_speak", model=backend.label), f"no transcript of {clip}")
     await backend.prepare()
+    _watch()
     began = time.monotonic()
     path = await backend.synthesize(text, lang, str(clip), how)
     elapsed = time.monotonic() - began

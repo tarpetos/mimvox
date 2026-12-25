@@ -2330,6 +2330,8 @@
   "receiver.waiting_detail": "On the other computer, open Settings, then Other computers, and paste this address.",
   "receiver.connected": "Connected to {name}",
   "receiver.working": "Making speech for {name}",
+  "receiver.next_part": "Waiting for the next part from {name}",
+  "receiver.loading": "Preparing the voice model…",
   "receiver.not_ready": "This computer cannot help now",
   "receiver.not_ready_detail": "The voice engine is not running. Press Retry above to start it.",
   "receiver.cannot_connect": "The other computer cannot connect",

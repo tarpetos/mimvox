@@ -213,6 +213,8 @@
   bölümün tümünü yeniden oku**, okunmuş bölümleri şimdi seçili seslerle yeniden okur. 0.9.0'dan beri uygulamada buna
   ulaşılamıyordu ve her bölümün ayrı ayrı yeniden okunması gerekiyordu. Kitabın bir sesi silinmişse veya
   kullanılamıyorsa bölümler yeniden okunurken artık kaybolmaz: Mimvox önce bunu denetler ve eski dosyaları korur.
+* **Yardım eden bilgisayar ne yaptığını söylüyor:** penceresi diğer bilgisayar için ne kadar konuşma oluşturduğunu ve ne
+  kadar hızlı olduğunu gösterir, ses modelini ne zaman hazırladığını veya sonraki parçayı ne zaman beklediğini söyler.
 
 ## 0.13.3
 

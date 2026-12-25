@@ -2330,6 +2330,8 @@
   "receiver.waiting_detail": "Diğer bilgisayarda Ayarlar'ı, sonra Diğer bilgisayarlar'ı açın ve bu adresi yapıştırın.",
   "receiver.connected": "Bağlı: {name}",
   "receiver.working": "{name} için konuşma oluşturuluyor",
+  "receiver.next_part": "Sonraki parça bekleniyor: {name}",
+  "receiver.loading": "Ses modeli hazırlanıyor…",
   "receiver.not_ready": "Bu bilgisayar şu anda yardım edemiyor",
   "receiver.not_ready_detail": "Konuşma motoru çalışmıyor. Başlatmak için yukarıdaki Yeniden dene'ye basın.",
   "receiver.cannot_connect": "Diğer bilgisayar bağlanamıyor",

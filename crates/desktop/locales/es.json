@@ -2330,6 +2330,8 @@
   "receiver.waiting_detail": "En el otro ordenador, abre Ajustes, luego Otros ordenadores, y pega esta dirección.",
   "receiver.connected": "Conectado con {name}",
   "receiver.working": "Generando voz para {name}",
+  "receiver.next_part": "Esperando la siguiente parte de {name}",
+  "receiver.loading": "Preparando el modelo de voz…",
   "receiver.not_ready": "Este ordenador no puede ayudar ahora",
   "receiver.not_ready_detail": "El motor de voz no está en marcha. Pulsa Reintentar arriba para iniciarlo.",
   "receiver.cannot_connect": "El otro ordenador no puede conectarse",

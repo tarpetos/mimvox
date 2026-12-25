@@ -32,6 +32,10 @@ impl Bridge {
         self.state.clone()
     }
 
+    pub fn has_to_load(&self, model: &str) -> bool {
+        self.state.borrow().models.iter().any(|m| m.id == model && m.status == "idle")
+    }
+
     /// `block.synth` with paths of this computer. After `cancel` it still waits for the engine's answer, so that the
     /// next block does not find the engine at work.
     pub async fn synth(&self, params: Value, cancel: CancellationToken) -> Result<Value, EngineError> {

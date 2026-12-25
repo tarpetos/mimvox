@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use mimvox_receivers::address::{self as pairing, Code};
 use mimvox_receivers::firewall::{self, Allowed, Firewall};
-use mimvox_receivers::receiver::{self as listener, Failure, Listen, Receiver, Status};
+use mimvox_receivers::receiver::{self as listener, Failure, Listen, Receiver, Status, Tally};
 use mimvox_receivers::through::{self, Standing};
 use mimvox_receivers::{PORT, code};
 use rune::{Align, Anim, Cx, El, ScrollSpec, Spring, Transition, Tx, col, el, row, text};
@@ -15,7 +15,7 @@ use super::setuprun;
 use super::shell::{self, EngineStatus};
 use super::theme::{self, Palette, motion, radius, ty};
 use super::voices::kit;
-use super::{licence, modules, playbar, settings};
+use super::{licence, modules, playbar, receivers, settings};
 use crate::i18n::{t, tf};
 use crate::state::{AppState, Screen};
 
@@ -24,6 +24,8 @@ const SETTINGS_KEY: &str = "receiver";
 const AWAKE_AFTER_WORK_S: f64 = 10.0 * 60.0;
 /// The status turns to Connected for a moment after every block.
 const WORK_PAUSE_S: f64 = 5.0;
+/// After it the work of the other computer has probably ended.
+const NEXT_PART_S: f64 = 2.0 * 60.0;
 const ADDRESSES_SHOWN: usize = 4;
 /// A receiver's setup leaves it out.
 const SPEECH_RECOGNITION: &str = "runtime/models/whisper/large-v3-turbo.pt";
@@ -316,7 +318,7 @@ fn keep_awake(s: &mut AppState, tx: &mut Tx) {
     if matches!(s.receiver.status, Status::Working { .. }) {
         s.receiver.worked_at = Some(now);
     }
-    let ends = s.receiver.worked_at.map(|at| [at + WORK_PAUSE_S, at + AWAKE_AFTER_WORK_S]);
+    let ends = s.receiver.worked_at.map(|at| [at + WORK_PAUSE_S, at + NEXT_PART_S, at + AWAKE_AFTER_WORK_S]);
     if let Some(next) = ends.into_iter().flatten().find(|end| *end > now) {
         tx.wake_at(next);
     }
@@ -554,10 +556,14 @@ fn look(s: &AppState) -> Look {
         Status::Failed(Failure::PortInUse(_)) => failed(t("receiver.port_in_use")),
         Status::Failed(Failure::PortDenied(_)) => failed(t("receiver.port_denied")),
         Status::Failed(Failure::PortUnusable(_)) => failed(t("receiver.start_failed")),
-        Status::Working { name } | Status::Connected { name } if working(s) => {
+        Status::Working { loading: true, .. } => said(Link::Wave, t("receiver.loading")),
+        Status::Working { name, .. } | Status::Connected { name, .. } if working(s) => {
             said(Link::Wave, tf("receiver.working", &[("name", name)]))
         }
-        Status::Connected { name } => said(Link::Quiet, tf("receiver.connected", &[("name", name)])),
+        Status::Connected { name, tally } if tally.speech_s > 0.0 && worked_within(s, NEXT_PART_S) => {
+            said(Link::Quiet, tf("receiver.next_part", &[("name", name)]))
+        }
+        Status::Connected { name, .. } => said(Link::Quiet, tf("receiver.connected", &[("name", name)])),
         Status::Listening(..) if address(s).is_none() => {
             broken(Tone::Warning, t("receiver.no_network"), t("receiver.no_network_detail"))
         }
@@ -567,6 +573,18 @@ fn look(s: &AppState) -> Look {
         }
         _ => said(Link::Dots, t("receiver.getting_ready")),
     }
+}
+
+/// What was made for the other computer, and how fast.
+fn made(s: &AppState) -> Option<String> {
+    let (Status::Connected { tally, .. } | Status::Working { tally, .. }) = &s.receiver.status else { return None };
+    let speech = receivers::speech_made(tally.speech_s as f32)?;
+    Some(speech + &tally.speed.map(|speed| format!(" · {}", pace(speed))).unwrap_or_default())
+}
+
+fn pace(speed: f64) -> String {
+    let (key, times) = if speed < 1.0 { ("book.slower", 1.0 / speed) } else { ("book.faster", speed) };
+    tf(key, &[("x", &if times < 9.95 { format!("{times:.1}") } else { format!("{times:.0}") })])
 }
 
 const TILE: f32 = 76.0;
@@ -613,7 +631,7 @@ fn status(s: &AppState, p: Palette) -> El {
         if no_card { t("receiver.no_card") } else { d.name.clone().unwrap_or_default() }
     });
     let (name, detail, there) = match &s.receiver.status {
-        Status::Connected { name } | Status::Working { name } => (name.clone(), String::new(), true),
+        Status::Connected { name, .. } | Status::Working { name, .. } => (name.clone(), String::new(), true),
         _ if look.link == Link::Dots => (t("receiver.other_computer"), t("receiver.waiting_short"), false),
         _ => (t("receiver.other_computer"), String::new(), false),
     };
@@ -650,6 +668,10 @@ fn status(s: &AppState, p: Palette) -> El {
         .gap(6.0)
         .items_center()
         .child(text(look.title).font(ty::DISPLAY).color(p.text).align(Align::Center).wrap())
+        .children(
+            made(s)
+                .map(|made| text(made).key("receiver-made").font(ty::BODY).color(p.text).align(Align::Center).wrap()),
+        )
         .child(text(look.detail).font(ty::BODY).color(p.text_dim).align(Align::Center).wrap());
     col().w_full().gap(18.0).items_center().child(pair).child(said).children(act)
 }
@@ -849,6 +871,12 @@ fn scene(s: &mut AppState, status: Status) {
     s.receiver.status = status;
 }
 
+const TALLY: Tally = Tally { speech_s: 4340.0, speed: Some(5.3) };
+
+fn connected(tally: Tally) -> Status {
+    Status::Connected { name: "Anna's laptop".into(), tally }
+}
+
 fn listening() -> Status {
     Status::Listening(([0, 0, 0, 0], PORT).into(), None)
 }
@@ -903,16 +931,30 @@ fn scene_code_firewall(s: &mut AppState) {
 }
 
 fn scene_new_code(s: &mut AppState) {
-    scene(s, Status::Connected { name: "Anna's laptop".into() });
+    scene(s, connected(TALLY));
     s.receiver.confirm_new_code = true;
 }
 
 fn scene_connected(s: &mut AppState) {
-    scene(s, Status::Connected { name: "Anna's laptop".into() });
+    scene(s, connected(TALLY));
 }
 
 fn scene_working(s: &mut AppState) {
-    scene(s, Status::Working { name: "Anna's laptop".into() });
+    scene(s, Status::Working { name: "Anna's laptop".into(), tally: TALLY, loading: false });
+}
+
+fn scene_slow(s: &mut AppState) {
+    scene_working(s);
+    s.receiver.status = connected(Tally { speech_s: 38.0, speed: Some(0.4) });
+}
+
+fn scene_loading(s: &mut AppState) {
+    scene(s, Status::Working { name: "Anna's laptop".into(), tally: Tally::default(), loading: true });
+}
+
+fn scene_next_part(s: &mut AppState) {
+    scene_connected(s);
+    s.receiver.worked_at = Some(s.shell.now - WORK_PAUSE_S);
 }
 
 fn scene_getting_ready(s: &mut AppState) {
@@ -1001,6 +1043,9 @@ pub fn scenes() -> &'static [super::Scene] {
         ("receiver_new_code", scene_new_code),
         ("receiver_connected", scene_connected),
         ("receiver_working", scene_working),
+        ("receiver_slow", scene_slow),
+        ("receiver_loading", scene_loading),
+        ("receiver_next_part", scene_next_part),
         ("receiver_getting_ready", scene_getting_ready),
         ("receiver_engine_stopped", scene_engine_stopped),
         ("receiver_no_network", scene_no_network),
@@ -1192,7 +1237,7 @@ mod tests {
         assert_eq!(look(&s).title, t("receiver.waiting"), "a computer has connected through it");
         s.receiver.firewall = Some(Firewall::Windows);
         assert!(look(&s).act == Act::Allow);
-        s.receiver.status = Status::Connected { name: "Anna's laptop".into() };
+        s.receiver.status = connected(TALLY);
         assert!(look(&s).link == Link::Quiet);
         scene_firewall_public(&mut s);
         let shown = keys(s);
@@ -1233,6 +1278,10 @@ mod tests {
         }
     }
 
+    fn quiet() -> String {
+        tf("receiver.connected", &[("name", &"Anna's laptop")])
+    }
+
     #[test]
     fn a_pause_between_blocks_changes_nothing_on_screen() {
         let mut s = AppState::default();
@@ -1240,11 +1289,50 @@ mod tests {
         let making = look(&s).title;
         s.shell.now = 100.0;
         s.receiver.worked_at = Some(100.0);
-        s.receiver.status = Status::Connected { name: "Anna's laptop".into() };
+        s.receiver.status = connected(TALLY);
         assert_eq!(look(&s).title, making);
         s.shell.now = 106.0;
-        assert_ne!(look(&s).title, making);
+        assert_eq!(look(&s).title, tf("receiver.next_part", &[("name", &"Anna's laptop")]));
         assert!(!working(&s) && worked_within(&s, AWAKE_AFTER_WORK_S));
+        s.receiver.status = connected(Tally::default());
+        assert_eq!(look(&s).title, quiet(), "another computer has connected");
+        s.receiver.status = connected(TALLY);
+        s.shell.now = 221.0;
+        assert_eq!(look(&s).title, quiet());
+        assert!(worked_within(&s, AWAKE_AFTER_WORK_S));
+    }
+
+    #[test]
+    fn a_model_that_loads_is_named() {
+        let mut s = AppState::default();
+        scene_loading(&mut s);
+        assert_eq!(look(&s).title, t("receiver.loading"));
+        assert!(working(&s) && made(&s).is_none());
+    }
+
+    #[test]
+    fn what_was_made_stays_until_the_other_computer_leaves() {
+        let mut s = AppState::default();
+        scene_working(&mut s);
+        let said = made(&s).unwrap();
+        assert_eq!(said.replace('\u{a0}', " "), "1 h 12 min of speech made · 5.3× faster than real time");
+        s.receiver.status = connected(TALLY);
+        assert_eq!(made(&s).unwrap(), said);
+        assert!(crate::ui::language_tests::texts(s).contains(&said));
+
+        let mut s = AppState::default();
+        scene_waiting(&mut s);
+        assert_eq!(made(&s), None);
+        for (speed, last) in [
+            (None, "38 s of speech made"),
+            (Some(0.4), "2.5× slower than real time"),
+            (Some(9.94), "9.9× faster than real time"),
+            (Some(9.96), "10× faster than real time"),
+        ] {
+            s.receiver.status = connected(Tally { speech_s: 38.0, speed });
+            let said = made(&s).unwrap().replace('\u{a0}', " ");
+            assert!(said.ends_with(last), "{said}");
+        }
     }
 
     #[test]

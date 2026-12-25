@@ -239,6 +239,8 @@
   n’était plus accessible dans l’application, et il fallait relire chaque chapitre séparément. Relire des chapitres ne
   les fait plus perdre quand une voix du livre a été supprimée ou ne peut pas être utilisée : Mimvox le vérifie d’abord
   et garde les anciens fichiers.
+* **Un ordinateur qui aide dit ce qu’il fait :** sa fenêtre montre combien de parole il a créée pour l’autre ordinateur
+  et à quelle vitesse, et dit quand il prépare le modèle de voix ou attend la partie suivante.
 
 ## 0.13.3
 

@@ -215,6 +215,8 @@
   0.9.0 nie dało się do tego dotrzeć w aplikacji i każdy rozdział trzeba było czytać ponownie osobno. Ponowne czytanie
   nie powoduje już utraty rozdziałów, gdy głos książki został usunięty lub nie wolno go użyć: Mimvox najpierw to
   sprawdza i zachowuje stare pliki.
+* **Komputer, który pomaga, mówi, co robi:** jego okno pokazuje, ile mowy utworzył dla drugiego komputera i jak szybko,
+  oraz mówi, kiedy przygotowuje model głosu albo czeka na następną część.
 
 ## 0.13.3
 

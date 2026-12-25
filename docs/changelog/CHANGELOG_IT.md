@@ -218,6 +218,8 @@
   12 capitoli** rilegge i capitoli già letti con le voci scelte ora. Dalla 0.9.0 non era più raggiungibile nell'app, e
   ogni capitolo andava riletto da solo. Rileggere i capitoli non li fa più perdere quando una voce del libro è stata
   eliminata o non si può usare: ora Mimvox lo controlla prima e conserva i vecchi file.
+* **Un computer che aiuta dice che cosa fa:** la sua finestra mostra quanto parlato ha generato per l'altro computer e a
+  che velocità, e dice quando prepara il modello vocale o attende la parte successiva.
 
 ## 0.13.3
 

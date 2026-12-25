@@ -223,6 +223,9 @@
   ini tidak dapat dijangkau di aplikasi, dan setiap bab harus dibacakan ulang satu per satu. Membacakan ulang bab tidak
   lagi membuatnya hilang bila suara buku sudah dihapus atau tidak boleh dipakai: Mimvox kini memeriksanya lebih dulu dan
   menyimpan file lama.
+* **Komputer yang membantu memberi tahu apa yang dikerjakannya:** jendelanya menampilkan berapa banyak ucapan yang sudah
+  dibuat untuk komputer lain dan seberapa cepat, serta memberi tahu saat menyiapkan model suara atau menunggu bagian
+  berikutnya.
 
 ## 0.13.3
 

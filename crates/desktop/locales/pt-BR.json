@@ -2330,6 +2330,8 @@
   "receiver.waiting_detail": "No outro computador, abra Configurações, depois Outros computadores, e cole este endereço.",
   "receiver.connected": "Conectado a {name}",
   "receiver.working": "Gerando fala para {name}",
+  "receiver.next_part": "Aguardando a próxima parte de {name}",
+  "receiver.loading": "Preparando o modelo de voz…",
   "receiver.not_ready": "Este computador não pode ajudar agora",
   "receiver.not_ready_detail": "O mecanismo de voz não está em execução. Clique em Tentar novamente acima para iniciá-lo.",
   "receiver.cannot_connect": "O outro computador não consegue se conectar",

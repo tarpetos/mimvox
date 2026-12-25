@@ -132,7 +132,7 @@ async fn follow(statuses: &mut UnboundedReceiver<Status>) -> anyhow::Result<()> 
     let mut before = None;
     while let Some(status) = statuses.recv().await {
         let now = match status {
-            Status::Connected { name } | Status::Working { name } => Some(name),
+            Status::Connected { name, .. } | Status::Working { name, .. } => Some(name),
             Status::Listening(_, standing) => {
                 if standing != before {
                     match standing {

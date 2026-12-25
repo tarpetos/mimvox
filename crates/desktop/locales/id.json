@@ -2261,6 +2261,8 @@
   "receiver.waiting_detail": "Di komputer lain itu, buka Pengaturan, lalu Komputer lain, dan tempel alamat ini.",
   "receiver.connected": "Terhubung ke {name}",
   "receiver.working": "Membuat ucapan untuk {name}",
+  "receiver.next_part": "Menunggu bagian berikutnya dari {name}",
+  "receiver.loading": "Menyiapkan model suara…",
   "receiver.not_ready": "Komputer ini tidak dapat membantu sekarang",
   "receiver.not_ready_detail": "Mesin suara tidak berjalan. Tekan Coba lagi di atas untuk memulainya.",
   "receiver.cannot_connect": "Komputer lain tidak dapat terhubung",

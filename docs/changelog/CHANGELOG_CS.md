@@ -197,6 +197,8 @@
   kapitol** přečte už přečtené kapitoly znovu hlasy, které jsou vybrané teď. Od verze 0.9.0 se k tomu v aplikaci nedalo
   dostat a každou kapitolu bylo nutné číst znovu zvlášť. Nové přečtení už nepřipraví o kapitoly, když byl hlas knihy
   smazán nebo se nesmí použít: Mimvox to teď ověří předem a staré soubory ponechá.
+* **Počítač, který pomáhá, říká, co dělá:** jeho okno ukazuje, kolik řeči pro druhý počítač vytvořil a jak rychle, a
+  říká, kdy připravuje hlasový model nebo čeká na další část.
 
 ## 0.13.3
 

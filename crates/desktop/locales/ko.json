@@ -2261,6 +2261,8 @@
   "receiver.waiting_detail": "다른 컴퓨터에서 '설정', '다른 컴퓨터'를 차례로 열고 이 주소를 붙여넣으십시오.",
   "receiver.connected": "{name}에 연결됨",
   "receiver.working": "{name}의 음성을 만드는 중",
+  "receiver.next_part": "{name}의 다음 부분을 기다리는 중",
+  "receiver.loading": "음성 모델 준비 중…",
   "receiver.not_ready": "이 컴퓨터는 지금 도울 수 없습니다",
   "receiver.not_ready_detail": "음성 엔진이 실행되고 있지 않습니다. 위의 '다시 시도'를 눌러 시작하십시오.",
   "receiver.cannot_connect": "다른 컴퓨터가 연결할 수 없습니다",

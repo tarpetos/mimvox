@@ -2330,6 +2330,8 @@
   "receiver.waiting_detail": "दूसरे कंप्यूटर पर सेटिंग्स खोलें, फिर “दूसरे कंप्यूटर” खोलें, और यह पता पेस्ट करें।",
   "receiver.connected": "{name} से कनेक्टेड",
   "receiver.working": "{name} के लिए स्पीच बन रही है",
+  "receiver.next_part": "{name} से अगले हिस्से का इंतज़ार है",
+  "receiver.loading": "वॉइस मॉडल तैयार हो रहा है…",
   "receiver.not_ready": "यह कंप्यूटर अभी मदद नहीं कर सकता",
   "receiver.not_ready_detail": "स्पीच इंजन नहीं चल रहा है। उसे शुरू करने के लिए ऊपर “दोबारा कोशिश करें” दबाएँ।",
   "receiver.cannot_connect": "दूसरा कंप्यूटर कनेक्ट नहीं हो पा रहा है",

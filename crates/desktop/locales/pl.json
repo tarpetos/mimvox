@@ -2399,6 +2399,8 @@
   "receiver.waiting_detail": "Na drugim komputerze otwórz Ustawienia, potem Inne komputery, i wklej ten adres.",
   "receiver.connected": "Połączono z {name}",
   "receiver.working": "Tworzenie mowy dla {name}",
+  "receiver.next_part": "Oczekiwanie na następną część od {name}",
+  "receiver.loading": "Przygotowywanie modelu głosu…",
   "receiver.not_ready": "Ten komputer nie może teraz pomóc",
   "receiver.not_ready_detail": "Silnik mowy nie działa. Kliknij „Ponów” powyżej, aby go uruchomić.",
   "receiver.cannot_connect": "Drugi komputer nie może się połączyć",

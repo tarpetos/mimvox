@@ -2330,6 +2330,8 @@
   "receiver.waiting_detail": "Sur l'autre ordinateur, ouvrez « Réglages », puis « Autres ordinateurs », et collez cette adresse.",
   "receiver.connected": "Connecté à {name}",
   "receiver.working": "Création de parole pour {name}",
+  "receiver.next_part": "En attente de la partie suivante de {name}",
+  "receiver.loading": "Préparation du modèle de voix…",
   "receiver.not_ready": "Cet ordinateur ne peut pas aider pour le moment",
   "receiver.not_ready_detail": "Le moteur vocal n'est pas lancé. Cliquez sur « Réessayer » ci-dessus pour le démarrer.",
   "receiver.cannot_connect": "L'autre ordinateur ne peut pas se connecter",

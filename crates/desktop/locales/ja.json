@@ -2261,6 +2261,8 @@
   "receiver.waiting_detail": "もう一方のコンピューターの「設定」>「ほかのコンピューター」に貼り付けてください。",
   "receiver.connected": "{name} に接続済み",
   "receiver.working": "{name} の音声を作成中",
+  "receiver.next_part": "{name} からの次の部分を待っています",
+  "receiver.loading": "音声モデルを準備中…",
   "receiver.not_ready": "このコンピューターは今は手伝えません",
   "receiver.not_ready_detail": "音声エンジンが動作していません。上の「再試行」を押して起動してください。",
   "receiver.cannot_connect": "もう一方のコンピューターが接続できません",

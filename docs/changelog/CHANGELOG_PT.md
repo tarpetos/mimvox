@@ -216,6 +216,8 @@
   chegar a isso no aplicativo, e cada capítulo tinha de ser lido de novo separadamente. Ler capítulos de novo não faz
   mais com que se percam quando uma voz do livro foi excluída ou não pode ser usada: o Mimvox agora verifica isso antes
   e mantém os arquivos antigos.
+* **Um computador que ajuda diz o que está fazendo:** a janela dele mostra quanta fala gerou para o outro computador e
+  com que velocidade, e diz quando prepara o modelo de voz ou aguarda a próxima parte.
 
 ## 0.13.3
 

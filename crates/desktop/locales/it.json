@@ -2330,6 +2330,8 @@
   "receiver.waiting_detail": "Sull'altro computer apri Impostazioni, poi Altri computer, e incolla questo indirizzo.",
   "receiver.connected": "Connesso a {name}",
   "receiver.working": "Generazione del parlato per {name}",
+  "receiver.next_part": "In attesa della parte successiva da {name}",
+  "receiver.loading": "Preparazione del modello vocale…",
   "receiver.not_ready": "Questo computer ora non può aiutare",
   "receiver.not_ready_detail": "Il motore vocale non è in esecuzione. Premi Riprova qui sopra per avviarlo.",
   "receiver.cannot_connect": "L'altro computer non riesce a connettersi",
