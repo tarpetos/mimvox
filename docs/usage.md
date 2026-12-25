@@ -306,7 +306,8 @@ closes. The app serves it with its own engine, so what the app does and what the
 for each other. A job sent to the API with `"queue": true` waits for its turn while something else is being made;
 without it, the API refuses it as busy. Speech and transcription through `/v1` always wait. What was added first goes
 first, in the app's [queue](#the-queue) or through the API, and **Pause queue** holds both. What waits in the API's
-queue comes back when the app starts again, and a job that was being made starts from the beginning.
+queue comes back when the app starts again, and a job that was being made starts from the beginning, see
+[Jobs of other programs in the queue](#jobs-of-other-programs-in-the-queue).
 
 ![Settings with the API turned on](screenshots/usage-settings-api.png)
 
@@ -561,8 +562,8 @@ The tools:
 | `engine_call` | every other engine method, except adding [another computer](#more-computers-for-the-same-work) or turning one on: only you can do that |
 
 - **Several things in a row.** While Mimvox makes one thing, the next ones the assistant asks for wait in a queue and
-  start by themselves, so you can ask for a book and three texts at once. Only a new voice from a description
-  (`design_voice`) has to be asked for again. What waits is still there after Mimvox restarts.
+  start by themselves, so you can ask for a book, three texts and a new voice at once. They show in the
+  [Queue tab](#jobs-of-other-programs-in-the-queue) and go on after Mimvox restarts.
 - **Token.** On this computer `mimvox-mcp` finds the API's token by itself (`api/token` in your data folder), so
   **Require token** may be on. For another address, or a token kept elsewhere, give it as an environment variable:
   `"env": { "MIMVOX_API_TOKEN": "<token>" }` in the JSON above, or `-e MIMVOX_API_TOKEN=<token>` before `--` with
@@ -1230,9 +1231,9 @@ Some of these buttons are only an icon; point at one to see its name.
   the item's row, at the top of the tab and in Speak. The queue goes on when you press **Resume queue**, for example
   after closing other programs, or when you remove that item or give it another model. If you had paused the queue
   yourself, it stays paused until you press **Resume queue**.
-- **Work that is already running goes first**, such as a check of a file or a job of another program. The queue waits,
-  and a line at the top of the tab says for what, also while the speech models load (not while the queue is paused). It
-  goes on by itself afterwards.
+- **Work that is already running goes first**, such as a check of a file or a job another program started without the
+  queue. The queue waits, and a line at the top of the tab says for what, also while the speech models load (not while
+  the queue is paused). It goes on by itself afterwards.
 - **To start other work while items wait**, such as moving the data folder or a change in Modules, press **Pause
   queue**: the work can start when the item being made is done. Otherwise the next item starts first. Press **Resume
   queue** once the work runs, and the queue goes on after it.
