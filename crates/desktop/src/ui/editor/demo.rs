@@ -49,7 +49,7 @@ pub(in crate::ui) fn demo(s: &mut AppState) {
             personal: false,
             tracks,
         }),
-        picked: Some(Picked::Part(Part { spot: Spot::lane("speaker1"), from: 20.0, to: 41.0 })),
+        picked: Some(Picked::Part(Part { spot: Some(Spot::lane("speaker1")), from: 20.0, to: 41.0 })),
         head: 63.0,
         ..Default::default()
     };
@@ -64,6 +64,7 @@ pub(in crate::ui) fn demo(s: &mut AppState) {
         ("own-2.flac".into(), sound(1.1, 0.9, 0.3)),
         ("own-3.flac".into(), sound(4.2, 1.9, 0.0)),
         ("voice-1.flac".into(), sound(5.0, 4.0, 0.1)),
+        ("voice-2.flac".into(), sound(5.0, 3.1, 0.2)),
     ]);
 }
 
@@ -102,16 +103,25 @@ pub(in crate::ui) fn demo_added(s: &mut AppState) {
     e.picked = Some(Picked::Clip { spot: Spot::row("music0", "own-2.flac"), clip: 0 });
 }
 
-/// The picked part in another voice, over an added file.
+/// The picked part in another voice, and all of the second speaker.
 pub(in crate::ui) fn demo_voiced(s: &mut AppState) {
     demo(s);
     let e = editor(s);
     let order = e.picked_order();
     if let Some((p, order)) = e.project.as_mut().zip(order) {
         p.tracks[0].put_voice(&order, "voice-1.flac".into(), "Studio take".into(), "pro".into());
+        if let Some(order) = p.tracks[1].order(None, None) {
+            p.tracks[1].put_voice(&order, "voice-2.flac".into(), "Deep, male, old #1".into(), "deep".into());
+        }
         p.tracks[0].rows.push(added("own-2.flac", "bell.wav", 84.0, 18.0));
     }
     e.picked = None;
+}
+
+/// A part of all tracks is picked on the time scale.
+pub(in crate::ui) fn demo_all(s: &mut AppState) {
+    demo_voiced(s);
+    editor(s).picked = Some(Picked::Part(Part { spot: None, from: 34.0, to: 61.0 }));
 }
 
 /// Only the second speaker is played.
@@ -139,7 +149,7 @@ pub(in crate::ui) fn demo_voice_lacks(s: &mut AppState) {
 /// The right mouse button was pressed on the picked part.
 pub(in crate::ui) fn demo_menu(s: &mut AppState) {
     demo(s);
-    editor(s).menu = Some(Menu { at: [420.0, 230.0], spot: Spot::lane("speaker1"), time: 30.0 });
+    editor(s).menu = Some(Menu { at: [420.0, 230.0], spot: Some(Spot::lane("speaker1")), time: 30.0 });
 }
 
 pub(in crate::ui) fn demo_order(s: &AppState) -> Option<Order> {

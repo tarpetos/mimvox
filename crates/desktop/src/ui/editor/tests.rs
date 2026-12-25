@@ -1,5 +1,5 @@
 use super::model::{Kind, SHORTEST_VOICE_S};
-use super::view::{RULER, WHEEL_KEY, mark_step};
+use super::view::{RULER, WHEEL_KEY, mark_step, row_key};
 use super::*;
 use crate::ui::queue::{self, listen};
 use rune::runtime::{Env, Runtime};
@@ -31,7 +31,7 @@ fn spans(s: &AppState, track: usize) -> Vec<(f64, f64, f64)> {
 }
 
 fn part(track: &str, from: f64, to: f64) -> Option<Picked> {
-    Some(Picked::Part(Part { spot: Spot::lane(track), from, to }))
+    Some(Picked::Part(Part { spot: Some(Spot::lane(track)), from, to }))
 }
 
 fn rows(s: &AppState, track: usize) -> Vec<(&str, f64, f64)> {
@@ -832,7 +832,9 @@ fn the_menu_stays_in_the_window_at_its_edges() {
     let size = (1040.0, 620.0);
     let mut rt = edited(size, demo);
     let [x, y, w, _] = rects(&rt, "ed-lane-music0")[0];
-    rt.update(|s, _| editor(s).picked = Some(Picked::Part(Part { spot: Spot::lane("music0"), from: 0.0, to: 161.0 })));
+    rt.update(|s, _| {
+        editor(s).picked = Some(Picked::Part(Part { spot: Some(Spot::lane("music0")), from: 0.0, to: 161.0 }))
+    });
     settled(&mut rt);
     right_press(&mut rt, (x + w - 3.0, y + 40.0));
     let [mx, my, mw, mh] = rects(&rt, "ed-menu")[0..].iter().copied().find(|r| (r[2] - 240.0).abs() < 1.0).unwrap();
@@ -915,4 +917,101 @@ fn a_track_that_is_added_out_of_sight_is_scrolled_to() {
     settled(&mut rt);
     let (list, lane) = (rects(&rt, "ed-lanes")[0], rects(&rt, "ed-lane-own-9.flac")[0]);
     assert!(lane[1] >= list[1] && lane[1] + lane[3] <= list[1] + list[3] + 1.0, "{lane:?} in {list:?}");
+}
+
+fn drag(rt: &mut Runtime<AppState>, from: (f32, f32), to: (f32, f32)) {
+    rt.pointer_move(from.0, from.1);
+    rt.pointer_down(from.0, from.1);
+    rt.pointer_move((from.0 + to.0) / 2.0, to.1);
+    rt.pointer_move(to.0, to.1);
+    rt.pointer_up(to.0, to.1);
+    settled(rt);
+}
+
+#[test]
+fn a_part_of_all_tracks_is_picked_on_the_scale_and_the_knob_moves_the_playhead() {
+    let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+    let mut rt = edited((1320.0, 900.0), demo);
+    let (a, b) = (point(&rt, RULER, 0.6), point(&rt, RULER, 0.7));
+    let head = head_of(&rt);
+    drag(&mut rt, b, a);
+    let Some(Picked::Part(part)) = rt.state.redub.editor.picked.clone() else { panic!("no part") };
+    assert!(part.spot.is_none() && (part.from - 96.6).abs() < 1.0 && (part.to - 112.7).abs() < 1.0, "{part:?}");
+    assert_eq!((head_of(&rt), rects(&rt, "ed-scale-part").len()), (head, 1));
+    let [x, y, w, h] = rects(&rt, RULER)[0];
+    let knob = (x + w * (head / 161.0) as f32, y + h - 5.0);
+    drag(&mut rt, knob, (x + w * 0.25, knob.1));
+    assert!((head_of(&rt) - 40.25).abs() < 1.0, "{}", head_of(&rt));
+    assert_eq!(rt.state.redub.editor.picked, Some(Picked::Part(part.clone())), "the part stays");
+    let at = point(&rt, RULER, 0.65);
+    right_press(&mut rt, at);
+    assert!(!rects(&rt, "menu-cut").is_empty() && rects(&rt, "menu-add").is_empty());
+    rt.click("menu-cut");
+    settled(&mut rt);
+    let silent = |c: &&Clip| c.start < part.to - 0.01 && c.end() > part.from + 0.01;
+    assert_eq!(rt.state.redub.editor.tracks().iter().flat_map(Track::sound).filter(silent).count(), 0);
+    right_press(&mut rt, at);
+    assert!(rects(&rt, "ed-menu").is_empty(), "nothing is picked there now");
+}
+
+#[test]
+fn a_part_of_all_tracks_is_played_as_it_sounds_in_the_mix() {
+    let mut s = opened(false);
+    add_file(&mut s, To::Row("music0".into()), "own-1.flac", 5.0, Some(3.0));
+    mute(&mut s, "speaker1");
+    editor(&mut s).picked = Some(Picked::Part(Part { spot: None, from: 4.0, to: 6.0 }));
+    play_picked(&mut s);
+    let (_, params) = asked(&s).last().unwrap();
+    let clip = |file: &str, offset: f64| json!({"file": file, "start_s": 4.0, "offset_s": offset, "length_s": 2.0});
+    let tracks = json!([{"muted": true, "clips": [clip("speaker-1.flac", 4.0)]},
+                        {"muted": false, "clips": [clip("music.flac", 4.0), clip("own-1.flac", 1.0)]}]);
+    assert_eq!(params["tracks"], tracks);
+    let steps = s.redub.editor.undo.len();
+    delete_picked(&mut s);
+    assert_eq!((spans(&s, 0).len(), spans(&s, 1).len()), (2, 2));
+    assert_eq!(rows(&s, 1), [("own-1.flac.mp3", 3.0, 1.0), ("own-1.flac.mp3", 6.0, 2.0)]);
+    assert_eq!(s.redub.editor.undo.len(), steps + 1, "one step back");
+}
+
+#[test]
+fn a_new_voice_is_in_the_lane_of_its_track_with_its_buttons_under_the_name() {
+    let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+    for size in [(1320.0, 900.0), (1040.0, 620.0)] {
+        let mut rt = edited(size, demo_voiced);
+        assert!(rects(&rt, "ed-lane-voice-").is_empty(), "no thin row");
+        assert_eq!(rects(&rt, "ed-tag-voice-").len(), 1, "the name is on a part, not on a whole track");
+        for (track, voice) in [("speaker1", "voice-1.flac"), ("speaker2", "voice-2.flac")] {
+            let ([hx, hy, hw, hh], [x, y, w, h]) =
+                (rects(&rt, &format!("ed-head-{track}"))[0], rects(&rt, &row_key(voice))[0]);
+            assert!(x >= hx && x + w <= hx + hw && y >= hy && y + h <= hy + hh, "{size:?} {voice}");
+            let [_, by, _, bh] = rects(&rt, &format!("ed-play-{track}"))[0];
+            assert!(by + bh <= y, "{size:?} {voice}: the buttons of the track are above");
+        }
+        let at = point(&rt, "ed-lane-speaker1", (30.0 / 161.0) as f32);
+        right_press(&mut rt, at);
+        assert!(!rects(&rt, "menu-replace").is_empty(), "the menu is that of the voice");
+        rt.pointer_move(5.0, 5.0);
+        rt.pointer_down(5.0, 5.0);
+        rt.pointer_up(5.0, 5.0);
+        settled(&mut rt);
+        rt.click("ed-delete-voice-2.flac");
+        settled(&mut rt);
+        let track = &rt.state.redub.editor.tracks()[1];
+        assert_eq!((track.voices().count(), track.clips.is_empty()), (0, false), "the original is back");
+    }
+}
+
+#[test]
+fn a_part_cut_out_of_a_new_voice_does_not_come_back_with_the_original() {
+    let mut s = opened(false);
+    assert!(voiced(&mut s, "speaker1", Some((10.0, 20.0)), "voice-1.flac"));
+    editor(&mut s).picked = part("speaker1", 5.0, 14.0);
+    delete_picked(&mut s);
+    assert_eq!(rows(&s, 0), [("Studio take", 14.0, 6.0)]);
+    remove_row(&mut s, "speaker1", "voice-1.flac");
+    assert_eq!(spans(&s, 0), [(0.0, 0.0, 5.0), (14.0, 14.0, 46.0)]);
+    undo(&mut s);
+    editor(&mut s).picked = part("speaker1", 13.0, 21.0);
+    delete_picked(&mut s);
+    assert!(rows(&s, 0).is_empty(), "nothing is left of the voice");
 }

@@ -7,11 +7,14 @@ use rune::{Align, Color, Cx, El, Shape, TextStyle, col, el, row, text};
 
 const RULER_H: f32 = 28.0;
 /// Of the ruler, for its numbers; the playhead starts under them.
-const NUMBERS_H: f32 = 17.0;
+pub(super) const NUMBERS_H: f32 = 17.0;
 const LANE_MIN_H: f32 = 56.0;
 const LANE_GAP: f32 = 6.0;
-/// Of added audio, a changed voice and the button that adds a track.
+/// Of added audio, its changed voice and the button that adds a track.
 const ROW_H: f32 = 30.0;
+/// Of a voice under the buttons of its track.
+const CHIP_H: f32 = 24.0;
+const CHIP_GAP: f32 = 4.0;
 const STRIP_W: f32 = 4.0;
 const HEAD_PAD: f32 = 10.0;
 const BUTTON_GAP: f32 = 5.0;
@@ -85,47 +88,83 @@ fn draw(l: &Lane, [w, h]: [f32; 2]) -> Shape {
     shape
 }
 
-fn lane(s: &AppState, p: Palette, spot: Spot, clips: &[Clip], ink: Color, faint: bool) -> El {
+/// Next to the sound that the track came with.
+fn voice_ink(p: Palette, track: &Track) -> Color {
+    if track.muted { p.text_faint } else { rune::oklcha(0.84, 0.09, 185.0, 1.0) }
+}
+
+/// The picked part, also while it is being picked, where it covers this lane; `None` for the time scale.
+fn part_on(e: &Editor, spot: Option<&Spot>) -> Option<(f64, f64)> {
+    let part = match (&e.grab, &e.picked) {
+        (Some(Grab::Part(part)), _) | (None, Some(Picked::Part(part))) => part,
+        _ => return None,
+    };
+    let here = part.spot.is_none() || part.spot.as_ref() == spot;
+    here.then(|| (part.from.min(part.to), part.from.max(part.to)))
+}
+
+/// `voices`: those in the lane of a track.
+fn lane(s: &AppState, p: Palette, track: &Track, spot: Spot, clips: &[Clip], voices: &[&Row], w: f32) -> El {
     let e = &s.redub.editor;
+    let (ink, faint) = (track.shown_ink(p), track.muted);
     let (from, len) = e.window();
     let custom = moves(e, &spot);
-    let by = |k: usize| match &e.grab {
-        Some(Grab::Clip { spot: at, clip, by }) if (at, *clip) == (&spot, k) => *by,
+    let by = |spot: &Spot, k: usize| match &e.grab {
+        Some(Grab::Clip { spot: at, clip, by }) if (at, *clip) == (spot, k) => *by,
         _ => 0.0,
     };
-    let on = |k: usize| matches!(&e.picked, Some(Picked::Clip { spot: at, clip }) if (at, *clip) == (&spot, k));
-    let bar = |(k, c): (usize, &Clip)| Bar {
+    let on =
+        |spot: &Spot, k: usize| matches!(&e.picked, Some(Picked::Clip { spot: at, clip }) if (at, *clip) == (spot, k));
+    let bar = |spot: &Spot, k: usize, c: &Clip, ink: Color, back: f32| Bar {
         peaks: e.peaks.get(&c.file).cloned().unwrap_or_default(),
-        start: c.start + by(k),
+        start: c.start + by(spot, k),
         offset: c.offset,
         length: c.length,
         ink,
-        back: ink.alpha(if on(k) {
-            0.42
-        } else if custom {
-            0.2
-        } else {
-            0.08
-        }),
+        back: ink.alpha(if on(spot, k) { 0.42 } else { back }),
     };
-    let part = match (&e.grab, &e.picked) {
-        (Some(Grab::Part(part)), _) if part.spot == spot => Some((part.from.min(part.to), part.from.max(part.to))),
-        (None, Some(Picked::Part(part))) if part.spot == spot => Some((part.from, part.to)),
-        _ => None,
-    };
-    let drawn = Lane { from, len, bars: clips.iter().enumerate().map(bar).collect(), part, part_ink: p.text };
+    let back = if custom { 0.2 } else { 0.08 };
+    let mut bars: Vec<Bar> = clips.iter().enumerate().map(|(k, c)| bar(&spot, k, c, ink, back)).collect();
+    let mut tags = Vec::new();
+    for voice in voices {
+        let at = Spot::row(&spot.track, &voice.file);
+        let new = voice.clips.iter().enumerate().map(|(k, c)| bar(&at, k, c, voice_ink(p, track), 0.14));
+        let first = bars.len();
+        bars.extend(new);
+        if clips.is_empty() && voices.len() == 1 {
+            continue;
+        }
+        tags.extend(bars[first..].iter().filter_map(|b| {
+            let x = |t: f64| (((t - from) / len) as f32 * w).clamp(0.0, w);
+            let (a, z) = (x(b.start), x(b.start + b.length));
+            (z - a >= 48.0).then(|| voice_tag(p, voice, a, z - a))
+        }));
+    }
+    let drawn = Lane { from, len, bars, part: part_on(e, Some(&spot)), part_ink: p.text };
     let menu = spot.clone();
     el().key(format!("ed-lane-{}", spot.key()))
         .grow(1.0)
         .min_w(0.0)
         .h_full()
-        .on_secondary_press_local(move |s: &mut AppState, at, _| open_menu(s, &menu, at))
-        .on_drag(move |s: &mut AppState, d: &mut Drag, _| drag_lane(s, &spot, d))
+        .on_secondary_press_local(move |s: &mut AppState, at, _| open_menu(s, Some(&menu), at))
+        .on_drag(move |s: &mut AppState, d: &mut Drag, _| drag_lane(s, Some(&spot), d))
         .child(rune::canvas_with(move |size, _| draw(&drawn, size)).w_full().h_full().a11y_hidden().opacity(if faint {
             0.4
         } else {
             1.0
         }))
+        .children(tags)
+}
+
+/// The name of a voice on its sound, `room` points wide from `x` on.
+fn voice_tag(p: Palette, voice: &Row, x: f32, room: f32) -> El {
+    let name = text(voice.name.clone()).key("ed-tag-name").font(ty::CAPTION).color(p.text).truncate();
+    let tag = row().h(18.0).max_w(room - 8.0).px(6.0).center_y().radius(radius::SMALL).fill(p.shadow.alpha(0.55));
+    el().key(format!("ed-tag-{}", voice.file))
+        .pin(Some(x + 4.0), Some(4.0), None, None)
+        .inert()
+        .a11y_hidden()
+        .child(tag.child(name))
 }
 
 /// Over the place that takes the file held over it: a line where the file will start, with the time.
@@ -163,20 +202,46 @@ fn drop_here(e: &Editor, p: Palette, head_w: f32, w: f32, words: String, at: Opt
     area.child(line).child(words)
 }
 
+/// How many voices a track has in its lane, and how many rows under it.
+#[derive(Clone, Copy)]
+struct Holds {
+    voices: usize,
+    rows: usize,
+}
+
+impl Holds {
+    /// The lane of a track, where lanes are `h` high: its voices need room under the buttons.
+    fn lane_h(self, h: f32) -> f32 {
+        let voices = self.voices as f32 * (CHIP_H + CHIP_GAP);
+        if self.voices == 0 { h } else { h.max(LANE_MIN_H + 8.0 + voices) }
+    }
+
+    fn height(self, h: f32) -> f32 {
+        self.lane_h(h) + self.rows as f32 * ROW_H + LANE_GAP
+    }
+}
+
 /// The height of the tracks' own lanes: they share what the rows under them leave of the list. Lanes that do not all
 /// fit are as high as leaves one cut in half at the end of the list.
-fn lane_h(rows: &[usize], list: f32) -> f32 {
-    let count = rows.len().max(1) as f32;
-    let under: f32 = rows.iter().map(|n| *n as f32 * ROW_H).sum();
-    let share = (list + LANE_GAP - under) / count - LANE_GAP;
+fn lane_h(tracks: &[Holds], list: f32) -> f32 {
+    let mut share = LANE_MIN_H.max(list);
+    // Lanes that need more than their share leave less to the others.
+    for _ in 0..=tracks.len() {
+        let over = tracks.iter().map(|t| t.height(share)).sum::<f32>() - LANE_GAP - list;
+        let sharing = tracks.iter().filter(|t| t.lane_h(share) <= share).count();
+        if over <= 0.5 || sharing == 0 {
+            break;
+        }
+        share -= over / sharing as f32;
+    }
     if share >= LANE_MIN_H {
         return share;
     }
     let cuts = |h: f32| {
         let mut top = 0.0;
-        rows.iter().any(|n| {
-            let shown = (list - top) / h;
-            top += h + *n as f32 * ROW_H + LANE_GAP;
+        tracks.iter().any(|t| {
+            let shown = (list - top) / t.lane_h(h);
+            top += t.height(h);
             (0.42..0.58).contains(&shown)
         })
     };
@@ -210,7 +275,7 @@ fn head(s: &AppState, p: Palette, track: &Track, lane: f32) -> El {
     let e = &s.redub.editor;
     let key = track.key();
     let ink = track.shown_ink(p);
-    let picked = e.picked_part().is_some_and(|part| part.spot == Spot::lane(&key));
+    let picked = e.picked_part().is_some_and(|part| part.spot == Some(Spot::lane(&key)));
     let b = button_d(lane);
     let sized = |button: El| button.size(b, b).radius(b / 2.0);
     let what = Heard::Track(key.clone());
@@ -263,6 +328,11 @@ fn head(s: &AppState, p: Palette, track: &Track, lane: f32) -> El {
     let buttons = [Some(play), Some(mute), voice, Some(add), Some(remove)].into_iter().flatten().map(sized);
     let buttons = row().gap(BUTTON_GAP).center_y().children(buttons);
     let body = col().w_full().gap((lane * 0.08).clamp(3.0, 8.0)).child(name).child(buttons);
+    let mut chips = track.voices().map(|voice| chip(s, p, track, voice)).peekable();
+    let body = match chips.peek() {
+        Some(_) => body.child(col().w_full().gap(CHIP_GAP).children(chips)),
+        None => body,
+    };
     let tint = |a: f32| ink.alpha(if track.muted { a * 0.6 } else { a });
     row()
         .key(format!("ed-head-{key}"))
@@ -276,6 +346,42 @@ fn head(s: &AppState, p: Palette, track: &Track, lane: f32) -> El {
         .child(strip(ink))
         .child(edge(p))
         .child(body)
+}
+
+/// A voice in the lane of a track, under the buttons of the track. A press picks its sound.
+fn chip(s: &AppState, p: Palette, track: &Track, voice: &Row) -> El {
+    let ink = voice_ink(p, track);
+    let spot = Spot::row(&track.key(), &voice.file);
+    let picked = matches!(&s.redub.editor.picked, Some(Picked::Clip { spot: at, .. }) if *at == spot);
+    let name = text(voice.name.clone())
+        .key("ed-chip-name")
+        .font(ty::CAPTION)
+        .color(p.text)
+        .help(voice.name.clone())
+        .truncate()
+        .grow(1.0)
+        .min_w(0.0);
+    let (replace, remove) = swap_and_remove(s, p, track, voice);
+    let tight = |button: El| button.size(20.0, 20.0).radius(10.0);
+    row()
+        .key(row_key(&voice.file))
+        .role("group")
+        .label(voice.name.clone())
+        .w_full()
+        .h(CHIP_H)
+        .pl(9.0)
+        .pr(2.0)
+        .gap(3.0)
+        .center_y()
+        .radius(CHIP_H / 2.0)
+        .fill(ink.alpha(if picked { 0.36 } else { 0.18 }))
+        .hover(ink.alpha(0.12))
+        .on_press(move |s: &mut AppState| {
+            editor(s).picked = Some(Picked::Clip { spot: spot.clone(), clip: 0 });
+        })
+        .child(name)
+        .child(tight(replace))
+        .child(tight(remove))
 }
 
 /// The names' side of a thin row under a track.
@@ -313,15 +419,14 @@ fn small(button: El) -> El {
     button.size(22.0, 22.0).radius(11.0)
 }
 
-/// Added audio or a changed voice, right under the lane of its track.
-fn sub_row(s: &AppState, p: Palette, track: &Track, sub: &Row, w: f32) -> El {
+/// The buttons of added audio or of a changed voice.
+fn swap_and_remove(s: &AppState, p: Palette, track: &Track, sub: &Row) -> (El, El) {
     let e = &s.redub.editor;
     let (key, file) = (track.key(), sub.file.clone());
-    let ink = track.shown_ink(p);
     let spot = Spot::row(&key, &file);
-    let (glyph, replace, remove) = match &sub.voice {
-        Some(_) => (&icons::USER, t("editor.replace_voice"), t("editor.remove_voice")),
-        None => (&icons::WAVE, t("editor.replace"), t("editor.remove_audio")),
+    let (replace, remove) = match &sub.voice {
+        Some(_) => (t("editor.replace_voice"), t("editor.remove_voice")),
+        None => (t("editor.replace"), t("editor.remove_audio")),
     };
     let voice = sub.voice.is_some();
     let free = if voice { e.order(&spot, None).is_some() } else { e.adding.is_none() };
@@ -333,17 +438,20 @@ fn sub_row(s: &AppState, p: Palette, track: &Track, sub: &Row, w: f32) -> El {
     let remove = icon_button_if(p, &format!("ed-delete-{file}"), &icons::TRASH, &remove, true, move |s| {
         remove_row(s, &key, &gone);
     });
+    (replace, remove)
+}
+
+/// Added audio or its changed voice, right under the lane of its track.
+fn sub_row(s: &AppState, p: Palette, track: &Track, sub: &Row, w: f32, lane_w: f32) -> El {
+    let (file, ink) = (&sub.file, track.shown_ink(p));
+    let glyph = if sub.voice.is_some() { &icons::USER } else { &icons::WAVE };
+    let (replace, remove) = swap_and_remove(s, p, track, sub);
+    let spot = Spot::row(&track.key(), file);
     let head = row_head(p, format!("ed-sub-head-{file}"), ink, w, glyph, sub.name.clone())
         .child(small(replace))
         .child(small(remove));
-    thin(p, row_key(&file)).role("group").label(sub.name.clone()).child(head).child(lane(
-        s,
-        p,
-        spot,
-        &sub.clips,
-        ink,
-        track.muted,
-    ))
+    let lane = lane(s, p, track, spot, &sub.clips, &[], lane_w);
+    thin(p, row_key(file)).role("group").label(sub.name.clone()).child(head).child(lane)
 }
 
 /// A voice that is being made for the track, or waits to be.
@@ -403,6 +511,12 @@ fn ruler(s: &AppState, p: Palette, w: f32) -> El {
             text(playbar::clock(at as f32)).font(ty::CAPTION).color(p.text_faint).pin(Some(x), Some(0.0), None, None);
         [Some(line), fits.then_some(label)].into_iter().flatten()
     });
+    let part = part_on(&s.redub.editor, None).and_then(|(a, b)| {
+        let x = |t: f64| (((t - from) / len) as f32 * w).clamp(0.0, w);
+        let (a, b) = (x(a), x(b));
+        let area = el().key("ed-scale-part").pin(Some(a), Some(0.0), None, Some(0.0)).w(b - a);
+        (b > a).then(|| area.radius(radius::SMALL).fill(p.text.alpha(0.22)).inert())
+    });
     el().key(RULER)
         .role("slider")
         .label(t("editor.scale"))
@@ -411,7 +525,9 @@ fn ruler(s: &AppState, p: Palette, w: f32) -> El {
         .min_w(0.0)
         .h(RULER_H)
         .cursor(rune::Cursor::Pointer)
-        .on_drag(|s: &mut AppState, d: &mut Drag, _| drag_head(s, d))
+        .on_secondary_press_local(|s: &mut AppState, at, _| open_menu(s, None, at))
+        .on_drag(|s: &mut AppState, d: &mut Drag, _| drag_scale(s, d))
+        .children(part)
         .children(marks)
 }
 
@@ -470,6 +586,9 @@ impl Laid {
 /// What the engine does for the editor now.
 fn doing(s: &AppState) -> Option<String> {
     let e = &s.redub.editor;
+    if let Some(m) = &e.making {
+        return Some(tf("editor.making_voice", &[("name", &m.name)]));
+    }
     match (&e.adding, &e.asked) {
         (Some(a), _) => Some(tf("editor.adding", &[("name", &a.name)])),
         (None, Some(a)) if a.play => Some(t("editor.preparing")),
@@ -679,14 +798,10 @@ fn track_view(s: &AppState, p: Palette, track: &Track, jobs: &[redub::turn::Voic
         .as_ref()
         .filter(|over| over.0 == to)
         .map(|over| drop_here(e, p, names, w, tf("editor.drop_row", &[("track", &track.name())]), over.1));
-    let main = row().key(format!("ed-row-{key}")).w_full().h(lane_h).child(head(s, p, track, lane_h)).child(lane(
-        s,
-        p,
-        Spot::lane(&key),
-        &track.clips,
-        track.shown_ink(p),
-        track.muted,
-    ));
+    let voices: Vec<&Row> = track.voices().collect();
+    let own_h = Holds { voices: voices.len(), rows: 0 }.lane_h(lane_h);
+    let own = lane(s, p, track, Spot::lane(&key), &track.clips, &voices, w);
+    let main = row().key(format!("ed-row-{key}")).w_full().h(own_h).child(head(s, p, track, lane_h)).child(own);
     let area = col()
         .key(track_key(&key))
         .role("group")
@@ -698,7 +813,7 @@ fn track_view(s: &AppState, p: Palette, track: &Track, jobs: &[redub::turn::Voic
         .clip_rounded(radius::CONTROL)
         .hover_group()
         .child(main)
-        .children(track.rows.iter().map(|sub| sub_row(s, p, track, sub, names)))
+        .children(track.under().map(|sub| sub_row(s, p, track, sub, names, w)))
         .children(jobs.iter().filter(|job| job.order.track == key).map(|job| job_row(s, p, track, job, names, w)))
         .children(over);
     takes_files(s, area, to, w)
@@ -735,9 +850,12 @@ pub(in crate::ui) fn view(s: &AppState, p: Palette, laid: &Laid) -> El {
     LANE_W.store(w.to_bits(), Relaxed);
     place_head(e);
     let jobs = redub::turn::voice_jobs(s, &project.id);
-    let under = |t: &Track| t.rows.len() + jobs.iter().filter(|job| job.order.track == t.key()).count();
-    let rows: Vec<usize> = project.tracks.iter().map(under).collect();
-    let lane_h = lane_h(&rows, laid.lanes_h.unwrap_or(0.0));
+    let holds = |t: &Track| Holds {
+        voices: t.voices().count(),
+        rows: t.under().count() + jobs.iter().filter(|job| job.order.track == t.key()).count(),
+    };
+    let holds: Vec<Holds> = project.tracks.iter().map(holds).collect();
+    let lane_h = lane_h(&holds, laid.lanes_h.unwrap_or(0.0));
     let names = head_w(lane_h);
     let lanes = col()
         .key(LANES)

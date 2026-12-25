@@ -1894,19 +1894,24 @@ subtitled videos yet* before the first one); each row says *Subtitled* and has *
    scale says how to use the tracks.
    - The player is in the row under the tracks: **Play** plays the mix as edited from the playhead (Space), and the seek
      bar and the playhead move together. Click the scale or a track to move the playhead. While the original or a result
-     plays, the row says so and the playhead stays; **Play** goes back to the mix.
+     plays, the row says so and the playhead stays; **Play** goes back to the mix. The round knob on the scale moves the
+     playhead too.
    - On each track: **Play only this track** (also when it is muted), **Mute**, **Change voice** (speakers and tracks
      you added), **Add your own audio** and **Delete the track**.
    - Audio you add with **+** gets a thin row under its track and starts at the playhead. **Add track** puts it on a new
      track instead. You can also drop a file: on a track it goes under that track, on the free space below on a new one,
      and a line shows where it will start. Drag added audio to move it.
    - **Change voice** gives the whole track, or only a part of it, one of your voices; the words and the timing stay. It
-     waits its turn in the queue and shows its progress on the track, and you can go on editing. The new voice gets a
-     thin row under the track, and that part of the track above is empty.
-   - Each thin row has **Replace** (another file, or another voice made of the original sound) and **Delete**. When a
-     changed voice is deleted, the original sound comes back.
+     waits its turn in the queue and shows its progress on the track, and you can go on editing. The new voice takes the
+     place of the old one in the track, in another colour, and its name is under the buttons of the track.
+   - **Voice from a file…** in the same menu takes audio or video of one person: Mimvox makes a voice from it, gives it
+     to the track and keeps it in your voices.
+   - Each new voice and each thin row has **Replace** (another voice made of the original sound, or another file) and
+     **Delete**. When a changed voice is deleted, the original sound comes back.
    - Drag over a track or a thin row to choose a part (on added audio hold Shift), then press **Play part**, **Change
      voice** or **Delete part** (or the Delete key). With the loop switched on, **Play part** repeats it.
+   - Drag over the time scale to choose a part of all tracks at once: **Play part** plays it as it sounds in the mix, and
+     **Delete part** makes it silent on every track.
    - The right mouse button opens a menu with what can be done there: with the chosen part, with added audio or a changed
      voice, or **Add audio here**.
    - **Undo** (Ctrl+Z, Cmd+Z on a Mac) takes back each change and **Redo** (Ctrl+Shift+Z or Ctrl+Y, Cmd+Shift+Z on a

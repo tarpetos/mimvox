@@ -78,11 +78,11 @@ fn context_menu(s: &AppState, p: Palette) -> Option<El> {
     };
     let part = e.picked_part();
     let add_at = |time: f64| {
-        let track = menu.spot.track.clone();
-        item(p, "menu-add", t("editor.add_audio_here"), &icons::PLUS, move |s| {
+        let track = menu.spot.as_ref()?.track.clone();
+        Some(item(p, "menu-add", t("editor.add_audio_here"), &icons::PLUS, move |s| {
             close(s);
             choose_audio(s, To::Row(track.clone()), Some(time));
-        })
+        }))
     };
     let items: Vec<El> = match &e.picked {
         Some(Picked::Part(part)) => {
@@ -93,7 +93,7 @@ fn context_menu(s: &AppState, p: Palette) -> Option<El> {
             [
                 plays.then(play),
                 voiced.then(change),
-                Some(add_at(part.from)),
+                add_at(part.from),
                 Some(item(p, "menu-cut", t("editor.cut"), &icons::TRASH, does(delete_picked))),
             ]
             .into_iter()
@@ -119,7 +119,7 @@ fn context_menu(s: &AppState, p: Palette) -> Option<El> {
             .flatten()
             .collect()
         }
-        None => vec![add_at(menu.time)],
+        None => add_at(menu.time).into_iter().collect(),
     };
     let all = Some(0.0);
     let scrim = el()
@@ -160,6 +160,10 @@ fn voice_menu(s: &AppState, p: Palette) -> Option<El> {
             .w_full()
             .gap(6.0)
             .child(text(t("editor.choose_voice")).font(ty::LABEL).color(p.text).wrap().px(12.0))
+            .children(s.redub.editor.making.is_none().then(|| {
+                item(p, "ed-voice-file", t("editor.voice_from_file"), &icons::FOLDER, from_file::choose)
+                    .help(t("editor.voice_from_file_help"))
+            }))
             .child(shell::voice_list(s, p, "ed-pick", true, choose_voice)),
     };
     let close = |s: &mut AppState| editor(s).voices = None;

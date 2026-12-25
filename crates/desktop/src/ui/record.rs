@@ -14,13 +14,14 @@ use super::theme;
 use crate::audio::{CaptureEvent, MeterSink, Recorder};
 use crate::engine::EngineMsg;
 use crate::engine::path::FullPath;
+use crate::engine::protocol;
 use crate::i18n::{Said, t, tf, tn};
 use crate::state::{AppState, Screen};
 use rune::{Cx, El, Key, KeyEvent, TextEdit, Tx, col, el};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use widgets::Tone;
 
 pub use fixtures::{
@@ -403,6 +404,36 @@ fn parse_summary(v: &Value) -> Summary {
     }
 }
 
+fn name_of(path: &Path) -> String {
+    let stem = path.file_stem().map(|n| n.to_string_lossy().replace(['_', '-'], " ")).unwrap_or_default();
+    stem.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(60).collect()
+}
+
+/// The name of a new voice made from this file.
+pub(super) fn voice_name_of(path: &Path) -> String {
+    Some(name_of(path)).filter(|n| !n.is_empty()).unwrap_or_else(|| t("record.default_voice_name"))
+}
+
+/// `language` is a stand-in: [`combine_request`] gives the new voice the language heard in the files.
+pub(super) fn create_request(name: &str, language: &str) -> protocol::Request {
+    ("voices.create", json!({ "name": name, "language": language }))
+}
+
+pub(super) fn combine_request(voice_id: &str, paths: &[PathBuf]) -> protocol::Request {
+    let mut params = json!({ "paths": paths, "voice_id": voice_id, "language": "auto" });
+    if let Some(on) = super::refmedia::saved_remove_music() {
+        params["remove_music"] = json!(on);
+    }
+    ("media.combine", params)
+}
+
+pub(super) fn add_request(voice_id: &str, path: &str) -> protocol::Request {
+    // A part number of its own, away from the reading parts (1, 2, ...), so neither replaces the other.
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
+    let part = 1000 + now.map_or(0, |d| d.as_secs() % 1_000_000);
+    ("dataset.add", json!({ "voice_id": voice_id, "part_index": part, "path": path }))
+}
+
 impl RecordState {
     pub(super) fn busy(&self) -> bool {
         self.active.is_some() || !self.pending.is_empty()
@@ -479,9 +510,7 @@ impl RecordState {
         if paths.is_empty() || matches!(self.files.stage, FilesStage::Working { .. }) {
             return;
         }
-        let stem = paths[0].file_stem().map(|n| n.to_string_lossy().replace(['_', '-'], " ")).unwrap_or_default();
-        let name: String = stem.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(60).collect();
-        self.files.name = TextEdit::new(name);
+        self.files.name = TextEdit::new(name_of(&paths[0]));
         self.files.into_current = fresh_active;
         self.files.stage = FilesStage::Asking { paths };
     }
@@ -503,30 +532,22 @@ impl RecordState {
         }
         let typed = self.files.name.text.trim();
         let name = if typed.is_empty() { t("record.default_voice_name") } else { typed.to_owned() };
-        // A stand-in: media.combine gives the new voice the language heard in the files.
-        let language = self.lang().to_owned();
-        if self.request(
-            "voices.create",
-            json!({ "name": name, "language": language }),
-            Pending::FilesCreate { paths, name: name.clone() },
-        ) {
+        let (method, params) = create_request(&name, self.lang());
+        if self.request(method, params, Pending::FilesCreate { paths, name: name.clone() }) {
             self.creating_voice = true;
             self.files.stage = FilesStage::Working { voice: name, note: Said::key("record.files_creating") };
         }
     }
 
     fn files_combine(&mut self, voice_id: String, name: String, paths: &[PathBuf]) {
-        let mut params = json!({ "paths": paths, "voice_id": voice_id, "language": "auto" });
-        if let Some(on) = super::refmedia::saved_remove_music() {
-            params["remove_music"] = json!(on);
-        }
+        let (method, params) = combine_request(&voice_id, paths);
         let n = paths.len() as u64;
         let note = if n == 1 {
             Said::key("record.files_checking_one")
         } else {
             Said::new(move || tn("record.files_checking", n, &[]))
         };
-        if self.request("media.combine", params, Pending::FilesCombine { voice_id, name: name.clone() }) {
+        if self.request(method, params, Pending::FilesCombine { voice_id, name: name.clone() }) {
             self.files.stage = FilesStage::Working { voice: name, note };
         }
     }
@@ -959,13 +980,8 @@ impl RecordState {
                     notes.push(Said::new(move || tf("record.files_language", &[("lang", &super::lang::name(&code))])));
                     self.voices_dirty = true;
                 }
-                // A part number of its own, away from the reading parts (1, 2, ...), so neither replaces the other.
-                let part = 1000
-                    + std::time::SystemTime::now()
-                        .duration_since(std::time::UNIX_EPOCH)
-                        .map_or(0, |d| d.as_secs() % 1_000_000);
-                let params = json!({ "voice_id": voice_id, "part_index": part, "path": st(v, "path") });
-                if self.request("dataset.add", params, Pending::FilesAdd { name: name.clone(), notes }) {
+                let (method, params) = add_request(&voice_id, st(v, "path"));
+                if self.request(method, params, Pending::FilesAdd { name: name.clone(), notes }) {
                     self.files.stage = FilesStage::Working { voice: name, note: Said::key("record.files_saving") };
                 }
             }

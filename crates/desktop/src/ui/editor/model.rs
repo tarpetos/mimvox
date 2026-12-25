@@ -143,6 +143,11 @@ impl Row {
         }
     }
 
+    /// A changed voice of the track's own sound: it is in the lane of the track.
+    pub fn in_lane(&self) -> bool {
+        self.voice.as_ref().is_some_and(|v| v.of.is_none())
+    }
+
     fn is_added(&self, file: &str) -> bool {
         self.voice.is_none() && self.file == file
     }
@@ -289,6 +294,14 @@ impl Track {
         self.rows.iter().find(|r| r.file == file)
     }
 
+    pub fn voices(&self) -> impl Iterator<Item = &Row> {
+        self.rows.iter().filter(|r| r.in_lane())
+    }
+
+    pub fn under(&self) -> impl Iterator<Item = &Row> {
+        self.rows.iter().filter(|r| !r.in_lane())
+    }
+
     /// All that is heard of it.
     pub fn sound(&self) -> impl Iterator<Item = &Clip> {
         self.clips.iter().chain(self.rows.iter().flat_map(|r| &r.clips))
@@ -313,6 +326,10 @@ impl Track {
     /// Another voice for a lane, or for a part of it, made of the original sound. `None` without enough of it.
     pub fn order(&self, row: Option<&str>, part: Option<(f64, f64)>) -> Option<Order> {
         let whole = |added: Option<Added>| (self.originals(added.as_ref()), added, 0.0);
+        // A voice that has taken all of the lane may have been moved since.
+        let mut voices = self.voices();
+        let only = voices.next().filter(|_| self.clips.is_empty() && voices.next().is_none());
+        let row = row.or(only.map(|r| r.file.as_str()));
         let (mut pieces, of, shift) = match row.map(|file| self.row(file)) {
             None => whole(None),
             Some(row) => {
@@ -408,11 +425,21 @@ impl Track {
         join(clips);
     }
 
-    /// Cuts a part out of a lane. An added file goes with the last of its sound; the row of a changed voice stays, to
-    /// bring the original back.
+    /// Cuts a part out of a lane, with the voices in it. An added file goes with the last of its sound; the row of its
+    /// changed voice stays, to bring the original back.
     pub fn cut(&mut self, row: Option<&str>, from: f64, to: f64) {
         match row {
-            None => drop(take(&mut self.clips, from, to)),
+            None => {
+                take(&mut self.clips, from, to);
+                for row in self.rows.iter_mut().filter(|r| r.in_lane()) {
+                    let by = row.shift();
+                    take(&mut row.clips, from, to);
+                    if let Some(v) = &mut row.voice {
+                        take(&mut v.took, from - by, to - by);
+                    }
+                }
+                self.rows.retain(|r| !r.in_lane() || !r.clips.is_empty());
+            }
             Some(file) => {
                 if let Some(row) = self.rows.iter_mut().find(|r| r.file == file) {
                     take(&mut row.clips, from, to);
@@ -428,7 +455,8 @@ impl Track {
         let clip = |start: f64| vec![Clip::whole(file.clone(), start, length)];
         match row {
             None if self.own.is_some() => {
-                self.clips = clip(start(&self.clips));
+                self.clips = clip(start(&self.originals(None)));
+                self.rows.retain(|r| !r.in_lane());
                 self.own = Some(Added { file, name });
             }
             None => {}
@@ -455,6 +483,17 @@ pub(super) fn clips<'a>(tracks: &'a [Track], spot: &Spot) -> Option<&'a Vec<Clip
     match &spot.row {
         None => Some(&track.clips),
         Some(file) => track.row(file).map(|r| &r.clips),
+    }
+}
+
+/// All that a lane shows, or all tracks do.
+pub(super) fn shown<'a>(tracks: &'a [Track], spot: Option<&Spot>) -> Vec<&'a Clip> {
+    match spot {
+        None => tracks.iter().flat_map(Track::sound).collect(),
+        Some(spot) => {
+            let voices = track(tracks, &spot.track).filter(|_| spot.row.is_none()).into_iter().flat_map(Track::voices);
+            clips(tracks, spot).into_iter().flatten().chain(voices.flat_map(|r| &r.clips)).collect()
+        }
     }
 }
 

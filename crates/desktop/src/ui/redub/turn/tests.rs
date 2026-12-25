@@ -44,6 +44,7 @@ fn hear(s: &mut AppState, msg: EngineMsg) {
     queue::on_engine(s, &msg);
     speak::on_engine(s, &msg);
     on_engine(s, &msg);
+    editor::on_engine(s, &msg);
     queue::pump(s);
 }
 
@@ -961,6 +962,74 @@ fn a_voice_change_is_cancelled_and_the_sound_stays() {
     event(&mut s, "redub.error", json!({ "code": "cancelled", "message": "Cancelled." }));
     assert!(voice_jobs(&s, &before.as_ref().unwrap().id).is_empty());
     assert_eq!(s.redub.editor.project, before);
+}
+
+fn all_asked(s: &AppState) -> Vec<&str> {
+    s.shell.asked.iter().flatten().map(|(m, _)| m.as_str()).collect()
+}
+
+/// The picked part is to sound like the person in `Anna_1.wav`, and the engine has made the voice `anna-1` of it.
+fn voice_of_a_file(s: &mut AppState, about: Value) {
+    editor::pick_voice_file_for_test(s, &film("Anna_1.wav"));
+    answer(s, "voices.create", Ok(json!({ "voice": { "id": "anna-1" } })));
+    answer(s, "media.combine", Ok(json!({ "path": "/t/combined.wav" })));
+    answer(s, "dataset.add", Ok(json!({ "part": {}, "summary": {} })));
+    let mut voice = json!({ "id": "anna-1", "name": "Anna 1", "parts": 1 });
+    voice.as_object_mut().unwrap().extend(about.as_object().unwrap().clone());
+    s.shell.voices.extend(shell::VoiceInfo::from_json(&voice));
+    editor::voices_come_for_test(s);
+    assert_eq!(voice_jobs(s, "").len(), 0);
+    let at = s.shell.asked.as_ref().unwrap().iter().rposition(|(m, _)| m == "voices.list").unwrap() as u64 + 1;
+    shell::on_engine(s, &EngineMsg::Response { id: at, result: Err(EngineError::new("internal", "")) });
+    editor::voices_come_for_test(s);
+}
+
+#[test]
+fn a_part_gets_the_voice_of_a_file() {
+    for commercial in [false, true] {
+        let mut s = studio();
+        if commercial {
+            licence::demo(&mut s, true, true);
+        }
+        let active = s.shell.active_voice.clone();
+        voice_of_a_file(&mut s, json!({}));
+        let all = s.shell.asked.as_ref().unwrap();
+        let sent = |method: &str| &all.iter().rfind(|(m, _)| m == method).unwrap().1;
+        assert_eq!(sent("voices.create")["name"], "Anna 1");
+        assert_eq!(sent("media.combine")["paths"], json!([film("Anna_1.wav")]));
+        assert_eq!(
+            (&sent("dataset.add")["voice_id"], &sent("dataset.add")["path"]),
+            (&json!("anna-1"), &json!("/t/combined.wav"))
+        );
+        assert_eq!(sent("redub.tracks_voice")["voice_id"], "anna-1", "{commercial}");
+        assert_eq!((s.shell.active_voice, s.redub.editor.waiting()), (active, false), "the active voice stays");
+    }
+}
+
+#[test]
+fn a_file_that_gives_no_usable_voice_leaves_none() {
+    let mut s = studio();
+    editor::pick_voice_file_for_test(&mut s, &film("Anna_1.wav"));
+    answer(&mut s, "voices.create", Ok(json!({ "voice": { "id": "anna-1" } })));
+    answer(&mut s, "media.combine", Err(EngineError::new("bad_request", "No speech.")));
+    assert!(all_asked(&s).contains(&"voices.delete") && !s.redub.editor.waiting());
+
+    let mut s = studio();
+    licence::demo(&mut s, true, true);
+    voice_of_a_file(&mut s, json!({ "not_commercial": true }));
+    assert!(all_asked(&s).contains(&"voices.delete") && !methods(&s).contains(&"redub.tracks_voice"));
+    assert_eq!(s.shell.toasts.last().map(|t| t.text.clone()), Some(t("licence.why_voice")));
+}
+
+#[test]
+fn a_voice_of_a_file_goes_on_when_another_recording_opens_and_ends_with_the_engine() {
+    let mut s = studio();
+    editor::pick_voice_file_for_test(&mut s, &film("Anna_1.wav"));
+    file(&mut s, "b.mp3");
+    assert!(s.redub.editor.waiting());
+    answer(&mut s, "voices.create", Ok(json!({ "voice": { "id": "anna-1" } })));
+    hear(&mut s, EngineMsg::Exited { code: None, stderr_tail: String::new() });
+    assert!(!s.redub.editor.waiting());
 }
 
 #[test]

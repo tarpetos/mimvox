@@ -17,6 +17,7 @@ use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
 use std::sync::{Arc, OnceLock};
 
 mod demo;
+mod from_file;
 mod menus;
 mod model;
 mod view;
@@ -50,7 +51,7 @@ pub(super) fn stamp(file: &Path) -> Option<(u64, u64)> {
 }
 
 /// Another file takes the place of `from`, whose edit is put away. The edit of `to` when there is one.
-pub(super) fn swap(kept: &mut Vec<Kept>, left: Editor, from: Option<&Path>, to: &Path) -> Editor {
+pub(super) fn swap(kept: &mut Vec<Kept>, mut left: Editor, from: Option<&Path>, to: &Path) -> Editor {
     let mut e = left.emptied();
     if let (Some(project), Some(from)) = (left.project, from) {
         kept.insert(0, Kept { file: from.to_path_buf(), stamp: stamp(from), project });
@@ -70,10 +71,10 @@ pub(super) fn hash_kept(kept: &[Kept], h: &mut impl std::hash::Hasher) {
     }
 }
 
-/// A stretch of time on a lane.
+/// A stretch of time on a lane, or on all tracks.
 #[derive(Clone, Debug, PartialEq)]
 struct Part {
-    spot: Spot,
+    spot: Option<Spot>,
     from: f64,
     to: f64,
 }
@@ -92,6 +93,7 @@ enum Picked {
 enum Grab {
     Part(Part),
     Clip { spot: Spot, clip: usize, by: f64 },
+    Playhead,
 }
 
 /// What of the edit is played.
@@ -101,7 +103,7 @@ enum Heard {
     Mix,
     /// One track with its rows, muted or not.
     Track(String),
-    /// That stretch of one lane alone, and then no more.
+    /// That stretch of one lane alone or of the mix, and then no more.
     Part(Part),
 }
 
@@ -175,7 +177,8 @@ struct Adding {
 struct Menu {
     /// In the window.
     at: [f32; 2],
-    spot: Spot,
+    /// `None` on the time scale.
+    spot: Option<Spot>,
     /// Of the timeline, under the pointer.
     time: f64,
 }
@@ -208,6 +211,7 @@ pub(super) struct Editor {
     preview: Option<Preview>,
     asked: Option<Asked>,
     adding: Option<Adding>,
+    making: Option<from_file::Making>,
     picking: bool,
     /// A file is dragged over the tracks: where it goes, and the time it starts at when it is let go.
     over: Option<(To, Option<f64>)>,
@@ -221,12 +225,12 @@ pub(super) struct Editor {
 
 impl Editor {
     pub(super) fn waiting(&self) -> bool {
-        self.asked.is_some() || self.adding.is_some()
+        self.asked.is_some() || self.adding.is_some() || self.making.is_some()
     }
 
-    /// Without a project, as the user has set the window up.
-    pub(super) fn emptied(&self) -> Editor {
-        Editor { results: self.results, ..Default::default() }
+    /// Without a project, as the user has set the window up; a voice that is being made goes on.
+    pub(super) fn emptied(&mut self) -> Editor {
+        Editor { results: self.results, making: self.making.take(), ..Default::default() }
     }
 
     fn tracks(&self) -> &[Track] {
@@ -278,7 +282,7 @@ impl Editor {
             Picked::Part(part) => Some(part.clone()),
             Picked::Clip { spot, clip } => {
                 let c = self.clip(spot, *clip)?;
-                Some(Part { spot: spot.clone(), from: c.start, to: c.end() })
+                Some(Part { spot: Some(spot.clone()), from: c.start, to: c.end() })
             }
         }
     }
@@ -290,7 +294,15 @@ impl Editor {
         Some(match what {
             Heard::Mix => p.edit(),
             Heard::Track(key) => alone(model::track(&p.tracks, key)?.sound().cloned().collect()),
-            Heard::Part(Part { spot, from, to }) => {
+            Heard::Part(Part { spot: None, from, to }) => {
+                let cut = |t: &Track| {
+                    let mut clips = t.sound().cloned().collect();
+                    let clips = model::take(&mut clips, *from, *to);
+                    TrackEdit { muted: t.muted, clips: clips.iter().map(Clip::wire).collect() }
+                };
+                p.tracks.iter().map(cut).collect()
+            }
+            Heard::Part(Part { spot: Some(spot), from, to }) => {
                 let track = model::track(&p.tracks, &spot.track)?;
                 let mut clips = match &spot.row {
                     None => track.sound().cloned().collect(),
@@ -303,7 +315,7 @@ impl Editor {
 
     /// There is something to hear in it.
     fn sounds(&self, what: &Heard) -> bool {
-        self.edit_of(what).is_some_and(|edit| edit.iter().any(|t| !t.clips.is_empty()))
+        self.edit_of(what).is_some_and(|edit| edit.iter().any(|t| !t.muted && !t.clips.is_empty()))
     }
 
     /// The mix of what is heard, unless the edit changed since.
@@ -320,7 +332,7 @@ impl Editor {
 
     fn picked_order(&self) -> Option<Order> {
         let part = self.picked_part()?;
-        self.order(&part.spot, Some((part.from, part.to)))
+        self.order(part.spot.as_ref()?, Some((part.from, part.to)))
     }
 }
 
@@ -379,7 +391,10 @@ fn alone(s: &AppState) -> Option<String> {
     let (key, row) = match &e.heard {
         Heard::Mix => return None,
         Heard::Track(key) => (key, None),
-        Heard::Part(part) => (&part.spot.track, part.spot.row.as_ref()),
+        Heard::Part(part) => {
+            let spot = part.spot.as_ref()?;
+            (&spot.track, spot.row.as_ref())
+        }
     };
     let track = model::track(e.tracks(), key).filter(|_| heard_at(s).is_some())?;
     Some(row.and_then(|file| track.row(file)).map_or_else(|| track.name(), |row| row.name.clone()))
@@ -410,8 +425,12 @@ fn change(s: &mut AppState, f: impl FnOnce(&mut Vec<Track>)) {
 /// What plays goes on with the change in it; a paused mix is stale. A part is picked as long as its sound is the same.
 fn changed(s: &mut AppState, before: &[Track]) {
     let e = editor(s);
-    let spot = e.picked.as_ref().map(|(Picked::Part(Part { spot, .. }) | Picked::Clip { spot, .. })| spot);
-    if spot.is_some_and(|spot| model::clips(before, spot) != model::clips(e.tracks(), spot)) {
+    let spot = match &e.picked {
+        Some(Picked::Part(part)) => Some(part.spot.as_ref()),
+        Some(Picked::Clip { spot, .. }) => Some(Some(spot)),
+        None => None,
+    };
+    if spot.is_some_and(|spot| model::shown(before, spot) != model::shown(e.tracks(), spot)) {
         e.picked = None;
     }
     let part = matches!(e.heard, Heard::Part(_));
@@ -452,6 +471,14 @@ fn redo(s: &mut AppState) {
 fn delete_picked(s: &mut AppState) {
     match editor(s).picked.clone() {
         Some(Picked::Part(Part { spot, from, to })) => change(s, |tracks| {
+            let Some(spot) = &spot else {
+                for t in tracks {
+                    let under: Vec<String> = t.under().map(|r| r.file.clone()).collect();
+                    t.cut(None, from, to);
+                    under.iter().for_each(|file| t.cut(Some(file), from, to));
+                }
+                return;
+            };
             if let Some(t) = model::track_mut(tracks, &spot.track) {
                 t.cut(spot.row.as_deref(), from, to);
             }
@@ -751,9 +778,12 @@ pub(super) fn on_engine(s: &mut AppState, msg: &EngineMsg) {
                     Ok(got) => on_added(s, got, asked),
                     Err(e) => failed(s, &e),
                 }
+            } else {
+                from_file::on_answer(s, *id, result);
             }
         }
         EngineMsg::Exited { .. } => {
+            editor(s).making = None;
             editor(s).asked = None;
             editor(s).adding = None;
         }
@@ -805,7 +835,7 @@ fn part_ended(s: &mut AppState) -> bool {
 
 /// The playhead follows what plays; true when the part shown moved with it.
 pub(super) fn settle(s: &mut AppState, tx: &mut Tx) -> bool {
-    let mut moved = part_ended(s);
+    let mut moved = part_ended(s) | from_file::settle(s);
     if !shown(s) {
         return moved;
     }
@@ -887,25 +917,52 @@ fn landing(e: &Editor, at: PointerEvent, w: f32) -> Option<f64> {
     Some(if p.has_video { time.min(p.last_start()) } else { time })
 }
 
-/// The sound of the lane can be moved: it was added, or its voice was changed.
+/// The sound of the lane was added, so it can be moved.
 fn moves(e: &Editor, spot: &Spot) -> bool {
     spot.row.is_some() || model::track(e.tracks(), &spot.track).is_some_and(|t| t.own.is_some())
 }
 
-fn piece_at(e: &Editor, spot: &Spot, at: f64) -> Option<usize> {
-    let clips = model::clips(e.tracks(), spot).filter(|_| moves(e, spot))?;
-    clips.iter().rposition(|c| c.start <= at && at < c.end())
+/// The piece of added audio or of a changed voice there; a voice is in the lane of its track.
+fn piece_at(e: &Editor, spot: &Spot, at: f64) -> Option<(Spot, usize)> {
+    let find = |clips: &[Clip]| clips.iter().rposition(|c| c.start <= at && at < c.end());
+    let track = model::track(e.tracks(), &spot.track)?;
+    let voice = track.voices().filter(|_| spot.row.is_none());
+    let voice = voice.filter_map(|r| Some((Spot::row(&spot.track, &r.file), find(&r.clips)?))).last();
+    voice.or_else(|| {
+        let clips = model::clips(e.tracks(), spot).filter(|_| moves(e, spot))?;
+        Some((spot.clone(), find(clips)?))
+    })
 }
 
-fn drag_lane(s: &mut AppState, spot: &Spot, d: &Drag) {
+/// On the time scale: the playhead is moved by its knob; anything else is a part of all tracks.
+fn drag_scale(s: &mut AppState, d: &Drag) {
+    let e = editor(s);
+    if d.phase == Phase::Down {
+        let (from, len) = e.window();
+        let knob = ((e.head - from) / len) as f32 * d.w;
+        if d.y >= view::NUMBERS_H - 3.0 && (d.x - knob).abs() <= 8.0 {
+            e.grab = Some(Grab::Playhead);
+        }
+    }
+    if !matches!(e.grab, Some(Grab::Playhead)) {
+        return drag_lane(s, None, d);
+    }
+    if d.cancelled() || d.phase == Phase::Up {
+        e.grab = None;
+    }
+    drag_head(s, d);
+}
+
+/// `spot`: `None` for all tracks.
+fn drag_lane(s: &mut AppState, spot: Option<&Spot>, d: &Drag) {
     let e = editor(s);
     let at = time_at(e, d.x, d.w);
     let Some(p) = &e.project else { return };
     if d.phase == Phase::Down {
-        let clip = piece_at(e, spot, at).filter(|_| !d.press_mods().shift);
+        let clip = spot.filter(|spot| moves(e, spot) && !d.press_mods().shift).and_then(|spot| piece_at(e, spot, at));
         e.grab = Some(match clip {
-            Some(clip) => Grab::Clip { spot: spot.clone(), clip, by: 0.0 },
-            None => Grab::Part(Part { spot: spot.clone(), from: at, to: at }),
+            Some((spot, clip)) => Grab::Clip { spot, clip, by: 0.0 },
+            None => Grab::Part(Part { spot: spot.cloned(), from: at, to: at }),
         });
         return;
     }
@@ -921,7 +978,7 @@ fn drag_lane(s: &mut AppState, spot: &Spot, d: &Drag) {
             let to = if far { at } else { part.from };
             Grab::Part(Part { to, ..part })
         }
-        None => return,
+        Some(Grab::Playhead) | None => return,
     };
     if d.phase == Phase::Move {
         e.grab = Some(grab);
@@ -945,12 +1002,14 @@ fn drag_lane(s: &mut AppState, spot: &Spot, d: &Drag) {
         Grab::Part(Part { spot, from, to }) if from != to => {
             e.picked = Some(Picked::Part(Part { spot, from: from.min(to), to: from.max(to) }));
         }
-        Grab::Part(_) => {
+        Grab::Playhead => {}
+        Grab::Part(part) => {
             // A part that is listened to stays picked, to be heard again.
             let inside = |part: &Part| (part.from..part.to).contains(&at);
             let kept = e.in_part && matches!(&e.heard, Heard::Part(part) if inside(part));
             if !kept {
-                e.picked = None;
+                let piece = part.spot.and_then(|spot| piece_at(e, &spot, at));
+                e.picked = piece.map(|(spot, clip)| Picked::Clip { spot, clip });
             }
             seek(s, at);
         }
@@ -1021,19 +1080,23 @@ fn wheel(s: &mut AppState, ev: WheelEvent, head_w: f32, w: f32) -> bool {
     true
 }
 
-/// Opens the menu of what is under the pointer. A picked part stays picked when the pointer is on it.
-fn open_menu(s: &mut AppState, spot: &Spot, at: PointerEvent) {
+/// Opens the menu of what is under the pointer. A picked part stays picked when the pointer is on it. `spot`: `None` on
+/// the time scale, which has a menu only there.
+fn open_menu(s: &mut AppState, spot: Option<&Spot>, at: PointerEvent) {
     let e = editor(s);
     if e.project.is_none() {
         return;
     }
     let time = time_at(e, at.x, at.w);
-    let on_picked = e.picked_part().is_some_and(|p| p.spot == *spot && (p.from..p.to).contains(&time));
+    let on_picked = e
+        .picked_part()
+        .is_some_and(|p| (p.spot.is_none() || p.spot.as_ref() == spot) && (p.from..p.to).contains(&time));
     if !on_picked {
-        e.picked = piece_at(e, spot, time).map(|clip| Picked::Clip { spot: spot.clone(), clip });
+        let Some(spot) = spot else { return };
+        e.picked = piece_at(e, spot, time).map(|(spot, clip)| Picked::Clip { spot, clip });
     }
     (e.grab, e.voices) = (None, None);
-    e.menu = Some(Menu { at: [at.window_x, at.window_y], spot: spot.clone(), time });
+    e.menu = Some(Menu { at: [at.window_x, at.window_y], spot: spot.cloned(), time });
 }
 
 fn ask_voice(s: &mut AppState, order: Option<Order>, under: Result<String, [f32; 2]>) {
@@ -1055,7 +1118,12 @@ fn replace_sound(s: &mut AppState, spot: &Spot, under: Result<String, [f32; 2]>)
 
 /// The user picked the voice: what Convert voice needs is needed here too.
 fn choose_voice(s: &mut AppState, id: &str) {
-    let Some(asked) = editor(s).voices.take() else { return };
+    if let Some(asked) = editor(s).voices.take() {
+        use_voice(s, asked, id);
+    }
+}
+
+fn use_voice(s: &mut AppState, asked: VoiceMenu, id: &str) {
     let Some(voice) = s.shell.voices.iter().find(|v| v.id == id).cloned() else { return };
     if licence::personal_only(s, Item::Voice(&voice)).is_some() {
         return;
@@ -1083,6 +1151,20 @@ pub(super) fn pick_voice_for_test(s: &mut AppState, id: &str) {
     let order = s.redub.editor.picked_order();
     ask_voice(s, order, Ok(String::new()));
     choose_voice(s, id);
+}
+
+#[cfg(test)]
+pub(super) fn voices_come_for_test(s: &mut AppState) {
+    from_file::settle(s);
+}
+
+/// The user picks this file for the voice of the picked part.
+#[cfg(test)]
+pub(super) fn pick_voice_file_for_test(s: &mut AppState, path: &Path) {
+    let order = s.redub.editor.picked_order();
+    ask_voice(s, order, Ok(String::new()));
+    let asked = editor(s).voices.take().unwrap();
+    from_file::start(s, asked, vec![FullPath::full(path).unwrap()]);
 }
 
 #[cfg(test)]

@@ -106,10 +106,12 @@
 * **Stüdyo, Düzenleme'de yeni bir mod:** bir kaydı parçalara böler: her konuşan için bir, müzik için bir ve diğer sesler
   için bir parça. Bir parçayı sessize alabilir veya silebilir, bir bölümünü kesebilir, geri alabilir, üzerine kendi
   sesinizi koyup zaman çizelgesinde taşıyabilirsiniz. Bir parçaya veya bir bölümüne aynı sözler ve zamanlamayla başka
-  bir ses verebilir, yalnızca bir parçayı veya bir bölümü çalabilir ve geri aldığınızı yineleyebilirsiniz. Eklenen
-  sesler ve değiştirilen sesler kendi parçasının altında listelenir; orada değiştirebilir veya silebilirsiniz. Miks
-  istenen yerden çalınır ve ses olarak ya da videolarda özgün görüntüyle dışa aktarılır. Şarkı söyleme müzikte kalır.
-  **Konuşma, müzik ve efektler**'i **Ayarlar** > **Modüller** bölümünden yükleyin.
+  bir ses verebilir, yalnızca bir parçayı veya bir bölümü çalabilir ve geri aldığınızı yineleyebilirsiniz. Yeni ses,
+  seslerinizden biri olabilir veya bir ses ya da video dosyasından gelebilir. Tüm parçaların bir bölümünü birden çalmak
+  veya silmek için zaman ölçeğinin üzerinde sürükleyin. Eklenen sesler ve değiştirilen sesler kendi parçasının altında
+  listelenir; orada değiştirebilir veya silebilirsiniz. Miks istenen yerden çalınır ve ses olarak ya da videolarda özgün
+  görüntüyle dışa aktarılır. Şarkı söyleme müzikte kalır. **Konuşma, müzik ve efektler**'i **Ayarlar** > **Modüller**
+  bölümünden yükleyin.
 * **Normox sayıları yazıyla yazar:** Konuşma sekmesinde sayılar, tarihler, birimler ve kısaltmalar için bir **Normox**
   paneli var. **Değiştir** bunları cümleye uygun biçimde yazıyla yazar. **Vurgula** metni olduğu gibi bırakır, konuşmada
   sözcükler söylenir. Tüm metin için, seçili bir bölüm için veya siz yazarken kendiliğinden çalışır. Başka bir okunuş

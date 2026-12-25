@@ -3870,6 +3870,11 @@ fn scene_editor_voiced(s: &mut AppState) {
     editor::demo_voiced(s);
 }
 
+fn scene_editor_all(s: &mut AppState) {
+    scene_tracks(s);
+    editor::demo_all(s);
+}
+
 fn scene_editor_alone(s: &mut AppState) {
     scene_tracks(s);
     editor::demo_alone(s);
@@ -3972,6 +3977,7 @@ pub fn scenes() -> &'static [super::Scene] {
         ("redub_editor", scene_editor),
         ("redub_editor_added", scene_editor_added),
         ("redub_editor_voiced", scene_editor_voiced),
+        ("redub_editor_all", scene_editor_all),
         ("redub_editor_alone", scene_editor_alone),
         ("redub_editor_voice_menu", scene_editor_voice_menu),
         ("redub_editor_voice_install", scene_editor_voice_install),

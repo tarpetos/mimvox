@@ -108,10 +108,12 @@
 * **Estúdio, um novo modo no Editar:** divide uma gravação em faixas: uma para cada pessoa que fala, uma para a música e
   uma para os outros sons. Você pode silenciar ou excluir uma faixa, cortar uma parte, desfazer, colocar seu próprio
   áudio em uma faixa e movê-lo na linha do tempo. Você também pode dar outra voz a uma faixa ou a uma parte dela, com as
-  mesmas palavras e o mesmo ritmo, reproduzir só uma faixa ou uma parte e refazer o que desfez. O áudio adicionado e as
-  vozes trocadas aparecem embaixo da faixa, onde você pode substituí-los ou excluí-los. A mixagem toca a partir de
-  qualquer ponto e é exportada como áudio ou, no caso de um vídeo, com a imagem original. O canto fica com a música.
-  Instale **Fala, música e efeitos** em **Configurações** > **Módulos**.
+  mesmas palavras e o mesmo ritmo, reproduzir só uma faixa ou uma parte e refazer o que desfez. A nova voz pode ser uma
+  das suas ou vir de um arquivo de áudio ou vídeo. Arraste sobre a escala de tempo para reproduzir ou excluir uma parte
+  de todas as faixas de uma vez. O áudio adicionado e as vozes trocadas aparecem embaixo da faixa, onde você pode
+  substituí-los ou excluí-los. A mixagem toca a partir de qualquer ponto e é exportada como áudio ou, no caso de um
+  vídeo, com a imagem original. O canto fica com a música. Instale **Fala, música e efeitos** em **Configurações** >
+  **Módulos**.
 * **O Normox escreve números por extenso:** Falar tem um painel **Normox** para números, datas, unidades e abreviações.
   **Substituir** escreve-os por extenso, na forma que a frase pede. **Destacar** deixa o texto como está, e a fala diz
   as palavras. Vale para o texto inteiro, para uma parte selecionada ou automaticamente enquanto você digita. Clique em
