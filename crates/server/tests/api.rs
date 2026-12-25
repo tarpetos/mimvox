@@ -126,6 +126,7 @@ impl Server {
         (res.status(), res.json().await.unwrap())
     }
 
+    #[cfg(unix)]
     async fn queued(&self) -> usize {
         let queue: Value = reqwest::get(self.url("/queue")).await.unwrap().json().await.unwrap();
         queue["items"].as_array().unwrap().len()
