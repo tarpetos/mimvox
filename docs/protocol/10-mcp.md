@@ -25,10 +25,15 @@ mimvox mcp [the same arguments]
 - **Events.** It keeps one `GET /events` stream open for its whole run (reconnecting 1-10 s after it drops) and records
   every job's latest progress event and its end event (`*.done`, `redub.transcript`, `*.paused`, `*.error`), so a
   wait can start after the job did. A job that a tool waits for is known from its start, as `running` or `waiting`.
-  `engine.exited` ends every running job with `internal`; `ready` forgets them (job ids start again with a new engine).
-  A `queue-N` job goes on with the new engine, so only its own end event or `queue.error` ends it. After a reconnect
-  `GET /queue` tells which of them still exist: one that is gone ended unseen and gets the error `missed`, as does
-  `wait_job` of a `queue-N` that is neither known nor in the queue.
+  `engine.exited` ends the running jobs that are not in the queue with `internal`; `ready` forgets them (job ids start
+  again with a new engine). A `queue-N` job goes on with the new engine, so only its own end event or `queue.error` ends
+  it.
+- **A job that changes its id.** A job that had not waited has the engine's id, `job-5`, and gets a `queue-N` when its
+  engine ends (`"was":"job-5"`). A tool that waits for it goes on and answers with the new id; `job_status`, `wait_job`,
+  `cancel_job` and the `job` of `engine_call` take the old one for it, until an answer names a new job `job-5`.
+- **After a reconnect** `GET /queue` tells which of the queue's jobs still exist, also under a new id, after Mimvox
+  restarted too: one that is gone ended unseen and gets the error `missed`, as does `wait_job` of a `queue-N` that is
+  neither known nor in the queue.
 
 ## Tools
 

@@ -73,6 +73,12 @@ impl Queue {
     pub fn find(&self, job: &str) -> Option<(usize, &Value)> {
         self.items.iter().enumerate().find(|(_, item)| item["job"] == job)
     }
+
+    /// [`Queue::find`] for a job that an engine which has ended knew by this id.
+    pub fn find_moved(&self, was: &str, is: impl Fn(&Value) -> bool) -> Option<(usize, &Value)> {
+        let is = |item: &Value| item["was"] == was && is(item);
+        self.items.iter().enumerate().find(|(_, item)| is(item))
+    }
 }
 
 pub struct Api {

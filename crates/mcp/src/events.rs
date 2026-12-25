@@ -60,10 +60,16 @@ pub struct JobState {
     pub result: Option<Value>,
     #[serde(skip)]
     pub voice_id: Option<String>,
+    /// `GET /queue` lists it until it ends.
+    #[serde(skip)]
+    in_line: bool,
     #[serde(skip)]
     seq: u64,
     #[serde(skip)]
     connection: u64,
+    /// The connection that first told of it.
+    #[serde(skip)]
+    since: u64,
 }
 
 impl JobState {
@@ -78,8 +84,10 @@ impl JobState {
             progress: None,
             result: None,
             voice_id: None,
+            in_line: false,
             seq: 0,
             connection: 0,
+            since: 0,
         }
     }
 
@@ -150,9 +158,18 @@ pub fn progress_of(ev: &Event, total_hint: Option<f64>) -> Option<(f64, Option<f
     Some((index + 1.0, total, message))
 }
 
+/// The `queue-N` a job goes by since the engine that had it ended.
+struct Moved {
+    to: String,
+    /// The answer that named the job came before this.
+    answered: bool,
+}
+
 #[derive(Default)]
 struct Jobs {
     map: HashMap<String, JobState>,
+    /// By the id of the engine that ended. The next one gives that id to another job.
+    moved: HashMap<String, Moved>,
     seq: u64,
     connection: u64,
 }
@@ -165,9 +182,25 @@ impl Jobs {
         if self.map.get(job).is_some_and(|s| s.ended() && s.connection != connection) {
             self.map.remove(job);
         }
-        let st = self.map.entry(job.to_string()).or_insert_with(|| JobState::new(job));
+        let st =
+            self.map.entry(job.to_string()).or_insert_with(|| JobState { since: connection, ..JobState::new(job) });
         (st.seq, st.connection) = (seq, connection);
         st
+    }
+
+    fn now<'a>(&'a self, job: &'a str) -> &'a str {
+        self.moved.get(job).map_or(job, |m| &m.to)
+    }
+
+    fn moves(&mut self, was: &str, to: &str) {
+        let before = self.map.remove(was);
+        let answered = before.as_ref().is_some_and(|s| s.method.is_some());
+        let st = self.entry(to);
+        st.in_line = true;
+        if let Some(before) = before {
+            (st.method, st.voice_id) = (before.method, before.voice_id);
+        }
+        self.moved.insert(was.into(), Moved { to: to.into(), answered });
     }
 
     fn unfinished(&self) -> impl Iterator<Item = &JobState> {
@@ -227,33 +260,51 @@ impl Tracker {
         self.inner.conn.borrow().result.is_ok()
     }
 
-    /// The live events from now on, and the job's state so far (in that order, so nothing falls between).
-    pub fn watch(&self, job: &str) -> (broadcast::Receiver<Event>, Option<JobState>) {
-        let rx = self.inner.live.subscribe();
-        (rx, self.job(job))
+    /// The live events from now on. Ask for a job's state after this, so that nothing falls between.
+    pub fn live(&self) -> broadcast::Receiver<Event> {
+        self.inner.live.subscribe()
     }
 
     pub fn job(&self, job: &str) -> Option<JobState> {
-        self.inner.jobs.lock().unwrap().map.get(job).cloned()
+        let jobs = self.inner.jobs.lock().unwrap();
+        jobs.map.get(jobs.now(job)).cloned()
     }
 
-    /// Records a job its start answer named, so it is known before its first event.
-    pub fn started(&self, job: &str, method: &str, params: &Value, answer: &Value) {
+    /// The id the job goes by now: it changes when the engine ends during a job that had not waited.
+    pub fn now(&self, job: &str) -> String {
+        self.inner.jobs.lock().unwrap().now(job).to_string()
+    }
+
+    /// Records a job its start answer named, so it is known before its first event. `in_line`: it was sent with `queue`.
+    pub fn started(&self, job: &str, method: &str, params: &Value, answer: &Value, in_line: bool) {
         let mut jobs = self.inner.jobs.lock().unwrap();
-        let st = jobs.entry(job);
+        let job = match jobs.moved.get_mut(job) {
+            Some(moved) if !moved.answered => {
+                moved.answered = true;
+                moved.to.clone()
+            }
+            _ => {
+                jobs.moved.remove(job);
+                job.to_string()
+            }
+        };
+        let st = jobs.entry(&job);
+        st.in_line = in_line;
         st.method = Some(method.to_string());
         st.voice_id = params["voice_id"].as_str().map(str::to_string);
         let unseen = st.event.is_empty();
         if unseen {
             st.event = method.to_string();
         }
-        if answer["queued"] != true {
+        if answer["queued"] == true {
+            if unseen {
+                st.state = State::Waiting;
+                st.ahead = answer["ahead"].as_u64();
+            }
+        } else if !st.waits() {
             let mut answer = answer.clone();
             answer.as_object_mut().map(|a| a.remove("job"));
             st.started = Some(answer);
-        } else if unseen {
-            st.state = State::Waiting;
-            st.ahead = answer["ahead"].as_u64();
         }
     }
 
@@ -271,7 +322,11 @@ async fn follow(inner: Arc<Inner>) {
     loop {
         let reason = match inner.api.events().await {
             Ok(res) => {
-                inner.jobs.lock().unwrap().connection += 1;
+                {
+                    let mut jobs = inner.jobs.lock().unwrap();
+                    jobs.connection += 1;
+                    jobs.moved.retain(|_, m| m.answered);
+                }
                 set_conn(&inner, Ok(()));
                 tokio::spawn(catch_up(inner.clone()));
                 delay = Duration::from_secs(1);
@@ -303,29 +358,51 @@ async fn follow(inner: Arc<Inner>) {
     }
 }
 
-/// Asks what became of the queued jobs while no events came.
+/// Asks what became of the queue's jobs while no events came.
 async fn catch_up(inner: Arc<Inner>) {
-    let mut gone: Vec<String> = {
+    let mut gone: Vec<(String, Option<String>)> = {
         let jobs = inner.jobs.lock().unwrap();
-        jobs.unfinished().filter(|s| is_queued_id(&s.job)).map(|s| s.job.clone()).collect()
+        let ours = jobs.unfinished().filter(|s| is_queued_id(&s.job) || s.in_line && s.connection != jobs.connection);
+        ours.map(|s| (s.job.clone(), s.method.clone())).collect()
     };
     for _ in 0..2 {
         if gone.is_empty() {
             return;
         }
         let Ok(queue) = inner.api.queue().await else { return };
-        gone.retain(|job| match queue.find(job) {
-            Some((ahead, item)) => {
-                if item["state"] == "waiting" {
-                    tell(&inner, Event::of(job, "queue.waiting", json!({ "ahead": ahead })));
+        gone.retain(|(job, method)| {
+            // `was` stays in the queue: a job known by its new id before had this one from an earlier engine.
+            let ours = |item: &Value| {
+                let jobs = inner.jobs.lock().unwrap();
+                let known = item["job"].as_str().and_then(|id| jobs.map.get(id));
+                known.is_none_or(|s| s.since == jobs.connection)
+                    && method.as_deref().is_none_or(|m| item["method"] == m)
+            };
+            if let Some((ahead, item)) = queue.find_moved(job, ours)
+                && let Some(now) = item["job"].as_str()
+            {
+                let ev = Event::of(now, "queue.waiting", json!({ "ahead": ahead, "was": job }));
+                let mut jobs = inner.jobs.lock().unwrap();
+                if jobs.map.contains_key(now) {
+                    // Its events are here already, and newer than the queue's answer.
+                    jobs.moves(job, now);
+                    drop(jobs);
+                    let _ = inner.live.send(ev);
+                } else {
+                    drop(jobs);
+                    tell(&inner, ev);
                 }
-                false
+                return false;
             }
-            None => true,
+            let Some((ahead, item)) = queue.find(job) else { return true };
+            if item["state"] == "waiting" {
+                tell(&inner, Event::of(job, "queue.waiting", json!({ "ahead": ahead })));
+            }
+            false
         });
         tokio::time::sleep(LOOK_AGAIN).await;
     }
-    for job in gone {
+    for (job, _) in gone {
         let ended = inner.jobs.lock().unwrap().map.get(&job).is_none_or(JobState::ended);
         if !ended {
             tell(&inner, Event::of(&job, "queue.error", end_missed().to_json()));
@@ -363,7 +440,13 @@ fn handle_block(inner: &Inner, block: &str) {
 fn record(inner: &Inner, ev: &Event) {
     let mut jobs = inner.jobs.lock().unwrap();
     match ev.event.as_str() {
-        "ready" => jobs.map.retain(|job, _| is_queued_id(job)),
+        "ready" => {
+            let connection = jobs.connection;
+            // What was in the line before the connection broke is still being looked for in the queue.
+            let sought = |s: &JobState| s.in_line && !s.ended() && s.connection != connection;
+            jobs.map.retain(|job, s| is_queued_id(job) || sought(s));
+            jobs.moved.retain(|_, m| m.answered);
+        }
         "engine.exited" => {
             for st in jobs.map.values_mut().filter(|s| !s.ended() && !is_queued_id(&s.job)) {
                 let lost = JobState::lost(&st.job, &ev.event);
@@ -373,6 +456,9 @@ fn record(inner: &Inner, ev: &Event) {
         _ => {}
     }
     let Some(job) = &ev.job else { return };
+    if let Some(was) = ev.data["was"].as_str().filter(|_| ev.event == "queue.waiting") {
+        jobs.moves(was, job);
+    }
     let st = jobs.entry(job);
     st.event = ev.event.clone();
     st.ahead = None;
@@ -402,6 +488,8 @@ fn record(inner: &Inner, ev: &Event) {
         for (_, id) in ended.into_iter().take(MAX_JOBS / 2) {
             jobs.map.remove(&id);
         }
+        let Jobs { map, moved, .. } = &mut *jobs;
+        moved.retain(|_, m| map.contains_key(&m.to));
     }
 }
 
@@ -466,17 +554,23 @@ mod tests {
     fn unfinished_jobs_by_family() {
         let tracker = tracker();
         let training = || tracker.unfinished("train.").into_iter().map(|s| s.job).collect::<Vec<_>>();
-        tracker.started("job-1", "train.start", &json!({ "voice_id": "v" }), &json!({ "job": "job-1" }));
+        tracker.started("job-1", "train.start", &json!({ "voice_id": "v" }), &json!({ "job": "job-1" }), true);
         assert_eq!(training(), ["job-1"]);
         record(&tracker.inner, &ev("train.progress", Some("job-1"), json!({"pct": 5.0})));
-        tracker.started("job-1", "train.start", &json!({}), &json!({ "job": "job-1" }));
+        tracker.started("job-1", "train.start", &json!({}), &json!({ "job": "job-1" }), true);
         assert_eq!(tracker.job("job-1").unwrap().event, "train.progress");
-        tracker.started("queue-2", "train.start", &json!({}), &json!({ "job": "queue-2", "queued": true, "ahead": 1 }));
+        tracker.started(
+            "queue-2",
+            "train.start",
+            &json!({}),
+            &json!({ "job": "queue-2", "queued": true, "ahead": 1 }),
+            true,
+        );
         assert_eq!(training(), ["queue-2", "job-1"]);
         record(&tracker.inner, &ev("train.done", Some("job-1"), json!({})));
         record(&tracker.inner, &ev("queue.error", Some("queue-2"), json!({"code": "cancelled"})));
         assert!(training().is_empty());
-        tracker.started("job-3", "tts.generate", &json!({}), &json!({ "job": "job-3" }));
+        tracker.started("job-3", "tts.generate", &json!({}), &json!({ "job": "job-3" }), true);
         assert!(training().is_empty());
     }
 
@@ -489,10 +583,10 @@ mod tests {
             record(&tracker.inner, &ev("queue.waiting", Some(job), json!({"ahead": 1})));
         }
         record(&tracker.inner, &ev("queue.started", Some("queue-1"), json!({"segments": 3})));
-        tracker.started("queue-1", "tts.generate", &json!({}), &queued("queue-1"));
+        tracker.started("queue-1", "tts.generate", &json!({}), &queued("queue-1"), true);
         assert_eq!(state("queue-1"), Some(State::Running), "its start came before the answer");
         assert_eq!(tracker.job("queue-1").unwrap().started, Some(json!({"segments": 3})));
-        tracker.started("queue-2", "tts.generate", &json!({}), &queued("queue-2"));
+        tracker.started("queue-2", "tts.generate", &json!({}), &queued("queue-2"), true);
         record(&tracker.inner, &ev("tts.chunk", Some("job-9"), json!({"index": 0})));
         record(&tracker.inner, &ev("engine.exited", None, json!({"code": 1})));
         assert_eq!((state("job-9"), state("queue-2")), (Some(State::Error), Some(State::Waiting)));
@@ -507,13 +601,47 @@ mod tests {
     }
 
     #[test]
+    fn a_job_moves_to_the_queue_when_its_engine_ends() {
+        let tracker = tracker();
+        let begin = |voice: &str| {
+            let params = json!({ "voice_id": voice });
+            tracker.started("job-5", "tts.generate", &params, &json!({ "job": "job-5", "segments": 2 }), true);
+        };
+        let moves = |to: &str| {
+            record(&tracker.inner, &ev("engine.exited", None, json!({"code": 1})));
+            record(&tracker.inner, &ev("queue.waiting", Some(to), json!({"ahead": 0, "was": "job-5"})));
+        };
+        begin("v");
+        moves("queue-8");
+        let st = tracker.job("job-5").unwrap();
+        assert_eq!((st.job.as_str(), &st.state, st.started), ("queue-8", &State::Waiting, None));
+        assert_eq!((st.method.as_deref(), st.voice_id.as_deref()), (Some("tts.generate"), Some("v")));
+
+        // The next engine gives the id again: first to another program's job, then to one of this server's.
+        record(&tracker.inner, &ev("ready", None, json!({})));
+        record(&tracker.inner, &ev("tts.chunk", Some("job-5"), json!({"index": 0})));
+        assert_eq!(tracker.now("job-5"), "queue-8");
+        begin("w");
+        assert_eq!(tracker.now("job-5"), "job-5");
+        assert_eq!(tracker.job("job-5").unwrap().voice_id.as_deref(), Some("w"));
+        assert!(tracker.job("queue-8").unwrap().waits());
+
+        // The engine can end before the answer that names the job is here.
+        record(&tracker.inner, &ev("ready", None, json!({})));
+        moves("queue-9");
+        begin("late");
+        let st = tracker.job("job-5").unwrap();
+        assert_eq!((st.job.as_str(), st.voice_id.as_deref(), st.started), ("queue-9", Some("late"), None));
+    }
+
+    #[test]
     fn an_ended_job_gives_its_id_to_the_next_mimvox() {
         let tracker = tracker();
         record(&tracker.inner, &ev("tts.done", Some("job-1"), json!({})));
         tracker.inner.jobs.lock().unwrap().connection += 1;
         assert_eq!(tracker.job("job-1").unwrap().state, State::Done, "its result can still be asked for");
         let answer = json!({ "job": "job-1" });
-        tracker.started("job-1", "tts.generate", &json!({}), &answer);
+        tracker.started("job-1", "tts.generate", &json!({}), &answer, true);
         let st = tracker.job("job-1").unwrap();
         assert_eq!((st.state, st.result), (State::Running, None));
     }

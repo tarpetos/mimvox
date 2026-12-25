@@ -84,11 +84,12 @@ struct Api {
     url: String,
     data: PathBuf,
     stop: CancellationToken,
+    server: tokio::task::JoinHandle<std::io::Result<()>>,
     hub: Hub,
     cfg: EngineConfig,
     engine: Option<Arc<EngineClient>>,
     // Last: the engine ends before its folder goes.
-    _dir: tempfile::TempDir,
+    dir: Arc<tempfile::TempDir>,
 }
 
 impl Drop for Api {
@@ -108,10 +109,25 @@ impl Api {
             .await
             .expect("the fake engine did not get ready");
     }
+
+    /// Ends the server and its engine, and starts both again on the same address and data folder.
+    async fn restart(mut self) -> Self {
+        let address = self.url.trim_start_matches("http://").to_string();
+        self.stop.cancel();
+        let _ = tokio::time::timeout(WAIT, &mut self.server).await.expect("the server did not stop");
+        self.hub.save_line_now();
+        self.engine = None;
+        let engine = Arc::try_unwrap(self.hub.take_engine().unwrap()).ok().expect("the engine is in use");
+        tokio::task::spawn_blocking(move || engine.shutdown()).await.unwrap();
+        api_at(None, &address, self.dir.clone()).await
+    }
 }
 
 async fn api(token: Option<&str>) -> Api {
-    let dir = tempfile::tempdir().unwrap();
+    api_at(token, "127.0.0.1:0", Arc::new(tempfile::tempdir().unwrap())).await
+}
+
+async fn api_at(token: Option<&str>, address: &str, dir: Arc<tempfile::TempDir>) -> Api {
     let data = dir.path().join("data");
     std::fs::create_dir_all(&data).unwrap();
     let python = python().display().to_string().replace('\\', "/");
@@ -127,11 +143,13 @@ async fn api(token: Option<&str>) -> Api {
     let stop = CancellationToken::new();
     let config = ApiConfig { data_dir: full(&data), token: token.map(str::to_string), max_upload_bytes: 1 << 20 };
     let app = mimvox_api::router(hub.clone(), config, stop.clone());
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let listener = tokio::net::TcpListener::bind(address).await.unwrap();
     let url = format!("http://{}", listener.local_addr().unwrap());
-    tokio::spawn(axum::serve(listener, app).with_graceful_shutdown(stop.clone().cancelled_owned()).into_future());
-    let mut api = Api { url, data, stop, hub, cfg, engine: None, _dir: dir };
+    let served = axum::serve(listener, app).with_graceful_shutdown(stop.clone().cancelled_owned());
+    let server = tokio::spawn(served.into_future());
+    let mut api = Api { url, data, stop, server, hub, cfg, engine: None, dir };
     api.start_engine().await;
+    api.hub.keep_line_in(&api.cfg.data_dir);
     api
 }
 
@@ -1334,6 +1352,67 @@ async fn what_waits_goes_on_with_the_next_engine() {
     assert!(done["structuredContent"]["job"].as_str().unwrap().starts_with("queue-"), "{done}");
 }
 
+#[tokio::test]
+async fn a_job_that_had_not_waited_goes_on_with_the_next_engine() {
+    let mut api = api(None).await;
+    let home = tempfile::tempdir().unwrap();
+    let mut mcp = Mcp::start(&api.url, home.path(), &[], &[]).await;
+    let long = json!({ "text": "One. Two. Three. Four. Five. Six.", "timeout_s": 1, "include_audio": false });
+
+    let job = mcp.ok("speak", long.clone()).await["job"].clone();
+    assert!(!job.as_str().unwrap().starts_with("queue-"), "{job}");
+    let id = mcp.begin("wait_job", json!({ "job": job, "timeout_s": 20 })).await;
+    let _ = mcp.call("engine_call", json!({ "method": "shutdown" })).await;
+    let mut status = Value::Null;
+    for _ in 0..200 {
+        status = mcp.ok("job_status", json!({ "job": job })).await;
+        if status["state"] == "waiting" {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    let moved = status["job"].clone();
+    assert!(moved.as_str().unwrap().starts_with("queue-") && status["state"] == "waiting", "{status}");
+    api.start_engine().await;
+    let done = mcp.answer(id).await["structuredContent"].clone();
+    assert_eq!((&done["job"], &done["state"], &done["event"]), (&moved, &json!("done"), &json!("tts.done")), "{done}");
+    assert_eq!(mcp.ok("wait_job", json!({ "job": job })).await["job"], moved);
+
+    let job = mcp.ok("speak", long).await["job"].clone();
+    assert!(!job.as_str().unwrap().starts_with("queue-"), "{job}");
+    let _ = mcp.call("engine_call", json!({ "method": "shutdown" })).await;
+    while mcp.queue_of(1).await != ["tts.generate waiting"] {
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    let left = mcp.ok("cancel_job", json!({ "job": job })).await;
+    assert!(left["job"].as_str().unwrap().starts_with("queue-"), "{left}");
+    mcp.queue_of(0).await;
+    assert_eq!(code(&mcp.err("wait_job", json!({ "job": job })).await), "cancelled");
+}
+
+#[tokio::test]
+async fn jobs_go_on_after_mimvox_restarts() {
+    let mut api = api(None).await;
+    let home = tempfile::tempdir().unwrap();
+    let mut mcp = Mcp::start(&api.url, home.path(), &[], &[]).await;
+    let long = "One. Two. Three. Four. Five. Six. Seven. Eight.";
+    let runs = mcp.begin("speak", json!({ "text": long, "include_audio": false })).await;
+    assert_eq!(mcp.queue_of(1).await, ["tts.generate running"]);
+    let speech = mcp.begin("speak", json!({ "text": "Hi.", "include_audio": false })).await;
+    mcp.queue_of(2).await;
+    assert_eq!(mcp.queue_of(2).await, ["tts.generate running", "tts.generate waiting"]);
+
+    api = api.restart().await;
+    for (id, what) in [(runs, "the one that ran"), (speech, "the one that waited")] {
+        let done = mcp.answer(id).await["structuredContent"].clone();
+        assert_eq!(done["state"], "done", "{what}: {done}");
+        assert!(done["job"].as_str().unwrap().starts_with("queue-"), "{what}: {done}");
+        assert!(Path::new(done["path"].as_str().unwrap()).is_file(), "{what}: {done}");
+    }
+    mcp.queue_of(0).await;
+    assert!(api.data.is_dir());
+}
+
 /// An API whose answers and events the test makes itself.
 #[derive(Clone, Default)]
 struct Script {
@@ -1451,6 +1530,40 @@ async fn queued_jobs_are_followed_through_restarts() {
     assert_eq!(mcp.ok("job_status", json!({ "job": "queue-2" })).await["state"], "error");
     for job in ["queue-2", "queue-77"] {
         assert_eq!(code(&mcp.err("wait_job", json!({ "job": job })).await), "missed", "{job}");
+    }
+}
+
+#[tokio::test]
+async fn a_job_is_found_by_the_id_an_earlier_engine_gave_it() {
+    let mimvox = Script::default();
+    *mimvox.job.lock().unwrap() = (200, json!({ "job": "job-5" }));
+    let moved = |job: &str| json!({ "job": job, "was": "job-5", "method": "tts.generate", "state": "waiting" });
+    let url = mimvox.serve().await;
+    let home = tempfile::tempdir().unwrap();
+    let mut mcp = Mcp::start(&url, home.path(), &[], &[]).await;
+    let speak = json!({ "text": "Hi.", "include_audio": false });
+
+    let first = mcp.begin("speak", speak.clone()).await;
+    mimvox.asked_for_job().await;
+    *mimvox.queue.lock().unwrap() = Some(json!([moved("queue-7")]));
+    mimvox.cut().await;
+    mimvox.event("ready", None, json!({}));
+    while mcp.ok("job_status", json!({ "job": "job-5" })).await["job"] != "queue-7" {
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+
+    // The next engine gives the id again, and ends too, while the first job still names it.
+    let second = mcp.begin("speak", speak).await;
+    mimvox.asked_for_job().await;
+    *mimvox.queue.lock().unwrap() = Some(json!([moved("queue-7"), moved("queue-8")]));
+    mimvox.cut().await;
+    while mcp.ok("job_status", json!({ "job": "job-5" })).await["job"] != "queue-8" {
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    for (id, job) in [(first, "queue-7"), (second, "queue-8")] {
+        mimvox.event("tts.done", Some(job), json!({ "path": format!("/x/outputs/{job}.wav") }));
+        let done = mcp.answer(id).await["structuredContent"].clone();
+        assert_eq!((&done["job"], &done["state"]), (&json!(job), &json!("done")), "{done}");
     }
 }
 

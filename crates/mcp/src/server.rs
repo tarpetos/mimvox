@@ -26,7 +26,7 @@ use tokio::sync::broadcast::error::RecvError;
 use tokio_util::sync::CancellationToken;
 
 use crate::api::{Api, ApiError};
-use crate::events::{Event, JobState, State, Tracker, end_missed, end_state, is_queued_id, progress_of};
+use crate::events::{Event, JobState, State, Tracker, end_missed, is_queued_id, progress_of};
 
 /// Audio larger than this is returned as a link only.
 pub const AUDIO_INLINE_MAX: u64 = 4 << 20;
@@ -35,6 +35,8 @@ pub const RESOURCE_MAX: u64 = 32 << 20;
 const EVENTS_CONNECT: Duration = Duration::from_secs(10);
 /// How often a call that waits for a job in the queue tells its place.
 const QUEUE_LOOK: Duration = Duration::from_secs(10);
+/// The end of an engine comes before the word of what becomes of its job.
+const AFTER_ENGINE: Duration = Duration::from_secs(1);
 const SPEAK_TIMEOUT_S: u64 = 600;
 const VIDEO_TIMEOUT_S: u64 = 1800;
 const WAIT_TIMEOUT_S: u64 = 300;
@@ -1562,24 +1564,38 @@ impl Mimvox {
         })
     }
 
+    /// `job` becomes the id the job goes by in the end.
     async fn wait(
         &self,
-        job: &str,
+        job: &mut String,
         timeout: Duration,
         mut progress: Option<&mut Progress>,
         cancel: &CancellationToken,
     ) -> Waited {
-        let (mut rx, known) = self.events.watch(job);
-        if let Some(st) = known.filter(JobState::ended) {
-            return Waited::Ended(st);
-        }
+        let mut rx = self.events.live();
+        let mut engine_gone = None;
         let deadline = tokio::time::Instant::now() + timeout;
         let mut look = tokio::time::interval(QUEUE_LOOK);
         loop {
+            *job = self.events.now(job);
+            let job = job.as_str();
             let known = self.events.job(job);
+            match known.as_ref().filter(|s| s.ended() && rx.is_empty()) {
+                Some(st) if st.event != "engine.exited" => return Waited::Ended(st.clone()),
+                Some(_) => _ = engine_gone.get_or_insert_with(|| tokio::time::Instant::now() + AFTER_ENGINE),
+                None if is_queued_id(job) => engine_gone = None,
+                None => {}
+            }
             let waits = known.as_ref().map_or(is_queued_id(job), JobState::waits);
             let ev = tokio::select! {
-                _ = tokio::time::sleep_until(deadline) => return Waited::TimedOut(self.events.job(job)),
+                _ = tokio::time::sleep_until(engine_gone.unwrap_or(deadline)) => {
+                    let st = self.events.job(job);
+                    if engine_gone.is_none() {
+                        return Waited::TimedOut(st);
+                    }
+                    let lost = st.filter(JobState::ended);
+                    return Waited::Ended(lost.unwrap_or_else(|| JobState::lost(job, "engine.exited")));
+                }
                 _ = cancel.cancelled() => return Waited::Cancelled,
                 ev = rx.recv() => ev,
                 _ = look.tick(), if waits && progress.is_some() => {
@@ -1593,26 +1609,16 @@ impl Mimvox {
             };
             match ev {
                 Ok(ev) if ev.job.as_deref() == Some(job) => {
-                    if end_state(&ev.event).is_some() {
-                        if let Some(st) = self.events.job(job) {
-                            return Waited::Ended(st);
-                        }
-                    } else if let Some(p) = progress.as_deref_mut() {
+                    if let Some(p) = progress.as_deref_mut() {
                         let segments = known.and_then(|s| s.started?["segments"].as_f64());
                         p.send(&ev, segments).await;
                     }
                 }
                 // A queued job goes on with the next engine and ends only with its own event.
                 Ok(ev) if ev.event == "engine.exited" && !is_queued_id(job) => {
-                    let lost = self.events.job(job).filter(JobState::ended);
-                    return Waited::Ended(lost.unwrap_or_else(|| JobState::lost(job, &ev.event)));
+                    engine_gone.get_or_insert_with(|| tokio::time::Instant::now() + AFTER_ENGINE);
                 }
-                Ok(_) => {}
-                Err(RecvError::Lagged(_)) => {
-                    if let Some(st) = self.events.job(job).filter(JobState::ended) {
-                        return Waited::Ended(st);
-                    }
-                }
+                Ok(_) | Err(RecvError::Lagged(_)) => {}
                 Err(RecvError::Closed) => return Waited::TimedOut(self.events.job(job)),
             }
         }
@@ -1626,13 +1632,13 @@ impl Mimvox {
             "video.export" => Some(self.api.rpc(method, params.clone()).await),
             _ => None,
         };
-        let answer = match at_once {
+        let (answer, in_line) = match at_once {
             Some(Err(e)) if e.code != "busy" => return Err(e),
-            Some(Ok(answer)) => answer,
-            _ => self.api.rpc_in_turn(method, params.clone()).await?,
+            Some(Ok(answer)) => (answer, false),
+            _ => (self.api.rpc_in_turn(method, params.clone()).await?, true),
         };
         if let Some(job) = answer["job"].as_str() {
-            self.events.started(job, method, &params, &answer);
+            self.events.started(job, method, &params, &answer, in_line);
         }
         Ok(answer)
     }
@@ -1654,6 +1660,7 @@ impl Mimvox {
 
     /// What is known of a job that has not ended: its state, with its place while it waits, and what its method answered.
     async fn unfinished(&self, job: &str) -> (Value, Option<Place>) {
+        let job = &self.events.now(job);
         let place = self.place(job).await;
         let waits = place.as_ref().is_some_and(Place::waits);
         let mut out = json!({ "job": job, "state": if waits { "waiting" } else { "running" } });
@@ -1822,15 +1829,15 @@ impl Mimvox {
         cancel: &CancellationToken,
     ) -> Result<(String, Ran), ApiError> {
         let started = self.start(method, params).await?;
-        let job = started["job"].as_str().unwrap_or_default().to_string();
-        let ran = self.follow(&job, cancel_method, timeout, progress, cancel).await?;
+        let mut job = started["job"].as_str().unwrap_or_default().to_string();
+        let ran = self.follow(&mut job, cancel_method, timeout, progress, cancel).await?;
         Ok((job, ran))
     }
 
     /// Waits for a started job's end; a cancelled call cancels the job with `cancel_method`.
     async fn follow(
         &self,
-        job: &str,
+        job: &mut String,
         cancel_method: &str,
         timeout: Duration,
         progress: Option<&mut Progress>,
@@ -2398,7 +2405,7 @@ impl Mimvox {
     /// trains one voice at a time).
     async fn training_job(&self, given: Option<String>, voice_id: &Value) -> Result<String, ApiError> {
         if let Some(job) = given.filter(|j| !j.trim().is_empty()) {
-            return Ok(job);
+            return Ok(self.events.now(&job));
         }
         let _ = self.events.ready(Duration::from_secs(2)).await;
         let trainings = self.events.unfinished("train.");
@@ -2888,12 +2895,12 @@ impl Mimvox {
             ],
         );
         let mut found = self.start("book.cast", params).await?;
-        let Some(job) = found["job"].as_str().map(str::to_string) else {
+        let Some(mut job) = found["job"].as_str().map(str::to_string) else {
             found["state"] = json!("done");
             return Ok(ok(found));
         };
         let timeout = timeout_of(args.timeout_s, VIDEO_TIMEOUT_S);
-        let Ran::Done(mut found) = self.follow(&job, "book.cast_cancel", timeout, progress, cancel).await? else {
+        let Ran::Done(mut found) = self.follow(&mut job, "book.cast_cancel", timeout, progress, cancel).await? else {
             return Ok(ok(self.still_running(&job, "finding the speakers", "").await));
         };
         found["job"] = json!(job);
@@ -3045,11 +3052,22 @@ impl Mimvox {
             let why = "only the user can add another computer or turn it on: in Mimvox, Settings > Other computers";
             return Ok(fail(&ApiError::new("forbidden", why)));
         }
-        let params = args.params.map(Value::Object).unwrap_or_else(|| json!({}));
-        Ok(reply(match args.queue {
-            Some(true) => self.api.rpc_in_turn(&args.method, params).await,
-            _ => self.api.rpc(&args.method, params).await,
-        }))
+        let mut params = args.params.map(Value::Object).unwrap_or_else(|| json!({}));
+        if let Some(job) = params["job"].as_str().map(|job| self.events.now(job)) {
+            params["job"] = json!(job);
+        }
+        let in_line = args.queue == Some(true);
+        let answer = match in_line {
+            true => self.api.rpc_in_turn(&args.method, params.clone()).await,
+            false => self.api.rpc(&args.method, params.clone()).await,
+        };
+        if let Ok(answer) = &answer
+            && let Some(job) = answer["job"].as_str()
+            && self.events.is_connected()
+        {
+            self.events.started(job, &args.method, &params, answer, in_line);
+        }
+        Ok(reply(answer))
     }
 
     #[tool(
@@ -3210,6 +3228,7 @@ impl Mimvox {
             return Ok(reply(self.api.queue().await.map(|q| json!(q))));
         };
         let _ = self.events.ready(Duration::from_secs(2)).await;
+        let job = self.events.now(&job);
         let known = self.events.job(&job);
         if let Some(st) = known.as_ref().filter(|s| !s.waits()) {
             return Ok(ok(json!(st)));
@@ -3239,8 +3258,9 @@ impl Mimvox {
         annotations(destructive_hint = true)
     )]
     async fn cancel_job(&self, Parameters(args): Parameters<CancelJobArgs>) -> Result<CallToolResult, ErrorData> {
-        let left = self.api.leave_queue(&args.job).await;
-        Ok(reply(left.map(|()| json!({ "job": args.job, "cancelled": true }))))
+        let job = self.events.now(&args.job);
+        let left = self.api.leave_queue(&job).await;
+        Ok(reply(left.map(|()| json!({ "job": job, "cancelled": true }))))
     }
 
     #[tool(
@@ -3251,7 +3271,7 @@ impl Mimvox {
     )]
     async fn wait_job(
         &self,
-        Parameters(args): Parameters<WaitJobArgs>,
+        Parameters(mut args): Parameters<WaitJobArgs>,
         meta: RequestMetaObject,
         peer: Peer<RoleServer>,
         cancel: CancellationToken,
@@ -3268,7 +3288,7 @@ impl Mimvox {
         }
         let mut progress = Progress::new(&meta, peer);
         let timeout = timeout_of(args.timeout_s, WAIT_TIMEOUT_S);
-        Ok(match self.wait(&args.job, timeout, progress.as_mut(), &cancel).await {
+        Ok(match self.wait(&mut args.job, timeout, progress.as_mut(), &cancel).await {
             Waited::Ended(st) if st.state == State::Error => {
                 let e = ApiError::of_job(st.result.as_ref().unwrap_or(&Value::Null));
                 let mut res = fail(&e);
