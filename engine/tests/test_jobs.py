@@ -821,6 +821,7 @@ def test_a_resume_refused_right_before_the_slot_leaves_the_book_as_it_was(root, 
 
     monkeypatch.setattr(book, "_voice", ready_voice)
     monkeypatch.setattr(book, "_check_search", changed_meanwhile)
+    monkeypatch.setattr(book.cast, "installed", lambda _root: True)
     refused = asyncio.run(run())
     assert (refused.code, refused.reason) == ("not_ready", reason)
     assert [file.read_bytes() for file in files] == saved

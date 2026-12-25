@@ -67,6 +67,16 @@ def data(tmp_path):
     return config.DataDir(tmp_path)
 
 
+@pytest.fixture
+def readable(monkeypatch):
+    """No voice or model is installed here: a book is refused for neither."""
+
+    async def readers(*_args):
+        return {"narrator": voice()}, False
+
+    monkeypatch.setattr(book, "_readers", readers)
+
+
 def make(data, read_titles=False):
     settings = {"voice_id": "v", "language": "en", "read_titles": read_titles, "output_format": "wav", "m4b": False}
     chapters = [{"title": f"Chapter {i + 1}", "text": TEXT, "words": 30} for i in range(2)]
@@ -311,7 +321,7 @@ def test_pause_while_a_segment_is_committed(data, monkeypatch):
     assert_finished(data, bid)
 
 
-def test_reread_and_cancel_remove_the_timing_file(data):
+def test_reread_and_cancel_remove_the_timing_file(data, readable):
     bid = make(data)
     run(data, bid)
     _, st = book._load(data, bid)
@@ -1403,7 +1413,7 @@ def test_places_that_are_no_numbers_are_refused(data, numbers):
 
 
 @pytest.mark.parametrize("again", [[0], [1], [0, 1]])
-def test_a_chapter_read_again_leaves_the_file_that_another_has_too(data, again):
+def test_a_chapter_read_again_leaves_the_file_that_another_has_too(data, again, readable):
     bid = begin(data, [of(1, "Intro", number=False), of(2, number=False)])
     run(data, bid)
     _, st = book._load(data, bid)
@@ -1448,7 +1458,7 @@ def test_chapters_without_a_place_come_after_those_that_have_one(data, first, th
     assert [int(c["file"][:2]) for c in rows] == [n or i + 1 for i, n in enumerate(numbers)]
 
 
-def test_two_chapters_that_were_given_one_name_are_both_kept(data):
+def test_two_chapters_that_were_given_one_name_are_both_kept(data, readable):
     bid = begin(data, [of(1, "Intro", number=False), of(2, number=False)])
     run(data, bid)
     add(data, bid, [of(3)])
@@ -1641,7 +1651,7 @@ def test_an_m4b_without_an_added_chapter_is_not_the_books_m4b(data, monkeypatch)
     assert book._load(data, bid)[1]["m4b"] is None
 
 
-def test_a_chapter_reread_just_before_the_m4b_is_not_passed_over(data, monkeypatch):
+def test_a_chapter_reread_just_before_the_m4b_is_not_passed_over(data, monkeypatch, readable):
     bid = make_texts(data, ("The first text.", "The second text."), m4b=True)
     read_all(data, bid)
     monkeypatch.setattr(book, "_make_m4b", lambda *a, **k: pytest.fail("a chapter is missing"))
@@ -1869,7 +1879,7 @@ def test_cancel_and_forget_leave_no_part_of_an_m4b(data, call):
 
 
 @pytest.mark.parametrize("call", ["book_cancel", "book_delete"])
-def test_a_change_waits_for_a_chapter_that_is_being_reread(data, monkeypatch, call):
+def test_a_change_waits_for_a_chapter_that_is_being_reread(data, monkeypatch, call, readable):
     bid = make_texts(data)
     reread, rereading, go_on = book._reread, threading.Event(), threading.Event()
 

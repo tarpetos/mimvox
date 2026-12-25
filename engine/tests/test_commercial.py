@@ -792,11 +792,15 @@ def test_a_read_book_goes_on_after_a_reread_with_an_allowed_voice_but_not_with_a
         chapter["status"] = "done"
     book._save_state(data, bid, state)
 
-    asyncio.run(book.book_reread(ctx, {"id": bid, "voice_id": own, "chapters": [0, 1]}))
-    assert book._load(data, bid)[0]["settings"]["voice_id"] == own
+    again = {"id": bid, "voice_id": own, "chapters": [0, 1]}
     if model == "omnivoice":
-        assert refusal(book.book_resume, ctx, {"id": bid}).reason == "commercial"
+        assert refusal(book.book_reread, ctx, again).reason == "commercial"
+        stored, state = book._load(data, bid)
+        assert stored["settings"]["voice_id"] == refused_voice
+        assert [chapter["status"] for chapter in state["chapters"]] == ["done", "done"]
         return
+    asyncio.run(book.book_reread(ctx, again))
+    assert book._load(data, bid)[0]["settings"]["voice_id"] == own
     real, checked = book._check_commercial, []
 
     async def voices_of(ctx, data, st):  # the model itself is not installed here
@@ -808,6 +812,95 @@ def test_a_read_book_goes_on_after_a_reread_with_an_allowed_voice_but_not_with_a
     monkeypatch.setattr(book.tts, "check_card_free", lambda _backend: None)
     asyncio.run(book.book_resume(ctx, {"id": bid}))
     assert checked == [own] and len(started) == 1
+
+
+def read_book(data, folder, **settings):
+    """A finished book of two chapters with their files, and what is on disk of it."""
+    from mimvox_engine import book
+
+    chapters = [{"title": f"{i}", "text": '"Hi," he said.', "words": 3} for i in range(2)]
+    settings = book._settings({"language": "en", "m4b": True, **settings})
+    bid = book._create(data, "Novel", None, None, chapters, settings, None)["id"]
+    state = book._load(data, bid)[1]
+    state.update(status="done", m4b=str(folder / "novel.m4b"))
+    files = [folder / "novel.m4b", *(folder / f"{i}.mp3" for i in range(2))]
+    for path in files:
+        path.write_bytes(b"sound")
+    for chapter, path in zip(state["chapters"], files[1:]):
+        chapter.update(status="done", path=str(path))
+    book._save_state(data, bid, state)
+    files += [book.book_dir(data, bid) / name for name in ("book.json", "state.json")]
+    return bid, lambda: {path: path.is_file() and path.read_bytes() for path in files}
+
+
+@pytest.mark.parametrize("only", [{}, {"chapters": [0]}])
+@pytest.mark.parametrize(("make", "reason"), [("old", "voice_origin_unknown"), ("designed", "personal_voice")])
+@pytest.mark.parametrize("role", ["narrator", "men", "women"])
+@pytest.mark.parametrize("chosen", ["named", "kept"])
+def test_a_reread_refused_for_a_voice_leaves_every_file(ctx, tmp_path, make, reason, role, chosen, only):
+    from mimvox_engine import book
+
+    vid = old_voice(ctx)["id"] if make == "old" else voice_from(ctx, take(ctx, "omnivoice"))["id"]
+    own = voice_from(ctx, clip(tmp_path / "me.wav"))["id"]
+    licence.load(NUMBER)
+    refused = {"voice_id": vid} if role == "narrator" else {"voices": {role: vid}}
+    kept = refused if chosen == "kept" else {}
+    bid, on_disk = read_book(config.data_dir(ctx), tmp_path, **{"voice_id": own, **kept})
+    before = on_disk()
+    other = {"voices": {"women": own}} if role == "narrator" else {"voice_id": own}
+    asked = {"id": bid, **(refused if chosen == "named" else other), **only}
+    assert refusal(book.book_reread, ctx, asked).reason == reason
+    assert on_disk() == before
+
+
+@pytest.mark.parametrize("only", [{}, {"chapters": [0]}])
+@pytest.mark.parametrize("why", ["voice gone", "no recording", "model missing", "model not allowed", "no search"])
+def test_a_reread_that_could_not_be_read_leaves_every_file(ctx, tmp_path, monkeypatch, why, only):
+    from mimvox_engine import book
+
+    own, men = (voice_from(ctx, clip(tmp_path / f"{name}.wav"))["id"] for name in ("me", "him"))
+    data = config.data_dir(ctx)
+    settings = {"voice_id": own}
+    if why in ("voice gone", "no recording"):
+        settings["voices"] = {"men": men}
+    if why == "model missing":
+        settings["model"] = "voxcpm"
+    if why == "model not allowed":
+        licence.load(NUMBER)
+    bid, on_disk = read_book(data, tmp_path, **settings)
+    made = book._load(data, bid)[0]
+    if why == "model not allowed":
+        made["settings"]["model"] = "omnivoice"
+    made["settings"]["cast"] = "fast" if why == "no search" else None
+    book._write_book(data, bid, made)
+    for b in clone._ALL:
+        monkeypatch.setattr(b, "_status", "missing" if why == "model missing" and b.name == "voxcpm" else "ready")
+    if why == "voice gone":
+        voices.voices_delete(ctx, {"id": men})
+    if why == "no recording":
+        data.reference(men).unlink()
+    before = on_disk()
+
+    refused = refusal(book.book_reread, ctx, {"id": bid, "voice_id": own, **only})
+    expected = {
+        "voice gone": ("not_found", i18n.t("voices.gone")),
+        "no recording": ("not_found", i18n.t("book.no_recording")),
+        "model missing": ("not_ready", i18n.t("tts.model_not_installed", model="VoxCPM2")),
+        "model not allowed": ("bad_request", i18n.t("licence.model", model="OmniVoice")),
+        "no search": ("not_ready", i18n.t("cast.not_installed")),
+    }
+    assert (refused.code, refused.message) == expected[why]
+    assert on_disk() == before
+    alone = refusal(book.book_resume, ctx, {"id": read_again(data, bid)})
+    assert (alone.code, alone.message) == expected[why], "resume refuses the same"
+
+
+def read_again(data, bid):
+    from mimvox_engine import book
+
+    made, state = book._load(data, bid)
+    book._reread(data, bid, made, state, {}, [0])
+    return bid
 
 
 class NoFields:

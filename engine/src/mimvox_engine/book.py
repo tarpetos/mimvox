@@ -525,9 +525,17 @@ async def _check_search(data: config.DataDir, st: dict[str, Any], chapters: list
     texts = [str(c.get("text") or "") for c in chapters]
     if await aio.run_io(_cached_cast, data, texts, str(st.get("language")), str(st["cast"])) is not None:
         return False
+    if not cast.installed(data.root):
+        raise EngineError("not_ready", t("cast.not_installed"))
     if not tts.is_busy() and "loading" in tts.models_status().values():
         tts.check_models_settled()
     return True
+
+
+async def _readers(ctx: Context, data: config.DataDir, book: dict[str, Any]) -> tuple[dict[str, _Voice], bool]:
+    """The voices the book is read with, and whether it must first find who speaks. Refuses what cannot be read."""
+    vs = await _voices(ctx, data, book["settings"])
+    return vs, await _check_search(data, book["settings"], book["chapters"])
 
 
 def _is_place(value: Any) -> bool:
@@ -1120,8 +1128,7 @@ async def _resume(
     if all(cs.get("status") == "done" for cs in state["chapters"]):
         await _check_commercial(data, book["settings"])
         return {"job": start(None)}
-    vs = await _voices(ctx, data, book["settings"])
-    searches = await _check_search(data, book["settings"], book["chapters"])
+    vs, searches = await _readers(ctx, data, book)
     v = vs["narrator"]
     return {"job": start(vs, searches), **v.choice.fields(), **v.ref_fields}
 
@@ -1270,12 +1277,12 @@ async def book_reread(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
         raise EngineError("busy", t("book.reading_again"))
     _REREADING.add(bid)
     try:
-        return await _reread_checked(data, bid, params)
+        return await _reread_checked(ctx, data, bid, params)
     finally:
         _REREADING.discard(bid)
 
 
-async def _reread_checked(data: config.DataDir, bid: str, params: dict[str, Any]) -> dict[str, Any]:
+async def _reread_checked(ctx: Context, data: config.DataDir, bid: str, params: dict[str, Any]) -> dict[str, Any]:
     book, state = await aio.run_io(_load, data, bid)
     licence.check_book(book.get("licence"))
     n = len(book["chapters"])
@@ -1288,6 +1295,10 @@ async def _reread_checked(data: config.DataDir, bid: str, params: dict[str, Any]
         raise EngineError("bad_request", f"'chapters' must be chapter indexes from 0 to {n - 1}")
     source = _source(params)
     overrides = await _overrides(data, params)
+    if chapters:  # a refusal only at the resume would come after the files are gone
+        after = {**book, "settings": dict(book["settings"])}
+        _apply(after, overrides)
+        await _readers(ctx, data, after)
     await aio.run_io(_reread, data, bid, book, state, overrides, chapters, source)
     return {**summary(data, book, state), "settings": book.get("settings"), "chapter_list": _chapter_rows(book, state)}
 

@@ -167,6 +167,10 @@ only shows it.
 - `book.reread` leaves the book `paused` (`new` when nothing is made), or `done` when every chapter is still made;
   `book.resume` reads on. While it runs, `book.resume` and `book.start` of the book answer `busy`.
   `book.cancel` and `book.delete` wait for it.
+- `book.reread` with chapters to read again makes the checks of `book.resume` for the book's voices, model and search for
+  speakers, with the settings it will have, before it removes a file: also a voice the request does not name can refuse
+  it, and a model that loads or is paused answers `not_ready`. Whether another job has the slot or the card is checked
+  only by `book.resume`.
 - A chapter whose file another chapter has too (books of 0.13.3 and earlier) leaves the file there and gets one of its
   own.
 - `book.play` decodes into `<data>/tmp/play/book-<id>-<NNN>.wav`, gone at the next engine start.
