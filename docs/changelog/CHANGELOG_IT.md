@@ -220,6 +220,9 @@
   eliminata o non si può usare: ora Mimvox lo controlla prima e conserva i vecchi file.
 * **Un computer che aiuta dice che cosa fa:** la sua finestra mostra quanto parlato ha generato per l'altro computer e a
   che velocità, e dice quando prepara il modello vocale o attende la parte successiva.
+* **Un libro legge solo i capitoli selezionati:** deseleziona dei capitoli di un libro in pausa e la lettura continua
+  senza di essi; avanzamento, durata e tempo rimanente contano solo quelli selezionati. Durante la lettura, la schermata
+  del libro mostra che cosa fa ogni computer, quanto parlato ha generato e a che velocità.
 
 ## 0.13.3
 

@@ -203,6 +203,9 @@
   a voice of the book was deleted or may not be used: Mimvox now checks that first and keeps the old files.
 * **A computer that helps says what it does:** its window shows how much speech it has made for the other computer and
   how fast, and says when it loads the voice model or waits for the next part.
+* **A book reads only the chapters you tick:** untick chapters of a paused book and it goes on without them; its
+  progress, length and time left cover the ticked ones. While it is read, the Book screen shows what every computer
+  does, how much speech it made and how fast it is.
 
 ## 0.13.3
 

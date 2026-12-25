@@ -241,6 +241,9 @@
   et garde les anciens fichiers.
 * **Un ordinateur qui aide dit ce qu’il fait :** sa fenêtre montre combien de parole il a créée pour l’autre ordinateur
   et à quelle vitesse, et dit quand il prépare le modèle de voix ou attend la partie suivante.
+* **Un livre ne lit que les chapitres cochés :** décochez des chapitres d'un livre en pause et la lecture continue sans
+  eux ; la progression, la durée et le temps restant ne comptent que les chapitres cochés. Pendant la lecture, l'écran
+  du livre montre ce que fait chaque ordinateur, combien de parole il a créé et à quelle vitesse.
 
 ## 0.13.3
 

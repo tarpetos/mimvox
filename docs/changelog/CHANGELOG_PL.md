@@ -217,6 +217,9 @@
   sprawdza i zachowuje stare pliki.
 * **Komputer, który pomaga, mówi, co robi:** jego okno pokazuje, ile mowy utworzył dla drugiego komputera i jak szybko,
   oraz mówi, kiedy przygotowuje model głosu albo czeka na następną część.
+* **Książka czyta tylko zaznaczone rozdziały:** odznacz rozdziały wstrzymanej książki, a będzie czytana dalej bez nich;
+  postęp, długość i pozostały czas dotyczą zaznaczonych. Podczas czytania ekran książki pokazuje, co robi każdy
+  komputer, ile mowy utworzył i jak szybko.
 
 ## 0.13.3
 

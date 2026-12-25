@@ -215,6 +215,9 @@
   kullanılamıyorsa bölümler yeniden okunurken artık kaybolmaz: Mimvox önce bunu denetler ve eski dosyaları korur.
 * **Yardım eden bilgisayar ne yaptığını söylüyor:** penceresi diğer bilgisayar için ne kadar konuşma oluşturduğunu ve ne
   kadar hızlı olduğunu gösterir, ses modelini ne zaman hazırladığını veya sonraki parçayı ne zaman beklediğini söyler.
+* **Kitap yalnızca işaretli bölümleri okur:** duraklatılmış bir kitapta bölümlerin işaretini kaldırın, kitap onlar
+  olmadan devam eder; ilerleme, uzunluk ve kalan süre yalnızca işaretli bölümleri kapsar. Okuma sırasında kitap ekranı
+  her bilgisayarın ne yaptığını, ne kadar konuşma oluşturduğunu ve ne kadar hızlı olduğunu gösterir.
 
 ## 0.13.3
 

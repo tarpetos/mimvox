@@ -218,6 +218,9 @@
   e mantém os arquivos antigos.
 * **Um computador que ajuda diz o que está fazendo:** a janela dele mostra quanta fala gerou para o outro computador e
   com que velocidade, e diz quando prepara o modelo de voz ou aguarda a próxima parte.
+* **Um livro lê só os capítulos marcados:** desmarque capítulos de um livro pausado e ele continua sem eles; o
+  progresso, a duração e o tempo restante contam só os marcados. Durante a leitura, a tela do livro mostra o que cada
+  computador faz, quanta fala gerou e com que velocidade.
 
 ## 0.13.3
 

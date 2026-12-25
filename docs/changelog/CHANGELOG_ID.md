@@ -226,6 +226,9 @@
 * **Komputer yang membantu memberi tahu apa yang dikerjakannya:** jendelanya menampilkan berapa banyak ucapan yang sudah
   dibuat untuk komputer lain dan seberapa cepat, serta memberi tahu saat menyiapkan model suara atau menunggu bagian
   berikutnya.
+* **Buku hanya membacakan bab yang dicentang:** hapus centang bab pada buku yang dijeda dan pembacaan berlanjut tanpa
+  bab itu; kemajuan, durasi, dan sisa waktu hanya menghitung bab yang dicentang. Selama dibacakan, layar buku
+  menampilkan apa yang dikerjakan tiap komputer, berapa banyak ucapan yang dibuatnya, dan seberapa cepat.
 
 ## 0.13.3
 

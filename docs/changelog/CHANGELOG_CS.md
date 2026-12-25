@@ -199,6 +199,9 @@
   smazán nebo se nesmí použít: Mimvox to teď ověří předem a staré soubory ponechá.
 * **Počítač, který pomáhá, říká, co dělá:** jeho okno ukazuje, kolik řeči pro druhý počítač vytvořil a jak rychle, a
   říká, kdy připravuje hlasový model nebo čeká na další část.
+* **Kniha čte jen zaškrtnuté kapitoly:** zrušte zaškrtnutí kapitol u pozastavené knihy a čtení pokračuje bez nich;
+  průběh, délka a zbývající čas platí pro zaškrtnuté. Při čtení obrazovka knihy ukazuje, co dělá každý počítač, kolik
+  řeči vytvořil a jak rychle.
 
 ## 0.13.3
 

@@ -238,6 +238,9 @@
   werden darf: Mimvox prüft das jetzt zuerst und behält die alten Dateien.
 * **Ein helfender Computer sagt, was er tut:** Sein Fenster zeigt, wie viel Sprache er für den anderen Computer erzeugt
   hat und wie schnell, und sagt, wann er das Stimmmodell vorbereitet oder auf den nächsten Teil wartet.
+* **Ein Buch liest nur die markierten Kapitel:** Heben Sie bei einem pausierten Buch die Markierung von Kapiteln auf,
+  und es geht ohne sie weiter; Fortschritt, Länge und verbleibende Zeit gelten für die markierten. Beim Lesen zeigt die
+  Buchansicht, was jeder Computer tut, wie viel Sprache er erzeugt hat und wie schnell er ist.
 
 ## 0.13.3
 

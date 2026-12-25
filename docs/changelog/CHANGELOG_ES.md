@@ -221,6 +221,9 @@
   anteriores.
 * **El ordenador que ayuda dice lo que hace:** su ventana muestra cuánta voz ha generado para el otro ordenador y a qué
   velocidad, y dice cuándo prepara el modelo de voz o espera la siguiente parte.
+* **Un libro lee solo los capítulos marcados:** desmarque capítulos de un libro en pausa y seguirá sin ellos; el
+  progreso, la duración y el tiempo restante cuentan solo los marcados. Mientras se lee, la pantalla del libro muestra
+  qué hace cada ordenador, cuánta voz ha generado y a qué velocidad.
 
 ## 0.13.3
 
