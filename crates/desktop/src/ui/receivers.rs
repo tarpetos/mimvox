@@ -669,7 +669,16 @@ pub fn crew_panel(s: &AppState, p: Palette) -> Option<El> {
     let least = head_h + least + if folds { fold_h } else { 0.0 };
     let body = col().w_full().shrink().min_h(least).child(head).child(list).children(fold);
     let r = radius::CARD;
-    Some(super::components::well(p).key("crew").w_full().shrink().min_h(least).radius(r).clip_rounded(r).child(body))
+    Some(
+        super::components::well(p)
+            .key("crew")
+            .w_full()
+            .shrink_by(100.0)
+            .min_h(least)
+            .radius(r)
+            .clip_rounded(r)
+            .child(body),
+    )
 }
 
 pub fn summary(s: &AppState) -> String {
