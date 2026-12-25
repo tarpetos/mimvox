@@ -2055,18 +2055,6 @@ def test_chapters_are_left_out_also_when_others_are_added_or_read_again(data, re
     assert ctx.chapters() == [0, 3] and book._load(data, bid)[0]["skipped"] == [1]
 
 
-def test_the_speed_is_that_of_the_last_segments():
-    b = {"chapters": [{"chars": 10**6}]}
-    state = {"status": "running", "chapters": [{}], "audio_s": 1000.0, "elapsed_s": 1000.0}
-    seen = []
-    for dt in [60.0] + [5.0] * 40 + [20.0] * 60:
-        state["now"] = book._now(state, 10.0, dt)
-        seen.append(book._totals(b, state)["speed"])
-    assert seen[:4] == [None, None, None, 2.0] and seen[40] == 2.0
-    assert seen[-1] == pytest.approx(0.5, abs=0.06)
-    assert book._totals(b, {**state, "status": "paused"})["speed"] is None
-
-
 def test_a_reading_counts_who_made_it_also_after_a_pause(data, monkeypatch, readable):
     bid = make(data)
     monkeypatch.setattr(book.LANES, "maker", lambda path: "far" if "_s1_" in str(path) else "here")
@@ -2074,6 +2062,6 @@ def test_a_reading_counts_who_made_it_also_after_a_pause(data, monkeypatch, read
     made = book._load(data, bid)[1]["made_by"]
     assert set(made) == {"here", "far"}
     begun = []
-    monkeypatch.setattr(book.LANES, "begin", lambda made=None: begun.append(made and dict(made)))
+    monkeypatch.setattr(book.LANES, "begin", lambda made=None, speeds=None: begun.append(made and dict(made)))
     asyncio.run(resumed(data, bid))
     assert begun == [None, made] and "made_by" not in book._load(data, bid)[1]

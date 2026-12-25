@@ -52,6 +52,7 @@ from .backends import SynthParams
 from .i18n import t
 from .lanes import LANES, Conversion
 from .registry import Context, EngineError, failure, method
+from .speeds import Speeds
 from .workerproc import WorkerDied
 
 log = logging.getLogger("mimvox.book")
@@ -70,8 +71,6 @@ CAST_LIST = 30
 EMPTY_S = 0.05  # OmniVoice now and then gives no audio for a two-word piece such as "he said."
 EMPTY_TRIES = 2
 _CASTING: list[str | None] = [None]  # loop thread only: the job of a running book.cast
-PACE_SEGMENTS = 20
-SPEED_SEGMENTS = 3  # read before a speed is told
 MEMORY_RETRY_WAIT_S = (20.0, 60.0, 180.0, 300.0)
 
 _RUNNING: dict[str, str] = {}  # loop thread only
@@ -315,34 +314,32 @@ def _totals(book: dict[str, Any], state: dict[str, Any]) -> dict[str, Any]:
     wanted = _wanted(book, state)
     others = [cs for k, cs in enumerate(chs) if k not in set(wanted)]
     total = sum(int(chapters[k].get("chars") or 0) for k in wanted) or 1
-    done_chars = written = said = 0
+    done_chars = 0
     for i in wanted:
         c, cs = chapters[i], chs[i] if i < len(chs) else {}
         chars, part = int(c.get("chars") or 0), int(cs.get("chars_done") or 0)
         if spoken := int(cs.get("chars_spoken") or 0):  # written as words, the text is longer than it was
             part = round(chars * min(part / spoken, 1.0))
-            written, said = written + chars, said + spoken
         done_chars += chars if cs.get("status") == "done" else part
     audio, elapsed = (
         max(0.0, float(state.get(key) or 0.0) - sum(float(cs.get(key) or 0.0) for cs in others))
         for key in ("audio_s", "elapsed_s")
     )
-    now, speed = state.get("now") or {}, None
-    if state.get("status") == "running" and now.get("n", 0) >= SPEED_SEGMENTS and now["s"] > 0:
-        speed = round(now["audio_s"] / now["s"], 2)
-    eta = None
-    if done_chars > 0 and elapsed > 0:
-        per_char = elapsed / done_chars
-        if pace := state.get("pace"):
-            per_char = pace["s"] / pace["chars"] * (said / written if written else 1.0)
-        eta = round((total - done_chars) * per_char, 1)
     est_audio = audio * total / done_chars if done_chars > 0 and audio > 0 else None
+    running, eta = state.get("status") == "running", None
+    speeds = state.get("speeds") or {}
+    speed = speeds.get("total")
+    if speed and est_audio:
+        ready, convert = (speeds["ready_s"], speeds["convert_s"]) if running else (0.0, 0.0)
+        eta = round(max(0.0, est_audio - audio - ready) / speed + convert, 1)
+    elif done_chars > 0 and elapsed > 0 and not running:
+        eta = round((total - done_chars) * elapsed / done_chars, 1)
     return {
         "percent": round(100.0 * min(done_chars, total) / total, 2),
         "audio_s": round(audio, 2),
         "elapsed_s": round(elapsed, 1),
         "rtf": round(elapsed / audio, 3) if audio > 0 else None,
-        "speed": speed,
+        "speed": round(speed, 2) if speed and running else None,
         "eta_s": eta,
         "est_audio_s": round(est_audio, 1) if est_audio else None,
         "chars": total,
@@ -1613,7 +1610,6 @@ def _commit(
     chars: int,
     dt: float,
     stat: dict[str, Any],
-    lanes: int = 1,
     maker: str = "here",
 ) -> float:
     parts = [au.silence(narration.LEAD_MS)] if i == 0 else []
@@ -1621,31 +1617,7 @@ def _commit(
     data_bytes = _pcm(np.concatenate(parts))
     pcm = _pcm_path(data, bid, k)
     with _LOCK:
-        return _append(data, bid, state, k, i, pcm, data_bytes, chars, dt, stat, lanes, maker)
-
-
-def _pace(state: dict[str, Any], chars: int, dt: float) -> dict[str, float]:
-    """The speed of about the last ``PACE_SEGMENTS`` segments: other computers come and go while a book is read."""
-    was = state.get("pace")
-    if not was:
-        done = sum(int(cs.get("chars_done") or 0) for cs in state["chapters"]) - chars
-        share = min(1.0, PACE_SEGMENTS * chars / done) if done > 0 else 0.0
-        was = {"chars": done * share, "s": float(state.get("elapsed_s") or 0.0) * share}
-    keep = 1 - 1 / PACE_SEGMENTS
-    return {"chars": round(was["chars"] * keep + chars, 1), "s": round(was["s"] * keep + dt, 3)}
-
-
-def _now(state: dict[str, Any], audio_s: float, dt: float) -> dict[str, float]:
-    """As ``_pace``, of this run alone and without its first segment, which waited for the models."""
-    was = state.get("now")
-    if not was:
-        return {"n": 0, "audio_s": 0.0, "s": 0.0}
-    keep = 1 - 1 / PACE_SEGMENTS
-    return {
-        "n": was["n"] + 1,
-        "audio_s": round(was["audio_s"] * keep + audio_s, 3),
-        "s": round(was["s"] * keep + dt, 3),
-    }
+        return _append(data, bid, state, k, i, pcm, data_bytes, chars, dt, stat, maker)
 
 
 def _append(
@@ -1659,7 +1631,6 @@ def _append(
     chars: int,
     dt: float,
     stat: dict[str, Any],
-    lanes: int = 1,
     maker: str = "here",
 ) -> float:
     cs = state["chapters"][k]
@@ -1686,9 +1657,6 @@ def _append(
         }
     )
     state["audio_s"] = round(float(state.get("audio_s") or 0.0) + added, 3)
-    if lanes > 1 or state.get("pace"):
-        state["pace"] = _pace(state, chars, dt)
-    state["now"] = _now(state, added, dt)
     made_by = state.setdefault("made_by", {})
     made_by[maker] = round(made_by.get(maker, 0.0) + added, 3)
     state["elapsed_s"] = round(float(state.get("elapsed_s") or 0.0) + dt, 3)
@@ -2382,8 +2350,10 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
     try:
         book, state = await aio.run_io(_load, data, bid)
         state["status"], state["error"], state["m4b"] = "running", None, None  # it would lack the chapters read now
-        state.pop("now", None)
-        LANES.begin(state.get("made_by"))
+        speeds = Speeds(state.get("speeds"), f"{v.backend.name} {v.quality}", asyncio.get_running_loop().time)
+        LANES.begin(state.get("made_by"), speeds)
+        LANES.look(v.backend)
+        state["speeds"] = speeds.kept()
         await aio.run_io(_save_state, data, bid, state)
         await aio.run_io(jobdir.mkdir, parents=True, exist_ok=True)
         if v.normox:
@@ -2573,7 +2543,7 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
             dt, last_at[0] = now - last_at[0], now
             # The commit finishes even when the job is stopped meanwhile: the PCM and its record stay together.
             fut = asyncio.ensure_future(
-                aio.run_io(_commit, data, bid, state, k, i, x, pause, len(seg), dt, stat, lanes(), LANES.maker(used))
+                aio.run_io(_commit, data, bid, state, k, i, x, pause, len(seg), dt, stat, LANES.maker(used))
             )
             try:
                 added = await asyncio.shield(fut)
@@ -2581,7 +2551,11 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
                 with contextlib.suppress(Exception):
                     await fut
                 raise
-            LANES.count(used, added)
+            for f in files:
+                if Path(f) != Path(used):
+                    LANES.dropped(f)
+            LANES.count(used, added, len(seg), dt if session["audio_s"] else None)
+            state["speeds"] = speeds.kept(LANES.waiting())
             session["audio_s"] += added
             session["elapsed_s"] += dt
             for p in {Path(f) for f in files}:
@@ -2640,13 +2614,20 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
                     if unsaid:
                         ctx.emit("book.progress", _progress(book, state, unsaid.pop(0)), job=job)
 
+        def others() -> None:
+            """The time left is told anew at once when a computer comes or goes."""
+            if LANES.look(v.backend):
+                state["speeds"] = speeds.kept(LANES.waiting())
+                if session["audio_s"]:
+                    ctx.emit("book.progress", _progress(book, state, state["current"]), job=job)
+
         def unconverted(made: Made) -> bool:
             take = made[3]
             return take is not None and take[1] is not None and not take[1].done
 
         converts = unconverted if any(lv.zs is not None or lv.v.worker is not None for lv in lives.values()) else None
         attempt, audio_at_failure = 0, 0.0
-        with normox.job():
+        with normox.job(), LANES.watched(others):
             while True:
                 ahead = Ahead(lanes, converts, lambda: LANES.deeper(v.backend))
                 unsaid.clear()
@@ -2702,6 +2683,7 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
     finally:
         _RUNNING.pop(bid, None)
         _STOP.pop(bid, None)
+        LANES.speeds = None
         tts.release_job(job)
         await aio.run_io(pathcheck.remove_tree, jobdir, ignore_errors=True)
 

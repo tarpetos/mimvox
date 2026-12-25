@@ -488,7 +488,7 @@ def _work(lane: Lane) -> dict[str, Any]:
     return {
         "doing": doing,
         "made_s": round(LANES.made.get(lane.id, 0.0), 1),
-        "speed": lane.times() if doing is not None else None,
+        "speed": LANES.speed(lane) if doing is not None else None,
     }
 
 

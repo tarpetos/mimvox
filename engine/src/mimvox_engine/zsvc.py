@@ -129,8 +129,8 @@ class Bound:
         self.steps = STEPS.get(quality, STEPS["best"])
 
     async def convert(self, src: str, dst: str, timeout: float = CONVERT_TIMEOUT_S) -> float:
-        with CONVERTING:
-            async with gpu_turn(self.turn):
+        async with gpu_turn(self.turn):
+            with CONVERTING:
                 return await self.worker.convert(src, dst, self.ref, timeout, self.steps)
 
 

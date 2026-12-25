@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import dataclasses
 import logging
 import os
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -42,15 +44,40 @@ def _error(exc: Exception) -> RvcError:
 
 
 class Converting:
-    """How many clips get the sound of a voice for this computer's own work."""
+    """How many clips get the sound of a voice for this computer's own work, and how long that takes."""
 
     now = 0
+    _speaking = 0
+    _seconds, _since = 0.0, 0.0
 
     def __enter__(self) -> None:
+        self._count()
         self.now += 1
 
     def __exit__(self, *_exc: object) -> None:
+        self._count()
         self.now -= 1
+
+    @contextlib.contextmanager
+    def beside_speech(self) -> Iterator[None]:
+        """While this computer makes speech too: half of the time is that of the speech."""
+        self._count()
+        self._speaking += 1
+        try:
+            yield
+        finally:
+            self._count()
+            self._speaking -= 1
+
+    def _count(self) -> None:
+        now = asyncio.get_running_loop().time()
+        if self.now:
+            self._seconds += (now - self._since) / (2 if self._speaking else 1)
+        self._since = now
+
+    def seconds(self) -> float:
+        self._count()
+        return self._seconds
 
 
 CONVERTING = Converting()

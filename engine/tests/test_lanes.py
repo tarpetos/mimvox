@@ -1115,11 +1115,14 @@ def test_each_lane_is_credited_with_the_speech_that_is_used_and_its_speed(tmp_pa
 
 
 def test_what_this_computer_does():
-    host = lanes.Lanes().host
-    assert host.doing() == "waiting"
-    with rvc.CONVERTING:
-        assert host.doing() == "voice"
-        host.attempt = types.SimpleNamespace(cold=False)
-        assert host.doing() == "speech"
-    host.loading = object()
-    assert host.doing() == "loading"
+    async def main():
+        host = lanes.Lanes().host
+        assert host.doing() == "waiting"
+        with rvc.CONVERTING:
+            assert host.doing() == "voice"
+            host.attempt = types.SimpleNamespace(cold=False)
+            assert host.doing() == "speech"
+        host.loading = object()
+        assert host.doing() == "loading"
+
+    asyncio.run(main())
