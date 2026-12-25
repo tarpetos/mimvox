@@ -3215,34 +3215,38 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
             still_bar(s, p, t("book.ready_to_read"), hints, vec![start])
         }
     };
-    let mut c = col()
-        .key("book-draft")
-        .w_full()
-        .grow(1.0)
-        .min_h(0.0)
-        .gap(12.0)
-        .child(file_card(p, &title, name_line, right))
-        .child(totals);
+    let mut c =
+        col().key("book-draft").w_full().grow(1.0).min_h(0.0).gap(12.0).child(file_card(p, &title, name_line, right));
+    let crew = linked
+        .filter(|b| b.status == "running" && s.book.cast_stage.is_none() && !s.book.m4b_making)
+        .and_then(|_| super::receivers::crew_panel(s, p));
+    // A low window has no room for everything; the progress says as much as the totals.
+    let (beside_crew, tight) = (crew.is_some(), crew.is_some() && s.receivers.short.get());
+    if !tight {
+        c = c.child(totals);
+    }
     if let Some(w) = f.warnings.first() {
         c = c.child(text(w.clone()).font(ty::CAPTION).color(p.warn).wrap());
     }
     if let Some(b) = linked.filter(|b| b.status == "running" || b.chapters_done > 0) {
-        c = c.child(progress_block(s, p, b));
+        c = c.child(progress_block(s, p, b)).children(crew);
     }
-    c = c.child(chapter_scroller(p, Some(select_all_row(p, d)), list)).children(turn::again_line(s, p));
-    c = c.child(
+    let chapters = chapter_scroller(p, Some(select_all_row(p, d)), list);
+    let two_rows = if beside_crew { chapters.min_h(136.0) } else { chapters };
+    c = c.child(two_rows).children(turn::again_line(s, p));
+    let cast = || {
         col()
             .key("book-cast-scroll")
             .w_full()
-            .shrink()
+            .shrink_by(100.0)
             .min_h(0.0)
             .scroll(ScrollSpec { stick_bottom: false })
             .scroll_edge_fade(14.0)
             .gap(12.0)
             .children(super::unsure::line(s, p))
-            .child(cast_view(s, p)),
-    );
-    c.child(bar)
+            .child(cast_view(s, p))
+    };
+    c.children((!tight).then(cast)).child(bar)
 }
 
 fn folder_button(s: &AppState) -> Option<Button> {
@@ -4013,7 +4017,6 @@ fn progress_block(s: &AppState, p: Palette, b: &BookSummary) -> El {
                 ),
         )
         .child(progress_bar(p, Some(read_part(s, b))))
-        .children((running && !making && s.book.cast_stage.is_none()).then(|| super::receivers::who(s, p)).flatten())
 }
 
 fn project_bar(s: &AppState, p: Palette, b: &BookSummary) -> El {
