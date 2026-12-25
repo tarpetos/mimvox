@@ -692,7 +692,16 @@ fn waiting(s: &AppState) -> Vec<Turn<'_>> {
 }
 
 fn waits_since(s: &AppState) -> Option<f64> {
-    s.queue.items.iter().filter(|i| i.status == Status::Waiting).map(|i| i.added).reduce(f64::min)
+    oldest(s, |status| status == Status::Waiting)
+}
+
+/// With the item that was sent: the engine may still refuse it, and a job of the line could take its turn meanwhile.
+fn takes_turn_since(s: &AppState) -> Option<f64> {
+    oldest(s, |status| matches!(status, Status::Waiting | Status::Running))
+}
+
+fn oldest(s: &AppState, of: impl Fn(Status) -> bool) -> Option<f64> {
+    s.queue.items.iter().filter(|i| of(i.status)).map(|i| i.added).reduce(f64::min)
 }
 
 /// The line asks the same question the other way round, so exactly one of the two has the turn: of two added at once,
@@ -760,7 +769,7 @@ pub fn settle(s: &mut AppState) -> bool {
         s.queue.refused = false;
     }
     let started = pump(s);
-    api::tell_line(s, waits_since(s), holds_line(s));
+    api::tell_line(s, takes_turn_since(s), holds_line(s));
     // After it: a paused queue holds what was saved too.
     read |= api::keep_line(s);
     s.queue.ask_at = s.queue.refused.then(|| s.queue.ask_at.unwrap_or(s.shell.now + ASK_AGAIN_S));
@@ -1136,6 +1145,67 @@ mod run_tests {
         s.api.line[0].added = 3.0;
         assert!(pump(&mut s));
         assert_eq!(s.queue.running(), Some(ids[0]));
+    }
+
+    #[test]
+    fn a_design_of_the_api_is_named_as_one() {
+        crate::i18n::set_for_thread(crate::i18n::Lang::En);
+        assert_eq!(view::api_work("voices.design").0, Some(t("tab.design")));
+        assert_eq!(view::api_work("voices.make_reference").0, Some(t("refclip.title")));
+    }
+
+    /// An engine whose requests are tasks of their own: the one sent later can take the slot first.
+    #[test]
+    fn a_younger_job_of_the_line_does_not_overtake_the_item_that_was_sent() {
+        use crate::engine::path::FullPath;
+        use crate::engine::{EngineClient, EngineConfig};
+        use std::time::Duration;
+        let python = std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default())
+            .flat_map(|dir| ["python3", "python", "python.exe"].map(|name| dir.join(name)))
+            .find(|p| {
+                p.is_file() && std::process::Command::new(p).arg("--version").output().is_ok_and(|o| o.status.success())
+            })
+            .expect("python3 on PATH");
+        let dir = std::env::temp_dir().join(format!("mimvox-both-queues-{}", std::process::id()));
+        let data = dir.join("data");
+        std::fs::create_dir_all(&data).unwrap();
+        let python = python.display().to_string().replace('\\', "/");
+        std::fs::write(dir.join("runtime.toml"), format!("[python]\nengine = \"{python}\"\n")).unwrap();
+        let job = json!({ "id": "queue-1", "method": "tts.generate", "params": { "text": "One." }, "added": 2.0,
+            "running": false, "starts": 0 });
+        let line = json!({ "version": 1, "next_id": 2, "items": [job] });
+        std::fs::write(data.join("api-queue.json"), line.to_string()).unwrap();
+        let full = |path: std::path::PathBuf| FullPath::full(path).unwrap();
+        let crates = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+        let cfg = EngineConfig {
+            runtime_toml: full(dir.join("runtime.toml")),
+            engine_src: full(crates.join("api/tests/fake_engine_src")),
+            data_dir: full(data),
+        };
+
+        let mut s = AppState::default();
+        let item = s.queue.add(new("slow"), 1.0);
+        settle(&mut s);
+        let (tx, said) = std::sync::mpsc::channel();
+        let client = EngineClient::spawn(&cfg, s.api.hub.tee_sink(move |_, msg| drop(tx.send(msg)))).unwrap();
+        api::attach(&mut s, client);
+        s.api.hub.keep_line_in(&cfg.data_dir);
+        let hears = |is: fn(&EngineMsg) -> bool| loop {
+            let msg = said.recv_timeout(Duration::from_secs(20)).expect("the engine says nothing");
+            if is(&msg) {
+                break msg;
+            }
+        };
+        hears(|msg| matches!(msg, EngineMsg::Ready(_)));
+        s.shell.set_engine(EngineStatus::Ready { device: None, tts: Some("ready".into()), rvc: None });
+        assert!(settle(&mut s));
+        assert_eq!(s.queue.running(), Some(item));
+        let answer = hears(|msg| matches!(msg, EngineMsg::Response { .. }));
+        let line = s.api.hub.line();
+        drop(api::detach(&mut s));
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(matches!(answer, EngineMsg::Response { result: Ok(_), .. }), "{answer:?}");
+        assert_eq!((line.len(), &line[0].state), (1, &LineState::Waiting));
     }
 
     #[test]

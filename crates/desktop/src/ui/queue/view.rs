@@ -538,11 +538,12 @@ fn job_row(s: &AppState, p: Palette, item: &Item, maker: &jobs::Maker) -> El {
 }
 
 /// The label of the row and, where that says too little, what is made: in the words of the app's own rows.
-fn api_work(method: &str) -> (Option<String>, Option<String>) {
+pub(super) fn api_work(method: &str) -> (Option<String>, Option<String>) {
     let label = match method {
         "tts.generate" => t("tab.speak"),
         "video.export" => t("formats.group_video"),
         "watermark.read" => t("check.title"),
+        "voices.design" => t("tab.design"),
         _ if method.starts_with("book.") => t("book.mode_book"),
         _ if method.starts_with("redub.") => t("tab.redub"),
         _ if method.starts_with("train.") => t("tab.train"),

@@ -482,6 +482,9 @@ mod tests {
         assert_eq!(told(&mut s), (Some(1.0), false));
         s.queue.make_next(b);
         assert_eq!(told(&mut s), (Some(1.0), false));
+        s.queue.started(a);
+        assert_eq!(told(&mut s), (Some(1.0), false), "the engine may still refuse it");
+        s.queue.put_back(a);
         s.queue.set_paused(true);
         assert_eq!(told(&mut s), (Some(1.0), true));
         s.queue.remove(a);

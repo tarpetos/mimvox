@@ -4,6 +4,7 @@ import itertools
 import json
 import os
 import sys
+import threading
 from pathlib import Path
 
 ENDS = {
@@ -41,6 +42,13 @@ def end(job: str) -> None:
     event(ENDS[running.pop(job)], job, path=str(path), format="wav", segments=[])
 
 
+def make_book(ref: str | None) -> None:
+    path = data / "books.json"
+    books = json.loads(path.read_text()) if path.exists() else []
+    if ref is None or ref not in books:
+        path.write_text(json.dumps([*books, ref]))
+
+
 def refused(params: dict) -> dict | None:
     if refusal:
         return refusal
@@ -54,6 +62,9 @@ def refused(params: dict) -> dict | None:
 def start(request: dict) -> None:
     params = request["params"]
     how = params.get("text")
+    if how == "slow":  # each request is a task of its own: a later one can take the slot first
+        threading.Timer(0.3, start, [{**request, "params": {**params, "text": "One."}}]).start()
+        return
     if how == "die" or (how == "die once" and not (data / "died").exists()):
         (data / "died").touch()
         os._exit(3)
@@ -69,6 +80,8 @@ def start(request: dict) -> None:
     if how == "nothing":
         send({"id": request["id"], "result": {"job": None, "key": "cast1"}})
         return
+    if request["method"] == "book.start":
+        make_book(params.get("ref"))
     job = f"job-{next(numbers)}"
     running[job] = request["method"]
     if how == "deaf":
@@ -130,6 +143,9 @@ def main() -> None:
                 event(f"{kind.split('.')[0]}.error", job, **error)
             for design in designs:
                 send({"id": design["id"], "error": error})
+            for request in unanswered:
+                if request["method"] == "book.start":
+                    make_book(request["params"].get("ref"))
             return
         if method.endswith("cancel"):
             for job in [job for job in running if params.get("job", job) == job and job not in deaf]:
