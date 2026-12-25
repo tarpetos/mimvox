@@ -5,10 +5,12 @@ use std::time::Duration;
 
 use mimvox_engine_client::path::FullPath;
 use reqwest::{Client, Method, RequestBuilder, Response, StatusCode, Url};
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 const RPC_TIMEOUT: Duration = Duration::from_secs(600);
+const QUEUE_TIMEOUT: Duration = Duration::from_secs(5);
 /// `/events` sends a keep-alive every 15 s, so a longer silence means the connection is gone.
 const EVENTS_READ_TIMEOUT: Duration = Duration::from_secs(60);
 
@@ -57,6 +59,19 @@ impl fmt::Display for ApiError {
             Some(detail) => write!(f, " ({detail})"),
             None => Ok(()),
         }
+    }
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct Queue {
+    pub paused: bool,
+    pub items: Vec<Value>,
+}
+
+impl Queue {
+    /// How many jobs go before this one, and its item.
+    pub fn find(&self, job: &str) -> Option<(usize, &Value)> {
+        self.items.iter().enumerate().find(|(_, item)| item["job"] == job)
     }
 }
 
@@ -159,12 +174,44 @@ impl Api {
 
     /// `POST /rpc`: the engine's result as is.
     pub async fn rpc(&self, method: &str, params: Value) -> Result<Value, ApiError> {
-        let req = self
-            .request(&self.http, Method::POST, "rpc")
-            .timeout(RPC_TIMEOUT)
-            .json(&json!({ "method": method, "params": params }));
+        self.post_rpc(method, json!({ "method": method, "params": params })).await
+    }
+
+    /// [`Api::rpc`] for a job, which waits its turn when the engine is not free: `{"job": "queue-N", "queued": true}`.
+    pub async fn rpc_in_turn(&self, method: &str, params: Value) -> Result<Value, ApiError> {
+        self.post_rpc(method, json!({ "method": method, "params": params, "queue": true })).await
+    }
+
+    async fn post_rpc(&self, method: &str, body: Value) -> Result<Value, ApiError> {
+        let req = self.request(&self.http, Method::POST, "rpc").timeout(RPC_TIMEOUT).json(&body);
         let res = self.send(req).await?;
         res.json().await.map_err(|e| ApiError::new("bad_response", format!("the API answered {method} with: {e}")))
+    }
+
+    /// `GET /queue`: the jobs that wait or run, oldest first.
+    pub async fn queue(&self) -> Result<Queue, ApiError> {
+        let res = self.send(self.request(&self.http, Method::GET, "queue").timeout(QUEUE_TIMEOUT)).await;
+        let res = res.map_err(|e| match e.status {
+            Some(404) => ApiError {
+                message: "this version of Mimvox has no queue: it answers busy while another job runs".into(),
+                ..e
+            },
+            _ => e,
+        })?;
+        res.json().await.map_err(|e| ApiError::new("bad_response", format!("the API answered /queue with: {e}")))
+    }
+
+    /// `DELETE /queue/{job}`: takes a waiting job out, or cancels one that runs.
+    pub async fn leave_queue(&self, job: &str) -> Result<(), ApiError> {
+        let mut url = self.url("queue");
+        if let Ok(mut path) = url.path_segments_mut() {
+            path.push(job);
+        }
+        let mut req = self.http.delete(url).timeout(QUEUE_TIMEOUT);
+        if let Some(token) = &self.token {
+            req = req.bearer_auth(token);
+        }
+        self.send(req).await.map(drop)
     }
 
     /// `GET /events`, the open Server-Sent Events response.

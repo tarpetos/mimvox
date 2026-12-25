@@ -556,10 +556,13 @@ The tools:
 | `export_subtitles` | timed lines (given, or a file transcribed first) saved as an SRT, WebVTT or SBV subtitle file, to upload to YouTube or open in a player |
 | `export_video` | a video of a result, or of book chapters joined into one episode with a picture and subtitles per chapter; it answers where each chapter starts, for chapter marks |
 | `list_results`, `export_audio`, `delete_result` | your saved results: list them, save one in another format, delete one |
-| `job_status`, `wait_job` | long jobs (books, training), with progress |
+| `job_status`, `wait_job`, `cancel_job` | long jobs (books, training), with progress; what waits in the queue, and taking a job out of it |
 | `upload_file`, `download_file` | files to and from the computer that runs Mimvox |
 | `engine_call` | every other engine method, except adding [another computer](#more-computers-for-the-same-work) or turning one on: only you can do that |
 
+- **Several things in a row.** While Mimvox makes one thing, the next ones the assistant asks for wait in a queue and
+  start by themselves, so you can ask for a book and three texts at once. Only a new voice from a description
+  (`design_voice`) has to be asked for again. What waits is still there after Mimvox restarts.
 - **Token.** On this computer `mimvox-mcp` finds the API's token by itself (`api/token` in your data folder), so
   **Require token** may be on. For another address, or a token kept elsewhere, give it as an environment variable:
   `"env": { "MIMVOX_API_TOKEN": "<token>" }` in the JSON above, or `-e MIMVOX_API_TOKEN=<token>` before `--` with

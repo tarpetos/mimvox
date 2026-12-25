@@ -1,5 +1,6 @@
 //! The MCP tools and resources.
 
+use std::fmt;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -25,13 +26,15 @@ use tokio::sync::broadcast::error::RecvError;
 use tokio_util::sync::CancellationToken;
 
 use crate::api::{Api, ApiError};
-use crate::events::{Event, JobState, State, Tracker, end_state, progress_of};
+use crate::events::{Event, JobState, State, Tracker, end_missed, end_state, is_queued_id, progress_of};
 
 /// Audio larger than this is returned as a link only.
 pub const AUDIO_INLINE_MAX: u64 = 4 << 20;
 /// `resources/read` refuses larger files (download_file streams them instead).
 pub const RESOURCE_MAX: u64 = 32 << 20;
 const EVENTS_CONNECT: Duration = Duration::from_secs(10);
+/// How often a call that waits for a job in the queue tells its place.
+const QUEUE_LOOK: Duration = Duration::from_secs(10);
 const SPEAK_TIMEOUT_S: u64 = 600;
 const VIDEO_TIMEOUT_S: u64 = 1800;
 const WAIT_TIMEOUT_S: u64 = 300;
@@ -53,7 +56,9 @@ export_video turns results into a video (one result, or book chapters joined int
 subtitles per chapter), transcribe turns speech into timed lines, subtitle_video burns subtitles into a video, \
 export_subtitles saves them as a subtitle file (SRT, WebVTT, SBV), dub_video translates a video and dubs it in a voice, respeak speaks a file's (edited) lines again in a voice and \
 convert_voice turns its speech into another voice. list_results, export_audio and delete_result handle the saved \
-results. This server is a client of the Mimvox local HTTP API (on in Mimvox Settings, API, or `mimvox serve`). \
+results. Mimvox makes one thing at a time and the rest waits in its queue: ask for several things in a row. A call waits \
+for its own job, in the queue too, at most timeout_s; job_status without a job shows the queue and cancel_job takes a \
+job out. This server is a client of the Mimvox local HTTP API (on in Mimvox Settings, API, or `mimvox serve`). \
 Paths in requests and answers are on the API's machine: with a remote API, upload_file a local file first and \
 download_file results. Only clone the user's own voice or one whose owner gave explicit permission; the OmniVoice \
 weights are CC BY-NC 4.0, so speech made with OmniVoice is for non-commercial use only.";
@@ -77,7 +82,8 @@ book.reread, book.play; redub.probe, redub.prepare, redub.transcribe, redub.dub,
  receivers.list, \
  receivers.remove (other computers, which need the commercial licence, and graphics cards that make speech for this one; \
  only the user can add one or turn it on, in the app); shutdown. Parameters and results are in the API's own description: GET /openapi.json, or \
-/docs in a browser. Methods that answer {job} run in the background: follow them with wait_job or job_status. Errors \
+/docs in a browser. Methods that answer {job} run in the background: follow them with wait_job or job_status; with queue they \
+wait their turn instead of answering busy. Errors \
 carry the engine's code (bad_request, not_found, busy, not_ready, paused, cancelled, no_memory, internal).";
 
 #[derive(Clone, Copy, Debug, Deserialize, JsonSchema)]
@@ -234,6 +240,10 @@ pub struct EngineCallArgs {
     /// The method's parameters (an object); omit for none.
     #[serde(default)]
     pub params: Option<Map<String, Value>>,
+    /// For a method that answers {job}: true lets it wait in Mimvox's queue while another job runs, instead of
+    /// answering busy; the answer is then {job, queued, ahead} (default false).
+    #[serde(default)]
+    pub queue: Option<bool>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -266,7 +276,8 @@ pub struct SpeakArgs {
     /// Return the audio itself when it is at most 4 MB (default true); the file path is always returned.
     #[serde(default)]
     pub include_audio: Option<bool>,
-    /// Seconds to wait for the result (default 600); after that the job goes on and wait_job follows it.
+    /// Seconds to wait for the result, the time in the queue included (default 600); after that the job goes on and
+    /// wait_job follows it. 1 only puts it in the queue.
     #[serde(default)]
     pub timeout_s: Option<u64>,
 }
@@ -450,7 +461,8 @@ pub struct FindSpeakersArgs {
     /// Search every chapter again, even one searched before (default false).
     #[serde(default)]
     pub again: Option<bool>,
-    /// Seconds to wait for the result (default 1800); after that the job goes on and wait_job follows it.
+    /// Seconds to wait for the result, the time in the queue included (default 1800); after that the job goes on and
+    /// wait_job follows it.
     #[serde(default)]
     pub timeout_s: Option<u64>,
 }
@@ -469,16 +481,23 @@ pub struct BookIdArgs {
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
-pub struct JobArgs {
-    /// Job id, e.g. "job-3".
+pub struct JobStatusArgs {
+    /// Job id, e.g. "job-3" or "queue-3"; omit to see the queue.
+    #[serde(default)]
+    pub job: Option<String>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct CancelJobArgs {
+    /// Job id, as the tool that started it or job_status gives it.
     pub job: String,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct WaitJobArgs {
-    /// Job id, e.g. "job-3".
+    /// Job id, e.g. "job-3" or "queue-3".
     pub job: String,
-    /// Seconds to wait (default 300, at most 3600).
+    /// Seconds to wait, the time in the queue included (default 300, at most 3600).
     #[serde(default)]
     pub timeout_s: Option<u64>,
 }
@@ -611,7 +630,8 @@ pub struct ExportVideoArgs {
     /// <data>/outputs/videos/ (parts: named after their folder, a book's title); an existing file is never replaced.
     #[serde(default)]
     pub dest: Option<String>,
-    /// Seconds to wait (default 1800); after that the export goes on and wait_job follows it.
+    /// Seconds to wait, the time in the queue included (default 1800); after that the export goes on and wait_job
+    /// follows it.
     #[serde(default)]
     pub timeout_s: Option<u64>,
 }
@@ -639,7 +659,8 @@ pub struct SubtitleVideoArgs {
     /// The pictures fade in from black and into each other (0.6 s each); default false.
     #[serde(default)]
     pub transitions: Option<bool>,
-    /// Seconds to wait for both steps (default 1800); after that the job goes on and wait_job follows it.
+    /// Seconds to wait for both steps, the time in the queue included (default 1800); after that the job goes on and
+    /// wait_job follows it.
     #[serde(default)]
     pub timeout_s: Option<u64>,
 }
@@ -663,7 +684,8 @@ pub struct ExportSubtitlesArgs {
     /// placed as export_video places a video.
     #[serde(default)]
     pub dest: Option<String>,
-    /// Seconds to wait for the transcription (default 1800); after that it goes on and wait_job follows it.
+    /// Seconds to wait for the transcription, the time in the queue included (default 1800); after that it goes on
+    /// and wait_job follows it.
     #[serde(default)]
     pub timeout_s: Option<u64>,
 }
@@ -713,7 +735,8 @@ pub struct DubVideoArgs {
     /// Format of the saved audio; default wav.
     #[serde(default)]
     pub format: Option<AudioFormat>,
-    /// Seconds to wait (default 1800); after that the dub goes on and wait_job follows it.
+    /// Seconds to wait, the time in the queue included (default 1800); after that the dub goes on and wait_job
+    /// follows it.
     #[serde(default)]
     pub timeout_s: Option<u64>,
 }
@@ -897,7 +920,8 @@ pub struct TranscribeArgs {
     /// Keep the word times in each line ([start, end, word]; long), for subtitle_video (default false).
     #[serde(default)]
     pub include_words: Option<bool>,
-    /// Seconds to wait (default 1800); after that the job goes on and wait_job follows it.
+    /// Seconds to wait, the time in the queue included (default 1800); after that the job goes on and wait_job
+    /// follows it.
     #[serde(default)]
     pub timeout_s: Option<u64>,
 }
@@ -950,7 +974,8 @@ pub struct RespeakArgs {
     pub model: Option<String>,
     #[serde(flatten)]
     pub voicing: Voicing,
-    /// Seconds to wait for both steps (default 1800); after that the job goes on and wait_job follows it.
+    /// Seconds to wait for both steps, the time in the queue included (default 1800); after that the job goes on and
+    /// wait_job follows it.
     #[serde(default)]
     pub timeout_s: Option<u64>,
 }
@@ -974,7 +999,8 @@ pub struct ConvertVoiceArgs {
     /// Format of the saved audio; default wav.
     #[serde(default)]
     pub format: Option<AudioFormat>,
-    /// Seconds to wait (default 1800); after that the job goes on and wait_job follows it.
+    /// Seconds to wait, the time in the queue included (default 1800); after that the job goes on and wait_job
+    /// follows it.
     #[serde(default)]
     pub timeout_s: Option<u64>,
 }
@@ -983,7 +1009,8 @@ pub struct ConvertVoiceArgs {
 pub struct SplitTracksArgs {
     /// An audio or video file on the API's machine.
     pub path: String,
-    /// Seconds to wait (default 1800); after that the job goes on and wait_job follows it.
+    /// Seconds to wait, the time in the queue included (default 1800); after that the job goes on and wait_job
+    /// follows it.
     #[serde(default)]
     pub timeout_s: Option<u64>,
 }
@@ -1020,7 +1047,8 @@ pub struct ChangeTrackVoiceArgs {
     /// How closely a trained voice's timbre follows its recordings, 0 to 1 (RVC index rate); default 1.
     #[serde(default)]
     pub voice_match: Option<f64>,
-    /// Seconds to wait (default 1800); after that the job goes on and wait_job follows it.
+    /// Seconds to wait, the time in the queue included (default 1800); after that the job goes on and wait_job
+    /// follows it.
     #[serde(default)]
     pub timeout_s: Option<u64>,
 }
@@ -1046,7 +1074,8 @@ pub struct ExportTracksArgs {
     /// Audio format of the saved file; default wav.
     #[serde(default)]
     pub format: Option<AudioFormat>,
-    /// Seconds to wait (default 1800); after that the job goes on and wait_job follows it.
+    /// Seconds to wait, the time in the queue included (default 1800); after that the job goes on and wait_job
+    /// follows it.
     #[serde(default)]
     pub timeout_s: Option<u64>,
 }
@@ -1132,7 +1161,8 @@ pub struct VoiceSampleArgs {
     /// add: remove background music first, as in create_voice.
     #[serde(default)]
     pub remove_music: Option<bool>,
-    /// add, make: seconds to wait (default 1800); after that it goes on and wait_job follows it.
+    /// add, make: seconds to wait, the time in the queue included (default 1800); after that it goes on and wait_job
+    /// follows it.
     #[serde(default)]
     pub timeout_s: Option<u64>,
 }
@@ -1222,6 +1252,11 @@ fn reply(r: Result<Value, ApiError>) -> CallToolResult {
         Ok(v) => ok(v),
         Err(e) => fail(&e),
     }
+}
+
+fn is_of_voice(st: &JobState, voice_id: &Value) -> bool {
+    let told = st.progress.as_ref().and_then(|p| p["voice_id"].as_str());
+    voice_id.as_str().is_some_and(|id| told.or(st.voice_id.as_deref()) == Some(id))
 }
 
 fn timeout_of(given: Option<u64>, default: u64) -> Duration {
@@ -1345,6 +1380,44 @@ impl Progress {
         }
         let _ = self.peer.notify_progress(p).await;
     }
+
+    async fn waits(&mut self, place: &Place) {
+        // Progress must increase with each notification, and none of the job's own may fall below it.
+        self.last = self.last.max(self.span.0) + 0.001;
+        let p = ProgressNotificationParam::new(self.token.clone(), self.last).with_message(place.to_string());
+        let _ = self.peer.notify_progress(p).await;
+    }
+}
+
+/// Where a job stands in the queue.
+struct Place {
+    /// None: it runs.
+    ahead: Option<u64>,
+    /// Nothing of the queue starts.
+    held: bool,
+}
+
+impl Place {
+    fn waits(&self) -> bool {
+        self.ahead.is_some()
+    }
+}
+
+impl fmt::Display for Place {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self { ahead: None, .. } => write!(f, "it runs"),
+            Self { held: true, .. } => {
+                write!(
+                    f,
+                    "it waits in the queue, which is held in the app (paused, or this computer helps another one)"
+                )
+            }
+            Self { ahead: Some(0), .. } => write!(f, "it is the next one in the queue and starts when Mimvox is free"),
+            Self { ahead: Some(1), .. } => write!(f, "it waits in the queue behind 1 job"),
+            Self { ahead: Some(n), .. } => write!(f, "it waits in the queue behind {n} jobs"),
+        }
+    }
 }
 
 #[derive(Default)]
@@ -1361,10 +1434,6 @@ struct BookText {
 enum Ran {
     Done(Value),
     Running,
-}
-
-fn still_running(job: &str, message: &str) -> CallToolResult {
-    ok(json!({ "job": job, "state": "running", "message": message }))
 }
 
 /// The summary as text and structured content, with a link to each file (videos are never inlined).
@@ -1498,7 +1567,6 @@ impl Mimvox {
         job: &str,
         timeout: Duration,
         mut progress: Option<&mut Progress>,
-        total_hint: Option<f64>,
         cancel: &CancellationToken,
     ) -> Waited {
         let (mut rx, known) = self.events.watch(job);
@@ -1506,11 +1574,22 @@ impl Mimvox {
             return Waited::Ended(st);
         }
         let deadline = tokio::time::Instant::now() + timeout;
+        let mut look = tokio::time::interval(QUEUE_LOOK);
         loop {
+            let known = self.events.job(job);
+            let waits = known.as_ref().map_or(is_queued_id(job), JobState::waits);
             let ev = tokio::select! {
                 _ = tokio::time::sleep_until(deadline) => return Waited::TimedOut(self.events.job(job)),
                 _ = cancel.cancelled() => return Waited::Cancelled,
                 ev = rx.recv() => ev,
+                _ = look.tick(), if waits && progress.is_some() => {
+                    if let (Some(p), Some(place)) = (progress.as_deref_mut(), self.place(job).await)
+                        && place.waits()
+                    {
+                        p.waits(&place).await;
+                    }
+                    continue;
+                }
             };
             match ev {
                 Ok(ev) if ev.job.as_deref() == Some(job) => {
@@ -1519,10 +1598,12 @@ impl Mimvox {
                             return Waited::Ended(st);
                         }
                     } else if let Some(p) = progress.as_deref_mut() {
-                        p.send(&ev, total_hint).await;
+                        let segments = known.and_then(|s| s.started?["segments"].as_f64());
+                        p.send(&ev, segments).await;
                     }
                 }
-                Ok(ev) if ev.event == "engine.exited" => {
+                // A queued job goes on with the next engine and ends only with its own event.
+                Ok(ev) if ev.event == "engine.exited" && !is_queued_id(job) => {
                     let lost = self.events.job(job).filter(JobState::ended);
                     return Waited::Ended(lost.unwrap_or_else(|| JobState::lost(job, &ev.event)));
                 }
@@ -1535,6 +1616,64 @@ impl Mimvox {
                 Err(RecvError::Closed) => return Waited::TimedOut(self.events.job(job)),
             }
         }
+    }
+
+    /// Starts a job, or puts it in the queue while the engine is not free.
+    async fn start(&self, method: &str, params: Value) -> Result<Value, ApiError> {
+        self.events_ready().await?;
+        // The engine makes a video beside speech, so it need not wait behind a book.
+        let at_once = match method {
+            "video.export" => Some(self.api.rpc(method, params.clone()).await),
+            _ => None,
+        };
+        let answer = match at_once {
+            Some(Err(e)) if e.code != "busy" => return Err(e),
+            Some(Ok(answer)) => answer,
+            _ => self.api.rpc_in_turn(method, params.clone()).await?,
+        };
+        if let Some(job) = answer["job"].as_str() {
+            self.events.started(job, method, &params, &answer);
+        }
+        Ok(answer)
+    }
+
+    /// None for a job that is not in the queue, or that is known to have left it.
+    async fn place(&self, job: &str) -> Option<Place> {
+        let known = self.events.job(job);
+        if known.as_ref().is_some_and(|s| !s.waits()) {
+            return None;
+        }
+        match self.api.queue().await {
+            Ok(queue) => queue.find(job).map(|(ahead, item)| Place {
+                ahead: (item["state"] == "waiting").then_some(ahead as u64),
+                held: queue.paused,
+            }),
+            Err(_) => known.map(|s| Place { ahead: Some(s.ahead.unwrap_or(0)), held: false }),
+        }
+    }
+
+    /// What is known of a job that has not ended: its state, with its place while it waits, and what its method answered.
+    async fn unfinished(&self, job: &str) -> (Value, Option<Place>) {
+        let place = self.place(job).await;
+        let waits = place.as_ref().is_some_and(Place::waits);
+        let mut out = json!({ "job": job, "state": if waits { "waiting" } else { "running" } });
+        if let Some(place) = place.as_ref().filter(|p| p.waits()) {
+            out["ahead"] = json!(place.ahead);
+            out["queue_paused"] = json!(place.held);
+        }
+        put(&mut out, [("started", self.events.job(job).and_then(|s| s.started))]);
+        (out, place)
+    }
+
+    /// The answer of a tool whose job outlasts its timeout; `then` says what to do with the result.
+    async fn still_running(&self, job: &str, doing: &str, then: &str) -> Value {
+        let (mut out, place) = self.unfinished(job).await;
+        let message = match place {
+            Some(place) if place.waits() => format!("{place}: follow it with wait_job{then}; cancel_job takes it out"),
+            _ => format!("still {doing}: follow it with wait_job{then}"),
+        };
+        out["message"] = json!(message);
+        out
     }
 
     async fn voices(&self) -> Result<Vec<Value>, ApiError> {
@@ -1582,31 +1721,14 @@ impl Mimvox {
         }
         put(&mut params, args.voicing.params());
         put(&mut params, [("exact_stress", args.exact_stress.map(Value::from))]);
-        self.events_ready().await?;
-        let started = self.api.rpc("tts.generate", params).await?;
-        let job = started["job"].as_str().unwrap_or_default().to_string();
-        self.events.started(&job, "tts.generate");
-        let segments = started["segments"].as_f64();
         let timeout = timeout_of(args.timeout_s, SPEAK_TIMEOUT_S);
-        let st = match self.wait(&job, timeout, progress, segments, cancel).await {
-            Waited::Ended(st) => st,
-            Waited::TimedOut(_) => {
-                return Ok(ok(json!({
-                    "job": job,
-                    "state": "running",
-                    "voice": voice["name"],
-                    "message": "still speaking: follow it with wait_job",
-                })));
-            }
-            Waited::Cancelled => {
-                let _ = self.api.rpc("tts.cancel", json!({ "job": job })).await;
-                return Err(ApiError::new("cancelled", "the request was cancelled, and so was the job"));
-            }
+        let (job, ran) = self.run_job("tts.generate", params, "tts.cancel", timeout, progress, cancel).await?;
+        let Ran::Done(result) = ran else {
+            let mut running = self.still_running(&job, "speaking", "").await;
+            running["voice"] = voice["name"].clone();
+            return Ok(ok(running));
         };
-        let result = st.result.clone().unwrap_or(Value::Null);
-        if st.state != State::Done {
-            return Err(ApiError::of_job(&result));
-        }
+        let started = self.events.job(&job).and_then(|s| s.started).unwrap_or(Value::Null);
         let path = result["path"].as_str().unwrap_or_default().to_string();
         let summary = json!({
             "job": job,
@@ -1699,10 +1821,8 @@ impl Mimvox {
         progress: Option<&mut Progress>,
         cancel: &CancellationToken,
     ) -> Result<(String, Ran), ApiError> {
-        self.events_ready().await?;
-        let started = self.api.rpc(method, params).await?;
+        let started = self.start(method, params).await?;
         let job = started["job"].as_str().unwrap_or_default().to_string();
-        self.events.started(&job, method);
         let ran = self.follow(&job, cancel_method, timeout, progress, cancel).await?;
         Ok((job, ran))
     }
@@ -1716,7 +1836,7 @@ impl Mimvox {
         progress: Option<&mut Progress>,
         cancel: &CancellationToken,
     ) -> Result<Ran, ApiError> {
-        Ok(match self.wait(job, timeout, progress, None, cancel).await {
+        Ok(match self.wait(job, timeout, progress, cancel).await {
             Waited::Ended(st) => {
                 let result = st.result.unwrap_or(Value::Null);
                 if st.state != State::Done {
@@ -1797,7 +1917,7 @@ impl Mimvox {
         let timeout = timeout_of(args.timeout_s, VIDEO_TIMEOUT_S);
         let (job, ran) = self.run_job("video.export", params, "video.cancel", timeout, progress, cancel).await?;
         let Ran::Done(r) = ran else {
-            return Ok(still_running(&job, "still exporting: follow it with wait_job"));
+            return Ok(ok(self.still_running(&job, "exporting", "").await));
         };
         let dest = r["dest"].as_str().unwrap_or(&dest).to_string();
         let mut summary = json!({
@@ -1831,8 +1951,8 @@ impl Mimvox {
         let params = json!({ "path": path, "language": language });
         let (job, ran) = self.run_job("redub.transcribe", params, "redub.cancel", timeout, progress, cancel).await?;
         let Ran::Done(t) = ran else {
-            let hint = format!("still transcribing: follow it with wait_job, then give its segments to {then}");
-            return Ok(Err(still_running(&job, &hint)));
+            let then = format!(", then give its segments to {then}");
+            return Ok(Err(ok(self.still_running(&job, "transcribing", &then).await)));
         };
         let lines = t["segments"].as_array().cloned().unwrap_or_default();
         let lines = lines
@@ -1946,7 +2066,7 @@ impl Mimvox {
         }
         let (job, ran) = self.run_job("redub.render", params, "redub.cancel", left(), progress, cancel).await?;
         let Ran::Done(r) = ran else {
-            return Ok(still_running(&job, "still burning the subtitles in: follow it with wait_job"));
+            return Ok(ok(self.still_running(&job, "burning the subtitles in", "").await));
         };
         let video = r["video_path"].as_str().unwrap_or_default().to_string();
         let mut summary = json!({
@@ -2000,7 +2120,7 @@ impl Mimvox {
         let timeout = timeout_of(args.timeout_s, VIDEO_TIMEOUT_S);
         let (job, ran) = self.run_job("redub.dub", params, "redub.cancel", timeout, progress, cancel).await?;
         let Ran::Done(r) = ran else {
-            return Ok(still_running(&job, "still dubbing: follow it with wait_job"));
+            return Ok(ok(self.still_running(&job, "dubbing", "").await));
         };
         Ok(redub_answer(&job, Some(&voice), r, json!({})))
     }
@@ -2195,7 +2315,7 @@ impl Mimvox {
                     .run_job("voices.reference_from_media", params, "voices.media_cancel", timeout, progress, cancel)
                     .await?;
                 let Ran::Done(r) = ran else {
-                    return Ok(still_running(&job, "still choosing the sample: follow it with wait_job"));
+                    return Ok(ok(self.still_running(&job, "choosing the sample", "").await));
                 };
                 r
             }
@@ -2207,7 +2327,7 @@ impl Mimvox {
                 let (job, ran) =
                     self.run_job("voices.make_reference", params, "tts.cancel", timeout, progress, cancel).await?;
                 let Ran::Done(r) = ran else {
-                    return Ok(still_running(&job, "still making the sample: follow it with wait_job"));
+                    return Ok(ok(self.still_running(&job, "making the sample", "").await));
                 };
                 r
             }
@@ -2274,13 +2394,18 @@ impl Mimvox {
         Ok(out)
     }
 
-    /// The given job, else the training that runs (the engine trains one voice at a time).
-    async fn training_job(&self, given: Option<String>) -> Result<String, ApiError> {
+    /// The given job, else this voice's training, running or in the queue, else the training that runs (the engine
+    /// trains one voice at a time).
+    async fn training_job(&self, given: Option<String>, voice_id: &Value) -> Result<String, ApiError> {
         if let Some(job) = given.filter(|j| !j.trim().is_empty()) {
             return Ok(job);
         }
         let _ = self.events.ready(Duration::from_secs(2)).await;
-        self.events.running("train.").map(|s| s.job).ok_or_else(|| ApiError::new("not_found", "no training is running"))
+        let trainings = self.events.unfinished("train.");
+        let of_voice = |s: &&JobState| is_of_voice(s, voice_id);
+        let running = || trainings.iter().filter(|s| !s.waits());
+        let picked = running().find(of_voice).or_else(|| trainings.iter().find(of_voice)).or_else(|| running().next());
+        picked.map(|s| s.job.clone()).ok_or_else(|| ApiError::new("not_found", "no training is running"))
     }
 
     async fn train_inner(&self, args: TrainVoiceArgs) -> Result<Value, ApiError> {
@@ -2289,7 +2414,6 @@ impl Mimvox {
         let action = args.action.unwrap_or_default();
         match action {
             TrainAction::Start | TrainAction::Resume => {
-                self.events_ready().await?;
                 let (method, params) = match action {
                     TrainAction::Resume => ("train.resume", json!({ "voice_id": id })),
                     _ => {
@@ -2298,20 +2422,32 @@ impl Mimvox {
                         ("train.start", params)
                     }
                 };
-                let started = self.api.rpc(method, params).await?;
-                let job = started["job"].as_str().unwrap_or_default().to_string();
-                self.events.started(&job, method);
-                Ok(json!({
-                    "job": job,
+                let started = self.start(method, params).await?;
+                let mut out = json!({
+                    "job": started["job"],
                     "state": "running",
                     "voice": voice["name"],
                     "voice_id": id,
                     "message": "training in the background (minutes to hours): follow it with wait_job (progress per \
-                                epoch) or status; Speak, Design and Edit answer not_ready until it ends",
-                }))
+                                epoch) or status; what is asked for meanwhile waits in the queue, and design_voice \
+                                answers not_ready until it ends",
+                });
+                if started["queued"] == true {
+                    out["state"] = json!("waiting");
+                    out["ahead"] = started["ahead"].clone();
+                    out["message"] = json!(
+                        "the training waits in the queue and starts at its turn: follow it with wait_job or status; \
+                         cancel takes it out"
+                    );
+                }
+                Ok(out)
             }
             TrainAction::Pause => {
-                let job = self.training_job(args.job).await?;
+                let job = self.training_job(args.job, &id).await?;
+                if self.events.job(&job).is_some_and(|s| s.waits()) {
+                    let why = format!("the training {job} waits in the queue and has not started: cancel takes it out");
+                    return Err(ApiError::new("bad_request", why));
+                }
                 let paused = self.api.rpc("train.pause", json!({ "job": job })).await?;
                 Ok(json!({
                     "job": job,
@@ -2320,7 +2456,7 @@ impl Mimvox {
                                 resume goes on from there",
                 }))
             }
-            TrainAction::Cancel => match self.training_job(args.job).await {
+            TrainAction::Cancel => match self.training_job(args.job, &id).await {
                 Ok(job) => {
                     self.api.rpc("train.cancel", json!({ "job": job })).await?;
                     Ok(json!({ "job": job, "cancelled": true }))
@@ -2339,7 +2475,9 @@ impl Mimvox {
             },
             TrainAction::Status => {
                 let summary = self.api.rpc("dataset.summary", json!({ "voice_id": id })).await?;
-                let running = self.events.running("train.");
+                let trainings = self.events.unfinished("train.");
+                let running = trainings.iter().find(|s| !s.waits());
+                let waiting = trainings.iter().find(|s| s.waits() && is_of_voice(s, &id));
                 Ok(json!({
                     "voice": voice["name"],
                     "voice_id": id,
@@ -2352,6 +2490,7 @@ impl Mimvox {
                     "recommended_epochs": summary["recommended_epochs"],
                     "message": summary["message"],
                     "running": running.map(|s| json!({ "job": s.job, "progress": s.progress })),
+                    "waiting": waiting.map(|s| json!({ "job": s.job, "ahead": s.ahead })),
                 }))
             }
         }
@@ -2374,7 +2513,7 @@ impl Mimvox {
         let timeout = timeout_of(args.timeout_s, VIDEO_TIMEOUT_S);
         let (job, ran) = self.run_job("redub.transcribe", params, "redub.cancel", timeout, progress, cancel).await?;
         let Ran::Done(mut t) = ran else {
-            return Ok(still_running(&job, "still transcribing: follow it with wait_job"));
+            return Ok(ok(self.still_running(&job, "transcribing", "").await));
         };
         if !args.include_words.unwrap_or(false) {
             for s in t["segments"].as_array_mut().into_iter().flatten() {
@@ -2423,10 +2562,8 @@ impl Mimvox {
                     .run_job("redub.transcribe", asked, "redub.cancel", left(), progress.as_deref_mut(), cancel)
                     .await?;
                 let Ran::Done(t) = ran else {
-                    return Ok(still_running(
-                        &job,
-                        "still transcribing: follow it with wait_job, then give its segments to respeak",
-                    ));
+                    let then = ", then give its segments to respeak";
+                    return Ok(ok(self.still_running(&job, "transcribing", then).await));
                 };
                 let translated = t["translated"] == true;
                 if translated {
@@ -2471,7 +2608,7 @@ impl Mimvox {
         put(&mut params, args.voicing.params());
         let (job, ran) = self.run_job("redub.render", params, "redub.cancel", left(), progress, cancel).await?;
         let Ran::Done(r) = ran else {
-            return Ok(still_running(&job, "still speaking: follow it with wait_job"));
+            return Ok(ok(self.still_running(&job, "speaking", "").await));
         };
         let extra = if transcribed {
             json!({ "transcribed": true, "segments": segments })
@@ -2501,7 +2638,7 @@ impl Mimvox {
         let timeout = timeout_of(args.timeout_s, VIDEO_TIMEOUT_S);
         let (job, ran) = self.run_job("redub.render", params, "redub.cancel", timeout, progress, cancel).await?;
         let Ran::Done(r) = ran else {
-            return Ok(still_running(&job, "still converting: follow it with wait_job"));
+            return Ok(ok(self.still_running(&job, "converting", "").await));
         };
         Ok(redub_answer(&job, Some(&voice), r, json!({})))
     }
@@ -2516,7 +2653,7 @@ impl Mimvox {
         let timeout = timeout_of(args.timeout_s, VIDEO_TIMEOUT_S);
         let (job, ran) = self.run_job("redub.tracks", params, "redub.cancel", timeout, progress, cancel).await?;
         let Ran::Done(r) = ran else {
-            return Ok(still_running(&job, "still splitting: follow it with wait_job"));
+            return Ok(ok(self.still_running(&job, "splitting", "").await));
         };
         let project = &r["project"];
         let mut tracks = project["tracks"].as_array().cloned().unwrap_or_default();
@@ -2553,7 +2690,7 @@ impl Mimvox {
         let timeout = timeout_of(args.timeout_s, VIDEO_TIMEOUT_S);
         let (job, ran) = self.run_job("redub.tracks_voice", params, "redub.cancel", timeout, progress, cancel).await?;
         let Ran::Done(r) = ran else {
-            return Ok(still_running(&job, "still changing the voice: follow it with wait_job"));
+            return Ok(ok(self.still_running(&job, "changing the voice", "").await));
         };
         let path = r["path"].as_str().unwrap_or_default().to_string();
         let summary = json!({
@@ -2585,7 +2722,7 @@ impl Mimvox {
         let timeout = timeout_of(args.timeout_s, VIDEO_TIMEOUT_S);
         let (job, ran) = self.run_job("redub.tracks_export", params, "redub.cancel", timeout, progress, cancel).await?;
         let Ran::Done(r) = ran else {
-            return Ok(still_running(&job, "still mixing: follow it with wait_job"));
+            return Ok(ok(self.still_running(&job, "mixing", "").await));
         };
         Ok(redub_answer(&job, None, r, json!({})))
     }
@@ -2668,6 +2805,25 @@ impl Mimvox {
         Ok(text)
     }
 
+    async fn start_reading(&self, method: &str, params: Value) -> Result<Value, ApiError> {
+        let id = params["id"].clone();
+        let mut started = self.start(method, params).await?;
+        if started["queued"] == true {
+            started["state"] = json!("waiting");
+            started["message"] = json!(match id.as_str() {
+                Some(_) =>
+                    "the book waits in the queue and reads on at its turn: follow it with wait_job; cancel_job takes \
+                     it out",
+                None =>
+                    "the book waits in the queue: it gets its id, and book_status knows it, when its reading starts. \
+                     Until then follow this job: job_status shows its place and then the book's id in started, wait_job \
+                     waits for the end, cancel_job takes it out",
+            });
+            put(&mut started, [("id", Some(id).filter(Value::is_string))]);
+        }
+        Ok(started)
+    }
+
     async fn start_book_inner(&self, args: StartBookArgs) -> Result<Value, ApiError> {
         let mut params = Map::new();
         let text = self.book_text(args.path, args.chapters, args.chapter_indexes.as_deref()).await?;
@@ -2707,7 +2863,7 @@ impl Mimvox {
                 params.insert(key.into(), v);
             }
         }
-        let mut started = self.api.rpc("book.start", Value::Object(params)).await?;
+        let mut started = self.start_reading("book.start", Value::Object(params)).await?;
         started["voice"] = voice["name"].clone();
         Ok(started)
     }
@@ -2731,16 +2887,14 @@ impl Mimvox {
                 ("again", args.again.map(Value::from)),
             ],
         );
-        self.events_ready().await?;
-        let mut found = self.api.rpc("book.cast", params).await?;
+        let mut found = self.start("book.cast", params).await?;
         let Some(job) = found["job"].as_str().map(str::to_string) else {
             found["state"] = json!("done");
             return Ok(ok(found));
         };
-        self.events.started(&job, "book.cast");
         let timeout = timeout_of(args.timeout_s, VIDEO_TIMEOUT_S);
         let Ran::Done(mut found) = self.follow(&job, "book.cast_cancel", timeout, progress, cancel).await? else {
-            return Ok(still_running(&job, "still finding the speakers: follow it with wait_job"));
+            return Ok(ok(self.still_running(&job, "finding the speakers", "").await));
         };
         found["job"] = json!(job);
         found["state"] = json!("done");
@@ -2892,7 +3046,10 @@ impl Mimvox {
             return Ok(fail(&ApiError::new("forbidden", why)));
         }
         let params = args.params.map(Value::Object).unwrap_or_else(|| json!({}));
-        Ok(reply(self.api.rpc(&args.method, params).await))
+        Ok(reply(match args.queue {
+            Some(true) => self.api.rpc_in_turn(&args.method, params).await,
+            _ => self.api.rpc(&args.method, params).await,
+        }))
     }
 
     #[tool(
@@ -2954,9 +3111,10 @@ impl Mimvox {
                           chapter in <data>/outputs/books/<title>/, in one voice or with men_voice and women_voice \
                           reading the characters' lines. The chapters of a document are joined into the M4B in the \
                           document's order, whatever the order of chapter_indexes. Returns the book id and its job; follow it with \
-                          wait_job (progress in percent) or book_status. Only one generation runs at a time: while \
-                          a book is read, speak answers busy until it is paused. Speech marks in the text work as \
-                          in speak.")]
+                          wait_job (progress in percent) or book_status. While something else is made the book waits \
+                          in the queue: the answer has only its job, and the book's id comes when its reading starts \
+                          (job_status, started). While a book is read, what else is asked for waits until it ends or \
+                          pause_book. Speech marks in the text work as in speak.")]
     async fn start_book(&self, Parameters(args): Parameters<StartBookArgs>) -> Result<CallToolResult, ErrorData> {
         Ok(reply(self.start_book_inner(args).await))
     }
@@ -3025,9 +3183,10 @@ impl Mimvox {
         Ok(reply(self.api.rpc("book.pause", json!({ "id": args.id })).await))
     }
 
-    #[tool(description = "Resume a paused, failed or cancelled book from where it stopped. Returns its new job.")]
+    #[tool(description = "Resume a paused, failed or cancelled book from where it stopped, or put it in the queue \
+                          for that while something else is made. Returns its new job.")]
     async fn resume_book(&self, Parameters(args): Parameters<BookIdArgs>) -> Result<CallToolResult, ErrorData> {
-        Ok(reply(self.api.rpc("book.resume", json!({ "id": args.id })).await))
+        Ok(reply(self.start_reading("book.resume", json!({ "id": args.id })).await))
     }
 
     #[tool(description = "Change a book: add_chapters it lacks, reread chapters (their files are made again), change \
@@ -3040,27 +3199,54 @@ impl Mimvox {
 
     #[tool(
         description = "The latest known state of a background job (speech, book, training, Edit, a voice's \
-                       sample) as seen by this server since it started: running, done, paused or error, with its \
-                       latest progress and its result.",
+                       sample): waiting (in the queue, with ahead: the jobs before it), running, done, paused or \
+                       error, with its latest progress, what its method answered when it started (started: a book's \
+                       id) and its result. Without job: the queue, oldest first, each job with its method, state and \
+                       title, and paused (the user paused the queue in the app, so nothing starts).",
         annotations(read_only_hint = true)
     )]
-    async fn job_status(&self, Parameters(args): Parameters<JobArgs>) -> Result<CallToolResult, ErrorData> {
+    async fn job_status(&self, Parameters(args): Parameters<JobStatusArgs>) -> Result<CallToolResult, ErrorData> {
+        let Some(job) = args.job.filter(|j| !j.trim().is_empty()) else {
+            return Ok(reply(self.api.queue().await.map(|q| json!(q))));
+        };
         let _ = self.events.ready(Duration::from_secs(2)).await;
-        Ok(match self.events.job(&args.job) {
+        let known = self.events.job(&job);
+        if let Some(st) = known.as_ref().filter(|s| !s.waits()) {
+            return Ok(ok(json!(st)));
+        }
+        let (mut out, place) = self.unfinished(&job).await;
+        if let Some(place) = place {
+            put(&mut out, [("method", known.and_then(|s| s.method).map(Value::from))]);
+            out["message"] = json!(place.to_string());
+            return Ok(ok(out));
+        }
+        Ok(match self.events.job(&job) {
             Some(st) => ok(json!(st)),
             None => ok(json!({
-                "job": args.job,
+                "job": job,
                 "state": "unknown",
                 "connected": self.events.is_connected(),
                 "message": "no event of this job since this server started; it may not have reported yet, or it \
-                            ended earlier (for a book use book_status)",
+                            ended earlier (see list_results; for a book use book_status)",
             })),
         })
     }
 
     #[tool(
+        description = "Take a job out of Mimvox's queue, or stop it when it runs already (a book keeps its finished \
+                       chapters). Its end is then the error cancelled. Only for the jobs job_status lists without a \
+                       job; to stop a book for a while use pause_book.",
+        annotations(destructive_hint = true)
+    )]
+    async fn cancel_job(&self, Parameters(args): Parameters<CancelJobArgs>) -> Result<CallToolResult, ErrorData> {
+        let left = self.api.leave_queue(&args.job).await;
+        Ok(reply(left.map(|()| json!({ "job": args.job, "cancelled": true }))))
+    }
+
+    #[tool(
         description = "Wait until a background job ends (done, paused or error) and return its result, sending \
-                       progress notifications meanwhile. On timeout the job keeps running and the answer says so.",
+                       progress notifications meanwhile; a job in the queue is waited for too. On timeout the job goes \
+                       on and the answer says whether it runs or waits (with ahead: the jobs before it).",
         annotations(read_only_hint = true)
     )]
     async fn wait_job(
@@ -3073,9 +3259,16 @@ impl Mimvox {
         if let Err(e) = self.events_ready().await {
             return Ok(fail(&e));
         }
+        if is_queued_id(&args.job)
+            && let Ok(queue) = self.api.queue().await
+            && queue.find(&args.job).is_none()
+            && self.events.job(&args.job).is_none()
+        {
+            return Ok(fail(&end_missed()));
+        }
         let mut progress = Progress::new(&meta, peer);
         let timeout = timeout_of(args.timeout_s, WAIT_TIMEOUT_S);
-        Ok(match self.wait(&args.job, timeout, progress.as_mut(), None, &cancel).await {
+        Ok(match self.wait(&args.job, timeout, progress.as_mut(), &cancel).await {
             Waited::Ended(st) if st.state == State::Error => {
                 let e = ApiError::of_job(st.result.as_ref().unwrap_or(&Value::Null));
                 let mut res = fail(&e);
@@ -3083,12 +3276,13 @@ impl Mimvox {
                 res
             }
             Waited::Ended(st) => ok(json!(st)),
-            Waited::TimedOut(st) => ok(json!({
-                "job": args.job,
-                "state": "running",
-                "timed_out": true,
-                "progress": st.and_then(|s| s.progress),
-            })),
+            Waited::TimedOut(st) => {
+                let (mut out, place) = self.unfinished(&args.job).await;
+                out["timed_out"] = json!(true);
+                out["progress"] = json!(st.and_then(|s| s.progress));
+                put(&mut out, [("message", place.map(|p| json!(p.to_string())))]);
+                ok(out)
+            }
             Waited::Cancelled => fail(&ApiError::new("cancelled", "the wait was cancelled (the job goes on)")),
         })
     }
@@ -3097,7 +3291,9 @@ impl Mimvox {
                           for the take (seconds; the first load of VoxCPM2 or Qwen3-TTS adds about 15 s) and returns \
                           its id, path, a mimvox://file/ link and, up to 4 MB, the audio. Every take is kept (the \
                           last 40); keep_design_take saves one as a voice for speak. Each call makes a different \
-                          person. Cancelling the call stops the take.")]
+                          person. A take cannot wait in the queue: on busy or not_ready, wait for the job that runs \
+                          (job_status without a job lists the queue) and call again. Cancelling the call stops the \
+                          take.")]
     async fn design_voice(
         &self,
         Parameters(args): Parameters<DesignArgs>,
@@ -3237,12 +3433,14 @@ impl Mimvox {
 
     #[tool(description = "Train a voice's own voice-conversion model (RVC) from its recordings, for a closer \
                           likeness; it needs about 3 usable minutes (voice_recordings list). start answers at once \
-                          with the job: training takes minutes to hours, and Speak, Design and Edit answer not_ready \
-                          until it ends; follow it with wait_job (progress per epoch) or status. pause stops at the \
-                          next checkpoint and resume goes on from there, also after a restart. cancel stops the \
+                          with the job, which waits in the queue while something else is made: training takes minutes \
+                          to hours, and what is asked for meanwhile waits until it ends; follow it with wait_job \
+                          (progress per epoch) or status. pause stops at the next checkpoint and resume goes on from \
+                          there, also after a restart. cancel takes this voice's training out of the queue, stops the \
                           training that runs (one runs at a time) or, when none does, discards this voice's paused \
                           one. status: whether the voice is trained, a paused run, the usable minutes, the \
-                          recommended epochs and the progress of the training that runs.")]
+                          recommended epochs, the progress of the training that runs and this voice's place in the \
+                          queue.")]
     async fn train_voice(&self, Parameters(args): Parameters<TrainVoiceArgs>) -> Result<CallToolResult, ErrorData> {
         Ok(reply(self.train_inner(args).await))
     }

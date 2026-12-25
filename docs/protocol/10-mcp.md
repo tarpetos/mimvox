@@ -24,8 +24,11 @@ mimvox mcp [the same arguments]
   unless the API requires one.
 - **Events.** It keeps one `GET /events` stream open for its whole run (reconnecting 1-10 s after it drops) and records
   every job's latest progress event and its end event (`*.done`, `redub.transcript`, `*.paused`, `*.error`), so a
-  wait can start after the job did. A job that a tool waits for is known from its start, as `running`.
+  wait can start after the job did. A job that a tool waits for is known from its start, as `running` or `waiting`.
   `engine.exited` ends every running job with `internal`; `ready` forgets them (job ids start again with a new engine).
+  A `queue-N` job goes on with the new engine, so only its own end event or `queue.error` ends it. After a reconnect
+  `GET /queue` tells which of them still exist: one that is gone ended unseen and gets the error `missed`, as does
+  `wait_job` of a `queue-N` that is neither known nor in the queue.
 
 ## Tools
 
@@ -34,8 +37,19 @@ Each tool describes itself and its arguments to the client (`crates/mcp/src/serv
 engine method is in reach, except `receivers.add` and `receivers.set` (`forbidden`): a page that an assistant reads could
 talk it into sending texts and voices to a stranger's computer. They are refused in both modes. What the descriptions leave out:
 
-- Cancelling a tool call cancels its job (`tts.cancel`, `voices.design_cancel`, `book.cast_cancel`, `redub.cancel` or
-  `video.cancel`). A tool that waits past its `timeout_s` answers `running` with the job, and the job goes on.
+- **The queue.** Every tool that starts a job sends it with `"queue": true` ([The queue](09-http-api.md#the-queue)), so
+  it waits instead of answering `busy`. `export_video` asks without it first: the engine makes a video beside speech, and
+  only a second video has to wait. `voices.design` starts no job, so `design_voice` still answers `busy`. A Mimvox without
+  the queue ignores the field.
+- `timeout_s` counts the time in the queue too: a call never lasts longer than it says. A tool that waits past it
+  answers with the job, which goes on: `state` `running`, or `waiting` with `ahead` (the jobs before it), `queue_paused`
+  (the queue is held in the app) and a `message` with what to do next.
+- Cancelling a tool call cancels its job (`tts.cancel`, `voices.design_cancel`, `voices.media_cancel`, `book.cast_cancel`,
+  `redub.cancel` or `video.cancel`), or takes it out of the queue.
+- **`job_status`** without `job` is `GET /queue`; with it, `started` is what the job's method answered, for a job that
+  waited known from its turn on. **`cancel_job`** is `DELETE /queue/{job}`, so it reaches only jobs sent with `queue`.
+- **`start_book`**, **`resume_book`**: a book that waits answers `job`, `queued`, `ahead`, `state` and `message`.
+  `start_book` has no `id` then: it comes in `started` of `job_status` and `wait_job`.
 - **`speak`**: the result stays in `outputs`.
 - **`export_video`**, **`export_subtitles`** without `dest`: next to `path` when it lies in an `outputs` folder, else
   `<data>/outputs/videos/` (the data folder read from the first source's path: `outputs`, `api/uploads` or `design`;
@@ -53,19 +67,22 @@ talk it into sending texts and voices to a stranger's computer. They are refused
 - **`normox_text`** joins the `pieces` of `text.normox` into `text` and lists the changed ones in `changes`.
 - **`change_track_voice`** answers `file` and `start_s` for a clip of `export_tracks`; the project's tracks stay as they
   are.
-- **`train_voice`** `pause` and `cancel` without `job` take the training that runs (the latest running job whose last
-  event, or start, is `train.*`); `cancel` discards the voice's paused run when none runs.
+- **`train_voice`** `pause` and `cancel` without `job` take this voice's training, running or in the queue, else the
+  training that runs (the latest running job whose last event, or start, is `train.*`); `cancel` discards the voice's
+  paused run when there is none. `pause` of one that waits is `bad_request`. `status` has this voice's place in the
+  queue as `waiting`. Only what this server started, or saw progress of, is known as a training.
 - **`manage_voice`** never falls back to a default voice.
 - **Progress.** When a `speak`, `export_video`, `subtitle_video`, `export_subtitles`, `dub_video`, `transcribe`,
   `respeak`, `convert_voice`, `split_tracks`, `change_track_voice`, `export_tracks` or `wait_job` call carries a
   `progressToken`, each progress event of its job becomes a `notifications/progress`: `pct` / `percent` out of 100
   (`train.progress`, `book.progress`, `redub.progress`, `video.progress`, `voices.media.progress`), or the chunk count out of `segments` (`tts.chunk`),
-  with the event name and stage as the message. Values only increase.
+  with the event name and stage as the message. While the job waits in the queue, a notification every 10 s tells its
+  place as the message; its value grows by 0.001. Values only increase.
 - **Errors** are tool results with `isError`: the text `<code>: <message>` and `structuredContent`
   `{"error":{"code","message","http_status","reason"?,"detail"?}}`, the code being the engine's (`bad_request`, `not_found`, `busy`, ...),
   the API's (`unauthorized` with how to give the token, `forbidden`, `too_large`, `timeout`) or the client's own:
   `unreachable` ("turn on the API in Mimvox Settings, or run `mimvox serve`"), `timeout`, `exists` (`download_file`
-  would replace a file). A job that ended with an error makes the tool that waited for it answer that error.
+  would replace a file), `missed` (how a queued job ended is not known). A job that ended with an error makes the tool that waited for it answer that error.
 - Paths in arguments and answers are on the API's machine. With a remote API, `upload_file` a local file before
   passing it to a method, and `download_file` the results.
 

@@ -3,9 +3,13 @@
 
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use axum::body::Body;
+use axum::http::StatusCode;
+use axum::routing::{get, post};
+use axum::{Json, Router};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64;
 use mimvox_api::{ApiConfig, Hub};
@@ -18,7 +22,7 @@ use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
 const WAIT: Duration = Duration::from_secs(30);
-const TOOLS: [&str; 40] = [
+const TOOLS: [&str; 41] = [
     "engine_call",
     "list_voices",
     "list_models",
@@ -38,6 +42,7 @@ const TOOLS: [&str; 40] = [
     "manage_book",
     "job_status",
     "wait_job",
+    "cancel_job",
     "export_video",
     "subtitle_video",
     "export_subtitles",
@@ -79,7 +84,9 @@ struct Api {
     url: String,
     data: PathBuf,
     stop: CancellationToken,
-    _engine: Arc<EngineClient>,
+    hub: Hub,
+    cfg: EngineConfig,
+    engine: Option<Arc<EngineClient>>,
     // Last: the engine ends before its folder goes.
     _dir: tempfile::TempDir,
 }
@@ -87,6 +94,19 @@ struct Api {
 impl Drop for Api {
     fn drop(&mut self) {
         self.stop.cancel();
+    }
+}
+
+impl Api {
+    async fn start_engine(&mut self) {
+        let mut events = self.hub.subscribe();
+        self.engine = None;
+        let engine = Arc::new(EngineClient::spawn(&self.cfg, self.hub.sink()).unwrap());
+        self.hub.attach_shared(engine.clone());
+        self.engine = Some(engine);
+        tokio::time::timeout(WAIT, async { while events.recv().await.unwrap().event != "ready" {} })
+            .await
+            .expect("the fake engine did not get ready");
     }
 }
 
@@ -104,19 +124,15 @@ async fn api(token: Option<&str>) -> Api {
         data_dir: full(&data),
     };
     let (hub, _exits) = Hub::new();
-    let mut events = hub.subscribe();
-    let engine = Arc::new(EngineClient::spawn(&cfg, hub.sink()).unwrap());
-    hub.attach_shared(engine.clone());
-    tokio::time::timeout(WAIT, async { while events.recv().await.unwrap().event != "ready" {} })
-        .await
-        .expect("the fake engine did not get ready");
     let stop = CancellationToken::new();
     let config = ApiConfig { data_dir: full(&data), token: token.map(str::to_string), max_upload_bytes: 1 << 20 };
-    let app = mimvox_api::router(hub, config, stop.clone());
+    let app = mimvox_api::router(hub.clone(), config, stop.clone());
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}", listener.local_addr().unwrap());
     tokio::spawn(axum::serve(listener, app).with_graceful_shutdown(stop.clone().cancelled_owned()).into_future());
-    Api { url, data, stop, _engine: engine, _dir: dir }
+    let mut api = Api { url, data, stop, hub, cfg, engine: None, _dir: dir };
+    api.start_engine().await;
+    api
 }
 
 /// mimvox-mcp with a clean environment: no token unless given, `data` as its MIMVOX_DATA.
@@ -249,6 +265,48 @@ impl Mcp {
         res
     }
 
+    /// Sends a tool call without waiting for its answer, which [`Mcp::answer`] gives.
+    async fn begin(&mut self, name: &str, args: Value) -> u64 {
+        let id = self.next_id;
+        self.next_id += 1;
+        let call = json!({ "name": name, "arguments": args, "_meta": { "progressToken": format!("call-{id}") } });
+        self.send(json!({ "jsonrpc": "2.0", "id": id, "method": "tools/call", "params": call })).await;
+        id
+    }
+
+    async fn answer(&mut self, id: u64) -> Value {
+        let came = self.notes.iter().position(|m| m["id"] == id).map(|at| self.notes.remove(at));
+        let msg = match came {
+            Some(msg) => msg,
+            None => tokio::time::timeout(WAIT, async {
+                loop {
+                    let msg = self.rx.recv().await.expect("mimvox-mcp closed its output");
+                    if msg["id"] == id {
+                        return msg;
+                    }
+                    self.notes.push(msg);
+                }
+            })
+            .await
+            .expect("no answer to the call"),
+        };
+        msg["result"].clone()
+    }
+
+    /// The jobs of the queue as `method state`, once there are as many.
+    async fn queue_of(&mut self, count: usize) -> Vec<String> {
+        for _ in 0..200 {
+            let queue = self.ok("job_status", json!({})).await;
+            let items = queue["items"].as_array().unwrap();
+            if items.len() == count {
+                let said = |i: &Value| format!("{} {}", i["method"].as_str().unwrap(), i["state"].as_str().unwrap());
+                return items.iter().map(said).collect();
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        panic!("the queue never held {count} jobs");
+    }
+
     /// Cancels a call as soon as the engine has `method`, and returns the error the job ended with.
     async fn cancelled(&mut self, data: &Path, name: &str, args: Value, method: &str, job: &str) -> Value {
         let marker = data.join(format!("{method}.json"));
@@ -300,6 +358,18 @@ fn write_wav(path: &Path, seconds: f64) {
 /// The params the fake engine got with its latest call of `method`.
 fn sent(data: &Path, method: &str) -> Value {
     serde_json::from_str(&std::fs::read_to_string(data.join(format!("{method}.json"))).unwrap()).unwrap()
+}
+
+/// [`sent`] for a call that nobody waited for.
+async fn sent_soon(data: &Path, method: &str) -> Value {
+    for _ in 0..200 {
+        let text = std::fs::read_to_string(data.join(format!("{method}.json"))).unwrap_or_default();
+        if let Ok(params) = serde_json::from_str(&text) {
+            return params;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    panic!("the engine never got {method}");
 }
 
 fn free_port() -> u16 {
@@ -1108,6 +1178,299 @@ async fn cancelling_speak_cancels_its_job() {
     let res = mcp.call("wait_job", json!({ "job": "job1", "timeout_s": 20 })).await;
     assert_eq!(res["isError"], true, "{res}");
     assert_eq!(res["structuredContent"]["error"]["code"], "cancelled", "{res}");
+}
+
+fn long_book(chapters: usize) -> Value {
+    let chapter = |i: usize| json!({ "title": format!("Part {i}"), "text": "Some text." });
+    json!({ "title": "Long", "chapters": (1..=chapters).map(chapter).collect::<Vec<_>>() })
+}
+
+#[tokio::test]
+async fn jobs_wait_their_turn() {
+    let api = api(None).await;
+    let home = tempfile::tempdir().unwrap();
+    let mut mcp = Mcp::start(&api.url, home.path(), &[], &[]).await;
+    assert_eq!(mcp.ok("job_status", json!({})).await, json!({ "paused": false, "items": [] }));
+    let said = json!([{ "title": "One", "text": "\"Hi,\" said Anna." }]);
+    mcp.ok("find_speakers", json!({ "chapters": said, "language": "en" })).await;
+
+    let first = mcp.ok("start_book", long_book(20)).await;
+    assert!(first["id"].is_string() && first.get("queued").is_none(), "{first}");
+    let spoken = mcp.ok("speak", json!({ "text": "One. Two.", "timeout_s": 1 })).await;
+    assert_eq!((&spoken["state"], &spoken["ahead"]), (&json!("waiting"), &json!(1)), "{spoken}");
+    assert_eq!((&spoken["voice"], &spoken["queue_paused"]), (&json!("Fake voice"), &json!(false)));
+    assert!(spoken["message"].as_str().unwrap().contains("behind 1 job: follow it with wait_job"), "{spoken}");
+    let speech = spoken["job"].as_str().unwrap().to_string();
+    assert!(speech.starts_with("queue-"), "{spoken}");
+    let second = mcp.ok("start_book", long_book(1)).await;
+    assert_eq!((&second["state"], &second["ahead"]), (&json!("waiting"), &json!(2)), "{second}");
+    assert!(second.get("id").is_none() && second["message"].as_str().unwrap().contains("started"), "{second}");
+    let last = mcp.ok("speak", json!({ "text": "Never said.", "timeout_s": 1 })).await;
+    assert_eq!(
+        mcp.queue_of(4).await,
+        ["book.start running", "tts.generate waiting", "book.start waiting", "tts.generate waiting"]
+    );
+    assert_eq!(mcp.ok("job_status", json!({})).await["items"][1]["title"], "One. Two.");
+
+    let gone = mcp.ok("cancel_job", json!({ "job": last["job"] })).await;
+    assert_eq!(gone, json!({ "job": last["job"], "cancelled": true }));
+    assert_eq!(code(&mcp.err("wait_job", json!({ "job": last["job"] })).await), "cancelled");
+    assert_eq!(code(&mcp.err("cancel_job", json!({ "job": last["job"] })).await), "not_found");
+
+    let status = mcp.ok("job_status", json!({ "job": speech })).await;
+    assert_eq!((&status["state"], &status["ahead"]), (&json!("waiting"), &json!(1)), "{status}");
+    assert_eq!(status["method"], "tts.generate");
+    let mut other = Mcp::start(&api.url, home.path(), &[], &[]).await;
+    let status = other.ok("job_status", json!({ "job": speech })).await;
+    assert_eq!((&status["state"], &status["ahead"]), (&json!("waiting"), &json!(1)), "another client: {status}");
+    let waited = mcp.ok("wait_job", json!({ "job": speech, "timeout_s": 1 })).await;
+    assert_eq!((&waited["state"], &waited["timed_out"]), (&json!("waiting"), &json!(true)), "{waited}");
+
+    let clip = api.data.join("outputs").join("clip.wav");
+    write_wav(&clip, 1.0);
+    let video = mcp.ok("export_video", json!({ "path": clip })).await;
+    assert!(!video["job"].as_str().unwrap().starts_with("queue-"), "a video is made beside a book: {video}");
+
+    let id = mcp.begin("wait_job", json!({ "job": speech })).await;
+    let done = mcp.answer(id).await;
+    let st = &done["structuredContent"];
+    assert_eq!(
+        (&st["job"], &st["state"], &st["event"]),
+        (&json!(speech), &json!("done"), &json!("tts.done")),
+        "{done}"
+    );
+    assert!(st["started"].is_object() && st.get("ahead").is_none(), "{st}");
+    let progress = mcp.progress(&format!("call-{id}"));
+    let told: Vec<&str> = progress.iter().map(|n| n["params"]["message"].as_str().unwrap()).collect();
+    assert_eq!(told[0], "it waits in the queue behind 1 job");
+    assert!(told.last().unwrap().starts_with("tts.chunk"), "{told:?}");
+    let values: Vec<f64> = progress.iter().map(|n| n["params"]["progress"].as_f64().unwrap()).collect();
+    assert!(values.windows(2).all(|w| w[0] < w[1]), "{values:?}");
+
+    let done = mcp.ok("wait_job", json!({ "job": second["job"] })).await;
+    assert_eq!((&done["event"], &done["job"]), (&json!("book.done"), &second["job"]), "{done}");
+    let book = done["started"]["id"].as_str().expect("the book's id, known since its turn");
+    assert_eq!(mcp.ok("book_status", json!({ "id": book })).await["status"], "done");
+    assert_eq!(mcp.ok("job_status", json!({ "job": first["job"] })).await["state"], "done");
+
+    mcp.ok("speak", json!({ "text": "1. 2. 3. 4. 5. 6. 7. 8.", "timeout_s": 1 })).await;
+    let again = mcp.ok("find_speakers", json!({ "chapters": said, "language": "en" })).await;
+    assert!(again["job"].as_str().unwrap().starts_with("queue-"), "{again}");
+    assert_eq!((&again["state"], &again["characters"][0]["name"]), (&json!("done"), &json!("Anna")), "{again}");
+    mcp.ok("start_book", long_book(3)).await;
+    let params = json!({ "voice_id": "nobody", "text": "Hi." });
+    let args = json!({ "method": "tts.generate", "params": params, "queue": true });
+    let queued = mcp.ok("engine_call", args).await;
+    assert_eq!((&queued["queued"], &queued["ahead"]), (&json!(true), &json!(1)), "{queued}");
+    let failed = mcp.err("wait_job", json!({ "job": queued["job"] })).await;
+    assert_eq!(code(&failed), "not_found", "refused at its turn: {failed}");
+}
+
+#[tokio::test]
+async fn cancelling_a_call_takes_its_job_out_of_the_queue() {
+    let api = api(None).await;
+    let home = tempfile::tempdir().unwrap();
+    let mut mcp = Mcp::start(&api.url, home.path(), &[], &[]).await;
+    let book = mcp.ok("start_book", long_book(6)).await;
+    let id = mcp.begin("speak", json!({ "text": "Never said." })).await;
+    mcp.queue_of(2).await;
+    let waiting = mcp.ok("job_status", json!({})).await["items"][1]["job"].clone();
+    let cancel = json!({ "requestId": id, "reason": "test" });
+    mcp.send(json!({ "jsonrpc": "2.0", "method": "notifications/cancelled", "params": cancel })).await;
+    assert_eq!(code(&mcp.err("wait_job", json!({ "job": waiting })).await), "cancelled");
+    assert_eq!(mcp.queue_of(1).await, ["book.start running"]);
+    assert!(!api.data.join("tts.generate.json").exists(), "the engine never got it");
+
+    mcp.ok("cancel_job", json!({ "job": book["job"] })).await;
+    assert_eq!(sent_soon(&api.data, "book.cancel").await, json!({ "id": book["id"] }));
+}
+
+#[tokio::test]
+async fn a_training_in_the_queue() {
+    let api = api(None).await;
+    let home = tempfile::tempdir().unwrap();
+    let mut mcp = Mcp::start(&api.url, home.path(), &[], &[]).await;
+    mcp.ok("engine_call", json!({ "method": "voices.create", "params": { "name": "Other" } })).await;
+
+    let running = mcp.ok("train_voice", json!({ "voice": "fake voice", "epochs": 60 })).await;
+    assert_eq!(running["state"], "running", "{running}");
+    let waiting = mcp.ok("train_voice", json!({ "voice": "other" })).await;
+    assert_eq!((&waiting["state"], &waiting["ahead"]), (&json!("waiting"), &json!(1)), "{waiting}");
+    let status = mcp.ok("train_voice", json!({ "voice": "other", "action": "status" })).await;
+    assert_eq!((&status["waiting"]["job"], &status["running"]["job"]), (&waiting["job"], &running["job"]), "{status}");
+    let status = mcp.ok("train_voice", json!({ "voice": "fake voice", "action": "status" })).await;
+    assert_eq!(status["waiting"], Value::Null, "{status}");
+
+    let res = mcp.err("train_voice", json!({ "voice": "other", "action": "pause" })).await;
+    assert!(code(&res) == "bad_request" && res.to_string().contains("has not started"), "{res}");
+    let out = mcp.ok("train_voice", json!({ "voice": "other", "action": "cancel" })).await;
+    assert_eq!(out, json!({ "job": waiting["job"], "cancelled": true }));
+    assert_eq!(mcp.queue_of(1).await, ["train.start running"], "the training of the other voice goes on");
+
+    let resumed = mcp.ok("train_voice", json!({ "voice": "fake voice", "action": "resume" })).await;
+    assert_eq!(resumed["state"], "waiting");
+    let paused = mcp.ok("train_voice", json!({ "voice": "fake voice", "action": "pause" })).await;
+    assert_eq!(paused["job"], running["job"], "the one that runs, not the one that waits");
+    assert_eq!(mcp.ok("wait_job", json!({ "job": running["job"] })).await["state"], "paused");
+    let taken = mcp.ok("train_voice", json!({ "voice": "fake voice", "action": "cancel" })).await;
+    assert_eq!(taken["job"], resumed["job"]);
+    assert_eq!(code(&mcp.err("wait_job", json!({ "job": resumed["job"] })).await), "cancelled");
+}
+
+#[tokio::test]
+async fn what_waits_goes_on_with_the_next_engine() {
+    let mut api = api(None).await;
+    let home = tempfile::tempdir().unwrap();
+    let mut mcp = Mcp::start(&api.url, home.path(), &[], &[]).await;
+    let lost = mcp.ok("start_book", long_book(20)).await;
+    let id = mcp.begin("speak", json!({ "text": "Hi.", "include_audio": false })).await;
+    mcp.queue_of(2).await;
+    let _ = mcp.call("engine_call", json!({ "method": "shutdown" })).await;
+    assert_eq!(code(&mcp.err("wait_job", json!({ "job": lost["job"] })).await), "internal");
+    assert_eq!(mcp.queue_of(1).await, ["tts.generate waiting"]);
+    api.start_engine().await;
+    let done = mcp.answer(id).await;
+    assert_eq!(done["structuredContent"]["state"], "done", "{done}");
+    assert!(done["structuredContent"]["job"].as_str().unwrap().starts_with("queue-"), "{done}");
+}
+
+/// An API whose answers and events the test makes itself.
+#[derive(Clone, Default)]
+struct Script {
+    asked: Arc<Mutex<Vec<Value>>>,
+    /// What `/rpc` answers to a method that starts a job, with its status.
+    job: Arc<Mutex<(u16, Value)>>,
+    /// None: this Mimvox has no queue.
+    queue: Arc<Mutex<Option<Value>>>,
+    events: Arc<Mutex<Option<mpsc::UnboundedSender<String>>>>,
+}
+
+impl Script {
+    async fn serve(&self) -> String {
+        let (rpc, queue, events) = (self.clone(), self.clone(), self.clone());
+        let answer = |status: u16, body: Value| (StatusCode::from_u16(status).unwrap(), Json(body));
+        let rpc = move |Json(req): Json<Value>| async move {
+            rpc.asked.lock().unwrap().push(req.clone());
+            if req["method"] == "voices.list" {
+                return answer(200, json!({ "voices": [{ "id": "v", "name": "Voice", "language": "en" }] }));
+            }
+            let (status, body) = rpc.job.lock().unwrap().clone();
+            answer(status, body)
+        };
+        let queue = move || async move {
+            match queue.queue.lock().unwrap().clone() {
+                Some(items) => answer(200, json!({ "paused": false, "items": items })),
+                None => answer(404, Value::Null),
+            }
+        };
+        let events = move || async move {
+            let (tx, rx) = mpsc::unbounded_channel::<String>();
+            *events.events.lock().unwrap() = Some(tx);
+            let next = |mut rx: mpsc::UnboundedReceiver<String>| async move {
+                rx.recv().await.map(|text| (Ok::<_, std::io::Error>(text), rx))
+            };
+            Body::from_stream(futures_util::stream::unfold(rx, next))
+        };
+        let app = Router::new().route("/rpc", post(rpc)).route("/queue", get(queue)).route("/events", get(events));
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        tokio::spawn(axum::serve(listener, app).into_future());
+        url
+    }
+
+    fn event(&self, event: &str, job: Option<&str>, data: Value) {
+        let line = format!("data: {}\n\n", json!({ "event": event, "job": job, "data": data }));
+        self.events.lock().unwrap().as_ref().expect("no client listens").send(line).unwrap();
+    }
+
+    /// Ends the event stream and waits until the client has opened it again.
+    async fn cut(&self) {
+        *self.events.lock().unwrap() = None;
+        tokio::time::timeout(WAIT, async {
+            while self.events.lock().unwrap().is_none() {
+                tokio::time::sleep(Duration::from_millis(20)).await;
+            }
+        })
+        .await
+        .expect("mimvox-mcp did not connect again");
+    }
+
+    fn queued(&self, job: &str) {
+        *self.job.lock().unwrap() = (200, json!({ "job": job, "queued": true, "ahead": 0 }));
+        *self.queue.lock().unwrap() =
+            Some(json!([{ "job": job, "method": "tts.generate", "state": "waiting", "title": "Hi." }]));
+    }
+
+    async fn asked_for_job(&self) {
+        while !self.asked.lock().unwrap().iter().any(|r| r["method"] == "tts.generate") {
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        self.asked.lock().unwrap().clear();
+    }
+}
+
+#[tokio::test]
+async fn queued_jobs_are_followed_through_restarts() {
+    let mimvox = Script::default();
+    mimvox.queued("queue-1");
+    let url = mimvox.serve().await;
+    let home = tempfile::tempdir().unwrap();
+    let mut mcp = Mcp::start(&url, home.path(), &[], &[]).await;
+
+    let id = mcp.begin("speak", json!({ "text": "Hi.", "include_audio": false })).await;
+    mimvox.asked_for_job().await;
+    mimvox.event("queue.started", Some("queue-1"), json!({ "segments": 2 }));
+    mimvox.event("engine.exited", None, json!({ "code": 1 }));
+    mimvox.event("queue.waiting", Some("queue-1"), json!({ "ahead": 0 }));
+    mimvox.event("ready", None, json!({}));
+    mimvox.event("queue.started", Some("queue-1"), json!({ "segments": 2 }));
+    mimvox.event("tts.chunk", Some("queue-1"), json!({ "index": 0 }));
+    mimvox.cut().await;
+    let mut state = Value::Null;
+    for _ in 0..100 {
+        state = mcp.ok("job_status", json!({ "job": "queue-1" })).await["state"].clone();
+        if state == "waiting" {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    assert_eq!(state, "waiting", "it went back to its place while no events came");
+    mimvox.event("queue.started", Some("queue-1"), json!({ "dropped_marks": ["laugh"] }));
+    mimvox.event("tts.done", Some("queue-1"), json!({ "path": "/x/outputs/a.wav", "duration_s": 1.0 }));
+    let done = mcp.answer(id).await["structuredContent"].clone();
+    assert_eq!((&done["state"], &done["job"]), (&json!("done"), &json!("queue-1")), "{done}");
+    assert_eq!(done["dropped_marks"], json!(["laugh"]));
+
+    mimvox.queued("queue-2");
+    let id = mcp.begin("speak", json!({ "text": "Hi." })).await;
+    mimvox.asked_for_job().await;
+    *mimvox.queue.lock().unwrap() = Some(json!([]));
+    mimvox.cut().await;
+    let res = mcp.answer(id).await;
+    assert!(code(&res) == "missed" && res.to_string().contains("list_results"), "{res}");
+    assert_eq!(mcp.ok("job_status", json!({ "job": "queue-2" })).await["state"], "error");
+    for job in ["queue-2", "queue-77"] {
+        assert_eq!(code(&mcp.err("wait_job", json!({ "job": job })).await), "missed", "{job}");
+    }
+}
+
+#[tokio::test]
+async fn a_mimvox_without_a_queue_answers_busy() {
+    let mimvox = Script::default();
+    let busy = json!({ "code": "busy", "message": "A book is being read.", "reason": "book" });
+    *mimvox.job.lock().unwrap() = (409, busy);
+    let url = mimvox.serve().await;
+    let home = tempfile::tempdir().unwrap();
+    let mut mcp = Mcp::start(&url, home.path(), &[], &[]).await;
+    let res = mcp.err("speak", json!({ "text": "Hi." })).await;
+    assert_eq!((code(&res), &res["structuredContent"]["error"]["reason"]), (&json!("busy"), &json!("book")), "{res}");
+    assert_eq!(mimvox.asked.lock().unwrap().last().unwrap()["queue"], true);
+    *mimvox.job.lock().unwrap() = (200, json!({ "job": "job-1" }));
+    let started = mcp.ok("train_voice", json!({ "voice": "voice" })).await;
+    assert_eq!((&started["job"], &started["state"]), (&json!("job-1"), &json!("running")));
+    assert_eq!(mcp.ok("job_status", json!({ "job": "job-1" })).await["state"], "running");
+    let res = mcp.err("job_status", json!({})).await;
+    assert!(res["content"][0]["text"].as_str().unwrap().contains("has no queue"), "{res}");
 }
 
 #[tokio::test]
