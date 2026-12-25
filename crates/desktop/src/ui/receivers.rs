@@ -23,8 +23,7 @@ pub struct ReceiversState {
     address: TextEdit,
     /// Said until the line it is about changes.
     error: Option<(String, Said)>,
-    /// The window is low.
-    pub(super) short: std::cell::Cell<bool>,
+    pub(super) window_h: std::cell::Cell<f32>,
     /// The computers in the order they are shown, this one with them.
     crew: Vec<Member>,
     /// All of them are shown.
@@ -40,6 +39,7 @@ pub struct ReceiversState {
 
 const HERE: &str = "here";
 const CREW: usize = 4;
+const CREW_ROW_H: f32 = 24.0;
 const SETTLE: Duration = Duration::from_secs(4);
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
@@ -54,6 +54,11 @@ struct Member {
     id: String,
     standing: Standing,
     next: Option<(Standing, Instant)>,
+}
+
+/// The window is too low for everything.
+pub fn low(s: &AppState) -> bool {
+    (1.0..720.0).contains(&s.receivers.window_h.get())
 }
 
 fn is_card(r: &Receiver) -> bool {
@@ -435,9 +440,25 @@ pub fn has_crew(s: &AppState) -> bool {
     crew(s).next().is_some()
 }
 
+/// How many of `all` computers stand in the closed list: whole rows that fit beside two chapters.
+fn crew_rows(s: &AppState, all: usize) -> usize {
+    let room = if low(s) { ((s.receivers.window_h.get() - 620.0).max(0.0) / CREW_ROW_H) as usize } else { CREW };
+    match all {
+        _ if all <= (3 + room).min(CREW + 1) => all,
+        _ => (2 + room).min(CREW),
+    }
+}
+
+/// The height the rows of the list take, with its button.
+pub fn crew_height(s: &AppState) -> f32 {
+    let all = crew(s).count() + 1;
+    let closed = crew_rows(s, all);
+    let fold = if closed < all { 1 } else { 0 };
+    CREW_ROW_H * (fold + if s.receivers.crew_open { all } else { closed }) as f32
+}
+
 /// What every computer does for the book that is read, how much of it and how fast.
 pub fn crew_panel(s: &AppState, p: Palette) -> Option<El> {
-    const ROW_H: f32 = 24.0;
     if !has_crew(s) {
         return None;
     }
@@ -497,9 +518,10 @@ pub fn crew_panel(s: &AppState, p: Palette) -> Option<El> {
             let said = tf("receivers.speed", &[("x", &super::book::fmt_times(total))]);
             text(said).key("crew-speed").font(ty::NUM).color(p.text)
         }));
-    let folds = rows.len() > CREW + 1;
+    let closed = crew_rows(s, rows.len());
+    let folds = closed < rows.len();
     let open = s.receivers.crew_open || !folds;
-    let shown = if open { rows.len() } else { CREW };
+    let shown = if open { rows.len() } else { closed };
     let hidden = rows[shown.min(rows.len())..].iter();
     let (more, broken) = (hidden.len(), hidden.filter(|r| r.standing == Standing::Broken).count() as u64);
     let line = |r: &Row| {
@@ -513,7 +535,7 @@ pub fn crew_panel(s: &AppState, p: Palette) -> Option<El> {
         row()
             .key(format!("crew-{}", r.id))
             .w_full()
-            .h(ROW_H)
+            .h(CREW_ROW_H)
             .px(8.0)
             .gap(10.0)
             .center_y()
@@ -536,7 +558,7 @@ pub fn crew_panel(s: &AppState, p: Palette) -> Option<El> {
         .key("crew-scroll")
         .w_full()
         .shrink()
-        .min_h(ROW_H * (rows.len().min(3) as f32 - 0.5))
+        .min_h(CREW_ROW_H * shown.min(2) as f32)
         .scroll(rune::ScrollSpec { stick_bottom: false })
         .scroll_edge_fade(10.0)
         .child(col().w_full().children(rows[..shown].iter().map(line)));
@@ -553,7 +575,7 @@ pub fn crew_panel(s: &AppState, p: Palette) -> Option<El> {
             .role("button")
             .label(said.clone())
             .w_full()
-            .h(ROW_H)
+            .h(CREW_ROW_H)
             .px(8.0)
             .gap(6.0)
             .center_y()
@@ -643,7 +665,7 @@ fn offer(s: &AppState, p: Palette) -> El {
         let said = text(t("receivers.offer")).font(ty::BODY).color(p.text).wrap();
         return col().key("receivers-offer").w_full().gap(12.0).pb(4.0).child(said).children(licence::way(s, p));
     }
-    let short = s.receivers.short.get();
+    let short = low(s);
     let (gap, title) = if short { (10.0, SHORT_TITLE) } else { (16.0, ty::DISPLAY) };
     let centred = |said: String, font, color| text(said).font(font).color(color).align(Align::Center).wrap();
     let point = |said: String| {

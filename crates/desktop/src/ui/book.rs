@@ -3220,11 +3220,14 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
     let crew = linked
         .filter(|b| b.status == "running" && s.book.cast_stage.is_none() && !s.book.m4b_making)
         .and_then(|_| super::receivers::crew_panel(s, p));
+    let beside_crew = crew.is_some();
     // A low window has no room for everything; the progress says as much as the totals.
-    let (beside_crew, tight) = (crew.is_some(), crew.is_some() && s.receivers.short.get());
-    if !tight {
+    if !beside_crew || !super::receivers::low(s) {
         c = c.child(totals);
     }
+    // The voices cannot be changed while the book is read: beside the computers they stand only where all of it fits.
+    let voices = if s.book.voices > 1 { 150.0 } else { 0.0 };
+    let tight = beside_crew && s.receivers.window_h.get() < 730.0 + voices + super::receivers::crew_height(s);
     if let Some(w) = f.warnings.first() {
         c = c.child(text(w.clone()).font(ty::CAPTION).color(p.warn).wrap());
     }
@@ -3985,7 +3988,8 @@ fn progress_block(s: &AppState, p: Palette, b: &BookSummary) -> El {
     }];
     facts.extend(time_left(s, b));
     let speed = if running { tot.speed } else { tot.rtf.filter(|r| *r > 0.0 && b.status == "done").map(|r| 1.0 / r) };
-    if let Some(speed) = speed.filter(|speed| *speed > 0.0 && !making) {
+    let in_panel = running && super::receivers::has_crew(s);
+    if let Some(speed) = speed.filter(|speed| *speed > 0.0 && !making && !in_panel) {
         facts.push(if speed >= 1.0 {
             tf("book.faster", &[("x", &fmt_times(speed))])
         } else {
