@@ -2045,6 +2045,16 @@ def test_a_left_out_chapter_read_again_is_wanted(data, readable):
     assert book._load(data, bid)[0]["skipped"] == [0]
 
 
+def test_chapters_are_left_out_also_when_others_are_added_or_read_again(data, readable):
+    bid = make_texts(data)
+    add(data, bid, [{"title": "New", "text": "The words of a new one."}], skip=[0, 1])
+    _, ctx = asyncio.run(resumed(data, bid))
+    assert ctx.chapters() == [2, 3]
+    asyncio.run(book.book_reread(Ctx(data.root), {"id": bid, "chapters": [3], "skip": [1, 3]}))
+    _, ctx = asyncio.run(resumed(data, bid))
+    assert ctx.chapters() == [0, 3] and book._load(data, bid)[0]["skipped"] == [1]
+
+
 def test_the_speed_is_that_of_the_last_segments():
     b = {"chapters": [{"chars": 10**6}]}
     state = {"status": "running", "chapters": [{}], "audio_s": 1000.0, "elapsed_s": 1000.0}

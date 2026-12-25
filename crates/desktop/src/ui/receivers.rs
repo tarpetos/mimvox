@@ -24,6 +24,8 @@ pub struct ReceiversState {
     error: Option<(String, Said)>,
     /// The window is too low for the large picture.
     pub(super) short: std::cell::Cell<bool>,
+    /// How many computers the window has room for on the Book screen, the others are scrolled to.
+    pub(super) rows: std::cell::Cell<usize>,
     confirm_remove: Option<String>,
     /// The other computers that have worked on what is being made now.
     helping: BTreeSet<String>,
@@ -357,7 +359,6 @@ fn does(work: &Work) -> Option<String> {
 
 /// What every computer does for the book that is read: this one first, then all that are to help.
 pub fn who(s: &AppState, p: Palette) -> Option<El> {
-    const ROWS: usize = 3;
     const ROW_H: f32 = 22.0;
     let used = |r: &&Receiver| r.on && (is_card(r) || licensed(s) && offered(s));
     let helpers: Vec<&Receiver> = s.receivers.list.receivers.iter().filter(used).collect();
@@ -403,12 +404,12 @@ pub fn who(s: &AppState, p: Palette) -> Option<El> {
         line(&r.id, name, tone, said, look.what, &r.work)
     });
     let rows = col().w_full().children(std::iter::once(first).chain(others));
-    let shown = (helpers.len() + 1).min(ROWS) as f32;
-    let more = if helpers.len() + 1 > ROWS { 0.5 } else { 0.0 };
+    let (all, room) = (helpers.len() + 1, s.receivers.rows.get().max(3));
+    let shown = if all > room { room as f32 + 0.5 } else { all as f32 };
     let list = col()
         .key("who-scroll")
         .w_full()
-        .h((shown + more) * ROW_H)
+        .h(shown * ROW_H)
         .scroll(rune::ScrollSpec { stick_bottom: false })
         .scroll_edge_fade(10.0)
         .child(rows);

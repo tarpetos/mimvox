@@ -790,6 +790,7 @@ def _add_chapters(
     chapters: list[dict[str, Any]],
     overrides: dict[str, Any] | None = None,
     source: _Source = _Source(),
+    skip: list[int] | None = None,
 ) -> int:
     """Appends the chapters the book lacks (by text), read on with the voices in ``overrides`` from now on."""
     with _LOCK:
@@ -800,6 +801,7 @@ def _add_chapters(
         new = [c for c in chapters if c["text"] not in have]
         if not new:
             return 0
+        _leave_out(book, state, skip)
         _place_by_list(book, source)
         for i, c in enumerate(new, len(book["chapters"]) + 1):
             c["listed"] = c.get("number") or i
@@ -1096,7 +1098,7 @@ def _set_settings(
 
 @method("book.add")
 async def book_add(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
-    """``{"id", "chapters": [{"title","text","number"?}], "numbers"?, "total"?, "voice_id"?, "voices"?, "cast"?}`` ->
+    """``{"id", "chapters": [{"title","text","number"?}], "numbers"?, "total"?, "skip"?, "voice_id"?, ...}`` ->
     as ``book.get``: adds the chapters the book lacks, read into its folder by ``book.resume`` (with the voices given,
     from now on)."""
     data = config.data_dir(ctx)
@@ -1106,7 +1108,8 @@ async def book_add(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     chapters = _clean_chapters(params.get("chapters"))
     source = _source(params)
     overrides = await _overrides(data, params)
-    added = await aio.run_io(_add_chapters, data, bid, chapters, overrides, source)
+    skip = _skip(params, len((await aio.run_io(_load, data, bid))[0]["chapters"]))
+    added = await aio.run_io(_add_chapters, data, bid, chapters, overrides, source, skip)
     if not added:
         raise EngineError("bad_request", t("book.chapters_already_in"))
     book, state = await aio.run_io(_load, data, bid)
@@ -1375,14 +1378,18 @@ async def _reread_checked(ctx: Context, data: config.DataDir, bid: str, params: 
         chapters = sorted(set(raw))
     else:
         raise EngineError("bad_request", f"'chapters' must be chapter indexes from 0 to {n - 1}")
-    source = _source(params)
+    source, skip = _source(params), _skip(params, n)
     overrides = await _overrides(data, params)
     if chapters:  # a refusal only at the resume would come after the files are gone
-        after = {**book, "settings": dict(book["settings"])}
+        after = {**book, "settings": dict(book["settings"]), "skipped": _still_out(book, chapters, skip)}
         _apply(after, overrides)
         await _readers(ctx, data, after, state)
-    await aio.run_io(_reread, data, bid, book, state, overrides, chapters, source)
+    await aio.run_io(_reread, data, bid, book, state, overrides, chapters, source, skip)
     return {**summary(data, book, state), "settings": book.get("settings"), "chapter_list": _chapter_rows(book, state)}
+
+
+def _still_out(book: dict[str, Any], reread: list[int], skip: list[int] | None) -> list[int]:
+    return [k for k in ((book.get("skipped") or []) if skip is None else skip) if k not in reread]
 
 
 def _files_of_others(state: dict[str, Any], k: int) -> set[str]:
@@ -1398,9 +1405,10 @@ def _reread(
     overrides: dict[str, Any],
     chapters: list[int],
     source: _Source = _Source(),
+    skip: list[int] | None = None,
 ) -> None:
     with _LOCK:
-        rest = [k for k in book.get("skipped") or [] if k not in chapters]
+        rest = _still_out(book, chapters, skip)
         if _apply(book, overrides) | _fill_places(book, source) | _leave_out(book, state, rest):
             _write_book(data, bid, book)
         for k in chapters:

@@ -488,6 +488,15 @@ pub struct BookIdArgs {
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
+pub struct ResumeBookArgs {
+    /// Book id (from start_book or book_status).
+    pub id: String,
+    /// Indexes of the chapters not to read now; [] reads every chapter. Omit to leave out the same ones as before.
+    #[serde(default)]
+    pub skip: Option<Vec<u32>>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
 pub struct JobStatusArgs {
     /// Job id, e.g. "job-3" or "queue-3"; omit to see the queue.
     #[serde(default)]
@@ -3229,8 +3238,10 @@ impl Mimvox {
 
     #[tool(description = "Resume a paused, failed or cancelled book from where it stopped, or put it in the queue \
                           for that while something else is made. Returns its new job.")]
-    async fn resume_book(&self, Parameters(args): Parameters<BookIdArgs>) -> Result<CallToolResult, ErrorData> {
-        Ok(reply(self.start_reading("book.resume", json!({ "id": args.id })).await))
+    async fn resume_book(&self, Parameters(args): Parameters<ResumeBookArgs>) -> Result<CallToolResult, ErrorData> {
+        let mut params = json!({ "id": args.id });
+        put(&mut params, [("skip", args.skip.map(|c| json!(c)))]);
+        Ok(reply(self.start_reading("book.resume", params).await))
     }
 
     #[tool(description = "Change a book: add_chapters it lacks, reread chapters (their files are made again), change \

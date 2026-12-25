@@ -463,7 +463,7 @@
           },
           "chapters": {
             "type": "integer",
-            "description": "Number of chapters"
+            "description": "Chapters to read, those read included; without the ones left out by skip of book.resume"
           },
           "chapters_done": {
             "type": "integer",
@@ -475,6 +475,10 @@
               "null"
             ],
             "description": "Index of the current chapter"
+          },
+          "place": {
+            "type": "integer",
+            "description": "Which of the chapters to read the current one is, from 1"
           },
           "folder": {
             "type": "string",
@@ -561,6 +565,13 @@
               "null"
             ],
             "description": "elapsed_s / audio_s"
+          },
+          "speed": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Seconds of audio made in a second now, over about the last 20 segments; null while the book is not read and until some segments are made"
           },
           "eta_s": {
             "type": [
@@ -750,6 +761,10 @@
                     "done"
                   ]
                 },
+                "skipped": {
+                  "type": "boolean",
+                  "description": "Left out for now by skip of book.resume"
+                },
                 "segment": {
                   "type": "integer",
                   "description": "Segments done"
@@ -899,7 +914,7 @@
                 },
                 "chapters": {
                   "type": "integer",
-                  "description": "Number of chapters"
+                  "description": "Chapters to read, those read included; without the ones left out by skip of book.resume"
                 },
                 "chapters_done": {
                   "type": "integer",
@@ -911,6 +926,10 @@
                     "null"
                   ],
                   "description": "Index of the current chapter"
+                },
+                "place": {
+                  "type": "integer",
+                  "description": "Which of the chapters to read the current one is, from 1"
                 },
                 "folder": {
                   "type": "string",
@@ -997,6 +1016,13 @@
                     "null"
                   ],
                   "description": "elapsed_s / audio_s"
+                },
+                "speed": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "Seconds of audio made in a second now, over about the last 20 segments; null while the book is not read and until some segments are made"
                 },
                 "eta_s": {
                   "type": [
@@ -1131,6 +1157,14 @@
             "minimum": 1,
             "maximum": 99999,
             "description": "How many chapters the source has now, read or not"
+          },
+          "skip": {
+            "type": "array",
+            "description": "As for book.resume; chapters to read again are not left out",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
           },
           "voice_id": {
             "type": "string",
@@ -1305,7 +1339,7 @@
           },
           "chapters": {
             "type": "integer",
-            "description": "Number of chapters"
+            "description": "Chapters to read, those read included; without the ones left out by skip of book.resume"
           },
           "chapters_done": {
             "type": "integer",
@@ -1317,6 +1351,10 @@
               "null"
             ],
             "description": "Index of the current chapter"
+          },
+          "place": {
+            "type": "integer",
+            "description": "Which of the chapters to read the current one is, from 1"
           },
           "folder": {
             "type": "string",
@@ -1403,6 +1441,13 @@
               "null"
             ],
             "description": "elapsed_s / audio_s"
+          },
+          "speed": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Seconds of audio made in a second now, over about the last 20 segments; null while the book is not read and until some segments are made"
           },
           "eta_s": {
             "type": [
@@ -1592,6 +1637,10 @@
                     "done"
                   ]
                 },
+                "skipped": {
+                  "type": "boolean",
+                  "description": "Left out for now by skip of book.resume"
+                },
                 "segment": {
                   "type": "integer",
                   "description": "Segments done"
@@ -1702,6 +1751,14 @@
             "minimum": 1,
             "maximum": 99999,
             "description": "How many chapters the source has now, read or not"
+          },
+          "skip": {
+            "type": "array",
+            "description": "As for book.resume; the indexes of the chapters the book has already",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
           },
           "voice_id": {
             "type": "string",
@@ -1870,7 +1927,7 @@
           },
           "chapters": {
             "type": "integer",
-            "description": "Number of chapters"
+            "description": "Chapters to read, those read included; without the ones left out by skip of book.resume"
           },
           "chapters_done": {
             "type": "integer",
@@ -1882,6 +1939,10 @@
               "null"
             ],
             "description": "Index of the current chapter"
+          },
+          "place": {
+            "type": "integer",
+            "description": "Which of the chapters to read the current one is, from 1"
           },
           "folder": {
             "type": "string",
@@ -1968,6 +2029,13 @@
               "null"
             ],
             "description": "elapsed_s / audio_s"
+          },
+          "speed": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Seconds of audio made in a second now, over about the last 20 segments; null while the book is not read and until some segments are made"
           },
           "eta_s": {
             "type": [
@@ -2157,6 +2225,10 @@
                     "done"
                   ]
                 },
+                "skipped": {
+                  "type": "boolean",
+                  "description": "Left out for now by skip of book.resume"
+                },
                 "segment": {
                   "type": "integer",
                   "description": "Segments done"
@@ -2315,7 +2387,7 @@
     {
       "name": "book.resume",
       "summary": "Resume a paused, failed or cancelled book",
-      "description": "Continues a paused, error, cancelled or new book from the next unfinished segment, with its settings or the ones given here. When only the M4B is missing it makes that, without a voice and without the accent and reference fields; Commercial mode still refuses the model and the voices of the book as for a reading: a named model with reason commercial, auto without a reason when no allowed model speaks the language. For a finished book these are the model and voices it has, whatever voice the request names. A refused request leaves the settings as they were. bad_request for a finished book, unless its M4B is asked for and is not there; busy while a generation runs; not_ready when it must first find who speaks and Character voices are not installed. A book started in the other mode is bad_request with reason personal_book or commercial_book. In Commercial mode a voice for non-commercial use is bad_request with reason personal_voice, and one whose origin is not known with reason voice_origin_unknown and its id as detail: answer with voices.rename and designed_by.",
+      "description": "Continues a paused, error, cancelled or new book from the next unfinished segment, with its settings or the ones given here. When only the M4B is missing it makes that, without a voice and without the accent and reference fields; Commercial mode still refuses the model and the voices of the book as for a reading: a named model with reason commercial, auto without a reason when no allowed model speaks the language. For a finished book these are the model and voices it has, whatever voice the request names. A refused request leaves the settings as they were. bad_request for a finished book, unless skip leaves a chapter to read or its M4B is asked for and is not there; bad_request too when skip leaves out every chapter; busy while a generation runs; not_ready when it must first find who speaks and Character voices are not installed. A book started in the other mode is bad_request with reason personal_book or commercial_book. In Commercial mode a voice for non-commercial use is bad_request with reason personal_voice, and one whose origin is not known with reason voice_origin_unknown and its id as detail: answer with voices.rename and designed_by.",
       "job": true,
       "events": [
         "book.progress",
@@ -2351,6 +2423,14 @@
             "minimum": 1,
             "maximum": 99999,
             "description": "How many chapters the source has now, read or not"
+          },
+          "skip": {
+            "type": "array",
+            "description": "Indexes of the chapters not to read now; a chapter that is read is ignored. The book is done once the others are read. Kept until another list comes, so a request without it leaves out the same ones, and [] reads every chapter; a finished book goes on with a chapter that is not in the list any more",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
           },
           "voice_id": {
             "type": "string",
@@ -2457,7 +2537,7 @@
           },
           "chapters": {
             "type": "integer",
-            "description": "Number of chapters"
+            "description": "Chapters to read, those read included; without the ones left out by skip of book.resume"
           },
           "words": {
             "type": "integer",
@@ -9856,6 +9936,32 @@
                     "no_accent",
                     null
                   ]
+                },
+                "doing": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "What it does now: speech, voice (gives speech the sound of the voice; this computer only), loading the model, waiting, own (work of its own); null while it is not connected",
+                  "enum": [
+                    "speech",
+                    "voice",
+                    "loading",
+                    "waiting",
+                    "own",
+                    null
+                  ]
+                },
+                "made_s": {
+                  "type": "number",
+                  "description": "Seconds of speech it made for the book, text or dub of now; for a book over its pauses"
+                },
+                "speed": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "Seconds of speech it makes in a second, over its last blocks; null until it is known"
                 }
               },
               "required": [
@@ -9873,7 +9979,10 @@
                 "blocks",
                 "speech_s",
                 "trained_voices",
-                "converting"
+                "converting",
+                "doing",
+                "made_s",
+                "speed"
               ]
             }
           },
@@ -9900,11 +10009,49 @@
                 "name"
               ]
             }
+          },
+          "here": {
+            "type": "object",
+            "description": "This computer's own part, as for a receiver",
+            "properties": {
+              "doing": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "What it does now: speech, voice (gives speech the sound of the voice; this computer only), loading the model, waiting, own (work of its own); null while it is not connected",
+                "enum": [
+                  "speech",
+                  "voice",
+                  "loading",
+                  "waiting",
+                  "own",
+                  null
+                ]
+              },
+              "made_s": {
+                "type": "number",
+                "description": "Seconds of speech it made for the book, text or dub of now; for a book over its pauses"
+              },
+              "speed": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Seconds of speech it makes in a second, over its last blocks; null until it is known"
+              }
+            },
+            "required": [
+              "doing",
+              "made_s",
+              "speed"
+            ]
           }
         },
         "required": [
           "receivers",
-          "cards"
+          "cards",
+          "here"
         ]
       }
     },
@@ -10064,6 +10211,32 @@
                     "no_accent",
                     null
                   ]
+                },
+                "doing": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "What it does now: speech, voice (gives speech the sound of the voice; this computer only), loading the model, waiting, own (work of its own); null while it is not connected",
+                  "enum": [
+                    "speech",
+                    "voice",
+                    "loading",
+                    "waiting",
+                    "own",
+                    null
+                  ]
+                },
+                "made_s": {
+                  "type": "number",
+                  "description": "Seconds of speech it made for the book, text or dub of now; for a book over its pauses"
+                },
+                "speed": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "Seconds of speech it makes in a second, over its last blocks; null until it is known"
                 }
               },
               "required": [
@@ -10081,7 +10254,10 @@
                 "blocks",
                 "speech_s",
                 "trained_voices",
-                "converting"
+                "converting",
+                "doing",
+                "made_s",
+                "speed"
               ]
             }
           },
@@ -10108,11 +10284,49 @@
                 "name"
               ]
             }
+          },
+          "here": {
+            "type": "object",
+            "description": "This computer's own part, as for a receiver",
+            "properties": {
+              "doing": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "What it does now: speech, voice (gives speech the sound of the voice; this computer only), loading the model, waiting, own (work of its own); null while it is not connected",
+                "enum": [
+                  "speech",
+                  "voice",
+                  "loading",
+                  "waiting",
+                  "own",
+                  null
+                ]
+              },
+              "made_s": {
+                "type": "number",
+                "description": "Seconds of speech it made for the book, text or dub of now; for a book over its pauses"
+              },
+              "speed": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Seconds of speech it makes in a second, over its last blocks; null until it is known"
+              }
+            },
+            "required": [
+              "doing",
+              "made_s",
+              "speed"
+            ]
           }
         },
         "required": [
           "receivers",
-          "cards"
+          "cards",
+          "here"
         ]
       }
     },
@@ -10284,6 +10498,32 @@
                     "no_accent",
                     null
                   ]
+                },
+                "doing": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "What it does now: speech, voice (gives speech the sound of the voice; this computer only), loading the model, waiting, own (work of its own); null while it is not connected",
+                  "enum": [
+                    "speech",
+                    "voice",
+                    "loading",
+                    "waiting",
+                    "own",
+                    null
+                  ]
+                },
+                "made_s": {
+                  "type": "number",
+                  "description": "Seconds of speech it made for the book, text or dub of now; for a book over its pauses"
+                },
+                "speed": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "Seconds of speech it makes in a second, over its last blocks; null until it is known"
                 }
               },
               "required": [
@@ -10301,7 +10541,10 @@
                 "blocks",
                 "speech_s",
                 "trained_voices",
-                "converting"
+                "converting",
+                "doing",
+                "made_s",
+                "speed"
               ]
             }
           },
@@ -10328,11 +10571,49 @@
                 "name"
               ]
             }
+          },
+          "here": {
+            "type": "object",
+            "description": "This computer's own part, as for a receiver",
+            "properties": {
+              "doing": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "What it does now: speech, voice (gives speech the sound of the voice; this computer only), loading the model, waiting, own (work of its own); null while it is not connected",
+                "enum": [
+                  "speech",
+                  "voice",
+                  "loading",
+                  "waiting",
+                  "own",
+                  null
+                ]
+              },
+              "made_s": {
+                "type": "number",
+                "description": "Seconds of speech it made for the book, text or dub of now; for a book over its pauses"
+              },
+              "speed": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Seconds of speech it makes in a second, over its last blocks; null until it is known"
+              }
+            },
+            "required": [
+              "doing",
+              "made_s",
+              "speed"
+            ]
           }
         },
         "required": [
           "receivers",
-          "cards"
+          "cards",
+          "here"
         ]
       }
     },
@@ -10492,6 +10773,32 @@
                     "no_accent",
                     null
                   ]
+                },
+                "doing": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "What it does now: speech, voice (gives speech the sound of the voice; this computer only), loading the model, waiting, own (work of its own); null while it is not connected",
+                  "enum": [
+                    "speech",
+                    "voice",
+                    "loading",
+                    "waiting",
+                    "own",
+                    null
+                  ]
+                },
+                "made_s": {
+                  "type": "number",
+                  "description": "Seconds of speech it made for the book, text or dub of now; for a book over its pauses"
+                },
+                "speed": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "Seconds of speech it makes in a second, over its last blocks; null until it is known"
                 }
               },
               "required": [
@@ -10509,7 +10816,10 @@
                 "blocks",
                 "speech_s",
                 "trained_voices",
-                "converting"
+                "converting",
+                "doing",
+                "made_s",
+                "speed"
               ]
             }
           },
@@ -10536,11 +10846,49 @@
                 "name"
               ]
             }
+          },
+          "here": {
+            "type": "object",
+            "description": "This computer's own part, as for a receiver",
+            "properties": {
+              "doing": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "What it does now: speech, voice (gives speech the sound of the voice; this computer only), loading the model, waiting, own (work of its own); null while it is not connected",
+                "enum": [
+                  "speech",
+                  "voice",
+                  "loading",
+                  "waiting",
+                  "own",
+                  null
+                ]
+              },
+              "made_s": {
+                "type": "number",
+                "description": "Seconds of speech it made for the book, text or dub of now; for a book over its pauses"
+              },
+              "speed": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Seconds of speech it makes in a second, over its last blocks; null until it is known"
+              }
+            },
+            "required": [
+              "doing",
+              "made_s",
+              "speed"
+            ]
           }
         },
         "required": [
           "receivers",
-          "cards"
+          "cards",
+          "here"
         ]
       }
     },
@@ -10974,7 +11322,7 @@
     {
       "name": "receivers",
       "job": false,
-      "description": "Sent whenever a receiver was added, changed or removed, or its connection or state changed: the list of receivers.list.",
+      "description": "Sent whenever a receiver was added, changed or removed, or its connection or state changed, and while speech is made, at most once a second: the list of receivers.list.",
       "data": {
         "type": "object",
         "properties": {
@@ -11111,6 +11459,32 @@
                     "no_accent",
                     null
                   ]
+                },
+                "doing": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "What it does now: speech, voice (gives speech the sound of the voice; this computer only), loading the model, waiting, own (work of its own); null while it is not connected",
+                  "enum": [
+                    "speech",
+                    "voice",
+                    "loading",
+                    "waiting",
+                    "own",
+                    null
+                  ]
+                },
+                "made_s": {
+                  "type": "number",
+                  "description": "Seconds of speech it made for the book, text or dub of now; for a book over its pauses"
+                },
+                "speed": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "Seconds of speech it makes in a second, over its last blocks; null until it is known"
                 }
               },
               "required": [
@@ -11128,7 +11502,10 @@
                 "blocks",
                 "speech_s",
                 "trained_voices",
-                "converting"
+                "converting",
+                "doing",
+                "made_s",
+                "speed"
               ]
             }
           },
@@ -11155,11 +11532,49 @@
                 "name"
               ]
             }
+          },
+          "here": {
+            "type": "object",
+            "description": "This computer's own part, as for a receiver",
+            "properties": {
+              "doing": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "What it does now: speech, voice (gives speech the sound of the voice; this computer only), loading the model, waiting, own (work of its own); null while it is not connected",
+                "enum": [
+                  "speech",
+                  "voice",
+                  "loading",
+                  "waiting",
+                  "own",
+                  null
+                ]
+              },
+              "made_s": {
+                "type": "number",
+                "description": "Seconds of speech it made for the book, text or dub of now; for a book over its pauses"
+              },
+              "speed": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Seconds of speech it makes in a second, over its last blocks; null until it is known"
+              }
+            },
+            "required": [
+              "doing",
+              "made_s",
+              "speed"
+            ]
           }
         },
         "required": [
           "receivers",
-          "cards"
+          "cards",
+          "here"
         ]
       }
     },
@@ -12154,9 +12569,13 @@
             "type": "integer",
             "description": "Current chapter index"
           },
+          "place": {
+            "type": "integer",
+            "description": "Which of the chapters to read the current one is, from 1"
+          },
           "chapters": {
             "type": "integer",
-            "description": "Chapters"
+            "description": "Chapters to read, those read included; without the ones left out by skip of book.resume"
           },
           "title": {
             "type": "string",
@@ -12192,6 +12611,13 @@
               "null"
             ],
             "description": "elapsed_s / audio_s"
+          },
+          "speed": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Seconds of audio made in a second now, over about the last 20 segments; null while the book is not read and until some segments are made"
           },
           "eta_s": {
             "type": [
@@ -12247,6 +12673,7 @@
         "required": [
           "id",
           "chapter",
+          "place",
           "chapters",
           "percent"
         ]
@@ -12322,6 +12749,13 @@
             ],
             "description": "Real-time factor of this chapter"
           },
+          "speed": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Seconds of audio made in a second now, over about the last 20 segments; null while the book is not read and until some segments are made"
+          },
           "eta_s": {
             "type": [
               "number",
@@ -12380,7 +12814,7 @@
           },
           "chapters": {
             "type": "integer",
-            "description": "Chapters"
+            "description": "Chapters to read, those read included; without the ones left out by skip of book.resume"
           },
           "retries": {
             "type": "integer",
@@ -12412,6 +12846,13 @@
               "null"
             ],
             "description": "elapsed_s / audio_s"
+          },
+          "speed": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Seconds of audio made in a second now, over about the last 20 segments; null while the book is not read and until some segments are made"
           },
           "eta_s": {
             "type": [
@@ -12584,7 +13025,7 @@
           },
           "chapters": {
             "type": "integer",
-            "description": "Number of chapters"
+            "description": "Chapters to read, those read included; without the ones left out by skip of book.resume"
           },
           "chapters_done": {
             "type": "integer",
@@ -12596,6 +13037,10 @@
               "null"
             ],
             "description": "Index of the current chapter"
+          },
+          "place": {
+            "type": "integer",
+            "description": "Which of the chapters to read the current one is, from 1"
           },
           "folder": {
             "type": "string",
@@ -12675,6 +13120,13 @@
               "null"
             ],
             "description": "elapsed_s / audio_s"
+          },
+          "speed": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Seconds of audio made in a second now, over about the last 20 segments; null while the book is not read and until some segments are made"
           },
           "eta_s": {
             "type": [

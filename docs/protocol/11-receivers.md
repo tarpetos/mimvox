@@ -341,7 +341,7 @@ an engine of its own that sees only card `n` (`CUDA_VISIBLE_DEVICES`, `HIP_VISIB
 
 ## Methods and events of a host
 
-- `receivers.list`: `{"receivers":[{"id","address","name","on","connected","reason","by","system","device","models","busy","blocks","speech_s","trained_voices","converting"}],"cards":[{"address","name"}]}`,
+- `receivers.list`: `{"receivers":[{"id","address","name","on","connected","reason","by","system","device","models","busy","blocks","speech_s","trained_voices","converting","doing","made_s","speed"}],"cards":[{"address","name"}],"here":{"doing","made_s","speed"}}`,
   the address without its code, empty for one known by its code alone, `by` the other host when `reason` is `busy`. `blocks` and `speech_s` count since the engine started. `cards`: the other NVIDIA cards of the
   computer, in the order CUDA numbers them. `trained_voices`: whether trained voices may be sent there; true unless it was
   turned off, and always for a second card. `converting`: null while it is not connected, else `ready`, `sending` (a voice is on its way),
@@ -351,7 +351,11 @@ an engine of its own that sees only card `n` (`CUDA_VISIBLE_DEVICES`, `HIP_VISIB
   With `trained_voices: false` the receiver deletes those it has, and the next block is converted on the host.
   Adding a host and port that are there already gives them the new code and turns them on. A code alone and an address
   with the same code are one receiver, which keeps the address.
-- Event `receivers` with that list, whenever a connection or a state changes.
+- `doing`: `speech`, `loading` (the model), `waiting`, `own` (it works for itself) or null while it is not connected.
+  `made_s`: seconds of speech of its blocks that the book, text or dub of now uses; it starts again with the next job, and
+  a book goes on with it after a pause. `speed`: seconds of speech in a second of work over its last five blocks. `here`
+  is the same for the host, which can also be at `voice`: it gives made speech the sound of the voice.
+- Event `receivers` with that list, whenever a connection, a state or these numbers change, at most once a second.
 - Kept in `<data>/receivers.json`, readable by its owner only, because it holds the codes. A drive without
   access lists, such as exFAT, cannot keep that; the log then says so.
 
