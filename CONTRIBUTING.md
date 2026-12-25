@@ -40,7 +40,7 @@ Pull requests run one workflow, `.github/workflows/ci.yml`: the title check, the
 ```
 uvx ruff@0.17.5 format --check . && uvx ruff@0.17.5 check .
 cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace
-uv run --group test pytest
+uv run --group test pytest -n auto
 ```
 
 To try the app after a change, build it with `cargo build -p mimvox --profile fast` (`target/fast/mimvox`): the

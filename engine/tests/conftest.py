@@ -5,6 +5,14 @@ import pytest
 from mimvox_engine import licence, textimport, watermark, workerproc
 
 
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_makereport():
+    """pytest-xdist can't send a printed text with broken characters, and some tests print them on purpose."""
+    report = yield
+    report.sections = [(name, text.encode(errors="backslashreplace").decode()) for name, text in report.sections]
+    return report
+
+
 @pytest.fixture(autouse=True)
 def marked(monkeypatch):
     """Most tests only need to know what was marked: these paths."""

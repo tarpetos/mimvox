@@ -8,6 +8,11 @@ use crate::state::AppState;
 const SIZES: [(f32, f32); 2] = [(1040.0, 620.0), (1040.0, 700.0)];
 const SLACK: f32 = 0.5;
 
+thread_local! {
+    /// Handed from one drawing to the next: with the lines it has shaped, the next one takes a fraction of the time.
+    static TEXT: std::cell::Cell<Option<TextSystem>> = const { std::cell::Cell::new(None) };
+}
+
 fn outside(inner: [f32; 4], outer: [f32; 4]) -> f32 {
     [outer[0] - inner[0], outer[1] - inner[1], inner[2] - outer[2], inner[3] - outer[3]].into_iter().fold(0.0, f32::max)
 }
@@ -15,7 +20,9 @@ fn outside(inner: [f32; 4], outer: [f32; 4]) -> f32 {
 fn misfits(scene: &str, apply: fn(&mut AppState), size: (f32, f32)) -> Vec<String> {
     let mut state = AppState::default();
     apply(&mut state);
-    let text = TextSystem::new(&[crate::NOTO_REGULAR, crate::NOTO_BOLD], ("Noto Sans", "Noto Sans"));
+    let text = TEXT
+        .take()
+        .unwrap_or_else(|| TextSystem::new(&[crate::NOTO_REGULAR, crate::NOTO_BOLD], ("Noto Sans", "Noto Sans")));
     let mut rt = Runtime::with_text(state, super::view, size, Env::new(true, 1.0), text);
     rt.frame(0.0);
     for _ in 0..40 {
@@ -62,6 +69,7 @@ fn misfits(scene: &str, apply: fn(&mut AppState), size: (f32, f32)) -> Vec<Strin
             out.push(format!("{scene} {}x{} {:?} {}: {}", size.0, size.1, f.text, f.path, why.join(", ")));
         }
     }
+    TEXT.set(Some(rt.text));
     out
 }
 
@@ -70,13 +78,13 @@ fn every_text_fits_its_box_in_every_language() {
     let _heavy = super::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
     let mut all = Vec::new();
     for lang in Lang::ALL {
-        i18n::set_for_thread(lang);
+        // Rune keeps one language for the whole process, so the threads share the scenes, not the languages.
         rune::text::set_language(Some(lang.code()));
-        for &(scene, apply) in super::all_scenes() {
-            for size in SIZES {
-                all.extend(misfits(scene, apply, size).into_iter().map(|m| format!("{}: {m}", lang.code())));
-            }
-        }
+        let found = super::each_scene(|scene, apply| {
+            i18n::set_for_thread(lang);
+            SIZES.into_iter().flat_map(|size| misfits(scene, apply, size)).collect()
+        });
+        all.extend(found.into_iter().map(|m| format!("{}: {m}", lang.code())));
     }
     assert!(all.is_empty(), "{} texts do not fit:\n{}", all.len(), all.join("\n"));
 }

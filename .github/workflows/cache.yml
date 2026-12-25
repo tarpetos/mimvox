@@ -1,0 +1,32 @@
+name: Build cache
+
+# Pull requests can only read a cache of their own or of master, so the crates Mimvox depends on are built here.
+on:
+  push:
+    branches: [master]
+    paths: [Cargo.lock, "**/Cargo.toml", .github/workflows/cache.yml, .github/workflows/lint.yml, .github/workflows/test.yml]
+  # GitHub deletes a cache nobody used for 7 days, and a new Rust needs a new one.
+  schedule:
+    - cron: "17 3 */3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cache
+  cancel-in-progress: false
+
+jobs:
+  lint:
+    name: Lint
+    uses: ./.github/workflows/lint.yml
+    with:
+      rust: true
+
+  test:
+    name: Tests
+    uses: ./.github/workflows/test.yml
+    with:
+      rust: true
+      build_only: true

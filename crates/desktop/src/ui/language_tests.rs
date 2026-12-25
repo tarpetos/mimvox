@@ -33,20 +33,18 @@ fn switching_the_language_leaves_no_text_in_the_old_one() {
         apply(&mut s);
         s
     };
-    let mut stale = Vec::new();
-    for &(scene, apply) in super::all_scenes() {
+    let stale = super::each_scene(|scene, apply| {
         let old = texts(render(Lang::Uk, apply));
         let mut switched = render(Lang::Uk, apply);
         i18n::set_for_thread(Lang::En);
         super::shell::language_changed(&mut switched);
         let want = texts(render(Lang::En, apply));
         i18n::set_for_thread(Lang::En);
-        stale.extend(
-            texts(switched)
-                .into_iter()
-                .filter(|t| old.contains(t) && !want.contains(t))
-                .map(|t| format!("{scene}: {t:?}")),
-        );
-    }
+        texts(switched)
+            .into_iter()
+            .filter(|t| old.contains(t) && !want.contains(t))
+            .map(|t| format!("{scene}: {t:?}"))
+            .collect()
+    });
     assert!(stale.is_empty(), "{} texts stay in the old language:\n{}", stale.len(), stale.join("\n"));
 }

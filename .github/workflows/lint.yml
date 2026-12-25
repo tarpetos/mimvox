@@ -20,6 +20,9 @@ permissions:
 env:
   RUFF_VERSION: "0.17.5"
   CARGO_TERM_COLOR: always
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  # For the App Store build. On every step, or the crates of the others are built twice.
+  MACOSX_DEPLOYMENT_TARGET: "14.0"
 
 jobs:
   python:
@@ -70,6 +73,11 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         if: inputs.rust && matrix.os
+        with:
+          # Lint and Tests build different things: with one key, Tests never found its own.
+          shared-key: lint
+          # A cache saved in a pull request is of no use to the next one, see cache.yml.
+          save-if: ${{ github.ref == 'refs/heads/master' }}
 
       - name: Linux build dependencies
         if: inputs.rust && matrix.os && runner.os == 'Linux'
@@ -88,7 +96,5 @@ jobs:
 
       - name: cargo clippy of the App Store build
         if: inputs.rust && matrix.os && runner.os == 'macOS'
-        env:
-          MACOSX_DEPLOYMENT_TARGET: "14.0"
         run: cargo clippy -p mimvox --all-targets --no-default-features --features appstore -- -D warnings
 

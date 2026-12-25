@@ -161,6 +161,27 @@ pub const SCENES: &[Scene] = &[
 
 type Scene = (&'static str, fn(&mut AppState));
 
+/// What `check` returns for each scene, in the scenes' order, made on every processor core.
+#[cfg(test)]
+fn each_scene(check: impl Fn(&'static str, fn(&mut AppState)) -> Vec<String> + Sync) -> Vec<String> {
+    let scenes = all_scenes();
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let work = || {
+        let mut done = Vec::new();
+        while let Some(&(name, apply)) = scenes.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
+            done.push((name, check(name, apply)));
+        }
+        done
+    };
+    let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
+    let mut found: Vec<_> = std::thread::scope(|scope| {
+        let threads: Vec<_> = (0..threads).map(|_| scope.spawn(work)).collect();
+        threads.into_iter().flat_map(|t| t.join().unwrap()).collect()
+    });
+    found.sort_by_key(|(name, _)| scenes.iter().position(|(scene, _)| scene == name));
+    found.into_iter().flat_map(|(_, lines)| lines).collect()
+}
+
 pub fn all_scenes() -> &'static [Scene] {
     static ALL: OnceLock<Vec<Scene>> = OnceLock::new();
     ALL.get_or_init(|| {
