@@ -1400,7 +1400,8 @@ async fn jobs_go_on_after_mimvox_restarts() {
     assert_eq!(mcp.queue_of(1).await, ["tts.generate running"]);
     let speech = mcp.begin("speak", json!({ "text": "Hi.", "include_audio": false })).await;
     mcp.queue_of(2).await;
-    assert_eq!(mcp.queue_of(2).await, ["tts.generate running", "tts.generate waiting"]);
+    let take = mcp.begin("design_voice", json!({ "text": "Hello.", "language": "en", "include_audio": false })).await;
+    assert_eq!(mcp.queue_of(3).await, ["tts.generate running", "tts.generate waiting", "voices.design waiting"]);
 
     api = api.restart().await;
     for (id, what) in [(runs, "the one that ran"), (speech, "the one that waited")] {
@@ -1409,6 +1410,8 @@ async fn jobs_go_on_after_mimvox_restarts() {
         assert!(done["job"].as_str().unwrap().starts_with("queue-"), "{what}: {done}");
         assert!(Path::new(done["path"].as_str().unwrap()).is_file(), "{what}: {done}");
     }
+    let made = mcp.answer(take).await["structuredContent"].clone();
+    assert!(made["take"].is_string() && Path::new(made["path"].as_str().unwrap()).is_file(), "{made}");
     mcp.queue_of(0).await;
     assert!(api.data.is_dir());
 }
@@ -1629,6 +1632,49 @@ async fn design_takes_kept_and_deleted() {
         tokio::time::sleep(Duration::from_millis(100)).await;
     }
     assert!(marker.is_file(), "cancelling design_voice did not cancel the take");
+}
+
+#[tokio::test]
+async fn design_takes_wait_in_the_queue() {
+    let api = api(None).await;
+    let home = tempfile::tempdir().unwrap();
+    let mut mcp = Mcp::start(&api.url, home.path(), &[], &[]).await;
+    let design = |text: &str| json!({ "text": text, "language": "en", "include_audio": false });
+
+    let book = mcp.ok("start_book", long_book(40)).await;
+    let id = mcp.begin("design_voice", design("Hello there.")).await;
+    mcp.queue_of(2).await;
+    let mut briefly = design("Later.");
+    briefly["timeout_s"] = json!(1);
+    let waits = mcp.ok("design_voice", briefly).await;
+    assert_eq!((&waits["state"], &waits["ahead"]), (&json!("waiting"), &json!(2)), "{waits}");
+    let gone = mcp.begin("design_voice", design("Never.")).await;
+    assert_eq!(mcp.queue_of(4).await[1..], ["voices.design waiting"; 3]);
+    let cancel = json!({ "requestId": gone, "reason": "test" });
+    mcp.send(json!({ "jsonrpc": "2.0", "method": "notifications/cancelled", "params": cancel })).await;
+    mcp.queue_of(3).await;
+    mcp.ok("cancel_job", json!({ "job": book["job"] })).await;
+
+    let made = mcp.answer(id).await["structuredContent"].clone();
+    assert!(Path::new(made["path"].as_str().unwrap()).is_file(), "{made}");
+    let told = format!("call-{id}");
+    assert!(mcp.notes.iter().any(|n| n["params"]["progressToken"] == told.as_str()), "its place was not told");
+    let later = mcp.ok("wait_job", json!({ "job": waits["job"], "timeout_s": 20 })).await;
+    assert_eq!((&later["state"], &later["result"]["text"]), (&json!("done"), &json!("Later.")), "{later}");
+    assert_eq!(mcp.ok("list_design_takes", json!({})).await["takes"].as_array().unwrap().len(), 2);
+
+    // Cancelled while it is made, after its wait.
+    let speech = json!({ "text": "One. Two. Three. Four. Five.", "timeout_s": 1, "include_audio": false });
+    assert_eq!(mcp.ok("speak", speech).await["state"], "running");
+    let id = mcp.begin("design_voice", design("A slow one.")).await;
+    mcp.queue_of(2).await;
+    while mcp.queue_of(1).await != ["voices.design running"] {
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    let cancel = json!({ "requestId": id, "reason": "test" });
+    mcp.send(json!({ "jsonrpc": "2.0", "method": "notifications/cancelled", "params": cancel })).await;
+    mcp.queue_of(0).await;
+    assert!(api.data.join("design-cancelled").is_file());
 }
 
 #[tokio::test]

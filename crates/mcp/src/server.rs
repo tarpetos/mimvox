@@ -37,6 +37,8 @@ const EVENTS_CONNECT: Duration = Duration::from_secs(10);
 const QUEUE_LOOK: Duration = Duration::from_secs(10);
 /// The end of an engine comes before the word of what becomes of its job.
 const AFTER_ENGINE: Duration = Duration::from_secs(1);
+/// A take that has to wait is answered at once, one that is made only when it is ready.
+const QUEUED_AT_ONCE: Duration = Duration::from_millis(500);
 const SPEAK_TIMEOUT_S: u64 = 600;
 const VIDEO_TIMEOUT_S: u64 = 1800;
 const WAIT_TIMEOUT_S: u64 = 300;
@@ -308,6 +310,9 @@ pub struct DesignArgs {
     /// Return the audio itself when it is at most 4 MB (default true); the file path is always returned.
     #[serde(default)]
     pub include_audio: Option<bool>,
+    /// Seconds to wait for a take that has to wait in the queue (default 600); after that wait_job follows it.
+    #[serde(default)]
+    pub timeout_s: Option<u64>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -1768,7 +1773,12 @@ impl Mimvox {
         Ok(res)
     }
 
-    async fn design_inner(&self, args: DesignArgs, cancel: &CancellationToken) -> Result<CallToolResult, ApiError> {
+    async fn design_inner(
+        &self,
+        args: DesignArgs,
+        progress: Option<&mut Progress>,
+        cancel: &CancellationToken,
+    ) -> Result<CallToolResult, ApiError> {
         let mut params = json!({ "language": args.language, "text": args.text });
         if let Some(model) = args.model {
             params["model"] = json!(model);
@@ -1782,12 +1792,29 @@ impl Mimvox {
         if let Some(loudness) = args.loudness {
             params["loudness"] = json!(loudness);
         }
-        let take = tokio::select! {
-            take = self.api.rpc("voices.design", params) => take?,
-            _ = cancel.cancelled() => {
-                let _ = self.api.rpc("voices.design_cancel", json!({})).await;
-                return Err(ApiError::new("cancelled", "the request was cancelled, and so was the take"));
+        let started = self.start("voices.design", params);
+        tokio::pin!(started);
+        let answer = tokio::select! {
+            answer = &mut started => answer?,
+            // Without its job, the cancel would stop the take that another program has made.
+            _ = cancel.cancelled() => match tokio::time::timeout(QUEUED_AT_ONCE, &mut started).await {
+                Ok(answer) => answer?,
+                Err(_) => {
+                    let _ = self.api.rpc("voices.design_cancel", json!({})).await;
+                    return Err(ApiError::new("cancelled", "the request was cancelled, and so was the take"));
+                }
             }
+        };
+        let take = match answer["job"].as_str() {
+            Some(job) => {
+                let mut job = job.to_string();
+                let timeout = timeout_of(args.timeout_s, SPEAK_TIMEOUT_S);
+                match self.follow(&mut job, "voices.design_cancel", timeout, progress, cancel).await? {
+                    Ran::Done(take) => take,
+                    Ran::Running => return Ok(ok(self.still_running(&job, "making the take", "").await)),
+                }
+            }
+            None => answer,
         };
         let path = take["path"].as_str().unwrap_or_default().to_string();
         let summary = json!({
@@ -2436,8 +2463,7 @@ impl Mimvox {
                     "voice": voice["name"],
                     "voice_id": id,
                     "message": "training in the background (minutes to hours): follow it with wait_job (progress per \
-                                epoch) or status; what is asked for meanwhile waits in the queue, and design_voice \
-                                answers not_ready until it ends",
+                                epoch) or status; what is asked for meanwhile waits in the queue",
                 });
                 if started["queued"] == true {
                     out["state"] = json!("waiting");
@@ -3308,18 +3334,22 @@ impl Mimvox {
     }
 
     #[tool(description = "Make a new voice with no recording, from a description, and hear it say the text. Waits \
-                          for the take (seconds; the first load of VoxCPM2 or Qwen3-TTS adds about 15 s) and returns \
+                          for the take (seconds; the first load of VoxCPM2 or Qwen3-TTS adds about 15 s), in the \
+                          queue too, and returns \
                           its id, path, a mimvox://file/ link and, up to 4 MB, the audio. Every take is kept (the \
                           last 40); keep_design_take saves one as a voice for speak. Each call makes a different \
-                          person. A take cannot wait in the queue: on busy or not_ready, wait for the job that runs \
-                          (job_status without a job lists the queue) and call again. Cancelling the call stops the \
-                          take.")]
+                          person. When the take waits in the queue longer than timeout_s, the answer is its job: \
+                          wait_job then gives the take as its result. Cancelling the call stops the take, or takes \
+                          it out of the queue.")]
     async fn design_voice(
         &self,
         Parameters(args): Parameters<DesignArgs>,
+        meta: RequestMetaObject,
+        peer: Peer<RoleServer>,
         cancel: CancellationToken,
     ) -> Result<CallToolResult, ErrorData> {
-        Ok(self.design_inner(args, &cancel).await.unwrap_or_else(|e| fail(&e)))
+        let mut progress = Progress::new(&meta, peer);
+        Ok(self.design_inner(args, progress.as_mut(), &cancel).await.unwrap_or_else(|e| fail(&e)))
     }
 
     #[tool(

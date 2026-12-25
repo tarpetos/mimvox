@@ -44,8 +44,10 @@ talk it into sending texts and voices to a stranger's computer. They are refused
 
 - **The queue.** Every tool that starts a job sends it with `"queue": true` ([The queue](09-http-api.md#the-queue)), so
   it waits instead of answering `busy`. `export_video` asks without it first: the engine makes a video beside speech, and
-  only a second video has to wait. `voices.design` starts no job, so `design_voice` still answers `busy`. A Mimvox without
-  the queue ignores the field.
+  only a second video has to wait. A Mimvox without the queue ignores the field.
+- **`design_voice`**: `voices.design` answers with the take itself when it need not wait. One that waits has a job, whose
+  result is the take; `timeout_s` counts only for it. When Mimvox stops while a take is made without a job, the call
+  ends with an error.
 - `timeout_s` counts the time in the queue too: a call never lasts longer than it says. A tool that waits past it
   answers with the job, which goes on: `state` `running`, or `waiting` with `ahead` (the jobs before it), `queue_paused`
   (the queue is held in the app) and a `message` with what to do next.
@@ -78,11 +80,11 @@ talk it into sending texts and voices to a stranger's computer. They are refused
   queue as `waiting`. Only what this server started, or saw progress of, is known as a training.
 - **`manage_voice`** never falls back to a default voice.
 - **Progress.** When a `speak`, `export_video`, `subtitle_video`, `export_subtitles`, `dub_video`, `transcribe`,
-  `respeak`, `convert_voice`, `split_tracks`, `change_track_voice`, `export_tracks` or `wait_job` call carries a
-  `progressToken`, each progress event of its job becomes a `notifications/progress`: `pct` / `percent` out of 100
-  (`train.progress`, `book.progress`, `redub.progress`, `video.progress`, `voices.media.progress`), or the chunk count out of `segments` (`tts.chunk`),
-  with the event name and stage as the message. While the job waits in the queue, a notification every 10 s tells its
-  place as the message; its value grows by 0.001. Values only increase.
+  `respeak`, `convert_voice`, `split_tracks`, `change_track_voice`, `export_tracks`, `design_voice` or `wait_job` call
+  carries a `progressToken`, each progress event of its job becomes a `notifications/progress`: `pct` / `percent` out of
+  100 (`train.progress`, `book.progress`, `redub.progress`, `video.progress`, `voices.media.progress`), or the chunk
+  count out of `segments` (`tts.chunk`), with the event name and stage as the message. While the job waits in the queue,
+  a notification every 10 s tells its place as the message; its value grows by 0.001. Values only increase.
 - **Errors** are tool results with `isError`: the text `<code>: <message>` and `structuredContent`
   `{"error":{"code","message","http_status","reason"?,"detail"?}}`, the code being the engine's (`bad_request`, `not_found`, `busy`, ...),
   the API's (`unauthorized` with how to give the token, `forbidden`, `too_large`, `timeout`) or the client's own:
