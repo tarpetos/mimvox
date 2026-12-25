@@ -205,6 +205,9 @@
   teraz w tej samej kolejce co Twoje, zamiast być odrzucone, bo Mimvox jest zajęty. Widać je w zakładce **Kolejka**,
   gdzie można je usunąć lub zatrzymać, a po ponownym uruchomieniu jest kontynuowane. Programy proszą o to przez
   `"queue": true` w `/rpc`.
+* **Drugie naciśnięcie Generuj nie zatrzymuje mowy:** na karcie Mowa w miejscu **Generuj** pojawia się **Zatrzymaj**,
+  więc dwuklik na **Generuj** rozpoczynał tworzenie mowy i od razu je zatrzymywał. Teraz Mimvox pomija naciśnięcie
+  **Zatrzymaj** w pierwszej chwili po **Generuj**.
 
 ## 0.13.3
 

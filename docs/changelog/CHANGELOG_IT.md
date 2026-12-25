@@ -209,6 +209,9 @@
   assistente IA ora aspetta nella stessa coda dei tuoi, invece di essere rifiutato perché Mimvox è occupato. Compare
   nella scheda **Coda**, dove puoi rimuoverlo o fermarlo, e dopo un riavvio va avanti. I programmi lo chiedono con
   `"queue": true` in `/rpc`.
+* **Un secondo clic su Genera non ferma il parlato:** in Parla, **Ferma** prende il posto di **Genera**, quindi un
+  doppio clic su **Genera** avviava il parlato e lo fermava subito. Ora Mimvox ignora un clic su **Ferma** nel primo
+  istante dopo **Genera**.
 
 ## 0.13.3
 

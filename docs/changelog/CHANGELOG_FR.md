@@ -228,6 +228,9 @@
   un assistant IA attend désormais dans la même file que les vôtres, au lieu d’être refusée parce que Mimvox est occupé.
   Elle apparaît dans l’onglet **File**, où vous pouvez la retirer ou l’arrêter, et elle continue après un redémarrage.
   Les programmes le demandent avec `"queue": true` dans `/rpc`.
+* **Un second clic sur Générer n'arrête pas la parole :** dans Parler, **Arrêter** prend la place de **Générer** ; un
+  double-clic sur **Générer** lançait donc la parole et l'arrêtait aussitôt. Mimvox ignore maintenant un clic sur
+  **Arrêter** au tout premier instant après **Générer**.
 
 ## 0.13.3
 

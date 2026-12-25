@@ -209,6 +209,9 @@
   IA ahora espera en la misma cola que los tuyos, en vez de rechazarse porque Mimvox está ocupado. Aparece en la pestaña
   **Cola**, donde puedes quitarlo o detenerlo, y sigue adelante después de reiniciar. Los programas lo piden con
   `"queue": true` en `/rpc`.
+* **Pulsar Generar dos veces no detiene la voz:** en Hablar, **Detener** ocupa el lugar de **Generar**, así que un doble
+  clic en **Generar** iniciaba la voz y la detenía enseguida. Ahora Mimvox ignora una pulsación en **Detener** en el
+  primer instante después de **Generar**.
 
 ## 0.13.3
 

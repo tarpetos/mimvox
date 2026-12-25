@@ -206,6 +206,9 @@
   assistente de IA agora espera na mesma fila que as suas, em vez de ser recusada porque o Mimvox está ocupado. Ela
   aparece na aba **Fila**, onde você pode removê-la ou pará-la, e continua depois de reiniciar. Os programas pedem isso
   com `"queue": true` em `/rpc`.
+* **Um segundo clique em Gerar não para a fala:** em Falar, **Parar** ocupa o lugar de **Gerar**, então um clique duplo
+  em **Gerar** iniciava a fala e a parava na hora. Agora o Mimvox ignora um clique em **Parar** no primeiro instante
+  depois de **Gerar**.
 
 ## 0.13.3
 

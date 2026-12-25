@@ -367,7 +367,7 @@ fn item_row(s: &AppState, p: Palette, item: &Item) -> El {
             .child(speak_button(p, id))
             .children(matches!(item.status, Status::Failed | Status::Stopped).then(|| retry_button(p, id, None)))
             .child(if item.status == Status::Running {
-                stop_button(p, speak::cancel)
+                stop_button(p, id, speak::cancel)
             } else {
                 remove_button(p, id, t("queue.remove_help"))
             }),
@@ -508,7 +508,7 @@ fn job_row(s: &AppState, p: Palette, item: &Item, maker: &jobs::Maker) -> El {
     let can_be_next = item.status == Status::Waiting && s.queue.first_waiting() != Some(id);
     let again = matches!(item.status, Status::Failed | Status::Stopped) || item.is_interrupted();
     let end = match item.status {
-        Status::Running => stop_button(p, move |s| ask_or_end(s, id)),
+        Status::Running => stop_button(p, id, move |s| ask_or_end(s, id)),
         _ => {
             let help = (maker.asks)(item).map_or_else(|| t("queue.remove_help"), |asks| asks.help);
             remove_button(p, id, help)
@@ -763,7 +763,12 @@ fn part(p: Palette, (k, total, fraction): (usize, usize, Option<f32>)) -> El {
         .child(progress_bar(p, fraction))
 }
 
-fn stop_button(p: Palette, stop: impl Fn(&mut AppState) + 'static) -> El {
+fn stop_button(p: Palette, id: u64, stop: impl Fn(&mut AppState) + 'static) -> El {
+    let stop = move |s: &mut AppState| {
+        if !super::stop_too_soon(s, Some(id)) {
+            stop(s);
+        }
+    };
     Button::new(t("queue.stop")).small().icon(&icons::STOP).key("queue-stop").on_press(stop).build(p)
 }
 
@@ -772,6 +777,7 @@ fn retry_button(p: Palette, id: u64, why: Option<String>) -> El {
         Button::new(t("queue.retry")).small().key(format!("queue-retry-{id}")).disabled(why.is_some()).on_press(
             move |s| {
                 s.queue.asks = None;
+                super::start_pressed(s, Some(id));
                 super::retry(s, id);
             },
         );
@@ -1277,6 +1283,60 @@ mod tests {
         assert_eq!(shell::tab_name(Screen::Queue, &s), t("tab.queue"));
         scene_mixed(&mut s);
         assert_eq!(shell::tab_name(Screen::Queue, &s), tf("tab.queue_count", &[("n", &3)]));
+    }
+
+    #[test]
+    fn a_second_press_on_try_again_does_not_stop_the_item() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = drawn(|s| {
+            scene_empty(s);
+            s.shell.asked = Some(Vec::new());
+            let id = demo(s, "The first text.", "Sage", "en", "auto");
+            s.queue.started(id);
+            s.queue.stopped(id);
+        });
+        // In English the two buttons do not meet.
+        crate::i18n::set_for_thread(Lang::Ru);
+        rt.settle_all();
+        rt.frame(0.1);
+        let retry = rt.elements().into_iter().find(|e| e.key.as_deref() == Some("queue-retry-1")).unwrap().rect;
+        let (x, y) = (retry[0] + retry[2] - 12.0, retry[1] + retry[3] / 2.0);
+        let mut press = |at| {
+            rt.state.shell.now = at;
+            rt.pointer_move(x, y);
+            rt.pointer_down(x, y);
+            rt.pointer_up(x, y);
+            rt.frame(0.1);
+            queue::pump(&mut rt.state);
+            rt.settle_all();
+            rt.frame(0.1);
+            // Stop asks the engine only once the job is known.
+            speak::on_engine(&mut rt.state, &EngineMsg::Response { id: 1, result: Ok(json!({ "job": "job-1" })) });
+            rt.state.queue.items[0].status
+        };
+        assert_eq!([press(10.0), press(10.62), press(10.9)], [Status::Running, Status::Running, Status::Stopped]);
+    }
+
+    #[test]
+    fn try_again_on_one_row_leaves_stop_on_another_as_it_is() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = drawn(|s| {
+            scene_empty(s);
+            s.shell.asked = Some(Vec::new());
+            demo(s, "The first text.", "Sage", "en", "auto");
+            let second = demo(s, "The second text.", "Sage", "en", "auto");
+            s.queue.started(second);
+            s.queue.stopped(second);
+            queue::pump(s);
+            speak::on_engine(s, &EngineMsg::Response { id: 1, result: Ok(json!({ "job": "job-1" })) });
+        });
+        rt.state.shell.now = 10.0;
+        click(&mut rt, "queue-retry-2");
+        rt.state.shell.now = 10.2;
+        let status = |rt: &Runtime<AppState>, id| rt.state.queue.get(id).unwrap().status;
+        assert_eq!([status(&rt, 1), status(&rt, 2)], [Status::Running, Status::Waiting]);
+        click(&mut rt, "queue-stop");
+        assert_eq!(status(&rt, 1), Status::Stopped);
     }
 
     #[test]

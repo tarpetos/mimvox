@@ -59,6 +59,8 @@ pub enum Kind {
 const ASK_AGAIN_S: f64 = 10.0;
 /// A model loads in minutes even from a slow disk: one still loading after half an hour never will.
 const LOADING_LIMIT_S: f64 = 1800.0;
+/// Systems take two presses within 0.5 s for a double-click; a quick second press by hand came after 0.62 s.
+const SECOND_PRESS_S: f64 = 0.8;
 
 /// Speak's choice of the English accent, which `params` leave out where it does not apply.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -153,7 +155,17 @@ pub struct QueueState {
     open_row: Option<u64>,
     /// The last item the player played; `None` is before the first item.
     pub cursor: Option<u64>,
+    /// The last press on a button that Stop can take the place of.
+    start_pressed: Option<StartPress>,
     pub(super) play_req: Option<listen::PlayReq>,
+}
+
+#[derive(Clone, Copy)]
+struct StartPress {
+    /// The row of the Queue tab; `None` is Generate in Speak.
+    row: Option<u64>,
+    /// On the app clock.
+    at: f64,
 }
 
 /// The item that waits for a model, on the app clock.
@@ -189,6 +201,7 @@ impl Default for QueueState {
             menu: None,
             open_row: None,
             cursor: None,
+            start_pressed: None,
             play_req: None,
         }
     }
@@ -434,6 +447,7 @@ impl QueueState {
             menu: None,
             open_row: None,
             cursor,
+            start_pressed: self.start_pressed,
             play_req: None,
         };
     }
@@ -624,6 +638,15 @@ pub fn retry_failed(s: &mut AppState) {
     for id in failed {
         retry(s, id);
     }
+}
+
+pub(super) fn start_pressed(s: &mut AppState, row: Option<u64>) {
+    s.queue.start_pressed = Some(StartPress { row, at: shell::clock_now(s) });
+}
+
+/// The press on Stop was meant for the button that was there a moment ago.
+pub(super) fn stop_too_soon(s: &AppState, row: Option<u64>) -> bool {
+    s.queue.start_pressed.is_some_and(|press| press.row == row && shell::clock_now(s) - press.at < SECOND_PRESS_S)
 }
 
 /// The queue starts nothing now, however many items wait.

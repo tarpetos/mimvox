@@ -188,6 +188,9 @@
 * **Frontu používají i jiné programy a asistenti AI:** úloha, kterou pošle jiný program nebo asistent AI, teď čeká ve
   stejné frontě jako vaše vlastní a není odmítnuta jen proto, že Mimvox má práci. Vidíte ji na kartě **Fronta**, kde ji
   můžete odebrat nebo zastavit, a po restartu pokračuje. Programy o to požádají pomocí `"queue": true` v `/rpc`.
+* **Druhé stisknutí tlačítka Generovat řeč nezastaví:** na kartě Řeč se na místě tlačítka **Generovat** objeví
+  **Zastavit**, takže dvojklik na **Generovat** řeč spustil a hned zastavil. Mimvox teď stisknutí **Zastavit** v první
+  chvíli po **Generovat** ignoruje.
 
 ## 0.13.3
 

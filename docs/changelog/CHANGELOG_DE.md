@@ -226,6 +226,9 @@
   KI-Assistent schickt, wartet jetzt in derselben Warteschlange wie Ihre eigenen und wird nicht mehr abgelehnt, weil
   Mimvox beschäftigt ist. Sie sehen ihn im Tab „Warteschlange“, wo Sie ihn entfernen oder stoppen können, und nach einem
   Neustart geht er weiter. Programme verlangen das mit `"queue": true` in `/rpc`.
+* **Ein zweiter Klick auf Erzeugen stoppt die Sprachausgabe nicht:** In Sprechen erscheint **Stopp** an der Stelle von
+  **Erzeugen**, sodass ein Doppelklick auf **Erzeugen** die Sprachausgabe startete und sofort wieder stoppte. Mimvox
+  ignoriert einen Klick auf **Stopp** jetzt im ersten Moment nach **Erzeugen**.
 
 ## 0.13.3
 

@@ -192,6 +192,9 @@
   in the same queue as your own, instead of being refused because Mimvox is busy. It shows in the **Queue** tab,
   where you can take it out or stop it, and goes on after a restart. Programs ask for this with `"queue": true` in
   `/rpc`.
+* **A second press on Generate does not stop the speech:** in Speak, **Stop** takes the place of **Generate**, so a
+  double-click on **Generate** started the speech and stopped it at once. Mimvox now ignores a press on **Stop** in the
+  first moment after **Generate**.
 
 ## 0.13.3
 

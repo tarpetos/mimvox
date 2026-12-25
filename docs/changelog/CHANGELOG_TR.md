@@ -204,6 +204,9 @@
   gönderdiği iş artık Mimvox meşgul olduğu için reddedilmiyor, sizin işlerinizle aynı kuyrukta bekliyor. **Kuyruk**
   sekmesinde görünür, orada onu kaldırabilir veya durdurabilirsiniz; yeniden başlatmadan sonra da devam eder. Programlar
   bunu `/rpc` içinde `"queue": true` ile ister.
+* **Oluştur'a ikinci kez basmak konuşmayı durdurmuyor:** Konuşma sekmesinde **Oluştur** düğmesinin yerine **Durdur**
+  gelir; bu yüzden **Oluştur** düğmesine çift tıklamak konuşmayı başlatıp hemen durduruyordu. Mimvox artık **Oluştur**
+  düğmesinden hemen sonraki ilk anda **Durdur** düğmesine basılmasını yok sayıyor.
 
 ## 0.13.3
 

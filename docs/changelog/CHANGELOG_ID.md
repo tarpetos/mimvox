@@ -213,6 +213,9 @@
   menunggu di antrean yang sama dengan milik Anda, tidak lagi ditolak karena Mimvox sedang sibuk. Pekerjaan itu tampil
   di tab **Antrean**, tempat Anda dapat menghapus atau menghentikannya, dan berlanjut setelah aplikasi dimulai ulang.
   Program memintanya dengan `"queue": true` di `/rpc`.
+* **Menekan Buat dua kali tidak menghentikan ucapan:** di Bicara, **Hentikan** muncul di tempat **Buat**, sehingga klik
+  ganda pada **Buat** memulai ucapan lalu langsung menghentikannya. Kini Mimvox mengabaikan tekanan pada **Hentikan**
+  sesaat setelah **Buat**.
 
 ## 0.13.3
 
