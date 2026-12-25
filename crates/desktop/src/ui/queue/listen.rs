@@ -702,7 +702,9 @@ pub(in crate::ui) mod tests {
             other_sound(&mut s);
             add(&mut s, new("a"));
             assert!(playbar::playing(&s, Path::new("/o/voice.wav")), "{n}");
-            assert_eq!(s.shell.toasts.last().map(|said| said.text.clone()), Some(tf("queue.added", &[("n", &1)])));
+            let added = tf("queue.added", &[("n", &1)]);
+            let said = if s.queue.paused { format!("{added} {}", t("queue.paused_note")) } else { added };
+            assert_eq!(s.shell.toasts.last().map(|toast| toast.text.clone()), Some(said), "{n}");
             s.queue.set_paused(false);
             s.book.start_req = None;
             begin(&mut s, "j");

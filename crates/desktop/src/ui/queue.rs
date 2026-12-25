@@ -612,7 +612,9 @@ pub fn add(s: &mut AppState, new: New) -> u64 {
 }
 
 pub(super) fn say_added(s: &mut AppState) {
-    shell::toast(s, Tone::Neutral, tf("queue.added", &[("n", &waiting(s).len())]));
+    let added = tf("queue.added", &[("n", &waiting(s).len())]);
+    let said = std::iter::once(added).chain(view::paused_note(s)).collect::<Vec<_>>().join(" ");
+    shell::toast(s, Tone::Neutral, said);
 }
 
 /// The queue plays only texts, so nothing else keeps a text from being the next to play.
@@ -1345,6 +1347,19 @@ mod run_tests {
         s.api.line = vec![LineItem { state: LineState::Running, method: "book.resume".into(), ..job(2, 3.0) }];
         s.queue.goes_on(id, "dracula");
         assert_eq!((status(&s, id), open(&s), s.queue.items.len()), (Status::Running, 1, 1));
+    }
+
+    #[test]
+    fn the_message_of_a_paused_queue_is_two_sentences_in_every_language() {
+        for lang in crate::i18n::Lang::ALL {
+            crate::i18n::set_for_thread(lang);
+            let mut s = ready();
+            s.queue.set_paused(true);
+            add(&mut s, new("a"));
+            let said = &s.shell.toasts.last().unwrap().text;
+            let added = said.strip_suffix(&t("queue.paused_note")).unwrap().trim_end();
+            assert!(added.ends_with(['.', '。', '।']), "{lang:?}: {said}");
+        }
     }
 
     #[test]

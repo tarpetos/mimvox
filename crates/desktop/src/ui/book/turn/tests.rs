@@ -121,7 +121,9 @@ fn a_book_waits_behind_a_text_a_book_a_job_and_a_paused_queue() {
         read_book(&mut s);
         assert_eq!(asked(&s), Vec::<&str>::new(), "{n}");
         assert_eq!(states(&s).last(), Some(&("Moby", Status::Waiting)), "{n}");
-        assert_eq!(toasts(&s), [tf("queue.added", &[("n", &1)])], "{n}");
+        let added = tf("queue.added", &[("n", &1)]);
+        let said = if s.queue.paused { format!("{added} {}", t("queue.paused_note")) } else { added };
+        assert_eq!(toasts(&s), [said], "{n}");
         assert!(waits(&s) && !reading_locked(&s), "{n}");
         read_book(&mut s);
         assert_eq!(s.queue.items.iter().filter(|i| i.book.is_some()).count(), 1, "{n}: added once");
