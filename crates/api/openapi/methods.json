@@ -5777,7 +5777,7 @@
           },
           "voice_match": {
             "type": "number",
-            "description": "RVC index rate (0-1); 0 skips RVC",
+            "description": "RVC index rate (0-1); 0 skips RVC in respeak",
             "minimum": 0,
             "maximum": 1,
             "default": 1
@@ -6306,7 +6306,7 @@
           },
           "voice_match": {
             "type": "number",
-            "description": "RVC index rate (0-1); 0 skips RVC",
+            "description": "RVC index rate (0-1) of a trained voice; 0 still converts",
             "minimum": 0,
             "maximum": 1,
             "default": 1

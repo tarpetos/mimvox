@@ -93,6 +93,8 @@ def tts_job(data_dir, job, params):
     if failure:
         send({"event": "tts.error", "job": job, "data": {"code": failure, "message": f"fake {failure}"}})
         return
+    while text == "Loading." and job not in CANCELLED:  # a model that is not loaded yet sends no event
+        time.sleep(0.05)
     for i, seg in enumerate(segments):
         time.sleep(0.4)  # pretend to synthesise
         if job in CANCELLED:

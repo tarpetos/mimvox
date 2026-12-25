@@ -24,8 +24,8 @@ mimvox mcp [the same arguments]
   unless the API requires one.
 - **Events.** It keeps one `GET /events` stream open for its whole run (reconnecting 1-10 s after it drops) and records
   every job's latest progress event and its end event (`*.done`, `redub.transcript`, `*.paused`, `*.error`), so a
-  wait can start after the job did. `engine.exited` ends every running job with `internal`; `ready` forgets them
-  (job ids start again with a new engine).
+  wait can start after the job did. A job that a tool waits for is known from its start, as `running`.
+  `engine.exited` ends every running job with `internal`; `ready` forgets them (job ids start again with a new engine).
 
 ## Tools
 

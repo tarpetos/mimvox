@@ -1585,6 +1585,7 @@ impl Mimvox {
         self.events_ready().await?;
         let started = self.api.rpc("tts.generate", params).await?;
         let job = started["job"].as_str().unwrap_or_default().to_string();
+        self.events.started(&job, "tts.generate");
         let segments = started["segments"].as_f64();
         let timeout = timeout_of(args.timeout_s, SPEAK_TIMEOUT_S);
         let st = match self.wait(&job, timeout, progress, segments, cancel).await {
@@ -2736,6 +2737,7 @@ impl Mimvox {
             found["state"] = json!("done");
             return Ok(ok(found));
         };
+        self.events.started(&job, "book.cast");
         let timeout = timeout_of(args.timeout_s, VIDEO_TIMEOUT_S);
         let Ran::Done(mut found) = self.follow(&job, "book.cast_cancel", timeout, progress, cancel).await? else {
             return Ok(still_running(&job, "still finding the speakers: follow it with wait_job"));
@@ -2977,11 +2979,13 @@ impl Mimvox {
 
     #[tool(
         description = "Find the numbers, dates, units and short forms of a book that Normox may say wrong, before it \
-                       is read with normox: for each chapter with such places, each place as it is in the text (was, \
-                       with before and after), what Normox will say (said) and other readings (others). To have one \
-                       said otherwise, give the place with your words in said to start_book or manage_book as \
-                       readings; leave the right ones out. Normox can also be wrong where it is sure, and it marks no \
-                       places in languages it reads by rules alone. The first use downloads Normox's models (27 MB).",
+                       is read with normox: for each chapter with such places its index in the document (as \
+                       import_text lists it; manage_book reread takes the book's own indexes) and each place as it \
+                       is in the text (was, with before and after), what Normox will say (said) and other readings \
+                       (others). To have one said otherwise, give the place with your words in said to start_book or \
+                       manage_book as readings; leave the right ones out. Normox can also be wrong where it is sure, \
+                       and it marks no places in languages it reads by rules alone. The first use downloads Normox's \
+                       models (27 MB).",
         annotations(read_only_hint = true)
     )]
     async fn find_unsure_numbers(

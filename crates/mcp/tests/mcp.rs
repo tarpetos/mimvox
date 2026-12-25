@@ -493,6 +493,20 @@ async fn speaking_options_samples_and_books() {
 }
 
 #[tokio::test]
+async fn speech_is_known_before_its_first_event() {
+    let api = api(None).await;
+    let home = tempfile::tempdir().unwrap();
+    let mut mcp = Mcp::start(&api.url, home.path(), &[], &[]).await;
+
+    let job = mcp.ok("speak", json!({ "text": "Loading.", "timeout_s": 1 })).await["job"].clone();
+    let status = mcp.ok("job_status", json!({ "job": job })).await;
+    assert_eq!((&status["state"], &status["event"]), (&json!("running"), &json!("tts.generate")), "{status}");
+    mcp.ok("engine_call", json!({ "method": "tts.cancel", "params": { "job": job } })).await;
+    let res = mcp.err("wait_job", json!({ "job": job, "timeout_s": 20 })).await;
+    assert_eq!(res["structuredContent"]["error"]["code"], "cancelled");
+}
+
+#[tokio::test]
 async fn samples_made_for_a_voice() {
     let api = api(None).await;
     let home = tempfile::tempdir().unwrap();
