@@ -576,12 +576,17 @@ fn computer_row(s: &AppState, p: Palette, r: &Receiver) -> El {
     framed(p, format!("receiver-{id}")).child(info).child(actions)
 }
 
-/// Why the trained voices do not go there although they may.
+/// Why this computer applies the voice to what is made there.
 fn converts_here(r: &Receiver) -> Option<String> {
-    if !(r.on && r.connected && r.trained_voices) {
+    if !(r.on && r.connected) {
         return None;
     }
     match r.converting.as_deref()? {
+        "no_accent" => Some(tf("receivers.accent_here", &[("part", &t("components.native_accent.name"))])),
+        "memory" => Some(t("receivers.voice_memory")),
+        "failed" => Some(t("receivers.voice_failed")),
+        _ if !r.trained_voices => None,
+        "sending" => Some(t("receivers.voice_sending")),
         "missing" => Some(tf("receivers.trained_voices_missing", &[("part", &t("components.training.name"))])),
         "old" => Some(t("receivers.trained_voices_old")),
         _ => None,
@@ -664,7 +669,7 @@ fn scene_two(s: &mut AppState) {
 fn scene_trained_voices(s: &mut AppState) {
     scene_two(s);
     s.receivers.list.receivers[0].converting = Some("ready".into());
-    s.receivers.list.receivers[1].converting = Some("missing".into());
+    s.receivers.list.receivers[1].converting = Some("no_accent".into());
 }
 
 fn scene_working(s: &mut AppState) {
@@ -966,6 +971,11 @@ mod tests {
         let r =
             Receiver { connected: true, converting: Some("missing".into()), ..s.receivers.list.receivers[0].clone() };
         assert!(converts_here(&r).is_some());
+        for (why, always) in [("no_accent", true), ("memory", true), ("failed", true), ("sending", false)] {
+            let r = Receiver { converting: Some(why.into()), ..r.clone() };
+            assert!(converts_here(&r).is_some(), "{why}");
+            assert_eq!(converts_here(&Receiver { trained_voices: false, ..r }).is_some(), always, "{why}");
+        }
         assert_eq!(converts_here(&Receiver { trained_voices: false, ..r }), None);
         set_trained_voices(&mut s, "a", false);
         assert!(!s.receivers.list.receivers[0].trained_voices);

@@ -153,6 +153,7 @@ class Receiver(Lane):
         self._no_room: set[str] = set()  # models that run on its processor although it has a card
         self.converts: str | None = None  # what it says of itself; an older Mimvox says nothing
         self.accents = False  # whether it has the zero-shot converter
+        self._accent_here = False  # it made a block that needed one
         self._voices: dict[tuple, str] = {}  # the trained voices it has, by their hash
         self._sending: dict[tuple, asyncio.Task[None]] = {}
         self._trouble: str | None = None  # why it does not convert now
@@ -194,7 +195,7 @@ class Receiver(Lane):
             "blocks": self.blocks,
             "speech_s": round(self.speech_s, 1),
             "trained_voices": self.gets_voices(),
-            "converting": self.converting(),
+            "converting": "no_accent" if self._accent_here else self.converting(),
         }
 
     def gets_voices(self) -> bool:
@@ -205,10 +206,10 @@ class Receiver(Lane):
         ``missing`` without the Voice training part, ``old``, and for some minutes ``memory`` or ``failed``."""
         if not self.connected:
             return None
-        if self.converts != "ready":
-            return "missing" if self.converts else "old"
         if self._trouble is not None:
             return self._trouble
+        if self.converts != "ready":
+            return "missing" if self.converts else "old"
         return "sending" if self._sending else "ready"
 
     async def _voice(self, client: WorkerClient, block: Block) -> str | None:
@@ -337,6 +338,7 @@ class Receiver(Lane):
         self.busy = bool(msg.get("busy"))
         self.converts = _clean(msg.get("converts")) or None
         self.accents = msg.get("accents") == "ready"
+        self._accent_here = self._accent_here and not self.accents
         if not self.models:  # its engine starts again and deletes what it was sent
             self._voices.clear()
         takes = msg.get("ahead")
@@ -347,7 +349,8 @@ class Receiver(Lane):
         if self.connected or reason not in (None, self.reason):
             log.info("%s is not connected: %s", self._logged, reason or "turned off")
         self.connected, self.reason, self.by = False, reason, by or None
-        self.models, self.busy, self.converts, self.accents = {}, False, None, False
+        self.models, self.busy, self.converts = {}, False, None
+        self.accents = self._accent_here = False
         self._voices.clear()
         self._no_room.clear()
         RECEIVERS.changed()
@@ -378,6 +381,7 @@ class Receiver(Lane):
         clip = block.clip()
         await LANES.transcript(block, clip)
         how, voice = block.conversion, await self._voice(client, block)
+        self._accent_here = isinstance(how, zsvc.Conversion) and not self.accents
         accents = self.accents and self._trouble is None and block.params.timbre is None
         accent = how.bound if isinstance(how, zsvc.Conversion) and accents else None
         if attempt.lost:

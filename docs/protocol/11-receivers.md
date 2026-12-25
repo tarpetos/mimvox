@@ -345,7 +345,7 @@ an engine of its own that sees only card `n` (`CUDA_VISIBLE_DEVICES`, `HIP_VISIB
   the address without its code, empty for one known by its code alone, `by` the other host when `reason` is `busy`. `blocks` and `speech_s` count since the engine started. `cards`: the other NVIDIA cards of the
   computer, in the order CUDA numbers them. `trained_voices`: whether trained voices may be sent there; true unless it was
   turned off, and always for a second card. `converting`: null while it is not connected, else `ready`, `sending` (a voice is on its way),
-  `missing` (it has no Voice training part), `old` (an earlier Mimvox), `memory` or `failed`; in all but `ready` the host
+  `missing` (it has no Voice training part), `old` (an earlier Mimvox), `memory`, `failed` or `no_accent` (its last block has a native accent, for which it has no converter); in all but `ready` the host
   converts.
 - `receivers.add` `{"address"}`, `receivers.set` `{"id","on"?,"name"?,"trained_voices"?}`, `receivers.remove` `{"id"}` answer the same list.
   With `trained_voices: false` the receiver deletes those it has, and the next block is converted on the host.

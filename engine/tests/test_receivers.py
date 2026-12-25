@@ -880,6 +880,7 @@ def test_a_native_accent_gets_its_voice_where_the_block_is_made(run, tmp_path, r
             params = SynthParams(tmp_path / "1.wav")
             await where.synthesize(Voice(work=1e6, cpu=True), text, "en", str(clip), params, conversion=how)
             done.append(how.done)
+        assert where.receivers[0].shown()["converting"] == ("memory" if ready else "no_accent")
         return done
 
     assert run(body) == [ready, False, False]
