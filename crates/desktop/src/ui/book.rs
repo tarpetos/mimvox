@@ -6,7 +6,7 @@ pub(super) mod turn;
 
 use super::components::{
     Button, Tone, accent_glass, dropdown_chip, empty_state, glass_card, icon_button, icon_el, icons, popover,
-    progress_bar, section_panel, segmented, status_dot,
+    progress_bar, progress_pieces, section_panel, segmented, status_dot,
 };
 use super::licence::{self, Item, Pick};
 use super::shell::{self, EngineStatus, VoiceInfo};
@@ -3222,12 +3222,13 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
         .and_then(|_| super::receivers::crew_panel(s, p));
     let beside_crew = crew.is_some();
     // A low window has no room for everything; the progress says as much as the totals.
-    if !beside_crew || !super::receivers::low(s) {
+    let room = s.receivers.window_h.get() - super::receivers::crew_height(s);
+    if !beside_crew || !super::receivers::low(s) && room >= 590.0 {
         c = c.child(totals);
     }
     // The voices cannot be changed while the book is read: beside the computers they stand only where all of it fits.
     let voices = if s.book.voices > 1 { 150.0 } else { 0.0 };
-    let tight = beside_crew && s.receivers.window_h.get() < 730.0 + voices + super::receivers::crew_height(s);
+    let tight = beside_crew && room < 730.0 + voices;
     if let Some(w) = f.warnings.first() {
         c = c.child(text(w.clone()).font(ty::CAPTION).color(p.warn).wrap());
     }
@@ -4020,7 +4021,10 @@ fn progress_block(s: &AppState, p: Palette, b: &BookSummary) -> El {
                         .wrap(),
                 ),
         )
-        .child(progress_bar(p, Some(read_part(s, b))))
+        .child(match super::receivers::pieces(s, p, tot.audio_s).filter(|_| in_panel && !making) {
+            Some(pieces) => progress_pieces(p, read_part(s, b), &pieces),
+            None => progress_bar(p, Some(read_part(s, b))),
+        })
 }
 
 fn project_bar(s: &AppState, p: Palette, b: &BookSummary) -> El {

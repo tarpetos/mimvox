@@ -982,6 +982,23 @@ pub fn progress_bar(p: Palette, value: Option<f32>) -> El {
     }
 }
 
+/// [`progress_bar`] in pieces: their colour, their share of what is done, and what they are.
+pub fn progress_pieces(p: Palette, value: f32, pieces: &[(Color, f32, String)]) -> El {
+    let h = 8.0;
+    let piece = |(i, (color, share, said)): (usize, &(Color, f32, String))| {
+        let share = share.max(0.004);
+        el().key(format!("piece-{i}")).h(h).w(0.0).min_w(2.0).grow(share).fill(*color).help(said.clone())
+    };
+    let done = row().key("bar").h(h).w_frac(value.clamp(0.0, 1.0)).gap(2.0).motion(motion::SOFT);
+    el().w_full()
+        .h(h)
+        .radius(h / 2.0)
+        .fill(p.well)
+        .border_gradient(1.0, Color::BLACK.alpha(0.35), p.well_rim)
+        .clip_rounded(h / 2.0)
+        .child(done.children(pieces.iter().enumerate().map(piece)))
+}
+
 pub fn segmented(
     p: Palette,
     key: &str,

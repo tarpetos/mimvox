@@ -44,6 +44,10 @@ pub struct Palette {
     pub highlight: Color,
     /// Base tint of accent-coloured glass (primary button, active tab lens).
     pub lens: Color,
+    /// The other computers that help, beside the accent of this one.
+    pub helpers: [Color; 6],
+    /// Work that belongs to none of them any more.
+    pub past: Color,
 }
 
 impl Palette {
@@ -82,6 +86,8 @@ impl Palette {
             shadow_soft: Color::BLACK.alpha(0.35),
             highlight: rgb(200, 224, 255, 0.2),
             lens: accent.alpha(0.3),
+            helpers: [hex(0x6FE0C8), hex(0xB7A6FF), hex(0x7FA8FF), hex(0xF0B3D6), hex(0xA9D48F), hex(0xE5A58E)],
+            past: hex(0x8FA3B8),
         }
     }
 }

@@ -1,13 +1,13 @@
 use super::components::{Button, Tone, badge, glass_card, icon_button, icon_el, icons, switch};
 use super::licence;
 use super::shell::{self, EngineStatus};
-use super::theme::{Palette, radius, ty};
+use super::theme::{Palette, motion, radius, ty};
 use super::voices::kit;
 use crate::engine::EngineMsg;
 use crate::engine::protocol::{self, EngineEvent, OtherCard, Receiver, ReceiverModel, Receivers, Work};
 use crate::i18n::{Said, t, tf, tn};
 use crate::state::AppState;
-use rune::{Align, El, TextEdit, TextStyle, col, el, row, text};
+use rune::{Align, Color, El, TextEdit, TextStyle, col, el, row, text};
 use std::collections::{BTreeSet, HashMap};
 use std::time::{Duration, Instant};
 
@@ -28,6 +28,8 @@ pub struct ReceiversState {
     crew: Vec<Member>,
     /// All of them are shown.
     crew_open: bool,
+    /// The other computers as they were first seen: the place of each is its colour.
+    colours: Vec<String>,
     confirm_remove: Option<String>,
     /// The other computers that have worked on what is being made now.
     helping: BTreeSet<String>,
@@ -39,7 +41,10 @@ pub struct ReceiversState {
 
 const HERE: &str = "here";
 const CREW: usize = 4;
-const CREW_ROW_H: f32 = 24.0;
+const TOP_LINE: [f32; 4] = [1.0, 0.0, 0.0, 0.0];
+const TITLE: TextStyle = TextStyle::new(13.5, 600.0).lh(18.0);
+const SPEED: TextStyle = TextStyle::new(15.0, 700.0).lh(20.0).features("'tnum' 1");
+const TOTAL: TextStyle = TextStyle::new(18.0, 700.0).lh(24.0).features("'tnum' 1");
 const SETTLE: Duration = Duration::from_secs(4);
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
@@ -407,6 +412,11 @@ fn standing_of(work: &Work) -> Standing {
 fn settle(s: &mut AppState, now: Instant) {
     let mut found = vec![(HERE.to_owned(), standing_of(&s.receivers.list.here), s.receivers.list.here.made_s)];
     found.extend(crew(s).map(|r| (r.id.clone(), standing(s, r), r.work.made_s)));
+    for r in &s.receivers.list.receivers {
+        if !s.receivers.colours.contains(&r.id) {
+            s.receivers.colours.push(r.id.clone());
+        }
+    }
     let before = s.receivers.crew.len();
     let mut crew = std::mem::take(&mut s.receivers.crew);
     crew.retain(|m| found.iter().any(|(id, ..)| *id == m.id));
@@ -440,21 +450,61 @@ pub fn has_crew(s: &AppState) -> bool {
     crew(s).next().is_some()
 }
 
-/// How many of `all` computers stand in the closed list: whole rows that fit beside two chapters.
-fn crew_rows(s: &AppState, all: usize) -> usize {
-    let room = if low(s) { ((s.receivers.window_h.get() - 620.0).max(0.0) / CREW_ROW_H) as usize } else { CREW };
-    match all {
-        _ if all <= (3 + room).min(CREW + 1) => all,
-        _ => (2 + room).min(CREW),
+fn colour(s: &AppState, p: Palette, id: &str) -> Color {
+    match s.receivers.colours.iter().position(|seen| seen == id) {
+        Some(at) => p.helpers[at % p.helpers.len()],
+        None => p.accent,
     }
 }
 
-/// The height the rows of the list take, with its button.
+fn crew_name(r: &Receiver) -> String {
+    if is_card(r) { device(r).unwrap_or_else(|| t("receivers.other_card")) } else { called(r) }
+}
+
+fn place(s: &AppState, id: &str) -> usize {
+    s.receivers.crew.iter().position(|m| m.id == id).unwrap_or(usize::MAX)
+}
+
+/// The read part of a book by who made it, in the order of the panel. What none of them made comes last.
+pub fn pieces(s: &AppState, p: Palette, audio_s: f32) -> Option<Vec<(Color, f32, String)>> {
+    let here = &s.receivers.list.here;
+    let mut made: Vec<(&str, String, f32)> = vec![(HERE, t("receiver.this_computer"), here.made_s)];
+    made.extend(crew(s).map(|r| (r.id.as_str(), crew_name(r), r.work.made_s)));
+    made.sort_by_key(|(id, ..)| place(s, id));
+    let earlier = audio_s - made.iter().map(|m| m.2).sum::<f32>();
+    let whole = audio_s.max(audio_s - earlier);
+    if whole <= 0.0 {
+        return None;
+    }
+    let piece = |color, name: String, len: f32| {
+        (len >= 1.0).then(|| (color, len / whole, format!("{name} · {}", super::book::fmt_len(len))))
+    };
+    let mut pieces: Vec<_> =
+        made.into_iter().filter_map(|(id, name, len)| piece(colour(s, p, id), name, len)).collect();
+    pieces.extend(piece(p.past, t("receivers.made_earlier"), earlier));
+    (!pieces.is_empty()).then_some(pieces)
+}
+
+fn row_h(s: &AppState) -> f32 {
+    if low(s) { 24.0 } else { 42.0 }
+}
+
+/// How many of `all` computers stand in the closed list: whole rows that fit beside two chapters.
+fn crew_rows(s: &AppState, all: usize) -> usize {
+    let beside = if low(s) { 572.0 } else { 636.0 };
+    let room = ((s.receivers.window_h.get() - beside).max(0.0) / row_h(s)) as usize;
+    match all {
+        _ if all <= (room + 1).min(CREW + 1) => all,
+        _ => room.clamp(1, CREW),
+    }
+}
+
+/// The height of the list, with its button.
 pub fn crew_height(s: &AppState) -> f32 {
     let all = crew(s).count() + 1;
     let closed = crew_rows(s, all);
     let fold = if closed < all { 1 } else { 0 };
-    CREW_ROW_H * (fold + if s.receivers.crew_open { all } else { closed }) as f32
+    row_h(s) * (fold + if s.receivers.crew_open { all } else { closed }) as f32
 }
 
 /// What every computer does for the book that is read, how much of it and how fast.
@@ -465,133 +515,152 @@ pub fn crew_panel(s: &AppState, p: Palette) -> Option<El> {
     struct Row<'a> {
         id: &'a str,
         name: String,
-        tone: Tone,
+        glyph: &'static rune::Icon,
+        ink: Color,
         said: String,
         what: Option<String>,
         standing: Standing,
         work: &'a Work,
     }
-    let settled = |id: &str| s.receivers.crew.iter().position(|m| m.id == id);
     let row_of = |id, name, work, broken: Option<Look>| {
-        let was = settled(id).map(|at| s.receivers.crew[at].standing);
+        let was = s.receivers.crew.get(place(s, id)).map(|m| m.standing);
         let standing = match (&broken, standing_of(work)) {
             (Some(_), _) => Standing::Broken,
             (None, Standing::Waits) if was == Some(Standing::Works) => Standing::Works,
             (None, now) => now,
         };
-        let (tone, said, what) = match broken {
-            Some(look) => (look.tone, look.said, look.what),
+        let (ink, said, what) = match broken {
+            Some(look) => (look.tone.color(p), look.said, look.what),
             None if standing == Standing::Works => {
-                (Tone::Accent, does(work).unwrap_or_else(|| t("receivers.does_speech")), None)
+                (p.text_dim, does(work).unwrap_or_else(|| t("receivers.does_speech")), None)
             }
-            None => (Tone::Neutral, does(work).unwrap_or_else(|| t("receivers.does_waiting")), None),
+            None => (p.text_dim, does(work).unwrap_or_else(|| t("receivers.does_waiting")), None),
         };
-        Row { id, name, tone, said, what, standing, work }
+        Row { id, name, glyph: &icons::COMPUTER, ink, said, what, standing, work }
     };
     let mut rows = vec![row_of(HERE, t("receiver.this_computer"), &s.receivers.list.here, None)];
     rows.extend(crew(s).map(|r| {
-        let name = if is_card(r) { device(r).unwrap_or_else(|| t("receivers.other_card")) } else { called(r) };
         let look = look_of(s, r);
-        row_of(&r.id, name, &r.work, (!r.connected || look.what.is_some()).then_some(look))
+        row_of(&r.id, crew_name(r), &r.work, (!r.connected || look.what.is_some()).then_some(look))
     }));
-    rows.sort_by_key(|r| settled(r.id).unwrap_or(usize::MAX));
+    rows.sort_by_key(|r| place(s, r.id));
+    let times = |r: &Row| r.work.speed.filter(|x| *x > 0.0 && r.standing != Standing::Broken);
     let working = rows.iter().filter(|r| r.standing == Standing::Works).count();
-    let total: f32 = rows.iter().filter(|r| r.standing != Standing::Broken).filter_map(|r| r.work.speed).sum();
+    let total: f32 = rows.iter().filter_map(times).sum();
+    let most = rows.iter().map(|r| r.work.made_s).fold(1.0, f32::max);
+    let (low, row_h) = (low(s), row_h(s));
     let head = row()
         .key("crew-head")
         .w_full()
-        .min_h(28.0)
-        .px(8.0)
+        .h(if low { 28.0 } else { 42.0 })
+        .px(14.0)
         .gap(10.0)
         .center_y()
-        .border_sides([0.0, 0.0, 1.0, 0.0], p.well_rim)
-        .child(text(t("receivers.crew")).font(ty::LABEL).color(p.text))
-        .child(
-            text(tf("receivers.crew_working", &[("n", &working), ("total", &rows.len())]))
-                .font(ty::CAPTION)
-                .color(p.text_dim)
-                .grow(1.0)
-                .min_w(0.0)
-                .truncate(),
-        )
+        .child(text(t("receivers.crew")).font(TITLE).color(p.text))
+        .child(badge(
+            p,
+            &tf("receivers.crew_working", &[("n", &working), ("total", &rows.len())]),
+            if working > 0 { Tone::Accent } else { Tone::Neutral },
+        ))
+        .child(el().grow(1.0))
         .children((total > 0.0).then(|| {
-            let said = tf("receivers.speed", &[("x", &super::book::fmt_times(total))]);
-            text(said).key("crew-speed").font(ty::NUM).color(p.text)
+            let x = format!("{}×", super::book::fmt_times(total));
+            row()
+                .key("crew-speed")
+                .gap(7.0)
+                .center_y()
+                .child(text(x).font(if low { SPEED } else { TOTAL }).color(p.text))
+                .child(text(t("receivers.real_time")).font(ty::CAPTION).color(p.text_dim))
         }));
     let closed = crew_rows(s, rows.len());
     let folds = closed < rows.len();
     let open = s.receivers.crew_open || !folds;
     let shown = if open { rows.len() } else { closed };
-    let hidden = rows[shown.min(rows.len())..].iter();
-    let (more, broken) = (hidden.len(), hidden.filter(|r| r.standing == Standing::Broken).count() as u64);
-    let line = |r: &Row| {
-        let said = text(r.said.clone()).font(ty::CAPTION).color(if r.standing == Standing::Broken {
-            r.tone.color(p)
-        } else {
-            p.text_dim
-        });
-        let said = said.grow(1.0).min_w(0.0).truncate();
-        let times = r.work.speed.filter(|x| *x > 0.0 && r.standing != Standing::Broken);
-        row()
-            .key(format!("crew-{}", r.id))
-            .w_full()
-            .h(CREW_ROW_H)
-            .px(8.0)
-            .gap(10.0)
-            .center_y()
-            .child(super::components::status_dot(p, r.tone, false))
-            .child(text(r.name.clone()).font(ty::LABEL).color(p.text).max_w(200.0).truncate())
-            .child(match &r.what {
-                Some(what) => said.help(what.clone()),
-                None => said,
-            })
-            .children(made(r.work).map(|made| text(made).font(ty::NUM).color(p.text_dim)))
-            .child(
-                text(times.map_or_else(String::new, |x| format!("{}×", super::book::fmt_times(x))))
-                    .font(ty::NUM)
-                    .color(p.text)
-                    .w(44.0)
-                    .align(Align::End),
-            )
+    let hidden: Vec<&Row> = rows[shown..].iter().filter(|r| r.standing == Standing::Broken).collect();
+    let computer = |r: &Row| {
+        let color = colour(s, p, r.id);
+        let dim = if r.standing == Standing::Works { 1.0 } else { 0.55 };
+        let ink = p.text.alpha(if r.standing == Standing::Waits { 0.65 } else { 1.0 });
+        let said = text(r.said.clone()).font(ty::CAPTION).color(r.ink).truncate();
+        let said = match &r.what {
+            Some(what) => said.help(what.clone()),
+            None => said,
+        };
+        let name = text(r.name.clone()).font(TITLE).color(ink).truncate();
+        let len = (r.work.made_s >= 1.0).then(|| super::book::fmt_len(r.work.made_s));
+        let len = text(len.unwrap_or_else(|| "–".into())).font(ty::NUM).color(p.text_dim);
+        let speed = match times(r) {
+            Some(x) => text(format!("{}×", super::book::fmt_times(x))).font(SPEED).color(ink),
+            None => text("–").font(ty::NUM).color(p.text_dim),
+        };
+        let numbers = [len.w(76.0).align(Align::End), speed.w(52.0).align(Align::End)];
+        let line = row().key(format!("crew-{}", r.id)).w_full().h(row_h).px(14.0).gap(12.0).center_y();
+        let line = line.border_sides(TOP_LINE, p.well_rim);
+        if low {
+            let glyph = icon_el(r.glyph, 14.0, color.alpha(dim));
+            return line.child(glyph).child(name.max_w(220.0)).child(said.grow(1.0).min_w(0.0)).children(numbers);
+        }
+        let tile = el()
+            .size(30.0, 30.0)
+            .radius(radius::CONTROL)
+            .center()
+            .fill(color.alpha(0.09 * dim))
+            .border(1.0, color.alpha(0.28 * dim))
+            .child(icon_el(r.glyph, 17.0, color.alpha(dim)));
+        let bar = el().grow(1.0).min_w(0.0).h(5.0).radius(2.5).fill(p.well_rim).clip_rounded(2.5).child(
+            el().key("made")
+                .h(5.0)
+                .radius(2.5)
+                .w_frac(r.work.made_s / most)
+                .fill(color.alpha(dim))
+                .motion(motion::SOFT),
+        );
+        line.child(tile).child(col().w(205.0).child(name).child(said)).child(bar).children(numbers)
     };
     let list = col()
         .key("crew-scroll")
         .w_full()
         .shrink()
-        .min_h(CREW_ROW_H * shown.min(2) as f32)
+        .min_h(row_h * shown.min(2) as f32)
         .scroll(rune::ScrollSpec { stick_bottom: false })
         .scroll_edge_fade(10.0)
-        .child(col().w_full().children(rows[..shown].iter().map(line)));
+        .child(col().w_full().children(rows[..shown].iter().map(computer)));
     let fold = folds.then(|| {
-        let mut said = match open {
+        let said = match open {
             true => t("receivers.show_less"),
-            false => tf("receivers.show_more", &[("n", &more)]),
+            false => tf("receivers.show_more", &[("n", &(rows.len() - shown))]),
         };
-        if broken > 0 {
-            said = format!("{said} · {}", tn("receivers.crew_broken", broken, &[]));
-        }
+        let n = hidden.len() as u64;
+        let unreachable = hidden.iter().all(|r| r.said == t("receivers.unreachable"));
+        let trouble = (n > 0).then(|| match unreachable {
+            true => tn("receivers.crew_unreachable", n, &[]),
+            false => tn("receivers.crew_broken", n, &[]),
+        });
+        let trouble = trouble.map(|said| format!("· {said}"));
         row()
             .key("crew-fold")
             .role("button")
-            .label(said.clone())
+            .label(format!("{said} {}", trouble.as_deref().unwrap_or_default()).trim_end().to_owned())
             .w_full()
-            .h(CREW_ROW_H)
-            .px(8.0)
+            .h(if low { 24.0 } else { 34.0 })
             .gap(6.0)
-            .center_y()
-            .radius(radius::SMALL)
+            .center()
+            .fill(p.glass_top)
+            .border_sides(TOP_LINE, p.well_rim)
             .hover(p.glass_hover)
             .focusable(true)
             .on_press(|s: &mut AppState| s.receivers.crew_open = !s.receivers.crew_open)
-            .child(text(said).font(ty::CAPTION).color(p.text_dim).a11y_hidden())
-            .child(icon_el(&icons::CHEVRON_DOWN, 11.0, p.text_dim).rotate(if open {
+            .child(text(said).font(ty::LABEL).color(p.text_dim).a11y_hidden())
+            .children(trouble.map(|said| text(said).font(ty::LABEL).color(p.warn).a11y_hidden()))
+            .child(icon_el(&icons::CHEVRON_DOWN, 13.0, p.text_dim).rotate(if open {
                 std::f32::consts::PI
             } else {
                 0.0
             }))
     });
-    let body = col().w_full().shrink().min_h(0.0).gap(2.0).child(head).child(list).children(fold);
-    Some(super::components::well(p).key("crew").w_full().shrink().min_h(0.0).padding(6.0).child(body))
+    let body = col().w_full().shrink().min_h(0.0).child(head).child(list).children(fold);
+    let r = radius::CARD;
+    Some(super::components::well(p).key("crew").w_full().shrink().min_h(0.0).radius(r).clip_rounded(r).child(body))
 }
 
 pub fn summary(s: &AppState) -> String {
@@ -1058,22 +1127,23 @@ fn scene_book_with(s: &mut AppState, n: usize) {
     list.truncate(n);
     let parts: &[(&str, f32, f32)] = match n {
         1 => &[("speech", 0.3, 1.0), ("speech", 0.7, 2.4)],
-        2 => &[("voice", 0.15, 0.0), ("speech", 0.36, 1.4), ("speech", 0.49, 2.0)],
+        2 => &[("voice", 0.15, 0.3), ("speech", 0.36, 1.2), ("speech", 0.49, 2.0)],
         _ => &[
-            ("voice", 0.08, 0.0),
+            ("voice", 0.08, 0.4),
             ("speech", 0.22, 0.9),
-            ("speech", 0.32, 1.4),
+            ("speech", 0.32, 1.1),
             ("waiting", 0.12, 0.0),
             ("", 0.06, 0.0),
             ("loading", 0.0, 0.0),
-            ("speech", 0.2, 1.1),
+            ("speech", 0.2, 1.0),
         ],
     };
     let (audio, all) = book;
+    let sum: f32 = parts.iter().map(|part| part.2).sum();
     let work = |(doing, part, speed): (&str, f32, f32)| Work {
         doing: Some(doing.to_owned()).filter(|doing| !doing.is_empty()),
         made_s: audio * part,
-        speed: (speed > 0.0).then_some(speed / 3.4 * all),
+        speed: (speed > 0.0).then_some(speed / sum * all),
     };
     s.receivers.list.here = work(parts[0]);
     for (r, part) in s.receivers.list.receivers.iter_mut().zip(&parts[1..]) {
