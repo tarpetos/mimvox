@@ -844,7 +844,7 @@ fn scene_api(s: &mut AppState) {
 }
 
 pub(in crate::ui) fn demo_job(id: &str, method: &str, title: &str, added: f64, state: LineState) -> LineItem {
-    LineItem { id: id.into(), method: method.into(), title: title.into(), voice_id: None, added, state }
+    LineItem { id: id.into(), method: method.into(), title: title.into(), voice_id: None, added, state, was: None }
 }
 
 fn scene_empty(s: &mut AppState) {

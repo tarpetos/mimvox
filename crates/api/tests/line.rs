@@ -561,6 +561,7 @@ async fn a_job_that_did_not_wait_gets_an_id_that_outlives_its_engine() {
     assert_eq!((id.starts_with("queue-"), rig.hub.line()[0].added), (true, added));
     let seen = until(&mut events, "queue.waiting", Some(&id)).await;
     assert_eq!(seen.last().unwrap().data, json!({ "ahead": 0, "was": "job-1" }));
+    assert_eq!(rig.http(Method::GET, "/queue", Value::Null).await.1["items"][0]["was"], "job-1");
     rig.start_engine().await;
     until(&mut events, "queue.started", Some(&id)).await;
     assert_eq!(rig.asked("tts.generate").await, [json!({ "text": "One." })]);
@@ -622,6 +623,7 @@ async fn the_line_outlives_the_program() {
     rig.until_line("the first", |l| l[0].state == LineState::Running).await;
     let after = rig.hub.line();
     assert_eq!(rig.ids(), ["queue-1".to_owned(), a.clone(), b.clone()]);
+    assert_eq!(after.iter().map(|i| i.was.as_deref()).collect::<Vec<_>>(), [Some("job-1"), None, None]);
     for (after, before) in after.iter().zip([&before[0], &before[1], &before[3]]) {
         assert!((after.added - before.added).abs() < 0.001);
         assert_eq!((&after.title, &after.voice_id), (&before.title, &before.voice_id));

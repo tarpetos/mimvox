@@ -278,7 +278,11 @@ async fn rpc(
 async fn queue(State(st): State<AppState>) -> Json<Value> {
     let item = |i: LineItem| {
         let state = if i.state == LineState::Running { "running" } else { "waiting" };
-        json!({ "job": i.id, "method": i.method, "added": i.added, "state": state, "title": i.title })
+        let mut out = json!({ "job": i.id, "method": i.method, "added": i.added, "state": state, "title": i.title });
+        if let Some(was) = i.was {
+            out["was"] = was.into();
+        }
+        out
     };
     let items: Vec<Value> = st.hub.line().into_iter().map(item).collect();
     Json(json!({ "paused": st.hub.line_held(), "items": items }))

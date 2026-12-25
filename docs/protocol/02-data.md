@@ -265,8 +265,9 @@ the quick check, and only then delete the old directory.
 <data>/api-queue.json                        # the queue of the HTTP API (see The queue), written by the app or mimvox-server while
                                              #  its engine runs, so only under engine.lock, and read again at every engine start:
                                              #  {"version":1,"next_id","items"}. An item is {"id":"queue-<n>","method","params",
-                                             #  "added","running","starts"} and, with a path inside <data> in its params, "inside":
-                                             #  the JSON pointers of those, saved relative to <data> with "/". "starts" counts the
+                                             #  "added","running","starts"}, for a job that had not waited "was": the id the engine
+                                             #  gave it, and, with a path inside <data> in its params, "inside": the JSON
+                                             #  pointers of those, saved relative to <data> with "/". "starts" counts the
                                              #  starts that the end of an engine cut off, and the one that runs. A "running" one
                                              #  waits again when it is read; a book or a training that began is saved without
                                              #  "params" and leaves the queue then. Requests of /v1/audio are not in it. An item

@@ -46,6 +46,8 @@ pub struct LineItem {
     /// Unix seconds.
     pub added: f64,
     pub state: LineState,
+    /// The engine's id it had until its engine ended, for a job that did not have to wait.
+    pub was: Option<String>,
 }
 
 #[derive(Debug)]
@@ -82,6 +84,8 @@ struct Item {
     n: u64,
     /// `None` until the engine first answers.
     id: Option<String>,
+    /// The engine's id that `id` was before that engine ended.
+    was: Option<String>,
     method: String,
     params: Arc<Value>,
     title: String,
@@ -217,6 +221,7 @@ impl Item {
         Self {
             n,
             id: None,
+            was: None,
             method: method.to_owned(),
             title: title(&params),
             params: Arc::new(params),
@@ -236,7 +241,7 @@ impl Item {
 
     fn saved(n: u64, entry: store::Entry) -> Self {
         let (id, added, starts) = (Some(format!("queue-{n}")), entry.added, entry.starts);
-        Self { id, added, starts, ..Self::new(n, &entry.method, entry.params, None) }
+        Self { id, added, starts, was: entry.was, ..Self::new(n, &entry.method, entry.params, None) }
     }
 
     fn is_saved(&self) -> bool {
@@ -354,10 +359,11 @@ impl Line {
     fn take_save(&mut self) -> Option<(FullPath, store::Contents, bool)> {
         let (folder, unreadable) = self.folder.clone().filter(|_| !self.away && std::mem::take(&mut self.dirty))?;
         let entry = |i: &Item| {
+            let was = i.was.clone().or_else(|| i.id.clone().filter(|id| !id.starts_with("queue-")));
             let began = i.runs() && resumed_by(&i.method).is_some();
             let params = if began { json!({}) } else { Value::clone(&i.params) };
             let starts = i.starts + u8::from(i.designs());
-            store::Entry::new(i.n, &i.method, params, i.added, i.runs() || i.designs(), starts)
+            store::Entry::new(i.n, &i.method, params, i.added, i.runs() || i.designs(), starts, was)
         };
         let items = self.items.iter().filter(|i| i.is_saved()).map(entry).collect();
         Some((folder, store::Contents { next_id: self.last + 1, items, kept: self.kept.clone() }, unreadable))
@@ -443,6 +449,7 @@ impl Hub {
                 voice_id: i.voice_id.clone(),
                 added: i.added,
                 state: if i.runs() || i.designs() { LineState::Running } else { LineState::Waiting },
+                was: i.was.clone(),
             })
         };
         lock(&self.0.pending).line.items.iter().filter_map(shown).collect()
@@ -728,7 +735,8 @@ impl Hub {
         (item.state, item.shared, item.loading_since) = (State::Waiting, false, None);
         let mut data = json!({ "ahead": at });
         if let Some(had) = had {
-            data["was"] = had.into();
+            data["was"] = had.as_str().into();
+            item.was = Some(had);
         }
         self.waits(item, at, data);
     }

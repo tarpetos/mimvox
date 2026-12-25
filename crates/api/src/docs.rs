@@ -402,6 +402,7 @@ pub fn spec() -> Value {
                     "added": { "type": "number", "description": "Unix seconds" },
                     "state": { "type": "string", "enum": ["waiting", "running"] },
                     "title": { "type": "string", "description": "The start of the text, or the file's name" },
+                    "was": { "type": "string", "description": "The engine's id the job had until its engine ended, for one that had not waited" },
                 } } },
             },
         } } } }),

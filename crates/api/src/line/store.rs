@@ -25,15 +25,25 @@ pub(super) struct Entry {
     pub(super) added: f64,
     pub(super) running: bool,
     pub(super) starts: u8,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) was: Option<String>,
     /// Where `params` names a path inside the data folder (JSON pointers): those are saved relative to it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     inside: Vec<String>,
 }
 
 impl Entry {
-    pub(super) fn new(n: u64, method: &str, params: Value, added: f64, running: bool, starts: u8) -> Self {
+    pub(super) fn new(
+        n: u64,
+        method: &str,
+        params: Value,
+        added: f64,
+        running: bool,
+        starts: u8,
+        was: Option<String>,
+    ) -> Self {
         let (id, method) = (format!("queue-{n}"), method.to_owned());
-        Self { id, method, params, added, running, starts, inside: Vec::new() }
+        Self { id, method, params, added, running, starts, was, inside: Vec::new() }
     }
 
     pub(super) fn key(&self) -> (u64, f64) {

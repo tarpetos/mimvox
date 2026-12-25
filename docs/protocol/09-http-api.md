@@ -169,7 +169,8 @@ the others. The queue starts one job at a time, in the order they came.
 - **When it is tried.** After an event that may have freed the engine, else every 10 s.
 - **`GET /queue`** -> `{"paused","items":[{"job","method","added","state":"waiting"|"running","title"}]}`, oldest first;
   `added` is in Unix seconds, `title` the start of the text or the file's name. A job the engine took at once is listed
-  under the engine's id while it runs.
+  under the engine's id while it runs; `"was":"job-5"` is that id after the engine ended and the job got its `queue-N`.
+  The next engine gives `job-5` to another job.
 - **`DELETE /queue/{job}`** -> `{"cancelled":true}`: takes a waiting job out; one that runs is cancelled by its method's
   `*.cancel` and ends with its own event. 404 when it is not in the queue.
 - **Events**, all with the job's `queue-N`:
