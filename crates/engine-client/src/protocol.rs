@@ -1578,6 +1578,9 @@ pub struct BookTotals {
     pub elapsed_s: f32,
     #[serde(default)]
     pub rtf: Option<f32>,
+    /// Seconds of audio made in a second now; `None` until it is known.
+    #[serde(default)]
+    pub speed: Option<f32>,
     #[serde(default)]
     pub eta_s: Option<f32>,
     /// Extrapolated from what is made.
@@ -1627,6 +1630,9 @@ pub struct BookSummary {
     /// `new` | `running` | `paused` | `done` | `error` | `cancelled`.
     #[serde(default)]
     pub status: String,
+    /// Which of the chapters to read `current` is, from 1; those left out for now are not in `chapters` either.
+    #[serde(default, deserialize_with = "de::u32_or_zero")]
+    pub place: u32,
     /// Left running by an engine that stopped: resumable.
     #[serde(default)]
     pub interrupted: bool,
@@ -1678,6 +1684,8 @@ pub struct BookProgress {
     #[serde(default, deserialize_with = "de::u32_or_zero")]
     pub chapter: u32,
     #[serde(default, deserialize_with = "de::u32_or_zero")]
+    pub place: u32,
+    #[serde(default, deserialize_with = "de::u32_or_zero")]
     pub chapters: u32,
     #[serde(default, deserialize_with = "de::u32_or_zero")]
     pub segment: u32,
@@ -1722,6 +1730,8 @@ pub struct BookDone {
     pub m4b: Option<PathBuf>,
     #[serde(default)]
     pub m4b_requested: bool,
+    #[serde(default, deserialize_with = "de::u32_or_zero")]
+    pub chapters: u32,
     #[serde(flatten)]
     pub totals: BookTotals,
 }
@@ -2013,6 +2023,22 @@ pub struct Receiver {
     /// Whether it converts to a trained voice: `ready`, `sending`, `missing`, `old`, `memory` or `failed`.
     #[serde(default)]
     pub converting: Option<String>,
+    #[serde(flatten)]
+    pub work: Work,
+}
+
+/// What a computer does for the reading, text or dub of now.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Work {
+    /// `speech`, `voice` (it gives speech the sound of the voice), `loading`, `waiting`, or `own` work.
+    #[serde(default)]
+    pub doing: Option<String>,
+    /// Seconds of speech it made for it.
+    #[serde(default, deserialize_with = "de::f32_or_zero")]
+    pub made_s: f32,
+    /// Seconds of speech it makes in a second now; `None` until it is known.
+    #[serde(default)]
+    pub speed: Option<f32>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -2036,6 +2062,9 @@ pub struct Receivers {
     pub receivers: Vec<Receiver>,
     #[serde(default)]
     pub cards: Vec<OtherCard>,
+    /// This computer's own part.
+    #[serde(default)]
+    pub here: Work,
 }
 
 pub fn receivers_list() -> Request {

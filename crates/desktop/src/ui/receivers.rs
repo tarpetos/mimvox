@@ -4,7 +4,7 @@ use super::shell::{self, EngineStatus};
 use super::theme::{Palette, radius, ty};
 use super::voices::kit;
 use crate::engine::EngineMsg;
-use crate::engine::protocol::{self, EngineEvent, OtherCard, Receiver, ReceiverModel, Receivers};
+use crate::engine::protocol::{self, EngineEvent, OtherCard, Receiver, ReceiverModel, Receivers, Work};
 use crate::i18n::{Said, t, tf, tn};
 use crate::state::AppState;
 use rune::{Align, El, TextEdit, TextStyle, col, el, row, text};
@@ -261,7 +261,7 @@ fn look_of(s: &AppState, r: &Receiver) -> Look {
     }
     if r.connected {
         return if r.busy {
-            look(Tone::Accent, &t("receivers.working"), None)
+            look(Tone::Accent, &does(&r.work).unwrap_or_else(|| t("receivers.working")), None)
         } else if shares_a_model(s, r) {
             look(Tone::Success, &t("receivers.connected"), None)
         } else {
@@ -332,12 +332,87 @@ fn device(r: &Receiver) -> Option<String> {
     }
 }
 
-fn made(r: &Receiver) -> Option<String> {
-    speech_made(r.speech_s)
-}
-
 pub fn speech_made(seconds: f32) -> Option<String> {
     (seconds >= 1.0).then(|| tf("receivers.made", &[("len", &super::book::fmt_len(seconds))]))
+}
+
+fn made(work: &Work) -> Option<String> {
+    speech_made(work.made_s)
+}
+
+fn speed(work: &Work) -> Option<String> {
+    work.speed.filter(|x| *x > 0.0).map(|x| tf("receivers.speed", &[("x", &super::book::fmt_times(x))]))
+}
+
+fn does(work: &Work) -> Option<String> {
+    let key = match work.doing.as_deref()? {
+        "speech" => "receivers.does_speech",
+        "voice" => "receivers.does_voice",
+        "loading" => "receivers.does_loading",
+        "own" => "receivers.does_own",
+        _ => return None,
+    };
+    Some(t(key))
+}
+
+/// What every computer does for the book that is read: this one first, then all that are to help.
+pub fn who(s: &AppState, p: Palette) -> Option<El> {
+    const ROWS: usize = 3;
+    const ROW_H: f32 = 22.0;
+    let used = |r: &&Receiver| r.on && (is_card(r) || licensed(s) && offered(s));
+    let helpers: Vec<&Receiver> = s.receivers.list.receivers.iter().filter(used).collect();
+    if helpers.is_empty() {
+        return None;
+    }
+    let line = |id: &str, name: String, tone: Tone, said: String, what: Option<String>, work: &Work| {
+        let facts = [made(work), speed(work)].into_iter().flatten().collect::<Vec<_>>().join(" · ");
+        let said = text(said).font(ty::CAPTION).color(p.text_dim).shrink().min_w(0.0);
+        row()
+            .key(format!("who-{id}"))
+            .w_full()
+            .h(ROW_H)
+            .gap(8.0)
+            .center_y()
+            .child(super::components::status_dot(p, tone, false))
+            .child(text(name).key(format!("who-name-{id}")).font(ty::LABEL).color(p.text).max_w(220.0).truncate())
+            .child(match what {
+                Some(what) => said.help(what),
+                None => said,
+            })
+            .child(el().grow(1.0))
+            .child(text(facts).font(ty::NUM).color(p.text_dim))
+    };
+    let doing = |work: &Work| {
+        let tone = if matches!(work.doing.as_deref(), Some("speech" | "voice" | "loading")) {
+            Tone::Accent
+        } else {
+            Tone::Neutral
+        };
+        (tone, does(work).unwrap_or_else(|| t("receivers.does_waiting")))
+    };
+    let here = &s.receivers.list.here;
+    let (tone, said) = doing(here);
+    let first = line("here", t("receiver.this_computer"), tone, said, None, here);
+    let others = helpers.iter().map(|r| {
+        let look = look_of(s, r);
+        let name = if is_card(r) { device(r).unwrap_or_else(|| t("receivers.other_card")) } else { called(r) };
+        let (tone, said) = match r.connected && look.what.is_none() {
+            true => doing(&r.work),
+            false => (look.tone, look.said),
+        };
+        line(&r.id, name, tone, said, look.what, &r.work)
+    });
+    let rows = col().w_full().children(std::iter::once(first).chain(others));
+    let shown = (helpers.len() + 1).min(ROWS) as f32;
+    let more = if helpers.len() + 1 > ROWS { 0.5 } else { 0.0 };
+    let list = col()
+        .key("who-scroll")
+        .w_full()
+        .h((shown + more) * ROW_H)
+        .scroll(rune::ScrollSpec { stick_bottom: false })
+        .scroll_edge_fade(10.0)
+        .child(rows);
+    Some(col().key("who").w_full().child(list))
 }
 
 pub fn summary(s: &AppState) -> String {
@@ -527,7 +602,7 @@ fn framed(p: Palette, key: String) -> El {
 fn computer_row(s: &AppState, p: Palette, r: &Receiver) -> El {
     let Look { tone, said, what } = look_of(s, r);
     let id = &r.id;
-    let facts = [device(r), made(r)].into_iter().flatten().collect::<Vec<_>>().join(" · ");
+    let facts = [device(r), made(&r.work), speed(&r.work)].into_iter().flatten().collect::<Vec<_>>().join(" · ");
     let line = |said: String| text(said).font(ty::CAPTION).color(p.text_dim).wrap();
     let name = text(called(r)).key(format!("receiver-name-{id}")).font(ty::LABEL).color(p.text);
     let info = col()
@@ -615,7 +690,12 @@ fn card_row(s: &AppState, p: Palette, card: &OtherCard) -> El {
         Some(_) if !r.connected => t("receivers.card_failed"),
         _ => look_of(s, r).said,
     });
-    let facts = [Some(card.name.clone()).filter(|n| !n.is_empty()), state, used.and_then(made)];
+    let facts = [
+        Some(card.name.clone()).filter(|n| !n.is_empty()),
+        state,
+        used.and_then(|r| made(&r.work)),
+        used.and_then(|r| speed(&r.work)),
+    ];
     let facts = facts.into_iter().flatten().collect::<Vec<_>>().join(" · ");
     let address = card.address.clone();
     let info = col()
@@ -635,7 +715,7 @@ fn card_row(s: &AppState, p: Palette, card: &OtherCard) -> El {
 }
 
 fn demo(s: &mut AppState) {
-    let other = |id: &str, name: &str, device: &str, speech_s: f32| Receiver {
+    let other = |id: &str, name: &str, device: &str, made_s: f32, speed: f32| Receiver {
         id: id.into(),
         address: format!("mimvox://{id}:7862"),
         name: name.into(),
@@ -645,13 +725,14 @@ fn demo(s: &mut AppState) {
         device: Some(device.into()),
         models: vec![ReceiverModel { id: "omnivoice".into(), status: "ready".into() }],
         busy: true,
-        speech_s,
+        work: Work { doing: Some("speech".into()), made_s, speed: Some(speed) },
         ..Default::default()
     };
     s.receivers.list.receivers = vec![
-        other("192.168.1.31", "Study", "NVIDIA GeForce RTX 3060", 1484.0),
-        other("192.168.1.32", "Workshop", "AMD Radeon RX 9070 XT", 2210.0),
+        other("192.168.1.31", "Study", "NVIDIA GeForce RTX 3060", 1484.0, 2.13),
+        other("192.168.1.32", "Workshop", "AMD Radeon RX 9070 XT", 2210.0, 3.06),
     ];
+    s.receivers.list.here = Work { doing: Some("voice".into()), made_s: 312.0, speed: Some(0.84) };
 }
 
 fn scene_empty_code(s: &mut AppState) {
@@ -667,7 +748,8 @@ fn scene_empty(s: &mut AppState) {
 fn scene_two(s: &mut AppState) {
     scene_empty(s);
     demo(s);
-    s.receivers.list.receivers[1].busy = false;
+    let idle = &mut s.receivers.list.receivers[1];
+    (idle.busy, idle.work.doing, idle.work.speed) = (false, Some("waiting".into()), None);
 }
 
 fn scene_trained_voices(s: &mut AppState) {
@@ -684,7 +766,7 @@ fn scene_working(s: &mut AppState) {
 fn broken(s: &mut AppState, reason: &str) {
     scene_two(s);
     let r = &mut s.receivers.list.receivers[1];
-    (r.connected, r.device, r.speech_s, r.reason) = (false, None, 0.0, Some(reason.into()));
+    (r.connected, r.device, r.work, r.reason) = (false, None, Work::default(), Some(reason.into()));
 }
 
 fn scene_unreachable(s: &mut AppState) {
@@ -783,6 +865,47 @@ fn scene_helped(s: &mut AppState, scene: &str) {
     s.receivers.helping = others(s).map(|r| r.id.clone()).collect();
 }
 
+/// Who made which part of the read audio, and how fast; together as much as the book says.
+fn scene_book_with(s: &mut AppState, n: usize) {
+    super::book::scene_three_of_ten(s);
+    licence::demo(s, true, true);
+    demo(s);
+    let book = s.book.licensed_demo();
+    let kind = s.receivers.list.receivers[0].clone();
+    let list = &mut s.receivers.list.receivers;
+    for (i, name) in ["Attic", "Olena's laptop", "Living room", "Office"].into_iter().enumerate() {
+        list.push(Receiver { id: format!("192.168.1.{}", 40 + i), name: name.into(), ..kind.clone() });
+    }
+    list.truncate(n);
+    let parts: &[(&str, f32, f32)] = match n {
+        1 => &[("speech", 0.3, 1.0), ("speech", 0.7, 2.4)],
+        2 => &[("voice", 0.15, 0.0), ("speech", 0.36, 1.4), ("speech", 0.49, 2.0)],
+        _ => &[
+            ("voice", 0.08, 0.0),
+            ("speech", 0.22, 0.9),
+            ("speech", 0.32, 1.4),
+            ("waiting", 0.12, 0.0),
+            ("", 0.06, 0.0),
+            ("loading", 0.0, 0.0),
+            ("speech", 0.2, 1.1),
+        ],
+    };
+    let (audio, all) = book;
+    let work = |(doing, part, speed): (&str, f32, f32)| Work {
+        doing: Some(doing.to_owned()).filter(|doing| !doing.is_empty()),
+        made_s: audio * part,
+        speed: (speed > 0.0).then_some(speed / 3.4 * all),
+    };
+    s.receivers.list.here = work(parts[0]);
+    for (r, part) in s.receivers.list.receivers.iter_mut().zip(&parts[1..]) {
+        (r.work, r.busy) = (work(*part), !["", "waiting"].contains(&part.0));
+        if part.0.is_empty() {
+            (r.connected, r.reason) = (false, Some("unreachable".into()));
+        }
+    }
+    s.receivers.helping = others(s).filter(|r| r.connected).map(|r| r.id.clone()).collect();
+}
+
 pub(in crate::ui) fn scene_queue(s: &mut AppState) {
     scene_helped(s, "queue_mixed");
 }
@@ -820,6 +943,9 @@ pub fn scenes() -> &'static [super::Scene] {
         ("receivers_switched_off", scene_switched_off),
         ("receivers_speak", |s| scene_helped(s, "speak_generating")),
         ("receivers_book", |s| scene_helped(s, "book_generating")),
+        ("receivers_book_one", |s| scene_book_with(s, 1)),
+        ("receivers_book_two", |s| scene_book_with(s, 2)),
+        ("receivers_book_six", |s| scene_book_with(s, 6)),
         ("receivers_queue", scene_queue),
         ("receivers_queue_books", scene_queue_books),
         ("receivers_queue_edits", scene_queue_edits),
