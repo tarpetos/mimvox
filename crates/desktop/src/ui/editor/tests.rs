@@ -1015,3 +1015,41 @@ fn a_part_cut_out_of_a_new_voice_does_not_come_back_with_the_original() {
     delete_picked(&mut s);
     assert!(rows(&s, 0).is_empty(), "nothing is left of the voice");
 }
+
+/// The numbers of the time scale where they are drawn now.
+fn numbers(rt: &Runtime<AppState>) -> Vec<(String, [i32; 4])> {
+    let [x, y, _, h] = rects(rt, RULER)[0];
+    let all = rt.elements();
+    let here = all.iter().filter(|e| e.rect[0] >= x - 1.0 && e.rect[1] >= y - 1.0 && e.rect[1] < y + h);
+    let texts = here.filter_map(|e| Some((e.text.as_deref()?.to_owned(), e.rect.map(|v| v.round() as i32))));
+    texts.filter(|(text, _)| text.contains(':')).collect()
+}
+
+#[test]
+fn the_numbers_of_the_time_scale_stay_while_a_part_is_picked_and_cleared() {
+    let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+    let mut rt = edited((1320.0, 900.0), demo);
+    let before = numbers(&rt);
+    assert!(before.len() > 5, "{before:?}");
+    let steady = |rt: &mut Runtime<AppState>, when: &str| {
+        for _ in 0..4 {
+            rt.frame(0.016);
+            assert_eq!(numbers(rt), before, "{when}");
+        }
+    };
+    let ((ax, y), (bx, _)) = (point(&rt, RULER, 0.3), point(&rt, RULER, 0.4));
+    rt.pointer_move(ax, y);
+    rt.pointer_down(ax, y);
+    steady(&mut rt, "pressed");
+    rt.pointer_move(bx, y);
+    steady(&mut rt, "while it is picked");
+    rt.pointer_up(bx, y);
+    steady(&mut rt, "let go");
+    assert_eq!(rects(&rt, "ed-scale-part").len(), 1);
+    let (x, y) = point(&rt, RULER, 0.8);
+    rt.pointer_move(x, y);
+    rt.pointer_down(x, y);
+    rt.pointer_up(x, y);
+    steady(&mut rt, "cleared");
+    assert!(rects(&rt, "ed-scale-part").is_empty());
+}

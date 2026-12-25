@@ -56,17 +56,28 @@ struct Lane {
     part_ink: Color,
 }
 
+/// Whether another piece ends where this one starts, and another starts where it ends.
+fn joins(bars: &[Bar], k: usize) -> (bool, bool) {
+    let near = |a: f64, b: f64| (a - b).abs() < 0.001;
+    let (from, to) = (bars[k].start, bars[k].start + bars[k].length);
+    let other = |meets: &dyn Fn(&Bar) -> bool| bars.iter().enumerate().any(|(i, b)| i != k && meets(b));
+    (other(&|b| near(b.start + b.length, from)), other(&|b| near(b.start, to)))
+}
+
 fn draw(l: &Lane, [w, h]: [f32; 2]) -> Shape {
     let x = |t: f64| ((t - l.from) / l.len * f64::from(w)) as f32;
     let per_pt = l.len / f64::from(w);
     let mut shape = Shape::new();
-    for b in &l.bars {
-        let (a, z) = (x(b.start).max(0.0), x(b.start + b.length).min(w));
+    for (k, b) in l.bars.iter().enumerate() {
+        let (before, after) = joins(&l.bars, k);
+        let edge = |at: f32, joined: bool| if joined { at.round() } else { at };
+        let (a, z) = (edge(x(b.start), before).max(0.0), edge(x(b.start + b.length), after).min(w));
         if z <= a {
             continue;
         }
-        let back = [a, 0.0, z - a, h];
-        shape = shape.rounded_rect(back, radius::SMALL, b.back);
+        let round = |joined: bool| if joined { 0.0 } else { radius::SMALL };
+        let (left, right) = (round(before), round(after));
+        shape = shape.rounded_rect_corners([a, 0.0, z - a, h], [left, right, right, left], b.back);
         for i in a.ceil() as u32..z.floor() as u32 {
             let at = (l.from + f64::from(i) * per_pt - b.start + b.offset) * PEAKS_PER_S;
             let (most, usual) = b.peaks.heights(at, at + per_pt * PEAKS_PER_S);
@@ -505,10 +516,12 @@ fn ruler(s: &AppState, p: Palette, w: f32) -> El {
     let first = (from / step).ceil() as u64;
     let marks = (first..).map(|k| k as f64 * step).take_while(|at| *at < from + len - step * 0.02).flat_map(|at| {
         let x = ((at - from) / len) as f32 * w;
-        let line = el().pin(Some(x), None, None, Some(0.0)).size(1.0, 6.0).fill(p.text_faint);
+        // Without a key each mark would take the place of its neighbour when a part is picked.
+        let key = |of: &str| format!("ed-mark-{of}-{at}");
+        let line = el().key(key("line")).pin(Some(x), None, None, Some(0.0)).size(1.0, 6.0).fill(p.text_faint);
         let fits = x + 40.0 < w;
-        let label =
-            text(playbar::clock(at as f32)).font(ty::CAPTION).color(p.text_faint).pin(Some(x), Some(0.0), None, None);
+        let label = text(playbar::clock(at as f32)).key(key("time")).font(ty::CAPTION).color(p.text_faint);
+        let label = label.pin(Some(x), Some(0.0), None, None);
         [Some(line), fits.then_some(label)].into_iter().flatten()
     });
     let part = part_on(&s.redub.editor, None).and_then(|(a, b)| {
@@ -560,9 +573,8 @@ fn scrollbar(s: &AppState, p: Palette, w: f32, head_w: f32) -> Option<El> {
 #[derive(Default)]
 pub(in crate::ui) struct Laid {
     player: playbar::Place,
-    /// Of the scale.
-    lane_w: Option<f32>,
-    lanes_h: Option<f32>,
+    /// The width and height of the list of tracks.
+    lanes: Option<[f32; 2]>,
     toolbar_w: Option<f32>,
     /// Of the window.
     pub(in crate::ui) window_h: f32,
@@ -575,8 +587,7 @@ impl Laid {
         let covered = cfg!(windows) && !shell::overlays(s, p).is_empty();
         Laid {
             player: playbar::Place { rail, scale: cx.env().scale, covered },
-            lane_w: cx.layout_with(RULER, |r| r[2]),
-            lanes_h: cx.layout_with(LANES, |r| r[3]),
+            lanes: cx.layout_with(LANES, |[_, _, w, h]| [w, h]),
             toolbar_w: cx.layout_with(TOOLBAR, |r| r[2]),
             window_h: cx.layout_with("root", |r| r[3]).unwrap_or(0.0),
         }
@@ -846,8 +857,6 @@ fn add_track(s: &AppState, p: Palette, head_w: f32, w: f32) -> El {
 pub(in crate::ui) fn view(s: &AppState, p: Palette, laid: &Laid) -> El {
     let e = &s.redub.editor;
     let Some(project) = &e.project else { return start(s, p) };
-    let w = laid.lane_w.unwrap_or(0.0);
-    LANE_W.store(w.to_bits(), Relaxed);
     place_head(e);
     let jobs = redub::turn::voice_jobs(s, &project.id);
     let holds = |t: &Track| Holds {
@@ -855,8 +864,11 @@ pub(in crate::ui) fn view(s: &AppState, p: Palette, laid: &Laid) -> El {
         rows: t.under().count() + jobs.iter().filter(|job| job.order.track == t.key()).count(),
     };
     let holds: Vec<Holds> = project.tracks.iter().map(holds).collect();
-    let lane_h = lane_h(&holds, laid.lanes_h.unwrap_or(0.0));
+    let [lanes_w, lanes_h] = laid.lanes.unwrap_or_default();
+    let lane_h = lane_h(&holds, lanes_h);
     let names = head_w(lane_h);
+    let w = (lanes_w - names).max(0.0);
+    LANE_W.store(w.to_bits(), Relaxed);
     let lanes = col()
         .key(LANES)
         .w_full()

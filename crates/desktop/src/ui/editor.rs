@@ -895,14 +895,14 @@ static LANE_W: AtomicU32 = AtomicU32::new(0);
 
 fn head_at() -> &'static rune::Live<[f32; 2]> {
     static L: OnceLock<rune::Live<[f32; 2]>> = OnceLock::new();
-    L.get_or_init(|| rune::Live::new([-10.0, 0.0]))
+    L.get_or_init(|| rune::Live::new([-10_000.0, 0.0]))
 }
 
 fn place_head(e: &Editor) {
     let (from, len) = e.window();
     let w = f32::from_bits(LANE_W.load(Relaxed));
     let x = ((e.head - from) / len) as f32 * w;
-    head_at().set([if (0.0..=w).contains(&x) { x } else { -10.0 }, 0.0]);
+    head_at().set([if (0.0..=w).contains(&x) { x } else { -10_000.0 }, 0.0]);
 }
 
 fn time_at(e: &Editor, x: f32, w: f32) -> f64 {
