@@ -187,8 +187,8 @@ the others. The queue starts one job at a time, in the order they came.
   and starts from the beginning with the next engine: `engine.exited`, `queue.waiting`, later `queue.started`. The third
   time it ends with `queue.error`. A book or a training that began is not sent again, as the engine keeps it: it ends
   with `queue.error`, and `book.resume` or `train.resume` goes on with it. A `book.start` that waited gets a `ref` when it
-  has none, so one whose answer was lost with its program is sent again and goes on with the same book. A job of
-  `/v1/audio` ends with its request.
+  has none, so one whose answer was lost with its program is sent again and goes on with the same book. A request of
+  `/v1/audio` ends with the engine, also one that waits, and is `not_ready` 503 at once while none runs.
 - **It is kept on disk**, in `api-queue.json` of the data folder ([Data dir](02-data.md)), and comes back with the
   same ids and order. When the app changes to a data folder without that file, the queue goes along; with one, the queue
   there goes on. No events tell of what ended meanwhile: after a new connection read `GET /queue`. When another

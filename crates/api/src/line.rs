@@ -764,8 +764,8 @@ impl Hub {
         let (n, request) = {
             let mut p = lock(&self.0.pending);
             let no_live_engine = self.engine_id().is_none_or(|id| p.exited.contains(&id));
-            // An id made before the file was read may be in it.
-            if no_live_engine && p.line.folder.is_none() {
+            // An id made before the file was read may be in it, and a caller that follows its job would wait without end.
+            if no_live_engine && (p.line.folder.is_none() || matches!(caller, Caller::Turn(_))) {
                 return Err(no_engine());
             }
             if p.line.waiting() >= MAX_WAITING {
@@ -1012,6 +1012,12 @@ impl Hub {
             {
                 after.changed = true;
                 self.cut_off(&mut p, at);
+            }
+            if self.engine_id().is_none_or(|id| id == client) {
+                while let Some(at) = p.line.items.iter().position(|i| i.followed && i.state == State::Waiting) {
+                    after.changed = true;
+                    self.end_item(&mut p, at, no_engine());
+                }
             }
             p.line.seen.retain(|job| job.0 != client);
         }

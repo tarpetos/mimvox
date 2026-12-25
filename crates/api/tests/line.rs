@@ -1091,6 +1091,33 @@ async fn the_engine_is_asked_again_when_it_may_be_free() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn speech_and_transcription_end_with_the_engine() {
+    let rig = Rig::kept(Arc::new(tempfile::tempdir().unwrap())).await;
+    let transcription = || {
+        let form = "--b\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.wav\"\r\n\r\nRIFF\r\n--b--\r\n";
+        reqwest::Client::new()
+            .post(format!("http://{}/v1/audio/transcriptions", rig.addr))
+            .header("content-type", "multipart/form-data; boundary=b")
+            .body(form)
+    };
+    let body = json!({ "input": "Hello.", "voice": "One", "response_format": "wav" });
+    let speech = reqwest::Client::new().post(format!("http://{}/v1/audio/speech", rig.addr)).json(&body);
+    rig.runs("One.").await;
+    let a = rig.waits("a").await;
+    let (speech, heard) = (tokio::spawn(speech.send()), tokio::spawn(transcription().send()));
+    rig.until_line("both wait", |l| l.len() == 4).await;
+    rig.crash().await;
+    let not_ready = async |answer: reqwest::Response| {
+        assert_eq!(answer.status(), StatusCode::SERVICE_UNAVAILABLE);
+        assert_eq!(answer.json::<Value>().await.unwrap()["error"]["code"], "not_ready");
+    };
+    not_ready(soon("speech", speech).await.unwrap().unwrap()).await;
+    not_ready(soon("transcription", heard).await.unwrap().unwrap()).await;
+    assert_eq!(rig.ids(), ["queue-1".to_owned(), a]);
+    not_ready(soon("one more", transcription().send()).await.unwrap()).await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn a_request_that_is_not_kept_writes_no_file() {
     let rig = Rig::kept(Arc::new(tempfile::tempdir().unwrap())).await;
     let speech = || {
