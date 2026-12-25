@@ -216,6 +216,11 @@
 * **Menekan Buat dua kali tidak menghentikan ucapan:** di Bicara, **Hentikan** muncul di tempat **Buat**, sehingga klik
   ganda pada **Buat** memulai ucapan lalu langsung menghentikannya. Kini Mimvox mengabaikan tekanan pada **Hentikan**
   sesaat setelah **Buat**.
+* **Seluruh buku dibacakan ulang dengan suara lain:** pilih suara lain untuk buku yang sudah selesai atau dijeda, lalu
+  **Bacakan ulang 12 bab** membacakan ulang bab yang sudah dibacakan dengan suara yang dipilih sekarang. Sejak 0.9.0 hal
+  ini tidak dapat dijangkau di aplikasi, dan setiap bab harus dibacakan ulang satu per satu. Membacakan ulang bab tidak
+  lagi membuatnya hilang bila suara buku sudah dihapus atau tidak boleh dipakai: Mimvox kini memeriksanya lebih dulu dan
+  menyimpan file lama.
 
 ## 0.13.3
 

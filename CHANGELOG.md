@@ -195,6 +195,10 @@
 * **A second press on Generate does not stop the speech:** in Speak, **Stop** takes the place of **Generate**, so a
   double-click on **Generate** started the speech and stopped it at once. Mimvox now ignores a press on **Stop** in the
   first moment after **Generate**.
+* **Read a whole book again in another voice:** choose another voice for a book that is finished or paused, and **Read
+  all 12 chapters again** reads its finished chapters again, in the voices chosen now. Since 0.9.0 this could not be
+  reached in the app, and each chapter had to be read again on its own. Reading chapters again no longer loses them when
+  a voice of the book was deleted or may not be used: Mimvox now checks that first and keeps the old files.
 
 ## 0.13.3
 

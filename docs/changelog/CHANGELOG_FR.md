@@ -231,6 +231,11 @@
 * **Un second clic sur Générer n'arrête pas la parole :** dans Parler, **Arrêter** prend la place de **Générer** ; un
   double-clic sur **Générer** lançait donc la parole et l'arrêtait aussitôt. Mimvox ignore maintenant un clic sur
   **Arrêter** au tout premier instant après **Générer**.
+* **Relire tout un livre avec une autre voix :** choisissez une autre voix pour un livre terminé ou en pause, et
+  **Relire les 12 chapitres** relit les chapitres déjà lus avec les voix choisies maintenant. Depuis la 0.9.0, ce
+  n’était plus accessible dans l’application, et il fallait relire chaque chapitre séparément. Relire des chapitres ne
+  les fait plus perdre quand une voix du livre a été supprimée ou ne peut pas être utilisée : Mimvox le vérifie d’abord
+  et garde les anciens fichiers.
 
 ## 0.13.3
 

@@ -1886,14 +1886,8 @@ pub fn book_id_request(method: &'static str, id: &str) -> Request {
     (method, json!({ "id": id }))
 }
 
-/// `voice`: (`narrator` | `men` | `women`, the voice id) to read on with.
-pub fn book_reread(id: &str, voice: Option<(&str, &str)>, chapters: Option<&[u32]>) -> Request {
+pub fn book_reread(id: &str, chapters: Option<&[u32]>) -> Request {
     let mut params = json!({ "id": id });
-    match voice {
-        Some(("narrator", v)) => params["voice_id"] = json!(v),
-        Some((role, v)) => params["voices"] = json!({ role: v }),
-        None => {}
-    }
     if let Some(c) = chapters {
         params["chapters"] = json!(c);
     }

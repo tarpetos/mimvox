@@ -212,6 +212,10 @@
 * **Un secondo clic su Genera non ferma il parlato:** in Parla, **Ferma** prende il posto di **Genera**, quindi un
   doppio clic su **Genera** avviava il parlato e lo fermava subito. Ora Mimvox ignora un clic su **Ferma** nel primo
   istante dopo **Genera**.
+* **Un intero libro riletto con un'altra voce:** scegli un'altra voce per un libro finito o in pausa e **Rileggi tutti i
+  12 capitoli** rilegge i capitoli già letti con le voci scelte ora. Dalla 0.9.0 non era più raggiungibile nell'app, e
+  ogni capitolo andava riletto da solo. Rileggere i capitoli non li fa più perdere quando una voce del libro è stata
+  eliminata o non si può usare: ora Mimvox lo controlla prima e conserva i vecchi file.
 
 ## 0.13.3
 

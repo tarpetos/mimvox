@@ -229,6 +229,11 @@
 * **Ein zweiter Klick auf Erzeugen stoppt die Sprachausgabe nicht:** In Sprechen erscheint **Stopp** an der Stelle von
   **Erzeugen**, sodass ein Doppelklick auf **Erzeugen** die Sprachausgabe startete und sofort wieder stoppte. Mimvox
   ignoriert einen Klick auf **Stopp** jetzt im ersten Moment nach **Erzeugen**.
+* **Ein ganzes Buch mit einer anderen Stimme neu lesen:** Wählen Sie für ein fertiges oder pausiertes Buch eine andere
+  Stimme, und **Alle 12 Kapitel erneut vorlesen** liest die schon gelesenen Kapitel noch einmal mit den jetzt gewählten
+  Stimmen. Seit 0.9.0 war das in der App nicht erreichbar, und jedes Kapitel musste einzeln neu gelesen werden. Beim
+  erneuten Lesen gehen Kapitel nicht mehr verloren, wenn eine Stimme des Buchs gelöscht wurde oder nicht verwendet
+  werden darf: Mimvox prüft das jetzt zuerst und behält die alten Dateien.
 
 ## 0.13.3
 

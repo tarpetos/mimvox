@@ -219,8 +219,6 @@ pub struct BookState {
     reread_req: Option<u64>,
     /// Books being deleted, cancelled or given other settings.
     changes: HashSet<u64>,
-    /// The "Change voice" menu: `Some(None)` lists the voices, `Some(Some(id))` asks what to read again with it.
-    pub voice_menu: Option<Option<String>>,
     list_req: Option<u64>,
     play_req: Option<(u64, u32)>,
     /// (book id, chapter index, file) last put in the player.
@@ -253,8 +251,6 @@ pub struct BookState {
     role_menu: Option<Role>,
     /// The role whose Generate asks for a man's or a woman's voice.
     gender_menu: Option<Role>,
-    /// Which voice of the book "Change voice" changes.
-    voice_role: Role,
     /// The chapters of the draft's book, by their index there.
     book_texts: Vec<BookText>,
     link_req: Option<u64>,
@@ -294,7 +290,6 @@ impl Default for BookState {
             get_req: None,
             reread_req: None,
             changes: HashSet::new(),
-            voice_menu: None,
             list_req: None,
             play_req: None,
             played: None,
@@ -322,7 +317,6 @@ impl Default for BookState {
             adopting: Vec::new(),
             role_menu: None,
             gender_menu: None,
-            voice_role: Role::Narrator,
             book_texts: Vec::new(),
             link_req: None,
             link_failed: None,
@@ -650,6 +644,11 @@ enum FromBook {
 }
 
 fn start_blocker(s: &AppState) -> Option<String> {
+    let none_ticked = || s.book.draft.as_ref().is_some_and(|d| !d.chapters.iter().any(|c| c.include));
+    readers_blocker(s).or_else(|| none_ticked().then(|| t("book.tick_one"))).or_else(|| cast_blocker(s))
+}
+
+fn readers_blocker(s: &AppState) -> Option<String> {
     match &s.shell.engine {
         EngineStatus::Ready { .. } => {}
         EngineStatus::Idle | EngineStatus::Starting { .. } => return Some(t("book.wait_engine")),
@@ -661,9 +660,10 @@ fn start_blocker(s: &AppState) -> Option<String> {
     if used_roles(s).into_iter().any(|role| !samples::coming(s, role) && role_greyed(s, role).is_some()) {
         return Some(t("licence.choose_voice"));
     }
-    if s.book.draft.as_ref().is_some_and(|d| !d.chapters.iter().any(|c| c.include)) {
-        return Some(t("book.tick_one"));
-    }
+    None
+}
+
+fn cast_blocker(s: &AppState) -> Option<String> {
     if !s.book.cast.imports.is_empty() {
         return Some(t("book.wait_voice"));
     }
@@ -1189,36 +1189,63 @@ fn unread_s(s: &AppState) -> f32 {
     unread(s).into_iter().map(|(_, c)| c.est_s).sum()
 }
 
-/// `voice`: read on with another voice; `chapters`: the chapters to read again (all of them when `None`).
-fn reread(s: &mut AppState, voice: Option<String>, chapters: Option<Vec<u32>>) {
-    s.book.voice_menu = None;
+/// `chapters`: the chapters to read again, all of them when `None`.
+fn reread(s: &mut AppState, chapters: Option<Vec<u32>>) {
     let Some(book) = on_show(s) else { return };
     let id = book.id.clone();
     let audio_s = book.chapter_list.iter().filter(|c| chapters.as_ref().is_none_or(|only| only.contains(&c.index)));
     // What the book has still to read is made by its own item, if it has one in line.
     let unread = if turn::waits(s) || turn::starting(s) { 0.0 } else { unread_s(s) };
     let audio_s = audio_s.map(|c| c.audio_s).sum::<f32>() * s.speak.speed.max(0.5) + unread;
-    let role = on_show(s).map_or(Role::Narrator, |b| {
-        if book_roles(b).contains(&s.book.voice_role) { s.book.voice_role } else { Role::Narrator }
-    });
-    let role = role.id();
-    let (_, mut p) = protocol::book_reread(&id, voice.as_deref().map(|v| (role, v)), chapters.as_deref());
-    if voice.is_none() {
-        settings_now(s, &mut p);
-    }
+    let (_, mut p) = protocol::book_reread(&id, chapters.as_deref());
+    settings_now(s, &mut p);
     places_now(s, &mut p);
     turn::add(s, Step::Reread, p, None, audio_s);
 }
 
-fn pick_book_voice(s: &mut AppState, voice: String) {
-    let Some(p) = s.book.project.as_ref() else { return };
-    let started = p.chapter_list.iter().any(|c| c.status == "done");
-    if !started {
-        let partial: Vec<u32> = p.chapter_list.iter().filter(|c| c.status == "partial").map(|c| c.index).collect();
-        reread(s, Some(voice), Some(partial));
-    } else {
-        s.book.voice_menu = Some(Some(voice));
+/// The chapters that have sound, also a half-read one, once a chapter is read: no chapter is to mix two voices.
+fn begun_chapters(b: &BookSummary) -> Vec<u32> {
+    let rows = &b.chapter_list;
+    let is_read = rows.iter().any(|c| c.status == "done");
+    rows.iter().filter(|c| is_read && (c.status == "done" || c.segment > 0)).map(|c| c.index).collect()
+}
+
+fn reread_all(s: &mut AppState) {
+    if asks_origin(s) {
+        return;
     }
+    let Some(b) = linked(s) else { return };
+    let chapters = begun_chapters(b);
+    let is_whole = chapters.len() == b.chapter_list.len();
+    reread(s, (!is_whole).then_some(chapters));
+}
+
+fn reread_all_button(s: &AppState, p: Palette) -> Option<El> {
+    let b = linked(s)?;
+    if reading_locked(s) || turn::in_line(s) {
+        return None;
+    }
+    let chapters = begun_chapters(b).len();
+    let mut sent = json!({});
+    voices_now(s, &mut sent);
+    let (before, after) = (Readers::of(b), Readers::of(b).after(&sent));
+    let is_other = before.ids().into_iter().zip(after.ids()).any(|(before, now)| before.is_some() && before != now);
+    if chapters == 0 || !is_other {
+        return None;
+    }
+    let block = readers_blocker(s).or_else(|| kept_blocker(s, b)).or_else(|| cast_blocker(s));
+    let help = block.clone().or_else(|| super::queue::waits_turn(s).then(|| t("speak.add_to_queue")));
+    let button = Button::new(tn("book.reread_all", chapters as u64, &[]))
+        .ghost()
+        .icon(&icons::REFRESH)
+        .small()
+        .key("book-reread-all")
+        .disabled(block.is_some() || s.book.link_req.is_some())
+        .on_press(reread_all);
+    Some(match help {
+        Some(help) => button.help(help).build(p),
+        None => button.build(p),
+    })
 }
 
 /// The voice a book reads a role with.
@@ -1227,10 +1254,6 @@ fn book_role_voice(b: &BookSummary, role: Role) -> Option<&str> {
         Role::Narrator => b.voice_id.as_deref(),
         _ => b.voices.as_ref().and_then(|v| v.get(role.id())).and_then(|v| v.as_deref()),
     }
-}
-
-fn book_roles(b: &BookSummary) -> Vec<Role> {
-    [Role::Narrator, Role::Men, Role::Women].into_iter().filter(|r| book_role_voice(b, *r).is_some()).collect()
 }
 
 /// Whitespace aside, the text a book keeps of a chapter.
@@ -1587,6 +1610,31 @@ fn lacks_only_m4b(s: &AppState) -> bool {
     linked(s).filter(is_ended).is_some_and(is_read) && new_chapters(s).is_empty()
 }
 
+/// Why the book cannot be read with a voice that it keeps for a role while one voice is chosen, or with its model.
+fn kept_blocker(s: &AppState, b: &BookSummary) -> Option<String> {
+    let roles = [(Role::Men, "book.role_men"), (Role::Women, "book.role_women")].into_iter();
+    let kept = roles.filter(|_| s.book.voices < 2).filter_map(|(role, name)| Some((book_role_voice(b, role)?, name)));
+    let of_voice = kept.into_iter().find_map(|(id, name)| {
+        let said = [("role", &t(name) as &dyn std::fmt::Display), ("three", &t("book.voices_three"))];
+        if shell::voices_listed(s) && !s.shell.voices.iter().any(|v| v.id == id) {
+            return Some(tf("book.role_voice_gone", &said));
+        }
+        voice_greyed(s, id).then(|| tf("book.m4b_personal_role", &said))
+    });
+    let model = settings(s).and_then(|own| own["model"].as_str()).filter(|id| *id != "auto");
+    of_voice.or_else(|| {
+        let id = model?;
+        let is_missing = !s.shell.speech_models.is_empty() && !s.shell.speech_models.iter().any(|m| m.id == id);
+        let missing = is_missing.then(|| tf("book.model_missing", &[("model", &super::speak::model_label(s, id))]));
+        missing.or_else(|| licence::personal_only(s, Item::Model(id)))
+    })
+}
+
+fn voice_greyed(s: &AppState, id: &str) -> bool {
+    let voice = s.shell.voices.iter().find(|v| v.id == id);
+    voice.is_some_and(|v| licence::personal_only(s, Item::Voice(v)).is_some())
+}
+
 fn read_blocker(s: &AppState) -> Option<String> {
     let Some(b) = linked(s) else { return start_blocker(s) };
     if b.status == "running" {
@@ -1603,10 +1651,7 @@ fn read_blocker(s: &AppState) -> Option<String> {
     } else {
         start_blocker(s)
     };
-    let greyed = |id: &str| {
-        let voice = s.shell.voices.iter().find(|v| v.id == id);
-        voice.is_some_and(|v| licence::personal_only(s, Item::Voice(v)).is_some())
-    };
+    let greyed = |id: &str| voice_greyed(s, id);
     why.or_else(|| {
         let after = readers(s, b).1;
         after.ids().into_iter().flatten().any(greyed).then(|| {
@@ -1740,16 +1785,6 @@ fn read_book(s: &mut AppState) {
         (params["numbers"], params["total"]) = (json!(numbers), json!(list_len(s)));
     }
     turn::add(s, Step::Add, params, Some(json!(chapters)), audio_s);
-}
-
-fn keep_made_chapters(s: &mut AppState, voice: String) {
-    let partial: Vec<u32> = s
-        .book
-        .project
-        .as_ref()
-        .map(|p| p.chapter_list.iter().filter(|c| c.status == "partial").map(|c| c.index).collect())
-        .unwrap_or_default();
-    reread(s, Some(voice), Some(partial));
 }
 
 fn stop(s: &mut AppState, how: &'static str) {
@@ -3105,37 +3140,20 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
         None if let Some(b) = linked.filter(|b| b.status == "paused" && !starting) => {
             paused_bar(s, p, b, (block.is_some(), hint))
         }
-        None => row()
-            .key("book-bar")
-            .w_full()
-            .gap(16.0)
-            .center_y()
-            .child(
-                col()
-                    .grow(1.0)
-                    .min_w(0.0)
-                    .gap(2.0)
-                    .child(text(t("book.ready_to_read")).font(ty::LABEL).color(p.text))
-                    .children(
-                        other_voice(s)
-                            .filter(|_| block.is_none())
-                            .map(|said| text(said).font(ty::CAPTION).color(p.warn).wrap()),
-                    )
-                    .child(
-                        text(hint).font(ty::CAPTION).color(if block.is_some() { p.warn } else { p.text_faint }).wrap(),
-                    ),
-            )
-            .children(folder_button(s, p))
-            .child(
-                Button::new(read)
-                    .primary()
-                    .large()
-                    .icon(&icons::SPARKLE)
-                    .key("book-start")
-                    .disabled(block.is_some() || starting || s.book.link_req.is_some())
-                    .on_press(read_book)
-                    .build(p),
-            ),
+        None => {
+            let voice = other_voice(s).filter(|_| block.is_none()).map(|said| (said, p.warn));
+            let hints = voice.into_iter().chain([(hint, if block.is_some() { p.warn } else { p.text_faint })]);
+            let hints = hints.map(|(said, ink)| text(said).font(ty::CAPTION).color(ink).wrap()).collect();
+            let start = Button::new(read)
+                .primary()
+                .large()
+                .icon(&icons::SPARKLE)
+                .key("book-start")
+                .disabled(block.is_some() || starting || s.book.link_req.is_some())
+                .on_press(read_book)
+                .build(p);
+            still_bar(s, p, t("book.ready_to_read"), hints, vec![start])
+        }
     };
     let mut c = col()
         .key("book-draft")
@@ -3167,15 +3185,26 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
     c.child(bar)
 }
 
-fn folder_button(s: &AppState, p: Palette) -> Option<El> {
+fn folder_button(s: &AppState) -> Option<Button> {
     has_files(s).then(|| {
-        Button::new(t("book.open_folder"))
-            .ghost()
-            .icon(&icons::FOLDER)
-            .key("book-open-folder")
-            .on_press(open_folder)
-            .build(p)
+        Button::new(t("book.open_folder")).ghost().icon(&icons::FOLDER).key("book-open-folder").on_press(open_folder)
     })
+}
+
+fn still_bar(s: &AppState, p: Palette, title: String, hints: Vec<El>, buttons: Vec<El>) -> El {
+    let title = text(title).font(ty::LABEL).color(p.text);
+    let folder = folder_button(s);
+    // Beside the others "Read all chapters again" leaves the hints too little width in the smallest window.
+    let (above, title, folder) = match reread_all_button(s, p) {
+        Some(again) => {
+            let above = row().w_full().gap(16.0).center_y().child(title.grow(1.0).min_w(0.0));
+            (Some(above.children(folder.map(|b| b.small().build(p))).child(again)), None, None)
+        }
+        None => (None, Some(title), folder.map(|b| b.build(p))),
+    };
+    let said = col().grow(1.0).min_w(0.0).gap(2.0).children(title).children(hints);
+    let bar = row().w_full().gap(16.0).center_y().child(said).children(folder).children(buttons);
+    col().key("book-bar").w_full().gap(2.0).children(above).child(bar)
 }
 
 fn queue_bar(s: &AppState, p: Palette) -> El {
@@ -3202,7 +3231,7 @@ fn queue_bar(s: &AppState, p: Palette) -> El {
                 .child(text(t("book.in_queue")).font(ty::LABEL).color(p.text))
                 .child(text(t("book.in_queue_hint")).font(ty::CAPTION).color(p.text_faint).wrap()),
         )
-        .children(folder_button(s, p))
+        .children(folder_button(s).map(|b| b.build(p)))
         .child(remove)
 }
 
@@ -3243,38 +3272,22 @@ fn paused_bar(s: &AppState, p: Palette, b: &BookSummary, (blocked, hint): (bool,
         voice.into_iter().chain(in_line).chain([(hint, p.text_faint)]).collect()
     };
     let ready = matches!(s.shell.engine, EngineStatus::Ready { .. });
-    row()
-        .key("book-bar")
-        .w_full()
-        .gap(16.0)
-        .center_y()
-        .child(
-            col()
-                .grow(1.0)
-                .min_w(0.0)
-                .gap(2.0)
-                .child(text(status_word(b).0).font(ty::LABEL).color(p.text))
-                .children(hints.into_iter().map(|(said, ink)| text(said).font(ty::CAPTION).color(ink).wrap())),
-        )
-        .children(folder_button(s, p))
-        .child(
-            Button::new(t("book.cancel"))
-                .ghost()
-                .key("book-cancel")
-                .help(turn::cancel_help(s, &b.id))
-                .on_press(|s| stop(s, "cancel"))
-                .build(p),
-        )
-        .child(
-            Button::new(t("book.resume"))
-                .primary()
-                .large()
-                .icon(&icons::PLAY)
-                .key("book-resume")
-                .disabled(blocked || !ready || s.book.link_req.is_some())
-                .on_press(read_book)
-                .build(p),
-        )
+    let hints = hints.into_iter().map(|(said, ink)| text(said).font(ty::CAPTION).color(ink).wrap()).collect();
+    let cancel = Button::new(t("book.cancel"))
+        .ghost()
+        .key("book-cancel")
+        .help(turn::cancel_help(s, &b.id))
+        .on_press(|s| stop(s, "cancel"))
+        .build(p);
+    let resume = Button::new(t("book.resume"))
+        .primary()
+        .large()
+        .icon(&icons::PLAY)
+        .key("book-resume")
+        .disabled(blocked || !ready || s.book.link_req.is_some())
+        .on_press(read_book)
+        .build(p);
+    still_bar(s, p, status_word(b).0, hints, vec![cancel, resume])
 }
 
 fn other_mode_bar(s: &AppState, p: Palette) -> El {
@@ -3309,7 +3322,7 @@ fn other_mode_bar(s: &AppState, p: Palette) -> El {
                 .child(text(title).font(ty::LABEL).color(p.text))
                 .child(text(why).font(ty::CAPTION).color(p.text_dim).wrap()),
         )
-        .children(folder_button(s, p))
+        .children(folder_button(s).map(|b| b.build(p)))
         .children(go.map(|b| b.primary().large().build(p)))
 }
 
@@ -3911,134 +3924,56 @@ fn progress_block(s: &AppState, p: Palette, b: &BookSummary) -> El {
 }
 
 fn project_bar(s: &AppState, p: Palette, b: &BookSummary) -> El {
-    let voice = b.voice_id.as_ref().and_then(|id| s.shell.voices.iter().find(|v| &v.id == id)).map(|v| v.name.clone());
-    let (title, hint) = match b.status.as_str() {
-        "running" if s.book.stopping.is_none() && s.book.memory_wait.is_some() => (
-            t("book.memory_wait"),
-            tf("book.memory_wait_hint", &[("len", &fmt_len(s.book.memory_wait.unwrap_or(0.0)))]),
-        ),
-        "running" if s.book.stopping.is_none() && s.book.cast_stage.is_some() => {
-            (t("book.finding"), t("book.finding_hint"))
-        }
-        "running" if s.book.stopping.is_none() && s.book.m4b_making => (t("book.m4b_making"), t("book.m4b_hint")),
-        "running" => (
-            match s.book.stopping {
-                Some("pause") => t("book.pausing"),
-                Some(_) => t("book.cancelling"),
-                None => {
-                    let others = super::receivers::computers(s);
-                    [t("book.reading")].into_iter().chain(others).collect::<Vec<_>>().join(" · ")
-                }
-            },
-            t("book.reading_hint"),
-        ),
-        "done" => (
-            t("book.status_finished"),
-            match &b.m4b {
-                Some(m) => tf(
-                    "book.done_with_m4b",
-                    &[("file", &m.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default())],
-                ),
-                None => t("book.done_hint"),
-            },
-        ),
-        "cancelled" => (t("book.status_cancelled"), t("book.cancelled_hint")),
-        _ => (
-            if b.status == "new" { t("book.status_not_started") } else { t("book.status_paused") },
-            match voice {
-                Some(v) => tf("book.resume_with", &[("voice", &v)]),
-                None => t("book.resume_hint"),
-            },
-        ),
-    };
-    let mut r = row().key("book-bar").w_full().gap(12.0).center_y().child(
-        col()
-            .grow(1.0)
-            .min_w(0.0)
-            .gap(2.0)
-            .child(text(title).font(ty::LABEL).color(p.text))
-            .child(text(hint).font(ty::CAPTION).color(p.text_faint).wrap()),
-    );
-    let waiting = s.book.stopping.is_some() || s.book.resume_req.is_some();
-    match b.status.as_str() {
-        "running" => {
-            r = r
-                .child(
-                    Button::new(t("book.cancel"))
-                        .ghost()
-                        .key("book-cancel")
-                        .help(turn::cancel_help(s, &b.id))
-                        .disabled(waiting)
-                        .on_press(|s| stop(s, "cancel"))
-                        .build(p),
-                )
-                .child(
-                    Button::new(t("book.pause"))
-                        .large()
-                        .icon(&icons::PAUSE)
-                        .key("book-pause")
-                        .disabled(waiting)
-                        .on_press(|s| stop(s, "pause"))
-                        .build(p),
-                );
-        }
-        "done" => {
-            r = r
-                .child(
-                    Button::new(t("book.change_voice"))
-                        .ghost()
-                        .icon(&icons::USER)
-                        .key("book-voice")
-                        .disabled(s.book.reread_req.is_some())
-                        .on_press(|s| s.book.voice_menu = Some(None))
-                        .build(p),
-                )
-                .child(Button::new(t("book.new")).ghost().key("book-new").on_press(|s| choose_file(s, true)).build(p))
-                .child(
-                    Button::new(t("book.open_folder"))
-                        .primary()
-                        .large()
-                        .icon(&icons::FOLDER)
-                        .key("book-open-folder")
-                        .on_press(open_folder)
-                        .build(p),
-                );
-        }
-        _ => {
-            r = r.child(
-                Button::new(t("book.change_voice"))
-                    .ghost()
-                    .icon(&icons::USER)
-                    .key("book-voice")
-                    .disabled(waiting || s.book.reread_req.is_some())
-                    .on_press(|s| s.book.voice_menu = Some(None))
-                    .build(p),
-            );
-            if b.status == "paused" || b.status == "error" {
-                r = r.child(
-                    Button::new(t("book.cancel"))
-                        .ghost()
-                        .key("book-cancel")
-                        .help(turn::cancel_help(s, &b.id))
-                        .on_press(|s| stop(s, "cancel"))
-                        .build(p),
-                );
+    let going_on = s.book.stopping.is_none();
+    let (title, hint) = if let Some(wait) = s.book.memory_wait.filter(|_| going_on) {
+        (t("book.memory_wait"), tf("book.memory_wait_hint", &[("len", &fmt_len(wait))]))
+    } else if going_on && s.book.cast_stage.is_some() {
+        (t("book.finding"), t("book.finding_hint"))
+    } else if going_on && s.book.m4b_making {
+        (t("book.m4b_making"), t("book.m4b_hint"))
+    } else {
+        let title = match s.book.stopping {
+            Some("pause") => t("book.pausing"),
+            Some(_) => t("book.cancelling"),
+            None => {
+                let others = super::receivers::computers(s);
+                [t("book.reading")].into_iter().chain(others).collect::<Vec<_>>().join(" · ")
             }
-            let blocked =
-                s.speak.is_generating() || s.book.recent.iter().any(|x| x.status == "running" && x.id != b.id);
-            r = r.child(
-                Button::new(if s.book.resume_req.is_some() { t("book.resuming") } else { t("book.resume") })
-                    .primary()
-                    .large()
-                    .icon(&icons::PLAY)
-                    .key("book-resume")
-                    .disabled(waiting || blocked || !matches!(s.shell.engine, EngineStatus::Ready { .. }))
-                    .on_press(resume)
-                    .build(p),
-            );
-        }
-    }
-    r
+        };
+        (title, t("book.reading_hint"))
+    };
+    let waiting = s.book.stopping.is_some() || s.book.resume_req.is_some();
+    row()
+        .key("book-bar")
+        .w_full()
+        .gap(12.0)
+        .center_y()
+        .child(
+            col()
+                .grow(1.0)
+                .min_w(0.0)
+                .gap(2.0)
+                .child(text(title).font(ty::LABEL).color(p.text))
+                .child(text(hint).font(ty::CAPTION).color(p.text_faint).wrap()),
+        )
+        .child(
+            Button::new(t("book.cancel"))
+                .ghost()
+                .key("book-cancel")
+                .help(turn::cancel_help(s, &b.id))
+                .disabled(waiting)
+                .on_press(|s| stop(s, "cancel"))
+                .build(p),
+        )
+        .child(
+            Button::new(t("book.pause"))
+                .large()
+                .icon(&icons::PAUSE)
+                .key("book-pause")
+                .disabled(waiting)
+                .on_press(|s| stop(s, "pause"))
+                .build(p),
+        )
 }
 
 pub fn voice_overlay(s: &AppState, p: Palette) -> Option<El> {
@@ -4048,118 +3983,7 @@ pub fn voice_overlay(s: &AppState, p: Palette) -> Option<El> {
     if let Some(role) = s.book.gender_menu.filter(|_| s.book.draft.is_some()) {
         return Some(gender_menu(s, p, role));
     }
-    let pick = s.book.voice_menu.as_ref()?;
-    let b = s.book.project.as_ref()?;
-    let name = |id: &str| super::voices::voice_name(s, id).unwrap_or(id).to_owned();
-    let roles = book_roles(b);
-    let role = if roles.contains(&s.book.voice_role) { s.book.voice_role } else { Role::Narrator };
-    let body = match pick {
-        None => {
-            let mut list = col().w_full().gap(2.0);
-            for v in &s.shell.voices {
-                let current = book_role_voice(b, role) == Some(v.id.as_str());
-                let id = v.id.clone();
-                let mut r = row()
-                    .key(format!("book-voice-{}", v.id))
-                    .w_full()
-                    .h(38.0)
-                    .px(12.0)
-                    .gap(10.0)
-                    .center_y()
-                    .radius(19.0)
-                    .child(
-                        text(v.name.clone())
-                            .font(ty::LABEL)
-                            .color(if current { p.text_dim } else { p.text })
-                            .grow(1.0)
-                            .truncate(),
-                    )
-                    .child(el().w(16.0).children(current.then(|| icon_el(&icons::CHECK, 14.0, p.accent))));
-                if !current {
-                    r = r
-                        .role("button")
-                        .label(tf("book.read_with", &[("voice", &v.name)]))
-                        .hover(p.glass_hover)
-                        .focusable(true)
-                        .on_press(move |s: &mut AppState| pick_book_voice(s, id.clone()));
-                }
-                list = list.child(r);
-            }
-            let names: Vec<String> = roles.iter().map(|r| r.name()).collect();
-            let names: Vec<&str> = names.iter().map(String::as_str).collect();
-            let at = roles.iter().position(|r| *r == role).unwrap_or(0);
-            let tabs = (roles.len() > 1).then(|| {
-                let roles = roles.clone();
-                segmented(p, "book-voice-role", &names, at, move |s, i| s.book.voice_role = roles[i])
-            });
-            let head = match role {
-                Role::Narrator => t("book.read_book_with"),
-                Role::Men => t("book.read_men_with"),
-                Role::Women => t("book.read_women_with"),
-            };
-            col()
-                .w_full()
-                .gap(6.0)
-                .children(tabs.map(|t| el().px(6.0).pt(4.0).child(t)))
-                .child(text(head).font(ty::LABEL).color(p.text).px(12.0).pt(4.0))
-                .child(list)
-        }
-        Some(id) => {
-            let (new, old) = (name(id), book_role_voice(b, role).map(name).unwrap_or_else(|| t("book.another_voice")));
-            let (all, keep) = (id.clone(), id.clone());
-            col()
-                .w_full()
-                .gap(10.0)
-                .padding(6.0)
-                .child(text(tf("book.read_with", &[("voice", &new)])).font(ty::LABEL).color(p.text))
-                .child(
-                    text(tn("book.made_with", b.chapters.into(), &[("done", &b.chapters_done), ("voice", &old)]))
-                        .font(ty::CAPTION)
-                        .color(p.text_dim)
-                        .wrap(),
-                )
-                .child(
-                    Button::new(tn("book.reread_all", b.chapters.into(), &[]))
-                        .primary()
-                        .key("book-voice-all")
-                        .on_press(move |s| reread(s, Some(all.clone()), None))
-                        .build(p),
-                )
-                .child(
-                    Button::new(tf("book.keep_rest", &[("voice", &new)]))
-                        .ghost()
-                        .key("book-voice-keep")
-                        .on_press(move |s| keep_made_chapters(s, keep.clone()))
-                        .build(p),
-                )
-                .child(
-                    Button::new(t("book.back"))
-                        .ghost()
-                        .small()
-                        .key("book-voice-back")
-                        .on_press(|s| s.book.voice_menu = Some(None))
-                        .build(p),
-                )
-        }
-    };
-    let scrim = el()
-        .key("book-voice-scrim")
-        .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
-        .on_press(|s: &mut AppState| s.book.voice_menu = None);
-    let panel = col()
-        .key("book-voice-menu")
-        .w(300.0)
-        .padding(8.0)
-        .radius(radius::PANEL + 4.0)
-        .fill(rune::oklcha(0.2, 0.03, 255.0, 0.88))
-        .gradient(p.glass_top, p.glass_bottom)
-        .border_gradient(1.0, p.rim_top, p.rim_bottom)
-        .shadow(18.0, 50.0, p.shadow)
-        .backdrop_blur(28.0)
-        .anchored("book-voice", rune::Side::Top, rune::Align::Start, 8.0)
-        .transition(rune::Transition::scale(0.98))
-        .child(body);
-    Some(el().key("book-voice-layer").pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).child(scrim).child(panel))
+    None
 }
 
 pub fn side_panel(s: &AppState, p: Palette, own_scroll: bool) -> El {
@@ -4554,14 +4378,11 @@ pub fn scene_finished(s: &mut AppState) {
     );
 }
 
-pub fn scene_voice_roles(s: &mut AppState) {
+fn scene_finished_other_voice(s: &mut AppState) {
     scene_project(s, "done", CHAPTERS.len(), (0, 0));
-    let first = s.shell.voices.first().map(|v| v.id.clone());
-    if let Some(b) = s.book.project.as_mut() {
-        b.voices = Some([("men".to_owned(), first.clone()), ("women".to_owned(), first)].into_iter().collect());
+    if let Some(p) = s.book.project.as_mut() {
+        p.voice_id = Some("sage".into());
     }
-    s.book.voice_role = Role::Men;
-    s.book.voice_menu = Some(None);
 }
 
 pub fn scene_linked(s: &mut AppState) {
@@ -4700,7 +4521,7 @@ fn scene_odd_genders(s: &mut AppState) {
 fn scene_again_waits(s: &mut AppState) {
     scene_generating(s);
     turn::demo_running(s);
-    reread(s, None, Some(vec![0]));
+    reread(s, Some(vec![0]));
     s.shell.toasts.clear();
 }
 
@@ -4719,7 +4540,7 @@ fn scene_many_again(s: &mut AppState) {
     (b.chapters, b.chapters_done, b.current) = (41, 40, 40);
     s.book.book_texts = d.chapters.iter().map(|c| BookText { key: c.key(), text: c.text.clone() }).collect();
     turn::demo_running(s);
-    (0..20).for_each(|i| reread(s, None, Some(vec![2 * i])));
+    (0..20).for_each(|i| reread(s, Some(vec![2 * i])));
     s.shell.toasts.clear();
 }
 
@@ -4768,6 +4589,7 @@ pub fn scenes() -> &'static [super::Scene] {
         ("book_paused_other_voices", scene_paused_other_voices),
         ("book_interrupted", scene_interrupted),
         ("book_finished", scene_finished),
+        ("book_finished_other_voice", scene_finished_other_voice),
         ("book_linked", scene_linked),
         ("book_left_out", scene_left_out),
         ("book_unticked", scene_unticked),
@@ -4777,7 +4599,6 @@ pub fn scenes() -> &'static [super::Scene] {
         ("book_again_waits", scene_again_waits),
         ("book_many_again", scene_many_again),
         ("book_voices_wait", scene_voices_wait),
-        ("book_voice_roles", scene_voice_roles),
         ("book_unsure", super::unsure::scene),
         ("book_unsure_checking", super::unsure::scene_checking),
     ]
@@ -5216,7 +5037,7 @@ mod commercial_tests {
             s.shell.active_voice = Some(picked.into());
             assert_eq!(read_blocker(&s), Some(t("book.m4b_personal_voice")), "{picked}: it did not read the book");
         }
-        reread(&mut s, None, Some(vec![0]));
+        reread(&mut s, Some(vec![0]));
         let (method, sent) = asked(&s).pop().unwrap();
         assert_eq!((method.as_str(), &sent["voice_id"], &sent["chapters"]), ("book.reread", &json!("me"), &json!([0])));
         s.book.project.as_mut().unwrap().voice_id = Some("me".into());
@@ -5228,7 +5049,7 @@ mod commercial_tests {
         let mut s = scene("licence-read-personal-role");
         let role = |name| tf("book.m4b_personal_role", &[("role", &t(name)), ("three", &t("book.voices_three"))]);
         let sent = |s: &mut AppState| {
-            reread(s, None, Some(vec![0]));
+            reread(s, Some(vec![0]));
             s.queue.items.last().expect("to be read again").params.clone()
         };
         assert_eq!(read_blocker(&scene("licence-read-personal-voice")), Some(t("book.m4b_personal_voice")));
@@ -5502,15 +5323,6 @@ mod cast_tests {
         s.book.cast_mode = CastMode::Careful;
         assert!(!status_known(&s), "another mode asks the engine again");
         assert_eq!(unsearched_note(&s), None, "nothing is claimed while unknown");
-    }
-
-    #[test]
-    fn a_book_read_with_several_voices_changes_each() {
-        let mut b = BookSummary { voice_id: Some("n".into()), ..Default::default() };
-        assert_eq!(book_roles(&b), vec![Role::Narrator]);
-        b.voices = Some([("men".to_owned(), Some("m".to_owned())), ("women".to_owned(), None)].into_iter().collect());
-        assert_eq!(book_roles(&b), vec![Role::Narrator, Role::Men]);
-        assert_eq!(book_role_voice(&b, Role::Men), Some("m"));
     }
 
     #[test]

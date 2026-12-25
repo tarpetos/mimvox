@@ -139,7 +139,7 @@ pub(super) fn again_button(s: &AppState, p: Palette, chapter: u32) -> El {
     if queue::waits_turn(s) {
         help = format!("{help}\n{}", t("speak.add_to_queue"));
     }
-    let read = move |s: &mut AppState| reread(s, None, Some(vec![chapter]));
+    let read = move |s: &mut AppState| reread(s, Some(vec![chapter]));
     small_icon(p, format!("book-redo{chapter}"), &icons::REFRESH, &help, read)
 }
 
@@ -201,8 +201,13 @@ pub(super) fn add(s: &mut AppState, step: Step, mut params: Value, chapters: Opt
         if again(s).any(|i| i.status == Status::Waiting && covers(i, only.as_deref())) {
             return;
         }
-        let new = |i: &&queue::Item| i.params["chapters"] == params["chapters"];
-        let held: Vec<u64> = again(s).filter(new).map(|i| i.id).collect();
+        let all = params["chapters"].as_array();
+        let is_in = |i: &&queue::Item| match (i.params["chapters"].as_array(), all) {
+            (_, None) => true,
+            (Some(own), Some(all)) => own.iter().all(|c| all.contains(c)),
+            (None, Some(_)) => false,
+        };
+        let held: Vec<u64> = again(s).filter(is_in).map(|i| i.id).collect();
         held.into_iter().for_each(|id| s.queue.remove(id));
     } else if waits(s) || starting(s) {
         return;

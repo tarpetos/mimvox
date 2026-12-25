@@ -1624,7 +1624,10 @@ after closing the app.
    **Resume**: the chapters that are read keep theirs. The circular arrow on a finished chapter reads that chapter again
    with the voices chosen now, also while the book is read: it then waits in [the queue](#books-in-the-queue). The book
    goes on reading when its turn comes, and the old chapter file is replaced. To read a whole book with another voice,
-   press the arrow on each of its chapters.
+   choose the voice while the book is finished or paused and press **Read all chapters again** (the button says how
+   many): it does the same for every chapter read so far, and a chapter read in part starts again, so no chapter mixes
+   two voices. A paused book then reads on with the chapters it has left. The button is there only while the voices
+   chosen are not those the book has, and not while the book is read or waits in the queue.
 7. Reading happens in the book you set up: each chapter read gets a ✓ with ▶ to play it and ↻ to read it again, and
    **Read the book** later reads the ticked chapters not read yet into the same book and folder, with the voices set
    then. A chapter's file has the chapter's number in the whole file, also when others are not ticked: a book of

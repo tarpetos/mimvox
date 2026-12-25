@@ -297,7 +297,7 @@ const TEXTS: [&str; 3] = ["/b/Moby.epub, chapter 2.", "/b/Moby.epub, chapter 4."
 #[test]
 fn an_old_book_hears_the_places_of_its_chapters_when_it_is_resumed_finished_or_read_again() {
     type Press = fn(&mut AppState);
-    let again: Press = |s| reread(s, None, Some(vec![1]));
+    let again: Press = |s| reread(s, Some(vec![1]));
     for (what, method, press, last) in [
         ("resumed", "book.resume", read_book as Press, "waiting"),
         ("finished", "book.resume", read_book, "done"),
@@ -312,7 +312,7 @@ fn an_old_book_hears_the_places_of_its_chapters_when_it_is_resumed_finished_or_r
 #[test]
 fn a_book_hears_no_places_when_the_list_has_not_every_chapter_once() {
     let hears = |mut s: AppState| {
-        reread(&mut s, None, Some(vec![1]));
+        reread(&mut s, Some(vec![1]));
         sent(&s, "book.reread").get("numbers").cloned()
     };
     let gone = [TEXTS[0], "Undone.", TEXTS[2]];
@@ -420,7 +420,7 @@ fn a_book_hears_where_its_chapters_are_in_the_list_of_now() {
             if press == "resume" {
                 crate::ui::book::resume(&mut s)
             } else {
-                reread(&mut s, None, Some(vec![0]))
+                reread(&mut s, Some(vec![0]))
             }
             let numbers = sent(&s, &format!("book.{press}"))["numbers"].clone();
             if numbers != again {
@@ -877,7 +877,7 @@ fn a_chapter_read_again_waits_its_turn_and_is_read_into_its_book() {
     let mut s = more_chapters_wait();
     let id = of_draft(&s).unwrap().id;
     s.queue.remove(id);
-    reread(&mut s, None, Some(vec![2]));
+    reread(&mut s, Some(vec![2]));
     let item = s.queue.items.last().unwrap();
     assert_eq!((item.status, item.book.as_ref().unwrap().step), (Status::Waiting, Step::Reread));
     text_ended(&mut s);
@@ -1327,7 +1327,7 @@ fn reads_moby() -> AppState {
 }
 
 fn again(s: &mut AppState, chapter: u32) {
-    reread(s, None, Some(vec![chapter]));
+    reread(s, Some(vec![chapter]));
 }
 
 fn done(s: &mut AppState) {
@@ -1454,10 +1454,215 @@ fn a_chapter_read_again_says_its_own_length_after_a_pause_and_a_restart() {
 #[test]
 fn all_chapters_read_again_cover_each_of_them() {
     let mut s = reads_moby();
-    reread(&mut s, Some("pro".into()), None);
+    reread(&mut s, None);
     again(&mut s, 1);
-    reread(&mut s, Some("me".into()), None);
+    reread(&mut s, None);
     assert_eq!(states(&s).len(), 2);
+}
+
+/// Moby with chapters 1 and 2 read by Anna, a half-read one and one not begun; the engine is free.
+fn read_by_anna(status: &str) -> AppState {
+    let mut s = paused_by_anna();
+    let b = s.book.project.as_mut().unwrap();
+    let rows = ["done", "done", "partial", "waiting"].into_iter().enumerate().map(|(i, state)| BookChapterRow {
+        index: i as u32,
+        status: if status == "done" { "done" } else { state }.into(),
+        segment: if state == "waiting" && status != "done" { 0 } else { 5 },
+        ..Default::default()
+    });
+    (b.chapter_list, b.status) = (rows.collect(), status.into());
+    b.chapters_done = b.chapter_list.iter().filter(|c| c.status == "done").count() as u32;
+    if status != "paused" {
+        s.queue = queue::QueueState::default();
+    }
+    s.book.shown = true;
+    s.screen = Screen::Speak;
+    s
+}
+
+fn by_boris(status: &str) -> AppState {
+    let mut s = read_by_anna(status);
+    s.shell.active_voice = Some("boris".into());
+    s
+}
+
+/// The words of "Read all chapters again", if it is there.
+fn all_again(s: AppState) -> Option<String> {
+    let (all, _) = screen(s);
+    let at = all.iter().position(|e| e.key.as_deref() == Some("book-reread-all"))?;
+    all[at..].iter().find_map(|e| e.text.clone())
+}
+
+fn rereads(s: &AppState) -> Vec<Value> {
+    let line = serde_json::to_value(s.queue.file()).unwrap();
+    line["items"].as_array().unwrap().iter().filter(|i| i["kind"] == "book_more").cloned().collect()
+}
+
+#[test]
+fn a_book_offers_to_read_all_again_when_other_voices_are_chosen() {
+    let said = |n: u64| Some(tn("book.reread_all", n, &[]));
+    for (status, n) in [("done", 4), ("paused", 3), ("cancelled", 3), ("error", 3)] {
+        assert_eq!(all_again(by_boris(status)), said(n), "{status}");
+        assert_eq!(all_again(read_by_anna(status)), None, "{status}: the same voice");
+        let mut s = read_by_anna(status);
+        s.book.voices = 1;
+        set_role_voice(&mut s, Role::Men, "boris");
+        assert_eq!(all_again(s), None, "{status}: only one voice reads");
+        let mut s = read_by_anna(status);
+        (s.book.voices, s.book.second) = (2, Role::Men);
+        set_role_voice(&mut s, Role::Men, "boris");
+        assert_eq!(all_again(s), said(n), "{status}: the men's voice");
+    }
+    assert_eq!(all_again(by_boris("running")), None);
+    let mut s = by_boris("paused");
+    s.book.project.as_mut().unwrap().chapter_list.iter_mut().for_each(|c| c.status = "partial".into());
+    assert_eq!(all_again(s), None, "no chapter is read");
+}
+
+#[test]
+fn a_press_puts_all_that_is_read_in_the_queue_once() {
+    for (status, chapters) in [("done", Value::Null), ("paused", json!([0, 1, 2]))] {
+        for busy in [false, true] {
+            let mut s = by_boris(status);
+            if busy {
+                wait_behind_a_text(&mut s);
+            }
+            let (_, mut rt) = screen(s);
+            rt.click("book-reread-all");
+            rt.invalidate();
+            rt.frame(0.1);
+            let gone = !rt.elements().iter().any(|e| !e.exiting && e.key.as_deref() == Some("book-reread-all"));
+            assert!(gone, "{status}, {busy}: it is in the queue");
+            if busy {
+                assert!(!asked(&rt.state).contains(&"book.reread"));
+                text_ended(&mut rt.state);
+            }
+            let rows = rereads(&rt.state);
+            assert_eq!(rows.len(), 1, "{status}, {busy}");
+            let sent = sent(&rt.state, "book.reread");
+            assert_eq!((&sent["voice_id"], &sent["chapters"]), (&json!("boris"), &chapters), "{status}, {busy}");
+            let mut b = summary_json(BOOK, "paused");
+            b["voice_id"] = json!("boris");
+            answer(&mut rt.state, "book.reread", Ok(b));
+            assert_eq!(self::sent(&rt.state, "book.resume"), json!({ "id": BOOK }), "it reads on by itself");
+        }
+    }
+}
+
+#[test]
+fn all_that_is_read_again_takes_in_a_chapter_that_a_pause_holds() {
+    let mut s = by_boris("paused");
+    wait_behind_a_text(&mut s);
+    again(&mut s, 0);
+    let id = s.queue.again(BOOK).next().unwrap().id;
+    s.queue.items.iter_mut().find(|i| i.id == id).unwrap().status = Status::Paused;
+    reread_all(&mut s);
+    let rows = rereads(&s);
+    assert_eq!((rows.len(), &rows[0]["params"]["chapters"]), (1, &json!([0, 1, 2])));
+}
+
+#[test]
+fn commercial_mode_reads_no_book_again_with_a_personal_voice() {
+    type Choose = fn(&mut AppState);
+    let chosen: [(&str, Choose); 4] = [
+        ("narrator", |s| s.shell.active_voice = Some("boris".into())),
+        ("men", |s| {
+            (s.book.voices, s.book.second) = (2, Role::Men);
+            set_role_voice(s, Role::Men, "boris");
+        }),
+        ("women", |s| {
+            (s.book.voices, s.book.second) = (2, Role::Women);
+            set_role_voice(s, Role::Women, "boris");
+        }),
+        ("the book's own men's voice", |s| {
+            voice(s, "clara", "Clara");
+            s.shell.active_voice = Some("clara".into());
+            s.book.project.as_mut().unwrap().voices = characters(Some("boris"), None);
+        }),
+    ];
+    for (who, choose) in chosen {
+        for (personal, status) in [(true, "done"), (true, "paused"), (false, "done")] {
+            let mut s = read_by_anna(status);
+            crate::ui::licence::demo(&mut s, true, true);
+            s.book.project.as_mut().unwrap().licence = Some("MVX-0000001".into());
+            s.shell.active_voice = Some("anna".into());
+            choose(&mut s);
+            s.shell.voices.iter_mut().for_each(|v| v.not_commercial = personal && v.id == "boris");
+            s.shell.asked = Some(Vec::new());
+            s.screen = Screen::Speak;
+            let (all, mut rt) = screen(s);
+            assert!(all.iter().any(|e| e.key.as_deref() == Some("book-reread-all")), "{who}, {status}");
+            rt.click("book-reread-all");
+            rt.frame(0.1);
+            assert_eq!(rereads(&rt.state).is_empty(), personal, "{who}, {status}");
+            assert_eq!(asked(&rt.state).contains(&"book.reread"), !personal, "{who}, {status}");
+        }
+    }
+}
+
+#[test]
+fn a_book_whose_kept_voice_or_model_is_gone_is_not_read_again() {
+    let role = |key: &str, name: &str| tf(key, &[("role", &t(name)), ("three", &t("book.voices_three"))]);
+    let keeps = |men: Option<&str>, women: Option<&str>, model: &str| {
+        let mut s = by_boris("done");
+        s.book.voices = 1;
+        s.book.project.as_mut().unwrap().voices = characters(men, women);
+        s.book.settings = Some((BOOK.into(), json!({ "model": model })));
+        let known = json!({ "id": "omnivoice", "name": "OmniVoice" });
+        s.shell.speech_models = vec![serde_json::from_value(known).unwrap()];
+        s.shell.asked = Some(Vec::new());
+        s
+    };
+    let missing = tf("book.model_missing", &[("model", &speak::model_label(&AppState::default(), "voxcpm"))]);
+    for (men, women, model, why) in [
+        (None, None, "auto", None),
+        (Some("anna"), None, "omnivoice", None),
+        (Some("gone"), None, "auto", Some(role("book.role_voice_gone", "book.role_men"))),
+        (Some("anna"), Some("gone"), "auto", Some(role("book.role_voice_gone", "book.role_women"))),
+        (None, None, "voxcpm", Some(missing)),
+    ] {
+        let s = keeps(men, women, model);
+        assert_eq!(kept_blocker(&s, linked(&s).unwrap()), why);
+        let (_, mut rt) = screen(s);
+        rt.click("book-reread-all");
+        rt.frame(0.1);
+        assert_eq!(asked(&rt.state).contains(&"book.reread"), why.is_none(), "{why:?}");
+        assert_eq!(rereads(&rt.state).is_empty(), why.is_some(), "{why:?}");
+    }
+}
+
+#[test]
+fn a_refused_reread_says_why_and_leaves_the_book_as_it_was() {
+    for (one, key) in [(true, "book-redo0"), (false, "book-reread-all")] {
+        let mut s = by_boris("done");
+        let d = s.book.draft.as_ref().unwrap();
+        s.book.book_texts = d.chapters.iter().map(|c| BookText { key: c.key(), text: c.text.clone() }).collect();
+        s.shell.toasts.clear();
+        let (_, mut rt) = screen(s);
+        rt.click(key);
+        rt.frame(0.1);
+        let s = &mut rt.state;
+        assert_eq!(sent(s, "book.reread")["chapters"], if one { json!([0]) } else { Value::Null });
+        answer(s, "book.reread", Err(EngineError::new("not_found", "This voice is not there any more.")));
+        assert!(toasts(s).contains(&"This voice is not there any more."), "{:?}", toasts(s));
+        assert!(!asked(s).contains(&"book.resume"));
+        assert!(!s.queue.items.iter().any(|i| matches!(i.status, Status::Waiting | Status::Running | Status::Paused)));
+        let b = linked(s).unwrap();
+        assert_eq!((b.status.as_str(), b.voice_id.as_deref()), ("done", Some("anna")));
+        assert!(b.chapter_list.iter().all(|c| c.status == "done"));
+    }
+}
+
+#[test]
+fn a_book_of_the_other_mode_is_not_read_again() {
+    for (licence, commercial) in [(None, true), (Some("MVX-0000001".to_owned()), false)] {
+        let mut s = by_boris("done");
+        crate::ui::licence::demo(&mut s, true, commercial);
+        s.shell.active_voice = Some("boris".into());
+        s.screen = Screen::Speak;
+        s.book.project.as_mut().unwrap().licence = licence;
+        assert_eq!(all_again(s), None, "{commercial}");
+    }
 }
 
 #[test]

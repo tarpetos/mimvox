@@ -191,6 +191,10 @@
 * **Druhé stisknutí tlačítka Generovat řeč nezastaví:** na kartě Řeč se na místě tlačítka **Generovat** objeví
   **Zastavit**, takže dvojklik na **Generovat** řeč spustil a hned zastavil. Mimvox teď stisknutí **Zastavit** v první
   chvíli po **Generovat** ignoruje.
+* **Celá kniha znovu jiným hlasem:** vyberte pro dokončenou nebo pozastavenou knihu jiný hlas a **Přečíst znovu všech 12
+  kapitol** přečte už přečtené kapitoly znovu hlasy, které jsou vybrané teď. Od verze 0.9.0 se k tomu v aplikaci nedalo
+  dostat a každou kapitolu bylo nutné číst znovu zvlášť. Nové přečtení už nepřipraví o kapitoly, když byl hlas knihy
+  smazán nebo se nesmí použít: Mimvox to teď ověří předem a staré soubory ponechá.
 
 ## 0.13.3
 

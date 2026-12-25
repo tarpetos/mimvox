@@ -208,6 +208,11 @@
 * **Drugie naciśnięcie Generuj nie zatrzymuje mowy:** na karcie Mowa w miejscu **Generuj** pojawia się **Zatrzymaj**,
   więc dwuklik na **Generuj** rozpoczynał tworzenie mowy i od razu je zatrzymywał. Teraz Mimvox pomija naciśnięcie
   **Zatrzymaj** w pierwszej chwili po **Generuj**.
+* **Cała książka jeszcze raz innym głosem:** wybierz inny głos dla ukończonej lub wstrzymanej książki, a **Przeczytaj
+  ponownie wszystkie rozdziały (12)** przeczyta już przeczytane rozdziały jeszcze raz głosami wybranymi teraz. Od wersji
+  0.9.0 nie dało się do tego dotrzeć w aplikacji i każdy rozdział trzeba było czytać ponownie osobno. Ponowne czytanie
+  nie powoduje już utraty rozdziałów, gdy głos książki został usunięty lub nie wolno go użyć: Mimvox najpierw to
+  sprawdza i zachowuje stare pliki.
 
 ## 0.13.3
 
