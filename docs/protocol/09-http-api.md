@@ -163,8 +163,8 @@ the others. The queue starts one job at a time, in the order they came.
   given twice in one data folder. (`book.cancel` takes it as `id` as well as the book's own id.) When the turn of `book.start`
   finds its book being read already, the events of that job come under both ids.
 - **What waits.** A job waits when the engine answers `busy` with a `reason` that names another job
-  ([Message shapes](01-messages.md#message-shapes)), or `not_ready` with `loading` (at most 30 minutes, then that error
-  ends it) or `paused`. Any other error is answered at once, or ends the job at its turn, a `busy` without a `reason`
+  ([Message shapes](01-messages.md#message-shapes)), or `not_ready` with `loading` or `paused` (at most 30 minutes, then
+  that error ends it; for as long as it takes while the engine's `models` show the pause for a training). Any other error is answered at once, or ends the job at its turn, a `busy` without a `reason`
   too (this very book is being read). At most 100 jobs wait; one more is `busy` with the reason `queue`. While no engine
   runs, a job still joins the others, unless the saved queue has not been read since the program started: `not_ready`.
 - **When it is tried.** After an event that may have freed the engine, else every 10 s.

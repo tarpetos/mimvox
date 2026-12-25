@@ -111,7 +111,9 @@ pub(crate) struct Line {
     items: Vec<Item>,
     last: u64,
     /// The engine that said `ready`.
-    pub(crate) ready: Option<u64>,
+    ready: Option<u64>,
+    /// Whether its status shows the speech model and the voice model as paused.
+    paused: [bool; 2],
     other_since: Option<f64>,
     held: bool,
     /// The engine refused the first item, and nothing has happened since that could change its answer.
@@ -317,25 +319,41 @@ impl Item {
         }
     }
 
-    /// Whether the engine may take the job later.
-    fn waits_after(&mut self, error: &EngineError, now: Instant) -> bool {
+    /// Whether the engine may take the job later. `paused`: its status shows a pause, for a training that may take long.
+    fn waits_after(&mut self, error: &EngineError, paused: bool, now: Instant) -> bool {
         let reason = error.reason.as_deref().unwrap_or_default();
         match (error.code.as_str(), reason) {
             ("busy", reason) if OTHER_JOB.contains(&reason) => {
                 self.loading_since = None;
                 true
             }
-            ("not_ready", "paused") => {
+            ("not_ready", "paused") if paused => {
                 self.loading_since = None;
                 true
             }
-            ("not_ready", "loading") => now.duration_since(*self.loading_since.get_or_insert(now)) < LOADING_LIMIT,
+            ("not_ready", "loading" | "paused") => {
+                now.duration_since(*self.loading_since.get_or_insert(now)) < LOADING_LIMIT
+            }
             _ => false,
         }
     }
 }
 
 impl Line {
+    pub(crate) fn is_ready(&mut self, client: u64, models: &Value) {
+        (self.ready, self.paused) = (Some(client), [false; 2]);
+        self.models_are(models);
+    }
+
+    /// An engine's `models`, or the part of it that changed.
+    pub(crate) fn models_are(&mut self, models: &Value) {
+        for (paused, name) in self.paused.iter_mut().zip(["tts", "rvc"]) {
+            if let Some(status) = models[name].as_str() {
+                *paused = status == "paused";
+            }
+        }
+    }
+
     fn wake(&self) {
         if let Some(driver) = &self.driver {
             driver.unpark();
@@ -880,6 +898,7 @@ impl Hub {
         });
         p.answer(key, result);
         let Some(at) = p.line.items.iter().position(|i| i.n == n) else { return };
+        let paused = p.line.paused.contains(&true);
         let item = &mut p.line.items[at];
         let first = item.id.is_none();
         match result {
@@ -894,7 +913,7 @@ impl Hub {
             Err(e) => {
                 let gone = matches!(&item.caller, Some(Caller::Rpc(tx)) if tx.is_closed());
                 let again = match lost {
-                    Lost::No => !gone && item.waits_after(e, Instant::now()),
+                    Lost::No => !gone && item.waits_after(e, paused, Instant::now()),
                     Lost::Unasked => !first,
                     Lost::Asked => {
                         item.starts += 1;
@@ -1192,13 +1211,35 @@ mod tests {
     fn a_model_is_waited_for_half_an_hour() {
         let mut item = item(0.0);
         let (start, loading) = (Instant::now(), refusal("not_ready", "loading"));
-        assert!(item.waits_after(&loading, start));
-        assert!(item.waits_after(&loading, start + LOADING_LIMIT - Duration::from_secs(1)));
-        assert!(!item.waits_after(&loading, start + LOADING_LIMIT));
-        let day = start + Duration::from_secs(86400);
-        assert!(item.waits_after(&refusal("not_ready", "paused"), day), "a training may take a day");
-        assert!(item.waits_after(&loading, day), "it loads after the training");
-        assert!(!item.waits_after(&refusal("busy", "queue"), day));
+        let (almost, day) = (start + LOADING_LIMIT - Duration::from_secs(1), start + Duration::from_secs(86400));
+        let paused = refusal("not_ready", "paused");
+        assert!(item.waits_after(&loading, false, start));
+        assert!(item.waits_after(&paused, false, almost), "the status may be on its way");
+        assert!(!item.waits_after(&loading, false, start + LOADING_LIMIT));
+        assert!(!item.waits_after(&paused, false, start + LOADING_LIMIT), "nothing shows a pause");
+        assert!(item.waits_after(&paused, true, day), "a training may take a day");
+        assert!(item.waits_after(&loading, false, day), "it loads after the training");
+        assert!(!item.waits_after(&refusal("busy", "queue"), false, day));
+    }
+
+    #[test]
+    fn a_pause_shows_until_the_engine_says_otherwise() {
+        let mut line = Line::default();
+        for (ready, models, paused) in [
+            (true, json!({ "tts": "ready", "rvc": "ready" }), false),
+            (false, json!({ "tts": "paused", "rvc": "paused" }), true),
+            (false, json!({ "tts": "ready" }), true),
+            (false, json!({ "rvc": "loading" }), false),
+            (false, json!({ "tts": "paused" }), true),
+            (true, Value::Null, false),
+        ] {
+            if ready {
+                line.is_ready(1, &models);
+            } else {
+                line.models_are(&models);
+            }
+            assert_eq!(line.paused.contains(&true), paused, "{models}");
+        }
     }
 
     #[test]

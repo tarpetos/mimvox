@@ -270,13 +270,16 @@ impl Hub {
         match msg {
             EngineMsg::Ready(hello) => {
                 self.emit("ready", None, &hello.raw);
-                lock(&self.0.pending).line.ready = Some(client);
+                lock(&self.0.pending).line.is_ready(client, &hello.raw["models"]);
                 self.may_be_free();
             }
             EngineMsg::Event(ev) => {
                 let ended = ev.job.as_deref().filter(|_| ends_job(&ev.event));
                 let changed = {
                     let mut p = lock(&self.0.pending);
+                    if ev.event == "models" {
+                        p.line.models_are(&ev.data);
+                    }
                     if let Some(job) = ended {
                         p.job_ended(client, job);
                     }
