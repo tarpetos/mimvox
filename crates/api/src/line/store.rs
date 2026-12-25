@@ -33,17 +33,10 @@ pub(super) struct Entry {
 }
 
 impl Entry {
-    pub(super) fn new(
-        n: u64,
-        method: &str,
-        params: Value,
-        added: f64,
-        running: bool,
-        starts: u8,
-        was: Option<String>,
-    ) -> Self {
+    /// Its `params` are put in later.
+    pub(super) fn new(n: u64, method: &str, added: f64, running: bool, starts: u8, was: Option<String>) -> Self {
         let (id, method) = (format!("queue-{n}"), method.to_owned());
-        Self { id, method, params, added, running, starts, was, inside: Vec::new() }
+        Self { id, method, params: Value::Null, added, running, starts, was, inside: Vec::new() }
     }
 
     pub(super) fn key(&self) -> (u64, f64) {

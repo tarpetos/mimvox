@@ -16,7 +16,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver};
 use std::sync::{Arc, Mutex};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use anyhow::{Context, anyhow};
 use serde::Deserialize;
@@ -371,8 +371,11 @@ pub fn hold_app_mutex() {
 
 /// Locked while an engine runs on a data dir, so the app and mimvox-server never run two engines on it.
 pub const LOCK_FILE: &str = "engine.lock";
+/// The queue of the API holds the lock for the moment of a write while no engine runs.
+const LOCK_PATIENCE: Duration = Duration::from_millis(500);
 
-fn lock_data_dir(data_dir: &FullPath) -> anyhow::Result<Option<File>> {
+/// `None` where there is nothing to lock: go on unguarded rather than not at all.
+pub fn lock_data_dir(data_dir: &FullPath) -> anyhow::Result<Option<File>> {
     let Ok(file) = data_dir.join(LOCK_FILE).open_with(fs::OpenOptions::new().create(true).write(true).truncate(false))
     else {
         return Ok(None);
@@ -385,6 +388,16 @@ fn lock_data_dir(data_dir: &FullPath) -> anyhow::Result<Option<File>> {
         )),
         // A filesystem without locks: run unguarded rather than not at all.
         Err(fs::TryLockError::Error(_)) => Ok(None),
+    }
+}
+
+fn wait_for_data_dir(data_dir: &FullPath) -> anyhow::Result<Option<File>> {
+    let since = Instant::now();
+    loop {
+        match lock_data_dir(data_dir) {
+            Err(_) if since.elapsed() < LOCK_PATIENCE => std::thread::sleep(Duration::from_millis(20)),
+            lock => return lock,
+        }
     }
 }
 
@@ -436,7 +449,7 @@ impl EngineClient {
             ));
         }
         cfg.data_dir.create_dir_all().with_context(|| format!("cannot create data dir {}", cfg.data_dir.display()))?;
-        let lock = lock_data_dir(&cfg.data_dir)?;
+        let lock = wait_for_data_dir(&cfg.data_dir)?;
 
         let mut cmd = engine_command(&python, &cfg.engine_src)?;
         if std::env::var_os("MIMVOX_PRESETS").is_none_or(|v| v.is_empty()) {

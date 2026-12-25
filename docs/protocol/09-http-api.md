@@ -165,7 +165,8 @@ the others. The queue starts one job at a time, in the order they came.
 - **What waits.** A job waits when the engine answers `busy` with a `reason` that names another job
   ([Message shapes](01-messages.md#message-shapes)), or `not_ready` with `loading` (at most 30 minutes, then that error
   ends it) or `paused`. Any other error is answered at once, or ends the job at its turn, a `busy` without a `reason`
-  too (this very book is being read). At most 100 jobs wait; one more is `busy` with the reason `queue`.
+  too (this very book is being read). At most 100 jobs wait; one more is `busy` with the reason `queue`. While no engine
+  runs, a job still joins the others, unless the saved queue has not been read since the program started: `not_ready`.
 - **When it is tried.** After an event that may have freed the engine, else every 10 s.
 - **`GET /queue`** -> `{"paused","items":[{"job","method","added","state":"waiting"|"running","title"}]}`, oldest first;
   `added` is in Unix seconds, `title` the start of the text or the file's name. A job the engine took at once is listed
@@ -185,9 +186,12 @@ the others. The queue starts one job at a time, in the order they came.
 - **When the engine ends** (it crashed, was restarted, or its program closed), the job that ran goes back to its place
   and starts from the beginning with the next engine: `engine.exited`, `queue.waiting`, later `queue.started`. The third
   time it ends with `queue.error`. A book or a training that began is not sent again, as the engine keeps it: it ends
-  with `queue.error`, and `book.resume` or `train.resume` goes on with it. A job of `/v1/audio` ends with its request.
+  with `queue.error`, and `book.resume` or `train.resume` goes on with it. A `book.start` that waited gets a `ref` when it
+  has none, so one whose answer was lost with its program is sent again and goes on with the same book. A job of
+  `/v1/audio` ends with its request.
 - **It is kept on disk**, in `api-queue.json` of the data folder ([Data dir](02-data.md)), and comes back with the
-  same ids and order. No events tell of what ended meanwhile: after a new connection read `GET /queue`. When another
+  same ids and order. When the app changes to a data folder without that file, the queue goes along; with one, the queue
+  there goes on. No events tell of what ended meanwhile: after a new connection read `GET /queue`. When another
   Mimvox program (the app, mimvox-server) took over the folder for a while, the jobs it finished end here with
   `queue.error` (`cancelled`).
 - **With the app.** The app's own queue and this one follow one order: what was added first goes first. Pausing the app's

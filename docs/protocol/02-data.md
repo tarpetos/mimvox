@@ -262,8 +262,9 @@ the quick check, and only then delete the old directory.
 <data>/queue-books/<id>-<time>.json          # the "chapters" of a book or "cast" item, named by its "text", until the engine has them (a book) or it is done
 <data>/queue.unreadable.json                 # a queue.json the app could not read (damaged, or of a newer version), set aside;
                                              #  the app then starts with an empty queue
-<data>/api-queue.json                        # the queue of the HTTP API (see The queue), written by the app or mimvox-server while
-                                             #  its engine runs, so only under engine.lock, and read again at every engine start:
+<data>/api-queue.json                        # the queue of the HTTP API (see The queue), written by the app or mimvox-server only
+                                             #  under engine.lock (taken for the write while no engine runs), and read again at
+                                             #  every engine start:
                                              #  {"version":1,"next_id","items"}. An item is {"id":"queue-<n>","method","params",
                                              #  "added","running","starts"}, for a job that had not waited "was": the id the engine
                                              #  gave it, and, with a path inside <data> in its params, "inside": the JSON
@@ -274,7 +275,8 @@ the quick check, and only then delete the old directory.
                                              #  with an unknown "method", or that does not parse, is written back as it was.
                                              #  "next_id" stays above every id given in this folder
 <data>/api-queue.unreadable.json             # an api-queue.json that could not be read (damaged, or of a newer version), set aside
-<data>/engine.lock                           # OS file lock held by the app or mimvox-server while its engine runs (and by the engine on Unix)
+<data>/engine.lock                           # OS file lock held by the app or mimvox-server while its engine runs (and by the engine on Unix), and for a
+                                             #  moment while api-queue.json is written without an engine
 <data>/receivers.json                        # a host's receivers with their codes, owner-only (see Receivers)
 <data>/receiver.json                         # {"code"}: this computer's own code as a receiver, owner-only; the app and `mimvox-server
                                              #  receive` share it

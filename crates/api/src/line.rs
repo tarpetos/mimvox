@@ -5,7 +5,7 @@ use std::time::{Duration, Instant, SystemTime};
 
 use mimvox_engine_client::path::FullPath;
 use mimvox_engine_client::protocol::EngineError;
-use mimvox_engine_client::{EngineClient, NOT_RUNNING};
+use mimvox_engine_client::{EngineClient, NOT_RUNNING, lock_data_dir};
 use serde_json::{Value, json};
 use tokio::sync::{broadcast, oneshot};
 
@@ -129,9 +129,26 @@ pub(crate) struct Line {
     kept: store::Kept,
     /// Number and `added` of the items in that file when it was last read or written.
     known: Vec<(u64, f64)>,
+    /// Items that came along from another folder, whose file still has them.
+    brought: Vec<(u64, f64)>,
     /// No engine of the hub holds the folder, or the file has not been read since: another program may change it.
     away: bool,
-    dirty: bool,
+    /// What the file has, `None` when it has to be written.
+    saved: Option<Mark>,
+    /// The highest number an id was made of.
+    given: u64,
+}
+
+/// Tells a line to save from the one in the file: `next_id`, and number, `added`, `running` and `starts` of the items.
+type Mark = (u64, Vec<(u64, f64, bool, u8)>);
+
+struct Save {
+    folder: FullPath,
+    unreadable: bool,
+    contents: store::Contents,
+    /// Of the items: copied once the hub is unlocked.
+    params: Vec<Arc<Value>>,
+    mark: Mark,
 }
 
 /// How a request ended whose engine did not answer it.
@@ -248,6 +265,20 @@ impl Item {
         self.id.is_some() && !(self.followed || self.cancelled || self.stopping)
     }
 
+    fn mark(&self) -> (u64, f64, bool, u8) {
+        (self.n, self.added, self.runs() || self.designs(), self.starts + u8::from(self.designs()))
+    }
+
+    /// The engine finds the book by it when the program closes before the answer and the job is sent again.
+    fn name_book(&mut self) {
+        if self.method == "book.start"
+            && self.params["ref"].is_null()
+            && let Some(params) = Arc::make_mut(&mut self.params).as_object_mut()
+        {
+            params.insert("ref".into(), format!("api-queue-{}-{}", self.n, self.added).into());
+        }
+    }
+
     fn runs(&self) -> bool {
         matches!(self.state, State::Running(..))
     }
@@ -290,7 +321,6 @@ impl Item {
     fn waits_after(&mut self, error: &EngineError, now: Instant) -> bool {
         let reason = error.reason.as_deref().unwrap_or_default();
         match (error.code.as_str(), reason) {
-            ("not_ready", "loading") => now.duration_since(*self.loading_since.get_or_insert(now)) < LOADING_LIMIT,
             ("busy", reason) if OTHER_JOB.contains(&reason) => {
                 self.loading_since = None;
                 true
@@ -299,6 +329,7 @@ impl Item {
                 self.loading_since = None;
                 true
             }
+            ("not_ready", "loading") => now.duration_since(*self.loading_since.get_or_insert(now)) < LOADING_LIMIT,
             _ => false,
         }
     }
@@ -356,29 +387,51 @@ fn same(a: (u64, f64), b: (u64, f64)) -> bool {
 }
 
 impl Line {
-    fn take_save(&mut self) -> Option<(FullPath, store::Contents, bool)> {
-        let (folder, unreadable) = self.folder.clone().filter(|_| !self.away && std::mem::take(&mut self.dirty))?;
+    fn to_save(&self) -> impl Iterator<Item = &Item> {
+        self.items.iter().filter(|i| i.is_saved())
+    }
+
+    fn unsaved(&self) -> bool {
+        self.folder.is_some()
+            && self.saved.as_ref().is_none_or(|(next_id, items)| {
+                *next_id <= self.given || !self.to_save().map(Item::mark).eq(items.iter().copied())
+            })
+    }
+
+    fn save(&self) -> Option<Save> {
+        let (folder, unreadable) = self.folder.clone().filter(|_| self.unsaved())?;
         let entry = |i: &Item| {
             let was = i.was.clone().or_else(|| i.id.clone().filter(|id| !id.starts_with("queue-")));
-            let began = i.runs() && resumed_by(&i.method).is_some();
-            let params = if began { json!({}) } else { Value::clone(&i.params) };
-            let starts = i.starts + u8::from(i.designs());
-            store::Entry::new(i.n, &i.method, params, i.added, i.runs() || i.designs(), starts, was)
+            let (n, added, running, starts) = i.mark();
+            store::Entry::new(n, &i.method, added, running, starts, was)
         };
-        let items = self.items.iter().filter(|i| i.is_saved()).map(entry).collect();
-        Some((folder, store::Contents { next_id: self.last + 1, items, kept: self.kept.clone() }, unreadable))
+        let params = |i: &Item| {
+            let began = i.runs() && resumed_by(&i.method).is_some();
+            if began { Arc::new(json!({})) } else { i.params.clone() }
+        };
+        let next_id = self.last + 1;
+        Some(Save {
+            folder,
+            unreadable,
+            contents: store::Contents { next_id, items: self.to_save().map(entry).collect(), kept: self.kept.clone() },
+            params: self.to_save().map(params).collect(),
+            mark: (next_id, self.to_save().map(Item::mark).collect()),
+        })
     }
 
     /// Takes over the file of a folder: the one it has, which another program may have changed, or another one. Its
-    /// own items that are in no file yet come along.
+    /// own items that are in no file yet come along, and all of them to a folder without a file.
     fn read(&mut self, folder: &FullPath, file: Option<store::Contents>, unreadable: bool) -> Ended {
         let from = self.folder.replace((folder.clone(), unreadable)).map(|(from, _)| from);
         let mut known = std::mem::take(&mut self.known);
         let mut ended = Ended::new();
-        if file.is_none() && from.as_ref() == Some(folder) {
+        self.saved = None;
+        if file.is_some() {
+            self.kept.clear();
+        } else if from.as_ref() == Some(folder) {
             known.clear();
         } else {
-            self.kept.clear();
+            self.brought.append(&mut known);
         }
         let mut file = file.unwrap_or_default();
         let was_known = |key| known.iter().any(|k| same(*k, key));
@@ -401,7 +454,8 @@ impl Line {
             }
             false
         });
-        file.items.retain(|e| !was_known(e.key()) || newer.iter().any(|key| same(*key, e.key())));
+        let had = |key| was_known(key) || self.brought.iter().any(|b| same(*b, key));
+        file.items.retain(|e| !had(e.key()) || newer.iter().any(|key| same(*key, e.key())));
         if let Some(from) = from {
             for item in &mut self.items {
                 store::moved(Arc::make_mut(&mut item.params), &from, folder);
@@ -429,13 +483,13 @@ impl Line {
 }
 
 /// The slot is open before the request goes out, so its answer is always expected.
-fn begin(p: &mut Pending, at: usize, key: (u64, u64)) -> (String, Value) {
+fn begin(p: &mut Pending, at: usize, key: (u64, u64)) -> (String, Arc<Value>) {
     let item = &mut p.line.items[at];
     item.state = State::Starting(key.0);
     p.slots.insert(key, Slot { tx: None, starts_job: item.method != DESIGN, item: Some(item.n), holds_engine: false });
     p.line.freed = false;
     let item = &p.line.items[at];
-    (item.method.clone(), Value::clone(&item.params))
+    (item.method.clone(), item.params.clone())
 }
 
 impl Hub {
@@ -472,6 +526,11 @@ impl Hub {
 
     fn engine(&self) -> Option<Arc<EngineClient>> {
         lock(&self.0.engine).clone()
+    }
+
+    /// Without a share of the engine, whose last one waits for its end when it is dropped.
+    fn engine_id(&self) -> Option<u64> {
+        lock(&self.0.engine).as_ref().map(|e| e.id())
     }
 
     fn leave(&self, find: impl FnOnce(&Line) -> Option<usize>) -> bool {
@@ -530,8 +589,8 @@ impl Hub {
 
     /// Reads the line saved in this data folder and keeps it there from now on; another folder later moves to that
     /// one's. Call only while holding the folder's engine.lock (or as the app that is about to), after
-    /// [`Hub::set_other_queue`]. It is written while an engine of the hub runs on the folder, which holds that lock,
-    /// and read again when one comes back.
+    /// [`Hub::set_other_queue`]. It is written under that lock, also while the hub has no engine, and read again when one
+    /// comes back.
     pub fn keep_line_in(&self, data_dir: &FullPath) {
         if lock(&self.0.pending).line.folder.as_ref().is_none_or(|(folder, _)| folder != data_dir) {
             self.read_line(data_dir);
@@ -566,48 +625,73 @@ impl Hub {
     fn read_line(&self, folder: &FullPath) {
         {
             let _one = lock(&self.0.writing);
-            let holds = self.engine().is_some_and(|e| same_folder(e.data_dir(), folder));
-            let (file, unreadable) = store::open(folder, queues);
-            let ended = {
-                let line = &mut lock(&self.0.pending).line;
-                let ended = line.read(folder, file, unreadable);
-                line.away = !holds;
-                self.driven(line);
-                ended
-            };
-            for (id, error) in ended {
-                self.emit("queue.error", Some(&id), &serde_json::to_value(&error).unwrap_or_default());
-            }
+            self.merge_file(folder);
         }
         self.may_be_free();
         self.line_changed();
     }
 
     /// Called with `writing` held.
+    fn merge_file(&self, folder: &FullPath) {
+        let holds = self.engine().is_some_and(|e| same_folder(e.data_dir(), folder));
+        let (file, unreadable) = store::open(folder, queues);
+        let ended = {
+            let line = &mut lock(&self.0.pending).line;
+            let ended = line.read(folder, file, unreadable);
+            line.away = !holds;
+            self.driven(line);
+            ended
+        };
+        for (id, error) in ended {
+            self.emit("queue.error", Some(&id), &serde_json::to_value(&error).unwrap_or_default());
+        }
+    }
+
+    /// Called with `writing` held.
     fn write_line(&self) {
         // Holds the lock of the folder until the file is there.
-        let Some(_engine) = self.engine() else { return };
-        let Some((folder, contents, unreadable)) = lock(&self.0.pending).line.take_save() else { return };
+        let engine = self.engine();
+        let _lock = if engine.is_none() {
+            let folder = {
+                let line = &lock(&self.0.pending).line;
+                line.folder.as_ref().filter(|_| line.unsaved()).map(|(folder, _)| folder.clone())
+            };
+            let Some(folder) = folder else { return };
+            // The file is of the program that holds the lock.
+            let Ok(held) = lock_data_dir(&folder) else { return };
+            self.merge_file(&folder);
+            self.tell_line();
+            held
+        } else {
+            None
+        };
+        let save = {
+            let line = &lock(&self.0.pending).line;
+            line.save().filter(|_| engine.is_none() || !line.away)
+        };
+        let Some(Save { folder, unreadable, mut contents, params, mark }) = save else { return };
+        for (entry, params) in contents.items.iter_mut().zip(params) {
+            entry.params = Value::clone(&params);
+        }
         let known = contents.keys();
         let written = store::save(&folder, contents, unreadable);
         let line = &mut lock(&self.0.pending).line;
         match written {
             Ok(()) => {
-                line.known = known;
+                (line.known, line.saved) = (known, Some(mark));
                 line.folder = Some((folder, false));
             }
             Err(e) => {
                 eprintln!("mimvox: the API's queue could not be saved: {e}");
-                line.dirty = true;
+                self.start_driver(line);
             }
         }
     }
 
     fn save_soon(&self) {
         {
-            let line = &mut lock(&self.0.pending).line;
-            line.dirty = true;
-            if line.folder.is_none() || line.away {
+            let line = &lock(&self.0.pending).line;
+            if !line.unsaved() || line.away && self.engine_id().is_some() {
                 return;
             }
         }
@@ -616,8 +700,14 @@ impl Hub {
     }
 
     fn driven(&self, line: &mut Line) {
-        if line.driver.is_some() || line.items.is_empty() {
-            return;
+        if !line.items.is_empty() {
+            self.start_driver(line);
+        }
+    }
+
+    fn start_driver(&self, line: &mut Line) {
+        if let Some(driver) = &line.driver {
+            return driver.unpark();
         }
         let hub = Arc::downgrade(&self.0);
         match std::thread::Builder::new().name("api-line".into()).spawn(move || drive(&hub)) {
@@ -632,6 +722,10 @@ impl Hub {
 
     pub(crate) fn line_changed(&self) {
         self.save_soon();
+        self.tell_line();
+    }
+
+    fn tell_line(&self) {
         if let Some(then) = self.0.on_line.get() {
             then();
         }
@@ -669,6 +763,11 @@ impl Hub {
         let mut after = After::default();
         let (n, request) = {
             let mut p = lock(&self.0.pending);
+            let no_live_engine = self.engine_id().is_none_or(|id| p.exited.contains(&id));
+            // An id made before the file was read may be in it.
+            if no_live_engine && p.line.folder.is_none() {
+                return Err(no_engine());
+            }
             if p.line.waiting() >= MAX_WAITING {
                 let mut full = EngineError::new("busy", format!("{MAX_WAITING} jobs wait already"));
                 full.reason = Some("queue".into());
@@ -678,10 +777,7 @@ impl Hub {
             let n = item.n;
             let mut goes = None;
             if p.line.items.is_empty() && p.line.may_go(item.added) {
-                let engine = self.engine().ok_or_else(no_engine)?;
-                if p.exited.contains(&engine.id()) {
-                    return Err(exited_error());
-                }
+                let engine = self.engine().filter(|_| !no_live_engine).ok_or_else(no_engine)?;
                 goes = (!p.line.away).then_some(engine);
             }
             let request = if let Some(engine) = goes {
@@ -701,7 +797,7 @@ impl Hub {
             (n, request)
         };
         if let Some((engine, id, method, params)) = request {
-            engine.request_as(id, Some(API_CLIENT), &method, params);
+            engine.request_as(id, Some(API_CLIENT), &method, Arc::unwrap_or_clone(params));
         }
         self.finish(after);
         Ok(n)
@@ -711,13 +807,16 @@ impl Hub {
         let item = &mut p.line.items[at];
         item.state = State::Waiting;
         if item.id.is_none() {
+            let n = item.n;
             self.waits(item, at, json!({ "ahead": at }));
+            p.line.given = p.line.given.max(n);
         }
     }
 
     fn waits(&self, item: &mut Item, at: usize, data: Value) {
         let id = format!("queue-{}", item.n);
         item.id = Some(id.clone());
+        item.name_book();
         self.emit("queue.waiting", Some(&id), &data);
         match item.caller.take() {
             Some(Caller::Rpc(tx)) => {
@@ -916,6 +1015,10 @@ impl Hub {
             }
             p.line.seen.retain(|job| job.0 != client);
         }
+        // What the file has comes to the same when it is read, and the next engine may need the folder's lock now.
+        if after.changed && self.engine_id().is_none() {
+            return self.tell_line();
+        }
         self.finish(after);
     }
 
@@ -968,18 +1071,18 @@ impl Hub {
         let (mut requests, mut design) = (Vec::new(), None);
         let engine = {
             let mut p = lock(&self.0.pending);
-            if p.line.items.is_empty() {
+            if p.line.items.is_empty() && !p.line.unsaved() {
                 p.line.driver = None;
                 return false;
             }
-            let id = lock(&self.0.engine).as_ref().map(|e| e.id());
-            let Some(client) = id.filter(|id| !p.exited.contains(id)) else { return true };
+            let Some(client) = self.engine_id().filter(|id| !p.exited.contains(id)) else { return true };
             for item in &mut p.line.items {
                 if let State::Running(runs_on, job) = &item.state
                     && *runs_on == client
                     && std::mem::take(&mut item.cancelled)
                 {
-                    requests.push((None, item.cancel_request(job)));
+                    let (method, params) = item.cancel_request(job);
+                    requests.push((None, (method, Arc::new(params))));
                     item.stopping = true;
                 }
             }
@@ -997,7 +1100,8 @@ impl Hub {
             engine
         };
         for (id, (method, params)) in requests {
-            engine.request_as(id.unwrap_or_else(|| engine.reserve_id()), Some(API_CLIENT), &method, params);
+            let id = id.unwrap_or_else(|| engine.reserve_id());
+            engine.request_as(id, Some(API_CLIENT), &method, Arc::unwrap_or_clone(params));
         }
         if let Some(n) = design {
             let cancelled = |i: &&Item| i.n == n && i.designs() && i.cancelled;
@@ -1020,6 +1124,7 @@ fn drive(hub: &Weak<Inner>) {
             && let Some(inner) = hub.upgrade()
         {
             lock(&inner.pending).line.refused = false;
+            Hub(inner).save_soon();
         }
     }
 }

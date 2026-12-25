@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 
 use mimvox_api::{ApiConfig, EngineEvent, Hub, LineItem, LineState};
 use mimvox_engine_client::path::FullPath;
-use mimvox_engine_client::{EngineClient, EngineConfig, EngineMsg};
+use mimvox_engine_client::{EngineClient, EngineConfig, EngineMsg, lock_data_dir};
 use reqwest::{Method, StatusCode};
 use serde_json::{Value, json};
 use tokio::sync::broadcast::Receiver;
@@ -489,7 +489,7 @@ async fn a_job_with_nothing_to_make_ends_at_its_turn() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn a_new_engine_goes_on_with_what_waits() {
-    let rig = Rig::new().await;
+    let rig = Rig::kept(Arc::new(tempfile::tempdir().unwrap())).await;
     let mut events = rig.hub.subscribe();
     let first = rig.runs("One.").await;
     let (a, b) = (rig.waits("a").await, rig.waits("b").await);
@@ -811,25 +811,158 @@ async fn the_line_follows_the_data_folder() {
     assert_eq!(asked[0]["images"], params["images"]);
     assert!(!old.join("api-queue.json").exists());
 
-    // Another folder: what is saved stays, what is in no file yet comes along.
+    // A folder without a queue: the line comes along.
     let mut events = rig.hub.subscribe();
+    let upload = asked[0]["path"].clone();
     rig.stop_engine().await;
     let new = rig.waits("new").await;
+    rig.until_saved(&[id.clone(), new.clone()]).await;
     let left = rig.saved();
     let other = rig.dir.path().join("other");
     std::fs::create_dir_all(&other).unwrap();
     rig.cfg.data_dir = FullPath::full(&other).unwrap();
     rig.start_engine().await;
     rig.hub.keep_line_in(&rig.cfg.data_dir);
+    rig.until_saved(&[format!("{id}+"), new.clone()]).await;
+    assert_eq!(rig.asked("redub.transcribe").await[0]["path"], upload, "the file is where it was");
+    rig.end().await;
     rig.until_saved(&[format!("{new}+")]).await;
-    until(&mut events, "queue.error", Some(&id)).await;
 
+    // Back in the one before, what was made meanwhile is not made again.
     rig.stop_engine().await;
     rig.cfg.data_dir = FullPath::full(&moved).unwrap();
     assert_eq!(rig.saved(), left);
     rig.start_engine().await;
     rig.hub.keep_line_in(&rig.cfg.data_dir);
-    assert_eq!(rig.ids(), std::slice::from_ref(&id));
+    assert_eq!(rig.ids(), std::slice::from_ref(&new));
+
+    // A folder with a queue of its own: that one goes on.
+    rig.stop_engine().await;
+    let own = rig.dir.path().join("own");
+    std::fs::create_dir_all(&own).unwrap();
+    let item = json!({ "id": "queue-1", "method": "tts.generate", "params": { "text": "x" }, "added": 5.0,
+        "running": false, "starts": 0 });
+    let file = json!({ "version": 1, "next_id": 2, "items": [item] });
+    std::fs::write(own.join("api-queue.json"), file.to_string()).unwrap();
+    rig.cfg.data_dir = FullPath::full(&own).unwrap();
+    rig.start_engine().await;
+    rig.hub.keep_line_in(&rig.cfg.data_dir);
+    assert_eq!(rig.ids(), ["queue-1"]);
+    until(&mut events, "queue.error", Some(&new)).await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_book_whose_start_was_not_answered_is_made_once() {
+    let rig = Rig::kept(Arc::new(tempfile::tempdir().unwrap())).await;
+    let start = json!({ "text": "hang", "title": "Tale" });
+    rig.runs("One.").await;
+    let (_, book) = rig.queue("book.start", start.clone()).await;
+    let named = json!({ "text": "hang", "ref": "mine" });
+    let (_, second) = rig.queue("book.start", named).await;
+    let (book, second) = (book["job"].as_str().unwrap().to_owned(), second["job"].as_str().unwrap().to_owned());
+    rig.end().await;
+    let until_starts = async |rig: &Rig, times: usize| {
+        soon("the book", async {
+            while rig.asked("book.start").await.len() < times {
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        })
+        .await;
+    };
+    until_starts(&rig, 1).await;
+    let first = rig.asked("book.start").await[0]["ref"].clone();
+    assert!(first.as_str().is_some_and(|name| name.starts_with("api-queue-2-")), "{first}");
+
+    let rig = rig.next_program().await;
+    until_starts(&rig, 1).await;
+    assert_eq!(rig.ids(), [book, second]);
+    assert_eq!(rig.asked("book.start").await[0]["ref"], first);
+    rig.tell("test.answer", json!({})).await;
+    rig.until_line("the book", |l| l[0].state == LineState::Running).await;
+    let books = || rig.cfg.data_dir.join("books.json").read_to_string().unwrap();
+    assert_eq!(serde_json::from_str::<Value>(&books()).unwrap(), json!([first]));
+    rig.end().await;
+    until_starts(&rig, 2).await;
+    assert_eq!(rig.asked("book.start").await[1]["ref"], "mine");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn changes_while_no_engine_runs_are_saved() {
+    let rig = Rig::kept(Arc::new(tempfile::tempdir().unwrap())).await;
+    // A program that another test starts can hold a copy of the lock for a moment.
+    let until_written = async |ids: &[String]| {
+        soon("the folder", async {
+            while rig.saved() != ids {
+                rig.hub.save_line_now();
+                tokio::time::sleep(Duration::from_millis(20)).await;
+            }
+        })
+        .await;
+    };
+    rig.runs("One.").await;
+    let (a, b) = (rig.waits("a").await, rig.waits("b").await);
+    rig.crash().await;
+    soon("the crash", async { while rig.hub.take_engine().is_some() {} }).await;
+    assert!(rig.hub.leave_line(&a));
+    let c = rig.waits("c").await;
+    let left = ["queue-1".to_owned(), b.clone(), c.clone()];
+    until_written(&left).await;
+
+    let held = soon("the lock", async {
+        loop {
+            match lock_data_dir(&rig.cfg.data_dir) {
+                Ok(held) => return held,
+                Err(_) => tokio::time::sleep(Duration::from_millis(20)).await,
+            }
+        }
+    })
+    .await;
+    assert!(rig.hub.leave_line(&b));
+    rig.hub.save_line_now();
+    assert_eq!(rig.saved(), left, "the file is of the program that holds the folder");
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(200));
+        drop(held);
+    });
+    drop(EngineClient::spawn(&rig.cfg, Arc::new(|_, _| {})).expect("a lock held for a moment"));
+    until_written(&["queue-1".to_owned(), c.clone()]).await;
+
+    let next = Rig::kept(rig.dir.clone()).await;
+    assert_eq!(next.ids(), ["queue-1".to_owned(), c]);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_failed_write_is_tried_again() {
+    let rig = Rig::kept(Arc::new(tempfile::tempdir().unwrap())).await;
+    let direct = rig.runs("One.").await;
+    rig.until_saved(&["queue-1+".into()]).await;
+    let blocks = rig.cfg.data_dir.join("api-queue.json.part");
+    blocks.create_dir_all().unwrap();
+    rig.end().await;
+    rig.until_line("the end", <[_]>::is_empty).await;
+    a_while().await;
+    assert_eq!(rig.saved(), ["queue-1+"], "{direct}");
+    std::fs::remove_dir(&blocks).unwrap();
+    rig.until_saved(&[]).await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn nothing_joins_before_the_saved_line_is_read() {
+    let dir = Arc::new(tempfile::tempdir().unwrap());
+    let rig = Rig::kept(dir.clone()).await;
+    rig.runs("One.").await;
+    let a = rig.waits("a").await;
+    rig.stop_engine().await;
+    drop(rig);
+
+    let rig = Rig::program(dir).await;
+    rig.hub.set_other_queue(None, true);
+    let (status, said) = rig.queue("tts.generate", json!({ "text": "new" })).await;
+    assert_eq!((status, &said["code"]), (StatusCode::SERVICE_UNAVAILABLE, &json!("not_ready")), "{said}");
+    rig.start_engine().await;
+    rig.hub.keep_line_in(&rig.cfg.data_dir);
+    assert_eq!(rig.ids(), ["queue-1".to_owned(), a]);
+    assert_eq!(rig.waits("new").await, "queue-3");
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -955,6 +1088,38 @@ async fn the_engine_is_asked_again_when_it_may_be_free() {
     assert_eq!(design.await.unwrap().unwrap()["take"], "t1");
     until(&mut events, "queue.started", Some(&id)).await;
     assert!(since.elapsed() < Duration::from_secs(5));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_request_that_is_not_kept_writes_no_file() {
+    let rig = Rig::kept(Arc::new(tempfile::tempdir().unwrap())).await;
+    let speech = || {
+        let body = json!({ "input": "Hello.", "voice": "One", "response_format": "wav" });
+        tokio::spawn(reqwest::Client::new().post(format!("http://{}/v1/audio/speech", rig.addr)).json(&body).send())
+    };
+    rig.until_saved(&[]).await;
+    let file = rig.cfg.data_dir.join("api-queue.json");
+    file.remove_file().unwrap();
+    let said = speech();
+    rig.until_line("the speech", |l| l.len() == 1 && l[0].state == LineState::Running).await;
+    a_while().await;
+    rig.end().await;
+    assert_eq!(soon("speech", said).await.unwrap().unwrap().status(), StatusCode::OK);
+    a_while().await;
+    assert!(!file.exists());
+
+    rig.runs("One.").await;
+    rig.until_saved(&["queue-2+".into()]).await;
+    let said = speech();
+    rig.until_line("it waits", |l| l.len() == 2).await;
+    assert_eq!(rig.ids()[1], "queue-3");
+    soon("its number in the file", async {
+        while rig.file()["next_id"] != 4 {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+    })
+    .await;
+    said.abort();
 }
 
 #[tokio::test(flavor = "multi_thread")]
