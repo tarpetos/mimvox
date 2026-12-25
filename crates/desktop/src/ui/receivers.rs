@@ -382,14 +382,13 @@ fn speed(work: &Work) -> Option<String> {
 }
 
 fn does(work: &Work) -> Option<String> {
-    let key = match work.doing.as_deref()? {
-        "speech" => "receivers.does_speech",
-        "voice" => "receivers.does_voice",
-        "loading" => "receivers.does_loading",
-        "own" => "receivers.does_own",
+    Some(match work.doing.as_deref()? {
+        "speech" => t("receivers.does_speech"),
+        "voice" => t("receivers.does_voice"),
+        "loading" => t("receivers.does_loading"),
+        "own" => t("receivers.does_own"),
         _ => return None,
-    };
-    Some(t(key))
+    })
 }
 
 /// The other computers and cards that are to help.
