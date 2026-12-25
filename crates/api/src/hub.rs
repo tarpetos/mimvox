@@ -29,6 +29,8 @@ pub struct EngineExit {
     pub client: u64,
     pub code: Option<i32>,
     pub stderr_tail: String,
+    /// It ended during a job of the queue.
+    pub worked: bool,
 }
 
 pub type Reply = Result<Value, EngineError>;
@@ -328,9 +330,9 @@ impl Hub {
                     }
                 }
                 self.emit("engine.exited", None, &json!({ "code": code }));
-                self.line_lost_engine(client, *code);
+                let worked = self.line_lost_engine(client, *code);
                 drop(self.leave_folder(Some(client)));
-                let _ = self.0.exits.send(EngineExit { client, code: *code, stderr_tail: stderr_tail.clone() });
+                let _ = self.0.exits.send(EngineExit { client, code: *code, stderr_tail: stderr_tail.clone(), worked });
             }
         }
     }

@@ -296,7 +296,7 @@ async fn leave_queue(State(st): State<AppState>, Path(job): Path<String>) -> Res
 }
 
 async fn events(State(st): State<AppState>) -> Sse<impl Stream<Item = Result<SseEvent, Infallible>>> {
-    let rx = st.hub.subscribe();
+    let rx = st.hub.listen();
     let stream = futures_util::stream::unfold((rx, st.stop), |(mut rx, stop)| async move {
         let received = tokio::select! {
             _ = stop.cancelled() => return None,

@@ -1390,8 +1390,9 @@ name of the file, the voice, and the note *From the API*.
 - **Pause queue** holds these jobs too.
 - **The time left** at the top of the tab does not show while there are such jobs: how long they take is not known.
 - **After a restart** these jobs are still in the queue, in their places, and go on by themselves, unless the queue is
-  paused. One that was being made is made again from its beginning. A book or a training that had begun is paused instead,
-  see [Books in the queue](#books-in-the-queue) and [Trainings in the queue](#trainings-in-the-queue).
+  paused. One that was being made is made again from its beginning; after three crashes it leaves the list. A book or a
+  training that had begun is paused instead, see [Books in the queue](#books-in-the-queue) and
+  [Trainings in the queue](#trainings-in-the-queue).
 - **A book, a training or a search for who speaks** that another program started gets a row like your own once it runs.
 
 #### Changing a text

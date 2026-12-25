@@ -269,7 +269,8 @@ the quick check, and only then delete the old directory.
                                              #  "added","running","starts"}, for a job that had not waited "was": the id the engine
                                              #  gave it, and, with a path inside <data> in its params, "inside": the JSON
                                              #  pointers of those, saved relative to <data> with "/". "starts" counts the
-                                             #  starts that the end of an engine cut off, and the one that runs. A "running" one
+                                             #  starts that a crash of the engine or the program cut off, and the one that runs
+                                             #  until its engine is told to end. A "running" one
                                              #  waits again when it is read; a book or a training that began is saved without
                                              #  "params" and leaves the queue then. Requests of /v1/audio are not in it. An item
                                              #  with an unknown "method", or that does not parse, is written back as it was.

@@ -156,12 +156,13 @@ refuses OmniVoice and everything else that is for non-commercial use only.
 method that starts a job (`tts.generate`, `book.start`, `train.start`, ...) and for `voices.design`, and is ignored for
 the others. The queue starts one job at a time, in the order they came.
 
-- **The answer.** When nothing waits and the engine takes the job, it is the engine's own, with the engine's job id. Else
-  it is `{"job":"queue-3","queued":true,"ahead":2}`: `ahead` counts the jobs of this queue before it, the one that runs
-  included. `queue-3` stays the job's id to its end. Every event of the engine's job comes on `/events` under it, and a
-  `*.cancel` (or `train.pause`) with `"job":"queue-3"` reaches the job, or takes it out while it waits. No id is
-  given twice in one data folder. (`book.cancel` takes it as `id` as well as the book's own id.) When the turn of `book.start`
-  finds its book being read already, the events of that job come under both ids.
+- **The answer.** When nothing waits and the engine takes the job, it is the engine's own, with the engine's job id.
+  Else it is `{"job":"queue-3","queued":true,"ahead":2}`: `ahead` counts the jobs of this queue before it, the one that
+  runs included. `queue-3` stays the job's id to its end. Every event of the engine's job comes on `/events` under it,
+  and a `*.cancel` (or `train.pause`) with `"job":"queue-3"` reaches the job, or takes it out while it waits. No id is
+  given twice in one data folder. (`book.cancel` takes it as `id` as well as the book's own id.) When the turn of
+  `book.start` finds its book being read already, the events of that job come under both ids. A `voices.design` that the
+  engine takes at once is listed under a `queue-N` too, while its caller waits for the take.
 - **What waits.** A job waits when the engine answers `busy` with a `reason` that names another job
   ([Message shapes](01-messages.md#message-shapes)), or `not_ready` with `loading` or `paused` (at most 30 minutes, then
   that error ends it; for as long as it takes while the engine's `models` show the pause for a training). Any other error is answered at once, or ends the job at its turn, a `busy` without a `reason`
@@ -169,9 +170,9 @@ the others. The queue starts one job at a time, in the order they came.
   runs, a job still joins the others, unless the saved queue has not been read since the program started: `not_ready`.
 - **When it is tried.** After an event that may have freed the engine, else every 10 s.
 - **`GET /queue`** -> `{"paused","items":[{"job","method","added","state":"waiting"|"running","title"}]}`, oldest first;
-  `added` is in Unix seconds, `title` the start of the text or the file's name. A job the engine took at once is listed
-  under the engine's id while it runs; `"was":"job-5"` is that id after the engine ended and the job got its `queue-N`.
-  The next engine gives `job-5` to another job.
+  `added` is in Unix seconds, `title` the start of the text (300 characters) or the file's name. A job the engine took
+  at once is listed under the engine's id while it runs; `"was":"job-5"` is that id after the engine ended and the job
+  got its `queue-N`. The next engine gives `job-5` to another job.
 - **`DELETE /queue/{job}`** -> `{"cancelled":true}`: takes a waiting job out; one that runs is cancelled by its method's
   `*.cancel` and ends with its own event. 404 when it is not in the queue.
 - **Events**, all with the job's `queue-N`:
@@ -185,14 +186,17 @@ the others. The queue starts one job at a time, in the order they came.
 
 - **When the engine ends** (it crashed, was restarted, or its program closed), the job that ran goes back to its place
   and starts from the beginning with the next engine: `engine.exited`, `queue.waiting`, later `queue.started`. The third
-  time it ends with `queue.error`. A book or a training that began is not sent again, as the engine keeps it: it ends
-  with `queue.error`, and `book.resume` or `train.resume` goes on with it. A `book.start` that waited gets a `ref` when it
-  has none, so one whose answer was lost with its program is sent again and goes on with the same book. A request of
+  crash of the engine or the program during the job ends it with `queue.error`; an engine or a program that was told to
+  end does not count. A job whose result is being saved at that moment is either done or leaves no file, and is then
+  made again. A book or a training that began is not sent again, as the engine keeps it: it ends with `queue.error`, and
+  `book.resume` or `train.resume` goes on with it. A `book.start` that waited gets a `ref` when it has none, so one
+  whose answer was lost with its engine or program is sent again and goes on with the same book. A request of
   `/v1/audio` ends with the engine, also one that waits, and is `not_ready` 503 at once while none runs.
-- **It is kept on disk**, in `api-queue.json` of the data folder ([Data dir](02-data.md)), and comes back with the
-  same ids and order. When the app changes to a data folder without that file, the queue goes along; with one, the queue
-  there goes on. No events tell of what ended meanwhile: after a new connection read `GET /queue`. When another
-  Mimvox program (the app, mimvox-server) took over the folder for a while, the jobs it finished end here with
-  `queue.error` (`cancelled`).
+- **It is kept on disk**, in `api-queue.json` of the data folder ([Data dir](02-data.md)), and comes back with the same
+  ids and order. When the app changes to a data folder without that file, the queue goes along; with one, the queue
+  there goes on. No events tell of what ended meanwhile: after a new connection read `GET /queue`. Only the
+  `queue.error` of jobs that ended when the queue was read goes to the first client of `/events`. When another Mimvox
+  program (the app, mimvox-server) took over the folder for a while, the jobs it finished end here with `queue.error`
+  (`cancelled`).
 - **With the app.** The app's own queue and this one follow one order: what was added first goes first. Pausing the app's
   queue holds this one too (`paused`).

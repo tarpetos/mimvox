@@ -595,12 +595,24 @@ async fn a_book_and_a_training_that_began_are_not_sent_again() {
     a_while().await;
     assert!(next.hub.line().is_empty() && next.asked("book.start").await.is_empty());
 
-    // It may have begun: the engine ended before it answered.
-    let mut events = next.hub.subscribe();
-    next.runs("One.").await;
-    let (_, lost) = next.queue("book.start", json!({ "text": "die" })).await;
-    next.end().await;
-    until(&mut events, "queue.error", lost["job"].as_str()).await;
+    // It may have begun: the engine ended before it answered. A book has a `ref`, so it is sent again.
+    for (method, again) in [("train.start", false), ("book.start", true)] {
+        let mut events = next.hub.subscribe();
+        next.runs("One.").await;
+        let (_, lost) = next.queue(method, json!({ "text": "die once" })).await;
+        next.end().await;
+        until(&mut events, "engine.exited", None).await;
+        next.start_engine().await;
+        if again {
+            until(&mut events, "queue.started", lost["job"].as_str()).await;
+            let first = next.asked(method).await[0]["ref"].clone();
+            assert!(first.is_string());
+        } else {
+            until(&mut events, "queue.error", lost["job"].as_str()).await;
+            assert!(next.asked(method).await.is_empty());
+        }
+        std::fs::remove_file(next.cfg.data_dir.join("died")).unwrap();
+    }
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -710,6 +722,84 @@ async fn a_design_holds_its_turn_until_its_answer() {
     next.until_designs(2).await;
     next.end().await;
     assert_eq!(answer.await.unwrap().1.unwrap()["take"], "t1", "nothing waited: the answer as it is");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_design_sent_to_a_free_engine_is_in_the_queue() {
+    let rig = Rig::kept(Arc::new(tempfile::tempdir().unwrap())).await;
+    let design = |rig: &Rig| {
+        let body = json!({ "method": "voices.design", "params": { "text": "a" }, "queue": true });
+        let call = reqwest::Client::new().post(format!("http://{}/rpc", rig.addr)).json(&body).send();
+        tokio::spawn(async move { call.await.unwrap().json::<Value>().await.unwrap() })
+    };
+    let caller = design(&rig);
+    rig.until_line("the design", |l| l.len() == 1 && l[0].state == LineState::Running).await;
+    let (_, line) = rig.http(Method::GET, "/queue", Value::Null).await;
+    assert_eq!((&line["items"][0]["job"], &line["items"][0]["state"]), (&json!("queue-1"), &json!("running")));
+    rig.until_saved(&["queue-1+".into()]).await;
+    rig.until_designs(1).await;
+    assert_eq!(rig.http(Method::DELETE, "/queue/queue-1", Value::Null).await.0, StatusCode::OK);
+    assert_eq!(soon("the caller", caller).await.unwrap()["code"], "cancelled");
+    rig.until_saved(&[]).await;
+
+    rig.tell("test.refuse", json!({ "code": "busy", "message": "No.", "reason": "book" })).await;
+    let said = soon("the caller", design(&rig)).await.unwrap();
+    assert_eq!(said, json!({ "job": "queue-2", "queued": true, "ahead": 0 }));
+    assert!(rig.hub.leave_line("queue-2"));
+    rig.tell("test.refuse", json!({})).await;
+
+    let caller = design(&rig);
+    rig.until_designs(3).await;
+    let rig = rig.next_program().await;
+    assert_eq!(soon("the caller", caller).await.unwrap()["job"], "queue-3");
+    rig.until_line("the design", |l| l.len() == 1 && l[0].id == "queue-3" && l[0].state == LineState::Running).await;
+    let mut events = rig.hub.subscribe();
+    rig.until_designs(1).await;
+    rig.end().await;
+    until(&mut events, "queue.done", Some("queue-3")).await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn only_a_crash_counts_as_a_start() {
+    let mut rig = Rig::kept(Arc::new(tempfile::tempdir().unwrap())).await;
+    rig.runs("One.").await;
+    for close in 1..=4 {
+        rig.until_line("it runs", |l| l.len() == 1 && l[0].state == LineState::Running).await;
+        rig.until_saved(&["queue-1+".into()]).await;
+        rig = rig.next_program().await;
+        assert_eq!(rig.ids(), ["queue-1"], "{close}");
+    }
+    for _ in 0..3 {
+        rig.until_line("it starts again", |l| l[0].state == LineState::Running).await;
+        rig.stop_and_start().await;
+    }
+    for kill in 1..=3 {
+        rig.until_line("it runs", |l| l[0].state == LineState::Running).await;
+        soon("the start in the file", async {
+            while rig.file()["items"][0]["running"] != true || rig.file()["items"][0]["starts"] != kill {
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        })
+        .await;
+        // A program that is killed writes nothing more.
+        let left = rig.file().to_string();
+        rig.stop_engine().await;
+        rig.cfg.data_dir.join("api-queue.json").write(left).unwrap();
+        rig = Rig::kept(rig.dir.clone()).await;
+        assert_eq!(rig.ids().len(), usize::from(kill < 3), "{kill}");
+    }
+    for told in [true, false] {
+        let mut heard = reqwest::get(format!("http://{}/events", rig.addr)).await.unwrap();
+        rig.tell("test.event", json!({ "name": "test.last" })).await;
+        let mut text = String::new();
+        soon("the events", async {
+            while !text.contains("test.last") {
+                text += &String::from_utf8_lossy(&heard.chunk().await.unwrap().unwrap());
+            }
+        })
+        .await;
+        assert_eq!(text.contains("queue.error") && text.contains("queue-1"), told, "{text}");
+    }
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -1059,6 +1149,32 @@ async fn the_engine_is_asked_again_after_ten_seconds_and_not_all_the_time() {
     assert_eq!(rig.asked("tts.generate").await.len(), 1);
     until(&mut events, "queue.started", Some(&id)).await;
     assert!((9..15).contains(&since.elapsed().as_secs()), "{:?}", since.elapsed());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn changes_of_the_line_do_not_move_the_next_question() {
+    let asked_after = async |others_leave: bool| {
+        let rig = Rig::new().await;
+        let mut events = rig.hub.subscribe();
+        let since = Instant::now();
+        rig.tell("test.refuse", json!({ "code": "busy", "message": "No.", "reason": "design" })).await;
+        let id = rig.waits("x").await;
+        rig.tell("test.refuse", json!({})).await;
+        let changes = async {
+            loop {
+                tokio::time::sleep(Duration::from_secs(2)).await;
+                let other = rig.waits("y").await;
+                assert!(!others_leave || rig.hub.leave_line(&other));
+            }
+        };
+        tokio::select! {
+            () = changes => {}
+            _ = until(&mut events, "queue.started", Some(&id)) => {}
+        }
+        since.elapsed().as_secs()
+    };
+    let (added, left) = tokio::join!(asked_after(false), asked_after(true));
+    assert!((9..15).contains(&added) && (9..15).contains(&left), "{added} {left}");
 }
 
 #[tokio::test(flavor = "multi_thread")]

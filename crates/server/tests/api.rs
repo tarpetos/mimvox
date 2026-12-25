@@ -126,6 +126,11 @@ impl Server {
         (res.status(), res.json().await.unwrap())
     }
 
+    async fn queued(&self) -> usize {
+        let queue: Value = reqwest::get(self.url("/queue")).await.unwrap().json().await.unwrap();
+        queue["items"].as_array().unwrap().len()
+    }
+
     async fn wait_line(&mut self, needle: &str) {
         tokio::time::timeout(WAIT, async {
             while let Some(line) = self.lines.recv().await {
@@ -781,6 +786,81 @@ async fn the_queue_goes_on_after_a_restart() {
     assert_eq!(ids, ["queue-1", "queue-2"]);
     let mut events = Events::open(&server).await;
     events.until(|e| e["event"] == "tts.done" && e["job"] == "queue-2").await;
+}
+
+/// The engine of the tests of the queue, whose jobs end only when a test says so.
+fn engine_with_one_slot() -> String {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../api/tests/fake_engine_src").display().to_string()
+}
+
+async fn queue(server: &Server, text: &str) -> Value {
+    let job = json!({ "method": "tts.generate", "params": { "text": text }, "queue": true });
+    let res = reqwest::Client::new().post(server.url("/rpc")).json(&job).send().await.unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    res.json().await.unwrap()
+}
+
+#[tokio::test]
+async fn the_server_outlives_a_job_that_keeps_crashing_the_engine() {
+    let setup = Setup::new();
+    let mut server = setup.start(&[], &[("MIMVOX_ENGINE_SRC", &engine_with_one_slot())]).await;
+    server.wait_line("ready").await;
+    let mut events = Events::open(&server).await;
+    queue(&server, "One.").await;
+    let (poison, next) = (queue(&server, "die").await, queue(&server, "Two.").await);
+    server.rpc("test.end", json!({})).await;
+    let seen = events.until(|e| e["event"] == "queue.error" && e["job"] == poison["job"]).await;
+    assert_eq!(seen.iter().filter(|e| e["event"] == "engine.exited").count(), 3);
+    events.until(|e| e["event"] == "queue.started" && e["job"] == next["job"]).await;
+}
+
+#[tokio::test]
+async fn the_server_ends_when_the_engine_cannot_start() {
+    let setup = Setup::new();
+    std::fs::write(setup.data().join("says"), "refuses").unwrap();
+    let engine = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fake_engine_src").display().to_string();
+    let mut server = setup.start(&[], &[("MIMVOX_ENGINE_SRC", &engine)]).await;
+    server.wait_line("the engine keeps exiting right after it starts").await;
+    assert!(!server.child.wait().await.unwrap().success());
+}
+
+#[cfg(unix)]
+async fn stop(server: &mut Server) {
+    let pid = server.child.id().unwrap().to_string();
+    assert!(std::process::Command::new("kill").args(["-TERM", &pid]).status().unwrap().success());
+    assert!(tokio::time::timeout(WAIT, server.child.wait()).await.unwrap().unwrap().success());
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn a_job_that_ends_as_the_server_stops_is_not_made_again() {
+    let setup = Setup::new();
+    let mut server = setup.start(&[], &[("MIMVOX_ENGINE_SRC", &engine_with_one_slot())]).await;
+    server.wait_line("ready").await;
+    queue(&server, "saves").await;
+    let next = queue(&server, "Two.").await;
+    stop(&mut server).await;
+    let saved: Value = serde_json::from_slice(&std::fs::read(setup.data().join("api-queue.json")).unwrap()).unwrap();
+    let ids: Vec<_> = saved["items"].as_array().unwrap().iter().map(|i| &i["id"]).collect();
+    assert_eq!(ids, [&next["job"]]);
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn a_stop_answers_the_requests_that_wait() {
+    let setup = Setup::new();
+    let mut server = setup.start(&[], &[("MIMVOX_ENGINE_SRC", &engine_with_one_slot())]).await;
+    server.wait_line("ready").await;
+    queue(&server, "One.").await;
+    let speech = json!({ "input": "Hello.", "voice": "One", "response_format": "wav" });
+    let speech = tokio::spawn(reqwest::Client::new().post(server.url("/v1/audio/speech")).json(&speech).send());
+    while server.queued().await < 2 {
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    let since = std::time::Instant::now();
+    stop(&mut server).await;
+    assert!(since.elapsed() < Duration::from_secs(4), "{:?}", since.elapsed());
+    assert_eq!(speech.await.unwrap().unwrap().status(), StatusCode::SERVICE_UNAVAILABLE);
 }
 
 #[tokio::test]

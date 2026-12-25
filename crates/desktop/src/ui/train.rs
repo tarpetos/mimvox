@@ -336,16 +336,24 @@ fn quit_now(s: &mut AppState, tx: &mut Tx) {
     super::api::save_line_now(s);
     if let Some(c) = super::api::detach(s) {
         c.request_shutdown();
-        *CLOSING_ENGINE.lock().unwrap_or_else(|e| e.into_inner()) = Some(c);
+        *CLOSING_ENGINE.lock().unwrap_or_else(|e| e.into_inner()) = Some((c, super::api::line_keeper(s)));
     }
     tx.quit();
 }
 
-static CLOSING_ENGINE: std::sync::Mutex<Option<std::sync::Arc<crate::engine::EngineClient>>> =
-    std::sync::Mutex::new(None);
+type Closing = (std::sync::Arc<crate::engine::EngineClient>, Option<mimvox_api::Hub>);
 
-pub fn take_closing_engine() -> Option<std::sync::Arc<crate::engine::EngineClient>> {
-    CLOSING_ENGINE.lock().unwrap_or_else(|e| e.into_inner()).take()
+static CLOSING_ENGINE: std::sync::Mutex<Option<Closing>> = std::sync::Mutex::new(None);
+
+/// Waits for the engine; the API's queue is then saved without the job whose end the engine still told.
+pub fn finish_closing() {
+    let closing = CLOSING_ENGINE.lock().unwrap_or_else(|e| e.into_inner()).take();
+    let Some((engine, hub)) = closing else { return };
+    engine.shutdown();
+    drop(engine);
+    if let Some(hub) = hub {
+        hub.save_line_now();
+    }
 }
 
 pub fn take_quit(s: &mut AppState, tx: &mut Tx) -> bool {

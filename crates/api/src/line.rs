@@ -21,7 +21,7 @@ const MAX_WAITING: usize = 100;
 const ASK_AGAIN: Duration = Duration::from_secs(10);
 /// As the app's queue has it: a model still loading after half an hour never will.
 const LOADING_LIMIT: Duration = Duration::from_secs(1800);
-const TITLE_CHARS: usize = 80;
+const TITLE_CHARS: usize = 300;
 /// Each ended with the engine: one more could end it again.
 const MAX_STARTS: u8 = 3;
 /// Starts no job: its answer is the end of it.
@@ -98,8 +98,10 @@ struct Item {
     cancelled: bool,
     /// The engine was told to cancel it.
     stopping: bool,
-    /// Starts that ended with the engine, and the one that runs.
+    /// Starts that broke off: the engine or the program crashed.
     starts: u8,
+    /// Its engine was asked to end, so this start does not count.
+    let_go: bool,
     loading_since: Option<Instant>,
     book: Value,
     /// The job ran before this item asked for it: others know it by the engine's id.
@@ -116,8 +118,8 @@ pub(crate) struct Line {
     paused: [bool; 2],
     other_since: Option<f64>,
     held: bool,
-    /// The engine refused the first item, and nothing has happened since that could change its answer.
-    refused: bool,
+    /// The engine refused the first item: when to ask it again, if nothing happens before that could change its answer.
+    refused: Option<Instant>,
     /// Something did happen while the engine was asked.
     freed: bool,
     /// The thread that starts the jobs, while there are any.
@@ -129,6 +131,10 @@ pub(crate) struct Line {
     /// The data folder the line is kept in, and whether the file there could not be read.
     folder: Option<(FullPath, bool)>,
     kept: store::Kept,
+    /// How jobs ended when the file was read, until a client listens.
+    unheard: Ended,
+    /// A client has listened to the events.
+    heard: bool,
     /// Number and `added` of the items in that file when it was last read or written.
     known: Vec<(u64, f64)>,
     /// Items that came along from another folder, whose file still has them.
@@ -252,6 +258,7 @@ impl Item {
             cancelled: false,
             stopping: false,
             starts: 0,
+            let_go: false,
             loading_since: None,
             book: Value::Null,
             shared: false,
@@ -267,8 +274,15 @@ impl Item {
         self.id.is_some() && !(self.followed || self.cancelled || self.stopping)
     }
 
+    /// A start is in the file while it runs: nothing is written when the program is killed.
     fn mark(&self) -> (u64, f64, bool, u8) {
-        (self.n, self.added, self.runs() || self.designs(), self.starts + u8::from(self.designs()))
+        let running = self.runs() || self.designs();
+        (self.n, self.added, running, self.starts + u8::from(running && !self.let_go))
+    }
+
+    /// Whether its caller has had no answer yet.
+    fn is_new(&self) -> bool {
+        self.id.is_none() || matches!(self.caller, Some(Caller::Rpc(_)))
     }
 
     /// The engine finds the book by it when the program closes before the answer and the job is sent again.
@@ -378,13 +392,15 @@ impl Line {
     }
 
     fn remove(&mut self, at: usize) -> Item {
-        self.refused = false;
+        if at == 0 {
+            self.refused = None;
+        }
         self.items.remove(at)
     }
 
     fn next_for(&self, client: u64) -> Option<usize> {
         if self.away
-            || self.refused
+            || self.refused.is_some_and(|again| Instant::now() < again)
             || self.ready != Some(client)
             || self.items.iter().any(|i| i.state != State::Waiting)
         {
@@ -503,7 +519,7 @@ impl Line {
 /// The slot is open before the request goes out, so its answer is always expected.
 fn begin(p: &mut Pending, at: usize, key: (u64, u64)) -> (String, Arc<Value>) {
     let item = &mut p.line.items[at];
-    item.state = State::Starting(key.0);
+    (item.state, item.let_go) = (State::Starting(key.0), false);
     p.slots.insert(key, Slot { tx: None, starts_job: item.method != DESIGN, item: Some(item.n), holds_engine: false });
     p.line.freed = false;
     let item = &p.line.items[at];
@@ -625,7 +641,13 @@ impl Hub {
     /// Lets go of the engine, whose owner may release the folder at once, with the line on disk.
     pub(crate) fn leave_folder(&self, client: Option<u64>) -> Option<Arc<EngineClient>> {
         let _one = lock(&self.0.writing);
-        self.engine().filter(|e| client.is_none_or(|id| e.id() == id))?;
+        let engine = self.engine().filter(|e| client.is_none_or(|id| e.id() == id))?;
+        if client.is_none() {
+            for item in &mut lock(&self.0.pending).line.items {
+                item.let_go |= matches!(item.state, State::Starting(c) | State::Running(c, _) if c == engine.id());
+            }
+        }
+        drop(engine);
         self.write_line();
         let mut p = lock(&self.0.pending);
         p.line.away = p.line.folder.is_some();
@@ -653,16 +675,29 @@ impl Hub {
     fn merge_file(&self, folder: &FullPath) {
         let holds = self.engine().is_some_and(|e| same_folder(e.data_dir(), folder));
         let (file, unreadable) = store::open(folder, queues);
-        let ended = {
-            let line = &mut lock(&self.0.pending).line;
-            let ended = line.read(folder, file, unreadable);
-            line.away = !holds;
-            self.driven(line);
-            ended
-        };
-        for (id, error) in ended {
-            self.emit("queue.error", Some(&id), &serde_json::to_value(&error).unwrap_or_default());
+        let line = &mut lock(&self.0.pending).line;
+        let ended = line.read(folder, file, unreadable);
+        line.away = !holds;
+        self.driven(line);
+        self.tell_ended(&ended);
+        if !line.heard {
+            line.unheard.extend(ended);
         }
+    }
+
+    fn tell_ended(&self, ended: &Ended) {
+        for (id, error) in ended {
+            self.emit("queue.error", Some(id), &serde_json::to_value(error).unwrap_or_default());
+        }
+    }
+
+    /// [`Hub::subscribe`] for a client: the first one also hears how jobs ended before anyone could listen.
+    pub(crate) fn listen(&self) -> broadcast::Receiver<Arc<EngineEvent>> {
+        let events = self.subscribe();
+        let line = &mut lock(&self.0.pending).line;
+        line.heard = true;
+        self.tell_ended(&std::mem::take(&mut line.unheard));
+        events
     }
 
     /// Called with `writing` held.
@@ -759,7 +794,7 @@ impl Hub {
     /// Something happened after which the engine may take the job it refused.
     pub(crate) fn may_be_free(&self) {
         let line = &mut lock(&self.0.pending).line;
-        (line.refused, line.freed) = (false, true);
+        (line.refused, line.freed) = (None, true);
         line.wake();
     }
 
@@ -799,10 +834,17 @@ impl Hub {
                 goes = (!p.line.away).then_some(engine);
             }
             let request = if let Some(engine) = goes {
+                let design = item.method == DESIGN;
                 p.line.items.push(item);
+                if design {
+                    // No job names it, and its answer is its end: it is listed, stopped and saved by this.
+                    p.line.items[0].id = Some(format!("queue-{n}"));
+                    p.line.given = n;
+                    after.changed = true;
+                }
                 let id = engine.reserve_id();
                 let (method, params) = begin(&mut p, 0, (engine.id(), id));
-                Some((engine, id, method, params))
+                Some((engine, id, method, params, design))
             } else {
                 p.line.items.push(item);
                 let last = p.line.items.len() - 1;
@@ -814,8 +856,11 @@ impl Hub {
             self.driven(&mut p.line);
             (n, request)
         };
-        if let Some((engine, id, method, params)) = request {
+        if let Some((engine, id, method, params, design)) = request {
             engine.request_as(id, Some(API_CLIENT), &method, Arc::unwrap_or_clone(params));
+            if design {
+                self.cancel_design(&engine, n);
+            }
         }
         self.finish(after);
         Ok(n)
@@ -824,7 +869,7 @@ impl Hub {
     fn wait(&self, p: &mut Pending, at: usize) {
         let item = &mut p.line.items[at];
         item.state = State::Waiting;
-        if item.id.is_none() {
+        if item.is_new() {
             let n = item.n;
             self.waits(item, at, json!({ "ahead": at }));
             p.line.given = p.line.given.max(n);
@@ -900,30 +945,33 @@ impl Hub {
         let Some(at) = p.line.items.iter().position(|i| i.n == n) else { return };
         let paused = p.line.paused.contains(&true);
         let item = &mut p.line.items[at];
-        let first = item.id.is_none();
+        let (new, listed) = (item.is_new(), item.id.is_some());
         match result {
             Ok(answer) => {
                 after.changed = true;
                 self.taken(p, at, client, answer, known, after);
             }
             Err(_) if item.cancelled => {
-                after.changed |= !first;
+                after.changed |= listed;
                 self.end_item(p, at, taken_out());
             }
             Err(e) => {
                 let gone = matches!(&item.caller, Some(Caller::Rpc(tx)) if tx.is_closed());
+                let lost = if lost == Lost::Asked && item.let_go { Lost::Unasked } else { lost };
                 let again = match lost {
                     Lost::No => !gone && item.waits_after(e, paused, Instant::now()),
-                    Lost::Unasked => !first,
+                    Lost::Unasked => listed,
                     Lost::Asked => {
                         item.starts += 1;
-                        !first && item.starts < MAX_STARTS && resumed_by(&item.method).is_none()
+                        // The engine knows a book by its `ref` and does not make it twice.
+                        let safe = resumed_by(&item.method).is_none() || !item.params["ref"].is_null();
+                        listed && item.starts < MAX_STARTS && safe
                     }
                 };
-                after.changed |= first == again || lost == Lost::Asked;
+                after.changed |= new == again || item.method == DESIGN || lost == Lost::Asked;
                 if again {
                     self.wait(p, at);
-                    p.line.refused = !p.line.freed;
+                    p.line.refused = (!p.line.freed).then(|| Instant::now() + ASK_AGAIN);
                 } else {
                     self.end_item(p, at, e.clone());
                 }
@@ -953,7 +1001,6 @@ impl Hub {
             return;
         };
         item.state = State::Running(client, job.to_owned());
-        item.starts += 1;
         item.book = data["id"].clone();
         match &item.id {
             Some(id) => {
@@ -1012,11 +1059,28 @@ impl Hub {
         false
     }
 
-    /// The next engine goes on with what waits and starts the job that ran again.
-    pub(crate) fn line_lost_engine(&self, client: u64, code: Option<i32>) {
+    /// Requests that wait in the line for a job of their own get their answer now: the program ends.
+    pub fn end_turns(&self) {
         let mut after = After::default();
+        self.end_waiting_turns(&mut lock(&self.0.pending), &mut after);
+        self.finish(after);
+    }
+
+    fn end_waiting_turns(&self, p: &mut Pending, after: &mut After) {
+        while let Some(at) = p.line.items.iter().position(|i| i.followed && i.state == State::Waiting) {
+            after.changed = true;
+            self.end_item(p, at, no_engine());
+        }
+    }
+
+    /// The next engine goes on with what waits and starts the job that ran again. True when there was one.
+    pub(crate) fn line_lost_engine(&self, client: u64, code: Option<i32>) -> bool {
+        let mut after = After::default();
+        let worked;
         {
             let mut p = lock(&self.0.pending);
+            let on_it = |i: &Item| matches!(i.state, State::Starting(c) | State::Running(c, _) if c == client);
+            worked = p.line.items.iter().any(on_it);
             if p.line.ready == Some(client) {
                 p.line.ready = None;
             }
@@ -1030,21 +1094,22 @@ impl Hub {
                 p.line.items.iter().position(|i| matches!(i.state, State::Running(c, _) if c == client))
             {
                 after.changed = true;
+                let item = &mut p.line.items[at];
+                item.starts += u8::from(lost == Lost::Asked && !item.let_go);
                 self.cut_off(&mut p, at);
             }
             if self.engine_id().is_none_or(|id| id == client) {
-                while let Some(at) = p.line.items.iter().position(|i| i.followed && i.state == State::Waiting) {
-                    after.changed = true;
-                    self.end_item(&mut p, at, no_engine());
-                }
+                self.end_waiting_turns(&mut p, &mut after);
             }
             p.line.seen.retain(|job| job.0 != client);
         }
         // What the file has comes to the same when it is read, and the next engine may need the folder's lock now.
         if after.changed && self.engine_id().is_none() {
-            return self.tell_line();
+            self.tell_line();
+        } else {
+            self.finish(after);
         }
-        self.finish(after);
+        worked
     }
 
     fn cut_off(&self, p: &mut Pending, at: usize) {
@@ -1129,28 +1194,38 @@ impl Hub {
             engine.request_as(id, Some(API_CLIENT), &method, Arc::unwrap_or_clone(params));
         }
         if let Some(n) = design {
-            let cancelled = |i: &&Item| i.n == n && i.designs() && i.cancelled;
-            let cancel = lock(&self.0.pending).line.items.iter().find(cancelled).map(|i| i.cancel_request(""));
-            // The first one may have reached the engine before the request it cancels.
-            if let Some((method, params)) = cancel {
-                engine.request_as(engine.reserve_id(), Some(API_CLIENT), &method, params);
-            }
+            self.cancel_design(&engine, n);
             self.line_changed();
         }
         true
     }
+
+    /// A cancel that came while the design was sent may have reached the engine before it.
+    fn cancel_design(&self, engine: &EngineClient, n: u64) {
+        let cancelled = |i: &&Item| i.n == n && i.designs() && i.cancelled;
+        let cancel = lock(&self.0.pending).line.items.iter().find(cancelled).map(|i| i.cancel_request(""));
+        if let Some((method, params)) = cancel {
+            engine.request_as(engine.reserve_id(), Some(API_CLIENT), &method, params);
+        }
+    }
 }
 
 fn drive(hub: &Weak<Inner>) {
-    while hub.upgrade().is_some_and(|inner| Hub(inner).advance()) {
-        let parked = Instant::now();
-        std::thread::park_timeout(ASK_AGAIN);
-        if parked.elapsed() >= ASK_AGAIN
-            && let Some(inner) = hub.upgrade()
-        {
-            lock(&inner.pending).line.refused = false;
-            Hub(inner).save_soon();
+    let mut save_again = Instant::now() + ASK_AGAIN;
+    loop {
+        let now = Instant::now();
+        if !hub.upgrade().is_some_and(|inner| Hub(inner).advance()) {
+            return;
         }
+        if now >= save_again {
+            save_again = now + ASK_AGAIN;
+            if let Some(inner) = hub.upgrade() {
+                Hub(inner).save_soon();
+            }
+        }
+        let refused = hub.upgrade().and_then(|inner| lock(&inner.pending).line.refused);
+        let next = refused.filter(|again| *again > now).map_or(save_again, |again| again.min(save_again));
+        std::thread::park_timeout(next.saturating_duration_since(Instant::now()));
     }
 }
 
@@ -1189,10 +1264,11 @@ mod tests {
 
     #[test]
     fn a_title_is_one_short_line() {
-        let long = "word ".repeat(100);
+        let (long, fits) = ("word ".repeat(100), "word".repeat(50));
         for (params, said) in [
             (json!({ "text": "  One\n two " }), "One two"),
             (json!({ "title": "Tale", "text": "One" }), "Tale"),
+            (json!({ "text": fits }), &fits),
             (json!({ "path": "/music/a song.mp3" }), "a song.mp3"),
             (json!({ "path": "C:\\music\\a.mp3" }), "a.mp3"),
             (json!({ "paths": ["/a/b.wav", "/a/c.wav"] }), "b.wav"),

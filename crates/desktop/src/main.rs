@@ -265,9 +265,7 @@ fn main() {
     ui::setuprun::stop_on_exit();
     ui::api::stop_on_exit();
     ui::receiver::stop_on_exit();
-    if let Some(engine) = ui::train::take_closing_engine() {
-        engine.shutdown();
-    }
+    ui::train::finish_closing();
     // Only after the app and the engine are gone.
     #[cfg(feature = "self-update")]
     update::install_pending();

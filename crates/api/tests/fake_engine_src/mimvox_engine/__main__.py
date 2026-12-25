@@ -21,6 +21,7 @@ running: dict[str, str] = {}
 unanswered: list[dict] = []
 asked: list[dict] = []
 deaf: set[str] = set()
+saving: set[str] = set()
 designs: list[dict] = []
 refusal: dict | None = None
 
@@ -86,6 +87,8 @@ def start(request: dict) -> None:
     running[job] = request["method"]
     if how == "deaf":
         deaf.add(job)
+    if how == "saves":  # its result is being saved when the engine is told to end
+        saving.add(job)
     if how in ("early", "short"):
         event("tts.chunk", job, index=0)
     if how == "short":
@@ -139,7 +142,10 @@ def main() -> None:
         send({"id": request["id"], "result": control(method, params)})
         if method == "shutdown":
             error = {"code": "cancelled", "message": "Cancelled.", "reason": "shutdown"}
-            for job, kind in running.items():
+            for job, kind in list(running.items()):
+                if job in saving:
+                    end(job)
+                    continue
                 event(f"{kind.split('.')[0]}.error", job, **error)
             for design in designs:
                 send({"id": design["id"], "error": error})

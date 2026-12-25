@@ -186,9 +186,14 @@ pub fn keep_line(s: &mut AppState) -> bool {
 }
 
 pub fn save_line_now(s: &AppState) {
-    if !s.shell.scripted() {
-        s.api.hub.save_line_now();
+    if let Some(hub) = line_keeper(s) {
+        hub.save_line_now();
     }
+}
+
+/// The hub, unless a script drives the app: then nothing is saved.
+pub fn line_keeper(s: &AppState) -> Option<Hub> {
+    (!s.shell.scripted()).then(|| s.api.hub.clone())
 }
 
 pub fn line_waits_since(s: &AppState) -> Option<f64> {
