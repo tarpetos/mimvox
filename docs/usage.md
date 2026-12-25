@@ -1200,7 +1200,8 @@ The tab shows the texts in three sections:
 A book has the label **Book** and its own buttons, see [Books in the queue](#books-in-the-queue). A job from Edit has the
 label **Edit**, see [Edit jobs in the queue](#edit-jobs-in-the-queue). A training has the label **Train**, see
 [Trainings in the queue](#trainings-in-the-queue). A take from Design has the label **Design**, see
-[Design takes in the queue](#design-takes-in-the-queue).
+[Design takes in the queue](#design-takes-in-the-queue). A job that another program put in line has the note *From the
+API*, see [Jobs of other programs in the queue](#jobs-of-other-programs-in-the-queue).
 
 Some of these buttons are only an icon; point at one to see its name.
 
@@ -1211,7 +1212,7 @@ Some of these buttons are only an icon; point at one to see its name.
   stays.
 - **Export as…** and **Show in folder** do the same as in [Results](#results-and-export).
 - **Click the text** of a row to read all of it, and again to close it. One row is open at a time.
-- **Make next** moves a waiting item to the first place.
+- **Make next** moves a waiting item before your other items.
 - **Open in Speak** puts the item's text, voice, language, model and other settings into Speak; the item stays in the
   queue as it is. **Undo** brings back the text that was in Speak. If the voice was deleted, or Commercial mode does not
   allow it, Speak keeps the voice it has and says so.
@@ -1265,7 +1266,8 @@ and add it again.
 - **A cancelled or failed book** goes to Finished. **Try again** puts it at the end of the queue, and it goes on after the
   chapters that are read already.
 - **A book started by another program**, through the [API](#settings-the-local-api) or MCP, gets a row once it is read,
-  and can be paused there. It never waits in the queue.
+  and can be paused there. Before that it can wait like any other
+  [job of another program](#jobs-of-other-programs-in-the-queue).
 - **The button with an arrow** opens the book on the Book screen, also a finished one.
 - **Remove** takes the book off this list only. The book and its files stay in **Your books**.
 - **After a restart** a book that waited still waits, and one that was being read is *Interrupted*: press **Resume**.
@@ -1373,6 +1375,22 @@ the next take at once; the takes that wait are listed under the button, each wit
   makes it from its beginning.
 - **Commercial mode:** a take is made in the mode that is on when its turn comes. When that mode does not allow its model,
   the take fails, and its row says why.
+
+#### Jobs of other programs in the queue
+
+A program that uses the [API](#settings-the-local-api) can put its jobs in line instead of being told that Mimvox is
+busy. They show in the Queue tab among your own items, with a label for the kind of work, the start of the text or the
+name of the file, the voice, and the note *From the API*.
+
+- **One order for all:** what was added first is made first, whoever added it. **Make next** moves an item before your
+  other items, but not before another program's job that is older than all of them.
+- **Remove** takes a waiting job out, and **Stop** ends the one being made. The program is told. There is nothing else to
+  press on such a row, and it leaves the list when the job ends.
+- **Pause queue** holds these jobs too.
+- **The time left** at the top of the tab does not show while there are such jobs: how long they take is not known.
+- **When you close the app**, the jobs of other programs that wait are lost, so Mimvox asks first. They do not come back
+  after a restart.
+- **A book, a training or a search for who speaks** that another program started gets a row like your own once it runs.
 
 #### Changing a text
 

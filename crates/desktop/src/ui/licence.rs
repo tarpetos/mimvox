@@ -752,9 +752,7 @@ pub fn settle(s: &mut AppState) -> bool {
     let opened = take_opened(s);
     #[cfg(feature = "appstore")]
     let opened = false;
-    let l = &s.licence;
-    let nothing = l.arrived.is_none() && l.lost.is_none() && l.turning.is_none() && !store::has_next(s);
-    if nothing || waits(s).is_some() {
+    if !waits_for_the_engine(s) || waits(s).is_some() {
         return opened;
     }
     if s.licence.turning == Some(false) {
@@ -773,6 +771,12 @@ pub fn settle(s: &mut AppState) -> bool {
         enter(s);
     }
     true
+}
+
+/// A change of the mode or of the licence comes once nothing runs.
+pub(super) fn waits_for_the_engine(s: &AppState) -> bool {
+    let l = &s.licence;
+    l.arrived.is_some() || l.lost.is_some() || l.turning.is_some() || store::has_next(s)
 }
 
 fn follow(s: &mut AppState, link: &Link) {

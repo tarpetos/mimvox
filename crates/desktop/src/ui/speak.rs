@@ -1319,7 +1319,7 @@ fn action_bar(s: &AppState, p: Palette) -> El {
                     .child(text(t("speak.no_voice")).font(ty::LABEL).color(p.text))
                     .child(text(block.clone().unwrap_or_default()).font(ty::CAPTION).color(p.warn).wrap()),
             };
-            let go = if s.queue.open() > 0 { t("speak.add_to_queue") } else { t("speak.generate") };
+            let go = if queue::open(s) > 0 { t("speak.add_to_queue") } else { t("speak.generate") };
             let go = Button::new(go)
                 .primary()
                 .large()

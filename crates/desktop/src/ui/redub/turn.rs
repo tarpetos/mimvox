@@ -772,15 +772,23 @@ fn what(item: &queue::Item) -> String {
         RedubMode::Subtitles => t("redub.mode_subtitles"),
         RedubMode::Tracks => t("redub.mode_tracks"),
     };
-    let step = match item.job.as_ref().map(|job| job.method) {
-        Some("redub.transcribe") => t("redub.transcribe"),
-        Some("redub.tracks") => t("redub.go_tracks"),
-        Some("redub.tracks_export") => t("editor.export"),
-        Some("redub.tracks_voice") => t("editor.change_voice"),
+    let step = match item.job.as_ref().and_then(|job| step(job.method)) {
+        Some(step) => step,
         _ if item.params["review"] == true => t("redub.review_first"),
         _ => return mode,
     };
     format!("{mode} · {step}")
+}
+
+/// What a method makes, where it is only a part of what its mode does.
+pub(in crate::ui) fn step(method: &str) -> Option<String> {
+    Some(match method {
+        "redub.transcribe" => t("redub.transcribe"),
+        "redub.tracks" => t("redub.go_tracks"),
+        "redub.tracks_export" => t("editor.export"),
+        "redub.tracks_voice" => t("editor.change_voice"),
+        _ => return None,
+    })
 }
 
 fn row(s: &AppState, p: Palette, item: &queue::Item) -> Row {

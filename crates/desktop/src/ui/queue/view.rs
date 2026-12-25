@@ -1,6 +1,6 @@
 use super::books::{NewBook, Step};
 use super::jobs::Question;
-use super::{Ask, Item, Kind, Made, New, Status, jobs, listen, models};
+use super::{Ask, Item, Kind, Made, New, Status, Turn, jobs, listen, models};
 use crate::i18n::{Said, t, tf};
 use crate::state::{AppState, Screen};
 use crate::ui::components::{
@@ -10,7 +10,8 @@ use crate::ui::onboarding::DeviceInfo;
 use crate::ui::shell::{self, EngineStatus};
 use crate::ui::speak::{self, fmt_time, one_line};
 use crate::ui::theme::{self, Palette, ty};
-use crate::ui::{book, design, formats, lang, licence, modules, playbar, receivers, redub, train};
+use crate::ui::{api, book, design, formats, lang, licence, modules, playbar, receivers, redub, train};
+use mimvox_api::{LineItem, LineState};
 use rune::{Cx, El, GrowthSpec, ScrollSpec, col, el, row, text};
 use serde_json::json;
 use std::borrow::Cow;
@@ -42,19 +43,26 @@ const PROGRESS_W: f32 = 160.0;
 const BOOK_BAR_W: f32 = 120.0;
 const ROW_H: f32 = 64.0;
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 enum Line {
     Now,
     Paused,
     Waiting(usize),
     Finished,
     Item(u64),
+    /// A job of the API's line.
+    Api(String),
 }
 
 fn lines(s: &AppState) -> Vec<Line> {
     let ids = |of: fn(Status) -> bool| s.queue.items.iter().filter(move |i| of(i.status)).map(|i| Line::Item(i.id));
-    let now: Vec<Line> = ids(|st| st == Status::Running).collect();
-    let waiting: Vec<Line> = ids(|st| st == Status::Waiting).collect();
+    let api = |job: &LineItem| Line::Api(job.id.clone());
+    let now: Vec<Line> = ids(|st| st == Status::Running).chain(super::line_running(s).map(api)).collect();
+    let turn = |turn| match turn {
+        Turn::Own(item) => Line::Item(item.id),
+        Turn::Line(job) => api(job),
+    };
+    let waiting: Vec<Line> = super::waiting(s).into_iter().map(turn).collect();
     let finished: Vec<Line> = ids(Status::finished).rev().collect();
     let paused: Vec<Line> = ids(|st| st == Status::Paused).collect();
     [(Line::Now, now), (Line::Paused, paused), (Line::Waiting(waiting.len()), waiting), (Line::Finished, finished)]
@@ -79,7 +87,7 @@ pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
         .children((clearable && s.queue.asks == Some(Ask::Clear)).then(|| confirm_clear(s, p)))
         .children(paused_note(s).map(|said| note("queue-paused", said)))
         .children(waits_for(s).map(|why| note("queue-waits", tf("queue.waits_for", &[("why", &why)]))))
-        .child(if s.queue.items.is_empty() { empty(p) } else { list(s, p) });
+        .child(if s.queue.items.is_empty() && s.api.line.is_empty() { empty(p) } else { list(s, p) });
     col().key("queue").w_full().h_full().px(16.0).pb(16.0).child(panel)
 }
 
@@ -101,9 +109,9 @@ pub(in crate::ui) fn why_it_would_wait(s: &AppState) -> Option<String> {
 
 /// "In the queue", how many are made before the item, and why nothing starts.
 pub(in crate::ui) fn where_it_waits(s: &AppState, id: u64) -> String {
-    let at = s.queue.items.iter().position(|i| i.id == id).unwrap_or(0);
-    let goes_first = |(n, i): &(usize, &Item)| i.status == Status::Running || i.status == Status::Waiting && *n < at;
-    let before = s.queue.items.iter().enumerate().filter(goes_first).count();
+    let running = usize::from(s.queue.running().is_some()) + super::line_running(s).count();
+    let its = |turn: &Turn| matches!(turn, Turn::Own(item) if item.id == id);
+    let before = running + super::waiting(s).iter().position(its).unwrap_or(0);
     let place = if before > 0 { tf("queue.in_line", &[("n", &before)]) } else { t("book.in_queue") };
     std::iter::once(place).chain(why_it_waits(s)).collect::<Vec<_>>().join(" · ")
 }
@@ -117,14 +125,17 @@ fn held_by(s: &AppState) -> Option<String> {
 
 fn waits_for(s: &AppState) -> Option<String> {
     let ready = matches!(s.shell.engine, EngineStatus::Ready { .. });
-    let waits = ready && !s.queue.paused && s.queue.running().is_none() && s.queue.first_waiting().is_some();
+    let makes = s.queue.running().is_some() || super::line_running(s).next().is_some();
+    let waits = ready && !s.queue.paused && !makes && s.queue.first_waiting().is_some();
     waits.then(|| held_by(s)).flatten()
 }
 
 fn left(s: &AppState) -> Option<String> {
-    let waiting = s.queue.items.iter().filter(|i| i.status == Status::Waiting).count();
+    let waiting = super::waiting(s).len();
     let count = (waiting > 0).then(|| tf("queue.count_waiting", &[("n", &waiting)]))?;
-    let time = speak::queue_time(s).map(|time| tf("book.left", &[("len", &time)]));
+    // How long a job of the API takes is not known.
+    let time = speak::queue_time(s).filter(|_| s.queue.open() == super::open(s));
+    let time = time.map(|time| tf("book.left", &[("len", &time)]));
     Some(std::iter::once(count).chain(time).collect::<Vec<_>>().join(" · "))
 }
 
@@ -213,7 +224,7 @@ fn list(s: &AppState, p: Palette) -> El {
     let rows = col().key("queue-rows").w_full().gap(8.0).growth(GrowthSpec::default()).virtual_rows(
         lines.len(),
         ROW_H,
-        move |_: &AppState, i| match keys[i] {
+        move |_: &AppState, i| match &keys[i] {
             // Rune keeps the first row in view where it is: at the top that must be a row that never leaves.
             _ if i == 0 => Cow::Borrowed("queue-top"),
             Line::Now => Cow::Borrowed("queue-now"),
@@ -221,13 +232,15 @@ fn list(s: &AppState, p: Palette) -> El {
             Line::Waiting(_) => Cow::Borrowed("queue-waiting"),
             Line::Finished => Cow::Borrowed("queue-finished"),
             Line::Item(id) => Cow::Owned(format!("queue-item-{id}")),
+            Line::Api(id) => Cow::Owned(format!("queue-api-{id}")),
         },
-        move |s: &AppState, i| match lines[i] {
+        move |s: &AppState, i| match &lines[i] {
             Line::Now => heading(p, t("queue.now")),
             Line::Paused => heading(p, t("book.status_paused")),
             Line::Waiting(n) => heading(p, tf("queue.waiting", &[("n", &n)])),
             Line::Finished => heading(p, t("queue.finished")),
-            Line::Item(id) => s.queue.get(id).map_or_else(el, |item| match item.kind {
+            Line::Api(id) => s.api.line.iter().find(|job| job.id == *id).map_or_else(el, |job| api_row(s, p, job)),
+            Line::Item(id) => s.queue.get(*id).map_or_else(el, |item| match item.kind {
                 Kind::Speak => item_row(s, p, item),
                 Kind::Book => book_row(s, p, item),
                 kind => jobs::maker(kind).map_or_else(el, |maker| job_row(s, p, item, maker)),
@@ -524,6 +537,65 @@ fn job_row(s: &AppState, p: Palette, item: &Item, maker: &jobs::Maker) -> El {
         .children(asks)
 }
 
+/// The label of the row and, where that says too little, what is made: in the words of the app's own rows.
+fn api_work(method: &str) -> (Option<String>, Option<String>) {
+    let label = match method {
+        "tts.generate" => t("tab.speak"),
+        "video.export" => t("formats.group_video"),
+        "watermark.read" => t("check.title"),
+        _ if method.starts_with("book.") => t("book.mode_book"),
+        _ if method.starts_with("redub.") => t("tab.redub"),
+        _ if method.starts_with("train.") => t("tab.train"),
+        _ if method.starts_with("voices.") => t("refclip.title"),
+        _ => return (None, None),
+    };
+    let what = match method {
+        "book.cast" => Some(t("book.find")),
+        "redub.dub" => Some(t("redub.mode_dub")),
+        _ => redub::turn::step(method),
+    };
+    (Some(label), what)
+}
+
+fn api_row(s: &AppState, p: Palette, job: &LineItem) -> El {
+    let (label, what) = api_work(&job.method);
+    let voice =
+        job.voice_id.as_ref().and_then(|id| s.shell.voices.iter().find(|v| v.id == *id)).map(|v| v.name.clone());
+    let said = what.into_iter().chain(voice).chain([t("queue.from_api")]).collect::<Vec<_>>().join(" · ");
+    let name = text(one_line(&job.title)).key("queue-name").font(ty::LABEL).color(p.text);
+    let title = row()
+        .w_full()
+        .gap(8.0)
+        .center_y()
+        .children(label.map(|label| badge(p, &label, Tone::Neutral)))
+        .child(name.truncate().shrink().min_w(0.0));
+    let id = job.id.clone();
+    let end = match job.state {
+        LineState::Running => Button::new(t("queue.stop")).small().icon(&icons::STOP),
+        LineState::Waiting => Button::new(t("queue.remove")).ghost().small().help(t("queue.remove_api_help")),
+    };
+    let end = end.key(format!("queue-api-end-{id}")).on_press(move |s| {
+        s.queue.asks = None;
+        api::leave_line(s, &id);
+    });
+    glass_card(p).w_full().padding(10.0).child(
+        row()
+            .w_full()
+            .gap(10.0)
+            .center_y()
+            .child(el().size(SLOT, SLOT))
+            .child(
+                col()
+                    .grow(1.0)
+                    .min_w(0.0)
+                    .gap(3.0)
+                    .child(title)
+                    .child(text(said).font(ty::CAPTION).color(p.text_faint).wrap()),
+            )
+            .child(end.build(p)),
+    )
+}
+
 fn pause_or_resume(s: &AppState, p: Palette, item: &Item, pauses: &jobs::Pauses) -> Option<El> {
     let id = item.id;
     let running = item.status == Status::Running;
@@ -751,6 +823,33 @@ pub(in crate::ui) fn demo_waiting(s: &mut AppState) {
         "zonos",
     );
     demo(s, "Привіт! За хвилину цей абзац прозвучить моїм власним голосом.", "Taras", "uk", "auto");
+}
+
+/// A job of the API runs, and another one waits between the items of the app.
+fn scene_api(s: &mut AppState) {
+    scene_mixed(s);
+    playbar::close(s);
+    s.queue.items.retain(|i| i.status != Status::Running && i.status != Status::Stopped);
+    demo_book(s, "The Time Machine", "Sage", None);
+    s.queue.items.iter_mut().zip(1..).for_each(|(i, n)| i.added = f64::from(n));
+    let said = "A letter that a script reads aloud every morning, with the news of the day and the weather, and then \
+                the list of what is planned until the evening.";
+    s.api.line = vec![
+        demo_job("queue-1", "redub.transcribe", "Interview with the harbour master.mp3", 0.0, LineState::Running),
+        LineItem {
+            voice_id: s.shell.active_voice.clone(),
+            ..demo_job("queue-2", "tts.generate", said, 3.5, LineState::Waiting)
+        },
+    ];
+}
+
+pub(in crate::ui) fn demo_job(id: &str, method: &str, title: &str, added: f64, state: LineState) -> LineItem {
+    LineItem { id: id.into(), method: method.into(), title: title.into(), voice_id: None, added, state }
+}
+
+fn scene_api_close(s: &mut AppState) {
+    scene_api(s);
+    s.train.close = train::CloseDialog::AskLine;
 }
 
 fn scene_empty(s: &mut AppState) {
@@ -1121,6 +1220,8 @@ pub fn scenes() -> &'static [crate::ui::Scene] {
         ("queue_whole", scene_whole),
         ("queue_clear_confirm", scene_clear_confirm),
         ("queue_waits", scene_waits),
+        ("queue_api", scene_api),
+        ("queue_api_close", scene_api_close),
     ]
 }
 
@@ -1246,6 +1347,36 @@ mod tests {
         assert_eq!(keys(&rt, "queue-stop"), [""]);
         assert_eq!(keys(&rt, "queue-retry-"), ["3", "2"]);
         assert_eq!(keys(&rt, "queue-remove-"), ["5", "6", "3", "2", "1"]);
+    }
+
+    #[test]
+    fn jobs_of_the_api_are_in_their_place_and_can_only_be_taken_out() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = drawn(scene_api);
+        assert_eq!(shell::tab_name(Screen::Queue, &rt.state), tf("tab.queue_count", &[("n", &5)]));
+        let rows: Vec<String> = rt
+            .elements()
+            .iter()
+            .filter_map(|e| e.key.clone())
+            .filter(|key| key.starts_with("queue-item-") || key.starts_with("queue-api-queue"))
+            .map(|key| key.replace("queue-item-", "").replace("queue-api-queue-", "api-"))
+            .collect();
+        assert_eq!(rows, ["api-1", "5", "api-2", "6", "7", "2", "1"]);
+        assert_eq!(keys(&rt, "queue-api-end-"), ["queue-1", "queue-2"]);
+        click(&mut rt, "queue-api-end-queue-2");
+        assert_eq!(keys(&rt, "queue-api-end-"), ["queue-1"]);
+        assert_eq!(shell::tab_name(Screen::Queue, &rt.state), tf("tab.queue_count", &[("n", &4)]));
+    }
+
+    #[test]
+    fn a_tab_with_only_a_job_of_the_api_is_not_empty() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let rt = drawn(|s| {
+            scene_api(s);
+            s.queue.items.clear();
+        });
+        assert!(keys(&rt, "queue-empty").is_empty() && !keys(&rt, "queue-api-end-").is_empty());
+        assert!(keys(&rt, "queue-waits").is_empty());
     }
 
     #[test]

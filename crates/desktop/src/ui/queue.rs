@@ -7,12 +7,13 @@ pub mod view;
 
 use super::components::Tone;
 use super::shell::{self, EngineStatus};
-use super::{book, events, history, modules, playbar, receiver, redub, speak, train};
+use super::{api, book, events, history, licence, modules, playbar, receiver, redub, setuprun, speak, train};
 use crate::engine::EngineMsg;
 use crate::engine::path::FullPath;
 use crate::engine::protocol::NativeVoice;
 use crate::i18n::{t, tf};
 use crate::state::AppState;
+use mimvox_api::{LineItem, LineState};
 use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
 use std::path::PathBuf;
@@ -367,7 +368,7 @@ impl QueueState {
         let Some(at) = self.items.iter().position(again) else { return };
         self.play_again(id);
         let item = self.items.remove(at);
-        self.items.push(Item { status: Status::Waiting, starts: 0, error: None, ..item });
+        self.items.push(Item { status: Status::Waiting, starts: 0, error: None, added: history::now_unix(), ..item });
         self.dirty = true;
     }
 
@@ -590,15 +591,14 @@ pub fn add(s: &mut AppState, new: New) -> u64 {
     if alone {
         play_last_next(s);
     }
-    if s.queue.open() > 1 || held_back(s) {
+    if open(s) > 1 || held_back(s) {
         say_added(s);
     }
     id
 }
 
 pub(super) fn say_added(s: &mut AppState) {
-    let waiting = s.queue.items.iter().filter(|i| i.status == Status::Waiting).count();
-    shell::toast(s, Tone::Neutral, tf("queue.added", &[("n", &waiting)]));
+    shell::toast(s, Tone::Neutral, tf("queue.added", &[("n", &waiting(s).len())]));
 }
 
 /// The queue plays only texts, so nothing else keeps a text from being the next to play.
@@ -628,12 +628,12 @@ pub fn retry_failed(s: &mut AppState) {
 
 /// The queue starts nothing now, however many items wait.
 fn held_back(s: &AppState) -> bool {
-    s.queue.paused || modules::busy_job(s).is_some()
+    s.queue.paused || modules::busy_job(s).is_some() || line_goes_first(s)
 }
 
 /// What is added now waits its turn.
 pub(super) fn waits_turn(s: &AppState) -> bool {
-    s.queue.open() > 0 || held_back(s)
+    open(s) > 0 || held_back(s)
 }
 
 /// The last item is the only one to make: it is the next to play, unless an item of the queue plays now.
@@ -650,6 +650,63 @@ fn play_last_next(s: &mut AppState) {
     }
 }
 
+/// The app's items and the jobs of the API's line that wait or are being made.
+pub(super) fn open(s: &AppState) -> usize {
+    s.queue.open() + line_running(s).count() + s.api.line.iter().filter(|i| i.state == LineState::Waiting).count()
+}
+
+/// The jobs of the line that run, without those that have a row of the app's own: it adds one for every book, training
+/// and search for speakers that another program starts.
+fn line_running(s: &AppState) -> impl Iterator<Item = &LineItem> {
+    let own = s.queue.running().and_then(|id| s.queue.get(id)).map(|i| i.kind);
+    let has_row = move |method: &str| match own {
+        Some(Kind::Cast) => method == "book.cast",
+        Some(Kind::Book) => method.starts_with("book.") && method != "book.cast",
+        Some(Kind::Train) => method.starts_with("train."),
+        _ => false,
+    };
+    s.api.line.iter().filter(move |i| i.state == LineState::Running && !has_row(&i.method))
+}
+
+#[derive(Clone, Copy)]
+enum Turn<'a> {
+    Own(&'a Item),
+    Line(&'a LineItem),
+}
+
+/// What waits, in the order it is made: while the oldest waiting item is the app's, the first one of the app's list has
+/// the turn, whenever it was added itself.
+fn waiting(s: &AppState) -> Vec<Turn<'_>> {
+    let own: Vec<&Item> = s.queue.items.iter().filter(|i| i.status == Status::Waiting).collect();
+    let mut line = s.api.line.iter().filter(|i| i.state == LineState::Waiting).rev().peekable();
+    let mut turns = Vec::new();
+    let mut oldest = f64::INFINITY;
+    for item in own.into_iter().rev() {
+        oldest = oldest.min(item.added);
+        turns.extend(std::iter::from_fn(|| line.next_if(|job| job.added > oldest)).map(Turn::Line));
+        turns.push(Turn::Own(item));
+    }
+    turns.extend(line.map(Turn::Line));
+    turns.reverse();
+    turns
+}
+
+fn waits_since(s: &AppState) -> Option<f64> {
+    s.queue.items.iter().filter(|i| i.status == Status::Waiting).map(|i| i.added).reduce(f64::min)
+}
+
+/// The line asks the same question the other way round, so exactly one of the two has the turn: of two added at once,
+/// the line's goes.
+fn line_goes_first(s: &AppState) -> bool {
+    api::line_waits_since(s).is_some_and(|job| waits_since(s).is_some_and(|own| job <= own))
+}
+
+/// The line starts nothing. It goes on by itself between two jobs, so what waits for a free engine would wait for all
+/// of them.
+pub(super) fn holds_line(s: &AppState) -> bool {
+    s.queue.paused || receiver::on(s) || licence::waits_for_the_engine(s) || setuprun::restart_waits(s)
+}
+
 pub fn pump(s: &mut AppState) -> bool {
     if s.queue.paused
         || s.queue.refused
@@ -662,6 +719,9 @@ pub fn pump(s: &mut AppState) -> bool {
     }
     let mut changed = false;
     while let Some(item) = s.queue.first_waiting().and_then(|id| s.queue.get(id)).cloned() {
+        if line_goes_first(s) {
+            break;
+        }
         let started = match item.kind {
             Kind::Speak => speak::start(s, &item),
             Kind::Book => book::turn::begin(s, &item),
@@ -700,6 +760,7 @@ pub fn settle(s: &mut AppState) -> bool {
         s.queue.refused = false;
     }
     let started = pump(s);
+    api::tell_line(s, waits_since(s), holds_line(s));
     s.queue.ask_at = s.queue.refused.then(|| s.queue.ask_at.unwrap_or(s.shell.now + ASK_AGAIN_S));
     if !s.shell.scripted()
         && let Some((place, file)) = s.queue.take_save(store::path)
@@ -1053,6 +1114,128 @@ mod run_tests {
         assert!(!pump(&mut s));
         assert_eq!((asked(&s).len(), s.queue.first_waiting()), (1, Some(b)));
         assert_eq!(s.shell.toasts.last().unwrap().text, tf("queue.added", &[("n", &1)]));
+    }
+
+    fn job(n: usize, added: f64) -> LineItem {
+        view::demo_job(&format!("queue-{n}"), "tts.generate", "From a script.", added, LineState::Waiting)
+    }
+
+    fn with_line(own: &[f64], line: &[f64]) -> (AppState, Vec<u64>) {
+        let mut s = ready();
+        let ids = own.iter().map(|added| s.queue.add(new("a"), *added)).collect();
+        s.api.line = line.iter().enumerate().map(|(n, added)| job(n + 1, *added)).collect();
+        (s, ids)
+    }
+
+    #[test]
+    fn what_was_added_first_goes_first_on_both_sides() {
+        let (mut s, ids) = with_line(&[2.0], &[1.0]);
+        assert!(!pump(&mut s) && asked(&s).is_empty(), "the job of the API is older");
+        s.api.line[0].added = 3.0;
+        assert!(pump(&mut s));
+        assert_eq!(s.queue.running(), Some(ids[0]));
+    }
+
+    #[test]
+    fn a_job_of_the_line_goes_before_the_item_after_one_that_cannot_be_made() {
+        let (mut s, _) = with_line(&[], &[2.0]);
+        let gone = jobs::NewJob {
+            kind: Kind::Cast,
+            title: "gone".into(),
+            voice_id: String::new(),
+            voice: String::new(),
+            lang: String::new(),
+            preset: String::new(),
+            method: "book.cast",
+            params: json!({}),
+            source: None,
+            about: json!({}),
+            chapters: None,
+        };
+        s.queue.add_job(gone, 1.0);
+        let text = s.queue.add(new("a"), 3.0);
+        assert!(pump(&mut s));
+        assert_eq!((s.queue.items[0].status, status(&s, text)), (Status::Failed, Status::Waiting));
+        assert!(asked(&s).is_empty());
+    }
+
+    /// The order both sides come to when each looks only at its own turn.
+    fn made(s: &mut AppState) -> Vec<String> {
+        let mut made = Vec::new();
+        while open(s) > 0 {
+            if pump(s) {
+                let id = s.queue.running().unwrap();
+                made.push(id.to_string());
+                s.queue.remove(id);
+                (s.speak, s.shell.asked) = (Default::default(), Some(Vec::new()));
+            } else {
+                assert!(waits_since(s).is_none_or(|own| s.api.line[0].added <= own), "both sides wait");
+                made.push(s.api.line.remove(0).id);
+            }
+        }
+        made
+    }
+
+    #[test]
+    fn neither_side_waits_for_the_other_and_the_tab_shows_the_order() {
+        let own = [1.0, 4.0, 6.0];
+        for first in 0..own.len() {
+            for line in [&[][..], &[0.5], &[2.0, 3.0], &[4.0], &[0.5, 2.0, 5.0, 7.0], &[1.0, 6.0]] {
+                let (mut s, ids) = with_line(&own, line);
+                s.queue.make_next(ids[first]);
+                let shown: Vec<String> = waiting(&s)
+                    .into_iter()
+                    .map(|turn| match turn {
+                        Turn::Own(item) => item.id.to_string(),
+                        Turn::Line(job) => job.id.clone(),
+                    })
+                    .collect();
+                assert_eq!(shown.len(), own.len() + line.len());
+                assert_eq!(shown, made(&mut s), "{first} {line:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn an_item_made_next_takes_the_turn_of_the_oldest_and_keeps_its_time() {
+        let (mut s, ids) = with_line(&[1.0, 5.0], &[3.0]);
+        s.queue.make_next(ids[1]);
+        assert_eq!(s.queue.items.iter().map(|i| i.added).collect::<Vec<_>>(), [5.0, 1.0]);
+        assert_eq!(made(&mut s), [ids[1].to_string(), ids[0].to_string(), "queue-1".into()]);
+
+        let (mut s, ids) = with_line(&[4.0, 5.0], &[3.0]);
+        s.queue.make_next(ids[1]);
+        assert_eq!(made(&mut s), ["queue-1".into(), ids[1].to_string(), ids[0].to_string()]);
+    }
+
+    #[test]
+    fn an_item_tried_again_goes_after_the_jobs_that_wait() {
+        let (mut s, ids) = with_line(&[1.0], &[2.0]);
+        s.queue.failed(ids[0], "no".into());
+        retry(&mut s, ids[0]);
+        assert!(!pump(&mut s));
+        assert_eq!(made(&mut s), ["queue-1".into(), ids[0].to_string()]);
+    }
+
+    #[test]
+    fn a_text_added_after_a_job_of_the_line_says_that_it_waits() {
+        crate::i18n::set_for_thread(crate::i18n::Lang::En);
+        let (mut s, _) = with_line(&[], &[1.0]);
+        assert!(waits_turn(&s));
+        let id = add(&mut s, new("a"));
+        assert_eq!(s.shell.toasts.last().unwrap().text, tf("queue.added", &[("n", &2)]));
+        assert_eq!((open(&s), view::where_it_waits(&s, id)), (2, tf("queue.in_line", &[("n", &1)])));
+    }
+
+    #[test]
+    fn a_running_job_with_a_row_of_the_app_is_counted_once() {
+        let (mut s, _) = with_line(&[], &[1.0]);
+        (s.api.line[0].method, s.api.line[0].state) = ("book.start".into(), LineState::Running);
+        assert_eq!(open(&s), 1);
+        s.queue.adopt("dracula", books::tests::book("Dracula"), 2.0);
+        assert_eq!((s.queue.open(), open(&s)), (1, 1));
+        s.api.line[0].method = "tts.generate".into();
+        assert_eq!(open(&s), 2);
     }
 
     #[test]

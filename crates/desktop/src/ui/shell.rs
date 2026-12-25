@@ -704,6 +704,7 @@ pub fn settle(s: &mut AppState, tx: &mut Tx) -> bool {
         }
     }
 
+    changed |= !s.shell.scripted && super::api::read_line(s);
     changed |= super::onboarding::settle(s);
     changed |= super::setuprun::settle(s);
     changed |= super::voices::settle(s);
@@ -1493,7 +1494,7 @@ pub(super) fn tab_name(screen: Screen, s: &AppState) -> String {
         Screen::Record | Screen::Train => t("tab.voice"),
         Screen::Redub => t("tab.redub"),
         Screen::Design => t("tab.design"),
-        Screen::Queue => match s.queue.open() {
+        Screen::Queue => match super::queue::open(s) {
             0 => t("tab.queue"),
             n => tf("tab.queue_count", &[("n", &n)]),
         },

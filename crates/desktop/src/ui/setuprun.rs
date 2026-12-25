@@ -882,6 +882,10 @@ fn on_exit(s: &mut AppState, code: Option<i32>, signal: Option<i32>) {
     }
 }
 
+pub(super) fn restart_waits(s: &AppState) -> bool {
+    s.setup.restart
+}
+
 /// What the kept engine is doing finishes first.
 fn restart_when_idle(s: &mut AppState) -> bool {
     if !s.setup.restart || running(s) || super::modules::busy_job(s).is_some() {

@@ -947,10 +947,10 @@ mod tests {
             s.shell.asked.iter().flatten().map(|(method, _)| method.clone()).collect()
         };
         turn_on(&mut s);
-        assert!(on(&s) && !queue::pump(&mut s));
+        assert!(on(&s) && !queue::pump(&mut s) && queue::holds_line(&s));
         assert!(!methods(&s).contains(&"book.start".into()));
         leave(&mut s);
-        assert!(queue::pump(&mut s));
+        assert!(queue::pump(&mut s) && !queue::holds_line(&s));
         assert!(methods(&s).contains(&"book.start".into()));
     }
 
