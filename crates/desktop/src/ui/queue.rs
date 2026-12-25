@@ -873,7 +873,7 @@ impl QueueState {
 
     pub fn load(&mut self, file: store::File) {
         // Results of earlier runs do not start by themselves; what still waits does, and what comes after it.
-        let waits = file.items.iter().position(|i| !i.status.finished() && i.away.is_none() && i.book.is_none());
+        let waits = file.items.iter().position(|i| !i.status.finished() && i.away.is_none() && i.has_sound());
         let before = &file.items[..waits.unwrap_or(file.items.len())];
         let cursor = before.iter().rfind(|i| i.status.finished()).map(|i| i.id);
         let file_holds = file.facts().into_iter().collect();

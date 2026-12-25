@@ -395,6 +395,21 @@ pub(in crate::ui) mod tests {
     }
 
     #[test]
+    fn a_job_without_sound_does_not_bring_old_results_back_after_a_restart() {
+        use Status::*;
+        for (kind, status) in
+            [(Kind::Train, Paused), (Kind::Train, Waiting), (Kind::Dub, Waiting), (Kind::Book, Paused)]
+        {
+            let job = Item { kind, ..item(1, status) };
+            let mut q = QueueState::default();
+            q.load(file(vec![job, item(2, Done)]));
+            assert_eq!(next_after(&q.items, q.cursor, false), Next::Nothing, "{kind:?} {status:?}");
+            q.items.push(item(3, Done));
+            assert_eq!(next_after(&q.items, q.cursor, false), Next::File(3), "{kind:?} {status:?}");
+        }
+    }
+
+    #[test]
     fn items_still_waiting_at_a_restart_are_played_when_they_are_made() {
         let mut q = QueueState::default();
         q.load(file(vec![item(1, Status::Done), item(2, Status::Waiting), item(3, Status::Waiting)]));
