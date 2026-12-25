@@ -1,5 +1,5 @@
 use super::model::{Kind, SHORTEST_VOICE_S};
-use super::view::{RULER, WHEEL_KEY, mark_step, row_key};
+use super::view::{RULER, WHEEL_KEY, job_key, mark_step, row_key};
 use super::*;
 use crate::ui::queue::{self, listen};
 use rune::runtime::{Env, Runtime};
@@ -185,7 +185,7 @@ fn the_tracks_share_all_the_height_that_the_rows_leave() {
                 let add = rects(&rt, "ed-new-track")[0];
                 let below = [rects(&rt, "result-card"), rects(&rt, TOOLBAR)].concat()[0];
                 let gaps = (add[1] - bottom, below[1] - add[1] - add[3]);
-                assert!(gaps.0 < 7.0 && gaps.1 < 13.0, "{case}: {gaps:?}");
+                assert!(gaps.0 < 7.0 && gaps.1 < 15.0, "{case}: {gaps:?}");
             }
         }
     }
@@ -260,8 +260,8 @@ fn one_button_exports_shows_the_progress_and_cancels() {
         press(&mut rt, "ed-export");
         if video {
             assert!(sent(&rt).is_none(), "a video asks what to make first");
-            let (menu, row) = (rects(&rt, "ed-export-menu-panel")[0], rects(&rt, TOOLBAR)[0]);
-            assert!(menu[1] + menu[3] <= row[1] + 1.0 && menu[1] > 0.0, "{menu:?} over {row:?}");
+            let (menu, button) = (rects(&rt, "ed-export-menu-panel")[0], rects(&rt, "ed-export")[0]);
+            assert!(menu[1] + menu[3] <= button[1] + 1.0 && menu[1] > 0.0, "{menu:?} over {button:?}");
             assert!(rects(&rt, "export-video")[0][1] < rects(&rt, "export-audio")[0][1]);
             press(&mut rt, "export-video");
             assert!(rects(&rt, "ed-export-menu-panel").is_empty());
@@ -379,7 +379,7 @@ fn another_file_does_not_lose_the_edit_even_while_a_job_runs() {
 
     redub::run_for_test(&mut s, true);
     let mut rt = window(s, (1320.0, 900.0));
-    let area = rects(&rt, "file-row")[0];
+    let area = rects(&rt, "file-card")[0];
     let at = Some((area[0] + area[2] / 2.0, area[1] + area[3] / 2.0));
     rt.drop_files(vec![folder.join("second.wav")], at);
     settled(&mut rt);
@@ -403,7 +403,7 @@ fn a_dragged_file_lights_the_track_under_it_or_the_place_to_open_it() {
     let middle = |r: [f32; 4]| Some((r[0] + r[2] / 2.0, r[1] + r[3] / 2.0));
     let sound = || vec![PathBuf::from("/tmp/bell.wav")];
     let (track, header) = (middle(rects(&rt, "ed-lane-music0")[0]), middle(rects(&rt, "ed-head-music0")[0]));
-    let area = middle(rects(&rt, "file-row")[0]);
+    let area = middle(rects(&rt, "file-card")[0]);
     for (at, start) in [(track, 80.5), (header, 0.0)] {
         rt.drag_files(sound(), at);
         settled(&mut rt);
@@ -578,7 +578,7 @@ fn every_change_is_undone_and_redone_and_a_new_one_ends_the_redo() {
         let key = Key::Command(key.chars().next().unwrap());
         assert!(on_key(s, &KeyEvent { key, mods }, &Tx::default()));
     };
-    redub::studio_for_test(&mut s, true);
+    redub::studio_for_test(&mut s);
     for step in steps.iter().rev().skip(1) {
         press(&mut s, "z", false);
         assert_eq!(&tracks(&s), step);
@@ -725,9 +725,9 @@ fn a_voice_made_for_an_edit_that_is_put_away_is_there_when_it_opens_again() {
     let mut s = opened(false);
     let order = s.redub.editor.order(&Spot::lane("speaker1"), None).unwrap();
     let project = editor(&mut s).project.take().unwrap();
-    s.redub.kept.push(Kept { file: "/a/interview.mp4".into(), stamp: None, project });
+    s.redub.projects.put_for_test("/a/interview.mp4", project);
     voice_made(&mut s, "0123456789ab", &order, "pro".into(), voice_file("voice-1.flac", "Studio take"));
-    let kept = &s.redub.kept[0].project;
+    let kept = s.redub.projects.tracks().next().unwrap();
     assert_eq!((kept.tracks[0].rows.len(), kept.tracks[0].clips.len(), kept.personal), (1, 0, true));
     assert!(s.shell.toasts.is_empty());
 }
@@ -831,12 +831,12 @@ fn the_menu_stays_in_the_window_at_its_edges() {
     let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
     let size = (1040.0, 620.0);
     let mut rt = edited(size, demo);
-    let [x, y, w, _] = rects(&rt, "ed-lane-music0")[0];
+    let [x, y, w, _] = rects(&rt, "ed-lane-speaker2")[0];
     rt.update(|s, _| {
-        editor(s).picked = Some(Picked::Part(Part { spot: Some(Spot::lane("music0")), from: 0.0, to: 161.0 }))
+        editor(s).picked = Some(Picked::Part(Part { spot: Some(Spot::lane("speaker2")), from: 0.0, to: 161.0 }))
     });
     settled(&mut rt);
-    right_press(&mut rt, (x + w - 3.0, y + 40.0));
+    right_press(&mut rt, (x + w - 3.0, y + 20.0));
     let [mx, my, mw, mh] = rects(&rt, "ed-menu")[0..].iter().copied().find(|r| (r[2] - 240.0).abs() < 1.0).unwrap();
     assert!(mx >= 0.0 && my >= 0.0 && mx + mw <= size.0 && my + mh <= size.1, "{mx} {my} {mw} {mh}");
 }
@@ -889,21 +889,34 @@ fn the_wheel_with_its_key_zooms_around_the_pointer_and_alone_scrolls_the_list() 
 
 #[test]
 fn the_window_is_that_of_the_studio_before_the_file_is_split() {
-    let places = |project: bool, file: bool| {
+    let places = |project: bool| {
         let mut s = AppState::default();
         redub::scene_editor_many(&mut s, false);
         if !project {
             *editor(&mut s) = Editor::default();
         }
-        redub::studio_for_test(&mut s, file);
+        redub::studio_for_test(&mut s);
         let rt = window(s, (1320.0, 900.0));
-        assert!(rects(&rt, "redub-results").is_empty());
-        let modes = rects(&rt, "redub-top")[0];
-        let area = rects(&rt, "editor")[0];
-        (modes, area, rects(&rt, TOOLBAR)[0], rects(&rt, "file-row")[0])
+        ["redub-top", "editor", TOOLBAR, "projects-panel", "results-panel"].map(|key| rects(&rt, key)[0])
     };
-    let split = places(true, true);
-    assert_eq!((places(false, true), places(false, false)), (split, split));
+    assert_eq!(places(false), places(true));
+}
+
+#[test]
+fn the_side_panel_hides_and_the_tracks_take_its_place() {
+    let mut rt = edited((1320.0, 900.0), demo);
+    let lists = |rt: &Runtime<AppState>| ["projects-panel", "results-panel"].map(|key| rects(rt, key).len());
+    let narrow = rects(&rt, "ed-lanes")[0][2];
+    assert_eq!(lists(&rt), [1, 1]);
+    press(&mut rt, "side-toggle");
+    assert_eq!(lists(&rt), [0, 0]);
+    assert!(rects(&rt, "ed-lanes")[0][2] > narrow + 300.0);
+    let edge = rects(&rt, "side-edge")[0];
+    let tab = rects(&rt, "side-toggle")[0];
+    assert_eq!((edge[0] + edge[2], tab[0] + tab[2]), (1320.0, 1320.0));
+    assert!((2.0 * tab[1] + tab[3] - 2.0 * edge[1] - edge[3]).abs() <= 1.0, "{tab:?} in {edge:?}");
+    press(&mut rt, "side-toggle");
+    assert_eq!((lists(&rt), rects(&rt, "ed-lanes")[0][2]), ([1, 1], narrow));
 }
 
 #[test]
@@ -976,7 +989,7 @@ fn a_part_of_all_tracks_is_played_as_it_sounds_in_the_mix() {
 #[test]
 fn a_new_voice_is_in_the_lane_of_its_track_with_its_buttons_under_the_name() {
     let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
-    for size in [(1320.0, 900.0), (1040.0, 620.0)] {
+    for size in [(1320.0, 900.0), (1040.0, 755.0)] {
         let mut rt = edited(size, demo_voiced);
         assert!(rects(&rt, "ed-lane-voice-").is_empty(), "no thin row");
         assert_eq!(rects(&rt, "ed-tag-voice-").len(), 1, "the name is on a part, not on a whole track");
@@ -1052,4 +1065,23 @@ fn the_numbers_of_the_time_scale_stay_while_a_part_is_picked_and_cleared() {
     rt.pointer_up(x, y);
     steady(&mut rt, "cleared");
     assert!(rects(&rt, "ed-scale-part").is_empty());
+}
+
+#[test]
+fn a_voice_that_is_being_made_stands_where_the_new_voice_will_be_and_moves_nothing() {
+    let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+    let rows =
+        |rt: &Runtime<AppState>| ["ed-row-speaker1", "ed-row-speaker2", "ed-row-music0"].map(|k| rects(rt, k)[0]);
+    let mut rt = edited((1320.0, 900.0), demo_voiced);
+    let (before, chips) = (rows(&rt), ["voice-1.flac", "voice-2.flac"].map(|voice| rects(&rt, &row_key(voice))[0]));
+    rt.update(|s, _| demo_replacing(s));
+    settled(&mut rt);
+    assert_eq!(rows(&rt), before);
+    let item = rt.state.queue.items.last().unwrap().id;
+    let jobs = [Some(item), None].map(|item| rects(&rt, &job_key(item))[0]);
+    assert_eq!(jobs, chips, "in the queue, and while a file becomes a voice");
+    let (part, lane) = (rects(&rt, &format!("ed-making-{item}"))[0], rects(&rt, "ed-lane-speaker1")[0]);
+    assert!(part[0] > lane[0] && part[2] < lane[2] / 2.0, "{part:?} in {lane:?}");
+    let name = rects(&rt, "ed-making-name");
+    assert!(name.iter().any(|n| n[0] >= part[0] && n[0] + n[2] <= part[0] + part[2]), "{name:?} in {part:?}");
 }

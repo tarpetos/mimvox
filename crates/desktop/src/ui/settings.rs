@@ -27,6 +27,7 @@ const ALL: [Section; 5] = [Section::General, Section::Modules, Section::Receiver
 const SAVED_KEY: &str = "settings_section";
 const KEEP_AWAKE: &str = "keep_awake";
 const AUTOPLAY: &str = "autoplay";
+const SIDE: &str = "side_panel";
 const CHECK_KEY: &str = "settings-check";
 
 impl Section {
@@ -70,6 +71,8 @@ fn to_saved(fold: Option<Section>) -> Value {
 pub struct SettingsState {
     keep_awake: bool,
     pub(super) autoplay: bool,
+    /// The panels at the right of Speak and Edit are shown.
+    pub(super) side: bool,
     pub open: bool,
     pub fold: Option<Section>,
     /// The section the person left open; Settings opens on it.
@@ -83,6 +86,7 @@ impl Default for SettingsState {
         SettingsState {
             keep_awake: true,
             autoplay: true,
+            side: true,
             open: false,
             fold: None,
             last: Some(Section::Api),
@@ -178,6 +182,7 @@ pub fn settle(s: &mut AppState) -> bool {
         let saved = super::onboarding::read_settings();
         s.settings.keep_awake = switched_on(&saved, KEEP_AWAKE);
         s.settings.autoplay = switched_on(&saved, AUTOPLAY);
+        s.settings.side = switched_on(&saved, SIDE);
         s.settings.last = from_saved(saved.get(SAVED_KEY));
     }
     s.shell.work.update(s.settings.keep_awake, awake::acquire);
@@ -295,6 +300,11 @@ fn save_switch(s: &AppState, key: &str, on: bool) {
     if !s.shell.scripted() {
         super::onboarding::save_setting(key, json!(on));
     }
+}
+
+pub(super) fn set_side(s: &mut AppState, on: bool) {
+    s.settings.side = on;
+    save_switch(s, SIDE, on);
 }
 
 pub(super) fn set_autoplay(s: &mut AppState, on: bool) {

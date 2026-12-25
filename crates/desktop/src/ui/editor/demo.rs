@@ -152,6 +152,15 @@ pub(in crate::ui) fn demo_menu(s: &mut AppState) {
     editor(s).menu = Some(Menu { at: [420.0, 230.0], spot: Some(Spot::lane("speaker1")), time: 30.0 });
 }
 
+pub(in crate::ui) fn demo_replacing(s: &mut AppState) {
+    editor(s).picked = Some(Picked::Clip { spot: Spot::row("speaker1", "voice-1.flac"), clip: 0 });
+    redub::turn::demo_voice(s);
+    editor(s).picked = None;
+    if let Some(order) = s.redub.editor.order(&Spot::row("speaker2", "voice-2.flac"), None) {
+        from_file::demo(s, order);
+    }
+}
+
 pub(in crate::ui) fn demo_order(s: &AppState) -> Option<Order> {
     s.redub.editor.picked_order()
 }

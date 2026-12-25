@@ -40,20 +40,25 @@ fn misfits(scene: &str, apply: fn(&mut AppState), size: (f32, f32)) -> Vec<Strin
         if f.ink[1] > h + SLACK {
             why.push(format!("{:.0} too tall", f.ink[1] - h));
         }
-        if f.scroll_view.is_none_or(|v| outside(f.target, v) <= SLACK) {
-            let by = outside(f.target, f.clip);
+        // The layout keeps the upright box of a text that is drawn turned by a quarter.
+        let [x0, y0, x1, y1] = f.target;
+        let (x, y, along, across) = ((x0 + x1) / 2.0, (y0 + y1) / 2.0, (x1 - x0) / 2.0, (y1 - y0) / 2.0);
+        let target =
+            if f.path.ends_with("-turned") { [x - across, y - along, x + across, y + along] } else { f.target };
+        if f.scroll_view.is_none_or(|v| outside(target, v) <= SLACK) {
+            let by = outside(target, f.clip);
             if by > SLACK {
                 why.push(format!("{by:.0} clipped"));
             }
         }
         if let Some(r) = f.room {
-            let by = outside(f.target, r);
+            let by = outside(target, r);
             if by > SLACK {
                 why.push(format!("{by:.0} outside its parents"));
             }
         }
         if let Some(b) = f.boxed {
-            let by = outside(f.target, b);
+            let by = outside(target, b);
             if by > SLACK {
                 why.push(format!("{by:.0} outside its panel"));
             }

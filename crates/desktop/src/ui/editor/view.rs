@@ -1,4 +1,5 @@
 use super::super::components::{Button, Tone, accent_glass, icon_button_if, icon_el, icons, status_dot, well};
+use super::super::redub::turn::VoiceJob;
 use super::super::theme::{Palette, motion, radius, ty};
 use super::super::{formats, handoff, playbar, redub, setuprun, shell, speak};
 use super::model::{self, Clip, Row, Spot, Track};
@@ -35,8 +36,9 @@ pub(super) fn row_key(file: &str) -> String {
     format!("ed-sub-{file}")
 }
 
-pub(super) fn job_key(item: u64) -> String {
-    format!("ed-voice-job-{item}")
+/// Of a voice that is being made: the item of the queue, or `None` while a file becomes a voice first.
+pub(super) fn job_key(item: Option<u64>) -> String {
+    format!("ed-voice-job-{}", item.unwrap_or_default())
 }
 
 struct Bar {
@@ -114,8 +116,18 @@ fn part_on(e: &Editor, spot: Option<&Spot>) -> Option<(f64, f64)> {
     here.then(|| (part.from.min(part.to), part.from.max(part.to)))
 }
 
-/// `voices`: those in the lane of a track.
-fn lane(s: &AppState, p: Palette, track: &Track, spot: Spot, clips: &[Clip], voices: &[&Row], w: f32) -> El {
+/// `voices`: those in the lane of a track; `jobs`: the voices that are being made for this lane.
+#[allow(clippy::too_many_arguments)]
+fn lane(
+    s: &AppState,
+    p: Palette,
+    track: &Track,
+    spot: Spot,
+    clips: &[Clip],
+    voices: &[&Row],
+    jobs: &[&VoiceJob],
+    w: f32,
+) -> El {
     let e = &s.redub.editor;
     let (ink, faint) = (track.shown_ink(p), track.muted);
     let (from, len) = e.window();
@@ -142,7 +154,7 @@ fn lane(s: &AppState, p: Palette, track: &Track, spot: Spot, clips: &[Clip], voi
         let new = voice.clips.iter().enumerate().map(|(k, c)| bar(&at, k, c, voice_ink(p, track), 0.14));
         let first = bars.len();
         bars.extend(new);
-        if clips.is_empty() && voices.len() == 1 {
+        if (clips.is_empty() && voices.len() == 1) || jobs.iter().any(|job| job.order.touches(voice)) {
             continue;
         }
         tags.extend(bars[first..].iter().filter_map(|b| {
@@ -151,6 +163,7 @@ fn lane(s: &AppState, p: Palette, track: &Track, spot: Spot, clips: &[Clip], voi
             (z - a >= 48.0).then(|| voice_tag(p, voice, a, z - a))
         }));
     }
+    tags.extend(jobs.iter().map(|job| making(p, voice_ink(p, track), job, (from, len), w)));
     let drawn = Lane { from, len, bars, part: part_on(e, Some(&spot)), part_ink: p.text };
     let menu = spot.clone();
     el().key(format!("ed-lane-{}", spot.key()))
@@ -165,6 +178,39 @@ fn lane(s: &AppState, p: Palette, track: &Track, spot: Spot, clips: &[Clip], voi
             1.0
         }))
         .children(tags)
+}
+
+/// A part of a lane that gets another voice: how far it is, and what it does as far as there is room to say it.
+fn making(p: Palette, ink: Color, job: &VoiceJob, (from, len): (f64, f64), w: f32) -> El {
+    let x = |t: f64| (((t - from) / len) as f32 * w).clamp(0.0, w);
+    let (a, b) = job.order.span();
+    let (a, b) = (x(a), x(b));
+    let room = b - a - 20.0;
+    let share = job.part.unwrap_or(0.0).clamp(0.0, 1.0);
+    let short = match job.part {
+        Some(_) => format!("{} · {:.0}%", job.voice, share * 100.0),
+        None => job.voice.clone(),
+    };
+    let fits = |words: &String| redub::about_w(words, ty::CAPTION.size) * 1.15 <= room;
+    let long = if job.item.is_some() { format!("{} · {}", job.voice, job.said) } else { job.said.clone() };
+    let words = [long, short, job.voice.clone()].into_iter().find(fits);
+    let words = words.or_else(|| (room >= 28.0).then(|| job.voice.clone()));
+    let tag = words.map(|words| {
+        let words = text(words).key("ed-making-name").font(ty::CAPTION).color(p.text).truncate();
+        let tag = row().h(18.0).max_w(room + 12.0).px(6.0).center_y().radius(radius::SMALL);
+        el().pin(Some(4.0), Some(4.0), None, None).child(tag.fill(p.shadow.alpha(0.55)).child(words))
+    });
+    let bar = el().pin(Some(0.0), None, Some(0.0), Some(0.0)).h(3.0).fill(ink.alpha(0.25));
+    el().key(format!("ed-making-{}", job.item.unwrap_or_default()))
+        .pin(Some(a), Some(0.0), None, Some(0.0))
+        .w((b - a).max(2.0))
+        .clip_rounded(2.0)
+        .inert()
+        .a11y_hidden()
+        .fill(p.shadow.alpha(0.35))
+        .child(el().pin(Some(0.0), Some(0.0), None, Some(0.0)).w_frac(share).fill(ink.alpha(0.16)))
+        .child(bar.child(el().pin(Some(0.0), Some(0.0), None, Some(0.0)).w_frac(share).fill(ink)))
+        .children(tag)
 }
 
 /// The name of a voice on its sound, `room` points wide from `x` on.
@@ -220,7 +266,32 @@ struct Holds {
     rows: usize,
 }
 
+/// The job that changes the voice of this row under a track.
+fn on_row<'a>(track: &Track, row: &Row, jobs: &'a [VoiceJob]) -> Option<&'a VoiceJob> {
+    let key = track.key();
+    jobs.iter().find(|job| job.order.track == key && job.order.touches(row))
+}
+
+/// The jobs of a track that no row under it shows.
+fn in_head<'a>(track: &Track, jobs: &'a [VoiceJob]) -> Vec<&'a VoiceJob> {
+    let key = track.key();
+    let under = |job: &VoiceJob| track.under().any(|row| job.order.touches(row));
+    jobs.iter().filter(|job| job.order.track == key && !under(job)).collect()
+}
+
 impl Holds {
+    fn of(track: &Track, jobs: &[VoiceJob]) -> Self {
+        let mut jobs = in_head(track, jobs);
+        let mut voices = 0;
+        for voice in track.voices() {
+            voices += 1;
+            if let Some(k) = jobs.iter().position(|job| job.order.covers(voice)) {
+                jobs.remove(k);
+            }
+        }
+        Holds { voices: voices + jobs.len(), rows: track.under().count() }
+    }
+
     /// The lane of a track, where lanes are `h` high: its voices need room under the buttons.
     fn lane_h(self, h: f32) -> f32 {
         let voices = self.voices as f32 * (CHIP_H + CHIP_GAP);
@@ -282,7 +353,7 @@ fn edge(p: Palette) -> El {
     el().pin(None, Some(0.0), Some(0.0), Some(0.0)).w(1.0).fill(p.well_rim)
 }
 
-fn head(s: &AppState, p: Palette, track: &Track, lane: f32) -> El {
+fn head(s: &AppState, p: Palette, track: &Track, jobs: &[&VoiceJob], lane: f32) -> El {
     let e = &s.redub.editor;
     let key = track.key();
     let ink = track.shown_ink(p);
@@ -339,11 +410,17 @@ fn head(s: &AppState, p: Palette, track: &Track, lane: f32) -> El {
     let buttons = [Some(play), Some(mute), voice, Some(add), Some(remove)].into_iter().flatten().map(sized);
     let buttons = row().gap(BUTTON_GAP).center_y().children(buttons);
     let body = col().w_full().gap((lane * 0.08).clamp(3.0, 8.0)).child(name).child(buttons);
-    let mut chips = track.voices().map(|voice| chip(s, p, track, voice)).peekable();
-    let body = match chips.peek() {
-        Some(_) => body.child(col().w_full().gap(CHIP_GAP).children(chips)),
-        None => body,
-    };
+    let mut left: Vec<&VoiceJob> = jobs.to_vec();
+    let mut chips: Vec<El> = Vec::new();
+    for voice in track.voices() {
+        // The new voice stands where the one is that it will replace.
+        chips.push(match left.iter().position(|job| job.order.covers(voice)) {
+            Some(k) => job_chip(p, track, left.remove(k)),
+            None => chip(s, p, track, voice),
+        });
+    }
+    chips.extend(left.into_iter().map(|job| job_chip(p, track, job)));
+    let body = if chips.is_empty() { body } else { body.child(col().w_full().gap(CHIP_GAP).children(chips)) };
     let tint = |a: f32| ink.alpha(if track.muted { a * 0.6 } else { a });
     row()
         .key(format!("ed-head-{key}"))
@@ -393,6 +470,45 @@ fn chip(s: &AppState, p: Palette, track: &Track, voice: &Row) -> El {
         .child(name)
         .child(tight(replace))
         .child(tight(remove))
+}
+
+/// A voice that is being made for the track, or waits to be, in the place of its [`chip`].
+fn job_chip(p: Palette, track: &Track, job: &VoiceJob) -> El {
+    let ink = voice_ink(p, track);
+    let share = job.part.unwrap_or(0.0).clamp(0.0, 1.0);
+    let name = text(job.voice.clone())
+        .key("ed-chip-name")
+        .font(ty::CAPTION)
+        .color(p.text)
+        .help(format!("{} · {}", job.voice, job.said))
+        .truncate()
+        .grow(1.0)
+        .min_w(0.0);
+    row()
+        .key(job_key(job.item))
+        .role("group")
+        .label(format!("{} · {}", job.voice, job.said))
+        .w_full()
+        .h(CHIP_H)
+        .pl(9.0)
+        .pr(2.0)
+        .gap(6.0)
+        .center_y()
+        .radius(CHIP_H / 2.0)
+        .clip_rounded(CHIP_H / 2.0)
+        .fill(ink.alpha(0.1))
+        .child(el().pin(Some(0.0), Some(0.0), None, Some(0.0)).w_frac(share).fill(ink.alpha(0.24)))
+        .child(status_dot(p, Tone::Accent, true))
+        .child(name)
+        .children(stop_making(p, job).map(|stop| stop.size(20.0, 20.0).radius(10.0)))
+}
+
+/// Gives up the voice that is being made.
+fn stop_making(p: Palette, job: &VoiceJob) -> Option<El> {
+    let item = job.item?;
+    let key = format!("ed-voice-cancel-{item}");
+    let stop = move |s: &mut AppState| redub::turn::cancel_voice(s, item);
+    Some(icon_button_if(p, &key, &icons::CLOSE, &t("redub.cancel"), true, stop))
 }
 
 /// The names' side of a thin row under a track.
@@ -453,54 +569,22 @@ fn swap_and_remove(s: &AppState, p: Palette, track: &Track, sub: &Row) -> (El, E
 }
 
 /// Added audio or its changed voice, right under the lane of its track.
-fn sub_row(s: &AppState, p: Palette, track: &Track, sub: &Row, w: f32, lane_w: f32) -> El {
+fn sub_row(s: &AppState, p: Palette, track: &Track, sub: &Row, job: Option<&VoiceJob>, w: f32, lane_w: f32) -> El {
     let (file, ink) = (&sub.file, track.shown_ink(p));
     let glyph = if sub.voice.is_some() { &icons::USER } else { &icons::WAVE };
-    let (replace, remove) = swap_and_remove(s, p, track, sub);
     let spot = Spot::row(&track.key(), file);
-    let head = row_head(p, format!("ed-sub-head-{file}"), ink, w, glyph, sub.name.clone())
-        .child(small(replace))
-        .child(small(remove));
-    let lane = lane(s, p, track, spot, &sub.clips, &[], lane_w);
+    let name = job.map_or(&sub.name, |job| &job.voice).clone();
+    let head = row_head(p, format!("ed-sub-head-{file}"), ink, w, glyph, name);
+    let head = match job {
+        Some(job) => head.child(status_dot(p, Tone::Accent, true)).children(stop_making(p, job).map(small)),
+        None => {
+            let (replace, remove) = swap_and_remove(s, p, track, sub);
+            head.child(small(replace)).child(small(remove))
+        }
+    };
+    let jobs: Vec<&VoiceJob> = job.into_iter().collect();
+    let lane = lane(s, p, track, spot, &sub.clips, &[], &jobs, lane_w);
     thin(p, row_key(file)).role("group").label(sub.name.clone()).child(head).child(lane)
-}
-
-/// A voice that is being made for the track, or waits to be.
-fn job_row(s: &AppState, p: Palette, track: &Track, job: &redub::turn::VoiceJob, w: f32, lane_w: f32) -> El {
-    let ink = track.shown_ink(p);
-    let id = job.item;
-    let cancel =
-        icon_button_if(p, &format!("ed-voice-cancel-{id}"), &icons::CLOSE, &t("redub.cancel"), true, move |s| {
-            redub::turn::cancel_voice(s, id);
-        });
-    let (from, len) = s.redub.editor.window();
-    let place = |at: f64| ((at - from) / len) as f32 * lane_w;
-    let (a, b) = job.order.span();
-    let (a, b) = (place(a).clamp(0.0, lane_w), place(b).clamp(0.0, lane_w));
-    let part = job.part.unwrap_or(0.0).clamp(0.0, 1.0);
-    let span = el()
-        .key("ed-voice-span")
-        .pin(Some(a), Some(3.0), None, Some(3.0))
-        .w((b - a).max(2.0))
-        .radius(radius::SMALL)
-        .clip_rounded(radius::SMALL)
-        .fill(ink.alpha(0.1))
-        .border(1.0, ink.alpha(0.5))
-        .child(el().pin(Some(0.0), Some(0.0), None, Some(0.0)).w_frac(part).fill(ink.alpha(0.3)));
-    let room = (lane_w - 16.0).clamp(0.0, 420.0);
-    let said_w = (redub::about_w(&job.said, ty::CAPTION.size) * 1.15).min(room);
-    let said = text(job.said.clone())
-        .key("ed-voice-said-name")
-        .font(ty::CAPTION)
-        .color(p.text)
-        .help(job.said.clone())
-        .truncate()
-        .max_w(room);
-    let left = (a + 8.0).min(lane_w - said_w - 8.0).max(8.0);
-    let said = row().pin(Some(left), Some(0.0), None, Some(0.0)).center_y().child(said);
-    let head = row_head(p, format!("ed-voice-head-{id}"), ink, w, &icons::USER, job.voice.clone()).child(small(cancel));
-    let lane = el().key(format!("ed-voice-lane-{id}")).grow(1.0).min_w(0.0).h_full().child(span).child(said);
-    thin(p, job_key(id)).role("group").label(format!("{} · {}", job.voice, job.said)).child(head).child(lane)
 }
 
 /// Seconds between the marks of the scale, at least 70 pt apart.
@@ -597,9 +681,6 @@ impl Laid {
 /// What the engine does for the editor now.
 fn doing(s: &AppState) -> Option<String> {
     let e = &s.redub.editor;
-    if let Some(m) = &e.making {
-        return Some(tf("editor.making_voice", &[("name", &m.name)]));
-    }
     match (&e.adding, &e.asked) {
         (Some(a), _) => Some(tf("editor.adding", &[("name", &a.name)])),
         (None, Some(a)) if a.play => Some(t("editor.preparing")),
@@ -717,8 +798,8 @@ pub(in crate::ui) fn toolbar(s: &AppState, p: Palette, laid: &Laid) -> El {
     let len = e.project.as_ref().map_or_else(|| redub::source_duration(s), |p| p.total() as f32);
     let rest = playbar::Rest { at: e.head as f32, len, scrub, picture: has_video(s) };
     let word_w = |words: &str| redub::about_w(words, 12.0) * 1.15;
-    // Of undo, redo, the three tools for a part without their words, the two zooms, the results and the export.
-    let least = 7.0 * 32.0 + word_w(&t("redub.results")) + 22.0 + export_w(s) + 8.0 * GAP;
+    // Of undo, redo, the three tools for a part without their words, the two zooms and the export.
+    let least = 7.0 * 32.0 + export_w(s) + 7.0 * GAP;
     let names = [t("editor.play_part"), t("editor.change_voice"), t("editor.cut")];
     let named = least + names.iter().map(|name| word_w(name) + 12.0).sum::<f32>();
     let wide = laid.toolbar_w.unwrap_or(0.0);
@@ -761,13 +842,6 @@ pub(in crate::ui) fn toolbar(s: &AppState, p: Palette, laid: &Laid) -> El {
         .child(icon_button_if(p, "ed-zoom-out", &ZOOM_OUT, &zoom_out, e.view.is_some(), |s| zoom(s, 2.0, None)))
         .child(icon_button_if(p, "ed-zoom-in", &ZOOM_IN, &zoom_in, closer, |s| zoom(s, 0.5, None)))
         .children((!one_line).then(|| el().grow(1.0)))
-        .child(
-            Button::new(t("redub.results"))
-                .small()
-                .key("ed-results")
-                .on_press(|s| s.redub.editor.results = !s.redub.editor.results)
-                .build(p),
-        )
         .child(export_button(s, p));
     let room = if one_line { wide - tools_w - APART } else { wide };
     let word = other(s).or_else(|| alone(s).map(|name| model::short(&name)));
@@ -800,7 +874,7 @@ fn takes_files(s: &AppState, area: El, to: To, w: f32) -> El {
     })
 }
 
-fn track_view(s: &AppState, p: Palette, track: &Track, jobs: &[redub::turn::VoiceJob], lane_h: f32, w: f32) -> El {
+fn track_view(s: &AppState, p: Palette, track: &Track, jobs: &[VoiceJob], lane_h: f32, w: f32) -> El {
     let e = &s.redub.editor;
     let (key, names) = (track.key(), head_w(lane_h));
     let to = To::Row(key.clone());
@@ -810,9 +884,10 @@ fn track_view(s: &AppState, p: Palette, track: &Track, jobs: &[redub::turn::Voic
         .filter(|over| over.0 == to)
         .map(|over| drop_here(e, p, names, w, tf("editor.drop_row", &[("track", &track.name())]), over.1));
     let voices: Vec<&Row> = track.voices().collect();
-    let own_h = Holds { voices: voices.len(), rows: 0 }.lane_h(lane_h);
-    let own = lane(s, p, track, Spot::lane(&key), &track.clips, &voices, w);
-    let main = row().key(format!("ed-row-{key}")).w_full().h(own_h).child(head(s, p, track, lane_h)).child(own);
+    let own_h = Holds::of(track, jobs).lane_h(lane_h);
+    let here = in_head(track, jobs);
+    let own = lane(s, p, track, Spot::lane(&key), &track.clips, &voices, &here, w);
+    let main = row().key(format!("ed-row-{key}")).w_full().h(own_h).child(head(s, p, track, &here, lane_h)).child(own);
     let area = col()
         .key(track_key(&key))
         .role("group")
@@ -824,8 +899,7 @@ fn track_view(s: &AppState, p: Palette, track: &Track, jobs: &[redub::turn::Voic
         .clip_rounded(radius::CONTROL)
         .hover_group()
         .child(main)
-        .children(track.under().map(|sub| sub_row(s, p, track, sub, names, w)))
-        .children(jobs.iter().filter(|job| job.order.track == key).map(|job| job_row(s, p, track, job, names, w)))
+        .children(track.under().map(|sub| sub_row(s, p, track, sub, on_row(track, sub, jobs), names, w)))
         .children(over);
     takes_files(s, area, to, w)
 }
@@ -858,12 +932,9 @@ pub(in crate::ui) fn view(s: &AppState, p: Palette, laid: &Laid) -> El {
     let e = &s.redub.editor;
     let Some(project) = &e.project else { return start(s, p) };
     place_head(e);
-    let jobs = redub::turn::voice_jobs(s, &project.id);
-    let holds = |t: &Track| Holds {
-        voices: t.voices().count(),
-        rows: t.under().count() + jobs.iter().filter(|job| job.order.track == t.key()).count(),
-    };
-    let holds: Vec<Holds> = project.tracks.iter().map(holds).collect();
+    let mut jobs = redub::turn::voice_jobs(s, &project.id);
+    jobs.extend(from_file::job(s, &project.id));
+    let holds: Vec<Holds> = project.tracks.iter().map(|track| Holds::of(track, &jobs)).collect();
     let [lanes_w, lanes_h] = laid.lanes.unwrap_or_default();
     let lane_h = lane_h(&holds, lanes_h);
     let names = head_w(lane_h);
@@ -914,12 +985,7 @@ fn start(s: &AppState, p: Palette) -> El {
     let (what, block) = (t("redub.tracks_line"), redub::render_blocker(s));
     let said = |words: String, ink: Color| text(words).font(ty::CAPTION).color(ink).align(Align::Center).wrap();
     let missing = !setuprun::has(s, "tracks");
-    let state = if redub::file_is_open(s) {
-        redub::splitting_state(s, p)
-    } else {
-        let choose = Button::new(t("redub.choose_file")).primary().large().icon(&icons::FOLDER).key("studio-choose");
-        vec![choose.on_press(redub::choose_file).build(p)]
-    };
+    let state = if redub::file_is_open(s) { redub::splitting_state(s, p) } else { Vec::new() };
     let soon = redub::soon(s) || !redub::file_is_open(s);
     let why = block.filter(|_| !missing && redub::turn::split_here(s).is_none() && redub::file_is_open(s));
     let body = col()

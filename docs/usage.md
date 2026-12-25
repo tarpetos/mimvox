@@ -103,7 +103,7 @@ installed by the app itself on the first start, in its window; there is no scrip
    | Character voices | 7.3 GB | men and women of a book in their own voices (Gemma 4 12B finds who speaks) |
 
    A part left out can be added later in one click: Voice > Train shows **Install** when voice training is missing,
-   Edit under **Mode** for Translate & dub, Convert voice and Studio, and the same small **Install** appears next to Native
+   Edit under the modes for Translate & dub, Convert voice and Studio, and the same small **Install** appears next to Native
    accent, Voice match, "Keep background music", "Remove background music", on Speak with Ukrainian, "Exact
    Ukrainian stress" and, where a voice's sample or Edit's spoken language is one of those 19 languages, Omnilingual
    ASR. It installs in the background with its
@@ -1695,9 +1695,25 @@ There are five modes.
 | **Subtitle video** | Transcribes the speech, lets you fix the words, then makes a video with the original sound and your text drawn in as subtitles, over your photos for an audio file. Nothing is spoken again. | No voice. |
 | **Studio** | Splits the sound into tracks, one for each speaker, the music and the other sounds, to mute, cut, add your own audio to and save as one mix. | No voice; the Speech, music and effects module. |
 
+The tab at the right edge of the window (**»**) hides the right-hand panels in Speak and in every mode of Edit. While they
+are hidden, move the pointer to that edge: the tab (**«**) comes out, and a click on it brings the panels back. Mimvox
+remembers the choice.
+
 The Style panel on the right (Speed, Expressiveness, Voice match, Quality) is the same as on Speak. Speed and
 Expressiveness do not apply to Convert voice, which keeps the original pace. Subtitle video, and Convert voice with a
 voice that is not trained, hide the panel: none of it applies there.
+
+### Projects
+
+**Projects** on the right lists the files you opened in Edit, the last used first, with the mode and the length. Click one
+to open it as you left it: the transcript as you edited it in each mode, the photos, and the tracks of Studio with your
+changes. A dot marks the file that something is being made of. So you can open another file, or close this one with ×, and
+come back later, also after the app restarts. The list keeps the last 50 files.
+
+The trash button removes a project after asking: the work on it is lost, and your file stays. When the file itself has
+changed since, it opens as a new one.
+
+### The options of a mode
 
 The options of a mode appear once a file is chosen. Choices that are set once and rarely touched are one line each,
 showing what is chosen now: **Accent** (*Native (American) · closest speaker*) and **Output** (*Video with the new
@@ -1891,8 +1907,8 @@ subtitled videos yet* before the first one); each row says *Subtitled* and has *
    where the tracks will be. If something else is being made, the button says **Add to queue**; while the file waits,
    **Remove** takes it out of the queue and **Open Queue** shows it there.
 3. A time scale opens with a track for each speaker (up to 8), **Music** and **Effects** (every other sound). Singing
-   stays in the music. **Results** in the row under the tracks shows the list of results. The **?** next to the time
-   scale says how to use the tracks.
+   stays in the music. The **?** next to the time scale says how to use the tracks. For more room, hide the panels at
+   the right with the tab at the edge of the window.
    - The player is in the row under the tracks: **Play** plays the mix as edited from the playhead (Space), and the seek
      bar and the playhead move together. Click the scale or a track to move the playhead. While the original or a result
      plays, the row says so and the playhead stays; **Play** goes back to the mix. The round knob on the scale moves the
@@ -1903,7 +1919,7 @@ subtitled videos yet* before the first one); each row says *Subtitled* and has *
      track instead. You can also drop a file: on a track it goes under that track, on the free space below on a new one,
      and a line shows where it will start. Drag added audio to move it.
    - **Change voice** gives the whole track, or only a part of it, one of your voices; the words and the timing stay. It
-     waits its turn in the queue and shows its progress on the track, and you can go on editing. The new voice takes the
+     waits its turn in the queue and shows its progress on that part, and you can go on editing. The new voice takes the
      place of the old one in the track, in another colour, and its name is under the buttons of the track.
    - **Voice from a file…** in the same menu takes audio or video of one person: Mimvox makes a voice from it, gives it
      to the track and keeps it in your voices.
@@ -1923,12 +1939,8 @@ subtitled videos yet* before the first one); each row says *Subtitled* and has *
    progress; press it again to cancel. The mix is saved as a result, in the **Save as** format, with **Export as…** and
    **Show in folder**. Audio added past the end makes a recording longer; a video keeps its length.
 
-To open another recording, drop it on the wide area with the file's name at the top (or anywhere outside the tracks), or click
-that area.
-The tracks and your changes come back after the app restarts, and also when you open a recording again after working
-on another one. Mimvox keeps the tracks of the 5 recordings you worked on last, and those that
-[the queue](#edit-jobs-in-the-queue) still needs, in the `tracks` folder of its data.
-**Remove the file** (×) next to its name drops your changes: open the recording again to split it anew.
+The tracks of all your [projects](#projects), and those that [the queue](#edit-jobs-in-the-queue) still needs, are in
+the `tracks` folder of Mimvox's data.
 
 ### Supported formats and exporting
 

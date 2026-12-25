@@ -114,6 +114,10 @@
   fragment wszystkich ścieżek naraz. Dodane audio i zmienione głosy są wymienione pod swoją ścieżką, gdzie można je
   zastąpić lub usunąć. Miks odtworzysz od dowolnego miejsca i wyeksportujesz jako dźwięk, a w przypadku wideo z
   oryginalnym obrazem. Śpiew zostaje w muzyce. Zainstaluj **Mowa, muzyka i efekty** w **Ustawienia** > **Moduły**.
+* **Projekty w Montażu:** każdy otwarty plik zostaje na nowej liście **Projekty** razem z twoją pracą: tekstem,
+  zdjęciami, ścieżkami i trybem. Otwórz inny plik i wróć, kiedy chcesz.
+* **Więcej miejsca:** zakładka przy prawej krawędzi okna ukrywa panel boczny. Przesuń wskaźnik do tej krawędzi, aby go
+  przywrócić. Górna część Montażu zajmuje mniej miejsca.
 * **Pliki z Montażu mają nową nazwę:** nowy wynik zapisuje się jako `edit_<data>_<godzina>` zamiast
   `redub_<data>_<godzina>`. Wcześniejsze wyniki zachowują nazwy i zostają na liście wyników.
 * **Normox zapisuje liczby słowami:** zakładka Mowa ma panel **Normox** dla liczb, dat, jednostek i skrótów. **Zamień**

@@ -104,6 +104,10 @@
   listed under their track, where you can replace or delete them. The mix plays from any position and is exported as
   audio or, for a video, with the original picture. Singing stays with the music. Install **Speech, music and effects**
   in **Settings** > **Modules**.
+* **Projects in Edit:** every file you open stays in the new **Projects** list with your work on it: the text, the
+  photos, the tracks and the mode. Open another file and come back whenever you like.
+* **More room in Speak and Edit:** a tab at the right edge of the window hides the side panel. Move the pointer to that
+  edge to get it back. The top of Edit takes less space.
 * **Files made in Edit have a new name:** a new result is saved as `edit_<date>_<time>` instead of
   `redub_<date>_<time>`. Earlier results keep their names and stay in **Results**.
 * **Normox writes numbers as words:** Speak has a **Normox** panel for numbers, dates, units and abbreviations.

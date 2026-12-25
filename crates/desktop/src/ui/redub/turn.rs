@@ -167,7 +167,8 @@ pub(in crate::ui) fn change_voice(
 
 /// A voice that is being made for the tracks of a project, or waits to be.
 pub(in crate::ui) struct VoiceJob {
-    pub item: u64,
+    /// In the queue; `None` while the voice itself is made of a file.
+    pub item: Option<u64>,
     pub order: editor::Order,
     pub voice: String,
     /// What it does now, in the words of the tab.
@@ -188,7 +189,7 @@ pub(in crate::ui) fn voice_jobs(s: &AppState, project: &str) -> Vec<VoiceJob> {
             Some(run) => stage_label(run),
             None => (queue::view::where_it_waits(s, item.id), None),
         };
-        Some(VoiceJob { item: item.id, order: notes(item).voice.clone()?, voice: item.voice.clone(), said, part })
+        Some(VoiceJob { item: Some(item.id), order: notes(item).voice.clone()?, voice: item.voice.clone(), said, part })
     };
     s.queue.items.iter().filter(open).filter_map(job).collect()
 }
@@ -531,7 +532,7 @@ impl RedubState {
         })
     }
 
-    fn put_lines(&mut self, mode: RedubMode, lines: SavedText) {
+    pub(super) fn put_lines(&mut self, mode: RedubMode, lines: SavedText) {
         let text = lines.text(&mut self.next_seg);
         if self.mode == mode {
             self.put_text(text);
@@ -575,6 +576,18 @@ pub(super) fn find_tracks(s: &mut AppState) {
     };
     if let Some(id) = s.queue.items.iter().rfind(of_file).map(|item| item.id) {
         open_tracks(s, id);
+    }
+}
+
+/// Lines of the open file that were made while another file was open.
+pub(super) fn find_lines(s: &mut AppState) {
+    let Some(file) = s.redub.open_file().map(Path::to_path_buf) else { return };
+    let of_file = |item: &&queue::Item| item.needed() && source_of(item) == file && notes(item).lines.is_some();
+    let found: Vec<_> = s.queue.items.iter().rev().filter(of_file).map(|item| (item.id, notes(item))).collect();
+    for (id, notes) in found {
+        if let Some(lines) = notes.lines.clone().filter(|_| s.redub.lines_in(notes.mode).is_none()) {
+            s.redub.put_lines(notes.mode, SavedText { item: Some(id), ..lines });
+        }
     }
 }
 
@@ -865,7 +878,7 @@ pub(super) fn demo(s: &mut AppState, method: &'static str, (stage, pct): (&str, 
 }
 
 /// The picked part of a track gets the voice "Studio take".
-pub(super) fn demo_voice(s: &mut AppState) {
+pub(in crate::ui) fn demo_voice(s: &mut AppState) {
     let (Some(order), Some(voice)) = (editor::demo_order(s), s.shell.voices.iter().find(|v| v.id == "pro").cloned())
     else {
         return;

@@ -55,6 +55,26 @@ pub(super) fn start(s: &mut AppState, asked: VoiceMenu, files: Vec<FullPath>) {
     let request = record::create_request(&name, s.record.lang());
     let making = Making { req: None, step: Step::Create, name, file, asked, project };
     send(s, making, request);
+    editor(s).reveal = Some(view::job_key(None));
+}
+
+pub(super) fn demo(s: &mut AppState, order: Order) {
+    let Some(project) = s.redub.editor.project.as_ref().map(|p| p.id.clone()) else { return };
+    let Ok(file) = FullPath::full("/tmp/narrator.mp3") else { return };
+    let asked = VoiceMenu { order, under: Ok(String::new()), lacks: None };
+    editor(s).making = Some(Making { req: None, step: Step::Create, name: "narrator".into(), file, asked, project });
+}
+
+/// The voice that is being made of a file, as a job on the track that will get it.
+pub(super) fn job(s: &AppState, project: &str) -> Option<redub::turn::VoiceJob> {
+    let making = s.redub.editor.making.as_ref().filter(|m| m.project == project)?;
+    Some(redub::turn::VoiceJob {
+        item: None,
+        order: making.asked.order.clone(),
+        voice: making.name.clone(),
+        said: tf("editor.making_voice", &[("name", &making.name)]),
+        part: None,
+    })
 }
 
 fn send(s: &mut AppState, making: Making, (method, params): protocol::Request) {

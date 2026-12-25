@@ -247,6 +247,22 @@ impl Order {
         let (from, to) = extent(&self.pieces).unwrap_or_default();
         (from + self.shift, to + self.shift)
     }
+
+    /// The new voice takes the place of some of this row.
+    pub fn touches(&self, row: &Row) -> bool {
+        let same = match &row.voice {
+            Some(voice) => voice.of == self.of,
+            None => self.of.as_ref().is_some_and(|added| row.is_added(&added.file)),
+        };
+        let (from, to) = self.span();
+        same && row.clips.iter().any(|c| c.start < to - 0.02 && c.end() > from + 0.02)
+    }
+
+    /// The new voice takes the place of the whole row.
+    pub fn covers(&self, row: &Row) -> bool {
+        let (from, to) = self.span();
+        self.touches(row) && row.clips.iter().all(|c| c.start > from - 0.02 && c.end() < to + 0.02)
+    }
 }
 
 impl Track {

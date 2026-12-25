@@ -28,47 +28,15 @@ pub(super) use model::{Order, Project};
 pub(super) use view::{Laid, TOOLBAR, toolbar, view};
 
 const PEAKS_PER_S: f64 = 50.0;
-/// The engine keeps the files of as many projects.
-const KEPT: usize = 5;
 /// A press that travels less is a click.
 const CLICK_PT: f32 = 4.0;
 const SHORTEST_VIEW_S: f64 = 1.0;
 const UNDO_STEPS: usize = 100;
 
-/// An edit whose recording made way for another file; it opens again with that recording.
-#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
-pub(super) struct Kept {
-    file: PathBuf,
-    /// Size and time of change of the recording.
-    stamp: Option<(u64, u64)>,
-    project: Project,
-}
-
 pub(super) fn stamp(file: &Path) -> Option<(u64, u64)> {
     let about = FullPath::full(file).ok()?.metadata().ok()?;
     let changed = about.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?;
     Some((about.len(), changed.as_secs()))
-}
-
-/// Another file takes the place of `from`, whose edit is put away. The edit of `to` when there is one.
-pub(super) fn swap(kept: &mut Vec<Kept>, mut left: Editor, from: Option<&Path>, to: &Path) -> Editor {
-    let mut e = left.emptied();
-    if let (Some(project), Some(from)) = (left.project, from) {
-        kept.insert(0, Kept { file: from.to_path_buf(), stamp: stamp(from), project });
-    }
-    let back = kept.iter().position(|k| k.file == to && k.stamp == stamp(to)).map(|i| kept.remove(i).project);
-    kept.retain(|k| k.file != to);
-    kept.truncate(KEPT);
-    e.restore(back);
-    e
-}
-
-pub(super) fn hash_kept(kept: &[Kept], h: &mut impl std::hash::Hasher) {
-    use std::hash::Hash;
-    for k in kept {
-        k.file.hash(h);
-        model::hash(&k.project, h);
-    }
 }
 
 /// A stretch of time on a lane, or on all tracks.
@@ -219,7 +187,6 @@ pub(super) struct Editor {
     reveal: Option<String>,
     menu: Option<Menu>,
     voices: Option<VoiceMenu>,
-    pub(super) results: bool,
     pub(super) export_menu: bool,
 }
 
@@ -230,7 +197,7 @@ impl Editor {
 
     /// Without a project, as the user has set the window up; a voice that is being made goes on.
     pub(super) fn emptied(&mut self) -> Editor {
-        Editor { results: self.results, making: self.making.take(), ..Default::default() }
+        Editor { making: self.making.take(), ..Default::default() }
     }
 
     fn tracks(&self) -> &[Track] {
@@ -353,8 +320,7 @@ pub(super) fn open(s: &mut AppState, project: Project) -> bool {
 
 /// The projects of the edits that can be opened again.
 pub(super) fn edits(s: &AppState) -> impl Iterator<Item = &str> {
-    let kept = s.redub.kept.iter().map(|kept| &kept.project);
-    s.redub.editor.project.iter().chain(kept).map(|project| project.id.as_str())
+    s.redub.editor.project.iter().chain(s.redub.projects.tracks()).map(|project| project.id.as_str())
 }
 
 fn preview_path(s: &AppState) -> Option<&PathBuf> {
@@ -688,7 +654,7 @@ fn on_added(s: &mut AppState, got: TrackFile, asked: Adding) {
 
 /// The order of a voice that waits or is being made is on the tracks from here on.
 pub(super) fn voice_ordered(s: &mut AppState, item: u64) {
-    editor(s).reveal = Some(view::job_key(item));
+    editor(s).reveal = Some(view::job_key(Some(item)));
 }
 
 /// Puts a made voice into the edit it was ordered for, also when another file is open now.
@@ -712,9 +678,9 @@ pub(super) fn voice_made(s: &mut AppState, project: &str, order: &Order, voice_i
             e.read_peaks();
         }
         done
-    } else if let Some(kept) = s.redub.kept.iter_mut().find(|k| k.project.id == project) {
-        let done = put(&mut kept.project.tracks);
-        kept.project.personal |= done && personal;
+    } else if let Some(kept) = s.redub.projects.change_tracks(project) {
+        let done = put(&mut kept.tracks);
+        kept.personal |= done && personal;
         done
     } else {
         false
