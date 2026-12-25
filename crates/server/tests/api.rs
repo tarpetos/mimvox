@@ -602,13 +602,13 @@ async fn openai_speech() {
     assert_eq!(res.status(), StatusCode::BAD_REQUEST);
 
     let body = json!({ "input": "Hi.", "voice": "fake-voice", "response_format": "wav", "quality": "fast",
-                       "accent": "native-us", "exact_stress": false });
+                       "accent": "native-us", "exact_stress": false, "normox": true });
     assert_eq!(speech(body).await.unwrap().status(), StatusCode::OK);
     let sent: Value =
         serde_json::from_str(&std::fs::read_to_string(setup.data().join("tts.generate.json")).unwrap()).unwrap();
     assert_eq!(
-        (&sent["quality"], &sent["accent"], &sent["exact_stress"]),
-        (&json!("fast"), &json!("native-us"), &json!(false))
+        (&sent["quality"], &sent["accent"], &sent["exact_stress"], &sent["normox"]),
+        (&json!("fast"), &json!("native-us"), &json!(false), &json!(true))
     );
 
     let models: Value = client.get(server.url("/v1/models")).send().await.unwrap().json().await.unwrap();

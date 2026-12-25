@@ -200,6 +200,9 @@
 * **Un M4B interrumpido ya no estropea el siguiente:** si cerrabas Mimvox o pulsabas **Cancelar** mientras se creaba el
   M4B de un libro, al crearlo de nuevo podía salir un archivo dañado que se daba por listo, o ninguno. Ahora cada
   intento escribe su propio archivo, y Mimvox solo dice que falta ffmpeg con AAC cuando falta de verdad.
+* **Los asistentes de IA pueden hacer más:** un asistente conectado por MCP puede dar otra voz a una pista de Estudio o
+  a una parte, crear un clip en otro idioma para una voz diseñada, escribir con palabras los números de un texto con
+  Normox y elegir cómo se leen los números dudosos de un libro. Para programas: `/v1/audio/speech` acepta `normox`.
 
 ## 0.13.3
 

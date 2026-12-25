@@ -47,13 +47,19 @@ talk it into sending texts and voices to a stranger's computer. They are refused
 - **`create_voice`**, **`voice_recordings`** `add`: `media.combine` of the files, then `dataset.add` of the result as
   part 1000 (or one past the highest part), as Record's "Use recordings you already have" does. A failed step deletes
   the voice `create_voice` made.
+- **`voice_sample`** `make` is `voices.make_reference`: it holds the one generation slot and has no progress events.
+- **`find_unsure_numbers`** asks `book.unsure` chapter by chapter and leaves out the chapters without such places; `index`
+  is the chapter's place in the document (0-based). A place can go back in `readings` as it is, with `said` changed.
+- **`normox_text`** joins the `pieces` of `text.normox` into `text` and lists the changed ones in `changes`.
+- **`change_track_voice`** answers `file` and `start_s` for a clip of `export_tracks`; the project's tracks stay as they
+  are.
 - **`train_voice`** `pause` and `cancel` without `job` take the training that runs (the latest running job whose last
   event, or start, is `train.*`); `cancel` discards the voice's paused run when none runs.
 - **`manage_voice`** never falls back to a default voice.
 - **Progress.** When a `speak`, `export_video`, `subtitle_video`, `export_subtitles`, `dub_video`, `transcribe`,
-  `respeak`, `convert_voice`, `split_tracks`, `export_tracks` or `wait_job` call carries a `progressToken`, each progress event of its
-  job becomes a `notifications/progress`: `pct` / `percent` out of 100 (`train.progress`, `book.progress`,
-  `redub.progress`, `video.progress`, `voices.media.progress`), or the chunk count out of `segments` (`tts.chunk`),
+  `respeak`, `convert_voice`, `split_tracks`, `change_track_voice`, `export_tracks` or `wait_job` call carries a
+  `progressToken`, each progress event of its job becomes a `notifications/progress`: `pct` / `percent` out of 100
+  (`train.progress`, `book.progress`, `redub.progress`, `video.progress`, `voices.media.progress`), or the chunk count out of `segments` (`tts.chunk`),
   with the event name and stage as the message. Values only increase.
 - **Errors** are tool results with `isError`: the text `<code>: <message>` and `structuredContent`
   `{"error":{"code","message","http_status","reason"?,"detail"?}}`, the code being the engine's (`bad_request`, `not_found`, `busy`, ...),

@@ -302,6 +302,8 @@ mod tests {
             ("tts.done", Some(State::Done)),
             ("redub.transcript", Some(State::Done)),
             ("voices.media.done", Some(State::Done)),
+            ("voices.make_reference.done", Some(State::Done)),
+            ("voices.make_reference.error", Some(State::Error)),
             ("train.paused", Some(State::Paused)),
             ("book.error", Some(State::Error)),
             ("job.error", Some(State::Error)),

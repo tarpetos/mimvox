@@ -343,7 +343,7 @@ curl http://127.0.0.1:8765/rpc -H "Content-Type: application/json" -d '{"method"
 With a token, add `-H "Authorization: Bearer <token>"`. `voice` is a voice's name or id, and `response_format` one of
 `mp3` (the default), `wav`, `flac`, `opus`, `aac` and `pcm` (24 kHz, as OpenAI's). `model` is `mimvox` (the best
 installed model for the language) or one of the installed models that `/v1/models` lists; `quality`, `accent`,
-`voice_match`, `expressiveness` and `exact_stress` work as in the app. `/v1/audio/transcriptions` writes down the
+`voice_match`, `expressiveness`, `exact_stress` and `normox` work as in the app. `/v1/audio/transcriptions` writes down the
 speech of a file (`-F file=@talk.mp3 -F language=de`, as OpenAI's, with `response_format` `json`, `text`, `srt`,
 `vtt` or `verbose_json`). The interactive reference at `/docs` lists every engine method with an example.
 
@@ -542,14 +542,15 @@ The tools:
 | `list_voices`, `list_models`, `speak` | your voices; the installed models with their languages and speech marks; text in a voice, saved in your results and handed back to the assistant as audio |
 | `create_voice` | a new voice from recordings you already have (audio or video files), as Voice > Record makes it, or from a voice bundle |
 | `voice_recordings` | a voice's recordings: list them, add more files, remove one, take the noise out of one |
-| `voice_sample` | a voice's sample per language, so speech in that language keeps its native accent |
+| `voice_sample` | a voice's sample per language, so speech in that language keeps its native accent; for a designed voice, which nobody can record, Mimvox makes the sample |
 | `manage_voice` | rename a voice, delete it, or export it as a voice bundle |
 | `train_voice` | train a voice (start, pause, resume, cancel, status) for a closer likeness |
 | `design_voice`, `list_design_takes`, `keep_design_take`, `delete_design_take` | a new voice from a description, as the Design tab makes it |
 | `import_text`, `find_speakers`, `start_book`, `book_status`, `pause_book`, `resume_book`, `manage_book` | a document read as an audiobook, in one voice or with the men and women in their own voices; chapters added or read again, its settings changed |
+| `normox_text`, `find_unsure_numbers` | the numbers, dates and units of a text written as words by [Normox](#numbers-dates-and-units-as-words-normox); the places of a book where Normox is not sure, so that the assistant can choose how they are said |
 | `transcribe` | the speech of a file as timed lines, optionally translated |
 | `respeak`, `convert_voice`, `dub_video`, `subtitle_video`, `split_tracks` | Edit's Re-speak, Convert voice, Translate & dub, Subtitle video (photos over the sound, optionally fading) and Studio, each in one call |
-| `add_track_audio`, `export_tracks` | Your own audio in a project of `split_tracks`, and the mix of its tracks as edited (muted tracks, parts left out, clips added), as audio or with the original picture |
+| `add_track_audio`, `change_track_voice`, `export_tracks` | Your own audio in a project of `split_tracks`, another voice for a track or a part of it, and the mix of its tracks as edited (muted tracks, parts left out, clips added), as audio or with the original picture |
 | `export_subtitles` | timed lines (given, or a file transcribed first) saved as an SRT, WebVTT or SBV subtitle file, to upload to YouTube or open in a player |
 | `export_video` | a video of a result, or of book chapters joined into one episode with a picture and subtitles per chapter; it answers where each chapter starts, for chapter marks |
 | `list_results`, `export_audio`, `delete_result` | your saved results: list them, save one in another format, delete one |

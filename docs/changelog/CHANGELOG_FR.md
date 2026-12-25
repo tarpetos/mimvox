@@ -218,6 +218,10 @@
   du M4B d'un livre, le créer de nouveau pouvait donner un fichier endommagé annoncé comme prêt, ou aucun fichier.
   Chaque essai écrit maintenant son propre fichier, et Mimvox ne dit qu'il manque ffmpeg avec AAC que lorsque c'est
   vrai.
+* **Les assistants IA en font plus :** un assistant connecté par MCP peut donner une autre voix à une piste de Studio ou
+  à une partie, créer un extrait dans une autre langue pour une voix créée, écrire en toutes lettres les nombres d'un
+  texte avec Normox et choisir comment lire les nombres incertains d'un livre. Pour les programmes : `/v1/audio/speech`
+  accepte `normox`.
 
 ## 0.13.3
 

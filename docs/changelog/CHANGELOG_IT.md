@@ -199,6 +199,10 @@
 * **Un M4B interrotto non rovina più il successivo:** se chiudevi Mimvox o premevi **Annulla** mentre veniva creato
   l'M4B di un libro, crearlo di nuovo poteva dare un file danneggiato indicato come pronto, oppure nessun file. Ora ogni
   tentativo scrive un file proprio, e Mimvox dice che manca ffmpeg con AAC solo quando manca davvero.
+* **Gli assistenti IA fanno di più:** un assistente collegato tramite MCP può dare un'altra voce a una traccia di Studio
+  o a una sua parte, creare una clip in un'altra lingua per una voce creata in Design, scrivere in parole i numeri di un
+  testo con Normox e scegliere come leggere i numeri incerti di un libro. Per i programmi: `/v1/audio/speech` accetta
+  `normox`.
 
 ## 0.13.3
 

@@ -233,12 +233,13 @@ def line_count(part):
 
 
 def later(prefix, stage, finish):
-    """A job of one progress event, then the end event finish() returns as (event, data)."""
+    """A job of one progress event, none without a stage, then the end event finish() returns as (event, data)."""
     job = next_job()
 
     def run():
         time.sleep(0.3)  # after the answer with the job, as the engine sends them
-        send({"event": f"{prefix}.progress", "job": job, "data": {"stage": stage, "pct": 50.0}})
+        if stage:
+            send({"event": f"{prefix}.progress", "job": job, "data": {"stage": stage, "pct": 50.0}})
         time.sleep(0.2)
         if job in CANCELLED:
             send({"event": f"{prefix}.error", "job": job, "data": {"code": "cancelled", "message": "cancelled"}})
@@ -379,6 +380,23 @@ def redub_tracks_voice(data_dir, params):
         return "redub.done", {**done, **times, "voice_id": params["voice_id"]}
 
     return later("redub", "convert", finish)
+
+
+def make_reference(params):
+    voice, lang = voice_of(params), params["language"]
+
+    def finish():
+        voice["references"] = sorted({*voice.get("references", []), lang})
+        done = {"id": voice["id"], "language": lang, "duration_s": 9.0, "references": voice["references"]}
+        return "voices.make_reference.done", done
+
+    return later("voices.make_reference", None, finish)
+
+
+def book_unsure(params):
+    before, was, after = params["text"].partition("1984")
+    said = {"said": "nineteen eighty-four", "others": ["one thousand nine hundred eighty-four"]}
+    return {"places": [{"before": before[-40:], "was": was, "after": after[:40], **said}] if was else []}
 
 
 def redub_tracks_export(data_dir):
@@ -808,6 +826,9 @@ def handle(data_dir, req):
             result = later(
                 "voices.media", "pool", lambda: ("voices.media.done", {"language": lang, "duration_s": 10.0})
             )
+        elif method == "voices.make_reference":
+            recorded(data_dir, method, params)
+            result = make_reference(params)
         elif method == "voices.remove_reference":
             voice = voice_of(params)
             if params["language"] not in voice.get("references", []):
@@ -849,6 +870,14 @@ def handle(data_dir, req):
                 "message": "fake",
                 "parts": [],
             }
+        elif method == "text.normox":
+            recorded(data_dir, method, params)
+            before, was, after = params["text"].partition("5 km")
+            changed = {"text": "five kilometers", "was": was, "sure": False, "others": ["fifth kilometer"]}
+            result = {"pieces": [{"text": before}, changed, {"text": after}] if was else [{"text": before}]}
+        elif method == "book.unsure":
+            recorded(data_dir, method, params)
+            result = book_unsure(params)
         elif method == "tts.generate":
             recorded(data_dir, method, params)
             if not any(v["id"] == params.get("voice_id") for v in VOICES):
@@ -906,9 +935,11 @@ def handle(data_dir, req):
             recorded(data_dir, method, params)
             result = redub_tracks_export(data_dir)
         elif method in ("video.cancel", "redub.cancel"):
+            recorded(data_dir, method, params)
             CANCELLED.add(params.get("job"))
             result = {"cancelled": True}
         elif method == "tts.cancel":
+            recorded(data_dir, method, params)
             CANCELLED.add(params.get("job"))
             result = {}
         elif method == "outputs.list":

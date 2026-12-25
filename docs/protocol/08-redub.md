@@ -134,13 +134,15 @@ GPU meanwhile (`not_ready` with the `reason` `paused`; the preload is not done a
   result. `pct` shares: subtitles 3, encode 85 (it follows ffmpeg's progress), save 12.
 - `result_mode: "dub"` (with `respeak`) only changes what the result's sidecar records: the finish of a reviewed
   Translate & dub is a respeak the app lists as a dub.
-- `convert`: the voice's RVC model is run over the **whole source** (voice, noise and music alike) in chunks of about
+- `convert`: the converter (the RVC model of a trained voice, else the zero-shot converter with the voice's reference
+  clip) is run over the **whole source** (voice, noise and music alike) in chunks of about
   15-30 s cut at the quietest point (a pause), then joined. With `output:"video"` or `keep_background:true` it runs
   over the **separated voice** instead and the background is mixed back in (or left out), see
   [Video output](#video-output-output-keep_background); without the music-removal model it falls back to the whole
   track and `background_note` says so. The result
-  has exactly the source's length, so the original timing is kept. Silent stretches are copied. The voice must be
-  trained. `expressiveness` and `segments` are ignored.
+  has exactly the source's length, so the original timing is kept. Silent stretches are copied. For a voice
+  that is not trained, without the zero-shot converter the answer is `bad_request` with the `reason` `not_trained`.
+  `expressiveness` and `segments` are ignored.
 - `respeak`: `text` is whitespace-normalised, an emptied segment
   stays silent, unsorted input is sorted by `start`. Each segment is spoken with the normal speech
   pipeline (OmniVoice, then RVC when the voice is trained and `voice_match > 0`; an untrained voice answers zero-shot

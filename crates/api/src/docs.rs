@@ -465,6 +465,7 @@ pub fn spec() -> Value {
                 "accent": { "type": "string", "enum": ["own", "native-us"], "description": "Not in OpenAI's API, as tts.generate's" },
                 "native_voice": { "type": "string", "enum": ["auto", "male", "female"], "description": "Not in OpenAI's API, as tts.generate's" },
                 "exact_stress": { "type": "boolean", "description": "Not in OpenAI's API, as tts.generate's" },
+                "normox": { "type": "boolean", "description": "Not in OpenAI's API, as tts.generate's" },
             },
         } } } },
         "responses": speech_responses,

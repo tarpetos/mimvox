@@ -18,7 +18,7 @@ use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
 const WAIT: Duration = Duration::from_secs(30);
-const TOOLS: [&str; 37] = [
+const TOOLS: [&str; 40] = [
     "engine_call",
     "list_voices",
     "list_models",
@@ -30,6 +30,8 @@ const TOOLS: [&str; 37] = [
     "import_text",
     "start_book",
     "find_speakers",
+    "find_unsure_numbers",
+    "normox_text",
     "book_status",
     "pause_book",
     "resume_book",
@@ -50,6 +52,7 @@ const TOOLS: [&str; 37] = [
     "convert_voice",
     "split_tracks",
     "add_track_audio",
+    "change_track_voice",
     "export_tracks",
     "export_audio",
     "list_results",
@@ -244,6 +247,27 @@ impl Mcp {
         let res = self.call(name, args).await;
         assert_eq!(res["isError"], true, "{name}: {res}");
         res
+    }
+
+    /// Cancels a call as soon as the engine has `method`, and returns the error the job ended with.
+    async fn cancelled(&mut self, data: &Path, name: &str, args: Value, method: &str, job: &str) -> Value {
+        let marker = data.join(format!("{method}.json"));
+        let _ = std::fs::remove_file(&marker);
+        let id = self.next_id;
+        self.next_id += 1;
+        let call = json!({ "name": name, "arguments": args });
+        self.send(json!({ "jsonrpc": "2.0", "id": id, "method": "tools/call", "params": call })).await;
+        tokio::time::timeout(WAIT, async {
+            while !marker.is_file() {
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+        })
+        .await
+        .unwrap_or_else(|_| panic!("{name} did not call {method}"));
+        let cancel = json!({ "requestId": id, "reason": "test" });
+        self.send(json!({ "jsonrpc": "2.0", "method": "notifications/cancelled", "params": cancel })).await;
+        let res = self.err("wait_job", json!({ "job": job, "timeout_s": 20 })).await;
+        res["structuredContent"]["error"]["code"].clone()
     }
 
     fn progress(&mut self, token: &str) -> Vec<Value> {
@@ -466,6 +490,73 @@ async fn speaking_options_samples_and_books() {
     assert_eq!((&reread["chapters"], &reread["voices"]), (&json!([0]), &json!({ "women": null })));
     let deleted = mcp.ok("manage_book", json!({ "id": book, "action": "delete" })).await;
     assert_eq!(deleted["done"], "book.delete");
+}
+
+#[tokio::test]
+async fn samples_made_for_a_voice() {
+    let api = api(None).await;
+    let home = tempfile::tempdir().unwrap();
+    let mut mcp = Mcp::start(&api.url, home.path(), &[], &[]).await;
+
+    let args = json!({ "voice": "fake voice", "action": "make", "language": "de" });
+    let made = mcp.ok("voice_sample", args.clone()).await;
+    assert_eq!((&made["voice_id"], &made["references"]), (&json!("fake-voice"), &json!(["de"])), "{made}");
+    assert_eq!(sent(&api.data, "voices.make_reference"), json!({ "id": "fake-voice", "language": "de" }));
+    assert_eq!(mcp.ok("job_status", json!({ "job": "job1" })).await["event"], "voices.make_reference.done");
+    let res = mcp.err("voice_sample", json!({ "voice": "fake voice", "action": "make" })).await;
+    assert_eq!(code(&res), "bad_request");
+
+    let ended = mcp.cancelled(&api.data, "voice_sample", args, "voices.make_reference", "job2").await;
+    assert_eq!(ended, "cancelled");
+    assert_eq!(sent(&api.data, "tts.cancel"), json!({ "job": "job2" }));
+}
+
+#[tokio::test]
+async fn numbers_as_words_and_unsure_ones() {
+    let api = api(None).await;
+    let home = tempfile::tempdir().unwrap();
+    let mut mcp = Mcp::start(&api.url, home.path(), &[], &[]).await;
+
+    let read = mcp.ok("normox_text", json!({ "text": "I ran 5 km today.", "language": "en" })).await;
+    let change = json!({ "was": "5 km", "said": "five kilometers", "sure": false, "others": ["fifth kilometer"] });
+    assert_eq!(read, json!({ "text": "I ran five kilometers today.", "changes": [change] }));
+    assert_eq!(sent(&api.data, "text.normox"), json!({ "text": "I ran 5 km today.", "language": "en" }));
+
+    let doc = api.data.join("book.txt");
+    std::fs::write(&doc, "A Year\nChapter 1\nNothing here.\nChapter 2\nIt was 1984 then.\n").unwrap();
+    let found = mcp.ok("find_unsure_numbers", json!({ "path": doc })).await;
+    assert_eq!((&found["language"], &found["searched"]), (&json!("en"), &json!(2)));
+    let chapters = found["chapters"].as_array().unwrap();
+    assert_eq!((chapters.len(), &chapters[0]["index"]), (1, &json!(1)), "{found}");
+    let asked = json!({ "text": "It was 1984 then.", "title": "Chapter 2", "language": "en" });
+    assert_eq!(sent(&api.data, "book.unsure"), asked);
+    let picked = mcp.ok("find_unsure_numbers", json!({ "path": doc, "chapter_indexes": [1] })).await;
+    assert_eq!((&picked["chapters"], &picked["searched"]), (&found["chapters"], &json!(1)));
+    let given = json!([{ "title": "One", "text": "In 1984." }]);
+    let res = mcp.err("find_unsure_numbers", json!({ "chapters": given })).await;
+    assert_eq!(code(&res), "bad_request", "no language is known");
+
+    let mut place = chapters[0]["places"][0].clone();
+    place["said"] = place["others"][0].clone();
+    let readings = json!([{ "before": "It was ", "was": "1984", "after": " then.",
+                            "said": "one thousand nine hundred eighty-four" }]);
+    let started = mcp.ok("start_book", json!({ "path": doc, "normox": true, "readings": [place] })).await;
+    let start = sent(&api.data, "book.start");
+    assert_eq!((&start["normox"], &start["readings"]), (&json!(true), &readings));
+    mcp.ok("wait_job", json!({ "job": started["job"] })).await;
+    let more = json!([{ "title": "Three", "text": "Also 1984." }]);
+    for (args, method) in [
+        (json!({ "action": "settings", "readings": [place] }), "book.settings"),
+        (json!({ "action": "reread", "readings": [place] }), "book.reread"),
+        (json!({ "action": "add_chapters", "chapters": more, "readings": [place] }), "book.add"),
+    ] {
+        let mut args = args;
+        args["id"] = started["id"].clone();
+        mcp.ok("manage_book", args).await;
+        assert_eq!(sent(&api.data, method)["readings"], readings, "{method}");
+    }
+    mcp.ok("manage_book", json!({ "id": started["id"], "action": "settings", "m4b": true })).await;
+    assert!(sent(&api.data, "book.settings").get("readings").is_none());
 }
 
 #[tokio::test]
@@ -931,6 +1022,23 @@ async fn transcripts_respeak_and_convert() {
     let added = mcp.ok("add_track_audio", json!({ "project": split["project"], "path": video })).await;
     assert_eq!(added["name"], "clip.mp4", "{added}");
     let clip = |file: &Value, at: f64| json!({ "file": file, "start_s": at, "offset_s": 0.0, "length_s": 0.5 });
+    let project = &split["project"];
+    let part = json!([clip(&tracks[0]["file"], 0.25)]);
+    let args = json!({ "project": project, "clips": part, "voice": "fake voice", "voice_match": 0.5 });
+    let req =
+        json!({ "name": "change_track_voice", "arguments": args.clone(), "_meta": { "progressToken": "p-voice" } });
+    let res = mcp.request("tools/call", req).await;
+    let changed = &res["result"]["structuredContent"];
+    assert_eq!((&changed["start_s"], &changed["duration_s"]), (&json!(0.25), &json!(0.5)), "{res}");
+    assert_eq!((&changed["project"], &changed["voice_id"]), (project, &json!("fake-voice")));
+    assert!(Path::new(changed["path"].as_str().unwrap()).is_file() && changed["file"].is_string());
+    assert!(!mcp.progress("p-voice").is_empty());
+    let asked = json!({ "project": project, "clips": part, "voice_id": "fake-voice", "voice_match": 0.5 });
+    assert_eq!(sent(&api.data, "redub.tracks_voice"), asked);
+    let job = changed["job"].as_str().unwrap();
+    let next = format!("job{}", job.trim_start_matches("job").parse::<u32>().unwrap() + 1);
+    assert_eq!(mcp.cancelled(&api.data, "change_track_voice", args, "redub.tracks_voice", &next).await, "cancelled");
+    assert_eq!(sent(&api.data, "redub.cancel"), json!({ "job": next }));
     let mixed = json!([
         { "muted": false, "clips": [clip(&tracks[0]["file"], 0.0), clip(&added["file"], 0.5)] },
         { "muted": true, "clips": [] },

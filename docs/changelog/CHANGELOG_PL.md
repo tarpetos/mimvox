@@ -196,6 +196,9 @@
 * **Przerwane M4B nie psuje następnego:** jeśli podczas tworzenia M4B książki zamknięto Mimvox lub naciśnięto
   **Anuluj**, ponowne tworzenie mogło dać uszkodzony plik oznaczony jako gotowy albo żaden. Teraz każda próba zapisuje
   własny plik, a Mimvox pisze o braku ffmpeg z AAC tylko wtedy, gdy naprawdę go brakuje.
+* **Asystenci AI mogą więcej:** asystent połączony przez MCP może nadać ścieżce w Studiu lub jej fragmentowi inny głos,
+  utworzyć próbkę w innym języku dla zaprojektowanego głosu, zapisać liczby w tekście słowami za pomocą Normox i wybrać,
+  jak czytać niepewne liczby w książce. Dla programów: `/v1/audio/speech` przyjmuje `normox`.
 
 ## 0.13.3
 

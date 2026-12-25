@@ -180,6 +180,9 @@
 * **Zastavené M4B nepokazí to další:** když jste Mimvox zavřeli nebo stiskli **Zrušit**, zatímco se vytvářelo M4B knihy,
   mohl při dalším pokusu vzniknout poškozený soubor označený jako hotový, nebo žádný. Každý pokus teď zapisuje do
   vlastního souboru a Mimvox píše, že chybí ffmpeg s AAC, jen když opravdu chybí.
+* **Asistenti AI toho umí víc:** asistent připojený přes MCP může dát stopě ve Studiu nebo její části jiný hlas,
+  vytvořit pro navržený hlas nahrávku v jiném jazyce, přepsat čísla v textu na slova pomocí Normox a vybrat, jak číst
+  nejistá čísla v knize. Pro programy: `/v1/audio/speech` přijímá `normox`.
 
 ## 0.13.3
 

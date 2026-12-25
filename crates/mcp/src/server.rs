@@ -334,6 +334,18 @@ pub struct Chapter {
     pub text: String,
 }
 
+#[derive(Debug, Deserialize, Serialize, JsonSchema)]
+pub struct Reading {
+    /// What stands before the place on its line, as find_unsure_numbers gave it.
+    pub before: String,
+    /// The number, date or short form as it is in the text.
+    pub was: String,
+    /// What stands after the place on its line, as find_unsure_numbers gave it.
+    pub after: String,
+    /// The words to say there: one of the place's others, or your own.
+    pub said: String,
+}
+
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct StartBookArgs {
     /// A document on the API's machine to read (imported as import_text does). Give this or chapters.
@@ -387,6 +399,35 @@ pub struct StartBookArgs {
     /// twice and leaves the lines the two readings disagree on to the narrator).
     #[serde(default)]
     pub cast: Option<Cast>,
+    /// With normox: how to say places Normox is not sure of, picked from find_unsure_numbers. The book's text keeps
+    /// the digits.
+    #[serde(default)]
+    pub readings: Option<Vec<Reading>>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct FindUnsureNumbersArgs {
+    /// A document on the API's machine (imported as import_text does). Give this or chapters.
+    #[serde(default)]
+    pub path: Option<String>,
+    /// The chapters, instead of a document.
+    #[serde(default)]
+    pub chapters: Option<Vec<Chapter>>,
+    /// Only these chapters of the document (0-based indexes, as import_text lists them).
+    #[serde(default)]
+    pub chapter_indexes: Option<Vec<usize>>,
+    /// Language code of the text, one of the normox_languages of list_models; default: the document's detected
+    /// language. Use the same as start_book.
+    #[serde(default)]
+    pub language: Option<String>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct NormoxTextArgs {
+    /// The text; speech marks in it stay as they are.
+    pub text: String,
+    /// Its language code, one of the normox_languages of list_models.
+    pub language: String,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -957,7 +998,7 @@ pub struct AddTrackAudioArgs {
 
 #[derive(Debug, Deserialize, Serialize, JsonSchema)]
 pub struct MixClip {
-    /// A file of the project, as split_tracks or add_track_audio named it.
+    /// A file of the project, as split_tracks, add_track_audio or change_track_voice named it.
     pub file: String,
     /// Where the piece starts in the mix, seconds.
     pub start_s: f64,
@@ -965,6 +1006,23 @@ pub struct MixClip {
     pub offset_s: f64,
     /// Its length, seconds.
     pub length_s: f64,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct ChangeTrackVoiceArgs {
+    /// The project from split_tracks.
+    pub project: String,
+    /// The pieces of one track to make anew: the whole track as one clip, or a part of it.
+    pub clips: Vec<MixClip>,
+    /// A voice's id or name (case-insensitive); default: the first voice of list_voices.
+    #[serde(default)]
+    pub voice: Option<String>,
+    /// How closely a trained voice's timbre follows its recordings, 0 to 1 (RVC index rate); default 1.
+    #[serde(default)]
+    pub voice_match: Option<f64>,
+    /// Seconds to wait (default 1800); after that the job goes on and wait_job follows it.
+    #[serde(default)]
+    pub timeout_s: Option<u64>,
 }
 
 #[derive(Debug, Deserialize, Serialize, JsonSchema)]
@@ -1052,6 +1110,7 @@ pub enum SampleAction {
     #[default]
     List,
     Add,
+    Make,
     Remove,
 }
 
@@ -1059,20 +1118,21 @@ pub enum SampleAction {
 pub struct VoiceSampleArgs {
     /// Voice id or name (case-insensitive).
     pub voice: String,
-    /// list (default): the languages with their own sample; add (paths, language); remove (language).
+    /// list (default): the languages with their own sample; add (paths, language); make (language); remove (language).
     #[serde(default)]
     pub action: Option<SampleAction>,
     /// add: recordings of the same speaker on the API's machine, audio or video; the best 8-12 s become the sample.
     #[serde(default)]
     pub paths: Option<Vec<String>>,
-    /// add, remove: ISO 639-1 code of the language spoken in the sample. Speech in that language then copies it,
-    /// with its accent; add without it replaces the voice's main sample.
+    /// add, make, remove: ISO 639-1 code of the language spoken in the sample. Speech in that language then copies it,
+    /// with its accent; add without it replaces the voice's main sample. make: one of the clip_languages of
+    /// engine_call hello.
     #[serde(default)]
     pub language: Option<String>,
     /// add: remove background music first, as in create_voice.
     #[serde(default)]
     pub remove_music: Option<bool>,
-    /// add: seconds to wait (default 1800); after that it goes on and wait_job follows it.
+    /// add, make: seconds to wait (default 1800); after that it goes on and wait_job follows it.
     #[serde(default)]
     pub timeout_s: Option<u64>,
 }
@@ -1128,6 +1188,10 @@ pub struct ManageBookArgs {
     /// add_chapters, reread, settings: as for start_book.
     #[serde(default)]
     pub normox: Option<bool>,
+    /// add_chapters, reread, settings: as for start_book. The list takes the place of the book's list, so give the
+    /// places of every chapter still to be read; settings while the book is read: used only after a pause.
+    #[serde(default)]
+    pub readings: Option<Vec<Reading>>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -1637,6 +1701,7 @@ impl Mimvox {
         self.events_ready().await?;
         let started = self.api.rpc(method, params).await?;
         let job = started["job"].as_str().unwrap_or_default().to_string();
+        self.events.started(&job, method);
         let ran = self.follow(&job, cancel_method, timeout, progress, cancel).await?;
         Ok((job, ran))
     }
@@ -2133,6 +2198,18 @@ impl Mimvox {
                 };
                 r
             }
+            SampleAction::Make => {
+                let language =
+                    language.ok_or_else(|| ApiError::new("bad_request", "make needs language: the sample's"))?;
+                let params = json!({ "id": id, "language": language });
+                let timeout = timeout_of(args.timeout_s, VIDEO_TIMEOUT_S);
+                let (job, ran) =
+                    self.run_job("voices.make_reference", params, "tts.cancel", timeout, progress, cancel).await?;
+                let Ran::Done(r) = ran else {
+                    return Ok(still_running(&job, "still making the sample: follow it with wait_job"));
+                };
+                r
+            }
             SampleAction::Remove => {
                 let language =
                     language.ok_or_else(|| ApiError::new("bad_request", "remove needs language: the sample's"))?;
@@ -2185,6 +2262,7 @@ impl Mimvox {
                     ("read_titles", args.read_titles.map(Value::from)),
                     ("exact_stress", args.exact_stress.map(Value::from)),
                     ("normox", args.normox.map(Value::from)),
+                    ("readings", args.readings.map(|r| json!(r))),
                 ],
             );
         }
@@ -2462,6 +2540,36 @@ impl Mimvox {
         self.api.rpc("redub.tracks_add", json!({ "project": args.project, "path": args.path })).await
     }
 
+    async fn change_track_voice_inner(
+        &self,
+        args: ChangeTrackVoiceArgs,
+        progress: Option<&mut Progress>,
+        cancel: &CancellationToken,
+    ) -> Result<CallToolResult, ApiError> {
+        let voice = self.voice(args.voice.as_deref()).await?;
+        let mut params = json!({ "project": args.project, "clips": args.clips, "voice_id": voice["id"] });
+        put(&mut params, [("voice_match", args.voice_match.map(Value::from))]);
+        let timeout = timeout_of(args.timeout_s, VIDEO_TIMEOUT_S);
+        let (job, ran) = self.run_job("redub.tracks_voice", params, "redub.cancel", timeout, progress, cancel).await?;
+        let Ran::Done(r) = ran else {
+            return Ok(still_running(&job, "still changing the voice: follow it with wait_job"));
+        };
+        let path = r["path"].as_str().unwrap_or_default().to_string();
+        let summary = json!({
+            "job": job,
+            "state": "done",
+            "project": r["project"],
+            "voice": voice["name"],
+            "voice_id": voice["id"],
+            "file": r["added"]["file"],
+            "path": path,
+            "uri": file_uri(&path),
+            "start_s": r["start_s"],
+            "duration_s": r["duration_s"],
+        });
+        Ok(with_links(summary, &[&path]))
+    }
+
     async fn export_tracks_inner(
         &self,
         args: ExportTracksArgs,
@@ -2591,6 +2699,7 @@ impl Mimvox {
             ("model", args.model.map(Value::from)),
             ("voices", Some(Value::Object(voices)).filter(|v| v.as_object().is_some_and(|m| !m.is_empty()))),
             ("cast", args.cast.map(|c| json!(c.as_str()))),
+            ("readings", args.readings.map(|r| json!(r))),
         ];
         for (key, value) in optional.into_iter().chain(args.voicing.params()) {
             if let Some(v) = value {
@@ -2634,6 +2743,46 @@ impl Mimvox {
         found["job"] = json!(job);
         found["state"] = json!("done");
         Ok(ok(found))
+    }
+
+    async fn find_unsure_numbers_inner(
+        &self,
+        args: FindUnsureNumbersArgs,
+        cancel: &CancellationToken,
+    ) -> Result<Value, ApiError> {
+        let text = self.book_text(args.path, args.chapters, args.chapter_indexes.as_deref()).await?;
+        let language = args.language.or(text.language).ok_or_else(|| {
+            ApiError::new("bad_request", "the language of the text is not known: give language, its code")
+        })?;
+        let mut unsure = Vec::new();
+        for (i, chapter) in text.chapters.iter().enumerate() {
+            let params = json!({ "text": chapter["text"], "title": chapter["title"], "language": language });
+            let found = tokio::select! {
+                found = self.api.rpc("book.unsure", params) => found?,
+                _ = cancel.cancelled() => return Err(ApiError::new("cancelled", "the request was cancelled")),
+            };
+            if found["places"].as_array().is_some_and(|p| !p.is_empty()) {
+                let index = chapter["number"].as_u64().map_or(i as u64, |n| n - 1);
+                unsure.push(json!({ "index": index, "title": chapter["title"], "places": found["places"] }));
+            }
+        }
+        Ok(json!({ "language": language, "searched": text.chapters.len(), "chapters": unsure }))
+    }
+
+    async fn normox_text_inner(&self, args: NormoxTextArgs) -> Result<Value, ApiError> {
+        let read = self.api.rpc("text.normox", json!({ "text": args.text, "language": args.language })).await?;
+        let pieces = read["pieces"].as_array().cloned().unwrap_or_default();
+        let text: String = pieces.iter().filter_map(|p| p["text"].as_str()).collect();
+        let changes: Vec<Value> = pieces
+            .iter()
+            .filter(|p| p["was"].is_string())
+            .map(|p| {
+                let mut change = json!({ "was": p["was"], "said": p["text"], "sure": p["sure"] != false });
+                put(&mut change, [("others", p.get("others").cloned())]);
+                change
+            })
+            .collect();
+        Ok(json!({ "text": text, "changes": changes }))
     }
 
     async fn download_inner(&self, args: DownloadArgs) -> Result<Value, ApiError> {
@@ -2827,6 +2976,35 @@ impl Mimvox {
     }
 
     #[tool(
+        description = "Find the numbers, dates, units and short forms of a book that Normox may say wrong, before it \
+                       is read with normox: for each chapter with such places, each place as it is in the text (was, \
+                       with before and after), what Normox will say (said) and other readings (others). To have one \
+                       said otherwise, give the place with your words in said to start_book or manage_book as \
+                       readings; leave the right ones out. Normox can also be wrong where it is sure, and it marks no \
+                       places in languages it reads by rules alone. The first use downloads Normox's models (27 MB).",
+        annotations(read_only_hint = true)
+    )]
+    async fn find_unsure_numbers(
+        &self,
+        Parameters(args): Parameters<FindUnsureNumbersArgs>,
+        cancel: CancellationToken,
+    ) -> Result<CallToolResult, ErrorData> {
+        Ok(reply(self.find_unsure_numbers_inner(args, &cancel).await))
+    }
+
+    #[tool(
+        description = "Write the numbers, dates, units and short forms of a text as words with Normox, in the form \
+                       the sentence needs (\"5 km\" becomes \"five kilometers\"). Returns the new text and its changes \
+                       in order: was, said, sure (false: check it) and, for an unsure one, others, its other readings. \
+                       Correct the text where needed and give it to speak without normox; to only hear the words, \
+                       speak with normox does it in one call. The first use downloads Normox's models (27 MB).",
+        annotations(read_only_hint = true)
+    )]
+    async fn normox_text(&self, Parameters(args): Parameters<NormoxTextArgs>) -> Result<CallToolResult, ErrorData> {
+        Ok(reply(self.normox_text_inner(args).await))
+    }
+
+    #[tool(
         description = "One book's status (percent, chapters done, time left, chapter files) or, without id, every \
                        book.",
         annotations(read_only_hint = true)
@@ -2849,16 +3027,16 @@ impl Mimvox {
     }
 
     #[tool(description = "Change a book: add_chapters it lacks, reread chapters (their files are made again), change \
-                          its settings (voice, character voices, M4B, titles, exact stress) for what it reads from \
-                          now on, cancel its reading, or delete it (the chapter files stay). After add_chapters and \
-                          reread, resume_book reads them.")]
+                          its settings (voice, character voices, M4B, titles, exact stress, Normox and its \
+                          readings) for what it reads from now on, cancel its reading, or delete it (the chapter \
+                          files stay). After add_chapters and reread, resume_book reads them.")]
     async fn manage_book(&self, Parameters(args): Parameters<ManageBookArgs>) -> Result<CallToolResult, ErrorData> {
         Ok(reply(self.book_inner(args).await))
     }
 
     #[tool(
-        description = "The latest known state of a background job (speech, book, training, Edit, reference from \
-                       media) as seen by this server since it started: running, done, paused or error, with its \
+        description = "The latest known state of a background job (speech, book, training, Edit, a voice's \
+                       sample) as seen by this server since it started: running, done, paused or error, with its \
                        latest progress and its result.",
         annotations(read_only_hint = true)
     )]
@@ -3069,7 +3247,10 @@ impl Mimvox {
                           shows the languages with their own sample; add makes one from recordings of the speaker in \
                           that language (audio or video on the API's machine, cleaned, the best 8-12 s kept), so \
                           speech in it sounds native, and waits for it; remove deletes one. Without language, add \
-                          replaces the voice's main sample.")]
+                          replaces the voice's main sample. make is for a voice nobody can record, such as one of \
+                          design_voice: dots.tts, when installed, reads a sentence in that language in the voice, \
+                          with a native speaker's pronunciation, and it becomes the sample. Cancelling the call \
+                          stops add and make.")]
     async fn voice_sample(
         &self,
         Parameters(args): Parameters<VoiceSampleArgs>,
@@ -3157,11 +3338,28 @@ impl Mimvox {
         Ok(reply(self.add_track_audio_inner(args).await))
     }
 
+    #[tool(description = "Give a track of split_tracks, or a part of it, another voice (Studio's Change voice): the \
+                          same words, intonation and timing in one of the saved voices. A trained voice comes closer; \
+                          one that is not trained needs the Native accent component. Waits for redub.done and returns \
+                          one new file in the project, with its start_s and duration_s: in export_tracks give a clip \
+                          of it (offset_s 0) in place of the clips named here. Use only the user's own voice or one \
+                          they have permission to use. Cancelling the call stops the job.")]
+    async fn change_track_voice(
+        &self,
+        Parameters(args): Parameters<ChangeTrackVoiceArgs>,
+        meta: RequestMetaObject,
+        peer: Peer<RoleServer>,
+        cancel: CancellationToken,
+    ) -> Result<CallToolResult, ErrorData> {
+        let mut progress = Progress::new(&meta, peer);
+        Ok(self.change_track_voice_inner(args, progress.as_mut(), &cancel).await.unwrap_or_else(|e| fail(&e)))
+    }
+
     #[tool(
         description = "Mix the tracks of split_tracks as edited and save the mix: mute a track, leave a part out by \
-                          giving clips on both sides of it, place added audio with a clip of its file. For a video \
-                          output video keeps the original picture. Waits for redub.done and returns the paths with \
-                          mimvox://file/ links. Cancelling the call stops the job."
+                          giving clips on both sides of it, place added audio or a changed voice with a clip of its \
+                          file. For a video output video keeps the original picture. Waits for redub.done and returns \
+                          the paths with mimvox://file/ links. Cancelling the call stops the job."
     )]
     async fn export_tracks(
         &self,

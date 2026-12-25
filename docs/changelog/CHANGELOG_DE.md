@@ -216,6 +216,10 @@
   haben, während das M4B eines Buchs erstellt wurde, konnte beim nächsten Mal eine beschädigte Datei entstehen, die als
   fertig galt, oder gar keine. Jeder Versuch schreibt jetzt in eine eigene Datei, und Mimvox meldet fehlendes ffmpeg mit
   AAC nur noch, wenn es wirklich fehlt.
+* **KI-Assistenten können mehr:** Ein über MCP verbundener Assistent kann einer Spur im Studio oder einem Teil davon
+  eine andere Stimme geben, für eine gestaltete Stimme einen Clip in einer anderen Sprache erstellen, die Zahlen in
+  einem Text mit Normox als Wörter schreiben und wählen, wie unsichere Zahlen im Buch gelesen werden. Für Programme:
+  `/v1/audio/speech` nimmt `normox` an.
 
 ## 0.13.3
 

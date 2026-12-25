@@ -65,6 +65,7 @@ pub struct SpeechRequest {
     accent: Option<String>,
     native_voice: Option<String>,
     exact_stress: Option<bool>,
+    normox: Option<bool>,
 }
 
 /// `mimvox` (the engine's choice) and the speech models that are installed.
@@ -211,6 +212,7 @@ pub async fn speech(
         ("accent", req.accent.map(Value::from)),
         ("native_voice", req.native_voice.map(Value::from)),
         ("exact_stress", req.exact_stress.map(Value::from)),
+        ("normox", req.normox.map(Value::from)),
     ];
     for (key, value) in extras {
         if let Some(v) = value {

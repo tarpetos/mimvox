@@ -204,6 +204,9 @@
 * **M4B yang terhenti tidak merusak yang berikutnya:** jika Mimvox ditutup atau **Batal** ditekan saat M4B sebuah buku
   dibuat, membuatnya lagi bisa menghasilkan file rusak yang disebut siap, atau tidak ada file sama sekali. Kini setiap
   percobaan menulis filenya sendiri, dan Mimvox mengatakan ffmpeg dengan AAC tidak ada hanya jika memang tidak ada.
+* **Asisten AI bisa lebih banyak:** asisten yang terhubung lewat MCP bisa memberi trek di Studio atau bagiannya suara
+  lain, membuat klip dalam bahasa lain untuk suara hasil desain, menulis angka dalam teks sebagai kata dengan Normox,
+  dan memilih cara membaca angka yang belum pasti dalam buku. Untuk program: `/v1/audio/speech` menerima `normox`.
 
 ## 0.13.3
 

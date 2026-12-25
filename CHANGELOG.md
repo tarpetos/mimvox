@@ -183,6 +183,9 @@
 * **A stopped M4B does not spoil the next one:** when Mimvox was closed or **Cancel** was pressed while it made the M4B
   of a book, making it again could give a broken file that was called ready, or none at all. Each try now writes a file
   of its own, and Mimvox says that ffmpeg with AAC is missing only when it is.
+* **AI assistants can do more:** an assistant connected through MCP can give a track in Studio, or a part of it, another
+  voice, make a clip in another language for a designed voice, write the numbers in a text as words with Normox, and
+  choose how a book's unsure numbers are said. For programs, `/v1/audio/speech` takes `normox`.
 
 ## 0.13.3
 

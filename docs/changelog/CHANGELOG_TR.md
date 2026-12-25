@@ -194,6 +194,10 @@
 * **Yarıda kalan M4B sonrakini bozmuyor:** bir kitabın M4B'si oluşturulurken Mimvox kapatılırsa veya **İptal** düğmesine
   basılırsa, yeniden oluşturunca hazır denilen bozuk bir dosya çıkabiliyor ya da hiç dosya çıkmıyordu. Artık her deneme
   kendi dosyasına yazıyor ve Mimvox, AAC destekli ffmpeg'in olmadığını yalnızca gerçekten yoksa söylüyor.
+* **Yapay zekâ asistanları daha fazlasını yapabiliyor:** MCP ile bağlanan bir asistan Stüdyo'daki bir parçaya veya bir
+  bölümüne başka bir ses verebilir, tasarlanan bir ses için başka bir dilde klip oluşturabilir, bir metindeki sayıları
+  Normox ile sözcüklerle yazabilir ve kitaptaki emin olunmayan sayıların nasıl okunacağını seçebilir. Programlar için:
+  `/v1/audio/speech` artık `normox` alıyor.
 
 ## 0.13.3
 
