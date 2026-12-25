@@ -175,6 +175,9 @@
   nachdem Mimvox die Sprecher in einem Buch gefunden hatte und die Sprachmodelle wieder geladen wurden, ließ die
   Sprachausgabe bis zum Neustart von Mimvox stehen. Die Modelle werden jetzt fertig geladen, und Pausieren und Abbrechen
   wirken sofort.
+* **Ein abgebrochenes Buch wird neu gezählt:** Nach **Abbrechen** zählte der gelöschte Ton unfertiger Kapitel beim
+  erneuten Lesen des Buchs weiter mit, sodass die Länge und die Restzeit zu lang angezeigt wurden. Jetzt zählt nur der
+  Ton, der wirklich da ist.
 * **Später gelesene Kapitel bleiben in der Reihenfolge des Buchs:** wurde ein Buch begonnen, während einige Kapitel
   nicht markiert waren, und wurden diese später gelesen, konnte das M4B die Kapitel in falscher Reihenfolge haben, und
   ein späteres Kapitel konnte die Datei eines anderen mit gleichem Titel ersetzen. Die Datei eines Kapitels trägt jetzt

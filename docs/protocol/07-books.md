@@ -248,7 +248,7 @@ How a book with `voices` is read (`cast.py`):
   `stats/<NNN>.json` and `segments/<NNN>.json`, then the work files go. A chapter that starts again (`book.reread`,
   `book.cancel` of an unfinished one) loses its `segments/<NNN>.json`.
 - `<data>/books/<id>/book.json`: `{"id","title","source","format","created","folder","settings":{...},"licence","words","ref"?,
-  "chapters":[{"title","text","words","file","chars"}],"skipped"?}`; `state.json`: `{"status","current","audio_s","elapsed_s",
+  "chapters":[{"title","text","words","file","chars"}],"skipped"?}`; `state.json`: `{"status","current",
   "chapters":[{"status","segment","segments","bytes","chars_done","chars_spoken","audio_s","elapsed_s","path","duration_s",
   "level","segments_path"}],
   "m4b","error","updated","made_by"?,"speeds"?}`. `made_by`: seconds of speech of the reading by receiver id, `here` for

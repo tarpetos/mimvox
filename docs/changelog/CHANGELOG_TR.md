@@ -157,6 +157,9 @@
 * **Aramadan hemen sonra duraklatma veya iptalde konuşma devam eder:** Mimvox bir kitapta kimin konuştuğunu bulduktan
   hemen sonra, ses modelleri yeniden yüklenirken **Duraklat** veya **İptal** seçilince konuşma, Mimvox yeniden
   başlatılana kadar duruyordu. Modellerin yüklenmesi artık tamamlanıyor, duraklatma ve iptal de hemen etkili oluyor.
+* **İptal edilen kitap baştan hesaplanır:** **İptal** düğmesinden sonra, bitmemiş bölümlerin silinen sesi kitap yeniden
+  okunurken hâlâ sayılıyordu; bu yüzden kitabın süresi ve kalan süre fazla görünüyordu. Artık yalnızca gerçekten var
+  olan ses sayılır.
 * **Sonradan okunan bölümler kitabın sırasını korur:** bir kitap bazı bölümler işaretlenmeden başlatılıp bunlar sonra
   okunduğunda, M4B'deki bölümler yanlış sırada olabiliyordu ve sonraki bir bölüm aynı başlıklı başka bir bölümün
   dosyasının yerine geçebiliyordu. Artık bir bölümün dosyası baştan beri kitaptaki numarasını taşır: 3. ve 5.

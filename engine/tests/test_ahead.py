@@ -448,13 +448,17 @@ def test_the_time_left_follows_the_receivers(data, monkeypatch, clock):
     assert all(0.8 < left / really < 1.25 for left, really in together + alone)
 
 
+def made_audio(data, bid):
+    return book.summary(data, *book._load(data, bid))["audio_s"]
+
+
 def test_the_time_left_counts_the_words_that_are_spoken():
     book_ = {"chapters": [{"chars": 100}, {"chars": 100}]}
-    half = {"status": "partial", "chars_done": 150, "chars_spoken": 300}
-    state = {"chapters": [half, {}], "elapsed_s": 30.0}
+    half = {"status": "partial", "chars_done": 150, "chars_spoken": 300, "elapsed_s": 30.0}
+    state = {"chapters": [half, {}]}
     assert book._totals(book_, state)["eta_s"] == 90.0
     speeds = {"total": 2.0, "ready_s": 10.0, "convert_s": 3.0}
-    reading = {**state, "status": "running", "audio_s": 30.0, "speeds": speeds}
+    reading = {"chapters": [{**half, "audio_s": 30.0}, {}], "status": "running", "speeds": speeds}
     assert book._totals(book_, reading)["eta_s"] == (90 - 10) / 2 + 3
     assert book._totals(book_, {**reading, "status": "paused"})["eta_s"] == 45.0
 
@@ -607,7 +611,7 @@ def test_a_book_tells_its_speed_of_now_and_who_made_it(data, clock, real_lanes, 
     monkeypatch.setattr(book, "_complete", lambda *args: made.append(dict(where.made)) or complete(*args))
     ctx, seconds = read(data, bid, clock, Host())
     told = [d for e, d in ctx.events if e == "book.progress" and d["speed"]]
-    audio = book._load(data, bid)[1]["audio_s"]
+    audio = made_audio(data, bid)
     assert told[-1]["speed"] == pytest.approx(audio / seconds, rel=0.25)
     assert "here" in made[0] and len(made[0]) > 1
     assert sum(made[0].values()) == pytest.approx(audio, abs=0.5)
@@ -931,7 +935,7 @@ def test_the_book_is_as_fast_as_the_computers_that_work_on_it(data, clock, three
     assert all(speed == pytest.approx(sum(rows), abs=0.02) for speed, rows in speeds)
     here, of_a, of_b = (sum(rows[i] for _, rows in speeds) / len(speeds) for i in range(3))
     assert of_a / here == pytest.approx(3, rel=0.15) and of_b / here == pytest.approx(2, rel=0.15)
-    assert here + of_a + of_b == pytest.approx(book._load(data, bid)[1]["audio_s"] / whole, rel=0.05)
+    assert here + of_a + of_b == pytest.approx(made_audio(data, bid) / whole, rel=0.05)
 
     seen.clear()
     begun = clock.now

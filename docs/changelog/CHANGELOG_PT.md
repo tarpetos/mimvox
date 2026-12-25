@@ -158,6 +158,9 @@
 * **A fala continua após pausar ou cancelar logo depois da busca:** **Pausar** ou **Cancelar** logo depois de o Mimvox
   identificar quem fala em um livro, enquanto os modelos de voz eram carregados de novo, deixava a fala parada até o
   Mimvox ser reiniciado. Agora os modelos terminam de carregar, e pausar e cancelar têm efeito imediato.
+* **Um livro cancelado é contado de novo:** depois de **Cancelar**, o áudio apagado dos capítulos inacabados ainda
+  contava quando o livro era lido de novo, então a duração e o tempo restante apareciam longos demais. Agora só conta o
+  áudio que existe.
 * **Capítulos lidos depois mantêm a ordem do livro:** quando um livro era iniciado com alguns capítulos não marcados e
   eles eram lidos depois, o M4B podia ter os capítulos na ordem errada, e um capítulo posterior podia substituir o
   arquivo de outro com o mesmo título. O arquivo de um capítulo agora tem desde o início o número dele no livro: um

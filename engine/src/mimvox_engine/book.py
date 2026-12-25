@@ -190,8 +190,6 @@ def _new_state(book: dict[str, Any]) -> dict[str, Any]:
     return {
         "status": "new",
         "current": 0,
-        "audio_s": 0.0,
-        "elapsed_s": 0.0,
         "chapters": [_new_chapter_state() for _ in book.get("chapters") or []],
         "m4b": None,
         "error": None,
@@ -312,7 +310,6 @@ def _totals(book: dict[str, Any], state: dict[str, Any]) -> dict[str, Any]:
     chapters = book.get("chapters") or []
     chs = state.get("chapters") or []
     wanted = _wanted(book, state)
-    others = [cs for k, cs in enumerate(chs) if k not in set(wanted)]
     total = sum(int(chapters[k].get("chars") or 0) for k in wanted) or 1
     done_chars = 0
     for i in wanted:
@@ -322,8 +319,7 @@ def _totals(book: dict[str, Any], state: dict[str, Any]) -> dict[str, Any]:
             part = round(chars * min(part / spoken, 1.0))
         done_chars += chars if cs.get("status") == "done" else part
     audio, elapsed = (
-        max(0.0, float(state.get(key) or 0.0) - sum(float(cs.get(key) or 0.0) for cs in others))
-        for key in ("audio_s", "elapsed_s")
+        sum(float(chs[k].get(key) or 0.0) for k in wanted if k < len(chs)) for key in ("audio_s", "elapsed_s")
     )
     est_audio = audio * total / done_chars if done_chars > 0 and audio > 0 else None
     running, eta = state.get("status") == "running", None
@@ -1410,8 +1406,6 @@ def _reread(
             _write_book(data, bid, book)
         for k in chapters:
             cs = state["chapters"][k]
-            state["audio_s"] = max(0.0, float(state.get("audio_s") or 0.0) - float(cs.get("audio_s") or 0.0))
-            state["elapsed_s"] = max(0.0, float(state.get("elapsed_s") or 0.0) - float(cs.get("elapsed_s") or 0.0))
             is_shared = bool(cs.get("path")) and _same_name(Path(cs["path"]).name) in _files_of_others(state, k)
             old = [
                 None if is_shared else cs.get("path"),
@@ -1656,10 +1650,8 @@ def _append(
             "elapsed_s": round(float(cs.get("elapsed_s") or 0.0) + dt, 3),
         }
     )
-    state["audio_s"] = round(float(state.get("audio_s") or 0.0) + added, 3)
     made_by = state.setdefault("made_by", {})
     made_by[maker] = round(made_by.get(maker, 0.0) + added, 3)
-    state["elapsed_s"] = round(float(state.get("elapsed_s") or 0.0) + dt, 3)
     state["current"] = k
     _save_state(data, bid, state)
     return added

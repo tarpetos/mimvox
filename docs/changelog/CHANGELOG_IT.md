@@ -161,6 +161,9 @@
 * **La voce riprende dopo una pausa o un annullamento subito dopo la ricerca:** **Pausa** o **Annulla** subito dopo che
   Mimvox aveva trovato chi parla in un libro, mentre i modelli vocali si ricaricavano, lasciava la voce ferma fino al
   riavvio di Mimvox. Ora i modelli finiscono di caricarsi, e pausa e annullamento hanno effetto subito.
+* **Un libro annullato si conta da capo:** dopo **Annulla**, l'audio eliminato dei capitoli non finiti contava ancora
+  quando il libro veniva riletto, così la durata e il tempo rimanente risultavano troppo lunghi. Ora conta solo l'audio
+  che esiste.
 * **I capitoli letti dopo mantengono l'ordine del libro:** se un libro veniva iniziato con alcuni capitoli non
   selezionati, letti in seguito, l'M4B poteva avere i capitoli nell'ordine sbagliato, e un capitolo letto dopo poteva
   sostituire il file di un altro con lo stesso titolo. Ora il file di un capitolo ha fin dall'inizio il suo numero nel

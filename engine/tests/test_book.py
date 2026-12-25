@@ -339,6 +339,22 @@ def test_reread_and_cancel_remove_the_timing_file(data, readable):
     assert st["status"] == "cancelled" and st["chapters"][1]["status"] == "done"
 
 
+def test_audio_of_a_cancelled_read_does_not_count_in_the_next(data, monkeypatch, readable):
+    bid = make(data)
+    paused_after(data, monkeypatch, bid, 0, segment=2)
+    b, st = book._load(data, bid)
+    first = book.summary(data, b, st)
+    assert first["audio_s"] > 0
+
+    asyncio.run(book.book_cancel(Ctx(data.root), {"id": bid}))
+    told = book.summary(data, *book._load(data, bid))
+    assert (told["percent"], told["audio_s"], told["elapsed_s"], told["est_audio_s"]) == (0.0, 0.0, 0.0, None)
+
+    paused_after(data, monkeypatch, bid, 0, segment=2)
+    again = book.summary(data, *book._load(data, bid))
+    assert (again["audio_s"], again["est_audio_s"]) == pytest.approx((first["audio_s"], first["est_audio_s"]), abs=0.1)
+
+
 def commit_chapter(data, bid, state, k, segs, lengths, rng):
     book._write_json(book._segs_path(data, bid, k), {"segments": [list(s) for s in segs]})
     state["chapters"][k].update(status="partial", segments=len(segs))

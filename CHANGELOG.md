@@ -148,6 +148,8 @@
 * **Speech goes on after a Pause or Cancel right after the search:** **Pause** or **Cancel** just after Mimvox had found
   who speaks in a book, while the voice models loaded again, left speech stopped until Mimvox was restarted. The models
   now finish loading, and Pause and Cancel take effect at once.
+* **A cancelled book is counted anew:** after **Cancel**, the deleted audio of unfinished chapters still counted when
+  the book was read again, so its length and the time left were shown too long. Now only the audio that is there counts.
 * **Chapters read later keep the book's order:** when a book was started with some chapters unticked and they were read
   later, the M4B could have its chapters in the wrong order, and a later chapter could replace the file of another one
   with the same title. A chapter's file now has its number in the book from the start: a book of chapters 3 and 5 has
