@@ -555,10 +555,11 @@ pub fn crew_panel(s: &AppState, p: Palette) -> Option<El> {
     let total: f32 = rows.iter().filter_map(times).sum();
     let most = rows.iter().map(|r| r.work.made_s).fold(1.0, f32::max);
     let (low, row_h) = (low(s), row_h(s));
+    let (head_h, fold_h) = if low { (28.0, 24.0) } else { (42.0, 34.0) };
     let head = row()
         .key("crew-head")
         .w_full()
-        .h(if low { 28.0 } else { 42.0 })
+        .h(head_h)
         .px(14.0)
         .gap(10.0)
         .center_y()
@@ -623,11 +624,12 @@ pub fn crew_panel(s: &AppState, p: Palette) -> Option<El> {
         );
         line.child(tile).child(col().w(205.0).child(name).child(said)).child(bar).children(numbers)
     };
+    let least = row_h * shown.min(2) as f32;
     let list = col()
         .key("crew-scroll")
         .w_full()
         .shrink()
-        .min_h(row_h * shown.min(2) as f32)
+        .min_h(least)
         .scroll(rune::ScrollSpec { stick_bottom: false })
         .scroll_edge_fade(10.0)
         .child(col().w_full().children(rows[..shown].iter().map(computer)));
@@ -648,7 +650,7 @@ pub fn crew_panel(s: &AppState, p: Palette) -> Option<El> {
             .role("button")
             .label(format!("{said} {}", trouble.as_deref().unwrap_or_default()).trim_end().to_owned())
             .w_full()
-            .h(if low { 24.0 } else { 34.0 })
+            .h(fold_h)
             .gap(6.0)
             .center()
             .fill(p.glass_top)
@@ -664,9 +666,10 @@ pub fn crew_panel(s: &AppState, p: Palette) -> Option<El> {
                 0.0
             }))
     });
-    let body = col().w_full().shrink().min_h(0.0).child(head).child(list).children(fold);
+    let least = head_h + least + if folds { fold_h } else { 0.0 };
+    let body = col().w_full().shrink().min_h(least).child(head).child(list).children(fold);
     let r = radius::CARD;
-    Some(super::components::well(p).key("crew").w_full().shrink().min_h(0.0).radius(r).clip_rounded(r).child(body))
+    Some(super::components::well(p).key("crew").w_full().shrink().min_h(least).radius(r).clip_rounded(r).child(body))
 }
 
 pub fn summary(s: &AppState) -> String {

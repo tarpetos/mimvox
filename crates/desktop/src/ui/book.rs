@@ -5904,7 +5904,7 @@ mod m4b_tests {
             chapters(&mut s)[3].include = ticked;
             bar(s)
         };
-        let lacks = "Chapter 4 is not read yet. The M4B is made when every chapter of the book is read.";
+        let lacks = "Chapter 4 is not read yet. The M4B is made when the ticked chapters are read.";
         assert!(wants(true).contains(lacks), "{}", wants(true));
         assert!(
             wants(false).contains("Only the M4B is missing. Press “Read the book” to make it."),
@@ -5920,40 +5920,53 @@ mod m4b_tests {
         holds(&mut s, &["done", "done", "done"]);
         s.book.project.as_mut().unwrap().status = "error".into();
         let bar = bar(s);
-        let said = "Every chapter is read. Press “Read the book” to finish the book without an M4B.";
+        let said = "The ticked chapters are read. Press “Read the book” to finish the book without an M4B.";
         assert!(bar.contains(said) && !bar.contains(&t("book.hint_linked")), "{bar}");
     }
 
     #[test]
-    fn chapters_left_out_put_the_m4b_off() {
+    fn the_m4b_does_not_wait_for_chapters_left_out() {
         let mut s = begun();
         holds(&mut s, &["waiting", "done", "done"]);
         chapters(&mut s).truncate(3);
         asked_for(&mut s, true);
-        let missing = "1 chapter of this book is not read yet. Tick it to read it. \
-                       The M4B is made when every chapter of the book is read.";
+        assert_eq!((read_blocker(&s), unread(&s).len()), (None, 0));
+        asked_for(&mut s, false);
+        s.book.project.as_mut().unwrap().status = "done".into();
+        let missing = "1 chapter of this book is not read yet. Tick it to read it.";
         assert_eq!(read_blocker(&s).as_deref(), Some(missing));
         chapters(&mut s)[0].include = true;
         assert_eq!((read_blocker(&s), unread(&s).len()), (None, 1));
+        asked_for(&mut s, true);
+        chapters(&mut s)[0].include = false;
+        s.book.project.as_mut().unwrap().status = "paused".into();
+        let bar = bar(s);
+        assert!(bar.contains("Only the M4B is missing. Press “Resume” to make it."), "{bar}");
     }
 
     #[test]
-    fn only_chapters_of_the_list_are_called_unticked() {
-        let of = |ticked: bool| {
-            let mut s = begun();
-            holds(&mut s, &["waiting", "done", "waiting"]);
-            chapters(&mut s).remove(2);
-            chapters(&mut s)[0].include = ticked;
-            bar(s)
+    fn the_engine_is_told_which_chapters_are_left_out() {
+        let told = |s: &AppState, id: &str| {
+            let mut params = json!({ "id": id });
+            skip_now(s, &mut params);
+            params.get("skip").cloned()
         };
-        assert!(of(false).contains("1 unticked chapter of this book is read too."), "{}", of(false));
-        assert!(!of(true).contains("unticked"), "{}", of(true));
+        let mut s = begun();
+        holds(&mut s, &["waiting", "done", "waiting"]);
+        chapters(&mut s).remove(2);
+        assert_eq!(told(&s, "moby"), Some(json!([0, 2])));
+        chapters(&mut s)[0].include = true;
+        assert_eq!(told(&s, "moby"), Some(json!([2])));
+        assert_eq!(told(&s, "another"), None);
+        s.book.draft = None;
+        assert_eq!(told(&s, "moby"), None);
     }
 
     #[test]
     fn unread_chapters_that_have_no_row_are_not_to_be_ticked() {
         let mut s = begun();
         holds(&mut s, &["waiting", "done", "waiting"]);
+        s.book.project.as_mut().unwrap().status = "done".into();
         chapters(&mut s).truncate(2);
         let gone = "1 chapter of this book is not read and not in this list any more.";
         let ticks = "1 chapter of this book is not read yet. Tick it to read it.";

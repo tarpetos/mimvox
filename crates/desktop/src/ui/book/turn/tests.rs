@@ -966,16 +966,18 @@ fn both_resume_buttons_send_what_the_book_screen_shows() {
 }
 
 #[test]
-fn resume_is_off_in_both_places_when_every_ticked_chapter_is_read() {
-    let mut s = paused_by_anna();
-    s.book.project.as_mut().unwrap().chapter_list.iter_mut().skip(1).for_each(|c| c.status = "done".into());
-    let unread = &s.book.project.as_ref().unwrap().chapter_list[0].title;
-    let at = s.book.draft.as_ref().unwrap().chapters.iter().position(|c| c.title == *unread).unwrap();
-    s.book.draft.as_mut().unwrap().chapters[at].include = false;
-    let why = nothing_to_read(&s);
-    let (said, _, s) = both(s, Some(Screen::Queue));
-    assert!(said.contains(&why), "{said:?}");
-    assert_eq!((made_by_resume(&s), states(&s)), (vec![], vec![("Moby", Status::Paused)]));
+fn resume_finishes_a_book_whose_ticked_chapters_are_read() {
+    for press in [Screen::Speak, Screen::Queue] {
+        let mut s = paused_by_anna();
+        let rows = &mut s.book.project.as_mut().unwrap().chapter_list;
+        rows.iter_mut().skip(1).for_each(|c| c.status = "done".into());
+        let unread = rows[0].title.clone();
+        let chapters = &mut s.book.draft.as_mut().unwrap().chapters;
+        chapters.iter_mut().filter(|c| c.title == unread).for_each(|c| c.include = false);
+        let asked = made_by_resume(&both(s, Some(press)).2);
+        assert_eq!(asked.len(), 1, "{asked:?}");
+        assert_eq!((asked[0].0.as_str(), &asked[0].1["skip"]), ("book.resume", &json!([0])));
+    }
 }
 
 #[test]
@@ -1289,24 +1291,24 @@ fn a_book_started_with_character_voices_has_them_when_it_is_cancelled() {
 }
 
 #[test]
-fn the_row_counts_the_computers_only_while_the_book_screen_does() {
+fn the_row_counts_the_computers_and_the_book_screen_lists_them() {
     type Stage = fn(&mut BookState);
-    let stages: [(Stage, bool); 5] = [
-        (|_| {}, true),
-        (|b| b.stopping = Some("pause"), false),
-        (|b| b.memory_wait = Some(60.0), false),
-        (|b| b.cast_stage = Some(5.0), false),
-        (|b| b.m4b_making = true, false),
+    let stages: [(Stage, bool, bool); 5] = [
+        (|_| {}, true, true),
+        (|b| b.stopping = Some("pause"), false, true),
+        (|b| b.memory_wait = Some(60.0), false, true),
+        (|b| b.cast_stage = Some(5.0), false, false),
+        (|b| b.m4b_making = true, false, false),
     ];
-    for (n, (stage, counts)) in stages.into_iter().enumerate() {
+    for (n, (stage, counts, lists)) in stages.into_iter().enumerate() {
         let mut s = AppState::default();
         receivers::scene_queue_books(&mut s);
+        crate::ui::licence::demo(&mut s, true, true);
         stage(&mut s.book);
         assert_eq!(computers(&s).is_some(), counts, "{n}");
         s.screen = Screen::Speak;
-        let said = receivers::computers(&s).unwrap();
-        let shown = screen(s).0.iter().any(|e| e.text.as_deref().is_some_and(|text| text.ends_with(&said)));
-        assert_eq!(shown, counts, "{n}");
+        let shown = screen(s).0.iter().any(|e| e.key.as_deref() == Some("crew-head"));
+        assert_eq!(shown, lists, "{n}");
     }
 }
 
