@@ -3,6 +3,7 @@ import types
 
 import numpy as np
 import pytest
+import soundfile as sf
 from mimvox_engine import audio_util as au
 from mimvox_engine import results, tts
 from mimvox_engine.redub import handlers
@@ -61,3 +62,14 @@ def test_redub_sidecar_records_the_placed_lines(tmp_path):
 
 def test_convert_sidecar_has_no_segments(tmp_path):
     assert "segments" not in _redub_sidecar(tmp_path, "convert", None)
+
+
+def test_files_of_one_name_in_two_folders_are_each_played(tmp_path):
+    data = types.SimpleNamespace(outputs=tmp_path / "outputs", tmp=tmp_path / "tmp")
+    files = [data.outputs / folder / "01 Chapter 1.flac" for folder in ("", "books/A", "books/B")]
+    for seconds, path in enumerate(files, 1):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        sf.write(path, np.zeros(seconds * 8000, np.float32), 8000)
+    played = [results.playable(data, str(path))["path_play"] for path in files]
+    assert [round(sf.info(path).duration) for path in played] == [1, 2, 3]
+    assert played[0] == tmp_path / "tmp" / "play" / "01 Chapter 1.wav"

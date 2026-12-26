@@ -12,6 +12,7 @@ import os
 import re
 import threading
 import time
+import zlib
 from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
@@ -292,7 +293,11 @@ def _play_cached(data: config.DataDir, path: Path) -> Path | None:
 
 
 def _play_dst(data: config.DataDir, path: Path) -> Path:
-    return data.tmp / media.PLAY_DIR / (path.stem + ".wav")
+    """A file in a subfolder gets a folder of its own: every book has a ``01 Chapter 1``."""
+    folder = data.tmp / media.PLAY_DIR
+    if path.parent != data.outputs:
+        folder /= f"{zlib.crc32(str(path.parent).encode()):08x}"
+    return folder / (path.stem + ".wav")
 
 
 def list_results(
