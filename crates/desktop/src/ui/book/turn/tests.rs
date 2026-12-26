@@ -1291,6 +1291,7 @@ fn a_book_started_with_character_voices_has_them_when_it_is_cancelled() {
 }
 
 #[test]
+#[cfg(feature = "receivers")]
 fn the_row_counts_the_computers_and_the_book_screen_lists_them() {
     type Stage = fn(&mut BookState);
     let stages: [(Stage, bool, bool); 5] = [

@@ -1293,6 +1293,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "receivers")]
     fn what_was_read_before_is_not_in_the_figures_of_a_reading() {
         let texts = |scene: fn(&mut AppState)| {
             let mut s = AppState::default();
