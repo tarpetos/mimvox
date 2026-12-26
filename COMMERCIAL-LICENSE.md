@@ -29,9 +29,9 @@ This summary helps you find your way. The sections below are what counts.
   the buyer's, and the person named in the licence file is the one person who may use Mimvox under it.
 - The **licence file** is the signed file you get by email after you pay. It holds your name, your **licence number**
   (such as MVX-0427193) and the date.
-- **Commercial mode** is on when the **Commercial** button at the top of the Mimvox window says On. When it says Off,
-  Mimvox is in **Personal mode**. `mimvox-server`, the program without a window, has the same two modes and changes them
-  with a command. The mode at the time a file is made decides what that file may be used for.
+- **Commercial mode** is on when the switch in the **Commercial** button at the top of the Mimvox window is on. When it
+  is off, Mimvox is in **Personal mode**. `mimvox-server`, the program without a window, has the same two modes and
+  changes them with a command. The mode at the time a file is made decides what that file may be used for.
 - **Your work** is what you make with Mimvox in Commercial mode, such as speech, subtitles and translations, and
   everything you make from it. A voice itself, meaning a voice file that others can speak with, is not part of it
   (section 4).
