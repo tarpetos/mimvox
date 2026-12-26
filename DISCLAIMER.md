@@ -85,7 +85,15 @@ Cutting, mixing, converting and editing your work as usual is fine, even if it w
 ## 6. Data
 
 - The app runs on your computer. Your recordings, your voice models and the generated speech stay in the app's data
-  folder on your computer and are **not uploaded** by the app. There is no account and no telemetry.
+  folder on your computer and are **not uploaded** by the app, except to a computer you add to help. There is no account
+  and no telemetry.
+- If you add another computer to help, which needs the commercial licence, the texts to speak, the voice's clip with what
+  is said in it and, unless you turn that off, a trained voice without its recordings go to that computer over an
+  encrypted connection. It deletes the clips and the trained voice when Mimvox closes on either computer, when you turn
+  the help off, 2 minutes after the connection breaks, or after a crash when Mimvox next starts there. Whoever runs that
+  computer can read them, so use only your own, or one you trust.
+- A computer that is set to help, and one that looks for it and does not reach it at once, ask a server of ours for each
+  other's internet address. No text, voice or speech goes through that server.
 - With a commercial licence, the app contacts the licence server when Commercial mode is switched on or a licence is
   loaded or moved, and when the app starts with Commercial mode chosen. It sends the licence file (with your name and licence
   number), a random computer id, the app's version, and whether you want to move the licence, never your recordings,

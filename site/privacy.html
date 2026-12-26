@@ -76,13 +76,13 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:t
   <div class="hero">
     <img src="icon.png" alt="Mimvox">
     <h1>Mimvox privacy policy</h1>
-    <p class="lede">Your texts, voices, recordings and files stay on your computer. This page says what does leave it, and when. Valid from 19 December 2026.</p>
+    <p class="lede">Your texts, voices, recordings and files stay on your computer. If you add another computer to help, the texts to speak and the voice go to it. This page says what leaves your computer, and when. Valid from 19 December 2026.</p>
   </div>
 
   <section class="card">
     <h2>What stays on your computer</h2>
     <ul>
-      <li><strong>Everything you put in and make:</strong> texts, books, recordings, voices, trained voices, videos, translations and the finished files. The voice models run on your computer. We never receive any of it.</li>
+      <li><strong>Everything you put in and make:</strong> texts, books, recordings, voices, trained voices, videos, translations and the finished files. The voice models run on your computer, and on a computer you add to help. We never receive any of it.</li>
       <li><strong>The microphone</strong> is used only while you record a voice or check the level, after your system has asked you. The recording is saved in Mimvox's folder on your computer.</li>
       <li><strong>No tracking.</strong> The app has no ads and no analytics, and it sends us no usage or crash reports.</li>
     </ul>
@@ -95,6 +95,8 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:t
       <tr><th>When</th><th>To whom</th><th>What</th></tr>
       <tr><td>You download a voice model or another module</td><td>The host of that model: Hugging Face, GitHub, the Python package index, and the sites that host single models or tools</td><td>The name of the file. No account and nothing about you</td></tr>
       <tr><td>You use Normox for the first time, or a new version of the app needs newer Normox models when it starts</td><td>Hugging Face</td><td>The name of the file. No account and nothing about you. Your text is not sent</td></tr>
+      <tr><td>You add another computer to help (Commercial mode, not in the version from the Mac App Store)</td><td>That computer only, directly and encrypted</td><td>The texts to speak and their settings, the voice's clip and what is said in it, the trained voice you speak with, without its recordings (you can turn that off for each computer), the name of your computer and the version of the app. That computer deletes the clips and the trained voice when Mimvox closes here or there, when you turn the help or Commercial mode off, 2 minutes after the connection breaks, or after a crash when Mimvox next starts there</td></tr>
+      <tr><td>This computer is set to help another Mimvox, or looks for one that helps it, by its code alone or when it does not answer at once</td><td>Our server that tells the two computers each other's address</td><td>The internet address of your computer, a number made from the code (not the code), and, encrypted so that only the other computer can read them, its addresses inside your network. While a computer is set to help, it sends this every 15 seconds. The server keeps it only in memory. 50 seconds after the last message it no longer uses it, and it deletes it when later messages come in. It writes no log of addresses and never receives a text, a voice or speech. The two computers see each other's internet address</td></tr>
       <tr><td>You switch Commercial mode on, or the app starts in it, with a licence from our website</td><td>Our licence server</td><td>The licence file (your name, licence number, date and an internal id), a random number that stands for the computer, and the version of the app</td></tr>
       <tr><td>You open “Is it valid?” in “Check a file”</td><td>Our website, in your browser</td><td>The licence number that was found</td></tr>
     </table>
@@ -129,7 +131,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:t
     <ul>
       <li><strong>Why:</strong> to carry out the contract with you (GDPR article 6(1)(b)): give you a number, keep a website licence on one computer at a time and end a licence that was refunded. For keeping proof of what was sold and for keeping the server secure, our legitimate interest (article 6(1)(f)).</li>
       <li><strong>How long:</strong> the data of a licence for as long as the licence is valid. 30 days after a website licence ends, the name, the email address and the number of the computer are deleted. What stays is the licence number, the order or purchase number, and when and why it ended, so that it cannot be used again. Backups are encrypted and kept for up to 30 days more. The licence server does not keep your internet address.</li>
-      <li><strong>Who helps us:</strong> DigitalOcean runs the licence server, in Frankfurt, Germany. Resend sends the emails with the codes, through servers in the EU. GitHub hosts this page. We sell no data and give it to nobody else, unless the law makes us.</li>
+      <li><strong>Who helps us:</strong> DigitalOcean runs the licence server and the server that tells two computers each other's address, in Frankfurt, Germany. Resend sends the emails with the codes, through servers in the EU. GitHub hosts this page. We sell no data and give it to nobody else, unless the law makes us.</li>
     </ul>
   </section>
 
