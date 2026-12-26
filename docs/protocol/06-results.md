@@ -127,8 +127,9 @@ it at once. What an answer means:
 
 ## `outputs.play` (a WAV to play a saved result)
 - The decoded copy keeps the file's channels and is made once, in `<data>/tmp/play/<stem>.wav`, for a file in a
-  subfolder of `outputs` (a book's chapter) in a folder of its own there (tmp is emptied at every engine start). A video
-  path plays its first audio track. `path` is resolved through symlinks before it is checked.
+  subfolder of `outputs` (a book's chapter) in a folder of its own there (tmp is emptied at every engine start). It is
+  made again when the file was written since (edited in another program): a copy older than its file is not used. A
+  video path plays its first audio track. `path` is resolved through symlinks before it is checked.
 - **App side:** the play button of a take and Redub's "Result" ask for it when their play path is not a WAV on disk
   (a result from an earlier session, or after an engine restart), then play the answer and keep it for the card.
 

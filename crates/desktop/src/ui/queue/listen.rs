@@ -76,7 +76,8 @@ pub fn on_autoplay(s: &mut AppState) {
 }
 
 pub fn pick(s: &mut AppState, id: u64) {
-    if in_player(s, id) {
+    let edited = s.queue.get(id).and_then(|i| i.path.as_deref()).is_some_and(|file| playbar::outdated(s, file));
+    if in_player(s, id) && !edited {
         playbar::toggle_pause(s);
         return;
     }
@@ -140,7 +141,8 @@ fn title(s: &AppState, id: u64) -> String {
 /// False when the item's file is gone.
 fn play_file(s: &mut AppState, id: u64, picked: bool) -> bool {
     let Some(item) = s.queue.get(id) else { return false };
-    if let Some(play) = item.play.clone().filter(|play| history::playable_now(play)) {
+    let edited = |play: &PathBuf| item.path.as_ref().is_some_and(|file| history::older(play, file));
+    if let Some(play) = item.play.clone().filter(|play| history::playable_now(play) && !edited(play)) {
         play_wav(s, id, play);
         return true;
     }
@@ -373,6 +375,12 @@ pub(in crate::ui) mod tests {
             let path = std::env::temp_dir().join(format!("mimvox-listen-{}-{name}", std::process::id()));
             std::fs::write(&path, "").unwrap();
             Made(path)
+        }
+
+        /// Saved by another program `after` seconds from now.
+        fn edited(&self, after: u64) {
+            let at = std::time::SystemTime::now() + std::time::Duration::from_secs(after);
+            std::fs::File::options().write(true).open(&self.0).unwrap().set_modified(at).unwrap();
         }
     }
 
@@ -1048,6 +1056,56 @@ pub(in crate::ui) mod tests {
             created: 1.0,
             personal: false,
         }
+    }
+
+    /// `press` is the play button of a result: `file`, with the playback copy `wav`.
+    fn heard_again_after_an_edit(mut s: AppState, file: &Made, wav: &Made, press: fn(&mut AppState)) {
+        let seen = |s: &AppState| (opened(s).len(), s.shell.asked.as_ref().unwrap().len());
+        press(&mut s);
+        assert_eq!(seen(&s), (1, 0));
+        file.edited(60);
+        press(&mut s);
+        assert_eq!(s.playbar.now.as_ref().unwrap().status, playbar::Status::Paused, "what plays can be paused");
+        assert_eq!(seen(&s), (1, 0));
+        press(&mut s);
+        assert_eq!(seen(&s), (1, 1));
+        wav.edited(60);
+        app_answers(&mut s, Ok(json!({ "path_play": wav.0 })));
+        assert_eq!(seen(&s), (2, 1), "the new WAV is loaded, and not asked for again");
+        assert_eq!(s.playbar.now.as_ref().unwrap().status, playbar::Status::Playing);
+    }
+
+    #[test]
+    fn a_queue_item_edited_in_another_program_is_heard_as_it_is_now() {
+        let (mp3, wav) = (Made::new("edited-item.mp3"), Made::new("edited-item.wav"));
+        let mut s = app();
+        s.queue.load(file(vec![Item { path: Some(mp3.0.clone()), ..done(1, &wav) }]));
+        heard_again_after_an_edit(s, &mp3, &wav, |s| pick(s, 1));
+    }
+
+    #[test]
+    fn a_result_card_edited_in_another_program_is_heard_as_it_is_now() {
+        let (mp3, wav) = (Made::new("edited-card.mp3"), Made::new("edited-card.wav"));
+        let mut s = app();
+        s.speak.takes = vec![speak::Take { path: mp3.0.clone(), ..card(70, &wav) }];
+        heard_again_after_an_edit(s, &mp3, &wav, |s| speak::toggle_take(s, 70));
+    }
+
+    #[test]
+    fn a_paused_wav_goes_on_unless_it_was_edited() {
+        let wav = Made::new("edited.wav");
+        let mut s = app();
+        s.speak.takes = vec![card(70, &wav)];
+        speak::toggle_take(&mut s, 70);
+        speak::toggle_take(&mut s, 70);
+        assert!(!playbar::outdated(&s, &wav.0));
+        wav.edited(60);
+        assert!(playbar::outdated(&s, &wav.0));
+        s.playbar.now.as_mut().unwrap().pos_s = 5.0;
+        speak::toggle_take(&mut s, 70);
+        let n = s.playbar.now.as_ref().unwrap();
+        assert_eq!((n.status, n.pos_s), (playbar::Status::Playing, 0.0));
+        assert!(s.shell.asked.as_ref().unwrap().is_empty());
     }
 
     #[test]
