@@ -1,11 +1,12 @@
 import json
+import os
 import types
 
 import numpy as np
 import pytest
 import soundfile as sf
 from mimvox_engine import audio_util as au
-from mimvox_engine import results, tts
+from mimvox_engine import config, media, results, tts
 from mimvox_engine.redub import handlers
 
 
@@ -73,3 +74,26 @@ def test_files_of_one_name_in_two_folders_are_each_played(tmp_path):
     played = [results.playable(data, str(path))["path_play"] for path in files]
     assert [round(sf.info(path).duration) for path in played] == [1, 2, 3]
     assert played[0] == tmp_path / "tmp" / "play" / "01 Chapter 1.wav"
+
+
+def test_a_result_changed_on_disk_is_decoded_again_and_only_then(tmp_path, monkeypatch):
+    data = config.DataDir(tmp_path / "data")
+    saved = media.save_result(data, np.zeros(8000, np.float32), 8000, "", "flac")
+    path, play = saved["path"], saved["path_play"]
+    decoded = []
+    play_wav = media.play_wav
+    monkeypatch.setattr(media, "play_wav", lambda *args: decoded.append(args[0]) or play_wav(*args))
+
+    def listed():
+        return results.list_results(data)["results"][0]["path_play"]
+
+    assert listed() == results.playable(data, str(path))["path_play"] == play
+    assert decoded == []
+
+    sf.write(path, np.zeros(3 * 8000, np.float32), 8000)
+    ahead = play.stat().st_mtime + 3600  # as from a computer whose clock is wrong
+    os.utime(path, (ahead, ahead))
+    assert listed() is None
+    assert round(sf.info(results.playable(data, str(path))["path_play"]).duration) == 3
+    assert listed() == results.playable(data, str(path))["path_play"] == play
+    assert decoded == [path]
