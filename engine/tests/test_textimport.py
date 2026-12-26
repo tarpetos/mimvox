@@ -279,6 +279,16 @@ def test_a_book_is_detected_among_every_language_the_speech_models_speak(tmp_pat
 
 
 @pytest.mark.parametrize(
+    ("code", "text"), [("en", "The fox jumps over the dog. "), ("zh", "今天天气很好，我们一起去公园散步吧。")]
+)
+def test_the_reading_time_of_a_book_is_that_of_its_chapters(tmp_path, import_book, code, text):
+    book = "\n\n".join(f"Chapter {n}\n\n{text * 90}" for n in (1, 2, 3))
+    r = import_book(text_file(tmp_path / "b.txt", book), language=code)
+    assert len(r["chapters"]) == 3
+    assert r["est_s"] == sum(c["est_s"] for c in r["chapters"]) > 300
+
+
+@pytest.mark.parametrize(
     ("raw", "clean"),
     [
         ("می\u200cخواهم خانه\u200cها", "می\u200cخواهم خانه\u200cها"),
