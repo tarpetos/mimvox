@@ -92,8 +92,8 @@ This summary helps you find your way. The sections below are what counts.
 2. **The parts that Commercial mode greys out**: the OmniVoice voice model, voices designed with it, and exact Ukrainian
    word stress (HolosTTS). OmniVoice's own licence forbids commercial use. The word stress relies on a language model
    trained on data that is licensed for non-commercial use only. Getting round the switch gives you no right to use
-   these parts commercially. So you need at least one of the other voice models: ZONOS3-Mini, dots.tts, VoxCPM2 or
-   Chatterbox. They are free to download in the app, and they are not part of what you pay for.
+   these parts commercially. So you need at least one of the other voice models: ZONOS3-Mini, dots.tts, VoxCPM2,
+   Chatterbox or Qwen3-TTS. They are free to download in the app, and they are not part of what you pay for.
 3. **Mimvox itself.** You may not sell it or rent it out, and you may not offer Mimvox as a service, for example a
    website or an API where other people make speech with it. Making speech yourself for a client is allowed. Section 3
    says when the licence can pass to someone else.
