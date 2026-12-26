@@ -637,8 +637,9 @@ keeps that computer awake. **Use as a normal Mimvox** ends the helping.
 - **A computer elsewhere.** The line or the code works from another network too, in most cases without changing a router
   or a firewall. A server of ours tells the two computers each other's address, and they connect to each other directly.
   A computer that waits to help, and one that looks for it, ask this server. It sees their internet addresses and a number
-  made from the code, not the code itself, keeps them in memory for less than a minute and writes them nowhere. No text,
-  clip or speech goes through it. In the same network the line works without the internet too.
+  made from the code, not the code itself. It keeps them only in memory and writes them nowhere. 50 seconds after the last
+  message it no longer uses them, and it deletes them when later messages come in. No text, clip or speech goes
+  through it. In the same network the line works without the internet too.
 - **When two networks let no connection through**, the list says **No way between the two networks**. It happens with some
   company and mobile networks, above all when both computers are in one. Then connect both computers with a VPN. Or forward TCP port 7862 to the other computer in
   its router, write the router's public address into the line in place of the local one, and add that line.
