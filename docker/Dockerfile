@@ -2,6 +2,7 @@
 FROM rust:1.100-slim-trixie AS build
 WORKDIR /src
 COPY . .
+ARG MIMVOX_MEET
 RUN --mount=type=cache,target=/usr/local/cargo/registry --mount=type=cache,target=/usr/local/cargo/git \
     --mount=type=cache,target=/src/target \
     cargo build --locked --release -p mimvox-server -p mimvox-mcp \
