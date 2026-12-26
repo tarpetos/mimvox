@@ -244,6 +244,9 @@
 * **Ein Buch liest nur die markierten Kapitel:** Heben Sie bei einem pausierten Buch die Markierung von Kapiteln auf,
   und es geht ohne sie weiter; Fortschritt, Länge und verbleibende Zeit gelten für die markierten. Beim Lesen zeigt die
   Buchansicht, was jeder Computer tut, wie viel Sprache er erzeugt hat und wie schnell er ist.
+* **Eine im falschen Moment gestoppte Einrichtung lässt sich reparieren:** Wurde **Abbrechen** gedrückt, während die
+  Einrichtung Pakete ersetzte, startete ein Sprachmodell danach manchmal nicht mehr, und eine neue Einrichtung half
+  nicht. Jetzt bringt die nächste Einrichtung das in Ordnung.
 
 ## 0.13.3
 

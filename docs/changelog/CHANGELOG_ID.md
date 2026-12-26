@@ -232,6 +232,9 @@
 * **Buku hanya membacakan bab yang dicentang:** hapus centang bab pada buku yang dijeda dan pembacaan berlanjut tanpa
   bab itu; kemajuan, durasi, dan sisa waktu hanya menghitung bab yang dicentang. Selama dibacakan, layar buku
   menampilkan apa yang dikerjakan tiap komputer, berapa banyak ucapan yang dibuatnya, dan seberapa cepat.
+* **Penyiapan yang dihentikan di saat yang salah bisa diperbaiki:** jika **Batal** ditekan saat penyiapan mengganti
+  paket, sebuah model suara bisa tidak mau berjalan lagi, dan mengulang penyiapan tidak membantu. Kini penyiapan
+  berikutnya memperbaikinya.
 
 ## 0.13.3
 

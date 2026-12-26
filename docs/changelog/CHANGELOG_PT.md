@@ -224,6 +224,9 @@
 * **Um livro lê só os capítulos marcados:** desmarque capítulos de um livro pausado e ele continua sem eles; o
   progresso, a duração e o tempo restante contam só os marcados. Durante a leitura, a tela do livro mostra o que cada
   computador faz, quanta fala gerou e com que velocidade.
+* **Uma instalação interrompida na hora errada pode ser corrigida:** se **Cancelar** fosse pressionado enquanto a
+  instalação trocava pacotes, um modelo de voz podia não iniciar mais, e repetir a instalação não ajudava. Agora a
+  próxima instalação corrige isso.
 
 ## 0.13.3
 

@@ -2236,6 +2236,33 @@ def test_an_intel_gpu_torch_cannot_use_falls_back_to_the_cpu(tmp_path, monkeypat
     assert "set up for the CPU instead" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("site", ["lib/python3.14/site-packages", "Lib/site-packages"])
+@pytest.mark.parametrize("missing", ["METADATA", "RECORD"])
+def test_a_setup_after_one_stopped_while_removing_packages_repairs_them(tmp_path, monkeypatch, site, missing):
+    s = make(tmp_path / "data")
+    monkeypatch.setattr(s, "_rebuild_reason", lambda venv, version: None)
+    venv = s.engine_venv
+    py = setup.venv_python(venv, s.plat)
+    py.parent.mkdir(parents=True)
+    py.write_bytes(b"")
+    old, whole = venv / site / "torch-2.11.0+cu128.dist-info", venv / site / "numpy-2.3.0.dist-info"
+    for record in (old, whole):
+        record.mkdir(parents=True)
+        for name in ("METADATA", "RECORD"):
+            (record / name).write_text("", encoding="utf-8")
+    (old / missing).unlink()
+    s._stamp(venv).write_text("same", encoding="utf-8")
+    seen = []
+
+    def install(python, extra):
+        seen.append((old.exists(), whole.exists()))
+        return True
+
+    for _ in range(2):
+        s._venv_step("Engine environment", venv, "3.14", "same", install, tmp_path)
+    assert seen == [(False, True)]
+
+
 @pytest.mark.parametrize("from_windows", [0.0, 2.0])
 def test_an_intel_gpu_gets_its_memory_from_torch(tmp_path, monkeypatch, from_windows):
     s = make(tmp_path / "data", gpu=setup.Gpu("xpu", "Intel Arc Graphics", from_windows, "intel"))

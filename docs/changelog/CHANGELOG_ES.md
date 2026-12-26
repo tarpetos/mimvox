@@ -227,6 +227,9 @@
 * **Un libro lee solo los capítulos marcados:** desmarque capítulos de un libro en pausa y seguirá sin ellos; el
   progreso, la duración y el tiempo restante cuentan solo los marcados. Mientras se lee, la pantalla del libro muestra
   qué hace cada ordenador, cuánta voz ha generado y a qué velocidad.
+* **Una instalación detenida en mal momento se puede reparar:** si se pulsaba **Cancelar** mientras la instalación
+  cambiaba paquetes, un modelo de voz podía dejar de arrancar, y repetir la instalación no servía. Ahora la siguiente
+  instalación lo arregla.
 
 ## 0.13.3
 

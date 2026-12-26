@@ -223,6 +223,9 @@
 * **Książka czyta tylko zaznaczone rozdziały:** odznacz rozdziały wstrzymanej książki, a będzie czytana dalej bez nich;
   postęp, długość i pozostały czas dotyczą zaznaczonych. Podczas czytania ekran książki pokazuje, co robi każdy
   komputer, ile mowy utworzył i jak szybko.
+* **Instalację zatrzymaną w złym momencie da się naprawić:** po naciśnięciu **Anuluj**, gdy instalacja wymieniała
+  pakiety, model głosu mógł przestać się uruchamiać, a ponowna instalacja nie pomagała. Teraz naprawia to następna
+  instalacja.
 
 ## 0.13.3
 

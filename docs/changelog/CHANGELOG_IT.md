@@ -226,6 +226,9 @@
 * **Un libro legge solo i capitoli selezionati:** deseleziona dei capitoli di un libro in pausa e la lettura continua
   senza di essi; avanzamento, durata e tempo rimanente contano solo quelli selezionati. Durante la lettura, la schermata
   del libro mostra che cosa fa ogni computer, quanto parlato ha generato e a che velocità.
+* **Un'installazione fermata nel momento sbagliato si può riparare:** se si premeva **Annulla** mentre l'installazione
+  sostituiva dei pacchetti, un modello vocale poteva non avviarsi più, e ripetere l'installazione non serviva. Ora
+  l'installazione successiva sistema tutto.
 
 ## 0.13.3
 

@@ -204,6 +204,8 @@
 * **Kniha čte jen zaškrtnuté kapitoly:** zrušte zaškrtnutí kapitol u pozastavené knihy a čtení pokračuje bez nich;
   průběh, délka a zbývající čas platí pro zaškrtnuté. Při čtení obrazovka knihy ukazuje, co dělá každý počítač, kolik
   řeči vytvořil a jak rychle.
+* **Instalaci zastavenou ve špatnou chvíli lze opravit:** když jste stiskli **Zrušit**, zatímco instalace vyměňovala
+  balíčky, některý hlasový model se už nemusel spustit a nová instalace nepomohla. Teď to další instalace napraví.
 
 ## 0.13.3
 

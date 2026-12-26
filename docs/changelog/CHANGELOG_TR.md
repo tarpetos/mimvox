@@ -221,6 +221,9 @@
 * **Kitap yalnızca işaretli bölümleri okur:** duraklatılmış bir kitapta bölümlerin işaretini kaldırın, kitap onlar
   olmadan devam eder; ilerleme, uzunluk ve kalan süre yalnızca işaretli bölümleri kapsar. Okuma sırasında kitap ekranı
   her bilgisayarın ne yaptığını, ne kadar konuşma oluşturduğunu ve ne kadar hızlı olduğunu gösterir.
+* **Yanlış anda durdurulan kurulum onarılabiliyor:** kurulum paketleri değiştirirken **İptal** düğmesine basılırsa bir
+  ses modeli artık başlamayabiliyordu ve kurulumu yeniden çalıştırmak işe yaramıyordu. Artık bir sonraki kurulum bunu
+  düzeltiyor.
 
 ## 0.13.3
 

@@ -2600,7 +2600,8 @@ class Setup:
         """Ready, made again on a Python in <runtime>/python (see _rebuild), or installed in place."""
         restore_swapped(venv)
         py = venv_python(venv, self.plat)
-        stamped = self._stamped(venv, stamp_value)
+        half_removed = half_removed_packages(venv)
+        stamped = self._stamped(venv, stamp_value) and not half_removed
         why = self._rebuild_reason(venv, version) if py.exists() else None
         if why:
             self._rebuild(label, venv, version, stamp_value, stamped, install, cwd, why)
@@ -2612,6 +2613,9 @@ class Setup:
             say(f"{label}: creating the Python {version} venv...")
             venv.parent.mkdir(parents=True, exist_ok=True)
             self.must(self._new_venv(version, venv), f"{label}: creating the venv", cwd=cwd)
+        for leftover in half_removed:
+            say(f"{label}: clearing {leftover.name}, left by a setup that was stopped.")
+            _rmtree(leftover)
         if install(py, []):
             self._stamp(venv).write_text(stamp_value, encoding="utf-8")
 
@@ -3913,6 +3917,14 @@ def ask_data_dir(plat: str, default: Path) -> Path:
             say(f"{error}")
             continue
         return chosen
+
+
+def half_removed_packages(venv: Path) -> list[Path]:
+    """Records of packages whose removal was cut off: uv only warns about one and installs the new version beside it,
+    and then Python finds no version of the package."""
+    base = Path(_pathcheck().long(venv))
+    found = (*base.glob("lib/python*/site-packages/*.dist-info"), *base.glob("Lib/site-packages/*.dist-info"))
+    return sorted({d for d in found if not ((d / "METADATA").is_file() and (d / "RECORD").is_file())})
 
 
 def _rmtree(path: Path) -> None:

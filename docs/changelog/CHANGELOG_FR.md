@@ -247,6 +247,9 @@
 * **Un livre ne lit que les chapitres cochés :** décochez des chapitres d'un livre en pause et la lecture continue sans
   eux ; la progression, la durée et le temps restant ne comptent que les chapitres cochés. Pendant la lecture, l'écran
   du livre montre ce que fait chaque ordinateur, combien de parole il a créé et à quelle vitesse.
+* **Une installation arrêtée au mauvais moment se répare :** si vous appuyiez sur **Annuler** pendant que l'installation
+  remplaçait des paquets, un modèle vocal pouvait ne plus démarrer, et relancer l'installation n'y changeait rien.
+  L'installation suivante corrige maintenant cela.
 
 ## 0.13.3
 

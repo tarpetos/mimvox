@@ -208,6 +208,8 @@
 * **A book reads only the chapters you tick:** untick chapters of a paused book and it goes on without them; its
   progress, length and time left cover the ticked ones. While it is read, the Book screen shows what every computer
   does, how much speech it made and how fast it is.
+* **A setup stopped at a bad moment can be repaired:** **Cancel** pressed while setup replaced packages could leave a
+  voice model that no longer started, and running setup again did not help. Now the next setup puts it right.
 
 ## 0.13.3
 
