@@ -27,7 +27,7 @@ your own voice. Everything runs on your computer, and, with the commercial licen
 them: your recordings, your voice models and the generated speech are never uploaded anywhere else.
 
 <p align="center">
-  <img src="docs/media/demo.gif" alt="Mimvox: setup, a voice from your recordings or a reading, training, speaking, an audiobook and dubbing in your own voice" width="880">
+  <img src="docs/media/demo.gif" alt="Mimvox: setup, a voice from your recordings or a reading, training, speaking, an audiobook and dubbing in your own voice, Studio and the queue" width="880">
 </p>
 
 <table>
@@ -417,6 +417,14 @@ Where your data lives (voices, datasets, trained models, generated audio) is des
 | Edit | Subtitle video |
 | --- | --- |
 | ![A video dubbed into English in your voice](docs/screenshots/redub.png) | ![Subtitles over your photos, each starting at its own time](docs/screenshots/redub-subtitles.png) |
+
+| Studio | Queue |
+| --- | --- |
+| ![A recording split into tracks: each speaker, the music and the effects](docs/screenshots/studio.png) | ![The queue: a voice training, books, texts and voice takes, one after another](docs/screenshots/queue.png) |
+
+| Normox | Helper computers |
+| --- | --- |
+| ![Normox: numbers, dates and units written as words](docs/screenshots/normox.png) | ![A book read by three computers at once](docs/screenshots/helpers.png) |
 
 | Design | Design takes |
 | --- | --- |

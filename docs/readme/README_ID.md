@@ -28,7 +28,7 @@ Anda, dan, dengan lisensi komersial, di komputer Anda yang lain jika Anda menamb
 ucapan yang dihasilkan tidak pernah diunggah ke tempat lain mana pun.
 
 <p align="center">
-  <img src="../../docs/media/demo.gif" alt="Mimvox: instalasi, suara dari rekaman Anda atau dari bacaan, pelatihan, berbicara, buku audio, dan sulih suara dengan suara Anda sendiri" width="880">
+  <img src="../../docs/media/demo.gif" alt="Mimvox: instalasi, suara dari rekaman Anda atau dari bacaan, pelatihan, berbicara, buku audio, dan sulih suara dengan suara Anda sendiri, Studio, dan antrean" width="880">
 </p>
 
 <table>
@@ -428,6 +428,14 @@ Tempat data Anda disimpan (suara, dataset, model terlatih, audio yang dihasilkan
 | Sunting | Video subtitle |
 | --- | --- |
 | ![Video yang disulihsuarakan ke bahasa Inggris dengan suara Anda](../../docs/screenshots/redub.png) | ![Subtitle di atas foto-foto Anda, masing-masing mulai pada waktunya sendiri](../../docs/screenshots/redub-subtitles.png) |
+
+| Studio | Antrean |
+| --- | --- |
+| ![Rekaman yang dipecah menjadi trek: tiap pembicara, musik, dan efek](../../docs/screenshots/studio.png) | ![Antrean: pelatihan suara, buku, teks, dan suara baru, satu demi satu](../../docs/screenshots/queue.png) |
+
+| Normox | Komputer pembantu |
+| --- | --- |
+| ![Normox: angka, tanggal, dan satuan ditulis sebagai kata](../../docs/screenshots/normox.png) | ![Sebuah buku dibacakan tiga komputer sekaligus](../../docs/screenshots/helpers.png) |
 
 | Desain | Hasil desain |
 | --- | --- |

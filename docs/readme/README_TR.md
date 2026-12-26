@@ -27,7 +27,7 @@ yazıp kendi sesinizle dinlersiniz. Her şey bilgisayarınızda çalışır, tic
 bilgisayarlarınızda da: kayıtlarınız, ses modelleriniz ve üretilen konuşma başka hiçbir yere yüklenmez.
 
 <p align="center">
-  <img src="../../docs/media/demo.gif" alt="Mimvox: kurulum, kayıtlarınızdan ya da okumanızdan bir ses, eğitim, konuşma, bir sesli kitap ve kendi sesinizle dublaj" width="880">
+  <img src="../../docs/media/demo.gif" alt="Mimvox: kurulum, kayıtlarınızdan ya da okumanızdan bir ses, eğitim, konuşma, bir sesli kitap ve kendi sesinizle dublaj, Stüdyo ve kuyruk" width="880">
 </p>
 
 <table>
@@ -423,6 +423,14 @@ Verilerinizin (sesler, veri kümeleri, eğitilmiş modeller, üretilen sesler) n
 | Düzenleme | Altyazılı video |
 | --- | --- |
 | ![Sizin sesinizle İngilizceye seslendirilmiş bir video](../../docs/screenshots/redub.png) | ![Fotoğraflarınızın üzerinde, her biri kendi zamanında başlayan altyazılar](../../docs/screenshots/redub-subtitles.png) |
+
+| Stüdyo | Kuyruk |
+| --- | --- |
+| ![Parçalara ayrılmış bir kayıt: her konuşmacı, müzik ve efektler](../../docs/screenshots/studio.png) | ![Kuyruk: ses eğitimi, kitaplar, metinler ve yeni sesler birbiri ardına](../../docs/screenshots/queue.png) |
+
+| Normox | Yardımcı bilgisayarlar |
+| --- | --- |
+| ![Normox: sayılar, tarihler ve birimler yazıyla](../../docs/screenshots/normox.png) | ![Aynı anda üç bilgisayarın okuduğu bir kitap](../../docs/screenshots/helpers.png) |
 
 | Tasarım | Tasarım çekimleri |
 | --- | --- |

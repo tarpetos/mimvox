@@ -28,7 +28,7 @@ sugli altri tuoi computer se li aggiungi: le tue registrazioni, i tuoi modelli v
 mai caricati da nessun'altra parte.
 
 <p align="center">
-  <img src="../../docs/media/demo.gif" alt="Mimvox: installazione, una voce dalle tue registrazioni o da una lettura, addestramento, sintesi vocale, un audiolibro e un doppiaggio con la tua voce" width="880">
+  <img src="../../docs/media/demo.gif" alt="Mimvox: installazione, una voce dalle tue registrazioni o da una lettura, addestramento, sintesi vocale, un audiolibro e un doppiaggio con la tua voce, Studio e la coda" width="880">
 </p>
 
 <table>
@@ -426,6 +426,14 @@ Dove si trovano i tuoi dati (voci, dataset, modelli addestrati, audio generato) 
 | Modifica | Video con sottotitoli |
 | --- | --- |
 | ![Un video doppiato in inglese con la tua voce](../../docs/screenshots/redub.png) | ![Sottotitoli sulle tue foto, ognuno con il proprio tempo di inizio](../../docs/screenshots/redub-subtitles.png) |
+
+| Studio | Coda |
+| --- | --- |
+| ![Una registrazione divisa in tracce: ogni voce, la musica e gli effetti](../../docs/screenshots/studio.png) | ![La coda: un addestramento, libri, testi e prove di voce, uno dopo l'altro](../../docs/screenshots/queue.png) |
+
+| Normox | Computer aiutanti |
+| --- | --- |
+| ![Normox: numeri, date e unità scritti in parole](../../docs/screenshots/normox.png) | ![Un libro letto da tre computer insieme](../../docs/screenshots/helpers.png) |
 
 | Creazione | Riprese create |
 | --- | --- |

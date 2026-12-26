@@ -28,7 +28,7 @@ computadores se você os adicionar: suas gravações, seus modelos de voz e a fa
 outro lugar.
 
 <p align="center">
-  <img src="../../docs/media/demo.gif" alt="Mimvox: instalação, uma voz a partir das suas gravações ou de uma leitura, treinamento, fala, um audiolivro e dublagem na sua própria voz" width="880">
+  <img src="../../docs/media/demo.gif" alt="Mimvox: instalação, uma voz a partir das suas gravações ou de uma leitura, treinamento, fala, um audiolivro e dublagem na sua própria voz, Estúdio e a fila" width="880">
 </p>
 
 <table>
@@ -425,6 +425,14 @@ Onde ficam os seus dados (vozes, conjuntos de dados, modelos treinados, áudio g
 | Editar | Vídeo com legendas |
 | --- | --- |
 | ![Um vídeo dublado em inglês na sua voz](../../docs/screenshots/redub.png) | ![Legendas sobre as suas fotos, cada uma começando no seu próprio tempo](../../docs/screenshots/redub-subtitles.png) |
+
+| Estúdio | Fila |
+| --- | --- |
+| ![Uma gravação separada em faixas: cada pessoa, a música e os efeitos](../../docs/screenshots/studio.png) | ![A fila: um treinamento de voz, livros, textos e novas vozes, um após o outro](../../docs/screenshots/queue.png) |
+
+| Normox | Computadores ajudantes |
+| --- | --- |
+| ![Normox: números, datas e unidades escritos por extenso](../../docs/screenshots/normox.png) | ![Um livro lido por três computadores ao mesmo tempo](../../docs/screenshots/helpers.png) |
 
 | Design | Takes do Design |
 | --- | --- |

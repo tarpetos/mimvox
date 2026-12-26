@@ -28,7 +28,7 @@ Lizenz auch auf deinen anderen Computern, wenn du sie hinzufügst: Deine Aufnahm
 Sprache werden sonst nirgendwohin hochgeladen.
 
 <p align="center">
-  <img src="../../docs/media/demo.gif" alt="Mimvox: Einrichtung, eine Stimme aus deinen Aufnahmen oder einem vorgelesenen Text, Training, Sprechen, ein Hörbuch und eine Synchronisation mit deiner eigenen Stimme" width="880">
+  <img src="../../docs/media/demo.gif" alt="Mimvox: Einrichtung, eine Stimme aus deinen Aufnahmen oder einem vorgelesenen Text, Training, Sprechen, ein Hörbuch und eine Synchronisation mit deiner eigenen Stimme, Studio und die Warteschlange" width="880">
 </p>
 
 <table>
@@ -435,6 +435,14 @@ Wo deine Daten liegen (Stimmen, Datensätze, trainierte Modelle, erzeugtes Audio
 | Bearbeitung | Untertitelvideo |
 | --- | --- |
 | ![Ein mit deiner Stimme ins Englische vertontes Video](../../docs/screenshots/redub.png) | ![Untertitel über deinen Fotos, jeder beginnt zu seiner eigenen Zeit](../../docs/screenshots/redub-subtitles.png) |
+
+| Studio | Warteschlange |
+| --- | --- |
+| ![Eine Aufnahme in Spuren zerlegt: jeder Sprecher, die Musik und die Effekte](../../docs/screenshots/studio.png) | ![Die Warteschlange: ein Stimmtraining, Bücher, Texte und Stimmentwürfe nacheinander](../../docs/screenshots/queue.png) |
+
+| Normox | Helfer-Computer |
+| --- | --- |
+| ![Normox: Zahlen, Daten und Einheiten als Wörter geschrieben](../../docs/screenshots/normox.png) | ![Ein Buch, von drei Computern gleichzeitig gelesen](../../docs/screenshots/helpers.png) |
 
 | Entwerfen | Entwurfsvarianten |
 | --- | --- |

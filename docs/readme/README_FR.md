@@ -28,7 +28,7 @@ licence commerciale, sur vos autres ordinateurs si vous les ajoutez : vos enregi
 parole générée ne sont jamais envoyés ailleurs.
 
 <p align="center">
-  <img src="../../docs/media/demo.gif" alt="Mimvox : installation, une voix tirée de vos enregistrements ou d'une lecture, entraînement, parole, un livre audio et un doublage avec votre propre voix" width="880">
+  <img src="../../docs/media/demo.gif" alt="Mimvox : installation, une voix tirée de vos enregistrements ou d'une lecture, entraînement, parole, un livre audio et un doublage avec votre propre voix, Studio et la file" width="880">
 </p>
 
 <table>
@@ -432,6 +432,14 @@ L'emplacement de vos données (voix, jeux de données, modèles entraînés, aud
 | Montage | Vidéo sous-titrée |
 | --- | --- |
 | ![Une vidéo doublée en anglais avec votre voix](../../docs/screenshots/redub.png) | ![Des sous-titres sur vos photos, chacun commençant à son propre moment](../../docs/screenshots/redub-subtitles.png) |
+
+| Studio | File |
+| --- | --- |
+| ![Un enregistrement séparé en pistes : chaque locuteur, la musique et les effets](../../docs/screenshots/studio.png) | ![La file : un entraînement de voix, des livres, des textes et des essais de voix, l'un après l'autre](../../docs/screenshots/queue.png) |
+
+| Normox | Ordinateurs auxiliaires |
+| --- | --- |
+| ![Normox : les nombres, les dates et les unités écrits en mots](../../docs/screenshots/normox.png) | ![Un livre lu par trois ordinateurs à la fois](../../docs/screenshots/helpers.png) |
 
 | Création | Prises créées |
 | --- | --- |

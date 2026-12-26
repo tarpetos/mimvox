@@ -27,7 +27,7 @@ slyšíte ho vlastním hlasem. Všechno běží na vašem počítači, a s komer
 je přidáte: vaše nahrávky, hlasové modely ani vygenerovaná řeč se nikdy nikam jinam neodesílají.
 
 <p align="center">
-  <img src="../../docs/media/demo.gif" alt="Mimvox: instalace, hlas z vašich nahrávek nebo ze čtení, trénink, řeč, audiokniha a dabing vaším vlastním hlasem" width="880">
+  <img src="../../docs/media/demo.gif" alt="Mimvox: instalace, hlas z vašich nahrávek nebo ze čtení, trénink, řeč, audiokniha a dabing vaším vlastním hlasem, Studio a fronta" width="880">
 </p>
 
 <table>
@@ -419,6 +419,14 @@ Kde jsou vaše data (hlasy, nahrávky, natrénované modely, vygenerovaný zvuk)
 | Úpravy | Video s titulky |
 | --- | --- |
 | ![Video nadabované do angličtiny vaším hlasem](../../docs/screenshots/redub.png) | ![Titulky přes vaše fotky, každá začíná ve svůj čas](../../docs/screenshots/redub-subtitles.png) |
+
+| Studio | Fronta |
+| --- | --- |
+| ![Nahrávka rozdělená na stopy: každý mluvčí, hudba a efekty](../../docs/screenshots/studio.png) | ![Fronta: trénink hlasu, knihy, texty a návrhy hlasů jeden po druhém](../../docs/screenshots/queue.png) |
+
+| Normox | Pomocné počítače |
+| --- | --- |
+| ![Normox: čísla, data a jednotky zapsané slovy](../../docs/screenshots/normox.png) | ![Knihu čtou tři počítače najednou](../../docs/screenshots/helpers.png) |
 
 | Návrh | Ukázky v Návrhu |
 | --- | --- |

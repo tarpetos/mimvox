@@ -42,18 +42,23 @@ const SHOTS: &[(&str, &str)] = &[
     ("book-voices", "book_cast_found"),
     ("redub-subtitles", "redub_subtitles_photos"),
     ("usage-export-video", "redub_export_video"),
+    ("studio", "redub_editor_voiced"),
+    ("queue", "queue_side_jobs"),
+    ("normox", "speak_normox"),
+    ("helpers", "receivers_book_two"),
 ];
 
 const GIF: &[&str] = &[
     "onboarding-setup",
     "record_picker",
-    "record_recording",
     "train-running",
-    "player_generating",
     "speak_done",
-    "book_generating",
+    "speak_normox",
+    "receivers_book_two",
     "redub_dub_done_video",
+    "redub_editor_voiced",
     "design-omnivoice",
+    "queue_side_jobs",
 ];
 
 /// Folders whose change since the last release shows on the screenshots.

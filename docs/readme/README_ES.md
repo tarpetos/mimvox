@@ -27,7 +27,7 @@ idiomas y lo escuchas con tu propia voz. Todo se ejecuta en tu equipo, y, con la
 equipos si los añades: tus grabaciones, tus modelos de voz y el habla generada nunca se suben a ninguna otra parte.
 
 <p align="center">
-  <img src="../../docs/media/demo.gif" alt="Mimvox: instalación, una voz a partir de tus grabaciones o de una lectura, entrenamiento, habla, un audiolibro y doblaje con tu propia voz" width="880">
+  <img src="../../docs/media/demo.gif" alt="Mimvox: instalación, una voz a partir de tus grabaciones o de una lectura, entrenamiento, habla, un audiolibro y doblaje con tu propia voz, Estudio y la cola" width="880">
 </p>
 
 <table>
@@ -425,6 +425,14 @@ Dónde se guardan tus datos (voces, conjuntos de datos, modelos entrenados, audi
 | Editar | Video con subtítulos |
 | --- | --- |
 | ![Un video doblado al inglés con tu voz](../../docs/screenshots/redub.png) | ![Subtítulos sobre tus fotos, cada uno a partir de su propio momento](../../docs/screenshots/redub-subtitles.png) |
+
+| Estudio | Cola |
+| --- | --- |
+| ![Una grabación separada en pistas: cada hablante, la música y los efectos](../../docs/screenshots/studio.png) | ![La cola: un entrenamiento de voz, libros, textos y tomas de voz, uno tras otro](../../docs/screenshots/queue.png) |
+
+| Normox | Ordenadores ayudantes |
+| --- | --- |
+| ![Normox: números, fechas y unidades escritos con palabras](../../docs/screenshots/normox.png) | ![Un libro leído por tres ordenadores a la vez](../../docs/screenshots/helpers.png) |
 
 | Diseño | Tomas de Diseño |
 | --- | --- |

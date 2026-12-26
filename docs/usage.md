@@ -613,6 +613,8 @@ from the Mac App Store does not have other computers or a second card.
 4. Start a book, a dub or a text as always. The list says which computer is working and how much speech it made.
    Mimvox there says what it is doing, how much speech it has made for this computer and how fast.
 
+![A book read by three computers](screenshots/helpers.png)
+
 If Windows or macOS asks on either computer whether Mimvox may use the network, allow it. Mimvox on the other computer
 looks at its firewall itself and says when it may be in the way. On Windows, **Allow** opens it for Mimvox in private
 networks, after the question of Windows. In a network set to public, set it to private first, if it is your own. On a
@@ -1053,7 +1055,7 @@ typed is still there after a restart.
 
 The defaults are the validated settings; you do not need to change them.
 
-![The Model menu in the Style panel, with OmniVoice, VoxCPM2 and Chatterbox installed](screenshots/usage-speak-models.png)
+![The Model menu in the Style panel, with all six voice-cloning models installed](screenshots/usage-speak-models.png)
 
 ### Speech marks: laugh, whisper, slow
 
@@ -1084,6 +1086,8 @@ needs (*5 km* becomes *five kilometers*). It does this in two ways:
 
 - **Replace** writes the words into the text. The changed places are green.
 - **Highlight** leaves the text as it is and underlines the places in blue. The speech says the words.
+
+![The Normox panel and a text with its places marked](screenshots/normox.png)
 
 Choose what to change:
 
@@ -1199,6 +1203,8 @@ order you added them, unless you move one up with **Make next**, so you can add 
 work, even overnight. An item keeps the voice, language, model, speed, format and other settings it was added with: what
 you change in Speak later applies only to what you add after that. Only a text's model can be changed later, in the
 Queue tab.
+
+![The Queue tab: a training, books, texts and takes](screenshots/queue.png)
 
 The line under the title of the **Queue** tab says how many items wait and about how long they take, with what is left of
 the one being made: *3 waiting · about 6 min left*. The time shows once Mimvox knows how fast each of their models is on
@@ -1941,6 +1947,8 @@ subtitled videos yet* before the first one); each row says *Subtitled* and has *
 **Export as…**, as other video results do.
 
 ### Studio
+
+![Studio: a recording as tracks, with another voice on Speaker 2](screenshots/studio.png)
 
 1. Choose an audio or video file and select **Studio**. No voice is needed, and the Style panel is hidden.
    Without the **Speech, music and effects** module the mode shows **Install** (about 1.5 GB). In Commercial mode

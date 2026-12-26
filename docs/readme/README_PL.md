@@ -28,7 +28,7 @@ także na twoich innych komputerach, jeśli je dodasz: twoje nagrania, modele g�
 nigdzie indziej wysyłane.
 
 <p align="center">
-  <img src="../../docs/media/demo.gif" alt="Mimvox: instalacja, głos z twoich nagrań lub z czytania, trening, mowa, audiobook i dubbing twoim własnym głosem" width="880">
+  <img src="../../docs/media/demo.gif" alt="Mimvox: instalacja, głos z twoich nagrań lub z czytania, trening, mowa, audiobook i dubbing twoim własnym głosem, Studio i kolejka" width="880">
 </p>
 
 <table>
@@ -423,6 +423,14 @@ Gdzie przechowywane są twoje dane (głosy, zbiory danych, wytrenowane modele, w
 | Montaż | Film z napisami |
 | --- | --- |
 | ![Film zdubbingowany na angielski twoim głosem](../../docs/screenshots/redub.png) | ![Napisy na twoich zdjęciach, każdy pojawia się we własnym czasie](../../docs/screenshots/redub-subtitles.png) |
+
+| Studio | Kolejka |
+| --- | --- |
+| ![Nagranie rozdzielone na ścieżki: każdy mówca, muzyka i efekty](../../docs/screenshots/studio.png) | ![Kolejka: trening głosu, książki, teksty i próby głosów jedno po drugim](../../docs/screenshots/queue.png) |
+
+| Normox | Komputery pomocnicze |
+| --- | --- |
+| ![Normox: liczby, daty i jednostki zapisane słowami](../../docs/screenshots/normox.png) | ![Książka czytana przez trzy komputery naraz](../../docs/screenshots/helpers.png) |
 
 | Projektowanie | Warianty projektu |
 | --- | --- |
