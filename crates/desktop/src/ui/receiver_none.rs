@@ -1,3 +1,4 @@
+use super::setuprun;
 use super::theme::Palette;
 use crate::state::AppState;
 use rune::{Cx, El, Tx, el};
@@ -14,6 +15,10 @@ pub fn demo_code(_: &mut AppState) {}
 
 pub fn needs(_: &str) -> bool {
     true
+}
+
+pub fn part_what(_: &AppState, c: &setuprun::Component) -> String {
+    c.what()
 }
 
 pub fn working(_: &AppState) -> bool {
