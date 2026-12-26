@@ -2563,7 +2563,7 @@ def text_import(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
         "language_detected": detected,
         "words": words,
         "chars": sum(c["chars"] for c in out_chapters),
-        "est_s": est_seconds(words, wpm),
+        "est_s": sum(c["est_s"] for c in out_chapters),
         "chapters": out_chapters,
         "parts": parts,
         "warnings": book["warnings"],

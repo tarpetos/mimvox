@@ -1,6 +1,7 @@
 //! The shared mini player: one track plays at a time, from any screen.
 
 use super::components::{Button, Tone, accent_glass, badge, glass_edge, icon_el, icons};
+use super::history;
 use super::queue::listen;
 use super::shell;
 use super::theme::{Palette, motion, radius, ty};
@@ -9,6 +10,7 @@ use crate::state::{AppState, Screen};
 use rune::{Align, Color, Drag, El, Key, Phase, Side, col, el, row, text};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering::Acquire, Ordering::Relaxed, Ordering::Release, fence};
+use std::time::SystemTime;
 
 pub const SPEEDS: [f32; 6] = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
 
@@ -43,6 +45,8 @@ pub struct Now {
     pub live: bool,
     /// While `live`: the part of the text generated so far (0..1), `None` when not known.
     pub loaded: Option<f32>,
+    /// When the file that was loaded was last written.
+    written: Option<SystemTime>,
     /// The audio player's id of this track (reports about another one are ignored).
     track: u64,
     /// The video this sound belongs to: its picture can show over the bar.
@@ -151,8 +155,10 @@ fn start(s: &mut AppState, path: &Path, title: Said, what: Said, source: Source,
     if s.player.as_ref().is_some_and(|p| shell::guard(|| p.error()).ok().flatten().is_some()) {
         shell::restart_audio(s);
     }
+    let written = history::written(path);
     let (track, len_s) = open(s, path, live)?;
     s.playbar.now = Some(Now {
+        written,
         path: path.to_path_buf(),
         title,
         what,
@@ -300,7 +306,7 @@ pub fn toggle(
     what: impl Into<Said>,
     source: Source,
 ) -> Result<(), String> {
-    if s.playbar.now.as_ref().is_some_and(|n| n.path == path && !n.live) {
+    if s.playbar.now.as_ref().is_some_and(|n| n.path == path && !n.live) && !outdated(s, path) {
         toggle_pause(s);
         return Ok(());
     }
@@ -315,6 +321,13 @@ pub fn sounding(s: &AppState) -> bool {
 
 pub fn playing(s: &AppState, path: &Path) -> bool {
     s.playbar.now.as_ref().is_some_and(|n| n.status == Status::Playing && n.path == path)
+}
+
+/// The loaded track does not play, and `file`, which it is the sound of, was written again since it was loaded.
+pub(super) fn outdated(s: &AppState, file: &Path) -> bool {
+    s.playbar.now.as_ref().filter(|n| !n.live && n.status != Status::Playing).is_some_and(|n| {
+        history::written(&n.path).is_some_and(|w| n.written != Some(w)) || history::older(&n.path, file)
+    })
 }
 
 /// Nothing is loaded, or the track has ended.
@@ -411,6 +424,7 @@ pub fn finish_live(s: &mut AppState, take: Option<(&Path, String)>) {
         }
         if let Some((path, title)) = take {
             n.path = path.to_path_buf();
+            n.written = history::written(path);
             n.title = title.into();
         }
         if n.len_s > 0.0 {
@@ -1746,6 +1760,7 @@ pub fn scene_now(
         len_s,
         live: false,
         loaded: None,
+        written: None,
         track: 0,
         video: None,
         item: None,
@@ -1914,6 +1929,7 @@ mod tests {
             len_s,
             live,
             loaded: None,
+            written: None,
             track: 1,
             video: None,
             item: None,
@@ -2135,6 +2151,7 @@ mod tests {
             len_s: 10.0,
             live: false,
             loaded: None,
+            written: None,
             track: 1,
             video: Some("/tmp/dub.mp4".into()),
             item: None,

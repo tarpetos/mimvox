@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import difflib
+import itertools
 import math
 import os
 import re
@@ -17,8 +18,10 @@ from . import langs
 
 Line = tuple[float, float, str]
 Words = list[tuple[float, float, str]]
+_Raw = tuple[float, float, str, tuple[tuple[float, str], ...]]
 
 MIN_S = 0.8
+SHOWN_S = 0.05  # anything shorter is not shown at all
 LINE_UNITS = 42.0
 WIDE_UNITS = 2.6  # a line holds 16 Chinese or Japanese characters, the usual limit for them
 MAX_LINES = 2
@@ -242,11 +245,34 @@ def _time_at(spans: list[tuple[int, int, float, float]], k: int) -> float:
     return before
 
 
+def _starts(raw: list[_Raw]) -> list[float]:
+    """When each cue starts. A sentence typed into a line after its words were heard has no time of its own: it shares
+    the time of the cue before it, or of the one after when it is the first."""
+    starts = [a for a, *_ in raw]
+
+    def timeless(k: int) -> bool:
+        a, b = raw[k][:2]
+        return k + 1 < len(raw) and raw[k + 1][0] - a < (MIN_S if b - a < SHOWN_S else SHOWN_S)
+
+    i = 0
+    while i < len(raw):
+        j = i + 1
+        while j < len(raw) and (timeless(j) or all(map(timeless, range(i, j)))):
+            j += 1
+        end = max(starts[i] + MIN_S, *(b for _, b, *_ in raw[i:j]))
+        total = min([end, *starts[j : j + 1]]) - starts[i]
+        if j - i > 1 and total > 0:
+            shares = _shares([width(text) for _, _, text, _ in raw[i:j]], total, MIN_S)
+            starts[i:j] = itertools.accumulate(shares[:-1], initial=starts[i])
+        i = j
+    return starts
+
+
 def cues(lines: list[Line], words: list[Words] | None = None) -> list[Cue]:
     """Subtitles that each show a whole thought: sentences (short ones share a cue), a long sentence split at its
     commas, then into even words; at most two lines. A cue's time is where its words are in the lines. Cues never
     overlap and stay at least ``MIN_S`` on screen where the gap after allows."""
-    raw: list[tuple[float, float, str, tuple[tuple[float, str], ...]]] = []
+    raw: list[_Raw] = []
     for text, spans in _runs(lines, words):
         pos = 0
         for g in _groups(text, LINE_UNITS * MAX_LINES):
@@ -256,11 +282,12 @@ def cues(lines: list[Line], words: list[Words] | None = None) -> list[Cue]:
             said = tuple((_time_at(spans, i + k), tok) for k, tok in _tokens(g, WIDE_RUN, gaps=True))
             raw.append((_time_at(spans, i), _time_at(spans, pos), g, said))
     out: list[Cue] = []
-    for i, (a, b, text, said) in enumerate(raw):
-        nxt = raw[i + 1][0] if i + 1 < len(raw) else math.inf
-        start = max(a, out[-1].end if out else 0.0)
+    starts = _starts(raw)
+    for i, (_, b, text, said) in enumerate(raw):
+        nxt = starts[i + 1] if i + 1 < len(raw) else math.inf
+        start = max(starts[i], out[-1].end if out else 0.0)
         end = min(max(b + HOLD_S, start + MIN_S), nxt)
-        if end - start >= 0.05:
+        if end - start >= SHOWN_S:
             out.append(Cue(start, end, _two_lines(text), tuple((max(t, start), w) for t, w in said)))
     return out
 

@@ -207,6 +207,7 @@ def _run_until(
                 out, err = proc.communicate(data, timeout=0.05)
                 return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
             except subprocess.TimeoutExpired:
+                data = None  # already on its way: communicate() takes it once
                 if stop.is_set():
                     proc.kill()
                     raise aio.Stopped from None
@@ -497,9 +498,11 @@ def decode_to_wav(src: str | Path, dst: str | Path, sr: int = 44100) -> float:
 
 
 def play_wav(src: str | Path, dst: str | Path, sr: int, channels: int | None = None) -> Path:
-    """Atomic 16-bit WAV of the first audio track; ``channels=None`` keeps the file's own. ffmpeg streams it, without
-    ffmpeg libsndfile reads it whole (mono). Blocking: call it on the IO pool."""
+    """Atomic 16-bit WAV of the first audio track, dated as ``src``, so one older than its file is of an earlier file;
+    ``channels=None`` keeps the file's own. ffmpeg streams it, without ffmpeg libsndfile reads it whole (mono).
+    Blocking: call it on the IO pool."""
     dst = Path(dst)
+    dated = Path(src).stat()
     dst.parent.mkdir(parents=True, exist_ok=True)
     part = dst.with_name(f"{dst.name}.part-{os.getpid()}-{threading.get_ident()}.wav")
     try:
@@ -532,6 +535,8 @@ def play_wav(src: str | Path, dst: str | Path, sr: int, channels: int | None = N
                 raise EngineError("internal", t("media.unreadable_audio"), f"{Path(src).name}: {_tail(res.stderr)}")
         else:
             decode_to_wav(src, part, sr)
+        with contextlib.suppress(OSError):
+            os.utime(part, ns=(dated.st_atime_ns, dated.st_mtime_ns))
         part.replace(dst)
     finally:
         with contextlib.suppress(OSError):
@@ -1014,6 +1019,7 @@ def save_result(
             path = data.outputs / f"{prefix}{stamp}_{n}.wav"
         shutil.copyfile(play, path)
         return {"path": path, "path_play": play, "format": "wav"}
+    play.touch()  # written before ``path``, it would count as older
     return {"path": path, "path_play": play, "format": fmt}
 
 

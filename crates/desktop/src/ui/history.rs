@@ -2,6 +2,7 @@
 
 use super::components::Button;
 use super::components::Tone;
+use super::playbar;
 use super::redub::Redub;
 use super::shell;
 use super::speak::Take;
@@ -15,6 +16,7 @@ use crate::state::AppState;
 use rune::El;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
+use std::time::{Duration, SystemTime};
 
 pub const PAGE: u32 = 50;
 
@@ -150,10 +152,20 @@ pub(super) fn playable_now(play: &Path) -> bool {
     play.extension().is_some_and(|e| e.eq_ignore_ascii_case("wav")) && FullPath::full(play).is_ok_and(|p| p.is_file())
 }
 
-/// When the result has no WAV to play (playback WAVs are emptied at every engine start), asks the engine for one
-/// and returns true; the answer plays it. False when it can play at once.
+pub(super) fn written(path: &Path) -> Option<SystemTime> {
+    FullPath::full(path).ok()?.metadata().ok()?.modified().ok()
+}
+
+/// `file` was written again since `play` was made of it, as by another program. The engine gives a copy the time of its
+/// file, which FAT keeps to 2 s.
+pub(super) fn older(play: &Path, file: &Path) -> bool {
+    matches!((written(play), written(file)), (Some(play), Some(file)) if play + Duration::from_secs(2) < file)
+}
+
+/// When the result has no WAV to play (playback WAVs are emptied at every engine start) or it is of an earlier file, asks
+/// the engine for one and returns true; the answer plays it. False when it can play at once.
 pub fn fetch_play(s: &mut AppState, kind: Kind, id: u64, file: &Path, play: &Path) -> bool {
-    if playable_now(play) {
+    if playbar::playing(s, play) || (playable_now(play) && !older(play, file)) {
         return false;
     }
     let Some(file) = FullPath::full(file).ok().filter(|f| f.is_file() || s.shell.scripted()) else {

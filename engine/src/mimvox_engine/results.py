@@ -12,6 +12,7 @@ import os
 import re
 import threading
 import time
+import zlib
 from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
@@ -284,15 +285,23 @@ def _duration(path: Path, st: os.stat_result) -> float | None:
 
 
 def _play_cached(data: config.DataDir, path: Path) -> Path | None:
-    """Without decoding: the WAV itself, or its copy in tmp (emptied at every engine start)."""
+    """Without decoding: the WAV itself, or its copy in tmp (emptied at every engine start) unless ``path`` was written
+    again since."""
     if path.name.lower().endswith(".wav"):
         return path
     dst = _play_dst(data, path)
-    return dst if dst.is_file() else None
+    with contextlib.suppress(OSError):
+        if dst.stat().st_mtime >= path.stat().st_mtime:
+            return dst
+    return None
 
 
 def _play_dst(data: config.DataDir, path: Path) -> Path:
-    return data.tmp / media.PLAY_DIR / (path.stem + ".wav")
+    """A file in a subfolder gets a folder of its own: every book has a ``01 Chapter 1``."""
+    folder = data.tmp / media.PLAY_DIR
+    if path.parent != data.outputs:
+        folder /= f"{zlib.crc32(str(path.parent).encode()):08x}"
+    return folder / (path.stem + ".wav")
 
 
 def list_results(

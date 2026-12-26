@@ -5103,7 +5103,7 @@
     {
       "name": "outputs.play",
       "summary": "Get a playable WAV for a saved result",
-      "description": "Returns path_play: path itself for a WAV, else a decoded copy in <data>/tmp/play reused for the session. path must be absolute and inside <data>/outputs (bad_request); a missing file is not_found; an undecodable one bad_request or internal.",
+      "description": "Returns path_play: path itself for a WAV, else a decoded copy in <data>/tmp/play, reused for the session unless the file changed since. path must be absolute and inside <data>/outputs (bad_request); a missing file is not_found; an undecodable one bad_request or internal.",
       "job": false,
       "params": {
         "type": "object",
