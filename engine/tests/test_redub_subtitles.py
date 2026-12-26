@@ -101,6 +101,26 @@ def test_word_times_place_each_cue_where_its_words_are_spoken():
     assert edited[0].start == 10.0 and edited[1].start == pytest.approx(13.0)
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "We went home. It was late. Then it rained.",
+        "It was late. We went home. Then it rained.",
+        "We went home. It was late. It was dark. Then it rained.",
+        "We went home. Then it rained. It was late.",
+    ],
+)
+@pytest.mark.parametrize("gap", [0.0, 0.2])
+def test_a_sentence_typed_into_a_heard_line_is_shown(text, gap):
+    words = [(0.0, 0.4, "We"), (0.4, 0.8, "went"), (0.8, 1.2, "home.")]
+    words += [(1.2 + gap, 1.6 + gap, "Then"), (1.6 + gap, 2.0 + gap, "it"), (2.0 + gap, 2.6 + gap, "rained.")]
+    cues = subtitles.cues([(0.0, 2.6 + gap, text), (3.0, 4.0, "The end.")], [words, []])
+    assert text_of(cues) == text + " The end."
+    assert all(c.end - c.start > 0.3 for c in cues)
+    assert all(a.end <= b.start for a, b in itertools.pairwise(cues))
+    assert cues[-1].start == 3.0
+
+
 def test_captions_roll_up_word_by_word():
     words = [(0.0, 0.3, "One"), (0.4, 0.8, "two"), (0.9, 1.2, "three.")]
     shown = subtitles.rollup(subtitles.cues([(0.0, 1.2, "One two three.")], [words]))
