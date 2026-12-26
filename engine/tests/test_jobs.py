@@ -2192,3 +2192,9 @@ def test_the_engine_knows_the_events_that_end_a_job():
     for event in TABLE["events"]:
         if event.get("job") and not event["name"].startswith("queue."):  # those are the API server's
             assert server.ends_job(event["name"]) == ends(event["name"]), event["name"]
+
+
+def test_a_program_that_reads_its_input_may_be_slow_while_a_result_is_saved():
+    slow = "import sys, time; data = sys.stdin.buffer.read(); time.sleep(0.3); sys.stdout.buffer.write(data)"
+    done = asyncio.run(aio.finish_or_stop(aio.run_io(media._run, [sys.executable, "-c", slow], data=b"sound")))
+    assert (done.returncode, done.stdout) == (0, b"sound")

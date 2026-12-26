@@ -207,6 +207,7 @@ def _run_until(
                 out, err = proc.communicate(data, timeout=0.05)
                 return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
             except subprocess.TimeoutExpired:
+                data = None  # already on its way: communicate() takes it once
                 if stop.is_set():
                     proc.kill()
                     raise aio.Stopped from None
