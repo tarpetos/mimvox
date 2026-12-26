@@ -1,6 +1,6 @@
 # Registro delle modifiche
 
-## Unreleased
+## 0.14.0
 
 * **Niente più falso «RAM libera insufficiente» su Linux:** un modello veniva fermato durante il caricamento quando un
   altro programma aspettava memoria, anche con molta memoria libera. Ora Mimvox ferma un modello solo quando è Mimvox

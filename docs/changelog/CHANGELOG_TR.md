@@ -1,6 +1,6 @@
 # Değişiklik günlüğü
 
-## Unreleased
+## 0.14.0
 
 * **Linux'ta artık yanlış "yeterli boş RAM yok" yok:** başka bir program bellek beklediğinde, bol boş bellek olsa bile
   bir model yüklenirken durduruluyordu. Mimvox artık bir modeli yalnızca Mimvox'un kendisi bellek beklediğinde durdurur.

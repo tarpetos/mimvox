@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.14.0
 
 * **No more false "not enough free RAM" on Linux:** a model was stopped while loading when another program waited for
   memory, even with plenty free. Mimvox now stops a model only when Mimvox itself waits for memory.

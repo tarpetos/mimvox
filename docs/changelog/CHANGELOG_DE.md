@@ -1,6 +1,6 @@
 # Änderungsprotokoll
 
-## Unreleased
+## 0.14.0
 
 * **Kein falsches „nicht genug freier Arbeitsspeicher“ mehr unter Linux:** Ein Modell wurde beim Laden gestoppt, wenn
   ein anderes Programm auf Speicher wartete, auch bei reichlich freiem Speicher. Mimvox stoppt ein Modell jetzt nur,

@@ -1,6 +1,6 @@
 # Lista zmian
 
-## Unreleased
+## 0.14.0
 
 * **Koniec z fałszywym „za mało wolnej pamięci RAM” na Linuksie:** model zatrzymywał się podczas wczytywania, gdy na
   pamięć czekał inny program, nawet przy dużej ilości wolnej pamięci. Teraz Mimvox zatrzymuje model tylko wtedy, gdy na

@@ -1,6 +1,6 @@
 # Journal des modifications
 
-## Unreleased
+## 0.14.0
 
 * **Plus de faux « pas assez de mémoire vive libre » sous Linux :** un modèle était arrêté pendant son chargement quand
   un autre programme attendait de la mémoire, même avec beaucoup de mémoire libre. Mimvox n’arrête désormais un modèle

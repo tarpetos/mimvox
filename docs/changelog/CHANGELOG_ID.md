@@ -1,6 +1,6 @@
 # Catatan perubahan
 
-## Unreleased
+## 0.14.0
 
 * **Tidak ada lagi "RAM kosong tidak cukup" palsu di Linux:** model dihentikan saat dimuat ketika program lain menunggu
   memori, meski memori kosong masih banyak. Kini Mimvox menghentikan model hanya ketika Mimvox sendiri menunggu memori.

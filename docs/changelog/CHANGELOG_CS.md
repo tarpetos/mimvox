@@ -1,6 +1,6 @@
 # Seznam změn
 
-## Unreleased
+## 0.14.0
 
 * **Už žádné falešné „nedostatek volné paměti RAM“ na Linuxu:** model se zastavil při načítání, když na paměť čekal jiný
   program, i když volné paměti bylo dost. Mimvox teď model zastaví, jen když na paměť čeká sám Mimvox.

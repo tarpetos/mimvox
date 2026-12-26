@@ -1,6 +1,6 @@
 # Registro de alterações
 
-## Unreleased
+## 0.14.0
 
 * **Chega de falso “não há RAM livre suficiente” no Linux:** um modelo era parado ao carregar quando outro programa
   esperava por memória, mesmo com bastante memória livre. Agora o Mimvox para um modelo só quando o próprio Mimvox

@@ -1,6 +1,6 @@
 # Registro de cambios
 
-## Unreleased
+## 0.14.0
 
 * **Se acabó el falso «no hay suficiente RAM libre» en Linux:** un modelo se detenía al cargarse cuando otro programa
   esperaba memoria, aunque hubiera mucha libre. Ahora Mimvox detiene un modelo solo cuando el propio Mimvox espera
