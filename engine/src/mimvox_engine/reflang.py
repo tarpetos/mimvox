@@ -393,7 +393,7 @@ def note(clip_lang: str, lang: str) -> str:
     clip, out = names.name(clip_lang), names.name(lang)
     if lang == "en":
         return t("reflang.foreign_clip_native", clip=clip, output=out)
-    if out[:1] in "AEIOU":
+    if out[:1] in "AEIOU" and lang != "uk":
         return t("reflang.foreign_clip_an", clip=clip, output=out)
     return t("reflang.foreign_clip", clip=clip, output=out)
 

@@ -98,3 +98,8 @@ def test_a_model_that_takes_only_the_timbre_gets_no_accent_note(tmp_path, monkey
         "reference_language": "uk",
         "reference_foreign": False,
     }
+
+
+@pytest.mark.parametrize(("lang", "article"), [("uk", "a"), ("ur", "an"), ("et", "an"), ("de", "a")])
+def test_the_accent_note_has_the_article_that_is_said(lang, article):
+    assert f"Add {article} {reflang.names.name(lang)} reference clip" in reflang.note("en", lang)
