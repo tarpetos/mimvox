@@ -1,7 +1,6 @@
 # Mimvox commercial licence
 
-Valid from the day the next version of Mimvox after 0.13.3 comes out. Until then the
-[text valid from 19 December 2026](https://github.com/tarpetos/mimvox/blob/fe576346/COMMERCIAL-LICENSE.md) applies.
+Valid from 26 December 2026
 
 ## In short
 

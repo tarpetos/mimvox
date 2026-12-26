@@ -1,7 +1,6 @@
 # Mimvox: licence terms for the App Store version
 
-Valid from the day the next version of Mimvox after 0.13.3 comes out. Until then the
-[text valid from 20 December 2026](https://github.com/tarpetos/mimvox/blob/fe576346/APP-STORE-LICENSE.md) applies.
+Valid from 26 December 2026
 
 ## In short
 
