@@ -34,7 +34,7 @@ see [architecture.md](architecture.md) and [performance.md](performance.md); for
   through MPS (validated on a MacBook Pro with M5 Pro). Without a supported GPU the app still runs on the CPU, but training a voice takes many
   hours and speech is generated several times slower than real time. Intel Macs are not supported.
 - Free disk space on the drive you install to: about **13 GB** for the speech engine and one voice model, about
-  **70 GB** for everything (22 and 88 GB with an AMD card on Linux), plus 4 GB to spare. The setup screen shows the size of each part.
+  **70 GB** for everything (22 and 91 GB with an AMD card on Linux), plus 4 GB to spare. The setup screen shows the size of each part.
 - A microphone, and an internet connection for the one-time setup. After setup the app works offline; only the
   first use of Normox downloads its models (27 MB), and a new version of the app may fetch newer ones when it starts.
 
@@ -87,7 +87,7 @@ installed by the app itself on the first start, in its window; there is no scrip
    | **Speech engine** (always) | 9.7 GB | the engine and Whisper, which the voice models and Edit use |
    | OmniVoice | 3.3 GB | Voice cloning in 70 languages |
    | VoxCPM2 | 6.1 GB | Voice cloning in 30 languages, closest to your voice in other languages |
-   | Chatterbox | 3.8 GB | Voice cloning in 23 languages, very close to your voice in English |
+   | Chatterbox | 3.9 GB | Voice cloning in 23 languages, very close to your voice in English |
    | ZONOS3-Mini | 2.7 GB | Voice cloning in 43 languages, faster than OmniVoice on an RTX 4070; can whisper, shout and sound sad, happy or angry |
    | dots.tts | 5.6 GB | Voice cloning in 53 languages, about 2 times slower than OmniVoice |
    | Qwen3-TTS | 8.9 GB | Voice cloning in 10 languages and new voices from a description, about 3 times slower than OmniVoice |
@@ -98,7 +98,7 @@ installed by the app itself on the first start, in its window; there is no scrip
    | Music removal | 0.9 GB | Edit keeps a video's background music; clean references from videos (Mel-Band RoFormer) |
    | Better noise removal | 0.3 GB | cleaner **No noise** takes (Inworld Voice Isolator); not ticked at first; needs a graphics card |
    | Omnilingual ASR | 3.9 GB | right transcripts in 19 languages Whisper writes down badly (Georgian, Burmese, Khmer, Lao, Hebrew, Indian languages and others): better voices made from such a sample and Edit's transcripts in them; not ticked at first |
-   | Speech, music and effects | 1.4 GB | Edit's Studio: a recording as tracks to edit, one for each speaker, the music and the other sounds (Bandit v2, Nemotron 3 Diarization, MossFormer2); not ticked at first |
+   | Speech, music and effects | 1.5 GB | Edit's Studio: a recording as tracks to edit, one for each speaker, the music and the other sounds (Bandit v2, Nemotron 3 Diarization, MossFormer2); not ticked at first |
    | Ukrainian speech | 1.5 GB | Ukrainian with exact word stress in Speak, Book and Edit (HolosTTS) |
    | Character voices | 7.3 GB | men and women of a book in their own voices (Gemma 4 12B finds who speaks) |
 
@@ -1943,7 +1943,7 @@ subtitled videos yet* before the first one); each row says *Subtitled* and has *
 ### Studio
 
 1. Choose an audio or video file and select **Studio**. No voice is needed, and the Style panel is hidden.
-   Without the **Speech, music and effects** module the mode shows **Install** (about 1.4 GB). In Commercial mode
+   Without the **Speech, music and effects** module the mode shows **Install** (about 1.5 GB). In Commercial mode
    it takes no speech that Mimvox made in Personal mode.
 2. Press **Split**. The original file stays as it is. On an RTX 4070 a minute of sound takes about 15 s; on the
    processor it is slow (10 s of sound took almost 4 minutes on a 16-core processor). The progress and **Cancel** are
@@ -2174,8 +2174,8 @@ need at least one of these, from **Settings** > **Modules**:
 | Model | Size (about) | Languages |
 | --- | --- | --- |
 | ZONOS3-Mini | 2.7 GB | 43 |
-| dots.tts | 5.9 GB | 53 |
-| VoxCPM2 | 6.6 GB | 30; also makes voices in Design, in all 70 languages when dots.tts is installed too |
+| dots.tts | 5.6 GB | 53 |
+| VoxCPM2 | 6.1 GB | 30; also makes voices in Design, in all 70 languages when dots.tts is installed too |
 | Chatterbox | 4 GB | 23 |
 | Qwen3-TTS | 8.9 GB | 10; also makes voices in Design, in all 70 languages when dots.tts is installed too |
 
