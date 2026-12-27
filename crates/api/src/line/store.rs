@@ -27,6 +27,8 @@ pub(super) struct Entry {
     pub(super) starts: u8,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(super) was: Option<String>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub(super) commercial: bool,
     /// Where `params` names a path inside the data folder (JSON pointers): those are saved relative to it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     inside: Vec<String>,
@@ -36,7 +38,7 @@ impl Entry {
     /// Its `params` are put in later.
     pub(super) fn new(n: u64, method: &str, added: f64, running: bool, starts: u8, was: Option<String>) -> Self {
         let (id, method) = (format!("queue-{n}"), method.to_owned());
-        Self { id, method, params: Value::Null, added, running, starts, was, inside: Vec::new() }
+        Self { id, method, params: Value::Null, added, running, starts, was, commercial: false, inside: Vec::new() }
     }
 
     pub(super) fn key(&self) -> (u64, f64) {

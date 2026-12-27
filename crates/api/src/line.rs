@@ -48,7 +48,24 @@ pub struct LineItem {
     pub state: LineState,
     /// The engine's id it had until its engine ended, for a job that did not have to wait.
     pub was: Option<String>,
+    /// It was sent in Commercial mode and is not made without the licence.
+    pub waits_for_licence: bool,
 }
+
+/// The mode of the program that owns the line.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum LineMode {
+    #[default]
+    Personal,
+    Commercial,
+    /// Personal because the licence is lost or not confirmed, not because the user chose it.
+    Lost,
+}
+
+/// The `reason` of a job that waits for the licence, and what it says.
+pub const LICENCE: &str = "licence";
+pub(crate) const LICENCE_SAID: &str = "The job was sent in Commercial mode, and the commercial licence is not active on this \
+                            computer now. It is made once Commercial mode is on again. Cancel it if you do not need it.";
 
 #[derive(Debug)]
 pub(crate) enum Joined {
@@ -106,6 +123,8 @@ struct Item {
     book: Value,
     /// The job ran before this item asked for it: others know it by the engine's id.
     shared: bool,
+    /// It came in Commercial mode.
+    commercial: bool,
 }
 
 #[derive(Default)]
@@ -118,6 +137,7 @@ pub(crate) struct Line {
     paused: [bool; 2],
     other_since: Option<f64>,
     held: bool,
+    mode: LineMode,
     /// The engine refused the first item: when to ask it again, if nothing happens before that could change its answer.
     refused: Option<Instant>,
     /// Something did happen while the engine was asked.
@@ -215,6 +235,18 @@ pub(crate) fn queues(method: &str) -> bool {
     cancel_method(method).is_some()
 }
 
+/// Whether what a job of `method` makes may be used commercially only when it is made in Commercial mode. The others
+/// make no speech, or keep the mark of their source.
+pub fn needs_licence(method: &str, params: &Value) -> bool {
+    match method {
+        "tts.generate" | "voices.make_reference" | DESIGN | "redub.tracks_voice" => true,
+        "book.start" | "book.resume" | "book.add" | "book.reread" => true,
+        "redub.dub" => params["review"] != true,
+        "redub.render" => params["mode"] != "subtitles",
+        _ => false,
+    }
+}
+
 fn title(params: &Value) -> String {
     let text = |v: &Value| v.as_str().map(str::trim).filter(|s| !s.is_empty()).map(str::to_owned);
     let file = |v: &Value| text(v).map(|path| path.rsplit(['/', '\\']).next().unwrap_or_default().to_owned());
@@ -262,12 +294,14 @@ impl Item {
             loading_since: None,
             book: Value::Null,
             shared: false,
+            commercial: false,
         }
     }
 
     fn saved(n: u64, entry: store::Entry) -> Self {
         let (id, added, starts) = (Some(format!("queue-{n}")), entry.added, entry.starts);
-        Self { id, added, starts, was: entry.was, ..Self::new(n, &entry.method, entry.params, None) }
+        let commercial = entry.commercial;
+        Self { id, added, starts, commercial, was: entry.was, ..Self::new(n, &entry.method, entry.params, None) }
     }
 
     fn is_saved(&self) -> bool {
@@ -391,8 +425,29 @@ impl Line {
         !self.held && self.other_since.is_none_or(|since| added <= since)
     }
 
+    /// What was sent in Commercial mode is not made as personal because the licence is gone.
+    fn waits_for_licence(&self, item: &Item) -> bool {
+        self.mode == LineMode::Lost
+            && item.commercial
+            && item.state == State::Waiting
+            && needs_licence(&item.method, &item.params)
+    }
+
+    /// The jobs before the one at `at`; one that waits for the licence holds nothing up.
+    fn ahead(&self, at: usize) -> usize {
+        self.items[..at].iter().filter(|i| !self.waits_for_licence(i)).count()
+    }
+
+    fn place(&self, at: usize) -> Value {
+        let mut data = json!({ "ahead": self.ahead(at) });
+        if self.waits_for_licence(&self.items[at]) {
+            (data["reason"], data["message"]) = (LICENCE.into(), LICENCE_SAID.into());
+        }
+        data
+    }
+
     fn remove(&mut self, at: usize) -> Item {
-        if at == 0 {
+        if self.ahead(at) == 0 {
             self.refused = None;
         }
         self.items.remove(at)
@@ -406,7 +461,8 @@ impl Line {
         {
             return None;
         }
-        self.items.first().filter(|i| self.may_go(i.added)).map(|_| 0)
+        let next = self.items.iter().position(|i| !self.waits_for_licence(i))?;
+        self.may_go(self.items[next].added).then_some(next)
     }
 }
 
@@ -437,7 +493,9 @@ impl Line {
         let entry = |i: &Item| {
             let was = i.was.clone().or_else(|| i.id.clone().filter(|id| !id.starts_with("queue-")));
             let (n, added, running, starts) = i.mark();
-            store::Entry::new(n, &i.method, added, running, starts, was)
+            let mut entry = store::Entry::new(n, &i.method, added, running, starts, was);
+            entry.commercial = i.commercial;
+            entry
         };
         let params = |i: &Item| {
             let began = i.runs() && resumed_by(&i.method).is_some();
@@ -529,6 +587,7 @@ fn begin(p: &mut Pending, at: usize, key: (u64, u64)) -> (String, Arc<Value>) {
 impl Hub {
     /// The jobs sent to wait their turn, oldest first.
     pub fn line(&self) -> Vec<LineItem> {
+        let line = &lock(&self.0.pending).line;
         let shown = |i: &Item| {
             Some(LineItem {
                 id: i.id.clone()?,
@@ -538,14 +597,16 @@ impl Hub {
                 added: i.added,
                 state: if i.runs() || i.designs() { LineState::Running } else { LineState::Waiting },
                 was: i.was.clone(),
+                waits_for_licence: line.waits_for_licence(i),
             })
         };
-        lock(&self.0.pending).line.items.iter().filter_map(shown).collect()
+        line.items.iter().filter_map(shown).collect()
     }
 
     /// When the oldest that waits was added, unix seconds.
     pub fn line_waits_since(&self) -> Option<f64> {
-        lock(&self.0.pending).line.items.iter().find(|i| !(i.runs() || i.designs())).map(|i| i.added)
+        let line = &lock(&self.0.pending).line;
+        line.items.iter().find(|i| !(i.runs() || i.designs() || line.waits_for_licence(i))).map(|i| i.added)
     }
 
     /// Takes a waiting job out, or cancels one that runs. False when the line has no such job.
@@ -614,6 +675,27 @@ impl Hub {
             (line.other_since, line.held) = (waits_since, held);
         }
         self.may_be_free();
+    }
+
+    /// The mode that jobs are sent and made in from now on. Without the licence those of Commercial mode wait.
+    pub fn set_line_mode(&self, mode: LineMode) {
+        let mut after = After::default();
+        {
+            let line = &mut lock(&self.0.pending).line;
+            let waited: Vec<bool> = line.items.iter().map(|i| line.waits_for_licence(i)).collect();
+            line.mode = mode;
+            for (at, waited) in waited.into_iter().enumerate() {
+                let item = &line.items[at];
+                if line.waits_for_licence(item) != waited {
+                    self.emit("queue.waiting", item.id.as_deref(), &line.place(at));
+                    after.changed = true;
+                }
+            }
+        }
+        if after.changed {
+            self.may_be_free();
+        }
+        self.finish(after);
     }
 
     /// Runs after every change of the line. Set once.
@@ -826,10 +908,11 @@ impl Hub {
                 full.reason = Some("queue".into());
                 return Err(full);
             }
-            let item = Item::new(p.line.last + 1, method, params, Some(caller));
-            let n = item.n;
+            let mut item = Item::new(p.line.last + 1, method, params, Some(caller));
+            item.commercial = p.line.mode == LineMode::Commercial;
+            let (n, at) = (item.n, p.line.items.len());
             let mut goes = None;
-            if p.line.items.is_empty() && p.line.may_go(item.added) {
+            if p.line.ahead(at) == 0 && p.line.may_go(item.added) {
                 let engine = self.engine().filter(|_| !no_live_engine).ok_or_else(no_engine)?;
                 goes = (!p.line.away).then_some(engine);
             }
@@ -838,17 +921,16 @@ impl Hub {
                 p.line.items.push(item);
                 if design {
                     // No job names it, and its answer is its end: it is listed, stopped and saved by this.
-                    p.line.items[0].id = Some(format!("queue-{n}"));
+                    p.line.items[at].id = Some(format!("queue-{n}"));
                     p.line.given = n;
                     after.changed = true;
                 }
                 let id = engine.reserve_id();
-                let (method, params) = begin(&mut p, 0, (engine.id(), id));
+                let (method, params) = begin(&mut p, at, (engine.id(), id));
                 Some((engine, id, method, params, design))
             } else {
                 p.line.items.push(item);
-                let last = p.line.items.len() - 1;
-                self.wait(&mut p, last);
+                self.wait(&mut p, at);
                 after.changed = true;
                 None
             };
@@ -871,19 +953,21 @@ impl Hub {
         item.state = State::Waiting;
         if item.is_new() {
             let n = item.n;
-            self.waits(item, at, json!({ "ahead": at }));
+            let data = p.line.place(at);
+            self.waits(&mut p.line.items[at], data);
             p.line.given = p.line.given.max(n);
         }
     }
 
-    fn waits(&self, item: &mut Item, at: usize, data: Value) {
+    fn waits(&self, item: &mut Item, data: Value) {
         let id = format!("queue-{}", item.n);
         item.id = Some(id.clone());
         item.name_book();
         self.emit("queue.waiting", Some(&id), &data);
         match item.caller.take() {
             Some(Caller::Rpc(tx)) => {
-                let _ = tx.send(Ok(Joined::Waits { id, ahead: at }));
+                let ahead = data["ahead"].as_u64().unwrap_or_default() as usize;
+                let _ = tx.send(Ok(Joined::Waits { id, ahead }));
             }
             turn => item.caller = turn,
         }
@@ -895,12 +979,13 @@ impl Hub {
         let item = &mut p.line.items[at];
         let had = item.id.take().filter(|id| !id.starts_with("queue-"));
         (item.state, item.shared, item.loading_since) = (State::Waiting, false, None);
-        let mut data = json!({ "ahead": at });
+        let mut data = p.line.place(at);
+        let item = &mut p.line.items[at];
         if let Some(had) = had {
             data["was"] = had.as_str().into();
             item.was = Some(had);
         }
-        self.waits(item, at, data);
+        self.waits(item, data);
     }
 
     /// Ends an item that has no job in the engine.

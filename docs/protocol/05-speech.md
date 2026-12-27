@@ -49,6 +49,9 @@
     it fails.
   - The request carries no mode: the engine's mode when the item runs decides. A change of mode that waits restarts the
     engine before the next item is sent.
+  - The item notes that it was added in Commercial mode (`commercial`). When that mode ended without the user switching it
+    off, an item with the note whose result would need the licence is not sent until the mode is back; the items after it
+    are.
 
 ## Ukrainian with exact stress (HolosTTS)
 

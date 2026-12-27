@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use mimvox_api::{ApiConfig, EngineEvent, Hub, LineItem, LineState};
+use mimvox_api::{ApiConfig, EngineEvent, Hub, LineItem, LineMode, LineState};
 use mimvox_engine_client::path::FullPath;
 use mimvox_engine_client::{EngineClient, EngineConfig, EngineMsg, lock_data_dir};
 use reqwest::{Method, StatusCode};
@@ -1326,4 +1326,95 @@ async fn speech_and_transcription_take_their_turn_in_the_line() {
     assert!(running.is_err());
     rig.until_line("the cancelled speech", <[_]>::is_empty).await;
     assert_eq!(rig.asked("tts.cancel").await.len(), 1);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_job_of_commercial_mode_waits_for_a_lost_licence_and_the_others_go_on() {
+    let rig = Rig::kept(Arc::new(tempfile::tempdir().unwrap())).await;
+    let mut events = rig.hub.subscribe();
+    rig.hub.set_line_mode(LineMode::Commercial);
+    rig.runs("One.").await;
+    let paid = rig.waits("Paid.").await;
+    let (_, said) = rig.queue("redub.transcribe", json!({ "path": "/a.wav" })).await;
+    let heard = said["job"].as_str().unwrap().to_owned();
+
+    rig.hub.set_line_mode(LineMode::Lost);
+    let told = until(&mut events, "queue.waiting", Some(&paid)).await;
+    assert_eq!(told.last().unwrap().data, json!({ "ahead": 1 }), "as it was sent");
+    let told = until(&mut events, "queue.waiting", Some(&paid)).await;
+    let data = &told.last().unwrap().data;
+    assert_eq!((&data["ahead"], &data["reason"]), (&json!(1), &json!("licence")));
+    assert!(data["message"].as_str().unwrap().contains("Commercial mode"));
+    let own = rig.waits("Own.").await;
+    let (_, line) = rig.http(Method::GET, "/queue", Value::Null).await;
+    let reasons: Vec<&Value> = line["items"].as_array().unwrap().iter().map(|i| &i["reason"]).collect();
+    assert_eq!(reasons, [&Value::Null, &json!("licence"), &Value::Null, &Value::Null]);
+
+    rig.end().await;
+    until(&mut events, "queue.started", Some(&heard)).await;
+    assert_eq!(rig.hub.line_waits_since(), rig.hub.line().last().map(|i| i.added), "it holds up nothing of the app");
+    rig.end().await;
+    until(&mut events, "queue.started", Some(&own)).await;
+    rig.end().await;
+    until(&mut events, "tts.done", Some(&own)).await;
+    rig.runs("At once.").await;
+    rig.end().await;
+    rig.until_line("only the paid one", |line| line.len() == 1).await;
+    assert_eq!((rig.states(), rig.hub.line_waits_since()), (vec![(paid.clone(), LineState::Waiting)], None));
+    rig.until_saved(std::slice::from_ref(&paid)).await;
+    assert_eq!(rig.file()["items"][0]["commercial"], true);
+
+    let dir = rig.dir.clone();
+    rig.stop_engine().await;
+    drop(rig);
+    let rig = Rig::program(dir).await;
+    rig.hub.set_line_mode(LineMode::Lost);
+    rig.start_engine().await;
+    rig.hub.keep_line_in(&rig.cfg.data_dir);
+    a_while().await;
+    assert!(rig.hub.line()[0].waits_for_licence && rig.asked("tts.generate").await.is_empty(), "after a restart too");
+
+    let mut events = rig.hub.subscribe();
+    rig.hub.set_line_mode(LineMode::Commercial);
+    let seen = until(&mut events, "queue.started", Some(&paid)).await;
+    assert_eq!(seen[0].data, json!({ "ahead": 0 }), "it waits for nothing any more");
+    assert_eq!(rig.asked("tts.generate").await[0]["text"], "Paid.");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_job_that_waits_for_the_licence_can_be_taken_out_or_made_in_the_mode_the_user_chose() {
+    let rig = Rig::new().await;
+    let mut events = rig.hub.subscribe();
+    rig.hub.set_line_mode(LineMode::Commercial);
+    rig.runs("One.").await;
+    let (gone, stays) = (rig.waits("Gone.").await, rig.waits("Stays.").await);
+    rig.hub.set_line_mode(LineMode::Lost);
+    rig.end().await;
+    a_while().await;
+    assert_eq!(rig.asked("tts.generate").await.len(), 1);
+    assert_eq!(rig.rpc("tts.cancel", json!({ "job": gone })).await.1, json!({ "cancelled": true }));
+    until(&mut events, "queue.error", Some(&gone)).await;
+    rig.hub.set_line_mode(LineMode::Personal);
+    until(&mut events, "queue.started", Some(&stays)).await;
+}
+
+#[test]
+fn only_what_makes_speech_needs_the_licence() {
+    for (method, params, needs) in [
+        ("tts.generate", json!({}), true),
+        ("book.start", json!({}), true),
+        ("voices.design", json!({}), true),
+        ("redub.dub", json!({}), true),
+        ("redub.dub", json!({ "review": true }), false),
+        ("redub.render", json!({ "mode": "convert" }), true),
+        ("redub.render", json!({ "mode": "subtitles" }), false),
+        ("redub.tracks_voice", json!({}), true),
+        ("redub.tracks", json!({}), false),
+        ("redub.transcribe", json!({}), false),
+        ("train.start", json!({}), false),
+        ("book.cast", json!({}), false),
+        ("video.export", json!({}), false),
+    ] {
+        assert_eq!(mimvox_api::needs_licence(method, &params), needs, "{method} {params}");
+    }
 }

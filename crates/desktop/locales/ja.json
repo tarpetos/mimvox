@@ -251,6 +251,7 @@
   "queue.busy_book": "本の読み上げ中です。",
   "queue.in_line": "キューで待機中、前の項目：{n}",
   "queue.starts_after": "この後に始まります：{why}",
+  "queue.waits_licence": "商用ライセンスを待っています。作成するには商用モードをオンにしてください。不要なら削除できます。",
   "queue.from_api": "APIから",
   "queue.remove_api_help": "キューから削除します。この作業は実行されません。",
   "queue.empty_title": "キューは空です",

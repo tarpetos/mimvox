@@ -164,6 +164,7 @@ impl NewJob {
             duration_s: 0.0,
             elapsed_s: None,
             personal: false,
+            commercial: false,
             made_by: None,
             error: None,
             book: None,
@@ -231,6 +232,8 @@ pub(super) struct Line {
     elapsed_s: Option<f32>,
     #[serde(default)]
     personal: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    commercial: bool,
     #[serde(default)]
     error: Option<String>,
     #[serde(flatten)]
@@ -264,6 +267,7 @@ impl Line {
             duration_s: i.duration_s,
             elapsed_s: i.elapsed_s,
             personal: i.personal,
+            commercial: i.commercial,
             error: i.error,
             other: job.other,
         })
@@ -288,7 +292,7 @@ impl Line {
         let mut item = new.item(self.id, self.added);
         (item.status, item.starts, item.path) = (self.status, self.starts, self.path);
         (item.duration_s, item.elapsed_s) = (self.duration_s, self.elapsed_s);
-        (item.personal, item.error) = (self.personal, self.error);
+        (item.personal, item.commercial, item.error) = (self.personal, self.commercial, self.error);
         if let Some(job) = &mut item.job {
             (job.video, job.needed, job.other, job.text) = (self.video, self.needed, self.other, self.text);
         }
@@ -345,7 +349,7 @@ impl QueueState {
     pub fn add_job(&mut self, new: NewJob, now_unix: f64) -> u64 {
         let id = self.next_id;
         self.next_id += 1;
-        self.items.push(new.item(id, now_unix));
+        self.items.push(Item { commercial: self.commercial, ..new.item(id, now_unix) });
         self.dirty = true;
         id
     }
@@ -532,6 +536,23 @@ pub(in crate::ui) mod tests {
         back.job_done(id, Made::default());
         save(&mut back, &folder);
         assert!(!folder.dir().join("queue-books").join("1-1500.json").exists(), "nobody needs it any more");
+    }
+
+    #[test]
+    fn every_kind_remembers_that_it_was_added_in_commercial_mode() {
+        let folder = store::Folder::new("commercial");
+        let mut q = mixed();
+        let saved = save(&mut q, &folder);
+        assert!(saved["items"].as_array().unwrap().iter().all(|i| i.get("commercial").is_none()), "as before");
+        assert!(load(&folder).items.iter().all(|i| !i.commercial), "a queue of an older version");
+        q.commercial = true;
+        q.add(new("f"), 6.0);
+        q.add_job(job("G"), 7.0);
+        q.put_book(book("H"), 8.0);
+        save(&mut q, &folder);
+        let back = load(&folder);
+        let paid = back.items.iter().filter(|i| i.commercial).map(|i| i.id).collect::<Vec<_>>();
+        assert_eq!((paid, back.items.len()), (vec![6, 7, 8], 8));
     }
 
     #[test]

@@ -14242,13 +14242,22 @@
     {
       "name": "queue.waiting",
       "job": true,
-      "description": "Sent by the API server when a job sent with queue has to wait for its turn, and again when the engine ended during the job, which then starts from the beginning; job is its queue-N id, which its events keep to the end.",
+      "description": "Sent by the API server when a job sent with queue has to wait for its turn, and again when the engine ended during the job, which then starts from the beginning, and when it begins to wait for the commercial licence (with reason) or no longer does (without); job is its queue-N id, which its events keep to the end.",
       "data": {
         "type": "object",
         "properties": {
           "ahead": {
             "type": "integer",
-            "description": "Jobs before it in the queue, the one that runs included"
+            "description": "Jobs before it in the queue, the one that runs included, those that wait for the licence not"
+          },
+          "reason": {
+            "type": "string",
+            "const": "licence",
+            "description": "The job was sent in Commercial mode, and the licence is not active now: it is made once Commercial mode is on again"
+          },
+          "message": {
+            "type": "string",
+            "description": "That reason as a sentence"
           },
           "was": {
             "type": "string",

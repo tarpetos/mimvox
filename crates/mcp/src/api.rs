@@ -71,14 +71,25 @@ pub struct Queue {
 impl Queue {
     /// How many jobs go before this one, and its item.
     pub fn find(&self, job: &str) -> Option<(usize, &Value)> {
-        self.items.iter().enumerate().find(|(_, item)| item["job"] == job)
+        self.find_by(|item| item["job"] == job)
+    }
+
+    /// A job that waits for the licence goes before none.
+    fn find_by(&self, is: impl Fn(&Value) -> bool) -> Option<(usize, &Value)> {
+        let at = self.items.iter().position(is)?;
+        let ahead = self.items[..at].iter().filter(|item| !waits_for_licence(item)).count();
+        Some((ahead, &self.items[at]))
     }
 
     /// [`Queue::find`] for a job that an engine which has ended knew by this id.
     pub fn find_moved(&self, was: &str, is: impl Fn(&Value) -> bool) -> Option<(usize, &Value)> {
-        let is = |item: &Value| item["was"] == was && is(item);
-        self.items.iter().enumerate().find(|(_, item)| is(item))
+        self.find_by(|item| item["was"] == was && is(item))
     }
+}
+
+/// Whether an item of `GET /queue` is not made before the commercial licence is active again.
+pub fn waits_for_licence(item: &Value) -> bool {
+    item["reason"] == "licence"
 }
 
 pub struct Api {

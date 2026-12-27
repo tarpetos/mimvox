@@ -254,6 +254,7 @@
   "queue.busy_book": "एक किताब पढ़ी जा रही है।",
   "queue.in_line": "कतार में, इससे पहले: {n}",
   "queue.starts_after": "यह इसके बाद शुरू होगी: {why}",
+  "queue.waits_licence": "आपके व्यावसायिक लाइसेंस का इंतज़ार है। इसे बनाने के लिए व्यावसायिक मोड चालू करें, या इसे हटाएँ।",
   "queue.from_api": "API से",
   "queue.remove_api_help": "कतार से हटाएँ। यह काम नहीं होगा।",
   "queue.empty_title": "कतार खाली है",

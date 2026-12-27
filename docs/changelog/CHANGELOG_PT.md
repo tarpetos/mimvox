@@ -4,6 +4,10 @@
 
 * **Vozes novas da API e do MCP aparecem na hora:** uma voz criada, renomeada ou excluída por outro programa só mudava
   no menu de vozes depois que você abria suas vozes. Agora o menu acompanha na hora.
+* **A fila espera sua licença comercial:** quando a licença era transferida, terminava ou não podia ser confirmada, o
+  resto da fila era gerado apenas para uso pessoal. Agora o que você adicionou no modo comercial espera, mostra o motivo
+  na própria linha e é gerado sozinho assim que o modo comercial volta a ficar ativado; todo o resto continua. Os
+  trabalhos da API e dos assistentes de IA fazem o mesmo.
 * **O Normox muda também um texto digitado de novo:** com **Enquanto digito** em **Substituir**, os números de um texto
   que você tinha apagado e digitado outra vez ficavam como estavam. Agora são substituídos de novo.
 * **A instalação arruma o que deixa:** depois de uma atualização, apaga os pacotes baixados que só uma versão anterior do

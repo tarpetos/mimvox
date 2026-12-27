@@ -141,6 +141,8 @@ pub(super) struct Line {
     duration_s: f32,
     #[serde(default)]
     elapsed_s: Option<f32>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    commercial: bool,
     #[serde(default)]
     error: Option<String>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -179,6 +181,7 @@ impl Line {
             starts: i.starts,
             duration_s: i.duration_s,
             elapsed_s: i.elapsed_s,
+            commercial: i.commercial,
             error: i.error,
             awaits: book.awaits,
             numbers: book.numbers,
@@ -225,6 +228,7 @@ impl Line {
             duration_s: self.duration_s,
             elapsed_s: self.elapsed_s,
             personal: false,
+            commercial: self.commercial,
             made_by: None,
             error: self.error,
             book: Some(book),
@@ -350,6 +354,7 @@ impl QueueState {
             duration_s: 0.0,
             elapsed_s: None,
             personal: false,
+            commercial: self.commercial,
             made_by: None,
             error: None,
             book: Some(Book {

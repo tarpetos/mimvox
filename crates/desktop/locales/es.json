@@ -254,6 +254,7 @@
   "queue.busy_book": "Se está leyendo un libro.",
   "queue.in_line": "En la cola, elementos antes: {n}",
   "queue.starts_after": "Empezará después de esto: {why}",
+  "queue.waits_licence": "Espera tu licencia comercial. Activa el modo comercial para que se genere o quítalo.",
   "queue.from_api": "Desde la API",
   "queue.remove_api_help": "Quitar de la cola. No se hará.",
   "queue.empty_title": "No hay nada en la cola",

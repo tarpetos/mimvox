@@ -254,6 +254,7 @@
   "queue.busy_book": "Ein Buch wird vorgelesen.",
   "queue.in_line": "In der Warteschlange, Einträge davor: {n}",
   "queue.starts_after": "Es beginnt danach: {why}",
+  "queue.waits_licence": "Wartet auf Ihre kommerzielle Lizenz. Schalten Sie den kommerziellen Modus ein, damit es erstellt wird, oder entfernen Sie es.",
   "queue.from_api": "Über die API",
   "queue.remove_api_help": "Aus der Warteschlange entfernen. Der Auftrag wird nicht ausgeführt.",
   "queue.empty_title": "Die Warteschlange ist leer",

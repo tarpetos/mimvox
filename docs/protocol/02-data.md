@@ -256,6 +256,7 @@ the quick check, and only then delete the old directory.
                                              #  "book_voices" is a book that waits for voices still to be made: "awaits" is
                                              #  {<role>: {"item", "voice"}}, the item that makes the voice and the voice once it
                                              #  is made. It becomes "book" when the engine takes it.
+                                             #  An item of any kind that was added in Commercial mode has "commercial": true.
                                              #  An item of another "kind" (a missing one means "speak"), or one
                                              #  that does not parse, is not shown or run and is written back as it was, after
                                              #  the others. "next_id" stays above the ids of all items
@@ -270,12 +271,16 @@ the quick check, and only then delete the old directory.
                                              #  gave it, and, with a path inside <data> in its params, "inside": the JSON
                                              #  pointers of those, saved relative to <data> with "/". "starts" counts the
                                              #  starts that a crash of the engine or the program cut off, and the one that runs
-                                             #  until its engine is told to end. A "running" one
+                                             #  until its engine is told to end. "commercial": true is a job sent in
+                                             #  Commercial mode. A "running" one
                                              #  waits again when it is read; a book or a training that began is saved without
                                              #  "params" and leaves the queue then. Requests of /v1/audio are not in it. An item
                                              #  with an unknown "method", or that does not parse, is written back as it was.
                                              #  "next_id" stays above every id given in this folder
 <data>/api-queue.unreadable.json             # an api-queue.json that could not be read (damaged, or of a newer version), set aside
+<data>/licence/                              # written by the app and mimvox-server, mode 0600 on Unix: "licence", "receipt" (the licence
+                                             #  server's last answer), "mode" ("commercial", no file for Personal), and "lost", an empty
+                                             #  file beside no "mode": Commercial mode ended without the user choosing Personal
 <data>/engine.lock                           # OS file lock held by the app or mimvox-server while its engine runs (and by the engine on Unix), and for a
                                              #  moment while api-queue.json is written without an engine
 <data>/receivers.json                        # a host's receivers with their codes, owner-only (see Receivers)

@@ -254,6 +254,7 @@
   "queue.busy_book": "A book is being read.",
   "queue.in_line": "In the queue, items before it: {n}",
   "queue.starts_after": "It starts after this: {why}",
+  "queue.waits_licence": "Waits for your commercial licence. Turn on Commercial mode to have it made, or remove it.",
   "queue.from_api": "From the API",
   "queue.remove_api_help": "Remove from the queue. It will not be made.",
   "queue.empty_title": "Nothing in the queue",

@@ -26,12 +26,17 @@ pub enum Next {
     Nothing,
 }
 
+#[cfg(test)]
 pub fn next_after(items: &[Item], cursor: Option<u64>, live_ready: bool) -> Next {
+    next_past(items, cursor, live_ready, |_| false)
+}
+
+fn next_past(items: &[Item], cursor: Option<u64>, live_ready: bool, skips: impl Fn(&Item) -> bool) -> Next {
     let from = cursor.and_then(|id| items.iter().position(|i| i.id == id)).map_or(0, |at| at + 1);
     let next = items[from..]
         .iter()
         .filter(|i| i.kind == Kind::Speak)
-        .find(|i| !matches!(i.status, Status::Failed | Status::Stopped));
+        .find(|i| !matches!(i.status, Status::Failed | Status::Stopped) && !skips(i));
     match next.map(|i| (i.status, i.id)) {
         None => Next::Nothing,
         Some((Status::Done, id)) => Next::File(id),
@@ -58,7 +63,7 @@ pub(in crate::ui) fn held(s: &AppState) -> bool {
 pub fn advance(s: &mut AppState) {
     while follows(s) && playbar::free(s) && s.queue.play_req.is_none() && !held(s) {
         let ready = speak::live_parts(s).is_some_and(|(.., ready)| ready);
-        match next_after(&s.queue.items, s.queue.cursor, ready) {
+        match next_past(&s.queue.items, s.queue.cursor, ready, |i| super::waits_for_licence(s, i)) {
             Next::File(id) if !play_file(s, id, false) => s.queue.cursor = Some(id),
             Next::Live(_) => return play_live(s),
             _ => return,
@@ -272,6 +277,7 @@ pub(in crate::ui) mod tests {
             error: None,
             book: None,
             job: None,
+            commercial: false,
         }
     }
 

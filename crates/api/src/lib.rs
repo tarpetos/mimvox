@@ -34,7 +34,7 @@ use tokio_util::sync::CancellationToken;
 pub use docs::commercial_voice_models;
 pub use files::{UPLOAD_MAX_AGE, prune_uploads, uploads_dir};
 pub use hub::{EngineEvent, EngineExit, Hub, Reply};
-pub use line::{LineItem, LineState};
+pub use line::{LICENCE, LineItem, LineMode, LineState, needs_licence};
 
 pub const DEFAULT_BIND: &str = "127.0.0.1:8765";
 pub const DEFAULT_MAX_UPLOAD_BYTES: u64 = 2 << 30;
@@ -281,6 +281,9 @@ async fn queue(State(st): State<AppState>) -> Json<Value> {
         let mut out = json!({ "job": i.id, "method": i.method, "added": i.added, "state": state, "title": i.title });
         if let Some(was) = i.was {
             out["was"] = was.into();
+        }
+        if i.waits_for_licence {
+            (out["reason"], out["message"]) = (line::LICENCE.into(), line::LICENCE_SAID.into());
         }
         out
     };

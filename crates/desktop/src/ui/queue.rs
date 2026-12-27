@@ -99,6 +99,9 @@ pub struct Item {
     pub elapsed_s: Option<f32>,
     #[serde(default)]
     pub personal: bool,
+    /// It was added in Commercial mode.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub commercial: bool,
     /// The id of the model that made the item, as the engine names it.
     #[serde(default)]
     pub made_by: Option<String>,
@@ -136,6 +139,8 @@ pub struct QueueState {
     /// Items of a later version, only written back.
     kept: Vec<Box<RawValue>>,
     pub paused: bool,
+    /// The mode the app is in, for what is added now.
+    commercial: bool,
     /// The engine's sentence, when the queue paused itself.
     paused_why: Option<String>,
     next_id: u64,
@@ -188,6 +193,7 @@ impl Default for QueueState {
             items: Vec::new(),
             kept: Vec::new(),
             paused: false,
+            commercial: false,
             paused_why: None,
             next_id: 1,
             loaded: false,
@@ -245,6 +251,7 @@ impl QueueState {
             duration_s: 0.0,
             elapsed_s: None,
             personal: false,
+            commercial: self.commercial,
             made_by: None,
             error: None,
             book: None,
@@ -258,6 +265,7 @@ impl QueueState {
         self.items.iter().find(|i| i.id == id)
     }
 
+    #[cfg(test)]
     pub fn first_waiting(&self) -> Option<u64> {
         self.first(Status::Waiting)
     }
@@ -381,7 +389,9 @@ impl QueueState {
         let Some(at) = self.items.iter().position(again) else { return };
         self.play_again(id);
         let item = self.items.remove(at);
-        self.items.push(Item { status: Status::Waiting, starts: 0, error: None, added: history::now_unix(), ..item });
+        let commercial = item.commercial || self.commercial;
+        let (status, added) = (Status::Waiting, history::now_unix());
+        self.items.push(Item { status, starts: 0, error: None, added, commercial, ..item });
         self.dirty = true;
     }
 
@@ -434,6 +444,7 @@ impl QueueState {
             items: file.items,
             kept: file.kept,
             paused: file.paused,
+            commercial: self.commercial,
             paused_why: file.paused_why,
             next_id: file.next_id,
             loaded: true,
@@ -605,7 +616,7 @@ pub fn add(s: &mut AppState, new: New) -> u64 {
     if alone {
         play_last_next(s);
     }
-    if open(s) > 1 || held_back(s) {
+    if to_make(s) > 1 || held_back(s) {
         say_added(s);
     }
     id
@@ -617,9 +628,40 @@ pub(super) fn say_added(s: &mut AppState) {
     shell::toast(s, Tone::Neutral, said);
 }
 
+/// What was added in Commercial mode is not made as personal because the licence is gone: it waits for the licence.
+pub(super) fn waits_for_licence(s: &AppState, item: &Item) -> bool {
+    let its_own = |i: &Item| {
+        let method = i.job.as_ref().map_or("tts.generate", |job| job.method);
+        i.commercial && (i.kind == Kind::Book || mimvox_api::needs_licence(method, &i.params))
+    };
+    // A book is not read before its voices are made.
+    let voices = || item.book.iter().filter(|b| !b.begun).flat_map(|b| b.awaits.values());
+    let voice_waits = || {
+        voices()
+            .filter(|v| v.voice.is_none())
+            .filter_map(|v| s.queue.get(v.item))
+            .any(|i| !i.status.finished() && its_own(i))
+    };
+    item.status == Status::Waiting && licence::is_lost(s) && (its_own(item) || voice_waits())
+}
+
+/// Whether anything in the queue, of the app or of the API, waits for the licence.
+pub(super) fn has_licence_waits(s: &AppState) -> bool {
+    s.queue.items.iter().any(|i| waits_for_licence(s, i)) || s.api.line.iter().any(|i| i.waits_for_licence)
+}
+
+/// The app's item that is made next.
+pub(super) fn next(s: &AppState) -> Option<u64> {
+    s.queue.items.iter().find(|i| can_start(s, i)).map(|i| i.id)
+}
+
+fn can_start(s: &AppState, item: &Item) -> bool {
+    item.status == Status::Waiting && !waits_for_licence(s, item)
+}
+
 /// The queue plays only texts, so nothing else keeps a text from being the next to play.
 fn no_texts(s: &AppState) -> bool {
-    let open = |i: &Item| i.kind == Kind::Speak && matches!(i.status, Status::Waiting | Status::Running);
+    let open = |i: &Item| i.kind == Kind::Speak && (i.status == Status::Running || can_start(s, i));
     !s.queue.items.iter().any(open)
 }
 
@@ -658,7 +700,7 @@ fn held_back(s: &AppState) -> bool {
 
 /// What is added now waits its turn.
 pub(super) fn waits_turn(s: &AppState) -> bool {
-    open(s) > 0 || held_back(s)
+    to_make(s) > 0 || held_back(s)
 }
 
 /// The last item is the only one to make: it is the next to play, unless an item of the queue plays now.
@@ -678,6 +720,12 @@ fn play_last_next(s: &mut AppState) {
 /// The app's items and the jobs of the API's line that wait or are being made.
 pub(super) fn open(s: &AppState) -> usize {
     s.queue.open() + line_running(s).count() + s.api.line.iter().filter(|i| i.state == LineState::Waiting).count()
+}
+
+/// As [`open`], without what waits for the licence: it holds nothing up.
+fn to_make(s: &AppState) -> usize {
+    let own = s.queue.items.iter().filter(|i| waits_for_licence(s, i)).count();
+    open(s) - own - s.api.line.iter().filter(|i| i.waits_for_licence).count()
 }
 
 /// The jobs of the line that run, without those that have a row of the app's own: it adds one for every book, training
@@ -707,7 +755,9 @@ fn waiting(s: &AppState) -> Vec<Turn<'_>> {
     let mut turns = Vec::new();
     let mut oldest = f64::INFINITY;
     for item in own.into_iter().rev() {
-        oldest = oldest.min(item.added);
+        if !waits_for_licence(s, item) {
+            oldest = oldest.min(item.added);
+        }
         turns.extend(std::iter::from_fn(|| line.next_if(|job| job.added > oldest)).map(Turn::Line));
         turns.push(Turn::Own(item));
     }
@@ -717,16 +767,16 @@ fn waiting(s: &AppState) -> Vec<Turn<'_>> {
 }
 
 fn waits_since(s: &AppState) -> Option<f64> {
-    oldest(s, |status| status == Status::Waiting)
+    oldest(s, |i| can_start(s, i))
 }
 
 /// With the item that was sent: the engine may still refuse it, and a job of the line could take its turn meanwhile.
 fn takes_turn_since(s: &AppState) -> Option<f64> {
-    oldest(s, |status| matches!(status, Status::Waiting | Status::Running))
+    oldest(s, |i| i.status == Status::Running || can_start(s, i))
 }
 
-fn oldest(s: &AppState, of: impl Fn(Status) -> bool) -> Option<f64> {
-    s.queue.items.iter().filter(|i| of(i.status)).map(|i| i.added).reduce(f64::min)
+fn oldest(s: &AppState, of: impl Fn(&Item) -> bool) -> Option<f64> {
+    s.queue.items.iter().filter(|i| of(i)).map(|i| i.added).reduce(f64::min)
 }
 
 /// The line asks the same question the other way round, so exactly one of the two has the turn: of two added at once,
@@ -752,7 +802,7 @@ pub fn pump(s: &mut AppState) -> bool {
         return false;
     }
     let mut changed = false;
-    while let Some(item) = s.queue.first_waiting().and_then(|id| s.queue.get(id)).cloned() {
+    while let Some(item) = next(s).and_then(|id| s.queue.get(id)).cloned() {
         if line_goes_first(s) {
             break;
         }
@@ -766,7 +816,7 @@ pub fn pump(s: &mut AppState) -> bool {
             return true;
         }
         // An item that cannot be made has failed by now, and the next one gets the turn.
-        if s.queue.first_waiting() == Some(item.id) {
+        if next(s) == Some(item.id) {
             break;
         }
         changed = true;
@@ -790,11 +840,12 @@ pub fn asks_again_at(s: &AppState) -> Option<f64> {
 pub fn settle(s: &mut AppState) -> bool {
     let mut read = !s.shell.scripted() && s.queue.follow(&s.shell.data_dir, store::path);
     read |= train::turn::listed(s);
+    s.queue.commercial = !licence::makes_personal(s);
     if s.queue.ask_at.is_some_and(|at| at <= s.shell.now) {
         s.queue.refused = false;
     }
     let started = pump(s);
-    api::tell_line(s, takes_turn_since(s), holds_line(s));
+    api::tell_line(s, takes_turn_since(s), holds_line(s), licence::for_line(s));
     // After it: a paused queue holds what was saved too.
     read |= api::keep_line(s);
     s.queue.ask_at = s.queue.refused.then(|| s.queue.ask_at.unwrap_or(s.shell.now + ASK_AGAIN_S));
@@ -1170,6 +1221,114 @@ mod run_tests {
         s.api.line[0].added = 3.0;
         assert!(pump(&mut s));
         assert_eq!(s.queue.running(), Some(ids[0]));
+    }
+
+    /// Items added in Commercial mode, whose licence was lost since.
+    fn lost(own: &[f64], line: &[f64]) -> (AppState, Vec<u64>) {
+        let (mut s, _) = with_line(&[], line);
+        licence::demo(&mut s, true, true);
+        s.queue.paused = true;
+        settle(&mut s);
+        let ids = own.iter().map(|added| s.queue.add(new("paid"), *added)).collect();
+        licence::demo_lost(&mut s);
+        settle(&mut s);
+        s.queue.paused = false;
+        (s, ids)
+    }
+
+    #[test]
+    fn what_waits_for_the_licence_holds_nothing_up() {
+        crate::i18n::set_for_thread(crate::i18n::Lang::En);
+        let (mut s, ids) = lost(&[1.0, 2.0], &[]);
+        assert!(!pump(&mut s) && asked(&s).is_empty());
+        assert_eq!((open(&s), waits_turn(&s), waits_since(&s), has_licence_waits(&s)), (2, false, None, true));
+        let own = add(&mut s, new("own"));
+        assert!(s.shell.toasts.is_empty(), "it does not wait");
+        s.api.line = vec![job(1, 3.0)];
+        assert!(!pump(&mut s), "the job of the API is older than what can be made");
+        s.api.line.clear();
+        assert!(pump(&mut s) && s.queue.running() == Some(own));
+        assert_eq!(asked(&s), [("tts.generate".to_owned(), json!({ "text": "own" }))]);
+
+        let why = t("queue.waits_licence");
+        assert_eq!(view::where_it_waits(&s, ids[0]), format!("{} · {why}", t("book.in_queue")));
+        s.queue.done(
+            own,
+            Made {
+                path: "/o/a.wav".into(),
+                play: "/o/a.wav".into(),
+                duration_s: 1.0,
+                elapsed_s: None,
+                personal: true,
+                made_by: None,
+            },
+        );
+        jobs::stop_or_remove(&mut s, ids[0]);
+        assert!(s.queue.get(ids[0]).is_none());
+        s.speak = Default::default();
+        licence::demo(&mut s, true, true);
+        assert!(pump(&mut s) && s.queue.running() == Some(ids[1]), "the licence is back");
+    }
+
+    #[test]
+    fn a_job_of_the_line_that_waits_for_the_licence_does_not_hold_the_app() {
+        let (mut s, ids) = with_line(&[2.0], &[1.0]);
+        assert!(!pump(&mut s));
+        s.api.line[0].waits_for_licence = true;
+        assert_eq!((api::line_waits_since(&s), has_licence_waits(&s)), (None, true));
+        assert!(pump(&mut s) && s.queue.running() == Some(ids[0]));
+    }
+
+    #[test]
+    fn an_item_keeps_the_mode_it_was_added_in() {
+        let (mut s, ids) = lost(&[1.0], &[]);
+        let personal = add(&mut s, new("own"));
+        let commercial = |s: &AppState, id| s.queue.get(id).unwrap().commercial;
+        assert!(commercial(&s, ids[0]) && !commercial(&s, personal));
+        for id in [ids[0], personal] {
+            s.queue.failed(id, "no".into());
+            retry(&mut s, id);
+        }
+        assert!(commercial(&s, ids[0]) && !commercial(&s, personal));
+        assert_eq!(next(&s), Some(personal));
+        s.queue.failed(personal, "no".into());
+        licence::demo(&mut s, true, true);
+        s.queue.paused = true;
+        settle(&mut s);
+        retry(&mut s, personal);
+        assert!(commercial(&s, personal), "asked for again in Commercial mode");
+    }
+
+    #[test]
+    fn work_that_makes_no_speech_goes_on_without_the_licence() {
+        let (mut s, _) = lost(&[], &[]);
+        s.queue.commercial = true;
+        let job = |kind, method, params| jobs::NewJob {
+            kind,
+            title: "a".into(),
+            voice_id: String::new(),
+            voice: String::new(),
+            lang: String::new(),
+            preset: String::new(),
+            method,
+            params,
+            source: None,
+            about: Value::Null,
+            chapters: None,
+        };
+        for (kind, method, params, waits) in [
+            (Kind::Train, "train.start", json!({}), false),
+            (Kind::Cast, "book.cast", json!({}), false),
+            (Kind::Dub, "redub.transcribe", json!({}), false),
+            (Kind::Dub, "redub.render", json!({ "mode": "subtitles" }), false),
+            (Kind::Dub, "redub.render", json!({ "mode": "convert" }), true),
+            (Kind::Dub, "redub.dub", json!({}), true),
+            (Kind::Design, "voices.design", json!({}), true),
+            (Kind::Role, "voices.design", json!({}), true),
+        ] {
+            let id = s.queue.add_job(job(kind, method, params), 1.0);
+            assert_eq!(waits_for_licence(&s, s.queue.get(id).unwrap()), waits, "{method}");
+        }
     }
 
     #[test]

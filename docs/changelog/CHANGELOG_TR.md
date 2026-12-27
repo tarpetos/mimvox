@@ -4,6 +4,10 @@
 
 * **API ve MCP'den gelen yeni sesler hemen görünür:** başka bir programın oluşturduğu, yeniden adlandırdığı veya sildiği
   bir ses, ses menüsünde ancak seslerinizi açtıktan sonra değişiyordu. Menü artık hemen değişiyor.
+* **Kuyruk ticari lisansınızı bekler:** lisans taşındığında, sona erdiğinde veya onaylanamadığında kuyruğun geri kalanı
+  yalnızca kişisel kullanım için yapılıyordu. Artık Ticari modda eklediğiniz öğeler bekler, nedenini kendi satırında
+  yazar ve Ticari mod yeniden açılınca kendiliğinden yapılır; diğer her şey devam eder. API'den ve yapay zekâ
+  asistanlarından gelen işler de aynı şekilde davranır.
 * **Normox yeniden yazdığınız metni de değiştirir:** **Yazarken** için **Değiştir** seçiliyken, silip bir kez daha
   yazdığınız metindeki sayılar olduğu gibi kalıyordu. Artık yeniden değiştiriliyor.
 * **Kurulum arkasını topluyor:** güncellemeden sonra, yalnızca önceki bir Mimvox sürümünün kullanabildiği indirilmiş

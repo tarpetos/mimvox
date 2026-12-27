@@ -251,6 +251,7 @@
   "queue.busy_book": "正在朗读一本书。",
   "queue.in_line": "在队列中，前面的项目：{n}",
   "queue.starts_after": "它会在此之后开始：{why}",
+  "queue.waits_licence": "正在等待您的商用许可证。开启商用模式即可生成，也可以将其移除。",
   "queue.from_api": "来自 API",
   "queue.remove_api_help": "从队列中移除。此任务不会执行。",
   "queue.empty_title": "队列为空",

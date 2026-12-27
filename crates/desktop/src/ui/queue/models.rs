@@ -51,7 +51,7 @@ pub(in crate::ui) fn others_need_its_model(s: &AppState, id: u64, used: Option<&
     }
     let Some((lang, model, exact_stress)) = s.queue.get(id).map(choice) else { return false };
     let short = used.map_or_else(|| speak::read_by(s, lang, model, exact_stress), str::to_owned);
-    let mut others = s.queue.items.iter().filter(|i| i.id != id && i.status == Status::Waiting).peekable();
+    let mut others = s.queue.items.iter().filter(|i| i.id != id && super::can_start(s, i)).peekable();
     let needs_it = |i: &Item| {
         let (lang, model, exact_stress) = choice(i);
         i.job.is_none() && !speak::read_without(s, lang, model, exact_stress, &short)

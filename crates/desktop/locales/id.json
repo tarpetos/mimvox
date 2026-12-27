@@ -251,6 +251,7 @@
   "queue.busy_book": "Buku sedang dibacakan.",
   "queue.in_line": "Dalam antrean, item sebelumnya: {n}",
   "queue.starts_after": "Dimulai setelah ini: {why}",
+  "queue.waits_licence": "Menunggu lisensi komersial Anda. Aktifkan mode Komersial agar item ini dibuat, atau hapus.",
   "queue.from_api": "Dari API",
   "queue.remove_api_help": "Hapus dari antrean. Pekerjaan ini tidak akan dibuat.",
   "queue.empty_title": "Antrean kosong",

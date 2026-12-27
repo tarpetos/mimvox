@@ -254,6 +254,7 @@
   "queue.busy_book": "È in corso la lettura di un libro.",
   "queue.in_line": "In coda, elementi prima: {n}",
   "queue.starts_after": "Inizierà dopo questo: {why}",
+  "queue.waits_licence": "In attesa della tua licenza commerciale. Attiva la modalità commerciale per crearlo, oppure rimuovilo.",
   "queue.from_api": "Dall'API",
   "queue.remove_api_help": "Rimuovi dalla coda. Non verrà eseguito.",
   "queue.empty_title": "Nessun elemento in coda",

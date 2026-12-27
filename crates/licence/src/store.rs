@@ -7,6 +7,8 @@ use std::time::Duration;
 
 const MAX_FILE: u64 = 64 * 1024;
 const COMMERCIAL: &str = "commercial";
+/// A file of its own: older versions take any other content of `mode` for damage.
+const LOST: &str = "lost";
 const DEVICE_WAIT: Duration = Duration::from_secs(10);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -190,9 +192,27 @@ impl Store {
         self.choice().unwrap_or(false)
     }
 
+    /// What the user chose. It ends what [`Store::fall_back`] noted.
     pub fn set_commercial(&self, on: bool) -> io::Result<()> {
-        let path = self.dir.join("mode");
-        if on { write_atomic(&path, COMMERCIAL) } else { remove(&path) }.map_err(names(&path))
+        let (path, lost) = (self.dir.join("mode"), self.dir.join(LOST));
+        if on {
+            write_atomic(&path, COMMERCIAL).map_err(names(&path))?;
+        }
+        remove(&lost).map_err(names(&lost))?;
+        if on { Ok(()) } else { remove(&path).map_err(names(&path)) }
+    }
+
+    /// Personal mode because the licence is gone, not because the user chose it: what waits for the licence goes on
+    /// waiting.
+    pub fn fall_back(&self) -> io::Result<()> {
+        let (path, lost) = (self.dir.join("mode"), self.dir.join(LOST));
+        write_atomic(&lost, "").map_err(names(&lost))?;
+        remove(&path).map_err(names(&path))
+    }
+
+    /// Whether Commercial mode ended without the user choosing Personal.
+    pub fn fell_back(&self) -> bool {
+        !self.wants_commercial() && self.dir.join(LOST).is_file()
     }
 
     pub fn active(&self, keys: &[VerifyingKey]) -> bool {
@@ -206,10 +226,15 @@ impl Store {
         }
     }
 
+    /// Without the licence Commercial mode is lost too, not switched off.
     pub fn forget(&self) -> io::Result<()> {
-        let paths = ["licence", "receipt", "mode"].map(|name| self.dir.join(name));
-        let results: Vec<_> = paths.iter().map(|path| remove(path).map_err(names(path))).collect();
-        results.into_iter().collect()
+        let mode = if self.wants_commercial() { self.fall_back() } else { self.remove_file("mode") };
+        ["licence", "receipt"].map(|name| self.remove_file(name)).into_iter().chain([mode]).collect()
+    }
+
+    fn remove_file(&self, name: &str) -> io::Result<()> {
+        let path = self.dir.join(name);
+        remove(&path).map_err(names(&path))
     }
 
     /// What the last receipt for this licence and this computer said.
@@ -458,6 +483,29 @@ mod tests {
         assert!(!s.wants_commercial());
         assert_eq!(s.device().unwrap(), device);
         s.forget().unwrap();
+    }
+
+    #[test]
+    fn a_lost_licence_is_told_from_a_choice() {
+        let f = Fixture::new();
+        let s = f.store();
+        assert!(!s.fell_back());
+        f.activate(&s);
+        assert!(!s.fell_back());
+        s.fall_back().unwrap();
+        assert!(s.fell_back() && !s.choice().unwrap());
+        s.set_commercial(true).unwrap();
+        assert!(!s.fell_back() && s.choice().unwrap());
+        s.fall_back().unwrap();
+        s.set_commercial(false).unwrap();
+        assert!(!s.fell_back() && !s.choice().unwrap());
+        s.forget().unwrap();
+        assert!(!s.fell_back(), "it was Personal before");
+        f.activate(&s);
+        s.forget().unwrap();
+        assert!(s.fell_back() && !s.choice().unwrap());
+        s.forget().unwrap();
+        assert!(s.fell_back());
     }
 
     #[test]

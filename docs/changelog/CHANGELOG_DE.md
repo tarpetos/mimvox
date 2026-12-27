@@ -5,6 +5,11 @@
 * **Neue Stimmen aus API und MCP erscheinen sofort:** Eine Stimme, die ein anderes Programm erstellt, umbenannt oder
   gelöscht hatte, änderte sich im Stimmenmenü erst, nachdem Sie Ihre Stimmen geöffnet hatten. Das Menü zieht jetzt
   sofort nach.
+* **Die Warteschlange wartet auf Ihre kommerzielle Lizenz:** Wenn die Lizenz umgezogen oder beendet war oder nicht
+  bestätigt werden konnte, wurde der Rest der Warteschlange nur für den persönlichen Gebrauch erstellt. Jetzt wartet,
+  was Sie im kommerziellen Modus hinzugefügt haben, nennt den Grund in seiner Zeile und wird von selbst erstellt, sobald
+  der kommerzielle Modus wieder an ist; alles andere läuft weiter. Aufträge über die API und von KI-Assistenten
+  verhalten sich genauso.
 * **Normox ändert auch einen erneut getippten Text:** Stand **Beim Tippen** auf **Ersetzen**, blieben die Zahlen eines
   Textes, den Sie gelöscht und noch einmal getippt hatten, unverändert. Jetzt werden sie wieder ersetzt.
 * **Die Einrichtung räumt hinter sich auf:** Nach einem Update löscht sie die heruntergeladenen Pakete, die nur eine

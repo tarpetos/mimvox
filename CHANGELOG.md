@@ -4,6 +4,10 @@
 
 * **New voices from the API and MCP show at once:** a voice made, renamed or deleted by another program changed in the
   voice menu only after you opened your voices. The menu now follows at once.
+* **The queue waits for your commercial licence:** when the licence moved, ended or could not be confirmed, the rest of
+  the queue was made for personal use only. Now what you added in Commercial mode waits, says why on its row, and is
+  made by itself once Commercial mode is on again; everything else goes on. Jobs from the API and AI assistants do the
+  same.
 * **Normox changes a text you type again:** with **While I type** on **Replace**, the numbers of a text you had cleared
   and typed once more stayed as they were. They are now replaced again.
 * **Setup tidies up after itself:** after an update it deletes the downloaded packages that only an earlier version of

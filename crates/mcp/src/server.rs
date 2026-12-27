@@ -25,7 +25,7 @@ use tokio::io::AsyncWriteExt;
 use tokio::sync::broadcast::error::RecvError;
 use tokio_util::sync::CancellationToken;
 
-use crate::api::{Api, ApiError};
+use crate::api::{Api, ApiError, waits_for_licence};
 use crate::events::{Event, JobState, State, Tracker, end_missed, is_queued_id, progress_of};
 
 /// Audio larger than this is returned as a link only.
@@ -1411,6 +1411,8 @@ struct Place {
     ahead: Option<u64>,
     /// Nothing of the queue starts.
     held: bool,
+    /// It was asked for in Commercial mode, and the licence is not active now.
+    licence: bool,
 }
 
 impl Place {
@@ -1423,6 +1425,11 @@ impl fmt::Display for Place {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self { ahead: None, .. } => write!(f, "it runs"),
+            Self { licence: true, .. } => write!(
+                f,
+                "it waits for the commercial licence, which is not active on this computer now: it was asked for in \
+                 Commercial mode and is made once the user has turned that on again"
+            ),
             Self { held: true, .. } => {
                 write!(
                     f,
@@ -1667,8 +1674,9 @@ impl Mimvox {
             Ok(queue) => queue.find(job).map(|(ahead, item)| Place {
                 ahead: (item["state"] == "waiting").then_some(ahead as u64),
                 held: queue.paused,
+                licence: waits_for_licence(item),
             }),
-            Err(_) => known.map(|s| Place { ahead: Some(s.ahead.unwrap_or(0)), held: false }),
+            Err(_) => known.map(|s| Place { ahead: Some(s.ahead.unwrap_or(0)), held: false, licence: false }),
         }
     }
 
@@ -1681,6 +1689,7 @@ impl Mimvox {
         if let Some(place) = place.as_ref().filter(|p| p.waits()) {
             out["ahead"] = json!(place.ahead);
             out["queue_paused"] = json!(place.held);
+            put(&mut out, [("reason", place.licence.then(|| json!("licence")))]);
         }
         put(&mut out, [("started", self.events.job(job).and_then(|s| s.started))]);
         (out, place)
@@ -3254,7 +3263,8 @@ impl Mimvox {
 
     #[tool(
         description = "The latest known state of a background job (speech, book, training, Edit, a voice's \
-                       sample): waiting (in the queue, with ahead: the jobs before it), running, done, paused or \
+                       sample): waiting (in the queue, with ahead: the jobs before it, and with reason licence when \
+                       it needs the commercial licence, which is not active now), running, done, paused or \
                        error, with its latest progress, what its method answered when it started (started: a book's \
                        id) and its result. Without job: the queue, oldest first, each job with its method, state and \
                        title, and paused (the user paused the queue in the app, so nothing starts).",

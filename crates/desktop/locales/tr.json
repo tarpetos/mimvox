@@ -254,6 +254,7 @@
   "queue.busy_book": "Bir kitap okunuyor.",
   "queue.in_line": "Kuyrukta, önündeki öğe: {n}",
   "queue.starts_after": "Bundan sonra başlar: {why}",
+  "queue.waits_licence": "Ticari lisansınızı bekliyor. Yapılması için Ticari modu açın ya da kaldırın.",
   "queue.from_api": "API'den",
   "queue.remove_api_help": "Kuyruktan kaldır. Bu iş yapılmaz.",
   "queue.empty_title": "Kuyruk boş",

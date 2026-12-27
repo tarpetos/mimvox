@@ -254,6 +254,7 @@
   "queue.busy_book": "Un livre est en cours de lecture.",
   "queue.in_line": "Dans la file, éléments avant : {n}",
   "queue.starts_after": "Il commencera après ceci : {why}",
+  "queue.waits_licence": "En attente de votre licence commerciale. Activez le mode commercial pour lancer la création, ou retirez-le.",
   "queue.from_api": "Via l'API",
   "queue.remove_api_help": "Retirer de la file. La tâche ne sera pas effectuée.",
   "queue.empty_title": "Rien dans la file",

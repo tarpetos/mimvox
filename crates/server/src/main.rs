@@ -166,6 +166,7 @@ async fn serve(cli: Cli, data_dir: FullPath, named: bool) -> anyhow::Result<()> 
     let (hub, exits) = Hub::new();
     let mode = start.mode;
     let starting = engine::start(&cfg, &hub, mode)?;
+    hub.set_line_mode(start.line);
     hub.keep_line_in(&data_dir);
     start.check_in();
     tokio::task::spawn_blocking({

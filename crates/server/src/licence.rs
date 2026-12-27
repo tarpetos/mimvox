@@ -5,6 +5,7 @@ use std::time::Duration;
 
 use anyhow::{Context, anyhow, bail};
 use clap::{Subcommand, ValueEnum};
+use mimvox_api::LineMode;
 use mimvox_engine_client::path::FullPath;
 use mimvox_licence::{Licence, Mode, Outcome, Refused, State, Store, VerifyingKey, label, open};
 
@@ -98,27 +99,31 @@ fn consent(move_here: bool) -> anyhow::Result<()> {
 
 pub struct Start {
     pub mode: Mode,
+    /// The same for the queue.
+    pub line: LineMode,
     ask: Option<Licensing>,
 }
 
 /// Blocking. The mode of the whole run: an answer of the licence server, or a command, counts from the next start.
 pub fn at_start(data_dir: &FullPath, named: bool) -> anyhow::Result<Start> {
     if !mimvox_licence::available() {
-        return Ok(Start { mode: Mode::Personal, ask: None });
+        return Ok(Start { mode: Mode::Personal, line: LineMode::Personal, ask: None });
     }
     let Some(licensing) = Licensing::of(data_dir, named) else {
         // The choice needs no settings folder.
         if Store::new(data_dir, data_dir).choice().context("The chosen mode cannot be read")? {
             bail!("Commercial mode is chosen, but the settings folder, which the licence needs, cannot be determined");
         }
-        return Ok(Start { mode: Mode::Personal, ask: None });
+        let line = if Store::new(data_dir, data_dir).fell_back() { LineMode::Lost } else { LineMode::Personal };
+        return Ok(Start { mode: Mode::Personal, line, ask: None });
     };
     let (mode, ask) = licensing.begin()?;
     match mode {
         Mode::Commercial { number } => eprintln!("mimvox-server: Commercial mode, licence {}", label(number)),
         Mode::Personal => eprintln!("mimvox-server: Personal mode"),
     }
-    Ok(Start { mode, ask: ask.then_some(licensing) })
+    let line = licensing.line(mode);
+    Ok(Start { mode, line, ask: ask.then_some(licensing) })
 }
 
 impl Start {
@@ -236,6 +241,14 @@ impl Licensing {
     fn load_or_personal(&self) -> String {
         let Advice { command: c, load } = &self.advice;
         format!("To load a licence: {load}. To go on without one: {c} licence use personal")
+    }
+
+    fn line(&self, mode: Mode) -> LineMode {
+        match mode {
+            Mode::Commercial { .. } => LineMode::Commercial,
+            Mode::Personal if self.store.fell_back() => LineMode::Lost,
+            Mode::Personal => LineMode::Personal,
+        }
     }
 
     fn chosen(&self) -> anyhow::Result<bool> {
@@ -641,6 +654,21 @@ mod tests {
         assert!(f.l.remove().unwrap().contains("MVX-0427193"));
         assert_eq!((f.number(), f.l.status().unwrap().as_str()), (None, "personal"));
         assert!(f.l.remove().unwrap().contains("no licence"));
+    }
+
+    #[test]
+    fn the_queue_waits_after_the_licence_is_removed_until_personal_is_chosen() {
+        let f = Fixture::commercial();
+        assert_eq!(f.l.line(f.mode()), LineMode::Commercial);
+        f.l.remove().unwrap();
+        assert_eq!((f.l.begin().unwrap(), f.l.line(f.mode())), ((Mode::Personal, false), LineMode::Lost));
+        f.l.use_personal().unwrap();
+        assert_eq!(f.l.line(f.mode()), LineMode::Personal);
+        let f = Fixture::new();
+        assert_eq!(f.l.line(f.mode()), LineMode::Personal);
+        f.l.store.set_commercial(true).unwrap();
+        f.l.store.fall_back().unwrap();
+        assert_eq!(f.l.line(f.mode()), LineMode::Lost, "the app lost it in this folder");
     }
 
     #[test]

@@ -92,7 +92,8 @@ mimvox serve [the same arguments]
     or, without a licence file, does not start. A choice that cannot be read is an error. It asks no server.
   - `use commercial` needs a loaded licence and asks the server; offline the stored receipt is enough. When another
     computer uses the licence it asks as `load` does, or takes `--move`. `use personal` keeps the licence.
-  - `remove` deletes the licence and its receipt from this computer and chooses Personal mode.
+  - `remove` deletes the licence and its receipt from this computer and goes to Personal mode. Jobs of the queue that were
+    sent in Commercial mode wait for a licence then, see [The queue](#the-queue); `use personal` lets them go on.
   - One program at a time asks the licence server or runs `use` or `remove` (a lock beside the device id), so an older
     answer never replaces a newer one and no licence comes back after `remove`. A question waits up to 10 s, then counts
     as offline; `use` and `remove` wait up to 12 s, then fail. `use personal` and `remove` do without the lock when its
@@ -168,18 +169,28 @@ the others. The queue starts one job at a time, in the order they came.
   that error ends it; for as long as it takes while the engine's `models` show the pause for a training). Any other error is answered at once, or ends the job at its turn, a `busy` without a `reason`
   too (this very book is being read). At most 100 jobs wait; one more is `busy` with the reason `queue`. While no engine
   runs, a job still joins the others, unless the saved queue has not been read since the program started: `not_ready`.
+- **Without the commercial licence.** A job sent in [Commercial mode](01-messages.md#commercial-mode) is not made as
+  personal because the licence is gone. When the app fell back to Personal mode (the licence moved, was revoked or removed,
+  is not confirmed, or the engine refused the mode), or mimvox-server runs after such a fall or after `licence remove`,
+  the job waits, also after a restart, and is made once Commercial mode is on again. The jobs behind it go on, and it does
+  not count in their `ahead`. It holds only what makes speech: not `redub.transcribe`, `redub.tracks`, `redub.tracks_export`,
+  `redub.dub` with `review`, `redub.render` with `subtitles`, `book.cast`, `train.*`, `video.export`, `watermark.read` and
+  `voices.reference_from_media`. When the user chose Personal mode, in the app or with `licence use personal`, it is made
+  in that mode. A request of `/v1/audio` does not wait for the licence: the change of the mode ends the engine, and the
+  request with it.
 - **When it is tried.** After an event that may have freed the engine, else every 10 s.
 - **`GET /queue`** -> `{"paused","items":[{"job","method","added","state":"waiting"|"running","title"}]}`, oldest first;
   `added` is in Unix seconds, `title` the start of the text (300 characters) or the file's name. A job the engine took
   at once is listed under the engine's id while it runs; `"was":"job-5"` is that id after the engine ended and the job
-  got its `queue-N`. The next engine gives `job-5` to another job.
+  got its `queue-N`. The next engine gives `job-5` to another job. An item that waits for the licence has
+  `"reason":"licence"` and a `message` that says it.
 - **`DELETE /queue/{job}`** -> `{"cancelled":true}`: takes a waiting job out; one that runs is cancelled by its method's
   `*.cancel` and ends with its own event. 404 when it is not in the queue.
 - **Events**, all with the job's `queue-N`:
 
   | Event | |
   | --- | --- |
-  | `queue.waiting` | `{"ahead"}`, when it joins, and again when the engine ended during the job. Then with `"was":"job-5"` for a job that had not waited: from now on `queue-N` is its id |
+  | `queue.waiting` | `{"ahead"}`, when it joins, and again when the engine ended during the job. Then with `"was":"job-5"` for a job that had not waited: from now on `queue-N` is its id. Again with `"reason":"licence"` and a `message` when the job begins to wait for the licence, and without them when it no longer does |
   | `queue.started` | the engine's answer without `job`, before the first event of the job |
   | `queue.done` | the engine's answer without `job`, for a method that made nothing (`job` null: `book.cast` of speakers found before, `book.start` of a finished book) or whose answer is its result (`voices.design`). It ends the job, with no `queue.started` before it |
   | `queue.error` | `{"code","message","reason"?,"detail"?}`: it could not start, was taken out (`cancelled`), or does not go on after the end of its engine (`internal`). It ends the job |

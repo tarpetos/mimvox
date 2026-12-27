@@ -4,6 +4,10 @@
 
 * **Las voces nuevas de la API y de MCP aparecen al momento:** una voz creada, renombrada o eliminada por otro programa
   solo cambiaba en el menú de voces después de abrir tus voces. Ahora el menú se actualiza al momento.
+* **La cola espera tu licencia comercial:** cuando la licencia se había trasladado, había terminado o no se podía
+  confirmar, el resto de la cola se generaba solo para uso personal. Ahora lo que añadiste en el modo comercial espera,
+  indica el motivo en su fila y se genera solo en cuanto el modo comercial vuelve a estar activado; todo lo demás
+  continúa. Los trabajos de la API y de los asistentes de IA hacen lo mismo.
 * **Normox cambia también un texto escrito de nuevo:** con **Mientras escribo** en **Reemplazar**, los números de un
   texto que habías borrado y escrito otra vez se quedaban como estaban. Ahora se vuelven a reemplazar.
 * **La instalación limpia lo que deja:** después de una actualización borra los paquetes descargados que solo una versión

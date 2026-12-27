@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use mimvox_api::host::{Host, HostError, HostStatus, Listen};
 use mimvox_api::token::{self, TokenSource};
-use mimvox_api::{ApiConfig, Hub, LineItem, LineState};
+use mimvox_api::{ApiConfig, Hub, LineItem, LineMode, LineState};
 use rune::TextEdit;
 use serde_json::{Value, json};
 
@@ -95,7 +95,7 @@ pub struct ApiState {
     /// The jobs in the hub's line, oldest first, as the screens show them.
     pub line: Vec<LineItem>,
     /// What the hub knows of the app's own queue.
-    told: Option<(Option<f64>, bool)>,
+    told: Option<(Option<f64>, bool, LineMode)>,
     /// The data folder that the hub keeps its line in.
     pub kept_in: Option<FullPath>,
     pub prefs: Prefs,
@@ -165,11 +165,12 @@ pub fn read_line(s: &mut AppState) -> bool {
     changed
 }
 
-/// Tells the line when the app's oldest waiting item was added, and whether nothing may start.
-pub fn tell_line(s: &mut AppState, waits_since: Option<f64>, held: bool) {
-    let now = Some((waits_since, held));
+/// Tells the line when the app's oldest waiting item was added, whether nothing may start, and the mode.
+pub fn tell_line(s: &mut AppState, waits_since: Option<f64>, held: bool, mode: LineMode) {
+    let now = Some((waits_since, held, mode));
     if s.api.told != now {
         s.api.told = now;
+        s.api.hub.set_line_mode(mode);
         s.api.hub.set_other_queue(waits_since, held);
     }
 }
@@ -197,7 +198,7 @@ pub fn line_keeper(s: &AppState) -> Option<Hub> {
 }
 
 pub fn line_waits_since(s: &AppState) -> Option<f64> {
-    s.api.line.iter().find(|i| i.state == LineState::Waiting).map(|i| i.added)
+    s.api.line.iter().find(|i| i.state == LineState::Waiting && !i.waits_for_licence).map(|i| i.added)
 }
 
 pub fn leave_line(s: &mut AppState, id: &str) {
@@ -480,7 +481,8 @@ mod tests {
         let mut s = AppState::default();
         let told = |s: &mut AppState| {
             queue::settle(s);
-            s.api.told.unwrap()
+            let (since, held, _) = s.api.told.unwrap();
+            (since, held)
         };
         assert_eq!(told(&mut s), (None, false));
         let (a, b) = (s.queue.add(new("a"), 1.0), s.queue.add(new("b"), 2.0));

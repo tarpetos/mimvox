@@ -12,7 +12,7 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64;
-use mimvox_api::{ApiConfig, Hub};
+use mimvox_api::{ApiConfig, Hub, LineMode};
 use mimvox_engine_client::path::FullPath;
 use mimvox_engine_client::{EngineClient, EngineConfig};
 use serde_json::{Value, json};
@@ -1282,6 +1282,34 @@ async fn jobs_wait_their_turn() {
     assert_eq!((&queued["queued"], &queued["ahead"]), (&json!(true), &json!(1)), "{queued}");
     let failed = mcp.err("wait_job", json!({ "job": queued["job"] })).await;
     assert_eq!(code(&failed), "not_found", "refused at its turn: {failed}");
+}
+
+#[tokio::test]
+async fn a_job_that_waits_for_the_licence_says_so() {
+    let api = api(None).await;
+    let home = tempfile::tempdir().unwrap();
+    let mut mcp = Mcp::start(&api.url, home.path(), &[], &[]).await;
+    api.hub.set_line_mode(LineMode::Commercial);
+    let book = mcp.ok("start_book", long_book(20)).await;
+    let paid = mcp.ok("speak", json!({ "text": "Paid.", "timeout_s": 1 })).await;
+    assert!(paid["state"] == "waiting" && paid.get("reason").is_none(), "{paid}");
+    api.hub.set_line_mode(LineMode::Lost);
+
+    let status = mcp.ok("job_status", json!({ "job": paid["job"] })).await;
+    assert_eq!((&status["state"], &status["reason"]), (&json!("waiting"), &json!("licence")), "{status}");
+    let item = mcp.ok("job_status", json!({})).await["items"][1].clone();
+    assert!(item["reason"] == "licence" && item["message"].is_string(), "{item}");
+    let waited = mcp.ok("wait_job", json!({ "job": paid["job"], "timeout_s": 1 })).await;
+    assert!(waited["message"].as_str().unwrap().contains("commercial licence"), "{waited}");
+    let own = mcp.ok("speak", json!({ "text": "Own.", "timeout_s": 1 })).await;
+    assert_eq!((&own["ahead"], own.get("reason")), (&json!(1), None), "the job that waits is not before it: {own}");
+
+    mcp.ok("cancel_job", json!({ "job": book["job"] })).await;
+    let done = mcp.ok("wait_job", json!({ "job": own["job"] })).await;
+    assert_eq!(done["state"], "done", "{done}");
+    api.hub.set_line_mode(LineMode::Commercial);
+    let done = mcp.ok("wait_job", json!({ "job": paid["job"] })).await;
+    assert_eq!(done["state"], "done", "{done}");
 }
 
 #[tokio::test]

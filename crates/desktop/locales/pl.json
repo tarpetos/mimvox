@@ -257,6 +257,7 @@
   "queue.busy_book": "Trwa czytanie książki.",
   "queue.in_line": "W kolejce, pozycji wcześniej: {n}",
   "queue.starts_after": "Zacznie się po tym: {why}",
+  "queue.waits_licence": "Czeka na licencję komercyjną. Włącz tryb komercyjny, aby element powstał, albo go usuń.",
   "queue.from_api": "Przez API",
   "queue.remove_api_help": "Usuń z kolejki. Zadanie nie zostanie wykonane.",
   "queue.empty_title": "Kolejka jest pusta",

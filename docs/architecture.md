@@ -278,9 +278,12 @@ nothing else works. It reacts to the user and to engine messages, never to a tim
 loading or paused, puts the item back to waiting; one that still loads after half an hour fails it. When a model does
 not fit in memory (`no_memory`), the item fails and the next one starts. When other items wait and all of them need the
 same model, the item goes back too and the queue pauses with the reason; the pause ends on Resume, or when that item is
-removed or gets another model. **Open in Speak** (`speak::load_item`) puts an item's text and settings back into Speak.
-What depends on the voice (the voice, its language, the accent and exact stress) waits there until the engine has listed
-the voices. The player follows the queue like a playlist.
+removed or gets another model. An item notes whether it was added in Commercial mode. When that mode is lost, not
+switched off (`licence::is_lost`, kept as the file `lost` in `<data>/licence`), `queue::waits_for_licence` is true for
+such an item and the queue goes past it to the next one; the API's queue does the same for its jobs (`LineMode::Lost`).
+**Open in Speak** (`speak::load_item`) puts an item's text and settings back into Speak. What depends on the voice (the
+voice, its language, the accent and exact stress) waits there until the engine has listed the voices. The player follows
+the queue like a playlist.
 
 A book read in Book mode is an item too (`queue/books.rs`, and `book/turn.rs` for its turn): the `book.start`,
 `book.add`, `book.reread` or `book.resume` request as it was when the user added it, with the chapters in a file of

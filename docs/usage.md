@@ -395,6 +395,8 @@ mimvox-server licence remove           # take the licence off this computer
 - With Commercial mode chosen, the server does not start without a valid licence. It says why and which commands help,
   and never goes on in Personal mode instead. Without a connection it starts if the licence was confirmed on this
   computer before. A licence that moves to another computer while the server runs counts from the next start.
+- After `remove`, the jobs in the queue that were sent in Commercial mode wait until it is on again. After `use personal`
+  they are made for personal use.
 - In a container the commands look different, see [In Docker](#in-docker).
 
 ### On a server
@@ -1251,6 +1253,9 @@ Some of these buttons are only an icon; point at one to see its name.
   the item's row, at the top of the tab and in Speak. The queue goes on when you press **Resume queue**, for example
   after closing other programs, or when you remove that item or give it another model. If you had paused the queue
   yourself, it stays paused until you press **Resume queue**.
+- **An item that waits for your commercial licence** was added in Commercial mode, and the licence is not active on this
+  computer any more. The queue goes past it. Turn [Commercial](#commercial-mode) on again and it is made, or press
+  **Remove**. It waits after a restart too. If you turn Commercial off yourself, what waits is made for personal use.
 - **Work that is already running goes first**, such as a check of a file or a job another program started without the
   queue. The queue waits, and a line at the top of the tab says for what, also while the speech models load (not while
   the queue is paused). It goes on by itself afterwards.
@@ -1408,6 +1413,7 @@ name of the file, the voice, and the note *From the API*.
 - **Remove** takes a waiting job out, and **Stop** ends the one being made. The program is told. There is nothing else to
   press on such a row, and it leaves the list when the job ends.
 - **Pause queue** holds these jobs too.
+- **Without the licence** a job that was sent in Commercial mode waits like your own items, and the program can ask why.
 - **The time left** at the top of the tab does not show while there are such jobs: how long they take is not known.
 - **After a restart** these jobs are still in the queue, in their places, and go on by themselves, unless the queue is
   paused. One that was being made is made again from its beginning; after three crashes it leaves the list. A book or a
@@ -2209,9 +2215,13 @@ well each one speaks your language is in the [voice model benchmark](voice-bench
   Design or a training (also one that the queue started) or a program that uses the API, the mode does not change: the
   switch says what is running. Press it again afterwards.
 - **[Other computers](#more-computers-for-the-same-work)** can help with the work in Commercial mode only.
-- **Items in the queue** are made in the mode that is on when each one is made, not the one that was on when you added
-  it. An item that Commercial mode refuses fails with the reason, and the next one starts. A book that was already begun
-  goes on only in the mode it was begun in.
+- **Items in the queue** are made in the mode that you have on when each one is made, not the one that was on when you
+  added it. An item that Commercial mode refuses fails with the reason, and the next one starts. A book that was already
+  begun goes on only in the mode it was begun in.
+- **When the licence is lost** (it moved to another computer, is no longer valid, cannot be confirmed, or you removed it),
+  the items that you added in Commercial mode are not made for personal use instead. They wait, their rows say so, and
+  they are made by themselves once Commercial mode is on again. Everything else goes on: what you add in Personal mode, and
+  work that makes no speech, such as a transcript or a training. See [The queue](#the-queue).
 - **Greyed out in Commercial mode**, with the reason: OmniVoice, voices designed with it, exact Ukrainian word stress
   (HolosTTS), and what you made in Personal mode. You can still listen to these voices and results, and delete them.
 - **What you made in Personal mode stays non-commercial.** Make it again in Commercial mode. A book has **Make a

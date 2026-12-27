@@ -4,11 +4,12 @@ use super::setuprun::{self, SPEECH_MODELS};
 use super::shell::{self, EngineStatus, VoiceInfo};
 use super::theme::{Palette, motion, radius, ty};
 use super::voices::{self, kit};
-use super::{book, errors, events, onboarding, settings};
+use super::{book, errors, events, onboarding, queue, settings};
 use crate::engine::EngineMsg;
 use crate::engine::protocol::{BookSummary, Hello};
 use crate::i18n::{Said, t, tf};
 use crate::state::{AppState, Screen};
+use mimvox_api::LineMode;
 use mimvox_licence::{Licence, Mode, Outcome, State, Store, VerifyingKey};
 use rune::{Color, El, Tx, col, el, row, text};
 use std::path::{Path, PathBuf};
@@ -118,6 +119,8 @@ pub struct LicenceState {
     turning: Option<bool>,
     /// Commercial was on and comes back, unasked, once the licence is confirmed.
     wished: bool,
+    /// Commercial mode ended without the user switching it off, and does not come back unasked.
+    fell_back: bool,
     notice: Option<Notice>,
     origin: Option<Origin>,
     purchase: store::Purchase,
@@ -149,6 +152,7 @@ impl Default for LicenceState {
             lost: None,
             turning: None,
             wished: false,
+            fell_back: false,
             notice: None,
             origin: None,
             purchase: store::Purchase::new(scripted),
@@ -184,6 +188,7 @@ struct Stored {
     licence: Option<Licence>,
     state: Option<State>,
     wanted: bool,
+    fell_back: bool,
     bought: Option<store::Kept>,
 }
 
@@ -223,6 +228,22 @@ fn usable(s: &AppState) -> bool {
 
 fn commercial(s: &AppState) -> bool {
     mode(s) != Mode::Personal
+}
+
+/// Personal mode because the licence is lost or not confirmed: what was queued in Commercial mode waits for it.
+pub fn is_lost(s: &AppState) -> bool {
+    s.licence.available && !commercial(s) && (s.licence.wished || s.licence.fell_back)
+}
+
+/// The mode for the jobs of other programs.
+pub fn for_line(s: &AppState) -> LineMode {
+    if commercial(s) {
+        LineMode::Commercial
+    } else if is_lost(s) {
+        LineMode::Lost
+    } else {
+        LineMode::Personal
+    }
 }
 
 /// The mode is not known until the data folder has been read; the engine starts after that.
@@ -460,15 +481,26 @@ fn accept_rules(s: &mut AppState) {
 /// The only place that changes the mode, or the licence of Commercial mode; the engine follows. False when the mode
 /// stays, because it could not be saved.
 fn set_mode(s: &mut AppState, on: bool) -> bool {
-    let store = link(s).map(|link| link.store()).filter(|store| store.wants_commercial() != on);
-    if let Some(Err(e)) = store.map(|store| store.set_commercial(on)) {
+    change_mode(s, on, false)
+}
+
+/// Personal mode although the user did not choose it.
+fn fall_back(s: &mut AppState) {
+    change_mode(s, false, true);
+}
+
+fn change_mode(s: &mut AppState, on: bool, lost: bool) -> bool {
+    let store = link(s).map(|link| link.store());
+    let store = store.filter(|store| store.wants_commercial() != on || store.fell_back() != lost);
+    let saved = store.map(|store| if lost { store.fall_back() } else { store.set_commercial(on) });
+    if let Some(Err(e)) = saved {
         shell::toast(s, Tone::Warning, errors::logged(&onboarding::settings_not_saved(&e), e));
         if on {
             return false;
         }
     }
     s.licence.commercial = on;
-    (s.licence.turning, s.licence.wished) = (None, false);
+    (s.licence.turning, s.licence.wished, s.licence.fell_back) = (None, false, lost);
     if on {
         s.licence.notice = None;
     }
@@ -496,7 +528,7 @@ pub fn engine_runs_as(s: &mut AppState, hello: &Hello) -> bool {
 }
 
 pub fn engine_refused(s: &mut AppState) {
-    set_mode(s, false);
+    fall_back(s);
     s.licence.notice = Some(Notice::Engine);
 }
 
@@ -542,7 +574,8 @@ fn answered(s: &mut AppState, id: &str, take: bool, outcome: Outcome) {
         Outcome::Active => {
             s.licence.active = true;
             (s.licence.lost, s.licence.notice) = (None, None);
-            if s.licence.wished {
+            let wanted = take && s.licence.dialog.is_none() && queue::has_licence_waits(s);
+            if s.licence.wished || wanted {
                 enter(s);
             } else if take {
                 taken(s);
@@ -563,7 +596,7 @@ fn answered(s: &mut AppState, id: &str, take: bool, outcome: Outcome) {
     }
     (s.licence.active, s.licence.turning) = (false, None);
     if s.licence.wished {
-        set_mode(s, false);
+        fall_back(s);
         s.licence.notice = Some(lost);
     }
 }
@@ -730,10 +763,11 @@ fn remove(s: &mut AppState) {
         shell::toast(s, Tone::Warning, errors::logged(&onboarding::settings_not_saved(&e), e));
         return;
     }
+    let lost = s.licence.commercial || is_lost(s);
     let goes_on = commercial(s) && store::held(s).is_some();
     store::stands_alone(s);
     if !goes_on || !set_mode(s, true) {
-        set_mode(s, false);
+        change_mode(s, false, lost);
     }
     let l = &mut s.licence;
     (l.licence, l.arrived, l.active, l.lost, l.notice, l.said) = (None, None, false, None, None, None);
@@ -764,7 +798,11 @@ pub fn settle(s: &mut AppState) -> bool {
         s.licence.active &= store::ends(s);
         store::stands_alone(s);
         let goes_on = usable(s);
-        set_mode(s, goes_on && commercial(s));
+        if goes_on || !s.licence.commercial {
+            set_mode(s, goes_on && commercial(s));
+        } else {
+            fall_back(s);
+        }
         s.licence.notice = (!goes_on).then_some(lost);
     }
     if s.licence.turning.is_some() {
@@ -803,6 +841,7 @@ fn stored(link: &Link) -> Stored {
         licence: store.licence(&link.keys),
         state: store.receipt_state(&link.keys),
         wanted: store.wants_commercial(),
+        fell_back: store.fell_back(),
         bought: store::kept(link),
     }
 }
@@ -811,7 +850,7 @@ fn started(s: &mut AppState, stored: Stored) {
     s.licence.reading = false;
     s.licence.licence = stored.licence;
     s.licence.active = stored.state == Some(State::Active);
-    s.licence.wished = stored.wanted;
+    (s.licence.wished, s.licence.fell_back) = (stored.wanted, stored.fell_back);
     store::read(s, stored.bought);
     if stored.wanted && !store::delays(s, stored.state) {
         restore(s, stored.state);
@@ -836,7 +875,7 @@ fn restore(s: &mut AppState, state: Option<State>) {
             return;
         }
     };
-    set_mode(s, false);
+    fall_back(s);
     s.licence.notice = Some(lost);
 }
 
@@ -1329,6 +1368,12 @@ pub(super) fn demo(s: &mut AppState, active: bool, commercial: bool) {
     });
 }
 
+/// The licence moved to another computer while Commercial mode was on.
+pub(super) fn demo_lost(s: &mut AppState) {
+    demo(s, false, false);
+    (s.licence.fell_back, s.licence.notice) = (true, Some(Notice::Moved));
+}
+
 /// A build that can sell a licence, without one.
 pub(super) fn demo_none(s: &mut AppState) {
     demo(s, false, false);
@@ -1771,6 +1816,7 @@ mod tests {
         s.shell.engine_mode = Some(mode(&s));
         s.shell.engine_starts.clear();
         s.shell.asked = Some(Vec::new());
+        settle_all(&mut s);
         s.speak.text = rune::TextEdit::new("Hello.");
         speak::generate(&mut s);
         speak::generate(&mut s);
@@ -1901,6 +1947,59 @@ mod tests {
         choose(&mut s, false);
         finish_the_first(&mut s);
         assert_eq!((mode(&s), s.licence.notice), (Mode::Personal, Some(Notice::Moved)));
+    }
+
+    fn texts_asked(s: &AppState) -> usize {
+        s.shell.asked.as_ref().unwrap().iter().filter(|(method, _)| method == "tts.generate").count()
+    }
+
+    #[test]
+    fn a_text_of_commercial_mode_is_not_made_as_personal_when_the_licence_is_lost() {
+        use super::super::queue::Status::*;
+        // An engine that refuses the mode has not made the first one.
+        let losses: [(fn(&mut AppState), _); 2] =
+            [(|s| answered(s, ID, false, Outcome::Moved), Done), (engine_refused, Waiting)];
+        for (n, (lose, first)) in losses.into_iter().enumerate() {
+            let mut s = making_the_first_of_two(true);
+            lose(&mut s);
+            finish_the_first(&mut s);
+            assert_eq!((mode(&s), statuses(&s)), (Mode::Personal, vec![first, Waiting]), "{n}");
+            assert!(texts_asked(&s) == 1 && is_lost(&s), "{n}");
+
+            answered(&mut s, ID, true, Outcome::Active);
+            let ready = EngineStatus::Ready { device: None, tts: Some("ready".into()), rvc: None };
+            settle_all(&mut s);
+            assert_eq!(mode(&s), ON, "{n}: what waits brings the mode back");
+            s.shell.set_engine(ready);
+            settle_all(&mut s);
+            let now = if first == Done { vec![Done, Running] } else { vec![Running, Waiting] };
+            assert_eq!((statuses(&s), texts_asked(&s)), (now, 2), "{n}");
+        }
+    }
+
+    #[test]
+    fn a_switch_to_personal_makes_what_waits_as_personal() {
+        use super::super::queue::Status::*;
+        for lost_later in [false, true] {
+            let mut s = making_the_first_of_two(true);
+            choose(&mut s, false);
+            if lost_later {
+                answered(&mut s, ID, false, Outcome::Moved);
+            }
+            finish_the_first(&mut s);
+            assert_eq!((mode(&s), statuses(&s), is_lost(&s)), (Mode::Personal, vec![Done, Running], false));
+        }
+    }
+
+    #[test]
+    fn a_licence_that_is_taken_does_not_switch_when_nothing_waits_for_it() {
+        let mut s = commercial();
+        answered(&mut s, ID, false, Outcome::Moved);
+        settle(&mut s);
+        answered(&mut s, ID, true, Outcome::Active);
+        assert_eq!((mode(&s), is_lost(&s)), (Mode::Personal, true));
+        choose(&mut s, true);
+        assert_eq!((mode(&s), is_lost(&s)), (ON, false));
     }
 
     #[test]
@@ -2789,6 +2888,39 @@ mod tests {
         assert_eq!(mode(&s), Mode::Personal);
         assert!(!disk.link.store().wants_commercial());
         assert_eq!(s.licence.notice, Some(Notice::Moved));
+    }
+
+    #[test]
+    fn a_restart_remembers_that_the_licence_was_lost_until_the_user_chooses() {
+        for state in [State::Moved, State::Revoked] {
+            let disk = Disk::new("lost").saved(state);
+            for start in 1..=3 {
+                assert!(is_lost(&disk.started()), "{state:?}, start {start}");
+            }
+            disk.link.store().save_receipt(&disk.receipt(ID, State::Active)).unwrap();
+            let mut s = disk.started();
+            assert!(is_lost(&s) && usable(&s));
+            choose(&mut s, true);
+            assert_eq!((mode(&s), mode(&disk.started())), (ON, ON));
+            choose(&mut s, false);
+            assert!(!is_lost(&s) && !is_lost(&disk.started()));
+        }
+        for (name, disk, _) in broken() {
+            assert!(is_lost(&disk.started()), "{name}: not confirmed yet");
+        }
+    }
+
+    #[test]
+    fn a_licence_removed_in_commercial_mode_is_a_lost_one() {
+        let disk = Disk::new("removed").saved(State::Active);
+        let mut s = disk.started();
+        remove(&mut s);
+        assert!(mode(&s) == Mode::Personal && is_lost(&s) && is_lost(&disk.started()));
+        let disk = Disk::new("removed-personal").saved(State::Active);
+        let mut s = disk.started();
+        choose(&mut s, false);
+        remove(&mut s);
+        assert!(!is_lost(&s) && !is_lost(&disk.started()));
     }
 
     #[test]

@@ -111,9 +111,26 @@ pub(in crate::ui) fn why_it_would_wait(s: &AppState) -> Option<String> {
 pub(in crate::ui) fn where_it_waits(s: &AppState, id: u64) -> String {
     let running = usize::from(s.queue.running().is_some()) + super::line_running(s).count();
     let its = |turn: &Turn| matches!(turn, Turn::Own(item) if item.id == id);
-    let before = running + super::waiting(s).iter().position(its).unwrap_or(0);
+    if let Some(why) = s.queue.get(id).and_then(|item| waits_licence(s, item)) {
+        return format!("{} · {why}", t("book.in_queue"));
+    }
+    let made = |turn: &Turn| match turn {
+        Turn::Own(item) => !super::waits_for_licence(s, item),
+        Turn::Line(job) => !job.waits_for_licence,
+    };
+    let before = running + super::waiting(s).into_iter().filter(made).position(|turn| its(&turn)).unwrap_or(0);
     let place = if before > 0 { tf("queue.in_line", &[("n", &before)]) } else { t("book.in_queue") };
     std::iter::once(place).chain(why_it_waits(s)).collect::<Vec<_>>().join(" · ")
+}
+
+/// Why an item that needs the licence is not made, and what to do.
+fn waits_licence(s: &AppState, item: &Item) -> Option<String> {
+    super::waits_for_licence(s, item).then(|| t("queue.waits_licence"))
+}
+
+/// The item waits, and another one is made before it.
+fn can_be_next(s: &AppState, item: &Item) -> bool {
+    super::can_start(s, item) && super::next(s) != Some(item.id)
 }
 
 fn held_by(s: &AppState) -> Option<String> {
@@ -126,7 +143,7 @@ fn held_by(s: &AppState) -> Option<String> {
 fn waits_for(s: &AppState) -> Option<String> {
     let ready = matches!(s.shell.engine, EngineStatus::Ready { .. });
     let makes = s.queue.running().is_some() || super::line_running(s).next().is_some();
-    let waits = ready && !s.queue.paused && !makes && s.queue.first_waiting().is_some();
+    let waits = ready && !s.queue.paused && !makes && super::next(s).is_some();
     waits.then(|| held_by(s)).flatten()
 }
 
@@ -275,7 +292,7 @@ fn meta(s: &AppState, item: &Item) -> String {
     match item.status {
         Status::Waiting => {
             parts.push(lang::name(&item.lang));
-            parts.extend(item.error.clone());
+            parts.extend(waits_licence(s, item).or_else(|| item.error.clone()));
         }
         Status::Running => {
             parts.push(lang::name(&item.lang));
@@ -330,7 +347,12 @@ fn item_row(s: &AppState, p: Palette, item: &Item) -> El {
     };
     let why = licence::personal_only(s, licence::Item::Result { personal: item.personal });
     let open = s.queue.open_row == Some(id);
-    let says_error = item.status == Status::Failed || item.status == Status::Waiting && item.error.is_some();
+    let ink = match item.status {
+        Status::Waiting if super::waits_for_licence(s, item) => p.warn,
+        Status::Waiting if item.error.is_some() => p.bad,
+        Status::Failed => p.bad,
+        _ => p.text_faint,
+    };
     let said = col()
         .grow(1.0)
         .min_w(0.0)
@@ -341,16 +363,9 @@ fn item_row(s: &AppState, p: Palette, item: &Item) -> El {
                 .w_full()
                 .gap(8.0)
                 .center_y()
-                .child(
-                    text(meta(s, item))
-                        .font(ty::CAPTION)
-                        .color(if says_error { p.bad } else { p.text_faint })
-                        .wrap()
-                        .shrink(),
-                )
+                .child(text(meta(s, item)).font(ty::CAPTION).color(ink).wrap().shrink())
                 .children(why.clone().map(|why| licence::personal_note(p, format!("queue-personal{id}"), why))),
         );
-    let can_be_next = item.status == Status::Waiting && s.queue.first_waiting() != Some(id);
     let card = glass_card(p).w_full().padding(10.0);
     let card = if loaded.is_some() { card.border(1.5, p.accent) } else { card };
     card.child(
@@ -363,7 +378,7 @@ fn item_row(s: &AppState, p: Palette, item: &Item) -> El {
             .children((item.status == Status::Running).then(|| progress(s)).flatten().map(|made| part(p, made)))
             .children(models::has_chip(s, item).then(|| models::chip(s, p, item)))
             .children(if item.status == Status::Done { done_buttons(s, p, item, why) } else { Vec::new() })
-            .children(can_be_next.then(|| next_button(p, id)))
+            .children(can_be_next(s, item).then(|| next_button(p, id)))
             .child(speak_button(p, id))
             .children(matches!(item.status, Status::Failed | Status::Stopped).then(|| retry_button(p, id, None)))
             .child(if item.status == Status::Running {
@@ -392,7 +407,8 @@ pub(in crate::ui) fn book_meta(s: &AppState, item: &Item) -> String {
     match item.status {
         Status::Running => parts.extend(book::turn::computers(s)),
         Status::Waiting => {
-            parts.extend(book::turn::cannot_go_on(s, item).or_else(|| book::turn::waits_for(item)));
+            let why = waits_licence(s, item).or_else(|| book::turn::cannot_go_on(s, item));
+            parts.extend(why.or_else(|| book::turn::waits_for(item)));
         }
         Status::Paused => parts.extend(book::turn::cannot_resume(s, item).or_else(|| book::turn::notice(s, item))),
         Status::Failed => {
@@ -419,7 +435,8 @@ fn book_row(s: &AppState, p: Palette, item: &Item) -> El {
         Status::Paused => book::turn::cannot_resume(s, item),
         _ => book::turn::cannot_go_on(s, item),
     };
-    let blocked = why.is_some() && matches!(item.status, Status::Waiting | Status::Paused);
+    let blocked =
+        why.is_some() && matches!(item.status, Status::Waiting | Status::Paused) || super::waits_for_licence(s, item);
     // Cancel asks the engine.
     let can_cancel =
         book::turn::cannot_go_on(s, item).is_none() && matches!(s.shell.engine, EngineStatus::Ready { .. });
@@ -438,7 +455,6 @@ fn book_row(s: &AppState, p: Palette, item: &Item) -> El {
         .gap(3.0)
         .child(title)
         .child(text(book_meta(s, item)).key(format!("queue-book-{id}")).font(ty::CAPTION).color(ink).wrap());
-    let can_be_next = item.status == Status::Waiting && s.queue.first_waiting() != Some(id);
     let made = (item.status == Status::Running).then(|| book::turn::fraction(s, item)).flatten();
     let opens = icon_button(
         p,
@@ -471,7 +487,7 @@ fn book_row(s: &AppState, p: Palette, item: &Item) -> El {
             .child(lead)
             .child(said)
             .children(made.map(|part| el().w(BOOK_BAR_W).child(progress_bar(p, Some(part)))))
-            .children(can_be_next.then(|| next_button(p, id)))
+            .children(can_be_next(s, item).then(|| next_button(p, id)))
             .child(opens)
             .children(ends),
     )
@@ -481,6 +497,7 @@ fn job_row(s: &AppState, p: Palette, item: &Item, maker: &jobs::Maker) -> El {
     let id = item.id;
     let jobs::Row { said, part, play, buttons } = (maker.row)(s, p, item);
     let said = if item.is_interrupted() { format!("{} · {said}", t("queue.interrupted")) } else { said };
+    let waits = waits_licence(s, item);
     let mark = |glyph, ink| el().size(SLOT, SLOT).center().child(icon_el(glyph, 16.0, ink).a11y_hidden());
     let lead = play.unwrap_or_else(|| match item.status {
         Status::Failed => mark(&icons::ALERT, p.bad),
@@ -490,7 +507,12 @@ fn job_row(s: &AppState, p: Palette, item: &Item, maker: &jobs::Maker) -> El {
         Status::Waiting | Status::Running => el().size(SLOT, SLOT),
     });
     let name = text(item.text.clone()).key("queue-name").font(ty::LABEL).color(p.text).truncate().shrink().min_w(0.0);
-    let ink = if item.status == Status::Failed { p.bad } else { p.text_faint };
+    let ink = match item.status {
+        Status::Failed => p.bad,
+        _ if waits.is_some() => p.warn,
+        _ => p.text_faint,
+    };
+    let said = std::iter::once(said).chain(waits).filter(|part| !part.is_empty()).collect::<Vec<_>>().join(" · ");
     let why = licence::personal_only(s, licence::Item::Result { personal: item.personal });
     let said = col()
         .grow(1.0)
@@ -505,7 +527,6 @@ fn job_row(s: &AppState, p: Palette, item: &Item, maker: &jobs::Maker) -> El {
                 .child(text(said).key(format!("queue-job-{id}")).font(ty::CAPTION).color(ink).wrap().shrink())
                 .children(why.map(|why| licence::personal_note(p, format!("queue-personal{id}"), why))),
         );
-    let can_be_next = item.status == Status::Waiting && s.queue.first_waiting() != Some(id);
     let again = matches!(item.status, Status::Failed | Status::Stopped) || item.is_interrupted();
     let end = match item.status {
         Status::Running => stop_button(p, id, move |s| ask_or_end(s, id)),
@@ -528,7 +549,7 @@ fn job_row(s: &AppState, p: Palette, item: &Item, maker: &jobs::Maker) -> El {
                 .child(lead)
                 .child(said)
                 .children(part.map(|part| el().w(BOOK_BAR_W).child(progress_bar(p, Some(part)))))
-                .children(can_be_next.then(|| next_button(p, id)))
+                .children(can_be_next(s, item).then(|| next_button(p, id)))
                 .children(buttons)
                 .children(again.then(|| retry_button(p, id, (maker.not_again)(s, item))))
                 .children(maker.pauses.as_ref().and_then(|pauses| pause_or_resume(s, p, item, pauses)))
@@ -562,7 +583,9 @@ fn api_row(s: &AppState, p: Palette, job: &LineItem) -> El {
     let (label, what) = api_work(&job.method);
     let voice =
         job.voice_id.as_ref().and_then(|id| s.shell.voices.iter().find(|v| v.id == *id)).map(|v| v.name.clone());
-    let said = what.into_iter().chain(voice).chain([t("queue.from_api")]).collect::<Vec<_>>().join(" · ");
+    let waits = job.waits_for_licence.then(|| t("queue.waits_licence"));
+    let ink = if waits.is_some() { p.warn } else { p.text_faint };
+    let said = what.into_iter().chain(voice).chain([t("queue.from_api")]).chain(waits).collect::<Vec<_>>().join(" · ");
     let name = text(one_line(&job.title)).key("queue-name").font(ty::LABEL).color(p.text);
     let title = row()
         .w_full()
@@ -586,12 +609,7 @@ fn api_row(s: &AppState, p: Palette, job: &LineItem) -> El {
             .center_y()
             .child(el().size(SLOT, SLOT))
             .child(
-                col()
-                    .grow(1.0)
-                    .min_w(0.0)
-                    .gap(3.0)
-                    .child(title)
-                    .child(text(said).font(ty::CAPTION).color(p.text_faint).wrap()),
+                col().grow(1.0).min_w(0.0).gap(3.0).child(title).child(text(said).font(ty::CAPTION).color(ink).wrap()),
             )
             .child(end.build(p)),
     )
@@ -850,8 +868,30 @@ fn scene_api(s: &mut AppState) {
     ];
 }
 
+/// The licence was lost: what was added in Commercial mode waits, one of each look, and a text of Personal mode is made.
+fn scene_licence(s: &mut AppState) {
+    scene_side_jobs(s);
+    s.queue.items.retain(|i| i.status == Status::Waiting);
+    s.queue.items.iter_mut().for_each(|i| i.commercial = true);
+    let own = demo(s, "A short note for myself.", "Sage", "en", "auto");
+    s.queue.started(own);
+    speak::demo_part(s, own, 3, 9);
+    let waits = demo_job("queue-1", "tts.generate", "The news of the day.", 9.0, LineState::Waiting);
+    s.api.line = vec![LineItem { waits_for_licence: true, ..waits }];
+    licence::demo_lost(s);
+}
+
 pub(in crate::ui) fn demo_job(id: &str, method: &str, title: &str, added: f64, state: LineState) -> LineItem {
-    LineItem { id: id.into(), method: method.into(), title: title.into(), voice_id: None, added, state, was: None }
+    LineItem {
+        id: id.into(),
+        method: method.into(),
+        title: title.into(),
+        voice_id: None,
+        added,
+        state,
+        was: None,
+        waits_for_licence: false,
+    }
 }
 
 fn scene_empty(s: &mut AppState) {
@@ -1223,6 +1263,7 @@ pub fn scenes() -> &'static [crate::ui::Scene] {
         ("queue_clear_confirm", scene_clear_confirm),
         ("queue_waits", scene_waits),
         ("queue_api", scene_api),
+        ("queue_licence", scene_licence),
     ]
 }
 
@@ -1421,6 +1462,33 @@ mod tests {
         click(&mut rt, "queue-api-end-queue-2");
         assert_eq!(keys(&rt, "queue-api-end-"), ["queue-1"]);
         assert_eq!(shell::tab_name(Screen::Queue, &rt.state), tf("tab.queue_count", &[("n", &4)]));
+    }
+
+    #[test]
+    fn a_row_that_waits_for_the_licence_says_so_and_can_be_removed() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = drawn(scene_licence);
+        let waits = |rt: &Runtime<AppState>| {
+            let state = &rt.state;
+            state
+                .queue
+                .items
+                .iter()
+                .filter(|i| super::super::waits_for_licence(state, i))
+                .map(|i| i.id)
+                .collect::<Vec<_>>()
+        };
+        let why = t("queue.waits_licence");
+        let said = |rt: &Runtime<AppState>| {
+            rt.elements().iter().filter(|e| e.text.as_deref().is_some_and(|said| said.contains(&why))).count()
+        };
+        let own = waits(&rt);
+        assert!(own.len() >= 3);
+        assert_eq!(said(&rt), own.len() + 1);
+        assert!(keys(&rt, "queue-next-").iter().all(|id| own.iter().all(|own| own.to_string() != *id)));
+        let text = rt.state.queue.items.iter().find(|i| i.kind == Kind::Speak && own.contains(&i.id)).unwrap().id;
+        click(&mut rt, &format!("queue-remove-{text}"));
+        assert_eq!((waits(&rt).len(), said(&rt)), (own.len() - 1, own.len()));
     }
 
     #[test]
