@@ -6,6 +6,8 @@
   cambiava nel menu delle voci solo dopo aver aperto le tue voci. Ora il menu si aggiorna subito.
 * **Normox cambia anche un testo scritto di nuovo:** con **Mentre scrivo** su **Sostituisci**, i numeri di un testo
   cancellato e scritto un’altra volta restavano com’erano. Ora vengono di nuovo sostituiti.
+* **La configurazione fa pulizia dopo di sé:** dopo un aggiornamento elimina i pacchetti scaricati che solo una versione
+  precedente di Mimvox poteva usare. Occupavano fino a diversi GB nella cartella dei dati.
 
 ## 0.14.0
 

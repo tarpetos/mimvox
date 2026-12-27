@@ -6,6 +6,8 @@
   no menu de vozes depois que você abria suas vozes. Agora o menu acompanha na hora.
 * **O Normox muda também um texto digitado de novo:** com **Enquanto digito** em **Substituir**, os números de um texto
   que você tinha apagado e digitado outra vez ficavam como estavam. Agora são substituídos de novo.
+* **A instalação arruma o que deixa:** depois de uma atualização, apaga os pacotes baixados que só uma versão anterior do
+  Mimvox podia usar. Eles ocupavam até vários GB na pasta de dados.
 
 ## 0.14.0
 

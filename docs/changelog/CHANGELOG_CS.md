@@ -6,6 +6,8 @@
   hlasů změnil, až když jste otevřeli své hlasy. Nabídka se teď mění hned.
 * **Normox změní i text napsaný znovu:** když byla volba **Při psaní** nastavená na **Nahradit**, čísla v textu, který
   jste smazali a napsali ještě jednou, zůstala beze změny. Teď se znovu nahradí.
+* **Instalace po sobě uklízí:** po aktualizaci smaže stažené balíčky, které mohla použít jen starší verze Mimvoxu. Ve
+  složce s daty zabíraly až několik GB.
 
 ## 0.14.0
 

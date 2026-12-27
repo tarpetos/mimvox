@@ -1527,6 +1527,10 @@ class Setup:
         return self.runtime / UV_PYTHON_DIR
 
     @property
+    def package_cache(self) -> Path:
+        return self.data_dir / "cache" / "uv"
+
+    @property
     def legacy_indextts(self) -> Path:
         return self.runtime / LEGACY_INDEXTTS_DIR
 
@@ -1738,7 +1742,7 @@ class Setup:
             env[name] = str(self.temp_dir())
         # uv's package cache next to the environments: on the same drive uv hard-links the packages into them
         # instead of copying (PyTorch is several GB), and deleting the data folder removes everything setup wrote.
-        env.setdefault("UV_CACHE_DIR", str(self.data_dir / "cache" / "uv"))
+        env.setdefault("UV_CACHE_DIR", str(self.package_cache))
         env.setdefault("UV_PYTHON_INSTALL_DIR", str(self.python_dir))
         env.setdefault("HF_HOME", str(self.data_dir / "cache" / "huggingface"))  # the hf CLI's own state, not models
         if GUI:  # plain text for the app's log
@@ -2647,6 +2651,15 @@ class Setup:
             except OSError as error:
                 warn(f"Python {version} could not be removed ({error}); it only takes some disk space.")
 
+    def prune_package_cache(self) -> None:
+        """Deletes what no uv of this version can use any more: packages an earlier uv keeps in its own folders."""
+        cache = self.package_cache
+        if not cache.is_dir() or not _pathcheck().same(Path(self.env()["UV_CACHE_DIR"]), cache):
+            return
+        # --force: the `uv run` that started this setup holds the cache's lock until setup ends.
+        if self.run(self.uv("cache", "prune", "--force")) != 0:
+            say("The package cache could not be tidied; the next setup run tries again.")
+
     def _rebuild_reason(self, venv: Path, version: str) -> str | None:
         if not self.on_runtime_python(venv):
             return f"made from {venv_home(venv)}, outside {self.python_dir}"
@@ -2750,7 +2763,7 @@ class Setup:
                 return True
             if extra:
                 say(
-                    f"{label}: not every package is in the cache ({self.data_dir / 'cache' / 'uv'}); downloading the "
+                    f"{label}: not every package is in the cache ({self.package_cache}); downloading the "
                     "missing ones..."
                 )
         return False
@@ -4334,6 +4347,11 @@ def run_setup(args: argparse.Namespace) -> int:
             if step_id in labels:
                 event(event="step", id=step_id, state="skip")
 
+    def finish() -> None:
+        setup.write_runtime_toml()
+        if not failed:
+            setup.prune_package_cache()
+
     attempt("toolchain", setup.toolchains)
     applio_cloned = training and attempt("applio_source", setup.applio_source)
     if attempt("engine_env", setup.engine_env):
@@ -4394,7 +4412,7 @@ def run_setup(args: argparse.Namespace) -> int:
     if core_failed:
         skipped("runtime_toml")
     else:
-        attempt("runtime_toml", setup.write_runtime_toml)
+        attempt("runtime_toml", finish)
     if not failed:
         setup.remove_unused_pythons()
         if models:

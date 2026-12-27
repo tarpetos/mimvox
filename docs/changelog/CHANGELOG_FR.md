@@ -6,6 +6,8 @@
   programme ne changeait dans le menu des voix qu’après l’ouverture de vos voix. Le menu suit désormais aussitôt.
 * **Normox modifie aussi un texte saisi à nouveau :** avec **Pendant la saisie** sur **Remplacer**, les nombres d’un
   texte que vous aviez effacé puis saisi une seconde fois restaient tels quels. Ils sont désormais de nouveau remplacés.
+* **L’installation fait le ménage derrière elle :** après une mise à jour, elle supprime les paquets téléchargés que seule
+  une version précédente de Mimvox pouvait utiliser. Ils occupaient jusqu’à plusieurs Go dans le dossier de données.
 
 ## 0.14.0
 

@@ -6,6 +6,8 @@
   bir ses, ses menüsünde ancak seslerinizi açtıktan sonra değişiyordu. Menü artık hemen değişiyor.
 * **Normox yeniden yazdığınız metni de değiştirir:** **Yazarken** için **Değiştir** seçiliyken, silip bir kez daha
   yazdığınız metindeki sayılar olduğu gibi kalıyordu. Artık yeniden değiştiriliyor.
+* **Kurulum arkasını topluyor:** güncellemeden sonra, yalnızca önceki bir Mimvox sürümünün kullanabildiği indirilmiş
+  paketleri siler. Bunlar veri klasöründe birkaç GB'a kadar yer kaplıyordu.
 
 ## 0.14.0
 

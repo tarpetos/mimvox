@@ -2263,6 +2263,32 @@ def test_a_setup_after_one_stopped_while_removing_packages_repairs_them(tmp_path
     assert seen == [(False, True)]
 
 
+def test_the_package_cache_is_pruned_only_after_a_setup_that_worked(run_steps, monkeypatch, capsys):
+    s, run = run_steps
+    monkeypatch.delenv("UV_CACHE_DIR", raising=False)
+    ran = []
+    monkeypatch.setattr(setup.Setup, "run", lambda self, command, *_a, **_k: ran.append(command) or 1)
+    assert run("speech,omnivoice", ()) == 0
+    assert ran == [], "there is no cache yet"
+    s.package_cache.mkdir(parents=True)
+    assert run("speech,omnivoice", ("whisper_model",)) == 1
+    assert run("speech,omnivoice,zonos", ("clone_env",)) == 1
+    assert ran == []
+    capsys.readouterr()
+    assert run("speech,omnivoice", ()) == 0, "a cache that could not be tidied is no failure"
+    assert ran == [["uv", "cache", "prune", "--force"]]
+    out = capsys.readouterr().out
+    assert out.index("cache could not be tidied") < out.index('"id": "runtime_toml", "state": "ok"')
+
+
+def test_a_package_cache_shared_with_other_programs_is_left_alone(tmp_path, monkeypatch):
+    s = make(tmp_path / "data")
+    s.package_cache.mkdir(parents=True)
+    monkeypatch.setattr(s, "run", lambda command: pytest.fail(f"{command}"))
+    monkeypatch.setenv("UV_CACHE_DIR", str(tmp_path / "shared"))
+    s.prune_package_cache()
+
+
 @pytest.mark.parametrize("from_windows", [0.0, 2.0])
 def test_an_intel_gpu_gets_its_memory_from_torch(tmp_path, monkeypatch, from_windows):
     s = make(tmp_path / "data", gpu=setup.Gpu("xpu", "Intel Arc Graphics", from_windows, "intel"))

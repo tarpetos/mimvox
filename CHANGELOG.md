@@ -6,6 +6,8 @@
   voice menu only after you opened your voices. The menu now follows at once.
 * **Normox changes a text you type again:** with **While I type** on **Replace**, the numbers of a text you had cleared
   and typed once more stayed as they were. They are now replaced again.
+* **Setup tidies up after itself:** after an update it deletes the downloaded packages that only an earlier version of
+  Mimvox could use. They took up to several GB in the data folder.
 
 ## 0.14.0
 
