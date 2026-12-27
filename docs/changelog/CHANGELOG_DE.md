@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+* **Ein Satz, den Sie ins Transkript schreiben, bleibt in den Untertiteln:** Ein neuer Satz in einer Zeile unter
+  „Bearbeitung“ fehlte oft in den gespeicherten Untertiteln und im Video mit Untertiteln. Jetzt erscheint er bei seiner
+  Zeile, und was wirklich gesagt wurde, behält seinen Platz.
+* **Ein in einem anderen Programm geändertes Ergebnis klingt so, wie es jetzt ist:** Nachdem Sie die Datei eines
+  Ergebnisses bearbeitet oder ersetzt hatten, war bis zum Neustart von Mimvox der alte Ton zu hören. Jetzt wird die
+  neue Datei abgespielt.
+* **Für Programme und KI-Assistenten:** `outputs.play` spielte das falsche Kapitel ab, wenn zwei Bücher eine
+  gleichnamige Kapiteldatei hatten, und `text.import` nannte für ein ganzes Buch auf Chinesisch oder Japanisch eine
+  viel zu kurze Lesezeit. Beides stimmt jetzt.
 * **Neue Stimmen aus API und MCP erscheinen sofort:** Eine Stimme, die ein anderes Programm erstellt, umbenannt oder
   gelöscht hatte, änderte sich im Stimmenmenü erst, nachdem Sie Ihre Stimmen geöffnet hatten. Das Menü zieht jetzt
   sofort nach.

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+* **Yazıya dökülen metne eklediğiniz cümle altyazılarda kalıyor:** **Düzenleme** bölümünde bir satıra eklenen yeni
+  cümle, kaydedilen altyazılarda ve altyazılı videoda çoğu zaman eksik kalıyordu. Artık kendi satırının yanında
+  görünüyor, gerçekten söylenenler de yerinde kalıyor.
+* **Başka bir programda değiştirilen sonuç şimdiki hâliyle çalıyor:** bir sonucun dosyasını düzenledikten veya
+  değiştirdikten sonra, Mimvox yeniden başlatılana kadar eski ses çalıyordu. Artık yeni dosya çalıyor.
+* **Programlar ve yapay zekâ asistanları için:** iki kitapta aynı adlı bir bölüm dosyası olduğunda `outputs.play`
+  yanlış bölümü çalıyordu; `text.import` ise Çince veya Japonca bir kitabın tamamı için çok kısa bir okuma süresi
+  veriyordu. Artık ikisi de doğru.
 * **API ve MCP'den gelen yeni sesler hemen görünür:** başka bir programın oluşturduğu, yeniden adlandırdığı veya sildiği
   bir ses, ses menüsünde ancak seslerinizi açtıktan sonra değişiyordu. Menü artık hemen değişiyor.
 * **Normox yeniden yazdığınız metni de değiştirir:** **Yazarken** için **Değiştir** seçiliyken, silip bir kez daha

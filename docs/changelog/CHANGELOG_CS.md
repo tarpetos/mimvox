@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+* **Věta, kterou připíšete do přepisu, zůstane v titulcích:** nová věta přidaná k řádku v části **Úpravy** v uložených
+  titulcích i ve videu s titulky často chyběla. Teď se ukáže u svého řádku a to, co opravdu zaznělo, zůstává na svém
+  místě.
+* **Výsledek změněný v jiném programu se přehraje tak, jak je teď:** když jste soubor výsledku upravili nebo nahradili,
+  hrál až do nového spuštění Mimvoxu starý zvuk. Teď se přehraje nový soubor.
+* **Pro programy a AI asistenty:** `outputs.play` přehrál špatnou kapitolu, když měly dvě knihy stejně pojmenovaný
+  soubor kapitoly, a `text.import` udával u celé knihy v čínštině nebo japonštině příliš krátkou dobu čtení. Obojí je
+  teď správně.
 * **Nové hlasy z API a MCP se ukážou hned:** hlas, který jiný program vytvořil, přejmenoval nebo smazal, se v nabídce
   hlasů změnil, až když jste otevřeli své hlasy. Nabídka se teď mění hned.
 * **Normox změní i text napsaný znovu:** když byla volba **Při psaní** nastavená na **Nahradit**, čísla v textu, který

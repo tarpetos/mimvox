@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+* **Una frase che scrivi nella trascrizione resta nei sottotitoli:** una frase nuova aggiunta a una riga in
+  **Modifica** mancava spesso nei sottotitoli salvati e nel video con sottotitoli. Ora compare accanto alla sua riga, e
+  ciò che è stato detto davvero resta al suo posto.
+* **Un risultato modificato in un altro programma si sente com'è ora:** dopo aver modificato o sostituito il file di un
+  risultato, si sentiva ancora il vecchio audio fino al riavvio di Mimvox. Ora viene riprodotto il file nuovo.
+* **Per programmi e assistenti IA:** `outputs.play` riproduceva il capitolo sbagliato quando due libri avevano un file
+  di capitolo con lo stesso nome, e `text.import` dava un tempo di lettura troppo breve per un intero libro in cinese o
+  giapponese. Ora entrambi sono corretti.
 * **Le nuove voci da API e MCP compaiono subito:** una voce creata, rinominata o eliminata da un altro programma
   cambiava nel menu delle voci solo dopo aver aperto le tue voci. Ora il menu si aggiorna subito.
 * **Normox cambia anche un testo scritto di nuovo:** con **Mentre scrivo** su **Sostituisci**, i numeri di un testo

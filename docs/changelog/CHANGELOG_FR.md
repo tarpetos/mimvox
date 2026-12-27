@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+* **Une phrase que vous ajoutez à la transcription reste dans les sous-titres :** une nouvelle phrase ajoutée à une
+  ligne dans **Montage** manquait souvent dans les sous-titres enregistrés et dans la vidéo sous-titrée. Elle s'affiche
+  maintenant près de sa ligne, et ce qui a vraiment été dit garde sa place.
+* **Un résultat modifié dans un autre programme est lu tel qu'il est maintenant :** après la modification ou le
+  remplacement du fichier d'un résultat, l'ancien son était lu jusqu'au redémarrage de Mimvox. Le nouveau fichier est
+  maintenant lu.
+* **Pour les programmes et les assistants IA :** `outputs.play` lisait le mauvais chapitre quand deux livres avaient un
+  fichier de chapitre du même nom, et `text.import` donnait un temps de lecture bien trop court pour un livre entier en
+  chinois ou en japonais. Les deux sont maintenant corrects.
 * **Les nouvelles voix de l’API et de MCP apparaissent aussitôt :** une voix créée, renommée ou supprimée par un autre
   programme ne changeait dans le menu des voix qu’après l’ouverture de vos voix. Le menu suit désormais aussitôt.
 * **Normox modifie aussi un texte saisi à nouveau :** avec **Pendant la saisie** sur **Remplacer**, les nombres d’un

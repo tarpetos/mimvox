@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+* **Zdanie wpisane do transkrypcji zostaje w napisach:** nowego zdania dodanego do wiersza w zakładce **Montaż** często
+  brakowało w zapisanych napisach i w filmie z napisami. Teraz pojawia się przy swoim wierszu, a to, co naprawdę
+  powiedziano, zostaje na swoim miejscu.
+* **Wynik zmieniony w innym programie odtwarza się w obecnej postaci:** po edycji lub podmianie pliku wyniku aż do
+  ponownego uruchomienia Mimvox słychać było stary dźwięk. Teraz odtwarzany jest nowy plik.
+* **Dla programów i asystentów AI:** `outputs.play` odtwarzało niewłaściwy rozdział, gdy dwie książki miały plik
+  rozdziału o tej samej nazwie, a `text.import` podawało o wiele za krótki czas czytania całej książki po chińsku lub
+  japońsku. Teraz jedno i drugie działa poprawnie.
 * **Nowe głosy z API i MCP widać od razu:** głos utworzony, przemianowany lub usunięty przez inny program zmieniał się w
   menu głosów dopiero po otwarciu Twoich głosów. Teraz menu zmienia się od razu.
 * **Normox zmienia też tekst wpisany ponownie:** gdy opcja **Podczas pisania** była ustawiona na **Zamień**, liczby w

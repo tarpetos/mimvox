@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+* **Kalimat yang Anda ketik di transkrip tetap ada di subtitel:** kalimat baru yang ditambahkan ke sebuah baris di
+  **Sunting** sering hilang dari subtitel yang disimpan dan dari video bersubtitel. Kini kalimat itu tampil di dekat
+  barisnya, dan yang benar-benar diucapkan tetap di tempatnya.
+* **Hasil yang diubah di program lain diputar sebagaimana adanya sekarang:** setelah Anda mengedit atau mengganti
+  berkas sebuah hasil, suara lama masih diputar sampai Mimvox dimulai ulang. Kini berkas yang baru yang diputar.
+* **Untuk program dan asisten AI:** `outputs.play` memutar bab yang salah ketika dua buku memiliki berkas bab dengan
+  nama yang sama, dan `text.import` memberi waktu baca yang jauh terlalu singkat untuk satu buku penuh berbahasa
+  Mandarin atau Jepang. Kini keduanya benar.
 * **Suara baru dari API dan MCP langsung muncul:** suara yang dibuat, diganti namanya, atau dihapus oleh program lain
   baru berubah di menu suara setelah Anda membuka suara Anda. Kini menu itu langsung mengikuti.
 * **Normox mengubah teks yang diketik lagi:** dengan **Saat mengetik** pada **Ganti**, angka dalam teks yang Anda hapus

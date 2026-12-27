@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+* **A sentence you type into a transcript stays in the subtitles:** a new sentence added to a line in **Edit** was
+  often missing from the saved subtitles and the subtitled video. It is now shown beside its line, and what was really
+  said keeps its place.
+* **A result changed in another program plays as it is now:** after you edited or replaced a result's file, play went
+  on with the old sound until Mimvox was started again. It now plays the new file.
+* **For programs and AI assistants:** `outputs.play` played the wrong chapter when two books had a chapter file of the
+  same name, and `text.import` gave far too short a reading time for a whole book in Chinese or Japanese. Both are
+  right now.
 * **New voices from the API and MCP show at once:** a voice made, renamed or deleted by another program changed in the
   voice menu only after you opened your voices. The menu now follows at once.
 * **Normox changes a text you type again:** with **While I type** on **Replace**, the numbers of a text you had cleared

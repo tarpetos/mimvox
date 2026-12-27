@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+* **Uma frase que você escreve na transcrição fica nas legendas:** uma frase nova adicionada a uma linha em **Editar**
+  muitas vezes não aparecia nas legendas salvas nem no vídeo com legendas. Agora ela aparece junto da sua linha, e o
+  que foi realmente dito continua no lugar.
+* **Um resultado alterado em outro programa toca como está agora:** depois de editar ou substituir o arquivo de um
+  resultado, o som antigo continuava tocando até o Mimvox ser reiniciado. Agora toca o arquivo novo.
+* **Para programas e assistentes de IA:** `outputs.play` tocava o capítulo errado quando dois livros tinham um arquivo
+  de capítulo com o mesmo nome, e `text.import` dava um tempo de leitura curto demais para um livro inteiro em chinês
+  ou japonês. Agora os dois estão certos.
 * **Vozes novas da API e do MCP aparecem na hora:** uma voz criada, renomeada ou excluída por outro programa só mudava
   no menu de vozes depois que você abria suas vozes. Agora o menu acompanha na hora.
 * **O Normox muda também um texto digitado de novo:** com **Enquanto digito** em **Substituir**, os números de um texto
