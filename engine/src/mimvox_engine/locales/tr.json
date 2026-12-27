@@ -265,6 +265,7 @@
   "setup.step.toolchain": "Sistem araçları",
   "setup.step.translation": "Çeviri modeli",
   "setup.step.whisper": "Konuşma tanıma (Whisper)",
+  "setup.step.package_cache": "İndirilen paketler",
   "setup.step.zero_shot_vc": "Anadil aksanı dönüştürücüsü",
   "speech.keeps_stopping": "Konuşma tanıma sürekli duruyor. Tekrar deneyin.",
   "speech.unprocessable": "Bu dosyadaki konuşma işlenemedi.",

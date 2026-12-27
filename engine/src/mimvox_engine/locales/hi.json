@@ -265,6 +265,7 @@
   "setup.step.toolchain": "सिस्टम टूल",
   "setup.step.translation": "अनुवाद मॉडल",
   "setup.step.whisper": "स्पीच रिकग्निशन (Whisper)",
+  "setup.step.package_cache": "डाउनलोड किए गए पैकेज",
   "setup.step.zero_shot_vc": "नेटिव लहजा कन्वर्टर",
   "speech.keeps_stopping": "स्पीच रिकग्निशन बार-बार रुक रहा है। दोबारा कोशिश करें।",
   "speech.unprocessable": "इस फ़ाइल की बोली प्रोसेस नहीं की जा सकी।",

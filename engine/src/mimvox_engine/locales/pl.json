@@ -265,6 +265,7 @@
   "setup.step.toolchain": "Narzędzia systemowe",
   "setup.step.translation": "Model tłumaczenia",
   "setup.step.whisper": "Rozpoznawanie mowy (Whisper)",
+  "setup.step.package_cache": "Pobrane pakiety",
   "setup.step.zero_shot_vc": "Konwerter rodzimego akcentu",
   "speech.keeps_stopping": "Rozpoznawanie mowy ciągle się zatrzymuje. Spróbuj ponownie.",
   "speech.unprocessable": "Nie udało się przetworzyć mowy w tym pliku.",

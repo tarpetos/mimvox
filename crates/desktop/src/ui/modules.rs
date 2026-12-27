@@ -13,6 +13,7 @@ use serde_json::json;
 pub struct ModulesState {
     toggle_req: Option<(u64, &'static str, bool)>,
     confirm_remove: Option<&'static str>,
+    confirm_repair: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -34,6 +35,7 @@ pub fn status(s: &AppState, id: &str) -> Status {
 
 pub fn reset(s: &mut AppState) {
     s.modules.confirm_remove = None;
+    s.modules.confirm_repair = false;
     setuprun::ask_sizes_again(s);
 }
 
@@ -119,6 +121,14 @@ fn remove(s: &mut AppState, id: &'static str) {
     setuprun::remove(s, id);
 }
 
+/// Also while the engine does not start: that is when it is needed.
+fn repair(s: &mut AppState) {
+    s.modules.confirm_repair = false;
+    if busy_job(s).is_none() {
+        setuprun::repair(s);
+    }
+}
+
 pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
     if matches!(msg, EngineMsg::Exited { .. }) {
         s.modules.toggle_req = None;
@@ -180,6 +190,8 @@ pub fn section(s: &AppState, p: Palette) -> El {
         body = body.child(setuprun::panel(s, p));
         if let setuprun::Phase::Error(said) = &s.setup.phase {
             body = body.child(super::voices::kit::notice(&p, Tone::Danger, &said.get()));
+        } else if let Some(why) = setuprun::repair_failed(s) {
+            body = body.child(super::voices::kit::notice(&p, Tone::Danger, &why));
         }
         if s.setup.log_file.is_some()
             && matches!(s.setup.phase, setuprun::Phase::Error(_) | setuprun::Phase::Finished(false))
@@ -192,7 +204,46 @@ pub fn section(s: &AppState, p: Palette) -> El {
     for c in setuprun::COMPONENTS.iter().filter(|c| c.id != "speech" && offered(s, c.id)) {
         body = body.child(module_row(s, p, c));
     }
-    body
+    // The App Store build carries its engine inside the signed app.
+    body.children((!crate::flavour::APP_STORE).then(|| repair_row(s, p)))
+}
+
+fn repair_row(s: &AppState, p: Palette) -> El {
+    let blocked = busy_job(s).is_some();
+    let asked = s.modules.confirm_repair;
+    let what = if asked { t("modules.repair_ask") } else { t("modules.repair_text") };
+    let info = col()
+        .grow(1.0)
+        .min_w(0.0)
+        .gap(2.0)
+        .child(text(t("modules.repair_title")).font(ty::LABEL).color(p.text))
+        .child(text(what).font(ty::CAPTION).color(p.text_dim).wrap());
+    let mut actions = row().key("repair-actions").gap(8.0).center_y().instant_changes();
+    if asked {
+        actions = actions.child(
+            Button::new(t("setup.cancel"))
+                .key("repair-cancel")
+                .on_press(|s: &mut AppState| s.modules.confirm_repair = false)
+                .build(p),
+        );
+    }
+    let button = Button::new(t("modules.repair")).icon(&icons::REFRESH).disabled(blocked);
+    actions = actions.child(if asked {
+        button.primary().key("repair-yes").on_press(repair).build(p)
+    } else {
+        button.key("repair").on_press(|s: &mut AppState| s.modules.confirm_repair = true).build(p)
+    });
+    row()
+        .key("repair-row")
+        .w_full()
+        .gap(14.0)
+        .center_y()
+        .padding(12.0)
+        .radius(radius::CONTROL)
+        .fill(p.well)
+        .border(1.0, p.well_rim)
+        .child(info)
+        .child(actions)
 }
 
 /// Better noise removal runs on a graphics card only, so a computer without one is not offered it.
@@ -329,6 +380,10 @@ pub fn demo_confirm_remove(s: &mut AppState, id: &'static str) {
     s.modules.confirm_remove = Some(id);
 }
 
+pub fn demo_confirm_repair(s: &mut AppState) {
+    s.modules.confirm_repair = true;
+}
+
 #[cfg(test)]
 pub(super) const ASKED: &[shell::Asked] = &[shell::Asked {
     what: "a part",
@@ -350,6 +405,26 @@ mod tests {
             assert_eq!(offered(&s, "better_noise_removal"), offered_there, "{backend}");
             assert!(offered(&s, "music_removal"));
         }
+    }
+
+    #[test]
+    fn repair_is_there_when_the_engine_does_not_start_and_waits_for_work() {
+        let mut s = AppState::default();
+        super::super::settings::scene_modules(&mut s);
+        s.shell.set_engine(EngineStatus::Stopped { code: Some(1), detail: Default::default() });
+        assert!(busy_reason(&s).is_some());
+        let text = rune::text::TextSystem::new(&[crate::NOTO_REGULAR, crate::NOTO_BOLD], ("Noto Sans", "Noto Sans"));
+        let mut rt = rune::Runtime::with_text(s, super::super::view, (1040.0, 2400.0), rune::Env::new(true, 1.0), text);
+        rt.frame(0.0);
+        rt.click("repair");
+        assert!(rt.state.modules.confirm_repair);
+        rt.frame(0.1);
+        rt.click("repair-cancel");
+        assert!(!rt.state.modules.confirm_repair);
+        rt.state.book.start_req = Some(7);
+        rt.frame(0.1);
+        rt.click("repair");
+        assert!(!rt.state.modules.confirm_repair, "a book is being read");
     }
 
     #[test]

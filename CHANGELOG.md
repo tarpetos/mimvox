@@ -6,6 +6,9 @@
   voice menu only after you opened your voices. The menu now follows at once.
 * **Normox changes a text you type again:** with **While I type** on **Replace**, the numbers of a text you had cleared
   and typed once more stayed as they were. They are now replaced again.
+* **Repair in Settings > Modules:** when something does not work, one button makes the speech engine and the installed
+  modules again and downloads only what is broken or missing. Your voices, books, results and settings stay as they are,
+  and the old engine is replaced only once the new one works.
 * **Setup tidies up after itself:** after an update it deletes the downloaded packages that only an earlier version of
   Mimvox could use. They took up to several GB in the data folder.
 

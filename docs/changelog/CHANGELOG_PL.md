@@ -6,6 +6,9 @@
   menu głosów dopiero po otwarciu Twoich głosów. Teraz menu zmienia się od razu.
 * **Normox zmienia też tekst wpisany ponownie:** gdy opcja **Podczas pisania** była ustawiona na **Zamień**, liczby w
   tekście, który został usunięty i wpisany jeszcze raz, pozostawały bez zmian. Teraz znów są zamieniane.
+* **Napraw w Ustawienia > Moduły:** gdy coś nie działa, jeden przycisk składa silnik mowy i zainstalowane moduły od nowa
+  i pobiera tylko to, co uszkodzone lub czego brakuje. Twoje głosy, książki, wyniki i ustawienia pozostają bez zmian, a
+  stary silnik jest zastępowany dopiero wtedy, gdy nowy działa.
 * **Instalacja sprząta po sobie:** po aktualizacji usuwa pobrane pakiety, których mogła używać tylko wcześniejsza wersja
   Mimvox. Zajmowały w folderze danych nawet kilka GB.
 

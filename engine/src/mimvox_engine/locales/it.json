@@ -265,6 +265,7 @@
   "setup.step.toolchain": "Strumenti di sistema",
   "setup.step.translation": "Modello di traduzione",
   "setup.step.whisper": "Riconoscimento vocale (Whisper)",
+  "setup.step.package_cache": "Pacchetti scaricati",
   "setup.step.zero_shot_vc": "Convertitore per l'accento nativo",
   "speech.keeps_stopping": "Il riconoscimento vocale continua a fermarsi. Riprova.",
   "speech.unprocessable": "Impossibile elaborare il parlato in questo file.",

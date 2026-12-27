@@ -263,6 +263,7 @@
   "setup.step.toolchain": "Alat sistem",
   "setup.step.translation": "Model terjemahan",
   "setup.step.whisper": "Pengenalan ucapan (Whisper)",
+  "setup.step.package_cache": "Paket yang diunduh",
   "setup.step.zero_shot_vc": "Pengonversi aksen asli",
   "speech.keeps_stopping": "Pengenalan ucapan terus berhenti. Coba lagi.",
   "speech.unprocessable": "Ucapan di file ini tidak dapat diproses.",

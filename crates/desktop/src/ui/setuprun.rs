@@ -77,6 +77,7 @@ pub struct SetupRunState {
     /// `None`: a full setup or a runtime update.
     pub adding: Option<String>,
     pub removing: Option<String>,
+    pub repairing: bool,
     pub left_out: Vec<String>,
     /// Optional components that did not install, with setup's kind of failure; the app works without them.
     pub missing: Vec<(String, String)>,
@@ -100,6 +101,7 @@ impl Default for SetupRunState {
             show_log: false,
             adding: None,
             removing: None,
+            repairing: false,
             left_out: ASKED_FOR.iter().map(|&id| id.to_owned()).collect(),
             missing: Vec::new(),
             stopped_kind: None,
@@ -396,6 +398,40 @@ pub fn remove(s: &mut AppState, id: &str) {
     }
     start_with(s, vec!["--remove".into(), id.into()], None, &super::onboarding::data_dir());
     s.setup.removing = Some(id.to_owned());
+}
+
+/// Makes everything installed again; what works is replaced only by what works.
+pub fn repair(s: &mut AppState) {
+    if running(s) || s.shell.scripted() {
+        return;
+    }
+    start_with(s, vec!["--repair".into()], None, &super::onboarding::data_dir());
+    s.setup.repairing = true;
+}
+
+/// Why a repair ended before everything was made again; one the user stopped is no failure.
+pub fn repair_failed(s: &AppState) -> Option<String> {
+    let why = match &s.setup.phase {
+        _ if !s.setup.repairing => return None,
+        Phase::Error(said) => return Some(said.get()),
+        Phase::Finished(false) => s.setup.steps.iter().find(|st| st.state == StepState::Failed)?.kind.as_deref(),
+        _ => return None,
+    };
+    Some(format!("{} {}", reason_sentence(why.unwrap_or("other")), t("modules.repair_failed_text")))
+}
+
+/// Setup replaces a folder by renaming it to `.old` and the new one into its place. Stopped between the two, it leaves
+/// the old one to be put back.
+pub fn put_back_replaced(runtime: &FullPath) {
+    let environments = runtime.read_dir().into_iter().flatten().map(|(f, _)| (f.join(".venv"), f.join(".venv.old")));
+    for (folder, old) in environments.chain([(runtime.join("llama"), runtime.join("llama.old"))]) {
+        if old.is_dir()
+            && !folder.exists()
+            && let Err(e) = old.rename(&folder)
+        {
+            eprintln!("mimvox: {old} could not be put back: {e}");
+        }
+    }
 }
 
 fn base_args(data_dir: &Path, more: Vec<OsString>) -> Vec<OsString> {
@@ -879,6 +915,11 @@ fn on_exit(s: &mut AppState, code: Option<i32>, signal: Option<i32>) {
             }
             super::shell::toast(s, Tone::Success, tf("setup.removed", &[("name", &c.label())]));
         }
+        if s.setup.repairing {
+            super::shell::toast(s, Tone::Success, t("modules.repaired"));
+        }
+    } else if stopped && s.setup.repairing {
+        super::shell::toast(s, Tone::Neutral, t("modules.repair_stopped"));
     }
 }
 
@@ -1094,6 +1135,19 @@ pub fn scene_running(s: &mut AppState) {
     .map(|l| (*l).to_owned())
     .collect();
     s.setup.show_log = true;
+}
+
+pub fn scene_repair_failed(s: &mut AppState) {
+    scene_running(s);
+    for step in &mut s.setup.steps {
+        step.state = StepState::Ok;
+    }
+    s.setup.steps[3].state = StepState::Failed;
+    s.setup.steps[3].kind = Some("server".into());
+    s.setup.steps[7].state = StepState::Skipped;
+    s.setup.show_log = false;
+    s.setup.repairing = true;
+    s.setup.phase = Phase::Finished(false);
 }
 
 /// The full plan of a first setup with every component, as setup.py sends it; Character voices did not install.
@@ -1763,6 +1817,47 @@ mod tests {
         assert!(restart_when_idle(&mut s));
         assert_eq!(s.shell.engine_starts.len(), starts + 1);
         assert!(!restart_when_idle(&mut s), "once");
+    }
+
+    #[test]
+    fn what_a_stopped_setup_was_replacing_is_put_back() {
+        let runtime = FullPath::full(std::env::temp_dir()).unwrap();
+        let runtime = runtime.child(format!("mimvox-put-back-{}", std::process::id())).unwrap();
+        let folder = |path: &str, text: &str| {
+            let folder = runtime.resolve(path).unwrap();
+            folder.create_dir_all().unwrap();
+            folder.join("id").write(text).unwrap();
+        };
+        folder("engine/.venv.old", "engine");
+        folder("engine/.venv.new", "new engine");
+        folder("zonos/.venv", "zonos");
+        folder("zonos/.venv.old", "old zonos");
+        folder("llama.old", "llama");
+        put_back_replaced(&runtime);
+        let read = |path: &str| runtime.resolve(path).unwrap().read_to_string().unwrap();
+        assert_eq!(read("engine/.venv/id"), "engine");
+        assert_eq!(read("zonos/.venv/id"), "zonos", "the new one is in its place already");
+        assert_eq!(read("llama/id"), "llama");
+        runtime.remove_dir_all().unwrap();
+        put_back_replaced(&runtime);
+    }
+
+    #[test]
+    fn a_repair_that_fails_says_why_and_one_stopped_is_no_failure() {
+        let mut s = AppState::default();
+        s.setup.repairing = true;
+        s.setup.phase = Phase::Running;
+        assert_eq!(repair_failed(&s), None);
+        feed(&mut s, serde_json::json!({"event": "plan", "steps": [{"id": "engine_env", "label": "Speech engine"}]}));
+        let failed = serde_json::json!({"event": "step", "id": "engine_env", "state": "fail", "kind": "disk"});
+        feed(&mut s, failed);
+        feed(&mut s, serde_json::json!({"event": "done", "ok": false}));
+        let said = repair_failed(&s).unwrap();
+        assert_eq!(said, "There is not enough free disk space. What could not be repaired stays as it was.");
+        s.setup.phase = Phase::Stopped;
+        on_exit(&mut s, None, Some(15));
+        assert_eq!(repair_failed(&s), None);
+        assert_eq!(s.shell.toasts.last().map(|toast| toast.text.clone()), Some(t("modules.repair_stopped")));
     }
 
     #[cfg(not(feature = "appstore"))]

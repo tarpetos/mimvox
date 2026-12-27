@@ -6,6 +6,9 @@
   solo cambiaba en el menú de voces después de abrir tus voces. Ahora el menú se actualiza al momento.
 * **Normox cambia también un texto escrito de nuevo:** con **Mientras escribo** en **Reemplazar**, los números de un
   texto que habías borrado y escrito otra vez se quedaban como estaban. Ahora se vuelven a reemplazar.
+* **Reparar en Ajustes > Módulos:** cuando algo no funciona, un botón vuelve a montar el motor de voz y los módulos
+  instalados y descarga solo lo que está dañado o falta. Tus voces, libros, resultados y ajustes se quedan como están, y
+  el motor anterior se sustituye solo cuando el nuevo funciona.
 * **La instalación limpia lo que deja:** después de una actualización borra los paquetes descargados que solo una versión
   anterior de Mimvox podía usar. Ocupaban hasta varios GB en la carpeta de datos.
 

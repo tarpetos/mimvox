@@ -4,10 +4,13 @@ before anything else is installed."""
 from __future__ import annotations
 
 import argparse
+import base64
 import contextlib
+import csv
 import email.utils
 import errno
 import filecmp
+import fnmatch
 import functools
 import gzip
 import hashlib
@@ -30,6 +33,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
+import zlib
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -982,10 +986,22 @@ def network_failure(output: str) -> bool:
     return not PERMANENT_FAILURE.search(output) and bool(NETWORK_FAILURE.search(output))
 
 
-def hf_sizes(repo: str, revision: str = "main") -> dict[str, int] | None:
-    """Every file of a Hugging Face repository; ``None`` when the Hub cannot be asked."""
-    endpoint = os.environ.get("HF_ENDPOINT", "https://huggingface.co").rstrip("/")
-    url = f"{endpoint}/api/models/{repo}/tree/{urllib.parse.quote(revision, safe='')}?recursive=true"
+def packages_answer() -> bool:
+    try:
+        with urllib.request.urlopen("https://pypi.org/simple/pip/", timeout=15):
+            return True
+    except NETWORK_ERRORS:
+        return False
+
+
+def hf_endpoint() -> str:
+    return os.environ.get("HF_ENDPOINT", "https://huggingface.co").rstrip("/")
+
+
+def hf_files(repo: str, revision: str = "main") -> dict[str, tuple[int, str]] | None:
+    """The size and the hash (see :func:`matches`) of every file of a Hugging Face repository; ``None`` when the Hub
+    cannot be asked."""
+    url = f"{hf_endpoint()}/api/models/{repo}/tree/{urllib.parse.quote(revision, safe='')}?recursive=true"
 
     def ask() -> object:
         with urllib.request.urlopen(url, timeout=15) as response:
@@ -998,10 +1014,25 @@ def hf_sizes(repo: str, revision: str = "main") -> dict[str, int] | None:
     if not isinstance(listing, list):
         return None
     return {
-        e["path"]: int((e.get("lfs") or {}).get("size") or e.get("size") or 0)
+        e["path"]: (int(lfs.get("size") or e.get("size") or 0), str(lfs.get("oid") or e.get("oid") or ""))
         for e in listing
         if isinstance(e, dict) and e.get("type") == "file" and "path" in e
+        for lfs in [e.get("lfs") or {}]
     }
+
+
+def hf_sizes(repo: str, revision: str = "main") -> dict[str, int] | None:
+    files = hf_files(repo, revision)
+    return None if files is None else {path: size for path, (size, _hash) in files.items()}
+
+
+def hf_downloaded(folder: Path) -> str:
+    """The commit ``folder`` was downloaded from, as huggingface_hub notes it beside each file; else ``main``."""
+    for note in sorted((folder / ".cache" / "huggingface" / "download").rglob("*.metadata")):
+        commit = note.read_text(encoding="utf-8", errors="replace").partition("\n")[0].strip()
+        if re.fullmatch(r"[0-9a-f]{40}", commit):
+            return commit
+    return "main"
 
 
 def hf_bytes(repo: str, target: Path, files: Sequence[str] = (), revision: str = "main") -> int | None:
@@ -1507,6 +1538,7 @@ class Setup:
     force_backend: str = ""
     assume_yes: bool = False
     force: bool = False
+    repair: bool = False  # make every environment again and compare the model files with their checksums
     gpu: Gpu = field(default_factory=lambda: Gpu("cpu"))
     xpu_unusable: bool = False  # an Intel GPU was found, but its PyTorch build could not use it
     uv_path: str = ""
@@ -1638,10 +1670,14 @@ class Setup:
         sizes = hf_sizes(APPLIO_MODELS_REPO)
         if sizes is None:
             return None
-        wanted = [(f"{there}/{f}", self.applio / here / f) for there, here, files in APPLIO_MODELS for f in files]
+        return sum(sizes[there] for there, here in self._applio_files().items() if not here.is_file())
+
+    def _applio_files(self) -> dict[str, Path]:
+        """Where each file of Applio's repository goes."""
+        files = {f"{there}/{f}": self.applio / here / f for there, here, names in APPLIO_MODELS for f in names}
         if self.plat == "windows":
-            wanted += [(f"Resources/{f}", self.applio / f) for f in APPLIO_WINDOWS_REQUIRED]
-        return sum(sizes[there] for there, here in wanted if not here.is_file())
+            files |= {f"Resources/{f}": self.applio / f for f in APPLIO_WINDOWS_REQUIRED}
+        return files
 
     def _clone_models_bytes(self, name: str) -> int | None:
         spec = CLONE_MODELS[name]
@@ -1717,6 +1753,8 @@ class Setup:
             checks[f"{name}_env"] = self._stamp(self.clone_venv(name)).is_file
             checks[f"{name}_models"] = lambda n=name: (self.clone_models_dir(n) / CLONE_STAMP).is_file()
         check = checks.get(step)
+        if self.repair and (step.endswith("_env") or step == "llama"):
+            return False
         try:
             return bool(check and check())
         except OSError:
@@ -1997,6 +2035,8 @@ class Setup:
             return items
 
         previous = previous_components(self.data_dir)
+        if self.repair and previous is None:
+            raise SetupError(f"Nothing to repair: {self.runtime_toml} names no installed components.")
         if args.components:
             chosen = parse(args.components)
         elif previous is not None:
@@ -2091,7 +2131,7 @@ class Setup:
             )
         say("=" * 78)
         needed = round(needed + 4)
-        if not existing and free < needed:
+        if (self.repair or not existing) and free < needed:
             if self.force:
                 warn(f"Only {free:.0f} GB free, less than the {needed} GB needed; continuing because of --force.")
             else:
@@ -2267,7 +2307,8 @@ class Setup:
             return  # Applio's prerequisites bring ffmpeg.exe / ffprobe.exe
         if shutil.which("ffmpeg") and shutil.which("ffprobe"):
             return
-        if all((self.ffmpeg_dir() / f"{name}{exe}").is_file() for name in ("ffmpeg", "ffprobe")):
+        portable = [self.ffmpeg_dir() / f"{name}{exe}" for name in ("ffmpeg", "ffprobe")]
+        if all(p.is_file() and not (self.repair and self.quiet([p, "-version"])) for p in portable):
             say("ffmpeg: present (portable).")
             return
         if self.plat == "windows":
@@ -2607,6 +2648,8 @@ class Setup:
         half_removed = half_removed_packages(venv)
         stamped = self._stamped(venv, stamp_value) and not half_removed
         why = self._rebuild_reason(venv, version) if py.exists() else None
+        if self.repair and venv.exists():
+            stamped, why = False, "repairing it"
         if why:
             self._rebuild(label, venv, version, stamp_value, stamped, install, cwd, why)
             return
@@ -2696,11 +2739,15 @@ class Setup:
         if not (
             self._runtime_python(label, version, cwd)
             and self._build_from_cache(label, new, version, install, constraint_args(constraints) if pins else [], cwd)
+            and (not self.repair or self._works(label, new))
         ):
             if new.exists():
                 _rmtree(new)
             if not keep:
-                raise SetupError(f"{label}: making it again on Python {version} in {self.python_dir} failed.")
+                raise SetupError(
+                    f"{label}: making it again on Python {version} in {self.python_dir} failed.",
+                    kind=None if packages_answer() else "server",
+                )
             warn(
                 f"{label}: could not be made again on Python {version} in {self.python_dir}; the old environment is "
                 "kept and still works (the next setup run tries again)."
@@ -2722,6 +2769,34 @@ class Setup:
                 "kept. Close Mimvox and run setup again."
             ) from None
         say(f"{label}: ready, on {venv_home(venv)}.")
+
+    def _works(self, label: str, venv: Path) -> bool:
+        py = venv_python(venv, self.plat)
+        if self._torch_info(py) and (venv.parent != self.engine_venv.parent or self._engine_imports(py)):
+            return True
+        say(f"{label}: the new environment does not start.")
+        return False
+
+    def _engine_imports(self, py: Path) -> str:
+        """The version of transformers once the engine's main packages are imported, else ""."""
+        script = "import omnivoice, num2words, transformers; print(transformers.__version__)"
+        return (self.read([py, "-I", "-c", script]).strip().splitlines() or [""])[-1]
+
+    def check_package_cache(self) -> None:
+        """Takes damaged packages out of the cache. An environment shares its files with the cache (hard links), so
+        what damaged one damaged the other."""
+        archives = self.package_cache / "archive-v0"
+        if not archives.is_dir():
+            return
+        say("Checking the downloaded packages...")
+        with ThreadPoolExecutor(4) as pool:
+            broken = {name for name in pool.map(broken_package, archives.iterdir()) if name is not None}
+        if not broken:
+            say("Downloaded packages: all as they came.")
+            return
+        names = [] if "" in broken else sorted(broken)
+        say(f"Damaged, to be downloaded again: {', '.join(names) or 'every package'}.")
+        self.must(self.uv("cache", "clean", "--force", *names), "Clearing the damaged packages")
 
     def _runtime_python(self, label: str, version: str, cwd: Path) -> bool:
         """Python ``version`` in <runtime>/python, downloaded first when it is not there: an offline ``uv venv`` cannot
@@ -2826,26 +2901,50 @@ class Setup:
             return [folder]
         return [path for path in folder.iterdir() if path.name not in (CONVERTER_FILE, CONVERTER_STAMP)]
 
+    def _there(self, file: Path, sha256: str) -> bool:
+        if not file.is_file():
+            return False
+        if self.repair and not matches(file, sha256):
+            say(f"{file} is damaged.")
+            return False
+        return True
+
+    def _repair_from_hub(self, label: str, repo: str, revision: str, place: Callable[[str], Path | None]) -> None:
+        """Downloads what is missing or not the repository's file; ``place`` says where a file of it belongs. Each
+        file replaces the old one once it is whole."""
+        files = hf_files(repo, revision)
+        if files is None:
+            raise SetupError(f"{label}: the list of files of {repo} could not be read.", kind="server")
+        for path, (size, digest) in files.items():
+            target = place(path)
+            if target is None or (target.is_file() and target.stat().st_size == size and matches(target, digest)):
+                continue
+            say(f"{label}: {path} is {'damaged' if target.is_file() else 'missing'}; downloading it...")
+            expect_download(size)
+            url = f"{hf_endpoint()}/{repo}/resolve/{revision}/{urllib.parse.quote(path)}"
+            fetch_checked(url, target, digest, label)
+        say(f"{label}: files checked.")
+
     def whisper_model(self) -> None:
         py = self.engine_python()
         if not py.exists():
             raise SetupError("The engine environment is missing, so Whisper cannot be fetched.")
         whisper_dir = self.models_dir / "whisper"
-        if (whisper_dir / WHISPER_FILE).is_file():
+        if self._there(whisper_dir / WHISPER_FILE, WHISPER_SHA256):
             say("Whisper turbo checkpoint: present.")
         else:
             say("Whisper turbo checkpoint: downloading (resumable)...")
             expect_download(url_bytes(WHISPER_URL))
             fetch_checked(WHISPER_URL, whisper_dir / WHISPER_FILE, WHISPER_SHA256, "the Whisper checkpoint")
         lid = self.models_dir / LID_DIR / LID_FILE
-        if not lid.is_file():
+        if not self._there(lid, LID_SHA256):
             say("Language identification model (fastText lid.176): downloading (about 1 MB)...")
             fetch_checked(LID_URL, lid, LID_SHA256, "the language identification model")
 
     def denoise_model(self) -> None:
         name, size, sha = DPDFNET
         target = self.models_dir / DPDFNET_DIR / name
-        if target.is_file():
+        if self._there(target, sha):
             say("Noise removal model (DPDFNet2): present.")
         else:
             say(f"Noise removal model (DPDFNet2): downloading (about {size / 1e6:.0f} MB)...")
@@ -2855,7 +2954,7 @@ class Setup:
     def better_denoise_model(self) -> None:
         name, size, sha = ISOLATOR_GPU
         target = self.models_dir / ISOLATOR_DIR / name
-        if target.is_file():
+        if self._there(target, sha):
             say("Better noise removal model (Inworld Voice Isolator): present.")
         else:
             say(
@@ -2873,7 +2972,7 @@ class Setup:
         repo, revision, file, size, sha256 = HYMT[component]
         target = self.translation_file(component)
         label = "Better translation model (Hy-MT3 7B)" if component == "better_translation" else "Translation model"
-        if target.is_file():
+        if self._there(target, sha256):
             say(f"{label}: present.")
             return
         say(f"{label}: downloading {file} (about {size / 1e9:.1f} GB, resumable)...")
@@ -2918,7 +3017,8 @@ class Setup:
             return False
 
     def llama_runtime(self) -> None:
-        if self.has_llama():
+        restore_swapped(self.llama_dir)
+        if self.has_llama() and not self.repair:
             say("Language model runtime (llama.cpp): present.")
             return
         name, sha256 = self.llama_build()
@@ -2938,18 +3038,23 @@ class Setup:
                 tar.extractall(unpack, filter="data")
         entries = list(unpack.iterdir())
         root = entries[0] if len(entries) == 1 and entries[0].is_dir() else unpack
-        _rmtree(self.llama_dir)
-        shutil.move(str(root), str(self.llama_dir))
+        (root / LLAMA_STAMP).write_text(name + "\n")
+        self.runtime.mkdir(parents=True, exist_ok=True)
+        new = self.llama_dir.with_name(LLAMA_DIR + ".new")
+        shutil.move(str(root), str(new))
+        if self.llama_dir.exists():
+            swap_venv(self.llama_dir, new)
+        else:
+            new.rename(self.llama_dir)
         _rmtree(unpack)
         archive.unlink(missing_ok=True)
-        (self.llama_dir / LLAMA_STAMP).write_text(name + "\n")
         if not self.has_llama():
             raise SetupError(f"llama-server is missing from {name}.")
         say(f"Language model runtime: installed in {self.llama_dir}.")
 
     def cast_model(self) -> None:
         target = self.models_dir / CAST_DIR / CAST_FILE
-        if target.is_file():
+        if self._there(target, CAST_SHA256):
             say("Character voices model (Gemma 4 12B): present.")
             return
         old = self.models_dir / CAST_OLD_DIR / CAST_FILE
@@ -2968,7 +3073,7 @@ class Setup:
     def separation_model(self) -> None:
         name, size, sha = ROFORMER
         target = self.models_dir / ROFORMER_DIR / name
-        if target.is_file():
+        if self._there(target, sha):
             say("Music-removal model (Mel-Band RoFormer): present.")
             return
         say(f"Music-removal model (Mel-Band RoFormer): downloading (about {size / 1e6:.0f} MB, resumable)...")
@@ -2976,10 +3081,10 @@ class Setup:
         fetch_checked(ROFORMER_URL.format(name), target, sha, "the music-removal model")
 
     def tracks_model(self) -> None:
-        if has_tracks(self.models_dir):
+        missing = [f for f in TRACKS_FILES if not self._there(self.models_dir / f[0] / f[2][0], f[2][2])]
+        if not missing:
             say("Track-splitting models (Bandit v2, Nemotron 3 Diarization, MossFormer2): present.")
             return
-        missing = [f for f in TRACKS_FILES if not (self.models_dir / f[0] / f[2][0]).is_file()]
         total = sum(size for _dir, _url, (_name, size, _sha) in missing)
         say(
             "Track-splitting models (Bandit v2, Nemotron 3 Diarization, MossFormer2): downloading "
@@ -2993,15 +3098,15 @@ class Setup:
         return all((self.models_dir / OMNIASR_DIR / name).is_file() for name, _size, _sha in OMNIASR_FILES)
 
     def omniasr_model(self) -> None:
-        if self.has_omniasr():
+        folder = self.models_dir / OMNIASR_DIR
+        missing = [(name, size, sha) for name, size, sha in OMNIASR_FILES if not self._there(folder / name, sha)]
+        if not missing:
             say("Speech recognition model (Omnilingual ASR): present.")
             return
         say("Speech recognition model (Omnilingual ASR): downloading (resumable)...")
-        expect_download(sum(size for _name, size, _sha in OMNIASR_FILES))
-        for name, _size, sha in OMNIASR_FILES:
-            target = self.models_dir / OMNIASR_DIR / name
-            if not target.is_file():
-                fetch_checked(OMNIASR_URL.format(name), target, sha, "the speech recognition model")
+        expect_download(sum(size for _name, size, _sha in missing))
+        for name, _size, sha in missing:
+            fetch_checked(OMNIASR_URL.format(name), folder / name, sha, "the speech recognition model")
 
     def has_zero_shot_vc(self) -> bool:
         return self._has(self.converter_models, (CONVERTER_FILE, CONVERTER_STAMP))
@@ -3014,6 +3119,13 @@ class Setup:
         target = self.converter_models
         stamp = target / CONVERTER_STAMP
         stamp_value = f"{spec['repo']}@{spec['revision']} {' '.join(CONVERTER_NO_DEPS)}"
+        if self.repair and not self.skip_models:
+            self._repair_from_hub(
+                "Voice converter",
+                spec["repo"],
+                spec["revision"],
+                lambda path: target / path if path == CONVERTER_FILE else None,
+            )
         if self.has_zero_shot_vc() and stamp.read_text(encoding="utf-8").strip() == stamp_value:
             say("Voice converter: present.")
             return
@@ -3077,8 +3189,10 @@ class Setup:
 
         def install(py: Path, extra: Sequence[str]) -> bool:
             done = self._engine_install(py, extra)
-            if self.zero_shot_vc and py != self.engine_python():  # a rebuild: keep the converter's packages too
-                self._converter_install(py, extra)
+            if py != self.engine_python():  # a rebuild: keep the converter's packages and NLTK's data too
+                if self.zero_shot_vc:
+                    self._converter_install(py, extra)
+                self._rebuilt_nltk_data(py)
             return done
 
         self._venv_step("Engine environment", self.engine_venv, ENGINE_PYTHON, stamp_value, install, self.runtime)
@@ -3099,14 +3213,24 @@ class Setup:
                 return
         self.nltk_data()
 
-    def nltk_data(self) -> None:
+    def _rebuilt_nltk_data(self, py: Path) -> None:
+        old, new = self.engine_venv / NLTK_DIR, py.parents[1] / NLTK_DIR
+        self.nltk_data(py)
+        for kind, name in NLTK_PACKAGES:
+            for f in (name, f"{name}.zip"):
+                source, target = old / kind / f, new / kind / f
+                if source.exists() and not target.exists():
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copytree(source, target) if source.is_dir() else shutil.copyfile(source, target)
+
+    def nltk_data(self, py: Path | None = None) -> None:
         r"""g2p_en's NLTK data into <venv>/nltk_data, which NLTK searches (sys.prefix) on every OS. Its import fetches
         the data only when NLTK finds none, also in the shared %APPDATA%\\nltk_data or ~/nltk_data."""
-        target = self.engine_venv / NLTK_DIR
+        py = py or self.engine_python()
+        target = py.parents[1] / NLTK_DIR
         missing = [
             name for kind, name in NLTK_PACKAGES if not any((target / kind / f).exists() for f in (name, f"{name}.zip"))
         ]
-        py = self.engine_python()
         if not missing or not py.exists():
             return
         say(f"Engine environment: downloading NLTK's {', '.join(missing)} (a few MB) to {target}...")
@@ -3179,6 +3303,22 @@ class Setup:
         stamp_value = " + ".join(
             (*(f"{part['repo']}@{part['revision']}" for part in downloads), *filter(None, [spec.get("after")]))
         )
+        if self.repair:
+            for part in downloads:
+                self._repair_from_hub(
+                    spec["label"],
+                    part["repo"],
+                    part["revision"],
+                    lambda path, part=part: (
+                        target / part.get("folder", "") / path
+                        if not part["files"] or any(fnmatch.fnmatchcase(path, f) for f in part["files"])
+                        else None
+                    ),
+                )
+            unpacked = target / "pkuseg" / "spacy_ontonotes"
+            if spec.get("after") and not zip_matches(unpacked.with_suffix(".zip"), unpacked):
+                _rmtree(unpacked.parent)
+                stamp.unlink(missing_ok=True)
         if (
             self._has(target, spec["required"])
             and stamp.is_file()
@@ -3225,8 +3365,17 @@ class Setup:
         stamp = target / HOLOS_STAMP
         stanza_dir = target / HOLOS_STANZA
         stamp_value = f"{HOLOS_REPO}@{HOLOS_REVISION} stanza {HOLOS_STANZA_PROCESSORS}"
+        if self.repair:
+            self._repair_from_hub(
+                "Ukrainian speech",
+                HOLOS_REPO,
+                hf_downloaded(target),
+                lambda path: target / path if path in HOLOS_FILES else None,
+            )
+        # A repair goes on to Stanza's own download, which checks each of its files.
         if (
-            self._has(target, HOLOS_FILES)
+            not self.repair
+            and self._has(target, HOLOS_FILES)
             and stamp.is_file()
             and stamp.read_text(encoding="utf-8").strip() == stamp_value
         ):
@@ -3292,6 +3441,8 @@ class Setup:
         if not py.exists():
             raise SetupError("The engine environment is missing, so the OmniVoice model cannot be fetched.")
         target = self.omnivoice_model
+        if self.repair:
+            self._repair_from_hub("OmniVoice", OMNIVOICE_REPO, hf_downloaded(target), lambda path: target / path)
         if self._has(target, OMNIVOICE_REQUIRED):
             say("OmniVoice model: present.")
         else:
@@ -3327,6 +3478,9 @@ class Setup:
     def applio_models(self) -> None:
         if not self.rvc_python().exists():
             raise SetupError("The Applio environment is missing, so its models cannot be fetched.")
+        if self.repair:
+            places = self._applio_files()
+            self._repair_from_hub("Voice training", APPLIO_MODELS_REPO, "main", places.get)
         if self._has(self.applio, self.applio_required()):
             say("Applio prerequisites: present.")
             return
@@ -3476,20 +3630,9 @@ class Setup:
         for _key, label, py in pythons:
             problems += self._check_torch(label, py)
         if self.engine_python().exists():
-            out = (
-                self.read(
-                    [
-                        self.engine_python(),
-                        "-I",
-                        "-c",
-                        "import omnivoice, num2words, transformers; print(transformers.__version__)",
-                    ]
-                )
-                .strip()
-                .splitlines()
-            )
-            if out:
-                say(f"Engine environment: OmniVoice + num2words, transformers {out[-1]}.")
+            transformers = self._engine_imports(self.engine_python())
+            if transformers:
+                say(f"Engine environment: OmniVoice + num2words, transformers {transformers}.")
             else:
                 problems.append("The engine environment cannot import omnivoice / num2words / transformers.")
         if self.legacy_indextts.is_dir():
@@ -3661,11 +3804,7 @@ def fetch_checked(url: str, target: Path, sha256: str, label: str) -> None:
         with_retries(f"Downloading {label}", attempt)
     except NETWORK_ERRORS as error:
         raise SetupError(f"Downloading {label} failed ({error}); run setup again to resume.") from error
-    digest = hashlib.sha256()
-    with part.open("rb") as handle:
-        for block in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(block)
-    if digest.hexdigest() != sha256:
+    if not matches(part, sha256):
         part.unlink()
         raise SetupError(f"The download of {label} is corrupt (checksum mismatch); run setup again.", kind="incomplete")
     part.replace(target)
@@ -3678,6 +3817,46 @@ def sha256_of(path: Path) -> str:
         for block in iter(lambda: handle.read(1 << 20), b""):
             digest.update(block)
     return digest.hexdigest()
+
+
+def matches(path: Path, digest: str) -> bool:
+    """Whether a file has this SHA-256, or this git hash (40 digits), which the Hub gives for small files."""
+    if len(digest) != 40:
+        return sha256_of(path) == digest
+    data = path.read_bytes()
+    return hashlib.sha1(b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest() == digest
+
+
+def broken_package(archive: Path) -> str | None:
+    """The name of a package in uv's cache whose files are not the ones its own list (RECORD) names; ``None`` when all
+    are, "" when the package cannot be told."""
+    folder = Path(_pathcheck().long(archive))
+    info = next(folder.glob("*.dist-info"), None)
+    if info is None:
+        return ""
+    name = info.stem.partition("-")[0]
+    try:
+        for path, wanted, *_size in csv.reader((info / "RECORD").read_text(encoding="utf-8").splitlines()):
+            if not wanted:
+                continue
+            kind, _, value = wanted.partition("=")
+            with (folder / path).open("rb") as handle:
+                found = hashlib.file_digest(handle, kind).digest()
+            if base64.urlsafe_b64encode(found).decode().rstrip("=") != value:
+                return name
+    except (OSError, ValueError):
+        return name
+    return None
+
+
+def zip_matches(archive: Path, folder: Path) -> bool:
+    """Whether ``folder`` holds what was unpacked from ``archive``."""
+    try:
+        with zipfile.ZipFile(archive) as z:
+            files = [member for member in z.infolist() if not member.is_dir()]
+            return bool(files) and all(zlib.crc32((folder / f.filename).read_bytes()) == f.CRC for f in files)
+    except (OSError, zipfile.BadZipFile):
+        return False
 
 
 def shlex_quote(text: str) -> str:
@@ -3712,6 +3891,12 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
         metavar="LIST",
         help="delete these optional components from the runtime and leave the rest as it is (speech and the last "
         "voice-cloning model cannot be removed)",
+    )
+    parser.add_argument(
+        "--repair",
+        action="store_true",
+        help="make every installed environment again and check the installed model files, downloading what is broken "
+        "or missing; installs no other components and leaves voices, books, results and settings alone",
     )
     parser.add_argument(
         "--gui",
@@ -4081,6 +4266,7 @@ def build_setup(args: argparse.Namespace) -> Setup:
         force_backend=args.backend or "",
         assume_yes=args.yes,
         force=args.force,
+        repair=args.repair,
         uv_path=find_uv(),
     )
 
@@ -4265,6 +4451,8 @@ def run_setup(args: argparse.Namespace) -> int:
     zero_shot = has("native_accent")
     training = has("training")
     plan = [("toolchain", "System tools", t("setup.step.toolchain"))]
+    if setup.repair:
+        plan.append(("package_cache", "Downloaded packages", t("setup.step.package_cache")))
     if training:
         plan.append(("applio_source", "Voice training: source", t("setup.step.applio_source")))
     plan.append(("engine_env", "Speech engine", t("setup.step.engine_env")))
@@ -4353,6 +4541,8 @@ def run_setup(args: argparse.Namespace) -> int:
             setup.prune_package_cache()
 
     attempt("toolchain", setup.toolchains)
+    if setup.repair:
+        attempt("package_cache", setup.check_package_cache)
     applio_cloned = training and attempt("applio_source", setup.applio_source)
     if attempt("engine_env", setup.engine_env):
         if models:
@@ -4407,9 +4597,11 @@ def run_setup(args: argparse.Namespace) -> int:
         skipped("applio_models")
     chosen_models = [name for name in SPEECH_MODELS if has(name)]
     core_failed = "speech" in broken or all(name in broken for name in chosen_models)
-    missing = {} if core_failed else {name: why for name, why in broken.items() if name in COMPONENTS}
+    # A failed repair leaves everything installed as it was, runtime.toml too.
+    kept = core_failed or (setup.repair and bool(failed))
+    missing = {} if kept else {name: why for name, why in broken.items() if name in COMPONENTS}
     setup.components -= set(missing)
-    if core_failed:
+    if kept:
         skipped("runtime_toml")
     else:
         attempt("runtime_toml", finish)

@@ -265,6 +265,7 @@
   "setup.step.toolchain": "Системні інструменти",
   "setup.step.translation": "Модель перекладу",
   "setup.step.whisper": "Розпізнавання мовлення (Whisper)",
+  "setup.step.package_cache": "Завантажені пакети",
   "setup.step.zero_shot_vc": "Конвертер акценту носія мови",
   "speech.keeps_stopping": "Розпізнавання мовлення раз у раз зупиняється. Спробуйте ще раз.",
   "speech.unprocessable": "Не вдалося обробити мовлення в цьому файлі.",

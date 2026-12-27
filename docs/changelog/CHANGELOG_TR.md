@@ -6,6 +6,9 @@
   bir ses, ses menüsünde ancak seslerinizi açtıktan sonra değişiyordu. Menü artık hemen değişiyor.
 * **Normox yeniden yazdığınız metni de değiştirir:** **Yazarken** için **Değiştir** seçiliyken, silip bir kez daha
   yazdığınız metindeki sayılar olduğu gibi kalıyordu. Artık yeniden değiştiriliyor.
+* **Ayarlar > Modüller içinde Onar:** bir şey çalışmadığında tek bir düğme konuşma motorunu ve yüklü modülleri yeniden
+  kurar, yalnızca bozuk veya eksik olanları indirir. Sesleriniz, kitaplarınız, sonuçlarınız ve ayarlarınız olduğu gibi
+  kalır; eski motor ancak yenisi çalışınca değiştirilir.
 * **Kurulum arkasını topluyor:** güncellemeden sonra, yalnızca önceki bir Mimvox sürümünün kullanabildiği indirilmiş
   paketleri siler. Bunlar veri klasöründe birkaç GB'a kadar yer kaplıyordu.
 

@@ -263,6 +263,7 @@
   "setup.step.toolchain": "系统工具",
   "setup.step.translation": "翻译模型",
   "setup.step.whisper": "语音识别（Whisper）",
+  "setup.step.package_cache": "已下载的软件包",
   "setup.step.zero_shot_vc": "母语口音转换器",
   "speech.keeps_stopping": "语音识别反复停止。请重试。",
   "speech.unprocessable": "无法处理此文件中的语音。",

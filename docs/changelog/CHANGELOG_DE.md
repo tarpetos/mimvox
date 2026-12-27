@@ -7,6 +7,9 @@
   sofort nach.
 * **Normox ändert auch einen erneut getippten Text:** Stand **Beim Tippen** auf **Ersetzen**, blieben die Zahlen eines
   Textes, den Sie gelöscht und noch einmal getippt hatten, unverändert. Jetzt werden sie wieder ersetzt.
+* **Reparieren unter Einstellungen > Module:** Wenn etwas nicht funktioniert, setzt eine Schaltfläche die Sprach-Engine
+  und die installierten Module neu zusammen und lädt nur Beschädigtes oder Fehlendes herunter. Ihre Stimmen, Bücher,
+  Ergebnisse und Einstellungen bleiben, wie sie sind, und die alte Engine wird erst ersetzt, wenn die neue funktioniert.
 * **Die Einrichtung räumt hinter sich auf:** Nach einem Update löscht sie die heruntergeladenen Pakete, die nur eine
   frühere Version von Mimvox nutzen konnte. Sie belegten im Datenordner bis zu mehrere GB.
 

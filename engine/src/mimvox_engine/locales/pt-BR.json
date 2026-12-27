@@ -265,6 +265,7 @@
   "setup.step.toolchain": "Ferramentas do sistema",
   "setup.step.translation": "Modelo de tradução",
   "setup.step.whisper": "Reconhecimento de fala (Whisper)",
+  "setup.step.package_cache": "Pacotes baixados",
   "setup.step.zero_shot_vc": "Conversor de sotaque nativo",
   "speech.keeps_stopping": "O reconhecimento de fala continua parando. Tente novamente.",
   "speech.unprocessable": "Não foi possível processar a fala deste arquivo.",

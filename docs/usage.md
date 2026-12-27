@@ -114,6 +114,9 @@ installed by the app itself on the first start, in its window; there is no scrip
    **Install** adds a missing one, **Turn off** keeps its files but stops using it (for example to compare Ukrainian
    with and without exact stress), **Turn on** brings it back, and **Remove** deletes it to free the disk. The last voice-cloning model cannot be turned off or removed. Turning a
    part on or off restarts the engine, so it waits while a book is read, a voice trains or speech is made.
+   **Repair** at the end of the list is for when something does not work: it makes the engine and every installed module
+   again and downloads only what is broken or missing. Voices, books, results and settings stay as they are, and each old
+   part is replaced only once the new one works, so a repair that fails or is cancelled leaves what was there.
 3. **Install location** is where everything goes (the data folder). The default:
 
    | System | Default data folder |
@@ -159,6 +162,7 @@ options (all of them: `./setup.sh --help`):
 | `--gpu` | Use the GPU again after a `--cpu` install. |
 | `--backend cuda\|rocm\|xpu\|cpu` | Install that backend without looking for a GPU, for a card setup does not find. |
 | `--quick-check` | Verify an existing install, download nothing. |
+| `--repair` | Make every installed part again and download only broken or missing model files; adds nothing new (the **Repair** button of **Settings** > **Modules**). |
 | `--move-to DIR` | Move an existing install to `DIR` (see below). |
 | `--better-translation no` | Leave out the better translation model (Hy-MT3 7B); `yes` adds it also without a GPU. |
 | `--components LIST` | Install exactly these parts (`speech`, at least one voice-cloning model of `omnivoice,voxcpm,chatterbox,zonos,dots,qwen`, and any of `training,translation,better_translation,native_accent,music_removal,better_noise_removal,omniasr,tracks,ukrainian`); later runs keep the same set. |

@@ -265,6 +265,7 @@
   "setup.step.toolchain": "Systemwerkzeuge",
   "setup.step.translation": "Übersetzungsmodell",
   "setup.step.whisper": "Spracherkennung (Whisper)",
+  "setup.step.package_cache": "Heruntergeladene Pakete",
   "setup.step.zero_shot_vc": "Muttersprachlicher Akzent: Umwandler",
   "speech.keeps_stopping": "Die Spracherkennung bricht immer wieder ab. Versuchen Sie es erneut.",
   "speech.unprocessable": "Die Sprache in dieser Datei konnte nicht verarbeitet werden.",

@@ -1,6 +1,8 @@
 import ast
+import base64
 import errno
 import gzip
+import hashlib
 import http.server
 import importlib.util
 import io
@@ -46,6 +48,7 @@ move_runtime = _load("move_runtime", "move_runtime.py")
 def no_sizes_from_the_internet(monkeypatch):
     monkeypatch.setattr(setup.Setup, "step_bytes", lambda *_: 0)
     monkeypatch.setattr(setup.StepMeter, "current", None)
+    monkeypatch.setattr(setup, "packages_answer", lambda: True)
 
 
 @pytest.fixture(autouse=True)
@@ -805,7 +808,7 @@ class Ranges(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         data = self.files[self.path]
-        first, last = self.headers["Range"].removeprefix("bytes=").split("-")
+        first, last = self.headers.get("Range", "bytes=0-").removeprefix("bytes=").split("-")
         if not first and int(last) > len(data):
             self.send_error(416)
             return
@@ -2287,6 +2290,191 @@ def test_a_package_cache_shared_with_other_programs_is_left_alone(tmp_path, monk
     monkeypatch.setattr(s, "run", lambda command: pytest.fail(f"{command}"))
     monkeypatch.setenv("UV_CACHE_DIR", str(tmp_path / "shared"))
     s.prune_package_cache()
+
+
+def cached_package(s, name):
+    """An unpacked package in uv's cache, with its own list of files."""
+    folder = s.package_cache / "archive-v0" / f"id-{name}"
+    info = folder / f"{name}-1.0.dist-info"
+    info.mkdir(parents=True)
+    lines = []
+    for file, data in {f"{name}.py": b"code", f"{name}-1.0.dist-info/METADATA": b"about"}.items():
+        (folder / file).write_bytes(data)
+        digest = base64.urlsafe_b64encode(hashlib.sha256(data).digest()).decode().rstrip("=")
+        lines.append(f"{file},sha256={digest},{len(data)}\n")
+    (info / "RECORD").write_text("".join([*lines, f"{name}-1.0.dist-info/RECORD,,\n"]), encoding="utf-8")
+    return folder
+
+
+def test_a_repair_takes_damaged_packages_out_of_the_cache(tmp_path, monkeypatch):
+    s = make(tmp_path / "data", repair=True)
+    ran = []
+    monkeypatch.setattr(s, "must", lambda command, what: ran.append(command))
+    s.check_package_cache()
+    for name in ("whole", "changed", "cut_off"):
+        cached_package(s, name)
+    archives = s.package_cache / "archive-v0"
+    assert [setup.broken_package(archives / f"id-{n}") for n in ("whole", "changed", "cut_off")] == [None] * 3
+    s.check_package_cache()
+    assert ran == []
+    (archives / "id-changed" / "changed.py").write_bytes(b"edoc")
+    (archives / "id-cut_off" / "cut_off-1.0.dist-info" / "METADATA").unlink()
+    s.check_package_cache()
+    assert ran.pop() == ["uv", "cache", "clean", "--force", "changed", "cut_off"]
+    shutil.rmtree(archives / "id-cut_off" / "cut_off-1.0.dist-info")
+    s.check_package_cache()
+    assert ran.pop() == ["uv", "cache", "clean", "--force"], "a package without a name: all of them"
+
+
+@pytest.fixture
+def repairing(fake_uv, monkeypatch):
+    s, uv = fake_uv
+    s.repair = True
+    (s.engine_venv / "old-file").write_bytes(b"")
+    monkeypatch.setattr(s, "_torch_info", lambda py: {"torch": "2.11.0"})
+    monkeypatch.setattr(s, "_engine_imports", lambda py: "5.24.1")
+    return s, uv
+
+
+def test_a_repair_makes_a_ready_environment_again(repairing):
+    s, uv = repairing
+    assert not s.step_present("engine_env")
+    s.engine_env()
+    assert len(uv.venv_calls()) == 1
+    assert not (s.engine_venv / "old-file").exists() and s._stamp(s.engine_venv).is_file()
+    assert sorted(p.name for p in s.engine_venv.parent.iterdir()) == [".venv"]
+
+
+@pytest.mark.parametrize("broken", ["_torch_info", "_engine_imports"])
+def test_an_environment_that_does_not_start_never_replaces_the_old_one(repairing, monkeypatch, broken):
+    s, _uv = repairing
+    monkeypatch.setattr(s, broken, lambda py: None)
+    monkeypatch.setattr(setup, "packages_answer", lambda: False)
+    with pytest.raises(setup.SetupError) as failed:
+        s.engine_env()
+    assert failed.value.kind == "server"
+    assert (s.engine_venv / "old-file").exists() and s._stamp(s.engine_venv).is_file()
+    assert sorted(p.name for p in s.engine_venv.parent.iterdir()) == [".venv"]
+
+
+def test_a_repair_stopped_midway_leaves_the_old_environment(repairing):
+    s, uv = repairing
+
+    def stopped(argv):
+        if argv[1:3] == ["pip", "install"]:
+            raise KeyboardInterrupt
+        return False
+
+    uv.fail = stopped
+    with pytest.raises(KeyboardInterrupt):
+        s.engine_env()
+    assert (s.engine_venv / "old-file").exists() and s._stamp(s.engine_venv).is_file()
+    uv.fail = lambda argv: False
+    s.engine_env()
+    assert sorted(p.name for p in s.engine_venv.parent.iterdir()) == [".venv"]
+
+
+def test_a_repair_without_the_internet_keeps_nltks_data(repairing):
+    s, uv = repairing
+    for kind, name in setup.NLTK_PACKAGES:
+        (s.engine_venv / "nltk_data" / kind).mkdir(parents=True, exist_ok=True)
+        (s.engine_venv / "nltk_data" / kind / f"{name}.zip").write_bytes(b"data")
+    uv.fail = lambda argv: "download_dir" in " ".join(argv)
+    s.engine_env()
+    assert not (s.engine_venv / "old-file").exists()
+    for kind, name in setup.NLTK_PACKAGES:
+        assert (s.engine_venv / "nltk_data" / kind / f"{name}.zip").read_bytes() == b"data"
+
+
+def test_a_repair_downloads_only_model_files_that_are_missing_or_damaged(tmp_path, monkeypatch, package_server):
+    s = make(tmp_path / "data", repair=True)
+    big, small = b"weights" * 1000, b"{}"
+    files = {"model.safetensors": big, "config.json": small, "sub/other.bin": big, "tokenizer.json": small}
+    git = hashlib.sha1(b"blob 2\0{}", usedforsecurity=False).hexdigest()
+    listing = {name: (len(d), git if d is small else hashlib.sha256(d).hexdigest()) for name, d in files.items()}
+    asked = []
+    monkeypatch.setattr(setup, "hf_files", lambda repo, revision: asked.append(revision) or listing)
+    monkeypatch.setenv("HF_ENDPOINT", package_server)
+    target = s.omnivoice_model
+    (target / "sub").mkdir(parents=True)
+    for name, data in files.items():
+        (target / name).write_bytes(data)
+    commit = "ab" * 20
+    note = target / ".cache" / "huggingface" / "download" / "config.json.metadata"
+    note.parent.mkdir(parents=True)
+    note.write_text(f"{commit}\n{git}\n1795796268.5\n", encoding="utf-8")
+    Ranges.files = {}
+    monkeypatch.setattr(s, "_has", lambda *_: True)
+    s.engine_python().parent.mkdir(parents=True)
+    s.engine_python().write_bytes(b"")
+    s.omnivoice_models()
+    assert asked == [commit], "the version that is installed, not a newer one"
+    (target / "model.safetensors").write_bytes(big[:-1] + b"X")
+    (target / "tokenizer.json").write_bytes(b"[]")
+    (target / "sub" / "other.bin").unlink()
+    prefix = f"/{setup.OMNIVOICE_REPO}/resolve/{commit}/"
+    Ranges.files = {prefix + name: files[name] for name in ("model.safetensors", "sub/other.bin", "tokenizer.json")}
+    s.omnivoice_models()
+    assert {name: (target / name).read_bytes() for name in files} == files
+    monkeypatch.setattr(setup, "hf_files", lambda repo, revision: None)
+    with pytest.raises(setup.SetupError) as failed:
+        s.omnivoice_models()
+    assert failed.value.kind == "server"
+
+
+def test_only_a_repair_reads_a_model_file_to_check_it(tmp_path, monkeypatch):
+    fetched = fetch_names(monkeypatch)
+    s = make(tmp_path / "data")
+    s.denoise_model()
+    s.denoise_model()
+    assert len(fetched) == 1
+    s.repair = True
+    s.denoise_model()
+    assert len(fetched) == 2, "the file is not the one setup knows"
+    monkeypatch.setattr(setup, "matches", lambda file, sha: True)
+    s.denoise_model()
+    assert len(fetched) == 2
+
+
+def test_unpacked_files_are_compared_with_their_archive(tmp_path):
+    archive, folder = tmp_path / "a.zip", tmp_path / "a"
+    assert not setup.zip_matches(archive, folder)
+    with zipfile.ZipFile(archive, "w") as z:
+        z.writestr("weights.npz", b"weights")
+    with zipfile.ZipFile(archive) as z:
+        z.extractall(folder)
+    assert setup.zip_matches(archive, folder)
+    (folder / "weights.npz").write_bytes(b"heights")
+    assert not setup.zip_matches(archive, folder)
+
+
+def test_a_repair_that_failed_leaves_the_list_of_what_is_installed(run_steps, monkeypatch, capsys):
+    s, run = run_steps
+    s.repair = True
+    monkeypatch.setattr(setup.Setup, "check_package_cache", lambda self: None)
+    assert run("speech,zonos", (), "--repair") == 1
+    assert "Nothing to repair" in capsys.readouterr().out
+    write_runtime(s, "cuda", ("speech", "omnivoice", "zonos"))
+    before = s.runtime_toml.read_bytes()
+    assert run("", ("clone_env",), "--repair") == 1
+    out = capsys.readouterr().out
+    assert s.runtime_toml.read_bytes() == before
+    assert done_event(out) == {"event": "done", "ok": False, "failed": ["clone_env broke"]}
+    assert run("", (), "--repair") == 0
+    assert setup.previous_components(s.data_dir) == {"speech", "omnivoice", "zonos"}
+    assert '"id": "package_cache"' in capsys.readouterr().out
+
+
+def test_a_repair_needs_room_for_what_it_downloads(tmp_path, monkeypatch):
+    s = make(tmp_path / "data", components={"speech"})
+    write_runtime(s)
+    monkeypatch.setattr(s, "step_bytes", lambda step, _with_engine: 20_000_000_000 if step == "engine_env" else 0)
+    monkeypatch.setattr(s, "free_gb", lambda: 10.0)
+    s.announce()
+    s.repair = True
+    with pytest.raises(setup.SetupError, match="at least 24 GB") as failed:
+        s.announce()
+    assert failed.value.kind == "disk"
 
 
 @pytest.mark.parametrize("from_windows", [0.0, 2.0])

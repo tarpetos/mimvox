@@ -856,6 +856,16 @@ fn scene_modules_confirm_remove(s: &mut AppState) {
     super::modules::demo_confirm_remove(s, "ukrainian");
 }
 
+fn scene_modules_confirm_repair(s: &mut AppState) {
+    modules_demo(s);
+    super::modules::demo_confirm_repair(s);
+}
+
+fn scene_modules_repair_failed(s: &mut AppState) {
+    modules_demo(s);
+    super::setuprun::scene_repair_failed(s);
+}
+
 fn scene_modules_installing(s: &mut AppState) {
     modules_demo(s);
     super::setuprun::scene_running(s);
@@ -887,6 +897,8 @@ pub fn scenes() -> &'static [super::Scene] {
         ("settings_modules", scene_modules),
         ("settings_modules_confirm_remove", scene_modules_confirm_remove),
         ("settings_modules_installing", scene_modules_installing),
+        ("settings_modules_confirm_repair", scene_modules_confirm_repair),
+        ("settings_modules_repair_failed", scene_modules_repair_failed),
         ("settings_data", scene_data),
         ("settings_general", scene_general),
         ("settings_engine_ready", scene_engine_ready),

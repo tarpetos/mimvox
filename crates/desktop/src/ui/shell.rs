@@ -546,6 +546,9 @@ pub fn restart_engine(s: &mut AppState) {
         return;
     }
     s.shell.engine = EngineStatus::Starting { since: clock_now(s) };
+    if !super::setuprun::running(s) {
+        super::setuprun::put_back_replaced(&super::onboarding::data_dir().join("runtime"));
+    }
     let cfg = match guard(EngineConfig::discover) {
         Ok(Ok(cfg)) => cfg,
         Ok(Err(e)) => {

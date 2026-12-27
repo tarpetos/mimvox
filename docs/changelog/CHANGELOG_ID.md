@@ -6,6 +6,9 @@
   baru berubah di menu suara setelah Anda membuka suara Anda. Kini menu itu langsung mengikuti.
 * **Normox mengubah teks yang diketik lagi:** dengan **Saat mengetik** pada **Ganti**, angka dalam teks yang Anda hapus
   lalu ketik sekali lagi tetap seperti semula. Kini angka itu diganti lagi.
+* **Perbaiki di Pengaturan > Modul:** saat ada yang tidak berfungsi, satu tombol menyusun ulang mesin suara dan modul
+  yang terpasang serta hanya mengunduh yang rusak atau hilang. Suara, buku, hasil, dan pengaturan Anda tetap seperti
+  semula, dan mesin lama baru diganti setelah yang baru berfungsi.
 * **Penyiapan merapikan sisanya sendiri:** setelah pembaruan, paket unduhan yang hanya bisa dipakai versi Mimvox
   sebelumnya dihapus. Paket itu memakan hingga beberapa GB di folder data.
 

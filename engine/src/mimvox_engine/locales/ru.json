@@ -265,6 +265,7 @@
   "setup.step.toolchain": "Системные инструменты",
   "setup.step.translation": "Модель перевода",
   "setup.step.whisper": "Распознавание речи (Whisper)",
+  "setup.step.package_cache": "Загруженные пакеты",
   "setup.step.zero_shot_vc": "Конвертер акцента носителя",
   "speech.keeps_stopping": "Распознавание речи то и дело останавливается. Попробуйте ещё раз.",
   "speech.unprocessable": "Не удалось обработать речь в этом файле.",

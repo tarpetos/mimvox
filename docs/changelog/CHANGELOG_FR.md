@@ -6,6 +6,9 @@
   programme ne changeait dans le menu des voix qu’après l’ouverture de vos voix. Le menu suit désormais aussitôt.
 * **Normox modifie aussi un texte saisi à nouveau :** avec **Pendant la saisie** sur **Remplacer**, les nombres d’un
   texte que vous aviez effacé puis saisi une seconde fois restaient tels quels. Ils sont désormais de nouveau remplacés.
+* **Réparer dans Réglages > Modules :** quand quelque chose ne fonctionne pas, un bouton reconstruit le moteur vocal et
+  les modules installés et ne télécharge que ce qui est endommagé ou manquant. Vos voix, livres, résultats et réglages
+  restent tels quels, et l’ancien moteur n’est remplacé qu’une fois que le nouveau fonctionne.
 * **L’installation fait le ménage derrière elle :** après une mise à jour, elle supprime les paquets téléchargés que seule
   une version précédente de Mimvox pouvait utiliser. Ils occupaient jusqu’à plusieurs Go dans le dossier de données.
 

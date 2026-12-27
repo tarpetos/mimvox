@@ -263,6 +263,7 @@
   "setup.step.toolchain": "システムツール",
   "setup.step.translation": "翻訳モデル",
   "setup.step.whisper": "音声認識（Whisper）",
+  "setup.step.package_cache": "ダウンロード済みパッケージ",
   "setup.step.zero_shot_vc": "ネイティブアクセント変換器",
   "speech.keeps_stopping": "音声認識が何度も停止します。もう一度お試しください。",
   "speech.unprocessable": "このファイルの話し声を処理できませんでした。",

@@ -267,6 +267,7 @@
   "setup.step.toolchain": "Systémové nástroje",
   "setup.step.translation": "Překladový model",
   "setup.step.whisper": "Rozpoznávání řeči (Whisper)",
+  "setup.step.package_cache": "Stažené balíčky",
   "setup.step.zero_shot_vc": "Převodník pro nativní akcent",
   "speech.keeps_stopping": "Rozpoznávání řeči se opakovaně zastavuje. Zkuste to znovu.",
   "speech.unprocessable": "Řeč v tomto souboru se nepodařilo zpracovat.",

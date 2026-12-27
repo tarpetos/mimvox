@@ -397,15 +397,23 @@ pub fn runtime_banner(s: &AppState, p: Palette) -> Option<El> {
     use super::setuprun;
     let running = setuprun::running(s);
     let missing = if running { None } else { setuprun::missing_list(s, p, own_cards(s)) };
-    if !(s.onboarding.runtime_outdated || running || missing.is_some()) || s.screen == Screen::Onboarding {
+    let repair_failed = setuprun::repair_failed(s);
+    if !(s.onboarding.runtime_outdated || running || missing.is_some() || repair_failed.is_some())
+        || s.screen == Screen::Onboarding
+    {
         return None;
     }
     let (title, detail) = if running {
         let step = setuprun::current(s).map(setuprun::Step::name).unwrap_or_else(|| t("setup.starting"));
-        let title = setuprun::installing(s).unwrap_or_else(|| tf("onboarding.updating", &[("step", &step)]));
+        let title = setuprun::installing(s).unwrap_or_else(|| match s.setup.repairing {
+            true => tf("modules.repairing", &[("step", &step)]),
+            false => tf("onboarding.updating", &[("step", &step)]),
+        });
         (title, setuprun::status_line(s))
     } else if missing.is_some() {
         (t("onboarding.missing_title"), t("onboarding.missing_parts"))
+    } else if let Some(why) = &repair_failed {
+        (t("modules.repair_failed"), why.clone())
     } else if let setuprun::Phase::Error(e) = &s.setup.phase {
         (t("onboarding.update_stopped"), e.get())
     } else if s.setup.phase == setuprun::Phase::Stopped {
@@ -452,13 +460,12 @@ pub fn runtime_banner(s: &AppState, p: Palette) -> Option<El> {
     let button = if running {
         Button::new(t("onboarding.cancel")).ghost().small().key("runtime-cancel").on_press(setuprun::cancel).build(p)
     } else {
-        Button::new(t("onboarding.run_setup"))
-            .primary()
-            .small()
-            .icon(&icons::REFRESH)
-            .key("runtime-setup")
-            .on_press(run_setup_update)
-            .build(p)
+        let (label, run): (_, fn(&mut AppState)) = if repair_failed.is_some() {
+            (t("modules.repair"), setuprun::repair)
+        } else {
+            (t("onboarding.run_setup"), run_setup_update)
+        };
+        Button::new(label).primary().small().icon(&icons::REFRESH).key("runtime-setup").on_press(run).build(p)
     };
     let row_ = row()
         .key("runtime-banner")
