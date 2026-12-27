@@ -4,6 +4,8 @@
 
 * **Nové hlasy z API a MCP se ukážou hned:** hlas, který jiný program vytvořil, přejmenoval nebo smazal, se v nabídce
   hlasů změnil, až když jste otevřeli své hlasy. Nabídka se teď mění hned.
+* **Normox změní i text napsaný znovu:** když byla volba **Při psaní** nastavená na **Nahradit**, čísla v textu, který
+  jste smazali a napsali ještě jednou, zůstala beze změny. Teď se znovu nahradí.
 
 ## 0.14.0
 

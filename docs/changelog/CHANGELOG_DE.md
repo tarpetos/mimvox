@@ -5,6 +5,8 @@
 * **Neue Stimmen aus API und MCP erscheinen sofort:** Eine Stimme, die ein anderes Programm erstellt, umbenannt oder
   gelöscht hatte, änderte sich im Stimmenmenü erst, nachdem Sie Ihre Stimmen geöffnet hatten. Das Menü zieht jetzt
   sofort nach.
+* **Normox ändert auch einen erneut getippten Text:** Stand **Beim Tippen** auf **Ersetzen**, blieben die Zahlen eines
+  Textes, den Sie gelöscht und noch einmal getippt hatten, unverändert. Jetzt werden sie wieder ersetzt.
 
 ## 0.14.0
 

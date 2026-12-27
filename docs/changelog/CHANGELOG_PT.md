@@ -4,6 +4,8 @@
 
 * **Vozes novas da API e do MCP aparecem na hora:** uma voz criada, renomeada ou excluída por outro programa só mudava
   no menu de vozes depois que você abria suas vozes. Agora o menu acompanha na hora.
+* **O Normox muda também um texto digitado de novo:** com **Enquanto digito** em **Substituir**, os números de um texto
+  que você tinha apagado e digitado outra vez ficavam como estavam. Agora são substituídos de novo.
 
 ## 0.14.0
 

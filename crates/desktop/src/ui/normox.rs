@@ -114,8 +114,8 @@ pub struct Normox {
     marks: Vec<Mark>,
     /// The text that `marks` are places of.
     seen: String,
-    /// The text that was read last, and when it changed.
-    read: String,
+    /// The part of `seen` that changed since the text was read.
+    unread: Option<Range<usize>>,
     changed: f64,
     past: Vec<(String, Vec<Mark>)>,
     done: Vec<Step>,
@@ -163,7 +163,7 @@ impl Default for Normox {
             },
             marks: Vec::new(),
             seen: String::new(),
-            read: String::new(),
+            unread: None,
             changed: 0.0,
             past: Vec::new(),
             done: Vec::new(),
@@ -248,20 +248,28 @@ fn lines(text: &str, part: &Range<usize>) -> Range<usize> {
 impl Normox {
     /// Keeps the marks on their words while the text is edited.
     fn follow(&mut self, text: &str) -> bool {
-        let followed = self.track(text);
+        let followed = self.track(text, false);
         if followed {
             self.undone.clear();
         }
         followed
     }
 
-    fn track(&mut self, text: &str) -> bool {
+    /// `step`: undo or redo made this text.
+    fn track(&mut self, text: &str, step: bool) -> bool {
         if self.seen == text {
             return false;
         }
         let before = std::mem::replace(&mut self.seen, text.to_owned());
         let (old, new) = edit(&before, text);
-        let places = self.rewritten(&before, text).unwrap_or_else(|| Some(vec![(old.clone(), new.clone())]));
+        let edited = vec![(old.clone(), new.clone())];
+        let unread = self.unread.take().map_or(new.clone(), |part| {
+            new.start.min(carried(&edited, part.start, false))..new.end.max(carried(&edited, part.end, true))
+        });
+        self.unread = Some(unread);
+        let places = self.rewritten(&before, text).unwrap_or(Some(edited));
+        // The same text typed again is a new one: only a step or an opened text brings its marks back.
+        let kept = step || places.is_none();
         if let Some(part) = self.ask.as_mut().and_then(|ask| ask.part.as_mut()) {
             match places {
                 Some(places) => *part = carried(&places, part.start, false)..carried(&places, part.end, true),
@@ -269,7 +277,7 @@ impl Normox {
                 None => self.ask = None,
             }
         }
-        let marks = match self.past.iter().find(|(kept, _)| kept == text) {
+        let marks = match self.past.iter().find(|(past, _)| kept && past == text) {
             Some((_, marks)) => marks.clone(),
             None => moved(&self.marks, &old, &new, &before, text),
         };
@@ -333,6 +341,7 @@ impl Normox {
             ok
         });
         if saved.text == text && fits {
+            self.unread = Some(0..text.len());
             self.seen = saved.text;
             self.marks = saved.marks;
         }
@@ -433,6 +442,7 @@ impl Normox {
             if let Some(part) = self.ask.as_mut().and_then(|ask| ask.part.as_mut()) {
                 *part = to(part.start, false)..to(part.end, true);
             }
+            self.unread = self.unread.take().map(|part| to(part.start, false)..to(part.end, true));
         }
         let mut now: Vec<Mark> = before
             .into_iter()
@@ -552,7 +562,7 @@ pub fn step(s: &mut AppState, back: bool) {
         } else {
             s.speak.text.redo();
         }
-        s.normox.track(&s.speak.text.text);
+        s.normox.track(&s.speak.text.text, true);
     }
     s.normox.changed = shell::clock_now(s);
     s.speak.text.focused = true;
@@ -563,7 +573,7 @@ fn ready(s: &AppState) -> bool {
 }
 
 fn unread(s: &AppState) -> bool {
-    s.normox.live.is_some() && s.normox.read != s.speak.text.text && ready(s)
+    s.normox.live.is_some() && s.normox.unread.is_some() && ready(s)
 }
 
 /// Once a frame. Whether something changed, and when to look again.
@@ -614,15 +624,12 @@ fn send(s: &mut AppState, ask: Ask) -> bool {
 /// Reads the lines that changed since they were read last.
 fn live(s: &mut AppState, then: bool) {
     let Some(how) = s.normox.live else { return };
-    s.normox.follow(&s.speak.text.text);
-    let (_, new) = edit(&s.normox.read, &s.normox.seen);
-    let lines = s.normox.around(&new);
-    if s.normox.seen[lines.clone()].trim().is_empty() {
-        s.normox.read.clone_from(&s.normox.seen);
-        return;
-    }
-    if !send(s, Ask { id: 0, how, lines, part: None, live: true, then }) {
-        s.normox.read.clone_from(&s.normox.seen);
+    let Some(part) = &s.normox.unread else { return };
+    let lines = s.normox.around(part);
+    if s.normox.seen[lines.clone()].trim().is_empty()
+        || !send(s, Ask { id: 0, how, lines, part: None, live: true, then })
+    {
+        s.normox.unread = None;
     }
 }
 
@@ -635,6 +642,7 @@ pub fn first(s: &mut AppState) -> bool {
         ask.then = true;
         return true;
     }
+    s.normox.follow(&s.speak.text.text);
     if unread(s) {
         live(s, true);
     }
@@ -684,7 +692,7 @@ fn answered(s: &mut AppState, ask: Ask, pieces: Vec<Piece>) {
         shell::toast(s, Tone::Accent, t("normox.nothing"));
     }
     if ask.live || ask.part.is_none() {
-        s.normox.read.clone_from(&s.normox.seen);
+        s.normox.unread = None;
     }
     if ask.then {
         speak::generate(s);
@@ -701,7 +709,7 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
                 Ok(v) => answered(s, ask, Vec::<Piece>::deserialize(&v["pieces"]).unwrap_or_default()),
                 Err(e) => {
                     // The next edit tries again.
-                    s.normox.read.clone_from(&s.speak.text.text);
+                    s.normox.unread = None;
                     let why = super::errors::say_or(e, &t("normox.failed"));
                     shell::toast(s, Tone::Danger, why);
                     if ask.then {
@@ -744,7 +752,7 @@ fn set_live(s: &mut AppState, live: Option<How>) {
     let begins = s.normox.live.is_none() && live.is_some();
     s.normox.live = live;
     if begins {
-        s.normox.read.clear();
+        s.normox.unread = Some(0..s.normox.seen.len());
         let lang = speak::language(s);
         prepare(s, &lang);
     }
@@ -1340,6 +1348,44 @@ mod tests {
         let before = asked(&s).len();
         wait(&mut s, 5.0);
         assert_eq!(asked(&s).len(), before, "nothing new to read");
+    }
+
+    fn clear(s: &mut AppState) {
+        s.speak.text.set_selection(0, s.speak.text.text.len());
+        write(s, "");
+    }
+
+    #[test]
+    fn a_text_typed_again_is_changed_again() {
+        let ways = [(How::Replace, "Це п'ять кілометрів", "+п'ять кілометрів"), (How::Highlight, "Це 5 км", "_5 км")];
+        for (how, text, place) in ways {
+            for empty_for in [0.0, 1.1] {
+                let mut s = app("");
+                s.normox.live = Some(how);
+                for _ in 0..3 {
+                    clear(&mut s);
+                    wait(&mut s, empty_for);
+                    for c in "Це 5 км".chars() {
+                        write(&mut s, &c.to_string());
+                    }
+                    wait(&mut s, 1.1);
+                    reply(&mut s);
+                    assert_eq!((s.speak.text.text.as_str(), places(&s)), (text, vec![place.into()]));
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn words_typed_by_hand_have_no_marks_and_undo_brings_back_those_of_normox() {
+        let mut s = app("Це 5 км");
+        change(&mut s, How::Replace, None);
+        clear(&mut s);
+        write(&mut s, "Це п'ять кілометрів");
+        assert_eq!(places(&s), Vec::<String>::new());
+        step(&mut s, true);
+        step(&mut s, true);
+        assert_eq!((s.speak.text.text.as_str(), places(&s)), ("Це п'ять кілометрів", vec!["+п'ять кілометрів".into()]));
     }
 
     #[test]

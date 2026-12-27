@@ -4,6 +4,8 @@
 
 * **New voices from the API and MCP show at once:** a voice made, renamed or deleted by another program changed in the
   voice menu only after you opened your voices. The menu now follows at once.
+* **Normox changes a text you type again:** with **While I type** on **Replace**, the numbers of a text you had cleared
+  and typed once more stayed as they were. They are now replaced again.
 
 ## 0.14.0
 

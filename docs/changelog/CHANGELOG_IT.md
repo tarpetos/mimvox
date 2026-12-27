@@ -4,6 +4,8 @@
 
 * **Le nuove voci da API e MCP compaiono subito:** una voce creata, rinominata o eliminata da un altro programma
   cambiava nel menu delle voci solo dopo aver aperto le tue voci. Ora il menu si aggiorna subito.
+* **Normox cambia anche un testo scritto di nuovo:** con **Mentre scrivo** su **Sostituisci**, i numeri di un testo
+  cancellato e scritto un’altra volta restavano com’erano. Ora vengono di nuovo sostituiti.
 
 ## 0.14.0
 

@@ -4,6 +4,8 @@
 
 * **Suara baru dari API dan MCP langsung muncul:** suara yang dibuat, diganti namanya, atau dihapus oleh program lain
   baru berubah di menu suara setelah Anda membuka suara Anda. Kini menu itu langsung mengikuti.
+* **Normox mengubah teks yang diketik lagi:** dengan **Saat mengetik** pada **Ganti**, angka dalam teks yang Anda hapus
+  lalu ketik sekali lagi tetap seperti semula. Kini angka itu diganti lagi.
 
 ## 0.14.0
 
