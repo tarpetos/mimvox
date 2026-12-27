@@ -1956,25 +1956,34 @@ mod tests {
     #[test]
     fn a_text_of_commercial_mode_is_not_made_as_personal_when_the_licence_is_lost() {
         use super::super::queue::Status::*;
-        // An engine that refuses the mode has not made the first one.
-        let losses: [(fn(&mut AppState), _); 2] =
-            [(|s| answered(s, ID, false, Outcome::Moved), Done), (engine_refused, Waiting)];
-        for (n, (lose, first)) in losses.into_iter().enumerate() {
-            let mut s = making_the_first_of_two(true);
-            lose(&mut s);
-            finish_the_first(&mut s);
-            assert_eq!((mode(&s), statuses(&s)), (Mode::Personal, vec![first, Waiting]), "{n}");
-            assert!(texts_asked(&s) == 1 && is_lost(&s), "{n}");
+        let mut s = making_the_first_of_two(true);
+        answered(&mut s, ID, false, Outcome::Moved);
+        finish_the_first(&mut s);
+        assert_eq!((mode(&s), statuses(&s)), (Mode::Personal, vec![Done, Waiting]));
+        assert!(texts_asked(&s) == 1 && is_lost(&s));
 
-            answered(&mut s, ID, true, Outcome::Active);
-            let ready = EngineStatus::Ready { device: None, tts: Some("ready".into()), rvc: None };
-            settle_all(&mut s);
-            assert_eq!(mode(&s), ON, "{n}: what waits brings the mode back");
-            s.shell.set_engine(ready);
-            settle_all(&mut s);
-            let now = if first == Done { vec![Done, Running] } else { vec![Running, Waiting] };
-            assert_eq!((statuses(&s), texts_asked(&s)), (now, 2), "{n}");
-        }
+        let ready = s.shell.engine.clone();
+        answered(&mut s, ID, true, Outcome::Active);
+        settle_all(&mut s);
+        assert_eq!(mode(&s), ON, "what waits brings the mode back");
+        s.shell.set_engine(ready);
+        settle_all(&mut s);
+        assert_eq!((statuses(&s), texts_asked(&s)), (vec![Done, Running], 2));
+    }
+
+    #[test]
+    fn a_text_of_commercial_mode_waits_when_the_engine_refuses_the_mode() {
+        let mut s = commercial();
+        s.shell.asked = Some(Vec::new());
+        s.queue.paused = true;
+        settle_all(&mut s);
+        s.speak.text = rune::TextEdit::new("Hello.");
+        super::super::speak::generate(&mut s);
+        engine_refused(&mut s);
+        s.queue.paused = false;
+        settle_all(&mut s);
+        assert_eq!((mode(&s), statuses(&s)), (Mode::Personal, vec![super::super::queue::Status::Waiting]));
+        assert!(texts_asked(&s) == 0 && is_lost(&s) && queue::has_licence_waits(&s));
     }
 
     #[test]
