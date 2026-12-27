@@ -1,6 +1,6 @@
 # Catatan perubahan
 
-## Unreleased
+## 0.14.1
 
 * **Kalimat yang Anda ketik di transkrip tetap ada di subtitel:** kalimat baru yang ditambahkan ke sebuah baris di
   **Sunting** sering hilang dari subtitel yang disimpan dan dari video bersubtitel. Kini kalimat itu tampil di dekat

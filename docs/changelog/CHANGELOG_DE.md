@@ -1,6 +1,6 @@
 # Änderungsprotokoll
 
-## Unreleased
+## 0.14.1
 
 * **Ein Satz, den Sie ins Transkript schreiben, bleibt in den Untertiteln:** Ein neuer Satz in einer Zeile unter
   „Bearbeitung“ fehlte oft in den gespeicherten Untertiteln und im Video mit Untertiteln. Jetzt erscheint er bei seiner

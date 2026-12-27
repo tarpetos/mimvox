@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.14.1
 
 * **A sentence you type into a transcript stays in the subtitles:** a new sentence added to a line in **Edit** was
   often missing from the saved subtitles and the subtitled video. It is now shown beside its line, and what was really

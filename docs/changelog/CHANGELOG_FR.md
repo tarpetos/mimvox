@@ -1,6 +1,6 @@
 # Journal des modifications
 
-## Unreleased
+## 0.14.1
 
 * **Une phrase que vous ajoutez à la transcription reste dans les sous-titres :** une nouvelle phrase ajoutée à une
   ligne dans **Montage** manquait souvent dans les sous-titres enregistrés et dans la vidéo sous-titrée. Elle s'affiche

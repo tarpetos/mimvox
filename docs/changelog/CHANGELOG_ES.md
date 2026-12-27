@@ -1,6 +1,6 @@
 # Registro de cambios
 
-## Unreleased
+## 0.14.1
 
 * **Una frase que escribes en la transcripción se queda en los subtítulos:** una frase nueva añadida a una línea en
   **Editar** faltaba a menudo en los subtítulos guardados y en el vídeo con subtítulos. Ahora aparece junto a su línea,

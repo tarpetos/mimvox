@@ -1,6 +1,6 @@
 # Registro de alterações
 
-## Unreleased
+## 0.14.1
 
 * **Uma frase que você escreve na transcrição fica nas legendas:** uma frase nova adicionada a uma linha em **Editar**
   muitas vezes não aparecia nas legendas salvas nem no vídeo com legendas. Agora ela aparece junto da sua linha, e o

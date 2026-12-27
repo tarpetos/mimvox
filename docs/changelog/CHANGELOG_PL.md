@@ -1,6 +1,6 @@
 # Lista zmian
 
-## Unreleased
+## 0.14.1
 
 * **Zdanie wpisane do transkrypcji zostaje w napisach:** nowego zdania dodanego do wiersza w zakładce **Montaż** często
   brakowało w zapisanych napisach i w filmie z napisami. Teraz pojawia się przy swoim wierszu, a to, co naprawdę

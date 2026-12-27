@@ -1260,6 +1260,9 @@ Some of these buttons are only an icon; point at one to see its name.
 - **An item that waits for your commercial licence** was added in Commercial mode, and the licence is not active on this
   computer any more. The queue goes past it. Turn [Commercial](#commercial-mode) on again and it is made, or press
   **Remove**. It waits after a restart too. If you turn Commercial off yourself, what waits is made for personal use.
+
+  ![The queue without the licence: work added in Commercial mode waits, a personal text is made](screenshots/usage-queue-licence.png)
+
 - **Work that is already running goes first**, such as a check of a file or a job another program started without the
   queue. The queue waits, and a line at the top of the tab says for what, also while the speech models load (not while
   the queue is paused). It goes on by itself afterwards.

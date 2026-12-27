@@ -1,6 +1,6 @@
 # Değişiklik günlüğü
 
-## Unreleased
+## 0.14.1
 
 * **Yazıya dökülen metne eklediğiniz cümle altyazılarda kalıyor:** **Düzenleme** bölümünde bir satıra eklenen yeni
   cümle, kaydedilen altyazılarda ve altyazılı videoda çoğu zaman eksik kalıyordu. Artık kendi satırının yanında

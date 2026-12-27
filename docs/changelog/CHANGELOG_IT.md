@@ -1,6 +1,6 @@
 # Registro delle modifiche
 
-## Unreleased
+## 0.14.1
 
 * **Una frase che scrivi nella trascrizione resta nei sottotitoli:** una frase nuova aggiunta a una riga in
   **Modifica** mancava spesso nei sottotitoli salvati e nel video con sottotitoli. Ora compare accanto alla sua riga, e

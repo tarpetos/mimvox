@@ -1,6 +1,6 @@
 # Seznam změn
 
-## Unreleased
+## 0.14.1
 
 * **Věta, kterou připíšete do přepisu, zůstane v titulcích:** nová věta přidaná k řádku v části **Úpravy** v uložených
   titulcích i ve videu s titulky často chyběla. Teď se ukáže u svého řádku a to, co opravdu zaznělo, zůstává na svém

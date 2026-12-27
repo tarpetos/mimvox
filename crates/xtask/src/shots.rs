@@ -44,6 +44,7 @@ const SHOTS: &[(&str, &str)] = &[
     ("usage-export-video", "redub_export_video"),
     ("studio", "redub_editor_voiced"),
     ("queue", "queue_side_jobs"),
+    ("usage-queue-licence", "queue_licence"),
     ("normox", "speak_normox"),
     ("helpers", "receivers_book_two"),
 ];
