@@ -8,6 +8,9 @@
   lalu ketik sekali lagi tetap seperti semula. Kini angka itu diganti lagi.
 * **Penyiapan merapikan sisanya sendiri:** setelah pembaruan, paket unduhan yang hanya bisa dipakai versi Mimvox
   sebelumnya dihapus. Paket itu memakan hingga beberapa GB di folder data.
+* **Normox membaca satuan bahasa Inggris di akhir kalimat dengan benar:** “The film runs 90 min. Then came 3 guests.”
+  dulu dibaca dengan “ninety minute”, kini “ninety minutes”. Begitu juga km, kg, dan satuan lain. Setelah pembaruan ini
+  aplikasi meminta penyiapan dijalankan sekali: penyiapan kini memasang Normox.
 
 ## 0.14.0
 

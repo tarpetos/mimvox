@@ -266,7 +266,7 @@ def notices(prefix: Path, name: str) -> None:
         files = [
             p
             for p in info.rglob("*")
-            if p.is_file() and re.match(r"(LICEN[CS]E|COPYING|NOTICE)", p.name, re.IGNORECASE)
+            if p.is_file() and re.match(r"(LICEN[CS]E|COPYING|NOTICE|THIRD.PARTY)", p.name, re.IGNORECASE)
         ]
         target = OUT / "NOTICES" / name / f"{dist}-{version}"
         target.mkdir(parents=True, exist_ok=True)

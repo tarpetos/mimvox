@@ -8,6 +8,9 @@
   yazdığınız metindeki sayılar olduğu gibi kalıyordu. Artık yeniden değiştiriliyor.
 * **Kurulum arkasını topluyor:** güncellemeden sonra, yalnızca önceki bir Mimvox sürümünün kullanabildiği indirilmiş
   paketleri siler. Bunlar veri klasöründe birkaç GB'a kadar yer kaplıyordu.
+* **Normox cümle sonundaki İngilizce birimleri doğru okur:** “The film runs 90 min. Then came 3 guests.” cümlesi “ninety
+  minute” ile okunuyordu, artık “ninety minutes” olarak okunur. km, kg ve diğer birimler için de aynısı geçerlidir. Bu
+  güncellemeden sonra uygulama bir kez kurulumu çalıştırmayı ister: Normox'u artık kurulum kurar.
 
 ## 0.14.0
 

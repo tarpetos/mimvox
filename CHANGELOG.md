@@ -8,6 +8,9 @@
   and typed once more stayed as they were. They are now replaced again.
 * **Setup tidies up after itself:** after an update it deletes the downloaded packages that only an earlier version of
   Mimvox could use. They took up to several GB in the data folder.
+* **Normox reads English units right at the end of a sentence:** "The film runs 90 min. Then came 3 guests." was read
+  with "ninety minute"; now it is "ninety minutes". The same goes for km, kg and other units. After this update the app
+  asks to run setup once: setup now installs Normox.
 
 ## 0.14.0
 

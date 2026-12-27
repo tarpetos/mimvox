@@ -26,7 +26,8 @@ GPL = re.compile(r"\b(?<!L)GPL|GNU General Public License|General Public License
 LGPL = re.compile(r"LGPL|Lesser General Public|Library General Public", re.IGNORECASE)
 # What each worker imports, as the engine's workers start them.
 IMPORTS = {
-    "engine": "import torch, torchaudio, omnivoice, whisper, transformers, g2p_en, librosa, pypdf, onnxruntime",
+    "engine": "import torch, torchaudio, omnivoice, whisper, transformers, g2p_en, librosa, pypdf, onnxruntime; "
+    "from mimvox_normalizer.language import Language; Language('en')",
     "holos": "import holos.models, stanza, ukrainian_word_stress",
     "chatterbox": "import chatterbox.mtl_tts, unicodedata as u; "
     "from chatterbox.models.tokenizers.tokenizer import hiragana_normalize as h; "
@@ -71,6 +72,11 @@ def test_no_gpl_is_inside() -> None:
             gpl.append(f"{info.parent.parents[2].name}/{name}")
     assert not gpl, f"GPL packages: {sorted(set(gpl))}"
     assert not unknown, f"no licence known: {sorted(set(unknown))}"
+
+
+def test_the_notice_of_normox_s_cldr_data_is_inside() -> None:
+    (notice,) = TREE.glob("NOTICES/engine/mimvox-normalizer-*/THIRD_PARTY_NOTICES.md")
+    assert "Unicode, Inc." in notice.read_text(encoding="utf-8")
 
 
 def test_nothing_installs_packages() -> None:

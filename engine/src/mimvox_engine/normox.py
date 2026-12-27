@@ -1,5 +1,5 @@
-"""Normox, our own small model that writes numbers, dates, units and abbreviations as words (``engine/vendor/normox``).
-The first use downloads its models into ``<runtime>/models/normox``; most languages need none."""
+"""Normox, our own small model that writes numbers, dates, units and abbreviations as words, from the package
+``mimvox_normalizer``. The first use downloads its models into ``<runtime>/models/normox``; most languages need none."""
 
 from __future__ import annotations
 
@@ -7,12 +7,12 @@ import asyncio
 import contextlib
 import hashlib
 import http.client
+import importlib.util
 import logging
 import os
 import re
 import socket
 import ssl
-import sys
 import threading
 import time
 import urllib.error
@@ -30,11 +30,13 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
-VENDOR = Path(__file__).resolve().parents[2] / "vendor" / "normox"
-LANGUAGES = VENDOR / "languages"
-_LANGUAGES = sorted(folder.name for folder in LANGUAGES.iterdir()) if LANGUAGES.is_dir() else []
-# The release of the code in VENDOR and of the models, each with its size and SHA-256.
-VERSION = "1.0.0"
+# None until setup has installed it: an update of the app comes before its setup.
+_PACKAGE = importlib.util.find_spec("mimvox_normalizer")
+LANGUAGES = Path(_PACKAGE.origin).with_name("languages") if _PACKAGE and _PACKAGE.origin else None
+_LANGUAGES = sorted(folder.name for folder in LANGUAGES.iterdir()) if LANGUAGES else []
+# The release of the package; the app checks a book for unsure places again when it changes.
+VERSION = "1.0.1"
+# The models, each with its size and SHA-256; 1.0.1 has those of 1.0.0.
 URL = "https://huggingface.co/tarpetos/normox/resolve/71578e5ace82f503f4289b07abfdfdd9897cc860/{}/normox.safetensors"
 MODELS = {
     "cs": (2_489_896, "5f0da0ff122b8335d8f7e8c723cbc8e9c38b61937af587e8567adab822468a4b"),
@@ -277,7 +279,7 @@ async def _update(ctx: Context, langs: list[str], first: bool) -> EngineError | 
 async def prepare(ctx: Context, lang: str) -> None:
     """Has this version's models on disk, all of them, before ``lang`` is read. Callers at the same time share one
     download. When it fails, the models of an older version still work, and for some minutes nobody waits again."""
-    if lang not in MODELS:
+    if lang not in with_doubts():
         return
     if _fetching[0] is None:
         old = await aio.run_io(_outdated)
@@ -311,8 +313,6 @@ def job() -> Iterator[None]:
 
 def _reader(lang: str) -> Any:
     if lang not in _readers:
-        if str(VENDOR) not in sys.path:
-            sys.path.append(str(VENDOR))
         from mimvox_normalizer.language import Language
         from mimvox_normalizer.light import Normox
         from mimvox_normalizer.text import Reader
@@ -553,6 +553,8 @@ async def ask[T](ctx: Context, how: Callable[[str, str], T], params: dict[str, A
     if not isinstance(text, str) or not isinstance(lang, str):
         raise EngineError("bad_request", "'text' and 'language' must be strings")
     lang = lang.lower()
+    if not languages():
+        raise EngineError("not_ready", t("normox.not_installed"), "the package mimvox_normalizer is missing")
     if lang not in languages():
         raise EngineError("bad_request", t("normox.no_language"), f"Normox does not read {lang!r}")
     await prepare(ctx, lang)

@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import re
 import sys
 import types
 from pathlib import Path
@@ -326,6 +327,13 @@ def test_every_speech_environment_pins_transformers_and_the_hub():
     for packages in ((*setup.ENGINE_PACKAGES, setup.ONNXRUNTIME), setup.CLONE_MODELS["voxcpm"]["packages"]):
         names = {p.split("==")[0] for p in packages if "==" in p}
         assert {"transformers", "huggingface-hub"} <= names, packages
+
+
+def test_normox_is_pinned_to_one_commit():
+    setup = _setup_module()
+    address = "mimvox-normalizer @ https://github.com/tarpetos/mimvox-normalizer/archive/"
+    assert re.fullmatch(rf"{re.escape(address)}[0-9a-f]{{40}}\.zip", setup.NORMOX)
+    assert setup.NORMOX in setup.engine_packages()
 
 
 def test_workers_run_without_hub_kernels(monkeypatch):

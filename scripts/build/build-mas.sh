@@ -43,7 +43,8 @@ if [ "$identity" = distribution ]; then
     [ -f "${MAS_PROFILE:-}" ] || die "MAS_PROFILE must name the App Store provisioning profile"
 fi
 # stage_runtime.py writes sizes.json last: without it the staging stopped halfway.
-for need in dist/mas-tools/ffmpeg dist/mas-tools/ffprobe dist/mas-tools/llama-server dist/mas-runtime/sizes.json; do
+for need in dist/mas-tools/ffmpeg dist/mas-tools/ffprobe dist/mas-tools/llama-server dist/mas-runtime/sizes.json \
+    dist/mas-runtime/engine/lib/python3.14/site-packages/mimvox_normalizer; do
     [ -e "$ROOT/$need" ] || die "$need is missing: see the build order in scripts/build/README.md"
 done
 
@@ -74,8 +75,6 @@ cp -R "$ROOT"/crates/desktop/macos/*.lproj "$res/"
 # It neither uses other computers nor is used by them.
 sed -i '' '/^"NSLocalNetworkUsageDescription"/d' "$res"/*.lproj/InfoPlist.strings
 rsync -a --exclude __pycache__ --exclude '*.pyc' "$ROOT/engine/src/" "$res/engine/src/"
-mkdir -p "$res/engine/vendor"
-rsync -a --exclude __pycache__ "$ROOT/engine/vendor/normox/" "$res/engine/vendor/normox/"
 rsync -a --exclude __pycache__ "$ROOT/presets/" "$res/presets/"
 cp "$ROOT/DISCLAIMER.md" "$res/"
 # Opened from Settings, so the names end in .txt.

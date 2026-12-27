@@ -1,4 +1,5 @@
 import asyncio
+import importlib.metadata
 import os
 import re
 from pathlib import Path
@@ -32,6 +33,10 @@ def test_every_language_is_offered_before_its_model_is_there():
     assert normox.languages() == sorted(folder.name for folder in normox.LANGUAGES.iterdir())
     assert len(normox.languages()) == 70
     assert normox.with_doubts() == sorted(normox.MODELS)
+
+
+def test_the_version_is_the_one_of_the_package():
+    assert importlib.metadata.version("mimvox-normalizer") == normox.VERSION
 
 
 def test_changes_are_whole_words():
@@ -93,6 +98,17 @@ def test_a_language_without_normox_or_a_failure_keeps_the_text(monkeypatch):
     assert normox.read("5 км", "uk") == "5 км"
     monkeypatch.setattr(normox, "pieces", lambda *_: 1 / 0)
     assert normox.read("5km", "zh") == "5km"
+
+
+def test_before_setup_has_installed_it_texts_stay_and_nothing_is_downloaded(monkeypatch):
+    monkeypatch.setattr(normox, "_LANGUAGES", [])
+    monkeypatch.setattr(normox, "_fetch", lambda *_: pytest.fail("a download"))
+    assert normox.languages() == normox.with_doubts() == []
+    assert normox.read("5km", "zh") == "5km"
+    asyncio.run(normox.prepare(None, "en"))
+    with pytest.raises(EngineError) as e:
+        asyncio.run(normox.text_normox(None, {"text": "5km", "language": "zh"}))
+    assert (e.value.code, e.value.message) == ("not_ready", "Normox is not installed yet. Run the setup update.")
 
 
 def test_it_is_used_only_when_asked_for():

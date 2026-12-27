@@ -8,6 +8,9 @@
   tekście, który został usunięty i wpisany jeszcze raz, pozostawały bez zmian. Teraz znów są zamieniane.
 * **Instalacja sprząta po sobie:** po aktualizacji usuwa pobrane pakiety, których mogła używać tylko wcześniejsza wersja
   Mimvox. Zajmowały w folderze danych nawet kilka GB.
+* **Normox poprawnie czyta angielskie jednostki na końcu zdania:** „The film runs 90 min. Then came 3 guests.” było
+  czytane z „ninety minute”, teraz jest „ninety minutes”. Tak samo jest z km, kg i innymi jednostkami. Po tej
+  aktualizacji aplikacja raz poprosi o uruchomienie instalacji: to ona instaluje teraz Normox.
 
 ## 0.14.0
 

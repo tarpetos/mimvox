@@ -8,6 +8,9 @@
   jste smazali a napsali ještě jednou, zůstala beze změny. Teď se znovu nahradí.
 * **Instalace po sobě uklízí:** po aktualizaci smaže stažené balíčky, které mohla použít jen starší verze Mimvoxu. Ve
   složce s daty zabíraly až několik GB.
+* **Normox čte správně anglické jednotky na konci věty:** „The film runs 90 min. Then came 3 guests.“ se četlo s „ninety
+  minute“, teď je to „ninety minutes“. Totéž platí pro km, kg a další jednotky. Po této aktualizaci aplikace jednou
+  požádá o spuštění instalace: Normox teď instaluje ona.
 
 ## 0.14.0
 

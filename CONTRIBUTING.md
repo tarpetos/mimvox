@@ -30,6 +30,11 @@ Opening a pull request means you agree to these terms.
 - A change that makes setup install something new the app or engine depends on (a Python package, a model, the Applio
   commit) also bumps `tools/setup/runtime_version.txt`: installed apps that update to it then ask the user to run setup
   again.
+- [Normox](https://github.com/tarpetos/mimvox-normalizer) is developed in its own repository. To take a newer version,
+  put the commit of its release in `tools/setup/normox.txt`, raise `runtime_version.txt`, and set `VERSION` in
+  `engine/src/mimvox_engine/normox.py`; when it has new models, also `URL` and `MODELS`. The engine then fetches the
+  new models by itself; without a connection it goes on with the older ones, so check that they still work with the new
+  code.
 - The app must stay usable for its purpose only: cloning your own voice, or a voice you have explicit permission for
   (see [DISCLAIMER.md](DISCLAIMER.md)).
 
@@ -40,7 +45,7 @@ Pull requests run one workflow, `.github/workflows/ci.yml`: the title check, the
 ```
 uvx ruff@0.17.5 format --check . && uvx ruff@0.17.5 check .
 cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace
-uv run --group test pytest -n auto
+uv run --group test --with-requirements tools/setup/normox.txt pytest -n auto
 ```
 
 To try the app after a change, build it with `cargo build -p mimvox --profile fast` (`target/fast/mimvox`): the

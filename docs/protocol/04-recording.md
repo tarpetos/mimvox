@@ -43,8 +43,8 @@ Done by fastText `lid.176` (setup's `<runtime>/models/lid`). `null` for under 20
 0.6 probability. Speak asks it while you type and offers to switch when the text is not in the language picked.
 
 ## `text.normox`
-Normox (`normox.py`, `engine/vendor/normox`) writes numbers, dates, units and abbreviations as words in the form the
-sentence needs. `pieces` is the whole text in order: `text` is what to read, and a changed piece has `was`, what stood
+Normox (`normox.py`, the package in `tools/setup/normox.txt`) writes numbers, dates, units and abbreviations as words
+in the form the sentence needs. `pieces` is the whole text in order: `text` is what to read, and a changed piece has `was`, what stood
 there, so the old text is every `was` (or `text`) joined. Languages: `hello`'s `normox_languages`; any other is a
 `bad_request`. Speak's **Normox** panel uses it and marks the changed places. Style marks, phonemes in brackets and
 stress marks stay as they are. A change Normox is unsure of (its choice has a share under 0.9) also has `sure: false`

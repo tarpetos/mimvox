@@ -8,6 +8,10 @@
   texte que vous aviez effacé puis saisi une seconde fois restaient tels quels. Ils sont désormais de nouveau remplacés.
 * **L’installation fait le ménage derrière elle :** après une mise à jour, elle supprime les paquets téléchargés que seule
   une version précédente de Mimvox pouvait utiliser. Ils occupaient jusqu’à plusieurs Go dans le dossier de données.
+* **Normox lit correctement les unités anglaises en fin de phrase :** « The film runs 90 min. Then came 3 guests. »
+  était lu avec « ninety minute » ; c'est maintenant « ninety minutes ». Il en va de même pour km, kg et d'autres
+  unités. Après cette mise à jour, l'application demande une fois de lancer l'installation : c'est elle qui installe
+  désormais Normox.
 
 ## 0.14.0
 

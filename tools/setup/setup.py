@@ -529,6 +529,8 @@ UV_PYTHON_DIR = "python"  # <runtime>/python, also in move_runtime.fix_venv_path
 ENGINE_PYTHON = "3.14"
 PIN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*==[^\s;@]+$")  # a `uv pip freeze` line of a registry package
 ENGINE_TORCH = ("torch==2.11.0", "torchaudio==2.11.0")
+# Normox at one commit; the tests install it from the same file.
+NORMOX = Path(__file__).with_name("normox.txt").read_text(encoding="utf-8").strip()
 # pypdf (BSD-3-Clause, pure Python): PDF books; every other book format is read with the standard library.
 ENGINE_PACKAGES = (
     "omnivoice==0.2.1",
@@ -546,6 +548,7 @@ ENGINE_PACKAGES = (
     "pypdf==6.21.4",
     "setuptools==81.0.0",  # torch imports it and refuses 82
     "inworld-voice-isolation==1.0.0",
+    NORMOX,
 )
 ONNXRUNTIME = "onnxruntime==1.32.0"  # DPDFNet2
 TORCH_PROBE = (
