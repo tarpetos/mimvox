@@ -121,6 +121,54 @@ def test_a_sentence_typed_into_a_heard_line_is_shown(text, gap):
     assert cues[-1].start == 3.0
 
 
+def heard(at, text, word=0.35):
+    return [(at + i * word, at + (i + 1) * word, w) for i, w in enumerate(text.split())]
+
+
+def typed_into(*lines):
+    """Cues of ``(text, words)`` lines, whose text was edited after the words were heard."""
+    cues = subtitles.cues([(words[0][0], words[-1][1], text) for text, words in lines], [words for _, words in lines])
+    assert all(a.end <= b.start for a, b in itertools.pairwise(cues))
+    return [(round(c.start, 2), round(c.end, 2), " ".join(c.lines)) for c in cues]
+
+
+def test_a_sentence_typed_at_the_start_of_a_line_is_shown_just_before_it():
+    lamp, storm = heard(2.0, "The keeper lit the lamp."), heard(15.8, "Then the storm came.")
+    spoken = (2.0, 4.05, "The keeper lit the lamp."), (15.8, 17.5, "Then the storm came.")
+    cues = typed_into(("The keeper lit the lamp.", lamp), ("It was late. Then the storm came.", storm))
+    assert cues == [spoken[0], (15.0, 15.8, "It was late."), spoken[1]]
+    cues = typed_into(("The keeper lit the lamp.", lamp), ("It was late. It was dark. Then the storm came.", storm))
+    assert cues == [spoken[0], (14.2, 15.0, "It was late."), (15.0, 15.8, "It was dark."), spoken[1]]
+    storm = heard(3.75, "Then the storm came.")
+    cues = typed_into(("The keeper lit the lamp.", lamp), ("It was late. Then the storm came.", storm))
+    assert cues == [(2.0, 3.75, "The keeper lit the lamp."), (3.75, 5.45, "It was late. Then the storm came.")]
+
+
+@pytest.mark.parametrize("pause", [0.0, 0.4])
+def test_a_short_answer_keeps_its_time_when_a_sentence_is_typed_after_it(pause):
+    typed, after = "I was there all evening with my brother.", 0.35 + pause
+    words = heard(0.0, "Yes.") + heard(after, "We went home.")
+    end = round(after + 3 * 0.35 + subtitles.HOLD_S, 2)
+    assert typed_into((f"Yes. {typed} We went home.", words)) == [
+        (0.0, 0.35, "Yes."),
+        (0.35, end, f"{typed} We went home."),
+    ]
+    long = "We went home by the long road that follows the river and the old railway."
+    cues = typed_into((f"Yes. {typed} {long}", heard(0.0, "Yes.") + heard(after, long)))
+    assert cues[:2] == [(0.0, 0.35, "Yes."), (0.35, 1.15, typed)]
+    assert cues[2][0] == 1.15 and cues[2][2] == long
+
+
+def test_sentences_typed_at_the_end_of_a_line_take_the_pause_after_it():
+    lamp, storm = heard(2.0, "The keeper lit the lamp."), heard(15.8, "Then the storm came.")
+    cues = typed_into(("The keeper lit the lamp. It was late. It was dark.", lamp), ("Then the storm came.", storm))
+    assert cues[:3] == [
+        (2.0, 3.75, "The keeper lit the lamp."),
+        (3.75, 4.55, "It was late."),
+        (4.55, 5.35, "It was dark."),
+    ]
+
+
 def test_captions_roll_up_word_by_word():
     words = [(0.0, 0.3, "One"), (0.4, 0.8, "two"), (0.9, 1.2, "three.")]
     shown = subtitles.rollup(subtitles.cues([(0.0, 1.2, "One two three.")], [words]))
