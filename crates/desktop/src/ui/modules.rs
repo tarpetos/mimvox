@@ -407,6 +407,7 @@ mod tests {
         }
     }
 
+    #[cfg(not(feature = "appstore"))]
     #[test]
     fn repair_is_there_when_the_engine_does_not_start_and_waits_for_work() {
         let mut s = AppState::default();
