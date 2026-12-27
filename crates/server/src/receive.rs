@@ -43,6 +43,8 @@ pub async fn run(options: &Options, data_dir: FullPath) -> anyhow::Result<()> {
     let mut supervisor = tokio::spawn(supervise(hub.clone(), cfg, Mode::Personal, starting, exits, stop.clone()));
 
     let outcome = tokio::select! {
+        // In this order: a stop right after the address is printed must already be listened for.
+        biased;
         _ = mimvox_api::shutdown_signal() => Ok(()),
         r = &mut supervisor => r.map_err(anyhow::Error::from).and_then(|r| r),
         r = listen(options, &data_dir, &hub) => r,
