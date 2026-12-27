@@ -890,6 +890,7 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
                 apply_voice_list(s, list);
             }
         }
+        EngineMsg::Event(ev) if ev.event == "voices.changed" => refresh_voices(s),
         // Model status changes after `ready` (load finished, GPU handed over to training and back).
         EngineMsg::Event(ev) if ev.event == "models" => {
             let get = |k: &str| ev.data.get(k).and_then(Value::as_str).map(str::to_owned);

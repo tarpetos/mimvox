@@ -1,5 +1,10 @@
 # Seznam změn
 
+## Unreleased
+
+* **Nové hlasy z API a MCP se ukážou hned:** hlas, který jiný program vytvořil, přejmenoval nebo smazal, se v nabídce
+  hlasů změnil, až když jste otevřeli své hlasy. Nabídka se teď mění hned.
+
 ## 0.14.0
 
 * **Už žádné falešné „nedostatek volné paměti RAM“ na Linuxu:** model se zastavil při načítání, když na paměť čekal jiný

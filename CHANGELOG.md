@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+* **New voices from the API and MCP show at once:** a voice made, renamed or deleted by another program changed in the
+  voice menu only after you opened your voices. The menu now follows at once.
+
 ## 0.14.0
 
 * **No more false "not enough free RAM" on Linux:** a model was stopped while loading when another program waited for

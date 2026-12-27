@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## Unreleased
+
+* **Neue Stimmen aus API und MCP erscheinen sofort:** Eine Stimme, die ein anderes Programm erstellt, umbenannt oder
+  gelöscht hatte, änderte sich im Stimmenmenü erst, nachdem Sie Ihre Stimmen geöffnet hatten. Das Menü zieht jetzt
+  sofort nach.
+
 ## 0.14.0
 
 * **Kein falsches „nicht genug freier Arbeitsspeicher“ mehr unter Linux:** Ein Modell wurde beim Laden gestoppt, wenn

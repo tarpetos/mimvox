@@ -153,7 +153,7 @@ one of the keys above as `reason` (the `failed` event at start, and every reques
 
 ### Events that are not tied to a request
 
-`ready` (once, at start), `failed`, `models`, `voice.warm`, `device.cpu_fallback`, `redub.prepared`,
+`ready` (once, at start), `failed`, `models`, `voices.changed`, `voice.warm`, `device.cpu_fallback`, `redub.prepared`,
 `normox.progress` and `normox.prepared` have `"job":null`. `failed` comes instead of `ready` when the data folder cannot be used; the engine then exits with code 1.
 
 `paused` in `models` means the models were unloaded on purpose while a voice trains (the GPU and host RAM are handed to

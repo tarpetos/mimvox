@@ -1,5 +1,10 @@
 # Değişiklik günlüğü
 
+## Unreleased
+
+* **API ve MCP'den gelen yeni sesler hemen görünür:** başka bir programın oluşturduğu, yeniden adlandırdığı veya sildiği
+  bir ses, ses menüsünde ancak seslerinizi açtıktan sonra değişiyordu. Menü artık hemen değişiyor.
+
 ## 0.14.0
 
 * **Linux'ta artık yanlış "yeterli boş RAM yok" yok:** başka bir program bellek beklediğinde, bol boş bellek olsa bile

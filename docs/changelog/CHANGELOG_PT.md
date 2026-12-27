@@ -1,5 +1,10 @@
 # Registro de alterações
 
+## Unreleased
+
+* **Vozes novas da API e do MCP aparecem na hora:** uma voz criada, renomeada ou excluída por outro programa só mudava
+  no menu de vozes depois que você abria suas vozes. Agora o menu acompanha na hora.
+
 ## 0.14.0
 
 * **Chega de falso “não há RAM livre suficiente” no Linux:** um modelo era parado ao carregar quando outro programa

@@ -44,6 +44,7 @@ from .registry import REQUEST, EngineError, failure, handlers, method, methods, 
 log = logging.getLogger("mimvox.server")
 
 SHUTDOWN_GRACE_S = 20.0
+CHANGE_VOICES = {"voices.create", "voices.import", "voices.rename", "voices.delete", "dataset.add"}
 _CLIENT: contextvars.ContextVar[str] = contextvars.ContextVar("mimvox_client", default="")
 
 
@@ -229,6 +230,8 @@ class Server:
             else:
                 result = await aio.run_io(handler, self, params)
             self._result(rid, result if isinstance(result, dict) else {})
+            if name in CHANGE_VOICES:
+                self.emit("voices.changed", {})
         except EngineError as exc:
             self._error(rid, exc)
         except pathcheck.Refused as refusal:

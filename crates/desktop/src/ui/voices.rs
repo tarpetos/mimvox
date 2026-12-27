@@ -857,6 +857,23 @@ mod tests {
     }
 
     #[test]
+    fn a_change_by_another_program_shows_in_the_list() {
+        let mut s = AppState::default();
+        s.shell.set_engine(EngineStatus::Ready { device: None, tts: None, rvc: None });
+        s.shell.asked = Some(Vec::new());
+        for names in [&["Anna", "Ben"][..], &["Anna", "Benjamin"], &["Anna"]] {
+            let event = crate::engine::protocol::Event { event: "voices.changed".into(), job: None, data: json!({}) };
+            shell::engine_says(&mut s, &EngineMsg::Event(event));
+            let asked = s.shell.asked.as_ref().unwrap();
+            assert_eq!(asked.last().map(|(method, _)| method.as_str()), Some("voices.list"));
+            let id = asked.len() as u64;
+            let voices: Vec<_> = names.iter().map(|name| json!({ "id": name, "name": name })).collect();
+            shell::engine_says(&mut s, &EngineMsg::Response { id, result: Ok(json!({ "voices": voices })) });
+            assert_eq!(s.shell.voices.iter().map(|v| v.name.as_str()).collect::<Vec<_>>(), names);
+        }
+    }
+
+    #[test]
     fn the_next_card_on_screen_takes_over() {
         let v = |id: &str, book: Option<&str>| VoiceInfo {
             id: id.into(),

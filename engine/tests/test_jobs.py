@@ -2188,6 +2188,26 @@ def test_a_request_is_answered_whatever_the_text(root, monkeypatch):
     assert codes == {"refuses": "not_found", "odd": "internal", "fails": "bad_request", "no text": "internal"}
 
 
+def test_a_changed_list_of_voices_is_told_after_the_answer(root):
+    async def run():
+        srv = Engine(root)
+        for n, (method, params) in enumerate(
+            [
+                ("voices.create", {"name": "Anna"}),
+                ("voices.rename", {"id": "anna", "name": "Ben"}),
+                ("voices.list", {}),
+                ("voices.delete", {"id": "anna"}),
+                ("voices.delete", {"id": "anna"}),
+            ]
+        ):
+            srv.on_line(json.dumps({"id": n, "method": method, "params": params}).encode())
+            await asyncio.wait_for(asyncio.gather(*srv._requests), 10)
+        return [m.get("event") or (m["id"], "result" in m) for m in await srv.said()]
+
+    told = "voices.changed"
+    assert asyncio.run(run()) == [(0, True), told, (1, True), told, (2, True), (3, True), told, (4, False)]
+
+
 def test_the_engine_knows_the_events_that_end_a_job():
     for event in TABLE["events"]:
         if event.get("job") and not event["name"].startswith("queue."):  # those are the API server's

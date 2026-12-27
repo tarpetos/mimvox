@@ -3360,7 +3360,10 @@
           "part",
           "summary"
         ]
-      }
+      },
+      "events": [
+        "voices.changed"
+      ]
     },
     {
       "name": "dataset.clean",
@@ -8119,7 +8122,10 @@
         "required": [
           "voice"
         ]
-      }
+      },
+      "events": [
+        "voices.changed"
+      ]
     },
     {
       "name": "voices.delete",
@@ -8141,7 +8147,10 @@
       "result": {
         "type": "object",
         "properties": {}
-      }
+      },
+      "events": [
+        "voices.changed"
+      ]
     },
     {
       "name": "voices.export",
@@ -8429,7 +8438,10 @@
         "required": [
           "voice"
         ]
-      }
+      },
+      "events": [
+        "voices.changed"
+      ]
     },
     {
       "name": "voices.design",
@@ -9560,7 +9572,10 @@
         "required": [
           "voice"
         ]
-      }
+      },
+      "events": [
+        "voices.changed"
+      ]
     },
     {
       "name": "voices.set_reference",
@@ -11698,6 +11713,14 @@
           "id",
           "ok"
         ]
+      }
+    },
+    {
+      "name": "voices.changed",
+      "job": false,
+      "description": "Sent after the answer of a voices.create, voices.import, voices.rename, voices.delete or dataset.add of any client: voices.list has news. A training, voices.reference_from_media and voices.make_reference end with events of their own.",
+      "data": {
+        "type": "object"
       }
     },
     {

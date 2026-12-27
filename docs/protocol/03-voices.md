@@ -6,6 +6,9 @@
 changes `language`, the language the voice was recorded in: the preset `preset` is looked up in that language (for the
 reference-clip part titles). `training_paused`: see [Pause and resume](04-recording.md#pause-and-resume).
 
+`voices.changed` follows the answer of every request that makes, changes or deletes a voice, whichever client sent it. The
+app asks for the list again on it, so a voice made over the API or MCP is in its menus at once.
+
 ## Where a voice comes from
 The engine works it out itself when a sample or a recording comes in (`voices.import`, `into`, `dataset.add`,
 `voices.add_reference`, `voices.reference_from_media`, `media.combine`) and keeps it in `voice.json` as `designed_by`:

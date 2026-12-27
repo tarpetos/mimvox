@@ -1,5 +1,10 @@
 # Registro delle modifiche
 
+## Unreleased
+
+* **Le nuove voci da API e MCP compaiono subito:** una voce creata, rinominata o eliminata da un altro programma
+  cambiava nel menu delle voci solo dopo aver aperto le tue voci. Ora il menu si aggiorna subito.
+
 ## 0.14.0
 
 * **Niente più falso «RAM libera insufficiente» su Linux:** un modello veniva fermato durante il caricamento quando un

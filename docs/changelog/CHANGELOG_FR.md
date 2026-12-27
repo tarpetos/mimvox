@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## Unreleased
+
+* **Les nouvelles voix de l’API et de MCP apparaissent aussitôt :** une voix créée, renommée ou supprimée par un autre
+  programme ne changeait dans le menu des voix qu’après l’ouverture de vos voix. Le menu suit désormais aussitôt.
+
 ## 0.14.0
 
 * **Plus de faux « pas assez de mémoire vive libre » sous Linux :** un modèle était arrêté pendant son chargement quand

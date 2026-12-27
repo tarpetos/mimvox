@@ -1,5 +1,10 @@
 # Lista zmian
 
+## Unreleased
+
+* **Nowe głosy z API i MCP widać od razu:** głos utworzony, przemianowany lub usunięty przez inny program zmieniał się w
+  menu głosów dopiero po otwarciu Twoich głosów. Teraz menu zmienia się od razu.
+
 ## 0.14.0
 
 * **Koniec z fałszywym „za mało wolnej pamięci RAM” na Linuksie:** model zatrzymywał się podczas wczytywania, gdy na
