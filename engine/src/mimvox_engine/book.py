@@ -1165,7 +1165,7 @@ async def book_unsure(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
 @method("book.settings")
 async def book_settings(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     """``{"id", "skip"?, ...}`` -> ``{}``: the settings of ``book.add`` for what the book reads from now on, also while
-    it is read (an M4B ticked then is made when the reading ends)."""
+    it is read (an M4B ticked then is made when the reading ends; ``skip`` counts from the next reading on)."""
     data = config.data_dir(ctx)
     bid = str(params.get("id") or "")
     overrides = await _overrides(data, params)
@@ -1192,8 +1192,6 @@ async def book_resume(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     wants_m4b = overrides.get("m4b", book["settings"].get("m4b")) and not state.get("m4b")
     now = {**book}
     _leave_out(now, state, skip)
-    if not _wanted(now, state):
-        raise EngineError("bad_request", t("book.all_left_out"))
     is_read = not _to_read(now, state)
     if state.get("status") == "done" and is_read and not wants_m4b:
         raise EngineError("bad_request", t("book.finished"))
@@ -1222,6 +1220,8 @@ async def _resume(
     """The book keeps ``overrides``, ``source`` and ``skip`` only when nothing refuses the reading."""
     licence.check_book(book.get("licence"))
     is_changed = _apply(book, overrides or {}) | _fill_places(book, source) | _leave_out(book, state, skip)
+    if not _wanted(book, state):
+        raise EngineError("bad_request", t("book.all_left_out"))
 
     def start(vs: dict[str, _Voice] | None, searches: bool = False) -> str:
         _check_free(bid, vs, searches)
@@ -1560,6 +1560,8 @@ def _take(data: config.DataDir, bid: str, chapter: dict[str, Any], src: Path) ->
         (state["error"], state["m4b"]) = (None, None)
         # book.resume then has only the M4B to make.
         state["status"] = "paused" if left or book["settings"].get("m4b") else "done"
+        if state["status"] == "done":
+            state.pop("made_by", None)
         _save_state(data, bid, state)
     if state["status"] == "done":
         _drop_work(data, bid, book, state)

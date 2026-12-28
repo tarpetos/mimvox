@@ -2100,6 +2100,16 @@ def test_a_reading_keeps_its_chapters_over_a_pause(data, monkeypatch, readable):
     assert book.summary(data, *book._load(data, bid))["reading"]["indexes"] == [0]
 
 
+def test_a_book_whose_settings_leave_out_every_chapter_is_not_done(data, readable):
+    bid = make_texts(data)
+    b = book._load(data, bid)[0]
+    book._write_book(data, bid, {**b, "ref": "script"})
+    asyncio.run(book.book_settings(Ctx(data.root), {"id": bid, "skip": [0, 1, 2]}))
+    with pytest.raises(EngineError, match="left out"):
+        start(data, ref="script")
+    assert not book._RUNNING and book._load(data, bid)[1]["status"] != "done"
+
+
 def test_a_left_out_chapter_read_again_is_wanted(data, readable):
     bid = make_texts(data)
     asyncio.run(resumed(data, bid, id=bid, skip=[0, 2]))
@@ -2224,6 +2234,16 @@ def test_a_book_is_done_once_its_wanted_chapters_are_taken(licensed, tmp_path):
     assert (out["status"], out["chapters"], out["chapters_done"]) == ("done", 2, 2)
     out = take(licensed, bid, cloud_file(tmp_path / "away", "2.wav", 2.0), "The second text.")
     assert (out["status"], out["chapters"], out["chapters_done"], out["audio_s"]) == ("done", 3, 3, 6.0)
+
+
+def test_a_take_that_ends_the_reading_forgets_who_made_it(licensed, tmp_path):
+    bid = make_texts(licensed, ("The first text.", "The second text."))
+    state = book._load(licensed, bid)[1]
+    book._save_state(licensed, bid, {**state, "made_by": {"here": [2.0, 1.0]}})
+    take(licensed, bid, cloud_file(tmp_path / "away", "1.wav", 1.0), "The first text.")
+    assert "made_by" in book._load(licensed, bid)[1]
+    take(licensed, bid, cloud_file(tmp_path / "away", "2.wav", 2.0), "The second text.")
+    assert "made_by" not in book._load(licensed, bid)[1]
 
 
 def test_a_chapter_the_book_lacks_is_added(licensed, tmp_path):
