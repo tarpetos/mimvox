@@ -1194,7 +1194,7 @@ pub(super) fn queue_time(s: &AppState) -> Option<String> {
         .queue
         .items
         .iter()
-        .filter(|i| !queue::waits_for_licence(s, i))
+        .filter(|i| i.away.is_none() && !queue::waits_for_licence(s, i))
         .filter_map(|i| {
             if i.book.is_some() {
                 let open = matches!(i.status, queue::Status::Waiting | queue::Status::Running);

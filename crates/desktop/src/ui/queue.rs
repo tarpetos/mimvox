@@ -752,6 +752,13 @@ impl QueueState {
         self.dirty = true;
     }
 
+    #[cfg(test)]
+    pub fn demo_goes_to_cloud(&mut self, id: u64) {
+        let Some(item) = self.get(id).cloned() else { return };
+        let away = tests::away(item.kind, "cloud").away.expect("it is made elsewhere");
+        self.goes_to_cloud(id, item, away);
+    }
+
     /// The row of this computer is made elsewhere, in the same place, and keeps what it was in `away`.
     pub(super) fn goes_to_cloud(&mut self, id: u64, sent: Item, away: Away) {
         self.menu.take_if(|menu| *menu == models::Menu::Change(id));

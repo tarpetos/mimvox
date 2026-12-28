@@ -512,6 +512,10 @@ fn the_time_left_counts_a_job_once_its_speed_is_known() {
     hold(&mut s);
     start_primary(&mut s);
     assert_eq!(speak::queue_time(&s), Some(book::fmt_len(30.0)));
+    let id = s.queue.items.last().unwrap().id;
+    s.queue.demo_goes_to_cloud(id);
+    start_primary(&mut s);
+    assert_eq!(speak::queue_time(&s), Some(book::fmt_len(30.0)), "without what the cloud makes");
 }
 
 #[test]
