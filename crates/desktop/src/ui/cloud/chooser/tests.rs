@@ -214,7 +214,7 @@ pub fn says_why(rt: &mut Runtime<AppState>, key: &str, why: &str, mended: fn(&mu
     rt.update(|s, _| mended(s));
     wait(rt);
     assert!(note(rt).is_empty(), "{why}: {:?}", note(rt));
-    assert!(row(rt, 0).last().is_some_and(|cost| cost.ends_with("credits")), "{why}: {:?}", row(rt, 0));
+    assert!(row(rt, 0).get(1).is_some_and(|cost| cost.ends_with("credits")), "{why}: {:?}", row(rt, 0));
     assert_eq!(rt.state.cloud.asked, 1, "{why}");
 }
 
@@ -230,7 +230,7 @@ pub fn asks_in_the_menu(rt: &mut Runtime<AppState>, key: &str) {
     click(rt, "licence-origin-no");
     assert!(said(rt, &format!("{key}-note")).is_empty() && said(rt, &format!("{key}-origin")).is_empty());
     let row = said(rt, &format!("{key}-cloud-0"));
-    assert!(row.last().is_some_and(|cost| cost.ends_with("credits")), "{row:?}");
+    assert!(row.get(1).is_some_and(|cost| cost.ends_with("credits")), "{row:?}");
 }
 
 fn toasts(s: &AppState) -> Vec<&str> {
@@ -260,8 +260,8 @@ fn a_screen_shows_its_chip_menu_and_button_and_sends_with_a_click() {
     assert_eq!((said(&rt, "where"), said(&rt, "go")), (vec!["This computer".to_owned()], vec!["Make".to_owned()]));
     click(&mut rt, "where");
     assert_eq!((at(&rt.state), rt.state.cloud.asked), ((Where::Here, true), 1));
-    assert_eq!(said(&rt, "stand-in-here"), ["This computer", "about 5 min", "free"]);
-    assert_eq!(said(&rt, "stand-in-cloud-0")[3], "1,000 credits");
+    assert_eq!(said(&rt, "stand-in-here"), ["This computer", "free", "about 5 min"]);
+    assert_eq!(said(&rt, "stand-in-cloud-0")[1], "1,000 credits");
     click(&mut rt, "stand-in-cloud-0");
     assert_eq!(at(&rt.state), (CLOUD, false));
     assert_eq!(said(&rt, "where"), ["Cloud · 1,000 credits"]);
@@ -281,9 +281,10 @@ fn an_offer_the_balance_does_not_cover_has_its_time_and_the_reason_and_cannot_be
     s.cloud.balance = Some(999);
     let mut rt = window(s);
     click(&mut rt, "where");
-    let split = "start 2\u{a0}min · work 3\u{a0}min";
-    let row = ["Cloud", "about 5\u{a0}min", split, "Not enough credits: you have 999.", "1,000 credits"];
+    let short = "Not enough credits: you have 999.";
+    let row = ["Cloud", "1,000 credits", "about 5\u{a0}min", "start 2\u{a0}min", "work 3\u{a0}min", short];
     assert_eq!(said(&rt, "stand-in-cloud-0"), row);
+    let row = ["Cloud", "1,000 credits", "about 5\u{a0}min", "start 2\u{a0}min · work 3\u{a0}min", short];
     let label = rt.elements().into_iter().find(|e| e.key.as_deref() == Some("stand-in-cloud-0")).unwrap().label;
     assert_eq!(label, Some(row.join(", ")));
     let _ = rt.try_click("stand-in-cloud-0");
@@ -294,19 +295,22 @@ fn an_offer_the_balance_does_not_cover_has_its_time_and_the_reason_and_cannot_be
 #[test]
 fn a_wait_is_in_the_time_and_its_split_and_the_offer_can_still_be_chosen() {
     let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
-    let split = "in line 20\u{a0}min · start 2\u{a0}min · work 3\u{a0}min";
+    let split = ["in line 20\u{a0}min", "start 2\u{a0}min", "work 3\u{a0}min"];
     let short = "Not enough credits: you have 999.";
-    for (balance, lines, place) in [(5_300, vec![split], CLOUD), (999, vec![split, short], Where::Here)] {
+    for (balance, lines, place) in [(5_300, vec![], CLOUD), (999, vec![short], Where::Here)] {
         let mut s = unchosen();
         (s.cloud.balance, s.cloud.wait_s) = (Some(balance), vec![1_200]);
         let mut rt = window(s);
         click(&mut rt, "where");
-        let row = [&["Cloud", "about 25\u{a0}min"][..], &lines, &["1,000 credits"]].concat();
-        assert_eq!(said(&rt, "stand-in-cloud-0"), row);
+        let row =
+            |split: &[&str]| [&["Cloud", "1,000 credits", "about 25\u{a0}min"][..], split, &lines].concat().join(", ");
+        assert_eq!(said(&rt, "stand-in-cloud-0").join(", "), row(&split));
         let label = rt.elements().into_iter().find(|e| e.key.as_deref() == Some("stand-in-cloud-0")).unwrap().label;
-        assert_eq!(label, Some(row.join(", ")));
+        assert_eq!(label, Some(row(&[&split.join(" · ")])));
+        assert!(split.iter().chain(&["about 25\u{a0}min"]).all(|said| has_icon(&rt, said)));
         let ink = |said: &str| rt.elements().into_iter().find(|e| e.text.as_deref() == Some(said)).unwrap().text_color;
-        assert_eq!([ink(split), ink(row[1])], [Some(Palette::new().text_dim); 2]);
+        assert_eq!(split.map(ink), [Some(Palette::new().text_dim); 3]);
+        assert_eq!(ink("about 25\u{a0}min"), Some(Palette::new().text));
         let _ = rt.try_click("stand-in-cloud-0");
         self::wait(&mut rt);
         assert_eq!(at(&rt.state).0, place);

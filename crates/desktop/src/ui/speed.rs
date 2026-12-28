@@ -81,6 +81,17 @@ pub fn time_for(work: &[(Option<Rate>, f32)]) -> Option<String> {
     Some(all.time(1.0))
 }
 
+/// `secs` as [`time_for`] rounds a measured time, so that times which are read together can be added up.
+pub fn as_read(secs: f32) -> f32 {
+    let t = secs.max(0.0).round() as u64;
+    let read = match t {
+        0..60 => t,
+        60..3600 => (t + 30) / 60 * 60,
+        _ => t / 60 * 60,
+    };
+    read as f32
+}
+
 impl Rate {
     /// "~35 min", or "~25 min – 1 h 15 min" for a guess.
     pub fn label(self, audio_s: f32) -> String {

@@ -2,7 +2,7 @@ use super::widgets::*;
 use super::{FilesStage, Level, RecordState};
 use crate::i18n::{t, tf, tn};
 use crate::state::AppState;
-use crate::ui::components::{icon_el, icons, radio_row};
+use crate::ui::components::{icon_el, icons, radio_line, radio_row};
 use crate::ui::shell;
 use crate::ui::theme::{radius, ty};
 use crate::ui::voices::kit;
@@ -156,7 +156,8 @@ pub fn overlay(s: &AppState, p: &Pal) -> Option<El> {
             "files-new",
             !into,
             t("record.a_new_voice"),
-            Some((t("record.files_new_voice_body"), p.text_dim)),
+            None,
+            Some(radio_line(t("record.files_new_voice_body"), p.text_dim)),
             Some(|s: &mut AppState| s.record.files.into_current = false),
         ));
     if !into {
@@ -174,7 +175,8 @@ pub fn overlay(s: &AppState, p: &Pal) -> Option<El> {
             "files-current",
             into,
             tf("record.files_more_of", &[("voice", &v.name)]),
-            Some((t("record.files_more_of_body"), p.text_dim)),
+            None,
+            Some(radio_line(t("record.files_more_of_body"), p.text_dim)),
             Some(|s: &mut AppState| s.record.files.into_current = true),
         ));
     }

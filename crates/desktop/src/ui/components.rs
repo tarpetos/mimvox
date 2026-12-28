@@ -162,6 +162,12 @@ pub mod icons {
         "volume",
         r#"<path d="M2.6 6.2H5L8.2 3.4V12.6L5 9.8H2.6Z" stroke-width="1.3"/><path d="M10.4 5.8A3.2 3.2 0 0 1 10.4 10.2M12.2 4A5.6 5.6 0 0 1 12.2 12"/>"#
     );
+    stroke_icon!(CLOCK, "clock", r#"<circle cx="8" cy="8" r="6"/><path d="M8 4.6V8L10.4 9.6"/>"#);
+    stroke_icon!(
+        HOURGLASS,
+        "hourglass",
+        r#"<path d="M3.8 2.2H12.2M3.8 13.8H12.2M4.8 2.2V4.2C4.8 6 8 6.8 8 8C8 6.8 11.2 6 11.2 4.2V2.2M4.8 13.8V11.8C4.8 10 8 9.2 8 8C8 9.2 11.2 10 11.2 11.8V13.8"/>"#
+    );
     pub static COIN: Icon = Icon {
         name: "coin",
         view: 16.0,
@@ -654,12 +660,17 @@ pub fn dropdown(
 }
 
 /// One of several choices; without `pick` it cannot be chosen.
+pub fn radio_line(said: String, ink: Color) -> El {
+    text(said).font(TextStyle::new(12.5, 400.0)).color(ink).wrap().a11y_hidden()
+}
+
 pub fn radio_row(
     p: Palette,
     key: &str,
     on: bool,
     title: String,
-    subs: impl IntoIterator<Item = (String, Color)>,
+    beside: Option<El>,
+    subs: impl IntoIterator<Item = El>,
     pick: Option<impl Fn(&mut AppState) + 'static>,
 ) -> El {
     let ring = el()
@@ -669,7 +680,7 @@ pub fn radio_row(
         .border(1.5, if on { p.accent } else { p.text_faint })
         .children(on.then(|| el().size(9.0, 9.0).radius(4.5).fill(p.accent)));
     let name = text(title.clone()).font(TextStyle::new(14.5, 600.0)).color(p.text).wrap().a11y_hidden();
-    let sub = |(sub, ink)| text(sub).font(TextStyle::new(12.5, 400.0)).color(ink).wrap().a11y_hidden();
+    let head = row().w_full().gap(12.0).center_y().child(name.grow(1.0).min_w(0.0)).children(beside);
     let item = row()
         .key(key.to_owned())
         .role("radio")
@@ -684,7 +695,7 @@ pub fn radio_row(
         .border(1.0, if on { p.accent.alpha(0.45) } else { p.well_rim })
         .focusable(true)
         .child(ring.opacity(if pick.is_some() { 1.0 } else { 0.5 }))
-        .child(col().grow(1.0).min_w(0.0).gap(2.0).child(name).children(subs.into_iter().map(sub)));
+        .child(col().grow(1.0).min_w(0.0).gap(2.0).child(head).children(subs));
     match pick {
         Some(pick) => item.hover(p.glass_hover).on_press(pick),
         None => item.aria_disabled(true),

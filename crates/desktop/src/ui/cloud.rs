@@ -282,7 +282,7 @@ fn here_row(here: Option<String>) -> choose::Row {
         place: Where::Here,
         title: t("away.here"),
         time: here.map(about),
-        split: None,
+        split: Vec::new(),
         cost: Some(t("away.free")),
         off: None,
     }
@@ -291,12 +291,13 @@ fn here_row(here: Option<String>) -> choose::Row {
 fn offer_rows(s: &AppState, kind: Kind, model: &str, parts: &[u64]) -> Vec<choose::Row> {
     let start_s = s.cloud.prices.as_ref().and_then(|prices| prices.row(kind, model)).map_or(0.0, |row| row.start_s);
     let row = |offer: Offer| {
-        let wait_s = wait_of(s, offer.tier);
+        let start_s = start_s.min(offer.about_s);
+        let (time, split) = times_of(wait_of(s, offer.tier), start_s, offer.about_s - start_s);
         choose::Row {
             place: Where::Cloud { tier: offer.tier },
             title: tier_name(offer.tier),
-            time: about_time(wait_s + offer.about_s),
-            split: split_of(wait_s, start_s.min(offer.about_s), offer.about_s),
+            time,
+            split,
             cost: Some(credits(offer.credits.into())),
             off: cannot_pay(s, &offer),
         }
@@ -311,7 +312,7 @@ fn greyed_rows(s: &AppState) -> Vec<choose::Row> {
         place: Where::Cloud { tier },
         title: tier_name(tier),
         time: None,
-        split: None,
+        split: Vec::new(),
         cost: None,
         off: None,
     };
@@ -344,17 +345,21 @@ fn wait_of(s: &AppState, tier: u8) -> f32 {
     told.map_or(0.0, |wait_s| *wait_s as f32)
 }
 
-/// Where the time goes, of an offer that takes `about_s` with its start. `None` when it all goes to one part.
-fn split_of(wait_s: f32, start_s: f32, about_s: f32) -> Option<String> {
+/// The total and its parts. It is the sum of the parts as they are read: a user adds them up.
+fn times_of(wait_s: f32, start_s: f32, work_s: f32) -> (Option<String>, Vec<choose::Part>) {
+    let [wait_s, start_s, work_s] = [wait_s, start_s, work_s].map(speed::as_read);
     let said = |seconds: f32| if seconds > DAY_S { Some(t("cloud.over_a_day")) } else { time_of(seconds) };
-    let part = |seconds: f32| said(seconds).filter(|_| seconds.round() >= 1.0);
+    let part = |glyph, seconds: f32, words: fn(&str) -> String| {
+        let time = said(seconds).filter(|_| seconds > 0.0)?;
+        Some(choose::Part { glyph, said: words(&time) })
+    };
     let parts = [
-        part(wait_s).map(|time| tf("cloud.time_wait", &[("time", &time)])),
-        part(start_s).map(|time| tf("cloud.time_start", &[("time", &time)])),
-        part(about_s - start_s).map(|time| tf("cloud.time_work", &[("time", &time)])),
+        part(&icons::HOURGLASS, wait_s, |time| tf("cloud.time_wait", &[("time", &time)])),
+        part(&icons::POWER, start_s, |time| tf("cloud.time_start", &[("time", &time)])),
+        part(&icons::SPARKLE, work_s, |time| tf("cloud.time_work", &[("time", &time)])),
     ];
     let parts: Vec<_> = parts.into_iter().flatten().collect();
-    (parts.len() > 1).then(|| parts.join(" · "))
+    (about_time(wait_s + start_s + work_s), if parts.len() > 1 { parts } else { Vec::new() })
 }
 
 /// What a started item without a computer says when the server told of a wait, with what is left of it now.
@@ -1364,7 +1369,59 @@ mod tests {
         let price = &mut s.cloud.prices.as_mut().unwrap().rows[0];
         (price.start_s, price.secs_per_unit) = (start_s, secs_per_unit);
         let row = rows(&s, Kind::Speak, "zonos", &[50_000], None).remove(1);
-        (row.time.unwrap().replace('\u{a0}', " "), row.split.map(|split| split.replace('\u{a0}', " ")))
+        (row.time.unwrap().replace('\u{a0}', " "), split(&row.split))
+    }
+
+    fn split(parts: &[choose::Part]) -> Option<String> {
+        let said: Vec<_> = parts.iter().map(|part| part.said.replace('\u{a0}', " ")).collect();
+        (!said.is_empty()).then(|| said.join(" · "))
+    }
+
+    #[test]
+    fn the_total_is_what_the_parts_add_up_to() {
+        set_for_thread(Lang::En);
+        for (wait_s, work_s, total, parts) in [
+            (0.0, 20.0, "about 6 min", "start 6 min · work 20 s"),
+            (351.0, 12.0, "about 12 min", "in line 6 min · start 6 min · work 12 s"),
+            (351.0, 8.0, "about 12 min", "in line 6 min · start 6 min · work 8 s"),
+        ] {
+            let (time, said) = times_of(wait_s, 330.0, work_s);
+            assert_eq!((time.unwrap().replace('\u{a0}', " ").as_str(), split(&said).as_deref()), (total, Some(parts)));
+        }
+    }
+
+    /// The seconds of the "1 h 05 min" at the end of what is said, and whether it has only minutes and hours.
+    fn read(said: &str) -> (u32, bool) {
+        let words: Vec<_> = said.split([' ', '\u{a0}']).collect();
+        let of = |unit: &str| {
+            let at = words.iter().position(|word| *word == unit)?;
+            words[at - 1].parse::<u32>().ok()
+        };
+        let (h, min, s) = (of("h"), of("min"), of("s"));
+        assert!(h.or(min).or(s).is_some(), "{said}");
+        (h.unwrap_or(0) * 3_600 + min.unwrap_or(0) * 60 + s.unwrap_or(0), s.is_none())
+    }
+
+    #[test]
+    fn the_parts_never_add_up_to_another_total() {
+        set_for_thread(Lang::En);
+        let some = [0.0, 0.4, 7.6, 29.0, 45.0, 59.6, 60.0, 89.0, 90.0, 329.0, 351.0, 1_770.0];
+        let some = some.into_iter().chain([3_569.0, 3_570.0, 3_599.0, 3_629.0, 3_661.0, 7_199.0, 20_000.0]);
+        let some: Vec<f32> = some.collect();
+        let k = some.len();
+        for n in 0..k.pow(3) {
+            let [wait_s, start_s, work_s] = [some[n % k], some[n / k % k], some[n / k / k]];
+            let (time, parts) = times_of(wait_s, start_s, work_s);
+            if parts.is_empty() {
+                continue;
+            }
+            let total = read(&time.unwrap()).0;
+            let parts: Vec<_> = parts.iter().map(|part| read(&part.said)).collect();
+            let sum: u32 = parts.iter().map(|(seconds, _)| seconds).sum();
+            let is_whole = sum < 60 || parts.iter().all(|(_, is_whole)| *is_whole);
+            let most = if is_whole { 0 } else { 59 };
+            assert!(total.abs_diff(sum) <= most, "{wait_s} {start_s} {work_s}: {sum} is read as {total}");
+        }
     }
 
     #[test]
@@ -1381,13 +1438,14 @@ mod tests {
         ] {
             told(&mut s, 0, DEMO, News::Balance(Ok(Balance { credits: 5_300, wait_s: wait_s.clone() })));
             let rows = rows(&s, Kind::Speak, "zonos", &[1_000; 8], Some("5 min".into()));
-            assert!(rows[0].split.is_none());
+            assert!(rows[0].split.is_empty());
             for ((row, time), wait) in rows[1..].iter().zip(times).zip(waits) {
                 let said = |said: &Option<String>| said.as_ref().unwrap().replace('\u{a0}', " ");
                 assert_eq!(said(&row.time), format!("about {time}"), "{wait_s:?}");
                 let start =
                     wait.map_or("start 2 min · ".to_owned(), |wait| format!("in line {wait} · start 2 min · "));
-                assert!(said(&row.split).starts_with(&format!("{start}work ")), "{:?}", row.split);
+                let split = split(&row.split).unwrap();
+                assert!(split.starts_with(&format!("{start}work ")), "{split}");
             }
         }
     }

@@ -401,7 +401,7 @@ mod tests {
         click(&mut rt, &button);
         assert_eq!(rt.state.cloud.asked, 1, "the click asks for the prices");
         assert!(!has(&rt, "queue-where-here"), "this computer does not make it");
-        assert_eq!(said(&rt, "queue-where-cloud-0")[3], "400 credits", "two chapters of five");
+        assert_eq!(said(&rt, "queue-where-cloud-0")[1], "400 credits", "two chapters of five");
         assert_eq!(rt.state.queue.get(id).unwrap().status, Status::Failed, "nothing is sent yet");
         click(&mut rt, "queue-where-cloud-0");
         assert_eq!(said(&rt, "where"), ["Cloud · 400 credits"]);

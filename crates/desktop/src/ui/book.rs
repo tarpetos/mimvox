@@ -7125,7 +7125,7 @@ mod away_tests {
         let _heavy = heavy();
         let mut rt = window(s);
         click(&mut rt, "where");
-        assert_eq!(said(&rt, "book-where-cloud-0")[3], "400 credits");
+        assert_eq!(said(&rt, "book-where-cloud-0")[1], "400 credits");
         assert!(!has(&rt, "book-where-note") && !has(&rt, "book-where-under"));
     }
 
@@ -7443,12 +7443,12 @@ mod away_tests {
         assert_eq!(rt.state.cloud.asked, 0);
         click(&mut rt, "where");
         assert_eq!(rt.state.cloud.asked, 1);
-        assert_eq!(said(&rt, "book-where-here"), ["This computer", "about 30\u{a0}min", "free"]);
+        assert_eq!(said(&rt, "book-where-here"), ["This computer", "free", "about 30\u{a0}min"]);
         assert_eq!(
             said(&rt, "book-where-cloud-0"),
-            ["Cloud", "about 5\u{a0}min", "start 2\u{a0}min · work 3\u{a0}min", "1,120 credits"]
+            ["Cloud", "1,120 credits", "about 5\u{a0}min", "start 2\u{a0}min", "work 3\u{a0}min"]
         );
-        assert_eq!(said(&rt, "book-where-cloud-1")[3], "2,240 credits");
+        assert_eq!(said(&rt, "book-where-cloud-1")[1], "2,240 credits");
         assert!(!has(&rt, "book-where-cloud-2"), "three chapters keep three machines busy at most");
         assert!(!has(&rt, "book-where-note") && !has(&rt, "book-where-under"));
     }

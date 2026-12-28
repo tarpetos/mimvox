@@ -4123,10 +4123,10 @@ pub(super) mod away_tests {
         assert!(rt.state.speak.chooser.choosing);
         assert_eq!(rt.state.cloud.asked, 1);
         // 11,200 words at 2.6 a second, made in half that time.
-        assert_eq!(said(&rt, "speak-where-here"), ["This computer", "about 36\u{a0}min", "free"]);
+        assert_eq!(said(&rt, "speak-where-here"), ["This computer", "free", "about 36\u{a0}min"]);
         assert_eq!(
             said(&rt, "speak-where-cloud-0"),
-            ["Cloud", "about 5\u{a0}min", "start 2\u{a0}min · work 3\u{a0}min", "1,120 credits"]
+            ["Cloud", "1,120 credits", "about 5\u{a0}min", "start 2\u{a0}min", "work 3\u{a0}min"]
         );
         assert!(!has(&rt, "speak-where-cloud-1"));
         assert_eq!(said(&rt, "cloud-balance"), ["5,300 credits", "Buy more"]);
@@ -4144,7 +4144,7 @@ pub(super) mod away_tests {
         let mut rt = window(ready(&format!("{}\n", one_part(6_999)).repeat(8)));
         click(&mut rt, "where");
         let row = |tier: &str| said(&rt, &format!("speak-where-cloud-{tier}"));
-        assert_eq!([&row("0")[3], &row("1")[3], &row("2")[3]], ["1,120 credits", "2,240 credits", "4,480 credits"]);
+        assert_eq!([&row("0")[1], &row("1")[1], &row("2")[1]], ["1,120 credits", "2,240 credits", "4,480 credits"]);
         assert_eq!([&row("1")[0], &row("2")[0]], ["Cloud, faster", "Cloud, fastest"]);
     }
 
@@ -4159,10 +4159,11 @@ pub(super) mod away_tests {
             said(&rt, "speak-where-cloud-0"),
             [
                 "Cloud",
+                "1,120 credits",
                 "about 5\u{a0}min",
-                "start 2\u{a0}min · work 3\u{a0}min",
+                "start 2\u{a0}min",
+                "work 3\u{a0}min",
                 "Not enough credits: you have 1,119.",
-                "1,120 credits"
             ]
         );
         let _ = rt.try_click("speak-where-cloud-0");
@@ -4404,7 +4405,7 @@ pub(super) mod away_tests {
         assert!(rt.state.queue.items.is_empty());
         assert_eq!(toasts(&rt.state), [PRICE_CHANGED]);
         assert_eq!((rt.state.speak.chooser.place(), rt.state.speak.chooser.choosing), (Where::Here, true));
-        assert_eq!(said(&rt, "speak-where-cloud-0")[3], "1,680 credits");
+        assert_eq!(said(&rt, "speak-where-cloud-0")[1], "1,680 credits");
     }
 
     #[test]
