@@ -228,6 +228,8 @@ the quick check, and only then delete the old directory.
                                              #  shown when a model did not fit in memory, else null; an item holds its tts.generate
                                              #  params and status, a finished one the path of its result in outputs/, not a copy (see Speech);
                                              #  a path inside <data> is saved relative to it, with "/" on every system.
+                                             #  A line end after "spoken" in the params of a text marks one that Normox, on while
+                                             #  typing, had not read all of when it was added; the engine never gets that mark.
                                              #  An item of kind "book" holds the "method" and "params" of its first request, the
                                              #  engine's id of the "book" once there is one, "begun", and in "after" the id of the
                                              #  item before it (0: none), as its place in the file says nothing.

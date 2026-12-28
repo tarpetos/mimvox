@@ -729,7 +729,7 @@ fn is_read(s: &AppState) -> bool {
 }
 
 /// Marks the params of a text that is added though Normox, on while typing, has not read all of it: `spoken` ends with
-/// a line end, which is never there else. A key of its own would be read by the released app and its engine.
+/// a line end, which is never there else.
 pub(super) fn marks_unread(s: &AppState, params: &mut Value) {
     if s.normox.live.is_some() && !is_read(s) {
         let said = params["spoken"].as_str().or(params["text"].as_str()).unwrap_or_default();
