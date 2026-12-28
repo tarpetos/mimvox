@@ -137,7 +137,7 @@ pub(in crate::ui) fn overlay(s: &AppState, p: Palette) -> Option<El> {
         let pick = greyed(s, &model, &item.lang).map_or(Ok(pick), Err);
         speak::model_item(s, p, key, &model, &item.lang, on, pick)
     });
-    Some(speak::model_menu(p, "queue-models", (anchor, Side::Bottom), |s| s.queue.menu = None, rows))
+    Some(speak::model_menu(p, "queue-models", (anchor, Side::Bottom), 340.0, |s| s.queue.menu = None, rows))
 }
 
 /// The request, preset and accent choice `speak::generate` would make of the item with this model.

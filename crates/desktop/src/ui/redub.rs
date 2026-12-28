@@ -4953,7 +4953,10 @@ mod away_tests {
         assert_eq!(rt.state.cloud.asked, 1, "opening the menu asks");
         let here = make_time(&rt.state).unwrap();
         assert_eq!(said(&rt, "redub-where-here"), ["This computer".to_owned(), format!("about {here}"), "free".into()]);
-        assert_eq!(said(&rt, "redub-where-cloud-0"), ["Cloud", "about 22\u{a0}min", "1,176 credits"]);
+        assert_eq!(
+            said(&rt, "redub-where-cloud-0"),
+            ["Cloud", "about 22\u{a0}min", "start 2\u{a0}min · work 20\u{a0}min", "1,176 credits"]
+        );
         assert!(!has(&rt, "redub-where-cloud-1"));
         click(&mut rt, "redub-where-cloud-0");
         assert_eq!(

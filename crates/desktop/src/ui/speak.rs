@@ -1826,7 +1826,14 @@ pub fn model_overlay(s: &AppState, p: Palette) -> Option<El> {
         let pick = licence::personal_only(s, Item::Model(&id)).map_or(Ok(pick), Err);
         model_item(s, p, key, &id, &code, on, pick)
     });
-    Some(model_menu(p, "speak-model", ("speak-model-chip".into(), Side::Bottom), |s| s.speak.model_menu = false, rows))
+    Some(model_menu(
+        p,
+        "speak-model",
+        ("speak-model-chip".into(), Side::Bottom),
+        340.0,
+        |s| s.speak.model_menu = false,
+        rows,
+    ))
 }
 
 pub fn where_overlay(s: &AppState, p: Palette) -> Option<El> {
@@ -1843,13 +1850,14 @@ pub(super) fn model_menu(
     p: Palette,
     key: &str,
     (anchor, side): (String, Side),
+    width: f32,
     close: impl Fn(&mut AppState) + 'static,
     rows: impl Iterator<Item = El>,
 ) -> El {
     let scrim = el().key(format!("{key}-scrim")).pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).on_press(close);
     let panel = col()
         .key(format!("{key}-menu"))
-        .w(340.0)
+        .w(width)
         .padding(10.0)
         .radius(theme::radius::PANEL + 4.0)
         .fill(rune::oklcha(0.2, 0.03, 255.0, 0.97))
@@ -4116,7 +4124,10 @@ pub(super) mod away_tests {
         assert_eq!(rt.state.cloud.asked, 1);
         // 11,200 words at 2.6 a second, made in half that time.
         assert_eq!(said(&rt, "speak-where-here"), ["This computer", "about 36\u{a0}min", "free"]);
-        assert_eq!(said(&rt, "speak-where-cloud-0"), ["Cloud", "about 5\u{a0}min", "1,120 credits"]);
+        assert_eq!(
+            said(&rt, "speak-where-cloud-0"),
+            ["Cloud", "about 5\u{a0}min", "start 2\u{a0}min · work 3\u{a0}min", "1,120 credits"]
+        );
         assert!(!has(&rt, "speak-where-cloud-1"));
         assert_eq!(said(&rt, "cloud-balance"), ["5,300 credits", "Buy more"]);
         click(&mut rt, "speak-where-cloud-0");
@@ -4133,7 +4144,7 @@ pub(super) mod away_tests {
         let mut rt = window(ready(&format!("{}\n", one_part(6_999)).repeat(8)));
         click(&mut rt, "where");
         let row = |tier: &str| said(&rt, &format!("speak-where-cloud-{tier}"));
-        assert_eq!([&row("0")[2], &row("1")[2], &row("2")[2]], ["1,120 credits", "2,240 credits", "4,480 credits"]);
+        assert_eq!([&row("0")[3], &row("1")[3], &row("2")[3]], ["1,120 credits", "2,240 credits", "4,480 credits"]);
         assert_eq!([&row("1")[0], &row("2")[0]], ["Cloud, faster", "Cloud, fastest"]);
     }
 
@@ -4146,7 +4157,13 @@ pub(super) mod away_tests {
         click(&mut rt, "where");
         assert_eq!(
             said(&rt, "speak-where-cloud-0"),
-            ["Cloud", "about 5\u{a0}min", "Not enough credits: you have 1,119.", "1,120 credits"]
+            [
+                "Cloud",
+                "about 5\u{a0}min",
+                "start 2\u{a0}min · work 3\u{a0}min",
+                "Not enough credits: you have 1,119.",
+                "1,120 credits"
+            ]
         );
         let _ = rt.try_click("speak-where-cloud-0");
         draw(&mut rt);
@@ -4387,7 +4404,7 @@ pub(super) mod away_tests {
         assert!(rt.state.queue.items.is_empty());
         assert_eq!(toasts(&rt.state), [PRICE_CHANGED]);
         assert_eq!((rt.state.speak.chooser.place(), rt.state.speak.chooser.choosing), (Where::Here, true));
-        assert_eq!(said(&rt, "speak-where-cloud-0")[2], "1,680 credits");
+        assert_eq!(said(&rt, "speak-where-cloud-0")[3], "1,680 credits");
     }
 
     #[test]

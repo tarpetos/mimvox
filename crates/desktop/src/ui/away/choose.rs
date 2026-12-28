@@ -20,8 +20,8 @@ pub struct Row {
     pub place: Where,
     pub title: String,
     pub time: Option<String>,
-    /// How long it would wait first.
-    pub wait: Option<String>,
+    /// Where the time goes.
+    pub split: Option<String>,
     /// `None` while the place does not take the job: it cannot be chosen.
     pub cost: Option<String>,
     /// Why the place cannot be chosen.
@@ -57,7 +57,7 @@ pub fn menu(
             Where::Here => format!("{key}-here"),
             Where::Cloud { tier } => format!("{key}-cloud-{tier}"),
         };
-        let lines = [(&row.time, p.text_dim), (&row.wait, p.warn), (&row.off, p.text_dim)];
+        let lines = [(&row.time, p.text_dim), (&row.split, p.text_dim), (&row.off, p.text_dim)];
         let subs = || lines.into_iter().filter_map(|(line, ink)| Some((line.clone()?, ink)));
         let said = std::iter::once(row.title.clone()).chain(subs().map(|(line, _)| line)).chain(row.cost.clone());
         let said: Vec<_> = said.collect();
@@ -77,5 +77,5 @@ pub fn menu(
             .children(cost)
     });
     let footer = el().w_full().px(6.0).pt(8.0).child(footer);
-    speak::model_menu(p, key, (anchor.to_owned(), side), close, rows.chain([footer]))
+    speak::model_menu(p, key, (anchor.to_owned(), side), 400.0, close, rows.chain([footer]))
 }

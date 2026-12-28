@@ -34,7 +34,7 @@ pub(super) use wire::News;
 /// Launch day sets this to true.
 pub const OPEN: bool = false;
 
-/// Seconds. A shorter wait is not said.
+/// Seconds. A shorter wait is neither said nor counted.
 const LEAST_WAIT_S: u32 = 60;
 
 /// Seconds. A longer time is not said in hours.
@@ -282,20 +282,24 @@ fn here_row(here: Option<String>) -> choose::Row {
         place: Where::Here,
         title: t("away.here"),
         time: here.map(about),
-        wait: None,
+        split: None,
         cost: Some(t("away.free")),
         off: None,
     }
 }
 
 fn offer_rows(s: &AppState, kind: Kind, model: &str, parts: &[u64]) -> Vec<choose::Row> {
-    let row = |offer: Offer| choose::Row {
-        place: Where::Cloud { tier: offer.tier },
-        title: tier_name(offer.tier),
-        time: about_time(offer.about_s),
-        wait: wait_of(s, offer.tier),
-        cost: Some(credits(offer.credits.into())),
-        off: cannot_pay(s, &offer),
+    let start_s = s.cloud.prices.as_ref().and_then(|prices| prices.row(kind, model)).map_or(0.0, |row| row.start_s);
+    let row = |offer: Offer| {
+        let wait_s = wait_of(s, offer.tier);
+        choose::Row {
+            place: Where::Cloud { tier: offer.tier },
+            title: tier_name(offer.tier),
+            time: about_time(wait_s + offer.about_s),
+            split: split_of(wait_s, start_s.min(offer.about_s), offer.about_s),
+            cost: Some(credits(offer.credits.into())),
+            off: cannot_pay(s, &offer),
+        }
     };
     offers(s, kind, model, parts).into_iter().map(row).collect()
 }
@@ -307,7 +311,7 @@ fn greyed_rows(s: &AppState) -> Vec<choose::Row> {
         place: Where::Cloud { tier },
         title: tier_name(tier),
         time: None,
-        wait: None,
+        split: None,
         cost: None,
         off: None,
     };
@@ -334,12 +338,23 @@ fn time_of(seconds: f32) -> Option<String> {
     speed::time_for(&[(Some(speed::Rate::Measured(1.0)), seconds)])
 }
 
-fn wait_of(s: &AppState, tier: u8) -> Option<String> {
-    let wait_s = *s.cloud.wait_s.get(usize::from(tier)).filter(|wait_s| **wait_s >= LEAST_WAIT_S)? as f32;
-    if wait_s > DAY_S {
-        return Some(t("cloud.busy_over_a_day"));
-    }
-    Some(tf("cloud.busy_now", &[("time", &time_of(wait_s)?)]))
+/// Seconds until a machine of this speed is free; 0 when the server tells no wait worth saying.
+fn wait_of(s: &AppState, tier: u8) -> f32 {
+    let told = s.cloud.wait_s.get(usize::from(tier)).filter(|wait_s| **wait_s >= LEAST_WAIT_S);
+    told.map_or(0.0, |wait_s| *wait_s as f32)
+}
+
+/// Where the time goes, of an offer that takes `about_s` with its start. `None` when it all goes to one part.
+fn split_of(wait_s: f32, start_s: f32, about_s: f32) -> Option<String> {
+    let said = |seconds: f32| if seconds > DAY_S { Some(t("cloud.over_a_day")) } else { time_of(seconds) };
+    let part = |seconds: f32| said(seconds).filter(|_| seconds.round() >= 1.0);
+    let parts = [
+        part(wait_s).map(|time| tf("cloud.time_wait", &[("time", &time)])),
+        part(start_s).map(|time| tf("cloud.time_start", &[("time", &time)])),
+        part(about_s - start_s).map(|time| tf("cloud.time_work", &[("time", &time)])),
+    ];
+    let parts: Vec<_> = parts.into_iter().flatten().collect();
+    (parts.len() > 1).then(|| parts.join(" · "))
 }
 
 /// What a started item without a computer says when the server told of a wait, with what is left of it now.
@@ -1340,26 +1355,59 @@ mod tests {
         assert_eq!((time(Some("5 min")).as_deref(), time(None)), (Some("about 5 min"), None));
     }
 
-    #[test]
-    #[cfg(not(feature = "appstore"))]
-    fn an_offer_says_the_wait_of_its_speed_from_a_minute_on() {
+    /// The time and the split of the first speed, for one part of 50,000 characters.
+    fn first_time(wait_s: &[u32], start_s: f32, secs_per_unit: f32) -> (String, Option<String>) {
         set_for_thread(Lang::En);
         let mut s = AppState::default();
         demo(&mut s);
-        let waits = |s: &AppState| {
-            let rows = rows(s, Kind::Speak, "zonos", &[5_000; 8], Some("5 min".into()));
-            rows.into_iter().map(|row| row.wait).collect::<Vec<_>>()
-        };
-        let says = |time: &str| Some(format!("Busy now: starts in about {time}"));
-        for (wait_s, said) in [
-            (vec![], [None, None, None, None]),
-            (vec![1_200], [None, says("20\u{a0}min"), None, None]),
-            (vec![59, 60, 3_600], [None, None, says("1\u{a0}min"), says("1\u{a0}h")]),
-            (vec![0, 0, 0, 1_200], [None, None, None, None]),
+        s.cloud.wait_s = wait_s.to_vec();
+        let price = &mut s.cloud.prices.as_mut().unwrap().rows[0];
+        (price.start_s, price.secs_per_unit) = (start_s, secs_per_unit);
+        let row = rows(&s, Kind::Speak, "zonos", &[50_000], None).remove(1);
+        (row.time.unwrap().replace('\u{a0}', " "), row.split.map(|split| split.replace('\u{a0}', " ")))
+    }
+
+    #[test]
+    #[cfg(not(feature = "appstore"))]
+    fn the_time_of_an_offer_has_the_wait_of_its_speed_from_a_minute_on() {
+        set_for_thread(Lang::En);
+        let mut s = AppState::default();
+        demo(&mut s);
+        for (wait_s, times, waits) in [
+            (vec![], ["2 min", "2 min", "2 min"], [None, None, None]),
+            (vec![1_200], ["22 min", "2 min", "2 min"], [Some("20 min"), None, None]),
+            (vec![59, 60, 3_600], ["2 min", "3 min", "1 h 02 min"], [None, Some("1 min"), Some("1 h")]),
+            (vec![0, 0, 0, 1_200], ["2 min", "2 min", "2 min"], [None, None, None]),
         ] {
-            told(&mut s, 0, DEMO, News::Balance(Ok(Balance { credits: 5_300, wait_s })));
-            assert_eq!(waits(&s), said);
+            told(&mut s, 0, DEMO, News::Balance(Ok(Balance { credits: 5_300, wait_s: wait_s.clone() })));
+            let rows = rows(&s, Kind::Speak, "zonos", &[1_000; 8], Some("5 min".into()));
+            assert!(rows[0].split.is_none());
+            for ((row, time), wait) in rows[1..].iter().zip(times).zip(waits) {
+                let said = |said: &Option<String>| said.as_ref().unwrap().replace('\u{a0}', " ");
+                assert_eq!(said(&row.time), format!("about {time}"), "{wait_s:?}");
+                let start =
+                    wait.map_or("start 2 min · ".to_owned(), |wait| format!("in line {wait} · start 2 min · "));
+                assert!(said(&row.split).starts_with(&format!("{start}work ")), "{:?}", row.split);
+            }
         }
+    }
+
+    #[test]
+    #[cfg(not(feature = "appstore"))]
+    fn the_split_says_the_wait_the_start_and_the_work() {
+        let says = |time: &str, split: &str| (time.to_owned(), Some(split.to_owned()));
+        assert_eq!(first_time(&[], 300.0, 0.0004), says("about 5 min", "start 5 min · work 20 s"));
+        assert_eq!(first_time(&[600], 300.0, 0.0004), says("about 15 min", "in line 10 min · start 5 min · work 20 s"));
+        assert_eq!(first_time(&[59], 300.0, 0.0004), says("about 5 min", "start 5 min · work 20 s"));
+        assert_eq!(first_time(&[600], 0.0, 0.0004), says("about 10 min", "in line 10 min · work 20 s"));
+    }
+
+    #[test]
+    #[cfg(not(feature = "appstore"))]
+    fn work_that_rounds_away_is_not_in_the_split() {
+        assert_eq!(first_time(&[], 300.0, 0.000_008), ("about 5 min".into(), None));
+        let waits = Some("in line 10 min · start 5 min".into());
+        assert_eq!(first_time(&[600], 300.0, 0.000_008), ("about 15 min".into(), waits));
     }
 
     #[test]
@@ -1396,19 +1444,12 @@ mod tests {
     #[test]
     #[cfg(not(feature = "appstore"))]
     fn a_time_above_a_day_is_no_count_of_hours() {
-        set_for_thread(Lang::En);
-        let mut s = AppState::default();
-        demo(&mut s);
-        let mut first = |wait_s, secs_per_unit| {
-            s.cloud.wait_s = vec![wait_s];
-            s.cloud.prices.as_mut().unwrap().rows[0].secs_per_unit = secs_per_unit;
-            let row = rows(&s, Kind::Speak, "zonos", &[50_000], None).remove(1);
-            (row.time.unwrap(), row.wait.unwrap())
-        };
-        assert_eq!(first(86_400, 0.0032).1, "Busy now: starts in about 24\u{a0}h");
-        let above = ("more than a day".to_owned(), "Busy now: starts in more than a day".to_owned());
-        assert_eq!(first(86_401, 2.0), above);
-        assert_eq!(first(u32::MAX, 2.0), above);
+        let above = |split: &str| ("more than a day".to_owned(), Some(split.to_owned()));
+        assert_eq!(first_time(&[86_100], 300.0, 0.0).0, "about 24 h");
+        assert_eq!(first_time(&[86_100], 300.0, 0.0004), above("in line 23 h 55 min · start 5 min · work 20 s"));
+        assert_eq!(first_time(&[], 300.0, 2.0), above("start 5 min · work more than a day"));
+        let all = above("in line more than a day · start 5 min · work more than a day");
+        assert_eq!(first_time(&[u32::MAX], 300.0, 2.0), all);
     }
 
     #[test]
