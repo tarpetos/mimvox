@@ -10,6 +10,7 @@ from pathlib import Path
 ENDS = {
     "tts.generate": "tts.done",
     "book.start": "book.done",
+    "book.resume": "book.done",
     "train.start": "train.done",
     "redub.transcribe": "redub.transcript",
 }

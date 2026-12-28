@@ -20,7 +20,7 @@ use crate::engine::path::FullPath;
 use crate::engine::protocol::NativeVoice;
 use crate::i18n::{self, t, tf};
 use crate::state::AppState;
-use mimvox_api::{LineItem, LineState};
+use mimvox_api::{AwayBook, LineItem, LineState};
 use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
 use std::collections::{BTreeMap, HashSet};
@@ -159,6 +159,9 @@ pub struct Chapters {
 pub struct Begun {
     /// The engine's id of the book.
     pub id: String,
+    /// The `ref` the book was started with.
+    #[serde(default)]
+    pub reference: Option<String>,
     /// The chapters by their places in the request.
     pub sent: Vec<Sent>,
     /// The results that are in the book, by their names in the cloud.
@@ -611,6 +614,12 @@ impl QueueState {
     /// The unfinished job that reads chapters of the book `book` of this computer.
     pub(super) fn reads_for(&self, book: &str) -> Option<&Item> {
         self.away_open().find(|item| item.begun().is_some_and(|begun| begun.id == book && !begun.is_lost))
+    }
+
+    /// The books of this computer that [`QueueState::reads_for`] finds a job for.
+    fn away_books(&self) -> Vec<AwayBook> {
+        let begun = self.away_open().filter_map(Item::begun).filter(|begun| !begun.is_lost);
+        begun.map(|begun| AwayBook { id: begun.id.clone(), reference: begun.reference.clone() }).collect()
     }
 
     /// What the item had is gone, and the server has it still.
@@ -1279,10 +1288,10 @@ pub(super) fn open(s: &AppState) -> usize {
     s.queue.open() + line_running(s).count() + s.api.line.iter().filter(|i| i.state == LineState::Waiting).count()
 }
 
-/// As [`open`], without what the cloud makes and what waits for the licence: they hold nothing up.
+/// As [`open`], without what the cloud makes and what waits for it or for the licence: they hold nothing up.
 fn to_make(s: &AppState) -> usize {
     let own = s.queue.items.iter().filter(|i| waits_for_licence(s, i)).count();
-    open(s) - s.queue.away_open().count() - own - s.api.line.iter().filter(|i| i.waits_for_licence).count()
+    open(s) - s.queue.away_open().count() - own - s.api.line.iter().filter(|i| i.is_held()).count()
 }
 
 /// The jobs of the line that run, without those that have a row of the app's own: it adds one for every book, training
@@ -1421,7 +1430,11 @@ pub fn settle(s: &mut AppState) -> bool {
         s.queue.refused = false;
     }
     let started = pump(s);
-    api::tell_line(s, takes_turn_since(s), holds_line(s), licence::for_line(s));
+    let books = s.queue.away_books();
+    api::tell_line(
+        s,
+        api::Told { waits_since: takes_turn_since(s), held: holds_line(s), mode: licence::for_line(s), books },
+    );
     // After it: a paused queue holds what was saved too.
     read |= api::keep_line(s);
     s.queue.ask_at = s.queue.refused.then(|| s.queue.ask_at.unwrap_or(s.shell.now + ASK_AGAIN_S));
@@ -2292,6 +2305,19 @@ mod run_tests {
         assert!(!pump(&mut s));
         s.api.line[0].waits_for_licence = true;
         assert_eq!((api::line_waits_since(&s), has_licence_waits(&s)), (None, true));
+        assert!(pump(&mut s) && s.queue.running() == Some(ids[0]));
+    }
+
+    #[test]
+    fn a_job_of_the_line_whose_book_the_cloud_reads_holds_nothing_up_and_says_why() {
+        crate::i18n::set_for_thread(crate::i18n::Lang::En);
+        let (mut s, ids) = with_line(&[2.0], &[1.0]);
+        s.api.line[0].method = "book.resume".into();
+        assert!(!pump(&mut s));
+        s.api.line[0].waits_for_cloud = true;
+        assert_eq!((to_make(&s), has_licence_waits(&s)), (1, false));
+        let said = view::api_row_says(&s, &s.api.line[0]);
+        assert!(said.ends_with(&t("cloud.book_reads")), "{said}");
         assert!(pump(&mut s) && s.queue.running() == Some(ids[0]));
     }
 

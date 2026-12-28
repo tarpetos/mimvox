@@ -74,10 +74,10 @@ impl Queue {
         self.find_by(|item| item["job"] == job)
     }
 
-    /// A job that waits for the licence goes before none.
+    /// A job that waits for something else than its turn goes before none.
     fn find_by(&self, is: impl Fn(&Value) -> bool) -> Option<(usize, &Value)> {
         let at = self.items.iter().position(is)?;
-        let ahead = self.items[..at].iter().filter(|item| !waits_for_licence(item)).count();
+        let ahead = self.items[..at].iter().filter(|item| item["reason"].is_null()).count();
         Some((ahead, &self.items[at]))
     }
 
@@ -85,11 +85,6 @@ impl Queue {
     pub fn find_moved(&self, was: &str, is: impl Fn(&Value) -> bool) -> Option<(usize, &Value)> {
         self.find_by(|item| item["was"] == was && is(item))
     }
-}
-
-/// Whether an item of `GET /queue` is not made before the commercial licence is active again.
-pub fn waits_for_licence(item: &Value) -> bool {
-    item["reason"] == "licence"
 }
 
 pub struct Api {

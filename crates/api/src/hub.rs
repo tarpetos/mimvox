@@ -7,6 +7,7 @@ use serde_json::{Value, json};
 use tokio::sync::{broadcast, mpsc, oneshot};
 
 use crate::line::Line;
+use crate::reads::{self, Reads};
 
 const EVENT_CAPACITY: usize = 4096;
 /// The engine reads stdin lines of up to 64 MiB and treats a longer one as the end of its input.
@@ -43,6 +44,7 @@ pub(crate) struct Slot {
     pub(crate) item: Option<u64>,
     /// Holds the engine's one slot for generation until its answer, which no event announces.
     pub(crate) holds_engine: bool,
+    pub(crate) reads: Option<Reads>,
 }
 
 #[derive(Default)]
@@ -51,6 +53,8 @@ pub(crate) struct Pending {
     /// Jobs the calls started, and those that ended while the answer that names them was still on its way.
     pub(crate) jobs: HashSet<(u64, String)>,
     ended: HashSet<(u64, String)>,
+    /// The books that running jobs of `jobs` read.
+    pub(crate) reading: HashMap<(u64, String), Reads>,
     pub(crate) exited: HashSet<u64>,
     /// Requests of several calls ([`Hub::hold`]).
     pub(crate) held: usize,
@@ -73,6 +77,9 @@ impl Pending {
         {
             let job = (key.0, job.to_owned());
             if !self.ended.remove(&job) {
+                if let Some(reads) = slot.reads {
+                    self.reading.insert(job.clone(), reads.known(result));
+                }
                 self.jobs.insert(job);
             }
         }
@@ -84,6 +91,7 @@ impl Pending {
 
     fn job_ended(&mut self, client: u64, job: &str) {
         let job = (client, job.to_owned());
+        self.reading.remove(&job);
         if !self.jobs.remove(&job) && self.starting() {
             self.ended.insert(job);
         }
@@ -239,17 +247,22 @@ impl Hub {
     /// [`Hub::call`] that tells the id the request goes to the engine with, for a method that names it.
     pub async fn call_with_id(&self, method: &str, params: Value, told: impl FnOnce(u64)) -> Reply {
         check_size(method, &params)?;
-        let client = lock(&self.0.engine).clone().ok_or_else(no_engine)?;
-        let key = (client.id(), client.reserve_id());
-        let rx = {
+        let client = lock(&self.0.engine).clone();
+        let reads = Reads::of(method, &params);
+        let (client, key, rx) = {
             let mut p = lock(&self.0.pending);
+            if reads.as_ref().is_some_and(|reads| p.line.is_away(reads)) {
+                return Err(reads::refused());
+            }
+            let client = client.ok_or_else(no_engine)?;
+            let key = (client.id(), client.reserve_id());
             if p.exited.contains(&key.0) {
                 return Err(exited_error());
             }
             let (tx, rx) = oneshot::channel();
             let (starts_job, holds_engine) = (crate::docs::starts_job(method), method == "voices.design");
-            p.slots.insert(key, Slot { tx: Some(tx), starts_job, item: None, holds_engine });
-            rx
+            p.slots.insert(key, Slot { tx: Some(tx), starts_job, item: None, holds_engine, reads });
+            (client, key, rx)
         };
         let _abandon = Abandon { hub: self, key };
         told(key.1);
@@ -317,6 +330,7 @@ impl Hub {
                 {
                     let mut p = lock(&self.0.pending);
                     p.exited.insert(client);
+                    p.reading.retain(|job, _| job.0 != client);
                     let keys: Vec<_> = p
                         .slots
                         .iter()
@@ -379,13 +393,13 @@ mod tests {
     #[test]
     fn a_job_that_ended_before_its_answer_is_not_waited_for() {
         let mut p = Pending::default();
-        p.slots.insert((1, 1), Slot { tx: None, starts_job: true, item: None, holds_engine: false });
+        p.slots.insert((1, 1), Slot { tx: None, starts_job: true, item: None, holds_engine: false, reads: None });
         p.job_ended(1, "job-1");
         p.answer((1, 1), &Ok(json!({ "job": "job-1" })));
         assert!(!p.working(1) && p.ended.is_empty());
         p.job_ended(1, "job-2");
         assert!(p.ended.is_empty(), "the app's own job");
-        p.slots.insert((1, 2), Slot { tx: None, starts_job: true, item: None, holds_engine: false });
+        p.slots.insert((1, 2), Slot { tx: None, starts_job: true, item: None, holds_engine: false, reads: None });
         p.answer((1, 2), &Ok(json!({ "job": "job-3" })));
         assert!(p.working(1) && !p.working(2), "the next engine does not know it");
     }

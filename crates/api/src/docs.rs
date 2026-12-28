@@ -307,7 +307,7 @@ pub fn spec() -> Value {
                 "reason": {
                     "type": "string",
                     "description": "The cause as a word, where a client acts on it",
-                    "examples": ["loading", "paused", "generation", "book", "cast", "design", "training", "video", "watermark", "media", "queue", "path.denied", "path.no_folder"],
+                    "examples": ["loading", "paused", "generation", "book", "cast", "design", "training", "video", "watermark", "media", "queue", "cloud", "path.denied", "path.no_folder"],
                 },
                 "detail": { "type": "string", "description": "Technical text: the exception, path or tool output" },
             },
@@ -403,7 +403,7 @@ pub fn spec() -> Value {
                     "state": { "type": "string", "enum": ["waiting", "running"] },
                     "title": { "type": "string", "description": "The start of the text, or the file's name" },
                     "was": { "type": "string", "description": "The engine's id the job had until its engine ended, for one that had not waited" },
-                    "reason": { "const": "licence", "description": "Why it waits although others go on: it was sent in Commercial mode, and the licence is not active now" },
+                    "reason": { "enum": ["licence", "cloud"], "description": "Why it waits although others go on. licence: it was sent in Commercial mode, and the licence is not active now. cloud: the cloud reads that book for the app" },
                     "message": { "type": "string", "description": "The reason as a sentence" },
                 } } },
             },

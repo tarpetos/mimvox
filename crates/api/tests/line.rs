@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use mimvox_api::{ApiConfig, EngineEvent, Hub, LineItem, LineMode, LineState};
+use mimvox_api::{ApiConfig, AwayBook, EngineEvent, Hub, LineItem, LineMode, LineState};
 use mimvox_engine_client::path::FullPath;
 use mimvox_engine_client::{EngineClient, EngineConfig, EngineMsg, lock_data_dir};
 use reqwest::{Method, StatusCode};
@@ -1417,4 +1417,87 @@ fn only_what_makes_speech_needs_the_licence() {
     ] {
         assert_eq!(mimvox_api::needs_licence(method, &params), needs, "{method} {params}");
     }
+}
+
+fn moby(reference: Option<&str>) -> AwayBook {
+    AwayBook { id: "moby".into(), reference: reference.map(str::to_owned) }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_book_that_waits_when_the_cloud_takes_it_is_not_read_until_that_ends() {
+    let rig = Rig::new().await;
+    let mut events = rig.hub.subscribe();
+    rig.runs("One.").await;
+    let (_, said) = rig.queue("book.resume", json!({ "id": "moby" })).await;
+    let book = said["job"].as_str().unwrap().to_owned();
+    assert_eq!(said["queued"], true);
+    let own = rig.waits("Own.").await;
+    until(&mut events, "queue.waiting", Some(&own)).await;
+
+    assert!(rig.hub.take_book(moby(None)), "a book that waits is not read yet");
+    let told = until(&mut events, "queue.waiting", Some(&book)).await;
+    assert_eq!(told.last().unwrap().data["reason"], "cloud");
+    let (_, line) = rig.http(Method::GET, "/queue", Value::Null).await;
+    assert_eq!((&line["items"][1]["reason"], &line["items"][2]["reason"]), (&json!("cloud"), &Value::Null));
+    rig.end().await;
+    until(&mut events, "queue.started", Some(&own)).await;
+    rig.end().await;
+    rig.until_line("only the book", |line| line.len() == 1).await;
+    a_while().await;
+    assert!(rig.asked("book.resume").await.is_empty() && rig.hub.line()[0].waits_for_cloud);
+    assert_eq!(rig.hub.line_waits_since(), None, "it holds up nothing of the app");
+
+    rig.hub.set_away_books(vec![]);
+    until(&mut events, "queue.started", Some(&book)).await;
+    assert_eq!(rig.asked("book.resume").await.len(), 1);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn what_reads_a_book_after_the_cloud_took_it_waits_or_is_refused() {
+    let rig = Rig::new().await;
+    assert!(rig.hub.take_book(moby(Some("mine"))));
+    let reads = [("book.resume", json!({ "id": "moby" })), ("book.start", json!({ "title": "Moby", "ref": "mine" }))];
+    for (method, params) in &reads {
+        let (_, said) = rig.queue(method, params.clone()).await;
+        assert_eq!((&said["queued"], &said["ahead"]), (&json!(true), &json!(0)), "{method}");
+        let (status, said) = rig.rpc(method, params.clone()).await;
+        assert_eq!((status, &said["reason"]), (StatusCode::CONFLICT, &json!("cloud")), "{method}");
+    }
+    let (status, said) = rig.queue("book.reread", json!({ "id": "moby" })).await;
+    assert_eq!((status, &said["reason"]), (StatusCode::CONFLICT, &json!("cloud")));
+    let (_, other) = rig.queue("book.resume", json!({ "id": "dracula" })).await;
+    assert_eq!(other["queued"], Value::Null, "another book is read");
+    assert!(rig.asked("book.start").await.is_empty() && rig.asked("book.reread").await.is_empty());
+    assert_eq!(rig.asked("book.resume").await, [json!({ "id": "dracula" })]);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn the_cloud_takes_no_book_that_another_program_reads() {
+    let rig = Rig::new().await;
+    let mut events = rig.hub.subscribe();
+    let slow = json!({ "id": "moby", "text": "hang" });
+    let hub = rig.hub.clone();
+    let asked = tokio::spawn(async move { hub.call("book.resume", slow).await });
+    soon("the request", async {
+        while rig.asked("book.resume").await.is_empty() {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+    })
+    .await;
+    assert!(!rig.hub.take_book(moby(None)), "the engine has not answered");
+    rig.tell("test.answer", json!({})).await;
+    asked.await.unwrap().unwrap();
+    // The fake engine names every book so.
+    let read = || AwayBook { id: "book-1".into(), reference: None };
+    assert!(!rig.hub.take_book(read()));
+    rig.end().await;
+    until(&mut events, "book.done", Some("job-1")).await;
+    assert!(rig.hub.take_book(read()));
+    rig.hub.set_away_books(vec![]);
+
+    let (_, said) = rig.queue("book.resume", json!({ "id": "book-1" })).await;
+    assert_eq!(said["queued"], Value::Null);
+    assert!(!rig.hub.take_book(read()), "a job of the line");
+    let (_, said) = rig.queue("book.resume", json!({ "id": "book-1" })).await;
+    assert_eq!(said["reason"], Value::Null, "a refused take holds nothing");
 }

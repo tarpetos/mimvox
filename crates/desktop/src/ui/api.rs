@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use mimvox_api::host::{Host, HostError, HostStatus, Listen};
 use mimvox_api::token::{self, TokenSource};
-use mimvox_api::{ApiConfig, Hub, LineItem, LineMode, LineState};
+use mimvox_api::{ApiConfig, AwayBook, Hub, LineItem, LineMode, LineState};
 use rune::TextEdit;
 use serde_json::{Value, json};
 
@@ -89,13 +89,26 @@ pub enum Status {
     Failed(Said),
 }
 
+#[derive(Clone, PartialEq)]
+pub struct Told {
+    /// When the app's oldest waiting item was added.
+    pub waits_since: Option<f64>,
+    /// Nothing may start.
+    pub held: bool,
+    pub mode: LineMode,
+    /// The books whose chapters the cloud reads.
+    pub books: Vec<AwayBook>,
+}
+
 pub struct ApiState {
     /// Every engine the app starts is attached here, so the API shares it.
     pub hub: Hub,
     /// The jobs in the hub's line, oldest first, as the screens show them.
     pub line: Vec<LineItem>,
     /// What the hub knows of the app's own queue.
-    told: Option<(Option<f64>, bool, LineMode)>,
+    told: Option<Told>,
+    #[cfg(test)]
+    pub is_reading: bool,
     /// The data folder that the hub keeps its line in.
     pub kept_in: Option<FullPath>,
     pub prefs: Prefs,
@@ -122,6 +135,8 @@ impl Default for ApiState {
             hub,
             line: Vec::new(),
             told: None,
+            #[cfg(test)]
+            is_reading: false,
             kept_in: None,
             prefs: Prefs::default(),
             prefs_read: false,
@@ -165,14 +180,24 @@ pub fn read_line(s: &mut AppState) -> bool {
     changed
 }
 
-/// Tells the line when the app's oldest waiting item was added, whether nothing may start, and the mode.
-pub fn tell_line(s: &mut AppState, waits_since: Option<f64>, held: bool, mode: LineMode) {
-    let now = Some((waits_since, held, mode));
-    if s.api.told != now {
-        s.api.told = now;
-        s.api.hub.set_line_mode(mode);
-        s.api.hub.set_other_queue(waits_since, held);
+pub fn tell_line(s: &mut AppState, now: Told) {
+    if s.api.told.as_ref() != Some(&now) {
+        s.api.hub.set_away_books(now.books.clone());
+        s.api.hub.set_line_mode(now.mode);
+        s.api.hub.set_other_queue(now.waits_since, now.held);
+        s.api.told = Some(now);
     }
+}
+
+/// Keeps other programs from reading the book, until the next [`tell_line`] says which ones the cloud reads. False when
+/// one of them reads it now.
+pub fn take_book(s: &mut AppState, book: AwayBook) -> bool {
+    #[cfg(test)]
+    if s.api.is_reading {
+        return false;
+    }
+    s.api.told = None;
+    s.api.hub.take_book(book)
 }
 
 /// Only with an engine: without one, the lock of the folder and the line saved there can be mimvox-server's.
@@ -198,7 +223,7 @@ pub fn line_keeper(s: &AppState) -> Option<Hub> {
 }
 
 pub fn line_waits_since(s: &AppState) -> Option<f64> {
-    s.api.line.iter().find(|i| i.state == LineState::Waiting && !i.waits_for_licence).map(|i| i.added)
+    s.api.line.iter().find(|i| i.state == LineState::Waiting && !i.is_held()).map(|i| i.added)
 }
 
 pub fn leave_line(s: &mut AppState, id: &str) {
@@ -481,7 +506,7 @@ mod tests {
         let mut s = AppState::default();
         let told = |s: &mut AppState| {
             queue::settle(s);
-            let (since, held, _) = s.api.told.unwrap();
+            let Told { waits_since: since, held, .. } = s.api.told.clone().unwrap();
             (since, held)
         };
         assert_eq!(told(&mut s), (None, false));

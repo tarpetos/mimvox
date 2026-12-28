@@ -7,6 +7,7 @@ pub mod host;
 mod hub;
 mod line;
 mod openai;
+mod reads;
 pub mod token;
 
 use std::convert::Infallible;
@@ -35,6 +36,7 @@ pub use docs::commercial_voice_models;
 pub use files::{UPLOAD_MAX_AGE, prune_uploads, uploads_dir};
 pub use hub::{EngineEvent, EngineExit, Hub, Reply};
 pub use line::{LICENCE, LineItem, LineMode, LineState, needs_licence};
+pub use reads::AwayBook;
 
 pub const DEFAULT_BIND: &str = "127.0.0.1:8765";
 pub const DEFAULT_MAX_UPLOAD_BYTES: u64 = 2 << 30;
@@ -284,6 +286,8 @@ async fn queue(State(st): State<AppState>) -> Json<Value> {
         }
         if i.waits_for_licence {
             (out["reason"], out["message"]) = (line::LICENCE.into(), line::LICENCE_SAID.into());
+        } else if i.waits_for_cloud {
+            (out["reason"], out["message"]) = (reads::CLOUD.into(), reads::CLOUD_SAID.into());
         }
         out
     };

@@ -17,7 +17,7 @@ use super::licence::{self, Item, Pick};
 use super::shell::{self, EngineStatus, VoiceInfo};
 use super::theme::{Palette, motion, radius, ty};
 use super::voices::kit;
-use super::{playbar, queue};
+use super::{api, playbar, queue};
 use crate::engine::EngineMsg;
 use crate::engine::path::FullPath;
 use crate::engine::protocol::{
@@ -27,6 +27,7 @@ use crate::engine::protocol::{
 use crate::i18n::{Said, grouped, t, tf, tn};
 use crate::state::{AppState, Screen};
 use crate::ui::queue::{Status, books::Step};
+use mimvox_api::AwayBook;
 use rune::{Align, El, GrowthSpec, ScrollSpec, TextEdit, col, el, row, text};
 use serde_json::{Value, json};
 use std::borrow::Cow;
@@ -2124,6 +2125,12 @@ fn read_book(s: &mut AppState) {
         Press::Cloud(go) => {
             if let Ok((new, draft)) = cloud_job(s) {
                 let begun = begun(s);
+                let book = begun.as_ref().map(|(begun, _)| (begun.id.clone(), begun.reference.clone()));
+                if let Some((id, reference)) = book
+                    && !api::take_book(s, AwayBook { id, reference })
+                {
+                    return shell::toast(s, Tone::Warning, t("cloud.book_pause"));
+                }
                 let sent = chooser::send(s, go, new, draft);
                 if let (Some(id), Some((begun, folder))) = (sent, begun) {
                     keep_settings(s, &begun.id);
@@ -2140,7 +2147,16 @@ fn begun(s: &AppState) -> Option<(queue::Begun, Option<PathBuf>)> {
     let b = linked(s)?;
     let sent = unread(s).into_iter().map(|(at, c)| queue::Sent { number: at as u32 + 1, key: c.key() }).collect();
     let folder = b.folder.clone().filter(|_| has_files(s));
-    Some((queue::Begun { id: b.id.clone(), sent, asks_m4b: s.book.m4b, ..Default::default() }, folder))
+    Some((
+        queue::Begun {
+            id: b.id.clone(),
+            reference: b.reference.clone(),
+            sent,
+            asks_m4b: s.book.m4b,
+            ..Default::default()
+        },
+        folder,
+    ))
 }
 
 /// The book goes on with what the screen shows, as when it is read on here.
@@ -7065,6 +7081,39 @@ mod away_tests {
         let mut s = ready(SIZES);
         begin(&mut s);
         s
+    }
+
+    #[test]
+    fn no_other_program_reads_a_book_while_the_cloud_reads_it() {
+        let mut s = begun_book();
+        s.book.project.as_mut().unwrap().reference = Some("script".into());
+        let ask = |s: &AppState, method: &str, params: Value| {
+            let runtime = tokio::runtime::Builder::new_current_thread().build().unwrap();
+            // Without an engine nothing else than the book keeps the request from its `not_ready`.
+            runtime.block_on(s.api.hub.call(method, params)).unwrap_err().reason
+        };
+        let asks = |s: &AppState| {
+            [("book.resume", json!({ "id": "moby" })), ("book.start", json!({ "ref": "script" }))]
+                .map(|(method, params)| ask(s, method, params))
+        };
+        assert_eq!(asks(&s), [None, None]);
+        send_begun(&mut s);
+        assert_eq!(asks(&s), [Some("cloud".into()), Some("cloud".into())], "from the press on");
+        queue::settle(&mut s);
+        assert_eq!(asks(&s), [Some("cloud".into()), Some("cloud".into())]);
+        s.queue.stopped(s.queue.items[0].id);
+        queue::settle(&mut s);
+        assert_eq!(asks(&s), [None, None]);
+    }
+
+    #[test]
+    fn a_book_that_another_program_reads_is_not_sent() {
+        let mut s = begun_book();
+        s.settings.cloud_consent.insert(cloud::Kind::Book, 1);
+        s.api.is_reading = true;
+        choose(&mut s, 0);
+        read_book(&mut s);
+        assert_eq!((s.queue.items.len(), toasts(&s)), (0, vec!["This book is being read here. Pause it first."]));
     }
 
     #[test]

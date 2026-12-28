@@ -178,19 +178,22 @@ the others. The queue starts one job at a time, in the order they came.
   `voices.reference_from_media`. When the user chose Personal mode, in the app or with `licence use personal`, it is made
   in that mode. A request of `/v1/audio` does not wait for the licence: the change of the mode ends the engine, and the
   request with it.
+- **A book that the cloud reads for the app.** While that lasts its chapters are not read here: a `book.resume` of it, or
+  a `book.start` with its `ref`, waits in the queue without holding others up, as a job without the licence does, with
+  the reason `cloud`. Without `queue`, and for `book.reread`, the answer is `busy` with that reason.
 - **When it is tried.** After an event that may have freed the engine, else every 10 s.
 - **`GET /queue`** -> `{"paused","items":[{"job","method","added","state":"waiting"|"running","title"}]}`, oldest first;
   `added` is in Unix seconds, `title` the start of the text (300 characters) or the file's name. A job the engine took
   at once is listed under the engine's id while it runs; `"was":"job-5"` is that id after the engine ended and the job
   got its `queue-N`. The next engine gives `job-5` to another job. An item that waits for the licence has
-  `"reason":"licence"` and a `message` that says it.
+  `"reason":"licence"`, one whose book the cloud reads `"reason":"cloud"`, and a `message` that says it.
 - **`DELETE /queue/{job}`** -> `{"cancelled":true}`: takes a waiting job out; one that runs is cancelled by its method's
   `*.cancel` and ends with its own event. 404 when it is not in the queue.
 - **Events**, all with the job's `queue-N`:
 
   | Event | |
   | --- | --- |
-  | `queue.waiting` | `{"ahead"}`, when it joins, and again when the engine ended during the job. Then with `"was":"job-5"` for a job that had not waited: from now on `queue-N` is its id. Again with `"reason":"licence"` and a `message` when the job begins to wait for the licence, and without them when it no longer does |
+  | `queue.waiting` | `{"ahead"}`, when it joins, and again when the engine ended during the job. Then with `"was":"job-5"` for a job that had not waited: from now on `queue-N` is its id. Again with `"reason":"licence"` or `"cloud"` and a `message` when the job begins to wait for the licence or the cloud, and without them when it no longer does |
   | `queue.started` | the engine's answer without `job`, before the first event of the job |
   | `queue.done` | the engine's answer without `job`, for a method that made nothing (`job` null: `book.cast` of speakers found before, `book.start` of a finished book) or whose answer is its result (`voices.design`). It ends the job, with no `queue.started` before it |
   | `queue.error` | `{"code","message","reason"?,"detail"?}`: it could not start, was taken out (`cancelled`), or does not go on after the end of its engine (`internal`). It ends the job |

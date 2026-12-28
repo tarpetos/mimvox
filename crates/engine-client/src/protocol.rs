@@ -1632,6 +1632,9 @@ pub struct BookChapterRow {
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct BookSummary {
     pub id: String,
+    /// The name its client started it with.
+    #[serde(default, rename = "ref")]
+    pub reference: Option<String>,
     #[serde(default)]
     pub title: String,
     #[serde(default)]

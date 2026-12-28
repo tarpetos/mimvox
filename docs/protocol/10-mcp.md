@@ -51,7 +51,7 @@ talk it into sending texts and voices to a stranger's computer. They are refused
 - `timeout_s` counts the time in the queue too: a call never lasts longer than it says. A tool that waits past it
   answers with the job, which goes on: `state` `running`, or `waiting` with `ahead` (the jobs before it), `queue_paused`
   (the queue is held in the app) and a `message` with what to do next. With `reason` `licence` it waits for the commercial
-  licence ([The queue](09-http-api.md#the-queue)).
+  licence, with `cloud` until the cloud has read that book for the app ([The queue](09-http-api.md#the-queue)).
 - Cancelling a tool call cancels its job (`tts.cancel`, `voices.design_cancel`, `voices.media_cancel`, `book.cast_cancel`,
   `redub.cancel` or `video.cancel`), or takes it out of the queue.
 - **`job_status`** without `job` is `GET /queue`; with it, `started` is what the job's method answered, for a job that

@@ -14,6 +14,8 @@ use crate::hub::{
     no_engine,
 };
 
+use crate::reads::{AwayBook, CLOUD, CLOUD_SAID, Reads};
+
 pub(crate) mod store;
 
 const MAX_WAITING: usize = 100;
@@ -50,6 +52,15 @@ pub struct LineItem {
     pub was: Option<String>,
     /// It was sent in Commercial mode and is not made without the licence.
     pub waits_for_licence: bool,
+    /// It reads a book whose chapters are made elsewhere now ([`Hub::set_away_books`]).
+    pub waits_for_cloud: bool,
+}
+
+impl LineItem {
+    /// It is not made at its turn, and holds nothing up.
+    pub fn is_held(&self) -> bool {
+        self.waits_for_licence || self.waits_for_cloud
+    }
 }
 
 /// The mode of the program that owns the line.
@@ -138,6 +149,7 @@ pub(crate) struct Line {
     other_since: Option<f64>,
     held: bool,
     mode: LineMode,
+    away_books: Vec<AwayBook>,
     /// The engine refused the first item: when to ask it again, if nothing happens before that could change its answer.
     refused: Option<Instant>,
     /// Something did happen while the engine was asked.
@@ -433,15 +445,29 @@ impl Line {
             && needs_licence(&item.method, &item.params)
     }
 
-    /// The jobs before the one at `at`; one that waits for the licence holds nothing up.
+    pub(crate) fn is_away(&self, reads: &Reads) -> bool {
+        self.away_books.iter().any(|book| reads.is(book))
+    }
+
+    fn waits_for_cloud(&self, item: &Item) -> bool {
+        item.state == State::Waiting && Reads::of(&item.method, &item.params).is_some_and(|reads| self.is_away(&reads))
+    }
+
+    /// Why the item is not made at its turn: the `reason` and what it says. It holds nothing up.
+    fn waits_for(&self, item: &Item) -> Option<(&'static str, &'static str)> {
+        let licence = self.waits_for_licence(item).then_some((LICENCE, LICENCE_SAID));
+        licence.or_else(|| self.waits_for_cloud(item).then_some((CLOUD, CLOUD_SAID)))
+    }
+
+    /// The jobs before the one at `at` that hold it up.
     fn ahead(&self, at: usize) -> usize {
-        self.items[..at].iter().filter(|i| !self.waits_for_licence(i)).count()
+        self.items[..at].iter().filter(|i| self.waits_for(i).is_none()).count()
     }
 
     fn place(&self, at: usize) -> Value {
         let mut data = json!({ "ahead": self.ahead(at) });
-        if self.waits_for_licence(&self.items[at]) {
-            (data["reason"], data["message"]) = (LICENCE.into(), LICENCE_SAID.into());
+        if let Some((reason, said)) = self.waits_for(&self.items[at]) {
+            (data["reason"], data["message"]) = (reason.into(), said.into());
         }
         data
     }
@@ -461,7 +487,7 @@ impl Line {
         {
             return None;
         }
-        let next = self.items.iter().position(|i| !self.waits_for_licence(i))?;
+        let next = self.items.iter().position(|i| self.waits_for(i).is_none())?;
         self.may_go(self.items[next].added).then_some(next)
     }
 }
@@ -578,7 +604,8 @@ impl Line {
 fn begin(p: &mut Pending, at: usize, key: (u64, u64)) -> (String, Arc<Value>) {
     let item = &mut p.line.items[at];
     (item.state, item.let_go) = (State::Starting(key.0), false);
-    p.slots.insert(key, Slot { tx: None, starts_job: item.method != DESIGN, item: Some(item.n), holds_engine: false });
+    let (starts_job, reads) = (item.method != DESIGN, Reads::of(&item.method, &item.params));
+    p.slots.insert(key, Slot { tx: None, starts_job, item: Some(item.n), holds_engine: false, reads });
     p.line.freed = false;
     let item = &p.line.items[at];
     (item.method.clone(), item.params.clone())
@@ -598,6 +625,7 @@ impl Hub {
                 state: if i.runs() || i.designs() { LineState::Running } else { LineState::Waiting },
                 was: i.was.clone(),
                 waits_for_licence: line.waits_for_licence(i),
+                waits_for_cloud: line.waits_for_cloud(i),
             })
         };
         line.items.iter().filter_map(shown).collect()
@@ -606,7 +634,7 @@ impl Hub {
     /// When the oldest that waits was added, unix seconds.
     pub fn line_waits_since(&self) -> Option<f64> {
         let line = &lock(&self.0.pending).line;
-        line.items.iter().find(|i| !(i.runs() || i.designs() || line.waits_for_licence(i))).map(|i| i.added)
+        line.items.iter().find(|i| !(i.runs() || i.designs() || line.waits_for(i).is_some())).map(|i| i.added)
     }
 
     /// Takes a waiting job out, or cancels one that runs. False when the line has no such job.
@@ -679,14 +707,42 @@ impl Hub {
 
     /// The mode that jobs are sent and made in from now on. Without the licence those of Commercial mode wait.
     pub fn set_line_mode(&self, mode: LineMode) {
+        self.change_rules(|p| p.line.mode = mode);
+    }
+
+    /// The books whose chapters are made elsewhere from now on: what the line and other programs ask for them waits or
+    /// is refused as `busy`.
+    pub fn set_away_books(&self, books: Vec<AwayBook>) {
+        self.change_rules(|p| p.line.away_books = books);
+    }
+
+    /// Adds one to [`Hub::set_away_books`] before its chapters are ordered. False, and nothing changes, when a request
+    /// that came through the hub reads it already.
+    pub fn take_book(&self, book: AwayBook) -> bool {
+        self.change_rules(|p| {
+            let asked = p.slots.values().filter_map(|slot| slot.reads.as_ref());
+            if asked.chain(p.reading.values()).any(|reads| reads.is(&book)) {
+                return false;
+            }
+            if !p.line.away_books.contains(&book) {
+                p.line.away_books.push(book);
+            }
+            true
+        })
+    }
+
+    /// Tells of the jobs that begin or cease to wait because of the change.
+    fn change_rules<T>(&self, change: impl FnOnce(&mut Pending) -> T) -> T {
         let mut after = After::default();
+        let out;
         {
-            let line = &mut lock(&self.0.pending).line;
-            let waited: Vec<bool> = line.items.iter().map(|i| line.waits_for_licence(i)).collect();
-            line.mode = mode;
+            let p = &mut *lock(&self.0.pending);
+            let waited: Vec<_> = p.line.items.iter().map(|i| p.line.waits_for(i)).collect();
+            out = change(p);
+            let line = &p.line;
             for (at, waited) in waited.into_iter().enumerate() {
                 let item = &line.items[at];
-                if line.waits_for_licence(item) != waited {
+                if line.waits_for(item) != waited {
                     self.emit("queue.waiting", item.id.as_deref(), &line.place(at));
                     after.changed = true;
                 }
@@ -696,6 +752,7 @@ impl Hub {
             self.may_be_free();
         }
         self.finish(after);
+        out
     }
 
     /// Runs after every change of the line. Set once.
@@ -912,7 +969,8 @@ impl Hub {
             item.commercial = p.line.mode == LineMode::Commercial;
             let (n, at) = (item.n, p.line.items.len());
             let mut goes = None;
-            if p.line.ahead(at) == 0 && p.line.may_go(item.added) {
+            let is_away = p.line.waits_for_cloud(&item);
+            if !is_away && p.line.ahead(at) == 0 && p.line.may_go(item.added) {
                 let engine = self.engine().filter(|_| !no_live_engine).ok_or_else(no_engine)?;
                 goes = (!p.line.away).then_some(engine);
             }

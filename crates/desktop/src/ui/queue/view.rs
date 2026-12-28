@@ -146,7 +146,7 @@ pub(in crate::ui) fn where_it_waits(s: &AppState, id: u64) -> String {
     }
     let made = |turn: &Turn| match turn {
         Turn::Own(item) => !super::waits_for_licence(s, item),
-        Turn::Line(job) => !job.waits_for_licence,
+        Turn::Line(job) => !job.is_held(),
     };
     let before = running + super::waiting(s).into_iter().filter(made).position(|turn| its(&turn)).unwrap_or(0);
     let place = if before > 0 { tf("queue.in_line", &[("n", &before)]) } else { t("book.in_queue") };
@@ -769,13 +769,20 @@ pub(super) fn api_work(method: &str) -> (Option<String>, Option<String>) {
     (Some(label), what)
 }
 
-fn api_row(s: &AppState, p: Palette, job: &LineItem) -> El {
-    let (label, what) = api_work(&job.method);
+/// What it is, and why it is not made at its turn.
+pub(super) fn api_row_says(s: &AppState, job: &LineItem) -> String {
+    let what = api_work(&job.method).1;
     let voice =
         job.voice_id.as_ref().and_then(|id| s.shell.voices.iter().find(|v| v.id == *id)).map(|v| v.name.clone());
     let waits = job.waits_for_licence.then(|| t("queue.waits_licence"));
-    let ink = if waits.is_some() { p.warn } else { p.text_faint };
-    let said = what.into_iter().chain(voice).chain([t("queue.from_api")]).chain(waits).collect::<Vec<_>>().join(" · ");
+    let waits = waits.or_else(|| job.waits_for_cloud.then(|| t("cloud.book_reads")));
+    what.into_iter().chain(voice).chain([t("queue.from_api")]).chain(waits).collect::<Vec<_>>().join(" · ")
+}
+
+fn api_row(s: &AppState, p: Palette, job: &LineItem) -> El {
+    let label = api_work(&job.method).0;
+    let said = api_row_says(s, job);
+    let ink = if job.is_held() { p.warn } else { p.text_faint };
     let name = text(one_line(&job.title)).key("queue-name").font(ty::LABEL).color(p.text);
     let title = row()
         .w_full()
@@ -1216,6 +1223,7 @@ pub(in crate::ui) fn demo_job(id: &str, method: &str, title: &str, added: f64, s
         state,
         was: None,
         waits_for_licence: false,
+        waits_for_cloud: false,
     }
 }
 
