@@ -9,6 +9,7 @@ use crate::ui::away::{Where, pack};
 use crate::ui::cloud::chooser::{self, Bar, Chooser, Go, Order, Press, Rules};
 use crate::ui::cloud::{self, Lack};
 use crate::ui::components::{Button, Tone, icons};
+use crate::ui::normox;
 use crate::ui::shell;
 use crate::ui::theme::Palette;
 use rune::{El, col, el, row};
@@ -18,6 +19,8 @@ pub enum Chosen {
     Rest {
         id: u64,
         draft: pack::Draft,
+        /// Whether Normox was to read the job before.
+        had_normox: bool,
     },
     Row {
         /// The row when the menu opened.
@@ -72,8 +75,8 @@ pub(in crate::ui) fn said_again(s: &mut AppState) {
     s.queue.measured.take_if(|measured| measured.is_refused());
     s.queue.chosen = s.queue.chosen.take().map(|chosen| match chosen {
         Chosen::Row { item, .. } => Chosen::row(s, *item),
-        Chosen::Rest { id, draft } => {
-            Chosen::Rest { id, draft: pack::Draft { language: lang().code().to_owned(), ..draft } }
+        Chosen::Rest { id, draft, had_normox } => {
+            Chosen::Rest { id, draft: pack::Draft { language: lang().code().to_owned(), ..draft }, had_normox }
         }
     });
 }
@@ -104,13 +107,18 @@ fn lacks(s: &AppState) -> Option<Lack> {
 fn says(s: &AppState) -> Option<String> {
     match s.queue.chosen.as_ref()? {
         Chosen::Row { made: Some(Ok(made)), .. } => made.says.clone(),
+        Chosen::Rest { draft, had_normox, .. } => match draft.has_normox() {
+            now if now == *had_normox => None,
+            true => Some(t("cloud.rest_normox_on")),
+            false => Some(t("cloud.rest_normox_off")),
+        },
         _ => None,
     }
 }
 
 fn order(s: &AppState) -> Option<Order> {
     match s.queue.chosen.as_ref().filter(|_| s.screen == Screen::Queue)? {
-        Chosen::Rest { id, draft } => {
+        Chosen::Rest { id, draft, .. } => {
             s.queue.get(*id).filter(|item| cloud::has_rest(s, item))?;
             Order::book(draft)
         }
@@ -172,13 +180,28 @@ fn open(s: &mut AppState, id: u64) {
             let Some(draft) = cloud::rest(s, id) else {
                 return shell::toast(s, Tone::Danger, t("cloud.failed_missing_input"));
             };
-            Chosen::Rest { id, draft }
+            Chosen::Rest { id, had_normox: draft.has_normox(), draft }
         };
         chooser::pick(s, of, None, Where::Here);
         s.queue.chosen = Some(chosen);
+        follow_normox(s);
     }
     let order = order(s);
     chooser::open(s, of, order.as_ref());
+}
+
+/// The rest of a book is read with Normox as that is set now. True when that changed what is to be sent. An engine that
+/// is not ready has not said which languages Normox reads.
+fn follow_normox(s: &mut AppState) -> bool {
+    let Some(Chosen::Rest { draft, .. }) = &s.queue.chosen else { return false };
+    let now = normox::wanted(s, draft.recipe.params["language"].as_str().unwrap_or_default());
+    if !cloud::is_ready(s) || draft.has_normox() == now {
+        return false;
+    }
+    if let Some(Chosen::Rest { draft, .. }) = &mut s.queue.chosen {
+        draft.set_normox(now);
+    }
+    true
 }
 
 /// Without a menu and a choice nothing is to be sent.
@@ -188,7 +211,7 @@ pub(super) fn follow(s: &mut AppState) -> bool {
         measure::follow(s, &item);
     }
     // The consent's Yes is a press, which looks at the row itself.
-    let turned = !cloud::is_asking(s) && has_turned(s, false);
+    let turned = !cloud::is_asking(s) && (has_turned(s, false) || follow_normox(s));
     let order = s.queue.chooser.needs_order().then(|| order(s)).flatten();
     let turned = chooser::follow(s, of, order.as_ref(), true) || turned;
     if !s.queue.chooser.needs_order() {
@@ -236,6 +259,7 @@ fn send(s: &mut AppState) {
     if has_turned(s, true) || is_stale(s) {
         return;
     }
+    follow_normox(s);
     let order = order(s);
     if let Press::Cloud(go) = pressed.go(s, order.as_ref()) {
         hand_over(s, go);
@@ -255,7 +279,7 @@ fn is_stale(s: &mut AppState) -> bool {
 
 fn hand_over(s: &mut AppState, go: Go) {
     match &s.queue.chosen {
-        Some(Chosen::Rest { id, draft }) => {
+        Some(Chosen::Rest { id, draft, .. }) => {
             let (id, draft) = (*id, draft.clone());
             chooser::send_rest(s, go, id, draft);
         }
@@ -272,7 +296,7 @@ fn hand_over(s: &mut AppState, go: Go) {
 }
 
 pub(super) fn demo(s: &mut AppState, id: u64, draft: pack::Draft, is_open: bool) {
-    s.queue.chosen = Some(Chosen::Rest { id, draft });
+    s.queue.chosen = Some(Chosen::Rest { id, had_normox: draft.has_normox(), draft });
     let order = order(s);
     chooser::pick(s, of, order.as_ref(), Where::Cloud { tier: 1 });
     s.queue.chooser.choosing = is_open;
@@ -391,6 +415,58 @@ mod tests {
         assert_eq!((rt.state.queue.items.len(), &item.path), (2, &before.path));
         assert!(rt.state.queue.chosen.is_none() && !has(&rt, "queue-rest-send") && !has(&rt, &button));
         assert_eq!(rt.state.queue.chooser.place(), Where::Here);
+    }
+
+    /// [`ended`], for a book in English that was sent with Normox or without.
+    fn ended_with(normox: bool) -> (AppState, Folder, u64) {
+        let (mut s, folder, id) = ended();
+        s.shell.normox_languages = vec!["en".into()];
+        let mut params = queue::view::demo_book_params(5, 10_000);
+        (params["language"], params["normox"]) = ("en".into(), normox.into());
+        let work = folder.dir().join("away").child(id.to_string()).unwrap();
+        let recipe = serde_json::to_vec(&pack::book(params, "zonos").recipe).unwrap();
+        work.join("recipe.json").write(recipe).unwrap();
+        (s, folder, id)
+    }
+
+    #[test]
+    fn the_rest_of_a_book_is_read_with_normox_as_it_is_set_now_and_the_menu_says_so() {
+        let _heavy = heavy();
+        let cases = [(true, false, "cloud.rest_normox_off"), (false, true, "cloud.rest_normox_on")];
+        for (before, now, says) in cases {
+            for is_other in [true, false] {
+                let (mut s, _folder, id) = ended_with(before);
+                s.normox.on = if is_other { now } else { before };
+                let mut rt = window(s);
+                click(&mut rt, &format!("queue-rest-{id}"));
+                let said = said(&rt, "queue-where-under");
+                assert_eq!(said, if is_other { vec![t(says)] } else { vec![] }, "{before} {is_other}");
+                click(&mut rt, "queue-where-cloud-0");
+                let Some(Chosen::Rest { draft, .. }) = &rt.state.queue.chosen else { panic!("a priced rest") };
+                let wanted = if is_other { now } else { before };
+                assert_eq!(draft.has_normox(), wanted);
+                click(&mut rt, "queue-rest-send");
+                let item = rt.state.queue.get(id).unwrap();
+                assert_eq!((item.status, item.away.as_ref().unwrap().normox), (Status::Running, Some(wanted)));
+            }
+        }
+    }
+
+    #[test]
+    fn a_rest_whose_normox_changed_after_the_price_is_not_sent() {
+        let _heavy = heavy();
+        let (mut s, _folder, id) = ended_with(true);
+        s.normox.on = true;
+        let mut rt = window(s);
+        click(&mut rt, &format!("queue-rest-{id}"));
+        click(&mut rt, "queue-where-cloud-0");
+        rt.update(|s, _| {
+            s.normox.on = false;
+            send(s);
+        });
+        assert_eq!(rt.state.queue.get(id).unwrap().status, Status::Failed);
+        draw(&mut rt);
+        assert!(!has(&rt, "queue-rest-send"), "the user chooses again");
     }
 
     #[test]

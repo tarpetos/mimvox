@@ -691,6 +691,8 @@ fn an_item_is_added_only_for_what_the_cloud_makes_now() {
     let none = pack::Draft { recipe: Recipe { texts: vec![], ..draft_of("a").recipe }, ..draft_of("a") };
     assert!(add(&mut t.s, new("a"), none, &offer).is_none(), "no text");
     assert!(add(&mut t.s, new("a"), pack::speak(json!({ "text": "a" }), "auto"), &offer).is_none());
+    let unread = pack::speak(json!({ "text": "a", "normox": true }), "zonos");
+    assert!(add(&mut t.s, new("a"), unread, &offer).is_none(), "Normox was to read it here, and did not");
     assert!(super::super::offers(&t.s, JobKind::Speak, "auto", &[5]).is_empty());
     licence::demo(&mut t.s, true, false);
     assert!(super::super::offers(&t.s, JobKind::Speak, "zonos", &[5]).is_empty());

@@ -139,6 +139,9 @@ pub struct Away {
     /// never asked to start it; else only a press makes it here.
     #[serde(default, with = "books::whole", skip_serializing_if = "Option::is_none")]
     pub was: Option<Box<Item>>,
+    /// Whether Normox reads the rest of a book, as the press for it said. The recipe has the job's before until then.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub normox: Option<bool>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -1535,6 +1538,7 @@ pub(super) mod tests {
             checked: false,
             starting: false,
             was: None,
+            normox: None,
         };
         New { kind, away: Some(away), ..new(text) }
     }

@@ -2365,6 +2365,8 @@
   "cloud.came_back.other": "{n} 크레딧이 반환됨",
   "cloud.make_here": "여기서 만들기",
   "cloud.one_machine": "하나의 M4B 파일과 등장인물 목소리는 한 대의 컴퓨터가 만들므로 속도는 하나뿐입니다.",
+  "cloud.rest_normox_off": "지금은 Normox가 꺼져 있으므로 클라우드가 이 장들을 적힌 그대로 읽습니다.",
+  "cloud.rest_normox_on": "지금은 Normox가 켜져 있으므로 이 장들의 숫자, 날짜, 단위도 Normox가 읽습니다.",
   "cloud.no_characters": "클라우드는 아직 책에서 누가 말하는지 찾을 수 없으므로 등장인물 목소리를 쓰는 책은 이 컴퓨터에서 만듭니다.",
   "cloud.book_sent": "책을 클라우드로 보냈습니다. 대기열 탭에서 확인하세요.",
   "cloud.book_part": "{all}개 장 중 {done}개가 도착했습니다.",

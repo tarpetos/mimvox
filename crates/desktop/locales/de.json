@@ -2442,6 +2442,8 @@
   "cloud.came_back.other": "{n} Credits kamen zurück",
   "cloud.make_here": "Hier erstellen",
   "cloud.one_machine": "Eine einzelne M4B-Datei und Figurenstimmen macht ein einziger Rechner, daher gibt es nur eine Geschwindigkeit.",
+  "cloud.rest_normox_off": "Normox ist jetzt aus, daher liest die Cloud diese Kapitel so, wie sie geschrieben sind.",
+  "cloud.rest_normox_on": "Normox ist jetzt an und liest daher auch die Zahlen, Daten und Einheiten in diesen Kapiteln.",
   "cloud.no_characters": "Die Cloud kann noch nicht erkennen, wer in einem Buch spricht. Ein Buch mit Figurenstimmen entsteht deshalb auf diesem Computer.",
   "cloud.book_sent": "Das Buch ist in der Cloud. Verfolgen Sie es im Tab „Warteschlange“.",
   "cloud.book_part": "{done} von {all} Kapiteln sind angekommen.",

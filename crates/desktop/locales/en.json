@@ -2442,6 +2442,8 @@
   "cloud.came_back.other": "{n} credits came back",
   "cloud.make_here": "Make it here",
   "cloud.one_machine": "One M4B file and character voices are made by one machine, so there is one speed.",
+  "cloud.rest_normox_off": "Normox is off now, so the cloud reads these chapters as they are written.",
+  "cloud.rest_normox_on": "Normox is on now, so it also reads the numbers, dates and units in these chapters.",
   "cloud.no_characters": "The cloud cannot find who speaks in a book yet, so a book with character voices is made on this computer.",
   "cloud.book_sent": "The book went to the cloud. Follow it in the Queue tab.",
   "cloud.book_part": "{done} of {all} chapters arrived.",

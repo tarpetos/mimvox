@@ -53,7 +53,7 @@ fn asks(draft: &pack::Draft) -> Option<u64> {
 impl Order {
     /// Characters of each of the recipe's texts.
     pub fn speak(draft: &pack::Draft) -> Option<Order> {
-        Order::of_text(Kind::Speak, draft)
+        (!draft.lacks_words()).then(|| Order::of_text(Kind::Speak, draft))?
     }
 
     /// Characters of each part's chapters.

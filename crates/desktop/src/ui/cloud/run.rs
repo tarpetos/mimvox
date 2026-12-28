@@ -195,7 +195,7 @@ fn pack_again(s: &mut AppState, item: &Item, away: &Away) {
     let (draft, why) = match item.kind {
         Kind::Speak | Kind::Book if away.was.is_some() => (row_again(s, away), texts::failed("missing_input")),
         Kind::Speak => (Some(pack::speak(item.params.clone(), &away.model)), String::new()),
-        Kind::Book => (super::rest(s, item.id), texts::failed("missing_input")),
+        Kind::Book => (rest_again(s, item.id, away), texts::failed("missing_input")),
         Kind::Dub => (dub_again(item, &away.model), t("cloud.media_changed")),
         Kind::Train => (training(s, item), texts::no_files(item.kind)),
         Kind::Design | Kind::Cast | Kind::Role => (None, texts::failed("missing_input")),
@@ -204,6 +204,13 @@ fn pack_again(s: &mut AppState, item: &Item, away: &Away) {
         Some(draft) => begin_packing(s, item.id, draft),
         None => fails(s, item.id, why),
     }
+}
+
+/// The rest of a book as it was agreed to.
+fn rest_again(s: &AppState, id: u64, away: &Away) -> Option<pack::Draft> {
+    let mut draft = super::rest(s, id)?;
+    away.normox.into_iter().for_each(|on| draft.set_normox(on));
+    Some(draft)
 }
 
 /// The row as it was agreed to.
@@ -904,7 +911,7 @@ pub(super) fn is_moving(s: &mut AppState, item: &Item) -> bool {
 pub(super) fn draft_fits(draft: &pack::Draft) -> bool {
     let kind = draft.recipe.kind;
     let is_made = match kind {
-        cloud::Kind::Speak => draft.model != "auto" && !draft.recipe.texts.is_empty(),
+        cloud::Kind::Speak => draft.model != "auto" && !draft.recipe.texts.is_empty() && !draft.lacks_words(),
         cloud::Kind::Book => draft.model != "auto" && super::book::fits(&draft.recipe),
         cloud::Kind::Train => (1..=recordings::MOST).contains(&draft.recordings.len()),
         cloud::Kind::Dub => draft.model != "auto" && draft.media.is_some(),

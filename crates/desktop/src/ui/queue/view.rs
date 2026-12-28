@@ -1160,6 +1160,7 @@ fn demo_cloud(s: &mut AppState, kind: Kind, phase: Phase, change: impl FnOnce(&m
         checked: false,
         starting: false,
         was: None,
+        normox: None,
     };
     change(&mut away);
     let said = match kind {

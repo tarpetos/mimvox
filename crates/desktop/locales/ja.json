@@ -2365,6 +2365,8 @@
   "cloud.came_back.other": "{n} クレジットが戻りました",
   "cloud.make_here": "ここで生成",
   "cloud.one_machine": "1つのM4Bファイルと登場人物の声は1台のマシンで作るため、速度は1種類です。",
+  "cloud.rest_normox_off": "現在Normoxはオフのため、クラウドはこれらの章を書かれているとおりに読みます。",
+  "cloud.rest_normox_on": "現在Normoxはオンのため、これらの章の数字、日付、単位もNormoxが読みます。",
   "cloud.no_characters": "クラウドはまだ本の中の話し手を見つけられないため、登場人物の声を使う本はこのコンピューターで作ります。",
   "cloud.book_sent": "本をクラウドに送りました。「キュー」タブで確認できます。",
   "cloud.book_part": "{all}章のうち{done}章が届きました。",

@@ -229,6 +229,7 @@ fn away_for(s: &AppState, draft: &pack::Draft, offer: &Offer) -> Option<Away> {
         checked: false,
         starting: false,
         was: None,
+        normox: None,
     })
 }
 
@@ -268,7 +269,7 @@ pub fn no_rest(s: &AppState, id: u64) -> Option<String> {
 fn add_rest(s: &mut AppState, id: u64, draft: pack::Draft, offer: &Offer) -> Option<u64> {
     let item = s.queue.get(id).filter(|item| has_rest(s, item))?;
     let chapters = item.away.as_ref()?.chapters.clone();
-    let away = Away { chapters, ..away_for(s, &draft, offer)? };
+    let away = Away { chapters, normox: Some(draft.has_normox()), ..away_for(s, &draft, offer)? };
     s.cloud.desk.forget(id);
     s.queue.goes_again(id, away);
     run::begin_packing(s, id, draft);

@@ -2519,6 +2519,8 @@
   "cloud.came_back.many": "Wróciło {n} kredytów",
   "cloud.make_here": "Utwórz tutaj",
   "cloud.one_machine": "Jeden plik M4B i głosy postaci robi jedna maszyna, dlatego jest jedna szybkość.",
+  "cloud.rest_normox_off": "Normox jest teraz wyłączony, więc chmura przeczyta te rozdziały tak, jak są napisane.",
+  "cloud.rest_normox_on": "Normox jest teraz włączony, więc odczyta też liczby, daty i jednostki w tych rozdziałach.",
   "cloud.no_characters": "Chmura nie umie jeszcze rozpoznać, kto mówi w książce, dlatego książka z głosami postaci powstaje na tym komputerze.",
   "cloud.book_sent": "Książka trafiła do chmury. Śledź ją na karcie Kolejka.",
   "cloud.book_part": "Dotarło {done} z {all} rozdziałów.",

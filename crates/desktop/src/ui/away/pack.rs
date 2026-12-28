@@ -120,14 +120,30 @@ pub fn split_text(text: &str) -> Vec<String> {
     parts
 }
 
+impl Draft {
+    pub fn has_normox(&self) -> bool {
+        self.recipe.params["normox"] == true
+    }
+
+    pub fn set_normox(&mut self, on: bool) {
+        self.recipe.params["normox"] = on.into();
+    }
+
+    /// Normox was to read the text here, and its words are not there.
+    pub fn lacks_words(&self) -> bool {
+        self.recipe.kind == Kind::Speak && self.has_normox()
+    }
+}
+
 /// A Speak request as a recipe. `params` is what `tts.generate` would get; `model` is never "auto".
 pub fn speak(mut params: Value, model: &str) -> Draft {
     params["model"] = model.into();
     if let Some(all) = params.as_object_mut() {
-        // Normox has read the text here: the cloud speaks each part as it is written.
-        all.remove("normox");
+        // Normox has read the text here: the cloud speaks each part as it is written. Without its words `normox`
+        // stays, and nothing is sent.
         if let Some(spoken) = all.remove("spoken") {
             all.insert("text".into(), spoken);
+            all.remove("normox");
         }
     }
     let text = |key: &str| params[key].as_str().unwrap_or_default();
@@ -558,6 +574,16 @@ pub(in crate::ui) mod tests {
             json!({ "text": words, "voice_id": "v", "model": "omnivoice" }),
             "no part is spoken as the whole text, and Normox does not read its own words again"
         );
+    }
+
+    #[test]
+    fn a_text_that_normox_did_not_read_has_no_price() {
+        let params = json!({ "text": lines(40, 100), "voice_id": "v", "normox": true });
+        let draft = speak(params.clone(), "omnivoice");
+        assert_eq!(crate::ui::cloud::chooser::Order::speak(&draft), None);
+        let mut off = params;
+        off["normox"] = json!(false);
+        assert!(crate::ui::cloud::chooser::Order::speak(&speak(off, "omnivoice")).is_some());
     }
 
     #[test]

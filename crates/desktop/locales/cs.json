@@ -2519,6 +2519,8 @@
   "cloud.came_back.other": "Vrátilo se {n} kreditů",
   "cloud.make_here": "Vytvořit zde",
   "cloud.one_machine": "Jeden soubor M4B a hlasy postav dělá jeden stroj, proto je jen jedna rychlost.",
+  "cloud.rest_normox_off": "Normox je teď vypnutý, takže cloud přečte tyto kapitoly tak, jak jsou napsané.",
+  "cloud.rest_normox_on": "Normox je teď zapnutý, takže v těchto kapitolách čte i čísla, data a jednotky.",
   "cloud.no_characters": "Cloud zatím neumí v knize najít, kdo mluví, proto se kniha s hlasy postav dělá na tomto počítači.",
   "cloud.book_sent": "Kniha odešla do cloudu. Sledujte ji na kartě Fronta.",
   "cloud.book_part": "Dorazilo {done} z {all} kapitol.",

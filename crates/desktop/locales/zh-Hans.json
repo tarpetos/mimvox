@@ -2365,6 +2365,8 @@
   "cloud.came_back.other": "已退回 {n} 积分",
   "cloud.make_here": "在本机生成",
   "cloud.one_machine": "单个 M4B 文件和角色声音由一台机器制作，因此只有一种速度。",
+  "cloud.rest_normox_off": "Normox 现已关闭，因此云端会按原文朗读这些章节。",
+  "cloud.rest_normox_on": "Normox 现已开启，因此这些章节中的数字、日期和单位也由它来读。",
   "cloud.no_characters": "云端还无法识别书中是谁在说话，因此带角色声音的书在这台电脑上制作。",
   "cloud.book_sent": "书已发送到云端。请在“队列”标签页中查看。",
   "cloud.book_part": "共 {all} 章，已收到 {done} 章。",

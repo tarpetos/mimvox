@@ -591,6 +591,20 @@ fn a_rest_that_was_being_packed_at_the_last_exit_is_packed_again() {
     assert_eq!(t.fake.jobs.borrow()[0].parts, [6 + 7, 6 + 7]);
 }
 
+#[test]
+fn a_rest_that_is_packed_again_after_a_restart_has_the_normox_of_its_press() {
+    let (mut t, id) = three_of_five("rest-normox");
+    let mut draft = rest(&t.s, id).unwrap();
+    assert!(!draft.has_normox());
+    draft.set_normox(true);
+    assert_eq!(add_rest(&mut t.s, id, draft, &PRICE), Some(id));
+    t.settle();
+    let mut t = t.restarted();
+    takes_rest(&mut t, id);
+    let sent: Recipe = serde_json::from_slice(&t.away_folder(id).join("recipe.json").read().unwrap()).unwrap();
+    assert_eq!(sent.params["normox"], json!(true));
+}
+
 /// The files of the new job have the names of the old one's.
 #[test]
 fn a_result_of_the_first_job_is_in_another_folder_while_the_rest_is_made() {

@@ -2442,6 +2442,8 @@
   "cloud.came_back.other": "{n} kredi geri geldi",
   "cloud.make_here": "Burada oluştur",
   "cloud.one_machine": "Tek M4B dosyasını ve karakter seslerini tek bir makine yapar, bu yüzden tek bir hız vardır.",
+  "cloud.rest_normox_off": "Normox şu anda kapalı, bu yüzden bulut bu bölümleri yazıldığı gibi okur.",
+  "cloud.rest_normox_on": "Normox şu anda açık, bu yüzden bu bölümlerdeki sayıları, tarihleri ve birimleri de o okur.",
   "cloud.no_characters": "Bulut bir kitapta kimin konuştuğunu henüz bulamıyor, bu yüzden karakter sesli kitaplar bu bilgisayarda yapılır.",
   "cloud.book_sent": "Kitap buluta gönderildi. Kuyruk sekmesinden takip edin.",
   "cloud.book_part": "{all} bölümden {done} tanesi geldi.",

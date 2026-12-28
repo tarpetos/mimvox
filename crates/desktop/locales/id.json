@@ -2365,6 +2365,8 @@
   "cloud.came_back.other": "{n} kredit dikembalikan",
   "cloud.make_here": "Buat di sini",
   "cloud.one_machine": "Satu file M4B dan suara tokoh dibuat oleh satu mesin, jadi hanya ada satu kecepatan.",
+  "cloud.rest_normox_off": "Normox sekarang mati, jadi cloud membaca bab-bab ini seperti yang tertulis.",
+  "cloud.rest_normox_on": "Normox sekarang aktif, jadi angka, tanggal, dan satuan di bab-bab ini juga dibaca olehnya.",
   "cloud.no_characters": "Cloud belum bisa mengenali siapa yang berbicara dalam buku, jadi buku dengan suara tokoh dibuat di komputer ini.",
   "cloud.book_sent": "Buku sudah dikirim ke cloud. Pantau di tab Antrean.",
   "cloud.book_part": "{done} dari {all} bab sudah tiba.",

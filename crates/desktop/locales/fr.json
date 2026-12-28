@@ -2442,6 +2442,8 @@
   "cloud.came_back.other": "{n} crédits rendus",
   "cloud.make_here": "Créer ici",
   "cloud.one_machine": "Un fichier M4B unique et les voix des personnages sont faits par une seule machine, il n'y a donc qu'une vitesse.",
+  "cloud.rest_normox_off": "Normox est désactivé maintenant : le cloud lit donc ces chapitres tels qu'ils sont écrits.",
+  "cloud.rest_normox_on": "Normox est activé maintenant : il lit donc aussi les nombres, les dates et les unités de ces chapitres.",
   "cloud.no_characters": "Le cloud ne sait pas encore trouver qui parle dans un livre. Un livre avec des voix de personnages est donc fait sur cet ordinateur.",
   "cloud.book_sent": "Le livre est parti dans le cloud. Suivez-le dans l'onglet File.",
   "cloud.book_part": "{done} chapitres sur {all} sont arrivés.",
