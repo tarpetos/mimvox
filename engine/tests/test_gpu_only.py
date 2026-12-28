@@ -41,7 +41,7 @@ def in_the_cloud(monkeypatch):
 def refusal(call):
     with pytest.raises(EngineError) as info:
         call()
-    assert not book._short_of_memory(info.value), "a book would wait for memory"
+    assert not book.short_of_memory(info.value), "a book would wait for memory"
     return info.value.code, info.value.reason
 
 
@@ -384,6 +384,7 @@ class Config:
 class VoiceConverter:
     config = Config()
     cleanup_model = None
+    load_model = None
     def convert_audio(self, **kw):
         open(kw["audio_output_path"], "w").close()
 """

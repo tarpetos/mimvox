@@ -405,7 +405,7 @@ def test_a_dub_stopped_while_it_is_saved_leaves_nothing(root, monkeypatch, at):
         aio.bind_loop(asyncio.get_running_loop())
         encoder_that_hangs(srv, monkeypatch)
         if at == "mux":
-            monkeypatch.setattr(video, "mux", lambda _src, _wav, dest, *_: media._encode_ffmpeg(None, dest))
+            monkeypatch.setattr(video, "mux", lambda _src, _wav, dest, *_, **__: media._encode_ffmpeg(None, dest))
         out = video.Output("video", False, True, "mp4")
         emit = types.SimpleNamespace(stage=lambda *_: None)
         fmt = "mp3" if at == "save" else "wav"
