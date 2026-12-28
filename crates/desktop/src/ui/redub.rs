@@ -232,8 +232,10 @@ struct Run {
 /// The language Redub's speech is in, for the Model choice (none in Convert voice and Subtitle video).
 pub fn speech_language(s: &AppState) -> Option<String> {
     match s.redub.mode {
+        // The lines of a review are spoken as they are; a dub without one is made from the file.
         RedubMode::Dub => {
-            Some(s.redub.transcript_lang.clone().filter(|l| !l.trim().is_empty()).unwrap_or_else(|| s.redub.to.clone()))
+            let lines = s.redub.transcript_lang.clone().filter(|l| s.redub.reviewing && !l.trim().is_empty());
+            Some(lines.unwrap_or_else(|| s.redub.to.clone()))
         }
         RedubMode::Respeak => respeak_lang(s),
         RedubMode::Convert | RedubMode::Subtitles | RedubMode::Tracks => None,
@@ -5104,5 +5106,21 @@ mod away_tests {
         assert_eq!(said(&rt, "render"), ["Send to the cloud · 2,000 credits"]);
         click(&mut rt, "render");
         assert_eq!(rt.state.queue.items[0].away.as_ref().unwrap().credits, 2_000);
+    }
+
+    #[test]
+    fn normox_and_the_model_of_a_dub_go_by_the_language_it_speaks() {
+        let mut s = ready();
+        s.normox.on = true;
+        s.redub.to = "de".into();
+        s.redub.transcript_lang = Some("en".into());
+        for (reads, is_read) in [("en", false), ("de", true)] {
+            s.shell.normox_languages = vec![reads.into()];
+            let (params, ..) = request(&s).unwrap();
+            assert_eq!((&params["target_language"], params["normox"] == true), (&json!("de"), is_read), "{reads}");
+        }
+        assert_eq!(speech_language(&s).as_deref(), Some("de"));
+        s.redub.reviewing = true;
+        assert_eq!(speech_language(&s).as_deref(), Some("en"), "the lines of a review");
     }
 }
