@@ -32,12 +32,14 @@ bilgisayarlarınızda da: kayıtlarınız, ses modelleriniz ve üretilen konuşm
 
 <table>
   <tr>
-    <td width="50%"><a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/media/tutorial.jpg" alt="YouTube'da Mimvox eğitimi" width="100%"></a></td>
-    <td width="50%"><a href="https://www.youtube.com/watch?v=xR_IM0XNotM"><img src="../../docs/media/licence-video.jpg" alt="YouTube'da Mimvox ticari lisans videosu" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/media/tutorial.jpg" alt="YouTube'da Mimvox eğitimi" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=xR_IM0XNotM"><img src="../../docs/media/licence-video.jpg" alt="YouTube'da Mimvox ticari lisans videosu" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=9vaXVmf35jA"><img src="../../docs/media/whats-new-video.jpg" alt="YouTube'da Mimvox 0.14 yenilikleri videosu" width="100%"></a></td>
   </tr>
   <tr>
     <td valign="top">Bu videoda uygulamanın tamamını gezeceğiz: kurulum, ses kaydı, eğitim, konuşma, sesli kitaplar, seslendirme ve yeni ses tasarımı.</td>
     <td valign="top">Bu video Mimvox ile para kazanmak hakkında: birkaç fikir ve ticari lisansın size sağladıkları.</td>
+    <td valign="top">Bu video 0.14 sürümündeki yenilikleri gösteriyor: cümlenin ortasında başka bir ses, tüm işleriniz için bir kuyruk, tek kitap üzerinde birden çok bilgisayar ve doğru okunan sayılar.</td>
   </tr>
 </table>
 

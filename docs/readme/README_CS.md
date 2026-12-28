@@ -32,12 +32,14 @@ je přidáte: vaše nahrávky, hlasové modely ani vygenerovaná řeč se nikdy 
 
 <table>
   <tr>
-    <td width="50%"><a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/media/tutorial.jpg" alt="Návod k Mimvoxu na YouTube" width="100%"></a></td>
-    <td width="50%"><a href="https://www.youtube.com/watch?v=xR_IM0XNotM"><img src="../../docs/media/licence-video.jpg" alt="Video o komerční licenci Mimvoxu na YouTube" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/media/tutorial.jpg" alt="Návod k Mimvoxu na YouTube" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=xR_IM0XNotM"><img src="../../docs/media/licence-video.jpg" alt="Video o komerční licenci Mimvoxu na YouTube" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=9vaXVmf35jA"><img src="../../docs/media/whats-new-video.jpg" alt="Video o novinkách v Mimvoxu 0.14 na YouTube" width="100%"></a></td>
   </tr>
   <tr>
     <td valign="top">V tomto videu projdeme celou aplikaci: instalaci, nahrání hlasu, trénink, řeč, audioknihy, dabing a vytváření nových hlasů.</td>
     <td valign="top">Toto video je o tom, jak si s Mimvoxem vydělat: pár nápadů a co vám dá komerční licence.</td>
+    <td valign="top">Toto video ukazuje, co je nového ve verzi 0.14: jiný hlas uprostřed věty, fronta pro všechnu práci, několik počítačů na jedné knize a správně přečtená čísla.</td>
   </tr>
 </table>
 

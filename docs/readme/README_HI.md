@@ -32,12 +32,14 @@ Mimvox एक डेस्कटॉप ऐप है। आप अपनी प�
 
 <table>
   <tr>
-    <td width="50%"><a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/media/tutorial.jpg" alt="YouTube पर Mimvox ट्यूटोरियल" width="100%"></a></td>
-    <td width="50%"><a href="https://www.youtube.com/watch?v=xR_IM0XNotM"><img src="../../docs/media/licence-video.jpg" alt="YouTube पर Mimvox के व्यावसायिक लाइसेंस का वीडियो" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/media/tutorial.jpg" alt="YouTube पर Mimvox ट्यूटोरियल" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=xR_IM0XNotM"><img src="../../docs/media/licence-video.jpg" alt="YouTube पर Mimvox के व्यावसायिक लाइसेंस का वीडियो" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=9vaXVmf35jA"><img src="../../docs/media/whats-new-video.jpg" alt="YouTube पर Mimvox 0.14 की नई सुविधाओं का वीडियो" width="100%"></a></td>
   </tr>
   <tr>
     <td valign="top">इस वीडियो में हम पूरा ऐप देखेंगे: सेटअप, आवाज़ रिकॉर्ड करना, ट्रेनिंग, बोलना, ऑडियोबुक, डबिंग, और नई आवाज़ें डिज़ाइन करना।</td>
     <td valign="top">यह वीडियो Mimvox से पैसे कमाने के बारे में है: कुछ आइडिया, और यह कि व्यावसायिक लाइसेंस आपको क्या देता है।</td>
+    <td valign="top">यह वीडियो दिखाता है कि 0.14 में क्या नया है: वाक्य के बीच में दूसरी आवाज़, आपके सारे काम के लिए कतार, एक ही किताब पर कई कंप्यूटर, और सही पढ़ी गई संख्याएँ।</td>
   </tr>
 </table>
 

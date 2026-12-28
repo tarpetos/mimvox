@@ -157,6 +157,7 @@
   .reqs .panel span { color: var(--dim); font-size: 14.5px; }
 
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .videos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
   pre { background: rgba(0, 0, 0, 0.35); border: 1px solid var(--panel-line); border-radius: 12px; padding: 12px 14px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13.5px; margin: 8px 0 0; color: var(--text); }
   code { font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace; }
   .os { color: var(--faint); font-size: 13px; margin-top: 14px; }
@@ -177,7 +178,7 @@
   @media (max-width: 860px) {
     nav { display: none; }
     .features, .reqs { grid-template-columns: 1fr 1fr; }
-    .listen, .two { grid-template-columns: 1fr; }
+    .listen, .two, .videos { grid-template-columns: 1fr; }
   }
   @media (max-width: 560px) {
     .features, .reqs { grid-template-columns: 1fr; }
@@ -238,7 +239,7 @@
   </div>
 
   <section id="guide">
-    <div class="two">
+    <div class="videos">
       <div>
         <div class="shot video"><a href="https://www.youtube.com/watch?v=0MXfSNpmuOc" aria-label="Play the Mimvox tutorial"><img src="https://tarpetos.github.io/mimvox/tutorial.jpg" alt="Mimvox tutorial: clone your voice on your own computer" width="1280" height="720" loading="lazy"></a></div>
         <p class="caption">In this video, we'll go through the whole app: setup, recording a voice, training, speaking, audiobooks, dubbing, and designing new voices.</p>
@@ -246,6 +247,10 @@
       <div>
         <div class="shot video"><a href="https://www.youtube.com/watch?v=xR_IM0XNotM" aria-label="Play the video about the commercial licence"><img src="https://tarpetos.github.io/mimvox/licence-video.jpg" alt="Mimvox commercial licence: earn with your own AI voice" width="1280" height="720" loading="lazy"></a></div>
         <p class="caption">This video is about earning money with Mimvox: a few ideas, and what the <a href="https://hevlich.com/mimvox/commercial">commercial licence</a> does for you.</p>
+      </div>
+      <div>
+        <div class="shot video"><a href="https://www.youtube.com/watch?v=9vaXVmf35jA" aria-label="Play the video about Mimvox 0.14"><img src="https://tarpetos.github.io/mimvox/whats-new-video.jpg" alt="What is new in Mimvox 0.14: swap a voice in the middle of a sentence" width="1280" height="720" loading="lazy"></a></div>
+        <p class="caption">This video shows what is new in 0.14: another voice in the middle of a sentence, a queue for all your work, several computers on one book, and numbers read correctly.</p>
       </div>
     </div>
   </section>

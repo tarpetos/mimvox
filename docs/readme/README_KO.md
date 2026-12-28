@@ -29,12 +29,14 @@ Mimvox는 데스크톱 앱입니다. 이미 가지고 있는 녹음 파일을 �
 
 <table>
   <tr>
-    <td width="50%"><a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/media/tutorial.jpg" alt="YouTube의 Mimvox 튜토리얼" width="100%"></a></td>
-    <td width="50%"><a href="https://www.youtube.com/watch?v=xR_IM0XNotM"><img src="../../docs/media/licence-video.jpg" alt="YouTube의 Mimvox 상업용 라이선스 영상" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/media/tutorial.jpg" alt="YouTube의 Mimvox 튜토리얼" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=xR_IM0XNotM"><img src="../../docs/media/licence-video.jpg" alt="YouTube의 Mimvox 상업용 라이선스 영상" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=9vaXVmf35jA"><img src="../../docs/media/whats-new-video.jpg" alt="YouTube의 Mimvox 0.14 새 기능 영상" width="100%"></a></td>
   </tr>
   <tr>
     <td valign="top">이 영상에서는 설치, 목소리 녹음, 학습, 말하기, 오디오북, 더빙, 새 목소리 디자인까지 앱 전체를 살펴보겠습니다.</td>
     <td valign="top">이 영상은 Mimvox로 돈을 버는 이야기입니다. 몇 가지 아이디어와 상업용 라이선스가 무엇을 해 주는지 소개합니다.</td>
+    <td valign="top">이 영상은 0.14 버전의 새 기능을 소개합니다. 문장 중간에서 목소리 바꾸기, 모든 작업을 위한 대기열, 여러 컴퓨터로 책 한 권 만들기, 숫자 바르게 읽기입니다.</td>
   </tr>
 </table>
 

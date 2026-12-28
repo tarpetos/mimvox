@@ -33,12 +33,14 @@ ucapan yang dihasilkan tidak pernah diunggah ke tempat lain mana pun.
 
 <table>
   <tr>
-    <td width="50%"><a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/media/tutorial.jpg" alt="Tutorial Mimvox di YouTube" width="100%"></a></td>
-    <td width="50%"><a href="https://www.youtube.com/watch?v=xR_IM0XNotM"><img src="../../docs/media/licence-video.jpg" alt="Video lisensi komersial Mimvox di YouTube" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/media/tutorial.jpg" alt="Tutorial Mimvox di YouTube" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=xR_IM0XNotM"><img src="../../docs/media/licence-video.jpg" alt="Video lisensi komersial Mimvox di YouTube" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=9vaXVmf35jA"><img src="../../docs/media/whats-new-video.jpg" alt="Video tentang hal baru di Mimvox 0.14 di YouTube" width="100%"></a></td>
   </tr>
   <tr>
     <td valign="top">Di video ini, kita akan menjelajahi seluruh aplikasi: penyiapan, merekam suara, pelatihan, berbicara, buku audio, sulih suara, dan mendesain suara baru.</td>
     <td valign="top">Video ini tentang menghasilkan uang dengan Mimvox: beberapa ide, dan apa yang diberikan lisensi komersial untuk Anda.</td>
+    <td valign="top">Video ini menunjukkan hal baru di versi 0.14: suara lain di tengah kalimat, antrean untuk semua pekerjaan Anda, beberapa komputer untuk satu buku, dan angka yang dibaca dengan benar.</td>
   </tr>
 </table>
 

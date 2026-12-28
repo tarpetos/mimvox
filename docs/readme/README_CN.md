@@ -29,12 +29,14 @@ Mimvox 是一款桌面应用。你可以拖入已有的录音，或对着麦克�
 
 <table>
   <tr>
-    <td width="50%"><a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/media/tutorial.jpg" alt="YouTube 上的 Mimvox 教程" width="100%"></a></td>
-    <td width="50%"><a href="https://www.youtube.com/watch?v=xR_IM0XNotM"><img src="../../docs/media/licence-video.jpg" alt="YouTube 上的 Mimvox 商用许可证视频" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/media/tutorial.jpg" alt="YouTube 上的 Mimvox 教程" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=xR_IM0XNotM"><img src="../../docs/media/licence-video.jpg" alt="YouTube 上的 Mimvox 商用许可证视频" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=9vaXVmf35jA"><img src="../../docs/media/whats-new-video.jpg" alt="YouTube 上的 Mimvox 0.14 新功能视频" width="100%"></a></td>
   </tr>
   <tr>
     <td valign="top">在这个视频里，我们会走一遍整个应用：安装、录制声音、训练、朗读、有声书、配音，以及设计新声音。</td>
     <td valign="top">这个视频讲的是如何用 Mimvox 赚钱：几个想法，以及商用许可证能为你做什么。</td>
+    <td valign="top">这个视频展示 0.14 版的新功能：在一句话中间换成另一个声音、管理所有任务的队列、多台电脑一起生成同一本书，以及正确读出数字。</td>
   </tr>
 </table>
 

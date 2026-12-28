@@ -29,12 +29,14 @@ Mimvox はデスクトップアプリです。手持ちの録音をドロップ�
 
 <table>
   <tr>
-    <td width="50%"><a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/media/tutorial.jpg" alt="YouTube の Mimvox チュートリアル" width="100%"></a></td>
-    <td width="50%"><a href="https://www.youtube.com/watch?v=xR_IM0XNotM"><img src="../../docs/media/licence-video.jpg" alt="YouTube の Mimvox 商用ライセンス動画" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/media/tutorial.jpg" alt="YouTube の Mimvox チュートリアル" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=xR_IM0XNotM"><img src="../../docs/media/licence-video.jpg" alt="YouTube の Mimvox 商用ライセンス動画" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=9vaXVmf35jA"><img src="../../docs/media/whats-new-video.jpg" alt="YouTube の Mimvox 0.14 新機能紹介動画" width="100%"></a></td>
   </tr>
   <tr>
     <td valign="top">この動画では、セットアップ、声の録音、学習、読み上げ、オーディオブック、吹き替え、新しい声のデザインまで、アプリ全体を順に紹介します。</td>
     <td valign="top">この動画は、Mimvox で収入を得る話です。いくつかのアイデアと、商用ライセンスでできることを紹介します。</td>
+    <td valign="top">この動画では、バージョン 0.14 の新機能を紹介します。文の途中での声の変更、すべての作業をまとめるキュー、複数のパソコンによる 1 冊の本の生成、数字の正しい読み上げです。</td>
   </tr>
 </table>
 

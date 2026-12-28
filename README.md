@@ -32,12 +32,14 @@ them: your recordings, your voice models and the generated speech are never uplo
 
 <table>
   <tr>
-    <td width="50%"><a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="docs/media/tutorial.jpg" alt="Mimvox tutorial on YouTube" width="100%"></a></td>
-    <td width="50%"><a href="https://www.youtube.com/watch?v=xR_IM0XNotM"><img src="docs/media/licence-video.jpg" alt="Mimvox commercial licence video on YouTube" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="docs/media/tutorial.jpg" alt="Mimvox tutorial on YouTube" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=xR_IM0XNotM"><img src="docs/media/licence-video.jpg" alt="Mimvox commercial licence video on YouTube" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=9vaXVmf35jA"><img src="docs/media/whats-new-video.jpg" alt="What's new in Mimvox 0.14, video on YouTube" width="100%"></a></td>
   </tr>
   <tr>
     <td valign="top">In this video, we'll go through the whole app: setup, recording a voice, training, speaking, audiobooks, dubbing, and designing new voices.</td>
     <td valign="top">This video is about earning money with Mimvox: a few ideas, and what the commercial licence does for you.</td>
+    <td valign="top">This video shows what is new in 0.14: another voice in the middle of a sentence, a queue for all your work, several computers on one book, and numbers read correctly.</td>
   </tr>
 </table>
 

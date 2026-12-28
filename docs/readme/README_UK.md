@@ -32,12 +32,14 @@ Mimvox — це настільний застосунок. Ви додаєте �
 
 <table>
   <tr>
-    <td width="50%"><a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/media/tutorial.jpg" alt="Посібник Mimvox на YouTube" width="100%"></a></td>
-    <td width="50%"><a href="https://www.youtube.com/watch?v=xR_IM0XNotM"><img src="../../docs/media/licence-video.jpg" alt="Відео про комерційну ліцензію Mimvox на YouTube" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/media/tutorial.jpg" alt="Посібник Mimvox на YouTube" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=xR_IM0XNotM"><img src="../../docs/media/licence-video.jpg" alt="Відео про комерційну ліцензію Mimvox на YouTube" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=9vaXVmf35jA"><img src="../../docs/media/whats-new-video.jpg" alt="Відео про нове в Mimvox 0.14 на YouTube" width="100%"></a></td>
   </tr>
   <tr>
     <td valign="top">У цьому відео ми пройдемо весь застосунок: встановлення, запис голосу, навчання, озвучення тексту, аудіокниги, дубляж і створення нових голосів.</td>
     <td valign="top">Це відео про те, як заробляти з Mimvox: кілька ідей і те, що вам дає комерційна ліцензія.</td>
+    <td valign="top">Це відео показує, що нового у версії 0.14: інший голос посеред речення, черга для всієї роботи, кілька комп'ютерів над однією книгою та правильно прочитані числа.</td>
   </tr>
 </table>
 

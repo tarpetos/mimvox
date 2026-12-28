@@ -33,12 +33,14 @@ outro lugar.
 
 <table>
   <tr>
-    <td width="50%"><a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/media/tutorial.jpg" alt="Tutorial do Mimvox no YouTube" width="100%"></a></td>
-    <td width="50%"><a href="https://www.youtube.com/watch?v=xR_IM0XNotM"><img src="../../docs/media/licence-video.jpg" alt="Vídeo sobre a licença comercial do Mimvox no YouTube" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/media/tutorial.jpg" alt="Tutorial do Mimvox no YouTube" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=xR_IM0XNotM"><img src="../../docs/media/licence-video.jpg" alt="Vídeo sobre a licença comercial do Mimvox no YouTube" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=9vaXVmf35jA"><img src="../../docs/media/whats-new-video.jpg" alt="Vídeo sobre as novidades do Mimvox 0.14 no YouTube" width="100%"></a></td>
   </tr>
   <tr>
     <td valign="top">Neste vídeo, vamos passar pelo aplicativo inteiro: instalação, gravação de voz, treinamento, fala, audiolivros, dublagem e criação de vozes novas.</td>
     <td valign="top">Este vídeo é sobre ganhar dinheiro com o Mimvox: algumas ideias e o que a licença comercial faz por você.</td>
+    <td valign="top">Este vídeo mostra as novidades da versão 0.14: outra voz no meio de uma frase, uma fila para todo o seu trabalho, vários computadores no mesmo livro e números lidos corretamente.</td>
   </tr>
 </table>
 

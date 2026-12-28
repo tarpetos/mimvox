@@ -33,12 +33,14 @@ Mimvox — это настольное приложение. Вы добавля
 
 <table>
   <tr>
-    <td width="50%"><a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/media/tutorial.jpg" alt="Руководство Mimvox на YouTube" width="100%"></a></td>
-    <td width="50%"><a href="https://www.youtube.com/watch?v=xR_IM0XNotM"><img src="../../docs/media/licence-video.jpg" alt="Видео о коммерческой лицензии Mimvox на YouTube" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=0MXfSNpmuOc"><img src="../../docs/media/tutorial.jpg" alt="Руководство Mimvox на YouTube" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=xR_IM0XNotM"><img src="../../docs/media/licence-video.jpg" alt="Видео о коммерческой лицензии Mimvox на YouTube" width="100%"></a></td>
+    <td width="33%"><a href="https://www.youtube.com/watch?v=9vaXVmf35jA"><img src="../../docs/media/whats-new-video.jpg" alt="Видео о новом в Mimvox 0.14 на YouTube" width="100%"></a></td>
   </tr>
   <tr>
     <td valign="top">В этом видео мы пройдём по всему приложению: установка, запись голоса, обучение, озвучка текста, аудиокниги, дубляж и создание новых голосов.</td>
     <td valign="top">Это видео о том, как зарабатывать с Mimvox: несколько идей и то, что вам даёт коммерческая лицензия.</td>
+    <td valign="top">Это видео показывает, что нового в версии 0.14: другой голос посреди предложения, очередь для всей работы, несколько компьютеров над одной книгой и правильно прочитанные числа.</td>
   </tr>
 </table>
 
