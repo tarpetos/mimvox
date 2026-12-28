@@ -147,11 +147,13 @@ only shows it.
 - `book.resume` goes on from the next unfinished segment (see [Resume](#resume-what-is-on-disk)); a chapter whose segments were
   all made before the stop but whose file was not written is finished first (`book.chapter`).
 - `skip` of `book.resume`, `book.add`, `book.reread` and `book.settings`: the indexes of the chapters not to read now.
-  Indexes never change, and a chapter that is read is ignored in it. The book keeps the list (`skipped` in `book.json`) until another
-  one comes; a chapter added later is not in it, and one read again leaves it. `chapters`, `place`, `percent`, `eta_s`,
-  `est_audio_s` and `audio_s` cover the other chapters only, and the book is `done`, with its M4B, once those are read. A
-  `done` book goes on when a new list leaves a chapter to read. A half-read chapter in the list keeps its part, also
-  after `book.cancel`.
+  Indexes never change, and a chapter that is read is ignored in it. The book keeps the list (`skipped` in `book.json`)
+  until another one comes; a chapter added later is not in it, and one read again leaves it. `chapters`, `place`,
+  `percent`, `eta_s`, `est_audio_s` and `audio_s` cover the other chapters only, and the book is `done`, with its M4B,
+  once those are read. A `done` book goes on when a new list leaves a chapter to read. A half-read chapter in the list
+  keeps its part, also after `book.cancel`. A list that comes with `book.settings` while the book is read changes nothing
+  in that reading: it counts from the next `book.resume` on. With every chapter left out `book.resume` and `book.start`
+  are `bad_request`.
 - `reading`, in the summary, `book.progress`, `book.chapter`, `book.done` and the answer of `book.resume`: the same
   figures without the chapters read before this reading: `{"indexes","chapters","chapters_done","place","percent",
   "audio_s","elapsed_s","rtf","speed","eta_s","est_audio_s","chars","chars_done"}`. A reading goes on over a pause and
@@ -192,7 +194,7 @@ the sender deletes its own once the answer is here.
 - `path` has the extension of the book's `output_format`; another is `bad_request` with `reason` `other_format`.
 - The same file again changes nothing and answers as before, so a request whose answer was lost is sent again. A chapter
   done by another file is `bad_request` with `reason` `chapter_done`; `busy` while the book is read or reread.
-- The last chapter makes the book `done`. With `m4b` set it stays `paused`: `book.resume` then only makes the M4B.
+- The last chapter that is not left out (`skip`) makes the book `done`. With `m4b` set it stays `paused`: `book.resume` then only makes the M4B.
 
 ## `book.reread` / `book.play`
 - `book.reread` leaves the book `paused` (`new` when nothing is made), or `done` when every chapter is still made;

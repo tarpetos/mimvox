@@ -66,7 +66,7 @@
     {
       "name": "book.cancel",
       "summary": "Cancel a book",
-      "description": "Stops a running book (book.error with code cancelled follows) or marks a paused one cancelled, dropping the unfinished chapter's progress. Waits for a book.reread of the book to end. Finished chapter files stay. Stopped while it finds who speaks, the speech models load again after it, and book.resume can answer not_ready (reason loading) until the models event says they are done.",
+      "description": "Stops a running book (book.error with code cancelled follows) or marks a paused one cancelled, dropping the unfinished chapter's progress. Waits for a book.reread or book.take of the book to end. Finished chapter files stay. Stopped while it finds who speaks, the speech models load again after it, and book.resume can answer not_ready (reason loading) until the models event says they are done.",
       "job": false,
       "events": [
         "book.error"
@@ -340,7 +340,7 @@
     {
       "name": "book.delete",
       "summary": "Forget a book project",
-      "description": "Forgets the project (texts, progress, segment timing); the output files stay. busy while it is being read; waits for a book.reread of the book to end.",
+      "description": "Forgets the project (texts, progress, segment timing); the output files stay. busy while it is being read; waits for a book.reread or book.take of the book to end.",
       "job": false,
       "params": {
         "type": "object",
@@ -2285,7 +2285,7 @@
     {
       "name": "book.settings",
       "summary": "Change a book's settings",
-      "description": "Sets skip, voice_id, voices, cast, m4b, read_titles, exact_stress, normox or readings for what the book reads from now on, also while it is read, except that readings given then are used only after a pause; an M4B ticked then is made when the reading ends. In Commercial mode a voice for non-commercial use is bad_request with reason personal_voice, and one whose origin is not known with reason voice_origin_unknown and its id as detail: answer with voices.rename and designed_by.",
+      "description": "Sets skip, voice_id, voices, cast, m4b, read_titles, exact_stress, normox or readings for what the book reads from now on, also while it is read, except that readings and skip given then are used only after a pause; an M4B ticked then is made when the reading ends. In Commercial mode a voice for non-commercial use is bad_request with reason personal_voice, and one whose origin is not known with reason voice_origin_unknown and its id as detail: answer with voices.rename and designed_by.",
       "job": false,
       "events": [],
       "params": {
@@ -2300,7 +2300,7 @@
           },
           "skip": {
             "type": "array",
-            "description": "As for book.resume",
+            "description": "As for book.resume; it changes nothing in a reading that runs",
             "items": {
               "type": "integer",
               "minimum": 0
@@ -3029,7 +3029,7 @@
     {
       "name": "book.take",
       "summary": "Take a finished chapter file into a book",
-      "description": "Copies a chapter file that another engine made under a licence into the book's folder and marks that chapter done; what was read of it is dropped. The same file again changes nothing. bad_request with reason chapter_done when another file made it already, other_format for a file that is not in the book's output_format, personal_file for a file without a licence in its tag, personal_book for a book started in Personal mode; busy while the book is read. After the last chapter the book is done, or paused with m4b set: book.resume then makes the M4B.",
+      "description": "Copies a chapter file that another engine made under a licence into the book's folder and marks that chapter done; what was read of it is dropped. The same file again changes nothing. bad_request with reason chapter_done when another file made it already, other_format for a file that is not in the book's output_format, personal_file for a file without a licence in its tag, personal_book for a book started in Personal mode; busy while the book is read. After the last chapter that is not left out by skip the book is done, or paused with m4b set: book.resume then makes the M4B.",
       "job": false,
       "params": {
         "type": "object",
@@ -3153,7 +3153,7 @@
           },
           "chapters": {
             "type": "integer",
-            "description": "Number of chapters"
+            "description": "Chapters to read, those read included; without the ones left out by skip of book.resume"
           },
           "chapters_done": {
             "type": "integer",
@@ -3165,6 +3165,10 @@
               "null"
             ],
             "description": "Index of the current chapter"
+          },
+          "place": {
+            "type": "integer",
+            "description": "Which of the chapters to read the current one is, from 1"
           },
           "folder": {
             "type": "string",
@@ -3252,12 +3256,19 @@
             ],
             "description": "elapsed_s / audio_s"
           },
+          "speed": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Seconds of audio made in a second now: the sum of what the computers that work on the book add; null while the book is not read and until one of them has made a segment"
+          },
           "eta_s": {
             "type": [
               "number",
               "null"
             ],
-            "description": "Time left at the measured pace; null until the first segment"
+            "description": "Time left at the speed of the computers that work on the book; null until one of them has made a segment"
           },
           "est_audio_s": {
             "type": [
@@ -3289,6 +3300,10 @@
               "exact_stress": {
                 "type": "boolean",
                 "description": "false speaks Ukrainian with OmniVoice even when HolosTTS is installed"
+              },
+              "normox": {
+                "type": "boolean",
+                "description": "Whether Normox writes numbers as words before they are spoken"
               },
               "model": {
                 "type": "string",
@@ -3408,6 +3423,17 @@
                   "type": "string",
                   "description": "Chapter title"
                 },
+                "number": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "The chapter's place in the source; null where it is not known"
+                },
+                "plays": {
+                  "type": "integer",
+                  "description": "The chapter's position in the M4B, from 1"
+                },
                 "words": {
                   "type": "integer",
                   "description": "Words"
@@ -3424,6 +3450,10 @@
                     "partial",
                     "done"
                   ]
+                },
+                "skipped": {
+                  "type": "boolean",
+                  "description": "Left out for now by skip of book.resume"
                 },
                 "segment": {
                   "type": "integer",
@@ -13220,7 +13250,7 @@
           },
           "chapters_left": {
             "type": "integer",
-            "description": "How many chapters of the book are not read yet"
+            "description": "How many chapters of the book are still to be read, without those left out by skip"
           },
           "percent": {
             "type": "number",
