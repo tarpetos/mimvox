@@ -136,7 +136,8 @@ impl Draft {
 }
 
 /// A Speak request as a recipe. `params` is what `tts.generate` would get; `model` is never "auto".
-pub fn speak(mut params: Value, model: &str) -> Draft {
+pub fn speak(params: Value, model: &str) -> Draft {
+    let mut params = crate::ui::normox::unmarked(params);
     params["model"] = model.into();
     if let Some(all) = params.as_object_mut() {
         // Normox has read the text here: the cloud speaks each part as it is written. Without its words `normox`
@@ -566,9 +567,9 @@ pub(in crate::ui) mod tests {
 
     #[test]
     fn the_parts_are_what_normox_wrote_in_words() {
-        let words = lines(40, 100);
+        let words = lines(40, 100) + "ж";
         let draft = speak(json!({ "text": "5", "spoken": words, "voice_id": "v", "normox": true }), "omnivoice");
-        assert_eq!((draft.recipe.texts.concat(), &draft.parts), (words.clone(), &vec![2_000, 2_000]));
+        assert_eq!((draft.recipe.texts.concat(), &draft.parts), (words.clone(), &vec![2_000, 2_001]));
         assert_eq!(
             draft.recipe.params,
             json!({ "text": words, "voice_id": "v", "model": "omnivoice" }),

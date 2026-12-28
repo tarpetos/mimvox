@@ -11,7 +11,7 @@ use crate::i18n::{t, tf, tn};
 use crate::state::{AppState, Screen};
 use rune::{Align, Cx, El, Icon, Link, Side, Span, TextEdit, Transition, col, el, icon, row, text};
 use serde::{Deserialize, Serialize};
-use serde_json::json;
+use serde_json::{Value, json};
 use std::ops::Range;
 
 const SETTING: &str = "normox";
@@ -726,6 +726,34 @@ fn is_read(s: &AppState) -> bool {
     let is_ready = matches!(s.shell.engine, EngineStatus::Ready { .. });
     let is_whole = s.normox.whole.as_ref().is_some_and(|(read, of)| read == text && *of == lang);
     is_whole || is_ready && !reads(s, &lang)
+}
+
+/// Marks the params of a text that is added though Normox, on while typing, has not read all of it: `spoken` ends with
+/// a line end, which is never there else. A key of its own would be read by the released app and its engine.
+pub(super) fn marks_unread(s: &AppState, params: &mut Value) {
+    if s.normox.live.is_some() && !is_read(s) {
+        let said = params["spoken"].as_str().or(params["text"].as_str()).unwrap_or_default();
+        params["spoken"] = json!(format!("{}\n", said.trim()));
+    }
+}
+
+/// What the text of these params is spoken as, without the mark of [`marks_unread`].
+pub(super) fn unmarked(mut params: Value) -> Value {
+    let Some(said) = params["spoken"].as_str().and_then(|said| said.strip_suffix('\n')).map(str::to_owned) else {
+        return params;
+    };
+    if params["text"] == said.as_str() {
+        params.as_object_mut().map(|params| params.remove("spoken"));
+    } else {
+        params["spoken"] = said.into();
+    }
+    params
+}
+
+/// Normox was to read the text of these params, and is still on for its language.
+pub(super) fn is_left_unread(s: &AppState, params: &Value, lang: &str) -> bool {
+    let is_marked = params["spoken"].as_str().is_some_and(|said| said.ends_with('\n'));
+    is_marked && s.normox.live.is_some() && reads(s, lang)
 }
 
 /// Asks about the whole text for a press for the cloud. False when there is no need, or no way: then the user is told.
@@ -1998,6 +2026,64 @@ mod away_tests {
         choose(&mut s, Where::Here);
         speak::generate(&mut s);
         assert_eq!(made(&s), ["here"]);
+    }
+
+    #[test]
+    fn a_row_that_normox_did_not_read_is_not_priced_and_is_made_here_as_before() {
+        use crate::ui::queue::{Item, to_cloud};
+        let text = format!("{} 5 km", one_part(56_000));
+        let row = |how: How, live: Option<How>, answers: bool| {
+            let mut s = chosen(&text);
+            choose(&mut s, Where::Here);
+            s.shell.normox_languages = vec![speak::language(&s)];
+            s.normox = Normox { on: false, live, ..Normox::default() };
+            speak::generate(&mut s);
+            match (live, answers) {
+                (None, _) => {}
+                (_, true) => reply(&mut s, Some("five kilometers")),
+                (_, false) => fail(&mut s),
+            }
+            s.normox.live = Some(how);
+            assert_eq!(made(&s), ["here"]);
+            let item = s.queue.items[0].clone();
+            (s, item)
+        };
+        let how = How::Highlight;
+        for (live, answers) in [(Some(how), true), (None, false)] {
+            let (s, item) = row(how, live, answers);
+            assert!(to_cloud::model(&s, &item).is_ok(), "{answers}");
+            assert_eq!(unmarked(item.params.clone()), item.params);
+        }
+
+        let (mut s, item) = row(how, Some(how), false);
+        let why =
+            "Normox has not read all of this text. Open it in \"Speak\" and send it from there, or turn Normox off.";
+        assert_eq!(to_cloud::model(&s, &item).unwrap_err(), why.to_owned().into());
+        let saved: Item = serde_json::from_str(&serde_json::to_string(&item).unwrap()).unwrap();
+        assert!(to_cloud::model(&s, &saved).is_err(), "also after a restart");
+        assert!(speak::start(&mut s, &item));
+        let (method, here) = s.shell.asked.as_ref().unwrap().last().unwrap();
+        assert_eq!((method.as_str(), here["text"].as_str()), ("tts.generate", Some(text.as_str())));
+        assert!(here.get("spoken").is_none(), "the engine of this computer does not get the mark");
+
+        s.normox.live = None;
+        let model = to_cloud::model(&s, &item).expect("Normox is off");
+        let draft = to_cloud::draft(&s, &item, &model).unwrap();
+        assert_eq!(draft.recipe.texts.concat(), text);
+        s.normox.live = Some(how);
+        s.shell.normox_languages.clear();
+        assert!(to_cloud::model(&s, &item).is_ok(), "Normox does not read this language");
+    }
+
+    #[test]
+    fn a_text_that_is_read_in_part_keeps_its_words_and_its_mark() {
+        let mut s = chosen("5 km");
+        s.shell.normox_languages = vec![speak::language(&s)];
+        s.normox.live = Some(How::Highlight);
+        let mut params = json!({ "text": "5 km. 3 days", "spoken": "five kilometers. 3 days" });
+        marks_unread(&s, &mut params);
+        assert!(is_left_unread(&s, &params, &speak::language(&s)));
+        assert_eq!(unmarked(params)["spoken"], "five kilometers. 3 days");
     }
 
     #[test]

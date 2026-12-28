@@ -398,7 +398,8 @@ pub(super) fn go_on(s: &mut AppState, pressed: chooser::Pressed) {
     let order = order(s);
     match pressed.go(s, order.as_ref()) {
         Press::Here => {
-            if let Some((new, _)) = request(s) {
+            if let Some((mut new, _)) = request(s) {
+                super::normox::marks_unread(s, &mut new.params);
                 queue::add(s, new);
             }
         }
@@ -569,7 +570,9 @@ fn load_voice(s: &mut AppState, item: &queue::Item) -> bool {
 
 /// False when there is no engine to ask.
 pub(super) fn start(s: &mut AppState, item: &queue::Item) -> bool {
-    let Some(req) = shell::request(s, "tts.generate", item.params.clone()) else { return false };
+    let Some(req) = shell::request(s, "tts.generate", super::normox::unmarked(item.params.clone())) else {
+        return false;
+    };
     let mut a = Active::new(req, shell::clock_now(s), item.text.clone(), item.voice.clone());
     a.item = item.id;
     (a.voice_id, a.lang, a.preset) = (item.voice_id.clone(), item.lang.clone(), item.preset.clone());

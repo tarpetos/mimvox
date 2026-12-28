@@ -2380,6 +2380,7 @@
   "cloud.row_only_dub": "云端只能制作“编辑”中的完整配音。此任务由这台电脑制作。",
   "cloud.row_review": "云端配音时不进行检查。此任务需要停下来检查，因此由这台电脑制作。",
   "cloud.row_photos": "云端还不能添加照片。此任务由这台电脑制作。",
+  "cloud.row_unread": "Normox 尚未读完这段文本。请在“{tab}”中打开并从那里发送，或关闭 Normox。",
   "cloud.row_training_begun": "此训练已在这台电脑上开始，只能在这里继续。",
   "cloud.chapters_lost": "尚未保存到这台电脑的章节将会丢失。这些章节已付费，无法再次获取。",
   "cloud.training_of": "训练 {name}",

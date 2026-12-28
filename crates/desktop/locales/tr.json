@@ -2457,6 +2457,7 @@
   "cloud.row_only_dub": "Bulut, Düzenleme'den yalnızca tam dublaj yapar. Bu işi bu bilgisayar yapar.",
   "cloud.row_review": "Bulut gözden geçirme olmadan dublaj yapar. Bu iş bunun için durur, bu yüzden onu bu bilgisayar yapar.",
   "cloud.row_photos": "Bulut henüz fotoğraf ekleyemiyor. Bu işi bu bilgisayar yapar.",
+  "cloud.row_unread": "Normox bu metnin tamamını okumadı. Metni “{tab}” sekmesinde açıp oradan gönderin veya Normox'u kapatın.",
   "cloud.row_training_begun": "Bu eğitim bu bilgisayarda başladı, bu yüzden yalnızca burada sürebilir.",
   "cloud.chapters_lost": "Henüz bu bilgisayarda olmayan bölümler kaybolacak. Ücretleri ödendi ve yeniden alınamazlar.",
   "cloud.training_of": "{name} eğitimi",

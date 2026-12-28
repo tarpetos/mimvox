@@ -2380,6 +2380,7 @@
   "cloud.row_only_dub": "Cloud hanya membuat sulih suara utuh dari Sunting. Komputer ini yang mengerjakan tugas ini.",
   "cloud.row_review": "Cloud menyulihsuarakan tanpa tinjauan. Tugas ini berhenti untuk ditinjau, jadi komputer ini yang mengerjakannya.",
   "cloud.row_photos": "Cloud belum bisa menambahkan foto. Komputer ini yang mengerjakan tugas ini.",
+  "cloud.row_unread": "Normox belum membaca seluruh teks ini. Buka di “{tab}” dan kirim dari sana, atau matikan Normox.",
   "cloud.row_training_begun": "Pelatihan ini sudah dimulai di komputer ini, jadi hanya bisa dilanjutkan di sini.",
   "cloud.chapters_lost": "Bab yang belum ada di komputer ini akan hilang. Bab itu sudah dibayar dan tidak bisa diambil lagi.",
   "cloud.training_of": "Pelatihan {name}",

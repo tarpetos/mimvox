@@ -8,7 +8,7 @@ use crate::state::AppState;
 use crate::ui::away::pack::{self, Draft};
 use crate::ui::cloud::{self, Lack, chooser::Order};
 use crate::ui::shell::{self, EngineStatus};
-use crate::ui::{book, licence, redub, speak, train};
+use crate::ui::{book, licence, normox, redub, speak, train};
 use serde_json::Value;
 
 /// How the rows of one kind go to the cloud, by the rules of the screen that adds them.
@@ -152,6 +152,9 @@ fn speak_model(s: &AppState, item: &Item) -> Result<String, Lack> {
         return Err(tf("cloud.text_short", &[("n", &grouped(pack::MIN_PART as u64))]).into());
     }
     check_voices(s, item, &[&item.voice_id])?;
+    if normox::is_left_unread(s, &item.params, &item.lang) {
+        return Err(tf("cloud.row_unread", &[("tab", &t("tab.speak"))]).into());
+    }
     Ok(model_of(s, item))
 }
 

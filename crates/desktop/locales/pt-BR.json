@@ -2457,6 +2457,7 @@
   "cloud.row_only_dub": "A nuvem só faz dublagens completas de Editar. Este computador faz este trabalho.",
   "cloud.row_review": "A nuvem dubla sem revisão. Este trabalho espera por uma, então é feito neste computador.",
   "cloud.row_photos": "A nuvem ainda não consegue adicionar fotos. Este computador faz este trabalho.",
+  "cloud.row_unread": "O Normox não leu todo este texto. Abra-o em “{tab}” e envie de lá, ou desative o Normox.",
   "cloud.row_training_begun": "Este treinamento começou neste computador, então só pode continuar aqui.",
   "cloud.chapters_lost": "Os capítulos que ainda não estão neste computador serão perdidos. Eles foram pagos e não podem ser baixados de novo.",
   "cloud.training_of": "Treinamento de {name}",

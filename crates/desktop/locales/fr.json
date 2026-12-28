@@ -2457,6 +2457,7 @@
   "cloud.row_only_dub": "Le cloud ne fait que des doublages entiers depuis Montage. Cet ordinateur fait cette tâche.",
   "cloud.row_review": "Le cloud double sans relecture. Cette tâche s'arrête pour en faire une, donc cet ordinateur la fait.",
   "cloud.row_photos": "Le cloud ne peut pas encore ajouter de photos. Cet ordinateur fait cette tâche.",
+  "cloud.row_unread": "Normox n'a pas lu tout ce texte. Ouvrez-le dans « {tab} » et envoyez-le de là, ou désactivez Normox.",
   "cloud.row_training_begun": "Cet entraînement a commencé sur cet ordinateur : il ne peut continuer qu'ici.",
   "cloud.chapters_lost": "Les chapitres qui ne sont pas encore sur cet ordinateur seront perdus. Ils ont été payés et ne peuvent pas être récupérés à nouveau.",
   "cloud.training_of": "Entraînement de {name}",
