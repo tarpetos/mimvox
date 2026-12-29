@@ -30,6 +30,9 @@ from pathlib import Path
 HERE = Path(__file__).absolute().parent
 NAME = "zonos_small"
 AT_ONCE = 16
+# 3 MiB each; Zyphra's 1024 left the converter about 5 GB of 80. 32 for each block hold 4096 rows: 1800 of the longest
+# reference (240 s), the text, and 75 + 4.5 a character for its speech.
+KV_PAGES = 512
 Q8_CARD_GB = 73.0  # Zyphra's figures: the 8-bit weights take 73 GiB of the card, the 4-bit ones 40
 LOOK_S = 0.25
 AS_WORDS = str.maketrans("[]<>［］【】", "()" * 4)  # the server takes what stands in these for directions
@@ -103,6 +106,7 @@ class Server:
         argv += ["--artifact", str(model / "zonos3"), "--precision", precision, "--host", "127.0.0.1"]
         voices = Path(env["XDG_CACHE_HOME"]) / "zonos3" / "voices"  # the server makes it; the model may be read-only
         argv += ["--port", str(self.port), "--max-streams", str(AT_ONCE), "--voices-dir", str(voices)]
+        argv += ["--kv-pages", str(KV_PAGES)]
         self.said.clear()
         self.ready = False
         self.child = subprocess.Popen(

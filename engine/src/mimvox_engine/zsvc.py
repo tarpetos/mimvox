@@ -99,8 +99,8 @@ class ZsvcWorker:
             self.warm_refs.add(sig)
         return float(res.get("elapsed", 0.0))
 
-    async def warm(self, ref: str) -> None:
-        await self._call("warm", {"ref": ref}, 300.0)
+    async def warm(self, ref: str, makes_room: bool = True) -> None:
+        await self._call("warm", {"ref": ref}, 300.0, makes_room=makes_room)
         sig = ref_sig(ref)
         if sig:
             self.warm_refs.add(sig)
@@ -171,7 +171,9 @@ class ZsvcTeam(ZsvcWorker):
 
     def __init__(self, model: str | Path, python: str | Path, device: str) -> None:
         argv = [python, *isolated(), WORKER, "--model-dir", model, "--device", device, "--threads", str(AT_ONCE)]
-        client = WorkerClient("zsvc", argv, child_env(), at_once=AT_ONCE)
+        # On a Mac 20 s of speech took 0.5 GB and PyTorch's usual blocks kept 1.9; these give back what is not in use.
+        env = child_env(PYTORCH_ALLOC_CONF="expandable_segments:True")
+        client = WorkerClient("zsvc", argv, env, at_once=AT_ONCE)
         super().__init__(model, lambda: client)
         self.turns = Turns(AT_ONCE)
 
@@ -216,6 +218,14 @@ class Bound:
                 took = await self.worker.convert(src, dst, self.ref, timeout, self.steps)
         timing.converted(took, at_once)
         return took
+
+    async def prepare(self) -> None:
+        """While the speech model loads. What fails here is left to the first conversion."""
+        try:
+            if not self.worker.is_warm(self.ref):
+                await self.worker.warm(self.ref, makes_room=False)
+        except Exception as exc:
+            log.warning("the converter could not start ahead: %s", exc)
 
 
 @dataclass(eq=False)

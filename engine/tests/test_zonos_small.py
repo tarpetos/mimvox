@@ -32,7 +32,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ap = argparse.ArgumentParser()
-for name in ("artifact", "precision", "host", "port", "max-streams", "voices-dir"):
+for name in ("artifact", "precision", "host", "port", "max-streams", "voices-dir", "kv-pages"):
     ap.add_argument(f"--{name}", required=True)
 args = ap.parse_args()
 root = Path(args.artifact)
@@ -174,6 +174,7 @@ def test_blocks_are_made_together_by_a_server_that_ends_with_the_worker(model):
     assert int((model.weights / "most").read_text()) == 16
     started = model.started()
     assert (started["precision"], started["host"], started["max_streams"]) == ("q8", "127.0.0.1", "16")
+    assert started["kv_pages"] == "512"
     assert started["voices_dir"].startswith(str(model.root / "model"))
     assert model.ended()
 

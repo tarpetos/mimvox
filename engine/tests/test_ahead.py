@@ -1189,6 +1189,14 @@ class Converter:
         self.trace = [] if trace is None else trace
         self.running, self.most, self.cancelled = 0, 0, 0
         self.fails = lambda name: None
+        self.warmed = []
+
+    def is_warm(self, _ref):
+        return False
+
+    async def warm(self, ref, makes_room):
+        assert not makes_room
+        self.warmed.append(ref)
 
     async def convert(self, src, dst, ref, timeout, steps):
         name = block_of(src)
@@ -1228,6 +1236,7 @@ def test_blocks_are_converted_beside_a_model_that_works_on_16(data, clock, real_
         ctx, seconds = read(data, bid, clock, host, zs=converter.bound(), choice=native)
         assert ctx.chapters() == list(range(4))
         assert converter.most == at_once and converter.running == 0
+        assert converter.warmed == (["ref.wav"] if at_once > 1 else [])
         told = next(d["timing"]["conversions"] for e, d in ctx.events if e == "book.done")
         assert (told.pop("waited") > 1) == (at_once > 1)
         assert told == {
@@ -1428,7 +1437,9 @@ class SmallCard:
     def alive(self):
         return True
 
-    async def call(self, _op, params, timeout, makes_room):
+    async def call(self, op, params, timeout, makes_room):
+        if op == "warm":
+            raise WorkerError("no_vram", "CUDA out of memory")
         self.running += 1
         self.most_since = max(self.most_since, self.running)
         try:

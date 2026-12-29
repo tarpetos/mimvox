@@ -465,6 +465,7 @@ class Worker:
         self._cancelled = set()
         self._op = threading.local() if threads > 1 else types.SimpleNamespace()
         self._busy = 0
+        self._running, self._running_lock = 0, threading.Lock()
         self._timers = []
         self._trimmer = _Trimmer()
         self.trim = True  # off when the working set is the model itself (weights on the CPU)
@@ -562,6 +563,8 @@ class Worker:
         """Op thread."""
         rid = req.get("id")
         self.current = rid
+        with self._running_lock:
+            self._running += 1
         try:
             self.check_cancel()
             fn = self.ops.get(req.get("op"))
@@ -606,7 +609,11 @@ class Worker:
                 return
             self.send({"id": rid, "ok": False, "code": "internal", "error": f"{type(exc).__name__}: {exc}"})
         finally:
-            gpu_release_cache()
+            with self._running_lock:
+                self._running -= 1
+                last = not self._running
+            if last:  # the others would wait for it, and then allocate the same memory again
+                gpu_release_cache()
             if self.trim:
                 self._trimmer.after_op()
             self.current = None

@@ -1,6 +1,7 @@
 import io
 import json
 import sys
+import threading
 from types import SimpleNamespace
 
 import pytest
@@ -266,3 +267,25 @@ def test_a_worker_keeps_its_bytecode_where_the_engine_does(monkeypatch, prefix, 
     monkeypatch.setattr(sys, "pycache_prefix", prefix)
     monkeypatch.setattr(sys, "dont_write_bytecode", writes_none)
     assert workerproc.isolated() == options
+
+
+def test_the_cache_is_released_once_no_op_runs(monkeypatch):
+    torch = fake_torch("cuda")
+    monkeypatch.setitem(sys.modules, "torch", torch)
+    begun, may_end = threading.Event(), threading.Event()
+
+    def long(_req):
+        begun.set()
+        assert may_end.wait(10)
+
+    worker = worker_kit.Worker("t", io.BytesIO(), io.StringIO(), {"long": long, "short": lambda _req: {}}, threads=2)
+    thread = threading.Thread(target=worker._run_op, args=({"id": 1, "op": "long"},))
+    thread.start()
+    assert begun.wait(10)
+    worker._run_op({"id": 2, "op": "short"})
+    assert torch.cuda.emptied == 0
+    may_end.set()
+    thread.join()
+    assert torch.cuda.emptied == 1
+    worker._run_op({"id": 3, "op": "short"})
+    assert torch.cuda.emptied == 2

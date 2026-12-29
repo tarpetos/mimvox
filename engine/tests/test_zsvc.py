@@ -188,6 +188,30 @@ def test_only_a_model_that_takes_several_blocks_gets_the_team(tmp_path, monkeypa
     alone, team = zsvc.get({}, tmp_path), zsvc.get({}, tmp_path, together=True)
     assert type(alone) is zsvc.ZsvcWorker and alone.turns is None
     assert isinstance(team, zsvc.ZsvcTeam) and zsvc.get({}, tmp_path, together=True) is team
+    assert team.client.env["PYTORCH_ALLOC_CONF"] == "expandable_segments:True"
+
+
+def test_a_converter_that_cannot_start_ahead_leaves_it_to_the_first_conversion(monkeypatch):
+    monkeypatch.setattr("mimvox_engine.workerproc._CLIENTS", [])
+    team, rooms = zsvc.ZsvcTeam("model", "python", "cuda"), []
+
+    async def once(op, *_args):
+        if op == "warm":
+            raise WorkerError("no_vram", "CUDA out of memory")
+        return {"elapsed": 1.0}
+
+    async def make_room(*_args):
+        rooms.append(1)
+        return ["zonos_small"]
+
+    async def main():
+        bound = zsvc.Bound(team, "ref.wav", team.turns)
+        await bound.prepare()
+        return await bound.convert("in.wav", "out.wav")
+
+    monkeypatch.setattr(team.client, "_call_once", once)
+    monkeypatch.setattr("mimvox_engine.workerproc.make_room", make_room)
+    assert asyncio.run(main()) == 1.0 and not rooms
 
 
 @pytest.mark.parametrize("fits_alone", [True, False])

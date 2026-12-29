@@ -2481,6 +2481,7 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
     jobdir = data.tmp / job
     book: dict[str, Any] | None = None
     state: dict[str, Any] | None = None
+    preparing: asyncio.Task[None] | None = None
 
     try:
         book, state = await aio.run_io(_load, data, bid)
@@ -2571,6 +2572,8 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
             return LANES.width(v.backend, v.lang)
 
         together = v.backend.at_once > 1
+        if together and (zs := lives["narrator"].zs) is not None:
+            preparing = aio.spawn(zs.prepare())
 
         async def make(k: int, i: int, n: int, s: Seg) -> Made:
             t0 = time.time()
@@ -2870,6 +2873,9 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
         _STOP.pop(bid, None)
         LANES.speeds = None
         tts.release_job(job)
+        if preparing is not None:
+            preparing.cancel()
+            await asyncio.gather(preparing, return_exceptions=True)
         await aio.run_io(pathcheck.remove_tree, jobdir, ignore_errors=True)
 
 
