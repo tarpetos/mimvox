@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design a new voice from a description | Mimvox docs</title>
+<meta name="description" content="Make a new voice without a recording of anyone: pick its traits or describe it in words, listen to a few takes, and keep the one you like.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/design">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Design a new voice from a description">
+<meta property="og:description" content="Make a new voice without a recording of anyone: pick its traits or describe it in words, listen to a few takes, and keep the one you like.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/design">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="design">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Design a new voice from a description</h1>
+      <p class="lede">The Design tab makes a new voice without any recording. You pick its traits or describe it in words, listen to a few tries, and keep the one you like for Speak and Edit.</p>
+
+      <h2 id="make">Make a voice</h2>
+      <ol class="steps">
+        <li>Open <strong>Design</strong>.</li>
+        <li>Choose the <strong>Model</strong> and the <strong>Language</strong>.</li>
+        <li>Under <strong>Voice</strong>, pick the traits (OmniVoice) or write a description in English (VoxCPM2 and Qwen3-TTS).</li>
+        <li>Under <strong>Text</strong>, type a sentence or two for the voice to say. For English and Ukrainian a sample sentence is already there.</li>
+        <li>Press <strong>Generate</strong>. The take (one try) appears under <strong>Takes</strong>.</li>
+        <li>Generate a few more. Every take is a different person, even with the same choices.</li>
+        <li>Press <strong>Keep…</strong> on the one you like, type a name and press <strong>Save voice</strong>.</li>
+      </ol>
+      <p>The voice is now in your list of voices and already chosen: Speak and Edit use it like any other.</p>
+      <figure class="shot"><img src="../screenshots/design.png" alt="The Design tab with OmniVoice chosen: Female, Middle-aged, Low pitch, Normal style and British accent, the Loudness slider at 100%, and the beginning of the text field" loading="lazy"><figcaption>With OmniVoice you pick the traits from a list.</figcaption></figure>
+
+      <h2 id="models">Which model to use</h2>
+      <div class="table">
+        <table>
+          <tr><th>Model</th><th>How you describe the voice</th><th>Languages</th><th>Speed</th><th>Commercial mode</th></tr>
+          <tr><td><strong>OmniVoice</strong></td><td>You pick traits from a list</td><td>70</td><td>Fast</td><td>No</td></tr>
+          <tr><td><strong>VoxCPM2</strong></td><td>In your own words</td><td>30 on its own, all 70 with dots.tts</td><td>Slower</td><td>Yes</td></tr>
+          <tr><td><strong>Qwen3-TTS</strong></td><td>In your own words</td><td>10 on its own, 70 with dots.tts</td><td>Faster than VoxCPM2</td><td>Yes</td></tr>
+        </table>
+      </div>
+      <p>VoxCPM2 and Qwen3-TTS load when you first use them, so the first take is slower. A model that is not installed is offered for installation when you pick it. The sizes are on <a href="voice-models">Choose a voice model</a>.</p>
+
+      <h2 id="describe">Describe the voice</h2>
+      <h3 id="traits">With OmniVoice: pick traits</h3>
+      <div class="table">
+        <table>
+          <tr><th>Trait</th><th>Choices</th></tr>
+          <tr><td><strong>Gender</strong></td><td>Any, Male, Female</td></tr>
+          <tr><td><strong>Age</strong></td><td>Any, Child, Teen, Young adult, Middle-aged, Elderly</td></tr>
+          <tr><td><strong>Pitch</strong></td><td>Any, Very low, Low, Medium, High, Very high. Not shown for a whisper.</td></tr>
+          <tr><td><strong>Style</strong></td><td>Normal, Whispering</td></tr>
+          <tr><td><strong>Accent</strong></td><td>Any, American, British. Only when the language is English.</td></tr>
+        </table>
+      </div>
+      <p><strong>Any</strong> lets the model choose.</p>
+      <h3 id="words">With VoxCPM2 or Qwen3-TTS: use your own words</h3>
+      <p>Write the description in English, whatever language the voice will speak: gender, age, tone, pace, mood. For example:</p>
+      <pre><code>A deep, calm male voice, like a documentary narrator</code></pre>
+      <p>If you leave it empty, the model chooses.</p>
+
+      <h2 id="language">Choose the language</h2>
+      <p>The <strong>Language</strong> list shows how clearly each language is spoken, and whether it needs dots.tts as a second model. If you pick such a language, VoxCPM2 or Qwen3-TTS makes the voice, and dots.tts reads your text in it with a native speaker's pronunciation. If dots.tts is not installed, Design offers to install it.</p>
+      <p>If the text looks like another language than the one chosen, a warning says so. The voice may then read it badly: change the language or the text.</p>
+      <h3 id="ukrainian">Ukrainian</h3>
+      <p>For Ukrainian you can choose under <strong>Reading</strong> who reads the text. <strong>HolosTTS</strong> reads it with exact word stress, but sounds a little less like the voice that was made. The voice you keep is the one that the chosen model made. Without HolosTTS the reading is quicker, but some words can be stressed wrongly.</p>
+
+      <h2 id="text">The text and the loudness</h2>
+      <p>A sentence or two shows the voice well, and makes a good voice to keep. The text can be up to 30 seconds of speech, or up to 12 seconds where dots.tts reads it. In longer texts the voice drifts or the reading stops early. Once you keep the voice, Speak reads long texts in it.</p>
+      <p><strong>Loudness</strong> sets how loud every take comes out, from 50% to 150%. 100% is the usual loudness of speech.</p>
+      <p>Your choices and texts are kept when you close the app.</p>
+
+      <h2 id="takes">Listen, keep, export and delete takes</h2>
+      <figure class="shot"><img src="../screenshots/design-takes.png" alt="The list Takes with four takes, each with its description, date, model, language and length. One of them is being kept as a voice with the name Narrator" loading="lazy"><figcaption>A take being kept under the name Narrator.</figcaption></figure>
+      <ul>
+        <li><strong>Play</strong> a take with the round button.</li>
+        <li><strong>Keep…</strong> saves it as a voice.</li>
+        <li><strong>Export as…</strong> saves the take as an audio or video file.</li>
+        <li>The folder button shows its files, and the trash button deletes it.</li>
+        <li><strong>Clear all</strong> deletes every take. Voices you kept stay.</li>
+      </ul>
+      <aside class="note warn">
+        <p><strong>Only the last 40 takes stay.</strong> Each new take after that deletes the oldest one. Voices that were generated for the roles of a book count too. Press <strong>Keep…</strong> on what you like.</p>
+      </aside>
+      <p>A take marked <em>may be only noise</em> is one in which the app did not hear the text. Listen to it, and generate another.</p>
+
+      <h2 id="waiting">Make several takes in a row</h2>
+      <p>While something is being made or waits, the button reads <strong>Add to queue</strong>. You can change the description and add the next take at once. The takes that wait are listed under the button, each with <strong>Remove</strong>. Each is made with the description, text, language and model it was added with. More about waiting, stopping and trying again is on <a href="queue">The queue</a>.</p>
+
+      <h2 id="other-languages">Use the voice in another language</h2>
+      <p>A voice you kept speaks other languages with the accent of the language it was made in. Nobody can record a clip for it, so Speak and the Voices screen offer to make one: see <a href="voices#designed">a clip for a voice made in Design</a>.</p>
+
+      <h2 id="commercial">Designed voices in Commercial mode</h2>
+      <ul>
+        <li><strong>Made with OmniVoice:</strong> for personal use only. In Commercial mode the model and its voices are greyed out.</li>
+        <li><strong>Made with VoxCPM2 or Qwen3-TTS:</strong> the voice works in Commercial mode, also when you made it in Personal mode. The sound file of a take made in Personal mode does not: keep the voice and generate speech with it in Commercial mode.</li>
+      </ul>
+      <p>A take that waits in the queue is made in the mode that is on when its turn comes. If that mode does not allow its model, the take fails and its row says why. Like all speech from Mimvox, takes carry <a href="ai-mark">a mark in their sound</a>. The rules for paid work are on <a href="commercial-mode">Commercial mode and the licence</a>.</p>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="speak">Turn text into speech</a></li>
+        <li><a href="character-voices">Character voices in a book</a></li>
+        <li><a href="voices">Manage voices and reference clips</a></li>
+        <li><a href="voice-models">Choose a voice model</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

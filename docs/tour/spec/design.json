@@ -1,0 +1,743 @@
+{
+  "screens": [
+    {
+      "id": "design",
+      "area": "Design",
+      "title": "Design",
+      "scene": "design-omnivoice",
+      "about": "Makes a new voice without any recording. Here with OmniVoice, where you pick traits. **Generate** and the takes are further down the screen.",
+      "groups": [
+        {
+          "title": "Model and language",
+          "pins": [
+            {
+              "sel": "design-model",
+              "name": "Model",
+              "what": "**OmniVoice** is fast and lets you pick traits. **VoxCPM2** and **Qwen3-TTS** take a description in your own words. Only these two work in Commercial mode.",
+              "more": "design#models"
+            },
+            {
+              "sel": "design-lang",
+              "name": "Language",
+              "what": "The language the voice speaks in. The list shows how clearly each one is spoken.",
+              "go": "design-languages"
+            }
+          ]
+        },
+        {
+          "title": "Voice",
+          "pins": [
+            {
+              "sel": "design-row-gender",
+              "name": "Gender",
+              "what": "**Any** lets the model choose, here and in the rows below.",
+              "more": "design#traits"
+            },
+            {
+              "sel": "design-row-age",
+              "name": "Age",
+              "what": "From **Child** to **Elderly**.",
+              "more": "design#traits"
+            },
+            {
+              "sel": "design-row-pitch",
+              "name": "Pitch",
+              "what": "How low or high the voice is. This row is not shown for a whisper.",
+              "more": "design#traits"
+            },
+            {
+              "sel": "design-row-style",
+              "name": "Style",
+              "what": "**Whispering** makes a voice that speaks in a whisper.",
+              "more": "design#traits"
+            },
+            {
+              "sel": "design-row-accent",
+              "name": "Accent",
+              "what": "**American** or **British**. This row shows only when the language is English.",
+              "more": "design#traits"
+            },
+            {
+              "sel": "n~Any lets the model choose\\..*",
+              "name": "A new person every time",
+              "what": "Every take is a different person, even with the same choices. Generate a few and keep the one you like.",
+              "more": "design#make"
+            }
+          ]
+        },
+        {
+          "title": "Loudness",
+          "pins": [
+            {
+              "sel": "design-loudness",
+              "name": "Loudness",
+              "what": "How loud every take comes out, from 50% to 150%. 100% is the usual loudness of speech.",
+              "more": "design#text"
+            }
+          ]
+        },
+        {
+          "title": "Text",
+          "pins": [
+            {
+              "sel": "n~\\d+ words .*",
+              "name": "Length of the text",
+              "what": "The words and about how long they take to say. The limit is 30 seconds of speech, or 12 seconds where dots.tts reads the text.",
+              "more": "design#text"
+            },
+            {
+              "sel": "design-text-well",
+              "name": "Text",
+              "what": "What the new voice says. A sentence or two is enough. English and Ukrainian have a sample text; for any other language, type your own. If the text looks like another language than the one you chose, a warning says so.",
+              "more": "design#text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-words",
+      "area": "Design",
+      "title": "Describe it in words",
+      "scene": "design-voxcpm",
+      "about": "With VoxCPM2 or Qwen3-TTS you write what the voice is like. Below **Generate**, the screen goes on with the takes.",
+      "ignore": [
+        "design-lang",
+        "design-loudness-hit"
+      ],
+      "groups": [
+        {
+          "title": "Model",
+          "pins": [
+            {
+              "sel": "design-model",
+              "name": "Model",
+              "what": "**Qwen3-TTS** is faster than **VoxCPM2**. Both load when you first use them, so the first take is slower.",
+              "more": "design#models"
+            },
+            {
+              "sel": "n~30 languages on its own.*",
+              "name": "About this model",
+              "what": "How many languages it speaks, how you describe the voice and how fast it is.",
+              "more": "voice-models"
+            }
+          ]
+        },
+        {
+          "title": "Voice",
+          "pins": [
+            {
+              "sel": "design-description",
+              "name": "Description",
+              "what": "Write in English, whatever language the voice will speak: gender, age, tone, pace, mood. Up to 400 characters. Left empty, the model chooses.",
+              "more": "design#words"
+            }
+          ]
+        },
+        {
+          "title": "Text and Generate",
+          "pins": [
+            {
+              "sel": "design-text-well",
+              "name": "Text",
+              "what": "The sentence or two that the new voice says. Keep the sample if there is one, or type your own.",
+              "more": "design#text"
+            },
+            {
+              "sel": "design-generate",
+              "what": "Makes one take: a new voice that reads your text. It appears under **Takes**, further down. Greyed out when there is no text, or when it is too long.",
+              "go": "design-takes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-languages",
+      "area": "Design",
+      "title": "Voice language",
+      "scene": "design-languages",
+      "about": "The list that **Language** opens. It shows what the chosen model can do in each language.",
+      "region": [
+        618,
+        247,
+        400,
+        427
+      ],
+      "ignore": [
+        "lang-scrim",
+        "install-dots",
+        "field",
+        "design-loudness-hit"
+      ],
+      "groups": [
+        {
+          "title": "Voice language",
+          "pins": [
+            {
+              "sel": [
+                628,
+                284,
+                380,
+                42
+              ],
+              "name": "Search languages",
+              "what": "Type a part of the name to find a language.",
+              "more": "design#language"
+            },
+            {
+              "sel": "~lang-[a-z]{2}",
+              "name": "A language",
+              "what": "Click it to choose it. English and Ukrainian have a sample text, which comes in when you have not typed your own. For any other language the field is then empty: type a sentence.",
+              "more": "design#language"
+            },
+            {
+              "sel": "=Good",
+              "name": "How clearly it is spoken",
+              "what": "**Good**: clearly spoken. **Fair**: easy to follow, with some sounds wrong. **Weak**: many sounds are wrong, and words can be hard to make out.",
+              "more": "voice-models#clarity"
+            },
+            {
+              "sel": "=+ dots.tts",
+              "name": "Needs dots.tts",
+              "what": "The chosen model does not speak this language itself. It makes the voice, and a second model, dots.tts, reads the text.",
+              "go": "design-reader"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-ukrainian",
+      "area": "Design",
+      "title": "Ukrainian word stress",
+      "scene": "design-ukrainian",
+      "about": "For Ukrainian there is one more choice: who reads the text once the voice is made.",
+      "region": [
+        280,
+        290,
+        760,
+        120
+      ],
+      "groups": [
+        {
+          "title": "Reading",
+          "pins": [
+            {
+              "sel": "design-reading-0",
+              "name": "The model itself",
+              "what": "Reads the text itself. It is quicker, but some words can be stressed wrongly.",
+              "more": "design#ukrainian"
+            },
+            {
+              "sel": "design-reading-1",
+              "name": "HolosTTS",
+              "what": "Reads with exact word stress, but sounds a little less like the voice that was made. Not for Commercial mode.",
+              "more": "design#ukrainian"
+            },
+            {
+              "sel": "n~OmniVoice makes the voice, then.*",
+              "name": "What you keep",
+              "what": "The voice you keep is the one that the chosen model made, whoever reads the text.",
+              "more": "design#ukrainian"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-reader",
+      "area": "Design",
+      "title": "Another model reads",
+      "scene": "design-reader-missing",
+      "about": "VoxCPM2 does not speak the chosen language, so a second model reads the text in the new voice. Here that model is not installed yet.",
+      "ignore": [
+        "design-lang",
+        "field",
+        "design-loudness-hit",
+        "design-text"
+      ],
+      "groups": [
+        {
+          "title": "Another way",
+          "pins": [
+            {
+              "sel": "design-model",
+              "name": "Another model",
+              "what": "OmniVoice speaks all 70 languages itself, so it needs no second model. If you pick a model that is not installed, Design offers to install it.",
+              "more": "design#models"
+            }
+          ]
+        },
+        {
+          "title": "Reading",
+          "pins": [
+            {
+              "sel": "design-reading-0",
+              "name": "dots.tts",
+              "what": "Reads your text in the voice that the first model makes, with a native speaker's pronunciation. The text can then be up to 12 seconds of speech.",
+              "more": "design#language"
+            },
+            {
+              "sel": "design-reading-1",
+              "name": "HolosTTS",
+              "what": "Only for Ukrainian: this one can read instead, with exact word stress. Not for Commercial mode.",
+              "more": "design#ukrainian"
+            },
+            {
+              "sel": "install-dots",
+              "what": "Installs dots.tts in the background. The engine restarts when it is done. **Generate** stays greyed out until then.",
+              "more": "voice-models#install"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-queue",
+      "area": "Design",
+      "title": "While a take is made",
+      "scene": "design-generating",
+      "about": "A take is being made. You need not wait to add the next one.",
+      "region": [
+        280,
+        740,
+        760,
+        80
+      ],
+      "groups": [
+        {
+          "title": "Generate",
+          "pins": [
+            {
+              "sel": "design-generate",
+              "what": "Adds one more take, with the description, text, language and model you see now. Change them first if you want another voice.",
+              "more": "design#waiting"
+            },
+            {
+              "sel": "design-open-1",
+              "name": "Takes on their way",
+              "what": "Scroll down to see them. The one being made has **Cancel**: nothing of it is kept. Those that wait have **Remove**.",
+              "more": "design#waiting"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-takes",
+      "area": "Design",
+      "title": "Takes",
+      "scene": "design-takes.low",
+      "about": "Every voice you generate is listed here, the newest first. The picture shows the lower part of the page: scroll down to it.",
+      "ignore": [
+        "design-text",
+        "design-generate"
+      ],
+      "groups": [
+        {
+          "title": "All takes",
+          "pins": [
+            {
+              "sel": "design-clear",
+              "what": "Deletes every take, after asking. Voices you kept stay.",
+              "go": "design-clear"
+            }
+          ]
+        },
+        {
+          "title": "A take",
+          "pins": [
+            {
+              "sel": "~design-play-take-\\d+",
+              "name": "Play",
+              "what": "Plays the take. Press again to pause.",
+              "more": "design#takes"
+            },
+            {
+              "sel": [
+                "design-take-name",
+                "n~\\d{4}-\\d\\d-\\d\\d .*"
+              ],
+              "name": "The take",
+              "what": "What you asked for, and under it the date, model, language and length. If it says **may be only noise**, the app did not hear the text in it: listen, and generate another.",
+              "more": "design#takes"
+            },
+            {
+              "sel": "~design-keep-take-\\d+",
+              "name": "Keep…",
+              "what": "Opens a row where you name the take and save it as a voice. In Commercial mode it is greyed out for takes made with OmniVoice.",
+              "go": "design-keep"
+            },
+            {
+              "sel": "~design-export-take-\\d+",
+              "name": "Export as…",
+              "what": "Saves the take as an audio file, or as a video with your photos. In Commercial mode it is greyed out for takes made in Personal mode.",
+              "more": "results#export"
+            },
+            {
+              "sel": "~design-folder-take-\\d+",
+              "name": "Show the files",
+              "what": "Shows the files of this take in your file manager.",
+              "more": "design#takes"
+            },
+            {
+              "sel": "~design-delete-take-\\d+",
+              "name": "Delete the take",
+              "what": "Deletes this take at once, without asking. A voice you kept from it stays. Only the last 40 takes stay: each new one after that deletes the oldest.",
+              "more": "design#takes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-keep",
+      "area": "Design",
+      "title": "Keep a take as a voice",
+      "scene": "design-keep.low",
+      "about": "The row that **Keep…** opens under a take. The picture shows the lower part of the page.",
+      "ignore": [
+        "design-text",
+        "design-generate",
+        "design-(clear|play|keep|export|folder|delete)-take-.*",
+        "design-clear"
+      ],
+      "groups": [
+        {
+          "title": "The new voice",
+          "pins": [
+            {
+              "sel": "design-name",
+              "name": "Name",
+              "what": "The name the voice gets in your list of voices. It starts as the description of the take: type your own over it. Enter saves.",
+              "more": "design#make"
+            },
+            {
+              "sel": "design-keep-cancel",
+              "what": "Closes this row without saving. The take stays.",
+              "more": "design#takes"
+            },
+            {
+              "sel": "design-save",
+              "what": "Saves the take as a voice in your list. Mimvox also switches to it: the new voice is then the chosen one in Speak and Edit, and its name shows at the top right.",
+              "go": "voices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-clear",
+      "area": "Design",
+      "title": "Delete all takes",
+      "scene": "design-clear.low",
+      "about": "The question that **Clear all** asks. The picture shows the lower part of the page.",
+      "ignore": [
+        "design-text",
+        "design-generate",
+        "design-(clear|play|keep|export|folder|delete)-take-.*",
+        "design-clear"
+      ],
+      "groups": [
+        {
+          "title": "Clear all",
+          "pins": [
+            {
+              "sel": "n~Delete all \\d+ takes.*",
+              "name": "The question",
+              "what": "How many takes will be deleted. Press **Keep…** on the ones you like before you go on.",
+              "more": "design#takes"
+            },
+            {
+              "sel": "design-clear-cancel",
+              "what": "Closes the question. The takes stay.",
+              "more": "design#takes"
+            },
+            {
+              "sel": "design-clear-yes",
+              "what": "Deletes every take and its files. This cannot be undone. Voices you kept stay.",
+              "more": "design#takes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-install",
+      "area": "Design",
+      "title": "No model installed",
+      "scene": "design-not-installed",
+      "about": "Design needs one of three models. If you have none yet, this is all you see. One of them is enough.",
+      "groups": [
+        {
+          "title": "Install a model",
+          "pins": [
+            {
+              "sel": "n~Design makes new voices.*",
+              "name": "What happens",
+              "what": "The model installs in the background. The engine restarts when it is done.",
+              "more": "voice-models#install"
+            },
+            {
+              "sel": "install-omnivoice",
+              "name": "Install OmniVoice",
+              "what": "For picking traits from a list, in 70 languages. A download of 3.3 GB. Its voices are for personal use only.",
+              "more": "voice-models"
+            },
+            {
+              "sel": "install-voxcpm",
+              "name": "Install VoxCPM2",
+              "what": "For your own description. It speaks 30 languages, and all 70 with dots.tts. A download of 6.1 GB. Its voices work in Commercial mode.",
+              "more": "voice-models"
+            },
+            {
+              "sel": "install-qwen",
+              "name": "Install Qwen3-TTS",
+              "what": "For your own description, faster than VoxCPM2. It speaks 10 languages, and 70 with dots.tts. A download of 8.9 GB. Its voices work in Commercial mode.",
+              "more": "voice-models"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-stress-missing",
+      "area": "Design",
+      "title": "HolosTTS is missing",
+      "scene": "design-holos-missing",
+      "about": "HolosTTS was chosen to read Ukrainian, but it is not installed yet.",
+      "region": [
+        280,
+        290,
+        760,
+        160
+      ],
+      "ignore": [
+        "design-reading-1"
+      ],
+      "groups": [
+        {
+          "title": "Reading",
+          "pins": [
+            {
+              "sel": "install-ukrainian",
+              "what": "Installs **Ukrainian speech**, which is HolosTTS. It runs in the background, and the engine restarts when it is done.",
+              "more": "voice-models#install"
+            },
+            {
+              "sel": "design-reading-0",
+              "name": "Go on without it",
+              "what": "Pick this to have the model read the text itself. Some words can be stressed wrongly.",
+              "more": "design#ukrainian"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-commercial",
+      "area": "Design",
+      "title": "In Commercial mode",
+      "scene": "licence-greyed-design",
+      "about": "Commercial mode is on, so only the models that allow paid work can be chosen.",
+      "region": [
+        280,
+        165,
+        480,
+        130
+      ],
+      "groups": [
+        {
+          "title": "Model",
+          "pins": [
+            {
+              "sel": [
+                "design-model-0",
+                "design-model-1"
+              ],
+              "name": "Models for paid work",
+              "what": "Voices made with these two work in Commercial mode, also when you made them in Personal mode. Sound files made in Personal mode do not.",
+              "more": "design#commercial"
+            },
+            {
+              "sel": "design-model-2",
+              "name": "OmniVoice",
+              "what": "Greyed out: this model and the voices made with it are for personal use only.",
+              "more": "design#commercial"
+            },
+            {
+              "sel": "n~OmniVoice: This model.*",
+              "name": "Why it is greyed out",
+              "what": "The reason stands here for every model you cannot choose.",
+              "more": "commercial-mode"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-clip-making",
+      "area": "Design",
+      "title": "A clip in a new language",
+      "scene": "speak_language_designed_making",
+      "about": "Speak, with a voice made in Design and a text in another language. The app is making a short clip in the same voice, so that the accent goes.",
+      "region": [
+        1006,
+        242,
+        276,
+        103
+      ],
+      "groups": [
+        {
+          "title": "Language",
+          "pins": [
+            {
+              "sel": "speak-lang-make-making",
+              "name": "Progress",
+              "what": "The clip is being made in the voice you kept.",
+              "more": "voices#designed"
+            },
+            {
+              "sel": "speak-lang-make-cancel",
+              "what": "Stops it. The voice stays as it was.",
+              "more": "voices#designed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-clip-missing",
+      "area": "Design",
+      "title": "A clip needs dots.tts",
+      "scene": "speak_language_designed_no_dots",
+      "about": "Speak, with a designed voice and another language, when dots.tts is not installed.",
+      "region": [
+        1006,
+        242,
+        276,
+        103
+      ],
+      "groups": [
+        {
+          "title": "Language",
+          "pins": [
+            {
+              "sel": "install-line-dots",
+              "name": "What is missing",
+              "what": "dots.tts makes the clip. It works for the languages that dots.tts speaks.",
+              "more": "voices#designed"
+            },
+            {
+              "sel": "install-line-dots-go",
+              "what": "Installs dots.tts in the background. After that you can make the clip here.",
+              "more": "voice-models#install"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "id": "design",
+      "title": "Design a voice from a description",
+      "about": "A new voice with no recording at all, kept for Speak, Book and Edit.",
+      "steps": [
+        {
+          "scene": "design-not-installed",
+          "sel": [
+            "install-card-omnivoice",
+            "install-card-qwen"
+          ],
+          "title": "Open Design",
+          "text": "Open **Design** at the top. You need no recording and no voice, only one of these three models. If one is installed already, you see its form at once.\nIf not, press **Install** beside one. For paid work take VoxCPM2 or Qwen3-TTS: voices made with OmniVoice are for personal use only.",
+          "more": "voice-models"
+        },
+        {
+          "scene": "design-omnivoice",
+          "sel": "design-model",
+          "title": "Choose the model",
+          "text": "**OmniVoice** is fast, and you pick traits from a list. With **VoxCPM2** and **Qwen3-TTS** you describe the voice in your own words.",
+          "more": "design#models"
+        },
+        {
+          "scene": "design-omnivoice",
+          "sel": "design-lang",
+          "title": "Choose the language",
+          "text": "Press the button under Language and pick the language the voice will speak.\nThe list shows how clearly each one is spoken, and whether it needs dots.tts as a second model.",
+          "more": "design#language"
+        },
+        {
+          "scene": "design-omnivoice",
+          "sel": [
+            "design-row-gender",
+            "design-row-accent"
+          ],
+          "title": "With OmniVoice: pick the traits",
+          "text": "Choose gender, age, pitch and style. For English there is an accent too.\n**Any** lets the model choose.",
+          "more": "design#traits"
+        },
+        {
+          "scene": "design-voxcpm",
+          "sel": "design-description",
+          "title": "With the others: write what you want",
+          "text": "Write the description in English, whatever language the voice will speak: gender, age, tone, pace, mood. For example: a deep, calm male voice, like a documentary narrator.",
+          "more": "design#words"
+        },
+        {
+          "scene": "design-voxcpm",
+          "sel": "design-text-well",
+          "title": "Give it something to say",
+          "text": "Leave the sample sentence, or type a sentence or two. Only English and Ukrainian have a sample. A short text shows the voice well and makes a good voice to keep.\nLong texts are for Speak, later: here the limit is 30 seconds of speech, or 12 seconds where dots.tts reads.",
+          "more": "design#text"
+        },
+        {
+          "scene": "design-voxcpm",
+          "sel": "design-generate",
+          "title": "Press Generate",
+          "text": "The model makes a voice and reads your text in it. That is one take.\nThe first take with VoxCPM2 or Qwen3-TTS is slower, because the model has to load."
+        },
+        {
+          "scene": "design-generating",
+          "sel": "design-generate",
+          "title": "Make a few more",
+          "text": "Every take is a different person, even with the same choices. While one is being made, the button says **Add to queue**: press it for the next take, or change the description first.",
+          "more": "design#waiting"
+        },
+        {
+          "scene": "design-takes.low",
+          "sel": "~design-play-take-\\d+",
+          "title": "Listen to the takes",
+          "text": "Scroll down to **Takes**, under the form. The newest is at the top. Play each one with its round button.\nOnly the last 40 takes stay, so keep what you like. **Export as…** saves a take as a sound or video file.",
+          "more": "design#takes"
+        },
+        {
+          "scene": "design-takes.low",
+          "sel": "~design-keep-take-\\d+",
+          "title": "Keep the one you like",
+          "text": "Press **Keep…** on the best take. A row for the name opens under it.",
+          "more": "design#make"
+        },
+        {
+          "scene": "design-keep.low",
+          "sel": [
+            "design-name",
+            "design-save"
+          ],
+          "title": "Name the voice and save it",
+          "text": "Type a name and press **Save voice**. The take becomes a voice in your list, and Mimvox switches to it.",
+          "more": "design#make"
+        },
+        {
+          "scene": "speak_idle",
+          "sel": "voice-pill",
+          "title": "Use your new voice",
+          "text": "The name at the top right of the window is now the name of your new voice. Press it to change to another voice.\nOpen **Speak**, type a text and press **Generate**. The voice works in Book and Edit too. The finished speech is under **Results**, with **Export as…**.",
+          "more": "speak#generate"
+        }
+      ]
+    }
+  ]
+}

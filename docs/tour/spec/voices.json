@@ -1,0 +1,1076 @@
+{
+ "screens": [
+  {
+   "id": "voices",
+   "area": "Voices",
+   "title": "Your voices",
+   "scene": "voices-reference",
+   "about": "The list of your voices, and the clip each one is cloned from. Open it with your voice's name at the top right, then **Manage voices**.",
+   "groups": [
+    {
+     "title": "Top",
+     "pins": [
+      {
+       "sel": "voices-refresh",
+       "name": "Reload the voices",
+       "what": "Reads the voices folder again. Use it after you copied a voice's folder into the data folder or deleted one there. No restart is needed.",
+       "more": "voices#manage"
+      }
+     ]
+    },
+    {
+     "title": "New voice",
+     "pins": [
+      {
+       "sel": "voices-import",
+       "what": "Adds a voice from an RVC or Applio model, or from a voice file saved in Mimvox on another computer.",
+       "go": "voices-import"
+      },
+      {
+       "sel": [
+        "field-well",
+        "field"
+       ],
+       "name": "Name of the new voice",
+       "what": "Type a name for a new voice here.",
+       "more": "voices#manage"
+      },
+      {
+       "sel": "Create voice",
+       "what": "Makes an empty voice with this name, makes it the active one and opens **Record**. Greyed out until you type a name.",
+       "more": "voices#manage"
+      }
+     ]
+    },
+    {
+     "title": "The active voice",
+     "pins": [
+      {
+       "sel": [
+        "=My voice",
+        "=Trained",
+        "=Active",
+        "=300 epochs"
+       ],
+       "name": "Name and state",
+       "what": "**Active** marks the voice that Record, Train, Speak and Edit use. **Trained** has its own model, **Untrained** speaks from its clip alone. A stopped training shows as paused or interrupted, with its epoch. The minutes are what is recorded.",
+       "more": "voices#states"
+      },
+      {
+       "sel": "~Rename",
+       "what": "Changes the name of the voice.",
+       "go": "voices-rename"
+      },
+      {
+       "sel": "~voice-save-.*",
+       "what": "Saves the voice as one .mimvoice file, with its reference clips and trained model, to move it to another computer. The recordings are not in the file. A voice without a reference clip cannot be saved.",
+       "more": "voices#move"
+      },
+      {
+       "sel": "~Delete",
+       "what": "Asks first, then removes the voice with its recordings, clips and trained model.",
+       "go": "voices-delete"
+      }
+     ]
+    },
+    {
+     "title": "Reference clip",
+     "pins": [
+      {
+       "sel": "Choose…",
+       "name": "Choose another clip",
+       "what": "Shows other clips of this voice to clone from. Use it when the voice sounds slow, hurried or noisy.",
+       "go": "voices-choose"
+      },
+      {
+       "sel": "refclip-current",
+       "name": "The clip in use",
+       "what": "The clip this voice is cloned from. Its pace, manner, noise and accent are copied. A slow clip makes a slow voice.",
+       "go": "voices-reference"
+      },
+      {
+       "sel": "refclip-spoken",
+       "name": "Spoken language",
+       "what": "The language heard in the clip. It decides the accent.",
+       "go": "voices-reference"
+      },
+      {
+       "sel": "more-media",
+       "what": "Makes a cleaner clip from other audio or video of the same person. The recordings for training are not touched.",
+       "go": "voices-media"
+      },
+      {
+       "sel": "more-langs",
+       "what": "Adds a short clip in another language, so that speech in it sounds native.",
+       "go": "voices-languages"
+      }
+     ]
+    },
+    {
+     "title": "Next step",
+     "pins": [
+      {
+       "sel": "Record",
+       "what": "Opens **Record** for this voice.",
+       "go": "record"
+      },
+      {
+       "sel": "Train",
+       "what": "Opens **Train** for this voice.",
+       "go": "train"
+      },
+      {
+       "sel": [
+        460,
+        674,
+        56,
+        28
+       ],
+       "name": "Speak",
+       "what": "Opens **Speak** with this voice.",
+       "go": "speak"
+      }
+     ]
+    },
+    {
+     "title": "Other voices",
+     "pins": [
+      {
+       "sel": "~voice-use-.*",
+       "what": "Makes this voice the active one: Record, Train, Speak and Edit then use it. Its card then shows the reference clip too. In Commercial mode it is greyed out for a voice marked **Personal use only**.",
+       "more": "voices#manage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "voices-menu",
+   "area": "Voices",
+   "title": "The voice menu",
+   "scene": "voices-book-menu",
+   "about": "Opens from the voice's name at the far right of the top bar, on every screen. Here it lies over Speak.",
+   "region": [
+    968,
+    52,
+    340,
+    318
+   ],
+   "ignore": [
+    "match-hit"
+   ],
+   "groups": [
+    {
+     "title": "Pick a voice",
+     "pins": [
+      {
+       "sel": [
+        "voice-my-voice",
+        "voice-quick"
+       ],
+       "name": "Your voices",
+       "what": "Click a voice to use it on every screen. **Trained** has its own model, **Zero-shot** speaks from its reference clip alone. In Commercial mode, voices marked **Personal use only** are grey and cannot be picked.",
+       "more": "voices#states"
+      },
+      {
+       "sel": [
+        "=Book voices",
+        "voice-martin-eden-women"
+       ],
+       "name": "Book voices",
+       "what": "Voices that were generated for the roles of a book, named after the book and the role. Click one to use it like any other voice.",
+       "go": "voices-book"
+      }
+     ]
+    },
+    {
+     "title": "Below the list",
+     "pins": [
+      {
+       "sel": "menu-manage",
+       "what": "Opens the list of your voices, where you rename, delete and move them and choose their clips.",
+       "go": "voices"
+      },
+      {
+       "sel": "menu-refresh",
+       "name": "Reload the voices",
+       "what": "Reads the voices folder again, after you copied a voice's folder in or deleted one.",
+       "more": "voices#manage"
+      },
+      {
+       "sel": "menu-new",
+       "what": "Opens **Record** to make a new voice.",
+       "go": "record"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "voices-book",
+   "area": "Voices",
+   "title": "Book voices",
+   "scene": "voices-book.low",
+   "about": "Voices that Book made for the roles of your books. The picture shows the lower part of the page **Your voices**: scroll down to get there.",
+   "groups": [
+    {
+     "title": "A book voice",
+     "pins": [
+      {
+       "sel": [
+        360,
+        130,
+        250,
+        48
+       ],
+       "name": "Name and state",
+       "what": "The voice is named after the book and the role it was made for. **Untrained** means that it speaks from its reference clip alone.",
+       "more": "character-voices#voices"
+      },
+      {
+       "sel": [
+        "=Reads",
+        "~voice-role-.*-0",
+        "~voice-role-.*-1",
+        "~voice-role-.*-2"
+       ],
+       "name": "Reads",
+       "what": "The part of the book this voice is for: **Narrator**, **Men** or **Women**. A press changes it at once. When you open the same book again, Book gives the voice to that role if no voice is picked for it.",
+       "more": "character-voices#voices"
+      },
+      {
+       "sel": "~voice-use-.*",
+       "what": "Makes this voice the active one: Record, Train, Speak and Edit then use it. In Commercial mode it is greyed out for a voice marked **Personal use only**.",
+       "more": "voices#manage"
+      },
+      {
+       "sel": "~Rename",
+       "what": "Changes the name of the voice. Its book and role stay as they are.",
+       "go": "voices-rename"
+      },
+      {
+       "sel": "~Delete",
+       "what": "Asks first, then removes the voice from the disk.",
+       "go": "voices-delete"
+      }
+     ]
+    }
+   ],
+   "region": [
+    280,
+    112,
+    760,
+    122
+   ]
+  },
+  {
+   "id": "voices-rename",
+   "area": "Voices",
+   "title": "Rename a voice",
+   "scene": "voices-rename",
+   "about": "The card of a voice after you pressed **Rename**.",
+   "region": [
+    280,
+    589,
+    760,
+    146
+   ],
+   "groups": [
+    {
+     "title": "Rename",
+     "pins": [
+      {
+       "sel": [
+        360,
+        607,
+        662,
+        42
+       ],
+       "name": "New name",
+       "what": "Type the new name. The Return key saves it. The voice's folder on the disk keeps its first name.",
+       "more": "voices#manage"
+      },
+      {
+       "sel": "Save",
+       "what": "Keeps the new name. An empty name changes nothing.",
+       "more": "voices#manage"
+      },
+      {
+       "sel": "Cancel",
+       "what": "Leaves the name as it was.",
+       "more": "voices#manage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "voices-delete",
+   "area": "Voices",
+   "title": "Delete a voice",
+   "scene": "voices-delete",
+   "about": "The card of a voice after you pressed **Delete**. Nothing is deleted until you confirm.",
+   "region": [
+    280,
+    589,
+    760,
+    84
+   ],
+   "groups": [
+    {
+     "title": "Delete",
+     "pins": [
+      {
+       "sel": "=Delete this voice and its recordings?",
+       "name": "What is deleted",
+       "what": "Its recordings, reference clips and trained model are removed from the disk, and a paused training with them. This cannot be undone. To keep a copy, back up the voice's folder first.",
+       "more": "data-folder#backup"
+      },
+      {
+       "sel": [
+        905,
+        617,
+        58,
+        28
+       ],
+       "name": "Delete",
+       "what": "Deletes the voice at once. If it was the active one, the voice next to it in the list becomes active.",
+       "more": "voices#manage"
+      },
+      {
+       "sel": "Keep",
+       "what": "Closes the question. The voice stays.",
+       "more": "voices#manage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "voices-reference",
+   "area": "Voices",
+   "title": "The reference clip",
+   "scene": "voices_reference_spoken_mismatch",
+   "about": "The clip the active voice is cloned from. Here the app heard Ukrainian in the clip of a voice that is set to English.",
+   "region": [
+    298,
+    381,
+    724,
+    334
+   ],
+   "groups": [
+    {
+     "title": "The clip",
+     "pins": [
+      {
+       "sel": "Choose…",
+       "name": "Choose another clip",
+       "what": "Opens the list of other clips of this voice.",
+       "go": "voices-choose"
+      },
+      {
+       "sel": "refclip-current-play",
+       "name": "Play the clip",
+       "what": "Plays the clip. Its name and times show which recording it comes from.",
+       "more": "voices#reference"
+      },
+      {
+       "sel": [
+        "=Slow",
+        "=many pauses"
+       ],
+       "name": "Pace and pauses",
+       "what": "The pace of the clip: **Natural pace**, **Slow** or **Fast**, and how many pauses it has. The voice copies the manner of the clip, so prefer a natural pace with few pauses.",
+       "more": "voices#choose"
+      }
+     ]
+    },
+    {
+     "title": "Language",
+     "pins": [
+      {
+       "sel": "refclip-spoken",
+       "name": "Spoken language",
+       "what": "The language the app heard in the clip. It decides the accent, not the language the voice was made with. A new clip reads \"not checked yet\" until the voice is prepared or speaks for the first time.",
+       "more": "voices#spoken-language"
+      },
+      {
+       "sel": "refclip-spoken-note",
+       "name": "Accent warning",
+       "what": "Shown when the clip and the voice have different languages. Speech in the voice's language then has the accent of the clip. To remove it, add a clip in that language.",
+       "more": "other-languages#why"
+      },
+      {
+       "sel": "~Set the voice to .*",
+       "what": "Press it if the voice was given the wrong language. It changes only how languages are treated. Recordings and training stay as they are.",
+       "more": "voices#spoken-language"
+      }
+     ]
+    },
+    {
+     "title": "More clips",
+     "pins": [
+      {
+       "sel": "more-media",
+       "what": "Opens the panel that makes a clip from other files of the same person.",
+       "go": "voices-media"
+      },
+      {
+       "sel": "more-langs",
+       "what": "Opens the panel with clips for other languages. The languages that have a clip are listed in this row.",
+       "go": "voices-languages"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "voices-choose",
+   "area": "Voices",
+   "title": "Choose another clip",
+   "scene": "voices-media-choose",
+   "about": "The list that opens with **Choose…**. Pick the clip that sounds like your natural, relaxed reading.",
+   "region": [
+    298,
+    381,
+    724,
+    439
+   ],
+   "ignore": [
+    "refclip-c\\d+-play"
+   ],
+   "groups": [
+    {
+     "title": "The clip in use",
+     "pins": [
+      {
+       "sel": "Close",
+       "what": "Hides the list. The clip in use stays.",
+       "more": "voices#choose"
+      },
+      {
+       "sel": "refclip-current-play",
+       "name": "Play the clip in use",
+       "what": "Plays the clip in use, to compare it with the others.",
+       "more": "voices#reference"
+      },
+      {
+       "sel": "=Chosen by you",
+       "what": "The clip was picked by you, not by the app. It stays until you choose another one, or until you remove or re-record the part it came from.",
+       "more": "voices#choose"
+      }
+     ]
+    },
+    {
+     "title": "From your recordings",
+     "pins": [
+      {
+       "sel": "refclip-c0-play",
+       "name": "Play a clip",
+       "what": "Plays this clip. Listen to a few before you choose.",
+       "more": "voices#choose"
+      },
+      {
+       "sel": [
+        366,
+        628,
+        192,
+        18
+       ],
+       "name": "Pace and Recommended",
+       "what": "**Natural pace**, **Slow** or **Fast** tells how the clip was read. **Recommended** marks the clip the app finds best: clean, at a natural pace, with few long pauses.",
+       "more": "voices#choose"
+      },
+      {
+       "sel": "~Use this one",
+       "what": "Makes it the reference clip. The next speech uses it. While something is being generated, the clip cannot be changed.",
+       "more": "voices#choose"
+      }
+     ]
+    },
+    {
+     "title": "From your media",
+     "pins": [
+      {
+       "sel": "refclip-media-head",
+       "name": "From your media",
+       "what": "Clips cut from the files you added under **Use other recordings**. The line shows how many files there are and their total length. If the files were added for another language, the clip you choose here is used for that language only.",
+       "more": "voices#other-recordings"
+      },
+      {
+       "sel": "refclip-c2",
+       "name": "A clip from your media",
+       "what": "Play it and choose it like the clips above. The clip that is used now is marked **In use** and has no button. SNR tells how clean the clip is: a higher number is better.",
+       "more": "voices#other-recordings"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "voices-media",
+   "area": "Voices",
+   "title": "Use other recordings",
+   "scene": "voices-media-done-music",
+   "about": "Makes the reference clip from talks, voice memos or videos of the same person. Here the files are already combined. Use only your own voice, or one whose owner gave explicit permission.",
+   "region": [
+    310,
+    199,
+    640,
+    360
+   ],
+   "ignore": [
+    "voice-more-.*",
+    "Rename",
+    "Delete",
+    "voice-save-.*",
+    "voice-use-.*",
+    "more-.*",
+    "refclip-current-play",
+    "Choose…",
+    "Record",
+    "Train",
+    "Speak",
+    "voices-import",
+    "Create voice",
+    "field"
+   ],
+   "groups": [
+    {
+     "title": "The files",
+     "pins": [
+      {
+       "sel": "Done",
+       "what": "Closes the panel. Work on the files goes on.",
+       "more": "voices#other-recordings"
+      },
+      {
+       "sel": "refmedia-lang",
+       "name": "Language of the files",
+       "what": "The language spoken in the files. With the voice's own language, the result replaces its main clip. With another one, it becomes the clip for that language.",
+       "more": "voices#other-recordings"
+      },
+      {
+       "sel": "refmedia-drop",
+       "name": "Drop files",
+       "what": "Drop audio or video files here or anywhere on this screen. Many files are fine. Up to 20 minutes are used, and the files stay where they are.",
+       "more": "voices#other-recordings"
+      },
+      {
+       "sel": "refmedia-add",
+       "what": "Opens a window to pick the files. The work starts when you have picked them. They replace the files that were combined before.",
+       "more": "voices#other-recordings"
+      },
+      {
+       "sel": "refmedia-music",
+       "name": "Remove background music",
+       "what": "Keeps only the voice of each file. Set it before you add files. It removes music and sound effects, but not a second speaker. If the part is not installed, a button to install it is here instead.",
+       "more": "voices#music"
+      }
+     ]
+    },
+    {
+     "title": "The result",
+     "pins": [
+      {
+       "sel": "refmedia-play",
+       "name": "Play the new clip",
+       "what": "Plays the new clip: the best 8-12 seconds of all files, judged by noise, pace and pauses.",
+       "more": "voices#other-recordings"
+      },
+      {
+       "sel": [
+        382,
+        437,
+        504,
+        34
+       ],
+       "name": "What was made",
+       "what": "How many files were combined and which one the clip comes from. If you prefer another piece, open **Choose…**: the other good ones are under **From your media**. Skipped files are listed here with the reason.",
+       "more": "voices#other-recordings"
+      },
+      {
+       "sel": "refmedia-dismiss",
+       "what": "Hides this message. The new clip stays in use.",
+       "more": "voices#other-recordings"
+      },
+      {
+       "sel": "refmedia-music-done",
+       "name": "Music removal",
+       "what": "Tells how many files the music was removed from. If it was not removed, the reason is here, and the files were used as they are.",
+       "more": "voices#music"
+      },
+      {
+       "sel": "refmedia-clear",
+       "what": "Deletes the combined copy and the clips offered from it. Your own files are not touched, and the reference clip in use stays.",
+       "more": "voices#other-recordings"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "voices-media-running",
+   "area": "Voices",
+   "title": "Files being combined",
+   "scene": "voices-media-running",
+   "about": "The same panel while your files are cleaned and combined.",
+   "region": [
+    310,
+    602,
+    640,
+    181
+   ],
+   "ignore": [
+    "voice-more-.*",
+    "Rename",
+    "Delete",
+    "voice-save-.*",
+    "voice-use-.*",
+    "more-.*",
+    "refclip-current-play",
+    "Choose…",
+    "Record",
+    "Train",
+    "Speak",
+    "voices-import",
+    "Create voice",
+    "field"
+   ],
+   "groups": [
+    {
+     "title": "Progress",
+     "pins": [
+      {
+       "sel": "Done",
+       "what": "Closes the panel. The work goes on, and **Use other recordings** shows its state.",
+       "more": "voices#other-recordings"
+      },
+      {
+       "sel": "refmedia-lang",
+       "name": "Language of the files",
+       "what": "The language of the files. It cannot be changed while they are worked on.",
+       "more": "voices#other-recordings"
+      },
+      {
+       "sel": [
+        336,
+        704,
+        519,
+        40
+       ],
+       "name": "Progress",
+       "what": "The step, the file being worked on and how far it is. The steps are cleaning, removing music if that is on, combining, finding the best clip and saving it.",
+       "more": "voices#other-recordings"
+      },
+      {
+       "sel": "refmedia-cancel",
+       "what": "Stops the work. Nothing is changed.",
+       "more": "voices#other-recordings"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "voices-languages",
+   "area": "Voices",
+   "title": "Clips for other languages",
+   "scene": "voices_reference_langs",
+   "about": "A voice speaks other languages with the accent of its clip. A short clip in the other language fixes that. Here a Polish clip was recorded and checked.",
+   "region": [
+    310,
+    270,
+    640,
+    341
+   ],
+   "ignore": [
+    "voice-more-.*",
+    "Rename",
+    "Delete",
+    "voice-save-.*",
+    "voice-use-.*",
+    "more-.*",
+    "refclip-current-play",
+    "Choose…",
+    "Record",
+    "Train",
+    "Speak",
+    "voices-import",
+    "Create voice",
+    "field"
+   ],
+   "groups": [
+    {
+     "title": "Languages",
+     "pins": [
+      {
+       "sel": "Done",
+       "what": "Closes the panel. It stays open while a clip is being recorded.",
+       "more": "voices#languages"
+      },
+      {
+       "sel": "refclip-add-lang",
+       "name": "Add a language",
+       "what": "Opens the list of languages to add a clip for.",
+       "go": "voices-language-list"
+      },
+      {
+       "sel": "~refclip-lang-play-.*",
+       "name": "Play a language's clip",
+       "what": "Plays the clip of this language. It is used whenever the voice speaks or dubs into it.",
+       "more": "voices#languages"
+      },
+      {
+       "sel": "~refclip-lang-del-.*",
+       "name": "Remove a language's clip",
+       "what": "Removes the clip of this language at once, without a question. The voice then speaks the language from its main clip again.",
+       "more": "voices#languages"
+      }
+     ]
+    },
+    {
+     "title": "The new clip",
+     "pins": [
+      {
+       "sel": "refadd-cancel",
+       "what": "Drops the new clip. The voice stays as it was.",
+       "more": "voices#languages"
+      },
+      {
+       "sel": "refadd-sample",
+       "name": "Text to read",
+       "what": "The text to read aloud, about 10 seconds at your natural pace.",
+       "more": "voices#languages"
+      },
+      {
+       "sel": "refadd-play",
+       "name": "Play the new clip",
+       "what": "Plays what was recorded or imported.",
+       "more": "voices#languages"
+      },
+      {
+       "sel": [
+        "=Sounds good",
+        "=10 s"
+       ],
+       "name": "Verdict and length",
+       "what": "The check of the clip: **Sounds good**, **Usable** or **Not usable**, and its length. A clip needs 3 to 40 seconds of speech. About 10 is best.",
+       "more": "voices#languages"
+      },
+      {
+       "sel": "refadd-again",
+       "what": "Starts a new recording at once. The clip you have here is dropped.",
+       "more": "voices#languages"
+      },
+      {
+       "sel": "refadd-save",
+       "name": "Use for this language",
+       "what": "Saves the clip for this language. Speech in it uses the clip from now on. A clip that the language had before is replaced. Greyed out when the clip is not usable.",
+       "more": "voices#languages"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "voices-language-list",
+   "area": "Voices",
+   "title": "Pick a language for a clip",
+   "scene": "voices_reference_langs_picker",
+   "about": "The list that **Add a language** opens. A click on a language starts a clip for it.",
+   "region": [
+    606,
+    273,
+    330,
+    427
+   ],
+   "ignore": [
+    "voice-more-.*",
+    "Rename",
+    "Delete",
+    "voice-save-.*",
+    "voice-use-.*",
+    "more-.*",
+    "refclip-current-play",
+    "Choose…",
+    "Record",
+    "Train",
+    "Speak",
+    "voices-import",
+    "Create voice",
+    "field",
+    "lang-ru"
+   ],
+   "groups": [
+    {
+     "title": "Languages",
+     "pins": [
+      {
+       "sel": [
+        616,
+        311,
+        310,
+        42
+       ],
+       "name": "Search languages",
+       "what": "Type a part of the language's name to shorten the list.",
+       "more": "voices#languages"
+      },
+      {
+       "sel": "lang-list",
+       "name": "The list",
+       "what": "Common languages come first, then the others. The voice's own language is not in the list. Pick the one that will be spoken in the clip.",
+       "more": "voices#languages"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "voices-language-new",
+   "area": "Voices",
+   "title": "Record or import a clip",
+   "scene": "voices_reference_langs_designed",
+   "about": "The start of a new clip for another language. Here the voice was made in Design, so the app also offers to make the clip.",
+   "region": [
+    310,
+    352,
+    640,
+    259
+   ],
+   "ignore": [
+    "voice-more-.*",
+    "Rename",
+    "Delete",
+    "voice-save-.*",
+    "voice-use-.*",
+    "more-.*",
+    "refclip-current-play",
+    "Choose…",
+    "Record",
+    "Train",
+    "Speak",
+    "voices-import",
+    "Create voice",
+    "field"
+   ],
+   "groups": [
+    {
+     "title": "The new clip",
+     "pins": [
+      {
+       "sel": "Done",
+       "what": "Closes the panel. The clip you began waits under **Other languages**.",
+       "more": "voices#languages"
+      },
+      {
+       "sel": "refclip-add-lang",
+       "name": "Add a language",
+       "what": "Picks another language for the clip.",
+       "go": "voices-language-list"
+      },
+      {
+       "sel": "refadd-cancel",
+       "what": "Drops the new clip. The voice stays as it was.",
+       "more": "voices#languages"
+      },
+      {
+       "sel": "refadd-make",
+       "name": "Make a clip",
+       "what": "Only for a voice made in **Design**, which nobody can record. The app makes the clip in the same voice with a native speaker's pronunciation. It needs dots.tts and a language that dots.tts speaks. It can be cancelled.",
+       "more": "voices#designed"
+      },
+      {
+       "sel": "refadd-record",
+       "what": "Records you while you speak the language, about 10 seconds. Read the sample text, or your own sentences when there is none.",
+       "go": "voices-language-record"
+      },
+      {
+       "sel": "refadd-import",
+       "what": "Takes a recording you already have, in audio or video. It has to be the same person speaking that language. The clip is then checked.",
+       "more": "voices#languages"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "voices-language-record",
+   "area": "Voices",
+   "title": "Recording a clip",
+   "scene": "voices_reference_langs_recording",
+   "about": "The panel while you record a clip for another language.",
+   "region": [
+    324,
+    410,
+    612,
+    187
+   ],
+   "ignore": [
+    "voice-more-.*",
+    "Rename",
+    "Delete",
+    "voice-save-.*",
+    "voice-use-.*",
+    "more-.*",
+    "refclip-current-play",
+    "Choose…",
+    "Record",
+    "Train",
+    "Speak",
+    "voices-import",
+    "Create voice",
+    "field"
+   ],
+   "groups": [
+    {
+     "title": "Recording",
+     "pins": [
+      {
+       "sel": "refadd-sample",
+       "name": "Text to read",
+       "what": "Read this aloud at your natural pace, in a quiet room and at a normal distance to the microphone.",
+       "more": "voices#languages"
+      },
+      {
+       "sel": "refadd-stop",
+       "what": "Ends the recording. The app then checks the clip.",
+       "go": "voices-languages"
+      },
+      {
+       "sel": [
+        414,
+        557,
+        476,
+        28
+       ],
+       "name": "Level",
+       "what": "How loud you are now. If it does not move while you speak, the microphone is not heard.",
+       "more": "recording-quality"
+      },
+      {
+       "sel": "=0:06",
+       "name": "Time",
+       "what": "The length so far. It turns green at 8 seconds: the clip is then long enough to finish your sentence and stop.",
+       "more": "voices#languages"
+      },
+      {
+       "sel": "refadd-cancel",
+       "what": "Stops and drops the recording. Leaving this screen while you record drops it too.",
+       "more": "voices#languages"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "voices-import",
+   "area": "Voices",
+   "title": "Import a voice model",
+   "scene": "voices-import-filled",
+   "about": "Makes a trained voice from an RVC or Applio model and a short recording of the same voice. Here the form is filled in.",
+   "region": [
+    360,
+    167,
+    600,
+    486
+   ],
+   "ignore": [
+    "import-dialog",
+    "import-layer",
+    "voice-more-.*",
+    "Rename",
+    "Delete",
+    "voice-save-.*",
+    "voice-use-.*",
+    "more-.*",
+    "refclip-current-play",
+    "Choose…",
+    "Record",
+    "Train",
+    "Speak",
+    "voices-import",
+    "Create voice",
+    "field"
+   ],
+   "groups": [
+    {
+     "title": "From another Mimvox",
+     "pins": [
+      {
+       "sel": "import-open-file",
+       "what": "Adds a voice saved with **Save to a file…** on another computer. Choose its .mimvoice file: the rest of the form is not needed. The voice becomes the active one.",
+       "more": "import-voice-model#mimvoice"
+      }
+     ]
+    },
+    {
+     "title": "The model",
+     "pins": [
+      {
+       "sel": "import-name",
+       "name": "Name",
+       "what": "The name of the new voice. If it is empty when you choose the model, it is taken from the file's name.",
+       "more": "import-voice-model#import"
+      },
+      {
+       "sel": [
+        "import-model",
+        "import-model-choose"
+       ],
+       "name": "Model (.pth)",
+       "what": "The .pth file that RVC or Applio saves for inference. A .zip has to be unpacked first. Training checkpoints, with names that begin with G_ or D_, do not work.",
+       "more": "import-voice-model#refused"
+      },
+      {
+       "sel": [
+        "import-index",
+        "import-index-choose"
+       ],
+       "name": "Index (optional)",
+       "what": "The .index file that often comes with the model. You can leave it out.",
+       "more": "import-voice-model#files"
+      },
+      {
+       "sel": [
+        "import-reference",
+        "import-reference-choose"
+       ],
+       "name": "Reference clip",
+       "what": "A short, clean recording of the same voice, 10-20 seconds, audio or video. Speech is cloned from it, and the model brings the sound closer to the voice.",
+       "more": "import-voice-model#files"
+      },
+      {
+       "sel": "import-lang",
+       "name": "Language",
+       "what": "The language of the voice.",
+       "more": "import-voice-model#import"
+      }
+     ]
+    },
+    {
+     "title": "Finish",
+     "pins": [
+      {
+       "sel": "import-consent",
+       "name": "Your voice, or permission",
+       "what": "Tick it only if it is true: import your own voice, or one whose owner gave you explicit permission. **Import** stays greyed out without it.",
+       "more": "consent-privacy#whose-voice"
+      },
+      {
+       "sel": "import-cancel",
+       "what": "Closes the window. Nothing is imported.",
+       "more": "import-voice-model#import"
+      },
+      {
+       "sel": "import-submit",
+       "what": "Copies the files into the voice's folder. The voice becomes the active one, shows as **Trained** and needs no training. The button needs a name, a model, a clip and the tick.",
+       "more": "import-voice-model#import"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

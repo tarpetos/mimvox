@@ -1,0 +1,948 @@
+{
+  "screens": [
+    {
+      "id": "queue",
+      "area": "Queue",
+      "title": "Queue",
+      "scene": "queue_mixed",
+      "about": "Everything Mimvox makes waits in one line and is made one after another, even overnight. Here texts of Speak are being made, wait and are finished.",
+      "ignore": [
+        "queue-speak-\\d+"
+      ],
+      "groups": [
+        {
+          "title": "The whole queue",
+          "pins": [
+            {
+              "sel": "queue-left",
+              "name": "How much waits",
+              "what": "How many items wait. Once Mimvox knows how fast the models are on your computer, it also says about how long everything takes.",
+              "more": "queue#rows"
+            },
+            {
+              "sel": "autoplay",
+              "name": "Autoplay",
+              "what": "With autoplay on, the queue plays like a playlist: when a track ends, the next item plays. The same switch is in Speak and in **Settings**.",
+              "more": "queue#listen"
+            },
+            {
+              "sel": "queue-try-failed",
+              "what": "Puts all failed items at the end of the queue at once. It shows only when there are any.",
+              "go": "queue-failed"
+            },
+            {
+              "sel": "queue-pause",
+              "what": "The item being made finishes, and nothing new starts until you press **Resume queue**.",
+              "go": "queue-paused"
+            },
+            {
+              "sel": "queue-clear",
+              "what": "Takes all finished items off this list, after a question. The files stay.",
+              "go": "queue-clear"
+            }
+          ]
+        },
+        {
+          "title": "Making now",
+          "pins": [
+            {
+              "sel": "~queue-play-\\d+",
+              "name": "Play",
+              "what": "Plays the item. The one being made can play once its first part is ready.",
+              "more": "queue#listen"
+            },
+            {
+              "sel": "~queue-text-\\d+",
+              "name": "The text",
+              "what": "One line of the text. Click it to read all of it.",
+              "go": "queue-open"
+            },
+            {
+              "sel": "queue-part",
+              "name": "Progress",
+              "what": "A long text is made in parts. This shows which part is being made.",
+              "more": "queue#rows"
+            },
+            {
+              "sel": "queue-stop",
+              "what": "Ends the item being made. It moves to **Finished** as **Stopped**, and the next one starts.",
+              "more": "queue#stop"
+            }
+          ]
+        },
+        {
+          "title": "Waiting",
+          "pins": [
+            {
+              "sel": "~queue-model-\\d+",
+              "name": "Model",
+              "what": "The voice model that will read this text. Press it to choose another one. It does not show when there is nothing to choose.",
+              "go": "queue-model"
+            },
+            {
+              "sel": "~queue-next-\\d+",
+              "what": "Moves this item before your other items. The first one in line has no such button.",
+              "more": "queue#order"
+            },
+            {
+              "sel": "queue-speak-5",
+              "what": "Puts the text with its voice, language and settings into Speak. The item itself stays as it is. To change a waiting text, open it, change it, add it again and remove the old item.",
+              "go": "speak"
+            },
+            {
+              "sel": "~queue-remove-\\d+",
+              "what": "Takes the item off this list. A waiting item is then not made. The file of a finished one stays in **Results**.",
+              "more": "queue#stop"
+            }
+          ]
+        },
+        {
+          "title": "Finished",
+          "pins": [
+            {
+              "sel": "~queue-retry-\\d+",
+              "what": "Puts a failed or stopped item at the end of the queue, with the settings it had.",
+              "go": "queue-failed"
+            },
+            {
+              "sel": "~queue-again-\\d+",
+              "what": "Makes the same text again with a voice model you choose. The finished one stays.",
+              "go": "queue-make-again"
+            },
+            {
+              "sel": "~queue-export-\\d+",
+              "what": "Saves the result in another audio format, as a video, or its text as subtitles.",
+              "more": "results#export"
+            },
+            {
+              "sel": "~queue-reveal-\\d+",
+              "what": "Shows the file in your file manager.",
+              "more": "results#find"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "queue-open",
+      "area": "Queue",
+      "title": "An open item",
+      "scene": "queue_open_done",
+      "about": "Click the text of a row to read all of it. Here a finished text is open, and it plays.",
+      "ignore": [
+        "autoplay",
+        "queue-try-failed",
+        "queue-pause",
+        "queue-clear",
+        "queue-(again|export|reveal|speak|remove)-\\d+"
+      ],
+      "groups": [
+        {
+          "title": "The row",
+          "pins": [
+            {
+              "sel": "queue-play-1",
+              "name": "Play or pause",
+              "what": "Pauses the item that plays now. Its row has a coloured border.",
+              "more": "queue#listen"
+            },
+            {
+              "sel": "~queue-text-\\d+",
+              "name": "The whole text",
+              "what": "The text as it was added. Click it again to close it. One row is open at a time, and a long text scrolls here.",
+              "more": "queue#rows"
+            },
+            {
+              "sel": "n~Sage .*",
+              "name": "How it was made",
+              "what": "The voice, the voice model, the length of the audio and how long it took to make.",
+              "more": "queue#rows"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "queue-model",
+      "area": "Queue",
+      "title": "Model of a waiting text",
+      "scene": "queue_model_menu",
+      "about": "The menu under the model of a text that waits, failed or was stopped. It lists the voice models you can use for this text.",
+      "region": [
+        771,
+        378,
+        340,
+        433
+      ],
+      "ignore": [
+        "queue-models-menu"
+      ],
+      "groups": [
+        {
+          "title": "Models",
+          "pins": [
+            {
+              "sel": "queue-pick-holos",
+              "name": "The model it has",
+              "what": "The tick marks the model that will read the text now. HolosTTS shows only for Ukrainian.",
+              "more": "voice-models#pick"
+            },
+            {
+              "sel": "queue-pick-auto",
+              "what": "Takes the installed model that speaks the language of the text most clearly by our measurements.",
+              "more": "voice-models#pick"
+            },
+            {
+              "sel": "queue-pick-omnivoice",
+              "name": "A model you can pick",
+              "what": "**Good**, **Fair** or **Weak** says how clearly it speaks the language. 7.8× means 7.8 seconds of speech made in one second on an RTX 4070.",
+              "more": "voice-models#clarity"
+            },
+            {
+              "sel": [
+                "queue-pick-voxcpm",
+                "queue-pick-chatterbox"
+              ],
+              "name": "Greyed out models",
+              "what": "These cannot make this text. The line under the name says why: they do not speak its language, or Commercial mode does not allow them.",
+              "more": "queue#change-model"
+            },
+            {
+              "sel": [
+                "queue-pick-zonos",
+                "queue-pick-dots"
+              ],
+              "name": "More models",
+              "what": "Press one to give it this text. The item keeps its place in the queue.",
+              "more": "queue#change-model"
+            },
+            {
+              "sel": "queue-pick-qwen",
+              "name": "One more greyed out model",
+              "what": "This one cannot make the text either. Scroll the menu to read why.",
+              "more": "queue#change-model"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "queue-make-again",
+      "area": "Queue",
+      "title": "Make again with…",
+      "scene": "queue_again_menu",
+      "about": "The menu of a finished text. Choose the voice model that makes it once more, for example to compare two models.",
+      "region": [
+        656,
+        170,
+        342,
+        472
+      ],
+      "ignore": [
+        "queue-models-.*",
+        "queue-export-1"
+      ],
+      "groups": [
+        {
+          "title": "Models",
+          "pins": [
+            {
+              "sel": "queue-again-1",
+              "what": "Opens this menu. The finished item stays, and a new one is added with the same text, voice and settings.",
+              "more": "queue#change-model"
+            },
+            {
+              "sel": "queue-pick-auto",
+              "what": "Takes the installed model that speaks the language most clearly by our measurements.",
+              "more": "voice-models#pick"
+            },
+            {
+              "sel": "queue-pick-omnivoice",
+              "name": "The model it was made with",
+              "what": "The tick marks it. Press it to make the text once more with the same model.",
+              "more": "queue#change-model"
+            },
+            {
+              "sel": [
+                "queue-pick-voxcpm",
+                "queue-pick-chatterbox",
+                "queue-pick-zonos",
+                "queue-pick-dots",
+                "queue-pick-qwen"
+              ],
+              "name": "Another model",
+              "what": "Adds the text to the queue with this model. The marks say how clearly it speaks the language and how fast it is on an RTX 4070.",
+              "more": "voice-models#which"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "queue-books",
+      "area": "Queue",
+      "title": "Books in the queue",
+      "scene": "queue_books",
+      "about": "A book has the label Book. It keeps the chapters, voices and settings it had when you added it.",
+      "ignore": [
+        "autoplay",
+        "queue-try-failed",
+        "queue-pause",
+        "queue-clear",
+        "queue-(text|model|speak|next|again|export|reveal|play)-\\d+",
+        "queue-remove-\\d+",
+        "queue-retry-\\d+"
+      ],
+      "groups": [
+        {
+          "title": "Making now",
+          "pins": [
+            {
+              "sel": "queue-book-5",
+              "name": "How far it is",
+              "what": "The chapter being read, the share that is done and when the book will be ready, as on the Book screen.",
+              "more": "queue#books"
+            },
+            {
+              "sel": "~queue-book-open-\\d+",
+              "name": "Open the book",
+              "what": "Opens this book on the Book screen, also a finished one. Play its chapters there: the player does not play books from the queue.",
+              "go": "book"
+            },
+            {
+              "sel": "~queue-book-pause-\\d+",
+              "what": "Stops the book at once. The next item of the queue starts. **Pause queue** would let this book be read to its end first.",
+              "more": "queue#books"
+            },
+            {
+              "sel": "~queue-book-cancel-\\d+",
+              "what": "Drops the unfinished chapter and moves the book to **Finished**. The finished chapters stay.",
+              "more": "queue#books"
+            }
+          ]
+        },
+        {
+          "title": "Paused",
+          "pins": [
+            {
+              "sel": "queue-book-4",
+              "name": "A paused book",
+              "what": "It does not hold the queue: the other items go on without it.",
+              "more": "queue#books"
+            },
+            {
+              "sel": "~queue-book-resume-\\d+",
+              "what": "Goes on with the book right after the item being made, before the others that wait.",
+              "more": "queue#order"
+            }
+          ]
+        },
+        {
+          "title": "Waiting",
+          "pins": [
+            {
+              "sel": "queue-next-8",
+              "what": "Moves the book before your other items.",
+              "more": "queue#order"
+            },
+            {
+              "sel": "queue-remove-8",
+              "what": "Takes the book off this list. The book and its files stay in **Your books**. To change a waiting book, remove it and add it again.",
+              "more": "queue#books"
+            }
+          ]
+        },
+        {
+          "title": "Finished",
+          "pins": [
+            {
+              "sel": "queue-retry-3",
+              "name": "Try again after a cancel",
+              "what": "Puts the book at the end of the queue. It goes on after the chapters that are already read.",
+              "more": "queue#books"
+            },
+            {
+              "sel": "queue-book-2",
+              "name": "Why it failed",
+              "what": "A failed item says what went wrong. Put it right, then press **Try again**.",
+              "more": "queue#failed"
+            },
+            {
+              "sel": "queue-book-1",
+              "name": "A finished book",
+              "what": "The length of the audio and how long the work took.",
+              "more": "queue#books"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "queue-chapters",
+      "area": "Queue",
+      "title": "Chapters that wait",
+      "scene": "queue_book_held",
+      "about": "Chapters to read again and new chapters have rows of their own. When their book is paused or fails, they are paused with it.",
+      "ignore": [
+        "autoplay",
+        "queue-try-failed",
+        "queue-pause",
+        "queue-clear",
+        "queue-(text|model|speak|next|again|export|reveal|play)-\\d+",
+        "queue-remove-\\d+",
+        "queue-book-(open|cancel|resume)-\\d+"
+      ],
+      "groups": [
+        {
+          "title": "Paused with the book",
+          "pins": [
+            {
+              "sel": "queue-book-resume-5",
+              "name": "Resume the book",
+              "what": "Goes on with the book. The paused chapters below go on too.",
+              "more": "queue#book-parts"
+            },
+            {
+              "sel": "queue-book-10",
+              "name": "A chapter to read again",
+              "what": "Waits until the book goes on. Its old sound file stays until its turn comes, and is then replaced.",
+              "more": "queue#book-parts"
+            },
+            {
+              "sel": "queue-book-resume-10",
+              "name": "Resume the chapter",
+              "what": "Reads this chapter again. In a paused book, it also reads the chapters the book has left.",
+              "more": "queue#book-parts"
+            },
+            {
+              "sel": "queue-book-11",
+              "name": "New chapters",
+              "what": "Chapters you added to the book later. They are read after those that are read again.",
+              "more": "queue#book-parts"
+            },
+            {
+              "sel": "queue-remove-11",
+              "what": "Takes only the chapters of this row out of the queue. The book stays.",
+              "more": "queue#book-parts"
+            }
+          ]
+        },
+        {
+          "title": "Finished",
+          "pins": [
+            {
+              "sel": "queue-book-9",
+              "name": "Cancelled with the book",
+              "what": "**Cancel** on a book also ends the chapters that wait for it. They stay here until you press **Try again**, **Remove** or **Clear finished**.",
+              "more": "queue#book-parts"
+            },
+            {
+              "sel": "queue-retry-9",
+              "what": "Adds the chapter to the end of the queue again.",
+              "more": "queue#book-parts"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "queue-trainings",
+      "area": "Queue",
+      "title": "Trainings in the queue",
+      "scene": "queue_trainings",
+      "about": "A voice training has the label Train. Trainings of several voices can wait one behind the other, one for each voice.",
+      "ignore": [
+        "autoplay",
+        "queue-try-failed",
+        "queue-pause",
+        "queue-clear",
+        "queue-(text|model|speak|next|again|export|reveal|play)-\\d+",
+        "queue-remove-\\d+"
+      ],
+      "groups": [
+        {
+          "title": "Making now",
+          "pins": [
+            {
+              "sel": "queue-job-4",
+              "name": "How far it is",
+              "what": "The progress, the epoch (one round of learning) and about how much time is left.",
+              "more": "queue#trainings"
+            },
+            {
+              "sel": "~queue-job-pause-\\d+",
+              "what": "Pauses the training at its next saved state, and the next item starts. The button says **Pausing…** until then.",
+              "more": "queue#trainings"
+            },
+            {
+              "sel": "queue-stop",
+              "what": "Ends the training, as **Cancel** on the Train screen does, and asks the same question first.",
+              "more": "queue#trainings"
+            }
+          ]
+        },
+        {
+          "title": "Paused",
+          "pins": [
+            {
+              "sel": "queue-job-2",
+              "name": "A paused training",
+              "what": "Shows the epoch it has reached. It does not hold the queue.",
+              "more": "queue#trainings"
+            },
+            {
+              "sel": "~queue-job-resume-\\d+",
+              "what": "Goes on right after the item being made. It works only with the recordings the training began with. If you changed them, discard it and train again.",
+              "more": "queue#trainings"
+            },
+            {
+              "sel": "queue-remove-2",
+              "name": "Remove a paused training",
+              "what": "Discards the training and its progress, after a question.",
+              "go": "queue-discard"
+            }
+          ]
+        },
+        {
+          "title": "Waiting",
+          "pins": [
+            {
+              "sel": "queue-job-3",
+              "name": "A training that waits",
+              "what": "It uses the recordings the voice has when its turn comes, so what you record or delete until then counts.",
+              "more": "queue#trainings"
+            },
+            {
+              "sel": "queue-remove-3",
+              "what": "Takes the training off the list. The voice and its recordings stay.",
+              "more": "queue#trainings"
+            }
+          ]
+        },
+        {
+          "title": "Finished",
+          "pins": [
+            {
+              "sel": "~queue-train-speak-\\d+",
+              "what": "Opens Speak with the voice that was trained.",
+              "go": "speak"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "queue-discard",
+      "area": "Queue",
+      "title": "Remove asks first",
+      "scene": "queue_discard_training",
+      "about": "Remove asks first when something would be lost: the progress of a paused training, lines to review or tracks to edit. The question then opens in the row. Here it is about a training.",
+      "region": [
+        40,
+        316,
+        1240,
+        40
+      ],
+      "groups": [
+        {
+          "title": "The question",
+          "pins": [
+            {
+              "sel": "queue-remove-ask-yes",
+              "what": "Deletes the progress of the paused training and takes it off the list. For lines or tracks the button says **Remove**, and they are deleted with your corrections. This cannot be taken back.",
+              "more": "queue#trainings"
+            },
+            {
+              "sel": "queue-remove-ask-no",
+              "what": "Closes the question and keeps the row. A paused training can still go on with **Resume**. For lines or tracks this button says **Cancel**.",
+              "more": "queue#trainings"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "queue-edits",
+      "area": "Queue",
+      "title": "Edit jobs in the queue",
+      "scene": "queue_edits",
+      "about": "Every job of Edit has the label Edit: dubs, subtitles, transcripts, splits and others. It keeps the file, lines, voice and settings you added it with.",
+      "ignore": [
+        "autoplay",
+        "queue-try-failed",
+        "queue-pause",
+        "queue-clear",
+        "queue-(text|speak|next)-\\d+",
+        "queue-book-open-\\d+",
+        "queue-remove-\\d+"
+      ],
+      "groups": [
+        {
+          "title": "Making now",
+          "pins": [
+            {
+              "sel": "queue-job-4",
+              "name": "What is being done",
+              "what": "The step it is at, what is made of the file, the language and the voice.",
+              "more": "queue#edit-jobs"
+            },
+            {
+              "sel": "~queue-edit-open-\\d+",
+              "what": "Opens the file of this job in Edit.",
+              "go": "edit"
+            },
+            {
+              "sel": "queue-stop",
+              "what": "Ends the job. An Edit job cannot be paused, and **Try again** makes it from its beginning.",
+              "more": "queue#edit-more"
+            }
+          ]
+        },
+        {
+          "title": "Finished",
+          "pins": [
+            {
+              "sel": "queue-job-3",
+              "name": "Lines to review",
+              "what": "The text of the recording is written down and waits for you to check it.",
+              "more": "queue#review-lines"
+            },
+            {
+              "sel": "queue-edit-open-3",
+              "what": "Opens the file in Edit with these lines. Correct them, then press **Dub it** for a dub. Your corrections stay with this row.",
+              "go": "edit"
+            },
+            {
+              "sel": "queue-remove-3",
+              "name": "Remove lines that wait",
+              "what": "Deletes the lines too, with your corrections, so it asks first.",
+              "go": "queue-discard"
+            },
+            {
+              "sel": "queue-job-2",
+              "name": "Why it failed",
+              "what": "For example, the file was moved or the voice was deleted. The row says what to do.",
+              "more": "queue#edit-more"
+            },
+            {
+              "sel": "queue-retry-2",
+              "what": "Makes the job again from its beginning, at the end of the queue.",
+              "more": "queue#edit-more"
+            },
+            {
+              "sel": "~queue-play-\\d+",
+              "name": "Play",
+              "what": "Plays the finished audio or video in the player.",
+              "more": "queue#edit-jobs"
+            },
+            {
+              "sel": "~queue-reveal-\\d+",
+              "what": "Shows the finished file in your file manager. The result is also in Results of Edit.",
+              "more": "queue#edit-jobs"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "queue-other",
+      "area": "Queue",
+      "title": "Design and book parts",
+      "scene": "queue_side_jobs",
+      "about": "New voices from Design and the parts of a book, such as a search for speakers, wait in the same line.",
+      "ignore": [
+        "autoplay",
+        "queue-try-failed",
+        "queue-pause",
+        "queue-clear",
+        "queue-(text|model|speak)-\\d+",
+        "queue-book-open-\\d+",
+        "queue-job-pause-\\d+",
+        "queue-stop",
+        "queue-remove-\\d+"
+      ],
+      "groups": [
+        {
+          "title": "Waiting",
+          "pins": [
+            {
+              "sel": "queue-job-8",
+              "name": "A take of Design",
+              "what": "The row shows the description, the voice model and the language it was added with.",
+              "more": "queue#design-takes"
+            },
+            {
+              "sel": "~queue-design-\\d+",
+              "what": "Opens Design. A finished take is in its list, where you can press **Keep**.",
+              "go": "design"
+            },
+            {
+              "sel": "queue-job-9",
+              "name": "Find who speaks",
+              "what": "The search for who says each line of a book. The book that waits after it uses what it finds.",
+              "more": "queue#book-parts"
+            },
+            {
+              "sel": "~queue-next-\\d+",
+              "what": "Moves the row before your other items.",
+              "more": "queue#order"
+            },
+            {
+              "sel": "queue-book-open-9",
+              "name": "Open the book",
+              "what": "Opens the book on the Book screen.",
+              "go": "book"
+            },
+            {
+              "sel": "queue-remove-9",
+              "what": "Takes only this work out of the queue. The book itself stays.",
+              "more": "queue#book-parts"
+            },
+            {
+              "sel": "queue-job-10",
+              "name": "New voice for a role",
+              "what": "A voice that **Generate** makes for a role of the book, here for the men.",
+              "more": "queue#book-parts"
+            },
+            {
+              "sel": "queue-book-14",
+              "name": "Chapters to read again",
+              "what": "These chapters are read again in the voices chosen for them. The old files stay until then.",
+              "more": "queue#book-parts"
+            }
+          ]
+        },
+        {
+          "title": "Finished",
+          "pins": [
+            {
+              "sel": "~queue-play-\\d+",
+              "name": "Play the take",
+              "what": "Plays the new voice. A take that was deleted in Design has no play button.",
+              "more": "queue#design-takes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "queue-failed",
+      "area": "Queue",
+      "title": "Failed and stopped items",
+      "scene": "queue_failed",
+      "about": "A failed item does not hold the queue: the next one starts anyway. The row says what went wrong.",
+      "ignore": [
+        "autoplay",
+        "queue-pause",
+        "queue-clear",
+        "queue-(text|speak)-\\d+"
+      ],
+      "groups": [
+        {
+          "title": "Try again",
+          "pins": [
+            {
+              "sel": "queue-try-failed",
+              "what": "Tries all failed items again, in one press. Stopped items are left alone.",
+              "more": "queue#stop"
+            },
+            {
+              "sel": "n~Sage .* The voice model stopped.*",
+              "name": "Why it failed",
+              "what": "What went wrong, in red. Put it right first, for example install the model that is missing.",
+              "more": "queue#failed"
+            },
+            {
+              "sel": "~queue-model-\\d+",
+              "name": "Another model",
+              "what": "When one voice model cannot make the text, choose another one here before you try again.",
+              "go": "queue-model"
+            },
+            {
+              "sel": "~queue-retry-\\d+",
+              "what": "Puts the item at the end of the queue, with the settings it had.",
+              "more": "queue#stop"
+            },
+            {
+              "sel": "n~Sage .* Stopped",
+              "name": "A stopped item",
+              "what": "You ended it with **Stop**. It is not made again until you press **Try again**.",
+              "more": "queue#stop"
+            },
+            {
+              "sel": "~queue-remove-\\d+",
+              "what": "Takes the item off the list for good.",
+              "more": "queue#stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "queue-interrupted",
+      "area": "Queue",
+      "title": "After the app closed",
+      "scene": "queue_interrupted",
+      "about": "What was being made when the app closed can wait under Paused. The items that waited start by themselves. A text is made again without a press.",
+      "ignore": [
+        "autoplay",
+        "queue-try-failed",
+        "queue-pause",
+        "queue-clear",
+        "queue-(text|model|speak|next|edit-open|design|book-open)-\\d+"
+      ],
+      "groups": [
+        {
+          "title": "Interrupted",
+          "pins": [
+            {
+              "sel": "queue-job-23",
+              "name": "What was interrupted",
+              "what": "An Edit job, a Design take, a search for speakers, a voice for a role or a training without a saved state cannot go on from the middle.",
+              "more": "queue#restart"
+            },
+            {
+              "sel": "~queue-retry-\\d+",
+              "what": "Makes the item from its beginning, before the others that wait.",
+              "more": "queue#restart"
+            },
+            {
+              "sel": "queue-job-18",
+              "name": "A voice for a book",
+              "what": "If a book waits for this voice, press **Try again** here first. Otherwise the book fails when its turn comes.",
+              "more": "queue#restart"
+            },
+            {
+              "sel": "~queue-remove-\\d+",
+              "what": "Takes the item off the list. It is then not made.",
+              "more": "queue#stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "queue-paused",
+      "area": "Queue",
+      "title": "A paused queue",
+      "scene": "queue_paused_memory",
+      "about": "Nothing new starts while the queue is paused, also after a restart. Here it paused by itself, because the voice model does not fit in the free memory.",
+      "ignore": [
+        "autoplay",
+        "queue-clear",
+        "queue-(text|speak|next)-\\d+"
+      ],
+      "groups": [
+        {
+          "title": "Go on",
+          "pins": [
+            {
+              "sel": "queue-pause",
+              "what": "Lets the queue go on. Before that, you can close other programs that use the graphics card.",
+              "more": "queue#memory"
+            },
+            {
+              "sel": "queue-paused",
+              "name": "Why it is paused",
+              "what": "If you paused the queue, it says only that nothing new starts. A queue that is not paused can show another line here: what it waits for, such as a training that runs.",
+              "more": "queue#other-work"
+            }
+          ]
+        },
+        {
+          "title": "The item",
+          "pins": [
+            {
+              "sel": "n~Sage .* cannot run now.*",
+              "name": "The item that does not fit",
+              "what": "It went back to its place in the line, because the other items need the same model.",
+              "more": "queue#memory"
+            },
+            {
+              "sel": "~queue-model-\\d+",
+              "name": "Another model",
+              "what": "Give the item another model, and the queue goes on by itself, unless you had paused it yourself.",
+              "go": "queue-model"
+            },
+            {
+              "sel": "~queue-remove-\\d+",
+              "what": "Removing the item that does not fit also lets the queue go on.",
+              "more": "queue#memory"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "queue-clear",
+      "area": "Queue",
+      "title": "Clear finished",
+      "scene": "queue_clear_confirm",
+      "about": "The question that Clear finished asks before it empties the list of finished items.",
+      "region": [
+        36,
+        136,
+        1250,
+        38
+      ],
+      "groups": [
+        {
+          "title": "The question",
+          "pins": [
+            {
+              "sel": "queue-clear-yes",
+              "what": "Takes the finished, failed and stopped items off this list. The files stay in **Results** and in the outputs folder. Rows with lines to review or tracks to edit stay too.",
+              "more": "queue#stop"
+            },
+            {
+              "sel": "queue-clear-no",
+              "what": "Closes the question and leaves the list as it is.",
+              "more": "queue#stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "queue-api",
+      "area": "Queue",
+      "title": "Jobs of other programs",
+      "scene": "queue_api",
+      "about": "A program or an AI assistant that uses the local API or MCP can put its jobs in the same line.",
+      "ignore": [
+        "autoplay",
+        "queue-try-failed",
+        "queue-pause",
+        "queue-clear",
+        "queue-(text|model|speak|next|again|export|reveal|play)-\\d+",
+        "queue-remove-\\d+",
+        "queue-retry-\\d+",
+        "queue-book-open-\\d+"
+      ],
+      "groups": [
+        {
+          "title": "From another program",
+          "pins": [
+            {
+              "sel": "n~Transcribe .*",
+              "name": "Where it comes from",
+              "what": "**From the API** marks a job of another program. The row shows the kind of work and the name of the file or the start of the text.",
+              "more": "queue#other-programs"
+            },
+            {
+              "sel": "queue-api-end-queue-1",
+              "what": "Ends the job being made. The program that asked for it is told.",
+              "more": "queue#other-programs"
+            },
+            {
+              "sel": "queue-api-end-queue-2",
+              "what": "Takes the waiting job out. It is not made, and the program is told. **Pause queue** holds these jobs too.",
+              "more": "queue#other-programs"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "paths": []
+}

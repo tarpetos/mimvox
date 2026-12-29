@@ -1,0 +1,81 @@
+{
+  "screens": [
+    {
+      "id": "bar",
+      "area": "Top bar",
+      "title": "The top bar",
+      "scene": "speak_done",
+      "about": "The bar at the top is the same on every screen.",
+      "ignore": [
+        ".*"
+      ],
+      "groups": [
+        {
+          "title": "Left",
+          "pins": [
+            {
+              "sel": "version-button",
+              "name": "Version",
+              "what": "Opens the **Updates** window: new versions, older ones and what changed. Its rim glows while a newer version is waiting.",
+              "more": "updates"
+            }
+          ]
+        },
+        {
+          "title": "Tabs",
+          "pins": [
+            {
+              "sel": "Voice",
+              "what": "Make a voice: record yourself or use recordings you have, then train it.",
+              "more": "record"
+            },
+            {
+              "sel": "Speak",
+              "what": "Turn text into speech, or switch to **Book** to make an audiobook.",
+              "go": "speak"
+            },
+            {
+              "sel": "Edit",
+              "what": "Work with audio and video files: dub, convert, add subtitles, split into tracks.",
+              "more": "edit"
+            },
+            {
+              "sel": "Design",
+              "what": "Make a new voice from a description.",
+              "more": "design"
+            },
+            {
+              "sel": "Queue",
+              "what": "See and control everything that is being made or waits: texts, books, trainings and Edit jobs.",
+              "more": "queue"
+            }
+          ]
+        },
+        {
+          "title": "Right",
+          "pins": [
+            {
+              "sel": "licence-switch",
+              "name": "Commercial",
+              "what": "Turns Commercial mode, for paid work, on and off. The briefcase and the switch are blue while it is on.",
+              "more": "commercial-mode"
+            },
+            {
+              "sel": "engine-pill",
+              "name": "Status button",
+              "what": "Shows what the engine is doing, here **Ready**, and opens **Settings**.",
+              "more": "window#status"
+            },
+            {
+              "sel": "voice-pill",
+              "name": "Voice",
+              "what": "The active voice, the one that all screens use. Open it to switch voices, to manage them or to start a new one.",
+              "more": "voices"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "paths": []
+}

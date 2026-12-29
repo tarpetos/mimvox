@@ -9,6 +9,7 @@
     <a href="https://github.com/tarpetos/mimvox/stargazers"><img src="https://tarpetos.github.io/mimvox/badges/stars-ko.svg?label=%EC%8A%A4%ED%83%80" alt="GitHub 스타"></a>
     <a href="https://github.com/sponsors/tarpetos"><img src="https://tarpetos.github.io/mimvox/badges/sponsor-ko.svg?label=sponsor" alt="Sponsor"></a>
     <a href="https://hevlich.com/mimvox/"><img src="../badges/website-ko.svg" alt="웹사이트: hevlich.com/mimvox"></a>
+    <a href="https://hevlich.com/mimvox/docs/"><img src="../badges/docs.svg" alt="docs: hevlich.com/mimvox/docs"></a>
     <a href="https://discord.gg/Vkcd8dRpQe"><img src="../badges/discord.svg" alt="Discord에서 채팅하기"></a>
   </p>
   <p>

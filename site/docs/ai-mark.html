@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The mark in generated speech and Check a file | Mimvox docs</title>
+<meta name="description" content="Check whether an audio or video file was made with Mimvox, read the answer, and see what the mark in the sound survives.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/ai-mark">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="The mark in generated speech and Check a file">
+<meta property="og:description" content="Check whether an audio or video file was made with Mimvox, read the answer, and see what the mark in the sound survives.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/ai-mark">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="ai-mark">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>The mark in generated speech and Check a file</h1>
+      <p class="lede">Every voice that Mimvox generates carries a mark in its sound that says it came from Mimvox. <strong>Check a file</strong> looks for that mark in any audio or video file and tells you what it says.</p>
+
+      <h2 id="check">Check a file</h2>
+      <ol class="steps">
+        <li>Open <strong>Settings</strong> with the status button at the top right.</li>
+        <li>Unfold <strong>Commercial licence</strong>. <strong>Check a file</strong> is at its end.</li>
+        <li>Drop an audio or video file there, or press <strong>Choose file…</strong>.</li>
+        <li>Wait for the answer. It can take some minutes, more for a long file. You can close Settings: the answer waits there. <strong>Cancel</strong> stops the check.</li>
+      </ol>
+      <p>It works in both modes, without a licence and without the internet. One file is checked at a time.</p>
+      <p><strong>Give it enough speech:</strong> at least 90 seconds, and 180 seconds when the copy is strongly compressed. Pauses do not count as speech.</p>
+
+      <h2 id="answers">Read the answer</h2>
+      <div class="table">
+        <table>
+          <tr><th>The app says</th><th>What it means</th></tr>
+          <tr><td><em>The mark in this file names licence MVX-….</em></td><td>The sound carries this licence number. If it is the licence on your computer, the app says <em>your licence</em>.</td></tr>
+          <tr><td><em>The mark in this file names no commercial licence.</em></td><td>The mark says "Mimvox, no licence", as in speech made in Personal mode.</td></tr>
+          <tr><td><em>The marks in this file do not all name the same licence.</em></td><td>There is a row for each licence that was heard, and one for speech made without a commercial licence. Speech of another one can be in the file unheard.</td></tr>
+          <tr><td><em>Parts of this file have a Mimvox mark.</em></td><td>This version of Mimvox can read some of the marks and not others. The rows say what was heard, and where.</td></tr>
+          <tr><td><em>This file has a Mimvox mark. This version of Mimvox cannot read its licence number.</em></td><td>There is a mark, but no number that this version can give you.</td></tr>
+          <tr><td><em>Only the file's tag says that it was made with Mimvox.</em></td><td>No mark was found in the sound. Anybody can write or change a tag, so it proves nothing, and the app does not show its number.</td></tr>
+          <tr><td><em>No Mimvox mark found.</em></td><td>This does not mean that Mimvox was not used. The piece can be too short, or the file changed a lot. Files made with version 0.12.3 or earlier have no mark that can be read.</td></tr>
+        </table>
+      </div>
+      <p>Under the answer:</p>
+      <ul>
+        <li><strong>Heard here</strong> lists where in the file the mark was heard. The times can be off by about 12 seconds. Speech outside these parts, and short pieces inside them, may be unread or somebody else's.</li>
+        <li><strong>Is it valid?</strong> opens the Mimvox website in your browser, with the licence number in the address. The page says whether the licence is valid and in which month it was issued. It shows no name.</li>
+        <li><strong>Copy the answer</strong> puts the answer on the clipboard, with the name of the file, the date and the version of Mimvox.</li>
+      </ul>
+      <p>When the app finds no mark in a file shorter than a minute, it adds that in so little sound the mark often cannot be read.</p>
+      <aside class="note warn">
+        <p><strong>A mark is evidence, not proof.</strong> Somebody else can have added the number, and several marks laid over each other can give a number that is none of theirs. The mark does not say who owns the rights to the text, the voice or the recording.</p>
+      </aside>
+
+      <h2 id="what">What the mark is</h2>
+      <p>The mark is made of very small changes in loudness, in narrow bands of the sound. All speech that Speak, Book, Edit and Design make has it, in both modes:</p>
+      <ul>
+        <li><strong>In Personal mode</strong> it says "Mimvox, no licence".</li>
+        <li><strong>In <a href="commercial-mode">Commercial mode</a></strong> it carries your licence number.</li>
+      </ul>
+      <p>In a blind test with headphones, one listener picked the marked recording in 12 of 20 pairs; guessing gives about 10. It was one person and English speech, so it does not show that nobody can hear it.</p>
+      <p>Speech made with Chatterbox also carries a watermark of its maker, Resemble AI. That one does not hold your licence number.</p>
+
+      <h3 id="tag">The tag in the file</h3>
+      <p>Files, exports and videos also carry the tag <code>AI-generated with Mimvox</code>, where the format has a place for one. Under a commercial licence the tag names the licence number too.</p>
+      <p>A few things have only one of the two, or neither:</p>
+      <ul>
+        <li>Raw AAC and PCM from the <a href="api">local API</a> have no place for a tag.</li>
+        <li>Pieces under 0.1 seconds have no mark in the sound.</li>
+        <li>Subtitle files carry neither.</li>
+      </ul>
+
+      <h3 id="rules">What you may do with marked files</h3>
+      <p>The mark and the tag cannot be turned off. You may cut, mix, convert and edit your work as you like, even if that weakens the mark. Do not remove, hide or weaken the mark or the tag on purpose, do not put someone else's number into a file, and do not help others do so.</p>
+      <p>Listeners cannot hear or see the mark, so it does not tell them that the speech was made by AI. Where the law or a platform asks for that, you have to say it yourself: see <a href="consent-privacy">Consent, privacy and what the app sends</a>.</p>
+
+      <h2 id="survives">What the mark survives</h2>
+      <p>The mark was tested on 16 December 2026 with recordings of 40 people reading in English, 60 seconds of each. A number counts as read only when it is clear enough for the app to name it.</p>
+      <div class="table">
+        <table>
+          <tr><th>What was done to the 60 seconds</th><th>Number read, the clip judged in one piece</th><th>Number read, judged as the app does it</th></tr>
+          <tr><td>Nothing</td><td>40 of 40</td><td>40 of 40</td></tr>
+          <tr><td>Uploaded to YouTube and downloaded by the owner</td><td>40 of 40</td><td>40 of 40</td></tr>
+          <tr><td>MP3, 128 kbit/s</td><td>40 of 40</td><td>40 of 40</td></tr>
+          <tr><td>MP3, 64 kbit/s</td><td>39 of 40</td><td>40 of 40</td></tr>
+          <tr><td>AAC, 128 kbit/s</td><td>39 of 40</td><td>40 of 40</td></tr>
+          <tr><td>Opus, 64 kbit/s</td><td>40 of 40</td><td>40 of 40</td></tr>
+          <tr><td>Opus, 48 kbit/s</td><td>36 of 40</td><td>39 of 40</td></tr>
+          <tr><td>Music 15 dB below the voice, then AAC 128 kbit/s</td><td>39 of 40</td><td>40 of 40</td></tr>
+        </table>
+      </div>
+      <p><strong>Short pieces are harder.</strong> From the first 20 seconds of the YouTube copy the number was read for 26 of 40 readers. From clips cut to 10 seconds it was read for 11 of 40.</p>
+      <p><strong>Speech made by Mimvox under a licence number</strong> was tested with 15 voices, all made with ZONOS3-Mini: 12 in English and 3 in Ukrainian, 93 to 162 seconds each. The right number was read for all 15 after MP3, AAC and Opus, and for 10 of 15 when cut to 10 seconds.</p>
+      <p><strong>Speech made in Personal mode</strong> was tested with four OmniVoice voices, three in English and one in Ukrainian. The mark "Mimvox, no licence" was read in all four after MP3, AAC and Opus, and in 2 of 4 when cut to 10 seconds.</p>
+
+      <h3 id="limits">What these numbers do not say</h3>
+      <ul>
+        <li><strong>They are no promise.</strong> 40 clips and 19 voices are small samples, and the mark may not be readable in every copy.</li>
+        <li><strong>Not tested:</strong> speech under a licence made with dots.tts, VoxCPM2, Chatterbox or Qwen3-TTS, platforms other than YouTube, a YouTube copy that a stranger downloads or uploads again, and recording the sound again with a microphone. The only other language tested is Ukrainian, with 4 generated voices.</li>
+        <li><strong>Wrong numbers:</strong> with ordinary copies and cuts the app named none. It did name some in files made to deceive it.</li>
+        <li><strong>The mark is not a lock.</strong> It stops nobody from copying, it is not a registration of copyright, and someone with the skill can remove it or add another number.</li>
+      </ul>
+      <p>All results and how they were measured are in the <a href="https://github.com/tarpetos/mimvox/blob/master/docs/mark-test.md">test of the mark on GitHub</a>.</p>
+
+      <h2 id="use">Use your mark when a copy turns up</h2>
+      <p>With a commercial licence, the number in the sound is evidence that a recording was made under your licence, for example when somebody else uploads it as theirs. <a href="../mark">Your mark: show that a recording is from you</a> goes through the cases and what to send. Keep the mail with your licence, the receipt and your original files too. The platform decides what happens to a copy; we cannot remove it for you.</p>
+      <p>The number is the same in all your files, so it can connect them with each other.</p>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="commercial-mode">Commercial mode and the licence</a></li>
+        <li><a href="consent-privacy">Consent, privacy and what the app sends</a></li>
+        <li><a href="results">Results, the player and export</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

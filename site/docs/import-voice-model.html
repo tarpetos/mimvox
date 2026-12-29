@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Import an RVC or Applio model | Mimvox docs</title>
+<meta name="description" content="Use a voice model you already have from RVC or Applio in Mimvox, without training: which files you need, the steps, and why a file can be refused.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/import-voice-model">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Import an RVC or Applio model">
+<meta property="og:description" content="Use a voice model you already have from RVC or Applio in Mimvox, without training: which files you need, the steps, and why a file can be refused.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/import-voice-model">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="import-voice-model">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Import an RVC or Applio model</h1>
+      <p class="lede">If you already have a voice model from RVC or Applio, Mimvox can use it as a trained voice. You need the model file and a short recording of the same voice.</p>
+      <aside class="note stop">
+        <p><strong>Import only a model of your own voice,</strong> or of a person who gave you explicit permission. See <a href="consent-privacy">Consent, privacy and what the app sends</a>.</p>
+      </aside>
+
+      <h2 id="files">What you need</h2>
+      <div class="table">
+        <table>
+          <tr><th>File</th><th>What it is</th></tr>
+          <tr><td><strong>Model (.pth)</strong></td><td>The voice model that RVC or Applio saves for inference (for speaking, not for further training).</td></tr>
+          <tr><td><strong>Index (optional)</strong></td><td>The <code>.index</code> file that often comes with the model.</td></tr>
+          <tr><td><strong>Reference clip</strong></td><td>A short, clean recording of the same voice, 10-20 seconds, in any audio or video format that <a href="existing-recordings#files">Record accepts</a>.</td></tr>
+        </table>
+      </div>
+      <p>The clip is needed because speech is cloned from it. The model then brings the sound closer to the voice. What makes a good clip is on <a href="voices#reference">Manage voices and reference clips</a>.</p>
+
+      <h2 id="import">Import the model</h2>
+      <ol class="steps">
+        <li>Press the name of the voice at the top right of the window, then <strong>Manage voices</strong>.</li>
+        <li>Next to <strong>New voice</strong>, press <strong>Import voice model…</strong>.</li>
+        <li>Type a <strong>Name</strong>.</li>
+        <li>Choose the <strong>Model (.pth)</strong> and, if you have it, the <strong>Index (optional)</strong>.</li>
+        <li>Choose the <strong>Reference clip</strong>.</li>
+        <li>Pick the <strong>Language</strong> of the voice.</li>
+        <li>Tick <strong>This is my voice, or I have the owner's permission to use it</strong>. <strong>Import</strong> stays off until you do.</li>
+        <li>Press <strong>Import</strong>.</li>
+      </ol>
+      <p>The new voice becomes the active one and shows as <em>Trained</em>. It needs no training. The number of epochs is shown when the file name has it, as in <code>anna_300e_9000s.pth</code>. The files are copied into the voice's folder.</p>
+
+      <h2 id="refused">If the file is refused</h2>
+      <ul>
+        <li><strong>It is a <code>.zip</code>.</strong> Unpack it and choose the <code>.pth</code> inside.</li>
+        <li><strong>It is a training checkpoint,</strong> with a name that begins with <code>G_</code> or <code>D_</code>. Choose the smaller <code>.pth</code> that RVC or Applio saves for inference.</li>
+        <li><strong>It is not an RVC voice model.</strong> Mimvox takes models of RVC v1 and v2 and of Applio.</li>
+      </ul>
+      <p>To check a model, the app reads only the structure of the file. It runs nothing in it.</p>
+
+      <h2 id="mimvoice">Import a voice saved from Mimvox</h2>
+      <p>A <code>.mimvoice</code> file is a voice from Mimvox on another computer. Press <strong>Import voice model…</strong>, then <strong>Open a voice file…</strong>. See <a href="voices#move">Move a voice to another computer</a>.</p>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="voices">Manage voices and reference clips</a></li>
+        <li><a href="speak">Turn text into speech</a></li>
+        <li><a href="train">Train a voice</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

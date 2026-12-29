@@ -1,0 +1,283 @@
+{
+  "screens": [
+    {
+      "id": "player",
+      "area": "Player",
+      "title": "Player bar",
+      "scene": "player_playing",
+      "about": "Plays everything in Mimvox: results, live speech, recorded takes and reference clips. One thing plays at a time; starting another stops the first.",
+      "region": [
+        16,
+        752,
+        1288,
+        56
+      ],
+      "ignore": [
+        "(play|export-take|reveal|open|trash-take)\\d+"
+      ],
+      "groups": [
+        {
+          "title": "What plays",
+          "pins": [
+            {
+              "sel": "pb-play",
+              "name": "Play and Pause",
+              "what": "Plays or pauses, also with Space anywhere in the window. Space does not do this while you type in a text field, or on the Record screen, where it starts and stops the recording. After a pause the queue starts no track by itself until you play again. At the end of a track the bar stays, so you can play it again.",
+              "more": "results#player"
+            },
+            {
+              "sel": [
+                "pb-name",
+                "=Speak · result"
+              ],
+              "name": "Title",
+              "what": "What plays: the start of the text, a file name or a clip. Under it, where it comes from.",
+              "more": "results#player"
+            }
+          ]
+        },
+        {
+          "title": "Position",
+          "pins": [
+            {
+              "sel": [
+                "=0:05",
+                "pb-seek",
+                "=0:14"
+              ],
+              "name": "Seek bar",
+              "what": "Click or drag to jump. The time played is on the left, the full length on the right. When the bar has the keyboard focus, the Left and Right keys jump 5 seconds.",
+              "more": "results#player"
+            }
+          ]
+        },
+        {
+          "title": "Sound",
+          "pins": [
+            {
+              "sel": "pb-mute",
+              "name": "Mute",
+              "what": "Turns the sound off and on. It is kept for the next start.",
+              "more": "results#player"
+            },
+            {
+              "sel": "pb-volume",
+              "what": "Sets the volume, also with the arrow keys. It is kept for the next start.",
+              "more": "results#player"
+            },
+            {
+              "sel": "pb-loop",
+              "name": "Loop",
+              "what": "Starts the track again each time it ends. While it is on, the next item of the queue does not start. It stays on until you turn it off or close the app.",
+              "more": "queue#listen"
+            },
+            {
+              "sel": "pb-speed",
+              "name": "Speed",
+              "what": "Changes how fast the sound plays. The pitch stays the same, and so does the file.",
+              "go": "player-speed"
+            },
+            {
+              "sel": "pb-close",
+              "what": "Ends playback and hides the bar. The queue then starts no track by itself until you let it play again.",
+              "more": "queue#listen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "player-speed",
+      "area": "Player",
+      "title": "Playback speed",
+      "scene": "player_speed_menu",
+      "about": "The menu of the speed button. It changes only the playback, not the file and not the speech you make next.",
+      "region": [
+        1172,
+        535,
+        100,
+        220
+      ],
+      "groups": [
+        {
+          "title": "Speed",
+          "pins": [
+            {
+              "sel": [
+                "pb-speed-0.5",
+                "pb-speed-0.75"
+              ],
+              "name": "0.5× and 0.75×",
+              "what": "Slower than recorded. The pitch stays the same.",
+              "more": "results#player"
+            },
+            {
+              "sel": "pb-speed-1",
+              "what": "The speed of the file itself, chosen at first.",
+              "more": "results#player"
+            },
+            {
+              "sel": [
+                "pb-speed-1.25",
+                "pb-speed-1.5",
+                "pb-speed-2"
+              ],
+              "name": "1.25×, 1.5× and 2×",
+              "what": "Faster than recorded, up to twice the speed. The pitch stays the same.",
+              "more": "results#player"
+            },
+            {
+              "sel": "pb-speed",
+              "name": "Speed button",
+              "what": "Shows the chosen speed. It stays until you close the app. To make the speech itself slower or faster, use **Speed** under **Style** before you generate.",
+              "more": "speak#style"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "player-live",
+      "area": "Player",
+      "title": "Speech still being made",
+      "scene": "player_generating",
+      "about": "The player bar while the speech it plays is still being made. You can pause, change the speed or jump inside the part already made.",
+      "region": [
+        16,
+        752,
+        1288,
+        56
+      ],
+      "ignore": [
+        "(play|export-take|reveal|open|trash-take)\\d+"
+      ],
+      "groups": [
+        {
+          "title": "While it is made",
+          "pins": [
+            {
+              "sel": [
+                "pb-name",
+                "n~Speak · playing.*"
+              ],
+              "name": "Title",
+              "what": "The start of the text. The line under it says that the speech plays while it is generated.",
+              "more": "results#live"
+            },
+            {
+              "sel": "pb-seek",
+              "name": "Seek bar",
+              "what": "Stands for the whole speech, with its length estimated. The paler stretch is made already: click or drag inside it to jump. A click past it goes to the end of the made part. At the very start you cannot jump yet.",
+              "more": "results#live"
+            },
+            {
+              "sel": "=…",
+              "name": "Full length",
+              "what": "The full length is not known until the whole speech is made.",
+              "more": "results#live"
+            },
+            {
+              "sel": "pb-close",
+              "what": "Ends playback and hides the bar. The speech is still made and saved in **Results**. To end the work, press **Stop** in Speak.",
+              "more": "queue#listen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "player-video",
+      "area": "Player",
+      "title": "When a video plays",
+      "scene": "player_video",
+      "about": "For a video from Edit, the player bar also shows its picture, in step with the sound.",
+      "region": [
+        16,
+        752,
+        1288,
+        56
+      ],
+      "ignore": [
+        "(play|export-take|reveal|open|trash-take)\\d+"
+      ],
+      "groups": [
+        {
+          "title": "What plays",
+          "pins": [
+            {
+              "sel": "pb-play",
+              "name": "Play and Pause",
+              "what": "Plays or pauses the picture and the sound together.",
+              "more": "results#video-player"
+            },
+            {
+              "sel": "pb-video",
+              "what": "The picture of the video. Click it to see it large.",
+              "go": "player-video-big"
+            },
+            {
+              "sel": [
+                "pb-name",
+                "=Video"
+              ],
+              "name": "Title",
+              "what": "The name of the file that plays.",
+              "more": "results#player"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "player-video-big",
+      "area": "Player",
+      "title": "The large picture",
+      "scene": "player_video_big",
+      "about": "The video over the open screen, after a click on its small picture in the player bar.",
+      "region": [
+        16,
+        72,
+        1288,
+        664
+      ],
+      "groups": [
+        {
+          "title": "The picture",
+          "pins": [
+            {
+              "sel": "pb-video-panel",
+              "name": "Picture",
+              "what": "A click pauses or resumes, a double-click opens full screen.",
+              "more": "results#video-player"
+            },
+            {
+              "sel": "pb-video-full",
+              "name": "Full screen",
+              "what": "Fills the whole screen. Esc or the same button leaves it.",
+              "more": "results#video-player"
+            },
+            {
+              "sel": "pb-video-small",
+              "name": "Back to the player bar",
+              "what": "Puts the picture back in the player bar. Esc, a click beside the picture or opening another tab does the same.",
+              "more": "results#video-player"
+            },
+            {
+              "sel": "pb-video-play",
+              "name": "Pause and Play",
+              "what": "Pauses or resumes, like Space.",
+              "more": "results#video-player"
+            },
+            {
+              "sel": "pb-video",
+              "name": "Picture in the bar",
+              "what": "Also puts the picture back in the bar.",
+              "more": "results#video-player"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "paths": []
+}

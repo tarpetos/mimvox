@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install Mimvox and run setup | Mimvox docs</title>
+<meta name="description" content="Download Mimvox for Windows, macOS or Linux, get past the first-run warning, and choose which voice models and parts setup installs.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/install">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Install Mimvox and run setup">
+<meta property="og:description" content="Download Mimvox for Windows, macOS or Linux, get past the first-run warning, and choose which voice models and parts setup installs.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/install">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="install">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Install Mimvox and run setup</h1>
+      <p class="lede">You install Mimvox in two steps: a small installer (about 15-30 MB) for the app, then the setup inside the app, which downloads the speech engine and the voice models you choose.</p>
+
+      <h2 id="download">Download and install the app</h2>
+      <p>Get the file for your system from the <a href="https://github.com/tarpetos/mimvox/releases/latest">latest release on GitHub</a>. If you are not sure that your computer is fast enough, read <a href="requirements">What you need</a> first.</p>
+      <div class="table">
+        <table>
+          <tr><th>System</th><th>File</th></tr>
+          <tr><td>Windows (x64)</td><td><code>mimvox_&lt;version&gt;_x64-setup.exe</code></td></tr>
+          <tr><td>macOS (Apple Silicon)</td><td><code>Mimvox_&lt;version&gt;_aarch64.dmg</code></td></tr>
+          <tr><td>Linux, any distribution</td><td><code>mimvox_&lt;version&gt;_x86_64.AppImage</code></td></tr>
+          <tr><td>Debian, Ubuntu</td><td><code>mimvox_&lt;version&gt;_amd64.deb</code></td></tr>
+          <tr><td>Linux on ARM64</td><td><code>mimvox_&lt;version&gt;_aarch64.AppImage</code></td></tr>
+          <tr><td>Debian, Ubuntu on ARM64</td><td><code>mimvox_&lt;version&gt;_arm64.deb</code></td></tr>
+        </table>
+      </div>
+      <p>The installers are not signed with a paid certificate yet, so Windows and macOS warn you the first time. The steps below say what to press.</p>
+
+      <h3 id="windows">Windows</h3>
+      <ol class="steps">
+        <li>Run the <code>setup.exe</code> file. It needs no administrator rights.</li>
+        <li>If you see <em>Windows protected your PC</em>, press <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+        <li>Choose the folder for the app. On the same page you can untick <strong>Create a desktop shortcut</strong> and <strong>Add to the Start menu</strong>.</li>
+      </ol>
+
+      <h3 id="macos">macOS</h3>
+      <ol class="steps">
+        <li>Open the <code>.dmg</code> file and drag <strong>Mimvox</strong> into <strong>Applications</strong>.</li>
+        <li>If you see that Mimvox cannot be opened, right-click it in Applications, choose <strong>Open</strong>, then <strong>Open</strong> again.</li>
+        <li>If macOS still refuses, run this once in Terminal:
+          <pre><code>xattr -dr com.apple.quarantine /Applications/Mimvox.app</code></pre></li>
+      </ol>
+
+      <h3 id="linux">Linux</h3>
+      <p><strong>AppImage:</strong> make the file executable, then run it. On ARM64 use the name of your file.</p>
+      <pre><code>chmod +x mimvox_&lt;version&gt;_x86_64.AppImage
+./mimvox_&lt;version&gt;_x86_64.AppImage</code></pre>
+      <p>At each start the AppImage adds itself to your list of apps.</p>
+      <p><strong>Debian and Ubuntu:</strong> install the <code>.deb</code>. On ARM64 the name ends in <code>_arm64.deb</code>.</p>
+      <pre><code>sudo apt install ./mimvox_&lt;version&gt;_amd64.deb</code></pre>
+
+      <h3 id="genuine">Check that the download is genuine</h3>
+      <p>Mimvox is downloaded only from <a href="../">the project page</a> and from GitHub Releases. Every release has a file <code>SHA256SUMS.txt</code> with a checksum, a kind of fingerprint, of each installer. To compare it with your download, run the command for your system in the download folder.</p>
+      <p>Windows, in PowerShell:</p>
+      <pre><code>Get-FileHash .\mimvox_*_x64-setup.exe</code></pre>
+      <p>macOS:</p>
+      <pre><code>shasum -a 256 Mimvox_*.dmg</code></pre>
+      <p>Linux, with <code>SHA256SUMS.txt</code> in the same folder:</p>
+      <pre><code>sha256sum --ignore-missing -c SHA256SUMS.txt</code></pre>
+      <p>On Windows and macOS the printed number must equal the line for that file in <code>SHA256SUMS.txt</code>. On Linux the command prints <em>OK</em>. Updates from inside the app are checked by the app itself.</p>
+
+      <h2 id="setup">Run setup in the app</h2>
+      <p>Start Mimvox. The first start opens the welcome screen. There is no terminal and no script, and setup asks for no administrator rights.</p>
+      <figure class="shot"><img src="../screenshots/usage-onboarding.png" alt="The welcome screen: the choice between Speak in my voice and Help another Mimvox, and below it Engine and device with Runtime missing and the list What to install" loading="lazy"><figcaption>The welcome screen on the first start. The flag at the top right changes the language of the app.</figcaption></figure>
+      <ol class="steps">
+        <li>Under <em>What will this computer do?</em> leave <strong>Speak in my voice</strong> chosen. <strong>Help another Mimvox</strong> is for a second computer that makes speech for your main one, see <a href="helpers">More computers for the same work</a>.</li>
+        <li>Under <strong>What to install</strong>, tick the parts you want. The <a href="#parts">table of parts</a> says what each is for.</li>
+        <li>Check <strong>Install location</strong>. To install on another drive, edit the path or press <strong>Change location…</strong>. See <a href="#location">Where it installs</a>.</li>
+        <li>Press <strong>Run setup</strong>. A progress bar shows the steps. <strong>Show details</strong> opens the log. You can leave it running and come back.</li>
+        <li>When setup is done, the engine starts by itself. The status button at the top right says <em>Starting engine…</em>, then <em>Loading models…</em>, then <em>Ready</em>.</li>
+        <li>Press <strong>Get started</strong>, and go on with <a href="first-voice">Make your first voice</a>.</li>
+      </ol>
+      <p>Setup finds the graphics card by itself and shows it on the same card. Without one it says that training would take many hours; a quick voice, made without training, still works.</p>
+
+      <h2 id="parts">Choose the parts to install</h2>
+      <p>You need the speech engine, which is always installed, and at least one of the six voice-cloning models. Most parts are ticked at first. <strong>Only what is required</strong> keeps the speech engine and one voice-cloning model; <strong>Everything</strong> ticks all again. Whatever you leave out can be added later.</p>
+      <aside class="note tip">
+        <p><strong>Not sure what to take?</strong> Press <strong>Only what is required</strong>. That is about 13 GB with OmniVoice, which speaks all 70 languages. On a computer with a 4 GB card or 8 GB of RAM, take Chatterbox instead: tick it, then untick OmniVoice.</p>
+      </aside>
+
+      <h3 id="voice-parts">The engine and the voice-cloning models</h3>
+      <p>Speak, Book and Edit offer the languages that the installed models speak. For the differences, see <a href="voice-models">Choose a voice model</a>.</p>
+      <div class="table">
+        <table>
+          <tr><th>Part</th><th>Size (about)</th><th>What it is for</th></tr>
+          <tr><td><strong>Speech engine</strong> (always)</td><td>9.7 GB</td><td>The engine, and Whisper, which writes down speech. The voice models and Edit use them.</td></tr>
+          <tr><td><strong>OmniVoice</strong></td><td>3.3 GB</td><td>Voice cloning in 70 languages. It does not work in Commercial mode.</td></tr>
+          <tr><td><strong>VoxCPM2</strong></td><td>6.1 GB</td><td>Voice cloning in 30 languages, closest to your voice in other languages.</td></tr>
+          <tr><td><strong>Chatterbox</strong></td><td>3.9 GB</td><td>Voice cloning in 23 languages, very close to your voice in English.</td></tr>
+          <tr><td><strong>ZONOS3-Mini</strong></td><td>2.7 GB</td><td>Voice cloning in 43 languages, faster than OmniVoice on an RTX 4070. Can whisper, shout and sound sad, happy or angry.</td></tr>
+          <tr><td><strong>dots.tts</strong></td><td>5.6 GB</td><td>Voice cloning in 53 languages, about 2 times slower than OmniVoice.</td></tr>
+          <tr><td><strong>Qwen3-TTS</strong></td><td>8.9 GB</td><td>Voice cloning in 10 languages and new voices from a description, about 3 times slower than OmniVoice.</td></tr>
+        </table>
+      </div>
+
+      <h3 id="more-parts">More parts</h3>
+      <div class="table">
+        <table>
+          <tr><th>Part</th><th>Size (about)</th><th>What it is for</th></tr>
+          <tr><td><strong>Voice training</strong></td><td>5.3 GB</td><td><a href="train">Training a voice</a>, and Voice match and Edit's Convert voice for trained voices.</td></tr>
+          <tr><td><strong>Translation</strong></td><td>1.6 GB</td><td><a href="dub-video">Translate &amp; dub</a> in Edit.</td></tr>
+          <tr><td><strong>Better translation</strong></td><td>5.4 GB</td><td>Fewer mistranslations. Setup installs it only with an NVIDIA, AMD or Intel graphics card.</td></tr>
+          <tr><td><strong>Native accent</strong></td><td>1.1 GB</td><td>English with a native accent, and Edit's Convert voice, for voices that are not trained. Shares its file with Chatterbox.</td></tr>
+          <tr><td><strong>Music removal</strong></td><td>0.9 GB</td><td>Edit keeps a video's background music, and voices made from videos come out clean.</td></tr>
+          <tr><td><strong>Better noise removal</strong></td><td>0.3 GB</td><td>Cleaner <strong>No noise</strong> takes when you record. Needs a graphics card. Not ticked at first.</td></tr>
+          <tr><td><strong>Omnilingual ASR</strong></td><td>3.9 GB</td><td>Right transcripts in 19 languages that Whisper writes down badly (Georgian, Burmese, Khmer, Lao, Hebrew, Indian languages and others): better voices from such recordings, and better transcripts in Edit. Not ticked at first.</td></tr>
+          <tr><td><strong>Speech, music and effects</strong></td><td>1.5 GB</td><td><a href="studio">Studio</a> in Edit: a recording split into tracks for each speaker, the music and the other sounds. Not ticked at first.</td></tr>
+          <tr><td><strong>Ukrainian speech</strong></td><td>1.5 GB</td><td>Ukrainian with exact word stress in Speak, Book and Edit.</td></tr>
+          <tr><td><strong>Character voices</strong></td><td>7.4 GB</td><td>The men and women of a book in <a href="character-voices">their own voices</a>. Needs a graphics card with 10 GB, or a Mac.</td></tr>
+        </table>
+      </div>
+      <p>If you will do paid work with Mimvox, install at least one voice model besides OmniVoice: see <a href="commercial-mode">Commercial mode and the licence</a>.</p>
+
+      <h2 id="location">Where it installs</h2>
+      <p>The <strong>Install location</strong> is your data folder. It holds the speech engine, the models, your voices and your results. The default is:</p>
+      <div class="table">
+        <table>
+          <tr><th>System</th><th>Default folder</th></tr>
+          <tr><td>Windows</td><td><code>%LOCALAPPDATA%\mimvox</code></td></tr>
+          <tr><td>macOS</td><td><code>~/Library/Application Support/mimvox</code></td></tr>
+          <tr><td>Linux</td><td><code>~/.local/share/mimvox</code> (or <code>$XDG_DATA_HOME/mimvox</code>)</td></tr>
+        </table>
+      </div>
+      <ul>
+        <li>The free space on that drive is shown under the field. It turns yellow when the drive has less room than the chosen parts need.</li>
+        <li>If the folder does not exist, setup creates it.</li>
+        <li>On Windows, pick a folder with a short path, for example <code>C:\Mimvox</code>. The app refuses a path that is too long.</li>
+        <li>A folder with <code>;</code> in its name (Windows) or <code>:</code> (macOS and Linux) cannot be used.</li>
+      </ul>
+      <p>You can move everything to another drive later: see <a href="updates#move">Move the data folder to another disk</a>.</p>
+
+      <h2 id="modules">Add, turn off or remove a part later</h2>
+      <ol class="steps">
+        <li>Press the status button at the top right (<em>Ready</em>) to open <strong>Settings</strong>.</li>
+        <li>Open <strong>Modules</strong>. It lists every optional part with its size and state.</li>
+        <li>Press the button of the part:
+          <ul>
+            <li><strong>Install</strong> adds a missing part.</li>
+            <li><strong>Turn off</strong> stops using a part but keeps its files. <strong>Turn on</strong> brings it back.</li>
+            <li><strong>Remove</strong> deletes the part to free the disk. The app asks first.</li>
+          </ul>
+        </li>
+      </ol>
+      <ul>
+        <li>An install runs in the background, and the engine restarts by itself when it is done.</li>
+        <li>Turning a part on or off restarts the engine too, so it waits while a book is read, a voice trains or speech is made.</li>
+        <li>The last voice-cloning model cannot be turned off or removed.</li>
+      </ul>
+      <p>You do not have to open Settings to add a part. A screen that needs a missing part shows <strong>Install</strong> itself: <strong>Voice</strong> &gt; <strong>Train</strong>, the modes of Edit, and next to options such as Native accent, Voice match, background music and exact Ukrainian stress. <strong>Install</strong> for Omnilingual ASR appears when a voice's sample or the spoken language in Edit is one of its 19 languages.</p>
+
+      <h2 id="stops">When setup or a download stops</h2>
+      <p>Press <strong>Run setup again</strong>. Setup skips what is already installed, and an interrupted download goes on where it stopped. The same is true after you press <strong>Cancel</strong> or close the app during setup.</p>
+      <ul>
+        <li><strong>The download server did not answer:</strong> check the internet connection and run setup again. On a slow or filtered connection to huggingface.co, set the environment variable <code>HF_HUB_DOWNLOAD_TIMEOUT</code> to <code>120</code> for a longer wait, or <code>HF_ENDPOINT</code> to the address of a mirror, then start Mimvox again.</li>
+        <li><strong>There is not enough free disk space:</strong> free some space, choose fewer parts or another drive.</li>
+        <li><strong>A file was in use or could not be written:</strong> close other programs that may use the folder, then run setup again.</li>
+        <li><strong>Some parts did not install:</strong> the app works without them. It names each part and the reason, and <strong>Retry</strong> installs that part again.</li>
+        <li><strong>Open log</strong> shows what setup did. The file is <code>logs/setup.log</code> in the data folder.</li>
+      </ul>
+      <p>If setup is finished but something does not work, use <a href="updates#repair">Repair</a>.</p>
+
+      <h2 id="source">Build from source</h2>
+      <p>To work on Mimvox itself, follow <a href="https://github.com/tarpetos/mimvox/blob/master/README.md#from-the-source-code">the README's section about the source code</a>. For a computer without a screen, see <a href="server">Run Mimvox without the window, on a server or in Docker</a>.</p>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="first-voice">Make your first voice</a></li>
+        <li><a href="requirements">What you need</a></li>
+        <li><a href="updates">Updates, repair and moving the install</a></li>
+        <li><a href="troubleshooting">Problems and fixes</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

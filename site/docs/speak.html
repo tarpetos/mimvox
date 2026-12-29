@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turn text into speech | Mimvox docs</title>
+<meta name="description" content="Type a text or open a file, press Generate and hear it in your voice. The Style settings, long texts, autoplay and why the first phrase is slower.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/speak">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Turn text into speech">
+<meta property="og:description" content="Type a text or open a file, press Generate and hear it in your voice. The Style settings, long texts, autoplay and why the first phrase is slower.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/speak">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="speak">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Turn text into speech</h1>
+      <p class="lede">The <strong>Speak</strong> tab reads any text in the voice you picked. You need a voice first: if you have none yet, start with <a href="first-voice">Make your first voice</a>.</p>
+
+      <h2 id="generate">Make speech from a text</h2>
+      <ol class="steps">
+        <li>Check the voice at the top right of the window. <em>Speaking as My voice</em> under the text box confirms which one speaks.</li>
+        <li>Open <strong>Speak</strong> and type or paste your text under <strong>What should I say?</strong>.</li>
+        <li>In the <strong>Style</strong> panel, check that <strong>Language</strong> is the language the text is written in.</li>
+        <li>Press <strong>Generate</strong>, or <kbd>Ctrl+Enter</kbd> (<kbd>Cmd+Enter</kbd> on a Mac).</li>
+      </ol>
+      <p>When nothing else is being made, the speech starts at once and plays while the rest is made. The finished speech is saved by itself and appears under <strong>Results</strong>: see <a href="results">Results, the player and export</a>.</p>
+      <p>The line under the text box shows the number of words and about how long the speech will be. For more than a minute of speech it also says how long it takes to make, once Mimvox can tell that for the chosen model on your computer.</p>
+      <figure class="shot"><img src="../screenshots/speak.png" alt="The Speak tab: a text in the box, Autoplay and Generate below it, the Style panel with Language, Speed, Expressiveness, Voice match and Quality on the right, and three results under it" loading="lazy"><figcaption>Speak, with the Style panel and the results on the right.</figcaption></figure>
+      <p><strong>Stop</strong> takes the place of <strong>Generate</strong> while a text is made, and ends that text.</p>
+
+      <h2 id="file">Open a text file</h2>
+      <p>Press the file button at the top of the text box (<strong>Open text file…</strong>), or drop a file on the window from any screen. Mimvox reads:</p>
+      <ul>
+        <li>TXT in any encoding, Markdown, HTML, RTF</li>
+        <li>EPUB, FB2, DOCX, ODT</li>
+        <li>PDF with a text layer</li>
+        <li>subtitles: SRT and VTT</li>
+      </ul>
+      <p>The language of the text is detected and set in the Style panel. A short text, up to about 5,000 words, lands in the text box, ready for <strong>Generate</strong>. A longer one opens in <strong>Book</strong> mode, which reads it chapter by chapter: see <a href="books">Make an audiobook</a>.</p>
+      <p>A scanned PDF (pictures of pages, with no text layer) cannot be read. Run it through text recognition (OCR) first, or use another format of the book.</p>
+
+      <h2 id="edit-text">Undo, redo and clear the text</h2>
+      <p>The arrows at the top of the text box are <strong>Undo</strong> (<kbd>Ctrl+Z</kbd>) and <strong>Redo</strong> (<kbd>Ctrl+Shift+Z</kbd> or <kbd>Ctrl+Y</kbd>). On a Mac, use <kbd>Cmd</kbd> instead of <kbd>Ctrl</kbd>. The trash button beside them clears the text. You can also undo a clear or an opened file. What you typed is still there after a restart.</p>
+
+      <h2 id="style">Change how it sounds: the Style panel</h2>
+      <p>The defaults are the tested settings, so you do not need to change them. The panel shows only what the chosen voice model uses.</p>
+      <div class="table">
+        <table>
+          <tr><th>Setting</th><th>What it does</th></tr>
+          <tr><td><strong>Language</strong></td><td>The language the text is written in, one of 70. The common ones are listed first, and you can search. It starts as the language the voice was recorded in, and your choice is remembered for each voice.</td></tr>
+          <tr><td><strong>Model</strong></td><td>The voice model that reads the text. Shown when there is more than one to choose from.</td></tr>
+          <tr><td><strong>Accent</strong></td><td>Shown for English when the voice has no English clip: see <a href="other-languages#native">English with a native American accent</a>.</td></tr>
+          <tr><td><strong>Speed</strong></td><td>From 0.8× (<strong>Slower</strong>) to 1.3× (<strong>Faster</strong>), 1.00× at first. It is relative to the pace of the reference clip, the short recording the voice is copied from.</td></tr>
+          <tr><td><strong>Expressiveness</strong></td><td>From <strong>Steady</strong> to <strong>Lively</strong>, 0.80 at first. Lower is flatter and steadier. Higher varies the phrasing and the pauses more. Not shown with VoxCPM2, dots.tts and HolosTTS, which do not use it.</td></tr>
+          <tr><td><strong>Voice match</strong></td><td>From <strong>Natural</strong> to <strong>Closest to me</strong>, 1.00 at first. How strongly the trained voice pulls the sound towards your recordings. It works only for a <a href="train">trained voice</a>. In a language the voice was not recorded in, it goes no higher than 0.3, so that the words stay clear.</td></tr>
+          <tr><td><strong>Quality</strong></td><td><strong>Best</strong> has the richest detail. <strong>Fast</strong> is slightly less clean and, with OmniVoice, about twice as fast. Shown with OmniVoice (32 or 16 steps for each sentence) and VoxCPM2 (10 or 6 steps). It also shows, and sets the steps of the voice converter (10 or 6), when a voice that is not trained speaks with the native accent.</td></tr>
+        </table>
+      </div>
+      <p>When the text looks like another language than the one you chose, a line under <strong>Language</strong> says so. Press <strong>Switch</strong> to choose the language of the text.</p>
+
+      <h3 id="model">The Model menu</h3>
+      <p>Leave <strong>Model</strong> on <strong>Auto</strong> and Mimvox takes the installed model that speaks the language most clearly by our measurements. Pick a model by name to use it always. What each one is good at, and how to install more: <a href="voice-models">Choose a voice model</a>.</p>
+
+      <h3 id="side-panel">Hide the side panel</h3>
+      <p>For more room, move the pointer to the right edge of the window. A button there hides the side panel or brings it back.</p>
+
+      <h2 id="queue">Add more texts while one is made</h2>
+      <p>While a text is being made or waits, the button says <strong>Add to queue</strong>. Write the next text and press it: Mimvox makes it after the others. If an item of the queue is still playing, the new text plays after it. More in <a href="queue">The queue</a>.</p>
+
+      <h2 id="autoplay">Play by itself, or wait</h2>
+      <p>New speech plays by itself. To make speech in silence, press <strong>Autoplay: on</strong> next to <strong>Generate</strong>, so that it says <strong>Autoplay: off</strong>. The finished speech then waits in <strong>Results</strong> until you press play, and whatever is playing goes on. The same switch is at the top of the <strong>Queue</strong> tab and in <strong>Settings</strong>, <strong>General</strong>, as <strong>Play results as they are made</strong>. Mimvox keeps your choice for the next start. If you turn it on while speech is being made, that speech plays from its beginning in its turn.</p>
+
+      <h2 id="long-text">Long texts play while they are made</h2>
+      <p>Mimvox splits a long text into parts: the first sentence alone, then growing groups of sentences. Each part plays as soon as it is ready, so you hear the first words after a few seconds. You can pause, change the speed or jump inside the part already made in the <a href="results#player">player bar</a>.</p>
+      <p>On slower hardware the app holds the first part back a little and says <em>Getting ahead</em> with the number of the part. Playback starts once the rest can keep up, so it does not stutter.</p>
+
+      <h2 id="first-phrase">Why the first phrase is slower</h2>
+      <p>The first phrase after the app starts has to load the models and prepare the voice (<em>Preparing voice…</em>). Later phrases are much faster. With any model but OmniVoice, the first sentence waits 10 to 20 seconds while the model loads.</p>
+      <p>After 10 minutes without use, the models leave memory. An idle Mimvox keeps about 0.3 GB of RAM and nothing on the graphics card. The first phrase after such a break loads the models again, in about 10 seconds.</p>
+      <p>If every phrase is slow, see <a href="troubleshooting">Problems and fixes</a>.</p>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="speech-marks">Speech marks: laugh, whisper, slow</a></li>
+        <li><a href="normox">Numbers, dates and units as words</a></li>
+        <li><a href="other-languages">Speak another language</a></li>
+        <li><a href="results">Results, the player and export</a></li>
+        <li><a href="quality-tips">Make the voice sound more like you</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

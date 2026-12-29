@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add subtitles to a video | Mimvox docs</title>
+<meta name="description" content="Draw subtitles into a video, make a video from audio and photos, or save an SRT, WebVTT or SBV file for YouTube.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/subtitles">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Add subtitles to a video">
+<meta property="og:description" content="Draw subtitles into a video, make a video from audio and photos, or save an SRT, WebVTT or SBV file for YouTube.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/subtitles">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="subtitles">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Add subtitles to a video</h1>
+      <p class="lede">Mimvox writes down what is said, you fix the words, and you get a video with the text on screen or a subtitle file to upload. The original sound stays, and you need no voice.</p>
+
+      <h2 id="make">Make a video with subtitles</h2>
+      <ol class="steps">
+        <li>Open <strong>Edit</strong>, drop an audio or video file on the window and choose <strong>Subtitle video</strong>.</li>
+        <li>Set <strong>Spoken language</strong>, or leave it on <strong>Auto-detect</strong>, and press <strong>Transcribe</strong>.</li>
+        <li>Fix the words. The trash button removes a line you do not want, and an empty line is skipped.</li>
+        <li>Pick <strong>Subtitles position</strong>: <strong>Bottom</strong>, or <strong>Top</strong> to keep clear of subtitles the video already has. Mimvox remembers the choice.</li>
+        <li>Pick <strong>Pictures</strong>: see <a href="#pictures">Choose the picture</a>.</li>
+        <li>Press <strong>Make video</strong>.</li>
+      </ol>
+      <figure class="shot"><img src="../screenshots/redub-subtitles.png" alt="Subtitle video with an MP3 file: Subtitles position set to Bottom, Pictures set to Photos with three photos and their start times, and below them the transcript with a start and an end field for each line" loading="lazy"><figcaption>An audio file with three photos. Each photo and each line has its own time.</figcaption></figure>
+      <p>The words appear as they are spoken. A full line moves up, at most two lines show on a dark box, and a pause under 3 s keeps them on screen.</p>
+
+      <h2 id="file">Save a subtitle file</h2>
+      <p>To upload subtitles to YouTube or open them in a player, with nothing drawn into the picture, press <strong>Save subtitles…</strong> above the lines. The file is named after your source file and saved where you choose.</p>
+      <div class="table">
+        <table>
+          <tr><th>Format</th><th>For</th></tr>
+          <tr><td>SRT</td><td>YouTube, players and video editors</td></tr>
+          <tr><td>WebVTT</td><td>YouTube and web players</td></tr>
+          <tr><td>SBV</td><td>YouTube's own format</td></tr>
+        </table>
+      </div>
+      <p>For subtitles in another language, use <strong>Save subtitles…</strong> in one of these places:</p>
+      <ul>
+        <li>above the translation in <a href="dub-video#review">Translate &amp; dub's review</a>;</li>
+        <li>above the transcript of <a href="convert-respeak#respeak">Re-speak</a>, with <strong>Translate the transcript</strong> ticked.</li>
+      </ul>
+      <p>A finished result can also be saved as subtitles: <strong>Export as…</strong> has the same three formats.</p>
+
+      <h2 id="times">Change when a line shows</h2>
+      <p>Each line has a field for its start and one for its end. Type seconds or m:ss, to a tenth of a second, for example <code>0:29.4</code>. The words of the line are spread over the new time.</p>
+      <ul>
+        <li>A time that cannot be read, or an end before the start, turns orange and is not used.</li>
+        <li><strong>Transcribed times</strong>, next to the number of segments, puts every line back to its first times. It appears once you have changed one.</li>
+      </ul>
+      <aside class="note warn">
+        <p><strong>Transcribing again replaces your edits.</strong> To use another language, press <strong>Change</strong> on the <strong>Transcription</strong> line, then <strong>Transcribe again</strong>.</p>
+      </aside>
+
+      <h2 id="pictures">Choose the picture</h2>
+      <div class="table">
+        <table>
+          <tr><th>Pictures</th><th>For</th><th>What you see</th></tr>
+          <tr><td><strong>Video</strong></td><td>A video</td><td>Its own picture, with the words drawn in</td></tr>
+          <tr><td><strong>Black</strong></td><td>Audio or video</td><td>A black picture with the words</td></tr>
+          <tr><td><strong>Photos</strong></td><td>Audio or video</td><td>Your photos with the words on them</td></tr>
+        </table>
+      </div>
+      <p>A video keeps its container (the file type, such as MP4) and its original sound. Its picture is encoded again, because the words are drawn into it. An audio file, or a video with photos, gets a 1920x1080 picture.</p>
+
+      <h3 id="photos">Use photos</h3>
+      <ol class="steps">
+        <li>Choose <strong>Photos</strong>: the file chooser opens at once. <strong>Add photos…</strong> adds more later. Each photo shows a small preview.</li>
+        <li>Drag a photo by its grip to another place. The start times stay where they are, so the photo takes the time of its new place.</li>
+        <li>To set when a photo appears, type its start in seconds or m:ss. Without typed times, the photos change at even intervals. The first one always shows from the start.</li>
+      </ol>
+      <ul>
+        <li><strong>Even starts</strong> spreads typed times evenly again.</li>
+        <li><strong>Fade in and between</strong> (off at first) fades the first photo in from black, and each photo into the next, over 0.6 s.</li>
+        <li>The folder button replaces a photo, and × removes it.</li>
+        <li>Each photo has to start after the one above it and before the end of the sound. The app says which one does not.</li>
+        <li>A photo keeps its shape: it sits on a blurred copy of itself that fills the picture. Phone photos are turned upright.</li>
+      </ul>
+
+      <h2 id="result">Find the result</h2>
+      <p>The video is in <strong>Results</strong>, marked <em>Subtitled</em>. In this mode the list shows only subtitled videos. <strong>Result</strong> plays it in the app, and <strong>Export as…</strong> makes another format. The sound is also saved as an audio file, in the <strong>Save as</strong> format.</p>
+      <p>Mimvox remembers the file, the transcript with your edits, its language and the photos, also after a restart, unless the file was moved or deleted. Each mode has a transcript of its own. See <a href="edit#projects">Come back to a file</a>.</p>
+      <p>When only a book is being read, the video is made at once beside it. While other work runs, the button reads <strong>Add to queue</strong>.</p>
+
+      <h2 id="dubbed">Subtitles in a dubbed video</h2>
+      <p>Subtitle video keeps the original voice. For subtitles that follow your new voice, tick <strong>Subtitles in</strong> your language under <strong>Output</strong> in Translate &amp; dub or Re-speak: see <a href="dub-video#subtitles">Subtitles in the new language</a>.</p>
+
+      <h2 id="problems">When something is wrong</h2>
+      <ul>
+        <li><strong>A sentence you typed is missing from the subtitles.</strong> Update to 0.14.1 or later. Earlier versions often left out a new sentence added to a line. See <a href="updates">Updates, repair and moving the install</a>.</li>
+        <li><strong>Subtitles are missing in videos made in Docker.</strong> Version 0.14.0 fixed this: update the image.</li>
+        <li><strong>The words are written down badly.</strong> Set <strong>Spoken language</strong> yourself. For 19 languages, such as Georgian, Khmer and Hebrew, Edit then offers to install <strong>Omnilingual ASR</strong> (about 3.9 GB).</li>
+        <li><em>No speech was found in this file.</em> There is nothing to write down.</li>
+      </ul>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="edit">Edit: what it does and which files it takes</a></li>
+        <li><a href="dub-video">Translate and dub a video</a></li>
+        <li><a href="results">Results, the player and export</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,1854 @@
+{
+ "screens": [
+  {
+   "id": "first-start",
+   "area": "First start",
+   "title": "Welcome and setup",
+   "scene": "onboarding-welcome",
+   "about": "The first start: choose what this computer will do and which parts to install. The rest of the list, the install location and **Run setup** are further down the page.",
+   "groups": [
+    {
+     "title": "Top right",
+     "pins": [
+      {
+       "sel": "language-pill",
+       "name": "Language",
+       "what": "Changes the language of the app. There are 16; the first start picks the language of your system. The language your voice speaks is a separate setting.",
+       "more": "window#language"
+      },
+      {
+       "sel": "engine-pill",
+       "name": "Engine status",
+       "what": "Says **Not installed** until setup has run, then shows its progress. **Ready** means that you can start.",
+       "more": "window#status"
+      }
+     ]
+    },
+    {
+     "title": "What this computer does",
+     "pins": [
+      {
+       "sel": "use-normal",
+       "what": "The usual choice: voices, texts, books and videos are made on this computer.",
+       "more": "install#setup"
+      },
+      {
+       "sel": "use-receiver",
+       "what": "For a second computer that makes speech for your main one. The main computer needs the commercial licence, this one does not.",
+       "go": "first-start-helper"
+      },
+      {
+       "sel": [
+        "=1",
+        "n~Any text in many languages.*"
+       ],
+       "name": "The three steps",
+       "what": "What you do after setup. Training is optional: a voice made from one clean minute speaks at once.",
+       "more": "first-voice"
+      }
+     ]
+    },
+    {
+     "title": "What to install",
+     "pins": [
+      {
+       "sel": [
+        "=Runtime missing",
+        "=The speech engine is not installed yet."
+       ],
+       "name": "Engine and device",
+       "what": "Shows whether the speech engine is installed. After setup the card also names your graphics card.",
+       "go": "first-start-ready"
+      },
+      {
+       "sel": "components-all",
+       "what": "Ticks every part, about 70 GB in all. When everything is ticked, the button says **Only what is required** and keeps the speech engine and one voice-cloning model, about 13 GB with OmniVoice.",
+       "more": "install#parts"
+      },
+      {
+       "sel": "component-speech",
+       "name": "Speech engine",
+       "what": "Always installed, about 9.7 GB. It holds the engine and Whisper, which writes down speech.",
+       "more": "install#voice-parts"
+      },
+      {
+       "sel": "component-omnivoice",
+       "name": "OmniVoice",
+       "what": "Voice cloning in 70 languages, about 3.3 GB. It needs more than a 4 GB card or 8 GB of RAM, and it does not work in Commercial mode.",
+       "more": "install#voice-parts"
+      },
+      {
+       "sel": "component-voxcpm",
+       "name": "VoxCPM2",
+       "what": "Voice cloning in 30 languages, about 6.1 GB. Closest to your voice in other languages.",
+       "more": "install#voice-parts"
+      },
+      {
+       "sel": "component-chatterbox",
+       "name": "Chatterbox",
+       "what": "Voice cloning in 23 languages, about 3.9 GB. Take it on a computer with a 4 GB card or 8 GB of RAM. At least one model must stay ticked. The other parts follow further down.",
+       "go": "first-start-parts"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "first-start-parts",
+   "area": "First start",
+   "title": "More parts to install",
+   "scene": "onboarding-setup.mid",
+   "about": "The middle of the welcome page: the picture shows the rest of the list of parts. Tick what you want; anything left out can be installed later.",
+   "ignore": [
+    "language-pill"
+   ],
+   "groups": [
+    {
+     "title": "What to install",
+     "pins": [
+      {
+       "sel": "=ZONOS3-Mini",
+       "what": "Voice cloning in 43 languages, about 2.7 GB. Very fast, and it can whisper or shout.",
+       "more": "install#voice-parts"
+      },
+      {
+       "sel": "=dots.tts",
+       "what": "Voice cloning in 53 languages, about 5.6 GB. Slow without a graphics card.",
+       "more": "install#voice-parts"
+      },
+      {
+       "sel": "=Qwen3-TTS",
+       "what": "Voice cloning in 10 languages, and new voices made from a description, about 8.9 GB. It is slow without a graphics card.",
+       "more": "install#voice-parts"
+      },
+      {
+       "sel": "=Voice training",
+       "what": "Trains a voice for a closer copy, about 5.3 GB. **Voice match** and Edit's **Convert voice** for trained voices need it too.",
+       "more": "install#more-parts"
+      },
+      {
+       "sel": "=Translation",
+       "what": "**Translate & dub** in Edit, about 1.6 GB.",
+       "more": "install#more-parts"
+      },
+      {
+       "sel": "=Better translation",
+       "what": "Fewer mistranslations in Edit, about 5.4 GB. Setup installs it only with an NVIDIA, AMD or Intel graphics card.",
+       "more": "install#more-parts"
+      },
+      {
+       "sel": "=Native accent",
+       "what": "English with a native accent, and Edit's **Convert voice**, for voices that are not trained. About 1.1 GB.",
+       "more": "install#more-parts"
+      },
+      {
+       "sel": "=Music removal",
+       "what": "Separates a voice from music, about 0.9 GB. Edit keeps the background of a video, and voices made from videos come out clean.",
+       "more": "install#more-parts"
+      },
+      {
+       "sel": "=Omnilingual ASR",
+       "what": "Writes down speech in 19 languages that Whisper gets wrong, such as Georgian, Burmese, Khmer and Lao. About 3.9 GB, not ticked at first.",
+       "more": "install#more-parts"
+      },
+      {
+       "sel": "=Speech, music and effects",
+       "what": "Splits a recording in Edit into tracks: each speaker, the music and the other sounds. About 1.5 GB, not ticked at first.",
+       "more": "install#more-parts"
+      },
+      {
+       "sel": "=Better noise removal",
+       "what": "Cleaner recordings than the built-in noise removal gives. About 0.3 GB, not ticked at first. It needs a graphics card.",
+       "more": "recording-quality#better-noise"
+      },
+      {
+       "sel": "=Ukrainian speech",
+       "what": "Ukrainian with exact word stress in Speak, Book and Edit, about 1.5 GB.",
+       "more": "install#more-parts"
+      },
+      {
+       "sel": "=Character voices",
+       "what": "A book's men and women speak in their own voices, about 7.4 GB. It needs a graphics card with 10 GB, or a Mac.",
+       "more": "install#more-parts"
+      }
+     ]
+    }
+   ],
+   "region": [
+    290,
+    70,
+    740,
+    750
+   ]
+  },
+  {
+   "id": "first-start-run",
+   "area": "First start",
+   "title": "Install location and Run setup",
+   "scene": "onboarding-setup.low",
+   "about": "The end of the welcome page: where Mimvox installs, and the button that starts the setup.",
+   "ignore": [
+    "language-pill",
+    "checkbox"
+   ],
+   "groups": [
+    {
+     "title": "Where to install",
+     "pins": [
+      {
+       "sel": "field",
+       "name": "Install location",
+       "what": "The folder for the speech engine, the models, your voices and your results. You can edit the path. On Windows keep it short, for example C:\\Mimvox.",
+       "more": "install#location"
+      },
+      {
+       "sel": "location-pick",
+       "what": "Picks another folder, for example on a drive with more room.",
+       "more": "install#location"
+      },
+      {
+       "sel": [
+        "n~.* GB free on this drive.*",
+        "=This folder does not exist yet: setup creates it."
+       ],
+       "name": "Free space",
+       "what": "The free space on that drive. The line turns yellow when the parts you ticked need more. If the folder cannot be used, the reason stands here and **Run setup** is greyed out.",
+       "more": "install#location"
+      }
+     ]
+    },
+    {
+     "title": "Start",
+     "pins": [
+      {
+       "sel": "Run setup",
+       "what": "Downloads and installs the ticked parts into this folder. You can leave it running. What you leave out can be installed later.",
+       "go": "first-start-setup",
+       "name": "Run setup"
+      },
+      {
+       "sel": "big-Get started",
+       "name": "Get started",
+       "what": "Greyed out until the setup has finished. Then it opens **Voice**, **Record**, where you make your first voice.",
+       "go": "first-start-ready"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "first-start-helper",
+   "area": "First start",
+   "title": "Help another Mimvox",
+   "scene": "receiver_setup",
+   "about": "The setup of a computer that only makes speech for another one. It offers the voice models that Commercial mode can use, and voice training.",
+   "ignore": [
+    "language-pill",
+    "use-normal",
+    "Qwen3-TTS",
+    "VoxCPM2",
+    "Chatterbox"
+   ],
+   "groups": [
+    {
+     "title": "What this computer does",
+     "pins": [
+      {
+       "sel": "use-receiver",
+       "what": "This computer makes speech for Mimvox on another computer. Voices, books and results stay on the other one.",
+       "more": "helpers#set-up"
+      },
+      {
+       "sel": "n~After setup this window shows an address.*",
+       "name": "After setup",
+       "what": "When setup is done, the window shows an address. Copy it and add it in **Settings**, **Helper computers**, on your main computer. Keep it to yourself: whoever has it can use this computer to make speech.",
+       "more": "helpers#set-up"
+      }
+     ]
+    },
+    {
+     "title": "What to install",
+     "pins": [
+      {
+       "sel": "components-all",
+       "what": "Ticks every part in the list.",
+       "more": "helpers#set-up"
+      },
+      {
+       "sel": "n~Voice-cloning models.*",
+       "name": "Voice-cloning models",
+       "what": "Tick the model that you use on your main computer. At least one stays ticked. OmniVoice is not in the list, because Commercial mode does not allow it.",
+       "more": "helpers#need"
+      },
+      {
+       "sel": "component-zonos",
+       "name": "ZONOS3-Mini",
+       "what": "Voice cloning in 43 languages, about 2.7 GB. Very fast, and it can whisper or shout. The setup for your own voice offers it too.",
+       "more": "install#voice-parts"
+      },
+      {
+       "sel": "component-dots",
+       "name": "dots.tts",
+       "what": "Voice cloning in 53 languages, about 5.6 GB. Slow without a graphics card. The setup for your own voice offers it too.",
+       "more": "install#voice-parts"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "first-start-setup",
+   "area": "First start",
+   "title": "Setup is running",
+   "scene": "onboarding-setup-running",
+   "about": "Setup downloads and installs the parts you ticked. You can leave it running and come back.",
+   "ignore": [
+    "language-pill"
+   ],
+   "groups": [
+    {
+     "title": "Progress",
+     "pins": [
+      {
+       "sel": "engine-pill",
+       "name": "Setup progress",
+       "what": "How much of the setup is done. The engine starts by itself at the end.",
+       "more": "window#status"
+      },
+      {
+       "sel": [
+        "=System tools",
+        "=Speech recognition (Whisper)",
+        "=Finishing"
+       ],
+       "name": "Steps",
+       "what": "Each part has its own step. A tick means that it is done.",
+       "more": "install#setup"
+      },
+      {
+       "sel": "n~Downloaded .*",
+       "name": "Downloaded",
+       "what": "How much of the current part has arrived. An interrupted download goes on where it stopped.",
+       "more": "install#stops"
+      },
+      {
+       "sel": [
+        "=== Speech model ==",
+        "n~model\\.safetensors.*"
+       ],
+       "name": "Details",
+       "what": "The log of the setup, for when something goes wrong. The full file is logs/setup.log in your data folder.",
+       "more": "install#stops"
+      }
+     ]
+    },
+    {
+     "title": "Buttons",
+     "pins": [
+      {
+       "sel": "Cancel",
+       "what": "Stops the setup. What is installed stays, and **Run setup again** goes on from there.",
+       "more": "install#stops"
+      },
+      {
+       "sel": "Hide details",
+       "what": "Hides the log. **Show details** opens it again.",
+       "more": "install#setup"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "first-start-stopped",
+   "area": "First start",
+   "title": "Setup stopped",
+   "scene": "setup-stopped",
+   "about": "Setup ended early, for example because the internet connection was lost. Nothing installed so far is lost.",
+   "ignore": [
+    "language-pill"
+   ],
+   "groups": [
+    {
+     "title": "What happened",
+     "pins": [
+      {
+       "sel": "n~Setup stopped before.*",
+       "name": "Why it stopped",
+       "what": "The reason, with what to do: check the internet connection, free some disk space, or choose another folder.",
+       "more": "install#stops"
+      },
+      {
+       "sel": "Run setup again",
+       "what": "Skips what is installed and goes on with the rest. **Open log** beside it opens the log of the setup, which says what went wrong.",
+       "more": "install#stops"
+      },
+      {
+       "sel": "big-Get started",
+       "what": "Greyed out until setup is finished.",
+       "more": "install#setup"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "first-start-ready",
+   "area": "First start",
+   "title": "Setup is done",
+   "scene": "onboarding-ready",
+   "about": "The engine is installed and running, and the app has found the graphics card.",
+   "ignore": [
+    "language-pill"
+   ],
+   "groups": [
+    {
+     "title": "Engine and device",
+     "pins": [
+      {
+       "sel": "engine-pill",
+       "name": "Engine status",
+       "what": "Says **Starting engine…**, then **Loading models…**, then **Ready**. If it says **Models missing** or **Model did not start**, keep the pointer on it to read what to do.",
+       "more": "window#status"
+      },
+      {
+       "sel": [
+        "=Device",
+        "=CUDA"
+       ],
+       "name": "Your graphics card",
+       "what": "The card that Mimvox works on, its memory and the technology it uses there. Without a supported card it says CPU: a voice still speaks, but training takes many hours.",
+       "more": "requirements#systems"
+      },
+      {
+       "sel": "big-Get started",
+       "what": "Opens the app. The next step is your first voice.",
+       "go": "record"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "first-start-missing",
+   "area": "First start",
+   "title": "Parts did not install",
+   "scene": "setup-missing-banner",
+   "about": "Setup is finished, but some parts are missing. The app works without them. The same list is on the welcome screen.",
+   "region": [
+    16,
+    70,
+    1288,
+    131
+   ],
+   "groups": [
+    {
+     "title": "Missing parts",
+     "pins": [
+      {
+       "sel": "runtime-missing-hide",
+       "what": "Closes this message. You can install the parts later in **Settings**, **Modules**.",
+       "more": "install#modules"
+      },
+      {
+       "sel": "~missing-.*-retry",
+       "name": "Retry",
+       "what": "Installs this part again. The line beside it says which part it is and why it failed.",
+       "more": "troubleshooting#parts-missing"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "first-start-engine",
+   "area": "First start",
+   "title": "The engine stopped",
+   "scene": "engine_stopped",
+   "about": "This message appears on top of any screen when the voice engine, the part that makes the speech, has stopped.",
+   "region": [
+    16,
+    70,
+    1288,
+    52
+   ],
+   "groups": [
+    {
+     "title": "The message",
+     "pins": [
+      {
+       "sel": "banner-retry",
+       "what": "Starts the engine again. If you may want to report the problem, first copy logs/engine.log from your data folder: the file starts fresh with the engine.",
+       "more": "troubleshooting#first"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "first-start-intel",
+   "area": "First start",
+   "title": "Intel card not used",
+   "scene": "intel-fallback",
+   "about": "On a computer with Intel graphics: the check of the card failed, so speech, voice training or both run on the processor and are much slower.",
+   "region": [
+    16,
+    70,
+    1288,
+    46
+   ],
+   "groups": [
+    {
+     "title": "The message",
+     "pins": [
+      {
+       "sel": "gpu-fallback-report",
+       "what": "Opens the GitHub issue about Intel graphics in your browser. Update the graphics driver first: that may solve it.",
+       "more": "troubleshooting#intel-check"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "record",
+   "area": "Record",
+   "title": "Record",
+   "scene": "record_new_voice",
+   "about": "The start page of Voice: make a voice from files you have, or read a text aloud. Here a new voice is chosen for the reading.",
+   "groups": [
+    {
+     "title": "Voice",
+     "pins": [
+      {
+       "sel": "voice-step-0",
+       "name": "Record",
+       "what": "The first step: give Mimvox recordings of the voice.",
+       "more": "record"
+      },
+      {
+       "sel": "voice-step-1",
+       "name": "Train",
+       "what": "The second step, optional: training brings the voice closer to the person.",
+       "go": "train"
+      },
+      {
+       "sel": "mic-chip",
+       "name": "Microphone",
+       "what": "The microphone in use. Open it to choose another and to test the level.",
+       "go": "record-microphone"
+      }
+     ]
+    },
+    {
+     "title": "From files",
+     "pins": [
+      {
+       "sel": "use-files",
+       "name": "Drop your recordings here",
+       "what": "Drop audio or video in which only one person speaks. One clean minute is enough to speak, three or more can be trained. Clone only your own voice, or a voice whose owner gave explicit permission.",
+       "more": "existing-recordings#files"
+      },
+      {
+       "sel": "files-choose",
+       "what": "Picks the files from a folder. The app then asks whose voice it is.",
+       "go": "record-files"
+      }
+     ]
+    },
+    {
+     "title": "By reading aloud",
+     "pins": [
+      {
+       "sel": "record-lang-pick",
+       "name": "Reading language",
+       "what": "The language you read in. Each language has its own texts, and the voice is created in this language.",
+       "go": "record-language"
+      },
+      {
+       "sel": "record-for-pick",
+       "name": "This is for",
+       "what": "Which voice the reading goes into. If the active voice has recordings already, the app asks: **Add to it** or **Record over**. Recording over replaces everything in the voice, also its trained model. In another language you can only record over it.",
+       "more": "record#which-voice"
+      },
+      {
+       "sel": "record-name",
+       "name": "Name of the new voice",
+       "what": "Type a name. Left empty, the voice gets a name with its language and a number, such as \"My voice (English) #1\".",
+       "more": "record#which-voice"
+      },
+      {
+       "sel": "preset-quick",
+       "what": "One part, about 1 minute. The voice speaks at once and sounds similar to you. It is too short for training.",
+       "go": "record-part"
+      },
+      {
+       "sel": "preset-standard",
+       "what": "Five parts, about 6-7 minutes. Enough to train a close match. This is the setup that was tested.",
+       "go": "record-part"
+      },
+      {
+       "sel": "preset-pro",
+       "what": "About 17 minutes. The best similarity, and the most stable result across different texts.",
+       "go": "record-part"
+      },
+      {
+       "sel": "own",
+       "what": "Read a text of your own in place of a preset. The app checks that it has enough different speech sounds.",
+       "go": "record-own-text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "record-language",
+   "area": "Record",
+   "title": "Reading language",
+   "scene": "record_language_menu",
+   "about": "The list opens from **Reading language**. It has every language that an installed voice model speaks, up to 70.",
+   "region": [
+    339,
+    9,
+    330,
+    402
+   ],
+   "ignore": [
+    "voice-step-\\d+",
+    "lang-scrim"
+   ],
+   "groups": [
+    {
+     "title": "The list",
+     "pins": [
+      {
+       "sel": "field",
+       "name": "Search",
+       "what": "Type a part of the name to find a language.",
+       "more": "record#language"
+      },
+      {
+       "sel": "lang-list",
+       "name": "Languages",
+       "what": "The common languages come first, then all others. The texts to read are written for each language, not translated. The voice can speak other languages later, with the accent of the recording.",
+       "more": "record#language"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "record-microphone",
+   "area": "Record",
+   "title": "Microphone",
+   "scene": "record_mic_open",
+   "about": "Opens from the microphone button. Choose the input and test it before you read. Nothing is recorded here.",
+   "region": [
+    842,
+    177,
+    330,
+    336
+   ],
+   "ignore": [
+    "part-\\d+"
+   ],
+   "groups": [
+    {
+     "title": "Choose",
+     "pins": [
+      {
+       "sel": "mic-default",
+       "name": "System default",
+       "what": "Follows the sound settings of your system. On Windows and macOS the line below names the microphone in use now.",
+       "more": "record#microphone"
+      },
+      {
+       "sel": "~mic-dev-\\d+",
+       "name": "A microphone",
+       "what": "Uses this microphone and remembers it. If it is unplugged later, the app uses the system default and says so. A microphone missing here: plug it in and open the list again.",
+       "more": "record#microphone"
+      }
+     ]
+    },
+    {
+     "title": "Test",
+     "pins": [
+      {
+       "sel": [
+        "=Input level",
+        "n~Say a few words.*"
+       ],
+       "name": "Input level",
+       "what": "Say a few words. The bar must move; if it does not, the wrong microphone is chosen or it is muted.",
+       "more": "record#microphone"
+      },
+      {
+       "sel": "mic-done",
+       "what": "Closes the list.",
+       "more": "record#microphone"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "record-part",
+   "area": "Record",
+   "title": "Read a part",
+   "scene": "record_saved",
+   "about": "The screen for reading a preset, part by part. Here two parts are saved and the third is next.",
+   "ignore": [
+    "voice-step-\\d+"
+   ],
+   "groups": [
+    {
+     "title": "Top",
+     "pins": [
+      {
+       "sel": "back",
+       "what": "Goes back to the start page. The parts you saved stay in the voice. **Continue recording** there returns to this reading, and the × beside it drops the reading.",
+       "more": "record#during"
+      },
+      {
+       "sel": "n~goal .*",
+       "name": "Goal",
+       "what": "How many minutes this preset aims at.",
+       "more": "record#presets"
+      },
+      {
+       "sel": "mic-chip",
+       "name": "Microphone",
+       "what": "The microphone in use. It cannot be changed while a recording runs.",
+       "go": "record-microphone"
+      }
+     ]
+    },
+    {
+     "title": "The part",
+     "pins": [
+      {
+       "sel": "import",
+       "what": "Uses a recording you have in place of reading this part. It replaces the take that is saved here. You can also drop the file on the window. Several files together become one take, up to 20 minutes.",
+       "more": "record#import"
+      },
+      {
+       "sel": "n~On the third of March.*",
+       "name": "The text to read",
+       "what": "Read it aloud at your normal pace, with your natural accent. Small mistakes are fine.",
+       "more": "recording-quality#before"
+      },
+      {
+       "sel": "n~Part \\d+ saved .*",
+       "name": "Last saved part",
+       "what": "After a good take the part is saved, and the next one opens by itself.",
+       "more": "recording-quality#verdicts"
+      },
+      {
+       "sel": "prev",
+       "what": "Goes to the part before. The Left key does the same.",
+       "more": "record#during"
+      },
+      {
+       "sel": [
+        "rec-toggle",
+        "=Record"
+       ],
+       "name": "Record",
+       "what": "Starts a recording. The Space key does the same. Press again when you have read the text.",
+       "go": "record-recording"
+      },
+      {
+       "sel": "play",
+       "what": "Plays what you recorded for this part. Greyed out while the part has no recording.",
+       "more": "record#during"
+      },
+      {
+       "sel": "next",
+       "what": "Goes to the part after. The Right key does the same.",
+       "more": "record#during"
+      }
+     ]
+    },
+    {
+     "title": "Progress",
+     "pins": [
+      {
+       "sel": "part-*",
+       "name": "Parts",
+       "what": "All parts, with the length of each. Green is good, yellow has notes, red must be recorded again. Click a part to open it.",
+       "more": "record#during"
+      },
+      {
+       "sel": [
+        "n~[\\d.]+ min / .*",
+        "n~\\d+/\\d+ parts"
+       ],
+       "name": "Minutes recorded",
+       "what": "The minutes and the parts you have, against the goal.",
+       "more": "record#during"
+      },
+      {
+       "sel": "=Quick clone",
+       "name": "Level",
+       "what": "How far the voice has come: **Too short**, **Quick clone** from half a minute, **Trainable** from 3 minutes, **Great** from 10 minutes.",
+       "more": "record#during"
+      },
+      {
+       "sel": "cta",
+       "what": "Greyed out until there is enough. Then it says **Ready to train**, or **Ready to speak** after the Quick preset, and takes you there.",
+       "go": "record-done"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "record-recording",
+   "area": "Record",
+   "title": "Recording",
+   "scene": "record_recording",
+   "about": "A recording is running. The other buttons wait until you stop.",
+   "ignore": [
+    "voice-step-\\d+",
+    "back",
+    "mic-chip",
+    "import",
+    "prev",
+    "next",
+    "part-\\d+",
+    "cta",
+    "play"
+   ],
+   "groups": [
+    {
+     "title": "While you read",
+     "pins": [
+      {
+       "sel": "n~Recording\\. .*",
+       "name": "What to do",
+       "what": "Reminds you to read naturally. If the sound is too loud, a red warning appears here: move back or lower the input volume, and record the part again.",
+       "more": "record#microphone"
+      },
+      {
+       "sel": [
+        "seg0",
+        "seg27"
+       ],
+       "name": "Level meter",
+       "what": "It should move well into the green and yellow while you speak, and not touch red. Sound that is too loud is cut off and cannot be repaired.",
+       "more": "record#microphone"
+      },
+      {
+       "sel": "n~\\d+:\\d+ / ~.*",
+       "name": "Time",
+       "what": "The time so far, and about how long this part takes.",
+       "more": "record#read"
+      },
+      {
+       "sel": [
+        "rec-toggle",
+        "=Stop"
+       ],
+       "name": "Stop",
+       "what": "Ends the recording. The Space key does the same. The take is then checked and saved.",
+       "go": "record-take"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "record-take",
+   "area": "Record",
+   "title": "The check of a take",
+   "scene": "record_saved_issues",
+   "about": "What you see after a recording. This take is saved, with notes about its sound. After a take with no problems the next part opens by itself.",
+   "ignore": [
+    "voice-step-\\d+",
+    "back",
+    "mic-chip",
+    "import",
+    "prev",
+    "next",
+    "part-\\d+",
+    "cta"
+   ],
+   "groups": [
+    {
+     "title": "The check",
+     "pins": [
+      {
+       "sel": [
+        "=Saved",
+        "n~.*Usable, with notes"
+       ],
+       "name": "The answer of the check",
+       "what": "**Usable, with notes**: the take is saved, and it could be better. **Sounds good**: nothing to do. **Please record again**: it is not saved, because it is too short, too quiet, clipped, too noisy, mostly silence, or has no clear speech.",
+       "more": "recording-quality#verdicts"
+      },
+      {
+       "sel": [
+        "n~- Background noise.*",
+        "n~- A few words.*"
+       ],
+       "name": "Notes",
+       "what": "What the check heard, and what to do about it. Follow the advice before you record the next part.",
+       "more": "recording-quality#advice"
+      },
+      {
+       "sel": "continue",
+       "what": "Keeps this take and opens the next part. On the last part the button says **Finish**.",
+       "more": "recording-quality#verdicts"
+      }
+     ]
+    },
+    {
+     "title": "Improve it",
+     "pins": [
+      {
+       "sel": [
+        "rec-toggle",
+        "=Record again"
+       ],
+       "name": "Record again",
+       "what": "Records this part once more. The new take replaces this one. When a take was not saved, a second button with this name stands beside the answer and does the same.",
+       "more": "recording-quality#again"
+      },
+      {
+       "sel": "noise",
+       "name": "Original or No noise",
+       "what": "**No noise** uses a copy without the fan, hum or street noise, for training and for speaking. **Original** brings the recording back. On a clean recording keep **Original**: the copy can sound slightly flatter.",
+       "more": "recording-quality#noise"
+      },
+      {
+       "sel": "play",
+       "what": "Plays the take. Switch between **Original** and **No noise** while it plays to compare them.",
+       "more": "recording-quality#noise"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "record-done",
+   "area": "Record",
+   "title": "All parts recorded",
+   "scene": "record_summary_ready",
+   "about": "The reading is complete. After the Quick preset this page says **Your voice is ready**, and the button is **Ready to speak**.",
+   "ignore": [
+    "voice-step-\\d+",
+    "back",
+    "mic-chip",
+    "import",
+    "prev",
+    "next",
+    "part-\\d+",
+    "cta"
+   ],
+   "groups": [
+    {
+     "title": "What you have",
+     "pins": [
+      {
+       "sel": [
+        "=Trainable",
+        "n~Your recordings are enough.*",
+        "n~Great: .*"
+       ],
+       "name": "The result",
+       "what": "How many minutes you recorded, what they are enough for, and about how long the training takes.",
+       "more": "train#how-much"
+      },
+      {
+       "sel": "review",
+       "what": "Goes back to the parts, to listen to them or to record one again. Do it now rather than after training.",
+       "more": "recording-quality#again"
+      },
+      {
+       "sel": "go-train",
+       "what": "Opens Train for this voice. The voice can also speak without training: open **Speak**.",
+       "go": "train"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "record-own-text",
+   "area": "Record",
+   "title": "Your own text",
+   "scene": "record_own_text",
+   "about": "Read a text of your own aloud in place of a preset. Here a text is analysed and ready to record.",
+   "ignore": [
+    "voice-step-\\d+"
+   ],
+   "groups": [
+    {
+     "title": "The text",
+     "pins": [
+      {
+       "sel": "own-lang-pick",
+       "name": "Language",
+       "what": "**Detect** finds the language by itself. Pick one if it is wrong. Write in one language only.",
+       "more": "record#own-text"
+      },
+      {
+       "sel": "own-text",
+       "name": "Text",
+       "what": "Paste or type the text. A few minutes of text work best. Write numbers and abbreviations the way they are said.",
+       "more": "record#own-text"
+      },
+      {
+       "sel": "back",
+       "what": "Returns to the start page of Record.",
+       "more": "record#own-text"
+      },
+      {
+       "sel": "analyze",
+       "what": "Counts the speech sounds in the text and says how good a voice it can make. Press it again after you change the text.",
+       "more": "record#own-text"
+      }
+     ]
+    },
+    {
+     "title": "The result",
+     "pins": [
+      {
+       "sel": [
+        "=842",
+        "=language (detected)"
+       ],
+       "name": "Length and language",
+       "what": "The words, the estimated reading time, the number of parts and the language.",
+       "more": "record#own-text"
+      },
+      {
+       "sel": "=Trainable",
+       "name": "Level",
+       "what": "What the text is enough for: **Too short**, **Quick clone**, **Trainable** or **Great**.",
+       "more": "record#own-text"
+      },
+      {
+       "sel": [
+        "=Speech sound coverage",
+        "=86%"
+       ],
+       "name": "Speech sound coverage",
+       "what": "The share of the language's speech sounds that your text contains. Below 80%, a level of Trainable or Great goes down by one step. It is counted for English, Ukrainian, German, French, Spanish, Polish and Romanian.",
+       "more": "record#own-text"
+      },
+      {
+       "sel": [
+        "=Missing sounds",
+        "n~Good length.*"
+       ],
+       "name": "Missing sounds",
+       "what": "The sounds that your text lacks, with example words. Add a sentence that has them for a more complete voice.",
+       "more": "record#own-text"
+      },
+      {
+       "sel": "record-own",
+       "what": "Splits the text into parts of about 60-90 seconds. You record them like a preset. Greyed out while the text is too short.",
+       "go": "record-part"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "record-files",
+   "area": "Record",
+   "title": "Whose voice is it",
+   "scene": "record_files_ask",
+   "about": "Opens when you choose or drop recordings. Clone only your own voice, or a voice whose owner gave explicit permission.",
+   "region": [
+    390,
+    238,
+    540,
+    344
+   ],
+   "ignore": [
+    "record-lang-pick"
+   ],
+   "groups": [
+    {
+     "title": "Whose voice",
+     "pins": [
+      {
+       "sel": "files-new",
+       "what": "The usual choice. The files become a voice of their own, in the language that is heard in them.",
+       "more": "existing-recordings#whose"
+      },
+      {
+       "sel": "field-well",
+       "name": "Name",
+       "what": "The name of the new voice. It starts as the name of the first file.",
+       "more": "existing-recordings#whose"
+      },
+      {
+       "sel": "files-current",
+       "name": "More recordings of the active voice",
+       "what": "Adds the files to the voice you use now. Choose it only when it is the same person.",
+       "more": "existing-recordings#whose"
+      }
+     ]
+    },
+    {
+     "title": "Buttons",
+     "pins": [
+      {
+       "sel": "files-cancel",
+       "what": "Closes the dialog. The files are not used.",
+       "more": "existing-recordings#make"
+      },
+      {
+       "sel": "files-go",
+       "what": "Checks and cleans the files and makes the voice. When you add to a voice, the button says **Add to this voice**.",
+       "go": "record-files-ready"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "record-files-ready",
+   "area": "Record",
+   "title": "Voice from files is ready",
+   "scene": "record_files_done",
+   "about": "The files are checked and cleaned, and the voice can speak.",
+   "ignore": [
+    "voice-step-\\d+",
+    "mic-chip",
+    "files-choose",
+    "record-.*",
+    "preset-.*",
+    "own"
+   ],
+   "groups": [
+    {
+     "title": "The result",
+     "pins": [
+      {
+       "sel": [
+        "=Ready",
+        "n~.*of clean speech.*"
+       ],
+       "name": "Clean speech",
+       "what": "How much usable speech the files gave. It is this that counts, not the length of the files. At most 20 minutes are used.",
+       "more": "existing-recordings#how-much"
+      },
+      {
+       "sel": [
+        "n~Left out: .*",
+        "n~Background music removed.*"
+       ],
+       "name": "What was done",
+       "what": "Files without clear speech are left out and named here. The line below says from how many files background music was removed.",
+       "more": "existing-recordings#what-happens"
+      }
+     ]
+    },
+    {
+     "title": "What next",
+     "pins": [
+      {
+       "sel": "files-speak",
+       "what": "Opens Speak with this voice. No training is needed.",
+       "go": "speak"
+      },
+      {
+       "sel": "files-train",
+       "what": "Opens Train for this voice. It needs three minutes or more of clean speech.",
+       "go": "train"
+      },
+      {
+       "sel": "files-ok",
+       "what": "Closes this message. The voice stays in your voices.",
+       "more": "voices#manage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "train",
+   "area": "Train",
+   "title": "Train",
+   "scene": "train-idle",
+   "about": "Teaches Mimvox the voice from all its recordings, for a closer copy. It is optional. It trains the active voice, chosen at the top right.",
+   "groups": [
+    {
+     "title": "Voice",
+     "pins": [
+      {
+       "sel": "voice-step-0",
+       "name": "Record",
+       "what": "Back to recording, to add or improve parts.",
+       "go": "record"
+      },
+      {
+       "sel": "voice-step-1",
+       "name": "Train",
+       "what": "This page.",
+       "more": "train"
+      }
+     ]
+    },
+    {
+     "title": "Your recordings",
+     "pins": [
+      {
+       "sel": [
+        "=RECORDED",
+        "=PARTS",
+        "=6.4 min",
+        "=5"
+       ],
+       "name": "Minutes and parts",
+       "what": "How much speech the voice has, and in how many recordings. Training needs at least 3 usable minutes: takes with serious problems do not count.",
+       "more": "train#how-much"
+      },
+      {
+       "sel": [
+        "=RECOMMENDED",
+        "=300 epochs"
+       ],
+       "name": "Recommended epochs",
+       "what": "How many passes suit the length of your recordings: about 300 for 6-7 minutes.",
+       "more": "train#epochs"
+      },
+      {
+       "sel": [
+        "=LEVEL",
+        "=Trainable"
+       ],
+       "name": "Level",
+       "what": "Whether the recordings are enough to train. The sentence below says what to expect.",
+       "more": "train#how-much"
+      }
+     ]
+    },
+    {
+     "title": "Training",
+     "pins": [
+      {
+       "sel": "seg-Auto",
+       "what": "Picks the number of epochs from the length of your recordings, between 150 and 450. Leave it on unless you have a reason to change it.",
+       "more": "train#epochs"
+      },
+      {
+       "sel": "seg-Custom",
+       "what": "Lets you set the number yourself. More epochs can sound closer but take longer.",
+       "go": "train-custom"
+      },
+      {
+       "sel": "big-Start training",
+       "what": "Starts the training. For a trained voice it says **Train again** and replaces the voice's model. While something else is being made it says **Add to queue**.",
+       "go": "train-running"
+      },
+      {
+       "sel": "n~About .* GPU\\.",
+       "name": "How long it takes",
+       "what": "About 55 minutes on an RTX 4070 with 6.4 minutes of recordings. Several hours on an Apple GPU, many hours without a GPU. After your first training, the estimate comes from the speed of your own computer.",
+       "more": "train#time"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "train-custom",
+   "area": "Train",
+   "title": "Custom epochs",
+   "scene": "train-custom",
+   "about": "One epoch is one pass over your recordings. Here you set their number yourself.",
+   "ignore": [
+    "voice-step-\\d+",
+    "seg-Custom",
+    "big-Start training"
+   ],
+   "groups": [
+    {
+     "title": "Epochs",
+     "pins": [
+      {
+       "sel": "-",
+       "name": "Fewer",
+       "what": "Takes off 25 epochs. The lowest number is 25.",
+       "more": "train#epochs"
+      },
+      {
+       "sel": "=200",
+       "name": "Number of epochs",
+       "what": "The number this training will use. The estimate below the start button follows it.",
+       "more": "train#epochs"
+      },
+      {
+       "sel": "+",
+       "name": "More",
+       "what": "Adds 25 epochs. The highest number is 1000.",
+       "more": "train#epochs"
+      },
+      {
+       "sel": "preset-*",
+       "name": "Ready numbers",
+       "what": "Sets 100, 200, 300 or 500 epochs. For comparison, **Auto** uses about 300 for 6-7 minutes of recordings.",
+       "more": "train#epochs"
+      },
+      {
+       "sel": "seg-Auto",
+       "what": "Goes back to the recommended number.",
+       "more": "train#epochs"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "train-running",
+   "area": "Train",
+   "title": "Training is running",
+   "scene": "train-running",
+   "about": "You can use other pages meanwhile, but no speech can be made: the training needs the whole graphics card.",
+   "ignore": [
+    "voice-step-\\d+"
+   ],
+   "groups": [
+    {
+     "title": "Progress",
+     "pins": [
+      {
+       "sel": "n~Epoch \\d+ / \\d+",
+       "name": "Epoch",
+       "what": "How many passes are done, out of all.",
+       "more": "train#progress"
+      },
+      {
+       "sel": "stage-*",
+       "name": "Four stages",
+       "what": "Preparing the recordings, analysing the voice, training, and building the voice index. Training is the longest.",
+       "more": "train#progress"
+      },
+      {
+       "sel": [
+        "=PROGRESS",
+        "=ELAPSED",
+        "=REMAINING",
+        "=33m 30s"
+       ],
+       "name": "Time",
+       "what": "The progress, the time so far and an estimate of the time left. The **Voice** tab shows the progress too.",
+       "more": "train#progress"
+      }
+     ]
+    },
+    {
+     "title": "Buttons",
+     "pins": [
+      {
+       "sel": "Pause",
+       "what": "Stops at the next saved state, which can take up to about a minute, and frees the graphics card for speech. It works once the third stage has begun. **Open Queue** beside it shows what waits.",
+       "go": "train-paused"
+      },
+      {
+       "sel": "Cancel",
+       "what": "Stops the training for good. The app asks first.",
+       "go": "train-cancel"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "train-cancel",
+   "area": "Train",
+   "title": "Cancel a training",
+   "scene": "train-cancel",
+   "about": "The question after **Cancel**. To stop only for a while, keep the training and press **Pause**.",
+   "ignore": [
+    "voice-step-\\d+"
+   ],
+   "groups": [
+    {
+     "title": "The question",
+     "pins": [
+      {
+       "sel": "Stop",
+       "what": "Ends the training. The progress of this run is lost. If the voice was trained before, it keeps that model.",
+       "more": "train#stop"
+      },
+      {
+       "sel": "Keep training",
+       "what": "Closes the question. The training goes on.",
+       "more": "train#stop"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "train-paused",
+   "area": "Train",
+   "title": "Training is paused",
+   "scene": "train-paused",
+   "about": "Speech and Edit work again. After the app closed during a training, the same page says **Training was interrupted**.",
+   "ignore": [
+    "voice-step-\\d+"
+   ],
+   "groups": [
+    {
+     "title": "Where it stopped",
+     "pins": [
+      {
+       "sel": [
+        "=SAVED AT",
+        "=DONE",
+        "=WHEN",
+        "=2026-11-11 17:42"
+       ],
+       "name": "Saved state",
+       "what": "The epoch the training goes on from, the share that is done, and when it stopped. After an interruption at most a few epochs are repeated.",
+       "more": "train#pause"
+      }
+     ]
+    },
+    {
+     "title": "Buttons",
+     "pins": [
+      {
+       "sel": "big-Resume",
+       "what": "Goes on from the saved epoch. If something else is being made, the training goes on right after it. Do not change the recordings before that: a paused training goes on only with those it began with.",
+       "more": "train#pause"
+      },
+      {
+       "sel": "Open Queue",
+       "what": "Shows the training among everything else that is made or waits. It has the same buttons there.",
+       "go": "queue"
+      },
+      {
+       "sel": "Discard",
+       "what": "Throws the paused training away. The app asks first.",
+       "go": "train-discard"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "train-discard",
+   "area": "Train",
+   "title": "Discard a training",
+   "scene": "train-discard",
+   "about": "The question after **Discard** on a paused training.",
+   "ignore": [
+    "voice-step-\\d+"
+   ],
+   "groups": [
+    {
+     "title": "The question",
+     "pins": [
+      {
+       "sel": "Discard",
+       "what": "Throws the training away with its progress. If the voice was trained before, it keeps that model.",
+       "more": "train#stop"
+      },
+      {
+       "sel": "Keep it",
+       "what": "Closes the question. The training stays paused.",
+       "more": "train#pause"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "train-close",
+   "area": "Train",
+   "title": "Close during a training",
+   "scene": "train-close",
+   "about": "The app asks this when you close it while a voice trains.",
+   "region": [
+    410,
+    288,
+    500,
+    243
+   ],
+   "groups": [
+    {
+     "title": "What to do",
+     "pins": [
+      {
+       "sel": "big-Pause and close",
+       "what": "Waits for the next saved state, then closes. You resume later. Greyed out before learning starts, because nothing is saved yet.",
+       "go": "train-closing"
+      },
+      {
+       "sel": "Keep training",
+       "what": "Leaves the app open. The training goes on.",
+       "more": "train#close"
+      },
+      {
+       "sel": "~Close anyway .*",
+       "name": "Close anyway",
+       "what": "Closes at once. At the next start the training shows as interrupted, and **Resume** goes on from the last saved state. Before the first saved state, at epoch 5, there is nothing to go on from: the training starts over.",
+       "more": "train#close"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "train-closing",
+   "area": "Train",
+   "title": "Pausing before closing",
+   "scene": "train-close-pausing",
+   "about": "The app waits for the next saved state of the training, up to about a minute, and then closes by itself.",
+   "region": [
+    410,
+    334,
+    500,
+    153
+   ],
+   "ignore": [
+    "Pausing\\.\\.\\.",
+    "close-layer"
+   ],
+   "groups": [
+    {
+     "title": "Buttons",
+     "pins": [
+      {
+       "sel": "Stay open",
+       "what": "The training still pauses, but the app does not close.",
+       "more": "train#close"
+      },
+      {
+       "sel": "Close anyway",
+       "what": "Closes now. The training goes on later from the last saved state.",
+       "more": "train#close"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "train-done",
+   "area": "Train",
+   "title": "Training is done",
+   "scene": "train-done",
+   "about": "The voice is trained. After a training the voice models load again, which takes about half a minute.",
+   "ignore": [
+    "voice-step-\\d+"
+   ],
+   "groups": [
+    {
+     "title": "What next",
+     "pins": [
+      {
+       "sel": "big-Go to Speak",
+       "what": "Opens Speak, to hear the trained voice.",
+       "go": "speak"
+      },
+      {
+       "sel": "Train again",
+       "what": "Goes back to the start of Train. Use it after you add or improve recordings. A new training starts from the beginning and replaces the model.",
+       "more": "train#again"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "train-failed",
+   "area": "Train",
+   "title": "Training failed",
+   "scene": "train-error",
+   "about": "The training could not go on. Here the graphics card ran out of memory.",
+   "ignore": [
+    "voice-step-\\d+"
+   ],
+   "groups": [
+    {
+     "title": "The message",
+     "pins": [
+      {
+       "sel": "n~Training ran out of memory.*",
+       "name": "The reason",
+       "what": "Says what went wrong and what to do. For this one, close other programs that use the graphics card.",
+       "more": "troubleshooting#low-vram"
+      },
+      {
+       "sel": "Try again",
+       "what": "Goes back to the start of Train. If some progress was saved, you find the training there as paused, with **Resume**.",
+       "more": "train#start"
+      },
+      {
+       "sel": "Go to Voices",
+       "what": "Opens the list of your voices.",
+       "go": "voices"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "train-short",
+   "area": "Train",
+   "title": "Too short to train",
+   "scene": "train-short",
+   "about": "The voice has less than 3 minutes of usable recordings, so it cannot be trained yet.",
+   "ignore": [
+    "voice-step-\\d+"
+   ],
+   "groups": [
+    {
+     "title": "Your recordings",
+     "pins": [
+      {
+       "sel": [
+        "=LEVEL",
+        "=Quick voice only"
+       ],
+       "name": "Level",
+       "what": "**Quick voice only**: enough to speak at once, not enough to train.",
+       "more": "train#how-much"
+      }
+     ]
+    },
+    {
+     "title": "What next",
+     "pins": [
+      {
+       "sel": "Go to Record",
+       "what": "Opens Record, to read more parts or add files.",
+       "go": "record"
+      },
+      {
+       "sel": "Go to Speak",
+       "what": "Uses the voice as it is, without training. Greyed out when the recordings are too short even for that.",
+       "go": "speak"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "train-no-voice",
+   "area": "Train",
+   "title": "No voice to train",
+   "scene": "train-novoice",
+   "about": "Train before you have made a voice.",
+   "ignore": [
+    "voice-step-\\d+"
+   ],
+   "groups": [
+    {
+     "title": "What next",
+     "pins": [
+      {
+       "sel": "Add a voice",
+       "what": "Opens Record for a new voice, from files or by reading aloud.",
+       "go": "record"
+      },
+      {
+       "sel": "Your voices",
+       "what": "Opens the list of your voices.",
+       "go": "voices"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "train-queued",
+   "area": "Train",
+   "title": "Training waits its turn",
+   "scene": "train-waiting",
+   "about": "Something else is being made, so the training waits in the queue. It starts by itself.",
+   "ignore": [
+    "voice-step-\\d+"
+   ],
+   "groups": [
+    {
+     "title": "In the queue",
+     "pins": [
+      {
+       "sel": [
+        "n~\\d+ epochs planned",
+        "n~Waiting: .*"
+       ],
+       "name": "What it waits for",
+       "what": "The number of epochs you chose, and what has to finish first. The training uses the recordings the voice has when its turn comes.",
+       "more": "train#in-the-queue"
+      },
+      {
+       "sel": "Open Queue",
+       "what": "Shows the whole queue.",
+       "go": "queue"
+      },
+      {
+       "sel": "Remove",
+       "what": "Takes the training off the queue before it starts.",
+       "more": "queue#trainings"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "train-install",
+   "area": "Train",
+   "title": "Install voice training",
+   "scene": "install-training",
+   "about": "Train looks like this while the part **Voice training** is not installed.",
+   "ignore": [
+    "voice-step-\\d+"
+   ],
+   "groups": [
+    {
+     "title": "The missing part",
+     "pins": [
+      {
+       "sel": "install-training",
+       "what": "Downloads the part, about 5.3 GB, in the background. The engine restarts by itself when it is done. If an install fails, the button says **Try again**.",
+       "more": "install#modules"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "paths": [
+  {
+   "id": "own-voice",
+   "title": "Speak in my own voice",
+   "about": "From the first start of the app to your first sentence, spoken in your voice.",
+   "steps": [
+    {
+     "scene": "onboarding-setup.low",
+     "sel": [
+      "=Install location",
+      "field",
+      "location-pick",
+      "Run setup"
+     ],
+     "title": "Run setup",
+     "text": "You need a microphone, a quiet room, the internet, and free disk space: about 13 GB for the engine and one voice model, 5.3 GB for **Voice training**, and 4 GB to spare.\nOn the welcome page tick the parts you want, scroll to the end, check **Install location** and press **Run setup**.\nIf Mimvox is set up already, open **Voice**, then **Record**, and begin with the step about the language.",
+     "more": "install#setup"
+    },
+    {
+     "scene": "onboarding-ready",
+     "sel": "big-Get started",
+     "title": "Press Get started",
+     "text": "When setup is done, the engine starts by itself. Wait until the status at the top right says **Ready**, then press **Get started**. The page for making a voice opens: **Voice**, **Record**.",
+     "more": "install#setup"
+    },
+    {
+     "scene": "record_new_voice",
+     "sel": [
+      "=Reading language",
+      "record-lang-pick",
+      "record-for-pick",
+      "record-name"
+     ],
+     "title": "Choose the language and a name",
+     "text": "Set **Reading language** to the language you will read in. The texts change with it. Type a name for the voice. If you have a voice already, choose **A new voice** first.\nIf you have recordings of yourself, drop them on the card above and skip the reading.\nClone only your own voice, or a voice whose owner gave explicit permission.",
+     "more": "record#language"
+    },
+    {
+     "scene": "record_new_voice",
+     "sel": "preset-standard",
+     "title": "Choose the Standard text",
+     "text": "Press **Standard**: five parts, about 6-7 minutes. It is enough to train a close copy of your voice.\nIn a hurry, take **Quick**: one minute, and the voice speaks at once without training.",
+     "more": "record#presets"
+    },
+    {
+     "scene": "record_mic_open",
+     "sel": "mic-menu",
+     "title": "Choose and test the microphone",
+     "text": "Press the microphone button above the text, at the right, and pick your microphone. Say a few words: the **Input level** bar must move. Then press **Done**.\nKeep the microphone 15-20 cm from your mouth, a little to the side. Shut the windows of the room and switch off fans.",
+     "more": "record#microphone"
+    },
+    {
+     "scene": "record_recording",
+     "sel": [
+      "seg0",
+      "seg27",
+      "rec-toggle"
+     ],
+     "title": "Read the part aloud",
+     "text": "Press Space or the red button, and read the text at your normal pace. Here a recording is running.\nThe meter should reach green and yellow, not red. Press Space again when you finish.",
+     "more": "record#read"
+    },
+    {
+     "scene": "record_saved_issues",
+     "sel": [
+      "=Saved",
+      "n~- A few words.*",
+      "continue"
+     ],
+     "title": "Read what the check says",
+     "text": "Every take is checked. After **Sounds good** the next part opens by itself. **Usable, with notes** is saved: press **Continue**, or **Record again** for a better take. After **Please record again** nothing was saved, so read the part once more.\nDo this for all parts. If the last one has notes, press **Finish**.",
+     "more": "recording-quality#verdicts"
+    },
+    {
+     "scene": "record_summary_ready",
+     "sel": "go-train",
+     "title": "Press Ready to train",
+     "text": "All parts are recorded, and the voice can speak already. Training brings it closer to you: press **Ready to train**.\nTo hear the voice without training, open **Speak** now and go on with the step about typing a text.",
+     "more": "train#what-it-adds"
+    },
+    {
+     "scene": "train-idle",
+     "sel": "big-Start training",
+     "title": "Start the training",
+     "text": "Leave **Epochs** on **Auto** and press **Start training**. It takes about 55 minutes on an RTX 4070, several hours on an Apple GPU, and many hours without a GPU.\nIf the page shows **Install** instead, install **Voice training** first, about 5.3 GB.",
+     "more": "train#time"
+    },
+    {
+     "scene": "train-running",
+     "sel": [
+      "=PROGRESS",
+      "=33m 30s",
+      "Pause",
+      "Cancel"
+     ],
+     "title": "Let it work",
+     "text": "The page shows the time that is left. No speech can be made meanwhile. To speak in between, press **Pause** and later **Resume**.\nThe computer does not go to sleep meanwhile, unless you turned that off in **Settings**. If you close the app, choose **Pause and close**.",
+     "more": "train#pause"
+    },
+    {
+     "scene": "train-done",
+     "sel": "big-Go to Speak",
+     "title": "Press Go to Speak",
+     "text": "The voice is trained. Press **Go to Speak**. The voice models load again, which takes about half a minute.",
+     "more": "train#start"
+    },
+    {
+     "scene": "speak_typed",
+     "sel": "speak-text",
+     "title": "Type a sentence",
+     "text": "Type a sentence or two under **What should I say?** The line under the box must name your voice; if it does not, choose the voice at the top right.\nCheck that **Language** at the right is the language of your text.",
+     "more": "first-voice#speak"
+    },
+    {
+     "scene": "speak_typed",
+     "sel": "generate",
+     "title": "Press Generate",
+     "text": "The speech plays while it is made. The first sentence takes longer than the later ones, because the models load and the voice is prepared.\nIf nothing plays, look at **Autoplay**: when it is off, press play on the new item under **Results**.",
+     "more": "first-voice#speak"
+    },
+    {
+     "scene": "speak_done",
+     "sel": [
+      "play3",
+      "trash-take3"
+     ],
+     "title": "Keep the result",
+     "text": "Your first sentence is at the top of **Results**. Press play to hear it again.\n**Export as…** saves it in another format where you choose. The folder button shows the file itself, in the outputs folder of your data folder.",
+     "more": "results#export"
+    }
+   ]
+  }
+ ]
+}

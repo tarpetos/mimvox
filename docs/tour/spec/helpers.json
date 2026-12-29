@@ -1,0 +1,852 @@
+{
+  "screens": [
+    {
+      "id": "helpers",
+      "area": "Helpers",
+      "title": "Helper computers",
+      "scene": "receivers_card",
+      "about": "Other computers, or a second graphics card, make speech for this one. Open **Settings**, then **Helper computers**. Here one computer and one card help.",
+      "region": [
+        322,
+        315,
+        676,
+        390
+      ],
+      "ignore": [
+        "settings-scrim",
+        "settings-dialog",
+        "side-toggle",
+        "speak-.*",
+        "autoplay",
+        "generate",
+        ".*-hit",
+        "quality-pick-.*"
+      ],
+      "groups": [
+        {
+          "title": "Add a computer",
+          "pins": [
+            {
+              "sel": "settings-receivers-fold",
+              "name": "Helper computers",
+              "what": "Opens and closes the section. Beside the name you see how many of the computers are connected.",
+              "more": "helpers"
+            },
+            {
+              "sel": "n~Other computers with Mimvox can make.*",
+              "name": "What is sent",
+              "what": "The texts to speak and the voice go there over an encrypted connection and are deleted there afterwards. Whoever runs that computer can read what is worked on there: use one you trust, and only a voice whose owner agrees.",
+              "more": "helpers#sent"
+            },
+            {
+              "sel": "receivers-address",
+              "name": "Address or code",
+              "what": "Paste the line that the helper shows, or type its code. Other computers need the commercial licence here, with Commercial mode on.",
+              "go": "helpers-add"
+            },
+            {
+              "sel": "receivers-add",
+              "what": "Adds the computer to the list and connects to it. It is grey while the field is empty.",
+              "more": "helpers#set-up"
+            }
+          ]
+        },
+        {
+          "title": "A helper in the list",
+          "pins": [
+            {
+              "sel": [
+                "~receiver-name-.*",
+                "=Making speech",
+                "n~NVIDIA GeForce RTX 3060 · 25.*"
+              ],
+              "name": "What it does",
+              "what": "The name of the computer, its state, its graphics card, how much speech it has made and how fast. 2× real time means two seconds of speech in each second.",
+              "more": "helpers#progress"
+            },
+            {
+              "sel": "~receiver-trained-.*",
+              "name": "Send my trained voices there",
+              "what": "On at first. The voice's model then goes there encrypted, without your recordings, and is deleted there after the computers disconnect. The helper does the last step for it too, if **Voice training** is installed there. Untick it to keep trained voices on this computer.",
+              "more": "helpers#trained-voices"
+            },
+            {
+              "sel": "~receiver-on-.*",
+              "name": "Use this computer",
+              "what": "Turn it off to do without the computer for a while. It stays in the list.",
+              "more": "helpers#stop"
+            },
+            {
+              "sel": "~receiver-remove-.*",
+              "name": "Remove",
+              "what": "Takes the computer out of the list, after a question.",
+              "go": "helpers-remove"
+            }
+          ]
+        },
+        {
+          "title": "This computer",
+          "pins": [
+            {
+              "sel": [
+                "=Use the other graphics card too",
+                "n~NVIDIA GeForce RTX 3060 · Connected.*",
+                [
+                  930,
+                  576,
+                  38,
+                  22
+                ]
+              ],
+              "name": "Use the other graphics card too",
+              "what": "Shown when this computer runs Windows or Linux and has another NVIDIA card. It needs no address and no licence, and works in Personal mode too.",
+              "more": "helpers#second-card"
+            },
+            {
+              "sel": "receiver-on",
+              "what": "Turns this computer into a helper for another one, without a licence. The usual screens and the API of Mimvox are off until you switch back. It is grey while a book, a training or other work runs.",
+              "go": "helpers-mode"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "helpers-add",
+      "area": "Helpers",
+      "title": "Add the first helper",
+      "scene": "receivers_empty_code",
+      "about": "The list is still empty. First prepare the other computer: the same version of Mimvox, with the voice model that you use here.",
+      "region": [
+        322,
+        344,
+        676,
+        260
+      ],
+      "ignore": [
+        "settings-.*-fold",
+        "settings-scrim",
+        "settings-dialog",
+        "side-toggle",
+        "speak-.*",
+        "autoplay",
+        "generate",
+        ".*-hit",
+        "quality-pick-.*"
+      ],
+      "groups": [
+        {
+          "title": "Add a computer",
+          "pins": [
+            {
+              "sel": "n~On the other computer, open Settings.*",
+              "name": "On the other computer",
+              "what": "Open the same section there and press **Switch to helper mode**. It then shows a line that starts with mimvox:// and, under **P2P**, a code.",
+              "more": "helpers#set-up"
+            },
+            {
+              "sel": "receivers-address",
+              "name": "Code or address",
+              "what": "Paste the whole line or type the code of 26 letters and digits. If something is missing or wrong, a red line says what after you press **Add**.",
+              "more": "helpers#set-up"
+            },
+            {
+              "sel": "receivers-add",
+              "what": "The computer appears in the list and says **Connected**. Then start a book, a dub or a text as always.",
+              "more": "helpers#set-up"
+            },
+            {
+              "sel": "receiver-on",
+              "what": "Press this on the computer that shall help, not on the one you work on.",
+              "go": "helpers-mode"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "helpers-remove",
+      "area": "Helpers",
+      "title": "Remove a helper",
+      "scene": "receivers_remove",
+      "about": "The question after you press the bin next to a computer.",
+      "region": [
+        780,
+        470,
+        206,
+        60
+      ],
+      "ignore": [
+        "settings-scrim",
+        "settings-dialog",
+        "side-toggle",
+        "speak-.*",
+        "autoplay",
+        "generate",
+        ".*-hit",
+        "quality-pick-.*"
+      ],
+      "groups": [
+        {
+          "title": "The question",
+          "pins": [
+            {
+              "sel": "~receiver-keep-.*",
+              "name": "Keep",
+              "what": "The computer stays in the list.",
+              "more": "helpers#stop"
+            },
+            {
+              "sel": "~receiver-remove-yes-.*",
+              "name": "Remove",
+              "what": "Takes the computer out of the list. To use it again, add its line or code. To lock out everybody who has the code, press **New code** on the helper.",
+              "more": "helpers#stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "helpers-licence",
+      "area": "Helpers",
+      "title": "Without the licence",
+      "scene": "receivers_no_licence.low",
+      "about": "The section when this computer has no commercial licence. The picture shows the lower part of the page. A second graphics card in this computer needs no licence.",
+      "region": [
+        322,
+        60,
+        676,
+        310
+      ],
+      "ignore": [
+        "settings-scrim",
+        "settings-dialog",
+        "side-toggle",
+        "speak-.*",
+        "autoplay",
+        "generate",
+        ".*-hit",
+        "quality-pick-.*"
+      ],
+      "groups": [
+        {
+          "title": "Without a licence",
+          "pins": [
+            {
+              "sel": "n~One licence is enough.*",
+              "name": "One licence",
+              "what": "Buy it for the computer you work on. One licence is enough for any number of helpers, and the helpers need none.",
+              "more": "helpers#need"
+            },
+            {
+              "sel": "licence-way",
+              "what": "Shows what the licence gives and how to get it.",
+              "go": "licence"
+            },
+            {
+              "sel": "licence-way-load",
+              "what": "Opens the licence file you already have.",
+              "go": "licence"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "helpers-paused",
+      "area": "Helpers",
+      "title": "Helpers in Personal mode",
+      "scene": "receivers_switched_off",
+      "about": "In Personal mode the computers you added stay in the list and are not used.",
+      "region": [
+        322,
+        440,
+        676,
+        290
+      ],
+      "ignore": [
+        "receiver-on-.*",
+        "receiver-trained-.*",
+        "settings-scrim",
+        "settings-dialog",
+        "side-toggle",
+        "speak-.*",
+        "autoplay",
+        "generate",
+        ".*-hit",
+        "quality-pick-.*"
+      ],
+      "groups": [
+        {
+          "title": "Personal mode",
+          "pins": [
+            {
+              "sel": "licence-way",
+              "what": "Turns on Commercial mode. The computers in the list then help again. You can also use the **Commercial** switch in the top bar.",
+              "more": "helpers#stop"
+            },
+            {
+              "sel": "=Not used now",
+              "name": "Not used now",
+              "what": "The computer waits for Commercial mode. Its switch and its tick are grey until then.",
+              "more": "helpers#stop"
+            },
+            {
+              "sel": "~receiver-remove-.*",
+              "name": "Remove",
+              "what": "Takes the computer out of the list, after a question. This works in Personal mode too.",
+              "more": "helpers#stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "helpers-problem",
+      "area": "Helpers",
+      "title": "A helper cannot be reached",
+      "scene": "receivers_no_way",
+      "about": "When a helper has a problem, its row says what is wrong and what to do. The work goes on here meanwhile.",
+      "region": [
+        340,
+        560,
+        640,
+        80
+      ],
+      "ignore": [
+        "receiver-remove-.*",
+        "settings-scrim",
+        "settings-dialog",
+        "side-toggle",
+        "speak-.*",
+        "autoplay",
+        "generate",
+        ".*-hit",
+        "quality-pick-.*"
+      ],
+      "groups": [
+        {
+          "title": "The problem",
+          "pins": [
+            {
+              "sel": "=No way between the two networks",
+              "name": "The state",
+              "what": "Here the routers let no direct connection through. Others are **Not reachable** (off, asleep or in another network), **No answer** (often a firewall), **Wrong code** and **Another version of Mimvox**.",
+              "more": "helpers#problems"
+            },
+            {
+              "sel": "n~Both computers are on, but.*",
+              "name": "What to do",
+              "what": "Advice for this problem. Here: connect both with a VPN, or open port 7862 in the helper's router and add its whole line with the router's public address.",
+              "more": "helpers#elsewhere"
+            },
+            {
+              "sel": "receiver-on-192.168.1.32",
+              "name": "Use this computer",
+              "what": "Leave it on: when the helper is back, Mimvox connects to it by itself.",
+              "more": "helpers#away"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "helpers-book",
+      "area": "Helpers",
+      "title": "Who reads the book",
+      "scene": "receivers_book_open",
+      "about": "The Book screen while several computers read a book. Speak, Edit and the Queue show only how many computers work.",
+      "region": [
+        38,
+        190,
+        908,
+        380
+      ],
+      "groups": [
+        {
+          "title": "Progress",
+          "pins": [
+            {
+              "sel": "piece-*",
+              "name": "Progress bar",
+              "what": "Each colour is one computer. The length of its part shows how much of the speech it has made.",
+              "more": "helpers#progress"
+            },
+            {
+              "sel": [
+                "=Computers",
+                "n~\\d+ of \\d+ working"
+              ],
+              "name": "Computers",
+              "what": "How many of them work at this moment. This computer counts too.",
+              "more": "helpers#progress"
+            },
+            {
+              "sel": [
+                "=3.4×",
+                "=real time"
+              ],
+              "name": "Speed of all together",
+              "what": "How fast speech is made by all computers. 2× real time means two seconds of speech in each second.",
+              "more": "helpers#progress"
+            },
+            {
+              "sel": "crew-scroll",
+              "name": "Each computer",
+              "what": "What it does now, how much speech it has made and how fast. If one goes away, the piece it was making is made again, so nothing is missing.",
+              "more": "helpers#away"
+            },
+            {
+              "sel": "crew-fold",
+              "name": "Show less, Show more",
+              "what": "Shortens a long list, or shows every computer again. While it is short, the button also says how many hidden ones have a problem.",
+              "more": "helpers#progress"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "helpers-setup",
+      "area": "Helpers",
+      "title": "Set up a new helper",
+      "scene": "receiver_setup",
+      "about": "The first start of Mimvox on a computer that shall only help. **Help another Mimvox** is chosen.",
+      "ignore": [
+        "Qwen3-TTS"
+      ],
+      "groups": [
+        {
+          "title": "What it will do",
+          "pins": [
+            {
+              "sel": "language-pill",
+              "name": "Language of the app",
+              "what": "Changes the language of this screen and of the whole app.",
+              "more": "window#language"
+            },
+            {
+              "sel": "use-normal",
+              "what": "The usual choice, for the computer you work on.",
+              "go": "first-start"
+            },
+            {
+              "sel": "use-receiver",
+              "what": "For a computer that makes speech for your main one. It needs no licence, and setup offers only voice models that Commercial mode can use.",
+              "more": "helpers#set-up"
+            }
+          ]
+        },
+        {
+          "title": "What to install",
+          "pins": [
+            {
+              "sel": [
+                "n~Runtime missing",
+                "n~The speech engine is not installed yet\\."
+              ],
+              "name": "State of the engine",
+              "what": "Setup downloads the speech engine and the models you tick. If it stops, it goes on where it stopped.",
+              "more": "install#setup"
+            },
+            {
+              "sel": "components-all",
+              "what": "Ticks all parts that a helper can use. The button then says **Only what is required** and takes the extra ticks away again.",
+              "more": "install#parts"
+            },
+            {
+              "sel": [
+                "=VoxCPM2",
+                "n~Voice cloning in 30.*",
+                "=Chatterbox",
+                "=ZONOS3-Mini",
+                "=dots.tts",
+                "n~Voice cloning in 53.*"
+              ],
+              "name": "Voice models",
+              "what": "Tick the model that you use on your main computer: both need the same one. At least one stays ticked. The rest of the page, with **Run setup**, is further down.",
+              "more": "helpers#need"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "helpers-mode",
+      "area": "Helpers",
+      "title": "This computer helps",
+      "scene": "receiver_code_addresses",
+      "about": "What Mimvox shows on the helper. It waits for the computer you work on. Leave it open: closed or asleep, it cannot help.",
+      "groups": [
+        {
+          "title": "State",
+          "pins": [
+            {
+              "sel": "receiver-status",
+              "name": "What it is doing",
+              "what": "Waiting, connected or making speech, and for whom. Voices and texts are deleted here afterwards. If something is in the way, this line says what.",
+              "more": "helpers#progress"
+            }
+          ]
+        },
+        {
+          "title": "How to connect",
+          "pins": [
+            {
+              "sel": "receiver-way-0",
+              "what": "Shows the whole line. Use it in the same network, over a VPN, or through a port opened in the router.",
+              "more": "helpers#set-up"
+            },
+            {
+              "sel": "receiver-way-1",
+              "what": "Shows a code alone, for a computer anywhere on the internet. In most cases no port has to be opened.",
+              "go": "helpers-p2p"
+            },
+            {
+              "sel": "receiver-address",
+              "name": "Address",
+              "what": "The line to paste on the other computer. Its end is the code. Keep it to yourself: whoever has it can use this computer to make speech.",
+              "more": "helpers#set-up"
+            },
+            {
+              "sel": "receiver-new-code",
+              "what": "Makes another code, after a question. Everybody who has the old one is cut off.",
+              "go": "helpers-new-code"
+            },
+            {
+              "sel": "receiver-copy",
+              "what": "Copies the whole line and clears it from the clipboard after 10 minutes. On the other computer, paste it in **Settings**, **Helper computers**, and press **Add**.",
+              "go": "helpers-add"
+            },
+            {
+              "sel": "receiver-which-*",
+              "name": "Which address",
+              "what": "Shown when this computer has several addresses. If the other one cannot connect, choose the next and copy the line again.",
+              "more": "helpers#set-up"
+            }
+          ]
+        },
+        {
+          "title": "This computer",
+          "pins": [
+            {
+              "sel": [
+                "=Voice models",
+                "=Qwen3-TTS"
+              ],
+              "name": "Voice models",
+              "what": "The installed models that Commercial mode allows. One of them must be the model you use on the other computer. With OmniVoice alone a computer cannot help.",
+              "more": "helpers#need"
+            },
+            {
+              "sel": "receiver-modules",
+              "what": "Opens Settings to add or remove voice models here.",
+              "go": "helpers-modules"
+            },
+            {
+              "sel": "receiver-leave",
+              "what": "Ends the help at once and brings back the usual screens of Mimvox. If this computer was set up only as a helper, Mimvox then downloads the speech recognition that a helper does without.",
+              "more": "helpers#stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "helpers-p2p",
+      "area": "Helpers",
+      "title": "Connect with a code",
+      "scene": "receiver_by_code",
+      "about": "The helper with **P2P** chosen: the other computer can be in another network.",
+      "region": [
+        330,
+        380,
+        660,
+        225
+      ],
+      "groups": [
+        {
+          "title": "The code",
+          "pins": [
+            {
+              "sel": "receiver-way-*",
+              "name": "Direct or P2P",
+              "what": "**Direct** shows the whole line. **P2P** shows the code alone.",
+              "more": "helpers#set-up"
+            },
+            {
+              "sel": "receiver-by-code",
+              "name": "How it works",
+              "what": "A server of ours tells the two computers each other's address, and they connect directly. It sees their internet addresses, a number made from the code and, encrypted for the other computer only, the addresses inside your network, but no text, clip or speech.",
+              "more": "helpers#sent"
+            },
+            {
+              "sel": "receiver-code",
+              "name": "Code",
+              "what": "Type it on the other computer in **Settings**, **Helper computers**. Keep it to yourself: whoever has it can use this computer to make speech.",
+              "more": "helpers#set-up"
+            },
+            {
+              "sel": "receiver-new-code",
+              "what": "Makes another code, after a question. The old one stops working.",
+              "go": "helpers-new-code"
+            },
+            {
+              "sel": "receiver-copy",
+              "what": "Copies the code and clears it from the clipboard after 10 minutes.",
+              "more": "helpers#set-up"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "helpers-new-code",
+      "area": "Helpers",
+      "title": "Make a new code",
+      "scene": "receiver_new_code",
+      "about": "The question after you press **New code** on the helper.",
+      "region": [
+        348,
+        490,
+        624,
+        60
+      ],
+      "groups": [
+        {
+          "title": "The question",
+          "pins": [
+            {
+              "sel": "n~The address changes.*",
+              "name": "What happens",
+              "what": "The other computer is cut off until you enter the new line or code there. Do this when somebody else has the old one.",
+              "more": "helpers#stop"
+            },
+            {
+              "sel": "receiver-keep-code",
+              "what": "Nothing changes. The other computer stays connected.",
+              "more": "helpers#stop"
+            },
+            {
+              "sel": "receiver-new-code-yes",
+              "what": "Makes the new code. Copy it and add it on the other computer.",
+              "more": "helpers#stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "helpers-working",
+      "area": "Helpers",
+      "title": "The helper at work",
+      "scene": "receiver_working",
+      "about": "The helper while it makes speech for another computer. Mimvox keeps this computer awake meanwhile, and for 10 minutes after.",
+      "region": [
+        330,
+        190,
+        660,
+        235
+      ],
+      "groups": [
+        {
+          "title": "At work",
+          "pins": [
+            {
+              "sel": "=Anna's laptop",
+              "name": "The other computer",
+              "what": "The computer that this one helps. It is one at a time: a second one sees that this computer is in use.",
+              "more": "helpers#stop"
+            },
+            {
+              "sel": "n~Making speech for.*",
+              "name": "What it is doing",
+              "what": "Making speech, loading the voice model, or waiting for the next part.",
+              "more": "helpers#progress"
+            },
+            {
+              "sel": "receiver-made",
+              "name": "Amount and speed",
+              "what": "How much speech this computer has made for the other one, and how fast.",
+              "more": "helpers#progress"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "helpers-firewall",
+      "area": "Helpers",
+      "title": "The firewall blocks it",
+      "scene": "receiver_code_firewall",
+      "about": "The helper checks its own firewall and says when it may be in the way. This is how it looks on Windows.",
+      "region": [
+        330,
+        280,
+        660,
+        130
+      ],
+      "groups": [
+        {
+          "title": "The firewall",
+          "pins": [
+            {
+              "sel": "receiver-status",
+              "name": "What is in the way",
+              "what": "Windows lets no other computer reach Mimvox. On Linux this place names the port to allow: TCP 7862.",
+              "more": "helpers#firewall"
+            },
+            {
+              "sel": "receiver-allow",
+              "what": "Opens the firewall for Mimvox in private networks. Say yes to the question of Windows.",
+              "more": "helpers#firewall"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "helpers-firewall-settings",
+      "area": "Helpers",
+      "title": "Open the firewall yourself",
+      "scene": "receiver_firewall_public",
+      "about": "The helper when you have to change a setting of the system yourself. Here Windows treats the network as public.",
+      "region": [
+        330,
+        280,
+        660,
+        155
+      ],
+      "groups": [
+        {
+          "title": "The firewall",
+          "pins": [
+            {
+              "sel": "receiver-status",
+              "name": "What to change",
+              "what": "Windows: if it is your own network, set it to private. macOS: in the firewall settings, open Options and allow incoming connections for Mimvox.",
+              "more": "helpers#firewall"
+            },
+            {
+              "sel": "receiver-settings",
+              "what": "Opens the settings of the system where you change it.",
+              "more": "helpers#firewall"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "helpers-try-again",
+      "area": "Helpers",
+      "title": "The helper cannot wait",
+      "scene": "receiver_port_taken",
+      "about": "The helper when it cannot take connections. The text differs with the cause; the button is the same.",
+      "region": [
+        330,
+        290,
+        660,
+        150
+      ],
+      "groups": [
+        {
+          "title": "The problem",
+          "pins": [
+            {
+              "sel": "receiver-status",
+              "name": "The reason",
+              "what": "Here another program is in the way: close it or restart the computer. Other causes are no network, a full disk, or a system that lets Mimvox accept no connections.",
+              "more": "helpers#problems"
+            },
+            {
+              "sel": "receiver-retry",
+              "what": "Press it when the cause is gone. The helper then waits for the other computer again.",
+              "more": "helpers#problems"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "helpers-engine",
+      "area": "Helpers",
+      "title": "The helper's engine stopped",
+      "scene": "receiver_engine_stopped",
+      "about": "The helper when its speech engine is not running. The other computer goes on without it.",
+      "region": [
+        0,
+        64,
+        1320,
+        370
+      ],
+      "groups": [
+        {
+          "title": "The engine",
+          "pins": [
+            {
+              "sel": "banner-retry",
+              "what": "Starts the speech engine on this computer again.",
+              "more": "troubleshooting#engine-stopped"
+            },
+            {
+              "sel": "receiver-status",
+              "name": "State",
+              "what": "This computer cannot make speech until the engine runs.",
+              "more": "troubleshooting#engine"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "helpers-modules",
+      "area": "Helpers",
+      "title": "Voice models of a helper",
+      "scene": "receiver_modules",
+      "about": "**Modules** on a helper. It lists only the parts that a helper can use.",
+      "region": [
+        322,
+        300,
+        676,
+        474
+      ],
+      "ignore": [
+        "receiver-.*",
+        "settings-scrim",
+        "settings-dialog",
+        "side-toggle",
+        "speak-.*",
+        "autoplay",
+        "generate",
+        ".*-hit",
+        "quality-pick-.*"
+      ],
+      "groups": [
+        {
+          "title": "Modules",
+          "pins": [
+            {
+              "sel": "~module-toggle-.*",
+              "name": "Turn off",
+              "what": "Stops using this model but keeps its files. **Turn on** brings it back.",
+              "more": "install#modules"
+            },
+            {
+              "sel": "~module-remove-.*",
+              "name": "Remove",
+              "what": "Deletes the model to free the disk. The app asks first.",
+              "more": "install#modules"
+            },
+            {
+              "sel": "~module-install-.*",
+              "name": "Install",
+              "what": "Adds the model. Install the one that you use on the other computer. **Voice training**, further down, lets this computer do the last step for trained voices too.",
+              "more": "helpers#trained-voices"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "paths": []
+}

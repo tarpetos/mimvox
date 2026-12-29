@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The window at a glance | Mimvox docs</title>
+<meta name="description" content="What each button in the top bar of Mimvox does, where the settings are, and how to change the language, go full screen and drop files.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/window">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="The window at a glance">
+<meta property="og:description" content="What each button in the top bar of Mimvox does, where the settings are, and how to change the language, go full screen and drop files.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/window">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="window">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>The window at a glance</h1>
+      <p class="lede">The bar at the top of the window is the same on every screen. This page says what is in it, and what the window itself can do.</p>
+
+      <figure class="shot"><img src="../screenshots/speak.png" alt="The Mimvox window on the Speak tab: at the top the version, the Commercial switch, the tabs Voice, Speak, Edit, Design and Queue, the status button Ready and the voice My voice; below, the text box with Generate, and the Style and Results panels on the right" loading="lazy"><figcaption>The Speak tab. From left to right in the top bar: the version, <strong>Commercial</strong>, the tabs, the status button and the active voice.</figcaption></figure>
+
+      <h2 id="tabs">The tabs</h2>
+      <div class="table">
+        <table>
+          <tr><th>Tab</th><th>What you do there</th></tr>
+          <tr><td><strong>Voice</strong></td><td>Make a voice. The switch at the top picks <strong>1 Record</strong> (<a href="record">record</a> or use files) or <strong>2 Train</strong> (<a href="train">train the voice</a>).</td></tr>
+          <tr><td><strong>Speak</strong></td><td><a href="speak">Turn text into speech</a>, or switch to <strong>Book</strong> to <a href="books">make an audiobook</a>.</td></tr>
+          <tr><td><strong>Edit</strong></td><td>Work with audio and video files: <a href="edit">dub, convert, add subtitles, split into tracks</a>.</td></tr>
+          <tr><td><strong>Design</strong></td><td><a href="design">Make a new voice from a description</a>.</td></tr>
+          <tr><td><strong>Queue</strong></td><td>See and control <a href="queue">everything that is being made or waits</a>.</td></tr>
+        </table>
+      </div>
+      <ul>
+        <li>While a voice trains, the Voice tab shows the progress, for example <em>Paused 115/300</em> for a paused training. Press that mark to open Train.</li>
+        <li>The Queue tab shows how many texts, books, trainings and Edit jobs wait or are being made, for example <em>Queue (3)</em>.</li>
+        <li>In a narrow window the tabs show only their icons.</li>
+      </ul>
+
+      <h2 id="bar">The buttons beside the tabs</h2>
+      <ul>
+        <li><strong>Version</strong> (for example <em>v0.14.1</em>), next to the name Mimvox: opens the <strong>Updates</strong> window. Its rim glows in and out while a newer version is waiting. See <a href="updates">Updates, repair and moving the install</a>.</li>
+        <li><strong>Commercial</strong>: turns Commercial mode, for paid work, on and off. The briefcase and the switch are blue while it is on. The switch is next to the version, or on a Mac left of the status button. In a narrow window it has no name. See <a href="commercial-mode">Commercial mode and the licence</a>.</li>
+        <li><strong>Status button</strong>, with a sliders icon: shows what the engine is doing and opens <strong>Settings</strong>. See the next two sections.</li>
+        <li><strong>Voice</strong>, at the far right: the active voice, the one that all screens use. Open it to switch voices and to see whether each one is <em>Trained</em> or <em>Zero-shot</em> (used without training). <strong>Manage voices</strong> opens <a href="voices">the list of your voices</a>, and <strong>New voice</strong> opens the start page of Voice &gt; Record for a new one.</li>
+      </ul>
+
+      <h2 id="status">What the status button says</h2>
+      <p>The engine is the part of Mimvox that runs the voice models. Rest the pointer on the button to see the device it runs on and the state of the models. In a narrow window only the dot and the icon stay.</p>
+      <div class="table">
+        <table>
+          <tr><th>Status</th><th>Meaning</th></tr>
+          <tr><td><em>Ready</em></td><td>You can speak and edit.</td></tr>
+          <tr><td><em>Starting engine…</em>, <em>Loading models…</em></td><td>Wait. The first start takes up to about half a minute.</td></tr>
+          <tr><td><em>Training · speech paused</em></td><td>A voice trains and has the graphics card. Speech comes back when the training ends or pauses.</td></tr>
+          <tr><td><em>Finding speakers · speech paused</em></td><td>Book finds out who speaks. Speech comes back when that ends.</td></tr>
+          <tr><td><em>Setting up…</em></td><td>Setup is running. The engine starts by itself when it finishes.</td></tr>
+          <tr><td><em>Not installed</em></td><td>The speech engine is not installed yet. <a href="install">Run setup</a>.</td></tr>
+          <tr><td><em>Models missing</em></td><td>Some models are not installed. Install them in <strong>Settings</strong> &gt; <strong>Modules</strong>.</td></tr>
+          <tr><td><em>Model did not start</em></td><td>The voice model is installed, but it did not start. Restart Mimvox to try again.</td></tr>
+          <tr><td><em>Setup stopped</em></td><td>Setup did not finish. <a href="install#stops">Run it again</a>: it goes on where it stopped.</td></tr>
+          <tr><td><em>Engine stopped</em></td><td>Open Settings and press <strong>Retry</strong>. If it stops again, see <a href="troubleshooting">Problems and fixes</a>.</td></tr>
+        </table>
+      </div>
+
+      <h2 id="settings">Settings</h2>
+      <p>Press the status button to open Settings. The state of the engine is at the top. Below it are sections that fold; changes are saved and applied at once.</p>
+      <figure class="shot"><img src="../screenshots/settings.png" alt="The Settings window: the engine state Ready with the device at the top, the folded section General, and the open section Modules with OmniVoice on and other voice models not installed" loading="lazy"><figcaption>Settings with the <strong>Modules</strong> section open.</figcaption></figure>
+      <div class="table">
+        <table>
+          <tr><th>Section</th><th>What is in it</th></tr>
+          <tr><td><strong>General</strong></td><td>The <a href="#language">language of the app</a>. <strong>Keep the computer awake</strong>: no sleep while speech is made, a book is read, a voice trains, or Edit or Design works; the screen can still turn off. <strong>Play results as they are made</strong>: when off, results wait until you press Play. <strong>Data folder</strong>: where everything is, and <a href="updates#move">moving it</a>.</td></tr>
+          <tr><td><strong>Modules</strong></td><td>The voice models and other optional parts: <a href="install#modules">install, turn off, remove</a>, and <a href="updates#repair">Repair</a>.</td></tr>
+          <tr><td><strong>Helper computers</strong></td><td><a href="helpers">Other computers or a second graphics card</a> that make speech for this one.</td></tr>
+          <tr><td><strong>Commercial licence</strong></td><td><a href="commercial-mode">Your licence</a>, and <strong>Check a file</strong>, which <a href="ai-mark">looks for the mark of Mimvox</a> in a file.</td></tr>
+          <tr><td><strong>API</strong></td><td><a href="api">The local API</a>, for other programs. Off by default.</td></tr>
+        </table>
+      </div>
+      <p>Settings opens on the section you left open. It opens on <strong>Modules</strong> when models are missing or a module that the current screen needs is turned off.</p>
+
+      <h2 id="language">Change the language of the app</h2>
+      <ol class="steps">
+        <li>Press the status button to open <strong>Settings</strong>, and open <strong>General</strong>.</li>
+        <li>In the <strong>Language</strong> row, press the button with the flag.</li>
+        <li>Pick a language, or <strong>System language</strong> to follow your computer.</li>
+      </ol>
+      <p>On the welcome screen, before setup, the same button is at the top right. The first start picks the language of your system.</p>
+      <p>There are 16 languages: English, Ukrainian, Russian, German, French, Spanish, Italian, Japanese, Simplified Chinese, Brazilian Portuguese, Korean, Hindi, Turkish, Polish, Indonesian and Czech. Every screen, the messages and the release notes follow the choice. The language that your voice speaks is a separate setting, see <a href="other-languages">Speak another language</a>.</p>
+
+      <h2 id="full-screen">Full screen and more room</h2>
+      <ul>
+        <li><strong>Full screen:</strong> press <kbd>F11</kbd>, and <kbd>F11</kbd> again to go back. On a Mac it is <kbd>Control</kbd>+<kbd>Command</kbd>+<kbd>F</kbd>.</li>
+        <li><strong>Hide the side panel</strong> in Speak and Edit: move the pointer to the right edge of the window and press the button that appears there. The same button brings the panel back.</li>
+      </ul>
+
+      <h2 id="drop">Drop files on the window</h2>
+      <p>You can drop files anywhere on the window. What happens with audio and video depends on the screen that is open:</p>
+      <div class="table">
+        <table>
+          <tr><th>Open screen</th><th>What the file becomes</th></tr>
+          <tr><td>The start page of Voice &gt; Record, Speak, or Voice &gt; Train</td><td>Recordings of a voice. A dialog asks whether they are a new voice or more recordings of the active one, see <a href="existing-recordings">Make a voice from recordings you have</a>.</td></tr>
+          <tr><td>Voice &gt; Record with a reading open</td><td>The recording of the current part.</td></tr>
+          <tr><td>The list of voices (<strong>Manage voices</strong>)</td><td>A reference for the active voice: the sample that the voice is copied from. See <a href="voices">Manage voices and reference clips</a>.</td></tr>
+          <tr><td>Edit</td><td>A single file is the file to edit. Several files at once are recordings of a voice, as on Speak.</td></tr>
+          <tr><td>Design or Queue</td><td>The file opens in Edit.</td></tr>
+        </table>
+      </div>
+
+      <p>A text file or a book, such as TXT, DOCX, EPUB or PDF, opens in Speak from any of these screens. A long one opens as a <a href="books">book</a>.</p>
+
+      <h2 id="place">Where the window opens</h2>
+      <p>Mimvox opens where and as large as you closed it, and on the tab you closed it on. If it was maximized, it opens maximized on the same display. The first time, it opens in the middle of the main display.</p>
+
+      <h2 id="player">The player bar</h2>
+      <p>When something plays, a bar with play, volume and speed appears at the bottom of the window: see <a href="results">Results, the player and export</a>.</p>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="first-voice">Make your first voice</a></li>
+        <li><a href="speak">Turn text into speech</a></li>
+        <li><a href="queue">The queue</a></li>
+        <li><a href="updates">Updates, repair and moving the install</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

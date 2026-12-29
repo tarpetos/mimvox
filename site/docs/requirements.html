@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What you need | Mimvox docs</title>
+<meta name="description" content="Check whether your computer runs Mimvox: systems, graphics cards, memory for each voice model, disk space, microphone and network.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/requirements">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="What you need">
+<meta property="og:description" content="Check whether your computer runs Mimvox: systems, graphics cards, memory for each voice model, disk space, microphone and network.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/requirements">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="requirements">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>What you need</h1>
+      <p class="lede">Check your computer against the short list first. The tables below it say what each graphics card and each model needs.</p>
+
+      <h2 id="short">The short answer</h2>
+      <p>Mimvox runs well on a computer that has:</p>
+      <ul>
+        <li><strong>System:</strong> Windows (x64), Linux (x64 or ARM64), or macOS 13 or later on Apple Silicon (M1 and later). Intel Macs are not supported.</li>
+        <li><strong>Graphics card:</strong> an NVIDIA card with 8 GB of video memory or more is recommended. 12 GB runs every model. AMD cards from the RX 6000 series, Intel Arc and Apple Silicon work too.</li>
+        <li><strong>Free disk space:</strong> about 13 GB for the speech engine and one voice model, about 70 GB for everything, plus 4 GB to spare.</li>
+        <li><strong>Microphone:</strong> any decent one, or none if you have recordings already.</li>
+        <li><strong>Internet:</strong> for the setup. After it, the app works offline.</li>
+      </ul>
+      <p>Without a supported graphics card Mimvox runs on the processor. It works, but speech is made several times slower than real time with most models, and training a voice takes many hours.</p>
+
+      <h2 id="systems">Systems and graphics cards</h2>
+      <p>Setup finds the graphics card by itself and installs what it needs. The name in brackets is the technology Mimvox uses on that card.</p>
+      <div class="table">
+        <table>
+          <tr><th>System</th><th>NVIDIA</th><th>AMD (RX 6000 and newer)</th><th>Intel (Arc, Core Ultra)</th><th>Processor only</th></tr>
+          <tr><td>Windows x64</td><td>Yes (CUDA)</td><td>Yes (ROCm)</td><td>Yes (XPU)</td><td>Yes, slow</td></tr>
+          <tr><td>Linux x64</td><td>Yes (CUDA)</td><td>Yes (ROCm)</td><td>Yes (XPU), not tested yet</td><td>Yes, slow</td></tr>
+          <tr><td>Linux ARM64</td><td>Yes (CUDA)</td><td>No</td><td>No</td><td>Yes, slow</td></tr>
+        </table>
+      </div>
+      <div class="table">
+        <table>
+          <tr><th>System</th><th>Apple Silicon (M1 and later)</th><th>Intel Mac</th></tr>
+          <tr><td>macOS</td><td>Yes (MPS)</td><td>No</td></tr>
+        </table>
+      </div>
+
+      <h3 id="nvidia">NVIDIA</h3>
+      <p>Cards from the GTX 10 series on work. Keep the NVIDIA driver current. Mimvox was developed and measured on an RTX 4070 with 12 GB.</p>
+      <p><strong>GTX 10 series (GTX 1050 to 1080 Ti):</strong> setup installs a special build for these cards. It was tested on a GTX 1080 on Linux with speech, translation and voice training, not yet on Windows or on other cards of the series. You can tell how yours works in <a href="https://github.com/tarpetos/mimvox/issues/455">the GitHub issue about the GTX 10 series</a>.</p>
+
+      <h3 id="amd">AMD</h3>
+      <p>You need a Radeon RX 6000 or newer, with 8 GB of video memory or more. AMD cards are less tested than NVIDIA ones. You do not install ROCm yourself.</p>
+      <ul>
+        <li><strong>Windows:</strong> keep the AMD driver up to date.</li>
+        <li><strong>Linux:</strong> your user needs access to <code>/dev/kfd</code>, which the <code>render</code> and <code>video</code> groups give. The install takes more disk space, see <a href="#disk">Disk space</a>.</li>
+        <li><strong>RX 6700, 6600 and 6500 on Linux</strong> run the models on the card, but this has not been tested on such a card yet.</li>
+      </ul>
+
+      <h3 id="intel">Intel graphics</h3>
+      <p>You need an Intel Arc card (A or B series) or a Core Ultra processor with Arc graphics. Older Intel graphics (Iris Xe, UHD) are not used: Mimvox runs on the processor there.</p>
+      <ul>
+        <li>Keep the Intel graphics driver up to date.</li>
+        <li>Speech and voice training were tested on Windows with an Arc 140V. Linux is not tested yet. You can tell how it works in <a href="https://github.com/tarpetos/mimvox/issues/233">the GitHub issue about Intel graphics</a>.</li>
+        <li>On Linux, setup names the Level Zero package to install when it is missing.</li>
+        <li>A part that cannot use the Intel card runs on the processor, and the app says so.</li>
+      </ul>
+
+      <h3 id="mac">Mac</h3>
+      <p>Macs with Apple Silicon (M1 and later) and macOS 13 or later are supported. Voice training, VoxCPM2 and the built-in noise removal need macOS 14 or later. Mimvox was tested on a MacBook Pro with M5 Pro. Training is slower than on an NVIDIA or AMD card: expect several hours. Intel Macs are not supported, because PyTorch, the library the speech engine is built on, no longer has a new enough version for them.</p>
+
+      <h3 id="arm">ARM computers</h3>
+      <ul>
+        <li><strong>Linux on ARM64</strong> (ARM boards and servers) runs on the processor, or on an NVIDIA card. This was tested on an NVIDIA GB10 with speech, translation and voice training.</li>
+        <li><strong>Windows on ARM</strong> (Snapdragon laptops) has no version of Mimvox.</li>
+      </ul>
+
+      <h2 id="models">Memory for each model</h2>
+      <p>You choose which models to install, so you need room only for those you use. The table shows the most memory one model took at work, measured on an RTX 4070 on Linux with a text of 145 words or a recording of 60 seconds. Longer texts take a little more, and Windows keeps part of a card for the desktop.</p>
+      <div class="table">
+        <table>
+          <tr><th>Model</th><th>Video memory</th><th>RAM</th></tr>
+          <tr><td>OmniVoice</td><td>4.5 GB (5.7 GB with the native accent)</td><td>3.1 GB; 6.4-7.5 GB on the processor</td></tr>
+          <tr><td>VoxCPM2</td><td>6.1 GB</td><td>10.9 GB while it loads, also with a card (measured before version 0.14.0)</td></tr>
+          <tr><td>Chatterbox</td><td>3.2 GB</td><td>5.1 GB</td></tr>
+          <tr><td>ZONOS3-Mini</td><td>3.0 GB</td><td>3.1 GB</td></tr>
+          <tr><td>dots.tts</td><td>7.2 GB</td><td>6.4 GB</td></tr>
+          <tr><td>Qwen3-TTS</td><td>6.4 GB</td><td>6.0 GB</td></tr>
+          <tr><td>HolosTTS (Ukrainian)</td><td>1.2 GB (1.9 GB on a GTX 1650)</td><td>2.1 GB</td></tr>
+          <tr><td>Whisper (Edit, voice checks)</td><td>2.4 GB</td><td>2.2 GB; 5.1 GB on the processor</td></tr>
+          <tr><td>Translation (Edit)</td><td>5.6 GB; 1.8 GB with the smaller model</td><td>5.2 GB; 2.0 GB on the processor</td></tr>
+          <tr><td>Music removal</td><td>2.0 GB</td><td>1.6 GB; 2.5 GB on the processor</td></tr>
+          <tr><td>Voice training</td><td>5.8 GB (it takes less at a time on a smaller card)</td><td>2.6 GB</td></tr>
+          <tr><td>Voice matching (RVC), for trained voices</td><td>1.9 GB</td><td>2.1 GB</td></tr>
+          <tr><td>Character voices (Gemma 4 12B)</td><td>7.3 GB</td><td>6.9 GB</td></tr>
+        </table>
+      </div>
+      <p>Since version 0.14.0 VoxCPM2 needs about half as much RAM to load: on Windows about 8 GB in place of 16 GB.</p>
+      <p>These figures are a guide. Mimvox does not refuse a model because of them: it tries the graphics card, then the processor. If a model does not fit in the memory that is free at that moment, it is unloaded, and the app says which model could not run and what was short. Close other programs that use the graphics card or a lot of memory, or pick a smaller model.</p>
+      <p>Two parts depend on the card itself:</p>
+      <ul>
+        <li><strong>Character voices</strong> needs a graphics card with 10 GB, or a Mac.</li>
+        <li><strong>Better noise removal</strong> needs a graphics card. It is not offered on a computer without one.</li>
+      </ul>
+
+      <h2 id="small">A 4 GB card or 8 GB of RAM</h2>
+      <p>A laptop with a 4 GB card and 8 GB of RAM speaks with <strong>Chatterbox</strong>, and with HolosTTS (the <strong>Ukrainian speech</strong> part) for Ukrainian. OmniVoice does not fit there: Windows gives one program about 3.1 GB of such a card. Choose Chatterbox in the list when you run setup, see <a href="install">Install Mimvox and run setup</a>.</p>
+      <p>With less than 6 GB of video memory, the setup screen warns that training may run out of memory.</p>
+
+      <h2 id="cpu">Without a graphics card</h2>
+      <ul>
+        <li>A short sentence takes about 1 to 4 minutes.</li>
+        <li><strong>ZONOS3-Mini</strong> is the fastest model here: about 0.6 seconds of work for a second of speech on a desktop processor.</li>
+        <li>RAM, as a guide: about 12 GB for OmniVoice and 16 GB for VoxCPM2. With 8 GB, Chatterbox speaks.</li>
+        <li>Training a voice takes many hours. A voice also works without training, at once, see <a href="first-voice">Make your first voice</a>.</li>
+      </ul>
+
+      <h2 id="disk">Disk space</h2>
+      <div class="table">
+        <table>
+          <tr><th>What you install</th><th>Disk space</th><th>AMD card on Linux</th></tr>
+          <tr><td>The speech engine and one voice model</td><td>about 13 GB</td><td>about 22 GB</td></tr>
+          <tr><td>Everything</td><td>about 70 GB</td><td>about 91 GB</td></tr>
+        </table>
+      </div>
+      <p>Setup needs 4 GB more than that to be free. Each voice you make takes about 0.1 GB. You can install on another drive, and the setup screen shows the size of each part: see <a href="install">Install Mimvox and run setup</a>.</p>
+
+      <h2 id="microphone">Microphone</h2>
+      <p>A headset or a desk microphone 15-20 cm from your mouth works. You do not need one if you make the voice from recordings you have. For the room and the distance, see <a href="recording-quality">Get a clean recording</a>.</p>
+
+      <h2 id="network">Internet</h2>
+      <p>Setup downloads the speech engine and the models once: several GB, most of it from Hugging Face. After that the app works offline, with these exceptions:</p>
+      <ul>
+        <li>The first use of Normox, which writes numbers as words, downloads its models (27 MB). A new version of the app may fetch newer ones when it starts.</li>
+        <li>The app looks for a new version once per launch. You can turn that off, see <a href="updates">Updates, repair and moving the install</a>.</li>
+        <li>The commercial licence and helper computers use the network too, see <a href="consent-privacy">Consent, privacy and what the app sends</a>.</li>
+      </ul>
+
+      <h2 id="tested">What was tested</h2>
+      <p>Windows 11 with an NVIDIA RTX 4070 (daily), Windows 11 and Arch Linux with an AMD RX 9070 XT, and macOS on a MacBook Pro with M5 Pro. The other systems and cards are supported but less tested.</p>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="install">Install Mimvox and run setup</a></li>
+        <li><a href="voice-models">Choose a voice model</a></li>
+        <li><a href="helpers">More computers for the same work</a></li>
+        <li><a href="troubleshooting">Problems and fixes</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make the voice sound more like you | Mimvox docs</title>
+<meta name="description" content="How to make a cloned voice closer to your own, in order of effect: recording, training, the reference clip, the settings and the voice model.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/quality-tips">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Make the voice sound more like you">
+<meta property="og:description" content="How to make a cloned voice closer to your own, in order of effect: recording, training, the reference clip, the settings and the voice model.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/quality-tips">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="quality-tips">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Make the voice sound more like you</h1>
+      <p class="lede">What to change when the speech is similar to you but not close enough, starting with what helps most. Work down the page and listen after each step.</p>
+
+      <h2 id="recording">1. Start from a clean recording</h2>
+      <p>The voice copies what is in your recordings: noise, echo, a tired voice, a slow pace. No setting repairs that later.</p>
+      <ul>
+        <li><strong>Room:</strong> quiet, small and soft. A bedroom with a bed and curtains is better than an empty office. Switch off fans, music and notifications.</li>
+        <li><strong>Microphone:</strong> the same one for every part, also for parts you add later, 15 to 20 cm from your mouth and slightly to the side.</li>
+        <li><strong>System settings:</strong> turn off noise suppression, automatic gain, echo cancellation and "voice enhancement" if you can.</li>
+        <li><strong>Your voice:</strong> speak the way you want the copy to speak. A flat reading gives a flat voice. Record when you feel normal, not tired, ill or just awake.</li>
+        <li><strong>One session:</strong> read the parts one after another, so that the room, the microphone and your voice stay the same.</li>
+      </ul>
+      <p>When a take says <em>Please record again</em>, do it now, not after training. Do not use recordings of phone or video calls. If a take has some noise, compare <strong>Original</strong> and <strong>No noise</strong> next to <strong>Play take</strong>; on a clean recording keep <strong>Original</strong>, because the cleaned copy can sound slightly flatter. The full advice is on <a href="recording-quality">Get a clean recording</a>.</p>
+
+      <h2 id="amount">2. Record enough</h2>
+      <div class="table">
+        <table>
+          <tr><th>Preset</th><th>Reading</th><th>What you get</th></tr>
+          <tr><td><strong>Quick</strong></td><td>about 1 minute</td><td>A voice that speaks at once, without training. Similar to you, not the same.</td></tr>
+          <tr><td><strong>Standard</strong></td><td>about 6 to 7 minutes</td><td>Enough to train for a close match.</td></tr>
+          <tr><td><strong>Pro</strong></td><td>about 17 minutes</td><td>The best similarity and the most stable result.</td></tr>
+        </table>
+      </div>
+      <p>The same amounts apply to <a href="existing-recordings">recordings you already have</a>. Training needs at least 3 usable minutes. More than 20 minutes gives little extra, and six clean minutes are better than twenty noisy ones.</p>
+      <p>If you read your own text, look at <strong>Speech sound coverage</strong> and add sentences with the <strong>Missing sounds</strong>. The more sounds of the language the text has, the more complete the voice. See <a href="record">Record your voice</a>.</p>
+
+      <h2 id="train">3. Train the voice</h2>
+      <p>Without training, a voice is zero-shot: the voice model imitates you from one short clip. Training builds a model of your timbre (the colour of your voice) from all your recordings, and every phrase then goes through it.</p>
+      <p>This was measured with a speaker-similarity score (ECAPA), for one speaker and an English paragraph spoken with OmniVoice:</p>
+      <div class="table">
+        <table>
+          <tr><th>Compared with the speaker's real recordings</th><th>Similarity</th></tr>
+          <tr><td>Speech without training</td><td>about 0.81</td></tr>
+          <tr><td>Speech with the trained voice</td><td>about 0.94</td></tr>
+          <tr><td>The speaker's own real recordings, against each other</td><td>0.93</td></tr>
+        </table>
+      </div>
+      <p>Your voice and text will give other numbers. Leave <strong>Epochs</strong> on <strong>Auto</strong>: an epoch is one pass over your recordings, and Mimvox chooses their number from the length of what you recorded. After you add or replace recordings, train again so that they count. See <a href="train">Train a voice</a>.</p>
+
+      <h2 id="reference">4. Choose a better reference clip</h2>
+      <p>The reference clip is the short piece of your recordings that the voice model listens to. It sets the pace, the manner and the accent, also for a trained voice. Mimvox chooses it by itself, but your ear is the better judge.</p>
+      <ol class="steps">
+        <li>Open the voice menu at the top right and choose <strong>Manage voices</strong>.</li>
+        <li>Play the clip under <strong>Reference clip</strong>. A slow or halting clip makes a slow voice.</li>
+        <li>Press <strong>Choose…</strong> and play a few others. Look for <em>Natural pace</em> and few pauses.</li>
+        <li>Press <strong>Use this one</strong> on the clip that sounds like your relaxed, natural reading.</li>
+        <li>Generate the same sentence again and compare.</li>
+      </ol>
+      <figure class="shot"><img src="../screenshots/usage-voices-reference.png" alt="The Your voices screen: the clip in use is marked Slow with many pauses, and two other clips below it are marked Natural pace, one of them Recommended, each with a Use this one button" loading="lazy"><figcaption>The clip in use is slow. The recommended one below it has a natural pace.</figcaption></figure>
+      <p>A longer clip is not better here. The automatic clip is 15 to 20 seconds long, and the voice model uses up to 12 seconds of it. Clean and natural is what counts.</p>
+      <p>If none of your recordings has a good clip, press <strong>Use other recordings</strong> and add more files of the same person. Leave <strong>Remove background music</strong> ticked when there is music under the voice: music makes the copy sound metallic. It cannot take out a second speaker. See <a href="voices">Manage voices and reference clips</a>.</p>
+
+      <h2 id="style">5. Set Voice match and Expressiveness</h2>
+      <p>Both are in the Style panel of <strong>Speak</strong>. The defaults are the tested settings, so change them only when you hear a reason to.</p>
+      <ul>
+        <li><strong>Voice match</strong> (<em>Natural</em> to <em>Closest to me</em>, default 1.00) sets how strongly the trained model pulls the sound towards your recordings. It works only with a trained voice. If you lowered it, raise it again.</li>
+        <li><strong>Expressiveness</strong> (<em>Steady</em> to <em>Lively</em>, default 0.80; 0.60 in Book) changes phrasing and pauses. Lower is flatter and steadier. VoxCPM2 and dots.tts do not use it, so it is not shown with them.</li>
+        <li><strong>Quality:</strong> <strong>Best</strong> has the richest detail. <strong>Fast</strong> is slightly less clean. It is shown with OmniVoice and VoxCPM2, and with the native accent of a voice that is not trained.</li>
+      </ul>
+      <p>More about these settings is on <a href="speak">Turn text into speech</a>.</p>
+
+      <h2 id="model">6. Try another voice model</h2>
+      <p>The voice models differ in how close they stay to a voice. <strong>Auto</strong> picks the installed model that speaks the language most clearly, which is not always the closest one to you.</p>
+      <ul>
+        <li><strong>In English</strong>, try Chatterbox. It is often closer to your voice, and about 3 times slower than OmniVoice.</li>
+        <li><strong>In another language than your recording</strong>, try VoxCPM2. It often stays closest to your voice, and is about 7 times slower than OmniVoice.</li>
+        <li><strong>In Ukrainian</strong>, HolosTTS places the stress exactly but keeps less of your voice. OmniVoice sounds closer to it and guesses the stress. With a trained voice, HolosTTS gets your timbre back from the trained model.</li>
+      </ul>
+      <p>Generate the same text with each and compare them by ear. The sizes and languages are on <a href="voice-models">Choose a voice model</a>.</p>
+
+      <h2 id="languages">7. Speaking another language</h2>
+      <p>The voice keeps the accent of its reference clip. A voice with an English clip speaks Ukrainian with a slight English colour.</p>
+      <ul>
+        <li><strong>Any language:</strong> add a clip of yourself speaking it, with <strong>Other languages</strong>, <strong>Add a language</strong>. About 10 seconds is best; 3 to 40 seconds of speech work.</li>
+        <li><strong>English:</strong> or choose <strong>Accent</strong>, <strong>Native (American)</strong>. A native speaker says the text and it gets your timbre. The speaker's calm delivery then replaces your own manner. ZONOS3-Mini has no such choice: it always reads with the accent of the language.</li>
+        <li><strong>A trained voice:</strong> Mimvox caps <strong>Voice match</strong> at 0.3 in languages you did not record in, so that the words stay clear. In one measurement in Ukrainian with an English voice this lowered the similarity only from 0.87 to 0.84.</li>
+      </ul>
+      <p>The steps are on <a href="other-languages">Speak another language</a>.</p>
+
+      <h2 id="edit">For files in Edit</h2>
+      <p><strong>Convert voice</strong> works best on a clean recording of speech. In an audio file, music and noise are converted along with the voice; in a video the voice is separated first. A trained voice comes closer than one that is not. See <a href="convert-respeak">Convert a voice or re-speak a recording</a>.</p>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="recording-quality">Get a clean recording</a></li>
+        <li><a href="train">Train a voice</a></li>
+        <li><a href="voices">Manage voices and reference clips</a></li>
+        <li><a href="voice-models">Choose a voice model</a></li>
+        <li><a href="troubleshooting">Problems and fixes</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

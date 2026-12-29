@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convert a voice or re-speak a recording | Mimvox docs</title>
+<meta name="description" content="Put your voice into an existing recording: keep the delivery with Convert voice, or change the words with Re-speak.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/convert-respeak">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Convert a voice or re-speak a recording">
+<meta property="og:description" content="Put your voice into an existing recording: keep the delivery with Convert voice, or change the words with Re-speak.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/convert-respeak">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="convert-respeak">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Convert a voice or re-speak a recording</h1>
+      <p class="lede">Two modes of Edit put your voice into a recording in the same language. Convert voice keeps the performance and changes the voice. Re-speak lets you change the words and says them again.</p>
+
+      <h2 id="which">Which one to use</h2>
+      <div class="table">
+        <table>
+          <tr><th></th><th>Convert voice</th><th>Re-speak</th></tr>
+          <tr><td>Words</td><td>Stay as they are</td><td>You can edit, delete and translate them</td></tr>
+          <tr><td>Delivery and pace</td><td>Those of the original recording</td><td>Those of your own voice</td></tr>
+          <tr><td>Length</td><td>Exactly the original</td><td>The original, or your natural pace</td></tr>
+          <tr><td>Voice</td><td>Any; a trained one comes closer</td><td>Any</td></tr>
+          <tr><td>Use it when</td><td>The recording is good and only the voice should change</td><td>There is a wrong word, or a line to take out or put another way</td></tr>
+        </table>
+      </div>
+      <p>To translate a whole video, use <a href="dub-video">Translate and dub a video</a>. To change one speaker of several, or a part of a recording, use <a href="studio">Studio</a>.</p>
+      <aside class="note stop">
+        <p><strong>Use only your own voice, or a voice whose owner gave you explicit permission.</strong> This applies to the recordings you put into Edit too. See <a href="consent-privacy">Consent, privacy and what the app sends</a>.</p>
+      </aside>
+
+      <h2 id="convert">Convert the voice</h2>
+      <ol class="steps">
+        <li>Pick the new voice at the top right of the window.</li>
+        <li>Open <strong>Edit</strong>, drop the recording on the window and choose <strong>Convert voice</strong>.</li>
+        <li>If the app shows <strong>Install</strong> under the modes, press it. The table below says what is needed.</li>
+        <li>For a video, check the <strong>Output</strong> choices.</li>
+        <li>Press <strong>Render</strong>. If something else is being made, the button reads <strong>Add to queue</strong>.</li>
+      </ol>
+
+      <h3 id="trained">Trained and untrained voices</h3>
+      <div class="table">
+        <table>
+          <tr><th>Voice</th><th>How it is converted</th><th>Module it needs</th></tr>
+          <tr><td>Trained</td><td>With its own model, made from your recordings. The match is closer.</td><td>Voice training, about 5.3 GB</td></tr>
+          <tr><td>Not trained</td><td>From its short sample, with no training (called zero-shot).</td><td>Native accent, about 1.1 GB</td></tr>
+        </table>
+      </div>
+      <p>For a voice that is not trained, the mode recommends training and has a <strong>Go to Train</strong> button. See <a href="train">Train a voice</a>.</p>
+
+      <h3 id="convert-options">Options and limits</h3>
+      <ul>
+        <li><strong>An audio file:</strong> music and background noise are converted along with the voice, because they are not separated. Use a clean recording of speech.</li>
+        <li><strong>A video:</strong> the voice is separated first, so the music is not garbled, and the background is mixed back in. This is <strong>Keep background music and sounds</strong>, which needs the Music removal module (about 0.9 GB). Without that module the whole sound track is converted, music included, and a notice says so. You can also choose <strong>Video with new voice</strong> or <strong>Audio only</strong>: see <a href="dub-video#output">the Output choices</a>.</li>
+        <li><strong>Style:</strong> <strong>Speed</strong> and <strong>Expressiveness</strong> do not apply, because the original pace is kept. With an untrained voice the whole <strong>Style</strong> panel is hidden.</li>
+      </ul>
+
+      <h2 id="respeak">Re-speak with other words</h2>
+      <ol class="steps">
+        <li>Pick your voice at the top right of the window.</li>
+        <li>Open <strong>Edit</strong>, drop the recording on the window and choose <strong>Re-speak</strong>.</li>
+        <li>Set <strong>Spoken language</strong>, or leave it on <strong>Auto-detect</strong>.</li>
+        <li>If you want the text in another language, tick <strong>Translate the transcript</strong> and pick <strong>To</strong>. This needs the Translation module (about 1.6 GB).</li>
+        <li>Press <strong>Transcribe</strong>. The speech appears as lines you can edit, with their times.</li>
+        <li>Fix the words. The trash button removes a line, and an empty line is skipped.</li>
+        <li>Press <strong>Render</strong>.</li>
+      </ol>
+      <aside class="note warn">
+        <p><strong>Transcribing again replaces your edits.</strong> To use another language or turn the translation on, press <strong>Change</strong> on the <strong>Transcription</strong> line, then <strong>Transcribe again</strong>.</p>
+      </aside>
+
+      <h3 id="respeak-options">Options</h3>
+      <p>After the transcription, the settings fold into one line each. Press <strong>Change</strong> to open one.</p>
+      <ul>
+        <li><strong>Keep original timing</strong>, under <strong>Output</strong>. On, each line is fitted into its original time and may be sped up. Off, the lines are spoken at your natural pace, one after the other. It is on at first for a video and off for an audio file, and always on when the result is a video. See <a href="dub-video#timing">how the timing works</a>.</li>
+        <li><strong>Output</strong> of a video: a video or audio only, the background music, and subtitles with your edited text. See <a href="dub-video#output">the Output choices</a>.</li>
+        <li><strong>Accent</strong> appears when the text is English and your voice has no English clip. See <a href="other-languages">Speak another language</a>.</li>
+        <li><strong>Speech marks</strong> such as <code>[laugh]</code> work in the lines. See <a href="speech-marks">Speech marks</a>.</li>
+        <li><strong>Save subtitles…</strong> above the lines saves them as a subtitle file. See <a href="subtitles#file">Save a subtitle file</a>.</li>
+      </ul>
+      <p>Mimvox keeps the transcript and your edits when you switch modes, open another file or restart the app. Each mode has a transcript of its own.</p>
+
+      <h2 id="result">Find the result</h2>
+      <p>The finished card and <strong>Results</strong> have <strong>Original</strong> and <strong>Result</strong> to compare the two, <strong>Export as…</strong>, and a button that shows the file in its folder. Your original file is not changed. See <a href="edit#results">Results and export in Edit</a>.</p>
+
+      <h2 id="problems">When it does not work</h2>
+      <ul>
+        <li><strong>The converted voice does not sound enough like you.</strong> Train the voice, and use a clean recording. See <a href="quality-tips">Make the voice sound more like you</a>.</li>
+        <li><strong>Music sounds broken after Convert voice.</strong> The file was audio, so the music was converted too. <a href="studio">Studio</a> can change the voice and leave the music alone.</li>
+        <li><strong>The app says your voice cannot speak the language of the text.</strong> Tick <strong>Translate the transcript</strong> and transcribe again, use Translate &amp; dub, or install a <a href="voice-models">voice model</a> that speaks it.</li>
+        <li><strong>The words are written down badly.</strong> Set <strong>Spoken language</strong> yourself. For 19 languages, such as Georgian, Khmer and Hebrew, Edit then offers to install <strong>Omnilingual ASR</strong> (about 3.9 GB).</li>
+      </ul>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="edit">Edit: what it does and which files it takes</a></li>
+        <li><a href="train">Train a voice</a></li>
+        <li><a href="dub-video">Translate and dub a video</a></li>
+        <li><a href="studio">Studio: change voices, music and effects</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

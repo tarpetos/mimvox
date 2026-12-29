@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make a voice from recordings you have | Mimvox docs</title>
+<meta name="description" content="Make a voice from voice memos, a podcast or a video of one person, without reading anything aloud: which files work and how much speech you need.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/existing-recordings">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Make a voice from recordings you have">
+<meta property="og:description" content="Make a voice from voice memos, a podcast or a video of one person, without reading anything aloud: which files work and how much speech you need.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/existing-recordings">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="existing-recordings">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Make a voice from recordings you have</h1>
+      <p class="lede">If you have audio or video of one person, you can make a voice from it without reading anything aloud. One clean minute of speech is enough for a voice that speaks.</p>
+      <aside class="note stop">
+        <p><strong>Clone only your own voice,</strong> or the voice of a person who gave you explicit permission for it. A recording being public, such as a video or a podcast, is not permission. See <a href="consent-privacy">Consent, privacy and what the app sends</a>.</p>
+      </aside>
+
+      <h2 id="make">Make the voice</h2>
+      <ol class="steps">
+        <li>Open <strong>Voice</strong>, then <strong>Record</strong>.</li>
+        <li>Drop your files on the card <strong>Use recordings you already have</strong>, or press <strong>Choose files…</strong>.</li>
+        <li>The app asks <em>Whose voice is in these files?</em> Choose <strong>A new voice</strong> and type its name, or choose <strong>More recordings of</strong> the active voice.</li>
+        <li>Press <strong>Create the voice</strong> or <strong>Add to this voice</strong>, and wait while the files are checked and cleaned.</li>
+        <li>The card says how much clean speech the voice has. Press <strong>Speak with it</strong>, or <strong>Train a closer copy</strong> when it is offered.</li>
+      </ol>
+      <figure class="shot"><img src="../screenshots/usage-record-files.png" alt="The dialog Whose voice is in these files, with the names of two files, A new voice chosen with a name filled in, and More recordings of My voice below it" loading="lazy"><figcaption>The app asks whose voice is in the files.</figcaption></figure>
+      <p>Files dropped on <strong>Speak</strong> or on <strong>Voice</strong> &gt; <strong>Train</strong>, and several files dropped on <strong>Edit</strong>, open the same dialog.</p>
+
+      <h2 id="whose">A new voice, or more recordings of one you have</h2>
+      <ul>
+        <li><strong>A new voice</strong> is the usual choice. The files become a voice of their own, named after the first file until you change it.</li>
+        <li><strong>More recordings of</strong> the active voice: only when it is the same person. The files join that voice's recordings. This is chosen already when the active voice is still empty.</li>
+      </ul>
+
+      <h2 id="how-much">How much speech you need</h2>
+      <div class="table">
+        <table>
+          <tr><th>Clean speech</th><th>What you can do</th></tr>
+          <tr><td>One minute</td><td><strong>Speak with it</strong>: the voice speaks at once, without training.</td></tr>
+          <tr><td>Three minutes or more</td><td><strong>Train a closer copy</strong> is offered too. See <a href="train">Train a voice</a>.</td></tr>
+          <tr><td>Six to seven minutes</td><td>As much as the Standard reading, the amount that training was tested with.</td></tr>
+          <tr><td>20 minutes</td><td>The most that is used. More would give little extra.</td></tr>
+        </table>
+      </div>
+      <p>It is the clean speech that counts, not the length of the files. Six clean minutes are better than twenty noisy ones.</p>
+
+      <h2 id="files">Which files work</h2>
+      <ul>
+        <li><strong>Audio:</strong> WAV, MP3, M4A, AAC, FLAC, OGG, Opus, AIFF, and WMA when your ffmpeg (the program that reads media files) can decode it.</li>
+        <li><strong>Video:</strong> MP4, MKV, MOV, WebM and AVI. Only the sound is used.</li>
+      </ul>
+      <p>For a good voice, choose files where:</p>
+      <ul>
+        <li>only this person speaks. The app cannot take a second speaker out;</li>
+        <li>there is little noise and echo, and no music if you can avoid it;</li>
+        <li>the sound is not from a phone call, a video call or another strongly compressed source.</li>
+      </ul>
+
+      <h2 id="what-happens">What the app does with the files</h2>
+      <p>Silence is cut, the loudness is evened out, and the files are joined and stored in the voice. Background music is removed when that is turned on: see <a href="voices#music">Remove background music</a>. Files with no clear speech are left out, and the card lists them.</p>
+      <p><strong>The language is heard in the files.</strong> A new voice gets the language that is spoken or sung in them, not the <strong>Reading language</strong> on the same page. The card says, for example, <em>Language: Chinese (heard in the files).</em> When the app is not sure, or Whisper (the part that recognises speech) is not installed, the voice takes the reading language. Files added to an empty voice set its language in the same way. A voice that already has recordings keeps its own.</p>
+
+      <h2 id="other-ways">Other ways to use a file</h2>
+      <ul>
+        <li><strong>In place of one part of a reading:</strong> see <a href="record#import">Use a file for a part</a>.</li>
+        <li><strong>Only for the reference clip,</strong> without touching the recordings of a voice: see <a href="voices#other-recordings">Make a reference clip from other recordings</a>.</li>
+      </ul>
+
+      <h2 id="problems">If the files are not used</h2>
+      <ul>
+        <li><em>These files could not be used. Try other files.</em> No clear speech was found, or the files cannot be read.</li>
+        <li><em>This file has no audio track.</em> The video has no sound.</li>
+        <li><strong>The voice sounds metallic or noisy.</strong> The source has noise, music or echo. Use cleaner files, or <a href="voices#choose">choose another reference clip</a>.</li>
+      </ul>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="record">Record your voice</a></li>
+        <li><a href="voices">Manage voices and reference clips</a></li>
+        <li><a href="train">Train a voice</a></li>
+        <li><a href="quality-tips">Make the voice sound more like you</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,1305 @@
+{
+ "screens": [
+  {
+   "id": "settings",
+   "area": "Settings",
+   "title": "Settings",
+   "scene": "settings_general",
+   "about": "Opens from the status button at the top right. Changes are saved and applied at once. Here the **General** section is open.",
+   "ignore": [
+    "settings-scrim",
+    "settings-dialog",
+    "side-toggle",
+    "speak-.*",
+    "autoplay",
+    "generate",
+    ".*-hit",
+    "quality-pick-.*"
+   ],
+   "groups": [
+    {
+     "title": "The engine",
+     "pins": [
+      {
+       "sel": "settings-engine",
+       "name": "State of the engine",
+       "what": "What the engine is doing, the device it runs on and the state of the voice models. When the engine has stopped, a **Retry** button appears here.",
+       "go": "settings-engine"
+      },
+      {
+       "sel": "settings-close",
+       "name": "Close",
+       "what": "Closes Settings. Every change is already saved.",
+       "more": "window#settings"
+      }
+     ]
+    },
+    {
+     "title": "General",
+     "pins": [
+      {
+       "sel": "settings-general-fold",
+       "name": "General",
+       "what": "Opens and closes this section. Settings opens on the section you left open, or on **Modules** when a part you need is missing or turned off.",
+       "more": "window#settings"
+      },
+      {
+       "sel": "language-pill",
+       "name": "Language of the app",
+       "what": "Changes the language of every screen, message and release note. The language your voice speaks is a separate setting.",
+       "go": "settings-language"
+      },
+      {
+       "sel": [
+        "=Keep the computer awake",
+        "keep-awake"
+       ],
+       "name": "Keep the computer awake",
+       "what": "On at first. No sleep while speech is made, a book is read, a voice trains, or Edit or Design works. The screen can still turn off.",
+       "more": "window#settings"
+      },
+      {
+       "sel": [
+        "=Play results as they are made",
+        "n~When off, results.*",
+        [
+         942,
+         342,
+         38,
+         22
+        ]
+       ],
+       "name": "Play results as they are made",
+       "what": "On at first: new speech starts to play by itself. When off, as here, results are made in silence and wait until you press Play.",
+       "more": "window#settings"
+      },
+      {
+       "sel": [
+        "data-path",
+        "data-free"
+       ],
+       "name": "Data folder",
+       "what": "Where your voices, recordings and results are, together with the speech engine and its models. Below it is the free space on that drive.",
+       "more": "data-folder#where"
+      },
+      {
+       "sel": "data-move",
+       "what": "Moves the whole data folder, for example to another drive. Pick an empty folder outside the current one. It is grey while the engine is not ready.",
+       "go": "settings-move"
+      }
+     ]
+    },
+    {
+     "title": "Other sections",
+     "pins": [
+      {
+       "sel": "settings-modules-fold",
+       "name": "Modules",
+       "what": "The voice models and other optional parts: install, turn off, remove, and repair the installation.",
+       "go": "settings-modules"
+      },
+      {
+       "sel": "settings-receivers-fold",
+       "name": "Helper computers",
+       "what": "Other computers, or a second graphics card, that make speech for this one.",
+       "go": "helpers"
+      },
+      {
+       "sel": "settings-licence-fold",
+       "name": "Commercial licence",
+       "what": "Your licence for paid work, and **Check a file**, which looks for the mark of Mimvox in a file.",
+       "go": "licence"
+      },
+      {
+       "sel": "settings-api-fold",
+       "name": "API",
+       "what": "Lets scripts and other programs use Mimvox. It is off until you turn it on.",
+       "go": "settings-api"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "settings-language",
+   "area": "Settings",
+   "title": "Language of the app",
+   "scene": "language_menu",
+   "about": "Choose the language of the screens, the messages and the release notes. The list has 16 languages; scroll for the rest.",
+   "region": [
+    720,
+    271,
+    260,
+    540
+   ],
+   "ignore": [
+    "language-scrim",
+    "language-pl"
+   ],
+   "groups": [
+    {
+     "title": "Language",
+     "pins": [
+      {
+       "sel": "language-system",
+       "what": "Follows the language of your computer.",
+       "more": "window#language"
+      },
+      {
+       "sel": "language-list",
+       "name": "Languages",
+       "what": "Pick one and the whole app changes to it. This does not change the language that your voice speaks.",
+       "more": "window#language"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "settings-engine",
+   "area": "Settings",
+   "title": "The engine stopped",
+   "scene": "settings_engine_stopped",
+   "about": "The top of Settings when the speech engine is not running. The status button at the top right shows the same state.",
+   "region": [
+    322,
+    94,
+    676,
+    75
+   ],
+   "ignore": [
+    "settings-scrim",
+    "settings-dialog",
+    "side-toggle",
+    "speak-.*",
+    "autoplay",
+    "generate",
+    ".*-hit",
+    "quality-pick-.*"
+   ],
+   "groups": [
+    {
+     "title": "The engine",
+     "pins": [
+      {
+       "sel": "settings-engine",
+       "name": "What happened",
+       "what": "The state of the engine and the reason, when it is known. For example, another Mimvox or mimvox-server uses the same data folder: close that one first.",
+       "more": "troubleshooting#engine"
+      },
+      {
+       "sel": "settings-engine-retry",
+       "what": "Starts the engine again. The log starts fresh at every start of the engine, so copy it first if you want to report the problem.",
+       "more": "troubleshooting#engine-stopped"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "settings-move",
+   "area": "Settings",
+   "title": "Move your data",
+   "scene": "move_confirm",
+   "about": "Appears after **Move data…**, once you have picked a folder. In this picture the move is not possible, and the yellow note says why.",
+   "region": [
+    420,
+    255,
+    480,
+    310
+   ],
+   "ignore": [
+    "relocate-layer",
+    "settings-.*-fold",
+    "data-move",
+    "settings-scrim",
+    "settings-dialog",
+    "side-toggle",
+    "speak-.*",
+    "autoplay",
+    "generate",
+    ".*-hit",
+    "quality-pick-.*"
+   ],
+   "groups": [
+    {
+     "title": "Before the move",
+     "pins": [
+      {
+       "sel": [
+        "=Everything moves to:",
+        "=/mnt/d/Voices/mimvox"
+       ],
+       "name": "The new folder",
+       "what": "A folder called mimvox inside the one you picked. Everything in the data folder goes there: voices, results, the engine and the models.",
+       "more": "updates#move"
+      },
+      {
+       "sel": "n~.* to move\\. .*",
+       "name": "How much moves",
+       "what": "The size of your data and the free space on the new drive. When there is too little space, **Move** stays grey.",
+       "more": "updates#move"
+      },
+      {
+       "sel": "n~The data folder is fixed.*",
+       "name": "Why it cannot move",
+       "what": "Shown only when something is in the way. Here the folder was set outside the app, in the variable MIMVOX_DATA. A training, or speech being made in Speak, also stops a move until it ends.",
+       "more": "updates#move"
+      },
+      {
+       "sel": "Cancel",
+       "what": "Closes this window. Your data stays where it is.",
+       "more": "updates#move"
+      },
+      {
+       "sel": "Move",
+       "what": "Copies everything, checks the copy, and only then deletes the old one. On the same drive the folder is renamed instead. The engine stops meanwhile, so first pause a book and let other work end. Keep the app open: it can take several minutes.",
+       "more": "updates#move"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "settings-move-failed",
+   "area": "Settings",
+   "title": "The move did not finish",
+   "scene": "move_failed",
+   "about": "Appears when moving the data folder failed.",
+   "region": [
+    420,
+    316,
+    480,
+    190
+   ],
+   "ignore": [
+    "relocate-layer",
+    "settings-.*-fold",
+    "data-move",
+    "settings-scrim",
+    "settings-dialog",
+    "side-toggle",
+    "speak-.*",
+    "autoplay",
+    "generate",
+    ".*-hit",
+    "quality-pick-.*"
+   ],
+   "groups": [
+    {
+     "title": "The result",
+     "pins": [
+      {
+       "sel": "n~The move failed.*",
+       "name": "The reason",
+       "what": "Why the move ended, here too little space on the new drive.",
+       "more": "updates#move"
+      },
+      {
+       "sel": "n~Your data is still.*",
+       "name": "Your data is safe",
+       "what": "Nothing was deleted from the old folder. Mimvox goes on working with it.",
+       "more": "updates#move"
+      },
+      {
+       "sel": "Close",
+       "what": "Closes the message. When the cause is gone, start the move to the same folder again: it goes on where it stopped.",
+       "more": "updates#move"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "settings-modules",
+   "area": "Settings",
+   "title": "Modules",
+   "scene": "settings_modules",
+   "about": "The optional parts of the speech engine, one row each. Scroll the list for training, translation, music removal and more.",
+   "region": [
+    322,
+    250,
+    676,
+    524
+   ],
+   "ignore": [
+    "settings-scrim",
+    "settings-dialog",
+    "side-toggle",
+    "speak-.*",
+    "autoplay",
+    "generate",
+    ".*-hit",
+    "quality-pick-.*"
+   ],
+   "groups": [
+    {
+     "title": "The list",
+     "pins": [
+      {
+       "sel": "settings-modules-fold",
+       "name": "Modules",
+       "what": "Shows how many parts are on, off and not installed. Scroll down for the other parts. At the very end, under **Something does not work?**, is the **Repair** button.",
+       "go": "settings-modules-more"
+      },
+      {
+       "sel": [
+        "=OmniVoice",
+        "=On",
+        "n~Voice cloning in 70.*"
+       ],
+       "name": "A module",
+       "what": "Its name, its state (**On**, **Off** or **Not installed**) and what it is for. OmniVoice does not work in Commercial mode; the other voice-cloning models do.",
+       "more": "install#voice-parts"
+      },
+      {
+       "sel": "~module-toggle-.*",
+       "name": "Turn off",
+       "what": "Stops using the part but keeps its files. **Turn on** brings it back. The engine restarts, so the button is grey while a book is read, a voice trains or speech is made. It is also grey for the only voice-cloning model, as here.",
+       "more": "install#modules"
+      },
+      {
+       "sel": "~module-remove-.*",
+       "name": "Remove",
+       "what": "Deletes the part to free the disk, after a question. It is grey for the only voice-cloning model, as here, because one must always stay, and while Mimvox is working.",
+       "go": "settings-modules-remove"
+      },
+      {
+       "sel": "~module-install-.*",
+       "name": "Install",
+       "what": "Downloads and adds the part in the background. The engine restarts by itself when it is done. You can also install a part on the screen that needs it.",
+       "go": "settings-modules-installing"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "settings-modules-more",
+   "area": "Settings",
+   "title": "Modules: other parts",
+   "scene": "settings_modules.low",
+   "about": "The picture shows the lower part of the page: the parts below the voice-cloning models. **Character voices** and **Repair** come after them, on the next screen.",
+   "region": [
+    322,
+    60,
+    676,
+    740
+   ],
+   "ignore": [
+    "settings-scrim",
+    "settings-dialog",
+    "side-toggle",
+    "speak-.*",
+    "autoplay",
+    "generate",
+    ".*-hit",
+    "quality-pick-.*",
+    "module-install-.*",
+    "module-remove-.*",
+    "module-toggle-(?!ukrainian).*"
+   ],
+   "groups": [
+    {
+     "title": "Voice and translation",
+     "pins": [
+      {
+       "sel": [
+        "=Voice training",
+        "n~Train your voice: .*"
+       ],
+       "name": "Voice training",
+       "what": "Trains a voice on your recordings, applies trained voices, and is needed for **Convert voice** in Edit with a trained voice.",
+       "more": "install#more-parts"
+      },
+      {
+       "sel": [
+        "=Translation",
+        "n~Edit's Translate & dub .*"
+       ],
+       "name": "Translation",
+       "what": "Translates the speech of a video or a recording for **Translate & dub** in Edit.",
+       "more": "install#more-parts"
+      },
+      {
+       "sel": [
+        "=Better translation",
+        "n~Fewer mistranslations .*"
+       ],
+       "name": "Better translation",
+       "what": "A larger model with fewer mistranslations in Edit. It is installed only on a computer with an NVIDIA, AMD or Intel graphics card.",
+       "more": "install#more-parts"
+      },
+      {
+       "sel": [
+        "=Native accent",
+        "n~English with a native accent.*"
+       ],
+       "name": "Native accent",
+       "what": "English with a native accent. Also **Convert voice** in Edit for voices that are not trained.",
+       "more": "install#more-parts"
+      }
+     ]
+    },
+    {
+     "title": "Sound and recognition",
+     "pins": [
+      {
+       "sel": [
+        "=Music removal",
+        "n~Keeps only the voice: .*"
+       ],
+       "name": "Music removal",
+       "what": "Separates a voice from what plays behind it. Edit then keeps the background of a video, and clips for a voice come out clean.",
+       "more": "install#more-parts"
+      },
+      {
+       "sel": [
+        "=Omnilingual ASR",
+        "n~Writes down speech in 19 .*"
+       ],
+       "name": "Omnilingual ASR",
+       "what": "Writes down speech in 19 languages that Whisper gets wrong, such as Georgian, Burmese, Khmer and Lao. Used for the words of a voice's sample and in Edit.",
+       "more": "install#more-parts"
+      },
+      {
+       "sel": [
+        "=Speech, music and effects",
+        "n~Splits a recording .*"
+       ],
+       "name": "Speech, music and effects",
+       "what": "Splits a recording into tracks: each speaker, the music and the other sounds. **Studio** in Edit needs it.",
+       "more": "install#more-parts"
+      },
+      {
+       "sel": [
+        "=Better noise removal",
+        "n~Cleaner recordings .*"
+       ],
+       "name": "Better noise removal",
+       "what": "Cleans recordings better than the built-in noise removal. It needs a graphics card and is not in the list on a computer without one.",
+       "more": "install#more-parts"
+      }
+     ]
+    },
+    {
+     "title": "Ukrainian",
+     "pins": [
+      {
+       "sel": [
+        "=Ukrainian speech",
+        "n~Ukrainian with exact .*"
+       ],
+       "name": "Ukrainian speech",
+       "what": "Speaks Ukrainian with exact word stress in Speak, Book and Edit. **Off** means that its files are here and the part is not used.",
+       "more": "install#more-parts"
+      },
+      {
+       "sel": "module-toggle-ukrainian",
+       "what": "Uses the part again. Nothing is downloaded. The engine restarts.",
+       "more": "install#modules"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "settings-modules-remove",
+   "area": "Settings",
+   "title": "Remove a module",
+   "scene": "settings_modules_confirm_remove.low",
+   "about": "The question after you press **Remove** next to a part. The picture shows the lower part of the page; the question is in the last row.",
+   "region": [
+    745,
+    745,
+    240,
+    50
+   ],
+   "ignore": [],
+   "groups": [
+    {
+     "title": "The question",
+     "pins": [
+      {
+       "sel": "~module-keep-.*",
+       "name": "Keep",
+       "what": "Nothing is deleted.",
+       "more": "install#modules"
+      },
+      {
+       "sel": "~module-remove-yes-.*",
+       "name": "Remove",
+       "what": "Deletes the files of the part, and the engine restarts. To use the part again, you have to download it again.",
+       "more": "install#modules"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "settings-modules-installing",
+   "area": "Settings",
+   "title": "A module is installing",
+   "scene": "settings_modules_installing",
+   "about": "The steps of an install, shown in **Modules**. You can close Settings: the banner under the top bar shows the progress too.",
+   "ignore": [
+    "settings-scrim",
+    "settings-dialog",
+    "side-toggle",
+    "speak-.*",
+    "autoplay",
+    "generate",
+    ".*-hit",
+    "quality-pick-.*",
+    "settings-.*",
+    "module-install-.*"
+   ],
+   "groups": [
+    {
+     "title": "Progress",
+     "pins": [
+      {
+       "sel": [
+        "=System tools",
+        "=Speech recognition (Whisper)",
+        "=Finishing"
+       ],
+       "name": "Steps",
+       "what": "A tick is a finished step and a blue dot is the current one. Parts that are already installed are skipped.",
+       "more": "install#modules"
+      },
+      {
+       "sel": [
+        340,
+        553,
+        640,
+        15
+       ],
+       "name": "Download",
+       "what": "How much of the current part has arrived. If the internet breaks off, the next try goes on from here.",
+       "more": "install#stops"
+      },
+      {
+       "sel": [
+        "=== Speech model ==",
+        "n~model\\.safetensors.*"
+       ],
+       "name": "Last lines of the log",
+       "what": "What setup is doing right now, in technical words. The whole log is in logs/setup.log in the data folder.",
+       "more": "install#stops"
+      },
+      {
+       "sel": [
+        "module-toggle-omnivoice",
+        "module-remove-omnivoice"
+       ],
+       "name": "Turn off, Remove",
+       "what": "Grey while setup runs. So are the **Install** buttons of the other parts.",
+       "more": "install#modules"
+      }
+     ]
+    },
+    {
+     "title": "Banner",
+     "pins": [
+      {
+       "sel": "runtime-cancel",
+       "name": "Cancel",
+       "what": "Stops the install. What has been downloaded is kept, and the next install goes on where it stopped.",
+       "more": "install#stops"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "settings-repair-ask",
+   "area": "Settings",
+   "title": "Modules: the end of the list",
+   "scene": "settings_modules_confirm_repair.end",
+   "about": "The picture shows the end of the **Modules** list: **Character voices** and, last, **Repair**. Here **Repair** was pressed and the app asks before it starts.",
+   "region": [
+    322,
+    570,
+    676,
+    190
+   ],
+   "ignore": [
+    "settings-scrim",
+    "settings-dialog",
+    "side-toggle",
+    "speak-.*",
+    "autoplay",
+    "generate",
+    ".*-hit",
+    "quality-pick-.*"
+   ],
+   "groups": [
+    {
+     "title": "Character voices",
+     "pins": [
+      {
+       "sel": [
+        "=Character voices",
+        "n~Book reads men's and women's.*"
+       ],
+       "name": "Character voices",
+       "what": "Lets a book read men's and women's lines in their own voices: it finds who speaks each line. It needs a graphics card with 10 GB or a Mac.",
+       "more": "install#more-parts"
+      },
+      {
+       "sel": "module-install-cast",
+       "name": "Install",
+       "what": "Downloads and adds the part in the background. The engine restarts by itself when it is done.",
+       "go": "settings-modules-installing"
+      }
+     ]
+    },
+    {
+     "title": "Something does not work?",
+     "pins": [
+      {
+       "sel": [
+        "=Something does not work?",
+        "n~Everything installed is made again.*"
+       ],
+       "name": "The question",
+       "what": "**Repair** puts the speech engine and the installed modules together again. What is broken or missing is downloaded, so it takes a while and needs the internet. Your voices, books, results and settings stay as they are.",
+       "more": "updates#repair"
+      },
+      {
+       "sel": "repair-cancel",
+       "name": "Cancel",
+       "what": "Nothing is repaired, and the plain **Repair** button comes back.",
+       "more": "updates#repair"
+      },
+      {
+       "sel": "repair-yes",
+       "name": "Repair",
+       "what": "Starts the repair. The steps are shown as they run. If one fails, what could not be repaired stays as it was.",
+       "go": "settings-repair"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "settings-repair",
+   "area": "Settings",
+   "title": "A repair that failed",
+   "scene": "settings_modules_repair_failed",
+   "about": "A repair has ended with an error. **Repair** makes the engine and all installed parts again; its button is at the end of the **Modules** list.",
+   "ignore": [
+    "settings-scrim",
+    "settings-dialog",
+    "side-toggle",
+    "speak-.*",
+    "autoplay",
+    "generate",
+    ".*-hit",
+    "quality-pick-.*",
+    "settings-.*",
+    "module-.*"
+   ],
+   "groups": [
+    {
+     "title": "The repair",
+     "pins": [
+      {
+       "sel": [
+        "=System tools",
+        "=Speech recognition (Whisper)",
+        "=Finishing"
+       ],
+       "name": "Steps",
+       "what": "Each part is made again, and only what is broken or missing is downloaded. An old part is replaced only once the new one works. Voices, books, results and settings stay as they are.",
+       "more": "updates#repair"
+      },
+      {
+       "sel": [
+        340,
+        552,
+        640,
+        40
+       ],
+       "name": "What went wrong",
+       "what": "The reason. What could not be repaired stays as it was. When it can help, an **Open log** button appears below this line.",
+       "more": "updates#repair"
+      }
+     ]
+    },
+    {
+     "title": "Banner",
+     "pins": [
+      {
+       "sel": "runtime-setup",
+       "name": "Repair again",
+       "what": "Starts the repair again. It needs the internet and takes a while. In the **Modules** list, the button is grey while a book, a training or a setup runs.",
+       "more": "updates#repair"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "settings-api",
+   "area": "Settings",
+   "title": "API",
+   "scene": "settings_engine_starting",
+   "about": "Lets scripts and other programs make speech in your voice. Here it is off, as at first, and the engine is still starting.",
+   "region": [
+    322,
+    424,
+    676,
+    352
+   ],
+   "ignore": [
+    "settings-scrim",
+    "settings-dialog",
+    "side-toggle",
+    "speak-.*",
+    "autoplay",
+    "generate",
+    ".*-hit",
+    "quality-pick-.*"
+   ],
+   "groups": [
+    {
+     "title": "The API",
+     "pins": [
+      {
+       "sel": "settings-api-fold",
+       "name": "API",
+       "what": "Opens and closes the section. The word beside it says whether the API is on and at which address.",
+       "more": "api"
+      },
+      {
+       "sel": [
+        "=Turn on API",
+        "api-on"
+       ],
+       "name": "Turn on API",
+       "what": "Starts the API. The first time, a short notice tells you what to keep in mind. The API works while the app is open and stops when you close it.",
+       "go": "settings-api-notice"
+      },
+      {
+       "sel": "api-docs-link",
+       "name": "API docs",
+       "what": "Opens the list of all requests in your browser, with examples to try. Grey until the API is on.",
+       "more": "api#docs"
+      }
+     ]
+    },
+    {
+     "title": "Address",
+     "pins": [
+      {
+       "sel": "api-address-*",
+       "name": "Address",
+       "what": "**This computer only (127.0.0.1)** lets in programs on this computer. **Local network** lets in other computers too, and they always need the token.",
+       "go": "settings-api-on"
+      },
+      {
+       "sel": [
+        "=Port",
+        [
+         884,
+         601,
+         96,
+         34
+        ]
+       ],
+       "name": "Port",
+       "what": "8765 at first. Type another number from 1 to 65535 and press Enter or **Apply**.",
+       "go": "settings-api-port"
+      }
+     ]
+    },
+    {
+     "title": "Token",
+     "pins": [
+      {
+       "sel": [
+        "=Token",
+        "n~•+",
+        "api-token-source"
+       ],
+       "name": "Token",
+       "what": "The key to the API. A program sends it with each request. It is kept in a file in your data folder, and mimvox-server uses the same one.",
+       "more": "api#token"
+      },
+      {
+       "sel": "api-token-show",
+       "name": "Show",
+       "what": "Makes the token visible. Press it again to hide it.",
+       "more": "api#token"
+      },
+      {
+       "sel": "api-token-copy",
+       "what": "Puts the token on the clipboard, keeps it out of clipboard histories and clears it after two minutes.",
+       "more": "api#token"
+      },
+      {
+       "sel": "api-token-new",
+       "what": "Replaces the token, after a question: **Keep** or **New token**. Programs that use the old one stop working. It is off while the variable MIMVOX_API_TOKEN sets the token.",
+       "go": "settings-api-token"
+      },
+      {
+       "sel": [
+        "=Require token",
+        "api-require-token"
+       ],
+       "name": "Require token",
+       "what": "When off, programs on this computer get in without the token, but web pages never do. When on, every program needs it. For **Local network** it is always on.",
+       "more": "api#token"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "settings-api-notice",
+   "area": "Settings",
+   "title": "Before you turn on the API",
+   "scene": "settings_api_notice",
+   "about": "Appears the first time you turn on the API.",
+   "region": [
+    400,
+    300,
+    520,
+    221
+   ],
+   "ignore": [
+    "api-notice-scrim",
+    "settings-.*-fold",
+    "api-on",
+    "api-docs-link",
+    "settings-scrim",
+    "settings-dialog",
+    "side-toggle",
+    "speak-.*",
+    "autoplay",
+    "generate",
+    ".*-hit",
+    "quality-pick-.*"
+   ],
+   "groups": [
+    {
+     "title": "The notice",
+     "pins": [
+      {
+       "sel": "n~Clone only.*",
+       "name": "Whose voice",
+       "what": "Clone only your own voice, or one whose owner gave you explicit permission. This holds for everything made through the API too.",
+       "more": "consent-privacy#whose-voice"
+      },
+      {
+       "sel": "n~What you make in Personal.*",
+       "name": "Personal mode",
+       "what": "The API works in the mode that the app is in. For paid work you need the commercial licence, with Commercial mode on.",
+       "more": "api#commercial"
+      },
+      {
+       "sel": "n~Anyone who can reach.*",
+       "name": "Who can use it",
+       "what": "Give the token only to programs and people you trust: they can use your voices and read and write files as you.",
+       "more": "api#access"
+      },
+      {
+       "sel": "api-notice-cancel",
+       "what": "The API stays off.",
+       "more": "api#turn-on"
+      },
+      {
+       "sel": "api-notice-ok",
+       "what": "Starts the API. Wait for the line that begins with **Listening on**.",
+       "go": "settings-api-on"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "settings-api-on",
+   "area": "Settings",
+   "title": "API on the network",
+   "scene": "settings_api_lan",
+   "about": "The API is on and open to other computers in your network. The token is shown in the picture; keep yours to yourself.",
+   "region": [
+    322,
+    490,
+    676,
+    284
+   ],
+   "ignore": [
+    "settings-scrim",
+    "settings-dialog",
+    "side-toggle",
+    "speak-.*",
+    "autoplay",
+    "generate",
+    ".*-hit",
+    "quality-pick-.*"
+   ],
+   "groups": [
+    {
+     "title": "The API",
+     "pins": [
+      {
+       "sel": "api-on",
+       "name": "Turn off",
+       "what": "Stops the API. Programs can no longer reach Mimvox; the app itself goes on working.",
+       "more": "api#turn-on"
+      },
+      {
+       "sel": "api-docs-link",
+       "name": "API docs",
+       "what": "Opens the list of all requests in your browser. You can send the examples from that page. It works without the internet.",
+       "more": "api#docs"
+      },
+      {
+       "sel": "n~Listening on .*",
+       "name": "Listening",
+       "what": "The API is ready at this address. A program made for OpenAI's speech API needs the same address with /v1 at the end, and the token as its key.",
+       "more": "api#openai"
+      }
+     ]
+    },
+    {
+     "title": "Who can connect",
+     "pins": [
+      {
+       "sel": "api-address-*",
+       "name": "Address",
+       "what": "With **Local network**, the other computers always need the token. A change applies at once: the API starts again and the engine keeps running.",
+       "more": "api#address"
+      },
+      {
+       "sel": [
+        "=Port",
+        [
+         884,
+         682,
+         96,
+         34
+        ]
+       ],
+       "name": "Port",
+       "what": "The number at the end of the address. Another program on this computer cannot use the same one.",
+       "go": "settings-api-port"
+      },
+      {
+       "sel": [
+        "api-token-show",
+        "api-token-copy",
+        "api-token-new"
+       ],
+       "name": "Token buttons",
+       "what": "**Hide** covers the token again, **Copy** puts it on the clipboard, and **New token** replaces it after a question: **Keep** or **New token**.",
+       "go": "settings-api-token"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "settings-api-token",
+   "area": "Settings",
+   "title": "A new token",
+   "scene": "settings_api_new_token.end",
+   "about": "The picture shows the lower part of the page. **New token** was pressed in the **API** section, and the app asks before it replaces the token.",
+   "region": [
+    330,
+    470,
+    660,
+    130
+   ],
+   "ignore": [
+    "settings-scrim",
+    "settings-dialog",
+    "side-toggle",
+    "speak-.*",
+    "autoplay",
+    "generate",
+    ".*-hit",
+    "quality-pick-.*"
+   ],
+   "groups": [
+    {
+     "title": "The token",
+     "pins": [
+      {
+       "sel": [
+        "api-token-show",
+        "api-token-copy",
+        "api-token-new"
+       ],
+       "name": "Token buttons",
+       "what": "**Show** makes the token visible, **Copy** puts it on the clipboard, and **New token** asked the question below.",
+       "go": "settings-api"
+      }
+     ]
+    },
+    {
+     "title": "The question",
+     "pins": [
+      {
+       "sel": "n~Make a new token\\?.*",
+       "name": "Make a new token?",
+       "what": "Programs that use the current token stop working until you give them the new one.",
+       "more": "api#token"
+      },
+      {
+       "sel": "api-token-keep",
+       "name": "Keep",
+       "what": "The token stays as it is.",
+       "more": "api#token"
+      },
+      {
+       "sel": "api-token-new-yes",
+       "name": "New token",
+       "what": "Replaces the token at once and saves it in your data folder. Copy the new one into every program that uses the API.",
+       "more": "api#token"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "settings-api-port",
+   "area": "Settings",
+   "title": "The API cannot start",
+   "scene": "settings_api_port_error",
+   "about": "What you see when the port is taken, or when the number you typed is not a port. Both are shown here.",
+   "region": [
+    322,
+    590,
+    676,
+    160
+   ],
+   "ignore": [
+    "api-address-.*",
+    "settings-scrim",
+    "settings-dialog",
+    "side-toggle",
+    "speak-.*",
+    "autoplay",
+    "generate",
+    ".*-hit",
+    "quality-pick-.*"
+   ],
+   "groups": [
+    {
+     "title": "The port",
+     "pins": [
+      {
+       "sel": "n~Port 8765 is already.*",
+       "name": "Why it does not start",
+       "what": "Another program on this computer uses this port. If mimvox-server uses the same data folder, the line says so: stop it, then press **Retry** at the top.",
+       "more": "api#problems"
+      },
+      {
+       "sel": [
+        "=Port",
+        [
+         822,
+         682,
+         96,
+         34
+        ]
+       ],
+       "name": "Port",
+       "what": "Type another number. The red line below appears when it is not between 1 and 65535.",
+       "more": "api#address"
+      },
+      {
+       "sel": "api-port-apply",
+       "what": "Uses the new port and starts the API there. Enter does the same.",
+       "more": "api#address"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "updates",
+   "area": "Settings",
+   "title": "Updates",
+   "scene": "updates_docs",
+   "about": "Opens from the version next to the name Mimvox. All versions with their notes. Here an older version is chosen.",
+   "region": [
+    230,
+    130,
+    860,
+    560
+   ],
+   "ignore": [
+    "updates-dialog",
+    "updates-scrim",
+    "updates-v.*",
+    "settings-scrim",
+    "settings-dialog",
+    "side-toggle",
+    "speak-.*",
+    "autoplay",
+    "generate",
+    ".*-hit",
+    "quality-pick-.*"
+   ],
+   "groups": [
+    {
+     "title": "Window",
+     "pins": [
+      {
+       "sel": "updates-check",
+       "what": "Looks for a new version now. It also finds a version you skipped. Mimvox looks by itself once per launch.",
+       "more": "updates#update"
+      },
+      {
+       "sel": "updates-close",
+       "what": "Closes the window. A download goes on in the background.",
+       "more": "updates#update"
+      }
+     ]
+    },
+    {
+     "title": "Versions",
+     "pins": [
+      {
+       "sel": "~updates-v.*",
+       "name": "A version",
+       "what": "Click a version to read its notes. The newest is at the top. **New** marks a version newer than yours. Some old versions are missing, because they cannot work with what later ones brought.",
+       "more": "updates#older"
+      },
+      {
+       "sel": "=Installed",
+       "name": "Installed",
+       "what": "Marks the version you have.",
+       "more": "updates#older"
+      }
+     ]
+    },
+    {
+     "title": "The chosen version",
+     "pins": [
+      {
+       "sel": "~updates-notes-.*",
+       "name": "Release notes",
+       "what": "What this version brought, in the language of the app.",
+       "more": "updates#older"
+      },
+      {
+       "sel": "updates-page",
+       "what": "Opens this version on GitHub, with its installers. With a .deb, older versions install only from there.",
+       "more": "updates#deb"
+      },
+      {
+       "sel": "n~An older version: what.*",
+       "name": "Warning",
+       "what": "What came after that version is gone until you update again. Your voices, results and settings stay.",
+       "more": "updates#older"
+      },
+      {
+       "sel": "updates-install",
+       "name": "Install",
+       "what": "Downloads this version and checks it. It installs when you close Mimvox, or at once with **Restart now**. For a newer version the button says **Update to** and the number.",
+       "go": "updates-downloading"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "updates-banner",
+   "area": "Settings",
+   "title": "A new version is waiting",
+   "scene": "updates_waiting",
+   "about": "This banner appears under the top bar when Mimvox finds a newer version. The version number in the picture is only a sample.",
+   "region": [
+    0,
+    64,
+    1320,
+    64
+   ],
+   "groups": [
+    {
+     "title": "Banner",
+     "pins": [
+      {
+       "sel": [
+        "n~Mimvox .* is available",
+        "n~Updates window: .*"
+       ],
+       "name": "The new version",
+       "what": "Its number and the first of its news. The rim of the version button at the top glows too.",
+       "more": "updates#update"
+      },
+      {
+       "sel": "update-skip",
+       "what": "Hides this version for good. **Check for updates** in the **Updates** window still finds it.",
+       "more": "updates#update"
+      },
+      {
+       "sel": "update-later",
+       "what": "Hides the banner until the next launch.",
+       "more": "updates#update"
+      },
+      {
+       "sel": "update-notes",
+       "what": "Opens the **Updates** window with the notes of the new version.",
+       "go": "updates"
+      },
+      {
+       "sel": "update-go",
+       "what": "Downloads the new version and checks its signature. Then press **Restart now**, or go on working: it installs when you close the app. A running book or training pauses and goes on after the restart. A copy that cannot update itself has **Download** here, which opens the download page.",
+       "go": "updates-downloading"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "updates-downloading",
+   "area": "Settings",
+   "title": "An update is downloading",
+   "scene": "updates_downloading",
+   "about": "You can close this window and go on working. The banner under the top bar shows the progress too. The version numbers in the picture are only samples.",
+   "region": [
+    484,
+    600,
+    566,
+    60
+   ],
+   "ignore": [
+    "settings-scrim",
+    "settings-dialog",
+    "side-toggle",
+    "speak-.*",
+    "autoplay",
+    "generate",
+    ".*-hit",
+    "quality-pick-.*"
+   ],
+   "groups": [
+    {
+     "title": "Download",
+     "pins": [
+      {
+       "sel": "=New",
+       "name": "New",
+       "what": "Marks each version that is newer than yours.",
+       "more": "updates#older"
+      },
+      {
+       "sel": "n~Downloading Mimvox .* MB of .*",
+       "name": "Progress",
+       "what": "How much has arrived. When it is complete, **Restart now** appears here. If it fails, **Try again** appears with the reason.",
+       "more": "updates#update"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "paths": []
+}

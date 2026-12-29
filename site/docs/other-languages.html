@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speak another language | Mimvox docs</title>
+<meta name="description" content="Make your voice speak a language you did not record in, remove the foreign accent with a short clip, or speak English with a native American accent.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/other-languages">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Speak another language">
+<meta property="og:description" content="Make your voice speak a language you did not record in, remove the foreign accent with a short clip, or speak English with a native American accent.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/other-languages">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="other-languages">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Speak another language</h1>
+      <p class="lede">Your voice can speak any of the 70 languages, whatever language you recorded it in. Set the language of the text, and add a short clip if you hear an accent.</p>
+
+      <h2 id="set">Set the language of the text</h2>
+      <ol class="steps">
+        <li>Open <strong>Speak</strong> and put in the text.</li>
+        <li>In the <strong>Style</strong> panel, press <strong>Language</strong> and pick the language the text is written in. You can search the list.</li>
+        <li>Press <strong>Generate</strong>.</li>
+      </ol>
+      <p>Mimvox does not translate the text here. To translate and dub a recording, see <a href="dub-video">Translate and dub a video</a>.</p>
+      <p>The choice is remembered for each voice. The list offers the languages of the installed voice models; when you picked a model by name, it offers only that model's. If the text looks like another language than the one you chose, a line says so, and <strong>Switch</strong> changes it. A wrong language is a common reason for speech that sounds like gibberish.</p>
+
+      <h2 id="why">Why you hear an accent</h2>
+      <p>A voice is copied from one short recording, its reference clip, and most voice models copy the accent with it. With an English clip, your Ukrainian has a slight English colour. What counts is the language really spoken in the clip, not the language you chose when you made the voice. <strong>Voices</strong> shows it under the clip in use, for example <em>Ukrainian speech</em>.</p>
+      <p>There are three ways around it:</p>
+      <ul>
+        <li><strong>For any language:</strong> <a href="#clip">add a clip in that language</a>. This gives the most natural result.</li>
+        <li><strong>For English:</strong> use <a href="#native">the native American accent</a>. You do not have to record anything.</li>
+        <li><strong>With another model:</strong> ZONOS3-Mini takes only the sound of your voice from the clip and reads with the accent of the language. HolosTTS does the same for Ukrainian. See <a href="voice-models">Choose a voice model</a>.</li>
+      </ul>
+
+      <h2 id="clip">Add a clip in the other language</h2>
+      <p>Record about 10 seconds of yourself in that language, or import a recording: in <strong>Voices</strong>, under the reference clip, press <strong>Other languages</strong>, then <strong>Add a language</strong>. From then on the clip is used whenever the voice speaks or dubs into that language. For a voice made in Design, which nobody can record, press the button in the hint in Speak, for example <strong>Make a Ukrainian clip</strong>: dots.tts then reads a short clip in the same voice. The steps are in <a href="voices">Manage voices and reference clips</a>.</p>
+
+      <h2 id="example">Example: Ukrainian with a voice recorded in English</h2>
+      <ol class="steps">
+        <li>Pick your English voice at the top right.</li>
+        <li>Open <strong>Speak</strong> and set <strong>Language</strong> to <strong>Ukrainian</strong>. A hint appears: <em>Voice recorded in English: timbre kept, a Ukrainian reference clip improves the accent.</em> (Timbre is the sound of your voice.) With HolosTTS or ZONOS3-Mini there is no such hint, because they take no accent from the clip.</li>
+        <li>Paste the text:
+          <pre><code>Сьогодні вранці я вийшов на прогулянку вздовж річки. Повітря було свіже, а небо ясне, і я подумав, що це слушний момент записати свій голос.</code></pre></li>
+        <li>Press <strong>Generate</strong>. The result sounds like you, with a slight English accent.</li>
+        <li>To remove the accent, press <strong>Record a Ukrainian reference</strong> in the hint. <strong>Voices</strong> opens with the panel for the clip.</li>
+        <li>Press <strong>Record</strong>, read the sample text for about 10 seconds, and press <strong>Use for Ukrainian</strong>.</li>
+        <li>Go back to <strong>Speak</strong> and generate again.</li>
+      </ol>
+      <p>Numbers, dates, abbreviations and Roman numerals are spelled out in Ukrainian before they are spoken: <code>у 2026 році</code> is read as "у дві тисячі двадцять шостому році", and <code>Частина II</code> as "частина друга". For words stressed in the wrong place, see <a href="word-stress">Word stress in Ukrainian, Russian and Belarusian</a>.</p>
+
+      <h2 id="native">English with a native American accent</h2>
+      <p>Any voice can speak English with a native American accent. A native speaker's recording, shipped with the app, sets the accent of the words, and a voice converter then gives them the sound of your voice.</p>
+      <ol class="steps">
+        <li>Pick a voice that was recorded in another language. It does not have to be trained.</li>
+        <li>Open <strong>Speak</strong> and set <strong>Language</strong> to <strong>English</strong>.</li>
+        <li>Leave <strong>Accent</strong> on <strong>Native (American)</strong>.</li>
+        <li>Paste a text, for example:
+          <pre><code>The weather was clear this morning, so we walked along the river and talked about our plans for the summer.</code></pre></li>
+        <li>Press <strong>Generate</strong>. To hear the difference, switch to <strong>Like my recordings</strong> and generate again.</li>
+      </ol>
+
+      <h3 id="accent-options">The Accent choice</h3>
+      <ul>
+        <li><strong>Native (American)</strong> is chosen at first. <strong>Speaker</strong> under it picks the native speaker: <strong>Auto</strong> (the one whose pitch is closest to yours), <strong>Male</strong> or <strong>Female</strong>.</li>
+        <li><strong>Like my recordings</strong> speaks from your own clip, with its accent. <strong>Add an English clip</strong> is right below.</li>
+      </ul>
+      <p>The native speaker's calm, read delivery replaces the manner of your own clip. If you want your own manner of speaking, add an English clip instead.</p>
+      <p>Your choice is remembered. It also applies in <a href="edit">Edit</a>: to <strong>Translate &amp; dub</strong> into English, and to <strong>Re-speak</strong> when the transcript is English. In Book, each voice gets the native speaker closest to its own pitch.</p>
+
+      <h3 id="accent-trained">With and without a trained voice</h3>
+      <p>The converter is the <strong>Native accent</strong> module (1.1 GB). It takes the sound of your voice straight from the reference clip, so the voice needs no training. This is called <em>zero-shot</em>.</p>
+      <ul>
+        <li><strong>With the module,</strong> all voices use the converter, trained ones too: it sounds cleaner than a voice model trained on a few minutes. <strong>Voice match</strong> does not apply.</li>
+        <li><strong>Without the module,</strong> only a trained voice can have the native accent. It uses its own voice model, moved to your pitch. <strong>Voice match</strong> is then kept at 0.2 or lower, so that your recordings do not pull the vowels back to your accent.</li>
+      </ul>
+      <p>The first native result of a session takes about 10 seconds longer, while the converter loads.</p>
+
+      <h3 id="accent-off">Accent is greyed out or not there</h3>
+      <div class="table">
+        <table>
+          <tr><th>What you see</th><th>Why</th><th>What to do</th></tr>
+          <tr><td><strong>Accent</strong> is greyed out</td><td>The <strong>Native accent</strong> module is not installed, and the voice is not trained.</td><td>Press <strong>Install</strong> there, or install <strong>Native accent</strong> in <strong>Settings</strong>, <strong>Modules</strong>. Or <a href="train">train the voice</a>, or add an English clip.</td></tr>
+          <tr><td>No <strong>Accent</strong>: the voice has English speech</td><td>Its main clip is English, or it has an English clip under <strong>Other languages</strong>. That clip sets the accent.</td><td>Nothing. To use the native accent, remove the English clip under <strong>Other languages</strong>.</td></tr>
+          <tr><td>No <strong>Accent</strong>: the model is ZONOS3-Mini</td><td>It always reads with the accent of the language.</td><td>Nothing.</td></tr>
+          <tr><td>No <strong>Accent</strong>: another language is chosen</td><td>The native accent is for English only.</td><td><a href="#clip">Add a clip in that language</a>.</td></tr>
+        </table>
+      </div>
+
+      <h2 id="problems">When it still does not sound right</h2>
+      <ul>
+        <li><strong>A warning about the clip.</strong> When the speech was made from a clip in another language, the app says so, for example <em>The reference clip is Ukrainian speech, so the English carries that accent.</em> Add a clip in the language of the text.</li>
+        <li><strong>A trained voice sounds unclear in another language.</strong> <strong>Voice match</strong> pulls the sounds towards the language you recorded in, so Mimvox already keeps it at 0.3 there, the lowest value of the slider. Moving the slider does not help: add a clip in that language, or try another model.</li>
+        <li><strong>Words are hard to make out.</strong> Look at the mark beside the language (<strong>Good</strong>, <strong>Fair</strong> or <strong>Weak</strong>) and try a <a href="voice-models#clarity">model that speaks it more clearly</a>.</li>
+      </ul>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="voices">Manage voices and reference clips</a></li>
+        <li><a href="voice-models">Choose a voice model</a></li>
+        <li><a href="word-stress">Word stress in Ukrainian, Russian and Belarusian</a></li>
+        <li><a href="dub-video">Translate and dub a video</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

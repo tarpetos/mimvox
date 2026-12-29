@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The queue | Mimvox docs</title>
+<meta name="description" content="Add texts, books, trainings and Edit jobs to one line and let Mimvox make them one after another. How to reorder, pause, stop, retry and listen.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/queue">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="The queue">
+<meta property="og:description" content="Add texts, books, trainings and Edit jobs to one line and let Mimvox make them one after another. How to reorder, pause, stop, retry and listen.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/queue">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="queue">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>The queue</h1>
+      <p class="lede">Everything Mimvox makes waits in one line: texts, books, trainings, takes and jobs from Edit. Add as many as you like, and they are made one after another, even overnight.</p>
+
+      <h2 id="use">Use the queue</h2>
+      <ol class="steps">
+        <li><strong>Add.</strong> Press <strong>Generate</strong> in Speak, <strong>Read the book</strong> in Book, or start a training, a take in Design or a job in Edit. While something else is being made or waits, these buttons read <strong>Add to queue</strong>.</li>
+        <li><strong>Watch.</strong> Open the <strong>Queue</strong> tab. Its name shows how many items wait or are being made, as in <em>Queue (3)</em>.</li>
+        <li><strong>Reorder.</strong> Press <strong>Make next</strong> on a waiting item to move it before your other items.</li>
+        <li><strong>Stop.</strong> Press <strong>Stop</strong> to end the item being made, <strong>Remove</strong> to take a waiting one off the list, or <strong>Pause queue</strong> to let the current item finish and start nothing new.</li>
+      </ol>
+      <p>An item keeps the voice, language, model, speed, format and other settings it was added with. What you change on a screen later applies only to what you add after that.</p>
+      <figure class="shot"><img src="../screenshots/queue.png" alt="The Queue tab with the buttons Autoplay: on, Pause queue and Clear finished. A training of the voice Anna is being made at 41%, six items wait (a Design take, four Book rows and a text), and one Design take is finished." loading="lazy"><figcaption>A training is being made; a take, books and a text wait.</figcaption></figure>
+
+      <h2 id="rows">Read the Queue tab</h2>
+      <p>The line under the title says how many items wait and about how long everything takes, with what is left of the current item: <em>3 waiting · about 6 min left</em>. The time shows once Mimvox knows how fast each of the models is on your computer. Until then there is only the number.</p>
+      <p>These are the sections and the buttons of a text. Other kinds of items have a label and some buttons of their own, described further down.</p>
+      <div class="table">
+        <table>
+          <tr><th>Section</th><th>What is in it</th><th>Buttons of a text</th></tr>
+          <tr><td><strong>Making now</strong></td><td>The item being made, with its progress (<em>part 12 of 47</em>)</td><td>Play (once the first part is ready), <strong>Open in Speak</strong>, <strong>Stop</strong></td></tr>
+          <tr><td><strong>Paused</strong></td><td>Books and trainings you paused, and work that was interrupted when the app closed</td><td>None: a text is never paused</td></tr>
+          <tr><td><strong>Waiting</strong></td><td>The items to make, the next one first</td><td>The model, <strong>Make next</strong> (not on the first one), <strong>Open in Speak</strong>, <strong>Remove</strong></td></tr>
+          <tr><td><strong>Finished</strong>: made</td><td>The newest first</td><td>Play, <strong>Make again with…</strong>, <strong>Export as…</strong>, <strong>Show in folder</strong>, <strong>Open in Speak</strong>, <strong>Remove</strong></td></tr>
+          <tr><td><strong>Finished</strong>: failed or stopped</td><td>A failed item says why</td><td>The model, <strong>Open in Speak</strong>, <strong>Try again</strong>, <strong>Remove</strong></td></tr>
+        </table>
+      </div>
+      <p>Some buttons are only an icon: point at one to see its name. Click the text of a row to read all of it, and again to close it. One row is open at a time.</p>
+
+      <h2 id="order">Change the order</h2>
+      <p>What was added first is made first. <strong>Make next</strong> moves a waiting item before your other items. It does not pass a job of another program that is older than all of your items. A book or a training that you resume goes on right after the item being made, before the others that wait.</p>
+
+      <h2 id="stop">Pause, stop and try again</h2>
+      <ul>
+        <li><strong>Pause queue:</strong> the item being made finishes, and nothing new starts until you press <strong>Resume queue</strong>.</li>
+        <li><strong>Stop:</strong> the item being made ends and moves to Finished as <em>Stopped</em>. The next one starts.</li>
+        <li><strong>Try again:</strong> a failed or stopped item goes to the end of the queue, with the settings it had. <strong>Try failed again</strong> at the top of the tab does this for all failed items at once. It shows only when there are any.</li>
+        <li><strong>Remove</strong> and <strong>Clear finished</strong> take items off this list only. <strong>Clear finished</strong> asks first. The files stay in <a href="results">Results</a> and in the <code>outputs</code> folder.</li>
+      </ul>
+      <p>The list keeps the 500 newest finished items. Rows with lines to review or tracks to edit stay when you clear it, see <a href="#edit-jobs">Edit jobs</a>.</p>
+
+      <h2 id="texts">Texts from Speak</h2>
+      <h3 id="change-text">Change a text that waits</h3>
+      <p>The text of an item cannot be changed in the Queue tab. Do this instead:</p>
+      <ol class="steps">
+        <li>Press <strong>Open in Speak</strong> on the row. The text, voice, language, model and other settings go into Speak. The item stays in the queue as it is.</li>
+        <li>Change the text and add it again.</li>
+        <li>Press <strong>Remove</strong> on the old item.</li>
+      </ol>
+      <p><strong>Undo</strong> brings back the text that was in Speak before. If the item's voice was deleted, or Commercial mode does not allow it, Speak keeps the voice it has and says so.</p>
+      <h3 id="change-model">Change the voice model</h3>
+      <p>Every text names its model. On a text that waits, failed or was stopped, press the model and choose another one. The menu has the same models as <strong>Model</strong> in Speak. It greys out, with the reason, those that do not speak the item's language or that Commercial mode does not allow. With one model installed there is nothing to choose.</p>
+      <p>For a finished text, press <strong>Make again with…</strong>. It adds a new item with the same text, voice and settings and the model you choose. The finished one stays.</p>
+
+      <h2 id="books">Books</h2>
+      <p>A book has the label <strong>Book</strong>. It is in the queue from the moment you press <strong>Read the book</strong>, with the chapters, voices and settings it had then. To change a book that waits, press <strong>Remove</strong> and add it again. How to set up a book is in <a href="books">Make an audiobook</a>.</p>
+      <ul>
+        <li><strong>While it is read</strong>, the row shows the same as the Book screen (<em>Chapter 2 of 10 · 1%</em>, <em>ready in about 3 h</em>). <strong>Pause</strong> and <strong>Cancel</strong> do the same as there.</li>
+        <li><strong>A paused book</strong> does not hold the queue: the next item starts. <strong>Resume</strong> is on the row and on the Book screen.</li>
+        <li><strong>Pause queue</strong> holds the books that wait, but the one being read is read to its end. To stop it, pause the book.</li>
+        <li><strong>A cancelled or failed book</strong> goes to Finished. <strong>Try again</strong> puts it at the end of the queue, and it goes on after the chapters that are already read.</li>
+        <li><strong>The button with an arrow</strong> opens the book on the Book screen, also a finished one.</li>
+        <li><strong>Remove</strong> takes the book off this list. The book and its files stay in <strong>Your books</strong>. If the book is gone from there when its turn comes, the item fails and the next one starts.</li>
+      </ul>
+      <p>The player does not play books from the queue. Play their chapters on the Book screen.</p>
+
+      <h3 id="resume-voices">Resume with other voices or chapters</h3>
+      <p>For the book that is open on the Book screen, both <strong>Resume</strong> buttons use that screen's voices and output choices, and the chapters ticked since. When the narration, the men's lines or the women's lines would go on in another voice than before, the Book screen and the row name that voice before you press. The Book screen also does this for <strong>Read the book</strong> after a Cancel.</p>
+      <p><strong>One voice</strong> changes only the narrator: a book already read with voices for men or women keeps them. With <strong>Two voices</strong>, the narrator reads the lines of the third.</p>
+
+      <h3 id="book-parts">Speakers, new voices and chapters to read again</h3>
+      <p>Other work of the Book screen has rows of its own, also with the label <strong>Book</strong>. While it waits, the Book screen says so and has <strong>Remove</strong>. The same thing of a book cannot be added twice. What the first two are for is in <a href="character-voices">Character voices in a book</a>.</p>
+      <ul>
+        <li><strong>Find who speaks:</strong> you need not press it before you add the book. A book with several voices finds the speakers of its chapters itself when its turn comes.</li>
+        <li><strong>Generate</strong> for a role makes the voice when its turn comes. You can add the book right after it: the book is then read with the new voice, never with the one the role had before. When a search waits too, Generate uses what the search finds.</li>
+        <li><strong>If the voice was not made</strong>, the book fails and its row names the role. Choose a voice for the role in the book, then press <strong>Try again</strong>.</li>
+        <li><strong>If you choose another voice for the role meanwhile</strong>, your choice stays and the waiting book is read with it. The generated voice is then one more voice under <strong>Book voices</strong>.</li>
+        <li><strong>Read this chapter again</strong> also works while the book is read or waits. The chapter is read again after that. Its old sound file stays until that reading starts.</li>
+        <li><strong>New chapters</strong> that you add while a chapter waits to be read again are read after it.</li>
+      </ul>
+      <details class="fold">
+        <summary>When the book is paused, cancelled or fails while chapters wait</summary>
+        <ul>
+          <li>A pause or a failure holds the chapters to read again and the new chapters. They go on when you resume the book, or when you press <strong>Resume</strong> on the row of a chapter to read again.</li>
+          <li>Reading a chapter of a paused book again also reads the chapters the book has left.</li>
+          <li>The Book screen says on one line which chapters wait, with the numbers of its list. When several wait, take a single one out in the Queue tab. <strong>Remove</strong> on a held row takes only its chapters out.</li>
+          <li><strong>Cancel</strong> ends these chapters with the book and names them. They stay in Finished, also when you resume the book, until you press <strong>Try again</strong> or <strong>Remove</strong>.</li>
+        </ul>
+      </details>
+
+      <h2 id="edit-jobs">Edit jobs</h2>
+      <p>Every job of <a href="edit">Edit</a> has a row with the label <strong>Edit</strong>: a dub, <strong>Convert voice</strong>, <strong>Re-speak</strong>, <strong>Subtitle video</strong>, <strong>Transcribe</strong>, <strong>Split into tracks</strong>, and <strong>Change voice</strong> and <strong>Export</strong> of Studio. A job has the file, lines, voice and settings you added it with. Edit is free as soon as the job is added, so you can open the next file and add it too.</p>
+      <p>The row names the file, what is made of it, the language and the voice. While the job is made, it shows the stage and the progress. A finished job has play, <strong>Show in folder</strong> and <strong>Open in Edit</strong>, and its result is also in Edit's Results.</p>
+      <h3 id="review-lines">Lines to review</h3>
+      <p>After <strong>Transcribe</strong>, or a dub with <strong>Review text before dubbing</strong>, the row says <em>The lines are ready to review</em>.</p>
+      <ol class="steps">
+        <li>Press <strong>Review lines</strong>. The file opens in Edit with these lines. If it is already open there and has no other lines, they appear without a press.</li>
+        <li>Correct the lines.</li>
+        <li>For a dub, press <strong>Dub it</strong>. The dub goes into the queue with the lines as you corrected them.</li>
+      </ol>
+      <p>Your corrections stay with the row when you open another file, and <strong>Review lines</strong> brings them back. Once a result is made of the lines, the row counts as finished.</p>
+      <h3 id="tracks">Tracks to edit</h3>
+      <p>When a recording is split, open its tracks with <strong>Open in Edit</strong>. If the file is still open, they are there already. Mimvox keeps the tracks until you open them, however many recordings you split. If the splits of another program took their place, the row says so, and <strong>Try again</strong> splits the recording again.</p>
+      <aside class="note stop">
+        <p><strong>Remove deletes lines and tracks that still wait for you.</strong> On such a row it asks first, because they are lost with it, also your corrections. <strong>Clear finished</strong> leaves these rows in the list.</p>
+      </aside>
+      <h3 id="edit-more">Good to know about Edit jobs</h3>
+      <ul>
+        <li>An Edit job cannot be paused. <strong>Stop</strong> in the queue and <strong>Cancel</strong> in Edit do the same, and <strong>Try again</strong> makes the job from its beginning.</li>
+        <li>When the file, the voice or a module is gone, the job fails, its row says what to do, and the next item starts.</li>
+        <li>A video with subtitles is made at once, without a row, when only a book is being read. It does not slow the book down.</li>
+        <li>The lines of a recording are saved in the queue's file in <a href="data-folder">your data folder</a> as long as their row is in the list, so they are still there after a restart. To delete them, press <strong>Remove</strong> on the row, or <strong>Clear finished</strong> once a result was made of them. The tracks of a removed row leave the disk with the next split.</li>
+      </ul>
+
+      <h2 id="trainings">Trainings</h2>
+      <p>A <a href="train">voice training</a> has the label <strong>Train</strong>. It keeps the voice and the number of epochs (rounds of learning) you added it with. The recordings are those the voice has when its turn comes, so what you record or delete until then counts.</p>
+      <ul>
+        <li><strong>One per voice:</strong> a voice whose training waits, runs or is paused cannot be added again. Voice, then Train, shows that training and has <strong>Open Queue</strong>. Trainings of different voices can wait one behind the other. A new training takes the place of the voice's failed or stopped row.</li>
+        <li><strong>While it runs</strong>, the row shows the stage, the progress, the epoch and the time left, and has <strong>Pause</strong> and <strong>Stop</strong>. <strong>Stop</strong> is the <strong>Cancel</strong> of the Train screen and asks the same question.</li>
+        <li><strong>A paused training</strong> does not hold the queue. <strong>Resume</strong> goes on right after the item being made. It goes on only with the recordings it began with: if you changed them, the row says so, and you can discard it and train again.</li>
+        <li><strong>Remove</strong> takes a waiting training off the list. On a paused one, also when it waits to go on, it discards the training as <strong>Discard</strong> does, and asks first.</li>
+        <li><strong>A finished training</strong> has <strong>Go to Speak</strong>, which opens Speak with that voice.</li>
+        <li><strong>When it cannot start</strong>, for example because the voice was deleted or too few recordings are left, it fails, the row says why, and the next item starts.</li>
+        <li><strong>Try again</strong> does not work for a voice that is trained by now, and the row says so. Train it again on the Train screen with <strong>Train again</strong>. The new training replaces the voice's model.</li>
+      </ul>
+
+      <h2 id="design-takes">Design takes</h2>
+      <p>A take from <a href="design">Design</a> has the label <strong>Design</strong>, and the description, text, language and model it was added with. You can change the description and add the next take at once. The takes that wait are also listed under the button in Design, each with <strong>Remove</strong>.</p>
+      <ul>
+        <li>A finished take is in Design's list. Its row in the queue plays it and opens Design.</li>
+        <li>Only the last 40 takes that you did not keep stay, and voices generated for the roles of a book count too. After a long night, press <strong>Keep</strong> on those you like. The row of a deleted take says <em>This take is no longer in Design</em> and has no play button.</li>
+        <li><strong>Stop</strong> ends the take being made.</li>
+      </ul>
+
+      <h2 id="other-programs">Jobs of other programs</h2>
+      <p>A program or an AI assistant that uses the <a href="api">local API</a> or <a href="mcp">MCP</a> can put its jobs in the same line. Such a row has a label for the kind of work, the start of the text or the name of the file, the voice, and the note <em>From the API</em>.</p>
+      <ul>
+        <li><strong>Remove</strong> takes a waiting job out and <strong>Stop</strong> ends the one being made. The program is told. There are no other buttons, and the row leaves the list when the job ends.</li>
+        <li><strong>Pause queue</strong> holds these jobs too.</li>
+        <li>The time left at the top of the tab does not show while there are such jobs, because how long they take is not known.</li>
+        <li>A book, a training or a search for who speaks that another program started gets a row like your own once it runs. A book or a training can then be paused there.</li>
+      </ul>
+
+      <h2 id="listen">Listen to the queue</h2>
+      <p>With autoplay on, the queue plays like a playlist: when a track ends, the next item plays, live if it is still being made. This also follows a track that is not from the queue. Turn it on or off with <strong>Autoplay: on / off</strong> at the top of the Queue tab or next to Generate in Speak, or with <strong>Play results as they are made</strong> in <strong>Settings</strong>, <strong>General</strong>. It is one switch in three places.</p>
+      <ul>
+        <li><strong>Choose what plays:</strong> press play on a finished item, or on the one being made once its first part is ready. This works with autoplay off too. With autoplay on, the later items follow in order. Playing a result of the queue in <a href="results">Results</a> does the same. The item in the player has a coloured border, and its button pauses it.</li>
+        <li><strong>Pause</strong> the player or close it with <strong>×</strong>, and the queue goes on in silence.</li>
+        <li><strong>Loop</strong> repeats the track, and the next one does not start.</li>
+        <li><strong>While you record</strong>, the queue starts no track by itself.</li>
+        <li><strong>If the file of an item was deleted</strong>, pressing play takes the item off the list and says so. The playlist passes it by.</li>
+      </ul>
+      <details class="fold">
+        <summary>When a new text plays</summary>
+        <p>A text you add while others wait or are being made plays in its turn. When it is the only one to make:</p>
+        <ul>
+          <li>If an item of the queue is playing, it is not cut off, and the new text plays in its turn.</li>
+          <li>Otherwise the new text plays at once, while it is made. That is so when the player is closed, paused, at the end of its track, or plays something that is not in the queue, such as a voice sample. When the text has to wait, because the queue is paused or other work runs, what plays is not cut off.</li>
+        </ul>
+      </details>
+      <details class="fold">
+        <summary>How playback starts again after a pause, with autoplay off or after a restart</summary>
+        <ul>
+          <li><strong>After a pause or ×</strong>, the queue plays again when you press <strong>Play</strong> in the player or choose an item. With autoplay on, it also does when you add a text, or press <strong>Try again</strong> on one, while none waits or is being made. After <strong>×</strong> it also plays again when you turn autoplay on.</li>
+          <li><strong>Turning autoplay off</strong> does not stop the track that plays. When you turn it on again, the queue goes on after the item that played last or the last one finished while it was off, whichever came later. So items finished meanwhile do not play by themselves, unless you played an older item after that: then the finished items after it play first, and the one being made follows. To hear the others, choose them in the Queue tab.</li>
+          <li><strong>After a restart</strong>, items that still waited play when they are made. Items made earlier do not start by themselves.</li>
+        </ul>
+      </details>
+
+      <h2 id="restart">Close the app and come back</h2>
+      <p>The queue comes back after a restart, and the items that wait start by themselves, unless the queue was paused. To keep the computer free after the next start, press <strong>Pause queue</strong> before you close the app.</p>
+      <p>What happens to the item that was being made when the app closed:</p>
+      <div class="table">
+        <table>
+          <tr><th>Item</th><th>After the restart</th></tr>
+          <tr><td>A text</td><td>It is made again from its beginning, by itself.</td></tr>
+          <tr><td>A book; a training with a checkpoint (a saved state it can go on from)</td><td>It waits under <strong>Paused</strong>. Press <strong>Resume</strong>.</td></tr>
+          <tr><td>An Edit job, a Design take, a search for who speaks, a role's voice, a training without a checkpoint</td><td>It waits under <strong>Paused</strong> and says <em>Interrupted when the app closed</em>. <strong>Try again</strong> makes it from its beginning, before the others that wait.</td></tr>
+          <tr><td>A job of another program</td><td>It is made again from its beginning, by itself. After three crashes it leaves the list. A book or a training that had begun is paused instead.</td></tr>
+        </table>
+      </div>
+      <p>Meanwhile the next item starts. A book that waits for a role's voice that was interrupted fails at its turn: press <strong>Try again</strong> on the voice first, then on the book.</p>
+
+      <h2 id="awake">Keep the computer awake</h2>
+      <p>While an item is being made, the computer does not go to sleep. The screen can still turn off. The queue does not keep the computer awake while it is paused or only waits for other work. The switch is <strong>Keep the computer awake</strong> in <strong>Settings</strong>, <strong>General</strong>, on by default.</p>
+
+      <h2 id="commercial">Commercial work that waits for the licence</h2>
+      <p>Since version 0.14.1, what you added in <a href="commercial-mode">Commercial mode</a> is not made for personal use when the licence is no longer active on this computer: it moved to another computer, is no longer valid, cannot be confirmed, or you removed it. The item waits, and its row says <em>Waits for your commercial licence. Turn on Commercial mode to have it made, or remove it.</em></p>
+      <ul>
+        <li>Turn <strong>Commercial</strong> on again, and the item is made by itself. Or press <strong>Remove</strong>.</li>
+        <li>It still waits after a restart. Jobs of other programs wait in the same way.</li>
+        <li>The queue goes past it. What you add in Personal mode is made, and so is work that makes no speech, such as a transcript or a training.</li>
+      </ul>
+      <figure class="shot"><img src="../screenshots/usage-queue-licence.png" alt="The Queue tab under the message: Your licence is now used on another computer, so this one is back in Personal mode. A personal text is being made. Six of the seven waiting rows say in yellow that they wait for the commercial licence; a search for who speaks does not." loading="lazy"><figcaption>The licence moved to another computer: commercial work waits, a personal text is made.</figcaption></figure>
+      <aside class="note warn">
+        <p><strong>If you turn Commercial off yourself, what waits is made for personal use.</strong> Items are made in the mode that is on when their turn comes, not the one that was on when you added them.</p>
+      </aside>
+      <ul>
+        <li>When the mode does not allow an item's model or voice, the item fails, its row says why, and the next one starts. A voice for personal use only does not train in Commercial mode.</li>
+        <li>A book that was begun goes on only in the mode it was started in. In the other mode it does not start, and its row says why.</li>
+        <li>If you press the switch while a text of the queue is being made, the mode changes when that text is done, before the next item. Press it again to take the change back. While a book, an Edit job, a take, a training or a program that uses the API is at work, the mode does not change, and the switch says what is running. Press it again afterwards.</li>
+      </ul>
+
+      <h2 id="problems">When the queue does not go on</h2>
+      <h3 id="failed">An item failed</h3>
+      <p>The row says why, for example that the model is not installed. The next item starts anyway. Fix the cause and press <strong>Try again</strong>.</p>
+      <h3 id="memory">A model does not fit in memory</h3>
+      <p>The item fails and the next one starts. When all the other waiting items need the same model, the item goes back to its place and the queue pauses instead. The reason is on the item's row, at the top of the tab and in Speak. The queue goes on when you:</p>
+      <ul>
+        <li>press <strong>Resume queue</strong>, for example after closing other programs, or</li>
+        <li>remove that item or give it another model. If you had paused the queue yourself, it stays paused until you press <strong>Resume queue</strong>.</li>
+      </ul>
+      <p>A queue that paused for this reason is still paused after a restart.</p>
+      <h3 id="other-work">A line at the top says the queue waits</h3>
+      <p>Work that is already running goes first, such as a check of a file, a job another program started without the queue, or the speech models that load. The line says what the queue waits for. It goes on by itself afterwards.</p>
+      <h3 id="start-other-work">You want to start other work while items wait</h3>
+      <p>For example, to move the data folder or change something in Modules:</p>
+      <ol class="steps">
+        <li>Press <strong>Pause queue</strong>. Otherwise the next item starts first.</li>
+        <li>When the item being made is done, start the other work.</li>
+        <li>Press <strong>Resume queue</strong> once that work runs. The queue goes on after it.</li>
+      </ol>
+      <h3 id="engine-stopped">The engine stops by itself</h3>
+      <p>The item is made again without a press. After three such starts it is marked as failed. A book, and a training with a checkpoint, are paused instead.</p>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="speak">Turn text into speech</a></li>
+        <li><a href="results">Results, the player and export</a></li>
+        <li><a href="books">Make an audiobook</a></li>
+        <li><a href="commercial-mode">Commercial mode and the licence</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

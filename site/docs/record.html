@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Record your voice | Mimvox docs</title>
+<meta name="description" content="Read a text aloud in Mimvox to make your voice: which preset to pick, how a reading goes, using your own text, and choosing the microphone.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/record">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Record your voice">
+<meta property="og:description" content="Read a text aloud in Mimvox to make your voice: which preset to pick, how a reading goes, using your own text, and choosing the microphone.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/record">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="record">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Record your voice</h1>
+      <p class="lede">Read a short text aloud and Mimvox makes a voice from it. One minute is enough for a voice that speaks at once; six or seven minutes are enough to train a closer copy.</p>
+
+      <h2 id="read">Read a text aloud</h2>
+      <ol class="steps">
+        <li>Open <strong>Voice</strong>, then <strong>Record</strong>.</li>
+        <li>Under <strong>Or read it aloud</strong>, choose the <strong>Reading language</strong>.</li>
+        <li>Under <strong>This is for</strong>, choose the active voice or <strong>A new voice</strong>, and type a name for a new one.</li>
+        <li>Press the card of a preset: <strong>Quick</strong>, <strong>Standard</strong> or <strong>Pro</strong>.</li>
+        <li>Press <kbd>Space</kbd> or the red button, and read the text on the screen at your normal pace.</li>
+        <li>Press <kbd>Space</kbd> again when you finish. The take (one recording of a part) is checked and saved, and the next part opens by itself.</li>
+        <li>Repeat for all parts. Then press <strong>Ready to train</strong>, or <strong>Ready to speak</strong> after the Quick preset.</li>
+      </ol>
+      <figure class="shot"><img src="../screenshots/record.png" alt="Part 2 of 5 of the Standard preset while it is recorded: the text in large letters, the level meter, the Stop button, the list of parts on the right and the progress bar at the bottom" loading="lazy"><figcaption>Recording a part of the Standard preset.</figcaption></figure>
+      <p>Before a long reading, see <a href="recording-quality">Get a clean recording</a>. If you have voice memos, a podcast or a video of yourself, you may not need to read at all: see <a href="existing-recordings">Make a voice from recordings you have</a>.</p>
+
+      <h2 id="presets">Choose a preset</h2>
+      <div class="table">
+        <table>
+          <tr><th>Preset</th><th>Reading</th><th>Parts</th><th>What you get</th></tr>
+          <tr><td><strong>Quick</strong></td><td>about 1 minute</td><td>1</td><td><em>Ready at once</em>. No training: the recording becomes the reference clip, the short sample that the voice is cloned from. Similar to you, not the same.</td></tr>
+          <tr><td><strong>Standard</strong></td><td>about 6-7 minutes</td><td>5</td><td><em>Trains your voice</em>. Enough to train a model of your voice's sound for a close match. This is the setup that was tested.</td></tr>
+          <tr><td><strong>Pro</strong></td><td>about 17 minutes</td><td>13</td><td><em>Trains your voice</em>. More data, the best similarity and the most stable result across different texts.</td></tr>
+        </table>
+      </div>
+      <p>More than 20 minutes gives little extra. Six clean minutes are better than twenty noisy ones. What training adds is on <a href="train">Train a voice</a>.</p>
+
+      <h2 id="language">Choose the reading language</h2>
+      <p><strong>Reading language</strong> lists every language that an installed voice model speaks, up to 70, with a search field. Each language has its own texts, written for that language and not translated, with the same parts and reading times.</p>
+      <p>The voice is created in the language you read. It can speak other languages too, with the accent of the recording: see <a href="other-languages">Speak another language</a>.</p>
+
+      <h2 id="which-voice">Choose which voice the reading goes into</h2>
+      <ul>
+        <li><strong>A new voice</strong>: type its name. Left empty, it is called "My voice (English) #1", with the language you record in, then "#2" and so on. If you have no voice yet, a new one is made.</li>
+        <li><strong>The active voice, still without recordings</strong>: the reading goes into it.</li>
+        <li><strong>The active voice, with recordings or a model in the same language</strong>: the app asks. <strong>Add to it</strong> keeps them, and a part you read again replaces its old take. <strong>Record over</strong> replaces them.</li>
+        <li><strong>The active voice, with recordings in another language</strong>: <strong>A new voice</strong> is chosen for you, with a name such as "My voice (French) #1" when you type none. The active voice stays as it is. You can pick the active voice instead to record over it. It then takes the new language.</li>
+      </ul>
+      <aside class="note stop">
+        <p><strong>Recording over a voice replaces everything in it.</strong> Its recordings, reference clips and trained model are gone once you save the first part. Until you save that part, nothing changes.</p>
+      </aside>
+
+      <h2 id="during">Move between parts, stop and continue</h2>
+      <div class="table">
+        <table>
+          <tr><th>Key</th><th>What it does</th></tr>
+          <tr><td><kbd>Space</kbd></td><td>Starts and stops a recording</td></tr>
+          <tr><td><kbd>Left</kbd> <kbd>Right</kbd></td><td>Go to the part before or after</td></tr>
+        </table>
+      </div>
+      <ul>
+        <li><strong>Parts</strong>, on the right, shows which parts are done. Click any part to go back to it.</li>
+        <li><strong>The bar at the bottom</strong> shows the minutes recorded against the goal, and how far the voice has come: <em>Too short</em>, <em>Quick clone</em>, <em>Trainable</em> or <em>Great</em>.</li>
+        <li><strong>Play take</strong> plays what you recorded. <strong>Record again</strong> replaces it.</li>
+        <li><strong>All presets</strong> goes back to the list of presets. To pick up the reading later, press <strong>Continue recording</strong> there. The × beside it drops the unfinished reading; the parts you saved stay in the voice.</li>
+      </ul>
+      <p>If the check says <em>Usable, with notes</em> or <em>Please record again</em>, see <a href="recording-quality#verdicts">what the check says about a take</a>.</p>
+
+      <h2 id="microphone">Choose the microphone and check the level</h2>
+      <ol class="steps">
+        <li>Press the microphone button at the top right. It shows the input in use, <em>System default</em> until you choose another.</li>
+        <li>Say a few words and watch <strong>Input level</strong>: the bar should move. Nothing is recorded during this test.</li>
+        <li>Pick a microphone from the list, and press <strong>Done</strong>.</li>
+      </ol>
+      <figure class="shot"><img src="../screenshots/usage-record-mic.png" alt="The open microphone list with System default and three devices, one of them ticked, and the Input level bar in green and yellow below" loading="lazy"><figcaption>The microphone list with its live level test.</figcaption></figure>
+      <p>The choice is remembered. If the microphone is unplugged later, the app uses the system default and says so, for example <em>"Blue Yeti" is not available, using the system default</em>. You cannot change the microphone while a recording runs.</p>
+      <p>While you record, a level meter runs under the text. It should move well into the green and yellow during speech and not touch red. If you see <em>Too loud. Move back from the microphone or lower the input volume.</em>, do that and record the part again.</p>
+      <p>If your microphone is not in the list, plug it in and open the list again: it is refreshed each time. Check also that the microphone is enabled and not muted in the system's sound settings, and that the system's privacy settings let Mimvox use it. If it still cannot be used, the app says <em>The microphone could not be opened. Check that it is connected and that Mimvox may use it.</em></p>
+
+      <h2 id="own-text">Read your own text</h2>
+      <ol class="steps">
+        <li>On the start page of <strong>Record</strong>, next to <strong>Use my own text</strong>, press <strong>Paste text</strong>.</li>
+        <li>Paste or type the text. A few minutes of text work best.</li>
+        <li>Leave <strong>Language</strong> on <strong>Detect</strong>, or pick the language.</li>
+        <li>Press <strong>Analyze text</strong> and read the result.</li>
+        <li>Add sentences if sounds are missing, and analyse again.</li>
+        <li>Press <strong>Record these N parts</strong> (the button shows the number). The text is split into parts of about 60-90 seconds, which you record like a preset.</li>
+      </ol>
+      <figure class="shot"><img src="../screenshots/usage-record-own-text.png" alt="The result for a text of 842 words: 5.6 minutes, 4 parts, English, the level Trainable, speech sound coverage of 86%, and three missing sounds with example words" loading="lazy"><figcaption>The analysis of a text, with the sounds it lacks.</figcaption></figure>
+      <p>The result shows the number of words, the estimated reading time, the number of parts, the language and a level: <em>Too short</em>, <em>Quick clone</em>, <em>Trainable</em> or <em>Great</em>.</p>
+      <ul>
+        <li><strong>Speech sound coverage</strong> is the share of the language's speech sounds (phonemes) that your text contains. The more it has, the more complete the voice. Below 80%, a level of <em>Trainable</em> or <em>Great</em> goes down by one step.</li>
+        <li><strong>Missing sounds</strong> lists the ones it lacks, for example <code>ZH</code>, the sound in the middle of "measure". The message under the list gives example words to add.</li>
+      </ul>
+      <p>The coverage is counted for English, Ukrainian, German, French, Spanish, Polish and Romanian. Write in one language per text, and write numbers and abbreviations the way they are said.</p>
+
+      <h2 id="import">Use a file for a part</h2>
+      <p>You can use an existing recording of yourself in place of reading a part:</p>
+      <ul>
+        <li>Press <strong>Import file…</strong> at the top right of the part, and choose a file; or</li>
+        <li>drop a file anywhere on the window while the part is open. The card says <em>Release to use this file for part 2</em>.</li>
+      </ul>
+      <p>The file becomes the take of the current part and goes through the same check as a live take. From a video, only the sound is used.</p>
+      <h3 id="several-files">Several files for one part</h3>
+      <p>Files that you pick or drop together become one take. Each is cleaned first: silence at both ends is cut, long pauses are shortened and the loudness is evened out. Then they are joined with a short gap, up to 20 minutes in total. The app says, for example, <em>3 files combined into one recording (4.2 min).</em> Files that cannot be read, or that have no clear speech, are skipped and named in the message.</p>
+      <p>Background music is removed according to the box <strong>Remove background music</strong> on the <a href="voices#other-recordings">Voices screen</a>. If you never touched that box, it is removed from video files with sound under the voice when you have an NVIDIA, AMD or Intel graphics card.</p>
+      <p>The file formats are listed on <a href="existing-recordings#files">Make a voice from recordings you have</a>.</p>
+      <aside class="note stop">
+        <p><strong>Clone only your own voice,</strong> or the voice of a person who gave you explicit permission. This counts for imported files too. See <a href="consent-privacy">Consent, privacy and what the app sends</a>.</p>
+      </aside>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="recording-quality">Get a clean recording</a></li>
+        <li><a href="existing-recordings">Make a voice from recordings you have</a></li>
+        <li><a href="train">Train a voice</a></li>
+        <li><a href="speak">Turn text into speech</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -9,6 +9,7 @@
     <a href="https://github.com/tarpetos/mimvox/stargazers"><img src="https://tarpetos.github.io/mimvox/badges/stars-ru.svg?label=%D0%B7%D0%B2%D1%91%D0%B7%D0%B4%D1%8B" alt="Звёзды на GitHub"></a>
     <a href="https://github.com/sponsors/tarpetos"><img src="https://tarpetos.github.io/mimvox/badges/sponsor-ru.svg?label=sponsor" alt="Sponsor"></a>
     <a href="https://hevlich.com/mimvox/"><img src="../badges/website-ru.svg" alt="сайт: hevlich.com/mimvox"></a>
+    <a href="https://hevlich.com/mimvox/docs/"><img src="../badges/docs.svg" alt="docs: hevlich.com/mimvox/docs"></a>
     <a href="https://discord.gg/Vkcd8dRpQe"><img src="../badges/discord.svg" alt="Чат в Discord"></a>
   </p>
   <p>

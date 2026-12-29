@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your data folder, backups and logs | Mimvox docs</title>
+<meta name="description" content="Find the folder where Mimvox keeps your voices, results and models, back up or restore a voice, delete one for good, and find the logs.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/data-folder">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Your data folder, backups and logs">
+<meta property="og:description" content="Find the folder where Mimvox keeps your voices, results and models, back up or restore a voice, delete one for good, and find the logs.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/data-folder">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="data-folder">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Your data folder, backups and logs</h1>
+      <p class="lede">Everything Mimvox makes and installs is in one folder on your computer. Here is where it is, what is in it, and how to back up, restore or delete a voice.</p>
+
+      <h2 id="where">Find the folder</h2>
+      <p>Open <strong>Settings</strong> (the status button at the top right) and unfold <strong>General</strong>. <strong>Data folder</strong> shows the path and the free space on its drive. If you did not choose another place during setup, it is here:</p>
+      <div class="table">
+        <table>
+          <tr><th>System</th><th>Default data folder</th></tr>
+          <tr><td>Windows</td><td><code>%LOCALAPPDATA%\mimvox</code></td></tr>
+          <tr><td>macOS</td><td><code>~/Library/Application Support/mimvox</code></td></tr>
+          <tr><td>Linux</td><td><code>~/.local/share/mimvox</code> (or <code>$XDG_DATA_HOME/mimvox</code>)</td></tr>
+        </table>
+      </div>
+      <p>To put it on another drive, use <strong>Move data…</strong> in the same place. Do not move the folder by hand: see <a href="updates">Updates, repair and moving the install</a>.</p>
+
+      <h2 id="backup">Back up a voice</h2>
+      <p>There are two ways. They do not hold the same things:</p>
+      <div class="table">
+        <table>
+          <tr><th></th><th>A copy of the voice's folder</th><th>A voice file (<code>.mimvoice</code>)</th></tr>
+          <tr><td>Reference clips</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td>Trained model</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td>Your recordings</td><td>Yes</td><td>No</td></tr>
+          <tr><td>Good for</td><td>A full backup: you can train the voice again</td><td>Using the voice in Mimvox on another computer</td></tr>
+        </table>
+      </div>
+
+      <h3 id="copy-folder">Copy the voice's folder</h3>
+      <ol class="steps">
+        <li>If a training of this voice is paused, finish or discard it first. Its saved progress is not in the voice's folder.</li>
+        <li>Close Mimvox, so that nothing is being written.</li>
+        <li>Open the data folder, then <code>voices</code>.</li>
+        <li>Copy the folder of the voice, for example <code>my-voice</code>, to a safe place.</li>
+      </ol>
+      <p>The folder's name is made from the name you first gave the voice: lower case, with other scripts written in Latin letters, so "My voice" becomes <code>my-voice</code>. Renaming a voice in the app does not rename its folder.</p>
+
+      <h3 id="voice-file">Save the voice as one file</h3>
+      <ol class="steps">
+        <li>Open the voice menu at the top right and choose <strong>Manage voices</strong>.</li>
+        <li>Press <strong>Save to a file…</strong> on the voice (the round button between <strong>Rename</strong> and <strong>Delete</strong>).</li>
+        <li>Choose where to save the <code>.mimvoice</code> file.</li>
+      </ol>
+
+      <h3 id="other-files">Back up your results</h3>
+      <p>Finished speech, dubs and audiobooks are in <code>outputs</code>. Copy that folder too if you want to keep them.</p>
+
+      <h2 id="restore">Restore a voice</h2>
+      <ul>
+        <li><strong>From a folder:</strong> close Mimvox, copy the folder back into <code>voices</code>, and start Mimvox. If the app is open, press ↻ at the top right of <strong>Your voices</strong> to read the folder again.</li>
+        <li><strong>From a voice file:</strong> in <strong>Manage voices</strong> press <strong>Import voice model…</strong>, then <strong>Open a voice file…</strong>.</li>
+      </ul>
+
+      <h2 id="delete">Delete a voice for good</h2>
+      <ol class="steps">
+        <li>In <strong>Manage voices</strong>, press <strong>Delete</strong> on the voice.</li>
+        <li>Confirm <em>Delete this voice and its recordings?</em></li>
+      </ol>
+      <aside class="note stop">
+        <p><strong>This cannot be undone.</strong> The recordings, the reference clips and the trained model are deleted. Speech you already made with the voice stays in <code>outputs</code>. Back the voice up first if you might want it again.</p>
+      </aside>
+      <p>If another program holds a file of the voice, the voice stays in the list and the app says why. Close that program and delete it again. You can also delete the voice's folder by hand while Mimvox is closed.</p>
+
+      <h2 id="contents">What is in the folder</h2>
+      <div class="table">
+        <table>
+          <tr><th>File or folder</th><th>What it holds</th></tr>
+          <tr><td><code>voices/</code></td><td>One folder for each voice: recordings, reference clips, trained model</td></tr>
+          <tr><td><code>outputs/</code></td><td>Every result of Speak and Edit, one file each, in the format you chose</td></tr>
+          <tr><td><code>outputs/books/</code></td><td>Audiobooks: one folder for each book, one file for each chapter, and the M4B if you asked for it</td></tr>
+          <tr><td><code>books/</code></td><td>The progress of each audiobook, so that it can be paused and resumed</td></tr>
+          <tr><td><code>tracks/</code></td><td>The tracks of your Studio projects in Edit</td></tr>
+          <tr><td><code>queue.json</code>, <code>queue-books/</code></td><td>The queue: its texts and settings, the lines of Edit jobs, and the books that wait</td></tr>
+          <tr><td><code>settings.json</code></td><td>Your settings in the app</td></tr>
+          <tr><td><code>runtime/</code>, <code>runtime.toml</code></td><td>The speech engine and the models</td></tr>
+          <tr><td><code>logs/</code></td><td>The logs, see below</td></tr>
+          <tr><td><code>tmp/</code></td><td>Working files. Emptied every time the engine starts</td></tr>
+          <tr><td><code>cache/uv/</code></td><td>Packages that setup downloaded. Safe to delete</td></tr>
+        </table>
+      </div>
+      <p>Beside each result there is a small file whose name ends in <code>.result.json</code>. It remembers the text, the voice and the settings. Without it the result still shows in the app, but under its file name. Audio you copy into <code>outputs</code> yourself shows in Speak's results too, and a video in Edit's.</p>
+
+      <details class="fold"><summary>The files of one voice</summary>
+        <pre><code>voices/my-voice/
+  voice.json                   name, language, training state
+  reference.wav                the reference clip
+  reference_uk.wav             a clip for another language, if you added one
+  reference_media.wav          files combined with "Use other recordings"
+  dataset/part1.wav ...        your recorded parts
+  original/part1.wav ...       the recording of a part that uses No noise
+  clean/part1.wav ...          the No noise copy of a part that uses Original
+  rvc/model.pth, model.index   the trained model</code></pre>
+      </details>
+
+      <details class="fold"><summary>Other files you may see</summary>
+        <ul>
+          <li><code>receivers.json</code>: the other computers that help this one, with their codes. <code>receiver.json</code>: this computer's own code. <code>api/token</code>: the key of the local API. <code>licence/</code>: your commercial licence. Do not share these.</li>
+          <li><code>api/uploads/</code>: files sent to the local API. They are deleted after 24 hours, unless a job waits for them.</li>
+          <li><code>api-queue.json</code>: jobs that other programs put in the queue.</li>
+          <li><code>cards/</code>: working files of a second graphics card.</li>
+          <li><code>engine.lock</code>: held while the engine runs, so that the app and <code>mimvox-server</code> do not use the folder at the same time.</li>
+          <li><code>queue.unreadable.json</code>, <code>api-queue.unreadable.json</code>: a queue that could not be read, kept aside. This happens when the file is damaged or a newer version of Mimvox wrote it. The app then starts with an empty queue; the speech already made is still in <strong>Results</strong>.</li>
+        </ul>
+      </details>
+
+      <h2 id="space">How much space it takes</h2>
+      <ul>
+        <li><strong>Engine and models:</strong> 13 to 70 GB, depending on what you installed, or 22 to 91 GB with an AMD card on Linux.</li>
+        <li><strong>A voice:</strong> about 0.1 GB.</li>
+        <li><strong>An audiobook:</strong> a novel of 28 to 30 hours takes about 2.5 GB as MP3 (192 kbps) and about 9 GB as WAV.</li>
+      </ul>
+      <p>To free space:</p>
+      <ul>
+        <li>Remove modules you do not use, in <strong>Settings</strong>, <strong>Modules</strong>, <strong>Remove</strong>. <strong>Turn off</strong> keeps the files.</li>
+        <li>Delete results with the trash button in <strong>Results</strong>. <strong>Remove</strong> in the queue, and removing a book from <strong>Your books</strong>, leave the audio files on the disk.</li>
+        <li>Save results as MP3, Opus or M4A instead of WAV, with <strong>Save as</strong>: see <a href="results">Results, the player and export</a>.</li>
+        <li>Delete <code>cache/uv</code> while Mimvox is closed.</li>
+      </ul>
+
+      <h2 id="logs">Where the logs are</h2>
+      <div class="table">
+        <table>
+          <tr><th>File</th><th>What is in it</th></tr>
+          <tr><td><code>logs/engine.log</code></td><td>What the engine writes while it runs. It starts fresh with every start of the engine, so copy it <strong>before</strong> you press <strong>Retry</strong> or restart the app.</td></tr>
+          <tr><td><code>logs/setup.log</code></td><td>What setup writes while it installs, updates or repairs. When it is over 5 MB, the next run puts it aside as <code>setup.log.1</code> and starts a new one.</td></tr>
+          <tr><td><code>tmp/train_&lt;voice id&gt;.log</code></td><td>The last training of that voice. It is deleted when the engine starts again.</td></tr>
+        </table>
+      </div>
+      <p>The log of a move of the data folder, or of a setup that could not use the data folder, is in <code>logs/setup.log</code> in the default folder of the first table on Windows and macOS, and in <code>~/.config/mimvox/logs/setup.log</code> on Linux. What to send with a bug report is on <a href="troubleshooting#report">Problems and fixes</a>.</p>
+
+      <h2 id="remove-all">Remove everything</h2>
+      <ul>
+        <li><strong>Windows:</strong> uninstall Mimvox in the Windows settings and choose <strong>Everything</strong>. <strong>Only the app</strong> and <strong>The app, the speech engine and its models</strong> keep your voices, recordings, results and settings.</li>
+        <li><strong>macOS and Linux:</strong> delete the app and the whole data folder. If you had chosen another place for the folder, also delete <code>location.toml</code>, the note that says where it is: in <code>~/Library/Application Support/mimvox</code> on macOS, in <code>~/.config/mimvox</code> on Linux. If you used a commercial licence, <code>licence-device</code>, the random id of the computer, is in the same folder.</li>
+      </ul>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="voices">Manage voices and reference clips</a></li>
+        <li><a href="results">Results, the player and export</a></li>
+        <li><a href="updates">Updates, repair and moving the install</a></li>
+        <li><a href="consent-privacy">Consent, privacy and what the app sends</a></li>
+        <li><a href="troubleshooting">Problems and fixes</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

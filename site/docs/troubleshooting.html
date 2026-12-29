@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Problems and fixes | Mimvox docs</title>
+<meta name="description" content="Find the message or the symptom you see in Mimvox, why it happens and what to do about it. Also where the logs are and how to report a bug.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/troubleshooting">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Problems and fixes">
+<meta property="og:description" content="Find the message or the symptom you see in Mimvox, why it happens and what to do about it. Also where the logs are and how to report a bug.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/troubleshooting">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="troubleshooting">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Problems and fixes</h1>
+      <p class="lede">Find the message or the symptom you see, read why it happens, and do what it says. If nothing here helps, repair the installation, then report the problem with the log.</p>
+
+      <h2 id="first">Try these first</h2>
+      <ol class="steps">
+        <li>Look at the status button at the top right of the window. It says what the voice engine (the part that makes the speech) is doing: <em>Ready</em>, <em>Loading models…</em>, <em>Training · speech paused</em>, <em>Models missing</em> or <em>Engine stopped</em>.</li>
+        <li>If the engine has stopped, copy the file <code>logs/engine.log</code> from your data folder if you may want to report the problem. It starts fresh with the engine. Then press <strong>Retry</strong>.</li>
+        <li>If something still does not work, repair the installation.</li>
+      </ol>
+      <h3 id="repair">Repair the installation</h3>
+      <p>Open <strong>Settings</strong> (the status button), then <strong>Modules</strong>, and press <strong>Repair</strong> at the end of the list. Mimvox makes the speech engine and every installed module again and downloads only what is broken or missing, so it takes a while and needs the internet. Your voices, books, results and settings stay as they are. A repair that fails or is cancelled leaves what was there. The button is in version 0.14.1 and later: see <a href="updates">Updates, repair and moving the install</a>.</p>
+
+      <h2 id="setup">Setup and downloads</h2>
+
+      <h3 id="os-warning">"Windows protected your PC" or "Mimvox cannot be opened"</h3>
+      <p>The installers are not signed with a paid certificate yet, so the system warns the first time.</p>
+      <ul>
+        <li><strong>Windows:</strong> press <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+        <li><strong>macOS:</strong> right-click the app in Applications, choose <strong>Open</strong>, then <strong>Open</strong> again. If macOS still refuses, run this once in Terminal:</li>
+      </ul>
+      <pre><code>xattr -dr com.apple.quarantine /Applications/Mimvox.app</code></pre>
+      <p>Download Mimvox only from its own pages: see <a href="install">Install Mimvox and run setup</a>.</p>
+
+      <h3 id="download-stops">"Setup stopped: the download server did not answer."</h3>
+      <p>The model files are several GB, and the connection to the server was lost or timed out. Press <strong>Run setup again</strong>: finished files are skipped and an interrupted download resumes. Do the same when it says <em>The download was incomplete or damaged.</em></p>
+      <p>If your connection to huggingface.co is slow or filtered, set the environment variable <code>HF_HUB_DOWNLOAD_TIMEOUT=120</code> for a longer timeout, or set <code>HF_ENDPOINT</code> to a mirror, and try again.</p>
+
+      <h3 id="disk-space">"There is not enough free disk space."</h3>
+      <p>Setup needs the size of the parts you chose plus 4 GB. Choose fewer parts, free some space, or press <strong>Change location…</strong> on the setup screen to install on another drive. A part left out can be installed later. The sizes are on <a href="requirements">What you need</a>.</p>
+
+      <h3 id="busy-file">"A file was in use or could not be written."</h3>
+      <p>Another program holds the file, or the folder is read-only. Close programs that may be using the folder and run setup again.</p>
+
+      <h3 id="bad-location">"This path is too long for Windows." or "This path has a folder name that cannot be used."</h3>
+      <p>The system or Mimvox cannot work in that install location. Pick a folder with a short, plain path, for example <code>C:\Mimvox</code>. A folder whose name has <code>;</code> (Windows) or <code>:</code> (Linux, macOS) is refused too.</p>
+
+      <h3 id="parts-missing">"Some parts did not install"</h3>
+      <p>The app works without the parts in the list. Press <strong>Retry</strong> to install one of them again. When a setup or a module install fails, <strong>Open log</strong> shows the reason.</p>
+
+      <h3 id="not-installed">"… is not installed" or a greyed-out option</h3>
+      <p>The option needs a module you left out or turned off. Press <strong>Install</strong> where the message is shown, or open <strong>Settings</strong>, <strong>Modules</strong>, and press <strong>Install</strong> or <strong>Turn on</strong>. For example, <strong>Translate &amp; dub</strong> needs <strong>Translation</strong>, and Studio needs <strong>Speech, music and effects</strong>. The engine restarts by itself when the install is done.</p>
+      <p>In Commercial mode, OmniVoice, voices designed with it, exact Ukrainian word stress and what you made in Personal mode are greyed out on purpose: see <a href="commercial-mode">Commercial mode and the licence</a>.</p>
+
+      <h3 id="module-waits">A module cannot be turned on, turned off or removed</h3>
+      <p>Turning a module on or off restarts the engine, so it waits while a book is read, a voice trains or speech is made. If the queue is running, press <strong>Pause queue</strong>, wait for the item being made to finish, and try again. The last voice-cloning model cannot be turned off or removed: install another one first.</p>
+
+      <h3 id="folder-gone">"Mimvox cannot find its folder."</h3>
+      <p>The drive that holds your data folder is not connected. Connect it, and Mimvox continues once it is back. If the app says that it <em>cannot use the folder it was set up in</em>, choose the install location again and run setup.</p>
+
+      <h2 id="memory-speed">Memory and speed</h2>
+
+      <h3 id="no-memory">"not enough free GPU memory" or "not enough free memory (RAM)"</h3>
+      <p>Mimvox gives each model only the memory that is free, and stops a job that does not fit so that the computer does not run out. Close programs that use the graphics card or a lot of memory (games, video, browsers, other AI tools) and try again. 8 GB of video memory is the practical minimum, and 12 GB is comfortable.</p>
+
+      <h3 id="cannot-run">"OmniVoice cannot run now: there is not enough free RAM for it."</h3>
+      <p>The message names the model that did not fit in the memory free at that moment, or says that <em>the graphics card does not have enough free memory for it</em>. That model was unloaded; nothing else stopped. Close other programs and try again, or pick another model in the <strong>Model</strong> menu. Chatterbox runs on a 4 GB card or with 8 GB of RAM. What each model takes is on <a href="requirements">What you need</a>.</p>
+      <p>On Linux, versions before 0.14.0 could show this with plenty of memory free. Update Mimvox.</p>
+
+      <h3 id="queue-paused">"The queue is paused."</h3>
+      <p>If you did not pause it, a model did not fit in memory and every other waiting item needs the same one. The reason is at the top of the <strong>Queue</strong> tab. Close other programs and press <strong>Resume queue</strong>, or give the item another model. See <a href="queue">The queue</a>.</p>
+
+      <h3 id="book-memory">"Waiting for free memory…" in a book</h3>
+      <p>The computer ran short of memory. Reading goes on by itself from the same sentence; closing other programs helps.</p>
+
+      <h3 id="first-slow">The first phrase takes a long time</h3>
+      <p>The models load and the voice is prepared. Later phrases are much faster. After 10 minutes without use the models leave memory, so the first phrase after a break loads them again, in about 10 seconds.</p>
+
+      <h3 id="always-slow">Speech is always slow</h3>
+      <p>Check which device Mimvox uses: rest the pointer on the status button, or open <strong>Settings</strong> and read the line at the top. It should name your graphics card.</p>
+      <ul>
+        <li><strong>It names the processor:</strong> without a supported graphics card a short sentence takes about 1 to 4 minutes with OmniVoice. ZONOS3-Mini is the fastest model there. If you have a supported card, update its driver and run setup again.</li>
+        <li><strong>It names your card:</strong> close other programs that use it, set <strong>Quality</strong> to <strong>Fast</strong> (about twice as fast per sentence with OmniVoice), or pick a faster model. See <a href="voice-models">Choose a voice model</a>.</li>
+      </ul>
+
+      <h3 id="card-not-used">My graphics card is not used</h3>
+      <ul>
+        <li><strong>AMD on Linux:</strong> your user needs access to <code>/dev/kfd</code>, through the groups <code>render</code> and <code>video</code>. A separate ROCm install is not needed.</li>
+        <li><strong>AMD on Windows, Intel:</strong> keep the graphics driver up to date. On Linux with an Intel card, setup names the Level Zero package to install when it is missing.</li>
+        <li><strong>NVIDIA GTX 10 series:</strong> supported since 0.14.0. Update Mimvox and run setup when it asks.</li>
+        <li><strong>Older Intel graphics (Iris Xe, UHD):</strong> not supported; they use the processor.</li>
+      </ul>
+
+      <h3 id="intel-check">"The check of your Intel graphics card failed"</h3>
+      <p>A part that cannot use the Intel card runs on the processor instead, and much slower. Update the graphics driver. The message asks you to report it in <a href="https://github.com/tarpetos/mimvox/issues/233">issue 233 on GitHub</a>.</p>
+
+      <h2 id="recording">Recording</h2>
+
+      <h3 id="mic-missing">The microphone is missing or could not be opened</h3>
+      <ol class="steps">
+        <li>Plug the microphone in, then open the microphone chip on <strong>Voice</strong>, <strong>Record</strong>. The list is refreshed every time it opens.</li>
+        <li>Check that the microphone is enabled and not muted in the sound settings of your system.</li>
+        <li>On Windows and macOS, check in the privacy settings that Mimvox may use the microphone.</li>
+      </ol>
+      <p>The message <em>"… is not available, using the system default"</em> means that the microphone you chose earlier is gone. Choose another one or plug it in.</p>
+
+      <h3 id="no-speech">"No clear speech found: check that the right microphone is selected and not muted"</h3>
+      <p>The wrong input is selected, or it is muted. Open the microphone chip and say a few words: the <strong>Input level</strong> bar must move.</p>
+
+      <h3 id="too-quiet">"Too quiet: move closer to the microphone or raise the input volume"</h3>
+      <p>Keep the microphone 15 to 20 cm from your mouth, raise the input level in your system's sound settings, and record the part again. Avoid a laptop microphone far from you.</p>
+
+      <h3 id="clipping">"Clipping: the sound is distorted" or "Too loud."</h3>
+      <p>The sound is louder than the microphone input can hold, and clipped audio cannot be repaired. Move back or lower the input volume, keep the microphone slightly to the side of your mouth, and record the part again.</p>
+
+      <h3 id="noise">"Background noise: a quieter room or a closer microphone would help"</h3>
+      <p>Switch off fans and music and close the window. For a take that was saved, try <strong>No noise</strong> next to <strong>Play take</strong>. A take too noisy to be saved must be recorded again. On macOS 13 only the optional <strong>Better noise removal</strong> module works, because the built-in one needs macOS 14. More on <a href="recording-quality">Get a clean recording</a>.</p>
+
+      <h3 id="file-refused">A recording or video is refused</h3>
+      <ul>
+        <li><strong>The format is not supported:</strong> use WAV, MP3, M4A, AAC, FLAC, OGG, Opus, AIFF, MP4, MKV, MOV, WebM or AVI. WMA works when the ffmpeg on your computer can read it.</li>
+        <li><strong><em>This file has no audio track.</em></strong> The video has no sound, so there is nothing to use.</li>
+        <li><strong>Left out or skipped:</strong> the file has no clear speech or cannot be read. Use a cleaner file with one speaker.</li>
+      </ul>
+
+      <h2 id="sound">How the voice sounds</h2>
+
+      <h3 id="not-like-me">The result does not sound enough like me</h3>
+      <p>A voice that is not trained is similar to you, not the same. Record the <strong>Standard</strong> or <strong>Pro</strong> preset, train the voice, and keep <strong>Voice match</strong> high. All the advice, in order of effect, is on <a href="quality-tips">Make the voice sound more like you</a>.</p>
+
+      <h3 id="accent">The voice has a foreign accent in another language</h3>
+      <p>The voice carries the accent of its reference clip, the short recording it is copied from. Add a clip of yourself speaking that language: open the voice in <strong>Manage voices</strong> and press <strong>Other languages</strong>, then <strong>Add a language</strong>. For English you can choose <strong>Accent</strong>, <strong>Native (American)</strong> instead. See <a href="other-languages">Speak another language</a>.</p>
+
+      <h3 id="native-grey">"Native (American)" is greyed out</h3>
+      <p>The option says <em>Needs Native accent (Settings &gt; Modules) or a trained voice</em>. Install <strong>Native accent</strong> (1.1 GB) in <strong>Settings</strong>, <strong>Modules</strong>, or train the voice.</p>
+
+      <h3 id="gibberish">The speech is gibberish or in the wrong language</h3>
+      <p>Check that <strong>Language</strong> in the Style panel is the language of the text. When the text looks like another language, a line under <strong>Language</strong> says so, and <strong>Switch</strong> corrects it. Then look at the mark beside the model: <strong>Weak</strong> means that many sounds are wrong in this language, so pick a model marked <strong>Good</strong>. In a language you did not record in, a high <strong>Voice match</strong> would pull the sounds towards your own language, so Mimvox caps it at 0.3 there.</p>
+
+      <h3 id="slow-voice">The voice speaks too slowly or haltingly</h3>
+      <p>The pace is copied from the reference clip. In <strong>Manage voices</strong> press <strong>Choose…</strong> under the clip and pick one marked <em>Natural pace</em>.</p>
+
+      <h3 id="metallic">The voice sounds metallic</h3>
+      <p>There is music or noise under the reference clip. Choose a clean clip, or make a new one from files with <strong>Remove background music</strong> ticked. See <a href="voices">Manage voices and reference clips</a>.</p>
+
+      <h3 id="wrong-stress">A Ukrainian, Russian or Belarusian word has the wrong stress</h3>
+      <p>Put <code>+</code> before the stressed vowel, for example <code>з+амок</code>. See <a href="word-stress">Word stress in Ukrainian, Russian and Belarusian</a>.</p>
+
+      <h3 id="wrong-numbers">Numbers or dates are read wrongly</h3>
+      <p>Turn on Normox, which writes them as words, and check the yellow places it is not sure of. See <a href="normox">Numbers, dates and units as words</a>.</p>
+
+      <h2 id="training">Training</h2>
+
+      <h3 id="too-little">"There is not enough audio yet. Record at least a few minutes first."</h3>
+      <p>Training needs at least 3 usable minutes of recordings. Parts with problems are not counted. Record more, or use the voice without training.</p>
+
+      <h3 id="speech-paused">"Training · speech paused"</h3>
+      <p>This is normal. While a voice trains, the graphics card belongs to the training, and Speak and Edit wait. Press <strong>Pause</strong> on <strong>Voice</strong>, <strong>Train</strong> to use them, and <strong>Resume</strong> later.</p>
+
+      <h3 id="cannot-pause">Pause does nothing yet</h3>
+      <p>Pausing is possible once learning starts, not while your recordings are prepared. It then stops at the next checkpoint (a saved state of the training), which can take up to about a minute.</p>
+
+      <h3 id="interrupted">"Training was interrupted"</h3>
+      <p>The app closed, or the computer lost power, during a training. Press <strong>Resume</strong>: it goes on from the last checkpoint. If learning had not started, press <strong>Try again</strong> on its row in the <strong>Queue</strong> tab.</p>
+
+      <h3 id="recordings-changed">"The recordings changed after the training was paused, so it cannot continue."</h3>
+      <p>A paused training goes on only with the recordings it began with. Press <strong>Discard</strong> and train again.</p>
+
+      <h3 id="low-vram">"Less than 6 GB of video memory: training may run out of memory."</h3>
+      <p>Mimvox makes the training batches smaller when the card has less memory. Close every other program that uses the card before you start.</p>
+
+      <h3 id="rmvpe">The training log says that rmvpe fell back to the CPU</h3>
+      <p>This is harmless. A few very short pieces of your recording cannot run on the graphics card and are processed on the processor instead.</p>
+
+      <p>More about training is on <a href="train">Train a voice</a>.</p>
+
+      <h2 id="export">Results, export, books and Edit</h2>
+
+      <h3 id="save-failed">"The file could not be saved there. Check that the folder has free space."</h3>
+      <p>The disk is full, or Mimvox may not write in that folder. Free some space or choose another folder.</p>
+
+      <h3 id="mp3">An MP3 made in another program sounds wrong</h3>
+      <p>The trained voice model works at 40 kHz, which MP3 cannot store. Mimvox resamples to 44.1 kHz before it saves. If you convert such audio yourself, do the same, or use <strong>Export as…</strong> in the app.</p>
+
+      <h3 id="cannot-delete">"The result could not be deleted. Close any program that uses it and try again."</h3>
+      <p>Another program has the file open. Close it and press the trash button again.</p>
+
+      <h3 id="m4b">"The M4B could not be made (it needs ffmpeg with AAC)."</h3>
+      <p>The chapters are read and saved, but the program that joins them cannot write this format on your computer. The chapter files are complete. To finish the book without the M4B, untick <strong>Also make an M4B audiobook</strong>.</p>
+
+      <h3 id="wrong-chapter">A chapter of an older book plays another chapter's text</h3>
+      <p>Press ↻ beside the chapter to read it again.</p>
+
+      <h3 id="book-file">A PDF or EPUB does not open</h3>
+      <ul>
+        <li><strong>A scanned PDF</strong> has pictures of pages and no text. Run it through OCR (text recognition) first, or use another format of the book.</li>
+        <li><strong>A PDF with a password:</strong> remove the password, for example by printing it to a new PDF.</li>
+        <li><strong>An EPUB with DRM</strong> (copy protection) cannot be read.</li>
+      </ul>
+
+      <h3 id="no-music">The dubbed video has no music</h3>
+      <p>The background is kept only with the <strong>Music removal</strong> module. Install it in <strong>Settings</strong>, <strong>Modules</strong>, and tick <strong>Keep background music and sounds</strong>. See <a href="dub-video">Translate and dub a video</a>.</p>
+
+      <h3 id="subtitle-track">The subtitles are not in the picture</h3>
+      <p>The ffmpeg on your computer cannot draw subtitles, and a notice says so. The video then has them as a track that you turn on in the player.</p>
+
+      <h3 id="autoplay">Nothing plays when speech is ready</h3>
+      <p><strong>Autoplay</strong> next to <strong>Generate</strong> is off, or you paused or closed the player. Turn <strong>Autoplay</strong> on, or press play on the result.</p>
+
+      <h2 id="engine">The engine does not start</h2>
+
+      <h3 id="engine-stopped">"The voice engine stopped"</h3>
+      <p>The banner under the header shows the last error line. Copy <code>logs/engine.log</code> if you want to keep it, then press <strong>Retry</strong> in the banner or in <strong>Settings</strong>. If the engine keeps stopping, press <strong>Repair</strong> in <strong>Settings</strong>, <strong>Modules</strong>.</p>
+
+      <h3 id="not-set-up">"The voice engine is not set up yet"</h3>
+      <p>Setup has not finished. Run it again on the start screen: it continues where it stopped.</p>
+
+      <h3 id="models-missing">"Models missing"</h3>
+      <p>Some models are not installed. Open <strong>Settings</strong>, <strong>Modules</strong>, and install them.</p>
+
+      <h3 id="did-not-start">"The speech model is installed, but it did not start."</h3>
+      <p>Restart Mimvox to try again, or choose another model in the <strong>Model</strong> menu. If it happens again, use <strong>Repair</strong>.</p>
+
+      <h3 id="another-mimvox">"Another Mimvox is using the same data folder. Close it first."</h3>
+      <p>Only one engine runs per data folder. Close the other Mimvox or stop <code>mimvox-server</code>, then press <strong>Retry</strong>.</p>
+
+      <h3 id="port">"Port 8765 is already in use by another program. Choose another port."</h3>
+      <p>This is about the local API only. Type another <strong>Port</strong> in <strong>Settings</strong>, <strong>API</strong>, and press <strong>Apply</strong>. See <a href="api">The local API</a>.</p>
+
+      <h2 id="helpers">Another computer that helps</h2>
+      <p>The work goes on here while the other computer is away. The list in <strong>Settings</strong>, <strong>Helper computers</strong> says what is wrong:</p>
+      <div class="table">
+        <table>
+          <tr><th>It says</th><th>What to do</th></tr>
+          <tr><td><em>Not reachable</em></td><td>Turn the computer on, open Mimvox there and check that it is set to help. If its address changed, paste its new line. If you typed the code, compare it with the one there. For a computer elsewhere it can also be a firewall or the router there.</td></tr>
+          <tr><td><em>Mimvox is not waiting there</em></td><td>In Mimvox there, open <strong>Settings</strong>, <strong>Helper computers</strong>, and press <strong>Switch to helper mode</strong>.</td></tr>
+          <tr><td><em>No answer</em></td><td>Open Mimvox there and check that it is set to help. If it is, the firewall there blocks port 7862; Mimvox there says what to do.</td></tr>
+          <tr><td><em>No way between the two networks</em></td><td>Put both computers in one network, for example with a VPN, or let port 7862 through in the router of the other computer and add its whole line.</td></tr>
+          <tr><td><em>Server not reachable</em></td><td>Check the internet connection. In the same network, add the whole line, not the code alone.</td></tr>
+          <tr><td><em>Blocked on this computer</em></td><td>Allow Mimvox and mimvox-server in the firewall of this computer. On a Mac, turn on Mimvox in <strong>System Settings</strong>, <strong>Privacy &amp; Security</strong>, <strong>Local Network</strong>.</td></tr>
+          <tr><td><em>Wrong code</em></td><td>The code there has changed. Paste the new line.</td></tr>
+          <tr><td><em>Another version of Mimvox</em></td><td>Update Mimvox on both computers.</td></tr>
+          <tr><td><em>Connected</em>, but it makes no speech</td><td>Install there the voice model you use here, or pick a model that both have. It also gets no work when it is so slow or far away that every piece would be ready sooner here.</td></tr>
+        </table>
+      </div>
+      <p>Setting it up is on <a href="helpers">More computers for the same work</a>.</p>
+
+      <h2 id="updates">Updates and the licence</h2>
+
+      <h3 id="setup-update">"This version needs a setup update"</h3>
+      <p>The new version uses newer engine packages or models. Press <strong>Run setup</strong>. It installs only what changed; your voices and results stay.</p>
+
+      <h3 id="update-check">"Could not check for updates."</h3>
+      <p>Check the internet connection and try again. If the message says that GitHub is limiting requests from your network, try again in an hour.</p>
+
+      <h3 id="deb-update">"The system could not install the update."</h3>
+      <p>This is about the <code>.deb</code> package on Linux. Check the internet connection and try again, or use the download page. More on <a href="updates">Updates, repair and moving the install</a>.</p>
+
+      <h3 id="waits-licence">"Waits for your commercial licence."</h3>
+      <p>The item was added in Commercial mode, and the licence is not active on this computer any more. Turn <strong>Commercial</strong> on again and the item is made, or press <strong>Remove</strong>.</p>
+
+      <h2 id="logs">Where the logs are</h2>
+      <p>The logs are in your data folder. <strong>Settings</strong>, <strong>General</strong> shows where that is.</p>
+      <div class="table">
+        <table>
+          <tr><th>File</th><th>What is in it</th><th>How long it stays</th></tr>
+          <tr><td><code>logs/engine.log</code></td><td>What the engine writes while it runs: loading of models, errors</td><td>Until the engine starts again. Copy it before you press <strong>Retry</strong> or restart the app.</td></tr>
+          <tr><td><code>logs/setup.log</code></td><td>Everything setup prints while it installs, updates or repairs</td><td>New runs are added at the end. When it is over 5 MB, the next run puts it aside as <code>setup.log.1</code> and starts a new one.</td></tr>
+          <tr><td><code>tmp/train_&lt;voice id&gt;.log</code></td><td>The full output of the last training of that voice</td><td>Until the engine starts again.</td></tr>
+        </table>
+      </div>
+
+      <h2 id="report">Report a bug</h2>
+      <ol class="steps">
+        <li>Copy the log that fits the problem, before you restart anything: the engine log, or the setup log for a setup problem.</li>
+        <li>Open the <a href="https://github.com/tarpetos/mimvox/issues/new/choose">form for a new issue on GitHub</a> and choose the bug report.</li>
+        <li>Write what you did, what you expected and what happened instead, step by step. Screenshots help.</li>
+        <li>Add your operating system, your graphics card with its memory, and the version of Mimvox (beside the name at the top of the window).</li>
+        <li>Paste the end of the log.</li>
+      </ol>
+      <aside class="note warn">
+        <p><strong>An issue is public.</strong> Do not attach recordings or voices of other people, and read the log before you paste it.</p>
+      </aside>
+      <p>For a question, use <a href="https://github.com/tarpetos/mimvox/discussions">Discussions on GitHub</a> or the <a href="https://discord.gg/Vkcd8dRpQe">Mimvox Discord</a>. A security problem goes in a <a href="https://github.com/tarpetos/mimvox/security/advisories/new">private security report</a>, not in a public issue.</p>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="quality-tips">Make the voice sound more like you</a></li>
+        <li><a href="data-folder">Your data folder, backups and logs</a></li>
+        <li><a href="updates">Updates, repair and moving the install</a></li>
+        <li><a href="requirements">What you need</a></li>
+        <li><a href="faq">Common questions</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

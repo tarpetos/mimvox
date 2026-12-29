@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run Mimvox without the window, on a server or in Docker | Mimvox docs</title>
+<meta name="description" content="Run mimvox-server for scripts, set Mimvox up on a Linux server or start it in Docker, choose who can reach it and load a commercial licence.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/server">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Run Mimvox without the window, on a server or in Docker">
+<meta property="og:description" content="Run mimvox-server for scripts, set Mimvox up on a Linux server or start it in Docker, choose who can reach it and load a commercial licence.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/server">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="server">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Run Mimvox without the window, on a server or in Docker</h1>
+      <p class="lede"><code>mimvox-server</code> is Mimvox with no window: the same voices and the same <a href="api">local API</a>, for a script, a computer without a screen, or a container. You use it through the API, its <code>/docs</code> page or an <a href="mcp">AI assistant</a>.</p>
+
+      <h2 id="start">Start mimvox-server on your computer</h2>
+      <p>It is installed next to the app and uses the same data folder, voices and token.</p>
+      <ol class="steps">
+        <li>Close the app. Only one engine runs for each data folder, so the app and the server cannot run together.</li>
+        <li>
+          <p>Run <code>mimvox-server</code> in a terminal:</p>
+          <div class="table">
+            <table>
+              <tr><th>System</th><th>What to run</th></tr>
+              <tr><td>Windows</td><td><code>C:\Users\&lt;you&gt;\AppData\Local\Programs\Mimvox\mimvox-server.exe</code>, or from the install folder you chose</td></tr>
+              <tr><td>macOS</td><td><code>/Applications/Mimvox.app/Contents/MacOS/mimvox-server</code></td></tr>
+              <tr><td>Linux, .deb</td><td><code>/usr/bin/mimvox-server</code></td></tr>
+              <tr><td>Linux, AppImage</td><td>The AppImage itself with the argument <code>serve</code>: <code>/path/to/Mimvox.AppImage serve</code></td></tr>
+            </table>
+          </div>
+        </li>
+        <li>Use the API at <code>http://127.0.0.1:8765</code>. Open <code>http://127.0.0.1:8765/docs</code> in a browser to try it.</li>
+        <li>Press <kbd>Ctrl</kbd>+<kbd>C</kbd> to stop the server and its engine.</li>
+      </ol>
+      <p>On macOS and Linux, <code>mimvox serve</code> with the same options does the same. On Windows, run <code>mimvox-server.exe</code>, because <code>mimvox.exe</code> has no console.</p>
+
+      <h2 id="options">Options and commands</h2>
+      <p>The commands on this page are written as <code>mimvox-server</code>, which works as it is with the .deb. On Windows and macOS, write the full path from the table above in its place. With the AppImage, write <code>/path/to/Mimvox.AppImage serve</code>, for example <code>/path/to/Mimvox.AppImage serve token show</code>.</p>
+      <div class="table">
+        <table>
+          <tr><th>Command</th><th>What it does</th></tr>
+          <tr><td><code>mimvox-server</code></td><td>Serves <code>http://127.0.0.1:8765</code>, for this computer only.</td></tr>
+          <tr><td><code>--bind 0.0.0.0:8765</code></td><td>Listens for the local network too, or on another port. Needs a token: see <a href="#access">Decide who can reach it</a>.</td></tr>
+          <tr><td><code>--require-token</code></td><td>Asks for the token on this computer too.</td></tr>
+          <tr><td><code>--data-dir &lt;folder&gt;</code></td><td>Uses another data folder.</td></tr>
+          <tr><td><code>--max-upload-mb &lt;number&gt;</code></td><td>The largest file that a program may send, in MiB. The default is 2048.</td></tr>
+          <tr><td><code>mimvox-server token show</code></td><td>Prints the token, and makes one when there is none.</td></tr>
+          <tr><td><code>mimvox-server token new</code></td><td>Replaces the token. Programs with the old one no longer get in.</td></tr>
+          <tr><td><code>mimvox-server licence ...</code></td><td>Loads a commercial licence and chooses the mode: see <a href="#licence">Use a commercial licence</a>.</td></tr>
+          <tr><td><code>mimvox-server receive</code></td><td>Makes speech for Mimvox on another computer instead of serving the API: see <a href="helpers#server">Help from a server</a>.</td></tr>
+        </table>
+      </div>
+      <p>If the engine stops, the server starts it again. After three crashes in a row, each within 30 seconds of its start, the server stops too.</p>
+
+      <h2 id="access">Decide who can reach it</h2>
+      <p>At first only programs on the same computer get in, and they need no token. Web pages never get in without one.</p>
+      <p>To open the server to your local network:</p>
+      <ol class="steps">
+        <li>
+          <p>Print the token once. The server does not start on a network address before a token exists:</p>
+          <pre><code>mimvox-server token show</code></pre>
+        </li>
+        <li>
+          <p>Start the server on every network address of the computer:</p>
+          <pre><code>mimvox-server --bind 0.0.0.0:8765</code></pre>
+        </li>
+        <li>In the programs that connect, send the token as <code>Authorization: Bearer &lt;token&gt;</code>.</li>
+      </ol>
+      <p>The token is the one the app shows, in <code>api/token</code> in the <a href="data-folder">data folder</a>. The environment variable <code>MIMVOX_API_TOKEN</code> replaces it.</p>
+      <aside class="note warn">
+        <p><strong>Whoever has the token can do what the app can.</strong> That includes using your voices and reading and writing files as the user that the server runs as. The server speaks plain HTTP, without encryption, so keep it inside a network you trust.</p>
+      </aside>
+
+      <h2 id="linux-server">Install on a Linux server</h2>
+      <p>A server has no screen for the app's setup, so you set Mimvox up from the terminal. You need Python 3.12 or newer, which Ubuntu 24.04 and Debian 13 have.</p>
+      <ol class="steps">
+        <li>Copy the <code>.deb</code> file from <a href="https://github.com/tarpetos/mimvox/releases/latest">the download page of the latest version</a> to the server.</li>
+        <li>
+          <p>Install it, then install the speech engine and a voice model:</p>
+          <pre><code>sudo apt install ./mimvox_*.deb
+python3 /usr/lib/mimvox/tools/setup/setup.py --yes --skip-toolchain \
+  --data-dir ~/.local/share/mimvox --components speech,omnivoice</code></pre>
+        </li>
+        <li>
+          <p>Start the server:</p>
+          <pre><code>mimvox-server</code></pre>
+        </li>
+      </ol>
+      <p>With an older Python, install <a href="https://docs.astral.sh/uv/">uv, a Python installer</a>, and write <code>uv run --no-project --python 3.12 python</code> in place of <code>python3</code>.</p>
+
+      <h3 id="parts">Choose the parts to install</h3>
+      <p><code>--components</code> lists the parts, separated by commas. Take <code>speech</code> and at least one voice model. What each part gives you and how large it is: <a href="install">Install Mimvox and run setup</a>.</p>
+      <div class="table">
+        <table>
+          <tr><th>Name</th><th>Part</th></tr>
+          <tr><td><code>speech</code></td><td>The speech engine. Always needed.</td></tr>
+          <tr><td><code>omnivoice</code>, <code>voxcpm</code>, <code>chatterbox</code>, <code>zonos</code>, <code>dots</code>, <code>qwen</code></td><td>The voice models OmniVoice, VoxCPM2, Chatterbox, ZONOS3-Mini, dots.tts and Qwen3-TTS.</td></tr>
+          <tr><td><code>training</code></td><td>Voice training.</td></tr>
+          <tr><td><code>translation</code>, <code>better_translation</code></td><td>Translation, and Better translation.</td></tr>
+          <tr><td><code>native_accent</code></td><td>Native accent.</td></tr>
+          <tr><td><code>music_removal</code>, <code>better_noise_removal</code></td><td>Music removal, and Better noise removal.</td></tr>
+          <tr><td><code>omniasr</code></td><td>Omnilingual ASR.</td></tr>
+          <tr><td><code>tracks</code></td><td>Speech, music and effects, for Studio.</td></tr>
+          <tr><td><code>ukrainian</code></td><td>Ukrainian speech.</td></tr>
+          <tr><td><code>cast</code></td><td>Character voices.</td></tr>
+        </table>
+      </div>
+      <p>Other options of <code>setup.py</code>:</p>
+      <div class="table">
+        <table>
+          <tr><th>Option</th><th>What it does</th></tr>
+          <tr><td><code>--add &lt;list&gt;</code></td><td>Adds parts to what is installed.</td></tr>
+          <tr><td><code>--remove &lt;list&gt;</code></td><td>Deletes parts. The speech engine and the last voice model stay.</td></tr>
+          <tr><td><code>--cpu</code></td><td>Uses the processor even when there is a graphics card. Later runs keep this.</td></tr>
+          <tr><td><code>--gpu</code></td><td>Uses the graphics card again after <code>--cpu</code>.</td></tr>
+          <tr><td><code>--backend cuda</code>, <code>rocm</code>, <code>xpu</code> or <code>cpu</code></td><td>Installs for that kind of card (NVIDIA, AMD, Intel) or the processor without looking for a card. For a card that setup does not find.</td></tr>
+          <tr><td><code>--quick-check</code></td><td>Checks what is installed and downloads nothing.</td></tr>
+          <tr><td><code>--repair</code></td><td>Makes every installed part again and downloads only the model files that are broken or missing.</td></tr>
+          <tr><td><code>--move-to &lt;folder&gt;</code></td><td>Moves the installation to another folder.</td></tr>
+        </table>
+      </div>
+
+      <h3 id="update">Update the server</h3>
+      <pre><code>sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
+      <p>A new version may need new parts, so run the same <code>setup.py</code> command again afterwards.</p>
+
+      <h2 id="docker">Run Mimvox in Docker</h2>
+      <p>The image <code>ghcr.io/tarpetos/mimvox</code> runs the API and the MCP server on a Linux x64 computer, with an NVIDIA card or on the processor. It has no window and no web interface of its own besides <code>/docs</code>.</p>
+      <ol class="steps">
+        <li>For an NVIDIA card, install its driver and the <a href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html">NVIDIA Container Toolkit</a>.</li>
+        <li>Download <a href="https://github.com/tarpetos/mimvox/blob/master/docker/compose.yaml">compose.yaml from the repository</a> into a folder of its own. Without an NVIDIA card, delete its <code>deploy</code> part.</li>
+        <li>
+          <p>In that folder, start the container and watch its log:</p>
+          <pre><code>docker compose up -d
+docker compose logs -f</code></pre>
+          <p>The first start downloads the speech engine and the models, about 13 GB. Mimvox is ready when the log says <code>listening on http://0.0.0.0:8765</code>. The log also says whether the engine runs on the card or the processor.</p>
+        </li>
+        <li>
+          <p>Print the token. Every request to the container needs it:</p>
+          <pre><code>docker exec mimvox mimvox-server token show</code></pre>
+        </li>
+      </ol>
+      <p>The file you downloaded has these settings:</p>
+      <pre><code>services:
+  mimvox:
+    image: ghcr.io/tarpetos/mimvox:latest
+    container_name: mimvox
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - mimvox:/data
+    environment:
+      MIMVOX_COMPONENTS: omnivoice
+    shm_size: 2gb
+    # Without an NVIDIA GPU, delete everything below up to "volumes:".
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  mimvox:</code></pre>
+
+      <h3 id="docker-tag">Version of the image</h3>
+      <p><code>latest</code> is the newest version. To stay on one version, write its number instead, for example <code>ghcr.io/tarpetos/mimvox:0.14.1</code>.</p>
+
+      <h3 id="docker-parts">Parts</h3>
+      <p><code>MIMVOX_COMPONENTS</code> takes the names from <a href="#parts">the table of parts</a>, separated by commas. <code>speech</code> need not be in it. Change the line and run <code>docker compose up -d</code> again.</p>
+
+      <h3 id="docker-network">Port and network</h3>
+      <p>The port is open to the computer that runs the container only. For your local network, change <code>"127.0.0.1:8765:8765"</code> to <code>"8765:8765"</code>.</p>
+
+      <h3 id="docker-volume">Voices, results and models</h3>
+      <p>All data is in the volume <code>mimvox</code>, which the container sees as <code>/data</code>. It stays when you replace the container. To use a folder of your own instead, give it to the user with the id 1000 first:</p>
+      <pre><code>sudo chown 1000:1000 &lt;folder&gt;</code></pre>
+
+      <h3 id="docker-mcp">Connect an AI assistant to the container</h3>
+      <p>The MCP server is in the container. For Claude Code:</p>
+      <pre><code>claude mcp add mimvox -- docker exec -i mimvox mimvox-mcp</code></pre>
+      <p>It sees the container's files, not yours, so copy a recording in first:</p>
+      <pre><code>docker cp recording.wav mimvox:/tmp/</code></pre>
+
+      <h3 id="docker-update">Update the container</h3>
+      <pre><code>docker compose pull
+docker compose up -d</code></pre>
+
+      <h2 id="licence">Use a commercial licence</h2>
+      <p>With a <a href="../commercial">commercial licence</a> the server can run in <a href="commercial-mode">Commercial mode</a>. That mode needs a voice model that allows it: <code>zonos</code>, <code>dots</code>, <code>voxcpm</code>, <code>chatterbox</code> or <code>qwen</code>. OmniVoice does not work in it.</p>
+      <ol class="steps">
+        <li>
+          <p>Load the licence file. The command asks before it makes the licence active on this computer. <code>--move</code> means yes, without the question:</p>
+          <pre><code>mimvox-server licence load &lt;file&gt;</code></pre>
+        </li>
+        <li>
+          <p>Choose the mode. Loading alone does not change it:</p>
+          <pre><code>mimvox-server licence use commercial</code></pre>
+        </li>
+        <li>Start the server, or start it again if it runs. A change applies at the next start.</li>
+      </ol>
+      <div class="table">
+        <table>
+          <tr><th>Command</th><th>What it does</th></tr>
+          <tr><td><code>licence status</code></td><td>Prints the chosen mode, then the state of the licence.</td></tr>
+          <tr><td><code>licence use personal</code></td><td>Goes back to Personal mode. The licence stays on the computer. Jobs in the queue that were sent in Commercial mode are made for personal use.</td></tr>
+          <tr><td><code>licence remove</code></td><td>Takes the licence off this computer. Jobs in the queue that were sent in Commercial mode wait until it is on again.</td></tr>
+        </table>
+      </div>
+      <ul>
+        <li>Run these commands as the user that the server runs as, and with the same <code>--data-dir</code>.</li>
+        <li>With Commercial mode chosen, the server does not start without a valid licence. It says why and which commands help, and never goes on in Personal mode by itself.</li>
+        <li>Without the internet it starts if the licence was confirmed on this computer before.</li>
+        <li>A licence is active on one computer at a time. If you move it while the server runs, the server notices only at its next start. Do not make paid work there after the move.</li>
+        <li>Without a suitable voice model, <code>load</code> and <code>use commercial</code> warn you and say how to install one. The server still starts, but cannot speak.</li>
+      </ul>
+
+      <h3 id="docker-licence">The licence in Docker</h3>
+      <ol class="steps">
+        <li>In <code>compose.yaml</code>, add a voice model that Commercial mode can use, for example <code>MIMVOX_COMPONENTS: omnivoice,voxcpm</code>, and run <code>docker compose up -d</code>.</li>
+        <li>
+          <p>In the same folder, load the file, choose the mode and start the server again:</p>
+          <pre><code>docker compose run --rm -v "&lt;full path of the file&gt;:/tmp/licence.mvxlic:ro" mimvox mimvox-server licence load /tmp/licence.mvxlic
+docker compose run --rm mimvox mimvox-server licence use commercial
+docker compose restart</code></pre>
+        </li>
+      </ol>
+      <ul>
+        <li><strong>The file cannot be read.</strong> The user in the container has the id 1000. On Linux, run <code>chmod a+r &lt;file&gt;</code> if the file belongs to another user.</li>
+        <li>
+          <p><strong>The server does not start because the licence is used on another computer.</strong> Take it back with the first command, or go on without it with the second. Then run <code>docker compose restart</code>.</p>
+          <pre><code>docker compose run --rm mimvox mimvox-server licence use commercial --move</code></pre>
+          <pre><code>docker compose run --rm mimvox mimvox-server licence use personal</code></pre>
+        </li>
+        <li>
+          <p><strong>The volume holds the licence.</strong> A new container with the same volume keeps it. A copy of the volume carries the licence too, so do not share one. In a copy that is meant for another computer, run:</p>
+          <pre><code>docker compose run --rm mimvox mimvox-server licence remove</code></pre>
+        </li>
+      </ul>
+      <details class="fold"><summary>The licence without compose</summary>
+        <p>Give the volume or folder that the server has. For <code>load</code>, add the file before the name of the image:</p>
+        <pre><code>docker run --rm -it -v mimvox:/data -v "&lt;full path of the file&gt;:/tmp/licence.mvxlic:ro" \
+  ghcr.io/tarpetos/mimvox mimvox-server licence load /tmp/licence.mvxlic
+docker run --rm -it -v mimvox:/data ghcr.io/tarpetos/mimvox mimvox-server licence use commercial</code></pre>
+      </details>
+
+      <h2 id="problems">When the server does not start</h2>
+      <ul>
+        <li><strong>"Another Mimvox engine ... is already running".</strong> The app or another <code>mimvox-server</code> uses the same data folder. Close it first.</li>
+        <li><strong>It refuses a network address.</strong> There is no token yet. Run <code>mimvox-server token show</code> once.</li>
+        <li><strong>The container says that it cannot write to <code>/data</code>.</strong> The folder you gave it belongs to another user: see <a href="#docker-volume">Voices, results and models</a>.</li>
+      </ul>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="api">The local API</a></li>
+        <li><a href="mcp">Use Mimvox from Claude and other AI assistants</a></li>
+        <li><a href="helpers">More computers for the same work</a></li>
+        <li><a href="data-folder">Your data folder, backups and logs</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "version": "0.14.1",
+  "screens": [],
+  "paths": [
+    "own-voice",
+    "audiobook",
+    "dub",
+    "design",
+    "studio",
+    "subtitles",
+    "respeak",
+    "sell"
+  ]
+}

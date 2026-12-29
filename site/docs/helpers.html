@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>More computers for the same work | Mimvox docs</title>
+<meta name="description" content="Let another computer or a second graphics card make speech together with this one: setting it up, firewalls, what is sent and what gets faster.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/helpers">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="More computers for the same work">
+<meta property="og:description" content="Let another computer or a second graphics card make speech together with this one: setting it up, firewalls, what is sent and what gets faster.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/helpers">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="helpers">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>More computers for the same work</h1>
+      <p class="lede">Mimvox on another computer, or a second graphics card in this one, can make speech for the computer you work on, so a book, a dub or a long text can be ready sooner. Your recordings, books and results stay here.</p>
+      <aside class="note"><p>This page describes the version from our website. The version from the Mac App Store has no helper computers and differs in other places: the <a href="../privacy">privacy policy</a> has a section about it, and it has its own <a href="../app-store-support">help page</a>.</p></aside>
+
+
+      <h2 id="need">What you need</h2>
+      <ul>
+        <li><strong>For another computer:</strong> the <a href="../commercial">commercial licence</a> on the computer you work on, with <a href="commercial-mode">Commercial mode</a> switched on. One licence is enough for any number of helpers, and the helpers need none.</li>
+        <li><strong>For a second graphics card</strong> in this computer: no licence. See <a href="#second-card">Use a second graphics card</a>.</li>
+        <li>The same version of Mimvox on both computers.</li>
+        <li>On the helper, the voice model that you use here. It has to be one that Commercial mode allows: ZONOS3-Mini, dots.tts, VoxCPM2, Chatterbox or Qwen3-TTS. With OmniVoice alone a computer cannot help.</li>
+      </ul>
+
+      <h2 id="set-up">Set up a helper computer</h2>
+      <ol class="steps">
+        <li>
+          <p>Prepare the other computer. If Mimvox is new there, install it and choose <strong>Help another Mimvox</strong> when the first start asks <em>What will this computer do?</em> It then offers only voice models that Commercial mode can use. Take the one you use here.</p>
+          <p>If Mimvox is already set up there, open <strong>Settings</strong>, <strong>Helper computers</strong>, and press <strong>Switch to helper mode</strong>.</p>
+        </li>
+        <li>
+          <p>On the other computer, choose how the two connect, and press <strong>Copy</strong>:</p>
+          <ul>
+            <li><strong>Direct</strong> shows a line that starts with <code>mimvox://</code>. Use it in the same network, over a VPN, or through a port opened in the router. Take the whole line: its end is the code.</li>
+            <li><strong>P2P</strong> shows a code alone. Use it for a computer anywhere on the internet. In most cases no port has to be opened.</li>
+          </ul>
+        </li>
+        <li>On this computer, turn on <strong>Commercial</strong> at the top of the window.</li>
+        <li>Open <strong>Settings</strong>, <strong>Helper computers</strong>, paste the line or type the code, and press <strong>Add</strong>. The computer appears in the list and says <em>Connected</em>.</li>
+        <li>Start a book, a dub or a text as always.</li>
+      </ol>
+      <p>Leave Mimvox open on the helper. Closed or asleep, it cannot help. While it works, and for 10 minutes after, Mimvox keeps that computer awake.</p>
+      <aside class="note warn">
+        <p><strong>Keep the line and the code to yourself.</strong> Whoever has them can use that computer to make speech. Without them nobody gets in.</p>
+      </aside>
+
+      <h2 id="speed">What gets faster</h2>
+      <p>Mimvox cuts a text into pieces and gives them to the computers. A piece goes to a helper only when it will be finished there sooner than here.</p>
+      <div class="table">
+        <table>
+          <tr><th>Work or computer</th><th>Does a helper make it faster?</th></tr>
+          <tr><td>A book, a dub, a long text in Speak</td><td>Yes, when the helper has a graphics card about as fast as this computer's or faster. Most of all when this computer has none.</td></tr>
+          <tr><td>A single sentence</td><td>Only when the helper is the faster computer. A sentence is one piece, made by one computer.</td></tr>
+          <tr><td>Training, transcribing, translating, Design</td><td>No. They stay on this computer.</td></tr>
+          <tr><td>A much slower helper</td><td>No, but it does no harm.</td></tr>
+          <tr><td>A helper far away, such as a rented one</td><td>Yes, when it is fast enough. It gets many pieces ahead, so it does not wait for each one to arrive.</td></tr>
+        </table>
+      </div>
+
+      <h3 id="trained-voices">Trained voices</h3>
+      <p>A <a href="train">trained voice</a> needs a second step: its sound is given to the speech after a voice model has made it. A helper does this step too when <strong>Voice training</strong> is installed there. Without that part this computer does it, which can take longer than the speech itself. In a dub this computer always does it.</p>
+      <p>For this the trained voice is sent to the helper, without the recordings it was trained on. If you do not want that, untick <strong>Send my trained voices there</strong> under that computer in the list. This computer then does the step.</p>
+      <p>For speech with a <a href="other-languages">native accent</a>, the helper needs the <strong>Native accent</strong> part to do this step.</p>
+
+      <h2 id="progress">See what each computer does</h2>
+      <figure class="shot"><img src="../screenshots/helpers.png" alt="The Book screen while Moby-Dick is read. Under the progress bar, the list Computers says 3 of 3 working at 3.4 times real time: This computer is applying the voice, Workshop and Study are making speech, each with the minutes made and its speed." loading="lazy"><figcaption>A book read by three computers. Each colour in the progress bar is one computer.</figcaption></figure>
+      <p>The Book screen and the list in <strong>Helper computers</strong> show which computer is working, how much speech it has made and how fast it is. <em>2× real time</em> means two seconds of speech in each second.</p>
+      <p>The window of the helper shows the same from its side: for whom it works, how much speech it has made, how fast, and whether it loads the voice model or waits for the next part.</p>
+
+      <h2 id="away">When a helper goes away</h2>
+      <p>If the helper sleeps, is turned off or loses the network, the work goes on here. The piece it was making is made again, so nothing is missing. When it is back, Mimvox connects to it by itself.</p>
+
+      <h2 id="stop">Stop or change the help</h2>
+      <ul>
+        <li><strong>For a while:</strong> use the switch next to the computer in the list. The bin removes the computer from the list, after a question.</li>
+        <li><strong>End it on the helper:</strong> press <strong>Use as a normal Mimvox</strong> there.</li>
+        <li><strong>Lock out the old code:</strong> press <strong>New code</strong> on the helper. Everybody who has the old one is cut off. Enter the new line or code here afterwards.</li>
+        <li><strong>In Personal mode</strong> the computers you added stay in the list and are not used.</li>
+      </ul>
+      <p>A helper works for one Mimvox at a time. A second one sees <em>In use by</em> and the name of the first.</p>
+
+      <h2 id="firewall">Get through a firewall</h2>
+      <p>If Windows or macOS asks on either computer whether Mimvox may use the network, allow it. The helper also checks its own firewall and says when it may be in the way:</p>
+      <ul>
+        <li><strong>Windows:</strong> press <strong>Allow</strong> and say yes to the question of Windows. This opens the firewall for Mimvox in private networks. If the network is set to public and it is your own, set it to private first.</li>
+        <li><strong>macOS:</strong> in the firewall settings, open Options and allow incoming connections for Mimvox.</li>
+        <li><strong>Linux:</strong> allow TCP port 7862 in the firewall.</li>
+      </ul>
+
+      <h2 id="elsewhere">Use a computer in another network</h2>
+      <p>The code from <strong>P2P</strong> works from another network, and so does the line, in most cases without changing a router or a firewall. A server of ours tells the two computers each other's address, and they then connect to each other directly. In the same network the line also works without the internet.</p>
+      <p>Some company and mobile networks let no direct connection through. The list then says <em>No way between the two networks</em>. You have two ways out:</p>
+      <ul>
+        <li>Connect both computers with a VPN, and use the line.</li>
+        <li>In the router of the helper, forward TCP port 7862 to that computer. In the line, write the router's public address in place of the local one, and add that line here.</li>
+      </ul>
+
+      <h2 id="sent">What is sent between the computers</h2>
+      <div class="table">
+        <table>
+          <tr><th>Goes to the helper</th><th>Stays here</th></tr>
+          <tr><td>The texts to speak and their settings, the voice's clip and what is said in it, a trained voice while it speaks, unless you turn that off, the name of your computer and the version of the app</td><td>Recordings, books and results</td></tr>
+        </table>
+      </div>
+      <ul>
+        <li>The connection is encrypted, and the speech comes back over it. None of it passes through a server of ours.</li>
+        <li>The helper deletes the clips and the trained voice when Mimvox here closes or is turned off there, 2 minutes after the connection breaks, or after a crash when Mimvox next starts there. It writes neither texts nor voices to its log.</li>
+        <li>The server that introduces two computers sees their internet addresses, a number made from the code (not the code itself) and, encrypted for the other computer only, the addresses inside your network. A computer set to help sends this every 15 seconds. The server gets no text, clip or speech, and keeps what it sees only in memory. 50 seconds after the last message it no longer uses it, and it deletes it when later messages come in. The <a href="../privacy">privacy policy</a> has the full list.</li>
+      </ul>
+      <aside class="note stop">
+        <p><strong>Whoever runs the other computer can read what is worked on there.</strong> Use your own computer, or one you rent and trust, and only with a voice whose owner agrees. See <a href="consent-privacy">Consent, privacy and what the app sends</a>.</p>
+      </aside>
+
+      <h2 id="second-card">Use a second graphics card</h2>
+      <p>When this computer runs Windows or Linux and has another NVIDIA card, <strong>Settings</strong>, <strong>Helper computers</strong> shows <strong>Use the other graphics card too</strong>. Turn it on. It needs no address and no licence, and works in Personal mode too.</p>
+
+      <h2 id="server">Help from a server</h2>
+      <p>A computer without a screen helps with <code>mimvox-server receive</code>.</p>
+      <ol class="steps">
+        <li>
+          <p>Install Mimvox as in <a href="server#linux-server">Install on a Linux server</a>, with a voice model for Commercial mode. Add <code>--receiver</code> to install only what a helper needs:</p>
+          <pre><code>python3 /usr/lib/mimvox/tools/setup/setup.py --yes --skip-toolchain --receiver \
+  --data-dir ~/.local/share/mimvox --components speech,zonos</code></pre>
+        </li>
+        <li>
+          <p>Stop any Mimvox that uses the same data folder, then start the helper:</p>
+          <pre><code>mimvox-server receive</code></pre>
+        </li>
+        <li>Copy the line it prints, and add it in <strong>Settings</strong>, <strong>Helper computers</strong> on the computer you work on. The part after the last <code>/</code> is the code, which also works alone.</li>
+      </ol>
+      <p>The line is the same at every start. After it, the server says when a firewall may be in the way and what to allow. It changes nothing by itself.</p>
+      <div class="table">
+        <table>
+          <tr><th>Option</th><th>What it does</th></tr>
+          <tr><td><code>--name Attic</code></td><td>The name that the other computer shows. The default is the name of the computer.</td></tr>
+          <tr><td><code>--new-code</code></td><td>Makes a new code first. The old line no longer works.</td></tr>
+          <tr><td><code>--port 7900</code></td><td>Uses another port than 7862.</td></tr>
+        </table>
+      </div>
+
+      <h3 id="docker">Help from a Docker container</h3>
+      <p>Prepare the computer as in <a href="server#docker">Run Mimvox in Docker</a>, then run:</p>
+      <pre><code>docker run -d --name mimvox-receive --restart unless-stopped --gpus all --shm-size 2gb \
+  -p 7862:7862 -v mimvox-receive:/data -e MIMVOX_COMPONENTS=zonos ghcr.io/tarpetos/mimvox receive --name Attic
+docker logs -f mimvox-receive</code></pre>
+      <ul>
+        <li>Leave out <code>--gpus all</code> on a computer without an NVIDIA card.</li>
+        <li>The first start downloads the engine and the models. Then the log shows the line.</li>
+        <li>The line has the word <code>ADDRESS</code> in it, because a container does not know the address of its computer. Write that address in its place.</li>
+        <li>A rented machine often opens another port to the outside in place of 7862. Write that port into the line too.</li>
+        <li>The log holds the code, so whoever can read the log can use the computer.</li>
+      </ul>
+
+      <h2 id="problems">What the list says when something is wrong</h2>
+      <p>The work goes on without the helper meanwhile.</p>
+      <div class="table">
+        <table>
+          <tr><th>Message</th><th>What to do</th></tr>
+          <tr><td><em>Not reachable</em></td><td>The computer is off, asleep or in another network. Turn it on, open Mimvox there and check that it is set to help. If its address changed, paste the new line. If you typed the code, compare it with the one there. For a computer elsewhere, a firewall or the router there can also be the cause.</td></tr>
+          <tr><td><em>Mimvox is not waiting there</em></td><td>The computer is on. Open Mimvox there, then <strong>Settings</strong>, <strong>Helper computers</strong>, and press <strong>Switch to helper mode</strong>.</td></tr>
+          <tr><td><em>No answer</em></td><td>Mimvox is not open there, runs as a normal Mimvox, or its firewall blocks port 7862. Open it and check that it is set to help. If it is, Mimvox there says what to do about the firewall.</td></tr>
+          <tr><td><em>No way between the two networks</em></td><td>See <a href="#elsewhere">Use a computer in another network</a>.</td></tr>
+          <tr><td><em>Server not reachable</em></td><td>Our server that introduces the two computers does not answer. Check the internet connection. In the same network, add the whole line.</td></tr>
+          <tr><td><em>Blocked on this computer</em></td><td>Allow Mimvox and mimvox-server in the firewall of this computer. On a Mac, open System Settings, Privacy &amp; Security, Local Network, and turn on Mimvox.</td></tr>
+          <tr><td><em>Wrong code</em></td><td>The code there has changed. Paste the new line.</td></tr>
+          <tr><td><em>Another version of Mimvox</em></td><td>Update Mimvox on both computers.</td></tr>
+          <tr><td><em>In use by another computer</em></td><td>It helps one computer at a time. Wait, or end the help there.</td></tr>
+          <tr><td><em>Connected</em>, but it makes no speech</td><td>It does not have the voice model you use: install that model there, or pick one here that both have. Or it is much slower or far away, and every piece would be ready sooner here.</td></tr>
+        </table>
+      </div>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="commercial-mode">Commercial mode and the licence</a></li>
+        <li><a href="books">Make an audiobook</a></li>
+        <li><a href="server">Run Mimvox without the window, on a server or in Docker</a></li>
+        <li><a href="voice-models">Choose a voice model</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

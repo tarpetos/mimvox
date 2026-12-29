@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choose a voice model | Mimvox docs</title>
+<meta name="description" content="Compare the voice models of Mimvox by language, speed, size and memory, pick one for your computer, and install it in Settings.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/voice-models">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Choose a voice model">
+<meta property="og:description" content="Compare the voice models of Mimvox by language, speed, size and memory, pick one for your computer, and install it in Settings.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/voice-models">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="voice-models">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Choose a voice model</h1>
+      <p class="lede">A voice model is the part of Mimvox that reads a text in your voice. There are six to choose from, and a seventh for Ukrainian. One is enough to start; add another for a language, a style, a small graphics card or paid work.</p>
+
+      <h2 id="which">Which one to pick</h2>
+      <ul>
+        <li><strong>You want one model for everything:</strong> OmniVoice. It speaks all 70 languages, 64 of them with the status Good in our test, and only ZONOS3-Mini is faster.</li>
+        <li><strong>You need it for paid work:</strong> ZONOS3-Mini, dots.tts, VoxCPM2, Chatterbox or Qwen3-TTS. OmniVoice and HolosTTS do not work in Commercial mode. Check first how well a model speaks <a href="#clarity">your language</a>.</li>
+        <li><strong>You want the most speed, or a whisper or a shout:</strong> ZONOS3-Mini.</li>
+        <li><strong>Your voice should stay close to you in another language:</strong> VoxCPM2. It is also the slowest on a graphics card.</li>
+        <li><strong>You speak English and want it very close to your voice:</strong> Chatterbox.</li>
+        <li><strong>You need Hebrew, Khmer, Lao or Burmese:</strong> VoxCPM2. It spoke them more clearly than OmniVoice in our test.</li>
+        <li><strong>You need Ukrainian with the right word stress:</strong> HolosTTS. See <a href="word-stress">Word stress in Ukrainian, Russian and Belarusian</a>.</li>
+        <li><strong>You want new voices described in your own words:</strong> VoxCPM2 or Qwen3-TTS. OmniVoice makes new voices too, from choices such as gender, age and pitch. See <a href="design">Design a new voice from a description</a>.</li>
+      </ul>
+
+      <h3 id="small-card">A small graphics card</h3>
+      <p>A laptop with a 4 GB card and 8 GB of RAM speaks with Chatterbox, and with HolosTTS for Ukrainian. OmniVoice does not fit there. ZONOS3-Mini takes about as much graphics memory as Chatterbox. A card with 8 GB or more is recommended, and 12 GB runs every model.</p>
+
+      <h3 id="no-card">No graphics card</h3>
+      <p>Every model also runs on the processor, but slowly: a short sentence takes about 1 to 4 minutes. ZONOS3-Mini is the fastest there: about 0.6 seconds of work for one second of speech on a desktop processor. As a guide, OmniVoice needs about 12 GB of RAM without a card and VoxCPM2 16 GB; with 8 GB, Chatterbox speaks.</p>
+      <p>On a Mac, ZONOS3-Mini runs on the processor, because it is several times faster there than on the Mac's graphics. One 20-second English text took 0.17 seconds of work for each second of speech on a MacBook Pro with M5 Pro. VoxCPM2 needs macOS 14 or later.</p>
+
+      <h2 id="compare">The models side by side</h2>
+      <div class="table">
+        <table>
+          <tr><th>Model</th><th>Languages</th><th>Download</th><th>Speed</th><th>Paid work</th><th>New voices</th></tr>
+          <tr><td><strong>OmniVoice</strong></td><td>70</td><td>3.3 GB</td><td>7.8×</td><td>No</td><td>Yes, from choices</td></tr>
+          <tr><td><strong>ZONOS3-Mini</strong></td><td>43</td><td>2.7 GB</td><td>13.7×</td><td>Yes</td><td>No</td></tr>
+          <tr><td><strong>dots.tts</strong></td><td>53</td><td>5.6 GB</td><td>5.0×</td><td>Yes</td><td>No, but helps others</td></tr>
+          <tr><td><strong>Chatterbox</strong></td><td>23</td><td>3.9 GB</td><td>2.8×</td><td>Yes</td><td>No</td></tr>
+          <tr><td><strong>Qwen3-TTS</strong></td><td>10</td><td>8.9 GB</td><td>2.6×</td><td>Yes</td><td>Yes, from your words</td></tr>
+          <tr><td><strong>VoxCPM2</strong></td><td>30</td><td>6.1 GB</td><td>1.1×</td><td>Yes</td><td>Yes, from your words</td></tr>
+          <tr><td><strong>HolosTTS</strong></td><td>Ukrainian only</td><td>1.5 GB</td><td>not in this test</td><td>No</td><td>No</td></tr>
+        </table>
+      </div>
+      <ul>
+        <li><strong>Speed</strong> is how many seconds of speech the model makes in one second, on an NVIDIA RTX 4070 with the model already loaded. Against OmniVoice, dots.tts is about 2 times slower, Chatterbox and Qwen3-TTS about 3 times, and VoxCPM2 about 7 times. dots.tts and Qwen3-TTS are slow without a graphics card.</li>
+        <li><strong>Download</strong> is the approximate size. It does not include the speech engine, which every model needs. The app shows the real size for your computer before it installs. It can be several GB more when packages that the models share have to be downloaded again.</li>
+        <li><strong>Paid work</strong> says whether the model works in Commercial mode.</li>
+        <li><strong>New voices</strong> says whether the model makes voices in <a href="design">Design</a>. With dots.tts installed too, voices made with VoxCPM2 or Qwen3-TTS speak all 70 languages.</li>
+      </ul>
+
+      <h3 id="memory">Memory each model takes</h3>
+      <div class="table">
+        <table>
+          <tr><th>Model</th><th>Graphics memory</th><th>RAM</th></tr>
+          <tr><td><strong>OmniVoice</strong></td><td>4.5 GB (5.7 GB with the native accent)</td><td>3.1 GB; 6.4 to 7.5 GB on the processor</td></tr>
+          <tr><td><strong>ZONOS3-Mini</strong></td><td>3.0 GB</td><td>3.1 GB</td></tr>
+          <tr><td><strong>dots.tts</strong></td><td>7.2 GB</td><td>6.4 GB</td></tr>
+          <tr><td><strong>Chatterbox</strong></td><td>3.2 GB</td><td>5.1 GB</td></tr>
+          <tr><td><strong>Qwen3-TTS</strong></td><td>6.4 GB</td><td>6.0 GB</td></tr>
+          <tr><td><strong>VoxCPM2</strong></td><td>6.1 GB</td><td>10.9 GB while it loads, also with a card</td></tr>
+          <tr><td><strong>HolosTTS</strong></td><td>1.2 GB (1.9 GB on a GTX 1650)</td><td>2.1 GB</td></tr>
+        </table>
+      </div>
+      <p>This is the most that one model took at work, on an RTX 4070 on Linux with a text of 145 words. Longer texts take a little more, and Windows keeps part of a card for the desktop. On Windows, VoxCPM2 takes about 8 GB of RAM while it loads. The numbers are a guide: Mimvox does not refuse a model because of them.</p>
+
+      <h3 id="marks">Speech marks each model uses</h3>
+      <div class="table">
+        <table>
+          <tr><th>Marks</th><th>Models</th></tr>
+          <tr><td>Sounds, such as <code>[laugh]</code></td><td>OmniVoice</td></tr>
+          <tr><td>Styles, such as <code>[whisper]</code></td><td>VoxCPM2, ZONOS3-Mini</td></tr>
+          <tr><td>Speed: <code>[slow]</code> and <code>[fast]</code></td><td>All</td></tr>
+        </table>
+      </div>
+      <p>The full list is in <a href="speech-marks">Speech marks: laugh, whisper, slow</a>.</p>
+
+      <details class="fold"><summary>The languages of each model</summary>
+        <p><strong>OmniVoice:</strong> all 70 languages of the app.</p>
+        <p><strong>dots.tts (53):</strong> Assamese, Bashkir, Basque, Belarusian, Bosnian, Cantonese, Catalan, Chinese, Croatian, Czech, Dutch, English, Estonian, Finnish, French, Galician, Georgian, German, Greek, Gujarati, Icelandic, Indonesian, Italian, Japanese, Kannada, Kazakh, Korean, Latvian, Lithuanian, Macedonian, Malayalam, Maltese, Marathi, Mongolian, Nepali, Odia, Persian, Polish, Portuguese, Punjabi, Romanian, Russian, Serbian, Slovak, Slovenian, Spanish, Thai, Turkish, Ukrainian, Urdu, Uzbek, Vietnamese, Welsh.</p>
+        <p><strong>ZONOS3-Mini (43):</strong> Arabic, Bengali, Bulgarian, Chinese, Czech, Danish, Dutch, English, Finnish, French, Georgian, German, Greek, Gujarati, Hebrew, Hindi, Hungarian, Indonesian, Italian, Japanese, Kannada, Korean, Malay, Malayalam, Marathi, Norwegian, Odia, Polish, Portuguese, Punjabi, Romanian, Russian, Slovak, Spanish, Swedish, Tagalog, Tamil, Telugu, Thai, Turkish, Ukrainian, Urdu, Vietnamese.</p>
+        <p><strong>VoxCPM2 (30):</strong> Arabic, Burmese, Chinese, Danish, Dutch, English, Finnish, French, German, Greek, Hebrew, Hindi, Indonesian, Italian, Japanese, Khmer, Korean, Lao, Malay, Norwegian, Polish, Portuguese, Russian, Spanish, Swahili, Swedish, Tagalog, Thai, Turkish, Vietnamese.</p>
+        <p><strong>Chatterbox (23):</strong> Arabic, Chinese, Danish, Dutch, English, Finnish, French, German, Greek, Hebrew, Hindi, Italian, Japanese, Korean, Malay, Norwegian, Polish, Portuguese, Russian, Spanish, Swahili, Swedish, Turkish.</p>
+        <p><strong>Qwen3-TTS (10):</strong> Chinese, English, French, German, Italian, Japanese, Korean, Portuguese, Russian, Spanish.</p>
+      </details>
+
+      <h2 id="pick">Pick a model in the app</h2>
+      <p>Open <strong>Speak</strong> and press <strong>Model</strong> in the <strong>Style</strong> panel. The menu shows when two or more voice models are installed, and for Ukrainian also when HolosTTS is. <a href="books">Book</a> and <a href="edit">Edit</a> (Translate &amp; dub and Re-speak) use the same choice.</p>
+      <p>Beside each model the menu shows <a href="#clarity">how clearly it speaks</a> the chosen language and its speed: <em>7.8×</em> means 7.8 seconds of speech made in one second on an RTX 4070.</p>
+      <ul>
+        <li><strong>Auto</strong> takes the installed model that speaks the chosen language most clearly by our measurements. Of equally clear ones it takes OmniVoice, then the faster one.</li>
+        <li><strong>A model picked by name</strong> is used always. The language list then shows only its languages. In Edit, a model that does not speak the language falls back to Auto.</li>
+        <li><strong>HolosTTS</strong> reads Ukrainian by itself once it is installed. Pick <strong>Auto</strong> or another model in the menu to change that.</li>
+      </ul>
+      <p>With any model but OmniVoice, the first sentence waits 10 to 20 seconds while the model loads.</p>
+
+      <h2 id="clarity">Good, Fair and Weak</h2>
+      <p>The mark beside a model says how clearly it speaks the chosen language. The language list shows the same for each language.</p>
+      <div class="table">
+        <table>
+          <tr><th>Mark</th><th>What it means</th><th>Wrong letters</th><th>Meaning kept</th></tr>
+          <tr><td><strong>Good</strong></td><td>The model speaks this language clearly.</td><td>up to 5%</td><td>at least 90%</td></tr>
+          <tr><td><strong>Fair</strong></td><td>Easy to follow, with some sounds wrong.</td><td>up to 10%</td><td>at least 80%</td></tr>
+          <tr><td><strong>Weak</strong></td><td>Many sounds are wrong; words can be hard to make out.</td><td colspan="2">anything worse</td></tr>
+        </table>
+      </div>
+      <p>Each model read 24 sentences in each language, and a speech recogniser wrote down what it heard. No native speaker listened. Accent, word stress, naturalness and closeness to the voice were not measured. This is how many languages got each mark:</p>
+      <div class="table">
+        <table>
+          <tr><th>Model</th><th>Good</th><th>Fair</th><th>Weak</th></tr>
+          <tr><td>OmniVoice</td><td>64</td><td>4</td><td>2</td></tr>
+          <tr><td>dots.tts (tested in all 70)</td><td>47</td><td>13</td><td>10</td></tr>
+          <tr><td>ZONOS3-Mini</td><td>32</td><td>8</td><td>3</td></tr>
+          <tr><td>VoxCPM2</td><td>25</td><td>5</td><td>0</td></tr>
+          <tr><td>Chatterbox</td><td>19</td><td>3</td><td>1</td></tr>
+          <tr><td>Qwen3-TTS</td><td>10</td><td>0</td><td>0</td></tr>
+          <tr><td>The best of the five without OmniVoice</td><td>56</td><td>10</td><td>4</td></tr>
+        </table>
+      </div>
+      <p>Without OmniVoice, the four weak languages are Bashkir, Basque, Mongolian and Welsh. The numbers for every language, and what they do not say, are in the <a href="https://github.com/tarpetos/mimvox/blob/master/docs/voice-benchmark.md">voice model benchmark</a>.</p>
+
+      <h2 id="install">Install, turn off or remove a model</h2>
+      <ol class="steps">
+        <li>Press the status button at the top right (<em>Ready</em>) to open <strong>Settings</strong>.</li>
+        <li>Open <strong>Modules</strong>. Each model is listed with its size and state. HolosTTS is called <strong>Ukrainian speech</strong> there.</li>
+        <li>Press <strong>Install</strong> beside the model you want.</li>
+      </ol>
+      <p>The model installs in the background. The engine restarts by itself once the install and any running work are done.</p>
+      <ul>
+        <li><strong>Turn off</strong> keeps the files but stops using the model. <strong>Turn on</strong> brings it back. Both restart the engine, so they wait while speech is made, a book is read or a voice trains.</li>
+        <li><strong>Remove</strong> deletes the model to free the disk.</li>
+        <li>The last voice-cloning model cannot be turned off or removed: install another one first.</li>
+      </ul>
+
+      <h2 id="commercial">Models for paid work</h2>
+      <p>In Commercial mode you can use ZONOS3-Mini, dots.tts, VoxCPM2, Chatterbox and Qwen3-TTS. OmniVoice, voices designed with it, and HolosTTS are greyed out. You can install and try all five in Personal mode before you pay; what you make while trying stays non-commercial. More in <a href="commercial-mode">Commercial mode and the licence</a>.</p>
+
+      <h2 id="problems">When a model does not run</h2>
+      <p><strong>Not enough memory.</strong> When a model does not fit in the memory that is free, it is unloaded, and the app names the model and says what was short. Close programs that use the graphics card or a lot of memory and try again, or pick another model.</p>
+      <p><strong>A voice recorded in a language that is hard to transcribe.</strong> OmniVoice, dots.tts, VoxCPM2 and Qwen3-TTS need to know the words said in the reference clip, the short recording the voice is copied from. In 19 languages, such as Georgian, Burmese, Khmer, Lao and Hebrew, the built-in recogniser gets them wrong, and the speech suffers. Install <strong>Omnilingual ASR</strong> (3.9 GB) in <strong>Modules</strong>; Speak offers it for such a voice. ZONOS3-Mini and Chatterbox do not need the words.</p>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="speak">Turn text into speech</a></li>
+        <li><a href="other-languages">Speak another language</a></li>
+        <li><a href="requirements">What you need</a></li>
+        <li><a href="commercial-mode">Commercial mode and the licence</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

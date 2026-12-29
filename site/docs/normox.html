@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numbers, dates and units as words | Mimvox docs</title>
+<meta name="description" content="Use Normox to have numbers, dates, units and abbreviations read the right way: in a whole text, a part of it, while you type, in books and in Edit.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/normox">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Numbers, dates and units as words">
+<meta property="og:description" content="Use Normox to have numbers, dates, units and abbreviations read the right way: in a whole text, a part of it, while you type, in books and in Edit.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/normox">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="normox">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Numbers, dates and units as words</h1>
+      <p class="lede">Normox writes numbers, dates, units and abbreviations as words, in the form the sentence needs: <em>5 km</em> becomes <em>five kilometers</em>. Use it when a text has figures that must be read right. It is off until you use it.</p>
+
+      <h2 id="whole">Change the whole text</h2>
+      <ol class="steps">
+        <li>Open <strong>Speak</strong> and put in your text.</li>
+        <li>In the <strong>Normox</strong> panel beside the text, press <strong>Replace</strong> or <strong>Highlight</strong> under <strong>Whole text</strong>.</li>
+        <li>Look at the yellow places, if there are any, and <a href="#check">pick the right reading</a>.</li>
+        <li>Press <strong>Generate</strong>.</li>
+      </ol>
+      <ul>
+        <li><strong>Replace</strong> writes the words into your text. The changed places are green.</li>
+        <li><strong>Highlight</strong> leaves your text as it is and underlines the places in blue. Only the speech says the words.</li>
+      </ul>
+      <figure class="shot"><img src="../screenshots/normox.png" alt="A sentence in Speak with two green replaced places, one blue underlined price and two yellow places, beside the Normox panel that says 5 places, 2 to check" loading="lazy"><figcaption>Green: replaced. Blue: highlighted. Yellow: Normox is not sure.</figcaption></figure>
+
+      <h2 id="part">Change only a part</h2>
+      <p>Select the part in the text. The same two buttons appear beside the selection, and also when you right-click any selected text. One text can have replaced and highlighted parts. <strong>Bring back</strong> puts back what you typed.</p>
+
+      <h2 id="typing">Let it work while you type</h2>
+      <p>Under <strong>While I type</strong>, choose <strong>Replace</strong> or <strong>Highlight</strong>. <strong>Off</strong> stops it. Normox then reads what you typed or pasted about a second after you stop.</p>
+      <ul>
+        <li>When what you type next belongs to a number, that number is read again: <em>five</em> becomes <em>five kilometers</em> once you add <em>km</em>.</li>
+        <li>A place that you undo or bring back is left alone.</li>
+        <li>If you press <strong>Generate</strong> at once, Normox reads the text first.</li>
+      </ul>
+
+      <h2 id="check">Check the places it is not sure of</h2>
+      <p>A yellow, underlined place is one that Normox is not sure of, for example whether <em>May 3</em> is "May third" or "May three". Click it to see other readings and pick the right one. The yellow count at the top of the panel, such as <em>2 to check</em>, takes you to the next such place.</p>
+      <p>Click any other changed place to change it the other way (from replaced to highlighted, or back), to bring it back, or to edit a replaced word. The undo and redo of the text also work for Normox, and the places are still marked after a restart.</p>
+      <aside class="note warn">
+        <p><strong>Normox can also be wrong where it is sure.</strong> Read through the changed places when a number matters.</p>
+      </aside>
+
+      <h2 id="book">Use it in a book</h2>
+      <p>In Book mode, turn on the <strong>Normox</strong> switch in the same panel. It changes only what is spoken: the book's own text keeps its digits. The text that follows a chapter as it plays shows the words.</p>
+      <p>Before the book is read, you can choose how its unsure numbers are said:</p>
+      <ol class="steps">
+        <li>Tick the chapters you want to read.</li>
+        <li>Press <strong>Check</strong> next to <strong>Unsure places</strong>. The list shows each place in the ticked chapters with the words around it.</li>
+        <li>For each place, pick another reading or press <strong>Type my own</strong>. Normox says the marked reading where you choose nothing.</li>
+        <li>Press <strong>Done</strong> and read the book.</li>
+      </ol>
+      <p>Your choices stay with the book after a restart. Chapters that are already read keep their sound until you read them again. <strong>Unsure places</strong> is there only for the <a href="#languages">11 languages with a model</a>.</p>
+
+      <h2 id="edit">Use it in Edit</h2>
+      <p>In <a href="edit">Edit</a>, turn on <strong>Normox</strong> under <strong>Style</strong>. The speech says the words, and the subtitles keep the digits.</p>
+
+      <h2 id="languages">Languages</h2>
+      <p>Normox reads all 70 languages. In 11 of them it uses a language model and marks the places it is not sure of: Czech, English, French, German, Italian, Polish, Portuguese, Russian, Spanish, Turkish and Ukrainian. In the other 59 it works by rules alone and marks nothing as unsure.</p>
+      <p>Speech marks, stress marks and phonemes in brackets stay as you wrote them.</p>
+
+      <h2 id="download">The first use and the internet</h2>
+      <p>The first use downloads the models of Normox (27 MB). The panel shows how far it is, and you can go on typing. Later versions of Mimvox fetch newer models by themselves at start. Your text is not sent anywhere: see <a href="consent-privacy">Consent, privacy and what the app sends</a>.</p>
+      <p>Without an internet connection Normox uses the models it has. If the first download failed, it is tried again the next time you press a button.</p>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="speak">Turn text into speech</a></li>
+        <li><a href="word-stress">Word stress in Ukrainian, Russian and Belarusian</a></li>
+        <li><a href="speech-marks">Speech marks: laugh, whisper, slow</a></li>
+        <li><a href="books">Make an audiobook</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

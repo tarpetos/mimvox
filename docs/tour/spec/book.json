@@ -1,0 +1,1514 @@
+{
+  "screens": [
+    {
+      "id": "book",
+      "area": "Book",
+      "title": "Book",
+      "scene": "book_imported",
+      "about": "Reads a whole book, one sound file per chapter. Here a book is open and ready to read.",
+      "groups": [
+        {
+          "title": "The book",
+          "pins": [
+            {
+              "sel": "speak-mode-*",
+              "name": "Text or Book",
+              "what": "**Book** reads a whole book, chapter by chapter. **Text** goes back to the text box of Speak.",
+              "go": "speak"
+            },
+            {
+              "sel": "book-open-other",
+              "what": "Opens another book. This one stays in **Your books**, with your chapters, names and ticks.",
+              "more": "books#your-books"
+            },
+            {
+              "sel": "book-close",
+              "what": "Only puts the book away. It stays in **Your books**, and a click opens it as you left it.",
+              "more": "books#chapters"
+            },
+            {
+              "sel": "book-totals",
+              "name": "Totals",
+              "what": "The ticked chapters, their words, about how long the audio will be and how long it takes to make. Until this computer has read a first chapter, the time can say **After chapter 1**.",
+              "more": "books#chapters"
+            }
+          ]
+        },
+        {
+          "title": "Chapters",
+          "pins": [
+            {
+              "sel": [
+                "book-inc-all",
+                "book-select-all-label"
+              ],
+              "name": "Select all",
+              "what": "Ticks every chapter. When all are ticked, it says **Deselect all** and unticks them.",
+              "more": "books#chapters"
+            },
+            {
+              "sel": "~book-inc\\d+",
+              "name": "Include",
+              "what": "Tick the chapters to read. Untick what you do not want, such as a table of contents or notes.",
+              "more": "books#chapters"
+            },
+            {
+              "sel": "~book-chapter-name\\d+",
+              "name": "Chapter title",
+              "what": "Click the title to rename the chapter. The title is read aloud when **Read chapter titles** is on.",
+              "more": "books#chapters"
+            },
+            {
+              "sel": "~book-merge\\d+",
+              "name": "Join",
+              "what": "Joins the next chapter into this one. Its title becomes a line of the text. This has no undo.",
+              "more": "books#chapters"
+            },
+            {
+              "sel": "~book-split\\d+",
+              "name": "Split",
+              "what": "Cuts the chapter in two at the paragraph nearest its middle. A chapter that is a single paragraph cannot be split.",
+              "more": "books#chapters"
+            },
+            {
+              "sel": "~book-remove\\d+",
+              "name": "Remove",
+              "what": "Takes the chapter out of the book here, with no undo. The file you opened stays as it is. To skip a chapter but keep it in the list, untick it.",
+              "more": "books#chapters"
+            }
+          ]
+        },
+        {
+          "title": "Voices",
+          "pins": [
+            {
+              "sel": [
+                "book-voices-0",
+                "book-voices-2"
+              ],
+              "name": "One, two or three voices",
+              "what": "**One voice**: the narrator reads everything. Two or three voices give the men, the women or both a voice of their own.",
+              "go": "book-find"
+            },
+            {
+              "sel": "book-role-narrator",
+              "name": "Narrator voice",
+              "what": "Pick any of your voices for the narrator.",
+              "more": "books#voice"
+            },
+            {
+              "sel": "book-role-play-narrator",
+              "name": "Play the voice",
+              "what": "Plays the voice chosen for the narrator, so you can hear it before the book is read.",
+              "more": "books#voice"
+            },
+            {
+              "sel": "book-role-gen-narrator",
+              "what": "Makes a new narrator voice for this book. It first asks for **Auto**, **Male** or **Female**. The new voice joins your voices.",
+              "go": "book-gender"
+            },
+            {
+              "sel": "book-start",
+              "what": "Reads the ticked chapters. While something else is being made or waits, the button says **Add to queue**. It is greyed out while something is missing, and the line beside it says what.",
+              "go": "book-reading"
+            }
+          ]
+        },
+        {
+          "title": "Style",
+          "pins": [
+            {
+              "sel": "speak-lang-chip",
+              "name": "Language",
+              "what": "The language of the book. It is detected from the text when the book opens. Change it here if it is wrong.",
+              "more": "books#formats-in"
+            },
+            {
+              "sel": "speed-hit",
+              "what": "From 0.8× to 1.3×, relative to the pace of the reference clip, the short recording the voice is copied from.",
+              "more": "speak#style"
+            },
+            {
+              "sel": "expr-hit",
+              "what": "Lower is steadier, higher is livelier. Book mode keeps its own value, 0.60 at first: a steadier narrator for long listening.",
+              "more": "books#voice"
+            },
+            {
+              "sel": "match-hit",
+              "what": "How strongly the trained voice pulls the sound towards your recordings. It works only for a trained voice.",
+              "more": "speak#style"
+            },
+            {
+              "sel": "quality-pick-*",
+              "name": "Quality",
+              "what": "**Best** has the richest detail. **Fast** is slightly less clean and, with OmniVoice, about twice as fast.",
+              "more": "speak#style"
+            },
+            {
+              "sel": "side-toggle",
+              "what": "Hides the side panel for more room, or brings it back. The button shows when the pointer is at the right edge of the window.",
+              "more": "speak#side-panel"
+            }
+          ]
+        },
+        {
+          "title": "Output",
+          "pins": [
+            {
+              "sel": "book-outfmt",
+              "name": "Save as",
+              "what": "The format of the chapter files: WAV, MP3, FLAC, OGG, Opus, M4A or AIFF. Speak and Edit use the same choice.",
+              "more": "books#output"
+            },
+            {
+              "sel": "=Also make an M4B audiobook",
+              "what": "Adds one file with chapter marks, for audiobook players. It is made when all the ticked chapters are read.",
+              "more": "books#output"
+            },
+            {
+              "sel": "=Read chapter titles",
+              "what": "Reads the title aloud, then pauses, before the text. A title that already opens the text is not read twice.",
+              "more": "books#output"
+            },
+            {
+              "sel": "~book-recent-.*",
+              "name": "Your books",
+              "what": "A row for each book, with its state, such as **Draft**, **In the queue**, **Paused** or **Finished**. Click a book to open it as you left it.",
+              "more": "books#your-books"
+            },
+            {
+              "sel": "~book-forget-.*",
+              "name": "Remove from the list",
+              "what": "Takes the book off the list. Your chapters, names and settings for it are lost. The audio files stay. A book that is read or waits in the queue has no such button.",
+              "more": "books#your-books"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book-empty",
+      "area": "Book",
+      "title": "No book open",
+      "scene": "book_empty",
+      "about": "What Book shows before you open a book.",
+      "ignore": [
+        "speak-mode-.*",
+        "speak-lang-chip",
+        "speak-model-chip",
+        "speed-hit",
+        "expr-hit",
+        "match-hit",
+        "quality-pick-.*",
+        "side-toggle",
+        "book-outfmt",
+        "checkbox",
+        "book-recent-.*",
+        "book-forget-.*"
+      ],
+      "groups": [
+        {
+          "title": "Start",
+          "pins": [
+            {
+              "sel": "book-open",
+              "what": "Opens a book file: EPUB, DOCX, ODT, FB2, PDF with a text layer, TXT, Markdown, HTML, RTF or subtitles. A scanned PDF cannot be read: run it through OCR (text recognition) first.",
+              "more": "books#formats-in"
+            },
+            {
+              "sel": "=or drop the file on this window",
+              "name": "Drop a file",
+              "what": "You can also drag the file from a folder and drop it on the window.",
+              "more": "books#formats-in"
+            }
+          ]
+        },
+        {
+          "title": "Output",
+          "pins": [
+            {
+              "sel": "=Books you read appear here, so you can come back to them.",
+              "name": "Your books, still empty",
+              "what": "Each book you open gets a row here, with its state. After a restart you find it here again.",
+              "more": "books#your-books"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book-split",
+      "area": "Book",
+      "title": "Split a long book",
+      "scene": "book_autosplit_offer",
+      "about": "A file without chapters, or with very long ones, comes in as hours of audio in one piece. Mimvox offers to split it.",
+      "ignore": [
+        "speak-mode-.*",
+        "book-open-other",
+        "book-close",
+        "speak-lang-chip",
+        "speak-model-chip",
+        "speed-hit",
+        "expr-hit",
+        "match-hit",
+        "quality-pick-.*",
+        "side-toggle",
+        "book-outfmt",
+        "checkbox",
+        "book-recent-.*",
+        "book-forget-.*",
+        "book-inc.*",
+        "book-select-all-label",
+        "book-chapter-name\\d+",
+        "book-remove\\d+",
+        "book-start",
+        "book-voices-.*",
+        "book-role-narrator",
+        "book-role-play-narrator",
+        "book-role-gen-narrator"
+      ],
+      "groups": [
+        {
+          "title": "The offer",
+          "pins": [
+            {
+              "sel": "book-split",
+              "name": "What can be done",
+              "what": "Shows when the file has no chapters, or when some are longer than about half an hour. It says how many parts there would be and where the cuts fall.",
+              "more": "books#split"
+            },
+            {
+              "sel": "book-auto-split",
+              "what": "Splits each very long chapter by the first of these it finds: chapter titles in the text, scene breaks, or parts of about 12 minutes. It never cuts inside a sentence. **Undo split** takes it back.",
+              "go": "book-split-done"
+            },
+            {
+              "sel": "~book-split\\d+",
+              "name": "Split in two",
+              "what": "Cuts only this chapter, at the paragraph nearest its middle. Use it when you want to split by hand.",
+              "more": "books#chapters"
+            }
+          ]
+        },
+        {
+          "title": "Style",
+          "pins": [
+            {
+              "sel": "speak-model-chip",
+              "name": "Model",
+              "what": "The voice model that reads the book. It shows when there is more than one to choose from. Speak and Edit use the same choice.",
+              "more": "voice-models#pick"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book-split-done",
+      "area": "Book",
+      "title": "After the split",
+      "scene": "book_autosplit_done",
+      "about": "The same book after Split automatically: nine parts of about 12 minutes.",
+      "ignore": [
+        "speak-mode-.*",
+        "book-open-other",
+        "book-close",
+        "speak-lang-chip",
+        "speak-model-chip",
+        "speed-hit",
+        "expr-hit",
+        "match-hit",
+        "quality-pick-.*",
+        "side-toggle",
+        "book-outfmt",
+        "checkbox",
+        "book-recent-.*",
+        "book-forget-.*",
+        "book-inc.*",
+        "book-select-all-label",
+        "book-split\\d+",
+        "book-remove\\d+",
+        "book-start",
+        "book-voices-.*",
+        "book-role-narrator",
+        "book-role-play-narrator",
+        "book-role-gen-narrator"
+      ],
+      "groups": [
+        {
+          "title": "The split",
+          "pins": [
+            {
+              "sel": "book-split",
+              "name": "What was done",
+              "what": "Says how many parts there are and where they were cut: at chapter titles, at scene breaks or between paragraphs.",
+              "more": "books#split"
+            },
+            {
+              "sel": "book-undo-split",
+              "what": "Puts the chapters of the file back. It also undoes any renaming or joining you did since the split.",
+              "more": "books#split"
+            }
+          ]
+        },
+        {
+          "title": "The parts",
+          "pins": [
+            {
+              "sel": "~book-chapter-name\\d+",
+              "name": "Name of a part",
+              "what": "Parts of a file without chapters are named Part 1 and so on, in the language of the book. Parts of a long chapter keep its title. Click a name to change it.",
+              "more": "books#split"
+            },
+            {
+              "sel": "~book-merge\\d+",
+              "name": "Join",
+              "what": "Joins the next part into this one, if a cut falls in the wrong place.",
+              "more": "books#chapters"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book-find",
+      "area": "Book",
+      "title": "Find who speaks",
+      "scene": "book_three_voices",
+      "about": "Two or three voices need to know who says each line. This is the screen before the search. The search needs the part Character voices: install it here when Mimvox offers it, or in Settings, Modules.",
+      "ignore": [
+        "speak-mode-.*",
+        "book-open-other",
+        "book-close",
+        "speak-lang-chip",
+        "speak-model-chip",
+        "speed-hit",
+        "expr-hit",
+        "match-hit",
+        "quality-pick-.*",
+        "side-toggle",
+        "book-outfmt",
+        "checkbox",
+        "book-recent-.*",
+        "book-forget-.*",
+        "book-inc.*",
+        "book-select-all-label",
+        "book-chapter-name\\d+",
+        "book-merge\\d+",
+        "book-split\\d+",
+        "book-remove\\d+",
+        "book-start",
+        "book-role-play-narrator",
+        "book-role-gen-narrator",
+        "book-role-gen-women"
+      ],
+      "groups": [
+        {
+          "title": "How many voices",
+          "pins": [
+            {
+              "sel": [
+                "book-voices-0",
+                "book-voices-2"
+              ],
+              "name": "One, two or three voices",
+              "what": "**Two voices**: the second voice reads the men or the women, and the narrator reads the rest. **Three voices**: the narrator, one voice for every man and one for every woman.",
+              "more": "character-voices#how-many"
+            }
+          ]
+        },
+        {
+          "title": "The search",
+          "pins": [
+            {
+              "sel": [
+                "book-accuracy-0",
+                "book-accuracy-1"
+              ],
+              "name": "Accuracy",
+              "what": "**Fast** reads the book once. **Careful** reads it twice, in about twice the time, and gives the lines it is unsure of to the narrator, so fewer lines get the wrong voice.",
+              "more": "character-voices#find"
+            },
+            {
+              "sel": "book-find-go",
+              "what": "A language model on your computer reads the ticked chapters and finds who says each line. On an RTX 4070 a novel takes about 15 to 20 minutes. No speech is made meanwhile.",
+              "go": "book-voices"
+            }
+          ]
+        },
+        {
+          "title": "The roles",
+          "pins": [
+            {
+              "sel": "book-role-narrator",
+              "name": "Narrator voice",
+              "what": "Reads everything that is not a man's or a woman's line, and the lines whose speaker the model cannot tell.",
+              "more": "character-voices#lines"
+            },
+            {
+              "sel": "book-role-men",
+              "name": "Men voice",
+              "what": "Pick one of your voices for all lines of men, or press **Generate** after the search.",
+              "more": "character-voices#voices"
+            },
+            {
+              "sel": "book-role-women",
+              "name": "Women voice",
+              "what": "Pick one of your voices for all lines of women, or press **Generate** after the search.",
+              "more": "character-voices#voices"
+            },
+            {
+              "sel": "book-role-gen-men",
+              "name": "Generate, still greyed out",
+              "what": "A new voice is made from what the search finds, so find who speaks first. With voices you already have, you can skip the search: the book then finds the speakers itself before it is read.",
+              "more": "character-voices#set-up"
+            },
+            {
+              "sel": "=Pick a voice for the men's lines.",
+              "name": "What is still missing",
+              "what": "Says why the book cannot be read yet. **Read the book** stays greyed out until each role has a voice.",
+              "more": "character-voices#set-up"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book-voices",
+      "area": "Book",
+      "title": "Three voices",
+      "scene": "book_cast_found",
+      "about": "A story read by a narrator, one voice for the men and one for the women. Here the speakers are found and each role has a voice.",
+      "ignore": [
+        "speak-mode-.*",
+        "book-open-other",
+        "book-close",
+        "speak-lang-chip",
+        "speak-model-chip",
+        "speed-hit",
+        "expr-hit",
+        "match-hit",
+        "quality-pick-.*",
+        "side-toggle",
+        "book-outfmt",
+        "checkbox",
+        "book-recent-.*",
+        "book-forget-.*",
+        "book-inc.*",
+        "book-select-all-label",
+        "book-chapter-name\\d+",
+        "book-merge\\d+",
+        "book-split\\d+",
+        "book-remove\\d+"
+      ],
+      "groups": [
+        {
+          "title": "Chapters",
+          "pins": [
+            {
+              "sel": "~book-searched\\d+",
+              "name": "Searched chapter",
+              "what": "This chapter was searched for speakers. A yellow brain means there is no dialogue, so the narrator reads it all. A chapter without a brain is searched the next time.",
+              "more": "character-voices#find"
+            }
+          ]
+        },
+        {
+          "title": "The search",
+          "pins": [
+            {
+              "sel": [
+                "book-voices-0",
+                "book-voices-2"
+              ],
+              "name": "One, two or three voices",
+              "what": "Changes how many voices read the book. Going back to **One voice** gives every line to the narrator, unless parts of the book were already read with the other voices.",
+              "more": "character-voices#how-many"
+            },
+            {
+              "sel": [
+                "book-accuracy-0",
+                "book-accuracy-1"
+              ],
+              "name": "Accuracy",
+              "what": "**Fast** or **Careful**. To search again in the other way, choose it, then search the chapters again.",
+              "more": "character-voices#find"
+            },
+            {
+              "sel": "book-find-again",
+              "what": "Searches the ticked chapters anew, also those searched before. Use it when lines are read in the wrong voice, best with **Careful**.",
+              "more": "character-voices#correct"
+            },
+            {
+              "sel": "book-find",
+              "name": "What was found",
+              "what": "How many lines each voice gets, and who speaks most.",
+              "more": "character-voices#find"
+            }
+          ]
+        },
+        {
+          "title": "The roles",
+          "pins": [
+            {
+              "sel": "book-role-narrator",
+              "name": "Narrator voice",
+              "what": "Reads the author's words, also those inside a paragraph of dialogue. Pick any of your voices.",
+              "more": "character-voices#lines"
+            },
+            {
+              "sel": "book-role-men",
+              "name": "Men voice",
+              "what": "Reads the lines of all men. Generated voices are named after the book and the role, and stand under **Book voices** in the list.",
+              "more": "character-voices#voices"
+            },
+            {
+              "sel": "book-role-women",
+              "name": "Women voice",
+              "what": "Reads the lines of all women. When you open the same book again, it picks up its generated voices by itself.",
+              "more": "character-voices#voices"
+            },
+            {
+              "sel": [
+                "book-role-play-narrator",
+                "book-role-play-men",
+                "book-role-play-women"
+              ],
+              "name": "Play the voices",
+              "what": "Each button plays the voice of its role.",
+              "more": "character-voices#voices"
+            },
+            {
+              "sel": [
+                "book-role-gen-narrator",
+                "book-role-gen-men",
+                "book-role-gen-women"
+              ],
+              "name": "Generate a voice",
+              "what": "Makes a new voice that suits the role in this book. Press it again to make the voice anew: the new one replaces the one made before.",
+              "go": "book-gender"
+            },
+            {
+              "sel": "book-start",
+              "what": "Reads the ticked chapters with these voices.",
+              "go": "book-reading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book-gender",
+      "area": "Book",
+      "title": "Generate: whose voice",
+      "scene": "book_gender_menu",
+      "about": "The menu that Generate opens beside a role. Your choice starts the making of the voice. Here it is open for the men.",
+      "region": [
+        766,
+        513,
+        180,
+        140
+      ],
+      "ignore": [
+        "book-gender-menu-.*"
+      ],
+      "groups": [
+        {
+          "title": "The new voice is",
+          "pins": [
+            {
+              "sel": "book-gender-auto",
+              "what": "Takes the gender that the language model chose for this role. For a narrator without a search it makes a man's voice.",
+              "more": "character-voices#voices"
+            },
+            {
+              "sel": "book-gender-male",
+              "what": "Makes a man's voice. For the women's lines it shows a warning sign.",
+              "more": "character-voices#voices"
+            },
+            {
+              "sel": "book-gender-female",
+              "what": "Makes a woman's voice. For the men's lines it shows a warning sign.",
+              "more": "character-voices#voices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book-two-voices",
+      "area": "Book",
+      "title": "Two voices",
+      "scene": "book_paused_other_voices",
+      "about": "A narrator and one more voice. Here the book was paused, and its voices were changed before it goes on.",
+      "ignore": [
+        "speak-mode-.*",
+        "book-open-other",
+        "book-close",
+        "speak-lang-chip",
+        "speak-model-chip",
+        "speed-hit",
+        "expr-hit",
+        "match-hit",
+        "quality-pick-.*",
+        "side-toggle",
+        "book-outfmt",
+        "checkbox",
+        "book-recent-.*",
+        "book-forget-.*",
+        "book-inc.*",
+        "book-select-all-label",
+        "book-chapter-name\\d+",
+        "book-redo\\d+",
+        "book-play\\d+",
+        "book-cancel",
+        "book-role-narrator",
+        "book-role-play-.*",
+        "book-role-gen-.*"
+      ],
+      "groups": [
+        {
+          "title": "The voices",
+          "pins": [
+            {
+              "sel": [
+                "book-voices-0",
+                "book-voices-2"
+              ],
+              "name": "One, two or three voices",
+              "what": "With **Two voices**, one group of characters gets its own voice and the narrator reads everything else.",
+              "more": "character-voices#how-many"
+            },
+            {
+              "sel": [
+                "book-second-0",
+                "book-second-1"
+              ],
+              "name": "The second voice reads",
+              "what": "Choose whether the second voice reads the lines of the **Men** or of the **Women**.",
+              "more": "character-voices#how-many"
+            },
+            {
+              "sel": [
+                "book-accuracy-0",
+                "book-accuracy-1"
+              ],
+              "name": "Accuracy",
+              "what": "**Fast** reads the book once. **Careful** reads it twice and makes fewer mistakes.",
+              "more": "character-voices#find"
+            },
+            {
+              "sel": "book-find-go",
+              "name": "Find who speaks",
+              "what": "Starts the search for who says each line. It says **Add to queue** while something else is being made or waits.",
+              "more": "character-voices#find"
+            },
+            {
+              "sel": "book-role-men",
+              "name": "Men voice",
+              "what": "The voice of the second role. It says **Women** when the second voice reads the women.",
+              "more": "character-voices#voices"
+            }
+          ]
+        },
+        {
+          "title": "Going on",
+          "pins": [
+            {
+              "sel": "n~The book goes on with other voices.*",
+              "name": "Other voices from here on",
+              "what": "Warns that the rest will be read in other voices than the chapters before. Chapters that are read keep their voices.",
+              "more": "queue#resume-voices"
+            },
+            {
+              "sel": "book-reread-all",
+              "name": "Read all chapters again",
+              "what": "Reads the chapters made so far again in the voices chosen now, then the ones that are left. It shows only while the chosen voices are not those the book has. Each old file is deleted when its chapter starts.",
+              "more": "books#read-again"
+            },
+            {
+              "sel": "book-resume",
+              "what": "Goes on with the chapters that are left, in the voices chosen now.",
+              "more": "books#pause"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book-voices-queue",
+      "area": "Book",
+      "title": "Voices in the queue",
+      "scene": "book_voices_wait",
+      "about": "A search for speakers and a new voice can wait in the queue, for example while a voice trains. You can add the book right after them.",
+      "ignore": [
+        "speak-mode-.*",
+        "book-open-other",
+        "book-close",
+        "speak-lang-chip",
+        "speak-model-chip",
+        "speed-hit",
+        "expr-hit",
+        "match-hit",
+        "quality-pick-.*",
+        "side-toggle",
+        "book-outfmt",
+        "checkbox",
+        "book-recent-.*",
+        "book-forget-.*",
+        "book-inc.*",
+        "book-select-all-label",
+        "book-chapter-name\\d+",
+        "book-merge\\d+",
+        "book-split\\d+",
+        "book-remove\\d+",
+        "book-voices-.*",
+        "book-accuracy-.*",
+        "book-role-(narrator|men|women)",
+        "book-role-play-.*",
+        "book-role-gen-narrator"
+      ],
+      "groups": [
+        {
+          "title": "What waits",
+          "pins": [
+            {
+              "sel": "book-find-waits",
+              "name": "The search waits",
+              "what": "Says that the search is in the queue, and what the queue waits for.",
+              "more": "queue#book-parts"
+            },
+            {
+              "sel": "book-find-unqueue",
+              "name": "Remove the search",
+              "what": "Takes the search for who speaks out of the queue.",
+              "more": "queue#book-parts"
+            },
+            {
+              "sel": "book-role-waits-men",
+              "name": "The new voice waits",
+              "what": "The voice for this role is made when its turn comes. When a search waits too, the voice is made from what the search finds.",
+              "more": "queue#book-parts"
+            },
+            {
+              "sel": "book-role-unqueue-men",
+              "name": "Remove the new voice",
+              "what": "Takes the new voice out of the queue. The role keeps the voice it has.",
+              "more": "queue#book-parts"
+            }
+          ]
+        },
+        {
+          "title": "Add more",
+          "pins": [
+            {
+              "sel": "book-role-gen-women",
+              "name": "Generate, as Add to queue",
+              "what": "While something else is being made or waits, **Generate** says **Add to queue**. The voice is made in its turn.",
+              "more": "character-voices#queue"
+            },
+            {
+              "sel": "book-start",
+              "name": "Read the book, as Add to queue",
+              "what": "Adds the book after the search and the voices. It is then read with the new voices, so you can leave the computer to it.",
+              "more": "character-voices#queue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book-numbers",
+      "area": "Book",
+      "title": "Numbers in a book",
+      "scene": "book_unsure",
+      "about": "With the Normox switch on, numbers, dates and units in the book are said as words. This list holds the places it is not sure of.",
+      "ignore": [
+        "unsure\\d+-.*"
+      ],
+      "groups": [
+        {
+          "title": "Behind the list",
+          "pins": [
+            {
+              "sel": [
+                1244,
+                494,
+                38,
+                22
+              ],
+              "name": "Normox switch",
+              "what": "Says numbers, dates and units as words, in the form the sentence needs. The book's own text keeps its digits.",
+              "more": "normox#book"
+            },
+            {
+              "sel": [
+                38,
+                605,
+                262,
+                33
+              ],
+              "name": "Unsure places",
+              "what": "This line shows while Normox is on and the book is in one of 11 languages. The **Check** button at its right end searches the ticked chapters and opens this list.",
+              "more": "books#numbers"
+            }
+          ]
+        },
+        {
+          "title": "Unsure places",
+          "pins": [
+            {
+              "sel": "unsure-count",
+              "name": "How many",
+              "what": "While it searches, how many chapters are checked. Then how many places were found in the ticked chapters, and for how many you chose a reading. The list does not hold every mistake: Normox can also be wrong where it is sure.",
+              "more": "books#numbers"
+            },
+            {
+              "sel": "unsure0-*",
+              "name": "Readings of one place",
+              "what": "Pick how the marked number is said. Where you choose nothing, Mimvox says the reading with the yellow border.",
+              "more": "books#numbers"
+            },
+            {
+              "sel": "unsure1-1",
+              "name": "A reading you chose",
+              "what": "Your choice turns green and stays with the book, also after a restart.",
+              "more": "books#numbers"
+            },
+            {
+              "sel": "unsure1-own",
+              "what": "Opens a field for your own words, when none of the readings is right.",
+              "more": "books#numbers"
+            },
+            {
+              "sel": "field",
+              "name": "Your own words",
+              "what": "Type how this place is said. Only the speech changes, not the text of the book.",
+              "more": "books#numbers"
+            },
+            {
+              "sel": "unsure-done",
+              "what": "Closes the list. Chapters that are already read keep their sound until you read them again.",
+              "more": "books#numbers"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book-reading",
+      "area": "Book",
+      "title": "A book being read",
+      "scene": "book_generating",
+      "about": "Mimvox reads the chapters one after another. You can listen to the finished ones meanwhile.",
+      "ignore": [
+        "speak-mode-.*",
+        "book-open-other",
+        "book-close",
+        "speak-lang-chip",
+        "speak-model-chip",
+        "speed-hit",
+        "expr-hit",
+        "match-hit",
+        "quality-pick-.*",
+        "side-toggle",
+        "book-outfmt",
+        "checkbox",
+        "book-recent-.*",
+        "book-forget-.*",
+        "book-inc.*",
+        "book-select-all-label",
+        "book-chapter-name\\d+"
+      ],
+      "groups": [
+        {
+          "title": "Progress",
+          "pins": [
+            {
+              "sel": "book-totals",
+              "name": "Totals and time left",
+              "what": "The chapters being read, their words, the length of the audio and about how long the work still takes.",
+              "more": "books#progress"
+            },
+            {
+              "sel": "book-progress",
+              "name": "Progress",
+              "what": "The chapter being read, how much audio is made, when the book will be ready and the speed. 20× faster than real time means that an hour of audio takes three minutes.",
+              "more": "books#progress"
+            }
+          ]
+        },
+        {
+          "title": "Chapters",
+          "pins": [
+            {
+              "sel": "~book-redo\\d+",
+              "name": "Read this chapter again",
+              "what": "Reads a finished chapter again and replaces its file. While the book is read, the chapter waits in the queue. Its old file is deleted when its turn comes.",
+              "more": "books#read-again"
+            },
+            {
+              "sel": "book-state0",
+              "name": "Read",
+              "what": "The green tick marks a chapter that is read. Its file is already in the folder of the book.",
+              "more": "books#progress"
+            },
+            {
+              "sel": "~book-play\\d+",
+              "name": "Play",
+              "what": "Plays the finished chapter. When it ends, the next one plays if it is made.",
+              "more": "books#progress"
+            },
+            {
+              "sel": "book-state3",
+              "name": "Being read",
+              "what": "The blue dot marks the chapter being read now. A ring marks a chapter that still waits.",
+              "more": "books#progress"
+            }
+          ]
+        },
+        {
+          "title": "Voices",
+          "pins": [
+            {
+              "sel": "book-cast-scroll",
+              "name": "Voices, locked",
+              "what": "Voices, accuracy and chapters cannot be changed while the book is read. Press **Pause** first.",
+              "more": "books#pause"
+            }
+          ]
+        },
+        {
+          "title": "Stop or pause",
+          "pins": [
+            {
+              "sel": "book-cancel",
+              "what": "Stops and drops the unfinished chapter. The finished chapters stay. If you go on later, that chapter starts again. Chapters that wait to be read again are cancelled too.",
+              "more": "books#pause"
+            },
+            {
+              "sel": "book-pause",
+              "what": "Stops at once and frees the graphics card for other work. Nothing is lost: the book goes on from the same sentence.",
+              "go": "book-paused"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book-paused",
+      "area": "Book",
+      "title": "A paused book",
+      "scene": "book_paused",
+      "about": "A paused book waits as long as you like, also with the app closed. If the app closes while a book is read, it says Interrupted here and goes on in the same way.",
+      "ignore": [
+        "speak-mode-.*",
+        "book-open-other",
+        "book-close",
+        "speak-lang-chip",
+        "speak-model-chip",
+        "speed-hit",
+        "expr-hit",
+        "match-hit",
+        "quality-pick-.*",
+        "side-toggle",
+        "book-outfmt",
+        "checkbox",
+        "book-recent-.*",
+        "book-forget-.*",
+        "book-inc-all",
+        "book-select-all-label",
+        "book-chapter-name\\d+",
+        "book-voices-.*",
+        "book-role-play-narrator",
+        "book-role-gen-narrator"
+      ],
+      "groups": [
+        {
+          "title": "Where it stopped",
+          "pins": [
+            {
+              "sel": "book-progress",
+              "name": "Progress",
+              "what": "How many chapters are done and how much audio is made so far.",
+              "more": "books#progress"
+            },
+            {
+              "sel": "~book-inc\\d+",
+              "name": "Include",
+              "what": "You can untick chapters now, and the book goes on without them. Tick more to add them.",
+              "more": "books#pause"
+            },
+            {
+              "sel": "~book-redo\\d+",
+              "name": "Read this chapter again",
+              "what": "Reads the chapter again and replaces its file. The old file is deleted when the reading of the chapter starts. In a paused book, it also reads the chapters the book has left.",
+              "more": "queue#book-parts"
+            },
+            {
+              "sel": "~book-play\\d+",
+              "name": "Play",
+              "what": "Plays a chapter that is read.",
+              "more": "books#progress"
+            },
+            {
+              "sel": "book-state3",
+              "name": "Stopped here",
+              "what": "The yellow sign marks the chapter that was read in part. It goes on from the sentence where it stopped.",
+              "more": "books#pause"
+            }
+          ]
+        },
+        {
+          "title": "Go on",
+          "pins": [
+            {
+              "sel": "book-role-narrator",
+              "name": "Another voice",
+              "what": "You can choose another voice now. The rest of the book is read with it, and finished chapters keep their voice.",
+              "more": "books#read-again"
+            },
+            {
+              "sel": "n~The ticked chapters not read yet.*",
+              "name": "What happens next",
+              "what": "Says which chapters are not read yet and what the M4B still waits for.",
+              "more": "books#m4b-missing"
+            },
+            {
+              "sel": "book-cancel",
+              "what": "Ends the book and drops the unfinished chapter. The finished chapters stay. Chapters that wait to be read again are cancelled too.",
+              "more": "books#pause"
+            },
+            {
+              "sel": "book-resume",
+              "what": "Goes on from the sentence where it stopped. If something else is being made, the book goes on right after it.",
+              "more": "books#pause"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book-finished",
+      "area": "Book",
+      "title": "A finished book",
+      "scene": "book_finished_other_voice",
+      "about": "All ticked chapters are read. Here another voice was chosen afterwards, so the whole book can be read again in it.",
+      "ignore": [
+        "speak-mode-.*",
+        "book-open-other",
+        "book-close",
+        "speak-lang-chip",
+        "speak-model-chip",
+        "speed-hit",
+        "expr-hit",
+        "match-hit",
+        "quality-pick-.*",
+        "side-toggle",
+        "book-outfmt",
+        "checkbox",
+        "book-forget-.*",
+        "book-inc.*",
+        "book-select-all-label",
+        "book-chapter-name\\d+",
+        "book-voices-.*",
+        "book-role-play-narrator",
+        "book-role-gen-narrator"
+      ],
+      "groups": [
+        {
+          "title": "The result",
+          "pins": [
+            {
+              "sel": "book-progress",
+              "name": "All read",
+              "what": "The length of the audio, the speed and how long the work took.",
+              "more": "books#progress"
+            },
+            {
+              "sel": "~book-redo\\d+",
+              "name": "Read this chapter again",
+              "what": "Reads one chapter again with the voices chosen now, and replaces its file. The old file is deleted when the reading of the chapter starts. An M4B is made again at the end if it is ticked.",
+              "more": "books#read-again"
+            },
+            {
+              "sel": "~book-play\\d+",
+              "name": "Play",
+              "what": "Plays the chapter in the player at the bottom. When it ends, the next one plays, unless **Loop** is on in the player.",
+              "go": "player"
+            },
+            {
+              "sel": "~book-recent-.*",
+              "name": "The book in your list",
+              "what": "It stays here as **Finished**. Open it later to listen, to read more chapters or to change the voice.",
+              "more": "books#more-chapters"
+            }
+          ]
+        },
+        {
+          "title": "Read again",
+          "pins": [
+            {
+              "sel": "book-role-narrator",
+              "name": "Narrator voice",
+              "what": "Choose another voice to have the book, or one chapter, read again in it.",
+              "more": "books#read-again"
+            },
+            {
+              "sel": "book-reread-all",
+              "what": "Reads the whole book again in the voice chosen now. It shows only while the chosen voices are not those the book has. Each old file is deleted when its chapter starts.",
+              "more": "books#read-again"
+            },
+            {
+              "sel": "n~The ticked chapters are read.*",
+              "name": "Nothing left to read",
+              "what": "All ticked chapters are read. **Open folder** shows near **Read the book**, or beside **Read all 9 chapters again** when that is there. It needs a finished chapter file, and it is hidden while the book is read. This picture is without files, so it is missing here.",
+              "more": "books#output"
+            },
+            {
+              "sel": "book-start",
+              "what": "Greyed out while all ticked chapters are read. Tick a chapter that is not read yet, and it goes into the same book and folder.",
+              "more": "books#more-chapters"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book-again",
+      "area": "Book",
+      "title": "Chapters to read again",
+      "scene": "book_again_waits",
+      "about": "You can have a finished chapter read again while the book is still being read. It waits in the queue.",
+      "ignore": [
+        "speak-mode-.*",
+        "book-open-other",
+        "book-close",
+        "speak-lang-chip",
+        "speak-model-chip",
+        "speed-hit",
+        "expr-hit",
+        "match-hit",
+        "quality-pick-.*",
+        "side-toggle",
+        "book-outfmt",
+        "checkbox",
+        "book-recent-.*",
+        "book-forget-.*",
+        "book-inc.*",
+        "book-select-all-label",
+        "book-chapter-name\\d+",
+        "book-redo\\d+",
+        "book-cancel",
+        "book-pause",
+        "book-voices-.*",
+        "book-role-narrator",
+        "book-role-play-narrator",
+        "book-role-gen-narrator"
+      ],
+      "groups": [
+        {
+          "title": "In the queue",
+          "pins": [
+            {
+              "sel": "book-again0",
+              "name": "This chapter waits",
+              "what": "The blue dot stands in place of the ↻ button while the chapter waits to be read again.",
+              "more": "queue#book-parts"
+            },
+            {
+              "sel": "~book-play\\d+",
+              "name": "Play",
+              "what": "The old sound of the chapter stays, and you can play it, until its turn comes. Then the old file is deleted and the new one is made.",
+              "more": "queue#book-parts"
+            },
+            {
+              "sel": "book-again-line",
+              "name": "Which chapters wait",
+              "what": "Names the chapters to read again and says what is made before them. They are read after the book.",
+              "more": "queue#book-parts"
+            },
+            {
+              "sel": "book-again-remove",
+              "what": "Takes the chapter out of the queue. The audio made before stays. When several chapters wait, **Open Queue** stands here instead, to take single ones out there.",
+              "go": "book-again-many"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book-again-many",
+      "area": "Book",
+      "title": "Several chapters wait",
+      "scene": "book_many_again",
+      "about": "The line under the chapters when more than one row of this book waits in the queue. It then has Open Queue in place of Remove.",
+      "region": [
+        30,
+        584,
+        930,
+        38
+      ],
+      "groups": [
+        {
+          "title": "In the queue",
+          "pins": [
+            {
+              "sel": "book-again-line",
+              "name": "Which chapters wait",
+              "what": "Names the chapters to read again, the first ones when there are many, and says what is made before them.",
+              "more": "queue#book-parts"
+            },
+            {
+              "sel": "book-again-queue",
+              "what": "Opens the Queue screen. There each request has a row of its own, which you can move forward or take out.",
+              "go": "queue-chapters"
+            }
+          ]
+        }
+      ],
+      "ignore": [
+        "book-inc\\d+",
+        "book-chapter-name\\d+",
+        "book-redo\\d+"
+      ]
+    },
+    {
+      "id": "book-in-queue",
+      "area": "Book",
+      "title": "A book in the queue",
+      "scene": "book_in_queue",
+      "about": "While something else is being made, a book waits its turn. Here another book is read first.",
+      "ignore": [
+        "speak-mode-.*",
+        "book-open-other",
+        "book-close",
+        "speak-lang-chip",
+        "speak-model-chip",
+        "speed-hit",
+        "expr-hit",
+        "match-hit",
+        "quality-pick-.*",
+        "side-toggle",
+        "book-outfmt",
+        "checkbox",
+        "book-recent-.*",
+        "book-forget-.*",
+        "book-inc.*",
+        "book-select-all-label",
+        "book-chapter-name\\d+",
+        "book-merge\\d+",
+        "book-split\\d+",
+        "book-remove\\d+",
+        "book-voices-.*",
+        "book-role-narrator",
+        "book-role-play-narrator",
+        "book-role-gen-narrator"
+      ],
+      "groups": [
+        {
+          "title": "Waiting",
+          "pins": [
+            {
+              "sel": "=It is read when its turn comes, with the settings it was added with.",
+              "name": "In the queue",
+              "what": "The book is read with the chapters, voices and settings it had when you added it. What you change here now does not reach it.",
+              "more": "books#queue"
+            },
+            {
+              "sel": "book-unqueue",
+              "what": "Takes the book out of the queue. The book and its files stay in **Your books**. To change the settings of a waiting book, remove it and add it again.",
+              "more": "books#queue"
+            },
+            {
+              "sel": "book-recent-under-the-old-lime-tree-*",
+              "name": "The book being read",
+              "what": "Another book of yours, with how far it is. Click it to see its progress.",
+              "more": "books#your-books"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book-computers",
+      "area": "Book",
+      "title": "Several computers",
+      "scene": "receivers_book_open",
+      "about": "Helper computers can read a book together with this one. That needs Commercial mode with a licence. Here seven computers are in the list.",
+      "ignore": [
+        "speak-mode-.*",
+        "book-open-other",
+        "book-close",
+        "speak-lang-chip",
+        "speak-model-chip",
+        "speed-hit",
+        "expr-hit",
+        "match-hit",
+        "quality-pick-.*",
+        "side-toggle",
+        "book-outfmt",
+        "checkbox",
+        "book-recent-.*",
+        "book-forget-.*",
+        "book-inc.*",
+        "book-select-all-label",
+        "book-chapter-name\\d+",
+        "book-redo\\d+",
+        "book-play\\d+",
+        "book-cancel"
+      ],
+      "groups": [
+        {
+          "title": "Who does what",
+          "pins": [
+            {
+              "sel": "book-progress",
+              "name": "Progress by computer",
+              "what": "Each colour in the bar is one computer, with the share of the audio it has made.",
+              "more": "helpers#progress"
+            },
+            {
+              "sel": "crew-head",
+              "name": "Computers",
+              "what": "How many of the computers are working, and the speed of all together. 2× real time means two seconds of speech in each second.",
+              "more": "helpers#progress"
+            },
+            {
+              "sel": "crew-here",
+              "name": "This computer",
+              "what": "A row says what the computer does now, how much speech it has made and how fast it is.",
+              "more": "helpers#progress"
+            },
+            {
+              "sel": "crew-192.168.1.41",
+              "name": "A computer that is away",
+              "what": "When a helper sleeps or loses the network, the work goes on here. The piece it was making is made again, so nothing is missing.",
+              "more": "helpers#away"
+            },
+            {
+              "sel": "crew-fold",
+              "what": "Folds the list so that the chapters get more room. When it is folded, the button shows the rest again.",
+              "more": "helpers#progress"
+            }
+          ]
+        },
+        {
+          "title": "The book",
+          "pins": [
+            {
+              "sel": "book-pause",
+              "what": "Pauses the book on all computers. It goes on from the same sentence.",
+              "more": "books#pause"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "id": "audiobook",
+      "title": "Make an audiobook",
+      "about": "From a book file to chapters read in your voice.",
+      "steps": [
+        {
+          "scene": "speak_idle",
+          "sel": "speak-mode-1",
+          "title": "Switch Speak to Book",
+          "text": "You need a voice first: make one from a recording you have, or by reading for a minute. The voice at the top right of the window is the one in use. Clone only your own voice, or a voice whose owner gave explicit permission.\nThen open **Speak** and press **Book** at the top right of the text box.",
+          "more": "first-voice"
+        },
+        {
+          "scene": "book_empty",
+          "sel": "book-open",
+          "title": "Open the book",
+          "text": "Press **Open book…**, or drop the file on the window.\nMimvox opens EPUB, DOCX, ODT, FB2, a PDF with a text layer, TXT, Markdown, HTML, RTF and subtitles. A scanned PDF cannot be read.",
+          "more": "books#formats-in"
+        },
+        {
+          "scene": "book_imported",
+          "sel": [
+            "book-totals",
+            "book-chapters"
+          ],
+          "title": "Choose the chapters",
+          "text": "Untick what you do not want read, such as a table of contents or notes. Click a title to rename it. The buttons at the right join a chapter with the next, split it in two or remove it. The totals above show about how long the audio will be.\nIf the book came in as one long chapter, press **Split automatically**, which then stands under the totals.",
+          "more": "books#chapters"
+        },
+        {
+          "scene": "book_imported",
+          "sel": "book-cast-scroll",
+          "title": "Choose who reads",
+          "text": "Keep **One voice** and pick the voice for the **Narrator**, or press **Generate** to have one made for this book. Press play to hear it.\n**Two voices** and **Three voices** give the men and the women of a story voices of their own. They need the part Character voices.",
+          "more": "character-voices"
+        },
+        {
+          "scene": "book_imported",
+          "sel": [
+            "speak-lang-chip",
+            "=Language",
+            "quality-pick-*"
+          ],
+          "title": "Check the language and the style",
+          "text": "The language is detected from the text. If **Language** shows the wrong one, change it.\nYou can leave the rest as it is. **Expressiveness** starts at 0.60 in Book mode, a steadier narrator for long listening.",
+          "more": "books#voice"
+        },
+        {
+          "scene": "book_imported",
+          "sel": [
+            "book-outfmt",
+            "=Also make an M4B audiobook",
+            "=Read chapter titles"
+          ],
+          "title": "Choose the files you get",
+          "text": "In **Output**, choose the format of the chapter files: MP3 makes small files that play everywhere, WAV is best for editing.\nTick **Also make an M4B audiobook** for one more file with chapter marks, for audiobook players.",
+          "more": "books#output"
+        },
+        {
+          "scene": "book_imported",
+          "sel": "book-start",
+          "title": "Start the reading",
+          "text": "Press **Read the book**. Every chapter becomes its own file.\nWhile something else is being made or waits, the button says **Add to queue**, and the book is read when its turn comes.",
+          "more": "books#read"
+        },
+        {
+          "scene": "book_generating",
+          "sel": [
+            "book-progress"
+          ],
+          "title": "Watch it and listen",
+          "text": "This line shows the chapter being read and when the book will be ready. A finished chapter has a green tick and a play button, so you can check the voice at once.\nIf a chapter does not sound right, press ↻ beside it to have it read again. The new file replaces the old one.",
+          "more": "books#progress"
+        },
+        {
+          "scene": "book_generating",
+          "sel": [
+            "book-cancel",
+            "book-pause"
+          ],
+          "title": "Pause when you need the computer",
+          "text": "**Pause** stops at once and frees the graphics card for other work. **Cancel** drops the unfinished chapter and keeps the finished ones.\nYou can close the app after a pause.",
+          "more": "books#pause"
+        },
+        {
+          "scene": "book_paused",
+          "sel": "book-resume",
+          "title": "Go on later",
+          "text": "Open the book from **Your books** if it is not on the screen, and press **Resume**. It continues from the sentence where it stopped.",
+          "more": "books#pause"
+        },
+        {
+          "scene": "book_finished",
+          "sel": [
+            "book-progress",
+            "book-chapters"
+          ],
+          "title": "Play the book and find its files",
+          "text": "Press play beside a chapter: the next one follows by itself.\nThe files are in your data folder, in outputs/books/ and the title of the book: one file per chapter, and the M4B if you ticked it. **Open folder** takes you there. It shows near **Read the book** as soon as one chapter is read, except while the book is being read. This picture is without files, so the button is missing here.",
+          "more": "books#output"
+        }
+      ]
+    }
+  ]
+}

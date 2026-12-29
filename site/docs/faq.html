@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Common questions | Mimvox docs</title>
+<meta name="description" content="Short answers about Mimvox: price, computers, internet, how much to record, languages, books, videos, privacy and where to get help.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/faq">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Common questions">
+<meta property="og:description" content="Short answers about Mimvox: price, computers, internet, how much to record, languages, books, videos, privacy and where to get help.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/faq">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="faq">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Common questions</h1>
+      <p class="lede">Short answers for people who are new to Mimvox or are deciding whether to install it. Each one links to the page with the full answer.</p>
+
+      <h2 id="before">Before you install</h2>
+
+      <h3 id="free">Is Mimvox free?</h3>
+      <p>Yes, for personal, non-commercial use: no ads, no account, and no limit on how much you make. Paid work needs a commercial licence. See <a href="commercial-mode">Commercial mode and the licence</a>.</p>
+
+      <h3 id="price">What does it cost for paid work?</h3>
+      <p>799 Kč including VAT if you buy from Czechia. Elsewhere $29 plus your country's VAT or sales tax. It is one payment, with no subscription and no expiry. The terms are on the <a href="../commercial">commercial licence page</a>.</p>
+
+      <h3 id="before-buying">Can I sell what I already made for free?</h3>
+      <p>No. What you make in Personal mode stays non-commercial, also after you buy; make it again in Commercial mode. That mode needs a voice model that allows commercial use, and OmniVoice does not. You can install and try the other five in Personal mode before you pay. See <a href="commercial-mode">Commercial mode and the licence</a>.</p>
+
+      <h3 id="internet">Does it need the internet?</h3>
+      <p>For setup, which downloads the speech engine and the models, and for the first use of Normox (27 MB). After that it works offline. At each start it asks GitHub for a new version, but it does not need the answer. The other things that use the internet are listed in <a href="consent-privacy">Consent, privacy and what the app sends</a>.</p>
+
+      <h3 id="account">Do I need an account?</h3>
+      <p>No. You install the app and use it. See <a href="install">Install Mimvox and run setup</a>.</p>
+
+      <h3 id="cloud">How is it different from a cloud voice service?</h3>
+      <p>A cloud service makes the speech on its servers, so your recordings are uploaded, and you pay by a monthly plan with a limit. Mimvox makes it on your computer, without a limit, but it needs a good graphics card or an Apple Silicon Mac to be fast. The sound has not been measured against any of those services; there are samples to judge by ear on the <a href="../">Mimvox project page</a>.</p>
+
+      <h3 id="computers">Which computers does it run on?</h3>
+      <p>Windows (x64), Linux (x64 and ARM64) and Macs with Apple Silicon (M1 and later). A graphics card with 8 GB of memory or more is recommended: NVIDIA from the GTX 10 series, AMD from the RX 6000 series, or Intel Arc. See <a href="requirements">What you need</a>.</p>
+
+      <h3 id="intel-mac">Does it work on an Intel Mac?</h3>
+      <p>No. The software that the speech engine is built on is no longer made for Intel Macs. See <a href="requirements">What you need</a>.</p>
+
+      <h3 id="no-card">Can I use it without a graphics card?</h3>
+      <p>Yes, slowly. With OmniVoice on the processor a short sentence takes about 1 to 4 minutes, and training a voice takes many hours. ZONOS3-Mini is the fastest model there: about 0.6 seconds of work for a second of speech on a desktop processor. See <a href="requirements">What you need</a>.</p>
+
+      <h3 id="disk">How much disk space does it need?</h3>
+      <p>About 13 GB for the speech engine and one voice model, and about 70 GB with everything, plus 4 GB to spare. With an AMD card on Linux it is 22 to 91 GB. You choose the parts during setup and can add or remove them later. See <a href="requirements">What you need</a>.</p>
+
+      <h2 id="voice">Your voice</h2>
+
+      <h3 id="how-much">How much do I have to record?</h3>
+      <p>About one minute for a voice that speaks at once. For a closer copy that is trained, read for 6 to 7 minutes; 3 minutes is the least that can be trained. See <a href="record">Record your voice</a>.</p>
+
+      <h3 id="have-recordings">Can I use recordings I already have?</h3>
+      <p>Yes. Drop voice memos, a podcast or a video on <strong>Voice</strong>, <strong>Record</strong>. Only one person may speak in them. See <a href="existing-recordings">Make a voice from recordings you have</a>.</p>
+
+      <h3 id="must-train">Do I have to train the voice?</h3>
+      <p>No. A voice speaks right after you record it. Training brings it closer to you: in one measurement the similarity score rose from about 0.81 to about 0.94. See <a href="quality-tips">Make the voice sound more like you</a>.</p>
+
+      <h3 id="how-long">How long does training take?</h3>
+      <p>About 55 minutes for 6.4 minutes of recordings on an RTX 4070 with 12 GB. Expect several hours on an Apple GPU and many hours without a graphics card. You can pause it and go on later. See <a href="train">Train a voice</a>.</p>
+
+      <h3 id="whose">Whose voice may I clone?</h3>
+      <aside class="note stop">
+        <p><strong>Your own, or one whose owner gave you explicit permission.</strong> Never use somebody's voice from a call, a video or a podcast without it, and never use generated speech to deceive people. See <a href="consent-privacy">Consent, privacy and what the app sends</a>.</p>
+      </aside>
+
+      <h3 id="made-up">Can I make a voice without a recording of anyone?</h3>
+      <p>Yes. The <strong>Design</strong> tab makes a new voice from a description. See <a href="design">Design a new voice from a description</a>.</p>
+
+      <h3 id="rvc">Can I use an RVC or Applio model I have?</h3>
+      <p>Yes, with a short clean clip of the same voice, and without training. See <a href="import-voice-model">Import an RVC or Applio model</a>.</p>
+
+      <h2 id="speaking">Speaking</h2>
+
+      <h3 id="languages">Which languages does it speak?</h3>
+      <p>70 languages, all with OmniVoice; the other voice models speak 10 to 53 of them. Not every language is equally clear, and the app shows <strong>Good</strong>, <strong>Fair</strong> or <strong>Weak</strong> for each. See <a href="voice-models">Choose a voice model</a>.</p>
+
+      <h3 id="other-language">Can my voice speak a language I do not speak?</h3>
+      <p>Yes, but with the accent of your recording. For English you can choose a native American accent. For other languages, a short clip of you speaking the language helps. See <a href="other-languages">Speak another language</a>.</p>
+
+      <h3 id="emotions">Can it laugh, whisper or sound sad?</h3>
+      <p>Yes, with marks in the text such as <code>[laugh]</code>, <code>[whisper]</code> or <code>[sad]</code>. Which marks work depends on the voice model. See <a href="speech-marks">Speech marks: laugh, whisper, slow</a>.</p>
+
+      <h3 id="long">Can it read a whole book?</h3>
+      <p>Yes. <strong>Book</strong> reads EPUB, DOCX, PDF with text, FB2, TXT and other formats into one file per chapter, or one M4B audiobook. You can pause it and go on after closing the app. On an RTX 4070, a novel of 28 to 30 hours of audio takes about 5 to 15 hours to make. See <a href="books">Make an audiobook</a>.</p>
+
+      <h3 id="videos">Can it translate and dub my video?</h3>
+      <p>Yes. <strong>Edit</strong> translates the speech, speaks it in your voice at the original times, and, with the <strong>Music removal</strong> module, keeps the music and sound effects. See <a href="dub-video">Translate and dub a video</a>.</p>
+
+      <h3 id="app-language">Is the app in my language?</h3>
+      <p>The app is in English, Ukrainian, Russian, German, French, Spanish, Italian, Japanese, Simplified Chinese, Brazilian Portuguese, Korean, Hindi, Turkish, Polish, Indonesian and Czech. Change it in <strong>Settings</strong>, <strong>General</strong>. See <a href="window">The window at a glance</a>.</p>
+
+      <h2 id="privacy">Privacy and safety</h2>
+
+      <h3 id="sent">Are my recordings or texts uploaded?</h3>
+      <p>No. Your texts, voices, recordings and results stay on your computer, and the app sends no usage or crash reports. The one exception is a computer that you add yourself to help: it gets the texts and the voice, over an encrypted connection. See <a href="consent-privacy">Consent, privacy and what the app sends</a>.</p>
+
+      <h3 id="requests">What does the app send, then?</h3>
+      <p>It downloads the models and modules you choose, and asks GitHub for a new version at each start, which you can <a href="consent-privacy#update-check">turn off</a>. With a commercial licence it also asks the licence server when you load or move the licence, when you turn Commercial mode on and when the app starts in it. If you use computers that help, a Mimvox server tells them each other's address. The full list is in <a href="consent-privacy#sent">What the app sends, and when</a>; the terms are in the <a href="../privacy">privacy policy</a>.</p>
+
+      <h3 id="marked">Is the speech marked as made by AI?</h3>
+      <p>Yes. Every voice carries a mark in its sound, made of very small changes in loudness, and the files have an "AI-generated with Mimvox" tag where the format has a place for one. Neither can be turned off. See <a href="ai-mark">The mark in generated speech and Check a file</a>.</p>
+
+      <h3 id="trust">Can I trust the download?</h3>
+      <p>Take it only from the <a href="../">Mimvox project page</a> or from <a href="https://github.com/tarpetos/mimvox/releases/latest">the releases on GitHub</a>. Every release lists the SHA-256 checksum of each file, so that you can compare it with yours, and updates inside the app are checked against a signature. Windows and macOS still warn at the first start, because the installers are not signed with a paid certificate yet. See <a href="install">Install Mimvox and run setup</a>.</p>
+
+      <h2 id="help">Help</h2>
+
+      <h3 id="ask">Where can I ask a question?</h3>
+      <p>On the <a href="https://discord.gg/Vkcd8dRpQe">Mimvox Discord</a> or in <a href="https://github.com/tarpetos/mimvox/discussions">Discussions on GitHub</a>. Both are public, so write about a purchase to <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>.</p>
+
+      <h3 id="bug">How do I report a bug?</h3>
+      <p>Look for it in <a href="troubleshooting">Problems and fixes</a> first. If it is not there, copy the engine log and open an issue on GitHub: <a href="troubleshooting#report">what to put in a bug report</a>.</p>
+
+      <h3 id="support">How can I support the project?</h3>
+      <p>With a donation on <a href="https://github.com/sponsors/tarpetos">GitHub Sponsors</a>, <a href="https://patreon.com/tarpetos">Patreon</a> or <a href="https://ko-fi.com/tarpetos">Ko-fi</a>. A <a href="https://github.com/tarpetos/mimvox/stargazers">star on GitHub</a> helps other people find Mimvox.</p>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="requirements">What you need</a></li>
+        <li><a href="install">Install Mimvox and run setup</a></li>
+        <li><a href="first-voice">Make your first voice</a></li>
+        <li><a href="troubleshooting">Problems and fixes</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speech marks: laugh, whisper, slow | Mimvox docs</title>
+<meta name="description" content="Write [laugh], [whisper] or [slow] in your text and Mimvox reads it that way. Which marks there are, and which voice models use them.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/speech-marks">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Speech marks: laugh, whisper, slow">
+<meta property="og:description" content="Write [laugh], [whisper] or [slow] in your text and Mimvox reads it that way. Which marks there are, and which voice models use them.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/speech-marks">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="speech-marks">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Speech marks: laugh, whisper, slow</h1>
+      <p class="lede">Write a mark in square brackets in your text to change how Mimvox reads it: a laugh in one place, a whisper to the end of a sentence, a slower pace.</p>
+
+      <h2 id="write">Write a mark</h2>
+      <ol class="steps">
+        <li>Open <strong>Speak</strong> and put the cursor where the mark should go.</li>
+        <li>Press <strong>Marks</strong> at the top of the text box and pick a mark from the list. You can also type it yourself.</li>
+        <li>Press <strong>Generate</strong>.</li>
+      </ol>
+      <p>For example:</p>
+      <pre><code>Well [laugh] that went better than I thought. [whisper] Don't tell anyone yet.</code></pre>
+      <p>The words in the brackets are always English, whatever the language of the text. <strong>How marks work</strong>, at the top of the list, is a short guide to marks, word stress and phonemes.</p>
+
+      <h2 id="list">The marks</h2>
+      <div class="table">
+        <table>
+          <tr><th>Mark</th><th>What it does</th><th>Voice models</th></tr>
+          <tr><td><code>[laugh]</code> <code>[sigh]</code> <code>[oh]</code> <code>[ah]</code> <code>[hmm]</code></td><td>A sound in that place: a laugh, a sigh, a surprised "oh" or "ah", a displeased "hmm".</td><td>OmniVoice</td></tr>
+          <tr><td><code>[whisper]</code> <code>[shout]</code> <code>[sad]</code> <code>[happy]</code> <code>[angry]</code></td><td>Reads from the mark to the end of its sentence in that style.</td><td>VoxCPM2, ZONOS3-Mini</td></tr>
+          <tr><td><code>[slow]</code> <code>[fast]</code></td><td>Reads from the mark to the end of its sentence slower or faster.</td><td>All</td></tr>
+        </table>
+      </div>
+      <aside class="note">
+        <p><strong>There is no mark for stressing one word.</strong> None of the voice models can do it. For the stress inside a word, see <a href="word-stress">Word stress in Ukrainian, Russian and Belarusian</a>.</p>
+      </aside>
+
+      <h2 id="model">When the model does not use a mark</h2>
+      <p>Each group of marks works with some voice models only. The app shows which:</p>
+      <ul>
+        <li><strong>In the list.</strong> When the chosen model (or the one <strong>Auto</strong> picks) does not use a group, the list says so in yellow under the group's name and names a model that does. Those marks cannot be inserted.</li>
+        <li><strong>In the text.</strong> The marks the model uses are highlighted. The others are greyed out and left out of the speech, and a yellow line under the text box says so, for example <em>Chatterbox does not use [whisper]; VoxCPM2 does.</em></li>
+      </ul>
+      <p>To use such a mark, pick a model from its row of the table in the <strong>Model</strong> menu. A model that is not installed yet is added under <strong>Settings</strong>, <strong>Modules</strong>: see <a href="voice-models">Choose a voice model</a>.</p>
+
+      <h2 id="brackets">Other brackets</h2>
+      <p>Anything else in square brackets is read as before. OmniVoice's phonemes such as <code>[B EY1 S]</code> and its own tags such as <code>[laughter]</code> still work. Parentheses are ordinary text.</p>
+
+      <h2 id="where">Where marks work</h2>
+      <p>The same marks work in <a href="books">Book</a>, in the lines that <a href="edit">Edit</a> speaks again, in the <a href="api">local API</a> and in the <a href="mcp">MCP server</a>.</p>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="speak">Turn text into speech</a></li>
+        <li><a href="normox">Numbers, dates and units as words</a></li>
+        <li><a href="voice-models">Choose a voice model</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

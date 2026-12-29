@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results, the player and export | Mimvox docs</title>
+<meta name="description" content="Find the speech you made, play it at any speed, save it as MP3 or another format, and turn it into a video or a subtitle file.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/results">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Results, the player and export">
+<meta property="og:description" content="Find the speech you made, play it at any speed, save it as MP3 or another format, and turn it into a video or a subtitle file.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/results">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="results">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Results, the player and export</h1>
+      <p class="lede">Mimvox saves everything you make. Each finished text appears under <strong>Results</strong>, where you can play it, save it in another format or turn it into a video.</p>
+
+      <h2 id="export">Save a result in another format</h2>
+      <ol class="steps">
+        <li>Find the result under <strong>Results</strong>, at the right in <strong>Speak</strong> or <strong>Edit</strong>.</li>
+        <li>Press <strong>Export as…</strong> and pick a format.</li>
+        <li>For MP3, OGG, Opus and M4A, choose a <strong>Quality</strong>: <strong>High</strong>, <strong>Standard</strong> or <strong>Small</strong>. For MP3 these are 320, 192 and 128 kbps.</li>
+        <li>Press <strong>Export…</strong> and choose where to save the file.</li>
+      </ol>
+      <p>Your last choice is remembered. The result itself stays as it is.</p>
+      <figure class="shot"><img src="../screenshots/usage-export.png" alt="The Export as menu with audio formats WAV, MP3, FLAC, OGG, Opus, M4A and AIFF, video formats MP4, MKV, WebM and MOV, subtitle formats SRT, WebVTT and SBV, and the Quality choice" loading="lazy"><figcaption>Export as, with Opus picked.</figcaption></figure>
+      <div class="table">
+        <table>
+          <tr><th>Format</th><th>Good for</th></tr>
+          <tr><td>WAV</td><td>Uncompressed. Best for editing.</td></tr>
+          <tr><td>MP3</td><td>Small files that play everywhere.</td></tr>
+          <tr><td>FLAC</td><td>Lossless, about half the size of WAV.</td></tr>
+          <tr><td>OGG</td><td>Open lossy format, small and clean.</td></tr>
+          <tr><td>Opus</td><td>The best sound for its small size.</td></tr>
+          <tr><td>M4A</td><td>AAC, for Apple devices and video tools.</td></tr>
+          <tr><td>AIFF</td><td>Uncompressed, for Apple audio tools.</td></tr>
+        </table>
+      </div>
+      <p>WAV, FLAC and AIFF keep every detail, so they have no quality to choose.</p>
+      <p>Files, exports and videos carry an "AI-generated with Mimvox" tag: see <a href="ai-mark">The mark in generated speech and Check a file</a>. What you made in Personal mode cannot be exported in <a href="commercial-mode">Commercial mode</a>.</p>
+
+      <h2 id="save-as">Choose the format of new results</h2>
+      <p>Every new result is saved as one file. The button next to the <strong>Results</strong> title, <strong>Save as WAV</strong> at first, sets its format: WAV, MP3, FLAC, OGG, Opus, M4A or AIFF. The choice is remembered, is the same for Speak and Edit, and applies from the next result on.</p>
+      <p>WAV is best for editing. MP3, Opus and M4A make much smaller files and are saved at high quality, for example MP3 at 320 kbps.</p>
+
+      <h2 id="find">Find a result again</h2>
+      <p>The list is still there after a restart. It shows your latest 50 results, the newest first, and <strong>Show older</strong> at the bottom loads more. Each one shows its length and how long it took to make.</p>
+      <ul>
+        <li><strong>Play</strong> plays it in the player bar. Press it again to pause.</li>
+        <li><strong>Show in folder</strong> (the folder button) shows the file in your file manager.</li>
+        <li><strong>Open file</strong> opens it in your default player.</li>
+        <li>The trash button <a href="#delete">deletes it</a>.</li>
+      </ul>
+      <p>The files are in the <code>outputs</code> folder of your <a href="data-folder">data folder</a>, named by date and time: <code>&lt;date&gt;_&lt;time&gt;.wav</code> from Speak and <code>edit_&lt;date&gt;_&lt;time&gt;.wav</code> from Edit. A small <code>.result.json</code> file beside each one remembers the text, the voice and the settings. Keep the two together.</p>
+
+      <h3 id="own-files">Files you add or change yourself</h3>
+      <p>Audio and video files that you copy into the <code>outputs</code> folder appear in the list too: audio with Speak's results, a video on its own with Edit's. They have the file name as their title and no "made in" time. So do results of an old version of Mimvox.</p>
+      <p>The round <strong>↻</strong> button next to the count reads the folder again, so files that you added, renamed or deleted show or leave at once. Opening Speak or Edit does the same. When you change a result's file in another program, Mimvox plays the changed file.</p>
+
+      <h2 id="delete">Delete a result</h2>
+      <p>Press the trash button, then <strong>Delete</strong>. If the result is playing, it stops.</p>
+      <aside class="note stop">
+        <p><strong>This cannot be undone.</strong> The saved file is removed from the <code>outputs</code> folder. Copies that you exported elsewhere stay.</p>
+      </aside>
+      <p>If the file cannot be deleted, for example because another program has it open, a message says so and the result stays in the list.</p>
+
+      <h2 id="player">The player bar</h2>
+      <p>Everything Mimvox plays goes through one player at the bottom of the window: results, live speech, the original and the result in Edit, reference clips and recorded takes. Only one thing plays at a time; starting another stops the first.</p>
+      <figure class="shot"><img src="../screenshots/usage-player.png" alt="Speak with a result playing: the player bar at the bottom has a pause button, the title, a seek bar at 0:05 of 0:14, volume, loop, speed 1× and a close button" loading="lazy"><figcaption>The player bar, from the left: pause, title, time and seek bar, volume, loop, speed, close.</figcaption></figure>
+      <div class="table">
+        <table>
+          <tr><th>Control</th><th>What it does</th></tr>
+          <tr><td><strong>Play</strong>, <strong>Pause</strong></td><td>Also <kbd>Space</kbd>, anywhere in the window. Not while you type in a text field, and not on Voice, Record, where <kbd>Space</kbd> starts and stops the recording.</td></tr>
+          <tr><td>Title</td><td>What plays (the start of the text, a file name or a clip) and where it comes from.</td></tr>
+          <tr><td>Seek bar</td><td>Click or drag to jump. When it has the keyboard focus, the <kbd>Left</kbd> and <kbd>Right</kbd> keys jump 5 seconds. The time played and the total are beside it.</td></tr>
+          <tr><td><strong>Volume</strong></td><td>The speaker button turns the sound off and on, the slider sets the level (also with the arrow keys). Both are kept for the next start. With <strong>Autoplay: on</strong>, the volume also shows in Speak, in the row of the Generate button, while the first words are being made.</td></tr>
+          <tr><td><strong>Loop</strong></td><td>Starts the track again when it ends.</td></tr>
+          <tr><td><strong>Speed</strong></td><td>0.5×, 0.75×, 1×, 1.25×, 1.5× or 2×. The pitch stays the same. It changes only the playback, not the file.</td></tr>
+          <tr><td><strong>×</strong></td><td>Ends playback and hides the bar.</td></tr>
+        </table>
+      </div>
+      <p>Loop and speed stay as you set them until you close the app. When a track ends, the bar stays, so you can press <strong>Play</strong> to hear it again. With autoplay on, the next item of <a href="queue">the queue</a> plays after a track. After a pause or the <strong>×</strong>, the queue starts no track by itself until you let it play again.</p>
+
+      <h3 id="live">While speech is still being made</h3>
+      <p>The seek bar stands for the whole speech, with its length estimated, and the total shows <em>…</em>. The paler stretch is the part made so far: click or drag inside it to jump. A click past it goes to the end of the made part, and playback goes on when the next part is ready. At the very start, until Mimvox knows how much is made, you cannot jump.</p>
+
+      <h3 id="video-player">When a video plays</h3>
+      <p>For a video from Edit, its picture shows as a small thumbnail in the bar, in step with the sound.</p>
+      <ul>
+        <li>Click the thumbnail to see the picture large. A click on the large picture pauses or resumes.</li>
+        <li>Press <kbd>Esc</kbd>, the <strong>×</strong> on the picture, or click beside it to put it back in the bar. Opening another tab does the same.</li>
+        <li>For full screen, press the expand button or double-click the picture. <kbd>Esc</kbd> or the same button leaves it.</li>
+      </ul>
+
+      <h2 id="video">Make a video of a result</h2>
+      <p>Any result of Speak, Edit or Design can become a video, for example for YouTube.</p>
+      <ol class="steps">
+        <li>Press <strong>Export as…</strong> and pick <strong>MP4</strong>, <strong>MKV</strong>, <strong>WebM</strong> or <strong>MOV</strong>. MP4 plays on phones, in browsers and in editors.</li>
+        <li>To show the spoken text, tick <strong>Subtitles</strong> and choose <strong>Bottom</strong> or <strong>Top</strong>.</li>
+        <li>Under <strong>Pictures</strong>, choose <strong>Black</strong> or <strong>Photos</strong>. <strong>Photos</strong> opens the file chooser at once; <strong>Add photos…</strong> adds more later.</li>
+        <li>Press <strong>Export…</strong> and choose where to save the video.</li>
+      </ol>
+      <p>It takes a few seconds: about 4 seconds for 6 minutes of speech with photos and subtitles.</p>
+      <figure class="shot"><img src="../screenshots/usage-export-video.png" alt="Export as with MP4 picked, Subtitles ticked at the Bottom, and three photos with their start times 0:00, 0:54 and 1:47" loading="lazy"><figcaption>A video with subtitles and three photos.</figcaption></figure>
+
+      <h3 id="photos">Arrange the photos</h3>
+      <ul>
+        <li><strong>Times:</strong> photos change at even intervals. With 10 photos in a 60-second result, that is every 6 seconds. For any photo after the first you can type another start time, in seconds or as <code>m:ss</code>. <strong>Even starts</strong> spreads them evenly again.</li>
+        <li><strong>Order:</strong> drag a photo by its grip (≡). The start times stay where they are, so the photo takes the time of its new place.</li>
+        <li><strong>Replace or remove:</strong> the folder button swaps a photo for another file, and the <strong>×</strong> removes it.</li>
+        <li><strong>Fade in and between</strong> (off at first) fades the first photo in from black, and each photo into the next, over 0.6 seconds.</li>
+        <li><strong>Shape:</strong> the video is 1920×1080. Each photo keeps its own shape, on a blurred copy of itself that fills the frame. Phone photos are turned upright.</li>
+      </ul>
+
+      <h3 id="edit-video">A result that is already a video</h3>
+      <p>A video from Edit keeps its own picture. In the same format it is copied; for another one it is converted. Subtitles are drawn into the picture.</p>
+
+      <h2 id="subtitles">Save the text as subtitles</h2>
+      <p>In <strong>Export as…</strong>, pick a format under <strong>Subtitles</strong> and press <strong>Export…</strong>:</p>
+      <ul>
+        <li><strong>SRT:</strong> for YouTube, players and video editors</li>
+        <li><strong>WebVTT:</strong> for YouTube and web players</li>
+        <li><strong>SBV:</strong> YouTube's own format</li>
+      </ul>
+      <p>The file has the same lines and times as the subtitles in a video, at most two rows each. For results of an old version of Mimvox the times are estimated from the text and the pauses. An old result from Edit has no text saved, so it gets no subtitles. To add subtitles to a video of your own, see <a href="subtitles">Add subtitles to a video</a>.</p>
+
+      <h2 id="problems">When something is slow or missing</h2>
+      <ul>
+        <li><strong>A result takes a moment to start after a restart.</strong> For any format other than WAV, the app makes a temporary WAV copy to play, the first time you play the result.</li>
+        <li><strong>A result left the list.</strong> Its file was deleted or moved out of the <code>outputs</code> folder.</li>
+        <li><strong><em>No audio output is available.</em></strong> Check the sound device in the system settings.</li>
+        <li><strong><em>The file could not be saved there.</em></strong> Check that the folder has free space.</li>
+      </ul>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="queue">The queue</a></li>
+        <li><a href="ai-mark">The mark in generated speech and Check a file</a></li>
+        <li><a href="subtitles">Add subtitles to a video</a></li>
+        <li><a href="data-folder">Your data folder, backups and logs</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

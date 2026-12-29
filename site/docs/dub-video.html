@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Translate and dub a video | Mimvox docs</title>
+<meta name="description" content="Turn a video into another language in your own voice, keep its music and effects, and check the translation before it is spoken.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/dub-video">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Translate and dub a video">
+<meta property="og:description" content="Turn a video into another language in your own voice, keep its music and effects, and check the translation before it is spoken.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/dub-video">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="dub-video">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Translate and dub a video</h1>
+      <p class="lede">Give Mimvox a video in one language and get a copy that speaks another language in your voice, with the original picture, music and effects. An audio file works the same way.</p>
+
+      <h2 id="dub">Dub a video</h2>
+      <p>The example is <code>walkthrough.mp4</code>: you talk in Ukrainian over game music, and you want it in English.</p>
+      <ol class="steps">
+        <li>Pick your voice at the top right of the window. It can be trained or not.</li>
+        <li>Open <strong>Edit</strong> and drop the video on the window. Mimvox starts to split its sound into voice and music while you choose the options.</li>
+        <li>Keep <strong>Translate &amp; dub</strong>. If the app offers to install the translation model (about 1.6 GB), press <strong>Install</strong>.</li>
+        <li>Set <strong>From</strong> to <strong>Auto-detect</strong> or <strong>Ukrainian</strong>, and <strong>To</strong> to <strong>English</strong>.</li>
+        <li>Leave <strong>Output</strong> as it is. The line says that you get a video with the new voice, music and sounds kept, in the original timing.</li>
+        <li>To check the translation before it is spoken, tick <strong>Review text before dubbing</strong>: see <a href="#review">Review the text first</a>.</li>
+        <li>Press <strong>Translate &amp; dub</strong>. If something else is being made, the button reads <strong>Add to queue</strong>.</li>
+      </ol>
+      <p>Mimvox reads the sound, writes down the speech, translates it, speaks each sentence, mixes your voice with the background and writes the video. The first time takes longer, because the models load. You can use other tabs meanwhile. <strong>Cancel</strong> stops the job.</p>
+      <aside class="note stop">
+        <p><strong>Use only your own voice, or a voice whose owner gave you explicit permission.</strong> Do not dub other people's calls, videos or podcasts without it. See <a href="consent-privacy">Consent, privacy and what the app sends</a>.</p>
+      </aside>
+
+      <h2 id="result">Play and find the result</h2>
+      <p>A card with <em>Done</em> appears, and the same result is in <strong>Results</strong> on the right.</p>
+      <ul>
+        <li><strong>Result</strong> plays the dub, with its picture in the player bar. <strong>Original</strong> plays your file, so you can compare them.</li>
+        <li><strong>Show in folder</strong> opens the folder with the file: <code>outputs/edit_&lt;date&gt;_&lt;time&gt;.mp4</code>. The audio is saved next to it under the same name.</li>
+        <li><strong>Export as…</strong> makes another format. See <a href="results">Results, the player and export</a>.</li>
+      </ul>
+      <figure class="shot"><img src="../screenshots/usage-redub-done.png" alt="Edit after dubbing an MP3 file into English: a card with Done, the length, the time it took, 2.2 s longer than the original, and the buttons Export as, Original and Result" loading="lazy"><figcaption>A finished dub, here of an audio file at natural pace. The card says how much longer it became.</figcaption></figure>
+
+      <h2 id="review">Review the text first</h2>
+      <p>Machine translation makes mistakes, most often with names and slang. Check the text before it is spoken:</p>
+      <ol class="steps">
+        <li>Tick <strong>Review text before dubbing</strong> and press <strong>Translate &amp; dub</strong>. The job stops after the translation and shows <strong>Review</strong>: the original on the left, the translation on the right, and the time of each line.</li>
+        <li>Fix any line on the right. An empty line is skipped. The trash button removes a line.</li>
+        <li>Press <strong>Dub it</strong>. Only now is the text spoken. <strong>Discard review</strong> drops it instead.</li>
+      </ol>
+      <p><strong>Save subtitles…</strong> above the lines saves the translation as a subtitle file. If the job ran from the queue, press <strong>Review lines</strong> on its row to open the lines. Your corrections stay with the row when you open another file.</p>
+      <figure class="shot"><img src="../screenshots/usage-redub-review.png" alt="The Review table with four lines: the Ukrainian original on the left, the English translation in editable fields on the right, a trash button for each line, and the button Dub it" loading="lazy"><figcaption>The translation, ready to correct.</figcaption></figure>
+
+      <h2 id="output">Choose what the video gets</h2>
+      <p>Press <strong>Change</strong> on the <strong>Output</strong> line. Mimvox remembers what you choose. The same choices are in <a href="convert-respeak">Re-speak</a>; Convert voice has the first two.</p>
+      <figure class="shot"><img src="../screenshots/usage-redub-output.png" alt="The Output panel open over Edit: Video with new voice or Audio only, Keep background music and sounds ticked, Subtitles in English not ticked, and Keep original timing ticked and locked" loading="lazy"><figcaption>The Output choices of a video.</figcaption></figure>
+
+      <h3 id="video-or-audio">Video or audio only</h3>
+      <p><strong>Video with new voice</strong> saves a copy of the video. The picture is copied as it is, so it keeps its full quality and takes a second or two to write, even for 4K. The audio is saved too, in the <strong>Save as</strong> format. <strong>Audio only</strong> saves the new audio and no video.</p>
+      <p>The video keeps its container (MP4, MOV, MKV, WebM or AVI), its subtitles, chapters and metadata. Its sound is replaced by the new one: AAC for MP4 and MOV, Opus for MKV and WebM, tagged with the spoken language.</p>
+
+      <h3 id="music">Keep background music and sounds</h3>
+      <p>On at first. Mimvox splits the original sound into the voice and the background, and puts your voice over the background at the loudness of the original voice. Where the original turned the music down under the speech and your voice runs longer, the music is turned down there too. When it is off, you hear your voice alone, on silence.</p>
+      <ul>
+        <li><strong>It needs the Music removal module</strong> (about 0.9 GB). Without it the video has your voice only, and a notice says why.</li>
+        <li><strong>What is lost:</strong> everything the model takes for a voice goes with the original speaker. Laughs, shouts, singing and other people's voices are not kept. Loud effects that sound like speech can lose a little too.</li>
+      </ul>
+      <p>To keep some speakers and change others, use <a href="studio">Studio</a>.</p>
+
+      <h3 id="subtitles">Subtitles in the new language</h3>
+      <p>Off at first. Tick <strong>Subtitles in English</strong> (or your language) to draw the spoken words into the picture. Each line shows while it is spoken. The words appear as they are said, on a dark box with at most two lines, and a pause under 3 s keeps them on screen.</p>
+      <ul>
+        <li><strong>Bottom</strong> or <strong>Top</strong>, next to the box, sets the place. <strong>Top</strong> keeps them clear of subtitles the video already has.</li>
+        <li><strong>It takes longer</strong>, because the picture is encoded again (H.264 for MP4, MOV and MKV, VP9 for WebM): about a quarter of the video's length for 1080p on a 16-thread processor.</li>
+        <li><strong>MKV and WebM</strong> also get a subtitle track, off at first because the text is already in the picture.</li>
+        <li><strong>If the words cannot be drawn in</strong>, the picture stays as it is, the video gets the subtitles as a track to turn on in the player, and a notice says so. An AVI cannot hold such a track.</li>
+      </ul>
+      <p>To put subtitles on a video without dubbing it, see <a href="subtitles">Add subtitles to a video</a>.</p>
+
+      <h2 id="timing">Keep original timing</h2>
+      <p>A translation is often longer than the original. <strong>Keep original timing</strong>, under <strong>Output</strong>, decides what happens then. For a video result it is ticked and locked, so that your voice stays with the picture.</p>
+      <div class="table">
+        <table>
+          <tr><th>Setting</th><th>What you get</th><th>First choice for</th></tr>
+          <tr><td>On</td><td>Each phrase is fitted into its original time. Speech may be sped up.</td><td>A video</td></tr>
+          <tr><td>Off</td><td>Every sentence at your natural pace. The result can be longer, and its card says by how much.</td><td>An audio file</td></tr>
+        </table>
+      </div>
+      <p>Once you change it, the choice is remembered separately for video and audio files. <strong>Speed</strong> in the <strong>Style</strong> panel is your own pace in both cases: at 1.3x, fitting does not squeeze the speech further. Speech is never cut off, and sentences never overlap.</p>
+      <details class="fold"><summary>How a long sentence is fitted</summary>
+        <p>With the setting on, Mimvox does these things in order, until the sentence fits:</p>
+        <ol>
+          <li>It uses the pause after the sentence, at your pace.</li>
+          <li>It speaks a bit faster, but never shorter than 85 % of the natural length. Beyond that a speech model starts to swallow short words and the ends of phrases.</li>
+          <li>It speeds the sound up by at most 1.15x, which keeps every sound.</li>
+          <li>It moves later sentences a little.</li>
+        </ol>
+        <p>With the setting off, a sentence starts at its original time if the one before it has finished. Otherwise it follows right after, with the original pause between them, up to half a second.</p>
+      </details>
+
+      <h2 id="translation">Choose the translation model</h2>
+      <p>When both translation models are installed, the options show <strong>Translation quality</strong>. Mimvox remembers the choice.</p>
+      <div class="table">
+        <table>
+          <tr><th>Choice</th><th>Module and size (about)</th><th>What it is</th></tr>
+          <tr><td><strong>Better (7B)</strong>, chosen at first</td><td>Better translation, 5.4 GB</td><td>The larger model, generally more accurate. In our test of 608 passages it lost part of the text in none.</td></tr>
+          <tr><td><strong>Faster (1.8B)</strong></td><td>Translation, 1.6 GB</td><td>About 2 times faster, with a third of the GPU memory. It lost part of the text in 1 of the 608 passages.</td></tr>
+        </table>
+      </div>
+      <p>Setup installs the larger model only when it finds an NVIDIA, AMD or Intel graphics card. Without the larger model the choice is hidden and the smaller one translates. You can still add the larger one, also on a Mac or without a card: press <strong>Install</strong> next to <em>Fewer mistranslations needs better translation</em> in the options, or use <strong>Settings</strong>, <strong>Modules</strong>. It needs more memory.</p>
+      <ul>
+        <li>A sentence that was written down as several lines is translated as one sentence, then shared out over those lines, so each line keeps its time.</li>
+        <li>Some Ukrainian gaming slang and spoken times, such as "чверть на десяту" (9:15), are rewritten before the translation, because the models get them wrong. Other slang can still come out wrong: <a href="#review">review the text</a>.</li>
+        <li>Bosnian is translated as Croatian.</li>
+      </ul>
+
+      <h2 id="accent">Accent</h2>
+      <p>When you dub into English and your voice has no English clip, an <strong>Accent</strong> line appears. At first it is <strong>Native (American)</strong>: English with a native accent and your timbre. For this choice, and for a better accent in any other language, see <a href="other-languages">Speak another language</a>.</p>
+
+      <h2 id="time">How long it takes and how clean it is</h2>
+      <p>These were measured on an RTX 4070, a graphics card, unless the row says otherwise. Under the button, Edit can also show an estimate for your computer.</p>
+      <div class="table">
+        <table>
+          <tr><th>What</th><th>Measured</th></tr>
+          <tr><td>A whole dub of a 44-second Ukrainian clip</td><td>About 41 seconds</td></tr>
+          <tr><td>Splitting voice and music, 2-minute 4K MP4</td><td>4 seconds</td></tr>
+          <tr><td>The same split on the processor</td><td>About 100 seconds for each 45 seconds of audio</td></tr>
+          <tr><td>Mixing, the same 2-minute video</td><td>0.6 seconds</td></tr>
+          <tr><td>Writing that video</td><td>1.7 seconds</td></tr>
+          <tr><td>Old voice left in the background, English voice over quiet music</td><td>About 49 dB under the original voice: not audible under the new one</td></tr>
+        </table>
+      </div>
+      <p>With a commercial licence, other computers can help to speak a long dub: see <a href="helpers">More computers for the same work</a>.</p>
+
+      <h2 id="problems">When the dub is not right</h2>
+      <ul>
+        <li><strong>A name or a phrase is wrong.</strong> Dub again with <strong>Review text before dubbing</strong> and fix the line.</li>
+        <li><strong>Speech sounds hurried.</strong> Shorten the line in the review. For audio only, turn <strong>Keep original timing</strong> off.</li>
+        <li><strong>The wrong language was heard.</strong> Set <strong>From</strong> yourself instead of <strong>Auto-detect</strong>.</li>
+        <li><strong>The transcript is poor</strong> in a language such as Georgian, Khmer or Hebrew. Set <strong>From</strong> to that language, and Edit offers to install <strong>Omnilingual ASR</strong> (about 3.9 GB). It helps with 19 languages.</li>
+      </ul>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="edit">Edit: what it does and which files it takes</a></li>
+        <li><a href="other-languages">Speak another language</a></li>
+        <li><a href="subtitles">Add subtitles to a video</a></li>
+        <li><a href="commercial-mode">Commercial mode and the licence</a>, if you earn money with the video</li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

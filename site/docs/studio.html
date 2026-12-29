@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio: change voices, music and effects | Mimvox docs</title>
+<meta name="description" content="Split a recording into speakers, music and effects, change a voice, cut or add sounds, and save the new mix.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/studio">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Studio: change voices, music and effects">
+<meta property="og:description" content="Split a recording into speakers, music and effects, change a voice, cut or add sounds, and save the new mix.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/studio">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="studio">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Studio: change voices, music and effects</h1>
+      <p class="lede">Studio, a mode of Edit, splits a recording into tracks: one for each speaker, one for the music and one for the other sounds. Change each of them alone, then save one mix.</p>
+
+      <h2 id="split">Split a recording</h2>
+      <ol class="steps">
+        <li>Open <strong>Edit</strong>, drop an audio or video file on the window and choose <strong>Studio</strong>.</li>
+        <li>If the mode shows <strong>Install</strong>, press it. Studio needs the module <strong>Speech, music and effects</strong> (about 1.5 GB).</li>
+        <li>Press <strong>Split</strong>. Your original file stays as it is.</li>
+      </ol>
+      <p>On an RTX 4070, a graphics card, a minute of sound takes about 15 s. On the processor it is slow: 10 s of sound took almost 4 minutes on a 16-core processor. The progress and <strong>Cancel</strong> are where the tracks will be.</p>
+      <p>If something else is being made, the button says <strong>Add to queue</strong>. While the file waits, <strong>Remove</strong> takes it out of the queue and <strong>Open Queue</strong> shows it there.</p>
+
+      <h2 id="tracks">What you see</h2>
+      <figure class="shot"><img src="../screenshots/studio.png" alt="Studio with four tracks under a time scale: Speaker 1 with another voice on one part and an added bell.wav, Speaker 2 with another voice on the whole track, Music with a part cut out and an added jingle.mp3, and Effects muted. The player and Export are at the bottom." loading="lazy"><figcaption>Speaker 2 has another voice, Speaker 1 has one on a part, the music has a gap, and the effects are muted.</figcaption></figure>
+      <ul>
+        <li><strong>Speaker 1</strong>, <strong>Speaker 2</strong> and so on: a track for each person, up to 8.</li>
+        <li><strong>Music</strong>. Singing stays in the music.</li>
+        <li><strong>Effects</strong>: every other sound.</li>
+      </ul>
+      <p>The buttons on a track are <strong>Play only this track</strong> (this works on a muted track too), <strong>Mute</strong>, <strong>Change voice</strong> (on speakers and on tracks you added), a <strong>+</strong> that adds your own audio, and <strong>Delete the track</strong>. The <strong>?</strong> next to the time scale explains how to use the tracks.</p>
+      <p>For more room, move the pointer to the right edge of the window and press the button that hides the panels there.</p>
+
+      <h2 id="play">Play the mix</h2>
+      <p><strong>Play</strong> in the row under the tracks, or <kbd>Space</kbd>, plays the mix as you have edited it, from the playhead (the white line). To move the playhead, click the time scale or a track, or drag its round knob or the seek bar.</p>
+      <p>While the original or a result plays, the row says so and the playhead stays where it is. <strong>Play</strong> goes back to the mix.</p>
+
+      <h2 id="part">Work on a part</h2>
+      <ol class="steps">
+        <li>Drag over a track to choose a part. On audio you added, hold <kbd>Shift</kbd> and drag.</li>
+        <li>Press <strong>Play part</strong>, <strong>Change voice</strong> or <strong>Delete part</strong>. The <kbd>Delete</kbd> key also deletes the part.</li>
+      </ol>
+      <ul>
+        <li><strong>All tracks at once:</strong> drag over the time scale. <strong>Play part</strong> plays that part of the mix, and <strong>Delete part</strong> makes it silent on every track.</li>
+        <li><strong>Repeat a part:</strong> switch the loop on, then press <strong>Play part</strong>.</li>
+        <li><strong>The right mouse button</strong> opens a menu with what you can do there: with the chosen part, with added audio or a changed voice, or <strong>Add audio here</strong>.</li>
+      </ul>
+
+      <h2 id="voice">Change a voice</h2>
+      <ol class="steps">
+        <li>Press <strong>Change voice</strong> on a track to change all of it, or choose a part first and press <strong>Change voice</strong> in the row under the tracks.</li>
+        <li>Pick one of your voices, or <strong>Voice from a file…</strong> to use audio or video of one person. Mimvox then makes a voice from that file, gives it to the track and keeps it in your voices.</li>
+      </ol>
+      <p>The words and the timing stay. The change waits its turn in the queue and shows its progress on that part, and you can go on editing. The new voice takes the place of the old one in the track, in another colour, and its name is under the buttons of the track.</p>
+      <p>Next to that name, <strong>Replace</strong> picks another voice, made again from the original sound, and <strong>Delete</strong> brings the original sound back.</p>
+      <p>A trained voice needs the Voice training module, and one that is not trained needs Native accent. The app offers to install the missing one. See <a href="convert-respeak#trained">Trained and untrained voices</a>.</p>
+      <aside class="note stop">
+        <p><strong>Use only your own voice, or a voice whose owner gave you explicit permission.</strong> This also applies to <strong>Voice from a file…</strong>. See <a href="consent-privacy">Consent, privacy and what the app sends</a>.</p>
+      </aside>
+
+      <h2 id="add-audio">Add your own music or sounds</h2>
+      <ul>
+        <li><strong>Under a track:</strong> put the playhead where the audio should start and press <strong>+</strong> on the track. The audio gets a thin row under it.</li>
+        <li><strong>On a new track:</strong> press <strong>Add track</strong>. The audio starts at the playhead too.</li>
+        <li><strong>By dropping a file:</strong> on a track it goes under that track, and on the free space below it goes on a new one. A line shows where it will start.</li>
+      </ul>
+      <p>Drag added audio to move it. <strong>Replace</strong> on its row takes another file, and <strong>Delete</strong> removes it.</p>
+
+      <h2 id="undo">Undo, redo and zoom</h2>
+      <div class="table">
+        <table>
+          <tr><th>Action</th><th>Windows and Linux</th><th>Mac</th></tr>
+          <tr><td><strong>Undo</strong> a change</td><td><kbd>Ctrl+Z</kbd></td><td><kbd>Cmd+Z</kbd></td></tr>
+          <tr><td><strong>Redo</strong> it</td><td><kbd>Ctrl+Shift+Z</kbd> or <kbd>Ctrl+Y</kbd></td><td><kbd>Cmd+Shift+Z</kbd></td></tr>
+          <tr><td>Zoom at the pointer</td><td><kbd>Ctrl</kbd> and the mouse wheel</td><td><kbd>Cmd</kbd> and the mouse wheel</td></tr>
+          <tr><td>Move along the timeline</td><td><kbd>Shift</kbd> and the mouse wheel</td><td><kbd>Shift</kbd> and the mouse wheel</td></tr>
+        </table>
+      </div>
+      <p><strong>Zoom in</strong> shows less time, for exact cuts. These actions, except moving along, also have buttons in the row under the tracks.</p>
+
+      <h2 id="export">Save the mix</h2>
+      <ol class="steps">
+        <li>Press <strong>Export</strong>.</li>
+        <li>For a video, choose <strong>Video</strong> to keep its picture, or <strong>Audio</strong>.</li>
+      </ol>
+      <p>The mix uses the tracks as they are when you press <strong>Export</strong>: a voice that is still being made is not in it. The button shows the progress. Press it again to cancel. The mix appears in <strong>Results</strong> in the <strong>Save as</strong> format, with <strong>Export as…</strong> and <strong>Show in folder</strong>.</p>
+      <p>Audio you added past the end makes a recording longer. A video keeps its length.</p>
+
+      <h2 id="come-back">Come back to your tracks later</h2>
+      <p>Your tracks and changes stay in <strong>Projects</strong> on the right, also after a restart. Click the file to go on. The tracks are in the <code>tracks</code> folder of <a href="data-folder">your data folder</a>. When you remove a project, the work on it is lost; your file stays.</p>
+      <p>A recording split from the queue opens with <strong>Open in Edit</strong> on its row. If the row says that its tracks gave way to newer splits, press <strong>Try again</strong> to split the recording again.</p>
+
+      <h2 id="commercial">In Commercial mode</h2>
+      <p>Studio takes no speech that Mimvox made in Personal mode. This applies to the recording you split and to audio you add. Make such speech again in Commercial mode first. Voices that are for personal use only cannot be chosen. See <a href="commercial-mode">Commercial mode and the licence</a>.</p>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="edit">Edit: what it does and which files it takes</a></li>
+        <li><a href="convert-respeak">Convert a voice or re-speak a recording</a></li>
+        <li><a href="voices">Manage voices and reference clips</a></li>
+        <li><a href="queue">The queue</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

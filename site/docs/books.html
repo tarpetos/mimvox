@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make an audiobook | Mimvox docs</title>
+<meta name="description" content="Turn an EPUB, DOCX, PDF or text file into an audiobook in your voice: chapters, voice, formats, one M4B file, and how to pause and go on later.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/books">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Make an audiobook">
+<meta property="og:description" content="Turn an EPUB, DOCX, PDF or text file into an audiobook in your voice: chapters, voice, formats, one M4B file, and how to pause and go on later.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/books">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="books">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Make an audiobook</h1>
+      <p class="lede">Book mode reads a whole book in your voice, one sound file per chapter, and can join the chapters into one audiobook file. You can pause at any time and continue later, even after closing the app.</p>
+
+      <h2 id="read">Read a book</h2>
+      <ol class="steps">
+        <li>Open <strong>Speak</strong> and switch to <strong>Book</strong> at the top right of the text box.</li>
+        <li>Press <strong>Open book…</strong>, or drop the file on the window.</li>
+        <li>Check the list of chapters. Untick what you do not want read, such as a table of contents or notes.</li>
+        <li>Under <strong>Voices</strong>, keep <strong>One voice</strong> and choose the voice for the <strong>Narrator</strong>. Set the language and the rest of the <strong>Style</strong> panel as for <a href="speak">Speak</a>.</li>
+        <li>In the <strong>Output</strong> panel, choose the format under <strong>Save as</strong>. Tick <strong>Also make an M4B audiobook</strong> if you want one file for an audiobook player.</li>
+        <li>Press <strong>Read the book</strong>. While something else is being made or waits, the button reads <strong>Add to queue</strong>, and the book is read when its turn comes.</li>
+        <li>When it is done, press <strong>Open folder</strong> to see the files.</li>
+      </ol>
+      <figure class="shot"><img src="../screenshots/book.png" alt="Book mode reading Moby-Dick: chapter 4 of 9, 41%, ready in about 20 minutes. The first three chapters have a check mark and a play button. On the right are the Style panel, the Output panel with both boxes ticked, and Your books." loading="lazy"><figcaption>Three chapters are read and can be played; the fourth is being read.</figcaption></figure>
+
+      <h2 id="formats-in">Which files it opens</h2>
+      <p>EPUB, DOCX, ODT, FB2, PDF with a text layer, TXT in any encoding, Markdown, HTML, RTF, and subtitles (SRT, VTT). The language is detected from the text and set in the Style panel.</p>
+      <ul>
+        <li><strong>A scanned PDF</strong> (pictures of pages) cannot be read. Run it through OCR (text recognition) first, or use another format of the book.</li>
+        <li><strong>A file opened in Text mode</strong> lands in the text box when it is short, up to about 5,000 words. A longer one opens in Book mode.</li>
+      </ul>
+
+      <h2 id="chapters">Set up the chapters</h2>
+      <p>Mimvox finds the chapters in the table of contents of an EPUB, the headings of a DOCX, ODT, FB2, Markdown or HTML file, the bookmarks of a PDF, or lines such as <em>Chapter 1</em>, <em>CHAPTER IV</em> or <em>Розділ 1</em> in a text file.</p>
+      <ul>
+        <li><strong>Choose:</strong> tick the chapters to read. <strong>Select all</strong> and <strong>Deselect all</strong> are at the top of the list.</li>
+        <li><strong>Rename:</strong> click the title.</li>
+        <li><strong>Split:</strong> the split button cuts a chapter in two at the paragraph nearest its middle. A chapter that is a single paragraph cannot be split.</li>
+        <li><strong>Join:</strong> the join button joins the next chapter into this one.</li>
+        <li><strong>Remove:</strong> the trash button takes the chapter out of the book.</li>
+      </ul>
+      <p>The totals above the list show the ticked chapters, their words, about how long the audio will be and how long it takes to make. Before this computer has read a first chapter, the time to make is a rough range when OmniVoice reads the book on an NVIDIA card or on the processor. Otherwise the panel says <em>After chapter 1</em>. After that chapter, the time follows the measured speed.</p>
+      <p>Your work is kept: close the app, and the book opens again with your chapters, names and ticks. The <strong>×</strong> (<strong>Close this file</strong>) only puts the book away. It stays in <strong>Your books</strong>, and a click opens it as you left it.</p>
+
+      <h3 id="split">No chapters, or very long ones</h3>
+      <p>Many files have no chapter marks that Mimvox can see, and a whole novella comes in as one chapter of two hours. Then press <strong>Split automatically</strong> at the bottom of the totals. <strong>Undo split</strong> puts the chapters of the file back, and also undoes any renaming or joining done since.</p>
+      <p>It works in every language. Each chapter longer than about half an hour is split by the first of these that it finds:</p>
+      <ol>
+        <li><strong>Chapter titles that are not marked as headings:</strong> lines such as <em>Chapter 4</em>, <em>Розділ IV</em>, a bare <em>XII</em> or <em>12</em>, or a short line in capitals. They become the titles. Such chapters stay whole, however long.</li>
+        <li><strong>Scene breaks:</strong> a line of <code>* * *</code>, <code>***</code>, <code>⁂</code> or a dash. Whole scenes are grouped into parts of about 12 minutes. A scene is never cut.</li>
+        <li><strong>Length:</strong> parts of about 12 minutes, cut between paragraphs where the story moves on, never in the middle of a sentence.</li>
+      </ol>
+      <p>Parts of a file without chapters are named <em>Part 1</em>, <em>Частина 1</em> and so on in the book's language, or only <em>1</em> when Mimvox does not know the word. Parts of a long chapter keep its title, with (2), (3).</p>
+
+      <h2 id="voice">Choose the voice and style</h2>
+      <p>The narrator can be any of your voices, or one made for the book: press <strong>Generate</strong> beside <strong>Narrator</strong> and choose <strong>Auto</strong>, <strong>Male</strong> or <strong>Female</strong>. The new voice joins your voices. To give the men and women of a story voices of their own, see <a href="character-voices">Character voices in a book</a>.</p>
+      <p><strong>Expressiveness</strong> has its own value in Book mode, <strong>0.60</strong> by default: a steadier narrator for long listening. <a href="speech-marks">Speech marks</a> such as <code>[whisper]</code> work in a book too.</p>
+
+      <h2 id="numbers">Choose how numbers are said</h2>
+      <p>Turn on the switch in the <strong>Normox</strong> panel, and numbers, dates, units and abbreviations are said as words, in the form the sentence needs. The book's own text keeps its digits. The text that follows a chapter as it plays shows the words.</p>
+      <p>In 11 languages Normox can tell where it is not sure: Czech, English, French, German, Italian, Polish, Portuguese, Russian, Spanish, Turkish and Ukrainian. Check those places before the book is read:</p>
+      <ol class="steps">
+        <li>Press <strong>Check</strong> next to <strong>Unsure places</strong>. The list shows such places in the ticked chapters, each with the words around it.</li>
+        <li>Pick another reading, or press <strong>Type my own</strong>. Where you choose nothing, Mimvox says the marked reading.</li>
+      </ol>
+      <p>Your choices stay with the book after a restart. What is already read keeps its sound until you read the chapter again. The list does not hold every mistake: Normox can also be wrong where it is sure. More about it is in <a href="normox">Numbers, dates and units as words</a>.</p>
+
+      <h2 id="output">Choose the files you get</h2>
+      <p>Every chapter becomes its own file in the book's folder, <code>outputs/books/</code> and the title of the book, in <a href="data-folder">your data folder</a>.</p>
+      <ul>
+        <li><strong>Save as</strong> chooses the format of the chapters: WAV, MP3, FLAC, OGG, Opus, M4A or AIFF.</li>
+        <li><strong>Also make an M4B audiobook</strong> adds one file with chapter marks, for audiobook players. It is made when all the ticked chapters are read, also when you tick the box while the book is read.</li>
+        <li><strong>Read chapter titles</strong> reads the title aloud, then pauses, before the text. When the text already opens with its title, within its first few short lines, the title is not read twice.</li>
+      </ul>
+      <p>A file name starts with the number of the chapter in the whole list, also when other chapters are not ticked. A book of chapters 3 and 5 has the files <code>03 - …</code> and <code>05 - …</code>.</p>
+
+      <h2 id="progress">Follow the progress and listen</h2>
+      <p>While the book is read, the panel shows <em>Chapter k of n</em>, the percentage, how much audio is made out of the expected total, when it will be ready, and the speed. <em>20× faster than real time</em> means that an hour of audio takes three minutes. All of it is about the chapters being read now, not those read before.</p>
+      <p>A finished chapter has ✓, its length and a play button. When it ends, the next one plays if it is made, unless <strong>Loop</strong> is on in the player.</p>
+      <p>Speak, Edit and training wait while a book is read. When <a href="helpers">other computers help</a>, the Book screen also shows what each one does, how much speech it made and how fast it is.</p>
+
+      <h2 id="pause">Pause, resume or cancel</h2>
+      <ul>
+        <li><strong>Pause</strong> stops at once and frees the graphics card for other work.</li>
+        <li><strong>Resume</strong> continues from the sentence where it stopped. If you unticked chapters meanwhile, it goes on without them.</li>
+        <li><strong>Cancel</strong> stops and drops the unfinished chapter. The finished chapters stay. If you go on later, that chapter starts again.</li>
+      </ul>
+      <p>If the app closes while a book is read, the book is marked <em>Interrupted</em> at the next start. Press <strong>Resume</strong>.</p>
+      <p>Voices, accuracy and chapters cannot be changed while the book is read. Pause it first.</p>
+
+      <h3 id="your-books">Come back to a book</h3>
+      <p><strong>Your books</strong> in the Output panel has a row for each book, with its state, such as <em>Draft</em>, <em>In the queue</em>, <em>Paused</em> or <em>Finished</em>. The open book shows how many chapters are picked. The others show how many are read and how long the audio is, or <em>not read yet</em>. The books of the active voice come first. The list shows at most 12 books that were started, and all drafts.</p>
+      <p>Click a book to open it as you left it. The trash button removes it from the list, and its audio files stay. A book that is read or waits in the queue has no trash button.</p>
+
+      <h2 id="more-chapters">Read more chapters later</h2>
+      <ol class="steps">
+        <li>Open the book from <strong>Your books</strong>.</li>
+        <li>Tick the chapters you want now.</li>
+        <li>Press <strong>Read the book</strong>. The ticked chapters that are not read yet go into the same book and folder, with the voices set now.</li>
+      </ol>
+      <p>The M4B then has all chapters in the order of the list.</p>
+      <details class="fold">
+        <summary>If you split, join or remove chapters that are read</summary>
+        <ul>
+          <li>A read chapter that you split or join plays where its text is in the list. One that you remove stays behind the chapter it followed.</li>
+          <li>Files keep their names, so after such a change their numbers can differ from the list.</li>
+          <li>The order can still be wrong in three cases: when you remove a read chapter and also split, join or remove others; when you remove a read chapter from a book started with an earlier version of Mimvox; or when two chapters have the same text. No file is replaced then either.</li>
+          <li>If a chapter of a book made with an earlier version plays another chapter's text, press ↻ beside it.</li>
+        </ul>
+      </details>
+
+      <h2 id="read-again">Read chapters again or change the voice</h2>
+      <ul>
+        <li><strong>One chapter:</strong> press ↻ (<strong>Read this chapter again</strong>) beside it. It is read with the voices chosen now, and the old file is replaced. This also works while the book is read: the chapter then waits in the queue.</li>
+        <li><strong>The rest of the book:</strong> pause the book, choose another voice for the <strong>Narrator</strong>, <strong>Men</strong> or <strong>Women</strong>, and press <strong>Resume</strong>. The chapters that are read keep their voices.</li>
+        <li><strong>The whole book:</strong> while the book is finished or paused, choose the voice and press <strong>Read all 12 chapters again</strong> (with the number of your book). A chapter that was read in part starts again, so no chapter mixes two voices. A paused book then reads the chapters it has left.</li>
+      </ul>
+      <p>The button for the whole book shows only while the chosen voices are not those the book has. It is not there while the book is read or waits in the queue.</p>
+
+      <h2 id="queue">A book in the queue</h2>
+      <p>A book waits with the chapters, voices and settings it had when you added it. To change them, remove it from the queue and add it again. A paused book lets the next item run. The rest is in <a href="queue">The queue</a>.</p>
+
+      <h2 id="sound">How the reading sounds</h2>
+      <ul>
+        <li><strong>Sentences</strong> are read whole. Only a very long one is cut, at a comma, semicolon, colon or dash.</li>
+        <li><strong>Pauses</strong> follow the punctuation: short after a comma cut, longer after a sentence, longer still after "…" and between paragraphs, and about a second after a chapter title.</li>
+        <li><strong>Loudness:</strong> every chapter is levelled to the same loudness (-18 LUFS), so you do not have to touch the volume between chapters. A piece that comes out much louder, higher or faster than those around it is made again once.</li>
+      </ul>
+
+      <h2 id="time">How long it takes and how much space</h2>
+      <p>On an RTX 4070, an untrained voice with <strong>Best</strong> quality made a book about three to five times faster than it lasts (3.5 minutes of audio in 42 seconds). A trained voice or the native accent is slower.</p>
+      <p>A novel of 350,000 tokens (pieces of words) is roughly 28 to 30 hours of audio, and about 5 to 15 hours of work. As MP3 (192 kbps) it takes about 2.5 GB, as WAV about 9 GB.</p>
+
+      <h2 id="example">Example: an EPUB to MP3 chapters</h2>
+      <ol class="steps">
+        <li>In <strong>Speak</strong>, switch to <strong>Book</strong>, press <strong>Open book…</strong> and choose <code>Meditations.epub</code>. Three chapters appear, and the language says <em>English (detected)</em>.</li>
+        <li>In <strong>Output</strong>, set <strong>Save as</strong> to <strong>MP3</strong> and tick <strong>Also make an M4B audiobook</strong>.</li>
+        <li>Press <strong>Read the book</strong>. When it finishes, your data folder has:</li>
+      </ol>
+      <pre><code>outputs/books/Meditations (excerpts)/
+  01 - Chapter 1. Time Is Running Out.mp3
+  02 - Chapter 2. Do Every Act As Your Last.mp3
+  03 - Chapter 3. Get Up In The Morning.mp3
+  Meditations (excerpts).m4b</code></pre>
+
+      <h2 id="problems">When something is in the way</h2>
+      <h3 id="m4b-missing">The M4B is not there</h3>
+      <p>The Book screen says what it waits for:</p>
+      <ul>
+        <li><strong>Chapters are not read yet.</strong> The screen names them. Read them, or untick them.</li>
+        <li><strong>Only the M4B is missing.</strong> Press the button the message names, for example <strong>Read the book</strong>. It makes the M4B alone, and no chapter is read again.</li>
+        <li><strong>ffmpeg cannot make it.</strong> The M4B needs ffmpeg (the program that writes sound files) with AAC. Without it, untick <strong>Also make an M4B audiobook</strong> to finish the book.</li>
+      </ul>
+      <h3 id="memory-wait">Waiting for free memory…</h3>
+      <p>The computer ran short of memory. Reading goes on by itself from the same sentence. Closing other programs helps.</p>
+      <h3 id="commercial-book">The book does not go on in this mode</h3>
+      <p>A book goes on only in the mode, Personal or <a href="commercial-mode">Commercial</a>, that it was started in. A book started in Personal mode stays non-commercial. In Commercial mode, press <strong>Make a commercial copy</strong>: the same text as a new book, read again from the start. The old one stays.</p>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="character-voices">Character voices in a book</a></li>
+        <li><a href="queue">The queue</a></li>
+        <li><a href="normox">Numbers, dates and units as words</a></li>
+        <li><a href="voice-models">Choose a voice model</a></li>
+        <li><a href="results">Results, the player and export</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

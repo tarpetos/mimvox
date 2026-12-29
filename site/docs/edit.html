@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit: what it does and which files it takes | Mimvox docs</title>
+<meta name="description" content="Pick the right mode of Edit for your audio or video file, see which formats it opens and what must be installed, and save the result.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/edit">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Edit: what it does and which files it takes">
+<meta property="og:description" content="Pick the right mode of Edit for your audio or video file, see which formats it opens and what must be installed, and save the result.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/edit">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="edit">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Edit: what it does and which files it takes</h1>
+      <p class="lede">Edit takes an audio or video file you already have and changes what is heard or seen: a dub in another language, another voice, other words, subtitles, or a new mix of its sounds. Start here to pick the right mode.</p>
+
+      <h2 id="open-file">Open a file</h2>
+      <ol class="steps">
+        <li>Open <strong>Edit</strong>.</li>
+        <li>Drop a file anywhere on the window, or press <strong>Choose file…</strong>. The file stays where it is: nothing is copied or changed.</li>
+        <li>Look at the file card at the top. It shows the length and the format. Its buttons play the original, choose another file, and close this one (×).</li>
+        <li>Pick a mode. The options of the mode appear once a file is chosen.</li>
+      </ol>
+      <figure class="shot"><img src="../screenshots/redub.png" alt="The Edit tab with the video game-tour.mp4 open: the file card, the five modes with Translate &amp; dub chosen, its options, a finished result, and the Style, Projects and Results panels on the right" loading="lazy"><figcaption>Edit with a video open. The five modes are under the file card.</figcaption></figure>
+
+      <h2 id="modes">Pick a mode</h2>
+      <div class="table">
+        <table>
+          <tr><th>You want</th><th>Mode</th><th>Voice</th></tr>
+          <tr><td>The same speech in another language</td><td><strong>Translate &amp; dub</strong></td><td>Any, trained or not</td></tr>
+          <tr><td>The same recording in another voice</td><td><strong>Convert voice</strong></td><td>Any; a trained one comes closer</td></tr>
+          <tr><td>To correct or change the words</td><td><strong>Re-speak</strong></td><td>Any</td></tr>
+          <tr><td>The words on screen, with the original sound</td><td><strong>Subtitle video</strong></td><td>None</td></tr>
+          <tr><td>To change each speaker, the music and the other sounds separately</td><td><strong>Studio</strong></td><td>None, unless you change a voice</td></tr>
+        </table>
+      </div>
+
+      <h3 id="mode-dub">Translate &amp; dub</h3>
+      <p>Writes down the speech, translates it into the language you choose and speaks it in your voice, each sentence at its original time. This is the mode chosen at first. See <a href="dub-video">Translate and dub a video</a>.</p>
+      <h3 id="mode-convert">Convert voice</h3>
+      <p>Keeps the original recording with its timing and delivery, and swaps in your voice. The words cannot be changed. See <a href="convert-respeak">Convert a voice or re-speak a recording</a>.</p>
+      <h3 id="mode-respeak">Re-speak</h3>
+      <p>Writes down the speech, lets you edit or translate the words, then speaks them again in your voice. See <a href="convert-respeak">Convert a voice or re-speak a recording</a>.</p>
+      <h3 id="mode-subtitles">Subtitle video</h3>
+      <p>Writes down the speech, lets you fix the words, then makes a video with the original sound and your text drawn in. An audio file gets a black picture or your photos. Nothing is spoken again. See <a href="subtitles">Add subtitles to a video</a>.</p>
+      <h3 id="mode-studio">Studio</h3>
+      <p>Splits the sound into tracks: one for each speaker, the music and the other sounds. You mute, cut, change voices, add your own audio and save one mix. See <a href="studio">Studio: change voices, music and effects</a>.</p>
+
+      <h2 id="modules">Parts that must be installed</h2>
+      <p>Some modes need an optional part of Mimvox, called a module. When one is missing, Edit shows <strong>Install</strong> under the modes or next to the option that needs it. It installs in the background with its progress on that screen, and the engine restarts by itself when it is done. Only <strong>Native accent</strong> stops the engine while it installs; during the others you can go on adding jobs, and they wait. All modules are also under <strong>Settings</strong>, <strong>Modules</strong>.</p>
+      <div class="table">
+        <table>
+          <tr><th>Module</th><th>Size (about)</th><th>What Edit needs it for</th></tr>
+          <tr><td>Speech engine</td><td>9.7 GB</td><td>Everything. It is always installed and includes Whisper, which writes down speech.</td></tr>
+          <tr><td>Translation</td><td>1.6 GB</td><td><strong>Translate &amp; dub</strong>, and <strong>Translate the transcript</strong> in Re-speak</td></tr>
+          <tr><td>Better translation</td><td>5.4 GB</td><td>Fewer mistranslations. Setup leaves it out without an NVIDIA, AMD or Intel graphics card; <strong>Install</strong> adds it on any computer.</td></tr>
+          <tr><td>Voice training</td><td>5.3 GB</td><td><strong>Convert voice</strong> with a trained voice, and <strong>Voice match</strong></td></tr>
+          <tr><td>Native accent</td><td>1.1 GB</td><td><strong>Convert voice</strong> with a voice that is not trained, and English with a native accent</td></tr>
+          <tr><td>Music removal</td><td>0.9 GB</td><td><strong>Keep background music and sounds</strong></td></tr>
+          <tr><td>Speech, music and effects</td><td>1.5 GB</td><td><strong>Studio</strong>. Not ticked at first in setup.</td></tr>
+          <tr><td>Omnilingual ASR</td><td>3.9 GB</td><td>Right transcripts in 19 languages that Whisper writes down badly, such as Georgian, Burmese, Khmer, Lao, Hebrew and Indian languages. Not ticked at first in setup.</td></tr>
+          <tr><td>Ukrainian speech</td><td>1.5 GB</td><td>Ukrainian with exact word stress</td></tr>
+        </table>
+      </div>
+      <p>Translate &amp; dub and Re-speak also use a voice model, which clones your voice: see <a href="voice-models">Choose a voice model</a>.</p>
+
+      <h2 id="options">Options that the modes share</h2>
+      <h3 id="change-lines">Lines with Change</h3>
+      <p>Choices you rarely touch are one line each, which shows what is chosen now: for example <strong>Output</strong>, <strong>Accent</strong> and <strong>Transcription</strong>. Press <strong>Change</strong> on a line to open its choices in a small panel. <strong>Done</strong>, or a press outside the panel, closes it.</p>
+      <h3 id="output">Output of a video</h3>
+      <p>For a video, Translate &amp; dub, Convert voice and Re-speak let you choose:</p>
+      <ul>
+        <li><strong>Video with new voice</strong> (chosen at first) or <strong>Audio only</strong>. The first saves a copy of the video and also the audio.</li>
+        <li><strong>Keep background music and sounds</strong> (on at first). Your voice goes over the original music and effects.</li>
+      </ul>
+      <p>Translate &amp; dub and Re-speak add subtitles and <strong>Keep original timing</strong>. All of these are explained in <a href="dub-video#output">Translate and dub a video</a>. Mimvox remembers your choices.</p>
+      <h3 id="style">The Style panel</h3>
+      <p><strong>Style</strong> on the right has the same controls as Speak: <strong>Speed</strong>, <strong>Expressiveness</strong>, <strong>Voice match</strong> and <strong>Quality</strong>. See <a href="speak">Turn text into speech</a>. In Edit:</p>
+      <ul>
+        <li><strong>Speed</strong> and <strong>Expressiveness</strong> do not apply to Convert voice, which keeps the original pace.</li>
+        <li>The panel is hidden in Subtitle video, in Studio, and in Convert voice with a voice that is not trained: none of it applies there.</li>
+        <li><strong>Model</strong> appears for Translate &amp; dub and Re-speak when two or more voice models are installed. It is the same choice as in Speak. A model that does not speak the language falls back to <strong>Auto</strong>.</li>
+        <li><strong>Normox</strong> says numbers, dates and units as words. It changes only what is spoken; the subtitles keep the digits. See <a href="normox">Numbers, dates and units as words</a>.</li>
+      </ul>
+      <p><a href="speech-marks">Speech marks</a> such as <code>[laugh]</code> work in the lines that Edit speaks again.</p>
+      <h3 id="room">More room for your work</h3>
+      <p>Move the pointer to the right edge of the window. The button <strong>»</strong> that comes out there hides the panels on the right; <strong>«</strong> brings them back. Mimvox remembers the choice.</p>
+
+      <h2 id="projects">Come back to a file: Projects</h2>
+      <p><strong>Projects</strong> on the right lists the files you opened in Edit, the last used first, with the mode and the length. Click one to open it as you left it: the transcript of each mode with your edits, the photos, and the tracks of Studio with your changes. This also works after a restart.</p>
+      <ul>
+        <li>A dot marks the file that something is being made of.</li>
+        <li>You can open another file, or close this one with ×, and come back later.</li>
+        <li>The list keeps the last 50 files.</li>
+        <li>If the file itself has changed since, it opens as a new project. For a file that was moved or deleted, the app says <em>That file could not be found.</em></li>
+      </ul>
+      <aside class="note stop">
+        <p><strong>Removing a project loses the work on it.</strong> The trash button asks first. Your file stays.</p>
+      </aside>
+
+      <h2 id="queue">While something else is being made</h2>
+      <p>Mimvox makes one thing at a time. While a text, a book, a training or another job runs, the button of the mode reads <strong>Add to queue</strong>. The job then starts by itself when its turn comes, with the file, lines, voice and settings it had when you added it. You can open the next file at once and add that one too.</p>
+      <ul>
+        <li><strong>Lines to review.</strong> When a transcript or translation is ready, the row in <strong>Queue</strong> says <em>The lines are ready to review</em>. Press <strong>Review lines</strong> to open them in Edit. If the file is still open and has no other lines, they are there already.</li>
+        <li><strong>Finished jobs</strong> have play, <strong>Show in folder</strong> and <strong>Open in Edit</strong>. The result is also in Edit's <strong>Results</strong>.</li>
+        <li><strong>Stopping.</strong> <strong>Cancel</strong> in Edit and <strong>Stop</strong> in the queue do the same. An Edit job cannot be paused: <strong>Try again</strong> makes it from its beginning, also after the app was closed.</li>
+        <li><strong>Removing a row</strong> whose lines or tracks still wait for you loses them, so Mimvox asks first.</li>
+        <li><strong>When the file, the voice or a module is gone</strong>, the job fails, its row says what to do, and the next item starts.</li>
+        <li><strong>A subtitled video</strong> is made at once, without a row in the queue, when only a book is being read.</li>
+      </ul>
+      <p>The rest is in <a href="queue">The queue</a>.</p>
+
+      <h2 id="formats">Files Edit can open</h2>
+      <div class="table">
+        <table>
+          <tr><th>Kind</th><th>Formats</th></tr>
+          <tr><td>Audio</td><td>WAV, MP3, M4A, AAC, FLAC, OGG, Opus, AIFF, and WMA when your ffmpeg can decode it</td></tr>
+          <tr><td>Video</td><td>MP4, MKV, MOV, WebM, AVI</td></tr>
+        </table>
+      </div>
+      <p>From a video, the first audio track is used. ffmpeg is the program that Mimvox reads and writes media with.</p>
+
+      <h2 id="results">Results and export</h2>
+      <p>Every result is saved by itself in the <code>outputs</code> folder of <a href="data-folder">your data folder</a>. Your original file is never touched.</p>
+      <ul>
+        <li><strong>Audio:</strong> <code>edit_&lt;date&gt;_&lt;time&gt;.wav</code>, at 44.1 kHz, mono, or stereo when a stereo background is kept. <strong>Save as</strong> next to the <strong>Results</strong> title chooses another format for the next results. Speak shares this choice.</li>
+        <li><strong>Video:</strong> with <strong>Video with new voice</strong>, a video of the same name is saved next to the audio, in the container (the file type) of the original. The picture is copied without encoding it again, unless you add subtitles, so it keeps its full quality. This takes a second or two, even for 4K.</li>
+      </ul>
+      <p>On a result:</p>
+      <ul>
+        <li><strong>Original</strong> and <strong>Result</strong> play the two in the player bar, so you can compare them. Press again to pause. <strong>Original</strong> plays only for results made since the app started.</li>
+        <li><strong>Export as…</strong> converts the audio to WAV, MP3, FLAC, OGG, Opus, M4A or AIFF, makes a video (MP4, MKV, WebM, MOV), or saves the text as subtitles (SRT, WebVTT, SBV). A result with a video exports that video, in another container if you ask for one.</li>
+        <li>The folder button shows the file in its folder.</li>
+        <li>The trash button deletes the result after asking: the saved file and its row are gone.</li>
+      </ul>
+      <p><strong>Results</strong> shows the results of the chosen mode. It keeps your latest 50 after a restart, and <strong>Show older</strong> loads more. A result from an older version shows its file name and <em>Edited</em>. Files made before version 0.14 are named <code>redub_&lt;date&gt;_&lt;time&gt;</code>. For the player and all export options, see <a href="results">Results, the player and export</a>.</p>
+
+      <h2 id="problems">When a file does not work</h2>
+      <ul>
+        <li><em>That kind of file is not supported</em>: use one of the <a href="#formats">formats above</a>.</li>
+        <li><em>This file has no audio track.</em> The video has no sound, so there is nothing to work with.</li>
+        <li><em>No speech was found in this file.</em> There is nothing to write down or translate.</li>
+        <li><strong>Commercial mode refuses the file:</strong> it is speech that Mimvox made in Personal mode. This holds in all five modes. Make it again in Commercial mode. See <a href="commercial-mode">Commercial mode and the licence</a>.</li>
+        <li><strong>Edit says that the translation model is not installed:</strong> press <strong>Install</strong> under the modes, or run setup again.</li>
+      </ul>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="dub-video">Translate and dub a video</a></li>
+        <li><a href="convert-respeak">Convert a voice or re-speak a recording</a></li>
+        <li><a href="subtitles">Add subtitles to a video</a></li>
+        <li><a href="studio">Studio: change voices, music and effects</a></li>
+        <li><a href="queue">The queue</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

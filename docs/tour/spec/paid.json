@@ -1,0 +1,1992 @@
+{
+ "screens": [
+  {
+   "id": "licence",
+   "area": "Licence",
+   "title": "Commercial licence",
+   "scene": "licence-settings",
+   "about": "The **Commercial licence** section of **Settings**: your licence on this computer, and **Check a file**. Here a licence is active.",
+   "region": [
+    322,
+    376,
+    676,
+    398
+   ],
+   "ignore": [
+    "settings-scrim",
+    "settings-dialog",
+    "speak-text",
+    "speak-ref-media",
+    "autoplay",
+    "generate"
+   ],
+   "groups": [
+    {
+     "title": "Your licence",
+     "pins": [
+      {
+       "sel": "settings-licence-fold",
+       "what": "Unfolds and folds the section. When it is folded, its line still shows your number and whether the licence is active on this computer.",
+       "more": "commercial-mode#turn-on"
+      },
+      {
+       "sel": [
+        "=Number",
+        "n~MVX-\\d+"
+       ],
+       "name": "Number",
+       "what": "Your licence number. The speech you make in Commercial mode carries it. Anyone who has the number can look up whether it is valid and the month it was issued. Your name is not shown there.",
+       "more": "commercial-mode#number"
+      },
+      {
+       "sel": [
+        "=Name",
+        "=Test Buyer"
+       ],
+       "name": "Name",
+       "what": "The name in the licence file. The licence is for one person. Someone who works with you and uses Mimvox commercially needs a licence of their own.",
+       "more": "commercial-mode#move"
+      },
+      {
+       "sel": [
+        "=Issued",
+        "=2026-12-16"
+       ],
+       "name": "Issued",
+       "what": "The date the licence was issued. The licence has no expiry.",
+       "more": "commercial-mode#price"
+      },
+      {
+       "sel": [
+        "=State",
+        "=Active on this computer"
+       ],
+       "name": "State",
+       "what": "Whether the licence is active here. It is active on one computer at a time, and you can move it as often as you like.",
+       "more": "commercial-mode#move"
+      },
+      {
+       "sel": "n~Speech you make in Commercial mode carries.*",
+       "name": "Your number in what you make",
+       "what": "The mark is made of very small changes in loudness, and it cannot be turned off. The tag is in the file where the format has a place for one.",
+       "more": "ai-mark#what"
+      },
+      {
+       "sel": "licence-section-load",
+       "what": "Opens the licence file that came by email. Use it for the first time on this computer, or to load the licence again. It is greyed out while something is being made.",
+       "more": "commercial-mode#turn-on"
+      },
+      {
+       "sel": "licence-remove",
+       "what": "Takes the licence off this computer. Mimvox asks first. Commercial mode then goes off. You need the licence file to load it again, so keep the file.",
+       "go": "licence-remove"
+      }
+     ]
+    },
+    {
+     "title": "Check a file",
+     "pins": [
+      {
+       "sel": [
+        "=Check a file",
+        "n~Mimvox puts a mark into the sound.*"
+       ],
+       "name": "Check a file",
+       "what": "Looks for the mark of Mimvox in the sound of an audio or video file. It works in both modes, without a licence and without the internet.",
+       "more": "ai-mark#check"
+      },
+      {
+       "sel": "=Drop an audio or video file here",
+       "name": "Drop a file",
+       "what": "Drop one file here. Give it enough speech: at least 90 seconds, and 180 seconds when the copy is strongly compressed. Pauses do not count.",
+       "more": "ai-mark#check"
+      },
+      {
+       "sel": "check-choose",
+       "what": "Picks the file to check from your disk. The check can take some minutes, more for a long file. If the file cannot be checked, the reason shows here.",
+       "go": "licence-check-reading"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-none",
+   "area": "Licence",
+   "title": "No licence yet",
+   "scene": "licence-settings-none",
+   "about": "The **Commercial licence** section before you have a licence. Personal, non-commercial use needs none.",
+   "region": [
+    322,
+    376,
+    676,
+    398
+   ],
+   "ignore": [
+    "settings-scrim",
+    "settings-dialog",
+    "speak-text",
+    "speak-ref-media",
+    "autoplay",
+    "generate",
+    "settings-licence-fold",
+    "check-choose"
+   ],
+   "groups": [
+    {
+     "title": "Get a licence",
+     "pins": [
+      {
+       "sel": "n~A permanent licence to sell what you make.*",
+       "name": "What the licence is for",
+       "what": "What the licence is for: work you sell, earn money with or make for clients. It covers what you make in Commercial mode, not what you made in Personal mode.",
+       "more": "commercial-mode#which-mode"
+      },
+      {
+       "sel": [
+        "n~Voice models you may use commercially.*",
+        "n~None of them is installed.*"
+       ],
+       "name": "Voice models for paid work",
+       "what": "Commercial mode needs at least one of these voice models. They are free. Install one and try it in Personal mode before you buy. What you make while trying stays non-commercial.",
+       "more": "commercial-mode#voice-model"
+      },
+      {
+       "sel": "licence-section-load",
+       "what": "Opens the licence file that came by email after you paid. The first time on a computer needs the internet. Then turn on **Commercial** at the top of the window.",
+       "more": "commercial-mode#turn-on"
+      },
+      {
+       "sel": "licence-section-buy",
+       "what": "Opens the page of the licence in your browser. It costs $29 plus the VAT or sales tax of your country, or 799 Kč including VAT if you buy from Czechia. One payment, no subscription, no expiry.",
+       "more": "commercial-mode#price"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-inactive",
+   "area": "Licence",
+   "title": "Licence not active here",
+   "scene": "licence-settings-inactive",
+   "about": "The licence is stored on this computer but not active on it, for example after you moved it to another one. The last file that was loaded was refused.",
+   "region": [
+    322,
+    376,
+    676,
+    398
+   ],
+   "ignore": [
+    "settings-scrim",
+    "settings-dialog",
+    "speak-text",
+    "speak-ref-media",
+    "autoplay",
+    "generate",
+    "settings-licence-fold",
+    "check-choose",
+    "licence-section-load",
+    "licence-remove"
+   ],
+   "groups": [
+    {
+     "title": "Your licence",
+     "pins": [
+      {
+       "sel": [
+        "=State",
+        "=Not active on this computer"
+       ],
+       "name": "State",
+       "what": "Commercial mode does not turn on here until the licence is active on this computer again.",
+       "more": "commercial-mode#move"
+      },
+      {
+       "sel": "licence-said",
+       "name": "Message",
+       "what": "What came of the last attempt. Here the file is not a Mimvox licence file, or somebody changed it. Load the file from the email as it is. If you lost it, write to mimvox@hevlich.com.",
+       "more": "commercial-mode#turn-on"
+      },
+      {
+       "sel": "licence-section-use",
+       "what": "Makes the licence active here. If another computer uses it, that one goes back to Personal mode the next time it asks the licence server. You do not need the old computer for it. Then turn on **Commercial**.",
+       "more": "commercial-mode#move"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-remove",
+   "area": "Licence",
+   "title": "Remove the licence",
+   "scene": "licence-settings-remove",
+   "about": "The question after you press **Remove from this computer**.",
+   "region": [
+    322,
+    376,
+    676,
+    398
+   ],
+   "ignore": [
+    "settings-scrim",
+    "settings-dialog",
+    "speak-text",
+    "speak-ref-media",
+    "autoplay",
+    "generate",
+    "settings-licence-fold",
+    "check-choose"
+   ],
+   "groups": [
+    {
+     "title": "Your licence",
+     "pins": [
+      {
+       "sel": "n~Remove the licence\\?.*",
+       "name": "The question",
+       "what": "Commercial mode goes off when you remove the licence. If it was on, the items of the queue that you added in Commercial mode wait for the licence. They are not made for personal use instead.",
+       "more": "commercial-mode#queue"
+      },
+      {
+       "sel": "licence-keep",
+       "what": "Leaves the licence on this computer.",
+       "more": "commercial-mode#move"
+      },
+      {
+       "sel": "licence-remove-yes",
+       "what": "Takes the licence off this computer and goes back to Personal mode. To use the licence here again, load its file.",
+       "more": "commercial-mode#move"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-switch",
+   "area": "Paid work",
+   "title": "Commercial mode",
+   "scene": "licence-switch",
+   "about": "Commercial mode is on: the briefcase and the switch are blue. The mode at the time a file is made decides whether the licence covers it.",
+   "region": [
+    920,
+    8,
+    170,
+    40
+   ],
+   "groups": [
+    {
+     "title": "The mode",
+     "pins": [
+      {
+       "sel": "licence-switch",
+       "name": "Commercial",
+       "what": "Turns Commercial mode on and off. During a text of the queue the mode changes when that text is done; press again to take it back. During other work it does not change, and the switch says what is running. If you turn it off, what waits in the queue is made for personal use.",
+       "more": "commercial-mode#change-mode"
+      },
+      {
+       "sel": "voice-pill",
+       "name": "Voice",
+       "what": "Opens your voices. Those for personal use only are greyed out.",
+       "go": "licence-voices"
+      }
+     ]
+    },
+    {
+     "title": "Your work",
+     "pins": [
+      {
+       "sel": "speak-mode-1",
+       "what": "A book goes on only in the mode it was started in. One from Personal mode has to be read again as a commercial copy.",
+       "go": "licence-book"
+      },
+      {
+       "sel": "speak-model-chip",
+       "name": "Model",
+       "what": "The voice models. **OmniVoice** and, for a Ukrainian text, **HolosTTS** stay in the list, greyed out, with the reason.",
+       "go": "licence-models"
+      },
+      {
+       "sel": "=Results",
+       "what": "What you made in Personal mode stays here. You can listen to it and delete it, but Commercial mode does not export it.",
+       "go": "licence-results"
+      },
+      {
+       "sel": "generate",
+       "what": "Makes the speech as in Personal mode, but with your licence number in the sound, and in the file's tag where the format has a place for one. It is greyed out while the chosen voice is for personal use only.",
+       "more": "commercial-mode#number"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-buy",
+   "area": "Licence",
+   "title": "Before you have a licence",
+   "scene": "licence-dialog-buy",
+   "about": "Opens when you turn on **Commercial** and there is no licence on this computer. It says what the licence gives and what Commercial mode leaves out.",
+   "region": [
+    380,
+    199,
+    560,
+    422
+   ],
+   "ignore": [
+    "settings-scrim",
+    "settings-dialog",
+    "speak-text",
+    "speak-ref-media",
+    "autoplay",
+    "generate"
+   ],
+   "groups": [
+    {
+     "title": "The licence",
+     "pins": [
+      {
+       "sel": "n~A permanent licence to sell what you make.*",
+       "name": "What you get",
+       "what": "The licence lets you sell and publish what you make in Commercial mode. A voice itself, as a file that others can speak with, may not be sold.",
+       "more": "commercial-mode#price"
+      },
+      {
+       "sel": "n~Your own mark in every recording.*",
+       "name": "Your mark",
+       "what": "The number in the sound is evidence, not proof, that a recording was made under your licence. It may not be readable in every copy: short pieces are harder.",
+       "more": "ai-mark#limits"
+      },
+      {
+       "sel": "licence-mark-how",
+       "what": "Opens a page in your browser that shows what to do when a copy of your recording turns up somewhere else.",
+       "more": "ai-mark#use"
+      }
+     ]
+    },
+    {
+     "title": "What it needs and leaves out",
+     "pins": [
+      {
+       "sel": [
+        "n~Voice models you may use commercially.*",
+        "n~None of them is installed.*"
+       ],
+       "name": "Voice models for paid work",
+       "what": "You need at least one of these models, installed and turned on. They are free. Check your language on the licence page first: not every language sounds equally good with them.",
+       "more": "commercial-mode#voice-model"
+      },
+      {
+       "sel": "n~Greyed out in Commercial mode.*",
+       "name": "Greyed out",
+       "what": "These parts have limits on commercial use. They stay in their place, greyed out. Personal mode keeps them.",
+       "more": "commercial-mode#left-out"
+      },
+      {
+       "sel": "n~What you made in Personal mode stays.*",
+       "name": "What you made before",
+       "what": "The licence does not cover it, also after you buy. Make it again in Commercial mode.",
+       "more": "commercial-mode#left-out"
+      }
+     ]
+    },
+    {
+     "title": "Buttons",
+     "pins": [
+      {
+       "sel": "licence-cancel",
+       "what": "Closes the window. Mimvox stays in Personal mode.",
+       "more": "commercial-mode#which-mode"
+      },
+      {
+       "sel": "licence-load",
+       "what": "Opens the licence file from the email. When the server has confirmed it and one of the models is there, Commercial mode turns on.",
+       "more": "commercial-mode#turn-on"
+      },
+      {
+       "sel": "licence-buy",
+       "what": "Opens the page of the licence in your browser. $29 plus the VAT or sales tax of your country, or 799 Kč including VAT if you buy from Czechia. The checkout shows your exact total before you pay.",
+       "more": "commercial-mode#price"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-first",
+   "area": "Licence",
+   "title": "The first time",
+   "scene": "licence-dialog-first",
+   "about": "Opens the first time you turn on **Commercial** with a licence that you loaded in **Settings**.",
+   "region": [
+    380,
+    292,
+    560,
+    236
+   ],
+   "ignore": [
+    "settings-scrim",
+    "settings-dialog",
+    "speak-text",
+    "speak-ref-media",
+    "autoplay",
+    "generate"
+   ],
+   "groups": [
+    {
+     "title": "Commercial mode",
+     "pins": [
+      {
+       "sel": "n~Greyed out in Commercial mode.*",
+       "name": "Greyed out",
+       "what": "You can still listen to such voices and results, and delete them.",
+       "more": "commercial-mode#left-out"
+      },
+      {
+       "sel": "n~What you made in Personal mode stays.*",
+       "name": "What you made before",
+       "what": "The licence covers only what you make while Commercial mode is on.",
+       "more": "commercial-mode#which-mode"
+      },
+      {
+       "sel": "n~Speech you make in Commercial mode carries.*",
+       "name": "Your number in what you make",
+       "what": "The number is the same in all your files, so it can connect them with each other. You cannot turn this off.",
+       "more": "commercial-mode#number"
+      },
+      {
+       "sel": "licence-cancel",
+       "what": "Closes the window. Mimvox stays in Personal mode.",
+       "more": "commercial-mode#turn-on"
+      },
+      {
+       "sel": "licence-turn-on",
+       "what": "Turns on Commercial mode.",
+       "more": "commercial-mode#turn-on"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-no-model",
+   "area": "Licence",
+   "title": "No model for paid work",
+   "scene": "licence-dialog-no-model",
+   "about": "Opens when none of the five voice models for Commercial mode is installed and turned on. Mimvox stays in Personal mode.",
+   "region": [
+    380,
+    317,
+    560,
+    186
+   ],
+   "ignore": [
+    "settings-scrim",
+    "settings-dialog",
+    "speak-text",
+    "speak-ref-media",
+    "autoplay",
+    "generate"
+   ],
+   "groups": [
+    {
+     "title": "Commercial mode",
+     "pins": [
+      {
+       "sel": [
+        "n~Voice models you may use commercially.*",
+        "n~None of them is installed.*"
+       ],
+       "name": "The five models",
+       "what": "The five models, with their sizes. They are free. One is enough. None of them speaks all 70 languages alone, so look at the languages before you choose.",
+       "more": "commercial-mode#voice-model"
+      },
+      {
+       "sel": "licence-cancel",
+       "what": "Closes the window. Mimvox stays in Personal mode.",
+       "more": "commercial-mode#turn-on"
+      },
+      {
+       "sel": "licence-modules",
+       "what": "Opens **Modules** in **Settings**. Install one of the models or turn it on, then turn **Commercial** on again.",
+       "more": "commercial-mode#voice-model"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-move",
+   "area": "Licence",
+   "title": "Move the licence here",
+   "scene": "licence-dialog-no-server",
+   "about": "Opens when you turn on **Commercial** and the licence is here but not active. When only the server's confirmation is missing, it asks **Confirm your licence on this computer?** Here the server did not answer.",
+   "region": [
+    380,
+    292,
+    560,
+    237
+   ],
+   "ignore": [
+    "settings-scrim",
+    "settings-dialog",
+    "speak-text",
+    "speak-ref-media",
+    "autoplay",
+    "generate"
+   ],
+   "groups": [
+    {
+     "title": "The licence",
+     "pins": [
+      {
+       "sel": "n~A licence works on one computer at a time.*",
+       "name": "What happens to the other computer",
+       "what": "The other computer goes back to Personal mode the next time it asks the licence server. After a move, do not make paid work there, even if it still shows Commercial mode.",
+       "more": "commercial-mode#move"
+      },
+      {
+       "sel": "licence-said",
+       "name": "No server",
+       "what": "What came of the last try. Here the server cannot be reached: connect to the internet and press the button again. Once the licence is confirmed here, Commercial mode also works offline.",
+       "more": "commercial-mode#offline"
+      },
+      {
+       "sel": "licence-cancel",
+       "what": "Closes the window. Mimvox stays in Personal mode, and the licence is not moved.",
+       "more": "commercial-mode#move"
+      },
+      {
+       "sel": "licence-use",
+       "what": "Makes the licence active on this computer. Mimvox sends the licence file with your name, a random id for the computer, the app's version and that you want to move the licence. It sends no texts, voices or files. The server also sees your internet address.",
+       "more": "commercial-mode#sent"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-offer",
+   "area": "Licence",
+   "title": "The card about the licence",
+   "scene": "licence-offer",
+   "about": "Without a licence, this card shows in the corner at most once a day, 5 to 10 minutes after the start, and never while the app is working.",
+   "region": [
+    984,
+    605,
+    320,
+    199
+   ],
+   "groups": [
+    {
+     "title": "The card",
+     "pins": [
+      {
+       "sel": "n~The commercial licence lets you use and sell.*",
+       "name": "Who needs it",
+       "what": "For work you sell, earn money with or make for a client, you need the commercial licence. Personal, non-commercial use stays free.",
+       "more": "commercial-mode#which-mode"
+      },
+      {
+       "sel": "=Don't show again",
+       "what": "Tick it, and the card does not come back after you close it.",
+       "more": "commercial-mode#price"
+      },
+      {
+       "sel": "offer-close",
+       "what": "Closes the card. Without the tick it can come back after a day.",
+       "more": "commercial-mode#price"
+      },
+      {
+       "sel": "offer-see",
+       "what": "Opens the page of the licence in your browser, with the price, what it covers and refunds. The card closes.",
+       "more": "commercial-mode#price"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-origin",
+   "area": "Paid work",
+   "title": "Where a voice comes from",
+   "scene": "licence-origin-question",
+   "about": "In Commercial mode Mimvox asks this when it does not know where a voice, or one of its recordings, comes from. This happens with older voices.",
+   "region": [
+    380,
+    295,
+    560,
+    230
+   ],
+   "ignore": [
+    "settings-scrim",
+    "settings-dialog",
+    "speak-text",
+    "speak-ref-media",
+    "autoplay",
+    "generate"
+   ],
+   "groups": [
+    {
+     "title": "The question",
+     "pins": [
+      {
+       "sel": "licence-origin-name",
+       "name": "The voice",
+       "what": "The voice the question is about. Commercial mode refuses it until you answer.",
+       "more": "commercial-mode#voices"
+      },
+      {
+       "sel": "n~Mimvox does not know where this voice.*",
+       "name": "Why it asks",
+       "what": "A wrong answer does not give you the right to use the voice commercially. If the app does not ask about such a voice, it is still not covered.",
+       "more": "commercial-mode#voices"
+      },
+      {
+       "sel": "licence-origin-cancel",
+       "what": "Closes the question without an answer. Commercial mode goes on refusing the voice.",
+       "more": "commercial-mode#voices"
+      },
+      {
+       "sel": "licence-origin-yes",
+       "what": "Press it if any of the voice was made in Design or from speech that Mimvox generated. The voice becomes one for personal use only, and Mimvox does not ask about it again.",
+       "more": "commercial-mode#voices"
+      },
+      {
+       "sel": "licence-origin-no",
+       "what": "Press it if the voice is a recording. The voice then works in Commercial mode. The permission of the person has to cover commercial use.",
+       "more": "commercial-mode#voices"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-file-lost",
+   "area": "Licence",
+   "title": "The licence file is gone",
+   "scene": "licence-file-lost",
+   "about": "Commercial mode is off because the licence file on this computer is missing or damaged.",
+   "region": [
+    40,
+    72,
+    1260,
+    46
+   ],
+   "groups": [
+    {
+     "title": "The message",
+     "pins": [
+      {
+       "sel": "n~Commercial mode is off because the licence file.*",
+       "name": "The reason",
+       "what": "Keep the licence file from the email in a safe place. If you lost it, write to mimvox@hevlich.com.",
+       "more": "commercial-mode#offline"
+      },
+      {
+       "sel": "licence-banner-load",
+       "what": "Opens the licence file from the email and loads it again. Once the server has confirmed it, Commercial mode comes back.",
+       "more": "commercial-mode#offline"
+      },
+      {
+       "sel": "licence-banner-close",
+       "name": "Close the message",
+       "what": "Puts the message away. Commercial mode stays off.",
+       "more": "commercial-mode#offline"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-engine-refused",
+   "area": "Licence",
+   "title": "The engine did not start",
+   "scene": "licence-engine-refused",
+   "about": "The speech engine did not start in Commercial mode, so Mimvox went back to Personal mode.",
+   "region": [
+    40,
+    72,
+    1260,
+    46
+   ],
+   "groups": [
+    {
+     "title": "The message",
+     "pins": [
+      {
+       "sel": "n~The engine did not start in Commercial mode.*",
+       "name": "The reason",
+       "what": "What you make now is made in Personal mode, so the licence does not cover it. Items of the queue that you added in Commercial mode wait.",
+       "more": "commercial-mode#offline"
+      },
+      {
+       "sel": "licence-banner-again",
+       "what": "Tries to turn on Commercial mode again.",
+       "more": "commercial-mode#offline"
+      },
+      {
+       "sel": "licence-banner-close",
+       "name": "Close the message",
+       "what": "Puts the message away. Mimvox stays in Personal mode.",
+       "more": "commercial-mode#offline"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-models",
+   "area": "Paid work",
+   "title": "Models for paid work",
+   "scene": "licence-greyed-models",
+   "about": "The **Model** menu of Speak in Commercial mode, here for Ukrainian. Scroll down for **OmniVoice**, which is greyed out too.",
+   "region": [
+    942,
+    382,
+    340,
+    430
+   ],
+   "ignore": [
+    "speak-model-scrim",
+    "speak-model-menu",
+    "speak-model-omnivoice"
+   ],
+   "groups": [
+    {
+     "title": "Works in Commercial mode",
+     "pins": [
+      {
+       "sel": "speak-model-auto",
+       "what": "Mimvox chooses the installed model that speaks the language most clearly.",
+       "more": "voice-models#pick"
+      },
+      {
+       "sel": [
+        "speak-model-voxcpm",
+        "speak-model-chatterbox",
+        "speak-model-zonos",
+        "speak-model-dots",
+        "speak-model-qwen"
+       ],
+       "name": "The five models",
+       "what": "You may use these five for paid work. Each speaks a different number of languages, and not every language sounds equally good with each.",
+       "more": "commercial-mode#voice-model"
+      }
+     ]
+    },
+    {
+     "title": "Greyed out",
+     "pins": [
+      {
+       "sel": "speak-model-holos",
+       "what": "Exact Ukrainian word stress relies on a language model trained on data for non-commercial use only. **ZONOS3-Mini** and **dots.tts** still speak Ukrainian.",
+       "more": "commercial-mode#left-out"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-voices",
+   "area": "Paid work",
+   "title": "Voices for paid work",
+   "scene": "licence-greyed-voices",
+   "about": "The voice menu in Commercial mode. Voices for personal use only are greyed out.",
+   "region": [
+    968,
+    52,
+    340,
+    318
+   ],
+   "ignore": [
+    "voice-scrim",
+    "voice-menu",
+    "(speed|expr|match)-hit"
+   ],
+   "groups": [
+    {
+     "title": "Your voices",
+     "pins": [
+      {
+       "sel": "~voice-(my-voice|quick|martin-eden-(men|women))",
+       "name": "A voice you can use",
+       "what": "Works in Commercial mode: a voice made from recordings of a real person, or designed with VoxCPM2 or Qwen3-TTS. The permission of the person has to cover commercial use.",
+       "more": "commercial-mode#voices"
+      },
+      {
+       "sel": "~voice-(narrator|martin-eden-narrator)",
+       "name": "Personal use only",
+       "what": "Greyed out: made in Design with OmniVoice, or from other speech that Mimvox generated in Personal mode. Make a new voice to use it for paid work.",
+       "more": "commercial-mode#voices"
+      },
+      {
+       "sel": "menu-manage",
+       "what": "Opens the list of all your voices.",
+       "go": "licence-voice-cards"
+      },
+      {
+       "sel": "menu-refresh",
+       "name": "Reload",
+       "what": "Reads the voices from the data folder again.",
+       "more": "voices#open"
+      },
+      {
+       "sel": "menu-new",
+       "what": "Starts a new voice.",
+       "more": "voices#open"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-voice-cards",
+   "area": "Paid work",
+   "title": "A personal use only voice",
+   "scene": "licence-greyed-voices-screen",
+   "about": "The list of your voices in Commercial mode. The voice called Narrator is for personal use only.",
+   "region": [
+    280,
+    592,
+    760,
+    80
+   ],
+   "groups": [
+    {
+     "title": "The voice",
+     "pins": [
+      {
+       "sel": "voice-personal-narrator",
+       "what": "Commercial mode does not speak with this voice and does not train it. Point at the badge to read why.",
+       "more": "commercial-mode#voices"
+      },
+      {
+       "sel": "voice-use-narrator",
+       "what": "Greyed out in Commercial mode. In Personal mode it makes this voice the active one.",
+       "more": "commercial-mode#voices"
+      },
+      {
+       "sel": [
+        847,
+        617,
+        68,
+        28
+       ],
+       "name": "Rename",
+       "what": "Gives the voice another name. This works in Commercial mode too.",
+       "more": "voices#manage"
+      },
+      {
+       "sel": "voice-save-narrator",
+       "name": "Save to a file",
+       "what": "Saves the voice as one file, with its reference clips and trained model. You may sell recordings, but a voice file that others can speak with may not be sold or handed over.",
+       "more": "commercial-mode#voices"
+      },
+      {
+       "sel": [
+        964,
+        617,
+        58,
+        28
+       ],
+       "name": "Delete",
+       "what": "Deletes the voice and its recordings for good. Mimvox asks first.",
+       "more": "consent-privacy#delete"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-modules",
+   "area": "Paid work",
+   "title": "Modules for paid work",
+   "scene": "licence-greyed-modules",
+   "about": "**Modules** in **Settings** while Commercial mode is on. At least one of the five models has to be installed and turned on for paid work.",
+   "region": [
+    334,
+    340,
+    652,
+    434
+   ],
+   "ignore": [
+    "settings-scrim",
+    "settings-dialog",
+    "speak-text",
+    "speak-ref-media",
+    "autoplay",
+    "generate"
+   ],
+   "groups": [
+    {
+     "title": "Greyed out",
+     "pins": [
+      {
+       "sel": "module-greyed-omnivoice",
+       "what": "OmniVoice's own licence forbids commercial use. It stays installed and works again in Personal mode.",
+       "more": "commercial-mode#left-out"
+      },
+      {
+       "sel": "module-remove-omnivoice",
+       "name": "Remove OmniVoice",
+       "what": "Deletes the model from the disk. Mimvox asks first. In Personal mode it is then missing too, until you install it again.",
+       "more": "voice-models#install"
+      }
+     ]
+    },
+    {
+     "title": "Works in Commercial mode",
+     "pins": [
+      {
+       "sel": [
+        "=VoxCPM2",
+        "n~Voice cloning in 30 languages.*"
+       ],
+       "name": "A model you can use",
+       "what": "One of the five models you may use for paid work. The others are in the rows below.",
+       "more": "commercial-mode#voice-model"
+      },
+      {
+       "sel": "~module-toggle-.*",
+       "what": "Turns the model off and keeps its files. It is greyed out while other work runs, and for the only model that is on and allowed in Commercial mode.",
+       "more": "voice-models#install"
+      },
+      {
+       "sel": "~module-remove-(?!omnivoice).*",
+       "name": "Remove",
+       "what": "Deletes the model and frees the disk. Mimvox asks first. The only model that is on and allowed in Commercial mode cannot be removed.",
+       "more": "voice-models#install"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-results",
+   "area": "Paid work",
+   "title": "Results of both modes",
+   "scene": "licence-greyed-history",
+   "about": "**Results** in Speak while Commercial mode is on. The first one was made in Personal mode, the second in Commercial mode.",
+   "region": [
+    1006,
+    523,
+    276,
+    259
+   ],
+   "groups": [
+    {
+     "title": "Made in Personal mode",
+     "pins": [
+      {
+       "sel": [
+        "play1"
+       ],
+       "name": "Play",
+       "what": "You can still listen to it.",
+       "more": "commercial-mode#left-out"
+      },
+      {
+       "sel": "take-personal1",
+       "what": "The licence does not cover this result. Make it again in Commercial mode if you want to sell it.",
+       "more": "commercial-mode#left-out"
+      },
+      {
+       "sel": "export-take1",
+       "name": "Export, greyed out",
+       "what": "Greyed out: Commercial mode does not export what you made in Personal mode.",
+       "more": "commercial-mode#left-out"
+      },
+      {
+       "sel": [
+        "reveal1",
+        "open1",
+        "trash-take1"
+       ],
+       "name": "Folder, open, delete",
+       "what": "Show the file in its folder, open it in another program, or delete it. These work in both modes. The file stays non-commercial.",
+       "more": "results#find"
+      }
+     ]
+    },
+    {
+     "title": "Made in Commercial mode",
+     "pins": [
+      {
+       "sel": "play2",
+       "name": "Play",
+       "what": "Plays the result.",
+       "more": "results#player"
+      },
+      {
+       "sel": "export-take2",
+       "name": "Export",
+       "what": "Saves the result in another format. The licence number is in the sound, and in the file's tag where the format has a place for one.",
+       "more": "results#export"
+      },
+      {
+       "sel": [
+        "reveal2",
+        "open2",
+        "trash-take2"
+       ],
+       "name": "Folder, open, delete",
+       "what": "Show the file in its folder, open it in another program, or delete it.",
+       "more": "results#find"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-design",
+   "area": "Paid work",
+   "title": "Design for paid work",
+   "scene": "licence-greyed-takes",
+   "about": "**Design** while Commercial mode is on, here for Ukrainian. The rest of the screen works as in Personal mode.",
+   "region": [
+    290,
+    180,
+    310,
+    215
+   ],
+   "groups": [
+    {
+     "title": "Model",
+     "pins": [
+      {
+       "sel": [
+        "design-model-0",
+        "design-model-1"
+       ],
+       "name": "VoxCPM2 and Qwen3-TTS",
+       "what": "Voices made with these two work in Commercial mode, also when you made them in Personal mode. The sound file of a take from Personal mode does not: keep the voice and make speech with it here.",
+       "go": "licence-design-takes"
+      },
+      {
+       "sel": "design-model-2",
+       "what": "Greyed out, and so are the voices made with it.",
+       "more": "design#commercial"
+      },
+      {
+       "sel": "n~OmniVoice: This model's own licence.*",
+       "name": "The reason",
+       "what": "Why the model is greyed out.",
+       "more": "commercial-mode#left-out"
+      }
+     ]
+    },
+    {
+     "title": "Reading",
+     "pins": [
+      {
+       "sel": "design-reading-0",
+       "what": "Who reads a Ukrainian text. In Commercial mode HolosTTS, with exact word stress, is not offered, so some words can be stressed wrongly.",
+       "more": "design#ukrainian"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-design-takes",
+   "area": "Paid work",
+   "title": "Takes for paid work",
+   "scene": "licence-greyed-takes.low",
+   "about": "The takes in **Design** while Commercial mode is on. The picture shows the lower part of the page. The first take was made in Commercial mode, the others in Personal mode.",
+   "region": [
+    288,
+    250,
+    744,
+    452
+   ],
+   "ignore": [
+    "design-(keep|export)-take-[13]"
+   ],
+   "groups": [
+    {
+     "title": "Every take",
+     "pins": [
+      {
+       "sel": "design-clear",
+       "what": "Deletes all takes of the list, of both modes. Mimvox asks first. Voices you kept stay.",
+       "more": "design#takes"
+      },
+      {
+       "sel": "~design-play-take-\\d+",
+       "name": "Play",
+       "what": "Plays the take. You can listen to takes for personal use only too.",
+       "more": "design#takes"
+      },
+      {
+       "sel": "~design-folder-take-\\d+",
+       "name": "Show the files",
+       "what": "Shows the take's files in their folder. A file from Personal mode stays non-commercial.",
+       "more": "design#takes"
+      },
+      {
+       "sel": "~design-delete-take-\\d+",
+       "name": "Delete this take",
+       "what": "Deletes the take. A voice you kept from it stays.",
+       "more": "design#takes"
+      }
+     ]
+    },
+    {
+     "title": "Made in Commercial mode",
+     "pins": [
+      {
+       "sel": [
+        "design-keep-take-5",
+        "design-export-take-5"
+       ],
+       "name": "Keep and export",
+       "what": "**Keep…** saves the take as a voice for Speak and Edit. **Export as…** saves its sound as an audio file. You may sell recordings, but not the voice itself.",
+       "more": "design#commercial"
+      }
+     ]
+    },
+    {
+     "title": "Made with OmniVoice",
+     "pins": [
+      {
+       "sel": "design-personal-take-4",
+       "name": "Personal use only",
+       "what": "Point at the badge to read why. A take of OmniVoice is for personal use only, so its voice cannot be used in Commercial mode.",
+       "more": "commercial-mode#left-out"
+      },
+      {
+       "sel": [
+        "design-keep-take-4",
+        "design-export-take-4"
+       ],
+       "name": "Keep and export, greyed out",
+       "what": "Both are greyed out in Commercial mode. For paid work, make a voice with VoxCPM2 or Qwen3-TTS.",
+       "more": "design#commercial"
+      }
+     ]
+    },
+    {
+     "title": "VoxCPM2, made in Personal mode",
+     "pins": [
+      {
+       "sel": "design-personal-take-2",
+       "name": "Personal use only, the sound",
+       "what": "Here the badge is about the sound file of the take: it was made in Personal mode, so the licence does not cover it.",
+       "more": "design#commercial"
+      },
+      {
+       "sel": "design-keep-take-2",
+       "name": "Keep the voice",
+       "what": "This works: the voice kept from this take can be used in Commercial mode. Make new speech with it there.",
+       "more": "design#commercial"
+      },
+      {
+       "sel": "design-export-take-2",
+       "name": "Export, greyed out",
+       "what": "Greyed out: Commercial mode does not export a recording made in Personal mode.",
+       "more": "commercial-mode#left-out"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-book",
+   "area": "Paid work",
+   "title": "A book from Personal mode",
+   "scene": "licence-greyed-books",
+   "about": "**Book** in Commercial mode, with a book that was started in Personal mode.",
+   "region": [
+    38,
+    728,
+    908,
+    60
+   ],
+   "groups": [
+    {
+     "title": "The book",
+     "pins": [
+      {
+       "sel": [
+        "=Personal use only",
+        "=Made in Personal mode, so the licence does not cover it."
+       ],
+       "name": "Why it does not go on",
+       "what": "The book does not go on in Commercial mode. The chapters that are already read stay non-commercial.",
+       "more": "commercial-mode#books"
+      },
+      {
+       "sel": "book-commercial-copy",
+       "what": "Opens the same text as a new book. Press **Read the book** to read it from the start. The old book stays.",
+       "more": "commercial-mode#books"
+      }
+     ]
+    },
+    {
+     "title": "Your books",
+     "pins": [
+      {
+       "sel": "~book-personal-.*",
+       "name": "Personal use only",
+       "what": "Marks a book that was made in Personal mode.",
+       "more": "commercial-mode#books"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-commercial-book",
+   "area": "Paid work",
+   "title": "A book from Commercial mode",
+   "scene": "licence-commercial-book",
+   "about": "**Book** in Personal mode, with a book that was started in Commercial mode.",
+   "region": [
+    38,
+    728,
+    908,
+    60
+   ],
+   "groups": [
+    {
+     "title": "The book",
+     "pins": [
+      {
+       "sel": [
+        "=Made in Commercial mode",
+        "=This book goes on in Commercial mode only."
+       ],
+       "name": "Why it does not go on",
+       "what": "The book waits. It does not go on in Personal mode.",
+       "more": "commercial-mode#books"
+      },
+      {
+       "sel": "book-turn-on-commercial",
+       "what": "Turns on Commercial mode, as the switch at the top does. Then you can go on with the book.",
+       "more": "commercial-mode#books"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-book-voices",
+   "area": "Paid work",
+   "title": "A book voice to replace",
+   "scene": "licence-read-personal-voice",
+   "about": "A book that was read with a voice for personal use only. It needs another voice, and its chapters have to be read again.",
+   "region": [
+    38,
+    590,
+    908,
+    200
+   ],
+   "ignore": [
+    "book-inc\\d+",
+    "book-chapter-name\\d+"
+   ],
+   "groups": [
+    {
+     "title": "Chapters",
+     "pins": [
+      {
+       "sel": "~book-redo\\d+",
+       "name": "Read this chapter again",
+       "what": "Reads one chapter again with the voice you chose.",
+       "more": "books#read-again"
+      }
+     ]
+    },
+    {
+     "title": "Voices",
+     "pins": [
+      {
+       "sel": "book-voices-*",
+       "name": "One, two or three voices",
+       "what": "How many voices read the book. With **Two voices** or **Three voices** the men and the women have voices of their own, and each has to be one that Commercial mode allows.",
+       "more": "character-voices"
+      },
+      {
+       "sel": "book-role-narrator",
+       "name": "Narrator voice",
+       "what": "Choose a voice here that is not for personal use only.",
+       "more": "commercial-mode#voices"
+      },
+      {
+       "sel": "book-role-play-narrator",
+       "name": "Play the voice",
+       "what": "Plays the voice of this role.",
+       "more": "books#voice"
+      },
+      {
+       "sel": "book-role-gen-narrator",
+       "what": "Makes a new voice for this role. It is greyed out here because no installed model can make a voice in this language for commercial use. VoxCPM2 and Qwen3-TTS can make new voices for paid work.",
+       "more": "commercial-mode#voice-model"
+      }
+     ]
+    },
+    {
+     "title": "Go on",
+     "pins": [
+      {
+       "sel": "n~This book was read with a voice for personal use only.*",
+       "name": "What to do",
+       "what": "What to do before the book can go on. When it is the voice of the men or the women, the line names that role.",
+       "more": "commercial-mode#voices"
+      },
+      {
+       "sel": "book-reread-all",
+       "what": "Reads all the chapters again with the voices you chose.",
+       "more": "books#read-again"
+      },
+      {
+       "sel": "book-cancel",
+       "what": "Stops the book and drops the unfinished chapter. The finished chapters stay.",
+       "more": "books#pause"
+      },
+      {
+       "sel": "book-resume",
+       "what": "Greyed out until the voice is replaced and the chapters are read again.",
+       "more": "books#pause"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-check-reading",
+   "area": "Paid work",
+   "title": "A check is running",
+   "scene": "licence-check-reading",
+   "about": "**Check a file** while Mimvox listens to a file. One file is checked at a time.",
+   "region": [
+    334,
+    640,
+    652,
+    134
+   ],
+   "ignore": [
+    "settings-scrim",
+    "settings-dialog",
+    "speak-text",
+    "speak-ref-media",
+    "autoplay",
+    "generate"
+   ],
+   "groups": [
+    {
+     "title": "Check a file",
+     "pins": [
+      {
+       "sel": "check-name",
+       "name": "The file",
+       "what": "The file that is being checked.",
+       "more": "ai-mark#check"
+      },
+      {
+       "sel": [
+        "check-progress",
+        "check-now"
+       ],
+       "name": "Progress",
+       "what": "How far the check is. It can take some minutes, more for a long file. You can close Settings: the answer waits here.",
+       "more": "ai-mark#check"
+      },
+      {
+       "sel": "check-cancel",
+       "what": "Stops the check.",
+       "more": "ai-mark#check"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-check",
+   "area": "Paid work",
+   "title": "The answer: a mark was found",
+   "scene": "licence-check-one",
+   "about": "**Check a file** found a mark with a licence number. Scroll down for **Copy the answer**.",
+   "region": [
+    334,
+    610,
+    652,
+    164
+   ],
+   "ignore": [
+    "settings-scrim",
+    "settings-dialog",
+    "speak-text",
+    "speak-ref-media",
+    "autoplay",
+    "generate"
+   ],
+   "groups": [
+    {
+     "title": "The answer",
+     "pins": [
+      {
+       "sel": "check-name",
+       "name": "The file",
+       "what": "The file that was checked.",
+       "more": "ai-mark#answers"
+      },
+      {
+       "sel": "check-title",
+       "name": "What was found",
+       "what": "The sound carries this licence number. When it is the licence on your computer, the app says that it is yours. Marks of several licences get a row each, and so does speech made without a licence. Speech of another one can be in the file unheard.",
+       "more": "ai-mark#answers"
+      },
+      {
+       "sel": "n~This is evidence, not proof.*",
+       "name": "Evidence, not proof",
+       "what": "Several marks laid over each other can also give a number that is none of theirs. The mark does not say who owns the rights to the text, the voice or the recording.",
+       "more": "ai-mark#answers"
+      },
+      {
+       "sel": "n~The times can be off.*",
+       "name": "How exact it is",
+       "what": "Speech outside these parts, and short pieces inside them, may be unread or somebody else's.",
+       "more": "ai-mark#answers"
+      },
+      {
+       "sel": "n~Heard here.*",
+       "name": "Heard here",
+       "what": "Where in the file the mark was heard.",
+       "more": "ai-mark#answers"
+      },
+      {
+       "sel": "~check-valid-.*",
+       "what": "Opens the Mimvox website in your browser, with the licence number in the address. The page says whether the licence is valid and in which month it was issued. It shows no name.",
+       "more": "ai-mark#answers"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-check-none",
+   "area": "Paid work",
+   "title": "The answer: no mark in it",
+   "scene": "licence-check-tag",
+   "about": "**Check a file** found no mark in the sound. Here the file has only the tag of Mimvox.",
+   "region": [
+    334,
+    610,
+    652,
+    160
+   ],
+   "ignore": [
+    "settings-scrim",
+    "settings-dialog",
+    "speak-text",
+    "speak-ref-media",
+    "autoplay",
+    "generate"
+   ],
+   "groups": [
+    {
+     "title": "The answer",
+     "pins": [
+      {
+       "sel": "check-title",
+       "name": "What was found",
+       "what": "A tag alone proves nothing, so the app does not show its number. A file with neither says **No Mimvox mark found.** That does not mean that Mimvox was not used.",
+       "more": "ai-mark#answers"
+      },
+      {
+       "sel": "n~No mark was found in the sound.*",
+       "name": "Why",
+       "what": "The piece can be too short, or the file changed a lot. Files made with version 0.12.3 or earlier have no mark in the sound that can be read.",
+       "more": "ai-mark#answers"
+      },
+      {
+       "sel": "n~This file is shorter than a minute.*",
+       "name": "A short file",
+       "what": "Shows for short files. Check a longer piece if you have one: at least 90 seconds of speech.",
+       "more": "ai-mark#check"
+      },
+      {
+       "sel": "check-copy",
+       "what": "Puts the answer on the clipboard, with the name of the file, the date, the version of Mimvox and the links to the licences found. Every answer has this button.",
+       "more": "ai-mark#answers"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-queue",
+   "area": "Paid work",
+   "title": "Commercial mode went off",
+   "scene": "queue_licence",
+   "about": "The licence moved to another computer. A message under the top bar says so on every screen. In the queue, what was added in Commercial mode waits, and a personal text is made.",
+   "ignore": [
+    "queue-text-\\d+"
+   ],
+   "groups": [
+    {
+     "title": "The message",
+     "pins": [
+      {
+       "sel": "n~Your licence is now used.*",
+       "name": "The reason",
+       "what": "Why Commercial mode went off by itself. It can also say that the server has to confirm the licence for this computer, or that the licence is no longer valid. A server that does not answer does not turn a confirmed licence off.",
+       "more": "commercial-mode#offline"
+      },
+      {
+       "sel": "licence-banner-use",
+       "what": "Starts moving the licence back to this computer. Mimvox asks once more before it does. When Commercial mode is on again, the waiting items are made by themselves.",
+       "go": "licence-move"
+      },
+      {
+       "sel": "licence-banner-close",
+       "name": "Close the message",
+       "what": "Puts the message away. Mimvox stays in Personal mode.",
+       "more": "commercial-mode#offline"
+      }
+     ]
+    },
+    {
+     "title": "The queue",
+     "pins": [
+      {
+       "sel": "autoplay",
+       "name": "Autoplay",
+       "what": "Plays the results of the queue one after another.",
+       "more": "queue#listen"
+      },
+      {
+       "sel": "queue-pause",
+       "what": "Lets the current item finish and starts nothing new.",
+       "more": "queue#stop"
+      },
+      {
+       "sel": "queue-clear",
+       "what": "Takes the finished items off this list. Mimvox asks first. The files stay.",
+       "more": "queue#stop"
+      }
+     ]
+    },
+    {
+     "title": "Making now",
+     "pins": [
+      {
+       "sel": [
+        "~queue-play-\\d+",
+        "~queue-text-15"
+       ],
+       "name": "A personal text",
+       "what": "A text that was added in Personal mode. It goes ahead of the items that wait for the licence.",
+       "more": "queue#commercial"
+      },
+      {
+       "sel": [
+        "queue-speak-15",
+        "queue-stop"
+       ],
+       "name": "Open in Speak, Stop",
+       "what": "Open the text in Speak, or stop making it. A stopped text moves to the finished items, and the next one starts.",
+       "more": "queue#rows"
+      }
+     ]
+    },
+    {
+     "title": "Waiting",
+     "pins": [
+      {
+       "sel": [
+        "=The news of the day.",
+        "n~From the API .*"
+       ],
+       "name": "A job from the API",
+       "what": "A job from another program. It waits for the licence like your own items.",
+       "more": "commercial-mode#api"
+      },
+      {
+       "sel": "~queue-(remove-\\d+|api-end-.*)",
+       "name": "Remove",
+       "what": "Takes the item off the list. Do this when you no longer want it made.",
+       "more": "queue#commercial"
+      },
+      {
+       "sel": [
+        "queue-job-8"
+       ],
+       "name": "Waits for your licence",
+       "what": "This item was added in Commercial mode, so it is not made for personal use instead. It waits, also after a restart.",
+       "more": "commercial-mode#queue"
+      },
+      {
+       "sel": "queue-design-8",
+       "what": "Opens **Design**.",
+       "more": "queue#design-takes"
+      },
+      {
+       "sel": "queue-job-9",
+       "name": "Needs no licence",
+       "what": "Work that makes no speech does not wait for the licence.",
+       "more": "queue#commercial"
+      },
+      {
+       "sel": "~queue-book-open-\\d+",
+       "name": "Open the book",
+       "what": "Opens the book on the Book screen.",
+       "more": "queue#books"
+      },
+      {
+       "sel": "~queue-model-\\d+",
+       "name": "Model",
+       "what": "The voice model of the text. Press it to choose another one.",
+       "more": "queue#change-model"
+      },
+      {
+       "sel": "queue-speak-11",
+       "what": "Puts the text and its settings into Speak. The item stays in the queue.",
+       "more": "queue#change-text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-queue-modes",
+   "area": "Paid work",
+   "title": "Queue: both modes",
+   "scene": "queue_both_modes",
+   "about": "Finished items in Commercial mode. The first was made in Personal mode, the second in Commercial mode.",
+   "region": [
+    38,
+    160,
+    1244,
+    75
+   ],
+   "groups": [
+    {
+     "title": "Made in Personal mode",
+     "pins": [
+      {
+       "sel": "queue-play-100",
+       "what": "You can still listen to it.",
+       "more": "commercial-mode#left-out"
+      },
+      {
+       "sel": "queue-text-100",
+       "name": "The text",
+       "what": "Click the text to read all of it, and again to close it.",
+       "more": "queue#rows"
+      },
+      {
+       "sel": "queue-personal100",
+       "what": "The licence does not cover this item.",
+       "more": "commercial-mode#left-out"
+      },
+      {
+       "sel": "queue-again-100",
+       "what": "Adds a new item with the same text, voice and settings and the model you choose. Made now, it is made in Commercial mode, with a voice and a model that this mode allows.",
+       "more": "queue#change-model"
+      },
+      {
+       "sel": "queue-export-100",
+       "name": "Export, greyed out",
+       "what": "Greyed out: Commercial mode does not export what you made in Personal mode.",
+       "more": "commercial-mode#left-out"
+      },
+      {
+       "sel": [
+        "queue-reveal-100",
+        "queue-speak-100"
+       ],
+       "name": "Folder, Open in Speak",
+       "what": "Show the file in its folder, or put the text back into Speak.",
+       "more": "queue#rows"
+      },
+      {
+       "sel": "queue-remove-100",
+       "what": "Takes the item off this list. The file stays.",
+       "more": "queue#stop"
+      }
+     ]
+    },
+    {
+     "title": "Made in Commercial mode",
+     "pins": [
+      {
+       "sel": "queue-export-1",
+       "name": "Export",
+       "what": "Saves the result in another format.",
+       "more": "results#export"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-queue-book",
+   "area": "Paid work",
+   "title": "Queue: a personal book",
+   "scene": "queue_books_commercial",
+   "about": "A paused book from Personal mode, while Commercial mode is on. Other work is running, so the switch is greyed out.",
+   "region": [
+    38,
+    160,
+    1244,
+    60
+   ],
+   "groups": [
+    {
+     "title": "The book",
+     "pins": [
+      {
+       "sel": "queue-book-4",
+       "name": "Why it does not go on",
+       "what": "A book goes on only in the mode it was started in. The row says why it does not start.",
+       "more": "queue#commercial"
+      },
+      {
+       "sel": "queue-book-open-4",
+       "name": "Open the book",
+       "what": "Opens the book on the Book screen. There you can press **Make a commercial copy**.",
+       "go": "licence-book"
+      },
+      {
+       "sel": "queue-book-resume-4",
+       "what": "Greyed out in Commercial mode. In Personal mode it goes on with the book.",
+       "more": "queue#commercial"
+      },
+      {
+       "sel": "queue-remove-4",
+       "what": "Takes the book off this list. The book and its files stay in **Your books**.",
+       "more": "queue#books"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-queue-models",
+   "area": "Paid work",
+   "title": "Queue: models",
+   "scene": "queue_model_menu_commercial",
+   "about": "The model of a waiting text, in Commercial mode. The text is Ukrainian and was added with **HolosTTS**.",
+   "region": [
+    771,
+    378,
+    340,
+    433
+   ],
+   "ignore": [
+    "queue-models-scrim",
+    "queue-models-menu"
+   ],
+   "groups": [
+    {
+     "title": "The menu",
+     "pins": [
+      {
+       "sel": "queue-pick-auto",
+       "what": "Mimvox chooses the installed model that speaks the language most clearly.",
+       "more": "queue#change-model"
+      },
+      {
+       "sel": [
+        "queue-pick-voxcpm",
+        "queue-pick-chatterbox"
+       ],
+       "name": "VoxCPM2 and Chatterbox",
+       "what": "Commercial mode allows them, but they do not speak the language of this text.",
+       "more": "queue#change-model"
+      },
+      {
+       "sel": [
+        "queue-pick-zonos",
+        "queue-pick-dots"
+       ],
+       "name": "ZONOS3-Mini and dots.tts",
+       "what": "These two speak the language of this text, and Commercial mode allows them.",
+       "more": "commercial-mode#voice-model"
+      },
+      {
+       "sel": "queue-pick-qwen",
+       "what": "Allowed too, but it does not speak the language of this text.",
+       "more": "queue#change-model"
+      },
+      {
+       "sel": "queue-pick-holos",
+       "what": "Not allowed in Commercial mode. If the text was added with **HolosTTS** picked and you leave it, it fails when its turn comes, and the next item starts. Pick another model to have it made.",
+       "more": "queue#commercial"
+      },
+      {
+       "sel": "queue-pick-omnivoice",
+       "what": "Not allowed in Commercial mode: its own licence forbids commercial use.",
+       "more": "commercial-mode#left-out"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "licence-api",
+   "area": "Paid work",
+   "title": "Turn on the API",
+   "scene": "settings_api_notice_commercial",
+   "about": "The notice before you turn on the local API for the first time, here in Commercial mode. The API follows the mode that the app is in.",
+   "region": [
+    400,
+    315,
+    520,
+    190
+   ],
+   "ignore": [
+    "settings-scrim",
+    "settings-dialog",
+    "speak-text",
+    "speak-ref-media",
+    "autoplay",
+    "generate",
+    "api-notice-scrim",
+    "settings-.*-fold"
+   ],
+   "groups": [
+    {
+     "title": "Before you turn on the API",
+     "pins": [
+      {
+       "sel": "=Clone only your own voice, or one whose owner gave you permission.",
+       "name": "Whose voice",
+       "what": "This holds for everything made through the API too. For paid work the permission has to cover commercial use.",
+       "more": "consent-privacy#whose-voice"
+      },
+      {
+       "sel": "n~Anyone who can reach the address.*",
+       "name": "Who can reach it",
+       "what": "Give the token only to people and programs you trust. You may not offer Mimvox as a service where other people make speech with it.",
+       "more": "commercial-mode#api"
+      },
+      {
+       "sel": "api-notice-cancel",
+       "what": "Closes the notice. The API stays off.",
+       "more": "api#turn-on"
+      },
+      {
+       "sel": "api-notice-ok",
+       "what": "Turns on the API. In Commercial mode it refuses OmniVoice and everything else that is for non-commercial use only.",
+       "more": "commercial-mode#api"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "paths": [
+  {
+   "id": "sell",
+   "title": "Use it for paid work",
+   "about": "From Personal mode to a result you may sell.",
+   "steps": [
+    {
+     "scene": "licence-switch-personal",
+     "sel": "voice-pill",
+     "title": "Have a voice you may use",
+     "text": "You need a voice made from recordings of a real person, or designed with VoxCPM2 or Qwen3-TTS. If you have none, make one first.\nClone only your own voice, or a voice whose owner gave explicit permission. For paid work the permission has to cover commercial use: get it in writing and keep it.",
+     "more": "consent-privacy#whose-voice"
+    },
+    {
+     "scene": "settings_modules",
+     "sel": "module-install-*",
+     "title": "Install a voice model for paid work",
+     "text": "Press the button with the green dot at the top right to open **Settings**, unfold **Modules** and press **Install** beside one of these five. They are free. OmniVoice does not work in Commercial mode.\nTry the model with your own text in Personal mode before you buy. What you make while trying stays non-commercial.",
+     "more": "commercial-mode#voice-model"
+    },
+    {
+     "scene": "licence-switch-personal",
+     "sel": "licence-switch",
+     "title": "Turn on Commercial",
+     "text": "Press **Commercial** at the top of the window. Without a licence on this computer, a window opens that says what the licence gives and what Commercial mode leaves out.\nWhile other work runs, such as a book, the mode does not change, and the switch says what is running.",
+     "more": "commercial-mode#change-mode"
+    },
+    {
+     "scene": "licence-dialog-buy-one",
+     "sel": "licence-buy",
+     "title": "Buy the licence",
+     "text": "Press **Buy a licence**. The page of the licence opens in your browser. The price is $29 plus the VAT or sales tax of your country, or 799 Kč including VAT if you buy from Czechia: one payment, no subscription, no expiry. The checkout shows your exact total before you pay.\nThe licence file comes by email. Read on the page what the licence covers and what stays your job.",
+     "more": "commercial-mode#price"
+    },
+    {
+     "scene": "licence-dialog-buy-one",
+     "sel": "licence-load",
+     "title": "Load the licence file",
+     "text": "Save the file from the email on your computer, press **Load licence file** and pick it. The first time on a computer needs the internet. Once the licence is confirmed, Commercial mode turns on.\nKeep the file: you need it to load the licence again.",
+     "more": "commercial-mode#turn-on"
+    },
+    {
+     "scene": "licence-switch",
+     "sel": "licence-switch",
+     "title": "Check that the switch is blue",
+     "text": "The mode at the time a file is made decides. Look at the switch before you make paid work: the briefcase and the switch are blue while Commercial mode is on.\nThe licence does not cover what you made before in Personal mode. Make it again now.",
+     "more": "commercial-mode#which-mode"
+    },
+    {
+     "scene": "licence-greyed-voices",
+     "sel": [
+      "voice-my-voice",
+      "voice-martin-eden-narrator"
+     ],
+     "title": "Choose a voice that works",
+     "text": "Open the voice menu at the top right. Voices marked **Personal use only** are greyed out: they were designed with OmniVoice, or made from speech that Mimvox generated in Personal mode.\nIf Mimvox asks **Did a model make this voice?**, answer truthfully. A wrong answer does not give you the right to use the voice.",
+     "more": "commercial-mode#voices"
+    },
+    {
+     "scene": "licence-greyed-models",
+     "sel": [
+      "speak-model-auto",
+      "speak-model-qwen"
+     ],
+     "title": "Choose a model",
+     "text": "Open **Model** and pick one of the five, or keep **Auto**. **OmniVoice** and, for Ukrainian as in the picture, **HolosTTS** stay greyed out, with the reason.\nNot every language sounds equally good with each model, so listen to a short text first.",
+     "more": "commercial-mode#left-out"
+    },
+    {
+     "scene": "licence-switch",
+     "sel": "generate",
+     "title": "Make the speech",
+     "text": "Type or paste the text and press **Generate**. You need the right to use the text: your own, in the public domain, or with the owner's permission.\nBooks, dubs and takes work the same way. A book goes on only in the mode it was started in.",
+     "more": "commercial-mode#books"
+    },
+    {
+     "scene": "licence-greyed-history",
+     "sel": "export-take2",
+     "title": "Export the result",
+     "text": "The result is under **Results**. Press **Export as…** and pick a format.\nThe speech carries your licence number: in the sound, as very small changes in loudness, and in the file's tag where the format has a place for one. This cannot be turned off.",
+     "more": "ai-mark#what"
+    },
+    {
+     "scene": "licence-settings",
+     "sel": [
+      "=Check a file",
+      "check-choose",
+      "=Drop an audio or video file here"
+     ],
+     "title": "Check the file",
+     "text": "Open **Settings** and unfold **Commercial licence**. Drop your file on **Check a file**, or press **Choose file…**. It works without the internet and can take some minutes.\nUse at least 90 seconds of speech, and 180 seconds if the copy is strongly compressed. In shorter pieces the mark often cannot be read.",
+     "more": "ai-mark#check"
+    },
+    {
+     "scene": "licence-check-own",
+     "sel": "check-title",
+     "title": "Read the answer",
+     "text": "The answer names your licence when the mark was read. It is evidence, not proof, that a recording was made under your licence.\nYou can check a copy that turns up somewhere else in the same way. The mark may not be readable in every copy.",
+     "more": "ai-mark#answers"
+    },
+    {
+     "scene": "licence-greyed-history",
+     "sel": "reveal2",
+     "title": "Take your file and publish it",
+     "text": "**Show in folder** opens the folder with your result. An exported copy is where you saved it. The licence lets you sell and publish what you make in Commercial mode, also in work for clients. A voice itself, as a file that others can speak with, may not be sold.\nListeners cannot hear the mark. In the EU you have to tell them yourself that speech in a real person's voice was made by AI. Follow the rules of the platform too.",
+     "more": "consent-privacy#say-ai"
+    }
+   ]
+  }
+ ]
+}

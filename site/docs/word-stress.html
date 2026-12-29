@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word stress in Ukrainian, Russian and Belarusian | Mimvox docs</title>
+<meta name="description" content="Fix a word that is stressed in the wrong place with a plus sign or the stress button, or install exact stress for Ukrainian.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/word-stress">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Word stress in Ukrainian, Russian and Belarusian">
+<meta property="og:description" content="Fix a word that is stressed in the wrong place with a plus sign or the stress button, or install exact stress for Ukrainian.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/word-stress">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="word-stress">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Word stress in Ukrainian, Russian and Belarusian</h1>
+      <p class="lede">In Ukrainian, Russian and Belarusian the stress of a word is not written, so a voice model guesses it and is sometimes wrong. You can mark the right vowel yourself. For Ukrainian you can also install a part that knows the stress.</p>
+
+      <h2 id="fix">Fix one word</h2>
+      <ol class="steps">
+        <li>In <strong>Speak</strong>, check that <strong>Language</strong> is Ukrainian, Russian or Belarusian.</li>
+        <li>Put the cursor right before the vowel that should be stressed.</li>
+        <li>Press the <strong>а́</strong> button at the top of the text box, or <kbd>Ctrl+'</kbd> (<kbd>Cmd+'</kbd> on a Mac). An accent appears on the vowel: <code>му́ка</code>.</li>
+        <li>Press <strong>Generate</strong>.</li>
+      </ol>
+      <p>You can also type a <code>+</code> before the vowel: <code>м+ука</code>. The mark is not read aloud.</p>
+      <figure class="shot"><img src="../screenshots/usage-speak.png" alt="Speak with a Ukrainian text: the stress button above the text is greyed out, and the Style panel shows the stress hint under Language and HolosTTS under Model" loading="lazy"><figcaption>The stress button is above the text, left of Marks. The hint is under Language.</figcaption></figure>
+      <aside class="note tip">
+        <p><strong>Mark only the words that come out wrong.</strong> The model gets most words right by itself, and marking every word did not make whole sentences better.</p>
+      </aside>
+
+      <h2 id="ways">Ways to write the stress</h2>
+      <div class="table">
+        <table>
+          <tr><th>Way</th><th>Example</th></tr>
+          <tr><td>A plus before the stressed vowel</td><td><code>співак+ом</code>, <code>з+амок</code> (a castle), <code>зам+ок</code> (a lock)</td></tr>
+          <tr><td>The stressed vowel as a capital inside the word</td><td><code>співакОм</code></td></tr>
+          <tr><td>An acute accent after the vowel</td><td><code>співако́м</code> or <code>співако´м</code></td></tr>
+        </table>
+      </div>
+      <p>All three work the same in Ukrainian, Russian and Belarusian, in Text and in Book. A capital counts as a stress only when it is the only one inside the word: in a name such as <code>МінОборони</code> it does not, except at the start of a sentence.</p>
+      <p>In other languages these marks are removed. Only a <code>+</code> in a text in Latin letters stays a plus.</p>
+
+      <h2 id="button">The stress button and shortcut</h2>
+      <p>They work in Text mode, not in Book. Instead of placing the cursor before the vowel, you can select that one vowel.</p>
+      <ul>
+        <li><strong>To remove a mark,</strong> use the button or the shortcut on a vowel that already has an accent, or on a capital that marks the stress.</li>
+        <li><strong>To move the stress,</strong> use it on another vowel. A word keeps one main stress.</li>
+        <li><strong>A <code>+</code> you typed</strong> stays as typed. The button on the vowel it marks turns it into an accent.</li>
+        <li><strong>The button is greyed out</strong> when there is no vowel to act on.</li>
+        <li><strong>The shortcut</strong> is the key where a US keyboard has the apostrophe, whatever your layout types there. Holding it changes the stress only once.</li>
+      </ul>
+
+      <h2 id="still-wrong">When a marked word is still wrong</h2>
+      <p>A mark is a strong hint, not a guarantee: the voice models follow it most of the time, not always. Generate the phrase again. In Ukrainian, exact stress follows your mark.</p>
+
+      <h2 id="exact">Exact stress for Ukrainian</h2>
+      <p>With the optional part <strong>Ukrainian speech</strong> (about 1.5 GB), Ukrainian is read by HolosTTS, a model that gets the stress of every word written in, so it does not guess.</p>
+      <ol class="steps">
+        <li>In <strong>Speak</strong>, set <strong>Language</strong> to <strong>Ukrainian</strong>.</li>
+        <li>Press <strong>Install</strong> next to <strong>Exact Ukrainian stress</strong> in the Style panel. You can also install <strong>Ukrainian speech</strong> in <strong>Settings</strong>, <strong>Modules</strong>.</li>
+        <li>When it is installed, <strong>Model</strong> shows <strong>HolosTTS</strong> for Ukrainian. Press <strong>Generate</strong>.</li>
+      </ol>
+      <aside class="note warn">
+        <p><strong>HolosTTS does not work in Commercial mode.</strong> ZONOS3-Mini and dots.tts still speak Ukrainian there, and you can mark the stress by hand. See <a href="commercial-mode">Commercial mode and the licence</a>.</p>
+      </aside>
+
+      <h3 id="how-exact">How it finds the stress</h3>
+      <ul>
+        <li>The stress comes from a Ukrainian stress dictionary.</li>
+        <li>When a word has two readings (<em>ру́ки</em> and <em>руки́</em>), the grammar of the sentence decides.</li>
+        <li>A word that is not in the dictionary gets its stress from a small model trained for that.</li>
+        <li>Numbers, dates, abbreviations and Roman numerals are spelled out first, in the right case: <em>Розділ XII</em> is read as "розділ дванадцятий", and <em>Людовік XIV</em> as "Людовік чотирнадцятий".</li>
+      </ul>
+      <p>It can still be wrong for a rare word, a name, or a pair such as <em>за́мок</em> and <em>замо́к</em> where the grammar does not decide. Mark the vowel as above, and the word is spoken so.</p>
+
+      <h3 id="holos-or-omnivoice">HolosTTS or another model</h3>
+      <ul>
+        <li><strong>The voice:</strong> HolosTTS keeps less of your voice than OmniVoice does. A <a href="train">trained voice</a> gets its sound back from its own model.</li>
+        <li><strong>The accent:</strong> HolosTTS takes only the sound of the voice from the reference clip, never the accent. So it also suits a voice recorded in another language.</li>
+        <li><strong>The manner:</strong> it reads evenly, like a narrator. <strong>Speed</strong> works; <strong>Expressiveness</strong> and <strong>Quality</strong> do not change it, so they are not shown.</li>
+        <li><strong>The time:</strong> about a tenth of a second of work for one second of speech.</li>
+      </ul>
+      <p>To have a voice closer to yours and fix the stress by hand, pick <strong>OmniVoice</strong> in the <strong>Model</strong> menu. A book reads its next chapters with the model that is picked when they start.</p>
+
+      <details class="fold"><summary>How each model gets your mark</summary>
+        <p>OmniVoice follows a capital vowel best, so Mimvox turns your mark into one. Chatterbox and HolosTTS read every letter in lower case, so they get an acute accent after the vowel. ZONOS3-Mini gets the acute accent too, because it often ignored a capital. You can write the mark in any of the three ways with every model.</p>
+      </details>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="other-languages">Speak another language</a></li>
+        <li><a href="voice-models">Choose a voice model</a></li>
+        <li><a href="speech-marks">Speech marks: laugh, whisper, slow</a></li>
+        <li><a href="normox">Numbers, dates and units as words</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

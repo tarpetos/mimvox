@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Train a voice | Mimvox docs</title>
+<meta name="description" content="Train a voice on its recordings so that it sounds closer to the person: how much recording you need, how long it takes, and how to pause and resume.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/train">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Train a voice">
+<meta property="og:description" content="Train a voice on its recordings so that it sounds closer to the person: how much recording you need, how long it takes, and how to pause and resume.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/train">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="train">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Train a voice</h1>
+      <p class="lede">Training makes a voice sound closer to the person. It needs three minutes or more of recordings, and a graphics card if you do not want to wait many hours. A voice also speaks without it.</p>
+
+      <h2 id="start">Start a training</h2>
+      <ol class="steps">
+        <li>Make the voice you want to train the active one, at the top right of the window.</li>
+        <li>Open <strong>Voice</strong>, then <strong>Train</strong>. <em>Your recordings</em> shows the minutes recorded, the number of parts, the recommended epochs and the level.</li>
+        <li>Leave <strong>Epochs</strong> on <strong>Auto</strong>.</li>
+        <li>Read the estimate of the time on the page, and press <strong>Start training</strong>. For a voice that is trained already, the button reads <strong>Train again</strong>.</li>
+        <li>When <em>Your voice is ready</em> appears, press <strong>Go to Speak</strong>.</li>
+      </ol>
+      <p>If voice training is not installed, the page shows <strong>Install</strong> in place of this (about 5.3 GB).</p>
+      <p>If something else is being made or waits, the button reads <strong>Add to queue</strong>, and the training starts by itself when its turn comes.</p>
+
+      <h2 id="what-it-adds">What training adds</h2>
+      <p>Without training, a voice is <strong>zero-shot</strong>: the voice model imitates the person from one short sample, the <a href="voices#reference">reference clip</a>. This works at once and sounds similar, but not the same.</p>
+      <p>Training builds a second model from all recordings of the voice, with a method called RVC. Every phrase is then passed through it, which brings the sound of the voice much closer to the real one.</p>
+      <p>In a measurement with one speaker and one English paragraph, the similarity to the real voice rose from about 0.81 to about 0.94. That speaker's own recordings scored 0.93 against each other. The details are in the <a href="https://github.com/tarpetos/mimvox/blob/master/docs/performance.md">performance measurements</a>.</p>
+
+      <h2 id="how-much">How much recording you need</h2>
+      <div class="table">
+        <table>
+          <tr><th>Usable recordings</th><th>What to expect</th></tr>
+          <tr><td>Less than 3 minutes</td><td>Training is not possible. The page offers <strong>Go to Record</strong> to record more, or <strong>Go to Speak</strong> to use the voice without training.</td></tr>
+          <tr><td>3 minutes or more</td><td>The voice can be trained.</td></tr>
+          <tr><td>6-7 minutes</td><td>The <a href="record#presets">Standard preset</a>, the setup that was tested.</td></tr>
+          <tr><td>About 17 minutes</td><td>The Pro preset: the best similarity and the most stable result.</td></tr>
+        </table>
+      </div>
+      <p>Takes with serious problems are not counted. Record them again before you train: see <a href="recording-quality">Get a clean recording</a>.</p>
+
+      <h2 id="time">How long it takes</h2>
+      <div class="table">
+        <table>
+          <tr><th>Computer</th><th>Time</th></tr>
+          <tr><td>NVIDIA RTX 4070 with 12 GB</td><td>About 55 minutes, measured with 6.4 minutes of recordings and 300 epochs</td></tr>
+          <tr><td>Apple GPU</td><td>Several hours</td></tr>
+          <tr><td>No GPU</td><td>Many hours</td></tr>
+        </table>
+      </div>
+      <p>The computer does not go to sleep while a voice trains, unless you turned off <strong>Keep the computer awake</strong> in <strong>Settings</strong> &gt; <strong>General</strong>. The screen can still turn off.</p>
+
+      <h2 id="epochs">Choose the number of epochs</h2>
+      <p>One epoch is one pass over your recordings. <strong>Auto</strong> picks the number from their length: about 300 for 6-7 minutes, more for less data and fewer for more, between 150 and 450. <strong>Custom</strong> lets you set it yourself. More epochs can sound closer but take longer.</p>
+
+      <h2 id="progress">What the progress shows</h2>
+      <figure class="shot"><img src="../screenshots/usage-train.png" alt="A running training at epoch 118 of 300: the four stages Preprocess, Extract, Train and Index, a progress bar at 41%, the time elapsed and remaining, and the buttons Pause and Cancel" loading="lazy"><figcaption>A training at epoch 118 of 300.</figcaption></figure>
+      <p>A training goes through four stages:</p>
+      <ol>
+        <li><em>Preparing your recordings</em></li>
+        <li><em>Analysing your voice</em></li>
+        <li><em>Training your voice</em>: the longest one. The page shows the epoch, the progress, the time elapsed and an estimate of the time left.</li>
+        <li><em>Building the voice index</em></li>
+      </ol>
+      <p>The <strong>Voice</strong> tab shows the progress too, so you can work on other pages meanwhile.</p>
+
+      <h2 id="speaking">Speaking while a voice trains</h2>
+      <p>You cannot make speech during a training: it needs the whole graphics card. The status button at the top right says <em>Training · speech paused</em>. Texts you add in Speak, jobs in Edit and trainings of other voices wait in the queue until the training pauses or ends.</p>
+      <p>To speak in between, pause the training. After a training ends, the voice models load again, which takes about half a minute.</p>
+
+      <h2 id="pause">Pause and resume a training</h2>
+      <ol class="steps">
+        <li>Press <strong>Pause</strong>. It becomes available once the stage <em>Training your voice</em> begins.</li>
+        <li>Wait. The app stops at the next checkpoint, a saved state that is written every 5 epochs. This can take up to about a minute.</li>
+        <li>Speak or edit. The training shows as <em>Paused 115/300</em>.</li>
+        <li>Press <strong>Resume</strong> to go on from the saved epoch. If something else is being made, the training goes on right after it, before the other items of the queue.</li>
+      </ol>
+      <p>The page itself says <em>Pauses after the current epoch</em>, but the training runs on to the next checkpoint. If that is not reached within a minute and a half, for example on a slow computer, the training stops anyway and later goes on from the checkpoint before: at most a few epochs are done again. Before the first checkpoint, at epoch 5, there is nothing to go on from, so the pause waits for it.</p>
+      <p>The same buttons are on the training's row in the <strong>Queue</strong> tab.</p>
+      <aside class="note warn">
+        <p><strong>Do not change the recordings of a paused training.</strong> It goes on only with the recordings it began with. If you change them, you have to discard it and train again.</p>
+      </aside>
+
+      <h2 id="stop">Stop or discard a training</h2>
+      <ul>
+        <li><strong>Cancel</strong> stops a running training. The app asks first, and the progress of this run is lost.</li>
+        <li><strong>Discard</strong> throws a paused training away.</li>
+      </ul>
+      <p>If the voice had a trained model before, it keeps that model.</p>
+
+      <h2 id="close">Close the app during a training</h2>
+      <p>The app asks what to do:</p>
+      <ul>
+        <li><strong>Pause and close</strong> waits for the next checkpoint, then closes. Resume later.</li>
+        <li><strong>Keep training</strong> leaves the app open.</li>
+        <li><strong>Close anyway</strong> closes at once. At the next start the training shows as <em>Interrupted</em>, and <strong>Resume</strong> goes on from the last checkpoint. At most a few epochs are repeated.</li>
+      </ul>
+      <p>If the stage <em>Training your voice</em> had not begun, there is no checkpoint. The training's row in the <strong>Queue</strong> tab then says <em>Interrupted when the app closed</em>, and <strong>Try again</strong> starts it from its beginning. The same happens after a crash or a power cut.</p>
+
+      <h2 id="again">Train a voice again</h2>
+      <p>After you add recordings or improve them, open <strong>Voice</strong> &gt; <strong>Train</strong> and press <strong>Train again</strong>. The new training starts from the beginning and replaces the voice's model.</p>
+
+      <h2 id="in-the-queue">Trainings in the queue</h2>
+      <p>Every training is an item of <a href="queue">the queue</a>. You can add trainings of several voices one after another, but only one for each voice. A waiting training uses the recordings that the voice has when its turn comes, and the number of epochs you added it with. A paused training does not hold up the items behind it. If a training cannot start, for example because too few recordings are left, its row says why and the next item starts. In <a href="commercial-mode">Commercial mode</a>, a voice that is for personal use only does not train.</p>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="record">Record your voice</a></li>
+        <li><a href="recording-quality">Get a clean recording</a></li>
+        <li><a href="quality-tips">Make the voice sound more like you</a></li>
+        <li><a href="queue">The queue</a></li>
+        <li><a href="requirements">What you need</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

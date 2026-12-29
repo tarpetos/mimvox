@@ -1,0 +1,1144 @@
+{
+  "screens": [
+    {
+      "id": "studio",
+      "area": "Studio",
+      "title": "Studio",
+      "scene": "redub_editor",
+      "about": "Changes each speaker, the music and the other sounds of a recording separately. Here a file is split into tracks, and a part of Speaker 1 is chosen.",
+      "groups": [
+        {
+          "title": "The file",
+          "pins": [
+            {
+              "sel": "play-original",
+              "what": "Plays the file as it was, to compare with your mix. Press again to pause. The playhead stays where it was, and **Play** at the bottom left goes back to the mix.",
+              "more": "studio#play"
+            },
+            {
+              "sel": "change-file",
+              "what": "Opens another file. This one stays in **Projects** with its tracks and changes.",
+              "more": "edit#open-file"
+            },
+            {
+              "sel": "remove-file",
+              "name": "Close the file",
+              "what": "Only closes the file. It stays in **Projects**, where a click brings it back.",
+              "more": "edit#projects"
+            },
+            {
+              "sel": "modes",
+              "name": "Mode",
+              "what": "What to do with the file. **Studio** is the last of the five modes. The other four dub, convert, re-speak or subtitle.",
+              "go": "edit"
+            }
+          ]
+        },
+        {
+          "title": "The tracks",
+          "pins": [
+            {
+              "sel": "ed-help",
+              "name": "How to use the tracks",
+              "what": "Hold the pointer here to read how to choose a part, move the playhead and move audio you added.",
+              "more": "studio#tracks"
+            },
+            {
+              "sel": "ed-ruler",
+              "name": "Time scale",
+              "what": "Click it to move the playhead, the white line. Drag over it to choose a part of all tracks at once.",
+              "go": "studio-all-tracks"
+            },
+            {
+              "sel": "ed-lane-speaker1",
+              "name": "A track",
+              "what": "One track for each speaker, up to 8, one for the music and one for the other sounds. Drag over a track to choose a part. The right mouse button opens a menu.",
+              "go": "studio-menu"
+            },
+            {
+              "sel": "~ed-play-(speaker|music|effects|own).*",
+              "name": "Play only this track",
+              "what": "Plays this track alone, even when it is muted. Its name shows in the row at the bottom. **Play** there goes back to the mix.",
+              "more": "studio#play"
+            },
+            {
+              "sel": "~ed-mute-(speaker|music|effects|own).*",
+              "name": "Mute",
+              "what": "Leaves the track out of the mix and out of the export. Press again to bring it back. Muted tracks are grey.",
+              "more": "studio#tracks"
+            },
+            {
+              "sel": "~ed-voice-(speaker|own).*",
+              "name": "Change voice of the track",
+              "what": "Gives the whole track another voice. The words and the timing stay. Speakers and tracks you added have this button, the music and the effects do not.",
+              "go": "studio-voice-menu"
+            },
+            {
+              "sel": "~ed-add-(speaker|music|effects|own).*",
+              "name": "Add audio under the track",
+              "what": "Adds your own audio file under this track. It starts at the playhead.",
+              "go": "studio-added"
+            },
+            {
+              "sel": "~ed-remove-(speaker|music|effects|own).*",
+              "name": "Delete the track",
+              "what": "Takes the whole track out of the mix. **Undo** brings it back. Your original file stays as it is.",
+              "more": "studio#undo"
+            },
+            {
+              "sel": "~ed-replace-own.*",
+              "name": "Replace added audio",
+              "what": "Puts another file in the place of this audio.",
+              "more": "studio#add-audio"
+            },
+            {
+              "sel": "~ed-delete-own.*",
+              "name": "Delete added audio",
+              "what": "Takes this audio out of the mix.",
+              "more": "studio#add-audio"
+            },
+            {
+              "sel": "ed-add-track",
+              "what": "Adds your own audio on a new track, starting at the playhead. You can also drop a file on the free space beside the button.",
+              "go": "studio-drop"
+            }
+          ]
+        },
+        {
+          "title": "Play and edit",
+          "pins": [
+            {
+              "sel": "ed-play",
+              "name": "Play the mix",
+              "what": "Plays all tracks as you edited them, from the playhead. The Space key does the same. When you hear the original, a result or one track instead of the mix, its name shows beside this button.",
+              "more": "studio#play"
+            },
+            {
+              "sel": "pb-seek",
+              "name": "Position",
+              "what": "Drag it to move the playhead. The time played and the total are beside it.",
+              "more": "studio#play"
+            },
+            {
+              "sel": [
+                "pb-mute",
+                "pb-volume"
+              ],
+              "name": "Volume",
+              "what": "The loudness of what you hear. The speaker button turns the sound off and on. The exported file does not change.",
+              "more": "results#player"
+            },
+            {
+              "sel": "pb-loop",
+              "name": "Loop",
+              "what": "Repeats what plays. To repeat a part, switch it on, then press **Play part**.",
+              "more": "studio#part"
+            },
+            {
+              "sel": "pb-speed",
+              "name": "Speed",
+              "what": "Plays from 0.5× to 2×. The pitch stays the same, and the exported file does not change.",
+              "more": "results#player"
+            },
+            {
+              "sel": [
+                "ed-undo",
+                "ed-redo"
+              ],
+              "name": "Undo and redo",
+              "what": "Takes back your last change, or makes it again. The keys are Ctrl+Z and Ctrl+Shift+Z, on a Mac Cmd+Z and Cmd+Shift+Z.",
+              "more": "studio#undo"
+            },
+            {
+              "sel": "ed-play-part",
+              "what": "Plays only the part you chose. It is greyed out until you drag over a track.",
+              "more": "studio#part"
+            },
+            {
+              "sel": "ed-voice-part",
+              "name": "Change voice of the part",
+              "what": "Gives the chosen part another voice. The rest of the track keeps its sound. It works on one track at a time, not on the music or the effects.",
+              "go": "studio-voice-menu"
+            },
+            {
+              "sel": "ed-cut",
+              "what": "Makes the chosen part silent. The Delete key does the same. What comes after the part stays at its time.",
+              "more": "studio#part"
+            },
+            {
+              "sel": [
+                "ed-zoom-out",
+                "ed-zoom-in"
+              ],
+              "name": "Zoom",
+              "what": "Zooming in shows less time, for exact cuts. Ctrl and the mouse wheel zoom at the pointer, on a Mac Cmd and the wheel. Shift and the wheel move along the timeline.",
+              "more": "studio#undo"
+            },
+            {
+              "sel": "ed-export",
+              "what": "Saves the mix as a new file. For a video it first asks whether you want **Video** or **Audio**. While something else is being made, it says **Add to queue**.",
+              "go": "studio-export"
+            }
+          ]
+        },
+        {
+          "title": "Projects",
+          "pins": [
+            {
+              "sel": "project-open",
+              "name": "A project",
+              "what": "Files you work on, up to the last 50. A click opens one with its tracks and changes, also after a restart. If the file itself was changed since, it opens without them.",
+              "more": "studio#come-back"
+            },
+            {
+              "sel": "project-remove-open",
+              "name": "Remove a project",
+              "what": "Takes the file off the list, after asking. The work on it is lost. Your file stays.",
+              "more": "edit#projects"
+            }
+          ]
+        },
+        {
+          "title": "Results",
+          "pins": [
+            {
+              "sel": "redub-refresh",
+              "name": "Reload",
+              "what": "Reads the outputs folder again, after you added or removed files there.",
+              "more": "results#own-files"
+            },
+            {
+              "sel": "redub-outfmt",
+              "name": "Save as",
+              "what": "The format of the next results: WAV, MP3, FLAC, OGG, Opus, M4A or AIFF. Speak shares this choice.",
+              "more": "results#save-as"
+            },
+            {
+              "sel": "side-toggle",
+              "name": "Hide the side panel",
+              "what": "Hides **Projects** and **Results** to give the tracks more room, or brings them back.",
+              "more": "studio#tracks"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "studio-start",
+      "area": "Studio",
+      "title": "Studio with no file",
+      "scene": "redub_studio_empty",
+      "about": "How Studio looks before you open a file. The tools at the bottom are greyed out until the file is split.",
+      "ignore": [
+        "play-original",
+        "change-file",
+        "remove-file",
+        "mode-.*",
+        "project-.*",
+        "redub-refresh",
+        "redub-outfmt",
+        "side-toggle",
+        "ed-play",
+        "ed-undo",
+        "ed-redo",
+        "ed-play-part",
+        "ed-voice-part",
+        "ed-cut",
+        "ed-zoom-.*",
+        "ed-export"
+      ],
+      "groups": [
+        {
+          "title": "Open a file",
+          "pins": [
+            {
+              "sel": "drop-zone",
+              "name": "Drop a file",
+              "what": "Drop an audio or video file here, or anywhere on the window. The file stays where it is: nothing is copied or changed.",
+              "more": "edit#formats"
+            },
+            {
+              "sel": "choose-file",
+              "what": "Opens a window to pick the file.",
+              "more": "edit#open-file"
+            }
+          ]
+        },
+        {
+          "title": "Mode",
+          "pins": [
+            {
+              "sel": "mode-tracks",
+              "name": "Studio",
+              "what": "Choose this mode to get tracks. If it shows **Install**, press that first: Studio needs the module **Speech, music and effects**, about 1.5 GB.",
+              "more": "studio#split"
+            },
+            {
+              "sel": "projects-empty",
+              "name": "Projects",
+              "what": "The files you open are kept here with your work on them.",
+              "more": "studio#come-back"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "studio-split",
+      "area": "Studio",
+      "title": "Split into tracks",
+      "scene": "redub_tracks",
+      "about": "A file is open, but it has no tracks yet. Splitting it is the first step in Studio.",
+      "region": [
+        34,
+        226,
+        916,
+        512
+      ],
+      "groups": [
+        {
+          "title": "Split",
+          "pins": [
+            {
+              "sel": "=Each speaker, the music and the effects on tracks of their own",
+              "name": "What you get",
+              "what": "A track for each speaker, up to 8, one for the music and one for all other sounds. Singing stays in the music.",
+              "more": "studio#tracks"
+            },
+            {
+              "sel": "render",
+              "what": "Makes the tracks. Your original file stays as it is. While something else is being made, the button says **Add to queue**, and the file is split when its turn comes.",
+              "more": "studio#split"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "studio-splitting",
+      "area": "Studio",
+      "title": "While it splits",
+      "scene": "redub_studio_splitting",
+      "about": "The file is being split into speech, music and effects. You can use other tabs meanwhile.",
+      "region": [
+        34,
+        226,
+        916,
+        512
+      ],
+      "groups": [
+        {
+          "title": "Progress",
+          "pins": [
+            {
+              "sel": [
+                "n~Splitting into speech.*",
+                "n~Splitting the sound.*"
+              ],
+              "name": "Progress",
+              "what": "How far it is, and the time so far. On an RTX 4070 a minute of sound takes about 15 s. On the processor it is slow: 10 s of sound took almost 4 minutes on a 16-core one.",
+              "more": "studio#split"
+            },
+            {
+              "sel": "=Cancel",
+              "what": "Stops the split. Your file stays, and you can split it again.",
+              "more": "studio#split"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "studio-waits",
+      "area": "Studio",
+      "title": "Waiting to be split",
+      "scene": "redub_studio_waits",
+      "about": "Something else is being made, so this file waits in the queue. It is split by itself when its turn comes.",
+      "region": [
+        34,
+        226,
+        916,
+        512
+      ],
+      "groups": [
+        {
+          "title": "In the queue",
+          "pins": [
+            {
+              "sel": "studio-waits",
+              "name": "What it waits for",
+              "what": "How many items are before this one, and what is being made now.",
+              "more": "queue#order"
+            },
+            {
+              "sel": "studio-unqueue",
+              "what": "Takes the file out of the queue. The file stays open here.",
+              "more": "studio#split"
+            },
+            {
+              "sel": "studio-open-queue",
+              "what": "Shows the file in the queue, where you can change the order.",
+              "go": "queue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "studio-voice-menu",
+      "area": "Studio",
+      "title": "Choose the new voice",
+      "scene": "redub_editor_voice_menu",
+      "about": "Opens with **Change voice**, for a whole track or for a part you chose. The words and the timing stay.",
+      "region": [
+        694,
+        574,
+        340,
+        172
+      ],
+      "groups": [
+        {
+          "title": "Choose the new voice",
+          "pins": [
+            {
+              "sel": "ed-voice-file",
+              "what": "Choose audio or video of one person. Mimvox makes a voice from it, gives it to the track and keeps it in your voices. Use only your own voice, or one whose owner gave explicit permission.",
+              "more": "consent-privacy#whose-voice"
+            },
+            {
+              "sel": "ed-pick-list",
+              "name": "Your voices",
+              "what": "A click on a voice starts the change. In Commercial mode, voices for personal use only cannot be chosen.",
+              "go": "studio-voice-running"
+            },
+            {
+              "sel": "=Zero-shot",
+              "name": "Zero-shot or Trained",
+              "what": "**Zero-shot** voices are not trained and need the **Native accent** module. **Trained** ones need the Voice training module. The app offers to install a missing one.",
+              "more": "convert-respeak#trained"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "studio-voice-install",
+      "area": "Studio",
+      "title": "A module is missing",
+      "scene": "redub_editor_voice_install",
+      "about": "Shown when the voice you picked needs a part of Mimvox that is not installed yet.",
+      "region": [
+        694,
+        613,
+        600,
+        132
+      ],
+      "ignore": [
+        "ed-voices-panel"
+      ],
+      "groups": [
+        {
+          "title": "Install",
+          "pins": [
+            {
+              "sel": "ed-voice-needs-name",
+              "name": "Why it is needed",
+              "what": "Names the voice you picked. A voice that is not trained needs **Native accent**, a trained one needs the Voice training module.",
+              "more": "studio#voice"
+            },
+            {
+              "sel": "install-native_accent",
+              "what": "Installs the missing module in the background. The engine restarts when it is done.",
+              "more": "edit#modules"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "studio-voice-running",
+      "area": "Studio",
+      "title": "While a voice changes",
+      "scene": "redub_editor_voice_replacing",
+      "about": "Two new voices are on their way: one for a part of Speaker 1, and one made from a file for Speaker 2. You can go on editing.",
+      "ignore": [
+        "play-original",
+        "change-file",
+        "remove-file",
+        "mode-.*",
+        "project-.*",
+        "redub-refresh",
+        "redub-outfmt",
+        "side-toggle",
+        "ed-(play|mute|voice|add|remove)-(speaker|music|effects|own).*",
+        "ed-ruler",
+        "ed-add-track",
+        "ed-(replace|delete)-own.*",
+        "ed-play",
+        "ed-undo",
+        "ed-redo",
+        "ed-play-part",
+        "ed-voice-part",
+        "ed-cut",
+        "ed-zoom-.*"
+      ],
+      "groups": [
+        {
+          "title": "On the track",
+          "pins": [
+            {
+              "sel": "ed-voice-job-1",
+              "name": "The voice being made",
+              "what": "The name of the new voice and how far it is. Its part of the track shows the same progress.",
+              "more": "studio#voice"
+            },
+            {
+              "sel": "~ed-voice-cancel-\\d+",
+              "name": "Cancel",
+              "what": "Stops this change. The track keeps the sound it had.",
+              "more": "studio#voice"
+            },
+            {
+              "sel": "ed-voice-job-0",
+              "name": "A voice from a file",
+              "what": "First a voice is made from your file, and this step has no cancel button. Then the track gets the voice, which also stays in your voices.",
+              "more": "studio#voice"
+            }
+          ]
+        },
+        {
+          "title": "Export",
+          "pins": [
+            {
+              "sel": "ed-export",
+              "what": "Exports the tracks as they are when you press it, after the voice in the queue is done. A voice that is still being made is not in that export: wait for it first.",
+              "more": "studio#export"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "studio-voiced",
+      "area": "Studio",
+      "title": "A track with a new voice",
+      "scene": "redub_editor_voiced",
+      "about": "A part of Speaker 1 and all of Speaker 2 have new voices. The changed sound has another colour.",
+      "ignore": [
+        "play-original",
+        "change-file",
+        "remove-file",
+        "mode-.*",
+        "project-.*",
+        "redub-refresh",
+        "redub-outfmt",
+        "side-toggle",
+        "ed-(play|mute|voice|add|remove)-(speaker|music|effects|own).*",
+        "ed-ruler",
+        "ed-add-track",
+        "ed-(replace|delete)-own.*",
+        "ed-play",
+        "ed-undo",
+        "ed-redo",
+        "ed-play-part",
+        "ed-voice-part",
+        "ed-cut",
+        "ed-zoom-.*",
+        "ed-export"
+      ],
+      "groups": [
+        {
+          "title": "The new voice",
+          "pins": [
+            {
+              "sel": "~ed-sub-voice-.*",
+              "name": "Name of the new voice",
+              "what": "The voice this track, or a part of it, has now. A click chooses its sound on the track.",
+              "more": "studio#voice"
+            },
+            {
+              "sel": "~ed-replace-voice-.*",
+              "name": "Replace the voice",
+              "what": "Picks another voice. It is made again from the original sound, so nothing is lost by trying several.",
+              "go": "studio-voice-menu"
+            },
+            {
+              "sel": "~ed-delete-voice-.*",
+              "name": "Delete the voice",
+              "what": "Takes the new voice away. The original sound comes back.",
+              "more": "studio#voice"
+            },
+            {
+              "sel": "ed-lane-speaker2",
+              "name": "The changed sound",
+              "what": "The new voice takes the place of the old one on the track. Drag over it to choose a part, as on any track.",
+              "more": "studio#voice"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "studio-menu",
+      "area": "Studio",
+      "title": "Right-click menu",
+      "scene": "redub_editor_menu",
+      "about": "Opens with the right mouse button on a track. Here a part of the track is chosen.",
+      "region": [
+        420,
+        233,
+        240,
+        162
+      ],
+      "groups": [
+        {
+          "title": "The menu",
+          "pins": [
+            {
+              "sel": "menu-play",
+              "what": "Plays only the chosen part.",
+              "more": "studio#part"
+            },
+            {
+              "sel": "menu-voice",
+              "what": "Gives the chosen part another voice. Shown on speakers and on audio you added.",
+              "go": "studio-voice-menu"
+            },
+            {
+              "sel": "menu-add",
+              "what": "Adds your own audio under this track. It starts where the part starts, or where you clicked when no part is chosen.",
+              "more": "studio#add-audio"
+            },
+            {
+              "sel": "menu-cut",
+              "what": "Makes the part silent. On audio you added or on a changed voice, the menu has **Replace…** and **Delete** instead.",
+              "more": "studio#part"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "studio-all-tracks",
+      "area": "Studio",
+      "title": "A part of all tracks",
+      "scene": "redub_editor_all",
+      "about": "Drag over the time scale to choose the same stretch of time on every track.",
+      "ignore": [
+        "play-original",
+        "change-file",
+        "remove-file",
+        "mode-.*",
+        "project-.*",
+        "redub-refresh",
+        "redub-outfmt",
+        "side-toggle",
+        "ed-(play|mute|voice|add|remove)-(speaker|music|effects|own).*",
+        "ed-ruler",
+        "ed-add-track",
+        "ed-(replace|delete)-own.*",
+        "ed-play",
+        "ed-undo",
+        "ed-redo",
+        "ed-zoom-.*",
+        "ed-export",
+        "ed-(sub|replace|delete)-voice.*"
+      ],
+      "groups": [
+        {
+          "title": "The part",
+          "pins": [
+            {
+              "sel": "ed-scale-part",
+              "name": "The chosen part",
+              "what": "It covers all tracks. Click outside it to let it go.",
+              "more": "studio#part"
+            },
+            {
+              "sel": "ed-play-part",
+              "what": "Plays this part of the whole mix.",
+              "more": "studio#part"
+            },
+            {
+              "sel": "ed-voice-part",
+              "what": "Greyed out here: a voice can be changed on one track at a time. Drag over a single track for that.",
+              "more": "studio#voice"
+            },
+            {
+              "sel": "ed-cut",
+              "what": "Makes the part silent on every track. It does not make the recording shorter.",
+              "more": "studio#part"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "studio-added",
+      "area": "Studio",
+      "title": "Audio you added",
+      "scene": "redub_editor_added",
+      "about": "Two files were added under the music, and one on a new track of its own at the bottom.",
+      "ignore": [
+        "play-original",
+        "change-file",
+        "remove-file",
+        "mode-.*",
+        "project-.*",
+        "redub-refresh",
+        "redub-outfmt",
+        "side-toggle",
+        "ed-play",
+        "ed-undo",
+        "ed-redo",
+        "ed-play-part",
+        "ed-voice-part",
+        "ed-cut",
+        "ed-zoom-.*",
+        "ed-export",
+        "ed-(play|mute|voice|add|remove)-(speaker|music|effects|own).*",
+        "ed-ruler",
+        "ed-add-track",
+        "ed-(replace|delete)-own.*"
+      ],
+      "groups": [
+        {
+          "title": "Under a track",
+          "pins": [
+            {
+              "sel": "ed-lane-own-1.flac",
+              "name": "Added audio",
+              "what": "Drag it to move it in time. To choose a part of it, hold Shift and drag.",
+              "more": "studio#add-audio"
+            },
+            {
+              "sel": "~ed-replace-own.*",
+              "name": "Replace with another file",
+              "what": "Puts another file in the place of this one.",
+              "more": "studio#add-audio"
+            },
+            {
+              "sel": "~ed-delete-own.*",
+              "name": "Delete this audio",
+              "what": "Takes it out of the mix. **Undo** brings it back.",
+              "more": "studio#undo"
+            }
+          ]
+        },
+        {
+          "title": "On its own track",
+          "pins": [
+            {
+              "sel": "ed-lane-own-3.flac",
+              "name": "A track you added",
+              "what": "It can be longer than the recording: then the result gets longer too. A video keeps its length.",
+              "more": "studio#export"
+            },
+            {
+              "sel": "ed-voice-own-3.flac",
+              "name": "Change voice",
+              "what": "If the audio is speech, you can give it another voice, as with a speaker.",
+              "go": "studio-voice-menu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "studio-drop",
+      "area": "Studio",
+      "title": "Drop a file on the tracks",
+      "scene": "redub_editor_drop_track",
+      "about": "A file is held over the music track. Where you let go decides where it goes. In Commercial mode, Studio takes no speech made in Personal mode.",
+      "ignore": [
+        "play-original",
+        "change-file",
+        "remove-file",
+        "mode-.*",
+        "project-.*",
+        "redub-refresh",
+        "redub-outfmt",
+        "side-toggle",
+        "ed-play",
+        "ed-undo",
+        "ed-redo",
+        "ed-play-part",
+        "ed-voice-part",
+        "ed-cut",
+        "ed-zoom-.*",
+        "ed-export",
+        "ed-(play|mute|voice|add|remove)-(speaker|music|effects|own).*",
+        "ed-ruler",
+        "ed-add-track",
+        "ed-(replace|delete)-own.*"
+      ],
+      "groups": [
+        {
+          "title": "Where to drop",
+          "pins": [
+            {
+              "sel": "ed-drop",
+              "name": "On a track",
+              "what": "The audio goes under this track, in a thin row of its own.",
+              "more": "studio#add-audio"
+            },
+            {
+              "sel": "ed-drop-words-name",
+              "name": "Where it starts",
+              "what": "The line and the time show where the audio will begin. Move the pointer to change it.",
+              "more": "studio#add-audio"
+            },
+            {
+              "sel": "ed-new-track",
+              "name": "On the free space",
+              "what": "Drop the file here to put it on a new track.",
+              "more": "studio#add-audio"
+            },
+            {
+              "sel": [
+                34,
+                88,
+                916,
+                52
+              ],
+              "name": "On the file at the top",
+              "what": "Drop a file here to open it instead of the current one. The current one stays in **Projects**.",
+              "more": "edit#open-file"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "studio-export",
+      "area": "Studio",
+      "title": "Export a video or sound",
+      "scene": "redub_editor_export_menu",
+      "about": "For a video, **Export** first asks what you want to get. For an audio file it starts at once.",
+      "ignore": [
+        "play-original",
+        "change-file",
+        "remove-file",
+        "mode-.*",
+        "project-.*",
+        "redub-refresh",
+        "redub-outfmt",
+        "side-toggle",
+        "ed-play",
+        "ed-undo",
+        "ed-redo",
+        "ed-play-part",
+        "ed-voice-part",
+        "ed-cut",
+        "ed-zoom-.*",
+        "ed-export",
+        "ed-(play|mute|voice|add|remove)-(speaker|music|effects|own).*",
+        "ed-ruler",
+        "ed-add-track",
+        "ed-(replace|delete)-own.*",
+        "ed-export-menu-.*"
+      ],
+      "groups": [
+        {
+          "title": "Export",
+          "pins": [
+            {
+              "sel": "export-video",
+              "what": "Makes a video with your new mix. The picture and the length stay as they were.",
+              "more": "studio#export"
+            },
+            {
+              "sel": "export-audio",
+              "what": "Saves only the sound, in the **Save as** format.",
+              "more": "studio#export"
+            }
+          ]
+        },
+        {
+          "title": "The picture",
+          "pins": [
+            {
+              "sel": "pb-video",
+              "name": "The video",
+              "what": "Shows the picture in step with the sound. Click it to see it large.",
+              "more": "results#video-player"
+            },
+            {
+              "sel": "pb-volume-open",
+              "name": "Volume",
+              "what": "Opens the volume slider, when there is no room to show it all the time.",
+              "more": "results#player"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "studio-exporting",
+      "area": "Studio",
+      "title": "While it exports",
+      "scene": "redub_editor_exporting",
+      "about": "The mix is being written. When it is ready, it appears in **Results**.",
+      "ignore": [
+        "play-original",
+        "change-file",
+        "remove-file",
+        "mode-.*",
+        "project-.*",
+        "redub-refresh",
+        "redub-outfmt",
+        "side-toggle",
+        "ed-(play|mute|voice|add|remove)-(speaker|music|effects|own).*",
+        "ed-ruler",
+        "ed-add-track",
+        "ed-(replace|delete)-own.*",
+        "ed-play",
+        "ed-undo",
+        "ed-redo",
+        "ed-play-part",
+        "ed-voice-part",
+        "ed-cut",
+        "ed-zoom-.*",
+        "ed-export"
+      ],
+      "groups": [
+        {
+          "title": "Progress",
+          "pins": [
+            {
+              "sel": "ed-stage",
+              "name": "What is done now",
+              "what": "The step the export is at.",
+              "more": "studio#export"
+            },
+            {
+              "sel": "cancel-render",
+              "name": "Progress and cancel",
+              "what": "Shows how much is done. Press it to cancel the export. Your tracks stay as they are.",
+              "more": "studio#export"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "studio-result",
+      "area": "Studio",
+      "title": "The finished result",
+      "scene": "redub_editor_many",
+      "about": "An export is ready. It shows above the bottom row and stays in **Results**. In a low window with the side panel open, only **Results** shows it.",
+      "ignore": [
+        "play-original",
+        "change-file",
+        "remove-file",
+        "mode-.*",
+        "project-.*",
+        "redub-refresh",
+        "redub-outfmt",
+        "side-toggle",
+        "ed-play",
+        "ed-undo",
+        "ed-redo",
+        "ed-play-part",
+        "ed-voice-part",
+        "ed-cut",
+        "ed-zoom-.*",
+        "ed-export",
+        "ed-(play|mute|voice|add|remove)-(speaker|music|effects|own).*",
+        "ed-ruler",
+        "ed-add-track",
+        "ed-(replace|delete)-own.*"
+      ],
+      "groups": [
+        {
+          "title": "Ready",
+          "pins": [
+            {
+              "sel": "=Done",
+              "name": "Done",
+              "what": "The mix is saved in the outputs folder of your data folder, named edit_ with the date and time.",
+              "more": "edit#results"
+            },
+            {
+              "sel": "ab-res-main2",
+              "name": "Result",
+              "what": "Plays the finished file. **Play** at the bottom goes back to the mix you edit.",
+              "more": "edit#results"
+            },
+            {
+              "sel": "export-main2",
+              "what": "Saves a copy in another format, or makes a video or subtitles from it.",
+              "more": "results#export"
+            },
+            {
+              "sel": "reveal-main2",
+              "what": "Shows the saved file in your file manager.",
+              "more": "results#find"
+            },
+            {
+              "sel": "open-main2",
+              "what": "Opens the file in your default player.",
+              "more": "results#find"
+            },
+            {
+              "sel": "result-close",
+              "name": "Close",
+              "what": "Puts this message away. The result stays in **Results**.",
+              "more": "edit#results"
+            }
+          ]
+        },
+        {
+          "title": "Projects",
+          "pins": [
+            {
+              "sel": "project-1",
+              "name": "Other projects",
+              "what": "Other files you worked on, with their mode and length. A click opens one as you left it.",
+              "more": "edit#projects"
+            }
+          ]
+        },
+        {
+          "title": "Results",
+          "pins": [
+            {
+              "sel": "~ab-orig-.*",
+              "name": "Original",
+              "what": "Plays the file as it was before. It works only for results made since the app started.",
+              "more": "edit#results"
+            },
+            {
+              "sel": "~ab-res-h.*",
+              "name": "Result",
+              "what": "Plays the result, to compare. Press again to pause.",
+              "more": "edit#results"
+            },
+            {
+              "sel": "~export-h.*",
+              "name": "Export as…",
+              "what": "The same as above, for any result in the list.",
+              "more": "results#export"
+            },
+            {
+              "sel": [
+                "reveal-h2",
+                "open-h2"
+              ],
+              "name": "Folder and open",
+              "what": "The first button shows the file in its folder, the second opens it in your default player.",
+              "more": "results#find"
+            },
+            {
+              "sel": "trash-redub2",
+              "name": "Delete this result",
+              "what": "Deletes the saved file, after asking. This cannot be undone. Copies you exported elsewhere stay.",
+              "more": "results#delete"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "id": "studio",
+      "title": "Change the voices and music of a recording",
+      "about": "From one recording to a new mix, with other voices, other music or without some of the sounds.",
+      "steps": [
+        {
+          "scene": "redub_studio_empty",
+          "sel": "drop-zone",
+          "title": "Open your recording",
+          "text": "Open **Edit** and drop an audio or video file on the window, or press **Choose file…**. Your file is never changed.\nTo change a voice you also need a voice in Mimvox (see the article Make your first voice) or a recording of one person. Use only your own voice, or a voice whose owner gave you explicit permission.",
+          "more": "first-voice"
+        },
+        {
+          "scene": "redub_tracks",
+          "sel": "mode-tracks",
+          "title": "Choose Studio",
+          "text": "Pick **Studio** under the file.\nIf it shows **Install**, press that first. Studio needs the module **Speech, music and effects**, about 1.5 GB.",
+          "more": "studio#split"
+        },
+        {
+          "scene": "redub_tracks",
+          "sel": "render",
+          "title": "Press Split",
+          "text": "Mimvox puts each speaker, the music and the other sounds on tracks of their own.\nWhile something else is being made, the button says **Add to queue**, and the file is split when its turn comes."
+        },
+        {
+          "scene": "redub_studio_splitting",
+          "sel": "bar-rendering",
+          "title": "Wait for the tracks",
+          "text": "On an RTX 4070, a graphics card, a minute of sound takes about 15 s. On the processor it is slow: 10 s of sound took almost 4 minutes on a 16-core one.\nYou can use other tabs meanwhile. **Cancel** stops it.",
+          "more": "studio#split"
+        },
+        {
+          "scene": "redub_editor",
+          "sel": "ed-play-speaker1",
+          "title": "Listen to each track",
+          "text": "Press the play button on a track to hear it alone, and find out who is Speaker 1 and who is Speaker 2.\n**Play** at the bottom left plays the whole mix.",
+          "more": "studio#play"
+        },
+        {
+          "scene": "redub_editor",
+          "sel": "ed-voice-speaker1",
+          "title": "Change a voice",
+          "text": "Press the button with the person on the speaker's track to change all of it.\nTo change only some words, drag over that part of the track first, then press **Change voice**, the same button in the row under the tracks.",
+          "more": "studio#voice"
+        },
+        {
+          "scene": "redub_editor_voice_menu",
+          "sel": "ed-voices-body",
+          "title": "Pick the new voice",
+          "text": "Click one of your voices. Or press **Voice from a file…** and choose audio or video of one person, who gave you explicit permission: Mimvox makes a voice from it.\nIf the voice needs a module that is missing, the app offers to install it.",
+          "more": "consent-privacy#whose-voice"
+        },
+        {
+          "scene": "redub_editor_voice_running",
+          "sel": "ed-voice-job-1",
+          "title": "Go on while it is made",
+          "text": "The track shows the name of the new voice and how far it is. You can go on editing. The cross stops the change.\nExport only when the voice is ready: an export has the tracks as they were when you pressed the button."
+        },
+        {
+          "scene": "redub_editor_voiced",
+          "sel": [
+            "ed-sub-voice-2.flac",
+            "ed-delete-voice-2.flac"
+          ],
+          "title": "Listen, and try another voice",
+          "text": "The new voice has another colour on the track, and its name is under the buttons. The words and the timing are the same.\nThe first button beside the name picks another voice. The trash button brings the original sound back.",
+          "more": "studio#voice"
+        },
+        {
+          "scene": "redub_editor_voiced",
+          "sel": "ed-track-music0",
+          "title": "Change the music",
+          "text": "Press **Mute** on the music track to leave the music out. To silence only a part of it, drag over that part and press **Delete part**, the trash button in the row under the tracks.\n**Undo** takes back any change.",
+          "more": "studio#part"
+        },
+        {
+          "scene": "redub_editor_added",
+          "sel": "ed-add-track",
+          "title": "Add your own music or sounds",
+          "text": "Click the time scale where the audio should start, then press **Add track** and choose a file. The plus on a track puts the file under that track.\nDrag the added audio to move it.",
+          "more": "studio#add-audio"
+        },
+        {
+          "scene": "redub_editor_export_menu",
+          "sel": "ed-export-menu-body",
+          "title": "Press Export",
+          "text": "For a video, choose **Video** to keep its picture, or **Audio** for the sound alone. An audio file is exported at once.\nThe button then shows the progress. Press it again to cancel.",
+          "more": "studio#export"
+        },
+        {
+          "scene": "redub_editor_many",
+          "sel": "result-card",
+          "title": "Take the finished file",
+          "text": "**Result** plays it. The folder button shows the file, which is in the outputs folder of your data folder. **Export as…** saves it in another format.\nYour tracks stay in **Projects**, so you can come back and change them.",
+          "more": "studio#come-back"
+        }
+      ]
+    }
+  ]
+}

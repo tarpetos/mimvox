@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character voices in a book | Mimvox docs</title>
+<meta name="description" content="Read a book with one voice for the narrator, one for the men and one for the women: what it needs, how to set it up, and what to do about wrong lines.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/character-voices">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Character voices in a book">
+<meta property="og:description" content="Read a book with one voice for the narrator, one for the men and one for the women: what it needs, how to set it up, and what to do about wrong lines.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/character-voices">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="character-voices">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Character voices in a book</h1>
+      <p class="lede">Have a story read by up to three voices: a narrator, one voice for the men and one for the women. A language model on your own computer finds who says each line.</p>
+
+      <h2 id="need">What you need</h2>
+      <p>One voice needs nothing extra. For two or three, install the optional part <strong>Character voices</strong> in <strong>Settings</strong>, <strong>Modules</strong>. The Book screen also offers to install it when you choose <strong>Two voices</strong> or <strong>Three voices</strong>.</p>
+      <div class="table">
+        <table>
+          <tr><th>What</th><th>How much</th></tr>
+          <tr><td>Download</td><td>7.4 GB: the language model Gemma 4 12B and llama.cpp, the program that runs it</td></tr>
+          <tr><td>Computer</td><td>A graphics card with 10 GB of memory, or a Mac</td></tr>
+          <tr><td>Memory in use while it searches</td><td>7.3 GB on the graphics card and 6.9 GB of RAM</td></tr>
+        </table>
+      </div>
+      <p>On a graphics card that is too small, the search says so. Read the book in one voice there.</p>
+
+      <h2 id="set-up">Read a book in several voices</h2>
+      <ol class="steps">
+        <li>Open the book and tick its chapters, as in <a href="books">Make an audiobook</a>.</li>
+        <li>Under <strong>Voices</strong>, choose <strong>Two voices</strong> or <strong>Three voices</strong>.</li>
+        <li>Choose the <strong>Accuracy</strong>: <strong>Fast</strong> or <strong>Careful</strong>.</li>
+        <li>Press <strong>Find who speaks</strong>. You can leave this out when you use voices you already have: the book then finds the speakers itself before it is read. While something else is being made or waits, this button reads <strong>Add to queue</strong> too.</li>
+        <li>For each role, pick one of your voices or press <strong>Generate</strong>.</li>
+        <li>Press <strong>Read the book</strong>, or <strong>Add to queue</strong> while something else is being made.</li>
+      </ol>
+      <figure class="shot"><img src="../screenshots/book-voices.png" alt="Book mode with Three voices and Careful chosen. A line says: Men: 1,402 lines, Women: 68 lines, Narrator: 40, and names Queequeg, Captain Peleg and Mrs. Hussey. Below are a voice, a play button and Generate for the Narrator, the Men and the Women." loading="lazy"><figcaption>The speakers are found, and each role has a voice generated for this book.</figcaption></figure>
+
+      <h2 id="how-many">One, two or three voices</h2>
+      <div class="table">
+        <table>
+          <tr><th>Choice</th><th>Who reads</th></tr>
+          <tr><td><strong>One voice</strong></td><td>The narrator reads everything.</td></tr>
+          <tr><td><strong>Two voices</strong></td><td>The second voice reads the <strong>Men</strong> or the <strong>Women</strong>: choose it under <strong>The second voice reads:</strong>. The narrator reads everything else.</td></tr>
+          <tr><td><strong>Three voices</strong></td><td>The narrator, one voice for every man and one voice for every woman.</td></tr>
+        </table>
+      </div>
+
+      <h2 id="find">Find who speaks</h2>
+      <p>The model reads the ticked chapters and reports how many lines each voice gets and who speaks most. The speech models leave the graphics card meanwhile, so no speech is made until the search ends.</p>
+      <ul>
+        <li><strong>Fast</strong> reads the book once.</li>
+        <li><strong>Careful</strong> reads it twice, in twice the time. Lines the two readings disagree on go to the narrator: fewer lines in the wrong voice, a few more read by the narrator.</li>
+      </ul>
+      <p>On an RTX 4070 a novel takes about 15 to 20 minutes. Asking again for the same chapters and language is instant.</p>
+      <p>A chapter that has been searched gets a small brain beside it. A yellow one means that there is no dialogue, so the narrator reads it all. Only chapters without a brain are searched the next time, also after you split or join chapters.</p>
+
+      <h2 id="voices">Give each role a voice</h2>
+      <p>Pick any saved voice for the <strong>Narrator</strong>, the <strong>Men</strong> and the <strong>Women</strong>, or have one made that suits the book:</p>
+      <ol class="steps">
+        <li>With two or three voices, find who speaks in all the ticked chapters first, or have the search wait in the queue: the new voice is made from what it finds.</li>
+        <li>Press <strong>Generate</strong> beside the role. While something else is being made or waits, the button reads <strong>Add to queue</strong>.</li>
+        <li>Choose <strong>Auto</strong> for the gender that the model chose, or set <strong>Male</strong> or <strong>Female</strong> yourself. A female voice for the men, or a male one for the women, shows a warning.</li>
+        <li>Press play beside the role to hear it. Press <strong>Generate</strong> again to make it anew.</li>
+      </ol>
+      <p>The narrator comes out calm, and the characters sound like ordinary people of the main characters' age. In Personal mode the voices are made with OmniVoice, so it has to be installed. In Commercial mode another model makes them, see <a href="#commercial">below</a>.</p>
+      <p>A generated voice joins your voices at once, named after the book and the role, as in <em>Moby-Dick · men</em>. These voices are listed apart, under <strong>Book voices</strong>, in the voice menu and on the <a href="voices">Voices</a> screen. There, <strong>Reads</strong> changes the role a voice reads. When you open the same book again, it picks them up for its roles.</p>
+
+      <h2 id="lines">Which voice reads which line</h2>
+      <div class="table">
+        <table>
+          <tr><th>In the book</th><th>Read by</th></tr>
+          <tr><td>Speech</td><td>The voice of the speaker's gender</td></tr>
+          <tr><td>The author's words in the same paragraph: "Wait, Arthur," <em>he said</em>. The same in books that mark speech with a dash.</td><td>The narrator</td></tr>
+          <tr><td>The narrator's own lines in a book told in the first person</td><td>The narrator</td></tr>
+          <tr><td>Thoughts in quotes: "He understands," was his thought</td><td>The narrator, a little more expressively</td></tr>
+          <tr><td>A letter whose writer speaks elsewhere in the book</td><td>The writer's voice</td></tr>
+          <tr><td>A letter whose writer never speaks</td><td>The narrator, a little more expressively</td></tr>
+          <tr><td>A word quoted in the narration: what a "lift" was</td><td>The narrator</td></tr>
+          <tr><td>A line whose speaker the model cannot tell</td><td>The narrator</td></tr>
+        </table>
+      </div>
+      <p>This works in any language the speech models speak.</p>
+
+      <h2 id="correct">When a line is read in the wrong voice</h2>
+      <p>On English, Ukrainian, German, French, Italian and Spanish novels, 96 to 100% of the lines got the right voice and at most 2% the wrong one (with Careful, about 1%). The slips are mostly in long conversations without "he said".</p>
+      <p>You cannot set the speaker of a single line in the app. What you can do:</p>
+      <ol class="steps">
+        <li>If the book is being read, press <strong>Pause</strong>. Voices, accuracy and chapters cannot be changed while it is read.</li>
+        <li>Tick the chapters with the wrong lines, choose <strong>Careful</strong> and press <strong>Find who speaks</strong>, or <strong>Search again</strong> if they were searched that way before. <strong>Search again</strong> reads the ticked chapters anew.</li>
+        <li>Press ↻ beside a chapter that is already read, to read it again.</li>
+      </ol>
+      <p>To have no wrong voices at all, choose <strong>One voice</strong> before you start the book. Once a book is read with voices for men or women, that choice changes only the narrator: the book keeps the other voices.</p>
+
+      <h2 id="queue">In the queue</h2>
+      <p>A search and a new voice are items of <a href="queue">the queue</a>, like the book itself. You can press <strong>Find who speaks</strong>, <strong>Generate</strong> for each role and <strong>Add to queue</strong> one after another and leave: the book is read with the new voices. If a voice could not be made, the book fails and its row names the role. Choose a voice for it in the book, then press <strong>Try again</strong>.</p>
+
+      <h2 id="commercial">In Commercial mode</h2>
+      <p>OmniVoice does not work in <a href="commercial-mode">Commercial mode</a>, and neither do voices designed with it. That includes book voices generated with it in Personal mode. For a book you want to sell:</p>
+      <ul>
+        <li>Generate the roles' voices in Commercial mode. This needs VoxCPM2 or Qwen3-TTS, the models that can make a voice from a description there. When no installed model can make one in the book's language, the screen says so: pick a voice instead.</li>
+        <li>Or pick voices that Commercial mode allows, such as one made from recordings of a person.</li>
+      </ul>
+      <p>What the licence covers is on the page about the <a href="../commercial">commercial licence</a>.</p>
+
+      <h2 id="problems">When the search does not start or fails</h2>
+      <ul>
+        <li><strong>A voice trains:</strong> the search needs the graphics card, so it waits in the queue until the training pauses or ends.</li>
+        <li><strong>The graphics card is too small:</strong> the message says that the language model is larger than the card's memory. Read the book in one voice.</li>
+        <li><strong>The app closed during the search:</strong> the Queue tab says <em>Interrupted when the app closed</em>. Press <strong>Try again</strong>.</li>
+      </ul>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="books">Make an audiobook</a></li>
+        <li><a href="design">Design a new voice from a description</a></li>
+        <li><a href="voices">Manage voices and reference clips</a></li>
+        <li><a href="queue">The queue</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

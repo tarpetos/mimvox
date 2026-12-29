@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manage voices and reference clips | Mimvox docs</title>
+<meta name="description" content="Create, rename, switch, save and delete voices, choose the clip a voice is cloned from, and add clips so that it speaks other languages without an accent.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/voices">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Manage voices and reference clips">
+<meta property="og:description" content="Create, rename, switch, save and delete voices, choose the clip a voice is cloned from, and add clips so that it speaks other languages without an accent.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/voices">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="voices">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Manage voices and reference clips</h1>
+      <p class="lede">Each voice keeps its own recordings, reference clips and trained model. The Voices screen is where you switch between voices and choose the clip that a voice is cloned from.</p>
+
+      <h2 id="open">Open the Voices screen</h2>
+      <p>Press the name of the voice at the top right of the window, then <strong>Manage voices</strong>.</p>
+      <figure class="shot"><img src="../screenshots/usage-voices.png" alt="The screen Your voices: a field for a new voice, the active voice My voice with its reference clip section, and two more voices with the buttons Use this voice, Rename and Delete" loading="lazy"><figcaption>Three voices. The one with the badge Active is in use.</figcaption></figure>
+
+      <h2 id="manage">Create, switch, rename and delete</h2>
+      <ul>
+        <li><strong>Create:</strong> type a name under <strong>New voice</strong> and press <strong>Create voice</strong>. The voice has no recordings yet, so the app opens <strong>Voice</strong> &gt; <strong>Record</strong> for it. <a href="record">Record</a> can also make a new voice by itself.</li>
+        <li><strong>Switch:</strong> press <strong>Use this voice</strong> on a card, or pick the voice from the menu at the top right. The voice marked <em>Active</em> is the one that Record, Train, Speak and Edit use.</li>
+        <li><strong>Rename:</strong> press <strong>Rename</strong>, change the name and press <strong>Save</strong>. The voice's folder on the disk keeps its first name.</li>
+        <li><strong>Delete:</strong> press <strong>Delete</strong> and confirm <em>Delete this voice and its recordings?</em></li>
+      </ul>
+      <aside class="note stop">
+        <p><strong>Deleting a voice cannot be undone.</strong> Its recordings, reference clips and trained model are removed from the disk. To keep a copy first, see <a href="data-folder">Your data folder, backups and logs</a>.</p>
+      </aside>
+      <p>The round ↻ button at the top right reads the voices folder again. Use it after you copied a voice's folder into the data folder or deleted one there; no restart is needed. The voice menu has the same button.</p>
+      <p>Voices that were made for the roles of a book are listed apart, under <strong>Book voices</strong>: see <a href="character-voices">Character voices in a book</a>.</p>
+
+      <h2 id="move">Move a voice to another computer</h2>
+      <ol class="steps">
+        <li>On the voice's card, press the button with the arrow, <strong>Save to a file…</strong>. The voice is saved as one <code>.mimvoice</code> file, with its reference clips and trained model.</li>
+        <li>Copy the file to the other computer.</li>
+        <li>In Mimvox there, open the Voices screen, press <strong>Import voice model…</strong>, then <strong>Open a voice file…</strong>.</li>
+      </ol>
+      <p>The file does not hold the recordings. To move those too, copy the voice's folder.</p>
+
+      <h2 id="states">What the labels mean</h2>
+      <div class="table">
+        <table>
+          <tr><th>Label</th><th>Meaning</th></tr>
+          <tr><td><em>Trained</em></td><td>The voice has a model trained on its recordings, which brings the sound closer to the person. The card also shows the number of epochs (passes over the recordings).</td></tr>
+          <tr><td><em>Untrained</em> on the card, <em>Zero-shot</em> in the voice menu</td><td>The voice has no trained model. It speaks from its reference clip alone, which works at once and sounds similar to the person.</td></tr>
+          <tr><td><em>Paused 115/300</em>, <em>Interrupted 115/300</em></td><td>A training stopped at epoch 115 of 300 and can go on: see <a href="train#pause">Pause and resume a training</a>.</td></tr>
+        </table>
+      </div>
+      <p>The card also shows the minutes recorded.</p>
+
+      <h2 id="reference">The reference clip</h2>
+      <p>A voice is cloned from one short clip of its recordings, the <strong>reference clip</strong>. The voice copies the pace and manner of that clip, and its noise and accent too. A slow or halting clip makes a slow voice.</p>
+      <p>The app picks the clip from your best take: 15-20 seconds with a clean signal, a natural pace and few long pauses. The voice model uses up to 12 seconds of it. Longer is not better here; clean and natural is what counts.</p>
+      <h3 id="choose">Choose another clip</h3>
+      <ol class="steps">
+        <li>On the active voice's card, under <strong>Reference clip</strong>, press <strong>Choose…</strong>.</li>
+        <li>Play a few of the clips. The first is marked <em>Recommended</em>, and each has a badge: <em>Natural pace</em>, <em>Slow</em> or <em>Fast</em>.</li>
+        <li>Press <strong>Use this one</strong> on the clip that sounds like your natural, relaxed reading. The next speech uses it.</li>
+      </ol>
+      <figure class="shot"><img src="../screenshots/usage-voices-reference.png" alt="The reference clip in use with the badge Slow, and below it two other clips with the badge Natural pace, one of them marked Recommended, each with the button Use this one" loading="lazy"><figcaption>The clip in use is slow; the recommended one has a natural pace.</figcaption></figure>
+      <p>A clip you choose is marked <em>Chosen by you</em>. It stays until you choose another, or remove or record again the part it came from.</p>
+
+      <h2 id="other-recordings">Make a reference clip from other recordings</h2>
+      <p>If you have talks, voice memos or videos of the same person, the app can combine them and pick the cleanest piece. Your recordings for training are not touched.</p>
+      <ol class="steps">
+        <li>On the active voice's card, open <strong>Use other recordings</strong>.</li>
+        <li>Check the language: it must be the one spoken in the files. It is set to the voice's own language.</li>
+        <li>Tick <strong>Remove background music</strong> if the files have music or effects under the voice.</li>
+        <li>Press <strong>Add media…</strong> and pick the files, or drop them on the Voices screen. Many files are fine.</li>
+        <li>Wait until the files are cleaned and combined. <strong>Cancel</strong> stops this and changes nothing.</li>
+        <li>Play the new clip. If you prefer another piece, open <strong>Choose…</strong>: the other good ones are there under <em>From your media</em>.</li>
+      </ol>
+      <ul>
+        <li>The clip is the best 8-12 seconds of all files, judged by noise, pace and pauses.</li>
+        <li>Up to 20 minutes of the files are used. Files after that are listed as not used, and skipped files are listed with the reason.</li>
+        <li>With the voice's own language chosen, the result replaces its main reference clip. With another language, it becomes the <a href="#languages">clip for that language</a>.</li>
+        <li><strong>Remove combined media</strong> deletes the combined files. The reference clip in use stays.</li>
+      </ul>
+      <p>Use only recordings of your own voice, or of a person who gave you explicit permission: see <a href="consent-privacy">Consent, privacy and what the app sends</a>.</p>
+      <h3 id="music">Remove background music</h3>
+      <p>Music under the reference clip makes the cloned voice sound metallic. With this box ticked, the app keeps only the voice of each file. It takes about a second for each minute of media on an NVIDIA GPU, and much longer on the processor.</p>
+      <p>The box is ticked at first when the app runs on an NVIDIA, AMD or Intel graphics card, and your choice is remembered. It removes music and sound effects, but not a second speaker.</p>
+      <p>If you see <em>Background music not removed</em>, the message says why, and the files were used as they are. Often the part <strong>Music removal</strong> is missing: install it in <strong>Settings</strong> &gt; <strong>Modules</strong>.</p>
+
+      <h2 id="languages">Add a clip for another language</h2>
+      <p>A voice speaks other languages with the accent of its reference clip. A short clip of the same person speaking the other language fixes that.</p>
+      <ol class="steps">
+        <li>On the active voice's card, open <strong>Other languages</strong>.</li>
+        <li>Press <strong>Add a language</strong> and pick the language.</li>
+        <li>Press <strong>Record</strong> and read the sample text at your natural pace, about 10 seconds. Or press <strong>Import file…</strong> and choose a recording in that language.</li>
+        <li>The clip is checked: <em>Sounds good</em>, <em>Usable</em> or <em>Not usable</em>. Press the button <strong>Use for</strong> with the language's name.</li>
+      </ol>
+      <p>A clip needs 3 to 40 seconds of speech; about 10 seconds is best. It is used whenever you speak or dub into that language. The same panel lists the languages that have a clip, and there you can play or remove each one.</p>
+      <h3 id="designed">For a voice made in Design</h3>
+      <p>Nobody can record a voice that was <a href="design">made in Design</a>. For such a voice, <strong>Add a language</strong> offers to make the clip instead: press <strong>Make a … clip</strong>. The app makes it in the same voice with a native speaker's pronunciation. This needs the voice model dots.tts, and works for the languages that it speaks. <strong>Cancel</strong> stops it.</p>
+
+      <h2 id="spoken-language">The language spoken in the clip</h2>
+      <p>Under the clip in use, the app shows the language it heard in it, for example <em>Ukrainian speech</em>. This decides the accent, not the language the voice was created with. A voice set to English whose clip is Ukrainian speech speaks English with a Ukrainian accent, and a note says so.</p>
+      <p>To change that, add a clip in the language you want to speak. For English you can also choose <strong>Native accent</strong> when the voice speaks: see <a href="other-languages">Speak another language</a>.</p>
+      <p>If the voice was given the wrong language, press <strong>Set the voice to</strong> with the language's name, under the note. It changes only how languages are treated; recordings and training stay as they are.</p>
+      <p>A new clip reads <em>not checked yet</em> until the voice is prepared or speaks for the first time.</p>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="train">Train a voice</a></li>
+        <li><a href="other-languages">Speak another language</a></li>
+        <li><a href="quality-tips">Make the voice sound more like you</a></li>
+        <li><a href="import-voice-model">Import an RVC or Applio model</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

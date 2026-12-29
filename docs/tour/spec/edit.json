@@ -1,0 +1,2175 @@
+{
+  "screens": [
+    {
+      "id": "edit",
+      "area": "Edit",
+      "title": "Edit",
+      "scene": "redub_file",
+      "about": "Changes an audio or video file you already have: a dub, another voice, other words, subtitles or a new mix. Here a file is open and the first mode is chosen.",
+      "groups": [
+        {
+          "title": "The file",
+          "pins": [
+            {
+              "sel": "play-original",
+              "what": "Plays your file in the player bar. Press it again to pause.",
+              "more": "edit#open-file"
+            },
+            {
+              "sel": "change-file",
+              "what": "Opens another file in place of this one. This one stays in **Projects**. You can also drop a file on the window.",
+              "more": "edit#formats"
+            },
+            {
+              "sel": "remove-file",
+              "what": "Closes the file. Your work on it stays in **Projects**, and the file itself is not touched.",
+              "go": "edit-empty"
+            }
+          ]
+        },
+        {
+          "title": "Modes",
+          "pins": [
+            {
+              "sel": "mode-dub",
+              "what": "Writes down the speech, translates it and speaks it in your voice, each sentence at its original time.",
+              "go": "edit-dub"
+            },
+            {
+              "sel": "mode-convert",
+              "what": "Keeps the recording with its timing and delivery, and swaps in your voice. The words cannot be changed.",
+              "go": "edit-convert"
+            },
+            {
+              "sel": "mode-respeak",
+              "what": "Writes down the speech, lets you edit or translate the words, then says them again in your voice.",
+              "go": "edit-respeak"
+            },
+            {
+              "sel": "mode-subtitles",
+              "what": "Makes a video with the original sound and your text drawn in. Nothing is spoken again, so it needs no voice.",
+              "go": "edit-subtitles"
+            },
+            {
+              "sel": "mode-tracks",
+              "what": "Splits the sound into tracks: one for each speaker, the music and the other sounds. You mute, cut, change voices and save one mix.",
+              "go": "studio"
+            }
+          ]
+        },
+        {
+          "title": "The job",
+          "pins": [
+            {
+              "sel": "dub-options",
+              "name": "Options of the mode",
+              "what": "What the chosen mode lets you set. For **Translate & dub**: the languages, the output and a stop to check the text.",
+              "go": "edit-dub"
+            },
+            {
+              "sel": [
+                "=Dubbing as My voice",
+                "=Ready to translate to English and dub."
+              ],
+              "name": "Voice and state",
+              "what": "Which voice will speak, and whether everything is ready. Pick another voice at the top right of the window. What still stands in the way is written here too. Without a voice, **Add a voice** appears above.",
+              "more": "edit#open-file"
+            },
+            {
+              "sel": "render",
+              "name": "Start",
+              "what": "Starts the job. Each mode has its own word here: **Translate & dub**, **Render** or **Make video**. While something else is being made, it says **Add to queue**.",
+              "more": "edit#queue"
+            }
+          ]
+        },
+        {
+          "title": "Style",
+          "pins": [
+            {
+              "sel": "speed",
+              "name": "Speed",
+              "what": "From 0.8× to 1.3×, relative to the pace of the reference clip. It does not apply to **Convert voice**, which keeps the original pace.",
+              "more": "edit#style"
+            },
+            {
+              "sel": [
+                "=Expressiveness",
+                "expr-hit"
+              ],
+              "name": "Expressiveness",
+              "what": "Lower is flatter and steadier. Higher varies the phrasing and the pauses more. It does not apply to **Convert voice**.",
+              "more": "edit#style"
+            },
+            {
+              "sel": [
+                "=Voice match",
+                "match-hit"
+              ],
+              "name": "Voice match",
+              "what": "How strongly the trained voice pulls the sound towards your recordings. Shown only for a trained voice. In a language you did not record in, it goes no higher than 0.3.",
+              "more": "speak#style"
+            },
+            {
+              "sel": "quality-pick-*",
+              "name": "Quality",
+              "what": "**Best** has the richest detail. **Fast** is slightly less clean and, with OmniVoice, about twice as fast.",
+              "more": "speak#style"
+            },
+            {
+              "sel": "side-toggle",
+              "what": "Hides the panels on the right for more room, or brings them back. It comes out when the pointer is at the right edge of the window.",
+              "more": "edit#room"
+            }
+          ]
+        },
+        {
+          "title": "Projects",
+          "pins": [
+            {
+              "sel": "project-open",
+              "name": "A project",
+              "what": "The files you opened in Edit, the last used first. Click one to open it as you left it, with your edits. The list keeps the last 50 files.",
+              "more": "edit#projects"
+            },
+            {
+              "sel": "project-remove-open",
+              "what": "Takes the file off the list, after asking. The work on it is lost and the file closes if it is open, but the file itself stays. It is greyed out while something is being made of the file.",
+              "more": "edit#projects"
+            }
+          ]
+        },
+        {
+          "title": "Results",
+          "pins": [
+            {
+              "sel": "redub-refresh",
+              "name": "Reload",
+              "what": "Reads the outputs folder again, so files that you added, renamed or deleted show or leave at once.",
+              "more": "results#own-files"
+            },
+            {
+              "sel": "redub-outfmt",
+              "name": "Save as",
+              "what": "The format of new results. Speak shares this choice.",
+              "go": "edit-save-as"
+            },
+            {
+              "sel": "redubs-empty",
+              "name": "The list of results",
+              "what": "Finished results of the chosen mode appear here.",
+              "go": "edit-history"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-empty",
+      "area": "Edit",
+      "title": "No file yet",
+      "scene": "redub_empty",
+      "about": "The Edit tab before you open a file. The options of the chosen mode appear once a file is there.",
+      "ignore": [
+        "speed-hit",
+        "expr-hit",
+        "match-hit",
+        "quality-pick-.*",
+        "side-toggle",
+        "redub-refresh",
+        "redub-outfmt"
+      ],
+      "groups": [
+        {
+          "title": "Open a file",
+          "pins": [
+            {
+              "sel": "drop-zone",
+              "name": "Drop a file here",
+              "what": "Drop an audio or video file here or anywhere on the window. A click opens the file chooser. The file stays where it is: nothing is copied or changed.",
+              "more": "edit#open-file"
+            },
+            {
+              "sel": "choose-file",
+              "what": "Opens the file chooser. Audio: WAV, MP3, M4A, AAC, FLAC, OGG, Opus and AIFF. Video: MP4, MKV, MOV, WebM and AVI.",
+              "more": "edit#formats"
+            },
+            {
+              "sel": "modes",
+              "name": "The modes",
+              "what": "You can pick the mode before or after you open the file.",
+              "go": "edit"
+            },
+            {
+              "sel": "render",
+              "what": "Greyed out until a file is open. The line at its left says what is missing.",
+              "more": "edit#open-file"
+            }
+          ]
+        },
+        {
+          "title": "On the right",
+          "pins": [
+            {
+              "sel": "projects-panel",
+              "name": "Projects",
+              "what": "Empty at first. Every file you open in Edit gets a row here, so you can come back to it, also after a restart.",
+              "more": "edit#projects"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-dub",
+      "area": "Edit",
+      "title": "Translate & dub",
+      "scene": "redub_dub_translator",
+      "about": "The options of a dub: the speech of the file, translated and spoken in your voice. This picture has both translation models installed.",
+      "region": [
+        16,
+        222,
+        952,
+        582
+      ],
+      "groups": [
+        {
+          "title": "Languages",
+          "pins": [
+            {
+              "sel": "dub-from",
+              "name": "From",
+              "what": "The language spoken in the file. **Auto-detect** finds it by itself. Set it yourself if the wrong language was heard.",
+              "more": "dub-video#dub"
+            },
+            {
+              "sel": "dub-to",
+              "name": "To",
+              "what": "The language you want to hear. A line below tells you when your voice was recorded in another language and a clip would improve the accent.",
+              "go": "edit-languages"
+            },
+            {
+              "sel": "translator-pick",
+              "name": "Translation quality",
+              "what": "**Better (7B)** is generally more accurate. **Faster (1.8B)** is about 2 times faster and takes a third of the GPU memory. Shown only when both models are installed: with only the smaller one, a line offers **Install** for the larger, about 5.4 GB.",
+              "more": "dub-video#translation"
+            }
+          ]
+        },
+        {
+          "title": "Output and review",
+          "pins": [
+            {
+              "sel": "dub-output-head",
+              "name": "Output",
+              "what": "The line shows what you get. **Change** opens the choices: video or audio, music, subtitles and timing.",
+              "go": "edit-output"
+            },
+            {
+              "sel": "=Review text before dubbing",
+              "what": "The job stops after the translation, so you can fix names and slang before anything is spoken.",
+              "go": "edit-review"
+            }
+          ]
+        },
+        {
+          "title": "Start",
+          "pins": [
+            {
+              "sel": [
+                "=Dubbing as My voice",
+                "=Ready to translate to English and dub."
+              ],
+              "name": "Voice and state",
+              "what": "Which voice will speak, and whether everything is ready. Pick another voice at the top right of the window. What still stands in the way is written here too, and for some jobs an estimate of the time.",
+              "more": "edit#open-file"
+            },
+            {
+              "sel": "render",
+              "what": "Starts the dub. While something else is being made, the button says **Add to queue**, and the dub starts when its turn comes.",
+              "go": "edit-running"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-languages",
+      "area": "Edit",
+      "title": "Choose a language",
+      "scene": "redub_dub_to_uk_picker",
+      "about": "The list behind **From**, **To** and **Spoken language**. Here it is open for **To**.",
+      "region": [
+        43,
+        280,
+        330,
+        427
+      ],
+      "ignore": [
+        "lang-scrim"
+      ],
+      "groups": [
+        {
+          "title": "The list",
+          "pins": [
+            {
+              "sel": "dub-to",
+              "name": "To",
+              "what": "Opens the list. A click outside the list closes it.",
+              "more": "dub-video#dub"
+            },
+            {
+              "sel": [
+                53,
+                312,
+                310,
+                46
+              ],
+              "name": "Search languages",
+              "what": "Type a few letters to find a language.",
+              "more": "dub-video#dub"
+            },
+            {
+              "sel": "~lang-(?!scrim|menu|list).*",
+              "name": "A language",
+              "what": "Click to choose it. The common ones are at the top, and a tick marks the one in use. Bosnian is translated as Croatian.",
+              "more": "dub-video#translation"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-output",
+      "area": "Edit",
+      "title": "Output of a video",
+      "scene": "redub_dub_subtitles",
+      "about": "**Change** on the **Output** line opens this panel. Mimvox remembers your choices. An audio file has only **Keep original timing**.",
+      "region": [
+        416,
+        319,
+        520,
+        338
+      ],
+      "ignore": [
+        "redub-fold-scrim",
+        "redub-fold-panel",
+        "Review text before dubbing"
+      ],
+      "groups": [
+        {
+          "title": "The line",
+          "pins": [
+            {
+              "sel": "dub-output-head",
+              "name": "Output",
+              "what": "Sums up what is chosen now. **Change** opens and closes the panel.",
+              "more": "edit#change-lines"
+            }
+          ]
+        },
+        {
+          "title": "Output",
+          "pins": [
+            {
+              "sel": "dub-output-pick",
+              "name": "Video or audio",
+              "what": "**Video with new voice** saves a copy of the video, and the audio too. **Audio only** saves the new audio and no video.",
+              "more": "dub-video#video-or-audio"
+            },
+            {
+              "sel": "=Keep background music and sounds",
+              "what": "Puts your voice over the original music and effects. Off: your voice alone, on silence. It needs the Music removal module, about 0.9 GB. Laughs and singing of the original go with the voice.",
+              "more": "dub-video#music"
+            },
+            {
+              "sel": "=Subtitles in English",
+              "name": "Subtitles in the new language",
+              "what": "Draws the spoken words into the picture. It takes longer, because the picture is encoded again.",
+              "more": "dub-video#subtitles"
+            },
+            {
+              "sel": "dub-output-subtitles-at",
+              "name": "Bottom or Top",
+              "what": "Where the subtitles go. **Top** keeps them clear of subtitles the video already has.",
+              "more": "dub-video#subtitles"
+            },
+            {
+              "sel": "=Keep original timing",
+              "what": "Fits each phrase into its original time, so speech may be sped up. A video result always keeps it on. For audio you can turn it off: natural pace, and the result can be longer.",
+              "more": "dub-video#timing"
+            },
+            {
+              "sel": "fold-done",
+              "what": "Closes the panel. A press outside it does the same.",
+              "more": "edit#change-lines"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-accent",
+      "area": "Edit",
+      "title": "Accent",
+      "scene": "redub_dub_accent",
+      "about": "The **Accent** line shows when the voice will speak English and has no English clip. It is in **Translate & dub** and in **Re-speak**.",
+      "region": [
+        416,
+        319,
+        520,
+        192
+      ],
+      "ignore": [
+        "redub-fold-scrim",
+        "redub-fold-panel",
+        "dub-output-head"
+      ],
+      "groups": [
+        {
+          "title": "The line",
+          "pins": [
+            {
+              "sel": "dub-accent-head",
+              "name": "Accent",
+              "what": "Shows the accent in use. **Change** opens the panel.",
+              "more": "edit#change-lines"
+            }
+          ]
+        },
+        {
+          "title": "Accent",
+          "pins": [
+            {
+              "sel": "dub-accent-pick-0",
+              "what": "English with a native accent and the sound of your voice. Chosen at first. The calm delivery of the native speaker replaces the manner of your own clip.",
+              "more": "other-languages#native"
+            },
+            {
+              "sel": "dub-accent-pick-1",
+              "what": "Speaks from your own clip, with its accent.",
+              "more": "other-languages#accent-options"
+            },
+            {
+              "sel": "dub-accent-speaker",
+              "name": "Speaker",
+              "what": "The native speaker whose accent is used. **Auto** takes the one whose pitch is closest to yours. Or choose **Male** or **Female**.",
+              "more": "other-languages#accent-options"
+            },
+            {
+              "sel": "fold-done",
+              "what": "Closes the panel.",
+              "more": "edit#change-lines"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-accent-missing",
+      "area": "Edit",
+      "title": "Native accent missing",
+      "scene": "redub_respeak_accent_untrained",
+      "about": "The same **Accent** panel when the voice is not trained and the Native accent module is not installed.",
+      "region": [
+        416,
+        312,
+        520,
+        280
+      ],
+      "ignore": [
+        "redub-fold-scrim",
+        "redub-fold-panel",
+        "seg-.*",
+        "respeak-.*-head",
+        "dub-.*-head",
+        "redub-subtitles-file"
+      ],
+      "groups": [
+        {
+          "title": "Accent",
+          "pins": [
+            {
+              "sel": "respeak-accent-pick-0",
+              "what": "Greyed out until you install the Native accent module or train the voice.",
+              "more": "other-languages#accent-off"
+            },
+            {
+              "sel": "respeak-accent-pick-1",
+              "what": "The only choice for now: English gets the accent of your reference clip.",
+              "more": "other-languages#accent-options"
+            }
+          ]
+        },
+        {
+          "title": "What you can do",
+          "pins": [
+            {
+              "sel": "respeak-accent-add-en",
+              "what": "Opens the place to add an English recording of the same voice. With an English clip, that clip sets the accent.",
+              "more": "other-languages#clip"
+            },
+            {
+              "sel": "install-line-native_accent-go",
+              "name": "Install Native accent",
+              "what": "Installs the module, about 1.1 GB. The engine stops while it installs, so nothing can be made until it is done. The voice then needs no training for a native accent.",
+              "more": "other-languages#accent-trained"
+            },
+            {
+              "sel": "fold-done",
+              "what": "Closes the panel.",
+              "more": "edit#change-lines"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-review",
+      "area": "Edit",
+      "title": "Review before dubbing",
+      "scene": "redub_dub_review",
+      "about": "The dub waits here when **Review text before dubbing** was ticked. Nothing has been spoken yet.",
+      "region": [
+        16,
+        222,
+        952,
+        582
+      ],
+      "groups": [
+        {
+          "title": "The translation",
+          "pins": [
+            {
+              "sel": "=English · from Ukrainian",
+              "name": "Languages",
+              "what": "The language of the translation, and the one it was made from.",
+              "more": "dub-video#review"
+            },
+            {
+              "sel": "redub-subtitles-file",
+              "what": "Saves the translation as a subtitle file.",
+              "go": "edit-subtitles-file"
+            },
+            {
+              "sel": [
+                "=0:00",
+                "=to 0:04"
+              ],
+              "name": "Time of the line",
+              "what": "When the line is spoken in the original: its start and its end.",
+              "more": "dub-video#review"
+            },
+            {
+              "sel": "~seg-src-\\d+",
+              "name": "Original",
+              "what": "What was heard in the file. Compare it with the translation at the right.",
+              "more": "dub-video#review"
+            },
+            {
+              "sel": "~seg-text-\\d+",
+              "name": "Translation",
+              "what": "Click and correct it. This is the text your voice speaks. A shorter line sounds less hurried. An empty line is skipped.",
+              "more": "dub-video#review"
+            },
+            {
+              "sel": "~seg-del-\\d+",
+              "name": "Remove the line",
+              "what": "Takes the line out, so it is not spoken. It does not ask first.",
+              "more": "dub-video#review"
+            }
+          ]
+        },
+        {
+          "title": "Go on or stop",
+          "pins": [
+            {
+              "sel": "review-discard",
+              "what": "Drops the translation and your corrections, and brings the options back. It does not ask first.",
+              "more": "dub-video#review"
+            },
+            {
+              "sel": [
+                "=Dubbing as My voice",
+                "=Ready to render."
+              ],
+              "name": "Voice and state",
+              "what": "Which voice will speak, and whether everything is ready. Pick another voice at the top right of the window. What still stands in the way is written here too, and for some jobs an estimate of the time.",
+              "more": "edit#open-file"
+            },
+            {
+              "sel": "render",
+              "what": "Speaks the lines as they are now and makes the dub.",
+              "more": "dub-video#review"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-convert",
+      "area": "Edit",
+      "title": "Convert voice",
+      "scene": "redub_convert_video",
+      "about": "Puts your voice into the recording and keeps its timing and delivery. Here a video is open and the voice is trained.",
+      "region": [
+        16,
+        222,
+        952,
+        582
+      ],
+      "groups": [
+        {
+          "title": "The voice",
+          "pins": [
+            {
+              "sel": [
+                "=My voice",
+                "=300 epochs"
+              ],
+              "name": "The new voice",
+              "what": "The voice that replaces the original one. **Trained** means it has a model of its own, which gives a closer match.",
+              "more": "convert-respeak#trained"
+            }
+          ]
+        },
+        {
+          "title": "Output",
+          "pins": [
+            {
+              "sel": "convert-output-pick",
+              "name": "Video or audio",
+              "what": "**Video with new voice** saves a copy of the video, and the audio too. **Audio only** saves the new audio. An audio file does not show this.",
+              "more": "dub-video#video-or-audio"
+            },
+            {
+              "sel": "=Keep background music and sounds",
+              "what": "Separates the voice first, then mixes the music back in. It needs the Music removal module, about 0.9 GB. For an audio file the music is converted along with the voice, so use clean speech.",
+              "more": "convert-respeak#convert-options"
+            }
+          ]
+        },
+        {
+          "title": "Start",
+          "pins": [
+            {
+              "sel": [
+                "=New voice: My voice",
+                "n~Ready to render\\. About.*"
+              ],
+              "name": "Voice and state",
+              "what": "Which voice will speak, and whether everything is ready. Pick another voice at the top right of the window. What still stands in the way is written here too, and for some jobs an estimate of the time.",
+              "more": "edit#open-file"
+            },
+            {
+              "sel": "render",
+              "what": "Starts the conversion. While something else is being made, it says **Add to queue**.",
+              "more": "edit#queue"
+            }
+          ]
+        },
+        {
+          "title": "Style",
+          "pins": [
+            {
+              "sel": [
+                "=Voice match",
+                "match-hit"
+              ],
+              "name": "Voice match",
+              "what": "How strongly the trained voice pulls the sound towards your recordings. The original pace is kept, so **Speed** and **Expressiveness** are not here.",
+              "more": "convert-respeak#convert-options"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-convert-untrained",
+      "area": "Edit",
+      "title": "Convert, voice not trained",
+      "scene": "redub_convert_untrained_missing",
+      "about": "**Convert voice** with a voice that is not trained, when the module it needs is missing.",
+      "region": [
+        16,
+        222,
+        952,
+        582
+      ],
+      "groups": [
+        {
+          "title": "What is missing",
+          "pins": [
+            {
+              "sel": "install-native_accent",
+              "name": "Install Native accent",
+              "what": "Installs the module this needs, about 1.1 GB. The engine stops while it installs and starts again by itself. A trained voice needs Voice training instead, about 5.3 GB.",
+              "go": "edit-installing"
+            }
+          ]
+        },
+        {
+          "title": "The voice",
+          "pins": [
+            {
+              "sel": [
+                "=My voice",
+                "=Zero-shot"
+              ],
+              "name": "Zero-shot",
+              "what": "The voice is not trained, so its short sample is used. It works, but a trained voice comes closer.",
+              "more": "convert-respeak#trained"
+            },
+            {
+              "sel": "convert-train",
+              "what": "Opens the training of this voice.",
+              "go": "train"
+            }
+          ]
+        },
+        {
+          "title": "Start",
+          "pins": [
+            {
+              "sel": [
+                "=New voice: My voice",
+                "n~Convert voice needs.*"
+              ],
+              "name": "Why it cannot start",
+              "what": "The line at the bottom says what to do first.",
+              "more": "edit#problems"
+            },
+            {
+              "sel": "render",
+              "what": "Greyed out until the module is installed or the voice is trained.",
+              "more": "convert-respeak#convert"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-respeak",
+      "area": "Edit",
+      "title": "Re-speak",
+      "scene": "redub_trash_confirm",
+      "about": "**Re-speak** before the speech is written down. First get the text, then change it. The question about deleting at the lower right belongs to an older result, not to this step.",
+      "region": [
+        16,
+        222,
+        952,
+        516
+      ],
+      "groups": [
+        {
+          "title": "Transcription",
+          "pins": [
+            {
+              "sel": "respeak-from",
+              "name": "Spoken language",
+              "what": "The language of the recording. Set it yourself if **Auto-detect** gets it wrong. For 19 languages, such as Georgian and Hebrew, Edit offers a module that writes them down better.",
+              "more": "convert-respeak#respeak"
+            },
+            {
+              "sel": "=Translate the transcript",
+              "what": "Gives you the text in another language, which you pick beside **To**. It needs the Translation module, about 1.6 GB.",
+              "more": "convert-respeak#respeak"
+            },
+            {
+              "sel": "transcribe",
+              "what": "Turns the speech into lines you can edit, with their times. Nothing is spoken yet.",
+              "go": "edit-transcribing"
+            }
+          ]
+        },
+        {
+          "title": "Start",
+          "pins": [
+            {
+              "sel": [
+                "=New voice: My voice",
+                "=Transcribe the file first, then edit the text."
+              ],
+              "name": "Voice and state",
+              "what": "The voice that will say the words. Pick another one at the top right of the window.",
+              "more": "convert-respeak#respeak"
+            },
+            {
+              "sel": "render",
+              "what": "Greyed out until there is a transcript.",
+              "more": "convert-respeak#respeak"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-transcribing",
+      "area": "Edit",
+      "title": "Writing down the speech",
+      "scene": "redub_transcribing",
+      "region": [
+        16,
+        222,
+        952,
+        582
+      ],
+      "ignore": [
+        "respeak-from",
+        "Translate the transcript"
+      ],
+      "about": "After **Transcribe** in **Re-speak**. **Subtitle video** shows the same line. The text appears here when it is done.",
+      "groups": [
+        {
+          "title": "Progress",
+          "pins": [
+            {
+              "sel": "n~Transcribing.*",
+              "name": "What is happening now",
+              "what": "Reading the audio, loading the speech model, then transcribing. The first time takes longer, because the model loads. You can use other tabs meanwhile.",
+              "more": "convert-respeak#respeak"
+            },
+            {
+              "sel": "=0:14",
+              "name": "Time so far",
+              "what": "How long the job has been running.",
+              "more": "edit#queue"
+            },
+            {
+              "sel": "cancel-transcribe",
+              "what": "Stops the job without asking, and **Transcribe** comes back. If you were transcribing again, the earlier lines are already gone from the tab.",
+              "more": "edit#queue"
+            }
+          ]
+        },
+        {
+          "title": "Start",
+          "pins": [
+            {
+              "sel": "render",
+              "name": "Render, not yet",
+              "what": "Greyed out until there is a transcript. It says **Add to queue** because a job is running.",
+              "go": "edit-transcript"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-transcript",
+      "area": "Edit",
+      "title": "The transcript in Re-speak",
+      "scene": "redub_transcript",
+      "about": "The speech of the recording as lines. Change the words, then have your voice say them.",
+      "region": [
+        16,
+        222,
+        952,
+        582
+      ],
+      "groups": [
+        {
+          "title": "Settings",
+          "pins": [
+            {
+              "sel": "respeak-transcription-head",
+              "name": "Transcription",
+              "what": "Shows the language that was heard. **Change** lets you pick another one or a translation, and transcribe again.",
+              "go": "edit-transcription"
+            },
+            {
+              "sel": "respeak-output-head",
+              "name": "Output",
+              "what": "Shows the pace and, for a video, what you get. For an audio file **Change** has one choice, **Keep original timing**: off at first, so the lines are spoken at your natural pace.",
+              "go": "edit-output"
+            }
+          ]
+        },
+        {
+          "title": "Transcript",
+          "pins": [
+            {
+              "sel": "n~4 segments.*",
+              "name": "How much speech",
+              "what": "The number of lines and the length of the speech in them.",
+              "more": "convert-respeak#respeak"
+            },
+            {
+              "sel": "redub-subtitles-file",
+              "what": "Saves the lines as a subtitle file, to upload or to open in a player.",
+              "go": "edit-subtitles-file"
+            },
+            {
+              "sel": [
+                "=0:00",
+                "=to 0:04"
+              ],
+              "name": "Time of the line",
+              "what": "When the line is spoken in the original: its start and its end.",
+              "more": "convert-respeak#respeak"
+            },
+            {
+              "sel": "~seg-text-\\d+",
+              "name": "The words",
+              "what": "Click and type. Speech marks such as [laugh] work here. An empty line is skipped. Your edits are kept when you switch modes or restart the app.",
+              "more": "convert-respeak#respeak-options"
+            },
+            {
+              "sel": "~seg-del-\\d+",
+              "name": "Remove the line",
+              "what": "Takes the line out, so it is not spoken. It does not ask first.",
+              "more": "convert-respeak#respeak"
+            }
+          ]
+        },
+        {
+          "title": "Start",
+          "pins": [
+            {
+              "sel": [
+                "=New voice: My voice",
+                "n~Ready to render\\. About.*"
+              ],
+              "name": "Voice and state",
+              "what": "Which voice will speak, and whether everything is ready. Pick another voice at the top right of the window. What still stands in the way is written here too, and for some jobs an estimate of the time.",
+              "more": "edit#open-file"
+            },
+            {
+              "sel": "render",
+              "what": "Speaks the lines in your voice. The original recording is not changed.",
+              "more": "convert-respeak#respeak"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-transcription",
+      "area": "Edit",
+      "title": "Transcribe again",
+      "scene": "redub_respeak_no_translation",
+      "about": "**Change** on the **Transcription** line opens this panel. Here two optional modules are not installed.",
+      "region": [
+        416,
+        277,
+        520,
+        236
+      ],
+      "ignore": [
+        "redub-fold-scrim",
+        "redub-fold-panel",
+        "seg-.*",
+        "respeak-.*-head",
+        "dub-.*-head",
+        "redub-subtitles-file"
+      ],
+      "groups": [
+        {
+          "title": "Transcription",
+          "pins": [
+            {
+              "sel": "respeak-from",
+              "name": "Spoken language",
+              "what": "The language of the recording. Set it yourself when the words were written down badly.",
+              "more": "convert-respeak#problems"
+            },
+            {
+              "sel": "=Translate the transcript",
+              "what": "Writes the text in the language you pick beside **To**, and your voice speaks that. Greyed out here, because the translation model is missing.",
+              "more": "convert-respeak#respeak"
+            },
+            {
+              "sel": "install-translation",
+              "name": "Install Translation",
+              "what": "Installs the translation model, about 1.6 GB, in the background. The engine restarts by itself when it is done.",
+              "go": "edit-installing"
+            },
+            {
+              "sel": "transcribe",
+              "what": "Writes the speech down once more with these settings. This replaces your edits.",
+              "more": "convert-respeak#respeak"
+            },
+            {
+              "sel": "fold-done",
+              "what": "Closes the panel and leaves the transcript as it is.",
+              "more": "edit#change-lines"
+            }
+          ]
+        },
+        {
+          "title": "Style",
+          "pins": [
+            {
+              "sel": "install-line-training-go",
+              "name": "Install Voice training",
+              "what": "**Voice match** needs the Voice training module, about 5.3 GB. This installs it.",
+              "more": "edit#modules"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-foreign",
+      "area": "Edit",
+      "title": "A language it cannot speak",
+      "scene": "redub_respeak_foreign",
+      "about": "**Re-speak** when no installed model speaks the language of the transcript. **Render** stays greyed out until you choose a way on.",
+      "region": [
+        16,
+        222,
+        952,
+        330
+      ],
+      "ignore": [
+        "respeak-from",
+        "respeak-.*-head"
+      ],
+      "groups": [
+        {
+          "title": "Ways on",
+          "pins": [
+            {
+              "sel": "=Translate the transcript",
+              "what": "Tick it, pick a language your voice speaks beside **To**, then transcribe again.",
+              "more": "convert-respeak#problems"
+            },
+            {
+              "sel": "transcribe",
+              "what": "Writes the speech down once more, with the translation if it is ticked. This replaces your edits.",
+              "more": "convert-respeak#respeak"
+            },
+            {
+              "sel": "n~This text is Hebrew.*",
+              "name": "The warning",
+              "what": "Names the language and what you can do. Another voice model that speaks the language also helps.",
+              "more": "voice-models"
+            },
+            {
+              "sel": "respeak-use-dub",
+              "what": "Switches this file to **Translate & dub**.",
+              "go": "edit-dub"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-subtitles",
+      "area": "Edit",
+      "title": "Subtitle video",
+      "scene": "redub_subtitles_transcript",
+      "about": "Draws the words into the picture and keeps the original sound. Here the speech is already written down. Before that, you see **Spoken language** and **Transcribe**.",
+      "region": [
+        16,
+        222,
+        952,
+        582
+      ],
+      "ignore": [
+        "seg-time-in-.*"
+      ],
+      "groups": [
+        {
+          "title": "Settings",
+          "pins": [
+            {
+              "sel": "subtitles-transcription-head",
+              "name": "Transcription",
+              "what": "Shows the language that was heard. **Change** lets you pick another one, then **Transcribe again**, which replaces your edits.",
+              "more": "subtitles#times"
+            },
+            {
+              "sel": "subtitles-at",
+              "name": "Subtitles position",
+              "what": "**Bottom**, or **Top** to keep clear of subtitles the video already has. Mimvox remembers the choice.",
+              "more": "subtitles#make"
+            },
+            {
+              "sel": "subtitles-picture",
+              "name": "Pictures",
+              "what": "**Video** keeps the picture of your video. **Black** and **Photos** also work for an audio file, with a 1920x1080 picture.",
+              "go": "edit-photos"
+            }
+          ]
+        },
+        {
+          "title": "Transcript",
+          "pins": [
+            {
+              "sel": "redub-subtitles-file",
+              "what": "Saves the text as a subtitle file, with nothing drawn into the picture.",
+              "go": "edit-subtitles-file"
+            },
+            {
+              "sel": "~seg-times-\\d+",
+              "name": "Start and end of the line",
+              "what": "Type seconds or m:ss, to a tenth of a second. A time that cannot be used turns orange. Once you change one, **Transcribed times** appears above and brings the first times back.",
+              "more": "subtitles#times"
+            },
+            {
+              "sel": "~seg-text-\\d+",
+              "name": "The words",
+              "what": "Click and correct what was heard. An empty line is skipped.",
+              "more": "subtitles#make"
+            },
+            {
+              "sel": "~seg-del-\\d+",
+              "name": "Remove the line",
+              "what": "Takes the line out of the subtitles. It does not ask first.",
+              "more": "subtitles#make"
+            }
+          ]
+        },
+        {
+          "title": "Start",
+          "pins": [
+            {
+              "sel": [
+                "=The original sound, with your text on screen",
+                "=Ready to make the video."
+              ],
+              "name": "State",
+              "what": "Says whether the video can be made. No voice is needed.",
+              "more": "subtitles#make"
+            },
+            {
+              "sel": "render",
+              "what": "Makes the video. When only a book is being read, it is made at once beside it. While other work runs, the button says **Add to queue**.",
+              "more": "subtitles#result"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-photos",
+      "area": "Edit",
+      "title": "Photos under subtitles",
+      "scene": "redub_subtitles_photos",
+      "about": "**Subtitle video** with **Photos** chosen under **Pictures**. Each photo has its own start time.",
+      "region": [
+        48,
+        317,
+        888,
+        230
+      ],
+      "ignore": [
+        "subtitles-photo-.*"
+      ],
+      "groups": [
+        {
+          "title": "Pictures",
+          "pins": [
+            {
+              "sel": "subtitles-picture",
+              "name": "Pictures",
+              "what": "**Black** gives a black picture with the words. **Photos** opens the list below. A video also has **Video**, its own picture. With no photos yet, **Photos** opens the file chooser at once.",
+              "more": "subtitles#pictures"
+            }
+          ]
+        },
+        {
+          "title": "A photo",
+          "pins": [
+            {
+              "sel": "subtitles-photo-grip-1",
+              "name": "Move",
+              "what": "Drag a photo to another place. The start times stay where they are, so the photo takes the time of its new place.",
+              "more": "subtitles#photos"
+            },
+            {
+              "sel": "subtitles-photo-replace-1",
+              "what": "Swaps this photo for another file.",
+              "more": "subtitles#photos"
+            },
+            {
+              "sel": "subtitles-photo-at-1",
+              "name": "First photo",
+              "what": "The first photo always shows from the start, so its time is fixed.",
+              "more": "subtitles#photos"
+            },
+            {
+              "sel": "subtitles-photo-rm-1",
+              "what": "Takes the photo out of the list.",
+              "more": "subtitles#photos"
+            },
+            {
+              "sel": "subtitles-photo-at-2",
+              "name": "Start of a photo",
+              "what": "When this photo appears, in seconds or m:ss. It has to start after the one above it and before the end of the sound.",
+              "more": "subtitles#photos"
+            }
+          ]
+        },
+        {
+          "title": "All photos",
+          "pins": [
+            {
+              "sel": "subtitles-photos-add",
+              "what": "Adds photos to the list. Without typed times they change at even intervals. A photo keeps its shape, on a blurred copy of itself.",
+              "more": "subtitles#photos"
+            },
+            {
+              "sel": "subtitles-photos-even",
+              "what": "Spreads the photos evenly again and replaces the times you typed. Shown only when the times are not even.",
+              "more": "subtitles#photos"
+            },
+            {
+              "sel": "subtitles-photos-fade",
+              "name": "Fade in and between",
+              "what": "Fades the first photo in from black, and each photo into the next, over 0.6 s. Off at first.",
+              "more": "subtitles#photos"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-subtitles-file",
+      "area": "Edit",
+      "title": "Save a subtitle file",
+      "scene": "redub_subtitles_file",
+      "about": "**Save subtitles…** above the lines opens this menu. It is the same in the review of a dub, in **Re-speak** and in **Subtitle video**.",
+      "region": [
+        632,
+        413,
+        318,
+        174
+      ],
+      "ignore": [
+        "seg-.*"
+      ],
+      "groups": [
+        {
+          "title": "The button",
+          "pins": [
+            {
+              "sel": "redub-subtitles-file",
+              "what": "Opens and closes the menu.",
+              "more": "subtitles#file"
+            }
+          ]
+        },
+        {
+          "title": "Save subtitles",
+          "pins": [
+            {
+              "sel": "export-fmt-srt",
+              "what": "For YouTube, players and video editors.",
+              "more": "subtitles#file"
+            },
+            {
+              "sel": "export-fmt-vtt",
+              "what": "For YouTube and web players.",
+              "more": "subtitles#file"
+            },
+            {
+              "sel": "export-fmt-sbv",
+              "what": "YouTube's own format.",
+              "more": "subtitles#file"
+            },
+            {
+              "sel": "export-cancel",
+              "what": "Closes the menu. Nothing is saved.",
+              "more": "subtitles#file"
+            },
+            {
+              "sel": "export-go",
+              "what": "Asks where to save the file. It is named after your source file.",
+              "more": "subtitles#file"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-model",
+      "area": "Edit",
+      "title": "The Model menu in Edit",
+      "scene": "redub_model_menu",
+      "about": "**Model** shows in **Style** for **Translate & dub** and **Re-speak** when two or more voice models are installed. Speak uses the same choice.",
+      "region": [
+        942,
+        172,
+        340,
+        425
+      ],
+      "ignore": [
+        "speak-model-scrim",
+        "speak-model-menu"
+      ],
+      "groups": [
+        {
+          "title": "Model",
+          "pins": [
+            {
+              "sel": "speak-model-chip",
+              "name": "Model",
+              "what": "The model that speaks the text. A click opens the menu, a click outside closes it. For some languages a **Normox** switch stands below it: numbers, dates and units are read as words.",
+              "more": "voice-models#pick"
+            },
+            {
+              "sel": "speak-model-auto",
+              "what": "Takes the installed model that speaks the language most clearly by our measurements.",
+              "more": "voice-models#pick"
+            },
+            {
+              "sel": [
+                "speak-model-omnivoice",
+                "speak-model-qwen"
+              ],
+              "name": "The installed models",
+              "what": "A click uses that model for every text. In Edit, a model that does not speak the language falls back to **Auto**. With any but OmniVoice, the first sentence waits 10 to 20 seconds.",
+              "more": "voice-models#compare"
+            },
+            {
+              "sel": [
+                "=Good",
+                "=7.8×"
+              ],
+              "name": "Clearness and speed",
+              "what": "How clearly the model speaks the chosen language, and its speed. 7.8× means 7.8 seconds of speech made in one second on an RTX 4070.",
+              "more": "voice-models#pick"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-running",
+      "area": "Edit",
+      "title": "A job is running",
+      "scene": "redub_dub_separating",
+      "about": "A dub while it is being made. You can use other tabs meanwhile.",
+      "region": [
+        16,
+        660,
+        952,
+        144
+      ],
+      "groups": [
+        {
+          "title": "Progress",
+          "pins": [
+            {
+              "sel": "n~Separating the voice.*",
+              "name": "What is happening now",
+              "what": "The step of the job. A dub goes through transcribing, translating, separating the voice from the music, speaking, mixing and writing the video. The first time takes longer, because the models load.",
+              "more": "dub-video#dub"
+            },
+            {
+              "sel": "=0:18",
+              "name": "Time so far",
+              "what": "How long the job has been running.",
+              "more": "dub-video#time"
+            },
+            {
+              "sel": "cancel-render",
+              "what": "Stops the job without asking. Nothing is saved. An Edit job cannot be paused. **Try again** in the queue makes it from its beginning.",
+              "more": "edit#queue"
+            },
+            {
+              "sel": "render",
+              "what": "Adds a dub with the options you see now to the queue. It starts by itself when its turn comes. You can also open the next file and add that.",
+              "more": "edit#queue"
+            }
+          ]
+        },
+        {
+          "title": "Projects",
+          "pins": [
+            {
+              "sel": "project-open",
+              "name": "The file in work",
+              "what": "The dot marks the file that something is being made of. It cannot be removed from the list until the job ends.",
+              "more": "edit#projects"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-installing",
+      "area": "Edit",
+      "title": "A module installs",
+      "scene": "redub_installing",
+      "about": "The bar at the top while a module or a voice model is being installed.",
+      "region": [
+        16,
+        70,
+        1288,
+        66
+      ],
+      "groups": [
+        {
+          "title": "Installation",
+          "pins": [
+            {
+              "sel": [
+                "n~Installing dots.*",
+                "n~Downloaded.*"
+              ],
+              "name": "What is installed",
+              "what": "The part being installed, and how much has been downloaded.",
+              "more": "edit#modules"
+            },
+            {
+              "sel": "runtime-cancel",
+              "what": "Stops the installation at once, without asking. The part is not installed. Press **Install** again later, and it goes on where it stopped.",
+              "more": "troubleshooting#setup"
+            }
+          ]
+        },
+        {
+          "title": "Meanwhile",
+          "pins": [
+            {
+              "sel": "transcribe",
+              "what": "New jobs wait until the installation ends. For most parts you can still add them to the queue. While **Native accent** installs, the engine is stopped, and buttons like this one are greyed out. The engine starts again by itself.",
+              "more": "edit#modules"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-done",
+      "area": "Edit",
+      "title": "A finished result",
+      "scene": "redub_dub_done",
+      "about": "The card that appears when a job is done. The same result is in **Results** at the right.",
+      "region": [
+        34,
+        633,
+        916,
+        95
+      ],
+      "groups": [
+        {
+          "title": "The card",
+          "pins": [
+            {
+              "sel": [
+                "=Done",
+                "n~Your edit of.*",
+                "n~2:43 · made in.*"
+              ],
+              "name": "What was made",
+              "what": "The length of the result and how long it took to make. At natural pace it also says how much longer than the original it became.",
+              "more": "dub-video#result"
+            },
+            {
+              "sel": "~export-main\\d+",
+              "what": "Saves the result in another format, as a video, or its text as subtitles.",
+              "go": "edit-export"
+            },
+            {
+              "sel": "~reveal-main\\d+",
+              "what": "Shows the file in its folder.",
+              "more": "edit#results"
+            },
+            {
+              "sel": "~open-main\\d+",
+              "what": "Opens the file in your default player. The card of a video does not have this button.",
+              "more": "results#find"
+            },
+            {
+              "sel": "result-close",
+              "name": "Close",
+              "what": "Puts the card away. The result stays in **Results**.",
+              "more": "edit#results"
+            },
+            {
+              "sel": "~ab-orig-main\\d+",
+              "what": "Plays your file, so you can compare the two. Press it again to pause.",
+              "more": "edit#results"
+            },
+            {
+              "sel": "~ab-res-main\\d+",
+              "what": "Plays the new version in the player bar. A video shows its picture there too.",
+              "go": "player"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-export",
+      "area": "Edit",
+      "title": "Export as…",
+      "scene": "redub_export_menu",
+      "about": "**Export as…** saves a copy of a result in another format. The result itself stays as it is, and your last choice is remembered.",
+      "region": [
+        494,
+        234,
+        318,
+        405
+      ],
+      "ignore": [
+        "export-scrim"
+      ],
+      "groups": [
+        {
+          "title": "Format",
+          "pins": [
+            {
+              "sel": [
+                "export-fmt-wav",
+                "export-fmt-ogg",
+                "export-fmt-aiff"
+              ],
+              "name": "Audio",
+              "what": "**WAV** is best for editing, **MP3** plays everywhere, **FLAC** is lossless at about half the size. **Opus** has the best sound for its small size, **M4A** is for Apple devices.",
+              "more": "results#export"
+            },
+            {
+              "sel": [
+                "export-fmt-mp4",
+                "export-fmt-mov"
+              ],
+              "name": "Video",
+              "what": "Makes a video of the result. **MP4** plays on phones, in browsers and in editors. More options open below when you pick one.",
+              "go": "edit-export-video"
+            },
+            {
+              "sel": [
+                "export-fmt-srt",
+                "export-fmt-sbv"
+              ],
+              "name": "Subtitles",
+              "what": "Saves the text with its times. A result of **Convert voice** has no text to save. **SRT** is for YouTube, players and editors, **WebVTT** for web players, **SBV** for YouTube.",
+              "more": "results#subtitles"
+            },
+            {
+              "sel": "export-quality",
+              "name": "Quality",
+              "what": "For MP3, OGG, Opus and M4A. For MP3, **High**, **Standard** and **Small** are 320, 192 and 128 kbps.",
+              "more": "results#export"
+            }
+          ]
+        },
+        {
+          "title": "Finish",
+          "pins": [
+            {
+              "sel": "export-cancel",
+              "what": "Closes the menu. Nothing is saved.",
+              "more": "results#export"
+            },
+            {
+              "sel": "export-go",
+              "what": "Asks where to save the file, then makes it.",
+              "more": "results#export"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-export-video",
+      "area": "Edit",
+      "title": "Export as a video",
+      "scene": "redub_export_video",
+      "about": "The same menu with a video format chosen. A result made from audio gets a black picture or your photos.",
+      "region": [
+        393,
+        10,
+        418,
+        629
+      ],
+      "ignore": [
+        "export-scrim",
+        "export-photo-.*",
+        "mode-.*"
+      ],
+      "groups": [
+        {
+          "title": "Format",
+          "pins": [
+            {
+              "sel": [
+                "export-fmt-wav",
+                "export-fmt-ogg",
+                "export-fmt-aiff"
+              ],
+              "name": "Audio formats",
+              "what": "Go back to a sound file.",
+              "go": "edit-export"
+            },
+            {
+              "sel": [
+                "export-fmt-mp4",
+                "export-fmt-mov"
+              ],
+              "name": "Video format",
+              "what": "**MP4** plays on phones, in browsers and in editors. A result that is already a video keeps its own picture.",
+              "more": "results#video"
+            },
+            {
+              "sel": [
+                "export-fmt-srt",
+                "export-fmt-sbv"
+              ],
+              "name": "Subtitle formats",
+              "what": "Save only the text with its times.",
+              "more": "results#subtitles"
+            }
+          ]
+        },
+        {
+          "title": "Subtitles and pictures",
+          "pins": [
+            {
+              "sel": "checkbox",
+              "name": "Subtitles",
+              "what": "Tick it to show the spoken text in the picture. A result of **Convert voice** has no text, so its video gets none.",
+              "more": "results#video"
+            },
+            {
+              "sel": "export-sub-at-*",
+              "name": "Bottom or Top",
+              "what": "Where the subtitles go.",
+              "more": "results#video"
+            },
+            {
+              "sel": "export-picture-*",
+              "name": "Pictures",
+              "what": "**Black** gives a black picture. **Photos** shows your photos in turn. With no photos yet, it opens the file chooser at once.",
+              "more": "results#video"
+            }
+          ]
+        },
+        {
+          "title": "Photos",
+          "pins": [
+            {
+              "sel": "export-photo-grip-1",
+              "name": "Move",
+              "what": "Drag a photo to another place. The start times stay where they are.",
+              "more": "results#photos"
+            },
+            {
+              "sel": "export-photo-replace-1",
+              "what": "Swaps this photo for another file.",
+              "more": "results#photos"
+            },
+            {
+              "sel": "export-photo-rm-1",
+              "what": "Takes the photo out of the list.",
+              "more": "results#photos"
+            },
+            {
+              "sel": "export-photo-at-2",
+              "name": "Start of a photo",
+              "what": "When this photo appears, in seconds or m:ss. Without typed times, photos change at even intervals. After you type one, **Even starts** appears and spreads them again.",
+              "more": "results#photos"
+            },
+            {
+              "sel": "export-photos-add",
+              "what": "Adds photos to the list.",
+              "more": "results#photos"
+            },
+            {
+              "sel": "export-photos-fade",
+              "name": "Fade in and between",
+              "what": "Fades the first photo in from black, and each photo into the next, over 0.6 s.",
+              "more": "results#photos"
+            }
+          ]
+        },
+        {
+          "title": "Finish",
+          "pins": [
+            {
+              "sel": "export-cancel",
+              "what": "Closes the menu. Nothing is saved.",
+              "more": "results#export"
+            },
+            {
+              "sel": "export-go",
+              "what": "Asks where to save the video, then makes it. It takes a few seconds: about 4 for 6 minutes of speech with photos and subtitles. While it is made, **Hide** puts the progress away and **Cancel export** stops it.",
+              "more": "results#video"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-save-as",
+      "area": "Edit",
+      "title": "Save results as",
+      "scene": "redub_output_menu",
+      "about": "The button beside the **Results** title opens this menu. It sets the format of every new result in Speak and Edit.",
+      "region": [
+        982,
+        155,
+        300,
+        377
+      ],
+      "ignore": [
+        "outfmt-scrim",
+        "match-hit"
+      ],
+      "groups": [
+        {
+          "title": "The button",
+          "pins": [
+            {
+              "sel": "redub-outfmt",
+              "name": "Save as",
+              "what": "Shows the format in use, WAV at first. The choice is remembered and applies from the next result on.",
+              "more": "results#save-as"
+            }
+          ]
+        },
+        {
+          "title": "Format",
+          "pins": [
+            {
+              "sel": "outfmt-wav",
+              "what": "Uncompressed. Best for editing.",
+              "more": "results#export"
+            },
+            {
+              "sel": "outfmt-mp3",
+              "what": "Small files that play everywhere. Saved at 320 kbps.",
+              "more": "results#save-as"
+            },
+            {
+              "sel": "outfmt-flac",
+              "what": "Lossless, about half the size of WAV.",
+              "more": "results#export"
+            },
+            {
+              "sel": "outfmt-ogg",
+              "what": "An open lossy format, small and clean.",
+              "more": "results#export"
+            },
+            {
+              "sel": "outfmt-opus",
+              "what": "The best sound for its small size.",
+              "more": "results#export"
+            },
+            {
+              "sel": "outfmt-m4a",
+              "what": "AAC, for Apple devices and video tools.",
+              "more": "results#export"
+            },
+            {
+              "sel": "outfmt-aiff",
+              "what": "Uncompressed, for Apple audio tools.",
+              "more": "results#export"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-history",
+      "area": "Edit",
+      "title": "Results of earlier work",
+      "scene": "redub_history",
+      "about": "**Results** keeps what you made, also after a restart. It shows the results of the chosen mode, the newest first.",
+      "region": [
+        984,
+        544,
+        320,
+        276
+      ],
+      "groups": [
+        {
+          "title": "The list",
+          "pins": [
+            {
+              "sel": "=3+",
+              "name": "How many",
+              "what": "The number of results in the list. It starts with your latest 50, and **Show older** at the bottom loads more.",
+              "more": "edit#results"
+            },
+            {
+              "sel": "redub-refresh",
+              "name": "Reload",
+              "what": "Reads the outputs folder again, so files that you added, renamed or deleted show or leave at once.",
+              "more": "results#own-files"
+            },
+            {
+              "sel": "redub-outfmt",
+              "name": "Save as",
+              "what": "The format of new results. The ones in the list stay as they are.",
+              "go": "edit-save-as"
+            }
+          ]
+        },
+        {
+          "title": "A result",
+          "pins": [
+            {
+              "sel": "=game-tour.mp4",
+              "name": "Name and details",
+              "what": "The file it was made from, what was done, the length, how long it took and the voice. A file from an older version shows its file name and **Edited**.",
+              "more": "edit#results"
+            },
+            {
+              "sel": "=Video",
+              "name": "Video",
+              "what": "This result is a video. Its audio is saved next to it under the same name.",
+              "more": "edit#results"
+            },
+            {
+              "sel": "~ab-orig-h\\d+",
+              "what": "Plays the original to compare. It works only for results made since the app started, so here it is greyed out.",
+              "more": "edit#results"
+            },
+            {
+              "sel": "~ab-res-h\\d+",
+              "what": "Plays the result in the player bar. Press it again to pause.",
+              "go": "player"
+            },
+            {
+              "sel": "~export-h\\d+",
+              "what": "Saves the result in another format or container, or its text as subtitles.",
+              "go": "edit-export"
+            },
+            {
+              "sel": "~reveal-h\\d+",
+              "what": "Shows the file in its folder.",
+              "more": "edit#results"
+            },
+            {
+              "sel": "~open-h\\d+",
+              "what": "Opens the audio in your default player. For a result without a video it says **Open file**.",
+              "more": "results#find"
+            },
+            {
+              "sel": "~trash-redub\\d+",
+              "what": "Deletes the result, after asking.",
+              "go": "edit-delete"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-delete",
+      "area": "Edit",
+      "title": "Delete a result",
+      "scene": "redub_trash_confirm",
+      "about": "The trash button of a result asks first. The question takes the place of the buttons in its row.",
+      "region": [
+        1006,
+        695,
+        276,
+        42
+      ],
+      "groups": [
+        {
+          "title": "The question",
+          "pins": [
+            {
+              "sel": "=Delete this result?",
+              "name": "The question",
+              "what": "The saved file is deleted from the outputs folder, and the video saved with it too. This cannot be undone. Copies that you exported elsewhere stay.",
+              "more": "results#delete"
+            },
+            {
+              "sel": "~trash-yes-.*",
+              "what": "Deletes the file and its row. If the result is playing, it stops.",
+              "more": "results#delete"
+            },
+            {
+              "sel": "~trash-no-.*",
+              "what": "Keeps the result.",
+              "more": "results#delete"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "id": "dub",
+      "title": "Dub a video into another language",
+      "about": "From a video in one language to a copy that speaks another in your voice. Some pictures show an audio file: only its **Output** line is shorter.",
+      "steps": [
+        {
+          "scene": "redub_empty",
+          "sel": "voice-pill",
+          "title": "Choose your voice",
+          "text": "You need a voice first, trained or not: make one in **Voice**. Pick it at the top right of the window, then open **Edit**.\nClone only your own voice, or a voice whose owner gave you explicit permission. The same goes for the recording you put in.",
+          "more": "consent-privacy#whose-voice"
+        },
+        {
+          "scene": "redub_empty",
+          "sel": "drop-zone",
+          "title": "Open the video",
+          "text": "Drop the file on the window, or press **Choose file…**. MP4, MKV, MOV, WebM and AVI work, and audio files too.\nThe file stays where it is and is not changed.",
+          "more": "edit#formats"
+        },
+        {
+          "scene": "redub_file",
+          "sel": [
+            "dub-from",
+            "dub-to"
+          ],
+          "title": "Set the two languages",
+          "text": "Keep the mode **Translate & dub**. Leave **From** on **Auto-detect**, or set the language that is spoken. Choose the new language in **To**.\nIf the app says that the translation model is missing, press **Install**. It is about 1.6 GB.",
+          "more": "dub-video#dub"
+        },
+        {
+          "scene": "redub_dub_timing_video",
+          "sel": "redub-fold-panel",
+          "title": "Choose what the video gets",
+          "text": "Press **Change** on the **Output** line. At first you get a video with the new voice, with the music and sounds kept.\nTick **Subtitles in English**, or your language, to draw the new words into the picture. **Keep original timing** is always on for a video, so your voice stays with the picture. Press **Done**.",
+          "more": "dub-video#output"
+        },
+        {
+          "scene": "redub_dub_ready",
+          "sel": "=Review text before dubbing",
+          "title": "Ask to see the text first",
+          "text": "Tick **Review text before dubbing**. Machine translation makes mistakes, most often with names and slang. With the tick, the job stops before anything is spoken.\nWithout it, the dub is made in one go.",
+          "more": "dub-video#review"
+        },
+        {
+          "scene": "redub_dub_ready",
+          "sel": "render",
+          "title": "Press Translate & dub",
+          "text": "The job starts. While something else is being made, the button says **Add to queue**, and the dub starts when its turn comes.",
+          "more": "edit#queue"
+        },
+        {
+          "scene": "redub_dub_running",
+          "sel": [
+            "=Translating…",
+            "cancel-render"
+          ],
+          "title": "Wait for the translation",
+          "text": "The line shows the step: transcribing, then translating. The first time takes longer, because the models load.\nYou can use other tabs meanwhile. **Cancel** stops the job. When it is done, the lines appear here.",
+          "more": "dub-video#time"
+        },
+        {
+          "scene": "redub_dub_review",
+          "sel": [
+            "~seg-src-\\d+",
+            "seg-del-4",
+            "seg-text-4",
+            "seg-src-4"
+          ],
+          "title": "Correct the translation",
+          "text": "The original is on the left, the translation on the right. Click a line on the right to fix it. The trash button removes a line, and an empty line is skipped.\nShorten a line if it is much longer than the original, so that the speech is not hurried.",
+          "more": "dub-video#review"
+        },
+        {
+          "scene": "redub_dub_review",
+          "sel": "render",
+          "title": "Press Dub it",
+          "text": "Mimvox separates the old voice from the music, speaks the lines in your voice, mixes the two and writes the video.\nThis is the longest part. The progress and **Cancel** are above the button.",
+          "more": "dub-video#review"
+        },
+        {
+          "scene": "redub_dub_done_video",
+          "sel": [
+            "~ab-orig-main\\d+",
+            "~ab-res-main\\d+"
+          ],
+          "title": "Watch the result",
+          "text": "**Result** plays the dub, with its picture in the player bar. **Original** plays your file, so you can compare them.\nIf a line is wrong, press **Translate & dub** again and fix it in the review.",
+          "more": "dub-video#problems"
+        },
+        {
+          "scene": "redub_dub_done_video",
+          "sel": [
+            "~export-main\\d+",
+            "~reveal-main\\d+"
+          ],
+          "title": "Take the video",
+          "text": "The video is already saved. The folder button shows it: its name starts with edit_ and the date, in the outputs folder of your data folder. The audio is beside it under the same name.\n**Export as…** makes another format. If you publish the video, say that the voice is made by AI where the law or the platform expects it.",
+          "more": "dub-video#result"
+        }
+      ]
+    },
+    {
+      "id": "subtitles",
+      "title": "Add subtitles to a video",
+      "about": "From a video, or a sound file, to a video with the words on screen. The original sound stays.",
+      "steps": [
+        {
+          "scene": "redub_empty",
+          "sel": "drop-zone",
+          "title": "Open the file",
+          "text": "Open **Edit** and drop a video or an audio file on the window. You need no voice for this, and nothing more to install.\nThe file is not changed.",
+          "more": "edit#formats"
+        },
+        {
+          "scene": "redub_file",
+          "sel": "mode-subtitles",
+          "title": "Choose Subtitle video",
+          "text": "This mode keeps the original sound and draws the text into the picture. For subtitles in another language with a new voice, use **Translate & dub** instead.",
+          "more": "subtitles#dubbed"
+        },
+        {
+          "scene": "redub_subtitles_transcript",
+          "sel": "subtitles-transcription-head",
+          "title": "Write down the speech",
+          "text": "Set **Spoken language**, or leave it on **Auto-detect**, and press **Transcribe**.\nThe picture shows the moment after: these settings fold into the **Transcription** line you see here, and the text appears below. **Change** opens them again. **Transcribe again** replaces your edits.",
+          "more": "subtitles#make"
+        },
+        {
+          "scene": "redub_subtitles_transcript",
+          "sel": [
+            "seg-text-1",
+            "seg-del-4"
+          ],
+          "title": "Fix the words",
+          "text": "Click a line and correct it, names first. The trash button removes a line you do not want. An empty line is skipped.",
+          "more": "subtitles#make"
+        },
+        {
+          "scene": "redub_subtitles_transcript",
+          "sel": [
+            "seg-times-1",
+            "seg-times-4"
+          ],
+          "title": "Adjust the times if needed",
+          "text": "Each line has a start and an end. Type seconds or m:ss, for example 0:29.4. A time that cannot be used turns orange.\n**Transcribed times** brings the first times back.",
+          "more": "subtitles#times"
+        },
+        {
+          "scene": "redub_subtitles_transcript",
+          "sel": [
+            "subtitles-at",
+            "subtitles-picture"
+          ],
+          "title": "Choose the place and the picture",
+          "text": "**Bottom** is the usual place. **Top** keeps clear of subtitles the video already has.\nUnder **Pictures**, **Video** keeps the picture of your video. An audio file gets **Black** or **Photos**.",
+          "more": "subtitles#pictures"
+        },
+        {
+          "scene": "redub_subtitles_photos",
+          "sel": "subtitles-photos-box",
+          "title": "Add photos to a sound file",
+          "text": "Only if you chose **Photos**: the file chooser opens at once, and **Add photos…** adds more. They change at even intervals until you type start times. Drag a photo to move it.\n**Fade in and between** makes the changes soft.",
+          "more": "subtitles#photos"
+        },
+        {
+          "scene": "redub_subtitles_file",
+          "sel": "export-menu",
+          "title": "Save a subtitle file, if you need one",
+          "text": "For YouTube or a player, press **Save subtitles…** and pick **SRT**, **WebVTT** or **SBV**. Nothing is drawn into the picture then.\nIf the file is all you need, you are done here.",
+          "more": "subtitles#file"
+        },
+        {
+          "scene": "redub_subtitles_transcript",
+          "sel": "render",
+          "title": "Press Make video",
+          "text": "The words are drawn into the picture, so it is encoded again. The sound stays as it is.\nWhile other work runs, the button says **Add to queue**.",
+          "more": "subtitles#result"
+        },
+        {
+          "scene": "redub_subtitles_done",
+          "sel": [
+            "~ab-orig-main\\d+",
+            "~ab-res-main\\d+",
+            "~reveal-main\\d+"
+          ],
+          "title": "Watch it and take the file",
+          "text": "**Result** plays the video in the app. The folder button shows the file in the outputs folder.\n**Export as…** makes another format. The video is also in **Results**, marked **Subtitled**.",
+          "more": "subtitles#result"
+        }
+      ]
+    },
+    {
+      "id": "respeak",
+      "title": "Fix or re-speak a recording",
+      "about": "Change a wrong word or take out a line, and have your voice say the text again.",
+      "steps": [
+        {
+          "scene": "redub_empty",
+          "sel": "voice-pill",
+          "title": "Choose your voice",
+          "text": "You need a voice first, trained or not: make one in **Voice**. Pick it at the top right of the window, then open **Edit**.\nClone only your own voice, or a voice whose owner gave you explicit permission. The same goes for the recording you put in.",
+          "more": "consent-privacy#whose-voice"
+        },
+        {
+          "scene": "redub_empty",
+          "sel": "drop-zone",
+          "title": "Open the recording",
+          "text": "Drop an audio or video file on the window, or press **Choose file…**. The original is never changed.",
+          "more": "edit#formats"
+        },
+        {
+          "scene": "redub_file",
+          "sel": "mode-respeak",
+          "title": "Choose Re-speak",
+          "text": "**Re-speak** says the whole text again, in the delivery of your own voice.\nIf the words are right and only the voice should change, use **Convert voice**: it keeps the original performance.",
+          "more": "convert-respeak#which"
+        },
+        {
+          "scene": "redub_transcribing",
+          "sel": [
+            "=Spoken language", "respeak-from",
+            "cancel-transcribe"
+          ],
+          "title": "Get the text",
+          "text": "Leave **Spoken language** on **Auto-detect**, or set it. To hear the text in another language, tick **Translate the transcript**. That needs the Translation module, about 1.6 GB.\nThen press **Transcribe**. The picture shows the moment after: the progress is where the button was, and **Cancel** stops it.",
+          "more": "convert-respeak#respeak"
+        },
+        {
+          "scene": "redub_transcript",
+          "sel": [
+            "seg-text-1",
+            "seg-del-4"
+          ],
+          "title": "Change the words",
+          "text": "Click a line and type. The trash button removes a line, and an empty line is skipped. Speech marks such as [laugh] work here.\nYour edits are kept when you open another file or restart the app.",
+          "more": "convert-respeak#respeak-options"
+        },
+        {
+          "scene": "redub_respeak_timing_keep",
+          "sel": "redub-fold-panel",
+          "title": "Choose the timing",
+          "text": "Press **Change** on the **Output** line. For an audio file **Keep original timing** is off at first: your natural pace, and the length may change. Tick it to fit each line into its original time. Speech may then be sped up.\nA video result always keeps the timing.",
+          "more": "dub-video#timing"
+        },
+        {
+          "scene": "redub_transcript",
+          "sel": "render",
+          "title": "Press Render",
+          "text": "Your voice speaks the lines one after the other. While something else is being made, the button says **Add to queue**.",
+          "more": "edit#queue"
+        },
+        {
+          "scene": "redub_rendering",
+          "sel": [
+            "n~Speaking part.*",
+            "cancel-render"
+          ],
+          "title": "Wait for the parts",
+          "text": "The line counts the parts that are spoken. You can use other tabs meanwhile. **Cancel** stops the job, and your lines stay.",
+          "more": "edit#queue"
+        },
+        {
+          "scene": "redub_transcript",
+          "sel": [
+            "~ab-orig-h\\d+",
+            "~ab-res-h\\d+"
+          ],
+          "title": "Compare the two",
+          "text": "The new recording is in **Results**, and a card with the same buttons opens above **Render**. **Original** and **Result** play the two in the player bar.\nIf a line does not sound right, change it and press **Render** again. Each time you get a new result.",
+          "more": "convert-respeak#result"
+        },
+        {
+          "scene": "redub_transcript",
+          "sel": [
+            "~export-h\\d+",
+            "~reveal-h\\d+"
+          ],
+          "title": "Take the file",
+          "text": "The result is already saved in the outputs folder of your data folder. The folder button shows it.\n**Export as…** saves a copy as MP3, FLAC and other formats, or as a video.",
+          "more": "results#export"
+        }
+      ]
+    }
+  ]
+}

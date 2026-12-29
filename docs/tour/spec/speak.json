@@ -1,0 +1,1355 @@
+{
+  "screens": [
+    {
+      "id": "speak",
+      "area": "Speak",
+      "title": "Speak",
+      "scene": "speak_done",
+      "about": "Reads any text in the voice you picked. Here a text is ready, and three results are already made.",
+      "groups": [
+        {
+          "title": "The text",
+          "pins": [
+            {
+              "sel": "speak-text-scroll",
+              "name": "Text box",
+              "what": "Type or paste what the voice should say. What you typed is still there after a restart.",
+              "more": "speak#generate"
+            },
+            {
+              "sel": "speak-*do",
+              "name": "Undo and Redo",
+              "what": "Take back a change, or bring it back. They also undo a clear or an opened file. The keys are Ctrl+Z, and Ctrl+Shift+Z or Ctrl+Y; on a Mac, Cmd instead of Ctrl.",
+              "more": "speak#edit-text"
+            },
+            {
+              "sel": "speak-clear",
+              "what": "Empties the text box. Undo brings the text back.",
+              "more": "speak#edit-text"
+            },
+            {
+              "sel": "speak-open-file",
+              "name": "Open text file",
+              "what": "Opens TXT, Markdown, HTML, RTF, EPUB, FB2, DOCX, ODT, a PDF with a text layer, or SRT and VTT subtitles. Up to about 5,000 words replace what is in the text box. A longer text opens in **Book**.",
+              "more": "speak#file"
+            },
+            {
+              "sel": "speak-marks",
+              "name": "Marks",
+              "what": "Opens the list of marks that change how the text is read: a laugh, a whisper, a slower pace. The one you pick goes in at the cursor.",
+              "go": "speak-marks"
+            },
+            {
+              "sel": "speak-mode-*",
+              "name": "Text or Book",
+              "what": "**Text** reads what is in the box. **Book** reads a whole book, chapter by chapter.",
+              "go": "book"
+            }
+          ]
+        },
+        {
+          "title": "Voice and start",
+          "pins": [
+            {
+              "sel": [
+                "speaking-as-name",
+                "=Trained"
+              ],
+              "name": "Speaking as",
+              "what": "The voice that speaks. Change it at the top right of the window. **Trained** means it has a model made from its recordings; **Zero-shot** means it speaks from its reference clip alone.",
+              "more": "voices#states"
+            },
+            {
+              "sel": "speak-ref-media",
+              "name": "More recordings of this voice",
+              "what": "Opens **Voices** and asks for audio or video of the same person. Mimvox cleans the files and makes a new reference clip from them. Use only your own voice, or one whose owner gave explicit permission.",
+              "more": "voices#other-recordings"
+            },
+            {
+              "sel": "n~Ctrl\\+Enter to generate.*",
+              "name": "Length of the speech",
+              "what": "The number of words and about how long the speech will be. For more than a minute of speech, also how long it takes to make, once Mimvox can tell. When the queue is paused because a model does not fit in memory, the reason is here.",
+              "more": "speak#generate"
+            },
+            {
+              "sel": "autoplay",
+              "name": "Autoplay",
+              "what": "On: new speech plays by itself. Off: it waits in **Results** until you press play. The same switch is in the **Queue** tab and in **Settings**.",
+              "more": "speak#autoplay"
+            },
+            {
+              "sel": "generate",
+              "what": "Makes the speech, also with Ctrl+Enter, or Cmd+Enter on a Mac. It plays while the rest is made and is saved by itself. While something else is being made or waits, the button says **Add to queue**.",
+              "go": "speak-generating"
+            }
+          ]
+        },
+        {
+          "title": "Style",
+          "pins": [
+            {
+              "sel": [
+                "=Language",
+                "speak-lang-chip"
+              ],
+              "name": "Language",
+              "what": "The language the text is written in, one of up to 70: your voice models decide. It starts as the language the voice was recorded in, and your choice is remembered for each voice. Mimvox does not translate the text here.",
+              "go": "speak-language"
+            },
+            {
+              "sel": [
+                "=Speed",
+                "speed-hit"
+              ],
+              "name": "Speed",
+              "what": "From 0.8× to 1.3×, 1.00× at first. It is relative to the pace of the reference clip, the short recording the voice is copied from.",
+              "more": "speak#style"
+            },
+            {
+              "sel": [
+                "=Expressiveness",
+                "expr-hit"
+              ],
+              "name": "Expressiveness",
+              "what": "0.80 at first. Lower is flatter and steadier. Higher varies the phrasing and the pauses more. VoxCPM2, dots.tts and HolosTTS do not use it, so it is not shown with them.",
+              "more": "speak#style"
+            },
+            {
+              "sel": [
+                "=Voice match",
+                "match-hit"
+              ],
+              "name": "Voice match",
+              "what": "How strongly a trained voice pulls the sound towards your recordings, 1.00 at first. In a language the voice was not recorded in, it goes no higher than 0.3, so that the words stay clear.",
+              "more": "speak#style"
+            },
+            {
+              "sel": [
+                "=Quality",
+                "quality-pick-*"
+              ],
+              "name": "Quality",
+              "what": "**Best** has the richest detail. **Fast** is slightly less clean and, with OmniVoice, about twice as fast. Not every voice model has this choice.",
+              "more": "speak#style"
+            },
+            {
+              "sel": "side-toggle",
+              "what": "Hides the side panel for more room, or brings it back. It appears when the pointer is at the right edge of the window.",
+              "more": "speak#side-panel"
+            }
+          ]
+        },
+        {
+          "title": "Results",
+          "pins": [
+            {
+              "sel": "=3",
+              "name": "Number of results",
+              "what": "How many results the list shows, the newest first. It starts with your latest 50; a + means there are more, and **Show older** at the bottom of the list loads them.",
+              "more": "results#find"
+            },
+            {
+              "sel": "speak-refresh",
+              "name": "Reload",
+              "what": "Reads the outputs folder again, so files that you added, renamed or deleted show or leave at once. Opening Speak does the same.",
+              "more": "results#own-files"
+            },
+            {
+              "sel": "speak-outfmt",
+              "name": "Save as",
+              "what": "The format of new results, WAV at first. It applies from the next result on, in Speak and in Edit.",
+              "go": "speak-save-as"
+            },
+            {
+              "sel": "~play\\d+",
+              "what": "Plays the result in the player bar. Press it again to pause.",
+              "go": "player"
+            },
+            {
+              "sel": [
+                "take-name",
+                "n~.* · made in .*"
+              ],
+              "name": "Text of the result",
+              "what": "The start of the text. Under it: the length of the speech and how long it took to make.",
+              "more": "results#find"
+            },
+            {
+              "sel": "~export-take\\d+",
+              "what": "Saves the result in another format, makes a video of it, or saves its text as subtitles. The result itself stays as it is. In Commercial mode it is greyed out for a result made in Personal mode.",
+              "go": "speak-export"
+            },
+            {
+              "sel": "~reveal\\d+",
+              "what": "Shows the file in your file manager.",
+              "more": "results#find"
+            },
+            {
+              "sel": "~open\\d+",
+              "what": "Opens the file in your default player.",
+              "more": "results#find"
+            },
+            {
+              "sel": "~trash-take\\d+",
+              "what": "Deletes the result. It asks first.",
+              "go": "speak-delete"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "speak-marks",
+      "area": "Speak",
+      "title": "Marks menu",
+      "scene": "speak_marks_menu",
+      "about": "Inserts a mark at the cursor. Which marks you can use depends on the voice model: here it is OmniVoice, which makes sounds but does not use the styles.",
+      "region": [
+        552,
+        122,
+        260,
+        673
+      ],
+      "ignore": [
+        ".*-scrim",
+        ".*-panel"
+      ],
+      "groups": [
+        {
+          "title": "The text",
+          "pins": [
+            {
+              "sel": [
+                38,
+                706,
+                512,
+                20
+              ],
+              "name": "Marks left out",
+              "what": "Names the marks in your text that the chosen model does not use and, when it can, a model that does. In the text these marks are greyed out, and the speech leaves them out. The marks that the model uses are highlighted.",
+              "more": "speech-marks#model"
+            }
+          ]
+        },
+        {
+          "title": "Help",
+          "pins": [
+            {
+              "sel": "speak-marks-guide",
+              "what": "Opens a short guide to marks, word stress and phonemes.",
+              "go": "speak-marks-guide"
+            }
+          ]
+        },
+        {
+          "title": "Sounds",
+          "pins": [
+            {
+              "sel": "speak-mark-laugh",
+              "what": "Inserts [laugh]: a laugh in that place. Of the voice models, only OmniVoice makes the sounds of this group.",
+              "more": "speech-marks#list"
+            },
+            {
+              "sel": "speak-mark-sigh",
+              "what": "Inserts [sigh]: a sigh in that place.",
+              "more": "speech-marks#list"
+            },
+            {
+              "sel": "speak-mark-oh",
+              "what": "Inserts [oh]: a surprised \"oh\".",
+              "more": "speech-marks#list"
+            },
+            {
+              "sel": "speak-mark-ah",
+              "what": "Inserts [ah]: a surprised \"ah\".",
+              "more": "speech-marks#list"
+            },
+            {
+              "sel": "speak-mark-hmm",
+              "what": "Inserts [hmm]: a displeased \"hmm\".",
+              "more": "speech-marks#list"
+            }
+          ]
+        },
+        {
+          "title": "Style",
+          "pins": [
+            {
+              "sel": "speak-marks-styles-unused",
+              "name": "Not used by this model",
+              "what": "A yellow line under the name of a group says that the chosen model does not use it, and names an installed model that does, if there is one. The marks of that group are greyed out until you change **Model** in the Style panel: OmniVoice has the sounds, VoxCPM2 and ZONOS3-Mini the styles.",
+              "more": "speech-marks#model"
+            },
+            {
+              "sel": "speak-mark-whisper",
+              "what": "Inserts [whisper]: a whisper from the mark to the end of its sentence. VoxCPM2 and ZONOS3-Mini use the styles.",
+              "more": "speech-marks#list"
+            },
+            {
+              "sel": "speak-mark-shout",
+              "what": "Inserts [shout]: the rest of the sentence is shouted.",
+              "more": "speech-marks#list"
+            },
+            {
+              "sel": "speak-mark-sad",
+              "what": "Inserts [sad]: the rest of the sentence sounds sad.",
+              "more": "speech-marks#list"
+            },
+            {
+              "sel": "speak-mark-happy",
+              "what": "Inserts [happy]: the rest of the sentence sounds happy.",
+              "more": "speech-marks#list"
+            },
+            {
+              "sel": "speak-mark-angry",
+              "what": "Inserts [angry]: the rest of the sentence sounds angry.",
+              "more": "speech-marks#list"
+            }
+          ]
+        },
+        {
+          "title": "Speed",
+          "pins": [
+            {
+              "sel": "speak-mark-slow",
+              "what": "Inserts [slow]: a slower pace from the mark to the end of its sentence. Every voice model uses the two speeds.",
+              "more": "speech-marks#list"
+            },
+            {
+              "sel": "speak-mark-fast",
+              "what": "Inserts [fast]: a faster pace from the mark to the end of its sentence.",
+              "more": "speech-marks#list"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "speak-marks-guide",
+      "area": "Speak",
+      "title": "How marks work",
+      "scene": "speak_guide_uk",
+      "about": "A short guide inside the app: how to write marks, word stress and phonemes in your text.",
+      "region": [
+        472,
+        122,
+        340,
+        644
+      ],
+      "ignore": [
+        ".*-scrim",
+        ".*-panel",
+        "autoplay"
+      ],
+      "groups": [
+        {
+          "title": "The guide",
+          "pins": [
+            {
+              "sel": "speak-guide-back",
+              "what": "Goes back to the list of marks.",
+              "go": "speak-marks"
+            },
+            {
+              "sel": [
+                "=Speech marks",
+                "n~When the chosen model.*"
+              ],
+              "name": "Speech marks",
+              "what": "A mark is an English word in square brackets, whatever the language of the text. You can also type it yourself. A sound plays in its place; a style or a speed lasts to the end of the sentence.",
+              "more": "speech-marks#write"
+            },
+            {
+              "sel": [
+                "=Word stress",
+                "n~In the text box.*"
+              ],
+              "name": "Word stress",
+              "what": "Three ways to mark the stressed vowel in Ukrainian, Russian and Belarusian: a + before it, a capital, or an acute accent. Mark only the words that come out wrong.",
+              "more": "word-stress#ways"
+            },
+            {
+              "sel": [
+                "=Phonemes",
+                "=[B EY1 S]"
+              ],
+              "name": "Phonemes",
+              "what": "OmniVoice reads English phonemes in square brackets as you write them. Use this for a word it says wrongly.",
+              "more": "speech-marks#brackets"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "speak-language",
+      "area": "Speak",
+      "title": "Language picker",
+      "scene": "speak_language_picker",
+      "about": "Choose the language the text is written in. A wrong language is a common reason for speech that sounds like gibberish.",
+      "region": [
+        950,
+        164,
+        330,
+        425
+      ],
+      "ignore": [
+        ".*-scrim",
+        ".*-panel",
+        "lang-.*"
+      ],
+      "groups": [
+        {
+          "title": "Speak in",
+          "pins": [
+            {
+              "sel": "speak-lang-chip",
+              "name": "Language",
+              "what": "Shows the chosen language and opens the list. It is greyed out while you have no voice.",
+              "more": "other-languages#set"
+            },
+            {
+              "sel": "field",
+              "name": "Search languages",
+              "what": "Type a part of the name to find a language.",
+              "more": "other-languages#set"
+            },
+            {
+              "sel": "lang-list",
+              "name": "Languages",
+              "what": "The common languages come first, then all others. The list offers the languages of your installed voice models. When you picked a model by name, it offers only that model's.",
+              "more": "other-languages#set"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "speak-text-language",
+      "area": "Speak",
+      "title": "Text in another language",
+      "scene": "speak_text_language",
+      "about": "A yellow note under Language appears when the text looks like another language than the one you chose.",
+      "region": [
+        1006,
+        166,
+        276,
+        90
+      ],
+      "groups": [
+        {
+          "title": "Language",
+          "pins": [
+            {
+              "sel": "n~This text looks like.*",
+              "name": "Language warning",
+              "what": "Names the language that the text seems to be in and the one that is chosen now.",
+              "more": "speak#style"
+            },
+            {
+              "sel": "speak-text-lang-switch",
+              "what": "Chooses the language of the text.",
+              "more": "other-languages#set"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "speak-other-language",
+      "area": "Speak",
+      "title": "Stress and accent hints",
+      "scene": "speak_language_uk_no_extension",
+      "about": "What the Style panel adds when a voice recorded in one language speaks another. Here a voice recorded in English reads Ukrainian.",
+      "region": [
+        990,
+        160,
+        310,
+        205
+      ],
+      "groups": [
+        {
+          "title": "The text",
+          "pins": [
+            {
+              "sel": "speak-stress",
+              "name": "Stress this vowel",
+              "what": "Puts an accent on the stressed vowel, or removes it. First put the cursor right before the vowel. It is there for Ukrainian, Russian and Belarusian, and greyed out when there is no vowel to act on. The keys are Ctrl+' or, on a Mac, Cmd+'.",
+              "more": "word-stress#button"
+            }
+          ]
+        },
+        {
+          "title": "Word stress",
+          "pins": [
+            {
+              "sel": [
+                "n~Wrong stress.*",
+                "n~Or put the caret.*"
+              ],
+              "name": "Stress hint",
+              "what": "How to correct a word with the wrong stress. Mark only the words that come out wrong: the model gets most of them right.",
+              "more": "word-stress#fix"
+            },
+            {
+              "sel": [
+                "n~Exact Ukrainian stress.*",
+                "install-line-ukrainian-go"
+              ],
+              "name": "Exact Ukrainian stress",
+              "what": "**Install** adds **Ukrainian speech** (about 1.5 GB). Its model, HolosTTS, then reads Ukrainian with the stress of every word written in. It does not work in Commercial mode.",
+              "more": "word-stress#exact"
+            }
+          ]
+        },
+        {
+          "title": "Accent",
+          "pins": [
+            {
+              "sel": "n~Voice recorded in.*",
+              "name": "Accent hint",
+              "what": "The voice keeps its sound but speaks with a slight accent of the language in its reference clip. A clip in the language of the text removes it.",
+              "more": "other-languages#why"
+            },
+            {
+              "sel": "speak-lang-ref",
+              "name": "Record a reference",
+              "what": "Opens **Voices**, where you record about 10 seconds in that language or import a recording. From then on the clip is used whenever the voice speaks that language.",
+              "more": "voices#languages"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "speak-designed-language",
+      "area": "Speak",
+      "title": "Clip for a designed voice",
+      "scene": "speak_language_designed",
+      "about": "Nobody can record a voice made in Design, so Mimvox makes the clip in the other language itself. Here a voice made in English reads Russian.",
+      "region": [
+        1006,
+        244,
+        276,
+        98
+      ],
+      "groups": [
+        {
+          "title": "Accent",
+          "pins": [
+            {
+              "sel": "n~Voice made in.*",
+              "name": "Accent hint",
+              "what": "The voice may carry the accent of the language it was made in. A short clip in the language of the text removes it.",
+              "more": "other-languages#why"
+            },
+            {
+              "sel": "speak-lang-make",
+              "name": "Make a clip",
+              "what": "Reads a short clip in the same voice with the voice model dots.tts. **Cancel** stops it. When dots.tts is not installed, **Install** is here instead.",
+              "more": "voices#designed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "speak-accent",
+      "area": "Speak",
+      "title": "Accent choice",
+      "scene": "speak_accent_foreign_ref_zero_shot",
+      "about": "Shown when the language is English and the voice has no English clip, but not with ZONOS3-Mini. Here the Native accent part is installed.",
+      "region": [
+        1000,
+        166,
+        290,
+        150
+      ],
+      "groups": [
+        {
+          "title": "Accent",
+          "pins": [
+            {
+              "sel": "speak-accent-pick-0",
+              "what": "A native speaker's recording sets the accent of the words, and they get the sound of your voice. It also replaces the manner of your own clip with a calm, read delivery. Chosen at first when it can be used.",
+              "more": "other-languages#accent-options"
+            },
+            {
+              "sel": "speak-accent-pick-1",
+              "what": "Speaks from your own clip, with its accent and your manner of speaking. **Add an English clip** then appears below.",
+              "more": "other-languages#accent-options"
+            },
+            {
+              "sel": [
+                "=Speaker",
+                "speak-accent-speaker-pick-*"
+              ],
+              "name": "Speaker",
+              "what": "Which native speaker sets the accent. **Auto** takes the one whose pitch is closest to yours; **Male** and **Female** always take that one.",
+              "more": "other-languages#accent-options"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "speak-accent-setup",
+      "area": "Speak",
+      "title": "Accent not set up yet",
+      "scene": "speak_accent_untrained",
+      "about": "The native accent needs the Native accent part or a trained voice. Without both, the Accent choice is greyed out.",
+      "region": [
+        1000,
+        166,
+        290,
+        234
+      ],
+      "groups": [
+        {
+          "title": "Accent",
+          "pins": [
+            {
+              "sel": "speak-accent-pick-*",
+              "name": "Accent",
+              "what": "Greyed out: the voice is not trained and the part **Native accent** is not installed. English gets the accent of your recordings.",
+              "more": "other-languages#accent-off"
+            },
+            {
+              "sel": "speak-accent-add-en",
+              "what": "Opens **Voices** to record or import a short clip of you speaking English. That clip then sets the accent, and you keep your own manner of speaking.",
+              "more": "voices#languages"
+            },
+            {
+              "sel": "install-line-native_accent-go",
+              "name": "Install the native accent",
+              "what": "Installs the part **Native accent** (1.1 GB). After that every voice can speak English with a native American accent, without training.",
+              "more": "other-languages#accent-trained"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "speak-model",
+      "area": "Speak",
+      "title": "Model menu",
+      "scene": "speak_model_menu",
+      "about": "Choose which voice model reads the text. The menu is there when two or more voice models are installed, and for Ukrainian also when HolosTTS is.",
+      "region": [
+        942,
+        219,
+        340,
+        425
+      ],
+      "ignore": [
+        ".*-scrim",
+        ".*-panel",
+        "speak-model-menu"
+      ],
+      "groups": [
+        {
+          "title": "Style",
+          "pins": [
+            {
+              "sel": "speak-model-chip",
+              "name": "Model",
+              "what": "Shows the chosen model and opens the menu. Book, and **Translate & dub** and **Re-speak** in Edit, use the same choice.",
+              "more": "voice-models#pick"
+            }
+          ]
+        },
+        {
+          "title": "The models",
+          "pins": [
+            {
+              "sel": "speak-model-auto",
+              "what": "Takes the installed model that speaks the chosen language most clearly by our measurements. Of equally clear ones it takes OmniVoice, then the faster one. For Ukrainian, HolosTTS stands above it when it is installed: it reads with exact word stress.",
+              "more": "voice-models#pick"
+            },
+            {
+              "sel": "speak-model-omnivoice",
+              "what": "One model for everything: all 70 languages, and sounds such as a laugh. It does not work in Commercial mode.",
+              "more": "voice-models#which"
+            },
+            {
+              "sel": "=Good",
+              "name": "Clarity",
+              "what": "How clearly the model speaks the chosen language: **Good**, **Fair** or **Weak**. A speech recogniser judged it, not a native speaker. Accent and closeness to the voice were not measured.",
+              "more": "voice-models#clarity"
+            },
+            {
+              "sel": "=7.8×",
+              "name": "Speed",
+              "what": "Speed: 7.8× means 7.8 seconds of speech made in one second on an RTX 4070 graphics card.",
+              "more": "voice-models#compare"
+            },
+            {
+              "sel": "speak-model-voxcpm",
+              "what": "30 languages. Your voice stays close to you in another language, and it uses the styles, such as a whisper. It is the slowest on a graphics card.",
+              "more": "voice-models#which"
+            },
+            {
+              "sel": "speak-model-chatterbox",
+              "what": "23 languages, very close to your voice in English. It also runs on a laptop with a 4 GB graphics card and 8 GB of RAM.",
+              "more": "voice-models#small-card"
+            },
+            {
+              "sel": "speak-model-zonos",
+              "what": "43 languages and the fastest. It uses the styles, such as a whisper or a shout, and reads with the accent of the language, not of your clip.",
+              "more": "voice-models#which"
+            },
+            {
+              "sel": "speak-model-dots",
+              "what": "53 languages, close to your voice. It also makes the clips in other languages for voices made in Design. Slow without a graphics card.",
+              "more": "voice-models#compare"
+            },
+            {
+              "sel": "speak-model-qwen",
+              "what": "10 languages, close to your voice. Slow without a graphics card.",
+              "more": "voice-models#compare"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "speak-normox",
+      "area": "Speak",
+      "title": "Normox",
+      "scene": "speak_normox",
+      "about": "Writes numbers, dates and units as words, so that they are read right. The panel is under Style, only for a language that Normox reads. Here five places in the text are already changed.",
+      "region": [
+        990,
+        480,
+        310,
+        330
+      ],
+      "groups": [
+        {
+          "title": "In the text",
+          "pins": [
+            {
+              "sel": "~[04]",
+              "name": "Not sure",
+              "what": "Yellow: Normox is not sure of this place. Click it to see other readings and pick the right one.",
+              "more": "normox#check"
+            },
+            {
+              "sel": "~[12]",
+              "name": "Replaced",
+              "what": "Green: the words were written into your text. Click the place to change it.",
+              "go": "speak-normox-place"
+            },
+            {
+              "sel": "3",
+              "name": "Highlighted",
+              "what": "Blue: your text stays as it is, and only the speech says the words. Click the place to change it.",
+              "more": "normox#whole"
+            }
+          ]
+        },
+        {
+          "title": "The panel",
+          "pins": [
+            {
+              "sel": "=5 places",
+              "name": "Changed places",
+              "what": "How many places Normox has changed. During the first use, the download of its models (27 MB) shows here; you can go on typing.",
+              "more": "normox#download"
+            },
+            {
+              "sel": "normox-to-check",
+              "name": "To check",
+              "what": "How many places Normox is not sure of. Press it to go to the next one. Read through the others too when a number matters: Normox can be wrong where it is sure.",
+              "more": "normox#check"
+            },
+            {
+              "sel": "normox-replace",
+              "name": "Replace, whole text",
+              "what": "Writes the words into the whole text: 5 km becomes five kilometers. Undo takes it back.",
+              "more": "normox#whole"
+            },
+            {
+              "sel": "normox-highlight",
+              "name": "Highlight, whole text",
+              "what": "Marks the places and leaves the text as you typed it. Places already replaced get back what you typed. Only the speech says the words.",
+              "more": "normox#whole"
+            },
+            {
+              "sel": [
+                "=While I type",
+                "normox-live-*"
+              ],
+              "name": "While I type",
+              "what": "**Replace** or **Highlight** does the same by itself, about a second after you stop typing or paste a text. **Off** stops it.",
+              "more": "normox#typing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "speak-normox-place",
+      "area": "Speak",
+      "title": "Normox: one place",
+      "scene": "speak_normox_menu",
+      "about": "The menu of a changed place. It opens when you click the place in the text.",
+      "region": [
+        205,
+        130,
+        130,
+        145
+      ],
+      "groups": [
+        {
+          "title": "The place",
+          "pins": [
+            {
+              "sel": "1",
+              "name": "A changed place",
+              "what": "The place you clicked. The menu of a highlighted place also shows the words that are spoken. When Normox is not sure, it lists the other readings to choose from.",
+              "more": "normox#check"
+            },
+            {
+              "sel": "speak-normox-replace",
+              "what": "Writes the words into the text. Greyed out here, because this place is already replaced.",
+              "more": "normox#check"
+            },
+            {
+              "sel": "speak-normox-highlight",
+              "what": "Puts back what you typed and marks it. Only the speech says the words.",
+              "more": "normox#check"
+            },
+            {
+              "sel": "speak-normox-back",
+              "what": "Puts back what you typed. **While I type** then leaves the place alone. **Replace** and **Highlight** for the whole text change it again.",
+              "more": "normox#part"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "speak-normox-part",
+      "area": "Speak",
+      "title": "Normox: selected text",
+      "scene": "speak_normox_selected",
+      "about": "Select a part of the text that has numbers, and these buttons appear beside it. A right-click on any selected text opens them too.",
+      "region": [
+        633,
+        168,
+        115,
+        139
+      ],
+      "groups": [
+        {
+          "title": "The selected part",
+          "pins": [
+            {
+              "sel": "speak-selected-replace",
+              "what": "Writes the words into the selected part only.",
+              "more": "normox#part"
+            },
+            {
+              "sel": "speak-selected-highlight",
+              "what": "Marks the numbers of the selected part, and only the speech says the words. Greyed out when it would change nothing, as here.",
+              "more": "normox#part"
+            },
+            {
+              "sel": "speak-selected-back",
+              "what": "Puts back what you typed in the selected part.",
+              "more": "normox#part"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "speak-generating",
+      "area": "Speak",
+      "title": "While speech is made",
+      "scene": "speak_buffering",
+      "about": "What the bottom of the text panel shows while a text is made. Here the sound has not started yet.",
+      "region": [
+        20,
+        655,
+        944,
+        140
+      ],
+      "groups": [
+        {
+          "title": "Progress",
+          "pins": [
+            {
+              "sel": [
+                "n~Getting ahead.*",
+                "n~Playback starts.*"
+              ],
+              "name": "Progress",
+              "what": "A long text is made in parts, and this is the part being made. **Getting ahead** means that playback waits until the rest can keep up. After that the speech plays while it is made.",
+              "more": "speak#long-text"
+            },
+            {
+              "sel": "=0:04",
+              "name": "Time",
+              "what": "How long the work has run. When helper computers take part, their number stands before it.",
+              "more": "helpers#speed"
+            }
+          ]
+        },
+        {
+          "title": "Controls",
+          "pins": [
+            {
+              "sel": "pb-mute",
+              "name": "Mute",
+              "what": "Turns the sound off and on.",
+              "more": "results#player"
+            },
+            {
+              "sel": "pb-volume",
+              "what": "The volume, so that you can set it before the first words play. Once they play, it is in the player bar.",
+              "more": "results#player"
+            },
+            {
+              "sel": "autoplay",
+              "name": "Autoplay",
+              "what": "Turn it off to have this speech wait in **Results**. Turn it on while speech is being made, and that speech plays from its beginning in its turn.",
+              "more": "speak#autoplay"
+            },
+            {
+              "sel": "add-to-queue",
+              "what": "Write the next text and press it: Mimvox makes it after the others, with the voice and settings chosen now. It is greyed out while the text box is empty.",
+              "more": "speak#queue"
+            },
+            {
+              "sel": "stop",
+              "what": "Ends the text that is being made. The part made so far is not saved in **Results**. The next one in the queue starts.",
+              "more": "queue#stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "speak-no-voice",
+      "area": "Speak",
+      "title": "No voice yet",
+      "scene": "speak_no_voice",
+      "about": "Speak before you have made a voice. Nothing can be read until you add one.",
+      "region": [
+        20,
+        730,
+        944,
+        65
+      ],
+      "ignore": [
+        "autoplay"
+      ],
+      "groups": [
+        {
+          "title": "Voice and start",
+          "pins": [
+            {
+              "sel": [
+                "=No voice selected",
+                "n~Add a voice first.*"
+              ],
+              "name": "No voice selected",
+              "what": "Says what is missing. If you have voices, pick one at the top right of the window.",
+              "more": "first-voice"
+            },
+            {
+              "sel": "go-record",
+              "what": "Opens **Voice**, where you make a voice from files or by reading aloud. Use only your own voice, or one whose owner gave explicit permission.",
+              "go": "record"
+            },
+            {
+              "sel": "generate",
+              "what": "Greyed out until a voice is chosen and there is a text.",
+              "more": "speak#generate"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "speak-save-as",
+      "area": "Speak",
+      "title": "Save as menu",
+      "scene": "speak_output_menu",
+      "about": "The format in which Speak and Edit save each new result. Results you already have stay as they are.",
+      "region": [
+        986,
+        105,
+        292,
+        370
+      ],
+      "ignore": [
+        ".*-scrim",
+        ".*-panel",
+        "speak-lang-chip"
+      ],
+      "groups": [
+        {
+          "title": "Save results as",
+          "pins": [
+            {
+              "sel": "outfmt-wav",
+              "what": "Uncompressed and best for editing. This is the format at first.",
+              "more": "results#save-as"
+            },
+            {
+              "sel": "outfmt-mp3",
+              "what": "Small files that play everywhere, saved at 320 kbps.",
+              "more": "results#save-as"
+            },
+            {
+              "sel": "outfmt-flac",
+              "what": "Lossless: every detail is kept, in about half the size of WAV.",
+              "more": "results#save-as"
+            },
+            {
+              "sel": "outfmt-ogg",
+              "what": "An open format, small and clean. Some detail is lost.",
+              "more": "results#save-as"
+            },
+            {
+              "sel": "outfmt-opus",
+              "what": "The best sound for its small size, saved at high quality.",
+              "more": "results#save-as"
+            },
+            {
+              "sel": "outfmt-m4a",
+              "what": "AAC, for Apple devices and video tools, saved at high quality.",
+              "more": "results#save-as"
+            },
+            {
+              "sel": "outfmt-aiff",
+              "what": "Uncompressed, for Apple audio tools.",
+              "more": "results#save-as"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "speak-export",
+      "area": "Speak",
+      "title": "Export a result",
+      "scene": "speak_export_menu",
+      "about": "Saves a copy of one result in the format you pick. Here Opus is picked. Your last choice is remembered.",
+      "region": [
+        840,
+        170,
+        306,
+        400
+      ],
+      "ignore": [
+        ".*-scrim",
+        ".*-panel",
+        "export-take\\d+",
+        "reveal\\d+",
+        "open\\d+",
+        "trash-take\\d+",
+        "play\\d+",
+        "speed-hit",
+        "expr-hit",
+        "match-hit",
+        "speak-refresh"
+      ],
+      "groups": [
+        {
+          "title": "Audio",
+          "pins": [
+            {
+              "sel": "export-fmt-wav",
+              "what": "Uncompressed. Best for editing.",
+              "more": "results#export"
+            },
+            {
+              "sel": "export-fmt-mp3",
+              "what": "Small files that play everywhere.",
+              "more": "results#export"
+            },
+            {
+              "sel": "export-fmt-flac",
+              "what": "Lossless, about half the size of WAV.",
+              "more": "results#export"
+            },
+            {
+              "sel": "export-fmt-ogg",
+              "what": "An open format, small and clean. Some detail is lost.",
+              "more": "results#export"
+            },
+            {
+              "sel": "export-fmt-opus",
+              "what": "The best sound for its small size.",
+              "more": "results#export"
+            },
+            {
+              "sel": "export-fmt-m4a",
+              "what": "AAC, for Apple devices and video tools.",
+              "more": "results#export"
+            },
+            {
+              "sel": "export-fmt-aiff",
+              "what": "Uncompressed, for Apple audio tools.",
+              "more": "results#export"
+            }
+          ]
+        },
+        {
+          "title": "Video",
+          "pins": [
+            {
+              "sel": [
+                "export-fmt-mp4",
+                "export-fmt-mkv",
+                "export-fmt-webm",
+                "export-fmt-mov"
+              ],
+              "name": "Video formats",
+              "what": "Makes a video of the result: the speech with a black picture or your photos, and with subtitles if you want them.",
+              "go": "speak-export-video"
+            }
+          ]
+        },
+        {
+          "title": "Subtitles",
+          "pins": [
+            {
+              "sel": "export-fmt-srt",
+              "what": "The text as subtitles for YouTube, players and video editors.",
+              "more": "results#subtitles"
+            },
+            {
+              "sel": "export-fmt-vtt",
+              "what": "The text as subtitles for YouTube and web players.",
+              "more": "results#subtitles"
+            },
+            {
+              "sel": "export-fmt-sbv",
+              "what": "The text in YouTube's own subtitle format.",
+              "more": "results#subtitles"
+            }
+          ]
+        },
+        {
+          "title": "Save",
+          "pins": [
+            {
+              "sel": "export-quality-*",
+              "name": "Quality",
+              "what": "For MP3, OGG, Opus and M4A. For MP3, **High**, **Standard** and **Small** are 320, 192 and 128 kbps. The other audio formats keep every detail, so they have no quality to choose.",
+              "more": "results#export"
+            },
+            {
+              "sel": "export-cancel",
+              "what": "Closes the menu and saves nothing.",
+              "more": "results#export"
+            },
+            {
+              "sel": "export-go",
+              "name": "Export",
+              "what": "Asks where to save the file. One export runs at a time. What you made in Personal mode cannot be exported in Commercial mode.",
+              "more": "results#export"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "speak-export-video",
+      "area": "Speak",
+      "title": "Export as a video",
+      "scene": "redub_export_video",
+      "about": "Turns a sound into a video, for example for YouTube. The menu is the same in Speak, Edit and Design; here it lies over Edit. A video made in Edit keeps its own picture, so there **Pictures** is missing.",
+      "region": [
+        398,
+        10,
+        408,
+        625
+      ],
+      "ignore": [
+        ".*-scrim",
+        ".*-panel",
+        "export-fmt-(wav|mp3|flac|ogg|opus|m4a|aiff|srt|vtt|sbv)",
+        "export-photo-in-.*",
+        "mode-.*"
+      ],
+      "groups": [
+        {
+          "title": "Format",
+          "pins": [
+            {
+              "sel": "export-fmt-mp4",
+              "what": "Plays on phones, in browsers and in editors.",
+              "more": "results#video"
+            },
+            {
+              "sel": "export-fmt-mkv",
+              "what": "An open container, for players like VLC.",
+              "more": "results#video"
+            },
+            {
+              "sel": "export-fmt-webm",
+              "what": "An open format for the web.",
+              "more": "results#video"
+            },
+            {
+              "sel": "export-fmt-mov",
+              "what": "For Apple devices and video editors.",
+              "more": "results#video"
+            }
+          ]
+        },
+        {
+          "title": "Subtitles",
+          "pins": [
+            {
+              "sel": "checkbox",
+              "what": "Shows the spoken text in the picture. The lines are timed from the text of the result.",
+              "more": "results#video"
+            },
+            {
+              "sel": "export-sub-at-*",
+              "name": "Place of the subtitles",
+              "what": "Where the subtitles stand: **Bottom** or **Top**.",
+              "more": "results#video"
+            }
+          ]
+        },
+        {
+          "title": "Pictures",
+          "pins": [
+            {
+              "sel": "export-picture-*",
+              "name": "Black or photos",
+              "what": "**Black** leaves the picture black. **Photos** shows your photos one after another; the first time, it asks for the files. The list is emptied when you open this menu for another result.",
+              "more": "results#video"
+            },
+            {
+              "sel": "~export-photo-grip-\\d+",
+              "name": "Order",
+              "what": "Drag it to move the photo. The start times stay where they are, so the photo takes the time of its new place.",
+              "more": "results#photos"
+            },
+            {
+              "sel": "~export-photo-replace-\\d+",
+              "name": "Replace a photo",
+              "what": "Swaps the photo for another file.",
+              "more": "results#photos"
+            },
+            {
+              "sel": "~export-photo-at-[2-9]",
+              "name": "Start time",
+              "what": "When the photo appears, in seconds or as m:ss. Each photo has to start after the one above it. At first the photos change at even intervals. After you typed a time, **Even starts** spreads them evenly again. The first photo always shows from the start.",
+              "more": "results#photos"
+            },
+            {
+              "sel": "~export-photo-rm-\\d+",
+              "name": "Remove a photo",
+              "what": "Takes the photo out of the video. The file stays on your disk.",
+              "more": "results#photos"
+            },
+            {
+              "sel": "export-photos-add",
+              "name": "Add photos",
+              "what": "Adds photos to the end of the list. Each keeps its shape, on a blurred copy of itself that fills the 1920×1080 frame.",
+              "more": "results#photos"
+            },
+            {
+              "sel": [
+                "=Fade in and between",
+                "export-photos-fade"
+              ],
+              "name": "Fade in and between",
+              "what": "Fades the first photo in from black and each photo into the next, over 0.6 seconds. Off at first.",
+              "more": "results#photos"
+            }
+          ]
+        },
+        {
+          "title": "Save",
+          "pins": [
+            {
+              "sel": "export-cancel",
+              "what": "Closes the menu and saves nothing.",
+              "more": "results#video"
+            },
+            {
+              "sel": "export-go",
+              "name": "Export",
+              "what": "Asks where to save the video, then shows the progress. It goes on when you press **Hide**; **Cancel export** stops it. One export runs at a time.",
+              "more": "results#video"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "speak-delete",
+      "area": "Speak",
+      "title": "Delete a result",
+      "scene": "speak_trash_confirm",
+      "about": "The question that takes the place of the buttons of a result after you press its trash button.",
+      "region": [
+        1006,
+        680,
+        276,
+        38
+      ],
+      "groups": [
+        {
+          "title": "Results",
+          "pins": [
+            {
+              "sel": "=Delete this result?",
+              "name": "The question",
+              "what": "Appears in the row of the result that you want to delete.",
+              "more": "results#delete"
+            },
+            {
+              "sel": "~trash-yes-.*",
+              "what": "Removes the saved file from the outputs folder. This cannot be undone. If the result is playing, it stops. Copies that you exported elsewhere stay.",
+              "more": "results#delete"
+            },
+            {
+              "sel": "~trash-no-.*",
+              "what": "Keeps the result.",
+              "more": "results#delete"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "speak-message",
+      "area": "Speak",
+      "title": "Messages",
+      "scene": "speak_toast_long",
+      "about": "Short messages of the app appear at the top of the window, on every screen. This one follows speech made from a clip in another language.",
+      "region": [
+        340,
+        70,
+        640,
+        54
+      ],
+      "groups": [
+        {
+          "title": "Message",
+          "pins": [
+            {
+              "sel": "toast1",
+              "name": "Message",
+              "what": "Says what was done, what went wrong or what would make the speech better. It leaves by itself after some seconds, and a click closes it at once.",
+              "more": "other-languages#problems"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "paths": []
+}

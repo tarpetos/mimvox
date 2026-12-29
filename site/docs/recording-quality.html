@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get a clean recording | Mimvox docs</title>
+<meta name="description" content="Set up the room and the microphone, understand what Mimvox says about a take, and remove background noise from a recording.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/recording-quality">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Get a clean recording">
+<meta property="og:description" content="Set up the room and the microphone, understand what Mimvox says about a take, and remove background noise from a recording.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/recording-quality">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="recording-quality">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Get a clean recording</h1>
+      <p class="lede">A voice is only as good as its recording: noise, echo and a flat reading are all copied. Set up the room and the microphone first, then let the app check every take.</p>
+
+      <h2 id="before">Before you record</h2>
+      <div class="table">
+        <table>
+          <tr><th>What</th><th>Do this</th></tr>
+          <tr><td><strong>Microphone</strong></td><td>Use a headset or a desk or USB microphone, and the same one for every part and every later session. If you can, turn off noise suppression, voice enhancement, automatic gain and echo cancellation in the system and in the microphone's software.</td></tr>
+          <tr><td><strong>Room</strong></td><td>Quiet, small and soft: a bedroom with a bed and curtains is better than a bathroom or an empty office. Close the window. Switch off fans, air conditioning, music and notifications. Keep away from the fridge and the computer's fan.</td></tr>
+          <tr><td><strong>Distance</strong></td><td>15-20 cm, a hand's width and a half. Put the microphone a little to the side of your mouth, so that "p" and "b" do not pop. Keep the same distance all the time.</td></tr>
+          <tr><td><strong>Posture</strong></td><td>Sit comfortably and drink some water first. Do not lean towards the microphone and away from it.</td></tr>
+          <tr><td><strong>Voice</strong></td><td>Speak the way the clone should speak: your natural accent and pace, with the ups and downs of real speech. A flat reading makes a flat voice. Small mistakes are fine; keep going.</td></tr>
+        </table>
+      </div>
+      <ul>
+        <li>Record one sentence first and listen to it on headphones. Fix what you hear before the real recording.</li>
+        <li>Read all parts in one session if you can. If you split them up, keep the same microphone, distance and room.</li>
+        <li>Record when you feel normal. A voice changes when you are tired, ill or have just woken up.</li>
+      </ul>
+
+      <h2 id="verdicts">What the app says about a take</h2>
+      <p>Every take is checked as soon as you stop: its length, peak level, clipping (sound too loud for the microphone, cut off and distorted), loudness, background noise, the distance between speech and noise, and silence. You get one of three answers:</p>
+      <div class="table">
+        <table>
+          <tr><th>Answer</th><th>What it means</th><th>What to do</th></tr>
+          <tr><td><strong>Sounds good</strong></td><td>No problems. The take is saved.</td><td>Nothing: the next part opens by itself.</td></tr>
+          <tr><td><strong>Usable, with notes</strong></td><td>The take is saved, with advice.</td><td>Read the notes. Press <strong>Continue</strong> to go on, or <strong>Record again</strong> for a better take.</td></tr>
+          <tr><td><strong>Please record again</strong></td><td>The take is <em>Not saved</em>: it is too short, too quiet, clipped, too noisy, mostly silence, or has no clear speech.</td><td>Fix the cause and press <strong>Record again</strong>.</td></tr>
+        </table>
+      </div>
+      <figure class="shot"><img src="../screenshots/usage-record-issues.png" alt="Part 3 of 5 with the answer Usable, with notes, two lines of advice, the Continue button, and the Original and No noise switch next to Play take" loading="lazy"><figcaption>A saved take with notes.</figcaption></figure>
+
+      <h2 id="advice">What each note means</h2>
+      <div class="table">
+        <table>
+          <tr><th>The note begins with</th><th>What to do</th></tr>
+          <tr><td><em>Clipping</em></td><td>Move back from the microphone or lower the input volume, and record the part again. Clipped sound cannot be repaired.</td></tr>
+          <tr><td><em>Too quiet</em> or <em>Very quiet</em></td><td>Move closer or raise the input volume. A quiet take is made louder later, but its noise becomes louder too.</td></tr>
+          <tr><td><em>Background noise</em></td><td>Find the source: a fan, a buzzing charger, the street. Use a quieter room or a closer microphone, or try <a href="#noise">No noise</a>.</td></tr>
+          <tr><td><em>Too short</em>, <em>Very short take</em> or <em>Shorter than expected</em></td><td>Read the whole text of the part.</td></tr>
+          <tr><td><em>Mostly silence</em> or <em>A lot of silence</em></td><td>Read steadily, with only the natural pauses between sentences. Leave no long gap at the start or the end.</td></tr>
+          <tr><td><em>No clear speech found</em></td><td>Check that the right microphone is chosen and not muted: the bar of the <a href="record#microphone">level test</a> must move when you speak.</td></tr>
+          <tr><td><em>Low sample rate</em></td><td>Record at 44.1 kHz or 48 kHz if you can. This is a setting of the microphone or of the program that made the file.</td></tr>
+        </table>
+      </div>
+
+      <h2 id="again">Record a part again</h2>
+      <ol class="steps">
+        <li>Select the part in the <strong>Parts</strong> list.</li>
+        <li>Press <strong>Play take</strong> to hear what is there.</li>
+        <li>Press <strong>Record again</strong> and read the part. The new take replaces the older one.</li>
+      </ol>
+      <p>Do this as soon as the check complains, not after training.</p>
+
+      <h2 id="noise">Remove background noise from a take</h2>
+      <p>A saved take has a switch next to <strong>Play take</strong>: <strong>Original | No noise</strong>.</p>
+      <ul>
+        <li><strong>No noise</strong> uses a copy of the take without the background noise: a fan, hum, the street, people talking nearby. Training, the reference clip (the sample that the voice is cloned from) and Speak then all use this copy.</li>
+        <li><strong>Original</strong> brings the recording back as it was.</li>
+      </ul>
+      <p>Switch while the take plays to compare the two: it goes on at the same place. The take is checked again each time, so a note about background noise can go away.</p>
+      <p>The copy can sound slightly flatter than the recording. On a clean recording, keep <strong>Original</strong>. A take that was too noisy to be saved has no switch: record it again in a quieter place.</p>
+      <p>For a take you recorded, the copy is ready when you stop, also on a computer without a graphics card. A file you imported takes a moment the first time: about a tenth of its length on a desktop computer, and under half of it on a laptop.</p>
+      <h3 id="better-noise">Better noise removal</h3>
+      <p>The optional part <strong>Better noise removal</strong> (<strong>Settings</strong> &gt; <strong>Modules</strong>, about 0.3 GB) makes cleaner copies. It makes the copy when you first press <strong>No noise</strong>, in a few seconds on the graphics card.</p>
+      <p>It needs a graphics card, and is not offered on a computer without one. While a voice trains, or when the card has no room, the built-in noise removal makes the copy instead.</p>
+      <p>On macOS 13 only <strong>Better noise removal</strong> works; the built-in one needs macOS 14.</p>
+
+      <details class="fold"><summary>The levels the check aims at</summary>
+        <p>You do not need to measure these; the check does.</p>
+        <ul>
+          <li><strong>Peak:</strong> below about -1 dBFS, so that nothing is clipped.</li>
+          <li><strong>Average loudness:</strong> around -26 to -18 dBFS.</li>
+          <li><strong>Speech over noise</strong> (signal-to-noise ratio): as high as you can get it; 30 dB or better is good.</li>
+        </ul>
+        <p>In the system's sound settings, speak at your normal volume: the input meter should move about halfway and never touch the top.</p>
+      </details>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="record">Record your voice</a></li>
+        <li><a href="voices">Manage voices and reference clips</a></li>
+        <li><a href="quality-tips">Make the voice sound more like you</a></li>
+        <li><a href="troubleshooting">Problems and fixes</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>

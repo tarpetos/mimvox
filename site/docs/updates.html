@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Updates, repair and moving the install | Mimvox docs</title>
+<meta name="description" content="Update Mimvox or go back to an older version, repair an install that does not work, move it to another disk, free disk space or uninstall.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png">
+<link rel="canonical" href="https://hevlich.com/mimvox/docs/updates">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mimvox">
+<meta property="og:title" content="Updates, repair and moving the install">
+<meta property="og:description" content="Update Mimvox or go back to an older version, repair an install that does not work, move it to another disk, free disk space or uninstall.">
+<meta property="og:url" content="https://hevlich.com/mimvox/docs/updates">
+<meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body data-page="updates">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./"><img src="../icon.png" alt="">Mimvox <span>Docs</span></a>
+    <div class="search"></div>
+    <nav>
+      <a href="../">The app</a>
+      <a href="https://github.com/tarpetos/mimvox/releases/latest">Download</a>
+      <a href="https://discord.gg/Vkcd8dRpQe">Discord</a>
+    </nav>
+    <button class="menu" type="button">Topics</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics"><noscript><a href="./">All topics</a></noscript></nav>
+
+  <main>
+    <article>
+      <h1>Updates, repair and moving the install</h1>
+      <p class="lede">Mimvox updates itself from inside the app, and it can repair or move its own installation. In all of these your voices, books, results and settings stay.</p>
+      <aside class="note"><p>This page describes the version from our website. The version from the Mac App Store differs in places: the <a href="../privacy">privacy policy</a> has a section about it, and it has its own <a href="../app-store-support">help page</a>.</p></aside>
+
+
+      <h2 id="update">Update the app</h2>
+      <p>Mimvox looks for a new version once per launch. If there is one, a banner appears under the top bar.</p>
+      <ol class="steps">
+        <li>Press <strong>Update</strong> in the banner. The new version downloads in the background, and its signature is checked.</li>
+        <li>Press <strong>Restart now</strong> to install it at once. Or go on working: it installs by itself when you close the app.</li>
+      </ol>
+      <p>A running training or book pauses and goes on after the restart.</p>
+      <p>The banner has three more buttons: <strong>What's new</strong> shows what the version brings, <strong>Later</strong> hides the banner until the next launch, and <strong>Skip this version</strong> hides that version for good.</p>
+      <p>To look for a new version yourself, press the version next to the name Mimvox in the top bar, then <strong>Check for updates</strong>. It also finds a version you skipped.</p>
+
+      <h3 id="systems">What happens on each system</h3>
+      <div class="table">
+        <table>
+          <tr><th>Installed from</th><th>How it updates</th></tr>
+          <tr><td>Windows <code>setup.exe</code></td><td>The installer runs with only a progress bar, then the app starts again.</td></tr>
+          <tr><td>macOS <code>.dmg</code></td><td>The new Mimvox.app replaces the one in Applications.</td></tr>
+          <tr><td>Linux AppImage</td><td>The new AppImage replaces the file you started. If the file name has the old version in it, it gets the new one.</td></tr>
+          <tr><td>Linux <code>.deb</code></td><td>apt, the system's package manager, installs the new version. No password is asked. See <a href="#deb">Updates of the .deb</a>.</td></tr>
+        </table>
+      </div>
+
+      <h2 id="setup-again">Run setup again after an update</h2>
+      <p>Some versions need newer engine packages or models. Then a second banner says <em>This version needs a setup update</em>.</p>
+      <ol class="steps">
+        <li>Press <strong>Run setup</strong> in the banner.</li>
+        <li>Wait until it finishes. It installs only what changed, into the same data folder, and the engine restarts by itself.</li>
+      </ol>
+      <p>If it stops, run it again: it goes on where it stopped. After an update, setup also deletes downloaded packages that only an earlier version could use.</p>
+
+      <h2 id="older">Install an older version</h2>
+      <ol class="steps">
+        <li>Press the version next to the name Mimvox. The <strong>Updates</strong> window opens.</li>
+        <li>Choose a version on the left. The newest is at the top; the marks <em>New</em> and <em>Installed</em> show which is which. Its notes are on the right.</li>
+        <li>Press <strong>Install</strong> with the number of the version. It downloads, is checked and installs like an update.</li>
+      </ol>
+      <figure class="shot"><img src="../screenshots/usage-updates.png" alt="The Updates window: versions 0.14.1 to 0.13.0 on the left with 0.14.1 marked Installed, the notes of 0.13.0 on the right, a warning about an older version and the button Install 0.13.0" loading="lazy"><figcaption>The Updates window with an older version chosen.</figcaption></figure>
+      <ul>
+        <li>What came after that version is gone until you update again. The older version offers the newest one again when it starts.</li>
+        <li><strong>Some old versions are missing from the list.</strong> When the notes of a version have a <strong>Breaking changes</strong> section, the versions before it leave the list once you have it: they cannot work with what the new one brought.</li>
+        <li><strong>Release page</strong> opens the version on GitHub.</li>
+        <li>With a <code>.deb</code>, only the newest version installs here. Older ones are on their release pages.</li>
+      </ul>
+
+      <h2 id="deb">Updates of the .deb</h2>
+      <p>On Debian and Ubuntu the package adds its own source, <code>/etc/apt/sources.list.d/mimvox.sources</code>. So new versions also come with the updater of your system, or with:</p>
+      <pre><code>sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
+      <p>To turn that off, add this line to the file. Later updates keep your change, and the app then opens the download page instead of updating itself.</p>
+      <pre><code>Enabled: no</code></pre>
+      <p>A <code>.deb</code> from before this source was added needs one more install by hand, from the <a href="https://github.com/tarpetos/mimvox/releases/latest">latest release on GitHub</a>.</p>
+
+      <h2 id="turn-off">Turn off the check for updates</h2>
+      <ol class="steps">
+        <li>Close Mimvox.</li>
+        <li>Open <code>settings.json</code> in your <a href="data-folder">data folder</a> with a text editor.</li>
+        <li>Add this line inside the outer brackets, with a comma between it and the next entry:
+          <pre><code>"check_updates": false</code></pre></li>
+        <li>Save the file and start Mimvox.</li>
+      </ol>
+
+      <h2 id="repair">Repair an installation</h2>
+      <p>Use this when something does not work, for example when the engine does not start or a model fails. Version 0.14.1 and newer have it.</p>
+      <ol class="steps">
+        <li>Press the status button at the top right to open <strong>Settings</strong>, and open <strong>Modules</strong>.</li>
+        <li>Go to the end of the list, to <em>Something does not work?</em>, and press <strong>Repair</strong>.</li>
+        <li>The app says what it will do. Press <strong>Repair</strong> again.</li>
+      </ol>
+      <ul>
+        <li>Repair makes the engine and every installed module again, and downloads only what is broken or missing. It takes a while and needs the internet.</li>
+        <li>Voices, books, results and settings stay as they are.</li>
+        <li>Each old part is replaced only once the new one works. A repair that fails or that you cancel leaves what was there.</li>
+        <li>If the button is grey, wait until the current work ends, for example a book, a training or a setup.</li>
+        <li>If the repair does not finish, <strong>Open log</strong> shows why.</li>
+      </ul>
+      <p>For a single problem, look in <a href="troubleshooting">Problems and fixes</a> first.</p>
+
+      <h2 id="move">Move the data folder to another disk</h2>
+      <p>The data folder holds the speech engine, the models, your voices and your results. You can move all of it at once.</p>
+      <ol class="steps">
+        <li>Open <strong>Settings</strong>, then <strong>General</strong>. Under <strong>Data folder</strong> you see the current folder and the free space on its drive.</li>
+        <li>Press <strong>Move data…</strong> and pick an empty folder outside the current one.</li>
+        <li>The app shows how much it will move and how much is free on the new drive. Press <strong>Move</strong>.</li>
+        <li>Keep the app open until it says <em>Your data was moved</em>. This can take several minutes.</li>
+      </ol>
+      <ul>
+        <li>The voice engine stops during the copy and starts again afterwards.</li>
+        <li>Nothing is deleted from the old folder until the copy is complete and checked. If the move fails, your data stays where it was and keeps working.</li>
+        <li>If the move stops before the end, start it again: it goes on where it stopped.</li>
+        <li>You cannot move the data while a voice trains or Speak makes speech. Moving stops the engine, so pause a book that is being read first.</li>
+        <li>If the app says that the folder is fixed by the <code>MIMVOX_DATA</code> setting, it was set outside the app, in an environment variable, and cannot be moved from the app.</li>
+      </ul>
+      <aside class="note warn">
+        <p><strong>Data on an external drive:</strong> connect the drive before you use Mimvox. Without it the app cannot find its folder; it goes on once the drive is back.</p>
+      </aside>
+
+      <h2 id="disk-space">Free disk space</h2>
+      <ul>
+        <li><strong>Remove parts you do not use:</strong> <strong>Settings</strong> &gt; <strong>Modules</strong> &gt; <strong>Remove</strong>. <strong>Turn off</strong> alone keeps the files. See <a href="install#modules">Add, turn off or remove a part later</a>.</li>
+        <li><strong>Delete the old IndexTTS files:</strong> an install that began with an early version may still have the folder <code>runtime/index-tts</code> in the data folder, about 19 GB. Mimvox no longer uses it. If the app asks for a <a href="#setup-again">setup update</a>, run that first. Then close the app and delete that one folder; nothing else in <code>runtime</code>.</li>
+      </ul>
+
+      <h2 id="uninstall">Uninstall Mimvox</h2>
+      <h3 id="uninstall-windows">Windows</h3>
+      <p>Uninstall Mimvox in the Windows <strong>Settings</strong> &gt; <strong>Apps</strong>, or with its entry in the Start menu. It asks what to remove:</p>
+      <div class="table">
+        <table>
+          <tr><th>Choice</th><th>What goes</th><th>What stays</th></tr>
+          <tr><td><strong>Only the app</strong> (default)</td><td>The app.</td><td>The speech engine, your voices, results and settings. If you install again, you go on where you left off.</td></tr>
+          <tr><td><strong>The app, the speech engine and its models</strong></td><td>The app and the folders <code>runtime</code>, <code>cache</code> and <code>tmp</code>.</td><td>Your voices, recordings, results and settings.</td></tr>
+          <tr><td><strong>Everything</strong></td><td>All of the above, and your voices, recordings, trained models, results, audiobooks and settings.</td><td>Anything else you keep in that folder.</td></tr>
+        </table>
+      </div>
+      <p>It removes only what Mimvox made in the data folder.</p>
+      <details class="fold">
+        <summary>Uninstall from a script</summary>
+        <p><code>unins000.exe /VERYSILENT</code> removes the app without a window and keeps all data. Add <code>/REMOVE=0</code>, <code>/REMOVE=1</code> or <code>/REMOVE=2</code> to pick one of the three choices, in the order of the table.</p>
+      </details>
+
+      <h3 id="uninstall-others">macOS and Linux</h3>
+      <ol class="steps">
+        <li>Close Mimvox, then remove the app: delete Mimvox from Applications (macOS), delete the AppImage file, or run <code>sudo apt purge mimvox</code> for the <code>.deb</code>, which also removes its package source.</li>
+        <li>With the AppImage, the entry in your list of apps stays. To remove it, delete <code>~/.local/share/applications/mimvox-appimage.desktop</code>.</li>
+        <li>The engine, the models and your voices are still in the data folder. To remove them too, delete that folder. Its path is in <a href="data-folder">Your data folder, backups and logs</a>.</li>
+        <li>If you had chosen your own install location, also delete <code>location.toml</code>. It is in <code>~/Library/Application Support/mimvox</code> on macOS and in <code>~/.config/mimvox</code> on Linux.</li>
+      </ol>
+      <aside class="note stop">
+        <p><strong>Deleted voices cannot be brought back.</strong> <strong>Everything</strong> on Windows, and deleting the data folder on any system, removes your recordings and trained voices. Back up what you want to keep first: see <a href="data-folder">Your data folder, backups and logs</a>.</p>
+      </aside>
+
+      <h2 id="see-also">See also</h2>
+      <ul class="next">
+        <li><a href="data-folder">Your data folder, backups and logs</a></li>
+        <li><a href="install">Install Mimvox and run setup</a></li>
+        <li><a href="troubleshooting">Problems and fixes</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+
+<footer>
+  <div class="bar">
+    <a href="./">All topics</a>
+    <a href="../">Mimvox</a>
+    <a href="../commercial">Commercial licence</a>
+    <a href="../privacy">Privacy</a>
+    <a href="https://github.com/tarpetos/mimvox">GitHub</a>
+    <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>
+    <span class="checked" data-checked></span>
+  </div>
+</footer>
+</body>
+</html>
