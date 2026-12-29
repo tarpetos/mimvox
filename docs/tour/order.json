@@ -1,6 +1,20 @@
 {
   "version": "0.14.1",
   "screens": [],
+  "tall": {
+    "design-clear.low": [1560, 796],
+    "design-keep.low": [1560, 796],
+    "design-takes.low": [1560, 796],
+    "licence-greyed-takes.low": [1560, 796],
+    "onboarding-setup.low": [1900, 1136],
+    "onboarding-setup.mid": [1760, 820],
+    "receivers_no_licence.low": [1560, 796],
+    "settings_api_new_token.end": [3200, 1400],
+    "settings_modules.low": [1560, 796],
+    "settings_modules_confirm_remove.low": [1560, 796],
+    "settings_modules_confirm_repair.end": [3200, 1640],
+    "voices-book.low": [1560, 796]
+  },
   "paths": [
     "own-voice",
     "audiobook",
