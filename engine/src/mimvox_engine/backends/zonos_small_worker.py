@@ -32,6 +32,7 @@ NAME = "zonos_small"
 AT_ONCE = 16
 Q8_CARD_GB = 73.0  # Zyphra's figures: the 8-bit weights take 73 GiB of the card, the 4-bit ones 40
 LOOK_S = 0.25
+AS_WORDS = str.maketrans("[]<>［］【】", "()" * 4)  # the server takes what stands in these for directions
 
 
 def load_by_path(name, path):
@@ -71,7 +72,9 @@ class Server:
     def __init__(self, kit, args, log):
         self.kit, self.args, self.log = kit, args, log
         self.key = secrets.token_urlsafe(24)
+        self.build = secrets.token_hex(8)  # /health says it, so no other program on the port is taken for the server
         self.port = 0
+        self.moved = False
         self.child = None
         self.ready = False
         self.lock = threading.Lock()
@@ -94,7 +97,7 @@ class Server:
         cache = model / "cache"
         env = {"QUACK_CACHE_DIR": str(cache / "kernels"), "XDG_CACHE_HOME": str(cache), **os.environ}
         # nvidia-smi, which chose the card, and CUDA number several cards differently.
-        env.update(ZONOS3_API_KEYS=self.key, CUDA_DEVICE_ORDER="PCI_BUS_ID")
+        env.update(ZONOS3_API_KEYS=self.key, ZONOS3_BUILD=self.build, CUDA_DEVICE_ORDER="PCI_BUS_ID")
         argv = [sys.executable, "-I", str(Path(__file__).absolute()), "--serve", self.args.code_dir or ""]
         argv += ["--artifact", str(model / "zonos3"), "--precision", precision, "--host", "127.0.0.1"]
         voices = Path(env["XDG_CACHE_HOME"]) / "zonos3" / "voices"  # the server makes it; the model may be read-only
@@ -126,22 +129,34 @@ class Server:
         with self.lock:
             if self.child is None:
                 self.start()
-            child = self.child
         # Nothing but its address tells when the server is ready; it opens that once the model is loaded.
         while not self.ready:
             check_cancel()
-            if child.poll() is not None:
-                raise self._failure(child)
+            child = self.child
+            if child is None or child.poll() is not None:
+                self._moved_or_failed(child)
+                continue
             if self.healthy():
                 self.ready = True
             else:
                 time.sleep(LOOK_S)
 
-    def _failure(self, child):
-        with self.lock:
-            if self.child is child:
-                self.child = None
+    def _moved_or_failed(self, child):
+        """The server takes its port only once the model is loaded; another program may have it by then."""
         time.sleep(LOOK_S)  # its last lines may still be on their way
+        with self.lock:
+            if self.child is not child:
+                return
+            self.child = None
+            if child is not None and not self.moved and "address already in use" in "\n".join(self.said).lower():
+                self.moved = True
+                self.start()
+                return
+        raise self._failure(child)
+
+    def _failure(self, child):
+        if child is None:
+            return self.kit.OpError("internal", "Zyphra's server was stopped")
         if child.returncode == -signal.SIGKILL:
             end_like(child.returncode)
         said = "\n".join(self.said)
@@ -161,20 +176,35 @@ class Server:
             conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
             with contextlib.closing(conn):
                 conn.request("GET", "/health")
-                return conn.getresponse().status == 200
-        except (OSError, http.client.HTTPException):
+                response = conn.getresponse()
+                return response.status == 200 and json.loads(response.read()).get("build") == self.build
+        except (OSError, http.client.HTTPException, ValueError, AttributeError):
             return False
 
     def ask(self, body, check_cancel):
-        """The status and body of the answer. Closing the connection is how the server learns of a cancelled block."""
+        """The answer: status, body and why the speech ended. Closing the connection is how the server learns of a
+        cancelled block."""
         conn = http.client.HTTPConnection("127.0.0.1", self.port)
         with contextlib.closing(conn):
             headers = {"Content-Type": "application/json", "Authorization": f"Bearer {self.key}"}
             conn.request("POST", "/v1/audio/speech", json.dumps(body), headers)
+            bad, look_at = 0, time.monotonic() + self.args.health_s
             while not select.select([conn.sock], [], [], LOOK_S)[0]:
                 check_cancel()
+                if time.monotonic() < look_at:
+                    continue
+                bad = 0 if self.healthy() else bad + 1
+                if bad == 2:
+                    self.end("it stopped working")
+                look_at = time.monotonic() + self.args.health_s
             response = conn.getresponse()
-            return response.status, response.read()
+            return response.status, response.read(), response.getheader("x-finish-reason")
+
+    def end(self, why):
+        """The engine starts the worker again and gives it the blocks it was at."""
+        self.log(f"ending Zyphra's server: {why}")
+        self.stop()
+        end_like(1)
 
     def stop(self):
         with self.lock:
@@ -182,7 +212,8 @@ class Server:
         if child is not None:
             with contextlib.suppress(ProcessLookupError, PermissionError):
                 os.killpg(child.pid, signal.SIGKILL)
-            child.wait()
+            with contextlib.suppress(subprocess.TimeoutExpired):  # one stuck in the card's driver does not end
+                child.wait(timeout=10)
 
 
 def end_like(code):
@@ -205,6 +236,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model-dir", required=True)
     ap.add_argument("--card-gb", type=float, default=0.0)
+    ap.add_argument("--health-s", type=float, default=10.0, help="how often to ask whether the server still works")
     ap.add_argument("--code-dir", help="where the zonos3 package is, when it is not installed for this Python")
     ap.add_argument("--device", default="cuda", choices=["cuda"])
     args = ap.parse_args()
@@ -232,24 +264,28 @@ def main():
         said = text_norm.normalize(text, lang, backend=NAME, auto_stress=req.get("auto_stress", True))
         t0 = time.time()
         body = {
-            "input": said.replace("[", "(").replace("]", ")"),  # the server takes [words] for directions
+            "input": said.translate(AS_WORDS),
             "ref_audio": base64.b64encode(Path(ref).read_bytes()).decode("ascii"),
             "response_format": "wav",
             "stream": False,
             "temperature": round(max(0.4, min(1.1, 0.75 * float(req.get("expressiveness") or 0.8) / 0.8)), 3),
         }
-        try:
-            status, answer = server.ask(body, worker.check_cancel)
-        except (OSError, http.client.HTTPException) as exc:
-            log(f"the connection to Zyphra's server broke: {exc!r}")
-            status, answer = 0, b""
-        if status != 200 and (status == 0 or status >= 500) and not server.healthy():
-            log(f"Zyphra's server is not well (status {status}): {refusal(answer)}")
-            server.stop()
-            end_like(1)
-        if status != 200:
-            code = "bad_request" if status in (400, 413) else "internal"
-            raise kit.OpError(code, refusal(answer) or f"Zyphra's server answered {status}")
+        for last in (False, True):
+            try:
+                status, answer, ended = server.ask(body, worker.check_cancel)
+            except (OSError, http.client.HTTPException) as exc:
+                log(f"the connection to Zyphra's server broke: {exc!r}")
+                status, answer, ended = 0, b"", None
+            if (status == 0 or status >= 500) and not server.healthy():
+                server.end(f"status {status}: {refusal(answer)}")
+            if status != 200:
+                said = refusal(answer) or f"Zyphra's server answered {status}"
+                if status >= 500 and kit.is_vram_error(RuntimeError(said)):
+                    raise kit.OpError("no_vram", kit.NO_VRAM, reason="no_vram")
+                raise kit.OpError("bad_request" if status in (400, 413) else "internal", said)
+            if ended != "length":
+                break
+            log("the speech ran to its longest length" + ("; keeping it" if last else "; making it again"))
         with wave.open(io.BytesIO(answer)) as wav:
             sr, frames = wav.getframerate(), wav.getnframes()
         if not frames:

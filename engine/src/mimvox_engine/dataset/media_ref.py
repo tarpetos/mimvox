@@ -411,7 +411,7 @@ def _speakable(code: str) -> bool:
     from .. import backends
     from . import lang
 
-    return code in lang.LANGUAGES or backends.for_language(code) is not None
+    return code in lang.LANGUAGES or backends.speaks(code)
 
 
 def _window_audio(pool: np.ndarray, spans: list[tuple[float, float]]) -> tuple[np.ndarray, list[list[float]]]:

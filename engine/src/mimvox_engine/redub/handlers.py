@@ -152,7 +152,7 @@ def target_language(value: Any, key: str) -> str:
     if not isinstance(value, str) or not _LANG.match(langs.norm(value)):
         raise EngineError("bad_request", f"'{key}' must be a language code such as \"en\"")
     code = langs.norm(value)
-    speaks = backends.for_language(code) is not None
+    speaks = backends.speaks(code)
     if langs.translated(code) and not speaks and (advice := backends.advice(code)):
         raise EngineError("bad_request", advice)
     if langs.translated(code) is None or not speaks:
@@ -338,7 +338,7 @@ def _speak_language(params: dict[str, Any], segs: list[dict[str, Any]]) -> str:
     code = _language(params, "language")
     if code is None:
         code = langs.script_language_guess(" ".join(s["text"] for s in segs)) or "en"
-    if backends.for_language(code) is None:
+    if not backends.speaks(code):
         name = _LANG_NAMES.get(code, f"the language {code!r}")
         spoken = ", ".join(sorted(backends.languages()))
         advice = backends.advice(code)

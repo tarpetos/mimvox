@@ -334,6 +334,7 @@
   "tts.failed": "Generowanie nie powiodło się z powodu błędu.",
   "tts.loading": "Model mowy wciąż się wczytuje. Spróbuj ponownie za chwilę.",
   "tts.model_not_installed": "Model {model} nie jest zainstalowany. Zainstaluj go w sekcji Ustawienia > Moduły.",
+  "tts.model_must_be_named": "Tryb automatyczny nie wybiera {model}, jedynego zainstalowanego modelu mówiącego w tym języku, bo Mimvox go nie testował. Wybierz {model} samodzielnie albo zainstaluj inny model w Ustawienia > Moduły.",
   "tts.model_not_started": "Model {model} jest zainstalowany, ale się nie uruchomił. Uruchom Mimvox ponownie albo wybierz inny model.",
   "tts.model_wrong_language": "Model {model} nie mówi w tym języku: {language}. Wybierz inny model.",
   "tts.no_model_for_language": "Żaden zainstalowany model głosu nie mówi w tym języku: {language}. Zainstaluj taki model w sekcji Ustawienia > Moduły.",

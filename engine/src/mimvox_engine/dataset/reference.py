@@ -302,7 +302,7 @@ def _speech_language(value: Any) -> str:
     from ..redub import langs
 
     code = langs.norm(value) if isinstance(value, str) else ""
-    if not code or backends.for_language(code) is None:
+    if not code or not backends.speaks(code):
         raise EngineError(
             "bad_request",
             (code and backends.advice(code)) or t("reference.no_model_for_language"),

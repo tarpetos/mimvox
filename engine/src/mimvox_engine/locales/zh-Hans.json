@@ -326,6 +326,7 @@
   "tts.failed": "生成因出错而失败。",
   "tts.loading": "语音模型仍在载入。请稍后重试。",
   "tts.model_not_installed": "{model} 尚未安装。请在“设置 > 模块”中安装。",
+  "tts.model_must_be_named": "已安装的模型中只有 {model} 支持此语言，但 Mimvox 未测试过它，因此自动选择不会使用它。请自行选择 {model}，或在“设置 > 模块”中安装其他模型。",
   "tts.model_not_started": "{model} 已安装，但未能启动。请重新启动 Mimvox，或选择其他模型。",
   "tts.model_wrong_language": "{model} 不会说{language}。请选择其他模型。",
   "tts.no_model_for_language": "没有已安装的声音模型会说{language}。请在“设置 > 模块”中安装一个。",

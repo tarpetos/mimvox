@@ -12,8 +12,10 @@ import wave
 from pathlib import Path
 
 import pytest
-from mimvox_engine import backends, licence, server, workerproc
+from mimvox_engine import backends, licence, server, tts, workerproc
 from mimvox_engine.backends import SynthParams, clone, needs
+from mimvox_engine.dataset import media_ref, reference
+from mimvox_engine.redub import handlers
 from mimvox_engine.registry import EngineError
 from mimvox_engine.workerproc import WorkerClient, WorkerError
 from test_speech_models import install
@@ -36,26 +38,33 @@ root = Path(args.artifact)
 (root / "started.json").write_text(json.dumps({**vars(args), "pid": os.getpid()}))
 if (root / "fails").exists():
     sys.exit((root / "fails").read_text())
+moves = root / "port_is_taken"
+if moves.exists():
+    moves.unlink()
+    sys.exit("[Errno 98] error while attempting to bind on address: address already in use")
 KEY, lock = "Bearer " + os.environ["ZONOS3_API_KEYS"], threading.Lock()
 at_work = most = 0
+stuck = False
 
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *_):
         pass
 
-    def answer(self, status, body, kind="application/json"):
+    def answer(self, status, body, kind="application/json", ended="stop"):
         self.send_response(status)
+        self.send_header("x-finish-reason", ended)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
 
     def do_GET(self):
-        self.answer(200, b"{}")
+        ok = {"status": "ok", "build": os.environ["ZONOS3_BUILD"]}
+        self.answer(503 if stuck else 200, json.dumps({"status": "failed"} if stuck else ok).encode())
 
     def do_POST(self):
-        global at_work, most
+        global at_work, most, stuck
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         said = body["input"]
         with (root / "asked.jsonl").open("a") as f:
@@ -65,6 +74,13 @@ class Handler(BaseHTTPRequestHandler):
             os._exit(3)
         if said == "refuse":
             return self.answer(400, json.dumps({"error": {"message": "the reference is too short"}}).encode())
+        if said == "full":
+            return self.answer(500, json.dumps({"error": {"message": "CUDA out of memory. Tried"}}).encode())
+        if said.startswith("stall") and not (root / "stalled").exists():
+            (root / "stalled").touch()
+            stuck = True
+        if stuck:
+            time.sleep(60)
         with lock:
             at_work += 1
             most = max(most, at_work)
@@ -76,7 +92,7 @@ class Handler(BaseHTTPRequestHandler):
         with wave.open(out, "wb") as wav:
             wav.setparams((1, 2, 44100, 0, "NONE", ""))
             wav.writeframes(b"\\1\\0" * 4410)
-        self.answer(200, out.getvalue(), "audio/wav")
+        self.answer(200, out.getvalue(), "audio/wav", "length" if said == "on and on" else "stop")
 
 
 ThreadingHTTPServer((args.host, int(args.port)), Handler).serve_forever()
@@ -100,7 +116,7 @@ class Model:
 
     def argv(self, card_gb=79.6):
         dirs = ["--model-dir", str(self.root / "model"), "--code-dir", str(self.root / "code")]
-        return [sys.executable, "-I", str(WORKER), *dirs, "--card-gb", str(card_gb)]
+        return [sys.executable, "-I", str(WORKER), *dirs, "--card-gb", str(card_gb), "--health-s", "0.3"]
 
     def client(self, card_gb=79.6):
         return WorkerClient("zonos_small", self.argv(card_gb), dict(os.environ), start_timeout=60.0, at_once=16)
@@ -164,13 +180,13 @@ def test_blocks_are_made_together_by_a_server_that_ends_with_the_worker(model):
 @posix
 def test_what_the_server_is_asked(model):
     async def body(client):
-        await client.call("synth", model.block("Say [pause:9] 5 words.", expressiveness=0.8))
+        await client.call("synth", model.block("Say [pause:9] <laugh> ［笑］ 【笑】 5 words.", expressiveness=0.8))
 
     run(model, body)
     (asked,) = model.asked()
     assert asked.pop("ref_audio") == (model.root / "ref.wav").stat().st_size
     assert asked == {
-        "input": "Say (pause:nine) five words.",
+        "input": "Say (pause:nine) (laugh) (笑) (笑) five words.",
         "response_format": "wav",
         "stream": False,
         "temperature": 0.75,
@@ -251,6 +267,51 @@ def test_a_server_that_dies_is_started_again_for_the_blocks_it_was_at(model):
     again, (crashed, made) = run(model, body)
     assert again and isinstance(crashed, workerproc.WorkerDied) and made["sr"] == 44100
     assert [a["input"] for a in model.asked()].count("Fine.") >= 1
+
+
+@posix
+def test_blocks_at_a_server_that_stalls_are_made_by_a_new_one(model):
+    async def body(client):
+        await client.call("load")
+        first, began = client.pid, time.monotonic()
+        texts = ["stall", *(f"Line {i}." for i in range(5))]
+        made = await asyncio.gather(*(client.call("synth", model.block(text)) for text in texts))
+        return first != client.pid, made, time.monotonic() - began
+
+    again, made, took = run(model, body)
+    assert again and len(made) == 6 and all(m["sr"] == 44100 for m in made) and took < 30
+
+
+@posix
+def test_a_block_longer_than_the_checks_is_left_alone(model):
+    async def body(client):
+        await client.call("load")
+        long = asyncio.ensure_future(client.call("synth", model.block("long")))
+        await asyncio.sleep(2)
+        still = not long.done() and client.alive() and model.serves()
+        long.cancel()
+        return still
+
+    assert run(model, body)
+
+
+@posix
+def test_a_port_taken_during_the_load_is_changed_once(model):
+    (model.weights / "port_is_taken").touch()
+    assert run(model, lambda client: client.call("load"))["device"] == "cuda"
+
+
+@posix
+def test_speech_that_ran_to_its_longest_length_is_made_once_more(model):
+    made = run(model, lambda client: client.call("synth", model.block("on and on")))
+    assert made["sr"] == 44100 and [a["input"] for a in model.asked()] == ["on and on"] * 2
+
+
+@posix
+def test_a_card_that_fills_up_while_speaking_is_said_to_be_full(model):
+    with pytest.raises(WorkerError) as e:
+        run(model, lambda client: client.call("synth", model.block("full"), retry=False))
+    assert (e.value.code, e.value.reason) == ("no_vram", "no_vram")
 
 
 @posix
@@ -405,6 +466,34 @@ def test_auto_never_takes_a_model_mimvox_has_not_measured(monkeypatch):
     (mini, small) = server._describe_models([clone.ZONOS, SMALL])
     assert mini["auto"] == sorted(clone.ZONOS.languages) and small["auto"] == []
     assert (small["quality"], small["speed"], small["marks"]) == ({}, 0.0, ["slow", "fast"])
+
+
+@pytest.mark.parametrize(("there", "lang"), [(("zonos_small",), "en"), (("zonos", "zonos_small"), "sw")])
+def test_a_language_only_this_model_speaks_is_spoken_when_it_is_named(tmp_path, monkeypatch, computer, there, lang):
+    computer(H100)
+    models, runtime = [backends.by_name(name) for name in there], install(tmp_path, *there)
+    monkeypatch.setattr(backends, "_BACKENDS", models)
+    for model in models:
+        monkeypatch.setattr(model, "_status", "missing")
+        monkeypatch.setattr(model, "_runtime", {})
+        model.probe(runtime)
+
+    def voice(model):
+        made = object.__new__(handlers._Voice)
+        made.model = model
+        return made
+
+    assert handlers.target_language(lang, "target_language") == lang
+    assert handlers._speak_language({"language": lang}, []) == lang
+    assert reference._speech_language(lang) == lang and media_ref._speakable(lang)
+    assert voice("zonos_small").backend(lang) is SMALL
+    assert tts.speech_language({"language": lang, "model": "zonos_small"}) == (lang, SMALL)
+    for auto in (lambda: voice("auto").backend(lang), lambda: tts.speech_language({"language": lang})):
+        with pytest.raises(EngineError) as e:
+            auto()
+        assert e.value.code == "bad_request" and "Auto does not choose ZONOS3-Small" in e.value.message
+    with pytest.raises(EngineError):
+        handlers.target_language("xx", "target_language")
 
 
 def test_hello_lists_the_models_that_are_not_installed(tmp_path, computer):

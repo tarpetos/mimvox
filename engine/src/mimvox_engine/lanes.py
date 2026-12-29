@@ -515,14 +515,17 @@ class Lanes:
         together = backend.at_once > 1
         if together or not self.receivers:
             async with zsvc.gpu_turn(None if together else turn):
-                loaded, converting = backend.loaded(), rvc.CONVERTING.seconds()
+                loaded, began, converting = backend.loaded(), _now(), rvc.CONVERTING.seconds()
                 with self._shared.part() as part, rvc.CONVERTING.beside_speech():
                     made = await backend.synthesize(text, lang, reference, params)
-                took = part()
+                took = part() if together else _now() - began
             if loaded:  # known already when a receiver joins
                 self.host.learn(Block(-1, backend, text, lang, reference, params, None), took)
             if self.speeds is not None:
-                work_s = _without(took, converting) if loaded else None
+                work_s = (
+                    took if together else _without(took, converting)
+                )  # only a block on its own waits for the converter
+                work_s = work_s if loaded else None
                 if work_s:
                     self.host.alone[f"{backend.name} {params.quality}"] = work_s / (len(text) + FIXED_CHARS)
                 self._makers[str(made)] = Made(self.host, work_s, len(text))

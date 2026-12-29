@@ -1201,7 +1201,8 @@ def test_a_model_that_works_on_several_blocks_gets_them_together_and_no_receiver
     assert where.deeper(voice) == 0
 
 
-def test_blocks_made_together_share_the_time_they_took(tmp_path):
+def test_blocks_made_together_share_the_time_they_took(tmp_path, monkeypatch):
+    monkeypatch.setattr(lanes.rvc.CONVERTING, "seconds", itertools.count().__next__)  # it works beside them
     where, voice, said = lanes.Lanes(), Together(), ["Twenty letters here."] * 16
 
     async def go():
@@ -1212,3 +1213,18 @@ def test_blocks_made_together_share_the_time_they_took(tmp_path):
     seconds = size(said[0]) * HOST_S
     assert run(go()) == pytest.approx([seconds / 16] * 16)
     assert where.host.alone["chatterbox best"] == pytest.approx(HOST_S / 16)
+
+
+@pytest.mark.parametrize(("voice", "share"), [(Voice(), 1.0), (Together(), 0.5)])
+def test_only_a_model_that_works_on_several_blocks_shares_their_time(tmp_path, voice, share):
+    """A block made again beside the next one counts in full, as each request does at the other models."""
+    where, learned = lanes.Lanes(), []
+    where.host.learn = lambda block, seconds: learned.append(seconds)
+
+    async def go():
+        text = "Twenty letters here."
+        outs = (SynthParams(tmp_path / f"{i}.wav") for i in range(2))
+        await asyncio.gather(*(where.synthesize(voice, text, "en", "ref.wav", p) for p in outs))
+
+    run(go())
+    assert learned == pytest.approx([share * size("Twenty letters here.") * HOST_S] * 2)

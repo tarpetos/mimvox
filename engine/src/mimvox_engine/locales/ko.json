@@ -326,6 +326,7 @@
   "tts.failed": "오류 때문에 생성에 실패했습니다.",
   "tts.loading": "음성 모델을 아직 불러오는 중입니다. 잠시 후 다시 시도하십시오.",
   "tts.model_not_installed": "{model}이(가) 설치되어 있지 않습니다. '설정 > 모듈'에서 설치하십시오.",
+  "tts.model_must_be_named": "이 언어를 말하는 설치된 모델은 {model}뿐이지만, Mimvox에서 시험하지 않아 자동으로는 선택되지 않습니다. {model}을(를) 직접 선택하거나 '설정 > 모듈'에서 다른 모델을 설치하세요.",
   "tts.model_not_started": "{model}이(가) 설치되어 있지만 시작되지 않았습니다. Mimvox를 다시 시작하거나 다른 모델을 선택하세요.",
   "tts.model_wrong_language": "{model}은(는) {language}을(를) 말하지 않습니다. 다른 모델을 선택하십시오.",
   "tts.no_model_for_language": "설치된 음성 모델 중 {language}을(를) 말하는 모델이 없습니다. '설정 > 모듈'에서 설치하십시오.",
