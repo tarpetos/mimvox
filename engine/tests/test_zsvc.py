@@ -1,8 +1,10 @@
 import asyncio
+import concurrent.futures
 import importlib.util
 import itertools
 import logging
 import sys
+import threading
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -12,7 +14,7 @@ import pytest
 from mimvox_engine import audio_util as au
 from mimvox_engine import zsvc
 from mimvox_engine.redub import render
-from mimvox_engine.workerproc import WorkerDied, WorkerError
+from mimvox_engine.workerproc import WorkerClient, WorkerDied, WorkerError, child_env
 
 
 class FakeClient:
@@ -46,7 +48,7 @@ def test_a_failed_release_is_logged(caplog):
 
 @pytest.fixture
 def worker(monkeypatch):
-    monkeypatch.setitem(sys.modules, "torch", MagicMock())
+    monkeypatch.setitem(sys.modules, "torch", MagicMock(no_grad=lambda: lambda op: op))
     monkeypatch.setitem(sys.modules, "torchaudio", MagicMock())
     monkeypatch.setattr(sys, "path", [*sys.path])
     path = Path(zsvc.__file__).with_name("zsvc_worker.py")
@@ -120,3 +122,69 @@ def test_the_converter_counts_as_installed_only_with_setups_stamp(tmp_path):
     assert not zsvc.installed({}, tmp_path)
     (folder / zsvc.STAMP).write_text("ok", encoding="utf-8")
     assert zsvc.installed({}, tmp_path)
+
+
+def test_conversions_at_once_load_the_model_once(worker, monkeypatch, tmp_path):
+    together, loads = threading.Barrier(zsvc.AT_ONCE, timeout=10), []
+    clip = tmp_path / "clip.wav"
+    clip.write_bytes(b"x")
+
+    def load():
+        if worker._state["model"] is None:
+            loads.append(1)
+            worker._state["model"] = "model"
+
+    monkeypatch.setattr(worker, "op_load", load)
+    monkeypatch.setattr(worker, "_prompt", lambda *_: ("condition", 0.0))
+    monkeypatch.setattr(worker, "_load", lambda _path: None)
+    monkeypatch.setattr(worker, "_convert", lambda *_: together.wait() * 0 + np.zeros(worker.SR))
+    monkeypatch.setattr(worker, "kit", SimpleNamespace(write_audio=lambda *_, **__: None))
+    monkeypatch.setattr(worker, "worker", SimpleNamespace(check_cancel=lambda: None))
+    with concurrent.futures.ThreadPoolExecutor(zsvc.AT_ONCE) as threads:
+        asked = [{"in": clip, "out": tmp_path / f"{i}.wav", "ref": clip} for i in range(zsvc.AT_ONCE)]
+        assert [made["duration_s"] for made in threads.map(worker.op_convert, asked)] == [1.0] * zsvc.AT_ONCE
+    assert loads == [1]
+
+
+KIT_WORKER = """
+import importlib.util, sys, threading
+spec = importlib.util.spec_from_file_location("kit", sys.argv[1])
+kit = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(kit)
+inp, out = kit.open_channels()
+together = threading.Barrier(4, timeout=10)
+def convert(_req):
+    together.wait()
+    return {"elapsed": 1.0}
+kit.Worker("zsvc", inp, out, {"convert": convert}, threads=4).run()
+"""
+
+
+def test_a_team_converts_several_blocks_at_once(tmp_path, monkeypatch):
+    monkeypatch.setattr("mimvox_engine.workerproc._CLIENTS", [])
+    script = tmp_path / "worker.py"
+    script.write_text(KIT_WORKER, encoding="utf-8")
+    kit = Path(zsvc.__file__).with_name("worker_kit.py")
+
+    async def main():
+        team = zsvc.ZsvcTeam("model", sys.executable, "cuda")
+        assert team.client.argv[-2:] == ["--threads", str(zsvc.AT_ONCE)]
+        client = WorkerClient("zsvc", [sys.executable, "-I", str(script), str(kit)], child_env(), at_once=zsvc.AT_ONCE)
+        team._host = lambda: client
+        bound = zsvc.Bound(team, "ref.wav", team.turns)
+        try:
+            return await asyncio.gather(*(bound.convert("in.wav", f"{i}.wav") for i in range(8)))
+        finally:
+            await team.stop()
+
+    assert asyncio.run(main()) == [1.0] * 8
+
+
+def test_only_a_model_that_takes_several_blocks_gets_the_team(tmp_path, monkeypatch):
+    monkeypatch.setattr(zsvc, "installed", lambda *_: True)
+    monkeypatch.setattr("mimvox_engine.workerproc._CLIENTS", [])
+    monkeypatch.setattr(zsvc, "_WORKER", None)
+    monkeypatch.setattr(zsvc, "_TEAM", None)
+    alone, team = zsvc.get({}, tmp_path), zsvc.get({}, tmp_path, together=True)
+    assert type(alone) is zsvc.ZsvcWorker and alone.turns is None
+    assert isinstance(team, zsvc.ZsvcTeam) and zsvc.get({}, tmp_path, together=True) is team

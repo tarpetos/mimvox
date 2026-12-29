@@ -418,6 +418,7 @@ class Lanes:
         self.speeds: Speeds | None = None  # while a book is read
         self._converted_s = 0.0
         self._shared = SharedTime()
+        self.converting = 0  # blocks past a model that takes several at once
 
     def begin(self, made: Mapping[str, float] | None = None, speeds: Speeds | None = None) -> None:
         """A job begins; ``made``: what the lanes made of it before a pause."""
@@ -510,8 +511,8 @@ class Lanes:
     ) -> str:
         """As ``TtsBackend.synthesize``. ``turn``: the converter's lock, taken around a block on this computer's own
         models. ``urgent``: the work waits for this block, so it goes before those handed over. ``conversion``: what the
-        block still needs; a receiver may do it too and it is then ``done``. Cancelling the caller's task cancels the
-        block on every lane."""
+        block still needs; it is ``done`` when a receiver did it, and always with a model that takes several blocks at
+        once. Cancelling the caller's task cancels the block on every lane."""
         together = backend.at_once > 1
         if together or not self.receivers:
             async with zsvc.gpu_turn(None if together else turn):
@@ -529,6 +530,8 @@ class Lanes:
                 if work_s:
                     self.host.alone[f"{backend.name} {params.quality}"] = work_s / (len(text) + FIXED_CHARS)
                 self._makers[str(made)] = Made(self.host, work_s, len(text))
+            if together and conversion is not None:
+                await self._convert(conversion, Path(made))
             return made
         await backend.look_at_card()
         block = Block(next(self._seq), backend, text, (lang or "").lower(), reference, params, turn, conversion)
@@ -566,6 +569,16 @@ class Lanes:
                 self._stop_measuring()
                 self.work_over()
             self._schedule()
+
+    async def _convert(self, conversion: Conversion, path: Path) -> None:
+        self.converting += 1
+        self.changed()
+        try:
+            converted = await conversion.finish(path, path.with_name(f"{path.stem}_vc.wav"))
+            await aio.run_io(converted.replace, path)
+            conversion.done = True
+        finally:
+            self.converting -= 1
 
     def work_over(self) -> None:
         """Made blocks that wait for the converter are work too, although none is asked for meanwhile."""

@@ -13,7 +13,8 @@ from typing import Any
 
 from . import components, config
 from .rvc import CONVERTING
-from .workerproc import WorkerCancelled, WorkerClient, WorkerDied, WorkerError, for_want_of_memory
+from .timing import TIMING
+from .workerproc import WorkerCancelled, WorkerClient, WorkerDied, WorkerError, child_env, for_want_of_memory, isolated
 
 log = logging.getLogger("mimvox.zsvc")
 
@@ -22,6 +23,7 @@ MODEL_DIR = Path("models", "chatterbox")  # shared with the Chatterbox speech mo
 MODEL = "s3gen.pt"
 STAMP = ".mimvox-converter-ok"
 CONVERT_TIMEOUT_S = 180.0
+AT_ONCE = 4  # beside a model that takes several blocks at once; measured: each needs 0.4-0.7 GB for 9 s of speech
 STEPS = {"best": 10, "fast": 6}  # measured: 6 matched 10 in similarity and wrong letters
 
 
@@ -42,6 +44,9 @@ def installed(runtime: dict[str, Any], data_root: str | Path, honour_off: bool =
 
 class ZsvcWorker:
     """Hosted by the OmniVoice worker process: one PyTorch process for both models instead of two."""
+
+    prefix = "zs_"
+    turns: asyncio.Semaphore | None = None
 
     def __init__(
         self,
@@ -70,7 +75,9 @@ class ZsvcWorker:
     async def _call(self, op: str, params: dict[str, Any], timeout: float, start: bool = True) -> dict[str, Any]:
         try:
             async with self._at_work():
-                return await self.client.call(f"zs_{op}", {**params, **self.where}, timeout=timeout, start=start)
+                return await self.client.call(
+                    f"{self.prefix}{op}", {**params, **self.where}, timeout=timeout, start=start
+                )
         except (WorkerError, WorkerDied, WorkerCancelled) as exc:
             self.warm_refs.clear()
             error = ZsvcError(str(exc) or type(exc).__name__)
@@ -112,6 +119,21 @@ class ZsvcWorker:
         await self.release_gpu()
 
 
+class ZsvcTeam(ZsvcWorker):
+    """A process of its own whose threads share one model."""
+
+    prefix = ""
+
+    def __init__(self, model: str | Path, python: str | Path, device: str) -> None:
+        argv = [python, *isolated(), WORKER, "--model-dir", model, "--device", device, "--threads", str(AT_ONCE)]
+        client = WorkerClient("zsvc", argv, child_env(), at_once=AT_ONCE)
+        super().__init__(model, lambda: client)
+        self.turns = asyncio.Semaphore(AT_ONCE)
+
+    async def stop(self) -> None:
+        await self.client.stop()
+
+
 def ref_sig(path: str | Path) -> tuple | None:
     path = Path(path)
     try:
@@ -122,7 +144,9 @@ def ref_sig(path: str | Path) -> tuple | None:
 
 
 class Bound:
-    def __init__(self, worker: ZsvcWorker, ref: str, turn: asyncio.Lock | None, quality: str = "best") -> None:
+    def __init__(
+        self, worker: ZsvcWorker, ref: str, turn: asyncio.Lock | asyncio.Semaphore | None, quality: str = "best"
+    ) -> None:
         self.worker = worker
         self.ref = ref
         self.turn = turn
@@ -131,7 +155,10 @@ class Bound:
     async def convert(self, src: str, dst: str, timeout: float = CONVERT_TIMEOUT_S) -> float:
         async with gpu_turn(self.turn):
             with CONVERTING:
-                return await self.worker.convert(src, dst, self.ref, timeout, self.steps)
+                at_once = CONVERTING.now
+                took = await self.worker.convert(src, dst, self.ref, timeout, self.steps)
+        TIMING.get().converted(took, at_once)
+        return took
 
 
 @dataclass(eq=False)
@@ -149,21 +176,27 @@ class Conversion:
 
 
 _WORKER: ZsvcWorker | None = None
+_TEAM: ZsvcTeam | None = None
 _TURN: asyncio.Lock | None = None
 
 
-def get(runtime: dict[str, Any], data_root: str | Path) -> ZsvcWorker | None:
-    global _WORKER
+def get(runtime: dict[str, Any], data_root: str | Path, together: bool = False) -> ZsvcWorker | None:
+    """``together``: the one for a speech model that takes several blocks at once."""
+    global _WORKER, _TEAM
     if not installed(runtime, data_root):
         return None
-    if _WORKER is None:
-        from .backends.omnivoice import OMNIVOICE, core_installed
+    if (_TEAM if together else _WORKER) is None:
+        from .backends.omnivoice import OMNIVOICE, core_installed, omnivoice_python
 
         if not core_installed(runtime):
             return None
+        if together:
+            python, device = omnivoice_python(runtime), config.torch_device(runtime)
+            _TEAM = ZsvcTeam(model_dir(runtime, data_root), python, device)
+            return _TEAM
         host = functools.partial(OMNIVOICE._ensure_client, runtime)
         _WORKER = ZsvcWorker(model_dir(runtime, data_root), host, OMNIVOICE.at_work)
-    return _WORKER
+    return _TEAM if together else _WORKER
 
 
 def turn_lock(vram_gb: float) -> asyncio.Lock | None:
@@ -177,15 +210,17 @@ def turn_lock(vram_gb: float) -> asyncio.Lock | None:
     return _TURN
 
 
-def gpu_turn(lock: asyncio.Lock | None) -> contextlib.AbstractAsyncContextManager[Any]:
+def gpu_turn(lock: asyncio.Lock | asyncio.Semaphore | None) -> contextlib.AbstractAsyncContextManager[Any]:
     return lock if lock is not None else contextlib.nullcontext()
 
 
 async def release_gpu() -> None:
-    if _WORKER is not None:
-        await _WORKER.release_gpu()
+    for worker in (_WORKER, _TEAM):
+        if worker is not None:
+            await worker.release_gpu()
 
 
 async def shutdown() -> None:
-    if _WORKER is not None:
-        await _WORKER.stop()
+    for worker in (_WORKER, _TEAM):
+        if worker is not None:
+            await worker.stop()

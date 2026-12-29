@@ -267,8 +267,9 @@ SynthParams(out_path, temperature=0.8, quality="best", duration_factor=1.0, firs
   context and allocator cache (2.2 GB for OmniVoice's worker).
 - A backend says how many blocks it takes together (`at_once`; 16 for ZONOS3-Small, 1 for the others), what computer it
   needs (`needs`: refused elsewhere, and never on the processor) and whether Mimvox measured it (`measured`: `auto` takes
-  no other). With `at_once` above 1 `lanes.py` starts that many blocks of a job and keeps their order; the converter and
-  the mark still take one at a time. Such a model gets no help from receivers.
+  no other). With `at_once` above 1 `lanes.py` starts that many blocks of a job and keeps their order. Each is
+  converted before its turn comes, `zsvc.AT_ONCE` of them at once by a process of the converter's own (RVC takes one at a
+  time), and one that the judge of a book will likely refuse is made again meanwhile; the mark takes one at a time. Such a model gets no help from receivers.
 - Another backend is a module in `backends/` with a `TtsBackend` subclass, registered in `backends._builtin()`.
   In-process GPU work goes through `aio.run_gpu`, a model in another process behind a `workerproc.WorkerClient`, CPU
   work through `aio.run_io`;

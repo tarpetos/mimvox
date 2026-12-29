@@ -40,7 +40,7 @@ class Ahead[T]:
     def _room(self) -> bool:
         width, deeper = self._width(), self._deeper()
         most = 3 * width + deeper + min(deeper, MADE_AHEAD)
-        return sum(not b.done() for b in self._blocks) < width + deeper and len(self._blocks) < most
+        return sum(not b.done() for b in self._blocks) - LANES.converting < width + deeper and len(self._blocks) < most
 
     def _behind(self) -> bool:
         assert self._converts is not None

@@ -255,7 +255,7 @@ result the user's timbre (`accent.py`): the voice's RVC model when it is trained
   melody of a song; `voice_match` does not apply. Each segment is converted as it is produced, like RVC (streaming
   unchanged). A recording over 20 s is converted in windows cut at its pauses. Worker `zsvc_worker.py`, hosted by the
   OmniVoice worker, or on its own with the engine interpreter (`python -I zsvc_worker.py --model-dir <dir> --device
-  cuda|xpu|cpu|mps`; wire format `worker_kit.py`): ops `load {}` -> `{"load_s","device","vram_gb"}`,
+  cuda|xpu|cpu|mps [--threads N]`, which the engine does beside a model that takes several blocks at once; wire format `worker_kit.py`): ops `load {}` -> `{"load_s","device","vram_gb"}`,
   `convert {"in","out","ref","steps"?:10}` -> `{"elapsed","duration_s","sr"}` (`out` a 24 kHz mono WAV of the input's
   length; the target voice is cached per clip state, 2 clips), `warm {"ref"}` -> `{"elapsed_s"}` (also runs one short
   throw-away conversion the first time after a load), `release {}` -> `{}`, `status {}` -> `{"loaded","vram_gb"}`; event

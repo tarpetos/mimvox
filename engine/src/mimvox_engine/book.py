@@ -545,7 +545,8 @@ async def _voice(ctx: Context, data: config.DataDir, st: dict[str, Any], voice_i
     if use_rvc and (worker is None or tts.models_status()["rvc"] != "ready"):
         raise EngineError("not_ready", t("book.trained_voice_loading"), reason="loading")
     requested = (st.get("accent") or "own") if backend.copies_accent else "own"
-    zs_worker = await aio.run_io(zsvc.get, ctx.runtime, data.root) if requested == "native-us" else None
+    together = backend.at_once > 1
+    zs_worker = await aio.run_io(zsvc.get, ctx.runtime, data.root, together) if requested == "native-us" else None
     choice = accent.choose(
         requested, st.get("native_voice") or "auto", lang, has_pth, voice_match, zs_worker is not None
     )
@@ -1604,7 +1605,7 @@ def _pcm(x: np.ndarray) -> bytes:
 
 Seg = tuple[str, int, str, str, str | None, str | None]  # text, pause, kind, voice, style mark, speed mark
 Take = tuple[str, Conversion | None]
-Made = tuple[int, int, int, Take | None, Seg]  # chapter, segment, segments of the chapter
+Made = tuple[int, int, int, Take | None, Seg, dict[str, Take]]  # chapter, segment, segments of the chapter, more takes
 
 
 def _prepare_chapter(
@@ -2573,11 +2574,31 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
             t0 = time.time()
             take = await synth(k, i, s)
             log.info("book %s ch %d seg %d/%d (%s, %s): %.2fs", bid, k + 1, i + 1, n, s[2], s[3], time.time() - t0)
-            return k, i, n, take, s
+            return k, i, n, take, s, await more_takes(k, i, take, s) if v.backend.at_once > 1 else {}
+
+        async def more_takes(k: int, i: int, take: Take, s: Seg) -> dict[str, Take]:
+            """Those that will likely be asked for once the block is used, made while the model works on others."""
+            takes: dict[str, Take] = {}
+            _, m = await aio.run_io(_segment_audio, take[0], len(s[0]))
+            for again in range(EMPTY_TRIES):
+                if m["dur"] >= EMPTY_S:
+                    break
+                with timing.again("empty"):
+                    empty = takes[f"empty{again}"] = await synth(k, i, s, f"empty{again}")
+                _, m = await aio.run_io(_segment_audio, empty[0], len(s[0]))
+            judge = judges.get(who(s[3])[2])
+            if judge is not None and m["dur"] >= EMPTY_S and is_judged(s) and judge.deviation(m)[0] > 1.0:
+                with timing.again("quality"):
+                    takes["tts2"] = await synth(k, i, s, "tts2")
+            return takes
+
+        def is_judged(s: Seg) -> bool:
+            """A title or a marked segment differs on purpose: it neither judges nor is judged."""
+            return QUALITY_CHECKS and s[2] != "title" and s[4] is None and s[5] is None
 
         async def only_the_file(k: int, n: int) -> Made:
             """Every segment was committed before a stop."""
-            return k, n - 1, n, None, ("", 0, "", "narrator", None, None)
+            return k, n - 1, n, None, ("", 0, "", "narrator", None, None), {}
 
         async def produce() -> None:
             read = partial(normox.read, lang=v.lang) if v.normox else None
@@ -2608,10 +2629,19 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
                     if start >= len(segs):
                         await ahead.ask(only_the_file(k, len(segs)))
 
-        async def add_segment(k: int, i: int, take: Take, s: Seg) -> None:
+        async def another(
+            k: int, i: int, s: Seg, takes: dict[str, Take], tag: str, why: str, by: str
+        ) -> tuple[Take, str | Path]:
+            if (take := takes.get(tag)) is not None:
+                return take, await convert(k, i, take, s[3], by)
+            with timing.again(why):
+                take = await synth(k, i, s, tag)
+                return take, await convert(k, i, take, s[3], by)
+
+        async def add_segment(k: int, i: int, take: Take, s: Seg, takes: dict[str, Take]) -> None:
             seg, pause, kind, voice = s[:4]
             marked = s[4] is not None or s[5] is not None
-            files: list[str | Path] = [take[0]]
+            files: list[str | Path] = [take[0], *(path for path, _ in takes.values())]
             src = await convert(k, i, take, voice)
             files.append(src)
             x, m = await aio.run_io(_segment_audio, src, len(seg))
@@ -2620,9 +2650,7 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
                 if m["dur"] >= EMPTY_S:
                     break
                 log.warning("book %s ch %d seg %d: no speech in %r, made again", bid, k + 1, i + 1, seg)
-                with timing.again("empty"):
-                    take_again = await synth(k, i, s, f"empty{again}")
-                    s_again = await convert(k, i, take_again, voice, f"e{again}")
+                take_again, s_again = await another(k, i, s, takes, f"empty{again}", "empty", f"e{again}")
                 files += [take_again[0], s_again]
                 used = take_again[0]
                 x, m = await aio.run_io(_segment_audio, s_again, len(seg))
@@ -2632,15 +2660,12 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
                 m = {**m, "dur": round(len(x) / SR, 3)}
             judged_by = who(voice)[2]
             judge = judges.setdefault(judged_by, narration.Judge())
-            # a title or a marked segment differs on purpose: it neither judges nor is judged
-            checked = QUALITY_CHECKS and kind != "title" and not silent and not marked
+            checked = is_judged(s) and not silent
             score, why = judge.deviation(m) if checked else (0.0, [])
             retried = None
             if score > 1.0:
                 session["retries"] += 1
-                with timing.again("quality"):
-                    take2 = await synth(k, i, s, "tts2")
-                    s2 = await convert(k, i, take2, voice, "2")
+                take2, s2 = await another(k, i, s, takes, "tts2", "quality", "2")
                 files += [take2[0], s2]
                 x2, m2 = await aio.run_io(_segment_audio, s2, len(seg))
                 score2, _why2 = judge.deviation(m2)
@@ -2711,9 +2736,9 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
             )
 
         async def consume() -> None:
-            async for k, i, n, take, s in ahead:
+            async for k, i, n, take, s, takes in ahead:
                 if take is not None:
-                    await add_segment(k, i, take, s)
+                    await add_segment(k, i, take, s, takes)
                 if i == n - 1:
                     # Shielded like the commit; a stop meanwhile takes effect once the chapter is reported.
                     fut = asyncio.ensure_future(aio.run_io(_finish_chapter, data, bid, book, state, k, v.out_fmt))

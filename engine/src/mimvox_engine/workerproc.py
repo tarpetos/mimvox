@@ -86,6 +86,7 @@ def label(name: str, op: str = "") -> str:
         "dots": "dots.tts",
         "qwen": "Qwen3-TTS",
         "zonos_small": "ZONOS3-Small",
+        "zsvc": "Chatterbox",
         "holos": t("worker.label.holos"),
         "rvc": t("worker.label.rvc"),
         "speech": t("worker.label.speech"),
@@ -93,7 +94,7 @@ def label(name: str, op: str = "") -> str:
     return ops.get(op) or names.get(name, name)
 
 
-NO_PICK = {"rvc", "speech"}  # nothing else to pick for them
+NO_PICK = {"rvc", "speech", "zsvc"}  # nothing else to pick for them
 NO_MEMORY_WINERRORS = {8, 14, 1450, 1455}  # not enough memory / resources, the paging file is too small
 # WDDM moves other programs' video memory to system RAM, so after an out-of-memory the card looks free (measured: "3.2
 # of the card's 4.0 GB were free" beside a program holding 3 GB of a GTX 1650).
@@ -151,6 +152,9 @@ _CARD_TAKEN = [False]  # loop thread only
 def take_card(taken: bool) -> None:
     """While taken, work that gives way is not started and ends with ``CardTaken``."""
     _CARD_TAKEN[0] = taken
+
+
+TOGETHER = ("synth", "convert")
 
 
 class _Request:
@@ -259,7 +263,7 @@ class WorkerClient:
     ) -> None:
         """``first_line``: written to every new process before anything else. ``on_event``: hears the events of a worker
         that holds no models, which is never stopped to make room for one and takes several requests at once.
-        ``at_once``: above 1 the worker takes ``synth`` requests together, any other one on its own."""
+        ``at_once``: above 1 the worker takes ``TOGETHER`` requests together, any other one on its own."""
         if on_event is None:
             _CLIENTS.append(self)
         self.first_line = first_line
@@ -458,7 +462,7 @@ class WorkerClient:
             try:
                 if self._retiring is not None:
                     await asyncio.wait({self._retiring})
-                together = self.at_once > 1 and req.msg.get("op") == "synth"
+                together = self.at_once > 1 and req.msg.get("op") in TOGETHER
                 if self.at_once > 1 and not together and self._pending:
                     await asyncio.wait({r.done for r in self._pending.values()})
                 if self._cut(req):  # also with a worker that runs, for work that does not give way

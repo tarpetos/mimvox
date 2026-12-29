@@ -646,7 +646,8 @@ async def tts_generate(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     worker = rvc.get(ctx.runtime) if use_rvc else None
     if use_rvc and (worker is None or models_status()["rvc"] != "ready"):
         raise EngineError("not_ready", t("tts.trained_voice_loading"), reason="loading")
-    zs_worker = await aio.run_io(zsvc.get, ctx.runtime, data.root) if requested == "native-us" else None
+    together = backend.at_once > 1
+    zs_worker = await aio.run_io(zsvc.get, ctx.runtime, data.root, together) if requested == "native-us" else None
     # native-us: RVC for a trained voice, else the zero-shot converter; without either the voice's own reference
     choice = accent.choose(requested, native_voice, lang, has_pth, index_rate, zs_worker is not None)
     zs = zero_shot(ctx, choice, zs_worker, ref, quality)
@@ -717,7 +718,7 @@ def zero_shot(
 
 def bind_zero_shot(ctx: Context, worker: zsvc.ZsvcWorker, ref: str, quality: str = "best") -> zsvc.Bound:
     vram = float((getattr(ctx, "device", None) or {}).get("vram_gb") or 0.0)
-    return zsvc.Bound(worker, ref, zsvc.turn_lock(vram), quality)
+    return zsvc.Bound(worker, ref, worker.turns or zsvc.turn_lock(vram), quality)
 
 
 @method("tts.cancel")

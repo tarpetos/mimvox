@@ -18,6 +18,8 @@ class Timing:
         self._again = {why: [0, 0.0] for why in ("quality", "empty", "too_long")}
         self._waiting = self._at_once = self._requests = 0
         self._request_s = self._longest_s = 0.0
+        self._conversions = self._converted_at_once = 0
+        self._convert_s = 0.0
 
     @contextlib.contextmanager
     def text(self) -> Iterator[None]:
@@ -70,6 +72,11 @@ class Timing:
                 self._requests += 1
                 self._made_again("too_long", float(answer["again_s"]))
 
+    def converted(self, seconds: float, at_once: int) -> None:
+        self._conversions += 1
+        self._convert_s += seconds
+        self._converted_at_once = max(self._converted_at_once, at_once)
+
     def told(self) -> dict[str, Any]:
         now = time.monotonic()
         asked = now if self._first_asked is None else self._first_asked
@@ -91,6 +98,11 @@ class Timing:
             "blocks": self._blocks,
             "again": {why: {"times": n, "seconds": round(s, 1)} for why, (n, s) in self._again.items()},
             "model": model,
+            "conversions": {
+                "times": self._conversions,
+                "seconds": round(self._convert_s, 1),
+                "at_once": self._converted_at_once,
+            },
         }
 
 

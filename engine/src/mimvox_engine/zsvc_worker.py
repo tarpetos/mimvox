@@ -7,6 +7,7 @@ import gc
 import importlib.util
 import os
 import sys
+import threading
 import time
 import types
 from pathlib import Path
@@ -33,6 +34,7 @@ ap.add_argument("--device", default="cuda")
 ap.add_argument(
     "--unload-after", type=float, default=float(os.environ.get("MIMVOX_ZSVC_UNLOAD_S", "0"))
 )  # 0: exit instead
+ap.add_argument("--threads", type=int, default=1, help="how many conversions run at once")
 args = ap.parse_args(HOST["argv"] if HOST else None)
 
 MODEL = Path(args.model_dir).absolute() / "s3gen.pt"
@@ -54,6 +56,7 @@ import torchaudio  # noqa: E402
 
 _state = {"model": None, "ran": False}  # ran: one conversion has run since the models were loaded
 _prompts = collections.OrderedDict()  # (path, mtime, size) -> (condition, loudness)
+_preparing = threading.Lock()
 
 
 def _device():
@@ -182,7 +185,6 @@ def _convert(m, x, prompt, steps):
 
 @torch.no_grad()
 def op_convert(req):
-    t0 = time.time()
     src, out, ref = req.get("in"), req.get("out"), req.get("ref")
     if not (src and out and ref):
         raise kit.OpError("bad_request", "'in', 'out' and 'ref' are required")
@@ -190,10 +192,12 @@ def op_convert(req):
         if not Path(p).is_file():
             raise kit.OpError("bad_request", f"{p} does not exist")
     steps = int(req.get("steps") or STEPS)
-    op_load()
-    m = _state["model"]
-    prompt = _prompt(m, ref)
+    with _preparing:
+        op_load()
+        m = _state["model"]
+        prompt = _prompt(m, ref)
     worker.check_cancel()
+    t0 = time.time()
     y = _convert(m, _load(src), prompt, steps)
     Path(out).absolute().parent.mkdir(parents=True, exist_ok=True)
     kit.write_audio(sf, out, y, SR, subtype="PCM_16")
@@ -244,7 +248,7 @@ else:
     idle = [(args.unload_after, _idle_unload)] if args.unload_after > 0 else []
     if kit.IDLE_EXIT_S > 0:
         idle.append((kit.IDLE_EXIT_S, "exit"))
-    worker = kit.Worker("zsvc", INP, OUT, {**OPS, "ping": lambda _req: {}}, idle=idle)
+    worker = kit.Worker("zsvc", INP, OUT, {**OPS, "ping": lambda _req: {}}, idle=idle, threads=args.threads)
     try:
         worker.run()
     except BaseException as exc:

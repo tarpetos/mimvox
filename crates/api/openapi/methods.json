@@ -13448,7 +13448,7 @@
           },
           "timing": {
             "type": "object",
-            "description": "Where the time of this session went, for the log of a computer that works for others"
+            "description": "Where the time of this session went, for the log of a computer that works for others. In it conversions is {times, seconds, at_once}: how often speech got the sound of the voice, the seconds that took in all and the most at once"
           },
           "percent": {
             "type": "number",

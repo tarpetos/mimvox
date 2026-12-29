@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from . import aio, components, config, gpu_fallback, worker_kit
+from .timing import TIMING
 from .workerproc import WorkerCancelled, WorkerClient, WorkerDied, WorkerError, child_env, for_want_of_memory, isolated
 
 log = logging.getLogger("mimvox.rvc")
@@ -150,6 +151,7 @@ class RvcWorker:
         """Returns the worker's elapsed seconds. A conversion the Intel GPU fails is done again on the processor."""
         with CONVERTING:
             took = await self._convert({"pth": pth, "index": index}, src, dst, index_rate, timeout, pitch)
+        TIMING.get().converted(took, 1)
         self.loaded_model, self.holds_received = model_sig(pth), False
         return took
 
