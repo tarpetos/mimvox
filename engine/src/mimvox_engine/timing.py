@@ -2,7 +2,8 @@
 
 import contextlib
 import time
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Callable, Iterator
+from contextlib import AbstractAsyncContextManager
 from contextvars import ContextVar
 from typing import Any
 
@@ -26,7 +27,8 @@ class Timing:
         self._waiting = self._at_once = self._requests = 0
         self._request_s = self._longest_s = 0.0
         self._conversions = self._converted_at_once = 0
-        self._convert_s = 0.0
+        self._convert_s = self._turn_waited_s = self._turn_held_s = 0.0
+        self._short = self._allowed = 0
 
     @contextlib.contextmanager
     def text(self) -> Iterator[None]:
@@ -94,6 +96,21 @@ class Timing:
         _worked(seconds)
         self._converted_at_once = max(self._converted_at_once, at_once)
 
+    def short(self) -> None:
+        self._short += 1
+
+    @contextlib.asynccontextmanager
+    async def turn(self, turn: AbstractAsyncContextManager[Any], allowed: Callable[[], int]) -> AsyncIterator[None]:
+        t0 = time.monotonic()
+        async with turn:
+            t1 = time.monotonic()
+            self._turn_waited_s += t1 - t0
+            try:
+                yield
+            finally:
+                self._turn_held_s += time.monotonic() - t1
+                self._allowed = allowed()
+
     def told(self) -> dict[str, Any]:
         now = time.monotonic()
         asked = now if self._first_asked is None else self._first_asked
@@ -122,6 +139,10 @@ class Timing:
                 "times": self._conversions,
                 "seconds": round(self._convert_s, 1),
                 "at_once": self._converted_at_once,
+                "short": self._short,
+                "allowed": self._allowed,
+                "waited": round(self._turn_waited_s, 1),
+                "held": round(self._turn_held_s, 1),
             },
         }
 

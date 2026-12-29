@@ -184,6 +184,7 @@ class ZsvcTeam(ZsvcWorker):
             if not exc.memory:
                 raise
             log.warning("a conversion did not fit beside the others, made again alone: %s", exc)
+            TIMING.get().short()
         async with self.turns.alone():
             return await super().convert(*args, **kwargs)
 
@@ -208,11 +209,12 @@ class Bound:
         self.steps = STEPS.get(quality, STEPS["best"])
 
     async def convert(self, src: str, dst: str, timeout: float = CONVERT_TIMEOUT_S) -> float:
-        async with gpu_turn(self.turn):
+        turn, timing = self.turn, TIMING.get()
+        async with timing.turn(gpu_turn(turn), lambda: turn.most if isinstance(turn, Turns) else 1):
             with CONVERTING:
                 at_once = CONVERTING.now
                 took = await self.worker.convert(src, dst, self.ref, timeout, self.steps)
-        TIMING.get().converted(took, at_once)
+        timing.converted(took, at_once)
         return took
 
 

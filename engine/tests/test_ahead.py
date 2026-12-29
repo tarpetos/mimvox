@@ -1219,7 +1219,8 @@ def native(monkeypatch):
     return accent.Choice("native-us", converter="zero-shot")
 
 
-def test_blocks_are_converted_beside_a_model_that_works_on_16(data, clock, real_lanes, native):
+def test_blocks_are_converted_beside_a_model_that_works_on_16(data, clock, real_lanes, native, monkeypatch):
+    monkeypatch.setattr("mimvox_engine.timing.time", types.SimpleNamespace(monotonic=lambda: clock.now))
     size, sounds, times = {"chapters": 4, "paragraphs": 30}, [], []
     for host, at_once in ((Host(), 1), (together := Together(), zsvc.AT_ONCE)):
         real_lanes()
@@ -1227,9 +1228,16 @@ def test_blocks_are_converted_beside_a_model_that_works_on_16(data, clock, real_
         ctx, seconds = read(data, bid, clock, host, zs=converter.bound(), choice=native)
         assert ctx.chapters() == list(range(4))
         assert converter.most == at_once and converter.running == 0
-        assert [d["timing"]["conversions"] for e, d in ctx.events if e == "book.done"] == [
-            {"times": 124, "seconds": 124.0, "at_once": at_once}
-        ]
+        told = next(d["timing"]["conversions"] for e, d in ctx.events if e == "book.done")
+        assert (told.pop("waited") > 1) == (at_once > 1)
+        assert told == {
+            "times": 124,
+            "seconds": 124.0,
+            "at_once": at_once,
+            "short": 0,
+            "allowed": at_once,
+            "held": 124.0,
+        }
         sounds.append(sound(data, bid))
         times.append(seconds)
     assert sounds[0] == sounds[1]
@@ -1444,6 +1452,7 @@ def test_conversions_that_do_not_fit_together_leave_the_speech_model_alone(
     where = real_lanes()
     card, team = SmallCard(fits), zsvc.ZsvcTeam("model", "python", "cuda")
     team._host = lambda: card
+    monkeypatch.setattr("mimvox_engine.timing.time", types.SimpleNamespace(monotonic=lambda: clock.now))
     size = {"chapters": 2, "paragraphs": 30}
     alone, bid = long_book(data, **size), long_book(data, **size)
     read(data, alone, clock, Host())
@@ -1452,6 +1461,9 @@ def test_conversions_that_do_not_fit_together_leave_the_speech_model_alone(
     assert "memory" not in [d.get("stage") for _, d in ctx.events]
     assert card.failed >= 1 and card.made_room == 0
     assert card.most_since == team.turns.most <= fits
+    told = next(d["timing"]["conversions"] for e, d in ctx.events if e == "book.done")
+    assert (told["short"], told["allowed"]) == (card.failed, team.turns.most)
+    assert told["held"] >= told["seconds"] + 0.5 * card.failed
     assert sound(data, bid) == sound(data, alone)
     assert where.converting == 0
 

@@ -122,6 +122,19 @@ def test_the_fence_and_the_cache_release_use_the_card_of_this_torch(monkeypatch,
     assert api.emptied == 1
 
 
+def test_the_fence_counts_memory_another_op_gives_back_meanwhile(monkeypatch):
+    torch, held = fake_torch("cuda"), [5 * 2**30]
+    monkeypatch.setitem(sys.modules, "torch", torch)
+
+    def mem_get_info():
+        held[0] = 1 * 2**30
+        return 4 * 2**30, 12 * 2**30
+
+    monkeypatch.setattr(torch.cuda, "mem_get_info", mem_get_info)
+    monkeypatch.setattr(torch.cuda, "memory_reserved", lambda: held[0])
+    assert worker_kit.gpu_fence(start=True) == 9.0
+
+
 @pytest.mark.parametrize(
     ("machine", "integrated", "available_gb", "cap_gb"),
     [

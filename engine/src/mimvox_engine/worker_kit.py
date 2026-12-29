@@ -205,9 +205,9 @@ def gpu_fence(start=False):
     if api is None:
         return None
     try:
-        free, total = memory_info(api)
         held = api.memory_reserved()
-        allow = held + free
+        free, total = memory_info(api)
+        allow = max(held, api.memory_reserved()) + free  # an op beside this one may give memory back in between
         api.set_per_process_memory_fraction(max(0.01, min(1.0, allow / total)))
         return allow / 2**30
     except Exception as exc:
