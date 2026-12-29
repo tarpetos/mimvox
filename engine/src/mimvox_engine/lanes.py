@@ -577,6 +577,9 @@ class Lanes:
             converted = await conversion.finish(path, path.with_name(f"{path.stem}_vc.wav"))
             await aio.run_io(converted.replace, path)
             conversion.done = True
+        except BaseException:
+            self.dropped(path)
+            raise
         finally:
             self.converting -= 1
 

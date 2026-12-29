@@ -6,7 +6,7 @@ import asyncio
 import contextlib
 import functools
 import logging
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -23,7 +23,7 @@ MODEL_DIR = Path("models", "chatterbox")  # shared with the Chatterbox speech mo
 MODEL = "s3gen.pt"
 STAMP = ".mimvox-converter-ok"
 CONVERT_TIMEOUT_S = 180.0
-AT_ONCE = 4  # beside a model that takes several blocks at once; measured: each needs 0.4-0.7 GB for 9 s of speech
+AT_ONCE = 4  # beside a model that takes several blocks at once; on a Mac's GPU each took 0.3-0.7 GB for 9 s of speech
 STEPS = {"best": 10, "fast": 6}  # measured: 6 matched 10 in similarity and wrong letters
 
 
@@ -46,7 +46,7 @@ class ZsvcWorker:
     """Hosted by the OmniVoice worker process: one PyTorch process for both models instead of two."""
 
     prefix = "zs_"
-    turns: asyncio.Semaphore | None = None
+    turns: Turns | None = None
 
     def __init__(
         self,
@@ -72,12 +72,10 @@ class ZsvcWorker:
     def alive(self) -> bool:
         return self.client.alive()
 
-    async def _call(self, op: str, params: dict[str, Any], timeout: float, start: bool = True) -> dict[str, Any]:
+    async def _call(self, op: str, params: dict[str, Any], timeout: float, **how: bool) -> dict[str, Any]:
         try:
             async with self._at_work():
-                return await self.client.call(
-                    f"{self.prefix}{op}", {**params, **self.where}, timeout=timeout, start=start
-                )
+                return await self.client.call(f"{self.prefix}{op}", {**params, **self.where}, timeout=timeout, **how)
         except (WorkerError, WorkerDied, WorkerCancelled) as exc:
             self.warm_refs.clear()
             error = ZsvcError(str(exc) or type(exc).__name__)
@@ -85,10 +83,17 @@ class ZsvcWorker:
             raise error from exc
 
     async def convert(
-        self, src: str, dst: str, ref: str, timeout: float = CONVERT_TIMEOUT_S, steps: int = STEPS["best"]
+        self,
+        src: str,
+        dst: str,
+        ref: str,
+        timeout: float = CONVERT_TIMEOUT_S,
+        steps: int = STEPS["best"],
+        makes_room: bool = True,
     ) -> float:
         """``dst`` is a 24 kHz WAV of the same length. Returns the worker's elapsed seconds."""
-        res = await self._call("convert", {"in": src, "out": dst, "ref": ref, "steps": int(steps)}, timeout)
+        params = {"in": src, "out": dst, "ref": ref, "steps": int(steps)}
+        res = await self._call("convert", params, timeout, makes_room=makes_room)
         sig = ref_sig(ref)
         if sig:
             self.warm_refs.add(sig)
@@ -119,6 +124,46 @@ class ZsvcWorker:
         await self.release_gpu()
 
 
+class Turns:
+    """``most`` conversions at once."""
+
+    def __init__(self, most: int) -> None:
+        self.most = most
+        self._now = self._to_be_alone = 0
+        self._alone = False
+        self._changed = asyncio.Event()
+
+    async def _until(self, met: Callable[[], bool]) -> None:
+        while not met():
+            self._changed.clear()
+            await self._changed.wait()
+
+    async def __aenter__(self) -> None:
+        await self._until(lambda: self._now < self.most and not self._to_be_alone)
+        self._now += 1
+
+    async def __aexit__(self, *_exc: object) -> None:
+        self._now -= 1
+        self._changed.set()
+
+    @contextlib.asynccontextmanager
+    async def alone(self) -> AsyncIterator[None]:
+        """For one that has a turn and did not fit beside the others: they end first, and from then on at most half as
+        many run at once."""
+        self.most = max(1, min(self.most, self._now // 2))
+        self._to_be_alone += 1
+        try:
+            await self._until(lambda: self._now == self._to_be_alone and not self._alone)
+            self._alone = True
+            try:
+                yield
+            finally:
+                self._alone = False
+        finally:
+            self._to_be_alone -= 1
+            self._changed.set()
+
+
 class ZsvcTeam(ZsvcWorker):
     """A process of its own whose threads share one model."""
 
@@ -128,7 +173,19 @@ class ZsvcTeam(ZsvcWorker):
         argv = [python, *isolated(), WORKER, "--model-dir", model, "--device", device, "--threads", str(AT_ONCE)]
         client = WorkerClient("zsvc", argv, child_env(), at_once=AT_ONCE)
         super().__init__(model, lambda: client)
-        self.turns = asyncio.Semaphore(AT_ONCE)
+        self.turns = Turns(AT_ONCE)
+
+    async def convert(self, *args: Any, **kwargs: Any) -> float:
+        """Making room would stop the speech model, which loads for minutes, so one that does not fit is first made
+        again alone."""
+        try:
+            return await super().convert(*args, **kwargs, makes_room=False)
+        except ZsvcError as exc:
+            if not exc.memory:
+                raise
+            log.warning("a conversion did not fit beside the others, made again alone: %s", exc)
+        async with self.turns.alone():
+            return await super().convert(*args, **kwargs)
 
     async def stop(self) -> None:
         await self.client.stop()
@@ -144,9 +201,7 @@ def ref_sig(path: str | Path) -> tuple | None:
 
 
 class Bound:
-    def __init__(
-        self, worker: ZsvcWorker, ref: str, turn: asyncio.Lock | asyncio.Semaphore | None, quality: str = "best"
-    ) -> None:
+    def __init__(self, worker: ZsvcWorker, ref: str, turn: asyncio.Lock | Turns | None, quality: str = "best") -> None:
         self.worker = worker
         self.ref = ref
         self.turn = turn
@@ -210,7 +265,7 @@ def turn_lock(vram_gb: float) -> asyncio.Lock | None:
     return _TURN
 
 
-def gpu_turn(lock: asyncio.Lock | asyncio.Semaphore | None) -> contextlib.AbstractAsyncContextManager[Any]:
+def gpu_turn(lock: asyncio.Lock | Turns | None) -> contextlib.AbstractAsyncContextManager[Any]:
     return lock if lock is not None else contextlib.nullcontext()
 
 

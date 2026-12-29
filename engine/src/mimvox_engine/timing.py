@@ -6,6 +6,13 @@ from collections.abc import Iterator
 from contextvars import ContextVar
 from typing import Any
 
+_WORK: ContextVar[list[float] | None] = ContextVar("mimvox_work", default=None)
+
+
+def _worked(seconds: float) -> None:
+    if (work := _WORK.get()) is not None:
+        work.append(seconds)
+
 
 class Timing:
     def __init__(self) -> None:
@@ -15,7 +22,7 @@ class Timing:
         self._model_ready: float | None = None
         self._text_s = 0.0
         self._blocks = 0
-        self._again = {why: [0, 0.0] for why in ("quality", "empty", "too_long")}
+        self._again = {why: [0, 0, 0.0] for why in ("quality", "empty", "too_long")}
         self._waiting = self._at_once = self._requests = 0
         self._request_s = self._longest_s = 0.0
         self._conversions = self._converted_at_once = 0
@@ -38,16 +45,22 @@ class Timing:
         self._last_used = time.monotonic()
 
     @contextlib.contextmanager
-    def again(self, why: str) -> Iterator[None]:
-        t0 = time.monotonic()
+    def again(self, why: str, together: bool = False) -> Iterator[None]:
+        """``together``: beside other blocks, so the time that passes is not that of the work."""
+        t0, work = time.monotonic(), []
+        token = _WORK.set(work)
         try:
             yield
         finally:
-            self._made_again(why, time.monotonic() - t0)
+            _WORK.reset(token)
+            self._made_again(why, sum(work) if together else time.monotonic() - t0)
+
+    def needed(self, why: str) -> None:
+        self._again[why][1] += 1
 
     def _made_again(self, why: str, seconds: float) -> None:
         self._again[why][0] += 1
-        self._again[why][1] += seconds
+        self._again[why][2] += seconds
 
     def model_ready(self) -> None:
         if self._model_ready is None:
@@ -66,15 +79,19 @@ class Timing:
             self._waiting -= 1
             waited = time.monotonic() - t0
             self._requests += 1
-            self._request_s += float(answer.get("gen_s", waited))
+            worked = float(answer.get("gen_s", waited))
+            self._request_s += worked
+            _worked(worked)
             self._longest_s = max(self._longest_s, waited)
             if "again_s" in answer:
                 self._requests += 1
                 self._made_again("too_long", float(answer["again_s"]))
+                self.needed("too_long")
 
     def converted(self, seconds: float, at_once: int) -> None:
         self._conversions += 1
         self._convert_s += seconds
+        _worked(seconds)
         self._converted_at_once = max(self._converted_at_once, at_once)
 
     def told(self) -> dict[str, Any]:
@@ -96,7 +113,10 @@ class Timing:
             "making_s": round(used - asked, 1),
             "after_s": round(now - used, 1),
             "blocks": self._blocks,
-            "again": {why: {"times": n, "seconds": round(s, 1)} for why, (n, s) in self._again.items()},
+            "again": {
+                why: {"times": made, "needed": needed, "seconds": round(s, 1)}
+                for why, (made, needed, s) in self._again.items()
+            },
             "model": model,
             "conversions": {
                 "times": self._conversions,

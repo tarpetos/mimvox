@@ -348,7 +348,7 @@ def test_the_blocks_at_the_model_are_counted(small, computer, tmp_path, monkeypa
     told = asyncio.run(body())
     model = told["model"]
     assert (model["requests"], model["at_once"], model["request_s"]) == (18, 16, 85.0) and model["ready_s"] >= 0.1
-    assert told["again"]["too_long"] == {"times": 1, "seconds": 2.0}
+    assert told["again"]["too_long"] == {"times": 1, "needed": 1, "seconds": 2.0}
 
 
 @posix
@@ -446,6 +446,7 @@ def small(tmp_path, monkeypatch):
     for name in ("_client", "_loaded", "_status", "_runtime", "_cpu"):
         monkeypatch.setattr(SMALL, name, getattr(SMALL, name))
     monkeypatch.setattr(SMALL, "_ensure_client", Client)
+    monkeypatch.setattr(SMALL, "_loading", asyncio.Lock())  # a lock waited for stays with that test's loop
     runtime = install(tmp_path, "zonos_small")
     asyncio.run(SMALL.load(runtime))
     return asked

@@ -2570,26 +2570,33 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
         def lanes() -> int:
             return LANES.width(v.backend, v.lang)
 
+        together = v.backend.at_once > 1
+
         async def make(k: int, i: int, n: int, s: Seg) -> Made:
             t0 = time.time()
             take = await synth(k, i, s)
             log.info("book %s ch %d seg %d/%d (%s, %s): %.2fs", bid, k + 1, i + 1, n, s[2], s[3], time.time() - t0)
-            return k, i, n, take, s, await more_takes(k, i, take, s) if v.backend.at_once > 1 else {}
+            return k, i, n, take, s, await more_takes(k, i, take, s) if together else {}
 
         async def more_takes(k: int, i: int, take: Take, s: Seg) -> dict[str, Take]:
             """Those that will likely be asked for once the block is used, made while the model works on others."""
             takes: dict[str, Take] = {}
-            _, m = await aio.run_io(_segment_audio, take[0], len(s[0]))
-            for again in range(EMPTY_TRIES):
-                if m["dur"] >= EMPTY_S:
-                    break
-                with timing.again("empty"):
-                    empty = takes[f"empty{again}"] = await synth(k, i, s, f"empty{again}")
-                _, m = await aio.run_io(_segment_audio, empty[0], len(s[0]))
-            judge = judges.get(who(s[3])[2])
-            if judge is not None and m["dur"] >= EMPTY_S and is_judged(s) and judge.deviation(m)[0] > 1.0:
-                with timing.again("quality"):
-                    takes["tts2"] = await synth(k, i, s, "tts2")
+            try:
+                _, m = await aio.run_io(_segment_audio, take[0], len(s[0]))
+                for again in range(EMPTY_TRIES):
+                    if m["dur"] >= EMPTY_S:
+                        break
+                    with timing.again("empty", together):
+                        empty = takes[f"empty{again}"] = await synth(k, i, s, f"empty{again}")
+                    _, m = await aio.run_io(_segment_audio, empty[0], len(s[0]))
+                judge = judges.get(who(s[3])[2])
+                if judge is not None and m["dur"] >= EMPTY_S and is_judged(s) and judge.deviation(m)[0] > 1.0:
+                    with timing.again("quality", together):
+                        takes["tts2"] = await synth(k, i, s, "tts2")
+            except Exception as exc:
+                if short_of_memory(exc):
+                    raise
+                log.warning("book %s ch %d seg %d: no other take ahead of its turn: %s", bid, k + 1, i + 1, exc)
             return takes
 
         def is_judged(s: Seg) -> bool:
@@ -2632,9 +2639,10 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
         async def another(
             k: int, i: int, s: Seg, takes: dict[str, Take], tag: str, why: str, by: str
         ) -> tuple[Take, str | Path]:
+            timing.needed(why)
             if (take := takes.get(tag)) is not None:
                 return take, await convert(k, i, take, s[3], by)
-            with timing.again(why):
+            with timing.again(why, together):
                 take = await synth(k, i, s, tag)
                 return take, await convert(k, i, take, s[3], by)
 

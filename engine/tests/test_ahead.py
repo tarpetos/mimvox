@@ -20,6 +20,8 @@ from mimvox_engine import accent, ahead, aio, book, config, lanes, normox, rvc, 
 from mimvox_engine.redub import render
 from mimvox_engine.registry import EngineError
 from mimvox_engine.speeds import Speeds
+from mimvox_engine.timing import TIMING
+from mimvox_engine.workerproc import WorkerError
 from test_book import Backend, Ctx, make, pause, picks_of, run, spoken_numbers, voice
 
 
@@ -1183,7 +1185,7 @@ class Converter:
     """Stands for the process of the zero-shot converter."""
 
     def __init__(self, seconds, at_once=zsvc.AT_ONCE, trace=None):
-        self.seconds, self.turns = seconds, asyncio.Semaphore(at_once)
+        self.seconds, self.turns = seconds, zsvc.Turns(at_once)
         self.trace = [] if trace is None else trace
         self.running, self.most, self.cancelled = 0, 0, 0
         self.fails = lambda name: None
@@ -1320,7 +1322,8 @@ def test_a_block_made_again_does_not_hold_up_a_model_that_works_on_16(data, cloc
         ctx, took = read(data, bid, clock, Odd())
         seconds.append(took)
     done = next(d for e, d in ctx.events if e == "book.done")
-    assert done["retries"] == done["timing"]["again"]["quality"]["times"] == tags.count("tts2") >= 20
+    quality = done["timing"]["again"]["quality"]
+    assert done["retries"] == quality["times"] == quality["needed"] == tags.count("tts2") >= 20
     assert seconds[1] < 1.4 * seconds[0]
 
 
@@ -1340,9 +1343,117 @@ def test_a_take_made_again_for_nothing_is_not_used(data, clock, real_lanes, monk
     monkeypatch.setattr(book.narration.Judge, "deviation", only_at_first)
     ctx, _ = read(data, bid, clock, Together())
     done = next(d for e, d in ctx.events if e == "book.done")
-    assert (done["retries"], done["timing"]["again"]["quality"]["times"]) == (0, 1)
+    quality = done["timing"]["again"]["quality"]
+    assert (done["retries"], quality["times"], quality["needed"]) == (0, 1, 0)
     assert sound(data, bid) == sound(data, alone)
     assert not lanes.LANES._makers
+
+
+class Refused(Together):
+    """The first take of ``c0_s5`` is odd; ``other`` is called when another one of it is asked for."""
+
+    other = staticmethod(lambda: None)
+
+    async def synthesize(self, seg, lang, ref, p):
+        name, _, tag = Path(p.out_path).stem.rpartition("_")
+        if tag != "tts":
+            self.other()
+        with TIMING.get().request(self.at_once) as answer:
+            out = await super().synthesize(seg, lang, ref, p)
+            answer["gen_s"] = 2.0
+        if (name, tag) == ("c0_s5", "tts"):
+            sf.write(out, np.full(5 * 24000, 0.1, np.float32), 24000)
+        return out
+
+
+def refused(monkeypatch, looks):
+    """The judge refuses the odd take at the looks at it that are in ``looks``: 0 is right after it is made."""
+    monkeypatch.setattr(book, "QUALITY_CHECKS", True)
+    seen = itertools.count()
+
+    def deviation(_self, m):
+        return (2.0, ["pace"]) if m["dur"] == 5.0 and next(seen) in looks else (0.0, [])
+
+    monkeypatch.setattr(book.narration.Judge, "deviation", deviation)
+    monkeypatch.setattr(book.narration.Judge, "level_fix_db", lambda *_: 0.0)
+
+
+@pytest.mark.parametrize("looks", [(0, 1), (1,), (0,)])
+def test_takes_made_and_takes_needed_are_told_apart(data, clock, real_lanes, native, monkeypatch, looks):
+    """Their seconds are those of the work: 2 at the model and 5 at the converter, where others wait too."""
+    refused(monkeypatch, looks)
+    real_lanes()
+    bid = long_book(data, chapters=1, paragraphs=40)
+    ctx, _ = read(data, bid, clock, Refused(), zs=Converter(5.0).bound(), choice=native)
+    done = next(d for e, d in ctx.events if e == "book.done")
+    needed = int(1 in looks)
+    assert done["timing"]["again"]["quality"] == {"times": 1, "needed": needed, "seconds": 7.0}
+    assert done["retries"] == needed
+
+
+@pytest.mark.parametrize("needed", [False, True])
+def test_a_take_made_ahead_that_fails_ends_the_book_only_when_it_is_needed(
+    data, clock, real_lanes, monkeypatch, needed
+):
+    refused(monkeypatch, (0, 1) if needed else (0,))
+    real_lanes()
+    host, tried = Refused(), []
+
+    def other():
+        tried.append(1)
+        raise EngineError("internal", "no")
+
+    host.other = other
+    ctx, _ = read(data, long_book(data, chapters=1, paragraphs=40), clock, host)
+    assert ctx.names("book.done", "book.error") == ["book.error" if needed else "book.done"]
+    assert len(tried) == 1 + needed
+
+
+class SmallCard:
+    """The client of a converter that has room for ``fits`` conversions at once; making room is counted."""
+
+    def __init__(self, fits):
+        self.fits, self.running, self.failed, self.made_room = fits, 0, 0, 0
+        self.most_since = 0  # ... the last one that failed
+        self.on_release = []
+
+    def alive(self):
+        return True
+
+    async def call(self, _op, params, timeout, makes_room):
+        self.running += 1
+        self.most_since = max(self.most_since, self.running)
+        try:
+            await asyncio.sleep(0.5)
+            if self.running > self.fits:
+                self.failed, self.most_since = self.failed + 1, 0
+                self.made_room += makes_room
+                raise WorkerError("no_vram", "CUDA out of memory")
+            await asyncio.sleep(0.5)
+            sf.write(params["out"], *sf.read(params["in"]))
+            return {"elapsed": 1.0}
+        finally:
+            self.running -= 1
+
+
+@pytest.mark.parametrize("fits", [1, 2, 3])
+def test_conversions_that_do_not_fit_together_leave_the_speech_model_alone(
+    data, clock, real_lanes, native, monkeypatch, fits
+):
+    monkeypatch.setattr("mimvox_engine.workerproc._CLIENTS", [])
+    where = real_lanes()
+    card, team = SmallCard(fits), zsvc.ZsvcTeam("model", "python", "cuda")
+    team._host = lambda: card
+    size = {"chapters": 2, "paragraphs": 30}
+    alone, bid = long_book(data, **size), long_book(data, **size)
+    read(data, alone, clock, Host())
+    ctx, _ = read(data, bid, clock, Together(), zs=zsvc.Bound(team, "ref.wav", team.turns), choice=native)
+    assert ctx.names("book.done", "book.error") == ["book.done"]
+    assert "memory" not in [d.get("stage") for _, d in ctx.events]
+    assert card.failed >= 1 and card.made_room == 0
+    assert card.most_since == team.turns.most <= fits
+    assert sound(data, bid) == sound(data, alone)
+    assert where.converting == 0
 
 
 def test_a_book_says_where_its_time_went(data, monkeypatch):
@@ -1366,5 +1477,6 @@ def test_a_book_says_where_its_time_went(data, monkeypatch):
     assert (takes["empty0"], takes["tts2"]) == (["c1_s0"], ["c1_s1"])
     assert told["blocks"] == 6 and told["model"] is None and told["making_s"] >= 0.1
     assert [told["again"][why]["times"] for why in ("quality", "empty", "too_long")] == [1, 1, 0]
+    assert [told["again"][why]["needed"] for why in ("quality", "empty", "too_long")] == [1, 1, 0]
     assert told["again"]["quality"]["seconds"] >= 0.1 and told["again"]["empty"]["seconds"] >= 0.1
     assert min(told[at] for at in ("text_s", "first_asked_s", "after_s")) >= 0

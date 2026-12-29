@@ -13448,7 +13448,7 @@
           },
           "timing": {
             "type": "object",
-            "description": "Where the time of this session went, for the log of a computer that works for others. In it conversions is {times, seconds, at_once}: how often speech got the sound of the voice, the seconds that took in all and the most at once"
+            "description": "Where the time of this session went, for the log of a computer that works for others. In it again has quality, empty and too_long, each {times, needed, seconds}: the takes made again, how many of them were asked for (a model that takes several blocks at once makes some ahead, before the block is judged) and their time. With such a model seconds is the sum of the takes' own work, request and conversion without the wait for a turn; takes overlap, so it can be more than the time that passed. conversions is {times, seconds, at_once}: how often speech got the sound of the voice, the sum of the seconds of each, which overlap too, and the most at once"
           },
           "percent": {
             "type": "number",

@@ -188,3 +188,54 @@ def test_only_a_model_that_takes_several_blocks_gets_the_team(tmp_path, monkeypa
     alone, team = zsvc.get({}, tmp_path), zsvc.get({}, tmp_path, together=True)
     assert type(alone) is zsvc.ZsvcWorker and alone.turns is None
     assert isinstance(team, zsvc.ZsvcTeam) and zsvc.get({}, tmp_path, together=True) is team
+
+
+@pytest.mark.parametrize("fits_alone", [True, False])
+def test_room_is_made_only_for_a_conversion_that_does_not_fit_alone(monkeypatch, fits_alone):
+    monkeypatch.setattr("mimvox_engine.workerproc._CLIENTS", [])
+    team, asked, rooms = zsvc.ZsvcTeam("model", "python", "cuda"), [], []
+
+    async def once(*_args):
+        asked.append(1)
+        if len(asked) == 1 or not (fits_alone or rooms):
+            raise WorkerError("no_vram", "CUDA out of memory")
+        return {"elapsed": 1.0}
+
+    async def make_room(*_args):
+        rooms.append(1)
+        return ["zonos_small"]
+
+    monkeypatch.setattr(team.client, "_call_once", once)
+    monkeypatch.setattr("mimvox_engine.workerproc.make_room", make_room)
+    assert asyncio.run(zsvc.Bound(team, "ref.wav", team.turns).convert("in.wav", "out.wav")) == 1.0
+    assert (len(asked), len(rooms)) == ((2, 0) if fits_alone else (3, 1))
+
+
+def test_those_that_did_not_fit_go_one_after_another_and_then_half_as_many():
+    turns, alone, most = zsvc.Turns(4), [], []
+    running = 0
+
+    async def work(i):
+        nonlocal running
+        async with turns:
+            running += 1
+            most.append((i, running))
+            await asyncio.sleep(0.01)
+            running -= 1
+            if i in (0, 1, 2):
+                async with turns.alone():
+                    running += 1
+                    alone.append((i, running))
+                    await asyncio.sleep(0.01)
+                    running -= 1
+
+    async def main():
+        tasks = [asyncio.ensure_future(work(i)) for i in range(12)]
+        await asyncio.sleep(0.015)
+        tasks[2].cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+    asyncio.run(asyncio.wait_for(main(), 10))
+    assert [n for _, n in alone] == [1] * len(alone) and {i for i, _ in alone} == {0, 1}
+    assert turns.most == 2 and max(n for i, n in most if i > 3) == 2
+    assert len(most) == 12

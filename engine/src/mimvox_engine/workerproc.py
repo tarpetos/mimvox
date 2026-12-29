@@ -307,15 +307,17 @@ class WorkerClient:
         retry: bool = True,
         stall: float | None = None,
         gives_way: bool | None = None,
+        makes_room: bool = True,
     ) -> dict[str, Any]:
         """A worker that dies under the request is restarted and the request retried once (``retry``), but not while the
         engine shuts down.
         ``start=False``: answer ``{}`` without starting a process when none is running. ``stall``: the request
         also fails after that many seconds without a progress message from the worker (``timeout`` None: no cap).
-        ``gives_way``: see ``take_card``, None for the client's own."""
+        ``gives_way``: see ``take_card``, None for the client's own. ``makes_room``: when it does not fit, the other
+        workers drop their models and the request is made again."""
         gives_way = start and (self.gives_way if gives_way is None else gives_way)
         try:
-            return await self._call(op, params, progress, timeout, start, retry, stall, gives_way)
+            return await self._call(op, params, progress, timeout, start, retry, stall, gives_way, makes_room)
         except (WorkerError, WorkerDied) as exc:
             if gives_way and _CARD_TAKEN[0]:
                 raise CardTaken from exc
@@ -331,6 +333,7 @@ class WorkerClient:
         retry: bool,
         stall: float | None,
         gives_way: bool,
+        makes_room: bool,
     ) -> dict[str, Any]:
         try:
             return await self._call_once(op, params, progress, timeout, start, stall, gives_way)
@@ -341,9 +344,11 @@ class WorkerClient:
             if not exc.memory:
                 log.warning("%s worker died under %s (%s); retrying once", self.name, op, exc)
                 return await self._call_once(op, params, progress, timeout, start, stall, gives_way)
+            if not makes_room:
+                raise
             first = WorkerError("no_memory", str(exc))
         except WorkerError as exc:
-            if exc.code not in ("no_vram", "no_memory") or exc.permanent or not retry:
+            if exc.code not in ("no_vram", "no_memory") or exc.permanent or not retry or not makes_room:
                 raise
             first = exc
         try:
