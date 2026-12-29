@@ -215,6 +215,37 @@ pub struct SpeechModel {
     pub marks: Vec<String>,
 }
 
+/// A voice-cloning model Mimvox knows that is not installed.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct MissingModel {
+    pub id: String,
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub languages: Vec<String>,
+    #[serde(default)]
+    pub styles: Vec<String>,
+    #[serde(default)]
+    pub copies_accent: bool,
+    /// The computer it needs; `None` when setup installs it anywhere.
+    #[serde(default)]
+    pub needs: Option<ModelNeeds>,
+    /// This computer meets `needs`.
+    #[serde(default)]
+    pub fits: bool,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct ModelNeeds {
+    #[serde(default)]
+    pub os: String,
+    /// GB of memory of the NVIDIA card.
+    #[serde(default)]
+    pub card_gb: f32,
+    #[serde(default)]
+    pub disk_gb: f32,
+}
+
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Hello {
     #[serde(default)]
@@ -251,6 +282,9 @@ pub struct Hello {
     /// Those that only Commercial mode leaves out.
     #[serde(default)]
     pub speech_models_blocked: Vec<SpeechModel>,
+    /// Those that are not installed.
+    #[serde(default)]
+    pub speech_models_missing: Vec<MissingModel>,
     /// What `voices.make_reference` speaks once dots.tts is installed.
     #[serde(default)]
     pub clip_languages: Vec<String>,
@@ -2143,6 +2177,23 @@ mod tests {
 
     fn event(name: &str, data: Value) -> EngineEvent {
         Event { event: name.into(), job: Some("job-7".into()), data }.parse()
+    }
+
+    #[test]
+    fn the_models_that_are_not_installed_say_what_they_need() {
+        let needs = json!({ "os": "linux", "card_gb": 40, "disk_gb": 69 });
+        let hello: Hello = serde_json::from_value(json!({ "speech_models_missing": [
+            { "id": "zonos_small", "name": "ZONOS3-Small", "languages": ["en", "uk"], "styles": [],
+              "copies_accent": true, "needs": needs, "fits": false },
+            { "id": "dots", "name": "dots.tts", "languages": ["en"], "styles": ["slow"], "copies_accent": true,
+              "needs": null, "fits": true },
+        ] }))
+        .unwrap();
+        let [small, dots] = &hello.speech_models_missing[..] else { panic!("{hello:?}") };
+        assert_eq!(small.needs, Some(ModelNeeds { os: "linux".into(), card_gb: 40.0, disk_gb: 69.0 }));
+        assert!(!small.fits && small.copies_accent && small.languages == ["en", "uk"]);
+        assert!(dots.needs.is_none() && dots.fits && dots.styles == ["slow"]);
+        assert!(serde_json::from_value::<Hello>(json!({})).unwrap().speech_models_missing.is_empty());
     }
 
     #[test]

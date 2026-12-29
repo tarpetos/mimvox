@@ -262,8 +262,8 @@ pub struct SpeakArgs {
     /// ISO 639-1 code of the text (en, uk, de, ...); default: the voice's language.
     #[serde(default)]
     pub language: Option<String>,
-    /// Voice-cloning model: omnivoice, voxcpm, chatterbox, zonos, dots or qwen when installed (see list_models);
-    /// default: the engine's choice.
+    /// Voice-cloning model: omnivoice, voxcpm, chatterbox, zonos, dots, qwen or zonos_small when installed (see
+    /// list_models); default: the engine's choice.
     #[serde(default)]
     pub model: Option<String>,
     /// Format of the saved file; default wav.
@@ -402,8 +402,8 @@ pub struct StartBookArgs {
     /// Ukrainian: exact word stress with HolosTTS when installed (default true); false reads it with the model.
     #[serde(default)]
     pub exact_stress: Option<bool>,
-    /// Voice-cloning model: omnivoice, voxcpm, chatterbox, zonos, dots or qwen when installed (see list_models);
-    /// default: the engine's choice.
+    /// Voice-cloning model: omnivoice, voxcpm, chatterbox, zonos, dots, qwen or zonos_small when installed (see
+    /// list_models); default: the engine's choice.
     #[serde(default)]
     pub model: Option<String>,
     /// Voice id or name that reads every male character's lines; voice then reads the narration. Needs the
@@ -723,8 +723,8 @@ pub struct DubVideoArgs {
     /// hy-mt3-7b (fewer mistranslations) or hy-mt3-1.8b (faster); default: the best installed.
     #[serde(default)]
     pub translator: Option<Translator>,
-    /// Voice-cloning model: omnivoice, voxcpm, chatterbox, zonos, dots or qwen when installed (see list_models);
-    /// default: the engine's choice.
+    /// Voice-cloning model: omnivoice, voxcpm, chatterbox, zonos, dots, qwen or zonos_small when installed (see
+    /// list_models); default: the engine's choice.
     #[serde(default)]
     pub model: Option<String>,
     #[serde(flatten)]
@@ -984,8 +984,8 @@ pub struct RespeakArgs {
     /// Format of the saved audio; default wav.
     #[serde(default)]
     pub format: Option<AudioFormat>,
-    /// Voice-cloning model: omnivoice, voxcpm, chatterbox, zonos, dots or qwen when installed (see list_models);
-    /// default: the engine's choice.
+    /// Voice-cloning model: omnivoice, voxcpm, chatterbox, zonos, dots, qwen or zonos_small when installed (see
+    /// list_models); default: the engine's choice.
     #[serde(default)]
     pub model: Option<String>,
     #[serde(flatten)]
