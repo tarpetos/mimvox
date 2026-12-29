@@ -50,6 +50,8 @@ pub struct CloudState {
     /// The last answer to the balance request, for its waits; `None` when it failed.
     waits: Option<Balance>,
     asking: bool,
+    /// The last question follows a job's answer, which told the balance: a failure takes no number away.
+    is_after_job: bool,
     /// Raised when the licence changes or is confirmed: an answer to an earlier question no longer counts.
     turn: u64,
     said: Option<Said>,
@@ -92,6 +94,7 @@ impl Default for CloudState {
             balance: None,
             waits: None,
             asking: false,
+            is_after_job: false,
             turn: 0,
             said: None,
             desk: desk::Desk::default(),
@@ -634,6 +637,7 @@ fn follow_items(s: &mut AppState) {
     }
     for id in items {
         run::step(s, id);
+        run::says_silence(s, id);
     }
     follow::wait(s);
     queue::save(s);
@@ -711,9 +715,14 @@ fn unpriced_for(why: &Refused) -> Pricing {
 
 /// Asks for the prices and the balance, off the UI thread. Nothing in a scripted run.
 pub fn refresh(s: &mut AppState) {
+    ask_server(s, false);
+}
+
+fn ask_server(s: &mut AppState, is_after_job: bool) {
     if !usable(s) || s.cloud.asking {
         return;
     }
+    s.cloud.is_after_job = is_after_job;
     #[cfg(test)]
     {
         s.cloud.asked += 1;
@@ -751,10 +760,10 @@ fn now_asking(s: &mut AppState) {
     (s.cloud.asking, s.cloud.said, s.cloud.pricing) = (true, None, Pricing::Asked);
 }
 
-/// [`refresh`] after a change at the server: a question that is under way may bring what was before.
+/// [`refresh`] after a job's answer: a question that is under way may bring what was before.
 fn ask_again(s: &mut AppState) {
     next_turn(s);
-    refresh(s);
+    ask_server(s, true);
 }
 
 fn ask_prices_again(s: &mut AppState) {
@@ -773,7 +782,7 @@ fn no_proof(s: &mut AppState, turn: u64) {
 pub(super) fn told(s: &mut AppState, turn: u64, id: &str, news: News) {
     let balance = match news {
         News::Prices(Ok(prices)) => {
-            if s.cloud.turn == turn || s.cloud.prices.is_none() {
+            if s.cloud.turn == turn {
                 s.cloud.prices = Some(prices);
                 s.cloud.pricing = Pricing::NotAsked;
             }
@@ -811,11 +820,14 @@ pub(super) fn told(s: &mut AppState, turn: u64, id: &str, news: News) {
         Err(why) => why,
     };
     eprintln!("mimvox: the cloud gave no balance: {refused:?}");
-    s.cloud.waits = None;
     if refused == Refused::Revoked {
         // The licence server's signed receipt ends Commercial mode, not this answer.
         licence::ask(s);
     }
+    if s.cloud.is_after_job && s.cloud.balance.is_some() {
+        return;
+    }
+    s.cloud.waits = None;
     s.cloud.balance = None;
     s.cloud.said = match refused {
         Refused::NotActive => Some(Said::key("cloud.not_active")),
@@ -1344,6 +1356,7 @@ mod tests {
         assert_eq!(rev(s), Some(2));
         ask_prices_again(s);
         told(s, 0, DEMO, News::Prices(Ok(table(2))));
+        assert_eq!(rev(s), None, "the table that the server just refused");
         told(s, 1, DEMO, News::Prices(Ok(table(3))));
         told(s, 0, DEMO, News::Prices(Ok(table(2))));
         assert_eq!(rev(s), Some(3));

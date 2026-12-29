@@ -85,7 +85,7 @@ fn a_start_that_is_refused_is_a_failure_with_its_reason() {
         t.fake.views.borrow_mut().push_back(Err(refused));
         t.run(At::Step(id));
         assert_eq!((t.s.cloud.balance, t.away(id).fault.as_deref()), (Some(balance), Some(said)));
-        assert_eq!(toasts(&t).last(), Some(&said));
+        assert_eq!(toasts(&t), ["Sent to the cloud. It is in the Queue. 1 credit", said]);
         t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, ..view(State::Cancelled, 2) }));
         t.run(At::Word(id));
         assert_eq!(t.error(id), (Status::Failed, Some(said)));
@@ -99,6 +99,60 @@ fn a_start_that_is_refused_is_a_failure_with_its_reason() {
         t.later();
         assert_eq!(t.due(), [At::Step(id)]);
     }
+}
+
+/// As a send from a screen marks it.
+fn from_a_screen(t: &mut Stage, id: u64) {
+    known(&mut t.s, id).unwrap().is_silent = true;
+}
+
+#[test]
+fn a_send_that_has_to_wait_says_why_once_where_it_was_pressed() {
+    for (refused, said) in [
+        (offline(), "The cloud cannot be reached. It will be asked again."),
+        (Refused::Busy, "The cloud is busy. It will be asked again."),
+    ] {
+        let mut t = Stage::new("silent");
+        let id = t.add();
+        from_a_screen(&mut t, id);
+        t.pack(id);
+        t.fake.takes.borrow_mut().extend([Err(refused.clone()), Err(refused), Ok(created())]);
+        t.steps();
+        assert_eq!(toasts(&t), [said]);
+        t.s.shell.toasts.clear();
+        t.later();
+        t.steps();
+        assert_eq!((t.count("take"), toasts(&t)), (2, vec![]), "a retry says nothing");
+        t.later();
+        t.run(At::Step(id));
+        assert_eq!(toasts(&t), ["Sent to the cloud. It is in the Queue. 1 credit"]);
+    }
+
+    let mut t = Stage::new("silent-engine");
+    t.s.shell.set_engine(EngineStatus::Starting { since: 0.0 });
+    let id = t.add();
+    from_a_screen(&mut t, id);
+    t.settle();
+    assert_eq!(toasts(&t), ["Waiting for the engine to start…"]);
+    t.settle();
+    assert_eq!(toasts(&t).len(), 1);
+    let t = t.restarted();
+    assert_eq!((t.item(id).status, toasts(&t)), (Status::Running, vec![]), "the press was in another run");
+}
+
+#[test]
+fn a_send_that_the_app_gives_up_as_it_is_taken_says_why() {
+    let mut t = Stage::new("silent-given-up");
+    let id = t.add();
+    from_a_screen(&mut t, id);
+    t.pack(id);
+    t.run(At::Step(id));
+    t.fake.takes.borrow_mut().push_back(Ok(created()));
+    let answer = t.work(At::Step(id));
+    licence::demo(&mut t.s, true, false);
+    answer(&mut t.s);
+    t.settle();
+    assert_eq!(toasts(&t), [t.away(id).fault.as_deref().unwrap()]);
 }
 
 #[test]

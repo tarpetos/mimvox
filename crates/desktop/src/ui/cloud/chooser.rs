@@ -3,7 +3,7 @@ use super::super::theme::{Palette, ty};
 use super::super::{away, licence, queue, shell, voicemodels::NotHere};
 use super::{
     Kind, Lack, add, add_rest, add_row, agreed, balance_line, cannot_pay, credits, greyed_rows, here_row, is_asking,
-    is_shown, is_too_long, longer_is_cheaper, may_make, note, offer_rows, offers, row_of, shown_offers, usable,
+    is_shown, is_too_long, longer_is_cheaper, may_make, note, offer_rows, offers, row_of, run, shown_offers, usable,
 };
 use crate::i18n::{t, tf};
 use crate::state::AppState;
@@ -655,7 +655,11 @@ pub fn again(s: &mut AppState, of: Of, order: Option<&Order>, why: String) {
 /// Adds the cloud item. Refuses when anything the user saw has changed since the press. A draft of something else than
 /// the order is not sent. The id of the new item.
 pub fn send(s: &mut AppState, go: Go, new: queue::New, draft: pack::Draft) -> Option<u64> {
-    hand_over(s, go, draft, |s, draft, offer| add(s, new, draft, offer))
+    let id = hand_over(s, go, draft, |s, draft, offer| add(s, new, draft, offer))?;
+    if let Some(known) = run::known(s, id) {
+        known.is_silent = true;
+    }
+    Some(id)
 }
 
 /// [`send`] for what is left of the ended book `id`: it is the same item again.

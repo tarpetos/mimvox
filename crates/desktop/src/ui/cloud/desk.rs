@@ -245,6 +245,8 @@ pub(super) struct Known {
     pub pack_refused: bool,
     /// The server was never asked for the job. False also for an item of an earlier run, which may have asked.
     pub is_unasked: bool,
+    /// It was sent from a screen that shows no row of it, and nothing was said there yet.
+    pub is_silent: bool,
     /// Links for the files to send, until one fails.
     pub links: Option<Vec<Link>>,
     pub sent: HashSet<String>,

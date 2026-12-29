@@ -108,6 +108,17 @@ pub(super) fn hold(s: &mut AppState, id: u64, why: String) {
     note(s, id, |away| away.held = Some(why));
 }
 
+/// Says once, where the user pressed, why the item is not sent yet or not at all.
+pub(super) fn says_silence(s: &mut AppState, id: u64) {
+    let Some(away) = s.queue.get(id).and_then(|item| item.away.as_ref()) else { return };
+    let why = away.fault.clone().or_else(|| away.held.clone().filter(|_| !away.cancelling));
+    if let Some(why) = why
+        && known(s, id).is_some_and(|known| std::mem::take(&mut known.is_silent))
+    {
+        says_once(s, Tone::Warning, why);
+    }
+}
+
 /// The bar of a transfer. True when it moved.
 pub(super) fn moved(s: &mut AppState, id: u64, pct: f32) -> bool {
     let Some(item) = s.queue.get(id).cloned() else { return false };
@@ -451,6 +462,7 @@ fn took(s: &mut AppState, id: u64, taken: Result<(String, Created), Untaken>, ma
                 }
                 known.all_sent = created.uploads.is_empty();
                 known.links = Some(created.uploads);
+                known.is_silent &= unstarted.is_some();
             }
             note(s, id, |away| {
                 away.seq = if is_new { 0 } else { away.seq };

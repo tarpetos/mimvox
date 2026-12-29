@@ -879,6 +879,14 @@ fn what_a_press_may_send_does_not_outlast_what_it_was_for() {
 }
 
 #[test]
+fn a_send_from_a_screen_is_marked_as_not_said_yet() {
+    let mut s = chosen();
+    press(&mut s);
+    let id = s.queue.items[0].id;
+    assert!(run::known(&mut s, id).unwrap().is_silent);
+}
+
+#[test]
 fn one_press_cannot_send_twice() {
     let mut s = chosen();
     let (order, text) = (order(&s), s.cloud.screen.text.clone());

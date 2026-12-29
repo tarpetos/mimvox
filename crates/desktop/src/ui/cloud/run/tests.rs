@@ -803,6 +803,16 @@ fn the_balance_is_asked_for_when_a_job_is_taken_and_when_it_ends_and_an_older_an
         assert_eq!((t.s.cloud.asked, t.s.cloud.balance), (asked + 2, Some(100)), "{state:?}");
         t.steps();
         assert_eq!(t.s.cloud.asked, asked + 2, "{state:?}");
+        for why in [Refused::Busy, offline(), Refused::Closed] {
+            t.s.cloud.asking = true;
+            let turn = t.s.cloud.turn;
+            super::super::told(&mut t.s, turn, "demo", wire::News::Balance(Err(why)));
+            assert_eq!((t.s.cloud.balance, t.s.cloud.asking), (Some(100), false), "the job's answer told it");
+        }
+        super::super::refresh(&mut t.s);
+        let turn = t.s.cloud.turn;
+        super::super::told(&mut t.s, turn, "demo", wire::News::Balance(Err(Refused::Busy)));
+        assert_eq!(t.s.cloud.balance, None, "the user's own question");
     }
 }
 
