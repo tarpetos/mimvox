@@ -141,11 +141,11 @@ pub(in crate::ui) fn why_it_would_wait(s: &AppState) -> Option<String> {
 pub(in crate::ui) fn where_it_waits(s: &AppState, id: u64) -> String {
     let running = usize::from(s.queue.running().is_some()) + super::line_running(s).count();
     let its = |turn: &Turn| matches!(turn, Turn::Own(item) if item.id == id);
-    if let Some(why) = s.queue.get(id).and_then(|item| waits_licence(s, item)) {
+    if let Some(why) = s.queue.get(id).and_then(|item| why_held(s, item)) {
         return format!("{} · {why}", t("book.in_queue"));
     }
     let made = |turn: &Turn| match turn {
-        Turn::Own(item) => !super::waits_for_licence(s, item),
+        Turn::Own(item) => !super::is_held(s, item),
         Turn::Line(job) => !job.is_held(),
     };
     let before = running + super::waiting(s).into_iter().filter(made).position(|turn| its(&turn)).unwrap_or(0);
@@ -153,9 +153,10 @@ pub(in crate::ui) fn where_it_waits(s: &AppState, id: u64) -> String {
     std::iter::once(place).chain(why_it_waits(s)).collect::<Vec<_>>().join(" · ")
 }
 
-/// Why an item that needs the licence is not made, and what to do.
-fn waits_licence(s: &AppState, item: &Item) -> Option<String> {
-    super::waits_for_licence(s, item).then(|| t("queue.waits_licence"))
+/// Why an item that needs the licence or another model is not made, and what to do.
+fn why_held(s: &AppState, item: &Item) -> Option<String> {
+    let waits = super::waits_for_licence(s, item).then(|| t("queue.waits_licence"));
+    waits.or_else(|| super::lacks_model(s, item).filter(|_| item.status == Status::Waiting))
 }
 
 /// The item waits, and another one is made before it.
@@ -394,7 +395,7 @@ pub(in crate::ui) fn meta(s: &AppState, item: &Item) -> String {
     match item.status {
         Status::Waiting => {
             parts.extend((item.kind != Kind::Dub).then(|| lang::name(&item.lang)));
-            parts.extend(waits_licence(s, item).or_else(|| item.error.clone()));
+            parts.extend(why_held(s, item).or_else(|| item.error.clone()));
             parts.extend(item.why_unsent());
         }
         Status::Running => match &item.away {
@@ -520,7 +521,7 @@ fn item_row(s: &AppState, p: Palette, item: &Item) -> El {
     let open = s.queue.open_row == Some(id);
     let ink = match item.status {
         Status::Failed => p.bad,
-        Status::Waiting if super::waits_for_licence(s, item) => p.warn,
+        Status::Waiting if super::is_held(s, item) => p.warn,
         Status::Waiting if item.error.is_some() => p.bad,
         Status::Waiting if item.unsent.is_some() => p.warn,
         Status::Done if item.holds_a_voice() && item.error.is_some() => p.bad,
@@ -571,7 +572,7 @@ fn item_row(s: &AppState, p: Palette, item: &Item) -> El {
             .children(has_folder.then(|| reveal_button(p, id)))
             .children(can_be_next(s, item).then(|| next_button(p, id)))
             .children(is_speech.then(|| speak_button(p, id)))
-            .children((ended_badly && item.away.is_none()).then(|| retry_button(p, id, None)))
+            .children((ended_badly && item.away.is_none()).then(|| retry_button(p, id, super::lacks_model(s, item))))
             .children((ended_badly && item.may_be_made_here()).then(|| here_button(s, p, item)))
             .children(rest::button(s, p, item))
             .children(last),
@@ -596,7 +597,7 @@ pub(in crate::ui) fn book_meta(s: &AppState, item: &Item) -> String {
     match item.status {
         Status::Running => parts.extend(book::turn::computers(s)),
         Status::Waiting => {
-            let why = waits_licence(s, item).or_else(|| book::turn::cannot_go_on(s, item));
+            let why = why_held(s, item).or_else(|| book::turn::cannot_go_on(s, item));
             parts.extend(why.or_else(|| book::turn::waits_for(item)));
         }
         Status::Paused => parts.extend(book::turn::cannot_resume(s, item).or_else(|| book::turn::notice(s, item))),
@@ -625,8 +626,7 @@ fn book_row(s: &AppState, p: Palette, item: &Item) -> El {
         Status::Paused => book::turn::cannot_resume(s, item),
         _ => book::turn::cannot_go_on(s, item),
     };
-    let blocked =
-        why.is_some() && matches!(item.status, Status::Waiting | Status::Paused) || super::waits_for_licence(s, item);
+    let blocked = why.is_some() && matches!(item.status, Status::Waiting | Status::Paused) || super::is_held(s, item);
     // Cancel asks the engine.
     let can_cancel =
         book::turn::cannot_go_on(s, item).is_none() && matches!(s.shell.engine, EngineStatus::Ready { .. });
@@ -688,7 +688,7 @@ fn job_row(s: &AppState, p: Palette, item: &Item, maker: &jobs::Maker) -> El {
     let id = item.id;
     let jobs::Row { said, part, play, buttons } = (maker.row)(s, p, item);
     let said = if item.is_interrupted() { format!("{} · {said}", t("queue.interrupted")) } else { said };
-    let waits = waits_licence(s, item);
+    let waits = why_held(s, item);
     let mark = |glyph, ink| el().size(SLOT, SLOT).center().child(icon_el(glyph, 16.0, ink).a11y_hidden());
     let lead = play.unwrap_or_else(|| match item.status {
         Status::Failed => mark(&icons::ALERT, p.bad),
@@ -1037,7 +1037,7 @@ fn cancel_button(p: Palette, id: u64) -> El {
 
 fn here_button(s: &AppState, p: Palette, item: &Item) -> El {
     let (id, asks) = (item.id, item.keeps_paid_parts());
-    let why = jobs::not_again(s, item);
+    let why = jobs::not_again(s, item).or_else(|| super::lacks_model(s, item));
     let here = Button::new(t("cloud.make_here"))
         .small()
         .key(format!("queue-cloud-here-{id}"))
@@ -1756,7 +1756,20 @@ pub(in crate::ui) fn scene_row(s: &mut AppState, id: u64, is_open: bool, change:
     rest::demo_row(s, id, is_open);
 }
 
-/// The same for a waiting job of Edit, or for a training.
+/// The menu of models of the row `id`, or the row once ZONOS3-Small is picked for it.
+pub(in crate::ui) fn scene_small_row(s: &mut AppState, id: u64, has_menu: bool) {
+    scene_rows(s);
+    crate::ui::voicemodels::demo_missing(s);
+    s.screen = crate::state::Screen::Queue;
+    if has_menu {
+        s.shell.speech_models.retain(|m| m.id == "zonos");
+        s.queue.menu = Some(models::Menu::Change(id));
+    } else {
+        s.queue.change(id, |i| i.params["model"] = json!("zonos_small"));
+    }
+}
+
+/// [`scene_row`] for a waiting job of Edit, or for a training.
 fn scene_job_row(s: &mut AppState, kind: Kind, is_open: bool) {
     scene_rows(s);
     cloud::demo_training(s);

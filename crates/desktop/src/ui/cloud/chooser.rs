@@ -1,9 +1,9 @@
 use super::super::components::{Button, Tone, icons};
 use super::super::theme::{Palette, ty};
-use super::super::{away, licence, queue, shell};
+use super::super::{away, licence, queue, shell, voicemodels};
 use super::{
     Kind, Lack, add, add_rest, add_row, agreed, balance_line, cannot_pay, credits, greyed_rows, here_row, is_asking,
-    is_shown, is_too_long, may_make, note, offer_rows, offers, usable,
+    is_shown, is_too_long, longer_is_cheaper, may_make, note, offer_rows, offers, row_of, usable,
 };
 use crate::i18n::{t, tf};
 use crate::state::AppState;
@@ -83,7 +83,7 @@ impl Order {
 
     /// Beyond what one job of the price table may have.
     pub fn is_over_the_most(&self, s: &AppState) -> bool {
-        let row = s.cloud.prices.as_ref().and_then(|prices| prices.row(self.kind, &self.model));
+        let row = row_of(s, self.kind, &self.model);
         let all = self.parts.iter().fold(0, |sum: u64, part| sum.saturating_add(*part));
         row.is_some_and(|row| all > row.max_units)
     }
@@ -105,6 +105,8 @@ pub struct Rules {
     pub lacks: fn(&AppState) -> Option<Lack>,
     /// The line under the offers.
     pub says: fn(&AppState) -> Option<String>,
+    /// Why this computer cannot make it.
+    pub not_here: fn(&AppState) -> Option<String>,
 }
 
 /// Where the next item of one screen is made, and the rules for a press on its send button.
@@ -275,7 +277,8 @@ impl Chooser {
         let cost = quote.as_ref().map(|quote| credits(quote.credits.into()));
         self.drawn.replace(None);
         let offer = offered(self.place(), &quote);
-        let place = cost.as_ref().map_or_else(|| t("away.here"), |cost| tf("cloud.chip", &[("credits", cost)]));
+        let nowhere = || if self.lacks_here(s).is_some() { t("away.where") } else { t("away.here") };
+        let place = cost.as_ref().map_or_else(nowhere, |cost| tf("cloud.chip", &[("credits", cost)]));
         let glyph = if cost.is_some() { &icons::COIN } else { &icons::CHIP };
         let chip = has_place.then(|| {
             let (of, order) = (self.of, order.cloned());
@@ -303,6 +306,16 @@ impl Chooser {
         }
     }
 
+    fn lacks_here(&self, s: &AppState) -> Option<String> {
+        (self.rules?.not_here)(s)
+    }
+
+    /// Why the send button does nothing while this computer is chosen, and what the user can do.
+    pub fn why_not_here(&self, s: &AppState, order: Option<&Order>) -> Option<String> {
+        let why = self.lacks_here(s).filter(|_| self.place() == Where::Here)?;
+        Some(voicemodels::refusal(&why, order.is_some_and(|order| is_offered(s, order))))
+    }
+
     /// The open menu, at the chip; `here` is the time this computer takes.
     pub fn menu(&self, s: &AppState, p: Palette, order: Option<&Order>, here: Option<String>) -> Option<El> {
         let order = allowed(s, order);
@@ -317,7 +330,7 @@ impl Chooser {
             offers
         } else {
             let there = if has_offers { offers } else { greyed_rows(s) };
-            std::iter::once(here_row(here)).chain(there).collect()
+            std::iter::once(here_row(here, self.lacks_here(s))).chain(there).collect()
         };
         let line = |said: String, key: &str| {
             text(said).key(format!("{}-{key}", self.key)).role("status").font(ty::LABEL).color(p.text_dim).wrap()
@@ -330,10 +343,16 @@ impl Chooser {
             Button::new(t("cloud.answer_origin")).small().key(format!("{}-origin", self.key)).on_press(ask).build(p)
         });
         let note = refused.or_else(|| order.and_then(|order| note(s, order.kind, &order.model, &order.parts)));
+        let advice = priced.filter(|order| longer_is_cheaper(s, order.kind, &order.model, &order.parts));
+        let advice = advice.map(|_| {
+            let said = text(t("cloud.longer_cheaper")).key(format!("{}-longer", self.key));
+            said.role("status").font(ty::CAPTION).color(p.text_faint).wrap()
+        });
         let under = self.rules.filter(|_| has_offers).and_then(|rules| (rules.says)(s));
         let footer = col()
             .w_full()
             .gap(8.0)
+            .children(advice)
             .children(under.map(|said| line(said, "under")))
             .children(note.map(|said| line(said, "note")))
             .children(answer)
@@ -343,7 +362,8 @@ impl Chooser {
         let close = move |s: &mut AppState| of(s).choosing = false;
         // Below or above a row of the queue there is not always the room for all of it.
         let side = if self.is_elsewhere { Side::Left } else { Side::Bottom };
-        Some(choose::menu(p, self.key, ("where", side), &rows, self.place(), picked, close, footer))
+        let chosen = Some(self.place()).filter(|place| *place != Where::Here || self.lacks_here(s).is_none());
+        Some(choose::menu(p, self.key, ("where", side), &rows, chosen, picked, close, footer))
     }
 
     fn set_place(&self, now: f64, place: Where, quote: Option<Quote>) {
@@ -381,6 +401,10 @@ fn allowed<'a>(s: &AppState, order: Option<&'a Order>) -> Option<&'a Order> {
 fn offer(s: &AppState, order: &Order, place: Where) -> Option<Offer> {
     let offers = offers(s, order.kind, &order.model, &order.parts);
     offers.into_iter().find(|offer| place == Where::Cloud { tier: offer.tier })
+}
+
+fn is_offered(s: &AppState, order: &Order) -> bool {
+    !offers(s, order.kind, &order.model, &order.parts).is_empty()
 }
 
 fn refusal(s: &AppState, rules: Option<Rules>, order: Option<&Order>) -> Option<Lack> {
@@ -506,6 +530,9 @@ impl Pressed {
     /// nothing covers it.
     pub fn go(self, s: &mut AppState, order: Option<&Order>) -> Press {
         let (of, place) = (self.of, self.place);
+        if refuses_here(s, &self, order) {
+            return Press::Refused;
+        }
         if place == Where::Here {
             return Press::Here;
         }
@@ -555,6 +582,18 @@ impl Pressed {
             (false, _) => t("cloud.price_changed"),
         }
     }
+}
+
+/// Tells the user why this computer does not make what the press is for, and shows the other places.
+pub fn refuses_here(s: &mut AppState, pressed: &Pressed, order: Option<&Order>) -> bool {
+    if pressed.is_for_cloud() {
+        return false;
+    }
+    let (of, order) = (pressed.of, allowed(s, order));
+    let rules = of(s).rules;
+    let Some(why) = rules.and_then(|rules| (rules.not_here)(s)) else { return false };
+    let _ = refuse(s, of, order, voicemodels::refusal(&why, order.is_some_and(|order| is_offered(s, order))));
+    true
 }
 
 /// The consent's Yes: a press on the button of the chooser that asked.

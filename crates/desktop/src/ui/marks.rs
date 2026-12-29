@@ -5,13 +5,14 @@ use super::components::{dropdown_chip, icon_button, icon_el, icons, popover};
 use super::speak;
 use super::stress;
 use super::theme::{Palette, motion, radius, ty};
+use super::voicemodels;
 use crate::i18n::{t, tf};
 use crate::state::{AppState, Screen};
 use rune::{Align, Color, El, Span, col, row, text};
 
 const SOUNDS: [&str; 5] = ["laugh", "sigh", "oh", "ah", "hmm"];
 const STYLES: [&str; 5] = ["whisper", "shout", "sad", "happy", "angry"];
-const SPEEDS: [&str; 2] = ["slow", "fast"];
+pub(super) const SPEEDS: [&str; 2] = ["slow", "fast"];
 const ALL: [&str; 12] =
     ["laugh", "sigh", "oh", "ah", "hmm", "whisper", "shout", "sad", "happy", "angry", "slow", "fast"];
 
@@ -60,8 +61,8 @@ fn reader(s: &AppState) -> Option<(String, Vec<String>)> {
     }
     let lang = speak::style_language(s);
     let id = speak::reads(s, &lang);
-    let m = s.shell.speech_models.iter().find(|m| m.id == id)?;
-    Some((m.name.clone(), m.marks.clone()))
+    let model = voicemodels::known(s, &id)?;
+    Some((model.name().to_owned(), model.marks()))
 }
 
 fn uses(s: &AppState, mark: &str) -> bool {

@@ -20,6 +20,7 @@ use super::shell::{self, EngineStatus, VoiceInfo};
 use super::speak;
 use super::theme::{self, Palette, motion, radius, ty};
 use super::trash;
+use super::voicemodels;
 use super::voices::kit;
 use crate::engine::EngineMsg;
 use crate::engine::protocol::{
@@ -1256,6 +1257,10 @@ fn job_blocker(s: &AppState) -> Option<(String, bool)> {
     if speak::active_is_greyed(s) {
         return Some((t("licence.choose_voice"), true));
     }
+    let model = speech_language(s).map(|lang| speak::reads(s, &lang));
+    if let Some(why) = model.and_then(|model| voicemodels::not_here(s, &model)) {
+        return Some((voicemodels::refusal(&why, false), true));
+    }
     match s.redub.mode {
         RedubMode::Dub if s.redub.reviewing && s.redub.kept_segments().next().is_none() => {
             Some((t("redub.lines_empty"), false))
@@ -1476,7 +1481,7 @@ fn result_bytes(output: RedubOutput, format: &str, size: Size, seconds: f32) -> 
     sound.max(picture + lasts * LOSSY_SOUND) as u64
 }
 
-const RULES: chooser::Rules = chooser::Rules { refuses, lacks, says: |_| None };
+const RULES: chooser::Rules = chooser::Rules { refuses, lacks, says: |_| None, not_here: |_| None };
 
 /// The job as the cloud sells it, else why it does not: only the Dub button of a long file, without a review and
 /// without photos, can send it.
@@ -4597,6 +4602,20 @@ mod away_tests {
         "timing",
         "model",
     ];
+
+    #[test]
+    fn a_dub_with_a_model_that_is_not_installed_is_refused_without_a_word_of_the_cloud() {
+        set_for_thread(Lang::En);
+        let mut s = AppState::default();
+        demo_cloud_dub(&mut s);
+        voicemodels::demo_missing(&mut s);
+        s.redub.to = "de".into();
+        assert_eq!(job_blocker(&s), None);
+        s.speak.model = "zonos_small".into();
+        let why = "ZONOS3-Small cannot run on this computer: it needs Linux and an NVIDIA H100-class graphics card.";
+        assert_eq!(job_blocker(&s), Some((format!("{why} Choose another model."), true)));
+        assert!(order(&s).is_none());
+    }
 
     #[test]
     fn the_cloud_gets_only_params_that_it_takes() {

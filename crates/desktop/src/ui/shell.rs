@@ -142,6 +142,7 @@ pub struct ShellState {
     pub voices: Vec<VoiceInfo>,
     pub languages: Vec<crate::engine::protocol::SpeechLanguage>,
     pub speech_models: Vec<crate::engine::protocol::SpeechModel>,
+    pub speech_models_missing: Vec<crate::engine::protocol::MissingModel>,
     pub normox_languages: Vec<String>,
     pub normox_unsure: Vec<String>,
     pub normox_version: String,
@@ -248,6 +249,7 @@ impl Default for ShellState {
             languages: Vec::new(),
             translators: Vec::new(),
             speech_models: Vec::new(),
+            speech_models_missing: Vec::new(),
             normox_languages: Vec::new(),
             normox_unsure: Vec::new(),
             normox_version: String::new(),
@@ -889,6 +891,7 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
             s.shell.normox_unsure = hello.normox_unsure.clone();
             s.shell.normox_version = hello.normox_version.clone();
             s.shell.speech_models = [hello.speech_models.clone(), hello.speech_models_blocked.clone()].concat();
+            s.shell.speech_models_missing = hello.speech_models_missing.clone();
             s.shell.zero_shot_vc = hello.zero_shot_vc;
             s.shell.clip_languages = hello.clip_languages.clone();
             s.shell.components = Some([hello.components.clone(), hello.components_blocked.clone()].concat());

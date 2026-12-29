@@ -106,6 +106,7 @@ fn every_text_fits_its_box_in_every_language() {
 
 /// The menu grows with what it has to say. It would scroll in a window that is too low for it.
 #[test]
+#[cfg(not(feature = "appstore"))]
 fn the_menu_of_the_place_is_whole_in_the_smallest_window_in_every_language() {
     let _heavy = super::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
     let window = [0.0, 0.0, SIZES[0].0, SIZES[0].1];

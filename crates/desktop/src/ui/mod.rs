@@ -65,6 +65,7 @@ pub mod unsure;
 pub mod update;
 pub mod video;
 pub mod voiceimport;
+mod voicemodels;
 pub mod voices;
 pub mod winplace;
 

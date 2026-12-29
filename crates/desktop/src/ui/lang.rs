@@ -169,6 +169,12 @@ fn builtin() -> Vec<SpeechLanguage> {
         .collect()
 }
 
+fn of_code(code: &str) -> SpeechLanguage {
+    let (native, common) =
+        BUILTIN.iter().find(|(c, ..)| *c == code).map_or(("", false), |(_, native, common)| (native, *common));
+    SpeechLanguage { code: code.into(), name: name(code), native: native.into(), common }
+}
+
 pub fn all(s: &AppState) -> Vec<SpeechLanguage> {
     if s.shell.languages.is_empty() { builtin() } else { s.shell.languages.clone() }
 }
@@ -330,6 +336,10 @@ fn options(s: &AppState, target: Target) -> Vec<SpeechLanguage> {
         Target::Speak => {
             if let Some(langs) = super::speak::model_languages(s) {
                 list.retain(|l| langs.contains(&l.code));
+                // The engine lists the languages of the installed models only.
+                let more = langs.iter().filter(|code| !list.iter().any(|l| l.code == **code));
+                let more: Vec<_> = more.map(|code| of_code(code)).collect();
+                list.extend(more);
             }
         }
         Target::Design => {

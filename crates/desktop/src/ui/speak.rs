@@ -16,6 +16,7 @@ use super::shell::{self, EngineStatus, VoiceInfo};
 use super::stress;
 use super::theme::{self, Palette, motion, ty};
 use super::trash;
+use super::voicemodels;
 use crate::engine::EngineMsg;
 use crate::engine::protocol::{self, EngineError, EngineEvent, NativeVoice, Quality, TtsChunk, TtsStarted};
 use crate::i18n::{Said, grouped, t, tf, tn};
@@ -394,6 +395,10 @@ pub(super) fn go_on(s: &mut AppState, pressed: chooser::Pressed) {
     if shell::active_voice(s).is_none() {
         return;
     }
+    let now = order(s);
+    if chooser::refuses_here(s, &pressed, now.as_ref()) {
+        return;
+    }
     let Some(pressed) = super::normox::first(s, pressed) else { return };
     let order = order(s);
     match pressed.go(s, order.as_ref()) {
@@ -416,7 +421,11 @@ fn chooser(s: &mut AppState) -> &mut Chooser {
     &mut s.speak.chooser
 }
 
-const RULES: chooser::Rules = chooser::Rules { refuses: |_, _| None, lacks, says: |_| None };
+const RULES: chooser::Rules = chooser::Rules { refuses: |_, _| None, lacks, says: |_| None, not_here };
+
+fn not_here(s: &AppState) -> Option<String> {
+    voicemodels::not_here(s, &reads(s, &language(s)))
+}
 
 /// The text in the editor as a cloud job, else why it is none.
 fn cloud_job(s: &AppState) -> Result<(queue::New, pack::Draft), cloud::Lack> {
@@ -1501,6 +1510,9 @@ fn hint_line(s: &AppState, p: Palette, block: Option<&str>) -> El {
             .child(status_dot(p, Tone::Accent, true))
             .child(text(t("speak.preparing")).font(ty::CAPTION).color(p.text_dim));
     }
+    if let Some(why) = s.speak.chooser.why_not_here(s, order(s).as_ref()) {
+        return text(why).key("speak-not-here").font(ty::CAPTION).color(p.warn).wrap();
+    }
     // Here, not in the head row: the head's buttons left it no room in a window of the default size.
     let meta = speech_estimate(&s.speak.text.text);
     if s.speak.chooser.place() != Where::Here {
@@ -1658,10 +1670,11 @@ pub(super) fn usable(s: &AppState, id: &str) -> bool {
     licence::personal_only(s, Item::Model(id)).is_none()
 }
 
-/// The Model choice for text in `code`: Auto when the chosen model does not speak it or is for personal use only.
+/// The Model choice for text in `code`, installed or not: Auto when the chosen model does not speak it or is for
+/// personal use only.
 pub fn model_for(s: &AppState, code: &str) -> String {
-    let ok = s.shell.speech_models.iter().any(|m| m.id == s.speak.model && m.languages.iter().any(|l| l == code))
-        && usable(s, &s.speak.model);
+    let speaks = voicemodels::known(s, &s.speak.model).is_some_and(|model| model.speaks(code));
+    let ok = speaks && usable(s, &s.speak.model);
     if ok { s.speak.model.clone() } else { "auto".into() }
 }
 
@@ -1686,9 +1699,9 @@ pub(super) fn read_without(s: &AppState, code: &str, model: &str, exact_stress: 
     reads != short || model == "auto" && reads != "holos" && others.any(|m| m.languages.iter().any(|l| l == code))
 }
 
-/// ZONOS3-Mini takes only the timbre from the reference clip, and reads every language with its own accent.
+/// The model that reads `code` takes the accent of the reference clip with its voice.
 pub fn copies_accent(s: &AppState, code: &str) -> bool {
-    reads(s, code) != "zonos"
+    voicemodels::known(s, &reads(s, code)).is_none_or(voicemodels::Known::copies_accent)
 }
 
 /// How clearly `code` sounds in the model that reads it: `good`, `fair` or `weak`.
@@ -1696,8 +1709,7 @@ pub fn clarity<'a>(s: &'a AppState, code: &str) -> Option<&'a str> {
     if exact_stress(s) && holos_offered(s, code) && matches!(model_for(s, code).as_str(), "auto" | "omnivoice") {
         return None;
     }
-    let id = reads(s, code);
-    s.shell.speech_models.iter().find(|m| m.id == id)?.quality.get(code).map(String::as_str)
+    voicemodels::known(s, &reads(s, code))?.clarity(code)
 }
 
 /// `of` is the language or the model it stands beside.
@@ -1740,8 +1752,8 @@ pub(super) fn model_label(s: &AppState, id: &str) -> String {
     if id == "holos" {
         return "HolosTTS".to_owned();
     }
-    let installed = s.shell.speech_models.iter().find(|m| m.id == id).map(|m| m.name.clone());
-    installed.or_else(|| Some(super::setuprun::component(id)?.label())).unwrap_or_else(|| id.to_owned())
+    let known = voicemodels::known(s, id).map(|model| model.name().to_owned());
+    known.or_else(|| Some(super::setuprun::component(id)?.label())).unwrap_or_else(|| id.to_owned())
 }
 
 fn holos_offered(s: &AppState, code: &str) -> bool {
@@ -1755,7 +1767,7 @@ pub(super) fn holos_speaks(s: &AppState, code: &str) -> bool {
 
 /// One model alone is no choice.
 pub(super) fn has_model_choice(s: &AppState, holos_offered: bool) -> bool {
-    s.shell.speech_models.len() > 1 || holos_offered
+    s.shell.speech_models.len() > 1 || holos_offered || voicemodels::listed(s).next().is_some()
 }
 
 fn model_row(s: &AppState, p: Palette) -> Option<El> {
@@ -1764,10 +1776,9 @@ fn model_row(s: &AppState, p: Palette) -> Option<El> {
         return None;
     }
     let chosen = if exact_ukrainian(s) { "holos".to_owned() } else { model_for(s, &code) };
-    let unsupported = (s.speak.model != "auto" && chosen == "auto" && usable(s, &s.speak.model))
-        .then(|| s.shell.speech_models.iter().find(|m| m.id == s.speak.model))
-        .flatten()
-        .map(|m| tf("speak.model_unsupported", &[("model", &m.name), ("lang", &lang::name(&code))]));
+    let is_left =
+        s.speak.model != "auto" && chosen == "auto" && usable(s, &s.speak.model) && !s.shell.speech_models.is_empty();
+    let left = is_left.then(|| voicemodels::why_auto(s, &code)).flatten();
     let label = model_label(s, &chosen);
     let head = row()
         .key("speak-model")
@@ -1790,10 +1801,15 @@ fn model_row(s: &AppState, p: Palette) -> Option<El> {
             &label,
             tf("speak.model_chip", &[("model", &label)]),
             true,
-            |s: &mut AppState| s.speak.model_menu = !s.speak.model_menu,
+            |s: &mut AppState| {
+                s.speak.model_menu = !s.speak.model_menu;
+                if s.speak.model_menu {
+                    voicemodels::menu_opened(s);
+                }
+            },
         ));
     let mut c = col().w_full().gap(8.0).child(head);
-    if let Some(note) = unsupported {
+    if let Some(note) = left {
         c = c.child(text(note).font(ty::CAPTION).color(p.text_faint).wrap());
     }
     Some(c)
@@ -1804,12 +1820,13 @@ fn model_ids(s: &AppState, code: &str) -> Vec<String> {
 }
 
 /// A Model menu's items: HolosTTS first when it is offered, then Auto and the installed models; those for personal
-/// use only are last.
+/// use only are after them, and those that are not installed are last.
 pub(super) fn offered_models(s: &AppState, holos_offered: bool) -> Vec<String> {
     let holos = holos_offered.then(|| "holos".to_owned());
     let all = holos.into_iter().chain(["auto".to_owned()]).chain(s.shell.speech_models.iter().map(|m| m.id.clone()));
     let (usable, greyed): (Vec<_>, Vec<_>) = all.partition(|id| usable(s, id));
-    [usable, greyed].concat()
+    let missing = voicemodels::listed(s).map(|m| m.id.clone()).collect();
+    [usable, greyed, missing].concat()
 }
 
 pub fn model_overlay(s: &AppState, p: Palette) -> Option<El> {
@@ -1824,7 +1841,8 @@ pub fn model_overlay(s: &AppState, p: Palette) -> Option<El> {
             s.speak.model_menu = false;
             pick_model(s, &picked);
         };
-        let pick = licence::personal_only(s, Item::Model(&id)).map_or(Ok(pick), Err);
+        let missing = || voicemodels::state(s, voicemodels::missing(s, &id)?).err();
+        let pick = licence::personal_only(s, Item::Model(&id)).or_else(missing).map_or(Ok(pick), Err);
         model_item(s, p, key, &id, &code, on, pick)
     });
     Some(model_menu(
@@ -1912,7 +1930,12 @@ pub(super) fn model_item(
             .help(tf("speak.model_speed_help", &[("x", &m.speed)]))
     });
     let name = text(label.clone()).font(ty::LABEL).color(p.text).a11y_hidden();
-    let said = text(why.clone().unwrap_or(help)).font(ty::CAPTION).color(p.text_faint).wrap().a11y_hidden();
+    let line = |said: String, ink| text(said).font(ty::CAPTION).color(ink).wrap().a11y_hidden();
+    let said = match voicemodels::missing(s, id).map(|model| voicemodels::state(s, model)) {
+        Some(Ok(state)) => vec![line(help, p.text_faint), line(why.clone().unwrap_or(state), p.text_dim)],
+        Some(Err(state)) => vec![line(help, p.text_faint), line(why.clone().unwrap_or(state), p.warn)],
+        None => vec![line(why.clone().unwrap_or(help), p.text_faint)],
+    };
     let item = row()
         .key(key)
         .role("button")
@@ -1940,7 +1963,7 @@ pub(super) fn model_item(
                         .children(clear)
                         .children(speed),
                 )
-                .child(said),
+                .children(said),
         )
         .child(el().w(16.0).children(on.then(|| icon_el(&icons::CHECK, 14.0, p.accent))));
     match pick {
@@ -1950,7 +1973,7 @@ pub(super) fn model_item(
 }
 
 pub fn model_languages(s: &AppState) -> Option<&[String]> {
-    s.shell.speech_models.iter().find(|m| m.id == s.speak.model && usable(s, &m.id)).map(|m| m.languages.as_slice())
+    voicemodels::known(s, &s.speak.model).filter(|_| usable(s, &s.speak.model)).map(voicemodels::Known::languages)
 }
 
 pub(super) fn take_settings(s: &mut AppState, was: &Value) {
@@ -2011,7 +2034,8 @@ fn pick_model(s: &mut AppState, id: &str) {
     if s.screen != Screen::Speak || s.book.shown {
         return;
     }
-    let Some(langs) = model_languages(s).map(<[String]>::to_vec) else { return };
+    let all = || lang::all(s).into_iter().map(|l| l.code).collect();
+    let langs: Vec<String> = model_languages(s).map_or_else(all, <[String]>::to_vec);
     if langs.contains(&style_language(s)) {
         return;
     }
@@ -2598,6 +2622,34 @@ pub(super) fn scene_where_menu(s: &mut AppState) {
     }
     pick_place(s, Where::Cloud { tier: 1 });
     s.speak.chooser.choosing = true;
+}
+
+fn choose_small(s: &mut AppState) {
+    scene_models(s);
+    voicemodels::demo_missing(s);
+    s.speak.model = "zonos_small".into();
+}
+
+/// Where to make a text of about this many characters with a model that only the cloud can run.
+pub(super) fn scene_where_small(s: &mut AppState, chars: usize) {
+    choose_small(s);
+    s.speak.text = TextEdit::new(format!("{SAMPLE}\n").repeat(chars / SAMPLE.len()));
+    cloud::demo(s);
+    s.speak.chooser.choosing = true;
+}
+
+pub(super) fn scene_small_menu(s: &mut AppState, change: fn(&mut AppState)) {
+    scene_model_menu(s);
+    s.shell.speech_models.retain(|m| matches!(m.id.as_str(), "omnivoice" | "voxcpm"));
+    voicemodels::demo_missing(s);
+    cloud::demo(s);
+    change(s);
+}
+
+/// The cloud is closed, and the chosen model is not installed.
+pub(super) fn scene_small_chosen(s: &mut AppState) {
+    choose_small(s);
+    s.speak.text = TextEdit::new(SAMPLE);
 }
 
 /// This computer makes an item while the cloud is chosen for the text.
@@ -4197,6 +4249,82 @@ pub(super) mod away_tests {
         click(&mut rt, "generate");
         let elsewhere: Vec<bool> = rt.state.queue.items.iter().map(|i| i.away.is_some()).collect();
         assert_eq!(elsewhere, [true, false]);
+    }
+
+    /// ZONOS3-Small, which this computer cannot run, is picked for the text.
+    fn small(text: &str) -> AppState {
+        let mut s = ready(text);
+        voicemodels::demo_missing(&mut s);
+        s.speak.model = "zonos_small".into();
+        s.settings.cloud_consent.insert(cloud::Kind::Speak, 1);
+        s
+    }
+
+    #[test]
+    fn a_model_that_is_not_installed_is_sent_to_the_cloud_and_refused_here() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = window(small(&one_part(56_000)));
+        assert_eq!(said(&rt, "where"), ["Where to make it"]);
+        click(&mut rt, "generate");
+        assert!(rt.state.queue.items.is_empty() && rt.state.shell.asked.as_ref().unwrap().is_empty());
+        let why = "ZONOS3-Small cannot run on this computer: it needs Linux and an NVIDIA H100-class graphics card.";
+        assert!(toasts(&rt.state).iter().any(|said| said.starts_with(why)), "{:?}", toasts(&rt.state));
+
+        rt.update(|s, _| choose(s, Where::Cloud { tier: 0 }));
+        draw(&mut rt);
+        click(&mut rt, "generate");
+        let item = &rt.state.queue.items[0];
+        assert_eq!((made(&rt.state), item.away.as_ref().unwrap().model.as_str()), (vec!["cloud"], "zonos_small"));
+        assert_eq!(rt.state.speak.model, "zonos_small");
+    }
+
+    #[test]
+    fn a_waiting_item_whose_model_is_not_installed_holds_nothing_up() {
+        let mut s = typed("Hello.");
+        generate(&mut s);
+        generate(&mut s);
+        let first = s.queue.items[0].id;
+        s.queue.items[0].params["model"] = "zonos_small".into();
+        voicemodels::demo_missing(&mut s);
+        assert!(queue::pump(&mut s));
+        let (method, params) = &s.shell.asked.as_ref().unwrap()[0];
+        assert_eq!((method.as_str(), &params["model"]), ("tts.generate", &"zonos".into()));
+        assert_eq!(s.queue.get(first).unwrap().status, queue::Status::Waiting);
+    }
+
+    #[test]
+    fn the_languages_of_a_chosen_model_that_is_not_installed_are_offered() {
+        let s = small("Hello.");
+        assert_eq!(model_languages(&s).unwrap(), ["ar", "de", "en", "pl", "uk"]);
+        assert_eq!(model(&s), "zonos_small");
+    }
+
+    /// The engine refuses Auto for a language that no model lists under Auto.
+    #[test]
+    fn a_language_that_only_the_chosen_model_speaks_is_never_sent_with_auto() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut s = small(&one_part(56_000));
+        s.shell.speech_models_missing[0].languages.push("cy".into());
+        set_language(&mut s, "cy");
+        assert_eq!(cloud_job(&s).unwrap().1.model, "zonos_small");
+        assert_eq!((model(&s), reads(&s, "cy")), ("zonos_small".into(), "zonos_small".into()));
+
+        let mut installed = s.shell.speech_models[0].clone();
+        (installed.id, installed.languages, installed.auto) = ("zonos_small".into(), vec!["cy".into()], Vec::new());
+        s.shell.speech_models_missing.clear();
+        s.shell.speech_models.push(installed);
+        generate(&mut s);
+        assert_eq!((made(&s), &s.queue.items[0].params["model"]), (vec!["here"], &"zonos_small".into()));
+    }
+
+    #[test]
+    fn the_menu_advises_a_longer_text_while_the_start_is_most_of_the_price() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        for (n, advises) in [(3_000, true), (200_000, false)] {
+            let mut s = small(&one_part(n));
+            s.speak.chooser.choosing = true;
+            assert_eq!(has(&window(s), "speak-where-longer"), advises, "{n} characters");
+        }
     }
 
     #[test]

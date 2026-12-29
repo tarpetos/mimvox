@@ -68,7 +68,7 @@ async fn balance(Shared(active): Shared<Active>, Json(proof): Json<Proof>) -> Re
     if active.lock().unwrap().as_ref().is_some_and(|device| *device != proof.device) {
         return Err((StatusCode::FORBIDDEN, Json(json!({ "error": "not_active" }))));
     }
-    Ok(Json(Balance { credits: 5_300, wait_s: Vec::new() }))
+    Ok(Json(Balance { credits: 5_300, wait_s: Vec::new(), wait_of: Default::default() }))
 }
 
 #[tokio::main]

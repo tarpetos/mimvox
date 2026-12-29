@@ -14,6 +14,7 @@ use super::components::Tone;
 use super::shell::{self, EngineStatus};
 use super::{
     api, away, book, cloud, events, history, licence, modules, playbar, receiver, redub, setuprun, speak, train,
+    voicemodels,
 };
 use crate::engine::EngineMsg;
 use crate::engine::path::FullPath;
@@ -1148,6 +1149,10 @@ pub fn add(s: &mut AppState, new: New) -> u64 {
     if elsewhere {
         return id;
     }
+    if let Some(why) = s.queue.get(id).and_then(|item| lacks_model(s, item)) {
+        shell::toast(s, Tone::Warning, why);
+        return id;
+    }
     if alone {
         play_last_next(s);
     }
@@ -1180,6 +1185,16 @@ pub(super) fn waits_for_licence(s: &AppState, item: &Item) -> bool {
     item.status == Status::Waiting && licence::is_lost(s) && (its_own(item) || voice_waits())
 }
 
+/// Why this computer cannot make the item: its model is not installed.
+pub(super) fn lacks_model(s: &AppState, item: &Item) -> Option<String> {
+    voicemodels::row_lacks(s, item.kind, item.params["model"].as_str()?)
+}
+
+/// The item waits for something that no turn brings, and holds nothing up.
+fn is_held(s: &AppState, item: &Item) -> bool {
+    item.status == Status::Waiting && (waits_for_licence(s, item) || lacks_model(s, item).is_some())
+}
+
 /// Whether anything in the queue, of the app or of the API, waits for the licence.
 pub(super) fn has_licence_waits(s: &AppState) -> bool {
     s.queue.items.iter().any(|i| waits_for_licence(s, i)) || s.api.line.iter().any(|i| i.waits_for_licence)
@@ -1191,7 +1206,7 @@ pub(super) fn next(s: &AppState) -> Option<u64> {
 }
 
 fn can_start(s: &AppState, item: &Item) -> bool {
-    item.status == Status::Waiting && !waits_for_licence(s, item)
+    item.status == Status::Waiting && !is_held(s, item)
 }
 
 /// The queue plays only texts, so nothing else keeps a text from being the next to play.
@@ -1291,9 +1306,9 @@ pub(super) fn open(s: &AppState) -> usize {
     s.queue.open() + line_running(s).count() + s.api.line.iter().filter(|i| i.state == LineState::Waiting).count()
 }
 
-/// As [`open`], without what the cloud makes and what waits for it or for the licence: they hold nothing up.
+/// As [`open`], without what the cloud makes and what waits for it, for the licence or for a model.
 fn to_make(s: &AppState) -> usize {
-    let own = s.queue.items.iter().filter(|i| waits_for_licence(s, i)).count();
+    let own = s.queue.items.iter().filter(|i| is_held(s, i)).count();
     open(s) - s.queue.away_open().count() - own - s.api.line.iter().filter(|i| i.is_held()).count()
 }
 
@@ -1324,7 +1339,7 @@ fn waiting(s: &AppState) -> Vec<Turn<'_>> {
     let mut turns = Vec::new();
     let mut oldest = f64::INFINITY;
     for item in own.into_iter().rev() {
-        if !waits_for_licence(s, item) {
+        if !is_held(s, item) {
             oldest = oldest.min(item.added);
         }
         turns.extend(std::iter::from_fn(|| line.next_if(|job| job.added > oldest)).map(Turn::Line));

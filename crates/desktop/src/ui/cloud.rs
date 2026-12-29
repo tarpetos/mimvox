@@ -17,7 +17,7 @@ use super::components::{Button, icon_button_if, icon_el, icons, with_coin};
 use super::queue::view::{BOOK_ROW, FAILED_ROW, TEXT_ROW};
 use super::queue::{self, Away, Chapters, Phase, Status};
 use super::theme::{Palette, motion, ty};
-use super::{licence, redub, settings, shell, speak, speed};
+use super::{licence, redub, settings, shell, speak, speed, voicemodels};
 use crate::engine::EngineMsg;
 use crate::i18n::{Said, grouped, t, tf, tn};
 use crate::state::{AppState, Screen};
@@ -44,8 +44,8 @@ pub struct CloudState {
     open: bool,
     pub prices: Option<Prices>,
     pub balance: Option<i64>,
-    /// By tier, from the last answer to the balance request; empty when it failed or the server does not say.
-    wait_s: Vec<u32>,
+    /// The last answer to the balance request, for its waits; `None` when it failed.
+    waits: Option<Balance>,
     asking: bool,
     /// Raised when the licence changes or is confirmed: an answer to an earlier question no longer counts.
     turn: u64,
@@ -87,7 +87,7 @@ impl Default for CloudState {
             open: OPEN && cfg!(not(feature = "appstore")),
             prices: None,
             balance: None,
-            wait_s: Vec::new(),
+            waits: None,
             asking: false,
             turn: 0,
             said: None,
@@ -168,9 +168,48 @@ fn may_make(s: &AppState, model: &str) -> bool {
 /// The speeds and prices for this job; empty when the cloud does not make it.
 pub fn offers(s: &AppState, kind: Kind, model: &str, parts: &[u64]) -> Vec<Offer> {
     match &s.cloud.prices {
-        Some(prices) if may_make(s, model) && !is_too_long(kind, parts) => prices.offers(kind, model, parts),
+        Some(prices) if may_make(s, model) && row_of(s, kind, model).is_some() && !is_too_long(kind, parts) => {
+            prices.offers(kind, model, parts)
+        }
         _ => Vec::new(),
     }
+}
+
+/// The prices of this kind for this model. One that few computers can run has only its own: a general row is for the
+/// machines of the others.
+fn row_of<'a>(s: &'a AppState, kind: Kind, model: &str) -> Option<&'a Price> {
+    let row = s.cloud.prices.as_ref()?.row(kind, model)?;
+    (row.model == model || !voicemodels::is_special(s, model)).then_some(row)
+}
+
+/// The cloud has a price of its own for this model.
+pub(super) fn sells(s: &AppState, kind: Kind, model: &str) -> bool {
+    let has_row = || {
+        let prices = s.cloud.prices.as_ref()?;
+        row_of(s, kind, model).filter(|row| row.model == model && prices.is_whole(row))
+    };
+    may_make(s, model) && has_row().is_some()
+}
+
+/// What a model that [`sells`] refuses says of the cloud; `None` in a build without it.
+pub(super) fn why_not_sold(s: &AppState) -> Option<String> {
+    if !s.cloud.open || crate::flavour::APP_STORE {
+        None
+    } else if licence::id(s).is_none() {
+        Some(t("speak.model_licence"))
+    } else if !usable(s) {
+        Some(t("cloud.commercial_only"))
+    } else if s.cloud.prices.is_none() {
+        unpriced(s)
+    } else {
+        Some(t("cloud.no_offer"))
+    }
+}
+
+/// Starting the machines is more than half of what a text costs at one of its speeds.
+fn longer_is_cheaper(s: &AppState, kind: Kind, model: &str, parts: &[u64]) -> bool {
+    let Some(row) = row_of(s, kind, model).filter(|_| matches!(kind, Kind::Speak | Kind::Book)) else { return false };
+    offers(s, kind, model, parts).iter().any(|offer| row.base(offer.tier.into()).saturating_mul(2) > offer.credits)
 }
 
 /// Adds a cloud item for this draft at this tier and starts packing it. `None` when the cloud is not usable or does
@@ -276,23 +315,24 @@ fn add_rest(s: &mut AppState, id: u64, draft: pack::Draft, offer: &Offer) -> Opt
     Some(id)
 }
 
-/// This computer, which takes the time `here`.
-fn here_row(here: Option<String>) -> choose::Row {
+/// This computer, which takes the time `here`, or cannot make it at all.
+fn here_row(here: Option<String>, off: Option<String>) -> choose::Row {
+    let is_on = off.is_none();
     choose::Row {
         place: Where::Here,
         title: t("away.here"),
-        time: here.map(about),
+        time: here.filter(|_| is_on).map(about),
         split: Vec::new(),
-        cost: Some(t("away.free")),
-        off: None,
+        cost: is_on.then(|| t("away.free")),
+        off,
     }
 }
 
 fn offer_rows(s: &AppState, kind: Kind, model: &str, parts: &[u64]) -> Vec<choose::Row> {
-    let start_s = s.cloud.prices.as_ref().and_then(|prices| prices.row(kind, model)).map_or(0.0, |row| row.start_s);
+    let start_s = row_of(s, kind, model).map_or(0.0, |row| row.start_s);
     let row = |offer: Offer| {
         let start_s = start_s.min(offer.about_s);
-        let (time, split) = times_of(wait_of(s, offer.tier), start_s, offer.about_s - start_s);
+        let (time, split) = times_of(wait_of(s, model, offer.tier), start_s, offer.about_s - start_s);
         choose::Row {
             place: Where::Cloud { tier: offer.tier },
             title: tier_name(offer.tier),
@@ -340,8 +380,9 @@ fn time_of(seconds: f32) -> Option<String> {
 }
 
 /// Seconds until a machine of this speed is free; 0 when the server tells no wait worth saying.
-fn wait_of(s: &AppState, tier: u8) -> f32 {
-    let told = s.cloud.wait_s.get(usize::from(tier)).filter(|wait_s| **wait_s >= LEAST_WAIT_S);
+fn wait_of(s: &AppState, model: &str, tier: u8) -> f32 {
+    let waits = s.cloud.waits.as_ref().map_or(&[][..], |balance| balance.waits(model));
+    let told = waits.get(usize::from(tier)).filter(|wait_s| **wait_s >= LEAST_WAIT_S);
     told.map_or(0.0, |wait_s| *wait_s as f32)
 }
 
@@ -646,6 +687,13 @@ pub fn refresh(s: &mut AppState) {
     });
 }
 
+/// [`refresh`] while the prices are not known.
+pub(super) fn ask_prices(s: &mut AppState) {
+    if s.cloud.prices.is_none() {
+        refresh(s);
+    }
+}
+
 /// Whether the question is for the prices too.
 fn now_asking(s: &mut AppState) -> bool {
     let wanted = s.cloud.prices.is_none();
@@ -701,14 +749,15 @@ pub(super) fn told(s: &mut AppState, turn: u64, id: &str, news: News) {
         return;
     }
     let refused = match balance {
-        Ok(Balance { credits, wait_s }) => {
-            s.cloud.wait_s = wait_s;
+        Ok(balance) => {
+            let credits = balance.credits;
+            s.cloud.waits = Some(balance);
             return took(s, credits);
         }
         Err(why) => why,
     };
     eprintln!("mimvox: the cloud gave no balance: {refused:?}");
-    s.cloud.wait_s.clear();
+    s.cloud.waits = None;
     if refused == Refused::Revoked {
         // The licence server's signed receipt ends Commercial mode, not this answer.
         licence::ask(s);
@@ -731,7 +780,7 @@ pub fn took(s: &mut AppState, balance: i64) {
 
 /// The balance belongs to the licence, and to the data folder it is in.
 pub(super) fn forget(s: &mut AppState) {
-    (s.cloud.balance, s.cloud.wait_s) = (None, Vec::new());
+    (s.cloud.balance, s.cloud.waits) = (None, None);
     next_turn(s);
 }
 
@@ -868,6 +917,16 @@ pub fn scenes() -> &'static [super::Scene] {
         ("credits-tag-unknown", |s| scene_tag(s, None, true)),
         ("speak-where-menu", speak::scene_where_menu),
         ("speak-where-busy", speak::scene_where_busy),
+        ("speak-where-small", |s| speak::scene_where_small(s, 60_000)),
+        ("speak-where-small-short", |s| speak::scene_where_small(s, 3_000)),
+        ("speak-small-menu", |s| speak::scene_small_menu(s, |_| ())),
+        ("speak-small-menu-mode", |s| speak::scene_small_menu(s, |s| licence::demo(s, true, false))),
+        ("speak-small-menu-personal", |s| speak::scene_small_menu(s, licence::demo_none)),
+        ("speak-small-menu-closed", |s| speak::scene_small_menu(s, |s| s.cloud.open = false)),
+        ("speak-small-chosen", speak::scene_small_chosen),
+        ("book-where-small", super::book::scene_where_small),
+        ("queue-small-waits", |s| queue::view::scene_small_row(s, TEXT_ROW, false)),
+        ("queue-small-menu", |s| queue::view::scene_small_row(s, TEXT_ROW, true)),
         ("speak-where-wait", scene_wait),
         ("speak-where-text-short", |s| speak::scene_where_lacks(s, |s| s.speak.text = TextEdit::new("Hello there."))),
         ("speak-where-personal", |s| speak::scene_where_lacks(s, |s| licence::demo(s, true, false))),
@@ -901,7 +960,7 @@ pub fn scenes() -> &'static [super::Scene] {
         ("queue-where-text-poor", |s| scene_row(s, TEXT_ROW, |s| s.cloud.balance = Some(300))),
         ("queue-where-book-poor", |s| scene_row(s, BOOK_ROW, |s| s.cloud.balance = Some(300))),
         ("queue-where-failed-poor", |s| scene_row(s, FAILED_ROW, |s| s.cloud.balance = Some(300))),
-        ("queue-where-busy", |s| scene_row(s, TEXT_ROW, |s| s.cloud.wait_s = vec![0, 720, 5_400])),
+        ("queue-where-busy", |s| scene_row(s, TEXT_ROW, |s| demo_line(s, &[0, 720, 5_400]))),
         ("queue-where-personal", |s| scene_row(s, TEXT_ROW, |s| licence::demo(s, true, false))),
         ("queue-where-origin", |s| scene_row(s, TEXT_ROW, |s| s.shell.voices[0].origin_unknown = true)),
         ("cloud-consent", |s| scene_consent(s, Kind::Speak)),
@@ -914,7 +973,7 @@ pub fn scenes() -> &'static [super::Scene] {
 /// The two faster speeds have to wait, and the balance does not cover the last.
 fn scene_wait(s: &mut AppState) {
     speak::scene_where_menu(s);
-    s.cloud.wait_s = vec![0, 1_200, 2_700];
+    demo_line(s, &[0, 1_200, 2_700]);
 }
 
 fn scene_consent(s: &mut AppState, kind: Kind) {
@@ -951,7 +1010,13 @@ pub(super) fn demo(s: &mut AppState) {
     dub.min_units = 60;
     dub.max_units = 36_000;
     dub.secs_per_unit = 0.4;
-    let rows = vec![speak, book, dub];
+    let small = demo_price(serde_json::json!({
+        "kind": Kind::Speak, "model": "zonos_small", "unit": Unit::Chars, "per_million": [2_300, 4_600, 9_200],
+        "base": [63, 189, 503], "min_units": 2_000, "max_units": 10_000_000, "secs_per_unit": 0.002, "start_s": 240.0,
+    }));
+    let mut small_book = small.clone();
+    small_book.kind = Kind::Book;
+    let rows = vec![speak, book, dub, small, small_book];
     s.cloud.prices =
         Some(Prices { rev: 1, workers: vec![1, 3, 8], starter: 300, keep_days: 7, consent: 1, rows, packs: vec![] });
 }
@@ -961,6 +1026,11 @@ pub(super) fn demo_ended(s: &mut AppState, id: u64) {
     if let Some(known) = run::known(s, id) {
         known.has_ended = true;
     }
+}
+
+/// As when the server said how long each speed waits for a machine.
+fn demo_line(s: &mut AppState, wait_s: &[u32]) {
+    s.cloud.waits = Some(Balance { credits: 0, wait_s: wait_s.to_vec(), wait_of: Default::default() });
 }
 
 /// As when the server just said that the job waits so long.
@@ -987,7 +1057,7 @@ pub(super) fn demo_asked(s: &mut AppState) {
     s.cloud.pricing = Pricing::Asked;
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(feature = "appstore")))]
 pub(super) fn demo_closed(s: &mut AppState) {
     s.cloud.open = false;
 }
@@ -1039,12 +1109,17 @@ mod tests {
     /// The id of [`licence::demo`]'s licence.
     const DEMO: &str = "demo";
 
+    #[cfg(not(feature = "appstore"))]
     fn rows(s: &AppState, kind: Kind, model: &str, parts: &[u64], here: Option<String>) -> Vec<choose::Row> {
-        std::iter::once(here_row(here)).chain(offer_rows(s, kind, model, parts)).collect()
+        std::iter::once(here_row(here, None)).chain(offer_rows(s, kind, model, parts)).collect()
     }
 
     fn has(credits: i64) -> Balance {
-        Balance { credits, wait_s: vec![] }
+        Balance { credits, wait_s: vec![], wait_of: Default::default() }
+    }
+
+    fn waits(s: &AppState) -> &[u32] {
+        s.cloud.waits.as_ref().map_or(&[], |balance| &balance.wait_s)
     }
 
     fn open() -> AppState {
@@ -1327,6 +1402,14 @@ mod tests {
     }
 
     #[test]
+    fn a_model_with_machines_of_its_own_has_its_own_wait() {
+        let mut s = open();
+        let own = std::collections::BTreeMap::from([("zonos_small".to_owned(), vec![600])]);
+        s.cloud.waits = Some(Balance { wait_s: vec![120], wait_of: own, ..has(7) });
+        assert_eq!((wait_of(&s, "zonos", 0), wait_of(&s, "zonos_small", 0)), (120.0, 600.0));
+    }
+
+    #[test]
     fn a_balance_of_a_licence_that_still_waits_is_not_shown() {
         let mut s = open();
         s.cloud.asking = true;
@@ -1361,11 +1444,12 @@ mod tests {
     }
 
     /// The time and the split of the first speed, for one part of 50,000 characters.
+    #[cfg(not(feature = "appstore"))]
     fn first_time(wait_s: &[u32], start_s: f32, secs_per_unit: f32) -> (String, Option<String>) {
         set_for_thread(Lang::En);
         let mut s = AppState::default();
         demo(&mut s);
-        s.cloud.wait_s = wait_s.to_vec();
+        demo_line(&mut s, wait_s);
         let price = &mut s.cloud.prices.as_mut().unwrap().rows[0];
         (price.start_s, price.secs_per_unit) = (start_s, secs_per_unit);
         let row = rows(&s, Kind::Speak, "zonos", &[50_000], None).remove(1);
@@ -1436,7 +1520,7 @@ mod tests {
             (vec![59, 60, 3_600], ["2 min", "3 min", "1 h 02 min"], [None, Some("1 min"), Some("1 h")]),
             (vec![0, 0, 0, 1_200], ["2 min", "2 min", "2 min"], [None, None, None]),
         ] {
-            told(&mut s, 0, DEMO, News::Balance(Ok(Balance { credits: 5_300, wait_s: wait_s.clone() })));
+            told(&mut s, 0, DEMO, News::Balance(Ok(Balance { wait_s: wait_s.clone(), ..has(5_300) })));
             let rows = rows(&s, Kind::Speak, "zonos", &[1_000; 8], Some("5 min".into()));
             assert!(rows[0].split.is_empty());
             for ((row, time), wait) in rows[1..].iter().zip(times).zip(waits) {
@@ -1471,31 +1555,31 @@ mod tests {
     #[test]
     fn a_wait_is_from_the_last_answer_to_the_balance_request() {
         let mut s = open();
-        let answer = |wait_s: &[u32]| News::Balance(Ok(Balance { credits: 7, wait_s: wait_s.to_vec() }));
+        let answer = |wait_s: &[u32]| News::Balance(Ok(Balance { wait_s: wait_s.to_vec(), ..has(7) }));
         told(&mut s, 0, DEMO, answer(&[600, 900]));
-        assert_eq!(s.cloud.wait_s, [600, 900]);
+        assert_eq!(waits(&s), [600, 900]);
         told(&mut s, 0, "waiting", answer(&[60]));
         told(&mut s, 1, DEMO, answer(&[60]));
         told(&mut s, 0, "waiting", News::Balance(Err(Refused::Busy)));
         told(&mut s, 1, DEMO, News::Balance(Err(Refused::Busy)));
         took(&mut s, 8);
-        assert_eq!((s.cloud.balance, s.cloud.wait_s.as_slice()), (Some(8), [600, 900].as_slice()), "a job's answer");
+        assert_eq!((s.cloud.balance, waits(&s)), (Some(8), &[600, 900][..]), "a job's answer");
         told(&mut s, 0, DEMO, answer(&[]));
-        assert!(s.cloud.wait_s.is_empty());
+        assert!(waits(&s).is_empty());
         told(&mut s, 0, DEMO, answer(&[600]));
         forget(&mut s);
-        assert!(s.cloud.wait_s.is_empty());
+        assert!(waits(&s).is_empty());
     }
 
     #[test]
     fn a_failed_question_for_the_balance_ends_the_waits() {
         for refused in [Refused::Busy, Refused::Closed, Refused::Unreachable("the server answered 500".into())] {
             let mut s = open();
-            told(&mut s, 0, DEMO, News::Balance(Ok(Balance { credits: 7, wait_s: vec![1_200] })));
+            told(&mut s, 0, DEMO, News::Balance(Ok(Balance { wait_s: vec![1_200], ..has(7) })));
             told(&mut s, 0, DEMO, News::Balance(Err(refused)));
-            assert!(s.cloud.wait_s.is_empty());
+            assert!(waits(&s).is_empty());
             took(&mut s, 8);
-            assert!(s.cloud.wait_s.is_empty(), "a job's answer does not bring them back");
+            assert!(waits(&s).is_empty(), "a job's answer does not bring them back");
         }
     }
 

@@ -392,7 +392,7 @@ fn level_ok(level: &str) -> bool {
     matches!(level, "trainable" | "great")
 }
 
-const RULES: chooser::Rules = chooser::Rules { refuses, lacks, says: comes_as_new };
+const RULES: chooser::Rules = chooser::Rules { refuses, lacks, says: comes_as_new, not_here: |_| None };
 
 fn chooser(s: &mut AppState) -> &mut Chooser {
     &mut s.train.chooser

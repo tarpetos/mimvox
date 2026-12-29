@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::cmp::Reverse;
+use std::collections::BTreeMap;
 
 pub const V: u8 = 1;
 /// Seconds a `wait` request is held open at most.
@@ -181,6 +182,16 @@ pub struct Balance {
     /// Seconds until a job of each tier would get its workers; empty when the server does not say.
     #[serde(default)]
     pub wait_s: Vec<u32>,
+    /// The same for each model whose jobs wait for workers of their own, not for those of `wait_s`.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub wait_of: BTreeMap<String, Vec<u32>>,
+}
+
+impl Balance {
+    /// The waits of a job with this model; empty when the server does not say.
+    pub fn waits(&self, model: &str) -> &[u32] {
+        self.wait_of.get(model).unwrap_or(&self.wait_s)
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -984,6 +995,23 @@ mod tests {
                 uploads: vec![Link { name: "recipe.json".into(), url: "https://x/r".into() }],
             },
         );
+    }
+
+    #[test]
+    fn a_balance_reads_and_writes_as_the_design_writes_it() {
+        let balance = |wait_of: &[(&str, &[u32])]| Balance {
+            credits: 7,
+            wait_s: vec![0, 600],
+            wait_of: wait_of.iter().map(|(model, waits)| (model.to_string(), waits.to_vec())).collect(),
+        };
+        reads_and_writes(r#"{"credits":7,"wait_s":[0,600]}"#, balance(&[]));
+        let own = balance(&[("big", &[240, 900]), ("silent", &[])]);
+        reads_and_writes(r#"{"credits":7,"wait_s":[0,600],"wait_of":{"big":[240,900],"silent":[]}}"#, own.clone());
+        assert_eq!(own.waits("zonos"), [0, 600]);
+        assert_eq!(own.waits("big"), [240, 900]);
+        assert!(own.waits("silent").is_empty());
+        let old: Balance = serde_json::from_str(r#"{"credits":7}"#).unwrap();
+        assert!(old.wait_s.is_empty() && old.wait_of.is_empty() && old.waits("big").is_empty());
     }
 
     #[test]

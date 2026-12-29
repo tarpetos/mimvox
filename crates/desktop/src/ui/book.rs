@@ -17,7 +17,7 @@ use super::licence::{self, Item, Pick};
 use super::shell::{self, EngineStatus, VoiceInfo};
 use super::theme::{Palette, motion, radius, ty};
 use super::voices::kit;
-use super::{api, playbar, queue};
+use super::{api, playbar, queue, voicemodels};
 use crate::engine::EngineMsg;
 use crate::engine::path::FullPath;
 use crate::engine::protocol::{
@@ -1164,6 +1164,10 @@ fn start(s: &mut AppState) {
     if asks_origin(s) || import_samples(s) {
         return;
     }
+    if let Some(why) = not_here(s) {
+        shell::toast(s, Tone::Warning, voicemodels::refusal(&why, false));
+        return;
+    }
     let Some((_, mut params)) = start_request(s) else { return };
     let chapters = params["chapters"].take();
     params.as_object_mut().map(|p| p.remove("chapters"));
@@ -1732,7 +1736,8 @@ fn kept_blocker(s: &AppState, b: &BookSummary) -> Option<String> {
     of_voice.or_else(|| {
         let id = model?;
         let is_missing = !s.shell.speech_models.is_empty() && !s.shell.speech_models.iter().any(|m| m.id == id);
-        let missing = is_missing.then(|| tf("book.model_missing", &[("model", &super::speak::model_label(s, id))]));
+        let missing = || tf("book.model_missing", &[("model", &super::speak::model_label(s, id))]);
+        let missing = is_missing.then(|| voicemodels::not_here(s, id).unwrap_or_else(missing));
         missing.or_else(|| licence::personal_only(s, Item::Model(id)))
     })
 }
@@ -1859,7 +1864,16 @@ fn chooser(s: &mut AppState) -> &mut Chooser {
     &mut s.book.chooser
 }
 
-const RULES: chooser::Rules = chooser::Rules { refuses, lacks, says };
+const RULES: chooser::Rules = chooser::Rules { refuses, lacks, says, not_here };
+
+/// Why this computer cannot read the draft: a book that has begun keeps its model.
+fn not_here(s: &AppState) -> Option<String> {
+    let model = match linked(s) {
+        Some(_) => settings(s).filter(|_| !lacks_only_m4b(s))?["model"].as_str()?.to_owned(),
+        None => super::speak::reads(s, &book_language(s)),
+    };
+    voicemodels::not_here(s, &model)
+}
 
 /// The draft while its bar has a place to choose.
 fn placeable(s: &AppState) -> Option<&Draft> {
@@ -3589,12 +3603,16 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
     );
     let linked = linked(s);
     let block = read_blocker(s);
+    let elsewhere = s.book.chooser.why_not_here(s, order(s).as_ref()).filter(|_| block.is_none());
     let voice = role_voice(s, Role::Narrator).map(|v| v.name.clone()).unwrap_or_else(|| t("book.no_voice"));
     let hint = |block: Option<String>| {
         if let Some(why) = block {
             let why = if in_cloud(s).is_some() { t("cloud.book_wait") } else { why };
             let at_the_end = in_cloud(s).and_then(|_| m4b_line(s));
             return std::iter::once(why).chain(at_the_end).collect::<Vec<_>>().join(" ");
+        }
+        if let Some(why) = &elsewhere {
+            return why.clone();
         }
         if linked.is_some() {
             if lacks_only_m4b(s) {
@@ -3665,7 +3683,8 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
                 least_h = BEGUN_CHAPTERS_H;
             }
             let voice = other_voice(s).filter(|_| !is_off).map(|said| (said, p.warn));
-            let hints = voice.into_iter().chain([(hint(block), if is_off { p.warn } else { p.text_faint })]);
+            let is_warned = is_off || elsewhere.is_some();
+            let hints = voice.into_iter().chain([(hint(block), if is_warned { p.warn } else { p.text_faint })]);
             let hints = hints.map(|(said, ink)| text(said).font(ty::CAPTION).color(ink).wrap()).collect();
             let start = match above {
                 Some(chip) => col().gap(8.0).child(row().w_full().justify_end().child(chip)).child(start),
@@ -4887,6 +4906,15 @@ pub(super) fn scene_where_menu(s: &mut AppState) {
     cloud::demo(s);
     let order = order(s);
     chooser::pick(s, chooser, order.as_ref(), Where::Cloud { tier: 1 });
+    s.book.chooser.choosing = true;
+}
+
+/// The same with a model that only the cloud can run.
+pub(super) fn scene_where_small(s: &mut AppState) {
+    scene_where_menu(s);
+    voicemodels::demo_missing(s);
+    s.speak.model = "zonos_small".into();
+    chooser::pick(s, chooser, None, Where::Here);
     s.book.chooser.choosing = true;
 }
 

@@ -299,7 +299,8 @@ fn a_wait_is_in_the_time_and_its_split_and_the_offer_can_still_be_chosen() {
     let short = "Not enough credits: you have 999.";
     for (balance, lines, place) in [(5_300, vec![], CLOUD), (999, vec![short], Where::Here)] {
         let mut s = unchosen();
-        (s.cloud.balance, s.cloud.wait_s) = (Some(balance), vec![1_200]);
+        s.cloud.balance = Some(balance);
+        super::super::demo_line(&mut s, &[1_200]);
         let mut rt = window(s);
         click(&mut rt, "where");
         let row =

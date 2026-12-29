@@ -5,7 +5,7 @@ use crate::state::{AppState, Screen};
 use crate::ui::components::{dropdown_chip, icon_button_if, icons};
 use crate::ui::shell::{self, EngineStatus};
 use crate::ui::theme::Palette;
-use crate::ui::{book, lang, licence, speak};
+use crate::ui::{book, lang, licence, speak, voicemodels};
 use rune::{El, Side};
 use serde_json::{Value, json};
 use std::collections::HashMap;
@@ -45,8 +45,8 @@ fn can_repeat(item: &Item) -> bool {
 
 /// False while the engine has not said which models there are.
 fn model_gone(s: &AppState, item: &Item) -> bool {
-    let (id, models) = (chosen(s, item), &s.shell.speech_models);
-    id != "auto" && !models.is_empty() && models.iter().all(|m| m.id != id)
+    let id = chosen(s, item);
+    id != "auto" && !s.shell.speech_models.is_empty() && voicemodels::known(s, &id).is_none()
 }
 
 /// Whether other items wait, and all of them need the model `id` ran out of memory with: `used`, when the engine said.
@@ -87,16 +87,22 @@ pub(super) fn no_voice(s: &AppState, item: &Item) -> Option<String> {
 /// Why the model cannot be picked for text in `lang`.
 fn greyed(s: &AppState, model: &str, lang: &str) -> Option<String> {
     licence::personal_only(s, licence::Item::Model(model)).or_else(|| {
-        let model = s.shell.speech_models.iter().find(|m| m.id == model)?;
-        let reads = model.languages.iter().any(|l| l == lang);
-        (!reads).then(|| tf("queue.model_language", &[("model", &model.name), ("lang", &lang::name(lang))]))
+        let known = voicemodels::known(s, model)?;
+        let deaf = !known.speaks(lang);
+        let deaf = deaf.then(|| tf("queue.model_language", &[("model", &known.name()), ("lang", &lang::name(lang))]));
+        deaf.or_else(|| voicemodels::state(s, voicemodels::missing(s, model)?).err())
     })
+}
+
+fn open(s: &mut AppState, menu: Menu) {
+    s.queue.menu = Some(menu);
+    voicemodels::menu_opened(s);
 }
 
 pub(super) fn chip(s: &AppState, p: Palette, item: &Item) -> El {
     let (id, label, why) = (item.id, name(s, item), no_voice(s, item));
     let said = tf("speak.model_chip", &[("model", &label)]);
-    let open = move |s: &mut AppState| s.queue.menu = Some(Menu::Change(id));
+    let open = move |s: &mut AppState| open(s, Menu::Change(id));
     let chip = dropdown_chip(p, &format!("queue-model-{id}"), &icons::SPARKLE, &label, said, why.is_none(), open);
     match why {
         Some(why) => chip.aria_disabled(true).focusable(true).help(why),
@@ -114,7 +120,7 @@ pub(super) fn again_button(s: &AppState, p: Palette, item: &Item) -> El {
     let (id, why) = (item.id, cannot_add(s, item));
     let (can, help) = (why.is_none(), why.unwrap_or_else(|| t("queue.make_again")));
     icon_button_if(p, &format!("queue-again-{id}"), &icons::REFRESH, &help, can, move |s| {
-        s.queue.menu = Some(Menu::Again(id));
+        open(s, Menu::Again(id));
     })
 }
 

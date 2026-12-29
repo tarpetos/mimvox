@@ -46,7 +46,7 @@ fn next_past(items: &[Item], cursor: Option<u64>, live_ready: bool, skips: impl 
 }
 
 pub(super) fn next(s: &AppState, live_ready: bool) -> Next {
-    next_past(&s.queue.items, s.queue.cursor, live_ready, |i| super::waits_for_licence(s, i))
+    next_past(&s.queue.items, s.queue.cursor, live_ready, |i| super::is_held(s, i))
 }
 
 /// The queue chooses what plays next.
