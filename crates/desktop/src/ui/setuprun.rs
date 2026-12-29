@@ -1341,7 +1341,7 @@ pub fn chooser(s: &AppState, p: Palette) -> El {
         )
 }
 
-fn turned_off(s: &AppState, id: &str) -> bool {
+pub(super) fn turned_off(s: &AppState, id: &str) -> bool {
     s.shell.components_off.iter().any(|c| c == id)
 }
 

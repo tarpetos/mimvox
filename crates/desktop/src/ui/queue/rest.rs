@@ -373,6 +373,28 @@ mod tests {
         }
     }
 
+    #[test]
+    fn a_row_given_a_model_that_is_not_installed_is_sent_at_the_price_of_that_model() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        set_for_thread(Lang::En);
+        let mut s = AppState::default();
+        let id = queue::view::TEXT_ROW;
+        queue::view::scene_small_row(&mut s, id, true);
+        s.settings.cloud_consent.insert(cloud::Kind::Speak, 1);
+        s.shell.asked = Some(Vec::new());
+        let mut rt = window(s);
+        click(&mut rt, "queue-pick-zonos_small");
+        let item = rt.state.queue.get(id).unwrap();
+        assert_eq!((item.status, &item.params["model"]), (Status::Waiting, &"zonos_small".into()));
+        let parts = pack::speak(item.params.clone(), "zonos_small").parts;
+        click(&mut rt, &format!("queue-send-{id}"));
+        click(&mut rt, "queue-where-cloud-0");
+        click(&mut rt, "queue-rest-send");
+        let away = rt.state.queue.get(id).unwrap().away.as_ref().unwrap();
+        let offer = cloud::offers(&rt.state, cloud::Kind::Speak, "zonos_small", &parts).remove(0);
+        assert_eq!((away.model.as_str(), away.credits), ("zonos_small", offer.credits));
+    }
+
     fn click(rt: &mut Runtime<AppState>, key: &str) {
         rt.click(key);
         draw(rt);

@@ -1187,6 +1187,9 @@ pub(super) fn waits_for_licence(s: &AppState, item: &Item) -> bool {
 
 /// Why this computer cannot make the item: its model is not installed.
 pub(super) fn lacks_model(s: &AppState, item: &Item) -> Option<String> {
+    if item.kind == Kind::Book {
+        return book::turn::lacks_model(s, item);
+    }
     voicemodels::row_lacks(s, item.kind, item.params["model"].as_str()?)
 }
 

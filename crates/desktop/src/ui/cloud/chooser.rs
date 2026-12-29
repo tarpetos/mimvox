@@ -1,6 +1,6 @@
 use super::super::components::{Button, Tone, icons};
 use super::super::theme::{Palette, ty};
-use super::super::{away, licence, queue, shell, voicemodels};
+use super::super::{away, licence, queue, shell, voicemodels::NotHere};
 use super::{
     Kind, Lack, add, add_rest, add_row, agreed, balance_line, cannot_pay, credits, greyed_rows, here_row, is_asking,
     is_shown, is_too_long, longer_is_cheaper, may_make, note, offer_rows, offers, row_of, usable,
@@ -106,7 +106,7 @@ pub struct Rules {
     /// The line under the offers.
     pub says: fn(&AppState) -> Option<String>,
     /// Why this computer cannot make it.
-    pub not_here: fn(&AppState) -> Option<String>,
+    pub not_here: fn(&AppState) -> Option<NotHere>,
 }
 
 /// Where the next item of one screen is made, and the rules for a press on its send button.
@@ -306,14 +306,14 @@ impl Chooser {
         }
     }
 
-    fn lacks_here(&self, s: &AppState) -> Option<String> {
+    fn lacks_here(&self, s: &AppState) -> Option<NotHere> {
         (self.rules?.not_here)(s)
     }
 
     /// Why the send button does nothing while this computer is chosen, and what the user can do.
-    pub fn why_not_here(&self, s: &AppState, order: Option<&Order>) -> Option<String> {
-        let why = self.lacks_here(s).filter(|_| self.place() == Where::Here)?;
-        Some(voicemodels::refusal(&why, order.is_some_and(|order| is_offered(s, order))))
+    pub fn why_not_here(&self, s: &AppState, order: fn(&AppState) -> Option<Order>) -> Option<String> {
+        let lack = self.lacks_here(s).filter(|_| self.place() == Where::Here)?;
+        Some(lack.said(order(s).is_some_and(|order| may_be_offered(s, &order))))
     }
 
     /// The open menu, at the chip; `here` is the time this computer takes.
@@ -330,7 +330,7 @@ impl Chooser {
             offers
         } else {
             let there = if has_offers { offers } else { greyed_rows(s) };
-            std::iter::once(here_row(here, self.lacks_here(s))).chain(there).collect()
+            std::iter::once(here_row(here, self.lacks_here(s).map(|lack| lack.why))).chain(there).collect()
         };
         let line = |said: String, key: &str| {
             text(said).key(format!("{}-{key}", self.key)).role("status").font(ty::LABEL).color(p.text_dim).wrap()
@@ -403,8 +403,10 @@ fn offer(s: &AppState, order: &Order, place: Where) -> Option<Offer> {
     offers.into_iter().find(|offer| place == Where::Cloud { tier: offer.tier })
 }
 
-fn is_offered(s: &AppState, order: &Order) -> bool {
-    !offers(s, order.kind, &order.model, &order.parts).is_empty()
+/// The cloud makes it, or the prices are not known yet.
+fn may_be_offered(s: &AppState, order: &Order) -> bool {
+    s.cloud.prices.is_none() && may_make(s, &order.model)
+        || !offers(s, order.kind, &order.model, &order.parts).is_empty()
 }
 
 fn refusal(s: &AppState, rules: Option<Rules>, order: Option<&Order>) -> Option<Lack> {
@@ -591,8 +593,9 @@ pub fn refuses_here(s: &mut AppState, pressed: &Pressed, order: Option<&Order>) 
     }
     let (of, order) = (pressed.of, allowed(s, order));
     let rules = of(s).rules;
-    let Some(why) = rules.and_then(|rules| (rules.not_here)(s)) else { return false };
-    let _ = refuse(s, of, order, voicemodels::refusal(&why, order.is_some_and(|order| is_offered(s, order))));
+    let Some(lack) = rules.and_then(|rules| (rules.not_here)(s)) else { return false };
+    let why = lack.said(order.is_some_and(|order| may_be_offered(s, order)));
+    let _ = refuse(s, of, order, why);
     true
 }
 

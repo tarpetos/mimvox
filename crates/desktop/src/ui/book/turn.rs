@@ -243,9 +243,26 @@ pub(super) fn add(s: &mut AppState, step: Step, mut params: Value, chapters: Opt
         if step == Step::Start {
             shell::stop_audio(s);
         }
-    } else if s.queue.get(id).is_some_and(|i| i.status == Status::Waiting) {
-        queue::say_added(s);
+    } else {
+        says_it_waits(s, id);
     }
+}
+
+fn says_it_waits(s: &mut AppState, id: u64) {
+    let Some(item) = s.queue.get(id).filter(|i| i.status == Status::Waiting) else { return };
+    match queue::lacks_model(s, item) {
+        Some(why) => shell::toast(s, Tone::Warning, why),
+        None => queue::say_added(s),
+    }
+}
+
+/// Why the item's book cannot be read on: the model it keeps is not installed. Its M4B needs none.
+pub(in crate::ui) fn lacks_model(s: &AppState, item: &queue::Item) -> Option<String> {
+    let b = summary_of(s, item);
+    let is_read = b.is_some_and(|b| b.chapters > 0 && b.chapters_done >= b.chapters);
+    let makes_m4b = || !item.reads_more() && if is_open(s, item) { lacks_only_m4b(s) } else { is_read };
+    let model = b.and_then(|b| own_model(s, b)).or_else(|| item.params["model"].as_str())?;
+    crate::ui::voicemodels::row_lacks(s, item.kind, model).filter(|_| !makes_m4b())
 }
 
 /// The draft's book, as far as it is loaded: Resume follows what the Book screen shows for it.
@@ -263,15 +280,13 @@ pub(in crate::ui) fn resume(s: &mut AppState, item: &queue::Item) {
     }
     s.queue.go_on(item.id);
     queue::pump(s);
-    if s.queue.get(item.id).is_some_and(|i| i.status == Status::Waiting) {
-        queue::say_added(s);
-    }
+    says_it_waits(s, item.id);
 }
 
 /// Why the row's Resume is off.
 pub(in crate::ui) fn cannot_resume(s: &AppState, item: &queue::Item) -> Option<String> {
     if item.reads_more() {
-        return cannot_go_on(s, item);
+        return cannot_go_on(s, item).or_else(|| lacks_model(s, item));
     }
     let id = item.book.as_ref()?.id.as_deref();
     let of_draft = id.is_some() && s.book.draft.as_ref().and_then(|d| d.book_id.as_deref()) == id;
@@ -281,6 +296,7 @@ pub(in crate::ui) fn cannot_resume(s: &AppState, item: &queue::Item) -> Option<S
         .or_else(|| (of_draft && !ready).then(|| start_blocker(s)).flatten())
         .or_else(|| (of_draft && opening).then(|| t("modules.busy_opening")))
         .or_else(|| is_open(s, item).then(|| read_blocker(s)).flatten())
+        .or_else(|| lacks_model(s, item))
 }
 
 /// What Resume changes for the item's book.
@@ -414,6 +430,7 @@ pub(super) fn started(s: &mut AppState, result: &Result<Value, protocol::EngineE
         title: item.text.clone(),
         language: Some(item.lang.clone()),
         voice_id: Some(item.voice_id.clone()),
+        model: item.params["model"].as_str().map(str::to_owned),
         voices: serde_json::from_value(item.params["voices"].clone()).unwrap_or_default(),
         status: "running".into(),
         job: Some(job),

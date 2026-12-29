@@ -182,13 +182,18 @@ fn row_of<'a>(s: &'a AppState, kind: Kind, model: &str) -> Option<&'a Price> {
     (row.model == model || !voicemodels::is_special(s, model)).then_some(row)
 }
 
-/// The cloud has a price of its own for this model.
+/// The cloud has a price for this model.
 pub(super) fn sells(s: &AppState, kind: Kind, model: &str) -> bool {
     let has_row = || {
         let prices = s.cloud.prices.as_ref()?;
-        row_of(s, kind, model).filter(|row| row.model == model && prices.is_whole(row))
+        row_of(s, kind, model).filter(|row| prices.is_whole(row))
     };
     may_make(s, model) && has_row().is_some()
+}
+
+/// As [`sells`], and also while the prices are not known.
+pub(super) fn may_sell(s: &AppState, kind: Kind, model: &str) -> bool {
+    sells(s, kind, model) || s.cloud.prices.is_none() && may_make(s, model)
 }
 
 /// What a model that [`sells`] refuses says of the cloud; `None` in a build without it.

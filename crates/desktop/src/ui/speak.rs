@@ -423,7 +423,7 @@ fn chooser(s: &mut AppState) -> &mut Chooser {
 
 const RULES: chooser::Rules = chooser::Rules { refuses: |_, _| None, lacks, says: |_| None, not_here };
 
-fn not_here(s: &AppState) -> Option<String> {
+fn not_here(s: &AppState) -> Option<voicemodels::NotHere> {
     voicemodels::not_here(s, &reads(s, &language(s)))
 }
 
@@ -1510,7 +1510,7 @@ fn hint_line(s: &AppState, p: Palette, block: Option<&str>) -> El {
             .child(status_dot(p, Tone::Accent, true))
             .child(text(t("speak.preparing")).font(ty::CAPTION).color(p.text_dim));
     }
-    if let Some(why) = s.speak.chooser.why_not_here(s, order(s).as_ref()) {
+    if let Some(why) = s.speak.chooser.why_not_here(s, order) {
         return text(why).key("speak-not-here").font(ty::CAPTION).color(p.warn).wrap();
     }
     // Here, not in the head row: the head's buttons left it no room in a window of the default size.
@@ -1825,8 +1825,9 @@ pub(super) fn offered_models(s: &AppState, holos_offered: bool) -> Vec<String> {
     let holos = holos_offered.then(|| "holos".to_owned());
     let all = holos.into_iter().chain(["auto".to_owned()]).chain(s.shell.speech_models.iter().map(|m| m.id.clone()));
     let (usable, greyed): (Vec<_>, Vec<_>) = all.partition(|id| usable(s, id));
-    let missing = voicemodels::listed(s).map(|m| m.id.clone()).collect();
-    [usable, greyed, missing].concat()
+    let (sold, unsold): (Vec<_>, Vec<_>) = voicemodels::listed(s).partition(|m| voicemodels::state(s, m).is_ok());
+    let ids = |models: Vec<&protocol::MissingModel>| models.into_iter().map(|m| m.id.clone()).collect::<Vec<_>>();
+    [usable, ids(sold), greyed, ids(unsold)].concat()
 }
 
 pub fn model_overlay(s: &AppState, p: Palette) -> Option<El> {
@@ -1924,11 +1925,9 @@ pub(super) fn model_item(
     let label = model_label(s, id);
     let model = s.shell.speech_models.iter().find(|m| m.id == id).filter(|_| why.is_none());
     let clear = model.and_then(|m| m.quality.get(code)).and_then(|status| clarity_badge(p, id, status));
-    let speed = model.filter(|m| m.speed > 0.0).map(|m| {
-        badge(p, &format!("{}×", m.speed), Tone::Neutral)
-            .key(format!("speed-{id}"))
-            .help(tf("speak.model_speed_help", &[("x", &m.speed)]))
-    });
+    let has_speed = model.is_some() || voicemodels::missing(s, id).is_some();
+    let speed = voicemodels::speed(s, id).filter(|_| has_speed);
+    let speed = speed.map(|(x, help)| badge(p, &x, Tone::Neutral).key(format!("speed-{id}")).help(help));
     let name = text(label.clone()).font(ty::LABEL).color(p.text).a11y_hidden();
     let line = |said: String, ink| text(said).font(ty::CAPTION).color(ink).wrap().a11y_hidden();
     let said = match voicemodels::missing(s, id).map(|model| voicemodels::state(s, model)) {
@@ -4290,6 +4289,38 @@ pub(super) mod away_tests {
         let (method, params) = &s.shell.asked.as_ref().unwrap()[0];
         assert_eq!((method.as_str(), &params["model"]), ("tts.generate", &"zonos".into()));
         assert_eq!(s.queue.get(first).unwrap().status, queue::Status::Waiting);
+    }
+
+    #[test]
+    fn an_item_that_is_made_again_waits_while_its_model_is_not_installed() {
+        type Again = fn(&mut AppState, u64);
+        let again: [(bool, Again); 3] =
+            [(false, queue::retry), (false, |s, _| queue::retry_failed(s)), (true, |s, id| queue::make_here(s, id))];
+        for (n, (was_in_cloud, again)) in again.into_iter().enumerate() {
+            let mut s = small(&one_part(56_000));
+            s.speak.model = "zonos".into();
+            if was_in_cloud {
+                choose(&mut s, Where::Cloud { tier: 0 });
+            }
+            generate(&mut s);
+            let id = s.queue.items[0].id;
+            assert_eq!(made(&s), [if was_in_cloud { "cloud" } else { "here" }], "{n}");
+            s.queue.items[0].params["model"] = "zonos_small".into();
+            s.queue.items[0].status = queue::Status::Failed;
+            again(&mut s, id);
+            assert_eq!((made(&s), s.queue.items[0].status), (vec!["here"], queue::Status::Waiting), "{n}");
+            assert!(!queue::pump(&mut s) && s.shell.asked.as_ref().unwrap().is_empty(), "{n}");
+            s.queue.items[0].params["model"] = "zonos".into();
+            assert!(queue::pump(&mut s), "{n}: with an installed model it is made");
+        }
+    }
+
+    #[test]
+    fn a_model_that_can_be_picked_stands_before_the_greyed_ones() {
+        let mut s = small("Hello.");
+        assert_eq!(offered_models(&s, false).iter().rev().take(2).collect::<Vec<_>>(), ["omnivoice", "zonos_small"]);
+        licence::demo_none(&mut s);
+        assert_eq!(offered_models(&s, false).last().unwrap(), "zonos_small");
     }
 
     #[test]

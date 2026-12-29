@@ -592,6 +592,78 @@ fn paused() -> AppState {
     s
 }
 
+/// The paused book was begun with VoxCPM2, which was removed since; the cloud is closed.
+fn paused_without_its_model(open: bool) -> AppState {
+    crate::i18n::set_for_thread(crate::i18n::Lang::En);
+    let mut s = paused();
+    speak::demo_models(&mut s);
+    s.shell.speech_models.retain(|m| m.id != "voxcpm");
+    for b in s.book.project.iter_mut().chain(&mut s.book.recent) {
+        b.model = Some("voxcpm".into());
+    }
+    s.book.settings = None;
+    if !open {
+        let recent = s.book.recent.clone();
+        draft(&mut s, "/b/Dick.epub");
+        (s.book.project, s.book.aside, s.book.recent) = (None, None, recent);
+    }
+    s
+}
+
+#[test]
+fn a_begun_book_is_not_read_on_without_the_model_it_keeps() {
+    const WHY: &str = "VoxCPM2 is not installed. Install it in Settings > Modules.";
+    type Press = fn(&mut AppState);
+    let presses: [(bool, Press); 4] = [
+        (true, read_book),
+        (true, |s| reread(s, Some(vec![0]))),
+        (true, |s| resume(s, &s.queue.items[0].clone())),
+        (false, |s| resume(s, &s.queue.items[0].clone())),
+    ];
+    for (n, (open, press)) in presses.into_iter().enumerate() {
+        let mut s = paused_without_its_model(open);
+        assert_eq!(cannot_resume(&s, &s.queue.items[0]).as_deref(), Some(WHY), "{n}");
+        press(&mut s);
+        queue::pump(&mut s);
+        assert_eq!(asked(&s), Vec::<&str>::new(), "{n}");
+        assert!(toasts(&s).contains(&WHY), "{n}: {:?}", toasts(&s));
+
+        let mut s = paused_without_its_model(open);
+        s.shell.speech_models_missing.clear();
+        speak::demo_models(&mut s);
+        press(&mut s);
+        queue::pump(&mut s);
+        assert!(!asked(&s).is_empty(), "{n}: with the model it goes on");
+    }
+}
+
+#[test]
+fn a_waiting_book_whose_model_was_removed_is_held_and_can_still_be_cancelled() {
+    for step in [Step::Resume, Step::Add, Step::Reread] {
+        let mut s = paused_without_its_model(true);
+        s.queue.items.clear();
+        add(&mut s, step, json!({ "id": BOOK, "chapters": [0] }), Some(json!([])), 60.0);
+        let item = s.queue.items[0].clone();
+        assert_eq!((item.status, asked(&s).len()), (Status::Waiting, 0), "{step:?}");
+        assert!(queue::view::book_meta(&s, &item).contains("VoxCPM2 is not installed."), "{step:?}");
+        assert_eq!(cannot_go_on(&s, &item), None, "{step:?}");
+        let text = s.queue.add(text("a"), 9.0);
+        queue::pump(&mut s);
+        assert_eq!(s.queue.running(), Some(text), "{step:?}: it holds nothing up");
+    }
+}
+
+#[test]
+fn a_read_book_needs_no_model_for_its_m4b() {
+    let mut s = paused_without_its_model(false);
+    let item = s.queue.items[0].clone();
+    assert!(lacks_model(&s, &item).is_some());
+    for b in &mut s.book.recent {
+        (b.chapters, b.chapters_done) = (8, 8);
+    }
+    assert_eq!(lacks_model(&s, &item), None);
+}
+
 fn wait_behind_a_text(s: &mut AppState) {
     let id = s.queue.add(text("a"), 9.0);
     s.queue.make_next(id);
@@ -1610,7 +1682,7 @@ fn a_book_whose_kept_voice_or_model_is_gone_is_not_read_again() {
         let mut s = by_boris("done");
         s.book.voices = 1;
         s.book.project.as_mut().unwrap().voices = characters(men, women);
-        s.book.settings = Some((BOOK.into(), json!({ "model": model })));
+        s.book.project.as_mut().unwrap().model = Some(model.into());
         let known = json!({ "id": "omnivoice", "name": "OmniVoice" });
         s.shell.speech_models = vec![serde_json::from_value(known).unwrap()];
         s.shell.asked = Some(Vec::new());

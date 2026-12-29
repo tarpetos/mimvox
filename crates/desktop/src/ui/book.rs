@@ -1164,8 +1164,7 @@ fn start(s: &mut AppState) {
     if asks_origin(s) || import_samples(s) {
         return;
     }
-    if let Some(why) = not_here(s) {
-        shell::toast(s, Tone::Warning, voicemodels::refusal(&why, false));
+    if refuses_here(s) {
         return;
     }
     let Some((_, mut params)) = start_request(s) else { return };
@@ -1231,6 +1230,9 @@ fn unread_s(s: &AppState) -> f32 {
 /// `chapters`: the chapters to read again, all of them when `None`.
 fn reread(s: &mut AppState, chapters: Option<Vec<u32>>) {
     let Some(book) = on_show(s) else { return };
+    if let Some(lack) = lacks_model(s, book) {
+        return shell::toast(s, Tone::Warning, lack.why);
+    }
     let id = book.id.clone();
     let audio_s = book.chapter_list.iter().filter(|c| chapters.as_ref().is_none_or(|only| only.contains(&c.index)));
     // What the book has still to read is made by its own item, if it has one in line.
@@ -1732,13 +1734,9 @@ fn kept_blocker(s: &AppState, b: &BookSummary) -> Option<String> {
         }
         voice_greyed(s, id).then(|| tf("book.m4b_personal_role", &said))
     });
-    let model = settings(s).and_then(|own| own["model"].as_str()).filter(|id| *id != "auto");
     of_voice.or_else(|| {
-        let id = model?;
-        let is_missing = !s.shell.speech_models.is_empty() && !s.shell.speech_models.iter().any(|m| m.id == id);
-        let missing = || tf("book.model_missing", &[("model", &super::speak::model_label(s, id))]);
-        let missing = is_missing.then(|| voicemodels::not_here(s, id).unwrap_or_else(missing));
-        missing.or_else(|| licence::personal_only(s, Item::Model(id)))
+        let missing = lacks_model(s, b).map(|lack| lack.why);
+        missing.or_else(|| licence::personal_only(s, Item::Model(own_model(s, b)?)))
     })
 }
 
@@ -1866,13 +1864,27 @@ fn chooser(s: &mut AppState) -> &mut Chooser {
 
 const RULES: chooser::Rules = chooser::Rules { refuses, lacks, says, not_here };
 
-/// Why this computer cannot read the draft: a book that has begun keeps its model.
-fn not_here(s: &AppState) -> Option<String> {
-    let model = match linked(s) {
-        Some(_) => settings(s).filter(|_| !lacks_only_m4b(s))?["model"].as_str()?.to_owned(),
-        None => super::speak::reads(s, &book_language(s)),
-    };
-    voicemodels::not_here(s, &model)
+/// Why this computer cannot read the draft.
+fn not_here(s: &AppState) -> Option<voicemodels::NotHere> {
+    match linked(s) {
+        Some(b) => lacks_model(s, b).filter(|_| !lacks_only_m4b(s)),
+        None => voicemodels::not_here(s, &super::speak::reads(s, &book_language(s))),
+    }
+}
+
+fn refuses_here(s: &mut AppState) -> bool {
+    let why = not_here(s).map(|lack| lack.said(false));
+    why.map(|why| shell::toast(s, Tone::Warning, why)).is_some()
+}
+
+/// The model that the book was begun with, and keeps; `None` when it is Auto or not known.
+fn own_model<'a>(s: &'a AppState, b: &'a BookSummary) -> Option<&'a str> {
+    let told = || settings(s).filter(|_| linked(s).is_some_and(|open| open.id == b.id))?["model"].as_str();
+    b.model.as_deref().or_else(told).filter(|id| *id != "auto")
+}
+
+fn lacks_model(s: &AppState, b: &BookSummary) -> Option<voicemodels::NotHere> {
+    Some(voicemodels::not_here(s, own_model(s, b)?)?.keeps_model())
 }
 
 /// The draft while its bar has a place to choose.
@@ -2189,6 +2201,9 @@ fn read_here(s: &mut AppState) {
     }
     if let Some(why) = read_blocker(s) {
         shell::toast(s, Tone::Warning, why);
+        return;
+    }
+    if refuses_here(s) {
         return;
     }
     if !lacks_only_m4b(s) && asks_origin(s) {
@@ -3603,7 +3618,7 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
     );
     let linked = linked(s);
     let block = read_blocker(s);
-    let elsewhere = s.book.chooser.why_not_here(s, order(s).as_ref()).filter(|_| block.is_none());
+    let elsewhere = s.book.chooser.why_not_here(s, order).filter(|_| block.is_none());
     let voice = role_voice(s, Role::Narrator).map(|v| v.name.clone()).unwrap_or_else(|| t("book.no_voice"));
     let hint = |block: Option<String>| {
         if let Some(why) = block {
@@ -6870,6 +6885,34 @@ mod away_tests {
 
     fn heavy() -> std::sync::RwLockReadGuard<'static, ()> {
         crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner())
+    }
+
+    #[test]
+    fn a_new_book_with_a_model_that_is_not_installed_goes_to_the_cloud_and_is_refused_here() {
+        let mut s = ready(SIZES);
+        voicemodels::demo_missing(&mut s);
+        s.speak.model = "zonos_small".into();
+        s.settings.cloud_consent.insert(cloud::Kind::Book, 1);
+        let _heavy = heavy();
+        let mut rt = window(s);
+        click(&mut rt, "book-start");
+        assert_eq!((made(&rt.state), rt.state.queue.items.len()), ((0, false), 0));
+        let why = "ZONOS3-Small cannot run on this computer";
+        assert!(toasts(&rt.state).iter().any(|said| said.starts_with(why)), "{:?}", toasts(&rt.state));
+
+        rt.update(|s, _| choose(s, 0));
+        draw(&mut rt);
+        click(&mut rt, "book-start");
+        assert_eq!(made(&rt.state), (1, false));
+        assert_eq!(rt.state.queue.items[0].away.as_ref().unwrap().model, "zonos_small");
+
+        let mut s = ready(SIZES);
+        cloud::demo_closed(&mut s);
+        voicemodels::demo_missing(&mut s);
+        s.speak.model = "zonos_small".into();
+        read_here(&mut s);
+        assert_eq!((made(&s), s.queue.items.len()), ((0, false), 0));
+        assert!(toasts(&s)[0].ends_with("Choose another model."), "{:?}", toasts(&s));
     }
 
     #[test]

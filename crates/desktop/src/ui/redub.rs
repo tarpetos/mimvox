@@ -1258,8 +1258,8 @@ fn job_blocker(s: &AppState) -> Option<(String, bool)> {
         return Some((t("licence.choose_voice"), true));
     }
     let model = speech_language(s).map(|lang| speak::reads(s, &lang));
-    if let Some(why) = model.and_then(|model| voicemodels::not_here(s, &model)) {
-        return Some((voicemodels::refusal(&why, false), true));
+    if let Some(lack) = model.and_then(|model| voicemodels::not_here(s, &model)) {
+        return Some((lack.said(false), true));
     }
     match s.redub.mode {
         RedubMode::Dub if s.redub.reviewing && s.redub.kept_segments().next().is_none() => {

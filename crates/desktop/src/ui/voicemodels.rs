@@ -95,13 +95,10 @@ pub(super) fn state(s: &AppState, model: &MissingModel) -> Result<String, String
     if kind.is_some_and(|kind| cloud::sells(s, kind, &model.id)) {
         return Ok(if model.fits { t("speak.model_cloud_missing") } else { t("speak.model_cloud_unfit") });
     }
-    let here = if model.fits { not_installed(model) } else { t("speak.model_unfit") };
+    let not_installed = || tf("book.model_missing", &[("model", &model.name)]);
+    let here = if model.fits { not_installed() } else { t("speak.model_unfit") };
     let cloud = kind.and_then(|_| cloud::why_not_sold(s));
     Err(std::iter::once(here).chain(cloud).collect::<Vec<_>>().join(" "))
-}
-
-fn not_installed(model: &MissingModel) -> String {
-    tf("book.model_missing", &[("model", &model.name)])
 }
 
 /// Why Auto reads `code` in place of the chosen model. A model that this build of the app does not have is not named.
@@ -113,16 +110,50 @@ pub(super) fn why_auto(s: &AppState, code: &str) -> Option<String> {
     setuprun::component(id).map(|_| tf("speak.model_gone", &[("model", &super::speak::model_label(s, id))]))
 }
 
-/// Why this computer cannot read with the model.
-pub(super) fn not_here(s: &AppState, id: &str) -> Option<String> {
-    let model = missing(s, id)?;
-    Some(if model.fits { not_installed(model) } else { tf("speak.model_needs_h100", &[("model", &model.name)]) })
+/// Why this computer cannot read with a model.
+pub struct NotHere {
+    pub why: String,
+    can_install: bool,
+    keeps_model: bool,
 }
 
-/// [`not_here`] with what the user can do.
-pub(super) fn refusal(why: &str, has_cloud: bool) -> String {
-    let next = if has_cloud { t("speak.model_send_or_choose") } else { t("speak.model_choose") };
-    format!("{why} {next}")
+impl NotHere {
+    /// For what goes on only with its own model.
+    pub fn keeps_model(self) -> Self {
+        NotHere { keeps_model: true, ..self }
+    }
+
+    /// The reason with what the user can do.
+    pub fn said(self, has_cloud: bool) -> String {
+        if self.keeps_model {
+            return self.why;
+        }
+        let next = match (self.can_install, has_cloud) {
+            (true, true) => t("speak.model_or_send_or_choose"),
+            (true, false) => t("speak.model_or_choose"),
+            (false, true) => t("speak.model_send_or_choose"),
+            (false, false) => t("speak.model_choose"),
+        };
+        format!("{} {next}", self.why)
+    }
+}
+
+/// `None` also while the engine has not told its models.
+pub(super) fn not_here(s: &AppState, id: &str) -> Option<NotHere> {
+    let is_ready = s.shell.speech_models.iter().any(|m| m.id == id);
+    if is_ready || s.shell.speech_models.is_empty() || !setuprun::SPEECH_MODELS.contains(&id) {
+        return None;
+    }
+    let name = super::speak::model_label(s, id);
+    let name: [(&str, &dyn std::fmt::Display); 1] = [("model", &name)];
+    let (why, can_install) = if setuprun::turned_off(s, id) {
+        (tf("speak.model_off", &name), true)
+    } else if missing(s, id).is_some_and(|m| !m.fits) {
+        (tf("speak.model_needs_h100", &name), false)
+    } else {
+        (tf("book.model_missing", &name), true)
+    };
+    Some(NotHere { why, can_install, keeps_model: false })
 }
 
 /// Asks for the prices that decide whether such a model can be picked.
@@ -132,18 +163,28 @@ pub(super) fn menu_opened(s: &mut AppState) {
     }
 }
 
-/// Why the job's row of the queue cannot be made here.
+/// Why the job's row of the queue cannot be made here. Only a text can be given another model.
 pub(super) fn row_lacks(s: &AppState, kind: super::queue::Kind, model: &str) -> Option<String> {
     use super::queue::Kind as Row;
-    let sold = match kind {
-        Row::Speak => Kind::Speak,
-        Row::Book => Kind::Book,
-        Row::Dub => Kind::Dub,
+    let lack = match kind {
+        Row::Speak => not_here(s, model)?,
+        Row::Book | Row::Dub => not_here(s, model)?.keeps_model(),
         _ => return None,
     };
-    let why = not_here(s, model)?;
-    let has_cloud = cloud::sells(s, sold, model);
-    Some(if has_cloud || kind == Row::Speak { refusal(&why, has_cloud) } else { why })
+    Some(lack.said(cloud::may_sell(s, Kind::Speak, model)))
+}
+
+/// Of a computer with an NVIDIA H100: 188 s of speech in 15.7 s.
+const SMALL_SPEED: u32 = 12;
+
+/// How many times faster than speech the model is, and the text that names the card.
+pub(super) fn speed(s: &AppState, id: &str) -> Option<(String, String)> {
+    let model = s.shell.speech_models.iter().find(|m| m.id == id);
+    if let Some(model) = model.filter(|m| m.speed > 0.0) {
+        return Some((format!("{}×", model.speed), tf("speak.model_speed_help", &[("x", &model.speed)])));
+    }
+    let is_small = id == "zonos_small" && known(s, id).is_some();
+    is_small.then(|| (format!("{SMALL_SPEED}×"), tf("speak.model_speed_h100_help", &[("x", &SMALL_SPEED)])))
 }
 
 /// A model that few computers can run, which this one cannot.
@@ -183,7 +224,7 @@ mod tests {
         let mut s = small_missing();
         cloud::demo(&mut s);
         assert!(known(&s, "zonos_small").is_none() && listed(&s).next().is_none());
-        assert_eq!(not_here(&s, "zonos_small"), None);
+        assert!(not_here(&s, "zonos_small").is_none());
         assert_eq!(row_lacks(&s, super::super::queue::Kind::Speak, "zonos_small"), None);
         let texts = super::super::language_tests::texts(s);
         assert!(!texts.iter().any(|text| text.contains("ZONOS3-Small") || text.contains("H100")), "{texts:?}");
@@ -210,12 +251,53 @@ mod tests {
         s.screen = Screen::Speak;
         licence::demo(&mut s, true, false);
         assert_eq!(said(&s), Err(format!("{UNFIT} The cloud works in Commercial mode only.")));
+        s.shell.speech_models_missing[0].fits = true;
+        let install = "ZONOS3-Small is not installed. Install it in Settings > Modules.";
+        assert_eq!(said(&s), Err(format!("{install} The cloud works in Commercial mode only.")));
+        s.shell.speech_models_missing[0].fits = false;
         licence::demo_none(&mut s);
         assert_eq!(said(&s), Err(format!("{UNFIT} With a commercial licence, the cloud can make it.")));
         cloud::demo_closed(&mut s);
         assert_eq!(said(&s), Err(UNFIT.into()));
         s.shell.speech_models_missing[0].fits = true;
-        assert_eq!(said(&s), Err("ZONOS3-Small is not installed. Install it in Settings > Modules.".into()));
+        assert_eq!(said(&s), Err(install.into()));
+    }
+
+    #[cfg(not(feature = "appstore"))]
+    #[test]
+    fn a_refusal_names_every_way_out_and_no_two_that_contradict() {
+        let mut s = small_missing();
+        let says = |s: &AppState, has_cloud| not_here(s, "zonos_small").unwrap().said(has_cloud);
+        assert!(says(&s, true).ends_with("card. Send it to the cloud, or choose another model."));
+        s.shell.speech_models_missing[0].fits = true;
+        assert!(says(&s, false).ends_with("Settings > Modules. Or choose another model."));
+        assert!(says(&s, true).ends_with("Modules. Or send it to the cloud or choose another model."));
+        s.shell.speech_models_missing.clear();
+        s.shell.components_off = vec!["zonos_small".into()];
+        assert!(says(&s, false).starts_with("ZONOS3-Small is turned off. Turn it on in Settings > Modules."));
+    }
+
+    #[cfg(not(feature = "appstore"))]
+    #[test]
+    fn the_cloud_stays_a_way_out_while_its_prices_are_not_known() {
+        let mut s = small_missing();
+        cloud::demo(&mut s);
+        s.cloud.prices = None;
+        let row = |s: &AppState| row_lacks(s, super::super::queue::Kind::Speak, "zonos_small").unwrap();
+        assert!(row(&s).contains("Send it to the cloud"));
+        licence::demo_none(&mut s);
+        assert!(!row(&s).contains("cloud"));
+    }
+
+    #[cfg(not(feature = "appstore"))]
+    #[test]
+    fn the_speed_names_the_card_it_was_measured_on() {
+        let mut s = small_missing();
+        let h100 = ("12×".to_owned(), "Makes 12 s of speech in one second, measured on an NVIDIA H100.".to_owned());
+        assert_eq!(speed(&s, "zonos_small"), Some(h100));
+        assert!(speed(&s, "voxcpm").unwrap().1.contains("RTX 4070"));
+        s.shell.speech_models_missing.clear();
+        assert_eq!(speed(&s, "zonos_small"), None);
     }
 
     #[cfg(not(feature = "appstore"))]
