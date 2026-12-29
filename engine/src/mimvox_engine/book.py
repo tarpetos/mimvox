@@ -387,6 +387,7 @@ def summary(data: config.DataDir, book: dict[str, Any], state: dict[str, Any]) -
         "language": (book.get("settings") or {}).get("language"),
         "voice_id": (book.get("settings") or {}).get("voice_id"),
         "voices": (book.get("settings") or {}).get("voices"),
+        "model": (book.get("settings") or {}).get("model"),
         "status": status,
         "interrupted": interrupted,
         "job": _RUNNING.get(bid),

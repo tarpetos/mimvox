@@ -478,6 +478,11 @@ def books(data):
     return asyncio.run(book.book_list(Ctx(data.root), {}))["books"]
 
 
+def test_a_book_tells_the_model_it_keeps(data):
+    book._create(data, "Test", None, None, [], {"voice_id": "v", "language": "en", "model": "voxcpm"})
+    assert [b["model"] for b in books(data)] == ["voxcpm"]
+
+
 def set_status(data, bid, status):
     _, st = book._load(data, bid)
     st["status"] = status

@@ -1679,6 +1679,9 @@ pub struct BookSummary {
     pub language: Option<String>,
     #[serde(default)]
     pub voice_id: Option<String>,
+    /// The voice-cloning model it was begun with, or `auto`.
+    #[serde(default)]
+    pub model: Option<String>,
     /// The voices of men's and women's lines, for a book read with several voices.
     #[serde(default)]
     pub voices: Option<std::collections::BTreeMap<String, Option<String>>>,
