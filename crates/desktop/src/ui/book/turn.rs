@@ -262,13 +262,7 @@ pub(in crate::ui) fn lacks_model(s: &AppState, item: &queue::Item) -> Option<Str
     let is_read = b.is_some_and(|b| b.chapters > 0 && b.chapters_done >= b.chapters);
     let makes_m4b = || !item.reads_more() && if is_open(s, item) { lacks_only_m4b(s) } else { is_read };
     let model = b.and_then(|b| own_model(s, b)).or_else(|| item.params["model"].as_str())?;
-    // The cloud reads no chapter a second time.
-    let lacks = if item.reads_again() {
-        voicemodels::not_here(s, model).map(|lack| lack.why)
-    } else {
-        voicemodels::row_lacks(s, item.kind, model)
-    };
-    lacks.filter(|_| !makes_m4b())
+    voicemodels::row_lacks(s, item.kind, model, queue::to_cloud::may_go(item)).filter(|_| !makes_m4b())
 }
 
 /// The draft's book, as far as it is loaded: Resume follows what the Book screen shows for it.

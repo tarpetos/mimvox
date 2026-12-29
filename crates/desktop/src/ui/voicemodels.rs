@@ -164,8 +164,9 @@ pub(super) fn menu_opened(s: &mut AppState) {
     }
 }
 
-/// Why the job's row of the queue cannot be made here. Only a text can be given another model.
-pub(super) fn row_lacks(s: &AppState, kind: super::queue::Kind, model: &str) -> Option<String> {
+/// Why the job's row of the queue cannot be made here. Only a text can be given another model. `may_go` says that the
+/// row has a button for the cloud.
+pub(super) fn row_lacks(s: &AppState, kind: super::queue::Kind, model: &str, may_go: bool) -> Option<String> {
     use super::queue::Kind as Row;
     let (kind, lack) = match kind {
         Row::Speak => (Kind::Speak, not_here(s, model)?),
@@ -173,7 +174,7 @@ pub(super) fn row_lacks(s: &AppState, kind: super::queue::Kind, model: &str) -> 
         Row::Dub => (Kind::Dub, not_here(s, model)?.keeps_model()),
         _ => return None,
     };
-    Some(lack.said(cloud::may_sell(s, kind, model)))
+    Some(lack.said(may_go && cloud::may_sell(s, kind, model)))
 }
 
 /// Of a computer with an NVIDIA H100: 188 s of speech in 15.7 s.
@@ -227,7 +228,7 @@ mod tests {
         cloud::demo(&mut s);
         assert!(known(&s, "zonos_small").is_none() && listed(&s).next().is_none());
         assert!(not_here(&s, "zonos_small").is_none());
-        assert_eq!(row_lacks(&s, super::super::queue::Kind::Speak, "zonos_small"), None);
+        assert_eq!(row_lacks(&s, super::super::queue::Kind::Speak, "zonos_small", true), None);
         let texts = super::super::language_tests::texts(s);
         assert!(!texts.iter().any(|text| text.contains("ZONOS3-Small") || text.contains("H100")), "{texts:?}");
     }
@@ -291,16 +292,17 @@ mod tests {
 
     #[cfg(not(feature = "appstore"))]
     #[test]
-    fn a_begun_book_says_that_the_cloud_can_make_it_only_where_it_can() {
+    fn a_book_says_that_the_cloud_can_make_it_only_where_it_can() {
         use super::super::queue::Kind as Row;
         const WHY: &str =
             "ZONOS3-Small cannot run on this computer: it needs Linux and an NVIDIA H100-class graphics card.";
         let mut s = small_missing();
         cloud::demo(&mut s);
-        assert_eq!(row_lacks(&s, Row::Book, "zonos_small"), Some(format!("{WHY} The cloud can make it.")));
-        assert_eq!(row_lacks(&s, Row::Dub, "zonos_small").as_deref(), Some(WHY), "no dub is sold with it");
+        assert_eq!(row_lacks(&s, Row::Book, "zonos_small", false).as_deref(), Some(WHY), "the row has no button");
+        assert_eq!(row_lacks(&s, Row::Book, "zonos_small", true), Some(format!("{WHY} The cloud can make it.")));
+        assert_eq!(row_lacks(&s, Row::Dub, "zonos_small", true).as_deref(), Some(WHY), "no dub is sold with it");
         cloud::demo_closed(&mut s);
-        assert_eq!(row_lacks(&s, Row::Book, "zonos_small").as_deref(), Some(WHY));
+        assert_eq!(row_lacks(&s, Row::Book, "zonos_small", true).as_deref(), Some(WHY));
     }
 
     #[cfg(not(feature = "appstore"))]
@@ -309,7 +311,7 @@ mod tests {
         let mut s = small_missing();
         cloud::demo(&mut s);
         s.cloud.prices = None;
-        let row = |s: &AppState| row_lacks(s, super::super::queue::Kind::Speak, "zonos_small").unwrap();
+        let row = |s: &AppState| row_lacks(s, super::super::queue::Kind::Speak, "zonos_small", true).unwrap();
         assert!(row(&s).contains("Send it to the cloud"));
         licence::demo_none(&mut s);
         assert!(!row(&s).contains("cloud"));

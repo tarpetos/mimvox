@@ -1956,7 +1956,7 @@ fn is_too_long(s: &AppState, c: &DraftChapter, format: &str) -> bool {
 
 fn says(s: &AppState) -> Option<String> {
     let again = unlinked(s).and_then(|d| queue::book_again(s, draft_key(d)));
-    let said: Vec<String> = again.into_iter().chain(one_machine(s)).collect();
+    let said: Vec<String> = again.into_iter().chain(speeds_line(s)).collect();
     (!said.is_empty()).then(|| said.join(" "))
 }
 
@@ -1994,11 +1994,14 @@ fn nothing_to_read(s: &AppState) -> String {
     ticks.into_iter().chain(gone).collect::<Vec<_>>().join(" ")
 }
 
-fn one_machine(s: &AppState) -> Option<String> {
+fn speeds_line(s: &AppState) -> Option<String> {
     if linked(s).is_some() {
         return m4b_line(s);
     }
-    (s.book.m4b || s.book.voices > 1).then(|| t("cloud.one_machine"))
+    if s.book.m4b || s.book.voices > 1 {
+        return Some(t("cloud.one_machine"));
+    }
+    cloud_job(s).ok().and_then(|(_, draft)| cloud::few_chapters(s, &draft))
 }
 
 /// What Start would send for this draft, and the model that would read it; else why nothing. What this computer reads
@@ -4934,6 +4937,16 @@ pub(super) fn scene_where_small(s: &mut AppState) {
     s.book.chooser.choosing = true;
 }
 
+/// The same with a book of one chapter of 33,000 characters.
+pub(super) fn scene_where_one_chapter(s: &mut AppState) {
+    scene_where_small(s);
+    let draft = s.book.draft.as_mut().expect("scene_imported opens one");
+    draft.chapters.retain(|c| c.include);
+    draft.chapters.truncate(1);
+    let chapter = &mut draft.chapters[0];
+    (chapter.words, chapter.text, chapter.est_s) = (6_600, "word ".repeat(6_600), 2_700.0);
+}
+
 /// The menu on a book that this computer has read, in Personal mode.
 pub(super) fn scene_where_finished(s: &mut AppState) {
     scene_finished(s);
@@ -6917,6 +6930,35 @@ mod away_tests {
     }
 
     #[test]
+    fn a_book_with_fewer_chapters_than_machines_says_why_it_has_fewer_speeds() {
+        let _heavy = heavy();
+        let menu = |chapters: usize, change: fn(&mut AppState)| {
+            let mut s = ready(SIZES);
+            let all = &mut s.book.draft.as_mut().unwrap().chapters;
+            *all = vec![all[1].clone(); chapters];
+            change(&mut s);
+            s.book.chooser.choosing = true;
+            let rt = window(s);
+            let rows = (0..3).filter(|tier| has(&rt, &format!("book-where-cloud-{tier}"))).count();
+            (rows, said(&rt, "book-where-under").concat())
+        };
+        let note = |chapters: &str| {
+            format!(
+                "Each chapter is made by one machine, so with {chapters} there are fewer speeds. \
+                 Split the book into more chapters to get the faster ones."
+            )
+        };
+        assert_eq!(menu(1, |_| ()), (1, note("1 chapter")));
+        assert_eq!(menu(2, |_| ()), (2, note("2 chapters")));
+        assert_eq!(menu(3, |_| ()), (2, note("3 chapters")), "the last speed has eight machines");
+        assert_eq!(menu(4, |_| ()), (3, String::new()));
+        let to_three = |s: &mut AppState| s.cloud.prices.as_mut().unwrap().workers = vec![1, 2, 3];
+        assert_eq!(menu(2, to_three), (2, note("2 chapters")));
+        assert_eq!(menu(3, to_three), (3, String::new()));
+        assert_eq!(menu(1, |s| s.book.m4b = true), (1, t("cloud.one_machine")));
+    }
+
+    #[test]
     fn without_the_cloud_the_tab_is_as_before() {
         let _heavy = heavy();
         let all = |s: AppState| {
@@ -7522,7 +7564,7 @@ mod away_tests {
         );
         assert_eq!(said(&rt, "book-where-cloud-1")[1], "2,240 credits");
         assert!(!has(&rt, "book-where-cloud-2"), "three chapters keep three machines busy at most");
-        assert!(!has(&rt, "book-where-note") && !has(&rt, "book-where-under"));
+        assert!(!has(&rt, "book-where-note") && under(&rt).is_empty());
     }
 
     #[test]
@@ -7538,13 +7580,20 @@ mod away_tests {
 
     const AGAIN: &str = "This book is already in the Queue.";
 
-    /// Sends the draft, and gives the line under the offers of the next menu.
+    /// The line under the offers, without the one of a book of three chapters.
+    fn under(rt: &Runtime<AppState>) -> Vec<String> {
+        let few = tn("cloud.few_chapters", 3, &[]);
+        let said = said(rt, "book-where-under").into_iter().map(|said| said.replace(&few, "").trim().to_owned());
+        said.filter(|said| !said.is_empty()).collect()
+    }
+
+    /// Sends the draft, and gives [`under`] of the next menu.
     fn sent_and_opened(rt: &mut Runtime<AppState>, then: impl FnOnce(&mut AppState)) -> Vec<String> {
         click(rt, "book-start");
         assert_eq!(made(&rt.state), (1, false));
         rt.update(|s, _| then(s));
         click(rt, "where");
-        said(rt, "book-where-under")
+        under(rt)
     }
 
     #[test]
@@ -7555,7 +7604,7 @@ mod away_tests {
             s.settings.cloud_consent.insert(cloud::Kind::Book, 1);
         });
         click(&mut rt, "where");
-        assert!(!has(&rt, "book-where-under"), "the first time");
+        assert!(under(&rt).is_empty(), "the first time");
         click(&mut rt, "book-where-cloud-0");
         assert_eq!(sent_and_opened(&mut rt, |_| ()), [AGAIN]);
         click(&mut rt, "book-where-cloud-0");
@@ -7567,7 +7616,7 @@ mod away_tests {
             queue::demo_came(s, first, 2, 3);
         });
         click(&mut rt, "where");
-        assert_eq!(said(&rt, "book-where-under"), [AGAIN], "the newest one is being made");
+        assert_eq!(under(&rt), [AGAIN], "the newest one is being made");
     }
 
     #[test]
@@ -7592,7 +7641,7 @@ mod away_tests {
         assert_eq!(self::said(&rt, "book-where-under"), [format!("{said} {ONE_MACHINE}")]);
         rt.update(|s, _| (s.book.m4b, s.book.draft.as_mut().unwrap().chapters[1].include) = (false, false));
         draw(&mut rt);
-        assert!(!has(&rt, "book-where-under"), "other chapters are another book");
+        assert!(!under(&rt).concat().contains(AGAIN), "other chapters are another book");
     }
 
     #[test]

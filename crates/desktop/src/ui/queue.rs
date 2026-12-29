@@ -1190,7 +1190,7 @@ pub(super) fn lacks_model(s: &AppState, item: &Item) -> Option<String> {
     if item.kind == Kind::Book {
         return book::turn::lacks_model(s, item);
     }
-    voicemodels::row_lacks(s, item.kind, item.params["model"].as_str()?)
+    voicemodels::row_lacks(s, item.kind, item.params["model"].as_str()?, to_cloud::may_go(item))
 }
 
 /// The item waits for something that no turn brings, and holds nothing up.

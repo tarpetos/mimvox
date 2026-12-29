@@ -217,6 +217,22 @@ fn longer_is_cheaper(s: &AppState, kind: Kind, model: &str, parts: &[u64]) -> bo
     offers(s, kind, model, parts).iter().any(|offer| row.base(offer.tier.into()).saturating_mul(2) > offer.credits)
 }
 
+/// Why a book has fewer speeds than the price list, where more chapters would bring them.
+pub(super) fn few_chapters(s: &AppState, draft: &pack::Draft) -> Option<String> {
+    let params = &draft.recipe.params;
+    let is_whole = params["m4b"] == true || pack::has_character_voices(params);
+    if draft.recipe.kind != Kind::Book || is_whole || draft.is_rest {
+        return None;
+    }
+    let row = row_of(s, Kind::Book, &draft.model)?;
+    let workers = s.cloud.prices.as_ref()?.workers.iter().take(TIERS);
+    let mut speeds: Vec<_> = workers.enumerate().map(|(tier, workers)| (*workers, row.cards(tier))).collect();
+    speeds.dedup();
+    let chapters = draft.parts.len() as u64;
+    let shown = offers(s, Kind::Book, &draft.model, &draft.parts).len();
+    (1..speeds.len()).contains(&shown).then(|| tn("cloud.few_chapters", chapters, &[]))
+}
+
 /// Adds a cloud item for this draft at this tier and starts packing it. `None` when the cloud is not usable or does
 /// not make such a draft.
 fn add(s: &mut AppState, new: queue::New, draft: pack::Draft, offer: &Offer) -> Option<u64> {
@@ -930,6 +946,7 @@ pub fn scenes() -> &'static [super::Scene] {
         ("speak-small-menu-closed", |s| speak::scene_small_menu(s, |s| s.cloud.open = false)),
         ("speak-small-chosen", speak::scene_small_chosen),
         ("book-where-small", super::book::scene_where_small),
+        ("book-where-one-chapter", super::book::scene_where_one_chapter),
         ("queue-small-waits", |s| queue::view::scene_small_row(s, TEXT_ROW, false)),
         ("queue-small-menu", |s| queue::view::scene_small_row(s, TEXT_ROW, true)),
         ("speak-where-wait", scene_wait),

@@ -106,7 +106,10 @@ fn lacks(s: &AppState) -> Option<Lack> {
 
 fn says(s: &AppState) -> Option<String> {
     match s.queue.chosen.as_ref()? {
-        Chosen::Row { made: Some(Ok(made)), .. } => made.says.clone(),
+        Chosen::Row { made: Some(Ok(made)), .. } => {
+            let said: Vec<_> = made.says.clone().into_iter().chain(cloud::few_chapters(s, &made.draft)).collect();
+            (!said.is_empty()).then(|| said.join(" "))
+        }
         Chosen::Rest { draft, had_normox, .. } => match draft.has_normox() {
             now if now == *had_normox => None,
             true => Some(t("cloud.rest_normox_on")),

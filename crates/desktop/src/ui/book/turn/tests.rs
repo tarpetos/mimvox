@@ -647,6 +647,14 @@ fn a_waiting_book_whose_model_was_removed_is_held_and_can_still_be_cancelled() {
         assert_eq!((item.status, asked(&s).len()), (Status::Waiting, 0), "{step:?}");
         assert!(queue::view::book_meta(&s, &item).contains("VoxCPM2 is not installed."), "{step:?}");
         assert_eq!(cannot_go_on(&s, &item), None, "{step:?}");
+        #[cfg(not(feature = "appstore"))]
+        {
+            crate::ui::cloud::demo(&mut s);
+            s.cloud.prices = None;
+            assert!(crate::ui::cloud::may_sell(&s, crate::ui::cloud::Kind::Book, "voxcpm"));
+            let why = lacks_model(&s, &item).unwrap();
+            assert!(!why.contains("cloud"), "{step:?}: its row has no button for the cloud: {why}");
+        }
         let text = s.queue.add(text("a"), 9.0);
         queue::pump(&mut s);
         assert_eq!(s.queue.running(), Some(text), "{step:?}: it holds nothing up");
