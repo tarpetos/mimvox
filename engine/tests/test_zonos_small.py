@@ -229,6 +229,22 @@ def test_why_the_server_did_not_start(model, said, code, reason):
 
 
 @posix
+@pytest.mark.parametrize("before", ["nothing", "a crash"])
+def test_every_block_that_waited_says_why_the_server_did_not_start(model, before):
+    async def body(client):
+        if before == "a crash":
+            await client.call("load")
+        (model.weights / "fails").write_text("RuntimeError: No CUDA GPUs are available")
+        texts = [*(["crash"] if before == "a crash" else []), *(f"Line {i}." for i in range(15))]
+        blocks = (client.call("synth", model.block(text)) for text in texts)
+        return await asyncio.gather(*blocks, return_exceptions=True)
+
+    failed = run(model, body)
+    assert len(failed) >= 15
+    assert {(type(e), e.code, e.reason) for e in failed} == {(WorkerError, "not_ready", "gpu_unavailable")}
+
+
+@posix
 def test_a_refused_block_leaves_the_others_alone(model):
     async def body(client):
         blocks = (client.call("synth", model.block(text)) for text in ("refuse", "Fine."))

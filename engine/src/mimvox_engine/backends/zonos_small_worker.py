@@ -75,6 +75,7 @@ class Server:
         self.build = secrets.token_hex(8)  # /health says it, so no other program on the port is taken for the server
         self.port = 0
         self.moved = False
+        self.failed = None, None  # the last child that did not start, and why: every block that waited for it says so
         self.child = None
         self.ready = False
         self.lock = threading.Lock()
@@ -145,18 +146,18 @@ class Server:
         """The server takes its port only once the model is loaded; another program may have it by then."""
         time.sleep(LOOK_S)  # its last lines may still be on their way
         with self.lock:
-            if self.child is not child:
+            if child is not None and self.child is child:
+                self.child = None
+                if not self.moved and "address already in use" in "\n".join(self.said).lower():
+                    self.moved = True
+                    self.start()
+                    return
+                self.failed = child, self._failure(child)
+            elif self.child is not None and (child is None or self.failed[0] is not child):
                 return
-            self.child = None
-            if child is not None and not self.moved and "address already in use" in "\n".join(self.said).lower():
-                self.moved = True
-                self.start()
-                return
-        raise self._failure(child)
+            raise self.failed[1] or self.kit.OpError("internal", "Zyphra's server was stopped")
 
     def _failure(self, child):
-        if child is None:
-            return self.kit.OpError("internal", "Zyphra's server was stopped")
         if child.returncode == -signal.SIGKILL:
             end_like(child.returncode)
         said = "\n".join(self.said)
@@ -209,6 +210,7 @@ class Server:
     def stop(self):
         with self.lock:
             child, self.child, self.ready = self.child, None, False
+            self.failed = None, None
         if child is not None:
             with contextlib.suppress(ProcessLookupError, PermissionError):
                 os.killpg(child.pid, signal.SIGKILL)
