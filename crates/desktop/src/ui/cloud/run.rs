@@ -1,5 +1,6 @@
 //! The life of one item: packed, taken, sent, started, fetched, put in place, reported. A held item keeps its phase.
 
+use super::chooser::says_once;
 use super::desk::{self, At, Cloud, Gauge, Over, Unheard};
 use super::wire::{self, Trouble};
 use super::{begun, book, bring, follow, join, model, texts};
@@ -455,8 +456,15 @@ fn took(s: &mut AppState, id: u64, taken: Result<(String, Created), Untaken>, ma
                 away.seq = if is_new { 0 } else { away.seq };
                 (away.job, away.held) = (Some(created.job), None);
             });
+            if is_new {
+                super::ask_again(s);
+            }
             if let Some(why) = unstarted {
                 give_up(s, id, why);
+            } else if away.job.is_none() && !away.cancelling {
+                let said = if item.kind == Kind::Book { t("cloud.book_sent") } else { t("cloud.sent") };
+                let cost = super::credits(away.credits.into());
+                shell::toast(s, Tone::Success, format!("{said} {cost}"));
             }
             return;
         }
@@ -602,6 +610,7 @@ fn begun(s: &mut AppState, id: u64, view: Result<View, Unheard>) {
             if why == Refused::PriceChanged {
                 super::ask_prices_again(s);
             }
+            says_once(s, Tone::Warning, texts::refused(&why));
             give_up(s, id, texts::refused(&why));
         }
         Err(why) => {
@@ -817,7 +826,13 @@ fn finish(s: &mut AppState, item: &Item) {
     let is_refunded = item.away.as_ref().is_some_and(|away| away.returned >= away.credits);
     let unknown = (was.is_some() && !is_refunded).then(|| t("cloud.unknown"));
     match unknown.or(fault).or(over.failed) {
-        Some(why) => s.queue.failed(item.id, both(both(Some(why), over.note), damaged).unwrap_or_default()),
+        Some(why) => {
+            let why = both(both(Some(why), over.note), damaged).unwrap_or_default();
+            if !was_taken && !over.leaves {
+                says_once(s, Tone::Warning, why.clone());
+            }
+            s.queue.failed(item.id, why);
+        }
         None => s.queue.stopped_with(item.id, both(over.note, damaged)),
     }
     if let Some(was) = was {

@@ -5,7 +5,7 @@ use crate::i18n::{Lang, set_for_thread};
 use crate::ui::queue::store::Folder;
 use crate::ui::queue::{self, QueueState, Status};
 use crate::ui::shell::VoiceInfo;
-use mimvox_licence::cloud::{Fault, Kind as JobKind, Made, Offer, Prices, Proof, Recipe, Seen, Unit};
+use mimvox_licence::cloud::{Balance, Fault, Kind as JobKind, Made, Offer, Prices, Proof, Recipe, Seen, Unit};
 use serde_json::json;
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, VecDeque};
@@ -224,6 +224,10 @@ fn file(name: &str, content: &str) -> Made {
 fn made(seq: u64) -> View {
     let results = vec![file("out-0000.wav", SOUND), file("out-0000.result.json", SIDECAR)];
     View { results, next: 2, pct: 1.0, ..view(State::Done, seq) }
+}
+
+fn toasts(t: &Stage) -> Vec<&str> {
+    t.s.shell.toasts.iter().map(|toast| toast.text.as_str()).collect()
 }
 
 fn link(name: &str) -> Link {
@@ -771,6 +775,48 @@ fn a_changed_price_asks_for_the_prices_again() {
     t.steps();
     assert_eq!(t.error(id), (Status::Failed, Some("The price changed. Choose again.")));
     assert_eq!((t.s.cloud.asked, t.s.cloud.prices.is_none()), (asked + 1, true));
+    assert_eq!(toasts(&t), ["The price changed. Choose again."]);
+}
+
+#[test]
+fn the_balance_is_asked_for_when_a_job_is_taken_and_when_it_ends_and_an_older_answer_is_dropped() {
+    let ends = [State::Done, State::Failed, State::Cancelled];
+    for (at, state) in ends.into_iter().enumerate() {
+        let mut t = Stage::new(&format!("asks-balance-{at}"));
+        let id = t.add();
+        t.pack(id);
+        t.run(At::Step(id));
+        let (asked, turn) = (t.s.cloud.asked, t.s.cloud.turn);
+        t.s.cloud.asking = true;
+        t.fake.takes.borrow_mut().push_back(Ok(created()));
+        t.run(At::Step(id));
+        let old = Balance { credits: 5_300, wait_s: vec![], wait_of: Default::default() };
+        super::super::told(&mut t.s, turn, "demo", wire::News::Balance(Ok(old)));
+        assert_eq!((t.s.cloud.asked, t.s.cloud.balance), (asked + 1, Some(90)));
+        assert_eq!(toasts(&t), ["Sent to the cloud. It is in the Queue. 1 credit"]);
+        t.fake.views.borrow_mut().push_back(Ok(view(State::Starting, 1)));
+        t.steps();
+        t.hears(Ok(vec![view(State::Making, 2)]));
+        assert_eq!(t.s.cloud.asked, asked + 1, "news of a running job asks nothing");
+        let end = if state == State::Done { made(3) } else { view(state, 3) };
+        t.hears(Ok(vec![View { balance: 100, ..end }]));
+        assert_eq!((t.s.cloud.asked, t.s.cloud.balance), (asked + 2, Some(100)), "{state:?}");
+        t.steps();
+        assert_eq!(t.s.cloud.asked, asked + 2, "{state:?}");
+    }
+}
+
+#[test]
+fn a_job_that_was_cancelled_before_it_was_taken_is_not_said_to_be_sent() {
+    let mut t = Stage::new("cancelled-take");
+    let id = t.add();
+    t.pack(id);
+    t.run(At::Step(id));
+    t.fake.takes.borrow_mut().push_back(Ok(created()));
+    let answer = t.work(At::Step(id));
+    cancel(&mut t.s, id);
+    answer(&mut t.s);
+    assert_eq!((t.away(id).job.is_some(), toasts(&t)), (true, vec![]));
 }
 
 #[test]

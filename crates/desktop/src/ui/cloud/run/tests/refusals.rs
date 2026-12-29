@@ -85,6 +85,7 @@ fn a_start_that_is_refused_is_a_failure_with_its_reason() {
         t.fake.views.borrow_mut().push_back(Err(refused));
         t.run(At::Step(id));
         assert_eq!((t.s.cloud.balance, t.away(id).fault.as_deref()), (Some(balance), Some(said)));
+        assert_eq!(toasts(&t).last(), Some(&said));
         t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, ..view(State::Cancelled, 2) }));
         t.run(At::Word(id));
         assert_eq!(t.error(id), (Status::Failed, Some(said)));

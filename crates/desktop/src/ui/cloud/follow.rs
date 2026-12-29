@@ -137,8 +137,12 @@ fn is_awaited(s: &mut AppState, id: u64) -> bool {
 pub(super) fn apply(s: &mut AppState, id: u64, view: View) {
     let Some(item) = s.queue.get(id).filter(|item| item.made_elsewhere()).cloned() else { return };
     let Some(away) = &item.away else { return };
+    let has_ended = matches!(view.state, State::Done | State::Failed | State::Cancelled);
     if !run::is_of_another_licence(s, away) {
         super::took(s, view.balance);
+        if has_ended && view.seq != away.seq {
+            super::ask_again(s);
+        }
     }
     let now = shell::clock_now(s);
     let known = s.cloud.desk.known(&item);
@@ -201,7 +205,6 @@ pub(super) fn apply(s: &mut AppState, id: u64, view: View) {
         State::Failed | State::Cancelled if is_book => Phase::Fetching,
         State::Failed | State::Cancelled => away.phase,
     };
-    let has_ended = matches!(view.state, State::Done | State::Failed | State::Cancelled);
     known.has_ended |= is_book && has_ended && !is_unmade;
     let is_new_fetch = view.state == State::Done && away.phase != Phase::Fetching;
     run::note(s, id, |away| {

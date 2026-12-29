@@ -245,22 +245,16 @@ fn a_429_whose_body_cannot_be_read_is_a_lost_connection() {
 #[test]
 fn the_balance_comes_with_the_waits_and_then_the_prices() {
     let prices = r#"{"rev":1,"workers":[1],"starter":0,"keep_days":7,"consent":1,"rows":[],"packs":[]}"#;
-    for (status, body, wanted, told) in [
-        (
-            200,
-            r#"{"credits":7,"wait_s":[0,600]}"#,
-            true,
-            "Ok(Balance { credits: 7, wait_s: [0, 600], wait_of: {} }) prices",
-        ),
-        (200, r#"{"credits":7}"#, true, "Ok(Balance { credits: 7, wait_s: [], wait_of: {} }) prices"),
-        (200, r#"{"credits":7,"wait_s":[]}"#, false, "Ok(Balance { credits: 7, wait_s: [], wait_of: {} })"),
-        (503, r#"{"error":"closed"}"#, true, "Err(Closed) prices"),
-        (429, "", true, "Err(Busy)"),
-        (500, "", true, "Err(Unreachable(\"the server answered 500\"))"),
+    for (status, body, told) in [
+        (200, r#"{"credits":7,"wait_s":[0,600]}"#, "Ok(Balance { credits: 7, wait_s: [0, 600], wait_of: {} }) prices"),
+        (200, r#"{"credits":7}"#, "Ok(Balance { credits: 7, wait_s: [], wait_of: {} }) prices"),
+        (503, r#"{"error":"closed"}"#, "Err(Closed) prices"),
+        (429, "", "Err(Busy)"),
+        (500, "", "Err(Unreachable(\"the server answered 500\"))"),
     ] {
         let (server, asked) = in_turn(vec![(status, body), (200, prices)]);
         let mut news = Vec::new();
-        wire::ask_all(&server, &proof(), wanted, |one| {
+        wire::ask_all(&server, &proof(), |one| {
             news.push(match one {
                 wire::News::Balance(balance) => format!("{balance:?}"),
                 wire::News::Prices(prices) => prices.map(|_| "prices".to_owned()).unwrap(),

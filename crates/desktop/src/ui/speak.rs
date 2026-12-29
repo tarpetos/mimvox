@@ -4849,12 +4849,12 @@ pub(super) mod away_tests {
     }
 
     #[test]
-    fn a_send_is_said_with_its_credits() {
+    fn a_send_is_not_said_before_the_server_has_answered() {
         let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
         let mut rt = window(chosen(&one_part(56_000)));
         draw(&mut rt);
         press(&mut rt, 1);
-        assert_eq!(toasts(&rt.state), ["Sent to the cloud. It is in the Queue. 1,120 credits"]);
+        assert_eq!((made(&rt.state), toasts(&rt.state)), (vec!["cloud"], vec![]));
     }
 
     #[test]

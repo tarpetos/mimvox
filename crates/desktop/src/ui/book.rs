@@ -7817,7 +7817,7 @@ mod away_tests {
         assert_eq!((away.credits, away.tier, away.parts, away.model.as_str()), (1_120, 0, 3, "zonos"));
         assert_eq!(Some(item.voice_id.as_str()), role_voice(s, Role::Narrator).map(|v| v.id.as_str()));
         assert!(!serde_json::to_string(&s.queue.file()).unwrap().contains("aaaa"));
-        assert_eq!(toasts(s), ["The book went to the cloud. Follow it in the Queue tab. 1,120 credits"]);
+        assert!(toasts(s).is_empty(), "the server has not answered");
         assert!(s.book.draft.is_some() && s.book.project.is_none());
         assert_eq!(s.book.chooser.place(), Where::Here);
         assert_eq!(said(&rt, "book-start"), [t("book.read")]);

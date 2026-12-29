@@ -10,7 +10,6 @@ use serde_json::{Value, json};
 
 const PRICE_CHANGED: &str = "The price changed. Choose again.";
 pub const ORDER_CHANGED: &str = "What is to be made has changed, so nothing was sent. Choose again.";
-const SENT: &str = "Sent to the cloud. It is in the Queue. 1,000 credits";
 
 /// A screen that offers the cloud: only what such a screen supplies itself.
 pub struct Screen {
@@ -269,7 +268,7 @@ fn a_screen_shows_its_chip_menu_and_button_and_sends_with_a_click() {
     click(&mut rt, "go");
     let away = rt.state.queue.items[0].away.as_ref().unwrap();
     assert_eq!((away.tier, away.credits), (0, 1_000));
-    assert_eq!((at(&rt.state), toasts(&rt.state)), ((Where::Here, false), vec![SENT]));
+    assert_eq!((at(&rt.state), toasts(&rt.state)), ((Where::Here, false), vec![]));
     click(&mut rt, "go");
     assert_eq!(rt.state.cloud.screen.presses, ["cloud", "here"]);
 }
@@ -610,7 +609,7 @@ fn the_consent_takes_no_answer_in_its_first_half_second_and_its_yes_presses_agai
     wait(&mut rt);
     click(&mut rt, "cloud-consent-yes");
     assert_eq!(rt.state.cloud.screen.presses, ["asked", "covered", "cloud"]);
-    assert_eq!((sent(&rt.state), toasts(&rt.state)), (1, vec![SENT]));
+    assert_eq!((sent(&rt.state), toasts(&rt.state)), (1, vec![]));
 }
 
 #[test]
@@ -867,7 +866,7 @@ fn what_a_press_may_send_does_not_outlast_what_it_was_for() {
         assert_eq!(at(&s).1, is_offered && sent(&s) == 0, "the menu opens where there is a choice");
         (sent(&s), toasts(&s).join(" "))
     };
-    assert_eq!(kept(unchanged), (1, SENT.to_owned()));
+    assert_eq!(kept(unchanged), (1, String::new()));
     for change in [rev, consent, credits, gone, mode, place, frame] {
         assert_eq!(kept(change), (0, PRICE_CHANGED.to_owned()));
     }
@@ -888,7 +887,7 @@ fn one_press_cannot_send_twice() {
         let Press::Cloud(go) = go else { panic!() };
         send(&mut s, go, new(&text), drafted(&text));
     }
-    assert_eq!((sent(&s), toasts(&s)), (1, vec![SENT, PRICE_CHANGED]));
+    assert_eq!((sent(&s), toasts(&s)), (1, vec![PRICE_CHANGED]));
 }
 
 #[test]

@@ -2004,7 +2004,7 @@ mod away_tests {
         let away = item.away.as_ref().unwrap();
         assert_eq!((away.credits, away.tier, away.model.as_str(), away.parts), (288, 0, "rvc", 1));
         assert_eq!((started(s), &s.train.phase), (vec![], &Phase::Idle));
-        assert_eq!(toasts(s), ["Sent to the cloud. It is in the Queue. 288 credits"]);
+        assert!(toasts(s).is_empty(), "the server has not answered");
         assert_eq!(s.train.chooser.place(), Where::Here);
         assert!(has(&rt, "big-Start training"));
     }

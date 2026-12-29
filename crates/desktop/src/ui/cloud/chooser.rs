@@ -652,8 +652,8 @@ pub fn again(s: &mut AppState, of: Of, order: Option<&Order>, why: String) {
     let _ = refuse(s, of, order, why);
 }
 
-/// Adds the cloud item and says so with its credits. Refuses when anything the user saw has changed since the press. A
-/// draft of something else than the order is not sent. The id of the new item.
+/// Adds the cloud item. Refuses when anything the user saw has changed since the press. A draft of something else than
+/// the order is not sent. The id of the new item.
 pub fn send(s: &mut AppState, go: Go, new: queue::New, draft: pack::Draft) -> Option<u64> {
     hand_over(s, go, draft, |s, draft, offer| add(s, new, draft, offer))
 }
@@ -691,13 +691,8 @@ fn hand_over(
     let is_ordered = Order::new(order.kind, &draft, draft.parts.clone()).as_ref() == Some(order);
     let added = if is_ordered { add(s, draft, &go.offer) } else { None };
     pick(s, go.of, None, Where::Here);
-    match added {
-        Some(_) => {
-            let cost = credits(go.offer.credits.into());
-            let said = if order.kind == Kind::Book { t("cloud.book_sent") } else { t("cloud.sent") };
-            shell::toast(s, Tone::Success, format!("{said} {cost}"));
-        }
-        None => shell::toast(s, Tone::Danger, t("cloud.failed")),
+    if added.is_none() {
+        shell::toast(s, Tone::Danger, t("cloud.failed"));
     }
     added
 }

@@ -67,7 +67,7 @@ pub struct CloudState {
     screen: chooser::tests::Screen,
 }
 
-/// The question for the prices, while there are none.
+/// The last question for the prices.
 enum Pricing {
     NotAsked,
     Asked,
@@ -709,7 +709,7 @@ fn unpriced_for(why: &Refused) -> Pricing {
     })
 }
 
-/// Asks for the prices (once per run) and the balance, off the UI thread. Nothing in a scripted run.
+/// Asks for the prices and the balance, off the UI thread. Nothing in a scripted run.
 pub fn refresh(s: &mut AppState) {
     if !usable(s) || s.cloud.asking {
         return;
@@ -726,13 +726,14 @@ pub fn refresh(s: &mut AppState) {
         s.cloud.pricing = Pricing::Failed(Said::key("cloud.no_licence"));
         return;
     };
-    let (turn, wanted) = (s.cloud.turn, now_asking(s));
+    now_asking(s);
+    let turn = s.cloud.turn;
     std::thread::spawn(move || {
         let Some((id, proof)) = client::proof(&link.store()) else {
             link.post(move |s| no_proof(s, turn));
             return;
         };
-        wire::ask_all(&link.server, &proof, wanted, |news| {
+        wire::ask_all(&link.server, &proof, |news| {
             let id = id.clone();
             link.post(move |s| told(s, turn, &id, news));
         });
@@ -746,20 +747,19 @@ pub(super) fn ask_prices(s: &mut AppState) {
     }
 }
 
-/// Whether the question is for the prices too.
-fn now_asking(s: &mut AppState) -> bool {
-    let wanted = s.cloud.prices.is_none();
-    s.cloud.asking = true;
-    s.cloud.said = None;
-    s.cloud.pricing = if wanted { Pricing::Asked } else { Pricing::NotAsked };
-    wanted
+fn now_asking(s: &mut AppState) {
+    (s.cloud.asking, s.cloud.said, s.cloud.pricing) = (true, None, Pricing::Asked);
 }
 
-/// The table changed: a question that is under way may bring the old one, or none.
-fn ask_prices_again(s: &mut AppState) {
-    s.cloud.prices = None;
+/// [`refresh`] after a change at the server: a question that is under way may bring what was before.
+fn ask_again(s: &mut AppState) {
     next_turn(s);
     refresh(s);
+}
+
+fn ask_prices_again(s: &mut AppState) {
+    s.cloud.prices = None;
+    ask_again(s);
 }
 
 fn no_proof(s: &mut AppState, turn: u64) {
@@ -773,8 +773,10 @@ fn no_proof(s: &mut AppState, turn: u64) {
 pub(super) fn told(s: &mut AppState, turn: u64, id: &str, news: News) {
     let balance = match news {
         News::Prices(Ok(prices)) => {
-            s.cloud.prices = Some(prices);
-            s.cloud.pricing = Pricing::NotAsked;
+            if s.cloud.turn == turn || s.cloud.prices.is_none() {
+                s.cloud.prices = Some(prices);
+                s.cloud.pricing = Pricing::NotAsked;
+            }
             return;
         }
         News::Prices(Err(why)) => {
@@ -1181,7 +1183,7 @@ mod tests {
         s
     }
 
-    fn shown(s: AppState) -> Vec<String> {
+    fn window(s: AppState) -> Runtime<AppState> {
         let mut rt = Runtime::with_text(
             s,
             super::super::view,
@@ -1191,7 +1193,12 @@ mod tests {
         );
         rt.frame(0.1);
         rt.frame(0.1);
-        rt.elements().into_iter().filter(|e| e.path.contains("cloud-balance")).filter_map(|e| e.text).collect()
+        rt
+    }
+
+    fn shown(s: AppState) -> Vec<String> {
+        let elements = window(s).elements();
+        elements.into_iter().filter(|e| e.path.contains("cloud-balance")).filter_map(|e| e.text).collect()
     }
 
     fn with_balance(balance: Option<i64>) -> AppState {
@@ -1297,7 +1304,7 @@ mod tests {
     fn the_credits_say_that_they_are_asked_for_after_the_licence_could_not_be_read() {
         let mut s = with_balance(Some(5_300));
         no_proof(&mut s, 0);
-        assert!(!now_asking(&mut s), "the prices are known");
+        now_asking(&mut s);
         assert_eq!(credits_tag(&s).unwrap().1, "Asking the cloud…");
     }
 
@@ -1318,6 +1325,30 @@ mod tests {
         assert!(!s.cloud.asking);
         assert_eq!(s.cloud.asked, usize::from(!crate::flavour::APP_STORE));
         assert_eq!(s.cloud.balance, Some(5_300));
+    }
+
+    #[test]
+    #[cfg(not(feature = "appstore"))]
+    fn the_refresh_button_asks_for_the_prices_too_and_an_old_table_does_not_replace_a_new_one() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let table = |rev| Prices { rev, ..with_balance(None).cloud.prices.unwrap() };
+        let rev = |s: &AppState| s.cloud.prices.as_ref().map(|prices| prices.rev);
+        let mut rt = window(open());
+        let asked = rt.state.cloud.asked;
+        rt.click("cloud-refresh");
+        assert_eq!(rt.state.cloud.asked, asked + 1);
+        let s = &mut rt.state;
+        now_asking(s);
+        assert!(matches!(s.cloud.pricing, Pricing::Asked), "though a table is here");
+        told(s, 0, DEMO, News::Prices(Ok(table(2))));
+        assert_eq!(rev(s), Some(2));
+        ask_prices_again(s);
+        told(s, 0, DEMO, News::Prices(Ok(table(2))));
+        told(s, 1, DEMO, News::Prices(Ok(table(3))));
+        told(s, 0, DEMO, News::Prices(Ok(table(2))));
+        assert_eq!(rev(s), Some(3));
+        told(s, 1, DEMO, News::Prices(Err(Refused::Busy)));
+        assert_eq!(rev(s), Some(3), "a failed question takes no prices away");
     }
 
     #[test]

@@ -12,10 +12,6 @@ fn asked(t: &Stage, method: &str) -> Vec<serde_json::Value> {
     asked.iter().filter(|(of, _)| of == method).map(|(_, params)| params.clone()).collect()
 }
 
-fn toasts(t: &Stage) -> Vec<&str> {
-    t.s.shell.toasts.iter().map(|toast| toast.text.as_str()).collect()
-}
-
 impl Stage {
     fn recording(&self, name: &str) -> FullPath {
         self.folder.dir().join("voices/anna/dataset").child(name).unwrap()
@@ -57,6 +53,7 @@ impl Stage {
         t.fake.takes.borrow_mut().push_back(Ok(taken));
         t.fake.views.borrow_mut().push_back(Ok(view(State::Starting, 1)));
         t.steps();
+        t.s.shell.toasts.clear();
         (t, id)
     }
 

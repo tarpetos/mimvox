@@ -276,6 +276,32 @@ fn a_row_that_is_refused_has_failed_with_its_content_and_says_why() {
 }
 
 #[test]
+fn each_kind_is_said_to_be_sent_only_once_the_server_has_taken_it() {
+    for (at, make) in KINDS.into_iter().enumerate() {
+        let (mut t, id, was) = sent(&format!("said-{at}"), make);
+        t.pack(id);
+        t.run(At::Step(id));
+        assert_eq!(toasts(&t), Vec::<&str>::new());
+        let asked = t.s.cloud.asked;
+        let files = created(&t);
+        t.fake.takes.borrow_mut().push_back(Ok(files));
+        t.run(At::Step(id));
+        let said = match was.kind {
+            Kind::Book => "The book went to the cloud. Follow it in the Queue tab. 90 credits",
+            _ => "Sent to the cloud. It is in the Queue. 90 credits",
+        };
+        assert_eq!((toasts(&t), t.s.cloud.asked), (vec![said], asked + 1));
+
+        let (mut t, id, _) = sent(&format!("said-refused-{at}"), make);
+        t.pack(id);
+        t.fake.takes.borrow_mut().push_back(Err(Refused::PriceChanged));
+        t.steps();
+        let why = "Not sent to the cloud, and it cost nothing. The price changed. Choose again.";
+        assert_eq!((toasts(&t), t.s.cloud.prices.is_none()), (vec![why], true));
+    }
+}
+
+#[test]
 fn a_row_whose_files_cannot_be_packed_has_failed_with_its_content() {
     for (at, make) in KINDS.into_iter().enumerate() {
         let (mut t, id, was) = sent(&format!("unpacked-{at}"), make);
@@ -714,6 +740,7 @@ fn a_row_whose_file_changed_while_it_was_sent_is_here_again_with_all_its_credits
         t.fake.views.borrow_mut().push_back(Ok(View { returned: 90, ..view(State::Cancelled, 2) }));
         t.steps();
         assert_eq!((local(&t), t.count("start")), (vec![1, 3], 0), "{name}");
+        t.s.shell.toasts.clear();
         t.run(At::Word(id));
         is_back(&t, &was, Some(&crate::i18n::t(why)));
         assert_eq!((t.count("start"), t.count("cancel")), (0, 1), "{name}");

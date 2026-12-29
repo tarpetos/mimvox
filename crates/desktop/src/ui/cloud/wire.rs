@@ -104,12 +104,12 @@ pub enum News {
     Prices(Result<Prices, Refused>),
 }
 
-/// Blocking. The balance, then the prices if they are `wanted`: not from a server that gave no answer or is busy.
-pub fn ask_all(server: &str, proof: &Proof, wanted: bool, mut tell: impl FnMut(News)) {
+/// Blocking. The balance, then the prices: not from a server that gave no answer or is busy.
+pub fn ask_all(server: &str, proof: &Proof, mut tell: impl FnMut(News)) {
     let balance = ask(server, "balance", proof, TIMEOUT);
     let answers = !matches!(balance, Err(Refused::Unreachable(_) | Refused::Busy));
     tell(News::Balance(balance));
-    if wanted && answers {
+    if answers {
         tell(News::Prices(prices(server)));
     }
 }

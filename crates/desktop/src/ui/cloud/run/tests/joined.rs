@@ -57,6 +57,7 @@ fn split(name: &str, format: &str) -> (Stage, u64) {
     t.fake.takes.borrow_mut().push_back(Ok(created()));
     t.fake.views.borrow_mut().push_back(Ok(view(State::Starting, 1)));
     t.steps();
+    t.s.shell.toasts.clear();
     (t, id)
 }
 
