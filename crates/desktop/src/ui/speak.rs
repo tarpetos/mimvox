@@ -2618,6 +2618,7 @@ pub(super) fn scene_where_menu(s: &mut AppState) {
     cloud::demo(s);
     if let Some(prices) = &mut s.cloud.prices {
         prices.rows[0].per_million = vec![200_000, 400_000, 800_000];
+        prices.rows[0].secs_per_unit = 0.06;
     }
     pick_place(s, Where::Cloud { tier: 1 });
     s.speak.chooser.choosing = true;
@@ -4193,7 +4194,9 @@ pub(super) mod away_tests {
     #[test]
     fn a_text_of_more_parts_has_an_offer_for_each_speed() {
         let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
-        let mut rt = window(ready(&format!("{}\n", one_part(6_999)).repeat(8)));
+        let mut s = ready(&format!("{}\n", one_part(6_999)).repeat(8));
+        s.cloud.prices.as_mut().unwrap().rows[0].secs_per_unit = 0.02;
+        let mut rt = window(s);
         click(&mut rt, "where");
         let row = |tier: &str| said(&rt, &format!("speak-where-cloud-{tier}"));
         assert_eq!([&row("0")[1], &row("1")[1], &row("2")[1]], ["1,120 credits", "2,240 credits", "4,480 credits"]);
@@ -4364,6 +4367,7 @@ pub(super) mod away_tests {
         // Three parts of 2,340: at the second speed each alone would be 94 credits, so 282.
         for (tier, credits) in [(0, 141), (1, 281)] {
             let mut s = ready(&format!("{}\n", one_part(2_339)).repeat(3));
+            s.cloud.prices.as_mut().unwrap().rows[0].secs_per_unit = 0.05;
             s.settings.cloud_consent.insert(cloud::Kind::Speak, 1);
             pick_place(&mut s, Where::Cloud { tier });
             let mut rt = window(s);

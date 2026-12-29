@@ -4937,14 +4937,14 @@ pub(super) fn scene_where_small(s: &mut AppState) {
     s.book.chooser.choosing = true;
 }
 
-/// The same with a book of one chapter of 33,000 characters.
+/// The same with a book of one chapter of 100,000 characters.
 pub(super) fn scene_where_one_chapter(s: &mut AppState) {
     scene_where_small(s);
     let draft = s.book.draft.as_mut().expect("scene_imported opens one");
     draft.chapters.retain(|c| c.include);
     draft.chapters.truncate(1);
     let chapter = &mut draft.chapters[0];
-    (chapter.words, chapter.text, chapter.est_s) = (6_600, "word ".repeat(6_600), 2_700.0);
+    (chapter.words, chapter.text, chapter.est_s) = (20_000, "word ".repeat(20_000), 8_200.0);
 }
 
 /// The menu on a book that this computer has read, in Personal mode.
@@ -6936,6 +6936,7 @@ mod away_tests {
             let mut s = ready(SIZES);
             let all = &mut s.book.draft.as_mut().unwrap().chapters;
             *all = vec![all[1].clone(); chapters];
+            s.cloud.prices.as_mut().unwrap().rows[1].secs_per_unit = 0.05;
             change(&mut s);
             s.book.chooser.choosing = true;
             let rt = window(s);
@@ -6955,6 +6956,9 @@ mod away_tests {
         let to_three = |s: &mut AppState| s.cloud.prices.as_mut().unwrap().workers = vec![1, 2, 3];
         assert_eq!(menu(2, to_three), (2, note("2 chapters")));
         assert_eq!(menu(3, to_three), (3, String::new()));
+        let short = |s: &mut AppState| s.cloud.prices.as_mut().unwrap().rows[1].secs_per_unit = 0.001;
+        assert_eq!(menu(1, short), (1, String::new()), "no number of chapters saves enough");
+        assert_eq!(menu(3, short), (1, String::new()), "no number of chapters saves enough");
         assert_eq!(menu(1, |s| s.book.m4b = true), (1, t("cloud.one_machine")));
     }
 

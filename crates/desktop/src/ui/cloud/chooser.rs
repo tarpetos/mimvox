@@ -3,7 +3,7 @@ use super::super::theme::{Palette, ty};
 use super::super::{away, licence, queue, shell, voicemodels::NotHere};
 use super::{
     Kind, Lack, add, add_rest, add_row, agreed, balance_line, cannot_pay, credits, greyed_rows, here_row, is_asking,
-    is_shown, is_too_long, longer_is_cheaper, may_make, note, offer_rows, offers, row_of, usable,
+    is_shown, is_too_long, longer_is_cheaper, may_make, note, offer_rows, offers, row_of, shown_offers, usable,
 };
 use crate::i18n::{t, tf};
 use crate::state::AppState;
@@ -399,8 +399,15 @@ fn allowed<'a>(s: &AppState, order: Option<&'a Order>) -> Option<&'a Order> {
 }
 
 fn offer(s: &AppState, order: &Order, place: Where) -> Option<Offer> {
-    let offers = offers(s, order.kind, &order.model, &order.parts);
+    let offers = shown_offers(s, order.kind, &order.model, &order.parts);
     offers.into_iter().find(|offer| place == Where::Cloud { tier: offer.tier })
+}
+
+/// The place, or the nearest slower speed that the menu shows.
+fn shown_place(s: &AppState, order: &Order, place: Where) -> Where {
+    let Where::Cloud { tier } = place else { return place };
+    let offers = shown_offers(s, order.kind, &order.model, &order.parts);
+    offers.iter().rfind(|offer| offer.tier <= tier).map_or(place, |offer| Where::Cloud { tier: offer.tier })
 }
 
 /// The cloud makes it, or the prices are not known yet.
@@ -447,7 +454,9 @@ pub fn next_frame(s: &AppState) {
 
 pub fn pick(s: &mut AppState, of: Of, order: Option<&Order>, place: Where) {
     let rules = of(s).rules;
-    let quote = allowed(s, order).and_then(|order| quote(s, rules, order, place));
+    let order = allowed(s, order);
+    let place = order.map_or(place, |order| shown_place(s, order, place));
+    let quote = order.and_then(|order| quote(s, rules, order, place));
     let now = shell::clock_now(s);
     let chooser = of(s);
     chooser.set_place(now, place, quote);
@@ -482,12 +491,15 @@ pub fn follow(s: &mut AppState, of: Of, order: Option<&Order>, is_shown: bool) -
         super::refresh(s);
     }
     if is_cloud {
-        let is_priced = order.is_some_and(|order| quote(s, rules, order, was.0).is_some());
+        let place = order.map_or(was.0, |order| shown_place(s, order, was.0));
+        let quote = order.and_then(|order| quote(s, rules, order, place));
         let now = shell::clock_now(s);
         let chooser = of(s);
         let is_same = chooser.quote.borrow().as_ref().is_some_and(|quote| Some(&quote.order) == order);
-        if !is_same || !is_priced {
+        if !is_same || quote.is_none() {
             chooser.set_place(now, Where::Here, None);
+        } else if place != was.0 {
+            chooser.set_place(now, place, quote);
         }
         if !is_same && order.is_some() && is_shown {
             says_once(s, Tone::Warning, t("cloud.order_changed"));

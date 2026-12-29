@@ -416,6 +416,41 @@ fn a_price_that_changed_under_the_same_order_is_refused_even_when_a_frame_showed
     assert_eq!((sent(&s), toasts(&s), at(&s)), (0, vec![PRICE_CHANGED], (Where::Here, true)));
 }
 
+/// A text of eight parts with the second speed chosen, which then has to wait for longer than it saves.
+fn outwaited() -> AppState {
+    let mut s = chosen();
+    s.cloud.screen.text = format!("{}\n", "a".repeat(6_999)).repeat(8);
+    s.cloud.screen.order = Some(ordered(&s.cloud.screen.text));
+    choose(&mut s, 1);
+    assert_eq!(draw(&s).as_deref(), Some("Send to the cloud · 2,240 credits"));
+    super::super::demo_line(&mut s, &[0, 1_200, 0]);
+    s
+}
+
+#[test]
+fn a_chosen_speed_that_the_menu_no_longer_shows_becomes_the_slower_one_and_that_is_sent() {
+    let mut s = outwaited();
+    settle(&mut s);
+    assert_eq!((at(&s).0, draw(&s).as_deref()), (CLOUD, Some("Send to the cloud · 1,120 credits")));
+    press(&mut s);
+    assert_eq!(sent(&s), 0, "a click that was meant for the other price");
+    later(&mut s);
+    press(&mut s);
+    let away = s.queue.items[0].away.as_ref().unwrap();
+    assert_eq!((away.tier, away.credits), (0, 1_120));
+}
+
+#[test]
+fn a_speed_that_the_menu_does_not_show_is_neither_picked_nor_sent() {
+    let mut s = outwaited();
+    press(&mut s);
+    assert_eq!((sent(&s), toasts(&s), at(&s)), (0, vec![PRICE_CHANGED], (Where::Here, true)));
+    choose(&mut s, 1);
+    assert_eq!((at(&s).0, draw(&s).as_deref()), (CLOUD, Some("Send to the cloud · 1,120 credits")));
+    choose(&mut s, 2);
+    assert_eq!(at(&s).0, Where::Cloud { tier: 2 });
+}
+
 #[test]
 fn another_order_takes_the_choice_back_and_says_so() {
     let kind: fn(&mut AppState) = |s| {

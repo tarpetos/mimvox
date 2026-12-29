@@ -525,7 +525,7 @@ mod tests {
         away.child(first.to_string()).unwrap().join("recipe.json").copy(&away.join("7/recipe.json")).unwrap();
         let mut rt = window(s);
         click(&mut rt, &format!("queue-rest-{first}"));
-        click(&mut rt, "queue-where-cloud-1");
+        click(&mut rt, "queue-where-cloud-0");
         assert!(has(&rt, "queue-rest-send") && has(&rt, "queue-rest-7"));
         click(&mut rt, "queue-rest-7");
         assert!(has(&rt, &format!("queue-rest-{first}")) && !has(&rt, "queue-rest-send"));
@@ -651,7 +651,8 @@ mod tests {
     fn a_row_is_sent_for_the_price_of_its_own_content() {
         let _heavy = heavy();
         for id in ROWS {
-            let (s, _folder) = rows();
+            let (mut s, _folder) = rows();
+            s.cloud.prices.as_mut().unwrap().rows.iter_mut().for_each(|row| row.secs_per_unit = 0.05);
             let was = s.queue.get(id).unwrap().clone();
             let draft = to_cloud::draft(&s, &was, "zonos").unwrap();
             let kind = draft.recipe.kind;

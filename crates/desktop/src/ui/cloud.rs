@@ -40,6 +40,9 @@ const LEAST_WAIT_S: u32 = 60;
 /// Seconds. A longer time is not said in hours.
 const DAY_S: f32 = 86_400.0;
 
+/// A faster speed is shown only when it takes less than the last one shown by this part of its time.
+const LEAST_GAIN: f32 = 0.25;
+
 pub struct CloudState {
     open: bool,
     pub prices: Option<Prices>,
@@ -175,6 +178,21 @@ pub fn offers(s: &AppState, kind: Kind, model: &str, parts: &[u64]) -> Vec<Offer
     }
 }
 
+/// The [`offers`] that the menu has, compared by the times it says.
+fn shown_offers(s: &AppState, kind: Kind, model: &str, parts: &[u64]) -> Vec<Offer> {
+    let mut last_s = None;
+    let mut offers = offers(s, kind, model, parts);
+    offers.retain(|offer| {
+        let time_s: f32 = spans(s, kind, model, offer).map(speed::as_read).iter().sum();
+        let is_shown = last_s.is_none_or(|last_s| time_s <= last_s * (1.0 - LEAST_GAIN));
+        if is_shown {
+            last_s = Some(time_s);
+        }
+        is_shown
+    });
+    offers
+}
+
 /// The prices of this kind for this model. One that few computers can run has only its own: a general row is for the
 /// machines of the others.
 fn row_of<'a>(s: &'a AppState, kind: Kind, model: &str) -> Option<&'a Price> {
@@ -217,7 +235,7 @@ fn longer_is_cheaper(s: &AppState, kind: Kind, model: &str, parts: &[u64]) -> bo
     offers(s, kind, model, parts).iter().any(|offer| row.base(offer.tier.into()).saturating_mul(2) > offer.credits)
 }
 
-/// Why a book has fewer speeds than the price list, where more chapters would bring them.
+/// Why a book has fewer speeds than the price list, where more chapters would bring one that the menu shows.
 pub(super) fn few_chapters(s: &AppState, draft: &pack::Draft) -> Option<String> {
     let params = &draft.recipe.params;
     let is_whole = params["m4b"] == true || pack::has_character_voices(params);
@@ -226,11 +244,16 @@ pub(super) fn few_chapters(s: &AppState, draft: &pack::Draft) -> Option<String> 
     }
     let row = row_of(s, Kind::Book, &draft.model)?;
     let workers = s.cloud.prices.as_ref()?.workers.iter().take(TIERS);
-    let mut speeds: Vec<_> = workers.enumerate().map(|(tier, workers)| (*workers, row.cards(tier))).collect();
+    let mut speeds: Vec<_> = workers.clone().enumerate().map(|(tier, workers)| (*workers, row.cards(tier))).collect();
     speeds.dedup();
     let chapters = draft.parts.len() as u64;
-    let shown = offers(s, Kind::Book, &draft.model, &draft.parts).len();
-    (1..speeds.len()).contains(&shown).then(|| tn("cloud.few_chapters", chapters, &[]))
+    let offered = offers(s, Kind::Book, &draft.model, &draft.parts).len();
+    let shown = |parts: &[u64]| shown_offers(s, Kind::Book, &draft.model, parts).into_iter().map(|offer| offer.tier);
+    let now: Vec<u8> = shown(&draft.parts).collect();
+    let units: u64 = draft.parts.iter().sum();
+    let brings = |n: u64| shown(&vec![units.div_ceil(n); n as usize]).any(|tier| !now.contains(&tier));
+    let is_worth = || workers.map(|n| u64::from(*n)).any(|n| n > chapters && brings(n));
+    ((1..speeds.len()).contains(&offered) && is_worth()).then(|| tn("cloud.few_chapters", chapters, &[]))
 }
 
 /// Adds a cloud item for this draft at this tier and starts packing it. `None` when the cloud is not usable or does
@@ -350,38 +373,44 @@ fn here_row(here: Option<String>, off: Option<String>) -> choose::Row {
 }
 
 fn offer_rows(s: &AppState, kind: Kind, model: &str, parts: &[u64]) -> Vec<choose::Row> {
-    let start_s = row_of(s, kind, model).map_or(0.0, |row| row.start_s);
-    let row = |offer: Offer| {
-        let start_s = start_s.min(offer.about_s);
-        let (time, split) = times_of(wait_of(s, model, offer.tier), start_s, offer.about_s - start_s);
+    let row = |(at, offer): (usize, Offer)| {
+        let [wait_s, start_s, work_s] = spans(s, kind, model, &offer);
+        let (time, split) = times_of(wait_s, start_s, work_s);
         choose::Row {
             place: Where::Cloud { tier: offer.tier },
-            title: tier_name(offer.tier),
+            title: speed_name(at),
             time,
             split,
             cost: Some(credits(offer.credits.into())),
             off: cannot_pay(s, &offer),
         }
     };
-    offers(s, kind, model, parts).into_iter().map(row).collect()
+    shown_offers(s, kind, model, parts).into_iter().enumerate().map(row).collect()
+}
+
+/// Seconds of the wait, the start and the work.
+fn spans(s: &AppState, kind: Kind, model: &str, offer: &Offer) -> [f32; 3] {
+    let start_s = row_of(s, kind, model).map_or(0.0, |row| row.start_s).min(offer.about_s);
+    [wait_of(s, model, offer.tier), start_s, offer.about_s - start_s]
 }
 
 /// The speeds while the cloud does not take the job.
 fn greyed_rows(s: &AppState) -> Vec<choose::Row> {
     let tiers = s.cloud.prices.as_ref().map_or(TIERS, |prices| prices.workers.len().min(TIERS));
-    let row = |tier| choose::Row {
-        place: Where::Cloud { tier },
-        title: tier_name(tier),
+    let row = |at| choose::Row {
+        place: Where::Cloud { tier: at as u8 },
+        title: speed_name(at),
         time: None,
         split: Vec::new(),
         cost: None,
         off: None,
     };
-    (0..tiers as u8).map(row).collect()
+    (0..tiers).map(row).collect()
 }
 
-fn tier_name(tier: u8) -> String {
-    match tier {
+/// By the place among the speeds that are shown.
+fn speed_name(at: usize) -> String {
+    match at {
         0 => t("cloud.tier_0"),
         1 => t("cloud.tier_1"),
         _ => t("cloud.tier_2"),
@@ -982,7 +1011,7 @@ pub fn scenes() -> &'static [super::Scene] {
         ("queue-where-text-poor", |s| scene_row(s, TEXT_ROW, |s| s.cloud.balance = Some(300))),
         ("queue-where-book-poor", |s| scene_row(s, BOOK_ROW, |s| s.cloud.balance = Some(300))),
         ("queue-where-failed-poor", |s| scene_row(s, FAILED_ROW, |s| s.cloud.balance = Some(300))),
-        ("queue-where-busy", |s| scene_row(s, TEXT_ROW, |s| demo_line(s, &[0, 720, 5_400]))),
+        ("queue-where-busy", |s| scene_row(s, TEXT_ROW, |s| demo_line(s, &[720, 60, 0]))),
         ("queue-where-personal", |s| scene_row(s, TEXT_ROW, |s| licence::demo(s, true, false))),
         ("queue-where-origin", |s| scene_row(s, TEXT_ROW, |s| s.shell.voices[0].origin_unknown = true)),
         ("cloud-consent", |s| scene_consent(s, Kind::Speak)),
@@ -995,7 +1024,7 @@ pub fn scenes() -> &'static [super::Scene] {
 /// The two faster speeds have to wait, and the balance does not cover the last.
 fn scene_wait(s: &mut AppState) {
     speak::scene_where_menu(s);
-    demo_line(s, &[0, 1_200, 2_700]);
+    demo_line(s, &[0, 120, 120]);
 }
 
 fn scene_consent(s: &mut AppState, kind: Kind) {
@@ -1379,10 +1408,49 @@ mod tests {
             demo(&mut s);
             let prices = s.cloud.prices.as_mut().unwrap();
             prices.rows[0].per_million = (1..=workers.len() as u32).map(|tier| 20_000 * tier).collect();
+            prices.rows[0].start_s = 0.0;
             prices.workers = workers;
-            let rows = rows(&s, Kind::Speak, "zonos", &[5_000; 8], None);
+            let rows = rows(&s, Kind::Speak, "zonos", &[5_000; 24], None);
             assert_eq!(rows.iter().map(|row| row.title.as_str()).collect::<Vec<_>>(), titles);
         }
+    }
+
+    /// A text whose speeds take these seconds.
+    #[cfg(not(feature = "appstore"))]
+    fn timed(times: [f32; 3]) -> AppState {
+        set_for_thread(Lang::En);
+        let mut s = AppState::default();
+        demo(&mut s);
+        let prices = s.cloud.prices.as_mut().unwrap();
+        prices.workers = vec![1; 3];
+        prices.rows[0] = demo_price(serde_json::json!({
+            "kind": Kind::Speak, "model": "zonos", "unit": Unit::Chars, "per_million": [10_000, 20_000, 30_000],
+            "min_units": 1, "max_units": 1_000_000, "secs_per_unit": times[0] / 10_000.0, "start_s": 0.0,
+            "cards": [1, 2, 4], "speed": times.map(|time| if time > 0.0 { times[0] / time } else { 1.0 }),
+        }));
+        s
+    }
+
+    #[test]
+    #[cfg(not(feature = "appstore"))]
+    fn a_faster_speed_is_shown_when_it_saves_a_quarter_of_the_time_of_the_last_one_shown() {
+        const NAMES: [&str; 3] = ["Cloud", "Cloud, faster", "Cloud, fastest"];
+        let shown = |times, wait_s: &[u32]| -> Vec<u8> {
+            let mut s = timed(times);
+            demo_line(&mut s, wait_s);
+            let rows = offer_rows(&s, Kind::Speak, "zonos", &[10_000]);
+            let titles: Vec<_> = rows.iter().map(|row| row.title.as_str()).collect();
+            assert_eq!(titles, NAMES[..rows.len()], "{times:?}");
+            let tier = |row: &choose::Row| if let Where::Cloud { tier } = row.place { tier } else { panic!() };
+            rows.iter().map(tier).collect()
+        };
+        assert_eq!(shown([360.0, 360.0, 300.0], &[]), [0]);
+        assert_eq!(shown([600.0, 420.0, 300.0], &[]), [0, 1, 2]);
+        assert_eq!(shown([600.0, 500.0, 440.0], &[]), [0, 2]);
+        assert_eq!(shown([240.0, 180.0, 180.0], &[]), [0, 1], "exactly a quarter");
+        assert_eq!(shown([600.0, 420.0, 300.0], &[0, 300, 0]), [0, 2], "a wait counts");
+        assert_eq!(shown([600.0, 600.0, 600.0], &[1_200, 0, 0]), [0, 1]);
+        assert_eq!(shown([0.0; 3], &[]), [0, 1, 2], "a price list without times");
     }
 
     #[test]
@@ -1543,14 +1611,15 @@ mod tests {
             (vec![0, 0, 0, 1_200], ["2 min", "2 min", "2 min"], [None, None, None]),
         ] {
             told(&mut s, 0, DEMO, News::Balance(Ok(Balance { wait_s: wait_s.clone(), ..has(5_300) })));
-            let rows = rows(&s, Kind::Speak, "zonos", &[1_000; 8], Some("5 min".into()));
-            assert!(rows[0].split.is_empty());
-            for ((row, time), wait) in rows[1..].iter().zip(times).zip(waits) {
-                let said = |said: &Option<String>| said.as_ref().unwrap().replace('\u{a0}', " ");
-                assert_eq!(said(&row.time), format!("about {time}"), "{wait_s:?}");
+            let offers = offers(&s, Kind::Speak, "zonos", &[1_000; 8]);
+            assert_eq!(offers.len(), 3);
+            for ((offer, time), wait) in offers.iter().zip(times).zip(waits) {
+                let [wait_s, start_s, work_s] = spans(&s, Kind::Speak, "zonos", offer);
+                let (total, parts) = times_of(wait_s, start_s, work_s);
+                assert_eq!(total.unwrap().replace('\u{a0}', " "), format!("about {time}"), "{wait_s:?}");
                 let start =
                     wait.map_or("start 2 min · ".to_owned(), |wait| format!("in line {wait} · start 2 min · "));
-                let split = split(&row.split).unwrap();
+                let split = split(&parts).unwrap();
                 assert!(split.starts_with(&format!("{start}work ")), "{split}");
             }
         }

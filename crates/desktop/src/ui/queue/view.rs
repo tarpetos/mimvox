@@ -1711,7 +1711,7 @@ fn scene_book_begun_m4b(s: &mut AppState) {
 fn scene_rest(s: &mut AppState, is_open: bool) {
     scene_book_rest(s);
     let id = s.queue.items.last().map_or(0, |item| item.id);
-    rest::demo(s, id, pack::book(demo_book_params(2, 10_000), "zonos"), is_open);
+    rest::demo(s, id, pack::book(demo_book_params(2, 60_000), "zonos"), is_open);
 }
 
 /// A text and a book of this computer wait below one that is being made, and a text has failed. Each is long enough for
