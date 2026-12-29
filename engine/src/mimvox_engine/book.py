@@ -54,6 +54,7 @@ from .i18n import t
 from .lanes import LANES, Conversion
 from .registry import Context, EngineError, failure, method
 from .speeds import Speeds
+from .timing import TIMING, Timing
 from .workerproc import short_of_memory
 
 log = logging.getLogger("mimvox.book")
@@ -2474,6 +2475,8 @@ async def _broken(
 async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[str, _Voice]) -> None:
     v = vs["narrator"]
     t_start = time.time()
+    timing = Timing()
+    TIMING.set(timing)
     jobdir = data.tmp / job
     book: dict[str, Any] | None = None
     state: dict[str, Any] | None = None
@@ -2491,7 +2494,8 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
         await aio.run_io(_save_state, data, bid, state)
         await aio.run_io(jobdir.mkdir, parents=True, exist_ok=True)
         if v.normox:
-            await normox.prepare(ctx, v.lang)
+            with timing.text():
+                await normox.prepare(ctx, v.lang)
         roles = await _cast_stage(ctx, job, data, bid, book, state) if book["settings"].get("cast") else None
         lives = {name: await _live(vv) for name, vv in vs.items()}
         choice = lives["narrator"].choice
@@ -2580,24 +2584,26 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
             async with ahead:
                 for k in todo_ch:
                     parts = None if roles is None else roles[k]
-                    segs = await aio.run_io(
-                        _prepare_chapter,
-                        data,
-                        bid,
-                        k,
-                        book,
-                        state,
-                        v.backend.count_tokens,
-                        parts,
-                        v.backend.marks,
-                        read,
-                    )
+                    with timing.text():
+                        segs = await aio.run_io(
+                            _prepare_chapter,
+                            data,
+                            bid,
+                            k,
+                            book,
+                            state,
+                            v.backend.count_tokens,
+                            parts,
+                            v.backend.marks,
+                            read,
+                        )
                     start = int(state["chapters"][k].get("segment") or 0)
                     if lanes() > 1 and any(state["chapters"][j].get("status") != "done" for j in todo_ch if j < k):
                         unsaid.append(k)
                     else:
                         ctx.emit("book.progress", _progress(book, state, k), job=job)
                     for i in range(start, len(segs)):
+                        timing.asks()
                         await ahead.ask(make(k, i, len(segs), segs[i]))
                     if start >= len(segs):
                         await ahead.ask(only_the_file(k, len(segs)))
@@ -2614,8 +2620,9 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
                 if m["dur"] >= EMPTY_S:
                     break
                 log.warning("book %s ch %d seg %d: no speech in %r, made again", bid, k + 1, i + 1, seg)
-                take_again = await synth(k, i, s, f"empty{again}")
-                s_again = await convert(k, i, take_again, voice, f"e{again}")
+                with timing.again("empty"):
+                    take_again = await synth(k, i, s, f"empty{again}")
+                    s_again = await convert(k, i, take_again, voice, f"e{again}")
                 files += [take_again[0], s_again]
                 used = take_again[0]
                 x, m = await aio.run_io(_segment_audio, s_again, len(seg))
@@ -2631,8 +2638,9 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
             retried = None
             if score > 1.0:
                 session["retries"] += 1
-                take2 = await synth(k, i, s, "tts2")
-                s2 = await convert(k, i, take2, voice, "2")
+                with timing.again("quality"):
+                    take2 = await synth(k, i, s, "tts2")
+                    s2 = await convert(k, i, take2, voice, "2")
                 files += [take2[0], s2]
                 x2, m2 = await aio.run_io(_segment_audio, s2, len(seg))
                 score2, _why2 = judge.deviation(m2)
@@ -2695,6 +2703,7 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
             for p in {Path(f) for f in files}:
                 with contextlib.suppress(OSError):
                     await aio.run_io(p.unlink)
+            timing.used()
             ctx.emit(
                 "book.progress",
                 {**_progress(book, state, k), "segment_rtf": round(dt / added, 3) if added else None},
@@ -2814,6 +2823,7 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
                 "session_elapsed_s": round(time.time() - t_start, 1),
                 "session_audio_s": round(session["audio_s"], 2),
                 "retries": session["retries"],
+                "timing": timing.told(),
                 **choice.fields(),
                 **v.ref_fields,
             },

@@ -13,6 +13,7 @@ from .. import aio, components, config, gpu_fallback, marks, media, reflang, wor
 from .. import audio_util as au
 from ..i18n import t
 from ..registry import EngineError
+from ..timing import TIMING
 from ..workerproc import WorkerCancelled, WorkerClient, WorkerDied, WorkerError, child_env, isolated, stop_idle
 from . import SynthParams, TtsBackend, native
 from . import needs as hardware
@@ -307,24 +308,28 @@ class WorkerBackend(CardBackend):
         lang = (lang or "").lower()
         self._check_ready(lang, params)
         await self._ensure_loaded()
+        timing = TIMING.get()
+        timing.model_ready()
         prompt = await self._prompt(reference, lang, params)
         style = self.styles.get(params.style or "")
         t0 = time.time()
-        res = await self._call(
-            "synth",
-            {
-                "text": marks.sounds(text, {}),
-                "lang": lang,
-                "out": params.out_path,
-                **prompt,
-                **({"style": style} if style else {}),
-                **({"timbre": params.timbre} if params.timbre else {}),
-                **({} if params.auto_stress else {"auto_stress": False}),
-                "quality": params.quality,
-                "expressiveness": params.temperature,
-            },
-            **self._limits(),
-        )
+        with timing.request(self.at_once) as answer:
+            res = await self._call(
+                "synth",
+                {
+                    "text": marks.sounds(text, {}),
+                    "lang": lang,
+                    "out": params.out_path,
+                    **prompt,
+                    **({"style": style} if style else {}),
+                    **({"timbre": params.timbre} if params.timbre else {}),
+                    **({} if params.auto_stress else {"auto_stress": False}),
+                    "quality": params.quality,
+                    "expressiveness": params.temperature,
+                },
+                **self._limits(),
+            )
+            answer.update(res)
         out = str(res.get("out") or params.out_path)
         if abs(float(params.duration_factor or 1.0) - 1.0) > 0.01:
             await aio.run_io(_stretch, out, 1.0 / float(params.duration_factor))

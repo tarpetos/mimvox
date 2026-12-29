@@ -1177,3 +1177,28 @@ def test_a_block_that_fails_ends_the_others_of_its_job(data, clock, real_lanes):
     play(clock, lambda: tts._generate(*args))
     assert ctx.events[-1][0] == "tts.error"
     assert host.running == 0 and host.cancelled > 1
+
+
+def test_a_book_says_where_its_time_went(data, monkeypatch):
+    monkeypatch.setattr(book, "QUALITY_CHECKS", True)
+    takes = {}
+
+    class Odd(Backend):
+        async def synthesize(self, seg, lang, ref, p):
+            name, _, tag = Path(p.out_path).stem.rpartition("_")
+            takes.setdefault(tag, []).append(name)
+            await asyncio.sleep(0.06)
+            seconds = {("c1_s0", "tts"): 0.0, ("c1_s1", "tts"): 3.0}.get((name, tag), 0.4)
+            t = np.arange(int(seconds * 24000)) / 24000
+            sf.write(p.out_path, (0.3 * np.sin(2 * np.pi * 180 * t)).astype(np.float32), 24000)
+            return p.out_path
+
+    monkeypatch.setattr(
+        book.narration.Judge, "deviation", lambda _self, m: (2.0, ["pace"]) if m["dur"] > 1 else (0.0, [])
+    )
+    told = next(d["timing"] for e, d in run(data, make(data), backend=Odd()).events if e == "book.done")
+    assert (takes["empty0"], takes["tts2"]) == (["c1_s0"], ["c1_s1"])
+    assert told["blocks"] == 6 and told["model"] is None and told["making_s"] >= 0.1
+    assert [told["again"][why]["times"] for why in ("quality", "empty", "too_long")] == [1, 1, 0]
+    assert told["again"]["quality"]["seconds"] >= 0.1 and told["again"]["empty"]["seconds"] >= 0.1
+    assert min(told[at] for at in ("text_s", "first_asked_s", "after_s")) >= 0

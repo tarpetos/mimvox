@@ -272,7 +272,9 @@ def main():
             "stream": False,
             "temperature": round(max(0.4, min(1.1, 0.75 * float(req.get("expressiveness") or 0.8) / 0.8)), 3),
         }
+        again = {}
         for last in (False, True):
+            asked = time.time()
             try:
                 status, answer, ended = server.ask(body, worker.check_cancel)
             except (OSError, http.client.HTTPException) as exc:
@@ -285,6 +287,8 @@ def main():
                 if status >= 500 and kit.is_vram_error(RuntimeError(said)):
                     raise kit.OpError("no_vram", kit.NO_VRAM, reason="no_vram")
                 raise kit.OpError("bad_request" if status in (400, 413) else "internal", said)
+            if last:
+                again = {"again_s": round(time.time() - asked, 3)}
             if ended != "length":
                 break
             log("the speech ran to its longest length" + ("; keeping it" if last else "; making it again"))
@@ -300,7 +304,8 @@ def main():
             with contextlib.suppress(OSError):
                 target.unlink(missing_ok=True)
             raise
-        return {"out": out_path, "sr": sr, "duration_s": round(frames / sr, 3), "gen_s": round(time.time() - t0, 3)}
+        took = round(time.time() - t0, 3)
+        return {"out": out_path, "sr": sr, "duration_s": round(frames / sr, 3), "gen_s": took, **again}
 
     def op_release(_req=None):
         server.stop()

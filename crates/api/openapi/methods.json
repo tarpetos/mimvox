@@ -13446,6 +13446,10 @@
             "type": "number",
             "description": "Audio made this session"
           },
+          "timing": {
+            "type": "object",
+            "description": "Where the time of this session went, for the log of a computer that works for others"
+          },
           "percent": {
             "type": "number",
             "description": "Progress by characters (0-100)"

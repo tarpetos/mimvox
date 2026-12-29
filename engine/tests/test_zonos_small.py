@@ -17,6 +17,7 @@ from mimvox_engine.backends import SynthParams, clone, needs
 from mimvox_engine.dataset import media_ref, reference
 from mimvox_engine.redub import handlers
 from mimvox_engine.registry import EngineError
+from mimvox_engine.timing import TIMING, Timing
 from mimvox_engine.workerproc import WorkerClient, WorkerError
 from test_speech_models import install
 
@@ -321,6 +322,33 @@ def test_a_port_taken_during_the_load_is_changed_once(model):
 def test_speech_that_ran_to_its_longest_length_is_made_once_more(model):
     made = run(model, lambda client: client.call("synth", model.block("on and on")))
     assert made["sr"] == 44100 and [a["input"] for a in model.asked()] == ["on and on"] * 2
+    assert 0.4 <= made["again_s"] <= made["gen_s"] - 0.4
+
+
+def test_the_blocks_at_the_model_are_counted(small, computer, tmp_path, monkeypatch):
+    computer(H100)
+
+    async def call(op, params, **limits):
+        await asyncio.sleep(0.12)
+        long = {"again_s": 2.0} if op == "synth" and params["out"].name == "3.wav" else {}
+        return {"out": params.get("out"), "gen_s": 5.0, **long}
+
+    async def prompt(*_):
+        return {"ref": "r.wav"}
+
+    monkeypatch.setattr(SMALL, "_call", call)
+    monkeypatch.setattr(SMALL, "_prompt", prompt)
+
+    async def body():
+        TIMING.set(timing := Timing())
+        blocks = (SMALL.synthesize("Hi.", "en", "r.wav", SynthParams(tmp_path / f"{i}.wav")) for i in range(17))
+        await asyncio.gather(*blocks)
+        return timing.told()
+
+    told = asyncio.run(body())
+    model = told["model"]
+    assert (model["requests"], model["at_once"], model["request_s"]) == (18, 16, 85.0) and model["ready_s"] >= 0.1
+    assert told["again"]["too_long"] == {"times": 1, "seconds": 2.0}
 
 
 @posix
