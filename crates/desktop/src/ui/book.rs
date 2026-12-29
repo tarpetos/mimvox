@@ -7274,6 +7274,7 @@ mod away_tests {
         let mut s = begun_book();
         s.book.m4b = true;
         s.book.draft.as_mut().unwrap().chapters[0].include = true;
+        s.cloud.prices.as_mut().unwrap().rows[1].secs_per_unit = 0.05;
         let mut rt = window(s);
         click(&mut rt, "where");
         assert!(has(&rt, "book-where-cloud-1"), "each chapter can have a machine of its own");

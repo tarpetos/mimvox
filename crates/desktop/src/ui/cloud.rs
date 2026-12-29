@@ -40,7 +40,7 @@ const LEAST_WAIT_S: u32 = 60;
 /// Seconds. A longer time is not said in hours.
 const DAY_S: f32 = 86_400.0;
 
-/// A faster speed is shown only when it takes less than the last one shown by this part of its time.
+/// The part of the time of the last speed shown that a faster one must save to be shown.
 const LEAST_GAIN: f32 = 0.25;
 
 pub struct CloudState {
@@ -178,15 +178,17 @@ pub fn offers(s: &AppState, kind: Kind, model: &str, parts: &[u64]) -> Vec<Offer
     }
 }
 
-/// The [`offers`] that the menu has, compared by the times it says.
+/// The [`offers`] that the menu has: each saves enough time, and no two say the same.
 fn shown_offers(s: &AppState, kind: Kind, model: &str, parts: &[u64]) -> Vec<Offer> {
-    let mut last_s = None;
+    let mut last: Option<(f32, Option<String>)> = None;
     let mut offers = offers(s, kind, model, parts);
     offers.retain(|offer| {
-        let time_s: f32 = spans(s, kind, model, offer).map(speed::as_read).iter().sum();
-        let is_shown = last_s.is_none_or(|last_s| time_s <= last_s * (1.0 - LEAST_GAIN));
+        let [wait_s, start_s, work_s] = spans(s, kind, model, offer);
+        let (time_s, said) = (wait_s + start_s + work_s, times_of(wait_s, start_s, work_s).0);
+        let is_shown =
+            last.as_ref().is_none_or(|(last_s, last_said)| time_s <= last_s * (1.0 - LEAST_GAIN) && said != *last_said);
         if is_shown {
-            last_s = Some(time_s);
+            last = Some((time_s, said));
         }
         is_shown
     });
@@ -1447,10 +1449,15 @@ mod tests {
         assert_eq!(shown([360.0, 360.0, 300.0], &[]), [0]);
         assert_eq!(shown([600.0, 420.0, 300.0], &[]), [0, 1, 2]);
         assert_eq!(shown([600.0, 500.0, 440.0], &[]), [0, 2]);
-        assert_eq!(shown([240.0, 180.0, 180.0], &[]), [0, 1], "exactly a quarter");
+        assert_eq!(shown([120.0; 3], &[120, 60, 60]), [0, 1], "exactly a quarter");
+        assert_eq!(shown([120.0; 3], &[120, 61, 61]), [0], "a second less than a quarter");
+        assert_eq!(shown([90.0, 89.0, 89.0], &[120; 3]), [0], "4 min and 3 min, for a second");
+        assert_eq!(shown([209.0, 90.0, 90.0], &[120; 3]), [0, 1], "5 min and 4 min, for 36%");
+        assert_eq!(shown([89.0, 31.0, 31.0], &[120; 3]), [0], "28% less, and both read 3 min");
+        assert_eq!(shown([144_000.0, 100_000.0, 72_000.0], &[]), [0, 2], "two are more than a day");
         assert_eq!(shown([600.0, 420.0, 300.0], &[0, 300, 0]), [0, 2], "a wait counts");
         assert_eq!(shown([600.0, 600.0, 600.0], &[1_200, 0, 0]), [0, 1]);
-        assert_eq!(shown([0.0; 3], &[]), [0, 1, 2], "a price list without times");
+        assert_eq!(shown([0.0; 3], &[]), [0], "a price list without times");
     }
 
     #[test]
@@ -1604,22 +1611,22 @@ mod tests {
         set_for_thread(Lang::En);
         let mut s = AppState::default();
         demo(&mut s);
+        s.cloud.prices.as_mut().unwrap().rows[0].secs_per_unit = 0.6;
         for (wait_s, times, waits) in [
-            (vec![], ["2 min", "2 min", "2 min"], [None, None, None]),
-            (vec![1_200], ["22 min", "2 min", "2 min"], [Some("20 min"), None, None]),
-            (vec![59, 60, 3_600], ["2 min", "3 min", "1 h 02 min"], [None, Some("1 min"), Some("1 h")]),
-            (vec![0, 0, 0, 1_200], ["2 min", "2 min", "2 min"], [None, None, None]),
+            (vec![], ["1 h 22 min", "32 min", "12 min"], [None, None, None]),
+            (vec![1_200], ["1 h 42 min", "32 min", "12 min"], [Some("20 min"), None, None]),
+            (vec![59, 60, 600], ["1 h 22 min", "33 min", "22 min"], [None, Some("1 min"), Some("10 min")]),
+            (vec![0, 0, 0, 1_200], ["1 h 22 min", "32 min", "12 min"], [None, None, None]),
         ] {
             told(&mut s, 0, DEMO, News::Balance(Ok(Balance { wait_s: wait_s.clone(), ..has(5_300) })));
-            let offers = offers(&s, Kind::Speak, "zonos", &[1_000; 8]);
-            assert_eq!(offers.len(), 3);
-            for ((offer, time), wait) in offers.iter().zip(times).zip(waits) {
-                let [wait_s, start_s, work_s] = spans(&s, Kind::Speak, "zonos", offer);
-                let (total, parts) = times_of(wait_s, start_s, work_s);
-                assert_eq!(total.unwrap().replace('\u{a0}', " "), format!("about {time}"), "{wait_s:?}");
+            let rows = rows(&s, Kind::Speak, "zonos", &[1_000; 8], Some("5 min".into()));
+            assert!(rows[0].split.is_empty() && rows.len() == 4);
+            for ((row, time), wait) in rows[1..].iter().zip(times).zip(waits) {
+                let said = |said: &Option<String>| said.as_ref().unwrap().replace('\u{a0}', " ");
+                assert_eq!(said(&row.time), format!("about {time}"), "{wait_s:?}");
                 let start =
                     wait.map_or("start 2 min · ".to_owned(), |wait| format!("in line {wait} · start 2 min · "));
-                let split = split(&parts).unwrap();
+                let split = split(&row.split).unwrap();
                 assert!(split.starts_with(&format!("{start}work ")), "{split}");
             }
         }

@@ -452,6 +452,19 @@ fn a_speed_that_the_menu_does_not_show_is_neither_picked_nor_sent() {
 }
 
 #[test]
+fn a_speed_that_the_menu_no_longer_shows_is_not_sent_by_the_yes_of_its_consent() {
+    let mut s = outwaited();
+    s.cloud.waits = None;
+    s.settings.cloud_consent.clear();
+    press(&mut s);
+    assert_eq!(s.cloud.screen.presses, ["asked"]);
+    super::super::demo_line(&mut s, &[0, 1_200, 0]);
+    settle(&mut s);
+    super::super::demo_yes(&mut s);
+    assert_eq!((sent(&s), toasts(&s), at(&s)), (0, vec![PRICE_CHANGED], (Where::Here, true)));
+}
+
+#[test]
 fn another_order_takes_the_choice_back_and_says_so() {
     let kind: fn(&mut AppState) = |s| {
         let mut row = price(s).clone();
