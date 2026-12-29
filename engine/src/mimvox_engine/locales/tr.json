@@ -4,6 +4,7 @@
   "accent.fallback.unavailable": "Bu kurulumda anadil referans klipleri eksik: ses kendi referansıyla konuştu.",
   "backends.could_not_prepare": "{model} sesi hazırlayamadı.",
   "backends.could_not_speak": "{model} konuşmayı oluşturamadı.",
+  "backends.needs_card": "{model} için Linux ve en az {card_gb} GB belleğe sahip, H100 sınıfı bir NVIDIA ekran kartı gerekir. Bu bilgisayarda bunlar yok. Başka bir model seçin.",
   "backends.prepare_cancelled": "Sesin hazırlanması iptal edildi.",
   "backends.stopped_preparing": "{model} sesi hazırlarken durdu.",
   "backends.stopped_speaking": "{model} konuşmayı oluştururken durdu.",

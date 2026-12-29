@@ -4,6 +4,7 @@
   "accent.fallback.unavailable": "Les extraits de référence natifs manquent dans cette installation : la voix a parlé avec son propre extrait de référence.",
   "backends.could_not_prepare": "{model} n'a pas pu préparer la voix.",
   "backends.could_not_speak": "{model} n'a pas pu produire la synthèse vocale.",
+  "backends.needs_card": "{model} a besoin de Linux et d'une carte graphique NVIDIA de classe H100 avec au moins {card_gb} Go de mémoire. Cet ordinateur n'en dispose pas. Choisissez un autre modèle.",
   "backends.prepare_cancelled": "La préparation de la voix a été annulée.",
   "backends.stopped_preparing": "{model} s'est arrêté pendant la préparation de la voix.",
   "backends.stopped_speaking": "{model} s'est arrêté pendant la synthèse vocale.",

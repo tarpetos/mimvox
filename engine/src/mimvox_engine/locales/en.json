@@ -4,6 +4,7 @@
   "accent.fallback.unavailable": "The native reference clips are missing from this install: it spoke with the voice's own reference.",
   "backends.could_not_prepare": "{model} could not prepare the voice.",
   "backends.could_not_speak": "{model} could not make the speech.",
+  "backends.needs_card": "{model} needs Linux and an NVIDIA H100-class graphics card with at least {card_gb} GB of memory. This computer does not have that. Pick another model.",
   "backends.prepare_cancelled": "Preparing the voice was cancelled.",
   "backends.stopped_preparing": "{model} stopped while preparing the voice.",
   "backends.stopped_speaking": "{model} stopped while making the speech.",

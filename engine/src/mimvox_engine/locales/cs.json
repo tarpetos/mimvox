@@ -4,6 +4,7 @@
   "accent.fallback.unavailable": "V této instalaci chybí nahrávky rodilých mluvčích: hlas mluvil podle vlastní reference.",
   "backends.could_not_prepare": "{model} nedokázal připravit hlas.",
   "backends.could_not_speak": "{model} nedokázal vytvořit řeč.",
+  "backends.needs_card": "{model} potřebuje Linux a grafickou kartu NVIDIA třídy H100 s alespoň {card_gb} GB paměti. Tento počítač ji nemá. Zvolte jiný model.",
   "backends.prepare_cancelled": "Příprava hlasu byla zrušena.",
   "backends.stopped_preparing": "{model} se při přípravě hlasu zastavil.",
   "backends.stopped_speaking": "{model} se při vytváření řeči zastavil.",

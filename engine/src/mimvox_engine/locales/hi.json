@@ -4,6 +4,7 @@
   "accent.fallback.unavailable": "इस इंस्टॉल में नेटिव रेफ़रेंस क्लिप नहीं हैं: आवाज़ अपनी ही रेफ़रेंस क्लिप से बोली।",
   "backends.could_not_prepare": "{model} आवाज़ तैयार नहीं कर सका।",
   "backends.could_not_speak": "{model} स्पीच नहीं बना सका।",
+  "backends.needs_card": "{model} को Linux और कम से कम {card_gb} GB मेमोरी वाला NVIDIA H100 श्रेणी का ग्राफ़िक्स कार्ड चाहिए। इस कंप्यूटर में यह नहीं है। कोई दूसरा मॉडल चुनें।",
   "backends.prepare_cancelled": "आवाज़ तैयार करना रद्द कर दिया गया।",
   "backends.stopped_preparing": "{model} आवाज़ तैयार करते समय रुक गया।",
   "backends.stopped_speaking": "{model} स्पीच बनाते समय रुक गया।",

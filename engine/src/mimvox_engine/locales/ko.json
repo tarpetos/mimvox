@@ -4,6 +4,7 @@
   "accent.fallback.unavailable": "이 설치에는 원어민 참조 클립이 없습니다. 목소리 자체의 참조 클립으로 말했습니다.",
   "backends.could_not_prepare": "{model}에서 목소리를 준비하지 못했습니다.",
   "backends.could_not_speak": "{model}에서 음성을 만들지 못했습니다.",
+  "backends.needs_card": "{model}에는 Linux와 메모리가 {card_gb}GB 이상인 NVIDIA H100급 그래픽 카드가 필요합니다. 이 컴퓨터는 이 조건을 갖추지 못했습니다. 다른 모델을 선택하세요.",
   "backends.prepare_cancelled": "목소리 준비가 취소되었습니다.",
   "backends.stopped_preparing": "{model}이(가) 목소리를 준비하는 중에 멈췄습니다.",
   "backends.stopped_speaking": "{model}이(가) 음성을 만드는 중에 멈췄습니다.",

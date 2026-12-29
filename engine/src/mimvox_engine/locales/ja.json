@@ -4,6 +4,7 @@
   "accent.fallback.unavailable": "このインストールにはネイティブの参照クリップがありません。その声自身の参照クリップで読み上げました。",
   "backends.could_not_prepare": "{model}で声を準備できませんでした。",
   "backends.could_not_speak": "{model}で音声を作成できませんでした。",
+  "backends.needs_card": "{model}にはLinuxと、{card_gb} GB以上のメモリを備えたNVIDIA H100クラスのグラフィックカードが必要です。このコンピューターは条件を満たしていません。別のモデルを選んでください。",
   "backends.prepare_cancelled": "声の準備をキャンセルしました。",
   "backends.stopped_preparing": "{model}が声の準備中に停止しました。",
   "backends.stopped_speaking": "{model}が音声の作成中に停止しました。",

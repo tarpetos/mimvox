@@ -4,6 +4,7 @@
   "accent.fallback.unavailable": "Os clipes de referência nativos estão faltando nesta instalação: ela falou com a referência da própria voz.",
   "backends.could_not_prepare": "O {model} não conseguiu preparar a voz.",
   "backends.could_not_speak": "O {model} não conseguiu gerar a fala.",
+  "backends.needs_card": "{model} precisa de Linux e de uma placa de vídeo NVIDIA da classe H100 com pelo menos {card_gb} GB de memória. Este computador não tem isso. Escolha outro modelo.",
   "backends.prepare_cancelled": "A preparação da voz foi cancelada.",
   "backends.stopped_preparing": "O {model} parou enquanto preparava a voz.",
   "backends.stopped_speaking": "O {model} parou enquanto gerava a fala.",

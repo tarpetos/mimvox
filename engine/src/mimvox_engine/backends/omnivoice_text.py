@@ -126,7 +126,7 @@ def _normalize(text, lang, backend, auto_stress):
     text = _spoken(_ranges(_SPACES.sub(" ", _stress.part_numbers(text, lang)), lang), lang)
     # Chatterbox and HolosTTS lowercase their text, so a capital would be lost; both read U+0301. ZONOS3-Mini keeps
     # the case, but followed U+0301 more often (blind tests: 74 of 88 words to 54 in Russian, 8 of 8 to 4 in Ukrainian).
-    acute = backend in ("chatterbox", "holos", "zonos")
+    acute = backend in ("chatterbox", "holos", "zonos", "zonos_small")
     text = _stress.put_marks(text, words, marks, acute=acute)
     if auto_stress and backend != "holos":
         text = _stress.auto(text, lang)

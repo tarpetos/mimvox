@@ -4,6 +4,7 @@
   "accent.fallback.unavailable": "Die muttersprachlichen Referenzclips fehlen in dieser Installation: Es wurde mit dem eigenen Referenzclip der Stimme gesprochen.",
   "backends.could_not_prepare": "{model} konnte die Stimme nicht vorbereiten.",
   "backends.could_not_speak": "{model} konnte die Sprache nicht erzeugen.",
+  "backends.needs_card": "{model} braucht Linux und eine NVIDIA-Grafikkarte der H100-Klasse mit mindestens {card_gb} GB Speicher. Das hat dieser Computer nicht. Wählen Sie ein anderes Modell.",
   "backends.prepare_cancelled": "Die Vorbereitung der Stimme wurde abgebrochen.",
   "backends.stopped_preparing": "{model} wurde beim Vorbereiten der Stimme beendet.",
   "backends.stopped_speaking": "{model} wurde beim Erzeugen der Sprache beendet.",

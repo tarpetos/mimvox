@@ -14,6 +14,7 @@ import shutil
 import sys
 import threading
 import traceback
+import types
 from pathlib import Path
 
 
@@ -451,24 +452,33 @@ def _thread_lock_for_tqdm():
 
 class Worker:
     """``idle``: ``(seconds, action)`` pairs; an action is ``"exit"`` or a callable run on the op thread that returns an
-    event dict to send or None."""
+    event dict to send or None. ``threads``: how many ops run at once."""
 
-    def __init__(self, name, inp, out, ops, idle=()):
+    def __init__(self, name, inp, out, ops, idle=(), threads=1):
         _thread_lock_for_tqdm()
         self.name = name
         self.inp, self.out = inp, out
         self.ops = dict(ops)
         self.idle = list(idle)
-        self.exec = concurrent.futures.ThreadPoolExecutor(max_workers=1, thread_name_prefix="op")
+        self.exec = concurrent.futures.ThreadPoolExecutor(max_workers=threads, thread_name_prefix="op")
         self._send_lock = threading.Lock()
         self._cancelled = set()
-        self.current = None  # read by check_cancel on the op thread
+        self._op = threading.local() if threads > 1 else types.SimpleNamespace()
         self._busy = 0
         self._timers = []
         self._trimmer = _Trimmer()
         self.trim = True  # off when the working set is the model itself (weights on the CPU)
         self.loop = None
         self._finished = None
+
+    @property
+    def current(self):
+        """The request of this op thread; with one op thread, of any thread."""
+        return getattr(self._op, "current", None)
+
+    @current.setter
+    def current(self, rid):
+        self._op.current = rid
 
     # any thread
     def send(self, obj):

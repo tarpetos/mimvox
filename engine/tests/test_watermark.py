@@ -20,7 +20,7 @@ from mimvox_engine.registry import EngineError
 from scipy.signal import resample_poly
 from test_loudmark import NUMBER, voice
 
-MODELS = ["omnivoice", "voxcpm", "chatterbox", "zonos", "dots", "qwen"]
+MODELS = ["omnivoice", "voxcpm", "chatterbox", "zonos", "dots", "qwen", "zonos_small"]
 MARK = watermark.mark  # the real one: a fixture replaces it
 
 

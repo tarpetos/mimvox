@@ -41,7 +41,7 @@ def test_chatterbox_reads_dates_and_roman_numerals_after_a_marked_word(raw, expe
 
 
 @pytest.mark.skipif(text._n2w is None, reason="num2words is not installed")
-@pytest.mark.parametrize("backend", [None, "chatterbox", "zonos"])
+@pytest.mark.parametrize("backend", [None, "chatterbox", "zonos", "zonos_small"])
 @pytest.mark.parametrize(
     ("raw", "lang", "spoken"),
     [

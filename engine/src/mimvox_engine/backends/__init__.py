@@ -14,6 +14,7 @@ from .. import components, licence, marks
 from ..i18n import t
 from ..registry import EngineError
 from . import names
+from .needs import Needs
 
 
 @dataclass(frozen=True)
@@ -41,6 +42,9 @@ class TtsBackend(abc.ABC):
     copies_accent: bool = True  # False: the reference clip gives only the timbre
     marks: frozenset[str] = frozenset(marks.SPEEDS)
     transcript: bool = False  # clones from the clip and the text said in it
+    at_once: int = 1  # requests it works on together
+    measured: bool = True  # False: Mimvox has not tested it, so Auto never takes it
+    needs: Needs | None = None  # None: any computer Mimvox runs on
     ran_short = False  # ran out of memory: Auto tries the other models first until it is named again
 
     @abc.abstractmethod
@@ -189,7 +193,7 @@ def _rank(backend: TtsBackend, lang: str) -> tuple[int, bool, float]:
 
 
 def best_first(found: list[TtsBackend], lang: str) -> list[TtsBackend]:
-    return sorted((b for b in found if lang in b.languages), key=lambda b: _rank(b, lang))
+    return sorted((b for b in found if b.measured and lang in b.languages), key=lambda b: _rank(b, lang))
 
 
 def missing_designers(backend: TtsBackend, lang: str, exact_stress: bool = True) -> list[TtsBackend]:
@@ -243,7 +247,7 @@ def advice(lang: str, design: bool = False) -> str | None:
 
 
 def _builtin() -> None:
-    from .clone import CHATTERBOX, DOTS, QWEN, VOXCPM, ZONOS
+    from .clone import CHATTERBOX, DOTS, QWEN, VOXCPM, ZONOS, ZONOS_SMALL
     from .holos import HOLOS
     from .omnivoice import OMNIVOICE
 
@@ -254,3 +258,4 @@ def _builtin() -> None:
     register(ZONOS)
     register(DOTS)
     register(QWEN)
+    register(ZONOS_SMALL)

@@ -1074,3 +1074,106 @@ def test_speech_of_a_computer_that_is_gone_is_nobodys_speed():
     for _ in range(5):
         speeds.used("a", 10.0, 100, 0.0, 10 / 3, 0.0)
     assert speeds.adds("here") == speeds.total() == pytest.approx(1.0)
+
+
+class Together(Host):
+    """A model that works on 16 blocks at once, each of them as long as alone."""
+
+    at_once = 16
+
+    def __init__(self):
+        super().__init__()
+        self.running, self.most, self.cancelled = 0, 0, 0
+        self.fails = lambda text: None
+
+    async def synthesize(self, seg, lang, ref, p):
+        self.running += 1
+        self.most = max(self.most, self.running)
+        try:
+            if (error := self.fails(seg)) is not None:
+                raise error
+            return await super().synthesize(seg, lang, ref, p)
+        except asyncio.CancelledError:
+            self.cancelled += 1
+            raise
+        finally:
+            self.running -= 1
+
+
+def test_a_book_by_a_model_that_works_on_16_blocks_is_the_same_book(data, clock, real_lanes, monkeypatch):
+    monkeypatch.setattr(book, "QUALITY_CHECKS", True)
+    size, sounds, times, marked = {"chapters": 8, "paragraphs": 12}, [], [], []
+
+    async def mark(path):
+        marked[-1].append(block_of(path))
+        await asyncio.sleep(0.01)
+
+    monkeypatch.setattr("mimvox_engine.watermark.mark", mark)
+    for host in (Host(True, 40), together := Together()):
+        together.odd, together.chars_a_second = True, 40
+        where = real_lanes()
+        marked.append([])
+        bid = long_book(data, **size)
+        ctx, seconds = read(data, bid, clock, host)
+        assert ctx.names("book.done", "book.paused", "book.error") == ["book.done"]
+        assert ctx.chapters() == list(range(8))
+        sounds.append(sound(data, bid))
+        times.append(seconds)
+        assert list(where.made) == ["here"]
+    assert sounds[0] == sounds[1] and marked[0] == marked[1]
+    assert together.most in (16, 17)  # with the block that is made again
+    assert times[0] / times[1] > 5
+
+
+def test_a_pause_stops_every_block_of_a_model_that_works_on_16(data, clock, real_lanes):
+    real_lanes()
+    alone = long_book(data)
+    read(data, alone, clock, Host())
+    host, bid = Together(), long_book(data)
+    ctx, _ = read(data, bid, clock, host, [(6, lambda task: pause(task, bid))])
+    assert ctx.names("book.done", "book.paused", "book.error") == ["book.paused"]
+    assert host.running == 0 and host.cancelled > 1
+    read(data, bid, clock, host)
+    assert sound(data, bid) == sound(data, alone)
+
+
+def test_speak_and_a_dub_ask_a_model_for_16_blocks_at_once(data, tmp_path, clock, real_lanes, monkeypatch):
+    async def mark_clip(y, _sr):
+        return y
+
+    monkeypatch.setattr(watermark, "mark_clip", mark_clip)
+    monkeypatch.setattr(render, "_trim_clip", lambda y, _sr: y)
+    texts = [f"Sentence number {i} is read aloud, and a few more words." for i in range(40)]
+    segs = [tts.Segment(text, 100) for text in texts]
+    results = []
+    for host in (Host(), Together()):
+        real_lanes()
+        ctx, spoken = Ctx(), []
+        args = (ctx, "job", data, host, "en", "ref.wav", segs, 0.8, "best", "", "", 0.0, None, 1.0, "wav")
+        took = play(clock, lambda args=args: tts._generate(*args))
+        assert [d["index"] for e, d in ctx.events if e == "tts.chunk"] == list(range(40))
+        most, host.most = getattr(host, "most", 1), 0
+
+        async def dub(host=host, spoken=spoken):
+            lines = [{"start": 0.5 * i, "end": 0.5 * i + 0.4, "text": text} for i, text in enumerate(texts)]
+            args = ("ref.wav", 0.8, "best", None, "", "", 0.0, tmp_path, lambda *_, **__: None, 1.0)
+            spoken.append(await render.respeak(lines, 60.0, *args, "en", timing="natural", backend=host))
+
+        dubbed = play(clock, dub)
+        speech = sf.read(next(d for e, d in ctx.events if e == "tts.done")["path"])[0].tobytes()
+        results.append((speech, spoken[0][0].tobytes(), took, dubbed, most, host.most))
+    one, many = results
+    assert one[:2] == many[:2]
+    assert one[2] / many[2] > 8 and one[3] / many[3] > 8
+    assert many[4:] == (16, 16)
+
+
+def test_a_block_that_fails_ends_the_others_of_its_job(data, clock, real_lanes):
+    real_lanes()
+    host, ctx = Together(), Ctx()
+    host.fails = lambda text: EngineError("internal", "no") if text.startswith("Number 5") else None
+    segs = [tts.Segment(f"Number {i} of the sentences to be read.", 100) for i in range(30)]
+    args = (ctx, "job", data, host, "en", "ref.wav", segs, 0.8, "best", "", "", 0.0, None, 1.0, "wav")
+    play(clock, lambda: tts._generate(*args))
+    assert ctx.events[-1][0] == "tts.error"
+    assert host.running == 0 and host.cancelled > 1

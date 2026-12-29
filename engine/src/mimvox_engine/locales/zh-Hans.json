@@ -4,6 +4,7 @@
   "accent.fallback.unavailable": "本次安装缺少母语参考片段：已改用该声音自己的参考片段朗读。",
   "backends.could_not_prepare": "{model} 无法准备该声音。",
   "backends.could_not_speak": "{model} 无法生成语音。",
+  "backends.needs_card": "{model} 需要 Linux 和至少 {card_gb} GB 显存的 NVIDIA H100 级显卡。这台电脑不具备。请选择其他模型。",
   "backends.prepare_cancelled": "已取消准备声音。",
   "backends.stopped_preparing": "{model} 在准备声音时停止了。",
   "backends.stopped_speaking": "{model} 在生成语音时停止了。",

@@ -4,6 +4,7 @@
   "accent.fallback.unavailable": "В этой установке нет эталонных фрагментов носителя языка: использован собственный образец голоса.",
   "backends.could_not_prepare": "Модели {model} не удалось подготовить голос.",
   "backends.could_not_speak": "Модели {model} не удалось создать речь.",
+  "backends.needs_card": "Для {model} нужны Linux и видеокарта NVIDIA класса H100 с памятью не менее {card_gb} ГБ. На этом компьютере их нет. Выберите другую модель.",
   "backends.prepare_cancelled": "Подготовка голоса отменена.",
   "backends.stopped_preparing": "Модель {model} остановилась во время подготовки голоса.",
   "backends.stopped_speaking": "Модель {model} остановилась во время создания речи.",

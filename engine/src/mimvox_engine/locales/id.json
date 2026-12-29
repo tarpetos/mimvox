@@ -4,6 +4,7 @@
   "accent.fallback.unavailable": "Klip referensi aksen asli tidak ada di instalasi ini: suara berbicara dengan referensinya sendiri.",
   "backends.could_not_prepare": "{model} tidak dapat menyiapkan suara.",
   "backends.could_not_speak": "{model} tidak dapat membuat ucapan.",
+  "backends.needs_card": "{model} memerlukan Linux dan kartu grafis NVIDIA kelas H100 dengan memori minimal {card_gb} GB. Komputer ini tidak memilikinya. Pilih model lain.",
   "backends.prepare_cancelled": "Penyiapan suara dibatalkan.",
   "backends.stopped_preparing": "{model} berhenti saat menyiapkan suara.",
   "backends.stopped_speaking": "{model} berhenti saat membuat ucapan.",

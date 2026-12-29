@@ -4,6 +4,7 @@
   "accent.fallback.unavailable": "W tej instalacji brakuje rodzimych próbek referencyjnych: użyto własnej próbki referencyjnej głosu.",
   "backends.could_not_prepare": "Model {model} nie mógł przygotować głosu.",
   "backends.could_not_speak": "Model {model} nie mógł utworzyć mowy.",
+  "backends.needs_card": "{model} wymaga systemu Linux i karty graficznej NVIDIA klasy H100 z co najmniej {card_gb} GB pamięci. Ten komputer ich nie ma. Wybierz inny model.",
   "backends.prepare_cancelled": "Anulowano przygotowanie głosu.",
   "backends.stopped_preparing": "Model {model} zatrzymał się podczas przygotowywania głosu.",
   "backends.stopped_speaking": "Model {model} zatrzymał się podczas tworzenia mowy.",

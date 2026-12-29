@@ -85,6 +85,7 @@ def label(name: str, op: str = "") -> str:
         "zonos": "ZONOS3-Mini",
         "dots": "dots.tts",
         "qwen": "Qwen3-TTS",
+        "zonos_small": "ZONOS3-Small",
         "holos": t("worker.label.holos"),
         "rvc": t("worker.label.rvc"),
         "speech": t("worker.label.speech"),
@@ -254,13 +255,16 @@ class WorkerClient:
         start_timeout: float = 240.0,
         first_line: dict[str, Any] | None = None,
         on_event: Callable[[dict[str, Any]], None] | None = None,
+        at_once: int = 1,
     ) -> None:
         """``first_line``: written to every new process before anything else. ``on_event``: hears the events of a worker
-        that holds no models, which is never stopped to make room for one and takes several requests at once."""
+        that holds no models, which is never stopped to make room for one and takes several requests at once.
+        ``at_once``: above 1 the worker takes ``synth`` requests together, any other one on its own."""
         if on_event is None:
             _CLIENTS.append(self)
         self.first_line = first_line
         self.on_event = on_event
+        self.at_once = at_once
         self.gives_way = on_event is None  # see ``take_card``
         self.on_release: list[Callable[[], None]] = []
         self.name = name
@@ -286,7 +290,8 @@ class WorkerClient:
         return self._proc is not None and self._proc.returncode is None
 
     def busy(self) -> bool:
-        return self.current is not None or (self._queue is not None and not self._queue.empty())
+        working = self.at_once > 1 and bool(self._pending)
+        return working or self.current is not None or (self._queue is not None and not self._queue.empty())
 
     async def call(
         self,
@@ -422,6 +427,9 @@ class WorkerClient:
         if self.on_event is not None:
             left = {r.done for r in self._pending.values() if r.abandoned}
             return not left or not (await asyncio.wait(left, timeout=timeout))[1]
+        if self.at_once > 1:
+            left = {r.done for r in self._pending.values()}
+            return not left or not (await asyncio.wait(left, timeout=timeout))[1]
         cur = self.current
         return cur is None or bool((await asyncio.wait({cur.done}, timeout=timeout))[0])
 
@@ -450,6 +458,9 @@ class WorkerClient:
             try:
                 if self._retiring is not None:
                     await asyncio.wait({self._retiring})
+                together = self.at_once > 1 and req.msg.get("op") == "synth"
+                if self.at_once > 1 and not together and self._pending:
+                    await asyncio.wait({r.done for r in self._pending.values()})
                 if self._cut(req):  # also with a worker that runs, for work that does not give way
                     raise CardTaken
                 if not self.alive():
@@ -465,10 +476,11 @@ class WorkerClient:
                 if not req.msg:
                     req.done.set_result({})
                     continue
-                if self.on_event is not None:
+                if self.on_event is not None or together:
+                    self._pending[req.id] = req
                     aio.spawn(self._exchange(req), name=f"{self.name}-request")
                     continue
-                self.current = req
+                self.current = self._pending[req.id] = req
                 await self._exchange(req)
             except Exception as exc:
                 if not req.done.done():
@@ -480,7 +492,6 @@ class WorkerClient:
         return req.gives_way and _CARD_TAKEN[0]
 
     async def _exchange(self, req: _Request) -> None:
-        self._pending[req.id] = req
         self._write({"id": req.id, **req.msg})
         if req.abandoned:  # cancelled between dequeuing and sending
             self._write({"op": "cancel", "id": req.id})

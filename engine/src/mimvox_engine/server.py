@@ -370,7 +370,7 @@ def _components(ctx: Server, zero_shot_vc: bool) -> list[str]:
     """Setup's COMPONENTS found on disk, turned off or not."""
     from . import cast, rvc, speech, translator
     from .backends import holos, omnivoice
-    from .backends.clone import CHATTERBOX, DOTS, QWEN, VOXCPM, ZONOS
+    from .backends.clone import CHATTERBOX, DOTS, QWEN, VOXCPM, ZONOS, ZONOS_SMALL
 
     translators = translator.installed(ctx.data_dir, honour_off=False)
     found = {
@@ -390,6 +390,7 @@ def _components(ctx: Server, zero_shot_vc: bool) -> list[str]:
         "zonos": ZONOS.installed(ctx.runtime, honour_off=False),
         "dots": DOTS.installed(ctx.runtime, honour_off=False),
         "qwen": QWEN.installed(ctx.runtime, honour_off=False),
+        "zonos_small": ZONOS_SMALL.installed(ctx.runtime, honour_off=False),
         "cast": cast.installed(ctx.data_dir, honour_off=False),
     }
     return [name for name, ok in found.items() if ok]
@@ -410,7 +411,8 @@ def speech_models(ctx: Server) -> list[dict[str, Any]]:
 def _describe_models(installed: list[Any], auto: bool = True) -> list[dict[str, Any]]:
     from . import backends, marks
 
-    first = {lang: backends.best_first(installed, lang)[0] for b in installed for lang in b.languages}
+    ranked = {lang: backends.best_first(installed, lang) for b in installed for lang in b.languages}
+    first = {lang: found[0] for lang, found in ranked.items() if found}
     return [
         {
             "id": b.name,
@@ -437,6 +439,26 @@ def _blocked_models(found: list[str]) -> list[dict[str, Any]]:
     return _describe_models([b for b in backends.all_backends() if b.blocked() and b.name in wanted], auto=False)
 
 
+def _missing_models(found: list[str]) -> list[dict[str, Any]]:
+    """The voice-cloning models beside OmniVoice that setup did not install here."""
+    from . import marks
+    from .backends import clone
+
+    return [
+        {
+            "id": b.name,
+            "name": b.label,
+            "languages": sorted(b.languages),
+            "styles": [m for m in marks.ALL if m in b.styles],
+            "copies_accent": b.copies_accent,
+            "needs": {"os": b.needs.os, "card_gb": b.needs.card_gb, "disk_gb": b.needs.disk_gb} if b.needs else None,
+            "fits": b.needs is None or b.needs.met(),
+        }
+        for b in clone.models()
+        if b.name not in found
+    ]
+
+
 def hello_info(ctx: Server) -> dict[str, Any]:
     from . import components, design, translator
 
@@ -460,6 +482,7 @@ def hello_info(ctx: Server) -> dict[str, Any]:
         "components_blocked": blocked,
         "speech_models": models,
         "speech_models_blocked": _blocked_models(found),
+        "speech_models_missing": _missing_models(found),
         "clip_languages": design.clip_languages(),
         "commercial": licence.commercial(),
         "licence": licence.label(licence.number()) if licence.commercial() else None,
@@ -541,6 +564,10 @@ async def serve(runtime_path: str, data_dir: Path, out: BinaryIO, inp: BinaryIO)
 
     await aio.run_io(components.load, data.root)
     server.device = await aio.run_io(_device_info, runtime)
+    if workerproc.NVIDIA:
+        from .backends import needs
+
+        await aio.run_io(needs.look)
     media.configure(runtime)
     textlang.configure(runtime)
     normox.configure(runtime)
