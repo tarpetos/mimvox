@@ -54,7 +54,7 @@ if "0000" in first["address"]:
     say(event="state", connected=False, reason="busy", by="anna")
 else:
     say(**state)
-hung = None
+hung, blocks, voices = None, 0, 0
 for line in sys.stdin:
     msg = json.loads(line)
     note(msg)
@@ -65,6 +65,7 @@ for line in sys.stdin:
             say(id=hung, ok=False, code="cancelled", error="cancelled")
         continue
     if msg["op"] == "voice":
+        voices += 1
         if not (data / "hold").exists():
             say(id=msg["id"], ok=True, result={"sha256": Path(msg["path"]).read_text(encoding="utf-8")})
         continue
@@ -72,6 +73,9 @@ for line in sys.stdin:
         say(id=msg["id"], ok=True, result={})
         continue
     text = msg["text"]
+    blocks += 1
+    if (data / "hold").exists() and blocks == 2 and not voices:  # the voice is sent beside the second block
+        note(json.loads(sys.stdin.readline()))
     if text == "die":
         sys.exit(1)
     if text == "third time":
