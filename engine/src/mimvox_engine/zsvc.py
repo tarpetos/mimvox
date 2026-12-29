@@ -171,7 +171,7 @@ class ZsvcTeam(ZsvcWorker):
 
     def __init__(self, model: str | Path, python: str | Path, device: str) -> None:
         argv = [python, *isolated(), WORKER, "--model-dir", model, "--device", device, "--threads", str(AT_ONCE)]
-        # On a Mac 20 s of speech took 0.5 GB and PyTorch's usual blocks kept 1.9; these give back what is not in use.
+        # On a Mac 20 s of speech took 0.5 GB and PyTorch's usual blocks kept 1.9; these can give that back.
         env = child_env(PYTORCH_ALLOC_CONF="expandable_segments:True")
         client = WorkerClient("zsvc", argv, env, at_once=AT_ONCE)
         super().__init__(model, lambda: client)

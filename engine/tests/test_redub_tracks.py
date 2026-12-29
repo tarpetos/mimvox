@@ -308,6 +308,8 @@ def test_the_projects_to_keep_are_a_list_of_ids(tmp_path, keep):
 class Converter:
     """Both converters: a loud tone as long as the clip, over its silence too."""
 
+    turns = None
+
     def __init__(self):
         self.seconds = []
 
@@ -316,6 +318,7 @@ class Converter:
         self.seconds.append(info.duration)
         t = np.arange(info.frames) / info.samplerate
         au.write_wav(dst, 0.9 * np.sin(2 * np.pi * 330 * t), info.samplerate)
+        return 0.1
 
 
 @pytest.fixture

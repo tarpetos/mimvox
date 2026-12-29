@@ -30,8 +30,8 @@ from pathlib import Path
 HERE = Path(__file__).absolute().parent
 NAME = "zonos_small"
 AT_ONCE = 16
-# 3 MiB each; Zyphra's 1024 left the converter about 5 GB of 80. 32 for each block hold 4096 rows: 1800 of the longest
-# reference (240 s), the text, and 75 + 4.5 a character for its speech.
+# 3 MiB each. With 1024 the server takes 73 GiB by its own plan, and four conversions did not fit beside it on an H100.
+# 32 for each block hold 4096 rows: 1800 of the longest reference (240 s), the text, 75 + 4.5 a character of speech.
 KV_PAGES = 512
 Q8_CARD_GB = 73.0  # Zyphra's figures: the 8-bit weights take 73 GiB of the card, the 4-bit ones 40
 LOOK_S = 0.25
