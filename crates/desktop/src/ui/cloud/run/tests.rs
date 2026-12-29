@@ -14,6 +14,7 @@ use std::path::Path;
 mod begun;
 mod books;
 mod dub;
+#[cfg(unix)]
 mod endings;
 mod joined;
 mod refusals;
@@ -411,6 +412,11 @@ impl Stage {
         names
     }
 
+    fn files(&self, id: u64) -> usize {
+        let names = self.away_folder(id).read_dir().into_iter().flatten().map(|(_, entry)| entry.file_name());
+        names.filter(|name| name.to_string_lossy().starts_with("out-")).count()
+    }
+
     fn error(&self, id: u64) -> (Status, Option<&str>) {
         (self.item(id).status, self.item(id).error.as_deref())
     }
@@ -433,11 +439,6 @@ impl Stage {
         for folder in books.chain([outputs]) {
             std::fs::set_permissions(&folder, std::fs::Permissions::from_mode(mode)).unwrap();
         }
-    }
-
-    fn files(&self, id: u64) -> usize {
-        let names = self.away_folder(id).read_dir().into_iter().flatten().map(|(_, entry)| entry.file_name());
-        names.filter(|name| name.to_string_lossy().starts_with("out-")).count()
     }
 
     /// All of `made` is here and could not be put in place. The app starts again once the server has deleted its copy.
@@ -582,6 +583,40 @@ fn a_damaged_file_that_cannot_be_fetched_again_says_so() {
     t.hears(Ok(vec![]));
     t.steps();
     assert_eq!((t.error(id), t.outputs().len()), ((Status::Done, Some(CUT_OFF)), 2));
+}
+
+#[test]
+fn a_cancelled_item_with_nothing_here_ends_with_its_note() {
+    let (mut t, id) = Stage::started("ends-empty");
+    another_licence(&mut t);
+    cancel(&mut t.s, id);
+    let note = "This job belongs to another licence. It goes on in the cloud.";
+    assert_eq!((t.error(id), t.away_folder(id).exists()), ((Status::Stopped, Some(note)), false));
+}
+
+#[test]
+fn a_cut_off_file_says_so_also_when_the_job_ended() {
+    let (mut t, id) = Stage::started("ends-cut");
+    t.hears(Ok(vec![View { state: State::Making, ..made(2) }]));
+    t.steps();
+    t.away_folder(id).join("out-0000.wav").write("short").unwrap();
+    t.hears(Ok(vec![view(State::Cancelled, 9)]));
+    t.steps();
+    assert_eq!((t.error(id), t.away(id).unreported), ((Status::Done, Some(CUT_OFF)), false));
+}
+
+#[test]
+fn a_cut_off_file_that_the_server_has_no_more_says_so() {
+    let (mut t, id) = Stage::started("gone-cut");
+    t.hears(Ok(vec![made(2)]));
+    t.run(At::Step(id));
+    t.run(At::Step(id));
+    t.away_folder(id).join("out-0000.wav").write("short").unwrap();
+    t.run(At::Step(id));
+    let mut t = t.restarted();
+    t.hears(Ok(vec![]));
+    t.steps();
+    assert_eq!(t.error(id), (Status::Done, Some(CUT_OFF)));
 }
 
 #[test]

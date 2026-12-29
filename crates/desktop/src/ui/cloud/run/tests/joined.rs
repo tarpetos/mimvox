@@ -816,6 +816,7 @@ fn a_joined_result_with_a_damaged_part_says_so_and_the_server_keeps_its_copy() {
     assert_eq!((t.error(id), t.away(id).unreported), ((Status::Done, Some(CUT_OFF)), false));
 }
 
+#[cfg(unix)]
 pub(super) fn three_parts(name: &str) -> ((Stage, u64), View) {
     let (t, id) = split(name, "wav");
     let all = all_made(&t, 2);

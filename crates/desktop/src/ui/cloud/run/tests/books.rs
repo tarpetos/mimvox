@@ -832,6 +832,7 @@ fn the_last_copy_of_a_chapter_is_never_cancelled_away() {
 }
 
 /// The first of two chapters is in its place, the second one is still to be fetched.
+#[cfg(unix)]
 pub(super) fn two_chapters(name: &str) -> ((Stage, u64), View) {
     let (mut t, id) = started(name, 2);
     hears(&mut t, with(State::Making, 2, &[0]));

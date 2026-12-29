@@ -142,7 +142,6 @@ fn waits_for_its_licence(t: &mut Stage, id: u64) {
     goes_on(t, id);
 }
 
-#[cfg(unix)]
 #[test]
 fn no_ending_loses_a_result_that_is_here() {
     let mut lost = Vec::new();
@@ -202,7 +201,6 @@ fn no_ending_loses_a_result_that_is_here() {
     assert!(lost.is_empty(), "{} roads:\n{}", lost.len(), lost.join("\n"));
 }
 
-#[cfg(unix)]
 #[test]
 fn a_held_ending_is_removed_only_after_a_yes() {
     for kind in ["text", "dub", "split"] {
@@ -225,41 +223,6 @@ fn a_held_ending_is_removed_only_after_a_yes() {
     }
 }
 
-#[test]
-fn a_cancelled_item_with_nothing_here_ends_with_its_note() {
-    let (mut t, id) = Stage::started("ends-empty");
-    another_licence(&mut t);
-    cancel(&mut t.s, id);
-    let note = "This job belongs to another licence. It goes on in the cloud.";
-    assert_eq!((t.error(id), t.away_folder(id).exists()), ((Status::Stopped, Some(note)), false));
-}
-
-#[test]
-fn a_cut_off_file_says_so_also_when_the_job_ended() {
-    let (mut t, id) = Stage::started("ends-cut");
-    t.hears(Ok(vec![View { state: State::Making, ..made(2) }]));
-    t.steps();
-    t.away_folder(id).join("out-0000.wav").write("short").unwrap();
-    t.hears(Ok(vec![view(State::Cancelled, 9)]));
-    t.steps();
-    assert_eq!((t.error(id), t.away(id).unreported), ((Status::Done, Some(CUT_OFF)), false));
-}
-
-#[test]
-fn a_cut_off_file_that_the_server_has_no_more_says_so() {
-    let (mut t, id) = Stage::started("gone-cut");
-    t.hears(Ok(vec![made(2)]));
-    t.run(At::Step(id));
-    t.run(At::Step(id));
-    t.away_folder(id).join("out-0000.wav").write("short").unwrap();
-    t.run(At::Step(id));
-    let mut t = t.restarted();
-    t.hears(Ok(vec![]));
-    t.steps();
-    assert_eq!(t.error(id), (Status::Done, Some(CUT_OFF)));
-}
-
-#[cfg(unix)]
 /// The sound is cut off while the app is closed, and the server then lists nothing.
 #[test]
 fn a_file_that_was_cut_off_before_a_restart_says_so_though_nothing_is_listed() {
