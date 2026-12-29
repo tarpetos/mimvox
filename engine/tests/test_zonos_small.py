@@ -43,7 +43,7 @@ moves = root / "port_is_taken"
 if moves.exists():
     moves.unlink()
     sys.exit("[Errno 98] error while attempting to bind on address: address already in use")
-KEY, lock = "Bearer " + os.environ["ZONOS3_API_KEYS"], threading.Lock()
+KEY, lock = "Bearer " + os.environ["ZONOS3_API_KEYS"], threading.Condition()
 at_work = most = 0
 stuck = False
 
@@ -85,6 +85,9 @@ class Handler(BaseHTTPRequestHandler):
         with lock:
             at_work += 1
             most = max(most, at_work)
+            lock.notify_all()
+            if said.startswith("together"):
+                lock.wait_for(lambda: most == int(args.max_streams), 30)
         time.sleep(30 if said == "long" else 0.4)
         with lock:
             at_work -= 1
@@ -166,10 +169,10 @@ def run(model, body, **kwargs):
 def test_blocks_are_made_together_by_a_server_that_ends_with_the_worker(model):
     async def body(client):
         await client.call("load")
-        return await asyncio.gather(*(client.call("synth", model.block(f"Line {i}.")) for i in range(16)))
+        return await asyncio.gather(*(client.call("synth", model.block(f"together {i}")) for i in range(16)))
 
     made = run(model, body)
-    assert [m["out"] for m in made] == [str(model.root / f"Line {i}..wav") for i in range(16)]
+    assert [m["out"] for m in made] == [str(model.root / f"together {i}.wav") for i in range(16)]
     assert all((m["sr"], m["duration_s"]) == (44100, 0.1) and Path(m["out"]).is_file() for m in made)
     assert int((model.weights / "most").read_text()) == 16
     started = model.started()
