@@ -24,7 +24,7 @@ chatterbox_model = "/abs/path/runtime/models/chatterbox" # ResembleAI/chatterbox
 zonos_model     = "/abs/path/runtime/models/zonos"     # Zyphra/ZONOS3-Mini-hf files (only with "zonos", 2.4 GB)
 dots_model      = "/abs/path/runtime/models/dots"      # dots-studio/dots.tts-mf-1step files (only with "dots", 5.2 GB)
 qwen_model      = "/abs/path/runtime/models/qwen"      # Qwen3-TTS 1.7B Base, and VoiceDesign in design/ (only with "qwen", 8.4 GB)
-zonos_small_model = "/abs/path/runtime/models/zonos_small" # zonos3/ of Zyphra/ZONOS3-Small (only with "zonos_small", 59 GB)
+zonos_small_model = "/abs/path/runtime/models/zonos_small" # zonos3/ of Zyphra/ZONOS3-Small (only with "zonos_small", 69 GB)
 
 [device]
 backend = "cuda"   # cuda | rocm | xpu | mps | cpu (detected by setup): the PyTorch build

@@ -131,11 +131,14 @@ beside OmniVoice, which is optional as well. Each runs in a worker process with 
 - **ZONOS3-Small.** `backends/zonos_small_worker.py` starts Zyphra's own server (`zonos3.serve`) on a free port of
   127.0.0.1 with a key made for that start, and sends it up to 16 pieces together. Before loading, the engine asks
   `nvidia-smi` for the card: without Linux and an NVIDIA card of compute capability 9.0 (H100, H200) with 40 GB the
-  request fails with `not_ready`, and nothing moves to the processor. The 8-bit weights are used from 73 GB, the 4-bit
+  request fails with `not_ready`, and nothing moves to the processor. The first card `nvidia-smi` lists counts, whatever
+  `CUDA_VISIBLE_DEVICES` says. The 8-bit weights are used from 73 GB, the 4-bit
   ones below. The first start compiles kernels, so a load may take up to 30 minutes before it counts as failed; they stay
   in `cache/kernels` of the model's folder (`QUACK_CACHE_DIR`), other files in `cache` (`XDG_CACHE_HOME`): with a
-  read-only model folder set both. Square brackets in the text go as round ones, because the server takes them for
-  directions. `auto` never picks this model. All of it follows Zyphra's figures and code: Mimvox has not run the model.
+  read-only model folder set both. While it waits, the worker asks the server's `/health` every 10 s and ends both after
+  two bad answers; the engine then starts them again for the same pieces. Speech that ran to its longest length is made
+  once more. Brackets of other kinds in the text go as round ones, because the server takes them for
+  directions. `auto` never picks this model: where only it speaks the language, the error says to name it. All of it follows Zyphra's figures and code: Mimvox has not run the model.
 - **Chatterbox's decoding loop.** On the `cuda` device (NVIDIA, and AMD's ROCm build) its language model runs in fp16 (the same speech tokens as fp32 on every
   test sentence) through `backends/chatterbox_fast.py`: a static KV cache, SDPA attention and one CUDA-graph replay per
   token, over the smallest of a few cache lengths that holds the tokens so far. The library's own loop turns every layer

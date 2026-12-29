@@ -167,7 +167,7 @@ options (all of them: `./setup.sh --help`):
 | `--move-to DIR` | Move an existing install to `DIR` (see below). |
 | `--better-translation no` | Leave out the better translation model (Hy-MT3 7B); `yes` adds it also without a GPU. |
 | `--components LIST` | Install exactly these parts (`speech`, at least one voice-cloning model of `omnivoice,voxcpm,chatterbox,zonos,dots,qwen,zonos_small`, and any of `training,translation,better_translation,native_accent,music_removal,better_noise_removal,omniasr,tracks,ukrainian`); later runs keep the same set. |
-| `--add LIST` | Add parts to an existing install. `zonos_small` is refused on a computer that cannot run it; only `--components` installs it anyway, for a disk that another computer will use. |
+| `--add LIST` | Add parts to an existing install. `zonos_small` is refused on a computer that cannot run it; only `--components` installs it anyway, for a disk that another computer will use (with `--backend cuda` when this one has no NVIDIA card). |
 | `--remove LIST` | Delete these optional parts from an existing install (speech and the last voice-cloning model cannot be removed). |
 | `--skip-toolchain` | Install no toolchains or system packages (the app's own setup runs this way, with `--gui`). |
 
