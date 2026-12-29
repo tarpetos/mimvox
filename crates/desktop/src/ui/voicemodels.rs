@@ -125,14 +125,13 @@ impl NotHere {
 
     /// The reason with what the user can do.
     pub fn said(self, has_cloud: bool) -> String {
-        if self.keeps_model {
-            return self.why;
-        }
-        let next = match (self.can_install, has_cloud) {
-            (true, true) => t("speak.model_or_send_or_choose"),
-            (true, false) => t("speak.model_or_choose"),
-            (false, true) => t("speak.model_send_or_choose"),
-            (false, false) => t("speak.model_choose"),
+        let next = match (self.keeps_model, self.can_install, has_cloud) {
+            (true, _, true) => t("speak.model_cloud_can"),
+            (true, _, false) => return self.why,
+            (false, true, true) => t("speak.model_or_send_or_choose"),
+            (false, true, false) => t("speak.model_or_choose"),
+            (false, false, true) => t("speak.model_send_or_choose"),
+            (false, false, false) => t("speak.model_choose"),
         };
         format!("{} {next}", self.why)
     }
@@ -141,7 +140,9 @@ impl NotHere {
 /// `None` also while the engine has not told its models.
 pub(super) fn not_here(s: &AppState, id: &str) -> Option<NotHere> {
     let is_ready = s.shell.speech_models.iter().any(|m| m.id == id);
-    if is_ready || s.shell.speech_models.is_empty() || !setuprun::SPEECH_MODELS.contains(&id) {
+    // An engine without any voice model has only missing ones to tell.
+    let is_told = !(s.shell.speech_models.is_empty() && s.shell.speech_models_missing.is_empty());
+    if is_ready || !is_told || !setuprun::SPEECH_MODELS.contains(&id) {
         return None;
     }
     let name = super::speak::model_label(s, id);
@@ -166,12 +167,13 @@ pub(super) fn menu_opened(s: &mut AppState) {
 /// Why the job's row of the queue cannot be made here. Only a text can be given another model.
 pub(super) fn row_lacks(s: &AppState, kind: super::queue::Kind, model: &str) -> Option<String> {
     use super::queue::Kind as Row;
-    let lack = match kind {
-        Row::Speak => not_here(s, model)?,
-        Row::Book | Row::Dub => not_here(s, model)?.keeps_model(),
+    let (kind, lack) = match kind {
+        Row::Speak => (Kind::Speak, not_here(s, model)?),
+        Row::Book => (Kind::Book, not_here(s, model)?.keeps_model()),
+        Row::Dub => (Kind::Dub, not_here(s, model)?.keeps_model()),
         _ => return None,
     };
-    Some(lack.said(cloud::may_sell(s, Kind::Speak, model)))
+    Some(lack.said(cloud::may_sell(s, kind, model)))
 }
 
 /// Of a computer with an NVIDIA H100: 188 s of speech in 15.7 s.
@@ -275,6 +277,30 @@ mod tests {
         s.shell.speech_models_missing.clear();
         s.shell.components_off = vec!["zonos_small".into()];
         assert!(says(&s, false).starts_with("ZONOS3-Small is turned off. Turn it on in Settings > Modules."));
+    }
+
+    #[test]
+    fn a_model_is_refused_also_when_no_voice_model_is_installed() {
+        let mut s = small_missing();
+        s.shell.speech_models_missing[0].id = "voxcpm".into();
+        s.shell.speech_models.clear();
+        assert!(not_here(&s, "voxcpm").is_some());
+        s.shell.speech_models_missing.clear();
+        assert!(not_here(&s, "voxcpm").is_none(), "the engine has not told yet");
+    }
+
+    #[cfg(not(feature = "appstore"))]
+    #[test]
+    fn a_begun_book_says_that_the_cloud_can_make_it_only_where_it_can() {
+        use super::super::queue::Kind as Row;
+        const WHY: &str =
+            "ZONOS3-Small cannot run on this computer: it needs Linux and an NVIDIA H100-class graphics card.";
+        let mut s = small_missing();
+        cloud::demo(&mut s);
+        assert_eq!(row_lacks(&s, Row::Book, "zonos_small"), Some(format!("{WHY} The cloud can make it.")));
+        assert_eq!(row_lacks(&s, Row::Dub, "zonos_small").as_deref(), Some(WHY), "no dub is sold with it");
+        cloud::demo_closed(&mut s);
+        assert_eq!(row_lacks(&s, Row::Book, "zonos_small").as_deref(), Some(WHY));
     }
 
     #[cfg(not(feature = "appstore"))]

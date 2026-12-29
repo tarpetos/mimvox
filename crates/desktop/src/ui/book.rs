@@ -1873,7 +1873,8 @@ fn not_here(s: &AppState) -> Option<voicemodels::NotHere> {
 }
 
 fn refuses_here(s: &mut AppState) -> bool {
-    let why = not_here(s).map(|lack| lack.said(false));
+    let has_cloud = || order(s).is_some_and(|order| chooser::may_be_offered(s, &order));
+    let why = not_here(s).map(|lack| lack.said(has_cloud()));
     why.map(|why| shell::toast(s, Tone::Warning, why)).is_some()
 }
 

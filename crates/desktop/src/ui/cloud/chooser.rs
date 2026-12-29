@@ -404,7 +404,7 @@ fn offer(s: &AppState, order: &Order, place: Where) -> Option<Offer> {
 }
 
 /// The cloud makes it, or the prices are not known yet.
-fn may_be_offered(s: &AppState, order: &Order) -> bool {
+pub fn may_be_offered(s: &AppState, order: &Order) -> bool {
     s.cloud.prices.is_none() && may_make(s, &order.model)
         || !offers(s, order.kind, &order.model, &order.parts).is_empty()
 }

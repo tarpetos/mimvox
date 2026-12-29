@@ -91,7 +91,7 @@ installed by the app itself on the first start, in its window; there is no scrip
    | ZONOS3-Mini | 2.7 GB | Voice cloning in 43 languages, faster than OmniVoice on an RTX 4070; can whisper, shout and sound sad, happy or angry |
    | dots.tts | 5.6 GB | Voice cloning in 53 languages, about 2 times slower than OmniVoice |
    | Qwen3-TTS | 8.9 GB | Voice cloning in 10 languages and new voices from a description, about 3 times slower than OmniVoice |
-   | ZONOS3-Small | 69 GB | Voice cloning in 70 languages, for a server: needs Linux and an NVIDIA H100-class card with 80 GB (40 GB at lower precision), so most computers cannot run it. These are its maker's figures; Mimvox has not tested it |
+   | ZONOS3-Small | 69 GB | Voice cloning in 70 languages, for a server: needs Linux and an NVIDIA H100-class card with 80 GB (40 GB at lower precision), so most computers cannot run it. These figures are its maker's; Mimvox has run it only on rented NVIDIA H100 machines |
    | Voice training | 5.3 GB | Voice > Train; voice match and Edit's Convert voice for trained voices (Applio/RVC) |
    | Translation | 1.6 GB | Edit's Translate & dub (Hy-MT3 1.8B) |
    | Better translation | 5.4 GB | fewer mistranslations (Hy-MT3 7B); installed only with an NVIDIA, AMD or Intel GPU |
@@ -2200,7 +2200,7 @@ need at least one of these, from **Settings** > **Modules**:
 | VoxCPM2 | 6.1 GB | 30; also makes voices in Design, in all 70 languages when dots.tts is installed too |
 | Chatterbox | 4 GB | 23 |
 | Qwen3-TTS | 8.9 GB | 10; also makes voices in Design, in all 70 languages when dots.tts is installed too |
-| ZONOS3-Small | 69 GB | 70; needs an NVIDIA H100-class card with 80 GB (40 GB at lower precision) and Linux, by its maker's figures, not tested by Mimvox |
+| ZONOS3-Small | 69 GB | 70; needs an NVIDIA H100-class card with 80 GB (40 GB at lower precision) and Linux, by its maker's figures; Mimvox has run it only on rented H100 machines |
 
 Without a licence the app also shows a small card about it in the corner: at most once a day, 5 to 10 minutes after the
 start, and never while the app is working. **Don't show again** puts it away for good.
