@@ -2189,7 +2189,7 @@ class Setup:
             "zonos": "ZONOS3-Mini voice cloning",
             "dots": "dots.tts voice cloning",
             "qwen": "Qwen3-TTS voice cloning",
-            "zonos_small": "ZONOS3-Small voice cloning (not tested by Mimvox)",
+            "zonos_small": "ZONOS3-Small voice cloning (maker's figures; Mimvox ran it only on rented NVIDIA H100s)",
             "cast": "character voices for books (Gemma 4 12B)",
         }
         parts = []
