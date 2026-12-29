@@ -103,7 +103,8 @@ def files(setup: ModuleType) -> Iterator[dict[str, object]]:
             if not any(fnmatch.fnmatch(path, p) for p in APPLIO_UNUSED):
                 yield applio.entry("training", path, f"applio/{here}/{name}")
 
-    for name, spec in setup.CLONE_MODELS.items():
+    for name in (n for n in setup.CLONE_MODELS if n not in setup.SPECIAL_HARDWARE):
+        spec = setup.CLONE_MODELS[name]
         for part in setup.clone_downloads(spec):
             repo = Repo(part["repo"], part["revision"])
             folder = "/".join(filter(None, ("models", name, part.get("folder"))))
@@ -128,7 +129,11 @@ def files(setup: ModuleType) -> Iterator[dict[str, object]]:
 def main() -> None:
     setup = load_setup()
     listed = list(files(setup))
-    stamps = {name: [f"models/{name}/{setup.CLONE_STAMP}"] for name in setup.CLONE_MODELS}
+    stamps = {
+        name: [f"models/{name}/{setup.CLONE_STAMP}"]
+        for name in setup.CLONE_MODELS
+        if name not in setup.SPECIAL_HARDWARE
+    }
     stamps["native_accent"] = [f"models/chatterbox/{setup.CONVERTER_STAMP}"]
     stamps["ukrainian"] = [f"models/{setup.HOLOS_DIR}/{setup.HOLOS_STAMP}"]
     for f in listed:
@@ -138,8 +143,8 @@ def main() -> None:
     totals: dict[str, int] = {}
     for f in listed:
         totals[str(f["component"])] = totals.get(str(f["component"]), 0) + int(str(f["size"]))
-    for name in setup.COMPONENTS:
-        print(f"{name:22} {totals[name] / 1e9:6.2f} GB")
+    for name, size in totals.items():
+        print(f"{name:22} {size / 1e9:6.2f} GB")
 
 
 if __name__ == "__main__":

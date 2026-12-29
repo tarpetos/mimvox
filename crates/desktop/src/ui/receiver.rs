@@ -112,9 +112,10 @@ pub fn code_is_enough(s: &AppState) -> bool {
     s.receiver.meeting.is_some()
 }
 
-/// The parts of setup a receiver uses beside the engine: a host is in Commercial mode and sends no other model's work.
+/// The parts of setup a receiver uses beside the engine: a host is in Commercial mode and sends no other model's work,
+/// nor that of a model which works on many blocks at once.
 pub fn needs(id: &str) -> bool {
-    licence::allowed(id) || id == "training"
+    licence::allowed(id) && !setuprun::SPECIAL_HARDWARE.contains(&id) || id == "training"
 }
 
 /// What a part is for on this computer.
@@ -816,7 +817,7 @@ fn new_code_ask(s: &AppState, p: Palette) -> El {
 }
 
 fn models_card(s: &AppState, p: Palette) -> El {
-    let useful = || setuprun::COMPONENTS.iter().filter(|c| licence::allowed(c.id));
+    let useful = || setuprun::COMPONENTS.iter().filter(|c| needs(c.id) && c.id != "training");
     let models: Vec<El> = useful()
         .filter(|c| modules::status(s, c.id) == modules::Status::On)
         .map(|c| badge(p, &c.label(), Tone::Neutral))

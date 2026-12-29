@@ -307,7 +307,7 @@ pub fn allowed(id: &str) -> bool {
 }
 
 fn allowed_models(s: &AppState) -> impl Iterator<Item = &'static str> {
-    SPEECH_MODELS.into_iter().filter(|id| !forbidden(s, id))
+    SPEECH_MODELS.iter().copied().filter(|id| !forbidden(s, id))
 }
 
 pub fn makes_personal(s: &AppState) -> bool {
@@ -1166,9 +1166,11 @@ fn models_said(s: &AppState) -> (String, Vec<String>) {
     let join = |names: Vec<String>| names.join(&t("common.list_separator"));
     let with = |status| join(allowed_models(s).filter(|id| modules::status(s, id) == status).map(name).collect());
     let known = parts_known(s);
-    let all = allowed_models(s).map(|id| {
+    let all = allowed_models(s).filter_map(|id| {
         let here = known && modules::status(s, id) != modules::Status::Missing;
-        if here { name(id) } else { setuprun::with_size(&name(id), setuprun::measured(s, id)) }
+        let offered = !setuprun::SPECIAL_HARDWARE.contains(&id);
+        let with_size = || setuprun::with_size(&name(id), setuprun::measured(s, id));
+        if here { Some(name(id)) } else { offered.then(with_size) }
     });
     let needed = tf("licence.models", &[("models", &join(all.collect()))]);
     if !known {
@@ -2217,6 +2219,16 @@ mod tests {
         }
     }
 
+    #[cfg(not(feature = "appstore"))]
+    #[test]
+    fn a_model_most_computers_cannot_run_is_named_only_where_it_is_installed() {
+        for (scene, button) in SOLD {
+            let said = models_said(scene, button, |s| demo_models(s, &["zonos_small"]));
+            assert!(said[0].ends_with("Qwen3-TTS · 8.9 GB, ZONOS3-Small."), "{said:?}");
+            assert_eq!(said[1], "Installed and ready: ZONOS3-Small.");
+        }
+    }
+
     #[test]
     fn what_is_not_known_yet_is_not_said() {
         for (scene, button) in SOLD {
@@ -2288,6 +2300,7 @@ mod tests {
     fn the_models_offered_are_the_ones_the_api_names() {
         let mut offered: Vec<_> = allowed_models(&AppState::default()).collect();
         let mut named = mimvox_api::commercial_voice_models();
+        named.retain(|id| !crate::flavour::APP_STORE || !setuprun::SPECIAL_HARDWARE.contains(&id.as_str()));
         offered.sort();
         named.sort();
         assert_eq!(offered, named);
@@ -2411,7 +2424,7 @@ mod tests {
             assert_eq!(personal_only(&s, Item::Model(id)), Some(crate::i18n::t(why)), "{id}");
             assert_eq!(personal_only(&personal, Item::Model(id)), None, "{id}");
         }
-        for id in ["auto", "voxcpm", "chatterbox", "zonos", "dots", "qwen"] {
+        for id in ["auto", "voxcpm", "chatterbox", "zonos", "dots", "qwen", "zonos_small"] {
             assert_eq!(personal_only(&s, Item::Model(id)), None, "{id}");
         }
         for c in super::super::setuprun::COMPONENTS {

@@ -1728,6 +1728,7 @@ fn model_help(id: &str) -> String {
         "zonos" => t("speak.model_zonos"),
         "dots" => t("speak.model_dots"),
         "qwen" => t("speak.model_qwen"),
+        "zonos_small" => t("speak.model_zonos_small"),
         _ => String::new(),
     }
 }

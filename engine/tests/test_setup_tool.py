@@ -732,6 +732,77 @@ def test_better_noise_removal_needs_a_graphics_card(tmp_path):
     assert "better_noise_removal" not in s.components
 
 
+H100 = setup.Gpu("cuda", "NVIDIA H100 PCIe", 79.6, "nvidia", "9.0")
+SMALL_CARDS = [
+    setup.Gpu("cpu"),
+    setup.Gpu("cuda", "GeForce RTX 4090", 24.0, "nvidia", "8.9"),
+    setup.Gpu("cuda", "NVIDIA RTX PRO 6000", 95.6, "nvidia", "12.0"),
+    setup.Gpu("rocm", "AMD Instinct MI300X", 192.0, "amd"),
+]
+
+
+def test_a_model_for_special_hardware_is_installed_only_when_asked(tmp_path):
+    s = make(tmp_path / "data", gpu=H100)
+    s.resolve_components(setup.parse_args([]))
+    assert "zonos_small" not in s.components
+    s.resolve_components(setup.parse_args(["--add", "zonos_small"]))
+    assert "zonos_small" in s.components
+
+
+@pytest.mark.parametrize("gpu", SMALL_CARDS)
+def test_a_computer_that_cannot_run_a_model_refuses_it_unless_forced(tmp_path, capsys, gpu):
+    s = make(tmp_path / "data", gpu=gpu)
+    named = "speech,zonos_small"
+    for refused in (["--add", "zonos_small"], ["--gui", "--components", named], ["--gui", "--add", "zonos_small"]):
+        with pytest.raises(setup.SetupError, match=r"H100-class.*69 GB of disk") as e:
+            s.resolve_components(setup.parse_args(refused))
+        assert setup.failure_kind(e.value, 1000.0) == "hardware"
+    s.resolve_components(setup.parse_args(["--components", named]))
+    assert s.components == {"speech", "zonos_small"} and "Installing it anyway" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(("plat", "arch"), [("windows", "x86_64"), ("macos", "arm64"), ("linux", "arm64")])
+def test_a_model_for_linux_is_refused_elsewhere(tmp_path, plat, arch):
+    s = make(tmp_path / "data", plat=plat, gpu=H100)
+    s.arch = arch
+    assert s.cannot_run("zonos_small") and s.cannot_run("zonos") is None
+
+
+def test_a_forced_model_stays_through_later_runs(tmp_path):
+    s = make(tmp_path / "data")
+    write_runtime(s, components=("speech", "omnivoice", "zonos_small"))
+    for args in ([], ["--add", "tracks"]):
+        s.resolve_components(setup.parse_args(args))
+        assert "zonos_small" in s.components
+
+
+@pytest.mark.parametrize(("vram", "experts"), [(79.6, "q8"), (0.0, "q8"), (47.5, "nvfp4")])
+def test_the_weights_of_zonos_small_fit_the_card(tmp_path, vram, experts):
+    s = make(tmp_path / "data", gpu=setup.Gpu("cuda", "H100", vram, "nvidia", "9.0"))
+    (part,) = s.clone_downloads("zonos_small")
+    assert [f for f in part["files"] if "experts" in f] == [f"zonos3/lm_experts_{experts}.safetensors"]
+    assert s.clone_required("zonos_small")[-1] == f"zonos3/lm_experts_{experts}.safetensors"
+    assert s.clone_required("zonos") == setup.CLONE_MODELS["zonos"]["required"]
+
+
+def test_zonos_small_has_a_python_and_torch_of_its_own(tmp_path):
+    s = make(tmp_path / "data", gpu=H100)
+    _venv, python, args = s._environments()["zonos_small"]
+    assert python == "3.12" and "torch==2.11.0" in args and "torchaudio==2.11.0" not in args
+    assert "https://download.pytorch.org/whl/cu128" in args
+    assert s._environments()["zonos"][1] == setup.ENGINE_PYTHON
+
+
+def test_the_size_of_a_model_this_computer_cannot_run_is_not_asked_for(tmp_path, monkeypatch):
+    s, asked = make(tmp_path / "data"), []
+    monkeypatch.setattr(s, "step_bytes", lambda step, _with_engine: asked.append(step) or 0)
+    assert s.component_gb()["zonos_small"] == 69.0
+    assert asked and not [step for step in asked if step.startswith("zonos_small")]
+    s.gpu = H100
+    s.component_gb()
+    assert {"zonos_small_env", "zonos_small_models"} <= set(asked)
+
+
 def test_omnivoice_is_installed_when_no_voice_model_is_chosen(tmp_path):
     s = make(tmp_path / "data")
     s.resolve_components(setup.parse_args(["--components", "speech,training"]))

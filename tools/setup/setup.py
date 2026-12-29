@@ -272,6 +272,21 @@ QWEN_FILES = (
     "tokenizer_config.json",
     "vocab.json",
 )
+ZONOS_SMALL_FILES = tuple(
+    f"zonos3/{name}"
+    for name in (
+        "config.json",
+        "manifest.json",
+        "tokenizer.json",
+        "lm_dense.safetensors",
+        "codec_decoder.safetensors",
+        "codec_encoder.safetensors",
+        "refcomp.safetensors",
+        "teacher.safetensors",
+        "wave_encoder.safetensors",
+    )
+)
+ZONOS_SMALL_EXPERTS = ("zonos3/lm_experts_q8.safetensors", "zonos3/lm_experts_nvfp4.safetensors")
 # Chatterbox's watermarker imports pkg_resources, which setuptools 82 drops.
 CLONE_MODELS = {
     "voxcpm": {
@@ -391,7 +406,29 @@ CLONE_MODELS = {
             "design/config.json",
         ),
     },
+    "zonos_small": {
+        "label": "ZONOS3-Small",
+        "python": "3.12",
+        "torch": ("torch==2.11.0",),
+        # Zyphra's engine (Apache-2.0) at one commit; it asks for NVIDIA's CuTe, whose licence its users accept.
+        "packages": (
+            "zonos3[server] @ https://github.com/Zyphra/ZONOS3-Small/archive/afdf4d000d1423b11fca777fa0a9ed2958ef740c.zip",
+            "huggingface-hub==0.36.2",
+            "num2words==0.5.14",
+        ),
+        "platforms": ("x86_64-manylinux_2_28",),
+        "repo": "Zyphra/ZONOS3-Small",
+        "revision": "39209811e793187767dc8cd633aee2314c5b44ae",
+        "files": (*ZONOS_SMALL_FILES, ZONOS_SMALL_EXPERTS[0], "NOTICE", "LICENSE*"),
+        "required": ZONOS_SMALL_FILES,
+        # Zyphra's figures: 73 GiB of the card with the 8-bit experts, 40 with the 4-bit ones. Its GPU code is built
+        # for compute capability 9.0 alone (H100, H200).
+        "needs": {"card_gb": 40, "capability": "9", "disk_gb": 69, "large_card_gb": 73},
+    },
 }
+# For computers few people have: never installed unless it is asked for by name, and in no build that carries the
+# models or tries them out on a common machine.
+SPECIAL_HARDWARE = tuple(name for name, spec in CLONE_MODELS.items() if "needs" in spec)
 CLONE_STAMP = ".mimvox-setup-ok"
 
 WHISPER_MODEL = "turbo"
@@ -624,9 +661,10 @@ COMPONENTS = (
     "zonos",
     "dots",
     "qwen",
+    "zonos_small",  # only on Linux with an NVIDIA H100-class card
     "cast",  # Gemma 4 12B and llama.cpp: Book mode reads each character's lines in a man's or woman's voice
 )
-SPEECH_MODELS = ("omnivoice", "voxcpm", "chatterbox", "zonos", "dots", "qwen")
+SPEECH_MODELS = ("omnivoice", "voxcpm", "chatterbox", "zonos", "dots", "qwen", "zonos_small")
 # The other computer writes down and cleans the clips it sends to a receiver.
 NOT_ON_RECEIVER = ("whisper", "denoise")
 STEP_COMPONENTS = {
@@ -793,7 +831,7 @@ class SetupError(RuntimeError):
 
 def failure_kind(error: BaseException, free_gb: float) -> str:
     """What the app says about a failed step (the message itself goes to the log): ``server``, ``disk``, ``busy``,
-    ``incomplete`` or ``other``."""
+    ``incomplete``, ``hardware`` or ``other``."""
     chain: list[BaseException] = []
     cause: BaseException | None = error
     while cause is not None and cause not in chain:
@@ -1688,9 +1726,40 @@ class Setup:
             hf_bytes(
                 part["repo"], self.clone_models_dir(name) / part.get("folder", ""), part["files"], part["revision"]
             )
-            for part in clone_downloads(spec)
+            for part in self.clone_downloads(name)
         ]
         return total((*sizes, url_bytes(spec["after_url"]) if spec.get("after_url") else 0))
+
+    def clone_downloads(self, name: str) -> list[Mapping[str, Any]]:
+        spec = CLONE_MODELS[name]
+        if name != "zonos_small" or not 0 < self.gpu.vram_gb < spec["needs"]["large_card_gb"]:
+            return clone_downloads(spec)
+        large, small = ZONOS_SMALL_EXPERTS
+        return [{**spec, "files": tuple(small if f == large else f for f in spec["files"])}]
+
+    def clone_required(self, name: str) -> tuple[str, ...]:
+        experts = [f for part in self.clone_downloads(name) for f in part["files"] if f in ZONOS_SMALL_EXPERTS]
+        return (*CLONE_MODELS[name]["required"], *experts)
+
+    def cannot_run(self, component: str) -> str | None:
+        """Why this computer cannot run a component of SPECIAL_HARDWARE."""
+        if component not in SPECIAL_HARDWARE:
+            return None
+        needs, gpu = CLONE_MODELS[component]["needs"], self.gpu
+        if (
+            self.plat == "linux"
+            and self.arch == "x86_64"
+            and gpu.backend == "cuda"
+            and gpu.vram_gb >= needs["card_gb"]
+            and gpu.arch.split(".")[0] == needs["capability"]
+        ):
+            return None
+        here = f"{self.plat} {self.arch}, {gpu.name or 'no NVIDIA card'}{gpu.size()}"
+        return (
+            f"{CLONE_MODELS[component]['label']} needs Linux (x86-64) and an NVIDIA H100-class card with 80 GB of "
+            f"memory ({needs['card_gb']} GB at lower precision), and about {needs['disk_gb']} GB of disk. "
+            f"This computer cannot run it ({here})."
+        )
 
     def component_steps(self, component: str) -> list[str]:
         left_out = NOT_ON_RECEIVER if self.receiver else ()
@@ -1717,10 +1786,13 @@ class Setup:
         """What installing each missing component writes, or removing an installed one frees; without those whose size
         is not known."""
         installed = previous_components(self.data_dir) or set()
-        missing = self.missing_gb(c for c in COMPONENTS if c not in installed)
+        useless = {c for c in SPECIAL_HARDWARE if c not in installed and self.cannot_run(c)}
+        missing = self.missing_gb(c for c in COMPONENTS if c not in installed and c not in useless)
         out: dict[str, float] = {}
         for component in COMPONENTS:
-            if component not in installed:
+            if component in useless:  # its packages do not resolve on other systems
+                out[component] = float(CLONE_MODELS[component]["needs"]["disk_gb"])
+            elif component not in installed:
                 sizes = [missing.get(step, 0.0) for step in self.component_steps(component)]
                 if None not in sizes:
                     out[component] = sum(size or 0.0 for size in sizes)
@@ -2024,9 +2096,11 @@ class Setup:
         return shutil.disk_usage(self._existing_parent(self.data_dir)).free / 1e9
 
     def resolve_components(self, args: argparse.Namespace) -> None:
-        """``--components``, else what an earlier run installed, else everything but better_noise_removal, omniasr and
-        tracks (better_translation only with an NVIDIA, AMD or Intel GPU); then ``--add``, ``--better-translation`` and
-        ``--no-zero-shot-vc``. ``speech`` is always in; better_noise_removal never without a graphics card."""
+        """``--components``, else what an earlier run installed, else everything but better_noise_removal, omniasr,
+        tracks and SPECIAL_HARDWARE (better_translation only with an NVIDIA, AMD or Intel GPU); then ``--add``,
+        ``--better-translation`` and ``--no-zero-shot-vc``. ``speech`` is always in; better_noise_removal never without
+        a graphics card. A component this computer cannot run is refused, unless ``--components`` names it outside the
+        app (to prepare a disk for another computer) or it is installed already."""
 
         def parse(value: str) -> set[str]:
             items = {x.strip() for x in value.split(",") if x.strip()}
@@ -2046,7 +2120,7 @@ class Setup:
             # an older setup (after a downgrade) drops the components it does not know from runtime.toml
             chosen = set(previous) | {n for n in CLONE_MODELS if (self.clone_models_dir(n) / CLONE_STAMP).is_file()}
         else:
-            chosen = set(COMPONENTS) - {"better_noise_removal", "omniasr", "tracks"}
+            chosen = set(COMPONENTS) - {"better_noise_removal", "omniasr", "tracks", *SPECIAL_HARDWARE}
         if (
             "better_translation" in chosen
             and self.gpu.backend not in GPU_BACKENDS
@@ -2072,6 +2146,14 @@ class Setup:
                 "Better noise removal left out: it runs on a graphics card only; the built-in noise removal cleans "
                 "takes."
             )
+        forced = parse(args.components) if args.components and not args.gui else set()
+        here = {n for n in SPECIAL_HARDWARE if (self.clone_models_dir(n) / CLONE_STAMP).is_file()} | (previous or set())
+        for name in SPECIAL_HARDWARE:
+            why = self.cannot_run(name) if name in chosen - here else None
+            if why and name not in forced:
+                raise SetupError(f"{why} --components with {name} installs it anyway.", kind="hardware")
+            if why:
+                warn(f"{why} Installing it anyway, as --components names it.")
         if previous is not None and self._has(self.omnivoice_model, OMNIVOICE_REQUIRED):
             chosen.add("omnivoice")
         if not chosen & set(SPEECH_MODELS):
@@ -2107,6 +2189,7 @@ class Setup:
             "zonos": "ZONOS3-Mini voice cloning",
             "dots": "dots.tts voice cloning",
             "qwen": "Qwen3-TTS voice cloning",
+            "zonos_small": "ZONOS3-Small voice cloning (not tested by Mimvox)",
             "cast": "character voices for books (Gemma 4 12B)",
         }
         parts = []
@@ -2528,8 +2611,14 @@ class Setup:
             **{
                 name: (
                     self.clone_venv(name),
-                    ENGINE_PYTHON,
-                    ["--compile-bytecode", *ENGINE_TORCH, *spec["packages"], *lock_args(name), *torch],
+                    spec.get("python", ENGINE_PYTHON),
+                    [
+                        "--compile-bytecode",
+                        *spec.get("torch", ENGINE_TORCH),
+                        *spec["packages"],
+                        *lock_args(name),
+                        *torch,
+                    ],
                 )
                 for name, spec in CLONE_MODELS.items()
             },
@@ -3277,7 +3366,7 @@ class Setup:
         spec = CLONE_MODELS[name]
         label = f"{spec['label']} environment"
         stamp_value = (
-            f"{' '.join(ENGINE_TORCH)} {' '.join((*spec['packages'], *spec.get('no_deps', ())))} "
+            f"{' '.join(spec.get('torch', ENGINE_TORCH))} {' '.join((*spec['packages'], *spec.get('no_deps', ())))} "
             f"{self._device_stamp()} {self.plat} {lock_stamp(name)}"
         )
 
@@ -3293,7 +3382,8 @@ class Setup:
                 )
             return True
 
-        self._venv_step(label, self.clone_venv(name), ENGINE_PYTHON, stamp_value, install, self.runtime)
+        python = spec.get("python", ENGINE_PYTHON)
+        self._venv_step(label, self.clone_venv(name), python, stamp_value, install, self.runtime)
 
     def clone_models_step(self, name: str) -> None:
         spec = CLONE_MODELS[name]
@@ -3302,7 +3392,7 @@ class Setup:
             raise SetupError(f"The {spec['label']} environment is missing, so its model cannot be fetched.")
         target = self.clone_models_dir(name)
         stamp = target / CLONE_STAMP
-        downloads = clone_downloads(spec)
+        downloads, required = self.clone_downloads(name), self.clone_required(name)
         stamp_value = " + ".join(
             (*(f"{part['repo']}@{part['revision']}" for part in downloads), *filter(None, [spec.get("after")]))
         )
@@ -3322,11 +3412,7 @@ class Setup:
             if spec.get("after") and not zip_matches(unpacked.with_suffix(".zip"), unpacked):
                 _rmtree(unpacked.parent)
                 stamp.unlink(missing_ok=True)
-        if (
-            self._has(target, spec["required"])
-            and stamp.is_file()
-            and stamp.read_text(encoding="utf-8").strip() == stamp_value
-        ):
+        if self._has(target, required) and stamp.is_file() and stamp.read_text(encoding="utf-8").strip() == stamp_value:
             say(f"{spec['label']} model: present.")
             return
         expect_download(self._clone_models_bytes(name))
@@ -3346,7 +3432,7 @@ class Setup:
                 extra_env={"HF_HUB_DISABLE_XET": "1"},
                 retry=True,
             )
-        if not self._has(target, spec["required"]):
+        if not self._has(target, required):
             raise SetupError(
                 f"The {spec['repo']} download finished but files are missing; run this again.", kind="incomplete"
             )
@@ -3623,7 +3709,9 @@ class Setup:
             checks.append(("Ukrainian speech models", self.holos_models, (*HOLOS_FILES, HOLOS_STAMP)))
         for name, spec in CLONE_MODELS.items():
             if name in self.components:
-                checks.append((f"{spec['label']} model", self.clone_models_dir(name), (*spec["required"], CLONE_STAMP)))
+                checks.append(
+                    (f"{spec['label']} model", self.clone_models_dir(name), (*self.clone_required(name), CLONE_STAMP))
+                )
         for label, folder, files in checks:
             missing = [f for f in files if not (folder / f).is_file()]
             if missing:
@@ -3885,8 +3973,9 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
         "--components",
         metavar="LIST",
         help=f"what to install, comma separated ({', '.join(COMPONENTS)}; speech is always included). "
-        "Default: what an earlier run installed, else everything but better_noise_removal (better_translation only "
-        "with a GPU)",
+        "Default: what an earlier run installed, else everything but better_noise_removal, omniasr, tracks and "
+        "zonos_small (better_translation only with a GPU). zonos_small needs Linux and an NVIDIA H100-class card; "
+        "named here it is installed on any computer, with --add only where it can run",
     )
     parser.add_argument("--add", metavar="LIST", help="install these components in addition to the installed ones")
     parser.add_argument(
@@ -4162,8 +4251,8 @@ def remove_components(setup: Setup, value: str) -> int:
         return 1
     if not (setup.components & set(SPEECH_MODELS)) - set(items):
         say(
-            "Failed: at least one voice-cloning model (OmniVoice, VoxCPM2, Chatterbox, ZONOS3-Mini, dots.tts or "
-            "Qwen3-TTS) has to stay installed."
+            "Failed: at least one voice-cloning model (OmniVoice, VoxCPM2, Chatterbox, ZONOS3-Mini, dots.tts, "
+            "Qwen3-TTS or ZONOS3-Small) has to stay installed."
         )
         return 1
     labels = {

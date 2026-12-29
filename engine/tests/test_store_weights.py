@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -50,13 +51,33 @@ def test_every_file_with_a_hash_in_setup_is_listed_with_it():
     assert by_url[setup.LID_URL] == setup.LID_SHA256
 
 
+CARRIED = [name for name in setup.CLONE_MODELS if name not in setup.SPECIAL_HARDWARE]
+
+
 def test_every_voice_model_comes_from_the_commit_setup_names():
-    for name, spec in setup.CLONE_MODELS.items():
+    for name in CARRIED:
+        spec = setup.CLONE_MODELS[name]
         urls = [f["url"] for f in FILES if f["component"] == name]
         assert urls, name
         starts = tuple(f"{HUB}/{p['repo']}/resolve/{p['revision']}/" for p in setup.clone_downloads(spec))
         assert [u for u in urls if not u.startswith(starts)] == [], name
 
 
-def test_every_component_of_setup_has_files():
-    assert {f["component"] for f in FILES} == set(setup.COMPONENTS)
+def test_every_component_of_setup_but_those_for_special_hardware_has_files():
+    assert {f["component"] for f in FILES} == set(setup.COMPONENTS) - set(setup.SPECIAL_HARDWARE)
+
+
+def test_what_needs_special_hardware_is_in_no_build_and_no_check_of_a_common_computer():
+    assert setup.SPECIAL_HARDWARE == ("zonos_small",)
+
+    def names(path, start):
+        text = (ROOT / path).read_text(encoding="utf-8")
+        return re.findall(r'"(\w+)"', re.search(rf"{re.escape(start)}[^=]*= [\[(]([^)\]]*)[)\]]", text)[1])
+
+    assert set(names("scripts/build/stage_runtime.py", "\nOVERLAYS")) == {"holos", *CARRIED}
+    for checked in (names("tools/gpu/check.py", "\nMODELS"), names("crates/release-check/src/main.rs", "const MODELS")):
+        assert set(checked) == {"omnivoice", "holos", *CARRIED}
+    desktop = "crates/desktop/src/ui/setuprun.rs"
+    assert tuple(names(desktop, "const SPECIAL_HARDWARE")) == setup.SPECIAL_HARDWARE
+    for workflow in (ROOT / ".github" / "workflows").glob("*.yml"):
+        assert not [n for n in setup.SPECIAL_HARDWARE if n in workflow.read_text(encoding="utf-8")], workflow.name

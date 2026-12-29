@@ -33,7 +33,7 @@ def install(tmp_path, *names):
         weights = tmp_path / "models" / name
         weights.mkdir(parents=True)
         for f in (*model.required, clone.STAMP):
-            (weights / f).parent.mkdir(exist_ok=True)
+            (weights / f).parent.mkdir(parents=True, exist_ok=True)
             (weights / f).write_bytes(b"x")
         runtime["python"][name] = str(py)
         runtime["paths"][f"{name}_model"] = str(weights)
@@ -118,11 +118,18 @@ def test_every_language_is_spoken_without_omnivoice():
     assert OMNIVOICE.languages == frozenset().union(*(b.languages for b in clone._ALL))
 
 
+MEASURED = [b for b in clone._ALL if b.measured]
+
+
+def test_the_models_mimvox_has_not_measured():
+    assert [b.name for b in clone._ALL if not b.measured] == ["zonos_small"]
+
+
 def test_every_language_a_model_speaks_has_a_measured_status():
     from mimvox_engine.backends.omnivoice import OMNIVOICE
 
     quality = json.loads((Path(clone.__file__).parent / "voice_quality.json").read_text(encoding="utf-8"))
-    models = {b.name: b for b in (OMNIVOICE, *clone._ALL)}
+    models = {b.name: b for b in (OMNIVOICE, *MEASURED)}
     assert set(quality["speed"]) == set(models) and set(quality["languages"]) == set(OMNIVOICE.languages)
     for lang, by_model in quality["languages"].items():
         assert set(by_model) == set(models)
@@ -159,7 +166,7 @@ def test_auto_takes_the_clearest_installed_model(monkeypatch):
         for b in installed:
             monkeypatch.setattr(type(b), "available", lambda self: True)
         for lang, measured in quality["languages"].items():
-            found = [b.name for b in installed if lang in b.languages]
+            found = [b.name for b in installed if b.measured and lang in b.languages]
             best = min(rank.index(measured[name]["status"]) for name in found)
             equals = [name for name in found if rank.index(measured[name]["status"]) == best]
             picked = backends.for_language(lang).name
@@ -180,6 +187,17 @@ def test_setup_installs_what_the_engine_looks_for():
         assert setup.CLONE_STAMP == clone.STAMP
         assert b.name in setup.COMPONENTS
         assert spec["revision"] and len(spec["revision"]) == 40
+        needs = spec.get("needs")
+        assert (needs and (needs["card_gb"], needs["capability"], needs["disk_gb"])) == (
+            b.needs and (b.needs.card_gb, b.needs.capability, b.needs.disk_gb)
+        )
+
+
+def test_setup_and_the_worker_pick_the_same_weights_for_a_card():
+    setup = _setup_module()
+    worker = (Path(clone.__file__).with_name("zonos_small_worker.py")).read_text(encoding="utf-8")
+    large = setup.CLONE_MODELS["zonos_small"]["needs"]["large_card_gb"]
+    assert float(re.search(r"^Q8_CARD_GB = ([\d.]+)", worker, re.MULTILINE)[1]) == large
 
 
 @pytest.fixture
@@ -355,7 +373,7 @@ def test_every_environment_has_a_lock_that_agrees_with_setup():
         ),
         "holos": (*setup.ENGINE_TORCH, *setup.HOLOS_PACKAGES, *setup.HOLOS_NO_DEPS),
         "applio": (),
-        **{name: (*setup.ENGINE_TORCH, *spec["packages"]) for name, spec in setup.CLONE_MODELS.items()},
+        **{n: (*spec.get("torch", setup.ENGINE_TORCH), *spec["packages"]) for n, spec in setup.CLONE_MODELS.items()},
     }
     for env, packages in envs.items():
         lines = (setup.LOCKS / f"{env}.txt").read_text(encoding="utf-8").splitlines()

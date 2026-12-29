@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(os.environ.get("MAS_RUNTIME", ROOT / "dist" / "mas-runtime"))
 WORK = ROOT / "dist" / "mas-src" / "runtime"
 STUBS = Path(__file__).with_name("stubs")
-# Every model environment of setup but engine itself.
+# Every model environment of setup but engine itself and those of its SPECIAL_HARDWARE.
 OVERLAYS = ("holos", "chatterbox", "voxcpm", "zonos", "dots", "qwen")
 # Chatterbox's Gradio demo and Stanza's evaluation use these, Mimvox neither. GPL: g2p_en only names distance;
 # pykakasi is replaced by a stub.

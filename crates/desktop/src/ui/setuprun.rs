@@ -64,6 +64,7 @@ pub fn stopped_message(kind: Option<&str>) -> Said {
     match kind.map(str::to_owned) {
         Some(kind) if kind == "path_long" => Said::key("setup.stopped_path_long"),
         Some(kind) if kind == "path" => Said::key("setup.stopped_path"),
+        Some(kind) if kind == "hardware" => Said::key("setup.stopped_hardware"),
         Some(kind) => Said::new(move || tf("setup.stopped_because", &[("reason", &plain_reason(&kind))])),
         None => Said::key("setup.stopped_early"),
     }
@@ -115,7 +116,7 @@ impl Default for SetupRunState {
 
 /// Parts left out of a first setup until the user ticks them.
 #[cfg(not(feature = "appstore"))]
-const ASKED_FOR: [&str; 3] = ["better_noise_removal", "omniasr", "tracks"];
+const ASKED_FOR: [&str; 4] = ["better_noise_removal", "omniasr", "tracks", "zonos_small"];
 /// The App Store build offers about 6 GB first, enough for a voice and its training; everything is over 40 GB.
 #[cfg(feature = "appstore")]
 const ASKED_FOR: [&str; 14] = [
@@ -135,7 +136,7 @@ const ASKED_FOR: [&str; 14] = [
     "cast",
 ];
 
-/// Must match setup.py's COMPONENTS.
+/// Must match setup.py's COMPONENTS and SPECIAL_HARDWARE.
 pub struct Component {
     pub id: &'static str,
 }
@@ -150,6 +151,7 @@ impl Component {
             "zonos" => "ZONOS3-Mini".to_owned(),
             "dots" => "dots.tts".to_owned(),
             "qwen" => "Qwen3-TTS".to_owned(),
+            "zonos_small" => "ZONOS3-Small".to_owned(),
             "training" => t("components.training.name"),
             "translation" => t("components.translation.name"),
             "better_translation" => t("components.better_translation.name"),
@@ -190,6 +192,7 @@ impl Component {
             "zonos" => t("components.zonos.what"),
             "dots" => t("components.dots.what"),
             "qwen" => t("components.qwen.what"),
+            "zonos_small" => t("components.zonos_small.what"),
             "training" => t("components.training.what"),
             "translation" => t("components.translation.what"),
             "better_translation" => t("components.better_translation.what"),
@@ -205,7 +208,7 @@ impl Component {
     }
 }
 
-pub const COMPONENTS: [Component; 17] = [
+pub const COMPONENTS: &[Component] = &[
     Component { id: "speech" },
     Component { id: "omnivoice" },
     Component { id: "voxcpm" },
@@ -213,6 +216,8 @@ pub const COMPONENTS: [Component; 17] = [
     Component { id: "zonos" },
     Component { id: "dots" },
     Component { id: "qwen" },
+    #[cfg(not(feature = "appstore"))]
+    Component { id: "zonos_small" },
     Component { id: "training" },
     Component { id: "translation" },
     Component { id: "better_translation" },
@@ -229,7 +234,19 @@ pub const COMPONENTS: [Component; 17] = [
 pub const OMNIASR_LANGUAGES: [&str; 19] =
     ["as", "bn", "gu", "pa", "or", "te", "kn", "ml", "mr", "ne", "ka", "km", "lo", "my", "he", "ba", "mn", "uz", "mt"];
 
-pub const SPEECH_MODELS: [&str; 6] = ["omnivoice", "voxcpm", "chatterbox", "zonos", "dots", "qwen"];
+pub const SPEECH_MODELS: &[&str] = &[
+    "omnivoice",
+    "voxcpm",
+    "chatterbox",
+    "zonos",
+    "dots",
+    "qwen",
+    #[cfg(not(feature = "appstore"))]
+    "zonos_small",
+];
+
+/// For computers few people have: ticked only by hand, and in no App Store build.
+pub const SPECIAL_HARDWARE: [&str; 1] = ["zonos_small"];
 
 pub fn component(id: &str) -> Option<&'static Component> {
     COMPONENTS.iter().find(|c| c.id == id)
@@ -308,6 +325,7 @@ fn step_name(id: &str) -> Option<String> {
             "zonos" => Some("ZONOS3-Mini"),
             "dots" => Some("dots.tts"),
             "qwen" => Some("Qwen3-TTS"),
+            "zonos_small" => Some("ZONOS3-Small"),
             _ => None,
         })
     };
@@ -1222,6 +1240,32 @@ pub(super) fn with_size(name: &str, size: Option<String>) -> String {
     size.map_or_else(|| name.to_owned(), |size| tf("setup.choose_item", &[("name", &name), ("size", &size)]))
 }
 
+fn offered(s: &AppState, id: &str) -> bool {
+    id != "speech" && (!super::receiver::on(s) || super::receiver::needs(id))
+}
+
+fn ticked(s: &AppState, id: &str) -> bool {
+    !s.setup.left_out.iter().any(|x| x == id)
+}
+
+/// Every part is ticked, but for those that few computers can run.
+fn everything(s: &AppState) -> bool {
+    COMPONENTS.iter().all(|c| !offered(s, c.id) || ticked(s, c.id) || SPECIAL_HARDWARE.contains(&c.id))
+}
+
+fn toggle_all(s: &mut AppState) {
+    let all = everything(s);
+    let special = |id: &str| SPECIAL_HARDWARE.contains(&id);
+    let keep = SPEECH_MODELS.iter().copied().find(|m| offered(s, m) && ticked(s, m) && !special(m));
+    let keep = keep.unwrap_or(if super::receiver::on(s) { "zonos" } else { "omnivoice" });
+    let kept = |id: &str| match offered(s, id) {
+        true if special(id) => !all && ticked(s, id),
+        true => !all || id == keep,
+        false => id == "speech",
+    };
+    s.setup.left_out = COMPONENTS.iter().filter(|c| !kept(c.id)).map(|c| c.id.to_owned()).collect();
+}
+
 pub fn chooser(s: &AppState, p: Palette) -> El {
     use super::voices::kit;
     let left_out = |id: &str| s.setup.left_out.iter().any(|x| x == id);
@@ -1257,7 +1301,7 @@ pub fn chooser(s: &AppState, p: Palette) -> El {
         list = list.children(component("speech").map(row_for));
     }
     list = list.child(text(t("setup.models_heading")).font(ty::OVERLINE).color(p.text_faint).pt(4.0));
-    let offered = move |id: &str| id != "speech" && (!receiver || super::receiver::needs(id));
+    let offered = |id: &str| offered(s, id);
     for c in COMPONENTS.iter().filter(|c| offered(c.id) && SPEECH_MODELS.contains(&c.id)) {
         list = list.child(row_for(c));
     }
@@ -1265,16 +1309,7 @@ pub fn chooser(s: &AppState, p: Palette) -> El {
     for c in COMPONENTS.iter().filter(|c| offered(c.id) && !SPEECH_MODELS.contains(&c.id)) {
         list = list.child(row_for(c));
     }
-    let all = !COMPONENTS.iter().any(|c| offered(c.id) && left_out(c.id));
-    let keep = SPEECH_MODELS.iter().copied().find(|m| offered(m) && !left_out(m)).unwrap_or(if receiver {
-        "zonos"
-    } else {
-        "omnivoice"
-    });
-    let toggle_all = move |s: &mut AppState| {
-        let kept = |id: &str| if offered(id) { !all || id == keep } else { id == "speech" };
-        s.setup.left_out = COMPONENTS.iter().filter(|c| !kept(c.id)).map(|c| c.id.to_owned()).collect();
-    };
+    let all = everything(s);
     col()
         .w_full()
         .gap(10.0)
@@ -1537,6 +1572,23 @@ pub fn missing_list(s: &AppState, p: Palette, except: &[&str]) -> Option<El> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(not(feature = "appstore"))]
+    #[test]
+    fn everything_leaves_out_what_most_computers_cannot_run() {
+        let mut s = AppState::default();
+        assert!(!ticked(&s, "zonos_small"));
+        toggle_all(&mut s);
+        assert_eq!(s.setup.left_out, SPECIAL_HARDWARE);
+        assert!(everything(&s));
+        toggle_all(&mut s);
+        let left: Vec<_> = COMPONENTS.iter().map(|c| c.id).filter(|id| ticked(&s, id)).collect();
+        assert_eq!(left, ["speech", "omnivoice"]);
+        s.setup.left_out.retain(|id| id != "zonos_small");
+        toggle_all(&mut s);
+        assert!(s.setup.left_out.is_empty(), "one ticked by hand stays");
+        assert_eq!(stopped_message(Some("hardware")), Said::key("setup.stopped_hardware"));
+    }
 
     #[test]
     fn step_names_follow_the_app_language() {

@@ -4,6 +4,11 @@ Each lock holds every package of that environment at the version the runtime run
 Windows or macOS install, at the versions they resolve to under those pins. Setup installs with ``-c`` each lock.
 
     uv run --no-project python tools/setup/lock.py <runtime folder>
+
+An environment for special hardware (setup's SPECIAL_HARDWARE) that the runtime lacks keeps its lock. Without such a
+computer its lock is what its requirements resolve to, read from the packages' own metadata without running any:
+
+    uv run --no-project python tools/setup/lock.py --resolve zonos_small
 """
 
 from __future__ import annotations
@@ -80,8 +85,26 @@ def environments(s: types.ModuleType, runtime: Path) -> dict[str, tuple[Path, st
         "applio": (runtime / "applio" / ".venv", s.APPLIO_PYTHON, ["-r", "requirements.txt"], s.APPLIO_SOURCE),
     }
     for name, spec in s.CLONE_MODELS.items():
-        envs[name] = (runtime / name / ".venv", s.ENGINE_PYTHON, [*torch, *spec["packages"]], None)
+        own = [*spec.get("torch", torch), *spec["packages"]]
+        envs[name] = (runtime / name / ".venv", spec.get("python", s.ENGINE_PYTHON), own, None)
     return envs
+
+
+def platforms(name: str) -> tuple[str, ...]:
+    return setup_module().CLONE_MODELS.get(name, {}).get("platforms", PLATFORMS)
+
+
+def resolved(name: str) -> dict[str, str]:
+    _venv, python, requirements, cwd = environments(setup_module(), Path())[name]
+    # PyPI's torch is of another CUDA than setup installs, and the two ask for different packages.
+    index = ("--extra-index-url", f"{setup_module().TORCH_CUDA_INDEX}128", "--index-strategy", "unsafe-best-match")
+    found: dict[str, str] = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        none = Path(tmp) / "constraints.txt"
+        none.touch()
+        for target in platforms(name):
+            found |= pins(compile_for(target, python, none, requirements, cwd, {"UV_NO_BUILD": "1"}, index))
+    return found
 
 
 def lock(name: str, venv: Path, python: str, requirements: list[str], cwd: Path | None) -> dict[str, str]:
@@ -92,7 +115,7 @@ def lock(name: str, venv: Path, python: str, requirements: list[str], cwd: Path 
     with tempfile.TemporaryDirectory() as tmp:
         constraints = Path(tmp) / "constraints.txt"
         constraints.write_text("".join(f"{n}=={v}\n" for n, v in sorted(locked.items())), encoding="utf-8")
-        for target in PLATFORMS:
+        for target in platforms(name):
             for macos in MACOS if "apple" in target else MACOS[:1]:
                 try:
                     out = compile_for(
@@ -111,7 +134,13 @@ def lock(name: str, venv: Path, python: str, requirements: list[str], cwd: Path 
 
 
 def compile_for(
-    target: str, python: str, constraints: Path, requirements: list[str], cwd: Path | None, env: dict[str, str]
+    target: str,
+    python: str,
+    constraints: Path,
+    requirements: list[str],
+    cwd: Path | None,
+    env: dict[str, str],
+    index: tuple[str, ...] = (),
 ) -> str:
     with tempfile.TemporaryDirectory() as tmp:
         inputs = Path(tmp) / "requirements.in"
@@ -131,13 +160,22 @@ def compile_for(
             target,
             "-c",
             setup_module().file_uri(constraints),
+            *index,
             inputs,
             cwd=cwd,
             env=env,
         )
 
 
+def write(name: str, locked: dict[str, str]) -> None:
+    (LOCKS / f"{name}.txt").write_text("".join(f"{n}=={v}\n" for n, v in sorted(locked.items())), "utf-8")
+    print(f"{name}: {len(locked)} packages")
+
+
 def main() -> int:
+    if len(sys.argv) == 3 and sys.argv[1] == "--resolve":
+        write(sys.argv[2], resolved(sys.argv[2]))
+        return 0
     if len(sys.argv) != 2:
         print(__doc__.strip(), file=sys.stderr)
         return 2
@@ -145,12 +183,14 @@ def main() -> int:
     runtime = s.real(Path(sys.argv[1]).expanduser())
     LOCKS.mkdir(exist_ok=True)
     for name, (venv, python, requirements, cwd) in environments(s, runtime).items():
+        if name in s.SPECIAL_HARDWARE and not venv.exists():
+            print(f"{name}: not installed there, its lock stays")
+            continue
         try:
             locked = lock(name, venv, python, requirements, cwd)
         except UvError as exc:
             raise SystemExit(f"{name}: {exc}") from None
-        (LOCKS / f"{name}.txt").write_text("".join(f"{n}=={v}\n" for n, v in sorted(locked.items())), "utf-8")
-        print(f"{name}: {len(locked)} packages")
+        write(name, locked)
     return 0
 
 
