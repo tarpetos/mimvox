@@ -191,6 +191,10 @@ fits.
   `speech_models_blocked` what it leaves out. A blocked part is in `components_blocked` only, also when the user turned
   it off too. `speech_models_blocked` has the entries `speech_models` has in Personal mode, with an empty `auto`; a
   model the user turned off is in neither.
+- `speech_models_missing` lists the models of [Other voice-cloning models](05-speech.md#other-voice-cloning-models) that
+  are not installed: `{"id","name","languages":[...],"styles":[...],"copies_accent":bool,"needs":{"os":"linux",
+  "card_gb":40,"disk_gb":69}|null,"fits":bool}`. `needs` is the computer the model asks for, by its maker's figures;
+  `fits` says whether this one is such a computer.
 
 ## Commercial mode
 The engine refuses every part whose own licence forbids commercial use (`licence.BLOCKED`: `omnivoice`, and `ukrainian`,

@@ -162,6 +162,20 @@ of it is part of this repository or of the app's installers.
   code and the weights, which include its codec.
 - **num2words** (LGPL-2.1), for numbers in the text front-end.
 
+### ZONOS3-Small (the optional "ZONOS3-Small" component)
+
+Installed by setup into `<data>/runtime/zonos_small` and `<data>/runtime/models/zonos_small` only when the component is
+chosen, on Linux with an NVIDIA H100-class card; none of it is part of this repository or of the app's installers.
+
+- **ZONOS3-Small** (Zyphra; the `Zyphra/ZONOS3-Small` weights on Hugging Face, revision `3920981`, and the `zonos3`
+  package from <https://github.com/Zyphra/ZONOS3-Small>, commit `afdf4d0`): Apache-2.0 for the weights and the code. Per
+  its `NOTICE` the code includes parts of **vLLM**, **FlashInfer**, **Transformers**, **sglang-omni** and
+  **ZONOS3-Small-Modal** (all Apache-2.0) and of **TorchAudio** (BSD-2-Clause).
+- Its dependencies include **nvidia-cutlass-dsl** and **cuda-bindings** (both under NVIDIA's own software licences),
+  **quack-kernels** (Apache-2.0), **flash-attn-4** (BSD-3-Clause) and **apache-tvm-ffi** (Apache-2.0), each installed
+  from PyPI into that environment and not redistributed by the project.
+- **num2words** (LGPL-2.1), for numbers in the text front-end.
+
 ### Noise removal (Record's "No noise")
 
 - **DPDFNet2** (Ceva Inc., Apache-2.0): the ONNX file `onnx/dpdfnet2_48khz_hr.onnx` from the Hugging Face repository

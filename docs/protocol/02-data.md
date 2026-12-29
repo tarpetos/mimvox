@@ -12,6 +12,7 @@ chatterbox = "/abs/path/runtime/chatterbox/.venv/bin/python"  # runs the Chatter
 zonos  = "/abs/path/runtime/zonos/.venv/bin/python"    # runs the ZONOS3-Mini worker (only with "zonos")
 dots   = "/abs/path/runtime/dots/.venv/bin/python"     # runs the dots.tts worker (only with "dots")
 qwen   = "/abs/path/runtime/qwen/.venv/bin/python"     # runs the Qwen3-TTS worker (only with "qwen")
+zonos_small = "/abs/path/runtime/zonos_small/.venv/bin/python"  # runs the ZONOS3-Small worker (only with "zonos_small")
 
 [paths]
 applio          = "/abs/path/runtime/applio"           # Applio repo with prerequisites downloaded
@@ -23,6 +24,7 @@ chatterbox_model = "/abs/path/runtime/models/chatterbox" # ResembleAI/chatterbox
 zonos_model     = "/abs/path/runtime/models/zonos"     # Zyphra/ZONOS3-Mini-hf files (only with "zonos", 2.4 GB)
 dots_model      = "/abs/path/runtime/models/dots"      # dots-studio/dots.tts-mf-1step files (only with "dots", 5.2 GB)
 qwen_model      = "/abs/path/runtime/models/qwen"      # Qwen3-TTS 1.7B Base, and VoiceDesign in design/ (only with "qwen", 8.4 GB)
+zonos_small_model = "/abs/path/runtime/models/zonos_small" # zonos3/ of Zyphra/ZONOS3-Small (only with "zonos_small", 59 GB)
 
 [device]
 backend = "cuda"   # cuda | rocm | xpu | mps | cpu (detected by setup): the PyTorch build

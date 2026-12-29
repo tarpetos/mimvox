@@ -259,12 +259,16 @@ SynthParams(out_path, temperature=0.8, quality="best", duration_factor=1.0, firs
   the stress is decided by the text front-end, not guessed by the model. Its worker runs with the interpreter of its
   own environment (`runtime/holos/.venv`): patriotyk's fork of `ukrainian-word-stress` has the name of the lang-uk
   package in the engine venv. Not installed, failed or paused, it is skipped and OmniVoice speaks Ukrainian.
-- VoxCPM2, Chatterbox, ZONOS3-Mini, dots.tts and Qwen3-TTS (`backends/clone.py`, the optional `voxcpm`, `chatterbox`,
-  `zonos`, `dots` and `qwen` components) are registered after OmniVoice, so `model: "auto"` reaches them only for a language OmniVoice does
+- VoxCPM2, Chatterbox, ZONOS3-Mini, dots.tts, Qwen3-TTS and ZONOS3-Small (`backends/clone.py`, the optional `voxcpm`,
+  `chatterbox`, `zonos`, `dots`, `qwen` and `zonos_small` components) are registered after OmniVoice, so `model: "auto"` reaches them only for a language OmniVoice does
   not speak; a request names one with `model`. Each has its own environment (`runtime/<id>/.venv`: Chatterbox pins
   transformers 5.2, Qwen3-TTS 4.57, dots.tts needs packages of its own) and a worker that loads on first use. Only one of them is loaded at a time, and when the card is still short after `make_room`
   (`no_vram`), `workerproc.stop_idle` ends the idle workers: a released model still leaves its process's CUDA
   context and allocator cache (2.2 GB for OmniVoice's worker).
+- A backend says how many blocks it takes together (`at_once`; 16 for ZONOS3-Small, 1 for the others), what computer it
+  needs (`needs`: refused elsewhere, and never on the processor) and whether Mimvox measured it (`measured`: `auto` takes
+  no other). With `at_once` above 1 `lanes.py` starts that many blocks of a job and keeps their order; the converter and
+  the mark still take one at a time. Such a model gets no help from receivers.
 - Another backend is a module in `backends/` with a `TtsBackend` subclass, registered in `backends._builtin()`.
   In-process GPU work goes through `aio.run_gpu`, a model in another process behind a `workerproc.WorkerClient`, CPU
   work through `aio.run_io`;
@@ -367,7 +371,7 @@ the speaker, about four times faster and needs less than half the memory
 - Its text front-end (`omnivoice_text.py`, `omnivoice_numbers.py` and `omnivoice_czech.py`, also used by HolosTTS) spells out numbers, units and abbreviations
   (Ukrainian with cases and agreement) and Roman numerals after a chapter word, after a name (*Henry VIII*), alone on a
   line and, in Ukrainian, anywhere (Cyrillic І, Х, С count as I, X, C there), and passes the user's stress marks (`+` or an acute, in Ukrainian, Russian and Belarusian) as an
-  upper-case vowel, or an acute for Chatterbox, HolosTTS and ZONOS3-Mini (`omnivoice_stress.py`; dictionary stress for unmarked Ukrainian words is there but off by default).
+  upper-case vowel, or an acute for Chatterbox, HolosTTS, ZONOS3-Mini and ZONOS3-Small (`omnivoice_stress.py`; dictionary stress for unmarked Ukrainian words is there but off by default).
 - The RVC index rate is capped at 0.3 for languages other than the one the voice was recorded in (`rvc.index_rate_for`):
   the index holds only sounds of the recorded language and garbles others at full rate.
 - The seam is `backends/__init__.py` (`TtsBackend`); another model would be one more module registered there.
