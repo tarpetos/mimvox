@@ -348,6 +348,13 @@ impl Chooser {
         too_short(s, order.kind, &order.model, tier, &order.parts, speech_s)
     }
 
+    /// No graphics card is free for the chosen speed. The menu says it too, but a switch chooses without the menu.
+    pub fn no_card(&self, s: &AppState) -> Option<String> {
+        let quote = self.quote.borrow();
+        let order = &quote.as_ref()?.order;
+        shortage(s, order.kind, &order.model, &order.parts).filter(|_| has_no_card(s, &order.model))
+    }
+
     /// Why the send button does nothing while this computer is chosen, and what the user can do.
     pub fn why_not_here(&self, s: &AppState, order: fn(&AppState) -> Option<Order>) -> Option<String> {
         let lack = self.lacks_here(s).filter(|_| self.place() == Where::Here)?;

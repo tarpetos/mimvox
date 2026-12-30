@@ -3721,8 +3721,9 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
             let voice = other_voice(s).filter(|_| !is_off).map(|said| (said, p.warn));
             let is_warned = is_off || elsewhere.is_some();
             let dear = s.book.chooser.warns(s, rest_s(s)).map(|said| (said, p.warn));
-            let hints =
-                voice.into_iter().chain([(hint(block), if is_warned { p.warn } else { p.text_faint })]).chain(dear);
+            let no_card = s.book.chooser.no_card(s).map(|said| (said, p.warn));
+            let hint = (hint(block), if is_warned { p.warn } else { p.text_faint });
+            let hints = voice.into_iter().chain([hint]).chain(dear).chain(no_card);
             let hints = hints.map(|(said, ink)| text(said).font(ty::CAPTION).color(ink).wrap()).collect();
             let start = match above {
                 Some(chip) => col().gap(8.0).child(row().w_full().justify_end().child(chip)).child(start),
@@ -3864,7 +3865,8 @@ fn paused_bar(s: &AppState, p: Palette, b: &BookSummary, (is_blocked, hint): (bo
     } else {
         let voice = other_voice(s).map(|said| (said, p.warn));
         let in_line = (!is_sent && super::queue::waits_turn(s)).then(|| (t("queue.resume_in_line"), p.text_faint));
-        voice.into_iter().chain(in_line).chain([(hint, p.text_faint)]).collect()
+        let no_card = s.book.chooser.no_card(s).map(|said| (said, p.warn));
+        voice.into_iter().chain(in_line).chain([(hint, p.text_faint)]).chain(no_card).collect()
     };
     let ready = matches!(s.shell.engine, EngineStatus::Ready { .. });
     let hints = hints.into_iter().map(|(said, ink)| text(said).font(ty::CAPTION).color(ink).wrap()).collect();
@@ -4945,6 +4947,16 @@ pub(super) fn scene_where_menu(s: &mut AppState) {
     let order = order(s);
     chooser::pick(s, chooser, order.as_ref(), Where::Cloud { tier: 1 });
     s.book.chooser.choosing = true;
+}
+
+pub(super) fn scene_for_cloud(s: &mut AppState) {
+    scene_where_menu(s);
+    (s.speak.in_cloud, s.speak.cloud_model) = (true, "zonos".into());
+}
+
+pub(super) fn scene_begun_for_cloud(s: &mut AppState) {
+    scene_where_begun(s);
+    (s.speak.in_cloud, s.speak.cloud_model) = (true, "zonos".into());
 }
 
 /// The same with a model that only the cloud can run.
@@ -6802,6 +6814,7 @@ mod away_tests {
     use crate::i18n::{Lang, set_for_thread};
     use crate::ui::cloud::chooser::tests::{ORDER_CHANGED, asks_in_the_menu, says_why};
     use crate::ui::{away::pack, queue};
+    use mimvox_licence::cloud::Supply;
     use rune::Tx;
     use rune::runtime::{Env, Runtime};
 
@@ -8029,6 +8042,23 @@ mod away_tests {
             assert!(where_overlay(&s, Palette::new()).is_none(), "{at}");
             settle(&mut s);
             assert_eq!((s.book.chooser.place(), s.book.chooser.choosing), (Where::Here, false), "{at}");
+        }
+    }
+
+    #[test]
+    fn a_book_for_the_cloud_says_beside_its_button_that_no_card_is_free() {
+        let _heavy = heavy();
+        let why = t("cloud.no_card");
+        for is_begun in [false, true] {
+            let mut s = ready(SIZES);
+            if is_begun {
+                begin(&mut s);
+            }
+            let mut rt = window(s);
+            assert!(!said(&rt, "book-bar").contains(&why), "{is_begun}");
+            rt.update(|s, _| cloud::demo_supply(s, Some(Supply { workers: 0, usual_s: None })));
+            draw(&mut rt);
+            assert!(!rt.state.book.chooser.choosing && said(&rt, "book-bar").contains(&why), "{is_begun}");
         }
     }
 

@@ -1538,7 +1538,9 @@ fn hint_line(s: &AppState, p: Palette, block: Option<&str>) -> El {
         let meta = text(meta.unwrap_or_default()).font(ty::CAPTION).color(p.text_faint).wrap();
         let dear = s.speak.chooser.warns(s, super::design::speech_seconds(&s.speak.text.text));
         let dear = dear.map(|said| text(said).key("speak-dear").font(ty::CAPTION).color(p.warn).wrap());
-        return col().w_full().gap(2.0).child(meta).children(dear);
+        let no_card = s.speak.chooser.no_card(s);
+        let no_card = no_card.map(|said| text(said).key("speak-no-card").font(ty::CAPTION).color(p.warn).wrap());
+        return col().w_full().gap(2.0).child(meta).children(dear).children(no_card);
     }
     let hint = match (meta, make_estimate(s)) {
         (Some(meta), Some(make)) => format!("{} · {meta} · {make}", t("speak.shortcut_hint")),
@@ -4070,6 +4072,7 @@ pub(super) mod away_tests {
     use super::*;
     use crate::i18n::{Lang, set_for_thread};
     use crate::ui::cloud::chooser::tests::{ORDER_CHANGED, asks_in_the_menu, says_why};
+    use mimvox_licence::cloud::Supply;
     use rune::runtime::{Env, Runtime};
 
     pub const PRICE_CHANGED: &str = "The price changed. Choose again.";
@@ -4527,6 +4530,34 @@ pub(super) mod away_tests {
         s.shell.speech_models_missing.clear();
         s.shell.speech_models.push(installed);
         assert!(row(s).contains(&"Very heavy".to_owned()), "also where it is installed");
+    }
+
+    #[test]
+    fn the_switch_to_the_cloud_says_that_no_card_is_free_and_a_press_after_the_last_one_went_is_refused_once() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        const NONE: &str = "No graphics card is free right now, and it is not known how long the wait is. You can \
+                            still send this. Nothing is charged until the work starts.";
+        let ready = |workers| {
+            let mut s = ready(&one_part(56_000));
+            s.settings.cloud_consent.insert(cloud::Kind::Speak, 1);
+            cloud::demo_supply(&mut s, Some(Supply { workers, usual_s: None }));
+            s
+        };
+        let mut rt = window(ready(0));
+        assert_eq!(said(&rt, "speak-no-card"), [NONE], "no menu was opened");
+        click(&mut rt, "generate");
+        assert_eq!((rt.state.queue.items.len(), toasts(&rt.state).len()), (1, 0), "it was told");
+
+        let mut rt = window(ready(3));
+        assert!(said(&rt, "speak-no-card").is_empty());
+        rt.update(|s, _| cloud::demo_supply(s, Some(Supply { workers: 0, usual_s: None })));
+        draw(&mut rt);
+        click(&mut rt, "generate");
+        assert_eq!((rt.state.queue.items.len(), toasts(&rt.state)), (0, vec![t("cloud.no_card_now").as_str()]));
+        assert!(rt.state.speak.chooser.choosing);
+        click(&mut rt, "speak-where-cloud-0");
+        click(&mut rt, "generate");
+        assert_eq!(rt.state.queue.items.len(), 1);
     }
 
     #[test]

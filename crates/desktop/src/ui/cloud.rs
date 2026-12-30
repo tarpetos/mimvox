@@ -1121,6 +1121,9 @@ pub fn scenes() -> &'static [super::Scene] {
         ("speak-where-no-card", |s| scene_supply(s, 0, None)),
         ("speak-where-no-card-usual", |s| scene_supply(s, 0, Some(740))),
         ("speak-where-few-cards", |s| scene_supply(s, 3, None)),
+        ("speak-no-card", |s| scene_no_card(s, speak::scene_where_menu)),
+        ("book-no-card", |s| scene_no_card(s, super::book::scene_for_cloud)),
+        ("book-no-card-begun", |s| scene_no_card(s, super::book::scene_begun_for_cloud)),
         ("speak-where-text-short", |s| speak::scene_where_lacks(s, |s| s.speak.text = TextEdit::new("Hello there."))),
         ("speak-where-personal", |s| speak::scene_where_lacks(s, |s| licence::demo(s, true, false))),
         ("speak-where-origin", |s| speak::scene_where_lacks(s, |s| s.shell.voices[0].origin_unknown = true)),
@@ -1172,6 +1175,13 @@ fn scene_wait(s: &mut AppState) {
 fn scene_supply(s: &mut AppState, workers: u16, usual_s: Option<u32>) {
     speak::scene_where_menu(s);
     demo_supply(s, Some(Supply { workers, usual_s }));
+}
+
+/// The bars while no menu is open.
+fn scene_no_card(s: &mut AppState, scene: fn(&mut AppState)) {
+    scene(s);
+    demo_supply(s, Some(Supply { workers: 0, usual_s: None }));
+    (s.speak.chooser.choosing, s.book.chooser.choosing) = (false, false);
 }
 
 fn scene_consent(s: &mut AppState, kind: Kind) {
@@ -1236,7 +1246,7 @@ fn demo_line(s: &mut AppState, wait_s: &[u32]) {
     s.cloud.waits = Some(balance_of(0, wait_s));
 }
 
-fn demo_supply(s: &mut AppState, supply: Option<Supply>) {
+pub(super) fn demo_supply(s: &mut AppState, supply: Option<Supply>) {
     s.cloud.waits = Some(Balance { supply, ..balance_of(0, &[]) });
 }
 
