@@ -320,11 +320,11 @@ impl Chooser {
     }
 
     /// The chosen speed costs much for so short a text.
-    pub fn warns(&self, s: &AppState) -> Option<String> {
+    pub fn warns(&self, s: &AppState, speech_s: f32) -> Option<String> {
         let Where::Cloud { tier } = self.place() else { return None };
         let quote = self.quote.borrow();
         let order = &quote.as_ref()?.order;
-        too_short(s, order.kind, &order.model, tier, &order.parts)
+        too_short(s, order.kind, &order.model, tier, &order.parts, speech_s)
     }
 
     /// Why the send button does nothing while this computer is chosen, and what the user can do.

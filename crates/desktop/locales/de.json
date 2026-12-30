@@ -2350,7 +2350,7 @@
   "cloud.loading": "Die Cloud wird gefragt…",
   "cloud.no_offer": "Die Cloud bietet das nicht an.",
   "cloud.longer_cheaper": "Jeder Auftrag bezahlt den Start der Computer einmal, daher kostet ein längerer Text weniger pro Zeichen.",
-  "cloud.short_dear": "Teuer für einen so kurzen Text: Allein der Start der Maschine kostet {start}. Es lohnt sich ab etwa {n} Zeichen.",
+  "cloud.short_dear": "Teuer für einen so kurzen Text: Allein der Start der Maschine kostet {start}. Es lohnt sich ab etwa {time} Sprache.",
   "cloud.few_chapters.one": "Jedes Kapitel macht ein einziger Rechner, daher gibt es bei {n} Kapitel weniger Geschwindigkeiten. Teilen Sie das Buch in mehr Kapitel, um die schnelleren zu bekommen.",
   "cloud.few_chapters.other": "Jedes Kapitel macht ein einziger Rechner, daher gibt es bei {n} Kapiteln weniger Geschwindigkeiten. Teilen Sie das Buch in mehr Kapitel, um die schnelleren zu bekommen.",
   "cloud.consent_title": "An die Cloud senden?",

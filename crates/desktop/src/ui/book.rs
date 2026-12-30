@@ -3704,7 +3704,7 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
             }
             let voice = other_voice(s).filter(|_| !is_off).map(|said| (said, p.warn));
             let is_warned = is_off || elsewhere.is_some();
-            let dear = s.book.chooser.warns(s).map(|said| (said, p.warn));
+            let dear = s.book.chooser.warns(s, rest_s(s)).map(|said| (said, p.warn));
             let hints =
                 voice.into_iter().chain([(hint(block), if is_warned { p.warn } else { p.text_faint })]).chain(dear);
             let hints = hints.map(|(said, ink)| text(said).font(ty::CAPTION).color(ink).wrap()).collect();

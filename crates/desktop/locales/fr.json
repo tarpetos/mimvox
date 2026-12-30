@@ -2350,7 +2350,7 @@
   "cloud.loading": "Interrogation du cloud…",
   "cloud.no_offer": "Le cloud ne propose pas cela.",
   "cloud.longer_cheaper": "Chaque commande paie une seule fois le démarrage des ordinateurs : un texte plus long coûte donc moins cher par caractère.",
-  "cloud.short_dear": "C'est cher pour un texte si court : le seul démarrage de la machine coûte {start}. C'est rentable à partir d'environ {n} caractères.",
+  "cloud.short_dear": "C'est cher pour un texte si court : le seul démarrage de la machine coûte {start}. C'est rentable à partir d'environ {time} de parole.",
   "cloud.few_chapters.one": "Chaque chapitre est fait par une seule machine : avec {n} chapitre, il y a donc moins de vitesses. Découpez le livre en plus de chapitres pour avoir les plus rapides.",
   "cloud.few_chapters.other": "Chaque chapitre est fait par une seule machine : avec {n} chapitres, il y a donc moins de vitesses. Découpez le livre en plus de chapitres pour avoir les plus rapides.",
   "cloud.consent_title": "Envoyer ceci au cloud ?",

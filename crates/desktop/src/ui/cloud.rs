@@ -243,14 +243,16 @@ fn best_offer(s: &AppState, offers: &[Offer]) -> Option<Offer> {
 }
 
 /// What to say of a text where starting the machines is more than half of its price at this speed.
-fn too_short(s: &AppState, kind: Kind, model: &str, tier: u8, parts: &[u64]) -> Option<String> {
+fn too_short(s: &AppState, kind: Kind, model: &str, tier: u8, parts: &[u64], speech_s: f32) -> Option<String> {
     let row = row_of(s, kind, model).filter(|_| matches!(kind, Kind::Speak | Kind::Book))?;
     let start = u64::from(row.base(tier.into()));
     let per_million = u64::from(*row.per_million.get(usize::from(tier))?);
-    let enough = (start * 1_000_000).checked_div(per_million)?.div_ceil(1_000) * 1_000;
+    let enough = (start * 1_000_000).checked_div(per_million)?;
     let units = parts.iter().fold(0, |sum: u64, part| sum.saturating_add(*part));
-    let said = || tf("cloud.short_dear", &[("start", &credits(start)), ("n", &grouped(enough))]);
-    (units.saturating_mul(per_million) < start * 1_000_000).then(said)
+    let minutes = (speech_s * enough as f32 / units.max(1) as f32 / 60.0).ceil();
+    let said =
+        || tf("cloud.short_dear", &[("start", &credits(start)), ("time", &super::book::fmt_len(minutes * 60.0))]);
+    (units < enough).then(said)
 }
 
 /// Starting the machines is more than half of what a text costs at one of its speeds.

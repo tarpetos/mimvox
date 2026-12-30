@@ -2350,7 +2350,7 @@
   "cloud.loading": "Asking the cloud…",
   "cloud.no_offer": "The cloud does not offer this.",
   "cloud.longer_cheaper": "Each order pays once to start the machines, so a longer text costs less per character.",
-  "cloud.short_dear": "Expensive for such a short text: starting the machine alone costs {start}. It pays off from about {n} characters.",
+  "cloud.short_dear": "Expensive for such a short text: starting the machine alone costs {start}. It pays off from about {time} of speech.",
   "cloud.few_chapters.one": "Each chapter is made by one machine, so with {n} chapter there are fewer speeds. Split the book into more chapters to get the faster ones.",
   "cloud.few_chapters.other": "Each chapter is made by one machine, so with {n} chapters there are fewer speeds. Split the book into more chapters to get the faster ones.",
   "cloud.consent_title": "Send this to the cloud?",

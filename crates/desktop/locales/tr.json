@@ -2350,7 +2350,7 @@
   "cloud.loading": "Buluta soruluyor…",
   "cloud.no_offer": "Bulut bunu sunmuyor.",
   "cloud.longer_cheaper": "Her siparişte bilgisayarların başlatılması bir kez ödenir, bu yüzden uzun metnin karakter başına maliyeti daha düşüktür.",
-  "cloud.short_dear": "Bu kadar kısa bir metin için pahalı: yalnızca makineyi başlatmak {start} tutuyor. Yaklaşık {n} karakterden itibaren değer.",
+  "cloud.short_dear": "Bu kadar kısa bir metin için pahalı: yalnızca makineyi başlatmak {start} tutuyor. Yaklaşık {time} konuşmadan itibaren değer.",
   "cloud.few_chapters.one": "Her bölümü tek bir makine yapar, bu yüzden {n} bölümle daha az hız seçeneği vardır. Daha hızlı seçenekler için kitabı daha çok bölüme ayırın.",
   "cloud.few_chapters.other": "Her bölümü tek bir makine yapar, bu yüzden {n} bölümle daha az hız seçeneği vardır. Daha hızlı seçenekler için kitabı daha çok bölüme ayırın.",
   "cloud.consent_title": "Bu, buluta gönderilsin mi?",

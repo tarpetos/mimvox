@@ -2420,7 +2420,7 @@
   "cloud.loading": "Dotazujeme se cloudu…",
   "cloud.no_offer": "Tohle cloud nenabízí.",
   "cloud.longer_cheaper": "Spuštění počítačů se v každé objednávce platí jednou, takže delší text vyjde na znak levněji.",
-  "cloud.short_dear": "Na tak krátký text je to drahé: jen spuštění stroje stojí {start}. Vyplatí se asi od {n} znaků.",
+  "cloud.short_dear": "Na tak krátký text je to drahé: jen spuštění stroje stojí {start}. Vyplatí se asi od {time} řeči.",
   "cloud.few_chapters.one": "Každou kapitolu dělá jeden počítač, takže s {n} kapitolou je na výběr méně rychlostí. Rozdělte knihu na více kapitol a přibudou rychlejší.",
   "cloud.few_chapters.few": "Každou kapitolu dělá jeden počítač, takže se {n} kapitolami je na výběr méně rychlostí. Rozdělte knihu na více kapitol a přibudou rychlejší.",
   "cloud.few_chapters.other": "Každou kapitolu dělá jeden počítač, takže s {n} kapitolami je na výběr méně rychlostí. Rozdělte knihu na více kapitol a přibudou rychlejší.",

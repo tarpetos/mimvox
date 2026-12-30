@@ -2280,7 +2280,7 @@
   "cloud.loading": "Menghubungi cloud…",
   "cloud.no_offer": "Cloud tidak menawarkan ini.",
   "cloud.longer_cheaper": "Setiap pesanan membayar penyalaan komputer satu kali, jadi teks yang lebih panjang lebih murah per karakter.",
-  "cloud.short_dear": "Mahal untuk teks sependek ini: menyalakan mesin saja menghabiskan {start}. Sepadan mulai sekitar {n} karakter.",
+  "cloud.short_dear": "Mahal untuk teks sependek ini: menyalakan mesin saja menghabiskan {start}. Sepadan mulai sekitar {time} ucapan.",
   "cloud.few_chapters.other": "Setiap bab dibuat oleh satu mesin, jadi dengan {n} bab pilihan kecepatannya lebih sedikit. Bagi buku menjadi lebih banyak bab untuk mendapatkan yang lebih cepat.",
   "cloud.consent_title": "Kirim ini ke cloud?",
   "cloud.consent_text": "Teks, nama suara, klip referensinya beserta transkripnya, dan model terlatihnya dikirim ke server di UE yang disewa Mimvox. Semuanya dihapus saat pekerjaan selesai. Hasilnya dihapus setelah ada di komputer ini, atau setelah {days} hari. Suara yang dibuat dari suara orang lain juga memerlukan persetujuan orang itu di sini. File lisensi dan ID acak komputer ini dikirim ke server lisensi Mimvox.",

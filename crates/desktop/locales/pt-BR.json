@@ -2350,7 +2350,7 @@
   "cloud.loading": "Consultando a nuvem…",
   "cloud.no_offer": "A nuvem não oferece isso.",
   "cloud.longer_cheaper": "Cada pedido paga uma única vez para ligar os computadores, então um texto mais longo custa menos por caractere.",
-  "cloud.short_dear": "É caro para um texto tão curto: só ligar a máquina custa {start}. Compensa a partir de cerca de {n} caracteres.",
+  "cloud.short_dear": "É caro para um texto tão curto: só ligar a máquina custa {start}. Compensa a partir de cerca de {time} de fala.",
   "cloud.few_chapters.one": "Cada capítulo é feito por uma só máquina, então com {n} capítulo há menos velocidades. Divida o livro em mais capítulos para ter as mais rápidas.",
   "cloud.few_chapters.other": "Cada capítulo é feito por uma só máquina, então com {n} capítulos há menos velocidades. Divida o livro em mais capítulos para ter as mais rápidas.",
   "cloud.consent_title": "Enviar isto para a nuvem?",

@@ -2420,7 +2420,7 @@
   "cloud.loading": "Pytamy chmurę…",
   "cloud.no_offer": "Chmura tego nie oferuje.",
   "cloud.longer_cheaper": "Za uruchomienie komputerów płaci się w każdym zamówieniu raz, więc dłuższy tekst kosztuje mniej za znak.",
-  "cloud.short_dear": "Drogo jak na tak krótki tekst: samo uruchomienie maszyny kosztuje {start}. Opłaca się od około {n} znaków.",
+  "cloud.short_dear": "Drogo jak na tak krótki tekst: samo uruchomienie maszyny kosztuje {start}. Opłaca się od około {time} mowy.",
   "cloud.few_chapters.one": "Każdy rozdział robi jedna maszyna, więc przy {n} rozdziale jest mniej szybkości do wyboru. Podziel książkę na więcej rozdziałów, aby mieć te szybsze.",
   "cloud.few_chapters.few": "Każdy rozdział robi jedna maszyna, więc przy {n} rozdziałach jest mniej szybkości do wyboru. Podziel książkę na więcej rozdziałów, aby mieć te szybsze.",
   "cloud.few_chapters.many": "Każdy rozdział robi jedna maszyna, więc przy {n} rozdziałach jest mniej szybkości do wyboru. Podziel książkę na więcej rozdziałów, aby mieć te szybsze.",

@@ -1520,7 +1520,7 @@ fn hint_line(s: &AppState, p: Palette, block: Option<&str>) -> El {
     let meta = speech_estimate(&s.speak.text.text);
     if s.speak.chooser.place() != Where::Here {
         let meta = text(meta.unwrap_or_default()).font(ty::CAPTION).color(p.text_faint).wrap();
-        let dear = s.speak.chooser.warns(s);
+        let dear = s.speak.chooser.warns(s, super::design::speech_seconds(&s.speak.text.text));
         let dear = dear.map(|said| text(said).key("speak-dear").font(ty::CAPTION).color(p.warn).wrap());
         return col().w_full().gap(2.0).child(meta).children(dear);
     }
@@ -4363,12 +4363,12 @@ pub(super) mod away_tests {
         let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
         let mut rt = window(only_cloud(&one_part(5_000)));
         let dear = "Expensive for such a short text: starting the machine alone costs 63 credits. It pays off from about \
-                    28,000 characters.";
-        assert_eq!(rt.state.speak.chooser.warns(&rt.state).as_deref(), Some(dear));
+                    36\u{a0}min of speech.";
+        assert_eq!(said(&rt, "speak-dear"), [dear]);
         rt.update(|s, _| s.speak.text = TextEdit::new(one_part(28_000)));
         draw(&mut rt);
         assert_eq!(rt.state.speak.chooser.place(), Where::Cloud { tier: 0 });
-        assert_eq!(rt.state.speak.chooser.warns(&rt.state), None);
+        assert!(said(&rt, "speak-dear").is_empty());
     }
 
     #[test]
