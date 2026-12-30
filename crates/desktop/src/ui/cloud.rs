@@ -201,8 +201,7 @@ fn shown_offers(s: &AppState, kind: Kind, model: &str, parts: &[u64]) -> Vec<Off
 /// The prices of this kind for this model. One that few computers can run has only its own: a general row is for the
 /// machines of the others.
 fn row_of<'a>(s: &'a AppState, kind: Kind, model: &str) -> Option<&'a Price> {
-    let is_read = matches!(kind, Kind::Speak | Kind::Book);
-    let row = s.cloud.prices.as_ref()?.row(kind, model).filter(|_| !is_read || voicemodels::goes(s, model))?;
+    let row = s.cloud.prices.as_ref()?.row(kind, model)?;
     (row.model == model || !voicemodels::is_special(s, model)).then_some(row)
 }
 
@@ -213,6 +212,22 @@ pub(super) fn sells(s: &AppState, kind: Kind, model: &str) -> bool {
         row_of(s, kind, model).filter(|row| prices.is_whole(row))
     };
     may_make(s, model) && has_row().is_some()
+}
+
+/// Credits for ten minutes of speech, to set the models in order by.
+pub(super) fn cost(s: &AppState, kind: Kind, model: &str) -> u64 {
+    row_of(s, kind, model).map_or(0, |row| {
+        let per_million = row.per_million.first().copied().unwrap_or(0);
+        u64::from(row.base(0)) + u64::from(per_million) * 10_000 / 1_000_000
+    })
+}
+
+/// What the parts cost with this model, at the speed that is chosen by itself; without them, the least of any text.
+pub(super) fn price_of(s: &AppState, kind: Kind, model: &str, parts: Option<&[u64]>) -> Option<String> {
+    let least = [row_of(s, kind, model)?.min_units];
+    let offer = best_offer(s, &shown_offers(s, kind, model, parts.unwrap_or(&least)))?;
+    let said = credits(offer.credits.into());
+    Some(if parts.is_some() { said } else { tf("cloud.from", &[("credits", &said)]) })
 }
 
 /// As [`sells`], and also while the prices are not known.

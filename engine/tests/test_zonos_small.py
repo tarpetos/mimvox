@@ -96,7 +96,7 @@ class Handler(BaseHTTPRequestHandler):
         out = io.BytesIO()
         with wave.open(out, "wb") as wav:
             wav.setparams((1, 2, 44100, 0, "NONE", ""))
-            wav.writeframes((b"\\0\\4\\0\\xfc" if said == "quiet" else b"\\1\\0" * 2) * 4410)
+            wav.writeframes((b"\\0\\4\\0\\xfc" if said == "quiet" else b"\\1\\0") * 4410)
         self.answer(200, out.getvalue(), "audio/wav", "length" if said == "on and on" else "stop")
 
 
@@ -566,12 +566,14 @@ def test_hello_lists_the_models_that_are_not_installed(tmp_path, computer):
         "name": "ZONOS3-Small",
         "styles": [],
         "copies_accent": True,
+        "quality": {},
         "needs": {"os": "linux", "card_gb": 40, "disk_gb": 69},
         "fits": True,
     }
     mini = missing["zonos"]
     assert (mini["needs"], mini["fits"], mini["copies_accent"]) == (None, True, False)
     assert mini["styles"] == ["whisper", "shout", "sad", "happy", "angry"]
+    assert mini["quality"]["uk"] == "good"
     computer(None)
     assert [m["id"] for m in server._missing_models([]) if not m["fits"]] == ["zonos_small"]
 

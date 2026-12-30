@@ -1,7 +1,7 @@
 //! The voice models the app knows of: the installed ones, and those the engine describes because they are not.
 
 use super::cloud::{self, Kind};
-use super::setuprun;
+use super::{licence, setuprun};
 use crate::engine::protocol::{MissingModel, SpeechModel};
 use crate::i18n::{t, tf};
 use crate::state::{AppState, Screen};
@@ -13,6 +13,13 @@ pub(super) enum Known<'a> {
 }
 
 impl<'a> Known<'a> {
+    pub fn id(self) -> &'a str {
+        match self {
+            Known::Installed(model) => &model.id,
+            Known::Missing(model) => &model.id,
+        }
+    }
+
     pub fn name(self) -> &'a str {
         match self {
             Known::Installed(model) => &model.name,
@@ -44,7 +51,7 @@ impl<'a> Known<'a> {
     pub fn clarity(self, code: &str) -> Option<&'a str> {
         match self {
             Known::Installed(model) => model.quality.get(code).map(String::as_str),
-            Known::Missing(_) => None,
+            Known::Missing(model) => model.quality.get(code).map(String::as_str),
         }
     }
 
@@ -62,11 +69,9 @@ pub(super) fn known<'a>(s: &'a AppState, id: &str) -> Option<Known<'a>> {
     installed.or_else(|| missing(s, id).map(Known::Missing))
 }
 
-/// The chosen model, when this computer or the cloud can read with it.
+/// The model chosen for this computer, when it is installed.
 pub(super) fn chosen(s: &AppState) -> Option<Known<'_>> {
-    let id = &s.speak.model;
-    let is_sold = || kind(s).is_some_and(|kind| cloud::may_sell(s, kind, id));
-    known(s, id).filter(|model| matches!(model, Known::Installed(_)) || is_sold())
+    known(s, &s.speak.model).filter(|model| matches!(model, Known::Installed(_)))
 }
 
 /// The model, when it is not installed here. The engine also describes those that this build of the app does not have.
@@ -76,21 +81,50 @@ pub(super) fn missing<'a>(s: &'a AppState, id: &str) -> Option<&'a MissingModel>
     s.shell.speech_models_missing.iter().find(|m| m.id == id && is_ours)
 }
 
-/// The cloud's own models, which few computers can run.
-pub(super) fn of_cloud(s: &AppState) -> impl Iterator<Item = &MissingModel> {
-    s.shell.speech_models_missing.iter().filter(|m| m.needs.is_some() && missing(s, &m.id).is_some())
+/// The cloud's models for what the screen makes, the cheapest first; while it takes no job, those it may ever have.
+pub(super) fn of_cloud(s: &AppState) -> Vec<Known<'_>> {
+    let Some(kind) = kind(s).filter(|_| cloud::is_shown(s)) else { return Vec::new() };
+    let is_sold = |id: &str| if cloud::usable(s) { cloud::may_sell(s, kind, id) } else { licence::allowed(id) };
+    let missing = s.shell.speech_models_missing.iter().filter(|m| missing(s, &m.id).is_some()).map(Known::Missing);
+    let all = s.shell.speech_models.iter().map(Known::Installed).chain(missing);
+    let mut models: Vec<_> = all.filter(|model| is_sold(model.id())).collect();
+    models.sort_by_key(|model| cloud::cost(s, kind, model.id()));
+    models
 }
 
-/// Whether the cloud may read with this model: only with its own, where the engine tells of any.
-pub(super) fn goes(s: &AppState, id: &str) -> bool {
-    is_special(s, id) || of_cloud(s).next().is_none()
+/// The model that the cloud reads with.
+#[derive(Clone, Copy)]
+pub(super) struct Pick<'a> {
+    pub id: &'a str,
+    pub is_auto: bool,
 }
 
-/// The first of the cloud's models that reads `code`. `None` where the menu is for nothing that the cloud reads.
-pub(super) fn first_of_cloud<'a>(s: &'a AppState, code: &str) -> Option<&'a str> {
-    let kind = kind(s).filter(|_| cloud::is_shown(s))?;
-    let is_sold = |id: &str| !cloud::usable(s) || cloud::may_sell(s, kind, id);
-    of_cloud(s).find(|m| m.languages.iter().any(|l| l == code) && is_sold(&m.id)).map(|m| m.id.as_str())
+/// The cheapest of the cloud's models that speak `code` most clearly.
+pub(super) fn cloud_auto<'a>(s: &'a AppState, code: &str) -> Option<&'a str> {
+    let rank = |model: &Known| match model.clarity(code) {
+        Some("good") => 0,
+        Some("fair") => 1,
+        None => 2,
+        Some(_) => 3,
+    };
+    of_cloud(s).into_iter().filter(|model| model.speaks(code)).min_by_key(rank).map(Known::id)
+}
+
+/// What the cloud would read `code` with: the chosen model, else [`cloud_auto`].
+pub(super) fn cloud_pick<'a>(s: &'a AppState, code: &str) -> Option<Pick<'a>> {
+    let is_chosen = |model: &Known| model.id() == s.speak.cloud_model && model.speaks(code);
+    let chosen = of_cloud(s).into_iter().find(is_chosen).map(|model| Pick { id: model.id(), is_auto: false });
+    chosen.or_else(|| Some(Pick { id: cloud_auto(s, code)?, is_auto: true }))
+}
+
+pub(super) fn is_sold(s: &AppState, id: &str) -> bool {
+    kind(s).is_some_and(|kind| cloud::may_sell(s, kind, id))
+}
+
+/// [`cloud_pick`] while the cloud reads: it is chosen, or this computer cannot.
+pub(super) fn in_cloud<'a>(s: &'a AppState, code: &str) -> Option<Pick<'a>> {
+    let is_there = cloud::usable(s) && (s.speak.in_cloud || !reads_here(s, code));
+    is_there.then(|| cloud_pick(s, code))?
 }
 
 /// A model on this computer may read `code` in this mode.
@@ -98,11 +132,6 @@ pub(super) fn reads_here(s: &AppState, code: &str) -> bool {
     let may_read = |m: &SpeechModel| super::speak::usable(s, &m.id) && m.languages.iter().any(|l| l == code);
     s.shell.speech_models.iter().any(may_read)
         || super::speak::usable(s, "holos") && super::speak::holos_speaks(s, code)
-}
-
-/// The cloud's model that reads `code` where this computer has none that may: there is no Auto then.
-pub(super) fn cloud_only<'a>(s: &'a AppState, code: &str) -> Option<&'a str> {
-    first_of_cloud(s, code).filter(|_| cloud::usable(s) && !reads_here(s, code))
 }
 
 /// Few computers can run it, so it is sold only at a price of its own.
@@ -137,16 +166,28 @@ pub(super) fn state(s: &AppState, model: &MissingModel) -> Result<String, String
     Err(std::iter::once(here).chain(cloud).collect::<Vec<_>>().join(" "))
 }
 
-/// Why Auto reads `code` in place of the chosen model. A model that this build of the app does not have is not named.
-pub(super) fn why_auto(s: &AppState, code: &str) -> Option<String> {
-    let id = &s.speak.model;
+/// What this computer's list says of a model that is not installed, or that few computers can run.
+pub(super) fn heavy(s: &AppState, id: &str) -> Option<String> {
+    let missing = missing(s, id);
+    if !is_special(s, id) {
+        return missing.map(|model| tf("book.model_missing", &[("model", &model.name)]));
+    }
+    let install = missing.filter(|model| model.fits).map(|model| tf("book.model_missing", &[("model", &model.name)]));
+    let is_sold = kind(s).is_some_and(|kind| !cloud::usable(s) || cloud::may_sell(s, kind, id));
+    let better = (cloud::is_shown(s) && is_sold).then(|| t("speak.model_better_cloud"));
+    Some(std::iter::once(t("speak.model_heavy")).chain(install).chain(better).collect::<Vec<_>>().join(" "))
+}
+
+/// Why Auto reads `code` in place of the chosen model `id`. A model that this build of the app does not have is not
+/// named.
+pub(super) fn why_auto(s: &AppState, id: &str, code: &str) -> Option<String> {
     if let Some(model) = known(s, id).filter(|model| !model.speaks(code)) {
         return Some(tf("speak.model_unsupported", &[("model", &model.name()), ("lang", &super::lang::name(code))]));
     }
     setuprun::component(id).map(|_| tf("speak.model_gone", &[("model", &super::speak::model_label(s, id))]))
 }
 
-/// Why this computer cannot read with a model.
+/// Why this computer cannot read with a model; no reason where the user chose the cloud.
 pub struct NotHere {
     pub why: String,
     can_install: bool,
@@ -155,6 +196,10 @@ pub struct NotHere {
 }
 
 impl NotHere {
+    pub fn cloud() -> Self {
+        NotHere { why: String::new(), can_install: false, is_of_cloud: true, keeps_model: false }
+    }
+
     /// For what goes on only with its own model.
     pub fn keeps_model(self) -> Self {
         NotHere { keeps_model: true, ..self }
@@ -167,6 +212,9 @@ impl NotHere {
 
     /// The reason with what the user can do.
     pub fn said(self, has_cloud: bool) -> String {
+        if self.why.is_empty() {
+            return t(if has_cloud { "speak.model_send_or_choose" } else { "cloud.no_offer" });
+        }
         let next = match (self.keeps_model, self.can_install, has_cloud) {
             (true, _, true) => t("speak.model_cloud_can"),
             (true, _, false) => return self.why,
@@ -196,13 +244,13 @@ pub(super) fn not_here(s: &AppState, id: &str) -> Option<NotHere> {
     } else {
         (tf("book.model_missing", &name), true)
     };
-    let is_of_cloud = of_cloud(s).any(|m| m.id == id);
+    let is_of_cloud = missing(s, id).is_some_and(|m| m.needs.is_some());
     Some(NotHere { why, can_install, is_of_cloud, keeps_model: false })
 }
 
 /// Asks for the prices that decide whether such a model can be picked.
 pub(super) fn menu_opened(s: &mut AppState) {
-    if listed(s).next().is_some() {
+    if cloud::usable(s) {
         cloud::ask_prices(s);
     }
 }
@@ -242,6 +290,7 @@ pub(super) fn demo_missing(s: &mut AppState) {
         languages: ["ar", "de", "en", "pl", "uk"].map(String::from).to_vec(),
         styles: Vec::new(),
         copies_accent: true,
+        quality: Default::default(),
         needs: Some(ModelNeeds { os: "linux".into(), card_gb: 40.0, disk_gb: 69.0 }),
         fits: false,
     }];
@@ -387,7 +436,7 @@ mod tests {
         assert!(cloud::offers(&s, Kind::Dub, "zonos_small", &[5_000]).is_empty());
         general(&mut s);
         assert!(cloud::offers(&s, Kind::Speak, "zonos_small", &[5_000]).is_empty());
-        assert!(cloud::offers(&s, Kind::Speak, "zonos", &[5_000]).is_empty(), "the cloud has models of its own");
+        assert!(!cloud::offers(&s, Kind::Speak, "zonos", &[5_000]).is_empty());
         assert!(said(&s).is_err());
         s.shell.speech_models_missing.clear();
         assert!(!cloud::offers(&s, Kind::Speak, "zonos", &[5_000]).is_empty());
@@ -404,7 +453,7 @@ mod tests {
             s.speak.model_menu = has_menu;
             let texts = super::super::language_tests::texts(s);
             let said = if has_menu {
-                "This computer cannot run it."
+                "It needs Linux and an NVIDIA H100-class graphics card."
             } else {
                 "ZONOS3-Small cannot be used here now: Auto reads the text."
             };

@@ -1201,7 +1201,7 @@ fn start_request(s: &AppState) -> Option<protocol::Request> {
         exact_stress: super::speak::exact_stress(s),
         normox: super::normox::wanted(s, &lang),
         readings: d.unsure.readings(&lang),
-        model: &super::speak::model(s),
+        model: &super::speak::asked_model(s, &lang),
         men: cast_voice(s, Role::Men),
         women: cast_voice(s, Role::Women),
         cast: if s.book.voices > 1 { s.book.cast_mode } else { CastMode::Fast },
@@ -1862,7 +1862,19 @@ fn chooser(s: &mut AppState) -> &mut Chooser {
     &mut s.book.chooser
 }
 
-const RULES: chooser::Rules = chooser::Rules { refuses, lacks, says, not_here };
+const RULES: chooser::Rules = chooser::Rules { refuses, lacks, says, not_here: no_place_here, has_switch: true };
+
+/// The cloud is chosen for the draft, or its own model needs it.
+fn is_for_cloud(s: &AppState) -> bool {
+    match linked(s) {
+        Some(b) => cloud::usable(s) && (s.speak.in_cloud || lacks_model(s, b).is_some_and(|lack| lack.is_of_cloud())),
+        None => voicemodels::in_cloud(s, &book_language(s)).is_some(),
+    }
+}
+
+fn no_place_here(s: &AppState) -> Option<voicemodels::NotHere> {
+    not_here(s).or_else(|| is_for_cloud(s).then(voicemodels::NotHere::cloud))
+}
 
 /// Why this computer cannot read the draft.
 fn not_here(s: &AppState) -> Option<voicemodels::NotHere> {
@@ -1897,7 +1909,7 @@ fn reader(s: &AppState) -> String {
 
 /// The draft while its bar has a place to choose.
 fn placeable(s: &AppState) -> Option<&Draft> {
-    let is_shown = s.screen == Screen::Speak && s.book.shown && voicemodels::goes(s, &reader(s));
+    let is_shown = s.screen == Screen::Speak && s.book.shown && is_for_cloud(s);
     let is_of_mode = linked(s).is_none_or(|b| other_mode(s, b).is_none());
     s.book.draft.as_ref().filter(|_| is_shown && is_of_mode && !turn::waits(s))
 }
@@ -1918,7 +1930,11 @@ fn priced(s: &AppState) -> Result<Order, cloud::Lack> {
 }
 
 fn order(s: &AppState) -> Option<Order> {
-    priced(s).ok().filter(|_| voicemodels::goes(s, &reader(s)))
+    priced(s).ok().filter(|_| is_for_cloud(s))
+}
+
+pub(super) fn cloud_parts(s: &AppState) -> Option<Vec<u64>> {
+    Some(order(s)?.parts().to_vec())
 }
 
 fn lacks(s: &AppState) -> Option<cloud::Lack> {
@@ -3396,7 +3412,7 @@ pub fn preset(s: &AppState, job: Job) -> String {
     format!(
         "{} {} {:?} {} {} {voices}",
         if job == Job::Book { "book" } else { "speak" },
-        super::speak::read_by(s, &lang, &super::speak::model_for(s, &lang), s.speak.exact_stress),
+        super::speak::read_by(s, &lang, &super::speak::asked_model(s, &lang), s.speak.exact_stress),
         s.speak.quality,
         voice.map_or(String::new(), |v| format!("{}{}", v.id, if v.trained { "+rvc" } else { "" })),
         lang,
@@ -3573,7 +3589,7 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
             true => s.book.m4b_progress.1,
             false => now.totals.eta_s,
         });
-    let make = make_rate(s, Job::Book).filter(|_| audio > 0.0);
+    let make = make_rate(s, Job::Book).filter(|_| audio > 0.0 && !is_for_cloud(s));
     let stat = |value: String, what: String| {
         col()
             .grow(1.0)
@@ -6817,6 +6833,7 @@ mod away_tests {
     fn ready(sizes: [usize; 3]) -> AppState {
         let mut s = opened(sizes);
         cloud::demo(&mut s);
+        (s.speak.in_cloud, s.speak.cloud_model) = (true, "zonos".into());
         s
     }
 
@@ -6831,6 +6848,7 @@ mod away_tests {
     }
 
     fn choose(s: &mut AppState, tier: u8) {
+        s.speak.in_cloud = true;
         let order = order(s);
         chooser::pick(s, chooser, order.as_ref(), Where::Cloud { tier });
         assert_eq!(s.book.chooser.place(), Where::Cloud { tier });
@@ -6838,6 +6856,7 @@ mod away_tests {
     }
 
     fn choose_here(s: &mut AppState) {
+        s.speak.in_cloud = false;
         chooser::pick(s, chooser, None, Where::Here);
         seen(s);
     }
@@ -6908,7 +6927,7 @@ mod away_tests {
     fn a_new_book_with_a_model_of_the_cloud_goes_there_with_one_press() {
         let mut s = ready(SIZES);
         voicemodels::demo_missing(&mut s);
-        s.speak.model = "zonos_small".into();
+        s.speak.cloud_model = "zonos_small".into();
         s.settings.cloud_consent.insert(cloud::Kind::Book, 1);
         let _heavy = heavy();
         let mut rt = window(s);
@@ -7010,13 +7029,16 @@ mod away_tests {
     }
 
     #[test]
-    fn a_draft_has_the_chip_and_so_has_a_begun_book() {
+    fn a_draft_for_the_cloud_has_the_chip_and_so_has_a_begun_book() {
         let _heavy = heavy();
-        let rt = window(ready(SIZES));
-        assert_eq!((said(&rt, "where"), said(&rt, "book-start")), (vec!["This computer".into()], vec![t("book.read")]));
+        let mut s = ready(SIZES);
+        s.speak.in_cloud = false;
+        let rt = window(s);
+        assert_eq!((said(&rt, "where"), said(&rt, "book-start")), (vec![], vec![t("book.read")]));
+        assert_eq!(said(&window(ready(SIZES)), "where"), ["Cloud · 1,120 credits"]);
         let mut s = ready(SIZES);
         begin(&mut s);
-        assert_eq!(said(&window(s), "where"), ["This computer"]);
+        assert!(said(&window(s), "where")[0].starts_with("Cloud · "));
         assert_eq!(order(&ready([500, 500, 999])), None, "as short as in Speak");
         assert!(order(&ready([500, 500, 1_000])).is_some());
     }
@@ -7033,12 +7055,7 @@ mod away_tests {
             }
         }
         type Change = fn(&mut AppState);
-        let cases: [(Change, &str, Change); 15] = [
-            (
-                |s| licence::demo(s, true, false),
-                "The cloud works in Commercial mode only.",
-                |s| licence::demo(s, true, true),
-            ),
+        let cases: [(Change, &str, Change); 13] = [
             (
                 |s| {
                     begin(s);
@@ -7105,11 +7122,6 @@ mod away_tests {
                 |s| s.shell.voices[0].origin_unknown = false,
             ),
             (
-                |s| s.speak.model = "auto".into(),
-                "No voice model that the cloud may use reads this language here. Choose another model or language.",
-                |s| s.speak.model = "zonos".into(),
-            ),
-            (
                 |s| s.shell.set_engine(EngineStatus::Starting { since: 0.0 }),
                 "Waiting for the engine to start…",
                 |s| s.shell.set_engine(EngineStatus::Ready { device: None, tts: None, rvc: None }),
@@ -7145,6 +7157,7 @@ mod away_tests {
     fn a_begun_book_goes_on_here_with_its_button() {
         let _heavy = heavy();
         let mut s = ready(SIZES);
+        s.speak.in_cloud = false;
         reads_here(&mut s, true);
         let book = s.book.project.as_mut().unwrap();
         (book.status, book.licence) = ("paused".into(), Some("MVX-0427193".into()));
@@ -7401,6 +7414,7 @@ mod away_tests {
         let mut rt = window(s);
         assert!(bar(&rt).contains(&t("cloud.m4b_here")), "{}", bar(&rt));
         rt.update(|s, _| {
+            s.speak.in_cloud = false;
             s.queue.stopped(s.queue.items[0].id);
             took(s, &taken_book(&["waiting", "done", "done"]));
             s.book.draft.as_mut().unwrap().chapters.truncate(3);
@@ -7549,17 +7563,15 @@ mod away_tests {
     }
 
     #[test]
-    fn the_menu_has_the_time_here_and_an_offer_for_each_speed_and_asks_only_when_opened() {
+    fn the_menu_has_an_offer_for_each_speed_and_asks_only_when_opened() {
         let _heavy = heavy();
         let mut s = ready(SIZES);
         s.book.draft.as_mut().unwrap().chapters.iter_mut().for_each(|c| c.est_s = 1_200.0);
-        let preset = preset(&s, Job::Book);
-        s.book.rates.insert(preset, 0.5);
         let mut rt = window(s);
         assert_eq!(rt.state.cloud.asked, 0);
         click(&mut rt, "where");
         assert_eq!(rt.state.cloud.asked, 1);
-        assert_eq!(said(&rt, "book-where-here"), ["This computer", "free", "about 30\u{a0}min"]);
+        assert!(!has(&rt, "book-where-here"));
         assert_eq!(
             said(&rt, "book-where-cloud-0"),
             ["Cloud", "1,120 credits", "about 5\u{a0}min", "start 2\u{a0}min", "work 3\u{a0}min"]
@@ -7647,7 +7659,7 @@ mod away_tests {
     }
 
     #[test]
-    fn a_book_that_the_cloud_cannot_make_has_only_this_computer_and_the_reason() {
+    fn a_book_that_the_cloud_cannot_make_has_only_the_reason() {
         let _heavy = heavy();
         type Change = (fn(&mut AppState), &'static str);
         let changes: [Change; 5] = [
@@ -7676,8 +7688,8 @@ mod away_tests {
             change(&mut s);
             let mut rt = window(s);
             click(&mut rt, "where");
-            assert!(has(&rt, "book-where-here"), "{at}");
-            assert_eq!(said(&rt, "book-where-cloud-0"), ["Cloud"], "{at}");
+            assert!(!has(&rt, "book-where-here"), "{at}");
+            assert!(!has(&rt, "book-where-cloud-0"), "{at}");
             assert_eq!((said(&rt, "book-where-note"), rt.state.cloud.asked), (vec![why.to_owned()], 0), "{at}");
         }
     }
@@ -7767,7 +7779,10 @@ mod away_tests {
         rt.update(|s, _| s.book.voices = 2);
         rt.poll = None;
         rt.frame(0.02);
-        assert_eq!((said(&rt, "where"), said(&rt, "book-start")), (vec!["This computer".into()], vec![t("book.read")]));
+        assert_eq!(
+            (said(&rt, "where"), said(&rt, "book-start")),
+            (vec!["Where to make it".into()], vec![t("book.read")])
+        );
     }
 
     #[test]
@@ -7816,8 +7831,6 @@ mod away_tests {
         assert!(!serde_json::to_string(&s.queue.file()).unwrap().contains("aaaa"));
         assert!(toasts(s).is_empty(), "the server has not answered");
         assert!(s.book.draft.is_some() && s.book.project.is_none());
-        assert_eq!(s.book.chooser.place(), Where::Here);
-        assert_eq!(said(&rt, "book-start"), [t("book.read")]);
     }
 
     #[test]
@@ -7861,7 +7874,7 @@ mod away_tests {
                 (chapters[0].include, chapters[1].include) = (true, false);
             }),
             ("voice", |s| crate::ui::voices::select(s, "pro")),
-            ("model", |s| s.speak.model = "chatterbox".into()),
+            ("model", |s| s.speak.cloud_model = "chatterbox".into()),
             ("language", |s| s.book.draft.as_mut().unwrap().file.language = "de".into()),
             ("setting", |s| s.speak.speed = 1.1),
             ("text", |s| s.book.draft.as_mut().unwrap().chapters[1].title = "Port".into()),
@@ -7882,12 +7895,11 @@ mod away_tests {
                 assert_eq!((before != after, before.parts()), (true, after.parts()), "{what}");
                 if drawn {
                     rt.frame(0.02);
-                    assert_eq!(said(&rt, "book-start"), [t("book.read")], "{what}");
                 }
                 rt.update(|s, _| read_book(s));
                 let was = (made(&rt.state), toasts(&rt.state));
-                assert_eq!(was, ((0, false), vec![ORDER_CHANGED]), "{what} {drawn}");
-                assert_eq!(rt.state.book.chooser.place(), Where::Here, "{what}");
+                let said = if drawn { vec![] } else { vec![ORDER_CHANGED] };
+                assert_eq!(was, ((0, false), said), "{what} {drawn}");
             }
         }
     }
@@ -7959,7 +7971,7 @@ mod away_tests {
             let mut s = chosen();
             reads_here(&mut s, true);
             let mut rt = window(s);
-            assert_eq!(said(&rt, "where"), ["This computer"]);
+            assert_eq!(said(&rt, "where"), ["Where to make it"]);
             let pause = center(&rt, "book-pause");
             rt.update(|s, _| {
                 reads_here(s, false);
@@ -7967,18 +7979,16 @@ mod away_tests {
             });
             if drawn {
                 rt.frame(0.02);
-                assert_eq!(said(&rt, "book-start"), [t("book.read")]);
             }
             click_at(&mut rt, pause);
             rt.frame(0.02);
             rt.update(|s, _| read_book(s));
             assert_eq!(made(&rt.state), (0, false), "{drawn}");
-            assert_eq!(rt.state.book.chooser.place(), Where::Here);
             // Where Pause was is the chip now: its menu asks for nothing to be made.
             rt.update(|s, _| s.book.chooser.choosing = false);
             draw(&mut rt);
             click(&mut rt, "book-start");
-            assert_eq!(made(&rt.state), (0, true), "the button is there");
+            assert_eq!(made(&rt.state), (1, false), "the button is there");
         }
     }
 
@@ -7995,7 +8005,9 @@ mod away_tests {
         let _heavy = heavy();
         let mut s = ready(SIZES);
         s.queue.set_paused(true);
+        s.speak.in_cloud = false;
         read_book(&mut s);
+        s.speak.in_cloud = true;
         assert!(turn::waits(&s) && order(&s).is_none());
         let mut rt = window(s);
         assert!(has(&rt, "book-unqueue") && !has(&rt, "where") && !has(&rt, "book-start"));
@@ -8023,6 +8035,7 @@ mod away_tests {
     #[test]
     fn speaks_choice_and_the_books_are_two() {
         let mut s = chosen();
+        s.book.shown = false;
         crate::ui::speak::scene_where_menu(&mut s);
         assert_ne!(s.speak.chooser.place(), Where::Here);
         s.speak.chooser.choosing = false;

@@ -227,6 +227,9 @@ pub struct MissingModel {
     pub styles: Vec<String>,
     #[serde(default)]
     pub copies_accent: bool,
+    /// As [`SpeechModel::quality`].
+    #[serde(default)]
+    pub quality: BTreeMap<String, String>,
     /// The computer it needs; `None` when setup installs it anywhere.
     #[serde(default)]
     pub needs: Option<ModelNeeds>,

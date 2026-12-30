@@ -108,6 +108,8 @@ pub struct Rules {
     pub says: fn(&AppState) -> Option<String>,
     /// Why this computer cannot make it.
     pub not_here: fn(&AppState) -> Option<NotHere>,
+    /// The screen has a switch of the place.
+    pub has_switch: bool,
 }
 
 /// Where the next item of one screen is made, and the rules for a press on its send button.
@@ -220,6 +222,8 @@ pub struct Pressed {
     place: Where,
     /// `None` when no frame had shown it.
     shown: Option<Quote>,
+    /// What the button showed last was for.
+    drawn: Option<Order>,
     /// The version of the consent that the user had agreed to.
     consent: Option<u32>,
     has_waited: bool,
@@ -271,7 +275,7 @@ impl Chooser {
     }
 
     fn has_two_places(&self) -> bool {
-        !self.is_elsewhere && !self.was_making.get()
+        !self.is_elsewhere
     }
 
     /// Call it only for a bar that this frame draws: what it returns counts as seen by the user. `is_making` says that
@@ -308,7 +312,7 @@ impl Chooser {
             return;
         }
         self.was_making.set(is_making);
-        if self.place() != Where::Here || has_chip {
+        if self.place() != Where::Here || has_chip || has_switch(s, self.rules) {
             self.place.set(Where::Here);
             self.quote.replace(None);
             self.action_at.set(shell::clock_now(s));
@@ -446,6 +450,11 @@ fn has_place(s: &AppState, rules: Option<Rules>, order: Option<&Order>) -> bool 
     order.is_some() || refusal(s, rules, None).is_some()
 }
 
+/// The user chooses the place beside the bar, which has no chip while it is this computer.
+fn has_switch(s: &AppState, rules: Option<Rules>) -> bool {
+    usable(s) && rules.is_some_and(|rules| rules.has_switch)
+}
+
 /// Prices are of no use to an order that is refused or too large at any price.
 fn wants_prices(s: &AppState, rules: Option<Rules>, order: Option<&Order>) -> bool {
     refusal(s, rules, order).is_none() && !order.is_some_and(|order| is_too_long(order.kind, &order.parts))
@@ -557,22 +566,27 @@ pub fn follow(s: &mut AppState, of: Of, order: Option<&Order>, is_shown: bool) -
 /// nothing. The screen's own refusals go between this and [`Pressed::go`].
 pub fn pressed(s: &mut AppState, of: Of, is_making: bool) -> Option<Pressed> {
     let at = s.shell.now;
-    let pressed = |s: &AppState, place: Where, shown: Option<Quote>| {
+    let pressed = |s: &AppState, place: Where, shown: Option<Quote>, drawn: Option<Order>| {
         let consent = shown.as_ref().and_then(|quote| s.settings.agreed_to(quote.order.kind));
-        Pressed { of, at, place, shown, consent, has_waited: false, is_reworded: false }
+        let drawn = drawn.or_else(|| Some(shown.as_ref()?.order.clone()));
+        Pressed { of, at, place, shown, drawn, consent, has_waited: false, is_reworded: false }
     };
     let key = of(s).key;
     if let Some(seen) = &s.cloud.answering {
-        return (seen.key == key).then(|| pressed(s, seen.place, Some(seen.quote.clone())));
+        return (seen.key == key).then(|| pressed(s, seen.place, Some(seen.quote.clone()), None));
     }
     let frame = s.cloud.frame.get();
+    let rules = of(s).rules;
+    let has_switch = has_switch(s, rules);
     let chooser = of(s);
-    if chooser.was_making.get() != is_making && (chooser.place() != Where::Here || chooser.had_chip.get()) {
+    let is_guarded = chooser.place() != Where::Here || chooser.had_chip.get() || has_switch;
+    if chooser.was_making.get() != is_making && is_guarded {
         return None;
     }
     let (is_unseen, action_at) = (chooser.is_unseen(frame), chooser.action_at.get());
     let (place, shown) = (chooser.place(), chooser.quote.borrow().clone().filter(|_| !is_unseen));
-    (is_unseen || !choose::is_too_soon(s, action_at)).then(|| pressed(s, place, shown))
+    let drawn = chooser.drawn.borrow().as_ref().map(|(_, drawn)| drawn.order.clone());
+    (is_unseen || !choose::is_too_soon(s, action_at)).then(|| pressed(s, place, shown, drawn))
 }
 
 impl Pressed {
@@ -634,7 +648,7 @@ impl Pressed {
 
     /// Why what the button showed is not sent.
     fn changed(&self, order: Option<&Order>) -> String {
-        let is_other = self.shown.as_ref().is_some_and(|quote| Some(&quote.order) != order);
+        let is_other = self.drawn.as_ref().is_some_and(|drawn| Some(drawn) != order);
         match (is_other, self.is_reworded) {
             (true, true) => t("cloud.text_reworded"),
             (true, false) => t("cloud.order_changed"),

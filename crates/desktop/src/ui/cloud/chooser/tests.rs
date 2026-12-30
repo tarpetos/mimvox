@@ -203,13 +203,19 @@ fn said(rt: &Runtime<AppState>, key: &str) -> Vec<String> {
 pub fn says_why(rt: &mut Runtime<AppState>, key: &str, why: &str, mended: fn(&mut AppState)) {
     let row = |rt: &Runtime<AppState>, tier: u8| said(rt, &format!("{key}-cloud-{tier}"));
     let note = |rt: &Runtime<AppState>| said(rt, &format!("{key}-note"));
-    assert_eq!(said(rt, "where"), ["This computer"], "{why}");
+    let place = said(rt, "where");
+    assert!(place == ["This computer"] || place == ["Where to make it"], "{why}: {place:?}");
     click(rt, "where");
     assert_eq!((note(rt), rt.state.cloud.asked), (vec![why.to_owned()], 0));
-    assert_eq!([row(rt, 0), row(rt, 1), row(rt, 2)], [["Cloud"], ["Cloud, faster"], ["Cloud, fastest"]], "{why}");
+    let rows = [row(rt, 0), row(rt, 1), row(rt, 2)];
+    let has_here = place == ["This computer"];
+    assert!(
+        if has_here { rows == [["Cloud"], ["Cloud, faster"], ["Cloud, fastest"]] } else { rows.concat().is_empty() },
+        "{why}"
+    );
     let _ = rt.try_click(&format!("{key}-cloud-0"));
     wait(rt);
-    assert_eq!((said(rt, "where"), note(rt)), (vec!["This computer".to_owned()], vec![why.to_owned()]));
+    assert_eq!((said(rt, "where"), note(rt)), (place, vec![why.to_owned()]));
     rt.update(|s, _| mended(s));
     wait(rt);
     assert!(note(rt).is_empty(), "{why}: {:?}", note(rt));

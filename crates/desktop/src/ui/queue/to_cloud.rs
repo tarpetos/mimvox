@@ -8,7 +8,7 @@ use crate::state::AppState;
 use crate::ui::away::pack::{self, Draft};
 use crate::ui::cloud::{self, Lack, chooser::Order};
 use crate::ui::shell::{self, EngineStatus};
-use crate::ui::{book, licence, normox, redub, speak, train};
+use crate::ui::{book, licence, normox, redub, speak, train, voicemodels};
 use serde_json::Value;
 
 /// How the rows of one kind go to the cloud, by the rules of the screen that adds them.
@@ -147,6 +147,13 @@ pub(in crate::ui) fn model_of(s: &AppState, item: &Item) -> String {
     speak::read_by(s, &item.lang, model, false)
 }
 
+/// [`model_of`], where Auto finds no model on this computer the one that the cloud takes for it.
+fn cloud_model(s: &AppState, item: &Item) -> String {
+    let model = model_of(s, item);
+    let auto = voicemodels::cloud_auto(s, &item.lang).filter(|_| model == "auto");
+    auto.map_or(model, str::to_owned)
+}
+
 fn speak_model(s: &AppState, item: &Item) -> Result<String, Lack> {
     if item.params["text"].as_str().unwrap_or_default().trim().chars().count() < pack::MIN_PART {
         return Err(tf("cloud.text_short", &[("n", &grouped(pack::MIN_PART as u64))]).into());
@@ -155,7 +162,7 @@ fn speak_model(s: &AppState, item: &Item) -> Result<String, Lack> {
     if normox::is_left_unread(s, &item.params, &item.lang) {
         return Err(tf("cloud.row_unread", &[("tab", &t("tab.speak"))]).into());
     }
-    Ok(model_of(s, item))
+    Ok(cloud_model(s, item))
 }
 
 fn book_model(s: &AppState, item: &Item) -> Result<String, Lack> {
@@ -166,7 +173,7 @@ fn book_model(s: &AppState, item: &Item) -> Result<String, Lack> {
     }
     check_voices(s, item, &voices)?;
     match &s.shell.engine {
-        EngineStatus::Ready { .. } => Ok(model_of(s, item)),
+        EngineStatus::Ready { .. } => Ok(cloud_model(s, item)),
         EngineStatus::Idle | EngineStatus::Starting { .. } => Err(t("book.wait_engine").into()),
         _ => Err(shell::engine_down(s, t("book.engine_down")).into()),
     }

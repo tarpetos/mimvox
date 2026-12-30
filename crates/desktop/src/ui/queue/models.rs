@@ -141,7 +141,7 @@ pub(in crate::ui) fn overlay(s: &AppState, p: Palette) -> Option<El> {
             }
         };
         let pick = greyed(s, &model, &item.lang).map_or(Ok(pick), Err);
-        speak::model_item(s, p, key, &model, &item.lang, on, pick)
+        speak::model_item(s, p, key, &model, &item.lang, on, speak::List::Both, pick)
     });
     Some(speak::model_menu(p, "queue-models", (anchor, Side::Bottom), 340.0, |s| s.queue.menu = None, rows))
 }
@@ -162,6 +162,8 @@ fn request(s: &mut AppState, item: &Item, model: &str) -> (Value, String, Accent
         voice: Some(item.voice_id.clone()),
         languages: HashMap::from([(item.voice_id.clone(), item.lang.clone())]),
         model: model.to_owned(),
+        in_cloud: voicemodels::missing(s, model).is_some(),
+        cloud_model: model.to_owned(),
         exact_stress,
         quality: if fast { Quality::Fast } else { Quality::Best },
         accent,
@@ -188,6 +190,8 @@ struct Choice {
     voice: Option<String>,
     languages: HashMap<String, String>,
     model: String,
+    in_cloud: bool,
+    cloud_model: String,
     exact_stress: bool,
     quality: Quality,
     accent: Accent,
@@ -199,6 +203,8 @@ impl Choice {
             voice: replace(&mut s.shell.active_voice, self.voice),
             languages: replace(&mut s.speak.languages, self.languages),
             model: replace(&mut s.speak.model, self.model),
+            in_cloud: replace(&mut s.speak.in_cloud, self.in_cloud),
+            cloud_model: replace(&mut s.speak.cloud_model, self.cloud_model),
             exact_stress: replace(&mut s.speak.exact_stress, self.exact_stress),
             quality: replace(&mut s.speak.quality, self.quality),
             accent: Accent {

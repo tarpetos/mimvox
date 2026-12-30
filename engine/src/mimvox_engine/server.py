@@ -441,7 +441,7 @@ def _blocked_models(found: list[str]) -> list[dict[str, Any]]:
 
 def _missing_models(found: list[str]) -> list[dict[str, Any]]:
     """The voice-cloning models beside OmniVoice that setup did not install here."""
-    from . import marks
+    from . import backends, marks
     from .backends import clone
 
     return [
@@ -451,6 +451,7 @@ def _missing_models(found: list[str]) -> list[dict[str, Any]]:
             "languages": sorted(b.languages),
             "styles": [m for m in marks.ALL if m in b.styles],
             "copies_accent": b.copies_accent,
+            "quality": backends.quality(b),
             "needs": {"os": b.needs.os, "card_gb": b.needs.card_gb, "disk_gb": b.needs.disk_gb} if b.needs else None,
             "fits": b.needs is None or b.needs.met(),
         }
