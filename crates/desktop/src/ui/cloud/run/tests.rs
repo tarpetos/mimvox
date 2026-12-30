@@ -5,7 +5,7 @@ use crate::i18n::{Lang, set_for_thread};
 use crate::ui::queue::store::Folder;
 use crate::ui::queue::{self, QueueState, Status};
 use crate::ui::shell::VoiceInfo;
-use mimvox_licence::cloud::{Fault, Kind as JobKind, Made, Offer, Prices, Proof, Recipe, Seen, Unit};
+use mimvox_licence::cloud::{Fault, Kind as JobKind, Made, Offer, Prices, Proof, Recipe, Seen, Supply, Unit};
 use serde_json::json;
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, VecDeque};
@@ -888,9 +888,11 @@ fn a_pack_with_a_file_that_is_too_large_is_never_taken() {
 fn a_job_without_a_computer_counts_its_wait_down_until_the_next_view() {
     let (mut t, id) = Stage::started("line");
     let says = |t: &Stage| super::super::waiting(&t.s, t.item(id));
+    let nothing_yet = "Waiting for a free graphics card · nothing is charged until it starts";
     let starting = |wait_s, seq| Ok(vec![View { wait_s, ..view(State::Starting, seq) }]);
-    let about = |n: u32| Some(format!("Waiting for a free computer · about {n}\u{a0}min"));
-    assert_eq!(says(&t), None);
+    let about =
+        |n: u32| format!("Waiting for a free graphics card · about {n}\u{a0}min · nothing is charged until it starts");
+    assert_eq!(says(&t), nothing_yet);
     t.hears(starting(Some(720), 2));
     assert_eq!(says(&t), about(12));
     t.s.shell.now += 300.0;
@@ -901,32 +903,58 @@ fn a_job_without_a_computer_counts_its_wait_down_until_the_next_view() {
     assert_eq!(says(&t), about(1));
     for later in [1.0, 1_000.0] {
         t.s.shell.now += later;
-        assert_eq!(says(&t).as_deref(), Some("Waiting for a free computer"));
+        assert_eq!(says(&t), nothing_yet);
     }
     t.hears(starting(Some(600), 3));
     assert_eq!(says(&t), about(10));
     t.hears(starting(Some(59), 4));
-    assert_eq!(says(&t), None);
-    t.hears(starting(Some(600), 5));
-    t.hears(Ok(vec![view(State::Making, 6)]));
-    assert_eq!(says(&t), None);
+    assert_eq!(says(&t), nothing_yet);
+}
+
+#[test]
+fn a_job_sent_while_no_card_was_free_says_the_usual_wait_until_it_starts() {
+    let (mut t, id) = Stage::started("shortage");
+    let says = |t: &Stage| crate::ui::queue::view::meta(&t.s, t.item(id));
+    let sent = |supply, seq| Ok(vec![View { supply, charged: 0, ..view(State::Starting, seq) }]);
+    let none = |usual_s| Some(Supply { workers: 0, usual_s });
+    let waits = |wait: &str| format!("Waiting for a free graphics card · {wait}nothing is charged until it starts");
+    assert!(says(&t).ends_with(&waits("")));
+    t.hears(sent(none(None), 2));
+    assert!(says(&t).ends_with(&waits("how long is not known · ")), "{}", says(&t));
+    t.hears(sent(none(Some(740)), 3));
+    let usually = waits("usually about 12\u{a0}min · ");
+    assert!(says(&t).ends_with(&usually));
+    t.s.shell.now += 1_200.0;
+    assert!(says(&t).ends_with(&usually), "it is not counted down");
+    let mut t = t.restarted();
+    assert!(says(&t).ends_with(&waits("")));
+    t.hears(sent(none(Some(740)), 3));
+    assert!(says(&t).ends_with(&usually), "the first view after a restart");
+    t.hears(sent(Some(Supply { workers: 1, usual_s: None }), 4));
+    assert!(says(&t).ends_with(&waits("")));
+    t.hears(sent(none(None), 5));
+    t.hears(Ok(vec![view(State::Unknown, 6)]));
+    assert!(says(&t).ends_with(" · Waiting for a free graphics card"), "it may have been charged: {}", says(&t));
+    t.hears(Ok(vec![view(State::Making, 7)]));
+    assert!(says(&t).ends_with(" · Making"));
 }
 
 #[test]
 fn a_wait_counts_the_time_that_the_computer_slept() {
     let (mut t, id) = Stage::started("sleep");
-    let about = |n: u32| format!("Waiting for a free computer · about {n}\u{a0}min");
+    let about =
+        |n: u32| format!("Waiting for a free graphics card · about {n}\u{a0}min · nothing is charged until it starts");
     t.hears(Ok(vec![View { wait_s: Some(2_400), ..view(State::Starting, 2) }]));
     let mut says = |awake: f64, wall: f64| {
         t.s.shell.now += awake;
         let item = t.s.queue.get(id).unwrap().clone();
         t.s.cloud.desk.known(&item).ahead.as_mut().unwrap().wall -= wall;
-        super::super::waiting(&t.s, &item).unwrap()
+        super::super::waiting(&t.s, &item)
     };
     assert_eq!(says(0.0, 1_800.0), about(10));
     assert_eq!(says(0.0, -9_000.0), about(40), "the clock was set back");
     assert_eq!(says(600.0, 0.0), about(30), "and the app's own clock goes on");
-    assert_eq!(says(0.0, 90_000.0), "Waiting for a free computer");
+    assert_eq!(says(0.0, 90_000.0), "Waiting for a free graphics card · nothing is charged until it starts");
 }
 
 #[test]
@@ -934,7 +962,7 @@ fn a_wait_above_a_day_is_no_count_of_hours() {
     let (mut t, id) = Stage::started("day");
     t.hears(Ok(vec![View { wait_s: Some(u32::MAX), ..view(State::Starting, 2) }]));
     let said = super::super::waiting(&t.s, t.item(id));
-    assert_eq!(said.as_deref(), Some("Waiting for a free computer · more than a day"));
+    assert_eq!(said, "Waiting for a free graphics card · more than a day · nothing is charged until it starts");
 }
 
 #[test]

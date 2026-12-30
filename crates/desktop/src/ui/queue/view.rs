@@ -471,11 +471,11 @@ pub(in crate::ui) fn m4b_line(s: &AppState, left_out: usize) -> String {
     t(if left_out == 0 { "cloud.m4b_here" } else { "book.m4b_when_all" })
 }
 
-fn phase_name(phase: Phase) -> String {
+fn phase_name(s: &AppState, item: &Item, phase: Phase) -> String {
     match phase {
         Phase::Packing => t("cloud.packing"),
         Phase::Sending => t("cloud.sending"),
-        Phase::Starting => t("cloud.starting"),
+        Phase::Starting => cloud::waiting(s, item),
         Phase::Making => t("cloud.making"),
         Phase::Fetching => t("cloud.fetching"),
         Phase::Joining => t("cloud.joining"),
@@ -483,14 +483,14 @@ fn phase_name(phase: Phase) -> String {
 }
 
 fn cloud_state(s: &AppState, item: &Item, away: &Away) -> Vec<String> {
-    let waiting = cloud::waiting(s, item).filter(|_| away.phase == Phase::Starting);
     let state = match (&away.fault, &away.held) {
         (Some(why), _) => Some(why.clone()),
         _ if away.cancelling => Some(t("cloud.cancelling")),
         (None, Some(_)) => None,
-        (None, None) => Some(waiting.clone().unwrap_or_else(|| phase_name(away.phase))),
+        (None, None) => Some(phase_name(s, item, away.phase)),
     };
-    let left = away.about_s.filter(|_| !away.cancelling && away.held.is_none() && waiting.is_none());
+    let is_known = !away.cancelling && away.held.is_none() && away.phase != Phase::Starting;
+    let left = away.about_s.filter(|_| is_known);
     let left = left.map(|about_s| tf("cloud.left", &[("time", &book::fmt_len(about_s))]));
     state.into_iter().chain(away.held.clone()).chain(left).collect()
 }
@@ -1598,6 +1598,10 @@ fn scene_cloud_waits(s: &mut AppState) {
         if let Some(wait_s) = wait_s {
             cloud::demo_waits(s, id, wait_s);
         }
+    }
+    for usual_s in [Some(740), None] {
+        let id = demo_cloud(s, Kind::Speak, Phase::Starting, |_| ());
+        cloud::demo_no_card(s, id, usual_s);
     }
 }
 
@@ -3274,11 +3278,12 @@ mod tests {
         assert_eq!(keys(&drawn(scene_mixed), "queue-cloud"), [""; 0]);
     }
 
+    const WAITING: &str = "Waiting for a free graphics card · nothing is charged until it starts";
+
     #[test]
     fn each_phase_has_its_caption() {
         let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
-        let captions =
-            ["Getting ready", "Sending", "Waiting for a machine", "Making", "Fetching", "Putting it together"];
+        let captions = ["Getting ready", "Sending", WAITING, "Making", "Fetching", "Putting it together"];
         for (phase, caption) in PHASES.into_iter().zip(captions) {
             for (about_s, left) in [(None, ""), (Some(260.0), " · about 4\u{a0}min left")] {
                 let rt = drawn(|s| {
@@ -3286,6 +3291,7 @@ mod tests {
                     of_phase(s, phase, |away| away.about_s = about_s);
                 });
                 let model = speak::model_label(&rt.state, "zonos");
+                let left = if phase == Phase::Starting { "" } else { left };
                 assert!(row_says(&rt, 1, &format!("Sage · {model} · {caption}{left}")), "{phase:?}");
                 assert!(row_says(&rt, 1, "1,240 credits"), "{phase:?}");
                 let has_bar = matches!(phase, Phase::Sending | Phase::Making | Phase::Fetching);
@@ -3296,7 +3302,7 @@ mod tests {
     }
 
     #[test]
-    fn a_job_that_waits_for_a_computer_says_how_long_in_place_of_its_caption() {
+    fn a_job_that_waits_for_a_graphics_card_says_what_is_known_of_the_wait() {
         let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
         let mut rt = drawn(|s| {
             scene_cloud_waits(s);
@@ -3305,10 +3311,12 @@ mod tests {
         });
         let model = speak::model_label(&rt.state, "zonos");
         let says = |rt: &Runtime<AppState>, id, said: &str| row_says(rt, id, &format!("Sage · {model} · {said}"));
-        assert!(says(&rt, 1, "Waiting for a free computer · about 12\u{a0}min"));
-        assert!(says(&rt, 2, "Waiting for a free computer"));
-        assert!(says(&rt, 3, "Waiting for a machine · about 4\u{a0}min left"));
-        assert!(says(&rt, 4, "Making · about 4\u{a0}min left"));
+        let waits = |wait: &str| WAITING.replace(" · ", &format!(" · {wait} · "));
+        assert!(says(&rt, 1, &waits("about 12\u{a0}min")));
+        assert!(says(&rt, 2, WAITING) && says(&rt, 3, WAITING));
+        assert!(says(&rt, 4, &waits("usually about 12\u{a0}min")));
+        assert!(says(&rt, 5, &waits("how long is not known")));
+        assert!(says(&rt, 6, "Making · about 4\u{a0}min left"));
         rt.update(|s, _| s.queue.away_mut(1, |away| away.held = Some(HELD.into())));
         rt.update(|s, _| s.queue.away_mut(2, |away| away.cancelling = true));
         rt.frame(0.1);

@@ -162,6 +162,7 @@ pub(super) fn apply(s: &mut AppState, id: u64, view: View) {
     }
     (known.state, known.after, known.more) = (Some(view.state), view.next, view.more);
     known.was_unknown = false;
+    known.supply = view.supply;
     known.ahead =
         view.wait_s.filter(|wait_s| *wait_s >= super::LEAST_WAIT_S).map(|wait_s| desk::Ahead::new(wait_s, now));
     let is_book = item.kind == Kind::Book;

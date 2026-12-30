@@ -9,7 +9,7 @@ use crate::ui::events::Latest;
 use crate::ui::queue::Item;
 use crate::ui::{history, licence, shell};
 use mimvox_licence::cloud::client::{self, Refused};
-use mimvox_licence::cloud::{Created, Link, Made, NewJob, Proof, Seen, State, View};
+use mimvox_licence::cloud::{Created, Link, Made, NewJob, Proof, Seen, State, Supply, View};
 use std::cell::Cell;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io;
@@ -263,6 +263,8 @@ pub(super) struct Known {
     pub was_unknown: bool,
     /// Until the job gets its first computer, by the last view; `None` without a wait worth saying.
     pub ahead: Option<Ahead>,
+    /// What the cloud had for the job when it was sent, by the last view.
+    pub supply: Option<Supply>,
     /// The `next` of the last view.
     pub after: u64,
     pub more: bool,

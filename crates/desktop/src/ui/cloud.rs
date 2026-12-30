@@ -536,11 +536,21 @@ fn times_of(wait_s: f32, start_s: f32, work_s: f32) -> (Option<String>, Vec<choo
     (about_time(wait_s + start_s + work_s), if parts.len() > 1 { parts } else { Vec::new() })
 }
 
-/// What a started item without a computer says when the server told of a wait, with what is left of it now.
-pub fn waiting(s: &AppState, item: &queue::Item) -> Option<String> {
-    let left = s.cloud.desk.seen(item)?.ahead.as_ref()?.left(shell::clock_now(s));
-    let time = about_time(left as f32).filter(|_| left >= LEAST_WAIT_S.into());
-    Some(std::iter::once(t("cloud.waiting")).chain(time).collect::<Vec<_>>().join(" · "))
+/// What an item says while no worker has begun its job, with what is known of the wait now.
+pub fn waiting(s: &AppState, item: &queue::Item) -> String {
+    let known = s.cloud.desk.seen(item);
+    let left = known.and_then(|known| known.ahead.as_ref()).map(|ahead| ahead.left(shell::clock_now(s)));
+    let left = left.filter(|left| *left >= LEAST_WAIT_S.into()).and_then(|left| about_time(left as f32));
+    let of_shortage = |supply: Supply| match supply.usual_s.and_then(|usual_s| about_time(usual_s as f32)) {
+        Some(time) => tf("cloud.usually", &[("time", &time)]),
+        None => t("cloud.wait_unknown"),
+    };
+    let supply = known.and_then(|known| known.supply).filter(|supply| supply.workers == 0);
+    let wait = left.or_else(|| supply.map(of_shortage));
+    // In a state of a newer server the work may have begun.
+    let is_free = known.is_none_or(|known| known.state != Some(State::Unknown));
+    let parts = std::iter::once(t("cloud.waiting")).chain(wait).chain(is_free.then(|| t("cloud.charged_later")));
+    parts.collect::<Vec<_>>().join(" · ")
 }
 
 fn credits(n: u64) -> String {
@@ -1230,6 +1240,13 @@ pub(super) fn demo_waits(s: &mut AppState, id: u64, wait_s: u32) {
     let now = shell::clock_now(s);
     if let Some(known) = run::known(s, id) {
         known.ahead = Some(desk::Ahead::new(wait_s, now));
+    }
+}
+
+/// As when the server just said that no graphics card was free when the job was sent.
+pub(super) fn demo_no_card(s: &mut AppState, id: u64, usual_s: Option<u32>) {
+    if let Some(known) = run::known(s, id) {
+        known.supply = Some(Supply { workers: 0, usual_s });
     }
 }
 
