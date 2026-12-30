@@ -420,11 +420,16 @@ pub(in crate::ui) fn meta(s: &AppState, item: &Item) -> String {
         parts.extend(m4b_says(s, item));
     }
     if matches!(item.status, Status::Failed | Status::Stopped) {
-        let returned = item.away.as_ref().map(|away| away.returned).filter(|n| *n > 0);
-        parts.extend(returned.map(|n| tn("cloud.came_back", n.into(), &[("n", &grouped(n.into()))])));
+        parts.extend(item.away.as_ref().and_then(came_back));
     }
     parts.retain(|part| !part.is_empty());
     parts.join(" · ")
+}
+
+fn came_back(away: &Away) -> Option<String> {
+    let n = away.returned;
+    let part = || tn("cloud.came_back", n.into(), &[("n", &grouped(n.into()))]);
+    (n > 0).then(|| if n >= away.credits { t("cloud.nothing_charged") } else { part() })
 }
 
 /// What becomes of the M4B of the book that the item read for.
@@ -3718,7 +3723,9 @@ mod tests {
         for (status, returned, error, said) in [
             (Status::Failed, 0, Some(why), format!("Sage · {why}")),
             (Status::Failed, 1, Some(why), format!("Sage · {why} · 1 credit came back")),
-            (Status::Failed, 1_240, Some(why), format!("Sage · {why} · 1,240 credits came back")),
+            (Status::Failed, 1_239, Some(why), format!("Sage · {why} · 1,239 credits came back")),
+            (Status::Failed, 1_240, Some(why), format!("Sage · {why} · Nothing was charged.")),
+            (Status::Stopped, 1_240, None, "Sage · Stopped · Nothing was charged.".into()),
             (Status::Stopped, 2, None, "Sage · Stopped · 2 credits came back".into()),
             (Status::Stopped, 0, None, "Sage · Stopped".into()),
             (Status::Stopped, 0, Some(note), format!("Sage · Stopped · {note}")),

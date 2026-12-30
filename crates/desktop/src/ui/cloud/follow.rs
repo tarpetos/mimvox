@@ -192,7 +192,8 @@ pub(super) fn apply(s: &mut AppState, id: u64, view: View) {
     let is_missing = known.missing().is_some();
     let has_failed = matches!(view.state, State::Failed | State::Cancelled);
     // A row whose job was not started, or was cancelled, and all its credits are back.
-    let was_not_started = view.error.as_ref().is_some_and(|fault| fault.code == "not_started");
+    let was_not_started =
+        view.error.as_ref().is_some_and(|fault| matches!(fault.code.as_str(), "not_started" | "no_card"));
     let is_row = away.was.is_some() && (!away.starting || view.state == State::Cancelled || was_not_started);
     let is_unmade = has_failed && is_row && known.listed.is_empty() && view.returned >= away.credits;
     if view.state == State::Uploading {

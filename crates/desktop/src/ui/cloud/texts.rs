@@ -93,6 +93,7 @@ pub(super) fn failed(code: &str) -> String {
         "internal" => t("cloud.failed_internal"),
         "too_large" => t("cloud.failed_too_large"),
         "no_worker" => t("cloud.failed_no_worker"),
+        "no_card" => t("cloud.failed_no_card"),
         "not_started" => t("cloud.failed_not_started"),
         _ => t("cloud.failed"),
     }

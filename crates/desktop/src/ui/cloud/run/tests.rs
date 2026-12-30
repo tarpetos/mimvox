@@ -1191,6 +1191,7 @@ fn a_failed_job_says_why_and_what_came_back() {
         ("timeout", "This took too long in the cloud."),
         ("missing_input", "A file for this job is missing."),
         ("not_started", "The cloud job was not started in time."),
+        ("no_card", "No graphics card became free in time, so the job did not start."),
         ("something_new", "The cloud could not make this."),
     ] {
         let (mut t, id) = Stage::started("failed");
@@ -1214,6 +1215,8 @@ fn cancel_asks_the_server_and_the_item_ends_stopped() {
     t.run(At::Word(id));
     assert_eq!((t.item(id).status, t.away(id).returned, t.count("cancel job-1")), (Status::Stopped, 10, 1));
     assert_eq!((t.s.cloud.balance, t.away_folder(id).exists()), (Some(100), false));
+    let said = crate::ui::queue::view::meta(&t.s, t.item(id));
+    assert!(said.ends_with("Stopped · Nothing was charged."), "{said}");
 }
 
 #[test]

@@ -649,9 +649,11 @@ fn the_pause_for_memory_ends_once_the_row_is_gone_or_back() {
 
 #[test]
 fn a_row_whose_job_ran_out_of_time_before_its_start_keeps_what_it_was() {
-    for (at, make) in KINDS.into_iter().enumerate() {
+    let codes = ["not_started", "no_card"];
+    let cases = codes.into_iter().flat_map(|code| KINDS.into_iter().map(move |make| (code, make)));
+    for (at, (code, make)) in cases.enumerate() {
         let (mut t, id, was) = unanswered(&format!("late-start-{at}"), make);
-        let error = Some(Fault { code: "not_started".into(), message: String::new() });
+        let error = Some(Fault { code: code.into(), message: String::new() });
         t.fake.views.borrow_mut().push_back(Ok(View { returned: 90, error, ..view(State::Failed, 2) }));
         t.later();
         t.steps();
@@ -659,6 +661,22 @@ fn a_row_whose_job_ran_out_of_time_before_its_start_keeps_what_it_was() {
         let is_kept = t.away(id).was.as_ref().is_some_and(|kept| kept.params == was.params);
         assert!(is_kept && t.item(id).may_be_made_here(), "{at}");
     }
+}
+
+#[test]
+fn a_row_that_got_no_graphics_card_says_so_and_can_be_made_here() {
+    let (mut t, id, was) = sent("no-card", text);
+    start(&mut t, id);
+    t.hears(Ok(vec![View { charged: 0, ..view(State::Starting, 2) }]));
+    let error = Some(Fault { code: "no_card".into(), message: String::new() });
+    let all = t.away(id).credits;
+    t.hears(Ok(vec![View { error, charged: 0, returned: all, balance: 100, ..view(State::Failed, 3) }]));
+    let said = queue::view::meta(&t.s, t.item(id));
+    let why = "No graphics card became free in time, so the job did not start. · Nothing was charged.";
+    assert!(said.ends_with(why), "{said}");
+    assert_eq!((t.item(id).status, t.s.cloud.balance), (Status::Failed, Some(100)));
+    queue::make_here(&mut t.s, id);
+    assert_eq!((t.item(id).status, &t.item(id).params), (Status::Waiting, &was.params));
 }
 
 #[test]
