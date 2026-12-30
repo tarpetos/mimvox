@@ -49,7 +49,11 @@ impl Link {
     }
 
     async fn by_way_of(meeting: &str, dir: &Path, first: Value) -> Self {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_mimvox-server"))
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_mimvox-server"));
+        if cfg!(windows) {
+            cmd.env("MIMVOX_LOOPBACK", "1");
+        }
+        let mut child = cmd
             .args(["--data-dir", dir.join("data").to_str().unwrap(), "link"])
             .env("MIMVOX_RUNTIME", dir.join("runtime.toml"))
             .env("MIMVOX_ENGINE_SRC", engine_src())
@@ -95,6 +99,9 @@ impl Link {
 }
 
 fn folder() -> tempfile::TempDir {
+    if cfg!(windows) {
+        mimvox_receivers::stay_on_loopback();
+    }
     let dir = tempfile::tempdir().unwrap();
     std::fs::create_dir(dir.path().join("data")).unwrap();
     std::fs::write(dir.path().join("clip.wav"), "clip ").unwrap();

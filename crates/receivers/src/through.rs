@@ -141,6 +141,9 @@ fn socket() -> std::io::Result<UdpSocket> {
         socket.bind(&any.into())?;
         UdpSocket::from_std(socket.into())
     };
+    if crate::stays_on_loopback() {
+        return bound(Domain::IPV4, (Ipv4Addr::LOCALHOST, 0).into());
+    }
     bound(Domain::IPV6, (Ipv6Addr::UNSPECIFIED, 0).into())
         .or_else(|_| bound(Domain::IPV4, (Ipv4Addr::UNSPECIFIED, 0).into()))
 }

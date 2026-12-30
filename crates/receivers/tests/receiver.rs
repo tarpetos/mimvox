@@ -69,6 +69,9 @@ impl Setup {
     }
 
     fn keeping(keep: Duration) -> Self {
+        if cfg!(windows) {
+            mimvox_receivers::stay_on_loopback();
+        }
         let dir = tempfile::tempdir().unwrap();
         let data = dir.path().join("data");
         std::fs::create_dir(&data).unwrap();
@@ -135,6 +138,7 @@ impl Setup {
     async fn until_listening(&mut self) -> u16 {
         loop {
             if let Status::Listening(addr, _) = self.status().await {
+                assert_eq!(addr.ip().is_loopback(), cfg!(windows));
                 return addr.port();
             }
         }
@@ -1058,7 +1062,7 @@ async fn it_listens_in_either_mode_but_not_on_a_taken_port() {
     s.listen(0);
     s.until_listening().await;
 
-    let taken = std::net::TcpListener::bind("0.0.0.0:0").unwrap();
+    let taken = std::net::TcpListener::bind(if cfg!(windows) { "127.0.0.1:0" } else { "0.0.0.0:0" }).unwrap();
     let port = taken.local_addr().unwrap().port();
     s.listen(port);
     s.until(Status::Failed(Failure::PortInUse(port))).await;

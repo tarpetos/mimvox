@@ -56,6 +56,9 @@ impl Home {
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .kill_on_drop(true);
+        if cfg!(windows) {
+            cmd.env("MIMVOX_LOOPBACK", "1");
+        }
         cmd
     }
 
@@ -175,7 +178,7 @@ async fn in_the_image_the_address_is_left_to_the_user() {
 #[tokio::test]
 async fn a_taken_port_ends_it_with_what_to_do() {
     let home = Home::new();
-    let taken = std::net::TcpListener::bind("0.0.0.0:0").unwrap();
+    let taken = std::net::TcpListener::bind(if cfg!(windows) { "127.0.0.1:0" } else { "0.0.0.0:0" }).unwrap();
     let port = taken.local_addr().unwrap().port().to_string();
     let out = tokio::time::timeout(WAIT, home.command(&["--port", &port]).output()).await.unwrap().unwrap();
     let said = String::from_utf8_lossy(&out.stderr);

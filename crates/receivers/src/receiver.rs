@@ -183,7 +183,7 @@ fn listener(domain: Domain, addr: SocketAddr) -> io::Result<TcpListener> {
 }
 
 /// Every address of the computer, IPv6 and IPv4.
-fn bind(port: u16) -> Result<(TcpListener, SocketAddr), Failure> {
+fn everywhere(port: u16) -> io::Result<TcpListener> {
     // Windows and macOS give a socket of both families a port another program has on IPv4, and that one gets the hosts.
     #[cfg(any(windows, target_os = "macos"))]
     let free = listener(Domain::IPV4, (Ipv4Addr::UNSPECIFIED, port).into()).map(drop);
@@ -195,7 +195,16 @@ fn bind(port: u16) -> Result<(TcpListener, SocketAddr), Failure> {
         }
         both => both,
     };
-    free.and(bound).and_then(|l| l.local_addr().map(|addr| (l, addr))).map_err(|e| match e.kind() {
+    free.and(bound)
+}
+
+fn bind(port: u16) -> Result<(TcpListener, SocketAddr), Failure> {
+    let bound = if crate::stays_on_loopback() {
+        listener(Domain::IPV4, (Ipv4Addr::LOCALHOST, port).into())
+    } else {
+        everywhere(port)
+    };
+    bound.and_then(|l| l.local_addr().map(|addr| (l, addr))).map_err(|e| match e.kind() {
         io::ErrorKind::AddrInUse => Failure::PortInUse(port),
         io::ErrorKind::PermissionDenied => Failure::PortDenied(port),
         _ => {
