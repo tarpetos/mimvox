@@ -1074,6 +1074,17 @@ mod tests {
     }
 
     #[test]
+    #[cfg(not(feature = "appstore"))]
+    fn omnivoice_left_out_by_commercial_mode_did_not_fail() {
+        let mut s = AppState::default();
+        super::super::speak::scene_engine_model_failed(&mut s);
+        super::super::cloud::demo(&mut s);
+        assert_eq!(shell::engine_look(&s).label, t("engine.ready"));
+        super::super::cloud::demo_closed(&mut s);
+        assert_eq!(shell::engine_look(&s).label, t("engine.models_missing"));
+    }
+
+    #[test]
     fn the_api_notice_forbids_commercial_use_in_personal_mode_only() {
         let said = |scene: fn(&mut AppState)| {
             let mut s = AppState::default();

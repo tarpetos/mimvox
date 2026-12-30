@@ -1719,11 +1719,11 @@ pub fn models_missing(s: &AppState) -> bool {
         || (super::setuprun::has(s, "training") && rvc.as_deref() == Some("missing"))
 }
 
-/// OmniVoice is installed, so it is "missing" because it failed to load.
+/// OmniVoice is installed, so it is "missing" because it failed to load; Commercial mode never loads it.
 pub fn speech_failed(s: &AppState) -> bool {
     let EngineStatus::Ready { tts, .. } = &s.shell.engine else { return false };
     let installed = s.shell.components.as_ref().is_some_and(|c| c.iter().any(|x| x == "omnivoice"));
-    installed && tts.as_deref() == Some("missing")
+    installed && tts.as_deref() == Some("missing") && !super::licence::commercial(s)
 }
 
 /// With [`paused_engine_labels`] everything that [`engine_look`] says beside the licence switch.
