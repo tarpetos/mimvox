@@ -2471,6 +2471,9 @@ mod tests {
             for (mac, width) in [(true, 1040.0), (false, 1040.0), (true, 1200.0), (false, 1200.0), (true, 1900.0)] {
                 for credits in BALANCES {
                     for (commercial, voice) in [(true, "Wilhelmina from the recordings of 2019"), (false, "I")] {
+                        if credits.is_none() && !commercial {
+                            continue;
+                        }
                         let mut s = with_credits(credits, commercial);
                         s.shell.voices[0].name = voice.into();
                         s.shell.caption_preview = (!mac).then(rune::CaptionView::default);
@@ -2481,11 +2484,11 @@ mod tests {
                                 .map(|key| rect(&rt, key));
                         let end = |r: [f32; 4]| r[0] + r[2];
                         let near = |a: f32, b: f32| (a - b).abs() < 0.6;
-                        let number = credits.map_or("\u{2013}".to_owned(), |n| {
+                        let number = credits.map(|n| {
                             format!("{}{}", if n < 0 { "\u{2212}" } else { "" }, i18n::grouped(n.unsigned_abs()))
                         });
                         let said = tag_text(&rt);
-                        if said != [number] && !(said.is_empty() && tag[2] == 26.0) {
+                        if number.is_none_or(|n| said != [n]) && !(said.is_empty() && tag[2] == 26.0) {
                             wrong.push(format!("{case}: the tag says {said:?}"));
                         }
                         let name = rt.elements().into_iter().find(|e| {
@@ -2645,12 +2648,11 @@ mod tests {
             (Some(5_300), true, "5,300 credits"),
             (Some(5_300), false, "5,300 credits"),
             (None, true, "The number of credits is not known."),
-            (None, false, "The number of credits shows while Commercial mode is on."),
         ] {
             let mut rt = drawn(with_credits(credits, commercial), 1900.0, true);
             let tag = rt.elements().into_iter().find(|e| e.key.as_deref() == Some("credits-tag")).expect("a tag");
             assert_eq!((tag.role, tag.label.as_deref(), tag.help.as_deref()), ("button", Some(said), Some(said)));
-            assert_eq!(tag_text(&rt), [if credits.is_some() { "5,300" } else { "\u{2013}" }]);
+            assert_eq!(tag_text(&rt), credits.map(|_| "5,300").into_iter().collect::<Vec<_>>());
             let mut stops = Vec::new();
             for _ in 0..40 {
                 rt.key(rune::KeyEvent { key: rune::Key::Tab, mods: Default::default() });

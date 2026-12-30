@@ -903,28 +903,28 @@ pub fn credits_tag(s: &AppState) -> Option<(Option<i64>, String)> {
 }
 
 pub fn has_tag(s: &AppState) -> bool {
-    is_shown(s) && s.screen != Screen::Receiver
+    // Nothing is asked in Personal mode, so there may never be a number to show.
+    let has_words = s.cloud.balance.is_some() || usable(s);
+    is_shown(s) && has_words && s.screen != Screen::Receiver
 }
 
-/// A dash while the balance is not known.
-fn tag_number(balance: Option<i64>) -> String {
-    match balance {
-        Some(n) if n < 0 => format!("\u{2212}{}", grouped(n.unsigned_abs())),
-        Some(n) => grouped(n.unsigned_abs()),
-        None => "\u{2013}".into(),
-    }
+/// `None` while the balance is not known: the tag is the coin alone.
+fn tag_number(balance: Option<i64>) -> Option<String> {
+    balance.map(|n| format!("{}{}", if n < 0 { "\u{2212}" } else { "" }, grouped(n.unsigned_abs())))
 }
 
 /// How wide [`tag`] is, with its number or without it, `None` when there is none.
 pub fn tag_width(s: &AppState, numbered: bool) -> Option<f32> {
-    let number = || rune::text::measure(&tag_number(s.cloud.balance), &[], ty::CAPTION, None).0.ceil();
-    has_tag(s).then(|| 6.0 + 14.0 + if numbered { 5.0 + number() + 8.0 } else { 6.0 })
+    let number = tag_number(s.cloud.balance).filter(|_| numbered);
+    let number = number.map(|n| 5.0 + rune::text::measure(&n, &[], ty::CAPTION, None).0.ceil() + 8.0);
+    has_tag(s).then(|| 6.0 + 14.0 + number.unwrap_or(6.0))
 }
 
 /// The credits in the button of Commercial mode: a press opens them.
 pub fn tag(s: &AppState, p: Palette, numbered: bool) -> Option<El> {
     let (balance, said) = credits_tag(s)?;
-    let number = || text(tag_number(balance)).font(ty::CAPTION).color(p.warn).offset(0.0, -0.5).ml(5.0).a11y_hidden();
+    let number = tag_number(balance).filter(|_| numbered);
+    let number = number.map(|n| text(n).font(ty::CAPTION).color(p.warn).offset(0.0, -0.5).ml(5.0).a11y_hidden());
     let tag = row()
         .key("credits-tag")
         .role("button")
@@ -936,7 +936,7 @@ pub fn tag(s: &AppState, p: Palette, numbered: bool) -> Option<El> {
         .fill(rune::oklcha(0.335, 0.018, 95.0, 1.0))
         .border(1.0, p.warn.alpha(0.4))
         .child(icon_el(&icons::COIN, 14.0, p.warn).a11y_hidden())
-        .children(numbered.then(number));
+        .children(number);
     let tag = tag.hover(p.glass_hover).press(p.glass_press).focusable(true).motion(motion::UI).help(said);
     Some(tag.on_press_tx(settings::open_credits))
 }
@@ -1252,7 +1252,7 @@ mod tests {
         let mut s = open();
         told(&mut s, 0, DEMO, News::Balance(Err(Refused::Busy)));
         licence::demo(&mut s, true, false);
-        assert_eq!(credits_tag(&s), Some((None, WHY.to_owned())));
+        assert_eq!((credits_tag(&s), tag_width(&s, true)), (None, None), "there is nothing to say");
         assert_eq!(shown(s), [WHY]);
     }
 
@@ -1270,6 +1270,7 @@ mod tests {
             says(None, "The number of credits is not known."),
             "nothing is being asked"
         );
+        assert_eq!(tag_width(&s, true), tag_width(&s, false), "the coin alone");
         s.cloud.asking = true;
         assert_eq!(tag(s), says(None, "Asking the cloud…"));
         let mut s = with_balance(Some(5_300));
