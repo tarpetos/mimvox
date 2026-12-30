@@ -429,7 +429,8 @@ pub(in crate::ui) fn meta(s: &AppState, item: &Item) -> String {
 fn came_back(away: &Away) -> Option<String> {
     let n = away.returned;
     let part = || tn("cloud.came_back", n.into(), &[("n", &grouped(n.into()))]);
-    (n > 0).then(|| if n >= away.credits { t("cloud.nothing_charged") } else { part() })
+    let is_free = n >= away.credits && away.chapters.as_ref().is_none_or(|book| book.came == 0);
+    (n > 0).then(|| if is_free { t("cloud.nothing_charged") } else { part() })
 }
 
 /// What becomes of the M4B of the book that the item read for.

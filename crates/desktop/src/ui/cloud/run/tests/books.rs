@@ -1,4 +1,4 @@
-use super::super::super::{add_rest, has_rest, rest};
+use super::super::super::{add_rest, grouped, has_rest, rest, tn};
 use super::*;
 use crate::ui::queue::Phase::*;
 
@@ -504,6 +504,28 @@ fn of_rest(view: View) -> View {
 }
 
 const ALL: [&str; 5] = ["01 - Part 1.mp3", "02 - Part 2.mp3", "03 - Part 3.mp3", "04 - Part 4.mp3", "05 - Part 5.mp3"];
+
+#[test]
+fn a_rest_that_was_not_made_does_not_say_that_the_book_cost_nothing() {
+    for (at, state) in [State::Failed, State::Cancelled].into_iter().enumerate() {
+        let (mut t, id) = three_of_five(&format!("rest-free-{at}"));
+        sends_rest(&mut t, id);
+        takes_rest(&mut t, id);
+        let code = |code: &str| Some(Fault { code: code.into(), message: String::new() });
+        let error = code("no_card").filter(|_| state == State::Failed);
+        let returned = t.away(id).credits;
+        hears(&mut t, of_rest(View { error, charged: 0, returned, ..view(state, 2) }));
+        is_told(&mut t, id);
+        let came = tn("cloud.came_back", returned.into(), &[("n", &grouped(returned.into()))]);
+        let said = says(&t, id);
+        assert!(said.ends_with(&format!("3 of 5 chapters arrived. · {came}")), "{said}");
+    }
+    let (mut t, id) = started("free", 5);
+    let returned = t.away(id).credits;
+    hears(&mut t, View { returned, ..ended(State::Failed, 2, &[]) });
+    is_told(&mut t, id);
+    assert!(says(&t, id).ends_with(" · Nothing was charged."), "{}", says(&t, id));
+}
 
 #[test]
 fn the_rest_of_a_book_is_paid_alone_and_lands_in_the_same_folder_under_its_numbers() {
