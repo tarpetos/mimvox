@@ -16,12 +16,15 @@ common = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(common)
 INP, OUT = common.kit.open_channels()  # before torch: it prints, also from C code
 args = common.parse_args()
+level = common.load_by_path("mimvox_even", HERE / "even.py")
 
 CODES = {"en": "en_us", "fr": "fr_fr", "pt": "pt_br", "zh": "cmn"}
 FRAMES_PER_S = 15
 # The rows of zonos_styles.npy, mixed from Zyphra's published directions. Happy and angry leave out most of the loud
 # one, or they shout too; sad leaves out happy and angry. A stronger sad ends in silence.
 STYLES = ("whisper", "shout", "sad", "happy", "angry")
+# RMS of speech: the model fades within a take, and every take starts at another level.
+LEVELS = {"whisper": 0.05, "shout": 0.14}
 _voice = {"key": None, "embedding": None}
 _state = {"decoder": None, "styles": None}
 
@@ -111,8 +114,12 @@ def speak(model, text, lang, prompt, req):
     pace, steps = _pace(text, lang) if short else None, 5
     if req.get("style") == "sad":
         pace, steps = max(7.0, 0.75 * _pace(text, lang)), 7
-    finish = _whisper if req.get("style") == "whisper" else lambda x, _sr: x
     sr = model.config.sampling_rate
+
+    def finish(x):
+        x = _whisper(x, sr) if req.get("style") == "whisper" else x
+        return level.even(x, sr, LEVELS.get(req.get("style"), level.LEVEL))
+
     # A slow Japanese voice took up to 0.31 s a character: at 0.2 its takes were cut off in the middle.
     letter = 0.45 if lang in ("ja", "ko", "zh") else 0.2
 
@@ -134,10 +141,10 @@ def speak(model, text, lang, prompt, req):
         return x
 
     if not short:
-        return finish(take(), sr), sr
+        return finish(take()), sr
     # The model learned from sentences: after a few words it may pause, then repeat them or babble. The pace stops most
     # of that (77 % of such takes were right, 50 % without it), and the middle of three cut at the pause the rest.
-    return finish(sorted((_until_pause(take(), sr, text, steps) for _ in range(3)), key=len)[1], sr), sr
+    return finish(sorted((_until_pause(take(), sr, text, steps) for _ in range(3)), key=len)[1]), sr
 
 
 common.run("zonos", INP, OUT, args, load, speak, release=lambda: _state.update(decoder=None, styles=None))
