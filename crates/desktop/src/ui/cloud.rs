@@ -24,7 +24,7 @@ use crate::state::{AppState, Screen};
 pub(super) use book::{CHARACTER_VOICES, MOST_CHAPTERS, longest_chapter_s, longest_m4b_s, longest_text};
 pub use mimvox_licence::cloud::Kind;
 use mimvox_licence::cloud::client::{self, Refused};
-use mimvox_licence::cloud::{Balance, Offer, Price, Prices, State, TIERS, Unit};
+use mimvox_licence::cloud::{Balance, Offer, Price, Prices, State, Supply, TIERS, Unit};
 pub(super) use run::{engine_wait, is_ready};
 pub use run::{with_media, with_recordings};
 use rune::{El, TextEdit, Tx, el, row, text};
@@ -181,10 +181,18 @@ pub fn offers(s: &AppState, kind: Kind, model: &str, parts: &[u64]) -> Vec<Offer
     }
 }
 
-/// The [`offers`] that the menu has: each saves enough time, and no two say the same.
+/// The [`offers`] that the menu has: the slowest, and each that the cloud has the workers for and that [`saves`].
 fn shown_offers(s: &AppState, kind: Kind, model: &str, parts: &[u64]) -> Vec<Offer> {
-    let mut last: Option<(f32, Option<String>)> = None;
+    let most = supply_of(s, model).map(|supply| supply.workers);
     let mut offers = offers(s, kind, model, parts);
+    let slowest = offers.first().map(|offer| offer.tier);
+    offers.retain(|offer| Some(offer.tier) == slowest || most.is_none_or(|most| u16::from(offer.workers) <= most));
+    saves(s, kind, model, offers)
+}
+
+/// The offers that save enough time, no two of which say the same.
+fn saves(s: &AppState, kind: Kind, model: &str, mut offers: Vec<Offer>) -> Vec<Offer> {
+    let mut last: Option<(f32, Option<String>)> = None;
     offers.retain(|offer| {
         let [wait_s, start_s, work_s] = spans(s, kind, model, offer);
         let (time_s, said) = (wait_s + start_s + work_s, times_of(wait_s, start_s, work_s).0);
@@ -196,6 +204,23 @@ fn shown_offers(s: &AppState, kind: Kind, model: &str, parts: &[u64]) -> Vec<Off
         is_shown
     });
     offers
+}
+
+/// What the cloud can give a job with this model, by the last answer; `None` when that is not known.
+fn supply_of(s: &AppState, model: &str) -> Option<Supply> {
+    s.cloud.waits.as_ref()?.supply(model)
+}
+
+/// What the menu says of the graphics cards when there are none, or too few for all speeds.
+fn shortage(s: &AppState, kind: Kind, model: &str, parts: &[u64]) -> Option<String> {
+    let supply = supply_of(s, model)?;
+    if supply.workers == 0 {
+        let usual = supply.usual_s.and_then(|usual_s| about_time(usual_s as f32));
+        return Some(usual.map_or_else(|| t("cloud.no_card"), |time| tf("cloud.no_card_usual", &[("time", &time)])));
+    }
+    let all = saves(s, kind, model, offers(s, kind, model, parts)).len();
+    let is_short = shown_offers(s, kind, model, parts).len() < all;
+    is_short.then(|| tn("cloud.few_cards", supply.workers.into(), &[]))
 }
 
 /// The prices of this kind for this model. One that few computers can run has only its own: a general row is for the
@@ -414,13 +439,15 @@ fn here_row(here: Option<String>, off: Option<String>) -> choose::Row {
 }
 
 fn offer_rows(s: &AppState, kind: Kind, model: &str, parts: &[u64]) -> Vec<choose::Row> {
+    let is_unknown = supply_of(s, model) == Some(Supply { workers: 0, usual_s: None });
+    let after_start = |time: String| tf("cloud.after_start", &[("time", &time)]);
     let row = |(at, offer): (usize, Offer)| {
         let [wait_s, start_s, work_s] = spans(s, kind, model, &offer);
         let (time, split) = times_of(wait_s, start_s, work_s);
         choose::Row {
             place: Where::Cloud { tier: offer.tier },
             title: speed_name(at),
-            time,
+            time: if is_unknown { time.map(after_start) } else { time },
             split,
             cost: Some(credits(offer.credits.into())),
             off: cannot_pay(s, &offer),
@@ -470,8 +497,12 @@ fn time_of(seconds: f32) -> Option<String> {
     speed::time_for(&[(Some(speed::Rate::Measured(1.0)), seconds)])
 }
 
-/// Seconds until a machine of this speed is free; 0 when the server tells no wait worth saying.
+/// Seconds until a machine of this speed is free, or the usual wait while none can start; 0 when the server tells no
+/// wait worth saying.
 fn wait_of(s: &AppState, model: &str, tier: u8) -> f32 {
+    if let Some(Supply { workers: 0, usual_s }) = supply_of(s, model) {
+        return usual_s.unwrap_or(0) as f32;
+    }
     let waits = s.cloud.waits.as_ref().map_or(&[][..], |balance| balance.waits(model));
     let told = waits.get(usize::from(tier)).filter(|wait_s| **wait_s >= LEAST_WAIT_S);
     told.map_or(0.0, |wait_s| *wait_s as f32)
@@ -1034,6 +1065,9 @@ pub fn scenes() -> &'static [super::Scene] {
         ("queue-small-waits", |s| queue::view::scene_small_row(s, TEXT_ROW, false)),
         ("queue-small-menu", |s| queue::view::scene_small_row(s, TEXT_ROW, true)),
         ("speak-where-wait", scene_wait),
+        ("speak-where-no-card", |s| scene_supply(s, 0, None)),
+        ("speak-where-no-card-usual", |s| scene_supply(s, 0, Some(740))),
+        ("speak-where-few-cards", |s| scene_supply(s, 3, None)),
         ("speak-where-text-short", |s| speak::scene_where_lacks(s, |s| s.speak.text = TextEdit::new("Hello there."))),
         ("speak-where-personal", |s| speak::scene_where_lacks(s, |s| licence::demo(s, true, false))),
         ("speak-where-origin", |s| speak::scene_where_lacks(s, |s| s.shell.voices[0].origin_unknown = true)),
@@ -1080,6 +1114,11 @@ pub fn scenes() -> &'static [super::Scene] {
 fn scene_wait(s: &mut AppState) {
     speak::scene_where_menu(s);
     demo_line(s, &[0, 120, 120]);
+}
+
+fn scene_supply(s: &mut AppState, workers: u16, usual_s: Option<u32>) {
+    speak::scene_where_menu(s);
+    demo_supply(s, Some(Supply { workers, usual_s }));
 }
 
 fn scene_consent(s: &mut AppState, kind: Kind) {
@@ -1142,6 +1181,11 @@ fn balance_of(credits: i64, wait_s: &[u32]) -> Balance {
 /// As when the server said how long each speed waits for a machine.
 fn demo_line(s: &mut AppState, wait_s: &[u32]) {
     s.cloud.waits = Some(balance_of(0, wait_s));
+}
+
+/// As when the server said what the cloud can give now.
+fn demo_supply(s: &mut AppState, supply: Option<Supply>) {
+    s.cloud.waits = Some(Balance { supply, ..balance_of(0, &[]) });
 }
 
 /// As when the server just said that the job waits so long.

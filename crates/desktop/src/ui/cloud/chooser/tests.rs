@@ -1,9 +1,9 @@
-use super::super::{Pricing, demo, demo_asked, overlay};
+use super::super::{Pricing, demo, demo_asked, demo_supply, overlay};
 use super::*;
 use crate::engine::path::FullPath;
 use crate::i18n::{Lang, set_for_thread};
 use crate::ui::components::{Button, has_icon};
-use mimvox_licence::cloud::Recipe;
+use mimvox_licence::cloud::{Balance, Recipe, Supply};
 use rune::Cx;
 use rune::runtime::{Env, Runtime};
 use serde_json::{Value, json};
@@ -986,4 +986,105 @@ fn an_order_is_another_one_with_any_other_voice_word_setting_or_file() {
     assert_ne!(train("a.wav", 1), train("a.wav", 2));
     let in_czech = pack::Draft { language: "cs".into(), ..drafted("abcd") };
     assert_ne!(Order::speak(&in_czech), Order::speak(&drafted("abcd")), "the worker's sentences are in it");
+}
+
+fn supplied(workers: u16, usual_s: Option<u32>) -> Option<Supply> {
+    Some(Supply { workers, usual_s })
+}
+
+/// Eight parts, so that each speed of the price list has another number of workers.
+fn eight_parts() -> AppState {
+    let mut s = unchosen();
+    s.settings.cloud_consent.insert(Kind::Speak, 1);
+    s.cloud.screen.text = format!("{}\n", "a".repeat(6_999)).repeat(8);
+    s.cloud.screen.order = Some(ordered(&s.cloud.screen.text));
+    price(&mut s).secs_per_unit = 0.06;
+    s
+}
+
+fn opened(mut s: AppState, supply: Option<Supply>) -> Runtime<AppState> {
+    demo_supply(&mut s, supply);
+    let mut rt = window(s);
+    click(&mut rt, "where");
+    rt
+}
+
+fn speeds(rt: &Runtime<AppState>) -> usize {
+    (0..3).filter(|tier| said(rt, &format!("stand-in-cloud-{tier}")).len() > 1).count()
+}
+
+#[test]
+fn the_menu_has_the_speeds_that_the_cloud_has_the_cards_for_and_says_why_others_are_missing() {
+    let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+    let few = |n: &str| vec![format!("The cloud can use only {n} right now, so the faster speeds are missing.")];
+    for (supply, shown, says) in [
+        (None, 3, vec![]),
+        (supplied(8, None), 3, vec![]),
+        (supplied(3, None), 2, few("3 graphics cards")),
+        (supplied(2, None), 1, few("2 graphics cards")),
+        (supplied(1, None), 1, few("1 graphics card")),
+    ] {
+        let rt = opened(eight_parts(), supply);
+        assert_eq!((speeds(&rt), said(&rt, "stand-in-cards")), (shown, says), "{supply:?}");
+    }
+    let mut s = unchosen();
+    s.cloud.screen.order = Some(ordered(&"a".repeat(5_000)));
+    let rt = opened(s, supplied(1, None));
+    assert_eq!((speeds(&rt), said(&rt, "stand-in-cards")), (1, vec![]), "it has one speed anyway");
+}
+
+#[test]
+fn a_book_of_two_chapters_keeps_the_speed_of_two_machines() {
+    let mut s = unchosen();
+    demo_supply(&mut s, supplied(2, None));
+    let shown = shown_offers(&s, Kind::Book, "zonos", &[1_000_000; 2]);
+    assert_eq!(shown.iter().map(|offer| (offer.tier, offer.workers)).collect::<Vec<_>>(), [(0, 1), (1, 2)]);
+}
+
+#[test]
+fn without_a_free_card_the_slowest_speed_stays_and_the_menu_says_what_is_known_of_the_wait() {
+    let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+    let mut rt = opened(eight_parts(), supplied(0, None));
+    let why = "No graphics card is free right now, and it is not known how long the wait is. You can still send this. \
+               Nothing is charged until the work starts.";
+    assert_eq!((speeds(&rt), said(&rt, "stand-in-cards")), (1, vec![why.to_owned()]));
+    let row = ["Cloud", "1,120 credits", "about 58\u{a0}min once it starts", "start 2\u{a0}min", "work 56\u{a0}min"];
+    assert_eq!(said(&rt, "stand-in-cloud-0"), row);
+    let ink = rt.elements().into_iter().find(|e| e.text.as_deref() == Some(why)).unwrap().text_color;
+    assert_eq!(ink, Some(Palette::new().warn));
+    click(&mut rt, "stand-in-cloud-0");
+    click(&mut rt, "go");
+    assert_eq!(sent(&rt.state), 1);
+
+    let mut s = eight_parts();
+    let own = [("zonos_small".to_owned(), Supply { workers: 0, usual_s: None })].into();
+    s.cloud.waits = Some(Balance {
+        wait_s: vec![3_600; 3],
+        supply: supplied(0, Some(740)),
+        supply_of: own,
+        ..super::super::balance_of(0, &[])
+    });
+    let mut rt = window(s);
+    click(&mut rt, "where");
+    let why = "No graphics card is free right now. The wait is usually about 12\u{a0}min. You can still send this. \
+               Nothing is charged until the work starts.";
+    assert_eq!((speeds(&rt), said(&rt, "stand-in-cards")), (1, vec![why.to_owned()]));
+    let row = said(&rt, "stand-in-cloud-0");
+    assert_eq!(row[2..4], ["about 1\u{a0}h\u{a0}10\u{a0}min", "in line 12\u{a0}min"]);
+}
+
+#[test]
+fn what_another_models_machines_can_give_changes_nothing() {
+    let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+    let mut s = eight_parts();
+    let none = Supply { workers: 0, usual_s: None };
+    s.cloud.waits = Some(Balance {
+        wait_of: [("zonos".to_owned(), vec![]), ("zonos_small".to_owned(), vec![])].into(),
+        supply: Some(none),
+        supply_of: [("zonos_small".to_owned(), none)].into(),
+        ..super::super::balance_of(0, &[])
+    });
+    let mut rt = window(s);
+    click(&mut rt, "where");
+    assert_eq!((speeds(&rt), said(&rt, "stand-in-cards")), (3, vec![]));
 }

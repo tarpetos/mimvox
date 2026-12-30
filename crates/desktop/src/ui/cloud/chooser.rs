@@ -4,7 +4,7 @@ use super::super::{away, licence, queue, shell, voicemodels::NotHere};
 use super::{
     Kind, Lack, Pricing, add, add_rest, add_row, agreed, balance_line, best_offer, cannot_pay, credits, greyed_rows,
     here_row, is_asking, is_shown, is_too_long, longer_is_cheaper, may_make, note, offer_rows, offers, row_of, run,
-    shown_offers, too_short, usable,
+    shortage, shown_offers, too_short, usable,
 };
 use crate::i18n::{t, tf};
 use crate::state::AppState;
@@ -356,6 +356,8 @@ impl Chooser {
         let line = |said: String, key: &str| {
             text(said).key(format!("{}-{key}", self.key)).role("status").font(ty::LABEL).color(p.text_dim).wrap()
         };
+        let cards = priced.filter(|_| has_offers);
+        let cards = cards.and_then(|order| shortage(s, order.kind, &order.model, &order.parts));
         let (refused, unknown) = refused.map_or((None, None), |lack| (Some(lack.said), lack.unknown));
         let answer = unknown.map(|voice| {
             let ask = move |s: &mut AppState| {
@@ -377,6 +379,7 @@ impl Chooser {
             .children(under.map(|said| line(said, "under")))
             .children(note.map(|said| line(said, "note")))
             .children(answer)
+            .children(cards.map(|said| line(said, "cards").color(p.warn)))
             .children(usable(s).then(|| balance_line(s, p)));
         let (of, order) = (self.of, order.cloned().map(Rc::new));
         let picked = move |s: &mut AppState, place| pick(s, of, order.as_deref(), place);
