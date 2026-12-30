@@ -1712,10 +1712,11 @@ pub struct EngineLook {
     pub retry: bool,
 }
 
-/// RVC is "missing" by design when voice training is not installed.
+/// RVC is "missing" by design when voice training is not installed, and a voice model where the cloud reads.
 pub fn models_missing(s: &AppState) -> bool {
     let EngineStatus::Ready { tts, rvc, .. } = &s.shell.engine else { return false };
-    tts.as_deref() == Some("missing") || (super::setuprun::has(s, "training") && rvc.as_deref() == Some("missing"))
+    tts.as_deref() == Some("missing") && !super::cloud::usable(s)
+        || (super::setuprun::has(s, "training") && rvc.as_deref() == Some("missing"))
 }
 
 /// OmniVoice is installed, so it is "missing" because it failed to load.
@@ -1795,7 +1796,8 @@ pub fn engine_details(s: &AppState) -> (String, Vec<String>) {
         return (t("engine.setup_running"), Vec::new());
     }
     let finding = super::book::finding_speakers(s);
-    engine_help(&s.shell.engine, super::setuprun::has(s, "training"), finding, speech_failed(s))
+    let training = super::setuprun::has(s, "training");
+    engine_help(&s.shell.engine, training, finding, speech_failed(s), models_missing(s))
 }
 
 fn engine_part(s: &AppState, p: Palette, fit: HeaderFit) -> El {
@@ -1832,7 +1834,13 @@ fn engine_part(s: &AppState, p: Palette, fit: HeaderFit) -> El {
 }
 
 /// `finding`: Book's speaker search, not training, has paused the speech models.
-fn engine_help(engine: &EngineStatus, training: bool, finding: bool, failed: bool) -> (String, Vec<String>) {
+fn engine_help(
+    engine: &EngineStatus,
+    training: bool,
+    finding: bool,
+    failed: bool,
+    missing: bool,
+) -> (String, Vec<String>) {
     let model = |m: &Option<String>| match m.as_deref() {
         Some("ready") => t("engine.model_ready"),
         Some("loading") => t("engine.model_loading"),
@@ -1846,7 +1854,6 @@ fn engine_help(engine: &EngineStatus, training: bool, finding: bool, failed: boo
         EngineStatus::Idle | EngineStatus::Starting { .. } => (t("engine.starting_help"), Vec::new()),
         EngineStatus::Ready { device, tts, rvc } => {
             let any = |want: &str| [tts, rvc].iter().any(|m| m.as_deref() == Some(want));
-            let missing = tts.as_deref() == Some("missing") || (training && rvc.as_deref() == Some("missing"));
             let summary = if failed {
                 t("engine.help_failed")
             } else if missing {

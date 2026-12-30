@@ -4290,6 +4290,15 @@ pub(super) mod away_tests {
     }
 
     #[test]
+    fn the_cloud_reads_also_when_no_model_at_all_is_installed() {
+        let mut s = small(&one_part(56_000));
+        s.shell.speech_models.clear();
+        choose(&mut s, Where::Cloud { tier: 0 });
+        generate(&mut s);
+        assert_eq!((made(&s), s.queue.items[0].away.as_ref().unwrap().model.as_str()), (vec!["cloud"], "zonos_small"));
+    }
+
+    #[test]
     fn a_waiting_item_whose_model_is_not_installed_holds_nothing_up() {
         let mut s = typed("Hello.");
         generate(&mut s);

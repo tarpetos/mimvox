@@ -1057,6 +1057,23 @@ mod tests {
     }
 
     #[test]
+    #[cfg(not(feature = "appstore"))]
+    fn no_installed_voice_model_is_no_fault_while_the_cloud_reads() {
+        let mut s = AppState::default();
+        super::super::speak::scene_engine_models_missing(&mut s);
+        super::super::cloud::demo(&mut s);
+        s.shell.components = Some(vec!["training".into()]);
+        assert_eq!(
+            (shell::engine_look(&s).label, shell::engine_details(&s).0),
+            (t("engine.ready"), t("engine.help_ready"))
+        );
+        assert!(!needs_attention(&s));
+        super::super::cloud::demo_closed(&mut s);
+        assert_eq!(shell::engine_look(&s).label, t("engine.models_missing"));
+        assert!(needs_attention(&s));
+    }
+
+    #[test]
     fn the_api_notice_forbids_commercial_use_in_personal_mode_only() {
         let said = |scene: fn(&mut AppState)| {
             let mut s = AppState::default();

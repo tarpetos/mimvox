@@ -491,7 +491,7 @@ fn enter(s: &mut AppState) {
     }
     if let Some(why) = waits(s).filter(|_| !after_item(s)) {
         enter_later(s, why);
-    } else if !s.licence.wished && !usable_model(s) {
+    } else if !s.licence.wished && !usable_model(s) && !cloud::is_shown(s) {
         if parts_known(s) {
             s.licence.dialog = Some(Dialog::NoModel);
         } else {
@@ -2157,6 +2157,20 @@ mod tests {
         s.shell.components = Some(vec!["speech".into(), "omnivoice".into(), "zonos".into()]);
         choose(&mut s, true);
         assert_eq!(mode(&s), ON);
+    }
+
+    #[test]
+    #[cfg(not(feature = "appstore"))]
+    fn no_model_has_to_be_installed_while_the_cloud_is_open() {
+        let mut s = with_licence(true);
+        cloud::demo(&mut s);
+        demo(&mut s, true, false);
+        s.licence.rules_seen = false;
+        s.shell.components = Some(vec!["speech".into(), "omnivoice".into()]);
+        choose(&mut s, true);
+        assert_eq!(s.licence.dialog, Some(Dialog::First), "the rules are still shown");
+        accept_rules(&mut s);
+        assert!(s.licence.dialog.is_none() && super::commercial(&s));
     }
 
     fn texts(rt: &rune::runtime::Runtime<AppState>) -> Vec<(String, [f32; 4])> {
