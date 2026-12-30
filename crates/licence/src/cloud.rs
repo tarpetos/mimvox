@@ -471,6 +471,8 @@ pub mod client {
         TooMany,
         /// Ask again later: the request changed nothing on the server.
         Busy,
+        /// No graphics card is free for a new job.
+        NoMachine,
         Closed,
         NotFound,
         /// An English technical reason for the log, never a licence, a name or a device id.
@@ -550,6 +552,7 @@ pub mod client {
             (409, "price_changed") => Refused::PriceChanged,
             (429, "too_many") => Refused::TooMany,
             (503, "closed") => Refused::Closed,
+            (503, "no_machine") => Refused::NoMachine,
             _ => return None,
         })
     }
@@ -721,6 +724,7 @@ pub mod client {
                 (429, "<html><h1>429 Too Many Requests</h1></html>", Refused::Busy),
                 (429, "", Refused::Busy),
                 (503, r#"{"error":"closed"}"#, Refused::Closed),
+                (503, r#"{"error":"no_machine"}"#, Refused::NoMachine),
                 (404, r#"{"error":"not_found"}"#, Refused::NotFound),
             ] {
                 let (server, _asked) = once(status, body);

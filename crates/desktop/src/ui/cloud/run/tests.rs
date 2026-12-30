@@ -769,6 +769,7 @@ fn a_refused_take_fails_the_item_and_spends_nothing() {
         (Refused::NoCredits { balance: 3 }, "Not enough credits: you have 3."),
         (Refused::TooMany, "Three cloud jobs are running already."),
         (Refused::Closed, "The cloud is closed for now."),
+        (Refused::NoMachine, "The cloud is busy. Try again later."),
         (Refused::NotActive, "The licence is in use on another computer."),
         (Refused::NotALicence, "This computer does not hold the licence now."),
         (Refused::Unreachable("the server answered 400".into()), "Something went wrong with the cloud job."),

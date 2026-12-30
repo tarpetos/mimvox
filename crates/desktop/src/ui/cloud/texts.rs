@@ -16,6 +16,7 @@ pub(super) fn held(why: &Refused) -> String {
         Refused::Revoked => t("licence.revoked"),
         Refused::Closed => t("cloud.closed_now"),
         Refused::Busy => t("cloud.busy"),
+        Refused::NoMachine => t("cloud.balance_busy"),
         why if wire::is_malformed(why) => t("cloud.failed_internal"),
         _ => t("cloud.held"),
     }

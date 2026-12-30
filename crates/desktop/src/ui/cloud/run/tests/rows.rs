@@ -220,9 +220,10 @@ fn a_row_is_sent_once_with_its_own_content_and_nothing_of_it_waits_here_then() {
 
 #[test]
 fn a_row_that_is_refused_has_failed_with_its_content_and_says_why() {
-    let refusals: [Refusal; 9] = [
+    let refusals: [Refusal; 10] = [
         (offline, "The cloud cannot be reached. Try again later."),
         (|| Refused::Busy, "cloud.balance_busy"),
+        (|| Refused::NoMachine, "cloud.balance_busy"),
         (|| Refused::NoCredits { balance: 3 }, ""),
         (|| Refused::PriceChanged, "The price changed. Choose again."),
         (|| Refused::TooMany, ""),
