@@ -155,7 +155,10 @@ fn place_as(
     let beside = outputs.child(sound.with_extension(SIDECAR).file_name().unwrap_or_default())?;
     let own = sidecar.with_file_name("placed.json")?;
     let details = serde_json::to_vec_pretty(about)?;
-    landing(audio)?.write_synced(&details)?;
+    // Only a crash needs it: without it the result is put in place all the same.
+    if let Err(e) = landing(audio).and_then(|note| note.write_synced(&details)) {
+        eprintln!("mimvox: where a result goes was not noted: {e}");
+    }
     own.write_synced(&details)?;
     // Before the sound: the engine lists a sound without a sidecar as a file of unknown origin.
     put_new(&own, &beside)?;
@@ -845,6 +848,20 @@ mod tests {
         assert_eq!(speak_results(&data, &files, noon()).unwrap_err().kind(), io::ErrorKind::NotFound);
         assert_eq!(names(&outputs), before);
         assert!(files[0].0.is_file() && files[1].0.is_file(), "they can be placed again");
+    }
+
+    #[test]
+    fn a_result_is_placed_also_when_its_place_cannot_be_noted() {
+        let folder = Folder::new("speak-no-note");
+        let data = folder.dir();
+        let (audio, about) = (data.join("joined.wav"), data.join("joined.json"));
+        audio.write("sound").unwrap();
+        about.write("{}").unwrap();
+        // A folder in the note's place fails its write.
+        landing(&audio).unwrap().create_dir_all().unwrap();
+        let (sound, beside) = speak_result(&data, &audio, &about, noon()).unwrap();
+        assert!(sound.is_file() && beside.is_file() && !audio.exists());
+        assert!(landed(&audio).is_none());
     }
 
     #[cfg(unix)]
