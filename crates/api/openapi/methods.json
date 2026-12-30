@@ -438,6 +438,13 @@
               }
             }
           },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Voice model of the book's settings; auto: the engine chooses"
+          },
           "status": {
             "type": "string",
             "description": "Book status",
@@ -889,6 +896,13 @@
                     }
                   }
                 },
+                "model": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Voice model of the book's settings; auto: the engine chooses"
+                },
                 "status": {
                   "type": "string",
                   "description": "Book status",
@@ -1313,6 +1327,13 @@
                 "description": "Voice id"
               }
             }
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Voice model of the book's settings; auto: the engine chooses"
           },
           "status": {
             "type": "string",
@@ -1901,6 +1922,13 @@
                 "description": "Voice id"
               }
             }
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Voice model of the book's settings; auto: the engine chooses"
           },
           "status": {
             "type": "string",
@@ -3127,6 +3155,13 @@
                 "description": "Voice id"
               }
             }
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Voice model of the book's settings; auto: the engine chooses"
           },
           "status": {
             "type": "string",
@@ -13622,6 +13657,13 @@
               }
             }
           },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Voice model of the book's settings; auto: the engine chooses"
+          },
           "status": {
             "type": "string",
             "description": "Book status",
@@ -14855,7 +14897,7 @@
               "licence",
               "cloud"
             ],
-            "description": "licence: the job was sent in Commercial mode, and the licence is not active now; it is made once Commercial mode is on again. cloud: the cloud reads that book for the app; it is made once that has ended"
+            "description": "licence: the job was sent in Commercial mode, and the licence is not active now; it is made once Commercial mode is on again. cloud: the cloud, which is not open yet, reads that book for the app; it is made once that has ended"
           },
           "message": {
             "type": "string",

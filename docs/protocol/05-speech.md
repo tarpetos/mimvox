@@ -138,7 +138,7 @@ beside OmniVoice, which is optional as well. Each runs in a worker process with 
   read-only model folder set both. While it waits, the worker asks the server's `/health` every 10 s and ends both after
   two bad answers; the engine then starts them again for the same pieces. Speech that ran to its longest length is made
   once more. Brackets of other kinds in the text go as round ones, because the server takes them for
-  directions. `auto` never picks this model: where only it speaks the language, the error says to name it. All of it follows Zyphra's figures and code: Mimvox has not run the model.
+  directions. `auto` never picks this model: where only it speaks the language, the error says to name it. All of it follows Zyphra's figures and code; Mimvox has run the model only on rented NVIDIA H100 machines.
 - **Chatterbox's decoding loop.** On the `cuda` device (NVIDIA, and AMD's ROCm build) its language model runs in fp16 (the same speech tokens as fp32 on every
   test sentence) through `backends/chatterbox_fast.py`: a static KV cache, SDPA attention and one CUDA-graph replay per
   token, over the smallest of a few cache lengths that holds the tokens so far. The library's own loop turns every layer

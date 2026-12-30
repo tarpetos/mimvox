@@ -159,6 +159,10 @@ only shows it.
   "audio_s","elapsed_s","rtf","speed","eta_s","est_audio_s","chars","chars_done"}`. A reading goes on over a pause and
   ends with `done` or `book.cancel`; `state.json` keeps its chapters as `reading`. Before one begins these are the
   chapters it is to read.
+- `chapters_left` of `book.chapter`: how many chapters are still to be read, without those left out by `skip`.
+- `timing` of `book.done`: where the time of this session went, for the log of a computer that works for others. Its
+  fields are in the [API description](../../crates/api/openapi/methods.json).
+- `model`, in the summary: the model that the book's settings name, `auto` too.
 - `speed`: seconds of audio made in a second now, the sum of the `speed` of the computers that work on the book
   ([11](11-receivers.md)): one that comes or goes changes it, and `eta_s`, at once. What each can do is kept while others
   come and go and over a pause; another model or `quality` begins anew. Both are null while no computer that works on the

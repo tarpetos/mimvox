@@ -403,7 +403,7 @@ pub fn spec() -> Value {
                     "state": { "type": "string", "enum": ["waiting", "running"] },
                     "title": { "type": "string", "description": "The start of the text, or the file's name" },
                     "was": { "type": "string", "description": "The engine's id the job had until its engine ended, for one that had not waited" },
-                    "reason": { "enum": ["licence", "cloud"], "description": "Why it waits although others go on. licence: it was sent in Commercial mode, and the licence is not active now. cloud: the cloud reads that book for the app" },
+                    "reason": { "enum": ["licence", "cloud"], "description": "Why it waits although others go on. licence: it was sent in Commercial mode, and the licence is not active now. cloud: the cloud, which is not open yet, reads that book for the app" },
                     "message": { "type": "string", "description": "The reason as a sentence" },
                 } } },
             },

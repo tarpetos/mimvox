@@ -3270,9 +3270,7 @@ impl Mimvox {
     #[tool(
         description = "The latest known state of a background job (speech, book, training, Edit, a voice's \
                        sample): waiting (in the queue, with ahead: the jobs before it, and with reason licence when \
-                       it needs the commercial licence, which is not active now, or cloud while the cloud reads \
-                       that book for the app), running, done, paused or \
-                       error, with its latest progress, what its method answered when it started (started: a book's \
+                       it needs the commercial licence, which is not active now), running, done, paused or error, with its latest progress, what its method answered when it started (started: a book's \
                        id) and its result. Without job: the queue, oldest first, each job with its method, state and \
                        title, and paused (the user paused the queue in the app, so nothing starts).",
         annotations(read_only_hint = true)
