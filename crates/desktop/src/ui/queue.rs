@@ -324,6 +324,8 @@ pub struct QueueState {
     open_row: Option<u64>,
     /// The last item the player played; `None` is before the first item.
     pub cursor: Option<u64>,
+    /// The items that had ended when the file was read.
+    ended_before: HashSet<u64>,
     /// The last press on a button that Stop can take the place of.
     start_pressed: Option<StartPress>,
     pub(super) play_req: Option<listen::PlayReq>,
@@ -385,6 +387,7 @@ impl Default for QueueState {
             menu: None,
             open_row: None,
             cursor: None,
+            ended_before: HashSet::new(),
             start_pressed: None,
             play_req: None,
             on_disk: HashSet::new(),
@@ -581,6 +584,7 @@ impl QueueState {
     }
 
     pub fn done(&mut self, id: u64, made: Made) {
+        self.ended_before.remove(&id);
         self.change(id, |i| {
             i.status = Status::Done;
             i.path = Some(made.path);
@@ -896,6 +900,7 @@ impl QueueState {
         let waits = file.items.iter().position(|i| !i.status.finished() && i.away.is_none() && i.has_sound());
         let before = &file.items[..waits.unwrap_or(file.items.len())];
         let cursor = before.iter().rfind(|i| i.status.finished()).map(|i| i.id);
+        let ended_before = file.items.iter().filter(|i| i.status.finished()).map(|i| i.id).collect();
         let file_holds = file.facts().into_iter().collect();
         *self = QueueState {
             items: file.items,
@@ -921,6 +926,7 @@ impl QueueState {
             menu: None,
             open_row: None,
             cursor,
+            ended_before,
             start_pressed: self.start_pressed,
             on_disk: file_holds,
             is_disk_full: false,
@@ -1042,6 +1048,7 @@ impl QueueState {
     fn join(&mut self, mut file: store::File) {
         let new: Vec<Item> = self.items.iter().filter(|i| i.id >= self.first_new).cloned().collect();
         let added = !new.is_empty();
+        let own: Vec<u64> = new.iter().map(|i| i.id).collect();
         let ended = new.iter().rfind(|i| i.status.finished()).map(|i| i.id);
         let cursor = self.cursor.filter(|id| new.iter().any(|i| i.id == *id)).or(ended);
         if added {
@@ -1062,6 +1069,7 @@ impl QueueState {
             file.items.extend(new);
         }
         self.load(file);
+        self.ended_before.retain(|id| !own.contains(id));
         self.cursor = cursor.or(self.cursor);
         self.dirty = added;
     }

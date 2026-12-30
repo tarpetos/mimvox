@@ -7,6 +7,7 @@ use crate::state::AppState;
 use crate::ui::components::Tone;
 use crate::ui::{book, editor, errors, history, playbar, refclip, shell, speak};
 use serde_json::Value;
+use std::cell::Cell;
 use std::path::{Path, PathBuf};
 
 /// An `outputs.play` request waiting for its answer.
@@ -46,7 +47,15 @@ fn next_past(items: &[Item], cursor: Option<u64>, live_ready: bool, skips: impl 
 }
 
 pub(super) fn next(s: &AppState, live_ready: bool) -> Next {
-    next_past(&s.queue.items, s.queue.cursor, live_ready, |i| super::is_held(s, i))
+    let is_past_held = Cell::new(false);
+    next_past(&s.queue.items, s.queue.cursor, live_ready, |i| {
+        if super::is_held(s, i) {
+            is_past_held.set(true);
+            return true;
+        }
+        // A result of an earlier run plays only after the text before it.
+        is_past_held.get() && s.queue.ended_before.contains(&i.id)
+    })
 }
 
 /// The queue chooses what plays next.
@@ -392,6 +401,22 @@ pub(in crate::ui) mod tests {
         let mut q = QueueState::default();
         q.load(file(vec![item(1, Status::Done), item(2, Status::Done)]));
         assert_eq!(next_after(&q.items, q.cursor, false), Next::Nothing);
+    }
+
+    #[test]
+    fn a_text_that_is_held_lets_new_results_play_after_a_restart_and_no_old_ones() {
+        let (old, new) = (Made::new("old.wav"), Made::new("new.wav"));
+        let mut s = app();
+        licence::demo_lost(&mut s);
+        let held = Item { commercial: true, params: json!({ "text": "Hi." }), ..item(1, Status::Waiting) };
+        s.queue.load(file(vec![held, done(2, &old)]));
+        assert!(super::super::is_held(&s, &s.queue.items[0]));
+        assert_eq!(next(&s, false), Next::Nothing);
+        s.queue.items.push(done(3, &new));
+        assert_eq!(next(&s, false), Next::File(3));
+        s.queue.items[0].status = Status::Done;
+        s.queue.cursor = Some(1);
+        assert_eq!(next(&s, false), Next::File(2), "the text before it was heard");
     }
 
     #[test]
