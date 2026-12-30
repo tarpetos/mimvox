@@ -76,12 +76,33 @@ pub(super) fn missing<'a>(s: &'a AppState, id: &str) -> Option<&'a MissingModel>
     s.shell.speech_models_missing.iter().find(|m| m.id == id && is_ours)
 }
 
+/// The cloud's own models, which few computers can run.
+pub(super) fn of_cloud(s: &AppState) -> impl Iterator<Item = &MissingModel> {
+    s.shell.speech_models_missing.iter().filter(|m| m.needs.is_some() && missing(s, &m.id).is_some())
+}
+
+/// Whether the cloud may read with this model: only with its own, where the engine tells of any.
+pub(super) fn goes(s: &AppState, id: &str) -> bool {
+    is_special(s, id) || of_cloud(s).next().is_none()
+}
+
+/// The first of the cloud's models that reads `code`. `None` where the menu is for nothing that the cloud reads.
+pub(super) fn first_of_cloud<'a>(s: &'a AppState, code: &str) -> Option<&'a str> {
+    let kind = kind(s).filter(|_| cloud::is_shown(s))?;
+    let is_sold = |id: &str| !cloud::usable(s) || cloud::may_sell(s, kind, id);
+    of_cloud(s).find(|m| m.languages.iter().any(|l| l == code) && is_sold(&m.id)).map(|m| m.id.as_str())
+}
+
+/// A model on this computer may read `code` in this mode.
+pub(super) fn reads_here(s: &AppState, code: &str) -> bool {
+    let may_read = |m: &SpeechModel| super::speak::usable(s, &m.id) && m.languages.iter().any(|l| l == code);
+    s.shell.speech_models.iter().any(may_read)
+        || super::speak::usable(s, "holos") && super::speak::holos_speaks(s, code)
+}
+
 /// The cloud's model that reads `code` where this computer has none that may: there is no Auto then.
 pub(super) fn cloud_only<'a>(s: &'a AppState, code: &str) -> Option<&'a str> {
-    let is_here = s.shell.speech_models.iter().any(|m| super::speak::usable(s, &m.id));
-    let kind = kind(s).filter(|_| !is_here && cloud::usable(s))?;
-    let mut models = s.shell.speech_models_missing.iter().filter(|m| m.needs.is_some() && missing(s, &m.id).is_some());
-    models.find(|m| m.languages.iter().any(|l| l == code) && cloud::may_sell(s, kind, &m.id)).map(|m| m.id.as_str())
+    first_of_cloud(s, code).filter(|_| cloud::usable(s) && !reads_here(s, code))
 }
 
 /// Few computers can run it, so it is sold only at a price of its own.
@@ -129,6 +150,7 @@ pub(super) fn why_auto(s: &AppState, code: &str) -> Option<String> {
 pub struct NotHere {
     pub why: String,
     can_install: bool,
+    is_of_cloud: bool,
     keeps_model: bool,
 }
 
@@ -138,9 +160,9 @@ impl NotHere {
         NotHere { keeps_model: true, ..self }
     }
 
-    /// Installing something would not help.
-    pub fn is_for_good(&self) -> bool {
-        !self.can_install
+    /// The model is one of the cloud's own.
+    pub fn is_of_cloud(&self) -> bool {
+        self.is_of_cloud
     }
 
     /// The reason with what the user can do.
@@ -174,7 +196,8 @@ pub(super) fn not_here(s: &AppState, id: &str) -> Option<NotHere> {
     } else {
         (tf("book.model_missing", &name), true)
     };
-    Some(NotHere { why, can_install, keeps_model: false })
+    let is_of_cloud = of_cloud(s).any(|m| m.id == id);
+    Some(NotHere { why, can_install, is_of_cloud, keeps_model: false })
 }
 
 /// Asks for the prices that decide whether such a model can be picked.
@@ -364,9 +387,10 @@ mod tests {
         assert!(cloud::offers(&s, Kind::Dub, "zonos_small", &[5_000]).is_empty());
         general(&mut s);
         assert!(cloud::offers(&s, Kind::Speak, "zonos_small", &[5_000]).is_empty());
-        assert!(!cloud::offers(&s, Kind::Speak, "zonos", &[5_000]).is_empty());
+        assert!(cloud::offers(&s, Kind::Speak, "zonos", &[5_000]).is_empty(), "the cloud has models of its own");
         assert!(said(&s).is_err());
         s.shell.speech_models_missing.clear();
+        assert!(!cloud::offers(&s, Kind::Speak, "zonos", &[5_000]).is_empty());
         assert!(cloud::offers(&s, Kind::Speak, "zonos_small", &[5_000]).is_empty(), "also once it is installed");
     }
 
@@ -379,7 +403,11 @@ mod tests {
             cloud::demo_closed(&mut s);
             s.speak.model_menu = has_menu;
             let texts = super::super::language_tests::texts(s);
-            let said = if has_menu { "H100" } else { "ZONOS3-Small cannot be used here now: Auto reads the text." };
+            let said = if has_menu {
+                "This computer cannot run it."
+            } else {
+                "ZONOS3-Small cannot be used here now: Auto reads the text."
+            };
             assert!(texts.iter().any(|text| text.contains(said)), "{texts:?}");
             assert!(!texts.iter().any(|text| text.to_lowercase().contains("cloud")), "{texts:?}");
         }

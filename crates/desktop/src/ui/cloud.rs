@@ -201,7 +201,8 @@ fn shown_offers(s: &AppState, kind: Kind, model: &str, parts: &[u64]) -> Vec<Off
 /// The prices of this kind for this model. One that few computers can run has only its own: a general row is for the
 /// machines of the others.
 fn row_of<'a>(s: &'a AppState, kind: Kind, model: &str) -> Option<&'a Price> {
-    let row = s.cloud.prices.as_ref()?.row(kind, model)?;
+    let is_read = matches!(kind, Kind::Speak | Kind::Book);
+    let row = s.cloud.prices.as_ref()?.row(kind, model).filter(|_| !is_read || voicemodels::goes(s, model))?;
     (row.model == model || !voicemodels::is_special(s, model)).then_some(row)
 }
 
@@ -232,6 +233,24 @@ pub(super) fn why_not_sold(s: &AppState) -> Option<String> {
     } else {
         Some(t("cloud.no_offer"))
     }
+}
+
+/// The fastest speed that costs at most a quarter more than the cheapest and that the balance covers.
+fn best_offer(s: &AppState, offers: &[Offer]) -> Option<Offer> {
+    let least = offers.iter().map(|offer| u64::from(offer.credits)).min()?;
+    let is_fair = |offer: &&Offer| u64::from(offer.credits) * 4 <= least * 5 && cannot_pay(s, offer).is_none();
+    offers.iter().rfind(is_fair).or(offers.first()).cloned()
+}
+
+/// What to say of a text where starting the machines is more than half of its price at this speed.
+fn too_short(s: &AppState, kind: Kind, model: &str, tier: u8, parts: &[u64]) -> Option<String> {
+    let row = row_of(s, kind, model).filter(|_| matches!(kind, Kind::Speak | Kind::Book))?;
+    let start = u64::from(row.base(tier.into()));
+    let per_million = u64::from(*row.per_million.get(usize::from(tier))?);
+    let enough = (start * 1_000_000).checked_div(per_million)?.div_ceil(1_000) * 1_000;
+    let units = parts.iter().fold(0, |sum: u64, part| sum.saturating_add(*part));
+    let said = || tf("cloud.short_dear", &[("start", &credits(start)), ("n", &grouped(enough))]);
+    (units.saturating_mul(per_million) < start * 1_000_000).then(said)
 }
 
 /// Starting the machines is more than half of what a text costs at one of its speeds.

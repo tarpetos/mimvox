@@ -1888,9 +1888,16 @@ fn lacks_model(s: &AppState, b: &BookSummary) -> Option<voicemodels::NotHere> {
     Some(voicemodels::not_here(s, own_model(s, b)?)?.keeps_model())
 }
 
+/// The model that reads the draft.
+fn reader(s: &AppState) -> String {
+    let Some(own) = settings(s) else { return super::speak::reads(s, &book_language(s)) };
+    let own = |key: &str| own[key].as_str().unwrap_or_default();
+    super::speak::read_by(s, own("language"), own("model"), false)
+}
+
 /// The draft while its bar has a place to choose.
 fn placeable(s: &AppState) -> Option<&Draft> {
-    let is_shown = s.screen == Screen::Speak && s.book.shown;
+    let is_shown = s.screen == Screen::Speak && s.book.shown && voicemodels::goes(s, &reader(s));
     let is_of_mode = linked(s).is_none_or(|b| other_mode(s, b).is_none());
     s.book.draft.as_ref().filter(|_| is_shown && is_of_mode && !turn::waits(s))
 }
@@ -1911,7 +1918,7 @@ fn priced(s: &AppState) -> Result<Order, cloud::Lack> {
 }
 
 fn order(s: &AppState) -> Option<Order> {
-    priced(s).ok()
+    priced(s).ok().filter(|_| voicemodels::goes(s, &reader(s)))
 }
 
 fn lacks(s: &AppState) -> Option<cloud::Lack> {
@@ -2041,13 +2048,7 @@ fn request(s: &AppState) -> Result<(Value, String), cloud::Lack> {
     }
     cloud::check_origin(s, &voice.id)?;
     let own = settings(s);
-    let model = match own {
-        Some(own) => {
-            let own = |key: &str| own[key].as_str().unwrap_or_default();
-            super::speak::read_by(s, own("language"), own("model"), false)
-        }
-        None => super::speak::reads(s, &book_language(s)),
-    };
+    let model = reader(s);
     cloud::check_model(s, &model)?;
     match &s.shell.engine {
         EngineStatus::Ready { .. } => {}
@@ -3703,7 +3704,9 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
             }
             let voice = other_voice(s).filter(|_| !is_off).map(|said| (said, p.warn));
             let is_warned = is_off || elsewhere.is_some();
-            let hints = voice.into_iter().chain([(hint(block), if is_warned { p.warn } else { p.text_faint })]);
+            let dear = s.book.chooser.warns(s).map(|said| (said, p.warn));
+            let hints =
+                voice.into_iter().chain([(hint(block), if is_warned { p.warn } else { p.text_faint })]).chain(dear);
             let hints = hints.map(|(said, ink)| text(said).font(ty::CAPTION).color(ink).wrap()).collect();
             let start = match above {
                 Some(chip) => col().gap(8.0).child(row().w_full().justify_end().child(chip)).child(start),
@@ -6902,21 +6905,13 @@ mod away_tests {
     }
 
     #[test]
-    fn a_new_book_with_a_model_that_is_not_installed_goes_to_the_cloud_and_is_refused_here() {
+    fn a_new_book_with_a_model_of_the_cloud_goes_there_with_one_press() {
         let mut s = ready(SIZES);
         voicemodels::demo_missing(&mut s);
         s.speak.model = "zonos_small".into();
         s.settings.cloud_consent.insert(cloud::Kind::Book, 1);
-        s.shell.speech_models_missing[0].fits = true;
         let _heavy = heavy();
         let mut rt = window(s);
-        click(&mut rt, "book-start");
-        assert_eq!((made(&rt.state), rt.state.queue.items.len()), ((0, false), 0));
-        let why = "ZONOS3-Small is not installed";
-        assert!(toasts(&rt.state).iter().any(|said| said.starts_with(why)), "{:?}", toasts(&rt.state));
-
-        rt.update(|s, _| choose(s, 0));
-        draw(&mut rt);
         click(&mut rt, "book-start");
         assert_eq!(made(&rt.state), (1, false));
         assert_eq!(rt.state.queue.items[0].away.as_ref().unwrap().model, "zonos_small");

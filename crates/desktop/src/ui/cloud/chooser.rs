@@ -2,9 +2,9 @@ use super::super::components::{Button, Tone, icons};
 use super::super::theme::{Palette, ty};
 use super::super::{away, licence, queue, shell, voicemodels::NotHere};
 use super::{
-    Kind, Lack, Pricing, add, add_rest, add_row, agreed, balance_line, cannot_pay, credits, greyed_rows, here_row,
-    is_asking, is_shown, is_too_long, longer_is_cheaper, may_make, note, offer_rows, offers, row_of, run, shown_offers,
-    usable,
+    Kind, Lack, Pricing, add, add_rest, add_row, agreed, balance_line, best_offer, cannot_pay, credits, greyed_rows,
+    here_row, is_asking, is_shown, is_too_long, longer_is_cheaper, may_make, note, offer_rows, offers, row_of, run,
+    shown_offers, too_short, usable,
 };
 use crate::i18n::{t, tf};
 use crate::state::AppState;
@@ -319,13 +319,18 @@ impl Chooser {
         (self.rules?.not_here)(s)
     }
 
+    /// The chosen speed costs much for so short a text.
+    pub fn warns(&self, s: &AppState) -> Option<String> {
+        let Where::Cloud { tier } = self.place() else { return None };
+        let quote = self.quote.borrow();
+        let order = &quote.as_ref()?.order;
+        too_short(s, order.kind, &order.model, tier, &order.parts)
+    }
+
     /// Why the send button does nothing while this computer is chosen, and what the user can do.
     pub fn why_not_here(&self, s: &AppState, order: fn(&AppState) -> Option<Order>) -> Option<String> {
         let lack = self.lacks_here(s).filter(|_| self.place() == Where::Here)?;
-        if let Some(lack) = self.rules.filter(|_| self.is_cloud_only(s)).and_then(|rules| (rules.lacks)(s)) {
-            return Some(lack.said);
-        }
-        Some(lack.said(order(s).is_some_and(|order| may_be_offered(s, &order))))
+        Some(said_here(s, self.rules, lack, order(s).as_ref()))
     }
 
     /// The open menu, at the chip; `here` is the time this computer takes.
@@ -338,7 +343,7 @@ impl Chooser {
         let priced = order.filter(|_| refused.is_none());
         let offers = priced.map(|order| offer_rows(s, order.kind, &order.model, &order.parts)).unwrap_or_default();
         let has_offers = !offers.is_empty();
-        let rows: Vec<_> = if self.is_elsewhere {
+        let rows: Vec<_> = if self.is_elsewhere || is_cloud_only(s, self.rules) {
             offers
         } else {
             let there = if has_offers { offers } else { greyed_rows(s) };
@@ -486,10 +491,20 @@ pub fn open(s: &mut AppState, of: Of, order: Option<&Order>) {
     }
 }
 
-/// This computer can never make it, so [`follow`] chooses the cloud.
+/// The model is the cloud's own, so [`follow`] chooses the cloud.
 fn is_cloud_only(s: &AppState, rules: Option<Rules>) -> bool {
     let lack = rules.filter(|_| usable(s)).and_then(|rules| (rules.not_here)(s));
-    lack.is_some_and(|lack| lack.is_for_good())
+    lack.is_some_and(|lack| lack.is_of_cloud())
+}
+
+/// Why nothing is made while no speed of the cloud is chosen.
+fn said_here(s: &AppState, rules: Option<Rules>, lack: NotHere, order: Option<&Order>) -> String {
+    let why = || match order {
+        Some(order) => note(s, order.kind, &order.model, &order.parts),
+        None => (rules?.lacks)(s).map(|lack| lack.said),
+    };
+    let why = if is_cloud_only(s, rules) { why() } else { None };
+    why.unwrap_or_else(|| lack.said(order.is_some_and(|order| may_be_offered(s, order))))
 }
 
 /// A place is chosen for one order, `None` where the screen's bar does not show it: with another the user chooses again.
@@ -528,8 +543,8 @@ pub fn follow(s: &mut AppState, of: Of, order: Option<&Order>, is_shown: bool) -
         if matches!(s.cloud.pricing, Pricing::NotAsked) && order.is_some() && wants_prices(s, rules, order) {
             super::ask_prices(s);
         }
-        let first = order.and_then(|order| shown_offers(s, order.kind, &order.model, &order.parts).into_iter().next());
-        let place = first.map(|offer| Where::Cloud { tier: offer.tier });
+        let offers = order.map(|order| shown_offers(s, order.kind, &order.model, &order.parts)).unwrap_or_default();
+        let place = best_offer(s, &offers).map(|offer| Where::Cloud { tier: offer.tier });
         if let Some((order, place)) = order.zip(place) {
             let (now, quote) = (shell::clock_now(s), quote(s, rules, order, place));
             of(s).set_place(now, place, quote);
@@ -636,7 +651,7 @@ pub fn refuses_here(s: &mut AppState, pressed: &Pressed, order: Option<&Order>) 
     let (of, order) = (pressed.of, allowed(s, order));
     let rules = of(s).rules;
     let Some(lack) = rules.and_then(|rules| (rules.not_here)(s)) else { return false };
-    let why = lack.said(order.is_some_and(|order| may_be_offered(s, order)));
+    let why = said_here(s, rules, lack, order);
     let _ = refuse(s, of, order, why);
     true
 }
