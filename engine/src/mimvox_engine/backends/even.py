@@ -1,4 +1,4 @@
-"""An even level for the speech of a model that fades within a take and starts each take at another level."""
+"""An even level for the speech of a model that fades within a take or starts each take at another level."""
 
 import numpy as np
 

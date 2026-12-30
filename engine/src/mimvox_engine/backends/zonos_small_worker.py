@@ -27,6 +27,8 @@ import time
 import wave
 from pathlib import Path
 
+import numpy as np
+
 HERE = Path(__file__).absolute().parent
 NAME = "zonos_small"
 AT_ONCE = 16
@@ -247,6 +249,7 @@ def main():
     ap.add_argument("--device", default="cuda", choices=["cuda"])
     args = ap.parse_args()
     text_norm = load_by_path("mimvox_omnivoice_text", HERE / "omnivoice_text.py")
+    level = load_by_path("mimvox_even", HERE / "even.py")
 
     def log(msg):
         print(f"[{NAME}] {msg}", file=sys.stderr, flush=True)
@@ -297,13 +300,17 @@ def main():
                 break
             log("the speech ran to its longest length" + ("; keeping it" if last else "; making it again"))
         with wave.open(io.BytesIO(answer)) as wav:
-            sr, frames = wav.getframerate(), wav.getnframes()
+            sr, frames, pcm = wav.getframerate(), wav.getnframes(), wav.readframes(wav.getnframes())
         if not frames:
             raise kit.OpError("internal", "the model returned no audio")
+        # Its takes start up to 5 dB apart, which is heard where they are joined.
+        even = level.even(np.frombuffer(pcm, "<i2").astype(np.float32) / 32768, sr)
         target = Path(out_path)
         target.absolute().parent.mkdir(parents=True, exist_ok=True)
         try:
-            target.write_bytes(answer)
+            with wave.open(str(target), "wb") as wav:
+                wav.setparams((1, 2, sr, 0, "NONE", ""))
+                wav.writeframes((even * 32767).round().astype("<i2").tobytes())
         except OSError:
             with contextlib.suppress(OSError):
                 target.unlink(missing_ok=True)

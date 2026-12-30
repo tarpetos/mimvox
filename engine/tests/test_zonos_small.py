@@ -11,6 +11,7 @@ import time
 import wave
 from pathlib import Path
 
+import numpy as np
 import pytest
 from mimvox_engine import backends, licence, server, tts, workerproc
 from mimvox_engine.backends import SynthParams, clone, needs
@@ -95,7 +96,7 @@ class Handler(BaseHTTPRequestHandler):
         out = io.BytesIO()
         with wave.open(out, "wb") as wav:
             wav.setparams((1, 2, 44100, 0, "NONE", ""))
-            wav.writeframes(b"\\1\\0" * 4410)
+            wav.writeframes((b"\\0\\4\\0\\xfc" if said == "quiet" else b"\\1\\0" * 2) * 4410)
         self.answer(200, out.getvalue(), "audio/wav", "length" if said == "on and on" else "stop")
 
 
@@ -180,6 +181,15 @@ def test_blocks_are_made_together_by_a_server_that_ends_with_the_worker(model):
     assert started["kv_pages"] == "512"
     assert started["voices_dir"].startswith(str(model.root / "model"))
     assert model.ended()
+
+
+@posix
+def test_a_quiet_take_comes_out_as_loud_as_the_others(model):
+    made = run(model, lambda client: client.call("synth", model.block("quiet")))
+    with wave.open(made["out"]) as wav:
+        params, said = wav.getparams(), np.frombuffer(wav.readframes(wav.getnframes()), "<i2") / 32768
+    assert (params.nchannels, params.sampwidth, params.framerate, params.nframes) == (1, 2, 44100, 8820)
+    assert abs(np.sqrt((said**2).mean()) - 0.1) < 0.01
 
 
 @posix
