@@ -436,6 +436,17 @@ fn a_book_that_was_being_packed_at_the_last_exit_says_so_and_costs_nothing() {
 }
 
 #[test]
+fn a_book_whose_packing_the_engine_did_not_live_to_end_is_packed_again() {
+    let (mut t, id) = added("engine-exit", 2);
+    on_engine(&mut t.s, &EngineMsg::Exited { code: None, stderr_tail: String::new() });
+    t.settle();
+    assert_eq!((t.error(id), t.exports()), ((Status::Running, None), 2));
+    start(&mut t, id);
+    assert_eq!((t.away(id).phase, t.away(id).parts), (Starting, 2));
+    assert!(t.s.cloud.desk.seen(t.item(id)).unwrap().unpacked.is_none(), "the text is not kept for longer");
+}
+
+#[test]
 fn a_book_that_the_cloud_cannot_make_is_not_added() {
     let mut t = Stage::new("book-unfit");
     let of = |text: String, format: &str| json!({ "voice_id": "anna", "output_format": format, "chapters": [{ "title": "", "text": text }] });

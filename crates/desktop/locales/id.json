@@ -2365,6 +2365,7 @@
   "cloud.failed_normox": "Cloud tidak dapat membaca teks dengan Normox. Matikan Normox lalu coba lagi.",
   "cloud.failed_personal_file": "File ini dibuat dalam mode Pribadi, jadi tidak tercakup lisensi.",
   "cloud.goes_on": "Pekerjaan ini milik lisensi lain. Pekerjaan ini tetap berjalan di cloud.",
+  "cloud.may_have_it": "Pekerjaan ini dikirim dengan lisensi lain. Cloud mungkin memilikinya dan menahan kreditnya.",
   "cloud.join_failed": "Bagian-bagiannya tidak dapat digabungkan. Semuanya tetap disimpan di folder data aplikasi.",
   "cloud.parts_lost": "Bagian dari cloud yang belum digabungkan akan dihapus. Bagian itu sudah dibayar dan tidak dapat diambil lagi.",
   "cloud.result_lost": "Hasil ini belum disimpan dan akan dihapus. Hasil ini sudah dibayar dan tidak dapat diambil lagi.",

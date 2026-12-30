@@ -13,7 +13,7 @@ use crate::ui::licence::{self, Item as Asset};
 use crate::ui::queue::{self, Away, Item, Kind, Phase, Status};
 use crate::ui::shell::{self, EngineStatus};
 use mimvox_licence::cloud::client::Refused;
-use mimvox_licence::cloud::{self, Created, FileIn, Link, MAX_FILE, NewJob, Proof, State, View};
+use mimvox_licence::cloud::{self, Created, FileIn, Kind as JobKind, Link, MAX_FILE, NewJob, Proof, State, View};
 use std::io;
 
 /// Changes the item's job, and saves the queue only when that changed something.
@@ -194,7 +194,8 @@ fn pack_again(s: &mut AppState, item: &Item, away: &Away) {
     }
     // The queue's file does not have the text of a book, but for a row that was sent. The rest of one is still in the
     // work folder.
-    if item.kind == Kind::Book && !keeps_rest(item) && away.was.is_none() {
+    let is_known = s.cloud.desk.known(item).unpacked.is_some();
+    if item.kind == Kind::Book && !keeps_rest(item) && away.was.is_none() && !is_known {
         return fails(s, item.id, t("cloud.book_unsent"));
     }
     if !is_ready(s) {
@@ -207,6 +208,7 @@ fn pack_again(s: &mut AppState, item: &Item, away: &Away) {
     let (draft, why) = match item.kind {
         Kind::Speak | Kind::Book if away.was.is_some() => (row_again(s, away), texts::failed("missing_input")),
         Kind::Speak => (Some(pack::speak(item.params.clone(), &away.model)), String::new()),
+        Kind::Book if is_known => (s.cloud.desk.known(item).unpacked.clone(), String::new()),
         Kind::Book => (rest_again(s, item.id, away), texts::failed("missing_input")),
         Kind::Dub => (dub_again(item, &away.model), t("cloud.media_changed")),
         Kind::Train => (training(s, item), texts::no_files(item.kind)),
@@ -304,6 +306,10 @@ pub(super) fn begin_packing(s: &mut AppState, id: u64, draft: pack::Draft) {
     if away::data(s).is_none() {
         return;
     }
+    let is_kept = draft.recipe.kind == JobKind::Book && !draft.is_rest;
+    if let Some(known) = known(s, id).filter(|_| is_kept) {
+        known.unpacked = Some(draft.clone());
+    }
     if pack::start(s, id, draft) {
         if let Some(known) = known(s, id) {
             known.pack_refused = false;
@@ -321,6 +327,10 @@ pub(super) fn begin_packing(s: &mut AppState, id: u64, draft: pack::Draft) {
     } else {
         known.step.later(now);
     }
+}
+
+pub(super) fn pack(s: &mut AppState, id: u64, exported: pack::Exported) {
+    desk::run(s, At::Step(id), move |_, _| exported.pack(), move |s, pack| packed(s, id, pack));
 }
 
 pub(super) fn packed(s: &mut AppState, id: u64, pack: Result<pack::Pack, String>) {
@@ -347,6 +357,9 @@ pub(super) fn packed(s: &mut AppState, id: u64, pack: Result<pack::Pack, String>
     }
     if pack.files.iter().any(|file| file.bytes > MAX_FILE) {
         return fails(s, id, t("cloud.too_large"));
+    }
+    if let Some(known) = known(s, id) {
+        known.unpacked = None;
     }
     // Before the server is asked: from here on it may know the reference, so the same files must be sent.
     note(s, id, |away| {
@@ -759,8 +772,11 @@ fn is_book(s: &AppState, id: u64) -> bool {
 
 /// Ends the cancelled item here, which is all that can be done without the job's licence.
 fn goes_on(s: &mut AppState, id: u64) {
-    let has_job = s.queue.get(id).and_then(|item| item.away.as_ref()).is_some_and(|away| away.job.is_some());
-    ends(s, id, Over { note: has_job.then(|| t("cloud.goes_on")), ..Over::default() });
+    let note = s.queue.get(id).and_then(|item| item.away.as_ref()).and_then(|away| match away.job {
+        Some(_) => Some(t("cloud.goes_on")),
+        None => may_be_taken(s, away).then(|| t("cloud.may_have_it")),
+    });
+    ends(s, id, Over { note, ..Over::default() });
 }
 
 fn wait_with_word(s: &mut AppState, id: u64, held: Option<String>) {
@@ -898,7 +914,7 @@ fn report(s: &mut AppState, item: &Item, away: &Away) {
     if item.holds_a_voice() && !model::is_here(s, item) {
         return s.queue.fetch_again(id);
     }
-    if (away.parts > 1 || item.kind == Kind::Book) && !s.cloud.desk.known(item).is_cleared {
+    if item.kind != Kind::Train && !s.cloud.desk.known(item).is_cleared {
         if s.relocate.busy() {
             return;
         }

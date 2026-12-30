@@ -93,9 +93,15 @@ fn is_plain_name(name: &str) -> bool {
         && !name.contains("..")
 }
 
+const RESULTS: [&str; 16] = [
+    "json", "mimvoice", "wav", "mp3", "flac", "ogg", "opus", "m4a", "aiff", "m4b", "mp4", "m4v", "mov", "mkv", "webm",
+    "avi",
+];
+
 /// What a job makes: the app keeps files of its own under other names in the same folder.
 pub fn is_result_name(name: &str) -> bool {
-    is_plain_name(name) && (name.starts_with("out-") || name == shelf::WHOLE) && !name.ends_with(".part")
+    let is_made = || name.rsplit_once('.').is_some_and(|(_, ext)| RESULTS.contains(&ext));
+    is_plain_name(name) && (name.starts_with("out-") || name == shelf::WHOLE) && is_made()
 }
 
 #[derive(Debug)]

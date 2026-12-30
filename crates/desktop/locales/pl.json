@@ -2517,6 +2517,7 @@
   "cloud.failed_normox": "Chmura nie mogła odczytać tekstu za pomocą Normox. Wyłącz Normox i spróbuj ponownie.",
   "cloud.failed_personal_file": "Ten plik powstał w trybie osobistym, więc licencja go nie obejmuje.",
   "cloud.goes_on": "To zadanie należy do innej licencji. Trwa dalej w chmurze.",
+  "cloud.may_have_it": "To zadanie wysłano z inną licencją. Chmura może je mieć i blokować jego kredyty.",
   "cloud.join_failed": "Nie udało się połączyć części. Pozostają w folderze danych aplikacji.",
   "cloud.parts_lost": "Części utworzone w chmurze, które nie są jeszcze połączone, zostaną usunięte. Są opłacone i nie można ich pobrać ponownie.",
   "cloud.result_lost": "Ten wynik nie jest jeszcze zapisany i zostanie usunięty. Został opłacony i nie można go pobrać ponownie.",

@@ -27,8 +27,15 @@ pub(super) fn wait(s: &mut AppState) {
     }
     s.cloud.desk.forget_asked();
     let mut seen = Vec::new();
-    for (id, mut news) in followed(s).into_iter().take(MOST) {
+    let mut jobs = followed(s);
+    if jobs.len() > MOST {
+        jobs.sort_by_key(|(id, _)| run::known(s, *id).map(|known| known.turn));
+    }
+    s.cloud.desk.waits += 1;
+    let turn = s.cloud.desk.waits;
+    for (id, mut news) in jobs.into_iter().take(MOST) {
         let Some(known) = run::known(s, id) else { continue };
+        known.turn = turn;
         known.asked = Some((news.seq, news.after));
         // Nothing is known in this run, or no longer: 0 is behind every job, so the answer comes at once.
         if known.state.is_none() {

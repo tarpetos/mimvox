@@ -2441,6 +2441,7 @@
   "cloud.failed_normox": "Bulut, metni Normox ile okuyamadı. Normox'u kapatıp yeniden deneyin.",
   "cloud.failed_personal_file": "Bu dosya kişisel modda yapıldığı için lisans bunu kapsamıyor.",
   "cloud.goes_on": "Bu iş başka bir lisansa ait. Bulutta devam ediyor.",
+  "cloud.may_have_it": "Bu iş başka bir lisansla gönderildi. Bulut onu almış ve kredilerini tutuyor olabilir.",
   "cloud.join_failed": "Parçalar birleştirilemedi. Uygulamanın veri klasöründe duruyorlar.",
   "cloud.parts_lost": "Bulutta oluşturulan ve henüz birleştirilmemiş parçalar silinecek. Ücretleri ödendi ve yeniden alınamazlar.",
   "cloud.result_lost": "Bu sonuç henüz kaydedilmedi ve silinecek. Ücreti ödendi ve yeniden alınamaz.",

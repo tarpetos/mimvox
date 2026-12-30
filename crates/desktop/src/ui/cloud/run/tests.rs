@@ -257,7 +257,9 @@ impl Stage {
         s.shell.voices = vec![VoiceInfo { id: "anna".into(), name: "Anna".into(), ..Default::default() }];
         s.shell.set_engine(EngineStatus::Ready { device: None, tts: None, rvc: None });
         let fake = Fake { disk: RefCell::new("demo".into()), ..Fake::default() };
-        Stage { s, fake, folder, saved: json!([]), is_disk_full: false, has_file: false }
+        let mut t = Stage { s, fake, folder, saved: json!([]), is_disk_full: false, has_file: false };
+        t.settle();
+        t
     }
 
     /// What follows an event, the queue's save with it. A save that fails can ask for a frame, which settles again.
@@ -302,6 +304,10 @@ impl Stage {
         self.away_folder(id).join("voice-0.mimvoice").write("PK voice").unwrap();
         on_engine(&mut self.s, &EngineMsg::Response { id: request, result: Ok(json!({})) });
         self.settle();
+        let is_packing = self.item(id).away.as_ref().is_some_and(|away| away.phase == Phase::Packing);
+        if is_packing && self.s.cloud.desk.due.is_some() && self.due().contains(&At::Step(id)) {
+            self.run(At::Step(id));
+        }
     }
 
     /// An item whose job is started, and its first wait is due.
@@ -1613,6 +1619,9 @@ fn the_engines_messages_and_each_event_reach_the_items() {
     t.away_folder(id).join("voice-0.mimvoice").write("PK voice").unwrap();
     let request = t.s.shell.asked.as_ref().unwrap().len() as u64;
     shell::engine_says(&mut t.s, &EngineMsg::Response { id: request, result: Ok(json!({})) });
+    assert_eq!((t.away(id).phase, t.due()), (Phase::Packing, vec![At::Step(id)]));
+    let packed = t.work(At::Step(id));
+    packed(&mut t.s);
     assert_eq!((t.away(id).phase, t.due()), (Phase::Sending, vec![]));
     let env = rune::runtime::Env::new(true, 1.0);
     let fonts = rune::text::TextSystem::new(&[crate::NOTO_REGULAR, crate::NOTO_BOLD], ("Noto Sans", "Noto Sans"));
@@ -1728,7 +1737,7 @@ fn received_waits_for_a_save_that_holds_the_end() {
 }
 
 #[test]
-fn a_result_that_was_placed_and_not_saved_is_fetched_again_after_a_crash() {
+fn a_result_that_was_placed_and_not_saved_is_found_again_after_a_crash() {
     let (mut t, id) = Stage::started("crash");
     t.hears(Ok(vec![made(2)]));
     t.is_disk_full = true;
@@ -1739,7 +1748,8 @@ fn a_result_that_was_placed_and_not_saved_is_fetched_again_after_a_crash() {
     t.hears(Ok(vec![made(2)]));
     t.is_disk_full = true;
     t.steps();
-    assert_eq!((t.item(id).status, t.outputs().len(), t.due()), (Status::Done, 4, vec![]));
+    assert_eq!((t.item(id).status, t.outputs().len(), t.due()), (Status::Done, 2, vec![]));
+    assert_eq!(t.count("get"), 0, "it is not fetched again");
     t.is_disk_full = false;
     t.settle();
     assert_eq!(t.due(), [At::Word(id)]);
@@ -1747,6 +1757,7 @@ fn a_result_that_was_placed_and_not_saved_is_fetched_again_after_a_crash() {
 
 const HERE_NO_MORE: &str = "This computer does not hold the licence now.";
 const GOES_ON: &str = "This job belongs to another licence. It goes on in the cloud.";
+const MAY_HAVE_IT: &str = "This job was sent with another licence. The cloud may have it and hold its credits.";
 
 fn another_licence(t: &mut Stage) {
     licence::demo_replaced(&mut t.s, "new");
@@ -1804,7 +1815,14 @@ fn a_lost_answer_to_take_is_never_asked_for_with_another_licence() {
     assert_eq!((t.due(), t.away(id).held.as_deref()), (vec![], Some(HERE_NO_MORE)));
     cancel(&mut t.s, id);
     t.settle();
-    assert_eq!((t.count("take"), t.error(id)), (1, (Status::Stopped, None)), "no job is known");
+    assert_eq!((t.count("take"), t.error(id)), (1, (Status::Stopped, Some(MAY_HAVE_IT))));
+
+    let mut t = Stage::new("never-asked");
+    let id = t.add();
+    another_licence(&mut t);
+    cancel(&mut t.s, id);
+    t.settle();
+    assert_eq!((t.count("take"), t.error(id)), (0, (Status::Stopped, None)));
 }
 
 #[test]
@@ -1828,6 +1846,30 @@ fn a_job_that_the_server_no_longer_knows_fails() {
     }
     assert_eq!(t.error(id), (Status::Failed, Some("The cloud no longer has the result.")));
     assert_eq!((t.count("wait"), t.away(id).unreported), (2, false));
+}
+
+#[test]
+fn more_jobs_than_one_wait_takes_are_asked_about_in_turn() {
+    let (mut t, first) = Stage::started("many");
+    let item = t.item(first).clone();
+    for n in 1..60 {
+        t.s.queue.items.push(Item { id: first + n, ..item.clone() });
+        t.s.queue.away_mut(first + n, |away| {
+            (away.job, away.reference) = (Some(format!("job-of-{n}")), format!("ref-{n}"));
+        });
+    }
+    let mut t = t.restarted();
+    let mut asked = std::collections::HashSet::new();
+    for _ in 0..2 {
+        t.fake.waits.borrow_mut().push_back(Err(offline()));
+        t.s.shell.now += 5.0;
+        t.run(At::Wait);
+        let seen = t.fake.seen.borrow().last().unwrap().iter().map(|seen| seen.job.clone()).collect::<Vec<_>>();
+        assert_eq!(seen.len(), 50);
+        asked.extend(seen);
+        t.later();
+    }
+    assert_eq!(asked.len(), 60);
 }
 
 #[test]

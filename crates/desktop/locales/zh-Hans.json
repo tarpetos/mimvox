@@ -2365,6 +2365,7 @@
   "cloud.failed_normox": "云端无法用 Normox 读取文本。请关闭 Normox，然后重试。",
   "cloud.failed_personal_file": "此文件在个人模式下制作，因此不在许可证范围内。",
   "cloud.goes_on": "此任务属于另一个许可证。它会在云端继续进行。",
+  "cloud.may_have_it": "此任务是用另一个许可证发送的。云端可能已收到它，并占用了它的积分。",
   "cloud.join_failed": "无法将各部分合并。它们保留在应用的数据文件夹中。",
   "cloud.parts_lost": "云端已生成但尚未合并的部分将被删除。这些部分已付费，且无法再次获取。",
   "cloud.result_lost": "此结果尚未保存，将被删除。它已付费，且无法再次获取。",

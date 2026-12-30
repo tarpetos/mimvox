@@ -2517,6 +2517,7 @@
   "cloud.failed_normox": "Cloud nemohl text přečíst s Normoxem. Vypněte Normox a zkuste to znovu.",
   "cloud.failed_personal_file": "Tento soubor vznikl v osobním režimu, proto se na něj licence nevztahuje.",
   "cloud.goes_on": "Tato úloha patří k jiné licenci. V cloudu pokračuje.",
+  "cloud.may_have_it": "Tato úloha byla odeslána s jinou licencí. Cloud ji možná má a drží její kredity.",
   "cloud.join_failed": "Části se nepodařilo spojit. Zůstávají v datové složce aplikace.",
   "cloud.parts_lost": "Části z cloudu, které ještě nejsou spojené, budou smazány. Jsou zaplacené a nelze je znovu stáhnout.",
   "cloud.result_lost": "Tento výsledek ještě není uložený a bude smazán. Je zaplacený a nelze ho znovu stáhnout.",

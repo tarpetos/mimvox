@@ -2441,6 +2441,7 @@
   "cloud.failed_normox": "Die Cloud konnte den Text nicht mit Normox lesen. Schalten Sie Normox aus und versuchen Sie es erneut.",
   "cloud.failed_personal_file": "Diese Datei wurde im privaten Modus erstellt, daher gilt die Lizenz nicht dafür.",
   "cloud.goes_on": "Dieser Auftrag gehört zu einer anderen Lizenz. Er läuft in der Cloud weiter.",
+  "cloud.may_have_it": "Dieser Auftrag wurde mit einer anderen Lizenz gesendet. Die Cloud hat ihn vielleicht und hält seine Credits zurück.",
   "cloud.join_failed": "Die Teile konnten nicht zusammengefügt werden. Sie bleiben im Datenordner der App.",
   "cloud.parts_lost": "Teile aus der Cloud, die noch nicht zusammengefügt sind, werden gelöscht. Sie sind bezahlt und können nicht noch einmal abgerufen werden.",
   "cloud.result_lost": "Dieses Ergebnis ist noch nicht gespeichert und wird gelöscht. Es ist bezahlt und kann nicht noch einmal abgerufen werden.",

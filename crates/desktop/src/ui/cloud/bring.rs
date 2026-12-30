@@ -55,9 +55,12 @@ fn fetch_one(s: &mut AppState, item: &Item, made: Made, before: u64, all: u64) {
     let (name, sha256) = (made.name.clone(), made.sha256.clone());
     let is_damaged = Arc::new(AtomicBool::new(false));
     let was_damaged = is_damaged.clone();
-    let fetch = move |cloud: &dyn Cloud, gauge: &Gauge, made: &Made, folder: &FullPath| {
+    let fetch_file = move |cloud: &dyn Cloud, gauge: &Gauge, made: &Made, folder: &FullPath| {
         let dest = folder.child(&made.name).map_err(|_| Trouble::Unwritable)?;
         let got = |bytes| gauge.goes_on(before + bytes, all);
+        if fetch::landed_as(folder, FIRST).is_some() {
+            return Ok(());
+        }
         // One that is not whole stays until the new one takes its name: it may be all there is.
         if dest.is_file() {
             if cloud.is_whole(made, &dest).map_err(|_| Trouble::Unwritable)? {
@@ -68,14 +71,14 @@ fn fetch_one(s: &mut AppState, item: &Item, made: Made, before: u64, all: u64) {
         cloud.get(made, &dest, &got)
     };
     let work = move |cloud: &dyn Cloud, gauge: &Gauge| {
-        let Some(title) = book else { return fetch(cloud, gauge, &made, &folder).map(|()| None) };
+        let Some(title) = book else { return fetch_file(cloud, gauge, &made, &folder).map(|()| None) };
         let unwritable = |e: io::Error| {
             eprintln!("mimvox: a chapter from the cloud was not put in place: {e}");
             Trouble::Unwritable
         };
         let mut shelf = Shelf::open(&data, &folder, &title).map_err(unwritable)?;
         if !shelf.holds(&made.name, &made.sha256, made.bytes) {
-            fetch(cloud, gauge, &made, &folder)?;
+            fetch_file(cloud, gauge, &made, &folder)?;
             shelf.put(&made.name, &made.sha256, made.bytes).map_err(unwritable)?;
         }
         Ok(shelf.folder())
@@ -149,6 +152,8 @@ fn of_first_part(names: &[&String]) -> Option<String> {
     names.iter().find(|name| name.starts_with("out-0000.") && !name.ends_with(".json")).map(|name| name.to_string())
 }
 
+/// The start of the names of a job's only result.
+const FIRST: &str = "out-0000.";
 const TOLD: &str = "out-0000.done.json";
 const SIDECAR: &str = "out-0000.result.json";
 
@@ -206,6 +211,15 @@ impl Placing {
         })
     }
 
+    /// What an earlier run put in place.
+    fn landed(&self) -> Option<Vec<Placed>> {
+        let (sound, about) = fetch::landed_as(&self.folder, FIRST)?;
+        let video = about["video_path"].as_str().and_then(|path| FullPath::full(path).ok());
+        let told = details(&self.folder, TOLD, true).ok().flatten().filter(|_| self.is_dub);
+        let path = video.unwrap_or_else(|| sound.clone());
+        Some(vec![Placed { path, play: sound, about: told.unwrap_or(about) }])
+    }
+
     fn place(self, names: &[&String]) -> Result<Vec<Placed>, Unplaced> {
         let placed = if self.is_dub {
             place_dub(&self, &of_dub(names, self.takes_less).ok_or(Unplaced::Nothing)?)
@@ -261,6 +275,9 @@ fn salvage(s: &mut AppState, item: &Item, away: &Away) {
     let work = move |_: &dyn Cloud, _: &Gauge| {
         let cut = are_whole(&placing.folder, &saved).err().unwrap_or_default();
         let placed = (|| {
+            if let Some(landed) = placing.landed() {
+                return Ok(Some(landed));
+            }
             let names = names_in(&placing.folder).map_err(Unplaced::Failed)?;
             are_whole(&placing.folder, &listed).map_err(Unplaced::Missing)?;
             if parts > 1 {
@@ -443,6 +460,9 @@ fn put_in_place(s: &mut AppState, item: &Item, away: &Away) {
     let sizes = known.sizes();
     let (id, Some(placing)) = (item.id, Placing::of(s, item)) else { return };
     let work = move |_: &dyn Cloud, _: &Gauge| {
+        if let Some(landed) = placing.landed() {
+            return Ok(landed);
+        }
         are_whole(&placing.folder, &sizes).map_err(Unplaced::Missing)?;
         placing.place(&sizes.iter().map(|(name, _)| name).collect::<Vec<_>>())
     };
@@ -456,6 +476,10 @@ pub(super) fn place(
     files: &[(String, String)],
     (voice_id, voice): (String, String),
 ) -> io::Result<Vec<Placed>> {
+    let landed = files.iter().map(|(sound, _)| fetch::landed(&folder.child(sound).ok()?)).collect::<Option<Vec<_>>>();
+    if let Some(landed) = landed {
+        return Ok(landed.into_iter().map(|(path, about)| Placed { play: path.clone(), path, about }).collect());
+    }
     let (mut own, mut abouts) = (Vec::new(), Vec::new());
     for (at, (sound, sidecar)) in files.iter().enumerate() {
         let mut about: Value = serde_json::from_slice(&folder.child(sidecar)?.read()?)?;
@@ -591,8 +615,9 @@ pub(super) fn lands(s: &mut AppState, id: u64, placed: Vec<Placed>) {
     if let Some(says) = says {
         s.queue.noted(id, says);
     }
-    if is_split(s, id) {
-        // `report` removes the parts once the queue's file has the result.
+    let is_told = s.queue.get(id).and_then(|item| item.away.as_ref()).is_some_and(|away| away.unreported);
+    if is_split(s, id) || is_told {
+        // `report` removes the work folder once the queue's file has the result.
         s.cloud.desk.forget(id);
     } else {
         leave(s, id, away::Why::Placed);

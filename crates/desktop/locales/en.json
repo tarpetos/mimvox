@@ -2441,6 +2441,7 @@
   "cloud.failed_normox": "The cloud could not read the text with Normox. Turn Normox off and try again.",
   "cloud.failed_personal_file": "This file was made in Personal mode, so the licence does not cover it.",
   "cloud.goes_on": "This job belongs to another licence. It goes on in the cloud.",
+  "cloud.may_have_it": "This job was sent with another licence. The cloud may have it and hold its credits.",
   "cloud.join_failed": "The parts could not be put together. They are kept in the app's data folder.",
   "cloud.parts_lost": "Parts made in the cloud that are not put together yet will be deleted. They were paid for and cannot be fetched again.",
   "cloud.result_lost": "This result is not saved yet and will be deleted. It was paid for and cannot be fetched again.",

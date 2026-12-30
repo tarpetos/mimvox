@@ -8,6 +8,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 const SIDECAR: &str = "result.json";
+/// The start of the name of the note in a work folder that says where a sound of it was put.
+const LANDED: &str = "landed-";
 /// The start of the comment in generated speech, the engine's `AI_TAG`.
 pub const AI_TAG: &str = "AI-generated with Mimvox";
 /// The engine's `PAUSE_PARAGRAPH_MS`: a part ends at a line end, and the engine adds no pause to the end of a sound.
@@ -109,6 +111,30 @@ pub fn dub_result(
     }
 }
 
+fn landing(sound: &FullPath) -> io::Result<FullPath> {
+    let name = sound.file_name().unwrap_or_default().to_string_lossy();
+    Ok(sound.with_file_name(format!("{LANDED}{name}.json"))?)
+}
+
+/// Where this sound of a work folder is in the results folder, with its sidecar: the app can end before the queue's file
+/// has the result.
+pub fn landed(sound: &FullPath) -> Option<(FullPath, Value)> {
+    let note = landing(sound).ok()?.read().ok()?;
+    let about: Value = serde_json::from_slice(&note).ok()?;
+    let is_here = |key: &str| about[key].as_str().is_none_or(|path| Path::new(path).is_file());
+    let sound = FullPath::full(about["path"].as_str()?).ok()?;
+    let beside = sound.with_file_name(sound.with_extension(SIDECAR).file_name()?).ok()?;
+    let is_ours = beside.read().is_ok_and(|now| now == note);
+    (is_ours && is_here("path") && is_here("video_path")).then_some((sound, about))
+}
+
+/// [`landed`] of the sound in `folder` whose name starts with `stem`.
+pub fn landed_as(folder: &FullPath, stem: &str) -> Option<(FullPath, Value)> {
+    let names = folder.read_dir().ok()?.filter_map(|(_, entry)| entry.file_name().into_string().ok());
+    let sound = |name: String| Some(name.strip_prefix(LANDED)?.strip_suffix(".json")?.to_owned());
+    names.filter_map(sound).filter(|name| name.starts_with(stem)).find_map(|name| landed(&folder.child(name).ok()?))
+}
+
 /// The sound has two names when its first one, `from`, could not be removed.
 fn take_back(sound: &FullPath, sidecar: &FullPath, from: &FullPath) {
     if from.is_file() || moved(sound, from).is_ok() {
@@ -128,7 +154,9 @@ fn place_as(
     about["path"] = serde_json::to_value(sound.plain()?)?;
     let beside = outputs.child(sound.with_extension(SIDECAR).file_name().unwrap_or_default())?;
     let own = sidecar.with_file_name("placed.json")?;
-    own.write_synced(serde_json::to_vec_pretty(about)?)?;
+    let details = serde_json::to_vec_pretty(about)?;
+    landing(audio)?.write_synced(&details)?;
+    own.write_synced(&details)?;
     // Before the sound: the engine lists a sound without a sidecar as a file of unknown origin.
     put_new(&own, &beside)?;
     if let Err(e) = put_new(audio, &sound) {

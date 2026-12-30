@@ -2441,6 +2441,7 @@
   "cloud.failed_normox": "Le cloud n'a pas pu lire le texte avec Normox. Désactivez Normox et réessayez.",
   "cloud.failed_personal_file": "Ce fichier a été créé en mode personnel : la licence ne le couvre donc pas.",
   "cloud.goes_on": "Cette tâche appartient à une autre licence. Elle continue dans le cloud.",
+  "cloud.may_have_it": "Cette tâche a été envoyée avec une autre licence. Le cloud l'a peut-être et retient ses crédits.",
   "cloud.join_failed": "Les parties n'ont pas pu être assemblées. Elles sont conservées dans le dossier de données de l'application.",
   "cloud.parts_lost": "Les parties créées dans le cloud qui ne sont pas encore assemblées seront supprimées. Elles ont été payées et ne pourront pas être récupérées à nouveau.",
   "cloud.result_lost": "Ce résultat n'est pas encore enregistré et sera supprimé. Il a été payé et ne pourra pas être récupéré à nouveau.",

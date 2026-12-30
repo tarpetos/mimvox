@@ -2441,6 +2441,7 @@
   "cloud.failed_normox": "A nuvem não conseguiu ler o texto com o Normox. Desative o Normox e tente de novo.",
   "cloud.failed_personal_file": "Este arquivo foi criado no modo pessoal, por isso a licença não o cobre.",
   "cloud.goes_on": "Este trabalho pertence a outra licença. Ele continua na nuvem.",
+  "cloud.may_have_it": "Este trabalho foi enviado com outra licença. A nuvem pode estar com ele e retendo os créditos dele.",
   "cloud.join_failed": "Não foi possível juntar as partes. Elas continuam na pasta de dados do aplicativo.",
   "cloud.parts_lost": "As partes criadas na nuvem que ainda não foram juntadas serão excluídas. Elas foram pagas e não podem ser baixadas de novo.",
   "cloud.result_lost": "Este resultado ainda não foi salvo e será excluído. Ele foi pago e não pode ser baixado de novo.",

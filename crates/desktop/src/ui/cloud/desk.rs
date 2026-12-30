@@ -3,6 +3,7 @@
 use super::wire::{self, Trouble};
 use crate::engine::path::FullPath;
 use crate::state::AppState;
+use crate::ui::away::pack;
 use crate::ui::away::shelf::Count;
 use crate::ui::events::Latest;
 use crate::ui::queue::Item;
@@ -243,6 +244,8 @@ pub(super) struct Known {
     pub word: Line,
     /// The last try to begin the packing failed with the engine ready.
     pub pack_refused: bool,
+    /// A book until it is packed: the queue's file does not have its text.
+    pub unpacked: Option<pack::Draft>,
     /// The server was never asked for the job. False also for an item of an earlier run, which may have asked.
     pub is_unasked: bool,
     /// It was sent from a screen that shows no row of it, and nothing was said there yet.
@@ -265,6 +268,8 @@ pub(super) struct Known {
     pub more: bool,
     /// The `seq` and `after` of the running `wait`.
     pub asked: Option<(u64, u64)>,
+    /// The number of the last `wait` that asked about it.
+    pub turn: u64,
     pub listed: BTreeMap<String, Made>,
     /// The files that are whole on this computer, with their SHA-256.
     pub here: HashMap<String, String>,
@@ -336,6 +341,7 @@ pub(super) struct Desk {
     pub wait: Line,
     /// When the running or last `wait` began.
     pub wait_began: f64,
+    pub waits: u64,
     /// Each thread that works with files holds one, also after its item is gone.
     files: Arc<()>,
     known: HashMap<u64, Known>,

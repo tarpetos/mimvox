@@ -86,6 +86,20 @@ pub struct Pack {
     pub files: Vec<File>,
 }
 
+/// A draft whose voices are in its folder.
+pub struct Exported {
+    draft: Draft,
+    folder: FullPath,
+}
+
+impl Exported {
+    /// Blocking. A training can have hundreds of recordings.
+    pub fn pack(self) -> Result<Pack, String> {
+        check(&self.draft).map_err(|e| errors::logged(&t("cloud.recordings_changed"), e))?;
+        finish(self.draft, &self.folder).map_err(|e| errors::logged(&t("voices.save_file_failed"), e))
+    }
+}
+
 pub(super) struct Packing {
     id: u64,
     draft: Draft,
@@ -345,8 +359,8 @@ pub fn running(s: &AppState) -> Vec<u64> {
     s.away.packing.iter().map(|p| p.id).collect()
 }
 
-/// The items whose packing this message ended, each with its pack or with why there is none.
-pub fn on_engine(s: &mut AppState, msg: &EngineMsg) -> Vec<(u64, Result<Pack, String>)> {
+/// The items whose exports this message ended, each with what is to be packed or with why there is nothing.
+pub fn on_engine(s: &mut AppState, msg: &EngineMsg) -> Vec<(u64, Result<Exported, String>)> {
     let packing = &mut s.away.packing;
     match msg {
         EngineMsg::Exited { .. } => packing.clear(),
@@ -359,11 +373,7 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) -> Vec<(u64, Result<Pack, St
             packing[at].waits.retain(|request| request != id);
             if packing[at].waits.is_empty() {
                 let Packing { id, draft, folder, .. } = packing.swap_remove(at);
-                let pack = check(&draft).map_err(|e| errors::logged(&t("cloud.recordings_changed"), e));
-                let pack = pack.and_then(|()| {
-                    finish(draft, &folder).map_err(|e| errors::logged(&t("voices.save_file_failed"), e))
-                });
-                return vec![(id, pack)];
+                return vec![(id, Ok(Exported { draft, folder }))];
             }
         }
         _ => {}
@@ -722,7 +732,8 @@ pub(in crate::ui) mod tests {
     }
 
     fn answer(s: &mut AppState, id: u64, result: Result<Value, EngineError>) -> Vec<(u64, Result<Pack, String>)> {
-        on_engine(s, &EngineMsg::Response { id, result })
+        let ended = on_engine(s, &EngineMsg::Response { id, result });
+        ended.into_iter().map(|(id, exported)| (id, exported.and_then(Exported::pack))).collect()
     }
 
     #[test]
@@ -908,6 +919,16 @@ pub(in crate::ui) mod tests {
         assert_eq!(sizes(&again.files), sizes(&pack.files));
         assert_eq!((again.draft.parts, again.draft.model), (pack.draft.parts, pack.draft.model));
         assert_eq!((again.draft.recipe, again.draft.recordings), (pack.draft.recipe, pack.draft.recordings));
+    }
+
+    #[test]
+    fn nothing_is_read_or_written_before_the_pack_is_made() {
+        let (mut s, folder) = (ready(), Folder::new("pack-later"));
+        assert!(begin(&mut s, &folder));
+        folder.dir().join("voice-0.mimvoice").write("PK voice").unwrap();
+        let mut ended = on_engine(&mut s, &EngineMsg::Response { id: 1, result: Ok(json!({})) });
+        assert!(!folder.dir().join(RECIPE).exists());
+        assert!(ended.remove(0).1.unwrap().pack().is_ok() && folder.dir().join(RECIPE).is_file());
     }
 
     #[test]

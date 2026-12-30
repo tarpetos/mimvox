@@ -675,8 +675,11 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
     model::on_engine(s, msg);
     begun::on_engine(s, msg);
     let before = pack::running(s);
-    for (id, pack) in pack::on_engine(s, msg) {
-        run::packed(s, id, pack);
+    for (id, exported) in pack::on_engine(s, msg) {
+        match exported {
+            Ok(exported) => run::pack(s, id, exported),
+            Err(why) => run::packed(s, id, Err(why)),
+        }
     }
     // An export that ended after its item did has made the item's folder again.
     for id in before {

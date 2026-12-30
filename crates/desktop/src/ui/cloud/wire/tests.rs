@@ -707,6 +707,8 @@ fn a_result_has_no_name_of_the_apps_own_files() {
         "data-00.wav",
         "out-0000.wav.part",
         "book.m4b.part",
+        "out-0000.exe",
+        "out-0000",
         "Out-0000.wav",
         "out-../x",
     ] {

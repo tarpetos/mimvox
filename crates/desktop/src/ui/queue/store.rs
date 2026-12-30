@@ -138,6 +138,12 @@ impl File {
         };
         self.items.iter().filter_map(fact).collect()
     }
+
+    /// Only this file names a job that is paid for, or something waits for what it says.
+    fn must_last(&self) -> bool {
+        let has_job = |i: &Item| !i.status.finished() && i.away.as_ref().is_some_and(|away| away.job.is_some());
+        self.items.iter().any(has_job) || !self.facts().is_empty()
+    }
 }
 
 pub fn path() -> Option<FullPath> {
@@ -296,7 +302,7 @@ pub(super) fn save(place: &Place, mut file: File) -> io::Result<()> {
         write_texts(folder, &file.items)?;
         each_result(&mut file.items, |path| slashes(&inside(path, folder)?));
     }
-    let is_waited_for = !file.facts().is_empty();
+    let must_last = file.must_last();
     let text = serde_json::to_string(&file)?;
     if place.unreadable.load(Ordering::Relaxed) {
         match place.path.rename(&place.path.with_file_name(UNREADABLE)?) {
@@ -307,7 +313,7 @@ pub(super) fn save(place: &Place, mut file: File) -> io::Result<()> {
         place.unreadable.store(false, Ordering::Relaxed);
     }
     // Once this file is written, the server is told to delete its copy of a result, or asked for a training.
-    if is_waited_for { place.path.write_synced(text) } else { place.path.write_whole(text) }?;
+    if must_last { place.path.write_synced(text) } else { place.path.write_whole(text) }?;
     if let Some(folder) = folder.filter(|_| file.kept.is_empty()) {
         delete_texts(&folder, &file.items);
     }
@@ -659,6 +665,17 @@ mod tests {
         assert!(heard.recv().unwrap().is_err() && q.take_save(|| Some(folder.path())).is_none());
         q.not_saved(&io::ErrorKind::StorageFull.into());
         assert!(q.take_save(|| Some(folder.path())).is_some());
+    }
+
+    #[test]
+    fn a_file_with_a_paid_job_that_is_open_must_reach_the_disk() {
+        let mut q = QueueState::default();
+        q.add(new("here"), 1.0);
+        assert!(!q.file().must_last());
+        let id = q.add(away(Kind::Speak, "paid"), 1.0);
+        assert!(q.file().facts().is_empty() && q.file().must_last());
+        q.away_mut(id, |away| away.job = None);
+        assert!(!q.file().must_last(), "nothing is paid yet");
     }
 
     #[test]
