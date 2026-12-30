@@ -217,7 +217,6 @@ fn supply_of(s: &AppState, model: &str) -> Option<Supply> {
     s.cloud.waits.as_ref()?.supply(model)
 }
 
-/// No graphics card can start a job with this model now.
 fn has_no_card(s: &AppState, model: &str) -> bool {
     supply_of(s, model).is_some_and(|supply| supply.workers == 0)
 }
@@ -702,7 +701,6 @@ fn asks_at(s: &AppState) -> Option<f64> {
     s.cloud.old_at.filter(|_| usable(s) && !s.cloud.asking && is_watched(s))
 }
 
-/// The menu on the screen is open, or a speed is chosen there.
 fn is_watched(s: &AppState) -> bool {
     #[cfg(all(test, not(feature = "appstore")))]
     if s.cloud.screen.is_watched() {
@@ -834,7 +832,11 @@ pub fn refresh(s: &mut AppState) {
 }
 
 fn ask_server(s: &mut AppState, is_quiet: bool) {
-    if !usable(s) || s.cloud.asking {
+    if !usable(s) {
+        return;
+    }
+    if s.cloud.asking {
+        s.cloud.is_quiet &= is_quiet;
         return;
     }
     s.cloud.is_quiet = is_quiet;
@@ -1230,7 +1232,6 @@ fn demo_line(s: &mut AppState, wait_s: &[u32]) {
     s.cloud.waits = Some(balance_of(0, wait_s));
 }
 
-/// As when the server said what the cloud can give now.
 fn demo_supply(s: &mut AppState, supply: Option<Supply>) {
     s.cloud.waits = Some(Balance { supply, ..balance_of(0, &[]) });
 }
@@ -1243,7 +1244,6 @@ pub(super) fn demo_waits(s: &mut AppState, id: u64, wait_s: u32) {
     }
 }
 
-/// As when the server just said that no graphics card was free when the job was sent.
 pub(super) fn demo_no_card(s: &mut AppState, id: u64, usual_s: Option<u32>) {
     if let Some(known) = run::known(s, id) {
         known.supply = Some(Supply { workers: 0, usual_s });
@@ -1691,6 +1691,21 @@ mod tests {
         let own = std::collections::BTreeMap::from([("zonos_small".to_owned(), vec![600])]);
         s.cloud.waits = Some(Balance { wait_s: vec![120], wait_of: own, ..has(7) });
         assert_eq!((wait_of(&s, "zonos", 0), wait_of(&s, "zonos_small", 0)), (120.0, 600.0));
+    }
+
+    #[test]
+    #[cfg(not(feature = "appstore"))]
+    fn a_question_of_the_user_during_a_quiet_one_says_why_it_failed() {
+        for (is_loud, balance) in [(false, Some(5_300)), (true, None)] {
+            let mut s = with_balance(Some(5_300));
+            ask_server(&mut s, true);
+            now_asking(&mut s);
+            if is_loud {
+                refresh(&mut s);
+            }
+            told(&mut s, 0, DEMO, News::Balance(Err(Refused::Busy)));
+            assert_eq!((s.cloud.balance, s.cloud.said.is_some(), s.cloud.asked), (balance, is_loud, 1));
+        }
     }
 
     #[test]
