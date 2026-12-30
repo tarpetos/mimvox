@@ -1183,6 +1183,20 @@ fn a_speed_that_fell_to_the_slowest_when_the_cards_ran_out_is_refused_once_too()
 }
 
 #[test]
+fn a_press_that_waited_while_the_cards_ran_out_says_so() {
+    let mut s = eight_parts();
+    demo_supply(&mut s, supplied(8, None));
+    choose(&mut s, 2);
+    let pressed = pressed(&mut s, chooser, false).unwrap();
+    demo_supply(&mut s, supplied(0, None));
+    settle(&mut s);
+    assert_eq!(at(&s).0, CLOUD);
+    let (order, pressed) = (order(&s), pressed.after_wait(&s, false));
+    assert!(matches!(pressed.go(&mut s, order.as_ref()), Press::Refused));
+    assert_eq!(toasts(&s), [crate::i18n::t("cloud.no_card_now")]);
+}
+
+#[test]
 fn a_menu_that_was_open_when_the_cards_ran_out_has_told_it() {
     let mut s = chosen();
     s.cloud.screen.chooser.choosing = true;

@@ -144,7 +144,6 @@ struct Quote {
     credits: u32,
     /// The table of prices that the credits are from.
     rev: u32,
-    /// The user was told that no graphics card is free.
     has_no_card: bool,
 }
 
@@ -655,11 +654,11 @@ impl Pressed {
         if let Some(why) = refusal(s, rules, order) {
             return refuse(s, of, order, why.said);
         }
-        let is_chosen = of(s).place() == place;
-        let shown = self.shown.as_ref().filter(|_| is_chosen);
-        if shown.is_some_and(|shown| Some(&shown.order) == order && shown.has_lost_card(s)) {
+        if self.shown.as_ref().is_some_and(|shown| Some(&shown.order) == order && shown.has_lost_card(s)) {
             return refuse(s, of, order, t("cloud.no_card_now"));
         }
+        let is_chosen = of(s).place() == place;
+        let shown = self.shown.as_ref().filter(|_| is_chosen);
         let quote = order.and_then(|order| quote(s, rules, order, place)).filter(|_| self.at == s.shell.now);
         let quote = shown.filter(|shown| quote.is_some_and(|quote| quote.is_same_price(shown))).cloned();
         let Some((quote, offer)) = quote.and_then(|quote| offer(s, &quote.order, place).map(|offer| (quote, offer)))
