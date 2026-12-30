@@ -57,7 +57,7 @@ async fn prices() -> Json<Prices> {
         workers: vec![1, 3, 8],
         starter: 300,
         keep_days: 7,
-        consent: 1,
+        consent: 2,
         rows: Vec::new(),
         packs: vec![pack],
     })
