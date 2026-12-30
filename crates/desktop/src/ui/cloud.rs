@@ -547,8 +547,12 @@ pub fn waiting(s: &AppState, item: &queue::Item) -> String {
     let supply = known.and_then(|known| known.supply).filter(|supply| supply.workers == 0);
     let wait = left.or_else(|| supply.map(of_shortage));
     // In a state of a newer server the work may have begun.
-    let is_free = known.is_none_or(|known| known.state != Some(State::Unknown));
-    let parts = std::iter::once(t("cloud.waiting")).chain(wait).chain(is_free.then(|| t("cloud.charged_later")));
+    let has_begun = known.is_some_and(|known| known.state == Some(State::Unknown));
+    let held = item.away.as_ref().filter(|_| !has_begun).map(|away| {
+        let n = away.credits.into();
+        tn("cloud.held", n, &[("n", &grouped(n))])
+    });
+    let parts = std::iter::once(t("cloud.waiting")).chain(wait).chain(held);
     parts.collect::<Vec<_>>().join(" · ")
 }
 

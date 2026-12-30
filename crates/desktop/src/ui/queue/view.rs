@@ -3284,7 +3284,7 @@ mod tests {
         assert_eq!(keys(&drawn(scene_mixed), "queue-cloud"), [""; 0]);
     }
 
-    const WAITING: &str = "Waiting for a free graphics card · nothing is charged until it starts";
+    const WAITING: &str = "Waiting for a free graphics card · 1,240 credits are held until it starts";
 
     #[test]
     fn each_phase_has_its_caption() {
