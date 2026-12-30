@@ -62,6 +62,13 @@ pub(super) fn known<'a>(s: &'a AppState, id: &str) -> Option<Known<'a>> {
     installed.or_else(|| missing(s, id).map(Known::Missing))
 }
 
+/// The chosen model, when this computer or the cloud can read with it.
+pub(super) fn chosen(s: &AppState) -> Option<Known<'_>> {
+    let id = &s.speak.model;
+    let is_sold = || kind(s).is_some_and(|kind| cloud::may_sell(s, kind, id));
+    known(s, id).filter(|model| matches!(model, Known::Installed(_)) || is_sold())
+}
+
 /// The model, when it is not installed here. The engine also describes those that this build of the app does not have.
 pub(super) fn missing<'a>(s: &'a AppState, id: &str) -> Option<&'a MissingModel> {
     let is_installed = s.shell.speech_models.iter().any(|m| m.id == id);
@@ -104,7 +111,7 @@ pub(super) fn state(s: &AppState, model: &MissingModel) -> Result<String, String
 /// Why Auto reads `code` in place of the chosen model. A model that this build of the app does not have is not named.
 pub(super) fn why_auto(s: &AppState, code: &str) -> Option<String> {
     let id = &s.speak.model;
-    if let Some(model) = known(s, id) {
+    if let Some(model) = known(s, id).filter(|model| !model.speaks(code)) {
         return Some(tf("speak.model_unsupported", &[("model", &model.name()), ("lang", &super::lang::name(code))]));
     }
     setuprun::component(id).map(|_| tf("speak.model_gone", &[("model", &super::speak::model_label(s, id))]))
@@ -359,7 +366,8 @@ mod tests {
             cloud::demo_closed(&mut s);
             s.speak.model_menu = has_menu;
             let texts = super::super::language_tests::texts(s);
-            assert!(texts.iter().any(|text| text.contains("H100")), "{texts:?}");
+            let said = if has_menu { "H100" } else { "ZONOS3-Small cannot be used here now: Auto reads the text." };
+            assert!(texts.iter().any(|text| text.contains(said)), "{texts:?}");
             assert!(!texts.iter().any(|text| text.to_lowercase().contains("cloud")), "{texts:?}");
         }
     }

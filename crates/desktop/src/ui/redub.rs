@@ -4604,7 +4604,7 @@ mod away_tests {
     ];
 
     #[test]
-    fn a_dub_with_a_model_that_is_not_installed_is_refused_without_a_word_of_the_cloud() {
+    fn a_dub_with_a_model_that_only_reads_text_in_the_cloud_is_read_by_auto() {
         set_for_thread(Lang::En);
         let mut s = AppState::default();
         demo_cloud_dub(&mut s);
@@ -4612,9 +4612,7 @@ mod away_tests {
         s.redub.to = "de".into();
         assert_eq!(job_blocker(&s), None);
         s.speak.model = "zonos_small".into();
-        let why = "ZONOS3-Small cannot run on this computer: it needs Linux and an NVIDIA H100-class graphics card.";
-        assert_eq!(job_blocker(&s), Some((format!("{why} Choose another model."), true)));
-        assert!(order(&s).is_none());
+        assert_eq!((speak::model_for(&s, "de").as_str(), job_blocker(&s)), ("auto", None));
     }
 
     #[test]

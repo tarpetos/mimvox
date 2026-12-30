@@ -6925,8 +6925,9 @@ mod away_tests {
         voicemodels::demo_missing(&mut s);
         s.speak.model = "zonos_small".into();
         read_here(&mut s);
-        assert_eq!((made(&s), s.queue.items.len()), ((0, false), 0));
-        assert!(toasts(&s)[0].ends_with("Choose another model."), "{:?}", toasts(&s));
+        let asked = s.shell.asked.as_ref().unwrap();
+        let (_, params) = asked.iter().find(|(method, _)| method == "book.start").expect("Auto reads it");
+        assert_eq!((&params["model"], made(&s).0), (&json!("auto"), 0));
     }
 
     #[test]

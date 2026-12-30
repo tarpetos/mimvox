@@ -1670,10 +1670,10 @@ pub(super) fn usable(s: &AppState, id: &str) -> bool {
     licence::personal_only(s, Item::Model(id)).is_none()
 }
 
-/// The Model choice for text in `code`, installed or not: Auto when the chosen model does not speak it or is for
-/// personal use only.
+/// The Model choice for text in `code`: Auto when the chosen model does not speak it, is for personal use only, or can
+/// read neither here nor in the cloud.
 pub fn model_for(s: &AppState, code: &str) -> String {
-    let speaks = voicemodels::known(s, &s.speak.model).is_some_and(|model| model.speaks(code));
+    let speaks = voicemodels::chosen(s).is_some_and(|model| model.speaks(code));
     let ok = speaks && usable(s, &s.speak.model);
     if ok { s.speak.model.clone() } else { "auto".into() }
 }
@@ -1972,7 +1972,7 @@ pub(super) fn model_item(
 }
 
 pub fn model_languages(s: &AppState) -> Option<&[String]> {
-    voicemodels::known(s, &s.speak.model).filter(|_| usable(s, &s.speak.model)).map(voicemodels::Known::languages)
+    voicemodels::chosen(s).filter(|_| usable(s, &s.speak.model)).map(voicemodels::Known::languages)
 }
 
 pub(super) fn take_settings(s: &mut AppState, was: &Value) {
@@ -3612,6 +3612,12 @@ mod load_tests {
     #[test]
     fn a_model_that_cannot_be_used_reads_as_auto_and_the_language_stays() {
         let gone: fn(&mut AppState) = |s| s.shell.speech_models.retain(|m| m.id != "voxcpm");
+        let removed: fn(&mut AppState) = |s| {
+            s.shell.speech_models.retain(|m| m.id != "voxcpm");
+            voicemodels::demo_missing(s);
+            let missing = &mut s.shell.speech_models_missing[0];
+            (missing.id, missing.needs, missing.fits) = ("voxcpm".into(), None, true);
+        };
         let silent: fn(&mut AppState) = |s| {
             let model = s.shell.speech_models.iter_mut().find(|m| m.id == "voxcpm").unwrap();
             model.languages.retain(|l| l != "de");
@@ -3620,7 +3626,7 @@ mod load_tests {
             licence::demo(s, true, true);
             s.shell.blocked = vec!["voxcpm".into()];
         };
-        for (n, change) in [gone, silent, forbidden].into_iter().enumerate() {
+        for (n, change) in [gone, removed, silent, forbidden].into_iter().enumerate() {
             let (mut s, item) = item_of(|s| {
                 set_language(s, "de");
                 s.speak.model = "voxcpm".into();
@@ -3628,6 +3634,9 @@ mod load_tests {
             change(&mut s);
             load_item(&mut s, &item);
             assert_eq!((model(&s).as_str(), language(&s).as_str()), ("auto", "de"), "{n}");
+            if n < 2 {
+                assert_eq!(again(&mut s)["model"], "auto", "{n}");
+            }
         }
     }
 }
