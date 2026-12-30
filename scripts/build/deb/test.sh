@@ -47,7 +47,8 @@ package 9.0 "$other"
 dpkg -i "mimvox_1.0_$arch.deb" >/dev/null
 dpkg --verify mimvox
 test -f /usr/share/mime/packages/mimvox-licence.xml
-echo "ok: the package knows the licence file type"
+test -f /usr/share/icons/hicolor/256x256/mimetypes/application-x-mimvox-licence.png
+echo "ok: the package knows the licence file type and its icon"
 
 publish 1.0 right
 refused "$update" download

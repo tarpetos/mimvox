@@ -12,6 +12,9 @@ const APPIMAGE_ID: &str = "mimvox-appimage";
 const LICENCE_TYPE: &str = "application/x-mimvox-licence";
 /// The .deb ships the same file (`scripts/build/deb/finish.sh`), so the type is known before the first start.
 const LICENCE_XML: &str = include_str!("../mimvox-licence.xml");
+const LICENCE_PNG: &[u8] = include_bytes!("../../../tools/release/icons/licence_256x256.png");
+/// The desktop looks for the icon of a file under the name of its type.
+const LICENCE_ICON: &str = "icons/hicolor/256x256/mimetypes/application-x-mimvox-licence.png";
 
 pub fn integrate() {
     let Some(data) = dirs::data_dir().and_then(|data| FullPath::full(data).ok()) else { return };
@@ -35,6 +38,7 @@ fn add_licence_type(data: &FullPath) -> std::io::Result<bool> {
     let file = data.join("mime/packages/mimvox-licence.xml");
     let fresh = !file.read().is_ok_and(|old| old == LICENCE_XML.as_bytes());
     write_if_changed(&file, LICENCE_XML.as_bytes())?;
+    write_if_changed(&data.join(LICENCE_ICON), LICENCE_PNG)?;
     Ok(fresh)
 }
 
@@ -173,6 +177,8 @@ mod tests {
         assert!(add_licence_type(&data).unwrap() && !add_licence_type(&data).unwrap());
         let known = std::fs::read_to_string(data.join("mime/packages/mimvox-licence.xml")).unwrap();
         assert!(known.contains("<glob pattern=\"*.mvxlic\"/>") && known.contains(LICENCE_TYPE));
+        assert_eq!(std::fs::read(data.join(LICENCE_ICON)).unwrap(), LICENCE_PNG);
+        assert!(LICENCE_ICON.ends_with(&format!("/{}.png", LICENCE_TYPE.replace('/', "-"))));
         assert!(include_str!("../mimvox.desktop").contains(&format!("MimeType={LICENCE_TYPE};\n")));
         assert!(entry.contains("StartupWMClass=mimvox-appimage"));
         assert!(entry.contains("\nComment[uk]=Клонуйте власний голос"));

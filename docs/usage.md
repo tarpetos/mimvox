@@ -2209,8 +2209,8 @@ several GB more when packages that the models share have to be downloaded again.
 well each one speaks your language is in the [voice model benchmark](voice-benchmark.md).
 
 1. The licence file comes by email after you pay. Save it on your computer.
-2. Turn on **Commercial** at the top of the window and press **Load licence file**. This needs the
-   internet once on each computer; after that Commercial mode also works without it.
+2. Turn on **Commercial** at the top of the window and press **Load licence file**, or double-click the file. This
+   needs the internet once on each computer; after that Commercial mode also works without it.
 3. If none of these models is installed and turned on, the app shows *Voice models you may use commercially*
    with the list, and stays in Personal mode. Press **Modules**, install one or turn it on, and turn
    **Commercial** on again.

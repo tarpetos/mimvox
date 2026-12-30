@@ -19,6 +19,8 @@ install -Dm644 "$here/io.github.tarpetos.mimvox.policy" \
     "$root/usr/share/polkit-1/actions/io.github.tarpetos.mimvox.policy"
 # shared-mime-info's trigger reads it at install, so a licence file opens the app before its first start.
 install -Dm644 "$here/../../../crates/desktop/mimvox-licence.xml" "$root/usr/share/mime/packages/mimvox-licence.xml"
+install -Dm644 "$here/../../../tools/release/icons/licence_256x256.png" \
+    "$root/usr/share/icons/hicolor/256x256/mimetypes/application-x-mimvox-licence.png"
 sources=etc/apt/sources.list.d/mimvox.sources
 install -d "$root/etc/apt/sources.list.d"
 {

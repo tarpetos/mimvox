@@ -18,6 +18,7 @@ from stage_resources import fetch
 REPO = Path(__file__).absolute().parents[2]
 ICON_PNG = REPO / "tools" / "release" / "icons" / "icon_512x512.png"
 ICON_ICO = REPO / "tools" / "release" / "icons" / "icon.ico"
+LICENCE_ICO = REPO / "tools" / "release" / "icons" / "licence.ico"
 FONT_BOLD = REPO / "crates" / "desktop" / "assets" / "fonts" / "NotoSans-Bold.ttf"
 FONT_REGULAR = REPO / "crates" / "desktop" / "assets" / "fonts" / "NotoSans-Regular.ttf"
 
@@ -791,6 +792,7 @@ def iss(
         "",
         "[Files]",
         f'Source: "{stage}\\*"; DestDir: "{{app}}"; Flags: recursesubdirs createallsubdirs ignoreversion',
+        f'Source: "{LICENCE_ICO}"; DestDir: "{{app}}"; Flags: ignoreversion',
         "",
         "[Icons]",
         f'Name: "{{group}}\\{APP}"; Filename: "{{app}}\\{BINARY}"; Check: StartMenuWanted',
@@ -804,7 +806,7 @@ def iss(
             for key, name, data, flags in (
                 (LICENCE_EXT, "", LICENCE_CLASS, "uninsdeletevalue uninsdeletekeyifempty"),
                 (LICENCE_CLASS, "", f"{APP} licence", "uninsdeletekey"),
-                (f"{LICENCE_CLASS}\\DefaultIcon", "", f"{{app}}\\{BINARY},0", "uninsdeletekey"),
+                (f"{LICENCE_CLASS}\\DefaultIcon", "", f"{{app}}\\{LICENCE_ICO.name}", "uninsdeletekey"),
                 (f"{LICENCE_CLASS}\\shell\\open\\command", "", f'""{{app}}\\{BINARY}"" ""%1""', "uninsdeletekey"),
             )
         ),

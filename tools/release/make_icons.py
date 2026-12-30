@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Generate the app icon set, and its labelled variants for mimvox-server, mimvox-mcp and the API docs, into
-tools/release/icons/ (committed):
+"""Generate the app icon set, its labelled variants for mimvox-server, mimvox-mcp and the API docs, and the icon of
+licence files into tools/release/icons/ (committed):
 ``uv run --with pillow python tools/release/make_icons.py``."""
 
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
@@ -23,6 +24,13 @@ TOP = (34, 52, 78)
 BOTTOM = (7, 12, 21)
 GLOW = (156, 210, 255)
 BAR = (196, 228, 255)
+FOLD = (112, 134, 166)
+SEAL = (255, 210, 122)
+SEAL_DARK = (217, 150, 46)
+SEAL_EDGE = (92, 58, 0)
+PAGE = (0.13, 0.04, 0.87, 0.96)
+FOLD_SIDE = 0.2
+LICENCE_SIZES = (16, 24, 32, 48, 64, 128, 256)
 
 
 def lerp(a: tuple[int, ...], b: tuple[int, ...], t: float) -> tuple[int, ...]:
@@ -35,20 +43,38 @@ def diagonal_mask(size: int) -> Image.Image:
     return Image.blend(v, h, 0.5)
 
 
-def render(size: int, bars: int) -> Image.Image:
-    s = size * 4
+def tile(s: int, inset: int) -> Image.Image:
     margin = round(s * 0.07)
-    box = (margin, margin, s - margin, s - margin)
     radius = round((s - 2 * margin) * 0.235)
+    mask = Image.new("L", (s, s), 0)
+    box = (margin + inset, margin + inset, s - margin - inset, s - margin - inset)
+    ImageDraw.Draw(mask).rounded_rectangle(box, radius - inset, fill=255)
+    return mask
 
-    shape = Image.new("L", (s, s), 0)
-    ImageDraw.Draw(shape).rounded_rectangle(box, radius, fill=255)
+
+def page(s: int, inset: int) -> Image.Image:
+    """A sheet with its top right corner cut off."""
+    left, top, right, bottom = (round(s * v) for v in PAGE)
+    mask = Image.new("L", (s, s), 0)
+    d = ImageDraw.Draw(mask)
+    d.rounded_rectangle((left + inset, top + inset, right - inset, bottom - inset), round(s * 0.085) - inset, fill=255)
+    # The cut runs at 45 degrees, so its inset is longer along the edges.
+    cut = round(s * FOLD_SIDE + inset * 0.6)
+    d.polygon([(right - cut, top), (right, top), (right, top + cut)], fill=0)
+    return mask
+
+
+def render(size: int, bars: int, outline: Callable[[int, int], Image.Image] = tile) -> Image.Image:
+    s = size * 4
+    shape = outline(s, 0)
+    left, _, right, _ = shape.getbbox()
+    width = right - left - 1
 
     img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
 
     shadow = Image.new("L", (s, s), 0)
     off = round(s * 0.018)
-    ImageDraw.Draw(shadow).rounded_rectangle((box[0], box[1] + off, box[2], box[3] + off), radius, fill=120)
+    shadow.paste(shape.point(lambda p: p * 120 // 255), (0, off))
     shadow = shadow.filter(ImageFilter.GaussianBlur(s * 0.022))
     img.paste(Image.new("RGBA", (s, s), (2, 4, 8, 255)), (0, 0), shadow)
 
@@ -81,11 +107,7 @@ def render(size: int, bars: int) -> Image.Image:
     )
 
     rim_w = max(2, round(s * 0.014))
-    inner = Image.new("L", (s, s), 0)
-    ImageDraw.Draw(inner).rounded_rectangle(
-        (box[0] + rim_w, box[1] + rim_w, box[2] - rim_w, box[3] - rim_w), radius - rim_w, fill=255
-    )
-    ring = ImageChops.subtract(shape, inner)
+    ring = ImageChops.subtract(shape, outline(s, rim_w))
     vgrad = Image.linear_gradient("L").transpose(Image.FLIP_TOP_BOTTOM).resize((s, s), Image.BILINEAR)
     ring = ImageChops.multiply(ring, vgrad.point(lambda p: 25 + int(p * 0.45)))
     img = Image.alpha_composite(
@@ -96,7 +118,7 @@ def render(size: int, bars: int) -> Image.Image:
     )
 
     cx, cy = s / 2, s / 2
-    span = (s - 2 * margin) * 0.58
+    span = width * 0.58
     pitch = span / (bars - 1)
     bar_w = pitch * 0.52
     heights = []
@@ -104,7 +126,7 @@ def render(size: int, bars: int) -> Image.Image:
         t = (i / (bars - 1)) * 2 - 1
         env = math.cos(t * math.pi / 2) ** 1.2  # 0 at the edges, 1 at the centre
         ripple = 0.82 + 0.18 * math.cos(i * 2.1)
-        heights.append(max(0.16, env * ripple) * (s - 2 * margin) * 0.52)
+        heights.append(max(0.16, env * ripple) * width * 0.52)
 
     wave = Image.new("L", (s, s), 0)
     d = ImageDraw.Draw(wave)
@@ -150,6 +172,31 @@ def labelled(icon: Image.Image, label: str, font_size: float) -> Image.Image:
     return out
 
 
+def licence(size: int) -> Image.Image:
+    """The app icon as a page with a seal: the icon of a .mvxlic file."""
+    small = size <= 32
+    img = render(size * 4, 7 if size > 48 else 5 if size > 24 else 3, page)
+    s = img.width
+    draw = ImageDraw.Draw(img)
+    x, y, f = round(s * PAGE[2]), round(s * PAGE[1]), round(s * FOLD_SIDE)
+    draw.polygon([(x - f, y), (x, y + f), (x - f, y + f)], fill=(*FOLD, 255))
+
+    cx, cy, r = s * 0.77, s * 0.77, s * (0.18 if small else 0.135)
+    edge = max(3, round(s * 0.013))
+    if not small:
+        for side in (-1, 1):
+            tail = [(0.02, 0.0), (0.105, 0.0), (0.122, 0.215), (0.068, 0.18), (0.02, 0.215)]
+            points = [(cx + side * u * s, cy + v * s) for u, v in tail]
+            draw.polygon(points, fill=(*SEAL_DARK, 255), outline=(*SEAL_EDGE, 255), width=edge)
+    draw.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(*SEAL, 255), outline=(*SEAL_EDGE, 255), width=edge)
+    if not small:
+        ring = r * 0.68
+        draw.ellipse((cx - ring, cy - ring, cx + ring, cy + ring), outline=(*SEAL_DARK, 255), width=edge)
+        check = [(cx - r * 0.34, cy + r * 0.02), (cx - r * 0.08, cy + r * 0.28), (cx + r * 0.36, cy - r * 0.26)]
+        draw.line(check, fill=(*SEAL_EDGE, 255), width=round(r * 0.17), joint="curve")
+    return img.resize((size, size), Image.LANCZOS)
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     images: dict[int, Image.Image] = {}
@@ -176,6 +223,15 @@ def main() -> None:
                 sizes=[(n, n) for n in LABEL_SIZES],
                 append_images=[sized[n] for n in LABEL_SIZES if n != 256],
             )
+
+    files = {n: licence(n) for n in (*LICENCE_SIZES, 512, 1024)}
+    files[256].save(OUT / "licence_256x256.png")
+    files[256].save(
+        OUT / "licence.ico",
+        sizes=[(n, n) for n in LICENCE_SIZES],
+        append_images=[files[n] for n in LICENCE_SIZES if n != 256],
+    )
+    files[1024].save(OUT / "licence.icns", append_images=[files[n] for n in (32, 64, 128, 256, 512)])
     print(f"wrote {len(list(OUT.iterdir()))} files to {OUT}")
 
 
