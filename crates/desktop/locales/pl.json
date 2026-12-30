@@ -2454,6 +2454,7 @@
   "cloud.short.many": "Za mało kredytów: masz {n}.",
   "cloud.price_changed": "Cena się zmieniła. Wybierz ponownie.",
   "cloud.order_changed": "To, co ma powstać, się zmieniło, więc niczego nie wysłano. Wybierz ponownie.",
+  "cloud.no_card_now": "Żadna karta graficzna nie jest już wolna, więc niczego nie wysłano. Sprawdź czas oczekiwania i wybierz ponownie.",
   "cloud.text_reworded": "Normox zmienił tekst, więc cena może być inna. Wybierz ponownie.",
   "cloud.normox_failed": "Niczego nie wysłano, ponieważ Normox nie odczytał tekstu. {why} Naciśnij ponownie albo wyłącz Normox.",
   "cloud.normox_reading": "Normox czyta tekst. Nic nie zostanie wysłane, dopóki nie przeczyta całości.",

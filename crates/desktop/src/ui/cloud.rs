@@ -37,6 +37,9 @@ pub const OPEN: bool = false;
 /// Seconds. A shorter wait is neither said nor counted.
 const LEAST_WAIT_S: u32 = 60;
 
+/// Seconds after which an answer that the user looks at, or is about to send by, is asked for again.
+const OLD_S: f64 = 60.0;
+
 /// Seconds. A longer time is not said in hours.
 const DAY_S: f32 = 86_400.0;
 
@@ -50,8 +53,10 @@ pub struct CloudState {
     /// The last answer to the balance request, for its waits; `None` when it failed.
     waits: Option<Balance>,
     asking: bool,
-    /// The last question follows a job's answer, which told the balance: a failure takes no number away.
-    is_after_job: bool,
+    /// When what was asked for last is too old; `None` before the first question.
+    old_at: Option<f64>,
+    /// The last question was not the user's own: a failure takes no number of credits away.
+    is_quiet: bool,
     /// Raised when the licence changes or is confirmed: an answer to an earlier question no longer counts.
     turn: u64,
     said: Option<Said>,
@@ -94,7 +99,8 @@ impl Default for CloudState {
             balance: None,
             waits: None,
             asking: false,
-            is_after_job: false,
+            old_at: None,
+            is_quiet: false,
             turn: 0,
             said: None,
             desk: desk::Desk::default(),
@@ -209,6 +215,11 @@ fn saves(s: &AppState, kind: Kind, model: &str, mut offers: Vec<Offer>) -> Vec<O
 /// What the cloud can give a job with this model, by the last answer; `None` when that is not known.
 fn supply_of(s: &AppState, model: &str) -> Option<Supply> {
     s.cloud.waits.as_ref()?.supply(model)
+}
+
+/// No graphics card can start a job with this model now.
+fn has_no_card(s: &AppState, model: &str) -> bool {
+    supply_of(s, model).is_some_and(|supply| supply.workers == 0)
 }
 
 /// What the menu says of the graphics cards when there are none, or too few for all speeds.
@@ -673,13 +684,37 @@ pub(super) fn is_adding_any(s: &AppState) -> bool {
 /// When something is asked again though nothing happens.
 pub fn due(s: &AppState) -> Option<f64> {
     let line = s.cloud.desk.due(shell::clock_now(s)).filter(|_| is_reached(s));
-    begun::due(s).into_iter().chain(line).min_by(f64::total_cmp)
+    begun::due(s).into_iter().chain(line).chain(asks_at(s)).min_by(f64::total_cmp)
+}
+
+/// When the balance and the prices are asked for again, for what the user looks at.
+fn asks_at(s: &AppState) -> Option<f64> {
+    s.cloud.old_at.filter(|_| usable(s) && !s.cloud.asking && is_watched(s))
+}
+
+/// The menu on the screen is open, or a speed is chosen there.
+fn is_watched(s: &AppState) -> bool {
+    #[cfg(all(test, not(feature = "appstore")))]
+    if s.cloud.screen.is_watched() {
+        return true;
+    }
+    match s.screen {
+        Screen::Speak if s.book.shown => s.book.chooser.is_watched(),
+        Screen::Speak => s.speak.chooser.is_watched(),
+        Screen::Redub => s.redub.chooser.is_watched(),
+        Screen::Train => s.train.chooser.is_watched(),
+        Screen::Queue => s.queue.chooser.is_watched(),
+        Screen::Onboarding | Screen::Voices | Screen::Record | Screen::Design | Screen::Receiver => false,
+    }
 }
 
 /// Follows every unfinished cloud item: starts what waits for the engine, and one held request if none runs.
 pub fn settle(s: &mut AppState) {
     if !usable(s) {
         s.cloud.question = None;
+    }
+    if asks_at(s).is_some_and(|at| at <= shell::clock_now(s)) {
+        ask_server(s, true);
     }
     follow_items(s);
     begun::make_files(s);
@@ -788,11 +823,12 @@ pub fn refresh(s: &mut AppState) {
     ask_server(s, false);
 }
 
-fn ask_server(s: &mut AppState, is_after_job: bool) {
+fn ask_server(s: &mut AppState, is_quiet: bool) {
     if !usable(s) || s.cloud.asking {
         return;
     }
-    s.cloud.is_after_job = is_after_job;
+    s.cloud.is_quiet = is_quiet;
+    s.cloud.old_at = Some(shell::clock_now(s) + OLD_S);
     #[cfg(test)]
     {
         s.cloud.asked += 1;
@@ -871,6 +907,7 @@ pub(super) fn told(s: &mut AppState, turn: u64, id: &str, news: News) {
         return;
     }
     s.cloud.asking = false;
+    s.cloud.old_at = Some(shell::clock_now(s) + if balance.is_ok() { OLD_S } else { desk::LATER });
     // `ask_all` does not ask such a server for the prices.
     if let Err(why @ (Refused::Unreachable(_) | Refused::Busy)) = &balance
         && matches!(s.cloud.pricing, Pricing::Asked)
@@ -894,10 +931,10 @@ pub(super) fn told(s: &mut AppState, turn: u64, id: &str, news: News) {
         // The licence server's signed receipt ends Commercial mode, not this answer.
         licence::ask(s);
     }
-    if s.cloud.is_after_job && s.cloud.balance.is_some() {
+    s.cloud.waits = None;
+    if s.cloud.is_quiet && s.cloud.balance.is_some() {
         return;
     }
-    s.cloud.waits = None;
     s.cloud.balance = None;
     s.cloud.said = match refused {
         Refused::NotActive => Some(Said::key("cloud.not_active")),
@@ -1637,6 +1674,26 @@ mod tests {
         let own = std::collections::BTreeMap::from([("zonos_small".to_owned(), vec![600])]);
         s.cloud.waits = Some(Balance { wait_s: vec![120], wait_of: own, ..has(7) });
         assert_eq!((wait_of(&s, "zonos", 0), wait_of(&s, "zonos_small", 0)), (120.0, 600.0));
+    }
+
+    #[test]
+    #[cfg(not(feature = "appstore"))]
+    fn only_the_screen_that_the_user_sees_is_kept_fresh() {
+        let mut s = AppState::default();
+        speak::scene_where_menu(&mut s);
+        refresh(&mut s);
+        let is_asked = |s: &AppState| due(s).is_some();
+        assert!(is_asked(&s));
+        for screen in [Screen::Voices, Screen::Redub, Screen::Train, Screen::Queue] {
+            s.screen = screen;
+            assert!(!is_asked(&s), "{screen:?}");
+        }
+        s.screen = Screen::Speak;
+        s.book.shown = true;
+        assert!(!is_asked(&s), "the book has a place of its own");
+        s.book.shown = false;
+        licence::demo(&mut s, true, false);
+        assert!(!is_asked(&s), "Personal mode");
     }
 
     #[test]

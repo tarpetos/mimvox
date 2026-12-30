@@ -2306,6 +2306,7 @@
   "cloud.short.other": "积分不足：您有 {n} 积分。",
   "cloud.price_changed": "价格已变更。请重新选择。",
   "cloud.order_changed": "要制作的内容已更改，因此没有发送任何内容。请重新选择。",
+  "cloud.no_card_now": "已经没有空闲的显卡，因此没有发送任何内容。请查看等待时间后重新选择。",
   "cloud.text_reworded": "Normox 更改了文本，因此价格可能不同。请重新选择。",
   "cloud.normox_failed": "Normox 未能读取文本，因此没有发送任何内容。{why} 请再按一次，或关闭 Normox。",
   "cloud.normox_reading": "Normox 正在读取文本。全部读完之前不会发送任何内容。",

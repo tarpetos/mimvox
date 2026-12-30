@@ -2380,6 +2380,7 @@
   "cloud.short.other": "No hay suficientes créditos: tienes {n}.",
   "cloud.price_changed": "El precio ha cambiado. Elige de nuevo.",
   "cloud.order_changed": "Lo que se iba a crear ha cambiado, así que no se envió nada. Elige de nuevo.",
+  "cloud.no_card_now": "Ya no hay ninguna tarjeta gráfica libre, así que no se envió nada. Mira la espera y elige de nuevo.",
   "cloud.text_reworded": "Normox ha cambiado el texto, así que el precio puede ser distinto. Elige de nuevo.",
   "cloud.normox_failed": "No se envió nada porque Normox no leyó el texto. {why} Pulsa de nuevo o desactiva Normox.",
   "cloud.normox_reading": "Normox está leyendo el texto. No se envía nada hasta que lo haya leído entero.",

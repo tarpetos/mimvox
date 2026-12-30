@@ -227,7 +227,7 @@ pub struct BookState {
     importing: Option<(u64, Purpose)>,
     pub draft: Option<Draft>,
     /// Where the draft is read.
-    chooser: Chooser,
+    pub(super) chooser: Chooser,
     /// The book being read, or else the last one loaded.
     pub project: Option<BookSummary>,
     /// The draft's book while another one is being read.

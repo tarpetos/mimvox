@@ -2454,6 +2454,7 @@
   "cloud.short.other": "Nedostatek kreditů: máte {n}.",
   "cloud.price_changed": "Cena se změnila. Vyberte znovu.",
   "cloud.order_changed": "To, co se má vytvořit, se změnilo, takže se nic neodeslalo. Vyberte znovu.",
+  "cloud.no_card_now": "Už není volná žádná grafická karta, takže se nic neodeslalo. Podívejte se na čekání a vyberte znovu.",
   "cloud.text_reworded": "Normox změnil text, takže cena může být jiná. Vyberte znovu.",
   "cloud.normox_failed": "Nic se neodeslalo, protože Normox text nepřečetl. {why} Stiskněte znovu, nebo Normox vypněte.",
   "cloud.normox_reading": "Normox čte text. Dokud ho nepřečte celý, nic se neodešle.",

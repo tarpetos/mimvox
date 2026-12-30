@@ -318,7 +318,7 @@ pub struct QueueState {
     /// What a row is to send, and where it is made.
     chosen: Option<rest::Chosen>,
     measured: Option<measure::Measured>,
-    chooser: Chooser,
+    pub(super) chooser: Chooser,
     menu: Option<models::Menu>,
     /// The item whose whole text shows.
     open_row: Option<u64>,

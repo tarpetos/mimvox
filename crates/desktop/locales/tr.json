@@ -2380,6 +2380,7 @@
   "cloud.short.other": "Yeterli kredi yok: {n} krediniz var.",
   "cloud.price_changed": "Fiyat değişti. Yeniden seçin.",
   "cloud.order_changed": "Oluşturulacak şey değişti, bu yüzden hiçbir şey gönderilmedi. Yeniden seçin.",
+  "cloud.no_card_now": "Artık boş ekran kartı yok, bu yüzden hiçbir şey gönderilmedi. Bekleme süresine bakın ve yeniden seçin.",
   "cloud.text_reworded": "Normox metni değiştirdi, bu yüzden fiyat farklı olabilir. Yeniden seçin.",
   "cloud.normox_failed": "Normox metni okuyamadığı için hiçbir şey gönderilmedi. {why} Yeniden basın veya Normox'u kapatın.",
   "cloud.normox_reading": "Normox metni okuyor. Tamamını okuyana kadar hiçbir şey gönderilmez.",

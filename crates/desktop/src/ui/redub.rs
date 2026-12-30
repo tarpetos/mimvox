@@ -359,7 +359,7 @@ pub struct RedubState {
     result: Option<u64>,
     pub(crate) error: Option<String>,
     picking: bool,
-    chooser: Chooser,
+    pub(super) chooser: Chooser,
     next_id: u64,
     next_seg: u64,
 }

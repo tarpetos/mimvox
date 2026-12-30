@@ -3,8 +3,8 @@ use super::super::theme::{Palette, ty};
 use super::super::{away, licence, queue, shell, voicemodels::NotHere};
 use super::{
     Kind, Lack, Pricing, add, add_rest, add_row, agreed, balance_line, best_offer, cannot_pay, credits, greyed_rows,
-    here_row, is_asking, is_shown, is_too_long, longer_is_cheaper, may_make, note, offer_rows, offers, row_of, run,
-    shortage, shown_offers, too_short, usable,
+    has_no_card, here_row, is_asking, is_shown, is_too_long, longer_is_cheaper, may_make, note, offer_rows, offers,
+    row_of, run, shortage, shown_offers, too_short, usable,
 };
 use crate::i18n::{t, tf};
 use crate::state::AppState;
@@ -138,12 +138,25 @@ pub struct Chooser {
     had_chip: Cell<bool>,
 }
 
-#[derive(Clone, PartialEq)]
+#[derive(Clone)]
 struct Quote {
     order: Order,
     credits: u32,
     /// The table of prices that the credits are from.
     rev: u32,
+    /// The user was told that no graphics card is free.
+    has_no_card: bool,
+}
+
+impl Quote {
+    fn is_same_price(&self, other: &Quote) -> bool {
+        self.order == other.order && (self.credits, self.rev) == (other.credits, other.rev)
+    }
+
+    /// The last graphics card was taken since the user was told.
+    fn has_lost_card(&self, s: &AppState) -> bool {
+        !self.has_no_card && has_no_card(s, &self.order.model)
+    }
 }
 
 #[derive(PartialEq)]
@@ -263,6 +276,11 @@ impl Chooser {
 
     pub fn place(&self) -> Where {
         self.place.get()
+    }
+
+    /// The user looks at its prices and waits, or is about to send by them.
+    pub fn is_watched(&self) -> bool {
+        self.place() != Where::Here || self.choosing && self.has_asked
     }
 
     /// Whether [`follow`] will read the order; else a screen need not make it.
@@ -468,7 +486,8 @@ fn quote(s: &AppState, rules: Option<Rules>, order: &Order, place: Where) -> Opt
         return None;
     }
     let rev = s.cloud.prices.as_ref()?.rev;
-    Some(Quote { order: order.clone(), credits: offer(s, order, place)?.credits, rev })
+    let has_no_card = has_no_card(s, &order.model);
+    Some(Quote { order: order.clone(), credits: offer(s, order, place)?.credits, rev, has_no_card })
 }
 
 fn offered(place: Where, quote: &Option<Quote>) -> Option<Drawn> {
@@ -539,13 +558,22 @@ pub fn follow(s: &mut AppState, of: Of, order: Option<&Order>, is_shown: bool) -
     if is_cloud {
         let place = order.map_or(was.0, |order| shown_place(s, order, was.0));
         let quote = order.and_then(|order| quote(s, rules, order, place));
+        let is_out = order.is_some_and(|order| has_no_card(s, &order.model));
         let now = shell::clock_now(s);
         let chooser = of(s);
         let is_same = chooser.quote.borrow().as_ref().is_some_and(|quote| Some(&quote.order) == order);
         if !is_same || quote.is_none() {
             chooser.set_place(now, Where::Here, None);
         } else if place != was.0 {
-            chooser.set_place(now, place, quote);
+            // The button takes the slower speed by itself: that tells the user nothing of the graphics cards.
+            let was_told = chooser.quote.borrow().as_ref().is_some_and(|quote| quote.has_no_card);
+            chooser.set_place(now, place, quote.map(|quote| Quote { has_no_card: was_told, ..quote }));
+        }
+        if chooser.choosing
+            && is_out
+            && let Some(quote) = chooser.quote.get_mut()
+        {
+            quote.has_no_card = true;
         }
         if !is_same && order.is_some() && is_shown && !is_cloud_only {
             says_once(s, Tone::Warning, t("cloud.order_changed"));
@@ -629,8 +657,11 @@ impl Pressed {
         }
         let is_chosen = of(s).place() == place;
         let shown = self.shown.as_ref().filter(|_| is_chosen);
+        if shown.is_some_and(|shown| Some(&shown.order) == order && shown.has_lost_card(s)) {
+            return refuse(s, of, order, t("cloud.no_card_now"));
+        }
         let quote = order.and_then(|order| quote(s, rules, order, place)).filter(|_| self.at == s.shell.now);
-        let quote = quote.filter(|quote| Some(quote) == shown);
+        let quote = shown.filter(|shown| quote.is_some_and(|quote| quote.is_same_price(shown))).cloned();
         let Some((quote, offer)) = quote.and_then(|quote| offer(s, &quote.order, place).map(|offer| (quote, offer)))
         else {
             let why = self.changed(order);
@@ -686,8 +717,9 @@ impl Go {
     fn holds(&self, s: &mut AppState) -> bool {
         let order = &self.quote.order;
         let rules = (self.of)(s).rules;
-        let is_shown =
-            quote(s, rules, order, self.place).as_ref() == Some(&self.quote) && (self.of)(s).place() == self.place;
+        let is_shown = quote(s, rules, order, self.place).is_some_and(|quote| quote.is_same_price(&self.quote))
+            && (self.of)(s).place() == self.place
+            && !self.quote.has_lost_card(s);
         let consent = s.cloud.prices.as_ref().map(|prices| prices.consent);
         is_shown && self.at == s.shell.now && consent == Some(self.consent)
     }

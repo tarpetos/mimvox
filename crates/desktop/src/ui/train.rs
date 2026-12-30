@@ -144,7 +144,7 @@ pub struct TrainState {
     list_tries: u8,
     last_screen: Option<Screen>,
     last_voice: Option<String>,
-    chooser: Chooser,
+    pub(super) chooser: Chooser,
     /// What a training in the cloud would send of the active voice.
     recordings: Option<Recordings>,
     /// Raised when the recordings are measured: an earlier answer no longer counts.

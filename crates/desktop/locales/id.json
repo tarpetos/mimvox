@@ -2306,6 +2306,7 @@
   "cloud.short.other": "Kredit tidak cukup: Anda punya {n}.",
   "cloud.price_changed": "Harganya berubah. Pilih lagi.",
   "cloud.order_changed": "Yang akan dibuat berubah, jadi tidak ada yang dikirim. Pilih lagi.",
+  "cloud.no_card_now": "Tidak ada lagi kartu grafis yang kosong, jadi tidak ada yang dikirim. Lihat waktu tunggunya dan pilih lagi.",
   "cloud.text_reworded": "Normox mengubah teksnya, jadi harganya mungkin berbeda. Pilih lagi.",
   "cloud.normox_failed": "Tidak ada yang dikirim karena Normox tidak membaca teksnya. {why} Tekan lagi, atau matikan Normox.",
   "cloud.normox_reading": "Normox sedang membaca teks. Tidak ada yang dikirim sampai semuanya selesai dibaca.",

@@ -1,4 +1,4 @@
-use super::super::{Pricing, demo, demo_asked, demo_supply, overlay};
+use super::super::{Pricing, Refused, demo, demo_asked, demo_supply, overlay};
 use super::*;
 use crate::engine::path::FullPath;
 use crate::i18n::{Lang, set_for_thread};
@@ -39,6 +39,12 @@ impl Default for Screen {
             text,
             presses: Vec::new(),
         }
+    }
+}
+
+impl Screen {
+    pub fn is_watched(&self) -> bool {
+        self.is_shown && self.chooser.is_watched()
     }
 }
 
@@ -1087,4 +1093,112 @@ fn what_another_models_machines_can_give_changes_nothing() {
     let mut rt = window(s);
     click(&mut rt, "where");
     assert_eq!((speeds(&rt), said(&rt, "stand-in-cards")), (3, vec![]));
+}
+
+#[test]
+fn what_the_user_looks_at_is_asked_for_again_once_it_is_old() {
+    let told = |s: &mut AppState, answer| super::super::told(s, 0, "demo", super::super::News::Balance(answer));
+    let after = |s: &mut AppState, seconds: f64| {
+        s.shell.now += seconds;
+        settle(s);
+        settle(s);
+        s.cloud.asked
+    };
+    let mut s = chosen();
+    super::super::refresh(&mut s);
+    told(&mut s, Ok(Balance { supply: supplied(3, None), ..super::super::balance_of(5_300, &[]) }));
+    assert_eq!((after(&mut s, 59.0), super::super::due(&s)), (1, Some(s.shell.now + 1.0)));
+    assert_eq!(after(&mut s, 1.0), 2, "a speed is chosen");
+    told(&mut s, Err(Refused::Busy));
+    assert_eq!((s.cloud.balance, s.cloud.waits.is_none()), (Some(5_300), true));
+    assert_eq!((after(&mut s, 29.0), after(&mut s, 1.0)), (2, 3), "sooner after a failure");
+    s.cloud.asking = true;
+    assert_eq!((after(&mut s, 100.0), super::super::due(&s)), (3, None), "one question at a time");
+    s.cloud.asking = false;
+    s.cloud.screen.is_shown = false;
+    assert_eq!((after(&mut s, 100.0), super::super::due(&s)), (3, None), "another screen");
+
+    let mut s = unchosen();
+    let order = order(&s);
+    open(&mut s, chooser, order.as_ref());
+    assert_eq!((after(&mut s, 59.0), after(&mut s, 1.0)), (1, 2), "the menu is open");
+    s.cloud.screen.chooser.choosing = false;
+    assert_eq!((after(&mut s, 100.0), super::super::due(&s)), (2, None), "this computer is chosen");
+}
+
+#[test]
+fn a_press_after_the_last_card_was_taken_is_refused_once() {
+    const TAKEN: &str = "No graphics card is free any more, so nothing was sent. Look at the wait and choose again.";
+    let (free, none, usual) = (supplied(3, None), supplied(0, None), supplied(0, Some(740)));
+    for (told, now, is_refused) in [
+        (free, none, true),
+        (free, usual, true),
+        (None, none, true),
+        (none, free, false),
+        (none, None, false),
+        (none, usual, false),
+        (free, supplied(1, None), false),
+        (free, None, false),
+    ] {
+        for has_settled in [false, true] {
+            let mut s = unchosen();
+            s.settings.cloud_consent.insert(Kind::Speak, 1);
+            demo_supply(&mut s, told);
+            choose(&mut s, 0);
+            demo_supply(&mut s, now);
+            if has_settled {
+                settle(&mut s);
+                later(&mut s);
+            }
+            press(&mut s);
+            let toast: &[&str] = if is_refused { &[TAKEN] } else { &[] };
+            assert_eq!((sent(&s), toasts(&s).as_slice()), (usize::from(!is_refused), toast), "{told:?} {now:?}");
+            if is_refused {
+                assert_eq!(at(&s), (Where::Here, true));
+                choose(&mut s, 0);
+                press(&mut s);
+                assert_eq!(sent(&s), 1, "the menu said it");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_speed_that_fell_to_the_slowest_when_the_cards_ran_out_is_refused_once_too() {
+    for has_settled in [false, true] {
+        let mut s = eight_parts();
+        demo_supply(&mut s, supplied(8, None));
+        choose(&mut s, 2);
+        assert_eq!(at(&s).0, Where::Cloud { tier: 2 });
+        demo_supply(&mut s, supplied(0, None));
+        if has_settled {
+            settle(&mut s);
+            later(&mut s);
+            assert_eq!(at(&s).0, CLOUD);
+        }
+        press(&mut s);
+        assert_eq!((sent(&s), toasts(&s).len(), at(&s)), (0, 1, (Where::Here, true)));
+        assert_eq!(toasts(&s), [crate::i18n::t("cloud.no_card_now")]);
+    }
+}
+
+#[test]
+fn a_menu_that_was_open_when_the_cards_ran_out_has_told_it() {
+    let mut s = chosen();
+    s.cloud.screen.chooser.choosing = true;
+    demo_supply(&mut s, supplied(0, None));
+    settle(&mut s);
+    s.cloud.screen.chooser.choosing = false;
+    press(&mut s);
+    assert_eq!((sent(&s), toasts(&s)), (1, vec![]));
+}
+
+#[test]
+fn the_yes_of_a_consent_sends_nothing_once_the_last_card_was_taken() {
+    let mut s = chosen();
+    s.settings.cloud_consent.clear();
+    press(&mut s);
+    demo_supply(&mut s, supplied(0, None));
+    super::super::demo_yes(&mut s);
+    assert_eq!((sent(&s), toasts(&s)), (0, vec![crate::i18n::t("cloud.no_card_now").as_str()]));
 }
