@@ -170,7 +170,8 @@ fn request(s: &mut AppState, item: &Item, model: &str) -> (Value, String, Accent
     };
     let own = of_item.swap(s);
     let mut params = item.params.clone();
-    params["model"] = json!(speak::model_for(s, &item.lang));
+    let reader = speak::model_for(s, &item.lang);
+    params["model"] = json!(reader);
     params["exact_stress"] = json!(speak::exact_stress(s));
     if let Some(params) = params.as_object_mut() {
         params.remove("accent");
@@ -180,7 +181,7 @@ fn request(s: &mut AppState, item: &Item, model: &str) -> (Value, String, Accent
             params.insert("native_voice".into(), json!(speaker.as_str()));
         }
     }
-    let preset = book::preset(s, book::Job::Speak);
+    let preset = book::preset_with(s, book::Job::Speak, &reader);
     own.swap(s);
     (params, preset, accent)
 }

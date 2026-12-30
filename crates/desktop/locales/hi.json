@@ -494,7 +494,7 @@
   "speak.model_off": "{model} बंद है। इसे सेटिंग्स > मॉड्यूल में चालू करें।",
   "speak.model_send_or_choose": "इसे क्लाउड पर भेजें, या कोई दूसरा मॉडल चुनें।",
   "speak.model_licence": "व्यावसायिक लाइसेंस हो, तो क्लाउड इसे बना सकता है।",
-  "speak.model_auto_cloud_help": "सबसे सस्ता मॉडल जो यह भाषा साफ़ बोलता है",
+  "speak.model_auto_cloud_help": "इस भाषा के लिए सबसे अच्छा मॉडल",
   "speak.model_heavy_badge": "बहुत भारी",
   "speak.model_heavy": "इसे Linux और NVIDIA H100 श्रेणी का ग्राफ़िक्स कार्ड चाहिए।",
   "speak.model_better_cloud": "इसे क्लाउड में चलाना बेहतर है।",

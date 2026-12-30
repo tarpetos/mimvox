@@ -501,7 +501,7 @@
   "speak.model_off": "Модель {model} вимкнено. Увімкніть її в розділі Налаштування > Модулі.",
   "speak.model_send_or_choose": "Надішліть у хмару або виберіть іншу модель.",
   "speak.model_licence": "З комерційною ліцензією це може створити хмара.",
-  "speak.model_auto_cloud_help": "Найдешевша модель, яка чітко говорить цією мовою",
+  "speak.model_auto_cloud_help": "Найкраща модель для цієї мови",
   "speak.model_heavy_badge": "Дуже важка",
   "speak.model_heavy": "Їй потрібні Linux і відеокарта рівня NVIDIA H100.",
   "speak.model_better_cloud": "Краще озвучувати нею в хмарі.",

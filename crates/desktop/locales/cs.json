@@ -501,7 +501,7 @@
   "speak.model_off": "{model} je vypnutý. Zapněte ho v Nastavení > Moduly.",
   "speak.model_send_or_choose": "Odešlete to do cloudu, nebo vyberte jiný model.",
   "speak.model_licence": "S komerční licencí to může vytvořit cloud.",
-  "speak.model_auto_cloud_help": "Nejlevnější model, který tímto jazykem mluví zřetelně",
+  "speak.model_auto_cloud_help": "Nejlepší model pro tento jazyk",
   "speak.model_heavy_badge": "Velmi náročný",
   "speak.model_heavy": "Potřebuje Linux a grafickou kartu třídy NVIDIA H100.",
   "speak.model_better_cloud": "Lépe se hodí do cloudu.",

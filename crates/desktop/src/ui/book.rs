@@ -1167,7 +1167,8 @@ fn start(s: &mut AppState) {
     if refuses_here(s) {
         return;
     }
-    let Some((_, mut params)) = start_request(s) else { return };
+    let model = super::speak::asked_model(s, &book_language(s), false);
+    let Some((_, mut params)) = start_request(s, &model) else { return };
     let chapters = params["chapters"].take();
     params.as_object_mut().map(|p| p.remove("chapters"));
     await_voices(s, &mut params);
@@ -1176,10 +1177,11 @@ fn start(s: &mut AppState) {
     turn::add(s, Step::Start, params, Some(chapters), audio_s);
 }
 
-fn start_request(s: &AppState) -> Option<protocol::Request> {
+fn start_request(s: &AppState, model: &str) -> Option<protocol::Request> {
     let d = s.book.draft.as_ref()?;
     let voice = role_voice(s, Role::Narrator).map(|v| v.id.as_str()).unwrap_or_default();
     let lang = book_language(s);
+    let reader = super::speak::read_by(s, &lang, model, false);
     let out = super::formats::output_format(s);
     let title = book_title(d);
     Some(protocol::book_start(&BookParams {
@@ -1194,14 +1196,14 @@ fn start_request(s: &AppState) -> Option<protocol::Request> {
         voice_match: s.speak.voice_match,
         quality: s.speak.quality,
         speed: s.speak.speed,
-        accent: super::speak::accent_param(s, &lang).map(|_| d.native_voice),
+        accent: super::speak::accent_with(s, &lang, &reader).map(|_| d.native_voice),
         output_format: &out,
         m4b: s.book.m4b,
         read_titles: s.book.read_titles,
         exact_stress: super::speak::exact_stress(s),
         normox: super::normox::wanted(s, &lang),
         readings: d.unsure.readings(&lang),
-        model: &super::speak::asked_model(s, &lang),
+        model,
         men: cast_voice(s, Role::Men),
         women: cast_voice(s, Role::Women),
         cast: if s.book.voices > 1 { s.book.cast_mode } else { CastMode::Fast },
@@ -1862,7 +1864,8 @@ fn chooser(s: &mut AppState) -> &mut Chooser {
     &mut s.book.chooser
 }
 
-const RULES: chooser::Rules = chooser::Rules { refuses, lacks, says, not_here: no_place_here, has_switch: true };
+const RULES: chooser::Rules = chooser::Rules { refuses, lacks, says, not_here, kept: Some(KEPT) };
+const KEPT: chooser::Kept = chooser::Kept { is_cloud: is_for_cloud, picked: super::speak::read_in };
 
 /// The cloud is chosen for the draft, or its own model needs it.
 fn is_for_cloud(s: &AppState) -> bool {
@@ -1872,15 +1875,11 @@ fn is_for_cloud(s: &AppState) -> bool {
     }
 }
 
-fn no_place_here(s: &AppState) -> Option<voicemodels::NotHere> {
-    not_here(s).or_else(|| is_for_cloud(s).then(voicemodels::NotHere::cloud))
-}
-
 /// Why this computer cannot read the draft.
 fn not_here(s: &AppState) -> Option<voicemodels::NotHere> {
     match linked(s) {
         Some(b) => lacks_model(s, b).filter(|_| !lacks_only_m4b(s)),
-        None => voicemodels::not_here(s, &super::speak::reads(s, &book_language(s))),
+        None => super::speak::not_here(s, &book_language(s)),
     }
 }
 
@@ -1900,16 +1899,9 @@ fn lacks_model(s: &AppState, b: &BookSummary) -> Option<voicemodels::NotHere> {
     Some(voicemodels::not_here(s, own_model(s, b)?)?.keeps_model())
 }
 
-/// The model that reads the draft.
-fn reader(s: &AppState) -> String {
-    let Some(own) = settings(s) else { return super::speak::reads(s, &book_language(s)) };
-    let own = |key: &str| own[key].as_str().unwrap_or_default();
-    super::speak::read_by(s, own("language"), own("model"), false)
-}
-
 /// The draft while its bar has a place to choose.
 fn placeable(s: &AppState) -> Option<&Draft> {
-    let is_shown = s.screen == Screen::Speak && s.book.shown && is_for_cloud(s);
+    let is_shown = s.screen == Screen::Speak && s.book.shown;
     let is_of_mode = linked(s).is_none_or(|b| other_mode(s, b).is_none());
     s.book.draft.as_ref().filter(|_| is_shown && is_of_mode && !turn::waits(s))
 }
@@ -1930,7 +1922,7 @@ fn priced(s: &AppState) -> Result<Order, cloud::Lack> {
 }
 
 fn order(s: &AppState) -> Option<Order> {
-    priced(s).ok().filter(|_| is_for_cloud(s))
+    priced(s).ok()
 }
 
 pub(super) fn cloud_parts(s: &AppState) -> Option<Vec<u64>> {
@@ -2064,7 +2056,13 @@ fn request(s: &AppState) -> Result<(Value, String), cloud::Lack> {
     }
     cloud::check_origin(s, &voice.id)?;
     let own = settings(s);
-    let model = reader(s);
+    let model = match own {
+        Some(own) => {
+            let own = |key: &str| own[key].as_str().unwrap_or_default();
+            super::speak::read_by(s, own("language"), own("model"), false)
+        }
+        None => voicemodels::cloud_pick(s, &book_language(s)).ok_or_else(|| t("cloud.no_model"))?.id.to_owned(),
+    };
     cloud::check_model(s, &model)?;
     match &s.shell.engine {
         EngineStatus::Ready { .. } => {}
@@ -2075,7 +2073,7 @@ fn request(s: &AppState) -> Result<(Value, String), cloud::Lack> {
         let own = own.ok_or_else(|| t("cloud.no_offer"))?;
         return Ok((rest_params(s, d, own), model));
     }
-    let (_, params) = start_request(s).ok_or_else(|| t("cloud.no_offer"))?;
+    let (_, params) = start_request(s, &model).ok_or_else(|| t("cloud.no_offer"))?;
     Ok((params, model))
 }
 
@@ -3403,8 +3401,14 @@ pub enum Job {
     Book,
 }
 
-/// What a measured speed holds for: the same job, model, quality, voice, language and number of voices.
+/// [`preset_with`] the model that is chosen for this computer.
 pub fn preset(s: &AppState, job: Job) -> String {
+    let lang = if job == Job::Book { book_language(s) } else { super::speak::language(s) };
+    preset_with(s, job, &super::speak::asked_model(s, &lang, false))
+}
+
+/// What a measured speed holds for: the same job, model, quality, voice, language and number of voices.
+pub fn preset_with(s: &AppState, job: Job, model: &str) -> String {
     let (lang, voice, voices) = match job {
         Job::Book => (book_language(s), role_voice(s, Role::Narrator), s.book.voices),
         Job::Speak => (super::speak::language(s), shell::active_voice(s), 1),
@@ -3412,7 +3416,7 @@ pub fn preset(s: &AppState, job: Job) -> String {
     format!(
         "{} {} {:?} {} {} {voices}",
         if job == Job::Book { "book" } else { "speak" },
-        super::speak::read_by(s, &lang, &super::speak::asked_model(s, &lang), s.speak.exact_stress),
+        super::speak::read_by(s, &lang, model, s.speak.exact_stress),
         s.speak.quality,
         voice.map_or(String::new(), |v| format!("{}{}", v.id, if v.trained { "+rvc" } else { "" })),
         lang,
@@ -6861,7 +6865,6 @@ mod away_tests {
     }
 
     fn choose(s: &mut AppState, tier: u8) {
-        s.speak.in_cloud = true;
         let order = order(s);
         chooser::pick(s, chooser, order.as_ref(), Where::Cloud { tier });
         assert_eq!(s.book.chooser.place(), Where::Cloud { tier });
@@ -6869,7 +6872,6 @@ mod away_tests {
     }
 
     fn choose_here(s: &mut AppState) {
-        s.speak.in_cloud = false;
         chooser::pick(s, chooser, None, Where::Here);
         seen(s);
     }
@@ -7042,12 +7044,12 @@ mod away_tests {
     }
 
     #[test]
-    fn a_draft_for_the_cloud_has_the_chip_and_so_has_a_begun_book() {
+    fn a_draft_has_the_chip_and_so_has_a_begun_book() {
         let _heavy = heavy();
         let mut s = ready(SIZES);
         s.speak.in_cloud = false;
         let rt = window(s);
-        assert_eq!((said(&rt, "where"), said(&rt, "book-start")), (vec![], vec![t("book.read")]));
+        assert_eq!((said(&rt, "where"), said(&rt, "book-start")), (vec!["This computer".into()], vec![t("book.read")]));
         assert_eq!(said(&window(ready(SIZES)), "where"), ["Cloud · 1,120 credits"]);
         let mut s = ready(SIZES);
         begin(&mut s);
@@ -7576,15 +7578,17 @@ mod away_tests {
     }
 
     #[test]
-    fn the_menu_has_an_offer_for_each_speed_and_asks_only_when_opened() {
+    fn the_menu_has_the_time_here_and_an_offer_for_each_speed_and_asks_only_when_opened() {
         let _heavy = heavy();
         let mut s = ready(SIZES);
         s.book.draft.as_mut().unwrap().chapters.iter_mut().for_each(|c| c.est_s = 1_200.0);
+        let preset = preset(&s, Job::Book);
+        s.book.rates.insert(preset, 0.5);
         let mut rt = window(s);
         assert_eq!(rt.state.cloud.asked, 0);
         click(&mut rt, "where");
         assert_eq!(rt.state.cloud.asked, 1);
-        assert!(!has(&rt, "book-where-here"));
+        assert_eq!(said(&rt, "book-where-here"), ["This computer", "free", "about 30\u{a0}min"]);
         assert_eq!(
             said(&rt, "book-where-cloud-0"),
             ["Cloud", "1,120 credits", "about 5\u{a0}min", "start 2\u{a0}min", "work 3\u{a0}min"]
@@ -7672,7 +7676,7 @@ mod away_tests {
     }
 
     #[test]
-    fn a_book_that_the_cloud_cannot_make_has_only_the_reason() {
+    fn a_book_that_the_cloud_cannot_make_has_only_this_computer_and_the_reason() {
         let _heavy = heavy();
         type Change = (fn(&mut AppState), &'static str);
         let changes: [Change; 5] = [
@@ -7701,8 +7705,8 @@ mod away_tests {
             change(&mut s);
             let mut rt = window(s);
             click(&mut rt, "where");
-            assert!(!has(&rt, "book-where-here"), "{at}");
-            assert!(!has(&rt, "book-where-cloud-0"), "{at}");
+            assert!(has(&rt, "book-where-here"), "{at}");
+            assert_eq!(said(&rt, "book-where-cloud-0"), ["Cloud"], "{at}");
             assert_eq!((said(&rt, "book-where-note"), rt.state.cloud.asked), (vec![why.to_owned()], 0), "{at}");
         }
     }
@@ -7792,10 +7796,7 @@ mod away_tests {
         rt.update(|s, _| s.book.voices = 2);
         rt.poll = None;
         rt.frame(0.02);
-        assert_eq!(
-            (said(&rt, "where"), said(&rt, "book-start")),
-            (vec!["Where to make it".into()], vec![t("book.read")])
-        );
+        assert_eq!((said(&rt, "where"), said(&rt, "book-start")), (vec!["Cloud".into()], vec![t("book.read")]));
     }
 
     #[test]
@@ -7984,7 +7985,7 @@ mod away_tests {
             let mut s = chosen();
             reads_here(&mut s, true);
             let mut rt = window(s);
-            assert_eq!(said(&rt, "where"), ["Where to make it"]);
+            assert_eq!(said(&rt, "where"), ["Cloud"]);
             let pause = center(&rt, "book-pause");
             rt.update(|s, _| {
                 reads_here(s, false);

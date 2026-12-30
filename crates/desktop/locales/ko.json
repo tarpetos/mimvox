@@ -487,7 +487,7 @@
   "speak.model_off": "{model}이(가) 꺼져 있습니다. '설정 > 모듈'에서 켜십시오.",
   "speak.model_send_or_choose": "클라우드로 보내거나 다른 모델을 선택하십시오.",
   "speak.model_licence": "상업용 라이선스가 있으면 클라우드에서 만들 수 있습니다.",
-  "speak.model_auto_cloud_help": "이 언어를 또렷하게 말하는 가장 저렴한 모델",
+  "speak.model_auto_cloud_help": "이 언어에 가장 알맞은 모델",
   "speak.model_heavy_badge": "매우 무거움",
   "speak.model_heavy": "Linux와 NVIDIA H100급 그래픽 카드가 필요합니다.",
   "speak.model_better_cloud": "클라우드에서 쓰는 편이 좋습니다.",

@@ -108,8 +108,17 @@ pub struct Rules {
     pub says: fn(&AppState) -> Option<String>,
     /// Why this computer cannot make it.
     pub not_here: fn(&AppState) -> Option<NotHere>,
-    /// The screen has a switch of the place.
-    pub has_switch: bool,
+    /// `None` where a place is chosen for one order alone.
+    pub kept: Option<Kept>,
+}
+
+/// The place that is chosen for all that a screen makes: [`follow`] keeps to it.
+#[derive(Clone, Copy)]
+pub struct Kept {
+    /// It is the cloud, or only the cloud can make this.
+    pub is_cloud: fn(&AppState) -> bool,
+    /// The user chose the cloud, or this computer.
+    pub picked: fn(&mut AppState, bool),
 }
 
 /// Where the next item of one screen is made, and the rules for a press on its send button.
@@ -232,6 +241,8 @@ pub struct Pressed {
     of: Of,
     at: f64,
     place: Where,
+    /// The cloud was chosen, also where it had no speed to offer.
+    is_for_cloud: bool,
     /// `None` when no frame had shown it.
     shown: Option<Quote>,
     /// What the button showed last was for.
@@ -284,11 +295,7 @@ impl Chooser {
 
     /// Whether [`follow`] will read the order; else a screen need not make it.
     pub fn needs_order(&self, s: &AppState) -> bool {
-        self.place() != Where::Here || self.choosing || self.is_cloud_only(s)
-    }
-
-    fn is_cloud_only(&self, s: &AppState) -> bool {
-        self.has_two_places() && is_cloud_only(s, self.rules)
+        self.place() != Where::Here || self.choosing || self.has_two_places() && is_for_cloud(s, self.rules)
     }
 
     fn has_two_places(&self) -> bool {
@@ -307,7 +314,11 @@ impl Chooser {
         let cost = quote.as_ref().map(|quote| credits(quote.credits.into()));
         self.drawn.replace(None);
         let offer = offered(self.place(), &quote);
-        let nowhere = || if self.lacks_here(s).is_some() { t("away.where") } else { t("away.here") };
+        let nowhere = || match self.lacks_here(s) {
+            _ if is_for_cloud(s, self.rules) => t("cloud.tier_0"),
+            Some(_) => t("away.where"),
+            None => t("away.here"),
+        };
         let place = cost.as_ref().map_or_else(nowhere, |cost| tf("cloud.chip", &[("credits", cost)]));
         let glyph = if cost.is_some() { &icons::COIN } else { &icons::CHIP };
         let chip = has_place.then(|| {
@@ -329,7 +340,7 @@ impl Chooser {
             return;
         }
         self.was_making.set(is_making);
-        if self.place() != Where::Here || has_chip || has_switch(s, self.rules) {
+        if self.place() != Where::Here || has_chip {
             self.place.set(Where::Here);
             self.quote.replace(None);
             self.action_at.set(shell::clock_now(s));
@@ -348,7 +359,7 @@ impl Chooser {
         too_short(s, order.kind, &order.model, tier, &order.parts, speech_s)
     }
 
-    /// No graphics card is free for the chosen speed. The menu says it too, but a switch chooses without the menu.
+    /// No graphics card is free for the chosen speed. The menu says it too, but [`follow`] chooses without it.
     pub fn no_card(&self, s: &AppState) -> Option<String> {
         let quote = self.quote.borrow();
         let order = &quote.as_ref()?.order;
@@ -357,8 +368,8 @@ impl Chooser {
 
     /// Why the send button does nothing while this computer is chosen, and what the user can do.
     pub fn why_not_here(&self, s: &AppState, order: fn(&AppState) -> Option<Order>) -> Option<String> {
-        let lack = self.lacks_here(s).filter(|_| self.place() == Where::Here)?;
-        Some(said_here(s, self.rules, lack, order(s).as_ref()))
+        let is_stuck = self.place() == Where::Here && (is_for_cloud(s, self.rules) || self.lacks_here(s).is_some());
+        is_stuck.then(|| said_here(s, self.rules, is_for_cloud(s, self.rules), order(s).as_ref()))?
     }
 
     /// The open menu, at the chip; `here` is the time this computer takes.
@@ -371,7 +382,7 @@ impl Chooser {
         let priced = order.filter(|_| refused.is_none());
         let offers = priced.map(|order| offer_rows(s, order.kind, &order.model, &order.parts)).unwrap_or_default();
         let has_offers = !offers.is_empty();
-        let rows: Vec<_> = if self.is_elsewhere || is_cloud_only(s, self.rules) {
+        let rows: Vec<_> = if self.is_elsewhere {
             offers
         } else {
             let there = if has_offers { offers } else { greyed_rows(s) };
@@ -410,7 +421,8 @@ impl Chooser {
         let close = move |s: &mut AppState| of(s).choosing = false;
         // Below or above a row of the queue there is not always the room for all of it.
         let side = if self.is_elsewhere { Side::Left } else { Side::Bottom };
-        let chosen = Some(self.place()).filter(|place| *place != Where::Here || self.lacks_here(s).is_none());
+        let is_here = || self.lacks_here(s).is_none() && !is_for_cloud(s, self.rules);
+        let chosen = Some(self.place()).filter(|place| *place != Where::Here || is_here());
         Some(choose::menu(p, self.key, ("where", side), &rows, chosen, picked, close, footer))
     }
 
@@ -477,11 +489,6 @@ fn has_place(s: &AppState, rules: Option<Rules>, order: Option<&Order>) -> bool 
     order.is_some() || refusal(s, rules, None).is_some()
 }
 
-/// The user chooses the place beside the bar, which has no chip while it is this computer.
-fn has_switch(s: &AppState, rules: Option<Rules>) -> bool {
-    usable(s) && rules.is_some_and(|rules| rules.has_switch)
-}
-
 /// Prices are of no use to an order that is refused or too large at any price.
 fn wants_prices(s: &AppState, rules: Option<Rules>, order: Option<&Order>) -> bool {
     refusal(s, rules, order).is_none() && !order.is_some_and(|order| is_too_long(order.kind, &order.parts))
@@ -506,7 +513,15 @@ pub fn next_frame(s: &AppState) {
     s.cloud.frame.set(s.cloud.frame.get() + 1);
 }
 
+/// What the user chose in the menu.
 pub fn pick(s: &mut AppState, of: Of, order: Option<&Order>, place: Where) {
+    if let Some(kept) = of(s).rules.and_then(|rules| rules.kept) {
+        (kept.picked)(s, place != Where::Here);
+    }
+    put(s, of, order, place);
+}
+
+fn put(s: &mut AppState, of: Of, order: Option<&Order>, place: Where) {
     let rules = of(s).rules;
     let order = allowed(s, order);
     let place = order.map_or(place, |order| shown_place(s, order, place));
@@ -528,20 +543,21 @@ pub fn open(s: &mut AppState, of: Of, order: Option<&Order>) {
     }
 }
 
-/// The model is the cloud's own, so [`follow`] chooses the cloud.
-fn is_cloud_only(s: &AppState, rules: Option<Rules>) -> bool {
-    let lack = rules.filter(|_| usable(s)).and_then(|rules| (rules.not_here)(s));
-    lack.is_some_and(|lack| lack.is_of_cloud())
+fn is_for_cloud(s: &AppState, rules: Option<Rules>) -> bool {
+    usable(s) && rules.and_then(|rules| rules.kept).is_some_and(|kept| (kept.is_cloud)(s))
 }
 
-/// Why nothing is made while no speed of the cloud is chosen.
-fn said_here(s: &AppState, rules: Option<Rules>, lack: NotHere, order: Option<&Order>) -> String {
-    let why = || match order {
+/// Why nothing is made while no speed of the cloud is chosen. `None` when this computer makes it.
+fn said_here(s: &AppState, rules: Option<Rules>, is_for_cloud: bool, order: Option<&Order>) -> Option<String> {
+    let has_cloud = order.is_some_and(|order| may_be_offered(s, order));
+    if !is_for_cloud {
+        return Some((rules?.not_here)(s)?.said(has_cloud));
+    }
+    let why = match order {
         Some(order) => note(s, order.kind, &order.model, &order.parts),
         None => (rules?.lacks)(s).map(|lack| lack.said),
     };
-    let why = if is_cloud_only(s, rules) { why() } else { None };
-    why.unwrap_or_else(|| lack.said(order.is_some_and(|order| may_be_offered(s, order))))
+    why.or_else(|| Some(t(if has_cloud { "speak.model_send_or_choose" } else { "cloud.no_offer" })))
 }
 
 /// A place is chosen for one order, `None` where the screen's bar does not show it: with another the user chooses again.
@@ -551,8 +567,9 @@ pub fn follow(s: &mut AppState, of: Of, order: Option<&Order>, is_shown: bool) -
     let was = (of(s).place(), of(s).choosing);
     let is_cloud = was.0 != Where::Here;
     let rules = of(s).rules;
-    let is_cloud_only = is_shown && of(s).has_two_places() && is_cloud_only(s, rules);
-    if !is_cloud && !was.1 && !is_cloud_only || is_asking(s) {
+    let is_kept = is_shown && of(s).has_two_places() && is_for_cloud(s, rules);
+    let is_left = rules.is_some_and(|rules| rules.kept.is_some()) && !is_for_cloud(s, rules);
+    if !is_cloud && !was.1 && !is_kept || is_asking(s) {
         return false;
     }
     let order = allowed(s, order);
@@ -568,7 +585,7 @@ pub fn follow(s: &mut AppState, of: Of, order: Option<&Order>, is_shown: bool) -
         let now = shell::clock_now(s);
         let chooser = of(s);
         let is_same = chooser.quote.borrow().as_ref().is_some_and(|quote| Some(&quote.order) == order);
-        if !is_same || quote.is_none() {
+        if !is_same || quote.is_none() || is_left {
             chooser.set_place(now, Where::Here, None);
         } else if place != was.0 {
             // The button takes the slower speed by itself: that tells the user nothing of the graphics cards.
@@ -581,11 +598,11 @@ pub fn follow(s: &mut AppState, of: Of, order: Option<&Order>, is_shown: bool) -
         {
             quote.has_no_card = true;
         }
-        if !is_same && order.is_some() && is_shown && !is_cloud_only {
+        if !is_same && order.is_some() && is_shown && !is_kept && !is_left {
             says_once(s, Tone::Warning, t("cloud.order_changed"));
         }
     }
-    if is_cloud_only && of(s).place() == Where::Here {
+    if is_kept && of(s).place() == Where::Here {
         if matches!(s.cloud.pricing, Pricing::NotAsked) && order.is_some() && wants_prices(s, rules, order) {
             super::ask_prices(s);
         }
@@ -602,22 +619,20 @@ pub fn follow(s: &mut AppState, of: Of, order: Option<&Order>, is_shown: bool) -
 /// `None` when the press came too soon after the button changed, or was meant for the bar of the other kind: it does
 /// nothing. The screen's own refusals go between this and [`Pressed::go`].
 pub fn pressed(s: &mut AppState, of: Of, is_making: bool) -> Option<Pressed> {
-    let at = s.shell.now;
+    let (at, rules) = (s.shell.now, of(s).rules);
+    let is_for_cloud = is_for_cloud(s, rules);
     let pressed = |s: &AppState, place: Where, shown: Option<Quote>, drawn: Option<Order>| {
         let consent = shown.as_ref().and_then(|quote| s.settings.agreed_to(quote.order.kind));
         let drawn = drawn.or_else(|| Some(shown.as_ref()?.order.clone()));
-        Pressed { of, at, place, shown, drawn, consent, has_waited: false, is_reworded: false }
+        Pressed { of, at, place, is_for_cloud, shown, drawn, consent, has_waited: false, is_reworded: false }
     };
     let key = of(s).key;
     if let Some(seen) = &s.cloud.answering {
         return (seen.key == key).then(|| pressed(s, seen.place, Some(seen.quote.clone()), None));
     }
     let frame = s.cloud.frame.get();
-    let rules = of(s).rules;
-    let has_switch = has_switch(s, rules);
     let chooser = of(s);
-    let is_guarded = chooser.place() != Where::Here || chooser.had_chip.get() || has_switch;
-    if chooser.was_making.get() != is_making && is_guarded {
+    if chooser.was_making.get() != is_making && (chooser.place() != Where::Here || chooser.had_chip.get()) {
         return None;
     }
     let (is_unseen, action_at) = (chooser.is_unseen(frame), chooser.action_at.get());
@@ -704,8 +719,7 @@ pub fn refuses_here(s: &mut AppState, pressed: &Pressed, order: Option<&Order>) 
     }
     let (of, order) = (pressed.of, allowed(s, order));
     let rules = of(s).rules;
-    let Some(lack) = rules.and_then(|rules| (rules.not_here)(s)) else { return false };
-    let why = said_here(s, rules, lack, order);
+    let Some(why) = said_here(s, rules, pressed.is_for_cloud, order) else { return false };
     let _ = refuse(s, of, order, why);
     true
 }
@@ -739,7 +753,7 @@ pub fn says_once(s: &mut AppState, tone: Tone, why: String) {
 }
 
 fn refuse(s: &mut AppState, of: Of, order: Option<&Order>, why: String) -> Press {
-    pick(s, of, order, Where::Here);
+    put(s, of, order, Where::Here);
     says_once(s, Tone::Warning, why);
     open(s, of, order);
     let rules = of(s).rules;
@@ -794,7 +808,7 @@ fn hand_over(
     }
     let is_ordered = Order::new(order.kind, &draft, draft.parts.clone()).as_ref() == Some(order);
     let added = if is_ordered { add(s, draft, &go.offer) } else { None };
-    pick(s, go.of, None, Where::Here);
+    put(s, go.of, None, Where::Here);
     if added.is_none() {
         shell::toast(s, Tone::Danger, t("cloud.failed"));
     }

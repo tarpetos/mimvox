@@ -487,7 +487,7 @@
   "speak.model_off": "{model} 已关闭。请在“设置 > 模块”中开启。",
   "speak.model_send_or_choose": "请发送到云端，或选择其他模型。",
   "speak.model_licence": "有商用许可证时，可以在云端生成。",
-  "speak.model_auto_cloud_help": "能清晰朗读该语言的最便宜的模型",
+  "speak.model_auto_cloud_help": "最适合该语言的模型",
   "speak.model_heavy_badge": "非常大",
   "speak.model_heavy": "它需要 Linux 和 NVIDIA H100 级别的显卡。",
   "speak.model_better_cloud": "更适合在云端使用。",

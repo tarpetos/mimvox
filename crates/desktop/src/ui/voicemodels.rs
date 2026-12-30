@@ -99,13 +99,13 @@ pub(super) struct Pick<'a> {
     pub is_auto: bool,
 }
 
-/// The cheapest of the cloud's models that speak `code` most clearly.
+/// The cheapest of the cloud's models that speak `code` best. One that is not tested in it comes after all that are.
 pub(super) fn cloud_auto<'a>(s: &'a AppState, code: &str) -> Option<&'a str> {
     let rank = |model: &Known| match model.clarity(code) {
         Some("good") => 0,
         Some("fair") => 1,
-        None => 2,
-        Some(_) => 3,
+        Some(_) => 2,
+        None => 3,
     };
     of_cloud(s).into_iter().filter(|model| model.speaks(code)).min_by_key(rank).map(Known::id)
 }
@@ -187,7 +187,7 @@ pub(super) fn why_auto(s: &AppState, id: &str, code: &str) -> Option<String> {
     setuprun::component(id).map(|_| tf("speak.model_gone", &[("model", &super::speak::model_label(s, id))]))
 }
 
-/// Why this computer cannot read with a model; no reason where the user chose the cloud.
+/// Why this computer cannot read with a model.
 pub struct NotHere {
     pub why: String,
     can_install: bool,
@@ -196,10 +196,6 @@ pub struct NotHere {
 }
 
 impl NotHere {
-    pub fn cloud() -> Self {
-        NotHere { why: String::new(), can_install: false, is_of_cloud: true, keeps_model: false }
-    }
-
     /// For what goes on only with its own model.
     pub fn keeps_model(self) -> Self {
         NotHere { keeps_model: true, ..self }
@@ -212,9 +208,6 @@ impl NotHere {
 
     /// The reason with what the user can do.
     pub fn said(self, has_cloud: bool) -> String {
-        if self.why.is_empty() {
-            return t(if has_cloud { "speak.model_send_or_choose" } else { "cloud.no_offer" });
-        }
         let next = match (self.keeps_model, self.can_install, has_cloud) {
             (true, _, true) => t("speak.model_cloud_can"),
             (true, _, false) => return self.why,
@@ -225,6 +218,13 @@ impl NotHere {
         };
         format!("{} {next}", self.why)
     }
+}
+
+/// Of the models that may read `code` in this mode, only the cloud has one.
+pub(super) fn none_here(s: &AppState, code: &str) -> Option<NotHere> {
+    let is_alone = cloud::usable(s) && !reads_here(s, code) && cloud_pick(s, code).is_some();
+    let why = is_alone.then(|| t("speak.none_here"))?;
+    Some(NotHere { why, can_install: false, is_of_cloud: false, keeps_model: false })
 }
 
 /// `None` also while the engine has not told its models.

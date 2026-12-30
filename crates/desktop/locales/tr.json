@@ -494,7 +494,7 @@
   "speak.model_off": "{model} kapalı. Ayarlar > Modüller bölümünden açın.",
   "speak.model_send_or_choose": "Buluta gönderin ya da başka bir model seçin.",
   "speak.model_licence": "Ticari lisansla bunu bulut yapabilir.",
-  "speak.model_auto_cloud_help": "Bu dili net konuşan en ucuz model",
+  "speak.model_auto_cloud_help": "Bu dil için en iyi model",
   "speak.model_heavy_badge": "Çok ağır",
   "speak.model_heavy": "Linux ve NVIDIA H100 sınıfı bir ekran kartı gerektirir.",
   "speak.model_better_cloud": "Bulutta kullanmak daha iyidir.",

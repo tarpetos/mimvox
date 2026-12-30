@@ -487,7 +487,7 @@
   "speak.model_off": "{model} dimatikan. Nyalakan di Pengaturan > Modul.",
   "speak.model_send_or_choose": "Kirim ke cloud, atau pilih model lain.",
   "speak.model_licence": "Dengan lisensi komersial, cloud dapat membuatnya.",
-  "speak.model_auto_cloud_help": "Model termurah yang mengucapkan bahasa ini dengan jelas",
+  "speak.model_auto_cloud_help": "Model terbaik untuk bahasa ini",
   "speak.model_heavy_badge": "Sangat berat",
   "speak.model_heavy": "Model ini memerlukan Linux dan kartu grafis sekelas NVIDIA H100.",
   "speak.model_better_cloud": "Lebih baik dipakai di cloud.",

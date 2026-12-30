@@ -501,7 +501,7 @@
   "speak.model_off": "Модель {model} выключена. Включите её в разделе Настройки > Модули.",
   "speak.model_send_or_choose": "Отправьте в облако или выберите другую модель.",
   "speak.model_licence": "С коммерческой лицензией это может создать облако.",
-  "speak.model_auto_cloud_help": "Самая дешёвая модель, которая чётко говорит на этом языке",
+  "speak.model_auto_cloud_help": "Лучшая модель для этого языка",
   "speak.model_heavy_badge": "Очень тяжёлая",
   "speak.model_heavy": "Ей нужны Linux и видеокарта уровня NVIDIA H100.",
   "speak.model_better_cloud": "Лучше озвучивать ею в облаке.",

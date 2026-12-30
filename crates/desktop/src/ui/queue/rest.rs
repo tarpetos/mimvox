@@ -87,7 +87,7 @@ fn of(s: &mut AppState) -> &mut Chooser {
 
 pub(super) fn chooser() -> Chooser {
     Chooser::new("queue-where", of, send)
-        .with_rules(Rules { refuses, lacks, says, not_here: |_| None, has_switch: false })
+        .with_rules(Rules { refuses, lacks, says, not_here: |_| None, kept: None })
         .elsewhere()
 }
 

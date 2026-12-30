@@ -210,15 +210,11 @@ pub fn says_why(rt: &mut Runtime<AppState>, key: &str, why: &str, mended: fn(&mu
     let row = |rt: &Runtime<AppState>, tier: u8| said(rt, &format!("{key}-cloud-{tier}"));
     let note = |rt: &Runtime<AppState>| said(rt, &format!("{key}-note"));
     let place = said(rt, "where");
-    assert!(place == ["This computer"] || place == ["Where to make it"], "{why}: {place:?}");
+    assert!(place == ["This computer"] || place == ["Cloud"], "{why}: {place:?}");
     click(rt, "where");
     assert_eq!((note(rt), rt.state.cloud.asked), (vec![why.to_owned()], 0));
     let rows = [row(rt, 0), row(rt, 1), row(rt, 2)];
-    let has_here = place == ["This computer"];
-    assert!(
-        if has_here { rows == [["Cloud"], ["Cloud, faster"], ["Cloud, fastest"]] } else { rows.concat().is_empty() },
-        "{why}"
-    );
+    assert_eq!(rows, [["Cloud"], ["Cloud, faster"], ["Cloud, fastest"]], "{why}");
     let _ = rt.try_click(&format!("{key}-cloud-0"));
     wait(rt);
     assert_eq!((said(rt, "where"), note(rt)), (place, vec![why.to_owned()]));

@@ -487,7 +487,7 @@
   "speak.model_off": "{model}はオフになっています。「設定 > モジュール」でオンにしてください。",
   "speak.model_send_or_choose": "クラウドに送信するか、別のモデルを選んでください。",
   "speak.model_licence": "商用ライセンスがあれば、クラウドで作成できます。",
-  "speak.model_auto_cloud_help": "この言語をはっきり話す、いちばん安いモデル",
+  "speak.model_auto_cloud_help": "この言語にいちばん適したモデル",
   "speak.model_heavy_badge": "とても重い",
   "speak.model_heavy": "Linux と NVIDIA H100 クラスのグラフィックカードが必要です。",
   "speak.model_better_cloud": "クラウドでの利用をおすすめします。",

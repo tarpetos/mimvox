@@ -1481,7 +1481,7 @@ fn result_bytes(output: RedubOutput, format: &str, size: Size, seconds: f32) -> 
     sound.max(picture + lasts * LOSSY_SOUND) as u64
 }
 
-const RULES: chooser::Rules = chooser::Rules { refuses, lacks, says: |_| None, not_here: |_| None, has_switch: false };
+const RULES: chooser::Rules = chooser::Rules { refuses, lacks, says: |_| None, not_here: |_| None, kept: None };
 
 /// The job as the cloud sells it, else why it does not: only the Dub button of a long file, without a review and
 /// without photos, can send it.

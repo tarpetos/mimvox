@@ -494,7 +494,7 @@
   "speak.model_off": "{model} est désactivé. Activez-le dans Réglages > Modules.",
   "speak.model_send_or_choose": "Envoyez-le au cloud ou choisissez un autre modèle.",
   "speak.model_licence": "Avec une licence commerciale, le cloud peut le créer.",
-  "speak.model_auto_cloud_help": "Le modèle le moins cher qui parle clairement la langue",
+  "speak.model_auto_cloud_help": "Le meilleur modèle pour la langue",
   "speak.model_heavy_badge": "Très lourd",
   "speak.model_heavy": "Il lui faut Linux et une carte graphique de la classe NVIDIA H100.",
   "speak.model_better_cloud": "Mieux vaut l’utiliser dans le cloud.",

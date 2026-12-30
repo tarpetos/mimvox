@@ -494,7 +494,7 @@
   "speak.model_off": "{model} is turned off. Turn it on in Settings > Modules.",
   "speak.model_send_or_choose": "Send it to the cloud, or choose another model.",
   "speak.model_licence": "With a commercial licence, the cloud can make it.",
-  "speak.model_auto_cloud_help": "The cheapest model that speaks the language clearly",
+  "speak.model_auto_cloud_help": "The best model for the language",
   "speak.model_heavy_badge": "Very heavy",
   "speak.model_heavy": "It needs Linux and an NVIDIA H100-class graphics card.",
   "speak.model_better_cloud": "The cloud is the better place for it.",

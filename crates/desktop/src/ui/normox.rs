@@ -2525,11 +2525,12 @@ mod away_tests {
         s.shell.toasts.clear();
         stress(&mut s);
         shell::settle(&mut s, &mut rune::Tx::default());
-        reads_it(&mut s);
+        while s.normox.ask.is_some() {
+            reads_it(&mut s);
+        }
         assert_eq!((made(&s), toasts(&s)), (vec![], vec![ORDER_CHANGED]));
 
         presses(&mut s);
-        reads_it(&mut s);
         assert_eq!(made(&s), ["cloud"]);
         assert!(s.queue.items[0].params["text"].as_str().unwrap().ends_with("му\u{301}ка"));
     }
