@@ -2105,7 +2105,7 @@ fn cloud_job(s: &AppState) -> Result<(queue::New, pack::Draft), cloud::Lack> {
 }
 
 fn follow_place(s: &mut AppState) -> bool {
-    let order = s.book.chooser.needs_order().then(|| order(s)).flatten();
+    let order = s.book.chooser.needs_order(s).then(|| order(s)).flatten();
     chooser::follow(s, chooser, order.as_ref(), true)
 }
 
@@ -6907,11 +6907,12 @@ mod away_tests {
         voicemodels::demo_missing(&mut s);
         s.speak.model = "zonos_small".into();
         s.settings.cloud_consent.insert(cloud::Kind::Book, 1);
+        s.shell.speech_models_missing[0].fits = true;
         let _heavy = heavy();
         let mut rt = window(s);
         click(&mut rt, "book-start");
         assert_eq!((made(&rt.state), rt.state.queue.items.len()), ((0, false), 0));
-        let why = "ZONOS3-Small cannot run on this computer";
+        let why = "ZONOS3-Small is not installed";
         assert!(toasts(&rt.state).iter().any(|said| said.starts_with(why)), "{:?}", toasts(&rt.state));
 
         rt.update(|s, _| choose(s, 0));

@@ -485,7 +485,7 @@ fn place(s: &AppState, p: &Palette) -> Option<El> {
 }
 
 fn follow_place(s: &mut AppState) -> bool {
-    let order = s.train.chooser.needs_order().then(|| order(s)).flatten();
+    let order = s.train.chooser.needs_order(s).then(|| order(s)).flatten();
     let is_shown = s.screen == Screen::Train;
     chooser::follow(s, chooser, order.as_ref(), is_shown)
 }

@@ -2,8 +2,9 @@ use super::super::components::{Button, Tone, icons};
 use super::super::theme::{Palette, ty};
 use super::super::{away, licence, queue, shell, voicemodels::NotHere};
 use super::{
-    Kind, Lack, add, add_rest, add_row, agreed, balance_line, cannot_pay, credits, greyed_rows, here_row, is_asking,
-    is_shown, is_too_long, longer_is_cheaper, may_make, note, offer_rows, offers, row_of, run, shown_offers, usable,
+    Kind, Lack, Pricing, add, add_rest, add_row, agreed, balance_line, cannot_pay, credits, greyed_rows, here_row,
+    is_asking, is_shown, is_too_long, longer_is_cheaper, may_make, note, offer_rows, offers, row_of, run, shown_offers,
+    usable,
 };
 use crate::i18n::{t, tf};
 use crate::state::AppState;
@@ -261,8 +262,16 @@ impl Chooser {
     }
 
     /// Whether [`follow`] will read the order; else a screen need not make it.
-    pub fn needs_order(&self) -> bool {
-        self.place() != Where::Here || self.choosing
+    pub fn needs_order(&self, s: &AppState) -> bool {
+        self.place() != Where::Here || self.choosing || self.is_cloud_only(s)
+    }
+
+    fn is_cloud_only(&self, s: &AppState) -> bool {
+        self.has_two_places() && is_cloud_only(s, self.rules)
+    }
+
+    fn has_two_places(&self) -> bool {
+        !self.is_elsewhere && !self.was_making.get()
     }
 
     /// Call it only for a bar that this frame draws: what it returns counts as seen by the user. `is_making` says that
@@ -313,6 +322,9 @@ impl Chooser {
     /// Why the send button does nothing while this computer is chosen, and what the user can do.
     pub fn why_not_here(&self, s: &AppState, order: fn(&AppState) -> Option<Order>) -> Option<String> {
         let lack = self.lacks_here(s).filter(|_| self.place() == Where::Here)?;
+        if let Some(lack) = self.rules.filter(|_| self.is_cloud_only(s)).and_then(|rules| (rules.lacks)(s)) {
+            return Some(lack.said);
+        }
         Some(lack.said(order(s).is_some_and(|order| may_be_offered(s, &order))))
     }
 
@@ -474,17 +486,24 @@ pub fn open(s: &mut AppState, of: Of, order: Option<&Order>) {
     }
 }
 
+/// This computer can never make it, so [`follow`] chooses the cloud.
+fn is_cloud_only(s: &AppState, rules: Option<Rules>) -> bool {
+    let lack = rules.filter(|_| usable(s)).and_then(|rules| (rules.not_here)(s));
+    lack.is_some_and(|lack| lack.is_for_good())
+}
+
 /// A place is chosen for one order, `None` where the screen's bar does not show it: with another the user chooses again.
 /// A price that changed under the same order is left for [`Pressed::go`] to refuse. The menu stays only while the
 /// screen `is_shown`. True when what the window shows changed.
 pub fn follow(s: &mut AppState, of: Of, order: Option<&Order>, is_shown: bool) -> bool {
     let was = (of(s).place(), of(s).choosing);
     let is_cloud = was.0 != Where::Here;
-    if !is_cloud && !was.1 || is_asking(s) {
+    let rules = of(s).rules;
+    let is_cloud_only = is_shown && of(s).has_two_places() && is_cloud_only(s, rules);
+    if !is_cloud && !was.1 && !is_cloud_only || is_asking(s) {
         return false;
     }
     let order = allowed(s, order);
-    let rules = of(s).rules;
     of(s).choosing &= is_shown && has_place(s, rules, order);
     if of(s).choosing && !of(s).has_asked && wants_prices(s, rules, order) {
         of(s).has_asked = true;
@@ -501,8 +520,19 @@ pub fn follow(s: &mut AppState, of: Of, order: Option<&Order>, is_shown: bool) -
         } else if place != was.0 {
             chooser.set_place(now, place, quote);
         }
-        if !is_same && order.is_some() && is_shown {
+        if !is_same && order.is_some() && is_shown && !is_cloud_only {
             says_once(s, Tone::Warning, t("cloud.order_changed"));
+        }
+    }
+    if is_cloud_only && of(s).place() == Where::Here {
+        if matches!(s.cloud.pricing, Pricing::NotAsked) && order.is_some() && wants_prices(s, rules, order) {
+            super::ask_prices(s);
+        }
+        let first = order.and_then(|order| shown_offers(s, order.kind, &order.model, &order.parts).into_iter().next());
+        let place = first.map(|offer| Where::Cloud { tier: offer.tier });
+        if let Some((order, place)) = order.zip(place) {
+            let (now, quote) = (shell::clock_now(s), quote(s, rules, order, place));
+            of(s).set_place(now, place, quote);
         }
     }
     was != (of(s).place(), of(s).choosing)

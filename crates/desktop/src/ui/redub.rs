@@ -1551,7 +1551,7 @@ fn refuses_file(s: &AppState, order: &Order, size: Size, output: RedubOutput, fo
 
 /// The order, while the chooser follows it.
 fn followed(s: &AppState) -> Option<Order> {
-    s.redub.chooser.needs_order().then(|| order(s))?
+    s.redub.chooser.needs_order(s).then(|| order(s))?
 }
 
 fn follow_place(s: &mut AppState) -> bool {

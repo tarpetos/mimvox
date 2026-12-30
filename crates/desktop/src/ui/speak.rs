@@ -462,7 +462,7 @@ fn lacks(s: &AppState) -> Option<cloud::Lack> {
 
 /// The order, while the chooser follows it.
 fn followed(s: &AppState) -> Option<Order> {
-    s.speak.chooser.needs_order().then(|| order(s))?
+    s.speak.chooser.needs_order(s).then(|| order(s))?
 }
 
 fn follow_place(s: &mut AppState) -> bool {
@@ -1671,15 +1671,14 @@ pub(super) fn usable(s: &AppState, id: &str) -> bool {
 }
 
 /// The Model choice for text in `code`: Auto when the chosen model does not speak it, is for personal use only, or can
-/// read neither here nor in the cloud.
+/// read neither here nor in the cloud. Where only the cloud can read, its model in place of Auto.
 pub fn model_for(s: &AppState, code: &str) -> String {
     let speaks = voicemodels::chosen(s).is_some_and(|model| model.speaks(code));
     let ok = speaks && usable(s, &s.speak.model);
-    if ok { s.speak.model.clone() } else { "auto".into() }
+    if ok { s.speak.model.clone() } else { voicemodels::cloud_only(s, code).unwrap_or("auto").to_owned() }
 }
 
-/// The id of the model that reads `code`: the one Auto takes, when Auto is chosen. Without an installed one for the
-/// language that is the best one the cloud has.
+/// The id of the model that reads `code`: the one Auto takes, when Auto is chosen.
 pub fn reads(s: &AppState, code: &str) -> String {
     read_by(s, code, &model_for(s, code), false)
 }
@@ -1688,12 +1687,8 @@ pub(super) fn read_by(s: &AppState, code: &str, model: &str, exact_stress: bool)
     if holos_reads(s, code, model, exact_stress) {
         return "holos".into();
     }
-    if model != "auto" {
-        return model.to_owned();
-    }
     let auto = s.shell.speech_models.iter().find(|m| m.auto.iter().any(|l| l == code) && usable(s, &m.id));
-    let id = auto.map(|m| &m.id).or_else(|| voicemodels::cloud_auto(s, code));
-    id.map_or_else(|| model.to_owned(), String::clone)
+    auto.filter(|_| model == "auto").map_or_else(|| model.to_owned(), |m| m.id.clone())
 }
 
 /// Whether another model than `short`, which just ran out of memory, reads the text: the engine's Auto then takes any
@@ -1821,7 +1816,11 @@ fn model_row(s: &AppState, p: Palette) -> Option<El> {
 }
 
 fn model_ids(s: &AppState, code: &str) -> Vec<String> {
-    offered_models(s, holos_offered(s, code))
+    let mut ids = offered_models(s, holos_offered(s, code));
+    if voicemodels::cloud_only(s, code).is_some() {
+        ids.retain(|id| id != "auto");
+    }
+    ids
 }
 
 /// A Model menu's items: HolosTTS first when it is offered, then Auto and the installed models; those for personal
@@ -4279,11 +4278,13 @@ pub(super) mod away_tests {
     #[test]
     fn a_model_that_is_not_installed_is_sent_to_the_cloud_and_refused_here() {
         let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
-        let mut rt = window(small(&one_part(56_000)));
+        let mut s = small(&one_part(56_000));
+        s.shell.speech_models_missing[0].fits = true;
+        let mut rt = window(s);
         assert_eq!(said(&rt, "where"), ["Where to make it"]);
         click(&mut rt, "generate");
         assert!(rt.state.queue.items.is_empty() && rt.state.shell.asked.as_ref().unwrap().is_empty());
-        let why = "ZONOS3-Small cannot run on this computer: it needs Linux and an NVIDIA H100-class graphics card.";
+        let why = "ZONOS3-Small is not installed";
         assert!(toasts(&rt.state).iter().any(|said| said.starts_with(why)), "{:?}", toasts(&rt.state));
 
         rt.update(|s, _| choose(s, Where::Cloud { tier: 0 }));
@@ -4304,46 +4305,47 @@ pub(super) mod away_tests {
     }
 
     /// Commercial mode leaves out the only installed model.
-    fn none_for_auto(text: &str) -> AppState {
+    fn only_cloud(text: &str) -> AppState {
         let mut s = small(text);
         s.speak.model = "auto".into();
         s.shell.speech_models.clear();
-        let mini = protocol::MissingModel {
-            id: "zonos".into(),
-            name: "ZONOS3-Mini".into(),
-            languages: vec!["en".into()],
-            auto: vec!["en".into()],
-            fits: true,
-            ..Default::default()
-        };
-        s.shell.speech_models_missing.push(mini);
         s
     }
 
     #[test]
-    fn auto_without_an_installed_model_leads_to_the_cloud() {
-        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
-        let mut rt = window(none_for_auto(&one_part(56_000)));
-        assert_eq!(said(&rt, "where"), ["Where to make it"]);
-        click(&mut rt, "generate");
-        assert!(rt.state.queue.items.is_empty() && rt.state.speak.chooser.choosing);
-        let why = "ZONOS3-Mini is not installed. Install it in Settings > Modules. Or send it to the cloud";
-        assert!(toasts(&rt.state).iter().any(|said| said.starts_with(why)), "{:?}", toasts(&rt.state));
-
-        rt.update(|s, _| choose(s, Where::Cloud { tier: 0 }));
-        draw(&mut rt);
-        click(&mut rt, "generate");
-        let item = &rt.state.queue.items[0];
-        assert_eq!((made(&rt.state), item.away.as_ref().unwrap().model.as_str()), (vec!["cloud"], "zonos"));
-        assert_eq!(rt.state.speak.model, "auto");
+    fn where_only_the_cloud_can_read_its_model_is_chosen_and_there_is_no_auto() {
+        let mut s = only_cloud("Hello.");
+        assert_eq!((model(&s).as_str(), model_ids(&s, "en")), ("zonos_small", vec!["zonos_small".to_owned()]));
+        cloud::demo_closed(&mut s);
+        assert_eq!((model(&s).as_str(), model_ids(&s, "en")[0].as_str()), ("auto", "auto"));
+        let mut s = only_cloud("Hello.");
+        demo_models(&mut s);
+        assert_eq!((model(&s).as_str(), model_ids(&s, "en")[0].as_str()), ("auto", "auto"), "a model is installed");
     }
 
     #[test]
-    fn auto_names_no_model_of_the_cloud_where_the_cloud_is_closed() {
-        let mut s = none_for_auto("Hello.");
-        assert_eq!(reads(&s, "en"), "zonos");
-        cloud::demo_closed(&mut s);
-        assert_eq!(reads(&s, "en"), "auto");
+    fn where_only_the_cloud_can_read_one_press_sends_the_text() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = window(only_cloud(&one_part(56_000)));
+        assert_eq!(rt.state.speak.chooser.place(), Where::Cloud { tier: 0 });
+        assert!(said(&rt, "generate")[0].starts_with("Send to the cloud"), "{:?}", said(&rt, "generate"));
+        click(&mut rt, "generate");
+        assert_eq!(made(&rt.state), ["cloud"]);
+        assert_eq!(rt.state.queue.items[0].away.as_ref().unwrap().model, "zonos_small");
+    }
+
+    #[test]
+    fn where_only_the_cloud_can_read_an_edit_keeps_the_cloud_and_a_short_text_says_why_not() {
+        let mut s = only_cloud(&one_part(56_000));
+        settle(&mut s);
+        s.speak.text = TextEdit::new(one_part(58_000));
+        settle(&mut s);
+        assert_eq!((s.speak.chooser.place(), toasts(&s).len()), (Where::Cloud { tier: 0 }, 0));
+        s.speak.text = TextEdit::new("Hello.");
+        settle(&mut s);
+        let why = "The cloud takes a text of 2,000 characters or more. Write or paste a longer one.";
+        assert_eq!(s.speak.chooser.place(), Where::Here);
+        assert_eq!(s.speak.chooser.why_not_here(&s, order).as_deref(), Some(why));
     }
 
     #[test]

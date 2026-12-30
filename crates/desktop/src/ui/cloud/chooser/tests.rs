@@ -701,7 +701,7 @@ fn an_order_is_read_only_while_something_is_chosen_or_open() {
     let needs = |change: fn(&mut Chooser)| {
         let mut chooser = Chooser::new("stand-in", chooser, press);
         change(&mut chooser);
-        chooser.needs_order()
+        chooser.needs_order(&AppState::default())
     };
     assert!(!needs(|_| {}));
     assert!(needs(|chooser| chooser.choosing = true));

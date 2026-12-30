@@ -215,9 +215,9 @@ pub(super) fn follow(s: &mut AppState) -> bool {
     }
     // The consent's Yes is a press, which looks at the row itself.
     let turned = !cloud::is_asking(s) && (has_turned(s, false) || follow_normox(s));
-    let order = s.queue.chooser.needs_order().then(|| order(s)).flatten();
+    let order = s.queue.chooser.needs_order(s).then(|| order(s)).flatten();
     let turned = chooser::follow(s, of, order.as_ref(), true) || turned;
-    if !s.queue.chooser.needs_order() {
+    if !s.queue.chooser.needs_order(s) {
         s.queue.chosen = None;
     }
     turned
@@ -293,7 +293,7 @@ fn hand_over(s: &mut AppState, go: Go) {
         _ => return,
     }
     // A refusal opens the menu again, for the same.
-    if !s.queue.chooser.needs_order() {
+    if !s.queue.chooser.needs_order(s) {
         s.queue.chosen = None;
     }
 }

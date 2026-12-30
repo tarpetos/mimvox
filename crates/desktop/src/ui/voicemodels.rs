@@ -76,11 +76,12 @@ pub(super) fn missing<'a>(s: &'a AppState, id: &str) -> Option<&'a MissingModel>
     s.shell.speech_models_missing.iter().find(|m| m.id == id && is_ours)
 }
 
-/// The model that Auto takes in the cloud for `code`, when no installed one reads it.
-pub(super) fn cloud_auto<'a>(s: &'a AppState, code: &str) -> Option<&'a String> {
-    let is_best = |m: &&MissingModel| m.auto.iter().any(|l| l == code) && missing(s, &m.id).is_some();
-    let mut ids = s.shell.speech_models_missing.iter().filter(is_best).map(|m| &m.id);
-    ids.find(|id| cloud::may_sell(s, Kind::Speak, id))
+/// The cloud's model that reads `code` where this computer has none that may: there is no Auto then.
+pub(super) fn cloud_only<'a>(s: &'a AppState, code: &str) -> Option<&'a str> {
+    let is_here = s.shell.speech_models.iter().any(|m| super::speak::usable(s, &m.id));
+    let kind = kind(s).filter(|_| !is_here && cloud::usable(s))?;
+    let mut models = s.shell.speech_models_missing.iter().filter(|m| m.needs.is_some() && missing(s, &m.id).is_some());
+    models.find(|m| m.languages.iter().any(|l| l == code) && cloud::may_sell(s, kind, &m.id)).map(|m| m.id.as_str())
 }
 
 /// Few computers can run it, so it is sold only at a price of its own.
@@ -135,6 +136,11 @@ impl NotHere {
     /// For what goes on only with its own model.
     pub fn keeps_model(self) -> Self {
         NotHere { keeps_model: true, ..self }
+    }
+
+    /// Installing something would not help.
+    pub fn is_for_good(&self) -> bool {
+        !self.can_install
     }
 
     /// The reason with what the user can do.
@@ -211,7 +217,6 @@ pub(super) fn demo_missing(s: &mut AppState) {
         id: "zonos_small".into(),
         name: "ZONOS3-Small".into(),
         languages: ["ar", "de", "en", "pl", "uk"].map(String::from).to_vec(),
-        auto: Vec::new(),
         styles: Vec::new(),
         copies_accent: true,
         needs: Some(ModelNeeds { os: "linux".into(), card_gb: 40.0, disk_gb: 69.0 }),

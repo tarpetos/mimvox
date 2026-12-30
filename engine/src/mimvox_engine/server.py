@@ -441,23 +441,21 @@ def _blocked_models(found: list[str]) -> list[dict[str, Any]]:
 
 def _missing_models(found: list[str]) -> list[dict[str, Any]]:
     """The voice-cloning models beside OmniVoice that setup did not install here."""
-    from . import backends, marks
+    from . import marks
     from .backends import clone
 
-    missing = [b for b in clone.models() if b.name not in found]
-    first = {lang: backends.best_first(missing, lang)[:1] for b in missing for lang in b.languages}
     return [
         {
             "id": b.name,
             "name": b.label,
             "languages": sorted(b.languages),
-            "auto": sorted(lang for lang, best in first.items() if b in best),
             "styles": [m for m in marks.ALL if m in b.styles],
             "copies_accent": b.copies_accent,
             "needs": {"os": b.needs.os, "card_gb": b.needs.card_gb, "disk_gb": b.needs.disk_gb} if b.needs else None,
             "fits": b.needs is None or b.needs.met(),
         }
-        for b in missing
+        for b in clone.models()
+        if b.name not in found
     ]
 
 
