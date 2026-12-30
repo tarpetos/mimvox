@@ -5,7 +5,7 @@ use axum::extract::State as Shared;
 use axum::http::StatusCode;
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use mimvox_licence::cloud::{Balance, Pack, Prices, Proof};
+use mimvox_licence::cloud::{Balance, Pack, Prices, Proof, Supply};
 use mimvox_licence::{Licence, Receipt, State, dev_signing_key, open, seal};
 use serde_json::{Value, json};
 use std::sync::{Arc, Mutex};
@@ -63,20 +63,29 @@ async fn prices() -> Json<Prices> {
     })
 }
 
-async fn balance(Shared(active): Shared<Active>, Json(proof): Json<Proof>) -> Result<Json<Balance>, Refusal> {
+async fn balance(active: Active, proof: Proof, supply: Option<Supply>) -> Result<Json<Balance>, Refusal> {
     open::<Licence>(&proof.licence, &[dev_signing_key().verifying_key()]).map_err(|_| refused("not_a_licence"))?;
     if active.lock().unwrap().as_ref().is_some_and(|device| *device != proof.device) {
         return Err((StatusCode::FORBIDDEN, Json(json!({ "error": "not_active" }))));
     }
-    Ok(Json(Balance { credits: 5_300, wait_s: Vec::new(), wait_of: Default::default() }))
+    Ok(Json(Balance {
+        credits: 5_300,
+        wait_s: Vec::new(),
+        wait_of: Default::default(),
+        supply,
+        supply_of: Default::default(),
+    }))
 }
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let Some(path) = std::env::args_os().nth(1) else {
-        eprintln!("usage: dev_server LICENCE_FILE_TO_WRITE");
+        eprintln!("usage: dev_server LICENCE_FILE_TO_WRITE [WORKERS_THAT_CAN_START [USUAL_WAIT_IN_SECONDS]]");
         std::process::exit(2);
     };
+    let number = |at| std::env::args().nth(at).map(|n| n.parse::<u32>()).transpose();
+    let (workers, usual_s) = (number(2)?.map(u16::try_from).transpose()?, number(3)?);
+    let supply = workers.map(|workers| Supply { workers, usual_s });
     std::fs::write(&path, seal(&licence(), &dev_signing_key()))?;
     let active = Active::default();
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", PORT)).await?;
@@ -91,11 +100,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     });
     let mut jobs = cloud::Cloud::new(format!("http://127.0.0.1:{PORT}"));
-    jobs.prints = true;
+    (jobs.prints, jobs.supply) = (true, supply);
     let router = Router::new()
         .route("/v1/check", post(check))
         .route("/v1/cloud/prices", get(prices))
-        .route("/v1/cloud/balance", post(balance))
+        .route("/v1/cloud/balance", post(move |Shared(active), Json(proof)| balance(active, proof, supply)))
         .with_state(active)
         .merge(cloud::routes(Arc::new(Mutex::new(jobs))));
     axum::serve(listener, router).await?;

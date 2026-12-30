@@ -6,7 +6,7 @@ use axum::extract::{DefaultBodyLimit, Path, State as Shared};
 use axum::http::{HeaderMap, Method, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{any, post};
-use mimvox_licence::cloud::{Created, JobRef, Link, Made, NewJob, State, View, WAIT_S, Wait};
+use mimvox_licence::cloud::{Created, JobRef, Link, Made, NewJob, State, Supply, View, WAIT_S, Wait};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
@@ -31,6 +31,8 @@ pub struct Cloud {
     pub transfers: Vec<(Method, String, HeaderMap)>,
     pub ignores_range: bool,
     pub prints: bool,
+    /// What a job is told while it is starting.
+    pub supply: Option<Supply>,
     jobs: HashMap<String, Job>,
 }
 
@@ -97,6 +99,7 @@ impl Cloud {
             .collect();
         let next = after + results.len() as u64;
         let returned = if job.state == State::Cancelled { job.credits } else { 0 };
+        let is_begun = !matches!(job.state, State::Uploading | State::Starting);
         let ended = matches!(job.state, State::Done | State::Cancelled);
         Some(View {
             job: id.to_owned(),
@@ -105,7 +108,7 @@ impl Cloud {
             pct: job.pct,
             about_s: (!ended).then_some(10.0),
             results,
-            charged: job.credits - returned,
+            charged: if is_begun { job.credits - returned } else { 0 },
             returned,
             balance: BALANCE - i64::from(job.credits - returned),
             error: None,
@@ -113,6 +116,7 @@ impl Cloud {
             next,
             more: next < made.len() as u64,
             wait_s: None,
+            supply: self.supply.filter(|_| job.state == State::Starting),
         })
     }
 

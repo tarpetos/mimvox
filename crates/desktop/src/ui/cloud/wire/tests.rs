@@ -132,6 +132,7 @@ fn view(results: usize) -> View {
         next: results as u64,
         more: false,
         wait_s: None,
+        supply: None,
     }
 }
 
@@ -262,8 +263,9 @@ fn a_429_whose_body_cannot_be_read_is_a_lost_connection() {
 fn the_balance_comes_with_the_waits_and_then_the_prices() {
     let prices = r#"{"rev":1,"workers":[1],"starter":0,"keep_days":7,"consent":1,"rows":[],"packs":[]}"#;
     for (status, body, told) in [
-        (200, r#"{"credits":7,"wait_s":[0,600]}"#, "Ok(Balance { credits: 7, wait_s: [0, 600], wait_of: {} }) prices"),
-        (200, r#"{"credits":7}"#, "Ok(Balance { credits: 7, wait_s: [], wait_of: {} }) prices"),
+        (200, r#"{"credits":7,"wait_s":[0,600]}"#, "Ok([0, 600] None) prices"),
+        (200, r#"{"credits":7,"supply":{"workers":2}}"#, "Ok([] Some(2)) prices"),
+        (200, r#"{"credits":7}"#, "Ok([] None) prices"),
         (503, r#"{"error":"closed"}"#, "Err(Closed) prices"),
         (429, "", "Err(Busy)"),
         (500, "", "Err(Unreachable(\"the server answered 500\"))"),
@@ -272,7 +274,10 @@ fn the_balance_comes_with_the_waits_and_then_the_prices() {
         let mut news = Vec::new();
         wire::ask_all(&server, &proof(), |one| {
             news.push(match one {
-                wire::News::Balance(balance) => format!("{balance:?}"),
+                wire::News::Balance(Ok(balance)) => {
+                    format!("Ok({:?} {:?})", balance.wait_s, balance.supply("").map(|supply| supply.workers))
+                }
+                wire::News::Balance(Err(why)) => format!("Err({why:?})"),
                 wire::News::Prices(prices) => prices.map(|_| "prices".to_owned()).unwrap(),
             });
         });

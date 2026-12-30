@@ -5,7 +5,7 @@ use crate::i18n::{Lang, set_for_thread};
 use crate::ui::queue::store::Folder;
 use crate::ui::queue::{self, QueueState, Status};
 use crate::ui::shell::VoiceInfo;
-use mimvox_licence::cloud::{Balance, Fault, Kind as JobKind, Made, Offer, Prices, Proof, Recipe, Seen, Unit};
+use mimvox_licence::cloud::{Fault, Kind as JobKind, Made, Offer, Prices, Proof, Recipe, Seen, Unit};
 use serde_json::json;
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, VecDeque};
@@ -214,6 +214,7 @@ fn view(state: State, seq: u64) -> View {
         next: 0,
         more: false,
         wait_s: None,
+        supply: None,
     }
 }
 
@@ -832,7 +833,7 @@ fn the_balance_is_asked_for_when_a_job_is_taken_and_when_it_ends_and_an_older_an
         t.s.cloud.asking = true;
         t.fake.takes.borrow_mut().push_back(Ok(created()));
         t.run(At::Step(id));
-        let old = Balance { credits: 5_300, wait_s: vec![], wait_of: Default::default() };
+        let old = super::super::balance_of(5_300, &[]);
         super::super::told(&mut t.s, turn, "demo", wire::News::Balance(Ok(old)));
         assert_eq!((t.s.cloud.asked, t.s.cloud.balance), (asked + 1, Some(90)));
         assert_eq!(toasts(&t), ["Sent to the cloud. It is in the Queue. 1 credit"]);

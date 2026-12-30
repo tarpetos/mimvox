@@ -185,12 +185,33 @@ pub struct Balance {
     /// The same for each model whose jobs wait for workers of their own, not for those of `wait_s`.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub wait_of: BTreeMap<String, Vec<u32>>,
+    /// Of the endpoint of `wait_s`; absent when that is not known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub supply: Option<Supply>,
+    /// Of each endpoint of `wait_of`; one without an entry is not known.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub supply_of: BTreeMap<String, Supply>,
+}
+
+/// What the provider can give an endpoint's jobs now.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Supply {
+    /// Workers that can start now or are at work for us, at most.
+    pub workers: u16,
+    /// Seconds that jobs sent while there were none usually waited; absent when that is not known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub usual_s: Option<u32>,
 }
 
 impl Balance {
     /// The waits of a job with this model; empty when the server does not say.
     pub fn waits(&self, model: &str) -> &[u32] {
         self.wait_of.get(model).unwrap_or(&self.wait_s)
+    }
+
+    /// What a job with this model can get; `None` when that is not known.
+    pub fn supply(&self, model: &str) -> Option<Supply> {
+        if self.wait_of.contains_key(model) { self.supply_of.get(model).copied() } else { self.supply }
     }
 }
 
@@ -280,7 +301,11 @@ pub struct View {
     /// Seconds until the job gets its first worker, while it has none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wait_s: Option<u32>,
+    /// Only while the job is starting: the workers there were at the send, and the usual wait as it is now.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub supply: Option<Supply>,
     pub results: Vec<Made>,
+    /// 0 until a worker has begun the job.
     pub charged: u32,
     pub returned: u32,
     pub balance: i64,
@@ -1007,6 +1032,8 @@ mod tests {
             credits: 7,
             wait_s: vec![0, 600],
             wait_of: wait_of.iter().map(|(model, waits)| (model.to_string(), waits.to_vec())).collect(),
+            supply: None,
+            supply_of: BTreeMap::new(),
         };
         reads_and_writes(r#"{"credits":7,"wait_s":[0,600]}"#, balance(&[]));
         let own = balance(&[("big", &[240, 900]), ("silent", &[])]);
@@ -1016,6 +1043,45 @@ mod tests {
         assert!(own.waits("silent").is_empty());
         let old: Balance = serde_json::from_str(r#"{"credits":7}"#).unwrap();
         assert!(old.wait_s.is_empty() && old.wait_of.is_empty() && old.waits("big").is_empty());
+    }
+
+    #[test]
+    fn a_balance_tells_what_each_endpoint_can_give() {
+        let some = |workers, usual_s| Some(Supply { workers, usual_s });
+        let told = Balance {
+            credits: 300,
+            wait_s: vec![0, 720, 720],
+            wait_of: [("zonos_small".to_owned(), vec![0, 0, 0]), ("silent".to_owned(), vec![])].into(),
+            supply: some(3, None),
+            supply_of: [("zonos_small".to_owned(), Supply { workers: 0, usual_s: Some(740) })].into(),
+        };
+        reads_and_writes(
+            r#"{"credits":300,"wait_s":[0,720,720],"wait_of":{"silent":[],"zonos_small":[0,0,0]},
+                "supply":{"workers":3},"supply_of":{"zonos_small":{"workers":0,"usual_s":740}}}"#,
+            told.clone(),
+        );
+        assert_eq!(told.supply("zonos"), some(3, None));
+        assert_eq!(told.supply("zonos_small"), some(0, Some(740)));
+        assert_eq!(told.supply("silent"), None, "never that of the others");
+        let old: Balance = serde_json::from_str(r#"{"credits":7,"wait_s":[0],"wait_of":{"big":[0]}}"#).unwrap();
+        assert_eq!((old.supply("zonos"), old.supply("big")), (None, None));
+    }
+
+    #[test]
+    fn a_starting_view_tells_what_there_was_at_the_send() {
+        let text = |supply: &str| {
+            format!(
+                r#"{{"job":"j","seq":3,"state":"starting","pct":0.0,"about_s":null,{supply}"results":[],"charged":0,
+                    "returned":0,"balance":5,"error":null,"keep_until":null,"next":0,"more":false}}"#
+            )
+        };
+        let supply = |text: &str| {
+            let view: View = serde_json::from_str(text).unwrap();
+            assert_eq!(serde_json::to_value(&view).unwrap(), serde_json::from_str::<serde_json::Value>(text).unwrap());
+            view.supply
+        };
+        assert_eq!(supply(&text(r#""supply":{"workers":0},"#)), Some(Supply { workers: 0, usual_s: None }));
+        assert_eq!(supply(&text("")), None);
     }
 
     #[test]
@@ -1032,6 +1098,7 @@ mod tests {
                 pct: 0.5,
                 about_s: Some(90.0),
                 wait_s: None,
+                supply: None,
                 results: vec![Made {
                     name: "1.wav".into(),
                     url: "https://x/1".into(),

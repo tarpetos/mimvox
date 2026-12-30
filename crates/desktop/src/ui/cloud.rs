@@ -1134,9 +1134,14 @@ pub(super) fn demo_ended(s: &mut AppState, id: u64) {
     }
 }
 
+fn balance_of(credits: i64, wait_s: &[u32]) -> Balance {
+    let (wait_of, supply_of) = Default::default();
+    Balance { credits, wait_s: wait_s.to_vec(), wait_of, supply: None, supply_of }
+}
+
 /// As when the server said how long each speed waits for a machine.
 fn demo_line(s: &mut AppState, wait_s: &[u32]) {
-    s.cloud.waits = Some(Balance { credits: 0, wait_s: wait_s.to_vec(), wait_of: Default::default() });
+    s.cloud.waits = Some(balance_of(0, wait_s));
 }
 
 /// As when the server just said that the job waits so long.
@@ -1221,7 +1226,7 @@ mod tests {
     }
 
     fn has(credits: i64) -> Balance {
-        Balance { credits, wait_s: vec![], wait_of: Default::default() }
+        balance_of(credits, &[])
     }
 
     fn waits(s: &AppState) -> &[u32] {
