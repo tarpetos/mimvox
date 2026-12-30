@@ -223,6 +223,9 @@ pub struct MissingModel {
     pub name: String,
     #[serde(default)]
     pub languages: Vec<String>,
+    /// The languages it is the best for among the models that are not installed.
+    #[serde(default)]
+    pub auto: Vec<String>,
     #[serde(default)]
     pub styles: Vec<String>,
     #[serde(default)]

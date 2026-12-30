@@ -76,6 +76,13 @@ pub(super) fn missing<'a>(s: &'a AppState, id: &str) -> Option<&'a MissingModel>
     s.shell.speech_models_missing.iter().find(|m| m.id == id && is_ours)
 }
 
+/// The model that Auto takes in the cloud for `code`, when no installed one reads it.
+pub(super) fn cloud_auto<'a>(s: &'a AppState, code: &str) -> Option<&'a String> {
+    let is_best = |m: &&MissingModel| m.auto.iter().any(|l| l == code) && missing(s, &m.id).is_some();
+    let mut ids = s.shell.speech_models_missing.iter().filter(is_best).map(|m| &m.id);
+    ids.find(|id| cloud::may_sell(s, Kind::Speak, id))
+}
+
 /// Few computers can run it, so it is sold only at a price of its own.
 pub(super) fn is_special(s: &AppState, id: &str) -> bool {
     setuprun::SPECIAL_HARDWARE.contains(&id) || missing(s, id).is_some_and(|m| m.needs.is_some())
@@ -204,6 +211,7 @@ pub(super) fn demo_missing(s: &mut AppState) {
         id: "zonos_small".into(),
         name: "ZONOS3-Small".into(),
         languages: ["ar", "de", "en", "pl", "uk"].map(String::from).to_vec(),
+        auto: Vec::new(),
         styles: Vec::new(),
         copies_accent: true,
         needs: Some(ModelNeeds { os: "linux".into(), card_gb: 40.0, disk_gb: 69.0 }),

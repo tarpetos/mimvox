@@ -554,6 +554,7 @@ def test_hello_lists_the_models_that_are_not_installed(tmp_path, computer):
     assert small == {
         "id": "zonos_small",
         "name": "ZONOS3-Small",
+        "auto": [],
         "styles": [],
         "copies_accent": True,
         "needs": {"os": "linux", "card_gb": 40, "disk_gb": 69},
@@ -562,6 +563,7 @@ def test_hello_lists_the_models_that_are_not_installed(tmp_path, computer):
     mini = missing["zonos"]
     assert (mini["needs"], mini["fits"], mini["copies_accent"]) == (None, True, False)
     assert mini["styles"] == ["whisper", "shout", "sad", "happy", "angry"]
+    assert "en" in mini["auto"] and sum("en" in m["auto"] for m in missing.values()) == 1
     computer(None)
     assert [m["id"] for m in server._missing_models([]) if not m["fits"]] == ["zonos_small"]
 

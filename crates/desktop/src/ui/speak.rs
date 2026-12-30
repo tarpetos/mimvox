@@ -1678,7 +1678,8 @@ pub fn model_for(s: &AppState, code: &str) -> String {
     if ok { s.speak.model.clone() } else { "auto".into() }
 }
 
-/// The id of the model that reads `code`: the one Auto takes, when Auto is chosen.
+/// The id of the model that reads `code`: the one Auto takes, when Auto is chosen. Without an installed one for the
+/// language that is the best one the cloud has.
 pub fn reads(s: &AppState, code: &str) -> String {
     read_by(s, code, &model_for(s, code), false)
 }
@@ -1687,8 +1688,12 @@ pub(super) fn read_by(s: &AppState, code: &str, model: &str, exact_stress: bool)
     if holos_reads(s, code, model, exact_stress) {
         return "holos".into();
     }
+    if model != "auto" {
+        return model.to_owned();
+    }
     let auto = s.shell.speech_models.iter().find(|m| m.auto.iter().any(|l| l == code) && usable(s, &m.id));
-    auto.filter(|_| model == "auto").map_or_else(|| model.to_owned(), |m| m.id.clone())
+    let id = auto.map(|m| &m.id).or_else(|| voicemodels::cloud_auto(s, code));
+    id.map_or_else(|| model.to_owned(), String::clone)
 }
 
 /// Whether another model than `short`, which just ran out of memory, reads the text: the engine's Auto then takes any
@@ -4296,6 +4301,49 @@ pub(super) mod away_tests {
         choose(&mut s, Where::Cloud { tier: 0 });
         generate(&mut s);
         assert_eq!((made(&s), s.queue.items[0].away.as_ref().unwrap().model.as_str()), (vec!["cloud"], "zonos_small"));
+    }
+
+    /// Commercial mode leaves out the only installed model.
+    fn none_for_auto(text: &str) -> AppState {
+        let mut s = small(text);
+        s.speak.model = "auto".into();
+        s.shell.speech_models.clear();
+        let mini = protocol::MissingModel {
+            id: "zonos".into(),
+            name: "ZONOS3-Mini".into(),
+            languages: vec!["en".into()],
+            auto: vec!["en".into()],
+            fits: true,
+            ..Default::default()
+        };
+        s.shell.speech_models_missing.push(mini);
+        s
+    }
+
+    #[test]
+    fn auto_without_an_installed_model_leads_to_the_cloud() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = window(none_for_auto(&one_part(56_000)));
+        assert_eq!(said(&rt, "where"), ["Where to make it"]);
+        click(&mut rt, "generate");
+        assert!(rt.state.queue.items.is_empty() && rt.state.speak.chooser.choosing);
+        let why = "ZONOS3-Mini is not installed. Install it in Settings > Modules. Or send it to the cloud";
+        assert!(toasts(&rt.state).iter().any(|said| said.starts_with(why)), "{:?}", toasts(&rt.state));
+
+        rt.update(|s, _| choose(s, Where::Cloud { tier: 0 }));
+        draw(&mut rt);
+        click(&mut rt, "generate");
+        let item = &rt.state.queue.items[0];
+        assert_eq!((made(&rt.state), item.away.as_ref().unwrap().model.as_str()), (vec!["cloud"], "zonos"));
+        assert_eq!(rt.state.speak.model, "auto");
+    }
+
+    #[test]
+    fn auto_names_no_model_of_the_cloud_where_the_cloud_is_closed() {
+        let mut s = none_for_auto("Hello.");
+        assert_eq!(reads(&s, "en"), "zonos");
+        cloud::demo_closed(&mut s);
+        assert_eq!(reads(&s, "en"), "auto");
     }
 
     #[test]
