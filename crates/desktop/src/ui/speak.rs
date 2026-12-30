@@ -2031,6 +2031,8 @@ pub(super) fn model_item(
         }
         "auto" => t("speak.model_auto_help"),
         "holos" => t("speak.model_holos"),
+        "dots" if is_cloud => t("speak.model_dots_cloud"),
+        "qwen" if is_cloud => t("speak.model_qwen_cloud"),
         _ => model_help(id),
     };
     let label = model_label(s, id);
@@ -4493,6 +4495,7 @@ pub(super) mod away_tests {
             said(&rt, "speak-model-dots")
         );
         assert!(said(&rt, "speak-model-chatterbox").contains(&"Chatterbox does not speak Ukrainian.".to_owned()));
+        assert!(said(&rt, "speak-model-dots").contains(&"53 languages, close to the voice".to_owned()));
         let _ = rt.try_click("speak-model-chatterbox");
         assert_eq!(rt.state.speak.cloud_model, "auto");
         click(&mut rt, "speak-model-dots");
