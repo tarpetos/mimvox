@@ -150,10 +150,11 @@ def largest(params: dict[str, Any], path: str | Path, out: Output, heard: Path |
     return most
 
 
-def picture_rate(max_bytes: int, seconds: float, width: int, height: int) -> int:
-    """The bits a second a burned picture may take. An encoder's buffer of two seconds may come on top once."""
+def picture_rate(max_bytes: int, seconds: float, width: int, height: int, done: bool = False) -> int:
+    """The bits a second a burned picture may take. An encoder's buffer of two seconds may come on top once.
+    ``done``: the dub is made and may be longer than its source, so a poorer picture is taken."""
     rate = int((max_bytes * 8 * (1 - SPARE) - AUDIO_BPS * seconds) / (seconds + 2))
-    if rate < FLOOR_BPS * max(1.0, width * height / (1920 * 1080)):
+    if rate < (1 if done else FLOOR_BPS * max(1.0, width * height / (1920 * 1080))):
         raise EngineError(
             "bad_request", "The video is too long to fit into 'max_video_bytes' with its subtitles", reason="too_large"
         )
@@ -544,7 +545,7 @@ def _subtitle_setup(
     if "subtitles" not in media._ffmpeg_filters():
         fields["subtitle_note"] = t("redub.subtitles_no_libass_track") if track else t("redub.subtitles_no_libass")
         return _SubFiles(ass, srt, [], track, burned_track), fields
-    most = in_level(picture_rate(*room, width, height), width, height, burned_fps(source)) if room else None
+    most = in_level(picture_rate(*room, width, height, done=True), width, height, burned_fps(source)) if room else None
     burn = burn_encoders(container, encoders, most)
     if not burn:
         fields["subtitle_note"] = (

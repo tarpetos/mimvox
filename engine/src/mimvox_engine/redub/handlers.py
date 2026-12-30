@@ -523,6 +523,7 @@ class _Voice:
         self.ctx = ctx
         self.accent = accent.parse(params)
         self.native_voice = accent.parse_voice(params)
+        self.data_root = data.root
         self.zs_worker = zsvc.get(ctx.runtime, data.root) if self.accent == "native-us" else None
 
     def index_rate_for(self, lang: str) -> float:
@@ -557,7 +558,9 @@ class _Voice:
             "index_rate": native.index_rate,
         }
         if native.converter == "zero-shot":
-            how["zs"] = tts.zero_shot(self.ctx, choice, self.zs_worker, self.ref, self.quality)
+            together = self.backend(lang).at_once > 1
+            worker = await aio.run_io(zsvc.get, self.ctx.runtime, self.data_root, together)
+            how["zs"] = tts.zero_shot(self.ctx, choice, worker, self.ref, self.quality)
         return {**choice.fields(), **native.fields()}, how
 
     def backend(self, lang: str) -> backends.TtsBackend:

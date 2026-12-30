@@ -566,6 +566,21 @@ def test_a_picture_too_long_for_its_largest_size_is_refused():
         assert (e.value.code, e.value.reason) == ("bad_request", "too_large")
 
 
+def test_a_dub_longer_than_its_source_gets_a_poorer_picture_and_is_not_refused(fake_ffmpeg, monkeypatch):
+    f = fake_ffmpeg
+    monkeypatch.setattr(video, "picture_size", lambda path: (1920, 1080))
+    longest = (GIB2 * 8 * 0.97 - 2 * 500_000) / (500_000 + 192_000)
+    lasts(monkeypatch, {"in.mp4": longest - 1, "mix.wav": longest + 60})
+    burned = video.Output("video", True, True, "mp4", subtitles=True)
+    assert video.largest({"max_video_bytes": GIB2}, f.dir / "in.mp4", burned) == GIB2
+    plan = subtitles.Plan([(0.5, 2.0, "Hello.")], "en", "bottom", f.dir / "s.ass")
+    video.mux(f.dir / "in.mp4", f.dir / "mix.wav", f.dir / "out.mp4", "mp4", "eng", plan, max_bytes=GIB2)
+    made = muxes(f)[-1]
+    assert 490_000 < int(made[made.index("-maxrate") + 1]) < 500_000
+    with pytest.raises(EngineError, match="too long"):  # the sound alone is larger
+        video.picture_rate(GIB2, 100_000, 1920, 1080, done=True)
+
+
 def test_a_ceiling_stays_inside_the_level_of_the_picture():
     much = 10**9
     for size, fps, most in (

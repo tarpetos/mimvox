@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 from mimvox_engine import audio_util as au
 from mimvox_engine import zsvc
-from mimvox_engine.redub import render
+from mimvox_engine.redub import handlers, render
 from mimvox_engine.workerproc import WorkerClient, WorkerDied, WorkerError, child_env
 
 
@@ -189,6 +189,27 @@ def test_only_a_model_that_takes_several_blocks_gets_the_team(tmp_path, monkeypa
     assert type(alone) is zsvc.ZsvcWorker and alone.turns is None
     assert isinstance(team, zsvc.ZsvcTeam) and zsvc.get({}, tmp_path, together=True) is team
     assert team.client.env["PYTORCH_ALLOC_CONF"] == "expandable_segments:True"
+
+
+@pytest.mark.parametrize("at_once", [1, 4])
+def test_a_dub_converts_with_the_team_beside_a_model_that_takes_several_blocks(monkeypatch, at_once):
+    native = SimpleNamespace(
+        ref=SimpleNamespace(path="native.wav", text="Hi."),
+        pitch=0,
+        index_rate=0.0,
+        converter="zero-shot",
+        fields=dict,
+    )
+    monkeypatch.setattr(handlers.accent, "prepare", lambda *_: native)
+    monkeypatch.setattr(handlers.zsvc, "get", lambda runtime, root, together=False: "team" if together else "alone")
+    monkeypatch.setattr(handlers.tts, "zero_shot", lambda ctx, choice, worker, ref, quality: worker)
+    voice = handlers._Voice.__new__(handlers._Voice)
+    voice.ctx, voice.data_root = SimpleNamespace(runtime={}), "data"
+    voice.ref, voice.index_rate, voice.quality, voice.zs_worker = "ref.wav", 0.0, "best", "alone"
+    voice.backend = lambda lang: SimpleNamespace(at_once=at_once)
+    choice = handlers.accent.Choice("native-us", converter="zero-shot")
+    _, how = asyncio.run(voice.speak_setup(choice, "en"))
+    assert how["zs"] == ("team" if at_once > 1 else "alone")
 
 
 def test_a_converter_that_cannot_start_ahead_leaves_it_to_the_first_conversion(monkeypatch):
