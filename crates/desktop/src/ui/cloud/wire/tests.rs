@@ -11,7 +11,7 @@ use serde_json::json;
 use sha2::{Digest, Sha256};
 use std::cell::RefCell;
 use std::io::{self, BufRead, BufReader, Read, Write};
-use std::net::TcpListener;
+use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -58,13 +58,29 @@ impl Dev {
     }
 }
 
+/// The whole request. reqwest gives an error in place of an answer that comes before the end of the upload.
+fn request(conn: &mut TcpStream) -> Vec<u8> {
+    let mut asked = Vec::new();
+    let mut buffer = [0; 4096];
+    loop {
+        let got = conn.read(&mut buffer).unwrap();
+        asked.extend_from_slice(&buffer[..got]);
+        let text = String::from_utf8_lossy(&asked).to_lowercase();
+        let Some((head, sent)) = text.split_once("\r\n\r\n") else { continue };
+        let length = head.lines().find_map(|line| line.strip_prefix("content-length: "));
+        if sent.len() >= length.map_or(0, |length| length.parse().unwrap()) {
+            return asked;
+        }
+    }
+}
+
 /// Answers one request with exactly these bytes, then closes the connection.
 fn raw(answer: String) -> String {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let url = format!("http://{}/file?X-Amz-Signature=SECRET", listener.local_addr().unwrap());
     std::thread::spawn(move || {
         let (mut conn, _) = listener.accept().unwrap();
-        let _ = conn.read(&mut [0; 8192]);
+        request(&mut conn);
         conn.write_all(answer.as_bytes()).unwrap();
     });
     url
@@ -286,19 +302,7 @@ fn in_turn(answers: Vec<(u16, &'static str)>) -> (String, Receiver<String>) {
     std::thread::spawn(move || {
         for (status, body) in answers {
             let (mut stream, _) = listener.accept().unwrap();
-            let mut asked = Vec::new();
-            let mut buffer = [0; 4096];
-            loop {
-                let got = stream.read(&mut buffer).unwrap();
-                asked.extend_from_slice(&buffer[..got]);
-                let text = String::from_utf8_lossy(&asked).to_lowercase();
-                let Some((head, sent)) = text.split_once("\r\n\r\n") else { continue };
-                let length = head.lines().find_map(|line| line.strip_prefix("content-length: "));
-                if sent.len() >= length.map_or(0, |length| length.parse().unwrap()) {
-                    break;
-                }
-            }
-            let _ = tell.send(String::from_utf8(asked).unwrap());
+            let _ = tell.send(String::from_utf8(request(&mut stream)).unwrap());
             let length = body.len();
             write!(stream, "HTTP/1.1 {status} X\r\nContent-Length: {length}\r\nConnection: close\r\n\r\n{body}")
                 .unwrap();
