@@ -33,7 +33,9 @@ def levels(x):
     return [db(part) for part in np.array_split(x, len(x) // SR)]
 
 
-@pytest.mark.parametrize(("start_db", "end_db"), [(-17, -29), (-36, -36), (-20, -20), (-24, -54), (-46, -22)])
+@pytest.mark.parametrize(
+    ("start_db", "end_db"), [(-17, -29), (-36, -36), (-20, -20), (-18, -33), (-24, -54), (-46, -22)]
+)
 def test_every_second_of_a_take_has_one_level(start_db, end_db):
     out = even(said(12, start_db, end_db), SR)
     assert levels(out) == pytest.approx([LEVEL] * 12, abs=1.5)
@@ -53,6 +55,19 @@ def test_a_breath_in_a_long_pause_stays_as_quiet_as_it_was(noise_db):
     x = np.concatenate([said(2, -34), pause(0.5), breath, pause(0.5), said(2, -34)])
     at = int(2.5 * SR)
     assert db(even(x, SR)[at : at + len(breath)], 1) == pytest.approx(db(breath, 1), abs=0.5)
+
+
+def test_a_breath_right_after_a_soft_word_is_not_raised():
+    soft, breath = said(0.25, -37), pause(0.4, -52)
+    x = np.concatenate([said(3, -27), soft, pause(0.05), breath, pause(0.1), said(3, -27)])
+    at = int(3.45 * SR)
+    assert db(even(x, SR)[at : at + SR // 5], 1) < db(breath, 1) + 1
+
+
+def test_an_even_take_stays_as_it_is():
+    x = said(8, LEVEL)
+    change = np.array(levels(even(x, SR))) - levels(x)
+    assert np.abs(change).max() < 0.5
 
 
 def test_a_stressed_word_stays_louder_than_the_one_before():
