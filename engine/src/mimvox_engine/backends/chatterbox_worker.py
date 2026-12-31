@@ -16,13 +16,16 @@ common = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(common)
 INP, OUT = common.kit.open_channels()  # before torch: it prints, also from C code
 args = common.parse_args()
+ending = common.load_by_path("mimvox_chatterbox_end", HERE / "chatterbox_end.py")
 
-SPEECH_TOKENS_PER_S = 25
+AGAIN = 3
 _conds = {"key": None}
+_end = {"now": None}
 _fast = {"module": None, "decoder": None}
 
 
 def _patch(model_dir):
+    import torch
     from chatterbox.models.t3.inference import alignment_stream_analyzer as asa
     from chatterbox.models.tokenizers import tokenizer
 
@@ -39,9 +42,13 @@ def _patch(model_dir):
     def tolerant_step(self, logits, next_token=None):
         # Its repetition check indexes past the text on 5 tokens or fewer ("One."): IndexError (chatterbox-tts 0.1.7).
         try:
-            return step(self, logits, next_token=next_token)
+            logits = step(self, logits, next_token=next_token)
         except IndexError:
-            return logits
+            self.curr_frame_pos += 1
+        if _end["now"].over(int(self.text_position)):
+            logits = torch.full_like(logits, -(2**15))
+            logits[..., self.eos_idx] = 2**15
+        return logits
 
     asa.AlignmentStreamAnalyzer.step = tolerant_step
 
@@ -89,8 +96,12 @@ def _slow_inference(model, kw):
 
 
 def _inference(model, cap):
+    import torch
+
     def run(**kw):
         kw["max_new_tokens"] = cap
+        name = model.tokenizer.tokenizer.id_to_token
+        _end["now"] = ending.End([name(i) or "" for i in torch.atleast_2d(kw["text_tokens"])[0].tolist()])
         fast, decoder = _fast["module"], _fast["decoder"]
         if decoder is not None:
             try:
@@ -111,13 +122,17 @@ def speak(model, text, lang, prompt, req):
         _conds["key"] = key
     # A slow reading of the text with some room: on a word or two it otherwise ran on for up to 10 s of babble.
     letter = 0.3 if lang in {"ja", "ko", "zh"} else 0.12
-    cap = min(1000, int(SPEECH_TOKENS_PER_S * (letter * len(text) + 0.8)))
+    cap = min(1000, int(ending.TOKENS_PER_S * (letter * len(text) + 0.8)))
     model.t3.inference = _inference(model, cap)
     try:
-        wav = model.generate(text, language_id=lang, exaggeration=exaggeration)
+        for _ in range(1 + AGAIN):
+            wav = model.generate(text, language_id=lang, exaggeration=exaggeration)
+            x, good = ending.finish(wav.squeeze().float().cpu().numpy(), model.sr, _end["now"], cap)
+            if good:
+                break
     finally:
         del model.t3.inference
-    return wav.squeeze().float().cpu().numpy(), model.sr
+    return x, model.sr
 
 
 common.run("chatterbox", INP, OUT, args, load, speak, release=lambda: _fast.update(decoder=None))

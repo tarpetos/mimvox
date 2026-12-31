@@ -19,6 +19,9 @@
   coché au départ ; cochez-en d'autres au même endroit ou installez-les plus tard. Ce qui est déjà installé reste. Dans
   cette liste, OmniVoice et « Synthèse en ukrainien » indiquent maintenant qu'ils sont réservés à un usage non
   commercial.
+* **Chatterbox s'arrête après le dernier mot :** il continuait souvent, jusqu'à trois secondes après une phrase, avec du
+  bruit ou des mots inventés. Mimvox coupe maintenant la parole à la pause qui suit le dernier mot, et refait la phrase
+  quand cette pause manque.
 
 ## 0.14.1
 

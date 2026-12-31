@@ -17,6 +17,8 @@
 * **Nowa instalacja zajmuje mniej miejsca:** spośród modeli klonowania głosu na początku zaznaczony jest teraz tylko
   OmniVoice; inne można zaznaczyć w tym samym miejscu albo zainstalować później. To, co już zainstalowano, zostaje. Na
   tej liście przy OmniVoice i „Mowa ukraińska” jest teraz informacja, że są tylko do użytku niekomercyjnego.
+* **Chatterbox kończy po ostatnim słowie:** po zdaniu często jeszcze przez trzy sekundy było słychać szum lub zmyślone
+  słowa. Mimvox ucina teraz mowę w pauzie po ostatnim słowie, a gdy takiej pauzy nie ma, tworzy zdanie od nowa.
 
 ## 0.14.1
 
