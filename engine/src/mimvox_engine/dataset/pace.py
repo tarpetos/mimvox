@@ -12,6 +12,7 @@ import numpy as np
 from ._audio import HOP_S, frame_db
 
 WIN_MIN_S, WIN_MAX_S, WIN_FALLBACK_MAX_S, WIN_IDEAL_S = 15.0, 20.0, 30.0, 17.5
+WIN_SHORT_S = 10.0  # a window under this is used only when the voice has no longer one
 CUT_PAUSE_FRAMES = 20  # a pause of 200 ms is a safe place to cut
 LONG_GAP_FRAMES = 40  # a gap of 400 ms or more counts as a "pause" (the speaker stopped)
 PEAK_PROMINENCE_DB = 3.0
@@ -121,7 +122,7 @@ class PartAnalysis:
             if out:
                 return out
         if self.total_s <= fallback_hi_s:
-            return [(0, n)] if self.total_s >= lo_s - 5.0 else []
+            return [(0, n)]
         step, wlen = int(min(5.0, ideal_s / 2.0) / HOP_S), int(ideal_s / HOP_S)
         return [(a, min(a + wlen, n)) for a in range(0, max(n - wlen, 1), step)]
 
@@ -216,7 +217,7 @@ def rank(
             out.append(
                 {"part": n, **c, "score": window_score(m, median, t_pen, clip_pen), "hint": hint(c["rate"], median)}
             )
-    out.sort(key=lambda c: -c["score"])
+    out.sort(key=lambda c: (c["duration_s"] < WIN_SHORT_S, -c["score"]))
     return out, median
 
 

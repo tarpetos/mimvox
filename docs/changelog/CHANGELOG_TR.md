@@ -8,6 +8,9 @@
 * **Her cümle aynı yükseklikte:** bazı modeller bir cümleyi diğerinden çok daha kısık okuyordu ya da ses uzun bir
   cümlede giderek sönüyordu. “Konuşma” ve “Kitap” artık her modelde tüm konuşmayı aynı ses yüksekliğine getiriyor.
   Yalnızca ünlem işaretli cümle biraz daha yüksek, `[shout]` yüksek ve `[whisper]` kısık kalıyor.
+* **On saniyeden kısa bir kayıttan yapılan ses hemen konuşuyor:** Mimvox böyle bir sesin hazır olduğunu söylüyor, sonra
+  da henüz kaydı olmadığını bildiriyordu. Artık üç saniyelik konuşma yeterli. Daha önce böyle oluşturduğunuz bir ses,
+  onu seçip **Sesleri yönet** bölümünü açtığınızda çalışır.
 
 ## 0.14.1
 

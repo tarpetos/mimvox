@@ -192,15 +192,16 @@ def _usable(vdir: str | Path, meta: dict[str, Any]) -> set[int]:
 
 
 def _ensure_analysed(vdir: str | Path, meta: dict[str, Any]) -> bool:
-    """Analyses parts stored before the pace analysis existed. True when meta changed."""
+    """Analyses parts stored without windows. True when meta changed."""
     changed = False
     for n in _existing_parts(vdir):
         info = meta["parts"].get(str(n))
-        if info is not None and "cands" not in info:
+        if info is not None and not info.get("cands"):
+            before = dict(info)
             y, sr = read_audio(_part_path(vdir, n))
             info.update(pace.analyse_part(y, sr))
             info.pop("ref", None)
-            changed = True
+            changed |= info != before
     return changed
 
 

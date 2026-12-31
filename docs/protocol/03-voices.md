@@ -140,7 +140,8 @@ The speech model copies the tempo and manner of `reference.wav`, so a slow or ha
 
 **Automatic pick** (`dataset.add` / `dataset.remove`, CPU-light, numpy/scipy only). Each part is analysed once into up to
 10 candidate windows of 15-20 s (cut in pauses of 200 ms or more; widened to 30 s, then fixed windows, when a part has
-none) stored in `dataset/meta.json` (`parts.<n>.rate`, `parts.<n>.cands`). Per window:
+none; a part of 3-10 s is one window, used only when no part has a longer one) stored in `dataset/meta.json`
+(`parts.<n>.rate`, `parts.<n>.cands`). Per window:
 `rate` = syllable nuclei (peaks of the smoothed 10 ms energy envelope, 70 ms apart, 3 dB prominence) per second of active
 time (window minus gaps of 400 ms or more), `pauses` = fraction of the window spent in gaps of 400 ms or more (0-1),
 `snr_db` = 90th minus 10th percentile of the frame level. The voice's median rate is the median of the per-part rates.
@@ -153,10 +154,11 @@ is removed or re-recorded.
 **Candidates.** `voices.reference_candidates` answers the best 5 windows over all parts (at most 2 per part, no
 overlaps); the first is the automatic pick. `hint` is `slow` under 0.88 of `rate_median` and `fast` over 1.12. `title`
 is null for a voice without a known preset, and the `part` of `current` is null when no part explains the file
-(imported reference). Parts stored before this analysis existed are analysed on the first call (a second or two). When
-the voice has a media pool, its best windows follow the part candidates (up to 5, at most 2 per file when the pool has
-3 or more files), with `start_s`/`end_s` in the pool; the first of them is `recommended` too, `is_current` marks the
-window in the pool's target file, and `hint` compares with the pool's own median rate.
+(imported reference). Parts stored without windows are analysed on the first call (a second or two), and a voice that had
+no `reference.wav` then gets one. When the voice has a media pool, its best windows follow the part candidates (up to 5,
+at most 2 per file when the pool has 3 or more files), with `start_s`/`end_s` in the pool; the first of them
+is `recommended` too, `is_current` marks the window in the pool's target file, and `hint` compares with the
+pool's own median rate.
 
 **Choice.** `voices.set_reference` clamps the range to the part or the pool and records it as a manual choice. A range
 of the pool goes into the pool's target (`reference.wav` when the pool was made for the voice's own language, else
