@@ -48,7 +48,7 @@ def even(x: Floats, sr: int, text: str = "", style: str | None = None) -> Floats
     phrases = _phrases(voice)
     target = LEVEL + STYLES.get(style, 0.0) + _exclaimed(text, voice)
     gain = _gain(level, voice, phrases, target, most)
-    gain -= np.maximum(gain, 0.0) * np.minimum(_into_pause(_spoken(level, voice)) / FADE, 1.0)
+    gain -= np.maximum(gain, 0.0) * np.minimum(_into_pause(_spoken(level, voice, phrases)) / FADE, 1.0)
     at = (np.arange(len(level)) + 0.5) * sr * STEP_S
     return _limited(x * 10 ** (np.interp(np.arange(len(x)), at, gain) / 20), sr).astype(np.float32)
 
@@ -131,10 +131,9 @@ def _phrases(voice: Steps) -> Floats:
     return np.maximum(np.searchsorted(starts, np.arange(len(voice)), side="right") - 1, 0)
 
 
-def _spoken(level: Floats, voice: Steps) -> Steps:
-    """The voice with the consonants beside it."""
-    near = _around(np.where(voice, level, np.inf), EDGE, np.min)
-    return voice | ((near < np.inf) & (level > near - BELOW_NEAR))
+def _spoken(level: Floats, voice: Steps, phrases: Floats) -> Steps:
+    """The voice with the consonants beside it. A breath is further below the voice than they are."""
+    return voice | (_around(voice, EDGE, np.max) & (level > _smooth(level, voice, phrases) - BELOW_NEAR))
 
 
 def _into_pause(spoken: Steps) -> Floats:
