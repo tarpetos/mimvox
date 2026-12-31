@@ -1822,7 +1822,7 @@ fn scene_job_row(s: &mut AppState, kind: Kind, is_open: bool) {
     let film = std::env::temp_dir().join("game-tour.mp4");
     let params = json!({
         "path": film, "voice_id": voice, "target_language": "en", "model": "zonos", "output": "video",
-        "output_format": "mp3",
+        "keep_background": false, "output_format": "mp3",
     });
     let about = json!({ "mode": "dub", "to": "en", "audio_s": 2_940.0 });
     let dub = s.queue.add_job(job(Kind::Dub, "game-tour.mp4", "redub.dub", params, about), 0.0);

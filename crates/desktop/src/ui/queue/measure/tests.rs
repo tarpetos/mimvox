@@ -56,7 +56,7 @@ fn rows() -> (AppState, Folder) {
     };
     let params = json!({
         "path": film(&folder), "voice_id": "sage", "target_language": "en", "model": "zonos", "review": false,
-        "output": "video", "output_format": "mp3",
+        "output": "video", "keep_background": false, "output_format": "mp3",
     });
     let about = json!({ "mode": "dub", "audio_s": 2_940.0 });
     s.queue.add_job(job(Kind::Dub, "film.mp4", "redub.dub", params, about), 0.0);
