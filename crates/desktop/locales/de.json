@@ -2390,7 +2390,7 @@
   "cloud.normox_failed": "Es wurde nichts gesendet, weil Normox den Text nicht gelesen hat. {why} Drücken Sie erneut oder schalten Sie Normox aus.",
   "cloud.normox_reading": "Normox liest den Text. Es wird nichts gesendet, bis er ganz gelesen ist.",
   "cloud.normox_waits": "Es wurde nichts gesendet, weil Normox den Text erst lesen kann, wenn die Engine gestartet ist. Warten Sie darauf und drücken Sie erneut oder schalten Sie Normox aus.",
-  "cloud.too_many": "In der Cloud laufen bereits drei Aufträge.",
+  "cloud.too_many": "In der Cloud laufen bereits drei Aufträge. Warten Sie, bis einer fertig ist, und senden Sie dies dann erneut.",
   "cloud.too_large": "Das ist zu groß für die Cloud.",
   "cloud.chapter_too_long": "Das Kapitel „{title}“ ist zu lang für die Cloud. Teilen Sie es, oder wählen Sie MP3.",
   "cloud.chapter_too_long_split": "Das Kapitel „{title}“ ist zu lang für die Cloud. Teilen Sie es.",

@@ -2465,7 +2465,7 @@
   "cloud.normox_failed": "Nic se neodeslalo, protože Normox text nepřečetl. {why} Stiskněte znovu, nebo Normox vypněte.",
   "cloud.normox_reading": "Normox čte text. Dokud ho nepřečte celý, nic se neodešle.",
   "cloud.normox_waits": "Nic se neodeslalo, protože Normox může číst text až po spuštění jádra. Počkejte na to a stiskněte znovu, nebo Normox vypněte.",
-  "cloud.too_many": "V cloudu už běží tři úlohy.",
+  "cloud.too_many": "V cloudu už běží tři úlohy. Počkejte, až jedna skončí, a odešlete to znovu.",
   "cloud.too_large": "Tohle je pro cloud příliš velké.",
   "cloud.chapter_too_long": "Kapitola „{title}“ je pro cloud příliš dlouhá. Rozdělte ji, nebo zvolte MP3.",
   "cloud.chapter_too_long_split": "Kapitola „{title}“ je pro cloud příliš dlouhá. Rozdělte ji.",

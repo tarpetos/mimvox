@@ -2390,7 +2390,7 @@
   "cloud.normox_failed": "Normox metni okuyamadığı için hiçbir şey gönderilmedi. {why} Yeniden basın veya Normox'u kapatın.",
   "cloud.normox_reading": "Normox metni okuyor. Tamamını okuyana kadar hiçbir şey gönderilmez.",
   "cloud.normox_waits": "Normox metni ancak motor başladıktan sonra okuyabildiği için hiçbir şey gönderilmedi. Bekleyip yeniden basın veya Normox'u kapatın.",
-  "cloud.too_many": "Bulutta zaten üç iş çalışıyor.",
+  "cloud.too_many": "Bulutta zaten üç iş çalışıyor. Birinin bitmesini bekleyin, sonra bunu yeniden gönderin.",
   "cloud.too_large": "Bu, bulut için çok büyük.",
   "cloud.chapter_too_long": "\"{title}\" bölümü bulut için çok uzun. Bölümü ayırın ya da MP3 seçin.",
   "cloud.chapter_too_long_split": "\"{title}\" bölümü bulut için çok uzun. Bölümü ayırın.",

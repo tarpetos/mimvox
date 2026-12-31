@@ -881,13 +881,15 @@ fn finish(s: &mut AppState, item: &Item) {
     }
 }
 
-/// A row that was sent ends, and the server was never asked to start its job: it is the row of this computer again. A
-/// `note` says that the job goes on.
+/// A row that was sent ends, and the server was never asked to start its job: it is the row of this computer again. So
+/// is a text from Speak that the server never took. A `note` says that the job goes on.
 fn comes_back(s: &mut AppState, item: &Item) -> bool {
-    let Some(away) = item.away.as_ref().filter(|away| away.was.is_some() && !away.starting) else {
-        return false;
-    };
+    let Some(away) = item.away.as_ref().filter(|away| !away.starting) else { return false };
     let known = s.cloud.desk.known(item);
+    let has_failed = known.over.as_ref().is_some_and(|over| over.failed.is_some());
+    if away.was.is_none() && (item.kind != Kind::Speak || away.job.is_some() || !has_failed) {
+        return false;
+    }
     let Some(over) = known.over.take_if(|over| !over.leaves && over.note.is_none()) else { return false };
     let why = away.fault.clone().or(over.failed);
     s.queue.comes_back(item.id, why.clone());

@@ -2315,7 +2315,7 @@
   "cloud.normox_failed": "Normox가 텍스트를 읽지 못해 아무것도 보내지 않았습니다. {why} 다시 누르거나 Normox를 끄십시오.",
   "cloud.normox_reading": "Normox가 텍스트를 읽고 있습니다. 모두 읽을 때까지 아무것도 보내지 않습니다.",
   "cloud.normox_waits": "Normox는 엔진이 시작된 후에만 텍스트를 읽을 수 있어 아무것도 보내지 않았습니다. 기다렸다가 다시 누르거나 Normox를 끄십시오.",
-  "cloud.too_many": "클라우드에서 이미 작업 세 개가 실행 중입니다.",
+  "cloud.too_many": "클라우드에서 이미 작업 세 개가 실행 중입니다. 하나가 끝날 때까지 기다린 다음 다시 보내십시오.",
   "cloud.too_large": "클라우드에서 처리하기에는 너무 큽니다.",
   "cloud.chapter_too_long": "'{title}' 챕터는 클라우드에서 처리하기에는 너무 깁니다. 나누거나 MP3를 선택하세요.",
   "cloud.chapter_too_long_split": "'{title}' 챕터는 클라우드에서 처리하기에는 너무 깁니다. 나누세요.",

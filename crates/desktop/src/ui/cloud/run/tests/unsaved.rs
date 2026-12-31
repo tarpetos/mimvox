@@ -261,7 +261,8 @@ fn without_a_job_the_item_fails_after_one_request() {
             t.steps();
             t.later();
             assert_eq!(t.error(id), (Status::Failed, Some(why)), "{kind:?}");
-            assert_eq!((t.log(), t.due(), &t.away(id).job), (vec!["take".to_owned()], vec![], &None));
+            let job = t.item(id).away.as_ref().and_then(|away| away.job.as_ref());
+            assert_eq!((t.log(), t.due(), job), (vec!["take".to_owned()], vec![], None));
         });
     }
 }

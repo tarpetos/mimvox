@@ -2465,7 +2465,7 @@
   "cloud.normox_failed": "Niczego nie wysłano, ponieważ Normox nie odczytał tekstu. {why} Naciśnij ponownie albo wyłącz Normox.",
   "cloud.normox_reading": "Normox czyta tekst. Nic nie zostanie wysłane, dopóki nie przeczyta całości.",
   "cloud.normox_waits": "Niczego nie wysłano, ponieważ Normox może odczytać tekst dopiero po uruchomieniu silnika. Poczekaj i naciśnij ponownie albo wyłącz Normox.",
-  "cloud.too_many": "W chmurze działają już trzy zadania.",
+  "cloud.too_many": "W chmurze działają już trzy zadania. Poczekaj, aż jedno się skończy, i wyślij to ponownie.",
   "cloud.too_large": "To jest za duże dla chmury.",
   "cloud.chapter_too_long": "Rozdział „{title}” jest za długi dla chmury. Podziel go albo wybierz MP3.",
   "cloud.chapter_too_long_split": "Rozdział „{title}” jest za długi dla chmury. Podziel go.",

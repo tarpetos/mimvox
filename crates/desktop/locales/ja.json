@@ -2315,7 +2315,7 @@
   "cloud.normox_failed": "Normox がテキストを読み取れなかったため、何も送信されませんでした。{why} もう一度押すか、Normox をオフにしてください。",
   "cloud.normox_reading": "Normox がテキストを読み取っています。すべて読み終わるまで何も送信されません。",
   "cloud.normox_waits": "Normox はエンジンの起動後にしかテキストを読み取れないため、何も送信されませんでした。起動を待ってもう一度押すか、Normox をオフにしてください。",
-  "cloud.too_many": "クラウドではすでに3件のジョブが実行中です。",
+  "cloud.too_many": "クラウドではすでに3件のジョブが実行中です。1件が終わるまで待ってから、もう一度送信してください。",
   "cloud.too_large": "クラウドで扱うには大きすぎます。",
   "cloud.chapter_too_long": "「{title}」の章はクラウドで扱うには長すぎます。章を分割するか、MP3を選んでください。",
   "cloud.chapter_too_long_split": "「{title}」の章はクラウドで扱うには長すぎます。章を分割してください。",

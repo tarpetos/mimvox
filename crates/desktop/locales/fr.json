@@ -2390,7 +2390,7 @@
   "cloud.normox_failed": "Rien n'a été envoyé, car Normox n'a pas lu le texte. {why} Appuyez à nouveau ou désactivez Normox.",
   "cloud.normox_reading": "Normox lit le texte. Rien n'est envoyé tant qu'il ne l'a pas lu en entier.",
   "cloud.normox_waits": "Rien n'a été envoyé, car Normox ne peut lire le texte qu'une fois le moteur démarré. Attendez, puis appuyez à nouveau, ou désactivez Normox.",
-  "cloud.too_many": "Trois tâches sont déjà en cours dans le cloud.",
+  "cloud.too_many": "Trois tâches sont déjà en cours dans le cloud. Attendez que l'une d'elles se termine, puis renvoyez celle-ci.",
   "cloud.too_large": "C'est trop volumineux pour le cloud.",
   "cloud.chapter_too_long": "Le chapitre « {title} » est trop long pour le cloud. Coupez-le ou choisissez MP3.",
   "cloud.chapter_too_long_split": "Le chapitre « {title} » est trop long pour le cloud. Coupez-le.",

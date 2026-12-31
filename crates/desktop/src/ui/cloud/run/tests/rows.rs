@@ -277,6 +277,31 @@ fn a_row_that_is_refused_has_failed_with_its_content_and_says_why() {
 }
 
 #[test]
+fn a_text_from_speak_that_is_refused_can_be_sent_again_from_its_row() {
+    let mut t = Stage::new("speak-refused");
+    let said = "A long text. ".repeat(200).trim().to_owned();
+    let id = super::super::super::add(&mut t.s, new(&said), draft_of(&said), &OFFER).unwrap();
+    t.settle();
+    t.pack(id);
+    t.fake.takes.borrow_mut().push_back(Err(Refused::TooMany));
+    t.steps();
+    let why = "Three cloud jobs are running already. Wait until one ends, then send this again.";
+    let item = t.item(id);
+    assert_eq!((item.status, item.unsent.as_deref(), item.away.is_none()), (Status::Failed, Some(why), true));
+    assert_eq!((&item.text, &item.params["text"]), (&said, &json!(said)));
+    assert_eq!(toasts(&t), [format!("Not sent to the cloud, and it cost nothing. {why}")]);
+    assert!(!queue::pump(&mut t.s), "it does not start here by itself");
+    let keys = row_of(&mut t, id).0;
+    for key in ["queue-send", "queue-retry", "queue-remove"] {
+        assert!(keys.contains(&format!("{key}-{id}")), "{key}: {keys:?}");
+    }
+    press(&mut t, id);
+    start(&mut t, id);
+    assert_eq!((t.item(id).status, t.away(id).phase), (Status::Running, Phase::Starting));
+    assert_eq!(t.s.queue.items.len(), 1);
+}
+
+#[test]
 fn each_kind_is_said_to_be_sent_only_once_the_server_has_taken_it() {
     for (at, make) in KINDS.into_iter().enumerate() {
         let (mut t, id, was) = sent(&format!("said-{at}"), make);

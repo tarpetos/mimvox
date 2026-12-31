@@ -2315,7 +2315,7 @@
   "cloud.normox_failed": "Normox 未能读取文本，因此没有发送任何内容。{why} 请再按一次，或关闭 Normox。",
   "cloud.normox_reading": "Normox 正在读取文本。全部读完之前不会发送任何内容。",
   "cloud.normox_waits": "Normox 只有在引擎启动后才能读取文本，因此没有发送任何内容。请等待启动后再按一次，或关闭 Normox。",
-  "cloud.too_many": "云端已有三个任务在运行。",
+  "cloud.too_many": "云端已有三个任务在运行。请等其中一个结束后再重新发送。",
   "cloud.too_large": "内容过大，云端无法处理。",
   "cloud.chapter_too_long": "“{title}”这一章对云端来说太长。请拆分这一章，或选择 MP3。",
   "cloud.chapter_too_long_split": "“{title}”这一章对云端来说太长。请拆分这一章。",

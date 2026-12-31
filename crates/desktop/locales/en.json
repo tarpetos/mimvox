@@ -2390,7 +2390,7 @@
   "cloud.normox_failed": "Nothing was sent, because Normox did not read the text. {why} Press again, or turn Normox off.",
   "cloud.normox_reading": "Normox is reading the text. Nothing is sent until it has read all of it.",
   "cloud.normox_waits": "Nothing was sent, because Normox can read the text only once the engine has started. Wait for that and press again, or turn Normox off.",
-  "cloud.too_many": "Three cloud jobs are running already.",
+  "cloud.too_many": "Three cloud jobs are running already. Wait until one ends, then send this again.",
   "cloud.too_large": "This is too large for the cloud.",
   "cloud.chapter_too_long": "The chapter \"{title}\" is too long for the cloud. Split it, or choose MP3.",
   "cloud.chapter_too_long_split": "The chapter \"{title}\" is too long for the cloud. Split it.",

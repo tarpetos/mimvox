@@ -425,7 +425,8 @@ impl Stage {
     }
 
     fn error(&self, id: u64) -> (Status, Option<&str>) {
-        (self.item(id).status, self.item(id).error.as_deref())
+        let item = self.item(id);
+        (item.status, item.error.as_deref().or(item.unsent.as_deref()))
     }
 }
 
@@ -768,7 +769,7 @@ fn a_text_too_long_to_be_one_file_is_not_sold() {
 fn a_refused_take_fails_the_item_and_spends_nothing() {
     for (refused, said) in [
         (Refused::NoCredits { balance: 3 }, "Not enough credits: you have 3."),
-        (Refused::TooMany, "Three cloud jobs are running already."),
+        (Refused::TooMany, "Three cloud jobs are running already. Wait until one ends, then send this again."),
         (Refused::Closed, "The cloud is closed for now."),
         (Refused::NoMachine, "The cloud is busy. Try again later."),
         (Refused::NotActive, "The licence is in use on another computer."),
@@ -818,7 +819,7 @@ fn a_changed_price_asks_for_the_prices_again() {
     t.steps();
     assert_eq!(t.error(id), (Status::Failed, Some("The price changed. Choose again.")));
     assert_eq!((t.s.cloud.asked, t.s.cloud.prices.is_none()), (asked + 1, true));
-    assert_eq!(toasts(&t), ["The price changed. Choose again."]);
+    assert_eq!(toasts(&t), ["Not sent to the cloud, and it cost nothing. The price changed. Choose again."]);
 }
 
 #[test]
