@@ -2389,10 +2389,14 @@ fn from_label(code: &str) -> String {
 
 fn foreign_note(s: &AppState, to: &str) -> Option<String> {
     let v = shell::active_voice(s)?;
-    if v.lang() == lang::base(to) || !speak::copies_accent(s, to) {
+    let unclear = speak::voice_unclear(s, v, to);
+    if v.lang() == lang::base(to) || !unclear && !speak::copies_accent(s, to) {
         return None;
     }
     let (rec, target) = (lang::name(v.lang()), lang::name(to));
+    if unclear {
+        return Some(tf("speak.voice_unclear", &[("recorded", &rec), ("lang", &target)]));
+    }
     if speak::accent_param(s, to).is_some() {
         return None;
     }

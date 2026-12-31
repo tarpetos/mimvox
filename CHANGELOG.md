@@ -11,6 +11,9 @@
 * **A voice from a recording under ten seconds speaks at once:** Mimvox called such a voice ready, but then said that it
   had no recording yet. Three seconds of speech are now enough. A voice you already made this way works once you choose
   it and open **Manage voices**.
+* **A warning before ZONOS3-Mini reads a text nobody understands:** this can happen when the voice speaks another
+  language than the text, such as an English voice with a Ukrainian text. Speak and Edit now say so and suggest a
+  reference clip in the language of the text or another model.
 
 ## 0.14.1
 

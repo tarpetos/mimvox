@@ -1744,6 +1744,12 @@ pub fn copies_accent(s: &AppState, code: &str) -> bool {
     copies(s, &reads(s, code))
 }
 
+/// ZONOS3-Mini is not told the language: with an English voice, 20 of a Ukrainian text's 335 words were heard, with a
+/// Ukrainian voice 304. English was fine with other voices (#391).
+pub(super) fn voice_unclear(s: &AppState, v: &VoiceInfo, code: &str) -> bool {
+    lang::base(code) != "en" && !v.has_reference_in(code) && reads(s, code) == "zonos"
+}
+
 fn copies(s: &AppState, model: &str) -> bool {
     voicemodels::known(s, model).is_none_or(voicemodels::Known::copies_accent)
 }
@@ -2264,14 +2270,19 @@ fn language_row(s: &AppState, p: Palette) -> El {
         ));
     }
     // HolosTTS takes only the timbre from the reference clip, never its accent: a clip in another language is fine.
-    if let Some(v) = voice.filter(|v| v.lang() != code && !exact_ukrainian(s) && copies_accent(s, &code)) {
+    if let Some(v) = voice
+        .filter(|v| v.lang() != code && !exact_ukrainian(s) && (copies_accent(s, &code) || voice_unclear(s, v, &code)))
+    {
         let (rec, target) = (lang::name(v.lang()), lang::name(&code));
         let has_ref = v.references.contains(&code);
         if accent_applies(s, &code) {
             // The Accent choice below says what happens and offers the English clip.
             return c;
         }
-        let hint = if has_ref && v.designed {
+        let unclear = voice_unclear(s, v, &code);
+        let hint = if unclear {
+            tf("speak.voice_unclear", &[("recorded", &rec), ("lang", &target)])
+        } else if has_ref && v.designed {
             tf("speak.designed_has_ref", &[("recorded", &rec), ("lang", &target)])
         } else if has_ref {
             tf("speak.recorded_in_has_ref", &[("recorded", &rec), ("lang", &target)])
@@ -2286,9 +2297,9 @@ fn language_row(s: &AppState, p: Palette) -> El {
             .gap(8.0)
             .padding(10.0)
             .radius(super::theme::radius::CONTROL)
-            .fill(p.accent.alpha(0.07))
-            .border(1.0, p.accent.alpha(0.2))
-            .child(text(hint).font(ty::CAPTION).color(p.text_dim).wrap());
+            .fill(if unclear { p.warn.alpha(0.08) } else { p.accent.alpha(0.07) })
+            .border(1.0, if unclear { p.warn.alpha(0.25) } else { p.accent.alpha(0.2) })
+            .child(text(hint).font(ty::CAPTION).color(if unclear { p.warn } else { p.text_dim }).wrap());
         if !has_ref && v.designed {
             if super::refclip::can_make(s, v, &code) {
                 box_ = box_.child(super::refclip::make_offer(s, p, "speak-lang-make", &code));
@@ -4172,6 +4183,24 @@ pub(super) mod away_tests {
 
     pub fn raise_the_price(s: &mut AppState) {
         s.cloud.prices.as_mut().unwrap().rows[0].per_million[0] = 30_000;
+    }
+
+    #[test]
+    fn zonos_warns_of_a_voice_in_another_language_than_the_text() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let hint = |code: &str, change: fn(&mut AppState)| {
+            let mut s = ready("Привіт.");
+            s.speak.languages.insert("me".into(), code.into());
+            change(&mut s);
+            said(&window(s), "speak-lang-hint").join(" ")
+        };
+        assert!(hint("uk", |_| ()).contains("The voice is in English: this model may read Ukrainian"));
+        assert!(hint("uk", |s| s.speak.in_cloud = false).contains("this model may read Ukrainian"));
+        assert_eq!(hint("en", |_| ()), "");
+        let with_clip = |s: &mut AppState| {
+            s.shell.voices.iter_mut().for_each(|v| v.references.push("uk".into()));
+        };
+        assert_eq!(hint("uk", with_clip), "");
     }
 
     #[test]

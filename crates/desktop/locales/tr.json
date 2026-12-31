@@ -522,6 +522,7 @@
   "speak.recorded_in_has_ref": "Ses {recorded} kaydedildi. Aksanı {lang} referans klibiniz belirler.",
   "speak.recorded_in_no_ref": "Ses {recorded} kaydedildi: tını korunur, {lang} bir referans klibi aksanı iyileştirir.",
   "speak.designed_no_ref": "Ses {recorded} oluşturuldu: {lang} konuşurken bu aksan kalabilir. Aynı sesle yapılan bir {lang} klibi onu giderir.",
+  "speak.voice_unclear": "Sesin dili: {recorded}. Bu model bu sesle metni ({lang}) anlaşılmaz okuyabilir. {lang} bir referans klibi ekleyin ya da başka bir model seçin.",
   "speak.designed_has_ref": "Ses {recorded} oluşturuldu. Aksanı {lang} klibiniz belirler.",
   "speak.record_reference": "{lang} referans kaydet",
   "speak.summary_own_not_set_up": "Kayıtlarım gibi · anadil aksanı henüz kurulmadı",
