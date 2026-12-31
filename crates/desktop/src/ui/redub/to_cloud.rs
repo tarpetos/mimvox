@@ -4,7 +4,7 @@ use super::*;
 use crate::ui::cloud::Lack;
 use crate::ui::queue::Item as Row;
 use crate::ui::queue::measure::{self, Found, Measure};
-use crate::ui::queue::to_cloud::{Job, check_voices, model_of};
+use crate::ui::queue::to_cloud::{Job, check_voices, cloud_model};
 
 pub(in crate::ui) static ROW: Job = Job {
     is_whole: |_| true,
@@ -95,7 +95,7 @@ fn model(s: &AppState, row: &Row) -> Result<String, Lack> {
         return Err(t("redub.dub_needs_translation").into());
     }
     seconds(s, row)?;
-    Ok(model_of(s, row))
+    Ok(cloud_model(s, row))
 }
 
 pub(in crate::ui) fn demo_film(seconds: f32) -> Found {
