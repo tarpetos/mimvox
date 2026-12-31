@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+* **La nube de Mimvox:** tarjetas gráficas alquiladas pueden crear ahora por ti un texto largo, un libro, un doblaje o
+  el entrenamiento de una voz, mientras tu ordenador queda libre. Elige **Nube** en **Dónde crearlo**, junto a
+  **Generar** o en una fila que espera en la **Cola**. Antes de enviar nada ves el precio en créditos y cuánto tarda más
+  o menos, para un máximo de tres velocidades. Funciona en el modo comercial, con una licencia de [nuestra
+  web](https://hevlich.com/mimvox/commercial) y créditos prepagados, para textos de 2.000 caracteres o más y doblajes de
+  un minuto o más. Cada licencia recibe 300 créditos gratis para probar la nube. La versión del Mac App Store no la
+  tiene.
+* **Tú decides qué va a la nube:** todo se crea en tu propio ordenador, salvo que envíes un trabajo a la nube. Entonces
+  el texto, el archivo o las grabaciones de ese trabajo y su voz van a servidores que Mimvox alquila. Allí se borran
+  cuando el trabajo termina, y el resultado cuando tu ordenador lo tiene, o después de un día. La [página de
+  privacidad](https://hevlich.com/mimvox/privacy) lo explica todo. Tus créditos solo quedan reservados hasta que empieza
+  el trabajo, y vuelven si ninguna tarjeta gráfica queda libre a tiempo.
+* **Los doblajes hechos en la nube aún no llevan música de fondo:** para conservar la música, haz el doblaje en tu
+  ordenador. En la nube, un doblaje no necesita ningún modelo de voz ni el módulo **Traducción** en tu ordenador, y para
+  un doblaje al ucraniano **Auto** elige dots.tts.
+* **ZONOS3-Small, un modelo de voz para tarjetas gráficas muy grandes:** habla los 70 idiomas según su creador y
+  funciona en el modo comercial. Necesita Linux y una tarjeta gráfica de la clase NVIDIA H100, así que la mayoría de los
+  ordenadores no puede ejecutarlo, pero la nube sí. Donde no puede funcionar, aparece atenuado en las listas. Es el
+  último de la lista **Modelo**, con la marca **Muy pesado**, y **Auto** no lo elige en tu ordenador. La opción
+  **Modelo** aparece ahora también cuando solo hay un modelo instalado.
 * **Ninguna ventana de error al cerrar Mimvox pronto:** si lo cerrabas mientras aún medía el tamaño de sus partes,
   Windows podía mostrar un error de `uv.exe`. Ya no ocurre.
 * **dots.tts respira más bajo:** a menudo tomaba aire con fuerza entre dos frases. Mimvox reduce ahora esas
@@ -15,8 +35,10 @@
   iba apagando en una larga. Ahora «Hablar» y «Libro» igualan el volumen de toda la voz con cualquier modelo. Solo una
   frase con signo de exclamación suena un poco más fuerte, `[shout]` sigue fuerte y `[whisper]` sigue bajo.
 * **Menos palabras omitidas:** a veces un modelo de voz se detenía mucho antes del final del texto y a un doblaje le
-  faltaban algunas frases. Mimvox ahora lo nota y vuelve a crear ese fragmento, si hace falta frase por frase. OmniVoice
-  no se comprueba.
+  faltaban algunas frases. Mimvox ahora lo nota y vuelve a crear ese fragmento, si hace falta frase por frase. Si la voz
+  sigue siendo demasiado corta para su texto, un mensaje y la entrada de la cola indican los lugares, tanto en
+  resultados de este ordenador como de la nube. En un libro también se vuelve a crear ese fragmento, pero ningún mensaje
+  indica el lugar. OmniVoice no se comprueba.
 * **Una voz hecha con una grabación de menos de diez segundos habla enseguida:** Mimvox decía que esa voz estaba lista,
   pero luego avisaba de que aún no tenía ninguna grabación. Ahora bastan tres segundos de habla. Una voz que ya creaste
   así funciona en cuanto la eliges y abres **Gestionar voces**.
@@ -24,14 +46,13 @@
   quedaban varios segundos de silencio tras un fragmento de varias frases. Ahora ese tiempo se reparte en las pausas
   entre las frases, que así empiezan más cerca del original. Además, todos los fragmentos suenan igual de fuerte y
   `[whisper]` sigue bajo.
-* **Mimvox dice dónde pueden faltar palabras:** si la voz sigue siendo demasiado corta para su texto, un mensaje y la
-  entrada de la cola indican los lugares, tanto en resultados de este ordenador como de la nube.
 * **Un aviso antes de que ZONOS3-Mini lea un texto de forma incomprensible:** puede ocurrir cuando la voz habla un
   idioma distinto del texto, como una voz inglesa con un texto ucraniano. **Hablar** y **Editar** ahora lo avisan y
   proponen un clip de referencia en el idioma del texto u otro modelo.
 * **Una instalación nueva ocupa menos espacio:** de los modelos de clonación de voz, al principio ahora solo está
   marcado OmniVoice; marca otros ahí mismo o instálalos más tarde. Lo que ya está instalado se queda. En esa lista,
-  OmniVoice y «Voz en ucraniano» indican ahora que son solo para uso no comercial.
+  OmniVoice y «Voz en ucraniano» indican ahora que son solo para uso no comercial. Si solo la nube va a generar tu voz,
+  marca **Ningún modelo de voz por ahora**.
 * **Chatterbox se detiene tras la última palabra:** a menudo seguía hasta tres segundos con ruido o palabras inventadas
   después de una frase. Mimvox corta ahora el habla en la pausa que sigue a la última palabra y vuelve a crear la frase
   cuando no hay tal pausa.
@@ -42,6 +63,18 @@
   Mimvox aconsejaba leer todo el texto para obtener el mejor resultado. Ahora solo lo dice de lo que grabas en la app.
 * **Abrir la instalación ya no hace que Windows instale un Python:** en un equipo con el gestor de instalación de Python
   pero sin Python, Windows instalaba uno en cuanto se abría la instalación. Mimvox no lo necesita: trae el suyo.
+* **Un doblaje sigue el idioma que habla:** cuando **Editar** aún tenía una transcripción en otro idioma, ese idioma
+  decidía qué modelo de voz hablaba y si Normox leía los números. Ahora decide el idioma al que doblas.
+* **Sin falsos errores de OmniVoice en el modo comercial:** OmniVoice no se usa en el modo comercial, y la aplicación lo
+  mostraba allí como fallido o ausente. Ya no lo hace.
+* **El archivo de licencia tiene su propio icono:** un archivo `.mvxlic` se muestra ahora como una página con el icono
+  de Mimvox y un sello dorado. Un doble clic lo abre en Mimvox, como antes.
+* **Los botones se quedan en su sitio:** **Autoplay** mantiene su ancho cuando lo cambias. En **Hablar**, **Libro** y
+  **Editar** los botones quedan junto a su texto y solo pasan debajo en una ventana pequeña.
+* **Para programas y asistentes de IA:** `book.take` pone un archivo de capítulo terminado en un libro, y
+  `book.settings` acepta `skip`, los capítulos que se dejan fuera. `hello` enumera los modelos de voz que no están
+  instalados y dice si este ordenador puede ejecutarlos. Un error `not_ready` nombra la parte que falta, por ejemplo
+  `whisper_missing`.
 
 ## 0.14.1
 
