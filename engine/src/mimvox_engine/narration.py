@@ -35,8 +35,7 @@ TARGET_LUFS = -18.0
 PEAK_DBFS = -1.0
 MAX_GAIN_DB = 18.0
 
-LOUDNESS_OUTLIER_DB = 4.0  # a segment this far from the running median is made again (once)
-PITCH_OUTLIER_ST = 4.0
+PITCH_OUTLIER_ST = 4.0  # a segment this far from the running median is made again (once)
 RATE_RANGE = (0.62, 1.6)  # seconds per character relative to the running median (outside: words skipped / babble)
 LEVEL_TOLERANCE_DB = 1.5  # level steps within this stay (natural dynamics); larger ones are pulled back to it
 LEVEL_MAX_FIX_DB = 6.0
@@ -303,13 +302,8 @@ class Judge:
         """How far ``m`` is from the running medians (1.0 = at an outlier limit) and the limits it passes."""
         if m["chars"] < JUDGE_MIN_CHARS or len(self.hist) < JUDGE_MIN_HISTORY:
             return 0.0, []
-        lm, fm, sm = self.medians()
+        _, fm, sm = self.medians()
         score, why = 0.0, []
-        if lm is not None and m.get("lufs") is not None:
-            d = abs(m["lufs"] - lm) / LOUDNESS_OUTLIER_DB
-            score = max(score, d)
-            if d > 1:
-                why.append(f"loudness {m['lufs'] - lm:+.1f} dB")
         if fm and m.get("f0"):
             d = abs(12 * math.log2(m["f0"] / fm)) / PITCH_OUTLIER_ST
             score = max(score, d)

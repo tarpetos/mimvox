@@ -23,8 +23,6 @@ FRAMES_PER_S = 15
 # The rows of zonos_styles.npy, mixed from Zyphra's published directions. Happy and angry leave out most of the loud
 # one, or they shout too; sad leaves out happy and angry. A stronger sad ends in silence.
 STYLES = ("whisper", "shout", "sad", "happy", "angry")
-# RMS of speech: the model fades within a take, and every take starts at another level.
-LEVELS = {"whisper": 0.05, "shout": 0.14}
 _voice = {"key": None, "embedding": None}
 _state = {"decoder": None, "styles": None}
 
@@ -118,7 +116,7 @@ def speak(model, text, lang, prompt, req):
 
     def finish(x):
         x = _whisper(x, sr) if req.get("style") == "whisper" else x
-        return level.even(x, sr, LEVELS.get(req.get("style"), level.LEVEL))
+        return level.even(x, sr, text, req.get("style"))
 
     # A slow Japanese voice took up to 0.31 s a character: at 0.2 its takes were cut off in the middle.
     letter = 0.45 if lang in ("ja", "ko", "zh") else 0.2
@@ -140,8 +138,8 @@ def speak(model, text, lang, prompt, req):
             direction.mul_(0.7)  # a style, sad above all, makes silence likelier on a line of a few words
         return x
 
-    if not short:
-        return finish(take()), sr
+    if not short:  # in one take of 38 the voice faded by 36 dB
+        return finish(take() if req.get("style") == "whisper" else level.steady(take, sr)), sr
     # The model learned from sentences: after a few words it may pause, then repeat them or babble. The pace stops most
     # of that (77 % of such takes were right, 50 % without it), and the middle of three cut at the pause the rest.
     return finish(sorted((_until_pause(take(), sr, text, steps) for _ in range(3)), key=len)[1]), sr

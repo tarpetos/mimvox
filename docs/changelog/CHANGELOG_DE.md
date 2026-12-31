@@ -5,6 +5,9 @@
 * **Der Hinweis auf die Sprache kommt auch im kommerziellen Modus:** „Sprechen“ wies nicht darauf hin, dass ein Text in
   einer anderen Sprache als der gewählten ist, wenn kein installiertes Stimmmodell diese Sprache kommerziell lesen
   durfte. Jetzt kommt der Hinweis in jedem Modus. Auch ein Buch in einer solchen Sprache wird erkannt.
+* **Jeder Satz ist gleich laut:** Manche Modelle lasen einen Satz viel leiser als den anderen oder ließen die Stimme
+  in einem langen Satz verklingen. „Sprechen“ und „Buch“ bringen jetzt alles Gesprochene auf dieselbe Lautstärke, mit
+  jedem Modell. Nur ein Satz mit Ausrufezeichen ist etwas lauter, `[shout]` bleibt laut und `[whisper]` leise.
 
 ## 0.14.1
 

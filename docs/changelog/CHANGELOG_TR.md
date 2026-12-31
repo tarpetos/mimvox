@@ -5,6 +5,9 @@
 * **Dil uyarısı Ticari modda da çalışıyor:** Yüklü ses modellerinden hiçbiri metnin dilini ticari kullanım için
   okuyamıyorsa **Konuşma**, metnin seçilenden başka bir dilde olduğunu bildirmiyordu. Artık her modda bildiriyor. Böyle
   bir dildeki kitap da tanınıyor.
+* **Her cümle aynı yükseklikte:** bazı modeller bir cümleyi diğerinden çok daha kısık okuyordu ya da ses uzun bir
+  cümlede giderek sönüyordu. “Konuşma” ve “Kitap” artık her modelde tüm konuşmayı aynı ses yüksekliğine getiriyor.
+  Yalnızca ünlem işaretli cümle biraz daha yüksek, `[shout]` yüksek ve `[whisper]` kısık kalıyor.
 
 ## 0.14.1
 

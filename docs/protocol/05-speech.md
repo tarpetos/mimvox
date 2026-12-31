@@ -53,6 +53,23 @@
     off, an item with the note whose result would need the licence is not sent until the mode is back; the items after it
     are.
 
+## One loudness
+Speak and books bring every segment to one loudness (`backends/even.py`), whichever model and computer made it: after the
+voice conversion and before the mark is put in, so the mark is not touched.
+- **Measured** on the steps of 10 ms that have a pitch, so pauses, breath and noise do not count: -20 dBFS (RMS). A step
+  more than 20 dB below the speech around it is no speech.
+- **The gain** is worked out for each phrase (speech between pauses of 0.25 s) and follows the voice over about 2 s within
+  it, so a voice that fades within a segment is lifted, by 40 dB at most, and single words keep their stress. In a pause
+  it goes back to 0 dB within 0.1 s.
+- **Exceptions**: a sentence with an exclamation mark is 2 dB louder, `[shout]` 3 dB louder and `[whisper]` 6 dB quieter.
+- **Peaks**, also those between the samples, stay under -3 dBFS.
+- **Not applied** to redub's lines, which are mixed at the loudness of the original, to takes of `voices.design`, which
+  have a loudness of their own, to converted recordings, to a voice's clips and recordings, and by a receiver, whose
+  blocks the host brings to the level. The two ZONOS3 workers do the same step by themselves, so their lines are even in
+  a dub too.
+- **A failed take**: where the voice of ZONOS3-Mini stays more than 20 dB below its loudest for 2 s or more, the worker
+  makes the take again, twice at most, and keeps the best of them.
+
 ## Ukrainian with exact stress (HolosTTS)
 
 With the optional `ukrainian` component installed and loaded, every Ukrainian segment (`language: "uk"` in
