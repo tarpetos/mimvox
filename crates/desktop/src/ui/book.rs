@@ -3695,14 +3695,15 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
             let said = [Some(t("book.hint_linked")), of_m4b];
             return said.into_iter().flatten().collect::<Vec<_>>().join(" ");
         }
-        tf(
-            "book.hint_read_by",
-            &[
-                ("voice", &voice),
-                ("lang", &super::lang::name(&super::speak::language(s))),
-                ("format", &super::formats::output_format(s).to_uppercase()),
-            ],
-        )
+        let args: [(&str, &dyn std::fmt::Display); 3] = [
+            ("voice", &voice),
+            ("lang", &super::lang::name(&super::speak::language(s))),
+            ("format", &super::formats::output_format(s).to_uppercase()),
+        ];
+        match s.book.m4b {
+            true => tf("book.hint_read_by_m4b", &args),
+            false => tf("book.hint_read_by", &args),
+        }
     };
     let starting = turn::starting(s);
     let read = match starting {
@@ -4050,9 +4051,11 @@ fn cast_view(s: &AppState, p: Palette) -> El {
 fn roles_view(s: &AppState, p: Palette) -> El {
     let blocker = generate_blocker(s);
     let roles = std::iter::once(Role::Narrator).chain(character_roles(s.book.voices, s.book.second).iter().copied());
+    let has_voice = |role| sample(s, role).is_some() || role_voice(s, role).is_some() && role_greyed(s, role).is_none();
+    let needs_voice = !roles.clone().all(has_voice);
     let mut c = col().key("book-roles").w_full().gap(6.0);
     for role in roles {
-        c = c.child(role_row(s, p, role, blocker.is_none())).children(samples::waits_line(s, p, role));
+        c = c.child(role_row(s, p, role, blocker.as_deref())).children(samples::waits_line(s, p, role));
     }
     if in_cloud(s).is_some() {
         return c;
@@ -4060,13 +4063,15 @@ fn roles_view(s: &AppState, p: Palette) -> El {
     if reading_locked(s) {
         return c.child(text(t("book.locked")).font(ty::CAPTION).color(p.text_faint).wrap());
     }
-    if let Some(why) = blocker {
+    let has_designer = role_designer(s, &book_language(s)).is_some();
+    if let Some(why) = blocker.filter(|_| has_designer || needs_voice) {
         c = c.child(text(why).font(ty::CAPTION).color(p.warn).wrap());
     }
     c
 }
 
-fn role_row(s: &AppState, p: Palette, role: Role, can: bool) -> El {
+/// `no_new`: why no new voice can be made for the role.
+fn role_row(s: &AppState, p: Palette, role: Role, no_new: Option<&str>) -> El {
     let c = &s.book.cast;
     let voice = role_voice(s, role);
     let name = if sample(s, role).is_some() {
@@ -4126,16 +4131,17 @@ fn role_row(s: &AppState, p: Palette, role: Role, can: bool) -> El {
     if let Some(remove) = samples::take_back(s, p, role) {
         return r.child(remove);
     }
-    r.child(
-        Button::new(samples::button_text(s, making))
-            .secondary()
-            .small()
-            .icon(&icons::SPARKLE)
-            .key(format!("book-role-gen-{}", role.id()))
-            .disabled(!can || busy || !matches!(s.shell.engine, EngineStatus::Ready { .. }))
-            .on_press(move |s| s.book.gender_menu = Some(role))
-            .build(p),
-    )
+    let generate = Button::new(samples::button_text(s, making))
+        .secondary()
+        .small()
+        .icon(&icons::SPARKLE)
+        .key(format!("book-role-gen-{}", role.id()))
+        .disabled(no_new.is_some() || busy || !matches!(s.shell.engine, EngineStatus::Ready { .. }))
+        .on_press(move |s| s.book.gender_menu = Some(role));
+    r.child(match no_new {
+        Some(why) => generate.help(why).build(p),
+        None => generate.build(p),
+    })
 }
 
 fn role_making(s: &AppState, role: Role) -> bool {
@@ -6065,6 +6071,24 @@ mod commercial_tests {
             (role_designer(&s, &book_language(&s)), generate_blocker(&s)),
             (None, Some(t("book.gen_no_designer")))
         );
+        let says = |s: AppState| {
+            let text =
+                rune::text::TextSystem::new(&[crate::NOTO_REGULAR, crate::NOTO_BOLD], ("Noto Sans", "Noto Sans"));
+            let env = rune::runtime::Env::new(true, 1.0);
+            let mut rt = rune::runtime::Runtime::with_text(s, crate::ui::view, (1320.0, 2000.0), env, text);
+            rt.frame(0.0);
+            let all = rt.elements();
+            let button = all.iter().find(|e| e.key.as_deref() == Some("book-role-gen-narrator")).unwrap();
+            assert_eq!((button.focusable, &button.help), (false, &Some(t("book.gen_no_designer"))));
+            all.iter().any(|e| e.text.as_deref() == Some(&t("book.gen_no_designer")))
+        };
+        set_role_voice(&mut s, Role::Narrator, "pro");
+        assert!(role_voice(&s, Role::Narrator).is_some() && role_greyed(&s, Role::Narrator).is_none());
+        assert!(!says(s), "a voice is picked");
+        let mut s = scene("licence-greyed-books");
+        s.shell.speech_models.retain(|m| !matches!(m.id.as_str(), "voxcpm" | "qwen"));
+        s.shell.voices.clear();
+        assert!(says(s));
         let s = scene("licence-commercial-book");
         assert_eq!(role_designer(&s, &book_language(&s)).as_deref(), Some("omnivoice"), "Personal mode is as before");
     }
@@ -7635,6 +7659,18 @@ mod away_tests {
         click(&mut rt, "where");
         assert!(has(&rt, "book-where-cloud-0") && !has(&rt, "book-where-cloud-1"));
         assert_eq!(said(&rt, "book-where-under"), [ONE_MACHINE]);
+    }
+
+    #[test]
+    fn the_bar_names_the_m4b_only_when_one_is_to_be_made() {
+        let _heavy = heavy();
+        let mut rt = window(chosen());
+        for m4b in [false, true] {
+            rt.update(|s, _| s.book.m4b = m4b);
+            draw(&mut rt);
+            let bar = said(&rt, "book-bar").join(" ");
+            assert_eq!((bar.contains("one per chapter"), bar.contains("one M4B audiobook")), (true, m4b), "{bar}");
+        }
     }
 
     const AGAIN: &str = "This book is already in the Queue.";

@@ -1826,6 +1826,7 @@
   "book.left_out_gone.few": "{n} kapitoly této knihy nejsou přečtené a v tomto seznamu už nejsou.",
   "book.left_out_gone.other": "{n} kapitol této knihy není přečtených a v tomto seznamu už není.",
   "book.hint_read_by": "Čte {voice} · jazyk: {lang} · soubory {format}, jeden na kapitolu",
+  "book.hint_read_by_m4b": "Čte {voice} · jazyk: {lang} · soubory {format}, jeden na kapitolu, a jedna audiokniha M4B",
   "book.ready_to_read": "Připraveno ke čtení",
   "book.open_folder": "Otevřít složku",
   "book.starting": "Spouští se…",

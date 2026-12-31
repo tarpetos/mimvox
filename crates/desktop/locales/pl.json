@@ -1826,6 +1826,7 @@
   "book.left_out_gone.few": "{n} rozdziały tej książki nie są przeczytane i nie ma ich już na tej liście.",
   "book.left_out_gone.many": "{n} rozdziałów tej książki nie jest przeczytanych i nie ma ich już na tej liście.",
   "book.hint_read_by": "Głos: {voice} · język: {lang} · zapis do plików {format}, po jednym na rozdział",
+  "book.hint_read_by_m4b": "Głos: {voice} · język: {lang} · zapis do plików {format}, po jednym na rozdział, i do jednego audiobooka M4B",
   "book.ready_to_read": "Gotowe do czytania",
   "book.open_folder": "Otwórz folder",
   "book.starting": "Uruchamianie…",

@@ -1762,6 +1762,7 @@
   "book.left_out_gone.one": "{n} chapter of this book is not read and not in this list any more.",
   "book.left_out_gone.other": "{n} chapters of this book are not read and not in this list any more.",
   "book.hint_read_by": "Read by {voice} in {lang} · saved as {format} files, one per chapter",
+  "book.hint_read_by_m4b": "Read by {voice} in {lang} · saved as {format} files, one per chapter, and as one M4B audiobook",
   "book.ready_to_read": "Ready to read",
   "book.open_folder": "Open folder",
   "book.starting": "Starting…",

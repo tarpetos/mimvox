@@ -1698,6 +1698,7 @@
   "book.left_out.other": "この本の{n}章はまだ読み上げられていません。読み上げるにはチェックを入れてください。",
   "book.left_out_gone.other": "この本の{n}章は読み上げられておらず、もうこの一覧にありません。",
   "book.hint_read_by": "{voice}が{lang}で読み上げ · 章ごとに{format}ファイルとして保存",
+  "book.hint_read_by_m4b": "{voice}が{lang}で読み上げ · 章ごとの{format}ファイルと1つのM4Bオーディオブックとして保存",
   "book.ready_to_read": "読み上げの準備完了",
   "book.open_folder": "フォルダを開く",
   "book.starting": "開始中…",

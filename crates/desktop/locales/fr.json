@@ -1762,6 +1762,7 @@
   "book.left_out_gone.one": "{n} chapitre de ce livre n'est pas lu et n'est plus dans cette liste.",
   "book.left_out_gone.other": "{n} chapitres de ce livre ne sont pas lus et ne sont plus dans cette liste.",
   "book.hint_read_by": "Voix : {voice} · langue : {lang} · enregistré en fichiers {format}, un par chapitre",
+  "book.hint_read_by_m4b": "Voix : {voice} · langue : {lang} · enregistré en fichiers {format}, un par chapitre, et en un livre audio M4B",
   "book.ready_to_read": "Prêt pour la lecture",
   "book.open_folder": "Ouvrir le dossier",
   "book.starting": "Démarrage…",

@@ -1762,6 +1762,7 @@
   "book.left_out_gone.one": "Bu kitabın {n} bölümü okunmadı ve artık bu listede değil.",
   "book.left_out_gone.other": "Bu kitabın {n} bölümü okunmadı ve artık bu listede değil.",
   "book.hint_read_by": "Okuyan: {voice}, dil: {lang} · {format} dosyaları olarak kaydedilir, bölüm başına bir tane",
+  "book.hint_read_by_m4b": "Okuyan: {voice}, dil: {lang} · bölüm başına bir {format} dosyası ve tek bir M4B sesli kitap olarak kaydedilir",
   "book.ready_to_read": "Okumaya hazır",
   "book.open_folder": "Klasörü aç",
   "book.starting": "Başlatılıyor…",

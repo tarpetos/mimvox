@@ -1762,6 +1762,7 @@
   "book.left_out_gone.one": "{n} Kapitel dieses Buchs ist nicht gelesen und nicht mehr in dieser Liste.",
   "book.left_out_gone.other": "{n} Kapitel dieses Buchs sind nicht gelesen und nicht mehr in dieser Liste.",
   "book.hint_read_by": "Stimme: {voice} · Sprache: {lang} · gespeichert als {format}-Dateien, eine pro Kapitel",
+  "book.hint_read_by_m4b": "Stimme: {voice} · Sprache: {lang} · gespeichert als {format}-Dateien, eine pro Kapitel, und als ein M4B-Hörbuch",
   "book.ready_to_read": "Bereit zum Vorlesen",
   "book.open_folder": "Ordner öffnen",
   "book.starting": "Wird gestartet…",

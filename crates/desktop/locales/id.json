@@ -1698,6 +1698,7 @@
   "book.left_out.other": "{n} bab buku ini belum dibacakan. Centang untuk membacakannya.",
   "book.left_out_gone.other": "{n} bab buku ini belum dibacakan dan tidak ada lagi di daftar ini.",
   "book.hint_read_by": "Dibacakan oleh {voice} dalam {lang} · disimpan sebagai file {format}, satu per bab",
+  "book.hint_read_by_m4b": "Dibacakan oleh {voice} dalam {lang} · disimpan sebagai file {format}, satu per bab, dan sebagai satu buku audio M4B",
   "book.ready_to_read": "Siap dibacakan",
   "book.open_folder": "Buka folder",
   "book.starting": "Memulai…",

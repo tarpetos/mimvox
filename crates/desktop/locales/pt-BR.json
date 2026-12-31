@@ -1762,6 +1762,7 @@
   "book.left_out_gone.one": "{n} capítulo deste livro não foi lido e não está mais nesta lista.",
   "book.left_out_gone.other": "{n} capítulos deste livro não foram lidos e não estão mais nesta lista.",
   "book.hint_read_by": "Lido por {voice} em {lang} · salvo em arquivos {format}, um por capítulo",
+  "book.hint_read_by_m4b": "Lido por {voice} em {lang} · salvo em arquivos {format}, um por capítulo, e em um audiolivro M4B",
   "book.ready_to_read": "Pronto para ler",
   "book.open_folder": "Abrir pasta",
   "book.starting": "Iniciando…",
