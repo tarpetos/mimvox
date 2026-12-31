@@ -639,7 +639,10 @@ fn save_volume(s: &AppState) {
 
 pub(super) fn autoplay_button(s: &AppState, p: Palette) -> El {
     let on = s.settings.autoplay;
-    Button::new(if on { t("playbar.autoplay_on") } else { t("playbar.autoplay_off") })
+    let (label, other) = (t("playbar.autoplay_on"), t("playbar.autoplay_off"));
+    let (label, other) = if on { (label, other) } else { (other, label) };
+    Button::new(label)
+        .fits(other)
         .small()
         .secondary()
         .icon(if on { &icons::VOLUME } else { &VOLUME_OFF })

@@ -6,8 +6,8 @@ use super::away::{Where, pack};
 use super::cloud;
 use super::cloud::chooser::{self, Chooser, Order, Press};
 use super::components::{
-    Button, Tone, accent_glass, badge, empty_state, glass_card, glass_panel, icon_button, icon_button_if, icon_el,
-    icons, progress_bar, section_panel, segmented_help, status_dot, well,
+    Button, Tone, accent_glass, action_row, badge, empty_state, glass_card, glass_panel, icon_button, icon_button_if,
+    icon_el, icons, progress_bar, section_panel, segmented_help, status_dot, well,
 };
 use super::editor::{self, Editor};
 use super::formats;
@@ -3148,12 +3148,8 @@ fn action_bar(s: &AppState, p: Palette) -> El {
         .disabled(block.is_some())
         .on_press(start_primary)
         .build(p);
-    let line = |said: El| col().min_w(0.0).gap(2.0).child(said).children(queue_paused(s, p));
-    if let Some(chip) = chip {
-        let places = row().w_full().flex_wrap().justify_end().gap(12.0).center_y().child(chip).child(go);
-        return col().key("bar-idle").w_full().gap(12.0).child(line(voice_line).w_full()).child(places);
-    }
-    row().key("bar-idle").w_full().gap(20.0).center_y().child(line(voice_line).grow(1.0)).child(go)
+    let said = col().w_full().gap(2.0).child(voice_line).children(queue_paused(s, p));
+    action_row(said, chip.into_iter().chain([go])).key("bar-idle")
 }
 
 /// Why the queue paused itself: what is added here does not start.

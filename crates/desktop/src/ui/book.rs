@@ -10,8 +10,8 @@ use super::cloud::{
     chooser::{self, Chooser, Order, Press},
 };
 use super::components::{
-    Button, Tone, accent_glass, dropdown_chip, empty_state, glass_card, icon_button, icon_el, icons, popover,
-    progress_bar, progress_pieces, section_panel, segmented, status_dot,
+    Button, Tone, accent_glass, action_row, dropdown_chip, empty_state, glass_card, icon_button, icon_el, icons,
+    popover, progress_bar, progress_pieces, section_panel, segmented, status_dot,
 };
 use super::licence::{self, Item, Pick};
 use super::shell::{self, EngineStatus, VoiceInfo};
@@ -3716,9 +3716,8 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
                 .disabled(is_off || starting || s.book.link_req.is_some())
                 .on_press(read_book)
                 .build(p);
-            // Side by side they leave no room for the words in the smallest window, and above each other none for the
-            // chapters of a book with its progress.
-            let (here, above) = if linked.is_some() { (chip, None) } else { (None, chip) };
+            // A second line of buttons would leave no room for the chapters of a book with its progress.
+            let (here, beside) = if linked.is_some() { (chip, None) } else { (None, chip) };
             if here.is_some() {
                 least_h = BEGUN_CHAPTERS_H;
             }
@@ -3729,11 +3728,7 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
             let hint = (hint(block), if is_warned { p.warn } else { p.text_faint });
             let hints = voice.into_iter().chain([hint]).chain(dear).chain(no_card);
             let hints = hints.map(|(said, ink)| text(said).font(ty::CAPTION).color(ink).wrap()).collect();
-            let start = match above {
-                Some(chip) => col().gap(8.0).child(row().w_full().justify_end().child(chip)).child(start),
-                None => start,
-            };
-            still_bar(s, p, t("book.ready_to_read"), here, hints, vec![start])
+            still_bar(s, p, t("book.ready_to_read"), here, hints, beside.into_iter().chain([start]).collect())
         }
     };
     let mut c =
@@ -3791,8 +3786,13 @@ fn still_bar(s: &AppState, p: Palette, title: String, chip: Option<El>, hints: V
         }
         None => (None, Some(title), folder.map(|b| b.build(p))),
     };
-    let said = col().grow(1.0).min_w(0.0).gap(2.0).children(title).children(hints);
-    let bar = row().w_full().gap(16.0).center_y().child(said).children(folder).children(buttons);
+    let said = col().gap(2.0).children(title).children(hints);
+    let bar = if linked(s).is_some() {
+        let said = said.grow(1.0).min_w(0.0);
+        row().w_full().gap(16.0).center_y().child(said).children(folder).children(buttons)
+    } else {
+        action_row(said.w_full(), folder.into_iter().chain(buttons))
+    };
     col().key("book-bar").w_full().gap(2.0).children(above).child(bar)
 }
 

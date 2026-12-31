@@ -3138,6 +3138,20 @@ mod tests {
     }
 
     #[test]
+    fn the_autoplay_button_keeps_its_width_in_every_language() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = drawn(|s| s.screen = Screen::Queue);
+        for lang in Lang::ALL {
+            crate::i18n::set_for_thread(lang);
+            let [on, off] = [true, false].map(|on| {
+                rt.state.settings.autoplay = on;
+                (0..20).for_each(|_| _ = rt.frame(0.1));
+                rt.elements().into_iter().find(|e| e.key.as_deref() == Some("autoplay")).unwrap().rect[2]
+            });
+            assert_eq!(on, off, "{}", lang.code());
+        }
+    }
+    #[test]
     fn what_a_failed_try_left_in_the_player_is_not_the_item() {
         let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
         let mut rt = drawn(|s| {

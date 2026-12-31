@@ -360,6 +360,16 @@ fn sheen(p: Palette, r: f32) -> El {
     el().key("sheen").pin(Some(0.0), Some(0.0), Some(0.0), None).h(r * 4.0).inert().child(wash).child(line)
 }
 
+/// The least width of the words of an [`action_row`].
+const SAID_W: f32 = 260.0;
+
+/// Buttons beside what is said of them, or under it where they would leave the words too little room.
+pub fn action_row(said: El, buttons: impl IntoIterator<Item = El>) -> El {
+    let buttons = row().shrink().flex_wrap().justify_end().gap(12.0).center_y().children(buttons);
+    let said = col().grow(1.0).min_w(SAID_W).child(said);
+    row().w_full().flex_wrap().justify_end().gap(12.0).center_y().child(said).child(buttons)
+}
+
 pub fn empty_state(p: Palette, glyph: &'static Icon, title: &str, subtitle: &str) -> El {
     let badge = el()
         .size(48.0, 48.0)
@@ -413,6 +423,7 @@ pub struct Button {
     key: Option<String>,
     help: Option<String>,
     grow: bool,
+    fits: Option<String>,
     on_press: Option<Handler>,
     on_press_tx: Option<TxHandler>,
 }
@@ -428,6 +439,7 @@ impl Button {
             key: None,
             help: None,
             grow: false,
+            fits: None,
             on_press: None,
             on_press_tx: None,
         }
@@ -477,6 +489,11 @@ impl Button {
     #[allow(dead_code)]
     pub fn grow(mut self) -> Self {
         self.grow = true;
+        self
+    }
+    /// Another label of this button, which it always has room for: its width stays when the label changes.
+    pub fn fits(mut self, label: impl Into<String>) -> Self {
+        self.fits = Some(label.into());
         self
     }
     pub fn on_press(mut self, f: impl Fn(&mut AppState) + 'static) -> Self {
@@ -541,7 +558,10 @@ impl Button {
             b = b.child(icon_el(g, h * 0.46, ink));
         }
         if !self.label.is_empty() {
+            let width = |label: &str| rune::text::measure(label, &[], fs, None).0.ceil();
+            let least = self.fits.map(|other| width(&other).max(width(&self.label)));
             let label = text(self.label).font(fs).color(ink).a11y_hidden();
+            let label = if let Some(least) = least { label.min_w(least) } else { label };
             b = b.child(if self.grow { label.min_w(0.0).truncate() } else { label });
         }
         if let Some(t) = self.help {

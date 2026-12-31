@@ -4,7 +4,7 @@ use super::away::{Where, pack};
 use super::cloud;
 use super::cloud::chooser::{self, Chooser, Order, Press};
 use super::components::{
-    Button, Slider, TextArea, Tone, badge, dropdown_chip, empty_state, glass_card, glass_edge, glass_panel,
+    Button, Slider, TextArea, Tone, action_row, badge, dropdown_chip, empty_state, glass_card, glass_edge, glass_panel,
     icon_button, icon_button_if, icon_el, icons, play_button, progress_bar, section_panel, segmented_fill,
     segmented_help, status_dot,
 };
@@ -1435,6 +1435,8 @@ fn action_bar(s: &AppState, p: Palette) -> El {
                 .children(sub.map(|sub| text(sub).font(ty::CAPTION).color(p.text_faint).wrap()));
             let controls = row()
                 .w_full()
+                .flex_wrap()
+                .justify_end()
                 .gap(12.0)
                 .center_y()
                 .children((starts && s.playbar.now.is_none()).then(|| playbar::volume(s, p)))
@@ -1451,10 +1453,11 @@ fn action_bar(s: &AppState, p: Palette) -> El {
                 .child(
                     Button::new(t("speak.stop")).large().icon(&icons::STOP).key("stop").on_press(press_stop).build(p),
                 );
-            let places = chip.map(|chip| {
-                row().w_full().flex_wrap().justify_end().gap(12.0).center_y().child(chip).children(send.map(go))
-            });
-            col().key("bar-active").w_full().gap(12.0).child(info).children(places).child(controls)
+            let info = match chip {
+                Some(chip) => action_row(info, [chip].into_iter().chain(send.map(go))),
+                None => info,
+            };
+            col().key("bar-active").w_full().gap(12.0).child(info).child(controls)
         }
         _ => {
             let voice_line = match shell::active_voice(s) {
@@ -1508,28 +1511,8 @@ fn action_bar(s: &AppState, p: Palette) -> El {
                 let add = Button::new(t("speak.add_voice")).key("go-record");
                 add.on_press(super::record::start_new_voice).build(p)
             });
-            if let Some(chip) = chip {
-                let controls = row()
-                    .w_full()
-                    .flex_wrap()
-                    .justify_end()
-                    .gap(12.0)
-                    .center_y()
-                    .child(chip)
-                    .children(add_voice)
-                    .child(playbar::autoplay_button(s, p))
-                    .child(go);
-                return col().key("bar-idle").w_full().gap(12.0).child(voice_line).child(controls);
-            }
-            row()
-                .key("bar-idle")
-                .w_full()
-                .gap(20.0)
-                .center_y()
-                .child(col().grow(1.0).min_w(0.0).child(voice_line))
-                .children(add_voice)
-                .child(playbar::autoplay_button(s, p))
-                .child(go)
+            let buttons = chip.into_iter().chain(add_voice).chain([playbar::autoplay_button(s, p), go]);
+            action_row(voice_line, buttons).key("bar-idle")
         }
     }
 }

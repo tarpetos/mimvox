@@ -12,7 +12,7 @@ use crate::ui::components::{Button, Tone, icons};
 use crate::ui::normox;
 use crate::ui::shell;
 use crate::ui::theme::Palette;
-use rune::{El, col, el, row};
+use rune::{El, el, row};
 
 /// What the open menu, or the send button, is for.
 pub enum Chosen {
@@ -161,8 +161,7 @@ pub(super) fn button(s: &AppState, p: Palette, item: &Item) -> Option<El> {
         (Some(label), Some(chip)) => {
             let button =
                 Button::new(label.text()).small().primary().icon(&icons::COIN).key("queue-rest-send").on_press(send);
-            let chip = row().w_full().justify_end().child(chip);
-            col().gap(6.0).child(chip).child(row().w_full().justify_end().child(button.build(p)))
+            row().flex_wrap().justify_end().gap(6.0).center_y().child(chip).child(button.build(p))
         }
         // The chip would name this computer. The menu opens at `where`.
         _ => el().key("where").child(first.build(p)),
