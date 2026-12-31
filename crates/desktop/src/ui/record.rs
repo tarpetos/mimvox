@@ -991,8 +991,11 @@ impl RecordState {
             (Pending::FilesAdd { name, mut notes }, Ok(v)) => {
                 let sum = parse_summary(v.get("summary").unwrap_or(v));
                 notes.extend(str_list(v.get("part").unwrap_or(&Value::Null), "issues").into_iter().map(Said::plain));
-                self.files.stage =
-                    FilesStage::Done { voice: name, minutes: sum.usable_minutes.max(0.0), level: sum.level, notes };
+                self.files.stage = if sum.has_reference {
+                    FilesStage::Done { voice: name, minutes: sum.usable_minutes.max(0.0), level: sum.level, notes }
+                } else {
+                    FilesStage::Failed { message: t("record.files_unusable") }
+                };
                 self.voices_dirty = true;
                 if self.plan.is_some() {
                     self.apply_summary(sum);
@@ -1718,6 +1721,18 @@ mod language_tests {
         add_to_voice(&mut s);
         assert!(s.record.plan.is_some() && !s.record.over);
         assert!(s.record.outbox.iter().all(|(m, ..)| m != "voices.create"));
+    }
+
+    #[test]
+    fn a_voice_from_files_is_ready_only_with_a_reference_clip() {
+        for ready in [true, false] {
+            let mut s = state(0);
+            s.record.pending.insert(7, Pending::FilesAdd { name: "Anna".into(), notes: vec![] });
+            let summary = json!({ "usable_minutes": 0.15, "level": "too_short", "has_reference": ready });
+            s.record.on_response(7, &Ok(json!({ "summary": summary })));
+            assert_eq!(matches!(s.record.files.stage, FilesStage::Done { .. }), ready);
+            assert_eq!(matches!(s.record.files.stage, FilesStage::Failed { .. }), !ready);
+        }
     }
 
     #[test]

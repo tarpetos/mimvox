@@ -9,6 +9,9 @@
   suaranya perlahan menghilang di kalimat panjang. Bicara dan Buku kini menyamakan kenyaringan semua ucapan dengan
   model apa pun. Hanya kalimat dengan tanda seru yang sedikit lebih keras, `[shout]` tetap keras dan `[whisper]` tetap
   pelan.
+* **Suara dari rekaman di bawah sepuluh detik langsung bisa berbicara:** Mimvox menyebut suara seperti itu siap, tetapi
+  kemudian mengatakan bahwa suara itu belum punya rekaman. Kini tiga detik ucapan sudah cukup. Suara yang sudah Anda
+  buat dengan cara ini berfungsi setelah Anda memilihnya dan membuka **Kelola suara**.
 
 ## 0.14.1
 

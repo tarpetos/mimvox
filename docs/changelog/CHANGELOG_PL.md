@@ -8,6 +8,9 @@
 * **Każde zdanie jest tak samo głośne:** niektóre modele czytały jedno zdanie znacznie ciszej niż inne albo głos
   stopniowo zanikał w długim. „Mowa” i „Książka” wyrównują teraz głośność całej mowy z każdym modelem. Tylko zdanie z
   wykrzyknikiem jest trochę głośniejsze, `[shout]` pozostaje głośny, a `[whisper]` cichy.
+* **Głos z nagrania krótszego niż dziesięć sekund mówi od razu:** Mimvox pokazywał taki głos jako gotowy, a potem
+  twierdził, że nie ma on jeszcze żadnego nagrania. Teraz wystarczą trzy sekundy mowy. Głos, który już tak powstał,
+  zacznie działać, gdy go wybierzesz i otworzysz **Zarządzaj głosami**.
 
 ## 0.14.1
 

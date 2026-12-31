@@ -154,6 +154,8 @@ def reference_candidates(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
     with store._LOCK:
         meta = store._load_meta(vdir)
         if _ensure_meta(vdir, meta):
+            if not (vdir / "reference.wav").is_file():
+                store._refresh_reference(vdir, meta)
             store._save_meta(vdir, meta)
         ranked, median = store.rank_candidates(vdir, meta)
     titles = store._titles(vdir)

@@ -8,6 +8,9 @@
 * **Todas as frases têm o mesmo volume:** alguns modelos liam uma frase bem mais baixo que outra, ou a voz ia sumindo
   em uma longa. Agora “Falar” e “Livro” deixam toda a fala no mesmo volume, com qualquer modelo. Só uma frase com
   ponto de exclamação fica um pouco mais alta, `[shout]` continua alto e `[whisper]` continua baixo.
+* **Uma voz feita de uma gravação com menos de dez segundos fala na hora:** o Mimvox dizia que essa voz estava pronta,
+  mas depois avisava que ela ainda não tinha gravação. Agora bastam três segundos de fala. Uma voz que você já criou
+  assim funciona quando você a escolhe e abre **Gerenciar vozes**.
 
 ## 0.14.1
 

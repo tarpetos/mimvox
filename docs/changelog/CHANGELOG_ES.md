@@ -8,6 +8,9 @@
 * **Todas las frases suenan igual de fuerte:** algunos modelos leían una frase mucho más bajo que otra, o la voz se
   iba apagando en una larga. Ahora «Hablar» y «Libro» igualan el volumen de toda la voz con cualquier modelo. Solo una
   frase con signo de exclamación suena un poco más fuerte, `[shout]` sigue fuerte y `[whisper]` sigue bajo.
+* **Una voz hecha con una grabación de menos de diez segundos habla enseguida:** Mimvox decía que esa voz estaba lista,
+  pero luego avisaba de que aún no tenía ninguna grabación. Ahora bastan tres segundos de habla. Una voz que ya creaste
+  así funciona en cuanto la eliges y abres **Gestionar voces**.
 
 ## 0.14.1
 
