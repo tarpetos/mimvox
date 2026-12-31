@@ -78,7 +78,7 @@
       <p>Mimvox is free for personal, non-commercial use. For paid work you need the commercial licence and Commercial mode: see <a href="commercial-mode">Commercial mode and the licence</a>.</p>
 
       <h2 id="stays">What stays on your computer</h2>
-      <p>Your texts, books, recordings, voices, videos, translations and finished files stay on your computer. The voice models run there. Nothing of it is uploaded, except to a computer that you add to help.</p>
+      <p>Your texts, books, recordings, voices, videos, translations and finished files stay on your computer. The voice models run there. Nothing of it is uploaded, except to a computer that you add to help, and what a job needs that you send to the <a href="#cloud">Mimvox cloud</a>.</p>
       <ul>
         <li><strong>No account</strong> is needed.</li>
         <li><strong>No telemetry:</strong> no ads, no analytics, no usage or crash reports.</li>
@@ -95,6 +95,7 @@
           <tr><td>Once at each start</td><td>GitHub</td><td>The question whether there is a newer version. Nothing about you or your data</td></tr>
           <tr><td>You open the <strong>Updates</strong> window, press <strong>Check for updates</strong> or download an update</td><td>GitHub</td><td>The request for the list of versions, their notes or the file. Nothing about you or your data</td></tr>
           <tr><td>With a commercial licence: when you switch Commercial mode on, load or move a licence, or start the app with Commercial mode chosen</td><td>The Mimvox licence server</td><td>The licence file (your name, licence number, date and an internal id), a random id for the computer, the version of the app, and whether you want to move the licence</td></tr>
+          <tr><td>You send a job to the Mimvox cloud, or the app asks for your credits</td><td>Servers that Mimvox rents, and the Mimvox licence server</td><td>See <a href="#cloud">What goes to the cloud</a></td></tr>
           <tr><td>You press <strong>Is it valid?</strong> in <strong>Check a file</strong></td><td>The Mimvox website, in your browser</td><td>The licence number that was found</td></tr>
           <tr><td>This computer is set to help another one, or looks for one that helps it</td><td>The Mimvox server that tells the two computers each other's address</td><td>See <a href="#helpers">Computers that help</a>. No text, voice or speech</td></tr>
           <tr><td>You add another computer to help</td><td>That computer</td><td>See <a href="#helpers">Computers that help</a></td></tr>
@@ -122,6 +123,18 @@
         <p><strong>Whoever runs the other computer can read what is worked on there.</strong> Use only your own, or one you trust, and only with a voice whose owner agrees.</p>
       </aside>
       <p>A Mimvox server tells the two computers each other's internet address. A computer that is set to help contacts it every 15 seconds. A computer that looks for its helper contacts it when it has only the code, or when the helper does not answer at once. The server gets the internet address, a number made from the code (not the code itself) and, encrypted for the other computer only, the addresses inside your network. It keeps them only in memory: 50 seconds after the last message it no longer uses them, and it deletes them when later messages come in. No text, voice or speech goes through it.</p>
+
+      <h2 id="cloud">What goes to the cloud</h2>
+      <p>With a commercial licence from our website you can send long jobs to the <a href="commercial-mode#cloud">Mimvox cloud</a>. Nothing goes there unless you choose the cloud for a job and send it.</p>
+      <ul>
+        <li><strong>Sent to servers that Mimvox rents:</strong> for speech or a book, the text and its settings. For a dub, the media file and the texts made from it. For a training, the recordings. With each of them go the voice's name, its clips with what is said in them, and its trained voice if it has one.</li>
+        <li><strong>Sent to the licence server:</strong> the licence file, the random id of the computer, the kind of job, the model, the language, the amount of work and the sizes of the files. It does not open your texts, voices or recordings.</li>
+        <li><strong>Deleted there:</strong> what you sent, when the job ends. The result, once your computer has it, or 1 day after the job ends. The clean-up runs once a day, so it can take up to a day longer.</li>
+      </ul>
+      <aside class="note warn">
+        <p><strong>Another person's voice needs that person's permission for the cloud too.</strong> Ask before you send it.</p>
+      </aside>
+      <p>Which companies run the servers, in which countries, and what is kept is in the <a href="../privacy#cloud">Mimvox privacy policy</a>.</p>
 
       <h2 id="api">The local API</h2>
       <p>The <a href="api">local API</a> lets other programs use Mimvox. It is off until you turn it on, and it stops when the app closes. You choose who can reach it: <strong>This computer only (127.0.0.1)</strong> or <strong>Local network</strong>, which always needs the token. Anyone who can reach the address and gets in can use your voices and read and write files, so give the token only to people and programs you trust.</p>

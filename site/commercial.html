@@ -139,20 +139,21 @@
     <h2>First: you need a voice model that allows commercial use</h2>
     <p><strong>The one voice model that speaks all 70 languages does not work in Commercial mode.</strong> Its own licence forbids commercial use. Many people have only that one. Then install at least one of these in the app, under Settings, Modules. They are free:</p>
     <ul>
-      <li><strong>ZONOS3-Mini:</strong> about 2.7 GB, 43 languages, the fastest of the five in our test.</li>
+      <li><strong>ZONOS3-Mini:</strong> about 2.7 GB, 43 languages, the fastest of the first five in our test.</li>
       <li><strong>dots.tts:</strong> about 5.6 GB, 53 languages.</li>
       <li><strong>VoxCPM2:</strong> about 6.1 GB, 30 languages. It can also design a new voice from a description, in all 70 languages together with dots.tts.</li>
       <li><strong>Chatterbox:</strong> about 4 GB, 23 languages.</li>
       <li><strong>Qwen3-TTS:</strong> about 8.9 GB, 10 languages. It can also design a new voice from a description, in all 70 languages together with dots.tts.</li>
+      <li><strong>ZONOS3-Small:</strong> about 69 GB, 70 languages by its maker's list. It needs Linux and an NVIDIA H100-class graphics card with 80 GB (40 GB at lower precision), so most computers cannot run it. The <a href="#cloud">Mimvox cloud</a> can. We have not measured how clearly it speaks.</li>
     </ul>
-    <p>The app shows the size for your computer before it installs. It can be several GB more if parts that the models share have to be downloaded again. Not every computer can run every model: see <a href="https://github.com/tarpetos/mimvox#platforms-and-hardware">what each one needs</a>. You can install and try all five in Personal mode before you pay. What you make while trying stays non-commercial.</p>
+    <p>The app shows the size for your computer before it installs. It can be several GB more if parts that the models share have to be downloaded again. Not every computer can run every model: see <a href="https://github.com/tarpetos/mimvox#platforms-and-hardware">what each one needs</a>. You can install and try all that your computer can run in Personal mode before you pay. What you make while trying stays non-commercial.</p>
   </section>
 
   <details class="fold">
     <summary><h2>What Commercial mode leaves out</h2></summary>
     <p>A switch at the top of the app turns Commercial mode on and off, when no work is running. Some parts of Mimvox come with limits on commercial use that we cannot lift. In Commercial mode they stay in their place, greyed out, with the reason. Personal mode keeps everything.</p>
     <ul>
-      <li><strong>The voice model that speaks all 70 languages, and voices designed with it.</strong> The <a href="#model">five other voice models</a> stay.</li>
+      <li><strong>The voice model that speaks all 70 languages, and voices designed with it.</strong> The <a href="#model">other voice models</a> stay.</li>
       <li><strong>Exact Ukrainian word stress (HolosTTS).</strong> It relies on a language model trained on data for non-commercial use. ZONOS3-Mini and dots.tts still speak Ukrainian.</li>
       <li><strong>What you made in Personal mode.</strong> It stays non-commercial, also after you buy, and Commercial mode does not export it. Make it again in Commercial mode. For a book, “Make a commercial copy” takes the same text as a new book and reads it again from the start.</li>
       <li><strong>Voices made from speech that Mimvox generated in Personal mode.</strong> A voice made from recordings of a person works in both modes. A voice designed with VoxCPM2 or Qwen3-TTS does too. If the app does not know where a voice comes from, for example an older one, Commercial mode refuses it until you confirm that it is a recording. It cannot recognise every such voice, for example when an older clip of it in another language came from generated speech. If it does not ask, the voice is still not covered.</li>
@@ -165,7 +166,7 @@
     <p><small>One payment, no subscription, no expiry. Stripe handles the payment. The licence file and the terms come by email.</small></p>
     <details class="fold small" lang="cs">
       <summary>Pro kupující v Česku</summary>
-      <p lang="cs"><strong>Pro kupující v Česku:</strong> Komerční licence Mimvox vám umožňuje používat a prodávat nahrávky, titulky a překlady, které vytvoříte v komerčním režimu aplikace Mimvox. Aplikace je zdarma pro Windows, macOS a Linux. <strong>Cena je 799 Kč včetně DPH</strong>, platí se jednou. Licence je časově neomezená a platí pro jednu osobu a jeden počítač současně. Další počítače mu mohou pomáhat s tvorbou řeči a vlastní licenci nepotřebují. Dostanete ji e-mailem ihned po zaplacení. Hlasový model, který mluví všemi 70 jazyky, v komerčním režimu použít nelze; nahrávky nesou číslo vaší licence a aplikace ověřuje licenci na našem serveru. Od smlouvy můžete odstoupit do 14 dnů od nákupu bez udání důvodu, i když jste licenci už použili: na stránce „Withdraw from contract“, formulářem na konci licenčního textu nebo e-mailem. Peníze vrátíme do 14 dnů stejným způsobem, jakým jste platili. Má-li licence nebo aplikace vadu, napište na <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>. Vadu můžete vytknout, projeví-li se do dvou let od nákupu. Máte právo na její odstranění, a pokud ji neodstraníme v přiměřené době, na přiměřenou slevu nebo na odstoupení od smlouvy. Přijetí reklamace vám písemně potvrdíme a vyřídíme ji v přiměřené době. Spor můžete řešit mimosoudně u České obchodní inspekce, <a href="https://www.coi.gov.cz/informace-o-adr/">coi.gov.cz/informace-o-adr</a>. Prodávající: Taras Hevlich, IČO 30209382, Rostislavova 1362/24, Nusle, 140 00 Praha 4, zapsaný v živnostenském rejstříku. Licenční text a obchodní podmínky jsou pouze v angličtině.</p>
+      <p lang="cs"><strong>Pro kupující v Česku:</strong> Komerční licence Mimvox vám umožňuje používat a prodávat nahrávky, titulky a překlady, které vytvoříte v komerčním režimu aplikace Mimvox. Aplikace je zdarma pro Windows, macOS a Linux. <strong>Cena je 799 Kč včetně DPH</strong>, platí se jednou. Licence je časově neomezená a platí pro jednu osobu a jeden počítač současně. Další počítače mu mohou pomáhat s tvorbou řeči a vlastní licenci nepotřebují. Každá licence dostane 300 kreditů zdarma na vyzkoušení cloudu. Dostanete ji e-mailem ihned po zaplacení. Hlasový model, který mluví všemi 70 jazyky, v komerčním režimu použít nelze; nahrávky nesou číslo vaší licence a aplikace ověřuje licenci na našem serveru. Od smlouvy můžete odstoupit do 14 dnů od nákupu bez udání důvodu, i když jste licenci už použili: na stránce „Withdraw from contract“, formulářem na konci licenčního textu nebo e-mailem. Peníze vrátíme do 14 dnů stejným způsobem, jakým jste platili. Má-li licence nebo aplikace vadu, napište na <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>. Vadu můžete vytknout, projeví-li se do dvou let od nákupu. Máte právo na její odstranění, a pokud ji neodstraníme v přiměřené době, na přiměřenou slevu nebo na odstoupení od smlouvy. Přijetí reklamace vám písemně potvrdíme a vyřídíme ji v přiměřené době. Spor můžete řešit mimosoudně u České obchodní inspekce, <a href="https://www.coi.gov.cz/informace-o-adr/">coi.gov.cz/informace-o-adr</a>. Prodávající: Taras Hevlich, IČO 30209382, Rostislavova 1362/24, Nusle, 140 00 Praha 4, zapsaný v živnostenském rejstříku. Licenční text a obchodní podmínky jsou pouze v angličtině.</p>
     </details>
   </div>
 
@@ -175,15 +176,30 @@
       <li>The right to sell and publish what you make in Commercial mode, such as speech, subtitles and translations. No share of your income, no limit on how much you make. A voice itself, as a file that others can speak with, may not be sold.</li>
       <li>A licence for one person, on one computer at a time. Load the file on another computer to move it, as often as you like. Other computers can help it to make speech, any number of them, without a licence of their own. Later versions of Mimvox are included, but we do not promise that new ones will come.</li>
       <li>Help from your other computers. Books, dubs and long texts are made on several computers at once. One licence is enough for any number of them; the ones that help need none. Not in the version from the Mac App Store.</li>
-      <li>Work without a connection. Commercial mode needs the internet once on each computer, and then works offline.</li>
+      <li>Work without a connection. Commercial mode needs the internet once on each computer, and then works offline. Only the cloud always needs it.</li>
       <li>The same for <code>mimvox-server</code>, the program without a window. It has commands for the licence, and with Commercial mode chosen it does not start without a valid one.</li>
+      <li>The <a href="#cloud">Mimvox cloud</a>, if you want it: rented graphics cards make your long jobs. Each job costs prepaid credits, which are not part of the licence. Not in the version from the Mac App Store.</li>
       <li>Your licence number in the speech you make, as evidence that it was made under your licence: <a href="https://hevlich.com/mimvox/mark">how to use your mark</a>.</li>
     </ul>
   </section>
 
+  <section class="card" id="cloud">
+    <h2>The Mimvox cloud and credits</h2>
+    <p>You do not need the cloud: everything is made on your own computer unless you send a job there. It is for long jobs, or for a computer without a fast graphics card. Rented cards make the job, and the result comes back into the app.</p>
+    <ul>
+      <li><strong>What it makes:</strong> a text or the chapters of a book with 2,000 characters or more, a dub of a minute or more, and the training of a voice. A dub comes without the background music: to keep the music, make it on your own computer. One graphics card has to finish a job within 6 hours, or the app does not send it.</li>
+      <li><strong>What it costs:</strong> credits, which you buy in packs, in advance. Every licence gets 300 free credits to try the cloud. A pack is one payment, no subscription. The app shows the price of each job in credits, and about how long it takes, before you send anything. Each order pays once to start the machines, so a longer text costs less per character.</li>
+      <li><strong>When you pay:</strong> your credits are held when you send the job, and nothing is charged until the work starts. They come back if no graphics card becomes free in time, if the job fails or if you cancel it. Of a book you then pay for the chapters that were made.</li>
+      <li><strong>Where to buy:</strong> in the app, under Settings, Commercial licence, press “Buy more”. The page shows the packs and their prices. The credits belong to your licence number, and they do not expire as long as the licence is valid.</li>
+      <li><strong>If you change your mind:</strong> you can withdraw from a pack within 14 days of buying it. You get back the part of the price for the credits that are unused when we refund.</li>
+      <li><strong>What it needs:</strong> Commercial mode with a licence from this page, and the internet. A licence from the Mac App Store does not work there.</li>
+    </ul>
+    <p>What goes to the cloud, where it goes and when it is deleted is on the <a href="https://hevlich.com/mimvox/privacy#cloud">privacy page</a>.</p>
+  </section>
+
   <details class="fold">
     <summary><h2>Check your language first</h2></summary>
-    <p>Without that model, Mimvox still speaks all 70 languages, but not all equally well. None of the five speaks them all alone. With the best of the five for each language, we measured:</p>
+    <p>Without that model, Mimvox still speaks all 70 languages, but not all equally well. None of the first five speaks them all alone, and ZONOS3-Small was not measured. With the best of the five for each language, we measured:</p>
     <ul>
       <li><strong>Good: 56 languages</strong>, English, German, French, Spanish and Ukrainian among them.</li>
       <li><strong>Fair: 10.</strong> Assamese, Bengali, Cantonese, Gujarati, Hebrew, Icelandic, Khmer, Odia, Persian, Urdu.</li>
@@ -211,10 +227,11 @@
 
   <details class="fold">
     <summary><h2>What the app sends, and what we keep</h2></summary>
-    <p>Your texts, voices and files stay on your computer. If you add other computers to help, the texts to speak, the voice's clip and, unless you turn that off, a trained voice without its recordings go to them, directly and encrypted. They delete the clips and the trained voice when the help ends. Nothing of it goes to us.</p>
+    <p>Your texts, voices and files stay on your computer, unless you send a job to the cloud. If you add other computers to help, the texts to speak, the voice's clip and, unless you turn that off, a trained voice without its recordings go to them, directly and encrypted. They delete the clips and the trained voice when the help ends. Nothing of that goes to us.</p>
     <ul>
       <li><strong>In Personal mode</strong> the app does not contact the licence server, unless you load or move a licence.</li>
       <li><strong>When you switch Commercial mode on, and when the app starts with it chosen,</strong> it sends your licence file, which has your name, your number, the date and an internal id in it, a random id for the computer, the version of the app, and whether you want to move the licence. Like every web request, this also shows the server your internet address. The first time on a computer needs an answer. After that, a server that does not answer does not turn Commercial mode off.</li>
+      <li><strong>If you send a job to the cloud,</strong> the text, media file or recordings of that job, and the voice's name, clips, what is said in them and its trained voice go to servers that we rent. The licence server gets your licence file, the random id of the computer, the kind, model, language and amount of the work and the sizes of the files. It gets the licence file and that id also when the app asks for your credits. The <a href="https://hevlich.com/mimvox/privacy#cloud">privacy page</a> says where it all goes, when it is deleted and what we keep.</li>
       <li><strong>We keep</strong> your name, email address, order number, licence number, the id of the active computer, and dates. If a licence ends or is restored, we also keep the date and the reason. We keep the numbers of refunded orders. You give your card details to Stripe, not to us.</li>
       <li><strong>In both modes</strong> the app also asks GitHub for a new version at each start. You can turn that off. If you open “Is it valid?” in “Check a file”, your browser sends the licence number to our website.</li>
       <li><strong>If other computers help,</strong> a server of ours tells the two computers each other's internet address when they do not reach each other at once. A computer that is set to help tells it every 15 seconds that it is there. No text, voice or speech goes through it. The <a href="https://hevlich.com/mimvox/privacy">privacy page</a> says what it sees and when it deletes it.</li>

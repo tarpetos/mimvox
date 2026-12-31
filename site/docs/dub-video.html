@@ -51,6 +51,7 @@
         <li>Press <strong>Translate &amp; dub</strong>. If something else is being made, the button reads <strong>Add to queue</strong>.</li>
       </ol>
       <p>Mimvox reads the sound, writes down the speech, translates it, speaks each sentence, mixes your voice with the background and writes the video. The first time takes longer, because the models load. You can use other tabs meanwhile. <strong>Cancel</strong> stops the job.</p>
+      <p>With a commercial licence, a file of a minute or more can also be dubbed on rented graphics cards, for now without its background music: see <a href="commercial-mode#cloud">Long jobs in the Mimvox cloud</a>.</p>
       <aside class="note stop">
         <p><strong>Use only your own voice, or a voice whose owner gave you explicit permission.</strong> Do not dub other people's calls, videos or podcasts without it. See <a href="consent-privacy">Consent, privacy and what the app sends</a>.</p>
       </aside>
@@ -86,6 +87,7 @@
       <p>On at first. Mimvox splits the original sound into the voice and the background, and puts your voice over the background at the loudness of the original voice. Where the original turned the music down under the speech and your voice runs longer, the music is turned down there too. When it is off, you hear your voice alone, on silence.</p>
       <ul>
         <li><strong>It needs the Music removal module</strong> (about 0.9 GB). Without it the video has your voice only, and a notice says why.</li>
+        <li><strong>Not in the cloud:</strong> the <a href="commercial-mode#cloud">Mimvox cloud</a> cannot keep the background yet, so the choice is off there.</li>
         <li><strong>What is lost:</strong> everything the model takes for a voice goes with the original speaker. Laughs, shouts, singing and other people's voices are not kept. Loud effects that sound like speech can lose a little too.</li>
       </ul>
       <p>To keep some speakers and change others, use <a href="studio">Studio</a>.</p>
@@ -105,7 +107,7 @@
       <div class="table">
         <table>
           <tr><th>Setting</th><th>What you get</th><th>First choice for</th></tr>
-          <tr><td>On</td><td>Each phrase is fitted into its original time. Speech may be sped up.</td><td>A video</td></tr>
+          <tr><td>On</td><td>Each phrase is fitted into its original time. Speech may be sped up, and pauses may become longer.</td><td>A video</td></tr>
           <tr><td>Off</td><td>Every sentence at your natural pace. The result can be longer, and its card says by how much.</td><td>An audio file</td></tr>
         </table>
       </div>
@@ -118,6 +120,7 @@
           <li>It speeds the sound up by at most 1.15x, which keeps every sound.</li>
           <li>It moves later sentences a little.</li>
         </ol>
+        <p>When the voice is done well before the original, Mimvox makes the pauses between the sentences longer. If that is not enough, it slows the speech a little, by at most 1.15x.</p>
         <p>With the setting off, a sentence starts at its original time if the one before it has finished. Otherwise it follows right after, with the original pause between them, up to half a second.</p>
       </details>
 
@@ -159,6 +162,7 @@
       <ul>
         <li><strong>A name or a phrase is wrong.</strong> Dub again with <strong>Review text before dubbing</strong> and fix the line.</li>
         <li><strong>Speech sounds hurried.</strong> Shorten the line in the review. For audio only, turn <strong>Keep original timing</strong> off.</li>
+        <li><strong>A message says that some words may be missing.</strong> Listen at the places it names, and dub again if words are missing. See <a href="troubleshooting#missing-words">Some words may be missing</a>.</li>
         <li><strong>The wrong language was heard.</strong> Set <strong>From</strong> yourself instead of <strong>Auto-detect</strong>.</li>
         <li><strong>The transcript is poor</strong> in a language such as Georgian, Khmer or Hebrew. Set <strong>From</strong> to that language, and Edit offers to install <strong>Omnilingual ASR</strong> (about 3.9 GB). It helps with 19 languages.</li>
       </ul>

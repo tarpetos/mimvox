@@ -14920,7 +14920,7 @@
               "licence",
               "cloud"
             ],
-            "description": "licence: the job was sent in Commercial mode, and the licence is not active now; it is made once Commercial mode is on again. cloud: the cloud, which is not open yet, reads that book for the app; it is made once that has ended"
+            "description": "licence: the job was sent in Commercial mode, and the licence is not active now; it is made once Commercial mode is on again. cloud: the cloud reads that book for the app; it is made once that has ended"
           },
           "message": {
             "type": "string",

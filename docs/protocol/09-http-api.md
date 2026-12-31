@@ -178,10 +178,9 @@ the others. The queue starts one job at a time, in the order they came.
   `voices.reference_from_media`. When the user chose Personal mode, in the app or with `licence use personal`, it is made
   in that mode. A request of `/v1/audio` does not wait for the licence: the change of the mode ends the engine, and the
   request with it.
-- **A book that the cloud reads for the app** (the cloud is not open yet). While that lasts its chapters are not read
-  here: a `book.resume` of it, or a `book.start` with its `ref`, waits in the queue without holding others up, as a job
-  without the licence does, with the reason `cloud`. Without `queue`, and for `book.reread`, the answer is `busy` with
-  that reason.
+- **A book that the cloud reads for the app.** While that lasts its chapters are not read here: a `book.resume` of it, or a
+  `book.start` with its `ref`, waits in the queue without holding others up, as a job without the licence does, with the
+  reason `cloud`. Without `queue`, and for `book.reread`, the answer is `busy` with that reason.
 - **When it is tried.** After an event that may have freed the engine, else every 10 s.
 - **`GET /queue`** -> `{"paused","items":[{"job","method","added","state":"waiting"|"running","title"}]}`, oldest first;
   `added` is in Unix seconds, `title` the start of the text (300 characters) or the file's name. A job the engine took

@@ -18,14 +18,15 @@
     <a href="https://github.com/tarpetos/mimvox/releases/latest"><img src="docs/badges/linux-en-us.svg" alt="Download for Linux" height="48"></a>
   </p>
   <p><strong>Clone your own voice on your own computer, then type text in any of 70 languages and hear it in your voice.</strong></p>
-  <p>Free for personal use · <a href="https://hevlich.com/mimvox/commercial">$29 + VAT once</a> for paid work · no account, no cloud</p>
+  <p>Free for personal use · <a href="https://hevlich.com/mimvox/commercial">$29 + VAT once</a> for paid work · no account, made on your own computer</p>
   <p>If Mimvox is useful to you, <a href="https://github.com/tarpetos/mimvox/stargazers">a star on GitHub</a> helps other people find it.</p>
 </div>
 
 Mimvox is a desktop app. You drop in recordings you already have, or read a short guided text into your microphone; the
 app can train a voice model from that, and from then on you type any text in any of 70 languages and hear it spoken in
 your own voice. Everything runs on your computer, and, with the commercial licence, on your other computers if you add
-them: your recordings, your voice models and the generated speech are never uploaded anywhere else.
+them: your recordings, your voice models and the generated speech are uploaded nowhere else, unless you send a job to
+the [Mimvox cloud](docs/usage.md#the-mimvox-cloud).
 
 <p align="center">
   <img src="docs/media/demo.gif" alt="Mimvox: setup, a voice from your recordings or a reading, training, speaking, an audiobook and dubbing in your own voice, Studio and the queue" width="880">
@@ -68,16 +69,17 @@ recordings joined with short pauses).
 
 ## Mimvox and cloud voice services
 
-Services such as ElevenLabs make speech on their servers; Mimvox makes it on your computer. Each side has its price:
+Services such as ElevenLabs make speech on their servers; Mimvox makes it on your computer, unless you send a job to the
+Mimvox cloud. Each side has its price:
 
 | | Mimvox | A cloud voice service |
 | --- | --- | --- |
-| **Where speech is made** | On your computer | On the service's servers |
-| **Your recordings and voice model** | Stay on your disk | Uploaded to the service |
+| **Where speech is made** | On your computer, or in the Mimvox cloud if you send a job there | On the service's servers |
+| **Your recordings and voice model** | Stay on your disk, unless you send them with a job to the Mimvox cloud | Uploaded to the service |
 | **Account** | None | Needed |
-| **Internet** | For setup and the first use of Normox | Always |
-| **Price** | Free for personal use; [$29 + VAT once](https://hevlich.com/mimvox/commercial) for paid work | A monthly plan |
-| **How much you can generate** | No limit | A limit set by the plan |
+| **Internet** | For setup and the first use of Normox, and for the cloud | Always |
+| **Price** | Free for personal use; [$29 + VAT once](https://hevlich.com/mimvox/commercial) for paid work; a job in the cloud costs prepaid credits | A monthly plan |
+| **How much you can generate** | No limit on your computer | A limit set by the plan |
 | **What you need** | A graphics card (8 GB recommended) or an Apple Silicon Mac, and 13 GB of disk or more | A browser |
 | **Speed** | Depends on your hardware; slow without a graphics card | The same on any device |
 | **Source code** | [Available](#license) (PolyForm Noncommercial) | Closed |
@@ -145,10 +147,10 @@ I am also open to work: Rust, Python and speech ML. If your team is hiring, writ
 | **Import an RVC model** | Already have an RVC or Applio model (`.pth`, optional `.index`) of your own voice, or of someone who agreed? **Import voice model…** turns it and a short clean clip into a trained voice, with no training. |
 | **Two sliders** | **Expressiveness** and **Voice match**. The validated defaults are already set; you do not need to touch anything else. |
 | **Local API and MCP** | Turn on **Settings** > **API** and other programs use Mimvox over HTTP: OpenAI-compatible speech and transcription endpoints, every engine method, live progress and an interactive reference at `/docs`. `mimvox-mcp` lets Claude and other AI assistants speak in your voice and read books. `mimvox-server` runs it all without the window. See [Local API and MCP](#local-api-and-mcp). |
-| **Private by design** | No account, no cloud, no telemetry. Setup downloads the models once; after that the app works offline. The first use of Normox downloads its models (27 MB) from Hugging Face, and a new version of the app may fetch newer ones when it starts. The only other request of its own is a check for a new version at launch (it can be turned off). One exception: with a commercial licence, the app asks the licence server when Commercial mode is switched on, when a licence is loaded or moved, and when the app starts with Commercial mode chosen. It sends the licence file (with your name and licence number), a random computer id, the app's version, and whether you want to move the licence. If you add another computer to help, which needs the commercial licence, the texts to speak, the voice's clip and, unless you turn it off, the trained voice, without its recordings, go to it over an encrypted connection. A server of ours only tells the two computers each other's address; no text or speech passes through it. |
+| **Private by design** | No account, no telemetry, and everything is made on your own computer unless you send a job to the cloud. Setup downloads the models once; after that the app works offline. The first use of Normox downloads its models (27 MB) from Hugging Face, and a new version of the app may fetch newer ones when it starts. The only other request of its own is a check for a new version at launch (it can be turned off). One exception: with a commercial licence, the app asks the licence server when Commercial mode is switched on, when a licence is loaded or moved, and when the app starts with Commercial mode chosen. It sends the licence file (with your name and licence number), a random computer id, the app's version, and whether you want to move the licence. If you add another computer to help, which needs the commercial licence, the texts to speak, the voice's clip and, unless you turn it off, the trained voice, without its recordings, go to it over an encrypted connection. A server of ours only tells the two computers each other's address; no text or speech passes through it. If you send a job to the Mimvox cloud, which needs the commercial licence from our website and prepaid credits, the text, file or recordings of that job and its voice go to servers that we rent, and the licence file and the computer's id to our licence server. What was sent is deleted when the job ends ([privacy](https://hevlich.com/mimvox/privacy)). |
 | **Marked as AI-made** | Every voice Mimvox generates carries a mark in its sound, made of very small changes in loudness, that says it came from Mimvox, and its files an "AI-generated with Mimvox" tag, so speech made with it can be told apart from a real recording. **Settings** > **Check a file** looks for the mark in an audio or video file. |
 | **Exact Ukrainian stress** | An optional part (1.9 GB) reads Ukrainian from phonemes with the stress written in: a dictionary and the grammar of the sentence decide every word, and that is what is spoken (HolosTTS). Without it, Ukrainian is spoken by OmniVoice as before. |
-| **More voice-cloning models** | Five optional parts add other models to choose from in Speak and Book: VoxCPM2 (6.1 GB, 30 languages, stays closest to your voice in another language), Chatterbox (4 GB, 23 languages, very close to your voice in English), ZONOS3-Mini (2.7 GB, 43 languages, can whisper, shout and sound sad, happy or angry), dots.tts (5.6 GB, 53 languages) and Qwen3-TTS (8.9 GB, 10 languages, also makes new voices from a description). VoxCPM2 is about 7 times slower than OmniVoice, Chatterbox and Qwen3-TTS about 3 times and dots.tts about 2 times; ZONOS3-Mini is faster than OmniVoice. |
+| **More voice-cloning models** | Five optional parts add other models to choose from in Speak and Book: VoxCPM2 (6.1 GB, 30 languages, stays closest to your voice in another language), Chatterbox (4 GB, 23 languages, very close to your voice in English), ZONOS3-Mini (2.7 GB, 43 languages, can whisper, shout and sound sad, happy or angry), dots.tts (5.6 GB, 53 languages) and Qwen3-TTS (8.9 GB, 10 languages, also makes new voices from a description). VoxCPM2 is about 7 times slower than OmniVoice, Chatterbox and Qwen3-TTS about 3 times and dots.tts about 2 times; ZONOS3-Mini is faster than OmniVoice. A sixth part, ZONOS3-Small (69 GB, 70 languages), needs Linux and a graphics card of the NVIDIA H100 class. |
 | **Updates from inside the app** | A new version shows a banner: **Update** downloads it, checks its signature and installs it when you close the app or press **Restart now** (Windows, macOS, AppImage; a `.deb` gets a link to the download page). The version in the header opens the **Updates** window: every version with its notes, **Check for updates**, and any version to install, older ones too. |
 
 ---
@@ -218,7 +220,8 @@ setup installs PyTorch's CUDA build for ARM, tested on an NVIDIA GB10 (speech, t
 
 - **Installers:** Windows `setup.exe` (x64), Linux `.AppImage` and `.deb` (x64 and ARM64), and a macOS `.dmg` for Apple
   Silicon; every [release](https://github.com/tarpetos/mimvox/releases/latest) has them all.
-- **Video memory:** 8 GB or more is recommended; 12 GB runs every model.
+- **Video memory:** 8 GB or more is recommended; 12 GB runs every model but ZONOS3-Small, which needs a card of the
+  NVIDIA H100 class.
 - **What each model takes:** the peak of one model at work, measured on an RTX 4070 (Linux) with a 145-word text or a
   60 s recording; longer inputs take a little more, and Windows keeps part of a card for the desktop. These figures are
   a guide only: Mimvox checks nothing against them. Every model tries the graphics card, then the processor; one that

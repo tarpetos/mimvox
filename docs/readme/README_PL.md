@@ -18,15 +18,15 @@
     <a href="https://github.com/tarpetos/mimvox/releases/latest"><img src="../../docs/badges/linux-pl-pl.svg" alt="Pobierz na Linux" height="48"></a>
   </p>
   <p><strong>Sklonuj własny głos na własnym komputerze, a potem wpisz tekst w jednym z 70 języków i posłuchaj go swoim głosem.</strong></p>
-  <p>Bezpłatnie do użytku osobistego · <a href="https://hevlich.com/mimvox/commercial">29 $ + VAT jednorazowo</a> do pracy zarobkowej · bez konta, bez chmury</p>
+  <p>Bezpłatnie do użytku osobistego · <a href="https://hevlich.com/mimvox/commercial">29 $ + VAT jednorazowo</a> do pracy zarobkowej · bez konta, na twoim komputerze</p>
   <p>Jeśli Mimvox ci się przydaje, <a href="https://github.com/tarpetos/mimvox/stargazers">gwiazdka na GitHubie</a> pomaga innym go znaleźć.</p>
 </div>
 
 Mimvox to aplikacja desktopowa. Przeciągasz do niej nagrania, które już masz, albo czytasz do mikrofonu krótki tekst z
 podpowiedziami; aplikacja może na tej podstawie wytrenować model głosu, a od tej chwili wpisujesz dowolny tekst w jednym
 z 70 języków i słyszysz go wypowiedziany własnym głosem. Wszystko działa na twoim komputerze, a z licencją komercyjną
-także na twoich innych komputerach, jeśli je dodasz: twoje nagrania, modele głosu i wygenerowana mowa nigdy nie są
-nigdzie indziej wysyłane.
+także na twoich innych komputerach, jeśli je dodasz: twoje nagrania, modele głosu i wygenerowana mowa nie są nigdzie
+indziej wysyłane, chyba że wyślesz zadanie do chmury Mimvox.
 
 <p align="center">
   <img src="../../docs/media/demo.gif" alt="Mimvox: instalacja, głos z twoich nagrań lub z czytania, trening, mowa, audiobook i dubbing twoim własnym głosem, Studio i kolejka" width="880">
@@ -70,16 +70,16 @@ został zmodyfikowany (pięć nagrań połączonych krótkimi pauzami).
 
 ## Mimvox a chmurowe usługi głosowe
 
-Usługi takie jak ElevenLabs tworzą mowę na swoich serwerach; Mimvox robi to na twoim komputerze. Każde rozwiązanie ma swoją cenę:
+Usługi takie jak ElevenLabs tworzą mowę na swoich serwerach; Mimvox robi to na twoim komputerze, chyba że wyślesz zadanie do chmury Mimvox. Każde rozwiązanie ma swoją cenę:
 
 | | Mimvox | Chmurowa usługa głosowa |
 | --- | --- | --- |
-| **Gdzie powstaje mowa** | Na twoim komputerze | Na serwerach usługi |
-| **Twoje nagrania i model głosu** | Zostają na twoim dysku | Wysyłane do usługi |
+| **Gdzie powstaje mowa** | Na twoim komputerze albo w chmurze Mimvox, jeśli wyślesz tam zadanie | Na serwerach usługi |
+| **Twoje nagrania i model głosu** | Zostają na twoim dysku, chyba że wyślesz je z zadaniem do chmury Mimvox | Wysyłane do usługi |
 | **Konto** | Niepotrzebne | Potrzebne |
-| **Internet** | Do instalacji i pierwszego użycia Normoxa | Stale |
-| **Cena** | Bezpłatnie do użytku osobistego; [29 $ + VAT jednorazowo](https://hevlich.com/mimvox/commercial) do pracy zarobkowej | Abonament miesięczny |
-| **Ile możesz wygenerować** | Bez limitu | Limit zależny od planu |
+| **Internet** | Do instalacji i pierwszego użycia Normoxa oraz do pracy w chmurze | Stale |
+| **Cena** | Bezpłatnie do użytku osobistego; [29 $ + VAT jednorazowo](https://hevlich.com/mimvox/commercial) do pracy zarobkowej; zadanie w chmurze kosztuje kredyty opłacone z góry | Abonament miesięczny |
+| **Ile możesz wygenerować** | Bez limitu na twoim komputerze | Limit zależny od planu |
 | **Czego potrzebujesz** | Karty graficznej (zalecane 8 GB) albo Maca z Apple Silicon oraz co najmniej 13 GB na dysku | Przeglądarki |
 | **Szybkość** | Zależy od twojego sprzętu; bez karty graficznej wolno | Taka sama na każdym urządzeniu |
 | **Kod źródłowy** | [Dostępny](#licencja) (PolyForm Noncommercial) | Zamknięty |
@@ -148,10 +148,10 @@ Jestem też otwarty na ofertę pracy: Rust, Python i ML mowy. Jeśli twój zesp�
 | **Import modelu RVC** | Masz już model RVC lub Applio (`.pth`, opcjonalnie `.index`) własnego głosu albo osoby, która się zgodziła? **Importuj model głosu…** zamienia go razem z krótkim, czystym klipem w wytrenowany głos, bez treningu. |
 | **Dwa suwaki** | **Ekspresja** i **Podobieństwo głosu**. Sprawdzone wartości domyślne są już ustawione; nie musisz ruszać niczego innego. |
 | **Lokalne API i MCP** | Włącz **Ustawienia** > **API**, a inne programy będą korzystać z Mimvox przez HTTP: punkty końcowe mowy i transkrypcji zgodne z OpenAI, każda metoda silnika, postęp na żywo i interaktywna dokumentacja pod `/docs`. Dzięki `mimvox-mcp` Claude i inni asystenci AI mówią twoim głosem i czytają książki. `mimvox-server` uruchamia to wszystko bez okna. Zobacz [Lokalne API i MCP](#lokalne-api-i-mcp). |
-| **Prywatność od podstaw** | Bez konta, bez chmury, bez telemetrii. Podczas instalacji modele są pobierane jeden raz; potem aplikacja działa offline. Pierwsze użycie Normoxa pobiera jego modele (27 MB) z Hugging Face, a nowa wersja aplikacji może przy uruchomieniu pobrać nowsze. Jedyne inne zapytanie, które wysyła z własnej inicjatywy, to sprawdzenie nowej wersji przy uruchomieniu (można je wyłączyć). Jeden wyjątek: z licencją komercyjną aplikacja pyta serwer licencji, gdy włączasz tryb komercyjny, gdy wczytujesz lub przenosisz licencję i gdy uruchamia się w tym trybie. Wysyła plik licencji (z twoim imieniem i nazwiskiem oraz numerem licencji), losowy identyfikator komputera, wersję aplikacji oraz informację, czy chcesz przenieść licencję. Jeśli dodasz inny komputer do pomocy (wymaga to licencji komercyjnej), dostaje on teksty do przeczytania, próbkę głosu i, jeśli tego nie wyłączysz, wytrenowany głos bez jego nagrań przez szyfrowane połączenie. Nasz serwer podaje tylko obu komputerom adres tego drugiego; żaden tekst ani mowa przez niego nie przechodzą. |
+| **Prywatność od podstaw** | Bez konta, bez telemetrii, a wszystko powstaje na twoim komputerze, chyba że wyślesz zadanie do chmury. Podczas instalacji modele są pobierane jeden raz; potem aplikacja działa offline. Pierwsze użycie Normoxa pobiera jego modele (27 MB) z Hugging Face, a nowa wersja aplikacji może przy uruchomieniu pobrać nowsze. Jedyne inne zapytanie, które wysyła z własnej inicjatywy, to sprawdzenie nowej wersji przy uruchomieniu (można je wyłączyć). Jeden wyjątek: z licencją komercyjną aplikacja pyta serwer licencji, gdy włączasz tryb komercyjny, gdy wczytujesz lub przenosisz licencję i gdy uruchamia się w tym trybie. Wysyła plik licencji (z twoim imieniem i nazwiskiem oraz numerem licencji), losowy identyfikator komputera, wersję aplikacji oraz informację, czy chcesz przenieść licencję. Jeśli dodasz inny komputer do pomocy (wymaga to licencji komercyjnej), dostaje on teksty do przeczytania, próbkę głosu i, jeśli tego nie wyłączysz, wytrenowany głos bez jego nagrań przez szyfrowane połączenie. Nasz serwer podaje tylko obu komputerom adres tego drugiego; żaden tekst ani mowa przez niego nie przechodzą. Jeśli wyślesz zadanie do chmury Mimvox (wymaga to licencji komercyjnej z naszej strony i kredytów opłaconych z góry), tekst, plik lub nagrania tego zadania i jego głos trafiają na serwery, które wynajmujemy, a plik licencji i identyfikator komputera na nasz serwer licencji. To, co wysłano, jest usuwane, gdy zadanie się kończy ([prywatność](https://hevlich.com/mimvox/privacy)). |
 | **Oznaczone jako stworzone przez AI** | Cała mowa generowana przez Mimvox zawiera w dźwięku znak, a jej pliki tag „AI-generated with Mimvox”, dzięki czemu mowę z niego można odróżnić od prawdziwego nagrania. **Ustawienia** > **Sprawdź plik** szuka go w pliku audio lub wideo. |
 | **Dokładny akcent wyrazowy w ukraińskim** | Opcjonalna część (1,9 GB) czyta ukraiński z fonemów z zapisanym akcentem: słownik i gramatyka zdania rozstrzygają o każdym słowie i dokładnie tak jest ono wymawiane (HolosTTS). Bez niej ukraiński wymawia OmniVoice, tak jak dotąd. |
-| **Więcej modeli klonowania głosu** | Pięć opcjonalnych części dodaje inne modele do wyboru w **Mowa** i **Książka**: VoxCPM2 (6,1 GB, 30 języków, w innym języku pozostaje najbliżej twojego głosu), Chatterbox (4 GB, 23 języki, po angielsku bardzo bliski twojemu głosowi), ZONOS3-Mini (2,7 GB, 43 języki, potrafi szeptać, krzyczeć i brzmieć smutno, wesoło lub gniewnie), dots.tts (5,6 GB, 53 języki) i Qwen3-TTS (8,9 GB, 10 języków, tworzy też nowe głosy z opisu). VoxCPM2 jest około 7 razy wolniejszy od OmniVoice, Chatterbox i Qwen3-TTS około 3 razy, a dots.tts około 2 razy; ZONOS3-Mini jest szybszy niż OmniVoice. |
+| **Więcej modeli klonowania głosu** | Pięć opcjonalnych części dodaje inne modele do wyboru w **Mowa** i **Książka**: VoxCPM2 (6,1 GB, 30 języków, w innym języku pozostaje najbliżej twojego głosu), Chatterbox (4 GB, 23 języki, po angielsku bardzo bliski twojemu głosowi), ZONOS3-Mini (2,7 GB, 43 języki, potrafi szeptać, krzyczeć i brzmieć smutno, wesoło lub gniewnie), dots.tts (5,6 GB, 53 języki) i Qwen3-TTS (8,9 GB, 10 języków, tworzy też nowe głosy z opisu). VoxCPM2 jest około 7 razy wolniejszy od OmniVoice, Chatterbox i Qwen3-TTS około 3 razy, a dots.tts około 2 razy; ZONOS3-Mini jest szybszy niż OmniVoice. Szósty składnik, ZONOS3-Small (69 GB, 70 języków), wymaga Linuksa i karty graficznej klasy NVIDIA H100. |
 | **Aktualizacje z poziomu aplikacji** | Nowa wersja pokazuje baner: **Aktualizuj** pobiera ją, sprawdza jej podpis i instaluje, gdy zamkniesz aplikację lub naciśniesz **Uruchom ponownie teraz** (Windows, macOS, AppImage; dla `.deb` pojawia się link do strony pobierania). Numer wersji w nagłówku otwiera okno **Aktualizacje**: każda wersja z opisem zmian, **Sprawdź aktualizacje** i dowolna wersja do zainstalowania, także starsze. |
 
 ---
@@ -221,7 +221,8 @@ NVIDIA GB10 (mowa, tłumaczenie i trening głosu).
 
 - **Instalatory:** Windows `setup.exe` (x64), Linux `.AppImage` i `.deb` (x64 i ARM64) oraz `.dmg` dla macOS na Apple
   Silicon; każde [wydanie](https://github.com/tarpetos/mimvox/releases/latest) zawiera je wszystkie.
-- **Pamięć karty graficznej:** zalecane 8 GB lub więcej; przy 12 GB działa każdy model.
+- **Pamięć karty graficznej:** zalecane 8 GB lub więcej; przy 12 GB działa każdy model. Tylko ZONOS3-Small potrzebuje
+  więcej: karty klasy NVIDIA H100.
 - **Ile zajmuje każdy model:** szczytowe zużycie jednego pracującego modelu, zmierzone na RTX 4070 (Linux) dla tekstu
   o długości 145 słów lub nagrania 60 s; dłuższe dane wejściowe zajmują nieco więcej, a Windows rezerwuje część karty
   dla pulpitu. Te liczby są tylko orientacyjne: Mimvox niczego z nimi nie porównuje. Każdy model próbuje najpierw
