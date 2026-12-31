@@ -14,6 +14,9 @@
 * **Upozornění, než ZONOS3-Mini přečte text nesrozumitelně:** stává se to, když hlas mluví jiným jazykem, než je text,
   například anglický hlas s ukrajinským textem. **Řeč** a **Úpravy** na to teď upozorní a navrhnou referenční nahrávku v
   jazyce textu nebo jiný model.
+* **Nová instalace zabere méně místa:** z modelů pro klonování hlasu je teď na začátku zaškrtnutý jen OmniVoice; další
+  zaškrtněte tamtéž, nebo je nainstalujte později. Co už je nainstalované, zůstane. U OmniVoice a „Ukrajinská řeč“ je
+  teď v tomto seznamu uvedeno, že jsou jen pro nekomerční použití.
 
 ## 0.14.1
 

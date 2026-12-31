@@ -15,6 +15,9 @@
 * **Peringatan sebelum ZONOS3-Mini membaca teks sampai tidak dapat dipahami:** ini bisa terjadi jika bahasa suara
   berbeda dari bahasa teks, misalnya suara Inggris dengan teks Ukraina. **Bicara** dan **Sunting** kini memberi tahu dan
   menyarankan klip referensi dalam bahasa teks atau model lain.
+* **Pemasangan baru memakan lebih sedikit ruang:** di antara model kloning suara, kini hanya OmniVoice yang dicentang di
+  awal; centang yang lain di tempat yang sama atau pasang nanti. Yang sudah terpasang tetap ada. Di daftar itu,
+  OmniVoice dan “Ucapan bahasa Ukraina” kini menyebutkan bahwa keduanya khusus penggunaan nonkomersial.
 
 ## 0.14.1
 

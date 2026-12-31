@@ -813,6 +813,33 @@ pub(crate) mod kit {
             .child(text(label.to_string()).font(ty::BODY).color(p.text).wrap().grow(1.0).min_w(0.0));
         if enabled { b.focusable(true).on_press(on_toggle) } else { b.disabled(true).opacity(0.5) }
     }
+
+    /// A checkbox that another choice rules out: hatched, so that it does not look like one to tick, with the reason.
+    pub fn checkbox_out(p: &Palette, label: &str, why: String) -> El {
+        let hatch = [9.0_f32, 16.0, 24.0, 31.0].into_iter().fold(Shape::new(), |shape, sum| {
+            let (from, to) = ((sum - 17.0).max(3.0), (sum - 3.0).min(17.0));
+            shape.stroke([[from, sum - from], [to, sum - to]], 1.4, p.text_faint.alpha(0.7))
+        });
+        let mark = el()
+            .size(20.0, 20.0)
+            .radius(radius::CONTROL * 0.4)
+            .fill(p.text_faint.alpha(0.12))
+            .border(1.0, p.text_faint.alpha(0.45))
+            .child(rune::canvas(hatch.view_box(20.0, 20.0)).size(20.0, 20.0));
+        row()
+            .key("checkbox")
+            .role("checkbox")
+            .label(label.to_string())
+            .checked(false)
+            .aria_disabled(true)
+            .focusable(true)
+            .help(why)
+            .gap(12.0)
+            .w_full()
+            .items_start()
+            .child(mark.mt(1.0))
+            .child(text(label.to_string()).font(ty::BODY).color(p.text_faint).wrap().grow(1.0).min_w(0.0))
+    }
 }
 
 #[cfg(test)]

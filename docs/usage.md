@@ -78,8 +78,9 @@ installed by the app itself on the first start, in its window; there is no scrip
 ![The welcome screen and the engine status](screenshots/usage-onboarding.png)
 
 1. **Engine and device** says *Runtime missing*.
-2. **What to install.** Choose the parts you want; most are ticked at first, **Only what is required** keeps
-   the speech engine and one voice-cloning model, **Everything** ticks all but ZONOS3-Small. At least one of the seven
+2. **What to install.** Choose the parts you want; of the voice-cloning models only OmniVoice is ticked at first.
+   **Only what is required** keeps the speech engine and one voice-cloning model, **Everything** ticks all but
+   ZONOS3-Small. At least one of the seven
    voice-cloning models stays ticked; the languages Speak, Book and Edit offer are the ones the installed models speak:
 
    | Part | Size (about) | Gives you |
