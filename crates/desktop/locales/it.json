@@ -99,6 +99,7 @@
   "engine.help_loading": "Caricamento dei modelli vocali in memoria. Il primo avvio richiede fino a circa mezzo minuto.",
   "engine.help_missing": "Alcuni modelli non sono installati. Installali in Impostazioni > Moduli.",
   "engine.help_ready": "Pronto: i modelli vocali sono caricati.",
+  "engine.help_cloud": "Pronto: il parlato viene creato nel cloud.",
   "engine.help_training": "Addestramento di una voce in corso: i modelli vocali sono in pausa per lasciare la GPU all'addestramento. Riprendono quando l'addestramento finisce o viene messo in pausa.",
   "engine.loading": "Caricamento modelli…",
   "engine.model_failed": "non si è avviato",

@@ -99,6 +99,7 @@
   "engine.help_loading": "Loading the speech models into memory. The first start takes up to about half a minute.",
   "engine.help_missing": "Some models are not installed. Install them in Settings > Modules.",
   "engine.help_ready": "Ready: the speech models are loaded.",
+  "engine.help_cloud": "Ready: speech is made in the cloud.",
   "engine.help_training": "A voice is training: the speech models are paused so training has the GPU. They come back when training ends or pauses.",
   "engine.loading": "Loading models…",
   "engine.model_failed": "did not start",

@@ -99,6 +99,7 @@
   "engine.help_loading": "Memuat model suara ke memori. Mulai pertama kali bisa memakan waktu hingga sekitar setengah menit.",
   "engine.help_missing": "Beberapa model belum terpasang. Instal di Pengaturan > Modul.",
   "engine.help_ready": "Siap: model suara sudah dimuat.",
+  "engine.help_cloud": "Siap: ucapan dibuat di cloud.",
   "engine.help_training": "Suara sedang dilatih: model suara dijeda agar pelatihan bisa memakai GPU. Model kembali setelah pelatihan selesai atau dijeda.",
   "engine.loading": "Memuat model…",
   "engine.model_failed": "tidak berjalan",

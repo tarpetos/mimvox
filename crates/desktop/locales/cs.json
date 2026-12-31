@@ -99,6 +99,7 @@
   "engine.help_loading": "Hlasové modely se načítají do paměti. První spuštění trvá nejvýš asi půl minuty.",
   "engine.help_missing": "Některé modely nejsou nainstalované. Nainstalujte je v Nastavení > Moduly.",
   "engine.help_ready": "Připraveno: hlasové modely jsou načtené.",
+  "engine.help_cloud": "Připraveno: řeč se vytváří v cloudu.",
   "engine.help_training": "Trénuje se hlas: hlasové modely jsou pozastavené, aby měl trénink k dispozici GPU. Vrátí se, až trénink skončí nebo se pozastaví.",
   "engine.loading": "Načítají se modely…",
   "engine.model_failed": "nespustil se",

@@ -99,6 +99,7 @@
   "engine.help_loading": "Wczytywanie modeli mowy do pamięci. Pierwsze uruchomienie trwa do około pół minuty.",
   "engine.help_missing": "Niektóre modele nie są zainstalowane. Zainstaluj je w sekcji Ustawienia > Moduły.",
   "engine.help_ready": "Gotowe: modele mowy są wczytane.",
+  "engine.help_cloud": "Gotowe: mowa powstaje w chmurze.",
   "engine.help_training": "Trwa trenowanie głosu: modele mowy są wstrzymane, aby trenowanie miało do dyspozycji GPU. Wrócą, gdy trenowanie się zakończy lub zostanie wstrzymane.",
   "engine.loading": "Wczytywanie modeli…",
   "engine.model_failed": "nie uruchomił się",

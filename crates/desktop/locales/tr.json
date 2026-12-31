@@ -99,6 +99,7 @@
   "engine.help_loading": "Konuşma modelleri belleğe yükleniyor. İlk başlatma yaklaşık yarım dakika sürebilir.",
   "engine.help_missing": "Bazı modeller yüklü değil. Bunları Ayarlar > Modüller bölümünden yükleyin.",
   "engine.help_ready": "Hazır: konuşma modelleri yüklendi.",
+  "engine.help_cloud": "Hazır: konuşma bulutta oluşturulur.",
   "engine.help_training": "Bir ses eğitiliyor: GPU eğitimde kullanılsın diye konuşma modelleri duraklatıldı. Eğitim bitince veya duraklatılınca geri gelirler.",
   "engine.loading": "Modeller yükleniyor…",
   "engine.model_failed": "başlamadı",

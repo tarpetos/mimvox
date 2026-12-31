@@ -99,6 +99,7 @@
   "engine.help_loading": "正在将语音模型载入内存。首次启动最多需要约半分钟。",
   "engine.help_missing": "部分模型尚未安装。请在“设置 > 模块”中安装。",
   "engine.help_ready": "就绪：语音模型已载入。",
+  "engine.help_cloud": "就绪：语音在云端制作。",
   "engine.help_training": "正在训练声音：语音模型已暂停，以便训练使用 GPU。训练结束或暂停后会恢复。",
   "engine.loading": "正在载入模型…",
   "engine.model_failed": "未能启动",

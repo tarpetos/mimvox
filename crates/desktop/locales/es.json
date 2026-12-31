@@ -99,6 +99,7 @@
   "engine.help_loading": "Cargando los modelos de voz en memoria. El primer inicio tarda hasta medio minuto aproximadamente.",
   "engine.help_missing": "Faltan algunos modelos. Instálalos en Ajustes > Módulos.",
   "engine.help_ready": "Listo: los modelos de voz están cargados.",
+  "engine.help_cloud": "Listo: la voz se crea en la nube.",
   "engine.help_training": "Se está entrenando una voz: los modelos de voz están en pausa para dejar la GPU al entrenamiento. Vuelven cuando el entrenamiento termina o se pausa.",
   "engine.loading": "Cargando modelos…",
   "engine.model_failed": "no se ha iniciado",

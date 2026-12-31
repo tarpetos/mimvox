@@ -99,6 +99,7 @@
   "engine.help_loading": "Die Sprachmodelle werden in den Speicher geladen. Der erste Start dauert bis zu etwa einer halben Minute.",
   "engine.help_missing": "Einige Modelle sind nicht installiert. Installieren Sie sie unter Einstellungen > Module.",
   "engine.help_ready": "Bereit: Die Sprachmodelle sind geladen.",
+  "engine.help_cloud": "Bereit: Sprache wird in der Cloud erstellt.",
   "engine.help_training": "Eine Stimme wird trainiert: Die Sprachmodelle sind pausiert, damit das Training die GPU nutzen kann. Sie kehren zurück, wenn das Training endet oder pausiert.",
   "engine.loading": "Modelle werden geladen…",
   "engine.model_failed": "nicht gestartet",

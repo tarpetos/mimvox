@@ -1719,11 +1719,20 @@ pub fn models_missing(s: &AppState) -> bool {
         || (super::setuprun::has(s, "training") && rvc.as_deref() == Some("missing"))
 }
 
-/// OmniVoice is installed, so it is "missing" because it failed to load; Commercial mode never loads it.
+/// OmniVoice is installed, so it is "missing" because it failed to load.
 pub fn speech_failed(s: &AppState) -> bool {
+    is_omnivoice_away(s) && !super::licence::commercial(s)
+}
+
+/// It is the only model here, and Commercial mode never loads it.
+fn is_speech_personal(s: &AppState) -> bool {
+    is_omnivoice_away(s) && super::licence::commercial(s)
+}
+
+fn is_omnivoice_away(s: &AppState) -> bool {
     let EngineStatus::Ready { tts, .. } = &s.shell.engine else { return false };
     let installed = s.shell.components.as_ref().is_some_and(|c| c.iter().any(|x| x == "omnivoice"));
-    installed && tts.as_deref() == Some("missing") && !super::licence::commercial(s)
+    installed && tts.as_deref() == Some("missing")
 }
 
 /// With [`paused_engine_labels`] everything that [`engine_look`] says beside the licence switch.
@@ -1797,7 +1806,8 @@ pub fn engine_details(s: &AppState) -> (String, Vec<String>) {
     }
     let finding = super::book::finding_speakers(s);
     let training = super::setuprun::has(s, "training");
-    engine_help(&s.shell.engine, training, finding, speech_failed(s), models_missing(s))
+    let (failed, personal) = (speech_failed(s), is_speech_personal(s));
+    engine_help(&s.shell.engine, training, finding, failed, personal, models_missing(s))
 }
 
 fn engine_part(s: &AppState, p: Palette, fit: HeaderFit) -> El {
@@ -1839,6 +1849,7 @@ fn engine_help(
     training: bool,
     finding: bool,
     failed: bool,
+    personal: bool,
     missing: bool,
 ) -> (String, Vec<String>) {
     let model = |m: &Option<String>| match m.as_deref() {
@@ -1864,6 +1875,8 @@ fn engine_help(
                 t("engine.help_training")
             } else if any("loading") {
                 t("engine.help_loading")
+            } else if tts.as_deref() == Some("missing") {
+                t("engine.help_cloud")
             } else {
                 t("engine.help_ready")
             };
@@ -1872,7 +1885,11 @@ fn engine_help(
                 facts.push(tf("engine.device", &[("device", &d)]));
             }
             let conversion = if training { model(rvc) } else { t("engine.conversion_missing") };
-            let speech = if failed { t("engine.model_failed") } else { model(tts) };
+            let speech = match (failed, personal) {
+                (true, _) => t("engine.model_failed"),
+                (_, true) => t("licence.personal_only"),
+                _ => model(tts),
+            };
             facts.push(tf("engine.speech_model", &[("state", &speech)]));
             facts.push(tf("engine.conversion", &[("state", &conversion)]));
             (summary, facts)
