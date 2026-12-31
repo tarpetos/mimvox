@@ -4,7 +4,7 @@ use super::setuprun::{self, Component, SPEECH_MODELS};
 use super::shell::{self, EngineStatus};
 use super::theme::{Palette, radius, ty};
 use crate::engine::EngineMsg;
-use crate::i18n::{t, tf, tn};
+use crate::i18n::{grouped, t, tf, tn};
 use crate::state::AppState;
 use rune::{El, col, row, text};
 use serde_json::json;
@@ -108,6 +108,12 @@ fn saving(s: &AppState) -> bool {
         || super::trash::busy(s)
 }
 
+/// `id` is the last voice model, and someone with a licence can do without one: the cloud makes speech.
+pub(super) fn may_go_without(s: &AppState, id: &str) -> bool {
+    let is_only = SPEECH_MODELS.iter().all(|m| (*m == id) == (status(s, m) == Status::On));
+    is_only && super::cloud::is_shown(s)
+}
+
 fn set_on(s: &mut AppState, id: &'static str, on: bool) {
     if busy_reason(s).is_some() {
         return;
@@ -180,13 +186,20 @@ pub fn summary(s: &AppState) -> String {
 }
 
 pub fn section(s: &AppState, p: Palette) -> El {
+    let intro = if super::cloud::exists(s) { t("modules.intro_cloud") } else { t("modules.intro") };
     let mut body = col()
         .key("modules-list")
         .w_full()
         .gap(12.0)
         .px(6.0)
         .pb(6.0)
-        .child(text(t("modules.intro")).font(ty::CAPTION).color(p.text_dim).wrap());
+        .child(text(intro).font(ty::CAPTION).color(p.text_dim).wrap());
+    if super::nomodel::is_on(s) {
+        body = body.child(match super::cloud::usable(s) {
+            true => super::voices::kit::notice(&p, Tone::Neutral, &t("no_model.cloud_makes")),
+            false => super::nomodel::cloud_card(s, p, super::nomodel::Work::Speech),
+        });
+    }
     if let Some(why) = busy_reason(s).filter(|_| !setuprun::running(s)) {
         body = body.child(super::voices::kit::notice(&p, Tone::Neutral, &why));
     }
@@ -267,6 +280,11 @@ fn module_row(s: &AppState, p: Palette, c: &'static Component) -> El {
     let last_model = SPEECH_MODELS.contains(&id)
         && state == Status::On
         && SPEECH_MODELS.iter().filter(|m| same_use(m) && status(s, m) == Status::On).count() == 1;
+    let goes = last_model && super::cloud::is_shown(s);
+    let last_said = || match goes {
+        true => tf("modules.last_model_cloud", &[("n", &grouped(super::away::pack::MIN_PART as u64))]),
+        false => t("modules.last_model"),
+    };
     let (word, tone) = match state {
         Status::On => (t("modules.on"), Tone::Success),
         Status::Off => (t("modules.off"), Tone::Warning),
@@ -289,7 +307,7 @@ fn module_row(s: &AppState, p: Palette, c: &'static Component) -> El {
                 ),
         )
         .child(text(super::receiver::part_what(s, c)).font(ty::CAPTION).color(p.text_dim).opacity(dim).wrap())
-        .children(last_model.then(|| text(t("modules.last_model")).font(ty::CAPTION).color(p.text_faint).wrap()));
+        .children(last_model.then(|| text(last_said()).font(ty::CAPTION).color(p.text_faint).wrap()));
     if let Some(why) = &why {
         info = info
             .key(format!("module-greyed-{id}"))
@@ -348,7 +366,7 @@ fn module_row(s: &AppState, p: Palette, c: &'static Component) -> El {
                         Button::new(t("modules.remove"))
                             .icon(&icons::TRASH)
                             .key(format!("module-remove-{id}"))
-                            .disabled(blocked || last_model)
+                            .disabled(blocked || last_model && !goes)
                             .on_press(move |s| s.modules.confirm_remove = Some(id))
                             .build(p),
                     );
@@ -430,6 +448,39 @@ mod tests {
         rt.frame(0.1);
         rt.click("repair");
         assert!(!rt.state.modules.confirm_repair, "a book is being read");
+    }
+
+    #[cfg(not(feature = "appstore"))]
+    #[test]
+    fn the_last_voice_model_goes_only_with_a_licence_for_the_cloud() {
+        let last = |change: fn(&mut AppState)| {
+            let mut s = AppState::default();
+            super::super::settings::scene_modules(&mut s);
+            change(&mut s);
+            s.shell.components = Some(vec!["speech".into(), "voxcpm".into()]);
+            let gone = may_go_without(&s, "voxcpm");
+            let text =
+                rune::text::TextSystem::new(&[crate::NOTO_REGULAR, crate::NOTO_BOLD], ("Noto Sans", "Noto Sans"));
+            let mut rt =
+                rune::Runtime::with_text(s, super::super::view, (1040.0, 2400.0), rune::Env::new(true, 1.0), text);
+            rt.frame(0.0);
+            rt.click("module-toggle-voxcpm");
+            assert!(rt.state.modules.toggle_req.is_none(), "it is removed, not turned off");
+            rt.click("module-remove-voxcpm");
+            assert_eq!(rt.state.modules.confirm_remove.is_some(), gone);
+            gone
+        };
+        use super::super::cloud;
+        assert!(last(cloud::demo));
+        assert!(!last(cloud::demo_open), "no licence");
+        assert!(!last(|s| {
+            cloud::demo(s);
+            cloud::demo_closed(s);
+        }));
+        let mut s = AppState::default();
+        cloud::demo(&mut s);
+        s.shell.components = Some(vec!["voxcpm".into(), "zonos".into()]);
+        assert!(!may_go_without(&s, "voxcpm"), "another one stays");
     }
 
     #[test]

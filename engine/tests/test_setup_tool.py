@@ -819,6 +819,35 @@ def test_the_last_voice_model_is_not_removed(tmp_path):
     assert (s.omnivoice_model / "model.safetensors").is_file()
 
 
+def test_no_voice_model_is_installed_when_that_is_asked_for_and_later_runs_keep_it(tmp_path):
+    s = make(tmp_path / "data")
+    s.resolve_components(setup.parse_args(["--components", "speech,translation", "--no-voice-model"]))
+    assert s.components == {"speech", "translation"}
+    fake_runtime(s, components=("speech", "translation"))
+    shutil.rmtree(s.omnivoice_model, ignore_errors=True)
+    for args, kept in (
+        ([], set()),
+        (["--repair"], set()),
+        (["--add", "cast"], {"cast"}),
+        (["--add", "zonos"], {"zonos"}),
+    ):
+        s = make(tmp_path / "data", repair="--repair" in args)
+        s.resolve_components(setup.parse_args(args))
+        assert s.components == {"speech", "translation"} | kept
+    s.resolve_components(setup.parse_args(["--components", "speech"]))
+    assert s.components == {"speech", "omnivoice"}
+
+
+def test_the_last_voice_model_is_removed_when_that_is_asked_for(tmp_path):
+    s = make(tmp_path / "data", components={"speech", "omnivoice", "cast"})
+    fake_runtime(s, components=("speech", "omnivoice", "cast"))
+    assert setup.remove_components(s, "omnivoice", without_model=True) == 0
+    assert not s.omnivoice_model.exists()
+    assert setup.previous_components(s.data_dir) == {"speech", "cast"}
+    assert "omnivoice_model" not in s.runtime_toml.read_text(encoding="utf-8")
+    assert setup.remove_components(s, "cast") == 0
+
+
 def test_a_step_reports_progress_from_what_it_writes(tmp_path, monkeypatch, capsys):
     used = [10 * 10**9]
     monkeypatch.setattr(setup, "GUI", True)
@@ -1333,6 +1362,16 @@ def test_a_failed_llama_runtime_leaves_out_every_part_that_needs_it(run_steps, c
     assert run("omnivoice,translation,cast", {"llama_runtime"}) == 1
     assert [m["id"] for m in done_event(capsys.readouterr().out)["missing"]] == ["translation", "cast"]
     assert 'components = ["speech", "omnivoice"]' in s.runtime_toml.read_text(encoding="utf-8")
+
+
+def test_setup_without_a_voice_model_ends_well(run_steps, capsys):
+    s, run = run_steps
+    assert run("speech,cast", set(), "--no-voice-model") == 0
+    assert done_event(capsys.readouterr().out)["ok"] is True
+    text = s.runtime_toml.read_text(encoding="utf-8")
+    assert 'components = ["speech", "cast"]' in text and "omnivoice_model" not in text
+    assert run("speech,cast", {"cast_model"}, "--no-voice-model") == 1
+    assert done_event(capsys.readouterr().out)["ok"] is True
 
 
 def test_an_update_deletes_the_old_models_once_everything_is_in_place(run_steps):

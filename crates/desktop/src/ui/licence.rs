@@ -1430,6 +1430,18 @@ pub(super) fn demo_lost(s: &mut AppState) {
     (s.licence.fell_back, s.licence.notice) = (true, Some(Notice::Moved));
 }
 
+#[cfg(all(test, not(feature = "appstore")))]
+pub(super) fn demo_lost_here(s: &mut AppState) {
+    let parts = s.shell.components.take();
+    demo_lost(s);
+    s.shell.components = parts;
+}
+
+#[cfg(all(test, not(feature = "appstore")))]
+pub(super) fn is_buying(s: &AppState) -> bool {
+    s.licence.dialog == Some(Dialog::Buy)
+}
+
 /// A build that can sell a licence, without one.
 pub(super) fn demo_none(s: &mut AppState) {
     demo(s, false, false);

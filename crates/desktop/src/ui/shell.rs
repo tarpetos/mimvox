@@ -1715,7 +1715,7 @@ pub struct EngineLook {
 /// RVC is "missing" by design when voice training is not installed, and a voice model where the cloud reads.
 pub fn models_missing(s: &AppState) -> bool {
     let EngineStatus::Ready { tts, rvc, .. } = &s.shell.engine else { return false };
-    tts.as_deref() == Some("missing") && !super::cloud::usable(s)
+    tts.as_deref() == Some("missing") && !super::cloud::usable(s) && !super::nomodel::is_on(s)
         || (super::setuprun::has(s, "training") && rvc.as_deref() == Some("missing"))
 }
 
@@ -1736,12 +1736,13 @@ fn is_omnivoice_away(s: &AppState) -> bool {
 }
 
 /// With [`paused_engine_labels`] everything that [`engine_look`] says beside the licence switch.
-fn usual_engine_labels() -> [String; 9] {
+fn usual_engine_labels() -> [String; 10] {
     [
         t("engine.setting_up"),
         tf("engine.setting_up_pct", &[("pct", &100)]),
         t("engine.starting"),
         t("engine.models_missing"),
+        t("engine.no_model"),
         t("engine.model_failed_short"),
         t("engine.loading"),
         t("engine.ready"),
@@ -1780,6 +1781,8 @@ pub fn engine_look(s: &AppState) -> EngineLook {
                 look(Tone::Neutral, t("engine.training"), false, false)
             } else if any("loading") {
                 look(Tone::Warning, t("engine.loading"), true, false)
+            } else if super::nomodel::is_on(s) && !super::cloud::usable(s) {
+                look(Tone::Neutral, t("engine.no_model"), false, false)
             } else {
                 look(Tone::Success, t("engine.ready"), false, false)
             }
@@ -1807,7 +1810,11 @@ pub fn engine_details(s: &AppState) -> (String, Vec<String>) {
     let finding = super::book::finding_speakers(s);
     let training = super::setuprun::has(s, "training");
     let (failed, personal) = (speech_failed(s), is_speech_personal(s));
-    engine_help(&s.shell.engine, training, finding, failed, personal, models_missing(s))
+    let (mut summary, facts) = engine_help(&s.shell.engine, training, finding, failed, personal, models_missing(s));
+    if super::nomodel::is_on(s) && [t("engine.help_ready"), t("engine.help_cloud")].contains(&summary) {
+        summary = t(if super::cloud::usable(s) { "no_model.cloud_makes" } else { "no_model.choose" });
+    }
+    (summary, facts)
 }
 
 fn engine_part(s: &AppState, p: Palette, fit: HeaderFit) -> El {

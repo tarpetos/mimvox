@@ -214,6 +214,11 @@ pub struct NotHere {
 }
 
 impl NotHere {
+    /// A reason that says itself what the user can do.
+    pub fn only(why: String) -> Self {
+        NotHere { why, can_install: false, is_of_cloud: false, keeps_model: true }
+    }
+
     /// For what goes on only with its own model.
     pub fn keeps_model(self) -> Self {
         NotHere { keeps_model: true, ..self }

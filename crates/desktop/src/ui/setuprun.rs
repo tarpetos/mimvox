@@ -20,6 +20,8 @@ use std::sync::Mutex;
 
 const SETUP_PYTHON: &str = "3.12";
 const LOG_KEEP: usize = 400;
+/// Setup installs or keeps no voice-cloning model.
+const NO_MODEL: &str = "--no-voice-model";
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum StepState {
@@ -80,6 +82,8 @@ pub struct SetupRunState {
     pub removing: Option<String>,
     pub repairing: bool,
     pub left_out: Vec<String>,
+    /// What was left out before "No voice model now" was ticked.
+    with_model: Option<Vec<String>>,
     /// Optional components that did not install, with setup's kind of failure; the app works without them.
     pub missing: Vec<(String, String)>,
     /// Setup's kind of failure when it stopped before its steps.
@@ -104,6 +108,7 @@ impl Default for SetupRunState {
             removing: None,
             repairing: false,
             left_out: ASKED_FOR.iter().map(|&id| id.to_owned()).collect(),
+            with_model: None,
             missing: Vec::new(),
             stopped_kind: None,
             log_file: None,
@@ -395,10 +400,17 @@ pub fn running(s: &AppState) -> bool {
     s.setup.phase == Phase::Running
 }
 
-pub fn start(s: &mut AppState, data_dir: &str) {
+/// What a first setup is told to install.
+fn chosen_args(s: &AppState) -> Vec<OsString> {
     let chosen: Vec<&str> =
         COMPONENTS.iter().map(|c| c.id).filter(|id| !s.setup.left_out.iter().any(|x| x == id)).collect();
-    let more = vec!["--components".into(), chosen.join(",").into()];
+    let mut args = vec!["--components".into(), chosen.join(",").into()];
+    args.extend(no_model(s).then(|| NO_MODEL.into()));
+    args
+}
+
+pub fn start(s: &mut AppState, data_dir: &str) {
+    let more = chosen_args(s);
     start_with(s, more, None, Path::new(data_dir.trim()));
 }
 
@@ -414,7 +426,9 @@ pub fn remove(s: &mut AppState, id: &str) {
     if running(s) || s.shell.scripted() {
         return;
     }
-    start_with(s, vec!["--remove".into(), id.into()], None, &super::onboarding::data_dir());
+    let mut more = vec!["--remove".into(), id.into()];
+    more.extend(super::modules::may_go_without(s, id).then(|| NO_MODEL.into()));
+    start_with(s, more, None, &super::onboarding::data_dir());
     s.setup.removing = Some(id.to_owned());
 }
 
@@ -525,6 +539,7 @@ pub fn settle(s: &mut AppState) -> bool {
         return true;
     }
     let wanted = super::settings::shows_sizes(s) || super::onboarding::shows_sizes(s) || super::licence::shows_sizes(s);
+    let wanted = wanted || super::nomodel::shows_sizes(s);
     if !wanted || s.setup.sizes_asked || running(s) || s.relocate.busy() || s.shell.scripted() {
         return false;
     }
@@ -1266,6 +1281,42 @@ fn toggle_all(s: &mut AppState) {
     s.setup.left_out = COMPONENTS.iter().filter(|c| !kept(c.id)).map(|c| c.id.to_owned()).collect();
 }
 
+/// Only where the cloud makes speech without one.
+fn can_go_without(s: &AppState) -> bool {
+    super::cloud::exists(s) && !super::receiver::on(s)
+}
+
+/// Setup installs no voice model.
+fn no_model(s: &AppState) -> bool {
+    can_go_without(s) && !SPEECH_MODELS.iter().any(|id| ticked(s, id))
+}
+
+fn toggle_no_model(s: &mut AppState) {
+    if no_model(s) {
+        let models_too = || ASKED_FOR.iter().map(|&id| id.to_owned()).collect();
+        s.setup.left_out = s.setup.with_model.take().unwrap_or_else(models_too);
+    } else {
+        let all = COMPONENTS.iter().map(|c| c.id).filter(|id| *id != "speech");
+        s.setup.with_model = Some(std::mem::replace(&mut s.setup.left_out, all.map(str::to_owned).collect()));
+    }
+}
+
+pub(super) fn demo_no_model(s: &mut AppState) {
+    super::cloud::demo_open(s);
+    s.shell.components = None;
+    toggle_no_model(s);
+}
+
+fn no_model_row(s: &AppState, p: Palette) -> El {
+    let check = super::voices::kit::checkbox_if(&p, no_model(s), true, &t("setup.no_model"), toggle_no_model);
+    col()
+        .key("component-none")
+        .w_full()
+        .gap(2.0)
+        .child(check)
+        .child(text(t("setup.no_model_what")).font(ty::CAPTION).color(p.text_faint).wrap().pl(32.0))
+}
+
 pub fn chooser(s: &AppState, p: Palette) -> El {
     use super::voices::kit;
     let left_out = |id: &str| s.setup.left_out.iter().any(|x| x == id);
@@ -1276,7 +1327,7 @@ pub fn chooser(s: &AppState, p: Palette) -> El {
         let on = required || !left_out(id);
         let label = with_size(&c.label(), measured(s, id));
         let label = if required { tf("setup.choose_item_required", &[("name", &label)]) } else { label };
-        let last_model = on && models_on == 1 && SPEECH_MODELS.contains(&id);
+        let last_model = on && models_on == 1 && SPEECH_MODELS.contains(&id) && !can_go_without(s);
         let locked = required || last_model;
         let mut check = kit::checkbox_if(&p, on, !locked, &label, move |s: &mut AppState| {
             if let Some(i) = s.setup.left_out.iter().position(|x| x == id) {
@@ -1300,11 +1351,13 @@ pub fn chooser(s: &AppState, p: Palette) -> El {
     if !receiver {
         list = list.children(component("speech").map(row_for));
     }
-    list = list.child(text(t("setup.models_heading")).font(ty::OVERLINE).color(p.text_faint).pt(4.0));
+    let heading = if can_go_without(s) { t("setup.models_heading_cloud") } else { t("setup.models_heading") };
+    list = list.child(text(heading).font(ty::OVERLINE).color(p.text_faint).pt(4.0));
     let offered = |id: &str| offered(s, id);
     for c in COMPONENTS.iter().filter(|c| offered(c.id) && SPEECH_MODELS.contains(&c.id)) {
         list = list.child(row_for(c));
     }
+    list = list.children(can_go_without(s).then(|| no_model_row(s, p)));
     list = list.child(text(t("setup.more_heading")).font(ty::OVERLINE).color(p.text_faint).pt(4.0));
     for c in COMPONENTS.iter().filter(|c| offered(c.id) && !SPEECH_MODELS.contains(&c.id)) {
         list = list.child(row_for(c));
@@ -1588,6 +1641,29 @@ mod tests {
         toggle_all(&mut s);
         assert!(s.setup.left_out.is_empty(), "one ticked by hand stays");
         assert_eq!(stopped_message(Some("hardware")), Said::key("setup.stopped_hardware"));
+    }
+
+    #[cfg(not(feature = "appstore"))]
+    #[test]
+    fn setup_without_a_voice_model_installs_only_the_engine() {
+        let mut s = AppState::default();
+        let was = s.setup.left_out.clone();
+        super::super::cloud::demo_open(&mut s);
+        assert!(!no_model(&s) && !chosen_args(&s).contains(&NO_MODEL.into()));
+        toggle_no_model(&mut s);
+        assert!(no_model(&s));
+        assert_eq!(chosen_args(&s), ["--components", "speech", NO_MODEL]);
+        s.setup.left_out.retain(|id| id != "training");
+        assert_eq!(chosen_args(&s), ["--components", "speech,training", NO_MODEL]);
+        toggle_no_model(&mut s);
+        assert_eq!((no_model(&s), &s.setup.left_out), (false, &was), "a second press takes it back");
+        toggle_no_model(&mut s);
+        toggle_all(&mut s);
+        assert!(!no_model(&s) && ticked(&s, "omnivoice"));
+
+        s.setup.left_out = SPEECH_MODELS.iter().map(|&id| id.to_owned()).collect();
+        super::super::cloud::demo_closed(&mut s);
+        assert!(!can_go_without(&s) && !chosen_args(&s).contains(&NO_MODEL.into()));
     }
 
     #[test]

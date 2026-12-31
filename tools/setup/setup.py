@@ -2099,7 +2099,8 @@ class Setup:
         """``--components``, else what an earlier run installed, else everything but better_noise_removal, omniasr,
         tracks and SPECIAL_HARDWARE (better_translation only with an NVIDIA, AMD or Intel GPU); then ``--add``,
         ``--better-translation`` and ``--no-zero-shot-vc``. ``speech`` is always in; better_noise_removal never without
-        a graphics card. A component this computer cannot run is refused, unless ``--components`` names it outside the
+        a graphics card, and there is no voice-cloning model only with ``--no-voice-model`` or when an earlier run
+        installed none. A component this computer cannot run is refused, unless ``--components`` names it outside the
         app (to prepare a disk for another computer) or it is installed already."""
 
         def parse(value: str) -> set[str]:
@@ -2156,7 +2157,8 @@ class Setup:
                 warn(f"{why} Installing it anyway, as --components names it.")
         if previous is not None and self._has(self.omnivoice_model, OMNIVOICE_REQUIRED):
             chosen.add("omnivoice")
-        if not chosen & set(SPEECH_MODELS):
+        kept_without = previous is not None and not previous & set(SPEECH_MODELS) and not args.components
+        if not chosen & set(SPEECH_MODELS) and not (args.no_voice_model or kept_without):
             # What helps another computer works for Commercial mode, which leaves OmniVoice out.
             chosen.add("zonos" if args.receiver else "omnivoice")
         chosen.add("speech")
@@ -3981,8 +3983,14 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     parser.add_argument(
         "--remove",
         metavar="LIST",
-        help="delete these optional components from the runtime and leave the rest as it is (speech and the last "
-        "voice-cloning model cannot be removed)",
+        help="delete these optional components from the runtime and leave the rest as it is (speech cannot be removed, "
+        "the last voice-cloning model only with --no-voice-model)",
+    )
+    parser.add_argument(
+        "--no-voice-model",
+        action="store_true",
+        help="let --components and --remove leave no voice-cloning model: this computer then makes no speech until "
+        "--add installs one; only the Mimvox cloud does, which needs a commercial licence",
     )
     parser.add_argument(
         "--repair",
@@ -4239,7 +4247,7 @@ def _rmtree(path: Path) -> None:
     check.remove_tree(path, onexc=writable)
 
 
-def remove_components(setup: Setup, value: str) -> int:
+def remove_components(setup: Setup, value: str, without_model: bool = False) -> int:
     """``--remove``: deletes the components' folders and rewrites runtime.toml without them."""
     items = [x.strip() for x in value.split(",") if x.strip()]
     unknown = [x for x in items if x not in COMPONENTS]
@@ -4249,10 +4257,11 @@ def remove_components(setup: Setup, value: str) -> int:
             f"{', '.join(c for c in COMPONENTS if c != 'speech')})."
         )
         return 1
-    if not (setup.components & set(SPEECH_MODELS)) - set(items):
+    models = setup.components & set(SPEECH_MODELS)
+    if models and not models - set(items) and not without_model:
         say(
             "Failed: at least one voice-cloning model (OmniVoice, VoxCPM2, Chatterbox, ZONOS3-Mini, dots.tts, "
-            "Qwen3-TTS or ZONOS3-Small) has to stay installed."
+            "Qwen3-TTS or ZONOS3-Small) has to stay installed, unless --no-voice-model is given."
         )
         return 1
     labels = {
@@ -4516,7 +4525,7 @@ def run_setup(args: argparse.Namespace) -> int:
         return 0
 
     if args.remove:
-        return remove_components(setup, args.remove)
+        return remove_components(setup, args.remove, args.no_voice_model)
 
     if args.runtime_toml_only:
         try:
@@ -4688,7 +4697,7 @@ def run_setup(args: argparse.Namespace) -> int:
             skipped("applio_env")
         skipped("applio_models")
     chosen_models = [name for name in SPEECH_MODELS if has(name)]
-    core_failed = "speech" in broken or all(name in broken for name in chosen_models)
+    core_failed = "speech" in broken or bool(chosen_models and all(name in broken for name in chosen_models))
     # A failed repair leaves everything installed as it was, runtime.toml too.
     kept = core_failed or (setup.repair and bool(failed))
     missing = {} if kept else {name: why for name, why in broken.items() if name in COMPONENTS}

@@ -926,6 +926,11 @@ fn scene_setup_missing(s: &mut AppState) {
     base(s);
 }
 
+fn scene_setup_no_model(s: &mut AppState) {
+    base(s);
+    super::setuprun::demo_no_model(s);
+}
+
 fn scene_install_training(s: &mut AppState) {
     scene_ready_gpu(s);
     s.shell.components = Some(vec!["speech".into(), "translation".into()]);
@@ -991,6 +996,7 @@ pub fn scenes() -> &'static [super::Scene] {
     &[
         ("onboarding-welcome", scene_welcome),
         ("onboarding-setup", scene_setup_missing),
+        ("onboarding-setup-no-model", scene_setup_no_model),
         ("onboarding-setup-running", scene_setup_running),
         ("install-training", scene_install_training),
         ("onboarding-setup-missing", scene_setup_missing_part),

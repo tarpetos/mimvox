@@ -121,6 +121,11 @@ pub fn usable(s: &AppState) -> bool {
     s.cloud.open && !crate::flavour::APP_STORE && licence::commercial(s)
 }
 
+/// This build has the cloud, also for someone without a licence: elsewhere the app needs a voice model of its own.
+pub(super) fn exists(s: &AppState) -> bool {
+    s.cloud.open && !crate::flavour::APP_STORE && licence::available(s)
+}
+
 /// The screens that can send a job show where it is made, and the credits show, also while the cloud cannot take it.
 pub(super) fn is_shown(s: &AppState) -> bool {
     s.cloud.open && !crate::flavour::APP_STORE && licence::id(s).is_some()
@@ -1204,6 +1209,12 @@ fn scene_consent(s: &mut AppState, kind: Kind) {
 
 fn demo_price(row: serde_json::Value) -> Price {
     serde_json::from_value(row).expect("it has the fields of a price")
+}
+
+/// The cloud is open to those who have no licence yet.
+pub(super) fn demo_open(s: &mut AppState) {
+    licence::demo_none(s);
+    s.cloud.open = true;
 }
 
 /// The cloud is open, with prices and a balance.
