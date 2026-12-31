@@ -1262,7 +1262,7 @@ pub fn import_dropped(s: &mut AppState, files: Vec<FullPath>) {
 }
 
 fn offer_files(s: &mut AppState, files: Vec<FullPath>) {
-    let fresh_active = shell::active_voice(s).is_some_and(|v| v.parts == 0 && !v.trained);
+    let fresh_active = !s.record.for_new && shell::active_voice(s).is_some_and(|v| v.parts == 0 && !v.trained);
     s.record.phase = Phase::Pick;
     s.record.files_offer(files.iter().map(|f| f.to_path_buf()).collect(), fresh_active);
 }
@@ -1732,6 +1732,17 @@ mod language_tests {
             s.record.on_response(7, &Ok(json!({ "summary": summary })));
             assert_eq!(matches!(s.record.files.stage, FilesStage::Done { .. }), ready);
             assert_eq!(matches!(s.record.files.stage, FilesStage::Failed { .. }), !ready);
+        }
+    }
+
+    #[test]
+    fn files_are_for_the_voice_that_the_screen_is_set_to() {
+        for (parts, for_new, into) in [(0, false, true), (0, true, false), (3, false, false), (3, true, false)] {
+            let mut s = state(parts);
+            s.record.for_new = for_new;
+            let file = FullPath::full(std::env::temp_dir()).unwrap().join("anna.mp3");
+            offer_files(&mut s, vec![file]);
+            assert_eq!(s.record.files.into_current, into, "{parts} parts, for a new voice: {for_new}");
         }
     }
 
