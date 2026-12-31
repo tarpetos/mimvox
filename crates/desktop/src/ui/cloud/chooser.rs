@@ -553,10 +553,8 @@ fn said_here(s: &AppState, rules: Option<Rules>, is_for_cloud: bool, order: Opti
     if !is_for_cloud {
         return Some((rules?.not_here)(s)?.said(has_cloud));
     }
-    let why = match order {
-        Some(order) => note(s, order.kind, &order.model, &order.parts),
-        None => (rules?.lacks)(s).map(|lack| lack.said),
-    };
+    let refused = refusal(s, rules, order).map(|lack| lack.said);
+    let why = refused.or_else(|| order.and_then(|order| note(s, order.kind, &order.model, &order.parts)));
     why.or_else(|| Some(t(if has_cloud { "speak.model_send_or_choose" } else { "cloud.no_offer" })))
 }
 

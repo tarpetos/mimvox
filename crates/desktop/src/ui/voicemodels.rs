@@ -83,8 +83,16 @@ pub(super) fn missing<'a>(s: &'a AppState, id: &str) -> Option<&'a MissingModel>
 
 /// The cloud's models for what the screen makes, the cheapest first; while it takes no job, those it may ever have.
 pub(super) fn of_cloud(s: &AppState) -> Vec<Known<'_>> {
-    let Some(kind) = kind(s).filter(|_| cloud::is_shown(s)) else { return Vec::new() };
-    let is_sold = |id: &str| if cloud::usable(s) { cloud::may_sell(s, kind, id) } else { licence::allowed(id) };
+    kind(s).map_or_else(Vec::new, |kind| of_cloud_for(s, kind))
+}
+
+fn of_cloud_for(s: &AppState, kind: Kind) -> Vec<Known<'_>> {
+    if !cloud::is_shown(s) {
+        return Vec::new();
+    }
+    let is_sold = |id: &str| {
+        if cloud::usable(s) { cloud::may_sell(s, kind, id) } else { licence::allowed(id) && makes(s, kind, id) }
+    };
     let missing = s.shell.speech_models_missing.iter().filter(|m| missing(s, &m.id).is_some()).map(Known::Missing);
     let all = s.shell.speech_models.iter().map(Known::Installed).chain(missing);
     let mut models: Vec<_> = all.filter(|model| is_sold(model.id())).collect();
@@ -101,13 +109,18 @@ pub(super) struct Pick<'a> {
 
 /// The cheapest of the cloud's models that speak `code` best. One that is not tested in it comes after all that are.
 pub(super) fn cloud_auto<'a>(s: &'a AppState, code: &str) -> Option<&'a str> {
+    cloud_auto_for(s, kind(s)?, code)
+}
+
+/// [`cloud_auto`] for what another screen makes.
+pub(super) fn cloud_auto_for<'a>(s: &'a AppState, kind: Kind, code: &str) -> Option<&'a str> {
     let rank = |model: &Known| match model.clarity(code) {
         Some("good") => 0,
         Some("fair") => 1,
         Some(_) => 2,
         None => 3,
     };
-    of_cloud(s).into_iter().filter(|model| model.speaks(code)).min_by_key(rank).map(Known::id)
+    of_cloud_for(s, kind).into_iter().filter(|model| model.speaks(code)).min_by_key(rank).map(Known::id)
 }
 
 /// What the cloud would read `code` with: the chosen model, else [`cloud_auto`].
@@ -145,10 +158,15 @@ pub(super) fn listed(s: &AppState) -> impl Iterator<Item = &MissingModel> {
     s.shell.speech_models_missing.iter().filter(is_listed)
 }
 
-/// What the shown Model menu is for, as the cloud sells it. It makes no dubs with a model of [`listed`].
-fn kind(s: &AppState) -> Option<Kind> {
+/// The cloud's machines for the models that few computers can run make no dubs.
+pub(super) fn makes(s: &AppState, kind: Kind, id: &str) -> bool {
+    kind != Kind::Dub || !is_special(s, id)
+}
+
+/// What the shown Model menu is for, as the cloud sells it.
+pub(super) fn kind(s: &AppState) -> Option<Kind> {
     match s.screen {
-        Screen::Redub => None,
+        Screen::Redub => super::redub::may_go(s).then_some(Kind::Dub),
         Screen::Speak if s.book.shown => Some(Kind::Book),
         _ => Some(Kind::Speak),
     }
@@ -156,7 +174,7 @@ fn kind(s: &AppState) -> Option<Kind> {
 
 /// What the row of a model that is not installed says, `Err` when it cannot be picked.
 pub(super) fn state(s: &AppState, model: &MissingModel) -> Result<String, String> {
-    let kind = kind(s);
+    let kind = kind(s).filter(|kind| makes(s, *kind, &model.id));
     if kind.is_some_and(|kind| cloud::sells(s, kind, &model.id)) {
         return Ok(if model.fits { t("speak.model_cloud_missing") } else { t("speak.model_cloud_unfit") });
     }
@@ -173,7 +191,7 @@ pub(super) fn heavy(s: &AppState, id: &str) -> Option<String> {
         return missing.map(|model| tf("book.model_missing", &[("model", &model.name)]));
     }
     let install = missing.filter(|model| model.fits).map(|model| tf("book.model_missing", &[("model", &model.name)]));
-    let is_sold = kind(s).is_some_and(|kind| !cloud::usable(s) || cloud::may_sell(s, kind, id));
+    let is_sold = kind(s).is_some_and(|kind| makes(s, kind, id) && (!cloud::usable(s) || cloud::may_sell(s, kind, id)));
     let better = (cloud::is_shown(s) && is_sold).then(|| t("speak.model_better_cloud"));
     Some(std::iter::once(t("speak.model_heavy")).chain(install).chain(better).collect::<Vec<_>>().join(" "))
 }
@@ -255,16 +273,23 @@ pub(super) fn menu_opened(s: &mut AppState) {
     }
 }
 
+/// What the cloud sells a row of the queue as, where a voice model reads it.
+pub(super) fn kind_of(row: super::queue::Kind) -> Option<Kind> {
+    use super::queue::Kind as Row;
+    match row {
+        Row::Speak => Some(Kind::Speak),
+        Row::Book => Some(Kind::Book),
+        Row::Dub => Some(Kind::Dub),
+        _ => None,
+    }
+}
+
 /// Why the job's row of the queue cannot be made here. Only a text can be given another model. `may_go` says that the
 /// row has a button for the cloud.
 pub(super) fn row_lacks(s: &AppState, kind: super::queue::Kind, model: &str, may_go: bool) -> Option<String> {
-    use super::queue::Kind as Row;
-    let (kind, lack) = match kind {
-        Row::Speak => (Kind::Speak, not_here(s, model)?),
-        Row::Book => (Kind::Book, not_here(s, model)?.keeps_model()),
-        Row::Dub => (Kind::Dub, not_here(s, model)?.keeps_model()),
-        _ => return None,
-    };
+    let kind = kind_of(kind)?;
+    let lack = not_here(s, model)?;
+    let lack = if kind == Kind::Speak { lack } else { lack.keeps_model() };
     Some(lack.said(may_go && cloud::may_sell(s, kind, model)))
 }
 

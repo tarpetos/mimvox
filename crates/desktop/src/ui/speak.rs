@@ -1877,8 +1877,11 @@ fn model_ids(s: &AppState, code: &str) -> Vec<String> {
     std::iter::once("auto".to_owned()).chain(ids).collect()
 }
 
-/// The lengths that the cloud's price of this text or book is for.
+/// The lengths that the cloud's price of this text, book or dub is for.
 fn cloud_parts(s: &AppState) -> Option<Vec<u64>> {
+    if s.screen == Screen::Redub {
+        return super::redub::cloud_parts(s);
+    }
     if s.book.shown {
         return super::book::cloud_parts(s);
     }
@@ -1887,8 +1890,7 @@ fn cloud_parts(s: &AppState) -> Option<Vec<u64>> {
 }
 
 fn cloud_price(s: &AppState, id: &str, parts: Option<&[u64]>) -> Option<String> {
-    let kind = if s.book.shown { cloud::Kind::Book } else { cloud::Kind::Speak };
-    cloud::price_of(s, kind, id, parts)
+    cloud::price_of(s, voicemodels::kind(s)?, id, parts)
 }
 
 /// A Model menu's items: HolosTTS first when it is offered, then Auto and the installed models; those for personal

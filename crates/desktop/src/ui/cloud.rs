@@ -267,7 +267,7 @@ pub(super) fn price_of(s: &AppState, kind: Kind, model: &str, parts: Option<&[u6
 
 /// As [`sells`], and also while the prices are not known.
 pub(super) fn may_sell(s: &AppState, kind: Kind, model: &str) -> bool {
-    sells(s, kind, model) || s.cloud.prices.is_none() && may_make(s, model)
+    sells(s, kind, model) || s.cloud.prices.is_none() && may_make(s, model) && voicemodels::makes(s, kind, model)
 }
 
 /// What a model that [`sells`] refuses says of the cloud; `None` in a build without it.
@@ -1212,7 +1212,7 @@ pub(super) fn demo(s: &mut AppState) {
     let mut book = speak.clone();
     book.kind = Kind::Book;
     let mut dub = speak.clone();
-    dub.kind = Kind::Dub;
+    (dub.kind, dub.model) = (Kind::Dub, String::new());
     dub.unit = Unit::MediaSeconds;
     dub.per_million = vec![400_000, 600_000, 800_000];
     dub.min_units = 60;
