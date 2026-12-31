@@ -1155,6 +1155,7 @@ pub fn scenes() -> &'static [super::Scene] {
         ("book-where-only-here", |s| super::book::scene_where_one(s, true)),
         ("book-where-again", super::book::scene_where_again),
         ("book-where-too-long", super::book::scene_where_too_long),
+        ("queue-again-cloud", queue::view::scene_again_cloud),
         ("queue-where-text", |s| scene_row(s, TEXT_ROW, |_| ())),
         ("queue-where-book", |s| scene_row(s, BOOK_ROW, |_| ())),
         ("queue-where-failed", |s| scene_row(s, FAILED_ROW, |_| ())),

@@ -1873,11 +1873,16 @@ fn model_row(s: &AppState, p: Palette) -> Option<El> {
     Some(c)
 }
 
-/// The items of the Model menu, for the chosen place: in the cloud, those that speak `code` are first.
+/// The items of the Model menu, for the chosen place.
 fn model_ids(s: &AppState, code: &str) -> Vec<String> {
-    if voicemodels::in_cloud(s, code).is_none() {
-        return offered_models(s, holos_offered(s, code));
+    match voicemodels::in_cloud(s, code) {
+        Some(_) => cloud_models(s, code),
+        None => offered_models(s, holos_offered(s, code)),
     }
+}
+
+/// Auto and the cloud's models, those that speak `code` first.
+pub(super) fn cloud_models(s: &AppState, code: &str) -> Vec<String> {
     let (speaks, deaf): (Vec<_>, Vec<_>) = voicemodels::of_cloud(s).into_iter().partition(|model| model.speaks(code));
     let ids = speaks.into_iter().chain(deaf).map(|model| model.id().to_owned());
     std::iter::once("auto".to_owned()).chain(ids).collect()
@@ -1895,8 +1900,13 @@ fn cloud_parts(s: &AppState) -> Option<Vec<u64>> {
     Some(Order::speak(&pack::speak(new.params, &model))?.parts().to_vec())
 }
 
-fn cloud_price(s: &AppState, id: &str, parts: Option<&[u64]>) -> Option<String> {
-    cloud::price_of(s, voicemodels::kind(s)?, id, parts)
+/// The price of `parts` for a row of [`cloud_models`], and why its model cannot be picked.
+pub(super) fn cloud_row(s: &AppState, id: &str, code: &str, parts: Option<&[u64]>) -> (List, Option<String>) {
+    let deaf = voicemodels::known(s, id).filter(|model| !model.speaks(code));
+    let deaf = deaf.map(|m| tf("queue.model_language", &[("model", &m.name()), ("lang", &lang::name(code))]));
+    let reads = if id == "auto" { voicemodels::cloud_auto(s, code).unwrap_or_default() } else { id };
+    let price = voicemodels::kind(s).and_then(|kind| cloud::price_of(s, kind, reads, parts));
+    (List::Cloud { price }, deaf)
 }
 
 /// A Model menu's items: HolosTTS first when it is offered, then Auto and the installed models; those for personal
@@ -1925,10 +1935,7 @@ pub fn model_overlay(s: &AppState, p: Palette) -> Option<El> {
             pick_model(s, &picked);
         };
         if is_cloud {
-            let deaf = voicemodels::known(s, &id).filter(|model| !model.speaks(&code));
-            let deaf = deaf.map(|m| tf("queue.model_language", &[("model", &m.name()), ("lang", &lang::name(&code))]));
-            let reads = if id == "auto" { voicemodels::cloud_auto(s, &code).unwrap_or_default() } else { &id };
-            let list = List::Cloud { price: cloud_price(s, reads, parts.as_deref()) };
+            let (list, deaf) = cloud_row(s, &id, &code, parts.as_deref());
             return model_item(s, p, key, &id, &code, on, list, deaf.map_or(Ok(pick), Err));
         }
         let missing = || voicemodels::missing(s, &id).and_then(|_| voicemodels::heavy(s, &id));
