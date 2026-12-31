@@ -141,7 +141,8 @@ fn choose(s: &mut AppState, on: bool) {
     }
     s.receiver.on = on;
     s.receiver.unsaved = true;
-    s.setup.left_out = if on { others() } else { setuprun::SetupRunState::default().left_out };
+    let left_out = if on { others() } else { setuprun::SetupRunState::default().left_out };
+    setuprun::leave_out(s, left_out);
     setuprun::measure_again(s);
 }
 

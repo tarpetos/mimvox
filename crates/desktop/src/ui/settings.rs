@@ -129,6 +129,7 @@ pub fn shows_sizes(s: &AppState) -> bool {
 
 fn needs_attention(s: &AppState) -> bool {
     (shell::models_missing(s) && !shell::speech_failed(s))
+        || super::nomodel::is_on(s) && !super::cloud::usable(s)
         || screen_module(s).is_some_and(|id| super::modules::status(s, id) == super::modules::Status::Off)
 }
 
@@ -1081,7 +1082,7 @@ mod tests {
         s.shell.components = Some(vec!["training".into()]);
         assert_eq!(
             (shell::engine_look(&s).label, shell::engine_details(&s).0),
-            (t("engine.ready"), t("engine.help_cloud"))
+            (t("engine.ready"), t("no_model.cloud_makes"))
         );
         assert!(!needs_attention(&s));
         super::super::cloud::demo_closed(&mut s);

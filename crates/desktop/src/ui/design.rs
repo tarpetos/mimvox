@@ -1217,6 +1217,9 @@ pub fn view(s: &AppState, cx: &mut rune::Cx<AppState>) -> El {
     if designers(s).is_empty() {
         let none_installed = s.shell.components.is_some() && !DESIGNERS.iter().any(|c| super::setuprun::has(s, c));
         if shell::engine_ready(s) || none_installed {
+            if super::nomodel::is_on(s) {
+                body = body.child(kit::notice(&p, Tone::Neutral, &t("no_model.design")));
+            }
             for id in DESIGNERS.into_iter().filter(|id| super::speak::usable(s, id)) {
                 body = body.child(super::setuprun::install_card(s, p, id, &t("design.needed_for")));
             }

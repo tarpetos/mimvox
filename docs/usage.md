@@ -78,8 +78,9 @@ installed by the app itself on the first start, in its window; there is no scrip
 ![The welcome screen and the engine status](screenshots/usage-onboarding.png)
 
 1. **Engine and device** says *Runtime missing*.
-2. **What to install.** Choose the parts you want; most are ticked at first, **Only what is required** keeps
-   the speech engine and one voice-cloning model, **Everything** ticks all but ZONOS3-Small. At least one of the seven
+2. **What to install.** Choose the parts you want; of the voice-cloning models only OmniVoice is ticked at first.
+   **Only what is required** keeps the speech engine and one voice-cloning model, **Everything** ticks all but
+   ZONOS3-Small. At least one of the seven
    voice-cloning models stays ticked; the languages Speak, Book and Edit offer are the ones the installed models speak:
 
    | Part | Size (about) | Gives you |
@@ -168,7 +169,8 @@ options (all of them: `./setup.sh --help`):
 | `--better-translation no` | Leave out the better translation model (Hy-MT3 7B); `yes` adds it also without a GPU. |
 | `--components LIST` | Install exactly these parts (`speech`, at least one voice-cloning model of `omnivoice,voxcpm,chatterbox,zonos,dots,qwen,zonos_small`, and any of `training,translation,better_translation,native_accent,music_removal,better_noise_removal,omniasr,tracks,ukrainian`); later runs keep the same set. |
 | `--add LIST` | Add parts to an existing install. `zonos_small` is refused on a computer that cannot run it; only `--components` installs it anyway, for a disk that another computer will use (with `--backend cuda` when this one has no NVIDIA card). |
-| `--remove LIST` | Delete these optional parts from an existing install (speech and the last voice-cloning model cannot be removed). |
+| `--remove LIST` | Delete these optional parts from an existing install (speech cannot be removed, the last voice-cloning model only with `--no-voice-model`). |
+| `--no-voice-model` | Let `--components` and `--remove` leave no voice-cloning model. This computer then makes no speech until `--add` installs one. |
 | `--skip-toolchain` | Install no toolchains or system packages (the app's own setup runs this way, with `--gui`). |
 
 ### Moving the data folder later

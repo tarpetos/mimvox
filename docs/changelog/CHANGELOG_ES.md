@@ -14,6 +14,9 @@
 * **Un aviso antes de que ZONOS3-Mini lea un texto de forma incomprensible:** puede ocurrir cuando la voz habla un
   idioma distinto del texto, como una voz inglesa con un texto ucraniano. **Hablar** y **Editar** ahora lo avisan y
   proponen un clip de referencia en el idioma del texto u otro modelo.
+* **Una instalación nueva ocupa menos espacio:** de los modelos de clonación de voz, al principio ahora solo está
+  marcado OmniVoice; marca otros ahí mismo o instálalos más tarde. Lo que ya está instalado se queda. En esa lista,
+  OmniVoice y «Voz en ucraniano» indican ahora que son solo para uso no comercial.
 
 ## 0.14.1
 

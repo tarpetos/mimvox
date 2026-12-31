@@ -1020,8 +1020,10 @@ fn ask_kept_cast(s: &mut AppState) {
 }
 
 /// Why the roles get no new voice now, for a reason that the queue does not take away.
-fn generate_blocker(s: &AppState) -> Option<String> {
-    if role_designer(s, &book_language(s)).is_none() {
+pub(super) fn generate_blocker(s: &AppState) -> Option<String> {
+    if super::nomodel::is_on(s) {
+        Some(t("no_model.new_voice"))
+    } else if role_designer(s, &book_language(s)).is_none() {
         Some(t("book.gen_no_designer"))
     } else if s.book.voices < 2 || search::of_draft(s).is_some() {
         None
@@ -3528,6 +3530,10 @@ pub fn panel(s: &AppState, p: Palette) -> El {
     c
 }
 
+fn no_voice_model(s: &AppState, p: Palette) -> Option<El> {
+    super::nomodel::ways(s, p, super::nomodel::Work::Book, &book_language(s))
+}
+
 fn empty_view(s: &AppState, p: Palette) -> El {
     let busy = s.book.importing.is_some() || s.book.get_req.is_some();
     let open = Button::new(if busy { t("book.opening") } else { t("book.open") })
@@ -3548,6 +3554,7 @@ fn empty_view(s: &AppState, p: Palette) -> El {
         .child(empty_state(p, &icons::FILE, &t("book.empty_title"), &t("book.empty_body")))
         .child(open)
         .child(text(t("book.empty_drop")).font(ty::CAPTION).color(p.text_faint))
+        .children(no_voice_model(s, p))
 }
 
 fn file_card(p: Palette, title: &str, sub: String, right: El) -> El {
@@ -3768,19 +3775,23 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
     let beside_crew = crew.is_some();
     // A low window has no room for everything; the progress says as much as the totals.
     let room = s.receivers.window_h.get() - super::receivers::crew_height(s);
-    if !beside_crew || !super::receivers::low(s) && room >= 590.0 {
+    let ways = no_voice_model(s, p).filter(|_| linked.is_none());
+    let two_ways = ways.is_some() && !cloud::usable(s);
+    if !two_ways && (ways.is_none() || room >= 730.0) && (!beside_crew || !super::receivers::low(s) && room >= 590.0) {
         c = c.child(totals);
     }
     // The voices cannot be changed while the book is read: beside the computers they stand only where all of it fits.
     let voices = if s.book.voices > 1 { 150.0 } else { 0.0 };
-    let tight = beside_crew && room < 730.0 + voices;
+    let tight = (beside_crew || two_ways) && room < 730.0 + voices;
+    let ways_h = ways.is_some().then_some(if two_ways { 48.0 } else { BEGUN_CHAPTERS_H });
+    c = c.children(ways);
     if let Some(w) = f.warnings.first() {
         c = c.child(text(w.clone()).font(ty::CAPTION).color(p.warn).wrap());
     }
     if let Some(b) = linked.filter(|b| b.status == "running" || b.chapters_done > 0) {
         c = c.child(progress_block(s, p, b)).children(crew);
     }
-    let least_h = if beside_crew { 136.0 } else { least_h };
+    let least_h = if beside_crew { 136.0 } else { ways_h.unwrap_or(least_h) };
     c = c.child(chapter_scroller(p, Some(select_all_row(p, d)), list, least_h)).children(turn::again_line(s, p));
     let cast = || {
         col()

@@ -14,6 +14,9 @@
 * **Ein Hinweis, bevor ZONOS3-Mini einen Text unverständlich liest:** Das kann vorkommen, wenn die Stimme eine andere
   Sprache spricht als der Text, etwa eine englische Stimme bei einem ukrainischen Text. „Sprechen“ und „Bearbeitung“
   weisen jetzt darauf hin und schlagen einen Referenzclip in der Sprache des Textes oder ein anderes Modell vor.
+* **Eine neue Installation braucht weniger Speicherplatz:** Von den Modellen zum Stimmklonen ist jetzt anfangs nur
+  OmniVoice ausgewählt; andere wählen Sie dort aus oder installieren sie später. Was schon installiert ist, bleibt. Bei
+  OmniVoice und „Ukrainische Sprache“ steht in dieser Liste jetzt, dass sie nur für nicht kommerzielle Nutzung sind.
 
 ## 0.14.1
 

@@ -448,7 +448,8 @@ const RULES: chooser::Rules = chooser::Rules {
 /// Why this computer cannot read `code`.
 pub(super) fn not_here(s: &AppState, code: &str) -> Option<voicemodels::NotHere> {
     let model = read_by(s, code, &model_here(s, code), false);
-    voicemodels::not_here(s, &model).or_else(|| voicemodels::none_here(s, code))
+    let found = voicemodels::not_here(s, &model).or_else(|| voicemodels::none_here(s, code));
+    found.or_else(|| super::nomodel::not_here(s, code))
 }
 
 /// The user chose the cloud, or this computer: the Model menu has the models of that place.
@@ -497,7 +498,7 @@ fn followed(s: &AppState) -> Option<Order> {
     s.speak.chooser.needs_order(s).then(|| order(s))?
 }
 
-fn follow_place(s: &mut AppState) -> bool {
+pub(super) fn follow_place(s: &mut AppState) -> bool {
     let order = followed(s).filter(|_| shows_places(s));
     let is_shown = s.screen == Screen::Speak;
     chooser::follow(s, chooser, order.as_ref(), is_shown)
@@ -1356,6 +1357,7 @@ fn text_panel(s: &AppState, p: Palette, cx: &mut Cx<AppState>) -> El {
         .child(head)
         .child(editor)
         .children(note)
+        .children(super::nomodel::ways(s, p, super::nomodel::Work::Speech, &lang))
         .child(action_bar(s, p))
 }
 

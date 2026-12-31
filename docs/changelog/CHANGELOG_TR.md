@@ -14,6 +14,9 @@
 * **ZONOS3-Mini bir metni anlaşılmaz okumadan önce uyarı:** Ses, metinden başka bir dil konuştuğunda bu olabilir;
   örneğin İngilizce bir ses ve Ukraynaca bir metin. **Konuşma** ve **Düzenleme** artık bunu bildiriyor ve metnin dilinde
   bir referans klibi ya da başka bir model öneriyor.
+* **Yeni kurulum daha az yer kaplıyor:** ses klonlama modellerinden artık başlangıçta yalnızca OmniVoice işaretli;
+  diğerlerini aynı yerde işaretleyebilir veya sonradan yükleyebilirsiniz. Yüklü olanlar kalır. Bu listede OmniVoice ve
+  “Ukraynaca konuşma” için artık yalnızca ticari olmayan kullanıma açık oldukları yazıyor.
 
 ## 0.14.1
 

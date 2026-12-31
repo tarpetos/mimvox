@@ -14,6 +14,9 @@
 * **A warning before ZONOS3-Mini reads a text nobody understands:** this can happen when the voice speaks another
   language than the text, such as an English voice with a Ukrainian text. Speak and Edit now say so and suggest a
   reference clip in the language of the text or another model.
+* **A new installation takes less disk space:** setup now ticks only OmniVoice among the voice-cloning models; tick
+  others there, or install them later. What you have installed stays. In that list, OmniVoice and Ukrainian speech now
+  say that they are for non-commercial use only.
 
 ## 0.14.1
 

@@ -1262,6 +1262,13 @@ fn job_blocker(s: &AppState) -> Option<(String, bool)> {
     if let Some(lack) = model.and_then(|model| voicemodels::not_here(s, &model)) {
         return Some((lack.said(false), true));
     }
+    if super::nomodel::is_on(s) {
+        match s.redub.mode {
+            RedubMode::Dub if !cloud::usable(s) => return Some((t("no_model.choose"), true)),
+            RedubMode::Respeak => return Some((t("no_model.only_here"), true)),
+            _ => {}
+        }
+    }
     match s.redub.mode {
         RedubMode::Dub if s.redub.reviewing && s.redub.kept_segments().next().is_none() => {
             Some((t("redub.lines_empty"), false))
@@ -2293,6 +2300,16 @@ fn missing_module(s: &AppState, p: Palette) -> Option<El> {
     missing.map(|(id, why)| super::setuprun::install_card(s, p, id, why))
 }
 
+fn no_voice_model(s: &AppState, p: Palette) -> Option<El> {
+    use super::nomodel::{Work, ways};
+    let work = match s.redub.mode {
+        RedubMode::Dub => Work::Dub,
+        RedubMode::Respeak => Work::Here,
+        _ => return None,
+    };
+    ways(s, p, work, &speech_language(s).unwrap_or_else(|| "en".into()))
+}
+
 /// `short`: by name only, and in one row.
 fn mode_block(s: &AppState, p: Palette, short: bool) -> El {
     let card = |mode: RedubMode, key: &str, title: String, sub: String| {
@@ -2316,6 +2333,7 @@ fn mode_block(s: &AppState, p: Palette, short: bool) -> El {
         .gap(8.0)
         .child(if short { cards } else { cards.flex_wrap() })
         .children(missing_module(s, p))
+        .children(no_voice_model(s, p))
 }
 
 fn voice_chip(p: Palette, v: &VoiceInfo) -> El {
@@ -3477,7 +3495,7 @@ fn scene_transcribing(s: &mut AppState) {
     turn::demo(s, "redub.transcribe", ("transcribe", 42.0), -14.0);
 }
 
-fn scene_transcript(s: &mut AppState) {
+pub(super) fn scene_transcript(s: &mut AppState) {
     demo(s, true);
     demo_file(s);
     s.redub.mode = RedubMode::Respeak;
@@ -3605,7 +3623,7 @@ fn demo_dub_file(s: &mut AppState) {
     s.redub.from = "uk".into();
 }
 
-fn scene_dub_ready(s: &mut AppState) {
+pub(super) fn scene_dub_ready(s: &mut AppState) {
     demo_dub_file(s);
     demo_history(s);
 }

@@ -233,5 +233,5 @@ as the app); a text missing in one falls back to English.
 
 ## `components.set`
 Writes `<data>/components.json`. Removing a part is setup's job: `setup --remove <component>` deletes its folders and
-rewrites runtime.toml, and refuses to remove the last voice-cloning model too; the app stops the engine first, since
-running workers keep the files open.
+rewrites runtime.toml, and removes the last voice-cloning model only with `--no-voice-model`; the app stops the
+engine first, since running workers keep the files open.

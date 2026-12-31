@@ -813,8 +813,10 @@ fn engine_card(p: &Palette, s: &AppState) -> El {
                 buttons.child(kit::button(p, &t("onboarding.cancel"), BtnKind::Glass, true, super::setuprun::cancel));
         } else if !o.runtime_present || !matches!(run.phase, super::setuprun::Phase::Finished(true)) {
             let label = if o.setup_started { t("onboarding.run_setup_again") } else { t("onboarding.run_setup") };
-            let ok = typed_location_problem(o).is_none();
-            buttons = buttons.child(kit::button(p, &label, BtnKind::Primary, ok, run_setup));
+            let unchosen = super::setuprun::unchosen(s);
+            let ok = typed_location_problem(o).is_none() && unchosen.is_none();
+            let button = kit::button(p, &label, BtnKind::Primary, ok, run_setup);
+            buttons = buttons.child(button.help(unchosen.unwrap_or_default()));
         }
         let failed = matches!(run.phase, super::setuprun::Phase::Error(_) | super::setuprun::Phase::Finished(false));
         if failed && run.log_file.is_some() {
@@ -926,6 +928,16 @@ fn scene_setup_missing(s: &mut AppState) {
     base(s);
 }
 
+fn scene_setup_with_cloud(s: &mut AppState) {
+    base(s);
+    super::setuprun::demo_with_cloud(s);
+}
+
+fn scene_setup_no_model(s: &mut AppState) {
+    base(s);
+    super::setuprun::demo_no_model(s);
+}
+
 fn scene_install_training(s: &mut AppState) {
     scene_ready_gpu(s);
     s.shell.components = Some(vec!["speech".into(), "translation".into()]);
@@ -991,6 +1003,8 @@ pub fn scenes() -> &'static [super::Scene] {
     &[
         ("onboarding-welcome", scene_welcome),
         ("onboarding-setup", scene_setup_missing),
+        ("onboarding-setup-cloud", scene_setup_with_cloud),
+        ("onboarding-setup-no-model", scene_setup_no_model),
         ("onboarding-setup-running", scene_setup_running),
         ("install-training", scene_install_training),
         ("onboarding-setup-missing", scene_setup_missing_part),

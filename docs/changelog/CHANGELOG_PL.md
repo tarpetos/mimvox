@@ -14,6 +14,9 @@
 * **Ostrzeżenie, zanim ZONOS3-Mini przeczyta tekst niezrozumiale:** zdarza się to, gdy głos mówi w innym języku niż
   tekst, na przykład angielski głos z ukraińskim tekstem. **Mowa** i **Montaż** teraz o tym ostrzegają i proponują
   próbkę referencyjną w języku tekstu albo inny model.
+* **Nowa instalacja zajmuje mniej miejsca:** spośród modeli klonowania głosu na początku zaznaczony jest teraz tylko
+  OmniVoice; inne można zaznaczyć w tym samym miejscu albo zainstalować później. To, co już zainstalowano, zostaje. Na
+  tej liście przy OmniVoice i „Mowa ukraińska” jest teraz informacja, że są tylko do użytku niekomercyjnego.
 
 ## 0.14.1
 

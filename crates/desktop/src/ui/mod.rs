@@ -31,6 +31,7 @@ mod store_tests;
 pub(crate) static CPU_HEAVY: std::sync::RwLock<()> = std::sync::RwLock::new(());
 pub mod marks;
 pub mod modules;
+mod nomodel;
 pub mod normox;
 #[cfg_attr(feature = "appstore", path = "offer_none.rs")]
 pub mod offer;
@@ -209,6 +210,7 @@ pub fn all_scenes() -> &'static [Scene] {
         all.extend_from_slice(queue::view::scenes());
         all.extend_from_slice(licence::scenes());
         all.extend_from_slice(cloud::scenes());
+        all.extend_from_slice(nomodel::scenes());
         #[cfg(feature = "appstore")]
         all.extend_from_slice(licence::STORE_SCENES);
         all.extend_from_slice(check::scenes());
