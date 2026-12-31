@@ -85,8 +85,8 @@ Cutting, mixing, converting and editing your work as usual is fine, even if it w
 ## 6. Data
 
 - The app runs on your computer. Your recordings, your voice models and the generated speech stay in the app's data
-  folder on your computer and are **not uploaded** by the app, except to a computer you add to help. There is no account
-  and no telemetry.
+  folder on your computer and are **not uploaded** by the app, except to a computer you add to help and, if you send a
+  job to the Mimvox cloud, what that job needs. There is no account and no telemetry.
 - If you add another computer to help, which needs the commercial licence, the texts to speak, the voice's clip with what
   is said in it and, unless you turn that off, a trained voice without its recordings go to that computer over an
   encrypted connection. It deletes the clips and the trained voice when Mimvox closes on either computer, when you turn
@@ -94,14 +94,20 @@ Cutting, mixing, converting and editing your work as usual is fine, even if it w
   computer can read them, so use only your own, or one you trust.
 - A computer that is set to help, and one that looks for it and does not reach it at once, ask a server of ours for each
   other's internet address. No text, voice or speech goes through that server.
+- If you send a job to the Mimvox cloud, which needs the commercial licence from our website, the text, media file or
+  recordings of the job, and the voice's name, its clips with what is said in them and its trained voice go to servers
+  that we rent. What was sent is deleted there when the job ends, and the result once your computer has it, or 1 day
+  after the job ends. The [privacy policy](https://hevlich.com/mimvox/privacy) says where they are and what we keep.
+  Send another person's voice there only if that person agreed to it.
 - With a commercial licence, the app contacts the licence server when Commercial mode is switched on or a licence is
   loaded or moved, and when the app starts with Commercial mode chosen. It sends the licence file (with your name and licence
-  number), a random computer id, the app's version, and whether you want to move the licence, never your recordings,
-  texts or files.
+  number), a random computer id, the app's version, and whether you want to move the licence. For the cloud it also gets
+  the kind, model, language and amount of the work and the sizes of the files. It does not open your recordings, texts
+  or files.
 - Setup downloads the toolchains, the Python packages and the models from their public sources (for example GitHub,
   PyPI, Hugging Face and ModelScope). Those services see the download requests, under their own terms. After setup the
-  app works offline, except that the first use of Normox downloads its models (27 MB) from Hugging Face, and a new
-  version of the app may fetch newer ones when it starts.
+  app works offline, except for the cloud, and except that the first use of Normox downloads its models (27 MB) from
+  Hugging Face, and a new version of the app may fetch newer ones when it starts.
 - An installed app asks GitHub once per launch whether a newer version exists (it downloads `latest.json` from the
   project's releases; nothing about you or your data is sent). An update is downloaded only when you choose
   **Update**. Set `"check_updates": false` in `settings.json` in the data folder to turn the check off.

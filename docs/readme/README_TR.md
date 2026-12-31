@@ -18,14 +18,15 @@
     <a href="https://github.com/tarpetos/mimvox/releases/latest"><img src="../../docs/badges/linux-tr-tr.svg" alt="Linux için indir" height="48"></a>
   </p>
   <p><strong>Kendi sesinizi kendi bilgisayarınızda klonlayın, ardından 70 dilden birinde metin yazıp kendi sesinizle dinleyin.</strong></p>
-  <p>Kişisel kullanım için ücretsiz · ücretli işler için <a href="https://hevlich.com/mimvox/commercial">bir kez 29 $ + KDV</a> · hesap yok, bulut yok</p>
+  <p>Kişisel kullanım için ücretsiz · ücretli işler için <a href="https://hevlich.com/mimvox/commercial">bir kez 29 $ + KDV</a> · hesap yok, kendi bilgisayarınızda</p>
   <p>Mimvox işinize yarıyorsa, <a href="https://github.com/tarpetos/mimvox/stargazers">GitHub'da bir yıldız</a> başkalarının onu bulmasına yardımcı olur.</p>
 </div>
 
 Mimvox bir masaüstü uygulamasıdır. Elinizdeki kayıtları sürükleyip bırakırsınız ya da kısa, yönlendirmeli bir metni
 mikrofona okursunuz; uygulama bundan bir ses modeli eğitebilir ve bundan sonra 70 dilden birinde herhangi bir metni
 yazıp kendi sesinizle dinlersiniz. Her şey bilgisayarınızda çalışır, ticari lisansınız varsa eklediğiniz diğer
-bilgisayarlarınızda da: kayıtlarınız, ses modelleriniz ve üretilen konuşma başka hiçbir yere yüklenmez.
+bilgisayarlarınızda da: kayıtlarınız, ses modelleriniz ve üretilen konuşma, Mimvox bulutuna bir iş göndermediğiniz
+sürece başka hiçbir yere yüklenmez.
 
 <p align="center">
   <img src="../../docs/media/demo.gif" alt="Mimvox: kurulum, kayıtlarınızdan ya da okumanızdan bir ses, eğitim, konuşma, bir sesli kitap ve kendi sesinizle dublaj, Stüdyo ve kuyruk" width="880">
@@ -69,16 +70,16 @@ değiştirilmiştir (beş kayıt kısa duraklamalarla birleştirildi).
 
 ## Mimvox ve bulut ses hizmetleri
 
-ElevenLabs gibi hizmetler konuşmayı kendi sunucularında üretir; Mimvox ise bilgisayarınızda üretir. Her birinin bir bedeli var:
+ElevenLabs gibi hizmetler konuşmayı kendi sunucularında üretir; Mimvox ise, Mimvox bulutuna bir iş göndermediğiniz sürece, bilgisayarınızda üretir. Her birinin bir bedeli var:
 
 | | Mimvox | Bulut ses hizmeti |
 | --- | --- | --- |
-| **Konuşmanın üretildiği yer** | Bilgisayarınızda | Hizmetin sunucularında |
-| **Kayıtlarınız ve ses modeliniz** | Diskinizde kalır | Hizmete yüklenir |
+| **Konuşmanın üretildiği yer** | Bilgisayarınızda veya oraya bir iş gönderirseniz Mimvox bulutunda | Hizmetin sunucularında |
+| **Kayıtlarınız ve ses modeliniz** | Bir işle Mimvox bulutuna göndermediğiniz sürece diskinizde kalır | Hizmete yüklenir |
 | **Hesap** | Gerekmez | Gerekir |
-| **İnternet** | Kurulum ve Normox'un ilk kullanımı için | Her zaman |
-| **Fiyat** | Kişisel kullanım için ücretsiz; ücretli işler için [bir kez 29 $ + KDV](https://hevlich.com/mimvox/commercial) | Aylık abonelik |
-| **Ne kadar üretebilirsiniz** | Sınır yok | Plana göre sınırlı |
+| **İnternet** | Kurulum ve Normox'un ilk kullanımı için ve bulut için | Her zaman |
+| **Fiyat** | Kişisel kullanım için ücretsiz; ücretli işler için [bir kez 29 $ + KDV](https://hevlich.com/mimvox/commercial); buluttaki bir iş ön ödemeli kredi harcar | Aylık abonelik |
+| **Ne kadar üretebilirsiniz** | Sınır yok (kendi bilgisayarınızda) | Plana göre sınırlı |
 | **Gerekenler** | Bir ekran kartı (8 GB önerilir) veya Apple Silicon Mac ve en az 13 GB disk alanı | Bir tarayıcı |
 | **Hız** | Donanımınıza bağlı; ekran kartı olmadan yavaş | Her cihazda aynı |
 | **Kaynak kodu** | [Erişilebilir](#lisans) (PolyForm Noncommercial) | Kapalı |
@@ -148,10 +149,10 @@ yardım eder.
 | **RVC modeli içe aktarma** | Kendi sesinizin ya da izin vermiş birinin sesinin RVC veya Applio modeli (`.pth`, isteğe bağlı `.index`) elinizde mi? **Ses modeli içe aktar…** onu ve kısa, temiz bir klibi eğitim yapmadan eğitilmiş bir sese dönüştürür. |
 | **İki kaydırıcı** | **İfade gücü** ve **Ses eşleşmesi**. Doğrulanmış varsayılanlar zaten ayarlıdır; başka hiçbir şeye dokunmanız gerekmez. |
 | **Yerel API ve MCP** | **Ayarlar** > **API** bölümünden açın; diğer programlar Mimvox'u HTTP üzerinden kullanır: OpenAI uyumlu konuşma ve yazıya dökme uç noktaları, her motor metodu, canlı ilerleme ve `/docs` adresinde etkileşimli bir başvuru belgesi. `mimvox-mcp`, Claude ve diğer yapay zekâ asistanlarının sizin sesinizle konuşmasını ve kitap okumasını sağlar. `mimvox-server` hepsini pencere olmadan çalıştırır. Bkz. [Yerel API ve MCP](#yerel-api-ve-mcp). |
-| **Tasarımı gereği gizli** | Hesap yok, bulut yok, telemetri yok. Kurulum modelleri bir kez indirir; sonrasında uygulama çevrimdışı çalışır. Normox'un ilk kullanımı, modellerini (27 MB) Hugging Face'ten indirir; uygulamanın yeni bir sürümü açılışta daha yenilerini indirebilir. Bunun dışında uygulamanın kendi yaptığı tek istek, açılışta yeni sürüm denetimidir (kapatılabilir). Tek istisna: ticari lisansla uygulama, Ticari mod açıldığında, bir lisans yüklendiğinde veya taşındığında ve bu modda başladığında lisans sunucusuna sorar. Lisans dosyasını (adınız ve lisans numaranızla), rastgele bir bilgisayar kimliğini, uygulamanın sürümünü ve lisansı taşımak isteyip istemediğinizi gönderir. Yardım etmesi için başka bir bilgisayar eklerseniz (ticari lisans gerekir), seslendirilecek metinler, ses klibi ve siz kapatmadıkça eğitilmiş ses, kayıtları olmadan, ona şifreli bir bağlantıyla gönderilir. Sunucumuz iki bilgisayara yalnızca birbirinin adresini söyler; ne metin ne de konuşma ondan geçer. |
+| **Tasarımı gereği gizli** | Hesap yok, telemetri yok ve buluta bir iş göndermediğiniz sürece her şey kendi bilgisayarınızda yapılır. Kurulum modelleri bir kez indirir; sonrasında uygulama çevrimdışı çalışır. Normox'un ilk kullanımı, modellerini (27 MB) Hugging Face'ten indirir; uygulamanın yeni bir sürümü açılışta daha yenilerini indirebilir. Bunun dışında uygulamanın kendi yaptığı tek istek, açılışta yeni sürüm denetimidir (kapatılabilir). Tek istisna: ticari lisansla uygulama, Ticari mod açıldığında, bir lisans yüklendiğinde veya taşındığında ve bu modda başladığında lisans sunucusuna sorar. Lisans dosyasını (adınız ve lisans numaranızla), rastgele bir bilgisayar kimliğini, uygulamanın sürümünü ve lisansı taşımak isteyip istemediğinizi gönderir. Yardım etmesi için başka bir bilgisayar eklerseniz (ticari lisans gerekir), seslendirilecek metinler, ses klibi ve siz kapatmadıkça eğitilmiş ses, kayıtları olmadan, ona şifreli bir bağlantıyla gönderilir. Sunucumuz iki bilgisayara yalnızca birbirinin adresini söyler; ne metin ne de konuşma ondan geçer. Mimvox bulutuna bir iş gönderirseniz (web sitemizden alınan ticari lisans ve ön ödemeli kredi gerekir), o işin metni, dosyası veya kayıtları ve sesi kiraladığımız sunuculara, lisans dosyası ve bilgisayar kimliği ise lisans sunucumuza gider. Gönderilenler iş bitince silinir ([gizlilik](https://hevlich.com/mimvox/privacy)). |
 | **Yapay zekâ üretimi olarak işaretli** | Mimvox'un ürettiği her ses, sesin içinde bir işaret, dosyaları da bir "AI-generated with Mimvox" etiketi taşır; böylece onunla yapılan konuşma gerçek bir kayıttan ayırt edilebilir. **Ayarlar** > **Dosya denetle**, bu işareti bir ses ya da video dosyasında arar. |
 | **Kesin Ukraynaca vurgu** | İsteğe bağlı bir bileşen (1,9 GB), Ukraynacayı vurgusu işaretlenmiş fonemlerden okur: bir sözlük ve cümlenin dil bilgisi her kelimeye karar verir ve seslendirilen de odur (HolosTTS). Bu bileşen olmadan Ukraynaca eskisi gibi OmniVoice ile seslendirilir. |
-| **Daha fazla ses klonlama modeli** | İsteğe bağlı beş bileşen, Konuş ve Kitap ekranlarında seçilebilecek başka modeller ekler: VoxCPM2 (6,1 GB, 30 dil, başka bir dilde sesinize en yakın kalan model), Chatterbox (4 GB, 23 dil, İngilizcede sesinize çok yakın), ZONOS3-Mini (2,7 GB, 43 dil, fısıldayabilir, bağırabilir ve üzgün, mutlu ya da kızgın konuşabilir), dots.tts (5,6 GB, 53 dil) ve Qwen3-TTS (8,9 GB, 10 dil, açıklamadan yeni sesler de oluşturur). VoxCPM2, OmniVoice'tan yaklaşık 7 kat, Chatterbox ve Qwen3-TTS yaklaşık 3 kat, dots.tts ise yaklaşık 2 kat daha yavaştır; ZONOS3-Mini, OmniVoice'tan daha hızlıdır. |
+| **Daha fazla ses klonlama modeli** | İsteğe bağlı beş bileşen, Konuş ve Kitap ekranlarında seçilebilecek başka modeller ekler: VoxCPM2 (6,1 GB, 30 dil, başka bir dilde sesinize en yakın kalan model), Chatterbox (4 GB, 23 dil, İngilizcede sesinize çok yakın), ZONOS3-Mini (2,7 GB, 43 dil, fısıldayabilir, bağırabilir ve üzgün, mutlu ya da kızgın konuşabilir), dots.tts (5,6 GB, 53 dil) ve Qwen3-TTS (8,9 GB, 10 dil, açıklamadan yeni sesler de oluşturur). VoxCPM2, OmniVoice'tan yaklaşık 7 kat, Chatterbox ve Qwen3-TTS yaklaşık 3 kat, dots.tts ise yaklaşık 2 kat daha yavaştır; ZONOS3-Mini, OmniVoice'tan daha hızlıdır. Altıncı bir parça olan ZONOS3-Small (69 GB, 70 dil), Linux ve NVIDIA H100 sınıfı bir ekran kartı gerektirir. |
 | **Uygulama içinden güncelleme** | Yeni bir sürüm çıktığında bir bildirim şeridi görünür: **Güncelle** sürümü indirir, imzasını doğrular ve uygulamayı kapattığınızda ya da **Şimdi yeniden başlat** düğmesine bastığınızda yükler (Windows, macOS, AppImage; `.deb` için indirme sayfasının bağlantısı verilir). Üst kısımdaki sürüm numarası **Güncellemeler** penceresini açar: notlarıyla birlikte her sürüm, **Güncellemeleri denetle** ve eskiler de dahil yüklenebilecek herhangi bir sürüm. |
 
 ---
@@ -219,7 +220,8 @@ NVIDIA GB10 üzerinde test edildi (konuşma, çeviri ve ses eğitimi).
 
 - **Yükleyiciler:** Windows `setup.exe` (x64), Linux `.AppImage` ve `.deb` (x64 ve ARM64) ve Apple Silicon için bir
   macOS `.dmg`; her [sürümde](https://github.com/tarpetos/mimvox/releases/latest) hepsi bulunur.
-- **Video belleği:** 8 GB veya daha fazlası önerilir; 12 GB ile her model çalışır.
+- **Video belleği:** 8 GB veya daha fazlası önerilir; 12 GB ile her model çalışır. Yalnızca ZONOS3-Small daha fazlasını
+  ister: NVIDIA H100 sınıfı bir kart.
 - **Her modelin ihtiyacı:** bir modelin çalışırken ulaştığı en yüksek kullanım; bir RTX 4070 (Linux) üzerinde 145
   kelimelik bir metin ya da 60 sn'lik bir kayıtla ölçüldü. Daha uzun girdiler biraz daha fazlasını ister ve Windows
   kartın bir kısmını masaüstü için ayırır. Bu rakamlar yalnızca yol göstericidir: Mimvox hiçbir şeyi bunlara göre

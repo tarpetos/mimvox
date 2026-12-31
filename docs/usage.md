@@ -37,6 +37,7 @@ see [architecture.md](architecture.md) and [performance.md](performance.md); for
   **70 GB** for everything (22 and 91 GB with an AMD card on Linux), plus 4 GB to spare. The setup screen shows the size of each part.
 - A microphone, and an internet connection for the one-time setup. After setup the app works offline; only the
   first use of Normox downloads its models (27 MB), and a new version of the app may fetch newer ones when it starts.
+  The [Mimvox cloud](#the-mimvox-cloud), which you do not need, works only with a connection.
 
 ### Install the app
 
@@ -80,8 +81,9 @@ installed by the app itself on the first start, in its window; there is no scrip
 1. **Engine and device** says *Runtime missing*.
 2. **What to install.** Choose the parts you want; of the voice-cloning models only OmniVoice is ticked at first.
    **Only what is required** keeps the speech engine and one voice-cloning model, **Everything** ticks all but
-   ZONOS3-Small. At least one of the seven
-   voice-cloning models stays ticked; the languages Speak, Book and Edit offer are the ones the installed models speak:
+   ZONOS3-Small. At least one of the seven voice-cloning models stays ticked, unless you tick **No voice model now**:
+   then only [the cloud](#the-mimvox-cloud) makes speech, until you install a model. The languages Speak, Book and Edit
+   offer are the ones the installed models speak:
 
    | Part | Size (about) | Gives you |
    | --- | --- | --- |
@@ -685,6 +687,60 @@ a container does not know the address of its computer: put that address in its p
 another port to the outside in place of 7862: then write that port into the line too. Leave out `--gpus all` on a
 computer without an NVIDIA card. The log holds the code, so whoever can read it can use the computer.
 
+### The Mimvox cloud
+
+The Mimvox cloud makes long jobs on rented graphics cards, while your own computer stays free. Everything is made on
+your own computer unless you send a job there. It needs version 0.15 or later, [Commercial mode](#commercial-mode) with
+a licence from our website, an internet connection, and credits that you buy in advance. The version from the Mac App
+Store does not have it.
+
+| What it makes | Where you send it | What it takes |
+| --- | --- | --- |
+| A text | **Speak** | 2,000 characters or more |
+| A book | **Book** | 2,000 characters or more in the ticked chapters, read by one voice |
+| A dub | **Edit**, Translate & dub | A file of a minute or more; not with **Review text before dubbing**, and not with photos |
+| A training | **Train** | At most 398 recordings; the **Voice training** module has to be installed on this computer |
+
+1. Prepare the text, book, dub or training as usual, with **Commercial** on.
+2. Under **Where to make it**, beside the button that starts the work, choose **Cloud**. For up to three speeds the menu
+   shows the price in credits and the time: in line, for the start and for the work. A faster speed uses more machines
+   and can cost more.
+3. Choose the **Model**. The list has the voice models that Commercial mode allows and the cloud offers, also those that
+   are not installed here. **Auto** takes the best one for the language.
+4. Press **Send to the cloud**. The first time for each kind of job the app says what leaves your computer and asks.
+5. Follow the job in the **Queue** tab, under **In the cloud**. The result comes back by itself, as if this computer had
+   made it.
+
+- **An item that waits in the queue** has the same choice on its row.
+- **You can close Mimvox** while the cloud works. Open it again soon: the cloud keeps a result for 1 day after the job
+  ends.
+- **A training** gives a new trained voice, which you add in the Queue tab. The voice you trained stays as it is, and
+  the new one has no recordings.
+- **A book:** its chapters come back into the book. An M4B file is made on this computer at the end.
+- **A dub comes without the music.** The cloud cannot keep the background music and sounds yet, so **Keep background
+  music and sounds** is off there. Make the dub on this computer to keep them.
+- **No voice model is needed on this computer** for a text, a book or a dub, and a dub does not need the **Translation**
+  module either. If you only want the cloud, tick **No voice model now** in setup. Texts under 2,000 characters and new
+  voices still need a model here.
+- **A very large job** may not fit: one graphics card has to finish it within 6 hours. The app says so before you send it.
+- **At most three jobs** can be in the cloud at the same time.
+- **If no graphics card is free**, the app says so, with the usual wait when it is known. You can send the job all the
+  same.
+
+**Credits.** The app shows the price before you send anything. Each order pays once to start the machines, so a long
+text costs less per character than a short one. When you send a job its credits are held, and nothing is charged until
+the work starts. If no graphics card becomes free in time, if the job fails or if you cancel it, they come back; of a
+book you then pay for the chapters that were made. A book that is in the Queue is not sent and paid a second time by
+another press. How many you have is in **Settings** > **Commercial licence**. **Buy more** opens the
+page with the packs and their prices in your browser. The credits belong to your licence number.
+
+**What goes there.** The text, media file or recordings of the job, and the voice's name, its clips with what is said in
+them and its trained voice go to servers that Mimvox rents. The licence server gets the licence file, the random id of
+the computer, the kind, model, language and amount of the work and the sizes of the files. What you sent is deleted when
+the job ends, and the result once your computer has it, or 1 day after the job ends. Another person's voice needs that
+person's permission for the cloud too. The [privacy policy](https://hevlich.com/mimvox/privacy#cloud) says where it goes
+and what is kept.
+
 ---
 
 ## 3. Record
@@ -1088,8 +1144,13 @@ Other brackets are read as before: OmniVoice's phonemes such as `[B EY1 S]` and 
 work, and parentheses are ordinary text. Marks work the same in Book, in Edit's re-spoken lines, in the API and in
 the MCP server. There is no mark for stressing a single word: none of the models can do it.
 
-Speak and Book give every sentence the same loudness, whichever model reads it. Only a sentence with an exclamation mark
-and `[shout]` are a little louder, and `[whisper]` is quieter.
+Speak, Book and dubs give every sentence the same loudness, whichever model reads it. Only a sentence with an exclamation
+mark and `[shout]` are a little louder, and `[whisper]` is quieter.
+
+**Missing words.** A voice model can stop long before the end of its text. Mimvox makes such a piece again. If it is still
+too short, a message says *Some words may be missing* and names the places; the finished entry in the Queue says the same.
+Listen there, and make the result again if words are missing. A book makes such a piece again too, but no message names
+the place. OmniVoice and ZONOS3-Small are not checked.
 
 ### Numbers, dates and units as words: Normox
 
@@ -1238,6 +1299,8 @@ API*, see [Jobs of other programs in the queue](#jobs-of-other-programs-in-the-q
 
 Some of these buttons are only an icon; point at one to see its name.
 
+- **Jobs you sent to [the cloud](#the-mimvox-cloud)** are under **In the cloud**, with their progress and credits. They do
+  not hold up the others.
 - **The model** is named on every row. On an item that waits, failed or was stopped it is a button: press it and choose
   another one. The menu offers the same models as **Model** in Speak and greys out, with the reason, those that do not
   speak the item's language or that Commercial mode does not allow. With one model installed there is nothing to choose.
@@ -1577,7 +1640,9 @@ voice was created with another language):
   accent of your Ukrainian reference clip*), and **Add an English clip** is right below.
 
 ZONOS3-Mini has no **Accent** choice: it takes only the timbre from the clip and always reads with the accent of the
-language. The converter would also erase its style marks.
+language. The converter would also erase its style marks. With a voice in another language than the text it can read so
+that nobody understands it; English texts are fine. Speak and Edit then say so: add a clip in the language of the text,
+or choose another model.
 
 When the zero-shot converter is missing, an untrained voice shows the choice but off, with *Run setup to install the
 zero-shot voice converter, or train this voice, ...* and the **Add an English clip** button. Native stays the default
@@ -1820,7 +1885,9 @@ Translate & dub and Re-speak both have **Keep original timing**, under **Output*
   sentence first uses the pause after it, at your pace; if that is not enough, it is spoken a bit faster, but never
   shorter than 85 % of its natural length (beyond that the speech model starts to swallow short words and the ends of
   phrases; a higher Speed still applies), then sped up slightly by ffmpeg (at most 1.15x, which keeps every sound); if it still does not fit,
-  later sentences move a little. Use it for a video: it keeps the new speech in sync with the picture. When the
+  later sentences move a little. When the voice is done well before the original, the pauses between the sentences become
+  longer, and if that is not enough the speech is slowed a little (at most 1.15x). Use it for a video: it keeps the
+  new speech in sync with the picture. When the
   output is a video (see [Dub a video and keep its music](#dub-a-video-and-keep-its-music)), it is always on: the box
   is ticked and locked.
 - **Off** (the default for an audio file): *natural pace; the result can be longer.* Every sentence is spoken at your
@@ -2262,4 +2329,6 @@ well each one speaks your language is in the [voice model benchmark](voice-bench
 - **What the app sends:** when Commercial mode is switched on, when a licence is loaded or moved, and when the app
   starts with Commercial mode chosen, it sends the licence file (with your name and licence number), a random computer
   id, the app's version, and whether you want to move the licence. They go to the licence server. Once Commercial mode
-  is on, a server that does not answer does not turn it off.
+  is on, a server that does not answer does not turn it off. If you use [the cloud](#the-mimvox-cloud), that section says
+  what else is sent.
+- **[The Mimvox cloud](#the-mimvox-cloud)** can make long jobs, in Commercial mode only.
