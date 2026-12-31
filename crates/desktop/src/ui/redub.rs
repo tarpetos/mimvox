@@ -775,6 +775,11 @@ fn output(r: &RedubState) -> RedubOutput {
     }
 }
 
+/// The cloud is the place of this dub, and it cannot keep the music.
+fn loses_music(s: &AppState) -> bool {
+    !s.cloud.keeps_music && voicemodels::in_cloud(s, &s.redub.to).is_some()
+}
+
 fn timing_forced(r: &RedubState) -> bool {
     output(r).video
 }
@@ -1013,7 +1018,8 @@ fn output_section(s: &AppState, p: Palette, key: &str) -> El {
     let mut what: Vec<String> = Vec::new();
     if video {
         what.push(if r.video_out { t("redub.sum_video") } else { t("redub.sum_audio") });
-        what.push(if r.keep_bg { t("redub.sum_bg_kept") } else { t("redub.sum_voice_alone") });
+        let keeps_music = r.keep_bg && !loses_music(s);
+        what.push(if keeps_music { t("redub.sum_bg_kept") } else { t("redub.sum_voice_alone") });
         if subtitles_on(r) {
             what.push(match subtitles_lang(s) {
                 Some(l) => tf("redub.sum_subtitles_in", &[("lang", &l)]),
@@ -1085,7 +1091,9 @@ fn subtitles_block(s: &AppState, p: Palette, key: &str) -> El {
 fn output_block(s: &AppState, p: Palette, key: &str) -> El {
     let r = &s.redub;
     let picture = if subtitles_on(r) { t("redub.picture_subtitles") } else { t("redub.picture_copied") };
-    let caption = match (r.video_out, r.keep_bg) {
+    let loses_music = loses_music(s);
+    let keeps_music = r.keep_bg && !loses_music;
+    let caption = match (r.video_out, keeps_music) {
         (true, true) => tf("redub.out_video_bg", &[("picture", &picture)]),
         (true, false) => tf("redub.out_video_alone", &[("picture", &picture)]),
         (false, true) => t("redub.out_audio_bg"),
@@ -1106,13 +1114,16 @@ fn output_block(s: &AppState, p: Palette, key: &str) -> El {
             }
         },
     );
-    let bg_hint = if r.keep_bg { t("redub.bg_hint_on") } else { t("redub.bg_hint_off") };
-    let keep = kit::checkbox(&p, r.keep_bg, &t("redub.keep_bg"), |s| {
+    let bg_hint = if keeps_music { t("redub.bg_hint_on") } else { t("redub.bg_hint_off") };
+    let keep = kit::checkbox_if(&p, keeps_music, !loses_music, &t("redub.keep_bg"), |s| {
         if !s.redub.reviewing {
             s.redub.keep_bg = !s.redub.keep_bg;
             s.redub.persist();
         }
     });
+    let keep = el().key(format!("{key}-music")).w_full().child(keep);
+    let keep = if loses_music { keep.help(t("cloud.no_music")) } else { keep };
+    let is_cloud = voicemodels::in_cloud(s, &r.to).is_some();
     col()
         .key(key.to_owned())
         .w_full()
@@ -1133,7 +1144,7 @@ fn output_block(s: &AppState, p: Palette, key: &str) -> El {
                 )
                 .child(pick),
         )
-        .child(if r.can_separate {
+        .child(if r.can_separate || is_cloud {
             col()
                 .w_full()
                 .gap(3.0)
@@ -1456,10 +1467,15 @@ fn dub_params(s: &AppState, path: &FullPath, voice_id: &str, is_cloud: bool) -> 
         output_format: &formats::output_format(s),
         accent: speak::accent_with(s, &s.redub.to, &reader(s, is_cloud)),
         timing: timing(&s.redub),
-        output: output(&s.redub),
+        output: if is_cloud { cloud_output(s) } else { output(&s.redub) },
     });
     with_model(s, &mut params, is_cloud);
     (method, params)
+}
+
+fn cloud_output(s: &AppState) -> RedubOutput {
+    let keep_background = source_is_video(&s.redub) && s.redub.keep_bg && s.cloud.keeps_music;
+    RedubOutput { keep_background, ..output(&s.redub) }
 }
 
 /// The model that would speak the dub.
@@ -1498,7 +1514,10 @@ fn result_bytes(output: RedubOutput, format: &str, size: Size, seconds: f32) -> 
 const RULES: chooser::Rules = chooser::Rules {
     refuses,
     lacks,
-    says: |_| None,
+    says: |s| {
+        let wants_music = source_is_video(&s.redub) && s.redub.keep_bg;
+        (wants_music && !s.cloud.keeps_music).then(|| t("cloud.no_music"))
+    },
     not_here: |s| may_go(s).then(|| speak::not_here(s, &s.redub.to))?,
     kept: Some(chooser::Kept { is_cloud: |s| voicemodels::in_cloud(s, &s.redub.to).is_some(), picked: speak::read_in }),
 };
@@ -4217,6 +4236,11 @@ fn scene_cloud_models(s: &mut AppState) {
     s.speak.model_menu = true;
 }
 
+fn scene_cloud_music(s: &mut AppState) {
+    scene_to_cloud(s);
+    s.redub.fold = Some(Fold::Output);
+}
+
 pub fn scenes() -> &'static [super::Scene] {
     &[
         ("redub_tracks", scene_tracks),
@@ -4272,6 +4296,7 @@ pub fn scenes() -> &'static [super::Scene] {
         ("redub_respeak_transcription", scene_respeak_transcription),
         ("redub_model_menu", scene_model_menu),
         ("redub-cloud-models", scene_cloud_models),
+        ("redub-cloud-music", scene_cloud_music),
         ("redub-where-menu", scene_where_menu),
         ("redub-where-too-big", scene_where_too_big),
         ("redub-where-busy", scene_where_busy),
@@ -4736,6 +4761,7 @@ mod away_tests {
         let film = folder.dir().join("game-tour.mp4");
         film.write("a film").unwrap();
         let mut s = no_model_here();
+        s.cloud.keeps_music = true;
         (s.redub.file.as_mut().unwrap().path, s.redub.to) = (film.to_path_buf(), "uk".into());
         s.queue.set_paused(true);
         start_dub_here(&mut s);
@@ -4745,6 +4771,72 @@ mod away_tests {
         queue::measure::demo(&mut s, &row, to_cloud::demo_found(&row, 2_940.0));
         let model = queue::to_cloud::model(&s, &row).unwrap();
         assert_eq!(queue::to_cloud::draft(&s, &row, &model).unwrap().recipe.params["model"], "zonos");
+    }
+
+    const NO_MUSIC: &str = "The cloud cannot keep the music yet. Make the dub on this computer to keep it.";
+
+    #[test]
+    fn the_music_is_off_while_the_place_is_a_cloud_that_cannot_keep_it() {
+        let shown = |s: AppState| {
+            let mut rt = window(s);
+            let _ = rt.try_click("dub-output-music");
+            draw(&mut rt);
+            let row = rt.elements().into_iter().find(|e| e.key.as_deref() == Some("dub-output-music")).unwrap();
+            (
+                row.help.is_some_and(|help| format!("{help:?}").contains(NO_MUSIC)),
+                said(&rt, "dub-output-head").join(" "),
+            )
+        };
+        let film = FullPath::full(std::env::temp_dir().join("game-tour.mp4")).unwrap();
+        let keeps = |s: &AppState, is_cloud| dub_params(s, &film, "v", is_cloud).1["keep_background"].clone();
+        for can_separate in [true, false] {
+            let mut s = chosen();
+            (s.redub.fold, s.redub.can_separate) = (Some(Fold::Output), can_separate);
+            assert_eq!(cloud_job(&s).unwrap().1.recipe.params["keep_background"], false);
+            assert_eq!((keeps(&s, false), s.redub.keep_bg), (json!(can_separate), true), "its own choice stays");
+            let (says_why, summary) = shown(s);
+            assert!(says_why && summary.contains("voice alone"), "{summary}");
+        }
+
+        let mut here = chosen();
+        here.redub.fold = Some(Fold::Output);
+        chooser::pick(&mut here, chooser, None, Where::Here);
+        assert!(!loses_music(&here) && !shown(here).0);
+
+        let mut later = chosen();
+        (later.cloud.keeps_music, later.redub.can_separate, later.redub.fold) = (true, false, Some(Fold::Output));
+        assert_eq!((keeps(&later, true), keeps(&later, false)), (json!(true), json!(false)));
+        assert!(!shown(later).0);
+    }
+
+    #[test]
+    fn the_menu_of_places_says_that_the_music_is_lost() {
+        for (keep_bg, is_said) in [(true, true), (false, false)] {
+            let mut s = ready();
+            (s.redub.keep_bg, s.redub.chooser.choosing) = (keep_bg, true);
+            let rt = window(s);
+            assert_eq!(rt.elements().iter().any(|e| e.text.as_deref() == Some(NO_MUSIC)), is_said);
+        }
+    }
+
+    #[test]
+    fn a_waiting_dub_with_its_music_is_not_sent_without_it() {
+        for (keep_bg, keeps_music, goes) in [(true, false, false), (false, false, true), (true, true, true)] {
+            let folder = Folder::new("redub-row-music");
+            let film = folder.dir().join("game-tour.mp4");
+            film.write("a film").unwrap();
+            let mut s = ready();
+            (s.redub.file.as_mut().unwrap().path, s.redub.keep_bg) = (film.to_path_buf(), keep_bg);
+            s.cloud.keeps_music = keeps_music;
+            s.queue.set_paused(true);
+            start_dub_here(&mut s);
+            s.screen = Screen::Queue;
+            let row = s.queue.items.last().unwrap().clone();
+            queue::measure::demo(&mut s, &row, to_cloud::demo_found(&row, 2_940.0));
+            let refused = queue::to_cloud::model(&s, &row).err();
+            let why = "The cloud cannot keep the music yet. This computer makes this job.".to_owned();
+            assert_eq!(refused, (!goes).then(|| why.into()));
+        }
     }
 
     #[test]
@@ -4809,6 +4901,7 @@ mod away_tests {
         ];
         for change in changes {
             let mut s = ready();
+            s.cloud.keeps_music = true;
             let pack::Stamp { bytes, modified } = pack::Stamp::of(&film).unwrap();
             s.redub.file.as_mut().unwrap().path = film.to_path_buf();
             *size(&mut s) = Size { bytes, modified, seconds: Some(2_940.0) };

@@ -34,6 +34,9 @@ pub(super) use wire::News;
 /// Launch day sets this to true.
 pub const OPEN: bool = false;
 
+/// The cloud's machines can keep the music under a dub. False until the licence of the model for it is checked.
+const KEEPS_MUSIC: bool = false;
+
 /// Seconds. A shorter wait is neither said nor counted.
 const LEAST_WAIT_S: u32 = 60;
 
@@ -48,6 +51,7 @@ const LEAST_GAIN: f32 = 0.25;
 
 pub struct CloudState {
     open: bool,
+    pub(super) keeps_music: bool,
     pub prices: Option<Prices>,
     pub balance: Option<i64>,
     /// The last answer to the balance request, for its waits; `None` when it failed.
@@ -95,6 +99,7 @@ impl Default for CloudState {
     fn default() -> Self {
         CloudState {
             open: OPEN && cfg!(not(feature = "appstore")),
+            keeps_music: KEEPS_MUSIC,
             prices: None,
             balance: None,
             waits: None,

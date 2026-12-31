@@ -81,6 +81,10 @@ fn model(s: &AppState, row: &Row) -> Result<String, Lack> {
     if row.params["images"].as_array().is_some_and(|images| !images.is_empty()) {
         return Err(t("cloud.row_photos").into());
     }
+    let keeps_music = row.params["keep_background"].as_bool().unwrap_or(row.params["output"] == "video");
+    if keeps_music && !s.cloud.keeps_music {
+        return Err(t("cloud.row_music").into());
+    }
     if let Some(why) = licence::personal_only(s, Item::Result { personal: turn::is_personal(s, row) }) {
         return Err(why.into());
     }
