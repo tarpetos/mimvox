@@ -3697,7 +3697,7 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
         }
         let args: [(&str, &dyn std::fmt::Display); 3] = [
             ("voice", &voice),
-            ("lang", &super::lang::name(&super::speak::language(s))),
+            ("lang", &super::lang::name(&book_language(s))),
             ("format", &super::formats::output_format(s).to_uppercase()),
         ];
         match s.book.m4b {
@@ -7671,6 +7671,18 @@ mod away_tests {
             let bar = said(&rt, "book-bar").join(" ");
             assert_eq!((bar.contains("one per chapter"), bar.contains("one M4B audiobook")), (true, m4b), "{bar}");
         }
+    }
+
+    #[test]
+    fn the_bar_names_the_language_of_the_book_and_not_of_the_voice() {
+        let _heavy = heavy();
+        let mut s = chosen();
+        let voice = shell::active_voice(&s).unwrap().id.clone();
+        s.speak.languages.insert(voice, "uk".into());
+        s.book.draft.as_mut().unwrap().file.language = "en".into();
+        assert_eq!(super::super::speak::language(&s), "uk");
+        let bar = said(&window(s), "book-bar").join(" ");
+        assert!(bar.contains("in English") && !bar.contains("Ukrainian"), "{bar}");
     }
 
     const AGAIN: &str = "This book is already in the Queue.";
