@@ -5,6 +5,10 @@
 * **L'avviso sulla lingua funziona in modalità commerciale:** **Parla** non avvisava che un testo è in una lingua
   diversa da quella scelta quando nessun modello vocale installato poteva leggere quella lingua per uso commerciale. Ora
   avvisa in ogni modalità. Viene riconosciuto anche un libro in una lingua simile.
+* **Tutte le frasi hanno lo stesso volume:** alcuni modelli leggevano una frase molto più piano di un'altra, o la voce
+  si spegneva poco a poco in una lunga. Ora «Parla» e «Libro» portano tutto il parlato allo stesso volume, con ogni
+  modello. Solo una frase con il punto esclamativo è un po' più forte, `[shout]` resta forte e `[whisper]` resta
+  piano.
 
 ## 0.14.1
 

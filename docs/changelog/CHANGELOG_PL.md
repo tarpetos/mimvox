@@ -5,6 +5,9 @@
 * **Ostrzeżenie o języku działa w trybie komercyjnym:** **Mowa** nie ostrzegała, że tekst jest w innym języku niż
   wybrany, gdy żaden zainstalowany model głosu nie mógł czytać tego języka komercyjnie. Teraz ostrzega w każdym trybie.
   Rozpoznawana jest też książka w takim języku.
+* **Każde zdanie jest tak samo głośne:** niektóre modele czytały jedno zdanie znacznie ciszej niż inne albo głos
+  stopniowo zanikał w długim. „Mowa” i „Książka” wyrównują teraz głośność całej mowy z każdym modelem. Tylko zdanie z
+  wykrzyknikiem jest trochę głośniejsze, `[shout]` pozostaje głośny, a `[whisper]` cichy.
 
 ## 0.14.1
 

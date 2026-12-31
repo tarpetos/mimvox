@@ -5,6 +5,9 @@
 * **The language warning works in Commercial mode:** Speak did not say that a text is in another language than the one
   chosen when no installed voice model could read that language commercially. It now says so in every mode. A book in
   such a language is recognised too.
+* **Every sentence is as loud as the next:** some models read one sentence much quieter than another, or let the voice
+  fade away in a long one. Speak and Book now bring all speech to one loudness, with every model. Only a sentence with
+  an exclamation mark is a little louder, `[shout]` stays loud and `[whisper]` stays quiet.
 
 ## 0.14.1
 

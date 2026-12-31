@@ -5,6 +5,10 @@
 * **Peringatan bahasa berfungsi dalam mode Komersial:** **Bicara** tidak memberi tahu bahwa teks berbahasa lain dari
   yang dipilih jika tidak ada model suara terinstal yang boleh membaca bahasa itu secara komersial. Kini peringatan itu
   muncul di setiap mode. Buku dalam bahasa seperti itu juga dikenali.
+* **Setiap kalimat sama kerasnya:** beberapa model membaca satu kalimat jauh lebih pelan daripada yang lain, atau
+  suaranya perlahan menghilang di kalimat panjang. Bicara dan Buku kini menyamakan kenyaringan semua ucapan dengan
+  model apa pun. Hanya kalimat dengan tanda seru yang sedikit lebih keras, `[shout]` tetap keras dan `[whisper]` tetap
+  pelan.
 
 ## 0.14.1
 

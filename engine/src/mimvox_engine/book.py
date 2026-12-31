@@ -2558,13 +2558,14 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
             )
             return path, conversion
 
-        async def convert(k: int, i: int, take: Take, voice: str, tag: str = "") -> str | Path:
+        async def convert(k: int, i: int, take: Take, s: Seg, tag: str = "") -> str | Path:
             """The segment's final speech, watermarked."""
             path, conversion = take
             dst: str | Path = path
             if conversion is not None:
-                by = "rvc" if who(voice)[0].zs is None else "vc"
+                by = "rvc" if who(s[3])[0].zs is None else "vc"
                 dst = await conversion.finish(path, jobdir / f"c{k}_s{i}_{by}{tag}.wav")
+            await tts.one_loudness(dst, s[0], s[4])
             await watermark.mark(dst)
             return dst
 
@@ -2644,16 +2645,16 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
         ) -> tuple[Take, str | Path]:
             timing.needed(why)
             if (take := takes.get(tag)) is not None:
-                return take, await convert(k, i, take, s[3], by)
+                return take, await convert(k, i, take, s, by)
             with timing.again(why, together):
                 take = await synth(k, i, s, tag)
-                return take, await convert(k, i, take, s[3], by)
+                return take, await convert(k, i, take, s, by)
 
         async def add_segment(k: int, i: int, take: Take, s: Seg, takes: dict[str, Take]) -> None:
             seg, pause, kind, voice = s[:4]
             marked = s[4] is not None or s[5] is not None
             files: list[str | Path] = [take[0], *(path for path, _ in takes.values())]
-            src = await convert(k, i, take, voice)
+            src = await convert(k, i, take, s)
             files.append(src)
             x, m = await aio.run_io(_segment_audio, src, len(seg))
             used = take[0]

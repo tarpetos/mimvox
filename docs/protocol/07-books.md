@@ -232,11 +232,11 @@ The pipeline is `tts.generate`'s (backend, native accent and its converter, RVC)
   cut 220 ms, sentence (`.`, `?`, `!`) 440 ms,
   `…` 620 ms, a paragraph end followed by a dialogue line 650 ms, other paragraph ends 820 ms, after the chapter title
   1200 ms; every chapter file starts with 1600 ms of silence and ends with 700 ms.
-- **Levels**: each segment's loudness (BS.1770, gated), median pitch and seconds per character are compared with the
-  running medians of the book (the last 25 segments of at least 25 characters, once 4 are known; chapter titles, read
-  differently on purpose, are left out). An outlier (loudness
-  more than 4 dB off, pitch more than 4 semitones off, or a pace outside 0.62-1.6x, the sign of skipped or garbled
-  words) is made again once and the closer take is kept; a level step over 1.5 dB is pulled back to 1.5 dB. Each
+- **Levels**: every segment first gets [one loudness](05-speech.md#one-loudness). Its median pitch and seconds per
+  character are compared with the running medians of the book (the last 25 segments of at least 25 characters, once 4 are
+  known; chapter titles, read differently on purpose, are left out). An outlier (pitch more than 4 semitones off, or a
+  pace outside 0.62-1.6x, the sign of skipped or garbled words) is made again once and the closer take is kept. A level
+  step over 1.5 dB, as in a chapter that an older version began, is pulled back to 1.5 dB. Each
   finished chapter is normalized as a whole to **-18 LUFS** with sample peaks under **-1 dBFS** (two streamed passes).
   Per-segment measures are kept in `<data>/books/<id>/stats/<NNN>.json`.
 

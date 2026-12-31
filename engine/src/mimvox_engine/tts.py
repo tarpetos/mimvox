@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 import numpy as np
+import soundfile as sf
 
 from . import (
     accent,
@@ -35,7 +36,7 @@ from . import (
 )
 from . import audio_util as au
 from .ahead import Ahead
-from .backends import SynthParams, names
+from .backends import SynthParams, even, names
 from .backends.holos import HOLOS
 from .backends.omnivoice import OMNIVOICE
 from .backends.omnivoice import installed as omnivoice_installed
@@ -730,6 +731,17 @@ async def tts_cancel(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     return {}
 
 
+async def one_loudness(path: str | Path, text: str, style: str | None = None) -> None:
+    """Gives the speech in the WAV `path` the loudness all speech has. Before the mark, which is changes of loudness."""
+
+    def work() -> None:
+        subtype = sf.info(path).subtype
+        x, sr = au.read_mono(path)
+        au.write_wav(path, even.even(x, sr, text, style), sr, subtype=subtype)
+
+    await aio.run_io(work)
+
+
 def _chunk_from(src: str | Path, i: int, last: bool, pause: int, jobdir: Path) -> tuple[np.ndarray, Path, float, int]:
     """IO thread: the final 44.1 kHz chunk ``i`` from a synthesized or converted WAV (pause appended), on disk, and
     the number of its samples that are speech."""
@@ -864,6 +876,7 @@ async def _generate(
                 src: str | Path = path
                 if conversion is not None:
                     src = await conversion.finish(path, jobdir / f"s{i}_{'rvc' if zs is None else 'vc'}.wav")
+                await one_loudness(src, segs[i].text, segs[i].style)
                 await watermark.mark(src)
                 last = i == len(segs) - 1
                 x, chunk, dur, spoken[i] = await aio.run_io(_chunk_from, src, i, last, segs[i].pause, jobdir)

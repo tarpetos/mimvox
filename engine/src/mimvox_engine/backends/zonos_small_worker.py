@@ -304,7 +304,7 @@ def main():
         if not frames:
             raise kit.OpError("internal", "the model returned no audio")
         # Its takes start up to 5 dB apart, which is heard where they are joined.
-        even = level.even(np.frombuffer(pcm, "<i2").astype(np.float32) / 32768, sr)
+        even = level.even(np.frombuffer(pcm, "<i2").astype(np.float32) / 32768, sr, text)
         target = Path(out_path)
         target.absolute().parent.mkdir(parents=True, exist_ok=True)
         try:

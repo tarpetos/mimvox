@@ -5,6 +5,10 @@
 * **L'avertissement de langue fonctionne en mode commercial :** **Parler** ne signalait pas qu'un texte est dans une
   autre langue que celle choisie quand aucun modèle vocal installé ne pouvait lire cette langue à des fins commerciales.
   Il le signale maintenant dans tous les modes. Un livre dans une telle langue est reconnu aussi.
+* **Toutes les phrases ont le même volume :** certains modèles lisaient une phrase bien plus bas qu'une autre, ou la
+  voix s'éteignait peu à peu dans une longue. « Parler » et « Livre » mettent maintenant toute la parole au même
+  volume, avec chaque modèle. Seule une phrase avec un point d'exclamation est un peu plus forte, `[shout]` reste fort
+  et `[whisper]` reste bas.
 
 ## 0.14.1
 

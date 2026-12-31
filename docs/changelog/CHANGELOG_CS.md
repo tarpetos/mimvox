@@ -5,6 +5,9 @@
 * **Upozornění na jazyk funguje i v komerčním režimu:** **Řeč** neupozornila, že je text v jiném jazyce, než je vybraný,
   když tento jazyk nesměl komerčně číst žádný nainstalovaný hlasový model. Teď upozorní v každém režimu. Rozpozná se i
   kniha v takovém jazyce.
+* **Všechny věty jsou stejně hlasité:** některé modely četly jednu větu mnohem tišeji než jinou nebo hlas v dlouhé
+  větě postupně slábl. „Řeč“ a „Kniha“ teď s každým modelem srovnají hlasitost veškeré řeči. Jen věta s vykřičníkem
+  je o něco hlasitější, `[shout]` zůstává hlasitý a `[whisper]` tichý.
 
 ## 0.14.1
 

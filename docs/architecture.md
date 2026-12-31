@@ -422,8 +422,9 @@ grow with the length; cancel is checked per segment; progress per segment), and 
    document headings, the PDF outline, "Chapter N" lines in plain text).
 2. `book.start` stores the book (`<data>/books/<id>/book.json`) and starts one job that takes the generation slot. It
    reads chapter by chapter through the same backend, accent converter and RVC as Speak, but with narration rules
-   (`narration.py`): whole sentences per segment, pauses chosen by the punctuation, each segment trimmed, faded and
-   checked against the running loudness / pitch / pace (an outlier is made again once).
+   (`narration.py`): whole sentences per segment, pauses chosen by the punctuation, each segment brought to the loudness
+   of all speech (`backends/even.py`), trimmed, faded and checked against the running pitch / pace (an outlier is made
+   again once).
 3. Every segment is appended to the chapter's PCM file and recorded in `state.json`, so pause, cancel, an app that
    closes or an engine that stops lose at most the segment being made. A finished chapter is levelled to -18 LUFS and
    written as `<data>/outputs/books/<book>/<NN> - <title>.<ext>`; an M4B with chapter marks can follow.

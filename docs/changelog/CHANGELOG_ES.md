@@ -5,6 +5,9 @@
 * **El aviso de idioma funciona en modo comercial:** **Hablar** no avisaba de que un texto está en un idioma distinto
   del elegido cuando ningún modelo de voz instalado podía leer ese idioma con fines comerciales. Ahora avisa en todos
   los modos. También se reconoce un libro en un idioma así.
+* **Todas las frases suenan igual de fuerte:** algunos modelos leían una frase mucho más bajo que otra, o la voz se
+  iba apagando en una larga. Ahora «Hablar» y «Libro» igualan el volumen de toda la voz con cualquier modelo. Solo una
+  frase con signo de exclamación suena un poco más fuerte, `[shout]` sigue fuerte y `[whisper]` sigue bajo.
 
 ## 0.14.1
 

@@ -1086,6 +1086,9 @@ Other brackets are read as before: OmniVoice's phonemes such as `[B EY1 S]` and 
 work, and parentheses are ordinary text. Marks work the same in Book, in Edit's re-spoken lines, in the API and in
 the MCP server. There is no mark for stressing a single word: none of the models can do it.
 
+Speak and Book give every sentence the same loudness, whichever model reads it. Only a sentence with an exclamation mark
+and `[shout]` are a little louder, and `[whisper]` is quieter.
+
 ### Numbers, dates and units as words: Normox
 
 The **Normox** panel beside the text writes numbers, dates, units and abbreviations as words, in the form the sentence
@@ -1681,8 +1684,8 @@ If the app closes while a book is being read, the book is shown again the next t
 How it sounds: Mimvox reads whole sentences (a sentence is cut only when it is very long, and then only at a comma,
 semicolon, colon or dash), keeps the punctuation the model uses for intonation, and inserts pauses that follow it:
 short after a comma cut, longer after a sentence, longer still after "…" and between paragraphs, and about a second
-after a chapter title. A segment that comes out much louder, higher or faster than the ones around it is made again
-once, and every chapter is levelled to the same loudness (-18 LUFS), so you do not have to touch the volume between
+after a chapter title. A segment that comes out much higher or faster than the ones around it is made again once, every
+sentence gets the same loudness, and so does every chapter (-18 LUFS): you do not have to touch the volume between
 chapters.
 
 **Time and space.** On an RTX 4070 an untrained voice with Best quality made a book about three to five times faster
