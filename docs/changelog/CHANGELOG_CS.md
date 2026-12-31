@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+* **Cloud Mimvox:** pronajaté grafické karty teď za vás mohou vytvořit dlouhý text, knihu, dabing nebo trénink hlasu a
+  váš počítač zůstane volný. Zvolte **Cloud** v nabídce **Kde to vytvořit**, vedle **Generovat** nebo na čekajícím řádku
+  ve **Frontě**. Než něco odešlete, uvidíte cenu v kreditech a přibližnou dobu, nejvýše pro tři rychlosti. Funguje v
+  komerčním režimu, s licencí z [našeho webu](https://hevlich.com/mimvox/commercial) a předplacenými kredity, pro texty
+  od 2 000 znaků a dabing od jedné minuty. Každá licence dostane 300 kreditů zdarma na vyzkoušení cloudu. Verze z Mac
+  App Store ho nemá.
+* **O tom, co jde do cloudu, rozhodujete vy:** vše se vytváří na vašem vlastním počítači, pokud neodešlete úlohu do
+  cloudu. Pak text, soubor nebo nahrávky této úlohy a její hlas jdou na servery, které si Mimvox pronajímá. Smažou se
+  tam, když úloha skončí, a výsledek, jakmile ho má váš počítač, nebo po jednom dni. Vše vysvětluje [stránka o
+  soukromí](https://hevlich.com/mimvox/privacy). Kredity jsou do začátku práce jen zadržené a vrátí se, pokud se včas
+  neuvolní žádná grafická karta.
+* **Dabing z cloudu zatím nemá hudbu v pozadí:** chcete-li hudbu zachovat, udělejte dabing na svém počítači. V cloudu
+  dabing nepotřebuje na vašem počítači hlasový model ani modul **Překlad** a pro dabing do ukrajinštiny **Auto** zvolí
+  dots.tts.
+* **ZONOS3-Small, hlasový model pro velmi velké grafické karty:** podle svého výrobce mluví všemi 70 jazyky a funguje v
+  komerčním režimu. Potřebuje Linux a grafickou kartu třídy NVIDIA H100, takže ho většina počítačů nespustí, ale cloud
+  ano. Tam, kde běžet nemůže, je v seznamech zašedlý. V seznamu **Model** je poslední, s označením **Velmi náročný**, a
+  **Auto** ho na vašem počítači nevybírá. Volba **Model** se teď ukazuje i tehdy, když je nainstalovaný jen jeden model.
 * **Žádné okno s chybou, když Mimvox zavřete brzy:** pokud jste ho zavřeli, zatímco ještě měřil velikost svých částí,
   Windows mohl ukázat chybu `uv.exe`. To už se nestane.
 * **dots.tts dýchá tišeji:** mezi frázemi se často hlasitě nadechoval. Mimvox teď takové nádechy ztiší; tichý nádech
@@ -15,21 +33,22 @@
   větě postupně slábl. „Řeč“ a „Kniha“ teď s každým modelem srovnají hlasitost veškeré řeči. Jen věta s vykřičníkem
   je o něco hlasitější, `[shout]` zůstává hlasitý a `[whisper]` tichý.
 * **Méně vynechaných slov:** hlasový model někdy skončil dlouho před koncem textu a v dabingu chybělo několik vět.
-  Mimvox to teď pozná a takový úsek vytvoří znovu, v případě potřeby větu po větě. OmniVoice se nekontroluje.
+  Mimvox to teď pozná a takový úsek vytvoří znovu, v případě potřeby větu po větě. Když je řeč na svůj text stále příliš
+  krátká, místa uvede zpráva i položka ve frontě, u výsledku z tohoto počítače i z cloudu. I v knize se takový úsek
+  vytvoří znovu, ale žádná zpráva místo neuvede. OmniVoice se nekontroluje.
 * **Hlas z nahrávky kratší než deset sekund mluví hned:** Mimvox takový hlas označil za připravený, ale pak hlásil, že
   ještě nemá žádnou nahrávku. Teď stačí tři sekundy řeči. Hlas, který jste takto už vytvořili, začne fungovat, když ho
   vyberete a otevřete **Spravovat hlasy**.
 * **Dabing bez dlouhých mezer a stejně hlasitý:** když hlas mluvil rychleji než originál, zůstalo po části s několika
   větami někdy i několik sekund ticha. Tento čas teď připadne pauzám mezi větami, takže věty začínají blíže originálu.
   Všechny části jsou také stejně hlasité, `[whisper]` zůstává tichý.
-* **Mimvox řekne, kde možná chybí slova:** když je řeč na svůj text stále příliš krátká, místa uvede zpráva i položka ve
-  frontě, u výsledku z tohoto počítače i z cloudu.
 * **Upozornění, než ZONOS3-Mini přečte text nesrozumitelně:** stává se to, když hlas mluví jiným jazykem, než je text,
   například anglický hlas s ukrajinským textem. **Řeč** a **Úpravy** na to teď upozorní a navrhnou referenční nahrávku v
   jazyce textu nebo jiný model.
 * **Nová instalace zabere méně místa:** z modelů pro klonování hlasu je teď na začátku zaškrtnutý jen OmniVoice; další
   zaškrtněte tamtéž, nebo je nainstalujte později. Co už je nainstalované, zůstane. U OmniVoice a „Ukrajinská řeč“ je
-  teď v tomto seznamu uvedeno, že jsou jen pro nekomerční použití.
+  teď v tomto seznamu uvedeno, že jsou jen pro nekomerční použití. Má-li řeč vytvářet jen cloud, zaškrtněte **Teď žádný
+  hlasový model**.
 * **Chatterbox po posledním slově skončí:** po větě často až tři sekundy pokračoval šumem nebo vymyšlenými slovy. Mimvox
   teď řeč ustřihne v pauze po posledním slově, a když tam žádná není, větu vytvoří znovu.
 * **ZONOS3-Mini zní méně tlumeně:** jedna věta mohla znít jasně a další tlumeně. Věty si teď znějí mnohem podobněji,
@@ -39,6 +58,17 @@
   pro nejlepší výsledek celý text. Teď to říká jen u toho, co nahrajete v aplikaci.
 * **Otevření instalace už nepřiměje Windows nainstalovat Python:** na počítači se správcem instalací Pythonu, ale bez
   Pythonu, ho Windows nainstaloval hned po otevření instalace. Mimvox ho nepotřebuje: má vlastní.
+* **Dabing se řídí jazykem, kterým mluví:** když v části **Úpravy** zůstal přepis v jiném jazyce, rozhodoval tento
+  jazyk, který hlasový model mluví a zda Normox čte čísla. Teď rozhoduje jazyk, do kterého dabujete.
+* **Žádná falešná chyba OmniVoice v komerčním režimu:** OmniVoice se v komerčním režimu nepoužívá a aplikace ho tam
+  ukazovala jako nefunkční nebo chybějící. Teď už ne.
+* **Soubor s licencí má vlastní ikonu:** soubor `.mvxlic` se teď zobrazuje jako stránka s ikonou Mimvoxu a zlatou
+  pečetí. Dvojklik ho otevře v Mimvoxu, stejně jako dřív.
+* **Tlačítka zůstávají na svém místě:** **Autopřehrávání** si při přepnutí zachová šířku. V částech **Řeč**, **Kniha** a
+  **Úpravy** stojí tlačítka vedle svého textu a pod něj přejdou jen v malém okně.
+* **Pro programy a AI asistenty:** `book.take` vloží do knihy hotový soubor kapitoly a `book.settings` přijímá `skip`,
+  tedy kapitoly k vynechání. `hello` uvádí hlasové modely, které nejsou nainstalované, a říká, zda je tento počítač
+  dokáže spustit. Chyba `not_ready` pojmenuje chybějící část, například `whisper_missing`.
 
 ## 0.14.1
 

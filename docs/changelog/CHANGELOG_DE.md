@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+* **Die Mimvox-Cloud:** Gemietete Grafikkarten können jetzt einen langen Text, ein Buch, eine Vertonung oder das
+  Training einer Stimme für Sie übernehmen, während Ihr eigener Computer frei bleibt. Wählen Sie **Cloud** unter **Wo es
+  entsteht**, neben **Erzeugen** oder in einer wartenden Zeile der **Warteschlange**. Bevor Sie etwas senden, sehen Sie
+  den Preis in Credits und die ungefähre Dauer, für bis zu drei Geschwindigkeiten. Sie funktioniert im kommerziellen
+  Modus, mit einer Lizenz von [unserer Website](https://hevlich.com/mimvox/commercial) und vorab bezahlten Credits, für
+  Texte ab 2.000 Zeichen und Vertonungen ab einer Minute. Jede Lizenz bekommt 300 kostenlose Credits, um die Cloud
+  auszuprobieren. Die Version aus dem Mac App Store hat sie nicht.
+* **Sie entscheiden, was in die Cloud geht:** Alles entsteht auf Ihrem eigenen Computer, solange Sie keinen Auftrag an
+  die Cloud senden. Dann gehen der Text, die Datei oder die Aufnahmen dieses Auftrags und seine Stimme an Server, die
+  Mimvox mietet. Dort werden sie gelöscht, wenn der Auftrag endet, und das Ergebnis, sobald Ihr Computer es hat, oder
+  nach einem Tag. Alles dazu steht auf der [Datenschutzseite](https://hevlich.com/mimvox/privacy). Ihre Credits sind nur
+  reserviert, bis die Arbeit beginnt, und kommen zurück, wenn nicht rechtzeitig eine Grafikkarte frei wird.
+* **Vertonungen aus der Cloud haben noch keine Hintergrundmusik:** Um die Musik zu behalten, vertonen Sie auf Ihrem
+  eigenen Computer. In der Cloud braucht eine Vertonung kein Stimmmodell und kein Modul **Übersetzung** auf Ihrem
+  Computer, und für Vertonungen ins Ukrainische nimmt **Auto** dots.tts.
+* **ZONOS3-Small, ein Stimmmodell für sehr große Grafikkarten:** Es spricht laut Hersteller alle 70 Sprachen und
+  funktioniert im kommerziellen Modus. Es braucht Linux und eine Grafikkarte der Klasse NVIDIA H100; die meisten
+  Computer können es daher nicht ausführen, die Cloud schon. Wo es nicht laufen kann, ist es in den Listen ausgegraut.
+  Es steht als letztes in der Liste **Modell**, mit dem Hinweis **Sehr groß**, und **Auto** wählt es auf Ihrem Computer
+  nicht. Die Auswahl **Modell** erscheint jetzt auch, wenn nur ein Modell installiert ist.
 * **Kein Fehlerfenster, wenn Mimvox früh geschlossen wird:** Wurde es geschlossen, während es noch die Größen seiner
   Teile ermittelte, konnte Windows einen Fehler von `uv.exe` zeigen. Das geschieht nicht mehr.
 * **dots.tts atmet leiser:** Zwischen zwei Satzteilen holte es oft laut Luft. Mimvox macht solche Atemzüge jetzt leiser;
@@ -16,21 +36,22 @@
   jedem Modell. Nur ein Satz mit Ausrufezeichen ist etwas lauter, `[shout]` bleibt laut und `[whisper]` leise.
 * **Weniger ausgelassene Wörter:** Ein Sprachmodell hörte manchmal lange vor dem Ende des Textes auf, und in einer
   Synchronisation fehlten einige Sätze. Mimvox bemerkt das jetzt und erzeugt ein solches Stück neu, wenn nötig Satz für
-  Satz. OmniVoice wird nicht geprüft.
+  Satz. Bleibt die Sprache für ihren Text zu kurz, nennen eine Meldung und der Eintrag in der Warteschlange die Stellen,
+  bei Ergebnissen von diesem Computer und aus der Cloud. Auch ein Buch erzeugt ein solches Stück neu, aber keine Meldung
+  nennt die Stelle. OmniVoice wird nicht geprüft.
 * **Eine Stimme aus einer Aufnahme unter zehn Sekunden spricht sofort:** Mimvox nannte eine solche Stimme bereit,
   meldete dann aber, sie habe noch keine Aufnahme. Jetzt genügen drei Sekunden Sprache. Eine Stimme, die Sie schon so
   erstellt haben, funktioniert, sobald Sie sie auswählen und **Stimmen verwalten** öffnen.
 * **Eine Synchronisation ohne lange Lücken und gleich laut:** Sprach die Stimme schneller als das Original, blieb es
   nach einem Abschnitt mit mehreren Sätzen manchmal sekundenlang still. Diese Zeit kommt jetzt in die Pausen zwischen
   den Sätzen, sodass sie näher am Original beginnen. Auch sind alle Abschnitte gleich laut, `[whisper]` bleibt leise.
-* **Mimvox sagt, wo Wörter fehlen könnten:** Bleibt die Sprache für ihren Text zu kurz, nennen eine Meldung und der
-  Eintrag in der Warteschlange die Stellen, bei Ergebnissen von diesem Computer und aus der Cloud.
 * **Ein Hinweis, bevor ZONOS3-Mini einen Text unverständlich liest:** Das kann vorkommen, wenn die Stimme eine andere
   Sprache spricht als der Text, etwa eine englische Stimme bei einem ukrainischen Text. „Sprechen“ und „Bearbeitung“
   weisen jetzt darauf hin und schlagen einen Referenzclip in der Sprache des Textes oder ein anderes Modell vor.
 * **Eine neue Installation braucht weniger Speicherplatz:** Von den Modellen zum Stimmklonen ist jetzt anfangs nur
   OmniVoice ausgewählt; andere wählen Sie dort aus oder installieren sie später. Was schon installiert ist, bleibt. Bei
   OmniVoice und „Ukrainische Sprache“ steht in dieser Liste jetzt, dass sie nur für nicht kommerzielle Nutzung sind.
+  Soll nur die Cloud Ihre Sprache erzeugen, wählen Sie **Jetzt kein Stimmmodell**.
 * **Chatterbox hört nach dem letzten Wort auf:** Nach einem Satz kamen oft noch bis zu drei Sekunden Geräusche oder
   erfundene Wörter. Mimvox schneidet die Sprache jetzt in der Pause nach dem letzten Wort ab und erzeugt den Satz neu,
   wenn es dort keine Pause gibt.
@@ -42,6 +63,19 @@
 * **Das Öffnen der Einrichtung lässt Windows kein Python mehr installieren:** Auf einem Computer mit dem
   Installationsmanager von Python, aber ohne Python, installierte Windows eines, sobald die Einrichtung offen war.
   Mimvox braucht es nicht: Es bringt sein eigenes mit.
+* **Eine Vertonung richtet sich nach der Sprache, die sie spricht:** Lag unter **Bearbeitung** noch ein Transkript in
+  einer anderen Sprache, bestimmte diese Sprache, welches Stimmmodell sprach und ob Normox die Zahlen las. Jetzt
+  bestimmt es die Sprache, in die Sie vertonen.
+* **Kein falscher Fehler zu OmniVoice im kommerziellen Modus:** OmniVoice wird im kommerziellen Modus nicht verwendet,
+  und die App zeigte es dort als ausgefallen oder fehlend an. Das tut sie nicht mehr.
+* **Die Lizenzdatei hat ein eigenes Symbol:** Eine `.mvxlic`-Datei erscheint jetzt als Seite mit dem Mimvox-Symbol und
+  einem goldenen Siegel. Ein Doppelklick öffnet sie wie bisher in Mimvox.
+* **Schaltflächen bleiben an ihrem Platz:** **Autoplay** behält beim Umschalten seine Breite. Unter **Sprechen**,
+  **Buch** und **Bearbeitung** stehen die Schaltflächen neben ihrem Text und rutschen nur in einem kleinen Fenster
+  darunter.
+* **Für Programme und KI-Assistenten:** `book.take` fügt eine fertige Kapiteldatei in ein Buch ein, und `book.settings`
+  nimmt `skip` an, die auszulassenden Kapitel. `hello` nennt die nicht installierten Stimmmodelle und ob dieser Computer
+  sie ausführen kann. Ein Fehler `not_ready` nennt den fehlenden Teil, etwa `whisper_missing`.
 
 ## 0.14.1
 

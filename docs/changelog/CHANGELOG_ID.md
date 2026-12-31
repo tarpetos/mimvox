@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+* **Cloud Mimvox:** kartu grafis sewaan kini bisa membuat teks panjang, buku, sulih suara, atau pelatihan suara untuk
+  Anda, sementara komputer Anda sendiri tetap bebas. Pilih **Cloud** di **Tempat membuatnya**, di samping **Buat** atau
+  di baris yang menunggu dalam **Antrean**. Sebelum mengirim apa pun, Anda melihat harganya dalam kredit dan perkiraan
+  waktunya, untuk paling banyak tiga kecepatan. Cloud berfungsi dalam mode Komersial, dengan lisensi dari [situs web
+  kami](https://hevlich.com/mimvox/commercial) dan kredit prabayar, untuk teks 2.000 karakter atau lebih dan sulih suara
+  satu menit atau lebih. Setiap lisensi mendapat 300 kredit gratis untuk mencoba cloud. Versi Mac App Store tidak
+  memilikinya.
+* **Anda yang menentukan apa yang dikirim ke cloud:** semuanya dibuat di komputer Anda sendiri kecuali Anda mengirim
+  tugas ke cloud. Saat itu teks, berkas, atau rekaman tugas tersebut beserta suaranya dikirim ke server yang disewa
+  Mimvox. Semua itu dihapus di sana saat tugas selesai, dan hasilnya dihapus setelah komputer Anda menerimanya, atau
+  setelah satu hari. Semuanya dijelaskan di [halaman privasi](https://hevlich.com/mimvox/privacy). Kredit Anda hanya
+  ditahan sampai pekerjaan dimulai, dan kembali jika tidak ada kartu grafis yang bebas tepat waktu.
+* **Sulih suara dari cloud belum memiliki musik latar:** untuk mempertahankan musiknya, buat sulih suara di komputer
+  Anda sendiri. Di cloud, sulih suara tidak memerlukan model suara maupun modul **Terjemahan** di komputer Anda, dan
+  untuk sulih suara ke bahasa Ukraina **Otomatis** memakai dots.tts.
+* **ZONOS3-Small, model suara untuk kartu grafis yang sangat besar:** menurut pembuatnya, model ini berbicara dalam
+  semua 70 bahasa, dan berfungsi dalam mode Komersial. Model ini memerlukan Linux dan kartu grafis sekelas NVIDIA H100,
+  jadi kebanyakan komputer tidak bisa menjalankannya, tetapi cloud bisa. Di komputer yang tidak bisa menjalankannya,
+  model ini tampil abu-abu di daftar. Letaknya paling akhir di daftar **Model**, dengan tanda **Sangat berat**, dan
+  **Otomatis** tidak memilihnya di komputer Anda. Pilihan **Model** kini juga tampil saat hanya satu model yang
+  terpasang.
 * **Tidak ada jendela kesalahan saat Mimvox ditutup lebih awal:** jika Anda menutupnya ketika ia masih mengukur ukuran
   bagian-bagiannya, Windows dapat menampilkan kesalahan `uv.exe`. Kini tidak lagi.
 * **Napas dots.tts lebih pelan:** model ini sering menarik napas dengan keras di antara dua frasa. Kini Mimvox
@@ -16,8 +37,10 @@
   model apa pun. Hanya kalimat dengan tanda seru yang sedikit lebih keras, `[shout]` tetap keras dan `[whisper]` tetap
   pelan.
 * **Lebih sedikit kata yang hilang:** model suara kadang berhenti jauh sebelum akhir teks, sehingga beberapa kalimat
-  hilang dari sulih suara. Mimvox kini mengetahuinya dan membuat ulang bagian itu, bila perlu kalimat demi kalimat.
-  OmniVoice tidak diperiksa.
+  hilang dari sulih suara. Mimvox kini mengetahuinya dan membuat ulang bagian itu, bila perlu kalimat demi kalimat. Jika
+  ucapan tetap terlalu pendek untuk teksnya, sebuah pesan dan entri di antrean menyebutkan tempatnya, untuk hasil dari
+  komputer ini maupun cloud. Pada buku, bagian seperti itu juga dibuat ulang, tetapi tidak ada pesan yang menyebutkan
+  tempatnya. OmniVoice tidak diperiksa.
 * **Suara dari rekaman di bawah sepuluh detik langsung bisa berbicara:** Mimvox menyebut suara seperti itu siap, tetapi
   kemudian mengatakan bahwa suara itu belum punya rekaman. Kini tiga detik ucapan sudah cukup. Suara yang sudah Anda
   buat dengan cara ini berfungsi setelah Anda memilihnya dan membuka **Kelola suara**.
@@ -25,14 +48,13 @@
   kadang ada hening beberapa detik setelah bagian yang berisi beberapa kalimat. Waktu itu kini dibagi ke jeda
   antarkalimat, sehingga kalimat dimulai lebih dekat dengan aslinya. Semua bagian juga sama kerasnya, dan `[whisper]`
   tetap pelan.
-* **Mimvox memberi tahu di mana kata mungkin hilang:** jika ucapan tetap terlalu pendek untuk teksnya, sebuah pesan dan
-  entri di antrean menyebutkan tempatnya, untuk hasil dari komputer ini maupun cloud.
 * **Peringatan sebelum ZONOS3-Mini membaca teks sampai tidak dapat dipahami:** ini bisa terjadi jika bahasa suara
   berbeda dari bahasa teks, misalnya suara Inggris dengan teks Ukraina. **Bicara** dan **Sunting** kini memberi tahu dan
   menyarankan klip referensi dalam bahasa teks atau model lain.
 * **Pemasangan baru memakan lebih sedikit ruang:** di antara model kloning suara, kini hanya OmniVoice yang dicentang di
   awal; centang yang lain di tempat yang sama atau pasang nanti. Yang sudah terpasang tetap ada. Di daftar itu,
-  OmniVoice dan “Ucapan bahasa Ukraina” kini menyebutkan bahwa keduanya khusus penggunaan nonkomersial.
+  OmniVoice dan “Ucapan bahasa Ukraina” kini menyebutkan bahwa keduanya khusus penggunaan nonkomersial. Jika hanya cloud
+  yang akan membuat ucapan Anda, centang **Tanpa model suara dulu**.
 * **Chatterbox berhenti setelah kata terakhir:** setelah sebuah kalimat, model ini sering berlanjut hingga tiga detik
   dengan derau atau kata-kata karangan. Kini Mimvox memotong ucapan pada jeda setelah kata terakhir, dan membuat ulang
   kalimat itu jika tidak ada jeda.
@@ -43,6 +65,18 @@
   Mimvox menyarankan membaca seluruh teks untuk hasil terbaik. Kini saran itu hanya muncul untuk rekaman di aplikasi.
 * **Membuka setup tidak lagi membuat Windows memasang Python:** di komputer yang memiliki pengelola instalasi Python
   tetapi tanpa Python, Windows memasangnya begitu setup dibuka. Mimvox tidak memerlukannya: ia membawa Python sendiri.
+* **Sulih suara mengikuti bahasa yang diucapkannya:** saat di **Sunting** masih ada transkrip dalam bahasa lain, bahasa
+  itulah yang menentukan model suara mana yang berbicara dan apakah Normox membaca angkanya. Kini yang menentukan adalah
+  bahasa tujuan sulih suara.
+* **Tidak ada lagi galat palsu tentang OmniVoice dalam mode Komersial:** OmniVoice tidak dipakai dalam mode Komersial,
+  dan aplikasi menampilkannya di sana sebagai gagal atau hilang. Kini tidak lagi.
+* **Berkas lisensi punya ikon sendiri:** berkas `.mvxlic` kini tampil sebagai halaman dengan ikon Mimvox dan segel emas.
+  Klik dua kali membukanya di Mimvox, seperti sebelumnya.
+* **Tombol tetap di tempatnya:** **Putar otomatis** tetap sama lebarnya saat Anda mengubahnya. Di **Bicara**, **Buku**,
+  dan **Sunting**, tombol berada di samping teksnya dan pindah ke bawahnya hanya di jendela kecil.
+* **Untuk program dan asisten AI:** `book.take` memasukkan berkas bab yang sudah jadi ke dalam buku, dan `book.settings`
+  menerima `skip`, yaitu bab yang dilewati. `hello` mencantumkan model suara yang tidak terpasang dan mengatakan apakah
+  komputer ini bisa menjalankannya. Galat `not_ready` menyebut bagian yang hilang, misalnya `whisper_missing`.
 
 ## 0.14.1
 
