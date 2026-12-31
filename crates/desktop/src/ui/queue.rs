@@ -790,12 +790,14 @@ impl QueueState {
         });
     }
 
-    /// Nothing was made of the row that was sent. It is what it was, but does not wait: only a press starts it here.
+    /// Nothing was made of the row that was sent. It is what it was, or a new row of a text that was sent from Speak,
+    /// but does not wait: only a press starts it here.
     /// `unsent` says why the cloud did not take it; without one the user cancelled it.
     pub(super) fn comes_back(&mut self, id: u64, unsent: Option<String>) {
         let mut paused_here = false;
         self.change(id, |i| {
-            let Some(was) = i.away.as_mut().and_then(|away| away.was.take()) else { return };
+            let Some(away) = i.away.take() else { return };
+            let was = away.was.unwrap_or_else(|| Box::new(i.clone()));
             // What a waiting row says is why the queue paused at it.
             paused_here = was.status == Status::Waiting && was.error.is_some();
             let error = was.error.filter(|_| was.status != Status::Waiting);
@@ -825,7 +827,7 @@ impl QueueState {
     }
 
     /// The newest cloud item of the book `key` that is being made or gave chapters.
-    fn same_book(&self, key: u64) -> Option<&Item> {
+    pub(super) fn same_book(&self, key: u64) -> Option<&Item> {
         let is_same = |i: &&Item| {
             let chapters = i.away.as_ref().and_then(|away| away.chapters.as_ref()).filter(|book| book.key == key);
             chapters.is_some_and(|book| book.came > 0 || matches!(i.status, Status::Running | Status::Done))

@@ -79,7 +79,7 @@ fn a_start_that_is_refused_is_a_failure_with_its_reason() {
     for (refused, said, balance) in [
         (Refused::NoCredits { balance: 3 }, "Not enough credits: you have 3.", 3),
         (Refused::PriceChanged, "The price changed. Choose again.", 90),
-        (Refused::TooMany, "Three cloud jobs are running already.", 90),
+        (Refused::TooMany, "Three cloud jobs are running already. Wait until one ends, then send this again.", 90),
     ] {
         let (mut t, id) = before_start("start-refused");
         t.fake.views.borrow_mut().push_back(Err(refused));

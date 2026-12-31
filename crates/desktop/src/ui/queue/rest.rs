@@ -172,7 +172,7 @@ pub fn overlay(s: &AppState, p: Palette) -> Option<El> {
     s.queue.chooser.choosing.then(|| s.queue.chooser.menu(s, p, order(s).as_ref(), None))?
 }
 
-fn open(s: &mut AppState, id: u64) {
+pub(super) fn open(s: &mut AppState, id: u64) {
     s.queue.asks = None;
     if s.queue.chosen.as_ref().is_none_or(|chosen| chosen.id() != id) {
         let Some(item) = s.queue.get(id).cloned() else { return };
@@ -331,7 +331,7 @@ pub(super) fn demo_row(s: &mut AppState, id: u64, is_open: bool) {
 #[cfg(all(test, not(feature = "appstore")))]
 mod tests {
     use super::*;
-    use crate::i18n::{Lang, set_for_thread};
+    use crate::i18n::{Lang, grouped, set_for_thread, tn};
     use crate::ui::queue::store::Folder;
     use crate::ui::queue::{self, Kind, Status};
     use crate::ui::{CPU_HEAVY, licence};
@@ -397,6 +397,41 @@ mod tests {
         let away = rt.state.queue.get(id).unwrap().away.as_ref().unwrap();
         let offer = cloud::offers(&rt.state, cloud::Kind::Speak, "zonos_small", &parts).remove(0);
         assert_eq!((away.model.as_str(), away.credits), ("zonos_small", offer.credits));
+    }
+
+    #[test]
+    fn a_result_of_the_cloud_is_made_again_by_a_model_of_the_cloud_at_a_price_that_was_shown() {
+        let _heavy = heavy();
+        for (picked, reads) in [("zonos", "zonos"), ("auto", "zonos"), ("zonos_small", "zonos_small")] {
+            set_for_thread(Lang::En);
+            let mut s = AppState::default();
+            queue::view::scene_again_cloud(&mut s);
+            s.settings.cloud_consent.insert(cloud::Kind::Speak, 1);
+            s.shell.asked = Some(Vec::new());
+            let mut rt = window(s);
+            let sold = crate::ui::voicemodels::of_cloud(&rt.state);
+            let sold: Vec<_> = sold.iter().map(|model| format!("queue-pick-{}", model.id())).collect();
+            let keys = rt.elements().into_iter().filter_map(|e| e.key).filter(|key| key.starts_with("queue-pick-"));
+            let listed: Vec<_> = keys.filter(|key| key != "queue-pick-auto").collect();
+            assert_eq!(listed, sold);
+            for key in ["queue-pick-zonos", "queue-pick-zonos_small", "queue-pick-auto"] {
+                assert!(said(&rt, key).iter().any(|said| said.contains("credit")), "{key}: {:?}", said(&rt, key));
+            }
+            let before = rt.state.queue.items.len();
+            click(&mut rt, &format!("queue-pick-{picked}"));
+            let item = rt.state.queue.items.last().unwrap();
+            let id = item.id;
+            assert_eq!((rt.state.queue.items.len(), item.status), (before + 1, Status::Stopped), "{picked}");
+            assert!(item.away.is_none() && rt.state.queue.chooser.choosing);
+            let price = said(&rt, "queue-where-cloud-0")[1].clone();
+            click(&mut rt, "queue-where-cloud-0");
+            assert!(rt.state.queue.get(id).unwrap().away.is_none(), "a place is only chosen");
+            assert_eq!(said(&rt, "queue-rest-send"), [format!("Send to the cloud · {price}")]);
+            click(&mut rt, "queue-rest-send");
+            let away = rt.state.queue.get(id).unwrap().away.as_ref().unwrap();
+            let paid = tn("cloud.credits", away.credits.into(), &[("n", &grouped(away.credits.into()))]);
+            assert_eq!((away.model.as_str(), paid), (reads, price));
+        }
     }
 
     fn click(rt: &mut Runtime<AppState>, key: &str) {

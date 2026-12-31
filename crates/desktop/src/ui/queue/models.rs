@@ -1,11 +1,13 @@
-use super::{Accent, Item, Kind, New, Status};
+use super::{Accent, Item, Kind, New, Status, rest};
 use crate::engine::protocol::{NativeVoice, Quality};
 use crate::i18n::{t, tf};
 use crate::state::{AppState, Screen};
+use crate::ui::away::pack;
+use crate::ui::cloud::{self, chooser::Order};
 use crate::ui::components::{dropdown_chip, icon_button_if, icons};
 use crate::ui::shell::{self, EngineStatus};
 use crate::ui::theme::Palette;
-use crate::ui::{book, lang, licence, speak, voicemodels};
+use crate::ui::{book, history, lang, licence, speak, voicemodels};
 use rune::{El, Side};
 use serde_json::{Value, json};
 use std::collections::HashMap;
@@ -41,6 +43,11 @@ fn can_change(item: &Item) -> bool {
 
 fn can_repeat(item: &Item) -> bool {
     item.kind == Kind::Speak && item.status == Status::Done
+}
+
+/// What the cloud made is made again there.
+fn goes_to_cloud(s: &AppState, item: &Item) -> bool {
+    item.away.is_some() && cloud::usable(s)
 }
 
 /// False while the engine has not said which models there are.
@@ -131,7 +138,16 @@ pub(in crate::ui) fn overlay(s: &AppState, p: Palette) -> Option<El> {
         Menu::Again(id) => (s.queue.get(id).filter(|item| can_repeat(item))?, format!("queue-again-{id}")),
     };
     let now = of_item(s, item);
-    let rows = speak::offered_models(s, speak::holos_speaks(s, &item.lang)).into_iter().map(|model| {
+    let is_cloud = matches!(menu, Menu::Again(_)) && goes_to_cloud(s, item);
+    let parts = item.away.as_ref().filter(|_| is_cloud).and_then(|away| {
+        let order = Order::speak(&pack::speak(item.params.clone(), &away.model))?;
+        Some(order.parts().to_vec())
+    });
+    let models = match is_cloud {
+        true => speak::cloud_models(s, &item.lang),
+        false => speak::offered_models(s, speak::holos_speaks(s, &item.lang)),
+    };
+    let rows = models.into_iter().map(|model| {
         let (key, on, picked) = (format!("queue-pick-{model}"), now == model, model.clone());
         let pick = move |s: &mut AppState| {
             s.queue.menu = None;
@@ -140,8 +156,11 @@ pub(in crate::ui) fn overlay(s: &AppState, p: Palette) -> Option<El> {
                 Menu::Again(id) => again(s, id, &picked),
             }
         };
-        let pick = greyed(s, &model, &item.lang).map_or(Ok(pick), Err);
-        speak::model_item(s, p, key, &model, &item.lang, on, speak::List::Both, pick)
+        let (list, why) = match is_cloud {
+            true => speak::cloud_row(s, &model, &item.lang, parts.as_deref()),
+            false => (speak::List::Both, greyed(s, &model, &item.lang)),
+        };
+        speak::model_item(s, p, key, &model, &item.lang, on, list, why.map_or(Ok(pick), Err))
     });
     Some(speak::model_menu(p, "queue-models", (anchor, Side::Bottom), 340.0, |s| s.queue.menu = None, rows))
 }
@@ -222,10 +241,20 @@ fn again(s: &mut AppState, id: u64, model: &str) {
     if cannot_add(s, &item).is_some() || licence::asks_origin(s, &item.voice_id, licence::Pick::Nothing) {
         return;
     }
-    let (params, preset, accent) = request(s, &item, model);
+    let is_cloud = goes_to_cloud(s, &item);
+    let of_auto = voicemodels::cloud_auto(s, &item.lang).filter(|_| is_cloud && model == "auto").map(str::to_owned);
+    let (params, preset, accent) = request(s, &item, of_auto.as_deref().unwrap_or(model));
     let Item { text, voice_id, voice, lang, .. } = item;
     let kind = Kind::Speak;
-    super::add(s, New { kind, text, voice_id, voice, lang, preset, params, accent: Some(accent), away: None });
+    let new = New { kind, text, voice_id, voice, lang, preset, params, accent: Some(accent), away: None };
+    if !is_cloud {
+        super::add(s, new);
+        return;
+    }
+    // It is not to start on this computer: the menu of its row sends it, once a price is chosen.
+    let id = s.queue.add(new, history::now_unix());
+    s.queue.change(id, |i| i.status = Status::Stopped);
+    rest::open(s, id);
 }
 
 fn change(s: &mut AppState, id: u64, model: &str) {

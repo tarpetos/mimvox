@@ -605,6 +605,17 @@ pub(super) fn is_asking(s: &AppState) -> bool {
     s.cloud.question.is_some()
 }
 
+fn consent_text(kind: Kind, days: u8) -> String {
+    let days = tn("cloud.consent_days", days.into(), &[]);
+    let days: [(&str, &dyn std::fmt::Display); 1] = [("days", &days)];
+    match kind {
+        Kind::Speak => tf("cloud.consent_text", &days),
+        Kind::Book => tf("cloud.consent_text_book", &days),
+        Kind::Dub => tf("cloud.consent_text_dub", &days),
+        Kind::Train => tf("cloud.consent_text_train", &days),
+    }
+}
+
 pub fn overlay(s: &AppState, p: Palette) -> Option<El> {
     let question = s.cloud.question.as_ref().filter(|_| usable(s))?;
     let button = |label: String, key: &str| Button::new(label).key(key);
@@ -615,13 +626,7 @@ pub fn overlay(s: &AppState, p: Palette) -> Option<El> {
         .justify_end()
         .child(button(t("cloud.consent_no"), "cloud-consent-no").on_press(|s| answer(s, false)).build(p))
         .child(button(t("cloud.consent_yes"), "cloud-consent-yes").primary().on_press(|s| answer(s, true)).build(p));
-    let days: [(&str, &dyn std::fmt::Display); 1] = [("days", &question.days)];
-    let said = match question.kind {
-        Kind::Speak => tf("cloud.consent_text", &days),
-        Kind::Book => tf("cloud.consent_text_book", &days),
-        Kind::Dub => tf("cloud.consent_text_dub", &days),
-        Kind::Train => tf("cloud.consent_text_train", &days),
-    };
+    let said = consent_text(question.kind, question.days);
     let card = licence::dialog_card(p, t("cloud.consent_title"), |s: &mut AppState| answer(s, false))
         .key("cloud-consent")
         .child(text(said).font(ty::BODY).color(p.text_dim).wrap())
@@ -1150,6 +1155,7 @@ pub fn scenes() -> &'static [super::Scene] {
         ("book-where-only-here", |s| super::book::scene_where_one(s, true)),
         ("book-where-again", super::book::scene_where_again),
         ("book-where-too-long", super::book::scene_where_too_long),
+        ("queue-again-cloud", queue::view::scene_again_cloud),
         ("queue-where-text", |s| scene_row(s, TEXT_ROW, |_| ())),
         ("queue-where-book", |s| scene_row(s, BOOK_ROW, |_| ())),
         ("queue-where-failed", |s| scene_row(s, FAILED_ROW, |_| ())),
@@ -1390,6 +1396,39 @@ mod tests {
         assert!(!has_tag(|s| s.cloud.open = false));
         assert!(!has_tag(licence::demo_none));
         assert!(!has_tag(|s| s.screen = Screen::Receiver));
+    }
+
+    #[test]
+    fn the_consent_counts_the_days_as_each_language_does() {
+        let counted = [
+            (Lang::En, ["after 1 day.", "after 2 days.", "after 7 days."]),
+            (Lang::Uk, ["через 1 день.", "через 2 дні.", "через 7 днів."]),
+            (Lang::Ru, ["через 1 день.", "через 2 дня.", "через 7 дней."]),
+            (Lang::De, ["nach 1 Tag.", "nach 2 Tagen.", "nach 7 Tagen."]),
+            (Lang::Fr, ["après 1 jour.", "après 2 jours.", "après 7 jours."]),
+            (Lang::Es, ["después de 1 día.", "después de 2 días.", "después de 7 días."]),
+            (Lang::It, ["dopo 1 giorno.", "dopo 2 giorni.", "dopo 7 giorni."]),
+            (Lang::Ja, ["1日後", "2日後", "7日後"]),
+            (Lang::ZhHans, ["1 天后", "2 天后", "7 天后"]),
+            (Lang::PtBr, ["após 1 dia.", "após 2 dias.", "após 7 dias."]),
+            (Lang::Ko, ["1일 후", "2일 후", "7일 후"]),
+            (Lang::Hi, ["1 दिन बाद", "2 दिन बाद", "7 दिन बाद"]),
+            (Lang::Tr, ["1 gün sonra", "2 gün sonra", "7 gün sonra"]),
+            (Lang::Pl, ["po 1 dniu.", "po 2 dniach.", "po 7 dniach."]),
+            (Lang::Id, ["setelah 1 hari.", "setelah 2 hari.", "setelah 7 hari."]),
+            (Lang::Cs, ["po 1 dni.", "po 2 dnech.", "po 7 dnech."]),
+        ];
+        assert_eq!(counted.map(|(lang, _)| lang), Lang::ALL);
+        for (lang, said) in counted {
+            set_for_thread(lang);
+            for (days, said) in [1, 2, 7].into_iter().zip(said) {
+                for kind in [Kind::Speak, Kind::Book, Kind::Dub, Kind::Train] {
+                    let text = consent_text(kind, days);
+                    assert!(text.contains(said), "{lang:?} {kind:?}: {text}");
+                }
+            }
+        }
+        set_for_thread(Lang::En);
     }
 
     /// `site/commercial.html` promises that the app does not contact the licence server in Personal mode.

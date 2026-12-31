@@ -228,6 +228,8 @@ pub struct BookState {
     pub draft: Option<Draft>,
     /// Where the draft is read.
     pub(super) chooser: Chooser,
+    /// The [`draft_key`] that the user chose the cloud for again, told that it is in the queue.
+    again_for: Option<u64>,
     /// The book being read, or else the last one loaded.
     pub project: Option<BookSummary>,
     /// The draft's book while another one is being read.
@@ -305,6 +307,7 @@ impl Default for BookState {
             importing: None,
             draft: None,
             chooser: Chooser::new("book-where", chooser, read_book).with_rules(RULES),
+            again_for: None,
             project: None,
             aside: None,
             stopping: None,
@@ -1415,7 +1418,15 @@ fn draft_status(s: &AppState) -> (String, Tone, bool) {
                 (t("book.status_in_progress"), Tone::Warning, false)
             }
         }
-        None => (t("book.status_draft"), Tone::Neutral, false),
+        None => {
+            let sent = s.book.draft.as_ref().and_then(|d| s.queue.same_book(draft_key(d)));
+            match sent.map(|item| item.status) {
+                None => (t("book.status_draft"), Tone::Neutral, false),
+                Some(Status::Running) => (t("book.in_queue"), Tone::Accent, false),
+                Some(Status::Done) => (t("book.status_finished"), Tone::Success, false),
+                Some(_) => (t("book.status_in_progress"), Tone::Warning, false),
+            }
+        }
     }
 }
 
@@ -1865,7 +1876,18 @@ fn chooser(s: &mut AppState) -> &mut Chooser {
 }
 
 const RULES: chooser::Rules = chooser::Rules { refuses, lacks, says, not_here, kept: Some(KEPT) };
-const KEPT: chooser::Kept = chooser::Kept { is_cloud: is_for_cloud, picked: super::speak::read_in };
+const KEPT: chooser::Kept = chooser::Kept { is_cloud: is_for_cloud, picked };
+
+fn picked(s: &mut AppState, is_cloud: bool) {
+    super::speak::read_in(s, is_cloud);
+    s.book.again_for = sent_before(s).filter(|_| is_cloud).map(|(key, _)| key);
+}
+
+/// The key of a draft that is in the queue for the cloud already, and what says so.
+fn sent_before(s: &AppState) -> Option<(u64, String)> {
+    let key = draft_key(unlinked(s)?);
+    Some((key, queue::book_again(s, key)?))
+}
 
 /// The cloud is chosen for the draft, or its own model needs it.
 fn is_for_cloud(s: &AppState) -> bool {
@@ -1970,7 +1992,7 @@ fn is_too_long(s: &AppState, c: &DraftChapter, format: &str) -> bool {
 }
 
 fn says(s: &AppState) -> Option<String> {
-    let again = unlinked(s).and_then(|d| queue::book_again(s, draft_key(d)));
+    let again = sent_before(s).map(|(_, said)| said);
     let said: Vec<String> = again.into_iter().chain(speeds_line(s)).collect();
     (!said.is_empty()).then(|| said.join(" "))
 }
@@ -2168,6 +2190,11 @@ fn read_book(s: &mut AppState) {
     match pressed.go(s, order.as_ref()) {
         Press::Here => read_here(s),
         Press::Cloud(go) => {
+            if let Some((key, said)) = sent_before(s)
+                && s.book.again_for != Some(key)
+            {
+                return chooser::again(s, chooser, order.as_ref(), said);
+            }
             if let Ok((new, draft)) = cloud_job(s) {
                 let begun = begun(s);
                 let book = begun.as_ref().map(|(begun, _)| (begun.id.clone(), begun.reference.clone()));
@@ -2177,6 +2204,7 @@ fn read_book(s: &mut AppState) {
                     return shell::toast(s, Tone::Warning, t("cloud.book_pause"));
                 }
                 let sent = chooser::send(s, go, new, draft);
+                s.book.again_for = None;
                 if let (Some(id), Some((begun, folder))) = (sent, begun) {
                     keep_settings(s, &begun.id);
                     s.queue.begins(id, begun, folder);
@@ -3667,14 +3695,15 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
             let said = [Some(t("book.hint_linked")), of_m4b];
             return said.into_iter().flatten().collect::<Vec<_>>().join(" ");
         }
-        tf(
-            "book.hint_read_by",
-            &[
-                ("voice", &voice),
-                ("lang", &super::lang::name(&super::speak::language(s))),
-                ("format", &super::formats::output_format(s).to_uppercase()),
-            ],
-        )
+        let args: [(&str, &dyn std::fmt::Display); 3] = [
+            ("voice", &voice),
+            ("lang", &super::lang::name(&book_language(s))),
+            ("format", &super::formats::output_format(s).to_uppercase()),
+        ];
+        match s.book.m4b {
+            true => tf("book.hint_read_by_m4b", &args),
+            false => tf("book.hint_read_by", &args),
+        }
     };
     let starting = turn::starting(s);
     let read = match starting {
@@ -4022,9 +4051,11 @@ fn cast_view(s: &AppState, p: Palette) -> El {
 fn roles_view(s: &AppState, p: Palette) -> El {
     let blocker = generate_blocker(s);
     let roles = std::iter::once(Role::Narrator).chain(character_roles(s.book.voices, s.book.second).iter().copied());
+    let has_voice = |role| sample(s, role).is_some() || role_voice(s, role).is_some() && role_greyed(s, role).is_none();
+    let needs_voice = !roles.clone().all(has_voice);
     let mut c = col().key("book-roles").w_full().gap(6.0);
     for role in roles {
-        c = c.child(role_row(s, p, role, blocker.is_none())).children(samples::waits_line(s, p, role));
+        c = c.child(role_row(s, p, role, blocker.as_deref())).children(samples::waits_line(s, p, role));
     }
     if in_cloud(s).is_some() {
         return c;
@@ -4032,13 +4063,15 @@ fn roles_view(s: &AppState, p: Palette) -> El {
     if reading_locked(s) {
         return c.child(text(t("book.locked")).font(ty::CAPTION).color(p.text_faint).wrap());
     }
-    if let Some(why) = blocker {
+    let has_designer = role_designer(s, &book_language(s)).is_some();
+    if let Some(why) = blocker.filter(|_| has_designer || needs_voice) {
         c = c.child(text(why).font(ty::CAPTION).color(p.warn).wrap());
     }
     c
 }
 
-fn role_row(s: &AppState, p: Palette, role: Role, can: bool) -> El {
+/// `no_new`: why no new voice can be made for the role.
+fn role_row(s: &AppState, p: Palette, role: Role, no_new: Option<&str>) -> El {
     let c = &s.book.cast;
     let voice = role_voice(s, role);
     let name = if sample(s, role).is_some() {
@@ -4098,16 +4131,17 @@ fn role_row(s: &AppState, p: Palette, role: Role, can: bool) -> El {
     if let Some(remove) = samples::take_back(s, p, role) {
         return r.child(remove);
     }
-    r.child(
-        Button::new(samples::button_text(s, making))
-            .secondary()
-            .small()
-            .icon(&icons::SPARKLE)
-            .key(format!("book-role-gen-{}", role.id()))
-            .disabled(!can || busy || !matches!(s.shell.engine, EngineStatus::Ready { .. }))
-            .on_press(move |s| s.book.gender_menu = Some(role))
-            .build(p),
-    )
+    let generate = Button::new(samples::button_text(s, making))
+        .secondary()
+        .small()
+        .icon(&icons::SPARKLE)
+        .key(format!("book-role-gen-{}", role.id()))
+        .disabled(no_new.is_some() || busy || !matches!(s.shell.engine, EngineStatus::Ready { .. }))
+        .on_press(move |s| s.book.gender_menu = Some(role));
+    r.child(match no_new {
+        Some(why) => generate.help(why).build(p),
+        None => generate.build(p),
+    })
 }
 
 fn role_making(s: &AppState, role: Role) -> bool {
@@ -6037,6 +6071,24 @@ mod commercial_tests {
             (role_designer(&s, &book_language(&s)), generate_blocker(&s)),
             (None, Some(t("book.gen_no_designer")))
         );
+        let says = |s: AppState| {
+            let text =
+                rune::text::TextSystem::new(&[crate::NOTO_REGULAR, crate::NOTO_BOLD], ("Noto Sans", "Noto Sans"));
+            let env = rune::runtime::Env::new(true, 1.0);
+            let mut rt = rune::runtime::Runtime::with_text(s, crate::ui::view, (1320.0, 2000.0), env, text);
+            rt.frame(0.0);
+            let all = rt.elements();
+            let button = all.iter().find(|e| e.key.as_deref() == Some("book-role-gen-narrator")).unwrap();
+            assert_eq!((button.focusable, &button.help), (false, &Some(t("book.gen_no_designer"))));
+            all.iter().any(|e| e.text.as_deref() == Some(&t("book.gen_no_designer")))
+        };
+        set_role_voice(&mut s, Role::Narrator, "pro");
+        assert!(role_voice(&s, Role::Narrator).is_some() && role_greyed(&s, Role::Narrator).is_none());
+        assert!(!says(s), "a voice is picked");
+        let mut s = scene("licence-greyed-books");
+        s.shell.speech_models.retain(|m| !matches!(m.id.as_str(), "voxcpm" | "qwen"));
+        s.shell.voices.clear();
+        assert!(says(s));
         let s = scene("licence-commercial-book");
         assert_eq!(role_designer(&s, &book_language(&s)).as_deref(), Some("omnivoice"), "Personal mode is as before");
     }
@@ -7609,6 +7661,30 @@ mod away_tests {
         assert_eq!(said(&rt, "book-where-under"), [ONE_MACHINE]);
     }
 
+    #[test]
+    fn the_bar_names_the_m4b_only_when_one_is_to_be_made() {
+        let _heavy = heavy();
+        let mut rt = window(chosen());
+        for m4b in [false, true] {
+            rt.update(|s, _| s.book.m4b = m4b);
+            draw(&mut rt);
+            let bar = said(&rt, "book-bar").join(" ");
+            assert_eq!((bar.contains("one per chapter"), bar.contains("one M4B audiobook")), (true, m4b), "{bar}");
+        }
+    }
+
+    #[test]
+    fn the_bar_names_the_language_of_the_book_and_not_of_the_voice() {
+        let _heavy = heavy();
+        let mut s = chosen();
+        let voice = shell::active_voice(&s).unwrap().id.clone();
+        s.speak.languages.insert(voice, "uk".into());
+        s.book.draft.as_mut().unwrap().file.language = "en".into();
+        assert_eq!(super::super::speak::language(&s), "uk");
+        let bar = said(&window(s), "book-bar").join(" ");
+        assert!(bar.contains("in English") && !bar.contains("Ukrainian"), "{bar}");
+    }
+
     const AGAIN: &str = "This book is already in the Queue.";
 
     /// The line under the offers, without the one of a book of three chapters.
@@ -7648,6 +7724,54 @@ mod away_tests {
         });
         click(&mut rt, "where");
         assert_eq!(under(&rt), [AGAIN], "the newest one is being made");
+    }
+
+    #[test]
+    fn a_second_press_does_not_pay_for_the_same_book_again() {
+        let _heavy = heavy();
+        let word = |s: &AppState| {
+            let entry = book_entries(s).into_iter().find(|e| e.current).unwrap();
+            assert_eq!(entry.word, draft_status(s).0);
+            entry.word
+        };
+        let mut s = chosen();
+        s.speak.in_cloud = true;
+        let mut rt = window(s);
+        assert_eq!(word(&rt.state), t("book.status_draft"));
+        click(&mut rt, "book-start");
+        assert_eq!((made(&rt.state), word(&rt.state)), ((1, false), t("book.in_queue")));
+        assert_eq!(said(&rt, "book-start"), ["Send to the cloud · 1,120 credits"], "the cloud stays chosen");
+        for _ in 0..2 {
+            click(&mut rt, "book-start");
+            assert_eq!((made(&rt.state), toasts(&rt.state)), ((1, false), vec![AGAIN]));
+            assert_eq!((rt.state.book.chooser.choosing, under(&rt)), (true, vec![AGAIN.to_owned()]));
+            rt.update(|s, _| s.book.chooser.choosing = false);
+            draw(&mut rt);
+        }
+        let id = rt.state.queue.items[0].id;
+        rt.update(|s, _| s.queue.away_book_done(id));
+        assert_eq!(word(&rt.state), t("book.status_finished"));
+        click(&mut rt, "book-start");
+        assert_eq!(made(&rt.state), (1, false));
+        click(&mut rt, "book-where-cloud-0");
+        assert_eq!(made(&rt.state), (1, false), "a place is only chosen");
+        click(&mut rt, "book-start");
+        assert_eq!(made(&rt.state), (2, false));
+
+        let mut rt = window(chosen());
+        click(&mut rt, "book-start");
+        for (came, said) in [(2, "book.status_in_progress"), (0, "book.status_draft")] {
+            rt.update(|s, _| {
+                let id = s.queue.items[0].id;
+                s.queue.failed(id, "This took too long in the cloud.".into());
+                queue::demo_came(s, id, came, 3);
+            });
+            assert_eq!(word(&rt.state), t(said));
+        }
+        choose(&mut rt.state, 0);
+        draw(&mut rt);
+        click(&mut rt, "book-start");
+        assert_eq!(made(&rt.state), (2, false), "nothing came of the first");
     }
 
     #[test]

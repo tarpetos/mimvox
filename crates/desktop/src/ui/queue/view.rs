@@ -1486,6 +1486,28 @@ fn scene_again_menu(s: &mut AppState) {
     s.queue.menu = Some(models::Menu::Again(1));
 }
 
+/// The menu to make a result of the cloud again.
+pub(in crate::ui) fn scene_again_cloud(s: &mut AppState) {
+    scene_rows(s);
+    crate::ui::voicemodels::demo_missing(s);
+    s.screen = crate::state::Screen::Queue;
+    let done = demo_cloud(s, Kind::Speak, Phase::Fetching, |_| ());
+    let text = s.queue.get(TEXT_ROW).map(|item| item.params["text"].clone());
+    s.queue.change(done, |i| i.params["text"] = text.unwrap_or_default());
+    s.queue.done(
+        done,
+        Made {
+            path: "/tmp/queue5.wav".into(),
+            play: "/tmp/queue5.wav".into(),
+            duration_s: 151.0,
+            elapsed_s: Some(48.0),
+            personal: false,
+            made_by: Some("zonos".into()),
+        },
+    );
+    s.queue.menu = Some(models::Menu::Again(done));
+}
+
 fn scene_model_menu_commercial(s: &mut AppState) {
     scene_model_menu(s);
     licence::demo(s, true, true);
