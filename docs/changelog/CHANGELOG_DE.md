@@ -17,6 +17,9 @@
 * **Eine neue Installation braucht weniger Speicherplatz:** Von den Modellen zum Stimmklonen ist jetzt anfangs nur
   OmniVoice ausgewählt; andere wählen Sie dort aus oder installieren sie später. Was schon installiert ist, bleibt. Bei
   OmniVoice und „Ukrainische Sprache“ steht in dieser Liste jetzt, dass sie nur für nicht kommerzielle Nutzung sind.
+* **Chatterbox hört nach dem letzten Wort auf:** Nach einem Satz kamen oft noch bis zu drei Sekunden Geräusche oder
+  erfundene Wörter. Mimvox schneidet die Sprache jetzt in der Pause nach dem letzten Wort ab und erzeugt den Satz neu,
+  wenn es dort keine Pause gibt.
 
 ## 0.14.1
 

@@ -17,6 +17,8 @@
 * **Nová instalace zabere méně místa:** z modelů pro klonování hlasu je teď na začátku zaškrtnutý jen OmniVoice; další
   zaškrtněte tamtéž, nebo je nainstalujte později. Co už je nainstalované, zůstane. U OmniVoice a „Ukrajinská řeč“ je
   teď v tomto seznamu uvedeno, že jsou jen pro nekomerční použití.
+* **Chatterbox po posledním slově skončí:** po větě často až tři sekundy pokračoval šumem nebo vymyšlenými slovy. Mimvox
+  teď řeč ustřihne v pauze po posledním slově, a když tam žádná není, větu vytvoří znovu.
 
 ## 0.14.1
 

@@ -17,6 +17,9 @@
 * **A new installation takes less disk space:** setup now ticks only OmniVoice among the voice-cloning models; tick
   others there, or install them later. What you have installed stays. In that list, OmniVoice and Ukrainian speech now
   say that they are for non-commercial use only.
+* **Chatterbox stops after the last word:** it often went on with noise or made-up words for up to three seconds after a
+  sentence. Mimvox now cuts the speech at the pause after the last word, and makes the sentence again when there is no
+  such pause.
 
 ## 0.14.1
 

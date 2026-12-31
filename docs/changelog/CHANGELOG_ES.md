@@ -17,6 +17,9 @@
 * **Una instalación nueva ocupa menos espacio:** de los modelos de clonación de voz, al principio ahora solo está
   marcado OmniVoice; marca otros ahí mismo o instálalos más tarde. Lo que ya está instalado se queda. En esa lista,
   OmniVoice y «Voz en ucraniano» indican ahora que son solo para uso no comercial.
+* **Chatterbox se detiene tras la última palabra:** a menudo seguía hasta tres segundos con ruido o palabras inventadas
+  después de una frase. Mimvox corta ahora el habla en la pausa que sigue a la última palabra y vuelve a crear la frase
+  cuando no hay tal pausa.
 
 ## 0.14.1
 

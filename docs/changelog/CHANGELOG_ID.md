@@ -18,6 +18,9 @@
 * **Pemasangan baru memakan lebih sedikit ruang:** di antara model kloning suara, kini hanya OmniVoice yang dicentang di
   awal; centang yang lain di tempat yang sama atau pasang nanti. Yang sudah terpasang tetap ada. Di daftar itu,
   OmniVoice dan “Ucapan bahasa Ukraina” kini menyebutkan bahwa keduanya khusus penggunaan nonkomersial.
+* **Chatterbox berhenti setelah kata terakhir:** setelah sebuah kalimat, model ini sering berlanjut hingga tiga detik
+  dengan derau atau kata-kata karangan. Kini Mimvox memotong ucapan pada jeda setelah kata terakhir, dan membuat ulang
+  kalimat itu jika tidak ada jeda.
 
 ## 0.14.1
 

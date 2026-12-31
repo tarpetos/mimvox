@@ -135,7 +135,10 @@ beside OmniVoice, which is optional as well. Each runs in a worker process with 
   `quality` is VoxCPM2's diffusion steps (10 Best, 6 Fast); `expressiveness` is Chatterbox's exaggeration (0.8 -> its
   default 0.5, at most 1.0) and ZONOS3-Mini's sampling temperature (0.8 -> 0.75, kept in 0.4-1.1) (ZONOS3-Small's too) and Qwen3-TTS's (0.8 -> 0.9); dots.tts follows
   neither. Numbers and symbols are spelled out as for OmniVoice. Chatterbox's speech is at most about 0.12 s per
-  character plus 0.8 s: on a word or two it otherwise went on babbling. ZONOS3-Mini and dots.tts speak a text of one or
+  character plus 0.8 s: on a word or two it otherwise went on babbling. It ends 1 s after the last word at the latest,
+  told from the text position the library's alignment check keeps, and is cut at the first pause after that word
+  (`backends/chatterbox_end.py`). A take without such a pause is made again, at most three times. ZONOS3-Mini and
+  dots.tts speak a text of one or
   two words three times and keep one take: the middle one in length for ZONOS3-Mini, each cut at the first pause after
   the words, and the shortest for dots.tts.
 - **Measured** (RTX 4070, the same 9.8 s English clip; ECAPA speaker similarity to held-out audio of the speaker,
@@ -161,8 +164,9 @@ beside OmniVoice, which is optional as well. Each runs in a worker process with 
   test sentence) through `backends/chatterbox_fast.py`: a static KV cache, SDPA attention and one CUDA-graph replay per
   token, over the smallest of a few cache lengths that holds the tokens so far. The library's own loop turns every layer
   to eager attention to read the three heads its alignment check uses (15.6 ms per token); here those heads are
-  computed on their own (4-5 ms per token), and the check, the sampling and the stops are the library's. A prompt
-  that does not fit 2048 positions takes the library's loop (in fp32).
+  computed on their own (4-5 ms per token), and the check, the sampling and the stops are the library's, except
+  the end after the last word (see Controls). A prompt that does not fit 2048 positions takes the library's loop (in
+  fp32).
 
 ## Speech marks
 

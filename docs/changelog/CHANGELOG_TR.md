@@ -17,6 +17,9 @@
 * **Yeni kurulum daha az yer kaplıyor:** ses klonlama modellerinden artık başlangıçta yalnızca OmniVoice işaretli;
   diğerlerini aynı yerde işaretleyebilir veya sonradan yükleyebilirsiniz. Yüklü olanlar kalır. Bu listede OmniVoice ve
   “Ukraynaca konuşma” için artık yalnızca ticari olmayan kullanıma açık oldukları yazıyor.
+* **Chatterbox son sözcükten sonra duruyor:** bir cümleden sonra çoğu zaman üç saniyeye kadar gürültü ya da uydurma
+  sözcüklerle devam ediyordu. Mimvox artık konuşmayı son sözcükten sonraki duraklamada kesiyor, böyle bir duraklama
+  yoksa cümleyi yeniden oluşturuyor.
 
 ## 0.14.1
 
