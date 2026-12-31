@@ -1,5 +1,11 @@
 # Lista zmian
 
+## Unreleased
+
+* **Ostrzeżenie o języku działa w trybie komercyjnym:** **Mowa** nie ostrzegała, że tekst jest w innym języku niż
+  wybrany, gdy żaden zainstalowany model głosu nie mógł czytać tego języka komercyjnie. Teraz ostrzega w każdym trybie.
+  Rozpoznawana jest też książka w takim języku.
+
 ## 0.14.1
 
 * **Zdanie wpisane do transkrypcji zostaje w napisach:** nowego zdania dodanego do wiersza w zakładce **Montaż** często

@@ -485,7 +485,7 @@ def test_a_voice_can_be_made_in_any_language_a_speech_model_speaks(tmp_path):
 
 
 def test_a_book_is_detected_among_every_language_the_speech_models_speak(tmp_path, monkeypatch):
-    from mimvox_engine import backends, textimport, textlang
+    from mimvox_engine import textimport, textlang
 
     seen = {}
 
@@ -494,7 +494,6 @@ def test_a_book_is_detected_among_every_language_the_speech_models_speak(tmp_pat
         return "ja" if "ja" in among else None
 
     monkeypatch.setattr(textlang, "detect", detect)
-    monkeypatch.setattr(backends, "languages", lambda: {"en", "ja", "uk"})
     book = tmp_path / "book.txt"
     book.write_text("吾輩は猫である。名前はまだ無い。\n\nどこで生れたかとんと見当がつかぬ。", encoding="utf-8")
     got = textimport.text_import(None, {"path": str(book)})

@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## Unreleased
+
+* **Der Hinweis auf die Sprache kommt auch im kommerziellen Modus:** „Sprechen“ wies nicht darauf hin, dass ein Text in
+  einer anderen Sprache als der gewählten ist, wenn kein installiertes Stimmmodell diese Sprache kommerziell lesen
+  durfte. Jetzt kommt der Hinweis in jedem Modus. Auch ein Buch in einer solchen Sprache wird erkannt.
+
 ## 0.14.1
 
 * **Ein Satz, den Sie ins Transkript schreiben, bleibt in den Untertiteln:** Ein neuer Satz in einer Zeile unter

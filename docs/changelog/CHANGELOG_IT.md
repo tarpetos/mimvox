@@ -1,5 +1,11 @@
 # Registro delle modifiche
 
+## Unreleased
+
+* **L'avviso sulla lingua funziona in modalità commerciale:** **Parla** non avvisava che un testo è in una lingua
+  diversa da quella scelta quando nessun modello vocale installato poteva leggere quella lingua per uso commerciale. Ora
+  avvisa in ogni modalità. Viene riconosciuto anche un libro in una lingua simile.
+
 ## 0.14.1
 
 * **Una frase che scrivi nella trascrizione resta nei sottotitoli:** una frase nuova aggiunta a una riga in

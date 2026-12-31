@@ -66,28 +66,26 @@ def test_the_old_guesses_use_fasttext(model):
     assert reflang.script_language("Jeg kan godt lide at spise brød") == "da"
 
 
-def _ask(monkeypatch, text, codes=("en", "uk", "ru", "de")):
+def _ask(text):
     import asyncio
 
     from mimvox_engine import server
 
-    monkeypatch.setattr(server, "speech_languages", lambda: [{"code": c} for c in codes])
     return asyncio.run(server.text_language(None, {"text": text}))["language"]
 
 
-def test_the_text_language_is_one_the_models_speak(model, monkeypatch):
+def test_the_text_language_comes_from_the_words(model):
     uk = "Ранковий туман повільно розсіюється над пагорбами, відкриваючи погляду золоті поля."
-    assert _ask(monkeypatch, uk) == "uk"
-    assert _ask(monkeypatch, "[whisper] The morning fog slowly lifts over the quiet hills.") == "en"
-    assert _ask(monkeypatch, uk, codes=("en", "de")) is None
-    assert _ask(monkeypatch, "Привіт, як справи?") is None
+    assert _ask(uk) == "uk"
+    assert _ask("[whisper] The morning fog slowly lifts over the quiet hills.") == "en"
+    assert _ask("Привіт, як справи?") is None
 
 
-def test_the_text_language_needs_a_string(monkeypatch):
+def test_the_text_language_needs_a_string():
     from mimvox_engine.registry import EngineError
 
     with pytest.raises(EngineError):
-        _ask(monkeypatch, None)
+        _ask(None)
 
 
 def test_a_model_that_takes_only_the_timbre_gets_no_accent_note(tmp_path, monkeypatch):

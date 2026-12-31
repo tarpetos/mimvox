@@ -21,6 +21,8 @@ from mimvox_engine import (
     pathcheck,
     reflang,
     server,
+    textimport,
+    textlang,
     tts,
     voices,
     workerproc,
@@ -105,6 +107,18 @@ def test_commercial_never_picks_a_blocked_model(all_installed):
         assert picked is None or picked.name not in BLOCKED
         assert tts.speech_language({"language": lang})[1].name not in BLOCKED
     assert "omnivoice" not in [b.name for b in backends.selectable()]
+
+
+def test_a_language_is_recognised_that_no_model_here_may_read(ctx, monkeypatch, tmp_path):
+    only(monkeypatch)
+    licence.load(NUMBER)
+    assert not backends.languages()
+    monkeypatch.setattr(textlang, "detect", lambda text, among, sure=0.5: "da" if "da" in among else None)
+    danish = "Tågen letter langsomt over de stille bakker, og solen står op."
+    assert asyncio.run(server.text_language(ctx, {"text": danish})) == {"language": "da"}
+    book = tmp_path / "book.txt"
+    book.write_text(danish, encoding="utf-8")
+    assert textimport.text_import(ctx, {"path": str(book)})["language"] == "da"
 
 
 def test_personal_mode_picks_as_before(all_installed):

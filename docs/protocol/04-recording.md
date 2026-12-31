@@ -40,7 +40,8 @@ sound coverage:
 
 ## `text.language`
 Done by fastText `lid.176` (setup's `<runtime>/models/lid`). `null` for under 20 letters, without the model, or below
-0.6 probability. Speak asks it while you type and offers to switch when the text is not in the language picked.
+0.6 probability. The language is one that Mimvox can speak, also when no model installed here speaks it. Speak asks it
+while you type and offers to switch when the text is not in the language picked.
 
 ## `text.normox`
 Normox (`normox.py`, the package in `tools/setup/normox.txt`) writes numbers, dates, units and abbreviations as words

@@ -511,14 +511,16 @@ _BRACKETS = re.compile(r"\[[^\]\n]*\]")
 
 @method("text.language")
 async def text_language(ctx: Server, params: dict[str, Any]) -> dict[str, Any]:
+    from .backends import names
+
     text = params.get("text")
     if not isinstance(text, str):
         raise EngineError("bad_request", "'text' must be a string")
     line = " ".join(_BRACKETS.sub(" ", text[:4000]).split())
     if sum(ch.isalpha() for ch in line) < 20:
         return {"language": None}
-    among = {lang["code"] for lang in speech_languages()}
-    return {"language": await aio.run_io(textlang.detect, line, among, 0.6)}
+    # Not only what the models here speak: the cloud reads with models that this computer does not have.
+    return {"language": await aio.run_io(textlang.detect, line, set(names.NAMES), 0.6)}
 
 
 def _load_handlers() -> None:

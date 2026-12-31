@@ -2514,9 +2514,9 @@ def text_import(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
     book = extract(path)
     chapters = book["chapters"]
     if detected:
-        from . import backends
+        from .backends import names
 
-        code = lang.detect(_sample(chapters), among=lang.DETECTABLE | set(backends.languages()))
+        code = lang.detect(_sample(chapters), among=set(names.NAMES))
     language = lang.LANGUAGES.get(code or "")
     wpm = language.wpm if language else WPM
     out_chapters = []

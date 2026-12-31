@@ -1,5 +1,11 @@
 # Seznam změn
 
+## Unreleased
+
+* **Upozornění na jazyk funguje i v komerčním režimu:** **Řeč** neupozornila, že je text v jiném jazyce, než je vybraný,
+  když tento jazyk nesměl komerčně číst žádný nainstalovaný hlasový model. Teď upozorní v každém režimu. Rozpozná se i
+  kniha v takovém jazyce.
+
 ## 0.14.1
 
 * **Věta, kterou připíšete do přepisu, zůstane v titulcích:** nová věta přidaná k řádku v části **Úpravy** v uložených

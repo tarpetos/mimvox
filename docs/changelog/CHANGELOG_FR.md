@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## Unreleased
+
+* **L'avertissement de langue fonctionne en mode commercial :** **Parler** ne signalait pas qu'un texte est dans une
+  autre langue que celle choisie quand aucun modèle vocal installé ne pouvait lire cette langue à des fins commerciales.
+  Il le signale maintenant dans tous les modes. Un livre dans une telle langue est reconnu aussi.
+
 ## 0.14.1
 
 * **Une phrase que vous ajoutez à la transcription reste dans les sous-titres :** une nouvelle phrase ajoutée à une
