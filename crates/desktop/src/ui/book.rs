@@ -228,6 +228,8 @@ pub struct BookState {
     pub draft: Option<Draft>,
     /// Where the draft is read.
     pub(super) chooser: Chooser,
+    /// The [`draft_key`] that the user chose the cloud for again, told that it is in the queue.
+    again_for: Option<u64>,
     /// The book being read, or else the last one loaded.
     pub project: Option<BookSummary>,
     /// The draft's book while another one is being read.
@@ -305,6 +307,7 @@ impl Default for BookState {
             importing: None,
             draft: None,
             chooser: Chooser::new("book-where", chooser, read_book).with_rules(RULES),
+            again_for: None,
             project: None,
             aside: None,
             stopping: None,
@@ -1415,7 +1418,15 @@ fn draft_status(s: &AppState) -> (String, Tone, bool) {
                 (t("book.status_in_progress"), Tone::Warning, false)
             }
         }
-        None => (t("book.status_draft"), Tone::Neutral, false),
+        None => {
+            let sent = s.book.draft.as_ref().and_then(|d| s.queue.same_book(draft_key(d)));
+            match sent.map(|item| item.status) {
+                None => (t("book.status_draft"), Tone::Neutral, false),
+                Some(Status::Running) => (t("book.in_queue"), Tone::Accent, false),
+                Some(Status::Done) => (t("book.status_finished"), Tone::Success, false),
+                Some(_) => (t("book.status_in_progress"), Tone::Warning, false),
+            }
+        }
     }
 }
 
@@ -1865,7 +1876,18 @@ fn chooser(s: &mut AppState) -> &mut Chooser {
 }
 
 const RULES: chooser::Rules = chooser::Rules { refuses, lacks, says, not_here, kept: Some(KEPT) };
-const KEPT: chooser::Kept = chooser::Kept { is_cloud: is_for_cloud, picked: super::speak::read_in };
+const KEPT: chooser::Kept = chooser::Kept { is_cloud: is_for_cloud, picked };
+
+fn picked(s: &mut AppState, is_cloud: bool) {
+    super::speak::read_in(s, is_cloud);
+    s.book.again_for = sent_before(s).filter(|_| is_cloud).map(|(key, _)| key);
+}
+
+/// The key of a draft that is in the queue for the cloud already, and what says so.
+fn sent_before(s: &AppState) -> Option<(u64, String)> {
+    let key = draft_key(unlinked(s)?);
+    Some((key, queue::book_again(s, key)?))
+}
 
 /// The cloud is chosen for the draft, or its own model needs it.
 fn is_for_cloud(s: &AppState) -> bool {
@@ -1970,7 +1992,7 @@ fn is_too_long(s: &AppState, c: &DraftChapter, format: &str) -> bool {
 }
 
 fn says(s: &AppState) -> Option<String> {
-    let again = unlinked(s).and_then(|d| queue::book_again(s, draft_key(d)));
+    let again = sent_before(s).map(|(_, said)| said);
     let said: Vec<String> = again.into_iter().chain(speeds_line(s)).collect();
     (!said.is_empty()).then(|| said.join(" "))
 }
@@ -2168,6 +2190,11 @@ fn read_book(s: &mut AppState) {
     match pressed.go(s, order.as_ref()) {
         Press::Here => read_here(s),
         Press::Cloud(go) => {
+            if let Some((key, said)) = sent_before(s)
+                && s.book.again_for != Some(key)
+            {
+                return chooser::again(s, chooser, order.as_ref(), said);
+            }
             if let Ok((new, draft)) = cloud_job(s) {
                 let begun = begun(s);
                 let book = begun.as_ref().map(|(begun, _)| (begun.id.clone(), begun.reference.clone()));
@@ -2177,6 +2204,7 @@ fn read_book(s: &mut AppState) {
                     return shell::toast(s, Tone::Warning, t("cloud.book_pause"));
                 }
                 let sent = chooser::send(s, go, new, draft);
+                s.book.again_for = None;
                 if let (Some(id), Some((begun, folder))) = (sent, begun) {
                     keep_settings(s, &begun.id);
                     s.queue.begins(id, begun, folder);
@@ -7648,6 +7676,54 @@ mod away_tests {
         });
         click(&mut rt, "where");
         assert_eq!(under(&rt), [AGAIN], "the newest one is being made");
+    }
+
+    #[test]
+    fn a_second_press_does_not_pay_for_the_same_book_again() {
+        let _heavy = heavy();
+        let word = |s: &AppState| {
+            let entry = book_entries(s).into_iter().find(|e| e.current).unwrap();
+            assert_eq!(entry.word, draft_status(s).0);
+            entry.word
+        };
+        let mut s = chosen();
+        s.speak.in_cloud = true;
+        let mut rt = window(s);
+        assert_eq!(word(&rt.state), t("book.status_draft"));
+        click(&mut rt, "book-start");
+        assert_eq!((made(&rt.state), word(&rt.state)), ((1, false), t("book.in_queue")));
+        assert_eq!(said(&rt, "book-start"), ["Send to the cloud · 1,120 credits"], "the cloud stays chosen");
+        for _ in 0..2 {
+            click(&mut rt, "book-start");
+            assert_eq!((made(&rt.state), toasts(&rt.state)), ((1, false), vec![AGAIN]));
+            assert_eq!((rt.state.book.chooser.choosing, under(&rt)), (true, vec![AGAIN.to_owned()]));
+            rt.update(|s, _| s.book.chooser.choosing = false);
+            draw(&mut rt);
+        }
+        let id = rt.state.queue.items[0].id;
+        rt.update(|s, _| s.queue.away_book_done(id));
+        assert_eq!(word(&rt.state), t("book.status_finished"));
+        click(&mut rt, "book-start");
+        assert_eq!(made(&rt.state), (1, false));
+        click(&mut rt, "book-where-cloud-0");
+        assert_eq!(made(&rt.state), (1, false), "a place is only chosen");
+        click(&mut rt, "book-start");
+        assert_eq!(made(&rt.state), (2, false));
+
+        let mut rt = window(chosen());
+        click(&mut rt, "book-start");
+        for (came, said) in [(2, "book.status_in_progress"), (0, "book.status_draft")] {
+            rt.update(|s, _| {
+                let id = s.queue.items[0].id;
+                s.queue.failed(id, "This took too long in the cloud.".into());
+                queue::demo_came(s, id, came, 3);
+            });
+            assert_eq!(word(&rt.state), t(said));
+        }
+        choose(&mut rt.state, 0);
+        draw(&mut rt);
+        click(&mut rt, "book-start");
+        assert_eq!(made(&rt.state), (2, false), "nothing came of the first");
     }
 
     #[test]

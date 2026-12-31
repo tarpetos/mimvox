@@ -825,7 +825,7 @@ impl QueueState {
     }
 
     /// The newest cloud item of the book `key` that is being made or gave chapters.
-    fn same_book(&self, key: u64) -> Option<&Item> {
+    pub(super) fn same_book(&self, key: u64) -> Option<&Item> {
         let is_same = |i: &&Item| {
             let chapters = i.away.as_ref().and_then(|away| away.chapters.as_ref()).filter(|book| book.key == key);
             chapters.is_some_and(|book| book.came > 0 || matches!(i.status, Status::Running | Status::Done))
