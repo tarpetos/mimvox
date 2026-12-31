@@ -11,6 +11,9 @@
 * **Głos z nagrania krótszego niż dziesięć sekund mówi od razu:** Mimvox pokazywał taki głos jako gotowy, a potem
   twierdził, że nie ma on jeszcze żadnego nagrania. Teraz wystarczą trzy sekundy mowy. Głos, który już tak powstał,
   zacznie działać, gdy go wybierzesz i otworzysz **Zarządzaj głosami**.
+* **Ostrzeżenie, zanim ZONOS3-Mini przeczyta tekst niezrozumiale:** zdarza się to, gdy głos mówi w innym języku niż
+  tekst, na przykład angielski głos z ukraińskim tekstem. **Mowa** i **Montaż** teraz o tym ostrzegają i proponują
+  próbkę referencyjną w języku tekstu albo inny model.
 
 ## 0.14.1
 

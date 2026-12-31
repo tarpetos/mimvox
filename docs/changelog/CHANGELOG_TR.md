@@ -11,6 +11,9 @@
 * **On saniyeden kısa bir kayıttan yapılan ses hemen konuşuyor:** Mimvox böyle bir sesin hazır olduğunu söylüyor, sonra
   da henüz kaydı olmadığını bildiriyordu. Artık üç saniyelik konuşma yeterli. Daha önce böyle oluşturduğunuz bir ses,
   onu seçip **Sesleri yönet** bölümünü açtığınızda çalışır.
+* **ZONOS3-Mini bir metni anlaşılmaz okumadan önce uyarı:** Ses, metinden başka bir dil konuştuğunda bu olabilir;
+  örneğin İngilizce bir ses ve Ukraynaca bir metin. **Konuşma** ve **Düzenleme** artık bunu bildiriyor ve metnin dilinde
+  bir referans klibi ya da başka bir model öneriyor.
 
 ## 0.14.1
 

@@ -11,6 +11,9 @@
 * **Hlas z nahrávky kratší než deset sekund mluví hned:** Mimvox takový hlas označil za připravený, ale pak hlásil, že
   ještě nemá žádnou nahrávku. Teď stačí tři sekundy řeči. Hlas, který jste takto už vytvořili, začne fungovat, když ho
   vyberete a otevřete **Spravovat hlasy**.
+* **Upozornění, než ZONOS3-Mini přečte text nesrozumitelně:** stává se to, když hlas mluví jiným jazykem, než je text,
+  například anglický hlas s ukrajinským textem. **Řeč** a **Úpravy** na to teď upozorní a navrhnou referenční nahrávku v
+  jazyce textu nebo jiný model.
 
 ## 0.14.1
 
