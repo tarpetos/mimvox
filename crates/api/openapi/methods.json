@@ -7882,7 +7882,7 @@
     {
       "name": "text.language",
       "summary": "Guess the language a text is written in",
-      "description": "Among the languages the speech models speak; null for a short text (under 20 letters) or when unsure. Square brackets and what they hold are left out.",
+      "description": "Among the languages Mimvox can speak, also when no model installed here speaks them; null for a short text (under 20 letters) or when unsure. Square brackets and what they hold are left out.",
       "job": false,
       "params": {
         "type": "object",

@@ -1,5 +1,11 @@
 # Değişiklik günlüğü
 
+## Unreleased
+
+* **Dil uyarısı Ticari modda da çalışıyor:** Yüklü ses modellerinden hiçbiri metnin dilini ticari kullanım için
+  okuyamıyorsa **Konuşma**, metnin seçilenden başka bir dilde olduğunu bildirmiyordu. Artık her modda bildiriyor. Böyle
+  bir dildeki kitap da tanınıyor.
+
 ## 0.14.1
 
 * **Yazıya dökülen metne eklediğiniz cümle altyazılarda kalıyor:** **Düzenleme** bölümünde bir satıra eklenen yeni

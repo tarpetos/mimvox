@@ -1,5 +1,11 @@
 # Registro de alterações
 
+## Unreleased
+
+* **O aviso de idioma funciona no modo comercial:** **Falar** não avisava que um texto está em um idioma diferente do
+  escolhido quando nenhum modelo de voz instalado podia ler esse idioma para uso comercial. Agora avisa em todos os
+  modos. Um livro em um idioma assim também é reconhecido.
+
 ## 0.14.1
 
 * **Uma frase que você escreve na transcrição fica nas legendas:** uma frase nova adicionada a uma linha em **Editar**

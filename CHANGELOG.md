@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+* **The language warning works in Commercial mode:** Speak did not say that a text is in another language than the one
+  chosen when no installed voice model could read that language commercially. It now says so in every mode. A book in
+  such a language is recognised too.
+
 ## 0.14.1
 
 * **A sentence you type into a transcript stays in the subtitles:** a new sentence added to a line in **Edit** was

@@ -1,5 +1,11 @@
 # Catatan perubahan
 
+## Unreleased
+
+* **Peringatan bahasa berfungsi dalam mode Komersial:** **Bicara** tidak memberi tahu bahwa teks berbahasa lain dari
+  yang dipilih jika tidak ada model suara terinstal yang boleh membaca bahasa itu secara komersial. Kini peringatan itu
+  muncul di setiap mode. Buku dalam bahasa seperti itu juga dikenali.
+
 ## 0.14.1
 
 * **Kalimat yang Anda ketik di transkrip tetap ada di subtitel:** kalimat baru yang ditambahkan ke sebuah baris di
