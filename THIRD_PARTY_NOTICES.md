@@ -193,7 +193,7 @@ chosen, on Linux with an NVIDIA H100-class card; none of it is part of this repo
 
 ### Normox (numbers, dates and units as words)
 
-- <https://github.com/tarpetos/mimvox-normalizer>, MIT License, Copyright (c) 2026 Vadym Hevlich. Setup
+- <https://github.com/tarpetos/mimvox-normalizer>, MIT License, Copyright (c) 2026 Taras Hevlich. Setup
   installs its Python code and rules, the package `mimvox-normalizer`, at the commit in `tools/setup/normox.txt`; its
   models come from <https://huggingface.co/tarpetos/normox> (MIT) at the first use.
 - Its `languages/*/cldr.json` are made from **Unicode CLDR** 49, Unicode License V3, Copyright © 2001–2026 Unicode, Inc.
