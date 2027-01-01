@@ -1657,6 +1657,10 @@ fn cloud_job(s: &AppState) -> Option<(queue::New, pack::Draft)> {
     Some((new, draft))
 }
 
+fn is_on_its_way(s: &AppState) -> bool {
+    s.queue.away_open().next().is_some() && cloud_job(s).is_some_and(|(new, _)| s.queue.is_on_its_way(&new))
+}
+
 fn start_dub(s: &mut AppState) {
     let Some(pressed) = chooser::pressed(s, chooser, false) else { return };
     if let Some((why, _)) = render_blocker(s) {
@@ -2135,6 +2139,7 @@ fn bottom(s: &AppState, p: Palette) -> El {
         .gap(12.0)
         .children(result.filter(|_| s.redub.run_here().is_none()).map(|r| result_card(s, p, r)))
         .children(run_bar(s, p))
+        .children(queue::view::sent_beside(s, p, queue::Kind::Dub).filter(|_| s.redub.mode == RedubMode::Dub))
         .child(action_bar(s, p))
 }
 
@@ -3153,7 +3158,8 @@ fn action_bar(s: &AppState, p: Palette) -> El {
     let elsewhere = s.redub.chooser.why_not_here(s, order).map(|why| (why, true));
     let order = order(s);
     let chooser::Bar { chip, send } = s.redub.chooser.bar(s, p, order.as_ref(), false);
-    let send = send.map(chooser::Label::text);
+    let is_again = is_on_its_way(s);
+    let send = send.map(|label| label.again(is_again).text());
     let glyph = if send.is_some() { &icons::COIN } else { &icons::SPARKLE };
     let block = render_blocker(s);
     let caption =
@@ -3222,6 +3228,7 @@ fn action_bar(s: &AppState, p: Palette) -> El {
         (RedubMode::Subtitles, _) => t("redub.go_video"),
         _ => t("redub.go_render"),
     };
+    let has_price = send.is_some();
     let go = Button::new(send.unwrap_or(label))
         .primary()
         .large()
@@ -3230,9 +3237,11 @@ fn action_bar(s: &AppState, p: Palette) -> El {
         .disabled(block.is_some())
         .on_press(start_primary)
         .build(p);
-    let no_card = s.redub.chooser.no_card(s).filter(|_| block.is_none());
+    let no_card = s.redub.chooser.no_card(s).filter(|_| block.is_none() && !is_again);
     let no_card = no_card.map(|said| text(said).key("redub-no-card").font(ty::CAPTION).color(p.warn).wrap());
-    let said = col().w_full().gap(2.0).child(voice_line).children(no_card).children(queue_paused(s, p));
+    let again = (is_again && has_price).then(|| t("cloud.on_its_way"));
+    let again = again.map(|said| text(said).key("redub-again").font(ty::CAPTION).color(p.warn).wrap());
+    let said = col().w_full().gap(2.0).child(voice_line).children(again).children(no_card).children(queue_paused(s, p));
     action_row(said, chip.into_iter().chain([go])).key("bar-idle")
 }
 
@@ -3265,7 +3274,8 @@ fn results_panel(s: &AppState, p: Palette, own_scroll: bool) -> El {
     let h = shown_results(s);
     let more = super::history::has_older(s, trash::Kind::Redub);
     let head = speak::results_head(s, p, trash::Kind::Redub, h.len(), more, "redub-outfmt");
-    let body = if h.is_empty() {
+    let sent = (s.redub.mode == RedubMode::Dub).then(|| queue::view::sent_card(s, p, queue::Kind::Dub)).flatten();
+    let body = if h.is_empty() && sent.is_none() {
         let title = match s.redub.mode {
             RedubMode::Dub => t("redub.empty_dub"),
             RedubMode::Convert => t("redub.empty_convert"),
@@ -3283,6 +3293,7 @@ fn results_panel(s: &AppState, p: Palette, own_scroll: bool) -> El {
         let list = col()
             .w_full()
             .gap(8.0)
+            .children(sent)
             .children(h.into_iter().map(|r| history_row(s, p, r)))
             .children(more.then(|| super::history::older_button(s, p, trash::Kind::Redub)));
         if own_scroll {
@@ -4190,6 +4201,17 @@ pub(super) fn scene_to_cloud(s: &mut AppState) {
     chooser::pick(s, chooser, order.as_ref(), Where::Cloud { tier: 0 });
 }
 
+/// The dub was sent to the cloud while it had no free graphics card.
+pub(super) fn scene_sent(s: &mut AppState, phase: queue::Phase) {
+    scene_to_cloud(s);
+    cloud::demo_supply(s, Some(mimvox_licence::cloud::Supply { workers: 0, usual_s: None }));
+    if let Some((new, _)) = cloud_job(s) {
+        let id =
+            queue::view::demo_in_cloud(s, new, phase, |away| (away.credits, away.about_s) = (1_176, Some(1_500.0)));
+        cloud::demo_no_card(s, id, None);
+    }
+}
+
 /// This computer dubs while the cloud is chosen for the next dub.
 fn scene_where_busy(s: &mut AppState) {
     demo_cloud_dub(s);
@@ -4615,6 +4637,7 @@ mod away_tests {
 
     /// As in the cloud: 49 minutes at 400,000 credits for 1,000,000 seconds.
     const SEND: &str = "Send to the cloud · 1,176 credits";
+    const AGAIN: &str = "Send again · 1,176 credits";
 
     fn ready() -> AppState {
         set_for_thread(Lang::En);
@@ -4673,6 +4696,25 @@ mod away_tests {
     fn said(rt: &Runtime<AppState>, key: &str) -> Vec<String> {
         let inside = |path: &str| path.split('/').any(|part| part == key);
         rt.elements().into_iter().filter(|e| inside(&e.path)).filter_map(|e| e.text).collect()
+    }
+
+    #[test]
+    fn a_sent_dub_says_where_it_is_and_that_a_second_press_pays_again() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        set_for_thread(Lang::En);
+        let mut s = AppState::default();
+        scene_sent(&mut s, queue::Phase::Starting);
+        let mut rt = window(s);
+        let waits = "Waiting for a free graphics card · how long is not known · 1,176 credits are held until it starts";
+        assert_eq!(said(&rt, "sent-state"), [waits]);
+        assert_eq!(said(&rt, "render"), [AGAIN]);
+        assert_eq!(said(&rt, "redub-again"), [t("cloud.on_its_way")]);
+        rt.update(|s, _| s.speak.speed = 1.2);
+        draw(&mut rt);
+        assert_eq!((said(&rt, "render"), has(&rt, "redub-again")), (vec![SEND.to_owned()], false));
+        rt.update(|s, _| s.redub.mode = RedubMode::Convert);
+        draw(&mut rt);
+        assert!(!has(&rt, "sent"));
     }
 
     fn asked(s: &AppState) -> Vec<&str> {
@@ -5424,7 +5466,7 @@ mod away_tests {
         let away = item.away.as_ref().unwrap();
         assert_eq!((away.credits, away.model.as_str(), away.parts), (1_176, "zonos", 1));
         assert!(!rt.state.redub.busy() && !asked(&rt.state).contains(&"redub.dub"));
-        assert_eq!(said(&rt, "render"), [SEND]);
+        assert_eq!(said(&rt, "render"), [AGAIN]);
         click(&mut rt, "where");
         click(&mut rt, "redub-where-here");
         assert_eq!(said(&rt, "render"), ["Translate & dub"]);
@@ -5477,7 +5519,7 @@ mod away_tests {
         let away: Vec<bool> = rt.state.queue.items.iter().map(|item| item.away.is_some()).collect();
         assert_eq!(away, [false, true]);
         assert!(rt.state.redub.busy() && has(&rt, "cancel-render"));
-        assert_eq!(said(&rt, "render"), [SEND]);
+        assert_eq!(said(&rt, "render"), [AGAIN]);
         click(&mut rt, "where");
         click(&mut rt, "redub-where-here");
         assert_eq!(said(&rt, "render"), ["Add to queue"]);

@@ -87,6 +87,28 @@ mod tests {
         assert_eq!(sent(&back), sent(&q));
     }
 
+    #[test]
+    fn a_screen_finds_its_newest_job_also_after_a_restart() {
+        let folder = Folder::new("cloud-sent");
+        let mut q = mixed();
+        let old = q.add(away(Kind::Speak, "old"), 8.0);
+        let new = q.add(away(Kind::Speak, "new"), 9.0);
+        q.make_next(old);
+        saved(&folder, &q);
+        let mut q = load(&folder);
+        let sent = |q: &QueueState| KINDS.map(|(kind, _)| q.sent(kind).map(|item| item.text.clone()));
+        assert_eq!(sent(&q), ["new", "book", "train", "dub"].map(|name| Some(name.to_owned())));
+        q.failed(new, "no card".into());
+        assert_eq!(q.sent(Kind::Speak).map(|item| item.id), Some(old), "it goes on");
+        for id in q.items.iter().filter(|i| i.made_elsewhere()).map(|i| i.id).collect::<Vec<_>>() {
+            q.stopped(id);
+        }
+        assert_eq!(q.sent(Kind::Speak).map(|item| item.id), Some(new));
+        assert!(q.sent(Kind::Dub).is_none());
+        q.add(super::super::tests::new("here"), 10.0);
+        assert!(q.sent(Kind::Speak).is_none());
+    }
+
     /// The items as the reader of the versions without a cloud parts them: its texts and books, and what it writes back
     /// after them.
     fn parted_by_the_released(items: Vec<Box<RawValue>>) -> (Vec<Box<RawValue>>, Vec<Box<RawValue>>) {

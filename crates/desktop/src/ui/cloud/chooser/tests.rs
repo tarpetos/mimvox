@@ -1047,8 +1047,8 @@ fn a_book_of_two_chapters_keeps_the_speed_of_two_machines() {
 fn without_a_free_card_the_slowest_speed_stays_and_the_menu_says_what_is_known_of_the_wait() {
     let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
     let mut rt = opened(eight_parts(), supplied(0, None));
-    let why = "No graphics card is free right now, and it is not known how long the wait is. You can still send this. \
-               Nothing is charged until the work starts.";
+    let why = "No graphics card is free right now. One often becomes free within minutes. The work then starts by \
+               itself. The credits are held when you send, and come back if it does not start.";
     assert_eq!((speeds(&rt), said(&rt, "stand-in-cards")), (1, vec![why.to_owned()]));
     let row = ["Cloud", "1,120 credits", "about 58\u{a0}min once it starts", "start 2\u{a0}min", "work 56\u{a0}min"];
     assert_eq!(said(&rt, "stand-in-cloud-0"), row);
@@ -1068,8 +1068,8 @@ fn without_a_free_card_the_slowest_speed_stays_and_the_menu_says_what_is_known_o
     });
     let mut rt = window(s);
     click(&mut rt, "where");
-    let why = "No graphics card is free right now. The wait is usually about 12\u{a0}min. You can still send this. \
-               Nothing is charged until the work starts.";
+    let why = "No graphics card is free right now. The wait is usually about 12\u{a0}min. The work then starts by \
+               itself. The credits are held when you send, and come back if it does not start.";
     assert_eq!((speeds(&rt), said(&rt, "stand-in-cards")), (1, vec![why.to_owned()]));
     let row = said(&rt, "stand-in-cloud-0");
     assert_eq!(row[2..4], ["about 1\u{a0}h\u{a0}10\u{a0}min", "in line 12\u{a0}min"]);
