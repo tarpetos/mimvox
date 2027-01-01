@@ -41,6 +41,7 @@ class WorkerBackend(CardBackend):
         designs: bool = False,
         styles: dict[str, str] | None = None,
         copies_accent: bool = True,
+        asks_language: bool = False,
         metal: bool = True,
         needs: hardware.Needs | None = None,
         at_once: int = 1,
@@ -54,6 +55,7 @@ class WorkerBackend(CardBackend):
         self.designs = designs
         self.styles = styles or {}
         self.copies_accent = copies_accent
+        self.asks_language = asks_language
         self.metal = metal
         self.needs, self.at_once, self.measured = needs, at_once, measured
         self.load_timeout = load_timeout
@@ -323,6 +325,7 @@ class WorkerBackend(CardBackend):
                     **prompt,
                     **({"style": style} if style else {}),
                     **({"timbre": params.timbre} if params.timbre else {}),
+                    **({"same_language": True} if params.same_language else {}),
                     **({} if params.auto_stress else {"auto_stress": False}),
                     "quality": params.quality,
                     "expressiveness": params.temperature,
@@ -616,6 +619,7 @@ ZONOS = WorkerBackend(
     transcript=False,
     styles={mark: mark for mark in ("whisper", "shout", "sad", "happy", "angry")},
     copies_accent=False,
+    asks_language=True,
     metal=False,  # on an M5 Pro the GPU took 0.6-1.8 s for a second of speech, the processor 0.17 s
 )
 DOTS = WorkerBackend(

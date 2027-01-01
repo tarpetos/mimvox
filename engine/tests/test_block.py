@@ -96,7 +96,14 @@ def clip(tmp_path):
 
 
 def asked(clip, tmp_path, **more):
-    how = {"temperature": 0.6, "quality": "fast", "duration_factor": 1.25, "first": True, "style": "sad"}
+    how = {
+        "temperature": 0.6,
+        "quality": "fast",
+        "duration_factor": 1.25,
+        "first": True,
+        "style": "sad",
+        "same_language": True,
+    }
     given = {
         "backend": "voxcpm",
         "text": "Hello.",
@@ -122,6 +129,7 @@ def test_a_block_is_made_as_asked(run, clip, tmp_path):
     assert (text, lang, reference) == ("Hello.", "en", str(clip))
     assert (params.temperature, params.quality, params.duration_factor) == (0.6, "fast", 1.25)
     assert (params.first, params.style, params.reference_text, params.timbre) == (True, "sad", None, None)
+    assert params.same_language
     assert voice.prepared == 1
     told = reflang.read_sidecar(clip)
     assert told is not None

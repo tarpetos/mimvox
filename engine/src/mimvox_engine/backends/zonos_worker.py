@@ -23,6 +23,9 @@ FRAMES_PER_S = 15
 # The rows of zonos_styles.npy, mixed from Zyphra's published directions. Happy and angry leave out most of the loud
 # one, or they shout too; sad leaves out happy and angry. A stronger sad ends in silence.
 STYLES = ("whisper", "shout", "sad", "happy", "angry")
+# The model picks how bright each piece is unless it is told: between 2 s windows the sound over 8.5 kHz differed by
+# 8.7 dB, with this by 5.9. Told so with a clip in another language it lost 12 % of the words, whispering 7 %.
+BRIGHT = {"fmax": 22050.0}
 _voice = {"key": None, "embedding": None}
 _state = {"decoder": None, "styles": None}
 
@@ -112,6 +115,9 @@ def speak(model, text, lang, prompt, req):
     pace, steps = _pace(text, lang) if short else None, 5
     if req.get("style") == "sad":
         pace, steps = max(7.0, 0.75 * _pace(text, lang)), 7
+    conditions = {"speaking_rate": pace} if pace else {}
+    if req.get("same_language") and req.get("style") != "whisper":
+        conditions.update(BRIGHT)
     sr = model.config.sampling_rate
 
     def finish(x):
@@ -128,7 +134,7 @@ def speak(model, text, lang, prompt, req):
                 text,
                 language=CODES.get(lang, lang),
                 speaker_embedding=_embedding(model, prompt["wav"], key),
-                condition_values={"speaking_rate": pace} if pace else None,
+                condition_values=conditions or None,
                 temperature=max(0.4, min(1.1, 0.75 * float(req.get("expressiveness") or 0.8) / 0.8)),
                 max_new_frames=int(FRAMES_PER_S * (2.5 + letter * len(text))),
                 text_normalization=False,

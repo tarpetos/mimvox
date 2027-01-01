@@ -380,7 +380,8 @@ def test_a_block_goes_there_and_back(run, tmp_path):
         await receivers.receivers_add(ctx, {"address": LINE})
         await ctx.until(connected)
         voice = Voice(cpu=True)
-        params = SynthParams(tmp_path / "s.wav", 0.6, "fast", 1.25, reference_text="hi", style="sad", timbre="t.wav")
+        how = {"reference_text": "hi", "style": "sad", "timbre": "t.wav", "same_language": True}
+        params = SynthParams(tmp_path / "s.wav", 0.6, "fast", 1.25, **how)
         await where.synthesize(voice, "Hello.", "EN", str(tmp_path / "reference.wav"), params)
         assert voice.calls == []
         assert (tmp_path / "s.wav").read_bytes().endswith(b"far:Hello.")
@@ -406,6 +407,7 @@ def test_a_block_goes_there_and_back(run, tmp_path):
             "first": False,
             "reference_text": "hi",
             "style": "sad",
+            "same_language": True,
         },
         "timbre": "t.wav",
     }

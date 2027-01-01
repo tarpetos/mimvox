@@ -881,6 +881,37 @@ def test_a_clip_goes_out_with_its_transcript_or_not_at_all(tmp_path, monkeypatch
     assert [type(x) for x in both] == ([type(None)] * 2 if written else [lanes.Refused] * 2)
 
 
+@pytest.mark.parametrize(
+    ("heard", "lang", "same", "asks"),
+    [("uk", "uk", True, 1), ("en", "uk", False, 1), (None, "uk", False, 1), ("uk", "de", True, 0)],
+)
+def test_a_model_that_asks_is_told_whether_the_clip_speaks_the_language(tmp_path, monkeypatch, heard, lang, same, asks):
+    """German has a clip of its own here. Whisper listens once, also when it finds no language."""
+    clip = tmp_path / "reference.wav"
+    clip.write_bytes(b"clip")
+    (tmp_path / "reference_de.wav").write_bytes(b"clip")
+    asked = []
+
+    async def inspect(ref, detect=True):
+        asked.append((ref, detect))
+        st = clip.stat()
+        side = {"sig": [st.st_mtime_ns, st.st_size], "text": "hi", "language": heard}
+        (tmp_path / "reference.omnivoice.json").write_text(json.dumps(side), encoding="utf-8")
+
+    monkeypatch.setattr(OMNIVOICE, "inspect", inspect)
+    voice = Voice()
+    voice.asks_language = True
+
+    async def go():
+        where = lanes.Lanes()
+        for i in range(2):
+            await where.synthesize(voice, "Hello.", lang, str(clip), SynthParams(tmp_path / f"{i}.wav"))
+
+    run(go())
+    assert asked == [(str(clip), True)] * asks
+    assert [params.same_language for *_, params in voice.calls] == [same] * 2
+
+
 @pytest.mark.parametrize("seed", [*range(150), 512, 954])
 def test_whatever_happens_every_block_is_there_once_and_in_time(tmp_path, seed):
     """Lanes of any speed that change it, fail, hang, leave and come back."""

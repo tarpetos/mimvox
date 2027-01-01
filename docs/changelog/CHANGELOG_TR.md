@@ -20,6 +20,8 @@
 * **Chatterbox son sözcükten sonra duruyor:** bir cümleden sonra çoğu zaman üç saniyeye kadar gürültü ya da uydurma
   sözcüklerle devam ediyordu. Mimvox artık konuşmayı son sözcükten sonraki duraklamada kesiyor, böyle bir duraklama
   yoksa cümleyi yeniden oluşturuyor.
+* **ZONOS3-Mini daha az boğuk:** bir cümle net, sonraki boğuk çıkabiliyordu. Kaydı metnin dilinde olan bir sesle
+  cümleler artık birbirine çok daha yakın geliyor. Çoğu dublajda olduğu gibi başka bir dili okuyan ses eskisi gibi.
 
 ## 0.14.1
 
