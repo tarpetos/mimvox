@@ -24,7 +24,7 @@ FRAMES_PER_S = 15
 # one, or they shout too; sad leaves out happy and angry. A stronger sad ends in silence.
 STYLES = ("whisper", "shout", "sad", "happy", "angry")
 # The model picks how bright each piece is unless it is told: between 2 s windows the sound over 8.5 kHz differed by
-# 8.7 dB, with this by 5.9. Told so with a clip in another language, it lost 12 % of the words.
+# 8.7 dB, with this by 5.9. Told so with a clip in another language it lost 12 % of the words, whispering 7 %.
 BRIGHT = {"fmax": 22050.0}
 _voice = {"key": None, "embedding": None}
 _state = {"decoder": None, "styles": None}
@@ -115,7 +115,9 @@ def speak(model, text, lang, prompt, req):
     pace, steps = _pace(text, lang) if short else None, 5
     if req.get("style") == "sad":
         pace, steps = max(7.0, 0.75 * _pace(text, lang)), 7
-    conditions = {**(BRIGHT if req.get("same_language") else {}), **({"speaking_rate": pace} if pace else {})}
+    conditions = {"speaking_rate": pace} if pace else {}
+    if req.get("same_language") and req.get("style") != "whisper":
+        conditions.update(BRIGHT)
     sr = model.config.sampling_rate
 
     def finish(x):

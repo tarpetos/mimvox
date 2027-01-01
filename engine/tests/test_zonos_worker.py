@@ -39,16 +39,22 @@ class Model:
 
 
 @pytest.mark.parametrize("text", [LONG, SHORT])
-@pytest.mark.parametrize("same", [True, False])
-def test_only_a_clip_in_the_language_of_the_text_fixes_the_brightness(worker, tmp_path, text, same):
+@pytest.mark.parametrize(
+    ("same", "style", "fixed"), [(True, None, True), (True, "whisper", False), (False, None, False)]
+)
+def test_only_a_clip_in_the_language_of_the_text_fixes_the_brightness(
+    worker, monkeypatch, tmp_path, text, same, style, fixed
+):
     import soundfile as sf
 
     clip = tmp_path / "reference.wav"
     sf.write(clip, np.zeros(SR), SR)
     model = Model()
-    request = {"ref": str(clip), **({"same_language": True} if same else {})}
+    monkeypatch.setattr(worker, "STYLES", ())
+    monkeypatch.setattr(worker, "_whisper", lambda x, _sr: x)
+    request = {"ref": str(clip), "style": style, **({"same_language": True} if same else {})}
     worker.speak(model, text, "en", {"wav": str(clip)}, request)
-    wanted = {"fmax"} if same else set()
+    wanted = {"fmax"} if fixed else set()
     if text == SHORT:
         wanted.add("speaking_rate")
     assert {frozenset(asked or {}) for asked in model.asked} == {frozenset(wanted)}
