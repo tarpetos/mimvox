@@ -44,6 +44,59 @@ setup = _load("mimvox_setup", "setup.py")
 move_runtime = _load("move_runtime", "move_runtime.py")
 
 
+ENGINE_SRC = TOOLS.parents[1] / "engine" / "src" / "mimvox_engine"
+WORKER_ENVS = {"omnivoice": "engine", "speech": "engine", "zsvc": "engine", "rvc": "applio"}  # else its own name
+PACKAGE_OF = {
+    "chatterbox": "chatterbox-tts",
+    "faiss": "faiss-cpu",
+    "holos": "holos-tts",
+    "inworld": "inworld-voice-isolation",
+    "whisper": "openai-whisper",
+}
+
+
+def imported(path, seen):
+    """The packages that a worker and the files it loads by path import, and where."""
+    seen.add(path)
+    found = {}
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        names = []
+        if isinstance(node, ast.Import):
+            names = [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            names = [node.module]
+        elif isinstance(node, ast.Constant) and str(node.value).endswith(".py"):
+            for other in (path.parent / node.value, path.parent.parent / node.value):
+                if other.is_file() and other not in seen:
+                    found |= imported(other, seen)
+        for package in {name.split(".")[0] for name in names} - sys.stdlib_module_names:
+            found[package] = f"{path.name}:{node.lineno}"
+    return found
+
+
+@pytest.mark.parametrize(
+    "worker",
+    sorted(set(ENGINE_SRC.rglob("*_worker.py")) - {ENGINE_SRC / "backends" / "clone_worker.py"}),
+    ids=Path.stem.fget,
+)
+def test_setup_installs_all_that_a_worker_imports(worker):
+    name = worker.stem.removesuffix("_worker")
+    env = WORKER_ENVS.get(name, name)
+    spec = setup.CLONE_MODELS.get(env, {})
+    asked = [*spec.get("packages", ()), *spec.get("no_deps", ())]
+    if env == "holos":
+        asked = [*setup.HOLOS_PACKAGES, *setup.HOLOS_NO_DEPS]
+    lock = (setup.LOCKS / f"{env}.txt").read_text(encoding="utf-8")
+    installed = {line.split("==")[0].split(" @ ")[0].split("[")[0] for line in (*lock.splitlines(), *asked)}
+    missing = {
+        package: where
+        for package, where in imported(worker, set()).items()
+        if PACKAGE_OF.get(package, package.replace("_", "-")) not in installed
+        and not (env == "applio" and (setup.APPLIO_SOURCE / package).is_dir())
+    }
+    assert not missing
+
+
 @pytest.fixture(autouse=True)
 def no_sizes_from_the_internet(monkeypatch):
     monkeypatch.setattr(setup.Setup, "step_bytes", lambda *_: 0)
