@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* **dots.tts atmet leiser:** Zwischen zwei Satzteilen holte es oft laut Luft. Mimvox macht solche Atemzüge jetzt leiser;
+  ein leiser ist manchmal noch zu hören.
 * **Der Hinweis auf die Sprache kommt auch im kommerziellen Modus:** „Sprechen“ wies nicht darauf hin, dass ein Text in
   einer anderen Sprache als der gewählten ist, wenn kein installiertes Stimmmodell diese Sprache kommerziell lesen
   durfte. Jetzt kommt der Hinweis in jedem Modus. Auch ein Buch in einer solchen Sprache wird erkannt.

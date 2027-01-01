@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* **dots.tts oddycha ciszej:** między frazami często głośno nabierał powietrza. Mimvox teraz ścisza takie oddechy; cichy
+  może być nadal słyszalny.
 * **Ostrzeżenie o języku działa w trybie komercyjnym:** **Mowa** nie ostrzegała, że tekst jest w innym języku niż
   wybrany, gdy żaden zainstalowany model głosu nie mógł czytać tego języka komercyjnie. Teraz ostrzega w każdym trybie.
   Rozpoznawana jest też książka w takim języku.

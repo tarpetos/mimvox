@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* **dots.tts respira más bajo:** a menudo tomaba aire con fuerza entre dos frases. Mimvox reduce ahora esas
+  respiraciones; alguna suave todavía puede oírse.
 * **El aviso de idioma funciona en modo comercial:** **Hablar** no avisaba de que un texto está en un idioma distinto
   del elegido cuando ningún modelo de voz instalado podía leer ese idioma con fines comerciales. Ahora avisa en todos
   los modos. También se reconoce un libro en un idioma así.

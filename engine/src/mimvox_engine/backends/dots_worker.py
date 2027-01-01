@@ -15,6 +15,7 @@ common = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(common)
 INP, OUT = common.kit.open_channels()  # before torch: it prints, also from C code
 args = common.parse_args()
+level = common.load_by_path("mimvox_even", HERE / "even.py")
 
 # dots_tts.data.pipelines.tts_pipeline.DEFAULT_TRAIN_TEMPLATE, up to the sound.
 TEXT, SOUND = "[文本]", "[文本对应语音]"
@@ -111,7 +112,8 @@ def speak(model, text, lang, prompt, req):
         _take(decoder, ids, most, sr * max(0.4, len(text) / 30), sr)
         for _ in range(3 if common.is_short(text, lang) else 1)
     ]
-    return min(takes, key=len).numpy(), sr
+    # It breathes 7.7 times a minute, 24 dB below the voice, where ZONOS3-Mini does 3 times.
+    return level.quieter_breaths(min(takes, key=len).numpy(), sr), sr
 
 
 common.run("dots", INP, OUT, args, load, speak, release=lambda: (_state.update(decoder=None), _voice.update(key=None)))
