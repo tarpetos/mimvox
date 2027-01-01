@@ -11672,6 +11672,10 @@
             "type": "string",
             "description": "Device the model ran on"
           },
+          "unsaid": {
+            "type": "boolean",
+            "description": "True when the speech is too short for the text, also after more takes"
+          },
           "converted": {
             "type": "boolean",
             "description": "With convert only: false when the WAV has the sound of the clip and not of the trained voice"
@@ -13112,6 +13116,13 @@
               "holos"
             ]
           },
+          "unsaid": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The texts whose speech is too short for them, also after more takes: words may be missing"
+          },
           "accent": {
             "type": "string",
             "description": "What the job does",
@@ -14395,6 +14406,13 @@
               "keep",
               "natural"
             ]
+          },
+          "unsaid": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The texts whose speech is too short for them, also after more takes: words may be missing"
           },
           "timing_forced": {
             "type": "boolean",

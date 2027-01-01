@@ -15,7 +15,7 @@ from ..i18n import t
 from ..registry import EngineError
 from ..timing import TIMING
 from ..workerproc import WorkerCancelled, WorkerClient, WorkerDied, WorkerError, child_env, isolated, stop_idle
-from . import SynthParams, TtsBackend, native
+from . import SynthParams, TtsBackend, may_lack_words, native
 from . import needs as hardware
 from .card import CardBackend, works
 
@@ -333,6 +333,9 @@ class WorkerBackend(CardBackend):
                 **self._limits(),
             )
             answer.update(res)
+        if res.get("unsaid"):
+            log.warning("%s: the speech is too short for its text, also after more takes", self.label)
+            may_lack_words(text)
         out = str(res.get("out") or params.out_path)
         if abs(float(params.duration_factor or 1.0) - 1.0) > 0.01:
             await aio.run_io(_stretch, out, 1.0 / float(params.duration_factor))

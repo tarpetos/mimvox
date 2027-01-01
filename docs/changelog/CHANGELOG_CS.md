@@ -10,6 +10,9 @@
 * **Všechny věty jsou stejně hlasité:** některé modely četly jednu větu mnohem tišeji než jinou nebo hlas v dlouhé
   větě postupně slábl. „Řeč“ a „Kniha“ teď s každým modelem srovnají hlasitost veškeré řeči. Jen věta s vykřičníkem
   je o něco hlasitější, `[shout]` zůstává hlasitý a `[whisper]` tichý.
+* **Méně vynechaných slov:** hlasový model někdy skončil dlouho před koncem textu a v dabingu chybělo několik vět.
+  Mimvox to teď pozná a takový úsek vytvoří znovu, v případě potřeby větu po větě. OmniVoice a ZONOS3-Small se
+  nekontrolují.
 * **Hlas z nahrávky kratší než deset sekund mluví hned:** Mimvox takový hlas označil za připravený, ale pak hlásil, že
   ještě nemá žádnou nahrávku. Teď stačí tři sekundy řeči. Hlas, který jste takto už vytvořili, začne fungovat, když ho
   vyberete a otevřete **Spravovat hlasy**.

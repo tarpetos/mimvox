@@ -277,6 +277,7 @@ class _Line(NamedTuple):
     clip: np.ndarray
     sr: int
     took: float
+    unsaid: bool  # words may be missing
 
 
 class _Asked(NamedTuple):
@@ -322,7 +323,8 @@ async def respeak(
     with_normox: bool = False,
 ) -> tuple[np.ndarray, dict[str, Any]]:
     """Speech is never cut and two clips never overlap: a clip that does not fit pushes the following ones later, and
-    the track grows past ``total_s`` when it must. ``stats["lines"]``: each clip's (start, end, text) as placed."""
+    the track grows past ``total_s`` when it must. ``stats["lines"]``: each clip's (start, end, text) as placed;
+    ``stats["unsaid"]``: the texts whose clips may lack words."""
     backend = backend or backends.for_language(lang)
     if backend is None:
         raise EngineError(
@@ -336,7 +338,7 @@ async def respeak(
     n = len(segments)
     track = _Track(total_s)
     todo: asyncio.Queue[tuple[int, int, np.ndarray, int] | None] = asyncio.Queue(maxsize=2)
-    stats: dict[str, Any] = {"stretched": 0, "overrun": 0, "pushed": 0}
+    stats: dict[str, Any] = {"stretched": 0, "overrun": 0, "pushed": 0, "unsaid": []}
     max_push = [0.0]
     placed: list[tuple[float, float, str]] = []
     rate = _Rate()
@@ -371,6 +373,7 @@ async def respeak(
             log.info("segment %d/%d: nothing to say in %r", i + 1, n, segments[i]["text"])
             return None
         clips = []
+        backends.UNSAID.set(unsaid := [])
         for j, part in enumerate(parts):
             path = await LANES.synthesize(
                 backend,
@@ -392,7 +395,7 @@ async def respeak(
             LANES.count(path, len(clips[-1][0]) / float(clips[-1][1]))
         clip, sr = _join(clips)
         rate.update(len(clip) / float(sr) / factor, len(said[i]))
-        return _Line(clip, sr, time.time() - t0)
+        return _Line(clip, sr, time.time() - t0, bool(unsaid))
 
     asked: dict[int, _Asked] = {}
 
@@ -450,7 +453,9 @@ async def respeak(
             made = await line(i, last_end)
             if made is None:
                 continue
-            (clip, sr, took), factor = made
+            (clip, sr, took, unsaid), factor = made
+            if unsaid:
+                stats["unsaid"].append(text)
             dur = len(clip) / float(sr)
             note = ""
             r = stretch_rate(dur, room)

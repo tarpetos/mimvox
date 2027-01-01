@@ -5,7 +5,8 @@ Ops (wire format: ``worker_kit.py``):
   load     {}                                                  -> {"load_s","device","vram_gb"}
   synth    {"text","lang","ref","out","ref_text"?,"start"?,"end"?,"quality"?,"expressiveness"?,"style"?,
             "timbre"?,"same_language"?}
-                                                               -> {"out","sr","duration_s","gen_s"}
+                                                               -> {"out","sr","duration_s","gen_s","unsaid"?}
+           ``unsaid``: the speech is too short for its text, also after more takes.
            ``start`` / ``end``: the stretch of ``ref`` that ``ref_text`` says (seconds).
            ``timbre``: a clip to take the voice from instead of ``ref`` (only dots.tts).
            ``same_language``: the clip is known to speak ``lang`` (only ZONOS3-Mini).
@@ -34,6 +35,7 @@ def load_by_path(name, path):
 
 
 kit = load_by_path("mimvox_worker_kit", HERE.parent / "worker_kit.py")
+whole = load_by_path("mimvox_whole", HERE / "whole.py")
 
 
 NO_SPACES = {"ja", "km", "lo", "my", "th", "yue", "zh"}
@@ -85,6 +87,7 @@ def run(name, inp, out, args, load, speak, release=None, design=None):
 
     text_norm = load_by_path("mimvox_omnivoice_text", HERE / "omnivoice_text.py")
     state = {"model": None, "device": None}
+    takes = whole.Whole()
 
     def log(msg):
         print(f"[{name}] {msg}", file=sys.stderr, flush=True)
@@ -140,20 +143,26 @@ def run(name, inp, out, args, load, speak, release=None, design=None):
         Path(out_path).absolute().parent.mkdir(parents=True, exist_ok=True)
         clip = prompt_clip(req, Path(out_path))
         t0 = time.time()
+        prompt = {"wav": str(clip) if clip else ref, "text": req.get("ref_text")}
+        known = prompt["text"] and whole.Clip(prompt["text"], sf.info(prompt["wav"]).duration)
+        text = text_norm.normalize(text, lang, backend=name, auto_stress=req.get("auto_stress", True))
         try:
             with torch.inference_mode():
-                audio, sr = speak(
-                    state["model"],
-                    text_norm.normalize(text, lang, backend=name, auto_stress=req.get("auto_stress", True)),
+                audio, sr, unsaid = takes.speak(
+                    lambda said: speak(state["model"], said, lang, prompt, req),
+                    text,
                     lang,
-                    {"wav": str(clip) if clip else ref, "text": req.get("ref_text")},
-                    req,
+                    (ref, req.get("timbre")),
+                    known or None,
+                    styled=bool(req.get("style")),
                 )
         finally:
             if clip is not None:
                 with contextlib.suppress(OSError):
                     clip.unlink()
-        return save(audio, sr, out_path, t0)
+        if unsaid:
+            log("the speech is too short for its text")
+        return {**save(audio, sr, out_path, t0), **({"unsaid": True} if unsaid else {})}
 
     def save(audio, sr, out_path, t0):
         audio = np.asarray(audio, dtype=np.float32).reshape(-1)

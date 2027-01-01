@@ -137,6 +137,24 @@ def test_a_block_is_made_as_asked(run, clip, tmp_path):
     assert "asr" not in told
 
 
+@pytest.mark.parametrize("text", ["Hello.", "A short one."])
+def test_the_host_is_told_that_words_may_be_missing(run, clip, tmp_path, text):
+    async def body(engine, voice):
+        make = voice.synthesize
+
+        async def synthesize(text, *args):
+            if "short" in text:
+                backends.may_lack_words(text)
+            return await make(text, *args)
+
+        voice.synthesize = synthesize
+        engine.ask("7", "block.synth", **asked(clip, tmp_path, text=text))
+        answers, _ = await engine.answered()
+        return answers["7"]["result"]
+
+    assert run(body).get("unsaid", False) is ("short" in text)
+
+
 def test_the_words_come_from_the_host(run, clip, tmp_path, monkeypatch):
     for name in ("prepare", "read", "pieces", "_fetch"):
         monkeypatch.setattr(normox, name, lambda *_: pytest.fail("Normox is the host's work"))

@@ -206,7 +206,7 @@ message is at most 1 MiB; more ends the connection.
 
 - `block.synth`: `{"backend","text","lang","commercial","reference","params":{...},"timbre"?,"convert"?,"out"}`, `params`: `temperature`, `quality`,
   `duration_factor`, `first`, `reference_text`, `style`. Answers `{"path","duration_s","elapsed_s","device"}` when the block is
-  done, `elapsed_s` without the loading of the model. A request, not a job. As it comes from another computer, `lang` is
+  done, `elapsed_s` without the loading of the model, and `"unsaid": true` when words may be missing. A request, not a job. As it comes from another computer, `lang` is
   letters and hyphens only, `quality` is `best` or `fast`, `style` one plain word, and numbers are in range; else it is a
   `bad_request`.
 - `convert`, `{"voice","index_rate","pitch"}`, gives the block the sound of a trained voice of the host with the settings

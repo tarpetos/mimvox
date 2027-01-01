@@ -7,7 +7,7 @@ import sys
 import numpy as np
 import pytest
 import soundfile as sf
-from mimvox_engine import aio, lanes, licence, receivers, rvc, workerproc, zsvc
+from mimvox_engine import aio, backends, lanes, licence, receivers, rvc, workerproc, zsvc
 from mimvox_engine.backends import SynthParams
 from mimvox_engine.registry import EngineError
 from test_lanes import Voice
@@ -108,7 +108,8 @@ for line in sys.stdin:
     convert = {"converted": text not in ("memory", "voice"), "trouble": text} if converts else {}
     took = {"cold: ages": 1e308, "cold: less than nothing": -5.0, "cold: words": "0.1", "cold: true": True}
     say(id=msg["id"], ok=True, result={"path": msg["out"], "duration_s": 1e308, "elapsed_s": took.get(text, 0.1),
-                                          "device": "cpu" if text == "no room" else "RTX", **convert})
+                                          "device": "cpu" if text == "no room" else "RTX", **convert,
+                                          **({"unsaid": True} if text == "words missing" else {})})
 """
 
 
@@ -274,6 +275,18 @@ def test_added_changed_kept_and_removed(run, tmp_path):
         assert CODE not in json.dumps(ctx.told)
 
     run(body)
+
+
+@pytest.mark.parametrize("text", ["words missing", "all words"])
+def test_a_receiver_says_that_words_may_be_missing(run, tmp_path, text):
+    async def body(ctx, where):
+        await receivers.receivers_add(ctx, {"address": LINE})
+        await ctx.until(connected)
+        backends.UNSAID.set(unsaid := [])
+        assert (await make(where, tmp_path, text, Voice(cpu=True))).startswith("far:")
+        return unsaid
+
+    assert run(body) == [text] * (text == "words missing")
 
 
 def test_a_code_alone_is_the_same_receiver_as_its_address(run, tmp_path):
