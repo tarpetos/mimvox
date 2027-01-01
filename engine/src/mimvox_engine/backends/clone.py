@@ -275,6 +275,8 @@ class WorkerBackend(CardBackend):
         prompt: dict[str, Any] = {"ref": ref}
         if side and side.get("text") and side.get("end"):
             prompt.update(ref_text=str(side["text"]), start=float(side.get("start") or 0.0), end=float(side["end"]))
+            if side.get("language"):
+                prompt["clip_language"] = str(side["language"])
         return prompt
 
     def designers(self, lang: str) -> tuple[TtsBackend, ...]:

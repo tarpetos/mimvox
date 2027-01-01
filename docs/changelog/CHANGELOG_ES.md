@@ -6,6 +6,8 @@
   Windows podía mostrar un error de `uv.exe`. Ya no ocurre.
 * **dots.tts respira más bajo:** a menudo tomaba aire con fuerza entre dos frases. Mimvox reduce ahora esas
   respiraciones; alguna suave todavía puede oírse.
+* **dots.tts lee hasta el final en ucraniano y finés:** a menudo omitía las últimas palabras de un fragmento largo.
+  Ahora Mimvox le da fragmentos más cortos en estos idiomas.
 * **El aviso de idioma funciona en modo comercial:** **Hablar** no avisaba de que un texto está en un idioma distinto
   del elegido cuando ningún modelo de voz instalado podía leer ese idioma con fines comerciales. Ahora avisa en todos
   los modos. También se reconoce un libro en un idioma así.

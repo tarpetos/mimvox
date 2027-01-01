@@ -150,6 +150,10 @@ beside OmniVoice, which is optional as well. Each runs in a worker process with 
   takes and one more for every 10 pieces. What is still below 68 % is named in `unsaid` of `tts.done`, `redub.done` and the
   result's sidecar: the list of these texts. A book makes such a piece again
   too, but does not name it. OmniVoice and HolosTTS set the length of a piece before they speak, so they are not checked.
+- **dots.tts ends at 20 s in some languages**, counted from the start of the clip, whatever is left of the text: in
+  Ukrainian and Finnish, with a clip in the same language. So its worker cuts a piece after a sentence, or else after a
+  clause, when clip and speech would take more than 19 s together. It does so in every language not yet measured; 19 are
+  known to go on (`LONGER` in `dots_worker.py`).
 - **Measured** (RTX 4070, the same 9.8 s English clip; ECAPA speaker similarity to held-out audio of the speaker,
   Whisper WER): OmniVoice 0.72-0.76 in English, RTF 0.09, 4.8 GB; VoxCPM2 0.73-0.75, de/pl 0.65-0.69, RTF 0.66,
   5.7 GB; Chatterbox 0.74-0.80 in English, 0.72 de, 0.46 pl, RTF 0.25, 3.0 GB. WER was 0 for nearly every sentence.

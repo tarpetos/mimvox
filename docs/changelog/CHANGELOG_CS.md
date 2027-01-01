@@ -6,6 +6,8 @@
   Windows mohl ukázat chybu `uv.exe`. To už se nestane.
 * **dots.tts dýchá tišeji:** mezi frázemi se často hlasitě nadechoval. Mimvox teď takové nádechy ztiší; tichý nádech
   může být dál slyšet.
+* **dots.tts čte ukrajinsky a finsky až do konce:** u delšího úseku často vynechal poslední slova. Mimvox mu teď v
+  těchto jazycích dává kratší úseky.
 * **Upozornění na jazyk funguje i v komerčním režimu:** **Řeč** neupozornila, že je text v jiném jazyce, než je vybraný,
   když tento jazyk nesměl komerčně číst žádný nainstalovaný hlasový model. Teď upozorní v každém režimu. Rozpozná se i
   kniha v takovém jazyce.
