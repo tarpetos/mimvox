@@ -446,7 +446,7 @@ pub fn cancel(s: &mut AppState) {
 }
 
 pub fn not_again(s: &AppState, item: &Item) -> Option<String> {
-    (maker(item.kind)?.not_again)(s, item)
+    (maker(item.kind)?.not_again)(s, item).or_else(|| redub::to_cloud::lacks_here(s, item))
 }
 
 pub fn question(item: &Item) -> Option<Question> {

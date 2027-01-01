@@ -313,7 +313,7 @@ mod with_a_key {
             assert!(said.contains("voxcpm, chatterbox, zonos, dots"), "{said}");
             let script = said.split_once(" python -B ").and_then(|(_, s)| s.split_once(" --data-dir ")).expect(&said).0;
             let script = script.trim_matches(['\'', '"']);
-            assert!(said.contains("uv run --no-project --python 3.12 python -B "), "{said}");
+            assert!(said.contains("uv run --no-project --managed-python --python 3.12 python -B "), "{said}");
             assert!(Path::new(script).is_file(), "{said}");
             assert!(said.contains("--add voxcpm") && !said.contains("MIMVOX_COMPONENTS"), "{said}");
             let said = warned(args, true);

@@ -112,6 +112,9 @@ pub enum AddPhase {
     Saving,
 }
 
+/// Seconds that the text of a clip takes to read.
+const SAMPLE_S: f32 = 10.0;
+
 #[derive(Default)]
 pub struct LangRef {
     pub voice: String,
@@ -346,7 +349,7 @@ fn stop_capture(s: &mut AppState) {
     match shell::guard(|| rec.stop(&path)) {
         Ok(Ok(info)) => {
             a.duration_s = info.duration_s;
-            check_take(s, info.path);
+            check_take(s, info.path, Some(SAMPLE_S));
         }
         Ok(Err(e)) => fail_adding(s, super::errors::logged(&super::errors::not_saved(), e)),
         Err(e) => fail_adding(s, super::errors::logged(&super::errors::not_saved(), e)),
@@ -360,8 +363,9 @@ fn fail_adding(s: &mut AppState, msg: String) {
     }
 }
 
-fn check_take(s: &mut AppState, path: PathBuf) {
-    match shell::request(s, "recording.check", json!({ "path": path, "expected_s": 10.0 })) {
+/// `read_s`: how long the text is that was read for it, none for a file.
+fn check_take(s: &mut AppState, path: PathBuf, read_s: Option<f32>) {
+    match shell::request(s, "recording.check", json!({ "path": path, "expected_s": read_s })) {
         Some(req) => {
             s.voices.refclip.pending.insert(req, Kind::Check(path.clone()));
             if let Some(a) = s.voices.refclip.adding.as_mut() {
@@ -394,7 +398,7 @@ fn import_take(s: &mut AppState) {
             if let Some(path) = choice {
                 super::handoff::bring_in(s, vec![path], |s, files| {
                     if let Some(path) = files.into_iter().next() {
-                        check_take(s, path.to_path_buf());
+                        check_take(s, path.to_path_buf(), None);
                     }
                 });
             }
@@ -653,7 +657,7 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
                         let t = part.get("text").and_then(Value::as_str).unwrap_or("");
                         let est = part.get("est_seconds").and_then(Value::as_f64).unwrap_or(0.0) as f32;
                         if !t.trim().is_empty() {
-                            a.sample = Some(first_sentences(t, est, 10.0));
+                            a.sample = Some(first_sentences(t, est, SAMPLE_S));
                         }
                     }
                 }

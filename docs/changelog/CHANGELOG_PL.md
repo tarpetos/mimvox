@@ -32,6 +32,10 @@
 * **ZONOS3-Mini brzmi mniej głucho:** jedno zdanie mogło brzmieć wyraźnie, a następne głucho. Zdania brzmią teraz dużo
   bardziej podobnie, zwłaszcza gdy nagranie głosu jest w języku tekstu. Głos, który czyta w innym języku, jak w
   większości dubbingów, może się jeszcze trochę zmieniać w najwyższych tonach.
+* **Przy głosie z pliku nie ma już rady, by czytać tekst:** gdy w pliku było mniej niż dziesięć sekund mowy, Mimvox
+  radził przeczytać cały tekst dla najlepszego wyniku. Teraz mówi to tylko o tym, co nagrywasz w aplikacji.
+* **Otwarcie instalacji nie powoduje już, że Windows instaluje Pythona:** na komputerze z menedżerem instalacji Pythona,
+  ale bez samego Pythona, Windows instalował go zaraz po otwarciu instalacji. Mimvox go nie potrzebuje: ma własny.
 
 ## 0.14.1
 

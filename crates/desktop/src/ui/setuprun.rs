@@ -366,14 +366,19 @@ pub fn command(args: &[OsString]) -> Result<Command, String> {
         return Err(format!("The setup program is missing: {script}. Reinstall Mimvox."));
     }
     let uv = uv_path().ok_or("uv (the Python installer setup runs with) was not found. Reinstall Mimvox.")?;
+    command_with(&uv, &res, &script, args)
+}
+
+fn command_with(uv: &FullPath, res: &FullPath, script: &FullPath, args: &[OsString]) -> Result<Command, String> {
     let refused = |refused: Refused| refused.to_string();
     let uv_plain = uv.plain().map_err(refused)?;
     let mut cmd = uv.command().map_err(refused)?;
-    cmd.args(["run", "--no-project", "--python", SETUP_PYTHON, "python", "-u"])
-        .path_arg(&script)
+    // --managed-python: else uv starts python.exe from PATH, and the one of Python's install manager installs a Python.
+    cmd.args(["run", "--no-project", "--managed-python", "--python", SETUP_PYTHON, "python", "-u"])
+        .path_arg(script)
         .map_err(refused)?
         .args(args)
-        .run_in(&res)
+        .run_in(res)
         .map_err(refused)?
         .env("MIMVOX_UV", &uv_plain)
         .env("PYTHONUNBUFFERED", "1")
@@ -1666,6 +1671,17 @@ pub fn missing_list(s: &AppState, p: Palette, except: &[&str]) -> Option<El> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn setup_runs_only_on_a_python_of_uvs_own() {
+        let res = FullPath::full(env!("CARGO_MANIFEST_DIR")).unwrap();
+        let (uv, script) = (res.join("uv"), res.join("setup.py"));
+        let cmd = command_with(&uv, &res, &script, &["--sizes".into()]).unwrap();
+        let args: Vec<_> = cmd.get_args().collect();
+        let python = args.iter().position(|arg| *arg == "python").unwrap();
+        assert!(args[..python].contains(&"--managed-python".as_ref()), "{args:?}");
+        assert_eq!(args.last().unwrap(), &"--sizes");
+    }
 
     #[cfg(not(feature = "appstore"))]
     #[test]

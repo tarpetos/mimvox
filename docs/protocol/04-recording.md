@@ -104,7 +104,9 @@ copy without noise is ready. Pieces may arrive out of order: each reads the file
   `dataset/part<N>.wav` (resampled to 44.1 kHz only above 48 kHz), replaces an older take of that part, refreshes
   `reference.wav` (see [Reference clip](03-voices.md#reference-clip-voicesreference_candidates--voicesset_reference): a 15-20 s
   window scored by SNR, speaking rate near the voice's median, few long pauses and the part's reading-text title; a
-  manual choice is kept). The verdict is about the trimmed take. With `live_id` (see
+  manual choice is kept). The verdict is about the trimmed take; `expected_s`
+  (how long the text takes to read) comes only with a take that somebody read, and only then does a tip speak of the
+  text. With `live_id` (see
   [`recording.live`](#recordinglive)) the take's copy without noise is trimmed at the same places, normalised and kept
   in `clean/part<N>.wav`, so `dataset.clean` with `true` needs no model.
 - `dataset.clean` with `true` and no kept copy makes one first (the request returns when it is done) and normalises it:

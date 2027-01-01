@@ -67,12 +67,13 @@ def measure(y: np.ndarray, sr: int, denoised: bool = False) -> dict[str, Any]:
 
 
 def assess(m: dict[str, Any], expected_s: float | None = None) -> tuple[str, list[str]]:
-    """The verdict and the issue codes (stored with a part; :func:`issue_texts` words them)."""
+    """The verdict and the issue codes (stored with a part; :func:`issue_texts` words them). ``expected_s``: how long
+    the text takes to read, none for a file, which nobody read a text for."""
     found: list[tuple[str, str]] = []
     dur = m["duration_s"]
     if dur < MIN_DURATION_BAD_S:
-        found.append(("bad", "too_short"))
-    elif dur < MIN_DURATION_WARN_S:
+        found.append(("bad", "too_short" if expected_s else "file_too_short"))
+    elif expected_s and dur < MIN_DURATION_WARN_S:
         found.append(("warn", "very_short"))
     elif expected_s and dur < 0.6 * expected_s:
         found.append(("warn", "shorter_than_expected"))
@@ -110,6 +111,7 @@ def issue_texts(issues: list[Any]) -> list[str]:
     """Each code in the client's language; a part stored before codes keeps its English sentence."""
     said = {
         "too_short": t("dataset.issue.too_short"),
+        "file_too_short": t("dataset.recording_too_short"),
         "very_short": t("dataset.issue.very_short"),
         "shorter_than_expected": t("dataset.issue.shorter_than_expected"),
         "low_sample_rate": t("dataset.issue.low_sample_rate"),
