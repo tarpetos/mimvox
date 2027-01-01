@@ -150,8 +150,11 @@ pub(in crate::ui) fn model_of(s: &AppState, item: &Item) -> String {
 /// [`model_of`], where Auto finds no model on this computer the one that the cloud takes for it.
 pub(in crate::ui) fn cloud_model(s: &AppState, item: &Item) -> String {
     let model = model_of(s, item);
-    let kind = voicemodels::kind_of(item.kind).filter(|_| model == "auto");
-    let auto = kind.and_then(|kind| voicemodels::cloud_auto_for(s, kind, &item.lang));
+    let is_auto = item.params["model"].as_str().is_none_or(|asked| asked == "auto");
+    let auto = voicemodels::kind_of(item.kind).filter(|_| is_auto).and_then(|kind| match model.as_str() {
+        "auto" => voicemodels::cloud_auto_for(s, kind, &item.lang),
+        _ => voicemodels::for_ukrainian_dub(s, kind, &item.lang),
+    });
     auto.map_or(model, str::to_owned)
 }
 

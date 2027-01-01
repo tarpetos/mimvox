@@ -120,7 +120,16 @@ pub(super) fn cloud_auto_for<'a>(s: &'a AppState, kind: Kind, code: &str) -> Opt
         Some(_) => 2,
         None => 3,
     };
-    of_cloud_for(s, kind).into_iter().filter(|model| model.speaks(code)).min_by_key(rank).map(Known::id)
+    let best = || of_cloud_for(s, kind).into_iter().filter(|model| model.speaks(code)).min_by_key(rank).map(Known::id);
+    for_ukrainian_dub(s, kind, code).or_else(best)
+}
+
+/// dots.tts, where the cloud has it: ZONOS3-Mini slips into a Russian accent on the short Ukrainian lines of a dub.
+pub(super) fn for_ukrainian_dub<'a>(s: &'a AppState, kind: Kind, code: &str) -> Option<&'a str> {
+    if kind != Kind::Dub || code != "uk" {
+        return None;
+    }
+    of_cloud_for(s, kind).into_iter().find(|model| model.id() == "dots" && model.speaks(code)).map(Known::id)
 }
 
 /// What the cloud would read `code` with: the chosen model, else [`cloud_auto`].
