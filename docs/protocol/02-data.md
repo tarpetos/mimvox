@@ -97,8 +97,8 @@ processor for the rest of the session instead of failing, and the engine says so
 
 ## Where the data directory is
 
-The runtime takes 13 to 64 GB, depending on the parts installed, so it can live on any drive. Setup asks where (default below) and the app finds it
-in this order:
+The runtime takes 3 GB (a Mac, no voice model) to 89 GB (an AMD card on Linux, every part but ZONOS3-Small), so it can
+live on any drive. Setup asks where (default below) and the app finds it in this order:
 
 1. `MIMVOX_DATA` environment variable (an absolute path);
 2. the pointer file `location.toml` in the fixed per-user config folder, content `data_dir = "<absolute path>"`;
@@ -122,8 +122,9 @@ existing runtime in the chosen directory reuses it and only fills in what is mis
 ### Setup and moving the install (subprocess interface)
 
 `setup.cmd` / `./setup.sh` take `--data-dir DIR`, `--yes`, `--force` and others (`--help`). Before anything is
-downloaded setup prints the install location, the free space there and the size of the chosen parts (`COMPONENTS` in
-setup.py: 13 GB for the engine and Chatterbox, 64 GB for everything, plus ~0.1 GB per voice), or "Existing runtime found, nothing big to download". It
+downloaded setup prints the install location, the free space there and the size of the chosen parts, which it asks
+from uv and the download servers (the sums are in [performance.md](../performance.md#disk-and-memory); each voice adds
+~0.1 GB), or "Existing runtime found, nothing big to download". It
 refuses when the drive has less than that plus 4 GB free unless `--force`. `--no-zero-shot-vc` leaves out the voice converter (see
 [Native accent](05-speech.md#native-accent-accent)). An existing `runtime/index-tts` (IndexTTS-2.5 of earlier
 versions, ~19 GB) is deleted only with `--remove-indextts` or a "y" at the prompt in an interactive terminal; with `--yes`
