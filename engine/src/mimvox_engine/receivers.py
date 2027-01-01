@@ -23,7 +23,7 @@ import soundfile as sf
 
 from . import aio, config, licence, rvc, voicefile, zsvc
 from . import audio_util as au
-from .backends import TtsBackend
+from .backends import TtsBackend, may_lack_words
 from .i18n import t
 from .lanes import LANES, SETTLE_S, Attempt, Block, Busy, Lane, Refused
 from .registry import Context, EngineError, method
@@ -453,6 +453,8 @@ class Receiver(Lane):
         except WorkerDied as exc:
             raise WorkerError("lost", str(exc)) from exc
         seconds, ran = await aio.run_io(_check_sound, attempt.out), attempt.ran()
+        if done.get("unsaid") is True:
+            may_lack_words(block.text)
         if voice is not None or accent is not None:
             attempt.converted = done.get("converted") is True
             trouble = done.get("trouble")

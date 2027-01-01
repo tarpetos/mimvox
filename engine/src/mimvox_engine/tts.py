@@ -837,6 +837,7 @@ async def _generate(
             deeper=lambda: LANES.deeper(backend),
         )
         first_chunk_at: list[float] = []
+        short: set[int] = set()
         ready_at: list[float] = []
 
         async def make(i: int, seg: Segment) -> tuple[int, str, Conversion | None]:
@@ -846,6 +847,7 @@ async def _generate(
                 conversion = zsvc.Conversion(zs)
             elif worker is not None:
                 conversion = rvc.Conversion(worker, pth, idx, index_rate, pitch)
+            backends.UNSAID.set(unsaid := [])
             path = await LANES.synthesize(
                 backend,
                 seg.text,
@@ -864,6 +866,8 @@ async def _generate(
                 conversion=conversion,
             )
             log.info("job %s seg %d: %s %.2fs", job, i, backend.name, time.time() - t0)
+            if unsaid:
+                short.add(i)
             return i, path, conversion
 
         async def produce() -> None:
@@ -910,12 +914,14 @@ async def _generate(
             aio.run_io(reflang.fields, ref, lang, native is not None, backend.copies_accent)
         )
         duration_s, elapsed_s = au.duration_s(full), round(time.time() - t_start, 2)
+        unsaid = {"unsaid": [segs[i].text for i in sorted(short)]} if short else {}
         about = {
             **(about or {"kind": "speak"}),
             "accent": choice.accent,
             "duration_s": duration_s,
             "elapsed_s": elapsed_s,
             "segments": results.segments(lines),
+            **unsaid,
             "ai_generated": True,
         }
         await aio.finish_or_stop(aio.run_io(results.record, saved, about))
@@ -926,6 +932,7 @@ async def _generate(
                 "duration_s": duration_s,
                 "elapsed_s": elapsed_s,
                 "model": backend.name,
+                **unsaid,
                 **choice.fields(),
                 **(native.fields() if native else {}),
                 **ref_fields,

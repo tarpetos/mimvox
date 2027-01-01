@@ -3,7 +3,7 @@ import random
 
 import numpy as np
 import pytest
-from mimvox_engine import aio, media, watermark
+from mimvox_engine import aio, backends, media, watermark
 from mimvox_engine.backends import TtsBackend
 from mimvox_engine.redub import render
 from mimvox_engine.registry import EngineError
@@ -213,3 +213,17 @@ def test_a_line_no_lane_can_make_ends_the_job(dub):
         assert asyncio.all_tasks() == {asyncio.current_task()}
 
     asyncio.run(run())
+
+
+def test_a_dub_names_the_lines_that_may_lack_words(dub):
+    class Short(Lanes):
+        async def synthesize(self, backend, text, *args, **kwargs):
+            if "short" in text:
+                backends.may_lack_words(text)
+            return await super().synthesize(backend, text, *args, **kwargs)
+
+    texts = ["A good line.", "A short line.", "One more good line.", "And a short one."]
+    segs = [{"start": 3.0 * i, "end": 3.0 * i + 2, "text": text} for i, text in enumerate(texts)]
+    for width in (1, 3):
+        _, stats = asyncio.run(dub(segs, Short(width, voice(1, 0.066))))
+        assert stats["unsaid"] == [texts[1], texts[3]]

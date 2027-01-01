@@ -33,7 +33,8 @@
   saved file, in seconds rounded to 3 decimals (Speak: each synthesized segment, the pause after it excluded; dub /
   respeak: each clip as placed in the final track, its spoken text; subtitles: the lines given, at their times in the
   source). A convert has no text and no `segments`, nor has a sidecar written
-  before the field existed. `outputs.list` does not return them. `path` / `video_path` are the
+  before the field existed. Speak, dub and respeak record `"unsaid": [text, ...]` when there are pieces that may lack
+  words ("Words left out" in [Speech](05-speech.md)). `outputs.list` does not return them. `path` / `video_path` are the
   absolute paths at save time; `outputs.list` uses the files found next to the sidecar, so a moved data folder still
   works. `outputs.delete` deletes the sidecar with its result.
 - **Pre-buffer rule (client).** Chunk 0 is played as soon as it arrives and later chunks are queued gaplessly behind

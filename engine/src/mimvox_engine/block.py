@@ -225,6 +225,7 @@ async def _make(
     await backend.prepare()
     _watch()
     began = time.monotonic()
+    backends.UNSAID.set(unsaid := [])
     path = await backend.synthesize(text, lang, str(clip), how)
     elapsed = time.monotonic() - began
     seconds = await aio.run_io(lambda: sf.info(path).duration)
@@ -233,6 +234,7 @@ async def _make(
         "duration_s": round(seconds, 3),
         "elapsed_s": round(elapsed, 3),
         "device": "cpu" if backend.on_cpu() else _device(ctx),
+        **({"unsaid": True} if unsaid else {}),
     }
 
 

@@ -346,7 +346,7 @@ def _speak_language(params: dict[str, Any], segs: list[dict[str, Any]]) -> str:
     return code
 
 
-_STATS = ("timing", "stretched", "overrun", "pushed", "drift_s", "max_push_s")
+_STATS = ("timing", "stretched", "overrun", "pushed", "drift_s", "max_push_s", "unsaid")
 
 
 def _no_separator() -> str:
@@ -471,6 +471,7 @@ def _record(
     to: str | None = None,
     accent_name: str | None = None,
     lines: list[subtitles.Line] | None = None,
+    unsaid: list[str] | None = None,
 ) -> None:
     results.record(
         saved,
@@ -487,6 +488,7 @@ def _record(
             "elapsed_s": elapsed_s,
             "video_path": vfields.get("video_path"),
             **({"segments": results.segments(lines)} if lines is not None else {}),
+            **({"unsaid": unsaid} if unsaid else {}),
             "ai_generated": True,
         },
     )
@@ -743,6 +745,7 @@ async def redub_dub(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
                     target,
                     accent_fields.get("accent"),
                     stats["lines"],
+                    stats["unsaid"],
                 )
             )
             finish(
@@ -885,7 +888,19 @@ async def redub_render(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
             accent_name = extra.get("accent")
             await aio.finish_or_stop(
                 aio.run_io(
-                    _record, saved, voice, path, result_mode, heard_s, elapsed, vfields, to, to, accent_name, lines
+                    _record,
+                    saved,
+                    voice,
+                    path,
+                    result_mode,
+                    heard_s,
+                    elapsed,
+                    vfields,
+                    to,
+                    to,
+                    accent_name,
+                    lines,
+                    extra.get("unsaid"),
                 )
             )
             finish(

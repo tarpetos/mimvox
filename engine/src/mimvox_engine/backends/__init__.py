@@ -6,6 +6,7 @@ from __future__ import annotations
 import abc
 import functools
 import json
+from contextvars import ContextVar
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -15,6 +16,14 @@ from ..i18n import t
 from ..registry import EngineError
 from . import names
 from .needs import Needs
+
+# Of the block being made: gets its text when the speech is too short for it, also after more takes.
+UNSAID: ContextVar[list[str] | None] = ContextVar("mimvox_unsaid", default=None)
+
+
+def may_lack_words(text: str) -> None:
+    if (unsaid := UNSAID.get()) is not None:
+        unsaid.append(text)
 
 
 @dataclass(frozen=True)
