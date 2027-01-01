@@ -80,7 +80,7 @@ class Handler(BaseHTTPRequestHandler):
         global at_work, most, stuck
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         said = body["input"]
-        with (root / "asked.jsonl").open("a") as f:
+        with lock, (root / "asked.jsonl").open("a") as f:
             f.write(json.dumps({**body, "ref_audio": len(base64.b64decode(body["ref_audio"])),
                                 "allowed": self.headers["Authorization"] == KEY}) + "\\n")
         if said == "crash":
@@ -203,7 +203,7 @@ STORY = [
 
 @posix
 def test_of_sixteen_blocks_only_the_one_that_lost_a_sentence_is_made_again(model):
-    lost = " ".join(STORY)
+    lost = " ".join(["together", *STORY])
     (model.weights / "takes.json").write_text(json.dumps({lost: [5.94, 9.2]}))
     texts = [f"together {i}" for i in range(15)] + [lost]
 
