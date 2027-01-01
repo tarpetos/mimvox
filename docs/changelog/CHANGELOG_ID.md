@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* **Tidak ada jendela kesalahan saat Mimvox ditutup lebih awal:** jika Anda menutupnya ketika ia masih mengukur ukuran
+  bagian-bagiannya, Windows dapat menampilkan kesalahan `uv.exe`. Kini tidak lagi.
 * **Napas dots.tts lebih pelan:** model ini sering menarik napas dengan keras di antara dua frasa. Kini Mimvox
   mengecilkan napas seperti itu; napas yang pelan masih bisa terdengar.
 * **Peringatan bahasa berfungsi dalam mode Komersial:** **Bicara** tidak memberi tahu bahwa teks berbahasa lain dari
