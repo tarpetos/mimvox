@@ -425,6 +425,7 @@ class Receiver(Lane):
                         "first": p.first,
                         "reference_text": p.reference_text,
                         "style": p.style,
+                        **({"same_language": True} if p.same_language else {}),
                         **({"convert_steps": accent.steps} if accent else {}),
                     },
                     **({"timbre": str(accent.ref if accent else p.timbre)} if accent or p.timbre else {}),

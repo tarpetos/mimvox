@@ -12,7 +12,7 @@ import math
 from collections import deque
 from collections.abc import Callable, Iterator, Mapping
 from pathlib import Path
-from typing import NamedTuple
+from typing import NamedTuple, TypeVar
 
 from . import aio, backends, reflang, rvc, zsvc
 from .backends import SynthParams, TtsBackend
@@ -22,6 +22,7 @@ from .speeds import FIXED_CHARS, HERE, Speeds
 from .workerproc import short_of_memory
 
 Conversion = rvc.Conversion | zsvc.Conversion
+T = TypeVar("T")
 
 log = logging.getLogger("mimvox.lanes")
 
@@ -513,6 +514,8 @@ class Lanes:
         models. ``urgent``: the work waits for this block, so it goes before those handed over. ``conversion``: what the
         block still needs; it is ``done`` when a receiver did it, and always with a model that takes several blocks at
         once. Cancelling the caller's task cancels the block on every lane."""
+        if backend.asks_language:
+            params = dataclasses.replace(params, same_language=await self._same_language(reference, lang, params, turn))
         together = backend.at_once > 1
         if together or not self.receivers:
             async with zsvc.gpu_turn(None if together else turn):
@@ -901,23 +904,40 @@ class Lanes:
         """A receiver has no Whisper: what the clip says is written down here, once, before the clip goes there."""
         if block.params.reference_text or not block.backend.transcript:
             return
-        if await aio.run_io(reflang.read_sidecar, clip) is None:
-            sig = await aio.run_io(zsvc.ref_sig, clip)
-            if _now() - self._untold.get(sig, -FORGET_S) < FORGET_S:
-                raise Refused("the voice's clip has no transcript")
-            task = self._transcripts.get(clip)
-            if task is None:
-                task = self._transcripts[clip] = aio.spawn(self._transcribe(block, clip), name="lane-transcript")
-                task.add_done_callback(lambda _task: self._transcripts.pop(clip, None))
-            await asyncio.wait({task})
-            if await aio.run_io(reflang.read_sidecar, clip) is None:
-                self._untold[sig] = _now()
-                raise Refused("the voice's clip has no transcript")
+        if await self._told(clip, block.turn, reflang.read_sidecar, detect=False) is None:
+            raise Refused("the voice's clip has no transcript")
+
+    async def _same_language(self, reference: str, lang: str, params: SynthParams, turn: asyncio.Lock | None) -> bool:
+        if params.reference_text:
+            return False
+        clip, spoken = await aio.run_io(reflang.for_output, reference, lang)
+        if spoken is None:
+            spoken = await self._told(clip, turn, lambda wav: reflang.detected(wav)[0], detect=True)
+        return spoken is not None and spoken == reflang.norm(lang)
+
+    async def _told(
+        self, clip: Path, turn: asyncio.Lock | None, read: Callable[[Path], T | None], detect: bool
+    ) -> T | None:
+        """What ``read`` finds written down of the clip, once Whisper listened to it if need be."""
+        if (told := await aio.run_io(read, clip)) is not None:
+            return told
+        sig = await aio.run_io(zsvc.ref_sig, clip)
+        if _now() - self._untold.get(sig, -FORGET_S) < FORGET_S:
+            return None
+        task = self._transcripts.get(clip)
+        if task is None:
+            task = self._transcripts[clip] = aio.spawn(self._transcribe(clip, turn, detect), name="lane-transcript")
+            task.add_done_callback(lambda _task: self._transcripts.pop(clip, None))
+        await asyncio.wait({task})
+        told = await aio.run_io(read, clip)
+        if told is None:
+            self._untold[sig] = _now()
+        return told
 
     @staticmethod
-    async def _transcribe(block: Block, clip: Path) -> None:
-        async with zsvc.gpu_turn(block.turn):
-            await OMNIVOICE.inspect(str(clip), detect=False)
+    async def _transcribe(clip: Path, turn: asyncio.Lock | None, detect: bool) -> None:
+        async with zsvc.gpu_turn(turn):
+            await OMNIVOICE.inspect(str(clip), detect=detect)
 
 
 def _without(ran: float, converting: float) -> float:

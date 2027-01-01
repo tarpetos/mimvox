@@ -101,6 +101,7 @@ async def block_synth(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
         reference_text=_text(given, "reference_text") if given.get("reference_text") else None,
         style=style,
         timbre=Path(timbre) if timbre else None,
+        same_language=given.get("same_language") is True,
         auto_stress=not commercial,
     )
     tts.check_backend_ready(backend)

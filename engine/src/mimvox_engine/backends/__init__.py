@@ -28,6 +28,7 @@ class SynthParams:
     reference_text: str | None = None
     style: str | None = None  # a style mark the model uses, for the whole text
     timbre: str | Path | None = None  # dots.tts: speak in this clip's voice, with the reference's pronunciation
+    same_language: bool = False  # the clip is known to speak the text's language; filled in for ``asks_language``
     auto_stress: bool = True  # False: no Ukrainian stress from HolosTTS's dictionary, whatever the environment says
 
 
@@ -42,6 +43,7 @@ class TtsBackend(abc.ABC):
     copies_accent: bool = True  # False: the reference clip gives only the timbre
     marks: frozenset[str] = frozenset(marks.SPEEDS)
     transcript: bool = False  # clones from the clip and the text said in it
+    asks_language: bool = False  # speaks better when told that the clip is in the text's language
     at_once: int = 1  # requests it works on together
     measured: bool = True  # False: Mimvox has not tested it, so Auto never takes it
     needs: Needs | None = None  # None: any computer Mimvox runs on

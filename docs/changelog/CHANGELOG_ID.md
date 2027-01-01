@@ -21,6 +21,9 @@
 * **Chatterbox berhenti setelah kata terakhir:** setelah sebuah kalimat, model ini sering berlanjut hingga tiga detik
   dengan derau atau kata-kata karangan. Kini Mimvox memotong ucapan pada jeda setelah kata terakhir, dan membuat ulang
   kalimat itu jika tidak ada jeda.
+* **ZONOS3-Mini terdengar tidak terlalu teredam:** satu kalimat bisa terdengar jernih dan kalimat berikutnya teredam.
+  Dengan suara yang rekamannya dalam bahasa teks, kalimat-kalimat kini terdengar jauh lebih seragam. Suara yang membaca
+  bahasa lain, seperti pada kebanyakan sulih suara, terdengar seperti sebelumnya.
 
 ## 0.14.1
 

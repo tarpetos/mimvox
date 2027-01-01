@@ -11608,6 +11608,11 @@
                 ],
                 "description": "A style mark for the whole text",
                 "default": null
+              },
+              "same_language": {
+                "type": "boolean",
+                "description": "The clip is known to speak the language of the text",
+                "default": false
               }
             }
           },

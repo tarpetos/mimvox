@@ -265,6 +265,8 @@ SynthParams(out_path, temperature=0.8, quality="best", duration_factor=1.0, firs
   transformers 5.2, Qwen3-TTS 4.57, dots.tts needs packages of its own) and a worker that loads on first use. Only one of them is loaded at a time, and when the card is still short after `make_room`
   (`no_vram`), `workerproc.stop_idle` ends the idle workers: a released model still leaves its process's CUDA
   context and allocator cache (2.2 GB for OmniVoice's worker).
+- ZONOS3-Mini is told whether the clip speaks the language of the text (`asks_language`): `lanes.py` reads the language Whisper wrote
+  beside the clip, or has it listened to once. Only then is the brightness of the speech fixed; across languages that cost words.
 - A backend says how many blocks it takes together (`at_once`; 16 for ZONOS3-Small, 1 for the others), what computer it
   needs (`needs`: refused elsewhere, and never on the processor) and whether Mimvox measured it (`measured`: `auto` takes
   no other). With `at_once` above 1 `lanes.py` starts that many blocks of a job and keeps their order. Each is
