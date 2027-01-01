@@ -1,6 +1,6 @@
 # Mimvox commercial licence
 
-Valid from 26 December 2026
+Valid from 1 January 2027
 
 ## In short
 
@@ -15,6 +15,8 @@ Valid from 26 December 2026
   make speech, and need no licence.
 - The speech you make in Commercial mode carries your licence number.
 - You answer for the rights to the text and for the consent of every person whose voice you clone.
+- The Mimvox cloud can make long jobs for you. You never have to use it. It costs credits, which you buy apart
+  (section 15).
 
 This summary helps you find your way. The sections below are what counts.
 
@@ -34,8 +36,10 @@ This summary helps you find your way. The sections below are what counts.
 - **Your work** is what you make with Mimvox in Commercial mode, such as speech, subtitles and translations, and
   everything you make from it. A voice itself, meaning a voice file that others can speak with, is not part of it
   (section 4).
-- **Third-party models** are the voice models and other parts by other authors that Mimvox downloads to your computer or
-  that come with it. They are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **Third-party models** are the voice models and other parts by other authors that Mimvox downloads to your computer,
+  that come with it or that the cloud uses. They are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- The **cloud** is the Mimvox cloud: graphics cards that we rent and that make a job you send them from the app.
+  **Credits** are what you pay for these jobs with. Section 15 is about both.
 
 ## 2. What you may do
 
@@ -92,7 +96,9 @@ This summary helps you find your way. The sections below are what counts.
    word stress (HolosTTS). OmniVoice's own licence forbids commercial use. The word stress relies on a language model
    trained on data that is licensed for non-commercial use only. Getting round the switch gives you no right to use
    these parts commercially. So you need at least one of the other voice models: ZONOS3-Mini, dots.tts, VoxCPM2,
-   Chatterbox or Qwen3-TTS. They are free to download in the app, and they are not part of what you pay for.
+   Chatterbox, Qwen3-TTS or ZONOS3-Small. They are free to download in the app, and they are not part of what you pay
+   for. ZONOS3-Small needs Linux and a graphics card of the NVIDIA H100 class, which hardly any home computer has. The
+   cloud uses the same models without OmniVoice, and for it you need none of them on your computer.
 3. **Mimvox itself.** You may not sell it or rent it out, and you may not offer Mimvox as a service, for example a
    website or an API where other people make speech with it. Making speech yourself for a client is allowed. Section 3
    says when the licence can pass to someone else.
@@ -123,9 +129,10 @@ This summary helps you find your way. The sections below are what counts.
    whose owner allowed it.
 2. **The voice.** Clone only your own voice, or the voice of a person who explicitly allowed it. Their permission has to
    cover commercial use. Get it in writing and keep it. A voice and the recordings it was made from are personal data
-   of that person, and in paid work you are responsible for them under data protection law. If the person withdraws the
-   permission, stop making new recordings with the voice and delete the voice and the recordings it was made from. What
-   happens to work you already sold is a matter between you and that person.
+   of that person, and in paid work you are responsible for them under data protection law. If you send the voice to the
+   cloud, the permission has to cover that too. If the person withdraws the permission, stop making new recordings with
+   the voice and delete the voice and the recordings it was made from. What happens to work you already sold is a matter
+   between you and that person.
 3. **Everything else you put in**, such as videos, music and recordings.
 4. **The law and the platform rules** where you sell and publish. In the EU, the AI Act (Regulation (EU) 2024/1689,
    article 50) makes you tell your listeners that speech in the voice of a real person was made by AI, at the latest
@@ -168,16 +175,17 @@ This summary helps you find your way. The sections below are what counts.
 
 1. Mimvox asks our licence server at two moments: when you switch Commercial mode on, and when Mimvox starts with
    Commercial mode chosen. Loading a licence file and moving it to another computer are part of switching it on. In
-   Personal mode it does not ask, unless you load or move a licence. `mimvox-server` asks at the same moments.
+   Personal mode it does not ask, unless you load or move a licence. `mimvox-server` asks at the same moments. What the
+   app sends for the cloud is in section 15.
 2. It sends the licence file (with your name, your number, the date and an internal id), a random id made for the
    computer, the version of the app, and whether you want to move the licence to this computer.
-   It sends no texts, no voices and no files. Like every connection on the internet, the request also shows the server
-   your internet address. "Is it valid?" in "Check a file" opens our website in your browser, with the licence number in
-   the address.
+   With these questions it sends no texts, no voices and no files. Like every connection on the internet, the request
+   also shows the server your internet address. "Is it valid?" in "Check a file" opens our website in your browser, with
+   the licence number in the address.
 3. The first time on a computer needs the internet. After that Commercial mode also works without it: a server that does
    not answer does not turn it off, but a signed answer that the licence was moved or has ended does. If the licence
    file or the server's confirmation is lost or damaged on your computer, Commercial mode stays off there until the
-   server confirms the licence again.
+   server confirms the licence again. The cloud always needs the internet.
 4. We keep your name, email address, order number, licence number, the id of the active computer and the dates that
    belong to them. If the licence ends or is restored, we also keep the date and the reason. We keep the numbers of
    refunded orders. If you send a notice of withdrawal through our page, we keep what you typed there and when. Why we
@@ -188,7 +196,7 @@ This summary helps you find your way. The sections below are what counts.
 ## 9. Price, payment and refunds
 
 1. The price is $29 + the VAT or sales tax of your country. If you buy from Czechia, it is 799 Kč including VAT. You pay
-   it once, and you see the full price before you pay.
+   it once, and you see the full price before you pay. Credits for the cloud are bought apart (section 15).
 2. Stripe handles the payment. The order is sold through Link, a service of Stripe, so Link appears on your receipt and
    answers questions about the payment. We stay the seller and stay responsible for refunds. To withdraw or to ask for
    a refund, write to us or use the page in point 4, not to Link.
@@ -204,8 +212,8 @@ This summary helps you find your way. The sections below are what counts.
 
 ## 10. When the licence ends
 
-1. It ends when everything you paid, with the tax, is paid back to you, because of a refund or because your bank took
-   the payment back. A partial refund does not end it.
+1. It ends when everything you paid for it, with the tax, is paid back to you, because of a refund or because your bank
+   took the payment back. A partial refund does not end it.
 2. Otherwise it lasts for ever, with one exception. We may end it if you seriously break these terms and we can show it.
    Examples: you cloned someone's voice without their permission, used Mimvox for fraud, gave the licence file to
    others, removed the mark on purpose, or sold access to Mimvox.
@@ -227,7 +235,7 @@ This summary helps you find your way. The sections below are what counts.
 1. As far as the law allows, Mimvox comes as it is, without a warranty.
 2. Generated speech can contain mistakes: wrong or missing words, odd stress, noise. Quality differs between languages,
    voices and models. Listen to your work before you sell it. You can try every voice model that Commercial mode allows
-   in Personal mode before you buy.
+   and that your computer can run in Personal mode before you buy.
 3. If you buy as a consumer, the law gives you rights when digital products are faulty, whatever this section says. You
    can report a fault that shows within two years of the purchase. If it shows within the first year, it counts as there
    from the start unless we show otherwise. We have to put it right in a reasonable time, and we provide the updates
@@ -258,13 +266,71 @@ This summary helps you find your way. The sections below are what counts.
 ## 14. Changes to these terms
 
 1. The terms that apply to you are the ones published on the day you bought the licence. A later text does not take
-   anything away from you. You may choose a newer text if you like it better.
+   anything away from you. You may choose a newer text if you like it better. For a pack of credits, section 15 applies
+   as it was published on the day you bought that pack, also if your licence is older.
 2. Earlier texts stay readable in the history of `COMMERCIAL-LICENSE.md` at <https://github.com/tarpetos/mimvox>.
 3. If a part of these terms is not valid, the rest still applies.
 4. The English text is the one that counts. There is no other language version of this licence. A short summary in
    another language on our website does not change it.
 5. The general terms at <https://hevlich.com/terms> fill the gaps. Where they and this licence differ, this licence
    counts for Mimvox.
+
+## 15. The Mimvox cloud and credits
+
+1. **You never have to use the cloud.** It makes long texts, books, dubs and the training of voices, in Commercial mode
+   with an active licence from our website. Nothing goes there unless you send a job from the app. What it makes is your
+   work like any other: these terms apply to it, and the speech carries your licence number. Some things only your own
+   computer can do, such as a dub that keeps the music. The app says so before you send a job.
+2. **What goes there.** The text, media file or recordings of the job, and the voice's name, its clips with what is said
+   in them and its trained voice go to servers that we rent. The files are stored in the EU, and graphics cards in the
+   EU, Iceland, Norway, the United States or Canada make the result. We use all of this only to make what you ordered.
+   What you sent is deleted when the job ends. The result is deleted once your computer has it, or 1 day after the job
+   ends, so fetch it in time and keep your own originals. The clean-up can take up to a day longer, and a file that it
+   misses goes at the latest 23 days after it was sent.
+3. **What we keep.** The licence server gets the licence file, the random id of the computer, the kind, model, language
+   and amount of the work and the sizes of the files. We keep a record of each job for 30 days after it ends: its kind,
+   model, language and amount, its credits and dates, and how it ended. It holds no text, no voice and no recording. Of
+   each pack we keep the order number, the price, the day, the email address you gave when you paid and when you ticked
+   the box of point 5, as long as your licence is valid. 30 days after it ends they are deleted. If we still owe you
+   money for unused credits then, we keep the order number, the price and the day until we have paid it back. More is at
+   <https://hevlich.com/mimvox/privacy>.
+4. **Credits** pay for jobs in the cloud and for nothing else. They belong to your licence number and move with it to
+   another computer. You cannot sell them, pass them to another licence or change them into money, except where this
+   section says that we pay back. Credits that we gave you for free are never paid out.
+5. **Packs.** You buy credits in packs, in advance, in one payment, with no subscription. The price of a pack is the one
+   shown on the page where you buy it, at the moment you buy. You see the full price with the tax before you pay, and
+   the payment works as in section 9. The prices of packs and of jobs can change. The app shows the price of a job in
+   credits before you send it, and that price then stays.
+
+   Before you pay you have to tick a box. With it you ask us to start your jobs as soon as you send them, and you agree
+   to pay for the credits you used if you withdraw from the pack (point 8). After the payment you get an email with the
+   pack, the order number, what you agreed to and these terms.
+6. **When you pay with them.** When you send a job, its credits are set aside. They are charged once a graphics card
+   starts the work. All of them come back if no card becomes free in time, if the job fails, or if you cancel it before
+   it is done. A book is different: of the chapters that are finished by then you pay the price, with the price of the
+   start, and you keep them. The rest comes back. If a finished job has a fault, write to us.
+7. **Credits do not expire** as long as your licence is valid.
+8. **14 days to change your mind.** You can withdraw from the purchase of a pack within 14 days of the day you paid, in
+   the same ways as in section 9. On the page, choose "A pack of credits". Your licence stays valid. You get back the
+   part of the price, with the tax, for the credits that are unused when we make the refund: everything, if you used
+   none. Free credits count as used first, then those of the oldest pack. We can count them once no job of yours is open
+   and your computer has fetched the results, or the time to fetch them is over. The unused credits then leave your
+   balance. After the 14 days we pay unused credits back in the cases of points 9 and 11, and where the law gives you
+   that right.
+9. **When your licence ends,** you can send no more jobs and fetch no more results. Jobs that are open then are
+   cancelled. All credits come back of these jobs, and of finished jobs whose results your computer has not fetched.
+   Within 14 days of the end we pay back the part of the price for the bought credits that are unused, whatever the
+   reason for the end. If the licence is restored before that, you have your credits again and we pay nothing back.
+10. **If a payment is taken back.** If all that you paid for a pack is paid back, for example by your bank or by Stripe,
+    all its credits go, also those you have used. Your balance can then be below zero. Until that is settled you can
+    send no job and buy no pack: write to us.
+11. **What we do not promise.** The time that the app shows is an estimate. A card may not be free, the cloud may be out
+    of reach for a while, and a model, a speed or a kind of job may be taken out. Do not rely on it for a deadline. If we
+    close the cloud for good, we tell you at least 30 days before, by the email address you bought with, and pay back the
+    part of the price for the bought credits that are left. Your licence and Mimvox on your computer do not depend on the
+    cloud.
+12. Get the results of your jobs before you move the licence to another computer: the old one cannot fetch them any
+    more.
 
 ## Form for withdrawing from the purchase
 
@@ -275,6 +341,7 @@ This summary helps you find your way. The sections below are what counts.
 > To: Taras Hevlich, Rostislavova 1362/24, Nusle, 140 00 Praha 4, Czech Republic, mimvox@hevlich.com
 >
 > I hereby give notice that I withdraw from my contract for the supply of this digital content: Mimvox commercial licence
+> / a pack of Mimvox credits (cross out one of them)
 >
 > Ordered on: …
 >
