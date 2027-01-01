@@ -29,7 +29,8 @@ def line(gaps=(0.25, 0.3), said=SENTENCES, floor=hiss):
 
 
 def found(x):
-    return pauses._between(x, SR, [sum(map(str.isalnum, s)) for s in pauses._sentences(TEXT)])
+    gaps = pauses._between(x, SR, [sum(map(str.isalnum, s)) for s in pauses._sentences(TEXT)])
+    return [(g.start, g.end) for g in gaps]
 
 
 def silence(seconds):
@@ -178,17 +179,62 @@ def test_a_line_that_ends_too_early_fills_its_place_without_a_new_take(dub):
     assert stats["lines"][0][1] == pytest.approx(1.0 + 8.75)
 
 
-@pytest.mark.parametrize(("made", "want"), [(3.9, []), (3.75, [3.75 / 4.3]), (2.5, [1 / render.MAX_STRETCH])])
-def test_one_sentence_is_slowed_a_little_and_no_more(dub, made, want):
-    _, stats, asked, rates = dub([{"start": 0.0, "end": 4.3, "text": "x" * 63}], [voice(made)])
+@pytest.mark.parametrize(
+    ("chars", "made", "want"),
+    [
+        (147, 9.1, []),
+        (147, 8.9, [0.89]),
+        (147, 5.0, [1 / render.MAX_STRETCH]),
+        (117, 8.95, [0.895]),  # asked for as slow as it may be, and still too short
+        (117, 5.0, [render.FACTOR_MAX / render.FACTOR_HI]),
+    ],
+)
+def test_one_sentence_is_slowed_a_little_and_no_more(dub, chars, made, want):
+    _, stats, asked, rates = dub([{"start": 0.0, "end": 10.0, "text": "x" * chars}], [voice(made)])
+    assert asked[0][1] == (1.0 if chars == 147 else render.FACTOR_MAX)
     assert rates == pytest.approx(want, abs=0.001)
     assert (stats["stretched"], len(asked)) == (len(want), 1)
 
 
 def test_the_speed_the_user_chose_stays():
-    assert render.slow_rate(3.0, 0.8, 4.0, 4.5, 0.8) == pytest.approx(1 / render.MAX_STRETCH)
-    assert render.slow_rate(3.0, 1.0, 4.0, 4.5, 0.8) == 1.0
-    assert render.slow_rate(3.9, 1.0, 4.0, 4.5, 1.0) == 1.0
+    assert render.slow_rate(3.0, 0.8, 4.5, 0.8) == pytest.approx(1 / render.MAX_STRETCH)
+    assert render.slow_rate(3.0, 1.0, 4.5, 0.8) == pytest.approx(1 / (0.8 * render.FACTOR_HI))
+    assert render.slow_rate(3.0, 1.2, 4.5, 0.8) == 1.0
+
+
+# The first line of a dub by OmniVoice: the letters of its sentences, and when it speaks; three pauses have a breath.
+LETTERS = (32, 45, 34, 49, 38)
+SPEAKS = [(0.0, 2.91), (3.5, 7.49), (8.22, 10.59), (11.47, 12.9), (13.9, 15.08), (15.22, 16.21), (16.95, 19.73)]
+BREATHS = [(7.94, 7.96), (11.06, 11.24), (16.61, 16.62)]
+BREATHED = " ".join("A" + "b" * (n - 1) + "." for n in LETTERS)
+
+
+def breathed(db=-48.0):
+    x = hiss(19.73)
+    for parts, loud in ((SPEAKS, -20.0), (BREATHS, db)):
+        for a, b in parts:
+            x[round(a * SR) : round(b * SR)] = voice(b - a, loud)[: round(b * SR) - round(a * SR)]
+    return x
+
+
+def test_a_breath_does_not_split_a_pause():
+    gaps = pauses._between(breathed(), SR, list(LETTERS))
+    assert [(g.start, g.end) for g in gaps] == [(2.91, 3.5), (7.49, 8.22), (10.59, 11.47), (16.21, 16.95)]
+    assert [g.longest[0] for g in gaps] == [2.91, 7.49, 10.59, 16.21]
+    assert pauses._between(breathed(db=-35.0), SR, list(LETTERS)) is None
+    y = pauses.spread(breathed(), SR, BREATHED, 22.1, [])
+    assert len(y) / SR == pytest.approx(19.73 + (1.2 - 0.59) + (1.2 - 0.73) + (1.2 - 0.88) + (1.2 - 0.74), abs=0.02)
+
+
+@pytest.mark.parametrize("db", [-48.0, -35.0])
+def test_a_line_asked_for_as_slow_as_it_may_be_still_fills_its_place(dub, db):
+    text = BREATHED + " " * (246 - len(BREATHED))
+    segs = [{"start": 0.0, "end": 22.1, "text": text}, {"start": 22.82, "end": 24.4, "text": "The next line is here."}]
+    _, stats, asked, rates = dub(segs, [breathed(db), voice(1.58)])
+    assert asked[0][1] == render.FACTOR_MAX
+    assert stats["lines"][0][1] == pytest.approx(22.1, abs=0.6)
+    assert stats["lines"][1][0] == 22.82
+    assert rates == ([] if db == -48.0 else [pytest.approx(19.73 / 22.1, abs=0.001)])
 
 
 def level(x):

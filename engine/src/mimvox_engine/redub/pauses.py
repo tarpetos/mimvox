@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import itertools
+from typing import NamedTuple
 
 import numpy as np
 
@@ -13,12 +14,23 @@ MOST_S = 1.2  # a pause is made no longer, unless the original has a longer one 
 LEAST_S = 0.15  # a closed consonant is shorter
 HUSH_S = 0.1  # from here on a quiet stretch does not count as speech
 QUIET_DB = 30.0  # below the loud speech
+BREATH_DB = 20.0  # the same: what stays below is no speech (breaths: 25 to 30), and the pause goes on
 STEP_S = 0.01
 FADE_S = 0.02
 # Of 325 ends of sentences half were within 6 % of where the letters put them. Two pauses as near as each other: unsure.
 NEAR_S, NEAR = 0.4, 0.15
 APART_S = 0.5
 Starts = list[tuple[float, float]]
+
+
+class _Pause(NamedTuple):
+    start: float
+    end: float
+    places: list[tuple[float, float]]  # its quiet places, a breath between each two
+
+    @property
+    def longest(self) -> tuple[float, float]:
+        return max(self.places, key=lambda p: p[1] - p[0])
 
 
 def _sentences(text: str) -> list[str]:
@@ -49,45 +61,59 @@ def spread(x: np.ndarray, sr: int, text: str, place_s: float, starts: Starts) ->
         return x
     known = len(starts) == len(found)
     out, at, added = [], 0, 0.0
-    for k, (a, b) in enumerate(found):
-        want = starts[k][0] - b - added if known else (spare - added) / (len(found) - k)
-        most = max(MOST_S, starts[k][1] if known else 0.0) - (b - a)
+    for k, gap in enumerate(found):
+        want = starts[k][0] - gap.end - added if known else (spare - added) / (len(found) - k)
+        most = max(MOST_S, starts[k][1] if known else 0.0) - (gap.end - gap.start)
         more = min(want, most, spare - added)
         if more < STEP_S:
             continue
-        first, pause, after = _pause(x, sr, a, b, round(more * sr))
+        first, pause, after = _pause(x, sr, *gap.longest, round(more * sr))
         out += [x[at:first], pause]
         at, added = after, added + more
     return np.concatenate([*out, x[at:]]).astype(np.float32) if out else x
 
 
-def _between(x: np.ndarray, sr: int, letters: list[int]) -> list[tuple[float, float]] | None:
-    """The pause after every sentence but the last, as (start, end) in seconds."""
-    quiet = _quiet(x, sr)
-    speech = [a - sum(d - c for c, d in quiet[:i]) for i, (a, _) in enumerate(quiet)]  # before each of them
-    whole = len(x) / sr - sum(b - a for a, b in quiet)
-    out: list[tuple[float, float]] = []
+def _between(x: np.ndarray, sr: int, letters: list[int]) -> list[_Pause] | None:
+    """The pause after every sentence but the last."""
+    hushed, ends = 0.0, []
+    for p in _quiet(x, sr):
+        before = p.start - hushed
+        hushed += sum(b - a for a, b in p.places)
+        if p.longest[1] - p.longest[0] >= LEAST_S:
+            ends.append((before, p.end - hushed, p))  # the speech up to its start and up to its end
+    whole = len(x) / sr - hushed
+    out: list[_Pause] = []
     at = 0.0
     for k, n in enumerate(letters[:-1]):
         length = (whole - at) * n / sum(letters[k:])
-        ends = [(abs(s - at - length), s, p) for s, p in zip(speech, quiet, strict=True) if s > at]
-        ends = sorted(e for e in ends if e[2][1] - e[2][0] >= LEAST_S)
-        if not ends or ends[0][0] > max(NEAR_S, NEAR * length):
+        near = sorted((abs(before - at - length), i) for i, (before, _, _) in enumerate(ends) if before > at)
+        if not near or near[0][0] > max(NEAR_S, NEAR * length):
             return None
-        if len(ends) > 1 and ends[1][0] < ends[0][0] + APART_S:
+        if len(near) > 1 and near[1][0] < near[0][0] + APART_S:
             return None
-        _, at, pause = ends[0]
+        _, at, pause = ends[near[0][1]]
         out.append(pause)
     return out
 
 
-def _quiet(x: np.ndarray, sr: int) -> list[tuple[float, float]]:
+def _quiet(x: np.ndarray, sr: int) -> list[_Pause]:
     step = int(sr * STEP_S)
     whole = x[: len(x) // step * step].reshape(-1, step)
     level = 10 * np.log10(np.mean(whole.astype(np.float64) ** 2, axis=1) + 1e-12)
-    quiet = np.concatenate([[False], level < np.percentile(level, 90) - QUIET_DB, [False]])
-    edges = np.flatnonzero(np.diff(quiet.astype(np.int8)))
-    return [(a * step / sr, b * step / sr) for a, b in edges.reshape(-1, 2) if (b - a) * STEP_S >= HUSH_S]
+    level -= np.percentile(level, 90)
+    edges = np.flatnonzero(np.diff(np.concatenate([[0], level < -QUIET_DB, [0]])))
+    out: list[_Pause] = []
+    last = 0
+    for a, b in edges.reshape(-1, 2).tolist():
+        if (b - a) * STEP_S < HUSH_S:
+            continue
+        place = (a * step / sr, b * step / sr)
+        if out and level[last:a].max() < -BREATH_DB:
+            out[-1] = _Pause(out[-1].start, place[1], [*out[-1].places, place])
+        else:
+            out.append(_Pause(*place, [place]))
+        last = b
+    return out
 
 
 def _pause(x: np.ndarray, sr: int, a: float, b: float, n: int) -> tuple[int, np.ndarray, int]:
