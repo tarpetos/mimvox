@@ -703,7 +703,7 @@
             {
               "sel": "install-native_accent",
               "name": "Install Native accent",
-              "what": "Installs the module this needs, about 1.1 GB. The engine stops while it installs and starts again by itself. A trained voice needs Voice training instead, about 5.3 GB.",
+              "what": "Installs the module this needs, about 1.1 GB. The engine stops while it installs and starts again by itself. A trained voice needs Voice training instead, 5 to 10 GB.",
               "go": "edit-installing"
             }
           ]
@@ -1002,7 +1002,7 @@
             {
               "sel": "install-line-training-go",
               "name": "Install Voice training",
-              "what": "**Voice match** needs the Voice training module, about 5.3 GB. This installs it.",
+              "what": "**Voice match** needs the Voice training module, 5 to 10 GB. This installs it.",
               "more": "edit#modules"
             }
           ]

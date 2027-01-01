@@ -388,8 +388,13 @@ fn dialog(p: &Palette, title: &str) -> El {
         .child(text(title.to_owned()).font(ty::TITLE).color(p.text))
 }
 
+/// Tests keep the path that no Windows drive has: a press on Run setup must not make a folder.
+pub(super) const DEMO_DATA: &str =
+    if cfg!(all(windows, not(test))) { r"C:\Mimvox" } else { "/home/me/.local/share/mimvox" };
+const DEMO_TARGET: &str = if cfg!(all(windows, not(test))) { r"D:\Voices\mimvox" } else { "/mnt/d/Voices/mimvox" };
+
 pub fn demo(s: &mut AppState) {
-    s.shell.data_dir = FullPath::given("/home/me/.local/share/mimvox").expect("a full path");
+    s.shell.data_dir = FullPath::given(DEMO_DATA).expect("a full path");
     s.relocate.free = Some((s.shell.data_dir.clone(), Some(84_600_000_000)));
 }
 
@@ -400,7 +405,7 @@ pub fn scenes() -> &'static [super::Scene] {
 pub fn scene_confirm(s: &mut AppState) {
     super::settings::scene_data(s);
     let facts = Facts { size: Some(31_400_000_000), free: Some(212_000_000_000), done: true };
-    s.relocate.phase = Phase::Confirm { target: FullPath::given("/mnt/d/Voices/mimvox").expect("a full path"), facts };
+    s.relocate.phase = Phase::Confirm { target: FullPath::given(DEMO_TARGET).expect("a full path"), facts };
 }
 
 /// The dialog for the new folder is open: nothing covers the window.

@@ -157,6 +157,8 @@ footer .checked { margin-left: auto; }
   .toc { display: none; }
 }
 @media (max-width: 820px) {
+  th { white-space: normal; }
+  th, td { padding: 10px; }
   :root { --top: 108px; }
   header.top nav { display: none; }
   header.top .bar { flex-wrap: wrap; align-content: center; gap: 8px 14px; padding: 0 18px; }

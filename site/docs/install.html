@@ -101,17 +101,18 @@
       <p>Setup finds the graphics card by itself and shows it on the same card. Without one it says that training would take many hours; a quick voice, made without training, still works.</p>
 
       <h2 id="parts">Choose the parts to install</h2>
-      <p>You need the speech engine, which is always installed, and at least one of the six voice-cloning models. Most parts are ticked at first. <strong>Only what is required</strong> keeps the speech engine and one voice-cloning model; <strong>Everything</strong> ticks all again. Whatever you leave out can be added later.</p>
+      <p>You need the speech engine, which is always installed, and at least one of the voice-cloning models. Of those only OmniVoice is ticked at first; most other parts are. <strong>Only what is required</strong> keeps the speech engine and one voice-cloning model; <strong>Everything</strong> ticks all but ZONOS3-Small. That model needs Linux and a very large graphics card. Where your computer cannot run it, it is greyed out; the <a href="commercial-mode#cloud">Mimvox cloud</a> runs it for any computer. Whatever else you leave out can be added later.</p>
+      <p>If only the <a href="commercial-mode#cloud">Mimvox cloud</a> is to make your speech, tick <strong>No voice model now</strong>. This computer then makes no speech until you install a model. That takes 7 to 10 GB with an NVIDIA card. A dub in the cloud does not need <strong>Translation</strong> here either.</p>
       <aside class="note tip">
-        <p><strong>Not sure what to take?</strong> Press <strong>Only what is required</strong>. That is about 13 GB with OmniVoice, which speaks all 70 languages. On a computer with a 4 GB card or 8 GB of RAM, take Chatterbox instead: tick it, then untick OmniVoice.</p>
+        <p><strong>Not sure what to take?</strong> Press <strong>Only what is required</strong>. That is 10 to 13 GB with an NVIDIA card and OmniVoice, which speaks all 70 languages. On a computer with a 4 GB card or 8 GB of RAM, take Chatterbox instead: tick it, then untick OmniVoice.</p>
       </aside>
 
       <h3 id="voice-parts">The engine and the voice-cloning models</h3>
-      <p>Speak, Book and Edit offer the languages that the installed models speak. For the differences, see <a href="voice-models">Choose a voice model</a>.</p>
+      <p>Speak, Book and Edit offer the languages that the installed models speak. For the differences, see <a href="voice-models">Choose a voice model</a>. The sizes here are for an NVIDIA card. For the sums on every kind of computer, see <a href="requirements#disk">Disk space</a>.</p>
       <div class="table">
         <table>
           <tr><th>Part</th><th>Size (about)</th><th>What it is for</th></tr>
-          <tr><td><strong>Speech engine</strong> (always)</td><td>9.7 GB</td><td>The engine, and Whisper, which writes down speech. The voice models and Edit use them.</td></tr>
+          <tr><td><strong>Speech engine</strong> (always)</td><td>7.1 GB on Windows, 9.7 GB on Linux</td><td>The engine, and Whisper, which writes down speech. The voice models and Edit use them.</td></tr>
           <tr><td><strong>OmniVoice</strong></td><td>3.3 GB</td><td>Voice cloning in 70 languages. It does not work in Commercial mode.</td></tr>
           <tr><td><strong>VoxCPM2</strong></td><td>6.1 GB</td><td>Voice cloning in 30 languages, closest to your voice in other languages.</td></tr>
           <tr><td><strong>Chatterbox</strong></td><td>3.9 GB</td><td>Voice cloning in 23 languages, very close to your voice in English.</td></tr>
@@ -125,7 +126,7 @@
       <div class="table">
         <table>
           <tr><th>Part</th><th>Size (about)</th><th>What it is for</th></tr>
-          <tr><td><strong>Voice training</strong></td><td>5.3 GB</td><td><a href="train">Training a voice</a>, and Voice match and Edit's Convert voice for trained voices.</td></tr>
+          <tr><td><strong>Voice training</strong></td><td>10.2 GB on Windows, 5.3 GB on Linux</td><td><a href="train">Training a voice</a>, and Voice match and Edit's Convert voice for trained voices.</td></tr>
           <tr><td><strong>Translation</strong></td><td>1.6 GB</td><td><a href="dub-video">Translate &amp; dub</a> in Edit.</td></tr>
           <tr><td><strong>Better translation</strong></td><td>5.4 GB</td><td>Fewer mistranslations. Setup installs it only with an NVIDIA, AMD or Intel graphics card.</td></tr>
           <tr><td><strong>Native accent</strong></td><td>1.1 GB</td><td>English with a native accent, and Edit's Convert voice, for voices that are not trained. Shares its file with Chatterbox.</td></tr>

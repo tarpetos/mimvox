@@ -18,7 +18,7 @@
     <a href="https://github.com/tarpetos/mimvox/releases/latest"><img src="../../docs/badges/linux-id-id.svg" alt="Unduh untuk Linux" height="48"></a>
   </p>
   <p><strong>Klon suara Anda sendiri di komputer Anda sendiri, lalu ketik teks dalam salah satu dari 70 bahasa dan dengarkan dengan suara Anda.</strong></p>
-  <p>Gratis untuk penggunaan pribadi · <a href="https://hevlich.com/mimvox/commercial">$29 + PPN sekali bayar</a> untuk pekerjaan berbayar · tanpa akun, tanpa cloud</p>
+  <p>Gratis untuk penggunaan pribadi · <a href="https://hevlich.com/mimvox/commercial">$29 + PPN sekali bayar</a> untuk pekerjaan berbayar · tanpa akun, di komputer Anda sendiri</p>
   <p>Jika Mimvox berguna bagi Anda, <a href="https://github.com/tarpetos/mimvox/stargazers">bintang di GitHub</a> membantu orang lain menemukannya.</p>
 </div>
 
@@ -26,7 +26,7 @@ Mimvox adalah aplikasi desktop. Anda cukup menyeret masuk rekaman yang sudah And
 singkat ke mikrofon; dari situ aplikasi dapat melatih model suara, dan sejak saat itu Anda bisa mengetik teks apa pun
 dalam salah satu dari 70 bahasa lalu mendengarnya diucapkan dengan suara Anda sendiri. Semuanya berjalan di komputer
 Anda, dan, dengan lisensi komersial, di komputer Anda yang lain jika Anda menambahkannya: rekaman, model suara, dan
-ucapan yang dihasilkan tidak pernah diunggah ke tempat lain mana pun.
+ucapan yang dihasilkan tidak diunggah ke tempat lain mana pun, kecuali Anda mengirim tugas ke cloud Mimvox.
 
 <p align="center">
   <img src="../../docs/media/demo.gif" alt="Mimvox: instalasi, suara dari rekaman Anda atau dari bacaan, pelatihan, berbicara, buku audio, dan sulih suara dengan suara Anda sendiri, Studio, dan antrean" width="880">
@@ -69,17 +69,17 @@ Rekaman CMU ARCTIC adalah Copyright (c) 2003 Carnegie Mellon University; lisensi
 
 ## Mimvox dan layanan suara cloud
 
-Layanan seperti ElevenLabs membuat ucapan di server mereka; Mimvox membuatnya di komputer Anda. Masing-masing ada harganya:
+Layanan seperti ElevenLabs membuat ucapan di server mereka; Mimvox membuatnya di komputer Anda, kecuali Anda mengirim tugas ke cloud Mimvox. Masing-masing ada harganya:
 
 | | Mimvox | Layanan suara cloud |
 | --- | --- | --- |
-| **Tempat ucapan dibuat** | Di komputer Anda | Di server layanan |
-| **Rekaman dan model suara Anda** | Tetap di disk Anda | Diunggah ke layanan |
+| **Tempat ucapan dibuat** | Di komputer Anda, atau di cloud Mimvox jika Anda mengirim tugas ke sana | Di server layanan |
+| **Rekaman dan model suara Anda** | Tetap di disk Anda, kecuali Anda mengirimnya bersama tugas ke cloud Mimvox | Diunggah ke layanan |
 | **Akun** | Tidak perlu | Perlu |
-| **Internet** | Untuk penyiapan dan pemakaian pertama Normox | Selalu |
-| **Harga** | Gratis untuk penggunaan pribadi; [$29 + PPN sekali bayar](https://hevlich.com/mimvox/commercial) untuk pekerjaan berbayar | Paket bulanan |
-| **Seberapa banyak yang bisa dibuat** | Tanpa batas | Dibatasi oleh paket |
-| **Yang Anda perlukan** | Kartu grafis (disarankan 8 GB) atau Mac Apple Silicon, dan disk 13 GB atau lebih | Peramban |
+| **Internet** | Untuk penyiapan dan pemakaian pertama Normox, dan untuk cloud | Selalu |
+| **Harga** | Gratis untuk penggunaan pribadi; [$29 + PPN sekali bayar](https://hevlich.com/mimvox/commercial) untuk pekerjaan berbayar; tugas di cloud memakai kredit prabayar | Paket bulanan |
+| **Seberapa banyak yang bisa dibuat** | Tanpa batas di komputer Anda | Dibatasi oleh paket |
+| **Yang Anda perlukan** | Kartu grafis (disarankan 8 GB) atau Mac Apple Silicon, dan disk 10 GB atau lebih | Peramban |
 | **Kecepatan** | Bergantung pada perangkat keras Anda; lambat tanpa kartu grafis | Sama di perangkat apa pun |
 | **Kode sumber** | [Tersedia](#lisensi) (PolyForm Noncommercial) | Tertutup |
 
@@ -147,10 +147,10 @@ Saya juga terbuka untuk pekerjaan: Rust, Python, dan ML ucapan. Jika tim Anda se
 | **Impor model RVC** | Sudah punya model RVC atau Applio (`.pth`, opsional `.index`) dari suara Anda sendiri, atau dari seseorang yang telah setuju? **Impor model suara…** mengubahnya, bersama klip pendek yang bersih, menjadi suara terlatih, tanpa pelatihan. |
 | **Dua penggeser** | **Ekspresivitas** dan **Kemiripan suara**. Nilai bawaan yang sudah divalidasi telah diatur; Anda tidak perlu mengubah apa pun lagi. |
 | **API lokal dan MCP** | Aktifkan **Pengaturan** > **API** dan program lain dapat menggunakan Mimvox melalui HTTP: endpoint ucapan dan transkripsi yang kompatibel dengan OpenAI, setiap metode mesin, progres langsung, dan referensi interaktif di `/docs`. `mimvox-mcp` memungkinkan Claude dan asisten AI lain berbicara dengan suara Anda dan membacakan buku. `mimvox-server` menjalankan semuanya tanpa jendela. Lihat [API lokal dan MCP](#api-lokal-dan-mcp). |
-| **Privat sejak dirancang** | Tanpa akun, tanpa cloud, tanpa telemetri. Instalasi mengunduh model satu kali; setelah itu aplikasi bekerja secara offline. Pemakaian pertama Normox mengunduh modelnya (27 MB) dari Hugging Face, dan versi baru aplikasi dapat mengambil model yang lebih baru saat dijalankan. Satu-satunya permintaan lain yang dikirimnya sendiri adalah pemeriksaan versi baru saat dijalankan (bisa dimatikan). Satu pengecualian: dengan lisensi komersial, aplikasi menghubungi server lisensi saat mode Komersial diaktifkan, saat lisensi dimuat atau dipindahkan, dan saat aplikasi dimulai dalam mode itu. Aplikasi mengirim file lisensi (dengan nama dan nomor lisensi Anda), ID komputer acak, versi aplikasi, dan apakah Anda ingin memindahkan lisensi. Jika Anda menambahkan komputer lain untuk membantu (ini memerlukan lisensi komersial), teks yang akan diucapkan, klip suara, dan, kecuali Anda menonaktifkannya, suara terlatih tanpa rekamannya dikirim ke sana melalui koneksi terenkripsi. Server kami hanya memberi tahu kedua komputer alamat satu sama lain; tidak ada teks atau ucapan yang melewatinya. |
+| **Privat sejak dirancang** | Tanpa akun, tanpa telemetri, dan semuanya dibuat di komputer Anda sendiri kecuali Anda mengirim tugas ke cloud. Instalasi mengunduh model satu kali; setelah itu aplikasi bekerja secara offline. Pemakaian pertama Normox mengunduh modelnya (27 MB) dari Hugging Face, dan versi baru aplikasi dapat mengambil model yang lebih baru saat dijalankan. Satu-satunya permintaan lain yang dikirimnya sendiri adalah pemeriksaan versi baru saat dijalankan (bisa dimatikan). Satu pengecualian: dengan lisensi komersial, aplikasi menghubungi server lisensi saat mode Komersial diaktifkan, saat lisensi dimuat atau dipindahkan, dan saat aplikasi dimulai dalam mode itu. Aplikasi mengirim file lisensi (dengan nama dan nomor lisensi Anda), ID komputer acak, versi aplikasi, dan apakah Anda ingin memindahkan lisensi. Jika Anda menambahkan komputer lain untuk membantu (ini memerlukan lisensi komersial), teks yang akan diucapkan, klip suara, dan, kecuali Anda menonaktifkannya, suara terlatih tanpa rekamannya dikirim ke sana melalui koneksi terenkripsi. Server kami hanya memberi tahu kedua komputer alamat satu sama lain; tidak ada teks atau ucapan yang melewatinya. Jika Anda mengirim tugas ke cloud Mimvox (ini memerlukan lisensi komersial dari situs web kami dan kredit prabayar), teks, berkas, atau rekaman tugas itu beserta suaranya dikirim ke server yang kami sewa, dan file lisensi serta ID komputer ke server lisensi kami. Yang dikirim dihapus saat tugas selesai ([privasi](https://hevlich.com/mimvox/privacy)). |
 | **Ditandai sebagai buatan AI** | Setiap suara yang dihasilkan Mimvox membawa tanda di dalam suaranya, dan berkasnya membawa tag “AI-generated with Mimvox”, sehingga ucapan yang dibuat dengannya bisa dibedakan dari rekaman asli. **Pengaturan** > **Periksa file** mencarinya dalam file audio atau video. |
 | **Tekanan kata bahasa Ukraina yang tepat** | Komponen opsional (1,9 GB) membaca bahasa Ukraina dari fonem dengan tekanan yang sudah ditandai: kamus dan tata bahasa kalimat menentukan setiap kata, dan itulah yang diucapkan (HolosTTS). Tanpa komponen ini, bahasa Ukraina diucapkan oleh OmniVoice seperti sebelumnya. |
-| **Lebih banyak model kloning suara** | Lima komponen opsional menambahkan model lain yang bisa dipilih di Bicara dan Buku: VoxCPM2 (6,1 GB, 30 bahasa, paling mendekati suara Anda dalam bahasa lain), Chatterbox (4 GB, 23 bahasa, sangat mirip suara Anda dalam bahasa Inggris), ZONOS3-Mini (2,7 GB, 43 bahasa, bisa berbisik, berteriak, dan terdengar sedih, gembira, atau marah), dots.tts (5,6 GB, 53 bahasa), dan Qwen3-TTS (8,9 GB, 10 bahasa, juga membuat suara baru dari deskripsi). VoxCPM2 sekitar 7 kali lebih lambat daripada OmniVoice, Chatterbox dan Qwen3-TTS sekitar 3 kali, dan dots.tts sekitar 2 kali; ZONOS3-Mini lebih cepat daripada OmniVoice. |
+| **Lebih banyak model kloning suara** | Lima komponen opsional menambahkan model lain yang bisa dipilih di Bicara dan Buku: VoxCPM2 (6,1 GB, 30 bahasa, paling mendekati suara Anda dalam bahasa lain), Chatterbox (4 GB, 23 bahasa, sangat mirip suara Anda dalam bahasa Inggris), ZONOS3-Mini (2,7 GB, 43 bahasa, bisa berbisik, berteriak, dan terdengar sedih, gembira, atau marah), dots.tts (5,6 GB, 53 bahasa), dan Qwen3-TTS (8,9 GB, 10 bahasa, juga membuat suara baru dari deskripsi). VoxCPM2 sekitar 7 kali lebih lambat daripada OmniVoice, Chatterbox dan Qwen3-TTS sekitar 3 kali, dan dots.tts sekitar 2 kali; ZONOS3-Mini lebih cepat daripada OmniVoice. Bagian keenam, ZONOS3-Small (72 GB, 70 bahasa), memerlukan Linux dan kartu grafis sekelas NVIDIA H100. |
 | **Pembaruan dari dalam aplikasi** | Versi baru menampilkan banner: **Perbarui** mengunduhnya, memeriksa tanda tangannya, dan memasangnya saat Anda menutup aplikasi atau menekan **Mulai ulang sekarang** (Windows, macOS, AppImage; `.deb` mendapat tautan ke halaman unduhan). Nomor versi di header membuka jendela **Pembaruan**: setiap versi beserta catatannya, **Periksa pembaruan**, dan versi mana pun untuk dipasang, termasuk versi lama. |
 
 ---
@@ -221,7 +221,8 @@ di prosesor; dengan kartu NVIDIA, penyiapan memasang build CUDA PyTorch untuk AR
 
 - **Penginstal:** Windows `setup.exe` (x64), Linux `.AppImage` dan `.deb` (x64 dan ARM64), serta `.dmg` macOS untuk
   Apple Silicon; setiap [rilis](https://github.com/tarpetos/mimvox/releases/latest) menyediakan semuanya.
-- **Memori video:** disarankan 8 GB atau lebih; dengan 12 GB semua model bisa berjalan.
+- **Memori video:** disarankan 8 GB atau lebih; dengan 12 GB semua model bisa berjalan. Hanya ZONOS3-Small yang
+  memerlukan lebih: kartu sekelas NVIDIA H100.
 - **Kebutuhan tiap model:** puncak pemakaian satu model saat bekerja, diukur di RTX 4070 (Linux) dengan teks 145 kata
   atau rekaman 60 detik; input yang lebih panjang memakan sedikit lebih banyak, dan Windows menyisihkan sebagian memori
   kartu untuk desktop. Angka-angka ini hanya panduan: Mimvox tidak memeriksa apa pun berdasarkan angka ini. Setiap
@@ -263,7 +264,7 @@ di prosesor; dengan kartu NVIDIA, penyiapan memasang build CUDA PyTorch untuk AR
 | **GPU Intel** | **Sudah diuji di Windows, belum di Linux.** Kartu Intel Arc (seri A atau B) atau prosesor Core Ultra dengan grafis Arc, di Windows atau Linux. Instalasi mendeteksinya dan memasang build XPU PyTorch. Selalu perbarui driver grafis Intel; di Linux, instalasi menyebutkan paket Level Zero yang perlu dipasang jika belum ada. RVC (pelatihan suara dan suara hasil pelatihan) juga berjalan di GPU, dan bagian mana pun yang tidak bisa memakai kartu Intel beralih ke prosesor dan aplikasi memberi tahu Anda. |
 | **macOS** | Apple Silicon melalui MPS, divalidasi di MacBook Pro dengan M5 Pro. Mac Intel tidak didukung. |
 | **Hanya prosesor** | Bisa, tetapi lambat: satu kalimat pendek memakan waktu sekitar 1-4 menit. Sekitar 12 GB RAM untuk OmniVoice dan 16 GB untuk VoxCPM2 (sebagai panduan, lihat tabel); dengan 8 GB, Chatterbox bisa berbicara; ZONOS3-Mini paling cepat di sini, sekitar 0,6 detik kerja untuk satu detik ucapan di prosesor desktop (lihat [Platform dan perangkat keras](#platform-dan-perangkat-keras)). |
-| **Ruang disk** | **13 sampai 70 GB** (dengan kartu AMD di Linux 22 sampai 91 GB), tergantung apa yang dipasang: sekitar 13 GB untuk mesin ucapan dan satu model suara, 70 GB dengan semuanya, ditambah ~0,1 GB per suara. Layar penyiapan menampilkan setiap bagian beserta ukurannya. Penyiapan menanyakan lokasi pemasangan (bawaan: folder data aplikasi lokal) dan membutuhkan ruang sebesar itu ditambah 4 GB kosong (`--force` melewati pemeriksaan); `setup --move-to <dir>` memindahkan instalasi yang ada. `runtime/index-tts` dari instalasi lama (IndexTTS, ~19 GB) tidak lagi dipakai: penyiapan menawarkan untuk menghapusnya (`--remove-indextts`). |
+| **Ruang disk** | **7 sampai 10 GB tanpa model suara** (ucapan dibuat oleh [cloud Mimvox](../../docs/usage.md#the-mimvox-cloud), dengan lisensi komersial), **10 sampai 13 GB dengan satu model suara, hingga 70 GB dengan semuanya**, ditambah ~0,1 GB per suara. Angka ini untuk kartu NVIDIA. Mac atau komputer tanpa kartu grafis memerlukan lebih sedikit: 3 sampai 5, 6 sampai 8, dan hingga 58 GB. Kartu AMD di Linux memerlukan lebih banyak: 19, 22, dan 89 GB. ZONOS3-Small tidak termasuk: model ini memerlukan 72 GB lagi dan kartu grafis yang sangat besar (sekelas NVIDIA H100). Layar penyiapan menampilkan setiap bagian beserta ukurannya. Penyiapan menanyakan lokasi pemasangan (bawaan: folder data aplikasi lokal) dan membutuhkan ruang sebesar itu ditambah 4 GB kosong (`--force` melewati pemeriksaan); `setup --move-to <dir>` memindahkan instalasi yang ada. `runtime/index-tts` dari instalasi lama (IndexTTS, ~19 GB) tidak lagi dipakai: penyiapan menawarkan untuk menghapusnya (`--remove-indextts`). |
 | **Mikrofon** | Mikrofon apa pun yang layak; headset atau mikrofon meja berjarak 15-20 cm dari mulut sudah cukup. Lihat [panduan merekam](../../docs/recording-guide.md). |
 | **Jaringan** | Dibutuhkan satu kali, saat instalasi, untuk mengunduh toolchain, runtime, dan model (beberapa GB dari Hugging Face). Pemakaian pertama Normox juga membutuhkannya (27 MB). |
 | **Bahasa** | Ucapan dalam 70 bahasa (bahasa teks diatur di pengaturan). Anda bisa merekam dalam bahasa Inggris; untuk aksen paling alami dalam bahasa lain, klip referensi singkat dalam bahasa itu akan membantu. |
@@ -276,9 +277,9 @@ di prosesor; dengan kartu NVIDIA, penyiapan memasang build CUDA PyTorch untuk AR
    (`setup.exe`), macOS (`.dmg`, Apple Silicon), Linux (`.AppImage`, atau `.deb` untuk Debian dan Ubuntu); Windows untuk
    x64, Linux untuk x64 dan ARM64.
 2. Jalankan Mimvox, pilih apa yang akan dipasang, lalu tekan **Mulai instalasi**. Aplikasi memasang mesin ucapan dan
-   model dengan sendirinya, dengan daftar progres di jendelanya: sekitar 13 GB untuk ucapan dengan satu model kloning
-   suara, sekitar 33 GB jika ditambah pelatihan suara, terjemahan, aksen penutur asli, dan penghapusan musik. Komponen
-   yang tidak dipasang bisa dipasang nanti dengan satu klik, di layar yang membutuhkannya.
+   model dengan sendirinya, dengan daftar progres di jendelanya: sekitar 10 sampai 13 GB untuk ucapan dengan satu model
+   kloning suara, sekitar 30 GB jika ditambah pelatihan suara, terjemahan, aksen penutur asli, dan penghapusan musik.
+   Komponen yang tidak dipasang bisa dipasang nanti dengan satu klik, di layar yang membutuhkannya.
 3. Seret rekaman yang sudah Anda miliki ke **Suara** > **Rekam**, atau pilih preset (atau tempelkan teks Anda sendiri)
    dan bacakan. Mulailah mengetik; **Suara** > **Latih** memberi salinan suara yang lebih mirip.
 

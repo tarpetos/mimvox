@@ -32,7 +32,7 @@ use std::cell::Cell;
 pub(super) use wire::News;
 
 /// Launch day sets this to true.
-pub const OPEN: bool = false;
+pub const OPEN: bool = true;
 
 /// The cloud's machines can keep the music under a dub. False until the licence of the model for it is checked.
 const KEEPS_MUSIC: bool = false;
@@ -1081,7 +1081,7 @@ pub fn balance_line(s: &AppState, p: Palette) -> El {
     let fine = (!is_usable || s.cloud.said.is_none()) && s.cloud.balance.is_none_or(|n| n >= 0);
     let words = words_or_mode(s).map(|said| {
         let said = text(said).role("status").font(ty::LABEL).min_w(0.0).wrap();
-        if fine { with_coin(said, 14.0, p.text) } else { said.color(p.warn) }
+        if fine { with_coin(said.grow(1.0), 14.0, p.text).w_full() } else { said.color(p.warn) }
     });
     let again = || icon_button_if(p, "cloud-refresh", &icons::REFRESH, &t("cloud.refresh"), !s.cloud.asking, refresh);
     let more = || Button::new(t("cloud.buy")).small().icon(&icons::OPEN).key("cloud-buy").on_press_tx(buy).build(p);
@@ -1120,6 +1120,7 @@ pub fn scenes() -> &'static [super::Scene] {
         ("credits-tag-long", |s| scene_tag(s, Some(1_234_567), true)),
         ("credits-tag-unknown", |s| scene_tag(s, None, true)),
         ("speak-where-menu", speak::scene_where_menu),
+        ("speak-where-sold", speak::scene_where_sold),
         ("speak-where-busy", speak::scene_where_busy),
         ("speak-where-small", |s| speak::scene_where_small(s, 60_000)),
         ("speak-where-small-short", |s| speak::scene_where_small(s, 3_000)),
@@ -1257,6 +1258,18 @@ pub(super) fn demo(s: &mut AppState) {
         Some(Prices { rev: 1, workers: vec![1, 3, 8], starter: 300, keep_days: 7, consent: 1, rows, packs: vec![] });
 }
 
+/// The prices of revision 10 of the server's list: the tour in the docs shows them.
+pub(super) fn demo_sold(s: &mut AppState) {
+    let speak = demo_price(serde_json::json!({
+        "kind": Kind::Speak, "model": "zonos", "unit": Unit::Chars, "per_million": [620, 930, 1_240],
+        "base": [25, 50, 75], "min_units": 2_000, "max_units": 1_450_000, "secs_per_unit": 0.0085, "start_s": 330.0,
+    }));
+    if let Some(prices) = &mut s.cloud.prices {
+        (prices.rev, prices.workers, prices.keep_days, prices.rows) = (10, vec![1, 2, 3], 1, vec![speak]);
+    }
+    s.cloud.balance = Some(1_300);
+}
+
 /// As when the job of a book has ended.
 pub(super) fn demo_ended(s: &mut AppState, id: u64) {
     if let Some(known) = run::known(s, id) {
@@ -1308,9 +1321,14 @@ pub(super) fn demo_asked(s: &mut AppState) {
     s.cloud.pricing = Pricing::Asked;
 }
 
-#[cfg(all(test, not(feature = "appstore")))]
+#[cfg(test)]
 pub(super) fn demo_closed(s: &mut AppState) {
     s.cloud.open = false;
+}
+
+#[cfg(all(test, not(feature = "appstore")))]
+pub(super) fn demo_credits(s: &mut AppState) {
+    (s.cloud.open, s.cloud.balance) = (true, Some(5_300));
 }
 
 /// As when the server refused the price of a job.

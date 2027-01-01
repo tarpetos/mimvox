@@ -37,12 +37,12 @@
   <main>
     <article>
       <h1>Choose a voice model</h1>
-      <p class="lede">A voice model is the part of Mimvox that reads a text in your voice. There are six to choose from, and a seventh for Ukrainian. One is enough to start; add another for a language, a style, a small graphics card or paid work.</p>
+      <p class="lede">A voice model is the part of Mimvox that reads a text in your voice. There are six for a normal computer, one more for Ukrainian, and one for very large graphics cards. One is enough to start; add another for a language, a style, a small graphics card or paid work.</p>
 
       <h2 id="which">Which one to pick</h2>
       <ul>
         <li><strong>You want one model for everything:</strong> OmniVoice. It speaks all 70 languages, 64 of them with the status Good in our test, and only ZONOS3-Mini is faster.</li>
-        <li><strong>You need it for paid work:</strong> ZONOS3-Mini, dots.tts, VoxCPM2, Chatterbox or Qwen3-TTS. OmniVoice and HolosTTS do not work in Commercial mode. Check first how well a model speaks <a href="#clarity">your language</a>.</li>
+        <li><strong>You need it for paid work:</strong> ZONOS3-Mini, dots.tts, VoxCPM2, Chatterbox or Qwen3-TTS, or ZONOS3-Small on a computer that can run it or in the <a href="commercial-mode#cloud">Mimvox cloud</a>. OmniVoice and HolosTTS do not work in Commercial mode. Check first how well a model speaks <a href="#clarity">your language</a>.</li>
         <li><strong>You want the most speed, or a whisper or a shout:</strong> ZONOS3-Mini.</li>
         <li><strong>Your voice should stay close to you in another language:</strong> VoxCPM2. It is also the slowest on a graphics card.</li>
         <li><strong>You speak English and want it very close to your voice:</strong> Chatterbox.</li>
@@ -68,6 +68,7 @@
           <tr><td><strong>Chatterbox</strong></td><td>23</td><td>3.9 GB</td><td>2.8×</td><td>Yes</td><td>No</td></tr>
           <tr><td><strong>Qwen3-TTS</strong></td><td>10</td><td>8.9 GB</td><td>2.6×</td><td>Yes</td><td>Yes, from your words</td></tr>
           <tr><td><strong>VoxCPM2</strong></td><td>30</td><td>6.1 GB</td><td>1.1×</td><td>Yes</td><td>Yes, from your words</td></tr>
+          <tr><td><strong>ZONOS3-Small</strong></td><td>70, by its maker's list</td><td>72 GB</td><td>12× on an NVIDIA H100</td><td>Yes</td><td>No</td></tr>
           <tr><td><strong>HolosTTS</strong></td><td>Ukrainian only</td><td>1.5 GB</td><td>not in this test</td><td>No</td><td>No</td></tr>
         </table>
       </div>
@@ -88,6 +89,7 @@
           <tr><td><strong>Chatterbox</strong></td><td>3.2 GB</td><td>5.1 GB</td></tr>
           <tr><td><strong>Qwen3-TTS</strong></td><td>6.4 GB</td><td>6.0 GB</td></tr>
           <tr><td><strong>VoxCPM2</strong></td><td>6.1 GB</td><td>10.9 GB while it loads, also with a card</td></tr>
+          <tr><td><strong>ZONOS3-Small</strong></td><td>80 GB, or 40 GB at lower precision, by its maker's figures. Linux and an NVIDIA H100-class card only</td><td>not measured</td></tr>
           <tr><td><strong>HolosTTS</strong></td><td>1.2 GB (1.9 GB on a GTX 1650)</td><td>2.1 GB</td></tr>
         </table>
       </div>
@@ -114,10 +116,10 @@
       </details>
 
       <h2 id="pick">Pick a model in the app</h2>
-      <p>Open <strong>Speak</strong> and press <strong>Model</strong> in the <strong>Style</strong> panel. The menu shows when two or more voice models are installed, and for Ukrainian also when HolosTTS is. <a href="books">Book</a> and <a href="edit">Edit</a> (Translate &amp; dub and Re-speak) use the same choice.</p>
+      <p>Open <strong>Speak</strong> and press <strong>Model</strong> in the <strong>Style</strong> panel. ZONOS3-Small is always the last one in the menu, marked <strong>Very heavy</strong>. It is greyed out while it is not installed. Where your computer cannot run it, the menu says why. <a href="books">Book</a> and <a href="edit">Edit</a> (Translate &amp; dub and Re-speak) use the same choice.</p>
       <p>Beside each model the menu shows <a href="#clarity">how clearly it speaks</a> the chosen language and its speed: <em>7.8×</em> means 7.8 seconds of speech made in one second on an RTX 4070.</p>
       <ul>
-        <li><strong>Auto</strong> takes the installed model that speaks the chosen language most clearly by our measurements. Of equally clear ones it takes OmniVoice, then the faster one.</li>
+        <li><strong>Auto</strong> takes the installed model that speaks the chosen language most clearly by our measurements. Of equally clear ones it takes OmniVoice, then the faster one. It never takes ZONOS3-Small on this computer.</li>
         <li><strong>A model picked by name</strong> is used always. The language list then shows only its languages. In Edit, a model that does not speak the language falls back to Auto.</li>
         <li><strong>HolosTTS</strong> reads Ukrainian by itself once it is installed. Pick <strong>Auto</strong> or another model in the menu to change that.</li>
       </ul>
@@ -162,7 +164,7 @@
       </ul>
 
       <h2 id="commercial">Models for paid work</h2>
-      <p>In Commercial mode you can use ZONOS3-Mini, dots.tts, VoxCPM2, Chatterbox and Qwen3-TTS. OmniVoice, voices designed with it, and HolosTTS are greyed out. You can install and try all five in Personal mode before you pay; what you make while trying stays non-commercial. More in <a href="commercial-mode">Commercial mode and the licence</a>.</p>
+      <p>In Commercial mode you can use ZONOS3-Mini, dots.tts, VoxCPM2, Chatterbox and Qwen3-TTS, and ZONOS3-Small in the <a href="commercial-mode#cloud">cloud</a> or on a computer that can run it. OmniVoice, voices designed with it, and HolosTTS are greyed out. You can install and try all that your computer can run in Personal mode before you pay; what you make while trying stays non-commercial. More in <a href="commercial-mode">Commercial mode and the licence</a>.</p>
 
       <h2 id="problems">When a model does not run</h2>
       <p><strong>Not enough memory.</strong> When a model does not fit in the memory that is free, it is unloaded, and the app names the model and says what was short. Close programs that use the graphics card or a lot of memory and try again, or pick another model.</p>

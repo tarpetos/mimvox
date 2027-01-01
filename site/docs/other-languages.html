@@ -54,7 +54,7 @@
       <ul>
         <li><strong>For any language:</strong> <a href="#clip">add a clip in that language</a>. This gives the most natural result.</li>
         <li><strong>For English:</strong> use <a href="#native">the native American accent</a>. You do not have to record anything.</li>
-        <li><strong>With another model:</strong> ZONOS3-Mini takes only the sound of your voice from the clip and reads with the accent of the language. HolosTTS does the same for Ukrainian. See <a href="voice-models">Choose a voice model</a>.</li>
+        <li><strong>With another model:</strong> HolosTTS reads Ukrainian with a Ukrainian accent whatever the clip. ZONOS3-Mini does it for English. In other languages it may read so that nobody understands it when the voice has no clip in that language; the app then warns you. See <a href="voice-models">Choose a voice model</a>.</li>
       </ul>
 
       <h2 id="clip">Add a clip in the other language</h2>
@@ -63,7 +63,7 @@
       <h2 id="example">Example: Ukrainian with a voice recorded in English</h2>
       <ol class="steps">
         <li>Pick your English voice at the top right.</li>
-        <li>Open <strong>Speak</strong> and set <strong>Language</strong> to <strong>Ukrainian</strong>. A hint appears: <em>Voice recorded in English: timbre kept, a Ukrainian reference clip improves the accent.</em> (Timbre is the sound of your voice.) With HolosTTS or ZONOS3-Mini there is no such hint, because they take no accent from the clip.</li>
+        <li>Open <strong>Speak</strong> and set <strong>Language</strong> to <strong>Ukrainian</strong>. A hint appears: <em>Voice recorded in English: timbre kept, a Ukrainian reference clip improves the accent.</em> (Timbre is the sound of your voice.) With HolosTTS there is no such hint, because it takes no accent from the clip. With ZONOS3-Mini the hint is a warning: it may read the text so that nobody understands it.</li>
         <li>Paste the text:
           <pre><code>Сьогодні вранці я вийшов на прогулянку вздовж річки. Повітря було свіже, а небо ясне, і я подумав, що це слушний момент записати свій голос.</code></pre></li>
         <li>Press <strong>Generate</strong>. The result sounds like you, with a slight English accent.</li>

@@ -18,14 +18,15 @@
     <a href="https://github.com/tarpetos/mimvox/releases/latest"><img src="../../docs/badges/linux-es-es.svg" alt="Descargar para Linux" height="48"></a>
   </p>
   <p><strong>Clona tu propia voz en tu propio equipo; luego escribe texto en cualquiera de 70 idiomas y escúchalo con tu voz.</strong></p>
-  <p>Gratis para uso personal · <a href="https://hevlich.com/mimvox/commercial">29 $ + IVA una sola vez</a> para trabajo remunerado · sin cuenta, sin nube</p>
+  <p>Gratis para uso personal · <a href="https://hevlich.com/mimvox/commercial">29 $ + IVA una sola vez</a> para trabajo remunerado · sin cuenta, en tu propio equipo</p>
   <p>Si Mimvox te resulta útil, <a href="https://github.com/tarpetos/mimvox/stargazers">una estrella en GitHub</a> ayuda a que otras personas lo encuentren.</p>
 </div>
 
 Mimvox es una aplicación de escritorio. Arrastras grabaciones que ya tienes o lees al micrófono un texto breve guiado;
 con eso la aplicación puede entrenar un modelo de voz, y a partir de ese momento escribes cualquier texto en uno de 70
 idiomas y lo escuchas con tu propia voz. Todo se ejecuta en tu equipo, y, con la licencia comercial, en tus otros
-equipos si los añades: tus grabaciones, tus modelos de voz y el habla generada nunca se suben a ninguna otra parte.
+equipos si los añades: tus grabaciones, tus modelos de voz y el habla generada no se suben a ninguna otra parte, salvo
+que envíes un trabajo a la nube de Mimvox.
 
 <p align="center">
   <img src="../../docs/media/demo.gif" alt="Mimvox: instalación, una voz a partir de tus grabaciones o de una lectura, entrenamiento, habla, un audiolibro y doblaje con tu propia voz, Estudio y la cola" width="880">
@@ -68,17 +69,17 @@ modificado (cinco grabaciones unidas con pausas cortas).
 
 ## Mimvox y los servicios de voz en la nube
 
-Servicios como ElevenLabs generan la voz en sus servidores; Mimvox la genera en tu equipo. Cada opción tiene su precio:
+Servicios como ElevenLabs generan la voz en sus servidores; Mimvox la genera en tu equipo, salvo que envíes un trabajo a la nube de Mimvox. Cada opción tiene su precio:
 
 | | Mimvox | Un servicio de voz en la nube |
 | --- | --- | --- |
-| **Dónde se genera la voz** | En tu equipo | En los servidores del servicio |
-| **Tus grabaciones y tu modelo de voz** | Se quedan en tu disco | Se suben al servicio |
+| **Dónde se genera la voz** | En tu equipo, o en la nube de Mimvox si envías allí un trabajo | En los servidores del servicio |
+| **Tus grabaciones y tu modelo de voz** | Se quedan en tu disco, salvo que los envíes con un trabajo a la nube de Mimvox | Se suben al servicio |
 | **Cuenta** | Ninguna | Necesaria |
-| **Internet** | Para la instalación y el primer uso de Normox | Siempre |
-| **Precio** | Gratis para uso personal; [29 $ + IVA una sola vez](https://hevlich.com/mimvox/commercial) para trabajo remunerado | Un plan mensual |
-| **Cuánto puedes generar** | Sin límite | Un límite según el plan |
-| **Qué necesitas** | Una tarjeta gráfica (se recomiendan 8 GB) o un Mac con Apple Silicon, y 13 GB de disco o más | Un navegador |
+| **Internet** | Para la instalación y el primer uso de Normox, y para la nube | Siempre |
+| **Precio** | Gratis para uso personal; [29 $ + IVA una sola vez](https://hevlich.com/mimvox/commercial) para trabajo remunerado; un trabajo en la nube cuesta créditos prepagados | Un plan mensual |
+| **Cuánto puedes generar** | Sin límite en tu equipo | Un límite según el plan |
+| **Qué necesitas** | Una tarjeta gráfica (se recomiendan 8 GB) o un Mac con Apple Silicon, y 10 GB de disco o más | Un navegador |
 | **Velocidad** | Depende de tu hardware; lenta sin tarjeta gráfica | La misma en cualquier dispositivo |
 | **Código fuente** | [Disponible](#licencia) (PolyForm Noncommercial) | Cerrado |
 
@@ -146,10 +147,10 @@ También estoy abierto a ofertas de trabajo: Rust, Python y ML de voz. Si tu equ
 | **Importa un modelo RVC** | ¿Ya tienes un modelo RVC o de Applio (`.pth`, `.index` opcional) de tu propia voz, o de alguien que dio su consentimiento? **Importar modelo de voz…** lo convierte, junto con un clip corto y limpio, en una voz entrenada, sin entrenar nada. |
 | **Dos controles deslizantes** | **Expresividad** y **Similitud de voz**. Los valores predeterminados validados ya están configurados; no necesitas tocar nada más. |
 | **API local y MCP** | Activa **Ajustes** > **API** y otros programas usarán Mimvox por HTTP: endpoints de voz y transcripción compatibles con OpenAI, todos los métodos del motor, el progreso en directo y una referencia interactiva en `/docs`. `mimvox-mcp` permite que Claude y otros asistentes de IA hablen con tu voz y lean libros. `mimvox-server` lo ejecuta todo sin la ventana. Consulta [API local y MCP](#api-local-y-mcp). |
-| **Privado por diseño** | Sin cuenta, sin nube, sin telemetría. La instalación descarga los modelos una sola vez; después, la aplicación funciona sin conexión. El primer uso de Normox descarga sus modelos (27 MB) desde Hugging Face, y una versión nueva de la aplicación puede descargar otros más recientes al iniciarse. La única otra solicitud que hace por su cuenta es comprobar si hay una versión nueva al iniciarse (se puede desactivar). Una excepción: con una licencia comercial, la aplicación consulta el servidor de licencias cuando se activa el modo comercial, cuando se carga o se traslada una licencia y cuando se inicia en ese modo. Envía el archivo de licencia (con tu nombre y tu número de licencia), un identificador aleatorio del ordenador, la versión de la aplicación y si quieres trasladar la licencia. Si añades otro equipo para que ayude (requiere la licencia comercial), recibe los textos que debe leer, el clip de la voz y, salvo que lo desactives, la voz entrenada, sin sus grabaciones, por una conexión cifrada. Un servidor nuestro solo le dice a cada equipo la dirección del otro; ni textos ni voz pasan por él. |
+| **Privado por diseño** | Sin cuenta, sin telemetría, y todo se crea en tu propio equipo, salvo que envíes un trabajo a la nube. La instalación descarga los modelos una sola vez; después, la aplicación funciona sin conexión. El primer uso de Normox descarga sus modelos (27 MB) desde Hugging Face, y una versión nueva de la aplicación puede descargar otros más recientes al iniciarse. La única otra solicitud que hace por su cuenta es comprobar si hay una versión nueva al iniciarse (se puede desactivar). Una excepción: con una licencia comercial, la aplicación consulta el servidor de licencias cuando se activa el modo comercial, cuando se carga o se traslada una licencia y cuando se inicia en ese modo. Envía el archivo de licencia (con tu nombre y tu número de licencia), un identificador aleatorio del ordenador, la versión de la aplicación y si quieres trasladar la licencia. Si añades otro equipo para que ayude (requiere la licencia comercial), recibe los textos que debe leer, el clip de la voz y, salvo que lo desactives, la voz entrenada, sin sus grabaciones, por una conexión cifrada. Un servidor nuestro solo le dice a cada equipo la dirección del otro; ni textos ni voz pasan por él. Si envías un trabajo a la nube de Mimvox (requiere la licencia comercial de nuestra web y créditos prepagados), el texto, el archivo o las grabaciones de ese trabajo y su voz van a servidores que alquilamos, y el archivo de licencia y el identificador del ordenador, a nuestro servidor de licencias. Lo enviado se borra cuando termina el trabajo ([privacidad](https://hevlich.com/mimvox/privacy)). |
 | **Marcado como creado por IA** | Toda la voz que genera Mimvox lleva una marca en el sonido, y sus archivos, una etiqueta «AI-generated with Mimvox», así que la voz creada con él se puede distinguir de una grabación real. **Ajustes** > **Comprobar un archivo** la busca en un archivo de audio o vídeo. |
 | **Acento tónico exacto en ucraniano** | Un componente opcional (1,9 GB) lee el ucraniano a partir de fonemas con el acento marcado: un diccionario y la gramática de la oración deciden cada palabra, y eso es lo que se pronuncia (HolosTTS). Sin él, el ucraniano lo habla OmniVoice como antes. |
-| **Más modelos de clonación de voz** | Cinco componentes opcionales añaden otros modelos para elegir en Hablar y en Libro: VoxCPM2 (6,1 GB, 30 idiomas, el que más se parece a tu voz en otro idioma), Chatterbox (4 GB, 23 idiomas, muy parecido a tu voz en inglés), ZONOS3-Mini (2,7 GB, 43 idiomas, puede susurrar, gritar y sonar triste, alegre o enfadado), dots.tts (5,6 GB, 53 idiomas) y Qwen3-TTS (8,9 GB, 10 idiomas, también crea voces nuevas a partir de una descripción). VoxCPM2 es unas 7 veces más lento que OmniVoice, Chatterbox y Qwen3-TTS unas 3 veces y dots.tts unas 2 veces; ZONOS3-Mini es más rápido que OmniVoice. |
+| **Más modelos de clonación de voz** | Cinco componentes opcionales añaden otros modelos para elegir en Hablar y en Libro: VoxCPM2 (6,1 GB, 30 idiomas, el que más se parece a tu voz en otro idioma), Chatterbox (4 GB, 23 idiomas, muy parecido a tu voz en inglés), ZONOS3-Mini (2,7 GB, 43 idiomas, puede susurrar, gritar y sonar triste, alegre o enfadado), dots.tts (5,6 GB, 53 idiomas) y Qwen3-TTS (8,9 GB, 10 idiomas, también crea voces nuevas a partir de una descripción). VoxCPM2 es unas 7 veces más lento que OmniVoice, Chatterbox y Qwen3-TTS unas 3 veces y dots.tts unas 2 veces; ZONOS3-Mini es más rápido que OmniVoice. Un sexto componente, ZONOS3-Small (72 GB, 70 idiomas), necesita Linux y una tarjeta gráfica de la clase NVIDIA H100. |
 | **Actualizaciones desde la propia aplicación** | Cuando hay una versión nueva aparece un aviso: **Actualizar** la descarga, comprueba su firma y la instala cuando cierras la aplicación o pulsas **Reiniciar ahora** (Windows, macOS, AppImage; con un `.deb` recibes un enlace a la página de descarga). La versión que aparece en la cabecera abre la ventana **Actualizaciones**: cada versión con sus notas, **Buscar actualizaciones** y cualquier versión para instalar, también las anteriores. |
 
 ---
@@ -220,7 +221,8 @@ ARM, probada en una NVIDIA GB10 (voz, traducción y entrenamiento de voz).
 
 - **Instaladores:** `setup.exe` para Windows (x64), `.AppImage` y `.deb` para Linux (x64 y ARM64) y un `.dmg` para macOS
   en Apple Silicon; cada [versión](https://github.com/tarpetos/mimvox/releases/latest) los incluye todos.
-- **Memoria de video:** se recomiendan 8 GB o más; con 12 GB funcionan todos los modelos.
+- **Memoria de video:** se recomiendan 8 GB o más; con 12 GB funcionan todos los modelos. Solo ZONOS3-Small necesita
+  más: una tarjeta de la clase NVIDIA H100.
 - **Lo que ocupa cada modelo:** el pico de un modelo en funcionamiento, medido en una RTX 4070 (Linux) con un texto de
   145 palabras o una grabación de 60 s; las entradas más largas ocupan un poco más, y Windows reserva parte de la
   tarjeta para el escritorio. Estas cifras son solo orientativas: Mimvox no comprueba nada con ellas. Cada modelo
@@ -262,7 +264,7 @@ ARM, probada en una NVIDIA GB10 (voz, traducción y entrenamiento de voz).
 | **GPU Intel** | **Probado en Windows, aún no en Linux.** Una tarjeta Intel Arc (serie A o B) o un procesador Core Ultra con gráficos Arc, en Windows o Linux. La instalación la detecta e instala las compilaciones XPU de PyTorch. Mantén actualizado el controlador gráfico de Intel; en Linux la instalación indica el paquete de Level Zero que hay que instalar cuando falta. RVC (entrenamiento de voz y voces entrenadas) también funciona en la GPU, y cualquier parte que no pueda usar la tarjeta Intel pasa al procesador y la aplicación lo indica. |
 | **macOS** | Apple Silicon mediante MPS, validado en un MacBook Pro con M5 Pro. Los Mac con Intel no son compatibles. |
 | **Solo procesador** | Funciona, pero despacio: una frase corta tarda unos 1-4 minutos. Unos 12 GB de RAM para OmniVoice y 16 GB para VoxCPM2 (orientativo, consulta la tabla); con 8 GB habla Chatterbox; ZONOS3-Mini es aquí el más rápido, con unos 0,6 s de cálculo por segundo de voz en un procesador de escritorio (consulta [Plataformas y hardware](#plataformas-y-hardware)). |
-| **Espacio en disco** | **De 13 a 70 GB** (con una tarjeta AMD en Linux, de 22 a 91 GB), según lo que instales: unos 13 GB para el motor de voz y un modelo de voz, 70 GB con todo, más ~0,1 GB por voz. La pantalla de instalación muestra cada parte con su tamaño. La instalación pregunta dónde instalar (por defecto: la carpeta local de datos de aplicaciones) y necesita ese espacio más 4 GB libres (`--force` omite la comprobación); `setup --move-to <dir>` mueve una instalación existente. El `runtime/index-tts` de una instalación anterior (IndexTTS, ~19 GB) ya no se usa: la instalación ofrece borrarlo (`--remove-indextts`). |
+| **Espacio en disco** | **De 7 a 10 GB sin modelo de voz** (la voz la genera la [nube de Mimvox](../../docs/usage.md#the-mimvox-cloud), con una licencia comercial), **de 10 a 13 GB con un modelo de voz, hasta 70 GB con todo**, más ~0,1 GB por voz. Estas cifras son para una tarjeta NVIDIA. Un Mac o un equipo sin tarjeta gráfica necesita menos: de 3 a 5, de 6 a 8 y hasta 58 GB. Una tarjeta AMD en Linux necesita más: 19, 22 y 89 GB. ZONOS3-Small no está incluido: necesita otros 72 GB y una tarjeta gráfica muy grande (de la clase NVIDIA H100). La pantalla de instalación muestra cada parte con su tamaño. La instalación pregunta dónde instalar (por defecto: la carpeta local de datos de aplicaciones) y necesita ese espacio más 4 GB libres (`--force` omite la comprobación); `setup --move-to <dir>` mueve una instalación existente. El `runtime/index-tts` de una instalación anterior (IndexTTS, ~19 GB) ya no se usa: la instalación ofrece borrarlo (`--remove-indextts`). |
 | **Micrófono** | Cualquier micrófono decente; sirven unos auriculares con micrófono o un micrófono de mesa a 15-20 cm de la boca. Consulta la [guía de grabación](../../docs/recording-guide.md). |
 | **Red** | Se necesita una vez, durante la instalación, para descargar las herramientas de compilación, el entorno de ejecución y los modelos (varios GB desde Hugging Face). El primer uso de Normox también la necesita (27 MB). |
 | **Idioma** | Voz en 70 idiomas (el idioma del texto es un ajuste). Puedes grabar en inglés; para conseguir el acento más natural en otro idioma, ayuda un clip de referencia corto en ese idioma. |
@@ -275,8 +277,8 @@ ARM, probada en una NVIDIA GB10 (voz, traducción y entrenamiento de voz).
    Windows (`setup.exe`), macOS (`.dmg`, Apple Silicon), Linux (`.AppImage`, o `.deb` para Debian y Ubuntu); Windows en
    x64, Linux en x64 y ARM64.
 2. Inicia Mimvox, elige qué instalar y pulsa **Iniciar instalación**. La aplicación instala por sí sola el motor de
-   voz y los modelos, con una lista de progreso en su ventana: unos 13 GB para la voz con un modelo de clonación,
-   unos 33 GB si añades también el entrenamiento de voz, la traducción, el acento nativo y la eliminación de música.
+   voz y los modelos, con una lista de progreso en su ventana: de 10 a 13 GB para la voz con un modelo de clonación,
+   unos 30 GB si añades también el entrenamiento de voz, la traducción, el acento nativo y la eliminación de música.
    Un componente que dejes fuera se instala más tarde con un clic, en la pantalla que lo necesita.
 3. Arrastra a **Voz** > **Grabar** grabaciones que ya tengas, o elige un preajuste (o pega tu propio texto) y léelo.
    Empieza a escribir; **Voz** > **Entrenar** da una copia más fiel de la voz.

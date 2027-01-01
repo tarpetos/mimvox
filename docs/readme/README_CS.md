@@ -18,14 +18,15 @@
     <a href="https://github.com/tarpetos/mimvox/releases/latest"><img src="../../docs/badges/linux-cs-cz.svg" alt="Stáhnout pro Linux" height="48"></a>
   </p>
   <p><strong>Naklonujte si na vlastním počítači vlastní hlas, pak napište text v kterémkoli ze 70 jazyků a poslechněte si ho svým hlasem.</strong></p>
-  <p>Zdarma pro osobní použití · <a href="https://hevlich.com/mimvox/commercial">jednou 29 $ + DPH</a> pro placenou práci · bez účtu, bez cloudu</p>
+  <p>Zdarma pro osobní použití · <a href="https://hevlich.com/mimvox/commercial">jednou 29 $ + DPH</a> pro placenou práci · bez účtu, na vašem vlastním počítači</p>
   <p>Pokud je vám Mimvox užitečný, <a href="https://github.com/tarpetos/mimvox/stargazers">hvězda na GitHubu</a> pomůže dalším lidem ho najít.</p>
 </div>
 
 Mimvox je aplikace pro počítač. Přetáhnete do ní nahrávky, které už máte, nebo přečtete do mikrofonu krátký připravený
 text; aplikace z toho může natrénovat hlasový model a od té chvíle píšete jakýkoli text v kterémkoli ze 70 jazyků a
 slyšíte ho vlastním hlasem. Všechno běží na vašem počítači, a s komerční licencí i na vašich dalších počítačích, pokud
-je přidáte: vaše nahrávky, hlasové modely ani vygenerovaná řeč se nikdy nikam jinam neodesílají.
+je přidáte: vaše nahrávky, hlasové modely ani vygenerovaná řeč se nikam jinam neodesílají, pokud neodešlete úlohu do
+cloudu Mimvox.
 
 <p align="center">
   <img src="../../docs/media/demo.gif" alt="Mimvox: instalace, hlas z vašich nahrávek nebo ze čtení, trénink, řeč, audiokniha a dabing vaším vlastním hlasem, Studio a fronta" width="880">
@@ -68,17 +69,17 @@ nahrávek spojených krátkými pauzami).
 
 ## Mimvox a cloudové hlasové služby
 
-Služby jako ElevenLabs vytvářejí řeč na svých serverech; Mimvox ji vytváří na vašem počítači. Obojí má svou cenu:
+Služby jako ElevenLabs vytvářejí řeč na svých serverech; Mimvox ji vytváří na vašem počítači, pokud neodešlete úlohu do cloudu Mimvox. Obojí má svou cenu:
 
 | | Mimvox | Cloudová hlasová služba |
 | --- | --- | --- |
-| **Kde řeč vzniká** | Na vašem počítači | Na serverech služby |
-| **Vaše nahrávky a hlasový model** | Zůstávají na vašem disku | Nahrávají se do služby |
+| **Kde řeč vzniká** | Na vašem počítači, nebo v cloudu Mimvox, když tam odešlete úlohu | Na serverech služby |
+| **Vaše nahrávky a hlasový model** | Zůstávají na vašem disku, pokud je neodešlete s úlohou do cloudu Mimvox | Nahrávají se do služby |
 | **Účet** | Žádný | Nutný |
-| **Internet** | Při instalaci a prvním použití Normoxu | Stále |
-| **Cena** | Zdarma pro osobní použití; [jednou 29 $ + DPH](https://hevlich.com/mimvox/commercial) pro placenou práci | Měsíční tarif |
-| **Kolik můžete vygenerovat** | Bez omezení | Omezeno tarifem |
-| **Co potřebujete** | Grafickou kartu (doporučeno 8 GB) nebo Mac s Apple Silicon a nejméně 13 GB na disku | Prohlížeč |
+| **Internet** | Při instalaci a prvním použití Normoxu a pro cloud | Stále |
+| **Cena** | Zdarma pro osobní použití; [jednou 29 $ + DPH](https://hevlich.com/mimvox/commercial) pro placenou práci; úloha v cloudu stojí předplacené kredity | Měsíční tarif |
+| **Kolik můžete vygenerovat** | Bez omezení na vašem počítači | Omezeno tarifem |
+| **Co potřebujete** | Grafickou kartu (doporučeno 8 GB) nebo Mac s Apple Silicon a nejméně 10 GB na disku | Prohlížeč |
 | **Rychlost** | Záleží na vašem hardwaru; bez grafické karty pomalá | Stejná na každém zařízení |
 | **Zdrojový kód** | [Dostupný](#licence) (PolyForm Noncommercial) | Uzavřený |
 
@@ -145,10 +146,10 @@ Uvítám také nabídku práce: Rust, Python a strojové učení pro řeč. Poku
 | **Import modelu RVC** | Už máte model RVC nebo Applio (`.pth`, volitelně `.index`) svého hlasu, nebo někoho, kdo souhlasil? **Importovat hlasový model…** z něj a z krátké čisté nahrávky udělá natrénovaný hlas bez tréninku. |
 | **Dva posuvníky** | **Výraznost** a **Podobnost hlasu**. Ověřené výchozí hodnoty jsou už nastavené; na nic jiného nemusíte sahat. |
 | **Místní API a MCP** | Zapněte **Nastavení** > **API** a Mimvox mohou přes HTTP používat i jiné programy: endpointy pro řeč a přepis kompatibilní s OpenAI, všechny metody jádra, živý průběh a interaktivní dokumentace na `/docs`. Díky `mimvox-mcp` může Claude a další asistenti AI mluvit vaším hlasem a číst knihy. `mimvox-server` to vše spustí bez okna. Viz [Místní API a MCP](#místní-api-a-mcp). |
-| **Soukromí od základu** | Žádný účet, žádný cloud, žádná telemetrie. Instalace jednou stáhne modely; potom aplikace funguje offline. První použití Normoxu stáhne jeho modely (27 MB) z Hugging Face a nová verze aplikace může při spuštění stáhnout novější. Kromě toho posílá sama od sebe jediný požadavek: po spuštění zjistí, zda je nová verze (lze vypnout). Jedna výjimka: s komerční licencí se aplikace ptá licenčního serveru, když zapnete komerční režim, když licenci načtete nebo přenesete a když se spustí v komerčním režimu. Posílá soubor s licencí (s vaším jménem a číslem licence), náhodný identifikátor počítače, verzi aplikace a to, zda chcete licenci přenést. Když přidáte další počítač na pomoc (vyžaduje komerční licenci), posílají se mu šifrovaným spojením texty k přečtení, ukázka hlasu a, pokud to nevypnete, natrénovaný hlas bez svých nahrávek. Náš server jen řekne oběma počítačům adresu toho druhého; žádný text ani řeč přes něj nejdou. |
+| **Soukromí od základu** | Žádný účet, žádná telemetrie a vše se vytváří na vašem vlastním počítači, pokud neodešlete úlohu do cloudu. Instalace jednou stáhne modely; potom aplikace funguje offline. První použití Normoxu stáhne jeho modely (27 MB) z Hugging Face a nová verze aplikace může při spuštění stáhnout novější. Kromě toho posílá sama od sebe jediný požadavek: po spuštění zjistí, zda je nová verze (lze vypnout). Jedna výjimka: s komerční licencí se aplikace ptá licenčního serveru, když zapnete komerční režim, když licenci načtete nebo přenesete a když se spustí v komerčním režimu. Posílá soubor s licencí (s vaším jménem a číslem licence), náhodný identifikátor počítače, verzi aplikace a to, zda chcete licenci přenést. Když přidáte další počítač na pomoc (vyžaduje komerční licenci), posílají se mu šifrovaným spojením texty k přečtení, ukázka hlasu a, pokud to nevypnete, natrénovaný hlas bez svých nahrávek. Náš server jen řekne oběma počítačům adresu toho druhého; žádný text ani řeč přes něj nejdou. Když odešlete úlohu do cloudu Mimvox (vyžaduje komerční licenci z našeho webu a předplacené kredity), jdou text, soubor nebo nahrávky této úlohy a její hlas na servery, které si pronajímáme, a soubor s licencí a identifikátor počítače na náš licenční server. Co bylo odesláno, se smaže, když úloha skončí ([soukromí](https://hevlich.com/mimvox/privacy)). |
 | **Označeno jako dílo AI** | Každý hlas, který Mimvox vygeneruje, nese ve zvuku značku a jeho soubory tag „AI-generated with Mimvox“, takže takovou řeč lze odlišit od skutečné nahrávky. **Nastavení** > **Zkontrolovat soubor** ji hledá ve zvukovém souboru nebo videu. |
 | **Přesný ukrajinský přízvuk** | Volitelný modul (1,9 GB) čte ukrajinštinu z fonémů s vyznačeným přízvukem: o každém slově rozhoduje slovník a gramatika věty a přesně to také zazní (HolosTTS). Bez něj ukrajinsky mluví OmniVoice jako dřív. |
-| **Další modely pro klonování hlasu** | Pět volitelných modulů přidává další modely pro Řeč a Knihu: VoxCPM2 (6,1 GB, 30 jazyků, v cizím jazyce se nejvíc drží vašeho hlasu), Chatterbox (4 GB, 23 jazyků, v angličtině velmi věrný), ZONOS3-Mini (2,7 GB, 43 jazyků, umí šeptat, křičet a znít smutně, vesele nebo naštvaně), dots.tts (5,6 GB, 53 jazyků) a Qwen3-TTS (8,9 GB, 10 jazyků, umí i nové hlasy podle popisu). VoxCPM2 je asi 7× pomalejší než OmniVoice, Chatterbox a Qwen3-TTS asi 3× a dots.tts asi 2×; ZONOS3-Mini je rychlejší než OmniVoice. |
+| **Další modely pro klonování hlasu** | Pět volitelných modulů přidává další modely pro Řeč a Knihu: VoxCPM2 (6,1 GB, 30 jazyků, v cizím jazyce se nejvíc drží vašeho hlasu), Chatterbox (4 GB, 23 jazyků, v angličtině velmi věrný), ZONOS3-Mini (2,7 GB, 43 jazyků, umí šeptat, křičet a znít smutně, vesele nebo naštvaně), dots.tts (5,6 GB, 53 jazyků) a Qwen3-TTS (8,9 GB, 10 jazyků, umí i nové hlasy podle popisu). VoxCPM2 je asi 7× pomalejší než OmniVoice, Chatterbox a Qwen3-TTS asi 3× a dots.tts asi 2×; ZONOS3-Mini je rychlejší než OmniVoice. Šestý modul, ZONOS3-Small (72 GB, 70 jazyků), potřebuje Linux a grafickou kartu třídy NVIDIA H100. |
 | **Aktualizace přímo v aplikaci** | Na novou verzi upozorní banner: **Aktualizovat** ji stáhne, ověří její podpis a nainstaluje, až aplikaci zavřete nebo kliknete na **Restartovat hned** (Windows, macOS, AppImage; u `.deb` je odkaz na stránku ke stažení). Číslo verze v záhlaví otevře okno **Aktualizace**: všechny verze s poznámkami, **Zkontrolovat aktualizace** a instalaci kterékoli verze, i starší. |
 
 ---
@@ -218,7 +219,8 @@ překlad a trénink hlasu).
 
 - **Instalační soubory:** pro Windows `setup.exe` (x64), pro Linux `.AppImage` a `.deb` (x64 a ARM64) a pro macOS na
   Apple Silicon `.dmg`; všechny jsou u každého [vydání](https://github.com/tarpetos/mimvox/releases/latest).
-- **Paměť grafické karty:** doporučuje se 8 GB a víc; s 12 GB běží každý model.
+- **Paměť grafické karty:** doporučuje se 8 GB a víc; s 12 GB běží každý model. Jen ZONOS3-Small potřebuje víc: kartu
+  třídy NVIDIA H100.
 - **Kolik který model zabere:** špička jednoho pracujícího modelu, změřená na RTX 4070 (Linux) s textem o 145 slovech
   nebo s nahrávkou dlouhou 60 s; delší vstupy zaberou o něco víc a Windows si část karty nechává pro plochu. Čísla jsou
   jen orientační: Mimvox podle nich nic nekontroluje. Každý model zkusí nejdřív grafickou kartu, pak procesor; model,
@@ -258,7 +260,7 @@ překlad a trénink hlasu).
 | **GPU Intel** | **Vyzkoušeno ve Windows, v Linuxu ještě ne.** Karta Intel Arc (řada A nebo B) nebo procesor Core Ultra s grafikou Arc, ve Windows nebo Linuxu. Instalace ji najde a nainstaluje PyTorch pro XPU. Mějte aktuální grafický ovladač Intel; v Linuxu instalace napíše, který balíček Level Zero doinstalovat, pokud chybí. RVC (trénink a natrénované hlasy) běží také na GPU; část, která kartu Intel použít nemůže, přejde na procesor a aplikace to oznámí. |
 | **macOS** | Apple Silicon přes MPS, ověřeno na MacBooku Pro s M5 Pro. Počítače Mac s procesorem Intel podporované nejsou. |
 | **Jen procesor** | Funguje, ale pomalu: krátká věta trvá asi 1–4 minuty. Asi 12 GB RAM pro OmniVoice a 16 GB pro VoxCPM2 (orientačně, viz tabulka); s 8 GB mluví Chatterbox; nejrychlejší je tu ZONOS3-Mini, na stolním procesoru asi 0,6 s práce na sekundu řeči (viz [Platformy a hardware](#platformy-a-hardware)). |
-| **Místo na disku** | **13 až 70 GB** (s kartou AMD na Linuxu 22 až 91 GB) podle toho, co nainstalujete: asi 13 GB pro hlasové jádro a jeden hlasový model, 70 GB se vším všudy, plus ~0,1 GB na hlas. Instalační obrazovka ukazuje velikost každé části. Instalace se zeptá na umístění (výchozí je místní složka s daty aplikací) a potřebuje tolik místa plus 4 GB volné (`--force` kontrolu přeskočí); `setup --move-to <dir>` přesune existující instalaci. Složka `runtime/index-tts` ze starší instalace (IndexTTS, ~19 GB) se už nepoužívá: instalace nabídne její smazání (`--remove-indextts`). |
+| **Místo na disku** | **7 až 10 GB bez hlasového modelu** (řeč vytváří [cloud Mimvox](../../docs/usage.md#the-mimvox-cloud), s komerční licencí), **10 až 13 GB s jedním hlasovým modelem, až 70 GB se vším všudy**, plus ~0,1 GB na hlas. Tato čísla platí pro kartu NVIDIA. Mac nebo počítač bez grafické karty potřebuje méně: 3 až 5, 6 až 8 a nejvýše 58 GB. Karta AMD na Linuxu potřebuje více: 19, 22 a 89 GB. ZONOS3-Small se do toho nepočítá: potřebuje dalších 72 GB a velmi velkou grafickou kartu (třídy NVIDIA H100). Instalační obrazovka ukazuje velikost každé části. Instalace se zeptá na umístění (výchozí je místní složka s daty aplikací) a potřebuje tolik místa plus 4 GB volné (`--force` kontrolu přeskočí); `setup --move-to <dir>` přesune existující instalaci. Složka `runtime/index-tts` ze starší instalace (IndexTTS, ~19 GB) se už nepoužívá: instalace nabídne její smazání (`--remove-indextts`). |
 | **Mikrofon** | Jakýkoli slušný mikrofon; stačí náhlavní souprava nebo stolní mikrofon 15–20 cm od úst. Viz [průvodce nahráváním](../../docs/recording-guide.md). |
 | **Síť** | Je potřeba jednou, při instalaci, ke stažení nástrojů, běhového prostředí a modelů (několik GB z Hugging Face). Potřebuje ji i první použití Normoxu (27 MB). |
 | **Jazyk** | Řeč v 70 jazycích (jazyk textu se nastavuje). Nahrávat můžete anglicky; nejpřirozenějšímu akcentu v jiném jazyce pomůže krátká referenční nahrávka v tomto jazyce. |
@@ -271,7 +273,7 @@ překlad a trénink hlasu).
    [nejnovějšího vydání](https://github.com/tarpetos/mimvox/releases/latest): Windows (`setup.exe`), macOS (`.dmg`,
    Apple Silicon), Linux (`.AppImage`, nebo `.deb` pro Debian a Ubuntu); Windows na x64, Linux na x64 a ARM64.
 2. Spusťte Mimvox, vyberte, co nainstalovat, a klikněte na **Spustit instalaci**. Aplikace sama nainstaluje hlasové
-   jádro a modely a v okně ukazuje průběh: asi 13 GB pro řeč s jedním modelem pro klonování hlasu, asi 33 GB i s
+   jádro a modely a v okně ukazuje průběh: asi 10 až 13 GB pro řeč s jedním modelem pro klonování hlasu, asi 30 GB i s
    tréninkem hlasu, překladem, nativním akcentem a odstraněním hudby. Co vynecháte, doinstalujete později jedním
    kliknutím na obrazovce, která to potřebuje.
 3. Na **Hlas** > **Nahrávání** přetáhněte nahrávky, které už máte, nebo vyberte předlohu (či vložte vlastní text) a

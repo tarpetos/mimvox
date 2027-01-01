@@ -1763,9 +1763,10 @@ mod tests {
         let _alone = super::super::CPU_HEAVY.write().unwrap_or_else(|e| e.into_inner());
         for lang in crate::i18n::Lang::ALL {
             crate::i18n::set_for_thread(lang);
-            let drawn = |scene: fn(&mut AppState)| {
+            let drawn = |scene: fn(&mut AppState), cloud: fn(&mut AppState)| {
                 let mut s = AppState::default();
                 scene(&mut s);
+                cloud(&mut s);
                 let noto =
                     rune::text::TextSystem::new(&[crate::NOTO_REGULAR, crate::NOTO_BOLD], ("Noto Sans", "Noto Sans"));
                 let env = rune::runtime::Env::new(true, 1.0);
@@ -1777,10 +1778,13 @@ mod tests {
                 let pill = all.iter().find(|e| e.key.as_deref() == Some("licence-switch")).unwrap();
                 (pill.rect, pill.help.clone(), why)
             };
-            let [on, off, busy] = [scene_switch, scene_switch_personal, scene_switch_busy].map(drawn);
-            assert_eq!((on.0, off.0), (off.0, busy.0), "{}", lang.code());
-            assert_eq!([on.1, off.1], [Some(t("licence.is_on")), Some(t("licence.is_off"))]);
-            assert!(busy.2.is_some() && busy.1 == busy.2, "{:?}", busy.1);
+            for cloud in [cloud::demo_closed as fn(&mut AppState), cloud::demo_credits] {
+                let [on, off, busy] =
+                    [scene_switch, scene_switch_personal, scene_switch_busy].map(|scene| drawn(scene, cloud));
+                assert_eq!((on.0, off.0), (off.0, busy.0), "{}", lang.code());
+                assert_eq!([on.1, off.1], [Some(t("licence.is_on")), Some(t("licence.is_off"))]);
+                assert!(busy.2.is_some() && busy.1 == busy.2, "{:?}", busy.1);
+            }
         }
     }
 
@@ -2031,6 +2035,7 @@ mod tests {
         ];
         for (lack, dialog) in lacks {
             let mut s = making_the_first_of_two(false);
+            cloud::demo_closed(&mut s);
             s.licence.active = false;
             lack(&mut s);
             choose(&mut s, true);
@@ -2058,6 +2063,7 @@ mod tests {
         ];
         for (n, (lose, dialog)) in loses.into_iter().enumerate() {
             let mut s = making_the_first_of_two(false);
+            cloud::demo_closed(&mut s);
             choose(&mut s, true);
             assert_eq!(s.licence.turning, Some(true));
             lose(&mut s);
@@ -2162,6 +2168,7 @@ mod tests {
     #[test]
     fn only_omnivoice_installed_explains_instead_of_switching() {
         let mut s = with_licence(true);
+        cloud::demo_closed(&mut s);
         s.licence.rules_seen = true;
         s.shell.components = Some(vec!["speech".into(), "omnivoice".into(), "ukrainian".into()]);
         choose(&mut s, true);
@@ -2312,6 +2319,15 @@ mod tests {
                 s.licence.rules_seen = true;
                 s.shell.components = list;
                 s.shell.set_engine(engine.clone());
+                let mut with_cloud = with_licence(true);
+                with_cloud.licence.rules_seen = true;
+                with_cloud.shell.components = s.shell.components.clone();
+                with_cloud.shell.set_engine(engine.clone());
+                choose(&mut with_cloud, true);
+                assert_eq!((with_cloud.licence.dialog, mode(&with_cloud)), (None, ON), "the cloud has the models");
+                assert!(with_cloud.shell.toasts.is_empty());
+
+                cloud::demo_closed(&mut s);
                 choose(&mut s, true);
                 assert_eq!((s.licence.dialog, mode(&s)), (None, Mode::Personal), "{why}");
                 let said: Vec<_> = s.shell.toasts.iter().map(|shown| shown.text.clone()).collect();
@@ -2342,6 +2358,7 @@ mod tests {
         s.licence.rules_seen = true;
         s.shell.components = Some(vec!["speech".into(), "omnivoice".into(), "dots".into()]);
         s.shell.blocked = vec!["dots".into()];
+        cloud::demo_closed(&mut s);
         choose(&mut s, true);
         assert_eq!(s.licence.dialog, Some(Dialog::NoModel));
     }
@@ -2545,6 +2562,7 @@ mod tests {
             };
             let mut wide = state();
             demo(&mut wide, true, true);
+            cloud::demo_closed(&mut wide);
             assert!(named(&window(wide, 1500.0)), "{}", lang.code());
             for (on, long_name, buttons) in [
                 (false, false, false),
@@ -2555,6 +2573,7 @@ mod tests {
             ] {
                 let mut s = state();
                 demo(&mut s, true, on);
+                cloud::demo_closed(&mut s);
                 if long_name {
                     s.shell.voices[0].name = "Wilhelmina from the recordings of 2019".into();
                 }

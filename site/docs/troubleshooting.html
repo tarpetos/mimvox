@@ -76,7 +76,7 @@
       <p>The app works without the parts in the list. Press <strong>Retry</strong> to install one of them again. When a setup or a module install fails, <strong>Open log</strong> shows the reason.</p>
 
       <h3 id="not-installed">"… is not installed" or a greyed-out option</h3>
-      <p>The option needs a module you left out or turned off. Press <strong>Install</strong> where the message is shown, or open <strong>Settings</strong>, <strong>Modules</strong>, and press <strong>Install</strong> or <strong>Turn on</strong>. For example, <strong>Translate &amp; dub</strong> needs <strong>Translation</strong>, and Studio needs <strong>Speech, music and effects</strong>. The engine restarts by itself when the install is done.</p>
+      <p>The option needs a module you left out or turned off. Press <strong>Install</strong> where the message is shown, or open <strong>Settings</strong>, <strong>Modules</strong>, and press <strong>Install</strong> or <strong>Turn on</strong>. For example, <strong>Translate &amp; dub</strong> on this computer needs <strong>Translation</strong>, and Studio needs <strong>Speech, music and effects</strong>. The engine restarts by itself when the install is done.</p>
       <p>In Commercial mode, OmniVoice, voices designed with it, exact Ukrainian word stress and what you made in Personal mode are greyed out on purpose: see <a href="commercial-mode">Commercial mode and the licence</a>.</p>
 
       <h3 id="module-waits">A module cannot be turned on, turned off or removed</h3>
@@ -163,6 +163,9 @@
 
       <h3 id="gibberish">The speech is gibberish or in the wrong language</h3>
       <p>Check that <strong>Language</strong> in the Style panel is the language of the text. When the text looks like another language, a line under <strong>Language</strong> says so, and <strong>Switch</strong> corrects it. Then look at the mark beside the model: <strong>Weak</strong> means that many sounds are wrong in this language, so pick a model marked <strong>Good</strong>. In a language you did not record in, a high <strong>Voice match</strong> would pull the sounds towards your own language, so Mimvox caps it at 0.3 there.</p>
+
+      <h3 id="missing-words">"Some words may be missing"</h3>
+      <p>A voice model can stop long before the end of its text. Mimvox makes such a piece again, and shows this message when it is still too short. The message names the places, and so does the finished entry in the <strong>Queue</strong>. Listen there, and make the result again if words are missing. A book makes such a piece again too, but no message names the place. OmniVoice is not checked.</p>
 
       <h3 id="slow-voice">The voice speaks too slowly or haltingly</h3>
       <p>The pace is copied from the reference clip. In <strong>Manage voices</strong> press <strong>Choose…</strong> under the clip and pick one marked <em>Natural pace</em>.</p>

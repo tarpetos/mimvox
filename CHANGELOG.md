@@ -1,7 +1,30 @@
 # Changelog
 
-## Unreleased
+## 0.15.0
 
+* **The Mimvox cloud:** rented graphics cards can now make a long text, a book, a dub or the training of a voice for
+  you, while your own computer stays free. Choose **Cloud** under **Where to make it**, beside **Generate** or on a
+  waiting row of the **Queue**. You see the price in credits and about how long it takes before you send anything, for
+  up to three speeds. It works in Commercial mode, with a licence from [our
+  website](https://hevlich.com/mimvox/commercial) and prepaid credits, for texts of 2,000 characters or more and dubs of
+  a minute or more. Every licence gets 300 free credits to try the cloud. The Mac App Store version does not have it.
+* **You decide what goes to the cloud:** everything is made on your own computer unless you send a job to the cloud.
+  Then the text, file or recordings of that job and its voice go to servers that Mimvox rents. They are deleted there
+  when the job ends, and the result when your computer has it, or after a day. The [privacy
+  page](https://hevlich.com/mimvox/privacy) has the details. Your credits are only held until the work starts, and they
+  come back if no graphics card becomes free in time.
+* **Dubs in the cloud have no background music yet:** to keep the music, make the dub on your own computer. In the cloud
+  a dub needs no voice model and no **Translation** module on your computer, and for a dub into Ukrainian **Auto** takes
+  dots.tts.
+* **You see where a job sent to the cloud is:** it is the first row of **Results** in **Speak** and **Edit**, and stands
+  above **Your books** in **Book**, until its result is there. The row shows its state, the credits held for it and how
+  far it is. While the same text or file is on its way, the button says **Send again**, because it would be made and
+  paid for twice.
+* **ZONOS3-Small, a voice model for very large graphics cards:** it speaks all 70 languages by its maker's list and
+  works in Commercial mode. It needs Linux and a graphics card of the NVIDIA H100 class, so most computers cannot run
+  it, but the cloud can. Where it cannot run, the lists show it greyed out. It is the last one in the **Model** list,
+  marked **Very heavy**, and **Auto** does not choose it on your computer. The **Model** choice now shows also when only
+  one model is installed.
 * **No error window when Mimvox closes early:** if you closed it while it was still measuring the sizes of its parts,
   Windows could show an error of `uv.exe`. It no longer does.
 * **dots.tts breathes more quietly:** it often breathed in loudly between two phrases. Mimvox now lowers such breaths; a
@@ -15,22 +38,21 @@
   fade away in a long one. Speak and Book now bring all speech to one loudness, with every model. Only a sentence with
   an exclamation mark is a little louder, `[shout]` stays loud and `[whisper]` stays quiet.
 * **Fewer words left out:** a voice model sometimes stopped long before the end of its text, and a dub lost a few
-  sentences. Mimvox now notices this and makes such a piece again, if need be sentence by sentence. OmniVoice is not
-  checked.
+  sentences. Mimvox now notices this and makes such a piece again, if need be sentence by sentence. When speech stays
+  too short for its text, a message and the entry in the queue name the places, for a result of this computer and of the
+  cloud. A book makes such a piece again too, but no message names the place. OmniVoice is not checked.
 * **A voice from a recording under ten seconds speaks at once:** Mimvox called such a voice ready, but then said that it
   had no recording yet. Three seconds of speech are now enough. A voice you already made this way works once you choose
   it and open **Manage voices**.
 * **A dub without long gaps, and equally loud:** when the voice spoke faster than the original, several seconds of
   silence could follow a part with several sentences. That time now goes into the pauses between the sentences, so they
   start closer to the original. All parts are equally loud too, and `[whisper]` stays quiet.
-* **Mimvox says where words may be missing:** when speech stays too short for its text, a message and the entry in the
-  queue name the places, for a result of this computer and of the cloud.
 * **A warning before ZONOS3-Mini reads a text nobody understands:** this can happen when the voice speaks another
   language than the text, such as an English voice with a Ukrainian text. Speak and Edit now say so and suggest a
   reference clip in the language of the text or another model.
 * **A new installation takes less disk space:** setup now ticks only OmniVoice among the voice-cloning models; tick
   others there, or install them later. What you have installed stays. In that list, OmniVoice and Ukrainian speech now
-  say that they are for non-commercial use only.
+  say that they are for non-commercial use only. If only the cloud is to make your speech, tick **No voice model now**.
 * **Chatterbox stops after the last word:** it often went on with noise or made-up words for up to three seconds after a
   sentence. Mimvox now cuts the speech at the pause after the last word, and makes the sentence again when there is no
   such pause.
@@ -41,6 +63,19 @@
   read the whole text for the best result. It now says so only for what you record in the app.
 * **Opening setup no longer makes Windows install a Python:** on a computer with Python's install manager but no Python,
   Windows installed one as soon as setup opened. Mimvox did not need it: it brings its own.
+* **A dub goes by the language it speaks:** when **Edit** still had a transcript in another language, that language
+  decided which voice model spoke the dub and whether Normox read its numbers. Now the language you dub into decides.
+* **No false error about OmniVoice in Commercial mode:** OmniVoice is not used in Commercial mode, and the app showed it
+  there as failed or missing. It no longer does.
+* **The licence file has its own icon:** a `.mvxlic` file now shows as a page with the Mimvox icon and a gold seal. A
+  double click opens it in Mimvox, as before.
+* **A shorter Queue:** every row shows one line of its text, and a press on the text shows all of it. Finished jobs are
+  grouped by the day they ended, the newest first.
+* **Buttons keep their place:** **Autoplay** keeps its width when you switch it. In **Speak**, **Book** and **Edit** the
+  buttons stay beside the words about them, and go under them only in a small window.
+* **For programs and AI assistants:** `book.take` puts a finished chapter file into a book, and `book.settings` takes
+  `skip`, the chapters to leave out. `hello` lists the voice models that are not installed and says whether this
+  computer can run them. A `not_ready` error names the part that is missing, such as `whisper_missing`.
 
 ## 0.14.1
 

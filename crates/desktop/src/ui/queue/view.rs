@@ -1280,7 +1280,7 @@ pub(in crate::ui) fn demo_waiting(s: &mut AppState) {
         "en",
         "zonos",
     );
-    demo(s, "Привіт! За хвилину цей абзац прозвучить моїм власним голосом.", "Taras", "uk", "auto");
+    demo(s, "Привіт! За хвилину цей абзац прозвучить моїм власним голосом.", "Anna", "uk", "auto");
 }
 
 /// A job of the API runs, and another one waits between the items of the app.
@@ -1472,7 +1472,7 @@ fn scene_books(s: &mut AppState) {
     let running = demo_book(s, &read.title, "Sage", Some(&read.id));
     s.queue.started(running);
     demo_waiting(s);
-    demo_book(s, "The Count of Monte Cristo, in five volumes with the notes of every edition", "Taras", None);
+    demo_book(s, "The Count of Monte Cristo, in five volumes with the notes of every edition", "Anna", None);
 }
 
 /// Jobs of the Edit tab in every state, with a text and a book that wait.

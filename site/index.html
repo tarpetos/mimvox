@@ -8,12 +8,12 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mimvox: clone your own voice on your own computer</title>
-<meta name="description" content="A desktop app that clones your own voice on your own computer. Type text in any of 70 languages and hear it in your voice. No account, no cloud.">
+<meta name="description" content="A desktop app that clones your own voice on your own computer. Type text in any of 70 languages and hear it in your voice. No account.">
 <link rel="icon" href="icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mimvox">
 <meta property="og:title" content="Mimvox: clone your own voice on your own computer">
-<meta property="og:description" content="A desktop app that clones your own voice on your own computer. Type text in any of 70 languages and hear it in your voice. No account, no cloud.">
+<meta property="og:description" content="A desktop app that clones your own voice on your own computer. Type text in any of 70 languages and hear it in your voice. No account.">
 <link rel="canonical" href="https://hevlich.com/mimvox/">
 <meta property="og:url" content="https://hevlich.com/mimvox/">
 <meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
@@ -25,7 +25,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Mimvox",
-  "description": "A desktop app that clones your own voice on your own computer. Type text in any of 70 languages and hear it in your voice. No account, no cloud.",
+  "description": "A desktop app that clones your own voice on your own computer. Type text in any of 70 languages and hear it in your voice. No account.",
   "url": "https://hevlich.com/mimvox/",
   "image": "https://hevlich.com/mimvox/social-preview.png",
   "applicationCategory": "MultimediaApplication",
@@ -152,7 +152,10 @@
   .yes { color: var(--ok); font-weight: 600; }
   .slow { color: var(--warn); }
   .no { color: var(--faint); }
-  .reqs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+  .reqs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .reqs .disk { grid-column: 1 / -1; }
+  .reqs .disk p { margin: 0 0 14px; color: var(--dim); font-size: 14.5px; }
+  .sizes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 28px; }
   .reqs .panel b { display: block; font-size: 22px; color: var(--text); }
   .reqs .panel span { color: var(--dim); font-size: 14.5px; }
 
@@ -177,11 +180,11 @@
 
   @media (max-width: 860px) {
     nav { display: none; }
-    .features, .reqs { grid-template-columns: 1fr 1fr; }
+    .features, .sizes { grid-template-columns: 1fr 1fr; }
     .listen, .two, .videos { grid-template-columns: 1fr; }
   }
   @media (max-width: 560px) {
-    .features, .reqs { grid-template-columns: 1fr; }
+    .features, .reqs, .sizes { grid-template-columns: 1fr; }
     table { font-size: 13px; }
     th, td { padding: 10px 5px; }
     footer .support { margin-left: 0; }
@@ -208,9 +211,9 @@
   <div class="hero">
     <img class="logo" src="icon.png" alt="Mimvox">
     <h1>Your own voice,<br>on your own computer.</h1>
-    <p class="lead">Drop in recordings you already have, or read a short text aloud. Then type text in any of 70 languages and hear it in your voice. Everything stays on your computer.</p>
+    <p class="lead">Drop in recordings you already have, or read a short text aloud. Then type text in any of 70 languages and hear it in your voice. Everything stays on your computer, unless you send a job to the <a href="docs/commercial-mode#cloud">Mimvox cloud</a>.</p>
     <div class="chips">
-      <span class="chip">No account</span><span class="chip">No cloud</span><span class="chip">No telemetry</span><span class="chip">Free for personal use</span><a class="chip" href="#commercial">Licence for paid work</a>
+      <span class="chip">No account</span><span class="chip">Made on your computer</span><span class="chip">No telemetry</span><span class="chip">Free for personal use</span><a class="chip" href="#commercial">Licence for paid work</a>
     </div>
 
     <div class="download" id="download">
@@ -232,7 +235,7 @@
         <a data-asset="_aarch64.AppImage" href="https://github.com/tarpetos/mimvox/releases/latest">Linux ARM64<span>.AppImage</span></a>
         <a data-asset="_arm64.deb" href="https://github.com/tarpetos/mimvox/releases/latest">Debian, Ubuntu ARM64<span>.deb</span></a>
       </div>
-      <div class="meta">The app is the first step: on its first start it installs the speech engine and the models you choose (13 to 70 GB).</div>
+      <div class="meta">The app is the first step: on its first start it installs the speech engine and the models you choose (7 to 70 GB with an NVIDIA card).</div>
     </div>
 
     <div class="shot"><img src="https://tarpetos.github.io/mimvox/demo.gif" alt="Mimvox: setup, a voice from your recordings or a reading, training, speaking, an audiobook and dubbing in your own voice" width="1100" height="683"></div>
@@ -329,7 +332,7 @@
       <div class="panel"><div class="ico">⇄</div><h3>One computer at a time</h3><p>A licence for one person. Load the file on another computer to move it, as often as you like. Other computers can help it to make speech and need no licence. After the first time it works offline.</p></div>
       <div class="panel"><div class="ico">◉</div><h3>Your number in the sound</h3><p>The speech you make in Commercial mode carries your licence number, as evidence that it was made under your licence.</p></div>
     </div>
-    <p class="note">The one voice model that speaks all 70 languages does not work in Commercial mode. Five others do; you can try them for free in Personal mode before you buy.</p>
+    <p class="note">The one voice model that speaks all 70 languages does not work in Commercial mode. Five others that run on a home computer do; you can try them for free in Personal mode before you buy. For long jobs there is also the <a href="https://hevlich.com/mimvox/commercial#cloud">Mimvox cloud</a>: with the licence and prepaid credits, rented graphics cards make them while your computer stays free.</p>
     <div class="download" style="margin-top: 22px"><a class="btn" href="https://hevlich.com/mimvox/commercial">Commercial licence: price and terms</a></div>
   </section>
 
@@ -351,9 +354,17 @@
       </table>
     </div>
     <div class="reqs">
-      <div class="panel"><b>8 GB</b><span>of video memory recommended; 12 GB runs every model.</span></div>
-      <div class="panel"><b>13 to 70 GB</b><span>of disk for the speech engine and the models you choose, downloaded once. With an AMD card on Linux, 22 to 91 GB.</span></div>
-      <div class="panel"><b>Any microphone</b><span>A headset or a desk microphone 15-20 cm away. Or no microphone: use recordings you have.</span></div>
+      <div class="panel"><b>8 GB</b><span>of video memory recommended; 12 GB runs every model but ZONOS3&#8209;Small.</span></div>
+      <div class="panel"><b>Any microphone</b><span>A headset or a desk microphone 15-20 cm away. Or none: use recordings you have.</span></div>
+      <div class="panel disk">
+        <p>Disk space with an NVIDIA card. A Mac takes less, an AMD card on Linux more: <a href="docs/requirements#disk">all sizes</a>.</p>
+        <div class="sizes">
+          <div><b>7 to 10 GB</b><span>without a voice model: the cloud makes the speech, with a commercial licence</span></div>
+          <div><b>10 to 13 GB</b><span>with one voice model on your computer</span></div>
+          <div><b>Up to 70 GB</b><span>with everything except ZONOS3&#8209;Small</span></div>
+          <div><b>72 GB more</b><span>for ZONOS3&#8209;Small on your own Linux computer with a very large graphics card. In the cloud it needs none of this</span></div>
+        </div>
+      </div>
     </div>
     <p class="note">NVIDIA cards work from the GTX 10 series on. Intel Macs are not supported. What each model takes: <a href="https://github.com/tarpetos/mimvox#platforms-and-hardware">Platforms and hardware</a>.</p>
   </section>

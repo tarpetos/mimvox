@@ -5172,6 +5172,7 @@ mod away_tests {
         fn plain(s: &mut AppState) {
             demo_cloud_dub(s);
             s.cloud = Default::default();
+            cloud::demo_closed(s);
         }
         for mode in
             [(|_| ()) as fn(&mut AppState), |s| licence::demo(s, false, false), |s| licence::demo(s, true, false)]
