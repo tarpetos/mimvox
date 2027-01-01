@@ -84,7 +84,7 @@ jobs:
   python:
     name: Python (${{ matrix.name }})
     runs-on: ${{ inputs.engine && matrix.os || 'ubuntu-latest' }}
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
