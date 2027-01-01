@@ -159,7 +159,7 @@ python3 /usr/lib/mimvox/tools/setup/setup.py --yes --skip-toolchain \
           <p>In that folder, start the container and watch its log:</p>
           <pre><code>docker compose up -d
 docker compose logs -f</code></pre>
-          <p>The first start downloads the speech engine and the models, about 13 GB. Mimvox is ready when the log says <code>listening on http://0.0.0.0:8765</code>. The log also says whether the engine runs on the card or the processor.</p>
+          <p>The first start downloads the speech engine and OmniVoice, about 13 GB with an NVIDIA card and 8 GB without one. Mimvox is ready when the log says <code>listening on http://0.0.0.0:8765</code>. The log also says whether the engine runs on the card or the processor.</p>
         </li>
         <li>
           <p>Print the token. Every request to the container needs it:</p>

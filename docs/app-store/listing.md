@@ -83,9 +83,9 @@ Everything runs on your Mac.
 > shows where it came from.
 >
 > WHAT YOU NEED
-> A Mac with Apple silicon and macOS 14 or later. The voice models are downloaded after the first start: from about
-> 4 GB, or 6 GB for the suggested one. 16 GB of memory is recommended; with 8 GB choose the smaller models. After the
-> download Mimvox works without the internet.
+> A Mac with Apple silicon and macOS 14 or later. The voice models are downloaded after the first start: from about 4
+> GB, or 7 GB for the suggested one with voice training. 16 GB of memory is recommended; with 8 GB choose the smaller
+> models. After the download Mimvox works without the internet.
 >
 > Help: https://hevlich.com/mimvox/app-store-support
 
@@ -131,9 +131,9 @@ Everything runs on your Mac.
 > показує, звідки воно.
 >
 > ЩО ПОТРІБНО
-> Mac із процесором Apple і macOS 14 або новіша. Голосові моделі завантажуються після першого запуску: приблизно від
-> 4 ГБ, а запропонована — 6 ГБ. Радимо 16 ГБ пам'яті; з 8 ГБ вибирайте менші моделі. Після завантаження Mimvox працює без
-> інтернету.
+> Mac із процесором Apple і macOS 14 або новіша. Голосові моделі завантажуються після першого запуску: приблизно від 4
+> ГБ, а запропонована разом із навчанням голосу — 7 ГБ. Радимо 16 ГБ пам'яті; з 8 ГБ вибирайте менші моделі. Після
+> завантаження Mimvox працює без інтернету.
 
 ## Screenshots
 

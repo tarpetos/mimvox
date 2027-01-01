@@ -62,13 +62,13 @@
       },
       {
        "sel": "components-all",
-       "what": "Ticks every part, about 70 GB in all. When everything is ticked, the button says **Only what is required** and keeps the speech engine and one voice-cloning model, about 13 GB with OmniVoice.",
+       "what": "Ticks every part but ZONOS3-Small, up to 70 GB in all. When everything is ticked, the button says **Only what is required** and keeps the speech engine and one voice-cloning model, 10 to 13 GB with OmniVoice.",
        "more": "install#parts"
       },
       {
        "sel": "component-speech",
        "name": "Speech engine",
-       "what": "Always installed, about 9.7 GB. It holds the engine and Whisper, which writes down speech.",
+       "what": "Always installed, 7 to 10 GB with an NVIDIA card. It holds the engine and Whisper, which writes down speech.",
        "more": "install#voice-parts"
       },
       {
@@ -123,7 +123,7 @@
       },
       {
        "sel": "=Voice training",
-       "what": "Trains a voice for a closer copy, about 5.3 GB. **Voice match** and Edit's **Convert voice** for trained voices need it too.",
+       "what": "Trains a voice for a closer copy, 5 to 10 GB. **Voice match** and Edit's **Convert voice** for trained voices need it too.",
        "more": "install#more-parts"
       },
       {
@@ -1710,7 +1710,7 @@
      "pins": [
       {
        "sel": "install-training",
-       "what": "Downloads the part, about 5.3 GB, in the background. The engine restarts by itself when it is done. If an install fails, the button says **Try again**.",
+       "what": "Downloads the part, 5 to 10 GB, in the background. The engine restarts by itself when it is done. If an install fails, the button says **Try again**.",
        "more": "install#modules"
       }
      ]
@@ -1733,7 +1733,7 @@
       "Run setup"
      ],
      "title": "Run setup",
-     "text": "You need a microphone, a quiet room, the internet, and free disk space: about 13 GB for the engine and one voice model, 5.3 GB for **Voice training**, and 4 GB to spare.\nOn the welcome page tick the parts you want, scroll to the end, check **Install location** and press **Run setup**.\nIf Mimvox is set up already, open **Voice**, then **Record**, and begin with the step about the language.",
+     "text": "You need a microphone, a quiet room, the internet, and free disk space: 10 to 13 GB for the engine and one voice model, 5 to 10 GB for **Voice training**, and 4 GB to spare.\nOn the welcome page tick the parts you want, scroll to the end, check **Install location** and press **Run setup**.\nIf Mimvox is set up already, open **Voice**, then **Record**, and begin with the step about the language.",
      "more": "install#setup"
     },
     {
@@ -1802,7 +1802,7 @@
      "scene": "train-idle",
      "sel": "big-Start training",
      "title": "Start the training",
-     "text": "Leave **Epochs** on **Auto** and press **Start training**. It takes about 55 minutes on an RTX 4070, several hours on an Apple GPU, and many hours without a GPU.\nIf the page shows **Install** instead, install **Voice training** first, about 5.3 GB.",
+     "text": "Leave **Epochs** on **Auto** and press **Start training**. It takes about 55 minutes on an RTX 4070, several hours on an Apple GPU, and many hours without a GPU.\nIf the page shows **Install** instead, install **Voice training** first, 5 to 10 GB.",
      "more": "train#time"
     },
     {

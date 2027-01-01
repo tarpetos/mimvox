@@ -536,8 +536,25 @@ the clearest symptom), which is why the app does not use them.
 
 ## Disk and memory
 
-- 13 to 64 GB for the runtime and the models, depending on the parts installed (sizes in `COMPONENTS` in
-  tools/setup/setup.py). A full install measured 50 GB on Linux with an NVIDIA GPU (2026-12-10).
+What an install takes, in GB, by the sizes setup itself asks from uv and the download servers (2027-01-01). Setup wants
+4 GB more to be free. The cache of the packages is not counted.
+
+| System | No voice model | With ZONOS3-Mini, the smallest | With OmniVoice | Everything but ZONOS3-Small |
+| --- | --- | --- | --- | --- |
+| Windows, NVIDIA | 7.1 | 9.8 | 10.4 | 69.5 |
+| Windows, AMD | 6.9 | 9.6 | 10.2 | 65.3 |
+| Windows, Intel | 7.3 | 9.9 | 10.5 | 68.2 |
+| Windows, no graphics card | 3.2 | 5.8 | 6.4 | 55.8 |
+| Linux, NVIDIA | 9.7 | 12.4 | 13.0 | 67.3 |
+| Linux, AMD | 19.1 | 21.8 | 22.4 | 89.3 |
+| Linux, Intel | 12.0 | 14.7 | 15.3 | 71.1 |
+| Linux, no graphics card | 4.6 | 7.3 | 7.9 | 55.0 |
+| macOS | 3.1 | 5.7 | 6.3 | 57.9 |
+
+ZONOS3-Small needs another 72 GB (69 GB of models, 3 GB of packages) on Linux with an NVIDIA H100-class card. Without a
+graphics card setup leaves out Better translation and Better noise removal. Measured on a drive: a full install took
+50 GB on Linux with an NVIDIA GPU on 2026-12-10, when there were fewer parts.
+
 - OmniVoice peaks at 4.5 GB of VRAM with the 7-12 s reference cut; the RVC worker adds ~1-2 GB, the zero-shot
   converter (only while an untrained voice uses the native accent) ~1.1 GB. On a graphics card OmniVoice and
   the converter take turns instead of overlapping. 8 GB or more is recommended and 12 GB was used in testing; what

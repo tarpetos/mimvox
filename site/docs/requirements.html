@@ -44,7 +44,7 @@
       <ul>
         <li><strong>System:</strong> Windows (x64), Linux (x64 or ARM64), or macOS 13 or later on Apple Silicon (M1 and later). Intel Macs are not supported.</li>
         <li><strong>Graphics card:</strong> an NVIDIA card with 8 GB of video memory or more is recommended. 12 GB runs every model but ZONOS3-Small, which is made for servers. AMD cards from the RX 6000 series, Intel Arc and Apple Silicon work too.</li>
-        <li><strong>Free disk space:</strong> about 13 GB for the speech engine and one voice model, about 70 GB for everything, plus 4 GB to spare.</li>
+        <li><strong>Free disk space:</strong> with an NVIDIA card 10 to 13 GB for the speech engine and one voice model, up to 70 GB for everything, plus 4 GB to spare. See <a href="#disk">Disk space</a>.</li>
         <li><strong>Microphone:</strong> any decent one, or none if you have recordings already.</li>
         <li><strong>Internet:</strong> for the setup. After it, the app works offline.</li>
       </ul>
@@ -141,11 +141,21 @@
       <h2 id="disk">Disk space</h2>
       <div class="table">
         <table>
-          <tr><th>What you install</th><th>Disk space</th><th>AMD card on Linux</th></tr>
-          <tr><td>The speech engine and one voice model</td><td>about 13 GB</td><td>about 22 GB</td></tr>
-          <tr><td>Everything</td><td>about 70 GB</td><td>about 91 GB</td></tr>
+          <tr><th>Your computer</th><th>No voice model</th><th>One voice model</th><th>Everything</th></tr>
+          <tr><td>NVIDIA card, Windows</td><td>7 GB</td><td>10 GB</td><td>70 GB</td></tr>
+          <tr><td>NVIDIA card, Linux</td><td>10 GB</td><td>13 GB</td><td>67 GB</td></tr>
+          <tr><td>AMD or Intel card, Windows</td><td>7 GB</td><td>10 GB</td><td>65 to 68 GB</td></tr>
+          <tr><td>Intel card, Linux</td><td>12 GB</td><td>15 GB</td><td>71 GB</td></tr>
+          <tr><td>AMD card, Linux</td><td>19 GB</td><td>22 GB</td><td>89 GB</td></tr>
+          <tr><td>Mac</td><td>3 GB</td><td>6 GB</td><td>58 GB</td></tr>
+          <tr><td>No graphics card</td><td>3 to 5 GB</td><td>6 to 8 GB</td><td>56 GB</td></tr>
         </table>
       </div>
+      <ul>
+        <li><strong>No voice model:</strong> the <a href="commercial-mode#cloud">Mimvox cloud</a> makes the speech. It needs a commercial licence.</li>
+        <li><strong>One voice model:</strong> OmniVoice or ZONOS3-Mini. The largest ones take up to 6 GB more.</li>
+        <li><strong>Everything:</strong> all parts but ZONOS3-Small. That one needs another 72 GB, Linux and a very large graphics card.</li>
+      </ul>
       <p>Setup needs 4 GB more than that to be free. Each voice you make takes about 0.1 GB. You can install on another drive, and the setup screen shows the size of each part: see <a href="install">Install Mimvox and run setup</a>.</p>
 
       <h2 id="microphone">Microphone</h2>

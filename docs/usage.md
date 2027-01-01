@@ -33,8 +33,22 @@ see [architecture.md](architecture.md) and [performance.md](performance.md); for
   the README's [Platforms and hardware](../README.md#platforms-and-hardware). On a Mac, Apple Silicon works
   through MPS (validated on a MacBook Pro with M5 Pro). Without a supported GPU the app still runs on the CPU, but training a voice takes many
   hours and speech is generated several times slower than real time. Intel Macs are not supported.
-- Free disk space on the drive you install to: about **13 GB** for the speech engine and one voice model, about
-  **70 GB** for everything (22 and 91 GB with an AMD card on Linux), plus 4 GB to spare. The setup screen shows the size of each part.
+- Free disk space on the drive you install to, plus 4 GB to spare. The setup screen shows the size of each part for your
+  computer.
+
+  | Your computer | No voice model | One voice model | Everything |
+  | --- | --- | --- | --- |
+  | NVIDIA card, Windows | 7 GB | 10 GB | 70 GB |
+  | NVIDIA card, Linux | 10 GB | 13 GB | 67 GB |
+  | AMD or Intel card, Windows | 7 GB | 10 GB | 65 to 68 GB |
+  | Intel card, Linux | 12 GB | 15 GB | 71 GB |
+  | AMD card, Linux | 19 GB | 22 GB | 89 GB |
+  | Mac | 3 GB | 6 GB | 58 GB |
+  | No graphics card | 3 to 5 GB | 6 to 8 GB | 56 GB |
+
+  **No voice model** is for those who make speech only in [the cloud](#the-mimvox-cloud), which needs a commercial
+  licence. **One voice model** is OmniVoice or ZONOS3-Mini; the largest ones take up to 6 GB more. **Everything** leaves
+  out ZONOS3-Small: it needs another 72 GB and a very large graphics card.
 - A microphone, and an internet connection for the one-time setup. After setup the app works offline; only the
   first use of Normox downloads its models (27 MB), and a new version of the app may fetch newer ones when it starts.
   The [Mimvox cloud](#the-mimvox-cloud), which you do not need, works only with a connection.
@@ -73,8 +87,9 @@ It removes only what Mimvox made in the data folder. A scripted `unins000.exe /V
 
 ### First launch: setup in the app
 
-The installer holds only the app (about 15-30 MB). The speech engine and the models you choose (13 to 70 GB) are
-installed by the app itself on the first start, in its window; there is no script to run and no terminal.
+The installer holds only the app (about 15-30 MB). The speech engine and the models you choose
+([7 to 70 GB](#what-you-need) with an NVIDIA card) are installed by the app itself on the first start, in its window;
+there is no script to run and no terminal.
 
 ![The welcome screen and the engine status](screenshots/usage-onboarding.png)
 
@@ -83,19 +98,22 @@ installed by the app itself on the first start, in its window; there is no scrip
    **Only what is required** keeps the speech engine and one voice-cloning model, **Everything** ticks all but
    ZONOS3-Small. At least one of the seven voice-cloning models stays ticked, unless you tick **No voice model now**:
    then only [the cloud](#the-mimvox-cloud) makes speech, until you install a model. The languages Speak, Book and Edit
-   offer are the ones the installed models speak:
+   offer are the ones the installed models speak.
+
+   The sizes are for an NVIDIA card. On a Mac or without a graphics card the speech engine and voice training are
+   smaller, with an AMD card on Linux larger:
 
    | Part | Size (about) | Gives you |
    | --- | --- | --- |
-   | **Speech engine** (always) | 9.7 GB | the engine and Whisper, which the voice models and Edit use |
+   | **Speech engine** (always) | 7.1 GB on Windows, 9.7 GB on Linux | the engine and Whisper, which the voice models and Edit use |
    | OmniVoice | 3.3 GB | Voice cloning in 70 languages |
    | VoxCPM2 | 6.1 GB | Voice cloning in 30 languages, closest to your voice in other languages |
    | Chatterbox | 3.9 GB | Voice cloning in 23 languages, very close to your voice in English |
    | ZONOS3-Mini | 2.7 GB | Voice cloning in 43 languages, faster than OmniVoice on an RTX 4070; can whisper, shout and sound sad, happy or angry |
    | dots.tts | 5.6 GB | Voice cloning in 53 languages, about 2 times slower than OmniVoice |
    | Qwen3-TTS | 8.9 GB | Voice cloning in 10 languages and new voices from a description, about 3 times slower than OmniVoice |
-   | ZONOS3-Small | 69 GB | Voice cloning in 70 languages, for a server: needs Linux and an NVIDIA H100-class card with 80 GB (40 GB at lower precision), so most computers cannot run it. These figures are its maker's; Mimvox has run it only on rented NVIDIA H100 machines |
-   | Voice training | 5.3 GB | Voice > Train; voice match and Edit's Convert voice for trained voices (Applio/RVC) |
+   | ZONOS3-Small | 72 GB | Voice cloning in 70 languages, for a server: needs Linux and an NVIDIA H100-class card with 80 GB (40 GB at lower precision), so most computers cannot run it. What it needs of the card is its maker's figure; Mimvox has run it only on rented NVIDIA H100 machines |
+   | Voice training | 10.2 GB on Windows, 5.3 GB on Linux | Voice > Train; voice match and Edit's Convert voice for trained voices (Applio/RVC) |
    | Translation | 1.6 GB | Edit's Translate & dub (Hy-MT3 1.8B) |
    | Better translation | 5.4 GB | fewer mistranslations (Hy-MT3 7B); installed only with an NVIDIA, AMD or Intel GPU |
    | Native accent | 1.1 GB | English with a native accent, and Edit's Convert voice, for voices that are not trained (Chatterbox's voice converter; its file is shared with the Chatterbox module) |
@@ -104,7 +122,7 @@ installed by the app itself on the first start, in its window; there is no scrip
    | Omnilingual ASR | 3.9 GB | right transcripts in 19 languages Whisper writes down badly (Georgian, Burmese, Khmer, Lao, Hebrew, Indian languages and others): better voices made from such a sample and Edit's transcripts in them; not ticked at first |
    | Speech, music and effects | 1.5 GB | Edit's Studio: a recording as tracks to edit, one for each speaker, the music and the other sounds (Bandit v2, Nemotron 3 Diarization, MossFormer2); not ticked at first |
    | Ukrainian speech | 1.5 GB | Ukrainian with exact word stress in Speak, Book and Edit (HolosTTS) |
-   | Character voices | 7.3 GB | men and women of a book in their own voices (Gemma 4 12B finds who speaks) |
+   | Character voices | 7.4 GB | men and women of a book in their own voices (Gemma 4 12B finds who speaks) |
 
    A part left out can be added later in one click: Voice > Train shows **Install** when voice training is missing,
    Edit under the modes for Translate & dub, Convert voice and Studio, and the same small **Install** appears next to Native
@@ -441,8 +459,8 @@ OpenAI-compatible speech server, or an AI assistant.
    docker compose logs -f
    ```
 
-   The first start downloads the speech engine and the models, about 13 GB, into the `mimvox` volume. It is ready when
-   the log says `listening on http://0.0.0.0:8765`; the log also says whether the engine runs on the card or the CPU.
+   The first start downloads the speech engine and OmniVoice, about 13 GB with an NVIDIA card and 8 GB without one, into
+   the `mimvox` volume. It is ready when the log says `listening on http://0.0.0.0:8765`; the log also says whether the engine runs on the card or the CPU.
 3. Print the token. Every request needs it:
 
    ```bash
@@ -2190,7 +2208,7 @@ Everything the app makes lives in one folder (the one you chose during setup; se
   api/token, api/uploads/        the local API's token and the files sent to it (they go after 24 hours, unless a job waits for them)
   books/                         each audiobook's progress, so it can be paused and resumed
   engine.lock                    held while an engine runs, so the app and mimvox-server never share the folder
-  runtime/, runtime.toml         the installed engine and models (13 to 70 GB)
+  runtime/, runtime.toml         the installed engine and models (3 to 89 GB)
 ```
 
 The id of a voice folder is made from its name: lower case, with letters of other scripts transliterated (for example
@@ -2272,7 +2290,7 @@ need at least one of these, from **Settings** > **Modules**:
 | VoxCPM2 | 6.1 GB | 30; also makes voices in Design, in all 70 languages when dots.tts is installed too |
 | Chatterbox | 4 GB | 23 |
 | Qwen3-TTS | 8.9 GB | 10; also makes voices in Design, in all 70 languages when dots.tts is installed too |
-| ZONOS3-Small | 69 GB | 70; needs an NVIDIA H100-class card with 80 GB (40 GB at lower precision) and Linux, by its maker's figures; Mimvox has run it only on rented H100 machines |
+| ZONOS3-Small | 72 GB | 70; needs an NVIDIA H100-class card with 80 GB (40 GB at lower precision) and Linux, by its maker's figures; Mimvox has run it only on rented H100 machines |
 
 Without a licence the app also shows a small card about it in the corner: at most once a day, 5 to 10 minutes after the
 start, and never while the app is working. **Don't show again** puts it away for good.
