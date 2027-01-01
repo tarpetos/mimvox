@@ -141,6 +141,8 @@ pub(super) struct Line {
     duration_s: f32,
     #[serde(default)]
     elapsed_s: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    ended: Option<i64>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     commercial: bool,
     #[serde(default)]
@@ -181,6 +183,7 @@ impl Line {
             starts: i.starts,
             duration_s: i.duration_s,
             elapsed_s: i.elapsed_s,
+            ended: i.ended,
             commercial: i.commercial,
             error: i.error,
             awaits: book.awaits,
@@ -227,6 +230,7 @@ impl Line {
             play: None,
             duration_s: self.duration_s,
             elapsed_s: self.elapsed_s,
+            ended: self.ended,
             personal: false,
             commercial: self.commercial,
             made_by: None,
@@ -396,6 +400,7 @@ impl QueueState {
             play: None,
             duration_s: 0.0,
             elapsed_s: None,
+            ended: None,
             personal: false,
             commercial: self.commercial,
             made_by: None,

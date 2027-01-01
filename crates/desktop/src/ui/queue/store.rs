@@ -1,6 +1,7 @@
 use super::{Item, Kind, QueueState, Status, books, jobs, sent};
 use crate::engine::path::FullPath;
 use crate::i18n::t;
+use crate::ui::history;
 use serde::{Deserialize, Serialize, Serializer};
 use serde_json::Value;
 use serde_json::value::RawValue;
@@ -8,6 +9,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::UNIX_EPOCH;
 
 pub const VERSION: u32 = 1;
 /// Only builds that were never released wrote it: an item in the cloud was one of its own kind with `away`.
@@ -177,6 +179,7 @@ pub fn open(path: &FullPath, engine_stopped: &str) -> (Option<File>, bool) {
                     let path = if path.is_relative() { slashes(path)? } else { path.to_path_buf() };
                     folder.resolve(path).ok().map(|full| full.to_path_buf())
                 });
+                date_by_results(&mut file.items);
             }
             let unreadable = file.is_none();
             (file, unreadable)
@@ -186,6 +189,16 @@ pub fn open(path: &FullPath, engine_stopped: &str) -> (Option<File>, bool) {
             eprintln!("mimvox: the queue could not be read: {e}");
             (None, true)
         }
+    }
+}
+
+/// Versions before 0.15 did not keep when an item ended.
+fn date_by_results(items: &mut [Item]) {
+    let written = |path: &Path| history::written(path)?.duration_since(UNIX_EPOCH).ok().map(|since| since.as_secs());
+    for item in items.iter_mut().filter(|i| i.status.finished() && i.ended.is_none()) {
+        let files = item.path.iter().chain(&item.play).cloned();
+        let notes = item.path.iter().map(|path| path.with_extension("json"));
+        item.ended = files.chain(notes).find_map(|file| written(&file)).and_then(|at| at.try_into().ok());
     }
 }
 
@@ -728,6 +741,31 @@ mod tests {
         let path = folder.dir().join("outputs/a.wav");
         path.write("").unwrap();
         path.to_path_buf()
+    }
+
+    #[test]
+    fn when_an_item_ended_is_kept_and_an_old_file_takes_it_from_the_result() {
+        let folder = Folder::new("ended-at");
+        let path = result(&folder);
+        let mut q = with_result(path.clone());
+        let lost = q.add(new("b"), 2.0);
+        q.stopped(lost);
+        q.put_book(super::super::books::tests::book("waits"), 3.0);
+        assert!(q.items[..2].iter().all(|i| i.ended.is_some()) && q.items[2].ended.is_none());
+        q.items[0].ended = Some(1_000);
+        let ended = |text: &str| -> Vec<Option<i64>> {
+            folder.write(text);
+            open(&folder.path(), "").0.unwrap().items.iter().map(|i| i.ended).collect()
+        };
+        let text = serde_json::to_string(&q.file()).unwrap();
+        assert_eq!(ended(&text), [Some(1_000), q.items[1].ended, None]);
+
+        let mut old: Value = serde_json::from_str(&text).unwrap();
+        for item in old["items"].as_array_mut().unwrap() {
+            item.as_object_mut().unwrap().remove("ended");
+        }
+        let written = history::written(&path).unwrap().duration_since(UNIX_EPOCH).unwrap().as_secs();
+        assert_eq!(ended(&old.to_string()), [Some(written as i64), None, None]);
     }
 
     #[test]

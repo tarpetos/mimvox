@@ -159,7 +159,7 @@ fn local(t: &Stage) -> Vec<u64> {
 fn is_back(t: &Stage, was: &Item, why: Option<&str>) {
     let now = t.item(was.id);
     assert_eq!(now.unsent.as_deref(), why);
-    let plain = |item: &Item| format!("{:?}", Item { unsent: None, ..item.clone() });
+    let plain = |item: &Item| format!("{:?}", Item { unsent: None, ended: None, ..item.clone() });
     let status = if why.is_some() { Status::Failed } else { Status::Stopped };
     assert_eq!(plain(now), plain(&Item { status, ..was.clone() }));
     assert_eq!(ids(t), [1, 2, 3]);

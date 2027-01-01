@@ -4,7 +4,7 @@ use super::{Ask, Away, Chapters, Item, Kind, Made, New, Phase, Status, Turn, job
 use crate::engine::path::FullPath;
 #[cfg(test)]
 use crate::i18n::Lang;
-use crate::i18n::{Said, grouped, t, tf, tn};
+use crate::i18n::{self, Said, grouped, t, tf, tn};
 use crate::state::{AppState, Screen};
 use crate::ui::away::{TRAINED, pack};
 use crate::ui::components::{
@@ -16,10 +16,12 @@ use crate::ui::shell::{self, EngineStatus};
 use crate::ui::speak::{self, fmt_time, one_line};
 use crate::ui::theme::{self, Palette, ty};
 use crate::ui::{api, book, cloud, design, formats, lang, licence, modules, playbar, receivers, redub, train};
+use chrono::{DateTime, Datelike, Local, NaiveDate};
 use mimvox_api::{LineItem, LineState};
 use rune::{Cx, El, GrowthSpec, ScrollSpec, col, el, row, text};
 use serde_json::json;
 use std::borrow::Cow;
+use std::cmp::Reverse;
 
 pub static ICON: rune::Icon = rune::Icon {
     name: "queue",
@@ -48,13 +50,15 @@ const PROGRESS_W: f32 = 160.0;
 const BOOK_BAR_W: f32 = 120.0;
 const ROW_H: f32 = 64.0;
 
-#[derive(Clone)]
+#[derive(Clone, Debug, PartialEq)]
 enum Line {
     Now,
     Cloud,
     Paused,
     Waiting(usize),
     Finished,
+    /// What ended on this day, or at a time that is not known.
+    Day(Option<NaiveDate>),
     Item(u64),
     /// A job of the API's line.
     Api(String),
@@ -71,7 +75,7 @@ fn lines(s: &AppState) -> Vec<Line> {
         Turn::Line(job) => api(job),
     };
     let waiting: Vec<Line> = super::waiting(s).into_iter().map(turn).collect();
-    let finished: Vec<Line> = ids(|i| i.status.finished()).rev().collect();
+    let finished = by_day(&s.queue.items);
     let paused: Vec<Line> = ids(|i| i.status == Status::Paused).collect();
     let waits = Line::Waiting(waiting.len());
     [(Line::Now, now), (Line::Cloud, cloud), (Line::Paused, paused), (waits, waiting), (Line::Finished, finished)]
@@ -79,6 +83,40 @@ fn lines(s: &AppState) -> Vec<Line> {
         .filter(|(_, items)| !items.is_empty())
         .flat_map(|(head, items)| std::iter::once(head).chain(items))
         .collect()
+}
+
+/// What has ended, the newest first, each day under its own heading.
+fn by_day(items: &[Item]) -> Vec<Line> {
+    let mut ended: Vec<&Item> = items.iter().rev().filter(|i| i.status.finished()).collect();
+    ended.sort_by_key(|item| Reverse(item.ended));
+    let day = |item: &Item| Some(DateTime::from_timestamp(item.ended?, 0)?.with_timezone(&Local).date_naive());
+    let mut lines = Vec::new();
+    let mut last = None;
+    for item in ended {
+        let day = day(item);
+        if last.replace(day) != Some(day) {
+            lines.push(Line::Day(day));
+        }
+        lines.push(Line::Item(item.id));
+    }
+    lines
+}
+
+fn day_name(day: Option<NaiveDate>, today: NaiveDate) -> String {
+    let Some(day) = day else { return t("queue.earlier") };
+    match today.signed_duration_since(day).num_days() {
+        0 => return t("common.today"),
+        1 => return t("common.yesterday"),
+        _ => {}
+    }
+    let months = t("common.months");
+    let month = months.split('|').nth(day.month0() as usize).unwrap_or_default();
+    let first = day.day() == 1 && i18n::lang() == i18n::Lang::Fr;
+    let number = if first { "1er".to_owned() } else { day.day().to_string() };
+    if day.year() == today.year() {
+        return tf("common.date", &[("day", &number), ("month", &month)]);
+    }
+    tf("common.date_year", &[("day", &number), ("month", &month), ("year", &day.year())])
 }
 
 pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
@@ -323,6 +361,8 @@ fn list(s: &AppState, p: Palette) -> El {
             Line::Paused => Cow::Borrowed("queue-paused-items"),
             Line::Waiting(_) => Cow::Borrowed("queue-waiting"),
             Line::Finished => Cow::Borrowed("queue-finished"),
+            Line::Day(Some(day)) => Cow::Owned(format!("queue-day-{day}")),
+            Line::Day(None) => Cow::Borrowed("queue-day-unknown"),
             Line::Item(id) => Cow::Owned(format!("queue-item-{id}")),
             Line::Api(id) => Cow::Owned(format!("queue-api-{id}")),
         },
@@ -332,6 +372,7 @@ fn list(s: &AppState, p: Palette) -> El {
             Line::Paused => heading(p, t("book.status_paused")),
             Line::Waiting(n) => heading(p, tf("queue.waiting", &[("n", &n)])),
             Line::Finished => heading(p, t("queue.finished")),
+            Line::Day(day) => heading(p, day_name(*day, Local::now().date_naive())),
             Line::Api(id) => s.api.line.iter().find(|job| job.id == *id).map_or_else(el, |job| api_row(s, p, job)),
             Line::Item(id) => s.queue.get(*id).map_or_else(el, |item| match item.kind {
                 _ if item.away.is_some() => item_row(s, p, item),
@@ -352,7 +393,7 @@ fn list(s: &AppState, p: Palette) -> El {
 }
 
 fn heading(p: Palette, said: String) -> El {
-    row().w_full().pt(4.0).child(text(said).font(ty::LABEL).color(p.text_dim))
+    row().w_full().pt(4.0).child(text(said).role("heading").font(ty::LABEL).color(p.text_dim))
 }
 
 /// "made in 6 s", for a time that is known and does not round to 0 s.
@@ -1303,6 +1344,33 @@ fn scene_long_text(s: &mut AppState) {
     }
 }
 
+/// Ended today, yesterday, some days ago, last year, and in a version that did not keep when.
+fn scene_days(s: &mut AppState) {
+    scene_empty(s);
+    demo_waiting(s);
+    let days = [None, Some(400), Some(9), Some(1), Some(1), Some(0), Some(0)];
+    let said = [
+        "A text from long ago.",
+        "The first chapter of the winter book.",
+        "A greeting for the answering machine.",
+        "The news of the week, read in two minutes.",
+        YESTERDAY,
+        "A text that could not be made.",
+        "The old lighthouse stood at the very edge of the cape.",
+    ];
+    for (days, said) in days.into_iter().zip(said) {
+        let id = demo(s, said, "Sage", "en", "auto");
+        let failed = said.contains("not be made");
+        s.queue.change(id, |item| item.status = if failed { Status::Failed } else { Status::Done });
+        s.queue.change(id, |item| item.ended = days.map(|days| noon(days).timestamp()));
+    }
+}
+
+fn noon(days_ago: u64) -> DateTime<Local> {
+    let day = Local::now().date_naive() - chrono::Days::new(days_ago);
+    day.and_hms_opt(12, 0, 0).and_then(|noon| noon.and_local_timezone(Local).earliest()).unwrap_or_default()
+}
+
 fn scene_empty(s: &mut AppState) {
     speak::demo_voice(s, true);
     speak::demo_models(s);
@@ -2052,6 +2120,7 @@ pub fn scenes() -> &'static [crate::ui::Scene] {
         ("queue-cloud-held", scene_cloud_held),
         ("queue-cloud-waits", scene_cloud_waits),
         ("queue-long-text", scene_long_text),
+        ("queue-days", scene_days),
         ("queue-cloud-finished", scene_cloud_finished),
         ("queue-cloud-book", scene_book),
         ("queue-cloud-book-stuck", scene_book_stuck),
@@ -2211,9 +2280,9 @@ mod tests {
         crate::i18n::set_for_thread(Lang::Ru);
         rt.settle_all();
         rt.frame(0.1);
-        let retry = rt.elements().into_iter().find(|e| e.key.as_deref() == Some("queue-retry-1")).unwrap().rect;
-        let (x, y) = (retry[0] + retry[2] - 12.0, retry[1] + retry[3] / 2.0);
-        let mut press = |at| {
+        let mut press = |at, key: &str| {
+            let button = rt.elements().into_iter().find(|e| e.key.as_deref() == Some(key)).unwrap().rect;
+            let (x, y) = (button[0] + button[2] - 12.0, button[1] + button[3] / 2.0);
             rt.state.shell.now = at;
             rt.pointer_move(x, y);
             rt.pointer_down(x, y);
@@ -2226,7 +2295,9 @@ mod tests {
             speak::on_engine(&mut rt.state, &EngineMsg::Response { id: 1, result: Ok(json!({ "job": "job-1" })) });
             rt.state.queue.items[0].status
         };
-        assert_eq!([press(10.0), press(10.62), press(10.9)], [Status::Running, Status::Running, Status::Stopped]);
+        let (retry, stop) = ("queue-retry-1", "queue-stop");
+        let heard = [press(10.0, retry), press(10.62, stop), press(10.9, stop)];
+        assert_eq!(heard, [Status::Running, Status::Running, Status::Stopped]);
     }
 
     #[test]
@@ -3411,6 +3482,61 @@ mod tests {
                 assert_eq!(keys(&rt, "bar").len(), usize::from(has_bar), "{phase:?}");
             }
         }
+    }
+
+    #[test]
+    fn finished_items_are_under_the_day_they_ended_the_newest_first() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = drawn(scene_days);
+        rt.set_viewport((1040.0, 2_000.0), 1.0);
+        rt.frame(0.1);
+        let ids = |s: &AppState| -> Vec<u64> { s.queue.items.iter().map(|i| i.id).collect() };
+        let [.., old, last_year, week, a, b, c, d] = ids(&rt.state)[..] else { panic!() };
+        let day = |days: u64| Line::Day(Some(noon(days).date_naive()));
+        let item = Line::Item;
+        let want = [
+            vec![Line::Finished, day(0), item(d), item(c), day(1), item(b), item(a), day(9), item(week)],
+            vec![day(400), item(last_year), Line::Day(None), item(old)],
+        ]
+        .concat();
+        assert!(lines(&rt.state).ends_with(&want));
+        let headings: Vec<String> =
+            rt.elements().into_iter().filter(|e| e.role == "heading").filter_map(|e| e.text).collect();
+        let at = headings.iter().position(|said| *said == t("queue.finished")).expect("a heading");
+        assert_eq!(headings[at + 1..at + 3], ["Today", "Yesterday"]);
+        assert_eq!((headings.len(), headings.last().unwrap().as_str()), (at + 6, "Earlier"));
+
+        rt.state.queue.retry(c);
+        rt.state.queue.started(c);
+        assert_eq!(rt.state.queue.get(c).unwrap().ended, None);
+        rt.state.queue.failed(c, "no".into());
+        let shown: Vec<Line> = lines(&rt.state).into_iter().skip_while(|line| *line != Line::Finished).collect();
+        assert!(rt.state.queue.get(c).unwrap().ended.is_some() && shown.contains(&item(c)));
+        rt.state.queue.clear_finished();
+        assert!(!lines(&rt.state).iter().any(|line| matches!(line, Line::Finished | Line::Day(_))));
+    }
+
+    #[test]
+    fn a_day_is_named_by_how_far_it_is_from_today() {
+        let on = |y, m, d| NaiveDate::from_ymd_opt(y, m, d).unwrap();
+        let said = |lang, day, today| {
+            crate::i18n::set_for_thread(lang);
+            day_name(day, today)
+        };
+        let (eve, new_year) = (on(2026, 12, 31), on(2027, 1, 1));
+        assert_eq!(said(Lang::En, Some(eve), eve), "Today");
+        assert_eq!(said(Lang::En, Some(eve), new_year), "Yesterday");
+        assert_eq!(said(Lang::En, Some(eve), on(2027, 1, 2)), "31 December 2026");
+        assert_eq!(said(Lang::En, Some(new_year), on(2027, 3, 9)), "1 January");
+        assert_eq!(said(Lang::Uk, Some(eve), on(2027, 3, 9)), "31 грудня 2026 р.");
+        assert_eq!(said(Lang::Ja, Some(eve), on(2027, 3, 9)), "2026年12月31日");
+        assert_eq!(said(Lang::Fr, Some(new_year), on(2027, 3, 9)), "1er janvier");
+        assert_eq!(said(Lang::En, None, eve), "Earlier");
+        for lang in Lang::ALL {
+            crate::i18n::set_for_thread(lang);
+            assert_eq!(t("common.months").split('|').count(), 12, "{}", lang.code());
+        }
+        crate::i18n::set_for_thread(Lang::En);
     }
 
     #[test]

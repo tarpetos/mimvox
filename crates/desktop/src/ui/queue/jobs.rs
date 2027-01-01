@@ -163,6 +163,7 @@ impl NewJob {
             play: None,
             duration_s: 0.0,
             elapsed_s: None,
+            ended: None,
             personal: false,
             commercial: false,
             made_by: None,
@@ -232,6 +233,8 @@ pub(super) struct Line {
     duration_s: f32,
     #[serde(default)]
     elapsed_s: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    ended: Option<i64>,
     #[serde(default)]
     personal: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -268,6 +271,7 @@ impl Line {
             video: job.video,
             duration_s: i.duration_s,
             elapsed_s: i.elapsed_s,
+            ended: i.ended,
             personal: i.personal,
             commercial: i.commercial,
             error: i.error,
@@ -293,7 +297,7 @@ impl Line {
         };
         let mut item = new.item(self.id, self.added);
         (item.status, item.starts, item.path) = (self.status, self.starts, self.path);
-        (item.duration_s, item.elapsed_s) = (self.duration_s, self.elapsed_s);
+        (item.duration_s, item.elapsed_s, item.ended) = (self.duration_s, self.elapsed_s, self.ended);
         (item.personal, item.commercial, item.error) = (self.personal, self.commercial, self.error);
         if let Some(job) = &mut item.job {
             (job.video, job.needed, job.other, job.text) = (self.video, self.needed, self.other, self.text);

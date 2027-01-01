@@ -246,6 +246,9 @@ pub struct Item {
     pub duration_s: f32,
     #[serde(default)]
     pub elapsed_s: Option<f32>,
+    /// When it ended, in Unix seconds. `None` also for one that ended in a version without it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ended: Option<i64>,
     #[serde(default)]
     pub personal: bool,
     /// It was added in Commercial mode.
@@ -521,6 +524,7 @@ impl QueueState {
             play: None,
             duration_s: 0.0,
             elapsed_s: None,
+            ended: None,
             personal: false,
             commercial: self.commercial,
             made_by: None,
@@ -661,7 +665,7 @@ impl QueueState {
         self.on_disk.remove(&store::Fact::Ended(away.reference.clone()));
         away.have.clear();
         (away.phase, away.unreported) = (Phase::Fetching, false);
-        item.status = Status::Running;
+        (item.status, item.ended) = (Status::Running, None);
         self.dirty = true;
     }
 
@@ -789,7 +793,7 @@ impl QueueState {
         let has_ended = |i: &Item| i.id == id && i.status.finished() && i.away.is_some();
         let Some(at) = self.items.iter().position(has_ended) else { return };
         let item = self.items.remove(at);
-        self.items.push(Item { status: Status::Running, error: None, away: Some(away), ..item });
+        self.items.push(Item { status: Status::Running, ended: None, error: None, away: Some(away), ..item });
         self.dirty = true;
     }
 
@@ -871,7 +875,8 @@ impl QueueState {
             item.away.as_ref().and_then(|away| away.was.as_deref()).filter(|was| was.kind != Kind::Speak).cloned();
         let item = was.map_or(item, |was| Item { id, ..was });
         let (status, added) = (Status::Waiting, history::now_unix());
-        self.items.push(Item { status, starts: 0, error: None, unsent: None, away: None, added, commercial, ..item });
+        let item = Item { ended: None, error: None, unsent: None, away: None, ..item };
+        self.items.push(Item { status, starts: 0, added, commercial, ..item });
         self.dirty = true;
     }
 
@@ -1122,7 +1127,11 @@ impl QueueState {
 
     fn change(&mut self, id: u64, change: impl FnOnce(&mut Item)) {
         if let Some(item) = self.items.iter_mut().find(|i| i.id == id) {
+            let had_ended = item.status.finished();
             change(item);
+            if item.status.finished() != had_ended {
+                item.ended = (!had_ended).then(|| history::now_unix() as i64);
+            }
             self.dirty = true;
         }
     }

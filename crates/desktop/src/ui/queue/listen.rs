@@ -289,6 +289,7 @@ pub(in crate::ui) mod tests {
             play: None,
             duration_s: 0.0,
             elapsed_s: None,
+            ended: None,
             personal: false,
             made_by: None,
             error: None,
