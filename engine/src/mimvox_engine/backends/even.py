@@ -27,6 +27,7 @@ EDGE = 30  # a consonant without a voice before or after a phrase
 SLOW = 80  # steps: the gain follows the voice over about 2 s, longer than a word
 LEAK = 0.05  # what other phrases count, for one of a word or two
 FADE = 10
+BREATH, BREATH_FADE = 12.0, 5  # dB a breath is lowered by at most, and the steps from a word on until it is
 LOST_DB, LOST_S = 20.0, 2.0
 
 _SENTENCE = re.compile(r"[^.!?\u2026\u3002\uff01\uff1f]*(?:[.!?\u2026\u3002\uff01\uff1f]+|$)")
@@ -64,6 +65,29 @@ def steady(take: Callable[[], Floats], sr: int, tries: int = 3) -> Floats:
         if away < LOST_S:
             break
     return best
+
+
+def quieter_breaths(x: Floats, sr: int) -> Floats:
+    """The mono ``x`` with what is heard in its pauses lowered, down to the noise of the pause and no further."""
+    x = np.asarray(x, np.float32)
+    if len(x) < sr * STEP_S:
+        return x
+    level, pitched = _frames(x, sr)
+    voice = _voice(level, pitched)
+    if not voice.any():
+        return x
+    away = _into_pause(_spoken(level, voice, _phrases(voice)))
+    pauses = np.split(np.arange(len(away)), np.flatnonzero(np.diff(away > 0)) + 1)
+    pauses = [steps for steps in pauses if away[steps[0]] > 0]
+    if not pauses:
+        return x
+    floors = [np.percentile(level[steps], 10) for steps in pauses]
+    usual, gain = np.median(floors), np.zeros(len(level))
+    for steps, floor in zip(pauses, floors, strict=True):  # a breath may fill its pause
+        gain[steps] = -np.clip(level[steps] - max(min(floor, usual), FLOOR) - 3.0, 0.0, BREATH)
+    gain = _around(gain, 3, np.mean) * np.minimum(away / BREATH_FADE, 1.0)
+    at = (np.arange(len(level)) + 0.5) * sr * STEP_S
+    return (x * 10 ** (np.interp(np.arange(len(x)), at, gain) / 20)).astype(np.float32)
 
 
 def lost(x: Floats, sr: int) -> float:

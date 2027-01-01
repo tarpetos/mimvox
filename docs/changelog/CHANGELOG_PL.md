@@ -19,6 +19,8 @@
   tej liście przy OmniVoice i „Mowa ukraińska” jest teraz informacja, że są tylko do użytku niekomercyjnego.
 * **Chatterbox kończy po ostatnim słowie:** po zdaniu często jeszcze przez trzy sekundy było słychać szum lub zmyślone
   słowa. Mimvox ucina teraz mowę w pauzie po ostatnim słowie, a gdy takiej pauzy nie ma, tworzy zdanie od nowa.
+* **dots.tts oddycha ciszej:** między frazami często głośno nabierał powietrza. Mimvox teraz ścisza takie oddechy; cichy
+  może być nadal słyszalny.
 
 ## 0.14.1
 

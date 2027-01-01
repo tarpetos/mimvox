@@ -20,6 +20,8 @@
 * **O Chatterbox para depois da última palavra:** muitas vezes ele continuava por até três segundos após uma frase, com
   ruído ou palavras inventadas. Agora o Mimvox corta a fala na pausa depois da última palavra e refaz a frase quando não
   há essa pausa.
+* **O dots.tts respira mais baixo:** muitas vezes ele puxava o ar com força entre duas frases. Agora o Mimvox reduz
+  essas respirações; uma leve ainda pode ser ouvida.
 
 ## 0.14.1
 

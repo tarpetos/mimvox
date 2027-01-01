@@ -5,7 +5,7 @@ import pytest
 import soundfile as sf
 from mimvox_engine import accent, backends, config, licence, loudmark, narration, tts, watermark
 from mimvox_engine import audio_util as au
-from mimvox_engine.backends.even import CEILING, EXCLAIMED, LEVEL, LOST_S, STYLES, even, lost, steady
+from mimvox_engine.backends.even import CEILING, EXCLAIMED, LEVEL, LOST_S, STYLES, even, lost, quieter_breaths, steady
 from test_loudmark import NUMBER, voice
 from test_watermark import MARK, Backend, Ctx
 
@@ -62,6 +62,30 @@ def test_a_breath_right_after_a_soft_word_is_not_raised():
     x = np.concatenate([said(3, -27), soft, pause(0.05), breath, pause(0.1), said(3, -27)])
     at = int(3.45 * SR)
     assert db(even(x, SR)[at : at + SR // 5], 1) < db(breath, 1) + 1
+
+
+@pytest.mark.parametrize(("breath_db", "left"), [(-44, -56), (-62, -67)])
+def test_a_breath_is_lowered_and_no_pause_falls_silent(breath_db, left):
+    parts = [said(2), pause(0.5), pause(0.4, breath_db), pause(0.5), said(2), pause(0.8), said(2)]
+    cuts = np.cumsum([len(p) for p in parts])[:-1]
+    before, after = np.split(np.concatenate(parts), cuts), np.split(quieter_breaths(np.concatenate(parts), SR), cuts)
+    assert db(after[2][SR // 20 : -SR // 20], 1) == pytest.approx(left, abs=1.5)
+    for i in (1, 3, 5):
+        assert db(after[i], 1) == pytest.approx(db(before[i], 1), abs=1.0)
+    for i in (0, 4, 6):
+        assert np.abs(after[i] - before[i]).max() < 0.01
+
+
+def test_a_breath_that_fills_its_pause_is_lowered_too():
+    breath = pause(0.5, -44)
+    x = np.concatenate([said(2), breath, said(2), pause(0.8), said(2), pause(0.8), said(2)])
+    middle = slice(2 * SR + SR // 8, 2 * SR + len(breath) - SR // 8)
+    assert db(quieter_breaths(x, SR)[middle], 1) < -53
+
+
+@pytest.mark.parametrize("x", [np.zeros(0), np.zeros(SR), pause(1.0), said(2)])
+def test_a_take_without_a_pause_keeps_its_sound(x):
+    assert np.abs(quieter_breaths(x, SR) - x).max(initial=0) < 0.01
 
 
 def test_an_even_take_stays_as_it_is():

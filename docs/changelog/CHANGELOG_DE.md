@@ -20,6 +20,8 @@
 * **Chatterbox hört nach dem letzten Wort auf:** Nach einem Satz kamen oft noch bis zu drei Sekunden Geräusche oder
   erfundene Wörter. Mimvox schneidet die Sprache jetzt in der Pause nach dem letzten Wort ab und erzeugt den Satz neu,
   wenn es dort keine Pause gibt.
+* **dots.tts atmet leiser:** Zwischen zwei Satzteilen holte es oft laut Luft. Mimvox macht solche Atemzüge jetzt leiser;
+  ein leiser ist manchmal noch zu hören.
 
 ## 0.14.1
 

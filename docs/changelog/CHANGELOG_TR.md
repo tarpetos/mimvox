@@ -20,6 +20,8 @@
 * **Chatterbox son sözcükten sonra duruyor:** bir cümleden sonra çoğu zaman üç saniyeye kadar gürültü ya da uydurma
   sözcüklerle devam ediyordu. Mimvox artık konuşmayı son sözcükten sonraki duraklamada kesiyor, böyle bir duraklama
   yoksa cümleyi yeniden oluşturuyor.
+* **dots.tts daha sessiz nefes alıyor:** iki söz öbeği arasında çoğu zaman yüksek sesle nefes alıyordu. Mimvox artık bu
+  nefesleri kısıyor; hafif bir nefes yine de duyulabilir.
 
 ## 0.14.1
 

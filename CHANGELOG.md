@@ -20,6 +20,8 @@
 * **Chatterbox stops after the last word:** it often went on with noise or made-up words for up to three seconds after a
   sentence. Mimvox now cuts the speech at the pause after the last word, and makes the sentence again when there is no
   such pause.
+* **dots.tts breathes more quietly:** it often breathed in loudly between two phrases. Mimvox now lowers such breaths; a
+  quiet one may still be heard.
 
 ## 0.14.1
 
