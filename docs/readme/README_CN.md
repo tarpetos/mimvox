@@ -393,7 +393,7 @@ docs/                  架构, 录音指南, 性能, 截图
 
 ## 许可证
 
-版权所有 2026 [tarpetos](https://github.com/tarpetos)。除许可证授予的权利外，保留所有权利。
+版权所有 2027 [tarpetos](https://github.com/tarpetos)。除许可证授予的权利外，保留所有权利。
 
 源代码依据 [PolyForm Noncommercial License 1.0.0](../../LICENSE.md) 提供：你可以出于任何**非商业**目的使用、修改和分享它（个人使用、学习、研究、业余项目，以及慈善机构、学校和公共机构的使用）。**用本应用从事有偿工作需要[商用许可证](../../COMMERCIAL-LICENSE.md)**：一次性 29 美元（另加增值税），无有效期限制，[在此购买](https://hevlich.com/mimvox/commercial)。它不涵盖源代码的商业使用；这方面请询问作者。贡献按 [CONTRIBUTING.md](../../CONTRIBUTING.md) 中的条款接受。
 

@@ -488,7 +488,7 @@ Dónde se guardan tus datos (voces, conjuntos de datos, modelos entrenados, audi
 
 ## Licencia
 
-Copyright 2026 [tarpetos](https://github.com/tarpetos). Todos los derechos reservados, salvo los que concede la
+Copyright 2027 [tarpetos](https://github.com/tarpetos). Todos los derechos reservados, salvo los que concede la
 licencia.
 
 El código fuente está disponible bajo la [PolyForm Noncommercial License 1.0.0](../../LICENSE.md): puedes usarlo,

@@ -498,7 +498,7 @@ Etwas anderes? Frag in den [Discussions](https://github.com/tarpetos/mimvox/disc
 
 ## Lizenz
 
-Copyright 2026 [tarpetos](https://github.com/tarpetos). Alle Rechte vorbehalten, soweit sie nicht durch die Lizenz
+Copyright 2027 [tarpetos](https://github.com/tarpetos). Alle Rechte vorbehalten, soweit sie nicht durch die Lizenz
 eingeräumt werden.
 
 Der Quellcode ist unter der [PolyForm Noncommercial License 1.0.0](../../LICENSE.md) verfügbar: Du darfst ihn für jeden

@@ -36,7 +36,7 @@
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSHumanReadableCopyright</key>
-    <string>Copyright (c) 2026 tarpetos.</string>
+    <string>Copyright (c) 2027 tarpetos.</string>
     <key>NSMicrophoneUsageDescription</key>
     <string>Mimvox records your voice from the microphone you pick to build your voice model.</string>
     <!-- HTTPS and the signature check of a licence only: both exempt. -->

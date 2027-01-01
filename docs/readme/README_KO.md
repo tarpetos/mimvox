@@ -393,7 +393,7 @@ docs/                  아키텍처, 녹음 가이드, 성능, 스크린샷
 
 ## 라이선스
 
-Copyright 2026 [tarpetos](https://github.com/tarpetos). 라이선스로 허용된 경우를 제외한 모든 권리를 보유합니다.
+Copyright 2027 [tarpetos](https://github.com/tarpetos). 라이선스로 허용된 경우를 제외한 모든 권리를 보유합니다.
 
 소스 코드는 [PolyForm Noncommercial License 1.0.0](../../LICENSE.md)에 따라 제공됩니다. **비상업적** 목적(개인 사용, 학습, 연구, 취미 프로젝트, 자선 단체·학교·공공 기관의 사용)이라면 사용, 수정, 공유할 수 있습니다. **앱으로 보수를 받는 작업을 하려면 [상업용 라이선스](../../COMMERCIAL-LICENSE.md)가 필요합니다.** 29달러(부가가치세 별도)를 한 번만 내면 되고, 만료일이 없으며, [여기에서 판매합니다](https://hevlich.com/mimvox/commercial). 소스 코드의 상업적 사용에는 적용되지 않으니, 그 경우에는 저작자에게 문의하세요. 기여는 [CONTRIBUTING.md](../../CONTRIBUTING.md)의 조건에 따라 받습니다.
 

@@ -1,4 +1,4 @@
-Required Notice: Copyright 2026 tarpetos (https://github.com/tarpetos)
+Required Notice: Copyright 2027 tarpetos (https://github.com/tarpetos)
 
 This license covers the source code of this repository, except third-party components that carry their own
 license (for example `crates/desktop/vendor/rune-patched/`, MIT) and the models and tools that setup downloads; see

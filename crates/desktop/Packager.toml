@@ -52,7 +52,7 @@ The heavy speech models are installed on first run; everything runs locally on y
 authors = ["tarpetos"]
 publisher = "tarpetos"
 homepage = "https://github.com/tarpetos/mimvox"
-copyright = "Copyright (c) 2026 tarpetos. PolyForm Noncommercial License 1.0.0."
+copyright = "Copyright (c) 2027 tarpetos. PolyForm Noncommercial License 1.0.0."
 category = "Music"
 
 # Overridden by the build scripts (--out-dir / --binaries-dir) so they also work with CARGO_TARGET_DIR and
