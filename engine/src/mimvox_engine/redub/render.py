@@ -40,6 +40,7 @@ FACTOR_LO, FACTOR_HI = 0.65, 1.4
 NATURAL_PAUSE_S = 0.5
 TIMINGS = ("keep", "natural")
 MAX_STRETCH = 1.15
+EARLY_S = 1.0  # a line that ends less before its place does is not slowed
 INITIAL_SEC_PER_CHAR = 0.068
 LINE_TOKENS = 1_000_000  # a line is cut only at its style and speed marks
 PRIOR_CHARS = 40
@@ -264,12 +265,13 @@ def stretch_rate(dur: float, room: float) -> float:
     return min(dur / room, MAX_STRETCH)
 
 
-def slow_rate(dur: float, factor: float, own: float, room: float, user_factor: float) -> float:
-    """For a clip that ends long before its place does: ``factor`` was set when its length was only guessed."""
-    better = segment_factor(dur / factor, own, room, user_factor)
-    if dur * (better / factor - 1) <= pauses.SPARE_S:
+def slow_rate(dur: float, factor: float, place: float, user_factor: float) -> float:
+    """For a clip that still ends long before its place does. Its ``factor`` may have been FACTOR_MAX already: that was
+    for a guessed length, and a voice model does not always keep to it."""
+    if place - dur <= EARLY_S:
         return 1.0
-    return max(factor / better, 1 / MAX_STRETCH)
+    most = min(MAX_STRETCH, FACTOR_HI * min(1.0, user_factor) / factor)
+    return min(1.0, max(dur / place, 1 / most))
 
 
 class _Rate:
@@ -489,7 +491,7 @@ async def respeak(
                     clip, before = longer, dur
                     dur = len(clip) / float(sr)
                     note = f" pauses +{dur - before:.1f}s"
-                r = r if r > 1.0 else slow_rate(dur, factor, own, room, user_factor)
+                r = r if r > 1.0 else slow_rate(dur, factor, min(own, room), user_factor)
             if r != 1.0:
                 done = None if no_stretch[0] else await aio.run_io(media.time_stretch, clip, sr, r)
                 if done is None:

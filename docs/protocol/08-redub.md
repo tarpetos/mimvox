@@ -163,9 +163,9 @@ GPU meanwhile (`not_ready` with the `reason` `paused`; the preload is not done a
   2. a clip that still ends more than 0.5 s before its segment does gets longer pauses between its sentences
      (`redub/pauses.py`): each sentence starts when the same sentence starts in the segment's `words`, or, when the
      number of sentences differs or there are no `words`, all pauses grow alike. A pause grows to at most 1.2 s, or to
-     the original's own if that is longer, with its own background hiss. When the pauses are not found for sure,
-     they stay. If the clip could still be more than 0.5 s longer by the rule of step 1, it is then slowed by at most
-     1.15x. A line with a style or speed mark, or with words missing (`unsaid`), is left alone;
+     the original's own if that is longer, with its own background hiss. A breath does not end a pause. When
+     the pauses are not found for sure, they stay. A clip that still ends more than 1 s early is then slowed towards the
+     end of its segment, by at most 1.15x and, with the factor of step 1, 1.4x. A line with a style or speed mark, or with words missing (`unsaid`), is left alone;
   3. if the clip is still longer than the room, it is time-stretched with ffmpeg (pitch kept; the `rubberband` filter
      when the ffmpeg build has it, else `atempo`) by at most 1.15x. Without either filter there is no stretch;
   4. if it is still longer, it overruns. Two clips never overlap: a clip that would start before the previous one ended
