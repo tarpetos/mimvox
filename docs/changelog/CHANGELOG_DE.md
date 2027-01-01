@@ -33,6 +33,11 @@
 * **ZONOS3-Mini klingt weniger dumpf:** Ein Satz konnte klar klingen und der nächste dumpf. Die Sätze klingen jetzt viel
   gleichmäßiger, vor allem wenn die Aufnahme der Stimme in der Sprache des Textes ist. Eine Stimme, die eine andere
   Sprache liest, wie in den meisten Synchronisationen, kann sich in den höchsten Tönen noch etwas ändern.
+* **Eine Stimme aus einer Datei soll keinen Text mehr lesen:** Enthielt eine Datei weniger als zehn Sekunden Sprache,
+  riet Mimvox, für das beste Ergebnis den ganzen Text zu lesen. Das sagt es jetzt nur noch bei Aufnahmen in der App.
+* **Das Öffnen der Einrichtung lässt Windows kein Python mehr installieren:** Auf einem Computer mit dem
+  Installationsmanager von Python, aber ohne Python, installierte Windows eines, sobald die Einrichtung offen war.
+  Mimvox braucht es nicht: Es bringt sein eigenes mit.
 
 ## 0.14.1
 

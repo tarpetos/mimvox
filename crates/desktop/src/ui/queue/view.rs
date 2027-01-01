@@ -746,7 +746,7 @@ fn job_row(s: &AppState, p: Palette, item: &Item, maker: &jobs::Maker) -> El {
                 .children(part.map(|part| el().w(BOOK_BAR_W).child(progress_bar(p, Some(part)))))
                 .children(can_be_next(s, item).then(|| next_button(p, id)))
                 .children(buttons)
-                .children(again.then(|| retry_button(p, id, (maker.not_again)(s, item))))
+                .children(again.then(|| retry_button(p, id, jobs::not_again(s, item))))
                 .children(maker.pauses.as_ref().and_then(|pauses| pause_or_resume(s, p, item, pauses)))
                 .children(rest::button(s, p, item))
                 .child(end),

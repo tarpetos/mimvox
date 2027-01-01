@@ -32,6 +32,10 @@
 * **ZONOS3-Mini zní méně tlumeně:** jedna věta mohla znít jasně a další tlumeně. Věty si teď znějí mnohem podobněji,
   nejvíc když je nahrávka hlasu v jazyce textu. Hlas, který čte jiný jazyk, jako ve většině dabingů, se v nejvyšších
   tónech ještě může trochu měnit.
+* **U hlasu ze souboru se už neradí číst text:** když bylo v souboru méně než deset sekund řeči, Mimvox radil přečíst
+  pro nejlepší výsledek celý text. Teď to říká jen u toho, co nahrajete v aplikaci.
+* **Otevření instalace už nepřiměje Windows nainstalovat Python:** na počítači se správcem instalací Pythonu, ale bez
+  Pythonu, ho Windows nainstaloval hned po otevření instalace. Mimvox ho nepotřebuje: má vlastní.
 
 ## 0.14.1
 

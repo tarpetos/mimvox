@@ -33,6 +33,10 @@
 * **ZONOS3-Mini daha az boğuk:** bir cümle net, sonraki boğuk çıkabiliyordu. Cümleler artık birbirine çok daha yakın
   geliyor, en çok da sesin kaydı metnin dilindeyse. Çoğu dublajda olduğu gibi başka bir dili okuyan ses en tiz tonlarda
   hâlâ biraz değişebilir.
+* **Dosyadan yapılan sese artık metin okuması söylenmiyor:** bir dosyada on saniyeden az konuşma varsa Mimvox en iyi sonuç
+  için metnin tamamını okumayı öneriyordu. Artık bunu yalnızca uygulamada kaydettikleriniz için söylüyor.
+* **Kurulumu açmak artık Windows'a Python yükletmiyor:** Python'un kurulum yöneticisi olan ama Python'u olmayan bir
+  bilgisayarda Windows, kurulum açılır açılmaz bir Python yüklüyordu. Mimvox'un buna ihtiyacı yok: kendi Python'u var.
 
 ## 0.14.1
 

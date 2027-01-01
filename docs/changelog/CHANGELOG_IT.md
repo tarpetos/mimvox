@@ -34,6 +34,12 @@
 * **ZONOS3-Mini suona meno ovattato:** una frase poteva essere chiara e la successiva ovattata. Ora le frasi suonano
   molto più simili, soprattutto quando la registrazione della voce è nella lingua del testo. Una voce che legge un'altra
   lingua, come nella maggior parte dei doppiaggi, può ancora cambiare un po' nei toni più acuti.
+* **A una voce da un file non si chiede più di leggere un testo:** quando un file conteneva meno di dieci secondi di
+  parlato, Mimvox consigliava di leggere tutto il testo per il risultato migliore. Ora lo dice solo per ciò che registri
+  nell'app.
+* **Aprire l'installazione non fa più installare un Python a Windows:** su un computer con il gestore di installazione
+  di Python ma senza Python, Windows ne installava uno appena si apriva l'installazione. A Mimvox non serve: porta il
+  suo.
 
 ## 0.14.1
 

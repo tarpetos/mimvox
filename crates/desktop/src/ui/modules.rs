@@ -196,7 +196,7 @@ pub fn section(s: &AppState, p: Palette) -> El {
         .child(text(intro).font(ty::CAPTION).color(p.text_dim).wrap());
     if super::nomodel::is_on(s) {
         body = body.child(match super::cloud::usable(s) {
-            true => super::voices::kit::notice(&p, Tone::Neutral, &t("no_model.cloud_makes")),
+            true => super::voices::kit::notice(&p, Tone::Neutral, &super::nomodel::cloud_makes(s)),
             false => super::nomodel::cloud_card(s, p, super::nomodel::Work::Speech),
         });
     }

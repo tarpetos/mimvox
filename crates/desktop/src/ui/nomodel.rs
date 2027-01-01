@@ -25,6 +25,15 @@ pub(super) fn is_on(s: &AppState) -> bool {
     cloud::exists(s) && s.shell.components.is_some() && !SPEECH_MODELS.iter().any(is_here)
 }
 
+/// Why the cloud makes the speech: no voice model is here, or none that Commercial mode allows.
+pub(super) fn cloud_makes(s: &AppState) -> String {
+    let is_barred = |id: &&str| !speak::usable(s, id) && modules::status(s, id) == modules::Status::On;
+    if SPEECH_MODELS.iter().any(is_barred) {
+        return t("no_model.cloud_makes_commercial");
+    }
+    t("no_model.cloud_makes")
+}
+
 /// Why this computer does not read `code`, where nothing else says it.
 pub(super) fn not_here(s: &AppState, code: &str) -> Option<voicemodels::NotHere> {
     let is_stuck = is_on(s) && !cloud::usable(s) && !voicemodels::reads_here(s, code);
@@ -69,7 +78,7 @@ pub(super) fn ways(s: &AppState, p: Palette, work: Work, code: &str) -> Option<E
     if cloud::usable(s) {
         let name = setuprun::component(id).map_or_else(|| id.to_owned(), setuprun::Component::label);
         let install = tf("no_model.install_for", &[("model", &name)]);
-        let said = format!("{} {} {install}", t("no_model.cloud_makes"), limits(work));
+        let said = format!("{} {} {install}", cloud_makes(s), limits(work));
         return Some(setuprun::install_line_says(s, p, id, &t("no_model.speech_here"), Some(said)));
     }
     let others = Button::new(t("no_model.others")).ghost().small().key("no-model-others");
@@ -253,6 +262,21 @@ mod tests {
         let rt = shown("speak-no-model-cloud", |_| ());
         assert!(!has(&rt, "no-model") && has(&rt, "install-line-voxcpm"));
         assert_ne!(rt.state.speak.chooser.place(), super::super::away::Where::Here);
+    }
+
+    #[test]
+    fn a_model_that_commercial_mode_forbids_is_not_called_missing() {
+        for (is_installed, said) in [(false, "no_model.cloud_makes"), (true, "no_model.cloud_makes_commercial")] {
+            for scene in ["settings-no-model-cloud", "speak-no-model-cloud"] {
+                let rt = shown(scene, |s| {
+                    let parts = s.shell.components.get_or_insert_default();
+                    parts.extend(is_installed.then(|| "omnivoice".to_owned()));
+                });
+                assert!(is_on(&rt.state) && shell::engine_details(&rt.state).0 == t(said), "{scene} {is_installed}");
+                let texts = super::super::language_tests::texts(rt.state);
+                assert!(texts.iter().any(|text| text.starts_with(&t(said))), "{scene} {is_installed}");
+            }
+        }
     }
 
     #[test]

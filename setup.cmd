@@ -22,7 +22,7 @@ if not defined UV_BIN echo [setup] uv was installed, but none of the folders its
 set "PATH=%UV_BIN%;%PATH%"
 set "MIMVOX_UV=%UV_BIN%\uv.exe"
 :run
-uv run --no-project --python 3.12 python tools\setup\setup.py %*
+uv run --no-project --managed-python --python 3.12 python tools\setup\setup.py %*
 set CODE=%ERRORLEVEL%
 rem This cmd session keeps the PATH that finds uv, so the command setup prints works here too.
 endlocal & set "PATH=%PATH%" & exit /b %CODE%

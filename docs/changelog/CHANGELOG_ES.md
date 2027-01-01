@@ -34,6 +34,10 @@
 * **ZONOS3-Mini suena menos apagado:** una frase podía sonar clara y la siguiente, apagada. Las frases suenan ahora
   mucho más parecidas, sobre todo cuando la grabación de la voz está en el idioma del texto. Una voz que lee en otro
   idioma, como en la mayoría de los doblajes, aún puede cambiar un poco en los tonos más agudos.
+* **A una voz de un archivo ya no se le pide leer un texto:** cuando un archivo tenía menos de diez segundos de voz,
+  Mimvox aconsejaba leer todo el texto para obtener el mejor resultado. Ahora solo lo dice de lo que grabas en la app.
+* **Abrir la instalación ya no hace que Windows instale un Python:** en un equipo con el gestor de instalación de Python
+  pero sin Python, Windows instalaba uno en cuanto se abría la instalación. Mimvox no lo necesita: trae el suyo.
 
 ## 0.14.1
 

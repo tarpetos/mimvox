@@ -1812,7 +1812,7 @@ pub fn engine_details(s: &AppState) -> (String, Vec<String>) {
     let (failed, personal) = (speech_failed(s), is_speech_personal(s));
     let (mut summary, facts) = engine_help(&s.shell.engine, training, finding, failed, personal, models_missing(s));
     if super::nomodel::is_on(s) && [t("engine.help_ready"), t("engine.help_cloud")].contains(&summary) {
-        summary = t(if super::cloud::usable(s) { "no_model.cloud_makes" } else { "no_model.choose" });
+        summary = if super::cloud::usable(s) { super::nomodel::cloud_makes(s) } else { t("no_model.choose") };
     }
     (summary, facts)
 }

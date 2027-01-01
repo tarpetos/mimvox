@@ -89,7 +89,9 @@ fn setup(resources: &FullPath, image: Option<&Path>, windows: bool, args: &str) 
     };
     let script = quoted(&resources.join("tools/setup/setup.py").display().to_string(), windows);
     // -B: no __pycache__ in the signed app.
-    Some(format!("run, for example{note}: {uv} run --no-project --python 3.12 python -B {script} {args}"))
+    Some(format!(
+        "run, for example{note}: {uv} run --no-project --managed-python --python 3.12 python -B {script} {args}"
+    ))
 }
 
 #[cfg(test)]

@@ -821,10 +821,9 @@ impl RecordState {
             };
         }
         self.notice = None;
-        let expected = self.plan.as_ref().and_then(|pl| pl.parts.get(part)).map(|x| x.est_seconds).filter(|e| *e > 0.0);
         self.request(
             "recording.check",
-            json!({ "path": path, "expected_s": expected }),
+            json!({ "path": path }),
             Pending::Check { part, path: path.to_path_buf(), live: None },
         );
     }
@@ -1103,6 +1102,7 @@ impl RecordState {
         take.verdict = Some(verdict);
         take.issues = issues;
         take.duration_s = duration;
+        let is_file = take.imported.is_some();
         if verdict == Verdict::Bad {
             take.status = TakeStatus::Rejected;
             return;
@@ -1118,6 +1118,7 @@ impl RecordState {
             return;
         };
         let expected = self.plan.as_ref().and_then(|pl| pl.parts.get(part)).map(|x| x.est_seconds).filter(|e| *e > 0.0);
+        let expected = expected.filter(|_| !is_file);
         let mut params = json!({"voice_id": voice, "part_index": part + 1, "path": path, "expected_s": expected});
         params["language"] = json!(self.plan.as_ref().map_or_else(|| self.lang().to_owned(), |p| p.language.clone()));
         if self.over {
@@ -1778,6 +1779,18 @@ mod language_tests {
         s.record.takes = vec![Take::default()];
         s.record.on_check(0, PathBuf::from("/t/take.wav"), None, &json!({"verdict": "ok", "duration_s": 5.0}));
         assert_eq!(s.record.outbox.last().unwrap().1.get("live_id"), None);
+    }
+
+    #[test]
+    fn only_a_take_recorded_here_is_measured_by_its_text() {
+        for imported in [None, Some("anna.mp3".to_owned())] {
+            let mut s = state(0);
+            s.record.plan = Some(plan());
+            s.record.takes = vec![Take { imported: imported.clone(), ..Take::default() }];
+            s.record.on_check(0, PathBuf::from("/t/take.wav"), None, &json!({"verdict": "ok", "duration_s": 5.0}));
+            let (_, params, _) = s.record.outbox.last().unwrap();
+            assert_eq!(params["expected_s"].is_number(), imported.is_none());
+        }
     }
 
     #[test]

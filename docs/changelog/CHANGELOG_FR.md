@@ -37,6 +37,12 @@
   ressemblent maintenant beaucoup plus, surtout quand l'enregistrement de la voix est dans la langue du texte. Une voix
   qui lit une autre langue, comme dans la plupart des doublages, peut encore changer un peu dans les sons les plus
   aigus.
+* **Une voix tirée d'un fichier n'est plus invitée à lire un texte :** quand un fichier contenait moins de dix secondes
+  de parole, Mimvox conseillait de lire tout le texte pour le meilleur résultat. Il ne le dit plus que pour ce que vous
+  enregistrez dans l'application.
+* **Ouvrir l'installation ne fait plus installer un Python par Windows :** sur un ordinateur doté du gestionnaire
+  d'installation de Python mais sans Python, Windows en installait un dès l'ouverture de l'installation. Mimvox n'en a
+  pas besoin : il apporte le sien.
 
 ## 0.14.1
 

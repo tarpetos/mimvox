@@ -33,6 +33,10 @@
 * **ZONOS3-Mini sounds less muffled:** one sentence could come out clear and the next one muffled. Sentences now sound
   much more alike, most of all when the recording of the voice is in the language of the text. A voice that reads
   another language, as in most dubs, can still change a little in the highest tones.
+* **A voice from a file is not told to read a text:** when a file held less than ten seconds of speech, Mimvox said to
+  read the whole text for the best result. It now says so only for what you record in the app.
+* **Opening setup no longer makes Windows install a Python:** on a computer with Python's install manager but no Python,
+  Windows installed one as soon as setup opened. Mimvox did not need it: it brings its own.
 
 ## 0.14.1
 

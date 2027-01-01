@@ -35,6 +35,10 @@
 * **ZONOS3-Mini terdengar tidak terlalu teredam:** satu kalimat bisa terdengar jernih dan kalimat berikutnya teredam.
   Kalimat-kalimat kini terdengar jauh lebih seragam, terutama bila rekaman suaranya dalam bahasa teks. Suara yang
   membaca bahasa lain, seperti pada kebanyakan sulih suara, masih bisa sedikit berubah pada nada tertinggi.
+* **Suara dari berkas tidak lagi diminta membaca teks:** jika sebuah berkas berisi kurang dari sepuluh detik ucapan,
+  Mimvox menyarankan membaca seluruh teks untuk hasil terbaik. Kini saran itu hanya muncul untuk rekaman di aplikasi.
+* **Membuka setup tidak lagi membuat Windows memasang Python:** di komputer yang memiliki pengelola instalasi Python
+  tetapi tanpa Python, Windows memasangnya begitu setup dibuka. Mimvox tidak memerlukannya: ia membawa Python sendiri.
 
 ## 0.14.1
 
