@@ -926,10 +926,11 @@ fn scene_welcome(s: &mut AppState) {
 }
 fn scene_setup_missing(s: &mut AppState) {
     base(s);
+    s.setup.cannot_run = vec!["zonos_small".into()];
 }
 
 fn scene_setup_with_cloud(s: &mut AppState) {
-    base(s);
+    scene_setup_missing(s);
     super::setuprun::demo_with_cloud(s);
 }
 

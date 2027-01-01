@@ -384,6 +384,7 @@ mod tests {
         let mut s = AppState::default();
         let id = queue::view::TEXT_ROW;
         queue::view::scene_small_row(&mut s, id, true);
+        s.shell.speech_models_missing[0].fits = true;
         s.settings.cloud_consent.insert(cloud::Kind::Speak, 1);
         s.shell.asked = Some(Vec::new());
         let mut rt = window(s);
@@ -397,6 +398,21 @@ mod tests {
         let away = rt.state.queue.get(id).unwrap().away.as_ref().unwrap();
         let offer = cloud::offers(&rt.state, cloud::Kind::Speak, "zonos_small", &parts).remove(0);
         assert_eq!((away.model.as_str(), away.credits), ("zonos_small", offer.credits));
+    }
+
+    #[test]
+    fn a_row_of_this_computer_is_not_given_a_model_that_it_cannot_run() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        set_for_thread(Lang::En);
+        let mut s = AppState::default();
+        let id = queue::view::TEXT_ROW;
+        queue::view::scene_small_row(&mut s, id, true);
+        let was = s.queue.get(id).unwrap().params.clone();
+        let mut rt = window(s);
+        let why = "Needs Linux and a very large graphics card. The cloud can run it.";
+        assert_eq!(said(&rt, "queue-pick-zonos_small").last().unwrap(), why);
+        let _ = rt.try_click("queue-pick-zonos_small");
+        assert_eq!(rt.state.queue.get(id).unwrap().params, was);
     }
 
     #[test]

@@ -4,6 +4,7 @@ use super::components::{Tone, icon_el, icons, progress_bar, status_dot};
 use super::events;
 use super::setuplog;
 use super::theme::{Palette, ty};
+use super::voicemodels;
 use crate::i18n::{Said, t, tf};
 use crate::state::AppState;
 use rune::{El, col, el, row, text};
@@ -95,6 +96,8 @@ pub struct SetupRunState {
     /// GB that each of these components counts, but setup downloads once.
     shared: Vec<(f32, Vec<String>)>,
     sizes_asked: bool,
+    /// Parts that this computer cannot run, as setup tells them.
+    pub(super) cannot_run: Vec<String>,
     /// Setup ended while the engine it kept was busy: it restarts once that work is done.
     restart: bool,
 }
@@ -117,6 +120,7 @@ impl Default for SetupRunState {
             sizes: HashMap::new(),
             shared: Vec::new(),
             sizes_asked: false,
+            cannot_run: Vec::new(),
             restart: false,
         }
     }
@@ -411,8 +415,7 @@ pub fn running(s: &AppState) -> bool {
 
 /// What a first setup is told to install.
 fn chosen_args(s: &AppState) -> Vec<OsString> {
-    let chosen: Vec<&str> =
-        COMPONENTS.iter().map(|c| c.id).filter(|id| !s.setup.left_out.iter().any(|x| x == id)).collect();
+    let chosen: Vec<&str> = COMPONENTS.iter().map(|c| c.id).filter(|id| ticked(s, id)).collect();
     let mut args = vec!["--components".into(), chosen.join(",").into()];
     args.extend(no_model(s).then(|| NO_MODEL.into()));
     args
@@ -553,6 +556,10 @@ pub fn settle(s: &mut AppState) -> bool {
         return false;
     }
     s.setup.sizes_asked = true;
+    // Setup's answer takes a few seconds, and does not come without a connection.
+    if !cfg!(target_os = "linux") {
+        s.setup.cannot_run = SPECIAL_HARDWARE.map(str::to_owned).into();
+    }
     #[cfg(feature = "appstore")]
     {
         s.setup.sizes = crate::weights::MANIFEST.sizes();
@@ -637,6 +644,7 @@ fn start_with(s: &mut AppState, mut more: Vec<OsString>, adding: Option<String>,
     let left_out = std::mem::take(&mut s.setup.left_out);
     let with_model = s.setup.with_model.take();
     let missing = std::mem::take(&mut s.setup.missing);
+    let cannot_run = std::mem::take(&mut s.setup.cannot_run);
     s.setup = SetupRunState {
         phase: Phase::Running,
         show_log: s.setup.show_log,
@@ -644,6 +652,7 @@ fn start_with(s: &mut AppState, mut more: Vec<OsString>, adding: Option<String>,
         left_out,
         with_model,
         missing,
+        cannot_run,
         ..Default::default()
     };
     let data_dir = match handed_dir(data_dir) {
@@ -895,6 +904,8 @@ fn on_event(s: &mut AppState, v: &Value) {
                 Some((v.get("gb")?.as_f64()? as f32, ids.collect()))
             };
             s.setup.shared = shared.filter_map(one).collect();
+            let parts = v.get("cannot_run").and_then(Value::as_array).into_iter().flatten();
+            s.setup.cannot_run = parts.filter_map(Value::as_str).map(str::to_owned).collect();
         }
         Some("progress") => {
             let id = str_of("id");
@@ -1282,7 +1293,7 @@ fn offered(s: &AppState, id: &str) -> bool {
 }
 
 fn ticked(s: &AppState, id: &str) -> bool {
-    !s.setup.left_out.iter().any(|x| x == id)
+    !s.setup.left_out.iter().any(|x| x == id) && !voicemodels::cannot_install(s, id)
 }
 
 /// Every part is ticked, but for those that few computers can run.
@@ -1371,12 +1382,11 @@ fn no_model_row(s: &AppState, p: Palette) -> El {
 pub fn chooser(s: &AppState, p: Palette) -> El {
     use super::voices::kit;
     let ruled_out = no_model(s);
-    let left_out = |id: &str| s.setup.left_out.iter().any(|x| x == id);
-    let models_on = SPEECH_MODELS.iter().filter(|m| !left_out(m)).count();
+    let models_on = SPEECH_MODELS.iter().filter(|m| ticked(s, m)).count();
     let row_for = |c: &'static Component| {
         let id = c.id;
         let required = id == "speech";
-        let on = required || !left_out(id);
+        let on = required || ticked(s, id);
         let label = with_size(&c.label(), measured(s, id));
         let label = match id {
             "speech" => tf("setup.choose_item_required", &[("name", &label)]),
@@ -1399,12 +1409,15 @@ pub fn chooser(s: &AppState, p: Palette) -> El {
         if out {
             check = kit::checkbox_out(&p, &label, tf("setup.no_model_locks", &[("name", &t("setup.no_model"))]));
         }
+        let unfit = voicemodels::why_not_installed(s, id);
+        if let Some(why) = &unfit {
+            check = kit::checkbox_out(&p, &label, why.clone());
+        }
+        let out = out || unfit.is_some();
+        let unfit = unfit.map(|why| text(why).font(ty::CAPTION).color(p.text_dim).wrap().pl(32.0).a11y_hidden());
         let what = text(super::receiver::part_what(s, c)).font(ty::CAPTION).color(p.text_faint).wrap().pl(32.0);
-        col().key(format!("component-{id}")).w_full().gap(2.0).child(check).child(what.opacity(if out {
-            0.75
-        } else {
-            1.0
-        }))
+        let what = what.opacity(if out { 0.75 } else { 1.0 });
+        col().key(format!("component-{id}")).w_full().gap(2.0).child(check).child(what).children(unfit)
     };
     let mut list = col().key("setup-components").w_full().gap(10.0);
     let receiver = super::receiver::on(s);
@@ -1712,6 +1725,38 @@ mod tests {
         toggle_all(&mut s);
         assert!(s.setup.left_out.is_empty(), "one ticked by hand stays");
         assert_eq!(stopped_message(Some("hardware")), Said::key("setup.stopped_hardware"));
+    }
+
+    #[cfg(not(feature = "appstore"))]
+    #[test]
+    fn a_model_that_this_computer_cannot_run_cannot_be_ticked_and_setup_is_not_asked_for_it() {
+        const WHY: &str = "Needs Linux and a very large graphics card.";
+        crate::i18n::set_for_thread(crate::i18n::Lang::En);
+        let small = |rt: &Shown| boxes(rt).into_iter().find(|b| b.name.starts_with("ZONOS3-Small")).unwrap();
+        let asks = |s: &AppState| chosen_args(s)[1].to_string_lossy().contains("zonos_small");
+        for has_cloud in [false, true] {
+            let mut s = AppState::default();
+            super::super::onboarding::base(&mut s);
+            if has_cloud {
+                demo_with_cloud(&mut s);
+            }
+            feed(&mut s, serde_json::json!({"event": "sizes", "gb": {}, "cannot_run": []}));
+            let mut rt = shown(s);
+            press(&mut rt, "zonos_small");
+            assert!(small(&rt).checked && asks(&rt.state), "a computer that can run it");
+
+            rt.update(|s, _| feed(s, serde_json::json!({"event": "sizes", "gb": {}, "cannot_run": ["zonos_small"]})));
+            rt.frame(0.1);
+            let why = if has_cloud { format!("{WHY} The cloud can run it.") } else { WHY.to_owned() };
+            assert_eq!((small(&rt).checked, small(&rt).help), (false, why));
+            assert!(!asks(&rt.state), "it was ticked before setup said so");
+            press(&mut rt, "zonos_small");
+            assert!(!small(&rt).checked && !asks(&rt.state));
+
+            rt.update(|s, _| s.shell.components = Some(vec!["zonos_small".into()]));
+            rt.frame(0.1);
+            assert!(small(&rt).checked, "it is installed");
+        }
     }
 
     #[cfg(not(feature = "appstore"))]
