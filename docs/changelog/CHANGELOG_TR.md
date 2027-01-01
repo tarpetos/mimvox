@@ -1,6 +1,6 @@
 # Değişiklik günlüğü
 
-## Unreleased
+## 0.15.0
 
 * **Mimvox bulutu:** kiralanan ekran kartları artık uzun bir metni, bir kitabı, bir seslendirmeyi veya bir sesin
   eğitimini sizin için yapabilir; bu sırada kendi bilgisayarınız boş kalır. **Nerede oluşturulsun** altında **Bulut**

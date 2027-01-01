@@ -1,6 +1,6 @@
 # Seznam změn
 
-## Unreleased
+## 0.15.0
 
 * **Cloud Mimvox:** pronajaté grafické karty teď za vás mohou vytvořit dlouhý text, knihu, dabing nebo trénink hlasu a
   váš počítač zůstane volný. Zvolte **Cloud** v nabídce **Kde to vytvořit**, vedle **Generovat** nebo na čekajícím řádku

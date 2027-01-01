@@ -1,6 +1,6 @@
 # Registro delle modifiche
 
-## Unreleased
+## 0.15.0
 
 * **Il cloud di Mimvox:** schede grafiche a noleggio possono ora creare per te un testo lungo, un libro, un doppiaggio o
   l'addestramento di una voce, mentre il tuo computer resta libero. Scegli **Cloud** in **Dove crearlo**, accanto a

@@ -1,6 +1,6 @@
 # Catatan perubahan
 
-## Unreleased
+## 0.15.0
 
 * **Cloud Mimvox:** kartu grafis sewaan kini bisa membuat teks panjang, buku, sulih suara, atau pelatihan suara untuk
   Anda, sementara komputer Anda sendiri tetap bebas. Pilih **Cloud** di **Tempat membuatnya**, di samping **Buat** atau

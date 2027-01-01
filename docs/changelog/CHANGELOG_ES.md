@@ -1,6 +1,6 @@
 # Registro de cambios
 
-## Unreleased
+## 0.15.0
 
 * **La nube de Mimvox:** tarjetas gráficas alquiladas pueden crear ahora por ti un texto largo, un libro, un doblaje o
   el entrenamiento de una voz, mientras tu ordenador queda libre. Elige **Nube** en **Dónde crearlo**, junto a

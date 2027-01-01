@@ -1,6 +1,6 @@
 # Änderungsprotokoll
 
-## Unreleased
+## 0.15.0
 
 * **Die Mimvox-Cloud:** Gemietete Grafikkarten können jetzt einen langen Text, ein Buch, eine Vertonung oder das
   Training einer Stimme für Sie übernehmen, während Ihr eigener Computer frei bleibt. Wählen Sie **Cloud** unter **Wo es

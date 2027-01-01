@@ -1,6 +1,6 @@
 # Registro de alterações
 
-## Unreleased
+## 0.15.0
 
 * **A nuvem do Mimvox:** placas de vídeo alugadas agora podem criar para você um texto longo, um livro, uma dublagem ou
   o treinamento de uma voz, enquanto o seu computador fica livre. Escolha **Nuvem** em **Onde criar**, ao lado de

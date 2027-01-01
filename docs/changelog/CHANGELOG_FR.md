@@ -1,6 +1,6 @@
 # Journal des modifications
 
-## Unreleased
+## 0.15.0
 
 * **Le cloud de Mimvox :** des cartes graphiques louées peuvent maintenant créer pour vous un long texte, un livre, un
   doublage ou l'entraînement d'une voix, pendant que votre ordinateur reste libre. Choisissez **Cloud** sous **Où le

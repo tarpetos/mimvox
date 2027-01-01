@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.15.0
 
 * **The Mimvox cloud:** rented graphics cards can now make a long text, a book, a dub or the training of a voice for
   you, while your own computer stays free. Choose **Cloud** under **Where to make it**, beside **Generate** or on a

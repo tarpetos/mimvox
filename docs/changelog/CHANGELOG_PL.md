@@ -1,6 +1,6 @@
 # Lista zmian
 
-## Unreleased
+## 0.15.0
 
 * **Chmura Mimvox:** wynajęte karty graficzne mogą teraz przygotować za Ciebie długi tekst, książkę, dubbing albo
   trening głosu, a Twój komputer pozostaje wolny. Wybierz **Chmura** w polu **Gdzie to utworzyć**, obok **Generuj** albo
