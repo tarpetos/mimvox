@@ -4521,7 +4521,8 @@ def run_setup(args: argparse.Namespace) -> int:
         return stopped(error)
 
     if args.sizes:
-        event(event="sizes", gb=setup.component_gb(), shared=setup.shared_gb())
+        cannot_run = [c for c in SPECIAL_HARDWARE if setup.cannot_run(c)]
+        event(event="sizes", gb=setup.component_gb(), shared=setup.shared_gb(), cannot_run=cannot_run)
         return 0
 
     if args.quick_check:

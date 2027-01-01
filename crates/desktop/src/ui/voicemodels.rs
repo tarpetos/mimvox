@@ -81,6 +81,32 @@ pub(super) fn missing<'a>(s: &'a AppState, id: &str) -> Option<&'a MissingModel>
     s.shell.speech_models_missing.iter().find(|m| m.id == id && is_ours)
 }
 
+/// The engine says that this computer cannot run the model.
+pub(super) fn cannot_run(s: &AppState, id: &str) -> bool {
+    missing(s, id).is_some_and(|model| !model.fits)
+}
+
+/// This computer cannot run a part that is not installed: the engine says so, or setup before there is an engine.
+pub(super) fn cannot_install(s: &AppState, id: &str) -> bool {
+    let told = s.shell.speech_models_missing.iter().find(|model| model.id == id).map(|model| !model.fits);
+    super::modules::status(s, id) == super::modules::Status::Missing
+        && told.unwrap_or_else(|| s.setup.cannot_run.iter().any(|part| part == id))
+}
+
+pub(super) fn why_not_installed(s: &AppState, id: &str) -> Option<String> {
+    cannot_install(s, id).then(|| unfit(s, Some(Kind::Speak), id))
+}
+
+fn unfit(s: &AppState, kind: Option<Kind>, id: &str) -> String {
+    let cloud = (cloud::exists(s) && is_of_cloud(s, kind, id)).then(|| t("speak.model_cloud_runs"));
+    std::iter::once(t("speak.model_unfit")).chain(cloud).collect::<Vec<_>>().join(" ")
+}
+
+/// The cloud makes this kind with the model, as far as is known.
+fn is_of_cloud(s: &AppState, kind: Option<Kind>, id: &str) -> bool {
+    kind.is_some_and(|kind| makes(s, kind, id) && (!cloud::usable(s) || cloud::may_sell(s, kind, id)))
+}
+
 /// The cloud's models for what the screen makes, the cheapest first; while it takes no job, those it may ever have.
 pub(super) fn of_cloud(s: &AppState) -> Vec<Known<'_>> {
     kind(s).map_or_else(Vec::new, |kind| of_cloud_for(s, kind))
@@ -199,9 +225,11 @@ pub(super) fn heavy(s: &AppState, id: &str) -> Option<String> {
     if !is_special(s, id) {
         return missing.map(|model| tf("book.model_missing", &[("model", &model.name)]));
     }
-    let install = missing.filter(|model| model.fits).map(|model| tf("book.model_missing", &[("model", &model.name)]));
-    let is_sold = kind(s).is_some_and(|kind| makes(s, kind, id) && (!cloud::usable(s) || cloud::may_sell(s, kind, id)));
-    let better = (cloud::is_shown(s) && is_sold).then(|| t("speak.model_better_cloud"));
+    if cannot_run(s, id) {
+        return Some(unfit(s, kind(s), id));
+    }
+    let install = missing.map(|model| tf("book.model_missing", &[("model", &model.name)]));
+    let better = (cloud::is_shown(s) && is_of_cloud(s, kind(s), id)).then(|| t("speak.model_better_cloud"));
     Some(std::iter::once(t("speak.model_heavy")).chain(install).chain(better).collect::<Vec<_>>().join(" "))
 }
 
@@ -372,7 +400,7 @@ mod tests {
     #[cfg(not(feature = "appstore"))]
     #[test]
     fn the_row_says_what_the_user_can_do_about_the_model() {
-        const UNFIT: &str = "This computer cannot run it.";
+        const UNFIT: &str = "Needs Linux and a very large graphics card.";
         let mut s = small_missing();
         cloud::demo(&mut s);
         assert_eq!(said(&s), Ok("Made in the cloud: this computer cannot run it.".into()));
@@ -492,9 +520,10 @@ mod tests {
             s.speak.model_menu = has_menu;
             let texts = super::super::language_tests::texts(s);
             let said = if has_menu {
-                "It needs Linux and an NVIDIA H100-class graphics card."
+                "Needs Linux and a very large graphics card."
             } else {
-                "ZONOS3-Small cannot be used here now: Auto reads the text."
+                "ZONOS3-Small cannot run on this computer: it needs Linux and an NVIDIA H100-class graphics card. \
+                 Choose another model."
             };
             assert!(texts.iter().any(|text| text.contains(said)), "{texts:?}");
             assert!(!texts.iter().any(|text| text.to_lowercase().contains("cloud")), "{texts:?}");

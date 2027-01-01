@@ -1700,7 +1700,7 @@ pub(super) fn usable(s: &AppState, id: &str) -> bool {
 }
 
 /// The Model choice for text in `code`, of the place that reads it: Auto when the chosen model does not speak it, is
-/// for personal use only, or is not there.
+/// for personal use only, or is not there. One that this computer cannot run stays, and [`not_here`] says so.
 pub fn model_for(s: &AppState, code: &str) -> String {
     if let Some(pick) = voicemodels::in_cloud(s, code) {
         return if pick.is_auto { "auto" } else { pick.id }.to_owned();
@@ -1710,8 +1710,10 @@ pub fn model_for(s: &AppState, code: &str) -> String {
 
 /// [`model_for`], as if this computer reads.
 fn model_here(s: &AppState, code: &str) -> String {
-    let speaks = voicemodels::chosen(s).is_some_and(|model| model.speaks(code));
-    let ok = speaks && usable(s, &s.speak.model);
+    let id = &s.speak.model;
+    let is_kept = voicemodels::chosen(s).is_some() || voicemodels::cannot_run(s, id);
+    let speaks = voicemodels::known(s, id).is_some_and(|model| model.speaks(code));
+    let ok = is_kept && speaks && usable(s, id);
     if ok { s.speak.model.clone() } else { "auto".to_owned() }
 }
 
@@ -1918,7 +1920,8 @@ pub(super) fn offered_models(s: &AppState, holos_offered: bool) -> Vec<String> {
     let holos = holos_offered.then(|| "holos".to_owned());
     let all = holos.into_iter().chain(["auto".to_owned()]).chain(s.shell.speech_models.iter().map(|m| m.id.clone()));
     let (usable, greyed): (Vec<_>, Vec<_>) = all.partition(|id| usable(s, id));
-    let (sold, unsold): (Vec<_>, Vec<_>) = voicemodels::listed(s).partition(|m| voicemodels::state(s, m).is_ok());
+    let (sold, unsold): (Vec<_>, Vec<_>) =
+        voicemodels::listed(s).partition(|m| m.fits && voicemodels::state(s, m).is_ok());
     let ids = |models: Vec<&protocol::MissingModel>| models.into_iter().map(|m| m.id.clone()).collect::<Vec<_>>();
     [usable, ids(sold), greyed, ids(unsold)].concat()
 }
@@ -4628,22 +4631,52 @@ pub(super) mod away_tests {
     }
 
     #[test]
-    fn small_is_marked_as_very_heavy_on_this_computer_and_the_cloud_is_advised() {
+    fn small_is_greyed_where_this_computer_cannot_run_it_and_very_heavy_where_it_can() {
         let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
         const NEEDS: &str = "It needs Linux and an NVIDIA H100-class graphics card.";
-        let mut s = small("Hello.");
-        (s.speak.in_cloud, s.speak.model_menu) = (false, true);
-        let row = |s: AppState| said(&window(s), "speak-model-zonos_small");
-        let mut installed = s.shell.speech_models[0].clone();
-        installed.id = "zonos_small".into();
-        let said = row(s);
-        assert!(said.contains(&"Very heavy".to_owned()), "{said:?}");
-        assert!(said.contains(&format!("{NEEDS} The cloud is the better place for it.")), "{said:?}");
-        let mut s = small("Hello.");
-        (s.speak.in_cloud, s.speak.model_menu) = (false, true);
-        s.shell.speech_models_missing.clear();
-        s.shell.speech_models.push(installed);
-        assert!(row(s).contains(&"Very heavy".to_owned()), "also where it is installed");
+        const UNFIT: &str = "Needs Linux and a very large graphics card.";
+        let menu = |change: fn(&mut AppState)| {
+            let mut s = small("Hello.");
+            (s.speak.in_cloud, s.speak.model, s.speak.model_menu) = (false, "auto".into(), true);
+            change(&mut s);
+            let mut rt = window(s);
+            let row = said(&rt, "speak-model-zonos_small");
+            assert!(row.contains(&"Very heavy".to_owned()), "{row:?}");
+            let _ = rt.try_click("speak-model-zonos_small");
+            (row.last().unwrap().clone(), rt.state.speak.model)
+        };
+        assert_eq!(menu(|_| ()), (format!("{UNFIT} The cloud can run it."), "auto".into()));
+        assert_eq!(menu(cloud::demo_closed), (UNFIT.into(), "auto".into()));
+        let (said, _) = menu(|s| s.shell.speech_models_missing[0].fits = true);
+        assert!(said.starts_with(NEEDS) && said.ends_with("The cloud is the better place for it."), "{said}");
+        let (said, model) = menu(|s| {
+            let mut installed = s.shell.speech_models[0].clone();
+            installed.id = "zonos_small".into();
+            s.shell.speech_models_missing.clear();
+            s.shell.speech_models.push(installed);
+        });
+        assert!(said.starts_with(NEEDS) && model == "zonos_small", "installed, it can be picked: {said}");
+    }
+
+    #[test]
+    fn a_saved_choice_that_this_computer_cannot_run_stays_and_says_why() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        const WHY: &str =
+            "ZONOS3-Small cannot run on this computer: it needs Linux and an NVIDIA H100-class graphics card.";
+        let saved = |text: &str, change: fn(&mut AppState)| {
+            let mut s = small(text);
+            (s.speak.in_cloud, s.speak.model) = (false, "zonos_small".into());
+            change(&mut s);
+            let mut rt = window(s);
+            assert_eq!(said(&rt, "speak-model-chip"), ["ZONOS3-Small"]);
+            let why = said(&rt, "speak-not-here").concat();
+            click(&mut rt, "generate");
+            assert!(rt.state.queue.items.is_empty() && rt.state.speak.model == "zonos_small");
+            why
+        };
+        let text = one_part(56_000);
+        assert_eq!(saved(&text, |_| ()), format!("{WHY} Send it to the cloud, or choose another model."));
+        assert_eq!(saved(&text, cloud::demo_closed), format!("{WHY} Choose another model."));
     }
 
     #[test]
@@ -4811,6 +4844,8 @@ pub(super) mod away_tests {
     #[test]
     fn a_model_that_can_be_picked_stands_before_the_greyed_ones() {
         let mut s = small("Hello.");
+        assert_eq!(offered_models(&s, false).last().unwrap(), "zonos_small", "this computer cannot run it");
+        s.shell.speech_models_missing[0].fits = true;
         assert_eq!(offered_models(&s, false).iter().rev().take(2).collect::<Vec<_>>(), ["omnivoice", "zonos_small"]);
         licence::demo_none(&mut s);
         assert_eq!(offered_models(&s, false).last().unwrap(), "zonos_small");

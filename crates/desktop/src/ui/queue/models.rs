@@ -91,13 +91,16 @@ pub(super) fn no_voice(s: &AppState, item: &Item) -> Option<String> {
     engine_off(s).or_else(|| Some(if known { t("queue.voice_gone") } else { t("speak.wait_engine") }))
 }
 
-/// Why the model cannot be picked for text in `lang`.
-fn greyed(s: &AppState, model: &str, lang: &str) -> Option<String> {
+/// Why the model cannot be picked for the item.
+fn greyed(s: &AppState, model: &str, item: &Item) -> Option<String> {
+    let lang = &item.lang;
     licence::personal_only(s, licence::Item::Model(model)).or_else(|| {
         let known = voicemodels::known(s, model)?;
         let deaf = !known.speaks(lang);
         let deaf = deaf.then(|| tf("queue.model_language", &[("model", &known.name()), ("lang", &lang::name(lang))]));
-        deaf.or_else(|| voicemodels::state(s, voicemodels::missing(s, model)?).err())
+        let is_unfit = !goes_to_cloud(s, item) && voicemodels::cannot_run(s, model);
+        let unfit = || is_unfit.then(|| voicemodels::heavy(s, model))?;
+        deaf.or_else(unfit).or_else(|| voicemodels::state(s, voicemodels::missing(s, model)?).err())
     })
 }
 
@@ -158,7 +161,7 @@ pub(in crate::ui) fn overlay(s: &AppState, p: Palette) -> Option<El> {
         };
         let (list, why) = match is_cloud {
             true => speak::cloud_row(s, &model, &item.lang, parts.as_deref()),
-            false => (speak::List::Both, greyed(s, &model, &item.lang)),
+            false => (speak::List::Both, greyed(s, &model, item)),
         };
         speak::model_item(s, p, key, &model, &item.lang, on, list, why.map_or(Ok(pick), Err))
     });

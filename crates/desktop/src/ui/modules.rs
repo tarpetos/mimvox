@@ -3,6 +3,7 @@ use super::licence::{self, Item};
 use super::setuprun::{self, Component, SPEECH_MODELS};
 use super::shell::{self, EngineStatus};
 use super::theme::{Palette, radius, ty};
+use super::voicemodels;
 use crate::engine::EngineMsg;
 use crate::i18n::{grouped, t, tf, tn};
 use crate::state::AppState;
@@ -271,11 +272,16 @@ fn offered(s: &AppState, id: &str) -> bool {
     id != "better_noise_removal" || super::onboarding::backend(s) != Some("cpu")
 }
 
+/// Why a part is greyed.
+fn module_why(s: &AppState, id: &str) -> Option<String> {
+    licence::personal_only(s, Item::Module(id)).or_else(|| voicemodels::why_not_installed(s, id))
+}
+
 fn module_row(s: &AppState, p: Palette, c: &'static Component) -> El {
     let id = c.id;
     let state = status(s, id);
     let blocked = busy_reason(s).is_some();
-    let why = licence::personal_only(s, Item::Module(id));
+    let why = module_why(s, id);
     let same_use = |m: &str| why.is_some() || licence::personal_only(s, Item::Module(m)).is_none();
     let last_model = SPEECH_MODELS.contains(&id)
         && state == Status::On
@@ -481,6 +487,38 @@ mod tests {
         cloud::demo(&mut s);
         s.shell.components = Some(vec!["voxcpm".into(), "zonos".into()]);
         assert!(!may_go_without(&s, "voxcpm"), "another one stays");
+    }
+
+    #[cfg(not(feature = "appstore"))]
+    #[test]
+    fn a_model_that_this_computer_cannot_run_has_no_install_button_and_says_why() {
+        let row = |change: fn(&mut AppState)| {
+            crate::i18n::set_for_thread(crate::i18n::Lang::En);
+            let mut s = AppState::default();
+            super::super::settings::scene_modules(&mut s);
+            voicemodels::demo_missing(&mut s);
+            change(&mut s);
+            let text =
+                rune::text::TextSystem::new(&[crate::NOTO_REGULAR, crate::NOTO_BOLD], ("Noto Sans", "Noto Sans"));
+            let mut rt =
+                rune::Runtime::with_text(s, super::super::view, (1040.0, 4000.0), rune::Env::new(true, 1.0), text);
+            rt.frame(0.0);
+            let keys: Vec<_> = rt.elements().into_iter().filter_map(|e| e.key).collect();
+            let has = |key: &str| keys.iter().any(|k| k == key);
+            let why = module_why(&rt.state, "zonos_small");
+            assert_eq!(why.is_some(), has("module-greyed-zonos_small"));
+            (has("module-install-zonos_small"), has("module-remove-zonos_small"), why)
+        };
+        let why = "Needs Linux and a very large graphics card.";
+        let cloud = Some(format!("{why} The cloud can run it."));
+        assert_eq!(row(super::super::cloud::demo_closed), (false, false, Some(why.into())));
+        let with_cloud = |s: &mut AppState| {
+            super::super::cloud::demo(s);
+            s.shell.components = Some(vec!["speech".into(), "zonos".into()]);
+        };
+        assert_eq!(row(with_cloud), (false, false, cloud));
+        assert_eq!(row(|s| s.shell.speech_models_missing[0].fits = true), (true, false, None));
+        assert_eq!(row(|s| s.shell.components = Some(vec!["zonos_small".into()])), (false, true, None));
     }
 
     #[test]

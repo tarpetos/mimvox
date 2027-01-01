@@ -856,6 +856,17 @@ def test_the_size_of_a_model_this_computer_cannot_run_is_not_asked_for(tmp_path,
     assert {"zonos_small_env", "zonos_small_models"} <= set(asked)
 
 
+@pytest.mark.parametrize(("gpu", "cannot_run"), [(H100, []), *((gpu, ["zonos_small"]) for gpu in SMALL_CARDS)])
+def test_the_app_is_told_what_this_computer_cannot_run(tmp_path, monkeypatch, capsys, gpu, cannot_run):
+    s = make(tmp_path / "data", gpu=gpu)
+    monkeypatch.setattr(setup, "GUI", True)
+    monkeypatch.setattr(setup, "build_setup", lambda _args: s)
+    monkeypatch.setattr(s, "detect", lambda: None)
+    monkeypatch.setattr(s, "component_gb", dict)
+    assert setup.main(["--gui", "--sizes"]) == 0
+    assert events(capsys.readouterr().out)[-1]["cannot_run"] == cannot_run
+
+
 def test_omnivoice_is_installed_when_no_voice_model_is_chosen(tmp_path):
     s = make(tmp_path / "data")
     s.resolve_components(setup.parse_args(["--components", "speech,training"]))

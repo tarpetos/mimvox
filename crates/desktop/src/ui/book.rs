@@ -7017,9 +7017,15 @@ mod away_tests {
         cloud::demo_closed(&mut s);
         voicemodels::demo_missing(&mut s);
         s.speak.model = "zonos_small".into();
+        let starts = |s: &AppState| {
+            let asked = s.shell.asked.as_ref().unwrap();
+            asked.iter().find(|(method, _)| method == "book.start").map(|(_, params)| params.clone())
+        };
         read_here(&mut s);
-        let asked = s.shell.asked.as_ref().unwrap();
-        let (_, params) = asked.iter().find(|(method, _)| method == "book.start").expect("Auto reads it");
+        assert!(starts(&s).is_none(), "this computer cannot run it");
+        s.shell.speech_models_missing[0].fits = true;
+        read_here(&mut s);
+        let params = starts(&s).expect("Auto reads it");
         assert_eq!((&params["model"], made(&s).0), (&json!("auto"), 0));
     }
 
