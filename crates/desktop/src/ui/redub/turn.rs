@@ -687,6 +687,7 @@ fn on_done(s: &mut AppState, run: Run, made: RedubDone) {
         needed: false,
     };
     done(s, &run, result);
+    queue::may_lack_words(s, run.item, &made.unsaid);
     let id = s.redub.new_id();
     s.redub.history.insert(
         0,

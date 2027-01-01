@@ -16,6 +16,8 @@
 * **On saniyeden kısa bir kayıttan yapılan ses hemen konuşuyor:** Mimvox böyle bir sesin hazır olduğunu söylüyor, sonra
   da henüz kaydı olmadığını bildiriyordu. Artık üç saniyelik konuşma yeterli. Daha önce böyle oluşturduğunuz bir ses,
   onu seçip **Sesleri yönet** bölümünü açtığınızda çalışır.
+* **Mimvox nerede kelime eksik olabileceğini söylüyor:** konuşma metnine göre çok kısa kalırsa bir ileti ve kuyruktaki
+  kayıt yerleri belirtir; hem bu bilgisayarın hem de bulutun sonuçlarında.
 * **ZONOS3-Mini bir metni anlaşılmaz okumadan önce uyarı:** Ses, metinden başka bir dil konuştuğunda bu olabilir;
   örneğin İngilizce bir ses ve Ukraynaca bir metin. **Konuşma** ve **Düzenleme** artık bunu bildiriyor ve metnin dilinde
   bir referans klibi ya da başka bir model öneriyor.

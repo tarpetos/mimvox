@@ -660,6 +660,9 @@ pub struct RedubDone {
     pub subtitle_lines: Option<u32>,
     #[serde(default)]
     pub subtitle_note: Option<String>,
+    /// The texts whose speech may lack words.
+    #[serde(default)]
+    pub unsaid: Vec<String>,
     #[serde(flatten)]
     pub reference: ReferenceUse,
 }
@@ -909,6 +912,9 @@ pub struct TtsDone {
     pub duration_s: f32,
     #[serde(default, deserialize_with = "de::f32_or_zero")]
     pub elapsed_s: f32,
+    /// The texts whose speech may lack words.
+    #[serde(default)]
+    pub unsaid: Vec<String>,
     #[serde(flatten)]
     pub reference: ReferenceUse,
 }

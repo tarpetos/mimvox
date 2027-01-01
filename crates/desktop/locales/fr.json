@@ -271,6 +271,7 @@
   "queue.interrupted": "Interrompu à la fermeture de l'application",
   "queue.part": "partie {k} sur {total}",
   "queue.made_in": "généré en {time}",
+  "queue.unsaid": "Il manque peut-être des mots. Écoutez le résultat et générez-le de nouveau si c'est le cas. Où : {places}",
   "queue.waits_for": "En attente : {why}",
   "queue.busy_book": "Un livre est en cours de lecture.",
   "queue.in_line": "Dans la file, éléments avant : {n}",

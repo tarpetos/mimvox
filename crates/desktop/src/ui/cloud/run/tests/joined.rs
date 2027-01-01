@@ -120,6 +120,26 @@ fn a_wav_item_needs_no_engine() {
 }
 
 #[test]
+fn the_places_of_all_parts_where_words_may_be_missing_are_told() {
+    let (mut t, id) = split("join-unsaid", "wav");
+    let mut view = all_made(&t, 2);
+    for (at, unsaid) in [(0, json!(["One."])), (2, json!(["Two.", "Three."]))] {
+        let name = format!("out-{at:04}.result.json");
+        let mut about: serde_json::Value =
+            serde_json::from_slice(&t.fake.contents.borrow()[&format!("sha256 of {name}")]).unwrap();
+        about["unsaid"] = unsaid;
+        let made = result(&t, name, about.to_string().into());
+        view.results[at * 2 + 1] = made;
+    }
+    t.hears(Ok(vec![view]));
+    t.steps();
+    let says = tf("queue.unsaid", &[("places", &"One. / Two. / Three.")]);
+    assert_eq!(t.error(id), (Status::Done, Some(says.as_str())));
+    assert_eq!(about(&t, id)["unsaid"], json!(["One.", "Two.", "Three."]));
+    assert!(t.s.shell.toasts.iter().any(|toast| toast.text == says));
+}
+
+#[test]
 fn another_format_is_converted_by_the_engine_and_waits_for_it() {
     let (mut t, id) = joining("join-mp3", "mp3");
     on_engine(&mut t.s, &EngineMsg::Exited { code: None, stderr_tail: String::new() });

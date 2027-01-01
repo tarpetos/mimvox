@@ -271,6 +271,7 @@
   "queue.interrupted": "ऐप बंद होने पर बीच में रुका",
   "queue.part": "{total} में से भाग {k}",
   "queue.made_in": "{time} में बना",
+  "queue.unsaid": "कुछ शब्द छूट गए हो सकते हैं। परिणाम सुनें और अगर शब्द छूटे हों तो उसे फिर से बनाएँ। कहाँ: {places}",
   "queue.waits_for": "इंतज़ार: {why}",
   "queue.busy_book": "एक किताब पढ़ी जा रही है।",
   "queue.in_line": "कतार में, इससे पहले: {n}",

@@ -17,6 +17,8 @@
 * **Une voix créée à partir d'un enregistrement de moins de dix secondes parle tout de suite :** Mimvox annonçait que
   cette voix était prête, puis disait qu'elle n'avait pas encore d'enregistrement. Trois secondes de parole suffisent
   désormais. Une voix déjà créée ainsi fonctionne dès que vous la choisissez et ouvrez **Gérer les voix**.
+* **Mimvox indique où il manque peut-être des mots :** quand la parole reste trop courte pour son texte, un message et
+  l'entrée de la file d'attente indiquent les endroits, pour un résultat de cet ordinateur comme du cloud.
 * **Un avertissement avant que ZONOS3-Mini lise un texte de façon incompréhensible :** cela peut arriver quand la voix
   parle une autre langue que le texte, par exemple une voix anglaise avec un texte ukrainien. **Parler** et **Montage**
   le signalent maintenant et proposent un extrait de référence dans la langue du texte ou un autre modèle.

@@ -17,6 +17,8 @@
 * **Una voce creata da una registrazione di meno di dieci secondi parla subito:** Mimvox la diceva pronta, ma poi
   avvisava che non aveva ancora nessuna registrazione. Ora bastano tre secondi di parlato. Una voce già creata così
   funziona appena la scegli e apri **Gestisci voci**.
+* **Mimvox dice dove potrebbero mancare parole:** se il parlato resta troppo breve per il suo testo, un messaggio e la
+  voce nella coda indicano i punti, per i risultati di questo computer e del cloud.
 * **Un avviso prima che ZONOS3-Mini legga un testo in modo incomprensibile:** può succedere quando la voce parla una
   lingua diversa da quella del testo, come una voce inglese con un testo ucraino. **Parla** e **Modifica** ora lo
   segnalano e propongono una clip di riferimento nella lingua del testo o un altro modello.

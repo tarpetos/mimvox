@@ -442,14 +442,19 @@ pub fn joined_sidecar(first: &Path, duration_s: f32, text: &str) -> io::Result<V
 pub fn sidecar_of_all(parts: &[PathBuf], sidecars: &[PathBuf], duration_s: f32, text: &str) -> io::Result<Value> {
     let mut about = joined_sidecar(sidecars.first().ok_or(io::ErrorKind::InvalidData)?, duration_s, text)?;
     let (mut lines, mut elapsed_s, mut start) = (Some(Vec::new()), Some(0.0), 0);
+    let mut lacking = Vec::new();
     for (wav, sidecar) in matching(parts)?.iter().zip(sidecars) {
         let part = read_sidecar(sidecar)?;
         lines = lines.zip(lines_from(&part, wav.seconds(start))).map(|(all, more)| [all, more].concat());
         elapsed_s = elapsed_s.zip(part["elapsed_s"].as_f64()).map(|(all, more)| all + more);
         start += wav.bytes + wav.pause();
+        lacking.extend(unsaid(&part));
     }
     if let Some(elapsed_s) = elapsed_s {
         about["elapsed_s"] = json!(thousandths(elapsed_s));
+    }
+    if !lacking.is_empty() {
+        about["unsaid"] = json!(lacking);
     }
     // The engine takes the lines for all that is spoken; without any it finds them from the text.
     match lines {
@@ -457,6 +462,11 @@ pub fn sidecar_of_all(parts: &[PathBuf], sidecars: &[PathBuf], duration_s: f32, 
         None => drop(about.as_object_mut().and_then(|about| about.remove("segments"))),
     }
     Ok(about)
+}
+
+/// The texts whose speech may lack words. An older worker names none.
+pub fn unsaid(about: &Value) -> Vec<String> {
+    about["unsaid"].as_array().into_iter().flatten().filter_map(Value::as_str).map(str::to_owned).collect()
 }
 
 fn lines_from(about: &Value, start: f64) -> Option<Vec<Value>> {

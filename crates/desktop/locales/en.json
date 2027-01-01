@@ -271,6 +271,7 @@
   "queue.interrupted": "Interrupted when the app closed",
   "queue.part": "part {k} of {total}",
   "queue.made_in": "made in {time}",
+  "queue.unsaid": "Some words may be missing. Listen to the result, and make it again if they are. Where: {places}",
   "queue.waits_for": "Waiting: {why}",
   "queue.busy_book": "A book is being read.",
   "queue.in_line": "In the queue, items before it: {n}",
