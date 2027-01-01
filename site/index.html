@@ -152,7 +152,10 @@
   .yes { color: var(--ok); font-weight: 600; }
   .slow { color: var(--warn); }
   .no { color: var(--faint); }
-  .reqs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+  .reqs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .reqs .disk { grid-column: 1 / -1; }
+  .reqs .disk p { margin: 0 0 14px; color: var(--dim); font-size: 14.5px; }
+  .sizes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 28px; }
   .reqs .panel b { display: block; font-size: 22px; color: var(--text); }
   .reqs .panel span { color: var(--dim); font-size: 14.5px; }
 
@@ -177,11 +180,11 @@
 
   @media (max-width: 860px) {
     nav { display: none; }
-    .features, .reqs { grid-template-columns: 1fr 1fr; }
+    .features, .sizes { grid-template-columns: 1fr 1fr; }
     .listen, .two, .videos { grid-template-columns: 1fr; }
   }
   @media (max-width: 560px) {
-    .features, .reqs { grid-template-columns: 1fr; }
+    .features, .reqs, .sizes { grid-template-columns: 1fr; }
     table { font-size: 13px; }
     th, td { padding: 10px 5px; }
     footer .support { margin-left: 0; }
@@ -351,9 +354,17 @@
       </table>
     </div>
     <div class="reqs">
-      <div class="panel"><b>8 GB</b><span>of video memory recommended; 12 GB runs every model but ZONOS3-Small.</span></div>
-      <div class="panel"><b>7 to 70 GB</b><span>of disk: 7 to 10 GB without a voice model (the cloud makes the speech, with a commercial licence), 10 to 13 GB with one, up to 70 GB with everything. A Mac takes less, an AMD card on Linux more: <a href="docs/requirements#disk">all sizes</a>. ZONOS3-Small is not counted in: it needs another 72 GB and a very large graphics card.</span></div>
-      <div class="panel"><b>Any microphone</b><span>A headset or a desk microphone 15-20 cm away. Or no microphone: use recordings you have.</span></div>
+      <div class="panel"><b>8 GB</b><span>of video memory recommended; 12 GB runs every model but ZONOS3&#8209;Small.</span></div>
+      <div class="panel"><b>Any microphone</b><span>A headset or a desk microphone 15-20 cm away. Or none: use recordings you have.</span></div>
+      <div class="panel disk">
+        <p>Disk space with an NVIDIA card. A Mac takes less, an AMD card on Linux more: <a href="docs/requirements#disk">all sizes</a>.</p>
+        <div class="sizes">
+          <div><b>7 to 10 GB</b><span>without a voice model: the cloud makes the speech, with a commercial licence</span></div>
+          <div><b>10 to 13 GB</b><span>with one voice model on your computer</span></div>
+          <div><b>Up to 70 GB</b><span>with everything except ZONOS3&#8209;Small</span></div>
+          <div><b>72 GB more</b><span>for ZONOS3&#8209;Small, which also needs Linux and a very large graphics card</span></div>
+        </div>
+      </div>
     </div>
     <p class="note">NVIDIA cards work from the GTX 10 series on. Intel Macs are not supported. What each model takes: <a href="https://github.com/tarpetos/mimvox#platforms-and-hardware">Platforms and hardware</a>.</p>
   </section>
