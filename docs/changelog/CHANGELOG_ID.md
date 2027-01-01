@@ -17,6 +17,10 @@
 * **Suara dari rekaman di bawah sepuluh detik langsung bisa berbicara:** Mimvox menyebut suara seperti itu siap, tetapi
   kemudian mengatakan bahwa suara itu belum punya rekaman. Kini tiga detik ucapan sudah cukup. Suara yang sudah Anda
   buat dengan cara ini berfungsi setelah Anda memilihnya dan membuka **Kelola suara**.
+* **Sulih suara tanpa jeda kosong yang panjang dan sama kerasnya:** saat suara berbicara lebih cepat daripada aslinya,
+  kadang ada hening beberapa detik setelah bagian yang berisi beberapa kalimat. Waktu itu kini dibagi ke jeda
+  antarkalimat, sehingga kalimat dimulai lebih dekat dengan aslinya. Semua bagian juga sama kerasnya, dan `[whisper]`
+  tetap pelan.
 * **Mimvox memberi tahu di mana kata mungkin hilang:** jika ucapan tetap terlalu pendek untuk teksnya, sebuah pesan dan
   entri di antrean menyebutkan tempatnya, untuk hasil dari komputer ini maupun cloud.
 * **Peringatan sebelum ZONOS3-Mini membaca teks sampai tidak dapat dipahami:** ini bisa terjadi jika bahasa suara

@@ -16,6 +16,9 @@
 * **On saniyeden kısa bir kayıttan yapılan ses hemen konuşuyor:** Mimvox böyle bir sesin hazır olduğunu söylüyor, sonra
   da henüz kaydı olmadığını bildiriyordu. Artık üç saniyelik konuşma yeterli. Daha önce böyle oluşturduğunuz bir ses,
   onu seçip **Sesleri yönet** bölümünü açtığınızda çalışır.
+* **Uzun boşluk bırakmayan, aynı yükseklikte dublaj:** ses orijinalden daha hızlı konuştuğunda, birkaç cümlelik bir
+  bölümden sonra bazen saniyelerce sessizlik kalıyordu. Bu süre artık cümleler arasındaki duraklamalara dağıtılıyor,
+  böylece cümleler orijinale daha yakın başlıyor. Tüm bölümler de aynı yükseklikte, `[whisper]` ise kısık kalıyor.
 * **Mimvox nerede kelime eksik olabileceğini söylüyor:** konuşma metnine göre çok kısa kalırsa bir ileti ve kuyruktaki
   kayıt yerleri belirtir; hem bu bilgisayarın hem de bulutun sonuçlarında.
 * **ZONOS3-Mini bir metni anlaşılmaz okumadan önce uyarı:** Ses, metinden başka bir dil konuştuğunda bu olabilir;

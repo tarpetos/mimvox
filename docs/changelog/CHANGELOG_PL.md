@@ -16,6 +16,9 @@
 * **Głos z nagrania krótszego niż dziesięć sekund mówi od razu:** Mimvox pokazywał taki głos jako gotowy, a potem
   twierdził, że nie ma on jeszcze żadnego nagrania. Teraz wystarczą trzy sekundy mowy. Głos, który już tak powstał,
   zacznie działać, gdy go wybierzesz i otworzysz **Zarządzaj głosami**.
+* **Dubbing bez długich przerw i równie głośny:** gdy głos mówił szybciej niż oryginał, po fragmencie z kilkoma zdaniami
+  zostawało czasem kilka sekund ciszy. Ten czas trafia teraz do pauz między zdaniami, dzięki czemu zaczynają się one
+  bliżej oryginału. Wszystkie fragmenty są też tak samo głośne, a `[whisper]` pozostaje cichy.
 * **Mimvox mówi, gdzie może brakować słów:** gdy mowa pozostaje za krótka na swój tekst, komunikat i pozycja w kolejce
   podają te miejsca, dla wyniku z tego komputera i z chmury.
 * **Ostrzeżenie, zanim ZONOS3-Mini przeczyta tekst niezrozumiale:** zdarza się to, gdy głos mówi w innym języku niż

@@ -4,7 +4,7 @@ import random
 import numpy as np
 import pytest
 from mimvox_engine import aio, backends, media, watermark
-from mimvox_engine.backends import TtsBackend
+from mimvox_engine.backends import TtsBackend, even
 from mimvox_engine.redub import render
 from mimvox_engine.registry import EngineError
 
@@ -62,6 +62,7 @@ def dub(monkeypatch, tmp_path):
     monkeypatch.setattr(render, "SR", SR)
     monkeypatch.setattr(aio, "run_io", run_io)
     monkeypatch.setattr(watermark, "mark_clip", mark_clip)
+    monkeypatch.setattr(even, "even", lambda x, *_: x)
     monkeypatch.setattr(media, "time_stretch", lambda y, sr, rate: (y[: round(len(y) / rate)], "fake"))
     monkeypatch.setattr(render, "_load_trimmed", lambda s: (np.full(round(s * SR), 0.1, np.float32), SR))
 

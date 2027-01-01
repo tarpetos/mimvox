@@ -17,10 +17,11 @@ import numpy as np
 
 from .. import aio, backends, marks, media, normox, pathcheck, rvc, tts, watermark, zsvc
 from .. import audio_util as au
-from ..backends import SynthParams, names
+from ..backends import SynthParams, even, names
 from ..i18n import t
 from ..lanes import LANES
 from ..registry import EngineError
+from . import pauses
 
 log = logging.getLogger("mimvox.redub.render")
 
@@ -119,6 +120,7 @@ async def _rvc_clip(
     index_rate: float,
     timeout: float = 180.0,
     pitch: int = 0,
+    text: str | None = None,
 ) -> np.ndarray:
     return await _converted(
         lambda src, dst: worker.convert(src, dst, pth, idx, index_rate, timeout=timeout, pitch=pitch),
@@ -126,20 +128,31 @@ async def _rvc_clip(
         sr,
         workdir,
         tag,
+        text,
     )
 
 
-async def _zs_clip(zs: zsvc.Bound, x: np.ndarray, sr: int, workdir: Path, tag: str) -> np.ndarray:
-    return await _converted(zs.convert, x, sr, workdir, tag)
+async def _zs_clip(
+    zs: zsvc.Bound, x: np.ndarray, sr: int, workdir: Path, tag: str, text: str | None = None
+) -> np.ndarray:
+    return await _converted(zs.convert, x, sr, workdir, tag, text)
 
 
 async def _converted(
-    convert: Callable[[Path, Path], Awaitable[Any]], x: np.ndarray, sr: int, workdir: Path, tag: str
+    convert: Callable[[Path, Path], Awaitable[Any]],
+    x: np.ndarray,
+    sr: int,
+    workdir: Path,
+    tag: str,
+    text: str | None = None,
 ) -> np.ndarray:
+    """With the ``text`` it says, the clip gets the loudness all speech has."""
     src = await aio.run_io(_write_clip, workdir / f"{tag}_in.wav", x, sr)
     dst = workdir / f"{tag}_out.wav"
     try:
         await convert(src, dst)
+        if text is not None:
+            await tts.one_loudness(dst, text)
         await watermark.mark(dst)
     except BaseException:
         for p in (src, dst):
@@ -251,6 +264,14 @@ def stretch_rate(dur: float, room: float) -> float:
     return min(dur / room, MAX_STRETCH)
 
 
+def slow_rate(dur: float, factor: float, own: float, room: float, user_factor: float) -> float:
+    """For a clip that ends long before its place does: ``factor`` was set when its length was only guessed."""
+    better = segment_factor(dur / factor, own, room, user_factor)
+    if dur * (better / factor - 1) <= pauses.SPARE_S:
+        return 1.0
+    return max(factor / better, 1 / MAX_STRETCH)
+
+
 class _Rate:
     def __init__(self) -> None:
         self.seconds = INITIAL_SEC_PER_CHAR * PRIOR_CHARS
@@ -278,6 +299,7 @@ class _Line(NamedTuple):
     sr: int
     took: float
     unsaid: bool  # words may be missing
+    marked: bool  # a mark says how it is spoken
 
 
 class _Asked(NamedTuple):
@@ -337,7 +359,7 @@ async def respeak(
     keep = timing == "keep"
     n = len(segments)
     track = _Track(total_s)
-    todo: asyncio.Queue[tuple[int, int, np.ndarray, int] | None] = asyncio.Queue(maxsize=2)
+    todo: asyncio.Queue[tuple[int, int, np.ndarray, int, str | None] | None] = asyncio.Queue(maxsize=2)
     stats: dict[str, Any] = {"stretched": 0, "overrun": 0, "pushed": 0, "unsaid": []}
     max_push = [0.0]
     placed: list[tuple[float, float, str]] = []
@@ -395,7 +417,8 @@ async def respeak(
             LANES.count(path, len(clips[-1][0]) / float(clips[-1][1]))
         clip, sr = _join(clips)
         rate.update(len(clip) / float(sr) / factor, len(said[i]))
-        return _Line(clip, sr, time.time() - t0, bool(unsaid))
+        marked = any(part.style or part.speed for part in parts)
+        return _Line(clip, sr, time.time() - t0, bool(unsaid), marked)
 
     asked: dict[int, _Asked] = {}
 
@@ -453,24 +476,32 @@ async def respeak(
             made = await line(i, last_end)
             if made is None:
                 continue
-            (clip, sr, took, unsaid), factor = made
+            (clip, sr, took, unsaid, marked), factor = made
             if unsaid:
                 stats["unsaid"].append(text)
             dur = len(clip) / float(sr)
             note = ""
             r = stretch_rate(dur, room)
-            if r > 1.0:
+            if keep and not marked and not unsaid:
+                starts = [(at - pos_s, pause) for at, pause in pauses.heard(seg.get("words") or [])]
+                longer = await aio.run_io(pauses.spread, clip, sr, said[i], min(own, room), starts)
+                if longer is not clip:
+                    clip, before = longer, dur
+                    dur = len(clip) / float(sr)
+                    note = f" pauses +{dur - before:.1f}s"
+                r = r if r > 1.0 else slow_rate(dur, factor, own, room, user_factor)
+            if r != 1.0:
                 done = None if no_stretch[0] else await aio.run_io(media.time_stretch, clip, sr, r)
                 if done is None:
                     if not no_stretch[0]:
                         log.warning("no ffmpeg time-stretch filter (rubberband / atempo): long clips overrun instead")
                     no_stretch[0] = True
-                    note = " not stretched"
+                    note += " not stretched"
                 else:
                     clip, how = done
                     dur = len(clip) / float(sr)
                     stats["stretched"] += 1
-                    note = f" stretched x{r:.2f} ({how})"
+                    note += f" stretched x{r:.2f} ({how})"
             if not keep:
                 note += f" (natural pace, at {pos_s:.1f}s)" if pos_s > start + 0.01 else " (natural pace)"
             elif dur > room + FIT_TOL_S:
@@ -491,21 +522,23 @@ async def respeak(
             )
             last_end = pos_s + dur
             placed.append((pos_s, last_end, text))
-            await todo.put((i, round(pos_s * SR), clip, sr))
+            await todo.put((i, round(pos_s * SR), clip, sr, None if marked else said[i]))
         await todo.put(None)
 
     async def consume() -> None:
-        async for i, pos, clip, sr in aio.queue_items(todo):
+        async for i, pos, clip, sr, text in aio.queue_items(todo):
             if zs is not None:
                 t0 = time.time()
-                y = await _zs_clip(zs, clip, sr, workdir, f"s{i}")
+                y = await _zs_clip(zs, clip, sr, workdir, f"s{i}", text)
                 log.info(
                     "segment %d/%d: converted (zero-shot, %d steps) in %.1fs", i + 1, n, zs.steps, time.time() - t0
                 )
             elif worker is not None:
-                y = await _rvc_clip(worker, clip, sr, workdir, f"s{i}", pth, idx, index_rate, pitch=pitch)
+                y = await _rvc_clip(worker, clip, sr, workdir, f"s{i}", pth, idx, index_rate, pitch=pitch, text=text)
             else:
                 y = await aio.run_io(au.resample, clip, sr, SR)
+                if text is not None:
+                    y = await aio.run_io(even.even, y, SR, text)
                 y = await watermark.mark_clip(y, SR)
             await aio.run_io(track.mix, pos, _fade(y))
             progress("speak", 5 + 90.0 * (i + 1) / n, segment=i, segments=n)

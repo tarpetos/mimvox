@@ -69,6 +69,10 @@ class Plan:
     path: Path
 
 
+def sentences(text: str) -> list[str]:
+    return [s for s in map(str.strip, _SENTENCE.split(text)) if s]
+
+
 def _wide(ch: str) -> bool:
     return unicodedata.east_asian_width(ch) in "WF"
 
@@ -138,7 +142,7 @@ def _groups(text: str, limit: float) -> list[str]:
     """A cue per sentence; a longer sentence is split at its clauses (whole clauses may share a cue), and a clause too
     long for a cue into even pieces of words."""
     out: list[str] = []
-    for sentence in filter(None, (s.strip() for s in _SENTENCE.split(text))):
+    for sentence in sentences(text):
         if width(sentence) <= limit:
             out.append(sentence)
             continue

@@ -17,6 +17,10 @@
 * **Une voix créée à partir d'un enregistrement de moins de dix secondes parle tout de suite :** Mimvox annonçait que
   cette voix était prête, puis disait qu'elle n'avait pas encore d'enregistrement. Trois secondes de parole suffisent
   désormais. Une voix déjà créée ainsi fonctionne dès que vous la choisissez et ouvrez **Gérer les voix**.
+* **Un doublage sans longs vides et au même volume :** quand la voix parlait plus vite que l'original, il restait
+  parfois plusieurs secondes de silence après un passage de plusieurs phrases. Ce temps va maintenant dans les pauses
+  entre les phrases, qui commencent ainsi plus près de l'original. Tous les passages ont aussi le même volume, et
+  `[whisper]` reste bas.
 * **Mimvox indique où il manque peut-être des mots :** quand la parole reste trop courte pour son texte, un message et
   l'entrée de la file d'attente indiquent les endroits, pour un résultat de cet ordinateur comme du cloud.
 * **Un avertissement avant que ZONOS3-Mini lise un texte de façon incompréhensible :** cela peut arriver quand la voix

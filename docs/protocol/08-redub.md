@@ -160,15 +160,23 @@ GPU meanwhile (`not_ready` with the `reason` `paused`; the preload is not done a
      a factor of 0.85** (`render.FIT_FLOOR`; below about 0.8 OmniVoice drops short words and the ends of phrases, see
      docs/performance.md, "Redub pace"). When the user's own pace is already faster than that (`speed` above 1.18),
      fitting adds nothing: the factor stays at `1 / speed`. The combined factor stays within 0.65-1.4;
-  2. if the clip is still longer than the room, it is time-stretched with ffmpeg (pitch kept; the `rubberband` filter
+  2. a clip that still ends more than 0.5 s before its segment does gets longer pauses between its sentences
+     (`redub/pauses.py`): each sentence starts when the same sentence starts in the segment's `words`, or, when the
+     number of sentences differs or there are no `words`, all pauses grow alike. A pause grows to at most 1.2 s, or to
+     the original's own if that is longer, with its own background hiss. When the pauses are not found for sure,
+     they stay. If the clip could still be more than 0.5 s longer by the rule of step 1, it is then slowed by at most
+     1.15x. A line with a style or speed mark, or with words missing (`unsaid`), is left alone;
+  3. if the clip is still longer than the room, it is time-stretched with ffmpeg (pitch kept; the `rubberband` filter
      when the ffmpeg build has it, else `atempo`) by at most 1.15x. Without either filter there is no stretch;
-  3. if it is still longer, it overruns. Two clips never overlap: a clip that would start before the previous one ended
+  4. if it is still longer, it overruns. Two clips never overlap: a clip that would start before the previous one ended
      is pushed later (`pushed`), and the next room shrinks accordingly. The output is longer than the source only when
      the last clip overruns the end.
   **`timing: "natural"`** speaks every clip at the user's pace (`1 / speed`, no slot fitting, no stretch) and places it
   at its segment's `start`, or, when the previous clip is still speaking then, right after it with the original pause
   between the two segments (at most 0.5 s): the original gaps are kept where the speech fits, nothing is cut or
   squeezed, and the result can be longer than the source (`drift_s`).
+  In both, the lines get the one loudness that Speak gives, after the conversion and before the watermark; a line with a
+  style or speed mark keeps its own.
   Leading/trailing silence of each clip is trimmed, so speech starts at the segment's `start` (or where it was pushed).
   This is also how translated text fits (English is often shorter or longer than the original); speech is never cut and
   clips never overlap.
