@@ -62,6 +62,8 @@ voice conversion and before the mark is put in, so the mark is not touched.
   it, so a voice that fades within a segment is lifted, by 40 dB at most, and single words keep their stress. In a pause
   it goes back to 0 dB within 0.1 s. A sound without a pitch is lifted with the voice only within 0.3 s of
   it and less than 20 dB below it: most consonants are, a breath is mostly quieter.
+- **ZONOS3-Mini** is brought to one brightness first (`backends/timbre.py`): its voiced sounds from 2 to 12 kHz, by 4 dB at
+  most, towards the median of what its worker made before with the same clip and language. Not with a style mark.
 - **Exceptions**: a sentence with an exclamation mark is 2 dB louder, `[shout]` 3 dB louder and `[whisper]` 6 dB quieter.
 - **Peaks**, also those between the samples, stay under -3 dBFS.
 - **Not applied** to redub's lines, which are mixed at the loudness of the original, to takes of `voices.design`, which

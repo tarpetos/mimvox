@@ -20,9 +20,9 @@
 * **Chatterbox hört nach dem letzten Wort auf:** Nach einem Satz kamen oft noch bis zu drei Sekunden Geräusche oder
   erfundene Wörter. Mimvox schneidet die Sprache jetzt in der Pause nach dem letzten Wort ab und erzeugt den Satz neu,
   wenn es dort keine Pause gibt.
-* **ZONOS3-Mini klingt weniger dumpf:** Ein Satz konnte klar klingen und der nächste dumpf. Bei einer Stimme, deren
-  Aufnahme in der Sprache des Textes ist, klingen die Sätze jetzt viel gleichmäßiger. Eine Stimme, die eine andere
-  Sprache liest, wie in den meisten Synchronisationen, klingt wie bisher.
+* **ZONOS3-Mini klingt weniger dumpf:** Ein Satz konnte klar klingen und der nächste dumpf. Die Sätze klingen jetzt viel
+  gleichmäßiger, vor allem wenn die Aufnahme der Stimme in der Sprache des Textes ist. Eine Stimme, die eine andere
+  Sprache liest, wie in den meisten Synchronisationen, kann sich in den höchsten Tönen noch etwas ändern.
 
 ## 0.14.1
 

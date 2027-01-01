@@ -58,3 +58,17 @@ def test_only_a_clip_in_the_language_of_the_text_fixes_the_brightness(
     if text == SHORT:
         wanted.add("speaking_rate")
     assert {frozenset(asked or {}) for asked in model.asked} == {frozenset(wanted)}
+
+
+@pytest.mark.parametrize(("style", "evened"), [(None, 1), ("shout", 0), ("whisper", 0)])
+def test_a_line_with_a_style_keeps_its_own_brightness(worker, monkeypatch, tmp_path, style, evened):
+    import soundfile as sf
+
+    clip = tmp_path / "reference.wav"
+    sf.write(clip, np.zeros(SR), SR)
+    asked = []
+    monkeypatch.setattr(worker.timbre, "even", lambda x, *given: asked.append(given) or x)
+    monkeypatch.setattr(worker, "STYLES", ())
+    monkeypatch.setattr(worker, "_whisper", lambda x, _sr: x)
+    worker.speak(Model(), LONG, "en", {"wav": str(clip)}, {"ref": str(clip), "style": style})
+    assert len(asked) == evened

@@ -66,6 +66,11 @@ def steady(take: Callable[[], Floats], sr: int, tries: int = 3) -> Floats:
     return best
 
 
+def voiced(x: Floats, sr: int) -> Steps:
+    """Which steps of 10 ms hold voice."""
+    return _voice(*_frames(np.asarray(x, np.float32), sr))
+
+
 def lost(x: Floats, sr: int) -> float:
     """For how many seconds the voice is far below its loudest; all of ``x`` when there is none."""
     level, pitched = _frames(np.asarray(x, np.float32), sr)

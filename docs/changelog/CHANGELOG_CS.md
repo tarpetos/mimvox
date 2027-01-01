@@ -19,8 +19,9 @@
   teď v tomto seznamu uvedeno, že jsou jen pro nekomerční použití.
 * **Chatterbox po posledním slově skončí:** po větě často až tři sekundy pokračoval šumem nebo vymyšlenými slovy. Mimvox
   teď řeč ustřihne v pauze po posledním slově, a když tam žádná není, větu vytvoří znovu.
-* **ZONOS3-Mini zní méně tlumeně:** jedna věta mohla znít jasně a další tlumeně. S hlasem, jehož nahrávka je v jazyce
-  textu, si teď věty znějí mnohem podobněji. Hlas, který čte jiný jazyk, jako ve většině dabingů, zní jako dřív.
+* **ZONOS3-Mini zní méně tlumeně:** jedna věta mohla znít jasně a další tlumeně. Věty si teď znějí mnohem podobněji,
+  nejvíc když je nahrávka hlasu v jazyce textu. Hlas, který čte jiný jazyk, jako ve většině dabingů, se v nejvyšších
+  tónech ještě může trochu měnit.
 
 ## 0.14.1
 

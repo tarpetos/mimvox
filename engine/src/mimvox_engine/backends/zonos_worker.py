@@ -17,6 +17,7 @@ _spec.loader.exec_module(common)
 INP, OUT = common.kit.open_channels()  # before torch: it prints, also from C code
 args = common.parse_args()
 level = common.load_by_path("mimvox_even", HERE / "even.py")
+timbre = common.load_by_path("mimvox_timbre", HERE / "timbre.py").Timbre()
 
 CODES = {"en": "en_us", "fr": "fr_fr", "pt": "pt_br", "zh": "cmn"}
 FRAMES_PER_S = 15
@@ -121,7 +122,10 @@ def speak(model, text, lang, prompt, req):
     sr = model.config.sampling_rate
 
     def finish(x):
-        x = _whisper(x, sr) if req.get("style") == "whisper" else x
+        if req.get("style") == "whisper":
+            x = _whisper(x, sr)
+        elif not req.get("style"):
+            x = timbre.even(x, sr, level.voiced(x, sr), (key, lang))
         return level.even(x, sr, text, req.get("style"))
 
     # A slow Japanese voice took up to 0.31 s a character: at 0.2 its takes were cut off in the middle.

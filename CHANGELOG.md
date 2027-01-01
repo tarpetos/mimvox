@@ -20,9 +20,9 @@
 * **Chatterbox stops after the last word:** it often went on with noise or made-up words for up to three seconds after a
   sentence. Mimvox now cuts the speech at the pause after the last word, and makes the sentence again when there is no
   such pause.
-* **ZONOS3-Mini sounds less muffled:** one sentence could come out clear and the next one muffled. With a voice whose
-  recording is in the language of the text, sentences now sound much more alike. A voice that reads another language, as
-  in most dubs, sounds as before.
+* **ZONOS3-Mini sounds less muffled:** one sentence could come out clear and the next one muffled. Sentences now sound
+  much more alike, most of all when the recording of the voice is in the language of the text. A voice that reads
+  another language, as in most dubs, can still change a little in the highest tones.
 
 ## 0.14.1
 
