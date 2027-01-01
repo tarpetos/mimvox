@@ -491,7 +491,7 @@ Ada hal lain? Tanyakan di [Discussions](https://github.com/tarpetos/mimvox/discu
 
 ## Lisensi
 
-Hak cipta 2026 [tarpetos](https://github.com/tarpetos). Semua hak dilindungi kecuali yang diberikan oleh lisensi.
+Hak cipta 2027 [tarpetos](https://github.com/tarpetos). Semua hak dilindungi kecuali yang diberikan oleh lisensi.
 
 Kode sumber tersedia di bawah [PolyForm Noncommercial License 1.0.0](../../LICENSE.md): Anda boleh menggunakan,
 mengubah, dan membagikannya untuk tujuan **nonkomersial** apa pun (penggunaan pribadi, belajar, riset, proyek hobi, dan

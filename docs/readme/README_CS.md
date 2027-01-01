@@ -485,7 +485,7 @@ Tyto stránky jsou v angličtině.
 
 ## Licence
 
-Copyright 2026 [tarpetos](https://github.com/tarpetos). Všechna práva vyhrazena s výjimkou těch, která uděluje licence.
+Copyright 2027 [tarpetos](https://github.com/tarpetos). Všechna práva vyhrazena s výjimkou těch, která uděluje licence.
 
 Zdrojový kód je dostupný pod licencí [PolyForm Noncommercial License 1.0.0](../../LICENSE.md): smíte ho používat,
 měnit a sdílet k jakémukoli **nekomerčnímu** účelu (osobní použití, studium, výzkum, koníčky a použití v charitách,

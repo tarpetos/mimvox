@@ -12,7 +12,7 @@ shop in any of them.
 | Secondary category | Productivity |
 | Content rights | Contains third-party content (voice models), with the rights to use it |
 | Age rating | All questions "None", no web access, no user content shared with others |
-| Copyright | 2026 Taras Hevlich |
+| Copyright | 2027 Taras Hevlich |
 | Support address | <https://hevlich.com/mimvox/app-store-support> |
 | Privacy policy | <https://hevlich.com/mimvox/privacy> |
 | Licence agreement | Custom: the text of `APP-STORE-LICENSE.md` |

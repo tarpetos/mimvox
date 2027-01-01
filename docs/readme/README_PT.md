@@ -488,7 +488,7 @@ Outra coisa? Pergunte em [Discussions](https://github.com/tarpetos/mimvox/discus
 
 ## Licença
 
-Copyright 2026 [tarpetos](https://github.com/tarpetos). Todos os direitos reservados, exceto os concedidos pela
+Copyright 2027 [tarpetos](https://github.com/tarpetos). Todos os direitos reservados, exceto os concedidos pela
 licença.
 
 O código-fonte está disponível sob a [PolyForm Noncommercial License 1.0.0](../../LICENSE.md): você pode usá-lo,

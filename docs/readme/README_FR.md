@@ -495,7 +495,7 @@ Autre chose ? Posez votre question dans [Discussions](https://github.com/tarpeto
 
 ## Licence
 
-Copyright 2026 [tarpetos](https://github.com/tarpetos). Tous droits réservés, sauf ceux accordés par la licence.
+Copyright 2027 [tarpetos](https://github.com/tarpetos). Tous droits réservés, sauf ceux accordés par la licence.
 
 Le code source est disponible sous la [PolyForm Noncommercial License 1.0.0](../../LICENSE.md) : vous pouvez l'utiliser,
 le modifier et le partager à toute fin **non commerciale** (usage personnel, études, recherche, projets de loisir, et

@@ -481,7 +481,7 @@ Something else? Ask in [Discussions](https://github.com/tarpetos/mimvox/discussi
 
 ## License
 
-Copyright 2026 [tarpetos](https://github.com/tarpetos). All rights reserved except as granted by the license.
+Copyright 2027 [tarpetos](https://github.com/tarpetos). All rights reserved except as granted by the license.
 
 The source code is available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md): you may use, change and share it
 for any **non-commercial** purpose (personal use, study, research, hobby projects, and use by charities, schools and

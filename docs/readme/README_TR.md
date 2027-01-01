@@ -486,7 +486,7 @@ Başka bir şey mi? [Discussions](https://github.com/tarpetos/mimvox/discussions
 
 ## Lisans
 
-Copyright 2026 [tarpetos](https://github.com/tarpetos). Lisansın tanıdığı haklar dışında tüm hakları saklıdır.
+Copyright 2027 [tarpetos](https://github.com/tarpetos). Lisansın tanıdığı haklar dışında tüm hakları saklıdır.
 
 Kaynak kod [PolyForm Noncommercial License 1.0.0](../../LICENSE.md) kapsamında sunulmaktadır: onu **ticari olmayan** her
 amaçla kullanabilir, değiştirebilir ve paylaşabilirsiniz (kişisel kullanım, öğrenim, araştırma, hobi projeleri ve hayır
