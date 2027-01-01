@@ -20,9 +20,9 @@
 * **Chatterbox se detiene tras la última palabra:** a menudo seguía hasta tres segundos con ruido o palabras inventadas
   después de una frase. Mimvox corta ahora el habla en la pausa que sigue a la última palabra y vuelve a crear la frase
   cuando no hay tal pausa.
-* **ZONOS3-Mini suena menos apagado:** una frase podía sonar clara y la siguiente, apagada. Con una voz cuya grabación
-  está en el idioma del texto, las frases suenan ahora mucho más parecidas. Una voz que lee en otro idioma, como en la
-  mayoría de los doblajes, suena como antes.
+* **ZONOS3-Mini suena menos apagado:** una frase podía sonar clara y la siguiente, apagada. Las frases suenan ahora
+  mucho más parecidas, sobre todo cuando la grabación de la voz está en el idioma del texto. Una voz que lee en otro
+  idioma, como en la mayoría de los doblajes, aún puede cambiar un poco en los tonos más agudos.
 
 ## 0.14.1
 

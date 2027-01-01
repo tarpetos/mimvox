@@ -19,9 +19,9 @@
   tej liście przy OmniVoice i „Mowa ukraińska” jest teraz informacja, że są tylko do użytku niekomercyjnego.
 * **Chatterbox kończy po ostatnim słowie:** po zdaniu często jeszcze przez trzy sekundy było słychać szum lub zmyślone
   słowa. Mimvox ucina teraz mowę w pauzie po ostatnim słowie, a gdy takiej pauzy nie ma, tworzy zdanie od nowa.
-* **ZONOS3-Mini brzmi mniej głucho:** jedno zdanie mogło brzmieć wyraźnie, a następne głucho. Gdy nagranie głosu jest w
-  języku tekstu, zdania brzmią teraz dużo bardziej podobnie. Głos, który czyta w innym języku, jak w większości
-  dubbingów, brzmi tak jak dotąd.
+* **ZONOS3-Mini brzmi mniej głucho:** jedno zdanie mogło brzmieć wyraźnie, a następne głucho. Zdania brzmią teraz dużo
+  bardziej podobnie, zwłaszcza gdy nagranie głosu jest w języku tekstu. Głos, który czyta w innym języku, jak w
+  większości dubbingów, może się jeszcze trochę zmieniać w najwyższych tonach.
 
 ## 0.14.1
 

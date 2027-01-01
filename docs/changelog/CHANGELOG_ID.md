@@ -22,8 +22,8 @@
   dengan derau atau kata-kata karangan. Kini Mimvox memotong ucapan pada jeda setelah kata terakhir, dan membuat ulang
   kalimat itu jika tidak ada jeda.
 * **ZONOS3-Mini terdengar tidak terlalu teredam:** satu kalimat bisa terdengar jernih dan kalimat berikutnya teredam.
-  Dengan suara yang rekamannya dalam bahasa teks, kalimat-kalimat kini terdengar jauh lebih seragam. Suara yang membaca
-  bahasa lain, seperti pada kebanyakan sulih suara, terdengar seperti sebelumnya.
+  Kalimat-kalimat kini terdengar jauh lebih seragam, terutama bila rekaman suaranya dalam bahasa teks. Suara yang
+  membaca bahasa lain, seperti pada kebanyakan sulih suara, masih bisa sedikit berubah pada nada tertinggi.
 
 ## 0.14.1
 
