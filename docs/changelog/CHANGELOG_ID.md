@@ -15,7 +15,7 @@
   pelan.
 * **Lebih sedikit kata yang hilang:** model suara kadang berhenti jauh sebelum akhir teks, sehingga beberapa kalimat
   hilang dari sulih suara. Mimvox kini mengetahuinya dan membuat ulang bagian itu, bila perlu kalimat demi kalimat.
-  OmniVoice dan ZONOS3-Small tidak diperiksa.
+  OmniVoice tidak diperiksa.
 * **Suara dari rekaman di bawah sepuluh detik langsung bisa berbicara:** Mimvox menyebut suara seperti itu siap, tetapi
   kemudian mengatakan bahwa suara itu belum punya rekaman. Kini tiga detik ucapan sudah cukup. Suara yang sudah Anda
   buat dengan cara ini berfungsi setelah Anda memilihnya dan membuka **Kelola suara**.

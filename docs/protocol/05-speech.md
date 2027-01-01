@@ -143,13 +143,13 @@ beside OmniVoice, which is optional as well. Each runs in a worker process with 
   dots.tts speak a text of one or
   two words three times and keep one take: the middle one in length for ZONOS3-Mini, each cut at the first pause after
   the words, and the shortest for dots.tts.
-- **Words left out.** A model sometimes stops long before the end of its text. A piece of 20 letters or more is too short
-  below 60 % of the time a letter usually takes this voice: the middle of its last pieces or, before there are three, 0.075 s
+- **Words left out.** A model sometimes stops before the end of its text. A piece of 20 letters or more is made once more
+  below 75 % of the time a letter usually takes this voice: the middle of its last pieces or, before there are three, 0.075 s
   or the pace of its clip if that is faster (`backends/whole.py`; a Chinese sign or a Korean syllable counts as two
-  letters). It is made once more, then sentence by sentence, and the longest take is kept. A worker makes at most 4 such
-  takes and one more for every 10 pieces. What is still too short is named in `unsaid` of `tts.done`, `redub.done` and the
+  letters). When it stays below 68 %, it is read sentence by sentence. The longest take is kept. A worker makes at most 4 such
+  takes and one more for every 10 pieces. What is still below 68 % is named in `unsaid` of `tts.done`, `redub.done` and the
   result's sidecar: the list of these texts. A book makes such a piece again
-  too, but does not name it. ZONOS3-Small is not checked.
+  too, but does not name it. OmniVoice and HolosTTS set the length of a piece before they speak, so they are not checked.
 - **Measured** (RTX 4070, the same 9.8 s English clip; ECAPA speaker similarity to held-out audio of the speaker,
   Whisper WER): OmniVoice 0.72-0.76 in English, RTF 0.09, 4.8 GB; VoxCPM2 0.73-0.75, de/pl 0.65-0.69, RTF 0.66,
   5.7 GB; Chatterbox 0.74-0.80 in English, 0.72 de, 0.46 pl, RTF 0.25, 3.0 GB. WER was 0 for nearly every sentence.
@@ -167,7 +167,7 @@ beside OmniVoice, which is optional as well. Each runs in a worker process with 
   in `cache/kernels` of the model's folder (`QUACK_CACHE_DIR`), other files in `cache` (`XDG_CACHE_HOME`): with a
   read-only model folder set both. While it waits, the worker asks the server's `/health` every 10 s and ends both after
   two bad answers; the engine then starts them again for the same pieces. Speech that ran to its longest length is made
-  once more. Brackets of other kinds in the text go as round ones, because the server takes them for
+  once more, and speech that is too short as above, beside the other pieces. Brackets of other kinds in the text go as round ones, because the server takes them for
   directions. `auto` never picks this model: where only it speaks the language, the error says to name it. All of it follows Zyphra's figures and code; Mimvox has run the model only on rented NVIDIA H100 machines.
 - **Chatterbox's decoding loop.** On the `cuda` device (NVIDIA, and AMD's ROCm build) its language model runs in fp16 (the same speech tokens as fp32 on every
   test sentence) through `backends/chatterbox_fast.py`: a static KV cache, SDPA attention and one CUDA-graph replay per

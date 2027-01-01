@@ -3,15 +3,17 @@ NumPy alone."""
 
 import re
 import statistics
+import threading
 from collections import deque
 from collections.abc import Callable, Hashable
 from typing import Any, NamedTuple
 
 import numpy as np
 
-# Of 398 good pieces by five models in two languages the quickest took 0.74 of its voice's usual time a letter. One that
-# lost 23 of its 54 words took 0.48.
-SHARE = 0.6
+# Shares of the voice's usual time a letter. Of 398 good pieces by five models the quickest took 0.74; one that lost a
+# sentence of three took 0.64, one that lost 23 of its 54 words 0.48.
+AGAIN = 0.75  # below, a piece is made once more
+LACKS = 0.68  # below, words are missing: it is read sentence by sentence, and named when that does not help
 USUAL_S = 0.075  # a letter, until the voice has spoken KNOWN pieces
 KNOWN, KEPT = 3, 20
 FEWEST = 20  # letters: below, the pause after a word or a slow start counts too much
@@ -34,6 +36,7 @@ class Whole:
     def __init__(self) -> None:
         self._known: dict[Hashable, deque[float]] = {}
         self._spare = SPARE
+        self._lock = threading.Lock()  # a server speaks several pieces at once
 
     def speak(
         self, say: Say, text: str, lang: str, voice: Hashable, clip: Clip | None = None, styled: bool = False
@@ -41,24 +44,31 @@ class Whole:
         """What ``say`` makes of ``text``, its sample rate, and whether words may still be missing. ``styled``: read
         faster or slower on purpose."""
         x, sr = say(text)
-        self._spare = min(self._spare + MORE, SPARE)
         letters = _letters(text)
-        if letters < FEWEST:
-            return x, sr, False
-        known = self._known.setdefault((voice, lang), deque(maxlen=KEPT))
-        usual = statistics.median(known) if len(known) >= KNOWN and not styled else _usual(clip)
-        least, took = SHARE * usual * letters, _length(x, sr)
-        parts = _sentences(text)
-        for pieces in ([text], parts):
-            if took >= least or self._spare < 1:
+        with self._lock:
+            self._spare = min(self._spare + MORE, SPARE)
+            if letters < FEWEST:
+                return x, sr, False
+            known = self._known.setdefault((voice, lang), deque(maxlen=KEPT))
+            pace = statistics.median(known) if len(known) >= KNOWN and not styled else _usual(clip)
+        usual, took = pace * letters, _length(x, sr)
+        for pieces, share in (([text], AGAIN), (_sentences(text), LACKS)):
+            if took >= share * usual or not self._may_make_another():
                 break
-            self._spare -= 1
             other = _joined([say(piece)[0] for piece in pieces], sr) if len(pieces) > 1 else say(text)[0]
             if (longer := _length(other, sr)) > took:
                 x, took = other, longer
         if not styled:  # a short one too: a voice may be that fast
-            known.append(took / letters)
-        return x, sr, took < least
+            with self._lock:
+                known.append(took / letters)
+        return x, sr, took < LACKS * usual
+
+    def _may_make_another(self) -> bool:
+        with self._lock:
+            if self._spare < 1:
+                return False
+            self._spare -= 1
+            return True
 
 
 def _letters(text: str) -> int:

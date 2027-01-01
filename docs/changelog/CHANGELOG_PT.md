@@ -13,8 +13,8 @@
   em uma longa. Agora “Falar” e “Livro” deixam toda a fala no mesmo volume, com qualquer modelo. Só uma frase com
   ponto de exclamação fica um pouco mais alta, `[shout]` continua alto e `[whisper]` continua baixo.
 * **Menos palavras omitidas:** às vezes um modelo de voz parava muito antes do fim do texto, e faltavam algumas frases
-  em uma dublagem. O Mimvox agora percebe isso e cria esse trecho de novo, frase por frase se for preciso. O OmniVoice e
-  o ZONOS3-Small não são verificados.
+  em uma dublagem. O Mimvox agora percebe isso e cria esse trecho de novo, frase por frase se for preciso. O OmniVoice
+  não é verificado.
 * **Uma voz feita de uma gravação com menos de dez segundos fala na hora:** o Mimvox dizia que essa voz estava pronta,
   mas depois avisava que ela ainda não tinha gravação. Agora bastam três segundos de fala. Uma voz que você já criou
   assim funciona quando você a escolhe e abre **Gerenciar vozes**.

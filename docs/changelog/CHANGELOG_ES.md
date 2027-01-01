@@ -14,7 +14,7 @@
   frase con signo de exclamación suena un poco más fuerte, `[shout]` sigue fuerte y `[whisper]` sigue bajo.
 * **Menos palabras omitidas:** a veces un modelo de voz se detenía mucho antes del final del texto y a un doblaje le
   faltaban algunas frases. Mimvox ahora lo nota y vuelve a crear ese fragmento, si hace falta frase por frase. OmniVoice
-  y ZONOS3-Small no se comprueban.
+  no se comprueba.
 * **Una voz hecha con una grabación de menos de diez segundos habla enseguida:** Mimvox decía que esa voz estaba lista,
   pero luego avisaba de que aún no tenía ninguna grabación. Ahora bastan tres segundos de habla. Una voz que ya creaste
   así funciona en cuanto la eliges y abres **Gestionar voces**.

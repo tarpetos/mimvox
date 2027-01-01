@@ -47,6 +47,17 @@ if moves.exists():
 KEY, lock = "Bearer " + os.environ["ZONOS3_API_KEYS"], threading.Condition()
 at_work = most = 0
 stuck = False
+given = json.loads((root / "takes.json").read_text()) if (root / "takes.json").exists() else {}
+
+
+def sound(said):
+    # the seconds takes.json has for this text, one number a take, or as long as its letters need
+    letters = sum(map(str.isalnum, said))
+    with lock:
+        seconds = given[said].pop(0) if given.get(said) else 0.1 if letters < 20 else 0.075 * letters
+    if said == "quiet" or letters >= 20:
+        return b"\\0\\4\\0\\xfc" * round(seconds * (44100 if said == "quiet" else 22050))
+    return b"\\1\\0" * round(seconds * 44100)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -96,7 +107,7 @@ class Handler(BaseHTTPRequestHandler):
         out = io.BytesIO()
         with wave.open(out, "wb") as wav:
             wav.setparams((1, 2, 44100, 0, "NONE", ""))
-            wav.writeframes((b"\\0\\4\\0\\xfc" if said == "quiet" else b"\\1\\0") * 4410)
+            wav.writeframes(sound(said))
         self.answer(200, out.getvalue(), "audio/wav", "length" if said == "on and on" else "stop")
 
 
@@ -181,6 +192,58 @@ def test_blocks_are_made_together_by_a_server_that_ends_with_the_worker(model):
     assert started["kv_pages"] == "512"
     assert started["voices_dir"].startswith(str(model.root / "model"))
     assert model.ended()
+
+
+STORY = [
+    "Martha read it three times.",
+    "Then she folded the paper, put it in her coat and looked at the great lamp.",
+    "The glass was dusty, but nothing seemed to be broken.",
+]
+
+
+@posix
+def test_of_sixteen_blocks_only_the_one_that_lost_a_sentence_is_made_again(model):
+    lost = " ".join(STORY)
+    (model.weights / "takes.json").write_text(json.dumps({lost: [5.94, 9.2]}))
+    texts = [f"together {i}" for i in range(15)] + [lost]
+
+    async def body(client):
+        await client.call("load")
+        return await asyncio.gather(*(client.call("synth", model.block(text)) for text in texts))
+
+    *others, made = run(model, body)
+    asked = [a["input"] for a in model.asked()]
+    assert (len(asked), len(set(asked)), asked.count(lost)) == (17, 16, 2)
+    assert made["duration_s"] == 9.2 and "unsaid" not in made and "again_s" not in made
+    with wave.open(made["out"]) as wav:
+        assert wav.getnframes() == round(9.2 * 44100)
+    assert int((model.weights / "most").read_text()) == 16 and not any("unsaid" in m for m in others)
+
+
+@posix
+@pytest.mark.parametrize("helps", [True, False])
+def test_after_a_second_short_take_every_sentence_is_read_by_itself(model, helps):
+    text = " ".join(STORY)
+    short = {} if helps else {sentence: [1.0] for sentence in STORY}
+    (model.weights / "takes.json").write_text(json.dumps({text: [5.9, 5.8], **short}))
+    made = run(model, lambda client: client.call("synth", model.block(text)))
+    assert [a["input"] for a in model.asked()] == [text, text, *STORY]
+    letters = sum(map(str.isalnum, text))
+    assert made["duration_s"] == (pytest.approx(0.075 * letters + 0.4, abs=0.05) if helps else 5.9)
+    assert made.get("unsaid") is (None if helps else True)
+
+
+@posix
+@pytest.mark.parametrize("end", [None, 3.0])
+def test_the_recording_says_how_fast_the_voice_is(model, end):
+    text, seconds = STORY[1], 2.9
+    (model.weights / "takes.json").write_text(json.dumps({text: [seconds]}))
+    with wave.open(str(model.root / "ref.wav"), "wb") as wav:
+        wav.setparams((1, 2, 24000, 0, "NONE", ""))
+        wav.writeframes(b"\1\0" * 24000 * (3 if end is None else 9))
+    clip = {"ref_text": text, **({} if end is None else {"start": 0.0, "end": end})}
+    made = run(model, lambda client: client.call("synth", model.block(text, **clip)))
+    assert len(model.asked()) == 1 and "unsaid" not in made
 
 
 @posix

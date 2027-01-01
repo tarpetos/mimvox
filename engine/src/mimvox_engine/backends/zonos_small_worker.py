@@ -250,6 +250,8 @@ def main():
     args = ap.parse_args()
     text_norm = load_by_path("mimvox_omnivoice_text", HERE / "omnivoice_text.py")
     level = load_by_path("mimvox_even", HERE / "even.py")
+    whole = load_by_path("mimvox_whole", HERE / "whole.py")
+    takes = whole.Whole()
 
     def log(msg):
         print(f"[{NAME}] {msg}", file=sys.stderr, flush=True)
@@ -261,25 +263,9 @@ def main():
         server.ensure(worker.check_cancel)
         return {"load_s": round(time.time() - t0, 2), "device": "cuda"}
 
-    def op_synth(req):
-        text, out_path, ref = req.get("text"), req.get("out"), req.get("ref")
-        if not isinstance(text, str) or not text.strip() or not out_path or not ref:
-            raise kit.OpError("bad_request", "synth needs 'text', 'ref' and 'out'")
-        if not Path(ref).is_file():
-            log(f"reference clip not found: {ref}")
-            raise kit.OpError("not_found", "The recording of this voice is missing. Record or add it again.")
-        op_load()
-        lang = str(req.get("lang") or "en").lower()
-        said = text_norm.normalize(text, lang, backend=NAME, auto_stress=req.get("auto_stress", True))
-        t0 = time.time()
-        body = {
-            "input": said.translate(AS_WORDS),
-            "ref_audio": base64.b64encode(Path(ref).read_bytes()).decode("ascii"),
-            "response_format": "wav",
-            "stream": False,
-            "temperature": round(max(0.4, min(1.1, 0.75 * float(req.get("expressiveness") or 0.8) / 0.8)), 3),
-        }
-        again = {}
+    def speech(body):
+        """The WAV file, and the seconds that a second take took because the first ran to its longest length."""
+        more_s = 0.0
         for last in (False, True):
             asked = time.time()
             try:
@@ -295,16 +281,59 @@ def main():
                     raise kit.OpError("no_vram", kit.NO_VRAM, reason="no_vram")
                 raise kit.OpError("bad_request" if status in (400, 413) else "internal", said)
             if last:
-                again = {"again_s": round(time.time() - asked, 3)}
+                more_s = time.time() - asked
             if ended != "length":
                 break
             log("the speech ran to its longest length" + ("; keeping it" if last else "; making it again"))
-        with wave.open(io.BytesIO(answer)) as wav:
-            sr, frames, pcm = wav.getframerate(), wav.getnframes(), wav.readframes(wav.getnframes())
-        if not frames:
+        return answer, more_s
+
+    def known_clip(req):
+        """What the recording of the voice says, and for how long: how fast the voice speaks."""
+        text, start, end = req.get("ref_text"), req.get("start"), req.get("end")
+        if not text:
+            return None
+        if start is not None and end is not None:
+            return whole.Clip(text, float(end) - float(start))
+        with contextlib.suppress(OSError, EOFError, wave.Error), wave.open(str(req["ref"])) as wav:
+            return whole.Clip(text, wav.getnframes() / wav.getframerate())
+
+    def op_synth(req):
+        text, out_path, ref = req.get("text"), req.get("out"), req.get("ref")
+        if not isinstance(text, str) or not text.strip() or not out_path or not ref:
+            raise kit.OpError("bad_request", "synth needs 'text', 'ref' and 'out'")
+        if not Path(ref).is_file():
+            log(f"reference clip not found: {ref}")
+            raise kit.OpError("not_found", "The recording of this voice is missing. Record or add it again.")
+        op_load()
+        lang = str(req.get("lang") or "en").lower()
+        said = text_norm.normalize(text, lang, backend=NAME, auto_stress=req.get("auto_stress", True))
+        t0 = time.time()
+        body = {
+            "ref_audio": base64.b64encode(Path(ref).read_bytes()).decode("ascii"),
+            "response_format": "wav",
+            "stream": False,
+            "temperature": round(max(0.4, min(1.1, 0.75 * float(req.get("expressiveness") or 0.8) / 0.8)), 3),
+        }
+        made, again_s = 0, 0.0
+
+        def say(piece):
+            nonlocal made, again_s
+            made += 1
+            if made == 2:
+                log("the speech is too short for its text; making it again")
+            answer, more_s = speech({**body, "input": piece.translate(AS_WORDS)})
+            again_s += more_s
+            with wave.open(io.BytesIO(answer)) as wav:
+                pcm = wav.readframes(wav.getnframes())
+                return np.frombuffer(pcm, "<i2").astype(np.float32) / 32768, wav.getframerate()
+
+        audio, sr, unsaid = takes.speak(say, said, lang, ref, known_clip(req))
+        if not len(audio):
             raise kit.OpError("internal", "the model returned no audio")
+        if unsaid:
+            log("the speech is too short for its text, also after more takes")
         # Its takes start up to 5 dB apart, which is heard where they are joined.
-        even = level.even(np.frombuffer(pcm, "<i2").astype(np.float32) / 32768, sr, text)
+        even = level.even(audio, sr, text)
         target = Path(out_path)
         target.absolute().parent.mkdir(parents=True, exist_ok=True)
         try:
@@ -315,8 +344,14 @@ def main():
             with contextlib.suppress(OSError):
                 target.unlink(missing_ok=True)
             raise
-        took = round(time.time() - t0, 3)
-        return {"out": out_path, "sr": sr, "duration_s": round(frames / sr, 3), "gen_s": took, **again}
+        return {
+            "out": out_path,
+            "sr": sr,
+            "duration_s": round(len(even) / sr, 3),
+            "gen_s": round(time.time() - t0, 3),
+            **({"again_s": round(again_s, 3)} if again_s else {}),
+            **({"unsaid": True} if unsaid else {}),
+        }
 
     def op_release(_req=None):
         server.stop()

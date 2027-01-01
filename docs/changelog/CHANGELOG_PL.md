@@ -13,8 +13,8 @@
   stopniowo zanikał w długim. „Mowa” i „Książka” wyrównują teraz głośność całej mowy z każdym modelem. Tylko zdanie z
   wykrzyknikiem jest trochę głośniejsze, `[shout]` pozostaje głośny, a `[whisper]` cichy.
 * **Mniej pominiętych słów:** model głosu czasem kończył na długo przed końcem tekstu i w dubbingu brakowało kilku zdań.
-  Mimvox teraz to zauważa i tworzy taki fragment ponownie, w razie potrzeby zdanie po zdaniu. OmniVoice i ZONOS3-Small
-  nie są sprawdzane.
+  Mimvox teraz to zauważa i tworzy taki fragment ponownie, w razie potrzeby zdanie po zdaniu. OmniVoice nie jest
+  sprawdzany.
 * **Głos z nagrania krótszego niż dziesięć sekund mówi od razu:** Mimvox pokazywał taki głos jako gotowy, a potem
   twierdził, że nie ma on jeszcze żadnego nagrania. Teraz wystarczą trzy sekundy mowy. Głos, który już tak powstał,
   zacznie działać, gdy go wybierzesz i otworzysz **Zarządzaj głosami**.
