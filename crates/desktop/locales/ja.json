@@ -2425,7 +2425,6 @@
   "cloud.sending": "送信中",
   "cloud.waiting": "空いているグラフィックカードを待っています",
   "cloud.usually": "通常は{time}",
-  "cloud.wait_unknown": "待ち時間は不明",
   "cloud.held.other": "開始まで {n} クレジットをお預かりしています",
   "cloud.making": "生成中",
   "cloud.fetching": "受信中",

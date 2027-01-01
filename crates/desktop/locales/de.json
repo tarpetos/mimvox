@@ -2504,7 +2504,6 @@
   "cloud.sending": "Wird gesendet",
   "cloud.waiting": "Wartet auf eine freie Grafikkarte",
   "cloud.usually": "meist {time}",
-  "cloud.wait_unknown": "wie lange, ist nicht bekannt",
   "cloud.held.one": "{n} Credit ist bis zum Start reserviert",
   "cloud.held.other": "{n} Credits sind bis zum Start reserviert",
   "cloud.making": "Wird erstellt",

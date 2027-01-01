@@ -2504,7 +2504,6 @@
   "cloud.sending": "Enviando",
   "cloud.waiting": "Esperando una tarjeta gráfica libre",
   "cloud.usually": "normalmente {time}",
-  "cloud.wait_unknown": "no se sabe cuánto",
   "cloud.held.one": "{n} crédito retenido hasta que empiece",
   "cloud.held.other": "{n} créditos retenidos hasta que empiece",
   "cloud.making": "Creando",

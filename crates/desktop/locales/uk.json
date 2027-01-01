@@ -2583,7 +2583,6 @@
   "cloud.sending": "Надсилання",
   "cloud.waiting": "Очікування вільної відеокарти",
   "cloud.usually": "зазвичай {time}",
-  "cloud.wait_unknown": "невідомо, як довго",
   "cloud.held.one": "{n} кредит заморожено до початку",
   "cloud.held.few": "{n} кредити заморожено до початку",
   "cloud.held.many": "{n} кредитів заморожено до початку",

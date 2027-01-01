@@ -550,12 +550,12 @@ pub fn waiting(s: &AppState, item: &queue::Item) -> String {
     let known = s.cloud.desk.seen(item);
     let left = known.and_then(|known| known.ahead.as_ref()).map(|ahead| ahead.left(shell::clock_now(s)));
     let left = left.filter(|left| *left >= LEAST_WAIT_S.into()).and_then(|left| about_time(left as f32));
-    let of_shortage = |supply: Supply| match supply.usual_s.and_then(|usual_s| about_time(usual_s as f32)) {
-        Some(time) => tf("cloud.usually", &[("time", &time)]),
-        None => t("cloud.wait_unknown"),
+    let of_shortage = |supply: Supply| {
+        let time = about_time(supply.usual_s? as f32)?;
+        Some(tf("cloud.usually", &[("time", &time)]))
     };
     let supply = known.and_then(|known| known.supply).filter(|supply| supply.workers == 0);
-    let wait = left.or_else(|| supply.map(of_shortage));
+    let wait = left.or_else(|| supply.and_then(of_shortage));
     // In a state of a newer server the work may have begun.
     let has_begun = known.is_some_and(|known| known.state == Some(State::Unknown));
     let held = item.away.as_ref().filter(|_| !has_begun).map(|away| {

@@ -2425,7 +2425,6 @@
   "cloud.sending": "보내는 중",
   "cloud.waiting": "비어 있는 그래픽 카드 대기 중",
   "cloud.usually": "보통 {time}",
-  "cloud.wait_unknown": "얼마나 걸릴지 알 수 없음",
   "cloud.held.other": "시작될 때까지 {n} 크레딧이 보류됨",
   "cloud.making": "생성 중",
   "cloud.fetching": "가져오는 중",

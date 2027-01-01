@@ -921,7 +921,7 @@ fn a_job_sent_while_no_card_was_free_says_the_usual_wait_until_it_starts() {
     let waits = |wait: &str| format!("Waiting for a free graphics card · {wait}1 credit is held until it starts");
     assert!(says(&t).ends_with(&waits("")));
     t.hears(sent(none(None), 2));
-    assert!(says(&t).ends_with(&waits("how long is not known · ")), "{}", says(&t));
+    assert!(says(&t).ends_with(&waits("")), "{}", says(&t));
     t.hears(sent(none(Some(740)), 3));
     let usually = waits("usually about 12\u{a0}min · ");
     assert!(says(&t).ends_with(&usually));

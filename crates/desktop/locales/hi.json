@@ -2504,7 +2504,6 @@
   "cloud.sending": "भेजा जा रहा है",
   "cloud.waiting": "ख़ाली ग्राफ़िक्स कार्ड का इंतज़ार",
   "cloud.usually": "आम तौर पर {time}",
-  "cloud.wait_unknown": "कितनी देर, यह पता नहीं",
   "cloud.held.one": "शुरू होने तक {n} क्रेडिट रोककर रखा गया है",
   "cloud.held.other": "शुरू होने तक {n} क्रेडिट रोककर रखे गए हैं",
   "cloud.making": "बन रहा है",

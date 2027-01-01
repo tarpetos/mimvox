@@ -2583,7 +2583,6 @@
   "cloud.sending": "Wysyłanie",
   "cloud.waiting": "Oczekiwanie na wolną kartę graficzną",
   "cloud.usually": "zwykle {time}",
-  "cloud.wait_unknown": "nie wiadomo, jak długo",
   "cloud.held.one": "{n} kredyt zablokowany do startu",
   "cloud.held.few": "{n} kredyty zablokowane do startu",
   "cloud.held.many": "{n} kredytów zablokowanych do startu",

@@ -4705,7 +4705,7 @@ mod away_tests {
         let mut s = AppState::default();
         scene_sent(&mut s, queue::Phase::Starting);
         let mut rt = window(s);
-        let waits = "Waiting for a free graphics card · how long is not known · 1,176 credits are held until it starts";
+        let waits = "Waiting for a free graphics card · 1,176 credits are held until it starts";
         assert_eq!(said(&rt, "sent-state"), [waits]);
         assert_eq!(said(&rt, "render"), [AGAIN]);
         assert_eq!(said(&rt, "redub-again"), [t("cloud.on_its_way")]);

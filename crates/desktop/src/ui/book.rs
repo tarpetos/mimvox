@@ -8221,7 +8221,7 @@ mod away_tests {
         let mut s = ready(SIZES);
         scene_sent(&mut s, queue::Phase::Starting);
         let rt = window(s);
-        let waits = "Waiting for a free graphics card · how long is not known · 1,240 credits are held until it starts";
+        let waits = "Waiting for a free graphics card · 1,240 credits are held until it starts";
         assert_eq!(said(&rt, "sent-state"), [waits]);
     }
 

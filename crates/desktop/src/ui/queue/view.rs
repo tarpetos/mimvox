@@ -500,7 +500,6 @@ fn cloud_state(s: &AppState, item: &Item, away: &Away) -> Vec<String> {
 /// What became of the newest job that this screen sent to the cloud, until its result is there.
 pub(in crate::ui) fn sent_card(s: &AppState, p: Palette, kind: Kind) -> Option<El> {
     let item = s.queue.sent(kind)?;
-    let id = item.id;
     let away = item.away.as_ref().filter(|_| item.made_elsewhere());
     let (state, ink, tone) = match away {
         Some(away) if away.held.is_some() || away.fault.is_some() => {
@@ -513,8 +512,8 @@ pub(in crate::ui) fn sent_card(s: &AppState, p: Palette, kind: Kind) -> Option<E
         }
     };
     let (name, state) = (one_line(&title(item)), state.join(" · "));
-    let open = move |s: &mut AppState| {
-        s.queue.open_row = Some(id);
+    let open = |s: &mut AppState| {
+        s.queue.open_row = None;
         shell::set_screen(s, Screen::Queue);
     };
     let card = glass_card(p)
@@ -687,10 +686,9 @@ fn book_row(s: &AppState, p: Palette, item: &Item) -> El {
         _ if blocked || item.unsent.is_some() || book::turn::notice(s, item).is_some() => p.warn,
         _ => p.text_faint,
     };
-    let title =
-        row().w_full().gap(8.0).center_y().child(badge(p, &t("book.mode_book"), Tone::Neutral)).child(
-            text(item.text.clone()).key("queue-name").font(ty::LABEL).color(p.text).truncate().shrink().min_w(0.0),
-        );
+    let title = row().w_full().gap(8.0).center_y().child(badge(p, &t("book.mode_book"), Tone::Neutral)).child(
+        text(one_line(&item.text)).key("queue-name").font(ty::LABEL).color(p.text).truncate().shrink().min_w(0.0),
+    );
     let said = col()
         .grow(1.0)
         .min_w(0.0)
@@ -702,7 +700,7 @@ fn book_row(s: &AppState, p: Palette, item: &Item) -> El {
         p,
         &format!("queue-book-open-{id}"),
         &icons::OPEN,
-        &tf("book.open_entry", &[("title", &item.text)]),
+        &tf("book.open_entry", &[("title", &one_line(&item.text))]),
         move |s| {
             s.queue.asks = None;
             if let Some(item) = s.queue.get(id).cloned() {
@@ -749,7 +747,8 @@ fn job_row(s: &AppState, p: Palette, item: &Item, maker: &jobs::Maker) -> El {
         Status::Paused => mark(&icons::PAUSE, p.warn),
         Status::Waiting | Status::Running => el().size(SLOT, SLOT),
     });
-    let name = text(item.text.clone()).key("queue-name").font(ty::LABEL).color(p.text).truncate().shrink().min_w(0.0);
+    let name =
+        text(one_line(&item.text)).key("queue-name").font(ty::LABEL).color(p.text).truncate().shrink().min_w(0.0);
     let ink = match item.status {
         Status::Failed => p.bad,
         _ if waits.is_some() || item.unsent.is_some() => p.warn,
@@ -1285,6 +1284,22 @@ pub(in crate::ui) fn demo_job(id: &str, method: &str, title: &str, added: f64, s
         was: None,
         waits_for_licence: false,
         waits_for_cloud: false,
+    }
+}
+
+/// A text of six paragraphs in the cloud, next in line, made, failed and stopped.
+fn scene_long_text(s: &mut AppState) {
+    scene_commercial(s);
+    let said =
+        ["The old lighthouse stood at the very edge of the cape, where the land ended and the open sea began."; 6];
+    let said = said.join("\n\n");
+    for phase in [Phase::Starting, Phase::Making] {
+        let id = demo_cloud(s, Kind::Speak, phase, |_| ());
+        s.queue.change(id, |item| item.text.clone_from(&said));
+    }
+    for status in [Status::Waiting, Status::Done, Status::Failed, Status::Stopped] {
+        let id = demo(s, &said, "Sage", "en", "auto");
+        s.queue.change(id, |item| item.status = status);
     }
 }
 
@@ -2036,6 +2051,7 @@ pub fn scenes() -> &'static [crate::ui::Scene] {
         ("queue-cloud", scene_cloud),
         ("queue-cloud-held", scene_cloud_held),
         ("queue-cloud-waits", scene_cloud_waits),
+        ("queue-long-text", scene_long_text),
         ("queue-cloud-finished", scene_cloud_finished),
         ("queue-cloud-book", scene_book),
         ("queue-cloud-book-stuck", scene_book_stuck),
@@ -3398,6 +3414,37 @@ mod tests {
     }
 
     #[test]
+    fn a_row_has_the_beginning_of_a_long_text_on_one_line() {
+        let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = drawn(|s| {
+            scene_long_text(s);
+            let said = s.queue.items[0].text.clone();
+            for (kind, status) in
+                [(Kind::Book, Status::Paused), (Kind::Dub, Status::Done), (Kind::Design, Status::Failed)]
+            {
+                let id = s.queue.add(New { kind, ..demo_new(&said, "Sage", "en", "auto") }, 0.0);
+                s.queue.change(id, |item| item.status = status);
+            }
+            s.api.line = vec![demo_job("queue-1", "tts.generate", &said, 9.0, LineState::Waiting)];
+        });
+        rt.set_viewport((1040.0, 2_000.0), 1.0);
+        rt.frame(0.1);
+        let of = |rt: &Runtime<AppState>, key: &str| -> Vec<_> {
+            rt.elements().into_iter().filter(|e| e.key.as_deref() == Some(key)).collect()
+        };
+        let names = of(&rt, "queue-name");
+        assert_eq!(names.len(), 10);
+        for name in names {
+            let said = name.text.unwrap();
+            assert!(said.starts_with("The old lighthouse") && said.ends_with('…') && !said.contains('\n'), "{said}");
+            assert!(name.rect[3] < 24.0, "{:?}", name.rect);
+        }
+        click(&mut rt, "queue-text-1");
+        let whole = rt.state.queue.items[0].text.clone();
+        assert!(says(&rt, &whole) && of(&rt, "queue-name").len() == 9);
+    }
+
+    #[test]
     fn a_job_that_waits_for_a_graphics_card_says_what_is_known_of_the_wait() {
         let _heavy = CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
         let mut rt = drawn(|s| {
@@ -3411,7 +3458,7 @@ mod tests {
         assert!(says(&rt, 1, &waits("about 12\u{a0}min")));
         assert!(says(&rt, 2, WAITING) && says(&rt, 3, WAITING));
         assert!(says(&rt, 4, &waits("usually about 12\u{a0}min")));
-        assert!(says(&rt, 5, &waits("how long is not known")));
+        assert!(says(&rt, 5, WAITING));
         assert!(says(&rt, 6, "Making · about 4\u{a0}min left"));
         rt.update(|s, _| s.queue.away_mut(1, |away| away.held = Some(HELD.into())));
         rt.update(|s, _| s.queue.away_mut(2, |away| away.cancelling = true));
