@@ -2795,6 +2795,11 @@ pub(super) fn scene_where_menu(s: &mut AppState) {
     s.speak.chooser.choosing = true;
 }
 
+pub(super) fn scene_where_sold(s: &mut AppState) {
+    scene_where_menu(s);
+    cloud::demo_sold(s);
+}
+
 fn choose_small(s: &mut AppState) {
     scene_models(s);
     voicemodels::demo_missing(s);

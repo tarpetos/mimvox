@@ -2590,7 +2590,7 @@ mod tests {
     fn without_a_tag_the_commercial_button_is_the_one_it_always_was() {
         in_each_language(|wrong| {
             let cases: [super::super::Scene; 3] = [
-                ("closed", |s| s.cloud = super::super::cloud::CloudState::default()),
+                ("closed", super::super::cloud::demo_closed),
                 ("no licence", licence::demo_none),
                 ("helper", |s| s.screen = Screen::Receiver),
             ];

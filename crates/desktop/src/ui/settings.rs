@@ -874,6 +874,7 @@ fn scene_folded(s: &mut AppState) {
 
 fn modules_demo(s: &mut AppState) {
     demo(s);
+    s.setup.cannot_run = vec!["zonos_small".into()];
     s.settings.fold = Some(Section::Modules);
 }
 
@@ -1051,6 +1052,7 @@ mod tests {
         assert_ne!(s.settings.fold, Some(Section::Modules));
 
         close(&mut s);
+        super::super::cloud::demo_closed(&mut s);
         s.shell.components = Some(vec!["training".into()]);
         assert_eq!(shell::engine_look(&s).label, t("engine.models_missing"));
         open(&mut s);

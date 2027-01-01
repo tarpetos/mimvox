@@ -1739,6 +1739,8 @@ mod tests {
             super::super::onboarding::base(&mut s);
             if has_cloud {
                 demo_with_cloud(&mut s);
+            } else {
+                super::super::cloud::demo_closed(&mut s);
             }
             feed(&mut s, serde_json::json!({"event": "sizes", "gb": {}, "cannot_run": []}));
             let mut rt = shown(s);
@@ -1813,6 +1815,8 @@ mod tests {
             super::super::onboarding::base(&mut s);
             if cloud {
                 demo_with_cloud(&mut s);
+            } else {
+                super::super::cloud::demo_closed(&mut s);
             }
             assert!(!no_model(&s) && unchosen(&s).is_none());
             let none = can_go_without(&s);

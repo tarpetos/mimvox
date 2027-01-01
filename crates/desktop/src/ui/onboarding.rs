@@ -904,7 +904,7 @@ pub(super) fn base(s: &mut AppState) {
         setup_started: false,
         ..OnboardingState::default()
     };
-    let loc = "/home/me/.local/share/mimvox".to_string();
+    let loc = super::relocate::DEMO_DATA.to_string();
     s.onboarding.location = TextEdit::new(loc.clone());
     s.onboarding.free_asked = loc.clone();
     s.onboarding.free_space = Some((loc, Some(412_300_000_000)));
