@@ -14,7 +14,7 @@
   jedem Modell. Nur ein Satz mit Ausrufezeichen ist etwas lauter, `[shout]` bleibt laut und `[whisper]` leise.
 * **Weniger ausgelassene Wörter:** Ein Sprachmodell hörte manchmal lange vor dem Ende des Textes auf, und in einer
   Synchronisation fehlten einige Sätze. Mimvox bemerkt das jetzt und erzeugt ein solches Stück neu, wenn nötig Satz für
-  Satz. OmniVoice und ZONOS3-Small werden nicht geprüft.
+  Satz. OmniVoice wird nicht geprüft.
 * **Eine Stimme aus einer Aufnahme unter zehn Sekunden spricht sofort:** Mimvox nannte eine solche Stimme bereit,
   meldete dann aber, sie habe noch keine Aufnahme. Jetzt genügen drei Sekunden Sprache. Eine Stimme, die Sie schon so
   erstellt haben, funktioniert, sobald Sie sie auswählen und **Stimmen verwalten** öffnen.

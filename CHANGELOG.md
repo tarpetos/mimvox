@@ -13,8 +13,8 @@
   fade away in a long one. Speak and Book now bring all speech to one loudness, with every model. Only a sentence with
   an exclamation mark is a little louder, `[shout]` stays loud and `[whisper]` stays quiet.
 * **Fewer words left out:** a voice model sometimes stopped long before the end of its text, and a dub lost a few
-  sentences. Mimvox now notices this and makes such a piece again, if need be sentence by sentence. OmniVoice and
-  ZONOS3-Small are not checked.
+  sentences. Mimvox now notices this and makes such a piece again, if need be sentence by sentence. OmniVoice is not
+  checked.
 * **A voice from a recording under ten seconds speaks at once:** Mimvox called such a voice ready, but then said that it
   had no recording yet. Three seconds of speech are now enough. A voice you already made this way works once you choose
   it and open **Manage voices**.

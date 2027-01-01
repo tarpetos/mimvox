@@ -3,7 +3,9 @@ import contextlib
 import importlib.util
 import json
 import sys
+import threading
 import types
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -118,6 +120,55 @@ def test_the_longest_take_is_kept_and_told_when_all_are_short(synth):
     assert answer["unsaid"] is True
 
 
+# ZONOS3-Small left out the last of these four sentences, after eight pieces at 0.077 seconds a letter.
+LOST = (
+    "Martha read it three times. Then she folded the paper, put it in her coat and looked at the great lamp. The glass "
+    "was dusty, but nothing seemed to be broken."
+)
+
+
+def after_eight_pieces():
+    whole = Whole()
+    for _ in range(8):
+        whole.speak(Model(a_letter=0.077), LINE, "en", "voice")
+    return whole
+
+
+def test_a_lost_sentence_of_a_short_piece_is_noticed():
+    say = Model(5.94, 9.3)
+    x, sr, unsaid = after_eight_pieces().speak(say, LOST, "en", "voice")
+    assert (len(say.asked), len(x) / sr, unsaid) == (2, 9.3, False)
+    say = Model(5.94, 5.9, 1.5, 2.0, 1.5)
+    x, sr, unsaid = after_eight_pieces().speak(say, LOST, "en", "voice")
+    assert say.asked[:2] == [LOST, LOST] and " ".join(say.asked[2:]) == LOST
+    assert (round(len(x) / sr, 2), unsaid) == (5.94, True)
+
+
+def test_a_piece_that_is_only_quick_is_made_once_more_and_not_named():
+    say = Model(0.055 * LETTERS, 0.054 * LETTERS)
+    x, _, unsaid = after_eight_pieces().speak(say, LINE, "en", "voice")
+    assert say.asked == [LINE, LINE] and x is say.made[0] and not unsaid
+
+
+def test_pieces_made_at_once_share_the_new_takes():
+    whole, lock, asked = Whole(), threading.Lock(), []
+    together = threading.Barrier(16)
+
+    def say(text):
+        with lock:
+            first = text not in asked
+            asked.append(text)
+        if first:
+            together.wait(30)
+        return buzz(0.5), SR
+
+    texts = [f"{LINE} {i}" for i in range(16)]
+    with ThreadPoolExecutor(16) as pool:
+        made = list(pool.map(lambda text: whole.speak(say, text, "en", text), texts))
+    assert all(unsaid for _, _, unsaid in made)
+    assert SPARE <= len(asked) - 16 <= SPARE + 16 * MORE
+
+
 def test_the_new_takes_of_a_job_are_bounded():
     whole, say, pieces = Whole(), Model(a_letter=0.01), 200
     for i in range(pieces):
@@ -142,10 +193,10 @@ def test_a_slow_voice_is_measured_by_its_own_pace():
     whole = Whole()
     for _ in range(3):
         whole.speak(Model(a_letter=0.1), LINE, "en", "voice")
-    say = Model(0.055 * LETTERS, 0.1 * LETTERS)
+    say = Model(0.06 * LETTERS, 0.1 * LETTERS)
     whole.speak(say, LINE, "en", "voice")
     assert len(say.asked) == 2
-    say = Model(0.055 * LETTERS)
+    say = Model(0.06 * LETTERS)
     assert not whole.speak(say, LINE, "en", "another voice")[2]
     assert len(say.asked) == 1
 
@@ -154,11 +205,11 @@ def test_a_style_is_neither_measured_by_the_voice_nor_a_measure_of_it():
     whole = Whole()
     for _ in range(5):
         whole.speak(Model(a_letter=0.1), LINE, "en", "voice")
-    say = Model(a_letter=0.055)
+    say = Model(a_letter=0.06)
     for _ in range(5):
         whole.speak(say, LINE, "en", "voice", styled=True)
     assert len(say.asked) == 5
-    say = Model(0.055 * LETTERS, 0.1 * LETTERS)
+    say = Model(0.06 * LETTERS, 0.1 * LETTERS)
     whole.speak(say, LINE, "en", "voice")
     assert len(say.asked) == 2
 
@@ -176,9 +227,9 @@ def test_a_style_is_neither_measured_by_the_voice_nor_a_measure_of_it():
     ],
 )
 def test_other_scripts_raise_no_false_alarm(lang, text, seconds):
-    say = Model(seconds)
+    say = Model(seconds, seconds)
     _, _, unsaid = Whole().speak(say, text, lang, "voice")
-    assert (len(say.asked), unsaid) == (1, False)
+    assert (len(say.asked), unsaid) == (2 if lang == "vi" else 1, False)
 
 
 @pytest.mark.parametrize("text", ["Come in.", "He said so.", "...", "So?"])
@@ -194,22 +245,23 @@ def test_silence_is_no_speech_and_breaks_nothing():
     assert Whole().speak(lambda _text: (np.zeros(0, np.float32), SR), LINE, "en", "voice")[2]
 
 
+@pytest.mark.parametrize("model", [clone.QWEN, clone.ZONOS_SMALL])
 @pytest.mark.parametrize(("answer", "told"), [({"unsaid": True}, [LINE]), ({}, [])])
-def test_the_engine_hears_of_it_from_the_worker(monkeypatch, tmp_path, answer, told):
+def test_the_engine_hears_of_it_from_the_worker(monkeypatch, tmp_path, answer, told, model):
     async def call(*_args, **_limits):
         return answer
 
     async def nothing(*_args):
         return {}
 
-    monkeypatch.setattr(clone.QWEN, "_check_ready", lambda *_: None)
-    monkeypatch.setattr(clone.QWEN, "_ensure_loaded", nothing)
-    monkeypatch.setattr(clone.QWEN, "_prompt", nothing)
-    monkeypatch.setattr(clone.QWEN, "_call", call)
+    monkeypatch.setattr(model, "_check_ready", lambda *_: None)
+    monkeypatch.setattr(model, "_ensure_loaded", nothing)
+    monkeypatch.setattr(model, "_prompt", nothing)
+    monkeypatch.setattr(model, "_call", call)
 
     async def body():
         backends.UNSAID.set(unsaid := [])
-        await clone.QWEN.synthesize(LINE, "en", "ref.wav", SynthParams(tmp_path / "out.wav"))
+        await model.synthesize(LINE, "en", "ref.wav", SynthParams(tmp_path / "out.wav"))
         return unsaid
 
     assert asyncio.run(body()) == told
