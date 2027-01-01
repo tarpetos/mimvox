@@ -4722,7 +4722,7 @@ mod away_tests {
     #[test]
     fn a_dub_has_the_clouds_models_and_auto_picks_among_them() {
         let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
-        for (to, auto, deaf) in [("en", "voxcpm", None), ("de", "voxcpm", None), ("uk", "zonos", Some("voxcpm"))] {
+        for (to, auto, deaf) in [("en", "voxcpm", None), ("de", "voxcpm", None), ("uk", "dots", Some("voxcpm"))] {
             let mut s = no_model_here();
             s.redub.to = to.into();
             let name = speak::model_label(&s, auto);
@@ -4746,31 +4746,98 @@ mod away_tests {
             assert_eq!(cloud_job(&rt.state).unwrap().1.recipe.params["model"], auto, "{to}");
             click(&mut rt, "render");
             click(&mut rt, "speak-model-chip");
-            click(&mut rt, "speak-model-dots");
-            assert_eq!(cloud_job(&rt.state).unwrap().1.recipe.params["model"], "dots");
+            click(&mut rt, "speak-model-zonos");
+            assert_eq!(cloud_job(&rt.state).unwrap().1.recipe.params["model"], "zonos");
             click(&mut rt, "render");
             let sent: Vec<_> =
                 rt.state.queue.items.iter().map(|item| item.away.as_ref().unwrap().model.as_str()).collect();
-            assert_eq!(sent, [auto, "dots"], "{to}");
+            assert_eq!(sent, [auto, "zonos"], "{to}");
+        }
+    }
+
+    /// The dub's row of prices for each model, dots.tts at twice the price of the others.
+    fn dub_prices(s: &mut AppState, models: &[&str]) {
+        let rows = &mut s.cloud.prices.as_mut().unwrap().rows;
+        let at = rows.iter().position(|row| row.kind == cloud::Kind::Dub).unwrap();
+        let any = rows.remove(at);
+        rows.extend(models.iter().map(|model| {
+            let mut row = any.clone();
+            row.model = (*model).into();
+            if *model == "dots" {
+                row.per_million.iter_mut().for_each(|price| *price *= 2);
+            }
+            row
+        }));
+    }
+
+    #[test]
+    fn auto_in_the_cloud_dubs_into_ukrainian_with_dots_at_its_price() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut s = no_model_here();
+        dub_prices(&mut s, &["zonos", "dots"]);
+        let auto = |s: &AppState, kind, code| voicemodels::cloud_auto_for(s, kind, code).unwrap().to_owned();
+        assert_eq!(
+            (auto(&s, cloud::Kind::Dub, "uk"), auto(&s, cloud::Kind::Dub, "de")),
+            ("dots".into(), "zonos".into())
+        );
+        s.redub.to = "uk".into();
+        let mut rt = window(s);
+        click(&mut rt, "speak-model-chip");
+        for (row, price) in [("auto", "2,352 credits"), ("dots", "2,352 credits"), ("zonos", "1,176 credits")] {
+            let said = said(&rt, &format!("speak-model-{row}"));
+            assert!(said.contains(&price.to_owned()), "{row}: {said:?}");
+        }
+        click(&mut rt, "speak-model-auto");
+        click(&mut rt, "render");
+        let sent = rt.state.queue.items.last().unwrap().away.as_ref().unwrap();
+        assert_eq!((sent.model.as_str(), sent.credits), ("dots", 2_352));
+
+        let mut unsold = no_model_here();
+        dub_prices(&mut unsold, &["zonos"]);
+        assert_eq!(auto(&unsold, cloud::Kind::Dub, "uk"), "zonos");
+    }
+
+    #[test]
+    fn auto_in_the_cloud_still_reads_ukrainian_with_the_cheapest_of_the_clearest() {
+        let mut s = no_model_here();
+        let rows = &mut s.cloud.prices.as_mut().unwrap().rows;
+        for kind in [cloud::Kind::Speak, cloud::Kind::Book] {
+            let mut dots = rows.iter().find(|row| row.kind == kind && row.model == "zonos").unwrap().clone();
+            dots.model = "dots".into();
+            dots.per_million.iter_mut().for_each(|price| *price *= 2);
+            rows.push(dots);
+        }
+        for kind in [cloud::Kind::Speak, cloud::Kind::Book] {
+            assert!(cloud::may_sell(&s, kind, "dots"));
+            assert_eq!(voicemodels::cloud_auto_for(&s, kind, "uk"), Some("zonos"), "{kind:?}");
         }
     }
 
     #[test]
-    fn a_waiting_row_with_auto_takes_the_clouds_model_where_this_computer_has_none() {
+    fn a_waiting_row_with_auto_takes_the_clouds_model_where_this_computer_has_none_and_for_ukrainian() {
         let folder = Folder::new("redub-row-auto");
         let film = folder.dir().join("game-tour.mp4");
         film.write("a film").unwrap();
-        let mut s = no_model_here();
-        s.cloud.keeps_music = true;
-        (s.redub.file.as_mut().unwrap().path, s.redub.to) = (film.to_path_buf(), "uk".into());
-        s.queue.set_paused(true);
-        start_dub_here(&mut s);
-        s.screen = Screen::Queue;
-        let row = s.queue.items.last().unwrap().clone();
-        assert_eq!(row.params.get("model"), None);
-        queue::measure::demo(&mut s, &row, to_cloud::demo_found(&row, 2_940.0));
-        let model = queue::to_cloud::model(&s, &row).unwrap();
-        assert_eq!(queue::to_cloud::draft(&s, &row, &model).unwrap().recipe.params["model"], "zonos");
+        for (has_models, to, reads) in
+            [(false, "de", "voxcpm"), (false, "uk", "dots"), (true, "de", "zonos"), (true, "uk", "dots")]
+        {
+            let mut s = if has_models { ready() } else { no_model_here() };
+            s.speak.model = "auto".into();
+            for model in &mut s.shell.speech_models {
+                model.auto = if model.id == "zonos" { vec!["de".into(), "uk".into()] } else { Vec::new() };
+            }
+            s.cloud.keeps_music = true;
+            (s.redub.file.as_mut().unwrap().path, s.redub.to) = (film.to_path_buf(), to.into());
+            s.queue.set_paused(true);
+            start_dub_here(&mut s);
+            s.screen = Screen::Queue;
+            let row = s.queue.items.last().unwrap().clone();
+            assert_eq!(row.params.get("model"), None);
+            queue::measure::demo(&mut s, &row, to_cloud::demo_found(&row, 2_940.0));
+            let model = queue::to_cloud::model(&s, &row).unwrap();
+            let sent = queue::to_cloud::draft(&s, &row, &model).unwrap();
+            assert_eq!(sent.recipe.params["model"], reads, "{has_models} {to}");
+        }
     }
 
     const NO_MUSIC: &str = "The cloud cannot keep the music yet. Make the dub on this computer to keep it.";
