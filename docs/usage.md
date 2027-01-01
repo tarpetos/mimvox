@@ -96,9 +96,9 @@ there is no script to run and no terminal.
 1. **Engine and device** says *Runtime missing*.
 2. **What to install.** Choose the parts you want; of the voice-cloning models only OmniVoice is ticked at first.
    **Only what is required** keeps the speech engine and one voice-cloning model, **Everything** ticks all but
-   ZONOS3-Small. At least one of the seven voice-cloning models stays ticked, unless you tick **No voice model now**:
-   then only [the cloud](#the-mimvox-cloud) makes speech, until you install a model. The languages Speak, Book and Edit
-   offer are the ones the installed models speak.
+   ZONOS3-Small, which is greyed out where your computer cannot run it. At least one of the seven voice-cloning models
+   stays ticked, unless you tick **No voice model now**: then only [the cloud](#the-mimvox-cloud) makes speech, until you
+   install a model. The languages Speak, Book and Edit offer are the ones the installed models speak.
 
    The sizes are for an NVIDIA card. On a Mac or without a graphics card the speech engine and voice training are
    smaller, with an AMD card on Linux larger:
@@ -1168,7 +1168,7 @@ mark and `[shout]` are a little louder, and `[whisper]` is quieter.
 **Missing words.** A voice model can stop long before the end of its text. Mimvox makes such a piece again. If it is still
 too short, a message says *Some words may be missing* and names the places; the finished entry in the Queue says the same.
 Listen there, and make the result again if words are missing. A book makes such a piece again too, but no message names
-the place. OmniVoice and ZONOS3-Small are not checked.
+the place. OmniVoice is not checked.
 
 ### Numbers, dates and units as words: Normox
 
