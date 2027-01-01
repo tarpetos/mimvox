@@ -4754,7 +4754,7 @@ pub(super) mod away_tests {
         assert!(has(&rt, "speak-again"));
 
         let held = format!("{} credits are held until it starts", grouped(credits.into()));
-        let waits = format!("Waiting for a free graphics card · how long is not known · {held}");
+        let waits = format!("Waiting for a free graphics card · {held}");
         let states = [
             (Phase::Packing, "Getting ready", 0),
             (Phase::Sending, "Sending", 1),
@@ -4802,7 +4802,7 @@ pub(super) mod away_tests {
         draw(&mut rt);
         assert!(has(&rt, "sent"), "the side panel is hidden");
         click(&mut rt, "sent");
-        assert!(rt.state.screen == Screen::Queue && has(&rt, "queue-whole"), "its row is open");
+        assert!(rt.state.screen == Screen::Queue && has(&rt, "queue-name") && !has(&rt, "queue-whole"));
     }
 
     #[test]

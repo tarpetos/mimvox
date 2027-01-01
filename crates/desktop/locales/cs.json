@@ -2583,7 +2583,6 @@
   "cloud.sending": "Odesílání",
   "cloud.waiting": "Čeká se na volnou grafickou kartu",
   "cloud.usually": "obvykle {time}",
-  "cloud.wait_unknown": "není známo, jak dlouho",
   "cloud.held.one": "{n} kredit je do spuštění zablokován",
   "cloud.held.few": "{n} kredity jsou do spuštění zablokovány",
   "cloud.held.other": "{n} kreditů je do spuštění zablokováno",

@@ -2504,7 +2504,6 @@
   "cloud.sending": "Gönderiliyor",
   "cloud.waiting": "Boş ekran kartı bekleniyor",
   "cloud.usually": "genellikle {time}",
-  "cloud.wait_unknown": "ne kadar süreceği bilinmiyor",
   "cloud.held.one": "başlayana kadar {n} kredi bloke edildi",
   "cloud.held.other": "başlayana kadar {n} kredi bloke edildi",
   "cloud.making": "Oluşturuluyor",

@@ -2504,7 +2504,6 @@
   "cloud.sending": "Sending",
   "cloud.waiting": "Waiting for a free graphics card",
   "cloud.usually": "usually {time}",
-  "cloud.wait_unknown": "how long is not known",
   "cloud.held.one": "{n} credit is held until it starts",
   "cloud.held.other": "{n} credits are held until it starts",
   "cloud.making": "Making",

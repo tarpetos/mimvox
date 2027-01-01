@@ -2425,7 +2425,6 @@
   "cloud.sending": "正在发送",
   "cloud.waiting": "正在等待空闲的显卡",
   "cloud.usually": "通常{time}",
-  "cloud.wait_unknown": "等待时间未知",
   "cloud.held.other": "开始之前冻结 {n} 积分",
   "cloud.making": "正在生成",
   "cloud.fetching": "正在取回",
