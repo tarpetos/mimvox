@@ -98,7 +98,7 @@
    "area": "First start",
    "title": "More parts to install",
    "scene": "onboarding-setup.mid",
-   "about": "The middle of the welcome page: the picture shows the rest of the list of parts. Tick what you want; anything left out can be installed later.",
+   "about": "The middle of the welcome page: the picture shows the rest of the list of parts. Tick what you want; anything left out can be installed later, if this computer can run it.",
    "ignore": [
     "language-pill"
    ],
@@ -222,7 +222,7 @@
      "pins": [
       {
        "sel": "Run setup",
-       "what": "Downloads and installs the ticked parts into this folder. You can leave it running. What you leave out can be installed later.",
+       "what": "Downloads and installs the ticked parts into this folder. You can leave it running. What you leave out can be installed later, if this computer can run it.",
        "go": "first-start-setup",
        "name": "Run setup"
       },
