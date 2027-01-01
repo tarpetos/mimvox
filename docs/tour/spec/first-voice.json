@@ -6,6 +6,9 @@
    "title": "Welcome and setup",
    "scene": "onboarding-welcome",
    "about": "The first start: choose what this computer will do and which parts to install. The rest of the list, the install location and **Run setup** are further down the page.",
+   "ignore": [
+    "VoxCPM2"
+   ],
    "groups": [
     {
      "title": "Top right",
@@ -72,6 +75,12 @@
        "more": "install#voice-parts"
       },
       {
+       "sel": "component-none",
+       "name": "No voice model now",
+       "what": "For a computer where only the Mimvox cloud makes the speech, which needs a commercial licence. Setup then installs just the speech engine, and this computer makes no speech until you install a model.",
+       "more": "install#voice-parts"
+      },
+      {
        "sel": "component-omnivoice",
        "name": "OmniVoice",
        "what": "Voice cloning in 70 languages, about 3.3 GB. It needs more than a 4 GB card or 8 GB of RAM, and it does not work in Commercial mode.",
@@ -80,13 +89,7 @@
       {
        "sel": "component-voxcpm",
        "name": "VoxCPM2",
-       "what": "Voice cloning in 30 languages, about 6.1 GB. Closest to your voice in other languages.",
-       "more": "install#voice-parts"
-      },
-      {
-       "sel": "component-chatterbox",
-       "name": "Chatterbox",
-       "what": "Voice cloning in 23 languages, about 3.9 GB. Take it on a computer with a 4 GB card or 8 GB of RAM. At least one model must stay ticked. The other parts follow further down.",
+       "what": "Voice cloning in 30 languages, about 6.1 GB. Closest to your voice in other languages. The other parts follow further down the page.",
        "go": "first-start-parts"
       }
      ]
@@ -107,6 +110,12 @@
      "title": "What to install",
      "pins": [
       {
+       "sel": "component-chatterbox",
+       "name": "Chatterbox",
+       "what": "Voice cloning in 23 languages, about 3.9 GB. Take it on a computer with a 4 GB card or 8 GB of RAM.",
+       "more": "install#voice-parts"
+      },
+      {
        "sel": "=ZONOS3-Mini",
        "what": "Voice cloning in 43 languages, about 2.7 GB. Very fast, and it can whisper or shout.",
        "more": "install#voice-parts"
@@ -119,6 +128,12 @@
       {
        "sel": "=Qwen3-TTS",
        "what": "Voice cloning in 10 languages, and new voices made from a description, about 8.9 GB. It is slow without a graphics card.",
+       "more": "install#voice-parts"
+      },
+      {
+       "sel": "component-zonos_small",
+       "name": "ZONOS3-Small",
+       "what": "Voice cloning in 70 languages, for a server: it needs Linux and a very large graphics card. It is greyed out where this computer cannot run it. The Mimvox cloud can.",
        "more": "install#voice-parts"
       },
       {
@@ -162,14 +177,10 @@
        "more": "recording-quality#better-noise"
       },
       {
-       "sel": "=Ukrainian speech",
+       "sel": "component-ukrainian",
        "what": "Ukrainian with exact word stress in Speak, Book and Edit, about 1.5 GB.",
-       "more": "install#more-parts"
-      },
-      {
-       "sel": "=Character voices",
-       "what": "A book's men and women speak in their own voices, about 7.4 GB. It needs a graphics card with 10 GB, or a Mac.",
-       "more": "install#more-parts"
+       "more": "install#more-parts",
+       "name": "Ukrainian speech"
       }
      ]
     }
@@ -186,12 +197,23 @@
    "area": "First start",
    "title": "Install location and Run setup",
    "scene": "onboarding-setup.low",
-   "about": "The end of the welcome page: where Mimvox installs, and the button that starts the setup.",
+   "about": "The end of the welcome page: the last part, where Mimvox installs, and the button that starts the setup.",
    "ignore": [
     "language-pill",
     "checkbox"
    ],
    "groups": [
+    {
+     "title": "What to install",
+     "pins": [
+      {
+       "sel": "component-cast",
+       "name": "Character voices",
+       "what": "A book's men and women speak in their own voices, about 7.4 GB. It needs a graphics card with 10 GB, or a Mac.",
+       "more": "install#more-parts"
+      }
+     ]
+    },
     {
      "title": "Where to install",
      "pins": [

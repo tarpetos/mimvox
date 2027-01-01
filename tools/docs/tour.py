@@ -53,9 +53,11 @@ BAR = [
     "Design",
     "Queue",
     "licence-switch",
+    "credits-tag",
     "engine-pill",
     "voice-pill",
     "pb-.*",
+    "win-(min|max|close)",
 ]
 AREAS = [
     "First start",

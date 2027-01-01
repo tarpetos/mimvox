@@ -1138,7 +1138,7 @@ typed is still there after a restart.
 
 The defaults are the validated settings; you do not need to change them.
 
-![The Model menu in the Style panel, with all six voice-cloning models installed](screenshots/usage-speak-models.png)
+![The Model menu in the Style panel, with six voice-cloning models installed](screenshots/usage-speak-models.png)
 
 ### Speech marks: laugh, whisper, slow
 

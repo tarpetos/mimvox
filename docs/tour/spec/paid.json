@@ -4,7 +4,7 @@
    "id": "licence",
    "area": "Licence",
    "title": "Commercial licence",
-   "scene": "licence-settings",
+   "scene": "licence-cloud-balance",
    "about": "The **Commercial licence** section of **Settings**: your licence on this computer, and **Check a file**. Here a licence is active.",
    "region": [
     322,
@@ -37,6 +37,12 @@
        "name": "Number",
        "what": "Your licence number. The speech you make in Commercial mode carries it. Anyone who has the number can look up whether it is valid and the month it was issued. Your name is not shown there.",
        "more": "commercial-mode#number"
+      },
+      {
+       "sel": "cloud-balance",
+       "name": "Credits",
+       "what": "Your credits for the Mimvox cloud. The arrow asks for the number again, and **Buy more** opens the page with the packs in your browser. You need credits only for jobs that you send to the cloud.",
+       "more": "commercial-mode#credits"
       },
       {
        "sel": [
@@ -187,7 +193,8 @@
     "settings-licence-fold",
     "check-choose",
     "licence-section-load",
-    "licence-remove"
+    "licence-remove",
+    "where"
    ],
    "groups": [
     {
@@ -237,7 +244,10 @@
     "autoplay",
     "generate",
     "settings-licence-fold",
-    "check-choose"
+    "check-choose",
+    "where",
+    "cloud-refresh",
+    "cloud-buy"
    ],
    "groups": [
     {
@@ -463,53 +473,6 @@
        "sel": "licence-turn-on",
        "what": "Turns on Commercial mode.",
        "more": "commercial-mode#turn-on"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "licence-no-model",
-   "area": "Licence",
-   "title": "No model for paid work",
-   "scene": "licence-dialog-no-model",
-   "about": "Opens when none of the five voice models for Commercial mode is installed and turned on. Mimvox stays in Personal mode.",
-   "region": [
-    380,
-    317,
-    560,
-    186
-   ],
-   "ignore": [
-    "settings-scrim",
-    "settings-dialog",
-    "speak-text",
-    "speak-ref-media",
-    "autoplay",
-    "generate"
-   ],
-   "groups": [
-    {
-     "title": "Commercial mode",
-     "pins": [
-      {
-       "sel": [
-        "n~Voice models you may use commercially.*",
-        "n~None of them is installed.*"
-       ],
-       "name": "The five models",
-       "what": "The five models, with their sizes. They are free. One is enough. None of them speaks all 70 languages alone, so look at the languages before you choose.",
-       "more": "commercial-mode#voice-model"
-      },
-      {
-       "sel": "licence-cancel",
-       "what": "Closes the window. Mimvox stays in Personal mode.",
-       "more": "commercial-mode#turn-on"
-      },
-      {
-       "sel": "licence-modules",
-       "what": "Opens **Modules** in **Settings**. Install one of the models or turn it on, then turn **Commercial** on again.",
-       "more": "commercial-mode#voice-model"
       }
      ]
     }
@@ -770,7 +733,7 @@
         "speak-model-qwen"
        ],
        "name": "The five models",
-       "what": "You may use these five for paid work. Each speaks a different number of languages, and not every language sounds equally good with each.",
+       "what": "You may use these five for paid work, and ZONOS3-Small in the cloud. Each speaks a different number of languages, and not every language sounds equally good with each.",
        "more": "commercial-mode#voice-model"
       }
      ]
@@ -802,7 +765,8 @@
    "ignore": [
     "voice-scrim",
     "voice-menu",
-    "(speed|expr|match)-hit"
+    "(speed|expr|match)-hit",
+    "speak-lang-chip"
    ],
    "groups": [
     {
@@ -903,7 +867,7 @@
    "area": "Paid work",
    "title": "Modules for paid work",
    "scene": "licence-greyed-modules",
-   "about": "**Modules** in **Settings** while Commercial mode is on. At least one of the five models has to be installed and turned on for paid work.",
+   "about": "**Modules** in **Settings** while Commercial mode is on. Paid work on this computer needs at least one of the five models, installed and turned on. Work that you send to the cloud needs none of them.",
    "region": [
     334,
     340,
@@ -916,7 +880,8 @@
     "speak-text",
     "speak-ref-media",
     "autoplay",
-    "generate"
+    "generate",
+    "where"
    ],
    "groups": [
     {
@@ -949,13 +914,13 @@
       },
       {
        "sel": "~module-toggle-.*",
-       "what": "Turns the model off and keeps its files. It is greyed out while other work runs, and for the only model that is on and allowed in Commercial mode.",
+       "what": "Turns the model off and keeps its files. It is greyed out while other work runs.",
        "more": "voice-models#install"
       },
       {
        "sel": "~module-remove-(?!omnivoice).*",
        "name": "Remove",
-       "what": "Deletes the model and frees the disk. Mimvox asks first. The only model that is on and allowed in Commercial mode cannot be removed.",
+       "what": "Deletes the model and frees the disk. Mimvox asks first.",
        "more": "voice-models#install"
       }
      ]
@@ -1284,7 +1249,8 @@
    ],
    "ignore": [
     "book-inc\\d+",
-    "book-chapter-name\\d+"
+    "book-chapter-name\\d+",
+    "where"
    ],
    "groups": [
     {
@@ -1645,6 +1611,12 @@
        "sel": "queue-speak-11",
        "what": "Puts the text and its settings into Speak. The item stays in the queue.",
        "more": "queue#change-text"
+      },
+      {
+       "sel": "~queue-send-\\d+",
+       "name": "Send to the cloud",
+       "what": "Has the Mimvox cloud make this item, for credits. It needs Commercial mode.",
+       "more": "commercial-mode#cloud"
       }
      ]
     }
@@ -1778,7 +1750,10 @@
    ],
    "ignore": [
     "queue-models-scrim",
-    "queue-models-menu"
+    "queue-models-menu",
+    "queue-retry-\\d+",
+    "queue-again-\\d+",
+    "queue-export-\\d+"
    ],
    "groups": [
     {
@@ -1821,6 +1796,141 @@
        "sel": "queue-pick-omnivoice",
        "what": "Not allowed in Commercial mode: its own licence forbids commercial use.",
        "more": "commercial-mode#left-out"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cloud-where",
+   "area": "Paid work",
+   "title": "Send a long job to the cloud",
+   "scene": "speak-where-sold",
+   "about": "With a commercial licence, rented graphics cards can make a text of 2,000 characters or more, a book, a dub or a training. Here **Speak** shows the price and the time of each speed.",
+   "region": [
+    16,
+    360,
+    952,
+    450
+   ],
+   "ignore": [
+    "speak-where-scrim",
+    "speak-where-menu",
+    "speak-text",
+    "speak-ref-media",
+    "autoplay"
+   ],
+   "groups": [
+    {
+     "title": "Where to make it",
+     "pins": [
+      {
+       "sel": "where",
+       "name": "Where to make it",
+       "what": "Opens this menu. You choose for each job: this computer, or the Mimvox cloud at one of its speeds.",
+       "more": "commercial-mode#cloud"
+      },
+      {
+       "sel": "speak-where-here",
+       "name": "This computer",
+       "what": "The job is made here, without credits, and nothing leaves your computer.",
+       "more": "commercial-mode#cloud"
+      },
+      {
+       "sel": "speak-where-cloud-*",
+       "name": "The speeds of the cloud",
+       "what": "Each speed shows its price in credits and the time: for the start and for the work. A faster speed uses more machines and can cost more.",
+       "more": "commercial-mode#cloud"
+      }
+     ]
+    },
+    {
+     "title": "Credits",
+     "pins": [
+      {
+       "sel": "cloud-balance",
+       "name": "Your credits",
+       "what": "How many credits you have. The arrow asks for the number again, and **Buy more** opens the page with the packs in your browser.",
+       "more": "commercial-mode#credits"
+      },
+      {
+       "sel": "credits-tag",
+       "name": "Credits in the top bar",
+       "what": "The same number, on every screen while Commercial mode is on. Press it to see it in **Settings**.",
+       "more": "commercial-mode#credits"
+      }
+     ]
+    },
+    {
+     "title": "Send",
+     "pins": [
+      {
+       "sel": "speak-model-chip",
+       "name": "Model",
+       "what": "With the cloud chosen, the list has the models that Commercial mode allows and the cloud offers, also those that are not installed here.",
+       "more": "commercial-mode#cloud"
+      },
+      {
+       "sel": "generate",
+       "name": "Send to the cloud",
+       "what": "Sends the text and the voice. The first time for each kind of job Mimvox says what leaves your computer and asks. The credits are held, and charged when the work starts.",
+       "more": "consent-privacy#cloud"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cloud-sent",
+   "area": "Paid work",
+   "title": "A job in the cloud",
+   "scene": "speak-sent-making",
+   "about": "The text was sent, and the cloud works on it. You can go on working here, or close Mimvox and open it again soon.",
+   "region": [
+    16,
+    486,
+    1290,
+    326
+   ],
+   "ignore": [
+    "speak-text",
+    "speak-ref-media",
+    "autoplay",
+    "speak-refresh",
+    "speak-outfmt"
+   ],
+   "groups": [
+    {
+     "title": "The job",
+     "pins": [
+      {
+       "sel": "sent",
+       "name": "On its way",
+       "what": "The progress of the job. The result comes back by itself and then stands here. **Queue** shows the job too, under **In the cloud**, where you can cancel it.",
+       "more": "commercial-mode#cloud"
+      }
+     ]
+    },
+    {
+     "title": "Send it again?",
+     "pins": [
+      {
+       "sel": "speak-again",
+       "name": "Already sent",
+       "what": "Mimvox says that this text is on its way, so that you do not pay twice by mistake.",
+       "more": "commercial-mode#cloud"
+      },
+      {
+       "sel": "where",
+       "name": "Where to make it",
+       "what": "Chooses this computer or the cloud for the next job.",
+       "go": "cloud-where"
+      },
+      {
+       "sel": "generate",
+       "name": "Send again",
+       "what": "Makes the same text a second time and charges it a second time.",
+       "more": "commercial-mode#credits"
       }
      ]
     }
@@ -1896,7 +2006,7 @@
      "scene": "settings_modules",
      "sel": "module-install-*",
      "title": "Install a voice model for paid work",
-     "text": "Press the button with the green dot at the top right to open **Settings**, unfold **Modules** and press **Install** beside one of these five. They are free. OmniVoice does not work in Commercial mode.\nTry the model with your own text in Personal mode before you buy. What you make while trying stays non-commercial.",
+     "text": "Press the button with the green dot at the top right to open **Settings**, unfold **Modules** and press **Install** beside one of these five. They are free. If only the Mimvox cloud is to make your speech, you need none. OmniVoice does not work in Commercial mode.\nTry the model with your own text in Personal mode before you buy. What you make while trying stays non-commercial.",
      "more": "commercial-mode#voice-model"
     },
     {
@@ -1962,7 +2072,7 @@
      "more": "ai-mark#what"
     },
     {
-     "scene": "licence-settings",
+     "scene": "licence-cloud-balance",
      "sel": [
       "=Check a file",
       "check-choose",

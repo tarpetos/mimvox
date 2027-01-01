@@ -228,7 +228,7 @@
       {
        "sel": [
         "=Everything moves to:",
-        "=/mnt/d/Voices/mimvox"
+        "n~.*Voices.mimvox"
        ],
        "name": "The new folder",
        "what": "A folder called mimvox inside the one you picked. Everything in the data folder goes there: voices, results, the engine and the models.",
@@ -511,7 +511,7 @@
    "about": "The question after you press **Remove** next to a part. The picture shows the lower part of the page; the question is in the last row.",
    "region": [
     745,
-    745,
+    721,
     240,
     50
    ],
@@ -620,7 +620,7 @@
    "about": "The picture shows the end of the **Modules** list: **Character voices** and, last, **Repair**. Here **Repair** was pressed and the app asks before it starts.",
    "region": [
     322,
-    570,
+    598,
     676,
     190
    ],

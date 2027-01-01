@@ -1356,7 +1356,8 @@
         "book-chapter-name\\d+",
         "book-redo\\d+",
         "book-play\\d+",
-        "book-cancel"
+        "book-cancel",
+        "where"
       ],
       "groups": [
         {

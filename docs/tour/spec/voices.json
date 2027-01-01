@@ -157,7 +157,8 @@
     318
    ],
    "ignore": [
-    "match-hit"
+    "match-hit",
+    "speak-lang-chip"
    ],
    "groups": [
     {
