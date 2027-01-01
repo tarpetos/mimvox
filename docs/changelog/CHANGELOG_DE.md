@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+* **Die Cloud findet einzelne fehlende Wörter:** Bisher bemerkte Mimvox nur Sprache, die für ihren Text viel zu kurz
+  war. In der Cloud bemerkt es jetzt mit jedem Sprachmodell auch, wenn ein bis drei Wörter fehlen, und erzeugt dieses
+  Stück eines Textes, eines Buches oder einer Synchronisation neu. Scheinen in einem Text oder einer Synchronisation
+  weiterhin Wörter zu fehlen, nennen eine Meldung und der Eintrag in der Warteschlange die Stelle. Sprachen, die ohne
+  Leerzeichen geschrieben werden, etwa Chinesisch, Japanisch und Thailändisch, werden so nicht geprüft. Auf Ihrem
+  eigenen Computer ändert sich nichts.
+* **Für Programme und KI-Assistenten:** `book.chapter` nennt in `unsaid` die Texte eines Kapitels, in deren Sprache
+  Wörter fehlen könnten.
 * **Die richtige Größe unter XFCE:** Auf einem XFCE-Desktop mit Fensterskalierung 2x, etwa an einem 4K-Bildschirm, wurde
   Mimvox nur halb so groß dargestellt. Jetzt richtet es sich nach dieser Einstellung.
 * **Amerikanische Schreibweise:** Die englischen Texte der App, der Anleitungen und der Website verwenden jetzt nur noch

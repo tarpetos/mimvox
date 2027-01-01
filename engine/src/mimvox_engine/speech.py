@@ -213,14 +213,14 @@ class SpeechWorker:
         params = {"audio": audio, "out": out, "gpu": gpu}
         return await self.request("denoise", params, timeout=OP_TIMEOUT_S + 6.0 * seconds)
 
-    async def release_gpu(self) -> None:
+    async def release_gpu(self, keep_asr: bool = False) -> None:
         """A running background preload is asked to stop first, so the caller does not wait for it."""
         if not self.alive():
             return
         self.client.cancel_current("load_asr")
         self.client.cancel_current("separate_vocals", lambda msg: msg.get("tag") in self.background_tags)
         try:
-            await self.request("release_gpu", timeout=120.0, start=False)
+            await self.request("release_gpu", {"keep_asr": keep_asr}, timeout=120.0, start=False)
         except (SpeechError, Canceled):
             log.exception("could not release the speech worker's GPU memory")
 
@@ -252,9 +252,10 @@ def get(runtime: dict[str, Any], data_root: str | Path) -> SpeechWorker:
     return _WORKER
 
 
-async def yield_gpu() -> None:
+async def yield_gpu(speaks: bool = False) -> None:
+    """``speaks``: the speech model is loaded already, so in the cloud Whisper stays beside it for ``words.py``."""
     if _WORKER is not None:
-        await _WORKER.release_gpu()
+        await _WORKER.release_gpu(keep_asr=speaks and worker_kit.gpu_only())
 
 
 async def shutdown() -> None:

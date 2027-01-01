@@ -31,6 +31,7 @@ from . import (
     speech,
     voices,
     watermark,
+    words,
     workerproc,
     zsvc,
 )
@@ -815,7 +816,7 @@ async def _generate(
         synth_ref, ref_text, pitch = (native.ref.path, native.ref.text, native.pitch) if native else (ref, None, 0)
         if native is not None:
             index_rate = native.index_rate
-        await speech.yield_gpu()  # Whisper (if warm) leaves the GPU to the speech model and RVC
+        await speech.yield_gpu(backend.loaded())  # Whisper (if warm) leaves the GPU to the speech model and RVC
         log.info(
             "job %s: %s (accent %s%s), %d segment(s), RVC index %s pitch %+d: %s",
             job,
@@ -979,6 +980,7 @@ def start_exclusive(
     _HOLDER[0] = holder
     backends.new_job()
     LANES.begin()
+    words.CHECK.begin(ctx)
     _changed()
     return job
 
@@ -1004,6 +1006,7 @@ def release_job(job: str) -> None:
     if _ACTIVE[0] == job:
         _ACTIVE[0] = None
         _HOLDER[0] = None
+        words.CHECK.end()
         _changed()
 
 

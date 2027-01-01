@@ -160,6 +160,8 @@ only shows it.
   ends with `done` or `book.cancel`; `state.json` keeps its chapters as `reading`. Before one begins these are the
   chapters it is to read.
 - `chapters_left` of `book.chapter`: how many chapters are still to be read, without those left out by `skip`.
+- `unsaid` of `book.chapter`, only when there are any: the texts of its segments that may lack words ("Words left out"
+  in [Speech](05-speech.md)).
 - `timing` of `book.done`: where the time of this session went, for the log of a computer that works for others. Its
   fields are in the [API description](../../crates/api/openapi/methods.json).
 - `model`, in the summary: the model that the book's settings name, `auto` too.

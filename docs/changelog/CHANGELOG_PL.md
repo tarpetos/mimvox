@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+* **Chmura znajduje pojedyncze brakujące słowa:** dotąd Mimvox zauważał tylko mowę o wiele za krótką na swój tekst. W
+  chmurze teraz z każdym modelem głosu zauważa też, że brakuje od jednego do trzech słów, i tworzy ten fragment tekstu,
+  książki albo dubbingu ponownie. Gdy w tekście lub dubbingu słów nadal wydaje się brakować, komunikat i pozycja w
+  kolejce podają to miejsce. Języki zapisywane bez odstępów, na przykład chiński, japoński i tajski, nie są tak
+  sprawdzane. Na Twoim komputerze nic się nie zmienia.
+* **Dla programów i asystentów AI:** `book.chapter` podaje w `unsaid` teksty rozdziału, w których mowie może brakować
+  słów.
 * **Właściwy rozmiar w XFCE:** na pulpicie XFCE ze skalowaniem okien ustawionym na 2x, na przykład na ekranie 4K, Mimvox
   był o połowę za mały. Teraz stosuje się do tego ustawienia.
 * **Amerykańska pisownia:** angielskie teksty aplikacji, poradników i strony używają teraz tylko amerykańskiej

@@ -53,7 +53,7 @@ class Whole:
             known = self._known.setdefault((voice, lang), deque(maxlen=KEPT))
             pace = statistics.median(known) if len(known) >= KNOWN and not styled else _usual(clip)
         usual, took = pace * letters, _length(x, sr)
-        for pieces, share in (([text], AGAIN), (_sentences(text), LACKS)):
+        for pieces, share in (([text], AGAIN), (sentences(text), LACKS)):
             if took >= share * usual or not self._may_make_another():
                 break
             other = joined([say(piece)[0] for piece in pieces], sr) if len(pieces) > 1 else say(text)[0]
@@ -95,7 +95,7 @@ def _length(x: Any, sr: int) -> float:
     return (part.stop - part.start) / sr
 
 
-def _sentences(text: str) -> list[str]:
+def sentences(text: str) -> list[str]:
     out, at = [], 0
     for end in [*(m.end() for m in _SENTENCE.finditer(text)), len(text)]:
         if _letters(text[at:end]) >= FEWEST and _letters(text[end:]) not in range(1, FEWEST):

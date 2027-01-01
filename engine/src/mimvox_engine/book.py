@@ -45,6 +45,7 @@ from . import (
     tts,
     voices,
     watermark,
+    words,
     zsvc,
 )
 from . import audio_util as au
@@ -1865,7 +1866,8 @@ def _finish_chapter(
             {"title": title, "level": level, "segments": stats},
         )
         saved = _read_json(_segs_path(data, bid, k)) or {}
-        timed = timeline(saved.get("segments") or [], stats, duration_s, title)
+        segs = saved.get("segments") or []
+        timed = timeline(segs, stats, duration_s, title)
         timing = None
         if timed is None:
             log.warning("book %s chapter %d: segment records incomplete, no segment timing", bid, k + 1)
@@ -1883,6 +1885,7 @@ def _finish_chapter(
                 "level": level,
                 "licence": licensing.read_label(made_under),
                 "segments_path": str(timing) if timing else None,
+                "unsaid": [str(segs[m["i"]][0]) for m in stats if m.get("unsaid") and m["i"] < len(segs)],
             }
         )
         _save_state(data, bid, state)
@@ -2503,7 +2506,7 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
         roles = await _cast_stage(ctx, job, data, bid, book, state) if book["settings"].get("cast") else None
         lives = {name: await _live(vv) for name, vv in vs.items()}
         choice = lives["narrator"].choice
-        await speech.yield_gpu()
+        await speech.yield_gpu(v.backend.loaded())
         todo_ch = _to_read(book, state)
         log.info(
             "book %s (%s): %d of %d chapter(s) to read, %s, accent %s, voices %s",
@@ -2517,6 +2520,7 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
         )
         ahead: Ahead[Made]
         unsaid: list[int] = []  # chapters begun while an earlier one is still read
+        lacking: set[str] = set()  # takes that may lack words
         last_at = [time.time()]
         session = {"audio_s": 0.0, "elapsed_s": 0.0, "retries": 0}
         judges: dict[str, narration.Judge] = {}
@@ -2541,6 +2545,7 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
                 conversion = zsvc.Conversion(lv.zs)
             elif lv.v.worker is not None:
                 conversion = rvc.Conversion(lv.v.worker, lv.v.pth, lv.v.idx, lv.index_rate, lv.pitch)
+            backends.UNSAID.set(short := [])
             path = await LANES.synthesize(
                 v.backend,
                 seg,
@@ -2558,6 +2563,7 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
                 urgent=tag != "tts",
                 conversion=conversion,
             )
+            (lacking.add if short else lacking.discard)(str(path))
             return path, conversion
 
         async def convert(k: int, i: int, take: Take, s: Seg, tag: str = "") -> str | Path:
@@ -2710,6 +2716,7 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
                 "i": i,
                 "kind": kind,
                 **({"marked": True} if marked else {}),
+                **({"unsaid": True} if str(used) in lacking else {}),
                 "voice": judged_by,
                 "pause_ms": pause,
                 "chars": len(seg),
@@ -2787,6 +2794,7 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
                             "rtf": round(el / audio, 3) if audio else None,
                             "level": cs.get("level"),
                             "chapters_left": len(_to_read(book, state)),
+                            **({"unsaid": cs["unsaid"]} if cs.get("unsaid") else {}),
                             **_totals(book, state),
                             "reading": _of_reading(book, state, k),
                         },
@@ -2862,7 +2870,7 @@ async def _run(ctx: Context, job: str, data: config.DataDir, bid: str, vs: dict[
                 "session_elapsed_s": round(time.time() - t_start, 1),
                 "session_audio_s": round(session["audio_s"], 2),
                 "retries": session["retries"],
-                "timing": timing.told(),
+                "timing": {**timing.told(), "words": words.CHECK.told()},
                 **choice.fields(),
                 **v.ref_fields,
             },

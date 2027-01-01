@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+* **Cloud pozná i jednotlivá chybějící slova:** dosud Mimvox poznal jen řeč, která byla na svůj text příliš krátká. V
+  cloudu teď s každým hlasovým modelem pozná i to, že chybí jedno až tři slova, a takový úsek textu, knihy nebo dabingu
+  vytvoří znovu. Když v textu nebo dabingu slova zřejmě stále chybějí, místo uvede zpráva i položka ve frontě. Jazyky,
+  které se píší bez mezer, například čínština, japonština a thajština, se takto nekontrolují. Na vašem počítači se nic
+  nemění.
+* **Pro programy a AI asistenty:** `book.chapter` uvádí v `unsaid` texty kapitoly, v jejichž řeči možná chybějí slova.
 * **Správná velikost v XFCE:** v prostředí XFCE s měřítkem oken nastaveným na 2x, například na 4K obrazovce, se Mimvox
   zobrazoval v poloviční velikosti. Teď se tímto nastavením řídí.
 * **Americký pravopis:** anglické texty aplikace, návodů a webu teď používají jen americkou angličtinu. Příkaz, který na

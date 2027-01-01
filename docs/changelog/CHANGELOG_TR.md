@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+* **Bulut tek tek eksik kelimeleri de buluyor:** Mimvox şimdiye kadar yalnızca metnine göre çok kısa kalan konuşmayı
+  fark ediyordu. Bulutta artık her ses modeliyle bir ila üç kelimenin eksik olduğunu da fark ediyor ve metnin, kitabın
+  veya dublajın o parçasını yeniden oluşturuyor. Bir metinde veya dublajda hâlâ kelime eksik görünüyorsa bir ileti ve
+  kuyruktaki kayıt yeri belirtir. Çince, Japonca ve Tayca gibi boşluksuz yazılan diller bu şekilde denetlenmez. Kendi
+  bilgisayarınızda hiçbir şey değişmez.
+* **Programlar ve yapay zekâ asistanları için:** `book.chapter`, bir bölümün konuşmasında kelime eksik olabilecek
+  metinlerini `unsaid` içinde belirtir.
 * **XFCE'de doğru boyut:** pencere ölçeği 2x olan bir XFCE masaüstünde, örneğin 4K ekranda, Mimvox yarı boyutta
   görünüyordu. Artık bu ayara uyuyor.
 * **Amerikan yazımı:** uygulamanın, kılavuzların ve web sitesinin İngilizce metinleri artık yalnızca Amerikan

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+* **La nube encuentra palabras sueltas que faltan:** hasta ahora Mimvox solo notaba una voz demasiado corta para su
+  texto. En la nube ahora nota también, con cualquier modelo de voz, que faltan de una a tres palabras, y vuelve a crear
+  ese fragmento de un texto, un libro o un doblaje. Si en un texto o un doblaje parece que aún faltan palabras, un
+  mensaje y la entrada de la cola indican el lugar. Los idiomas que se escriben sin espacios, como el chino, el japonés
+  y el tailandés, no se comprueban así. En tu propio ordenador no cambia nada.
+* **Para programas y asistentes de IA:** `book.chapter` indica en `unsaid` los textos de un capítulo en cuya voz pueden
+  faltar palabras.
 * **El tamaño correcto en XFCE:** en un escritorio XFCE con el escalado de ventanas a 2x, como en una pantalla 4K,
   Mimvox se mostraba a la mitad de su tamaño. Ahora sigue ese ajuste.
 * **Ortografía estadounidense:** los textos en inglés de la aplicación, las guías y el sitio web usan ahora solo el

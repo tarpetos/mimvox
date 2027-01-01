@@ -14,6 +14,10 @@ Ops (all params optional unless stated):
   detect_language {"audio":"<.npy 16 kHz mono float32>"(required),"windows":[[start_s,end_s],...],"model":"turbo",
                    "allow_cuda":true}
               -> {"device","windows":[{"start","end","probs":{"<code>":p}}]} (each window's 5 likeliest languages)
+  check_words {"audio":"<.npy 16 kHz mono float32, at most 30 s>"(required),"words":["<word>",...](required),
+               "language":"uk"(required),"model":"turbo","allow_cuda":true}
+              -> {"scores":null|[s,...]} (for each word of the text: the log probability of a later word or the end at
+              its place, less its own; null for a language or a length Whisper does not take)
   separate_vocals {"audio":"<.npy 44.1 kHz float32, mono (n,) or (channels, n)>"(required),"out":"<.npy to write>"
                    (required),"background_out":null|"<.npy>","allow_cuda":true,"mps":false}
                                                                                -> {"device","seconds","channels",
@@ -30,7 +34,7 @@ Ops (all params optional unless stated):
   denoise     {"audio":"<.wav>"(required),"out":"<.wav to write>"(required),"gpu":null|"cuda"|"xpu"|"mps"}
               -> {"device","mode","seconds","elapsed_s"}
                    ("out" holds "audio" without its background noise, mono, at the same rate and length)
-  release_gpu / unload                                                         -> {"free_gb"}
+  release_gpu / unload {"keep_asr":false}                                      -> {"free_gb"}
   status                                                                       -> {"asr","sep","denoise","rss_gb",
                                                                                    "peak_rss_gb","free_gb"}
 Progress replies: {"id":N,"progress":{"stage":"load_model|transcribe|detect_language|separate|split|
@@ -83,6 +87,8 @@ DENOISE_PATH = kit.find_file(args.models_root, Path("voice-isolator") / "denoise
 # as fast and the same to the ear.
 DENOISE_CHUNK_S = 2.0
 LANG_TOP = 5
+WORDS_ROOM_GB = 4.0  # Whisper takes 2 GB with its process; the speech model beside it needs more for a long piece
+WORDS_AHEAD = 4
 
 Canceled = kit.Canceled
 OpError = kit.OpError
@@ -196,14 +202,12 @@ def unload(which):
     collect()
 
 
-def unload_all(reason=""):
-    had = any(slot[0] is not None for slot in (ASR, OMNI, SEP, TRACKS, SPEAKERS, DENOISE))
-    unload(ASR)
-    unload(OMNI)
-    unload(SEP)
-    unload(TRACKS)
-    unload(SPEAKERS)
-    unload(DENOISE)
+def unload_all(reason="", keep=None):
+    had = False
+    for slot in (ASR, OMNI, SEP, TRACKS, SPEAKERS, DENOISE):
+        if slot is not keep:
+            had |= slot[0] is not None
+            unload(slot)
     collect()
     if had:
         log(f"models unloaded ({reason or 'requested'}); {free_vram_gb():.1f} GB VRAM free")
@@ -473,6 +477,54 @@ def op_detect_language(req):
             raise
     log(f"whisper heard the language of {len(windows)} window(s) in {time.time() - t1:.1f}s on {slot.device}")
     return {"device": slot.device, "windows": windows}
+
+
+def _word_scores(slot, audio, words, language):
+    torch = _torch()
+    import numpy as np
+    import whisper
+    from whisper.tokenizer import LANGUAGES, get_tokenizer
+
+    model = slot.obj
+    if language not in LANGUAGES or len(audio) > whisper.audio.N_SAMPLES:
+        return None
+    tk = get_tokenizer(model.is_multilingual, num_languages=model.num_languages, language=language, task="transcribe")
+    ids, at, first = list(tk.sot_sequence_including_notimestamps), [], []
+    for word in words:
+        tokens = tk.encode(" " + word)
+        at.append(len(ids) - 1)
+        first.append(tokens[0])
+        ids += tokens
+    if len(ids) > model.dims.n_text_ctx:
+        return None
+    clip = torch.from_numpy(np.ascontiguousarray(audio, dtype=np.float32))
+    mel = whisper.log_mel_spectrogram(whisper.pad_or_trim(clip), n_mels=model.dims.n_mels).to(model.device)
+    if next(model.parameters()).dtype == torch.float16:
+        mel = mel.half()
+    with torch.inference_mode():
+        said = model.decoder(torch.tensor([ids], device=model.device), model.encoder(mel[None]))[0, at]
+        said = said.float().log_softmax(-1)[:, [*first, tk.eot]].cpu().numpy()
+    return _skipped(said, first)
+
+
+def _skipped(said, first):
+    """``said``: for each word the log probabilities of the first token of every word, and of the end, at its place."""
+    out = []
+    for i, row in enumerate(said):
+        ahead = range(i + 1, min(i + WORDS_AHEAD, len(first)) + 1)
+        later = [float(row[j]) for j in ahead if j == len(first) or first[j] != first[i]]
+        out.append(round(max(later, default=-99.0) - float(row[i]), 2))
+    return out
+
+
+def op_check_words(req):
+    import numpy as np
+
+    check_cancel()
+    if ASR[0] is None and free_vram_gb() < WORDS_ROOM_GB:
+        raise OpError("no_vram", kit.NO_VRAM, reason="no_vram")
+    slot = ensure_asr(req.get("model", "turbo"), req.get("allow_cuda", True))
+    return {"scores": _word_scores(slot, np.load(req["audio"]), req["words"], req["language"])}
 
 
 def ensure_sep(allow_cuda, mps=False, force_cpu=False):
@@ -924,8 +976,8 @@ def op_status(_req):
     }
 
 
-def op_release(_req):
-    unload_all("released for the GPU")
+def op_release(req):
+    unload_all("released for the GPU", ASR if req.get("keep_asr") else None)
     return {"free_gb": round(free_vram_gb(), 2)}
 
 
@@ -933,6 +985,7 @@ OPS = {
     "load_asr": op_load_asr,
     "transcribe": op_transcribe,
     "detect_language": op_detect_language,
+    "check_words": op_check_words,
     "separate_vocals": op_separate_vocals,
     "separate_tracks": op_separate_tracks,
     "separate_speakers": op_separate_speakers,
