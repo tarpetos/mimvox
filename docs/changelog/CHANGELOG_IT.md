@@ -11,6 +11,9 @@
   si spegneva poco a poco in una lunga. Ora «Parla» e «Libro» portano tutto il parlato allo stesso volume, con ogni
   modello. Solo una frase con il punto esclamativo è un po' più forte, `[shout]` resta forte e `[whisper]` resta
   piano.
+* **Meno parole saltate:** a volte un modello vocale si fermava molto prima della fine del testo e a un doppiaggio
+  mancavano alcune frasi. Ora Mimvox se ne accorge e crea di nuovo quel pezzo, se serve frase per frase. OmniVoice e
+  ZONOS3-Small non vengono controllati.
 * **Una voce creata da una registrazione di meno di dieci secondi parla subito:** Mimvox la diceva pronta, ma poi
   avvisava che non aveva ancora nessuna registrazione. Ora bastano tre secondi di parlato. Una voce già creata così
   funziona appena la scegli e apri **Gestisci voci**.

@@ -11,6 +11,9 @@
   voix s'éteignait peu à peu dans une longue. « Parler » et « Livre » mettent maintenant toute la parole au même
   volume, avec chaque modèle. Seule une phrase avec un point d'exclamation est un peu plus forte, `[shout]` reste fort
   et `[whisper]` reste bas.
+* **Moins de mots oubliés :** un modèle vocal s'arrêtait parfois bien avant la fin du texte, et il manquait quelques
+  phrases à un doublage. Mimvox le remarque maintenant et génère de nouveau ce passage, phrase par phrase si nécessaire.
+  OmniVoice et ZONOS3-Small ne sont pas vérifiés.
 * **Une voix créée à partir d'un enregistrement de moins de dix secondes parle tout de suite :** Mimvox annonçait que
   cette voix était prête, puis disait qu'elle n'avait pas encore d'enregistrement. Trois secondes de parole suffisent
   désormais. Une voix déjà créée ainsi fonctionne dès que vous la choisissez et ouvrez **Gérer les voix**.
