@@ -1429,7 +1429,7 @@
   "components.zonos.what": "Klonování hlasu ve 43 jazycích: velmi rychlé, umí styly jako šepot nebo křik.",
   "components.dots.what": "Klonování hlasu v 53 jazycích: věrné vašemu hlasu, bez grafické karty pomalé.",
   "components.qwen.what": "Klonování hlasu v 10 jazycích a nové hlasy podle popisu: věrné vašemu hlasu, bez grafické karty pomalé.",
-  "components.zonos_small.what": "Klonování hlasu v 70 jazycích, pro servery: vyžaduje Linux, grafickou kartu NVIDIA třídy H100 s 80 GB paměti (40 GB při nižší přesnosti) a asi 69 GB na disku. Většina počítačů ho nespustí. Tyto údaje uvádí výrobce; Mimvox model spouštěl jen na pronajatých počítačích s NVIDIA H100.",
+  "components.zonos_small.what": "Klonování hlasu v 70 jazycích, pro servery: vyžaduje Linux, grafickou kartu NVIDIA třídy H100 s 80 GB paměti (40 GB při nižší přesnosti) a asi 72 GB na disku. Většina počítačů ho nespustí. Tyto údaje uvádí výrobce; Mimvox model spouštěl jen na pronajatých počítačích s NVIDIA H100.",
   "components.training.name": "Trénink hlasu",
   "components.training.what": "Natrénujte svůj hlas: podobnost hlasu u natrénovaných hlasů a Převod hlasu v Úpravách.",
   "components.training.in_sentence": "trénink hlasu",

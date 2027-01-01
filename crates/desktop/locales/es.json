@@ -1391,7 +1391,7 @@
   "components.zonos.what": "Clonación de voz en 43 idiomas: muy rápida, con estilos como el susurro o el grito.",
   "components.dots.what": "Clonación de voz en 53 idiomas: parecida a tu voz, lenta sin tarjeta gráfica.",
   "components.qwen.what": "Clonación de voz en 10 idiomas y voces nuevas a partir de una descripción: parecida a tu voz, lenta sin tarjeta gráfica.",
-  "components.zonos_small.what": "Clonación de voz en 70 idiomas, para servidores: necesita Linux, una tarjeta gráfica NVIDIA de la clase H100 con 80 GB de memoria (40 GB con menor precisión) y unos 69 GB de disco. La mayoría de los equipos no pueden ejecutarlo. Estos datos son de su fabricante; Mimvox solo lo ha ejecutado en equipos alquilados con NVIDIA H100.",
+  "components.zonos_small.what": "Clonación de voz en 70 idiomas, para servidores: necesita Linux, una tarjeta gráfica NVIDIA de la clase H100 con 80 GB de memoria (40 GB con menor precisión) y unos 72 GB de disco. La mayoría de los equipos no pueden ejecutarlo. Estos datos son de su fabricante; Mimvox solo lo ha ejecutado en equipos alquilados con NVIDIA H100.",
   "components.training.name": "Entrenamiento de voz",
   "components.training.what": "Entrena tu voz: Similitud de voz para voces entrenadas y Convertir voz en Editar.",
   "components.training.in_sentence": "entrenamiento de voz",

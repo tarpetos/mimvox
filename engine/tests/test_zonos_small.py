@@ -567,7 +567,7 @@ def test_hello_lists_the_models_that_are_not_installed(tmp_path, computer):
         "styles": [],
         "copies_accent": True,
         "quality": {},
-        "needs": {"os": "linux", "card_gb": 40, "disk_gb": 69},
+        "needs": {"os": "linux", "card_gb": 40, "disk_gb": 72},
         "fits": True,
     }
     mini = missing["zonos"]

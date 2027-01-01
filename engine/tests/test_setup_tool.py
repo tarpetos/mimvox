@@ -754,7 +754,7 @@ def test_a_computer_that_cannot_run_a_model_refuses_it_unless_forced(tmp_path, c
     s = make(tmp_path / "data", gpu=gpu)
     named = "speech,zonos_small"
     for refused in (["--add", "zonos_small"], ["--gui", "--components", named], ["--gui", "--add", "zonos_small"]):
-        with pytest.raises(setup.SetupError, match=r"H100-class.*69 GB of disk") as e:
+        with pytest.raises(setup.SetupError, match=r"H100-class.*72 GB of disk") as e:
             s.resolve_components(setup.parse_args(refused))
         assert setup.failure_kind(e.value, 1000.0) == "hardware"
     s.resolve_components(setup.parse_args(["--components", named]))
@@ -796,7 +796,7 @@ def test_zonos_small_has_a_python_and_torch_of_its_own(tmp_path):
 def test_the_size_of_a_model_this_computer_cannot_run_is_not_asked_for(tmp_path, monkeypatch):
     s, asked = make(tmp_path / "data"), []
     monkeypatch.setattr(s, "step_bytes", lambda step, _with_engine: asked.append(step) or 0)
-    assert s.component_gb()["zonos_small"] == 69.0
+    assert s.component_gb()["zonos_small"] == 72.0
     assert asked and not [step for step in asked if step.startswith("zonos_small")]
     s.gpu = H100
     s.component_gb()
@@ -1010,6 +1010,25 @@ def test_the_size_of_a_component_is_what_the_servers_say(tmp_path, monkeypatch):
     assert gb["omnivoice"] == 0.003
     assert "chatterbox" not in gb
     assert "speech" not in gb
+
+
+def test_what_components_share_is_named_once(tmp_path, monkeypatch):
+    s = make(tmp_path / "data")
+    step_gb = {"llama": 0.2, "zero_shot_vc": 1.1, "chatterbox_models": 3.2, "cast_model": 7.1}
+    monkeypatch.setattr(s, "step_bytes", lambda step, _with_engine: int(step_gb.get(step, 0) * 1e9))
+    gb = s.component_gb()
+    assert (gb["native_accent"], gb["chatterbox"], gb["cast"]) == (1.1, 3.2, 7.3)
+    assert s.shared_gb() == [
+        {"gb": 0.2, "components": ["translation", "better_translation", "cast"]},
+        {"gb": 1.1, "components": ["native_accent", "chatterbox"]},
+    ]
+    # Setup's own sum of everything and the sum of the parts differ by what they share.
+    s.components = {c for c in setup.COMPONENTS if c not in setup.SPECIAL_HARDWARE}
+    monkeypatch.setattr(s, "free_gb", lambda: 1000.0)
+    s.announce()
+    parts = sum(gb[c] for c in s.components)
+    twice = sum(part["gb"] * (len(part["components"]) - 1) for part in s.shared_gb())
+    assert parts - twice == pytest.approx(sum(s.sizes.values()))
 
 
 def test_the_space_check_uses_the_real_size(tmp_path, monkeypatch):

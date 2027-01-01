@@ -1391,7 +1391,7 @@
   "components.zonos.what": "Clonage vocal dans 43 langues : très rapide, avec des styles comme le chuchotement ou le cri.",
   "components.dots.what": "Clonage vocal dans 53 langues : proche de votre voix, lent sans carte graphique.",
   "components.qwen.what": "Clonage vocal dans 10 langues et nouvelles voix à partir d’une description : proche de votre voix, lent sans carte graphique.",
-  "components.zonos_small.what": "Clonage vocal dans 70 langues, pour les serveurs : nécessite Linux, une carte graphique NVIDIA de classe H100 avec 80 Go de mémoire (40 Go en précision réduite) et environ 69 Go d'espace disque. La plupart des ordinateurs ne peuvent pas l'exécuter. Ces chiffres viennent de son éditeur ; Mimvox ne l'a exécuté que sur des machines NVIDIA H100 louées.",
+  "components.zonos_small.what": "Clonage vocal dans 70 langues, pour les serveurs : nécessite Linux, une carte graphique NVIDIA de classe H100 avec 80 Go de mémoire (40 Go en précision réduite) et environ 72 Go d'espace disque. La plupart des ordinateurs ne peuvent pas l'exécuter. Ces chiffres viennent de son éditeur ; Mimvox ne l'a exécuté que sur des machines NVIDIA H100 louées.",
   "components.training.name": "Entraînement de voix",
   "components.training.what": "Entraînez votre voix : ressemblance vocale pour les voix entraînées et « Convertir la voix » dans « Montage ».",
   "components.training.in_sentence": "entraînement de voix",

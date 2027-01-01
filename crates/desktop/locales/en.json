@@ -1391,7 +1391,7 @@
   "components.zonos.what": "Voice cloning in 43 languages: very fast, with styles such as a whisper or a shout.",
   "components.dots.what": "Voice cloning in 53 languages: close to your voice, slow without a graphics card.",
   "components.qwen.what": "Voice cloning in 10 languages and new voices from a description: close to your voice, slow without a graphics card.",
-  "components.zonos_small.what": "Voice cloning in 70 languages, for a server: it needs Linux and an NVIDIA H100-class graphics card with 80 GB of memory (40 GB at lower precision), and about 69 GB of disk. Most computers cannot run it. These figures are its maker's; Mimvox has run it only on rented NVIDIA H100 machines.",
+  "components.zonos_small.what": "Voice cloning in 70 languages, for a server: it needs Linux and an NVIDIA H100-class graphics card with 80 GB of memory (40 GB at lower precision), and about 72 GB of disk. Most computers cannot run it. These figures are its maker's; Mimvox has run it only on rented NVIDIA H100 machines.",
   "components.training.name": "Voice training",
   "components.training.what": "Train your voice: voice match for trained voices and Edit's Convert voice.",
   "components.training.in_sentence": "voice training",
