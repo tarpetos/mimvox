@@ -32,7 +32,7 @@ use std::cell::Cell;
 pub(super) use wire::News;
 
 /// Launch day sets this to true.
-pub const OPEN: bool = false;
+pub const OPEN: bool = true;
 
 /// The cloud's machines can keep the music under a dub. False until the licence of the model for it is checked.
 const KEEPS_MUSIC: bool = false;
