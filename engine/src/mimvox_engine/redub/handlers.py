@@ -694,7 +694,7 @@ async def redub_dub(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
                     emit.stage("speak", (pct - 5.0) / 0.9, **extra)  # render reports speak as 5-95
 
             emit.stage("speak", 0)
-            speak_segs = [{"start": s["start"], "end": s["end"], "text": s["text"]} for s in segs]
+            speak_segs = [{key: s[key] for key in ("start", "end", "text", "words")} for s in segs]
             accent_fields, how = await voice.speak_setup(choice, target)
             track, stats = await render.respeak(
                 speak_segs,

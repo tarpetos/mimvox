@@ -16,6 +16,10 @@
 * **Una voz hecha con una grabación de menos de diez segundos habla enseguida:** Mimvox decía que esa voz estaba lista,
   pero luego avisaba de que aún no tenía ninguna grabación. Ahora bastan tres segundos de habla. Una voz que ya creaste
   así funciona en cuanto la eliges y abres **Gestionar voces**.
+* **Un doblaje sin huecos largos y con el mismo volumen:** cuando la voz hablaba más rápido que el original, a veces
+  quedaban varios segundos de silencio tras un fragmento de varias frases. Ahora ese tiempo se reparte en las pausas
+  entre las frases, que así empiezan más cerca del original. Además, todos los fragmentos suenan igual de fuerte y
+  `[whisper]` sigue bajo.
 * **Mimvox dice dónde pueden faltar palabras:** si la voz sigue siendo demasiado corta para su texto, un mensaje y la
   entrada de la cola indican los lugares, tanto en resultados de este ordenador como de la nube.
 * **Un aviso antes de que ZONOS3-Mini lea un texto de forma incomprensible:** puede ocurrir cuando la voz habla un

@@ -16,6 +16,9 @@
 * **Hlas z nahrávky kratší než deset sekund mluví hned:** Mimvox takový hlas označil za připravený, ale pak hlásil, že
   ještě nemá žádnou nahrávku. Teď stačí tři sekundy řeči. Hlas, který jste takto už vytvořili, začne fungovat, když ho
   vyberete a otevřete **Spravovat hlasy**.
+* **Dabing bez dlouhých mezer a stejně hlasitý:** když hlas mluvil rychleji než originál, zůstalo po části s několika
+  větami někdy i několik sekund ticha. Tento čas teď připadne pauzám mezi větami, takže věty začínají blíže originálu.
+  Všechny části jsou také stejně hlasité, `[whisper]` zůstává tichý.
 * **Mimvox řekne, kde možná chybí slova:** když je řeč na svůj text stále příliš krátká, místa uvede zpráva i položka ve
   frontě, u výsledku z tohoto počítače i z cloudu.
 * **Upozornění, než ZONOS3-Mini přečte text nesrozumitelně:** stává se to, když hlas mluví jiným jazykem, než je text,
