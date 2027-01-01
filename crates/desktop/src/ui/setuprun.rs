@@ -1890,6 +1890,7 @@ mod tests {
     struct Node {
         role: String,
         name: String,
+        #[cfg(not(feature = "appstore"))]
         help: String,
         checked: bool,
         disabled: bool,
@@ -1901,7 +1902,14 @@ mod tests {
             let get = |key: &str| node[key].as_str().unwrap_or_default().to_owned();
             let is = |state: &str| node["states"].as_array().is_some_and(|all| all.iter().any(|s| s == state));
             let (checked, disabled) = (is("checked"), is("disabled"));
-            out.push(Node { role: get("role"), name: get("name"), help: get("description"), checked, disabled });
+            out.push(Node {
+                role: get("role"),
+                name: get("name"),
+                #[cfg(not(feature = "appstore"))]
+                help: get("description"),
+                checked,
+                disabled,
+            });
             node["children"].as_array().into_iter().flatten().for_each(|child| walk(child, out));
         }
         let mut out = Vec::new();
@@ -1913,6 +1921,7 @@ mod tests {
         nodes(rt).into_iter().filter(|n| n.role == "check-box").collect()
     }
 
+    #[cfg(not(feature = "appstore"))]
     fn press(rt: &mut Shown, id: &str) {
         let path = format!("component-{id}/checkbox");
         let [x, y, w, h] = rt.elements().into_iter().find(|e| e.path.ends_with(&path)).expect(id).rect;
