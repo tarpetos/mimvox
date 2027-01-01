@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* **No error window when Mimvox closes early:** if you closed it while it was still measuring the sizes of its parts,
+  Windows could show an error of `uv.exe`. It no longer does.
 * **dots.tts breathes more quietly:** it often breathed in loudly between two phrases. Mimvox now lowers such breaths; a
   quiet one may still be heard.
 * **The language warning works in Commercial mode:** Speak did not say that a text is in another language than the one

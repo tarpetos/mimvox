@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* **Ninguna ventana de error al cerrar Mimvox pronto:** si lo cerrabas mientras aún medía el tamaño de sus partes,
+  Windows podía mostrar un error de `uv.exe`. Ya no ocurre.
 * **dots.tts respira más bajo:** a menudo tomaba aire con fuerza entre dos frases. Mimvox reduce ahora esas
   respiraciones; alguna suave todavía puede oírse.
 * **El aviso de idioma funciona en modo comercial:** **Hablar** no avisaba de que un texto está en un idioma distinto

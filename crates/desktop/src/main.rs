@@ -164,6 +164,15 @@ fn open_licence(s: &mut AppState, files: &[std::path::PathBuf]) {
     }
 }
 
+/// Windows shows a window of its own when a program cannot start, as one that setup was starting when the app closed.
+/// The programs started from here inherit this. SEM_NOGPFAULTERRORBOX would also end the crash reports of Windows.
+#[cfg(windows)]
+fn no_error_windows() {
+    use windows_sys::Win32::System::Diagnostics::Debug::{GetErrorMode, SEM_FAILCRITICALERRORS, SetErrorMode};
+    // SAFETY: both only read and set the flags of this process.
+    unsafe { SetErrorMode(GetErrorMode() | SEM_FAILCRITICALERRORS) };
+}
+
 fn main() {
     leave_appimage_env();
     let mut args = std::env::args_os().skip(1).peekable();
@@ -176,6 +185,8 @@ fn main() {
         println!("mimvox {}", env!("CARGO_PKG_VERSION"));
         return;
     }
+    #[cfg(windows)]
+    no_error_windows();
     #[cfg(target_os = "linux")]
     if no_screen() && !rune::is_headless() {
         eprintln!(
@@ -274,6 +285,39 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(windows)]
+    const SAYS_ITS_ERROR_MODE: &str = "MIMVOX_TEST_ERROR_MODE";
+
+    #[test]
+    #[cfg(windows)]
+    fn a_started_program_says_its_error_mode() {
+        use windows_sys::Win32::System::Diagnostics::Debug::GetErrorMode;
+        if std::env::var_os(SAYS_ITS_ERROR_MODE).is_some() {
+            // SAFETY: it only reads the flags of this process.
+            println!("error mode {}.", unsafe { GetErrorMode() });
+        }
+    }
+
+    #[test]
+    #[cfg(windows)]
+    fn the_programs_it_starts_open_no_error_window() {
+        use windows_sys::Win32::System::Diagnostics::Debug::{SEM_NOGPFAULTERRORBOX, SetErrorMode};
+        let of_a_child = || {
+            let mut child = std::process::Command::new(std::env::current_exe().unwrap());
+            child.args(["--exact", "tests::a_started_program_says_its_error_mode", "--nocapture"]);
+            let out = child.env(SAYS_ITS_ERROR_MODE, "1").output().unwrap().stdout;
+            let out = String::from_utf8(out).unwrap();
+            out.split_once("error mode ").expect(&out).1.split_once('.').unwrap().0.parse::<u32>().unwrap()
+        };
+        // SAFETY: it only sets the flags of this process.
+        let before = unsafe { SetErrorMode(SEM_NOGPFAULTERRORBOX) };
+        assert_eq!(of_a_child(), 2);
+        super::no_error_windows();
+        assert_eq!(of_a_child(), 3, "what was set stays");
+        // SAFETY: as above.
+        unsafe { SetErrorMode(before) };
+    }
+
     #[test]
     #[cfg(feature = "appstore")]
     fn serve_and_mcp_are_not_there() {

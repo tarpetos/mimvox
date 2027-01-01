@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* **Mimvox erken kapatıldığında hata penceresi çıkmıyor:** parçalarının boyutunu ölçerken kapatırsanız Windows bir
+  `uv.exe` hatası gösterebiliyordu. Artık göstermiyor.
 * **dots.tts daha sessiz nefes alıyor:** iki söz öbeği arasında çoğu zaman yüksek sesle nefes alıyordu. Mimvox artık bu
   nefesleri kısıyor; hafif bir nefes yine de duyulabilir.
 * **Dil uyarısı Ticari modda da çalışıyor:** Yüklü ses modellerinden hiçbiri metnin dilini ticari kullanım için

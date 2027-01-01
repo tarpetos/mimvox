@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* **Kein Fehlerfenster, wenn Mimvox früh geschlossen wird:** Wurde es geschlossen, während es noch die Größen seiner
+  Teile ermittelte, konnte Windows einen Fehler von `uv.exe` zeigen. Das geschieht nicht mehr.
 * **dots.tts atmet leiser:** Zwischen zwei Satzteilen holte es oft laut Luft. Mimvox macht solche Atemzüge jetzt leiser;
   ein leiser ist manchmal noch zu hören.
 * **Der Hinweis auf die Sprache kommt auch im kommerziellen Modus:** „Sprechen“ wies nicht darauf hin, dass ein Text in

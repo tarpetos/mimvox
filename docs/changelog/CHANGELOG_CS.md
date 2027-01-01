@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* **Žádné okno s chybou, když Mimvox zavřete brzy:** pokud jste ho zavřeli, zatímco ještě měřil velikost svých částí,
+  Windows mohl ukázat chybu `uv.exe`. To už se nestane.
 * **dots.tts dýchá tišeji:** mezi frázemi se často hlasitě nadechoval. Mimvox teď takové nádechy ztiší; tichý nádech
   může být dál slyšet.
 * **Upozornění na jazyk funguje i v komerčním režimu:** **Řeč** neupozornila, že je text v jiném jazyce, než je vybraný,
