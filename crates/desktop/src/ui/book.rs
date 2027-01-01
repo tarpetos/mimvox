@@ -3527,7 +3527,7 @@ pub fn panel(s: &AppState, p: Palette) -> El {
         Some(d) => c.child(draft_view(s, p, d)),
         None => c.child(empty_view(s, p)),
     };
-    c
+    c.children(queue::view::sent_beside(s, p, queue::Kind::Book))
 }
 
 fn no_voice_model(s: &AppState, p: Palette) -> Option<El> {
@@ -4789,7 +4789,8 @@ pub fn side_panel(s: &AppState, p: Palette, own_scroll: bool) -> El {
             .child(text(t("book.recent")).font(ty::LABEL).color(p.text_dim))
             .child(list)
     };
-    let body = col().w_full().gap(16.0).child(opts).child(books);
+    let sent = queue::view::sent_card(s, p, queue::Kind::Book);
+    let body = col().w_full().gap(16.0).child(opts).children(sent).child(books);
     let body = if own_scroll {
         col()
             .key("book-side-scroll")
@@ -5001,6 +5002,16 @@ pub(super) fn scene_where_menu(s: &mut AppState) {
 pub(super) fn scene_for_cloud(s: &mut AppState) {
     scene_where_menu(s);
     (s.speak.in_cloud, s.speak.cloud_model) = (true, "zonos".into());
+}
+
+/// The book was sent to the cloud while it had no free graphics card.
+pub(super) fn scene_sent(s: &mut AppState, phase: queue::Phase) {
+    scene_for_cloud(s);
+    s.book.chooser.choosing = false;
+    if let Ok((new, _)) = cloud_job(s) {
+        let id = queue::view::demo_in_cloud(s, new, phase, |_| ());
+        cloud::demo_no_card(s, id, None);
+    }
 }
 
 pub(super) fn scene_begun_for_cloud(s: &mut AppState) {
@@ -8202,6 +8213,16 @@ mod away_tests {
             draw(&mut rt);
             assert!(!rt.state.book.chooser.choosing && said(&rt, "book-bar").contains(&why), "{is_begun}");
         }
+    }
+
+    #[test]
+    fn a_sent_book_says_where_it_is() {
+        let _heavy = heavy();
+        let mut s = ready(SIZES);
+        scene_sent(&mut s, queue::Phase::Starting);
+        let rt = window(s);
+        let waits = "Waiting for a free graphics card · how long is not known · 1,240 credits are held until it starts";
+        assert_eq!(said(&rt, "sent-state"), [waits]);
     }
 
     #[test]

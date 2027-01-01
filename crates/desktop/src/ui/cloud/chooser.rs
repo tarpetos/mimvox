@@ -195,11 +195,20 @@ pub struct Bar {
 #[must_use]
 pub struct Label {
     text: String,
+    cost: String,
     offer: (u64, Drawn),
     drawn: Rc<RefCell<Option<(u64, Drawn)>>>,
 }
 
 impl Label {
+    /// The cloud makes the same already.
+    pub fn again(self, is_again: bool) -> Label {
+        if !is_again {
+            return self;
+        }
+        Label { text: format!("{} · {}", t("cloud.send_again"), self.cost), ..self }
+    }
+
     #[must_use]
     pub fn text(self) -> String {
         self.drawn.replace(Some(self.offer));
@@ -327,6 +336,7 @@ impl Chooser {
         });
         let send = cost.zip(offer).map(|(cost, offer)| Label {
             text: format!("{} · {cost}", t("cloud.send")),
+            cost,
             offer: (s.cloud.frame.get(), offer),
             drawn: self.drawn.clone(),
         });

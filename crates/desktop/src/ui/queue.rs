@@ -561,6 +561,29 @@ impl QueueState {
         self.items.iter().filter(|i| i.made_elsewhere())
     }
 
+    /// The newest item of this kind that the cloud makes, else the last of the kind when the cloud could not make it.
+    fn sent(&self, kind: Kind) -> Option<&Item> {
+        let newest = |is: fn(&Item) -> bool| {
+            self.items.iter().filter(|item| item.kind == kind && is(item)).max_by_key(|item| item.id)
+        };
+        let is_lost = |item: &&Item| item.status == Status::Failed && (item.away.is_some() || item.unsent.is_some());
+        newest(Item::made_elsewhere).or_else(|| newest(|_| true).filter(is_lost))
+    }
+
+    /// The cloud makes the same already: a press on the send button makes and pays for it again.
+    pub fn is_on_its_way(&self, new: &New) -> bool {
+        // What Normox read of the text is not known again after a restart.
+        let asks = |params: &serde_json::Value| {
+            let all = params.as_object().cloned().unwrap_or_default();
+            all.into_iter().filter(|(name, _)| name != "spoken").collect::<BTreeMap<_, _>>()
+        };
+        let is_same = |item: &Item| {
+            (item.kind, &item.text, &item.voice_id) == (new.kind, &new.text, &new.voice_id)
+                && asks(&item.params) == asks(&new.params)
+        };
+        self.away_open().any(is_same)
+    }
+
     pub fn away_mut(&mut self, id: u64, change: impl FnOnce(&mut Away)) {
         if let Some(away) = self.items.iter_mut().find(|i| i.id == id).and_then(|i| i.away.as_mut()) {
             change(away);

@@ -479,6 +479,10 @@ fn cloud_job(s: &AppState) -> Result<(queue::New, pack::Draft), cloud::Lack> {
     Ok((new, draft))
 }
 
+fn is_on_its_way(s: &AppState) -> bool {
+    s.queue.away_open().next().is_some() && cloud_job(s).is_ok_and(|(new, _)| s.queue.is_on_its_way(&new))
+}
+
 fn priced(s: &AppState) -> Result<Order, cloud::Lack> {
     let (_, draft) = cloud_job(s)?;
     Order::speak(&draft).ok_or_else(|| t("cloud.no_offer").into())
@@ -1359,6 +1363,7 @@ fn text_panel(s: &AppState, p: Palette, cx: &mut Cx<AppState>) -> El {
         .child(editor)
         .children(note)
         .children(super::nomodel::ways(s, p, super::nomodel::Work::Speech, &lang))
+        .children(queue::view::sent_beside(s, p, queue::Kind::Speak))
         .child(action_bar(s, p))
 }
 
@@ -1380,7 +1385,7 @@ fn action_bar(s: &AppState, p: Palette) -> El {
     let block = cannot_add(s);
     let is_making = s.speak.is_generating();
     let chooser::Bar { chip, send } = s.speak.chooser.bar(s, p, order(s).as_ref(), is_making);
-    let send = send.map(chooser::Label::text);
+    let send = send.map(|label| label.again(is_on_its_way(s)).text());
     let glyph = if send.is_some() { &icons::COIN } else { &icons::SPARKLE };
     let go = |label: String| {
         Button::new(label)
@@ -1544,9 +1549,11 @@ fn hint_line(s: &AppState, p: Palette, block: Option<&str>) -> El {
         let meta = text(meta.unwrap_or_default()).font(ty::CAPTION).color(p.text_faint).wrap();
         let dear = s.speak.chooser.warns(s, super::design::speech_seconds(&s.speak.text.text));
         let dear = dear.map(|said| text(said).key("speak-dear").font(ty::CAPTION).color(p.warn).wrap());
-        let no_card = s.speak.chooser.no_card(s);
+        let again = is_on_its_way(s).then(|| t("cloud.on_its_way"));
+        let no_card = s.speak.chooser.no_card(s).filter(|_| again.is_none());
         let no_card = no_card.map(|said| text(said).key("speak-no-card").font(ty::CAPTION).color(p.warn).wrap());
-        return col().w_full().gap(2.0).child(meta).children(dear).children(no_card);
+        let again = again.map(|said| text(said).key("speak-again").font(ty::CAPTION).color(p.warn).wrap());
+        return col().w_full().gap(2.0).child(meta).children(dear).children(again).children(no_card);
     }
     let hint = match (meta, make_estimate(s)) {
         (Some(meta), Some(make)) => format!("{} · {meta} · {make}", t("speak.shortcut_hint")),
@@ -2478,7 +2485,8 @@ pub(crate) fn results_head(
 fn results_panel(s: &AppState, p: Palette, own_scroll: bool) -> El {
     let more = super::history::has_older(s, trash::Kind::Speak);
     let head = results_head(s, p, trash::Kind::Speak, s.speak.takes.len(), more, "speak-outfmt");
-    let body = if s.speak.takes.is_empty() {
+    let sent = queue::view::sent_card(s, p, queue::Kind::Speak);
+    let body = if s.speak.takes.is_empty() && sent.is_none() {
         col().key("takes-empty").w_full().grow(1.0).justify_center().child(empty_state(
             p,
             &icons::WAVE,
@@ -2489,6 +2497,7 @@ fn results_panel(s: &AppState, p: Palette, own_scroll: bool) -> El {
         let list = col()
             .w_full()
             .gap(8.0)
+            .children(sent)
             .children(s.speak.takes.iter().map(|t| take_row(s, p, t)))
             .children(more.then(|| super::history::older_button(s, p, trash::Kind::Speak)));
         if own_scroll {
@@ -2813,6 +2822,27 @@ pub(super) fn scene_small_menu(s: &mut AppState, change: fn(&mut AppState)) {
 pub(super) fn scene_small_chosen(s: &mut AppState) {
     choose_small(s);
     s.speak.text = TextEdit::new(SAMPLE);
+}
+
+/// The text was sent to the cloud while it had no free graphics card.
+pub(super) fn scene_sent(s: &mut AppState, phase: queue::Phase) {
+    scene_where_menu(s);
+    s.speak.text = TextEdit::new(format!("{SAMPLE} ").repeat(2_000 / SAMPLE.len() + 1));
+    cloud::demo(s);
+    cloud::demo_supply(s, Some(mimvox_licence::cloud::Supply { workers: 0, usual_s: None }));
+    pick_place(s, Where::Cloud { tier: 0 });
+    s.speak.chooser.choosing = false;
+    if let Ok((new, _)) = cloud_job(s) {
+        let id = queue::view::demo_in_cloud(s, new, phase, |away| (away.credits, away.about_s) = (42, Some(70.0)));
+        cloud::demo_no_card(s, id, None);
+    }
+}
+
+pub(super) fn scene_sent_failed(s: &mut AppState) {
+    scene_sent(s, queue::Phase::Starting);
+    let id = s.queue.items.last().map_or(0, |item| item.id);
+    s.queue.away_mut(id, |away| away.returned = away.credits);
+    s.queue.failed(id, t("cloud.failed_no_card"));
 }
 
 /// This computer makes an item while the cloud is chosen for the text.
@@ -4682,8 +4712,8 @@ pub(super) mod away_tests {
     #[test]
     fn the_switch_to_the_cloud_says_that_no_card_is_free_and_a_press_after_the_last_one_went_is_refused_once() {
         let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
-        const NONE: &str = "No graphics card is free right now, and it is not known how long the wait is. You can \
-                            still send this. Nothing is charged until the work starts.";
+        const NONE: &str = "No graphics card is free right now. One often becomes free within minutes. The work then \
+                            starts by itself. The credits are held when you send, and come back if it does not start.";
         let ready = |workers| {
             let mut s = ready(&one_part(56_000));
             s.settings.cloud_consent.insert(cloud::Kind::Speak, 1);
@@ -4705,6 +4735,74 @@ pub(super) mod away_tests {
         click(&mut rt, "speak-where-cloud-0");
         click(&mut rt, "generate");
         assert_eq!(rt.state.queue.items.len(), 1);
+    }
+
+    #[test]
+    fn a_sent_text_says_where_it_is_until_its_recording_is_there() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        use queue::Phase;
+        let mut rt = window(chosen(&one_part(56_000)));
+        let send = said(&rt, "generate").concat();
+        assert!(send.starts_with("Send to the cloud · ") && !has(&rt, "sent") && !has(&rt, "speak-again"), "{send}");
+        click(&mut rt, "generate");
+        let id = rt.state.queue.items[0].id;
+        let credits = rt.state.queue.items[0].away.as_ref().unwrap().credits;
+        assert_eq!(said(&rt, "generate").concat(), format!("Send again · {} credits", grouped(credits.into())));
+        assert_eq!(said(&rt, "speak-again"), [t("cloud.on_its_way")]);
+        rt.update(|s, _| s.queue.items[0].params["spoken"] = json!("what Normox read"));
+        draw(&mut rt);
+        assert!(has(&rt, "speak-again"));
+
+        let held = format!("{} credits are held until it starts", grouped(credits.into()));
+        let waits = format!("Waiting for a free graphics card · how long is not known · {held}");
+        let states = [
+            (Phase::Packing, "Getting ready", 0),
+            (Phase::Sending, "Sending", 1),
+            (Phase::Starting, waits.as_str(), 0),
+            (Phase::Making, "Making · about 4\u{a0}min left", 1),
+            (Phase::Fetching, "Fetching", 1),
+            (Phase::Joining, "Putting it together", 0),
+        ];
+        for (phase, state, bars) in states {
+            rt.update(|s, _| {
+                s.queue.away_mut(id, |away| {
+                    (away.phase, away.pct) = (phase, 0.4);
+                    away.about_s = (phase == Phase::Making).then_some(240.0);
+                });
+                cloud::demo_no_card(s, id, None);
+            });
+            draw(&mut rt);
+            assert_eq!(said(&rt, "sent-state"), [state]);
+            let in_card = |path: &str| path.contains("/sent/") && path.ends_with("/bar");
+            assert_eq!(rt.elements().iter().filter(|e| in_card(&e.path)).count(), bars, "{state}");
+        }
+
+        rt.update(|s, _| s.queue.failed(id, t("cloud.failed_no_card")));
+        draw(&mut rt);
+        assert_eq!(said(&rt, "sent-state"), [t("cloud.failed_no_card")]);
+        assert!(said(&rt, "generate").concat().starts_with("Send to the cloud · ") && !has(&rt, "speak-again"));
+
+        let (path, play) = ("/out/a.wav".into(), "/out/a.wav".into());
+        let made = queue::Made { path, play, duration_s: 60.0, elapsed_s: None, personal: false, made_by: None };
+        rt.update(|s, _| s.queue.done(id, made));
+        draw(&mut rt);
+        assert!(!has(&rt, "sent"));
+    }
+
+    #[test]
+    fn the_line_of_a_sent_text_opens_it_in_the_queue_and_another_text_is_sent_as_new() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut rt = window(chosen(&one_part(56_000)));
+        click(&mut rt, "generate");
+        rt.update(|s, _| s.speak.text = TextEdit::new(one_part(55_000)));
+        draw(&mut rt);
+        assert!(said(&rt, "generate").concat().starts_with("Send to the cloud · ") && !has(&rt, "speak-again"));
+        assert!(has(&rt, "sent"));
+        rt.update(|s, _| s.settings.side = false);
+        draw(&mut rt);
+        assert!(has(&rt, "sent"), "the side panel is hidden");
+        click(&mut rt, "sent");
+        assert!(rt.state.screen == Screen::Queue && has(&rt, "queue-whole"), "its row is open");
     }
 
     #[test]

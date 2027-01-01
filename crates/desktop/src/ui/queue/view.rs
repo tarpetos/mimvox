@@ -9,7 +9,7 @@ use crate::state::{AppState, Screen};
 use crate::ui::away::{TRAINED, pack};
 use crate::ui::components::{
     Button, Tone, badge, empty_state, glass_card, glass_panel, icon_button, icon_el, icons, play_button, progress_bar,
-    with_coin,
+    status_dot, with_coin,
 };
 use crate::ui::onboarding::DeviceInfo;
 use crate::ui::shell::{self, EngineStatus};
@@ -381,17 +381,6 @@ pub(in crate::ui) fn meta(s: &AppState, item: &Item) -> String {
         let n = begun.sent.len() as u64;
         parts.push(tn("cloud.chapters", n, &[("n", &grouped(n))]));
     }
-    let waits = || cloud::rest_waits(s, item).then(|| t("cloud.rest_waits"));
-    let ended = || {
-        item.error
-            .clone()
-            .into_iter()
-            .chain(item.came())
-            .chain(waits())
-            .chain(item.why_unsent())
-            .collect::<Vec<_>>()
-            .join(" ")
-    };
     match item.status {
         Status::Waiting => {
             parts.extend((item.kind != Kind::Dub).then(|| lang::name(&item.lang)));
@@ -412,8 +401,8 @@ pub(in crate::ui) fn meta(s: &AppState, item: &Item) -> String {
             parts.extend(item.holds_a_voice().then(|| t("cloud.voice_waits")));
             parts.extend(item.error.clone());
         }
-        Status::Failed => parts.push(ended()),
-        Status::Stopped => parts.extend([t("queue.stopped"), ended()]),
+        Status::Failed => parts.push(ended(s, item)),
+        Status::Stopped => parts.extend([t("queue.stopped"), ended(s, item)]),
         Status::Paused => {}
     }
     if item.status.finished() {
@@ -424,6 +413,13 @@ pub(in crate::ui) fn meta(s: &AppState, item: &Item) -> String {
     }
     parts.retain(|part| !part.is_empty());
     parts.join(" · ")
+}
+
+/// Why the item ended without its result, and what of it came.
+fn ended(s: &AppState, item: &Item) -> String {
+    let waits = cloud::rest_waits(s, item).then(|| t("cloud.rest_waits"));
+    let said = item.error.clone().into_iter().chain(item.came()).chain(waits).chain(item.why_unsent());
+    said.collect::<Vec<_>>().join(" ")
 }
 
 fn came_back(away: &Away) -> Option<String> {
@@ -499,6 +495,56 @@ fn cloud_state(s: &AppState, item: &Item, away: &Away) -> Vec<String> {
     let left = away.about_s.filter(|_| is_known);
     let left = left.map(|about_s| tf("cloud.left", &[("time", &book::fmt_len(about_s))]));
     state.into_iter().chain(away.held.clone()).chain(left).collect()
+}
+
+/// What became of the newest job that this screen sent to the cloud, until its result is there.
+pub(in crate::ui) fn sent_card(s: &AppState, p: Palette, kind: Kind) -> Option<El> {
+    let item = s.queue.sent(kind)?;
+    let id = item.id;
+    let away = item.away.as_ref().filter(|_| item.made_elsewhere());
+    let (state, ink, tone) = match away {
+        Some(away) if away.held.is_some() || away.fault.is_some() => {
+            (cloud_state(s, item, away), p.warn, Tone::Warning)
+        }
+        Some(away) => (cloud_state(s, item, away), p.text_dim, Tone::Accent),
+        None => {
+            let back = item.away.as_ref().and_then(came_back);
+            (std::iter::once(ended(s, item)).chain(back).collect(), p.bad, Tone::Danger)
+        }
+    };
+    let (name, state) = (one_line(&title(item)), state.join(" · "));
+    let open = move |s: &mut AppState| {
+        s.queue.open_row = Some(id);
+        shell::set_screen(s, Screen::Queue);
+    };
+    let card = glass_card(p)
+        .key("sent")
+        .role("button")
+        .label(format!("{name} · {state}"))
+        .help(t("train.open_queue"))
+        .w_full()
+        .padding(10.0)
+        .gap(6.0)
+        .hover(p.glass_hover)
+        .focusable(true)
+        .on_press(open)
+        .child(
+            row()
+                .w_full()
+                .gap(8.0)
+                .center_y()
+                .child(status_dot(p, tone, away.is_some()))
+                .child(text(name).key("sent-name").font(ty::LABEL).color(p.text).grow(1.0).min_w(0.0).truncate())
+                .child(icon_el(&ICON, 14.0, p.text_faint).a11y_hidden()),
+        )
+        .child(text(state).key("sent-state").font(ty::CAPTION).color(ink).wrap())
+        .children(away.filter(|away| moves(away)).map(|away| progress_bar(p, Some(away.pct))));
+    Some(card)
+}
+
+/// [`sent_card`] for the main panel, while the side panel that has it is hidden.
+pub(in crate::ui) fn sent_beside(s: &AppState, p: Palette, kind: Kind) -> Option<El> {
+    (!s.settings.side).then(|| sent_card(s, p, kind))?
 }
 
 /// Whether what is made is one file that can be heard.
@@ -1025,12 +1071,15 @@ fn part(p: Palette, (k, total, fraction): (usize, usize, Option<f32>)) -> El {
         .child(progress_bar(p, fraction))
 }
 
+fn moves(away: &Away) -> bool {
+    !away.cancelling && matches!(away.phase, Phase::Sending | Phase::Making | Phase::Fetching)
+}
+
 fn cloud_progress(p: Palette, id: u64, away: &Away) -> Vec<El> {
-    let moves = !away.cancelling && matches!(away.phase, Phase::Sending | Phase::Making | Phase::Fetching);
     let bar = || el().key(format!("queue-cloud-bar-{id}")).w(PROGRESS_W).child(progress_bar(p, Some(away.pct)));
     let held = tn("cloud.credits", away.credits.into(), &[("n", &grouped(away.credits.into()))]);
     let credits = with_coin(text(held).font(ty::CAPTION), 12.0, p.text_dim).key(format!("queue-cloud-credits-{id}"));
-    moves.then(bar).into_iter().chain([credits]).collect()
+    moves(away).then(bar).into_iter().chain([credits]).collect()
 }
 
 fn cancel_button(p: Palette, id: u64) -> El {
@@ -1141,6 +1190,17 @@ fn demo_new(said: &str, voice: &str, lang: &str, model: &str) -> New {
 }
 
 fn demo_cloud(s: &mut AppState, kind: Kind, phase: Phase, change: impl FnOnce(&mut Away)) -> u64 {
+    let said = match kind {
+        Kind::Speak => "A long text that is made in the cloud.",
+        Kind::Book => "The Long Winter",
+        Kind::Train => "Sage",
+        _ => "game-tour.mp4",
+    };
+    demo_in_cloud(s, New { kind, ..demo_new(said, "Sage", "en", "auto") }, phase, change)
+}
+
+/// `new` as the cloud has it.
+pub(in crate::ui) fn demo_in_cloud(s: &mut AppState, new: New, phase: Phase, change: impl FnOnce(&mut Away)) -> u64 {
     let mut away = Away {
         reference: "demo".into(),
         job: Some("job".into()),
@@ -1169,13 +1229,7 @@ fn demo_cloud(s: &mut AppState, kind: Kind, phase: Phase, change: impl FnOnce(&m
         normox: None,
     };
     change(&mut away);
-    let said = match kind {
-        Kind::Speak => "A long text that is made in the cloud.",
-        Kind::Book => "The Long Winter",
-        Kind::Train => "Sage",
-        _ => "game-tour.mp4",
-    };
-    s.queue.add(New { kind, away: Some(away), ..demo_new(said, "Sage", "en", "auto") }, 0.0)
+    s.queue.add(New { away: Some(away), ..new }, 0.0)
 }
 
 pub(in crate::ui) fn demo_waiting(s: &mut AppState) {
