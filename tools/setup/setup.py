@@ -413,6 +413,7 @@ CLONE_MODELS = {
         # Zyphra's engine (Apache-2.0) at one commit; it asks for NVIDIA's CuTe, whose licence its users accept.
         "packages": (
             "zonos3[server] @ https://github.com/Zyphra/ZONOS3-Small/archive/afdf4d000d1423b11fca777fa0a9ed2958ef740c.zip",
+            "numpy==2.5.5",
             "huggingface-hub==0.36.2",
             "num2words==0.5.14",
         ),
