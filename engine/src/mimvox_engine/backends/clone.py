@@ -666,7 +666,7 @@ ZONOS_SMALL = WorkerBackend(
     ),
     transcript=False,
     # Zyphra's figures: 16 streams on an H100 with 80 GB; its GPU code is built for compute capability 9.0 only.
-    needs=hardware.Needs(os="linux", card_gb=40, disk_gb=69, capability="9"),
+    needs=hardware.Needs(os="linux", card_gb=40, disk_gb=72, capability="9"),
     at_once=16,
     measured=False,
     load_timeout=1800.0,  # its first start compiles its GPU code

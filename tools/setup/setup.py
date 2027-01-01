@@ -424,7 +424,7 @@ CLONE_MODELS = {
         "required": ZONOS_SMALL_FILES,
         # Zyphra's figures: 73 GiB of the card with the 8-bit experts, 40 with the 4-bit ones. Its GPU code is built
         # for compute capability 9.0 alone (H100, H200).
-        "needs": {"card_gb": 40, "capability": "9", "disk_gb": 69, "large_card_gb": 73},
+        "needs": {"card_gb": 40, "capability": "9", "disk_gb": 72, "large_card_gb": 73},
     },
 }
 # For computers few people have: never installed unless it is asked for by name, and in no build that carries the
@@ -1180,7 +1180,7 @@ def host_arch() -> str:
 
 
 def platform_data_dir(plat: str) -> Path:
-    """On Windows the *local* app data: the runtime is up to 52 GB and the roaming profile can be synced."""
+    """On Windows the *local* app data: the runtime is tens of GB and the roaming profile can be synced."""
     home = Path.home()
     if plat == "windows":
         return Path(os.environ.get("LOCALAPPDATA") or home / "AppData" / "Local")
@@ -1788,7 +1788,7 @@ class Setup:
         is not known."""
         installed = previous_components(self.data_dir) or set()
         useless = {c for c in SPECIAL_HARDWARE if c not in installed and self.cannot_run(c)}
-        missing = self.missing_gb(c for c in COMPONENTS if c not in installed and c not in useless)
+        missing = self.sizes = self.missing_gb(c for c in COMPONENTS if c not in installed and c not in useless)
         out: dict[str, float] = {}
         for component in COMPONENTS:
             if component in useless:  # its packages do not resolve on other systems
@@ -1800,6 +1800,16 @@ class Setup:
             elif component != "speech":
                 out[component] = sum(map(freed_bytes, self.component_paths(component))) / 1e9
         return {component: round(gb, 3) for component, gb in out.items()}
+
+    def shared_gb(self) -> list[dict[str, Any]]:
+        """What :meth:`component_gb` counts in each of several missing components, but setup downloads once."""
+        installed = previous_components(self.data_dir) or set()
+        shared = (("llama", LLAMA_COMPONENTS), ("zero_shot_vc", ("native_accent", "chatterbox")))
+        return [
+            {"gb": round(gb, 3), "components": [c for c in owners if c not in installed]}
+            for step, owners in shared
+            if (gb := self.sizes.get(step))
+        ]
 
     def step_present(self, step: str) -> bool:
         """What a step would find in place, checked before the run so the app's progress leaves it out."""
@@ -4511,7 +4521,7 @@ def run_setup(args: argparse.Namespace) -> int:
         return stopped(error)
 
     if args.sizes:
-        event(event="sizes", gb=setup.component_gb())
+        event(event="sizes", gb=setup.component_gb(), shared=setup.shared_gb())
         return 0
 
     if args.quick_check:

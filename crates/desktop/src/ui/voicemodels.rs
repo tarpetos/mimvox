@@ -330,7 +330,7 @@ pub(super) fn demo_missing(s: &mut AppState) {
         styles: Vec::new(),
         copies_accent: true,
         quality: Default::default(),
-        needs: Some(ModelNeeds { os: "linux".into(), card_gb: 40.0, disk_gb: 69.0 }),
+        needs: Some(ModelNeeds { os: "linux".into(), card_gb: 40.0, disk_gb: 72.0 }),
         fits: false,
     }];
 }

@@ -1353,7 +1353,7 @@
   "components.zonos.what": "支持 43 种语言的声音克隆：速度很快，支持低语、喊叫等风格。",
   "components.dots.what": "支持 53 种语言的声音克隆：接近你的声音，没有显卡时较慢。",
   "components.qwen.what": "支持 10 种语言的声音克隆，并可根据描述生成新声音：接近你的声音，没有显卡时较慢。",
-  "components.zonos_small.what": "支持 70 种语言的声音克隆，面向服务器：需要 Linux、80 GB 显存的 NVIDIA H100 级显卡（较低精度时 40 GB）和约 69 GB 磁盘空间。大多数电脑无法运行。以上数据由模型开发者公布；Mimvox 仅在租用的 NVIDIA H100 机器上运行过它。",
+  "components.zonos_small.what": "支持 70 种语言的声音克隆，面向服务器：需要 Linux、80 GB 显存的 NVIDIA H100 级显卡（较低精度时 40 GB）和约 72 GB 磁盘空间。大多数电脑无法运行。以上数据由模型开发者公布；Mimvox 仅在租用的 NVIDIA H100 机器上运行过它。",
   "components.training.name": "声音训练",
   "components.training.what": "训练你的声音：用于已训练声音的声音相似度，以及“编辑”中的“声音转换”。",
   "components.training.in_sentence": "声音训练",

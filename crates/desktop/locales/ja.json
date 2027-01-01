@@ -1353,7 +1353,7 @@
   "components.zonos.what": "43言語で声をクローン：とても速く、ささやきや叫びなどのスタイルが使えます。",
   "components.dots.what": "53言語で声をクローン：あなたの声に近く、グラフィックカードがないと遅くなります。",
   "components.qwen.what": "10言語で声をクローンし、説明から新しい声も作成：あなたの声に近く、グラフィックカードがないと遅くなります。",
-  "components.zonos_small.what": "70言語で声をクローン（サーバー向け）：Linux、80 GBのメモリを備えたNVIDIA H100クラスのグラフィックカード（低い精度なら40 GB）、約69 GBのディスク容量が必要です。ほとんどのコンピューターでは動きません。これらの数値は開発元が公表しているもので、Mimvoxではレンタルした NVIDIA H100 のマシンでのみ動かしました。",
+  "components.zonos_small.what": "70言語で声をクローン（サーバー向け）：Linux、80 GBのメモリを備えたNVIDIA H100クラスのグラフィックカード（低い精度なら40 GB）、約72 GBのディスク容量が必要です。ほとんどのコンピューターでは動きません。これらの数値は開発元が公表しているもので、Mimvoxではレンタルした NVIDIA H100 のマシンでのみ動かしました。",
   "components.training.name": "声の学習",
   "components.training.what": "あなたの声を学習：学習済みの声の「声の類似度」と、「編集」の「声質変換」に使います。",
   "components.training.in_sentence": "声の学習",

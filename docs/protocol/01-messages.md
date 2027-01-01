@@ -193,7 +193,7 @@ fits.
   model the user turned off is in neither.
 - `speech_models_missing` lists the models of [Other voice-cloning models](05-speech.md#other-voice-cloning-models) that
   are not installed: `{"id","name","languages":[...],"styles":[...],"copies_accent":bool,"needs":{"os":"linux",
-  "card_gb":40,"disk_gb":69}|null,"fits":bool}`. `needs` is the computer the model asks for, by its maker's figures;
+  "card_gb":40,"disk_gb":72}|null,"fits":bool}`. `needs` is the computer the model asks for, by its maker's figures;
   `fits` says whether this one is such a computer.
 
 ## Commercial mode

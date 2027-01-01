@@ -92,6 +92,8 @@ pub struct SetupRunState {
     pub log_file: Option<FullPath>,
     /// GB of each component as setup measured it: to download, or on the drive when installed.
     pub sizes: HashMap<String, f32>,
+    /// GB that each of these components counts, but setup downloads once.
+    shared: Vec<(f32, Vec<String>)>,
     sizes_asked: bool,
     /// Setup ended while the engine it kept was busy: it restarts once that work is done.
     restart: bool,
@@ -113,6 +115,7 @@ impl Default for SetupRunState {
             stopped_kind: None,
             log_file: None,
             sizes: HashMap::new(),
+            shared: Vec::new(),
             sizes_asked: false,
             restart: false,
         }
@@ -123,7 +126,7 @@ impl Default for SetupRunState {
 #[cfg(not(feature = "appstore"))]
 const ASKED_FOR: [&str; 9] =
     ["voxcpm", "chatterbox", "zonos", "dots", "qwen", "zonos_small", "better_noise_removal", "omniasr", "tracks"];
-/// The App Store build offers about 6 GB first, enough for a voice and its training; everything is over 40 GB.
+/// The App Store build offers about 7 GB first, enough for a voice and its training; everything is over 50 GB.
 #[cfg(feature = "appstore")]
 const ASKED_FOR: [&str; 14] = [
     "voxcpm",
@@ -886,6 +889,12 @@ fn on_event(s: &mut AppState, v: &Value) {
         Some("sizes") => {
             let gb = v.get("gb").and_then(Value::as_object).into_iter().flatten();
             s.setup.sizes = gb.filter_map(|(id, gb)| Some((id.clone(), gb.as_f64()? as f32))).collect();
+            let shared = v.get("shared").and_then(Value::as_array).into_iter().flatten();
+            let one = |v: &Value| {
+                let ids = v.get("components")?.as_array()?.iter().filter_map(Value::as_str).map(str::to_owned);
+                Some((v.get("gb")?.as_f64()? as f32, ids.collect()))
+            };
+            s.setup.shared = shared.filter_map(one).collect();
         }
         Some("progress") => {
             let id = str_of("id");
@@ -1255,8 +1264,13 @@ pub fn scene_finished_missing(s: &mut AppState) {
 
 /// `None` until the size of every chosen component is known.
 pub fn chosen_gb(s: &AppState) -> Option<f32> {
-    let chosen = COMPONENTS.iter().filter(|c| c.id == "speech" || !s.setup.left_out.iter().any(|x| x == c.id));
-    chosen.map(|c| s.setup.sizes.get(c.id).copied()).sum()
+    let chosen = COMPONENTS.iter().filter(|c| c.id == "speech" || ticked(s, c.id));
+    let sum: Option<f32> = chosen.map(|c| s.setup.sizes.get(c.id).copied()).sum();
+    let twice = s.setup.shared.iter().map(|(gb, ids)| {
+        let times = ids.iter().filter(|id| ticked(s, id)).count();
+        gb * times.saturating_sub(1) as f32
+    });
+    Some(sum? - twice.sum::<f32>())
 }
 
 pub(super) fn with_size(name: &str, size: Option<String>) -> String {
@@ -1901,6 +1915,26 @@ mod tests {
         feed(&mut s, serde_json::json!({"event": "sizes", "gb": {"zonos": 2.5, "speech": 9.5}}));
         assert_eq!(chosen_gb(&s), Some(12.0));
         assert_eq!(with_size("ZONOS3-Mini", measured(&s, "zonos")), "ZONOS3-Mini · 2.5 GB");
+    }
+
+    #[test]
+    fn what_parts_share_counts_once_in_the_sum() {
+        let mut s = AppState::default();
+        let only = |s: &mut AppState, ids: &[&str]| {
+            s.setup.left_out = COMPONENTS.iter().map(|c| c.id.to_owned()).filter(|id| !ids.contains(&&**id)).collect();
+        };
+        let gb = serde_json::json!({"speech": 9.5, "translation": 1.5, "better_translation": 5.5, "cast": 7.5});
+        let shared = serde_json::json!([{"gb": 0.5, "components": ["translation", "better_translation", "cast"]}]);
+        feed(&mut s, serde_json::json!({"event": "sizes", "gb": gb, "shared": shared}));
+        for (ids, sum) in [
+            (&[][..], 9.5),
+            (&["cast"], 17.0),
+            (&["translation", "cast"], 18.0),
+            (&["translation", "better_translation", "cast"], 23.0),
+        ] {
+            only(&mut s, ids);
+            assert_eq!(chosen_gb(&s), Some(sum), "{ids:?}");
+        }
     }
 
     #[test]

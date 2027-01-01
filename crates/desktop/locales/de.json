@@ -1391,7 +1391,7 @@
   "components.zonos.what": "Stimmklonen in 43 Sprachen: sehr schnell, mit Stilen wie Flüstern oder Rufen.",
   "components.dots.what": "Stimmklonen in 53 Sprachen: nah an Ihrer Stimme, ohne Grafikkarte langsam.",
   "components.qwen.what": "Stimmklonen in 10 Sprachen und neue Stimmen nach Beschreibung: nah an Ihrer Stimme, ohne Grafikkarte langsam.",
-  "components.zonos_small.what": "Stimmklonen in 70 Sprachen, für Server: braucht Linux, eine NVIDIA-Grafikkarte der H100-Klasse mit 80 GB Speicher (40 GB bei geringerer Genauigkeit) und etwa 69 GB Festplattenplatz. Die meisten Computer können es nicht ausführen. Diese Angaben stammen vom Hersteller; Mimvox hat es nur auf gemieteten Rechnern mit NVIDIA H100 ausgeführt.",
+  "components.zonos_small.what": "Stimmklonen in 70 Sprachen, für Server: braucht Linux, eine NVIDIA-Grafikkarte der H100-Klasse mit 80 GB Speicher (40 GB bei geringerer Genauigkeit) und etwa 72 GB Festplattenplatz. Die meisten Computer können es nicht ausführen. Diese Angaben stammen vom Hersteller; Mimvox hat es nur auf gemieteten Rechnern mit NVIDIA H100 ausgeführt.",
   "components.training.name": "Stimmtraining",
   "components.training.what": "Trainieren Sie Ihre Stimme: Stimmähnlichkeit für trainierte Stimmen und „Stimme umwandeln“ in „Bearbeitung“.",
   "components.training.in_sentence": "Stimmtraining",
