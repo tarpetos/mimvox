@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* **Napas dots.tts lebih pelan:** model ini sering menarik napas dengan keras di antara dua frasa. Kini Mimvox
+  mengecilkan napas seperti itu; napas yang pelan masih bisa terdengar.
 * **Peringatan bahasa berfungsi dalam mode Komersial:** **Bicara** tidak memberi tahu bahwa teks berbahasa lain dari
   yang dipilih jika tidak ada model suara terinstal yang boleh membaca bahasa itu secara komersial. Kini peringatan itu
   muncul di setiap mode. Buku dalam bahasa seperti itu juga dikenali.
@@ -21,8 +23,6 @@
 * **Chatterbox berhenti setelah kata terakhir:** setelah sebuah kalimat, model ini sering berlanjut hingga tiga detik
   dengan derau atau kata-kata karangan. Kini Mimvox memotong ucapan pada jeda setelah kata terakhir, dan membuat ulang
   kalimat itu jika tidak ada jeda.
-* **Napas dots.tts lebih pelan:** model ini sering menarik napas dengan keras di antara dua frasa. Kini Mimvox
-  mengecilkan napas seperti itu; napas yang pelan masih bisa terdengar.
 
 ## 0.14.1
 

@@ -54,19 +54,6 @@ def even(x: Floats, sr: int, text: str = "", style: str | None = None) -> Floats
     return _limited(x * 10 ** (np.interp(np.arange(len(x)), at, gain) / 20), sr).astype(np.float32)
 
 
-def steady(take: Callable[[], Floats], sr: int, tries: int = 3) -> Floats:
-    """The first take whose voice does not all but go away, else the one of ``tries`` that lacks it the shortest."""
-    best, least = None, np.inf
-    for _ in range(tries):
-        x = take()
-        away = lost(x, sr)
-        if away < least:
-            best, least = x, away
-        if away < LOST_S:
-            break
-    return best
-
-
 def quieter_breaths(x: Floats, sr: int) -> Floats:
     """The mono ``x`` with what is heard in its pauses lowered, down to the noise of the pause and no further."""
     x = np.asarray(x, np.float32)
@@ -88,6 +75,19 @@ def quieter_breaths(x: Floats, sr: int) -> Floats:
     gain = _around(gain, 3, np.mean) * np.minimum(away / BREATH_FADE, 1.0)
     at = (np.arange(len(level)) + 0.5) * sr * STEP_S
     return (x * 10 ** (np.interp(np.arange(len(x)), at, gain) / 20)).astype(np.float32)
+
+
+def steady(take: Callable[[], Floats], sr: int, tries: int = 3) -> Floats:
+    """The first take whose voice does not all but go away, else the one of ``tries`` that lacks it the shortest."""
+    best, least = None, np.inf
+    for _ in range(tries):
+        x = take()
+        away = lost(x, sr)
+        if away < least:
+            best, least = x, away
+        if away < LOST_S:
+            break
+    return best
 
 
 def lost(x: Floats, sr: int) -> float:

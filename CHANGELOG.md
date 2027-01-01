@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* **dots.tts breathes more quietly:** it often breathed in loudly between two phrases. Mimvox now lowers such breaths; a
+  quiet one may still be heard.
 * **The language warning works in Commercial mode:** Speak did not say that a text is in another language than the one
   chosen when no installed voice model could read that language commercially. It now says so in every mode. A book in
   such a language is recognised too.
@@ -20,8 +22,6 @@
 * **Chatterbox stops after the last word:** it often went on with noise or made-up words for up to three seconds after a
   sentence. Mimvox now cuts the speech at the pause after the last word, and makes the sentence again when there is no
   such pause.
-* **dots.tts breathes more quietly:** it often breathed in loudly between two phrases. Mimvox now lowers such breaths; a
-  quiet one may still be heard.
 
 ## 0.14.1
 

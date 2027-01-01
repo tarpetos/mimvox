@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* **O dots.tts respira mais baixo:** muitas vezes ele puxava o ar com força entre duas frases. Agora o Mimvox reduz
+  essas respirações; uma leve ainda pode ser ouvida.
 * **O aviso de idioma funciona no modo comercial:** **Falar** não avisava que um texto está em um idioma diferente do
   escolhido quando nenhum modelo de voz instalado podia ler esse idioma para uso comercial. Agora avisa em todos os
   modos. Um livro em um idioma assim também é reconhecido.
@@ -20,8 +22,6 @@
 * **O Chatterbox para depois da última palavra:** muitas vezes ele continuava por até três segundos após uma frase, com
   ruído ou palavras inventadas. Agora o Mimvox corta a fala na pausa depois da última palavra e refaz a frase quando não
   há essa pausa.
-* **O dots.tts respira mais baixo:** muitas vezes ele puxava o ar com força entre duas frases. Agora o Mimvox reduz
-  essas respirações; uma leve ainda pode ser ouvida.
 
 ## 0.14.1
 

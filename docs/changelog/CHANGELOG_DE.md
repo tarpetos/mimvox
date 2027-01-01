@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* **dots.tts atmet leiser:** Zwischen zwei Satzteilen holte es oft laut Luft. Mimvox macht solche Atemzüge jetzt leiser;
+  ein leiser ist manchmal noch zu hören.
 * **Der Hinweis auf die Sprache kommt auch im kommerziellen Modus:** „Sprechen“ wies nicht darauf hin, dass ein Text in
   einer anderen Sprache als der gewählten ist, wenn kein installiertes Stimmmodell diese Sprache kommerziell lesen
   durfte. Jetzt kommt der Hinweis in jedem Modus. Auch ein Buch in einer solchen Sprache wird erkannt.
@@ -20,8 +22,6 @@
 * **Chatterbox hört nach dem letzten Wort auf:** Nach einem Satz kamen oft noch bis zu drei Sekunden Geräusche oder
   erfundene Wörter. Mimvox schneidet die Sprache jetzt in der Pause nach dem letzten Wort ab und erzeugt den Satz neu,
   wenn es dort keine Pause gibt.
-* **dots.tts atmet leiser:** Zwischen zwei Satzteilen holte es oft laut Luft. Mimvox macht solche Atemzüge jetzt leiser;
-  ein leiser ist manchmal noch zu hören.
 
 ## 0.14.1
 

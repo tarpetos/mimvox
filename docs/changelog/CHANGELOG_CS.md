@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* **dots.tts dýchá tišeji:** mezi frázemi se často hlasitě nadechoval. Mimvox teď takové nádechy ztiší; tichý nádech
+  může být dál slyšet.
 * **Upozornění na jazyk funguje i v komerčním režimu:** **Řeč** neupozornila, že je text v jiném jazyce, než je vybraný,
   když tento jazyk nesměl komerčně číst žádný nainstalovaný hlasový model. Teď upozorní v každém režimu. Rozpozná se i
   kniha v takovém jazyce.
@@ -19,8 +21,6 @@
   teď v tomto seznamu uvedeno, že jsou jen pro nekomerční použití.
 * **Chatterbox po posledním slově skončí:** po větě často až tři sekundy pokračoval šumem nebo vymyšlenými slovy. Mimvox
   teď řeč ustřihne v pauze po posledním slově, a když tam žádná není, větu vytvoří znovu.
-* **dots.tts dýchá tišeji:** mezi frázemi se často hlasitě nadechoval. Mimvox teď takové nádechy ztiší; tichý nádech
-  může být dál slyšet.
 
 ## 0.14.1
 

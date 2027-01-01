@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* **dots.tts respire plus doucement :** il inspirait souvent bruyamment entre deux groupes de mots. Mimvox atténue
+  maintenant ces respirations ; une respiration légère peut encore s'entendre.
 * **L'avertissement de langue fonctionne en mode commercial :** **Parler** ne signalait pas qu'un texte est dans une
   autre langue que celle choisie quand aucun modèle vocal installé ne pouvait lire cette langue à des fins commerciales.
   Il le signale maintenant dans tous les modes. Un livre dans une telle langue est reconnu aussi.
@@ -22,8 +24,6 @@
 * **Chatterbox s'arrête après le dernier mot :** il continuait souvent, jusqu'à trois secondes après une phrase, avec du
   bruit ou des mots inventés. Mimvox coupe maintenant la parole à la pause qui suit le dernier mot, et refait la phrase
   quand cette pause manque.
-* **dots.tts respire plus doucement :** il inspirait souvent bruyamment entre deux groupes de mots. Mimvox atténue
-  maintenant ces respirations ; une respiration légère peut encore s'entendre.
 
 ## 0.14.1
 

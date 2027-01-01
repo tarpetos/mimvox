@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* **dots.tts respira más bajo:** a menudo tomaba aire con fuerza entre dos frases. Mimvox reduce ahora esas
+  respiraciones; alguna suave todavía puede oírse.
 * **El aviso de idioma funciona en modo comercial:** **Hablar** no avisaba de que un texto está en un idioma distinto
   del elegido cuando ningún modelo de voz instalado podía leer ese idioma con fines comerciales. Ahora avisa en todos
   los modos. También se reconoce un libro en un idioma así.
@@ -20,8 +22,6 @@
 * **Chatterbox se detiene tras la última palabra:** a menudo seguía hasta tres segundos con ruido o palabras inventadas
   después de una frase. Mimvox corta ahora el habla en la pausa que sigue a la última palabra y vuelve a crear la frase
   cuando no hay tal pausa.
-* **dots.tts respira más bajo:** a menudo tomaba aire con fuerza entre dos frases. Mimvox reduce ahora esas
-  respiraciones; alguna suave todavía puede oírse.
 
 ## 0.14.1
 
