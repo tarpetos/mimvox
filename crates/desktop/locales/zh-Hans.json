@@ -268,6 +268,7 @@
   "queue.interrupted": "应用关闭时中断",
   "queue.part": "第 {k} 部分，共 {total} 部分",
   "queue.made_in": "用时 {time}",
+  "queue.unsaid": "可能漏读了一些字词。请听一下结果，如有遗漏，请重新生成。位置：{places}",
   "queue.waits_for": "等待中：{why}",
   "queue.busy_book": "正在朗读一本书。",
   "queue.in_line": "在队列中，前面的项目：{n}",

@@ -615,6 +615,7 @@ pub(super) fn lands(s: &mut AppState, id: u64, placed: Vec<Placed>) {
     if let Some(says) = says {
         s.queue.noted(id, says);
     }
+    queue::may_lack_words(s, Some(id), &placed.iter().flat_map(|one| fetch::unsaid(&one.about)).collect::<Vec<_>>());
     let is_told = s.queue.get(id).and_then(|item| item.away.as_ref()).is_some_and(|away| away.unreported);
     if is_split(s, id) || is_told {
         // `report` removes the work folder once the queue's file has the result.

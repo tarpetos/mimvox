@@ -16,6 +16,8 @@
 * **Una voz hecha con una grabación de menos de diez segundos habla enseguida:** Mimvox decía que esa voz estaba lista,
   pero luego avisaba de que aún no tenía ninguna grabación. Ahora bastan tres segundos de habla. Una voz que ya creaste
   así funciona en cuanto la eliges y abres **Gestionar voces**.
+* **Mimvox dice dónde pueden faltar palabras:** si la voz sigue siendo demasiado corta para su texto, un mensaje y la
+  entrada de la cola indican los lugares, tanto en resultados de este ordenador como de la nube.
 * **Un aviso antes de que ZONOS3-Mini lea un texto de forma incomprensible:** puede ocurrir cuando la voz habla un
   idioma distinto del texto, como una voz inglesa con un texto ucraniano. **Hablar** y **Editar** ahora lo avisan y
   proponen un clip de referencia en el idioma del texto u otro modelo.

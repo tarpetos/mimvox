@@ -16,6 +16,8 @@
 * **Eine Stimme aus einer Aufnahme unter zehn Sekunden spricht sofort:** Mimvox nannte eine solche Stimme bereit,
   meldete dann aber, sie habe noch keine Aufnahme. Jetzt genügen drei Sekunden Sprache. Eine Stimme, die Sie schon so
   erstellt haben, funktioniert, sobald Sie sie auswählen und **Stimmen verwalten** öffnen.
+* **Mimvox sagt, wo Wörter fehlen könnten:** Bleibt die Sprache für ihren Text zu kurz, nennen eine Meldung und der
+  Eintrag in der Warteschlange die Stellen, bei Ergebnissen von diesem Computer und aus der Cloud.
 * **Ein Hinweis, bevor ZONOS3-Mini einen Text unverständlich liest:** Das kann vorkommen, wenn die Stimme eine andere
   Sprache spricht als der Text, etwa eine englische Stimme bei einem ukrainischen Text. „Sprechen“ und „Bearbeitung“
   weisen jetzt darauf hin und schlagen einen Referenzclip in der Sprache des Textes oder ein anderes Modell vor.

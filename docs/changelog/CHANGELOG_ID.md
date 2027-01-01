@@ -17,6 +17,8 @@
 * **Suara dari rekaman di bawah sepuluh detik langsung bisa berbicara:** Mimvox menyebut suara seperti itu siap, tetapi
   kemudian mengatakan bahwa suara itu belum punya rekaman. Kini tiga detik ucapan sudah cukup. Suara yang sudah Anda
   buat dengan cara ini berfungsi setelah Anda memilihnya dan membuka **Kelola suara**.
+* **Mimvox memberi tahu di mana kata mungkin hilang:** jika ucapan tetap terlalu pendek untuk teksnya, sebuah pesan dan
+  entri di antrean menyebutkan tempatnya, untuk hasil dari komputer ini maupun cloud.
 * **Peringatan sebelum ZONOS3-Mini membaca teks sampai tidak dapat dipahami:** ini bisa terjadi jika bahasa suara
   berbeda dari bahasa teks, misalnya suara Inggris dengan teks Ukraina. **Bicara** dan **Sunting** kini memberi tahu dan
   menyarankan klip referensi dalam bahasa teks atau model lain.

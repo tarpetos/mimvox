@@ -103,6 +103,22 @@ fn a_finished_dub_is_the_users_video_with_its_sound() {
 }
 
 #[test]
+fn a_dub_says_where_words_may_be_missing_also_after_a_restart() {
+    const TOLD_MORE: &str = r#"{"duration_s":734.5,"unsaid":["Then the girl left."],"of_a_newer_worker":1}"#;
+    let (mut t, id) = Stage::sent_dub("dub-unsaid");
+    let mut view = dubbed();
+    view.results[3] = file("out-0000.done.json", TOLD_MORE);
+    t.s.shell.toasts.clear();
+    t.hears(Ok(vec![view]));
+    t.steps();
+    let says = tf("queue.unsaid", &[("places", &"Then the girl left.")]);
+    assert!(t.s.shell.toasts.iter().any(|toast| toast.tone == Tone::Warning && toast.text == says));
+    assert_eq!(t.error(id), (Status::Done, Some(says.as_str())));
+    let t = t.restarted();
+    assert_eq!(t.error(id), (Status::Done, Some(says.as_str())));
+}
+
+#[test]
 fn a_dub_of_a_sound_or_without_a_sidecar_lands_too() {
     let (mut t, id) = Stage::sent_dub("dub-sound");
     t.hears(Ok(vec![without("out-0000.mp4")]));

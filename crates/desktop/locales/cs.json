@@ -274,6 +274,7 @@
   "queue.interrupted": "Přerušeno zavřením aplikace",
   "queue.part": "část {k} z {total}",
   "queue.made_in": "vytvořeno za {time}",
+  "queue.unsaid": "Některá slova možná chybí. Poslechněte si výsledek, a pokud opravdu chybí, vytvořte ho znovu. Kde: {places}",
   "queue.waits_for": "Čeká se: {why}",
   "queue.busy_book": "Právě se čte kniha.",
   "queue.in_line": "Ve frontě, položek před ní: {n}",

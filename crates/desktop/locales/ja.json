@@ -268,6 +268,7 @@
   "queue.interrupted": "アプリが閉じられたため中断",
   "queue.part": "パート{k}/{total}",
   "queue.made_in": "生成時間 {time}",
+  "queue.unsaid": "一部の言葉が抜けている可能性があります。結果を聞いて、抜けていたらもう一度生成してください。場所: {places}",
   "queue.waits_for": "待機中：{why}",
   "queue.busy_book": "本の読み上げ中です。",
   "queue.in_line": "キューで待機中、前の項目：{n}",

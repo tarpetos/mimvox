@@ -820,6 +820,7 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
                 s.speak.takes.insert(0, take);
                 s.speak.gen_ = Gen::Idle;
                 end_item(s, a.item, |q| q.done(a.item, made));
+                queue::may_lack_words(s, Some(a.item), &done.unsaid);
                 // A clip transcribed for the first time by this job: its language is known only now.
                 note_reference(s, &a.voice_id, &a.lang, &done.reference);
                 if !a.warned

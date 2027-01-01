@@ -30,6 +30,7 @@ use std::path::PathBuf;
 
 pub const MAX_STARTS: u8 = 3;
 pub const KEEP_FINISHED: usize = 500;
+const PLACES_SAID: usize = 3;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -1232,6 +1233,28 @@ fn no_texts(s: &AppState) -> bool {
 pub fn book_again(s: &AppState, key: u64) -> Option<String> {
     let item = s.queue.same_book(key)?;
     Some(std::iter::once(t("cloud.book_again")).chain(item.came()).collect::<Vec<_>>().join(" "))
+}
+
+/// The message goes away by itself; the item says it until its row goes.
+pub(super) fn may_lack_words(s: &mut AppState, item: Option<u64>, unsaid: &[String]) {
+    if unsaid.is_empty() {
+        return;
+    }
+    let more = if unsaid.len() > PLACES_SAID { " / …" } else { "" };
+    let places = unsaid.iter().take(PLACES_SAID).map(|text| beginning(text)).collect::<Vec<_>>().join(" / ");
+    let says = tf("queue.unsaid", &[("places", &(places + more))]);
+    if let Some(item) = item.and_then(|id| s.queue.get(id)) {
+        let (id, said) = (item.id, item.error.iter().chain([&says]).cloned().collect::<Vec<_>>().join(" "));
+        s.queue.noted(id, said);
+    }
+    shell::toast(s, Tone::Warning, says);
+}
+
+fn beginning(text: &str) -> String {
+    let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    let Some((end, _)) = text.char_indices().nth(40) else { return text };
+    let cut = &text[..end];
+    format!("{}…", cut.rsplit_once(' ').map_or(cut, |(words, _)| words))
 }
 
 /// A result of the cloud does not start by itself.
@@ -2760,6 +2783,42 @@ mod run_tests {
         assert_eq!((item.duration_s, item.elapsed_s, item.personal), (2.0, Some(1.0), take.personal));
         assert!(pump(&mut s));
         assert_eq!(s.queue.running(), Some(b));
+    }
+
+    #[test]
+    fn words_that_may_be_missing_are_told_and_stay_on_the_item() {
+        const SAYS: &str = "Some words may be missing. Listen to the result, and make it again if they are. Where: ";
+        let long = "He liked the hour before the town woke up and the street was still.";
+        let ends = [
+            (json!({}), None),
+            (json!({ "unsaid": [] }), None),
+            (json!({ "unsaid": [long] }), Some("He liked the hour before the town woke…")),
+            (json!({ "unsaid": ["One.", "Two.\n", "Three."] }), Some("One. / Two. / Three.")),
+            (json!({ "unsaid": ["One.", "Two.", "Three.", "Four."] }), Some("One. / Two. / Three. / …")),
+        ];
+        for (more, places) in ends {
+            let mut s = ready();
+            let id = add(&mut s, new("a"));
+            pump(&mut s);
+            answer(&mut s, 1, Ok(json!({ "job": "job-1" })));
+            let mut data = json!({ "path": "/o/a.wav", "duration_s": 2.0, "of_a_newer_engine": [1] });
+            data.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+            s.shell.toasts.clear();
+            speak::on_engine(&mut s, &event("tts.done", "job-1", data));
+            let said = places.map(|places| format!("{SAYS}{places}"));
+            let told: Vec<_> = s.shell.toasts.iter().map(|toast| (toast.tone, toast.text.clone())).collect();
+            assert_eq!(told, Vec::from_iter(said.clone().map(|said| (Tone::Warning, said))));
+            let item = s.queue.get(id).unwrap();
+            assert_eq!((item.status, &item.error), (Status::Done, &said));
+            let saved = serde_json::to_value(item).unwrap();
+            assert_eq!(saved["error"], json!(said), "it is still there after a restart");
+        }
+    }
+
+    #[test]
+    fn the_beginning_of_a_text_without_spaces_is_cut_too() {
+        let text = "他喜欢小镇醒来之前的那个时辰".repeat(5);
+        assert_eq!(beginning(&text), text.chars().take(40).chain(['…']).collect::<String>());
     }
 
     #[test]

@@ -271,6 +271,7 @@
   "queue.interrupted": "Uygulama kapandığında kesildi",
   "queue.part": "parça {k}/{total}",
   "queue.made_in": "oluşturma süresi {time}",
+  "queue.unsaid": "Bazı kelimeler eksik olabilir. Sonucu dinleyin ve eksikse yeniden oluşturun. Nerede: {places}",
   "queue.waits_for": "Bekleniyor: {why}",
   "queue.busy_book": "Bir kitap okunuyor.",
   "queue.in_line": "Kuyrukta, önündeki öğe: {n}",

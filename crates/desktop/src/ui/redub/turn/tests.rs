@@ -325,6 +325,25 @@ fn no_speech_fails_the_item_and_the_next_one_starts() {
 }
 
 #[test]
+fn a_dub_says_where_words_may_be_missing() {
+    for unsaid in [json!(null), json!([]), json!(["Then the girl left."])] {
+        let mut s = app(RedubMode::Dub);
+        start_primary(&mut s);
+        begun(&mut s, "redub.dub");
+        let mut made = json!({ "path": "/o/r.wav", "duration_s": 60.0, "elapsed_s": 30.0 });
+        if !unsaid.is_null() {
+            made["unsaid"] = unsaid.clone();
+        }
+        s.shell.toasts.clear();
+        event(&mut s, "redub.done", made);
+        let says = unsaid[0].as_str().map(|text| tf("queue.unsaid", &[("places", &text)]));
+        let item = &s.queue.items[0];
+        assert_eq!((item.status, &item.error), (Status::Done, &says));
+        assert_eq!(s.shell.toasts.iter().map(|toast| toast.text.clone()).collect::<Vec<_>>(), Vec::from_iter(says));
+    }
+}
+
+#[test]
 fn a_split_goes_to_its_own_file() {
     let made = json!({ "path": "", "elapsed_s": 5.0, "project": {
         "id": "0123456789ab", "folder": std::env::temp_dir(), "duration_s": 60.0, "has_video": false,
