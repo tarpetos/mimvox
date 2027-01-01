@@ -69,7 +69,7 @@ struct Hosted {
     ui: Ui,
     host: Host,
     status: UnboundedReceiver<HostStatus>,
-    /// Whether the hub worked at the end of every job.
+    /// Whether the hub worked at the end of every job of speech, whose request still asks the engine to delete the file.
     working: Arc<Mutex<Vec<bool>>>,
     freed: UnboundedReceiver<()>,
     // Last: the engine ends before its folder goes.
@@ -84,7 +84,7 @@ async fn hosted() -> Hosted {
     let working = Arc::new(Mutex::new(Vec::new()));
     let (kept, seen) = (working.clone(), hub.clone());
     let sink = hub.tee_sink(move |client, msg| {
-        if matches!(&msg, EngineMsg::Event(ev) if ["tts.done", "redub.transcript"].contains(&ev.event.as_str())) {
+        if matches!(&msg, EngineMsg::Event(ev) if ev.event == "tts.done") {
             kept.lock().unwrap().push(seen.working());
         }
         let _ = ui_tx.send((client, msg));
@@ -279,7 +279,7 @@ async fn a_request_of_several_calls_counts_from_start_to_end() {
     for res in [one, two, three] {
         assert_eq!(res.unwrap().status(), StatusCode::OK);
     }
-    assert_eq!(*h.working.lock().unwrap(), [true; 3], "a request goes on after its job");
+    assert_eq!(*h.working.lock().unwrap(), [true; 2], "a request goes on after its job");
     let free = async {
         while h.hub.working() {
             h.freed.recv().await.unwrap();
@@ -331,5 +331,6 @@ async fn an_upload_counts_only_once_it_is_complete() {
     let mut answer = String::new();
     tokio::time::timeout(WAIT, client.read_to_string(&mut answer)).await.unwrap().unwrap();
     assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
-    assert_eq!(*h.working.lock().unwrap(), [true]);
+    // Told only when the request still counted after its job.
+    tokio::time::timeout(WAIT, h.freed.recv()).await.expect("the request did not count").unwrap();
 }
