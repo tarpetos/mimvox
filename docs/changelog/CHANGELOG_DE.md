@@ -6,6 +6,8 @@
   Teile ermittelte, konnte Windows einen Fehler von `uv.exe` zeigen. Das geschieht nicht mehr.
 * **dots.tts atmet leiser:** Zwischen zwei Satzteilen holte es oft laut Luft. Mimvox macht solche Atemzüge jetzt leiser;
   ein leiser ist manchmal noch zu hören.
+* **dots.tts liest auf Ukrainisch und Finnisch bis zum Ende:** In einem längeren Abschnitt ließ es oft die letzten
+  Wörter aus. Mimvox gibt ihm in diesen Sprachen jetzt kürzere Abschnitte.
 * **Der Hinweis auf die Sprache kommt auch im kommerziellen Modus:** „Sprechen“ wies nicht darauf hin, dass ein Text in
   einer anderen Sprache als der gewählten ist, wenn kein installiertes Stimmmodell diese Sprache kommerziell lesen
   durfte. Jetzt kommt der Hinweis in jedem Modus. Auch ein Buch in einer solchen Sprache wird erkannt.

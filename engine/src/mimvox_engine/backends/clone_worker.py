@@ -4,12 +4,13 @@ by path in their own interpreters, so it imports nothing from ``mimvox_engine``.
 Ops (wire format: ``worker_kit.py``):
   load     {}                                                  -> {"load_s","device","vram_gb"}
   synth    {"text","lang","ref","out","ref_text"?,"start"?,"end"?,"quality"?,"expressiveness"?,"style"?,
-            "timbre"?,"same_language"?}
+            "timbre"?,"same_language"?,"clip_language"?}
                                                                -> {"out","sr","duration_s","gen_s","unsaid"?}
            ``unsaid``: the speech is too short for its text, also after more takes.
            ``start`` / ``end``: the stretch of ``ref`` that ``ref_text`` says (seconds).
            ``timbre``: a clip to take the voice from instead of ``ref`` (only dots.tts).
            ``same_language``: the clip is known to speak ``lang`` (only ZONOS3-Mini).
+           ``clip_language``: what Whisper heard in the clip (only dots.tts).
   design   {"text","lang","description","out","quality"?}        -> {"out","sr","duration_s","gen_s"}
            a new voice from ``description`` and no reference clip (only models that can).
   release  {}                                                  -> {}

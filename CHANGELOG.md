@@ -6,6 +6,8 @@
   Windows could show an error of `uv.exe`. It no longer does.
 * **dots.tts breathes more quietly:** it often breathed in loudly between two phrases. Mimvox now lowers such breaths; a
   quiet one may still be heard.
+* **dots.tts reads to the end in Ukrainian and Finnish:** it often left out the last words of a longer piece. Mimvox now
+  gives it shorter pieces in these languages.
 * **The language warning works in Commercial mode:** Speak did not say that a text is in another language than the one
   chosen when no installed voice model could read that language commercially. It now says so in every mode. A book in
   such a language is recognised too.

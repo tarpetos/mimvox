@@ -6,6 +6,8 @@
   bagian-bagiannya, Windows dapat menampilkan kesalahan `uv.exe`. Kini tidak lagi.
 * **Napas dots.tts lebih pelan:** model ini sering menarik napas dengan keras di antara dua frasa. Kini Mimvox
   mengecilkan napas seperti itu; napas yang pelan masih bisa terdengar.
+* **dots.tts membaca sampai akhir dalam bahasa Ukraina dan Finlandia:** sebelumnya kata-kata terakhir dari bagian yang
+  lebih panjang sering terlewat. Kini Mimvox memberinya bagian yang lebih pendek dalam kedua bahasa ini.
 * **Peringatan bahasa berfungsi dalam mode Komersial:** **Bicara** tidak memberi tahu bahwa teks berbahasa lain dari
   yang dipilih jika tidak ada model suara terinstal yang boleh membaca bahasa itu secara komersial. Kini peringatan itu
   muncul di setiap mode. Buku dalam bahasa seperti itu juga dikenali.

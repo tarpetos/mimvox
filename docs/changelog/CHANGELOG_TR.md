@@ -6,6 +6,8 @@
   `uv.exe` hatası gösterebiliyordu. Artık göstermiyor.
 * **dots.tts daha sessiz nefes alıyor:** iki söz öbeği arasında çoğu zaman yüksek sesle nefes alıyordu. Mimvox artık bu
   nefesleri kısıyor; hafif bir nefes yine de duyulabilir.
+* **dots.tts Ukraynaca ve Fincede sona kadar okuyor:** uzunca bir bölümün son sözcüklerini sık sık atlıyordu. Mimvox bu
+  dillerde ona artık daha kısa bölümler veriyor.
 * **Dil uyarısı Ticari modda da çalışıyor:** Yüklü ses modellerinden hiçbiri metnin dilini ticari kullanım için
   okuyamıyorsa **Konuşma**, metnin seçilenden başka bir dilde olduğunu bildirmiyordu. Artık her modda bildiriyor. Böyle
   bir dildeki kitap da tanınıyor.

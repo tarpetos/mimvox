@@ -20,6 +20,13 @@ level = common.load_by_path("mimvox_even", HERE / "even.py")
 # dots_tts.data.pipelines.tts_pipeline.DEFAULT_TRAIN_TEMPLATE, up to the sound.
 TEXT, SOUND = "[文本]", "[文本对应语音]"
 PATCHES_PER_S = 6.25
+# Clip and speech together: in Ukrainian and Finnish it ends at 20 s, whatever is left of the text. In LONGER it goes
+# on. Other languages are not measured.
+LONGEST_S = 19.0
+PAUSE_S = 0.3  # its own between two sentences: 0.25 to 0.45 s
+LONGER = {
+    *("be", "cs", "de", "el", "en", "es", "fr", "id", "it", "ja", "ko", "nl", "pl", "pt", "ro", "ru", "tr", "vi", "zh")
+}
 _voice = {"key": None, "value": None}
 _state = {"decoder": None}
 
@@ -84,11 +91,26 @@ def _take(decoder, ids, most, least, sr):
     return sound
 
 
-def speak(model, text, lang, prompt, req):
-    import torch
+def _parts(text, lang, prompt, req):
+    import soundfile as sf
 
+    if lang in LONGER or req.get("clip_language") not in (None, lang):
+        return [text]
+    clip = common.whole.Clip(prompt["text"], sf.info(prompt["wav"]).duration)
+    return common.whole.parts_within(text, max(LONGEST_S - clip.seconds, 5.0), clip)
+
+
+def speak(model, text, lang, prompt, req):
     if not prompt["text"]:
         raise common.kit.OpError("bad_request", "No words were heard in the recording of this voice.")
+    made = [_speak(model, part, lang, prompt, req) for part in _parts(text, lang, prompt, req)]
+    sr = made[0][1]
+    return (common.whole.joined([x for x, _ in made], sr, PAUSE_S) if len(made) > 1 else made[0][0]), sr
+
+
+def _speak(model, text, lang, prompt, req):
+    import torch
+
     decoder = _state["decoder"]
     key = (req["ref"], req.get("start"), req.get("end"), Path(req["ref"]).stat().st_mtime_ns, req.get("timbre"))
     if _voice["key"] != key:

@@ -21,6 +21,7 @@ SPARE, MORE = 4.0, 0.1  # new takes at first, and for every piece made: a job mu
 GAP_S = 0.2
 
 _SENTENCE = re.compile(r"(?<=[.!?\u2026])[\"'»”’)\]]*\s+|(?<=[\u3002\uff01\uff1f])")
+_CLAUSE = re.compile(r"(?<=[,;:])[\"'»”’)\]]*\s+|(?<=\s[\u2013\u2014])\s+|(?<=[\u060c\u061b\uff0c\uff1b\u3001])")
 
 Say = Callable[[str], tuple[Any, int]]
 
@@ -55,7 +56,7 @@ class Whole:
         for pieces, share in (([text], AGAIN), (_sentences(text), LACKS)):
             if took >= share * usual or not self._may_make_another():
                 break
-            other = _joined([say(piece)[0] for piece in pieces], sr) if len(pieces) > 1 else say(text)[0]
+            other = joined([say(piece)[0] for piece in pieces], sr) if len(pieces) > 1 else say(text)[0]
             if (longer := _length(other, sr)) > took:
                 x, took = other, longer
         if not styled:  # a short one too: a voice may be that fast
@@ -103,7 +104,21 @@ def _sentences(text: str) -> list[str]:
     return out or [text]
 
 
-def _joined(takes: list[Any], sr: int) -> np.ndarray:
-    gap = np.zeros(int(GAP_S * sr), np.float32)
+def parts_within(text: str, seconds: float, clip: Clip) -> list[str]:
+    """``text`` cut after sentences, else after clauses, so that the voice of ``clip`` needs at most ``seconds`` for
+    each part. A longer clause stays whole."""
+    pace, total = max(USUAL_S, clip.seconds / max(_letters(clip.text), FEWEST)), _letters(text)
+    if total * pace <= seconds:
+        return [text]
+    for cuts in (_SENTENCE, _CLAUSE):
+        before = {m.end(): _letters(text[: m.end()]) for m in cuts.finditer(text)}
+        if fit := [end for end, letters in before.items() if FEWEST <= letters <= total - FEWEST]:
+            at = min(fit, key=lambda end: abs(before[end] - total / 2))
+            return [part for half in (text[:at], text[at:]) for part in parts_within(half.strip(), seconds, clip)]
+    return [text]
+
+
+def joined(takes: list[Any], sr: int, gap_s: float = GAP_S) -> np.ndarray:
+    gap = np.zeros(int(gap_s * sr), np.float32)
     sounds = [np.asarray(x, np.float32).reshape(-1)[_spoken(x, sr)] for x in takes]
     return np.concatenate([part for x in sounds for part in (gap, x)][1:])
