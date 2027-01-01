@@ -16,6 +16,10 @@
 * **Dubbing z chmury nie ma jeszcze muzyki w tle:** aby zachować muzykę, zrób dubbing na swoim komputerze. W chmurze
   dubbing nie wymaga modelu głosu ani modułu **Tłumaczenie** na Twoim komputerze, a do dubbingu na ukraiński **Auto**
   bierze dots.tts.
+* **Widać, gdzie jest zadanie wysłane do chmury:** dopóki nie ma wyniku, jest pierwszym wierszem w części **Wyniki** na
+  ekranach **Mowa** i **Montaż**, a przy książkach stoi nad częścią **Twoje książki**. Wiersz pokazuje jego stan,
+  zablokowane na nie kredyty i postęp. Gdy ten sam tekst lub plik jest już w drodze, na przycisku jest **Wyślij
+  ponownie**, bo powstałby i kosztowałby dwa razy.
 * **ZONOS3-Small, model głosu dla bardzo dużych kart graficznych:** według twórcy mówi we wszystkich 70 językach i
   działa w trybie komercyjnym. Wymaga Linuksa i karty graficznej klasy NVIDIA H100, więc większość komputerów go nie
   uruchomi, ale chmura tak. Tam, gdzie nie może działać, na listach jest wyszarzony. Jest ostatni na liście **Model**, z
@@ -65,6 +69,8 @@
   aplikacja pokazywała go tam jako uszkodzony lub brakujący. Już tego nie robi.
 * **Plik licencji ma własną ikonę:** plik `.mvxlic` wygląda teraz jak strona z ikoną Mimvox i złotą pieczęcią. Dwukrotne
   kliknięcie otwiera go w Mimvox, tak jak wcześniej.
+* **Krótsza kolejka:** każda pozycja pokazuje jeden wiersz swojego tekstu, a naciśnięcie tekstu pokazuje całość.
+  Ukończone zadania są pogrupowane według dnia zakończenia, najnowsze na początku.
 * **Przyciski zostają na swoim miejscu:** **Autoodtwarzanie** zachowuje szerokość, gdy je przełączasz. W częściach
   **Mowa**, **Książka** i **Montaż** przyciski stoją obok swojego tekstu i przechodzą pod niego tylko w małym oknie.
 * **Dla programów i asystentów AI:** `book.take` wstawia gotowy plik rozdziału do książki, a `book.settings` przyjmuje

@@ -17,6 +17,10 @@
 * **Bulutta yapılan seslendirmelerde henüz arka plan müziği yok:** müziği korumak için seslendirmeyi kendi
   bilgisayarınızda yapın. Bulutta bir seslendirme için bilgisayarınızda ses modeli veya **Çeviri** modülü gerekmez;
   Ukraynaca seslendirmede **Otomatik** dots.tts modelini seçer.
+* **Buluta gönderilen işin nerede olduğunu görürsünüz:** sonucu gelene kadar **Konuşma** ve **Düzenleme** ekranlarında
+  **Sonuçlar** bölümünün ilk satırıdır, kitaplarda ise **Kitaplarınız** bölümünün üstünde durur. Satır, işin durumunu,
+  bloke edilen kredileri ve ne kadar ilerlediğini gösterir. Aynı metin veya dosya zaten yoldayken düğmede **Yeniden
+  gönder** yazar, çünkü iki kez yapılır ve iki kez ödenir.
 * **ZONOS3-Small, çok büyük ekran kartları için bir ses modeli:** üreticisine göre 70 dilin hepsini konuşur ve Ticari
   modda çalışır. Linux ve NVIDIA H100 sınıfı bir ekran kartı gerektirir; bu yüzden çoğu bilgisayar onu çalıştıramaz, ama
   bulut çalıştırır. Çalışamadığı yerde listelerde soluk görünür. **Model** listesinin sonundadır, **Çok ağır** olarak
@@ -68,6 +72,8 @@
   başarısız veya eksik olarak gösteriyordu. Artık göstermiyor.
 * **Lisans dosyasının kendi simgesi var:** `.mvxlic` dosyası artık Mimvox simgeli ve altın mühürlü bir sayfa olarak
   görünür. Çift tıklama onu eskisi gibi Mimvox'ta açar.
+* **Daha kısa bir kuyruk:** her iş metninin tek satırını gösterir, metne basınca tamamı görünür. Biten işler bittikleri
+  güne göre gruplanır, en yeniler önce gelir.
 * **Düğmeler yerinde kalır:** **Otomatik oynatma** değiştirildiğinde genişliğini korur. **Konuşma**, **Kitap** ve
   **Düzenleme** içinde düğmeler metinlerinin yanında durur ve yalnızca küçük bir pencerede altına geçer.
 * **Programlar ve yapay zekâ asistanları için:** `book.take` bitmiş bir bölüm dosyasını kitaba koyar, `book.settings`

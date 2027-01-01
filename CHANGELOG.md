@@ -16,6 +16,10 @@
 * **Dubs in the cloud have no background music yet:** to keep the music, make the dub on your own computer. In the cloud
   a dub needs no voice model and no **Translation** module on your computer, and for a dub into Ukrainian **Auto** takes
   dots.tts.
+* **You see where a job sent to the cloud is:** it is the first row of **Results** in **Speak** and **Edit**, and stands
+  above **Your books** in **Book**, until its result is there. The row shows its state, the credits held for it and how
+  far it is. While the same text or file is on its way, the button says **Send again**, because it would be made and
+  paid for twice.
 * **ZONOS3-Small, a voice model for very large graphics cards:** it speaks all 70 languages by its maker's list and
   works in Commercial mode. It needs Linux and a graphics card of the NVIDIA H100 class, so most computers cannot run
   it, but the cloud can. Where it cannot run, the lists show it greyed out. It is the last one in the **Model** list,
@@ -65,6 +69,8 @@
   there as failed or missing. It no longer does.
 * **The licence file has its own icon:** a `.mvxlic` file now shows as a page with the Mimvox icon and a gold seal. A
   double click opens it in Mimvox, as before.
+* **A shorter Queue:** every row shows one line of its text, and a press on the text shows all of it. Finished jobs are
+  grouped by the day they ended, the newest first.
 * **Buttons keep their place:** **Autoplay** keeps its width when you switch it. In **Speak**, **Book** and **Edit** the
   buttons stay beside the words about them, and go under them only in a small window.
 * **For programs and AI assistants:** `book.take` puts a finished chapter file into a book, and `book.settings` takes

@@ -17,6 +17,10 @@
 * **I doppiaggi fatti nel cloud non hanno ancora la musica di sottofondo:** per mantenerla, fai il doppiaggio sul tuo
   computer. Nel cloud un doppiaggio non ha bisogno né di un modello vocale né del modulo **Traduzione** sul tuo
   computer, e per un doppiaggio in ucraino **Auto** prende dots.tts.
+* **Vedi a che punto è un lavoro inviato al cloud:** finché non arriva il risultato, è la prima riga di **Risultati** in
+  **Parla** e **Modifica**, e per i libri sta sopra **I tuoi libri**. La riga mostra il suo stato, i crediti bloccati e
+  l'avanzamento. Mentre lo stesso testo o file è già in viaggio, il pulsante dice **Invia di nuovo**, perché verrebbe
+  creato e pagato due volte.
 * **ZONOS3-Small, un modello vocale per schede grafiche molto grandi:** parla tutte le 70 lingue secondo il suo
   produttore e funziona in modalità commerciale. Richiede Linux e una scheda grafica di classe NVIDIA H100, quindi la
   maggior parte dei computer non può eseguirlo, ma il cloud sì. Dove non può funzionare, negli elenchi appare in grigio.
@@ -71,6 +75,8 @@
   l'app lì lo mostrava come guasto o mancante. Ora non più.
 * **Il file di licenza ha una sua icona:** un file `.mvxlic` ora appare come una pagina con l'icona di Mimvox e un
   sigillo dorato. Un doppio clic lo apre in Mimvox, come prima.
+* **Una coda più corta:** ogni riga mostra una sola riga del suo testo, e premendo il testo lo vedi tutto. I lavori
+  completati sono raggruppati per il giorno in cui sono finiti, prima i più recenti.
 * **I pulsanti restano al loro posto:** **Autoplay** mantiene la sua larghezza quando lo cambi. In **Parla**, **Libro**
   e **Modifica** i pulsanti stanno accanto al loro testo e passano sotto solo in una finestra piccola.
 * **Per programmi e assistenti IA:** `book.take` mette in un libro il file di un capitolo finito, e `book.settings`

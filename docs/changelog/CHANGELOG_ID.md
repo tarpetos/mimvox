@@ -17,6 +17,10 @@
 * **Sulih suara dari cloud belum memiliki musik latar:** untuk mempertahankan musiknya, buat sulih suara di komputer
   Anda sendiri. Di cloud, sulih suara tidak memerlukan model suara maupun modul **Terjemahan** di komputer Anda, dan
   untuk sulih suara ke bahasa Ukraina **Otomatis** memakai dots.tts.
+* **Anda melihat sampai di mana tugas yang dikirim ke cloud:** sampai hasilnya ada, tugas itu menjadi baris pertama di
+  **Hasil** pada **Bicara** dan **Sunting**, dan untuk buku berada di atas **Buku Anda**. Baris itu menunjukkan
+  statusnya, kredit yang ditahan untuknya, dan kemajuannya. Selama teks atau file yang sama sedang dalam perjalanan,
+  tombolnya bertuliskan **Kirim lagi**, karena akan dibuat dan dibayar dua kali.
 * **ZONOS3-Small, model suara untuk kartu grafis yang sangat besar:** menurut pembuatnya, model ini berbicara dalam
   semua 70 bahasa, dan berfungsi dalam mode Komersial. Model ini memerlukan Linux dan kartu grafis sekelas NVIDIA H100,
   jadi kebanyakan komputer tidak bisa menjalankannya, tetapi cloud bisa. Di komputer yang tidak bisa menjalankannya,
@@ -72,6 +76,8 @@
   dan aplikasi menampilkannya di sana sebagai gagal atau hilang. Kini tidak lagi.
 * **Berkas lisensi punya ikon sendiri:** berkas `.mvxlic` kini tampil sebagai halaman dengan ikon Mimvox dan segel emas.
   Klik dua kali membukanya di Mimvox, seperti sebelumnya.
+* **Antrean yang lebih ringkas:** setiap baris menampilkan satu baris teksnya, dan menekan teks itu menampilkan
+  semuanya. Tugas yang selesai dikelompokkan menurut hari selesainya, yang terbaru lebih dulu.
 * **Tombol tetap di tempatnya:** **Putar otomatis** tetap sama lebarnya saat Anda mengubahnya. Di **Bicara**, **Buku**,
   dan **Sunting**, tombol berada di samping teksnya dan pindah ke bawahnya hanya di jendela kecil.
 * **Untuk program dan asisten AI:** `book.take` memasukkan berkas bab yang sudah jadi ke dalam buku, dan `book.settings`

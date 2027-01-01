@@ -17,6 +17,10 @@
 * **Les doublages faits dans le cloud n'ont pas encore de musique de fond :** pour garder la musique, faites le doublage
   sur votre ordinateur. Dans le cloud, un doublage n'a besoin ni d'un modèle vocal ni du module **Traduction** sur votre
   ordinateur, et pour un doublage en ukrainien **Auto** prend dots.tts.
+* **Vous voyez où en est une tâche envoyée dans le cloud :** tant que son résultat n'est pas là, elle est la première
+  ligne de **Résultats** dans **Parler** et **Montage**, et se trouve au-dessus de **Vos livres** pour un livre. La
+  ligne montre son état, les crédits bloqués pour elle et son avancement. Tant que le même texte ou fichier est en
+  route, le bouton indique **Renvoyer**, car il serait créé et payé deux fois.
 * **ZONOS3-Small, un modèle vocal pour les très grandes cartes graphiques :** il parle les 70 langues selon son créateur
   et fonctionne en mode commercial. Il lui faut Linux et une carte graphique de la classe NVIDIA H100 : la plupart des
   ordinateurs ne peuvent donc pas l'exécuter, mais le cloud le peut. Là où il ne peut pas fonctionner, il est grisé dans
@@ -74,6 +78,8 @@
   l'application l'y affichait comme défaillant ou manquant. Ce n'est plus le cas.
 * **Le fichier de licence a sa propre icône :** un fichier `.mvxlic` s'affiche maintenant comme une page avec l'icône de
   Mimvox et un sceau doré. Un double-clic l'ouvre dans Mimvox, comme avant.
+* **Une file plus courte :** chaque élément montre une ligne de son texte, et un clic sur le texte l'affiche en entier.
+  Les tâches terminées sont groupées par jour de fin, les plus récentes d'abord.
 * **Les boutons restent à leur place :** **Lecture auto** garde sa largeur quand vous la basculez. Dans **Parler**,
   **Livre** et **Montage**, les boutons restent à côté de leur texte et ne passent en dessous que dans une petite
   fenêtre.

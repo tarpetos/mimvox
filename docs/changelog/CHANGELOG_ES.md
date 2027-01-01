@@ -17,6 +17,10 @@
 * **Los doblajes hechos en la nube aún no llevan música de fondo:** para conservar la música, haz el doblaje en tu
   ordenador. En la nube, un doblaje no necesita ningún modelo de voz ni el módulo **Traducción** en tu ordenador, y para
   un doblaje al ucraniano **Auto** elige dots.tts.
+* **Ves dónde está un trabajo enviado a la nube:** hasta que llega su resultado, es la primera fila de **Resultados** en
+  **Hablar** y **Editar**, y en los libros aparece encima de **Tus libros**. La fila muestra su estado, los créditos
+  retenidos y cuánto lleva hecho. Mientras el mismo texto o archivo está en camino, el botón dice **Enviar otra vez**,
+  porque se haría y se pagaría dos veces.
 * **ZONOS3-Small, un modelo de voz para tarjetas gráficas muy grandes:** habla los 70 idiomas según su creador y
   funciona en el modo comercial. Necesita Linux y una tarjeta gráfica de la clase NVIDIA H100, así que la mayoría de los
   ordenadores no puede ejecutarlo, pero la nube sí. Donde no puede funcionar, aparece atenuado en las listas. Es el
@@ -69,6 +73,8 @@
   mostraba allí como fallido o ausente. Ya no lo hace.
 * **El archivo de licencia tiene su propio icono:** un archivo `.mvxlic` se muestra ahora como una página con el icono
   de Mimvox y un sello dorado. Un doble clic lo abre en Mimvox, como antes.
+* **Una cola más corta:** cada fila muestra una línea de su texto, y al pulsar el texto se ve entero. Los trabajos
+  terminados se agrupan por el día en que acabaron, primero los más recientes.
 * **Los botones se quedan en su sitio:** **Autoplay** mantiene su ancho cuando lo cambias. En **Hablar**, **Libro** y
   **Editar** los botones quedan junto a su texto y solo pasan debajo en una ventana pequeña.
 * **Para programas y asistentes de IA:** `book.take` pone un archivo de capítulo terminado en un libro, y

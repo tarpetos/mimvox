@@ -16,6 +16,10 @@
 * **Dabing z cloudu zatím nemá hudbu v pozadí:** chcete-li hudbu zachovat, udělejte dabing na svém počítači. V cloudu
   dabing nepotřebuje na vašem počítači hlasový model ani modul **Překlad** a pro dabing do ukrajinštiny **Auto** zvolí
   dots.tts.
+* **Vidíte, kde je úloha odeslaná do cloudu:** dokud nemá výsledek, je prvním řádkem v části **Výsledky** na obrazovkách
+  **Řeč** a **Úpravy** a u knih stojí nad částí **Vaše knihy**. Řádek ukazuje její stav, kredity, které jsou pro ni
+  zablokované, a jak je daleko. Když je stejný text nebo soubor už na cestě, na tlačítku je **Odeslat znovu**, protože
+  by se vytvořil a zaplatil dvakrát.
 * **ZONOS3-Small, hlasový model pro velmi velké grafické karty:** podle svého výrobce mluví všemi 70 jazyky a funguje v
   komerčním režimu. Potřebuje Linux a grafickou kartu třídy NVIDIA H100, takže ho většina počítačů nespustí, ale cloud
   ano. Tam, kde běžet nemůže, je v seznamech zašedlý. V seznamu **Model** je poslední, s označením **Velmi náročný**, a
@@ -64,6 +68,8 @@
   ukazovala jako nefunkční nebo chybějící. Teď už ne.
 * **Soubor s licencí má vlastní ikonu:** soubor `.mvxlic` se teď zobrazuje jako stránka s ikonou Mimvoxu a zlatou
   pečetí. Dvojklik ho otevře v Mimvoxu, stejně jako dřív.
+* **Kratší fronta:** každý řádek ukazuje jeden řádek svého textu a po stisknutí textu se zobrazí celý. Hotové úlohy jsou
+  seskupené podle dne, kdy skončily, nejnovější jsou první.
 * **Tlačítka zůstávají na svém místě:** **Autopřehrávání** si při přepnutí zachová šířku. V částech **Řeč**, **Kniha** a
   **Úpravy** stojí tlačítka vedle svého textu a pod něj přejdou jen v malém okně.
 * **Pro programy a AI asistenty:** `book.take` vloží do knihy hotový soubor kapitoly a `book.settings` přijímá `skip`,

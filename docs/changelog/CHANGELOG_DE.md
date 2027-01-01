@@ -17,6 +17,10 @@
 * **Vertonungen aus der Cloud haben noch keine Hintergrundmusik:** Um die Musik zu behalten, vertonen Sie auf Ihrem
   eigenen Computer. In der Cloud braucht eine Vertonung kein Stimmmodell und kein Modul **Übersetzung** auf Ihrem
   Computer, und für Vertonungen ins Ukrainische nimmt **Auto** dots.tts.
+* **Sie sehen, wo ein Auftrag in der Cloud gerade ist:** Bis sein Ergebnis da ist, steht er als erste Zeile unter
+  **Ergebnisse** in **Sprechen** und **Bearbeitung**, bei Büchern über **Ihre Bücher**. Die Zeile zeigt seinen Stand,
+  die dafür reservierten Credits und wie weit er ist. Solange derselbe Text oder dieselbe Datei unterwegs ist, heißt die
+  Schaltfläche **Erneut senden**, denn es würde zweimal erstellt und bezahlt.
 * **ZONOS3-Small, ein Stimmmodell für sehr große Grafikkarten:** Es spricht laut Hersteller alle 70 Sprachen und
   funktioniert im kommerziellen Modus. Es braucht Linux und eine Grafikkarte der Klasse NVIDIA H100; die meisten
   Computer können es daher nicht ausführen, die Cloud schon. Wo es nicht laufen kann, ist es in den Listen ausgegraut.
@@ -70,6 +74,8 @@
   und die App zeigte es dort als ausgefallen oder fehlend an. Das tut sie nicht mehr.
 * **Die Lizenzdatei hat ein eigenes Symbol:** Eine `.mvxlic`-Datei erscheint jetzt als Seite mit dem Mimvox-Symbol und
   einem goldenen Siegel. Ein Doppelklick öffnet sie wie bisher in Mimvox.
+* **Eine kürzere Warteschlange:** Jeder Eintrag zeigt eine Zeile seines Textes, und ein Klick auf den Text zeigt ihn
+  ganz. Fertige Aufträge sind nach dem Tag geordnet, an dem sie endeten, die neuesten zuerst.
 * **Schaltflächen bleiben an ihrem Platz:** **Autoplay** behält beim Umschalten seine Breite. Unter **Sprechen**,
   **Buch** und **Bearbeitung** stehen die Schaltflächen neben ihrem Text und rutschen nur in einem kleinen Fenster
   darunter.
