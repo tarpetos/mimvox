@@ -565,7 +565,7 @@
         "=Finishing"
        ],
        "name": "Steps",
-       "what": "A tick is a finished step and a blue dot is the current one. Parts that are already installed are skipped.",
+       "what": "A check mark is a finished step and a blue dot is the current one. Parts that are already installed are skipped.",
        "more": "install#modules"
       },
       {

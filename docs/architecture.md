@@ -391,7 +391,7 @@ grow with the length; cancel is checked per segment; progress per segment), and 
 
 - `remove_music` decides per file: `true` (every file), `false`, or `"auto"` (a video file whose SNR is under 35 dB,
   when the engine runs on CUDA and no training holds the GPU). The app sends the Voices checkbox (remembered in
-  `settings.json`, ticked by default on CUDA); Record sends the remembered choice or nothing.
+  `settings.json`, selected by default on CUDA); Record sends the remembered choice or nothing.
 - It never fails a job: without the weights, or when the worker fails, the files are used as decoded, and the done event
   says why (`music_removed`, `music_reason`).
 - On the GPU it is fast (45 s of audio in 1.5 s, 1.4 GB peak VRAM on an RTX 4070), so it fits next to OmniVoice and

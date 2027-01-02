@@ -5,7 +5,7 @@ import re
 
 _LOWER = "[" + "".join(filter(str.islower, map(chr, [*range(0x61, 0x590), *range(0x1E00, 0x2000)]))) + "]"
 
-# An abbreviation's full stop that also ends the sentence.
+# An abbreviation's period that also ends the sentence.
 _ENDS = r"(?P<end>(?=\s*$|\s+[A-ZÀ-ÞĀ-ſА-ЯЁІЎ]))?"
 
 _DOT_GROUPS = frozenset(
@@ -432,7 +432,7 @@ def _dates(text, lang, words):
 
 
 def _marked_ordinals(text, lang, words):
-    """Ordinals with a mark: 2e, 3º, 5:e and, where a full stop makes an ordinal, "20." before a word."""
+    """Ordinals with a mark: 2e, 3º, 5:e and, where a period makes an ordinal, "20." before a word."""
 
     def said(n, fem=False):
         out = _ordinal(int(n), lang, words) or n

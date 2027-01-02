@@ -1431,7 +1431,7 @@ fn oldest(s: &AppState, of: impl Fn(&Item) -> bool) -> Option<f64> {
     s.queue.items.iter().filter(|i| of(i)).map(|i| i.added).reduce(f64::min)
 }
 
-/// The line asks the same question the other way round, so exactly one of the two has the turn: of two added at once,
+/// The line asks the same question the other way around, so exactly one of the two has the turn: of two added at once,
 /// the line's goes.
 fn line_goes_first(s: &AppState) -> bool {
     api::line_waits_since(s).is_some_and(|job| waits_since(s).is_some_and(|own| job <= own))

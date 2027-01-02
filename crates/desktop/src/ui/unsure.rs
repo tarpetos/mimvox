@@ -186,7 +186,7 @@ fn current(s: &AppState) -> Option<&Unsure> {
     s.book.draft.as_ref().map(|d| &d.unsure).filter(of_now)
 }
 
-/// The places of the ticked chapters, each with its chapter; the same words twice are one place.
+/// The places of the selected chapters, each with its chapter; the same words twice are one place.
 fn places(s: &AppState) -> Vec<(usize, &Place)> {
     let (Some(d), Some(unsure)) = (s.book.draft.as_ref(), current(s)) else { return Vec::new() };
     let mut met = HashSet::new();
@@ -197,15 +197,15 @@ fn places(s: &AppState) -> Vec<(usize, &Place)> {
         .collect()
 }
 
-/// The ticked chapters checked, and all of them.
+/// The selected chapters checked, and all of them.
 fn checked(s: &AppState) -> (usize, usize) {
     let Some(d) = s.book.draft.as_ref() else { return (0, 0) };
     let unsure = current(s);
-    let ticked = d.chapters.iter().filter(|c| c.include);
-    (ticked.clone().filter(|c| unsure.is_some_and(|u| u.of(chapter_key(c)).is_some())).count(), ticked.count())
+    let selected = d.chapters.iter().filter(|c| c.include);
+    (selected.clone().filter(|c| unsure.is_some_and(|u| u.of(chapter_key(c)).is_some())).count(), selected.count())
 }
 
-/// The share of the ticked text that is checked.
+/// The share of the selected text that is checked.
 fn progress(s: &AppState) -> f32 {
     let (Some(d), unsure, begun) = (s.book.draft.as_ref(), current(s), &s.book.unsure.begun) else { return 0.0 };
     let (mut seen, mut all) = (0, 0);
@@ -575,7 +575,7 @@ mod tests {
         s.shell.normox_unsure = s.shell.normox_languages.clone();
         s.shell.asked = Some(Vec::new());
         let chapters = &mut s.book.draft.as_mut().unwrap().chapters;
-        chapters.truncate(3); // the first one is not ticked
+        chapters.truncate(3); // the first one is not selected
         s
     }
 
@@ -597,7 +597,7 @@ mod tests {
     }
 
     #[test]
-    fn the_ticked_chapters_are_checked_one_after_another_and_once() {
+    fn the_selected_chapters_are_checked_one_after_another_and_once() {
         let mut s = state();
         open(&mut s);
         assert_eq!(s.shell.asked.as_ref().unwrap().len(), 1);

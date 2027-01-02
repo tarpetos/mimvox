@@ -443,7 +443,7 @@ class WorkerClient:
         return cur is None or bool((await asyncio.wait({cur.done}, timeout=timeout))[0])
 
     def cancel_current(self, op: str | None = None, when: Callable[[dict[str, Any]], bool] | None = None) -> None:
-        """Its caller gets ``WorkerCancelled``, or the result if the op cannot stop any more."""
+        """Its caller gets ``WorkerCancelled``, or the result if the op cannot stop anymore."""
         cur = self.current
         if (
             cur is not None

@@ -1915,7 +1915,7 @@ fn engine_help(
     }
 }
 
-/// An engine message (lower case, no full stop) as a sentence.
+/// An engine message (lower case, no period) as a sentence.
 pub fn sentence(message: &str) -> String {
     let mut chars = message.trim().chars();
     let mut out: String = chars.next().map(|c| c.to_uppercase().chain(chars).collect()).unwrap_or_default();

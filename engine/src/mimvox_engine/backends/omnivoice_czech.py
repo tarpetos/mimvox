@@ -4,7 +4,7 @@ import re
 
 _UP = "A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ"
 _LOW = "a-záčďéěíňóřšťúůýž"
-# An abbreviation's full stop that also ends the sentence.
+# An abbreviation's period that also ends the sentence.
 _END = rf"(?P<end>(?=[\"“”»)]*\s*$|[\"“”»)]*\s+[\"„«(]*[{_UP}]))?"
 
 _GEN = "do|od|z|ze|bez|u|během|kolem|okolo|podle|dle|včetně|kromě|vedle|uprostřed|ohledně|místo"
@@ -83,7 +83,7 @@ def _any(names):
 _UNIT = rf"(?:(?:{_any(set(_UNITS) - {'s'})})(?![\w²³])|s(?=[,;)/]|\.?\s*$|\.\s+[{_UP}]))"
 _RATE = rf"(?:\s?/\s?(?P<per>{_any(u for u in _UNITS if ' ' not in u)})(?![\w²³]))?"
 
-# The whole text of the abbreviation -> words. These may end a sentence, and then the full stop stays.
+# The whole text of the abbreviation -> words. These may end a sentence, and then the period stays.
 _LAST = [
     (r"(?:a\s)?(?:atd|t\.\s?d)\.", "a tak dále"),
     (r"(?:a\s)?apod\.", "a podobně"),

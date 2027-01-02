@@ -47,7 +47,7 @@ pub struct ReceiverState {
     confirm_new_code: bool,
     /// How often a new code was asked for in this run: each time turns the icon once more.
     renewed: u16,
-    /// The copy icon is a tick until then, on the app's clock.
+    /// The copy icon is a check mark until then, on the app's clock.
     copied_until: Option<f64>,
     /// A computer has connected at least once: a firewall whose rules cannot be read is not in the way.
     reached: bool,
@@ -146,7 +146,7 @@ fn choose(s: &mut AppState, on: bool) {
     setuprun::measure_again(s);
 }
 
-/// The model that Auto takes for most languages is ticked first; one is enough to help.
+/// The model that Auto takes for most languages is selected first; one is enough to help.
 fn others() -> Vec<String> {
     const FIRST: &str = "zonos";
     let parts = setuprun::COMPONENTS.iter().map(|c| c.id);
@@ -1101,15 +1101,15 @@ mod tests {
     }
 
     #[test]
-    fn first_setup_of_a_receiver_offers_what_helps_and_ticks_one_model() {
+    fn first_setup_of_a_receiver_offers_what_helps_and_selects_one_model() {
         let mut s = AppState::default();
         super::super::onboarding::base(&mut s);
         let normal = s.setup.left_out.clone();
         choose(&mut s, true);
-        let ticked = |s: &AppState| -> Vec<&str> {
+        let selected = |s: &AppState| -> Vec<&str> {
             setuprun::COMPONENTS.iter().map(|c| c.id).filter(|id| !s.setup.left_out.iter().any(|x| x == id)).collect()
         };
-        assert_eq!(ticked(&s), ["speech", "zonos"]);
+        assert_eq!(selected(&s), ["speech", "zonos"]);
         let offered: Vec<_> = setuprun::COMPONENTS.iter().map(|c| c.id).filter(|id| needs(id)).collect();
         assert_eq!(offered, ["voxcpm", "chatterbox", "zonos", "dots", "qwen", "training"]);
         choose(&mut s, false);

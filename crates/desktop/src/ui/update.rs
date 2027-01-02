@@ -1086,7 +1086,7 @@ mod tests {
     #[test]
     fn summary_is_the_first_bullet() {
         let notes =
-            "\n* **Romanian:** Speak, Book and Redub now offer Romanian.\n* **Player:** no Stop button any more.\n";
+            "\n* **Romanian:** Speak, Book and Redub now offer Romanian.\n* **Player:** no Stop button anymore.\n";
         assert_eq!(summary(notes).as_deref().map(|s| s.starts_with("Romanian: Speak, Book and Redub")), Some(true));
         assert_eq!(inline("a [b](c) [d e"), "a b [d e");
     }

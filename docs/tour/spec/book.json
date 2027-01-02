@@ -18,7 +18,7 @@
             },
             {
               "sel": "book-open-other",
-              "what": "Opens another book. This one stays in **Your books**, with your chapters, names and ticks.",
+              "what": "Opens another book. This one stays in **Your books**, with your chapters, names and check marks.",
               "more": "books#your-books"
             },
             {
@@ -29,7 +29,7 @@
             {
               "sel": "book-totals",
               "name": "Totals",
-              "what": "The ticked chapters, their words, about how long the audio will be and how long it takes to make. Until this computer has read a first chapter, the time can say **After chapter 1**.",
+              "what": "The selected chapters, their words, about how long the audio will be and how long it takes to make. Until this computer has read a first chapter, the time can say **After chapter 1**.",
               "more": "books#chapters"
             }
           ]
@@ -43,13 +43,13 @@
                 "book-select-all-label"
               ],
               "name": "Select all",
-              "what": "Ticks every chapter. When all are ticked, it says **Deselect all** and unticks them.",
+              "what": "Selects every chapter. When all are selected, it says **Deselect all** and deselects them.",
               "more": "books#chapters"
             },
             {
               "sel": "~book-inc\\d+",
               "name": "Include",
-              "what": "Tick the chapters to read. Untick what you do not want, such as a table of contents or notes.",
+              "what": "Select the chapters to read. Deselect what you do not want, such as a table of contents or notes.",
               "more": "books#chapters"
             },
             {
@@ -73,7 +73,7 @@
             {
               "sel": "~book-remove\\d+",
               "name": "Remove",
-              "what": "Takes the chapter out of the book here, with no undo. The file you opened stays as it is. To skip a chapter but keep it in the list, untick it.",
+              "what": "Takes the chapter out of the book here, with no undo. The file you opened stays as it is. To skip a chapter but keep it in the list, deselect it.",
               "more": "books#chapters"
             }
           ]
@@ -109,7 +109,7 @@
             },
             {
               "sel": "book-start",
-              "what": "Reads the ticked chapters. While something else is being made or waits, the button says **Add to queue**. It is grayed out while something is missing, and the line beside it says what.",
+              "what": "Reads the selected chapters. While something else is being made or waits, the button says **Add to queue**. It is grayed out while something is missing, and the line beside it says what.",
               "go": "book-reading"
             }
           ]
@@ -162,7 +162,7 @@
             },
             {
               "sel": "=Also make an M4B audiobook",
-              "what": "Adds one file with chapter marks, for audiobook players. It is made when all the ticked chapters are read.",
+              "what": "Adds one file with chapter marks, for audiobook players. It is made when all the selected chapters are read.",
               "more": "books#output"
             },
             {
@@ -431,7 +431,7 @@
             },
             {
               "sel": "book-find-go",
-              "what": "A language model on your computer reads the ticked chapters and finds who says each line. On an RTX 4070 a novel takes about 15 to 20 minutes. No speech is made meanwhile.",
+              "what": "A language model on your computer reads the selected chapters and finds who says each line. On an RTX 4070 a novel takes about 15 to 20 minutes. No speech is made meanwhile.",
               "go": "book-voices"
             }
           ]
@@ -536,7 +536,7 @@
             },
             {
               "sel": "book-find-again",
-              "what": "Searches the ticked chapters anew, also those searched before. Use it when lines are read in the wrong voice, best with **Careful**.",
+              "what": "Searches the selected chapters anew, also those searched before. Use it when lines are read in the wrong voice, best with **Careful**.",
               "more": "character-voices#correct"
             },
             {
@@ -590,7 +590,7 @@
             },
             {
               "sel": "book-start",
-              "what": "Reads the ticked chapters with these voices.",
+              "what": "Reads the selected chapters with these voices.",
               "go": "book-reading"
             }
           ]
@@ -849,7 +849,7 @@
                 33
               ],
               "name": "Unsure places",
-              "what": "This line shows while Normox is on and the book is in one of 11 languages. The **Check** button at its right end searches the ticked chapters and opens this list.",
+              "what": "This line shows while Normox is on and the book is in one of 11 languages. The **Check** button at its right end searches the selected chapters and opens this list.",
               "more": "books#numbers"
             }
           ]
@@ -860,7 +860,7 @@
             {
               "sel": "unsure-count",
               "name": "How many",
-              "what": "While it searches, how many chapters are checked. Then how many places were found in the ticked chapters, and for how many you chose a reading. The list does not hold every mistake: Normox can also be wrong where it is sure.",
+              "what": "While it searches, how many chapters are checked. Then how many places were found in the selected chapters, and for how many you chose a reading. The list does not hold every mistake: Normox can also be wrong where it is sure.",
               "more": "books#numbers"
             },
             {
@@ -950,7 +950,7 @@
             {
               "sel": "book-state0",
               "name": "Read",
-              "what": "The green tick marks a chapter that is read. Its file is already in the folder of the book.",
+              "what": "A green check mark shows a chapter that is read. Its file is already in the folder of the book.",
               "more": "books#progress"
             },
             {
@@ -1036,7 +1036,7 @@
             {
               "sel": "~book-inc\\d+",
               "name": "Include",
-              "what": "You can untick chapters now, and the book goes on without them. Tick more to add them.",
+              "what": "You can deselect chapters now, and the book goes on without them. Select more to add them.",
               "more": "books#pause"
             },
             {
@@ -1069,7 +1069,7 @@
               "more": "books#read-again"
             },
             {
-              "sel": "n~The ticked chapters not read yet.*",
+              "sel": "n~The selected chapters not read yet.*",
               "name": "What happens next",
               "what": "Says which chapters are not read yet and what the M4B still waits for.",
               "more": "books#m4b-missing"
@@ -1093,7 +1093,7 @@
       "area": "Book",
       "title": "A finished book",
       "scene": "book_finished_other_voice",
-      "about": "All ticked chapters are read. Here another voice was chosen afterward, so the whole book can be read again in it.",
+      "about": "All selected chapters are read. Here another voice was chosen afterward, so the whole book can be read again in it.",
       "ignore": [
         "speak-mode-.*",
         "book-open-other",
@@ -1128,7 +1128,7 @@
             {
               "sel": "~book-redo\\d+",
               "name": "Read this chapter again",
-              "what": "Reads one chapter again with the voices chosen now, and replaces its file. The old file is deleted when the reading of the chapter starts. An M4B is made again at the end if it is ticked.",
+              "what": "Reads one chapter again with the voices chosen now, and replaces its file. The old file is deleted when the reading of the chapter starts. An M4B is made again at the end if it is selected.",
               "more": "books#read-again"
             },
             {
@@ -1160,14 +1160,14 @@
               "more": "books#read-again"
             },
             {
-              "sel": "n~The ticked chapters are read.*",
+              "sel": "n~The selected chapters are read.*",
               "name": "Nothing left to read",
-              "what": "All ticked chapters are read. **Open folder** shows near **Read the book**, or beside **Read all 9 chapters again** when that is there. It needs a finished chapter file, and it is hidden while the book is read. This picture is without files, so it is missing here.",
+              "what": "All selected chapters are read. **Open folder** shows near **Read the book**, or beside **Read all 9 chapters again** when that is there. It needs a finished chapter file, and it is hidden while the book is read. This picture is without files, so it is missing here.",
               "more": "books#output"
             },
             {
               "sel": "book-start",
-              "what": "Grayed out while all ticked chapters are read. Tick a chapter that is not read yet, and it goes into the same book and folder.",
+              "what": "Grayed out while all selected chapters are read. Select a chapter that is not read yet, and it goes into the same book and folder.",
               "more": "books#more-chapters"
             }
           ]
@@ -1434,7 +1434,7 @@
             "book-chapters"
           ],
           "title": "Choose the chapters",
-          "text": "Untick what you do not want read, such as a table of contents or notes. Click a title to rename it. The buttons at the right join a chapter with the next, split it in two or remove it. The totals above show about how long the audio will be.\nIf the book came in as one long chapter, press **Split automatically**, which then stands under the totals.",
+          "text": "Deselect what you do not want read, such as a table of contents or notes. Click a title to rename it. The buttons at the right join a chapter with the next, split it in two or remove it. The totals above show about how long the audio will be.\nIf the book came in as one long chapter, press **Split automatically**, which then stands under the totals.",
           "more": "books#chapters"
         },
         {
@@ -1479,7 +1479,7 @@
             "book-progress"
           ],
           "title": "Watch it and listen",
-          "text": "This line shows the chapter being read and when the book will be ready. A finished chapter has a green tick and a play button, so you can check the voice at once.\nIf a chapter does not sound right, press ↻ beside it to have it read again. The new file replaces the old one.",
+          "text": "This line shows the chapter being read and when the book will be ready. A finished chapter has a green check mark and a play button, so you can check the voice at once.\nIf a chapter does not sound right, press ↻ beside it to have it read again. The new file replaces the old one.",
           "more": "books#progress"
         },
         {
@@ -1506,7 +1506,7 @@
             "book-chapters"
           ],
           "title": "Play the book and find its files",
-          "text": "Press play beside a chapter: the next one follows by itself.\nThe files are in your data folder, in outputs/books/ and the title of the book: one file per chapter, and the M4B if you ticked it. **Open folder** takes you there. It shows near **Read the book** as soon as one chapter is read, except while the book is being read. This picture is without files, so the button is missing here.",
+          "text": "Press play beside a chapter: the next one follows by itself.\nThe files are in your data folder, in outputs/books/ and the title of the book: one file per chapter, and the M4B if you selected it. **Open folder** takes you there. It shows near **Read the book** as soon as one chapter is read, except while the book is being read. This picture is without files, so the button is missing here.",
           "more": "books#output"
         }
       ]

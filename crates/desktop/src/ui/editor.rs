@@ -254,7 +254,7 @@ impl Editor {
         }
     }
 
-    /// What the engine mixes for it; `None` when it is not there any more.
+    /// What the engine mixes for it; `None` when it is not there anymore.
     fn edit_of(&self, what: &Heard) -> Option<Vec<TrackEdit>> {
         let p = self.project.as_ref()?;
         let alone = |clips: Vec<Clip>| vec![TrackEdit { muted: false, clips: clips.iter().map(Clip::wire).collect() }];

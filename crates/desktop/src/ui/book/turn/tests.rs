@@ -845,7 +845,7 @@ fn resume_of_a_finished_book_ends_as_done() {
     }
 }
 
-/// Every chapter of Moby is read, one more is ticked and waits behind a text.
+/// Every chapter of Moby is read, one more is selected and waits behind a text.
 fn more_chapters_wait() -> AppState {
     let mut s = paused();
     let b = s.book.project.as_mut().unwrap();
@@ -1046,7 +1046,7 @@ fn both_resume_buttons_send_what_the_book_screen_shows() {
 }
 
 #[test]
-fn resume_finishes_a_book_whose_ticked_chapters_are_read() {
+fn resume_finishes_a_book_whose_selected_chapters_are_read() {
     for press in [Screen::Speak, Screen::Queue] {
         let mut s = paused_by_anna();
         let rows = &mut s.book.project.as_mut().unwrap().chapter_list;
@@ -1271,7 +1271,7 @@ fn a_book_stopped_while_its_m4b_is_made_is_finished_by_both_buttons() {
         }
         s.shell.active_voice = Some("boris".into());
         let (said, _, s) = both(s, Some(press));
-        assert!(!said.contains(&t("book.all_ticked_read")) && !said.contains(&says(&["Boris"])), "{said:?}");
+        assert!(!said.contains(&t("book.all_selected_read")) && !said.contains(&says(&["Boris"])), "{said:?}");
         let sent = sent(&s, "book.resume");
         assert_eq!((&sent["id"], &sent["m4b"]), (&json!(BOOK), &json!(s.book.m4b)));
         assert!(sent.get("voice_id").is_none(), "nothing is read, so the book keeps its voice: {sent}");
@@ -1726,8 +1726,8 @@ fn a_refused_reread_says_why_and_leaves_the_book_as_it_was() {
         rt.frame(0.1);
         let s = &mut rt.state;
         assert_eq!(sent(s, "book.reread")["chapters"], if one { json!([0]) } else { Value::Null });
-        answer(s, "book.reread", Err(EngineError::new("not_found", "This voice is not there any more.")));
-        assert!(toasts(s).contains(&"This voice is not there any more."), "{:?}", toasts(s));
+        answer(s, "book.reread", Err(EngineError::new("not_found", "This voice is not there anymore.")));
+        assert!(toasts(s).contains(&"This voice is not there anymore."), "{:?}", toasts(s));
         assert!(!asked(s).contains(&"book.resume"));
         assert!(!s.queue.items.iter().any(|i| matches!(i.status, Status::Waiting | Status::Running | Status::Paused)));
         let b = linked(s).unwrap();

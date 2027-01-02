@@ -211,7 +211,7 @@ type(scope): summary
   - `setup`: `setup.sh` / `setup.cmd` and `tools/setup`;
   - `site`: the project page (`site/`, `.github/workflows/pages.yml`);
   - `build`, `ci`, `docs`, `release`, `deps`.
-- **summary**: what changes, as seen by a user where there is one. It has no full stop at the end. Keep it short;
+- **summary**: what changes, as seen by a user where there is one. It has no period at the end. Keep it short;
   details belong in the description.
 - **Breaking change**: `!` before the colon (`feat(engine)!: ...`), with the details in the description and under
   `### Breaking changes` in the changelogs (see above).

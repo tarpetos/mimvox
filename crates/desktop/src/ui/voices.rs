@@ -814,7 +814,7 @@ pub(crate) mod kit {
         if enabled { b.focusable(true).on_press(on_toggle) } else { b.disabled(true).opacity(0.5) }
     }
 
-    /// A checkbox that another choice rules out: hatched, so that it does not look like one to tick, with the reason.
+    /// A checkbox that another choice rules out: hatched, so that it does not look like one to select, with the reason.
     pub fn checkbox_out(p: &Palette, label: &str, why: String) -> El {
         let hatch = [9.0_f32, 16.0, 24.0, 31.0].into_iter().fold(Shape::new(), |shape, sum| {
             let (from, to) = ((sum - 17.0).max(3.0), (sum - 3.0).min(17.0));

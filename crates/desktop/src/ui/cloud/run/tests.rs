@@ -280,7 +280,7 @@ impl Stage {
                 return;
             }
         }
-        panic!("a save follows the last one for ever");
+        panic!("a save follows the last one forever");
     }
 
     fn add(&mut self) -> u64 {
@@ -368,7 +368,7 @@ impl Stage {
             let Some(at) = self.due().into_iter().find(|at| matches!(at, At::Step(_))) else { return };
             self.run(at);
         }
-        panic!("a step follows the last one for ever: {:?}", self.due());
+        panic!("a step follows the last one forever: {:?}", self.due());
     }
 
     /// After the time a held request takes.

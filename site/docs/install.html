@@ -58,7 +58,7 @@
       <ol class="steps">
         <li>Run the <code>setup.exe</code> file. It needs no administrator rights.</li>
         <li>If you see <em>Windows protected your PC</em>, press <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
-        <li>Choose the folder for the app. On the same page you can untick <strong>Create a desktop shortcut</strong> and <strong>Add to the Start menu</strong>.</li>
+        <li>Choose the folder for the app. On the same page you can deselect <strong>Create a desktop shortcut</strong> and <strong>Add to the Start menu</strong>.</li>
       </ol>
 
       <h3 id="macos">macOS</h3>
@@ -92,7 +92,7 @@
       <figure class="shot"><img src="../screenshots/usage-onboarding.png" alt="The welcome screen: the choice between Speak in my voice and Help another Mimvox, and below it Engine and device with Runtime missing and the list What to install" loading="lazy"><figcaption>The welcome screen on the first start. The flag at the top right changes the language of the app.</figcaption></figure>
       <ol class="steps">
         <li>Under <em>What will this computer do?</em> leave <strong>Speak in my voice</strong> chosen. <strong>Help another Mimvox</strong> is for a second computer that makes speech for your main one, see <a href="helpers">More computers for the same work</a>.</li>
-        <li>Under <strong>What to install</strong>, tick the parts you want. The <a href="#parts">table of parts</a> says what each is for.</li>
+        <li>Under <strong>What to install</strong>, select the parts you want. The <a href="#parts">table of parts</a> says what each is for.</li>
         <li>Check <strong>Install location</strong>. To install on another drive, edit the path or press <strong>Change location…</strong>. See <a href="#location">Where it installs</a>.</li>
         <li>Press <strong>Run setup</strong>. A progress bar shows the steps. <strong>Show details</strong> opens the log. You can leave it running and come back.</li>
         <li>When setup is done, the engine starts by itself. The status button at the top right says <em>Starting engine…</em>, then <em>Loading models…</em>, then <em>Ready</em>.</li>
@@ -101,10 +101,10 @@
       <p>Setup finds the graphics card by itself and shows it on the same card. Without one it says that training would take many hours; a quick voice, made without training, still works.</p>
 
       <h2 id="parts">Choose the parts to install</h2>
-      <p>You need the speech engine, which is always installed, and at least one of the voice-cloning models. Of those only OmniVoice is ticked at first; most other parts are. <strong>Only what is required</strong> keeps the speech engine and one voice-cloning model; <strong>Everything</strong> ticks all but ZONOS3-Small. That model needs Linux and a very large graphics card. Where your computer cannot run it, it is grayed out; the <a href="commercial-mode#cloud">Mimvox cloud</a> runs it for any computer. Whatever else you leave out can be added later.</p>
-      <p>If only the <a href="commercial-mode#cloud">Mimvox cloud</a> is to make your speech, tick <strong>No voice model now</strong>. This computer then makes no speech until you install a model. That takes 7 to 10 GB with an NVIDIA card. A dub in the cloud does not need <strong>Translation</strong> here either.</p>
+      <p>You need the speech engine, which is always installed, and at least one of the voice-cloning models. Of those only OmniVoice is selected at first; most other parts are. <strong>Only what is required</strong> keeps the speech engine and one voice-cloning model; <strong>Everything</strong> selects all but ZONOS3-Small. That model needs Linux and a very large graphics card. Where your computer cannot run it, it is grayed out; the <a href="commercial-mode#cloud">Mimvox cloud</a> runs it for any computer. Whatever else you leave out can be added later.</p>
+      <p>If only the <a href="commercial-mode#cloud">Mimvox cloud</a> is to make your speech, select <strong>No voice model now</strong>. This computer then makes no speech until you install a model. That takes 7 to 10 GB with an NVIDIA card. A dub in the cloud does not need <strong>Translation</strong> here either.</p>
       <aside class="note tip">
-        <p><strong>Not sure what to take?</strong> Press <strong>Only what is required</strong>. That is 10 to 13 GB with an NVIDIA card and OmniVoice, which speaks all 70 languages. On a computer with a 4 GB card or 8 GB of RAM, take Chatterbox instead: tick it, then untick OmniVoice.</p>
+        <p><strong>Not sure what to take?</strong> Press <strong>Only what is required</strong>. That is 10 to 13 GB with an NVIDIA card and OmniVoice, which speaks all 70 languages. On a computer with a 4 GB card or 8 GB of RAM, take Chatterbox instead: select it, then deselect OmniVoice.</p>
       </aside>
 
       <h3 id="voice-parts">The engine and the voice-cloning models</h3>
@@ -131,9 +131,9 @@
           <tr><td><strong>Better translation</strong></td><td>5.4 GB</td><td>Fewer mistranslations. Setup installs it only with an NVIDIA, AMD or Intel graphics card.</td></tr>
           <tr><td><strong>Native accent</strong></td><td>1.1 GB</td><td>English with a native accent, and Edit's Convert voice, for voices that are not trained. Shares its file with Chatterbox.</td></tr>
           <tr><td><strong>Music removal</strong></td><td>0.9 GB</td><td>Edit keeps a video's background music, and voices made from videos come out clean.</td></tr>
-          <tr><td><strong>Better noise removal</strong></td><td>0.3 GB</td><td>Cleaner <strong>No noise</strong> takes when you record. Needs a graphics card. Not ticked at first.</td></tr>
-          <tr><td><strong>Omnilingual ASR</strong></td><td>3.9 GB</td><td>Right transcripts in 19 languages that Whisper writes down badly (Georgian, Burmese, Khmer, Lao, Hebrew, Indian languages and others): better voices from such recordings, and better transcripts in Edit. Not ticked at first.</td></tr>
-          <tr><td><strong>Speech, music and effects</strong></td><td>1.5 GB</td><td><a href="studio">Studio</a> in Edit: a recording split into tracks for each speaker, the music and the other sounds. Not ticked at first.</td></tr>
+          <tr><td><strong>Better noise removal</strong></td><td>0.3 GB</td><td>Cleaner <strong>No noise</strong> takes when you record. Needs a graphics card. Not selected at first.</td></tr>
+          <tr><td><strong>Omnilingual ASR</strong></td><td>3.9 GB</td><td>Right transcripts in 19 languages that Whisper writes down badly (Georgian, Burmese, Khmer, Lao, Hebrew, Indian languages and others): better voices from such recordings, and better transcripts in Edit. Not selected at first.</td></tr>
+          <tr><td><strong>Speech, music and effects</strong></td><td>1.5 GB</td><td><a href="studio">Studio</a> in Edit: a recording split into tracks for each speaker, the music and the other sounds. Not selected at first.</td></tr>
           <tr><td><strong>Ukrainian speech</strong></td><td>1.5 GB</td><td>Ukrainian with exact word stress in Speak, Book and Edit.</td></tr>
           <tr><td><strong>Character voices</strong></td><td>7.4 GB</td><td>The men and women of a book in <a href="character-voices">their own voices</a>. Needs a graphics card with 10 GB, or a Mac.</td></tr>
         </table>

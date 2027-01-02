@@ -541,7 +541,7 @@ pub(in crate::ui) mod tests {
         back.started(id);
         back.job_done(id, Made::default());
         save(&mut back, &folder);
-        assert!(!folder.dir().join("queue-books").join("1-1500.json").exists(), "nobody needs it any more");
+        assert!(!folder.dir().join("queue-books").join("1-1500.json").exists(), "nobody needs it anymore");
     }
 
     #[test]

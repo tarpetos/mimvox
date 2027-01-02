@@ -72,7 +72,7 @@ The installers are not signed with a paid certificate yet, so the system warns t
 - **macOS:** "Mimvox cannot be opened": right-click the app in Applications, choose **Open**, then **Open** again. If
   macOS still refuses, run `xattr -dr com.apple.quarantine /Applications/Mimvox.app` once.
 
-On Windows, the folder page also has **Create a desktop shortcut** and **Add to the Start menu** (both ticked).
+On Windows, the folder page also has **Create a desktop shortcut** and **Add to the Start menu** (both selected).
 
 **Uninstalling on Windows** (Settings > Apps, or the Start menu entry) asks what to remove:
 
@@ -94,10 +94,10 @@ there is no script to run and no terminal.
 ![The welcome screen and the engine status](screenshots/usage-onboarding.png)
 
 1. **Engine and device** says *Runtime missing*.
-2. **What to install.** Choose the parts you want; of the voice-cloning models only OmniVoice is ticked at first.
-   **Only what is required** keeps the speech engine and one voice-cloning model, **Everything** ticks all but
+2. **What to install.** Choose the parts you want; of the voice-cloning models only OmniVoice is selected at first.
+   **Only what is required** keeps the speech engine and one voice-cloning model, **Everything** selects all but
    ZONOS3-Small, which is grayed out where your computer cannot run it. At least one of the seven voice-cloning models
-   stays ticked, unless you tick **No voice model now**: then only [the cloud](#the-mimvox-cloud) makes speech, until you
+   stays selected, unless you select **No voice model now**: then only [the cloud](#the-mimvox-cloud) makes speech, until you
    install a model. The languages Speak, Book and Edit offer are the ones the installed models speak.
 
    The sizes are for an NVIDIA card. On a Mac or without a graphics card the speech engine and voice training are
@@ -118,9 +118,9 @@ there is no script to run and no terminal.
    | Better translation | 5.4 GB | fewer mistranslations (Hy-MT3 7B); installed only with an NVIDIA, AMD or Intel GPU |
    | Native accent | 1.1 GB | English with a native accent, and Edit's Convert voice, for voices that are not trained (Chatterbox's voice converter; its file is shared with the Chatterbox module) |
    | Music removal | 0.9 GB | Edit keeps a video's background music; clean references from videos (Mel-Band RoFormer) |
-   | Better noise removal | 0.3 GB | cleaner **No noise** takes (Inworld Voice Isolator); not ticked at first; needs a graphics card |
-   | Omnilingual ASR | 3.9 GB | right transcripts in 19 languages Whisper writes down badly (Georgian, Burmese, Khmer, Lao, Hebrew, Indian languages and others): better voices made from such a sample and Edit's transcripts in them; not ticked at first |
-   | Speech, music and effects | 1.5 GB | Edit's Studio: a recording as tracks to edit, one for each speaker, the music and the other sounds (Bandit v2, Nemotron 3 Diarization, MossFormer2); not ticked at first |
+   | Better noise removal | 0.3 GB | cleaner **No noise** takes (Inworld Voice Isolator); not selected at first; needs a graphics card |
+   | Omnilingual ASR | 3.9 GB | right transcripts in 19 languages Whisper writes down badly (Georgian, Burmese, Khmer, Lao, Hebrew, Indian languages and others): better voices made from such a sample and Edit's transcripts in them; not selected at first |
+   | Speech, music and effects | 1.5 GB | Edit's Studio: a recording as tracks to edit, one for each speaker, the music and the other sounds (Bandit v2, Nemotron 3 Diarization, MossFormer2); not selected at first |
    | Ukrainian speech | 1.5 GB | Ukrainian with exact word stress in Speak, Book and Edit (HolosTTS) |
    | Character voices | 7.4 GB | men and women of a book in their own voices (Gemma 4 12B finds who speaks) |
 
@@ -715,7 +715,7 @@ Store does not have it.
 | What it makes | Where you send it | What it takes |
 | --- | --- | --- |
 | A text | **Speak** | 2,000 characters or more |
-| A book | **Book** | 2,000 characters or more in the ticked chapters, read by one voice |
+| A book | **Book** | 2,000 characters or more in the selected chapters, read by one voice |
 | A dub | **Edit**, Translate & dub | A file of a minute or more; not with **Review text before dubbing**, and not with photos |
 | A training | **Train** | At most 398 recordings; the **Voice training** module has to be installed on this computer |
 
@@ -738,7 +738,7 @@ Store does not have it.
 - **A dub comes without the music.** The cloud cannot keep the background music and sounds yet, so **Keep background
   music and sounds** is off there. Make the dub on this computer to keep them.
 - **No voice model is needed on this computer** for a text, a book or a dub, and a dub does not need the **Translation**
-  module either. If you only want the cloud, tick **No voice model now** in setup. Texts under 2,000 characters and new
+  module either. If you only want the cloud, select **No voice model now** in setup. Texts under 2,000 characters and new
   voices still need a model here.
 - **A very large job** may not fit: one graphics card has to finish it within 6 hours. The app says so before you send it.
 - **At most three jobs** can be in the cloud at the same time.
@@ -954,7 +954,7 @@ training:
 2. Type a **Name**, choose the **Model (.pth)** and, if you have it, the **Index**.
 3. Choose a **Reference clip**: a short, clean recording of the same voice (10-20 seconds, any format Record imports).
    Speech is cloned from this clip; the model then refines the timbre.
-4. Pick the voice's **Language**, tick **This is my voice, or I have the owner's permission to use it**, and press
+4. Pick the voice's **Language**, select **This is my voice, or I have the owner's permission to use it**, and press
    **Import**.
 
 The new voice is selected and shows as *Trained* (with the epochs when the file name has them, as in
@@ -963,7 +963,7 @@ with the reason, for example a `.zip` (unpack it first) or a training checkpoint
 smaller model RVC and Applio save for inference. To check it, the app only reads the file's structure.
 
 Only import a model of your own voice, or of a person who has given you explicit permission (see
-[DISCLAIMER.md](../DISCLAIMER.md)). The box must be ticked before **Import** is enabled.
+[DISCLAIMER.md](../DISCLAIMER.md)). The box must be checked before **Import** is enabled.
 
 ### The reference clip and "Choose…"
 
@@ -989,10 +989,10 @@ memos. One noisy source makes a metallic clone, so the app combines many files a
 
 1. On the active voice, press **Use other recordings** under the reference clip (it opens in a panel over the page), and choose the language
    the media is in (the chip; by default the voice's own language).
-2. Leave **Remove background music** ticked if the files have music or effects under the voice (videos usually do).
+2. Leave **Remove background music** selected if the files have music or effects under the voice (videos usually do).
    The app then keeps only the voice of each file before cleaning it, which makes a cleaner reference: music under the
    reference makes the clone sound metallic. It is a little slower (on an NVIDIA GPU about a second per minute of media;
-   on the CPU much longer). The box is ticked by default when the app runs on an NVIDIA GPU, and your choice is
+   on the CPU much longer). The box is checked by default when the app runs on an NVIDIA GPU, and your choice is
    remembered.
 3. Press **Add media…** and pick the files, or drop them on the Voices screen. Many files are fine. (Dropping files on
    Speak, or several files on Voice > Train or Edit, also brings you here.)
@@ -1198,7 +1198,7 @@ Book has a **Normox** switch in the same panel, and Edit has one under **Style**
 book's own text and the subtitles in Edit keep the digits, while the text that follows a chapter as it plays shows the
 words.
 
-In Book, press **Check** next to **Unsure places** before the book is read; it is there for the 11 languages with a model. The list shows the ticked chapters' places
+In Book, press **Check** next to **Unsure places** before the book is read; it is there for the 11 languages with a model. The list shows the selected chapters' places
 Normox is not sure of, each with the words around it: pick another reading, or press **Type my own**. The book is read
 with what you chose. The choices stay with the book after a restart. What is already read keeps its sound until you read
 the chapter again. The list does not hold every mistake: Normox can also be wrong where it is sure.
@@ -1345,7 +1345,7 @@ Some of these buttons are only an icon; point at one to see its name.
   after closing other programs, or when you remove that item or give it another model. If you had paused the queue
   yourself, it stays paused until you press **Resume queue**.
 - **An item that waits for your commercial license** was added in Commercial mode, and the license is not active on this
-  computer any more. The queue goes past it. Turn [Commercial](#commercial-mode) on again and it is made, or press
+  computer anymore. The queue goes past it. Turn [Commercial](#commercial-mode) on again and it is made, or press
   **Remove**. It waits after a restart too. If you turn Commercial off yourself, what waits is made for personal use.
 
   ![The queue without the license: work added in Commercial mode waits, a personal text is made](screenshots/usage-queue-license.png)
@@ -1378,7 +1378,7 @@ and add it again.
 - **A paused book** does not hold the queue: the next item starts. **Resume** reads the book on right after what is being
   made, before the other items that wait. The Book screen calls the book *Paused* too and has the same **Resume** and
   **Cancel**. For the book that is open on the Book screen, both **Resume** buttons use that screen's voices, its output
-  choices and the chapters ticked since. When the narration, the men's or the women's lines would go on with another
+  choices and the chapters selected since. When the narration, the men's or the women's lines would go on with another
   voice than before, the Book screen and the row name it before you press; the Book screen also does so for **Read the
   book** after a Cancel. **One voice** changes only the narrator: a book already read with voices for men or women keeps
   them. With **Two voices**, the narrator reads the lines of the third.
@@ -1705,7 +1705,7 @@ after closing the app.
 1. Press **Open book…** (or drop the file on the window). The book opens with the chapters Mimvox found: from the
    EPUB's table of contents, the headings of a DOCX, ODT, FB2, Markdown or HTML file, the PDF's bookmarks, or lines
    such as *Chapter 1*, *CHAPTER IV*, *Розділ 1* in a text file.
-2. Check the list. Untick what you do not want read (a table of contents, notes). Click a title to rename it.
+2. Check the list. Deselect what you do not want read (a table of contents, notes). Click a title to rename it.
    The split button cuts a chapter in two at the paragraph nearest its middle; the join button joins the next chapter
    into this one. A bar above the list shows the chapters, words, about how long the audio will be and how long the
    book takes to make, which shows once this computer has read its first chapter.
@@ -1724,12 +1724,12 @@ after closing the app.
    Parts of a file without chapters are named *Частина 1*, *Part 1* and so on in the book's language (just *1* when the
    word is not known), since titles are read aloud; parts of a long chapter keep its title, with (2), (3).
    The draft is kept while you work on it: close the app and the same file opens again with your chapters, names
-   and ticks, ready to read. It is forgotten once you press **Read the book** (the book then lives in the list) or
+   and check marks, ready to read. It is forgotten once you press **Read the book** (the book then lives in the list) or
    close the file.
    **Your books** in the Output panel lists every book with the voice it was read with (*voice deleted* when that
    voice is gone), the active voice's books first.
 3. Set the voice, language and Style as for Speak. **Expressiveness** has its own value in Book mode, **0.60** by
-   default: a steadier narrator for long listening. In the **Output** panel pick the format ("Save as"), and tick
+   default: a steadier narrator for long listening. In the **Output** panel pick the format ("Save as"), and select
    **Also make an M4B audiobook** if you want a single file for an audiobook player. **Read chapter
    titles** reads the title, then pauses, before the text; a chapter whose text already opens with its
    title (within its first few short lines) is read as it is, so the heading is not heard twice.
@@ -1751,8 +1751,8 @@ after closing the app.
    two voices. A paused book then reads on with the chapters it has left. The button is there only while the voices
    chosen are not those the book has, and not while the book is read or waits in the queue.
 7. Reading happens in the book you set up: each chapter read gets a ✓ with ▶ to play it and ↻ to read it again, and
-   **Read the book** later reads the ticked chapters not read yet into the same book and folder, with the voices set
-   then. A chapter's file has the chapter's number in the whole file, also when others are not ticked: a book of
+   **Read the book** later reads the selected chapters not read yet into the same book and folder, with the voices set
+   then. A chapter's file has the chapter's number in the whole file, also when others are not selected: a book of
    chapters 3 and 5 has the files `03 - …` and `05 - …`. When more chapters are read later, the M4B has them in the
    order of the list. If you split a chapter that is read or join it with another, it plays where its text is in the
    list; if you remove it, it stays behind the chapter it followed. The order can still be wrong when you remove a read
@@ -1794,7 +1794,7 @@ language model; it needs a GPU with 10 GB of memory or a Mac), a book can be rea
    who speaks most. On an RTX 4070 a novel takes about 15-20 minutes; asking again for the same chapters and language is
    instant.
    Chapters Gemma has read get a brain beside them (yellow: no dialogue, nothing to read); only the ones not read yet
-   are searched, and **Search again** reads the ticked ones anew.
+   are searched, and **Search again** reads the selected ones anew.
 4. For each role pick a saved voice, or press **Generate**: Mimvox makes a voice that suits the book (the narrator
    calm, the characters ordinary people of the main characters' age) with OmniVoice. Generate asks for the gender:
    **Auto** takes the one Gemma chose; **Male** or **Female** sets it yourself. A female voice for the men, or a male one
@@ -1802,7 +1802,7 @@ language model; it needs a GPU with 10 GB of memory or a Mac), a book can be rea
    anew. Book voices are listed apart, under **Book voices** in the voice menu and on the Voices screen, where **Reads**
    changes the role a voice reads; the same book opened again picks them up for its roles.
 5. **Read the book**. Read chapters are marked in the list with ✓, ▶ to play and ↻ to read again; more chapters can be
-   ticked and read into the same book later.
+   selected and read into the same book later.
 
 ![Three voices: the speakers found and a voice for each role](screenshots/book-voices.png)
 
@@ -1818,7 +1818,7 @@ the wrong one (Careful: about 1%); the slips are mostly in long conversations wi
 #### Example: an EPUB to MP3 chapters
 
 1. Speak, switch to **Book**, **Open book…**, choose `Meditations.epub`. Three chapters appear, *English (detected)*.
-2. In **Output**, "Save as" **MP3**, tick the M4B box.
+2. In **Output**, "Save as" **MP3**, check the M4B box.
 3. **Read the book**. When it finishes:
 
 ```
@@ -1907,7 +1907,7 @@ Translate & dub and Re-speak both have **Keep original timing**, under **Output*
   longer, and if that is not enough the speech is slowed a little (at most 1.15x). Use it for a video: it keeps the
   new speech in sync with the picture. When the
   output is a video (see [Dub a video and keep its music](#dub-a-video-and-keep-its-music)), it is always on: the box
-  is ticked and locked.
+  is selected and locked.
 - **Off** (the default for an audio file): *natural pace; the result can be longer.* Every sentence is spoken at your
   pace with nothing squeezed. It starts at its original time when the previous one has finished; otherwise right after
   it, with the original pause between them (up to half a second). The result card says how much longer the result is.
@@ -1934,7 +1934,7 @@ under **Output**: press **Change** on that line):
   The words your voice speaks (the translation, or your edited text) are drawn into the picture, each line shown
   exactly while it is spoken, also where a long sentence pushed the next one later. They roll up like YouTube's
   captions: the words appear as they are spoken, a full line moves up, at most two lines show, on a dark box, and a
-  pause under 3 s keeps them on screen. **Bottom / Top** (next to the box once it is ticked) picks where
+  pause under 3 s keeps them on screen. **Bottom / Top** (next to the box once it is selected) picks where
   they go: *Top* keeps them clear of subtitles the video already has at the bottom, as in many music videos.
   Drawing them in means the picture is encoded again (H.264 for MP4, MOV and MKV, VP9 for WebM), so writing the
   video takes longer: about a quarter of the video's length for 1080p on a 16-thread processor, instead of a second
@@ -1944,7 +1944,7 @@ under **Output**: press **Change** on that line):
   in the player, and a notice says so.
 
 A video result always keeps the original timing (a natural pace would drift away from the picture and from the
-music), so **Keep original timing** is ticked and locked while *Video with new voice* is chosen.
+music), so **Keep original timing** is selected and locked while *Video with new voice* is chosen.
 
 Example: a Ukrainian video into English, keeping the music.
 
@@ -1978,7 +1978,7 @@ is not garbled by it, and the background is mixed back in.
 
 Machine translation is not perfect, and names are easy to get wrong. To check the text first:
 
-1. Tick **Review text before dubbing** before you start, then press **Translate & dub**.
+1. Select **Review text before dubbing** before you start, then press **Translate & dub**.
 2. The job stops after the translation and shows a **Review** table: the original on the left, the English on the
    right, with the time of each line.
 3. Fix any line on the right. Empty lines are skipped; the trash button removes a line.
@@ -2003,7 +2003,7 @@ best on a clean recording of speech; for a video, the voice is separated first a
 ### Re-speak
 
 1. Choose a file and select **Re-speak**.
-2. Set **Spoken language** (or Auto-detect). Tick **Translate the transcript** and pick **To** if you want it in
+2. Set **Spoken language** (or Auto-detect). Select **Translate the transcript** and pick **To** if you want it in
    another language.
 3. Press **Transcribe**. The transcript appears as editable lines with their times, and the settings above it fold
    into one line each (**Transcription**, **Accent** when it applies, **Output**), so the transcript gets the room.

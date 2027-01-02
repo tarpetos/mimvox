@@ -346,7 +346,7 @@ fn write_texts(folder: &FullPath, items: &[Item]) -> io::Result<()> {
     Ok(())
 }
 
-/// The texts no item needs any more; those of a queue that was set aside stay with it.
+/// The texts no item needs anymore; those of a queue that was set aside stay with it.
 fn delete_texts(folder: &FullPath, items: &[Item]) {
     if folder.join(UNREADABLE).exists() {
         return;

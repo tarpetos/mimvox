@@ -46,7 +46,7 @@ pub struct Palette {
     pub lens: Color,
     /// The other computers that help, beside the accent of this one.
     pub helpers: [Color; 6],
-    /// Work that belongs to none of them any more.
+    /// Work that belongs to none of them anymore.
     pub past: Color,
 }
 

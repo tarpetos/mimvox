@@ -307,7 +307,7 @@ fn the_row_counts_the_chapters_left_out_down_and_says_when_the_file_fails() {
     read(&mut t, "another", 0);
     assert_eq!(left(&t, id), 2);
     read(&mut t, "book-1", 1);
-    assert!(row(&t, id).ends_with("The M4B is made when the ticked chapters are read."), "{}", row(&t, id));
+    assert!(row(&t, id).ends_with("The M4B is made when the selected chapters are read."), "{}", row(&t, id));
     ends(&mut t, "book.paused", json!({ "id": "book-1", "chapters": 6, "chapters_done": 4 }));
     assert_eq!(left(&t, id), 2);
     read(&mut t, "book-1", 2);
@@ -380,7 +380,7 @@ fn a_file_that_is_not_made_is_said_in_the_row_until_it_is_made() {
         let mut t = t.restarted();
         assert!(
             row(&t, id).ends_with(NOT_MADE) && asked(&t, "book.resume").is_empty(),
-            "{at}: it is not tried for ever"
+            "{at}: it is not tried forever"
         );
         ends(&mut t, "book.done", json!({ "id": "book-1", "m4b": "/x.m4b", "m4b_requested": true }));
         assert!(!row(&t, id).contains("M4B"), "{at}");
@@ -425,7 +425,7 @@ fn a_book_with_chapters_still_to_read_promises_its_one_file_for_later() {
     let (mut t, id) = started("m4b-left", 1);
     hears(&mut t, with(State::Done, 2, &[0]));
     says(&mut t, Ok(book(3, 5, true)), "book.take");
-    let later = "The M4B is made when the ticked chapters are read.";
+    let later = "The M4B is made when the selected chapters are read.";
     assert!(row(&t, id).ends_with(later), "{}", row(&t, id));
     let mut t = t.restarted();
     assert!(row(&t, id).ends_with(later) && asked(&t, "book.get").is_empty());
@@ -504,7 +504,7 @@ fn all_but_one(name: &str) -> (Stage, u64) {
     (t, id)
 }
 
-const ONE_MISSING: &str = "Chapter 113 did not get into the book. The M4B is made when the ticked chapters are read, \
+const ONE_MISSING: &str = "Chapter 113 did not get into the book. The M4B is made when the selected chapters are read, \
                            here or in the cloud. To make it, open the book and press “Read the book”.";
 
 fn makes_nothing(t: &mut Stage) {

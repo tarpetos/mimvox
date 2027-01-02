@@ -102,7 +102,7 @@ pub struct Part {
 }
 
 impl Part {
-    /// Nothing once the voice is not wanted any more.
+    /// Nothing once the voice is not wanted anymore.
     pub fn open(&self) -> Option<io::Result<HashedFile>> {
         let voice = self.of.upgrade()?;
         let FileRef { sha256, size, .. } = voice.parts[self.at].clone();

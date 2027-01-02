@@ -175,7 +175,7 @@ fn of_dub(names: &[&String], takes_less: bool) -> Option<DubFiles> {
 }
 
 enum Unplaced {
-    /// A file that was fetched is not there any more, or is one of these, which are not whole.
+    /// A file that was fetched is not there anymore, or is one of these, which are not whole.
     Missing(Vec<String>),
     Failed(io::Error),
     /// No file here can be used.
@@ -247,7 +247,7 @@ impl Placing {
     }
 }
 
-/// The server has no results any more: `why` is what the item says when nothing of it is here.
+/// The server has no results anymore: `why` is what the item says when nothing of it is here.
 pub(super) fn gone(s: &mut AppState, id: u64, why: String) {
     let Some(item) = s.queue.get(id).cloned() else { return };
     let (Some(away), Some(known)) = (&item.away, known(s, id)) else { return };

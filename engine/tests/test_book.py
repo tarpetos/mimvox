@@ -1660,15 +1660,15 @@ def test_a_finished_book_of_the_other_mode_says_so(data):
     assert refused.value.reason == "personal_book"
 
 
-def test_an_m4b_ticked_during_the_reading_was_requested(data, monkeypatch):
+def test_an_m4b_selected_during_the_reading_was_requested(data, monkeypatch):
     bid = make_texts(data, ("The first text.",))
     finish = book._finish_chapter
 
-    def ticks(*args):
+    def selects(*args):
         book._set_settings(data, bid, {"m4b": True})
         return finish(*args)
 
-    monkeypatch.setattr(book, "_finish_chapter", ticks)
+    monkeypatch.setattr(book, "_finish_chapter", selects)
     monkeypatch.setattr(book, "_make_m4b", lambda *a, **k: None)
     told = next(d for e, d in run(data, bid).events if e == "book.done")
     assert (told["m4b"], told["m4b_requested"]) == (None, True)

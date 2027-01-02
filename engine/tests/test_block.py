@@ -288,13 +288,13 @@ def test_a_clip_longer_than_any_of_mimvox_is_refused_unread(
     assert run(body) == "bad_request"
 
 
-@pytest.mark.parametrize("spoilt", ["gone", "of another clip", "no JSON"])
-def test_a_clip_without_its_transcript_is_refused(run, clip, tmp_path, spoilt):
+@pytest.mark.parametrize("spoiled", ["gone", "of another clip", "no JSON"])
+def test_a_clip_without_its_transcript_is_refused(run, clip, tmp_path, spoiled):
     side = reflang.sidecar_path(clip)
-    if spoilt == "gone":
+    if spoiled == "gone":
         side.unlink()
     else:
-        side.write_text('{"sig": [1, 2]}' if spoilt == "of another clip" else "{", encoding="utf-8")
+        side.write_text('{"sig": [1, 2]}' if spoiled == "of another clip" else "{", encoding="utf-8")
 
     async def body(engine, voice):
         engine.ask("1", "block.synth", **asked(clip, tmp_path))

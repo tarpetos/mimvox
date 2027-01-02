@@ -105,7 +105,7 @@ def voiced_segments(
     read: Callable[..., str] | None = None,
 ) -> list[Segment]:
     """``(segment, pause_after_ms, kind, voice, style, speed)``: ``read(piece, within=paragraph, where=origins)`` writes
-    a piece as it is spoken, before it is cut (Normox needs what follows the full stop of "ca."), ``split(index,
+    a piece as it is spoken, before it is cut (Normox needs what follows the period of "ca."), ``split(index,
     paragraph)`` gives a paragraph's pieces and the voice of each (``cast.pieces``); without it every segment is the
     narrator's. ``supported``: the speech marks the model uses (the others are dropped), all when None."""
     return placed_segments(title, text, count, split, supported, read)[0]
@@ -127,7 +127,7 @@ def placed_segments(
     places: list[tuple[int, int]] = []
     if title and title.strip():
         t = clean_text(title).replace("\n\n", " ")
-        if read:  # before the full stop is added: Normox says "Глава 2" and "Глава 2." differently
+        if read:  # before the period is added: Normox says "Глава 2" and "Глава 2." differently
             t = read(t)
         if not re.search(r"[.!?…:;]$", t.rstrip(_CLOSERS)):
             t += "."

@@ -448,7 +448,7 @@ fn a_file_dropped_on_a_track_goes_to_that_track() {
     assert_eq!(adding.to, To::Row("music0".into()));
     let half = rt.state.redub.editor.project.as_ref().unwrap().total() / 2.0;
     assert!((adding.at - half).abs() < 0.5, "it starts where it is let go, not at the playhead: {}", adding.at);
-    assert!(!rt.state.formats.over, "the window does not wait for the file any more");
+    assert!(!rt.state.formats.over, "the window does not wait for the file anymore");
     assert!(rt.state.redub.editor.project.is_some(), "the window's own drop stays out of it");
     std::fs::remove_dir_all(&folder).unwrap();
 }

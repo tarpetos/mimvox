@@ -519,7 +519,7 @@ async def _voices(ctx: Context, data: config.DataDir, st: dict[str, Any]) -> dic
 
 
 async def _check_commercial(data: config.DataDir, st: dict[str, Any]) -> None:
-    """What ``_voices`` refuses in Commercial mode, for a book that needs no voice any more."""
+    """What ``_voices`` refuses in Commercial mode, for a book that needs no voice anymore."""
     tts.check_model_allowed(st)
     for vid in (st["voice_id"], *(st.get("voices") or {}).values()):
         if vid:
@@ -1168,7 +1168,7 @@ async def book_unsure(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
 @method("book.settings")
 async def book_settings(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     """``{"id", "skip"?, ...}`` -> ``{}``: the settings of ``book.add`` for what the book reads from now on, also while
-    it is read (an M4B ticked then is made when the reading ends; ``skip`` counts from the next reading on)."""
+    it is read (an M4B selected then is made when the reading ends; ``skip`` counts from the next reading on)."""
     data = config.data_dir(ctx)
     bid = str(params.get("id") or "")
     overrides = await _overrides(data, params)
@@ -2380,7 +2380,7 @@ async def _complete(
 ) -> dict[str, Any]:
     """Every wanted chapter is read: the M4B when it is wanted, then the book is done."""
     m4b = None
-    latest = await aio.run_io(_read_json, book_dir(data, bid) / "book.json")  # M4B may be ticked while it reads
+    latest = await aio.run_io(_read_json, book_dir(data, bid) / "book.json")  # M4B may be selected while it reads
     if (latest or book)["settings"].get("m4b"):
         last_k = _wanted(book, state)[-1]
         ctx.emit("book.progress", {**_progress(book, state, last_k), "stage": "m4b", "stage_pct": 0.0}, job=job)

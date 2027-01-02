@@ -285,7 +285,7 @@ pub(super) struct Known {
     pub has_ended: bool,
     /// Why the job of a book failed.
     pub why: Option<String>,
-    /// Why the server has no results any more: only what is here can still be put in place.
+    /// Why the server has no results anymore: only what is here can still be put in place.
     pub gone: Option<String>,
     /// The parts are here and do not make one sound.
     pub unjoinable: bool,

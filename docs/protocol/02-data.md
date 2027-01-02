@@ -63,7 +63,7 @@ converter counts as installed only with `s3gen.pt` and setup's `.mimvox-converte
 last of the two. HolosTTS (the `ukrainian` component) needs `[python] holos`
 (without `holos_model` the engine looks in `<runtime>/models/holos`) and counts as installed only with its three weight
 files and setup's `.mimvox-setup-ok` stamp there. Runtimes of earlier versions had `engine` in `runtime/index-tts/.venv` and an
-`indextts` path; setup rewrites the file (the old `runtime/index-tts` is not used any more).
+`indextts` path; setup rewrites the file (the old `runtime/index-tts` is not used anymore).
 
 ## Intel GPUs: parts on the processor
 
