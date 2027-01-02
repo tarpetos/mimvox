@@ -1000,7 +1000,7 @@ fn button(
     }
 }
 
-/// All that can be done with a place or with the selected part; what would change nothing there is greyed.
+/// All that can be done with a place or with the selected part; what would change nothing there is grayed.
 fn choices(p: Palette, key: &str, part: Range<usize>, now: [bool; 3]) -> [El; 3] {
     let (a, b, c) = (part.clone(), part.clone(), part);
     let key = |name: &str| format!("{key}-{name}");
@@ -1063,7 +1063,7 @@ pub fn overlay(s: &AppState, p: Palette) -> Option<El> {
     let line = (!readings.is_empty()).then(|| separator(p));
     let panel = menu_panel(p)
         .key("speak-normox-menu")
-        // A press on a greyed choice stays here instead of moving the caret below.
+        // A press on a grayed choice stays here instead of moving the caret below.
         .preserve_focus_on_press(true)
         .on_press(|_: &mut AppState| {})
         .padding(3.0)
@@ -1132,7 +1132,7 @@ pub fn selection(s: &AppState, p: Palette, cx: &mut Cx<AppState>) -> Option<El> 
         .child(text("Normox").font(ty::CAPTION).color(p.text_dim));
     let panel = menu_panel(p)
         .key("speak-selected-menu")
-        // A press on a greyed choice stays here instead of moving the caret below.
+        // A press on a grayed choice stays here instead of moving the caret below.
         .preserve_focus_on_press(true)
         .on_press(|_: &mut AppState| {})
         .padding(3.0)
@@ -1205,9 +1205,9 @@ pub fn panel(s: &AppState, p: Palette, lang: &str) -> Option<El> {
             })),
     };
     let can = ready(s) && s.normox.ask.is_none() && !s.speak.text.text.trim().is_empty();
-    let grey = |line: String| text(line).font(ty::CAPTION).color(p.text_faint).wrap();
+    let gray = |line: String| text(line).font(ty::CAPTION).color(p.text_faint).wrap();
     let head = |name: String, caption: String| {
-        col().gap(1.0).child(text(name).font(ty::LABEL).color(p.text)).child(grey(caption))
+        col().gap(1.0).child(text(name).font(ty::LABEL).color(p.text)).child(gray(caption))
     };
     let whole = |key: &str, glyph, name: String, how| {
         let b = button(p, key, glyph, name, can, move |s| press(s, how, None))
@@ -1237,7 +1237,7 @@ pub fn panel(s: &AppState, p: Palette, lang: &str) -> Option<El> {
         move |s, i| set_live(s, ways[i]),
     );
     let live = col().w_full().gap(8.0).child(head(t("normox.live"), t("normox.live_caption"))).child(live);
-    let top = col().w_full().gap(8.0).child(title).child(grey(t("normox.about")));
+    let top = col().w_full().gap(8.0).child(title).child(gray(t("normox.about")));
     Some(panel.child(top).child(all).child(live))
 }
 
@@ -1415,7 +1415,7 @@ mod tests {
     }
 
     #[test]
-    fn the_selected_part_offers_all_three_and_greys_what_changes_nothing() {
+    fn the_selected_part_offers_all_three_and_grays_what_changes_nothing() {
         let _alone = super::super::CPU_HEAVY.write().unwrap_or_else(|e| e.into_inner());
         let offered = |how: Option<How>| {
             let mut s = app("Це 5 км і 3 дні.");

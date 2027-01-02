@@ -15,7 +15,7 @@ use super::setuprun;
 use super::shell::{self, EngineStatus};
 use super::theme::{self, Palette, motion, radius, ty};
 use super::voices::kit;
-use super::{licence, modules, playbar, receivers, settings};
+use super::{license, modules, playbar, receivers, settings};
 use crate::i18n::{t, tf};
 use crate::state::{AppState, Screen};
 
@@ -115,7 +115,7 @@ pub fn code_is_enough(s: &AppState) -> bool {
 /// The parts of setup a receiver uses beside the engine: a host is in Commercial mode and sends no other model's work,
 /// nor that of a model which works on many blocks at once.
 pub fn needs(id: &str) -> bool {
-    licence::allowed(id) && !setuprun::SPECIAL_HARDWARE.contains(&id) || id == "training"
+    license::allowed(id) && !setuprun::SPECIAL_HARDWARE.contains(&id) || id == "training"
 }
 
 /// What a part is for on this computer.
@@ -261,7 +261,7 @@ fn blocked(s: &AppState) -> Option<Firewall> {
 fn wanted(s: &AppState) -> bool {
     on(s)
         && s.onboarding.runtime_present
-        && !licence::reading(s)
+        && !license::reading(s)
         && !matches!(s.shell.engine, EngineStatus::Idle)
         && super::api::blocked(s).is_none()
 }
@@ -593,14 +593,14 @@ const TILE: f32 = 76.0;
 fn computer(p: Palette, key: &str, glyph: &'static rune::Icon, name: String, detail: String, there: bool) -> El {
     let tile = glass_card(p).size(TILE, TILE).radius(20.0).center();
     let tile = tile.child(icon_el(glyph, 34.0, if there { p.accent } else { p.text_faint }));
-    let centred = |said: String, font, color| text(said).font(font).color(color).align(Align::Center).wrap();
+    let centered = |said: String, font, color| text(said).font(font).color(color).align(Align::Center).wrap();
     col().key(key).w(210.0).gap(10.0).items_center().child(if there { tile } else { tile.opacity(0.55) }).child(
         col()
             .w_full()
             .gap(2.0)
             .items_center()
-            .child(centred(name, ty::TITLE, if there { p.text } else { p.text_dim }))
-            .children((!detail.is_empty()).then(|| centred(detail, ty::CAPTION, p.text_dim))),
+            .child(centered(name, ty::TITLE, if there { p.text } else { p.text_dim }))
+            .children((!detail.is_empty()).then(|| centered(detail, ty::CAPTION, p.text_dim))),
     )
 }
 
@@ -1127,7 +1127,7 @@ mod tests {
         for key in ["receiver-address", "settings-general", "settings-modules"] {
             assert!(has(&shown, key), "{key}");
         }
-        for key in ["tab-strip", "voice-pill", "settings-api", "settings-licence"] {
+        for key in ["tab-strip", "voice-pill", "settings-api", "settings-license"] {
             assert!(!has(&shown, key), "{key}");
         }
         let mut s = AppState::default();
@@ -1212,11 +1212,11 @@ mod tests {
     fn a_receiver_listens_in_either_mode_and_not_before_setup() {
         for commercial in [false, true] {
             let mut s = AppState::default();
-            licence::demo(&mut s, commercial, commercial);
+            license::demo(&mut s, commercial, commercial);
             turn_on(&mut s);
             assert!(on(&s));
             scene_waiting(&mut s);
-            licence::demo(&mut s, commercial, commercial);
+            license::demo(&mut s, commercial, commercial);
             s.onboarding.runtime_present = false;
             assert!(!wanted(&s));
             s.onboarding.runtime_present = true;

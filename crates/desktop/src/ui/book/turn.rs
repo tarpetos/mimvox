@@ -386,8 +386,8 @@ pub(in crate::ui) fn cannot_go_on(s: &AppState, item: &queue::Item) -> Option<St
         return Some(t("cloud.book_reads"));
     }
     let b = summary_of(s, item)?;
-    let commercial = licence::made_commercially(s, b).then(|| t("licence.commercial_book"));
-    commercial.or_else(|| licence::personal_only(s, Item::Book(b)))
+    let commercial = license::made_commercially(s, b).then(|| t("license.commercial_book"));
+    commercial.or_else(|| license::personal_only(s, Item::Book(b)))
 }
 
 fn fail(s: &mut AppState, id: u64, why: String) {
@@ -438,7 +438,7 @@ pub(super) fn started(s: &mut AppState, result: &Result<Value, protocol::EngineE
         words: rows.iter().map(|r| r.words).sum(),
         folder: st.folder,
         source: source.and_then(|path| path.to_str().map(str::to_owned)),
-        licence: licence::label(s),
+        license: license::label(s),
         chapter_list: rows,
         ..Default::default()
     };
@@ -579,7 +579,7 @@ fn refused(s: &mut AppState, e: &protocol::EngineError) {
 pub(super) enum End<'a> {
     Done(&'a protocol::BookTotals),
     Paused,
-    Cancelled,
+    Canceled,
     Failed(String),
 }
 
@@ -589,9 +589,9 @@ pub(super) fn ended(s: &mut AppState, book: &str, end: End) {
     match end {
         End::Done(totals) => s.queue.book_done(id, totals.audio_s, totals.elapsed_s),
         End::Paused => s.queue.book_paused(id, false),
-        End::Cancelled => {
+        End::Canceled => {
             s.queue.stopped(id);
-            cancelled(s, book);
+            canceled(s, book);
         }
         End::Failed(why) => {
             s.queue.failed(id, why);
@@ -600,12 +600,12 @@ pub(super) fn ended(s: &mut AppState, book: &str, end: End) {
     }
 }
 
-/// All that waits for the book is cancelled with it.
-pub(super) fn cancelled(s: &mut AppState, book: &str) {
+/// All that waits for the book is canceled with it.
+pub(super) fn canceled(s: &mut AppState, book: &str) {
     let also = stops_too(s, book);
     s.queue.stop_book(book);
     if let Some(what) = also {
-        shell::toast(s, Tone::Neutral, tf("book.cancelled_also", &[("what", &what)]));
+        shell::toast(s, Tone::Neutral, tf("book.canceled_also", &[("what", &what)]));
     }
 }
 
@@ -713,7 +713,7 @@ pub(in crate::ui) fn state(s: &AppState, item: &queue::Item) -> (String, Option<
     if let Some(what) = own_chapters(s, item).filter(|_| item.status != Status::Running) {
         let word = match item.status {
             Status::Paused => Some(t("book.status_paused")),
-            Status::Stopped => Some(t("book.status_cancelled")),
+            Status::Stopped => Some(t("book.status_canceled")),
             _ => None,
         };
         return (word.into_iter().chain([what]).collect::<Vec<_>>().join(" · "), None);
@@ -722,7 +722,7 @@ pub(in crate::ui) fn state(s: &AppState, item: &queue::Item) -> (String, Option<
     match (item.status, b) {
         (Status::Running, Some(b)) if b.status == "running" => match s.book.stopping {
             Some("pause") => (t("book.pausing"), None),
-            Some(_) => (t("book.cancelling"), None),
+            Some(_) => (t("book.canceling"), None),
             None if s.book.memory_wait.is_some() => (t("book.memory_wait"), None),
             None => (progress_label(s, b), time_left(s, b)),
         },
@@ -733,7 +733,7 @@ pub(in crate::ui) fn state(s: &AppState, item: &queue::Item) -> (String, Option<
             let read = b.filter(|b| b.chapters > 0).map(|b| progress_label(s, b));
             (std::iter::once(word).chain(read).collect::<Vec<_>>().join(" · "), None)
         }
-        (Status::Stopped, _) => (t("book.status_cancelled"), None),
+        (Status::Stopped, _) => (t("book.status_canceled"), None),
         (Status::Waiting | Status::Done | Status::Failed, _) => (String::new(), None),
     }
 }

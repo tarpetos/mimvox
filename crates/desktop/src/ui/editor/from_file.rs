@@ -47,7 +47,7 @@ pub(super) fn start(s: &mut AppState, asked: VoiceMenu, files: Vec<FullPath>) {
         return;
     }
     let personal = redub::file_is_personal(s, &file);
-    if let Some(why) = licence::personal_only(s, Item::Result { personal }) {
+    if let Some(why) = license::personal_only(s, Item::Result { personal }) {
         shell::toast(s, Tone::Warning, why);
         return;
     }
@@ -142,7 +142,7 @@ pub(super) fn settle(s: &mut AppState) -> bool {
         shell::toast(s, Tone::Danger, t("record.voice_not_made"));
         return true;
     };
-    if let Some(why) = licence::personal_only(s, Item::Voice(info)) {
+    if let Some(why) = license::personal_only(s, Item::Voice(info)) {
         give_up(s, &voice, Tone::Warning, why);
     } else if s.redub.editor.project.as_ref().is_some_and(|p| p.id == project) {
         use_voice(s, asked, &voice);

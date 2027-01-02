@@ -1,4 +1,4 @@
-"""One text file with the licence of everything inside the App Store version. Writes to the path given."""
+"""One text file with the license of everything inside the App Store version. Writes to the path given."""
 
 import json
 import re
@@ -26,14 +26,14 @@ def tools() -> list[tuple[str, str]]:
         for line in listing.read_text(encoding="utf-8").splitlines():
             if line.startswith("#") or not line.strip():
                 continue
-            name, address, sha256, licence = line.split("|")
+            name, address, sha256, terms = line.split("|")
             folder = next((ROOT / "dist/mas-src/build").glob(f"{name}*"))
             files = own_files(folder)
-            if licence.startswith("LGPL"):
+            if terms.startswith("LGPL"):
                 files = [f for f in files if "GPLv" not in f.name or "LGPLv2.1" in f.name]
-            if licence == "FTL":
+            if terms == "FTL":
                 files += [folder / "docs/FTL.TXT"]
-            found.append((f"{name} ({licence})", f"Source: {address}\nSHA-256: {sha256}\n\n{read(files)}"))
+            found.append((f"{name} ({terms})", f"Source: {address}\nSHA-256: {sha256}\n\n{read(files)}"))
     return found
 
 
@@ -95,7 +95,7 @@ def main() -> None:
             out.append(f"{RULE}\n{title}\n{RULE}\n")
         for name, text in entries:
             if not text.strip():
-                raise SystemExit(f"no licence found for {name}")
+                raise SystemExit(f"no license found for {name}")
             out.append(f"{name}\n{'-' * len(name)}\n{text.strip()}\n" if name else text.strip() + "\n")
     Path(sys.argv[1]).write_text("\n\n".join(out), encoding="utf-8")
 

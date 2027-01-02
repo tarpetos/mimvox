@@ -133,7 +133,7 @@ fn a_dub_of_a_sound_or_without_a_sidecar_lands_too() {
     let about = t.sidecar();
     let said = ["kind", "mode", "voice_name", "source_name"].map(|key| about[key].as_str().unwrap());
     assert_eq!(said, ["redub", "dub", "Anna", "Our Film.mp4"]);
-    assert_eq!(about["licence"], json!(licence::label(&t.s)), "else it would be for personal use only");
+    assert_eq!(about["licence"], json!(license::label(&t.s)), "else it would be for personal use only");
 }
 
 #[test]
@@ -167,7 +167,7 @@ fn a_dub_whose_file_went_or_changed_fails_before_anything_is_paid() {
 }
 
 #[test]
-fn a_dub_that_was_taken_and_lost_its_file_is_cancelled() {
+fn a_dub_that_was_taken_and_lost_its_file_is_canceled() {
     let (mut t, id) = Stage::dubs("dub-lost");
     t.pack(id);
     t.fake.takes.borrow_mut().push_back(Ok(dub_created()));
@@ -175,8 +175,8 @@ fn a_dub_that_was_taken_and_lost_its_file_is_cancelled() {
     t.run(At::Step(id));
     t.film().write("another film").unwrap();
     t.run(At::Step(id));
-    assert!(t.away(id).cancelling);
-    let returned = View { returned: 294, ..view(State::Cancelled, 3) };
+    assert!(t.away(id).canceling);
+    let returned = View { returned: 294, ..view(State::Canceled, 3) };
     t.fake.views.borrow_mut().push_back(Ok(returned));
     t.run(At::Word(id));
     assert_eq!((t.error(id), t.away(id).returned), ((Status::Failed, Some(CHANGED)), 294));
@@ -208,7 +208,7 @@ fn a_dub_with_a_lost_answer_and_another_film_brings_its_credits_back() {
         loses(t.film());
         t.fake.takes.borrow_mut().push_back(Ok(dub_created()));
         t.steps();
-        t.fake.views.borrow_mut().push_back(Ok(View { returned: 294, ..view(State::Cancelled, 3) }));
+        t.fake.views.borrow_mut().push_back(Ok(View { returned: 294, ..view(State::Canceled, 3) }));
         t.run(At::Word(id));
         assert_eq!((t.error(id), t.away(id).returned), ((Status::Failed, Some(CHANGED)), 294));
         assert_eq!((t.count("take"), t.count("put"), t.count("start")), (1, 0, 0));
@@ -238,13 +238,13 @@ fn a_paid_dub_that_a_full_disk_forgot_is_followed_without_its_film() {
 
 #[test]
 fn a_dub_is_not_taken_before_the_queues_file_can_tell_of_it() {
-    for is_cancelled in [false, true] {
+    for is_canceled in [false, true] {
         let (mut t, id) = Stage::dubs("dub-untold");
         t.is_disk_full = true;
         t.pack(id);
         t.steps();
         assert_eq!((t.error(id), t.log()), ((Status::Running, None), vec![]));
-        if is_cancelled {
+        if is_canceled {
             cancel(&mut t.s, id);
             t.settle();
             assert_eq!((t.error(id), t.due()), ((Status::Stopped, None), vec![]), "the server knows nothing of it");
@@ -348,7 +348,7 @@ fn a_dub_that_failed_says_what_the_worker_could_not_do() {
             "normox_missing",
             "The cloud could not read the text with Normox. Turn Normox off and try again.",
         ),
-        ("bad_request", "personal_file", "This file was made in Personal mode, so the licence does not cover it."),
+        ("bad_request", "personal_file", "This file was made in Personal mode, so the license does not cover it."),
         ("internal", "a_new_word", "Something went wrong with the cloud job."),
         ("mismatch", "", "The files in the cloud did not match the request."),
     ] {
@@ -458,7 +458,7 @@ fn a_film_that_changed_while_it_was_sent_is_not_started() {
         t.fake.takes.borrow_mut().push_back(Ok(dub_created()));
         let film = t.film();
         t.fake.meanwhile = RefCell::new(Some((name, Box::new(move || film.write("another film").unwrap()))));
-        t.fake.views.borrow_mut().push_back(Ok(View { returned: 294, ..view(State::Cancelled, 3) }));
+        t.fake.views.borrow_mut().push_back(Ok(View { returned: 294, ..view(State::Canceled, 3) }));
         t.steps();
         t.run(At::Word(id));
         assert_eq!((t.count("put"), t.count("start"), t.count("cancel")), (3, 0, 1), "{name}");
@@ -478,7 +478,7 @@ fn the_row_of_a_dub_names_its_language() {
 
 #[cfg(unix)]
 #[test]
-fn the_last_copy_of_a_dub_is_never_cancelled_away() {
+fn the_last_copy_of_a_dub_is_never_canceled_away() {
     for answer in deleted() {
         let (t, id) = Stage::sent_dub("dub-last-copy");
         is_removed_only_after_a_yes(t.held_and_gone(dubbed(), answer), id);

@@ -321,7 +321,7 @@ async def separate(
     assert run.task is not None
     try:
         stems = await asyncio.shield(run.task)
-    except speech.Cancelled:
+    except speech.Canceled:
         if background or not joined:
             raise
         return await separate(ctx, data, path, progress, background=False)  # the preload was stopped: run it now

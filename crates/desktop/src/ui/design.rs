@@ -11,7 +11,7 @@ use super::components::{
     Button, Slider, TextArea, Tone, badge, icon_el, icons, segmented, segmented_help, segmented_licensed,
 };
 use super::lang;
-use super::licence::{self, Item};
+use super::license::{self, Item};
 use super::playbar;
 use super::shell::{self, VoiceInfo};
 use super::theme::{Palette, motion, radius, ty};
@@ -152,7 +152,7 @@ pub struct DesignState {
     pending: Option<u64>,
     /// When the take of `pending` was asked for, on the app clock.
     started: f64,
-    cancelling: bool,
+    canceling: bool,
     listing: Option<u64>,
     saving: Option<u64>,
     takes: Vec<Take>,
@@ -180,7 +180,7 @@ impl Default for DesignState {
             text: TextEdit::new(default_text("en")),
             pending: None,
             started: 0.0,
-            cancelling: false,
+            canceling: false,
             listing: None,
             saving: None,
             takes: Vec::new(),
@@ -523,10 +523,10 @@ pub(super) fn speech_seconds(text: &str) -> f32 {
 
 fn cancel(s: &mut AppState) {
     if s.design.pending.is_some()
-        && !s.design.cancelling
+        && !s.design.canceling
         && shell::request(s, "voices.design_cancel", json!({})).is_some()
     {
-        s.design.cancelling = true;
+        s.design.canceling = true;
     }
 }
 
@@ -580,7 +580,7 @@ fn select(s: &mut AppState, id: &str) {
         return;
     }
     let Some(t) = take(s, id) else { return };
-    if greyed(s, &t).is_some() {
+    if grayed(s, &t).is_some() {
         return;
     }
     let mut name = TextEdit::new(title(s, &t));
@@ -615,13 +615,13 @@ pub(super) fn personal_files(s: &AppState) -> impl Iterator<Item = &PathBuf> {
     s.design.takes.iter().filter(|t| t.personal).flat_map(|t| [&t.path, &t.reference])
 }
 
-fn greyed(s: &AppState, t: &Take) -> Option<String> {
-    licence::personal_only(s, Item::Take { not_commercial: t.not_commercial })
+fn grayed(s: &AppState, t: &Take) -> Option<String> {
+    license::personal_only(s, Item::Take { not_commercial: t.not_commercial })
 }
 
 fn can_save(s: &AppState) -> bool {
     let clip = s.design.selected.as_deref().and_then(|id| take(s, id));
-    clip.is_some_and(|t| greyed(s, &t).is_none()) && s.design.saving.is_none() && !s.design.name.text.trim().is_empty()
+    clip.is_some_and(|t| grayed(s, &t).is_none()) && s.design.saving.is_none() && !s.design.name.text.trim().is_empty()
 }
 
 fn save(s: &mut AppState) {
@@ -706,7 +706,7 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
                 Err(e) => Err((e.clone(), super::errors::say_or(e, &t("design.make_failed")))),
             };
             turn::answered(s, result);
-            s.design.cancelling = false;
+            s.design.canceling = false;
         }
         EngineMsg::Response { id, result } if s.design.saving == Some(*id) => {
             s.design.saving = None;
@@ -786,7 +786,7 @@ fn model_control(s: &AppState, p: &Palette) -> El {
     let names: Vec<String> = ids.iter().map(|id| part_name(id)).collect();
     let names: Vec<&str> = names.iter().map(String::as_str).collect();
     let helps: Vec<String> =
-        ids.iter().map(|id| licence::personal_only(s, Item::Model(id)).unwrap_or_else(|| model_help(id))).collect();
+        ids.iter().map(|id| license::personal_only(s, Item::Model(id)).unwrap_or_else(|| model_help(id))).collect();
     let helps: Vec<&str> = helps.iter().map(String::as_str).collect();
     let at = ids.iter().position(|i| *i == chosen).unwrap_or(0);
     segmented_licensed(*p, "design-model", &names, &helps, &personal, at, move |s: &mut AppState, i| {
@@ -796,11 +796,11 @@ fn model_control(s: &AppState, p: &Palette) -> El {
     })
 }
 
-/// The greyed designers' reason as text: a tooltip needs a mouse.
-fn greyed_reason(s: &AppState, p: &Palette) -> Option<El> {
-    let greyed = designers(s).into_iter().find(|m| !super::speak::usable(s, &m.id))?;
-    let why = licence::personal_only(s, Item::Model(&greyed.id))?;
-    Some(caption(p, format!("{}: {why}", greyed.name)))
+/// The grayed designers' reason as text: a tooltip needs a mouse.
+fn grayed_reason(s: &AppState, p: &Palette) -> Option<El> {
+    let grayed = designers(s).into_iter().find(|m| !super::speak::usable(s, &m.id))?;
+    let why = license::personal_only(s, Item::Model(&grayed.id))?;
+    Some(caption(p, format!("{}: {why}", grayed.name)))
 }
 
 /// Which model reads the text, where it is not simply the one that makes the voice: what it does, or an offer to install
@@ -897,7 +897,7 @@ fn loudness_row(s: &AppState, p: &Palette) -> El {
     col().key("design-section-loudness").w_full().gap(8.0).child(slider).child(caption(p, t("design.loudness_help")))
 }
 
-fn labelled(p: &Palette, id: &str, label: &str, control: El) -> El {
+fn labeled(p: &Palette, id: &str, label: &str, control: El) -> El {
     col()
         .key(format!("design-field-{id}"))
         .gap(8.0)
@@ -910,10 +910,10 @@ fn model_section(s: &AppState, p: &Palette, language: Option<El>) -> El {
     let mut top_help = None;
     if model_ids(s).len() > 1 {
         let id = missing_model(s).or_else(|| model(s).map(|m| m.id.as_str())).unwrap_or_default();
-        top = top.child(labelled(p, "model", &t("design.model"), model_control(s, p)));
+        top = top.child(labeled(p, "model", &t("design.model"), model_control(s, p)));
         top_help = Some(model_help(id));
     }
-    let language = language.map(|chip| labelled(p, "language", &t("design.language"), chip).items_end());
+    let language = language.map(|chip| labeled(p, "language", &t("design.language"), chip).items_end());
     col()
         .key("design-section-model")
         .w_full()
@@ -921,7 +921,7 @@ fn model_section(s: &AppState, p: &Palette, language: Option<El>) -> El {
         .gap(8.0)
         .child(top.children(language))
         .children(top_help.map(|h| caption(p, h)))
-        .children(greyed_reason(s, p))
+        .children(grayed_reason(s, p))
 }
 
 fn form(s: &AppState, p: &Palette) -> El {
@@ -1045,8 +1045,8 @@ fn take_row(s: &AppState, p: &Palette, clip: &Take) -> El {
         meta.push(t("design.take_unclear"));
     }
     let meta = meta.join(" · ");
-    let why = greyed(s, clip);
-    let no_export = why.clone().or_else(|| licence::personal_only(s, Item::TakeFile { personal: clip.personal }));
+    let why = grayed(s, clip);
+    let no_export = why.clone().or_else(|| license::personal_only(s, Item::TakeFile { personal: clip.personal }));
     let chosen = s.design.selected.as_deref() == Some(clip.id.as_str()) && why.is_none();
     let pick_id = id.clone();
     let mut r = row().key(format!("design-take-{id}")).w_full().gap(12.0).center_y().child(play).child(
@@ -1059,14 +1059,14 @@ fn take_row(s: &AppState, p: &Palette, clip: &Take) -> El {
                     .key("design-take-name")
                     .font(ty::LABEL)
                     .color(p.text)
-                    .opacity(if why.is_some() { licence::GREYED } else { 1.0 })
+                    .opacity(if why.is_some() { license::GRAYED } else { 1.0 })
                     .truncate(),
             )
             .child(text(meta).font(ty::CAPTION).color(p.text_dim).wrap())
             .children(
                 no_export
                     .clone()
-                    .map(|why| row().pt(2.0).child(licence::personal_note(*p, format!("design-personal-{id}"), why))),
+                    .map(|why| row().pt(2.0).child(license::personal_note(*p, format!("design-personal-{id}"), why))),
             ),
     );
     if !chosen {
@@ -1695,10 +1695,10 @@ mod tests {
         assert_eq!(t.path, Path::new("/d/design/a/speech.wav"));
         assert_eq!(t.reference, Path::new("/d/design/a/voice.wav"));
         assert!(t.exact_stress && t.language == "uk");
-        assert!(t.personal, "an older take does not say its licence");
-        for (licence, personal) in [(json!(null), true), (json!("MVX-0427193"), false)] {
+        assert!(t.personal, "an older take does not say its license");
+        for (license, personal) in [(json!(null), true), (json!("MVX-0427193"), false)] {
             let mut v = v.clone();
-            v["licence"] = licence;
+            v["licence"] = license;
             assert_eq!(take_from(&v).unwrap().personal, personal);
         }
         assert_eq!(summary(&t), "Male");

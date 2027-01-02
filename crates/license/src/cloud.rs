@@ -15,7 +15,8 @@ pub const MAX_FILE: u64 = 2 << 30;
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Proof {
     pub v: u8,
-    pub licence: String,
+    #[serde(rename = "licence")]
+    pub license: String,
     pub device: String,
 }
 
@@ -284,7 +285,8 @@ pub enum State {
     Making,
     Done,
     Failed,
-    Cancelled,
+    #[serde(rename = "cancelled")]
+    Canceled,
     /// A state of a newer server: the app treats the job as not ended and keeps following it.
     #[serde(other, skip_serializing)]
     Unknown,
@@ -345,7 +347,7 @@ pub struct Work {
     /// engine use another model.
     #[serde(default)]
     pub model: String,
-    /// The buyer's licence number, for the mark.
+    /// The buyer's license number, for the mark.
     pub number: u32,
     pub language: String,
     /// Positions in the job's parts that this worker makes.
@@ -488,7 +490,7 @@ pub mod client {
     pub enum Refused {
         NotActive,
         Revoked,
-        NotALicence,
+        NotALicense,
         NoCredits {
             balance: i64,
         },
@@ -500,7 +502,7 @@ pub mod client {
         NoMachine,
         Closed,
         NotFound,
-        /// An English technical reason for the log, never a licence, a name or a device id.
+        /// An English technical reason for the log, never a license, a name or a device id.
         Unreachable(String),
     }
 
@@ -511,14 +513,14 @@ pub mod client {
         }
     }
 
-    /// The licence's id and the proof of it; `None` without a licence file on this computer.
+    /// The license's id and the proof of it; `None` without a license file on this computer.
     pub fn proof(store: &Store) -> Option<(String, Proof)> {
         proof_with(store, &keys())
     }
 
     fn proof_with(store: &Store, keys: &[VerifyingKey]) -> Option<(String, Proof)> {
-        let (opened, licence) = store.licence_text(keys)?;
-        Some((opened.id, Proof { v: V, licence, device: store.device().ok()? }))
+        let (opened, license) = store.license_text(keys)?;
+        Some((opened.id, Proof { v: V, license, device: store.device().ok()? }))
     }
 
     /// Blocking. Leaves out the rows this version cannot read: a newer server may sell a kind of job it does not know.
@@ -566,7 +568,7 @@ pub mod client {
             return Some(Refused::Busy);
         }
         Some(match (status, code?.as_str()) {
-            (400, "not_a_licence") => Refused::NotALicence,
+            (400, "not_a_licence") => Refused::NotALicense,
             (402, "no_credits") => {
                 let body: serde_json::Value = serde_json::from_str(body).ok()?;
                 Refused::NoCredits { balance: body.get("balance")?.as_i64()? }
@@ -586,13 +588,13 @@ pub mod client {
     mod tests {
         use super::*;
         use crate::cloud::{Balance, Kind};
-        use crate::{Licence, seal};
+        use crate::{License, seal};
         use std::io::{Read, Write};
         use std::net::TcpListener;
         use std::sync::mpsc::{Receiver, channel};
 
         fn proof() -> Proof {
-            Proof { v: 1, licence: "L".into(), device: "d".into() }
+            Proof { v: 1, license: "L".into(), device: "d".into() }
         }
 
         fn balance(server: &str, proof: &Proof) -> Result<i64, Refused> {
@@ -741,7 +743,7 @@ pub mod client {
             for (status, body, refused) in [
                 (403, r#"{"error":"not_active"}"#, Refused::NotActive),
                 (403, r#"{"error":"revoked"}"#, Refused::Revoked),
-                (400, r#"{"error":"not_a_licence"}"#, Refused::NotALicence),
+                (400, r#"{"error":"not_a_licence"}"#, Refused::NotALicense),
                 (402, r#"{"error":"no_credits","balance":5}"#, Refused::NoCredits { balance: 5 }),
                 (409, r#"{"error":"price_changed"}"#, Refused::PriceChanged),
                 (429, r#"{"error":"too_many"}"#, Refused::TooMany),
@@ -779,19 +781,19 @@ pub mod client {
         }
 
         #[test]
-        fn the_proof_is_the_licence_file_and_this_computer() {
+        fn the_proof_is_the_license_file_and_this_computer() {
             let dir = tempfile::tempdir().unwrap();
             let store = Store::new(&dir.path().join("data"), &dir.path().join("config"));
             let key = ed25519_dalek::SigningKey::from_bytes(&[7; 32]);
             let keys = [key.verifying_key()];
             assert_eq!(proof_with(&store, &keys), None);
             assert!(!dir.path().join("config").exists(), "nothing is written");
-            let licence =
-                Licence { v: 1, id: "lic-1".into(), number: 7, name: "Ada".into(), issued: "2026-12-16".into() };
-            let text = seal(&licence, &key);
-            store.save_licence(&text).unwrap();
+            let license =
+                License { v: 1, id: "lic-1".into(), number: 7, name: "Ada".into(), issued: "2026-12-16".into() };
+            let text = seal(&license, &key);
+            store.save_license(&text).unwrap();
             let device = store.device().unwrap();
-            assert_eq!(proof_with(&store, &keys), Some(("lic-1".into(), Proof { v: V, licence: text, device })));
+            assert_eq!(proof_with(&store, &keys), Some(("lic-1".into(), Proof { v: V, license: text, device })));
         }
     }
 }
@@ -1176,7 +1178,7 @@ mod tests {
     fn a_job_ref_reads_and_writes_as_the_design_writes_it() {
         let text = r#"{"v":1,"licence":"L","device":"d","job":"j"}"#;
         let body: JobRef = serde_json::from_str(text).unwrap();
-        let proof = Proof { v: 1, licence: "L".into(), device: "d".into() };
+        let proof = Proof { v: 1, license: "L".into(), device: "d".into() };
         assert_eq!(body, JobRef { proof, job: "j".into() });
         assert_eq!(serde_json::to_string(&body).unwrap(), text);
     }
@@ -1185,7 +1187,7 @@ mod tests {
     fn a_wait_reads_and_writes_as_the_design_writes_it() {
         let text = r#"{"v":1,"licence":"L","device":"d","seen":[{"job":"j","seq":4,"after":500}]}"#;
         let body: Wait = serde_json::from_str(text).unwrap();
-        let proof = Proof { v: 1, licence: "L".into(), device: "d".into() };
+        let proof = Proof { v: 1, license: "L".into(), device: "d".into() };
         assert_eq!(body, Wait { proof, seen: vec![Seen { job: "j".into(), seq: 4, after: 500 }] });
         assert_eq!(serde_json::to_string(&body).unwrap(), text);
         let from_the_start: Seen = serde_json::from_str(r#"{"job":"j","seq":4}"#).unwrap();

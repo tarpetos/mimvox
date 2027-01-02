@@ -53,7 +53,7 @@ class Voice(TtsBackend):
     def __init__(self, work=HOST_S, cpu=False, load_s=None, warm_s=0.0):
         self.warm_s = warm_s  # more for a block until the first one is finished
         self.work, self.cpu, self.load_s = work, cpu, load_s
-        self.calls, self.loads, self.cancelled = [], 0, 0
+        self.calls, self.loads, self.canceled = [], 0, 0
         self.loading = None
         self.held_up = {}  # number of the call: seconds that other work on the card adds
         self.fail = {}
@@ -80,7 +80,7 @@ class Voice(TtsBackend):
             await asyncio.sleep(size(text) * self.work + self.warm_s + self.held_up.pop(len(self.calls), 0.0))
             self.warm_s = 0.0
         except asyncio.CancelledError:
-            self.cancelled += 1
+            self.canceled += 1
             raise
         finally:
             self.at_work -= 1
@@ -100,7 +100,7 @@ class Helper(lanes.Lane):
         self.warm_s = warm_s
         self.label, self.work, self.card = name, work, card
         self.connected = True
-        self.calls, self.cancelled = [], []
+        self.calls, self.canceled = [], []
         self.dies = lambda text: None  # seconds into the block, and with what
         self.cold = False
 
@@ -121,7 +121,7 @@ class Helper(lanes.Lane):
             await asyncio.sleep(size(text) * self.work + self.warm_s)
             self.warm_s = 0.0
         except asyncio.CancelledError:
-            self.cancelled.append(text)
+            self.canceled.append(text)
             raise
         write(attempt.out, f"{self.label}:{text}")
         self.learn(attempt.block, attempt.ran())
@@ -669,7 +669,7 @@ def test_a_slow_host_gives_its_block_to_a_receiver_that_comes_back(tmp_path):
     who, ready, _ = run(go())
     assert who == ["far"] * 3
     assert ready[0] < 25
-    assert voice.cancelled == 1
+    assert voice.canceled == 1
 
 
 def test_a_host_that_loads_its_model_does_not_hold_up_a_ready_receiver(tmp_path):
@@ -698,7 +698,7 @@ def test_a_receiver_that_loads_its_model_is_left_to_finish(tmp_path):
 
     who, _, _ = run(go())
     assert set(who) == {"host"}
-    assert helper.cancelled == []
+    assert helper.canceled == []
     assert len(helper.calls) == 1
 
 
@@ -720,7 +720,7 @@ def test_the_hosts_own_error_is_told_when_nobody_can_make_the_block(tmp_path, co
 
 
 @pytest.mark.parametrize("after", [0.0, 0.5, 2.0])
-def test_cancelling_stops_every_lane(tmp_path, after):
+def test_canceling_stops_every_lane(tmp_path, after):
     voice, helper = Voice(), Helper("far", HOST_S)
     where = team(helper)
     lock = asyncio.Lock()
@@ -743,7 +743,7 @@ def test_cancelling_stops_every_lane(tmp_path, after):
 
     here, there = run(go())
     assert voice.at_work == 0
-    assert voice.cancelled + len(helper.cancelled) >= (1 if after else 0)
+    assert voice.canceled + len(helper.canceled) >= (1 if after else 0)
     assert here + there <= 6
 
 
@@ -782,7 +782,7 @@ def test_no_lane_goes_on_when_the_work_is_over(tmp_path):
         return helper.attempt
 
     assert run(go()) is None
-    assert helper.cancelled
+    assert helper.canceled
 
 
 def test_a_processor_that_is_faster_than_thought_is_found_out(tmp_path):
@@ -801,7 +801,7 @@ def test_a_host_held_up_by_other_work_is_soon_used_again(tmp_path, held_up):
     assert took <= 0.5 * alone(said) + 25
 
 
-def test_what_is_left_of_a_cancelled_block_does_not_touch_the_next_one(tmp_path):
+def test_what_is_left_of_a_canceled_block_does_not_touch_the_next_one(tmp_path):
     voice, where, params = Voice(), team(Helper("far", HOST_S)), SynthParams(tmp_path / "a.wav")
 
     async def go():
@@ -981,7 +981,7 @@ class Far(Helper):
             await asyncio.sleep(self.WAY_S)
             await self.breaks.wait()
         except asyncio.CancelledError:
-            self.cancelled.append(attempt.block.text)
+            self.canceled.append(attempt.block.text)
             raise
         write(attempt.out, f"far:{attempt.block.text}")
         if ahead:
@@ -1082,7 +1082,7 @@ def test_the_work_does_not_stand_still_beside_a_receiver_with_a_queue(tmp_path, 
         far, voice = Far(far_s), Voice(host_s)
         far.WAY_S, voice.held_up = way_s, {3: held_up}
         _, ready, _ = await ask_all(team(far), voice, said := texts(250), tmp_path)
-        assert not [s for s in far.cancelled if far.calls.count(s) > 1], "a block it had begun was taken back"
+        assert not [s for s in far.canceled if far.calls.count(s) > 1], "a block it had begun was taken back"
         used = list(itertools.accumulate((ready[i] for i in range(len(said))), max))
         late = lanes.LATE * host_s + (lanes.BEGUN + 2) * far_s  # the receiver ends what it has begun, then makes it
         assert max(b - a for a, b in itertools.pairwise(used)) < max(map(size, said)) * late + 2 * way_s

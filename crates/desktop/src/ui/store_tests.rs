@@ -71,10 +71,10 @@ fn only_a_buyer_with_a_number_reads_that_speech_carries_it() {
         let (_, scene) = super::all_scenes().iter().find(|(n, _)| *n == name).expect("the scene");
         let mut s = AppState::default();
         scene(&mut s);
-        super::language_tests::texts(s).iter().any(|t| t.contains("carries your licence number"))
+        super::language_tests::texts(s).iter().any(|t| t.contains("carries your license number"))
     };
-    assert!(said("store-licence-bought-number"));
-    assert!(!said("store-licence-bought"));
+    assert!(said("store-license-bought-number"));
+    assert!(!said("store-license-bought"));
 }
 
 #[test]
@@ -101,7 +101,7 @@ fn there_is_no_choice_of_a_folder() {
 }
 
 #[test]
-fn nothing_loads_a_licence_file_and_only_the_dialog_sells() {
+fn nothing_loads_a_license_file_and_only_the_dialog_sells() {
     let mut found = Vec::new();
     for &(scene, apply) in super::all_scenes() {
         let mut s = AppState::default();
@@ -112,7 +112,7 @@ fn nothing_loads_a_licence_file_and_only_the_dialog_sells() {
                 .into_iter()
                 .filter(|k| {
                     let sells =
-                        k.ends_with("-buy") && !scene.contains("licence-dialog-buy") && !scene.starts_with("store-");
+                        k.ends_with("-buy") && !scene.contains("license-dialog-buy") && !scene.starts_with("store-");
                     k.ends_with("-load") || k == "offer-see" || k == "gpu-fallback-report" || sells
                 })
                 .map(|k| format!("{scene}: {k}")),

@@ -1,4 +1,4 @@
-//! `logs/setup.log`: everything a setup run prints, kept on disk as it arrives so a failure can be read afterwards.
+//! `logs/setup.log`: everything a setup run prints, kept on disk as it arrives so a failure can be read afterward.
 
 use crate::engine::path::FullPath;
 use std::ffi::OsString;
@@ -134,8 +134,8 @@ mod tests {
         let lines: Vec<_> = all.lines().collect();
         assert_eq!(lines[2], "@@mimvox {\"event\":\"stopped\"}");
         assert!(lines[3].ends_with("setup ended: exit code 2"));
-        let signalled = SetupLog::begin_in(Some(&data), None, &args());
-        end(&signalled, None, Some(15));
+        let signaled = SetupLog::begin_in(Some(&data), None, &args());
+        end(&signaled, None, Some(15));
         assert!(path.read_to_string().unwrap().ends_with("setup ended: signal 15\n"));
         let _ = data.remove_dir_all();
     }

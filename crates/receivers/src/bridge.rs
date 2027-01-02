@@ -15,7 +15,7 @@ use crate::wire::State;
 pub struct Bridge {
     hub: Hub,
     state: watch::Receiver<State>,
-    /// One block at a time: a cancelled one keeps the engine's slot until the engine has answered.
+    /// One block at a time: a canceled one keeps the engine's slot until the engine has answered.
     slot: Arc<Mutex<()>>,
 }
 
@@ -55,11 +55,11 @@ impl Bridge {
             () = cancel.cancelled() => {}
         }
         if let Ok(id) = told.await {
-            let cancelling = self.hub.call("block.cancel", json!({ "id": id.to_string() }));
-            tokio::pin!(cancelling);
+            let canceling = self.hub.call("block.cancel", json!({ "id": id.to_string() }));
+            tokio::pin!(canceling);
             tokio::select! {
                 answer = &mut call => return answer,
-                _ = &mut cancelling => {}
+                _ = &mut canceling => {}
             }
         }
         call.await

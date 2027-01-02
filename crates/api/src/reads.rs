@@ -14,7 +14,7 @@ pub struct AwayBook {
 /// The `reason` of a job that waits for such a book, and what it says.
 pub(crate) const CLOUD: &str = "cloud";
 pub(crate) const CLOUD_SAID: &str = "The cloud is reading this book for the app. Its chapters are not read here until \
-                                     that ends or is cancelled in the app.";
+                                     that ends or is canceled in the app.";
 
 pub(crate) fn refused() -> EngineError {
     let mut error = EngineError::new("busy", CLOUD_SAID);

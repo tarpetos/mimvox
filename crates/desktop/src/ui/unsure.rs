@@ -3,7 +3,7 @@
 
 use super::book;
 use super::components::{Button, icon_el, icons, progress_bar, well};
-use super::licence::{dialog_card, dialog_layer};
+use super::license::{dialog_card, dialog_layer};
 use super::shell;
 use super::theme::{Palette, motion, radius, ty};
 use super::voices::kit;

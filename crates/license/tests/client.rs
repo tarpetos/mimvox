@@ -6,7 +6,7 @@ use axum::response::IntoResponse;
 use axum::routing::post;
 use axum::{Json, Router};
 use ed25519_dalek::SigningKey;
-use mimvox_licence::{Licence, Mode, Outcome, Receipt, State, Store, check, seal, take};
+use mimvox_license::{License, Mode, Outcome, Receipt, State, Store, check, seal, take};
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -21,12 +21,12 @@ fn key() -> SigningKey {
     SigningKey::from_bytes(&seed)
 }
 
-fn licence() -> Licence {
-    Licence { v: 1, id: ID.into(), number: 427193, name: "Ada".into(), issued: "2026-12-16".into() }
+fn license() -> License {
+    License { v: 1, id: ID.into(), number: 427193, name: "Ada".into(), issued: "2026-12-16".into() }
 }
 
-fn receipt(key: &SigningKey, licence: &str, device: &str, state: State) -> String {
-    seal(&Receipt { v: 1, licence: licence.into(), device: device.into(), state, at: "now".into() }, key)
+fn receipt(key: &SigningKey, license: &str, device: &str, state: State) -> String {
+    seal(&Receipt { v: 1, license: license.into(), device: device.into(), state, at: "now".into() }, key)
 }
 
 struct Fixture {
@@ -42,7 +42,7 @@ impl Fixture {
         let (data, config) = (dir.path().join("data"), dir.path().join("config"));
         let key = key();
         let store = Store::new(&data, &config);
-        store.save_licence(&seal(&licence(), &key)).unwrap();
+        store.save_license(&seal(&license(), &key)).unwrap();
         store.device().unwrap();
         Fixture { _dir: dir, data, key, store }
     }
@@ -168,8 +168,8 @@ fn nothing_unsigned_turns_it_off() {
     let f = Fixture::new().commercial();
     let device = f.store.device().unwrap();
     let other = key();
-    let moved = |key: &SigningKey, licence: &str, device: &str| {
-        fixed(StatusCode::OK, "application/json", receipt(key, licence, device, State::Moved))
+    let moved = |key: &SigningKey, license: &str, device: &str| {
+        fixed(StatusCode::OK, "application/json", receipt(key, license, device, State::Moved))
     };
 
     let target = Arc::new(AtomicUsize::new(0));
@@ -200,7 +200,7 @@ fn nothing_unsigned_turns_it_off() {
         ("empty 200", serve(fixed(StatusCode::OK, "text/plain", String::new()))),
         ("another key", serve(moved(&other, ID, &device))),
         ("another device", serve(moved(&f.key, ID, &"b".repeat(32)))),
-        ("another licence", serve(moved(&f.key, "lic-2", &device))),
+        ("another license", serve(moved(&f.key, "lic-2", &device))),
         ("redirect", serve(redirect)),
         ("bad request without the error", serve(fixed(StatusCode::BAD_REQUEST, "text/html", "<html>".into()))),
         (
@@ -240,7 +240,7 @@ fn unreachable_says_why_without_private_text() {
 }
 
 #[test]
-fn a_bad_licence_is_not_accepted() {
+fn a_bad_license_is_not_accepted() {
     let f = Fixture::new().commercial();
     let before = f.snapshot();
     let router = fixed(StatusCode::BAD_REQUEST, "application/json", r#"{"error":"not_a_licence"}"#.into());
@@ -250,7 +250,7 @@ fn a_bad_licence_is_not_accepted() {
 }
 
 #[test]
-fn no_licence_is_not_accepted_without_a_request() {
+fn no_license_is_not_accepted_without_a_request() {
     let dir = tempfile::tempdir().unwrap();
     let store = Store::new(&dir.path().join("data"), &dir.path().join("config"));
     let hits = Arc::new(AtomicUsize::new(0));
@@ -296,11 +296,11 @@ fn a_trailing_slash_is_fine() {
 }
 
 fn second(f: &Fixture) -> String {
-    seal(&Licence { id: "lic-2".into(), number: 7, ..licence() }, &f.key)
+    seal(&License { id: "lic-2".into(), number: 7, ..license() }, &f.key)
 }
 
 #[test]
-fn another_licence_replaces_the_old_one_only_when_active() {
+fn another_license_replaces_the_old_one_only_when_active() {
     let f = Fixture::new().commercial();
     let before = f.snapshot();
     let reply =
@@ -323,16 +323,16 @@ fn another_licence_replaces_the_old_one_only_when_active() {
 }
 
 #[test]
-fn the_same_licence_taken_again_learns_that_it_is_revoked() {
+fn the_same_license_taken_again_learns_that_it_is_revoked() {
     let f = Fixture::new().commercial();
     let (router, seen) = answering(&f.key, State::Revoked);
-    assert_eq!(take(&f.store, &f.keys(), &serve(router), &seal(&licence(), &f.key)), Outcome::Revoked);
+    assert_eq!(take(&f.store, &f.keys(), &serve(router), &seal(&license(), &f.key)), Outcome::Revoked);
     assert_eq!(f.store.receipt_state(&f.keys()), Some(State::Revoked));
     assert_eq!(seen.requests.lock().unwrap()[0]["take"], true);
 }
 
 #[test]
-fn a_file_that_is_no_licence_asks_nobody() {
+fn a_file_that_is_no_license_asks_nobody() {
     let f = Fixture::new().commercial();
     let before = f.snapshot();
     let (router, seen) = answering(&f.key, State::Active);

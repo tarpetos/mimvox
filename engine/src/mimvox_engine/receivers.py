@@ -21,7 +21,7 @@ from typing import Any
 import numpy as np
 import soundfile as sf
 
-from . import aio, config, licence, rvc, voicefile, zsvc
+from . import aio, config, licensing, rvc, voicefile, zsvc
 from . import audio_util as au
 from .backends import TtsBackend, may_lack_words
 from .i18n import t
@@ -74,13 +74,13 @@ def parse(line: Any) -> tuple[str, str]:
 
 
 def allowed(place: str) -> bool:
-    """Only other computers need the licence, a second card does not."""
-    return licence.commercial() or place.startswith(CARD)
+    """Only other computers need the license, a second card does not."""
+    return licensing.commercial() or place.startswith(CARD)
 
 
 def _check_allowed(place: str) -> None:
     if not allowed(place):
-        raise EngineError("bad_request", t("receivers.needs_licence"), reason="needs_licence")
+        raise EngineError("bad_request", t("receivers.needs_license"), reason="needs_licence")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -307,7 +307,7 @@ class Receiver(Lane):
             _argv(program, self.data_dir),
             child_env(),
             start_timeout=60.0,
-            first_line={"address": self.saved.address, "commercial": licence.number() or None},
+            first_line={"address": self.saved.address, "commercial": licensing.number() or None},
             on_event=lambda msg: self._heard(client, msg),
         )
         client.on_release.append(lambda: self._gone(client))
@@ -416,7 +416,7 @@ class Receiver(Lane):
                     "backend": block.backend.name,
                     "text": block.text,
                     "lang": block.lang,
-                    "commercial": licence.commercial(),
+                    "commercial": licensing.commercial(),
                     "reference": str(clip),
                     "params": {
                         "temperature": p.temperature,

@@ -1,7 +1,7 @@
 """Fake engine that speaks docs/protocol, for testing the Rust client without the ML stack.
 
 Run by the client as `python -m mimvox_engine serve --runtime X --data-dir Y` with
-PYTHONPATH=examples/fake_engine_src (the shim package forwards here). tts.generate "speaks" by writing
+PYTHONPATH=examples/fake_engine_src (the shim package forward here). tts.generate "speaks" by writing
 sine-tone WAV chunks (one per sentence) and emitting tts.chunk / tts.done.
 """
 
@@ -18,7 +18,7 @@ import wave
 from pathlib import Path
 
 OUT_LOCK = threading.Lock()
-CANCELLED = set()
+CANCELED = set()
 JOB_COUNTER = [0]
 DESIGN_CANCEL = threading.Event()
 BOOKS = {}
@@ -93,11 +93,11 @@ def tts_job(data_dir, job, params):
     if failure:
         send({"event": "tts.error", "job": job, "data": {"code": failure, "message": f"fake {failure}"}})
         return
-    while text == "Loading." and job not in CANCELLED:  # a model that is not loaded yet sends no event
+    while text == "Loading." and job not in CANCELED:  # a model that is not loaded yet sends no event
         time.sleep(0.05)
     for i, seg in enumerate(segments):
-        time.sleep(0.4)  # pretend to synthesise
-        if job in CANCELLED:
+        time.sleep(0.4)  # pretend to synthesize
+        if job in CANCELED:
             send({"event": "tts.error", "job": job, "data": {"code": "cancelled", "message": "cancelled"}})
             return
         dur = max(0.6, min(3.0, len(seg) * 0.06))
@@ -170,7 +170,7 @@ class BadAddress(Exception):
     pass
 
 
-class NeedsLicence(Exception):
+class NeedsLicense(Exception):
     pass
 
 
@@ -192,8 +192,8 @@ def design_job(data_dir, rid, params):
     """voices.design answers when the take is made; text with "slow" in it waits for voices.design_cancel."""
     DESIGN_CANCEL.clear()
     if "slow" in params["text"] and DESIGN_CANCEL.wait(20):
-        (data_dir / "design-cancelled").write_text("1")
-        send({"id": rid, "error": {"code": "cancelled", "message": "Design was cancelled"}})
+        (data_dir / "design-canceled").write_text("1")
+        send({"id": rid, "error": {"code": "cancelled", "message": "Design was canceled"}})
         return
     take_id = time.strftime("%Y%m%d-%H%M%S-") + str(time.time_ns())
     folder = data_dir / "design" / take_id
@@ -243,7 +243,7 @@ def later(prefix, stage, finish):
         if stage:
             send({"event": f"{prefix}.progress", "job": job, "data": {"stage": stage, "pct": 50.0}})
         time.sleep(0.2)
-        if job in CANCELLED:
+        if job in CANCELED:
             send({"event": f"{prefix}.error", "job": job, "data": {"code": "cancelled", "message": "cancelled"}})
             return
         try:
@@ -487,7 +487,7 @@ def train_job(voice, job, start_epoch, total):
     run = TRAINING[voice["id"]]
     for epoch in range(start_epoch, total + 1):
         time.sleep(0.15)  # pretend to train an epoch
-        if job in CANCELLED:
+        if job in CANCELED:
             TRAINING.pop(voice["id"], None)
             voice["training_paused"] = None
             send({"event": "train.error", "job": job, "data": {"code": "cancelled", "message": "cancelled"}})
@@ -540,7 +540,7 @@ def train_control(params, method):
     if method == "train.pause":
         run["pause"] = True
         return {"pausing": True}
-    CANCELLED.add(params["job"])
+    CANCELED.add(params["job"])
     return {}
 
 
@@ -614,7 +614,7 @@ def receivers_changed(params, method):
         "mimvox-card://"
     )
     if (method == "receivers.add" or params.get("on")) and not card and "--commercial" not in sys.argv:
-        raise NeedsLicence("only with the commercial licence")
+        raise NeedsLicense("only with the commercial license")
     if method == "receivers.add":
         address, _, code = params["address"].removeprefix("mimvox://").partition("/")
         if not code and not params["address"].startswith("mimvox-card://"):
@@ -746,8 +746,8 @@ def book_cast(params):
         send({"event": "book.cast_progress", "job": job, "data": {"key": "cast1", "pct": 50.0}})
         time.sleep(0.3)
         CASTING[0] = None
-        if job in CANCELLED:
-            data = {"key": "cast1", "code": "cancelled", "message": "finding the speakers was cancelled"}
+        if job in CANCELED:
+            data = {"key": "cast1", "code": "cancelled", "message": "finding the speakers was canceled"}
             send({"event": "book.cast_error", "job": job, "data": data})
             return
         CASTS.add(key)
@@ -938,11 +938,11 @@ def handle(data_dir, req):
             result = redub_tracks_export(data_dir)
         elif method in ("video.cancel", "redub.cancel"):
             recorded(data_dir, method, params)
-            CANCELLED.add(params.get("job"))
+            CANCELED.add(params.get("job"))
             result = {"cancelled": True}
         elif method == "tts.cancel":
             recorded(data_dir, method, params)
-            CANCELLED.add(params.get("job"))
+            CANCELED.add(params.get("job"))
             result = {}
         elif method == "outputs.list":
             out = data_dir / "outputs"
@@ -970,7 +970,7 @@ def handle(data_dir, req):
             result = book_cast(params)
         elif method == "book.cast_cancel":
             result = {"cancelled": CASTING[0] is not None}
-            CANCELLED.add(CASTING[0])
+            CANCELED.add(CASTING[0])
         elif method == "book.start":
             recorded(data_dir, method, params)
             ids = [params.get("voice_id"), *(params.get("voices") or {}).values()]
@@ -1032,7 +1032,7 @@ def handle(data_dir, req):
         send({"id": rid, "error": {"code": "not_found", "message": f"not found: {e}"}})
     except BadAddress as e:
         send({"id": rid, "error": {"code": "bad_request", "message": str(e), "reason": "address"}})
-    except NeedsLicence as e:
+    except NeedsLicense as e:
         send({"id": rid, "error": {"code": "bad_request", "message": str(e), "reason": "needs_licence"}})
     except BadRequest as e:
         send({"id": rid, "error": {"code": "bad_request", "message": str(e)}})

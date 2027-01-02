@@ -3,7 +3,7 @@
 use super::components::{
     Button, Tone, accent_glass, badge, glass_card, glass_edge, icon_button, icon_el, icons, status_dot, toast_stack,
 };
-use super::licence::{self, Item};
+use super::license::{self, Item};
 use super::queue::listen;
 use super::theme::{self, Palette, motion, radius, ty};
 use crate::audio::Player;
@@ -12,7 +12,7 @@ use crate::engine::protocol::PausedTraining;
 use crate::engine::{EngineClient, EngineConfig, EngineMsg, SpawnOptions};
 use crate::i18n::{self, Lang, Said, t, tf};
 use crate::state::{AppState, Screen};
-use mimvox_licence::Mode;
+use mimvox_license::Mode;
 use rune::{Align, ChromeInsets, Color, Cx, El, ScrollSpec, Side, Tx, col, el, row, text};
 use serde_json::{Value, json};
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -403,7 +403,7 @@ pub(super) struct Asked {
     pub ask: fn(&mut AppState),
     #[cfg_attr(
         feature = "appstore",
-        expect(dead_code, reason = "read by the licence tests, which this build leaves out")
+        expect(dead_code, reason = "read by the license tests, which this build leaves out")
     )]
     pub asks: fn(&AppState) -> bool,
     pub waits: Option<&'static str>,
@@ -546,7 +546,7 @@ pub const NOT_INSTALLED: &str = "not installed";
 
 /// Restarts the engine when it runs in another mode than the app; one not started yet starts in the right one.
 pub fn engine_follows_mode(s: &mut AppState) {
-    if s.shell.engine_mode.is_some_and(|running| running != licence::mode(s)) {
+    if s.shell.engine_mode.is_some_and(|running| running != license::mode(s)) {
         restart_engine(s);
     }
 }
@@ -583,11 +583,11 @@ pub fn restart_engine(s: &mut AppState) {
     };
     s.shell.data_dir = cfg.data_dir.clone();
     s.record.data_dir = Some(cfg.data_dir.clone());
-    if licence::reading(s) {
+    if license::reading(s) {
         s.shell.engine = EngineStatus::Idle;
         return;
     }
-    let mode = licence::mode(s);
+    let mode = license::mode(s);
     s.shell.engine_mode = Some(mode);
     let commercial = match mode {
         Mode::Commercial { number } => Some(number),
@@ -629,7 +629,7 @@ fn forget_engine(s: &mut AppState, exited: &EngineMsg) {
 
 #[cfg(test)]
 fn start_for_test(s: &mut AppState) {
-    let mode = licence::mode(s);
+    let mode = license::mode(s);
     s.shell.engine = EngineStatus::Starting { since: clock_now(s) };
     s.shell.engine_mode = Some(mode);
     s.shell.engine_starts.push(mode);
@@ -713,7 +713,7 @@ pub fn settle(s: &mut AppState, tx: &mut Tx) -> bool {
     if !s.shell.scripted && matches!(s.shell.engine, EngineStatus::Idle) {
         if now < ENGINE_START_DELAY {
             tx.wake_at(ENGINE_START_DELAY);
-        } else if !licence::reading(s) {
+        } else if !license::reading(s) {
             start_audio(s);
             if s.onboarding.runtime_present {
                 restart_engine(s);
@@ -753,8 +753,8 @@ pub fn settle(s: &mut AppState, tx: &mut Tx) -> bool {
     changed |= super::playbar::settle(s, tx);
     changed |= super::editor::settle(s, tx);
     changed |= super::update::settle(s, tx);
-    changed |= licence::settle(s);
-    // After the licence: a mode change that waits for a free engine goes before the next item.
+    changed |= license::settle(s);
+    // After the license: a mode change that waits for a free engine goes before the next item.
     changed |= super::queue::settle(s);
     if let Some(due) = super::queue::asks_again_at(s) {
         tx.wake_at(due);
@@ -815,7 +815,7 @@ pub fn on_engine_msg(s: &mut AppState, client: u64, m: EngineMsg) {
 
 pub(super) fn engine_says(s: &mut AppState, m: &EngineMsg) {
     if let EngineMsg::Ready(hello) = m
-        && !licence::engine_runs_as(s, hello)
+        && !license::engine_runs_as(s, hello)
     {
         return;
     }
@@ -827,7 +827,7 @@ pub(super) fn engine_says(s: &mut AppState, m: &EngineMsg) {
         screens_hear(s, m);
     }
     if refused {
-        licence::engine_refused(s);
+        license::engine_refused(s);
     }
 }
 
@@ -858,7 +858,7 @@ fn screens_hear(s: &mut AppState, m: &EngineMsg) {
     }
     super::check::on_engine(s, m);
     super::receivers::on_engine(s, m);
-    licence::on_engine(s, m);
+    license::on_engine(s, m);
 }
 
 /// The engine ended before it was ready, for no reason of its own that it gave.
@@ -1002,7 +1002,7 @@ fn ensure_warm(s: &mut AppState) -> bool {
         return false;
     }
     let Some(voice) = active_voice(s) else { return false };
-    if licence::personal_only(s, Item::Voice(voice)).is_some() {
+    if license::personal_only(s, Item::Voice(voice)).is_some() {
         return false;
     }
     let id = voice.id.clone();
@@ -1046,7 +1046,7 @@ pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
     let header_w = cx.layout_with("header", |r| r[2]).unwrap_or(1300.0);
     let trailing = if insets.trailing > 0.0 { insets.trailing + 14.0 } else { 12.0 };
     let leading = 16.0 + insets.leading;
-    let fit = if licence::switch_width(s, true, true).is_some() {
+    let fit = if license::switch_width(s, true, true).is_some() {
         header_fit(s, header_w, leading, trailing, switch_left(insets))
     } else {
         let side = |key: &str| cx.layout_with(key, |r| r[2]).unwrap_or(0.0);
@@ -1059,7 +1059,7 @@ pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
     if let Some(b) = super::update::banner(s, p) {
         body = body.child(b);
     }
-    if let Some(b) = licence::banner(s, p) {
+    if let Some(b) = license::banner(s, p) {
         body = body.child(b);
     }
     if let Some(b) = super::onboarding::runtime_banner(s, p) {
@@ -1133,8 +1133,8 @@ pub(super) fn overlays(s: &AppState, p: Palette) -> Vec<El> {
     }
     overlays.extend(super::update::overlay(s, &p));
     overlays.extend(super::settings::overlay(s, &p));
-    overlays.extend(licence::overlay(s, p));
-    overlays.extend(licence::origin_overlay(s, p));
+    overlays.extend(license::overlay(s, p));
+    overlays.extend(license::origin_overlay(s, p));
     overlays.extend(super::cloud::overlay(s, p));
     overlays.extend(super::relocate::overlay(s, &p));
     overlays.extend(super::record::over_dialog(s, &p));
@@ -1274,11 +1274,11 @@ struct HeaderFit {
     /// How wide the engine label may be.
     engine_w: f32,
     word: bool,
-    /// The licence switch has its name.
+    /// The license switch has its name.
     named: bool,
-    /// The credits in the licence switch have their number.
+    /// The credits in the license switch have their number.
     numbered: bool,
-    /// The licence switch stands on the left.
+    /// The license switch stands on the left.
     switch_left: bool,
     /// Right minus left side width: positive pads the left gap, negative the right one.
     balance: f32,
@@ -1297,7 +1297,7 @@ const WIDE: HeaderFit = HeaderFit {
     switch_left: true,
     balance: 0.0,
 };
-/// With the licence switch: the first that fits. A window narrower than [`NAMED_TABS`] starts at the icons.
+/// With the license switch: the first that fits. A window narrower than [`NAMED_TABS`] starts at the icons.
 const SWITCH_FITS: [HeaderFit; 9] = {
     let wide_dot = HeaderFit { tight: true, ..WIDE };
     let unnamed = HeaderFit { named: false, ..WIDE };
@@ -1331,13 +1331,13 @@ fn switch_left(insets: ChromeInsets) -> bool {
 fn left_width(s: &AppState, fit: HeaderFit) -> f32 {
     let word = if fit.word { text_width("Mimvox", ty::TITLE) + 10.0 } else { 0.0 };
     let switch =
-        licence::switch_width(s, fit.named, fit.numbered).filter(|_| fit.switch_left).map_or(0.0, |w| 10.0 + w);
+        license::switch_width(s, fit.named, fit.numbered).filter(|_| fit.switch_left).map_or(0.0, |w| 10.0 + w);
     32.0 + 10.0 + word + super::update::version_width() + switch
 }
 
 fn right_width(s: &AppState, fit: HeaderFit, engine: f32, voice: f32) -> f32 {
     let switch =
-        licence::switch_width(s, fit.named, fit.numbered).filter(|_| !fit.switch_left).map_or(0.0, |w| w + 10.0);
+        license::switch_width(s, fit.named, fit.numbered).filter(|_| !fit.switch_left).map_or(0.0, |w| w + 10.0);
     let engine = 13.0 + 8.0 + if fit.tight { 0.0 } else { 8.0 + engine.min(fit.engine_w) } + 8.0 + 14.0 + 11.0;
     let voice = 12.0 + 14.0 + 8.0 + voice + 8.0 + 12.0 + 12.0;
     switch + engine + 1.0 + voice
@@ -1348,7 +1348,7 @@ fn right_now(s: &AppState, fit: HeaderFit) -> f32 {
     right_width(s, fit, label(&engine_look(s).label), label(&voice_name(s)).min(fit.voice_w))
 }
 
-/// The fit with the licence switch. Its step leaves room for the longest engine label and voice name, so that only the
+/// The fit with the license switch. Its step leaves room for the longest engine label and voice name, so that only the
 /// window and the language choose it. The tabs are in the middle of the window wherever they fit there, if need be with a
 /// shorter engine label, or only its dot. Elsewhere they stand still for every label but the two long ones of a pause.
 fn header_fit(s: &AppState, width: f32, leading: f32, trailing: f32, switch_left: bool) -> HeaderFit {
@@ -1360,7 +1360,7 @@ fn header_fit(s: &AppState, width: f32, leading: f32, trailing: f32, switch_left
         width - leading - left_width(s, fit) - trailing - 6.0 * fit.gap - tabs - right
     };
     let voice = |fit: HeaderFit| text_width(&voice_name(s), ty::LABEL).min(fit.voice_w);
-    let centred = |fit: HeaderFit, engine: f32| {
+    let centered = |fit: HeaderFit, engine: f32| {
         let right = right_width(s, fit, engine, voice(fit));
         let uneven = trailing + right - leading - left_width(s, fit);
         (uneven.abs() <= free(fit, right)).then_some(uneven)
@@ -1381,7 +1381,7 @@ fn header_fit(s: &AppState, width: f32, leading: f32, trailing: f32, switch_left
     let ready = text_width(&t("engine.ready"), ty::LABEL);
     let may_be = |fit: &HeaderFit, tight| !(has_credits && fit.named && tight);
     let middle =
-        |tight| alike().find(|fit| may_be(fit, tight) && centred(HeaderFit { tight, ..**fit }, ready).is_some());
+        |tight| alike().find(|fit| may_be(fit, tight) && centered(HeaderFit { tight, ..**fit }, ready).is_some());
     let fit = middle(false).or_else(|| middle(true)).or(alike().next_back());
     let fit = *fit.unwrap_or(&steps[steps.len() - 1]);
     let voice = voice(fit);
@@ -1397,11 +1397,11 @@ fn header_fit(s: &AppState, width: f32, leading: f32, trailing: f32, switch_left
     } else {
         ready
     };
-    let centred_fit =
+    let centered_fit =
         if label >= least { HeaderFit { engine_w: label, ..open } } else { HeaderFit { tight: true, ..fit } };
     let now = text_width(&engine_look(s).label, ty::LABEL);
-    if let Some(balance) = centred(centred_fit, now) {
-        return HeaderFit { balance, ..centred_fit };
+    if let Some(balance) = centered(centered_fit, now) {
+        return HeaderFit { balance, ..centered_fit };
     }
     let now = right_now(s, fit);
     let right = right_width(s, fit, usual, voice).max(now);
@@ -1479,7 +1479,7 @@ fn header(s: &AppState, p: Palette, insets: ChromeInsets, fit: HeaderFit) -> El 
     let language = (s.screen == Screen::Onboarding).then(|| language_part(s, p, language_code()));
     let voice = has_tabs(s).then(|| voice_part(s, p, fit.voice_w));
     let pill = pill_of(p, "right-pill", [language, engine, voice].into_iter().flatten().collect());
-    let (switch_l, switch_r) = match licence::switch(s, p, fit.named, fit.numbered) {
+    let (switch_l, switch_r) = match license::switch(s, p, fit.named, fit.numbered) {
         switch if switch_left(insets) => (switch, None),
         switch => (None, switch),
     };
@@ -1534,7 +1534,7 @@ const STEPS: [(Screen, &str, &rune::Icon); 5] = [
     (Screen::Design, "Design", &super::design::ICON),
     (Screen::Queue, "Queue", &super::queue::view::ICON),
 ];
-/// 52 is too wide: five tabs beside the licence switch do not fit at 1040 px.
+/// 52 is too wide: five tabs beside the license switch do not fit at 1040 px.
 const TAB_ICON_W: f32 = 44.0;
 const TAB_PAD: f32 = 12.0;
 const TAB_GAP: f32 = 7.0;
@@ -1721,12 +1721,12 @@ pub fn models_missing(s: &AppState) -> bool {
 
 /// OmniVoice is installed, so it is "missing" because it failed to load.
 pub fn speech_failed(s: &AppState) -> bool {
-    is_omnivoice_away(s) && !super::licence::commercial(s)
+    is_omnivoice_away(s) && !super::license::commercial(s)
 }
 
 /// It is the only model here, and Commercial mode never loads it.
 fn is_speech_personal(s: &AppState) -> bool {
-    is_omnivoice_away(s) && super::licence::commercial(s)
+    is_omnivoice_away(s) && super::license::commercial(s)
 }
 
 fn is_omnivoice_away(s: &AppState) -> bool {
@@ -1735,7 +1735,7 @@ fn is_omnivoice_away(s: &AppState) -> bool {
     installed && tts.as_deref() == Some("missing")
 }
 
-/// With [`paused_engine_labels`] everything that [`engine_look`] says beside the licence switch.
+/// With [`paused_engine_labels`] everything that [`engine_look`] says beside the license switch.
 fn usual_engine_labels() -> [String; 10] {
     [
         t("engine.setting_up"),
@@ -1894,7 +1894,7 @@ fn engine_help(
             let conversion = if training { model(rvc) } else { t("engine.conversion_missing") };
             let speech = match (failed, personal) {
                 (true, _) => t("engine.model_failed"),
-                (_, true) => t("licence.personal_only"),
+                (_, true) => t("license.personal_only"),
                 _ => model(tts),
             };
             facts.push(tf("engine.speech_model", &[("state", &speech)]));
@@ -1932,8 +1932,8 @@ fn voice_name(s: &AppState) -> String {
 fn voice_part(s: &AppState, p: Palette, name_w: f32) -> El {
     let name = voice_name(s);
     let has = active_voice(s).is_some();
-    let why = active_voice(s).and_then(|v| licence::personal_only(s, Item::Voice(v)));
-    let dim = if why.is_some() { licence::GREYED } else { 1.0 };
+    let why = active_voice(s).and_then(|v| license::personal_only(s, Item::Voice(v)));
+    let dim = if why.is_some() { license::GRAYED } else { 1.0 };
     let open = s.shell.voice_menu_open;
     let mut pill = row()
         .key("voice-pill")
@@ -2095,7 +2095,7 @@ pub fn by_kind(voices: &[VoiceInfo]) -> (Vec<&VoiceInfo>, Vec<&VoiceInfo>) {
 pub fn voices_for_choice(s: &AppState) -> (Vec<&VoiceInfo>, Vec<&VoiceInfo>) {
     let (mut own, mut book) = by_kind(&s.shell.voices);
     for group in [&mut own, &mut book] {
-        group.sort_by_key(|v| licence::personal_only(s, Item::Voice(v)).is_some());
+        group.sort_by_key(|v| license::personal_only(s, Item::Voice(v)).is_some());
     }
     (own, book)
 }
@@ -2104,7 +2104,7 @@ pub fn group_heading(p: Palette, title: &str) -> El {
     text(title.to_owned()).font(ty::OVERLINE).color(p.text_faint).px(12.0).pt(8.0).pb(2.0)
 }
 
-/// The voices to choose from; those that cannot be used now are grey. `key` starts the keys of the list and its rows.
+/// The voices to choose from; those that cannot be used now are gray. `key` starts the keys of the list and its rows.
 pub fn voice_list(
     s: &AppState,
     p: Palette,
@@ -2126,10 +2126,10 @@ pub fn voice_list(
         }
         let id = v.id.clone();
         let on = active(v);
-        let why = licence::personal_only(s, Item::Voice(v));
-        let dim = if why.is_some() { licence::GREYED } else { 1.0 };
+        let why = license::personal_only(s, Item::Voice(v));
+        let dim = if why.is_some() { license::GRAYED } else { 1.0 };
         let kind = match (&why, v.trained) {
-            (Some(_), _) => licence::personal_badge(p).a11y_hidden(),
+            (Some(_), _) => license::personal_badge(p).a11y_hidden(),
             (None, true) => badge(p, &trained, Tone::Success),
             (None, false) => badge(p, &zero_shot, Tone::Accent),
         };
@@ -2198,7 +2198,7 @@ fn voice_menu(s: &AppState, p: Palette) -> El {
         .key("voice-menu")
         .w(340.0)
         .min_h(0.0)
-        // A press on a greyed voice stays here: it would reach the scrim and close the menu.
+        // A press on a grayed voice stays here: it would reach the scrim and close the menu.
         .on_press(|_: &mut AppState| {})
         .padding(8.0)
         .gap(6.0)
@@ -2269,7 +2269,7 @@ mod tests {
         for lang in Lang::ALL {
             i18n::set_for_thread(lang);
             rune::text::set_language(Some(lang.code()));
-            let scenes = ["licence-switch", "licence-greyed-design", "licence-settings-none"];
+            let scenes = ["license-switch", "license-grayed-design", "license-settings-none"];
             let tags = ["credits-tag", "credits-tag-long", "credits-tag-unknown"];
             for name in scenes.into_iter().chain(tags) {
                 for width in [1040.0, 1180.0, 1320.0, 1900.0] {
@@ -2312,7 +2312,7 @@ mod tests {
                     for engine in engines() {
                         for voice in ["I", "Deep, male, old #1"] {
                             let mut s = AppState::default();
-                            scene("licence-switch")(&mut s);
+                            scene("license-switch")(&mut s);
                             s.shell.set_engine(engine.clone());
                             s.shell.voices[0].name = voice.into();
                             s.shell.caption_preview = (!mac).then(rune::CaptionView::default);
@@ -2394,7 +2394,7 @@ mod tests {
                     let app = || {
                         let mut s = AppState::default();
                         scene("speak_models")(&mut s);
-                        licence::without_key(&mut s);
+                        license::without_key(&mut s);
                         s.shell.set_engine(engine.clone());
                         s.shell.caption_preview = (!mac).then(rune::CaptionView::default);
                         s
@@ -2439,7 +2439,7 @@ mod tests {
                         let mut seen = Vec::new();
                         for engine in engines() {
                             let mut s = AppState::default();
-                            scene("licence-switch")(&mut s);
+                            scene("license-switch")(&mut s);
                             s.shell.set_engine(engine.clone());
                             s.shell.voices[0].name = voice.into();
                             let (leading, trailing) = BUTTONS[usize::from(!mac)];
@@ -2455,7 +2455,7 @@ mod tests {
                     let mut at = Vec::new();
                     for engine in engines() {
                         let mut s = AppState::default();
-                        scene("licence-switch")(&mut s);
+                        scene("license-switch")(&mut s);
                         s.shell.set_engine(engine);
                         s.shell.caption_preview = (!mac).then(rune::CaptionView::default);
                         let said = engine_look(&s).label;
@@ -2477,7 +2477,7 @@ mod tests {
     fn with_credits(credits: Option<i64>, commercial: bool) -> AppState {
         let mut s = AppState::default();
         scene("credits-tag")(&mut s);
-        licence::demo(&mut s, true, commercial);
+        license::demo(&mut s, true, commercial);
         s.cloud.balance = credits;
         s
     }
@@ -2511,7 +2511,7 @@ mod tests {
                         let rt = drawn(s, width, mac);
                         let case = format!("{width} mac={mac} {credits:?} {voice}");
                         let [button, tag, track, brand, tabs, right, left] =
-                            ["licence-switch", "credits-tag", "licence-switch-track", "brand", "tabs", "right", "left"]
+                            ["license-switch", "credits-tag", "license-switch-track", "brand", "tabs", "right", "left"]
                                 .map(|key| rect(&rt, key));
                         let end = |r: [f32; 4]| r[0] + r[2];
                         let near = |a: f32, b: f32| (a - b).abs() < 0.6;
@@ -2523,7 +2523,7 @@ mod tests {
                             wrong.push(format!("{case}: the tag says {said:?}"));
                         }
                         let name = rt.elements().into_iter().find(|e| {
-                            e.path.contains("licence-switch") && e.text == Some(t("licence.commercial")) && !e.text_cut
+                            e.path.contains("license-switch") && e.text == Some(t("license.commercial")) && !e.text_cut
                         });
                         let before = name.map_or(button[0] + 12.0 + 14.0, |e| end(e.rect));
                         let middle = tag[1] + tag[3] / 2.0 - button[1] - button[3] / 2.0;
@@ -2565,7 +2565,7 @@ mod tests {
                                     .any(|e| e.path.contains(part) && e.text.as_deref() == Some(said) && !e.text_cut)
                             };
                             let now = [
-                                says("licence-switch", &t("licence.commercial")),
+                                says("license-switch", &t("license.commercial")),
                                 says("engine-pill", &t("engine.ready")),
                                 says("credits-tag", &i18n::grouped(credits as u64)),
                             ];
@@ -2591,14 +2591,14 @@ mod tests {
         in_each_language(|wrong| {
             let cases: [super::super::Scene; 3] = [
                 ("closed", super::super::cloud::demo_closed),
-                ("no licence", licence::demo_none),
+                ("no license", license::demo_none),
                 ("helper", |s| s.screen = Screen::Receiver),
             ];
             for (name, change) in cases {
                 for (width, commercial) in [(1040.0, true), (1900.0, true), (1900.0, false)] {
                     let mut s = AppState::default();
                     scene("credits-tag")(&mut s);
-                    licence::demo(&mut s, true, commercial);
+                    license::demo(&mut s, true, commercial);
                     change(&mut s);
                     if s.screen == Screen::Receiver && !commercial {
                         continue;
@@ -2608,12 +2608,12 @@ mod tests {
                     if all.iter().any(|e| e.path.contains("credits-tag")) {
                         wrong.push(format!("{name} {width}: a tag"));
                     }
-                    let button = rect(&rt, "licence-switch");
-                    let word = t("licence.commercial");
+                    let button = rect(&rt, "license-switch");
+                    let word = t("license.commercial");
                     let is_named =
-                        all.iter().any(|e| e.path.contains("licence-switch") && e.text == Some(word.clone()));
+                        all.iter().any(|e| e.path.contains("license-switch") && e.text == Some(word.clone()));
                     let word = if is_named { 7.0 + text_width(&word, ty::LABEL) } else { 0.0 };
-                    let track = rect(&rt, "licence-switch-track");
+                    let track = rect(&rt, "license-switch-track");
                     let now = [button[2], button[3], (track[0] - button[0]).ceil()];
                     if now != [12.0 + 14.0 + word + 10.0 + 28.0 + 12.0, 32.0, 12.0 + 14.0 + word + 10.0] {
                         wrong.push(format!("{name} {width} {commercial}: {now:?}"));
@@ -2639,14 +2639,14 @@ mod tests {
                     }
                 };
                 let mut rt = app();
-                let (tag, button) = (rect(&rt, "credits-tag"), rect(&rt, "licence-switch"));
+                let (tag, button) = (rect(&rt, "credits-tag"), rect(&rt, "license-switch"));
                 let (middle, right) = (tag[1] + tag[3] / 2.0, tag[0] + tag[2]);
                 for x in [tag[0] + 1.0, tag[0] + tag[2] / 2.0, right - 1.0] {
                     let mut rt = app();
                     press(&mut rt, x, middle);
                     let open = (rt.state.settings.open, rt.state.settings.fold);
-                    assert_eq!(open, (true, Some(super::super::settings::Section::Licence)), "{width} {x}");
-                    assert_eq!(licence::commercial(&rt.state), commercial);
+                    assert_eq!(open, (true, Some(super::super::settings::Section::License)), "{width} {x}");
+                    assert_eq!(license::commercial(&rt.state), commercial);
                     assert!(has_key(&rt, "cloud-balance"));
                 }
                 let beside = [
@@ -2661,8 +2661,8 @@ mod tests {
                     let mut rt = app();
                     press(&mut rt, x, y);
                     assert!(!rt.state.settings.open, "{width} {x} {y}");
-                    let turned = licence::commercial(&rt.state) != commercial
-                        || licence::overlay(&rt.state, Palette::new()).is_some();
+                    let turned = license::commercial(&rt.state) != commercial
+                        || license::overlay(&rt.state, Palette::new()).is_some();
                     assert!(turned, "{width} {commercial} {x} {y}");
                 }
                 rt.click("credits-tag");
@@ -2693,11 +2693,11 @@ mod tests {
                     break;
                 }
             }
-            assert!(stops.iter().any(|key| key == "licence-switch"), "{stops:?}");
+            assert!(stops.iter().any(|key| key == "license-switch"), "{stops:?}");
             assert_eq!(stops.last().map(String::as_str), Some("credits-tag"), "{stops:?}");
             rt.key(rune::KeyEvent { key: rune::Key::Text(" ".into()), mods: Default::default() });
             rt.frame(0.1);
-            assert_eq!((rt.state.settings.open, licence::commercial(&rt.state)), (true, commercial));
+            assert_eq!((rt.state.settings.open, license::commercial(&rt.state)), (true, commercial));
         }
     }
 

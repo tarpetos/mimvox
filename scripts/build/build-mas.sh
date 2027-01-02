@@ -78,7 +78,7 @@ rsync -a --exclude __pycache__ --exclude '*.pyc' "$ROOT/engine/src/" "$res/engin
 rsync -a --exclude __pycache__ "$ROOT/presets/" "$res/presets/"
 cp "$ROOT/DISCLAIMER.md" "$res/"
 # Opened from Settings, so the names end in .txt.
-cp "$ROOT/APP-STORE-LICENSE.md" "$res/Licence.txt"
+cp "$ROOT/APP-STORE-LICENSE.md" "$res/License.txt"
 python3 "$ROOT/scripts/build/notices_mas.py" "$res/Notices.txt"
 # Only the version: the app writes it to runtime.toml, so the bundled runtime is never older than the app.
 mkdir -p "$res/tools/setup" && cp "$ROOT/tools/setup/runtime_version.txt" "$res/tools/setup/"

@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["numpy", "scipy", "soundfile"]
 # ///
-"""Does the licence number in the sound survive MP3, AAC, Opus and YouTube? Results: docs/mark-test.md.
+"""Does the license number in the sound survive MP3, AAC, Opus and YouTube? Results: docs/mark-test.md.
 
     uv run tools/mark/bench.py run WORK [--clips N] [--strength DB]
     uv run tools/mark/bench.py unmarked WORK --hours H
@@ -76,7 +76,7 @@ def back(path: Path) -> np.ndarray:
 
 
 def backing(n: int) -> np.ndarray:
-    """Chords with a beat: no music with its own licence is needed."""
+    """Chords with a beat: no music with its own license is needed."""
     t = np.arange(n) / OUT_SR
     out = np.zeros(n)
     for i, root in enumerate((220.0, 174.6, 261.6, 196.0)):

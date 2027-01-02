@@ -2,7 +2,7 @@
 
 use super::fetch::{PLACING, put_new};
 use crate::engine::path::FullPath;
-use mimvox_licence::cloud::Recipe;
+use mimvox_license::cloud::Recipe;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};

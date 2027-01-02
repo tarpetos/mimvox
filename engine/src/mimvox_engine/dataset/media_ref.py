@@ -118,7 +118,7 @@ def _dc(y: np.ndarray) -> np.ndarray:
     return (y - np.float32(np.mean(y, dtype=np.float64))).astype(np.float32, copy=False)
 
 
-def _finish(y: np.ndarray, truncated: bool, room_s: float, analyse: bool) -> dict[str, Any]:
+def _finish(y: np.ndarray, truncated: bool, room_s: float, analyze: bool) -> dict[str, Any]:
     """IO thread. Returns ``{"y", "truncated", "clip_pen", "rate", "windows"}``; raises ``_Skip``."""
     sr = SR
     m0 = quality.measure(y, sr)
@@ -135,11 +135,11 @@ def _finish(y: np.ndarray, truncated: bool, room_s: float, analyse: bool) -> dic
         y = _cut_at_pause(y, sr, m, room_s)
         truncated = True
         m = quality.measure(y, sr)
-    y = store.normalise(y, m)
+    y = store.normalize(y, m)
     del m
     if len(y) < MIN_SPEECH_S * sr:
         raise _Skip(t("media_ref.skip.too_little_speech", seconds=f"{MIN_SPEECH_S:g}"))
-    if not analyse:
+    if not analyze:
         return {"y": y, "truncated": truncated, "clip_pen": clip_pen, "rate": 0.0, "windows": []}
     an = pace.PartAnalysis(y, sr)
     wins: list[dict[str, Any]] = []
@@ -159,7 +159,7 @@ def _finish(y: np.ndarray, truncated: bool, room_s: float, analyse: bool) -> dic
 async def _clean(
     path: Path,
     room_s: float,
-    analyse: bool = True,
+    analyze: bool = True,
     separate: _Separator | None = None,
     on_separate: speech.Progress | None = None,
 ) -> dict[str, Any]:
@@ -170,7 +170,7 @@ async def _clean(
         if vocals is not None:
             y, removed = await aio.run_io(_dc, vocals), True
             del vocals
-    res = await aio.run_io(_finish, y, d["truncated"], room_s, analyse)
+    res = await aio.run_io(_finish, y, d["truncated"], room_s, analyze)
     res["music_removed"] = removed
     return res
 
@@ -234,7 +234,7 @@ class _Separator:
                 self.failed, self.reason = True, "failed"
             log.warning("vocal separation: %s", exc.message)
             return None
-        except speech.Cancelled:
+        except speech.Canceled:
             self.reason = "interrupted"
             return None
         finally:
@@ -442,7 +442,7 @@ async def detect_language(ctx: Context, pool: np.ndarray, gpu: bool) -> str | No
     except speech.SpeechError as exc:
         log.warning("language detection: %s", exc.message)
         return None
-    except speech.Cancelled:
+    except speech.Canceled:
         log.warning("language detection was interrupted")
         return None
     finally:
@@ -739,7 +739,7 @@ async def _job(
         except asyncio.CancelledError:
             ref = await install  # already writing: finish, so the pool, meta and reference stay consistent
     except asyncio.CancelledError:
-        ctx.emit("voices.media.error", {"code": "cancelled", "message": t("media_ref.cancelled")}, job=job)
+        ctx.emit("voices.media.error", {"code": "cancelled", "message": t("media_ref.canceled")}, job=job)
         _remove(tmp)
         return
     except Exception as exc:

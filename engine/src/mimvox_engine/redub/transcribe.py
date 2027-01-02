@@ -20,7 +20,7 @@ log = logging.getLogger("mimvox.redub.transcribe")
 
 MODEL_TRANSCRIBE = speech.ASR_MODEL
 
-Cancelled = speech.Cancelled
+Canceled = speech.Canceled
 
 
 class Emit:

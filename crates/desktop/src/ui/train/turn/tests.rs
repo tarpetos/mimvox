@@ -556,10 +556,10 @@ fn what_is_wrong_at_the_turn_is_said_and_the_queue_goes_on() {
         (|s| drop(s.shell.voices.remove(0)), tf("train.voice_gone", &[("voice", &"My voice")])),
         (
             |s| {
-                licence::demo(s, true, true);
+                license::demo(s, true, true);
                 s.shell.voices[0].not_commercial = true;
             },
-            t("licence.choose_voice"),
+            t("license.choose_voice"),
         ),
     ];
     for (change, said) in cases {
@@ -646,7 +646,7 @@ fn a_busy_engine_is_asked_again_and_the_tab_shows_no_error() {
             let lists = |s: &AppState| s.shell.asked.iter().flatten().filter(|(m, _)| m == "voices.list").count();
             let before = lists(&s);
             answer(&mut s, method, Err(e.clone()));
-            assert_ne!(states(&s)[0].1, Waiting, "cancelled: {method} {e:?}");
+            assert_ne!(states(&s)[0].1, Waiting, "canceled: {method} {e:?}");
             assert_eq!((s.train.phase.clone(), s.train.note.is_none()), (Phase::Idle, true));
             assert!(lists(&s) > before, "the list tells of a kept checkpoint");
         }
@@ -823,7 +823,7 @@ fn a_trained_voice_is_trained_again_from_the_tab_only_which_says_so() {
 }
 
 #[test]
-fn a_cancelled_training_does_not_start_again_after_the_app_closed() {
+fn a_canceled_training_does_not_start_again_after_the_app_closed() {
     for job in [false, true] {
         let mut s = app();
         add(&mut s);
@@ -832,7 +832,7 @@ fn a_cancelled_training_does_not_start_again_after_the_app_closed() {
         }
         cancel(&mut s);
         closing(&mut s);
-        let mut new = restarted(&s, "train-cancelled");
+        let mut new = restarted(&s, "train-canceled");
         listed_with(&mut new, &[]);
         assert_eq!((states(&new), methods(&new).len()), (vec![("My voice", Stopped)], 0));
         listed_with(&mut new, &[("my-voice", 115, true)]);
@@ -1023,7 +1023,7 @@ fn try_failed_again_passes_over_a_voice_trained_since() {
 }
 
 #[test]
-fn closing_the_app_saves_a_cancelled_training_as_stopped() {
+fn closing_the_app_saves_a_canceled_training_as_stopped() {
     let folder = store::Folder::new("train-quit");
     let mut s = app();
     s.queue.follow(&folder.dir(), || Some(folder.path()));
@@ -1037,7 +1037,7 @@ fn closing_the_app_saves_a_cancelled_training_as_stopped() {
 }
 
 #[test]
-fn a_voice_with_a_paused_training_does_not_say_cancelling_for_good() {
+fn a_voice_with_a_paused_training_does_not_say_canceling_for_good() {
     let mut s = app();
     add(&mut s);
     cancel(&mut s);
@@ -1047,7 +1047,7 @@ fn a_voice_with_a_paused_training_does_not_say_cancelling_for_good() {
 }
 
 #[test]
-fn while_a_training_is_cancelled_neither_pause_nor_cancel_can_be_pressed() {
+fn while_a_training_is_canceled_neither_pause_nor_cancel_can_be_pressed() {
     let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
     let mut s = app();
     add(&mut s);
@@ -1068,7 +1068,7 @@ fn while_a_training_is_cancelled_neither_pause_nor_cancel_can_be_pressed() {
 }
 
 #[test]
-fn a_training_that_ends_while_it_is_cancelled_is_done() {
+fn a_training_that_ends_while_it_is_canceled_is_done() {
     let mut s = app();
     add(&mut s);
     learns(&mut s);

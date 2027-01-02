@@ -38,7 +38,7 @@ pub fn for_code(code: &str) -> String {
         "not_found" => t("errors.not_found"),
         "bad_request" => t("errors.bad_request"),
         "no_memory" => t("errors.no_memory"),
-        "cancelled" => t("errors.cancelled"),
+        "cancelled" => t("errors.canceled"),
         "paused" => t("errors.paused"),
         "bad_response" => t("errors.bad_response"),
         _ => t("errors.unknown"),
@@ -53,8 +53,8 @@ pub fn say(e: &EngineError) -> String {
 /// The engine's sentence when it is a plain one, else `fallback` (the screen's own words), except for the codes whose
 /// sentence says what to do.
 pub fn say_or(e: &EngineError, fallback: &str) -> String {
-    if e.reason_is(super::licence::ORIGIN_UNKNOWN) {
-        return t("licence.origin_refused");
+    if e.reason_is(super::license::ORIGIN_UNKNOWN) {
+        return t("license.origin_refused");
     }
     plain(&e.code, &e.message, e.detail.as_deref(), fallback)
 }

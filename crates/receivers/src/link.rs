@@ -27,7 +27,7 @@ const APP: &str = env!("CARGO_PKG_VERSION");
 const HELLO_LIMIT: Duration = Duration::from_secs(10);
 const FIRST_WAIT: Duration = Duration::from_secs(1);
 const LAST_WAIT: Duration = Duration::from_secs(30);
-/// A neighbour is remembered for up to 45 s and asked about for 8 s more before Linux gives it up.
+/// A neighbor is remembered for up to 45 s and asked about for 8 s more before Linux gives it up.
 const LEFT: Duration = Duration::from_secs(60);
 /// For the last word to a receiver.
 const BYE_WAIT: Duration = Duration::from_secs(1);
@@ -89,7 +89,7 @@ pub fn run(data_dir: &FullPath) -> anyhow::Result<()> {
         Address::Code(code) => Way::Computer { place: None, code, meeting: through::meeting() },
         // Before the first thread starts, as changing the environment requires.
         Address::Card(n) => {
-            let commercial = serde_json::from_value(first["commercial"].clone()).context("no number of a licence")?;
+            let commercial = serde_json::from_value(first["commercial"].clone()).context("no number of a license")?;
             Way::Card(Card::new(data_dir, n, commercial)?)
         }
     };
@@ -247,7 +247,7 @@ struct Link {
     jobs: Vec<Job>,
     /// The same for what concerns trained voices, which waits for no block.
     asks: Vec<Ask>,
-    /// Cancelled while there was no connection; the receiver does not know yet.
+    /// Canceled while there was no connection; the receiver does not know yet.
     given_up: Vec<u64>,
     /// The engine of another card ends its connection only when it dies, perhaps of the block at work.
     keeps: bool,
@@ -296,7 +296,7 @@ struct Job {
     files: Vec<HashedFile>,
     told: bool,
     /// Answered already; the receiver has not given its slot back yet.
-    cancelled: bool,
+    canceled: bool,
 }
 
 /// A trained voice for the receiver, or without one that it deletes those it has.
@@ -339,7 +339,7 @@ impl Link {
 
     async fn all_lost(&mut self) {
         (self.kept_until, self.given_up) = (None, Vec::new());
-        for job in std::mem::take(&mut self.jobs).iter().filter(|j| !j.cancelled) {
+        for job in std::mem::take(&mut self.jobs).iter().filter(|j| !j.canceled) {
             self.lost(job.id).await;
         }
         for ask in std::mem::take(&mut self.asks) {
@@ -511,7 +511,7 @@ impl Link {
     async fn accept(&mut self, id: u64, asked: Value) {
         match FullPath::full(asked["out"].as_str().unwrap_or_default()) {
             Ok(out) if out.parent().is_some() => {
-                self.jobs.push(Job { id, asked, out, files: Vec::new(), told: false, cancelled: false });
+                self.jobs.push(Job { id, asked, out, files: Vec::new(), told: false, canceled: false });
             }
             _ => self.fail(id, "bad_request", "`out` is not a full path", None).await,
         }
@@ -630,12 +630,12 @@ impl Talk {
             }
             return true;
         }
-        let Some(at) = link.jobs.iter().position(|j| j.id == id && !j.cancelled) else { return false };
+        let Some(at) = link.jobs.iter().position(|j| j.id == id && !j.canceled) else { return false };
         if link.jobs[at].told {
             let _ = self.messages.send(Outgoing::Message(Message::Cancel { id }));
         }
         if link.jobs[at].told && self.ahead == 0 {
-            link.jobs[at].cancelled = true;
+            link.jobs[at].canceled = true;
         } else {
             link.jobs.remove(at);
         }
@@ -654,7 +654,7 @@ impl Talk {
                 }
             }
             Incoming::Message(Message::Need { id, sha256 }) => {
-                let Some(job) = link.jobs.iter_mut().find(|j| j.id == id && !j.cancelled) else { return Ok(()) };
+                let Some(job) = link.jobs.iter_mut().find(|j| j.id == id && !j.canceled) else { return Ok(()) };
                 for sha256 in sha256 {
                     let at = job.files.iter().position(|f| f.sha256 == sha256).ok_or_else(|| why("lost"))?;
                     let _ = self.files.send(Outgoing::File(job.files.swap_remove(at)));
@@ -670,7 +670,7 @@ impl Talk {
                 let at = self.results.iter().position(|(sha, _)| named(sha));
                 let file = at.map(|at| self.results.remove(at).1);
                 let job = link.jobs.iter().position(|j| j.id == id).map(|at| link.jobs.remove(at));
-                if let Some(job) = job.filter(|j| !j.cancelled) {
+                if let Some(job) = job.filter(|j| !j.canceled) {
                     job.finish(link, result, file).await?;
                 }
                 self.got(id);
@@ -679,7 +679,7 @@ impl Talk {
                 let ask = link.asks.iter().position(|a| a.id == id).map(|at| link.asks.remove(at)).is_some();
                 let job = link.jobs.iter().position(|j| j.id == id).map(|at| link.jobs.remove(at));
                 self.got(id);
-                if ask || job.is_some_and(|j| !j.cancelled) {
+                if ask || job.is_some_and(|j| !j.canceled) {
                     // "lost" is the link's own word for a connection that is gone.
                     let code = if code == "lost" { "internal".into() } else { clean(&code, MAX_NAME) };
                     let reason = reason.map(|r| clean(&r, MAX_NAME));

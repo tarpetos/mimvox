@@ -74,7 +74,7 @@ const ENGINE_CALL: &str = "Call a Mimvox engine method through the API's /rpc an
 almost everything the app can do. Method families: hello, components.set, engine.language; voices.* (list, create, rename, \
 delete, import, export, warm, reference_candidates, set_reference, add_reference, make_reference, \
 remove_reference, reference_from_media, media_cancel, clear_media, design, design_cancel, design_takes, design_delete); media.combine; \
-video.export, video.cancel, subtitles.export; watermark.read (whose licence made a file), watermark.cancel; \
+video.export, video.cancel, subtitles.export; watermark.read (whose license made a file), watermark.cancel; \
 presets.list; text.analyze, text.import, text.language, text.normox (numbers as words), normox.prepare, \
 text.stress; \
 recording.check, recording.live; dataset.add, dataset.remove, dataset.summary, dataset.clean; train.start, train.pause, \
@@ -84,7 +84,7 @@ voices and options a book reads on with), book.resume, book.pause, book.cancel, 
 book.reread, book.play; redub.probe, redub.prepare, redub.transcribe, redub.dub, redub.render (modes convert, respeak, \
  subtitles), redub.tracks, redub.tracks_add, redub.tracks_voice, redub.tracks_preview, redub.tracks_export, redub.cancel; \
  receivers.list, \
- receivers.remove (other computers, which need the commercial licence, and graphics cards that make speech for this one; \
+ receivers.remove (other computers, which need the commercial license, and graphics cards that make speech for this one; \
  only the user can add one or turn it on, in the app); shutdown. Parameters and results are in the API's own description: GET /openapi.json, or \
 /docs in a browser. Methods that answer {job} run in the background: follow them with wait_job or job_status; with queue they \
 wait their turn instead of answering busy. Errors \
@@ -1429,11 +1429,11 @@ impl fmt::Display for Place {
             _ if reason == Some("cloud") => write!(
                 f,
                 "it waits because the cloud is reading this book for the app: it is made once that has ended or the \
-                 user has cancelled it in the app"
+                 user has canceled it in the app"
             ),
             _ if reason.is_some() => write!(
                 f,
-                "it waits for the commercial licence, which is not active on this computer now: it was asked for in \
+                "it waits for the commercial license, which is not active on this computer now: it was asked for in \
                  Commercial mode and is made once the user has turned that on again"
             ),
             Self { held: true, .. } => {
@@ -1570,7 +1570,7 @@ fn video_place(sources: &[&str], single: bool) -> Option<(String, String)> {
 enum Waited {
     Ended(JobState),
     TimedOut(Option<JobState>),
-    Cancelled,
+    Canceled,
 }
 
 impl Mimvox {
@@ -1623,7 +1623,7 @@ impl Mimvox {
                     let lost = st.filter(JobState::ended);
                     return Waited::Ended(lost.unwrap_or_else(|| JobState::lost(job, "engine.exited")));
                 }
-                _ = cancel.cancelled() => return Waited::Cancelled,
+                _ = cancel.cancelled() => return Waited::Canceled,
                 ev = rx.recv() => ev,
                 _ = look.tick(), if waits && progress.is_some() => {
                     if let (Some(p), Some(place)) = (progress.as_deref_mut(), self.place(job).await)
@@ -1825,7 +1825,7 @@ impl Mimvox {
                 Ok(answer) => answer?,
                 Err(_) => {
                     let _ = self.api.rpc("voices.design_cancel", json!({})).await;
-                    return Err(ApiError::new("cancelled", "the request was cancelled, and so was the take"));
+                    return Err(ApiError::new("cancelled", "the request was canceled, and so was the take"));
                 }
             }
         };
@@ -1869,7 +1869,7 @@ impl Mimvox {
         Ok(res)
     }
 
-    /// Starts a job and waits for its end; a cancelled call cancels the job with `cancel_method`.
+    /// Starts a job and waits for its end; a canceled call cancels the job with `cancel_method`.
     async fn run_job(
         &self,
         method: &str,
@@ -1885,7 +1885,7 @@ impl Mimvox {
         Ok((job, ran))
     }
 
-    /// Waits for a started job's end; a cancelled call cancels the job with `cancel_method`.
+    /// Waits for a started job's end; a canceled call cancels the job with `cancel_method`.
     async fn follow(
         &self,
         job: &mut String,
@@ -1903,9 +1903,9 @@ impl Mimvox {
                 Ran::Done(result)
             }
             Waited::TimedOut(_) => Ran::Running,
-            Waited::Cancelled => {
+            Waited::Canceled => {
                 let _ = self.api.rpc(cancel_method, json!({ "job": job })).await;
-                return Err(ApiError::new("cancelled", "the request was cancelled, and so was the job"));
+                return Err(ApiError::new("cancelled", "the request was canceled, and so was the job"));
             }
         })
     }
@@ -2972,7 +2972,7 @@ impl Mimvox {
             let params = json!({ "text": chapter["text"], "title": chapter["title"], "language": language });
             let found = tokio::select! {
                 found = self.api.rpc("book.unsure", params) => found?,
-                _ = cancel.cancelled() => return Err(ApiError::new("cancelled", "the request was cancelled")),
+                _ = cancel.cancelled() => return Err(ApiError::new("cancelled", "the request was canceled")),
             };
             if found["places"].as_array().is_some_and(|p| !p.is_empty()) {
                 let index = chapter["number"].as_u64().map_or(i as u64, |n| n - 1);
@@ -3191,7 +3191,7 @@ impl Mimvox {
                           local model): the narrator, the speaking characters with gender and lines, how many lines \
                           the men's, the women's voice and the narrator read, and a design_voice description for a \
                           voice of each role. Waits with progress; the result is kept, so start_book of the same \
-                          chapters, language and cast uses it at once. Cancelling the call stops the search.")]
+                          chapters, language and cast uses it at once. Canceling the call stops the search.")]
     async fn find_speakers(
         &self,
         Parameters(args): Parameters<FindSpeakersArgs>,
@@ -3251,7 +3251,7 @@ impl Mimvox {
         Ok(reply(self.api.rpc("book.pause", json!({ "id": args.id })).await))
     }
 
-    #[tool(description = "Resume a paused, failed or cancelled book from where it stopped, or put it in the queue \
+    #[tool(description = "Resume a paused, failed or canceled book from where it stopped, or put it in the queue \
                           for that while something else is made. Returns its new job.")]
     async fn resume_book(&self, Parameters(args): Parameters<ResumeBookArgs>) -> Result<CallToolResult, ErrorData> {
         let mut params = json!({ "id": args.id });
@@ -3270,7 +3270,7 @@ impl Mimvox {
     #[tool(
         description = "The latest known state of a background job (speech, book, training, Edit, a voice's \
                        sample): waiting (in the queue, with ahead: the jobs before it, and with reason licence when \
-                       it needs the commercial licence, which is not active now), running, done, paused or error, with its latest progress, what its method answered when it started (started: a book's \
+                       it needs the commercial license, which is not active now), running, done, paused or error, with its latest progress, what its method answered when it started (started: a book's \
                        id) and its result. Without job: the queue, oldest first, each job with its method, state and \
                        title, and paused (the user paused the queue in the app, so nothing starts).",
         annotations(read_only_hint = true)
@@ -3355,7 +3355,7 @@ impl Mimvox {
                 put(&mut out, [("message", place.map(|p| json!(p.to_string())))]);
                 ok(out)
             }
-            Waited::Cancelled => fail(&ApiError::new("cancelled", "the wait was cancelled (the job goes on)")),
+            Waited::Canceled => fail(&ApiError::new("cancelled", "the wait was canceled (the job goes on)")),
         })
     }
 
@@ -3365,7 +3365,7 @@ impl Mimvox {
                           its id, path, a mimvox://file/ link and, up to 4 MB, the audio. Every take is kept (the \
                           last 40); keep_design_take saves one as a voice for speak. Each call makes a different \
                           person. When the take waits in the queue longer than timeout_s, the answer is its job: \
-                          wait_job then gives the take as its result. Cancelling the call stops the take, or takes \
+                          wait_job then gives the take as its result. Canceling the call stops the take, or takes \
                           it out of the queue.")]
     async fn design_voice(
         &self,
@@ -3408,7 +3408,7 @@ impl Mimvox {
                           its subtitles from segments or segments_path, a book chapter's segment file). Waits for \
                           video.done (an hour of audio takes well under a minute) and returns the path, a \
                           mimvox://file/ link, the length, where each part starts (seconds; for chapter marks) and \
-                          the subtitles made. Cancelling the call stops the export.")]
+                          the subtitles made. Canceling the call stops the export.")]
     async fn export_video(
         &self,
         Parameters(args): Parameters<ExportVideoArgs>,
@@ -3424,7 +3424,7 @@ impl Mimvox {
                           transcribes it (redub.transcribe) unless segments are given, then redub.render mode \
                           subtitles; images put pictures over the sound (fading with transitions). Returns the video's path, a \
                           mimvox://file/ link and the lines used; the video and its sound are saved as an Edit \
-                          result. Cancelling the call stops the job.")]
+                          result. Canceling the call stops the job.")]
     async fn subtitle_video(
         &self,
         Parameters(args): Parameters<SubtitleVideoArgs>,
@@ -3440,7 +3440,7 @@ impl Mimvox {
                           burning them in: SRT (default), WebVTT or SBV, cut into cues as subtitle_video draws them. \
                           The lines are the given segments (such as transcribe's, with their words), or path \
                           transcribed first (redub.transcribe); then subtitles.export. Returns the file's path, a \
-                          mimvox://file/ link, the number of cues and, when transcribed, the segments. Cancelling \
+                          mimvox://file/ link, the number of cues and, when transcribed, the segments. Canceling \
                           the call stops the transcription.")]
     async fn export_subtitles(
         &self,
@@ -3458,7 +3458,7 @@ impl Mimvox {
                           with the translated text drawn in. Waits for redub.done (minutes) and returns the paths of \
                           the result with mimvox://file/ links. To check or edit the translation first, transcribe \
                           with translate_to and give the edited lines to respeak. Use only the user's own voice or one they \
-                          have permission to use. Cancelling the call stops the job.")]
+                          have permission to use. Canceling the call stops the job.")]
     async fn dub_video(
         &self,
         Parameters(args): Parameters<DubVideoArgs>,
@@ -3527,7 +3527,7 @@ impl Mimvox {
                           speech in it sounds native, and waits for it; remove deletes one. Without language, add \
                           replaces the voice's main sample. make is for a voice nobody can record, such as one of \
                           design_voice: dots.tts, when installed, reads a sentence in that language in the voice, \
-                          with a native speaker's pronunciation, and it becomes the sample. Cancelling the call \
+                          with a native speaker's pronunciation, and it becomes the sample. Canceling the call \
                           stops add and make.")]
     async fn voice_sample(
         &self,
@@ -3544,7 +3544,7 @@ impl Mimvox {
                           Omnilingual ASR for the languages Whisper writes down badly when it is installed), \
                           optionally translated: the language and the lines, each with start and end in seconds (and \
                           its original text when translated). Waits for the transcript, with progress. Edit the lines \
-                          and give them to respeak or subtitle_video. Cancelling the call stops the job.")]
+                          and give them to respeak or subtitle_video. Canceling the call stops the job.")]
     async fn transcribe(
         &self,
         Parameters(args): Parameters<TranscribeArgs>,
@@ -3561,7 +3561,7 @@ impl Mimvox {
                           first and, with translate_to, translated. A video source gives a video with the new voice \
                           over its original music and sounds (output audio: the sound alone). Waits for redub.done \
                           (minutes) and returns the paths with mimvox://file/ links. Use only the user's own voice or \
-                          one they have permission to use. Cancelling the call stops the job.")]
+                          one they have permission to use. Canceling the call stops the job.")]
     async fn respeak(
         &self,
         Parameters(args): Parameters<RespeakArgs>,
@@ -3577,7 +3577,7 @@ impl Mimvox {
                           same delivery and timing in the voice's timbre. A trained voice comes closer; one \
                           that is not trained needs the Native accent component. A video source gives a video with the converted voice over its original music and \
                           sounds. Waits for redub.done and returns the paths with mimvox://file/ links. Use only the \
-                          user's own voice or one they have permission to use. Cancelling the call stops the job.")]
+                          user's own voice or one they have permission to use. Canceling the call stops the job.")]
     async fn convert_voice(
         &self,
         Parameters(args): Parameters<ConvertVoiceArgs>,
@@ -3593,7 +3593,7 @@ impl Mimvox {
                           speaker, the music and the other sounds. Together they are the original sound. Needs the \
                           Speech, music and effects component. Waits for redub.done and returns the project's id and \
                           its tracks (file, path, duration_s) with mimvox://file/ links, for export_tracks. \
-                          Cancelling the call stops the job.")]
+                          Canceling the call stops the job.")]
     async fn split_tracks(
         &self,
         Parameters(args): Parameters<SplitTracksArgs>,
@@ -3621,7 +3621,7 @@ impl Mimvox {
                           one that is not trained needs the Native accent component. Waits for redub.done and returns \
                           one new file in the project, with its start_s and duration_s: in export_tracks give a clip \
                           of it (offset_s 0) in place of the clips named here. Use only the user's own voice or one \
-                          they have permission to use. Cancelling the call stops the job.")]
+                          they have permission to use. Canceling the call stops the job.")]
     async fn change_track_voice(
         &self,
         Parameters(args): Parameters<ChangeTrackVoiceArgs>,
@@ -3637,7 +3637,7 @@ impl Mimvox {
         description = "Mix the tracks of split_tracks as edited and save the mix: mute a track, leave a part out by \
                           giving clips on both sides of it, place added audio or a changed voice with a clip of its \
                           file. For a video output video keeps the original picture. Waits for redub.done and returns \
-                          the paths with mimvox://file/ links. Cancelling the call stops the job."
+                          the paths with mimvox://file/ links. Canceling the call stops the job."
     )]
     async fn export_tracks(
         &self,

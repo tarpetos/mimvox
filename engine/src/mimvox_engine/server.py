@@ -26,7 +26,7 @@ from . import (
     config,
     gpu_fallback,
     i18n,
-    licence,
+    licensing,
     llama,
     marknumber,
     media,
@@ -66,7 +66,7 @@ class Server:
         self.data_dir = data_dir
         self._job_ids = itertools.count(1)
         self._jobs: dict[str, asyncio.Task[Any]] = {}
-        self._cancelled: set[str] = set()
+        self._canceled: set[str] = set()
         self._ended: set[str] = set()
         self._ending = threading.Lock()
         self._requests: set[asyncio.Task[Any]] = set()
@@ -160,8 +160,8 @@ class Server:
             await body
         except asyncio.CancelledError:
             if not self._closing:
-                log.info("job %s cancelled", job)
-                error = EngineError("cancelled", t("errors.task_cancelled"))
+                log.info("job %s canceled", job)
+                error = EngineError("cancelled", t("errors.task_canceled"))
         except Exception as exc:
             error = config.refused(exc) if isinstance(exc, pathcheck.Refused) else exc
         else:
@@ -169,25 +169,25 @@ class Server:
                 error = RuntimeError("the job ended without an event")
         finally:
             self._jobs.pop(job, None)
-            self._cancelled.discard(job)
+            self._canceled.discard(job)
         if error is not None:
             failed = t("errors.task_failed")
             self.emit("job.error", self._writable(failure(error, failed), failed), job=job)
 
-    def cancelled(self, job: str) -> bool:
-        return job in self._cancelled
+    def canceled(self, job: str) -> bool:
+        return job in self._canceled
 
     def cancel(self, job: str) -> None:
         aio.call_soon(self._cancel, job)
 
     def _cancel(self, job: str) -> None:
         task = self._jobs.get(job)  # (start_job schedules the task before it returns the id, so it exists by now)
-        if task is None or task.done() or job in self._cancelled or job in self._ended:
+        if task is None or task.done() or job in self._canceled or job in self._ended:
             return  # a second cancel would interrupt the job while it tidies up
         if inspect.getcoroutinestate(task.get_coro()) == inspect.CORO_CREATED:
-            self.loop.call_soon(self._cancel, job)  # a task cancelled before its first step never runs its body
+            self.loop.call_soon(self._cancel, job)  # a task canceled before its first step never runs its body
             return
-        self._cancelled.add(job)
+        self._canceled.add(job)
         task.cancel()
 
     def job_running(self, job: str) -> bool:
@@ -273,7 +273,7 @@ class Server:
 
         block.cancel_all()
         requests = [r for r in self._requests if not r.done()]
-        if requests:  # requests are short: let the ones in flight answer (a job they start is cancelled below)
+        if requests:  # requests are short: let the ones in flight answer (a job they start is canceled below)
             await asyncio.wait(requests, timeout=10.0)
         tasks = [task for task in list(self._jobs.values()) + list(self._requests) if not task.done()]
         for task in tasks:
@@ -363,7 +363,7 @@ def speech_languages() -> list[dict[str, Any]]:
 def _zero_shot_vc(ctx: Server) -> bool:
     from . import zsvc
 
-    return zsvc.installed(ctx.runtime, ctx.data_dir, honour_off=False)
+    return zsvc.installed(ctx.runtime, ctx.data_dir, honor_off=False)
 
 
 def _components(ctx: Server, zero_shot_vc: bool) -> list[str]:
@@ -372,11 +372,11 @@ def _components(ctx: Server, zero_shot_vc: bool) -> list[str]:
     from .backends import holos, omnivoice
     from .backends.clone import CHATTERBOX, DOTS, QWEN, VOXCPM, ZONOS, ZONOS_SMALL
 
-    translators = translator.installed(ctx.data_dir, honour_off=False)
+    translators = translator.installed(ctx.data_dir, honor_off=False)
     found = {
         "speech": omnivoice.core_installed(ctx.runtime),
-        "omnivoice": omnivoice.installed(ctx.runtime, honour_off=False),
-        "training": rvc.available(ctx.runtime, honour_off=False),
+        "omnivoice": omnivoice.installed(ctx.runtime, honor_off=False),
+        "training": rvc.available(ctx.runtime, honor_off=False),
         "translation": "hy-mt3-1.8b" in translators,
         "better_translation": "hy-mt3-7b" in translators,
         "native_accent": zero_shot_vc,
@@ -384,14 +384,14 @@ def _components(ctx: Server, zero_shot_vc: bool) -> list[str]:
         "omniasr": speech.omniasr_path(ctx.data_dir).is_file(),
         "tracks": speech.tracks_ready(ctx.data_dir),
         "better_noise_removal": speech.denoiser_path(ctx.data_dir) is not None,
-        "ukrainian": holos.installed(ctx.runtime, honour_off=False),
-        "voxcpm": VOXCPM.installed(ctx.runtime, honour_off=False),
-        "chatterbox": CHATTERBOX.installed(ctx.runtime, honour_off=False),
-        "zonos": ZONOS.installed(ctx.runtime, honour_off=False),
-        "dots": DOTS.installed(ctx.runtime, honour_off=False),
-        "qwen": QWEN.installed(ctx.runtime, honour_off=False),
-        "zonos_small": ZONOS_SMALL.installed(ctx.runtime, honour_off=False),
-        "cast": cast.installed(ctx.data_dir, honour_off=False),
+        "ukrainian": holos.installed(ctx.runtime, honor_off=False),
+        "voxcpm": VOXCPM.installed(ctx.runtime, honor_off=False),
+        "chatterbox": CHATTERBOX.installed(ctx.runtime, honor_off=False),
+        "zonos": ZONOS.installed(ctx.runtime, honor_off=False),
+        "dots": DOTS.installed(ctx.runtime, honor_off=False),
+        "qwen": QWEN.installed(ctx.runtime, honor_off=False),
+        "zonos_small": ZONOS_SMALL.installed(ctx.runtime, honor_off=False),
+        "cast": cast.installed(ctx.data_dir, honor_off=False),
     }
     return [name for name, ok in found.items() if ok]
 
@@ -432,7 +432,7 @@ def _describe_models(installed: list[Any], auto: bool = True) -> list[dict[str, 
 
 
 def _blocked_models(found: list[str]) -> list[dict[str, Any]]:
-    """Those ``speech_models`` lists in Personal mode and the licence leaves out."""
+    """Those ``speech_models`` lists in Personal mode and the license leaves out."""
     from . import backends, components
 
     wanted = set(found) - set(components.turned_off())
@@ -485,8 +485,8 @@ def hello_info(ctx: Server) -> dict[str, Any]:
         "speech_models_blocked": _blocked_models(found),
         "speech_models_missing": _missing_models(found),
         "clip_languages": design.clip_languages(),
-        "commercial": licence.commercial(),
-        "licence": licence.label(licence.number()) if licence.commercial() else None,
+        "commercial": licensing.commercial(),
+        "licence": licensing.label(licensing.number()) if licensing.commercial() else None,
     }
 
 
@@ -659,10 +659,10 @@ def _import_cli(args: argparse.Namespace) -> int:
     return 0
 
 
-def _licence_number(text: str) -> int:
+def _license_number(text: str) -> int:
     number = int(text) if text.isascii() and text.isdigit() else 0
     if not 0 < number < marknumber.COUNT:
-        raise argparse.ArgumentTypeError(f"a licence number is 1 to {marknumber.COUNT - 1}, not {text!r}")
+        raise argparse.ArgumentTypeError(f"a license number is 1 to {marknumber.COUNT - 1}, not {text!r}")
     return number
 
 
@@ -674,9 +674,9 @@ def main(argv: list[str] | None = None) -> int:
     sp.add_argument("--data-dir", required=True, help="data directory")
     sp.add_argument(
         "--commercial",
-        type=_licence_number,
+        type=_license_number,
         metavar="NUMBER",
-        help="Commercial mode: the number of the licence the speech is made under (default: Personal mode)",
+        help="Commercial mode: the number of the license the speech is made under (default: Personal mode)",
     )
     ip = sub.add_parser("import", help="create a voice from existing recordings / RVC model and print it as JSON")
     ip.add_argument("--data-dir", required=True, help="data directory")
@@ -693,7 +693,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     if args.cmd == "import":
         return _import_cli(args)
-    licence.load(args.commercial)
+    licensing.load(args.commercial)
     memguard.enter_scope()
 
     # Move the protocol channel to a private fd, then send everything else to stderr (also native writes to fd 1).

@@ -1,7 +1,7 @@
 # Voice model benchmark
 
 How clearly do the six voice-cloning models speak the app's 70 languages? Every model read the same sentences in the
-voices of native speakers, a speech recogniser wrote down what it heard, and that was compared with the text. Run on
+voices of native speakers, a speech recognizer wrote down what it heard, and that was compared with the text. Run on
 14 December 2026 on an NVIDIA RTX 4070 (12 GB); Qwen3-TTS was added on 20 December. ZONOS3-Small was not measured: it does not fit such
 a card.
 

@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 import soundfile as sf
-from mimvox_engine import backends, design, licence, server, tts
+from mimvox_engine import backends, design, licensing, server, tts
 from mimvox_engine.backends import clone, names, native
 from mimvox_engine.backends.omnivoice import OMNIVOICE
 from mimvox_engine.registry import EngineError
@@ -153,12 +153,12 @@ def test_a_design_that_needs_dots_tts_names_it(tmp_path, ctx, monkeypatch):
     with pytest.raises(EngineError) as err:
         run(ctx, model="voxcpm", language="uk", text="Привіт")
     assert err.value.code == "not_ready" and "dots.tts" in err.value.message
-    licence.load(427193)
+    licensing.load(427193)
     try:
         with pytest.raises(EngineError) as err:
             run(ctx, language="uk", text="Привіт")
     finally:
-        licence.load(None)
+        licensing.load(None)
     assert err.value.code == "not_ready" and "dots.tts" in err.value.message and "VoxCPM2" not in err.value.message
 
 
@@ -200,12 +200,12 @@ def test_a_clip_in_a_designed_voice(tmp_path, ctx, monkeypatch):
 
 
 @pytest.mark.parametrize(("number", "said"), [(None, None), (427193, "MVX-0427193")])
-def test_a_take_keeps_the_licence_it_was_made_under(tmp_path, ctx, monkeypatch, number, said):
+def test_a_take_keeps_the_license_it_was_made_under(tmp_path, ctx, monkeypatch, number, said):
     probe(install(tmp_path, "voxcpm"))
     monkeypatch.setattr(clone.VOXCPM, "design", fake_design([]))
-    licence.load(number)
+    licensing.load(number)
     assert run(ctx, model="voxcpm", language="en", text="Hello.")["licence"] == said
-    licence.load(None)
+    licensing.load(None)
     assert [t["licence"] for t in design.voices_design_takes(ctx, {})["takes"]] == [said]
 
 
@@ -452,7 +452,7 @@ def test_a_quiet_take_is_brought_to_the_loudness_asked(tmp_path):
     assert sf.info(clip).subtype == "PCM_16"
 
 
-def test_levelling_stops_short_of_clipping(tmp_path):
+def test_leveling_stops_short_of_clipping(tmp_path):
     clip = tmp_path / "voice.wav"
     t = np.arange(48000 * 4) / 48000
     y = (0.01 * np.sin(2 * np.pi * 220 * t)).astype(np.float32)

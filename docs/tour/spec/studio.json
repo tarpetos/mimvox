@@ -64,7 +64,7 @@
             {
               "sel": "~ed-mute-(speaker|music|effects|own).*",
               "name": "Mute",
-              "what": "Leaves the track out of the mix and out of the export. Press again to bring it back. Muted tracks are grey.",
+              "what": "Leaves the track out of the mix and out of the export. Press again to bring it back. Muted tracks are gray.",
               "more": "studio#tracks"
             },
             {
@@ -151,7 +151,7 @@
             },
             {
               "sel": "ed-play-part",
-              "what": "Plays only the part you chose. It is greyed out until you drag over a track.",
+              "what": "Plays only the part you chose. It is grayed out until you drag over a track.",
               "more": "studio#part"
             },
             {
@@ -228,7 +228,7 @@
       "area": "Studio",
       "title": "Studio with no file",
       "scene": "redub_studio_empty",
-      "about": "How Studio looks before you open a file. The tools at the bottom are greyed out until the file is split.",
+      "about": "How Studio looks before you open a file. The tools at the bottom are grayed out until the file is split.",
       "ignore": [
         "play-original",
         "change-file",
@@ -523,7 +523,7 @@
       "area": "Studio",
       "title": "A track with a new voice",
       "scene": "redub_editor_voiced",
-      "about": "A part of Speaker 1 and all of Speaker 2 have new voices. The changed sound has another colour.",
+      "about": "A part of Speaker 1 and all of Speaker 2 have new voices. The changed sound has another color.",
       "ignore": [
         "play-original",
         "change-file",
@@ -661,7 +661,7 @@
             },
             {
               "sel": "ed-voice-part",
-              "what": "Greyed out here: a voice can be changed on one track at a time. Drag over a single track for that.",
+              "what": "Grayed out here: a voice can be changed on one track at a time. Drag over a single track for that.",
               "more": "studio#voice"
             },
             {
@@ -1107,7 +1107,7 @@
             "ed-delete-voice-2.flac"
           ],
           "title": "Listen, and try another voice",
-          "text": "The new voice has another colour on the track, and its name is under the buttons. The words and the timing are the same.\nThe first button beside the name picks another voice. The trash button brings the original sound back.",
+          "text": "The new voice has another color on the track, and its name is under the buttons. The words and the timing are the same.\nThe first button beside the name picks another voice. The trash button brings the original sound back.",
           "more": "studio#voice"
         },
         {

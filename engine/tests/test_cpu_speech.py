@@ -158,7 +158,7 @@ def test_a_fixed_timeout_alone_still_works(tmp_path):
     assert _run(tmp_path, body) == {"op": "synth"}
 
 
-def test_the_end_of_a_cancelled_request_is_no_error_in_the_log(tmp_path):
+def test_the_end_of_a_canceled_request_is_no_error_in_the_log(tmp_path):
     async def body(client):
         said = []
         asyncio.get_running_loop().set_exception_handler(lambda loop, context: said.append(context["message"]))
@@ -168,7 +168,7 @@ def test_the_end_of_a_cancelled_request_is_no_error_in_the_log(tmp_path):
         request = client.current
         call.cancel()
         await asyncio.wait({call})
-        request.done.set_exception(workerproc.WorkerCancelled())
+        request.done.set_exception(workerproc.WorkerCanceled())
         await asyncio.sleep(0.05)
         return call.cancelled(), said
 

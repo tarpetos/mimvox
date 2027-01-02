@@ -190,7 +190,7 @@ class Server:
 
     def ask(self, body, check_cancel):
         """The answer: status, body and why the speech ended. Closing the connection is how the server learns of a
-        cancelled block."""
+        canceled block."""
         conn = http.client.HTTPConnection("127.0.0.1", self.port)
         with contextlib.closing(conn):
             headers = {"Content-Type": "application/json", "Authorization": f"Bearer {self.key}"}

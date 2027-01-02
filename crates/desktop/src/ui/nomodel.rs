@@ -3,7 +3,7 @@
 use super::components::{Button, glass_card, icon_el, icons};
 use super::setuprun::{self, SPECIAL_HARDWARE, SPEECH_MODELS};
 use super::theme::{Palette, ty};
-use super::{away::pack, cloud, licence, modules, settings, speak, voicemodels};
+use super::{away::pack, cloud, license, modules, settings, speak, voicemodels};
 use crate::i18n::{grouped, t, tf};
 use crate::state::{AppState, Screen};
 use rune::{El, col, row, text};
@@ -102,8 +102,8 @@ fn limits(work: Work) -> String {
 
 /// The cloud as a way to make speech, for the screens and for Settings > Modules.
 pub(super) fn cloud_card(s: &AppState, p: Palette, work: Work) -> El {
-    let has_licence = licence::number(s).is_some();
-    let what = if has_licence { t("no_model.cloud_mode") } else { t("no_model.cloud_licence") };
+    let has_license = license::number(s).is_some();
+    let what = if has_license { t("no_model.cloud_mode") } else { t("no_model.cloud_license") };
     let about = format!("{what} {}", limits(work));
     let info = col()
         .grow(1.0)
@@ -113,7 +113,7 @@ pub(super) fn cloud_card(s: &AppState, p: Palette, work: Work) -> El {
         .child(text(about).font(ty::CAPTION).color(p.text_dim).wrap());
     let said = row().w_full().gap(12.0).center_y().child(icon_el(&icons::COIN, 16.0, p.accent));
     let said = said.child(row().grow(1.0).min_w(0.0).flex_wrap().gap(10.0).center_y().child(info));
-    glass_card(p).key("no-model-cloud").w_full().px(14.0).py(12.0).gap(10.0).child(said).children(licence::way(s, p))
+    glass_card(p).key("no-model-cloud").w_full().px(14.0).py(12.0).gap(10.0).child(said).children(license::way(s, p))
 }
 
 /// As the engine tells a computer without a voice model.
@@ -145,7 +145,7 @@ fn demo(s: &mut AppState, mode: fn(&mut AppState)) {
 
 fn in_personal(s: &mut AppState) {
     cloud::demo(s);
-    licence::demo(s, true, false);
+    license::demo(s, true, false);
 }
 
 fn scene_speak(s: &mut AppState, mode: fn(&mut AppState)) {
@@ -207,7 +207,7 @@ pub(super) fn scenes() -> &'static [super::Scene] {
         ("redub-no-model-respeak", |s| scene_redub(s, super::redub::scene_transcript)),
         ("design-no-model", scene_design),
         ("settings-no-model", |s| scene_modules(s, cloud::demo_open)),
-        ("settings-no-model-licence", |s| scene_modules(s, in_personal)),
+        ("settings-no-model-license", |s| scene_modules(s, in_personal)),
         ("settings-no-model-cloud", |s| scene_modules(s, cloud::demo)),
         ("settings-last-model", scene_last_model),
     ]
@@ -236,25 +236,25 @@ mod tests {
     }
 
     #[test]
-    fn without_a_licence_and_in_personal_mode_both_ways_are_offered() {
+    fn without_a_license_and_in_personal_mode_both_ways_are_offered() {
         for scene in ["speak-no-model", "speak-no-model-personal", "book-no-model", "redub-no-model"] {
             let rt = shown(scene, |_| ());
-            assert!(has(&rt, "install-omnivoice") && has(&rt, "licence-way"), "{scene}");
+            assert!(has(&rt, "install-omnivoice") && has(&rt, "license-way"), "{scene}");
         }
         let mut rt = shown("speak-no-model", |_| ());
-        assert!(has(&rt, "licence-way-load"));
+        assert!(has(&rt, "license-way-load"));
         rt.click("generate");
         assert_eq!(rt.state.shell.toasts.last().map(|said| said.text.clone()), Some(t("no_model.choose")));
         assert!(rt.state.queue.items.is_empty());
-        assert!(!licence::is_buying(&rt.state));
-        rt.click("licence-way");
-        assert!(licence::is_buying(&rt.state));
+        assert!(!license::is_buying(&rt.state));
+        rt.click("license-way");
+        assert!(license::is_buying(&rt.state));
     }
 
     #[test]
-    fn a_lost_licence_brings_the_two_ways_back() {
-        let rt = shown("speak-no-model-cloud", licence::demo_lost_here);
-        assert!(has(&rt, "install-omnivoice") && has(&rt, "licence-way"));
+    fn a_lost_license_brings_the_two_ways_back() {
+        let rt = shown("speak-no-model-cloud", license::demo_lost_here);
+        assert!(has(&rt, "install-omnivoice") && has(&rt, "license-way"));
     }
 
     #[test]
@@ -282,7 +282,7 @@ mod tests {
     #[test]
     fn what_the_cloud_does_not_do_has_one_way() {
         let rt = shown("redub-no-model-respeak", |_| ());
-        assert!(has(&rt, "install-omnivoice") && !has(&rt, "licence-way"));
+        assert!(has(&rt, "install-omnivoice") && !has(&rt, "license-way"));
         assert!(super::super::language_tests::texts(rt.state).contains(&t("no_model.only_here")));
         let rt = shown("design-no-model", |_| ());
         assert!(super::super::language_tests::texts(rt.state).contains(&t("no_model.design")));
@@ -325,11 +325,11 @@ mod tests {
     }
 
     #[test]
-    fn a_build_that_knows_no_licence_has_no_cloud_to_offer() {
+    fn a_build_that_knows_no_license_has_no_cloud_to_offer() {
         let mut s = AppState::default();
         scene_speak(&mut s, cloud::demo_open);
         assert!(is_on(&s));
-        licence::without_key(&mut s);
+        license::without_key(&mut s);
         assert!(!is_on(&s));
     }
 }

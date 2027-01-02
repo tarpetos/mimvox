@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 from factories import h264_encoder
 from mimvox_engine import audio_util as au
-from mimvox_engine import licence, media, videoexport
+from mimvox_engine import licensing, media, videoexport
 
 LABEL = "AI-generated with Mimvox, licence MVX-0427193"
 TONE = np.full(24000, 0.1, np.float32)
@@ -20,9 +20,9 @@ needs_ffmpeg = pytest.mark.skipif(not real_ffmpeg(), reason="needs ffmpeg and ff
 
 
 def made(path, number):
-    licence.load(number)
+    licensing.load(number)
     au.write_wav(path, TONE, ai_generated=True)
-    licence.load(None)
+    licensing.load(None)
     return path
 
 
@@ -57,7 +57,7 @@ def tags(path):
 
 
 @needs_ffmpeg
-def test_an_mp3_export_keeps_the_licence_with_the_real_ffmpeg(tmp_path):
+def test_an_mp3_export_keeps_the_license_with_the_real_ffmpeg(tmp_path):
     if "libmp3lame" not in media._ffmpeg_lists()[2]:
         pytest.skip("needs the MP3 encoder")
     src = made(tmp_path / "a.wav", 427193)
@@ -66,7 +66,7 @@ def test_an_mp3_export_keeps_the_licence_with_the_real_ffmpeg(tmp_path):
 
 
 @needs_ffmpeg
-def test_a_joined_video_names_a_licence_only_when_its_parts_share_it(tmp_path):
+def test_a_joined_video_names_a_license_only_when_its_parts_share_it(tmp_path):
     if h264_encoder() is None:
         pytest.skip("needs an H.264 encoder and aac")
 

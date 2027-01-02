@@ -108,7 +108,7 @@ def control(method: str, params: dict) -> object:
             send({"id": designs.pop()["id"], "result": {"take": "t1", "path": str(data / "t1.wav")}})
     elif method == "voices.design_cancel":
         while designs:
-            send({"id": designs.pop()["id"], "error": {"code": "cancelled", "message": "Cancelled."}})
+            send({"id": designs.pop()["id"], "error": {"code": "cancelled", "message": "Canceled."}})
     elif method == "test.crash":
         os._exit(3)
     elif method == "test.event":
@@ -142,7 +142,7 @@ def main() -> None:
             continue
         send({"id": request["id"], "result": control(method, params)})
         if method == "shutdown":
-            error = {"code": "cancelled", "message": "Cancelled.", "reason": "shutdown"}
+            error = {"code": "cancelled", "message": "Canceled.", "reason": "shutdown"}
             for job, kind in list(running.items()):
                 if job in saving:
                     end(job)
@@ -157,7 +157,7 @@ def main() -> None:
         if method.endswith("cancel"):
             for job in [job for job in running if params.get("job", job) == job and job not in deaf]:
                 kind = running.pop(job).split(".", maxsplit=1)[0]
-                event(f"{kind}.error", job, code="cancelled", message="Cancelled.")
+                event(f"{kind}.error", job, code="cancelled", message="Canceled.")
 
 
 main()

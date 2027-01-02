@@ -59,7 +59,7 @@ class Tracker:
         m = _EPOCH.search(line)
         if m:
             epoch = int(m.group(1))
-            if epoch < self.epoch:  # worker output can arrive slightly out of order; never go backwards
+            if epoch < self.epoch:  # worker output can arrive slightly out of order; never go backward
                 return False
             if epoch != self.epoch:
                 self._batches_seen = 0

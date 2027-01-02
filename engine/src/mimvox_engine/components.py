@@ -6,7 +6,7 @@ import json
 import logging
 from pathlib import Path
 
-from . import licence
+from . import licensing
 from .i18n import t
 from .registry import EngineError, method
 
@@ -61,7 +61,7 @@ def load(data_root: str | Path) -> None:
 
 
 def blocked(component: str) -> bool:
-    return licence.commercial() and component in licence.BLOCKED
+    return licensing.commercial() and component in licensing.BLOCKED
 
 
 def off(component: str) -> bool:

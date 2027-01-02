@@ -4,8 +4,8 @@ use axum::http::{StatusCode, header};
 use axum::routing::post;
 use axum::{Json, Router};
 use ed25519_dalek::{SigningKey, VerifyingKey};
-use mimvox_licence::{
-    Licence, Mode, NoNumber, Outcome, Receipt, SignIn, State, Store, apple_number, check, enter_code, request_code,
+use mimvox_license::{
+    License, Mode, NoNumber, Outcome, Receipt, SignIn, State, Store, apple_number, check, enter_code, request_code,
     seal, take_free,
 };
 use serde_json::{Value, json};
@@ -39,13 +39,13 @@ fn key(seed: u8) -> SigningKey {
     SigningKey::from_bytes(&[seed; 32])
 }
 
-fn licence(id: &str, number: u32) -> Licence {
-    Licence { v: 1, id: id.into(), number, name: "App Store buyer".into(), issued: "2026-12-16".into() }
+fn license(id: &str, number: u32) -> License {
+    License { v: 1, id: id.into(), number, name: "App Store buyer".into(), issued: "2026-12-16".into() }
 }
 
 #[test]
 fn a_purchase_gets_its_number() {
-    let sealed = seal(&licence("a", 7), &key(1));
+    let sealed = seal(&license("a", 7), &key(1));
     let (server, asked) = fixed("/v1/apple", StatusCode::OK, json!({ "licence": sealed }).to_string());
     let keys = [key(1).verifying_key()];
     let got = apple_number(&keys, &server, "jws", None).unwrap();
@@ -66,7 +66,7 @@ fn every_other_answer_is_no_number() {
     assert_eq!(asked(StatusCode::CONFLICT, r#"{"error":"test_purchase"}"#), Err(NoNumber::TestPurchase));
     assert_eq!(asked(StatusCode::GONE, r#"{"error":"refunded"}"#), Err(NoNumber::Refused));
     assert_eq!(asked(StatusCode::BAD_REQUEST, r#"{"error":"not_accepted"}"#), Err(NoNumber::Refused));
-    let forged = json!({ "licence": seal(&licence("a", 7), &key(2)) }).to_string();
+    let forged = json!({ "licence": seal(&license("a", 7), &key(2)) }).to_string();
     for (status, body) in [
         (StatusCode::OK, forged.as_str()),
         (StatusCode::OK, "<html>log in</html>"),
@@ -92,7 +92,7 @@ fn a_code_is_asked_for_and_entered() {
         assert_eq!(*asked.lock().unwrap(), [json!({"email": "ada@example.com", "code": "012345"})]);
         said
     };
-    assert_eq!(entered(StatusCode::OK, r#"{"licences":["x","y"]}"#), SignIn::Licences(vec!["x".into(), "y".into()]));
+    assert_eq!(entered(StatusCode::OK, r#"{"licences":["x","y"]}"#), SignIn::Licenses(vec!["x".into(), "y".into()]));
     assert_eq!(entered(StatusCode::FORBIDDEN, r#"{"error":"wrong_code"}"#), SignIn::WrongCode);
     for (status, body) in [
         (StatusCode::FORBIDDEN, "<html>"),
@@ -104,13 +104,13 @@ fn a_code_is_asked_for_and_entered() {
     }
 }
 
-/// Licences in `elsewhere` are in use on another computer until this one takes them.
-fn licence_server(key: SigningKey, elsewhere: &'static [&'static str]) -> String {
+/// Licenses in `elsewhere` are in use on another computer until this one takes them.
+fn license_server(key: SigningKey, elsewhere: &'static [&'static str]) -> String {
     let taken = Arc::new(Mutex::new(Vec::<String>::new()));
     let keys = [key.verifying_key()];
     let answer = move |Json(asked): Json<Value>| async move {
         let text = asked["licence"].as_str().unwrap();
-        let id = mimvox_licence::open::<Licence>(text, &keys).unwrap().id;
+        let id = mimvox_license::open::<License>(text, &keys).unwrap().id;
         let mut taken = taken.lock().unwrap();
         if asked["take"] == true {
             taken.push(id.clone());
@@ -118,7 +118,7 @@ fn licence_server(key: SigningKey, elsewhere: &'static [&'static str]) -> String
         let moved = elsewhere.contains(&id.as_str()) && !taken.contains(&id);
         let state = if moved { State::Moved } else { State::Active };
         let device = asked["device"].as_str().unwrap().to_owned();
-        seal(&Receipt { v: 1, licence: id, device, state, at: "now".into() }, &key)
+        seal(&Receipt { v: 1, license: id, device, state, at: "now".into() }, &key)
     };
     serve(Router::new().route("/v1/check", post(answer)))
 }
@@ -131,31 +131,31 @@ fn store() -> (tempfile::TempDir, Store, Vec<VerifyingKey>) {
 }
 
 #[test]
-fn the_newest_licence_not_used_elsewhere_is_taken() {
-    let texts = [("new", 3), ("mid", 2), ("old", 1)].map(|(id, n)| seal(&licence(id, n), &key(1)));
+fn the_newest_license_not_used_elsewhere_is_taken() {
+    let texts = [("new", 3), ("mid", 2), ("old", 1)].map(|(id, n)| seal(&license(id, n), &key(1)));
     let (_dir, store, keys) = store();
-    assert_eq!(take_free(&store, &keys, &licence_server(key(1), &["new"]), &texts), Outcome::Active);
+    assert_eq!(take_free(&store, &keys, &license_server(key(1), &["new"]), &texts), Outcome::Active);
     assert_eq!(store.mode(&keys), Mode::Commercial { number: 2 });
 }
 
 #[test]
-fn a_licence_used_elsewhere_waits_for_the_buyers_word() {
-    let texts = [("new", 3), ("old", 1)].map(|(id, n)| seal(&licence(id, n), &key(1)));
+fn a_license_used_elsewhere_waits_for_the_buyers_word() {
+    let texts = [("new", 3), ("old", 1)].map(|(id, n)| seal(&license(id, n), &key(1)));
     let (_dir, store, keys) = store();
-    let server = licence_server(key(1), &["new", "old"]);
+    let server = license_server(key(1), &["new", "old"]);
     assert_eq!(take_free(&store, &keys, &server, &texts), Outcome::Moved);
-    assert_eq!((store.mode(&keys), store.licence(&keys).unwrap().number), (Mode::Personal, 3));
+    assert_eq!((store.mode(&keys), store.license(&keys).unwrap().number), (Mode::Personal, 3));
     assert_eq!(check(&store, &keys, &server, true), Outcome::Active);
     assert_eq!(store.mode(&keys), Mode::Commercial { number: 3 });
 }
 
 #[test]
-fn no_usable_licence_saves_nothing() {
+fn no_usable_license_saves_nothing() {
     let (_dir, store, keys) = store();
-    let forged = seal(&licence("a", 1), &key(2));
+    let forged = seal(&license("a", 1), &key(2));
     assert_eq!(take_free(&store, &keys, "http://127.0.0.1:9", &[]), Outcome::NotAccepted);
     assert_eq!(take_free(&store, &keys, "http://127.0.0.1:9", &[forged]), Outcome::NotAccepted);
-    let good = seal(&licence("a", 1), &key(1));
+    let good = seal(&license("a", 1), &key(1));
     assert!(matches!(take_free(&store, &keys, "http://127.0.0.1:9", &[good]), Outcome::Unreachable(_)));
-    assert!(store.licence(&keys).is_none());
+    assert!(store.license(&keys).is_none());
 }

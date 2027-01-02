@@ -1,7 +1,7 @@
 //! The voice models the app knows of: the installed ones, and those the engine describes because they are not.
 
 use super::cloud::{self, Kind};
-use super::{licence, setuprun};
+use super::{license, setuprun};
 use crate::engine::protocol::{MissingModel, SpeechModel};
 use crate::i18n::{t, tf};
 use crate::state::{AppState, Screen};
@@ -117,7 +117,7 @@ fn of_cloud_for(s: &AppState, kind: Kind) -> Vec<Known<'_>> {
         return Vec::new();
     }
     let is_sold = |id: &str| {
-        if cloud::usable(s) { cloud::may_sell(s, kind, id) } else { licence::allowed(id) && makes(s, kind, id) }
+        if cloud::usable(s) { cloud::may_sell(s, kind, id) } else { license::allowed(id) && makes(s, kind, id) }
     };
     let missing = s.shell.speech_models_missing.iter().filter(|m| missing(s, &m.id).is_some()).map(Known::Missing);
     let all = s.shell.speech_models.iter().map(Known::Installed).chain(missing);
@@ -366,7 +366,7 @@ pub(super) fn demo_missing(s: &mut AppState) {
 #[cfg(test)]
 mod tests {
     #[cfg(not(feature = "appstore"))]
-    use super::super::licence;
+    use super::super::license;
     use super::super::speak;
     use super::*;
     use crate::i18n::{Lang, set_for_thread};
@@ -411,14 +411,14 @@ mod tests {
         s.screen = Screen::Redub;
         assert_eq!(said(&s), Err(UNFIT.into()), "Edit has no cloud for it");
         s.screen = Screen::Speak;
-        licence::demo(&mut s, true, false);
+        license::demo(&mut s, true, false);
         assert_eq!(said(&s), Err(format!("{UNFIT} The cloud works in Commercial mode only.")));
         s.shell.speech_models_missing[0].fits = true;
         let install = "ZONOS3-Small is not installed. Install it in Settings > Modules.";
         assert_eq!(said(&s), Err(format!("{install} The cloud works in Commercial mode only.")));
         s.shell.speech_models_missing[0].fits = false;
-        licence::demo_none(&mut s);
-        assert_eq!(said(&s), Err(format!("{UNFIT} With a commercial licence, the cloud can make it.")));
+        license::demo_none(&mut s);
+        assert_eq!(said(&s), Err(format!("{UNFIT} With a commercial license, the cloud can make it.")));
         cloud::demo_closed(&mut s);
         assert_eq!(said(&s), Err(UNFIT.into()));
         s.shell.speech_models_missing[0].fits = true;
@@ -472,7 +472,7 @@ mod tests {
         s.cloud.prices = None;
         let row = |s: &AppState| row_lacks(s, super::super::queue::Kind::Speak, "zonos_small", true).unwrap();
         assert!(row(&s).contains("Send it to the cloud"));
-        licence::demo_none(&mut s);
+        license::demo_none(&mut s);
         assert!(!row(&s).contains("cloud"));
     }
 

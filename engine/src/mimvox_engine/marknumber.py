@@ -1,4 +1,4 @@
-"""The licence number as the 30 bits the mark in the sound carries."""
+"""The license number as the 30 bits the mark in the sound carries."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ def codes() -> np.ndarray:
 def signs(number: int) -> np.ndarray:
     """The number's bits, first one first, as -1 and 1."""
     if not 0 <= number < COUNT:
-        raise ValueError(f"a licence number is 0 to {COUNT - 1}, not {number}")
+        raise ValueError(f"a license number is 0 to {COUNT - 1}, not {number}")
     return (codes()[number] >> np.arange(BITS - 1, -1, -1, dtype=np.uint32) & 1).astype(np.float32) * 2 - 1
 
 

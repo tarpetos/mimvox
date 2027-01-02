@@ -37,7 +37,7 @@
       },
       {
        "sel": "use-receiver",
-       "what": "For a second computer that makes speech for your main one. The main computer needs the commercial licence, this one does not.",
+       "what": "For a second computer that makes speech for your main one. The main computer needs the commercial license, this one does not.",
        "go": "first-start-helper"
       },
       {
@@ -77,7 +77,7 @@
       {
        "sel": "component-none",
        "name": "No voice model now",
-       "what": "For a computer where only the Mimvox cloud makes the speech, which needs a commercial licence. Setup then installs just the speech engine, and this computer makes no speech until you install a model.",
+       "what": "For a computer where only the Mimvox cloud makes the speech, which needs a commercial license. Setup then installs just the speech engine, and this computer makes no speech until you install a model.",
        "more": "install#voice-parts"
       },
       {
@@ -133,7 +133,7 @@
       {
        "sel": "component-zonos_small",
        "name": "ZONOS3-Small",
-       "what": "Voice cloning in 70 languages, for a server: it needs Linux and a very large graphics card. It is greyed out where this computer cannot run it. The Mimvox cloud can.",
+       "what": "Voice cloning in 70 languages, for a server: it needs Linux and a very large graphics card. It is grayed out where this computer cannot run it. The Mimvox cloud can.",
        "more": "install#voice-parts"
       },
       {
@@ -234,7 +234,7 @@
         "=This folder does not exist yet: setup creates it."
        ],
        "name": "Free space",
-       "what": "The free space on that drive. The line turns yellow when the parts you ticked need more. If the folder cannot be used, the reason stands here and **Run setup** is greyed out.",
+       "what": "The free space on that drive. The line turns yellow when the parts you ticked need more. If the folder cannot be used, the reason stands here and **Run setup** is grayed out.",
        "more": "install#location"
       }
      ]
@@ -251,7 +251,7 @@
       {
        "sel": "big-Get started",
        "name": "Get started",
-       "what": "Greyed out until the setup has finished. Then it opens **Voice**, **Record**, where you make your first voice.",
+       "what": "Grayed out until the setup has finished. Then it opens **Voice**, **Record**, where you make your first voice.",
        "go": "first-start-ready"
       }
      ]
@@ -407,7 +407,7 @@
       },
       {
        "sel": "big-Get started",
-       "what": "Greyed out until setup is finished.",
+       "what": "Grayed out until setup is finished.",
        "more": "install#setup"
       }
      ]
@@ -781,7 +781,7 @@
       },
       {
        "sel": "play",
-       "what": "Plays what you recorded for this part. Greyed out while the part has no recording.",
+       "what": "Plays what you recorded for this part. Grayed out while the part has no recording.",
        "more": "record#during"
       },
       {
@@ -817,7 +817,7 @@
       },
       {
        "sel": "cta",
-       "what": "Greyed out until there is enough. Then it says **Ready to train**, or **Ready to speak** after the Quick preset, and takes you there.",
+       "what": "Grayed out until there is enough. Then it says **Ready to train**, or **Ready to speak** after the Quick preset, and takes you there.",
        "go": "record-done"
       }
      ]
@@ -1000,7 +1000,7 @@
    "area": "Record",
    "title": "Your own text",
    "scene": "record_own_text",
-   "about": "Read a text of your own aloud in place of a preset. Here a text is analysed and ready to record.",
+   "about": "Read a text of your own aloud in place of a preset. Here a text is analyzed and ready to record.",
    "ignore": [
     "voice-step-\\d+"
    ],
@@ -1070,7 +1070,7 @@
       },
       {
        "sel": "record-own",
-       "what": "Splits the text into parts of about 60-90 seconds. You record them like a preset. Greyed out while the text is too short.",
+       "what": "Splits the text into parts of about 60-90 seconds. You record them like a preset. Grayed out while the text is too short.",
        "go": "record-part"
       }
      ]
@@ -1348,7 +1348,7 @@
       {
        "sel": "stage-*",
        "name": "Four stages",
-       "what": "Preparing the recordings, analysing the voice, training, and building the voice index. Training is the longest.",
+       "what": "Preparing the recordings, analyzing the voice, training, and building the voice index. Training is the longest.",
        "more": "train#progress"
       },
       {
@@ -1501,7 +1501,7 @@
      "pins": [
       {
        "sel": "big-Pause and close",
-       "what": "Waits for the next saved state, then closes. You resume later. Greyed out before learning starts, because nothing is saved yet.",
+       "what": "Waits for the next saved state, then closes. You resume later. Grayed out before learning starts, because nothing is saved yet.",
        "go": "train-closing"
       },
       {
@@ -1647,7 +1647,7 @@
       },
       {
        "sel": "Go to Speak",
-       "what": "Uses the voice as it is, without training. Greyed out when the recordings are too short even for that.",
+       "what": "Uses the voice as it is, without training. Grayed out when the recordings are too short even for that.",
        "go": "speak"
       }
      ]

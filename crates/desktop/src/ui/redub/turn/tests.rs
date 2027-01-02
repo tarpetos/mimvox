@@ -422,12 +422,12 @@ fn a_paused_queue_starts_no_job() {
 fn a_job_is_made_in_the_mode_that_is_on_at_its_turn() {
     type Change = fn(&mut AppState);
     let cases: [(Change, &str); 3] = [
-        (|s| s.shell.voices[0].not_commercial = true, "licence.choose_voice"),
+        (|s| s.shell.voices[0].not_commercial = true, "license.choose_voice"),
         (
             |s| {
                 note(s, 1, |notes| notes.personal = true);
             },
-            "licence.why_made",
+            "license.why_made",
         ),
         (|_| (), ""),
     ];
@@ -436,7 +436,7 @@ fn a_job_is_made_in_the_mode_that_is_on_at_its_turn() {
         hold(&mut s);
         start_primary(&mut s);
         write_text(&mut s);
-        licence::demo(&mut s, true, true);
+        license::demo(&mut s, true, true);
         change(&mut s);
         free(&mut s);
         queue::pump(&mut s);
@@ -948,7 +948,7 @@ fn a_part_gets_another_voice_in_its_turn_and_leaves_no_result() {
     for commercial in [false, true] {
         let mut s = studio();
         if commercial {
-            licence::demo(&mut s, true, true);
+            license::demo(&mut s, true, true);
         }
         let project = s.redub.editor.project.as_ref().unwrap().id.clone();
         s.speak.voice_match = 0.7;
@@ -974,7 +974,7 @@ fn a_part_gets_another_voice_in_its_turn_and_leaves_no_result() {
 }
 
 #[test]
-fn a_voice_change_is_cancelled_and_the_sound_stays() {
+fn a_voice_change_is_canceled_and_the_sound_stays() {
     let mut s = studio();
     let before = s.redub.editor.project.clone();
     order_voice(&mut s, "pro");
@@ -982,7 +982,7 @@ fn a_voice_change_is_cancelled_and_the_sound_stays() {
     let id = s.queue.items[0].id;
     cancel_voice(&mut s, id);
     assert_eq!(methods(&s).last(), Some(&"redub.cancel"));
-    event(&mut s, "redub.error", json!({ "code": "cancelled", "message": "Cancelled." }));
+    event(&mut s, "redub.error", json!({ "code": "cancelled", "message": "Canceled." }));
     assert!(voice_jobs(&s, &before.as_ref().unwrap().id).is_empty());
     assert_eq!(s.redub.editor.project, before);
 }
@@ -1012,7 +1012,7 @@ fn a_part_gets_the_voice_of_a_file() {
     for commercial in [false, true] {
         let mut s = studio();
         if commercial {
-            licence::demo(&mut s, true, true);
+            license::demo(&mut s, true, true);
         }
         let active = s.shell.active_voice.clone();
         voice_of_a_file(&mut s, json!({}));
@@ -1038,10 +1038,10 @@ fn a_file_that_gives_no_usable_voice_leaves_none() {
     assert!(all_asked(&s).contains(&"voices.delete") && !s.redub.editor.waiting());
 
     let mut s = studio();
-    licence::demo(&mut s, true, true);
+    license::demo(&mut s, true, true);
     voice_of_a_file(&mut s, json!({ "not_commercial": true }));
     assert!(all_asked(&s).contains(&"voices.delete") && !methods(&s).contains(&"redub.tracks_voice"));
-    assert_eq!(s.shell.toasts.last().map(|t| t.text.clone()), Some(t("licence.why_voice")));
+    assert_eq!(s.shell.toasts.last().map(|t| t.text.clone()), Some(t("license.why_voice")));
 }
 
 #[test]

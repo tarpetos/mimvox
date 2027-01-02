@@ -122,7 +122,7 @@ def read(path: Path, index: bool = False) -> tuple[dict[str, np.ndarray], dict[s
         if vectors is None or vectors.dtype != np.float32 or vectors.ndim != 2 or vectors.shape[1] != width:
             raise NotAVoice("nothing to search in")
         if centroids is not None and (centroids.dtype != np.float32 or centroids.shape[1:] != (width,)):
-            raise NotAVoice("no centres to search from")
+            raise NotAVoice("no centers to search from")
         if any(not np.isfinite(x).all() for x in found.values()):
             raise NotAVoice("numbers that are none")
     return found, header["about"]

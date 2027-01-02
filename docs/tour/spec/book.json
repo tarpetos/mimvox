@@ -109,7 +109,7 @@
             },
             {
               "sel": "book-start",
-              "what": "Reads the ticked chapters. While something else is being made or waits, the button says **Add to queue**. It is greyed out while something is missing, and the line beside it says what.",
+              "what": "Reads the ticked chapters. While something else is being made or waits, the button says **Add to queue**. It is grayed out while something is missing, and the line beside it says what.",
               "go": "book-reading"
             }
           ]
@@ -135,7 +135,7 @@
             },
             {
               "sel": "match-hit",
-              "what": "How strongly the trained voice pulls the sound towards your recordings. It works only for a trained voice.",
+              "what": "How strongly the trained voice pulls the sound toward your recordings. It works only for a trained voice.",
               "more": "speak#style"
             },
             {
@@ -459,14 +459,14 @@
             },
             {
               "sel": "book-role-gen-men",
-              "name": "Generate, still greyed out",
+              "name": "Generate, still grayed out",
               "what": "A new voice is made from what the search finds, so find who speaks first. With voices you already have, you can skip the search: the book then finds the speakers itself before it is read.",
               "more": "character-voices#set-up"
             },
             {
               "sel": "=Pick a voice for the men's lines.",
               "name": "What is still missing",
-              "what": "Says why the book cannot be read yet. **Read the book** stays greyed out until each role has a voice.",
+              "what": "Says why the book cannot be read yet. **Read the book** stays grayed out until each role has a voice.",
               "more": "character-voices#set-up"
             }
           ]
@@ -983,7 +983,7 @@
           "pins": [
             {
               "sel": "book-cancel",
-              "what": "Stops and drops the unfinished chapter. The finished chapters stay. If you go on later, that chapter starts again. Chapters that wait to be read again are cancelled too.",
+              "what": "Stops and drops the unfinished chapter. The finished chapters stay. If you go on later, that chapter starts again. Chapters that wait to be read again are canceled too.",
               "more": "books#pause"
             },
             {
@@ -1076,7 +1076,7 @@
             },
             {
               "sel": "book-cancel",
-              "what": "Ends the book and drops the unfinished chapter. The finished chapters stay. Chapters that wait to be read again are cancelled too.",
+              "what": "Ends the book and drops the unfinished chapter. The finished chapters stay. Chapters that wait to be read again are canceled too.",
               "more": "books#pause"
             },
             {
@@ -1093,7 +1093,7 @@
       "area": "Book",
       "title": "A finished book",
       "scene": "book_finished_other_voice",
-      "about": "All ticked chapters are read. Here another voice was chosen afterwards, so the whole book can be read again in it.",
+      "about": "All ticked chapters are read. Here another voice was chosen afterward, so the whole book can be read again in it.",
       "ignore": [
         "speak-mode-.*",
         "book-open-other",
@@ -1167,7 +1167,7 @@
             },
             {
               "sel": "book-start",
-              "what": "Greyed out while all ticked chapters are read. Tick a chapter that is not read yet, and it goes into the same book and folder.",
+              "what": "Grayed out while all ticked chapters are read. Tick a chapter that is not read yet, and it goes into the same book and folder.",
               "more": "books#more-chapters"
             }
           ]
@@ -1335,7 +1335,7 @@
       "area": "Book",
       "title": "Several computers",
       "scene": "receivers_book_open",
-      "about": "Helper computers can read a book together with this one. That needs Commercial mode with a licence. Here seven computers are in the list.",
+      "about": "Helper computers can read a book together with this one. That needs Commercial mode with a license. Here seven computers are in the list.",
       "ignore": [
         "speak-mode-.*",
         "book-open-other",
@@ -1366,7 +1366,7 @@
             {
               "sel": "book-progress",
               "name": "Progress by computer",
-              "what": "Each colour in the bar is one computer, with the share of the audio it has made.",
+              "what": "Each color in the bar is one computer, with the share of the audio it has made.",
               "more": "helpers#progress"
             },
             {

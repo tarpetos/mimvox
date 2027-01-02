@@ -1045,7 +1045,7 @@ pub fn progress_bar(p: Palette, value: Option<f32>) -> El {
     }
 }
 
-/// [`progress_bar`] in pieces: their colour, their share of what is done, and what they are.
+/// [`progress_bar`] in pieces: their color, their share of what is done, and what they are.
 pub fn progress_pieces(p: Palette, value: f32, pieces: &[(Color, f32, String)]) -> El {
     let h = 8.0;
     let piece = |(i, (color, share, said)): (usize, &(Color, f32, String))| {
@@ -1084,7 +1084,7 @@ pub fn segmented_help(
     segmented_sized(p, key, options, helps, &[], selected, 28.0, 3.0, on_pick)
 }
 
-/// [`segmented_help`] whose options that `personal` marks are greyed, with the badge that says why.
+/// [`segmented_help`] whose options that `personal` marks are grayed, with the badge that says why.
 pub fn segmented_licensed(
     p: Palette,
     key: &str,
@@ -1128,8 +1128,8 @@ fn segmented_sized(
             p.well_rim,
         );
     for (i, name) in options.iter().enumerate() {
-        let greyed = personal.get(i) == Some(&true);
-        let on = i == selected && !greyed;
+        let grayed = personal.get(i) == Some(&true);
+        let on = i == selected && !grayed;
         let pick = on_pick.clone();
         let mut opt = row()
             .key(format!("{key}-{i}"))
@@ -1144,7 +1144,7 @@ fn segmented_sized(
             .border(1.0, if on { p.accent.alpha(0.5) } else { Color::TRANSPARENT })
             .motion(motion::UI);
         let name = text(*name).font(ty::LABEL).color(if on { p.text } else { p.text_dim }).a11y_hidden();
-        opt = if greyed {
+        opt = if grayed {
             opt.aria_disabled(true).focusable(true).child(name.opacity(0.42))
         } else {
             opt.focusable(true)
@@ -1337,7 +1337,7 @@ pub struct Toast {
 pub fn toast_stack(p: Palette, toasts: &[Toast], top: f32) -> El {
     let items = toasts.iter().map(|t| {
         let id = t.id;
-        // Width estimated from the text: a centred wrapping text would otherwise shrink to its longest word.
+        // Width estimated from the text: a centered wrapping text would otherwise shrink to its longest word.
         let width = (t.text.chars().count() as f32 * 7.8 + 72.0).clamp(160.0, 640.0);
         row()
             .key(format!("toast{id}"))

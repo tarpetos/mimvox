@@ -22,7 +22,7 @@ import numpy as np
 import soundfile as sf
 from scipy.signal import resample_poly
 
-from . import aio, config, licence, pathcheck
+from . import aio, config, licensing, pathcheck
 from . import audio_util as au
 from .i18n import t
 from .registry import EngineError, method
@@ -802,7 +802,7 @@ def export(
     quality: str = "standard",
     ai_generated: bool | str | None = None,
 ) -> dict[str, Any]:
-    """``ai_generated`` None: the source decides and its own tag stays (:func:`ai_comment`); True: the licence in use
+    """``ai_generated`` None: the source decides and its own tag stays (:func:`ai_comment`); True: the license in use
     now; a string: that tag."""
     path = _check_file(path)
     fmt = str(fmt or "").lower().lstrip(".")
@@ -867,9 +867,9 @@ def _comments(path: Path) -> list[str] | None:
 
 
 def own_tag(path: str | Path) -> str | None:
-    """Blocking. The tag the file itself carries, rebuilt from its licence numbers: what else the comment says is not
+    """Blocking. The tag the file itself carries, rebuilt from its license numbers: what else the comment says is not
     passed on."""
-    return next((au.ai_tag(au.tag_licences(c)) for c in _comments(Path(path)) or [] if au.is_ai_tag(c)), None)
+    return next((au.ai_tag(au.tag_licenses(c)) for c in _comments(Path(path)) or [] if au.is_ai_tag(c)), None)
 
 
 def ai_comment(path: str | Path, book_in: BookIn | None = None) -> str | None:
@@ -889,7 +889,7 @@ def is_ai_generated(path: str | Path) -> bool:
 
 
 def joined_tag(paths: Iterable[str | Path]) -> str | None:
-    """The tag for sound joined from ``paths``: the licences of its generated parts, Personal when one has none."""
+    """The tag for sound joined from ``paths``: the licenses of its generated parts, Personal when one has none."""
     from . import results
 
     book_in = cache(results.book_in)
@@ -899,7 +899,7 @@ def joined_tag(paths: Iterable[str | Path]) -> str | None:
 def join_tags(found: Iterable[str | None]) -> str | None:
     """:func:`joined_tag` of tags already read; None for a part Mimvox did not make."""
     tags = [tag for tag in found if tag]
-    return au.ai_tag(licence.joined(au.tag_licences(tag) for tag in tags)) if tags else None
+    return au.ai_tag(licensing.joined(au.tag_licenses(tag) for tag in tags)) if tags else None
 
 
 def _encode_ffmpeg(
@@ -948,7 +948,7 @@ def _encode_soundfile(src: Path, dst: Path, fmt: str, ai_generated: bool | str) 
 @method("audio.export")
 def audio_export(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
     path = _check_file(params.get("path"))
-    licence.check_file(path)
+    licensing.check_file(path)
     return export(path, params.get("format"), params.get("dest"), params.get("quality") or "standard")
 
 

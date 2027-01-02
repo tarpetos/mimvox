@@ -145,7 +145,7 @@
             },
             {
               "sel": "design-generate",
-              "what": "Makes one take: a new voice that reads your text. It appears under **Takes**, further down. Greyed out when there is no text, or when it is too long.",
+              "what": "Makes one take: a new voice that reads your text. It appears under **Takes**, further down. Grayed out when there is no text, or when it is too long.",
               "go": "design-takes"
             }
           ]
@@ -286,7 +286,7 @@
             },
             {
               "sel": "install-dots",
-              "what": "Installs dots.tts in the background. The engine restarts when it is done. **Generate** stays greyed out until then.",
+              "what": "Installs dots.tts in the background. The engine restarts when it is done. **Generate** stays grayed out until then.",
               "more": "voice-models#install"
             }
           ]
@@ -366,13 +366,13 @@
             {
               "sel": "~design-keep-take-\\d+",
               "name": "Keep…",
-              "what": "Opens a row where you name the take and save it as a voice. In Commercial mode it is greyed out for takes made with OmniVoice.",
+              "what": "Opens a row where you name the take and save it as a voice. In Commercial mode it is grayed out for takes made with OmniVoice.",
               "go": "design-keep"
             },
             {
               "sel": "~design-export-take-\\d+",
               "name": "Export as…",
-              "what": "Saves the take as an audio file, or as a video with your photos. In Commercial mode it is greyed out for takes made in Personal mode.",
+              "what": "Saves the take as an audio file, or as a video with your photos. In Commercial mode it is grayed out for takes made in Personal mode.",
               "more": "results#export"
             },
             {
@@ -539,7 +539,7 @@
       "id": "design-commercial",
       "area": "Design",
       "title": "In Commercial mode",
-      "scene": "licence-greyed-design",
+      "scene": "license-grayed-design",
       "about": "Commercial mode is on, so only the models that allow paid work can be chosen.",
       "region": [
         280,
@@ -563,12 +563,12 @@
             {
               "sel": "design-model-2",
               "name": "OmniVoice",
-              "what": "Greyed out: this model and the voices made with it are for personal use only.",
+              "what": "Grayed out: this model and the voices made with it are for personal use only.",
               "more": "design#commercial"
             },
             {
               "sel": "n~OmniVoice: This model.*",
-              "name": "Why it is greyed out",
+              "name": "Why it is grayed out",
               "what": "The reason stands here for every model you cannot choose.",
               "more": "commercial-mode"
             }

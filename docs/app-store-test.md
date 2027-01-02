@@ -31,8 +31,8 @@ date, the Mac, macOS and the build number beside each run.
 - [ ] Quit, internet off, start: Commercial is on
 - [ ] The app deleted and installed again: Restore purchases
 - [ ] A refund (App Store Connect, sandbox account): back to Personal when no work runs
-- [ ] Save licence file, open it in the normal version on another computer
-- [ ] Sign in with a licence from the website; a wrong code; sign out
+- [ ] Save license file, open it in the normal version on another computer
+- [ ] Sign in with a license from the website; a wrong code; sign out
 
 ## At the end
 

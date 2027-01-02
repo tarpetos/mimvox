@@ -533,7 +533,7 @@ async fn a_trained_voice_goes_over_in_parts_and_only_what_is_missing_after_a_bre
 }
 
 #[tokio::test]
-async fn a_trained_voice_that_is_cancelled_is_not_sent_on() {
+async fn a_trained_voice_that_is_canceled_is_not_sent_on() {
     let (mut test, mut far) = Test::connected().await;
     test.path("anna.voice").write(vec![5; 9 << 20]).unwrap();
     test.engine.send(json!({ "op": "voice", "id": 1, "path": test.path("anna.voice") })).unwrap();

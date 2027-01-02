@@ -60,7 +60,7 @@ pub(super) fn lands(s: &mut AppState, id: u64, elapsed_s: Option<f32>) {
     note(s, id, |away| {
         // The server keeps its copy of a voice that was damaged here.
         (away.unreported, away.pct, away.held, away.about_s) = (away.cut.is_empty(), 1.0, None, None);
-        away.cancelling = false;
+        away.canceling = false;
         away.sizes.clear();
         away.have = vec![MODEL.into()];
     });

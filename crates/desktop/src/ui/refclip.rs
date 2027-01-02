@@ -141,7 +141,7 @@ pub struct Making {
     pub lang: String,
     req: Option<u64>,
     job: Option<String>,
-    cancelling: bool,
+    canceling: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -468,7 +468,7 @@ fn friendly(e: &crate::engine::protocol::EngineError) -> String {
 
 impl Making {
     pub(super) fn scene(voice: &str, lang: &str) -> Self {
-        Making { voice: voice.into(), lang: lang.into(), req: None, job: Some("job-1".into()), cancelling: false }
+        Making { voice: voice.into(), lang: lang.into(), req: None, job: Some("job-1".into()), canceling: false }
     }
 }
 
@@ -488,20 +488,20 @@ pub fn make_clip(s: &mut AppState, code: &str) {
     match shell::request(s, "voices.make_reference", json!({ "id": id, "language": code })) {
         Some(req) => {
             s.voices.refclip.making =
-                Some(Making { voice: id, lang: code, req: Some(req), job: None, cancelling: false })
+                Some(Making { voice: id, lang: code, req: Some(req), job: None, canceling: false })
         }
         None => shell::toast(s, Tone::Danger, shell::engine_down(s, t("refclip.engine_off"))),
     }
 }
 
 fn cancel_making(s: &mut AppState) {
-    let Some(job) = s.voices.refclip.making.as_ref().filter(|m| !m.cancelling).and_then(|m| m.job.clone()) else {
+    let Some(job) = s.voices.refclip.making.as_ref().filter(|m| !m.canceling).and_then(|m| m.job.clone()) else {
         return;
     };
     if shell::request(s, "tts.cancel", json!({ "job": job })).is_some()
         && let Some(m) = s.voices.refclip.making.as_mut()
     {
-        m.cancelling = true;
+        m.canceling = true;
     }
 }
 
@@ -534,7 +534,7 @@ pub fn make_offer(s: &AppState, p: Palette, key: &str, code: &str) -> El {
                     .ghost()
                     .small()
                     .key(format!("{key}-cancel"))
-                    .disabled(m.cancelling || m.job.is_none())
+                    .disabled(m.canceling || m.job.is_none())
                     .on_press(cancel_making)
                     .build(p),
             );
@@ -564,7 +564,7 @@ fn made(s: &mut AppState, v: &Value) {
 fn not_made(s: &mut AppState, e: &crate::engine::protocol::EngineError) {
     let Some(m) = s.voices.refclip.making.take() else { return };
     if e.code == "cancelled" {
-        shell::toast(s, Tone::Neutral, t("refmedia.cancelled"));
+        shell::toast(s, Tone::Neutral, t("refmedia.canceled"));
         return;
     }
     let said = if e.code == "busy" && e.reason_is("generation") {
@@ -1555,7 +1555,7 @@ pub(super) const ASKED: &[shell::Asked] = &[
         what: "a made clip",
         ask: |s| {
             s.voices.refclip.making =
-                Some(Making { voice: "a".into(), lang: "ru".into(), req: Some(7), job: None, cancelling: false })
+                Some(Making { voice: "a".into(), lang: "ru".into(), req: Some(7), job: None, canceling: false })
         },
         asks: making,
         waits: Some("modules.busy_speech"),
@@ -1635,7 +1635,7 @@ mod made_clip_tests {
     }
 
     #[test]
-    fn a_clip_being_made_can_be_cancelled() {
+    fn a_clip_being_made_can_be_canceled() {
         let mut s = designed();
         make_clip(&mut s, "ru");
         cancel_making(&mut s);
@@ -1645,12 +1645,12 @@ mod made_clip_tests {
         cancel_making(&mut s);
         assert_eq!(asked(&s)[1..], [("tts.cancel".into(), json!({ "job": "job-3" }))]);
         assert!(making(&s));
-        let cancelled = json!({ "code": "cancelled", "message": "Making the clip was cancelled" });
-        says(&mut s, "voices.make_reference.error", "job-3", cancelled);
+        let canceled = json!({ "code": "cancelled", "message": "Making the clip was canceled" });
+        says(&mut s, "voices.make_reference.error", "job-3", canceled);
         assert!(!making(&s) && s.shell.voices[0].references.is_empty());
         assert_eq!(
             s.shell.toasts.last().map(|t| (t.text.clone(), t.tone)),
-            Some((t("refmedia.cancelled"), Tone::Neutral))
+            Some((t("refmedia.canceled"), Tone::Neutral))
         );
     }
 

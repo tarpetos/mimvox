@@ -358,7 +358,7 @@ class Ctx:
         self.runtime = {}
         self.events = []
         self.jobs = {}
-        self.cancelled = []
+        self.canceled = []
 
     def emit(self, event, data, job=None):
         self.events.append((event, data))
@@ -369,7 +369,7 @@ class Ctx:
         return job
 
     def cancel(self, job):
-        self.cancelled.append(job)
+        self.canceled.append(job)
 
 
 @pytest.mark.parametrize(
@@ -396,7 +396,7 @@ def test_cancel_without_a_job_running(tmp_path):
     ctx = Ctx(tmp_path)
     assert asyncio.run(videoexport.video_cancel(ctx, {})) == {"cancelled": False}
     assert asyncio.run(videoexport.video_cancel(ctx, {"job": "job-9"})) == {"cancelled": False}
-    assert ctx.cancelled == []
+    assert ctx.canceled == []
 
 
 def ffmpeg_can(*encoders):
@@ -618,7 +618,7 @@ def test_one_export_at_a_time(tmp_path, clip):
         assert (err.value.code, err.value.reason) == ("busy", "video")
         ctx = Ctx(tmp_path)
         assert asyncio.run(videoexport.video_cancel(ctx, {})) == {"cancelled": True}
-        assert ctx.cancelled == ["job-0"]
+        assert ctx.canceled == ["job-0"]
     finally:
         videoexport._running.discard("job-0")
 

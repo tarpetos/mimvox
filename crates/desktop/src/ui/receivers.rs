@@ -1,5 +1,5 @@
 use super::components::{Button, Tone, badge, glass_card, icon_button, icon_el, icons, switch};
-use super::licence;
+use super::license;
 use super::shell::{self, EngineStatus};
 use super::theme::{Palette, motion, radius, ty};
 use super::voices::kit;
@@ -28,8 +28,8 @@ pub struct ReceiversState {
     crew: Vec<Member>,
     /// All of them are shown.
     crew_open: bool,
-    /// The other computers as they were first seen: the place of each is its colour.
-    colours: Vec<String>,
+    /// The other computers as they were first seen: the place of each is its color.
+    colors: Vec<String>,
     confirm_remove: Option<String>,
     /// The other computers that have worked on what is being made now.
     helping: BTreeSet<String>,
@@ -76,7 +76,7 @@ fn others(s: &AppState) -> impl Iterator<Item = &Receiver> {
 
 /// The engine refuses other computers without it, see `receivers.py`. A second card needs none.
 fn licensed(s: &AppState) -> bool {
-    !licence::makes_personal(s)
+    !license::makes_personal(s)
 }
 
 pub fn offered(s: &AppState) -> bool {
@@ -414,8 +414,8 @@ fn settle(s: &mut AppState, now: Instant) {
     let mut found = vec![(HERE.to_owned(), standing_of(&s.receivers.list.here), s.receivers.list.here.made_s)];
     found.extend(crew(s).map(|r| (r.id.clone(), standing(s, r), r.work.made_s)));
     for r in &s.receivers.list.receivers {
-        if !s.receivers.colours.contains(&r.id) {
-            s.receivers.colours.push(r.id.clone());
+        if !s.receivers.colors.contains(&r.id) {
+            s.receivers.colors.push(r.id.clone());
         }
     }
     let before = s.receivers.crew.len();
@@ -451,8 +451,8 @@ pub fn has_crew(s: &AppState) -> bool {
     crew(s).next().is_some()
 }
 
-fn colour(s: &AppState, p: Palette, id: &str) -> Color {
-    match s.receivers.colours.iter().position(|seen| seen == id) {
+fn color(s: &AppState, p: Palette, id: &str) -> Color {
+    match s.receivers.colors.iter().position(|seen| seen == id) {
         Some(at) => p.helpers[at % p.helpers.len()],
         None => p.accent,
     }
@@ -480,8 +480,7 @@ pub fn pieces(s: &AppState, p: Palette, audio_s: f32) -> Option<Vec<(Color, f32,
     let piece = |color, name: String, len: f32| {
         (len >= 1.0).then(|| (color, len / whole, format!("{name} · {}", super::book::fmt_len(len))))
     };
-    let mut pieces: Vec<_> =
-        made.into_iter().filter_map(|(id, name, len)| piece(colour(s, p, id), name, len)).collect();
+    let mut pieces: Vec<_> = made.into_iter().filter_map(|(id, name, len)| piece(color(s, p, id), name, len)).collect();
     pieces.extend(piece(p.past, t("receivers.made_earlier"), earlier));
     (!pieces.is_empty()).then_some(pieces)
 }
@@ -591,7 +590,7 @@ pub fn crew_panel(s: &AppState, p: Palette) -> Option<El> {
     let shown = if open { rows.len() } else { closed };
     let hidden: Vec<&Row> = rows[shown..].iter().filter(|r| r.standing == Standing::Broken).collect();
     let computer = |r: &Row| {
-        let color = colour(s, p, r.id);
+        let color = color(s, p, r.id);
         let dim = if r.standing == Standing::Works { 1.0 } else { 0.55 };
         let ink = p.text.alpha(if r.standing == Standing::Waits { 0.65 } else { 1.0 });
         let said = text(r.said.clone()).font(ty::CAPTION).color(r.ink).truncate();
@@ -689,8 +688,8 @@ pub fn crew_panel(s: &AppState, p: Palette) -> Option<El> {
 
 pub fn summary(s: &AppState) -> String {
     if !licensed(s) {
-        // A computer that is to help needs no licence and finds its button here.
-        let none = licence::number(s).is_none();
+        // A computer that is to help needs no license and finds its button here.
+        let none = license::number(s).is_none();
         return if none { String::new() } else { t("receivers.not_used") };
     }
     match others(s).count() {
@@ -753,18 +752,18 @@ pub fn section(s: &AppState, p: Palette) -> El {
 }
 
 fn buys(s: &AppState) -> bool {
-    licence::available(s) && licence::number(s).is_none()
+    license::available(s) && license::number(s).is_none()
 }
 
-/// What the commercial licence adds here, and the way to it. Shorter for somebody who has one.
+/// What the commercial license adds here, and the way to it. Shorter for somebody who has one.
 fn offer(s: &AppState, p: Palette) -> El {
     if !buys(s) {
         let said = text(t("receivers.offer")).font(ty::BODY).color(p.text).wrap();
-        return col().key("receivers-offer").w_full().gap(12.0).pb(4.0).child(said).children(licence::way(s, p));
+        return col().key("receivers-offer").w_full().gap(12.0).pb(4.0).child(said).children(license::way(s, p));
     }
     let short = low(s);
     let (gap, title) = if short { (10.0, SHORT_TITLE) } else { (16.0, ty::DISPLAY) };
-    let centred = |said: String, font, color| text(said).font(font).color(color).align(Align::Center).wrap();
+    let centered = |said: String, font, color| text(said).font(font).color(color).align(Align::Center).wrap();
     let point = |said: String| {
         row()
             .w_full()
@@ -786,12 +785,12 @@ fn offer(s: &AppState, p: Palette) -> El {
                 .w_full()
                 .gap(4.0)
                 .items_center()
-                .child(centred(t("receivers.offer_title"), title, p.text))
-                .child(centred(t("receivers.offer"), ty::BODY, p.text_dim)),
+                .child(centered(t("receivers.offer_title"), title, p.text))
+                .child(centered(t("receivers.offer"), ty::BODY, p.text_dim)),
         )
         .child(col().w_full().max_w(610.0).gap(if short { 4.0 } else { 8.0 }).children(points))
-        .child(centred(t("licence.offer_text"), ty::BODY, p.text))
-        .children(licence::way(s, p))
+        .child(centered(t("license.offer_text"), ty::BODY, p.text))
+        .children(license::way(s, p))
 }
 
 const SHORT_TITLE: TextStyle = TextStyle::new(17.0, 650.0).lh(22.0);
@@ -1018,7 +1017,7 @@ fn scene_empty_code(s: &mut AppState) {
 
 fn scene_empty(s: &mut AppState) {
     super::settings::scene_receivers(s);
-    licence::demo(s, true, true);
+    license::demo(s, true, true);
 }
 
 fn scene_two(s: &mut AppState) {
@@ -1120,15 +1119,15 @@ fn scene_no_model(s: &mut AppState) {
     s.receivers.list.receivers[1].models = vec![ReceiverModel { id: "omnivoice".into(), status: "ready".into() }];
 }
 
-fn scene_no_licence(s: &mut AppState) {
+fn scene_no_license(s: &mut AppState) {
     super::settings::scene_receivers(s);
-    licence::demo_none(s);
+    license::demo_none(s);
 }
 
-/// The licence is here, and Commercial mode is off.
+/// The license is here, and Commercial mode is off.
 fn scene_switched_off(s: &mut AppState) {
     scene_two(s);
-    licence::demo(s, true, false);
+    license::demo(s, true, false);
     for r in &mut s.receivers.list.receivers {
         (r.connected, r.busy, r.reason) = (false, false, Some("needs_licence".into()));
     }
@@ -1161,7 +1160,7 @@ fn scene_book_short(s: &mut AppState) {
 
 fn scene_read_by(s: &mut AppState, n: usize, book: fn(&mut AppState)) {
     book(s);
-    licence::demo(s, true, true);
+    license::demo(s, true, true);
     demo(s);
     let book = s.book.licensed_demo();
     let kind = s.receivers.list.receivers[0].clone();
@@ -1239,7 +1238,7 @@ pub fn scenes() -> &'static [super::Scene] {
         ("receivers_remove", scene_remove),
         ("receivers_card", scene_card),
         ("receivers_no_model", scene_no_model),
-        ("receivers_no_licence", scene_no_licence),
+        ("receivers_no_license", scene_no_license),
         ("receivers_switched_off", scene_switched_off),
         ("receivers_speak", |s| scene_helped(s, "speak_generating")),
         ("receivers_book", |s| scene_helped(s, "book_generating")),
@@ -1288,7 +1287,7 @@ mod tests {
         let mut s = AppState::default();
         s.shell.set_engine(EngineStatus::Ready { device: None, tts: None, rvc: None });
         s.shell.asked = Some(Vec::new());
-        licence::demo(&mut s, true, true);
+        license::demo(&mut s, true, true);
         s
     }
 
@@ -1605,21 +1604,21 @@ mod tests {
     }
 
     #[test]
-    fn without_the_licence_the_section_shows_the_way_to_it_and_keeps_what_was_added() {
+    fn without_the_license_the_section_shows_the_way_to_it_and_keeps_what_was_added() {
         let shown = |s: AppState| super::super::language_tests::texts(s);
         for (scene, button) in
-            [(scene_no_licence as fn(&mut AppState), "licence.offer_see"), (scene_switched_off, "licence.turn_on")]
+            [(scene_no_license as fn(&mut AppState), "license.offer_see"), (scene_switched_off, "license.turn_on")]
         {
             let mut s = AppState::default();
             scene(&mut s);
             s.shell.asked = Some(Vec::new());
             on_engine(&mut s, &EngineMsg::Ready(Box::default()));
             assert_eq!(s.shell.asked.as_ref().unwrap().len(), usize::from(offered(&s)));
-            assert_eq!(summary(&s).is_empty(), licence::number(&s).is_none());
+            assert_eq!(summary(&s).is_empty(), license::number(&s).is_none());
             let added = others(&s).next().is_some();
             let said = shown(s);
             assert_eq!(said.contains(&t("receivers.offer")) && said.contains(&t(button)), cfg!(feature = "receivers"));
-            for sells in ["receivers.offer_title", "licence.offer_text"] {
+            for sells in ["receivers.offer_title", "license.offer_text"] {
                 assert_eq!(said.contains(&t(sells)), !added && cfg!(feature = "receivers"));
             }
             assert_eq!(said.contains(&"Study".to_owned()), added && cfg!(feature = "receivers"));
@@ -1633,10 +1632,10 @@ mod tests {
     }
 
     #[test]
-    fn the_way_to_the_licence_opens_the_dialog_of_the_app() {
+    fn the_way_to_the_license_opens_the_dialog_of_the_app() {
         let mut s = AppState::default();
-        scene_no_licence(&mut s);
-        licence::choose(&mut s, true);
-        assert!(licence::overlay(&s, Palette::new()).is_some() && !licensed(&s));
+        scene_no_license(&mut s);
+        license::choose(&mut s, true);
+        assert!(license::overlay(&s, Palette::new()).is_some() && !licensed(&s));
     }
 }

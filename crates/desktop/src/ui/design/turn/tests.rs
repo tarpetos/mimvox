@@ -153,7 +153,7 @@ fn a_take_lands_in_the_list_also_on_another_tab() {
     let item = &s.queue.items[0];
     assert_eq!((takes(&s), item.status, item.path.clone()), (vec!["one"], Done, Some("/d/one/speech.wav".into())));
     assert!(s.playbar.now.is_none(), "nothing starts to sound on another tab");
-    assert!(item.personal, "an answer without a licence");
+    assert!(item.personal, "an answer without a license");
 }
 
 #[test]
@@ -174,7 +174,7 @@ fn the_tab_says_what_became_of_each_take() {
     click(&mut rt, "design-unqueue-3");
     assert_eq!((said(&rt).len(), states(&rt.state).len()), (1, 2), "taken back");
     click(&mut rt, "design-cancel");
-    assert_eq!(said(&rt), [t("design.cancelling")]);
+    assert_eq!(said(&rt), [t("design.canceling")]);
     assert_eq!(rt.state.shell.asked.as_ref().unwrap().last().unwrap().0, "voices.design_cancel");
     answer(&mut rt.state, Err(EngineError::new("cancelled", "x")));
     redraw(&mut rt);
@@ -190,10 +190,10 @@ fn a_take_refused_in_the_mode_of_its_turn_fails_with_the_reason_and_the_next_sta
     pick_model(&mut s, "voxcpm");
     s.design.description = TextEdit::new("a warm voice");
     generate(&mut s);
-    licence::demo(&mut s, true, true);
+    license::demo(&mut s, true, true);
     text_ended(&mut s);
     assert_eq!(states(&s)[1..], [(FIRST, Failed), ("A warm voice", Running)]);
-    assert_eq!(s.queue.items[1].error, Some(t("licence.why_model")));
+    assert_eq!(s.queue.items[1].error, Some(t("license.why_model")));
     assert_eq!(asked(&s).len(), 1);
 }
 
@@ -205,9 +205,9 @@ fn exact_stress_is_refused_in_commercial_mode_too() {
     write_text(&mut s);
     generate(&mut s);
     assert_eq!(s.queue.items[1].params["exact_stress"], true);
-    licence::demo(&mut s, true, true);
+    license::demo(&mut s, true, true);
     text_ended(&mut s);
-    assert_eq!((states(&s)[1].1, s.queue.items[1].error.clone()), (Failed, Some(t("licence.why_stress"))));
+    assert_eq!((states(&s)[1].1, s.queue.items[1].error.clone()), (Failed, Some(t("license.why_stress"))));
 }
 
 #[test]
@@ -368,7 +368,7 @@ fn the_queue_has_what_a_take_needs() {
     }
     assert!(!keys.iter().any(|k| k.starts_with("queue-pause-")), "the engine cannot pause it");
     click(&mut rt, "queue-stop");
-    assert!(rt.state.design.cancelling);
+    assert!(rt.state.design.canceling);
     click(&mut rt, "queue-design-1");
     assert_eq!(rt.state.screen, Screen::Design);
 }
@@ -394,7 +394,7 @@ fn the_row_of_a_take_that_gave_way_to_newer_ones_says_so() {
 }
 
 #[test]
-fn a_take_cancelled_before_the_engine_refused_it_is_not_made_later() {
+fn a_take_canceled_before_the_engine_refused_it_is_not_made_later() {
     let not_ready =
         |reason: &str| EngineError { reason: Some(reason.into()), ..EngineError::new("not_ready", "Later.") };
     for e in [EngineError::new("busy", "x"), not_ready("loading"), not_ready("paused")] {
@@ -404,6 +404,6 @@ fn a_take_cancelled_before_the_engine_refused_it_is_not_made_later() {
         answer(&mut s, Err(e.clone()));
         hear(&mut s, EngineMsg::Event(Event { event: "models".into(), job: None, data: json!({}) }));
         assert_eq!((states(&s)[0].1, asked(&s).len(), generating(&s)), (Stopped, 1, false), "{e:?}");
-        assert_eq!((s.design.error.clone(), s.design.cancelling), (None, false));
+        assert_eq!((s.design.error.clone(), s.design.canceling), (None, false));
     }
 }

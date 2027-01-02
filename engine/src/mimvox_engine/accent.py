@@ -24,7 +24,7 @@ ACCENTS = ("own", "native-us")
 NATIVE_VOICES = ("auto", "male", "female")
 NATIVE_LANG = "en"
 
-# Low so the retrieval index (the user's own phoneme features) does not pull the native vowels back towards the
+# Low so the retrieval index (the user's own phoneme features) does not pull the native vowels back toward the
 # user's accent. Not yet tuned by listening tests.
 NATIVE_INDEX_RATE = float(os.environ.get("MIMVOX_RVC_NATIVE_INDEX", "0.2"))
 MAX_TRANSPOSE = 12

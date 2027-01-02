@@ -100,7 +100,7 @@ Its steps, in order (each later one needs the ones before):
 The `.deb` adds a package source, `/etc/apt/sources.list.d/mimvox.sources`, which reads the latest GitHub release:
 `Packages` lists the `.deb`, and `InRelease` is signed with the key whose public half is
 `scripts/build/deb/mimvox-apt.asc`. cargo-packager cannot add the source, so `scripts/build/deb/finish.sh` does it
-afterwards.
+afterward.
 
 - `apt-update` is the helper behind the app's **Update** button. It runs as root through `pkexec` without a
   password, takes only the words `download` and `install`, and can do nothing but update the Mimvox package.

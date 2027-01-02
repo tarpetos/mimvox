@@ -115,7 +115,7 @@ impl Setup {
         soon("ready", async { while events.recv().await.unwrap().event != "ready" {} }).await;
     }
 
-    /// A block that the engine works on until it is cancelled.
+    /// A block that the engine works on until it is canceled.
     async fn long_block(&self, host: &mut Host, id: u64) {
         let mut events = self.hub.subscribe();
         host.begin(id, "wait", b"clip ").await;
@@ -592,7 +592,7 @@ async fn a_host_that_goes_in_the_middle_of_a_block_frees_the_engine() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn one_block_at_a_time_and_a_cancelled_one_makes_room() {
+async fn one_block_at_a_time_and_a_canceled_one_makes_room() {
     let s = Setup::new().await;
     let mut host = s.host("desk").await;
     s.long_block(&mut host, 1).await;
@@ -639,7 +639,7 @@ async fn blocks_handed_over_ahead_are_made_one_after_another() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn a_clip_is_asked_for_again_when_the_block_it_was_asked_for_with_is_cancelled() {
+async fn a_clip_is_asked_for_again_when_the_block_it_was_asked_for_with_is_canceled() {
     let s = Setup::new().await;
     let mut host = s.planner("desk", "one").await;
     let (named, file) = host.clip(b"clip ").await;

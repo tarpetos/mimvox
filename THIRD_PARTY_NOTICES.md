@@ -3,11 +3,11 @@
 Mimvox builds on the software and models below. This repository does **not** contain them, except where an entry says so
 (for example the model code of Bandit v2 and MossFormer2, which is changed and comes with Mimvox): the Rust crates are
 fetched by Cargo when the app is built, and setup (`setup.sh` / `setup.cmd`) downloads the Python packages and the
-models onto your computer from their own sources, under their own licences.
+models onto your computer from their own sources, under their own licenses.
 
-The licences are taken from the actual sources (the LICENSE files in the upstream repositories and the licence field of
+The licenses are taken from the actual sources (the LICENSE files in the upstream repositories and the license field of
 the upstream Hugging Face and crates.io pages, checked 2026-11-11). Where something could not be confirmed it is marked
-**verify**. Nothing here is legal advice; the licence of each component controls.
+**verify**. Nothing here is legal advice; the license of each component controls.
 
 **Summary of what limits you:** the OmniVoice model weights (CC BY-NC 4.0, because of their training data) are the
 reason Personal mode is for **non-commercial use only**; Commercial mode leaves them out, and the Ukrainian speech
@@ -23,10 +23,10 @@ and the Bandit v2 weights are CC BY-SA.
 - Project: <https://github.com/k2-fsa/OmniVoice> (Next-gen Kaldi / k2-fsa), model `k2-fsa/OmniVoice` on Hugging Face,
   Python package `omnivoice` on PyPI. Paper: "OmniVoice: Towards Omnilingual Zero-Shot Text-to-Speech with Diffusion
   Language Models", arXiv:2604.00688.
-- Licence: the **code is Apache-2.0**; the **pre-trained model is CC BY-NC 4.0** "due to constraints from its training
+- License: the **code is Apache-2.0**; the **pre-trained model is CC BY-NC 4.0** "due to constraints from its training
   data (e.g., Emilia)" (model card). Non-commercial use only, with attribution. This project uses the model unmodified
   and does not redistribute it: setup downloads it into `<data>/runtime/models/omnivoice`.
-- The model's LLM backbone is initialised from **Qwen3-0.6B** (Apache-2.0).
+- The model's LLM backbone is initialized from **Qwen3-0.6B** (Apache-2.0).
 - **Audio tokenizer** (`audio_tokenizer/` inside the OmniVoice model, the Higgs Audio 2 tokenizer by Boson AI): under
   the **Boson Higgs Audio 2 Community License Agreement** (its `LICENSE` file next to the weights; based on the Meta
   Llama 3 Community License). It asks products that use it to display the following notice, reproduced here:
@@ -45,7 +45,7 @@ and the Bandit v2 weights are CC BY-SA.
 
 - **OpenAI Whisper** (`openai-whisper` package and the `large-v3-turbo` checkpoint): MIT. Used for Edit's transcription
   and once per reference clip to cut it at sentence boundaries for OmniVoice.
-- **Omnilingual ASR** (Meta; `hf-audio/omniasr-ctc-1b-v2`, the CTC 1B v2 model): **Apache-2.0** (the licence field
+- **Omnilingual ASR** (Meta; `hf-audio/omniasr-ctc-1b-v2`, the CTC 1B v2 model): **Apache-2.0** (the license field
   of the repository). The optional "Omnilingual ASR" component: setup downloads it into
   `<data>/runtime/models/omniasr` at a pinned revision (checked by SHA-256), and it transcribes the 19 languages Whisper
   writes down badly. Code: `github.com/facebookresearch/omnilingual-asr`.
@@ -71,7 +71,7 @@ Installed by setup into `<data>/runtime/holos` and `<data>/runtime/models/holos`
 none of it is part of this repository or of the app's installers.
 
 - **HolosTTS** (`holos-tts` 0.4 on PyPI and the `patriotyk/HolosTTS` weights `holos.pt`, `voice_encoder.pt`,
-  `voices.pt` on Hugging Face): MIT (the repository's `LICENSE` and the licence field of the model card). Ukrainian
+  `voices.pt` on Hugging Face): MIT (the repository's `LICENSE` and the license field of the model card). Ukrainian
   speech from IPA phonemes, with voice cloning from the voice's reference clip.
 - **ukrainian-word-stress**, patriotyk's fork (<https://github.com/patriotyk/ukrainian-word-stress>, commit
   `d5b37ea`): MIT, with lang-uk's stress dictionary in the package. It chooses between the readings of a word with
@@ -171,7 +171,7 @@ chosen, on Linux with an NVIDIA H100-class card; none of it is part of this repo
   package from <https://github.com/Zyphra/ZONOS3-Small>, commit `afdf4d0`): Apache-2.0 for the weights and the code. Per
   its `NOTICE` the code includes parts of **vLLM**, **FlashInfer**, **Transformers**, **sglang-omni** and
   **ZONOS3-Small-Modal** (all Apache-2.0) and of **TorchAudio** (BSD-2-Clause).
-- Its dependencies include **nvidia-cutlass-dsl** and **cuda-bindings** (both under NVIDIA's own software licences),
+- Its dependencies include **nvidia-cutlass-dsl** and **cuda-bindings** (both under NVIDIA's own software licenses),
   **quack-kernels** (Apache-2.0), **flash-attn-4** (BSD-3-Clause) and **apache-tvm-ffi** (Apache-2.0), each installed
   from PyPI into that environment and not redistributed by the project.
 - **num2words** (LGPL-2.1), for numbers in the text front-end.
@@ -197,12 +197,12 @@ chosen, on Linux with an NVIDIA H100-class card; none of it is part of this repo
   installs its Python code and rules, the package `mimvox-normalizer`, at the commit in `tools/setup/normox.txt`; its
   models come from <https://huggingface.co/tarpetos/normox> (MIT) at the first use.
 - Its `languages/*/cldr.json` are made from **Unicode CLDR** 49, Unicode License V3, Copyright © 2001–2026 Unicode, Inc.
-  Both full licences are installed with the package, in `mimvox_normalizer-*.dist-info/licenses` of the engine's Python
+  Both full licenses are installed with the package, in `mimvox_normalizer-*.dist-info/licenses` of the engine's Python
   environment (`<data>/runtime/engine/.venv`).
 
 ### Mel-Band RoFormer (Remove background music)
 
-- **Weights:** `MelBandRoformer.ckpt` by **Kimberley Jensen** (MIT, the licence field of `KimberleyJSN/melbandroformer` on
+- **Weights:** `MelBandRoformer.ckpt` by **Kimberley Jensen** (MIT, the license field of `KimberleyJSN/melbandroformer` on
   Hugging Face since 2026-04-22; the author confirmed it in
   <https://github.com/KimberleyJensen/Mel-Band-Roformer-Vocal-Model/issues/18>), 913 MB, which setup downloads into
   `<data>/runtime/models/mel-band-roformer` at a pinned revision (checked by SHA-256; this project does not redistribute
@@ -243,19 +243,19 @@ chosen, on Linux with an NVIDIA H100-class card; none of it is part of this repo
   The tracks it splits a recording into are the user's sound, not the model.
 - **Training data:** the authors' Divide and Remaster v3 set, which they built only from material that permits
   commercial use, derivative works and redistribution (music from the Free Music Archive under public-domain, CC BY,
-  CC BY-SA, Open Audio and Free Art licences; effects from FSD50K under CC0 and CC BY; speech from public speech
-  corpora under open licences) and released under CC BY-SA 4.0. Paper: Watcharasupat, Wu, Orife, "Remastering Divide
+  CC BY-SA, Open Audio and Free Art licenses; effects from FSD50K under CC0 and CC BY; speech from public speech
+  corpora under open licenses) and released under CC BY-SA 4.0. Paper: Watcharasupat, Wu, Orife, "Remastering Divide
   and Remaster: A Cinematic Audio Source Separation Dataset with Multilingual Support", arXiv:2407.07275.
 - **Model code:** `engine/src/mimvox_engine/bandit.py` is changed from <https://github.com/kwatcharasupat/bandit-v2>
   (commit `d5563d9`), **Apache-2.0** (<https://www.apache.org/licenses/LICENSE-2.0>): the training parts are left out,
   `torch.stft` replaces torchaudio, and the musical bands are computed without librosa. The file says so at its top.
-  The licence text is at the end of this file.
+  The license text is at the end of this file.
 
 ### Nemotron 3 Diarization (the "Speech, music and effects" component: who speaks when)
 
 - **Weights:** `nvidia/Nemotron-3-Diarization` (NVIDIA) on Hugging Face, under the **OpenMDW License, version 1.1**
   (<https://openmdw.ai/license/1-1/>), 397 MB. It allows use, modification and redistribution for any purpose without
-  fees and puts no conditions on the output; a redistributed copy must keep the licence and the notices, and its rights
+  fees and puts no conditions on the output; a redistributed copy must keep the license and the notices, and its rights
   end for whoever sues over patents or copyright in the model. The model card calls the model ready for commercial and
   non-commercial use. Setup downloads it into `<data>/runtime/models/nemotron-3-diarization` (checked by SHA-256); this
   project uses it unmodified and does not redistribute it.
@@ -271,9 +271,9 @@ chosen, on Linux with an NVIDIA H100-class card; none of it is part of this repo
 - **Training data** (model card): "large scale datasets including open-sourced and private data", not named further.
 - **Model code:** `engine/src/mimvox_engine/mossformer2.py` is changed from
   <https://github.com/modelscope/ClearerVoice-Studio> (commit `6b3774d`), **Apache-2.0**: only what separation needs is
-  kept, and the rotary embedding is written anew. The licence text is at the end of this file. The authors of that code
+  kept, and the rotary embedding is written anew. The license text is at the end of this file. The authors of that code
   name what they built on: `dual_path.py` of **SpeechBrain** (Apache-2.0), changed by Shengkui Zhao; a layer
-  normalisation, "Copyright 2018 Northwestern Polytechnical University (author: Ke Wang)"; and **FLASH-pytorch**
+  normalization, "Copyright 2018 Northwestern Polytechnical University (author: Ke Wang)"; and **FLASH-pytorch**
   (<https://github.com/lucidrains/FLASH-pytorch>), MIT, Copyright (c) 2022 Phil Wang, under the notice below. Paper:
   Zhao et al., "MossFormer2: Combining Transformer and RNN-Free Recurrent Network for Enhanced Time-Domain Monaural
   Speech Separation", arXiv:2312.11825.
@@ -296,9 +296,9 @@ chosen, on Linux with an NVIDIA H100-class card; none of it is part of this repo
 - **llama.cpp** release b12818 (MIT, Copyright (c) 2023-2026 The ggml authors; the `LICENSE` in the archive and in
   <https://github.com/ggml-org/llama.cpp>): the prebuilt `llama-server` from its GitHub release (the CUDA 12 build for
   an NVIDIA GPU, Metal on a Mac, Vulkan otherwise), which setup downloads into `<data>/runtime/llama` (checked by
-  SHA-256). The CUDA build loads the CUDA runtime and cuBLAS that come with the engine's PyTorch (NVIDIA's licence for
+  SHA-256). The CUDA build loads the CUDA runtime and cuBLAS that come with the engine's PyTorch (NVIDIA's license for
   the CUDA redistributables).
-- **Gemma 4 12B instruct** (Google, **Apache-2.0**, the licence field of `google/gemma-4-12B-it` on Hugging Face):
+- **Gemma 4 12B instruct** (Google, **Apache-2.0**, the license field of `google/gemma-4-12B-it` on Hugging Face):
   its Q4_K_M GGUF quantization from `unsloth/gemma-4-12b-it-GGUF` (Apache-2.0, weights unchanged apart from the
   quantization), 7.1 GB, which setup downloads into `<data>/runtime/models/llm` (checked by SHA-256).
 
@@ -310,49 +310,49 @@ still on disk.
 
 - Project: <https://github.com/index-tts/index-tts> (code and model weights), model: `IndexTeam/IndexTTS-2.5` on
   Hugging Face and ModelScope. Developed by the Bilibili IndexTTS Team.
-- Licence: **bilibili Model Use License Agreement** (the `LICENSE` file of the repository and of the model; the Hugging
-  Face page lists it as `other`, `bilibili-model-license`). It is not an OSI licence. Points that matter here (read
+- License: **bilibili Model Use License Agreement** (the `LICENSE` file of the repository and of the model; the Hugging
+  Face page lists it as `other`, `bilibili-model-license`). It is not an OSI license. Points that matter here (read
   the full text; the Chinese version prevails over the English one, section 9):
-  - it grants a worldwide, non-exclusive, non-transferable, royalty-free limited licence to use the model and
+  - it grants a worldwide, non-exclusive, non-transferable, royalty-free limited license to use the model and
     derivative works (section 2.1), including derivatives made by fine-tuning, and a **derivative work** includes the
     model's outputs and works based on them (section 1.5);
   - a company whose products had more than 100 million monthly active users, or whose annual revenue exceeded RMB 1
-    billion, needs a separate licence (section 2.2);
+    billion, needs a separate license (section 2.2);
   - the model or any derivative work may not be used to improve any AI model except IndexTTS itself, its derivative
     works or **non-commercial** AI models (section 3.4 c);
   - uses that break the law of the place where the output or the model is generated or used are forbidden, and so are
     high-risk uses such as medical diagnosis, autonomous driving, military applications, critical-infrastructure
     control, large-scale biometric surveillance and automated decision-making about people (sections 4.1 c, 4.2);
-  - whoever distributes a derivative work must keep the notices and a copy of the licence, and state that modifications
+  - whoever distributes a derivative work must keep the notices and a copy of the license, and state that modifications
     are not endorsed or warranted by the original right-holder (sections 3.4 b, 4.1 a);
-  - the right-holder may revoke the licence on breach, and the agreement is governed by the law of the People's
+  - the right-holder may revoke the license on breach, and the agreement is governed by the law of the People's
     Republic of China with arbitration in Shanghai (sections 5.1, 6).
 - Separate **DISCLAIMER** in the repository (Chinese, by the Bilibili Index Team, dated 2025-03-17): it restricts
   the use of the project to research, study and lawful creative work, and lists as prohibited, among other things,
-  synthesising political or public figures' voices or any unauthorised person's voice, fraud and identity theft,
+  synthesizing political or public figures' voices or any unauthorized person's voice, fraud and identity theft,
   spreading false information, infringing rights, deepfake-law violations, and using synthesized voices for commercial
-  purposes without authorisation.
+  purposes without authorization.
 - **Commercial use of IndexTTS: this project does not offer it.** The IndexTTS README directs commercial use and cooperation to
   indexspeech@bilibili.com.
 - Setup applies small local patches to the IndexTTS code (a configurable reference length and diffusion settings) and
-  keeps the upstream licence files in the downloaded copy. Modifications made by this project are not endorsed,
+  keeps the upstream license files in the downloaded copy. Modifications made by this project are not endorsed,
   warranted or guaranteed by the original right-holder, and the original right-holder disclaims all liability related
   to them.
 - Third-party code inside IndexTTS: its README acknowledges tortoise-tts, XTTSv2 (Coqui), BigVGAN, wenet, icefall,
   MaskGCT (Amphion) and **Seed-VC** (`Plachtaa/seed-vc`, GPL-3.0 on GitHub). The IndexTTS repository ships a single
-  licence file and the s2mel part is derived from those works; **verify** how their licences combine before you ever
+  license file and the s2mel part is derived from those works; **verify** how their licenses combine before you ever
   redistribute IndexTTS. This project redistributes none of it.
 - Citation: IndexTTS 2.5 technical report, arXiv:2601.03888; IndexTTS2, arXiv:2506.21619; IndexTTS, arXiv:2502.05512.
 
 ### Auxiliary models downloaded for IndexTTS (legacy)
 
-| Model | Source | Licence | Notes |
+| Model | Source | License | Notes |
 | --- | --- | --- | --- |
 | **w2v-bert-2.0** (semantic features) | `facebook/w2v-bert-2.0` (Meta) | MIT (model card) | |
 | **MaskGCT semantic codec** | `amphion/MaskGCT` (Amphion, OpenMMLab) | **CC BY-NC 4.0** (model card); the Amphion code is MIT | Non-commercial only. Used by IndexTTS as the semantic codec (`semantic_codec`). |
-| **CAM++ speaker encoder** (`campplus_cn_common.bin`) | `funasr/campplus` on Hugging Face, from `iic/speech_campplus_sv_zh-cn_16k-common` on ModelScope (3D-Speaker / Alibaba DAMO) | Apache-2.0 (Hugging Face card) | Upstream 3D-Speaker repository licence: **verify**. |
+| **CAM++ speaker encoder** (`campplus_cn_common.bin`) | `funasr/campplus` on Hugging Face, from `iic/speech_campplus_sv_zh-cn_16k-common` on ModelScope (3D-Speaker / Alibaba DAMO) | Apache-2.0 (Hugging Face card) | Upstream 3D-Speaker repository license: **verify**. |
 | **BigVGAN v2** (vocoder, `nvidia/bigvgan_v2_22khz_80band_256x`) | NVIDIA | MIT (model card and `NVIDIA/BigVGAN` repository) | |
-| **Qwen emotion model** (`qwen0.6bemo4-merge`, shipped with IndexTTS-2.5) | IndexTeam, based on Qwen | **verify** (Qwen3-0.6B is Apache-2.0; the fine-tune falls under the IndexTTS-2.5 licence) | Downloaded with the checkpoints, **not loaded** by this app (the emotion follows the reference clip). |
+| **Qwen emotion model** (`qwen0.6bemo4-merge`, shipped with IndexTTS-2.5) | IndexTeam, based on Qwen | **verify** (Qwen3-0.6B is Apache-2.0; the fine-tune falls under the IndexTTS-2.5 license) | Downloaded with the checkpoints, **not loaded** by this app (the emotion follows the reference clip). |
 
 The IndexTTS-2.5 checkpoint files themselves (`gpt.pth`, `s2mel.pth`, `codec.pth`, `feat1.pt`, `feat2.pt`,
 `wav2vec2bert_stats.pt`, the tokenizer files) are under the bilibili Model Use License Agreement above.
@@ -370,13 +370,13 @@ The IndexTTS-2.5 checkpoint files themselves (`gpt.pth`, `s2mel.pth`, `codec.pth
 - Applio's downloadable prerequisites (from `IAHispano/Applio` on Hugging Face, which lists MIT) are fetched by
   setup: the **HiFi-GAN pretrained generator and discriminator** weights (`f0G40k.pth`, `f0D40k.pth` and the other
   sample rates) and `rmvpe.pt`, both made by the RVC project (credited below), the RefineGAN pretrained weights, the
-  predictors `fcpe.pt` and `swift.onnx`, and `ffmpeg` / `ffprobe` executables on Windows. **Verify** the licence of the
+  predictors `fcpe.pt` and `swift.onnx`, and `ffmpeg` / `ffprobe` executables on Windows. **Verify** the license of the
   RefineGAN weights, `fcpe.pt`, `swift.onnx` and the FFmpeg builds (LGPL or GPL depending on the build; this project
   does not redistribute them).
 - Python dependencies installed into the Applio environment include PyTorch (BSD-3-Clause), torchaudio, torchcrepe,
   torchfcpe, faiss-cpu (MIT), librosa (ISC), SciPy (BSD-3-Clause), NumPy (BSD-3-Clause), soundfile (BSD-3-Clause),
   transformers (Apache-2.0), onnxruntime (MIT) and others listed in Applio's `requirements-engine.txt`; each under its
-  own licence (**verify** the exact versions with `pip-licenses` in the installed environment).
+  own license (**verify** the exact versions with `pip-licenses` in the installed environment).
 
 ### FFmpeg (GPL-3.0 builds)
 
@@ -412,7 +412,7 @@ The IndexTTS-2.5 checkpoint files themselves (`gpt.pth`, `s2mel.pth`, `codec.pth
 ## What the Mac App Store version contains
 
 That version comes with its programs inside and downloads only model weights. Its Settings, "Third-party notices", opens
-one file with the full licence of everything below and of every Python package and Rust library in it
+one file with the full license of everything below and of every Python package and Rust library in it
 (`scripts/build/notices_mas.py`).
 
 - **FFmpeg** 9.1, built without its GPL parts: LGPL-2.1-or-later, with **LAME** (LGPL-2.0-or-later), **FriBidi**
@@ -436,12 +436,12 @@ one file with the full licence of everything below and of every Python package a
 
 - <https://github.com/anomalyco/rune>, pinned to revision `2c23e0a197e7024dfa247111e3a484e9d9e5d1bb`. Copyright (c)
   2026 Anomaly. MIT License. The UI framework the app is built on; its own dependencies (graphics, windowing, text
-  layout and others, see its `Cargo.lock`) come with it under their own licences, mostly MIT and Apache-2.0,
+  layout and others, see its `Cargo.lock`) come with it under their own licenses, mostly MIT and Apache-2.0,
   with Symphonia and spellbook under MPL-2.0 (**verify** with `cargo about` or `cargo deny` before a release).
 
 ### Direct Rust dependencies (from `crates/desktop/Cargo.toml`)
 
-| Crate | Licence (crates.io) |
+| Crate | License (crates.io) |
 | --- | --- |
 | `cpal` (microphone capture and playback) | Apache-2.0 |
 | `hound` (WAV reading and writing) | Apache-2.0 |
@@ -453,7 +453,7 @@ one file with the full licence of everything below and of every Python package a
 
 ### Direct Rust dependencies of the HTTP API and `mimvox-server` (`crates/api`, `crates/server`)
 
-| Crate | Licence (crates.io) |
+| Crate | License (crates.io) |
 | --- | --- |
 | `axum`, `tokio`, `tokio-util` | MIT |
 | `futures-util`, `clap`, `base64`, `getrandom`, `uuid`, `toml` | MIT OR Apache-2.0 |
@@ -463,7 +463,7 @@ one file with the full licence of everything below and of every Python package a
 
 ### Direct Rust dependencies of `mimvox-mcp` (`crates/mcp`)
 
-| Crate | Licence (crates.io) |
+| Crate | License (crates.io) |
 | --- | --- |
 | `rmcp` (the official Model Context Protocol Rust SDK, with `rmcp-macros`) | Apache-2.0 (older contributions MIT, see its LICENSE) |
 | `schemars` (JSON schemas of the tools) | MIT |
@@ -471,17 +471,17 @@ one file with the full licence of everything below and of every Python package a
 | `axum`, `tokio`, `tokio-util` | MIT |
 | `clap`, `futures-util`, `base64`, `dirs`, `serde`, `serde_json`, `anyhow` | MIT OR Apache-2.0 |
 
-### Direct Rust dependencies of `mimvox-licence` (`crates/licence`)
+### Direct Rust dependencies of `mimvox-license` (`crates/license`)
 
-| Crate | Licence (crates.io) |
+| Crate | License (crates.io) |
 | --- | --- |
-| `ed25519-dalek` (signature check of licence files and receipts) | BSD-3-Clause |
-| `reqwest` 0.12 (asks the licence server; rustls on ring, system certificates and proxy) | MIT OR Apache-2.0 |
+| `ed25519-dalek` (signature check of license files and receipts) | BSD-3-Clause |
+| `reqwest` 0.12 (asks the license server; rustls on ring, system certificates and proxy) | MIT OR Apache-2.0 |
 | `base64`, `getrandom`, `serde`, `serde_json` | MIT OR Apache-2.0 |
 
 ### Direct Rust dependencies of `mimvox-receivers` (`crates/receivers`)
 
-| Crate | Licence (crates.io) |
+| Crate | License (crates.io) |
 | --- | --- |
 | `snow` (the encrypted connection to another computer, Noise Protocol) | MIT OR Apache-2.0 |
 | `quinn` (QUIC, for the direct connection between two networks) | MIT OR Apache-2.0 |
@@ -493,7 +493,7 @@ one file with the full licence of everything below and of every Python package a
 | `gethostname` (the name of this computer) | Apache-2.0 |
 | `tokio`, `tokio-util` | MIT |
 
-All transitive Rust dependencies are listed in `Cargo.lock`. Generate the complete licence list of a release build
+All transitive Rust dependencies are listed in `Cargo.lock`. Generate the complete license list of a release build
 with `cargo about` (or `cargo license`) and check it before distributing binaries.
 
 ### Scalar API Reference (MIT; the API's `/docs` page)
@@ -506,8 +506,8 @@ with `cargo about` (or `cargo license`) and check it before distributing binarie
 - Kept unmodified, gzip-compressed (`gzip -9 -n`) as `crates/api/vendor/scalar/standalone.js.gz` and built into the API.
   SHA-256 of `standalone.js`: `4f387c930903fe6b63b3497ebf02ca65005d52016c72dcc8bfc44ac662986cb3`; of the `.gz`:
   `0016325b42471abb5a92760548896c268971cdc86a642a4704433a9557904485`. Its own dependencies (Vue, Tailwind CSS,
-  highlight.js and others) are bundled in that file under their own licences, mostly MIT (highlight.js BSD-3-Clause),
-  with the licence comments they carry.
+  highlight.js and others) are bundled in that file under their own licenses, mostly MIT (highlight.js BSD-3-Clause),
+  with the license comments they carry.
 
 ## Fonts and icons
 
@@ -516,25 +516,25 @@ The app icon is made for this project (`tools/release/`), and so are the API ico
 
 ### Country flag icons (MIT)
 
-- Files: the language flags in `crates/desktop/assets/flags/*.png`, with the licence text in
+- Files: the language flags in `crates/desktop/assets/flags/*.png`, with the license text in
   `crates/desktop/assets/flags/LICENSE-country-flag-icons.txt`. Drawn from the 3x2 flags of the npm package
   `country-flag-icons` (<https://gitlab.com/catamphetamine/country-flag-icons>) at 96x64; English is the flag of the
   USA and of the United Kingdom cut along the diagonal.
-- Copyright 2020 @catamphetamine. Licence: **MIT**.
+- Copyright 2020 @catamphetamine. License: **MIT**.
 
 ### Noto Sans (SIL Open Font License 1.1)
 
-- Files: `NotoSans-Regular.ttf` and `NotoSans-Bold.ttf` in `crates/desktop/assets/fonts/`, with the licence text in
+- Files: `NotoSans-Regular.ttf` and `NotoSans-Bold.ttf` in `crates/desktop/assets/fonts/`, with the license text in
   `crates/desktop/assets/fonts/OFL.txt`. From the Noto project.
 - Copyright 2022 The Noto Project Authors (<https://github.com/notofonts/latin-greek-cyrillic>).
-- Licence: **SIL Open Font License, Version 1.1** (<https://scripts.sil.org/OFL>). The fonts are bundled unmodified
-  with the app; the licence allows that, including in commercial products, as long as the fonts are not sold on their
-  own and the copyright notice and licence text travel with them (hence `OFL.txt` next to the files). The Reserved Font
+- License: **SIL Open Font License, Version 1.1** (<https://scripts.sil.org/OFL>). The fonts are bundled unmodified
+  with the app; the license allows that, including in commercial products, as long as the fonts are not sold on their
+  own and the copyright notice and license text travel with them (hence `OFL.txt` next to the files). The Reserved Font
   Name rules apply if the fonts are ever modified.
 
-## Where the full licence texts are
+## Where the full license texts are
 
-After setup, each downloaded component keeps its own licence files in its folder under `runtime/` (for example
+After setup, each downloaded component keeps its own license files in its folder under `runtime/` (for example
 `runtime/applio/LICENSE`, `runtime/models/omnivoice/audio_tokenizer/LICENSE`, and the package metadata in
 `runtime/engine/.venv`) and next to its model files. For the Rust crates, see the
 sources fetched by Cargo. If a notice here is wrong or missing, open an issue on the project's GitHub page.
@@ -542,7 +542,7 @@ sources fetched by Cargo. If a notice here is wrong or missing, open an issue on
 ### FLEURS (demo samples)
 
 - Files: `docs/samples/reference_uk.mp3` (`uk_ua/train/10558150937024749919.wav`) and `reference_de.mp3`
-  (`de_de/train/10620202198257184264.wav`), levelled and encoded as MP3, so **modified**; `sample_uk.mp3` is generated
+  (`de_de/train/10620202198257184264.wav`), leveled and encoded as MP3, so **modified**; `sample_uk.mp3` is generated
   from the first with dots.tts, `sample_de.mp3` from the second with VoxCPM2.
 - FLEURS: Few-shot Learning Evaluation of Universal Representations of Speech, by Alexis Conneau, Min Ma, Simran
   Khanuja, Yu Zhang, Vera Axelrod, Siddharth Dalmia, Jason Riesa, Clara Rivera and Ankur Bapna (Google), 2022:
@@ -554,18 +554,18 @@ sources fetched by Cargo. If a notice here is wrong or missing, open an issue on
   `sample_en.mp3` there, generated from it with VoxCPM2.
 - Files: `engine/src/mimvox_engine/assets/native/en-us-male.wav` (speaker `bdl`, US English male) and
   `en-us-female.wav` (speaker `slt`, US English female), each four recordings (`arctic_a0029`, `arctic_a0039`,
-  `arctic_a0187`, `arctic_b0063`) trimmed, filtered, levelled, joined with short pauses and resampled to 24 kHz, so
+  `arctic_a0187`, `arctic_b0063`) trimmed, filtered, leveled, joined with short pauses and resampled to 24 kHz, so
   **modified**; the transcripts next to them are the corpus prompts. Shipped with the app as the native-accent
-  references (made by `tools/release/make_native_refs.py`); the licence travels with them as
+  references (made by `tools/release/make_native_refs.py`); the license travels with them as
   `assets/native/CMU_ARCTIC_COPYING.txt`.
-- Copyright (c) 2003 Carnegie Mellon University. Free for any use under the licence in
+- Copyright (c) 2003 Carnegie Mellon University. Free for any use under the license in
   `docs/samples/CMU_ARCTIC_COPYING.txt` (keep the notice, mark modifications, keep the authors' names).
   <http://festvox.org/cmu_arctic/>
 
 ### FLEURS (native speakers' recordings for Design)
 
 - Files: `engine/src/mimvox_engine/assets/native/fleurs/*.ogg`, one man and one woman per language, and their words in
-  `clips.json`, which also names the source of each recording. Levelled to -23 LUFS and encoded as Opus, so
+  `clips.json`, which also names the source of each recording. Leveled to -23 LUFS and encoded as Opus, so
   **modified**. Shipped with the app: dots.tts takes the pronunciation from them when it speaks in a voice that VoxCPM2
   or Qwen3-TTS designed. Muffled and noisy ones were replaced by `tools/release/make_native_clips.py`.
 - FLEURS: Few-shot Learning Evaluation of Universal Representations of Speech, by Alexis Conneau, Min Ma, Simran
@@ -575,14 +575,14 @@ sources fetched by Cargo. If a notice here is wrong or missing, open an issue on
 ### Common Voice (native speakers' recordings for Design in Basque and Bashkir)
 
 - Files: `engine/src/mimvox_engine/assets/native/common_voice/*.ogg`, and their words in `clips.json`, which also names
-  the source of each recording. Cut, joined, levelled to -23 LUFS and encoded as Opus, so **modified**. Used like the
+  the source of each recording. Cut, joined, leveled to -23 LUFS and encoded as Opus, so **modified**. Used like the
   FLEURS recordings above.
 - Common Voice Corpus 17.0, by Mozilla and its volunteers: **CC0 1.0**
   (<https://creativecommons.org/publicdomain/zero/1.0/>). <https://commonvoice.mozilla.org/datasets>
 
 ## Apache License 2.0
 
-The licence of the changed model code of Bandit v2 and MossFormer2 that comes with Mimvox.
+The license of the changed model code of Bandit v2 and MossFormer2 that comes with Mimvox.
 
 ```text
                                  Apache License

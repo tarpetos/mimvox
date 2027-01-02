@@ -1,4 +1,4 @@
-use crate::{Licence, Receipt, State, open};
+use crate::{License, Receipt, State, open};
 use ed25519_dalek::VerifyingKey;
 use std::fs;
 use std::io::{self, Read, Write};
@@ -85,7 +85,7 @@ fn remove(path: &Path) -> io::Result<()> {
     }
 }
 
-/// Without locking support on the file system the work goes on unserialised.
+/// Without locking support on the file system the work goes on unserialized.
 fn wait_for(lock: fs::File) -> io::Result<fs::File> {
     match lock.lock() {
         Err(e) if e.kind() != io::ErrorKind::Unsupported => Err(e),
@@ -144,17 +144,17 @@ impl Store {
         receiver.recv_timeout(limit).map_err(|_| io::ErrorKind::TimedOut)?
     }
 
-    pub fn licence(&self, keys: &[VerifyingKey]) -> Option<Licence> {
+    pub fn license(&self, keys: &[VerifyingKey]) -> Option<License> {
         open(&read_limited(&self.dir.join("licence")).ok()?, keys).ok()
     }
 
     #[cfg(feature = "client")]
-    pub(crate) fn licence_text(&self, keys: &[VerifyingKey]) -> Option<(Licence, String)> {
+    pub(crate) fn license_text(&self, keys: &[VerifyingKey]) -> Option<(License, String)> {
         let text = read_limited(&self.dir.join("licence")).ok()?;
         Some((open(&text, keys).ok()?, text))
     }
 
-    pub fn save_licence(&self, text: &str) -> io::Result<()> {
+    pub fn save_license(&self, text: &str) -> io::Result<()> {
         write_atomic(&self.dir.join("licence"), text)
     }
 
@@ -162,12 +162,12 @@ impl Store {
         write_atomic(&self.dir.join("receipt"), text)
     }
 
-    /// Puts another licence and its receipt in the place of the stored ones. After an error the old licence is back.
-    pub fn replace(&self, licence: &str, receipt: &str) -> io::Result<()> {
+    /// Puts another license and its receipt in the place of the stored ones. After an error the old license is back.
+    pub fn replace(&self, license: &str, receipt: &str) -> io::Result<()> {
         let path = self.dir.join("licence");
         let old = fs::read(&path).ok();
         let new_receipt = write_temporary(&self.dir.join("receipt"), receipt)?;
-        let result = write_atomic(&path, licence).and_then(|()| fs::rename(&new_receipt, self.dir.join("receipt")));
+        let result = write_atomic(&path, license).and_then(|()| fs::rename(&new_receipt, self.dir.join("receipt")));
         if result.is_err() {
             let _ = fs::remove_file(&new_receipt);
             let _ = match old {
@@ -202,7 +202,7 @@ impl Store {
         if on { Ok(()) } else { remove(&path).map_err(names(&path)) }
     }
 
-    /// Personal mode because the licence is gone, not because the user chose it: what waits for the licence goes on
+    /// Personal mode because the license is gone, not because the user chose it: what waits for the license goes on
     /// waiting.
     pub fn fall_back(&self) -> io::Result<()> {
         let (path, lost) = (self.dir.join("mode"), self.dir.join(LOST));
@@ -216,17 +216,17 @@ impl Store {
     }
 
     pub fn active(&self, keys: &[VerifyingKey]) -> bool {
-        self.active_licence(keys).is_some()
+        self.active_license(keys).is_some()
     }
 
     pub fn mode(&self, keys: &[VerifyingKey]) -> Mode {
-        match self.active_licence(keys) {
-            Some(licence) if self.wants_commercial() => Mode::Commercial { number: licence.number },
+        match self.active_license(keys) {
+            Some(license) if self.wants_commercial() => Mode::Commercial { number: license.number },
             _ => Mode::Personal,
         }
     }
 
-    /// Without the licence Commercial mode is lost too, not switched off.
+    /// Without the license Commercial mode is lost too, not switched off.
     pub fn forget(&self) -> io::Result<()> {
         let mode = if self.wants_commercial() { self.fall_back() } else { self.remove_file("mode") };
         ["licence", "receipt"].map(|name| self.remove_file(name)).into_iter().chain([mode]).collect()
@@ -237,20 +237,20 @@ impl Store {
         remove(&path).map_err(names(&path))
     }
 
-    /// What the last receipt for this licence and this computer said.
+    /// What the last receipt for this license and this computer said.
     pub fn receipt_state(&self, keys: &[VerifyingKey]) -> Option<State> {
         self.known(keys).map(|(_, state)| state)
     }
 
-    fn active_licence(&self, keys: &[VerifyingKey]) -> Option<Licence> {
-        self.known(keys).and_then(|(licence, state)| (state == State::Active).then_some(licence))
+    fn active_license(&self, keys: &[VerifyingKey]) -> Option<License> {
+        self.known(keys).and_then(|(license, state)| (state == State::Active).then_some(license))
     }
 
-    fn known(&self, keys: &[VerifyingKey]) -> Option<(Licence, State)> {
-        let licence = self.licence(keys)?;
+    fn known(&self, keys: &[VerifyingKey]) -> Option<(License, State)> {
+        let license = self.license(keys)?;
         let receipt: Receipt = open(&read_limited(&self.dir.join("receipt")).ok()?, keys).ok()?;
         let this_device = self.read_device().ok()??;
-        (receipt.licence == licence.id && receipt.device == this_device).then_some((licence, receipt.state))
+        (receipt.license == license.id && receipt.device == this_device).then_some((license, receipt.state))
     }
 }
 
@@ -288,17 +288,17 @@ mod tests {
             vec![self.key.verifying_key()]
         }
 
-        fn licence(&self) -> Licence {
-            Licence { v: 1, id: "lic-1".into(), number: 427193, name: "Ada".into(), issued: "2026-12-16".into() }
+        fn license(&self) -> License {
+            License { v: 1, id: "lic-1".into(), number: 427193, name: "Ada".into(), issued: "2026-12-16".into() }
         }
 
-        fn receipt(&self, licence: &str, device: &str, state: State) -> String {
-            let receipt = Receipt { v: 1, licence: licence.into(), device: device.into(), state, at: "now".into() };
+        fn receipt(&self, license: &str, device: &str, state: State) -> String {
+            let receipt = Receipt { v: 1, license: license.into(), device: device.into(), state, at: "now".into() };
             seal(&receipt, &self.key)
         }
 
         fn activate(&self, store: &Store) {
-            store.save_licence(&seal(&self.licence(), &self.key)).unwrap();
+            store.save_license(&seal(&self.license(), &self.key)).unwrap();
             store.save_receipt(&self.receipt("lic-1", &store.device().unwrap(), State::Active)).unwrap();
             store.set_commercial(true).unwrap();
         }
@@ -349,16 +349,16 @@ mod tests {
         assert_eq!(s.mode(&f.keys()), Mode::Personal);
         assert!(!s.wants_commercial());
         assert!(!s.active(&f.keys()));
-        assert!(s.licence(&f.keys()).is_none());
+        assert!(s.license(&f.keys()).is_none());
     }
 
     #[test]
     fn commercial_needs_an_active_receipt() {
         let f = Fixture::new();
         let s = f.store();
-        s.save_licence(&seal(&f.licence(), &f.key)).unwrap();
+        s.save_license(&seal(&f.license(), &f.key)).unwrap();
         s.set_commercial(true).unwrap();
-        assert_eq!(s.licence(&f.keys()), Some(f.licence()));
+        assert_eq!(s.license(&f.keys()), Some(f.license()));
         assert_eq!(s.mode(&f.keys()), Mode::Personal);
         s.save_receipt(&f.receipt("lic-1", &s.device().unwrap(), State::Active)).unwrap();
         assert_eq!(s.mode(&f.keys()), Mode::Commercial { number: 427193 });
@@ -376,11 +376,11 @@ mod tests {
         let copy = Store::new(&f.data, &f.config.with_file_name("other-config"));
         assert_ne!(copy.device().unwrap(), s.device().unwrap());
         assert_eq!(copy.mode(&f.keys()), Mode::Personal);
-        assert!(copy.licence(&f.keys()).is_some());
+        assert!(copy.license(&f.keys()).is_some());
     }
 
     #[test]
-    fn a_receipt_for_another_licence_is_personal() {
+    fn a_receipt_for_another_license_is_personal() {
         let f = Fixture::new();
         let s = f.store();
         f.activate(&s);
@@ -389,7 +389,7 @@ mod tests {
     }
 
     #[test]
-    fn a_failed_replacement_keeps_the_old_licence() {
+    fn a_failed_replacement_keeps_the_old_license() {
         let f = Fixture::new();
         let s = f.store();
         f.activate(&s);
@@ -397,7 +397,7 @@ mod tests {
         let before = fs::read(dir.join("licence")).unwrap();
         fs::remove_file(dir.join("receipt")).unwrap();
         fs::create_dir_all(dir.join("receipt/in-the-way")).unwrap();
-        assert!(s.replace("new licence", "new receipt").is_err());
+        assert!(s.replace("new license", "new receipt").is_err());
         assert_eq!(fs::read(dir.join("licence")).unwrap(), before);
         assert_eq!(fs::read_dir(&dir).unwrap().count(), 3, "no temporary file is left");
     }
@@ -479,14 +479,14 @@ mod tests {
         let device = s.device().unwrap();
         s.forget().unwrap();
         assert_eq!(s.mode(&f.keys()), Mode::Personal);
-        assert!(s.licence(&f.keys()).is_none());
+        assert!(s.license(&f.keys()).is_none());
         assert!(!s.wants_commercial());
         assert_eq!(s.device().unwrap(), device);
         s.forget().unwrap();
     }
 
     #[test]
-    fn a_lost_licence_is_told_from_a_choice() {
+    fn a_lost_license_is_told_from_a_choice() {
         let f = Fixture::new();
         let s = f.store();
         assert!(!s.fell_back());
@@ -528,7 +528,7 @@ mod tests {
         let f = Fixture::new();
         let s = f.store();
         f.activate(&s);
-        s.replace(&seal(&f.licence(), &f.key), "receipt").unwrap();
+        s.replace(&seal(&f.license(), &f.key), "receipt").unwrap();
         let dir = f.data.join("licence");
         for path in [dir.join("licence"), dir.join("receipt"), dir.join("mode"), f.config.join("licence-device")] {
             assert_eq!(fs::metadata(&path).unwrap().permissions().mode() & 0o777, 0o600, "{path:?}");

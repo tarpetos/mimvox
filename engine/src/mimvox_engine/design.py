@@ -16,7 +16,7 @@ from typing import Any
 import numpy as np
 import soundfile as sf
 
-from . import accent, aio, backends, config, dubmix, licence, pathcheck, reflang, tts, voices, watermark
+from . import accent, aio, backends, config, dubmix, licensing, pathcheck, reflang, tts, voices, watermark
 from .backends import SynthParams, names, native
 from .backends.clone import DOTS
 from .backends.holos import HOLOS
@@ -42,7 +42,7 @@ LOUDNESS_RANGE = (-40.0, -10.0)
 PEAK_DBFS = -1.0
 # What a voice says in English before dots.tts speaks another language in it.
 TIMBRE_TEXT = (
-    "Every morning I walk down to the harbour and watch the boats come in. The air smells of salt and fresh bread, and "
+    "Every morning I walk down to the harbor and watch the boats come in. The air smells of salt and fresh bread, and "
     "for a little while nothing else matters."
 )
 # Where no recording is bundled, a designer reads the first in a voice of its own for the pronunciation, and dots.tts
@@ -59,7 +59,7 @@ SENTENCES = {
         ),
     ),
     "en": (
-        "Every morning I walk down to the harbour and watch the boats come in. The air smells of salt and fresh bread.",
+        "Every morning I walk down to the harbor and watch the boats come in. The air smells of salt and fresh bread.",
         (
             "When the rain finally stopped, we opened all the windows, made a pot of tea and talked until it was dark "
             "outside."
@@ -113,7 +113,7 @@ SENTENCES = {
         "雨终于停了，我们打开所有的窗户，泡了一壶茶，一直聊到外面天黑。",
     ),
 }
-# VoxCPM2's hum stood 11-15 dB over the neighbouring bands in 3 takes of 11; the other 8 at most 8 dB.
+# VoxCPM2's hum stood 11-15 dB over the neighboring bands in 3 takes of 11; the other 8 at most 8 dB.
 HUM_DB = 10.0
 
 _running: list[asyncio.Task[dict[str, Any]] | None] = [None]
@@ -184,8 +184,8 @@ def _read(take: Path) -> dict[str, Any] | None:
         "id": d,
         "when": when,
         **{k: str(p) for k, p in paths.items()},
-        "not_commercial": licence.not_commercial(meta.get("model")),
-        "licence": licence.read_label(meta.get("licence")),
+        "not_commercial": licensing.not_commercial(meta.get("model")),
+        "licence": licensing.read_label(meta.get("licence")),
     }
 
 
@@ -200,11 +200,11 @@ def designer(data: config.DataDir, path: Path) -> str | None:
         meta = json.loads((take / "take.json").read_text(encoding="utf-8"))
         model, reference, exact = meta.get("model"), take / meta["reference"], meta.get("exact_stress")
     except (OSError, ValueError, AttributeError, KeyError, TypeError):
-        return licence.UNKNOWN
+        return licensing.UNKNOWN
     if pathcheck.same(path, reference):
-        return model if isinstance(model, str) else licence.UNKNOWN
+        return model if isinstance(model, str) else licensing.UNKNOWN
     spoken = isinstance(meta.get("path"), str) and pathcheck.same(path, take / meta["path"])
-    return licence.UNKNOWN if exact and spoken else None
+    return licensing.UNKNOWN if exact and spoken else None
 
 
 def _save(take: Path, meta: dict[str, Any]) -> dict[str, Any]:
@@ -298,14 +298,14 @@ async def voices_design(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
             current = asyncio.current_task()
             if current is not None and current.cancelling():
                 raise
-            raise EngineError("cancelled", t("design.cancelled")) from None
+            raise EngineError("cancelled", t("design.canceled")) from None
         finally:
             _running[0] = None
 
 
 @method("voices.design_cancel")
 async def voices_design_cancel(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
-    """``{}`` -> ``{"cancelled"}``: stops the take ``voices.design`` is making (it answers ``cancelled``)."""
+    """``{}`` -> ``{"canceled"}``: stops the take ``voices.design`` is making (it answers ``canceled``)."""
     task = _running[0]
     if task is None or task.done():
         return {"cancelled": False}
@@ -328,7 +328,7 @@ def level(path: Path, target: float) -> float | None:
 
 
 def hum_db(path: Path) -> float:
-    """How far the strongest third-octave band (150 Hz-2.4 kHz) of the pauses stands over its neighbours."""
+    """How far the strongest third-octave band (150 Hz-2.4 kHz) of the pauses stands over its neighbors."""
     from scipy.signal import stft
 
     y, sr = sf.read(path, dtype="float32")
@@ -400,7 +400,7 @@ async def _make(
             if hum < HUM_DB:
                 break
             log.warning(
-                "design take %d of %d hums (a band %.1f dB over its neighbours in the pauses)", attempt, TRIES, hum
+                "design take %d of %d hums (a band %.1f dB over its neighbors in the pauses)", attempt, TRIES, hum
             )
         await aio.run_io(level, designed, loudness)
         await watermark.mark(designed)
@@ -418,7 +418,7 @@ async def _make(
             "reference": designed.name,
             "duration_s": round(float(info.duration), 2),
             "model": backend.name,
-            "licence": licence.label(licence.number()) if licence.commercial() else None,
+            "licence": licensing.label(licensing.number()) if licensing.commercial() else None,
             "language": lang,
             "reference_language": "en" if _read_by_holos_only(backend, lang) else lang,
             "description": description,
@@ -476,7 +476,7 @@ def _native_speaker(lang: str) -> backends.TtsBackend | None:
         return None
     found = [b for b in backends.selectable() if b.designs and lang in b.languages]
     # A model for non-commercial use only makes the clip, and so the voice, one too.
-    if best := sorted(backends.best_designers(found, lang), key=lambda b: licence.not_commercial(b.name)):
+    if best := sorted(backends.best_designers(found, lang), key=lambda b: licensing.not_commercial(b.name)):
         return best[0]
     raise EngineError(
         "not_ready",
@@ -522,7 +522,7 @@ async def _make_clip(
         out = await aio.run_io(_keep, data, vid, lang, take, made_by)
         tts.forget_reference()
     except asyncio.CancelledError:
-        event, out = "voices.make_reference.error", {"code": "cancelled", "message": t("reference.make_cancelled")}
+        event, out = "voices.make_reference.error", {"code": "cancelled", "message": t("reference.make_canceled")}
     except Exception as exc:
         event, out = "voices.make_reference.error", failure(exc, t("reference.not_made", language=names.name(lang)))
     finally:

@@ -94,7 +94,7 @@ GPU meanwhile (`not_ready` with the `reason` `paused`; the preload is not done a
   `load_model`.
 - `words` are Whisper's words with their times; `redub.render` mode `subtitles` takes them back in its `segments` and
   times each subtitle by its words, also after the text was edited
-  (the words kept are matched to Whisper's; others take the time of their neighbours).
+  (the words kept are matched to Whisper's; others take the time of their neighbors).
 
 ## `redub.dub` (the whole pipeline in one job)
 - Decode -> transcribe in the source language -> translate every segment to `target_language` -> **speak** in that
@@ -143,7 +143,7 @@ GPU meanwhile (`not_ready` with the `reason` `paused`; the preload is not done a
   has exactly the source's length, so the original timing is kept. Silent stretches are copied. For a voice
   that is not trained, without the zero-shot converter the answer is `bad_request` with the `reason` `not_trained`.
   `expressiveness` and `segments` are ignored.
-- `respeak`: `text` is whitespace-normalised, an emptied segment
+- `respeak`: `text` is whitespace-normalized, an emptied segment
   stays silent, unsorted input is sorted by `start`. Each segment is spoken with the normal speech
   pipeline (OmniVoice, then RVC when the voice is trained and `voice_match > 0`; an untrained voice answers zero-shot
   output) and placed on a silent track of the source duration (it grows when the speech runs past the end). How the
@@ -164,7 +164,7 @@ GPU meanwhile (`not_ready` with the `reason` `paused`; the preload is not done a
      (`redub/pauses.py`): each sentence starts when the same sentence starts in the segment's `words`, or, when the
      number of sentences differs or there are no `words`, all pauses grow alike. A pause grows to at most 1.2 s, or to
      the original's own if that is longer, with its own background hiss. A breath does not end a pause. When
-     the pauses are not found for sure, they stay. A clip that still ends more than 1 s early is then slowed towards the
+     the pauses are not found for sure, they stay. A clip that still ends more than 1 s early is then slowed toward the
      end of its segment, by at most 1.15x and, with the factor of step 1, 1.4x. A line with a style or speed mark, or with words missing (`unsaid`), is left alone;
   3. if the clip is still longer than the room, it is time-stretched with ffmpeg (pitch kept; the `rubberband` filter
      when the ffmpeg build has it, else `atempo`) by at most 1.15x. Without either filter there is no stretch;
@@ -277,7 +277,7 @@ changes.
   The next one replaces it; the same edit is not mixed twice.
 - `redub.tracks_export {"project", "tracks", "output"?: "audio"|"video", "output_format"?}` -> `{"job"}`: saves the mix as
   a result (`mode: "tracks"`), with the original picture for `"output":"video"` (see Video output). It carries the AI tag
-  and licence of the files that are heard in it. Stages: `mix` 40, `save` 30, `mux` 30.
+  and license of the files that are heard in it. Stages: `mix` 40, `save` 30, `mux` 30.
 
 A clip past the end makes the mix of a recording longer; the mix of a video is as long as the video. An edit with
 nothing to hear answers `bad_request`, a project that was removed `not_found` with `reason: "tracks_gone"`.

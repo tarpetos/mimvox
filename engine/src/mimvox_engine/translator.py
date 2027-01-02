@@ -54,14 +54,14 @@ def model_path(data_root: str | Path, name: str) -> Path:
     return modelfiles.find(data_root, "models", MODEL_DIR, MODELS[name].file)
 
 
-def installed(data_root: str | Path, honour_off: bool = True) -> list[str]:
+def installed(data_root: str | Path, honor_off: bool = True) -> list[str]:
     """Best first."""
     if not server_path(data_root).is_file():
         return []
     return [
         name
         for name, model in MODELS.items()
-        if not (honour_off and components.off(model.component)) and model_path(data_root, name).is_file()
+        if not (honor_off and components.off(model.component)) and model_path(data_root, name).is_file()
     ]
 
 

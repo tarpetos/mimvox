@@ -67,8 +67,8 @@ fn cannot_make(s: &AppState, item: &queue::Item) -> Option<String> {
     let stress = item.params["exact_stress"] == true;
     let own = s.shell.speech_models.iter().find(|m| m.id == model);
     let reader = if stress { Some(HOLOS) } else { own.and_then(|m| m.design_with.get(&item.lang)).map(String::as_str) };
-    let refused = licence::personal_only(s, Item::Model(model))
-        .or_else(|| stress.then(|| licence::personal_only(s, Item::Model("holos"))).flatten());
+    let refused = license::personal_only(s, Item::Model(model))
+        .or_else(|| stress.then(|| license::personal_only(s, Item::Model("holos"))).flatten());
     let missing = [Some(model), reader].into_iter().flatten().find(|id| !setuprun::has(s, id));
     refused.or_else(|| missing.map(|id| tf("setup.card_missing_title", &[("name", &reader_name(id))])))
 }
@@ -80,7 +80,7 @@ fn begin(s: &mut AppState, item: &queue::Item) -> bool {
         return false;
     }
     let Some(req) = shell::request(s, MAKE, item.params.clone()) else { return false };
-    (s.design.pending, s.design.cancelling, s.design.started) = (Some(req), false, shell::clock_now(s));
+    (s.design.pending, s.design.canceling, s.design.started) = (Some(req), false, shell::clock_now(s));
     s.design.error = None;
     true
 }
@@ -110,7 +110,7 @@ pub(super) fn answered(s: &mut AppState, result: Result<Take, (crate::engine::pr
             took(s, clip);
         }
         Err((e, why)) => match running {
-            Some(item) if s.design.cancelling => s.queue.stopped(item.id),
+            Some(item) if s.design.canceling => s.queue.stopped(item.id),
             Some(item) if jobs::not_made(s, item.id, &e, why.clone()) => s.design.error = Some(why),
             Some(_) => {}
             None if e.code == "cancelled" => {}
@@ -135,12 +135,12 @@ fn took(s: &mut AppState, clip: Take) {
 }
 
 pub(super) fn engine_gone(s: &mut AppState) {
-    let cancelling = std::mem::take(&mut s.design.cancelling);
+    let canceling = std::mem::take(&mut s.design.canceling);
     if s.design.pending.take().is_none() {
         return;
     }
     if let Some(id) = s.queue.running() {
-        jobs::end(s, id, |q| if cancelling { q.stopped(id) } else { q.interrupted(id, t("queue.engine_stopped")) });
+        jobs::end(s, id, |q| if canceling { q.stopped(id) } else { q.interrupted(id, t("queue.engine_stopped")) });
     }
 }
 
@@ -161,8 +161,8 @@ fn model_name(s: &AppState, item: &queue::Item) -> String {
 /// What is said of the take that is being made.
 fn making(s: &AppState, item: &queue::Item) -> String {
     let model = item.params["model"].as_str().unwrap_or_default();
-    if s.design.cancelling {
-        t("design.cancelling")
+    if s.design.canceling {
+        t("design.canceling")
     } else if model == "omnivoice" || s.design.loaded.as_deref() == Some(model) {
         t("design.generating")
     } else {
@@ -218,12 +218,12 @@ pub(super) fn open_takes(s: &AppState, p: &Palette) -> Option<El> {
 fn open_take(s: &AppState, p: &Palette, item: &queue::Item) -> El {
     let id = item.id;
     let (said, end) = if item.status == Status::Running {
-        let cancel = Button::new(if s.design.cancelling { t("design.cancelling") } else { t("design.cancel") })
+        let cancel = Button::new(if s.design.canceling { t("design.canceling") } else { t("design.cancel") })
             .small()
             .icon(&icons::CLOSE)
             .key("design-cancel")
             .help(t("design.cancel_help"))
-            .disabled(s.design.cancelling)
+            .disabled(s.design.canceling)
             .on_press(super::cancel);
         (making(s, item), cancel)
     } else {

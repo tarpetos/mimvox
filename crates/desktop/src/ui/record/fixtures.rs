@@ -21,7 +21,7 @@ fn parts5() -> Vec<PartText> {
         part(
             4,
             "Questions",
-            "Why does the river bend so sharply here? Who built the bridge, and when did it first open to travellers?",
+            "Why does the river bend so sharply here? Who built the bridge, and when did it first open to travelers?",
             80.0,
         ),
         part(5, "Closing", "That is all for today. Thank you for listening, and take care until we speak again.", 68.0),

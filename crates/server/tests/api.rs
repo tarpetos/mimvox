@@ -651,7 +651,7 @@ async fn openai_transcriptions() {
         serde_json::from_str(&std::fs::read_to_string(setup.data().join("redub.transcribe.json")).unwrap()).unwrap();
     assert_eq!(sent["language"], "de");
     let uploaded = sent["path"].as_str().unwrap();
-    assert!(!Path::new(uploaded).exists(), "the upload is deleted afterwards");
+    assert!(!Path::new(uploaded).exists(), "the upload is deleted afterward");
 
     let verbose: Value = transcribe("verbose_json", "").await.unwrap().json().await.unwrap();
     assert_eq!(verbose["language"], "en");

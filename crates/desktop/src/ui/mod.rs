@@ -23,7 +23,7 @@ pub mod lang;
 mod language_tests;
 #[cfg(feature = "appstore")]
 mod legal;
-pub mod licence;
+pub mod license;
 #[cfg(all(test, feature = "appstore"))]
 mod store_tests;
 /// Rendering every scene starves a test that counts frames on a 4-core CI runner.
@@ -208,15 +208,15 @@ pub fn all_scenes() -> &'static [Scene] {
         }
         all.extend_from_slice(design::scenes());
         all.extend_from_slice(queue::view::scenes());
-        all.extend_from_slice(licence::scenes());
+        all.extend_from_slice(license::scenes());
         all.extend_from_slice(cloud::scenes());
         all.extend_from_slice(nomodel::scenes());
         #[cfg(feature = "appstore")]
-        all.extend_from_slice(licence::STORE_SCENES);
+        all.extend_from_slice(license::STORE_SCENES);
         all.extend_from_slice(check::scenes());
         all.extend_from_slice(offer::scenes());
         all.extend_from_slice(receiver::scenes());
-        if !crate::flavour::APP_STORE {
+        if !crate::flavor::APP_STORE {
             all.extend_from_slice(relocate::scenes());
         }
         all

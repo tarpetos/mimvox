@@ -106,13 +106,13 @@ class Context(Protocol):
 
     def start_job(self, fn: Callable[[str], Any]) -> str:
         """Return the job id at once. An async fn runs on the loop; a plain fn runs on the IO pool and must poll
-        :meth:`cancelled` itself."""
+        :meth:`canceled` itself."""
 
-    def cancelled(self, job: str) -> bool:
+    def canceled(self, job: str) -> bool:
         """True once the app asked to cancel ``job``."""
 
     def cancel(self, job: str) -> None:
-        """The job reports its own ``*.error`` with ``cancelled``."""
+        """The job reports its own ``*.error`` with ``canceled``."""
 
 
 def method(name: str) -> Callable[[Handler], Handler]:

@@ -13,7 +13,7 @@ use super::components::{
     Button, Tone, accent_glass, action_row, dropdown_chip, empty_state, glass_card, icon_button, icon_el, icons,
     popover, progress_bar, progress_pieces, section_panel, segmented, status_dot,
 };
-use super::licence::{self, Item, Pick};
+use super::license::{self, Item, Pick};
 use super::shell::{self, EngineStatus, VoiceInfo};
 use super::theme::{Palette, motion, radius, ty};
 use super::voices::kit;
@@ -242,7 +242,7 @@ pub struct BookState {
     text_req: Option<(u64, PathBuf, FromBook)>,
     get_req: Option<u64>,
     reread_req: Option<u64>,
-    /// Books being deleted, cancelled or given other settings.
+    /// Books being deleted, canceled or given other settings.
     changes: HashSet<u64>,
     list_req: Option<u64>,
     play_req: Option<(u64, u32)>,
@@ -684,8 +684,8 @@ fn readers_blocker(s: &AppState) -> Option<String> {
     if !role_filled(s, Role::Narrator) {
         return Some(t("book.need_narrator"));
     }
-    if used_roles(s).into_iter().any(|role| !samples::coming(s, role) && role_greyed(s, role).is_some()) {
-        return Some(t("licence.choose_voice"));
+    if used_roles(s).into_iter().any(|role| !samples::coming(s, role) && role_grayed(s, role).is_some()) {
+        return Some(t("license.choose_voice"));
     }
     None
 }
@@ -745,11 +745,11 @@ fn role_filled(s: &AppState, role: Role) -> bool {
     role_ready(s, role) || samples::coming(s, role)
 }
 
-fn role_greyed(s: &AppState, role: Role) -> Option<String> {
+fn role_grayed(s: &AppState, role: Role) -> Option<String> {
     let sample = sample(s, role).map(|t| t.get("not_commercial").and_then(Value::as_bool).unwrap_or(false));
     match (sample, role_voice(s, role)) {
-        (Some(not_commercial), _) => licence::personal_only(s, Item::Take { not_commercial }),
-        (None, Some(v)) => licence::personal_only(s, Item::Voice(v)),
+        (Some(not_commercial), _) => license::personal_only(s, Item::Take { not_commercial }),
+        (None, Some(v)) => license::personal_only(s, Item::Voice(v)),
         (None, None) => None,
     }
 }
@@ -760,7 +760,7 @@ fn asks_origin(s: &mut AppState) -> bool {
         .filter(|role| sample(s, *role).is_none() && !samples::coming(s, *role))
         .filter_map(|role| role_voice(s, role).map(|v| v.id.clone()))
         .collect();
-    voices.iter().any(|id| licence::asks_origin(s, id, Pick::Nothing))
+    voices.iter().any(|id| license::asks_origin(s, id, Pick::Nothing))
 }
 
 /// The roles this reading uses: the narrator and the character voices.
@@ -782,7 +782,7 @@ fn reuse_book_voices(s: &mut AppState) {
             .voices
             .iter()
             .rev()
-            .filter(|v| licence::personal_only(s, Item::Voice(v)).is_none())
+            .filter(|v| license::personal_only(s, Item::Voice(v)).is_none())
             .find(|v| v.book.as_deref() == Some(title.as_str()) && v.book_role.as_deref() == Some(role.id()))
             .map(|v| v.id.clone());
         if let (true, Some(id)) = (empty, found) {
@@ -1375,8 +1375,8 @@ fn book_row<'a>(s: &'a AppState, c: &DraftChapter) -> Option<(&'a BookSummary, &
 }
 
 fn other_mode(s: &AppState, b: &BookSummary) -> Option<String> {
-    let commercial = licence::made_commercially(s, b).then(|| t("licence.made_commercial"));
-    commercial.or_else(|| licence::personal_only(s, Item::Book(b)))
+    let commercial = license::made_commercially(s, b).then(|| t("license.made_commercial"));
+    commercial.or_else(|| license::personal_only(s, Item::Book(b)))
 }
 
 /// A book read from the draft's file before: the draft goes on with it rather than making another. Of several it is
@@ -1747,17 +1747,17 @@ fn kept_blocker(s: &AppState, b: &BookSummary) -> Option<String> {
         if shell::voices_listed(s) && !s.shell.voices.iter().any(|v| v.id == id) {
             return Some(tf("book.role_voice_gone", &said));
         }
-        voice_greyed(s, id).then(|| tf("book.m4b_personal_role", &said))
+        voice_grayed(s, id).then(|| tf("book.m4b_personal_role", &said))
     });
     of_voice.or_else(|| {
         let missing = lacks_model(s, b).map(|lack| lack.why);
-        missing.or_else(|| licence::personal_only(s, Item::Model(own_model(s, b)?)))
+        missing.or_else(|| license::personal_only(s, Item::Model(own_model(s, b)?)))
     })
 }
 
-fn voice_greyed(s: &AppState, id: &str) -> bool {
+fn voice_grayed(s: &AppState, id: &str) -> bool {
     let voice = s.shell.voices.iter().find(|v| v.id == id);
-    voice.is_some_and(|v| licence::personal_only(s, Item::Voice(v)).is_some())
+    voice.is_some_and(|v| license::personal_only(s, Item::Voice(v)).is_some())
 }
 
 fn read_blocker(s: &AppState) -> Option<String> {
@@ -1779,16 +1779,16 @@ fn read_blocker(s: &AppState) -> Option<String> {
     } else {
         start_blocker(s)
     };
-    let greyed = |id: &str| voice_greyed(s, id);
+    let grayed = |id: &str| voice_grayed(s, id);
     why.or_else(|| {
         let after = readers(s, b).1;
-        after.ids().into_iter().flatten().any(greyed).then(|| {
+        after.ids().into_iter().flatten().any(grayed).then(|| {
             if !lacks_only_m4b(s) {
-                return t("licence.choose_voice");
+                return t("license.choose_voice");
             }
             let roles = [(Role::Men, "book.role_men"), (Role::Women, "book.role_women")].into_iter();
             // With one voice picked, ↻ leaves the men's and women's voices of the book as they are.
-            let left = roles.filter(|(role, _)| s.book.voices < 2 && book_role_voice(b, *role).is_some_and(greyed));
+            let left = roles.filter(|(role, _)| s.book.voices < 2 && book_role_voice(b, *role).is_some_and(grayed));
             match left.map(|(_, name)| t(name)).collect::<Vec<_>>().join(", ") {
                 role if role.is_empty() => t("book.m4b_personal_voice"),
                 role => tf("book.m4b_personal_role", &[("role", &role), ("three", &t("book.voices_three"))]),
@@ -2075,8 +2075,8 @@ fn request(s: &AppState) -> Result<(Value, String), cloud::Lack> {
         return Err(t("cloud.book_sample").into());
     }
     let voice = role_voice(s, Role::Narrator).ok_or_else(|| t("book.need_narrator"))?;
-    if roles.iter().any(|role| role_greyed(s, *role).is_some()) {
-        return Err(t("licence.choose_voice").into());
+    if roles.iter().any(|role| role_grayed(s, *role).is_some()) {
+        return Err(t("license.choose_voice").into());
     }
     cloud::check_origin(s, &voice.id)?;
     let own = settings(s);
@@ -2300,7 +2300,7 @@ pub(super) fn stop_book(s: &mut AppState, id: &str, how: &'static str) {
             p.status = "cancelled".into();
             reset_partial(p, &left);
         }
-        turn::cancelled(s, id);
+        turn::canceled(s, id);
     }
 }
 
@@ -2373,8 +2373,8 @@ fn book_entries(s: &AppState) -> Vec<Entry> {
             pulse,
             detail,
             current,
-            personal: licence::personal_only(s, Item::Book(b)),
-            commercial: licence::made_commercially(s, b),
+            personal: license::personal_only(s, Item::Book(b)),
+            commercial: license::made_commercially(s, b),
         });
     }
     let mut drafts: Vec<(PathBuf, String)> = s.book.drafts.clone();
@@ -3170,9 +3170,9 @@ fn on_event(s: &mut AppState, name: &str, data: &Value) {
             request_list(s);
         }
         "book.error" => {
-            let cancelled = data.get("code").and_then(Value::as_str) == Some("cancelled");
+            let canceled = data.get("code").and_then(Value::as_str) == Some("cancelled");
             let why = super::errors::say_event(data, &t("book.stopped_error"));
-            turn::ended(s, id, if cancelled { End::Cancelled } else { End::Failed(why) });
+            turn::ended(s, id, if canceled { End::Canceled } else { End::Failed(why) });
             if shown {
                 let code = data.get("code").and_then(Value::as_str).unwrap_or("internal").to_owned();
                 let text = super::errors::say_event(data, &t("book.stopped_error"));
@@ -3935,22 +3935,22 @@ fn paused_bar(s: &AppState, p: Palette, b: &BookSummary, (is_blocked, hint): (bo
 }
 
 fn other_mode_bar(s: &AppState, p: Palette) -> El {
-    let personal = linked(s).and_then(|b| licence::personal_only(s, Item::Book(b)));
+    let personal = linked(s).and_then(|b| license::personal_only(s, Item::Book(b)));
     let (title, why) = match &personal {
-        Some(why) => (t("licence.personal_only"), why.clone()),
-        None => (t("licence.made_commercial"), t("licence.commercial_book")),
+        Some(why) => (t("license.personal_only"), why.clone()),
+        None => (t("license.made_commercial"), t("license.commercial_book")),
     };
     let go = if personal.is_some() {
         Some(
-            Button::new(t("licence.copy_book"))
-                .help(t("licence.copy_book_help"))
+            Button::new(t("license.copy_book"))
+                .help(t("license.copy_book_help"))
                 .key("book-commercial-copy")
                 .disabled(s.book.text_req.is_some() || !matches!(s.shell.engine, EngineStatus::Ready { .. }))
                 .on_press(commercial_copy),
         )
     } else {
-        licence::available(s).then(|| {
-            Button::new(t("licence.turn_on")).key("book-turn-on-commercial").on_press(|s| licence::choose(s, true))
+        license::available(s).then(|| {
+            Button::new(t("license.turn_on")).key("book-turn-on-commercial").on_press(|s| license::choose(s, true))
         })
     };
     row()
@@ -4062,7 +4062,7 @@ fn cast_view(s: &AppState, p: Palette) -> El {
 fn roles_view(s: &AppState, p: Palette) -> El {
     let blocker = generate_blocker(s);
     let roles = std::iter::once(Role::Narrator).chain(character_roles(s.book.voices, s.book.second).iter().copied());
-    let has_voice = |role| sample(s, role).is_some() || role_voice(s, role).is_some() && role_greyed(s, role).is_none();
+    let has_voice = |role| sample(s, role).is_some() || role_voice(s, role).is_some() && role_grayed(s, role).is_none();
     let needs_voice = !roles.clone().all(has_voice);
     let mut c = col().key("book-roles").w_full().gap(6.0);
     for role in roles {
@@ -4090,7 +4090,7 @@ fn role_row(s: &AppState, p: Palette, role: Role, no_new: Option<&str>) -> El {
     } else {
         voice.map_or_else(|| t("book.pick_voice"), |v| v.name.clone())
     };
-    let greyed = role_greyed(s, role);
+    let grayed = role_grayed(s, role);
     let picker = dropdown_chip(
         p,
         &format!("book-role-{}", role.id()),
@@ -4115,7 +4115,7 @@ fn role_row(s: &AppState, p: Palette, role: Role, no_new: Option<&str>) -> El {
                 .gap(10.0)
                 .center_y()
                 .child(picker.shrink())
-                .children(greyed.map(|why| licence::personal_note(p, format!("book-role-personal-{}", role.id()), why)))
+                .children(grayed.map(|why| license::personal_note(p, format!("book-role-personal-{}", role.id()), why)))
                 .child(role_mismatch(s, p, role, voice)),
         );
     if let Some(path) = role_audio(s, role) {
@@ -4246,8 +4246,8 @@ fn voice_item(
     on: bool,
     pick: impl Fn(&mut AppState) + 'static,
 ) -> El {
-    let why = licence::personal_only(s, Item::Voice(v));
-    let dim = if why.is_some() { licence::GREYED } else { 1.0 };
+    let why = license::personal_only(s, Item::Voice(v));
+    let dim = if why.is_some() { license::GRAYED } else { 1.0 };
     let item = row()
         .key(key)
         .role("button")
@@ -4261,7 +4261,7 @@ fn voice_item(
         .fill(if on { p.accent.alpha(0.14) } else { rune::Color::TRANSPARENT })
         .focusable(true)
         .child(text(v.name.clone()).font(ty::LABEL).color(p.text).opacity(dim).grow(1.0).min_w(0.0).truncate())
-        .children(why.is_some().then(|| licence::personal_badge(p).a11y_hidden()))
+        .children(why.is_some().then(|| license::personal_badge(p).a11y_hidden()))
         .child(el().w(16.0).children(on.then(|| icon_el(&icons::CHECK, 14.0, p.accent))));
     match why {
         Some(why) => item.aria_disabled(true).help(why),
@@ -4280,7 +4280,7 @@ fn role_menu(s: &AppState, p: Palette, role: Role) -> El {
         let on = chosen == Some(v.id.as_str());
         let id = v.id.clone();
         let item = voice_item(s, p, format!("book-role-voice-{}", v.id), v, on, move |s: &mut AppState| {
-            if !licence::asks_origin(s, &id, Pick::Role(role)) {
+            if !license::asks_origin(s, &id, Pick::Role(role)) {
                 pick_role_voice(s, role, &id);
             }
             s.book.cast.genders.retain(|(r, _)| *r != role);
@@ -4528,7 +4528,7 @@ fn status_word(b: &BookSummary) -> (String, Tone) {
         "paused" => (t("book.status_paused"), Tone::Warning),
         "done" => (t("book.status_finished"), Tone::Success),
         "error" => (t("book.status_error"), Tone::Danger),
-        "cancelled" => (t("book.status_cancelled"), Tone::Neutral),
+        "cancelled" => (t("book.status_canceled"), Tone::Neutral),
         _ => (t("book.status_not_started"), Tone::Neutral),
     }
 }
@@ -4642,7 +4642,7 @@ fn project_bar(s: &AppState, p: Palette, b: &BookSummary, chip: Option<El>) -> E
     } else {
         let title = match s.book.stopping {
             Some("pause") => t("book.pausing"),
-            Some(_) => t("book.cancelling"),
+            Some(_) => t("book.canceling"),
             None => t("book.reading"),
         };
         (title, t("book.reading_hint"))
@@ -4744,7 +4744,7 @@ pub fn side_panel(s: &AppState, p: Palette, own_scroll: bool) -> El {
                             .key("book-recent-name")
                             .font(ty::LABEL)
                             .color(p.text)
-                            .opacity(if e.personal.is_some() { licence::GREYED } else { 1.0 })
+                            .opacity(if e.personal.is_some() { license::GRAYED } else { 1.0 })
                             .truncate(),
                     )
                     .child(
@@ -4758,11 +4758,11 @@ pub fn side_panel(s: &AppState, p: Palette, own_scroll: bool) -> El {
                         ),
                     )
                     .children(e.personal.clone().map(|why| {
-                        row().pt(3.0).child(licence::personal_note(p, format!("book-personal-{}", e.key), why))
+                        row().pt(3.0).child(license::personal_note(p, format!("book-personal-{}", e.key), why))
                     }))
                     .children(
                         e.commercial
-                            .then(|| text(t("licence.made_commercial")).font(ty::CAPTION).color(p.text_dim).wrap()),
+                            .then(|| text(t("license.made_commercial")).font(ty::CAPTION).color(p.text_dim).wrap()),
                     ),
             );
         if !e.pulse && !e.waits {
@@ -5042,7 +5042,7 @@ pub(super) fn scene_where_one_chapter(s: &mut AppState) {
 pub(super) fn scene_where_finished(s: &mut AppState) {
     scene_finished(s);
     cloud::demo(s);
-    licence::demo(s, true, false);
+    license::demo(s, true, false);
     s.book.chooser.choosing = true;
 }
 
@@ -5136,7 +5136,7 @@ fn demo_begun(s: &mut AppState, status: &str, done: usize, seg: (u32, u32)) {
     s.book.book_texts = chapters.iter().map(|c| BookText { key: c.key(), text: c.text.clone() }).collect();
     let voice = role_voice(s, Role::Narrator).map(|v| v.id.clone());
     let project = s.book.project.as_mut().expect("scene_project opens one");
-    project.licence = Some("MVX-0427193".into());
+    project.license = Some("MVX-0427193".into());
     let settings = json!({
         "voice_id": voice, "language": "en", "model": "zonos", "speed": 1.0, "output_format": "mp3", "m4b": false,
         "voices": { "men": null, "women": null }, "cast": null, "accent": "own", "quality": "best",
@@ -5385,10 +5385,10 @@ pub fn scene_next_of_ten(s: &mut AppState) {
 impl BookState {
     /// The book on show is one for sale; its audio so far and its speed.
     pub(super) fn licensed_demo(&mut self) -> (f32, f32) {
-        let label = Some(mimvox_licence::label(427193));
-        self.recent.iter_mut().for_each(|b| b.licence.clone_from(&label));
+        let label = Some(mimvox_license::label(427193));
+        self.recent.iter_mut().for_each(|b| b.license.clone_from(&label));
         let b = self.project.as_mut().expect("a book is open");
-        b.licence = label;
+        b.license = label;
         (b.now().totals.audio_s, b.totals.speed.unwrap_or_default())
     }
 }
@@ -5406,9 +5406,9 @@ fn scene_m4b_left(s: &mut AppState) {
 /// A read Commercial book whose M4B its narrator, or its men's voice, may not make.
 pub fn scene_personal_voice(s: &mut AppState, is_role: bool) {
     scene_project(s, "paused", CHAPTERS.len(), (0, 0));
-    licence::demo(s, true, true);
+    license::demo(s, true, true);
     let b = s.book.project.as_mut().expect("a book is open");
-    b.licence = Some(mimvox_licence::label(427193));
+    b.license = Some(mimvox_license::label(427193));
     let own = Some(s.shell.voices[0].id.clone());
     s.shell.active_voice.clone_from(&own);
     let mut personal = s.shell.voices[0].clone();
@@ -5619,7 +5619,7 @@ pub(super) const ASKED: &[shell::Asked] = &[
         waits: Some("modules.busy_saving"),
     },
     shell::Asked {
-        what: "a paused book cancelled",
+        what: "a paused book canceled",
         ask: |s| {
             s.book.project = Some(BookSummary { id: "b".into(), status: "paused".into(), ..Default::default() });
             shell::recorded(s, |s| stop(s, "cancel"));
@@ -5827,7 +5827,7 @@ mod draft_tests {
 #[cfg(test)]
 mod commercial_tests {
     use super::*;
-    use crate::ui::licence::scenes;
+    use crate::ui::license::scenes;
 
     fn scene(name: &str) -> AppState {
         let mut s = AppState::default();
@@ -5862,7 +5862,7 @@ mod commercial_tests {
 
     #[test]
     fn a_commercial_copy_keeps_the_text_and_drops_omnivoice() {
-        let mut s = scene("licence-greyed-books");
+        let mut s = scene("license-grayed-books");
         s.speak.model = "zonos".into();
         s.shell.voices[1].not_commercial = true;
         let (id, book) = (linked(&s).unwrap().id.clone(), personal_book(&s));
@@ -5876,16 +5876,16 @@ mod commercial_tests {
         assert_eq!(super::super::speak::model(&s), "auto");
         assert_eq!((s.speak.quality, s.speak.speed, s.speak.voice_match), (protocol::Quality::Fast, 1.2, 0.5));
         assert_eq!((s.book.m4b, s.book.read_titles, s.book.expressiveness, s.book.voices), (false, false, 0.3, 3));
-        assert_eq!(role_voice(&s, Role::Men).map(|v| v.id.as_str()), Some("pro"), "shown greyed, not swapped");
-        assert!(role_greyed(&s, Role::Men).is_some() && role_greyed(&s, Role::Women).is_none());
-        assert_eq!(start_blocker(&s), Some(t("licence.choose_voice")));
+        assert_eq!(role_voice(&s, Role::Men).map(|v| v.id.as_str()), Some("pro"), "shown grayed, not swapped");
+        assert!(role_grayed(&s, Role::Men).is_some() && role_grayed(&s, Role::Women).is_none());
+        assert_eq!(start_blocker(&s), Some(t("license.choose_voice")));
         assert!(s.book.recent.iter().any(|b| b.id == id), "the Personal book stays");
         assert!(same_file_book(&s).is_none(), "the copy is a book of its own");
     }
 
     /// The titles of a Commercial copy whose book has these chapters, each with its place; its M4B plays the last first.
     fn copied(chapters: &[(u32, Option<u32>)], list: &[u32]) -> String {
-        let mut s = scene("licence-greyed-books");
+        let mut s = scene("license-grayed-books");
         let text = |n: u32| format!("The words of {n}.");
         let d = s.book.draft.as_mut().unwrap();
         d.chapters = list
@@ -5917,7 +5917,7 @@ mod commercial_tests {
     #[test]
     fn a_commercial_copy_has_the_order_of_the_m4b() {
         for (plays, titles) in [([2, 3, 1], ["Three", "One", "Two"]), ([1, 2, 3], ["One", "Two", "Three"])] {
-            let mut s = scene("licence-greyed-books");
+            let mut s = scene("license-grayed-books");
             let mut book = personal_book(&s);
             let row =
                 |at: usize, title: &str| json!({ "index": at, "title": title, "text": title, "plays": plays[at] });
@@ -5932,7 +5932,7 @@ mod commercial_tests {
     #[test]
     fn a_commercial_copy_is_read_with_the_same_accent() {
         for (accent, native) in [("native-us", true), ("own", false)] {
-            let mut s = scene("licence-greyed-books");
+            let mut s = scene("license-grayed-books");
             let mut book = personal_book(&s);
             (book["language"], book["voices"]) = (json!("en"), Value::Null);
             book["voice_id"] = json!(s.shell.active_voice);
@@ -5957,7 +5957,7 @@ mod commercial_tests {
 
     #[test]
     fn a_ukrainian_copy_leaves_the_accent_of_english_alone() {
-        let mut s = scene("licence-greyed-books");
+        let mut s = scene("license-grayed-books");
         let mut book = personal_book(&s);
         (book["settings"]["language"], book["settings"]["accent"]) = (json!("uk"), json!("own"));
         s.speak.native_accent = true;
@@ -5968,7 +5968,7 @@ mod commercial_tests {
 
     #[test]
     fn the_copy_made_before_is_opened_again() {
-        let mut s = scene("licence-greyed-books");
+        let mut s = scene("license-grayed-books");
         let id = linked(&s).unwrap().id.clone();
         let source = copy_path(&s.book.draft.as_ref().unwrap().file.path, &id);
         assert_eq!(copied_from(&source).as_deref(), Some(Path::new("/home/me/Books/Moby-Dick.epub")));
@@ -5977,12 +5977,12 @@ mod commercial_tests {
             id: "copy".into(),
             title: "Moby-Dick".into(),
             source: source.to_str().map(str::to_owned),
-            licence: licence::label(&s),
+            license: license::label(&s),
             ..Default::default()
         });
         commercial_copy(&mut s);
         assert_eq!(asked(&s).last().unwrap().1["id"], "copy");
-        let book = json!({ "id": "copy", "title": "Moby-Dick", "licence": licence::label(&s), "chapter_list": [
+        let book = json!({ "id": "copy", "title": "Moby-Dick", "licence": license::label(&s), "chapter_list": [
             { "index": 0, "title": "One", "words": 1, "status": "done", "text": "One." },
         ]});
         answer(&mut s, book);
@@ -5991,7 +5991,7 @@ mod commercial_tests {
 
     #[test]
     fn a_read_book_with_a_personal_voice_is_read_again_with_the_picked_one() {
-        let mut s = scene("licence-greyed-books");
+        let mut s = scene("license-grayed-books");
         let mut book = personal_book(&s);
         (book["licence"], book["status"], book["voices"]) = (json!("MVX-0427193"), json!("paused"), Value::Null);
         book["voice_id"] = json!("pro");
@@ -6016,14 +6016,14 @@ mod commercial_tests {
 
     #[test]
     fn a_read_book_with_a_personal_role_voice_asks_for_that_voice_first() {
-        let mut s = scene("licence-read-personal-role");
+        let mut s = scene("license-read-personal-role");
         let role = |name| tf("book.m4b_personal_role", &[("role", &t(name)), ("three", &t("book.voices_three"))]);
         let sent = |s: &mut AppState| {
             reread(s, Some(vec![0]));
             s.queue.items.last().expect("to be read again").params.clone()
         };
-        assert_eq!(read_blocker(&scene("licence-read-personal-voice")), Some(t("book.m4b_personal_voice")));
-        for name in ["licence-read-personal-voice", "licence-read-personal-role"] {
+        assert_eq!(read_blocker(&scene("license-read-personal-voice")), Some(t("book.m4b_personal_voice")));
+        for name in ["license-read-personal-voice", "license-read-personal-role"] {
             let (s, hint) = (scene(name), read_blocker(&scene(name)));
             assert!(turn::tests::screen(s).0.iter().any(|e| e.text == hint), "{name}");
         }
@@ -6031,7 +6031,7 @@ mod commercial_tests {
         assert_eq!(read_blocker(&s), Some(role("book.role_men")));
         assert_eq!(sent(&mut s)["voices"], Value::Null, "the men's voice stays");
 
-        let mut s = scene("licence-read-personal-role");
+        let mut s = scene("license-read-personal-role");
         s.book.project.as_mut().unwrap().voices = Some([("women".to_owned(), Some("personal".to_owned()))].into());
         assert_eq!(read_blocker(&s), Some(role("book.role_women")));
         let own = s.shell.active_voice.clone().unwrap();
@@ -6049,8 +6049,8 @@ mod commercial_tests {
     #[test]
     fn a_book_of_the_other_mode_does_not_go_on() {
         for (name, shown, hidden) in [
-            ("licence-greyed-books", "book-commercial-copy", "book-turn-on-commercial"),
-            ("licence-commercial-book", "book-turn-on-commercial", "book-commercial-copy"),
+            ("license-grayed-books", "book-commercial-copy", "book-turn-on-commercial"),
+            ("license-commercial-book", "book-turn-on-commercial", "book-commercial-copy"),
         ] {
             let mut s = scene(name);
             assert!(read_blocker(&s).is_some(), "{name}");
@@ -6068,14 +6068,14 @@ mod commercial_tests {
             assert!(has(shown) && !has(hidden), "{name}");
             assert!(has("book-play0") && has("book-open-folder") && !has("book-redo0"), "{name}");
             assert!(all.iter().any(|e| e.key.as_deref().is_some_and(|key| key.starts_with("book-forget-"))), "{name}");
-            let badge = all.iter().any(|e| e.text.as_deref() == Some(&t("licence.made_commercial")));
-            assert_eq!(badge, name == "licence-commercial-book");
+            let badge = all.iter().any(|e| e.text.as_deref() == Some(&t("license.made_commercial")));
+            assert_eq!(badge, name == "license-commercial-book");
         }
     }
 
     #[test]
     fn a_role_asks_where_its_voice_comes_from() {
-        let mut s = scene("licence-greyed-books");
+        let mut s = scene("license-grayed-books");
         s.shell.voices[1].origin_unknown = true;
         set_role_voice(&mut s, Role::Narrator, "pro");
         assert!(asks_origin(&mut s));
@@ -6086,7 +6086,7 @@ mod commercial_tests {
 
     #[test]
     fn a_book_voice_is_designed_with_a_model_of_the_mode() {
-        let mut s = scene("licence-greyed-books");
+        let mut s = scene("license-grayed-books");
         assert_eq!(role_designer(&s, &book_language(&s)).as_deref(), Some("voxcpm"));
         s.shell.speech_models.retain(|m| !matches!(m.id.as_str(), "voxcpm" | "qwen"));
         assert_eq!(
@@ -6105,13 +6105,13 @@ mod commercial_tests {
             all.iter().any(|e| e.text.as_deref() == Some(&t("book.gen_no_designer")))
         };
         set_role_voice(&mut s, Role::Narrator, "pro");
-        assert!(role_voice(&s, Role::Narrator).is_some() && role_greyed(&s, Role::Narrator).is_none());
+        assert!(role_voice(&s, Role::Narrator).is_some() && role_grayed(&s, Role::Narrator).is_none());
         assert!(!says(s), "a voice is picked");
-        let mut s = scene("licence-greyed-books");
+        let mut s = scene("license-grayed-books");
         s.shell.speech_models.retain(|m| !matches!(m.id.as_str(), "voxcpm" | "qwen"));
         s.shell.voices.clear();
         assert!(says(s));
-        let s = scene("licence-commercial-book");
+        let s = scene("license-commercial-book");
         assert_eq!(role_designer(&s, &book_language(&s)).as_deref(), Some("omnivoice"), "Personal mode is as before");
     }
 }
@@ -6892,7 +6892,7 @@ mod away_tests {
     use crate::i18n::{Lang, set_for_thread};
     use crate::ui::cloud::chooser::tests::{ORDER_CHANGED, asks_in_the_menu, says_why};
     use crate::ui::{away::pack, queue};
-    use mimvox_licence::cloud::Supply;
+    use mimvox_license::cloud::Supply;
     use rune::Tx;
     use rune::runtime::{Env, Runtime};
 
@@ -7087,7 +7087,7 @@ mod away_tests {
         };
         let before = all(opened(SIZES));
         assert!(before.len() > 30);
-        let closed: [fn(&mut AppState); 2] = [cloud::demo_closed, licence::demo_none];
+        let closed: [fn(&mut AppState); 2] = [cloud::demo_closed, license::demo_none];
         for close in closed {
             let mut s = ready(SIZES);
             close(&mut s);
@@ -7255,14 +7255,14 @@ mod away_tests {
         s.speak.in_cloud = false;
         reads_here(&mut s, true);
         let book = s.book.project.as_mut().unwrap();
-        (book.status, book.licence) = ("paused".into(), Some("MVX-0427193".into()));
+        (book.status, book.license) = ("paused".into(), Some("MVX-0427193".into()));
         let mut rt = window(s);
         click(&mut rt, "book-resume");
         let asked: Vec<_> = rt.state.shell.asked.iter().flatten().map(|(method, _)| method.as_str()).collect();
         assert!(asked.contains(&"book.add") && made(&rt.state) == (0, false), "{asked:?}");
     }
 
-    const LICENCE: &str = "MVX-0427193";
+    const LICENSE: &str = "MVX-0427193";
 
     fn row(index: u32, status: &str) -> BookChapterRow {
         BookChapterRow { index, title: "Part".into(), status: status.into(), ..Default::default() }
@@ -7284,7 +7284,7 @@ mod away_tests {
         s.book.project = Some(BookSummary {
             id: "moby".into(),
             status: "paused".into(),
-            licence: Some(LICENCE.into()),
+            license: Some(LICENSE.into()),
             chapters: 3,
             chapters_done: 1,
             chapter_list: vec![row(0, "waiting"), row(1, "done"), row(2, "partial")],
@@ -7405,7 +7405,7 @@ mod away_tests {
     fn a_book_of_personal_mode_has_no_place_to_choose() {
         let _heavy = heavy();
         let mut s = begun_book();
-        s.book.project.as_mut().unwrap().licence = None;
+        s.book.project.as_mut().unwrap().license = None;
         assert!(order(&s).is_none() && lacks(&s).is_none());
         let rt = window(s);
         assert!(!has(&rt, "where") && !has(&rt, "book-start"));
@@ -7601,7 +7601,7 @@ mod away_tests {
         let is_done = states.iter().all(|state| *state == "done");
         let rows: Vec<Value> = (0..).zip(states).map(|(index, state)| json!(row(index, state))).collect();
         json!({
-            "id": "moby", "title": "Moby-Dick", "status": if is_done { "done" } else { "paused" }, "licence": LICENCE,
+            "id": "moby", "title": "Moby-Dick", "status": if is_done { "done" } else { "paused" }, "licence": LICENSE,
             "chapters": rows.len(), "chapters_done": states.iter().filter(|state| **state == "done").count(),
             "chapter_list": rows,
         })
@@ -8159,8 +8159,8 @@ mod away_tests {
     }
 
     fn reads_here(s: &mut AppState, on: bool) {
-        let licence = Some(LICENCE.into());
-        let book = BookSummary { id: "moby".into(), status: "running".into(), licence, ..Default::default() };
+        let license = Some(LICENSE.into());
+        let book = BookSummary { id: "moby".into(), status: "running".into(), license, ..Default::default() };
         s.book.draft.as_mut().unwrap().book_id = on.then(|| "moby".into());
         s.book.project = on.then_some(book);
         s.book.recent.clear();

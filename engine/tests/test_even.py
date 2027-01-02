@@ -3,7 +3,7 @@ import asyncio
 import numpy as np
 import pytest
 import soundfile as sf
-from mimvox_engine import accent, backends, config, licence, loudmark, narration, tts, watermark
+from mimvox_engine import accent, backends, config, licensing, loudmark, narration, tts, watermark
 from mimvox_engine import audio_util as au
 from mimvox_engine.backends.even import CEILING, EXCLAIMED, LEVEL, LOST_S, STYLES, even, lost, quieter_breaths, steady
 from test_loudmark import NUMBER, voice
@@ -193,7 +193,7 @@ def test_speak_gives_every_models_segments_one_level_before_the_mark(tmp_path, m
 
 
 def test_the_mark_is_read_from_speech_brought_to_one_level(tmp_path, monkeypatch):
-    monkeypatch.setattr(licence, "number", lambda: NUMBER)
+    monkeypatch.setattr(licensing, "number", lambda: NUMBER)
     path = tmp_path / "s.wav"
     au.write_wav(path, voice(12, SR) * np.linspace(0.3, 0.01, 12 * SR, dtype=np.float32), SR)
 

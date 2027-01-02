@@ -21,7 +21,7 @@
   then a rename; a failure is logged and the result kept), so the result comes back after a restart (`outputs.list`):
   `{"version":1,"created":<unix s>,"kind":"speak|redub","voice_id","voice_name","language","accent","duration_s",
   "elapsed_s","format","path","video_path","ai_generated","licence"}` (`ai_generated` is `false` for a subtitles result of sound that is not generated speech;
-  `licence` is the licence the result was made under, `"MVX-0427193"`, or `null` in Personal mode and for a
+  `licence` is the license the result was made under, `"MVX-0427193"`, or `null` in Personal mode and for a
   sidecar written before the field existed. A subtitles result of the user's own sound is `ai_generated:false`; one
   of generated speech takes `ai_generated:true` and the `licence` of its source)
   plus, for Speak, `"text"` (the whole text), and for Redub `"mode"`
@@ -48,7 +48,7 @@
 Generated speech always carries a mark in the sound, very small changes in loudness, and the metadata comment
 `AI-generated with Mimvox`; no setting or parameter turns them off.
 - **What the mark is.** Narrow bands of the sound (300 Hz to about 7 kHz) get up to 0.5 dB louder or quieter in a pattern
-  that repeats about every 2 seconds and carries a number: the licence number, or 0 for "Mimvox, no licence". It only
+  that repeats about every 2 seconds and carries a number: the license number, or 0 for "Mimvox, no license". It only
   scales what is there, so pauses stay silent.
 - **Watermark.** The engine marks each segment's final speech, after RVC or the zero-shot converter, before it is
   joined, mixed or saved: every `tts.generate` segment (so every `tts.chunk` and result, the API's and MCP's too), every
@@ -62,32 +62,32 @@ Generated speech always carries a mark in the sound, very small changes in loudn
   `internal`; a full disk or a file the system refuses to write gives its own error instead, with the app's sentence for
   it.
 - **Tag.** The comment is `AI-generated with Mimvox` in Personal mode and `AI-generated with Mimvox, licence
-  MVX-0427193` under a licence. It is written into the results (`tts.chunk` files, saved Speak and Redub results and
+  MVX-0427193` under a license. It is written into the results (`tts.chunk` files, saved Speak and Redub results and
   their playback WAVs, book chapters and the M4B, design takes) and into the videos `redub.dub` / `redub.render` mux.
   `audio.export` and `video.export` keep it when their source is generated speech: a file that carries the comment,
-  or a result whose sidecar says `"ai_generated":true`. A file keeps the licence it was made under, whatever mode the
+  or a result whose sidecar says `"ai_generated":true`. A file keeps the license it was made under, whatever mode the
   engine is in when it is exported, converted or muxed: the file's own comment wins, the sidecar's `licence` counts
-  when the file has none. Sound joined from several files (`video.export` with parts, the book's M4B) names the licences
+  when the file has none. Sound joined from several files (`video.export` with parts, the book's M4B) names the licenses
   of its generated parts: `AI-generated with Mimvox, licences MVX-0000011, MVX-0427193` for more than one, and
   `licence` in the sidecar is then `"MVX-0000011, MVX-0427193"`. Such work is licensed. It is tagged as Personal only when
-  a generated part was made without a licence. Mimvox 0.12 and older reads a tag with several licences as Personal.
-  The tag is always rebuilt from the licence numbers, never copied as text. A book chapter takes the licences its
+  a generated part was made without a license. Mimvox 0.12 and older reads a tag with several licenses as Personal.
+  The tag is always rebuilt from the license numbers, never copied as text. A book chapter takes the licenses its
   segments were made under, and the M4B those of its chapters. `redub.render` with `mode:"subtitles"` keeps the tag and
-  licence of a generated source, in the audio, the playback WAV and the video.
+  license of a generated source, in the audio, the playback WAV and the video.
 
-## `watermark.read` (whose licence made a file)
+## `watermark.read` (whose license made a file)
 Listens for the mark in any audio or video, in both modes. One file at a time, beside speaking; `watermark.cancel` stops
 it at once. What an answer means:
 
 | `found` | `readable` | `licence` | `marks` | Meaning |
 | --- | --- | --- | --- | --- |
-| `true` | `true` | `"MVX-0427193"` | that licence only | the mark at `marks` names this licence, which is evidence, not proof; other parts may be unread or made by others |
-| `true` | `true` | `null` | `null` only | the mark names no licence |
+| `true` | `true` | `"MVX-0427193"` | that license only | the mark at `marks` names this license, which is evidence, not proof; other parts may be unread or made by others |
+| `true` | `true` | `null` | `null` only | the mark names no license |
 | `true` | `true` | `null` | different ones | a join: each part of `marks` is its own answer, none speaks for the file |
 | `true` | `false` | `null` | empty | only the file's tag says Mimvox |
 | `false` | `false` | `null` | empty | no sign of Mimvox, which does not prove that it was not used |
 
-- **`tag`** is the licence the file's comment names, or several: `"MVX-0000011, MVX-0427193"`. Anybody can write or
+- **`tag`** is the license the file's comment names, or several: `"MVX-0000011, MVX-0427193"`. Anybody can write or
   remove a comment, so `found` through the tag alone (`readable` false) proves nothing: it never fills `licence`.
 - The file is opened inside the job, so one that cannot be read ends it with `watermark.error`. `seconds` is what was
   decoded: a file's header may give a wrong length or none. With none, `progress` is an estimate.
@@ -96,9 +96,9 @@ it at once. What an answer means:
   20 seconds and 56 of 60 at 40. `start` and `end` are mostly right to 6 seconds (the furthest measured was 12), and
   pauses of up to a minute without a mark do not split a part.
 - A number is given only when it fits the sound far better than chance and than any other number, and fits all of the
-  window alike: speech of several licences can fit a number that is none of theirs. Speech without a mark gets none, nor
+  window alike: speech of several licenses can fit a number that is none of theirs. Speech without a mark gets none, nor
   does music whose beat repeats with the mark.
-- A number is evidence, not proof. Several marks laid over each other, or cuts between several licences that all
+- A number is evidence, not proof. Several marks laid over each other, or cuts between several licenses that all
   fall on the mark's own grid, can still give a number that is none of theirs.
 - Only when nothing is found at the file's own speed, a minute at its start, its middle and its end is tried at 0.9 to
   1.1 of it, with and without a change of pitch. A sped-up part elsewhere in a long file is missed, and so is one in a
@@ -108,7 +108,7 @@ it at once. What an answer means:
 - `books/` and other folders in `<data>/outputs` are skipped.
 - One entry per result: the files with one stem are one entry (`edit_<stamp>.mp3` + `edit_<stamp>.mp4` + its
   sidecar).
-- A result saved before sidecars (`legacy: true`) is recognised by its name only: `<YYYYMMDD_HHMMSS>[_N]` is Speak,
+- A result saved before sidecars (`legacy: true`) is recognized by its name only: `<YYYYMMDD_HHMMSS>[_N]` is Speak,
   `redub_<YYYYMMDD_HHMMSS>[_N]` is Redub. Any other audio or video file without a sidecar was put there from outside
   and is listed the same way with `external: true` (`legacy` true too): audio as `speak`, a video without audio of the
   same stem as `redub`; `<stem>_export.<ext>` next to a result `<stem>` is an export of it (`audio.export`'s default
@@ -183,7 +183,7 @@ encoder for (H.264 and AAC for mp4 / mkv / mov, VP9 or VP8 and Opus or Vorbis fo
   of generated speech (see [Watermark and AI-generated tag](#watermark-and-ai-generated-tag)).
 
 ### `video.export`
-- An existing `dest` is replaced (written to `<dest>.part-<pid>.<format>` first); a failed or cancelled export leaves
+- An existing `dest` is replaced (written to `<dest>.part-<pid>.<format>` first); a failed or canceled export leaves
   no new file there. One export runs at a time.
 - **`parts`**: sound files
   only (a part with a picture is `bad_request`), their sound joined in order into one track: each resampled to 48 kHz
@@ -196,7 +196,7 @@ encoder for (H.264 and AAC for mp4 / mkv / mov, VP9 or VP8 and Opus or Vorbis fo
   its time: none with `start`: evenly spaced (10 pictures in 60 s: one every 6 s); every one with `start` (seconds,
   the first 0, ascending, each before the end): from its start to the next one's. A picture is drawn once, before
   encoding: itself stretched to fill the frame and blurred as the background, and on top at its own aspect ratio,
-  fitted inside the frame and centred. `transitions: true` (with pictures; not a boolean: `bad_request`): the first
+  fitted inside the frame and centered. `transitions: true` (with pictures; not a boolean: `bad_request`): the first
   picture fades in from black and each picture into the next over 0.6 s (shorter when a picture shows for less),
   eased, in 25 fps steps drawn as stills. The video has a frame where the picture or a subtitle changes, at each fade
   step, and at least one a second (variable frame rate), so only those frames are encoded: the hardware H.264 encoder (below), else

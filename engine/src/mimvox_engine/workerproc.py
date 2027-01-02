@@ -135,8 +135,8 @@ def gpu_memory() -> tuple[float | None, float | None]:
         return None, None
 
 
-class WorkerCancelled(Exception):
-    """The worker reports the op as cancelled."""
+class WorkerCanceled(Exception):
+    """The worker reports the op as canceled."""
 
 
 class CardTaken(EngineError):
@@ -412,7 +412,7 @@ class WorkerClient:
         assert self._queue is not None
         self._queue.put_nowait(req)
         try:
-            await asyncio.wait({req.done})  # not shield, which logs the error of a request cancelled meanwhile
+            await asyncio.wait({req.done})  # not shield, which logs the error of a request canceled meanwhile
             return req.done.result()
         except CardTaken:
             raise CardTaken from None  # made on the worker's task: said again in this request's language
@@ -431,8 +431,8 @@ class WorkerClient:
         await req.done
 
     async def settled(self, timeout: float) -> bool:
-        """Until the worker answered the request it is at, a cancelled one too; False after ``timeout`` seconds. Of one
-        that takes several at once: until it answered the cancelled ones."""
+        """Until the worker answered the request it is at, a canceled one too; False after ``timeout`` seconds. Of one
+        that takes several at once: until it answered the canceled ones."""
         if self.on_event is not None:
             left = {r.done for r in self._pending.values() if r.abandoned}
             return not left or not (await asyncio.wait(left, timeout=timeout))[1]
@@ -502,7 +502,7 @@ class WorkerClient:
 
     async def _exchange(self, req: _Request) -> None:
         self._write({"id": req.id, **req.msg})
-        if req.abandoned:  # cancelled between dequeuing and sending
+        if req.abandoned:  # canceled between dequeuing and sending
             self._write({"op": "cancel", "id": req.id})
         why = await _watch(req)
         if why is not None:
@@ -624,7 +624,7 @@ class WorkerClient:
         if msg.get("ok"):
             req.done.set_result(msg.get("result") or {})
         elif msg.get("code") == "cancelled":
-            req.done.set_exception(WorkerCancelled())
+            req.done.set_exception(WorkerCanceled())
         else:
             req.done.set_exception(
                 WorkerError(

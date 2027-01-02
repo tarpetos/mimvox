@@ -426,7 +426,7 @@ pub fn fail(s: &mut AppState, id: u64, why: String) {
 }
 
 /// The engine refused the request or gave the job up; `why` says it to the user. True when the item failed: it is
-/// put back when the engine is busy, and stopped when the user cancelled it.
+/// put back when the engine is busy, and stopped when the user canceled it.
 pub fn not_made(s: &mut AppState, id: u64, e: &EngineError, why: String) -> bool {
     if s.queue.running() != Some(id) {
         return false;

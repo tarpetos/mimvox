@@ -14,7 +14,7 @@ from typing import Any
 from .. import components, config, gpu_fallback, marks
 from ..i18n import t
 from ..registry import EngineError
-from ..workerproc import CardTaken, WorkerCancelled, WorkerClient, WorkerDied, WorkerError, child_env, isolated
+from ..workerproc import CardTaken, WorkerCanceled, WorkerClient, WorkerDied, WorkerError, child_env, isolated
 from . import SynthParams
 from .card import CardBackend, works
 
@@ -42,8 +42,8 @@ def holos_model_dir(runtime: dict[str, Any]) -> Path | None:
     return root / "models" / "holos" if root else None
 
 
-def installed(runtime: dict[str, Any], honour_off: bool = True) -> bool:
-    if honour_off and components.off("ukrainian"):
+def installed(runtime: dict[str, Any], honor_off: bool = True) -> bool:
+    if honor_off and components.off("ukrainian"):
         return False
     py, model = holos_python(runtime), holos_model_dir(runtime)
     return bool(
@@ -104,7 +104,7 @@ class HolosBackend(CardBackend):
         if not installed(runtime):
             self._status = "missing"
             if self.blocked():
-                log.info("HolosTTS is left out: its licence is for non-commercial use only")
+                log.info("HolosTTS is left out: its license is for non-commercial use only")
                 return
             log.info("Ukrainian speech (HolosTTS) is not installed: OmniVoice speaks Ukrainian when installed")
             return
@@ -157,8 +157,8 @@ class HolosBackend(CardBackend):
                 elif exc.code != "no_vram" or device == "cpu":
                     raise
                 return await self._on_cpu(client, op, params, timeout)
-        except WorkerCancelled as exc:
-            raise EngineError("cancelled", t("tts.cancelled")) from exc
+        except WorkerCanceled as exc:
+            raise EngineError("cancelled", t("tts.canceled")) from exc
         except WorkerError as exc:
             raise exc.engine_error(t("backends.ukrainian_failed")) from exc
         except WorkerDied as exc:
@@ -217,7 +217,7 @@ class HolosBackend(CardBackend):
         ref = _reference_for(reference)
         try:
             await self._client.call("warm", {"ref": ref}, timeout=SYNTH_TIMEOUT_S)
-        except (WorkerError, WorkerDied, WorkerCancelled) as exc:
+        except (WorkerError, WorkerDied, WorkerCanceled) as exc:
             log.warning("HolosTTS could not warm %s: %s", ref, exc)
             return
         self._mark_warm(ref)

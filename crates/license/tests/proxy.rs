@@ -1,6 +1,6 @@
 #![cfg(feature = "client")]
 
-use mimvox_licence::{Licence, Outcome, Receipt, State, Store, check, seal};
+use mimvox_license::{License, Outcome, Receipt, State, Store, check, seal};
 use std::io::{Read, Write};
 use std::net::TcpListener;
 
@@ -11,11 +11,11 @@ fn a_loopback_server_is_not_asked_through_the_proxy() {
     let key = ed25519_dalek::SigningKey::from_bytes(&seed);
     let dir = tempfile::tempdir().unwrap();
     let store = Store::new(&dir.path().join("data"), &dir.path().join("config"));
-    let licence = Licence { v: 1, id: "lic-1".into(), number: 7, name: "Ada".into(), issued: "2026-12-16".into() };
-    store.save_licence(&seal(&licence, &key)).unwrap();
+    let license = License { v: 1, id: "lic-1".into(), number: 7, name: "Ada".into(), issued: "2026-12-16".into() };
+    store.save_license(&seal(&license, &key)).unwrap();
     let receipt = Receipt {
         v: 1,
-        licence: "lic-1".into(),
+        license: "lic-1".into(),
         device: store.device().unwrap(),
         state: State::Active,
         at: "now".into(),

@@ -18,8 +18,8 @@ ROOT = Path(__file__).resolve().parents[2]
 TREE = Path(os.environ.get("MAS_RUNTIME", ROOT / "dist" / "mas-runtime"))
 pytestmark = pytest.mark.skipif(not (TREE / "engine").is_dir(), reason="no staged runtime in dist/mas-runtime")
 
-# Packages without a licence in their metadata: where their licence is written.
-LICENCE_KNOWN = {
+# Packages without a license in their metadata: where their license is written.
+LICENSE_KNOWN = {
     "ipa-uk": "MIT, https://github.com/patriotyk/ipa-uk/blob/3faf05ec50fd4880965b6c76f8e479a4f82117f5/LICENSE",
 }
 GPL = re.compile(r"\b(?<!L)GPL|GNU General Public License|General Public License v[23]|GNU GPL", re.IGNORECASE)
@@ -44,13 +44,13 @@ def dist_infos() -> Iterator[Path]:
     yield from TREE.glob("*/lib/python3.*/site-packages/*.dist-info")
 
 
-def licence_of(info: Path) -> str:
+def license_of(info: Path) -> str:
     meta = (info / "METADATA").read_text(encoding="utf-8", errors="replace")
     head = meta.split("\n\n", 1)[0]
     found = re.findall(r"^(?:License(?:-Expression)?: .*|Classifier: License :: .*)$", head, re.MULTILINE)
     if found:
         return "\n".join(found)
-    # Only without a licence in the metadata: the files, where the LGPL's own text names the GPL.
+    # Only without a license in the metadata: the files, where the LGPL's own text names the GPL.
     files = [p for p in info.rglob("*") if p.is_file() and re.match(r"(LICEN[CS]E|COPYING)", p.name, re.IGNORECASE)]
     texts = [f.read_text(encoding="utf-8", errors="replace") for f in files]
     return "\n".join("LGPL" if re.search("LESSER GENERAL PUBLIC", x, re.IGNORECASE) else x[:600] for x in texts)
@@ -64,14 +64,14 @@ def name_of(info: Path) -> str:
 def test_no_gpl_is_inside() -> None:
     gpl, unknown = [], []
     for info in dist_infos():
-        text, name = licence_of(info), name_of(info)
+        text, name = license_of(info), name_of(info)
         if not text.strip():
-            if name not in LICENCE_KNOWN:
+            if name not in LICENSE_KNOWN:
                 unknown.append(name)
         elif GPL.search(LGPL.sub("", text)):
             gpl.append(f"{info.parent.parents[2].name}/{name}")
     assert not gpl, f"GPL packages: {sorted(set(gpl))}"
-    assert not unknown, f"no licence known: {sorted(set(unknown))}"
+    assert not unknown, f"no license known: {sorted(set(unknown))}"
 
 
 def test_the_notice_of_normox_s_cldr_data_is_inside() -> None:

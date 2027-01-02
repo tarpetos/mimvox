@@ -100,16 +100,16 @@ copy without noise is ready. Pieces may arrive out of order: each reads the file
 - `dataset.add` with `start_over`: the voice first loses everything but its id, name and creation time (recordings,
   reference clips, media pool, trained model) and takes `language`; then the part is added as usual.
 - `dataset.add` trims leading/trailing silence
-  (0.25 s kept), normalises loudness (about -20 dBFS active speech, peak at most 0.9), stores mono 16-bit
+  (0.25 s kept), normalizes loudness (about -20 dBFS active speech, peak at most 0.9), stores mono 16-bit
   `dataset/part<N>.wav` (resampled to 44.1 kHz only above 48 kHz), replaces an older take of that part, refreshes
   `reference.wav` (see [Reference clip](03-voices.md#reference-clip-voicesreference_candidates--voicesset_reference): a 15-20 s
   window scored by SNR, speaking rate near the voice's median, few long pauses and the part's reading-text title; a
   manual choice is kept). The verdict is about the trimmed take; `expected_s`
   (how long the text takes to read) comes only with a take that somebody read, and only then does a tip speak of the
   text. With `live_id` (see
-  [`recording.live`](#recordinglive)) the take's copy without noise is trimmed at the same places, normalised and kept
+  [`recording.live`](#recordinglive)) the take's copy without noise is trimmed at the same places, normalized and kept
   in `clean/part<N>.wav`, so `dataset.clean` with `true` needs no model.
-- `dataset.clean` with `true` and no kept copy makes one first (the request returns when it is done) and normalises it:
+- `dataset.clean` with `true` and no kept copy makes one first (the request returns when it is done) and normalizes it:
   DPDFNet2 on the CPU (about a tenth of
   the take's length on a desktop CPU, under half on a laptop's), or, when `better_noise_removal` is installed and on,
   the speech worker's Inworld Voice Isolator on the GPU. The isolator never runs on the CPU: while a training holds the
@@ -156,11 +156,11 @@ most 4 epochs of work are lost.
   Applio's folder; if the folder is missing or incomplete the full pipeline runs again from epoch 1), repairs the
   checkpoints, and starts `core.py train` with the same total epochs, batch size and cache setting. `train.progress`
   continues from the saved epoch: the first event is `stage:"train"` with `epoch` = the saved epoch and the `pct`
-  that epoch had before; `eta_s` is `null` for the first three epochs. Afterwards the index is built and the model
+  that epoch had before; `eta_s` is `null` for the first three epochs. Afterward the index is built and the model
   copied as usual and `training_paused` is cleared. When the recordings changed since the pause the run cannot be
   resumed: discard it and train again.
 - **Discarding** a paused run (`train.start` with `restart`, or `train.cancel` with `voice_id`) deletes the Applio
-  folder and clears `training_paused`. Cancelling a running job always discards its checkpoints, too. `voices.delete`
+  folder and clears `training_paused`. Canceling a running job always discards its checkpoints, too. `voices.delete`
   removes the Applio folder as well.
 - **Interrupted runs.** While a training runs, `voice.json` holds an internal `"training_run":{...}` marker (model
   name, total epochs, batch size, newest confirmed checkpoint epoch / step, steps per epoch). If the engine goes away

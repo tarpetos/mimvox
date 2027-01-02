@@ -6,7 +6,7 @@ use crate::ui::away::{Where, pack};
 use crate::ui::queue::jobs::NewJob;
 use crate::ui::queue::store::Folder;
 use crate::ui::queue::{self, Item, Kind, Status};
-use crate::ui::{CPU_HEAVY, cloud, licence, shell};
+use crate::ui::{CPU_HEAVY, cloud, license, shell};
 use rune::runtime::{Env, Runtime};
 use serde_json::{Value, json};
 
@@ -345,7 +345,7 @@ fn a_row_shares_the_questions_and_the_red_state_of_the_other_rows() {
         assert!(!has(&rt, "queue-rest-send"));
 
         let (mut s, _folder) = rows();
-        licence::demo(&mut s, true, false);
+        license::demo(&mut s, true, false);
         let mut rt = window(s);
         click(&mut rt, &format!("queue-send-{id}"));
         assert_eq!(said(&rt, "queue-where-note"), ["The cloud works in Commercial mode only."]);

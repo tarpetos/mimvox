@@ -42,7 +42,7 @@ pub(crate) async fn dial(host: &str, port: u16, left: bool) -> Result<TcpStream,
             Ok(Err(e)) => Some(e),
             Err(_) => None,
         };
-        why = match reason(error.as_ref(), || neighbour(address)).await {
+        why = match reason(error.as_ref(), || neighbor(address)).await {
             FIREWALL if left => UNREACHABLE,
             why => why,
         };
@@ -67,7 +67,7 @@ async fn reason<F: Future<Output = There>>(error: Option<&io::Error>, there: imp
     }
 }
 
-async fn neighbour(address: SocketAddr) -> There {
+async fn neighbor(address: SocketAddr) -> There {
     tokio::task::spawn_blocking(move || match address.ip().to_canonical() {
         IpAddr::V4(ip) => known(ip),
         IpAddr::V6(_) => There::Unknown,
@@ -168,7 +168,7 @@ mod tests {
     }
 
     #[test]
-    fn the_tables_of_neighbours_are_read() {
+    fn the_tables_of_neighbors_are_read() {
         let table = "IP address       HW type     Flags       HW address            Mask     Device
 192.168.0.18     0x1         0x2         02:00:5e:10:00:18     *        eth0
 192.168.0.55     0x1         0x0         00:00:00:00:00:00     *        eth0

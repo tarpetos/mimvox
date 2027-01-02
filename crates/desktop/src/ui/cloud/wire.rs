@@ -1,8 +1,8 @@
 //! The requests about a job, and the transfers of its files to and from the store.
 
 use crate::ui::away::shelf;
-use mimvox_licence::cloud::client::{NOT_CONNECTED, Refused, ask, prices};
-use mimvox_licence::cloud::{Balance, Created, JobRef, NewJob, Prices, Proof, Seen, View, WAIT_S, Wait};
+use mimvox_license::cloud::client::{NOT_CONNECTED, Refused, ask, prices};
+use mimvox_license::cloud::{Balance, Created, JobRef, NewJob, Prices, Proof, Seen, View, WAIT_S, Wait};
 use reqwest::blocking::Body;
 use reqwest::header::RANGE;
 use reqwest::{StatusCode, Url};

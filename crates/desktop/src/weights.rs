@@ -45,7 +45,7 @@ pub static CANCEL: AtomicBool = AtomicBool::new(false);
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 enum Failed {
-    Cancelled,
+    Canceled,
     Server,
     Disk,
     Busy,
@@ -56,7 +56,7 @@ impl Failed {
     /// The kinds of failure the screens have words for.
     fn kind(self) -> &'static str {
         match self {
-            Failed::Cancelled => "other",
+            Failed::Canceled => "other",
             Failed::Server => "server",
             Failed::Disk => "disk",
             Failed::Busy => "busy",
@@ -159,7 +159,7 @@ impl<'a> Run<'a> {
         Run { manifest: &MANIFEST, runtime, cancel: &CANCEL, event, log, waits: &WAITS }
     }
 
-    /// True when everything asked for is there. Cancelled: false, with no `done` event.
+    /// True when everything asked for is there. Canceled: false, with no `done` event.
     pub fn add(&self, components: &[String]) -> bool {
         let _awake = Awake::new();
         let gb = |bytes: u64| bytes as f64 / 1e9;
@@ -200,7 +200,7 @@ impl<'a> Run<'a> {
             (self.event)(json!({"event": "size", "id": id, "gb": gb(total)}));
             match self.component(c, &id, total, &mut known) {
                 Ok(()) => (self.event)(json!({"event": "step", "id": id, "state": "ok", "work": total > 0})),
-                Err(Failed::Cancelled) => return false,
+                Err(Failed::Canceled) => return false,
                 Err(failed) => {
                     (self.event)(json!({"event": "step", "id": id, "state": "fail", "kind": failed.kind()}));
                     failures.push(json!({"id": c, "kind": failed.kind()}));
@@ -265,7 +265,7 @@ impl<'a> Run<'a> {
         let mut damaged = false;
         loop {
             self.fetch(file, &part, report)?;
-            let Some((size, hash)) = self.hash_of(&part).map_err(disk)? else { return Err(Failed::Cancelled) };
+            let Some((size, hash)) = self.hash_of(&part).map_err(disk)? else { return Err(Failed::Canceled) };
             if size == file.size && hash == file.sha256 {
                 return part.rename(&target).map_err(disk);
             }
@@ -277,7 +277,7 @@ impl<'a> Run<'a> {
         }
     }
 
-    /// The size and SHA-256 of a file; `None` when cancelled.
+    /// The size and SHA-256 of a file; `None` when canceled.
     fn hash_of(&self, path: &FullPath) -> io::Result<Option<(u64, String)>> {
         let mut source = path.open()?;
         let (mut hash, mut size, mut chunk) = (Sha256::new(), 0, vec![0u8; 1 << 20]);
@@ -312,7 +312,7 @@ impl<'a> Run<'a> {
             let until = Instant::now() + *wait;
             while Instant::now() < until {
                 if self.cancel.load(Ordering::Relaxed) {
-                    return Err(Failed::Cancelled);
+                    return Err(Failed::Canceled);
                 }
                 std::thread::sleep(Duration::from_millis(100).min(*wait));
             }
@@ -359,7 +359,7 @@ impl<'a> Run<'a> {
         report(have);
         loop {
             if self.cancel.load(Ordering::Relaxed) {
-                return Err(Failed::Cancelled);
+                return Err(Failed::Canceled);
             }
             let n = answer.read(&mut chunk).map_err(|e| server(&e))?;
             if n == 0 {
@@ -613,7 +613,7 @@ mod tests {
             log: &|_| {},
             waits: &[Duration::from_millis(1)],
         };
-        // The first answer is cut before a report; the second one reports what is there and is cancelled.
+        // The first answer is cut before a report; the second one reports what is there and is canceled.
         assert!(!run.add(&["a".to_owned()]));
         assert!(b.has("a/m.bin.part") && !b.has("a/m.bin") && !b.has("a/.stamp"));
         b.cancel.store(false, Ordering::Relaxed);

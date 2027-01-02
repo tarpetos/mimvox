@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Run Mimvox without the window, on a server or in Docker | Mimvox docs</title>
-<meta name="description" content="Run mimvox-server for scripts, set Mimvox up on a Linux server or start it in Docker, choose who can reach it and load a commercial licence.">
+<meta name="description" content="Run mimvox-server for scripts, set Mimvox up on a Linux server or start it in Docker, choose who can reach it and load a commercial license.">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="../icon.png">
 <link rel="canonical" href="https://hevlich.com/mimvox/docs/server">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Mimvox">
 <meta property="og:title" content="Run Mimvox without the window, on a server or in Docker">
-<meta property="og:description" content="Run mimvox-server for scripts, set Mimvox up on a Linux server or start it in Docker, choose who can reach it and load a commercial licence.">
+<meta property="og:description" content="Run mimvox-server for scripts, set Mimvox up on a Linux server or start it in Docker, choose who can reach it and load a commercial license.">
 <meta property="og:url" content="https://hevlich.com/mimvox/docs/server">
 <meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
 <link rel="stylesheet" href="docs.css">
@@ -72,7 +72,7 @@
           <tr><td><code>--max-upload-mb &lt;number&gt;</code></td><td>The largest file that a program may send, in MiB. The default is 2048.</td></tr>
           <tr><td><code>mimvox-server token show</code></td><td>Prints the token, and makes one when there is none.</td></tr>
           <tr><td><code>mimvox-server token new</code></td><td>Replaces the token. Programs with the old one no longer get in.</td></tr>
-          <tr><td><code>mimvox-server licence ...</code></td><td>Loads a commercial licence and chooses the mode: see <a href="#licence">Use a commercial licence</a>.</td></tr>
+          <tr><td><code>mimvox-server license ...</code></td><td>Loads a commercial license and chooses the mode: see <a href="#licence">Use a commercial license</a>.</td></tr>
           <tr><td><code>mimvox-server receive</code></td><td>Makes speech for Mimvox on another computer instead of serving the API: see <a href="helpers#server">Help from a server</a>.</td></tr>
         </table>
       </div>
@@ -148,7 +148,7 @@ python3 /usr/lib/mimvox/tools/setup/setup.py --yes --skip-toolchain \
 
       <h3 id="update">Update the server</h3>
       <pre><code>sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
-      <p>A new version may need new parts, so run the same <code>setup.py</code> command again afterwards.</p>
+      <p>A new version may need new parts, so run the same <code>setup.py</code> command again afterward.</p>
 
       <h2 id="docker">Run Mimvox in Docker</h2>
       <p>The image <code>ghcr.io/tarpetos/mimvox</code> runs the API and the MCP server on a Linux x64 computer, with an NVIDIA card or on the processor. It has no window and no web interface of its own besides <code>/docs</code>.</p>
@@ -214,62 +214,62 @@ volumes:
       <pre><code>docker compose pull
 docker compose up -d</code></pre>
 
-      <h2 id="licence">Use a commercial licence</h2>
-      <p>With a <a href="../commercial">commercial licence</a> the server can run in <a href="commercial-mode">Commercial mode</a>. That mode needs a voice model that allows it: <code>zonos</code>, <code>dots</code>, <code>voxcpm</code>, <code>chatterbox</code> or <code>qwen</code>. OmniVoice does not work in it.</p>
+      <h2 id="licence">Use a commercial license</h2>
+      <p>With a <a href="../commercial">commercial license</a> the server can run in <a href="commercial-mode">Commercial mode</a>. That mode needs a voice model that allows it: <code>zonos</code>, <code>dots</code>, <code>voxcpm</code>, <code>chatterbox</code> or <code>qwen</code>. OmniVoice does not work in it.</p>
       <ol class="steps">
         <li>
-          <p>Load the licence file. The command asks before it makes the licence active on this computer. <code>--move</code> means yes, without the question:</p>
-          <pre><code>mimvox-server licence load &lt;file&gt;</code></pre>
+          <p>Load the license file. The command asks before it makes the license active on this computer. <code>--move</code> means yes, without the question:</p>
+          <pre><code>mimvox-server license load &lt;file&gt;</code></pre>
         </li>
         <li>
           <p>Choose the mode. Loading alone does not change it:</p>
-          <pre><code>mimvox-server licence use commercial</code></pre>
+          <pre><code>mimvox-server license use commercial</code></pre>
         </li>
         <li>Start the server, or start it again if it runs. A change applies at the next start.</li>
       </ol>
       <div class="table">
         <table>
           <tr><th>Command</th><th>What it does</th></tr>
-          <tr><td><code>licence status</code></td><td>Prints the chosen mode, then the state of the licence.</td></tr>
-          <tr><td><code>licence use personal</code></td><td>Goes back to Personal mode. The licence stays on the computer. Jobs in the queue that were sent in Commercial mode are made for personal use.</td></tr>
-          <tr><td><code>licence remove</code></td><td>Takes the licence off this computer. Jobs in the queue that were sent in Commercial mode wait until it is on again.</td></tr>
+          <tr><td><code>licence status</code></td><td>Prints the chosen mode, then the state of the license.</td></tr>
+          <tr><td><code>licence use personal</code></td><td>Goes back to Personal mode. The license stays on the computer. Jobs in the queue that were sent in Commercial mode are made for personal use.</td></tr>
+          <tr><td><code>licence remove</code></td><td>Takes the license off this computer. Jobs in the queue that were sent in Commercial mode wait until it is on again.</td></tr>
         </table>
       </div>
       <ul>
         <li>Run these commands as the user that the server runs as, and with the same <code>--data-dir</code>.</li>
-        <li>With Commercial mode chosen, the server does not start without a valid licence. It says why and which commands help, and never goes on in Personal mode by itself.</li>
-        <li>Without the internet it starts if the licence was confirmed on this computer before.</li>
-        <li>A licence is active on one computer at a time. If you move it while the server runs, the server notices only at its next start. Do not make paid work there after the move.</li>
+        <li>With Commercial mode chosen, the server does not start without a valid license. It says why and which commands help, and never goes on in Personal mode by itself.</li>
+        <li>Without the internet it starts if the license was confirmed on this computer before.</li>
+        <li>A license is active on one computer at a time. If you move it while the server runs, the server notices only at its next start. Do not make paid work there after the move.</li>
         <li>Without a suitable voice model, <code>load</code> and <code>use commercial</code> warn you and say how to install one. The server still starts, but cannot speak.</li>
       </ul>
 
-      <h3 id="docker-licence">The licence in Docker</h3>
+      <h3 id="docker-licence">The license in Docker</h3>
       <ol class="steps">
         <li>In <code>compose.yaml</code>, add a voice model that Commercial mode can use, for example <code>MIMVOX_COMPONENTS: omnivoice,voxcpm</code>, and run <code>docker compose up -d</code>.</li>
         <li>
           <p>In the same folder, load the file, choose the mode and start the server again:</p>
-          <pre><code>docker compose run --rm -v "&lt;full path of the file&gt;:/tmp/licence.mvxlic:ro" mimvox mimvox-server licence load /tmp/licence.mvxlic
-docker compose run --rm mimvox mimvox-server licence use commercial
+          <pre><code>docker compose run --rm -v "&lt;full path of the file&gt;:/tmp/license.mvxlic:ro" mimvox mimvox-server license load /tmp/license.mvxlic
+docker compose run --rm mimvox mimvox-server license use commercial
 docker compose restart</code></pre>
         </li>
       </ol>
       <ul>
         <li><strong>The file cannot be read.</strong> The user in the container has the id 1000. On Linux, run <code>chmod a+r &lt;file&gt;</code> if the file belongs to another user.</li>
         <li>
-          <p><strong>The server does not start because the licence is used on another computer.</strong> Take it back with the first command, or go on without it with the second. Then run <code>docker compose restart</code>.</p>
-          <pre><code>docker compose run --rm mimvox mimvox-server licence use commercial --move</code></pre>
-          <pre><code>docker compose run --rm mimvox mimvox-server licence use personal</code></pre>
+          <p><strong>The server does not start because the license is used on another computer.</strong> Take it back with the first command, or go on without it with the second. Then run <code>docker compose restart</code>.</p>
+          <pre><code>docker compose run --rm mimvox mimvox-server license use commercial --move</code></pre>
+          <pre><code>docker compose run --rm mimvox mimvox-server license use personal</code></pre>
         </li>
         <li>
-          <p><strong>The volume holds the licence.</strong> A new container with the same volume keeps it. A copy of the volume carries the licence too, so do not share one. In a copy that is meant for another computer, run:</p>
-          <pre><code>docker compose run --rm mimvox mimvox-server licence remove</code></pre>
+          <p><strong>The volume holds the license.</strong> A new container with the same volume keeps it. A copy of the volume carries the license too, so do not share one. In a copy that is meant for another computer, run:</p>
+          <pre><code>docker compose run --rm mimvox mimvox-server license remove</code></pre>
         </li>
       </ul>
-      <details class="fold"><summary>The licence without compose</summary>
+      <details class="fold"><summary>The license without compose</summary>
         <p>Give the volume or folder that the server has. For <code>load</code>, add the file before the name of the image:</p>
-        <pre><code>docker run --rm -it -v mimvox:/data -v "&lt;full path of the file&gt;:/tmp/licence.mvxlic:ro" \
-  ghcr.io/tarpetos/mimvox mimvox-server licence load /tmp/licence.mvxlic
-docker run --rm -it -v mimvox:/data ghcr.io/tarpetos/mimvox mimvox-server licence use commercial</code></pre>
+        <pre><code>docker run --rm -it -v mimvox:/data -v "&lt;full path of the file&gt;:/tmp/license.mvxlic:ro" \
+  ghcr.io/tarpetos/mimvox mimvox-server license load /tmp/license.mvxlic
+docker run --rm -it -v mimvox:/data ghcr.io/tarpetos/mimvox mimvox-server license use commercial</code></pre>
       </details>
 
       <h2 id="problems">When the server does not start</h2>
@@ -296,7 +296,7 @@ docker run --rm -it -v mimvox:/data ghcr.io/tarpetos/mimvox mimvox-server licenc
   <div class="bar">
     <a href="./">All topics</a>
     <a href="../">Mimvox</a>
-    <a href="../commercial">Commercial licence</a>
+    <a href="../commercial">Commercial license</a>
     <a href="../privacy">Privacy</a>
     <a href="https://github.com/tarpetos/mimvox">GitHub</a>
     <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>

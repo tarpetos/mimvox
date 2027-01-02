@@ -17,7 +17,7 @@ from mimvox_engine import (
     config,
     design,
     i18n,
-    licence,
+    licensing,
     pathcheck,
     reflang,
     server,
@@ -96,12 +96,12 @@ def refusal(fn, *args):
 
 
 def is_about(error, label):
-    return (error.reason, error.message) == ("commercial", i18n.t("licence.model", model=label))
+    return (error.reason, error.message) == ("commercial", i18n.t("license.model", model=label))
 
 
 def test_commercial_never_picks_a_blocked_model(all_installed):
     spoken = backends.languages()
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     for lang in spoken:
         picked = backends.for_language(lang)
         assert picked is None or picked.name not in BLOCKED
@@ -109,9 +109,9 @@ def test_commercial_never_picks_a_blocked_model(all_installed):
     assert "omnivoice" not in [b.name for b in backends.selectable()]
 
 
-def test_a_language_is_recognised_that_no_model_here_may_read(ctx, monkeypatch, tmp_path):
+def test_a_language_is_recognized_that_no_model_here_may_read(ctx, monkeypatch, tmp_path):
     only(monkeypatch)
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     assert not backends.languages()
     monkeypatch.setattr(textlang, "detect", lambda text, among, sure=0.5: "da" if "da" in among else None)
     danish = "Tågen letter langsomt over de stille bakker, og solen står op."
@@ -128,7 +128,7 @@ def test_personal_mode_picks_as_before(all_installed):
 
 
 def test_asking_for_omnivoice_by_name_says_why(all_installed, ctx):
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     for error in (
         refusal(tts.speech_language, {"language": "en", "model": "omnivoice"}),
         refusal(tts.speech_language, {"language": "uk", "model": "omnivoice"}),
@@ -146,7 +146,7 @@ def test_omnivoice_refuses_to_speak_even_when_called_directly(all_installed, tmp
 
     for b in (OMNIVOICE, HOLOS):
         monkeypatch.setattr(b, "_client", Client())
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     params = SynthParams(out_path=tmp_path / "a.wav")
     assert is_about(refusal(OMNIVOICE.synthesize, "Hi", "en", "ref.wav", params), "OmniVoice")
     assert is_about(refusal(OMNIVOICE.design, "Hi", "en", "male", tmp_path / "a.wav"), "OmniVoice")
@@ -161,7 +161,7 @@ def test_a_blocked_model_is_not_loaded_at_start(all_installed, monkeypatch):
         raise AssertionError("the model was loaded")
 
     monkeypatch.setattr(OMNIVOICE, "_call", loaded)
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     asyncio.run(OMNIVOICE.load(all_installed))
     asyncio.run(HOLOS.load(all_installed))
     assert (OMNIVOICE.status(), HOLOS.status()) == ("missing", "missing")
@@ -187,7 +187,7 @@ def test_a_blocked_model_is_not_warmed_up(ctx, monkeypatch):
     data.voice("anna").mkdir(parents=True)
     (data.voice("anna") / "voice.json").write_text('{"id": "anna", "name": "Anna", "language": "uk"}')
     sf.write(data.reference("anna"), np.zeros(24000, np.float32), 24000)
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
 
     async def run():
         monkeypatch.setattr(tts, "_SETTLED", None)
@@ -205,7 +205,7 @@ def test_a_blocked_model_is_no_fallback_when_the_others_run_short(all_installed,
     for b in clone._ALL:
         monkeypatch.setattr(b, "ran_short", True)
     assert backends.for_language("en") is OMNIVOICE
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     assert backends.for_language("en") in clone._ALL
 
 
@@ -214,12 +214,12 @@ def test_turned_off_parts_are_remembered_across_modes(tmp_path, monkeypatch):
     file = tmp_path / components.FILE
     file.write_text('{"off": ["training"]}')
     before = file.read_bytes()
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     components.load(tmp_path)
     assert components.off("training") and components.off("omnivoice") and components.off("ukrainian")
     assert components.turned_off() == ["training"]
     assert components.blocked("omnivoice") and not components.blocked("training")
-    licence.load(None)
+    licensing.load(None)
     components.load(tmp_path)
     assert components.off("training") and not components.off("omnivoice") and not components.blocked("omnivoice")
     assert file.read_bytes() == before
@@ -227,13 +227,13 @@ def test_turned_off_parts_are_remembered_across_modes(tmp_path, monkeypatch):
 
 def test_components_set_still_keeps_one_usable_model(ctx, monkeypatch):
     only(monkeypatch, "voxcpm")
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     error = refusal(components.components_set, ctx, {"id": "voxcpm", "on": False})
     assert error.message == i18n.t("components.one_model_stays")
     assert not (ctx.data_dir / components.FILE).exists()
     asyncio.run(components.components_set(ctx, {"id": "training", "on": False}))
     assert json.loads((ctx.data_dir / components.FILE).read_text()) == {"off": ["training"]}
-    licence.load(None)
+    licensing.load(None)
     assert asyncio.run(components.components_set(ctx, {"id": "voxcpm", "on": False}))["off"] == ["training", "voxcpm"]
 
 
@@ -246,7 +246,7 @@ def test_whisper_still_hears_a_clip(all_installed, monkeypatch):
             return {"language": "en"}
 
     monkeypatch.setattr(OMNIVOICE, "_ensure_client", lambda runtime: Client())
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     asyncio.run(OMNIVOICE.load(all_installed))
     assert asyncio.run(OMNIVOICE.inspect("clip.wav")) == "en"
     assert asked == ["inspect"]
@@ -255,24 +255,24 @@ def test_whisper_still_hears_a_clip(all_installed, monkeypatch):
 def test_workers_get_no_ukrainian_stress_dictionary(monkeypatch):
     monkeypatch.setenv("MIMVOX_STRESS_AUTO", "all")
     assert workerproc.child_env()["MIMVOX_STRESS_AUTO"] == "all"
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     assert workerproc.child_env()["MIMVOX_STRESS_AUTO"] == ""
 
 
 def test_stress_marks_are_refused_with_the_reason(ctx):
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     assert is_about(refusal(tts.text_stress, ctx, {"text": "Привіт"}), "HolosTTS")
 
 
 def test_a_design_take_is_not_read_again_by_a_blocked_model(ctx, tmp_path):
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     stressed = design._exact_stress(ctx, config.data_dir(ctx), "Привіт", tmp_path / "a.wav", tmp_path / "b.wav")
     assert asyncio.run(stressed) is False
 
 
 def test_a_missing_model_is_answered_with_one_that_can_be_used(ctx, monkeypatch):
     only(monkeypatch)
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     errors = {
         lang: refusal(tts.speech_language, {"language": lang, "model": "auto"}).message for lang in ("uk", "he", "be")
     }
@@ -292,7 +292,7 @@ def test_a_missing_model_is_answered_with_one_that_can_be_used(ctx, monkeypatch)
 
 def test_the_answer_is_in_the_language_of_the_client(ctx, monkeypatch):
     only(monkeypatch)
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
 
     async def ask():
         i18n.set_language("uk")
@@ -304,13 +304,13 @@ def test_the_answer_is_in_the_language_of_the_client(ctx, monkeypatch):
 
 def test_no_model_is_advised_where_none_may_be_used(ctx, monkeypatch):
     monkeypatch.setattr(native, "clips", dict)
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     error = refusal(design._designer, "auto", "uk")
     assert "Ukrainian" in error.message and "Modules" not in error.message and "OmniVoice" not in error.message
 
 
 def test_a_model_that_cannot_design_is_answered_without_blocked_ones(ctx):
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     message = refusal(design._designer, "chatterbox", "en").message
     assert "VoxCPM2" in message and "OmniVoice" not in message
 
@@ -321,7 +321,7 @@ def test_warming_a_voice_without_a_usable_model_names_one(ctx, monkeypatch):
     data.voice("anna").mkdir(parents=True)
     (data.voice("anna") / "voice.json").write_text('{"id": "anna", "name": "Anna", "language": "be"}')
     sf.write(data.reference("anna"), np.zeros(24000, np.float32), 24000)
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     error = refusal(tts.voices_warm, ctx, {"id": "anna"})
     assert error.code == "not_ready" and "dots.tts" in error.message
 
@@ -334,7 +334,7 @@ def test_hello_says_the_mode_and_what_it_leaves_out(ctx, monkeypatch):
     assert personal["components_off"] == ["ukrainian", "zonos"]
     was = next(m for m in personal["speech_models"] if m["id"] == "omnivoice")
 
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     hello = server.hello_info(ctx)
     assert (hello["commercial"], hello["licence"]) == (True, "MVX-0427193")
     assert hello["components_blocked"] == ["omnivoice", "ukrainian"]
@@ -347,7 +347,7 @@ def test_hello_says_the_mode_and_what_it_leaves_out(ctx, monkeypatch):
 
 def test_a_blocked_model_the_user_turned_off_is_not_offered(ctx, monkeypatch):
     monkeypatch.setattr(components, "_off", {"omnivoice"})
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     hello = server.hello_info(ctx)
     assert hello["components_blocked"] == ["omnivoice", "ukrainian"] and hello["components_off"] == []
     assert hello["speech_models_blocked"] == []
@@ -357,18 +357,18 @@ SERVE = ["serve", "--runtime", "r.toml", "--data-dir", "d"]
 
 
 @pytest.mark.parametrize("number", ["0", "-5", "1048576", "abc", "", "1_000", "4.2", "４２"])
-def test_an_invalid_licence_number_ends_serve(number, capsys, monkeypatch):
+def test_an_invalid_license_number_ends_serve(number, capsys, monkeypatch):
     monkeypatch.setattr(server.memguard, "enter_scope", lambda: pytest.fail("the engine started"))
     with pytest.raises(SystemExit) as e:
         server.main([*SERVE, f"--commercial={number}"])
     assert e.value.code == 2 and "1048575" in capsys.readouterr().err
-    assert not licence.commercial()
+    assert not licensing.commercial()
 
 
 @pytest.mark.parametrize(
     ("args", "number"), [([], 0), (["--commercial", "1"], 1), (["--commercial", "1048575"], 1048575)]
 )
-def test_serve_takes_the_licence_number(args, number, monkeypatch):
+def test_serve_takes_the_license_number(args, number, monkeypatch):
     class Started(Exception):
         pass
 
@@ -378,7 +378,7 @@ def test_serve_takes_the_licence_number(args, number, monkeypatch):
     monkeypatch.setattr(server.memguard, "enter_scope", started)
     with pytest.raises(Started):
         server.main([*SERVE, *args])
-    assert licence.number() == number
+    assert licensing.number() == number
 
 
 # Where a voice comes from
@@ -419,7 +419,7 @@ def check(ctx, voice):
 
 def is_refused(ctx, voice):
     error = refusal(voices.check_commercial, config.data_dir(ctx), voice["id"])
-    return (error.code, error.reason, error.message) == ("bad_request", "personal_voice", i18n.t("licence.voice"))
+    return (error.code, error.reason, error.message) == ("bad_request", "personal_voice", i18n.t("license.voice"))
 
 
 def described(ctx, voice):
@@ -435,7 +435,7 @@ def test_a_voice_designed_with_omnivoice_is_refused(ctx):
     assert voice["not_commercial"] is True and voice["origin_unknown"] is False
     assert meta_of(ctx, voice)["designed_by"] == "omnivoice"
     check(ctx, voice)
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     assert is_refused(ctx, voice)
 
 
@@ -443,7 +443,7 @@ def test_a_voice_designed_with_voxcpm_is_allowed(ctx):
     voice = voice_from(ctx, take(ctx, "voxcpm"))
     assert voice["not_commercial"] is False and voice["origin_unknown"] is False
     assert meta_of(ctx, voice)["designed_by"] == "voxcpm"
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     check(ctx, voice)
 
 
@@ -452,7 +452,7 @@ def test_a_recorded_voice_is_allowed(ctx, tmp_path):
     recorded = voices.voices_create(ctx, {"name": "Me"})["voice"]
     assert recorded["origin_unknown"] is False
     add(ctx, recorded, 1, clip(tmp_path / "part.wav"))
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     for voice in (by_clip, recorded):
         assert described(ctx, voice)["not_commercial"] is False and described(ctx, voice)["origin_unknown"] is False
         check(ctx, voice)
@@ -461,13 +461,13 @@ def test_a_recorded_voice_is_allowed(ctx, tmp_path):
 def test_a_personal_result_used_as_a_sample_is_refused(ctx, tmp_path):
     voice = voice_from(ctx, personal_result(tmp_path / "result.wav"))
     assert voice["not_commercial"] is True and meta_of(ctx, voice)["designed_by"] == "unknown"
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     assert is_refused(ctx, voice)
 
 
-def test_a_result_made_under_a_licence_is_allowed_as_a_sample(ctx, tmp_path):
+def test_a_result_made_under_a_license_is_allowed_as_a_sample(ctx, tmp_path):
     voice = voice_from(ctx, clip(tmp_path / "result.wav", ai_generated=audio_util.ai_tag(NUMBER)))
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     check(ctx, voice)
 
 
@@ -505,7 +505,7 @@ def test_one_recording_that_is_not_commercial_refuses_the_voice_until_it_is_remo
     add(ctx, voice, 1, clip(tmp_path / "me.wav"))
     add(ctx, voice, 2, personal_result(tmp_path / "result.wav"))
     assert described(ctx, voice)["not_commercial"] is True
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     assert is_refused(ctx, voice)
     store.dataset_remove(ctx, {"voice_id": voice["id"], "part_index": 2})
     assert described(ctx, voice)["not_commercial"] is False
@@ -606,7 +606,7 @@ def test_an_older_voice_is_refused_in_commercial_mode_until_its_origin_is_told(c
     assert described(ctx, voice)["origin_unknown"] is True and described(ctx, voice)["not_commercial"] is False
     assert "designed_by" not in meta_of(ctx, voice)
     check(ctx, voice)
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     error = refusal(voices.check_commercial, config.data_dir(ctx), "old")
     assert (error.code, error.reason, error.detail) == ("bad_request", "voice_origin_unknown", "old")
     assert error.message == i18n.t("voices.origin_unknown", voice="Old")
@@ -628,7 +628,7 @@ def test_a_voice_known_to_be_personal_is_not_asked_about(ctx, tmp_path, unreadab
     reference.add_reference(ctx, {"id": voice["id"], "language": "pl", "path": str(clip(tmp_path / "pl.wav"))})
     unreadable_tags(False)
     assert described(ctx, voice)["origin_unknown"] is True
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     assert is_refused(ctx, voice)
 
 
@@ -643,7 +643,7 @@ def test_every_use_of_a_voice_is_refused_in_commercial_mode(ctx, tmp_path, make,
     paused = {"epoch": 1, "total_epochs": 9}
     voices.update_meta(data, vid, lambda m: m.update(training_paused=paused))
     media = str(clip(tmp_path / "talk.wav"))
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
 
     def a_book(**voices_of_it):
         settings = book._settings({"voice_id": own, "language": "en", **voices_of_it})
@@ -682,7 +682,7 @@ def test_a_read_book_makes_no_m4b_with_a_voice_that_commercial_mode_refuses(
     vid = old_voice(ctx)["id"] if make == "old" else voice_from(ctx, take(ctx, "omnivoice"))["id"]
     own = voice_from(ctx, clip(tmp_path / "me.wav"))["id"]
     data = config.data_dir(ctx)
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     started = []
     monkeypatch.setattr(book, "_start", lambda ctx, data, bid, vs, *_: started.append(vs) or "job1")
 
@@ -715,7 +715,7 @@ def test_a_read_book_makes_no_m4b_with_a_model_that_commercial_mode_refuses(ctx,
 
     refused_voice = voice_from(ctx, take(ctx, "omnivoice"))["id"]
     data = config.data_dir(ctx)
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     monkeypatch.setattr(book, "_start", lambda *args: pytest.fail("a job was started"))
     settings = book._settings({"voice_id": refused_voice, "language": "en", "m4b": True})
     chapters = [{"title": "One", "text": "Hi.", "words": 1}]
@@ -738,7 +738,7 @@ def test_a_read_book_makes_no_m4b_with_a_model_that_commercial_mode_refuses(ctx,
     if edited["model"] == "omnivoice":
         assert is_about(as_read, "OmniVoice")
     else:
-        assert as_read.message == i18n.t("licence.no_model", language="XX")
+        assert as_read.message == i18n.t("license.no_model", language="XX")
 
 
 @pytest.mark.parametrize("role", ["narrator", "men", "model"])
@@ -751,7 +751,7 @@ def test_a_voice_named_in_the_request_stands_in_for_a_refused_one_only_in_a_stop
     refused_voice = voice_from(ctx, take(ctx, "omnivoice"))["id"]
     own = voice_from(ctx, clip(tmp_path / "me.wav"))["id"]
     data = config.data_dir(ctx)
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     started = []
     monkeypatch.setattr(book, "_start", lambda ctx, data, bid, vs, *_: started.append(vs) or "job1")
     of_book = {"men": {"voices": {"men": refused_voice}}, "model": {"model": "omnivoice"}}
@@ -794,7 +794,7 @@ def test_a_read_book_goes_on_after_a_reread_with_an_allowed_voice_but_not_with_a
     refused_voice = voice_from(ctx, take(ctx, "omnivoice"))["id"]
     own = voice_from(ctx, clip(tmp_path / "me.wav"))["id"]
     data = config.data_dir(ctx)
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     started = []
     monkeypatch.setattr(book, "_start", lambda ctx, data, bid, vs, *_: started.append(vs) or "job1")
     settings = book._settings({"language": "en", "m4b": True, "voice_id": refused_voice}) | {"model": model}
@@ -856,7 +856,7 @@ def test_a_reread_refused_for_a_voice_leaves_every_file(ctx, tmp_path, make, rea
 
     vid = old_voice(ctx)["id"] if make == "old" else voice_from(ctx, take(ctx, "omnivoice"))["id"]
     own = voice_from(ctx, clip(tmp_path / "me.wav"))["id"]
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     refused = {"voice_id": vid} if role == "narrator" else {"voices": {role: vid}}
     kept = refused if chosen == "kept" else {}
     bid, on_disk = read_book(config.data_dir(ctx), tmp_path, **{"voice_id": own, **kept})
@@ -880,7 +880,7 @@ def test_a_reread_that_could_not_be_read_leaves_every_file(ctx, tmp_path, monkey
     if why == "model missing":
         settings["model"] = "voxcpm"
     if why == "model not allowed":
-        licence.load(NUMBER)
+        licensing.load(NUMBER)
     bid, on_disk = read_book(data, tmp_path, **settings)
     made = book._load(data, bid)[0]
     if why == "model not allowed":
@@ -900,7 +900,7 @@ def test_a_reread_that_could_not_be_read_leaves_every_file(ctx, tmp_path, monkey
         "voice gone": ("not_found", i18n.t("voices.gone")),
         "no recording": ("not_found", i18n.t("book.no_recording")),
         "model missing": ("not_ready", i18n.t("tts.model_not_installed", model="VoxCPM2")),
-        "model not allowed": ("bad_request", i18n.t("licence.model", model="OmniVoice")),
+        "model not allowed": ("bad_request", i18n.t("license.model", model="OmniVoice")),
         "no search": ("not_ready", i18n.t("cast.not_installed")),
     }
     assert (refused.code, refused.message) == expected[why]
@@ -932,7 +932,7 @@ def test_a_refused_resume_changes_nothing_in_the_book(ctx, tmp_path, monkeypatch
     refused_voice = voice_from(ctx, take(ctx, "omnivoice"))["id"]
     own = voice_from(ctx, clip(tmp_path / "me.wav"))["id"]
     data = config.data_dir(ctx)
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     settings = book._settings({"language": "en", "m4b": False, "voice_id": refused_voice if why == "voice" else own})
     settings |= {"model": "omnivoice"} if why == "model" else {}
     chapters = [{"title": f"{i}", "text": "Hi.", "words": 1, "number": None} for i in range(2)]
@@ -1019,7 +1019,7 @@ def test_takes_say_whether_they_can_be_used(ctx):
 @pytest.mark.parametrize(
     ("stored", "said"), [({}, None), ({"licence": None}, None), ({"licence": "MVX-0427193"}, "MVX-0427193")]
 )
-def test_takes_say_under_which_licence_they_were_made(ctx, stored, said):
+def test_takes_say_under_which_license_they_were_made(ctx, stored, said):
     file = take(ctx, "voxcpm").with_name("take.json")
     file.write_text(json.dumps(json.loads(file.read_text()) | stored))
     assert [t["licence"] for t in design.voices_design_takes(ctx, {})["takes"]] == [said]
@@ -1189,7 +1189,7 @@ def test_what_holostts_read_in_a_take_is_not_the_designers(ctx):
     assert origin(ctx, ref) == "voxcpm"
     for tagged in (True, False):
         path = speech if tagged else untagged(speech)
-        assert licence.not_commercial(origin(ctx, path))
+        assert licensing.not_commercial(origin(ctx, path))
         assert voice_from(ctx, path)["not_commercial"] is True
 
 
@@ -1220,7 +1220,7 @@ def test_a_bundle_keeps_that_a_recording_was_not_commercial(ctx, tmp_path):
     assert meta_of(ctx, voice)["designed_by"] == "none" and described(ctx, voice)["not_commercial"] is True
     again = through_a_bundle(ctx, through_a_bundle(ctx, voice))
     assert again["not_commercial"] is True
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     assert is_refused(ctx, again)
     assert voice_from(ctx, clip(tmp_path / "new.wav"), into=again["id"])["not_commercial"] is False
 
@@ -1439,7 +1439,7 @@ def test_a_training_stores_what_the_model_learned_from(ctx, tmp_path):
     applio.mkdir()
     (applio / "core.py").write_text(APPLIO)
     ctx.runtime["paths"]["applio"], ctx.runtime["python"]["rvc"] = str(applio), sys.executable
-    ctx.cancelled = lambda job: False
+    ctx.canceled = lambda job: False
     said = []
     ctx.emit = lambda event, data, job=None: said.append((event, data.get("voice_id")))
 

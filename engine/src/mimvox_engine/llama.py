@@ -38,7 +38,7 @@ class LlmError(Exception):
 NO_ROOM = re.compile(
     r"out of memory|failed to allocate|unable to allocate|alloc_buffer|failed to create context", re.IGNORECASE
 )
-COLOUR = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+COLOR = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 
 
 _given: list[Path | None] = [None]
@@ -217,7 +217,7 @@ class Server:
 
 
 def _plain(line: bytes) -> str:
-    return COLOUR.sub("", line.decode("utf-8", "replace")).rstrip()
+    return COLOR.sub("", line.decode("utf-8", "replace")).rstrip()
 
 
 def larger_than_card(model: Path) -> bool:

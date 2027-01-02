@@ -39,7 +39,7 @@ VOICES = {"en": ("docs/samples/reference.mp3", "Lab en")}
 SPEAK_TEXT = (
     "The kettle had just begun to hum when somebody knocked twice on the kitchen door. "
     "Nobody ever came to the lighthouse in winter, so Gregory put down his cup and listened. "
-    "Outside, the wind pushed long grey waves against the rocks, and the lamp turned slowly above them. "
+    "Outside, the wind pushed long gray waves against the rocks, and the lamp turned slowly above them. "
     "He counted to ten, took the heavy coat from its hook, and opened the door. "
     "A girl with a wet notebook stood on the step and asked whether the ferry had already left. "
     "It had, of course, but there was soup on the stove and a dry chair by the window."
@@ -891,12 +891,12 @@ def paused(host: Host, receiver: Receiver, proxy: Proxy) -> None:
     host.job = host.engine.call("book.resume", id=host.book)["job"]
 
 
-def cancelled(host: Host, receiver: Receiver, proxy: Proxy) -> None:
+def canceled(host: Host, receiver: Receiver, proxy: Proxy) -> None:
     host.made(4, receiver.machine.name)
     t0 = time.monotonic()
     host.engine.call("book.cancel", id=host.book)
     end = host.engine.job_end(host.job, 60)
-    print(f"cancelled after {time.monotonic() - t0:.1f} s: {end['event']}", flush=True)
+    print(f"canceled after {time.monotonic() - t0:.1f} s: {end['event']}", flush=True)
     host.job = host.engine.call("book.resume", id=host.book)["job"]
 
 
@@ -977,7 +977,7 @@ FAULTS: dict[str, Callable[[Host, Receiver, Proxy], None]] = {
     "kill-worker": killed("worker"),
     "late": slow_start,
     "pause": paused,
-    "cancel": cancelled,
+    "cancel": canceled,
     "host-gone": host_gone,
     "new-code": other_code,
     "card-full": card_full,

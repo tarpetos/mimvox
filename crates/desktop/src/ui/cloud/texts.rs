@@ -3,17 +3,17 @@
 use super::desk::Unheard;
 use super::wire;
 use crate::i18n::{grouped, t, tn};
-use crate::ui::licence;
+use crate::ui::license;
 use crate::ui::queue::Kind;
-use mimvox_licence::cloud::Fault;
-use mimvox_licence::cloud::client::Refused;
+use mimvox_license::cloud::Fault;
+use mimvox_license::cloud::client::Refused;
 
 /// Why a job cannot be asked about now; it goes on in the cloud.
 pub(super) fn held(why: &Refused) -> String {
     match why {
         Refused::NotActive => t("cloud.not_active"),
-        Refused::NotALicence => t("cloud.no_licence"),
-        Refused::Revoked => t("licence.revoked"),
+        Refused::NotALicense => t("cloud.no_license"),
+        Refused::Revoked => t("license.revoked"),
         Refused::Closed => t("cloud.closed_now"),
         Refused::Busy => t("cloud.busy"),
         Refused::NoMachine => t("cloud.balance_busy"),
@@ -24,7 +24,7 @@ pub(super) fn held(why: &Refused) -> String {
 
 pub(super) fn unheard(why: &Unheard) -> String {
     match why {
-        Unheard::AnotherLicence => t("cloud.no_licence"),
+        Unheard::AnotherLicense => t("cloud.no_license"),
         Unheard::Refused(why) => held(why),
     }
 }
@@ -51,7 +51,7 @@ pub(super) fn no_files(kind: Kind) -> String {
 
 /// [`fault`] in the words of the kind.
 pub(super) fn failed_as(kind: Kind, said: &Fault) -> String {
-    let is_about_voice = matches!(word(said), Some("personal_voice" | licence::ORIGIN_UNKNOWN));
+    let is_about_voice = matches!(word(said), Some("personal_voice" | license::ORIGIN_UNKNOWN));
     match (kind, said.code.as_str()) {
         (Kind::Train, "bad_request") if !is_about_voice => t("cloud.failed_recordings"),
         (Kind::Train, "not_ready" | "busy" | "no_memory") => t("cloud.failed_card"),
@@ -69,7 +69,7 @@ fn word(fault: &Fault) -> Option<&str> {
 pub(super) fn fault(fault: &Fault) -> String {
     match word(fault) {
         Some("personal_voice") => t("cloud.failed_personal_voice"),
-        Some(licence::ORIGIN_UNKNOWN) => t("licence.origin_refused"),
+        Some(license::ORIGIN_UNKNOWN) => t("license.origin_refused"),
         Some("music_removal_failed" | "music_removal_missing") => t("cloud.failed_music"),
         Some("subtitles_not_burned" | "fonts_missing") => t("cloud.failed_subtitles"),
         Some("native_accent_lost" | "native_accent_missing") => t("cloud.failed_accent"),

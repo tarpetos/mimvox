@@ -296,7 +296,7 @@ impl Track {
         }
     }
 
-    /// Grey while muted.
+    /// Gray while muted.
     pub fn shown_ink(&self, p: Palette) -> Color {
         if self.muted { p.text_faint } else { self.ink(p) }
     }

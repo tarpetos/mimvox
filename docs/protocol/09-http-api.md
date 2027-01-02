@@ -7,7 +7,7 @@ in the installers). Off by default: nothing listens unless `mimvox-server` runs 
 ```
 mimvox-server [--bind 127.0.0.1:8765] [--data-dir DIR] [--require-token] [--max-upload-mb 2048]
 mimvox-server --show-token | token show | token new
-mimvox-server licence load FILE [--move] | status | use commercial|personal [--move] | remove
+mimvox-server license load FILE [--move] | status | use commercial|personal [--move] | remove
 mimvox serve [the same arguments]
 ```
 
@@ -39,66 +39,66 @@ mimvox serve [the same arguments]
   closing the console, the system shutting down) send `shutdown` and exit. On Unix the engine runs in its own process
   group and on Windows without the server's console, so a terminal's Ctrl+C reaches only the server.
 - **Mode.** The server runs its engine in the mode chosen in the data folder, Personal or
-  [Commercial](01-messages.md#commercial-mode) with the number of the licence, for its whole run, engine restarts
+  [Commercial](01-messages.md#commercial-mode) with the number of the license, for its whole run, engine restarts
   included; it logs the mode at start, and `/health` has it (`engine.commercial`, `engine.licence`).
-  - Commercial needs a receipt, signed by the licence server, that the licence is active on this computer. With one the
-    server starts at once and asks the licence server once, beside the start; offline the mode stays. "Used on another
+  - Commercial needs a receipt, signed by the license server, that the license is active on this computer. With one the
+    server starts at once and asks the license server once, beside the start; offline the mode stays. "Used on another
     computer" and "no longer valid" are logged and count from the next start.
-  - When Commercial is chosen and there is no such receipt (lost, damaged, the licence moved or was revoked), the server
-    asks the licence server before it starts, without taking the licence from another computer. Unless the answer is a
-    new receipt, or when the licence file itself is missing or damaged, it does not start: exit code 1, with the reason
-    and the two ways on, a command that brings the licence back or `licence use personal`. It never goes on in Personal
+  - When Commercial is chosen and there is no such receipt (lost, damaged, the license moved or was revoked), the server
+    asks the license server before it starts, without taking the license from another computer. Unless the answer is a
+    new receipt, or when the license file itself is missing or damaged, it does not start: exit code 1, with the reason
+    and the two ways on, a command that brings the license back or `license use personal`. It never goes on in Personal
     mode by itself, and only a command changes the choice. (The app goes on in Personal mode and says so in a banner.)
   - Personal is stored as no file. A stored choice that is damaged or cannot be read, for example because the command ran
     as another user, is not Personal: the server does not start either.
-  - Requests reach a Commercial engine only after its `ready` named this licence (`not_ready` 503 before). An engine that
+  - Requests reach a Commercial engine only after its `ready` named this license (`not_ready` 503 before). An engine that
     says another mode, or ends before its `ready` in Commercial mode, ends the server with exit code 1.
   - A Commercial engine whose `ready` has no `speech_models` still runs (voice conversion, training, transcription
     and translation need none), with a warning on stderr: the models Commercial mode can use, and how to install one
-    or turn it on. `licence load` and `licence use commercial` give the same warning from runtime.toml's `[setup]`
+    or turn it on. `license load` and `license use commercial` give the same warning from runtime.toml's `[setup]`
     `components`.
-- **Licence commands.** They change the files in `<data>/licence` (written with mode 0600 on Unix) and say so in plain
+- **License commands.** They change the files in `<data>/licence` (written with mode 0600 on Unix) and say so in plain
   English; exit code 0, 1 with the reason on stderr, or 2 for a wrong command line. A server or app that is running
   applies the change at its next start. Run them as the user the server runs as, with its `--data-dir` or `MIMVOX_DATA`:
   the files belong to that user and the device id is in that user's settings folder. A command that the server advises
   names the folder when one of the two was given.
   - In the Docker image the settings folder is in the volume too (`XDG_CONFIG_HOME=/data/config`), so a new container
-    with the same volume is the same computer for the licence. A copy of the volume carries the licence and the device
-    id too: do not share one, and run `licence remove` in a copy that is meant for another computer.
+    with the same volume is the same computer for the license. A copy of the volume carries the license and the device
+    id too: do not share one, and run `license remove` in a copy that is meant for another computer.
   - After a refusal the container is not running, so `docker exec` does not work. In the image the advised commands are,
     in the folder of `compose.yaml`:
 
     ```
-    docker compose run --rm mimvox mimvox-server licence use commercial --move
-    docker compose run --rm mimvox mimvox-server licence use personal
-    docker compose run --rm -v "<full path of the file>:/tmp/licence.json:ro" mimvox mimvox-server licence load /tmp/licence.json
+    docker compose run --rm mimvox mimvox-server license use commercial --move
+    docker compose run --rm mimvox mimvox-server license use personal
+    docker compose run --rm -v "<full path of the file>:/tmp/license.json:ro" mimvox mimvox-server license load /tmp/license.json
     ```
 
     Without compose, with the volume or folder the server has in place of `mimvox:/data`:
 
     ```
-    docker run --rm -v mimvox:/data ghcr.io/tarpetos/mimvox mimvox-server licence use commercial --move
-    docker run --rm -v mimvox:/data ghcr.io/tarpetos/mimvox mimvox-server licence use personal
-    docker run --rm -it -v mimvox:/data -v "<full path of the file>:/tmp/licence.json:ro" ghcr.io/tarpetos/mimvox mimvox-server licence load /tmp/licence.json
+    docker run --rm -v mimvox:/data ghcr.io/tarpetos/mimvox mimvox-server license use commercial --move
+    docker run --rm -v mimvox:/data ghcr.io/tarpetos/mimvox mimvox-server license use personal
+    docker run --rm -it -v mimvox:/data -v "<full path of the file>:/tmp/license.json:ro" ghcr.io/tarpetos/mimvox mimvox-server license load /tmp/license.json
     ```
 
     The image's user has the id 1000 and must be able to read the file: the mount keeps the file's own
     rights, so on Linux give them with `chmod a+r <file>` if it belongs to another user.
-  - `load` checks the file, then asks the licence server to make the licence active on this computer; what was stored
-    stays until the server agrees. A licence works on one computer at a time, so the other one goes back to Personal
+  - `load` checks the file, then asks the license server to make the license active on this computer; what was stored
+    stays until the server agrees. A license works on one computer at a time, so the other one goes back to Personal
     mode: `load` asks first, and without a terminal it needs `--move`. It does not change the mode.
-  - `status` prints the chosen mode on the first line, `personal` or `commercial`, then the state of the licence if there
-    is one. For a Commercial mode without a valid receipt it says why, and that the server asks the licence server first
-    or, without a licence file, does not start. A choice that cannot be read is an error. It asks no server.
-  - `use commercial` needs a loaded licence and asks the server; offline the stored receipt is enough. When another
-    computer uses the licence it asks as `load` does, or takes `--move`. `use personal` keeps the licence.
-  - `remove` deletes the licence and its receipt from this computer and goes to Personal mode. Jobs of the queue that were
-    sent in Commercial mode wait for a licence then, see [The queue](#the-queue); `use personal` lets them go on.
-  - One program at a time asks the licence server or runs `use` or `remove` (a lock beside the device id), so an older
-    answer never replaces a newer one and no licence comes back after `remove`. A question waits up to 10 s, then counts
+  - `status` prints the chosen mode on the first line, `personal` or `commercial`, then the state of the license if there
+    is one. For a Commercial mode without a valid receipt it says why, and that the server asks the license server first
+    or, without a license file, does not start. A choice that cannot be read is an error. It asks no server.
+  - `use commercial` needs a loaded license and asks the server; offline the stored receipt is enough. When another
+    computer uses the license it asks as `load` does, or takes `--move`. `use personal` keeps the license.
+  - `remove` deletes the license and its receipt from this computer and goes to Personal mode. Jobs of the queue that were
+    sent in Commercial mode wait for a license then, see [The queue](#the-queue); `use personal` lets them go on.
+  - One program at a time asks the license server or runs `use` or `remove` (a lock beside the device id), so an older
+    answer never replaces a newer one and no license comes back after `remove`. A question waits up to 10 s, then counts
     as offline; `use` and `remove` wait up to 12 s, then fail. `use personal` and `remove` do without the lock when its
     file cannot be opened.
-  - A build without a licence key has no commercial mode: `status` prints `personal`, the other commands fail, and the
+  - A build without a license key has no commercial mode: `status` prints `personal`, the other commands fail, and the
     server runs in Personal mode.
 - **Stopping it from another program.** Send what a terminal would, so the engine gets `shutdown` and `engine.lock`
   is freed before the server exits with code 0 (within about 8 s): on Unix SIGTERM to its pid; on Windows start it
@@ -148,7 +148,7 @@ status: `bad_request` 400, `not_found` 404, `busy` 409, `not_ready` 503, `no_mem
 The same rules as the app apply. Only your own voice or one whose owner gave explicit permission may be cloned
 ([README](../../README.md), [DISCLAIMER.md](../../DISCLAIMER.md)). What is made in Personal mode is for non-commercial use
 only, whichever model speaks; the OmniVoice weights are CC BY-NC 4.0 in any case. What is made in
-[Commercial mode](01-messages.md#commercial-mode) may be used commercially under its licence, and the engine then
+[Commercial mode](01-messages.md#commercial-mode) may be used commercially under its license, and the engine then
 refuses OmniVoice and everything else that is for non-commercial use only.
 
 ## The queue
@@ -169,31 +169,31 @@ the others. The queue starts one job at a time, in the order they came.
   that error ends it; for as long as it takes while the engine's `models` show the pause for a training). Any other error is answered at once, or ends the job at its turn, a `busy` without a `reason`
   too (this very book is being read). At most 100 jobs wait; one more is `busy` with the reason `queue`. While no engine
   runs, a job still joins the others, unless the saved queue has not been read since the program started: `not_ready`.
-- **Without the commercial licence.** A job sent in [Commercial mode](01-messages.md#commercial-mode) is not made as
-  personal because the licence is gone. When the app fell back to Personal mode (the licence moved, was revoked or removed,
-  is not confirmed, or the engine refused the mode), or mimvox-server runs after such a fall or after `licence remove`,
+- **Without the commercial license.** A job sent in [Commercial mode](01-messages.md#commercial-mode) is not made as
+  personal because the license is gone. When the app fell back to Personal mode (the license moved, was revoked or removed,
+  is not confirmed, or the engine refused the mode), or mimvox-server runs after such a fall or after `license remove`,
   the job waits, also after a restart, and is made once Commercial mode is on again. The jobs behind it go on, and it does
   not count in their `ahead`. It holds only what makes speech: not `redub.transcribe`, `redub.tracks`, `redub.tracks_export`,
   `redub.dub` with `review`, `redub.render` with `subtitles`, `book.cast`, `train.*`, `video.export`, `watermark.read` and
-  `voices.reference_from_media`. When the user chose Personal mode, in the app or with `licence use personal`, it is made
-  in that mode. A request of `/v1/audio` does not wait for the licence: the change of the mode ends the engine, and the
+  `voices.reference_from_media`. When the user chose Personal mode, in the app or with `license use personal`, it is made
+  in that mode. A request of `/v1/audio` does not wait for the license: the change of the mode ends the engine, and the
   request with it.
 - **A book that the cloud reads for the app.** While that lasts its chapters are not read here: a `book.resume` of it, or a
-  `book.start` with its `ref`, waits in the queue without holding others up, as a job without the licence does, with the
+  `book.start` with its `ref`, waits in the queue without holding others up, as a job without the license does, with the
   reason `cloud`. Without `queue`, and for `book.reread`, the answer is `busy` with that reason.
 - **When it is tried.** After an event that may have freed the engine, else every 10 s.
 - **`GET /queue`** -> `{"paused","items":[{"job","method","added","state":"waiting"|"running","title"}]}`, oldest first;
   `added` is in Unix seconds, `title` the start of the text (300 characters) or the file's name. A job the engine took
   at once is listed under the engine's id while it runs; `"was":"job-5"` is that id after the engine ended and the job
-  got its `queue-N`. The next engine gives `job-5` to another job. An item that waits for the licence has
+  got its `queue-N`. The next engine gives `job-5` to another job. An item that waits for the license has
   `"reason":"licence"`, one whose book the cloud reads `"reason":"cloud"`, and a `message` that says it.
-- **`DELETE /queue/{job}`** -> `{"cancelled":true}`: takes a waiting job out; one that runs is cancelled by its method's
+- **`DELETE /queue/{job}`** -> `{"cancelled":true}`: takes a waiting job out; one that runs is canceled by its method's
   `*.cancel` and ends with its own event. 404 when it is not in the queue.
 - **Events**, all with the job's `queue-N`:
 
   | Event | |
   | --- | --- |
-  | `queue.waiting` | `{"ahead"}`, when it joins, and again when the engine ended during the job. Then with `"was":"job-5"` for a job that had not waited: from now on `queue-N` is its id. Again with `"reason":"licence"` or `"cloud"` and a `message` when the job begins to wait for the licence or the cloud, and without them when it no longer does |
+  | `queue.waiting` | `{"ahead"}`, when it joins, and again when the engine ended during the job. Then with `"was":"job-5"` for a job that had not waited: from now on `queue-N` is its id. Again with `"reason":"licence"` or `"cloud"` and a `message` when the job begins to wait for the license or the cloud, and without them when it no longer does |
   | `queue.started` | the engine's answer without `job`, before the first event of the job |
   | `queue.done` | the engine's answer without `job`, for a method that made nothing (`job` null: `book.cast` of speakers found before, `book.start` of a finished book) or whose answer is its result (`voices.design`). It ends the job, with no `queue.started` before it |
   | `queue.error` | `{"code","message","reason"?,"detail"?}`: it could not start, was taken out (`cancelled`), or does not go on after the end of its engine (`internal`). It ends the job |

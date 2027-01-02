@@ -13,33 +13,33 @@ import numpy as np
 import soundfile as sf
 from scipy.signal import resample_poly
 
-from . import licence
+from . import licensing
 
 OUT_SR = 44100
-AI_TAG = "AI-generated with Mimvox"  # the start of every tag: a licence follows after a comma
+AI_TAG = "AI-generated with Mimvox"  # the start of every tag: a license follows after a comma
 UNREAD_TAG = "Mimvox: the origin of this sound is not known"  # of a copy made from a file whose tags were not read
-# Several have a word of their own: 0.12 and older read such a tag as Personal, never as one licence's.
-_LICENCE = re.compile(r", (?:licence (MVX-\d{7})|licences (MVX-\d{7}(?:, MVX-\d{7})++))(?!\d)")
+# Several have a word of their own: 0.12 and older read such a tag as Personal, never as one license's.
+_LICENSE = re.compile(r", (?:licence (MVX-\d{7})|licences (MVX-\d{7}(?:, MVX-\d{7})++))(?!\d)")
 
 
 def ai_tag(made_under: int | Iterable[int] | None = None) -> str:
-    """The tag for the licence or licences ``made_under`` (0 or none: Personal), None for the one in use now."""
-    found = licence.numbers(licence.number() if made_under is None else made_under)
-    return f"{AI_TAG}, licence{'s' * (len(found) > 1)} {licence.label(*found)}" if found else AI_TAG
+    """The tag for the license or licenses ``made_under`` (0 or none: Personal), None for the one in use now."""
+    found = licensing.numbers(licensing.number() if made_under is None else made_under)
+    return f"{AI_TAG}, licence{'s' * (len(found) > 1)} {licensing.label(*found)}" if found else AI_TAG
 
 
 def is_ai_tag(comment: str | None) -> bool:
     return comment == AI_TAG or str(comment).startswith(AI_TAG + ",")
 
 
-def tag_licences(comment: str | None) -> tuple[int, ...]:
+def tag_licenses(comment: str | None) -> tuple[int, ...]:
     """Empty: Personal, or not a tag."""
-    found = _LICENCE.search(comment or "") if is_ai_tag(comment) else None
-    return licence.numbers(found[1] or found[2]) if found else ()
+    found = _LICENSE.search(comment or "") if is_ai_tag(comment) else None
+    return licensing.numbers(found[1] or found[2]) if found else ()
 
 
 def tag_text(ai_generated: bool | str) -> str | None:
-    """True: the tag of the licence in use. A string: that tag, kept from a file."""
+    """True: the tag of the license in use. A string: that tag, kept from a file."""
     return ai_generated if isinstance(ai_generated, str) else ai_tag() if ai_generated else None
 
 

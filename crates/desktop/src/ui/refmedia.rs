@@ -57,7 +57,7 @@ pub struct MediaState {
     clear_req: Option<u64>,
     pub job: Option<String>,
     pub picking: bool,
-    pub cancelling: bool,
+    pub canceling: bool,
     /// `file` is 1-based.
     pub files: usize,
     pub file: usize,
@@ -185,7 +185,7 @@ fn start(s: &mut AppState, paths: Vec<FullPath>) {
 fn cancel(s: &mut AppState) {
     let Some(job) = m(s).job.clone() else { return };
     if shell::request(s, "voices.media_cancel", json!({ "job": job })).is_some() {
-        m(s).cancelling = true;
+        m(s).canceling = true;
     }
 }
 
@@ -297,7 +297,7 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
                 let st = m(s);
                 st.phase = Phase::Idle;
                 st.job = None;
-                st.cancelling = false;
+                st.canceling = false;
                 let (applied, lang_code) = (o.applied, o.language.clone());
                 st.outcome = Some(o);
                 s.voices.refclip.mark_stale();
@@ -319,10 +319,10 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
                 let st = m(s);
                 st.phase = Phase::Idle;
                 st.job = None;
-                st.cancelling = false;
+                st.canceling = false;
                 st.skipped = skipped;
                 if code == "cancelled" {
-                    shell::toast(s, Tone::Neutral, t("refmedia.cancelled"));
+                    shell::toast(s, Tone::Neutral, t("refmedia.canceled"));
                 } else {
                     m(s).error = Some(text);
                 }
@@ -336,7 +336,7 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
             if st.busy() {
                 st.phase = Phase::Idle;
                 st.job = None;
-                st.cancelling = false;
+                st.canceling = false;
                 st.error = Some(t("refclip.engine_stopped"));
             }
         }
@@ -374,7 +374,7 @@ fn stage_label(stage: &str) -> String {
         "decode" => t("refmedia.stage_decode"),
         "separate" => t("refmedia.stage_separate"),
         "combine" => t("refmedia.stage_combine"),
-        "analyse" => t("refmedia.stage_analyse"),
+        "analyse" => t("refmedia.stage_analyze"),
         "apply" => t("refmedia.stage_apply"),
         _ => t("refmedia.stage_start"),
     }
@@ -505,7 +505,7 @@ pub fn block(s: &AppState, p: &Palette, info: &VoiceInfo, has_pool: bool) -> El 
         } else {
             tn("refmedia.files", st.files as u64, &[])
         };
-        let label = if st.cancelling { t("refmedia.cancelling") } else { stage_label(&st.stage) };
+        let label = if st.canceling { t("refmedia.canceling") } else { stage_label(&st.stage) };
         c = c.child(
             col()
                 .key("refmedia-run")
@@ -535,7 +535,7 @@ pub fn block(s: &AppState, p: &Palette, info: &VoiceInfo, has_pool: bool) -> El 
                                 .ghost()
                                 .small()
                                 .key("refmedia-cancel")
-                                .disabled(st.cancelling || st.job.is_none())
+                                .disabled(st.canceling || st.job.is_none())
                                 .on_press(cancel)
                                 .build(*p),
                         ),

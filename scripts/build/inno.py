@@ -18,14 +18,14 @@ from stage_resources import fetch
 REPO = Path(__file__).absolute().parents[2]
 ICON_PNG = REPO / "tools" / "release" / "icons" / "icon_512x512.png"
 ICON_ICO = REPO / "tools" / "release" / "icons" / "icon.ico"
-LICENCE_ICO = REPO / "tools" / "release" / "icons" / "licence.ico"
+LICENSE_ICO = REPO / "tools" / "release" / "icons" / "license.ico"
 FONT_BOLD = REPO / "crates" / "desktop" / "assets" / "fonts" / "NotoSans-Bold.ttf"
 FONT_REGULAR = REPO / "crates" / "desktop" / "assets" / "fonts" / "NotoSans-Regular.ttf"
 
 APP = "Mimvox"
 BINARY = "mimvox.exe"
-LICENCE_EXT = ".mvxlic"  # EXTENSION in crates/licence/src/doc.rs
-LICENCE_CLASS = "Mimvox.Licence"
+LICENSE_EXT = ".mvxlic"  # EXTENSION in crates/licence/src/doc.rs
+LICENSE_CLASS = "Mimvox.Licence"
 PUBLISHER = "tarpetos"
 URL = "https://github.com/tarpetos/mimvox"
 TAGLINE = "Your voice, any text"
@@ -63,14 +63,14 @@ SMALL_SIZES = (58, 77, 97, 116, 124, 143, 159)
 DWMWA_CAPTION_COLOR = 35
 
 
-def rgb(colour: str) -> tuple[int, int, int]:
-    value = colour.lstrip("#")
+def rgb(color: str) -> tuple[int, int, int]:
+    value = color.lstrip("#")
     return int(value[0:2], 16), int(value[2:4], 16), int(value[4:6], 16)
 
 
-def colorref(colour: str) -> str:
+def colorref(color: str) -> str:
     """``#RRGGBB`` as a Pascal COLORREF literal (blue, green, red)."""
-    r, g, b = rgb(colour)
+    r, g, b = rgb(color)
     return f"${b:02X}{g:02X}{r:02X}"
 
 
@@ -87,11 +87,11 @@ def draw_banner(width: int, height: int, out: Path) -> None:
             pixels[x, y] = row
     image = base.convert("RGBA")
 
-    def field(colour: str, cx: float, cy: float, rx: float, ry: float, alpha: int) -> None:
+    def field(color: str, cx: float, cy: float, rx: float, ry: float, alpha: int) -> None:
         nonlocal image
         layer = Image.new("RGBA", (width, height), (0, 0, 0, 0))
         box = (round((cx - rx) * width), round((cy - ry) * height), round((cx + rx) * width), round((cy + ry) * height))
-        ImageDraw.Draw(layer).ellipse(box, fill=(*rgb(colour), alpha))
+        ImageDraw.Draw(layer).ellipse(box, fill=(*rgb(color), alpha))
         image = Image.alpha_composite(image, layer.filter(ImageFilter.GaussianBlur(width * 0.16)))
 
     field(AURORA_ICE, 0.0, 0.04, 0.7, 0.2, 92)
@@ -631,7 +631,7 @@ begin
   end;
   if not AskWhatToRemove() then
   begin
-    Log('Cancelled: nothing is removed');
+    Log('Canceled: nothing is removed');
     Result := False;
     exit;
   end;
@@ -792,22 +792,22 @@ def iss(
         "",
         "[Files]",
         f'Source: "{stage}\\*"; DestDir: "{{app}}"; Flags: recursesubdirs createallsubdirs ignoreversion',
-        f'Source: "{LICENCE_ICO}"; DestDir: "{{app}}"; Flags: ignoreversion',
+        f'Source: "{LICENSE_ICO}"; DestDir: "{{app}}"; Flags: ignoreversion',
         "",
         "[Icons]",
         f'Name: "{{group}}\\{APP}"; Filename: "{{app}}\\{BINARY}"; Check: StartMenuWanted',
         f'Name: "{{autodesktop}}\\{APP}"; Filename: "{{app}}\\{BINARY}"; Check: DesktopWanted',
         "",
         "[Registry]",
-        # A double click on a licence file starts the app with the file as its argument (crates/desktop/src/main.rs).
+        # A double click on a license file starts the app with the file as its argument (crates/desktop/src/main.rs).
         *(
             f'Root: HKA; Subkey: "Software\\Classes\\{key}"; ValueType: string; ValueName: "{name}"; '
             f'ValueData: "{data}"; Flags: {flags}'
             for key, name, data, flags in (
-                (LICENCE_EXT, "", LICENCE_CLASS, "uninsdeletevalue uninsdeletekeyifempty"),
-                (LICENCE_CLASS, "", f"{APP} licence", "uninsdeletekey"),
-                (f"{LICENCE_CLASS}\\DefaultIcon", "", f"{{app}}\\{LICENCE_ICO.name}", "uninsdeletekey"),
-                (f"{LICENCE_CLASS}\\shell\\open\\command", "", f'""{{app}}\\{BINARY}"" ""%1""', "uninsdeletekey"),
+                (LICENSE_EXT, "", LICENSE_CLASS, "uninsdeletevalue uninsdeletekeyifempty"),
+                (LICENSE_CLASS, "", f"{APP} license", "uninsdeletekey"),
+                (f"{LICENSE_CLASS}\\DefaultIcon", "", f"{{app}}\\{LICENSE_ICO.name}", "uninsdeletekey"),
+                (f"{LICENSE_CLASS}\\shell\\open\\command", "", f'""{{app}}\\{BINARY}"" ""%1""', "uninsdeletekey"),
             )
         ),
         "",
@@ -852,11 +852,11 @@ def iss(
         "",
         "procedure PaintTitleBar(Handle: HWND);",
         "var",
-        "  Colour: Cardinal;",
+        "  Color: Cardinal;",
         "begin",
-        f"  Colour := {colorref(BG_TOP)};",
+        f"  Color := {colorref(BG_TOP)};",
         "  try",
-        f"    DwmSetWindowAttribute(Handle, {DWMWA_CAPTION_COLOR}, Colour, 4);",
+        f"    DwmSetWindowAttribute(Handle, {DWMWA_CAPTION_COLOR}, Color, 4);",
         "  except",
         "  end;",
         "end;",
@@ -868,7 +868,7 @@ def iss(
         .split("\n"),
         "procedure InitializeWizard;",
         "begin",
-        "  { The app's palette: the header strip is smoked glass, titles in the text colour, the rest dimmer. }",
+        "  { The app's palette: the header strip is smoked glass, titles in the text color, the rest dimmer. }",
         f"  WizardForm.MainPanel.Color := {colorref(GLASS)};",
         f"  WizardForm.PageNameLabel.Font.Color := {colorref(TEXT)};",
         f"  WizardForm.PageDescriptionLabel.Font.Color := {colorref(TEXT_DIM)};",
@@ -901,7 +901,7 @@ def iss(
         f"    StartMenuCheck.Checked := FileExists(ExpandConstant('{{autoprograms}}\\{APP}\\{APP}.lnk'));",
         "  end;",
         "",
-        "  { The progress bar in the app's colours (the style's own is green): a well and an accent fill. }",
+        "  { The progress bar in the app's colors (the style's own is green): a well and an accent fill. }",
         "  BarTrack := TBitmapImage.Create(WizardForm);",
         "  BarTrack.Parent := WizardForm.InstallingPage;",
         "  BarTrack.SetBounds(WizardForm.ProgressGauge.Left, WizardForm.ProgressGauge.Top,",

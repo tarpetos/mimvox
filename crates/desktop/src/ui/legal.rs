@@ -9,7 +9,7 @@ use rune::{El, col, row, text};
 
 pub(super) const PRIVACY: &str = "https://hevlich.com/mimvox/privacy";
 pub(super) const SUPPORT: &str = "https://hevlich.com/mimvox/app-store-support";
-const TERMS: &str = "Licence.txt";
+const TERMS: &str = "License.txt";
 const NOTICES: &str = "Notices.txt";
 
 fn page(p: Palette, key: &'static str, title: String, url: &'static str) -> El {

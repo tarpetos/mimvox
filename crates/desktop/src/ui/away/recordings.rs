@@ -3,7 +3,7 @@
 use super::fetch::AI_TAG;
 use super::pack::Stamp;
 use crate::engine::path::FullPath;
-use mimvox_licence::cloud::wav_ms;
+use mimvox_license::cloud::wav_ms;
 use std::fs::File;
 use std::io::{self, Read, Seek, SeekFrom};
 use std::path::Path;
@@ -16,7 +16,7 @@ const LARGEST_LIST: usize = 1 << 20;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Refusal {
     TooMany,
-    /// Speech that Mimvox made without a commercial licence.
+    /// Speech that Mimvox made without a commercial license.
     Personal,
     Unreadable,
 }
@@ -84,15 +84,15 @@ pub fn measure(data: &FullPath, voice: &str) -> Recordings {
     measured
 }
 
-/// The engine names the licences of commercial speech after the words.
+/// The engine names the licenses of commercial speech after the words.
 fn is_personal(comment: &str) -> bool {
     let Some(rest) = comment.strip_prefix(AI_TAG) else { return false };
-    let licences = rest.strip_prefix(", licence ").or_else(|| rest.strip_prefix(", licences "));
-    let is_licence = |label: &str| {
+    let licenses = rest.strip_prefix(", licence ").or_else(|| rest.strip_prefix(", licences "));
+    let is_license = |label: &str| {
         let number = label.strip_prefix("MVX-").filter(|digits| digits.len() == 7);
         number.and_then(|digits| digits.parse().ok()).is_some_and(|number: u32| (1..1 << 20).contains(&number))
     };
-    !licences.is_some_and(|labels| labels.split(", ").all(is_licence))
+    !licenses.is_some_and(|labels| labels.split(", ").all(is_license))
 }
 
 fn comments(wav: &Path) -> io::Result<Vec<String>> {

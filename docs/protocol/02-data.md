@@ -165,7 +165,7 @@ the quick check, and only then delete the old directory.
                                              #  "training_paused", see Pause and resume; "designed_by", "designed_by_user"?, "clips_designed_by"?,
                                              #  "trained_on"?, "recordings_designed_by"?, "origin_unread"?, see Where a voice comes from)
 <data>/voices/<voice_id>/reference.wav       # the 15-20 s clip the speech model copies tempo and manner from (picked by dataset.add/remove, or by voices.set_reference)
-<data>/voices/<voice_id>/dataset/part<N>.wav # recorded parts (N from 1), trimmed and normalised
+<data>/voices/<voice_id>/dataset/part<N>.wav # recorded parts (N from 1), trimmed and normalized
 <data>/voices/<voice_id>/original/part<N>.wav # a part's recording while dataset/part<N>.wav holds it without background noise (dataset.clean)
 <data>/voices/<voice_id>/clean/part<N>.wav   # a part's copy without background noise while dataset/part<N>.wav holds the recording again
 <data>/voices/<voice_id>/dataset/meta.json   # per-part quality results, speaking rate, candidate reference windows, the chosen reference,
@@ -288,7 +288,7 @@ the quick check, and only then delete the old directory.
                                              #  with an unknown "method", or that does not parse, is written back as it was.
                                              #  "next_id" stays above every id given in this folder
 <data>/api-queue.unreadable.json             # an api-queue.json that could not be read (damaged, or of a newer version), set aside
-<data>/licence/                              # written by the app and mimvox-server, mode 0600 on Unix: "licence", "receipt" (the licence
+<data>/licence/                              # written by the app and mimvox-server, mode 0600 on Unix: "licence", "receipt" (the license
                                              #  server's last answer), "mode" ("commercial", no file for Personal), and "lost", an empty
                                              #  file beside no "mode": Commercial mode ended without the user choosing Personal
 <data>/engine.lock                           # OS file lock held by the app or mimvox-server while its engine runs (and by the engine on Unix), and for a

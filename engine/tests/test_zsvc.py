@@ -71,15 +71,15 @@ def test_a_long_recording_is_cut_at_its_pauses(worker):
     assert worker._windows(recording[: rate * 5]) == [(0, rate * 5)]
 
 
-def test_a_conversion_cancelled_in_its_last_window_ends_there(worker, monkeypatch):
-    cancelled = []
+def test_a_conversion_canceled_in_its_last_window_ends_there(worker, monkeypatch):
+    canceled = []
 
     def check_cancel():
-        if cancelled:
+        if canceled:
             raise InterruptedError
 
     def inference(**_kwargs):
-        cancelled.append(True)
+        canceled.append(True)
         wav = MagicMock()
         wav.squeeze().float().cpu().numpy.return_value = np.ones(worker.SR, np.float32)
         return wav, None

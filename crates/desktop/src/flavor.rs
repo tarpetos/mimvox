@@ -2,9 +2,9 @@
 compile_error!("the App Store build cannot update itself: build it with `--no-default-features --features appstore`");
 #[cfg(all(feature = "appstore", feature = "receivers"))]
 compile_error!("the App Store build works on one computer: build it with `--no-default-features --features appstore`");
-#[cfg(all(feature = "appstore", feature = "licence-dev"))]
-compile_error!("`licence-dev` is not allowed in the App Store build");
+#[cfg(all(feature = "appstore", feature = "license-dev"))]
+compile_error!("`license-dev` is not allowed in the App Store build");
 #[cfg(feature = "appstore")]
-const _: () = assert!(!mimvox_licence::PUBLIC_KEYS.is_empty(), "without a key no licence number is ever accepted");
+const _: () = assert!(!mimvox_license::PUBLIC_KEYS.is_empty(), "without a key no license number is ever accepted");
 
 pub const APP_STORE: bool = cfg!(feature = "appstore");

@@ -3,7 +3,7 @@ use super::*;
 use crate::engine::path::FullPath;
 use crate::i18n::{Lang, set_for_thread};
 use crate::ui::components::{Button, has_icon};
-use mimvox_licence::cloud::{Balance, Recipe, Supply};
+use mimvox_license::cloud::{Balance, Recipe, Supply};
 use rune::Cx;
 use rune::runtime::{Env, Runtime};
 use serde_json::{Value, json};
@@ -233,8 +233,8 @@ pub fn asks_in_the_menu(rt: &mut Runtime<AppState>, key: &str) {
         ["Mimvox does not know whether a model made this voice. Answer the question, then choose the cloud."]
     );
     click(rt, &format!("{key}-origin"));
-    assert!(!said(rt, "licence-origin-no").is_empty() && said(rt, &format!("{key}-here")).is_empty());
-    click(rt, "licence-origin-no");
+    assert!(!said(rt, "license-origin-no").is_empty() && said(rt, &format!("{key}-here")).is_empty());
+    click(rt, "license-origin-no");
     assert!(said(rt, &format!("{key}-note")).is_empty() && said(rt, &format!("{key}-origin")).is_empty());
     let row = said(rt, &format!("{key}-cloud-0"));
     assert!(row.get(1).is_some_and(|cost| cost.ends_with("credits")), "{row:?}");
@@ -254,7 +254,7 @@ fn sent(s: &AppState) -> usize {
 
 const CLOUD: Where = Where::Cloud { tier: 0 };
 
-fn price(s: &mut AppState) -> &mut mimvox_licence::cloud::Price {
+fn price(s: &mut AppState) -> &mut mimvox_license::cloud::Price {
     &mut s.cloud.prices.as_mut().unwrap().rows[0]
 }
 
@@ -366,7 +366,7 @@ fn an_open_question_about_a_voice_that_is_gone_does_not_keep_the_menu_shut() {
     s.shell.voices.push(shell::VoiceInfo { id: "old".into(), origin_unknown: true, ..Default::default() });
     chooser(&mut s).choosing = true;
     let is_open = |s: &AppState| s.cloud.screen.chooser.menu(s, Palette::new(), order(s).as_ref(), None).is_some();
-    assert!(licence::asks_origin(&mut s, "old", licence::Pick::Nothing) && !is_open(&s));
+    assert!(license::asks_origin(&mut s, "old", license::Pick::Nothing) && !is_open(&s));
     s.shell.voices.retain(|voice| voice.id != "old");
     assert!(is_open(&s));
 }
@@ -540,7 +540,7 @@ fn a_refused_send_says_why_and_opens_the_menu_again() {
 fn a_refused_send_opens_no_menu_where_there_is_no_choice() {
     let gone: fn(&mut AppState) = |s| s.cloud.screen.order = None;
     let model: fn(&mut AppState) = |s| s.cloud.screen.order.as_mut().unwrap().model = "auto".into();
-    let mode: fn(&mut AppState) = |s| crate::ui::licence::demo(s, true, false);
+    let mode: fn(&mut AppState) = |s| crate::ui::license::demo(s, true, false);
     for change in [gone, model, mode] {
         let mut s = chosen();
         change(&mut s);
@@ -581,7 +581,7 @@ fn the_menu_says_why_the_cloud_makes_no_offer() {
 fn without_an_order_or_the_cloud_there_is_no_chip_and_no_press_is_ignored() {
     let gone: fn(&mut AppState) = |s| s.cloud.screen.order = None;
     let model: fn(&mut AppState) = |s| s.cloud.screen.order.as_mut().unwrap().model = "auto".into();
-    let mode: fn(&mut AppState) = |s| crate::ui::licence::demo(s, true, false);
+    let mode: fn(&mut AppState) = |s| crate::ui::license::demo(s, true, false);
     let closed: fn(&mut AppState) = super::super::demo_closed;
     for change in [gone, model, mode, closed] {
         let mut s = unchosen();
@@ -855,7 +855,7 @@ fn what_a_press_may_send_does_not_outlast_what_it_was_for() {
     let consent: fn(&mut AppState) = |s| s.cloud.prices.as_mut().unwrap().consent = 2;
     let credits: fn(&mut AppState) = |s| price(s).per_million = vec![30_000; 3];
     let gone: fn(&mut AppState) = |s| s.cloud.prices = None;
-    let mode: fn(&mut AppState) = |s| crate::ui::licence::demo(s, true, false);
+    let mode: fn(&mut AppState) = |s| crate::ui::license::demo(s, true, false);
     let place: fn(&mut AppState) = |s| {
         let order = order(s);
         pick(s, chooser, order.as_ref(), Where::Here);

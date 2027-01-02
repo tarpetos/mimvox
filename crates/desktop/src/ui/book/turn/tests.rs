@@ -497,13 +497,13 @@ fn a_paused_book_hears_what_became_of_it() {
 
 #[test]
 fn a_book_begun_in_one_mode_does_not_go_on_in_the_other() {
-    for (licence, commercial) in [(None, true), (Some("MVX-0000001".to_owned()), false)] {
+    for (license, commercial) in [(None, true), (Some("MVX-0000001".to_owned()), false)] {
         let mut s = two();
         event(&mut s, "book.paused", json!({ "id": BOOK, "status": "paused" }));
         begun(&mut s, "dick-1");
         event(&mut s, "book.done", json!({ "id": "dick-1", "audio_s": 60.0 }));
-        crate::ui::licence::demo(&mut s, true, commercial);
-        s.book.recent = vec![BookSummary { id: BOOK.into(), status: "paused".into(), licence, ..Default::default() }];
+        crate::ui::license::demo(&mut s, true, commercial);
+        s.book.recent = vec![BookSummary { id: BOOK.into(), status: "paused".into(), license, ..Default::default() }];
         let id = s.queue.items[0].id;
         let why = cannot_go_on(&s, &s.queue.items[0]).unwrap();
         s.queue.go_on(id);
@@ -638,7 +638,7 @@ fn a_begun_book_is_not_read_on_without_the_model_it_keeps() {
 }
 
 #[test]
-fn a_waiting_book_whose_model_was_removed_is_held_and_can_still_be_cancelled() {
+fn a_waiting_book_whose_model_was_removed_is_held_and_can_still_be_canceled() {
     for step in [Step::Resume, Step::Add, Step::Reread] {
         let mut s = paused_without_its_model(true);
         s.queue.items.clear();
@@ -712,7 +712,7 @@ fn the_book_screen_calls_a_paused_book_paused() {
     assert_eq!(draft_status(&s).0, t("book.status_interrupted"));
     let mut s = paused();
     stop(&mut s, "cancel");
-    assert!(!keys(s).iter().any(|k| k == "book-resume"), "a cancelled book is not paused");
+    assert!(!keys(s).iter().any(|k| k == "book-resume"), "a canceled book is not paused");
 }
 
 /// The engine is stopped, and the draft of a book it read a part of is opened.
@@ -1282,15 +1282,15 @@ fn a_book_stopped_while_its_m4b_is_made_is_finished_by_both_buttons() {
 fn resume_sends_no_voice_that_commercial_mode_does_not_allow() {
     for press in [Screen::Speak, Screen::Queue] {
         let mut s = paused_by_anna();
-        crate::ui::licence::demo(&mut s, true, true);
+        crate::ui::license::demo(&mut s, true, true);
         s.shell.voices.iter_mut().for_each(|v| v.not_commercial = v.id == "boris");
-        s.book.project.as_mut().unwrap().licence = Some("MVX-0000001".into());
+        s.book.project.as_mut().unwrap().license = Some("MVX-0000001".into());
         s.shell.asked = Some(Vec::new());
         assert_eq!(read_blocker(&s), None);
         s.shell.active_voice = Some("boris".into());
         let (said, caption, s) = both(s, Some(press));
-        assert!(said.contains(&t("licence.choose_voice")), "{said:?}");
-        assert!(caption.contains(&t("licence.choose_voice")), "{caption}");
+        assert!(said.contains(&t("license.choose_voice")), "{said:?}");
+        assert!(caption.contains(&t("license.choose_voice")), "{caption}");
         assert_eq!((made_by_resume(&s), states(&s)), (vec![], vec![("Moby", Status::Paused)]));
     }
 }
@@ -1340,7 +1340,7 @@ fn a_resume_keeps_the_character_voices_that_the_engine_keeps() {
 }
 
 #[test]
-fn a_cancelled_book_with_chapters_read_names_another_voice_too() {
+fn a_canceled_book_with_chapters_read_names_another_voice_too() {
     let bar = |read: u32, active: &str| {
         let mut s = paused_by_anna();
         let b = s.book.project.as_mut().unwrap();
@@ -1360,7 +1360,7 @@ fn a_cancelled_book_with_chapters_read_names_another_voice_too() {
 }
 
 #[test]
-fn a_book_started_with_character_voices_has_them_when_it_is_cancelled() {
+fn a_book_started_with_character_voices_has_them_when_it_is_canceled() {
     let mut s = app();
     read_book(&mut s);
     let id = s.queue.items[0].id;
@@ -1384,7 +1384,7 @@ fn the_row_counts_the_computers_and_the_book_screen_lists_them() {
     for (n, (stage, counts, lists)) in stages.into_iter().enumerate() {
         let mut s = AppState::default();
         receivers::scene_queue_books(&mut s);
-        crate::ui::licence::demo(&mut s, true, true);
+        crate::ui::license::demo(&mut s, true, true);
         stage(&mut s.book);
         assert_eq!(computers(&s).is_some(), counts, "{n}");
         s.screen = Screen::Speak;
@@ -1666,8 +1666,8 @@ fn commercial_mode_reads_no_book_again_with_a_personal_voice() {
     for (who, choose) in chosen {
         for (personal, status) in [(true, "done"), (true, "paused"), (false, "done")] {
             let mut s = read_by_anna(status);
-            crate::ui::licence::demo(&mut s, true, true);
-            s.book.project.as_mut().unwrap().licence = Some("MVX-0000001".into());
+            crate::ui::license::demo(&mut s, true, true);
+            s.book.project.as_mut().unwrap().license = Some("MVX-0000001".into());
             s.shell.active_voice = Some("anna".into());
             choose(&mut s);
             s.shell.voices.iter_mut().for_each(|v| v.not_commercial = personal && v.id == "boris");
@@ -1738,12 +1738,12 @@ fn a_refused_reread_says_why_and_leaves_the_book_as_it_was() {
 
 #[test]
 fn a_book_of_the_other_mode_is_not_read_again() {
-    for (licence, commercial) in [(None, true), (Some("MVX-0000001".to_owned()), false)] {
+    for (license, commercial) in [(None, true), (Some("MVX-0000001".to_owned()), false)] {
         let mut s = by_boris("done");
-        crate::ui::licence::demo(&mut s, true, commercial);
+        crate::ui::license::demo(&mut s, true, commercial);
         s.shell.active_voice = Some("boris".into());
         s.screen = Screen::Speak;
-        s.book.project.as_mut().unwrap().licence = licence;
+        s.book.project.as_mut().unwrap().license = license;
         assert_eq!(all_again(s), None, "{commercial}");
     }
 }
@@ -1852,9 +1852,9 @@ fn a_book_deleted_before_the_turn_of_its_chapter_fails_it() {
 fn a_book_begun_in_one_mode_is_not_read_again_in_the_other() {
     let mut s = reads_moby();
     again(&mut s, 0);
-    crate::ui::licence::demo(&mut s, true, true);
+    crate::ui::license::demo(&mut s, true, true);
     done(&mut s);
-    assert_eq!((states(&s)[1].1, s.queue.items[1].error.clone()), (Status::Failed, Some(t("licence.why_made"))));
+    assert_eq!((states(&s)[1].1, s.queue.items[1].error.clone()), (Status::Failed, Some(t("license.why_made"))));
 }
 
 #[test]
@@ -1920,7 +1920,7 @@ fn a_chapter_read_again_has_the_number_of_the_chapter_list() {
 }
 
 #[test]
-fn neighbouring_chapters_to_read_again_are_said_as_one() {
+fn neighboring_chapters_to_read_again_are_said_as_one() {
     let said = |list: &[u32]| again_said(Some(list), 9);
     for (list, wanted) in [(&[1, 2, 3, 4, 7, 9, 10][..], "1–4, 7, 9, 10"), (&[3], "3"), (&[3, 6, 9], "3, 6, 9")] {
         assert_eq!(said(list), tf("queue.reread", &[("chapters", &wanted)]));
@@ -2047,8 +2047,8 @@ fn cancel_names_what_else_it_stops_and_resume_leaves_that_in_the_queue() {
         } else {
             event(&mut s, "book.error", json!({ "id": BOOK, "code": "cancelled", "message": "x" }));
         }
-        assert_eq!(toasts(&s), [tf("book.cancelled_also", &[("what", &named)])], "paused: {paused_first}");
-        let rows = [&new, &chapter].map(|what| format!("{} · {what}", t("book.status_cancelled")));
+        assert_eq!(toasts(&s), [tf("book.canceled_also", &[("what", &named)])], "paused: {paused_first}");
+        let rows = [&new, &chapter].map(|what| format!("{} · {what}", t("book.status_canceled")));
         assert_eq!(stopped(&s)[1..], rows);
         s.book.draft.as_mut().unwrap().chapters[0].include = false;
         s.book.project.as_mut().unwrap().status = "cancelled".into();

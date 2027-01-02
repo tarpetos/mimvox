@@ -19,13 +19,13 @@ PIECES = 200
 
 
 class Timbre:
-    """Remembers how bright each voice was, and brings its next piece slowly towards the median."""
+    """Remembers how bright each voice was, and brings its next piece slowly toward the median."""
 
     def __init__(self) -> None:
         self._heard: dict[object, deque[Floats]] = {}
 
     def even(self, x: Floats, sr: int, voice: Steps, key: object) -> Floats:
-        """The mono ``x`` with its voiced sounds from 2 to 12 kHz towards the earlier pieces of ``key``. ``voice``: the
+        """The mono ``x`` with its voiced sounds from 2 to 12 kHz toward the earlier pieces of ``key``. ``voice``: the
         steps of 10 ms that hold voice. Consonants without voice, breaths and pauses stay as they are."""
         if len(x) < SIZE or not voice.any():
             return x

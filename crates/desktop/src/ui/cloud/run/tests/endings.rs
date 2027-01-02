@@ -7,7 +7,7 @@ const KINDS: [&str; 5] = ["text", "split", "dub", "book", "training"];
 
 type End = fn(&mut Stage, u64, &View);
 
-fn is_cancelled_with(t: &mut Stage, id: u64, answer: Result<View, Refused>) {
+fn is_canceled_with(t: &mut Stage, id: u64, answer: Result<View, Refused>) {
     cancel(&mut t.s, id);
     t.fake.views.borrow_mut().push_back(answer);
     t.run(At::Word(id));
@@ -15,14 +15,14 @@ fn is_cancelled_with(t: &mut Stage, id: u64, answer: Result<View, Refused>) {
 
 /// Every way an item ends without having put its result in place. The view lists all that was made.
 const ENDS: [(&str, End); 13] = [
-    ("cancelled", |t, id, _| is_cancelled_with(t, id, Ok(View { returned: 10, ..view(State::Cancelled, 9) }))),
-    ("cancelled after all", |t, id, all| {
-        is_cancelled_with(t, id, Ok(View { state: State::Cancelled, seq: 9, ..all.clone() }));
+    ("cancelled", |t, id, _| is_canceled_with(t, id, Ok(View { returned: 10, ..view(State::Canceled, 9) }))),
+    ("canceled after all", |t, id, all| {
+        is_canceled_with(t, id, Ok(View { state: State::Canceled, seq: 9, ..all.clone() }));
     }),
-    ("not found", |t, id, _| is_cancelled_with(t, id, Err(Refused::NotFound))),
-    ("revoked", |t, id, _| is_cancelled_with(t, id, Err(Refused::Revoked))),
-    ("another licence", |t, id, _| {
-        another_licence(t);
+    ("not found", |t, id, _| is_canceled_with(t, id, Err(Refused::NotFound))),
+    ("revoked", |t, id, _| is_canceled_with(t, id, Err(Refused::Revoked))),
+    ("another license", |t, id, _| {
+        another_license(t);
         cancel(&mut t.s, id);
     }),
     ("unknown", |t, _, _| t.hears(Ok(vec![]))),
@@ -55,7 +55,7 @@ const ENDS: [(&str, End); 13] = [
     ("given up", |t, id, _| {
         give_up(&mut t.s, id, "No.".into());
         t.settle();
-        t.fake.views.borrow_mut().push_back(Ok(view(State::Cancelled, 9)));
+        t.fake.views.borrow_mut().push_back(Ok(view(State::Canceled, 9)));
         t.run(At::Word(id));
     }),
     ("fails", |t, id, _| {
@@ -133,12 +133,12 @@ fn goes_on(t: &mut Stage, id: u64) {
     }
 }
 
-/// The server is asked again once the licence is here again.
-fn waits_for_its_licence(t: &mut Stage, id: u64) {
+/// The server is asked again once the license is here again.
+fn waits_for_its_license(t: &mut Stage, id: u64) {
     let away = t.away(id);
     assert_eq!((t.item(id).status, away.held.as_deref()), (Status::Running, Some(HERE_NO_MORE)));
-    books::licence_is(t, "demo");
-    t.hears(Ok(vec![view(State::Cancelled, 9)]));
+    books::license_is(t, "demo");
+    t.hears(Ok(vec![view(State::Canceled, 9)]));
     goes_on(t, id);
 }
 
@@ -168,9 +168,9 @@ fn no_ending_loses_a_result_that_is_here() {
                 let said = format!("{kind}, {name}, full {is_full}, saved {is_saved}");
                 end(&mut t, id, &all);
                 goes_on(&mut t, id);
-                if kind == "book" && name == "another licence" {
+                if kind == "book" && name == "another license" {
                     assert!(is_here(paid(&t, id)), "{said}");
-                    waits_for_its_licence(&mut t, id);
+                    waits_for_its_license(&mut t, id);
                 }
                 if !is_here(paid(&t, id)) {
                     lost.push(format!("{said}: {:?}, not all of it is here", t.item(id).status));
@@ -208,7 +208,7 @@ fn a_held_ending_is_removed_only_after_a_yes() {
         t.may_place(false);
         t.hears(Ok(vec![all]));
         t.steps();
-        another_licence(&mut t);
+        another_license(&mut t);
         cancel(&mut t.s, id);
         goes_on(&mut t, id);
         let whole = paid(&t, id).0;
@@ -244,12 +244,12 @@ fn a_file_that_was_cut_off_before_a_restart_says_so_though_nothing_is_listed() {
             t.may_place(true);
             end(&mut t, id, &all);
             goes_on(&mut t, id);
-            if kind == "book" && name == "another licence" {
-                waits_for_its_licence(&mut t, id);
+            if kind == "book" && name == "another license" {
+                waits_for_its_license(&mut t, id);
             }
             let error = t.item(id).error.clone().unwrap_or_default();
             assert!(error.contains(CUT_OFF), "{kind}, {name}: {:?} {error}", t.item(id).status);
-            let goes_on = name == "another licence" && kind != "book";
+            let goes_on = name == "another license" && kind != "book";
             assert_eq!(error.contains(GOES_ON), goes_on, "{kind}, {name}: {error}");
             assert!(!t.away(id).unreported && t.count("received") == 0, "{kind}, {name}");
         }

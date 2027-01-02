@@ -23,5 +23,5 @@ def test_number_zero_is_not_flat():
 
 @pytest.mark.parametrize("number", [-1, marknumber.COUNT])
 def test_a_number_outside_the_range_is_refused(number):
-    with pytest.raises(ValueError, match="licence number"):
+    with pytest.raises(ValueError, match="license number"):
         marknumber.signs(number)

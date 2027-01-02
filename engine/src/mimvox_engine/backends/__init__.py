@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .. import components, licence, marks
+from .. import components, licensing, marks
 from ..i18n import t
 from ..registry import EngineError
 from . import names
@@ -71,15 +71,15 @@ class TtsBackend(abc.ABC):
         raise EngineError("bad_request", f"{self.label} cannot make a voice from a description")
 
     def blocked(self) -> bool:
-        """Its own licence forbids the commercial use the engine runs for."""
+        """Its own license forbids the commercial use the engine runs for."""
         return components.blocked(self.component or self.name)
 
     def personal_only(self) -> bool:
-        return (self.component or self.name) in licence.BLOCKED
+        return (self.component or self.name) in licensing.BLOCKED
 
     def check_allowed(self) -> None:
         if self.blocked():
-            raise EngineError("bad_request", t("licence.model", model=self.label), reason="commercial")
+            raise EngineError("bad_request", t("license.model", model=self.label), reason="commercial")
 
     def status(self) -> str:
         """``missing`` for a blocked model too."""
@@ -180,7 +180,7 @@ def quality(backend: TtsBackend) -> dict[str, str]:
 
 
 def design_readers(backend: TtsBackend) -> dict[str, TtsBackend]:
-    """Language -> the model that reads it in a voice ``backend`` designs, installed or not; none the licence blocks."""
+    """Language -> the model that reads it in a voice ``backend`` designs, installed or not; none the license blocks."""
     found = {lang: backend.designers(lang) for lang in sorted(names.NAMES)}
     return {lang: ms[-1] for lang, ms in found.items() if ms and not any(m.blocked() for m in ms[1:])}
 
@@ -252,17 +252,17 @@ def advice(lang: str, design: bool = False) -> str | None:
         return t("tts.model_must_be_named", model=unmeasured.label)
     if failed := next((b for b in all_backends() if b.failed() and lang in b.languages), None):
         return t("tts.model_not_started", model=failed.label)
-    if not licence.commercial():
+    if not licensing.commercial():
         return None
     usable = [b for b in all_backends() if b.name != "holos" and not b.blocked()]
     best = best_designers(usable, lang) if design else best_first(usable, lang)
     language = names.name(lang)
     if not best:
-        return t("licence.no_design", language=language) if design else t("licence.no_model", language=language)
+        return t("license.no_design", language=language) if design else t("license.no_model", language=language)
     if design:
         needed = " + ".join(b.label for b in missing_designers(best[0], lang))
-        return t("licence.install_design", model=needed or best[0].label, language=language)
-    return t("licence.install", model=best[0].label, language=language)
+        return t("license.install_design", model=needed or best[0].label, language=language)
+    return t("license.install", model=best[0].label, language=language)
 
 
 def _builtin() -> None:

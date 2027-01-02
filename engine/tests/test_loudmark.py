@@ -94,7 +94,7 @@ def test_every_number_in_a_join_is_found_where_it_is():
     ]
 
 
-def test_long_speech_under_one_licence_is_one_mark():
+def test_long_speech_under_one_license_is_one_mark():
     x = loudmark.add(voice(700), loudmark.SR, NUMBER)
     x[200 * loudmark.SR : 230 * loudmark.SR] = voice(30, seed=3)  # nothing to hear it by for a while
     assert find(x) == [(NUMBER, 0, pytest.approx(700, abs=8))]
@@ -105,7 +105,7 @@ NEAR = [387447, 897879, 625021, 895398, 797815]
 
 
 @pytest.mark.parametrize("seconds", [60, 610])
-def test_speech_of_several_licences_never_gives_a_number_near_them_all(one_speed, seconds):
+def test_speech_of_several_licenses_never_gives_a_number_near_them_all(one_speed, seconds):
     x = np.concatenate([loudmark.add(voice(7, seed=i), loudmark.SR, NEAR[i % 5]) for i in range(seconds // 7)])
     window = loudmark.read(x)
     assert window.number == 895351
@@ -146,7 +146,7 @@ def test_the_search_takes_no_speed_for_a_mark_that_could_be_two_numbers(monkeypa
     [
         ((9, 10.0, 3.0, 5.0), True),
         ((9, 4.9, 3.0, 5.0), False),  # the most without a mark
-        ((9, 10.0, 1.2, 5.0), False),  # the most of a wrong number in speech of one licence
+        ((9, 10.0, 1.2, 5.0), False),  # the most of a wrong number in speech of one license
         ((9, 10.0, 3.0, 1.9), False),  # the most of a wrong number in speech of several
     ],
 )

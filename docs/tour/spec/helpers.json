@@ -35,18 +35,18 @@
             {
               "sel": "n~Other computers with Mimvox can make.*",
               "name": "What is sent",
-              "what": "The texts to speak and the voice go there over an encrypted connection and are deleted there afterwards. Whoever runs that computer can read what is worked on there: use one you trust, and only a voice whose owner agrees.",
+              "what": "The texts to speak and the voice go there over an encrypted connection and are deleted there afterward. Whoever runs that computer can read what is worked on there: use one you trust, and only a voice whose owner agrees.",
               "more": "helpers#sent"
             },
             {
               "sel": "receivers-address",
               "name": "Address or code",
-              "what": "Paste the line that the helper shows, or type its code. Other computers need the commercial licence here, with Commercial mode on.",
+              "what": "Paste the line that the helper shows, or type its code. Other computers need the commercial license here, with Commercial mode on.",
               "go": "helpers-add"
             },
             {
               "sel": "receivers-add",
-              "what": "Adds the computer to the list and connects to it. It is grey while the field is empty.",
+              "what": "Adds the computer to the list and connects to it. It is gray while the field is empty.",
               "more": "helpers#set-up"
             }
           ]
@@ -99,12 +99,12 @@
                 ]
               ],
               "name": "Use the other graphics card too",
-              "what": "Shown when this computer runs Windows or Linux and has another NVIDIA card. It needs no address and no licence, and works in Personal mode too.",
+              "what": "Shown when this computer runs Windows or Linux and has another NVIDIA card. It needs no address and no license, and works in Personal mode too.",
               "more": "helpers#second-card"
             },
             {
               "sel": "receiver-on",
-              "what": "Turns this computer into a helper for another one, without a licence. The usual screens and the API of Mimvox are off until you switch back. It is grey while a book, a training or other work runs.",
+              "what": "Turns this computer into a helper for another one, without a license. The usual screens and the API of Mimvox are off until you switch back. It is gray while a book, a training or other work runs.",
               "go": "helpers-mode"
             }
           ]
@@ -207,11 +207,11 @@
       ]
     },
     {
-      "id": "helpers-licence",
+      "id": "helpers-license",
       "area": "Helpers",
-      "title": "Without the licence",
-      "scene": "receivers_no_licence.low",
-      "about": "The section when this computer has no commercial licence. The picture shows the lower part of the page. A second graphics card in this computer needs no licence.",
+      "title": "Without the license",
+      "scene": "receivers_no_license.low",
+      "about": "The section when this computer has no commercial license. The picture shows the lower part of the page. A second graphics card in this computer needs no license.",
       "region": [
         322,
         60,
@@ -230,23 +230,23 @@
       ],
       "groups": [
         {
-          "title": "Without a licence",
+          "title": "Without a license",
           "pins": [
             {
-              "sel": "n~One licence is enough.*",
-              "name": "One licence",
-              "what": "Buy it for the computer you work on. One licence is enough for any number of helpers, and the helpers need none.",
+              "sel": "n~One license is enough.*",
+              "name": "One license",
+              "what": "Buy it for the computer you work on. One license is enough for any number of helpers, and the helpers need none.",
               "more": "helpers#need"
             },
             {
-              "sel": "licence-way",
-              "what": "Shows what the licence gives and how to get it.",
-              "go": "licence"
+              "sel": "license-way",
+              "what": "Shows what the license gives and how to get it.",
+              "go": "license"
             },
             {
-              "sel": "licence-way-load",
-              "what": "Opens the licence file you already have.",
-              "go": "licence"
+              "sel": "license-way-load",
+              "what": "Opens the license file you already have.",
+              "go": "license"
             }
           ]
         }
@@ -281,14 +281,14 @@
           "title": "Personal mode",
           "pins": [
             {
-              "sel": "licence-way",
+              "sel": "license-way",
               "what": "Turns on Commercial mode. The computers in the list then help again. You can also use the **Commercial** switch in the top bar.",
               "more": "helpers#stop"
             },
             {
               "sel": "=Not used now",
               "name": "Not used now",
-              "what": "The computer waits for Commercial mode. Its switch and its tick are grey until then.",
+              "what": "The computer waits for Commercial mode. Its switch and its tick are gray until then.",
               "more": "helpers#stop"
             },
             {
@@ -369,7 +369,7 @@
             {
               "sel": "piece-*",
               "name": "Progress bar",
-              "what": "Each colour is one computer. The length of its part shows how much of the speech it has made.",
+              "what": "Each color is one computer. The length of its part shows how much of the speech it has made.",
               "more": "helpers#progress"
             },
             {
@@ -432,7 +432,7 @@
             },
             {
               "sel": "use-receiver",
-              "what": "For a computer that makes speech for your main one. It needs no licence, and setup offers only voice models that Commercial mode can use.",
+              "what": "For a computer that makes speech for your main one. It needs no license, and setup offers only voice models that Commercial mode can use.",
               "more": "helpers#set-up"
             }
           ]
@@ -484,7 +484,7 @@
             {
               "sel": "receiver-status",
               "name": "What it is doing",
-              "what": "Waiting, connected or making speech, and for whom. Voices and texts are deleted here afterwards. If something is in the way, this line says what.",
+              "what": "Waiting, connected or making speech, and for whom. Voices and texts are deleted here afterward. If something is in the way, this line says what.",
               "more": "helpers#progress"
             }
           ]

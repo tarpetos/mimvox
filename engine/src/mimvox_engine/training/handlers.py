@@ -56,7 +56,7 @@ _runs: dict[str, _Run] = {}
 _active: str | None = None
 
 
-class _Cancelled(Exception):
+class _Canceled(Exception):
     pass
 
 
@@ -383,9 +383,9 @@ async def _job(
         pass  # `train.paused` was emitted by _train
     except _Shutdown:
         pass  # the run stays recorded as running and is "interrupted" at the next start
-    except (_Cancelled, asyncio.CancelledError, KeyboardInterrupt):
+    except (_Canceled, asyncio.CancelledError, KeyboardInterrupt):
         if not aio.closing():
-            ctx.emit("train.error", {"code": "cancelled", "message": t("training.cancelled")}, job=job)
+            ctx.emit("train.error", {"code": "cancelled", "message": t("training.canceled")}, job=job)
     except _StepFailed as e:
         if run.kept_epoch is not None:
             kept = tn("training.kept", run.kept_epoch)
@@ -514,14 +514,14 @@ async def _train(
             code = 1
         if aio.closing():
             raise _Shutdown
-        if ctx.cancelled(job):
-            raise _Cancelled
+        if ctx.canceled(job):
+            raise _Canceled
         if run.pause_stop:
             raise _Paused
         if left_the_card:
             gpu_fallback.refuse_processor()
         if s.killed:
-            raise _Cancelled
+            raise _Canceled
         if code != 0:
             raise _StepFailed(stage, code, [*s.tail, *device_lines])
 
@@ -756,8 +756,8 @@ async def _train(
     except _Shutdown:
         shutdown = True
         raise
-    except (_Cancelled, asyncio.CancelledError, KeyboardInterrupt):
-        if aio.closing():  # cancelled by the engine shutdown, not by the user: leave the run resumable
+    except (_Canceled, asyncio.CancelledError, KeyboardInterrupt):
+        if aio.closing():  # canceled by the engine shutdown, not by the user: leave the run resumable
             shutdown = True
             raise
         await aio.run_io(_set_meta, ctx, voice_id, training_run=None, training_paused=None)

@@ -37,7 +37,7 @@
       },
       {
        "sel": "Create voice",
-       "what": "Makes an empty voice with this name, makes it the active one and opens **Record**. Greyed out until you type a name.",
+       "what": "Makes an empty voice with this name, makes it the active one and opens **Record**. Grayed out until you type a name.",
        "more": "voices#manage"
       }
      ]
@@ -137,7 +137,7 @@
      "pins": [
       {
        "sel": "~voice-use-.*",
-       "what": "Makes this voice the active one: Record, Train, Speak and Edit then use it. Its card then shows the reference clip too. In Commercial mode it is greyed out for a voice marked **Personal use only**.",
+       "what": "Makes this voice the active one: Record, Train, Speak and Edit then use it. Its card then shows the reference clip too. In Commercial mode it is grayed out for a voice marked **Personal use only**.",
        "more": "voices#manage"
       }
      ]
@@ -170,7 +170,7 @@
         "voice-quick"
        ],
        "name": "Your voices",
-       "what": "Click a voice to use it on every screen. **Trained** has its own model, **Zero-shot** speaks from its reference clip alone. In Commercial mode, voices marked **Personal use only** are grey and cannot be picked.",
+       "what": "Click a voice to use it on every screen. **Trained** has its own model, **Zero-shot** speaks from its reference clip alone. In Commercial mode, voices marked **Personal use only** are gray and cannot be picked.",
        "more": "voices#states"
       },
       {
@@ -241,7 +241,7 @@
       },
       {
        "sel": "~voice-use-.*",
-       "what": "Makes this voice the active one: Record, Train, Speak and Edit then use it. In Commercial mode it is greyed out for a voice marked **Personal use only**.",
+       "what": "Makes this voice the active one: Record, Train, Speak and Edit then use it. In Commercial mode it is grayed out for a voice marked **Personal use only**.",
        "more": "voices#manage"
       },
       {
@@ -767,7 +767,7 @@
       {
        "sel": "refadd-save",
        "name": "Use for this language",
-       "what": "Saves the clip for this language. Speech in it uses the clip from now on. A clip that the language had before is replaced. Greyed out when the clip is not usable.",
+       "what": "Saves the clip for this language. Speech in it uses the clip from now on. A clip that the language had before is replaced. Grayed out when the clip is not usable.",
        "more": "voices#languages"
       }
      ]
@@ -879,7 +879,7 @@
       {
        "sel": "refadd-make",
        "name": "Make a clip",
-       "what": "Only for a voice made in **Design**, which nobody can record. The app makes the clip in the same voice with a native speaker's pronunciation. It needs dots.tts and a language that dots.tts speaks. It can be cancelled.",
+       "what": "Only for a voice made in **Design**, which nobody can record. The app makes the clip in the same voice with a native speaker's pronunciation. It needs dots.tts and a language that dots.tts speaks. It can be canceled.",
        "more": "voices#designed"
       },
       {
@@ -1056,7 +1056,7 @@
       {
        "sel": "import-consent",
        "name": "Your voice, or permission",
-       "what": "Tick it only if it is true: import your own voice, or one whose owner gave you explicit permission. **Import** stays greyed out without it.",
+       "what": "Tick it only if it is true: import your own voice, or one whose owner gave you explicit permission. **Import** stays grayed out without it.",
        "more": "consent-privacy#whose-voice"
       },
       {

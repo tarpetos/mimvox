@@ -4,6 +4,8 @@
 
 * **Správná velikost v XFCE:** v prostředí XFCE s měřítkem oken nastaveným na 2x, například na 4K obrazovce, se Mimvox
   zobrazoval v poloviční velikosti. Teď se tímto nastavením řídí.
+* **Americký pravopis:** anglické texty aplikace, návodů a webu teď používají jen americkou angličtinu. Příkaz, který na
+  serveru načte licenci, je teď `mimvox-server license`; starý zápis funguje dál.
 
 ## 0.15.0
 

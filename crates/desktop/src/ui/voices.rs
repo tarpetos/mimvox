@@ -9,7 +9,7 @@ use crate::engine::EngineMsg;
 use crate::i18n::{t, tf, tn};
 use crate::state::{AppState, Screen};
 use crate::ui::components::{self, Button, Tone};
-use crate::ui::licence::{self, Item, Pick};
+use crate::ui::license::{self, Item, Pick};
 use crate::ui::shell::{self, VoiceInfo};
 use crate::ui::theme::{self, Palette, radius, ty};
 
@@ -91,8 +91,8 @@ pub fn voice_name<'a>(s: &'a AppState, id: &str) -> Option<&'a str> {
 
 pub fn select(s: &mut AppState, id: &str) {
     crate::ui::speak::voice_picked(s);
-    let greyed = s.shell.voices.iter().any(|v| v.id == id && licence::personal_only(s, Item::Voice(v)).is_some());
-    if s.shell.active_voice.as_deref() == Some(id) || greyed || licence::asks_origin(s, id, Pick::Active) {
+    let grayed = s.shell.voices.iter().any(|v| v.id == id && license::personal_only(s, Item::Voice(v)).is_some());
+    if s.shell.active_voice.as_deref() == Some(id) || grayed || license::asks_origin(s, id, Pick::Active) {
         return;
     }
     s.shell.active_voice = Some(id.to_string());
@@ -163,7 +163,7 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
                     shell::toast(s, Tone::Danger, super::errors::say_or(e, &t("voices.save_file_failed")));
                 }
                 (Tag::Delete(id), Ok(_)) => {
-                    let next = neighbour(&s.shell.voices, &id);
+                    let next = neighbor(&s.shell.voices, &id);
                     s.shell.voices.retain(|v| v.id != id);
                     s.shell.slide = true;
                     if s.shell.active_voice.as_deref() == Some(id.as_str()) {
@@ -193,7 +193,7 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
 }
 
 /// The voice whose card takes the place of `id`'s on screen.
-fn neighbour(voices: &[VoiceInfo], id: &str) -> Option<String> {
+fn neighbor(voices: &[VoiceInfo], id: &str) -> Option<String> {
     let (own, book) = shell::by_kind(voices);
     let shown: Vec<&VoiceInfo> = own.into_iter().chain(book).collect();
     let at = shown.iter().position(|v| v.id == id)?;
@@ -376,8 +376,8 @@ fn voice_card(s: &AppState, p: &Palette, info: &VoiceInfo) -> El {
     let id = info.id.clone();
     let renaming = v.renaming.as_ref().filter(|r| r.id == info.id);
     let confirming = v.confirm_delete.as_deref() == Some(info.id.as_str());
-    let why = licence::personal_only(s, Item::Voice(info));
-    let dim = if why.is_some() { licence::GREYED } else { 1.0 };
+    let why = license::personal_only(s, Item::Voice(info));
+    let dim = if why.is_some() { license::GRAYED } else { 1.0 };
 
     let initial = info.name.chars().next().map(|c| c.to_uppercase().to_string()).unwrap_or_else(|| "?".into());
     let avatar = el()
@@ -405,7 +405,7 @@ fn voice_card(s: &AppState, p: &Palette, info: &VoiceInfo) -> El {
 
     let mut meta = row().gap(8.0).center_y().flex_wrap();
     if let Some(why) = &why {
-        meta = meta.child(licence::personal_note(*p, format!("voice-personal-{}", info.id), why.clone()));
+        meta = meta.child(license::personal_note(*p, format!("voice-personal-{}", info.id), why.clone()));
     }
     meta = meta.child(kit::badge(
         p,
@@ -876,7 +876,7 @@ mod tests {
         assert_eq!((method.as_str(), params["id"].as_str()), ("voices.export", Some("anna")));
         let written = FullPath::full(params["dest"].as_str().unwrap()).unwrap();
         let wanted = out.child("Anna.mimvoice").unwrap();
-        if crate::flavour::APP_STORE {
+        if crate::flavor::APP_STORE {
             assert!(written.as_path().starts_with(data.join(crate::ui::handoff::EXPORTS).as_path()));
         } else {
             assert_eq!(written, wanted);
@@ -886,7 +886,7 @@ mod tests {
         shell::engine_says(&mut s, &EngineMsg::Response { id, result: Ok(json!({ "path": written })) });
         assert_eq!(wanted.read_to_string().unwrap(), "PK voice");
         assert_eq!(s.shell.toasts.last().map(|t| t.tone), Some(Tone::Success));
-        if crate::flavour::APP_STORE {
+        if crate::flavor::APP_STORE {
             assert!(!written.exists());
         }
     }
@@ -917,8 +917,8 @@ mod tests {
         };
         let voices = [v("a", None), v("x", Some("Book")), v("b", None)];
         for (gone, next) in [("a", Some("b")), ("b", Some("x")), ("x", Some("b")), ("?", None)] {
-            assert_eq!(neighbour(&voices, gone).as_deref(), next, "{gone}");
+            assert_eq!(neighbor(&voices, gone).as_deref(), next, "{gone}");
         }
-        assert_eq!(neighbour(&voices[..1], "a"), None);
+        assert_eq!(neighbor(&voices[..1], "a"), None);
     }
 }

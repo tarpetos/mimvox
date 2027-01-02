@@ -15,5 +15,5 @@ for lang in en uk; do
         n=$((n + 1))
     done
     MIMVOX_DATA="$data" MIMVOX_LANG=$lang "$app" --snap "$out/$lang/purchase-for-review.png" \
-        --scene store-licence-buy --size 1440x900 --scale 2 --settle --at 3 > /dev/null 2>&1
+        --scene store-license-buy --size 1440x900 --scale 2 --settle --at 3 > /dev/null 2>&1
 done

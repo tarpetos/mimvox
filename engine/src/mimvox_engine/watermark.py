@@ -10,7 +10,7 @@ from typing import Any
 import numpy as np
 import soundfile as sf
 
-from . import aio, licence, loudmark, media
+from . import aio, licensing, loudmark, media
 from . import audio_util as au
 from .i18n import t
 from .registry import Context, EngineError, failure, method, system_error
@@ -41,7 +41,7 @@ def _failed(exc: Exception) -> EngineError:
 async def mark(path: str | Path) -> None:
     """Marks and tags the WAV ``path`` in place."""
     try:
-        await aio.run_io(_mark, Path(path), licence.number())
+        await aio.run_io(_mark, Path(path), licensing.number())
     except Exception as exc:
         raise _failed(exc) from exc
 
@@ -49,7 +49,7 @@ async def mark(path: str | Path) -> None:
 async def mark_clip(x: np.ndarray, sr: int) -> np.ndarray:
     """``x`` marked, without a file."""
     try:
-        return await aio.run_io(_mark_clip, x, sr, licence.number())
+        return await aio.run_io(_mark_clip, x, sr, licensing.number())
     except Exception as exc:
         raise _failed(exc) from exc
 
@@ -64,7 +64,7 @@ def _check(path: Path, stop: threading.Event, tick: loudmark.Tick) -> dict[str, 
         tick(stage, done)
 
     def label(number: int) -> str | None:
-        return licence.label(number) if number else None
+        return licensing.label(number) if number else None
 
     with media.Stretches(path, loudmark.SR, go_on) as sound:
         marks, seconds = loudmark.find(lambda *at: loudmark.mono(sound.read(*at)), sound.duration_s, ticked)
@@ -74,7 +74,7 @@ def _check(path: Path, stop: threading.Event, tick: loudmark.Tick) -> dict[str, 
         "found": bool(marks) or tag is not None,
         "readable": bool(marks),
         "licence": label(*numbers) if len(numbers) == 1 else None,
-        "tag": licence.read_label(au.tag_licences(tag)),
+        "tag": licensing.read_label(au.tag_licenses(tag)),
         "marks": [{"licence": label(m.number), "start": m.start, "end": m.end} for m in marks],
         "seconds": round(seconds, 3),
     }
@@ -98,14 +98,14 @@ async def _run(ctx: Context, job: str, path: Path, stop: threading.Event) -> Non
 
     work = asyncio.ensure_future(aio.run_io(_check, path, stop, tick))
     try:
-        await asyncio.wait([work])  # unlike awaiting it, leaves the thread alone when this job is cancelled
+        await asyncio.wait([work])  # unlike awaiting it, leaves the thread alone when this job is canceled
         if stop.is_set():
             raise _Stopped
         end("watermark.done", work.result())
     except (_Stopped, asyncio.CancelledError):  # watermark.cancel, or the engine closing
         stop.set()
         await asyncio.gather(work, return_exceptions=True)
-        end("watermark.error", {"code": "cancelled", "message": t("watermark.cancelled")})
+        end("watermark.error", {"code": "cancelled", "message": t("watermark.canceled")})
     except Exception as exc:
         end("watermark.error", failure(exc, t("watermark.not_checked")))
 

@@ -105,7 +105,7 @@
         <li><code>response_format</code> is <code>json</code> (the default), <code>text</code>, <code>srt</code>, <code>vtt</code> or <code>verbose_json</code>, which has the start and end of each line.</li>
         <li><code>model</code>, <code>prompt</code> and <code>temperature</code> are accepted and not used.</li>
       </ul>
-      <p>Whisper does the work, or Omnilingual ASR for its languages when that module is installed and <code>language</code> names one of them. The copy of your file is deleted afterwards.</p>
+      <p>Whisper does the work, or Omnilingual ASR for its languages when that module is installed and <code>language</code> names one of them. The copy of your file is deleted afterward.</p>
 
       <h3 id="lists">Lists of models and voices</h3>
       <p><code>GET /v1/models</code> lists <code>mimvox</code> and the installed voice models. <code>GET /v1/audio/voices</code> lists your voices.</p>
@@ -189,13 +189,13 @@
       <p>Any other code comes with the status 500. <code>GET /health</code> tells you whether the engine runs.</p>
 
       <h2 id="commercial">Commercial mode and the API</h2>
-      <p>The API works in the mode that the app is in. What you make in Personal mode is not for commercial use, whichever model speaks. With a <a href="../commercial">commercial licence</a>, turn on <a href="commercial-mode">Commercial mode</a> first.</p>
+      <p>The API works in the mode that the app is in. What you make in Personal mode is not for commercial use, whichever model speaks. With a <a href="../commercial">commercial license</a>, turn on <a href="commercial-mode">Commercial mode</a> first.</p>
       <ul>
         <li>In Commercial mode <code>/v1/models</code> lists only the models it allows. OmniVoice is not one of them.</li>
         <li>Mimvox may not know where an older voice comes from. It is then refused with the reason <code>voice_origin_unknown</code> and the id of the voice. Answer with the method <code>voices.rename</code> and <code>designed_by</code>: <code>none</code> when the voice is a recording of a person, <code>unknown</code> when a model made it.</li>
-        <li>If the licence is lost, jobs that make speech and were sent to the queue in Commercial mode wait until the mode is on again. <code>GET /queue</code> then shows the reason <code>licence</code>.</li>
-        <li>While a program uses the API, the switch for Commercial mode does not change the mode. Press it again afterwards.</li>
-        <li>Raw AAC and PCM files have no place for the tag that names your licence. See <a href="ai-mark">The mark in generated speech and Check a file</a>.</li>
+        <li>If the license is lost, jobs that make speech and were sent to the queue in Commercial mode wait until the mode is on again. <code>GET /queue</code> then shows the reason <code>licence</code>.</li>
+        <li>While a program uses the API, the switch for Commercial mode does not change the mode. Press it again afterward.</li>
+        <li>Raw AAC and PCM files have no place for the tag that names your license. See <a href="ai-mark">The mark in generated speech and Check a file</a>.</li>
       </ul>
 
       <h2 id="problems">When the API does not start</h2>
@@ -224,7 +224,7 @@
   <div class="bar">
     <a href="./">All topics</a>
     <a href="../">Mimvox</a>
-    <a href="../commercial">Commercial licence</a>
+    <a href="../commercial">Commercial license</a>
     <a href="../privacy">Privacy</a>
     <a href="https://github.com/tarpetos/mimvox">GitHub</a>
     <a href="mailto:mimvox@hevlich.com">mimvox@hevlich.com</a>

@@ -1,4 +1,4 @@
-use crate::{Licence, Receipt, State, Store, open};
+use crate::{License, Receipt, State, Store, open};
 use ed25519_dalek::VerifyingKey;
 use std::io::Read;
 use std::net::IpAddr;
@@ -8,7 +8,7 @@ pub const SERVER: &str = "https://hevlich.com/mimvox/licence";
 
 pub(crate) const TIMEOUT: Duration = Duration::from_secs(10);
 const MAX_BODY: u64 = 64 * 1024;
-/// Every licence of one buyer in one answer.
+/// Every license of one buyer in one answer.
 const MAX_SIGN_IN: u64 = 1024 * 1024;
 
 const REQUEST_TIMED_OUT: &str = "the request timed out";
@@ -26,8 +26,8 @@ pub enum Outcome {
     Moved,
     Revoked,
     NotAccepted,
-    /// An English technical reason for the log, never a licence, a name or a device id. With `take` the server may
-    /// already have moved the licence to this computer; asking again is safe.
+    /// An English technical reason for the log, never a license, a name or a device id. With `take` the server may
+    /// already have moved the license to this computer; asking again is safe.
     Unreachable(String),
 }
 
@@ -43,35 +43,35 @@ pub(crate) fn is_offline(why: &str) -> bool {
 }
 
 pub fn server() -> String {
-    #[cfg(feature = "licence-dev")]
+    #[cfg(feature = "license-dev")]
     if let Ok(server) = std::env::var("MIMVOX_LICENCE_SERVER") {
         return server;
     }
     SERVER.to_owned()
 }
 
-/// Blocking; call it on a thread of its own. Only a valid receipt for this licence and device is saved, and only
+/// Blocking; call it on a thread of its own. Only a valid receipt for this license and device is saved, and only
 /// here: the worker thread of the exchange never writes.
 pub fn check(store: &Store, keys: &[VerifyingKey], server: &str, take: bool) -> Outcome {
     check_with(store, keys, server, take, TIMEOUT, |url, body| exchange(url, body, TIMEOUT, MAX_BODY))
 }
 
-/// Blocking, as [`check`]. Takes the licence in `text` for this computer. The stored licence and its receipt stay
+/// Blocking, as [`check`]. Takes the license in `text` for this computer. The stored license and its receipt stay
 /// until the server confirms the new one as active.
 pub fn take(store: &Store, keys: &[VerifyingKey], server: &str, text: &str) -> Outcome {
-    let Ok(licence) = open::<Licence>(text, keys) else { return Outcome::NotAccepted };
+    let Ok(license) = open::<License>(text, keys) else { return Outcome::NotAccepted };
     let (device, _lock) = match begin(store, TIMEOUT) {
         Ok(begun) => begun,
         Err(outcome) => return outcome,
     };
     let ask = |url, body| exchange(url, body, TIMEOUT, MAX_BODY);
-    let (state, receipt) = match ask_server(&device, keys, (&licence, text), server, true, TIMEOUT, ask) {
+    let (state, receipt) = match ask_server(&device, keys, (&license, text), server, true, TIMEOUT, ask) {
         Ok(answer) => answer,
         Err(outcome) => return outcome,
     };
     let saved = if state == State::Active {
         store.replace(text, &receipt)
-    } else if store.licence(keys).is_some_and(|stored| stored.id == licence.id) {
+    } else if store.license(keys).is_some_and(|stored| stored.id == license.id) {
         store.save_receipt(&receipt)
     } else {
         Ok(())
@@ -79,7 +79,7 @@ pub fn take(store: &Store, keys: &[VerifyingKey], server: &str, text: &str) -> O
     settled(state, saved)
 }
 
-/// Why an App Store purchase has no licence number of its own yet.
+/// Why an App Store purchase has no license number of its own yet.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum NoNumber {
     TestPurchase,
@@ -87,14 +87,14 @@ pub enum NoNumber {
     Unreachable(String),
 }
 
-/// Blocking. The licence for an App Store purchase, which Apple signed as `transaction`. `known` is the sealed
-/// licence stored for this purchase: a server that lost it takes it back.
+/// Blocking. The license for an App Store purchase, which Apple signed as `transaction`. `known` is the sealed
+/// license stored for this purchase: a server that lost it takes it back.
 pub fn apple_number(
     keys: &[VerifyingKey],
     server: &str,
     transaction: &str,
     known: Option<&str>,
-) -> Result<(Licence, String), NoNumber> {
+) -> Result<(License, String), NoNumber> {
     apple_number_within(keys, server, transaction, known, TIMEOUT)
 }
 
@@ -104,13 +104,13 @@ fn apple_number_within(
     transaction: &str,
     known: Option<&str>,
     timeout: Duration,
-) -> Result<(Licence, String), NoNumber> {
+) -> Result<(License, String), NoNumber> {
     let request = serde_json::json!({ "transaction": transaction, "licence": known });
     let ask = move |url, body| exchange(url, body, timeout, MAX_BODY);
     match post(server, "/v1/apple", &request, timeout, ask).map_err(NoNumber::Unreachable)? {
         (200, body) => field(&body, "licence")
-            .and_then(|text| Some((open::<Licence>(&text, keys).ok()?, text)))
-            .ok_or_else(|| NoNumber::Unreachable("the reply is not a signed licence".to_owned())),
+            .and_then(|text| Some((open::<License>(&text, keys).ok()?, text)))
+            .ok_or_else(|| NoNumber::Unreachable("the reply is not a signed license".to_owned())),
         (409, body) if error_code(&body).as_deref() == Some("test_purchase") => Err(NoNumber::TestPurchase),
         (400 | 410, body) if error_code(&body).is_some() => Err(NoNumber::Refused),
         (status, _) => Err(NoNumber::Unreachable(format!("the server answered {status}"))),
@@ -119,13 +119,13 @@ fn apple_number_within(
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SignIn {
-    /// The buyer's sealed licences, the newest first.
-    Licences(Vec<String>),
+    /// The buyer's sealed licenses, the newest first.
+    Licenses(Vec<String>),
     WrongCode,
     Unreachable(String),
 }
 
-/// Blocking. Asks for a code by e-mail. The answer is the same for an address without a licence.
+/// Blocking. Asks for a code by e-mail. The answer is the same for an address without a license.
 pub fn request_code(server: &str, email: &str) -> Result<(), String> {
     let request = serde_json::json!({ "email": email });
     match post(server, "/v1/signin", &request, TIMEOUT, |url, body| exchange(url, body, TIMEOUT, MAX_BODY))? {
@@ -144,18 +144,19 @@ pub fn enter_code(server: &str, email: &str, code: &str) -> SignIn {
         Ok((200, body)) => {
             #[derive(serde::Deserialize)]
             struct Answer {
-                licences: Vec<String>,
+                #[serde(rename = "licences")]
+                licenses: Vec<String>,
             }
             serde_json::from_str::<Answer>(&body).map_or_else(
-                |_| SignIn::Unreachable("the reply is not a list of licences".to_owned()),
-                |a| SignIn::Licences(a.licences),
+                |_| SignIn::Unreachable("the reply is not a list of licenses".to_owned()),
+                |a| SignIn::Licenses(a.licenses),
             )
         }
         Ok((status, _)) => SignIn::Unreachable(format!("the server answered {status}")),
     }
 }
 
-/// Blocking, as [`take`], but never takes a licence from another computer: the first of `texts` that no other one
+/// Blocking, as [`take`], but never takes a license from another computer: the first of `texts` that no other one
 /// uses. When all are used elsewhere, the first is stored as moved, for [`check`] with `take`.
 pub fn take_free(store: &Store, keys: &[VerifyingKey], server: &str, texts: &[String]) -> Outcome {
     let (device, _lock) = match begin(store, TIMEOUT) {
@@ -165,9 +166,9 @@ pub fn take_free(store: &Store, keys: &[VerifyingKey], server: &str, texts: &[St
     let mut moved = None;
     let mut last = Outcome::NotAccepted;
     for text in texts {
-        let Ok(licence) = open::<Licence>(text, keys) else { continue };
+        let Ok(license) = open::<License>(text, keys) else { continue };
         let ask = |url, body| exchange(url, body, TIMEOUT, MAX_BODY);
-        match ask_server(&device, keys, (&licence, text), server, false, TIMEOUT, ask) {
+        match ask_server(&device, keys, (&license, text), server, false, TIMEOUT, ask) {
             Ok((State::Active, receipt)) => return settled(State::Active, store.replace(text, &receipt)),
             Ok((State::Moved, receipt)) => moved = moved.or(Some((text, receipt))),
             Ok((State::Revoked, _)) => last = Outcome::Revoked,
@@ -177,7 +178,7 @@ pub fn take_free(store: &Store, keys: &[VerifyingKey], server: &str, texts: &[St
     let Some((text, receipt)) = moved else { return last };
     match store.replace(text, &receipt) {
         Ok(()) => Outcome::Moved,
-        Err(_) => unreachable("the licence could not be saved"),
+        Err(_) => unreachable("the license could not be saved"),
     }
 }
 
@@ -286,20 +287,20 @@ fn check_with<F>(store: &Store, keys: &[VerifyingKey], server: &str, take: bool,
 where
     F: FnOnce(reqwest::Url, String) -> Result<(u16, String), String> + Send + 'static,
 {
-    if store.licence(keys).is_none() {
+    if store.license(keys).is_none() {
         return Outcome::NotAccepted;
     }
     let (device, _lock) = match begin(store, timeout) {
         Ok(begun) => begun,
         Err(outcome) => return outcome,
     };
-    let Some((licence, text)) = store.licence_text(keys) else { return Outcome::NotAccepted };
-    let (state, receipt) = match ask_server(&device, keys, (&licence, &text), server, take, timeout, ask) {
+    let Some((license, text)) = store.license_text(keys) else { return Outcome::NotAccepted };
+    let (state, receipt) = match ask_server(&device, keys, (&license, &text), server, take, timeout, ask) {
         Ok(answer) => answer,
         Err(outcome) => return outcome,
     };
-    if store.licence_text(keys).is_none_or(|(_, now)| now != text) {
-        return unreachable("the licence changed meanwhile");
+    if store.license_text(keys).is_none_or(|(_, now)| now != text) {
+        return unreachable("the license changed meanwhile");
     }
     settled(state, store.save_receipt(&receipt))
 }
@@ -348,7 +349,7 @@ pub(crate) fn error_code(body: &str) -> Option<String> {
 fn ask_server<F>(
     device: &str,
     keys: &[VerifyingKey],
-    (licence, text): (&Licence, &str),
+    (license, text): (&License, &str),
     server: &str,
     take: bool,
     timeout: Duration,
@@ -372,8 +373,8 @@ where
         _ => return Err(Outcome::Unreachable(format!("the server answered {status}"))),
     }
     let receipt = open::<Receipt>(&body, keys).map_err(|_| unreachable("the reply is not a signed receipt"))?;
-    if receipt.licence != licence.id || receipt.device != device {
-        return Err(unreachable("the receipt is for another licence or device"));
+    if receipt.license != license.id || receipt.device != device {
+        return Err(unreachable("the receipt is for another license or device"));
     }
     Ok((receipt.state, body))
 }
@@ -393,11 +394,11 @@ mod tests {
         getrandom::fill(&mut seed).unwrap();
         let key = SigningKey::from_bytes(&seed);
         let store = Store::new(&dir.path().join("data"), &dir.path().join("config"));
-        let licence = Licence { v: 1, id: "lic-1".into(), number: 7, name: "Ada".into(), issued: "2026-12-16".into() };
-        store.save_licence(&seal(&licence, &key)).unwrap();
+        let license = License { v: 1, id: "lic-1".into(), number: 7, name: "Ada".into(), issued: "2026-12-16".into() };
+        store.save_license(&seal(&license, &key)).unwrap();
         let receipt = Receipt {
             v: 1,
-            licence: "lic-1".into(),
+            license: "lic-1".into(),
             device: store.device().unwrap(),
             state: State::Active,
             at: "now".into(),
@@ -495,7 +496,7 @@ mod tests {
     fn moved(store: &Store, key: &SigningKey) -> String {
         let receipt = Receipt {
             v: 1,
-            licence: "lic-1".into(),
+            license: "lic-1".into(),
             device: store.device().unwrap(),
             state: State::Moved,
             at: "now".into(),
@@ -543,7 +544,7 @@ mod tests {
     }
 
     #[test]
-    fn a_licence_replaced_meanwhile_saves_nothing() {
+    fn a_license_replaced_meanwhile_saves_nothing() {
         let (dir, store, key) = fixture();
         let keys = [key.verifying_key()];
         let (data, config) = (dir.path().join("data"), dir.path().join("config"));
@@ -551,13 +552,13 @@ mod tests {
         let other_key = key.clone();
         let swap = move |_, _| {
             let other =
-                Licence { v: 1, id: "lic-2".into(), number: 8, name: "Eve".into(), issued: "2026-12-17".into() };
-            Store::new(&data, &config).save_licence(&seal(&other, &other_key)).unwrap();
+                License { v: 1, id: "lic-2".into(), number: 8, name: "Eve".into(), issued: "2026-12-17".into() };
+            Store::new(&data, &config).save_license(&seal(&other, &other_key)).unwrap();
             Ok((200, reply))
         };
         let before = snapshot(dir.path());
         let outcome = check_with(&store, &keys, "http://127.0.0.1:1", true, Duration::from_secs(5), swap);
-        assert_eq!(outcome, Outcome::Unreachable("the licence changed meanwhile".into()));
+        assert_eq!(outcome, Outcome::Unreachable("the license changed meanwhile".into()));
         let after = snapshot(dir.path());
         let receipts = |s: &[(std::path::PathBuf, Vec<u8>)]| {
             s.iter().filter(|(p, _)| p.ends_with("receipt")).cloned().collect::<Vec<_>>()
@@ -657,13 +658,13 @@ mod tests {
         assert_eq!(check.path(), "/mimvox/licence/v1/check");
     }
 
-    #[cfg(not(feature = "licence-dev"))]
+    #[cfg(not(feature = "license-dev"))]
     #[test]
     fn the_server_is_fixed_without_the_dev_feature() {
         assert_eq!(server(), SERVER);
     }
 
-    #[cfg(feature = "licence-dev")]
+    #[cfg(feature = "license-dev")]
     #[test]
     fn the_dev_feature_reads_the_environment() {
         unsafe { std::env::set_var("MIMVOX_LICENCE_SERVER", "http://127.0.0.1:9") };

@@ -86,7 +86,7 @@ fn a_start_that_is_refused_is_a_failure_with_its_reason() {
         t.run(At::Step(id));
         assert_eq!((t.s.cloud.balance, t.away(id).fault.as_deref()), (Some(balance), Some(said)));
         assert_eq!(toasts(&t), ["Sent to the cloud. It is in the Queue. 1 credit", said]);
-        t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, ..view(State::Cancelled, 2) }));
+        t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, ..view(State::Canceled, 2) }));
         t.run(At::Word(id));
         assert_eq!(t.error(id), (Status::Failed, Some(said)));
         assert_eq!((t.count("start"), t.count("cancel")), (1, 1));
@@ -149,21 +149,21 @@ fn a_send_that_the_app_gives_up_as_it_is_taken_says_why() {
     t.run(At::Step(id));
     t.fake.takes.borrow_mut().push_back(Ok(created()));
     let answer = t.work(At::Step(id));
-    licence::demo(&mut t.s, true, false);
+    license::demo(&mut t.s, true, false);
     answer(&mut t.s);
     t.settle();
     assert_eq!(toasts(&t), [t.away(id).fault.as_deref().unwrap()]);
 }
 
 #[test]
-fn a_refused_job_that_another_licence_cannot_cancel_says_that_it_goes_on() {
+fn a_refused_job_that_another_license_cannot_cancel_says_that_it_goes_on() {
     let (mut t, id) = before_start("refused-goes-on");
     t.fake.views.borrow_mut().push_back(Err(Refused::NoCredits { balance: 3 }));
     t.run(At::Step(id));
     t.fake.views.borrow_mut().push_back(Err(offline()));
     t.run(At::Word(id));
-    another_licence(&mut t);
-    let said = "Not enough credits: you have 3. This job belongs to another licence. It goes on in the cloud.";
+    another_license(&mut t);
+    let said = "Not enough credits: you have 3. This job belongs to another license. It goes on in the cloud.";
     assert_eq!(t.error(id), (Status::Failed, Some(said)));
 }
 
@@ -183,13 +183,13 @@ fn a_job_that_still_wants_its_files_after_the_start_waits_before_they_are_sent_a
 }
 
 #[test]
-fn a_job_whose_new_links_are_refused_is_cancelled_for_its_credits() {
+fn a_job_whose_new_links_are_refused_is_canceled_for_its_credits() {
     let (t, id) = before_start("no-links");
     let mut t = t.restarted();
     t.fake.takes.borrow_mut().push_back(Err(Refused::PriceChanged));
     t.steps();
     assert_eq!((t.item(id).status, t.due()), (Status::Running, vec![At::Word(id)]));
-    t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, ..view(State::Cancelled, 2) }));
+    t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, ..view(State::Canceled, 2) }));
     t.run(At::Word(id));
     assert_eq!(t.error(id), (Status::Failed, Some("The price changed. Choose again.")));
     assert_eq!((t.count("cancel"), t.away(id).returned), (1, 10));
@@ -203,13 +203,13 @@ fn a_result_that_no_job_makes_is_refused() {
     for result in named.into_iter().chain([large]) {
         let (mut t, id) = Stage::started("no-result");
         t.hears(Ok(vec![View { results: vec![result.clone()], next: 1, ..view(State::Making, 2) }]));
-        assert_eq!((t.count("get"), t.away(id).cancelling), (0, true), "{}", result.name);
-        t.fake.views.borrow_mut().push_back(Ok(view(State::Cancelled, 3)));
+        assert_eq!((t.count("get"), t.away(id).canceling), (0, true), "{}", result.name);
+        t.fake.views.borrow_mut().push_back(Ok(view(State::Canceled, 3)));
         t.run(At::Word(id));
         assert_eq!(t.error(id), (Status::Failed, Some("Something went wrong with the cloud job.")));
     }
     let (mut t, id) = Stage::started("largest-result");
     let largest = Made { bytes: MAX_FILE, ..file("out-0000.wav", SOUND) };
     t.hears(Ok(vec![View { results: vec![largest], next: 1, ..view(State::Making, 2) }]));
-    assert!(!t.away(id).cancelling);
+    assert!(!t.away(id).canceling);
 }

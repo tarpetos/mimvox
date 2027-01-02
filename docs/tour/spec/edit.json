@@ -107,7 +107,7 @@
                 "match-hit"
               ],
               "name": "Voice match",
-              "what": "How strongly the trained voice pulls the sound towards your recordings. Shown only for a trained voice. In a language you did not record in, it goes no higher than 0.3.",
+              "what": "How strongly the trained voice pulls the sound toward your recordings. Shown only for a trained voice. In a language you did not record in, it goes no higher than 0.3.",
               "more": "speak#style"
             },
             {
@@ -134,7 +134,7 @@
             },
             {
               "sel": "project-remove-open",
-              "what": "Takes the file off the list, after asking. The work on it is lost and the file closes if it is open, but the file itself stays. It is greyed out while something is being made of the file.",
+              "what": "Takes the file off the list, after asking. The work on it is lost and the file closes if it is open, but the file itself stays. It is grayed out while something is being made of the file.",
               "more": "edit#projects"
             }
           ]
@@ -202,7 +202,7 @@
             },
             {
               "sel": "render",
-              "what": "Greyed out until a file is open. The line at its left says what is missing.",
+              "what": "Grayed out until a file is open. The line at its left says what is missing.",
               "more": "edit#open-file"
             }
           ]
@@ -491,7 +491,7 @@
           "pins": [
             {
               "sel": "respeak-accent-pick-0",
-              "what": "Greyed out until you install the Native accent module or train the voice.",
+              "what": "Grayed out until you install the Native accent module or train the voice.",
               "more": "other-languages#accent-off"
             },
             {
@@ -677,7 +677,7 @@
                 "match-hit"
               ],
               "name": "Voice match",
-              "what": "How strongly the trained voice pulls the sound towards your recordings. The original pace is kept, so **Speed** and **Expressiveness** are not here.",
+              "what": "How strongly the trained voice pulls the sound toward your recordings. The original pace is kept, so **Speed** and **Expressiveness** are not here.",
               "more": "convert-respeak#convert-options"
             }
           ]
@@ -741,7 +741,7 @@
             },
             {
               "sel": "render",
-              "what": "Greyed out until the module is installed or the voice is trained.",
+              "what": "Grayed out until the module is installed or the voice is trained.",
               "more": "convert-respeak#convert"
             }
           ]
@@ -796,7 +796,7 @@
             },
             {
               "sel": "render",
-              "what": "Greyed out until there is a transcript.",
+              "what": "Grayed out until there is a transcript.",
               "more": "convert-respeak#respeak"
             }
           ]
@@ -848,7 +848,7 @@
             {
               "sel": "render",
               "name": "Render, not yet",
-              "what": "Greyed out until there is a transcript. It says **Add to queue** because a job is running.",
+              "what": "Grayed out until there is a transcript. It says **Add to queue** because a job is running.",
               "go": "edit-transcript"
             }
           ]
@@ -975,7 +975,7 @@
             },
             {
               "sel": "=Translate the transcript",
-              "what": "Writes the text in the language you pick beside **To**, and your voice speaks that. Greyed out here, because the translation model is missing.",
+              "what": "Writes the text in the language you pick beside **To**, and your voice speaks that. Grayed out here, because the translation model is missing.",
               "more": "convert-respeak#respeak"
             },
             {
@@ -1014,7 +1014,7 @@
       "area": "Edit",
       "title": "A language it cannot speak",
       "scene": "redub_respeak_foreign",
-      "about": "**Re-speak** when no installed model speaks the language of the transcript. **Render** stays greyed out until you choose a way on.",
+      "about": "**Re-speak** when no installed model speaks the language of the transcript. **Render** stays grayed out until you choose a way on.",
       "region": [
         16,
         222,
@@ -1426,7 +1426,7 @@
           "pins": [
             {
               "sel": "transcribe",
-              "what": "New jobs wait until the installation ends. For most parts you can still add them to the queue. While **Native accent** installs, the engine is stopped, and buttons like this one are greyed out. The engine starts again by itself.",
+              "what": "New jobs wait until the installation ends. For most parts you can still add them to the queue. While **Native accent** installs, the engine is stopped, and buttons like this one are grayed out. The engine starts again by itself.",
               "more": "edit#modules"
             }
           ]
@@ -1818,7 +1818,7 @@
             },
             {
               "sel": "~ab-orig-h\\d+",
-              "what": "Plays the original to compare. It works only for results made since the app started, so here it is greyed out.",
+              "what": "Plays the original to compare. It works only for results made since the app started, so here it is grayed out.",
               "more": "edit#results"
             },
             {

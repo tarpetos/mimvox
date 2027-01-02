@@ -6,7 +6,7 @@
 <python> -m mimvox_engine serve --runtime <runtime.toml> --data-dir <data dir> [--commercial <number>]
 ```
 
-- `--commercial` starts [Commercial mode](#commercial-mode) with the number of its licence, 1 to 1,048,575; without it
+- `--commercial` starts [Commercial mode](#commercial-mode) with the number of its license, 1 to 1,048,575; without it
   the engine runs in Personal mode. Any other number ends `serve` with exit code 2 and a sentence on stderr, before
   `ready`.
 - `<python>` is the engine virtualenv interpreter named in `runtime.toml` (`[python] engine`), with
@@ -73,7 +73,7 @@ processor, and only what actually ran out counts. A model that runs out of memor
 half loaded: its worker ends and the request fails with `no_memory` and a sentence naming the model and what was short
 ("VoxCPM2 cannot run now: there is not enough free RAM for it. Close other programs, or pick another model."; for the
 card "... the graphics card does not have enough free memory for it (1.5 of the card's 4.0 GB
-were free) ...", without the figures on Windows, where the driver makes a full card look free afterwards; "neither the graphics card nor the RAM ..." when it was moved to the processor and failed there too).
+were free) ...", without the figures on Windows, where the driver makes a full card look free afterward; "neither the graphics card nor the RAM ..." when it was moved to the processor and failed there too).
 After that `"auto"` picks the other installed models first, until that model is named in a request again.
 When RAM runs short is the operating system's call, not a figure of Mimvox's. Linux: while the kernel's pressure
 stall information (`/proc/pressure/memory`) shows 30 % or more of the last second with some task waiting for memory (a
@@ -110,7 +110,7 @@ card shares the RAM, so an MPS out-of-memory error says "not enough free RAM" to
 
 Every job ends with exactly one end event, whatever ends it: `*.done` (`book.cast_done`), `redub.transcript`, `*.error`
 (`book.cast_error`) or `*.paused`. A `*.cancel` method takes the id of any job, and the job ends with its own event. A
-job that crashed, was cancelled or returned without saying so itself gets `job.error`: a client takes it, by its `job`,
+job that crashed, was canceled or returned without saying so itself gets `job.error`: a client takes it, by its `job`,
 as the `*.error` of whatever job it runs (`cancelled` after a cancel). Only a closing engine ends jobs without an event,
 and its exit ends them all.
 
@@ -197,7 +197,7 @@ fits.
   `fits` says whether this one is such a computer.
 
 ## Commercial mode
-The engine refuses every part whose own licence forbids commercial use (`licence.BLOCKED`: `omnivoice`, and `ukrainian`,
+The engine refuses every part whose own license forbids commercial use (`licensing.BLOCKED`: `omnivoice`, and `ukrainian`,
 which is HolosTTS). The mode lasts as long as the process and changes nothing in `components.json`.
 
 - `auto` never takes a blocked model, and none is loaded at start, warmed up or used when another model fails.
@@ -212,12 +212,12 @@ which is HolosTTS). The mode lasts as long as the process and changes nothing in
   [Where a voice comes from](03-voices.md#where-a-voice-comes-from).
 - What was made in Personal mode stays apart, in both modes it can be listed, played and deleted:
   - A book goes on (`book.resume`, `book.add`, `book.reread`, `book.start` with its `ref`) only in the mode it was started
-    in, whatever the number of the licence: `personal_book`, or `commercial_book` in Personal mode. Nothing of it changes.
+    in, whatever the number of the license: `personal_book`, or `commercial_book` in Personal mode. Nothing of it changes.
     Only `book.take` works in both, for a book started in Commercial mode.
   - `audio.export`, `video.export` (its `path` and every part), `subtitles.export` with a `path` it reads the lines from,
-    `redub.dub` and `redub.render` refuse a file Mimvox made without a licence: `personal_file`. The file's own tag tells
+    `redub.dub` and `redub.render` refuse a file Mimvox made without a license: `personal_file`. The file's own tag tells
     it, else its result sidecar. Results from before there were tags have neither: in `<data>/outputs`, a name that
-    Mimvox gave (`<stamp>.wav`, `redub_<stamp>.mp4`) counts as made without a licence, and a book's chapter as its
+    Mimvox gave (`<stamp>.wav`, `redub_<stamp>.mp4`) counts as made without a license, and a book's chapter as its
     `book.json` says. Every other file passes, also one whose tags cannot be read (logged). `redub.probe` and
     `redub.transcribe` take any file: they make no sound. Personal mode refuses no file.
 

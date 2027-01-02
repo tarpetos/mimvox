@@ -4,15 +4,17 @@
 
 * **The right size on XFCE:** on an XFCE desktop with the window scaling set to 2x, as on a 4K screen, Mimvox was drawn
   at half the size. It now follows that setting.
+* **American spelling:** the English texts of the app, the guides and the website now use American English only. The
+  command that loads a license on a server is now `mimvox-server license`; the old spelling still works.
 
 ## 0.15.0
 
 * **The Mimvox cloud:** rented graphics cards can now make a long text, a book, a dub or the training of a voice for
   you, while your own computer stays free. Choose **Cloud** under **Where to make it**, beside **Generate** or on a
   waiting row of the **Queue**. You see the price in credits and about how long it takes before you send anything, for
-  up to three speeds. It works in Commercial mode, with a licence from [our
+  up to three speeds. It works in Commercial mode, with a license from [our
   website](https://hevlich.com/mimvox/commercial) and prepaid credits, for texts of 2,000 characters or more and dubs of
-  a minute or more. Every licence gets 300 free credits to try the cloud. The Mac App Store version does not have it.
+  a minute or more. Every license gets 300 free credits to try the cloud. The Mac App Store version does not have it.
 * **You decide what goes to the cloud:** everything is made on your own computer unless you send a job to the cloud.
   Then the text, file or recordings of that job and its voice go to servers that Mimvox rents. They are deleted there
   when the job ends, and the result when your computer has it, or after a day. The [privacy
@@ -27,7 +29,7 @@
   paid for twice.
 * **ZONOS3-Small, a voice model for very large graphics cards:** it speaks all 70 languages by its maker's list and
   works in Commercial mode. It needs Linux and a graphics card of the NVIDIA H100 class, so most computers cannot run
-  it, but the cloud can. Where it cannot run, the lists show it greyed out. It is the last one in the **Model** list,
+  it, but the cloud can. Where it cannot run, the lists show it grayed out. It is the last one in the **Model** list,
   marked **Very heavy**, and **Auto** does not choose it on your computer. The **Model** choice now shows also when only
   one model is installed.
 * **No error window when Mimvox closes early:** if you closed it while it was still measuring the sizes of its parts,
@@ -38,7 +40,7 @@
   gives it shorter pieces in these languages.
 * **The language warning works in Commercial mode:** Speak did not say that a text is in another language than the one
   chosen when no installed voice model could read that language commercially. It now says so in every mode. A book in
-  such a language is recognised too.
+  such a language is recognized too.
 * **Every sentence is as loud as the next:** some models read one sentence much quieter than another, or let the voice
   fade away in a long one. Speak and Book now bring all speech to one loudness, with every model. Only a sentence with
   an exclamation mark is a little louder, `[shout]` stays loud and `[whisper]` stays quiet.
@@ -72,7 +74,7 @@
   decided which voice model spoke the dub and whether Normox read its numbers. Now the language you dub into decides.
 * **No false error about OmniVoice in Commercial mode:** OmniVoice is not used in Commercial mode, and the app showed it
   there as failed or missing. It no longer does.
-* **The licence file has its own icon:** a `.mvxlic` file now shows as a page with the Mimvox icon and a gold seal. A
+* **The license file has its own icon:** a `.mvxlic` file now shows as a page with the Mimvox icon and a gold seal. A
   double click opens it in Mimvox, as before.
 * **A shorter Queue:** every row shows one line of its text, and a press on the text shows all of it. Finished jobs are
   grouped by the day they ended, the newest first.
@@ -94,7 +96,7 @@
   right now.
 * **New voices from the API and MCP show at once:** a voice made, renamed or deleted by another program changed in the
   voice menu only after you opened your voices. The menu now follows at once.
-* **The queue waits for your commercial licence:** when the licence moved, ended or could not be confirmed, the rest of
+* **The queue waits for your commercial license:** when the license moved, ended or could not be confirmed, the rest of
   the queue was made for personal use only. Now what you added in Commercial mode waits, says why on its row, and is
   made by itself once Commercial mode is on again; everything else goes on. Jobs from the API and AI assistants do the
   same.
@@ -119,7 +121,7 @@
   Japanese, Korean, Portuguese, Russian and Chinese), and in Design it makes new voices from your own words. With
   dots.tts installed too, those voices speak all 70 languages. It works in Commercial mode. Install it in
   **Settings** > **Modules**.
-* **Fewer sections in Settings:** **Check a file** is now in **Commercial licence**, and the data folder is in
+* **Fewer sections in Settings:** **Check a file** is now in **Commercial license**, and the data folder is in
   **General**.
 * **Style shows only what works:** Expressiveness and Quality no longer appear for a voice model that does not use them.
 * **Results can wait for Play:** turn off **Play results as they are made** in **Settings** > **General**, and Speak and
@@ -197,7 +199,7 @@
   stopped before the end of a long text. It now allows more time for each character of these languages.
 * **Amounts in English text:** 1,250 dollars was read like a year, "twelve fifty dollars". A number with a thousands
   comma, or followed by a currency or a unit, is now read as an amount; years are still read as years.
-* **Make a clip works the first time, and can be cancelled:** the model that reads the native speaker's sentence stayed
+* **Make a clip works the first time, and can be canceled:** the model that reads the native speaker's sentence stayed
   on the graphics card while dots.tts loaded, so the first try often ran out of memory; it now leaves the card first.
   **Cancel** stops a clip being made, and once the clip is made, Speak says the voice was made, not recorded.
 * **Designed voices without their accent in other languages:** a voice made in Design carried the accent of the language
@@ -238,8 +240,8 @@
   texts and the voice's clip go to it over an encrypted connection. With the **Voice training** part there, it also
   gives the speech the sound of a trained voice; that voice is then sent to it too, without its recordings, unless you
   turn that off. When it goes away, the work goes on here. Both computers say when a firewall may be in the way. From
-  most other networks its code alone is enough. Other computers need the commercial licence on this one: one licence for
-  any number of them, and none on the computers that help. A second graphics card needs no licence.
+  most other networks its code alone is enough. Other computers need the commercial license on this one: one license for
+  any number of them, and none on the computers that help. A second graphics card needs no license.
 * **Help from a computer without a screen:** `mimvox-server receive` does the same on a server, and so does the Docker
   image.
 * **A model that did not start is no longer called not installed:** when OmniVoice was installed but failed to load,
@@ -257,7 +259,7 @@
 * **Speech goes on after a Pause or Cancel right after the search:** **Pause** or **Cancel** just after Mimvox had found
   who speaks in a book, while the voice models loaded again, left speech stopped until Mimvox was restarted. The models
   now finish loading, and Pause and Cancel take effect at once.
-* **A cancelled book is counted anew:** after **Cancel**, the deleted audio of unfinished chapters still counted when
+* **A canceled book is counted anew:** after **Cancel**, the deleted audio of unfinished chapters still counted when
   the book was read again, so its length and the time left were shown too long. Now only the audio that is there counts.
 * **Chapters read later keep the book's order:** when a book was started with some chapters unticked and they were read
   later, the M4B could have its chapters in the wrong order, and a later chapter could replace the file of another one
@@ -281,7 +283,7 @@
   the new **а́** button or **Ctrl+'** (**Cmd+'** on macOS) puts a real accent on it or removes it. The stress hint now
   shows for Belarusian too, and a line under it and in **How to write the text** names the shortcut.
 * **Only the M4B of a book:** when every chapter of a book was read but its M4B was not made, because it failed, was
-  cancelled or ffmpeg was missing, **Read the book** stayed off. It now makes the M4B alone, and no chapter is read
+  canceled or ffmpeg was missing, **Read the book** stayed off. It now makes the M4B alone, and no chapter is read
   again.
 * **Book says what the M4B waits for:** an M4B is made when every chapter of the book is read. Book now names the
   chapters still missing, says how many unticked chapters are read too, and tells you when the ffmpeg of this computer
@@ -290,7 +292,7 @@
   until Mimvox was restarted. Mimvox now asks for it again by itself.
 * **Models of an engine outside the data folder are found:** when the voice engine was installed in another folder,
   models that lie there looked as if they were not installed. Mimvox now finds and uses them.
-* **Cancelling a book waits for a chapter:** when you cancelled a book or removed it from the list just as a chapter was
+* **Canceling a book waits for a chapter:** when you canceled a book or removed it from the list just as a chapter was
   being put back to be read again, one could undo the other. Mimvox now waits until the chapter is put back; it does not
   read it first.
 * **Long voice names are shown whole:** in the question whose voice is in your files, a long voice name was cut off. It
@@ -334,7 +336,7 @@
 * **Turkish with Chatterbox:** ı no longer turns into i.
 * **Books in Persian and Indian languages:** invisible joining characters, part of the spelling, are no longer removed
   on import.
-* **Fewer labels in Commercial mode:** a model or module for personal use only is greyed out and says why on hover; the
+* **Fewer labels in Commercial mode:** a model or module for personal use only is grayed out and says why on hover; the
   "Personal use only" label beside it is gone.
 * **Installing a module keeps the app working:** the speech engine now runs on while a module installs, so takes can be
   deleted and speech made in the meantime; it restarts once the install and any running work are done.
@@ -345,8 +347,8 @@
 
 ## 0.13.2
 
-* **Licence text of the Mac App Store version:** it now names Vadym Hevlich, who publishes Mimvox in the App Store,
-  as the one who gives the licence there. Nothing else changes, and nothing changes in the other versions.
+* **License text of the Mac App Store version:** it now names Vadym Hevlich, who publishes Mimvox in the App Store,
+  as the one who gives the license there. Nothing else changes, and nothing changes in the other versions.
 
 ## 0.13.1
 
@@ -366,25 +368,25 @@
 * **Stress hint for Russian:** with Russian chosen under **Style** > **Language**, Speak and Book say how to set a
   word's stress: a + before the stressed vowel, as in м+ука.
 * **Mimvox's own mark in the sound:** generated speech now carries very small changes in loudness instead of Resemble
-  AI's Perth watermark, so that Mimvox can recognise its own speech. Speech from Chatterbox still carries Perth as well.
+  AI's Perth watermark, so that Mimvox can recognize its own speech. Speech from Chatterbox still carries Perth as well.
 * **Check a file:** **Settings** > **Check a file** looks for that mark in the sound of an audio or video file and says
   where it was heard. It works without the internet. Files made with version 0.12.3 or earlier have no mark that can be
   read.
-* **A licence for commercial use:** the new switch between **Personal** and **Commercial** at the top of the window lets
-  you sell what you make, with a licence that is bought once: [commercial
-  licence](https://hevlich.com/mimvox/commercial). Commercial mode greys out OmniVoice, voices designed with it and
-  exact Ukrainian word stress, and puts your licence number into the speech you make there. Personal mode stays free.
+* **A license for commercial use:** the new switch between **Personal** and **Commercial** at the top of the window lets
+  you sell what you make, with a license that is bought once: [commercial
+  license](https://hevlich.com/mimvox/commercial). Commercial mode grays out OmniVoice, voices designed with it and
+  exact Ukrainian word stress, and puts your license number into the speech you make there. Personal mode stays free.
   Commercial mode needs a voice model that may be used commercially, such as ZONOS3-Mini (2.7 GB): install one first if
   you have only OmniVoice.
-* **A commercial licence with `mimvox-server`:** `mimvox-server licence` loads a licence, chooses the mode and shows the
-  state. With Commercial mode chosen, the server does not start without a valid licence.
-* **A small card about the licence:** without a licence, the app shows it in the corner at most once a day, 5 to 10
+* **A commercial license with `mimvox-server`:** `mimvox-server licence` loads a license, chooses the mode and shows the
+  state. With Commercial mode chosen, the server does not start without a valid license.
+* **A small card about the license:** without a license, the app shows it in the corner at most once a day, 5 to 10
   minutes after the start and never while it is working. **Don't show again** puts it away for good.
 
 ### Breaking changes
 
 * **Older versions:** the Updates window no longer offers versions before this one. They know neither the Personal
-  and Commercial modes nor the licence. They stay on the [release page](https://github.com/tarpetos/mimvox/releases).
+  and Commercial modes nor the license. They stay on the [release page](https://github.com/tarpetos/mimvox/releases).
 
 ## 0.12.3
 
@@ -609,7 +611,7 @@
   graphics card or processor and, once a chapter is read, from this computer's own speed. Speak shows it next to the
   word count for more than a minute of speech, Train says how long a training took on this computer, and Edit gives
   it before a dub from earlier results.
-* **A waitlist for a planned one-time licence:** Book (for work of more than 30 minutes), Train and the "No GPU
+* **A waitlist for a planned one-time license:** Book (for work of more than 30 minutes), Train and the "No GPU
   found" notice have a line with **Join the waitlist**, which opens a web page; the app itself sends nothing.
   **Don't show this again** hides the line for good. Mimvox itself stays free.
 * **OmniVoice speaks six more languages:** Hebrew, Malay, Tagalog, Khmer, Lao and Burmese, so they work without
@@ -688,7 +690,7 @@
 * **Book mode stays quick with long books:** only the chapters near the visible part of the list are built, and a read
   book's chapters are no longer hashed again on every redraw. With a 46-chapter book, a redraw of Speak takes 0.85 ms
   instead of 1.3 to 2.1 ms, and the pointer moving over it 0.35 ms a frame instead of 0.5. Development builds compile
-  their dependencies optimised, which makes them about three times as fast.
+  their dependencies optimized, which makes them about three times as fast.
 * **A busy Mac runs models instead of stopping them:** with many programs open, macOS moves their idle memory to
   swap while a model loads, and Mimvox stopped OmniVoice for it with 30% of the RAM available, so nothing could speak.
   A model is now stopped only when the Mac reads swapped memory back, which is when it slows down. On a 24 GB Mac with
@@ -807,7 +809,7 @@
   men and women (a plain one when no chapter picked has dialogue), as **Auto**, **Male** or **Female**. It is added to
   Your voices as "Book · role" at once and made anew by the next Generate. Voices tells which role a book voice reads
   and changes it; Book warns when a role's voice was made for another role.
-* **Chapters analysed once stay analysed:** each line is known by its text, so chapters merged or split again need
+* **Chapters analyzed once stay analyzed:** each line is known by its text, so chapters merged or split again need
   no new search; a brain marks the chapters Gemma has read (yellow: no dialogue, nothing to read), only the ones not
   read yet are searched, and **Search again** reads the ticked ones anew.
 * **Every book has its own draft in the Book workspace:** Your books lists each book once as *Draft*, *In progress* or
@@ -836,7 +838,7 @@
   or recording over it. Nothing changes until the first part is saved, and recording over also replaces the voice's
   reference clips and trained model. The **Continue** box has an × that drops an unfinished reading.
 * **A video made with photos is no longer squeezed:** a tall picture gave the video its own pixel shape, and players
-  that honour it drew the whole frame narrow. Videos now have square pixels. The first photo's start, always 0:00, looks
+  that honor it drew the whole frame narrow. Videos now have square pixels. The first photo's start, always 0:00, looks
   like the other start fields, dimmed.
 
 ## 0.8.0
@@ -867,7 +869,7 @@
   the start). For programs: `transitions` in `video.export` and `redub.render`, and in the MCP tools
   `export_video` and `subtitle_video`.
 * **Export as is wider while photos are listed**, so their names fit next to their buttons.
-* **Photos show a preview** in their box; the folder buttons replace *Replace…* and Redub's *Change…*. Each subtitle line's start and end sit side by side, centred on its text.
+* **Photos show a preview** in their box; the folder buttons replace *Replace…* and Redub's *Change…*. Each subtitle line's start and end sit side by side, centered on its text.
 * **Photos can replace a video's picture** in Video with subtitles, not only go over an audio file.
 * **Video with subtitles can put a video on black:** for a video the picture choice is *Video / Black / Photos*; for
   programs `picture: "black"` in `redub.render` and the MCP tool `subtitle_video`.
@@ -968,7 +970,7 @@
 
 ## 0.6.1
 
-* **Linux:** the window no longer has a second, grey title bar above its own on GNOME (Wayland): it draws its own
+* **Linux:** the window no longer has a second, gray title bar above its own on GNOME (Wayland): it draws its own
   minimize, maximize and close buttons as on Windows, moves by its header, resizes by its edges and corners, and
   rounds its corners. Tiling window managers (i3, sway, Hyprland and others) keep their own frame.
 * **AppImage:** at each start it adds itself to the list of apps with its icon, keeps that entry pointing at the file
@@ -993,7 +995,7 @@
   instead of ALSA's plugins and device codes (*pipewire*, *hw:CARD=Generic,DEV=0*).
 * Speak's **Clear the text** button stays in place, disabled, when there is no text.
 * In setup's list, a part that cannot be unticked (the speech engine, the last voice-cloning model) keeps the same
-  checkbox, dimmed, instead of a smaller grey one.
+  checkbox, dimmed, instead of a smaller gray one.
 
 ## 0.6.0
 
@@ -1141,7 +1143,7 @@ Thanks to @shiwng for all of these (#53, #54, #55).
 * **macOS: the microphone works.** The app never told macOS it uses the microphone, so macOS did not ask for access,
   left Mimvox out of Privacy & Security > Microphone and handed it silence: recordings came out empty and the input
   level never moved, whichever microphone was picked. The app now asks for access the first time it listens, and the
-  build signs it (ad hoc when no Apple identity is set) so macOS honours the request. Signed builds also carry the
+  build signs it (ad hoc when no Apple identity is set) so macOS honors the request. Signed builds also carry the
   microphone entitlement the hardened runtime needs.
 * **Book languages:** a Russian, Belarusian or Bulgarian book is no longer taken for a Ukrainian one when its
   language is detected; ї є ґ, ы э ё, ў and ъ tell them apart.
@@ -1277,7 +1279,7 @@ Thanks to @shiwng for all of these (#53, #54, #55).
   (required, about 13 GB: Speak, Book, Re-speak), Voice training (12 GB), Translation (2.5 GB), Better translation
   (2.7 GB), Native accent (2 GB) and Music removal (0.3 GB). A part left out installs later in one click where it is
   needed (Train, Redub's modes, the accent, voice match, music options), with its progress there; the engine restarts
-  by itself afterwards. Setup takes `--components` / `--add` and keeps the chosen set for later runs; Windows without
+  by itself afterward. Setup takes `--components` / `--add` and keeps the chosen set for later runs; Windows without
   voice training gets a portable ffmpeg.
 * **Runtime check:** when a new version needs newer engine packages or models, a banner asks to run setup again
   (it installs only what changed) and the engine restarts when setup is done.

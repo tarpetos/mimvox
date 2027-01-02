@@ -326,7 +326,7 @@ impl Mcp {
     }
 
     /// Cancels a call as soon as the engine has `method`, and returns the error the job ended with.
-    async fn cancelled(&mut self, data: &Path, name: &str, args: Value, method: &str, job: &str) -> Value {
+    async fn canceled(&mut self, data: &Path, name: &str, args: Value, method: &str, job: &str) -> Value {
         let marker = data.join(format!("{method}.json"));
         let _ = std::fs::remove_file(&marker);
         let id = self.next_id;
@@ -608,7 +608,7 @@ async fn samples_made_for_a_voice() {
     let res = mcp.err("voice_sample", json!({ "voice": "fake voice", "action": "make" })).await;
     assert_eq!(code(&res), "bad_request");
 
-    let ended = mcp.cancelled(&api.data, "voice_sample", args, "voices.make_reference", "job2").await;
+    let ended = mcp.canceled(&api.data, "voice_sample", args, "voices.make_reference", "job2").await;
     assert_eq!(ended, "cancelled");
     assert_eq!(sent(&api.data, "tts.cancel"), json!({ "job": "job2" }));
 }
@@ -1037,8 +1037,8 @@ async fn training_with_progress_pause_and_cancel() {
     assert_eq!(code(&mcp.err("train_voice", json!({ "voice": "fake-voice" })).await), "paused");
     let resumed = mcp.ok("train_voice", json!({ "voice": "fake-voice", "action": "resume" })).await;
     assert_ne!(resumed["job"], started["job"]);
-    let cancelled = mcp.ok("train_voice", json!({ "voice": "fake-voice", "action": "cancel" })).await;
-    assert_eq!(cancelled["job"], resumed["job"]);
+    let canceled = mcp.ok("train_voice", json!({ "voice": "fake-voice", "action": "cancel" })).await;
+    assert_eq!(canceled["job"], resumed["job"]);
     let res = mcp.call("wait_job", json!({ "job": resumed["job"] })).await;
     assert_eq!(code(&res), "cancelled", "{res}");
 
@@ -1139,7 +1139,7 @@ async fn transcripts_respeak_and_convert() {
     assert_eq!(sent(&api.data, "redub.tracks_voice"), asked);
     let job = changed["job"].as_str().unwrap();
     let next = format!("job{}", job.trim_start_matches("job").parse::<u32>().unwrap() + 1);
-    assert_eq!(mcp.cancelled(&api.data, "change_track_voice", args, "redub.tracks_voice", &next).await, "cancelled");
+    assert_eq!(mcp.canceled(&api.data, "change_track_voice", args, "redub.tracks_voice", &next).await, "cancelled");
     assert_eq!(sent(&api.data, "redub.cancel"), json!({ "job": next }));
     let mixed = json!([
         { "muted": false, "clips": [clip(&tracks[0]["file"], 0.0), clip(&added["file"], 0.5)] },
@@ -1182,7 +1182,7 @@ async fn results_listed_exported_and_deleted() {
 }
 
 #[tokio::test]
-async fn cancelling_speak_cancels_its_job() {
+async fn canceling_speak_cancels_its_job() {
     let api = api(None).await;
     let home = tempfile::tempdir().unwrap();
     let mut mcp = Mcp::start(&api.url, home.path(), &[], &[]).await;
@@ -1285,7 +1285,7 @@ async fn jobs_wait_their_turn() {
 }
 
 #[tokio::test]
-async fn a_job_that_waits_for_the_licence_says_so() {
+async fn a_job_that_waits_for_the_license_says_so() {
     let api = api(None).await;
     let home = tempfile::tempdir().unwrap();
     let mut mcp = Mcp::start(&api.url, home.path(), &[], &[]).await;
@@ -1300,7 +1300,7 @@ async fn a_job_that_waits_for_the_licence_says_so() {
     let item = mcp.ok("job_status", json!({})).await["items"][1].clone();
     assert!(item["reason"] == "licence" && item["message"].is_string(), "{item}");
     let waited = mcp.ok("wait_job", json!({ "job": paid["job"], "timeout_s": 1 })).await;
-    assert!(waited["message"].as_str().unwrap().contains("commercial licence"), "{waited}");
+    assert!(waited["message"].as_str().unwrap().contains("commercial license"), "{waited}");
     let own = mcp.ok("speak", json!({ "text": "Own.", "timeout_s": 1 })).await;
     assert_eq!((&own["ahead"], own.get("reason")), (&json!(1), None), "the job that waits is not before it: {own}");
 
@@ -1313,7 +1313,7 @@ async fn a_job_that_waits_for_the_licence_says_so() {
 }
 
 #[tokio::test]
-async fn cancelling_a_call_takes_its_job_out_of_the_queue() {
+async fn canceling_a_call_takes_its_job_out_of_the_queue() {
     let api = api(None).await;
     let home = tempfile::tempdir().unwrap();
     let mut mcp = Mcp::start(&api.url, home.path(), &[], &[]).await;
@@ -1652,14 +1652,14 @@ async fn design_takes_kept_and_deleted() {
     tokio::time::sleep(Duration::from_millis(800)).await;
     let cancel = json!({ "requestId": id, "reason": "test" });
     mcp.send(json!({ "jsonrpc": "2.0", "method": "notifications/cancelled", "params": cancel })).await;
-    let marker = api.data.join("design-cancelled");
+    let marker = api.data.join("design-canceled");
     for _ in 0..50 {
         if marker.is_file() {
             break;
         }
         tokio::time::sleep(Duration::from_millis(100)).await;
     }
-    assert!(marker.is_file(), "cancelling design_voice did not cancel the take");
+    assert!(marker.is_file(), "canceling design_voice did not cancel the take");
 }
 
 #[tokio::test]
@@ -1691,7 +1691,7 @@ async fn design_takes_wait_in_the_queue() {
     assert_eq!((&later["state"], &later["result"]["text"]), (&json!("done"), &json!("Later.")), "{later}");
     assert_eq!(mcp.ok("list_design_takes", json!({})).await["takes"].as_array().unwrap().len(), 2);
 
-    // Cancelled while it is made, after its wait.
+    // Canceled while it is made, after its wait.
     let speech = json!({ "text": "One. Two. Three. Four. Five.", "timeout_s": 1, "include_audio": false });
     assert_eq!(mcp.ok("speak", speech).await["state"], "running");
     let id = mcp.begin("design_voice", design("A slow one.")).await;
@@ -1702,7 +1702,7 @@ async fn design_takes_wait_in_the_queue() {
     let cancel = json!({ "requestId": id, "reason": "test" });
     mcp.send(json!({ "jsonrpc": "2.0", "method": "notifications/cancelled", "params": cancel })).await;
     mcp.queue_of(0).await;
-    assert!(api.data.join("design-cancelled").is_file());
+    assert!(api.data.join("design-canceled").is_file());
 }
 
 #[tokio::test]

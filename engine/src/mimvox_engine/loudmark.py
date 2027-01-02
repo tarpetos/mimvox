@@ -1,4 +1,4 @@
-"""A mark that carries a licence number in very small changes of loudness: it makes narrow bands of the sound up to
+"""A mark that carries a license number in very small changes of loudness: it makes narrow bands of the sound up to
 0.5 dB louder or quieter, in pairs of 20 ms. It only scales what is there, so pauses stay silent."""
 
 from __future__ import annotations
@@ -27,9 +27,9 @@ _STARTS = 16  # alignments tried in full
 _WINDOWS = (3, 5, 10)  # pieces judged together: 17 s, 29 s and 58 s
 _STRETCH = 20  # pieces in memory at once
 HEIGHT_MIN = 6.0  # docs/mark-test.md: 4.9 at most without a mark
-LEAD_MIN = 1.8  # 1.2 at most for a wrong number in speech of one licence
+LEAD_MIN = 1.8  # 1.2 at most for a wrong number in speech of one license
 LEAD_MIN_SEARCHED = 2.0  # up to 240 tries for a file
-# In speech of several licences a number near all of theirs can win, with a lead of 5. But it differs from each of them
+# In speech of several licenses a number near all of theirs can win, with a lead of 5. But it differs from each of them
 # in 5 of 30 bits or more, so in a piece with one mark its bits spread by 5/4 of its height squared or more, on average.
 _SPREAD = 1.25
 # A wrong number had 1.9 at most in joined speech, but 4.1 with every cut on the grid of the blocks. Marks laid over

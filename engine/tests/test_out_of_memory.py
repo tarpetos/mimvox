@@ -344,7 +344,7 @@ def test_only_the_engines_own_group_is_watched(tmp_path, monkeypatch, group, sco
     assert memguard._own_cgroup(scoped) == (folder if own else None)
 
 
-def test_the_language_model_short_of_graphics_memory_is_recognised():
+def test_the_language_model_short_of_graphics_memory_is_recognized():
     line = "common_init_: failed to create context with model 'gemma-4-12b-it-Q4_K_M.gguf'"
     assert llama.NO_ROOM.search(line)
     assert not llama.NO_ROOM.search("main: server is listening on http://127.0.0.1:8080")
@@ -677,7 +677,7 @@ def test_windows_counts_only_the_worker_the_watcher_stopped(monkeypatch):
     assert not memguard.ran_out(0, 0)
 
 
-def test_the_language_model_log_loses_its_colour_codes():
+def test_the_language_model_log_loses_its_color_codes():
     assert llama._plain(b"\x1b[0;31mllama_model_load: error loading model\x1b[0m\r\n") == (
         "llama_model_load: error loading model"
     )
