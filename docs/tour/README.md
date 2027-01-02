@@ -31,7 +31,10 @@ renders the scenes into `target/tour`:
 - `python tools/docs/tour.py render` renders every scene again, after a change to the app.
 - `python tools/docs/tour.py build` checks everything and writes `tour.json` and the pictures.
 
+Render on Linux or Windows, as `cargo xtask shots` is. On macOS the app does not draw the window's buttons, so the top
+bar of every picture and the boxes on it come out different.
+
 `python tools/docs/check.py` checks the articles (links, headings, the list in `docs.js`), and
 `python tools/docs/serve.py` serves the site at `http://localhost:8791/mimvox/docs/` as the live site does.
 
-These scripts stay Python: they are the writers' tools, run a few times a year and shipped to nobody.
+These scripts stay Python: they are the writers' tools, run for each release and shipped to nobody.

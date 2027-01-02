@@ -181,7 +181,7 @@
           <tr><td><code>not_found</code></td><td>404</td><td>No such voice, file, job or method.</td></tr>
           <tr><td><code>busy</code></td><td>409</td><td>Something else is being made. Send the job with <code>"queue": true</code>.</td></tr>
           <tr><td><code>too_large</code></td><td>413</td><td>The file or the request is over the limit.</td></tr>
-          <tr><td><code>not_ready</code></td><td>503</td><td>The engine is still starting or loading a model, or a part that the request needs is missing.</td></tr>
+          <tr><td><code>not_ready</code></td><td>503</td><td>The engine is still starting or loading a model, or a part that the request needs is missing. The <code>reason</code> says which: <code>loading</code>, or the part, such as <code>whisper_missing</code>.</td></tr>
           <tr><td><code>no_memory</code></td><td>503</td><td>There is not enough free memory.</td></tr>
           <tr><td><code>timeout</code></td><td>504</td><td>The job took too long.</td></tr>
         </table>

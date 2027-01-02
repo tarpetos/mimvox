@@ -47,6 +47,10 @@ const SHOTS: &[(&str, &str)] = &[
     ("usage-queue-license", "queue_license"),
     ("normox", "speak_normox"),
     ("helpers", "receivers_book_two"),
+    ("cloud-where", "speak-where-menu"),
+    ("cloud-sent", "speak-sent-making"),
+    ("cloud-queue", "queue-cloud"),
+    ("cloud-credits", "license-cloud-balance"),
 ];
 
 const GIF: &[&str] = &[

@@ -42,7 +42,7 @@
        "sel": "cloud-balance",
        "name": "Credits",
        "what": "Your credits for the Mimvox cloud. The arrow asks for the number again, and **Buy more** opens the page with the packs in your browser. You need credits only for jobs that you send to the cloud.",
-       "more": "commercial-mode#credits"
+       "more": "cloud#credits"
       },
       {
        "sel": [
@@ -1616,7 +1616,7 @@
        "sel": "~queue-send-\\d+",
        "name": "Send to the cloud",
        "what": "Has the Mimvox cloud make this item, for credits. It needs Commercial mode.",
-       "more": "commercial-mode#cloud"
+       "more": "cloud#send"
       }
      ]
     }
@@ -1828,19 +1828,19 @@
        "sel": "where",
        "name": "Where to make it",
        "what": "Opens this menu. You choose for each job: this computer, or the Mimvox cloud at one of its speeds.",
-       "more": "commercial-mode#cloud"
+       "more": "cloud#send"
       },
       {
        "sel": "speak-where-here",
        "name": "This computer",
        "what": "The job is made here, without credits, and nothing leaves your computer.",
-       "more": "commercial-mode#cloud"
+       "more": "cloud#send"
       },
       {
        "sel": "speak-where-cloud-*",
        "name": "The speeds of the cloud",
        "what": "Each speed shows its price in credits and the time: for the start and for the work. A faster speed uses more machines and can cost more.",
-       "more": "commercial-mode#cloud"
+       "more": "cloud#speeds"
       }
      ]
     },
@@ -1851,13 +1851,13 @@
        "sel": "cloud-balance",
        "name": "Your credits",
        "what": "How many credits you have. The arrow asks for the number again, and **Buy more** opens the page with the packs in your browser.",
-       "more": "commercial-mode#credits"
+       "more": "cloud#credits"
       },
       {
        "sel": "credits-tag",
        "name": "Credits in the top bar",
        "what": "The same number, on every screen while Commercial mode is on. Press it to see it in **Settings**.",
-       "more": "commercial-mode#credits"
+       "more": "cloud#credits"
       }
      ]
     },
@@ -1868,7 +1868,7 @@
        "sel": "speak-model-chip",
        "name": "Model",
        "what": "With the cloud chosen, the list has the models that Commercial mode allows and the cloud offers, also those that are not installed here.",
-       "more": "commercial-mode#cloud"
+       "more": "cloud#model"
       },
       {
        "sel": "generate",
@@ -1907,7 +1907,7 @@
        "sel": "sent",
        "name": "On its way",
        "what": "The progress of the job. The result comes back by itself and then stands here. **Queue** shows the job too, under **In the cloud**, where you can cancel it.",
-       "more": "commercial-mode#cloud"
+       "more": "cloud#follow"
       }
      ]
     },
@@ -1918,7 +1918,7 @@
        "sel": "speak-again",
        "name": "Already sent",
        "what": "Mimvox says that this text is on its way, so that you do not pay twice by mistake.",
-       "more": "commercial-mode#cloud"
+       "more": "cloud#follow"
       },
       {
        "sel": "where",
@@ -1930,7 +1930,193 @@
        "sel": "generate",
        "name": "Send again",
        "what": "Makes the same text a second time and charges it a second time.",
-       "more": "commercial-mode#credits"
+       "more": "cloud#credits"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cloud-queue",
+   "area": "Paid work",
+   "title": "Cloud jobs in the Queue",
+   "scene": "queue-cloud",
+   "about": "The **Queue** tab lists what you sent under **In the cloud**. Here seven jobs show every state a cloud job can have.",
+   "ignore": [
+    "autoplay",
+    "queue-pause",
+    "queue-clear"
+   ],
+   "groups": [
+    {
+     "title": "A job in the cloud",
+     "pins": [
+      {
+       "sel": "~queue-text-\\d+",
+       "name": "What was sent",
+       "what": "The start of the text, or the name of the book, the file or the voice. Press it to read all of it. The line below names the voice, the model and the state of the job.",
+       "more": "cloud#follow"
+      },
+      {
+       "sel": "=1,240 credits",
+       "name": "Credits held",
+       "what": "The credits held for the job. They are charged when the work starts, and they come back if it does not start or if you cancel it.",
+       "more": "cloud#credits"
+      },
+      {
+       "sel": "~queue-speak-\\d+",
+       "name": "Open in Speak",
+       "what": "Opens the text of the job in **Speak**.",
+       "more": "speak"
+      },
+      {
+       "sel": "~queue-cloud-cancel-\\d+",
+       "name": "Cancel",
+       "what": "Stops the job. The credits for what was not made come back. The button is gone while the result is put together.",
+       "more": "cloud#follow"
+      }
+     ]
+    },
+    {
+     "title": "Its states",
+     "pins": [
+      {
+       "sel": [
+        "n~.*Getting ready",
+        "n~.*Sending"
+       ],
+       "name": "Getting ready, Sending",
+       "what": "Your computer packs what the job needs and sends it.",
+       "more": "cloud#follow"
+      },
+      {
+       "sel": "n~.*Waiting for a free graphics card.*",
+       "name": "Waiting for a free graphics card",
+       "what": "The job is in line. Its credits are held and not charged yet. It starts by itself when a graphics card becomes free.",
+       "more": "cloud#speeds"
+      },
+      {
+       "sel": "n~.*Making.*",
+       "name": "Making",
+       "what": "The cloud works. The line says about how long is left, and the bar shows how far the job is.",
+       "more": "cloud#follow"
+      },
+      {
+       "sel": [
+        "n~.*Fetching",
+        "n~.*Putting it together"
+       ],
+       "name": "Fetching, Putting it together",
+       "what": "Your computer fetches the result and joins its parts. Then the row moves to **Finished**.",
+       "more": "cloud#follow"
+      },
+      {
+       "sel": "n~.*The cloud cannot be reached.*",
+       "name": "The cloud cannot be reached",
+       "what": "The app cannot ask the cloud right now, and asks again by itself.",
+       "more": "cloud#problems"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cloud-ended",
+   "area": "Paid work",
+   "title": "Cloud jobs that ended",
+   "scene": "queue-cloud-finished",
+   "about": "What the cloud made stands under **Finished** with the tag **cloud**. A job that failed or was stopped says what happened to its credits.",
+   "ignore": [
+    "autoplay",
+    "queue-pause",
+    "queue-clear"
+   ],
+   "groups": [
+    {
+     "title": "A result",
+     "pins": [
+      {
+       "sel": "~queue-play-\\d+",
+       "name": "Play",
+       "what": "Plays the result.",
+       "more": "queue#listen"
+      },
+      {
+       "sel": "~queue-text-\\d+",
+       "name": "What was made",
+       "what": "The start of the text, or the name of the book. Press it to read all of it.",
+       "go": "queue-open"
+      },
+      {
+       "sel": "=cloud",
+       "name": "The tag cloud",
+       "what": "Marks every row that was sent to the cloud, whether it was made there or not.",
+       "more": "cloud#follow"
+      },
+      {
+       "sel": "~queue-again-\\d+",
+       "name": "Make again with…",
+       "what": "Makes the same text again with another model.",
+       "go": "queue-make-again"
+      },
+      {
+       "sel": "~queue-export-\\d+",
+       "name": "Export as…",
+       "what": "Saves the result in another format.",
+       "more": "results#export"
+      },
+      {
+       "sel": "~queue-reveal-\\d+",
+       "name": "Show in folder",
+       "what": "Opens the folder with the result.",
+       "more": "results#find"
+      },
+      {
+       "sel": "~queue-speak-\\d+",
+       "name": "Open in Speak",
+       "what": "Opens the text in **Speak**.",
+       "more": "speak"
+      },
+      {
+       "sel": "~queue-remove-\\d+",
+       "name": "Remove",
+       "what": "Takes the row off the list. The audio files stay on the disk.",
+       "more": "queue#stop"
+      }
+     ]
+    },
+    {
+     "title": "A job that failed or was stopped",
+     "pins": [
+      {
+       "sel": "n~.*did not get ready.*",
+       "name": "Why it failed",
+       "what": "A failed job says why, and what happened to its credits: **Nothing was charged.**, or how many came back.",
+       "more": "cloud#problems"
+      },
+      {
+       "sel": "n~.*Stopped.*",
+       "name": "Stopped",
+       "what": "A job that you canceled. The credits for what was not made came back.",
+       "more": "cloud#credits"
+      },
+      {
+       "sel": "n~.*This took too long in the cloud.*",
+       "name": "Too long for the cloud",
+       "what": "A job that ran out of time in the cloud. The row says how many credits came back.",
+       "more": "cloud#problems"
+      },
+      {
+       "sel": "~queue-model-\\d+",
+       "name": "Model",
+       "what": "The model that makes the text when you make it on this computer.",
+       "go": "queue-model"
+      },
+      {
+       "sel": "~queue-cloud-here-\\d+",
+       "name": "Make it here",
+       "what": "Makes the text on this computer, without credits, with the model chosen beside it.",
+       "more": "cloud#problems"
       }
      ]
     }
@@ -2095,6 +2281,97 @@
      "title": "Take your file and publish it",
      "text": "**Show in folder** opens the folder with your result. An exported copy is where you saved it. The license lets you sell and publish what you make in Commercial mode, also in work for clients. A voice itself, as a file that others can speak with, may not be sold.\nListeners cannot hear the mark. In the EU you have to tell them yourself that speech in a real person's voice was made by AI. Follow the rules of the platform too.",
      "more": "consent-privacy#say-ai"
+    }
+   ]
+  },
+  {
+   "id": "cloud",
+   "title": "Send a long job to the cloud",
+   "about": "From a long text to speech made on rented graphics cards.",
+   "steps": [
+    {
+     "scene": "license-cloud-balance",
+     "sel": "cloud-balance",
+     "title": "Have a license and credits",
+     "text": "The cloud needs a commercial license from our website, with **Commercial** turned on at the top of the window. Every license comes with 300 free credits to try it.\nYour credits are in **Settings**, **Commercial license**. **Buy more** opens the page with the packs in your browser. A pack is one payment, no subscription.",
+     "more": "cloud#need"
+    },
+    {
+     "scene": "speak-where-text-short",
+     "sel": "speak-where-note",
+     "title": "Start with a long text",
+     "text": "The cloud takes a text of 2,000 characters or more, a book, a file of a minute or more to dub, or a training. With less, the speeds of the cloud are grayed out, and the menu says why.\nA short text is made on your computer, as always.",
+     "more": "cloud#what"
+    },
+    {
+     "scene": "speak-where-menu",
+     "sel": "where",
+     "title": "Open Where to make it",
+     "text": "Press the button to the left of the one that starts the work. It says **This computer** until you choose the cloud.\nYou choose for each job. Nothing leaves your computer while the button says **This computer**.",
+     "more": "cloud#send"
+    },
+    {
+     "scene": "speak-where-menu",
+     "sel": "speak-where-cloud-*",
+     "title": "Choose a speed",
+     "text": "Each speed shows its price in credits and its time: for the start of the machines and for the work. A faster speed uses more machines at once and can cost more.\nEach order pays once to start the machines, so a long text costs less per character than a short one. A speed that you have too few credits for says so.",
+     "more": "cloud#speeds"
+    },
+    {
+     "scene": "speak-where-menu",
+     "sel": "speak-model-chip",
+     "title": "Choose the voice model",
+     "text": "With the cloud chosen, **Model** lists the models that Commercial mode allows and the cloud offers, also those that are not installed here.\nLeave it on **Auto** to get the best one for the language.",
+     "more": "cloud#model"
+    },
+    {
+     "scene": "speak-where-menu",
+     "sel": "generate",
+     "title": "Send it",
+     "text": "Press **Send to the cloud**. The button shows the price once more. The first time for each kind of job, Mimvox says what leaves your computer and asks.\nThe credits are held now and charged when the work starts.",
+     "more": "consent-privacy#cloud"
+    },
+    {
+     "scene": "speak-sent-making",
+     "sel": "sent",
+     "title": "Follow the job",
+     "text": "The job is the first row of **Results** until its result is there. You can go on working, or close Mimvox and open it again within a day.\nWhile the same text is on its way, the button says **Send again**. A second press makes it a second time, and you pay for both.",
+     "more": "cloud#follow"
+    },
+    {
+     "scene": "queue-cloud",
+     "sel": "queue-cloud-cancel-*",
+     "title": "Watch it in the Queue",
+     "text": "The **Queue** tab lists every cloud job under **In the cloud**, with its state and the credits held for it.\n**Cancel** stops a job, and the credits for what was not made come back. Cloud jobs do not hold up the work of this computer.",
+     "more": "cloud#follow"
+    },
+    {
+     "scene": "queue-cloud-finished",
+     "sel": "queue-play-5",
+     "title": "Take the result",
+     "text": "The result comes back by itself and stands where your other results stand, here with the tag **cloud**. Play it, export it or open its folder as usual.\nA job that failed says why and what came back. **Make it here** makes the text on this computer.",
+     "more": "cloud#problems"
+    },
+    {
+     "scene": "book-where-menu",
+     "sel": "book-where-cloud-*",
+     "title": "Send a book",
+     "text": "In **Book**, the same menu is beside the button that starts the book. The cloud reads a book with one voice. Each chapter is made by one machine, so a book with more chapters can use the faster speeds.\nThe chapters come back into the book one by one. An M4B file is made on this computer at the end.",
+     "more": "cloud#book"
+    },
+    {
+     "scene": "redub-where-menu",
+     "sel": "redub-where-cloud-0",
+     "title": "Send a dub",
+     "text": "In **Edit**, **Translate & dub** takes a file of a minute or more. The menu also says how long this computer would need.\nThe dub comes back without the background music, which the cloud cannot keep yet. Make the dub on this computer to keep it.",
+     "more": "cloud#dub"
+    },
+    {
+     "scene": "train-where-menu",
+     "sel": "train-where-cloud-*",
+     "title": "Send a training",
+     "text": "In **Train**, choose the number of epochs, then the cloud. The **Voice training** module has to be installed on this computer.\nYou get a new trained voice: press **Add as a new voice** on its row in the Queue tab. The voice you trained stays as it is, and the new one has no recordings.",
+     "more": "cloud#training"
     }
    ]
   }

@@ -144,6 +144,7 @@
   .features h3 { margin: 0 0 6px; font-size: 17px; }
   .features p { margin: 0; color: var(--dim); font-size: 15px; }
   .features .ico { font-size: 22px; margin-bottom: 8px; color: var(--accent); }
+  .others.more { justify-content: flex-start; margin-top: 18px; }
 
   table { width: 100%; border-collapse: collapse; font-size: 15px; }
   th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--panel-line); vertical-align: top; }
@@ -178,6 +179,9 @@
   .pill.pa { border-color: rgba(249, 104, 84, 0.5); }
   .pill.kf { border-color: rgba(255, 94, 91, 0.5); }
 
+  @media (max-width: 1060px) {
+    nav svg { display: none; }
+  }
   @media (max-width: 860px) {
     nav { display: none; }
     .features, .sizes { grid-template-columns: 1fr 1fr; }
@@ -199,6 +203,7 @@
       <a href="#listen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>Listen</a>
       <a href="#features"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/></svg>Features</a>
       <a href="#requirements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></svg>Requirements</a>
+      <a href="docs/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>Docs</a>
       <a href="https://hevlich.com/mimvox/commercial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>Commercial</a>
       <a href="#safety"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Safe download</a>
       <a href="https://github.com/tarpetos/mimvox"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>GitHub</a>
@@ -211,7 +216,7 @@
   <div class="hero">
     <img class="logo" src="icon.png" alt="Mimvox">
     <h1>Your own voice,<br>on your own computer.</h1>
-    <p class="lead">Drop in recordings you already have, or read a short text aloud. Then type text in any of 70 languages and hear it in your voice. Everything stays on your computer, unless you send a job to the <a href="docs/commercial-mode#cloud">Mimvox cloud</a>.</p>
+    <p class="lead">Drop in recordings you already have, or read a short text aloud. Then type text in any of 70 languages and hear it in your voice. Everything stays on your computer, unless you send a job to the <a href="docs/cloud">Mimvox cloud</a>.</p>
     <div class="chips">
       <span class="chip">No account</span><span class="chip">Made on your computer</span><span class="chip">No telemetry</span><span class="chip">Free for personal use</span><a class="chip" href="#commercial">License for paid work</a>
     </div>
@@ -312,8 +317,7 @@
     <h2>What it does</h2>
     <p class="sub">One app for your voice: make it, train it, and use it for speech, books and videos.</p>
     <div class="features">
-      <div class="panel"><div class="ico">◉</div><h3>A voice from what you have</h3><p>Drop a voice memo, a podcast or a video of one person. The voice speaks at once; with three minutes or more it can be trained.</p></div>
-      <div class="panel"><div class="ico">✎</div><h3>Or read a short text</h3><p>Quick (1 minute), Standard (6-7 minutes) or Pro (15-20 minutes), with texts for 70 languages and a check of every take.</p></div>
+      <div class="panel"><div class="ico">◉</div><h3>A voice from a recording</h3><p>Drop a voice memo, a podcast or a video of one person, or read a short text aloud: 1 minute is enough. The voice speaks at once; with three minutes or more it can be trained.</p></div>
       <div class="panel"><div class="ico">▶</div><h3>Speak any text</h3><p>70 languages. Long text plays as soon as the first sentence is ready. Marks like [laugh], [whisper] or [slow] change how it is read.</p></div>
       <div class="panel"><div class="ico">❏</div><h3>Audiobooks</h3><p>EPUB, DOCX, PDF, FB2, TXT and more, one file per chapter or one M4B. Up to three voices: narrator, men and women.</p></div>
       <div class="panel"><div class="ico">◧</div><h3>Dub a video</h3><p>Edit translates and dubs a video in your voice, keeps the music and sound effects under it, and copies the picture as it is.</p></div>
@@ -321,7 +325,9 @@
       <div class="panel"><div class="ico">☰</div><h3>A queue</h3><p>Add texts, books, dubs and voice trainings. Mimvox makes them one after another, and the queue is still there after a restart.</p></div>
       <div class="panel"><div class="ico">№</div><h3>Numbers as words</h3><p>Normox writes numbers, dates, units and abbreviations as words, in the form the sentence needs, in all 70 languages.</p></div>
       <div class="panel"><div class="ico">⇄</div><h3>Local API and MCP</h3><p>An OpenAI-compatible speech endpoint on your computer, and an MCP server so AI assistants can speak in your voice.</p></div>
+      <div class="panel"><div class="ico">☁</div><h3>Long jobs in the cloud</h3><p>With the <a href="#commercial">commercial license</a> and credits, rented graphics cards make a long text, a book, a dub or a training while your computer stays free. <a href="docs/cloud">How it works</a></p></div>
     </div>
+    <div class="others more"><a href="docs/">Docs<span>how to use every part</span></a><a href="docs/tour">Tour the app<span>every screen and button</span></a></div>
   </section>
 
   <section id="commercial">
