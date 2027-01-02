@@ -1028,11 +1028,21 @@ def _inside(path: str | Path, folder: str | Path) -> bool:
     return pathcheck.within(path, folder) and not pathcheck.same(path, folder)
 
 
+def _folder_result_sidecar(data: config.DataDir, folder: Path) -> Path | None:
+    """Sidecar ``<folder>.result.json`` beside a direct subfolder of ``<data>/outputs``."""
+    if not _inside(folder, data.outputs) or not pathcheck.same(folder.parent, data.outputs):
+        return None
+    side = folder.with_name(folder.name + ".result.json")
+    return pathcheck.full(side) if side.is_file() and _inside(side, data.outputs) else None
+
+
 def delete_outputs(data: config.DataDir, paths: list[Any]) -> dict[str, Any]:
     """Delete files in ``<data>/outputs`` and ``<data>/tmp/play`` only: one path outside them refuses the whole request
-    (``bad_request``). A file already gone is not an error."""
+    (``bad_request``). A dialogue folder with its ``.result.json`` sidecar goes together whether passed as the folder or
+    a track inside it. A file already gone is not an error."""
     allowed = (data.outputs, data.tmp / PLAY_DIR)
-    checked: list[Path] = []
+    checked_files: list[Path] = []
+    checked_dirs: list[Path] = []
     for p in paths:
         if not isinstance(p, str) or not p or not Path(p).is_absolute():
             raise EngineError("bad_request", "'path' must be an absolute file path")
@@ -1040,8 +1050,17 @@ def delete_outputs(data: config.DataDir, paths: list[Any]) -> dict[str, Any]:
         if not any(_inside(real, d) for d in allowed):
             raise EngineError("bad_request", t("media.only_results"), f"not a result: {real}")
         if real.is_dir():
-            raise EngineError("bad_request", "'path' must be a file, not a folder")
-        checked.append(real)
+            side = _folder_result_sidecar(data, real)
+            if side is None:
+                raise EngineError("bad_request", "'path' must be a file, not a folder")
+            checked_dirs.append(real)
+            checked_files.append(side)
+            continue
+        if _inside(real, data.outputs) and (side := _folder_result_sidecar(data, real.parent)) is not None:
+            checked_dirs.append(pathcheck.full(real.parent))
+            checked_files.append(side)
+            continue
+        checked_files.append(real)
         # A Redub of a video saves its audio and video under one name, and every result has a .result.json sidecar: they
         # are one result and go together.
         if _inside(real, data.outputs):
@@ -1050,11 +1069,21 @@ def delete_outputs(data: config.DataDir, paths: list[Any]) -> dict[str, Any]:
                 for sib in real.parent.iterdir():
                     same = sib.stem == stem or sib.name == stem + ".result.json"
                     if same and sib.is_file() and _inside(sib, data.outputs):
-                        checked.append(pathcheck.full(sib))
+                        checked_files.append(pathcheck.full(sib))
             except OSError:
                 pass
     deleted: list[Path] = []
-    for real in dict.fromkeys(checked):
+    for folder in dict.fromkeys(checked_dirs):
+        if not folder.exists():
+            continue
+        try:
+            pathcheck.remove_tree(folder)
+            deleted.append(folder)
+        except FileNotFoundError:
+            pass
+        except OSError as exc:
+            raise EngineError("internal", t("media.delete_failed"), str(exc)) from exc
+    for real in dict.fromkeys(checked_files):
         try:
             real.unlink()
             deleted.append(real)

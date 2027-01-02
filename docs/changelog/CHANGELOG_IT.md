@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* **Dialoghi tramite API e MCP:** una sola chiamata (`tts.dialogue`, MCP `dialogue`) accetta ora un elenco di battute con voci e restituisce un'unica registrazione o una traccia sincronizzata per parlante (cartella o WAV multicanale).
 * **La dimensione giusta su XFCE:** su un desktop XFCE con la scala delle finestre impostata a 2x, per esempio su uno
   schermo 4K, Mimvox appariva a metà della dimensione. Ora segue questa impostazione.
 * **Ortografia americana:** i testi inglesi dell'app, delle guide e del sito usano ora solo l'inglese americano. Il

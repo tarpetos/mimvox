@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* **Dialog přes API a MCP:** jedno volání (`tts.dialogue`, MCP `dialogue`) nyní přijímá seznam replik s hlasy a vrací buď jednu sloučenou nahrávku, nebo časově zarovnanou stopu pro každého mluvčího (složku nebo vícekanálový WAV).
 * **Správná velikost v XFCE:** v prostředí XFCE s měřítkem oken nastaveným na 2x, například na 4K obrazovce, se Mimvox
   zobrazoval v poloviční velikosti. Teď se tímto nastavením řídí.
 * **Americký pravopis:** anglické texty aplikace, návodů a webu teď používají jen americkou angličtinu. Příkaz, který na

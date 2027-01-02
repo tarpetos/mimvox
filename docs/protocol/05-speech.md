@@ -53,6 +53,25 @@
     off, an item with the note whose result would need the license is not sent until the mode is back; the items after it
     are.
 
+## `tts.dialogue`
+- Speaks an ordered list of `{voice_id, text, ...}` lines (1-500) in one job on the generation slot (canceled with
+  `tts.cancel`), emitting `tts.chunk` per synthesized segment (with `line` and `voice_id`) in order and ending with
+  `tts.done` or `tts.error`.
+- Per-line voicing options (`language`, `model`, `expressiveness`, `voice_match`, `speed`, `quality`, `accent`,
+  `native_voice`, `exact_stress`, `normox`, `pause_ms`) override the top-level defaults (`null` values fall back to the
+  top-level default); `gap_ms` sets the default silence between lines (default 350 ms).
+- When lines use more than one speech model, segments are grouped by model during synthesis so each model loads once,
+  then reordered back into line order for `tts.chunk` and the saved result.
+- Both the answer and `tts.done` return `line_choices` with the chosen `model`, `accent` and any `accent_fallback` /
+  `accent_note` per line.
+- `tracks`: `"combined"` (default) writes one recording in `<data>/outputs/`; `"folder"` writes one time-aligned
+  file per speaker of identical duration in `<data>/outputs/dialogue_<stamp>/` with a sidecar
+  `dialogue_<stamp>.result.json` beside it; `"multichannel"` writes one multichannel WAV with one channel per speaker
+  in order of first appearance (requires `output_format: "wav"`). Multi-speaker `"multichannel"` and `"folder"` results
+  also build a mono sum mix in `<data>/tmp/play/` so every speaker plays at full loudness.
+- Every unique voice is checked for Commercial mode before the job starts, and every saved file carries the AI tag
+  and license of the mode it was made in.
+
 ## One loudness
 Speak and books bring every segment to one loudness (`backends/even.py`), whichever model and computer made it: after the
 voice conversion and before the mark is put in, so the mark is not touched.

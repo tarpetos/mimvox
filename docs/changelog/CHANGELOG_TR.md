@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* **API ve MCP üzerinden diyalog:** tek bir çağrı (`tts.dialogue`, MCP `dialogue`) artık seslerle birlikte satır listesi alır ve birleştirilmiş tek bir kayıt ya da konuşmacı başına zaman hizalı iz (klasör veya çok kanallı WAV) döndürür.
 * **XFCE'de doğru boyut:** pencere ölçeği 2x olan bir XFCE masaüstünde, örneğin 4K ekranda, Mimvox yarı boyutta
   görünüyordu. Artık bu ayara uyuyor.
 * **Amerikan yazımı:** uygulamanın, kılavuzların ve web sitesinin İngilizce metinleri artık yalnızca Amerikan

@@ -53,7 +53,8 @@ const ICONS: [(&[u8], &str); 2] = [
 const INSTRUCTIONS: &str = "Mimvox clones a voice and speaks text with it, on the user's machine. create_voice makes a \
 voice from recordings of the speaker (voice_recordings adds more, train_voice trains it for a closer likeness, \
 voice_sample gives it a sample per language, manage_voice renames, deletes or exports it); design_voice makes a new \
-voice from a description instead. speak says a text in a voice with one of the installed models (list_models). \
+voice from a description instead. speak says a text in a voice with one of the installed models (list_models); \
+dialogue speaks a multi-speaker conversation as one combined recording or a time-aligned track per speaker. \
 import_text reads a document's chapters, start_book reads them as an audiobook (find_speakers first gives the men's \
 and the women's lines their own voices; book_status, pause_book, resume_book and manage_book follow it). \
 export_video turns results into a video (one result, or book chapters joined into one episode with a picture and \
@@ -78,7 +79,7 @@ video.export, video.cancel, subtitles.export; watermark.read (whose license made
 presets.list; text.analyze, text.import, text.language, text.normox (numbers as words), normox.prepare, \
 text.stress; \
 recording.check, recording.live; dataset.add, dataset.remove, dataset.summary, dataset.clean; train.start, train.pause, \
-train.resume, train.cancel; tts.generate, tts.cancel, tts.languages; outputs.list, outputs.play, outputs.delete; \
+train.resume, train.cancel; tts.generate, tts.dialogue, tts.cancel, tts.languages; outputs.list, outputs.play, outputs.delete; \
 formats.list, audio.export; book.cast, book.cast_status, book.cast_cancel, book.unsure (numbers Normox may say wrong), book.start, book.add, book.settings (the \
 voices and options a book reads on with), book.resume, book.pause, book.cancel, book.list, book.get, book.delete, \
 book.reread, book.play; redub.probe, redub.prepare, redub.transcribe, redub.dub, redub.render (modes convert, respeak, \
@@ -282,6 +283,84 @@ pub struct SpeakArgs {
     pub include_audio: Option<bool>,
     /// Seconds to wait for the result, the time in the queue included (default 600); after that the job goes on and
     /// wait_job follows it. 1 only puts it in the queue.
+    #[serde(default)]
+    pub timeout_s: Option<u64>,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum DialogueTracks {
+    /// One combined audio file with all speakers in order.
+    Combined,
+    /// A folder with one time-aligned file per speaker (same total length, silence during other speakers).
+    Folder,
+    /// One multichannel WAV with one channel per speaker in order of first appearance.
+    Multichannel,
+}
+
+impl DialogueTracks {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Combined => "combined",
+            Self::Folder => "folder",
+            Self::Multichannel => "multichannel",
+        }
+    }
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct DialogueLine {
+    /// Voice id or name (case-insensitive) from list_voices.
+    pub voice: String,
+    /// Text for this speaker to say; speech marks work as in speak.
+    pub text: String,
+    /// ISO 639-1 language override for this line.
+    #[serde(default)]
+    pub language: Option<String>,
+    /// Speaking speed override, 0.8 to 1.3.
+    #[serde(default)]
+    pub speed: Option<f64>,
+    #[serde(flatten)]
+    pub voicing: Voicing,
+    /// Ukrainian exact word stress override.
+    #[serde(default)]
+    pub exact_stress: Option<bool>,
+    /// Silence after this line in milliseconds (0 to 30000); overrides gap_ms.
+    #[serde(default)]
+    pub pause_ms: Option<f64>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct DialogueArgs {
+    /// Ordered list of lines with their speakers (1 to 500 lines).
+    pub lines: Vec<DialogueLine>,
+    /// Default ISO 639-1 language for lines without one; falls back to each voice's language.
+    #[serde(default)]
+    pub language: Option<String>,
+    /// Voice-cloning model: omnivoice, voxcpm, chatterbox, zonos, dots, qwen or zonos_small; default: engine choice.
+    #[serde(default)]
+    pub model: Option<String>,
+    /// Audio format of the saved file(s); default wav. Multichannel tracks require wav.
+    #[serde(default)]
+    pub format: Option<AudioFormat>,
+    /// Output layout: combined (default), folder (one time-aligned file per speaker), or multichannel (one WAV).
+    #[serde(default)]
+    pub tracks: Option<DialogueTracks>,
+    /// Default silence between lines in milliseconds, 0 to 10000; default 350.
+    #[serde(default)]
+    pub gap_ms: Option<f64>,
+    /// Default speaking speed, 0.8 to 1.3; default 1.0.
+    #[serde(default)]
+    pub speed: Option<f64>,
+    #[serde(flatten)]
+    pub voicing: Voicing,
+    /// Default Ukrainian exact word stress with HolosTTS (default true).
+    #[serde(default)]
+    pub exact_stress: Option<bool>,
+    /// Return the audio inline when it is at most 4 MB (default true for combined/multichannel); paths are always returned.
+    #[serde(default)]
+    pub include_audio: Option<bool>,
+    /// Seconds to wait for the result, the time in the queue included (default 600); after that wait_job follows it.
     #[serde(default)]
     pub timeout_s: Option<u64>,
 }
@@ -1797,6 +1876,126 @@ impl Mimvox {
         Ok(res)
     }
 
+    async fn dialogue_inner(
+        &self,
+        args: DialogueArgs,
+        progress: Option<&mut Progress>,
+        cancel: &CancellationToken,
+    ) -> Result<CallToolResult, ApiError> {
+        if args.lines.is_empty() {
+            return Err(ApiError::new("bad_request", "'lines' must contain at least one line"));
+        }
+        let voices = self.voices().await?;
+        let names = || voices.iter().filter_map(|v| v["name"].as_str()).collect::<Vec<_>>().join(", ");
+        let resolve = |wanted: &str| -> Result<&Value, ApiError> {
+            let w = wanted.trim();
+            if w.is_empty() {
+                return Err(ApiError::new("bad_request", "each dialogue line requires a non-empty 'voice'"));
+            }
+            voices
+                .iter()
+                .find(|v| v["id"].as_str() == Some(w))
+                .or_else(|| voices.iter().find(|v| v["name"].as_str().is_some_and(|n| n.eq_ignore_ascii_case(w))))
+                .ok_or_else(|| ApiError::new("not_found", format!("no voice {w:?}; the voices are: {}", names())))
+        };
+        let mut lines = Vec::with_capacity(args.lines.len());
+        for line in args.lines {
+            let voice = resolve(&line.voice)?;
+            let mut item = json!({ "voice_id": voice["id"], "text": line.text });
+            put(
+                &mut item,
+                [
+                    ("language", line.language.map(Value::from)),
+                    ("speed", line.speed.map(Value::from)),
+                    ("exact_stress", line.exact_stress.map(Value::from)),
+                    ("pause_ms", line.pause_ms.map(Value::from)),
+                ],
+            );
+            put(&mut item, line.voicing.params());
+            lines.push(item);
+        }
+        let mut params = json!({ "lines": lines });
+        put(
+            &mut params,
+            [
+                ("language", args.language.map(Value::from)),
+                ("model", args.model.map(Value::from)),
+                ("output_format", args.format.map(|f| json!(f.as_str()))),
+                ("tracks", args.tracks.map(|t| json!(t.as_str()))),
+                ("gap_ms", args.gap_ms.map(Value::from)),
+                ("speed", args.speed.map(Value::from)),
+                ("exact_stress", args.exact_stress.map(Value::from)),
+            ],
+        );
+        put(&mut params, args.voicing.params());
+        let timeout = timeout_of(args.timeout_s, SPEAK_TIMEOUT_S);
+        let (job, ran) = self.run_job("tts.dialogue", params, "tts.cancel", timeout, progress, cancel).await?;
+        let Ran::Done(result) = ran else {
+            return Ok(ok(self.still_running(&job, "speaking dialogue", "").await));
+        };
+        let started = self.events.job(&job).and_then(|s| s.started).unwrap_or(Value::Null);
+        let path = result["path"].as_str().unwrap_or_default().to_string();
+        let tracks_mode = result["tracks_mode"].as_str().unwrap_or("combined").to_string();
+        let mut tracks_out = Vec::new();
+        let mut track_paths: Vec<String> = Vec::new();
+        for tr in result["tracks"].as_array().into_iter().flatten() {
+            let mut item = tr.clone();
+            if let Some(p) = tr["path"].as_str() {
+                item["uri"] = json!(file_uri(p));
+                if !track_paths.iter().any(|seen| seen == p) {
+                    track_paths.push(p.to_string());
+                }
+            }
+            tracks_out.push(item);
+        }
+        let mut summary = json!({
+            "job": job,
+            "state": "done",
+            "path": path,
+            "uri": file_uri(&path),
+            "tracks_mode": tracks_mode,
+            "format": result["format"],
+            "duration_s": result["duration_s"],
+            "elapsed_s": result["elapsed_s"],
+            "speakers": result["speakers"],
+            "dropped_marks": started["dropped_marks"],
+            "result": result,
+        });
+        if let Some(folder) = result["folder"].as_str() {
+            summary["folder"] = json!(folder);
+        }
+        if !tracks_out.is_empty() {
+            summary["tracks"] = Value::Array(tracks_out);
+        }
+        if let Some(choices) = result.get("line_choices").or_else(|| started.get("line_choices"))
+            && !choices.is_null()
+        {
+            summary["line_choices"] = choices.clone();
+        }
+        let mut content = vec![ContentBlock::text(summary.to_string())];
+        let mut size = None;
+        if args.include_audio.unwrap_or(true) && tracks_mode != "folder" && !path.is_empty() {
+            match self.fetch(&path, AUDIO_INLINE_MAX).await {
+                Ok(Fetched::Bytes(bytes)) => {
+                    size = Some(bytes.len() as u64);
+                    content.push(ContentBlock::audio(BASE64.encode(&bytes), mime_for(&path)));
+                }
+                Ok(Fetched::TooLarge(n)) => size = n,
+                Err(e) => eprintln!("mimvox-mcp: cannot fetch {path}: {e}"),
+            }
+        }
+        if tracks_mode == "folder" && !track_paths.is_empty() {
+            for p in &track_paths {
+                content.push(file_link(p, None));
+            }
+        } else if !path.is_empty() {
+            content.push(file_link(&path, size));
+        }
+        let mut res = CallToolResult::success(content);
+        res.structured_content = Some(summary);
+        Ok(res)
+    }
+
     async fn design_inner(
         &self,
         args: DesignArgs,
@@ -3158,6 +3357,22 @@ impl Mimvox {
     ) -> Result<CallToolResult, ErrorData> {
         let mut progress = Progress::new(&meta, peer);
         Ok(self.speak_inner(args, progress.as_mut(), &cancel).await.unwrap_or_else(|e| fail(&e)))
+    }
+
+    #[tool(description = "Speak a multi-speaker dialogue in one call: takes an ordered list of lines with voices and \
+                          returns either one combined recording (tracks: combined, default) or a time-aligned track \
+                          per speaker (tracks: folder for separate files, or tracks: multichannel for one multichannel \
+                          WAV). Returns paths, mimvox://file/ links, and inline audio when at most 4 MB. Use only the \
+                          user's own voice or ones they have permission to use.")]
+    async fn dialogue(
+        &self,
+        Parameters(args): Parameters<DialogueArgs>,
+        meta: RequestMetaObject,
+        peer: Peer<RoleServer>,
+        cancel: CancellationToken,
+    ) -> Result<CallToolResult, ErrorData> {
+        let mut progress = Progress::new(&meta, peer);
+        Ok(self.dialogue_inner(args, progress.as_mut(), &cancel).await.unwrap_or_else(|e| fail(&e)))
     }
 
     #[tool(

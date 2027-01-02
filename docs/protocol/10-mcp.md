@@ -58,7 +58,9 @@ talk it into sending texts and voices to a stranger's computer. They are refused
   waited known from its turn on. **`cancel_job`** is `DELETE /queue/{job}`, so it reaches only jobs sent with `queue`.
 - **`start_book`**, **`resume_book`**: a book that waits answers `job`, `queued`, `ahead`, `state` and `message`.
   `start_book` has no `id` then: it comes in `started` of `job_status` and `wait_job`.
-- **`speak`**: the result stays in `outputs`.
+- **`speak`**, **`dialogue`**: the results stay in `outputs`. `dialogue` takes an ordered list of lines with voices
+  and returns one combined recording (`tracks: "combined"`) or a time-aligned track per speaker (`"folder"` or
+  `"multichannel"`).
 - **`export_video`**, **`export_subtitles`** without `dest`: next to `path` when it lies in an `outputs` folder, else
   `<data>/outputs/videos/` (the data folder read from the first source's path: `outputs`, `api/uploads` or `design`;
   `bad_request` when it is none of them), named after the source, or for parts sharing a folder after that folder (a
@@ -80,7 +82,7 @@ talk it into sending texts and voices to a stranger's computer. They are refused
   paused run when there is none. `pause` of one that waits is `bad_request`. `status` has this voice's place in the
   queue as `waiting`. Only what this server started, or saw progress of, is known as a training.
 - **`manage_voice`** never falls back to a default voice.
-- **Progress.** When a `speak`, `export_video`, `subtitle_video`, `export_subtitles`, `dub_video`, `transcribe`,
+- **Progress.** When a `speak`, `dialogue`, `export_video`, `subtitle_video`, `export_subtitles`, `dub_video`, `transcribe`,
   `respeak`, `convert_voice`, `split_tracks`, `change_track_voice`, `export_tracks`, `design_voice` or `wait_job` call
   carries a `progressToken`, each progress event of its job becomes a `notifications/progress`: `pct` / `percent` out of
   100 (`train.progress`, `book.progress`, `redub.progress`, `video.progress`, `voices.media.progress`), or the chunk

@@ -8,6 +8,7 @@ import re
 import time
 import unicodedata
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -774,6 +775,147 @@ def _rtf(ready_at: list[float], spoken: list[int], lanes: int) -> float:
     return (ready_at[-1] - since) / max(sum(spoken[first : len(ready_at)]) / au.OUT_SR, 0.01)
 
 
+@dataclass(frozen=True)
+class WorkSegment:
+    index: int
+    text: str
+    lang: str
+    backend: backends.TtsBackend
+    ref: str | Path
+    reference_text: str | None
+    temperature: float
+    quality: str
+    duration_factor: float
+    style: str | None
+    pause: int
+    last: bool
+    zs: zsvc.Bound | None
+    worker: rvc.RvcWorker | None
+    pth: str | Path
+    idx: str | Path
+    index_rate: float
+    pitch: int
+    extra_chunk: dict[str, Any] = field(default_factory=dict)
+
+
+async def speak_segments(
+    ctx: Context,
+    job: str,
+    jobdir: Path,
+    items: list[WorkSegment],
+    t_start: float,
+) -> tuple[list[np.ndarray], list[int], set[int], list[float]]:
+    """Synthesize ``items`` through ``Ahead``, grouped by model so optional clone models do not thrash, while emitting
+    ``tts.chunk`` and returning chunks in original index order."""
+    total = len(items)
+    chunks: list[np.ndarray | None] = [None] * total
+    spoken = [0] * total
+    first_chunk_at: list[float] = []
+    short: set[int] = set()
+    ready_at: list[float] = []
+    done_spoken: list[int] = []
+    pending_emit: dict[int, tuple[Path, float, float, WorkSegment]] = {}
+    next_emit = 0
+
+    groups: list[list[WorkSegment]] = []
+    by_model: dict[str, list[WorkSegment]] = {}
+    for item in items:
+        bucket = by_model.get(item.backend.name)
+        if bucket is None:
+            bucket = []
+            by_model[item.backend.name] = bucket
+            groups.append(bucket)
+        bucket.append(item)
+
+    for group in groups:
+        backend = group[0].backend
+        lang = group[0].lang
+        converts = any(it.zs is not None or it.worker is not None for it in group)
+        ahead: Ahead[tuple[WorkSegment, str, Conversion | None]] = Ahead(
+            lambda b=backend, lg=lang: LANES.width(b, lg),
+            (lambda made: made[2] is not None and not made[2].done) if converts else None,
+            deeper=lambda b=backend: LANES.deeper(b),
+        )
+
+        async def make(item: WorkSegment) -> tuple[WorkSegment, str, Conversion | None]:
+            t0 = time.time()
+            conversion: Conversion | None = None
+            if item.zs is not None:
+                conversion = zsvc.Conversion(item.zs)
+            elif item.worker is not None:
+                conversion = rvc.Conversion(item.worker, item.pth, item.idx, item.index_rate, item.pitch)
+            turn = item.zs.turn if item.zs is not None else None
+            backends.UNSAID.set(unsaid := [])
+            path = await LANES.synthesize(
+                item.backend,
+                item.text,
+                item.lang,
+                item.ref,
+                SynthParams(
+                    out_path=jobdir / f"s{item.index}_tts.wav",
+                    temperature=item.temperature,
+                    quality=item.quality,
+                    duration_factor=item.duration_factor,
+                    first=(item.index == 0),
+                    reference_text=item.reference_text,
+                    style=item.style,
+                ),
+                turn,
+                conversion=conversion,
+            )
+            log.info("job %s seg %d: %s %.2fs", job, item.index, item.backend.name, time.time() - t0)
+            if unsaid:
+                short.add(item.index)
+            return item, path, conversion
+
+        async def produce(grp: list[WorkSegment] = group, ah: Ahead[Any] = ahead) -> None:
+            async with ah:
+                for item in grp:
+                    await ah.ask(make(item))
+
+        async def consume(b: backends.TtsBackend = backend, lg: str = lang, ah: Ahead[Any] = ahead) -> None:
+            nonlocal next_emit
+            async for item, path, conversion in ah:
+                src: str | Path = path
+                if conversion is not None:
+                    src = await conversion.finish(
+                        path, jobdir / f"s{item.index}_{'rvc' if item.zs is None else 'vc'}.wav"
+                    )
+                await one_loudness(src, item.text, item.style)
+                await watermark.mark(src)
+                x, chunk, dur, n_spoken = await aio.run_io(_chunk_from, src, item.index, item.last, item.pause, jobdir)
+                chunks[item.index] = x
+                spoken[item.index] = n_spoken
+                LANES.count(path, dur)
+                now = time.time() - t_start
+                if not first_chunk_at:
+                    first_chunk_at.append(now)
+                ready_at.append(now)
+                done_spoken.append(n_spoken)
+                rtf = _rtf(ready_at, done_spoken, max(1, LANES.width(b, lg) - 1))
+                pending_emit[item.index] = (chunk, dur, rtf, item)
+                while next_emit in pending_emit:
+                    c_path, c_dur, c_rtf, c_item = pending_emit.pop(next_emit)
+                    ctx.emit(
+                        "tts.chunk",
+                        {
+                            "index": next_emit,
+                            **c_item.extra_chunk,
+                            "path": c_path,
+                            "duration_s": c_dur,
+                            "segments": total,
+                            "ready_s": round(now, 2),
+                            "rtf": round(c_rtf, 2),
+                        },
+                        job=job,
+                    )
+                    next_emit += 1
+
+        await aio.gather_or_cancel(produce(), consume())
+
+    return [c for c in chunks if c is not None], spoken, short, first_chunk_at
+
+
 async def _generate(
     ctx: Context,
     job: str,
@@ -827,85 +969,30 @@ async def _generate(
             pitch,
             [s.text for s in segs],
         )
-        turn = zs.turn if zs is not None else None
-        chunks: list[np.ndarray | None] = [None] * len(segs)
-        spoken = [0] * len(segs)
-        converts = zs is not None or worker is not None
-        ahead: Ahead[tuple[int, str, Conversion | None]] = Ahead(
-            lambda: LANES.width(backend, lang),
-            (lambda made: made[2] is not None and not made[2].done) if converts else None,
-            deeper=lambda: LANES.deeper(backend),
-        )
-        first_chunk_at: list[float] = []
-        short: set[int] = set()
-        ready_at: list[float] = []
-
-        async def make(i: int, seg: Segment) -> tuple[int, str, Conversion | None]:
-            t0 = time.time()
-            conversion: Conversion | None = None
-            if zs is not None:
-                conversion = zsvc.Conversion(zs)
-            elif worker is not None:
-                conversion = rvc.Conversion(worker, pth, idx, index_rate, pitch)
-            backends.UNSAID.set(unsaid := [])
-            path = await LANES.synthesize(
-                backend,
-                seg.text,
-                lang,
-                synth_ref,
-                SynthParams(
-                    out_path=jobdir / f"s{i}_tts.wav",
-                    temperature=temperature,
-                    quality=quality,
-                    duration_factor=duration_factor * marks.speed_factor(seg.speed),
-                    first=(i == 0),
-                    reference_text=ref_text,
-                    style=seg.style,
-                ),
-                turn,
-                conversion=conversion,
+        items = [
+            WorkSegment(
+                index=i,
+                text=seg.text,
+                lang=lang,
+                backend=backend,
+                ref=synth_ref,
+                reference_text=ref_text,
+                temperature=temperature,
+                quality=quality,
+                duration_factor=duration_factor * marks.speed_factor(seg.speed),
+                style=seg.style,
+                pause=seg.pause,
+                last=(i == len(segs) - 1),
+                zs=zs,
+                worker=worker,
+                pth=pth,
+                idx=idx,
+                index_rate=index_rate,
+                pitch=pitch,
             )
-            log.info("job %s seg %d: %s %.2fs", job, i, backend.name, time.time() - t0)
-            if unsaid:
-                short.add(i)
-            return i, path, conversion
-
-        async def produce() -> None:
-            async with ahead:
-                for i, seg in enumerate(segs):
-                    await ahead.ask(make(i, seg))
-
-        async def consume() -> None:
-            async for i, path, conversion in ahead:
-                src: str | Path = path
-                if conversion is not None:
-                    src = await conversion.finish(path, jobdir / f"s{i}_{'rvc' if zs is None else 'vc'}.wav")
-                await one_loudness(src, segs[i].text, segs[i].style)
-                await watermark.mark(src)
-                last = i == len(segs) - 1
-                x, chunk, dur, spoken[i] = await aio.run_io(_chunk_from, src, i, last, segs[i].pause, jobdir)
-                chunks[i] = x
-                LANES.count(path, dur)
-                now = time.time() - t_start
-                if not first_chunk_at:
-                    first_chunk_at.append(now)
-                ready_at.append(now)
-                rtf = _rtf(ready_at, spoken, max(1, LANES.width(backend, lang) - 1))
-                ctx.emit(
-                    "tts.chunk",
-                    {
-                        "index": i,
-                        "path": chunk,
-                        "duration_s": dur,
-                        "segments": len(segs),
-                        "ready_s": round(now, 2),
-                        "rtf": round(rtf, 2),
-                    },
-                    job=job,
-                )
-
-        await aio.gather_or_cancel(produce(), consume())
-        done = [c for c in chunks if c is not None]
+            for i, seg in enumerate(segs)
+        ]
+        done, spoken, short, first_chunk_at = await speak_segments(ctx, job, jobdir, items, t_start)
         full = np.concatenate(done)
         lines = _timeline([s.text for s in segs], done, spoken)
         saved = await aio.finish_or_stop(aio.run_io(media.save_result, data, full, au.OUT_SR, "", out_fmt))

@@ -843,7 +843,7 @@ fn job_row(s: &AppState, p: Palette, item: &Item, maker: &jobs::Maker) -> El {
 /// The label of the row and, where that says too little, what is made: in the words of the app's own rows.
 pub(super) fn api_work(method: &str) -> (Option<String>, Option<String>) {
     let label = match method {
-        "tts.generate" => t("tab.speak"),
+        "tts.generate" | "tts.dialogue" => t("tab.speak"),
         "video.export" => t("formats.group_video"),
         "watermark.read" => t("check.title"),
         "voices.design" => t("tab.design"),

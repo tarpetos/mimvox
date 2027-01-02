@@ -84,7 +84,7 @@ fn delete(s: &mut AppState, kind: Kind, id: u64, path: &PathBuf, play: &PathBuf)
     s.trash.confirm = None;
     playbar::stop_path(s, &[path.as_path(), play.as_path()]);
     let mut params = json!({ "path": path });
-    if play != path {
+    if !play.as_os_str().is_empty() && play != path {
         params["path_play"] = json!(play);
     }
     match shell::request(s, "outputs.delete", params) {

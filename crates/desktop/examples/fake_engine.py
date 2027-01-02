@@ -124,6 +124,100 @@ def tts_job(data_dir, job, params):
     )
 
 
+def dialogue_job(data_dir, job, params):
+    lines = params["lines"]
+    tracks_mode = params.get("tracks") or "combined"
+    tmp = data_dir / "tmp"
+    tmp.mkdir(parents=True, exist_ok=True)
+    started = time.time()
+    total = 0.0
+    speakers = []
+    seen = set()
+    for line in lines:
+        vid = line["voice_id"]
+        if vid not in seen:
+            seen.add(vid)
+            v = next(v for v in VOICES if v["id"] == vid)
+            speakers.append({"voice_id": vid, "voice_name": v["name"]})
+    for i, line in enumerate(lines):
+        time.sleep(0.15)
+        if job in CANCELED:
+            send({"event": "tts.error", "job": job, "data": {"code": "cancelled", "message": "cancelled"}})
+            return
+        dur = 0.5
+        path = tmp / f"{job}_{i}.wav"
+        write_tone(path, dur, 330 + 60 * i)
+        total += dur
+        send(
+            {
+                "event": "tts.chunk",
+                "job": job,
+                "data": {
+                    "index": i,
+                    "line": i,
+                    "voice_id": line["voice_id"],
+                    "path": str(path.absolute()),
+                    "duration_s": dur,
+                    "segments": len(lines),
+                },
+            }
+        )
+    out = data_dir / "outputs"
+    out.mkdir(parents=True, exist_ok=True)
+    line_choices = [
+        {"line": i, "voice_id": line["voice_id"], "model": "omnivoice", "accent": "own"} for i, line in enumerate(lines)
+    ]
+    if tracks_mode == "folder":
+        folder = out / f"dialogue_{job}"
+        folder.mkdir(parents=True, exist_ok=True)
+        tracks = []
+        for idx, spk in enumerate(speakers, 1):
+            p = folder / f"{idx:02d} {spk['voice_name']}.wav"
+            write_tone(p, total, 330 + 60 * idx, rate=44100)
+            tracks.append({"channel": idx, **spk, "path": str(p.absolute()), "format": "wav"})
+        done = {
+            "path": tracks[0]["path"],
+            "path_play": tracks[0]["path"],
+            "folder": str(folder.absolute()),
+            "format": "wav",
+            "duration_s": total,
+            "elapsed_s": time.time() - started,
+            "speakers": speakers,
+            "tracks_mode": "folder",
+            "tracks": tracks,
+            "line_choices": line_choices,
+        }
+    elif tracks_mode == "multichannel":
+        final = out / f"dialogue_{job}.wav"
+        write_tone(final, total, 330, rate=44100)
+        tracks = [{"channel": idx, **spk, "path": str(final.absolute())} for idx, spk in enumerate(speakers, 1)]
+        done = {
+            "path": str(final.absolute()),
+            "path_play": str(final.absolute()),
+            "format": "wav",
+            "duration_s": total,
+            "elapsed_s": time.time() - started,
+            "speakers": speakers,
+            "tracks_mode": "multichannel",
+            "tracks": tracks,
+            "line_choices": line_choices,
+        }
+    else:
+        final = out / f"dialogue_{job}.wav"
+        write_tone(final, total, 330, rate=44100)
+        done = {
+            "path": str(final.absolute()),
+            "path_play": str(final.absolute()),
+            "format": "wav",
+            "duration_s": total,
+            "elapsed_s": time.time() - started,
+            "speakers": speakers,
+            "tracks_mode": "combined",
+            "line_choices": line_choices,
+        }
+    send({"event": "tts.done", "job": job, "data": done})
+
+
 def import_voice(params):
     """Like the engine's, without audio work: a model file that is not a zip is refused as not a voice model."""
     if params.get("bundle"):
@@ -887,6 +981,36 @@ def handle(data_dir, req):
             job = next_job()
             threading.Thread(target=tts_job, args=(data_dir, job, params), daemon=True).start()
             result = {"job": job}
+        elif method == "tts.dialogue":
+            recorded(data_dir, method, params)
+            lines = params.get("lines") or []
+            if not lines:
+                raise BadRequest("'lines' must be non-empty")
+            for line in lines:
+                if not any(v["id"] == line.get("voice_id") for v in VOICES):
+                    raise KeyError("voice")
+            job = next_job()
+            threading.Thread(target=dialogue_job, args=(data_dir, job, params), daemon=True).start()
+            speakers = []
+            seen = set()
+            for line in lines:
+                vid = line["voice_id"]
+                if vid not in seen:
+                    seen.add(vid)
+                    v = next(v for v in VOICES if v["id"] == vid)
+                    speakers.append({"voice_id": vid, "voice_name": v["name"]})
+            result = {
+                "job": job,
+                "lines": len(lines),
+                "segments": len(lines),
+                "speakers": speakers,
+                "tracks_mode": params.get("tracks") or "combined",
+                "dropped_marks": [],
+                "line_choices": [
+                    {"line": i, "voice_id": line["voice_id"], "model": "omnivoice", "accent": "own"}
+                    for i, line in enumerate(lines)
+                ],
+            }
         elif method == "voices.design":
             threading.Thread(target=design_job, args=(data_dir, rid, params), daemon=True).start()
             return

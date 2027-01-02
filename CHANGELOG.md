@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* **Dialogue through the API and MCP:** one call (`tts.dialogue`, MCP `dialogue`) now takes a list of lines with
+  voices and returns either one combined recording or a time-aligned track per speaker (folder or multichannel WAV).
 * **The right size on XFCE:** on an XFCE desktop with the window scaling set to 2x, as on a 4K screen, Mimvox was drawn
   at half the size. It now follows that setting.
 * **American spelling:** the English texts of the app, the guides and the website now use American English only. The

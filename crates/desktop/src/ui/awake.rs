@@ -29,6 +29,7 @@ impl Work {
                 | "train.start"
                 | "train.resume"
                 | "tts.generate"
+                | "tts.dialogue"
                 | "voices.design"
                 | "redub.dub"
                 | "redub.render"
@@ -242,18 +243,20 @@ mod tests {
 
     #[test]
     fn speech_counts_until_it_is_done_or_stopped() {
-        for end in ["tts.done", "tts.error", "job.error"] {
-            let mut work = Work::default();
-            work.requested("tts.generate", 1);
-            let (held, released) = mpsc::channel();
-            work.update(true, || held);
-            work.on_engine(&answer(1, "speech"));
-            work.on_engine(&event("tts.chunk", "speech"));
-            work.update(true, || panic!("already held"));
-            assert_eq!(released.try_recv(), Err(Empty));
-            work.on_engine(&event(end, "speech"));
-            work.update(true, || panic!("{end}"));
-            assert_eq!(released.try_recv(), Err(Disconnected));
+        for method in ["tts.generate", "tts.dialogue"] {
+            for end in ["tts.done", "tts.error", "job.error"] {
+                let mut work = Work::default();
+                work.requested(method, 1);
+                let (held, released) = mpsc::channel();
+                work.update(true, || held);
+                work.on_engine(&answer(1, "speech"));
+                work.on_engine(&event("tts.chunk", "speech"));
+                work.update(true, || panic!("already held"));
+                assert_eq!(released.try_recv(), Err(Empty));
+                work.on_engine(&event(end, "speech"));
+                work.update(true, || panic!("{method} {end}"));
+                assert_eq!(released.try_recv(), Err(Disconnected));
+            }
         }
     }
 

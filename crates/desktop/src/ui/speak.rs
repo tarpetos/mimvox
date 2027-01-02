@@ -56,7 +56,7 @@ impl Take {
     pub fn from_entry(id: u64, e: protocol::OutputEntry) -> Take {
         let personal = e.personal();
         let text = e.text.filter(|t| !t.trim().is_empty() && !e.legacy).unwrap_or_else(|| e.name.clone());
-        let play = e.path_play.filter(|p| !p.as_os_str().is_empty()).unwrap_or_else(|| e.path.clone());
+        let play = e.path_play.filter(|p| !p.as_os_str().is_empty()).unwrap_or_default();
         Take {
             id,
             text,
