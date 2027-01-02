@@ -73,6 +73,10 @@ talk it into sending texts and voices to a stranger's computer. They are refused
 - **`find_unsure_numbers`** asks `book.unsure` chapter by chapter and leaves out the chapters without such places; `index`
   is the chapter's place in the document (0-based). A place can go back in `readings` as it is, with `said` changed.
 - **`normox_text`** joins the `pieces` of `text.normox` into `text` and lists the changed ones in `changes`.
+- **`export_tracks`**, **`export_speaker_tracks`**: `export_tracks` saves a Studio mix (`layout: "mix"`) or one
+  time-aligned track per unmuted track (`"folder"` or `"multichannel"`). `export_speaker_tracks` splits a book (by
+  speaker voice) or an audio file given explicit speaker `segments` into one time-aligned track per speaker (folder of
+  files or multichannel WAV).
 - **`change_track_voice`** answers `file` and `start_s` for a clip of `export_tracks`; the project's tracks stay as they
   are.
 - **`train_voice`** `pause` and `cancel` without `job` take this voice's training, running or in the queue, else the

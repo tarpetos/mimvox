@@ -21,7 +21,7 @@ from typing import Any, NamedTuple
 import numpy as np
 import soundfile as sf
 
-from .. import aio, components, config, dubmix, licensing, media, pathcheck, paths, results, speech
+from .. import aio, components, config, dubmix, licensing, media, pathcheck, paths, results, speaker_tracks, speech
 from .. import audio_util as au
 from ..i18n import t
 from ..registry import Context, EngineError, method
@@ -347,19 +347,269 @@ async def redub_tracks_preview(ctx: Context, params: dict[str, Any]) -> dict[str
     return await aio.run_io(make)
 
 
+def _track_label(track: dict[str, Any], index: int) -> str:
+    raw = track.get("name")
+    if isinstance(raw, str) and raw.strip():
+        return raw.strip()
+    clips = track.get("clips") or []
+    if clips and isinstance(clips[0], dict) and isinstance(clips[0].get("file"), str):
+        stem = Path(clips[0]["file"]).stem.replace("-", " ").replace("_", " ").strip()
+        if stem:
+            return stem.title()
+    return f"Track {index + 1}"
+
+
+def _per_track_clips(folder: Path, info: dict[str, Any], params: dict[str, Any]) -> list[tuple[str, list[Clip]]]:
+    """Each unmuted non-empty track as ``(label, clips)``."""
+    tracks = params.get("tracks")
+    if not isinstance(tracks, list) or not all(isinstance(x, dict) for x in tracks):
+        raise EngineError("bad_request", "'tracks' must be a list of tracks with their clips")
+    out: list[tuple[str, list[Clip]]] = []
+    total_clips = 0
+    for idx, track in enumerate(tracks):
+        clips = track.get("clips")
+        if not isinstance(clips, list) or not all(isinstance(c, dict) for c in clips):
+            raise EngineError("bad_request", "'clips' must be a list")
+        if track.get("muted"):
+            continue
+        row: list[Clip] = []
+        for c in clips:
+            if not isinstance(c.get("file"), str) or c["file"] not in info["tags"]:
+                raise EngineError("bad_request", "'file' of a clip must be a file of this project")
+            clip = Clip(folder / c["file"], *(_samples(c, k) for k in ("start_s", "offset_s", "length_s")))
+            if clip.length:
+                row.append(clip)
+        if row:
+            total_clips += len(row)
+            out.append((_track_label(track, idx), row))
+    if total_clips > MAX_CLIPS:
+        raise EngineError("bad_request", f"at most {MAX_CLIPS} clips")
+    if not out:
+        raise EngineError("bad_request", t("redub.tracks_silent"))
+    return out
+
+
+def _sum_window(clips: list[Clip], start: int, length: int, channels: int) -> np.ndarray:
+    """Mix ``clips`` into ``[start, start + length)`` without holding the whole recording."""
+    end = start + length
+    out = np.zeros((channels, length), dtype=np.float32)
+    for clip in clips:
+        if clip.start >= end or clip.start + clip.length <= start:
+            continue
+        fade = max(1, min(int(FADE_S * SR), clip.length // 2))
+        with sf.SoundFile(clip.file) as f:
+            clip_len = min(clip.length, max(0, f.frames - clip.offset))
+            if clip_len <= 0:
+                continue
+            lo = max(0, start - clip.start)
+            hi = min(clip_len, end - clip.start)
+            if hi <= lo:
+                continue
+            f.seek(clip.offset + lo)
+            y = f.read(hi - lo, dtype="float32", always_2d=True).T
+            n = y.shape[1]
+            if n <= 0:
+                continue
+            at = np.arange(lo, lo + n, dtype=np.float32)
+            y *= np.clip(np.minimum(at + 1, clip_len - at) / fade, 0.0, 1.0)
+            heard = y if channels > 1 else y.mean(axis=0)
+            pos = clip.start + lo - start
+            out[:, pos : pos + n] += heard
+    return out
+
+
+def _stage_stems(
+    info: dict[str, Any],
+    grouped: list[tuple[str, list[Clip]]],
+    layout: str,
+    out_fmt: str,
+    tag: str | None,
+    workdir: Path,
+    stopped: threading.Event,
+    on_progress: Any,
+) -> tuple[Path, int, list[tuple[int, str, str, str]]]:
+    """Render and encode stems into ``workdir`` one track (or block) at a time.
+
+    Returns ``(staged_path, total_frames, track_meta)`` where ``track_meta`` has
+    ``(channel, label, filename, format)`` entries.
+    """
+    all_clips = [c for _, cs in grouped for c in cs]
+    total = _total(info, all_clips)
+    if total <= 0:
+        raise EngineError("bad_request", t("redub.tracks_silent"))
+
+    if layout == "multichannel":
+        n_ch = len(grouped)
+        staged = workdir / "stems.wav"
+        data_bytes = total * n_ch * 2
+        try:
+            with speaker_tracks.open_wav(staged, SR, n_ch, total, tag or False) as out:
+                for pos in range(0, total, STEP):
+                    if stopped.is_set():
+                        raise transcribe.Canceled
+                    n = min(STEP, total - pos)
+                    buf = np.empty((n, n_ch), dtype=np.float32)
+                    for ch, (_, tclips) in enumerate(grouped):
+                        buf[:, ch] = _sum_window(tclips, pos, n, 1)[0]
+                    out.write(np.clip(buf, -1.0, 1.0))
+                    on_progress("mix", min(100.0, (pos + n) * 100.0 / total))
+        except sf.LibsndfileError as exc:
+            au.no_room(staged, data_bytes, exc)
+            raise
+        meta = [(i + 1, label, "", "wav") for i, (label, _) in enumerate(grouped)]
+        return staged, total, meta
+
+    staging = workdir / "stems"
+    staging.mkdir(parents=True, exist_ok=True)
+    stems = speaker_tracks.track_stems([label for label, _ in grouped])
+    meta: list[tuple[int, str, str, str]] = []
+    n_tracks = len(grouped)
+    for idx, ((label, tclips), stem) in enumerate(zip(grouped, stems)):
+        if stopped.is_set():
+            raise transcribe.Canceled
+        channels = 1
+        for file in {c.file for c in tclips}:
+            channels = max(channels, sf.info(file).channels)
+        tmp_wav = staging / f".{stem}.part.wav"
+        data_bytes = total * channels * 2
+        try:
+            with speaker_tracks.open_wav(tmp_wav, SR, channels, total, tag or False) as out:
+                for pos in range(0, total, STEP):
+                    if stopped.is_set():
+                        raise transcribe.Canceled
+                    n = min(STEP, total - pos)
+                    block = _sum_window(tclips, pos, n, channels)
+                    out.write(np.clip(block.T, -1.0, 1.0))
+                    on_progress("mix", min(100.0, ((idx + (pos + n) / total) / n_tracks) * 100.0))
+        except sf.LibsndfileError as exc:
+            au.no_room(tmp_wav, data_bytes, exc)
+            raise
+        if stopped.is_set():
+            raise transcribe.Canceled
+        encoded, final_fmt = speaker_tracks.encode_track_wav(tmp_wav, staging, stem, out_fmt, "high", tag or False)
+        meta.append((idx + 1, label, encoded.name, final_fmt))
+        on_progress("save", min(100.0, ((idx + 1) / n_tracks) * 90.0))
+    return staging, total, meta
+
+
 @method("redub.tracks_export")
 async def redub_tracks_export(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     data = config.data_dir(ctx)
     folder, info = await aio.run_io(_project, data, params)
-    clips = await aio.run_io(_clips, folder, info, params)
+    layout = params.get("layout") or "mix"
+    if not isinstance(layout, str) or layout not in ("mix", *speaker_tracks.LAYOUTS):
+        raise EngineError("bad_request", '\'layout\' must be "mix", "folder", or "multichannel"')
+    if layout != "mix" and params.get("output") == "video":
+        raise EngineError("bad_request", "per-track export does not support video output")
+    grouped = await aio.run_io(_per_track_clips, folder, info, params)
+    clips = [c for _, cs in grouped for c in cs]
     tags = [info["tags"][c.file.name] for c in clips]
     licensing.check_tags(tags)
     out_fmt = await aio.run_io(media.output_format, params)
+    if layout == "multichannel" and out_fmt != "wav":
+        raise EngineError("bad_request", '\'layout\' "multichannel" requires "wav" output_format')
     source = Path(info["source"])
     if params.get("output") == "video":
         source = await aio.run_io(config.input_file, info["source"], "path", t("redub.file_gone"))
     out = await aio.run_io(video.options, {"output": params.get("output"), "keep_background": False}, source)
     tag = media.join_tags(tags)
+
+    if layout != "mix":
+
+        async def work_stems(job: str, finish: Any) -> None:
+            t0 = time.time()
+            workdir = data.tmp / job
+            stopped = threading.Event()
+            emit = transcribe.Emit(ctx, job, ranges([("mix", 50.0), ("save", 50.0)]))
+
+            # Move the staged folder or WAV into outputs and write its sidecar in one step at the end.
+            def commit(staged: Path, total: int, meta: list[tuple[int, str, str, str]]) -> dict[str, Any]:
+                stamp = time.strftime("%Y%m%d_%H%M%S")
+                dest = speaker_tracks._unique_dest(data.outputs, f"{media.EDIT_PREFIX}{stamp}", layout)
+                shutil.move(str(staged), str(dest))
+                duration = round(total / float(SR), 3)
+                if layout == "multichannel":
+                    entries = [{"channel": ch, "name": label, "path": dest} for ch, label, _, _ in meta]
+                    written: dict[str, Any] = {
+                        "layout": "multichannel",
+                        "path": dest,
+                        "format": "wav",
+                        "channels": len(entries),
+                        "duration_s": duration,
+                        "tracks": entries,
+                    }
+                else:
+                    entries = [
+                        {"channel": ch, "name": label, "path": dest / fname, "format": ffmt}
+                        for ch, label, fname, ffmt in meta
+                    ]
+                    written = {
+                        "layout": "folder",
+                        "folder": dest,
+                        "path": entries[0]["path"],
+                        "format": entries[0]["format"],
+                        "duration_s": duration,
+                        "tracks": entries,
+                    }
+                play = written["path"]
+                if written["format"] != "wav" or (layout == "multichannel" and written.get("channels", 1) > 2):
+                    play = data.tmp / media.PLAY_DIR / f"{dest.stem}.wav"
+                    au.write_wav(play, _mix(info, clips), SR, tag or False)
+                elapsed = round(time.time() - t0, 2)
+                made_under = licensing.read_label(au.tag_licenses(tag))
+                fields: dict[str, Any] = {
+                    "kind": "redub",
+                    "mode": "tracks",
+                    "layout": layout,
+                    **({"folder": dest} if layout == "folder" else {"channels": len(entries)}),
+                    "tracks": entries,
+                    "source_name": source.name,
+                    "duration_s": duration,
+                    "elapsed_s": elapsed,
+                    "video_path": None,
+                }
+                results.record(
+                    {"path": written["path"], "format": written["format"]},
+                    {**fields, "ai_generated": tag is not None, "licence": made_under},
+                )
+                return {
+                    **written,
+                    "path_play": play,
+                    "mode": "tracks",
+                    "source_name": source.name,
+                    "elapsed_s": elapsed,
+                    "video_path": None,
+                }
+
+            try:
+                emit.stage("mix", 0)
+                rendering = asyncio.ensure_future(
+                    aio.run_io(_stage_stems, info, grouped, layout, out_fmt, tag, workdir, stopped, emit.stage)
+                )
+                try:
+                    await asyncio.wait([rendering])
+                except asyncio.CancelledError:
+                    stopped.set()
+                    await asyncio.gather(rendering, return_exceptions=True)
+                    raise
+                if stopped.is_set():
+                    raise transcribe.Canceled
+                staged, total, meta = rendering.result()
+                emit.stage("save", 90)
+                payload = await aio.finish_or_stop(aio.run_io(commit, staged, total, meta))
+                emit.stage("save", 100)
+                log.info(
+                    "job %s (tracks export %s): %.1fs -> %s",
+                    job,
+                    layout,
+                    payload["duration_s"],
+                    payload.get("folder") or payload["path"],
+                )
+                finish("redub.done", payload)
+            finally:
+                await aio.run_io(pathcheck.remove_tree, workdir, ignore_errors=True)
+
+        return {"job": _reg_job(ctx, work_stems, speech_job=True, exclusive=False)}
 
     async def work(job: str, finish: Any) -> None:
         t0 = time.time()

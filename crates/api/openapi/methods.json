@@ -6799,6 +6799,10 @@
             "items": {
               "type": "object",
               "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Optional label used as the track filename or channel name when exporting per-track stems"
+                },
                 "muted": {
                   "type": "boolean",
                   "description": "Leave the whole track out",
@@ -6849,6 +6853,16 @@
               "video"
             ],
             "default": "audio"
+          },
+          "layout": {
+            "type": "string",
+            "description": "mix (default: one mixed file), folder (one time-aligned file per unmuted track), or multichannel (one multichannel WAV with one channel per track; requires wav)",
+            "enum": [
+              "mix",
+              "folder",
+              "multichannel"
+            ],
+            "default": "mix"
           },
           "output_format": {
             "type": "string",
@@ -7629,6 +7643,138 @@
         "required": [
           "voice_id"
         ]
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "job": {
+            "type": "string",
+            "description": "Job id (job-1, job-2, ...) carried by the job events"
+          }
+        },
+        "required": [
+          "job"
+        ]
+      }
+    },
+    {
+      "name": "tracks.cancel",
+      "summary": "Cancel a speaker track export",
+      "description": "Stops a running tracks.export_speakers job; it ends with tracks.error code cancelled and leaves no output.",
+      "job": false,
+      "events": [
+        "tracks.error"
+      ],
+      "params": {
+        "type": "object",
+        "properties": {
+          "job": {
+            "type": "string",
+            "description": "Job id from tracks.export_speakers"
+          }
+        },
+        "required": [
+          "job"
+        ]
+      },
+      "result": {
+        "type": "object"
+      }
+    },
+    {
+      "name": "tracks.export_speakers",
+      "summary": "Export a book or audio file with speaker timings as one time-aligned track per speaker",
+      "description": "Splits a book's finished chapters (using role in segments/<NNN>.json) or an audio file with explicit speaker segments into a folder of equal-length files or one multichannel WAV (RF64 above 4 GB). Refuses when no segment names a speaker, when multichannel dest does not end in .wav, or when dest matches a source file. Answers {job} at once and reports through tracks.progress, tracks.done or tracks.error. Preserves AI tags and enforces Commercial mode file checks. Errors at start: bad_request, not_found, not_ready.",
+      "job": true,
+      "events": [
+        "tracks.progress",
+        "tracks.done",
+        "tracks.error"
+      ],
+      "params": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Absolute path of an audio file on the engine machine (mutually exclusive with book_id; requires segments naming speakers unless a sidecar names them)"
+          },
+          "book_id": {
+            "type": "string",
+            "description": "Id of a book whose finished chapter(s) to split by speaker voice (mutually exclusive with path)"
+          },
+          "chapter": {
+            "type": "integer",
+            "description": "0-based chapter index when exporting from book_id; omit to export every finished chapter"
+          },
+          "layout": {
+            "type": "string",
+            "description": "folder (one time-aligned file per speaker) or multichannel (one multichannel WAV with one channel per speaker)",
+            "enum": [
+              "folder",
+              "multichannel"
+            ],
+            "default": "folder"
+          },
+          "format": {
+            "type": "string",
+            "description": "Audio format for folder output (multichannel requires wav)",
+            "enum": [
+              "wav",
+              "mp3",
+              "flac",
+              "ogg",
+              "opus",
+              "m4a",
+              "aiff"
+            ],
+            "default": "wav"
+          },
+          "quality": {
+            "type": "string",
+            "description": "Encoder quality for lossy formats",
+            "enum": [
+              "high",
+              "standard",
+              "small"
+            ],
+            "default": "high"
+          },
+          "dest": {
+            "type": "string",
+            "description": "Optional absolute destination folder (for folder layout) or .wav file path (for multichannel); must differ from the source file"
+          },
+          "segments": {
+            "type": "array",
+            "description": "Timed segments naming a speaker per segment (required for audio files without speaker roles)",
+            "items": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "number"
+                },
+                "end": {
+                  "type": "number"
+                },
+                "speaker": {
+                  "type": "string"
+                },
+                "voice_id": {
+                  "type": "string"
+                },
+                "voice_name": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "start",
+                "end"
+              ]
+            }
+          }
+        }
       },
       "result": {
         "type": "object",
@@ -14191,6 +14337,52 @@
             "type": "string",
             "description": "Format saved"
           },
+          "layout": {
+            "type": "string",
+            "description": "redub.tracks_export: stem layout when exported as per-track stems instead of a mix",
+            "enum": [
+              "folder",
+              "multichannel"
+            ]
+          },
+          "folder": {
+            "type": "string",
+            "description": "redub.tracks_export: folder containing the per-track files when layout is folder"
+          },
+          "channels": {
+            "type": "integer",
+            "description": "redub.tracks_export: channel count when layout is multichannel"
+          },
+          "tracks": {
+            "type": "array",
+            "description": "redub.tracks_export: exported tracks when layout is folder or multichannel",
+            "items": {
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "type": "integer",
+                  "description": "1-based track or channel number"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Track label"
+                },
+                "path": {
+                  "type": "string",
+                  "description": "Path of the track file, or of the multichannel WAV"
+                },
+                "format": {
+                  "type": "string",
+                  "description": "Format saved (folder layout)"
+                }
+              },
+              "required": [
+                "channel",
+                "name",
+                "path"
+              ]
+            }
+          },
           "duration_s": {
             "type": "number",
             "description": "Result length, seconds"
@@ -14601,6 +14793,239 @@
       "name": "redub.error",
       "job": true,
       "description": "Terminal failure event of a Redub job (cancelled after redub.cancel, bad_request, not_ready, internal).",
+      "data": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Error code, as in an error answer: cancelled, bad_request, not_found, busy, not_ready, no_memory or internal"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable message"
+          },
+          "reason": {
+            "type": "string",
+            "description": "The cause as a word, where a client acts on it"
+          },
+          "detail": {
+            "type": "string",
+            "description": "Technical text: the exception, path or tool output"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      }
+    },
+    {
+      "name": "tracks.progress",
+      "job": true,
+      "description": "Progress of a tracks.export_speakers job.",
+      "data": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "description": "Current stage",
+            "enum": [
+              "export"
+            ]
+          },
+          "pct": {
+            "type": "number",
+            "description": "Overall progress (0-100)",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "chapter": {
+            "type": "integer",
+            "description": "0-based chapter index when exporting a book"
+          },
+          "chapters": {
+            "type": "integer",
+            "description": "Total chapters being exported when exporting a book"
+          }
+        },
+        "required": [
+          "stage",
+          "pct"
+        ]
+      }
+    },
+    {
+      "name": "tracks.done",
+      "job": true,
+      "description": "Sent when a tracks.export_speakers job finishes writing the per-speaker tracks.",
+      "data": {
+        "type": "object",
+        "properties": {
+          "book_id": {
+            "type": "string",
+            "description": "Book id when exporting from a book"
+          },
+          "chapter": {
+            "type": "integer",
+            "description": "0-based chapter index when exporting a single book chapter"
+          },
+          "title": {
+            "type": "string",
+            "description": "Chapter title when exporting a single book chapter"
+          },
+          "layout": {
+            "type": "string",
+            "description": "Output layout",
+            "enum": [
+              "folder",
+              "multichannel"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "description": "Multichannel WAV path, or first exported track path"
+          },
+          "folder": {
+            "type": "string",
+            "description": "Folder containing the exported files (folder layout, or multi-chapter book root)"
+          },
+          "format": {
+            "type": "string",
+            "description": "Audio format saved"
+          },
+          "channels": {
+            "type": "integer",
+            "description": "Channel count for a single multichannel WAV export"
+          },
+          "duration_s": {
+            "type": "number",
+            "description": "Length of the exported tracks, seconds (single file or single chapter)"
+          },
+          "elapsed_s": {
+            "type": "number",
+            "description": "Job time, seconds"
+          },
+          "tracks": {
+            "type": "array",
+            "description": "Exported tracks for a single file or single chapter",
+            "items": {
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "type": "integer",
+                  "description": "1-based track or channel number"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Speaker or role label"
+                },
+                "path": {
+                  "type": "string",
+                  "description": "Path of the track file, or of the multichannel WAV"
+                },
+                "format": {
+                  "type": "string",
+                  "description": "Format saved (folder layout)"
+                }
+              },
+              "required": [
+                "channel",
+                "name",
+                "path"
+              ]
+            }
+          },
+          "chapters": {
+            "type": "array",
+            "description": "Per-chapter export results when exporting multiple book chapters",
+            "items": {
+              "type": "object",
+              "properties": {
+                "chapter": {
+                  "type": "integer",
+                  "description": "0-based chapter index"
+                },
+                "title": {
+                  "type": "string",
+                  "description": "Chapter title"
+                },
+                "layout": {
+                  "type": "string",
+                  "enum": [
+                    "folder",
+                    "multichannel"
+                  ]
+                },
+                "path": {
+                  "type": "string",
+                  "description": "Multichannel WAV path, or first speaker track path for this chapter"
+                },
+                "folder": {
+                  "type": "string",
+                  "description": "Folder containing this chapter's speaker files when layout is folder"
+                },
+                "format": {
+                  "type": "string",
+                  "description": "Audio format saved"
+                },
+                "channels": {
+                  "type": "integer",
+                  "description": "Channel count when layout is multichannel"
+                },
+                "duration_s": {
+                  "type": "number",
+                  "description": "Chapter length, seconds"
+                },
+                "tracks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "channel": {
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "path": {
+                        "type": "string"
+                      },
+                      "format": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "channel",
+                      "name",
+                      "path"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "chapter",
+                "title",
+                "layout",
+                "path",
+                "format",
+                "duration_s",
+                "tracks"
+              ]
+            }
+          }
+        },
+        "required": [
+          "layout",
+          "path",
+          "format",
+          "elapsed_s"
+        ]
+      }
+    },
+    {
+      "name": "tracks.error",
+      "job": true,
+      "description": "Sent when a tracks.export_speakers job failed or was canceled; no output is written.",
       "data": {
         "type": "object",
         "properties": {

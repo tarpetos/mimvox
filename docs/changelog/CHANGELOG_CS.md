@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* **Export stopy pro každého mluvčího (API a MCP):** přes HTTP API a MCP lze nyní knihy (podle hlasu mluvčího), zvukové soubory s časováním mluvčích (`segments`) a projekty stop ve Studiu uložit jako jednu časově zarovnanou stopu pro každého mluvčího — jako složku souborů nebo jeden vícekanálový WAV (`tracks.export_speakers`, `redub.tracks_export` s `layout`, MCP `export_speaker_tracks` / `export_tracks`).
 * **Správná velikost v XFCE:** v prostředí XFCE s měřítkem oken nastaveným na 2x, například na 4K obrazovce, se Mimvox
   zobrazoval v poloviční velikosti. Teď se tímto nastavením řídí.
 * **Americký pravopis:** anglické texty aplikace, návodů a webu teď používají jen americkou angličtinu. Příkaz, který na

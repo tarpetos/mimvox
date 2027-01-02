@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* **Exporter une piste par locuteur (API et MCP) :** via l'API HTTP et MCP, les livres (par voix de locuteur), les fichiers audio fournis avec les temps des locuteurs (`segments`) et les projets de pistes du Studio peuvent désormais être enregistrés en une piste synchronisée par locuteur, sous forme de dossier de fichiers ou de WAV multicanal (`tracks.export_speakers`, `redub.tracks_export` avec `layout`, MCP `export_speaker_tracks` / `export_tracks`).
 * **La bonne taille sous XFCE :** sur un bureau XFCE dont l'échelle des fenêtres est réglée sur 2x, par exemple avec un
   écran 4K, Mimvox s'affichait deux fois trop petit. Il suit maintenant ce réglage.
 * **Orthographe américaine :** les textes anglais de l'application, des guides et du site n'utilisent plus que l'anglais

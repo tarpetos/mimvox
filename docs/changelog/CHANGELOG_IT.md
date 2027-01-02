@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* **Esporta una traccia per parlante (API e MCP):** tramite HTTP API e MCP, libri (per voce del parlante), file audio forniti con i tempi dei parlanti (`segments`) e progetti di tracce di Studio possono ora essere salvati come una traccia sincronizzata per parlante, in una cartella di file o in un unico WAV multicanale (`tracks.export_speakers`, `redub.tracks_export` con `layout`, MCP `export_speaker_tracks` / `export_tracks`).
 * **La dimensione giusta su XFCE:** su un desktop XFCE con la scala delle finestre impostata a 2x, per esempio su uno
   schermo 4K, Mimvox appariva a metà della dimensione. Ora segue questa impostazione.
 * **Ortografia americana:** i testi inglesi dell'app, delle guide e del sito usano ora solo l'inglese americano. Il

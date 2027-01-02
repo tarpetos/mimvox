@@ -236,6 +236,7 @@ fn cancel_method(method: &str) -> Option<&'static str> {
         | "redub.transcribe" => "redub.cancel",
         "train.start" | "train.resume" => "train.cancel",
         "video.export" => "video.cancel",
+        "tracks.export_speakers" => "tracks.cancel",
         "watermark.read" => "watermark.cancel",
         DESIGN => "voices.design_cancel",
         _ => return None,
@@ -267,6 +268,7 @@ fn title(params: &Value) -> String {
         .or_else(|| file(&params["path"]))
         .or_else(|| file(&params["paths"][0]))
         .or_else(|| file(&params["dest"]))
+        .or_else(|| text(&params["book_id"]))
         .or_else(|| text(&params["chapters"][0]["title"]))
         .unwrap_or_default();
     // Of a book's text only the start is looked at.

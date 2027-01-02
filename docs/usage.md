@@ -582,7 +582,7 @@ The tools:
 | `normox_text`, `find_unsure_numbers` | the numbers, dates and units of a text written as words by [Normox](#numbers-dates-and-units-as-words-normox); the places of a book where Normox is not sure, so that the assistant can choose how they are said |
 | `transcribe` | the speech of a file as timed lines, optionally translated |
 | `respeak`, `convert_voice`, `dub_video`, `subtitle_video`, `split_tracks` | Edit's Re-speak, Convert voice, Translate & dub, Subtitle video (photos over the sound, optionally fading) and Studio, each in one call |
-| `add_track_audio`, `change_track_voice`, `export_tracks` | Your own audio in a project of `split_tracks`, another voice for a track or a part of it, and the mix of its tracks as edited (muted tracks, parts left out, clips added), as audio or with the original picture |
+| `add_track_audio`, `change_track_voice`, `export_tracks`, `export_speaker_tracks` | Your own audio in a project of `split_tracks`, another voice for a track or a part of it, and the mix or per-track stems of its tracks as edited; plus `export_speaker_tracks` to save a book (by speaker voice) or an audio file with explicit speaker timings as one time-aligned track per speaker (folder or multichannel WAV) |
 | `export_subtitles` | timed lines (given, or a file transcribed first) saved as an SRT, WebVTT or SBV subtitle file, to upload to YouTube or open in a player |
 | `export_video` | a video of a result, or of book chapters joined into one episode with a picture and subtitles per chapter; it answers where each chapter starts, for chapter marks |
 | `list_results`, `export_audio`, `delete_result` | your saved results: list them, save one in another format, delete one |

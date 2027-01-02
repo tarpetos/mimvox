@@ -533,6 +533,7 @@ def _load_handlers() -> None:
         normox,
         receivers,
         results,
+        speaker_tracks,
         textimport,
         tts,
         voices,

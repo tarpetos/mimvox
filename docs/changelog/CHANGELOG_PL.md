@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* **Eksport ścieżki dla każdego mówcy (API i MCP):** przez HTTP API i MCP książki (według głosu mówcy), pliki audio podane z czasami mówców (`segments`) oraz projekty ścieżek ze Studia można teraz zapisać jako jedną zsynchronizowaną ścieżkę na mówcę — jako folder plików albo jeden wielokanałowy plik WAV (`tracks.export_speakers`, `redub.tracks_export` z `layout`, MCP `export_speaker_tracks` / `export_tracks`).
 * **Właściwy rozmiar w XFCE:** na pulpicie XFCE ze skalowaniem okien ustawionym na 2x, na przykład na ekranie 4K, Mimvox
   był o połowę za mały. Teraz stosuje się do tego ustawienia.
 * **Amerykańska pisownia:** angielskie teksty aplikacji, poradników i strony używają teraz tylko amerykańskiej

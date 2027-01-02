@@ -36,6 +36,7 @@ impl Work {
                 | "redub.tracks"
                 | "redub.tracks_export"
                 | "redub.tracks_voice"
+                | "tracks.export_speakers"
         ) {
             self.pending.insert(id);
         }
@@ -72,6 +73,8 @@ impl Work {
                             | "redub.transcript"
                             | "redub.review"
                             | "redub.error"
+                            | "tracks.done"
+                            | "tracks.error"
                             | "job.error"
                     )
                     && !self.jobs.remove(job)

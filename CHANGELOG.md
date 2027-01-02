@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+* **Export a track per speaker (API and MCP):** through the HTTP API and MCP, books (by speaker voice), audio files
+  given with speaker timings (`segments`), and Studio track projects can now be saved as one time-aligned track per
+  speaker, as a folder of files or one multichannel WAV (`tracks.export_speakers`, `redub.tracks_export` with
+  `layout`, and MCP `export_speaker_tracks` / `export_tracks`).
 * **The right size on XFCE:** on an XFCE desktop with the window scaling set to 2x, as on a 4K screen, Mimvox was drawn
   at half the size. It now follows that setting.
 * **American spelling:** the English texts of the app, the guides and the website now use American English only. The
