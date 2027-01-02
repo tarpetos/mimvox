@@ -16,6 +16,8 @@ type Result<T> = core::result::Result<T, ParserError>;
 
 const DPI_NAME: &[u8] = b"Xft/DPI";
 const DPI_MULTIPLIER: f64 = 1024.0;
+const SCALE_NAME: &[u8] = b"Gdk/WindowScalingFactor";
+const UNSCALED_DPI_NAME: &[u8] = b"Gdk/UnscaledDPI";
 const LITTLE_ENDIAN: u8 = b'l';
 const BIG_ENDIAN: u8 = b'B';
 
@@ -34,26 +36,29 @@ impl XConnection {
         let data: Vec<u8> =
             self.get_property(owner.owner, atoms[_XSETTINGS_SETTINGS], atoms[_XSETTINGS_SETTINGS])?;
 
-        // Parse the property.
-        let dpi_setting = read_settings(&data)?
-            .find(|res| res.as_ref().map_or(true, |s| s.name == DPI_NAME))
-            .transpose()?;
-        if let Some(dpi_setting) = dpi_setting {
-            let base_dpi = match dpi_setting.data {
-                SettingData::Integer(dpi) => dpi as f64,
-                SettingData::String(_) => {
-                    return Err(ParserError::BadType(SettingType::String).into())
-                },
-                SettingData::Color(_) => {
-                    return Err(ParserError::BadType(SettingType::Color).into())
-                },
-            };
+        Ok(scaled_dpi(&data)?)
+    }
+}
 
-            Ok(Some(base_dpi / DPI_MULTIPLIER))
-        } else {
-            Ok(None)
+// PATCH: XFCE gives the DPI without the window scale. A desktop whose DPI has it in also gives the DPI without it.
+fn scaled_dpi(data: &[u8]) -> Result<Option<f64>> {
+    let (mut dpi, mut scale, mut is_scaled) = (None, 1, false);
+    for setting in read_settings(data)? {
+        let setting = setting?;
+        match (setting.name, setting.data) {
+            (DPI_NAME, SettingData::Integer(n)) => dpi = Some(f64::from(n) / DPI_MULTIPLIER),
+            (DPI_NAME, SettingData::String(_)) => {
+                return Err(ParserError::BadType(SettingType::String))
+            },
+            (DPI_NAME, SettingData::Color(_)) => {
+                return Err(ParserError::BadType(SettingType::Color))
+            },
+            (SCALE_NAME, SettingData::Integer(n)) => scale = n.max(1),
+            (UNSCALED_DPI_NAME, _) => is_scaled = true,
+            _ => {},
         }
     }
+    Ok(dpi.map(|dpi| if is_scaled { dpi } else { dpi * f64::from(scale) }))
 }
 
 /// Read over the settings in the block of data.
@@ -307,6 +312,32 @@ mod tests {
         assert_string(&rgba.data, "rgb");
         let lcd = settings.iter().find(|s| s.name == b"Xft/Lcdfilter").unwrap();
         assert_string(&lcd.data, "lcddefault");
+    }
+
+    fn settings(all: &[(&str, i32)]) -> Vec<u8> {
+        let mut data = vec![LITTLE_ENDIAN, 0, 0, 0, 0, 0, 0, 0];
+        data.extend((all.len() as i32).to_le_bytes());
+        for (name, value) in all {
+            data.extend([0, 0]);
+            data.extend((name.len() as i16).to_le_bytes());
+            data.extend(name.bytes());
+            data.resize(data.len().next_multiple_of(4), 0);
+            data.extend([0; 4]);
+            data.extend(value.to_le_bytes());
+        }
+        data
+    }
+
+    #[test]
+    fn the_window_scale_counts_once() {
+        let (dpi, scale, unscaled) = ("Xft/DPI", "Gdk/WindowScalingFactor", "Gdk/UnscaledDPI");
+        let of = |all: &[(&str, i32)]| scaled_dpi(&settings(all)).unwrap();
+        let (one, two) = (96 * 1024, 192 * 1024);
+        assert_eq!(of(&[(dpi, one), (scale, 2)]), Some(192.0), "XFCE");
+        assert_eq!(of(&[(scale, 2), (unscaled, one), (dpi, two)]), Some(192.0), "GNOME");
+        assert_eq!(of(&[(dpi, two), (scale, 1)]), Some(192.0), "a DPI set by hand");
+        assert_eq!(of(&[(dpi, one)]), Some(96.0));
+        assert_eq!(of(&[(scale, 2)]), None);
     }
 
     fn assert_string(dat: &SettingData<'_>, s: &str) {

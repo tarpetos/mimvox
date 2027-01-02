@@ -1,5 +1,10 @@
 # Registro delle modifiche
 
+## Unreleased
+
+* **La dimensione giusta su XFCE:** su un desktop XFCE con la scala delle finestre impostata a 2x, per esempio su uno
+  schermo 4K, Mimvox appariva a metà della dimensione. Ora segue questa impostazione.
+
 ## 0.15.0
 
 * **Il cloud di Mimvox:** schede grafiche a noleggio possono ora creare per te un testo lungo, un libro, un doppiaggio o

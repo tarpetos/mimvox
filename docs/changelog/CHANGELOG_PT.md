@@ -1,5 +1,10 @@
 # Registro de alterações
 
+## Unreleased
+
+* **O tamanho certo no XFCE:** em uma área de trabalho XFCE com a escala das janelas em 2x, como em uma tela 4K, o
+  Mimvox aparecia com metade do tamanho. Agora ele segue essa configuração.
+
 ## 0.15.0
 
 * **A nuvem do Mimvox:** placas de vídeo alugadas agora podem criar para você um texto longo, um livro, uma dublagem ou

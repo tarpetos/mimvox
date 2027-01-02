@@ -19,6 +19,9 @@ Opening a pull request means you agree to these terms.
 
 ## Ground rules
 
+- American English only, never British: "license", "color", "behavior", "canceled", "gray". This holds everywhere: the
+  documentation, the website, the app's English texts, code, comments, file names, commits and pull requests. A name
+  that saved files, the API or the license server rely on changes only together with them.
 - Code, comments, documentation and commit messages in English. The app shows its texts in 16 languages: the app's
   are in `crates/desktop/locales/<code>.json`, the engine's in `engine/src/mimvox_engine/locales/<code>.json`. A new
   text goes into every language's file; tests fail when one is missing.

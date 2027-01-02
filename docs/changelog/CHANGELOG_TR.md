@@ -1,5 +1,10 @@
 # Değişiklik günlüğü
 
+## Unreleased
+
+* **XFCE'de doğru boyut:** pencere ölçeği 2x olan bir XFCE masaüstünde, örneğin 4K ekranda, Mimvox yarı boyutta
+  görünüyordu. Artık bu ayara uyuyor.
+
 ## 0.15.0
 
 * **Mimvox bulutu:** kiralanan ekran kartları artık uzun bir metni, bir kitabı, bir seslendirmeyi veya bir sesin

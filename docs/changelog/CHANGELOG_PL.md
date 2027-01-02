@@ -1,5 +1,10 @@
 # Lista zmian
 
+## Unreleased
+
+* **Właściwy rozmiar w XFCE:** na pulpicie XFCE ze skalowaniem okien ustawionym na 2x, na przykład na ekranie 4K, Mimvox
+  był o połowę za mały. Teraz stosuje się do tego ustawienia.
+
 ## 0.15.0
 
 * **Chmura Mimvox:** wynajęte karty graficzne mogą teraz przygotować za Ciebie długi tekst, książkę, dubbing albo

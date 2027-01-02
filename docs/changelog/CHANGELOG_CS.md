@@ -1,5 +1,10 @@
 # Seznam změn
 
+## Unreleased
+
+* **Správná velikost v XFCE:** v prostředí XFCE s měřítkem oken nastaveným na 2x, například na 4K obrazovce, se Mimvox
+  zobrazoval v poloviční velikosti. Teď se tímto nastavením řídí.
+
 ## 0.15.0
 
 * **Cloud Mimvox:** pronajaté grafické karty teď za vás mohou vytvořit dlouhý text, knihu, dabing nebo trénink hlasu a
