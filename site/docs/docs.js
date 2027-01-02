@@ -3,7 +3,7 @@
 // Google indexed the github.io copy instead of hevlich.com despite the canonical link.
 if (location.hostname === "tarpetos.github.io") location.replace("https://hevlich.com" + location.pathname + location.search + location.hash);
 
-const CHECKED_AGAINST = "0.14.1";
+const CHECKED_AGAINST = "0.15.0";
 
 const GROUPS = [
   ["Start here", [
@@ -45,6 +45,7 @@ const GROUPS = [
   ]],
   ["Paid work", [
     ["commercial-mode", "Commercial mode and the license"],
+    ["cloud", "Make long jobs in the Mimvox cloud"],
     ["ai-mark", "The mark in generated speech and Check a file"],
   ]],
   ["Other programs and computers", [

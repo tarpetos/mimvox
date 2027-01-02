@@ -11,5 +11,7 @@ Follow [CONTRIBUTING.md](../CONTRIBUTING.md), in particular:
 - No attribution lines in commits or pull requests (no "Generated with", no co-author or session trailers).
 - Before a release, and in every change that touches models, Commercial mode, the mark, prices or what the app sends:
   go through "License matters at each release". It is about money and a contract; ask the seller when in doubt.
+- Every release brings the docs of the website (`site/docs`) up to date and sets `CHECKED_AGAINST` in
+  `site/docs/docs.js` to the new version: see the list after "A release is one command" in "Checks".
 - Before pushing, run the commands in "Checks"; CI runs the same on Linux, Windows and macOS.
 - New non-ML code is Rust. Python stays for the engine's ML work and the code already there.

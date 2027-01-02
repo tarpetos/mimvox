@@ -131,6 +131,20 @@ version (`--shots` or `--no-shots` to decide), and opens the pull request. Merge
 tag the merge commit `vX.Y.Z` and push the tag: that builds the installers and publishes the release.
 `cargo xtask shots` renders the screenshots alone.
 
+Every release also brings the docs of the website (`site/docs`, shown at <https://hevlich.com/mimvox/docs/>) up to
+date, in the release pull request or in one that is merged before the tag is pushed:
+
+- Go through the version's section of `CHANGELOG.md` entry by entry, and change every article that an entry makes wrong
+  or incomplete. Search the articles for what each entry names; do not go by memory.
+- A new feature gets what the others have: an article or a section of one, screenshots of its screens (add them to
+  `SHOTS` in `crates/xtask/src/shots.rs`), and its screens and a path in the tour.
+- Correct the `alt` text of each screenshot that was rendered again and now shows something else.
+- When the app's screens changed, build the tour again (`python tools/docs/tour.py build`, see
+  [docs/tour/README.md](docs/tour/README.md)).
+- When the new version spells a command or a name differently, the article says what the versions before it take.
+- Last, set `CHECKED_AGAINST` in `site/docs/docs.js` to the new version: every article shows it as "Checked against
+  Mimvox X.Y.Z". `python tools/docs/check.py` must answer `ok`.
+
 ### License matters at each release
 
 The commercial license is sold for money and is a contract, so a wrong sentence costs more here than anywhere else.
