@@ -571,7 +571,7 @@ The tools:
 
 | Tool | What it does |
 | --- | --- |
-| `list_voices`, `list_models`, `speak` | your voices; the installed models with their languages and speech marks; text in a voice, saved in your results and handed back to the assistant as audio |
+| `list_voices`, `list_models`, `speak`, `dialogue` | your voices; the installed models with their languages and speech marks; text in a voice or a multi-speaker dialogue (combined or one time-aligned track per speaker), saved in your results and handed back to the assistant as audio |
 | `create_voice` | a new voice from recordings you already have (audio or video files), as Voice > Record makes it, or from a voice bundle |
 | `voice_recordings` | a voice's recordings: list them, add more files, remove one, take the noise out of one |
 | `voice_sample` | a voice's sample per language, so speech in that language keeps its native accent; for a designed voice, which nobody can record, Mimvox makes the sample |

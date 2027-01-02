@@ -224,7 +224,7 @@ struct After {
 /// The method that cancels a job of `method`; `None` for a method that cannot wait.
 fn cancel_method(method: &str) -> Option<&'static str> {
     Some(match method {
-        "tts.generate" | "voices.make_reference" => "tts.cancel",
+        "tts.generate" | "tts.dialogue" | "voices.make_reference" => "tts.cancel",
         "voices.reference_from_media" => "voices.media_cancel",
         "book.start" | "book.resume" => "book.cancel",
         "book.cast" => "book.cast_cancel",
@@ -251,7 +251,7 @@ pub(crate) fn queues(method: &str) -> bool {
 /// make no speech, or keep the mark of their source.
 pub fn needs_license(method: &str, params: &Value) -> bool {
     match method {
-        "tts.generate" | "voices.make_reference" | DESIGN | "redub.tracks_voice" => true,
+        "tts.generate" | "tts.dialogue" | "voices.make_reference" | DESIGN | "redub.tracks_voice" => true,
         "book.start" | "book.resume" | "book.add" | "book.reread" => true,
         "redub.dub" => params["review"] != true,
         "redub.render" => params["mode"] != "subtitles",
@@ -264,6 +264,7 @@ fn title(params: &Value) -> String {
     let file = |v: &Value| text(v).map(|path| path.rsplit(['/', '\\']).next().unwrap_or_default().to_owned());
     let said = text(&params["title"])
         .or_else(|| text(&params["text"]))
+        .or_else(|| text(&params["lines"][0]["text"]))
         .or_else(|| file(&params["path"]))
         .or_else(|| file(&params["paths"][0]))
         .or_else(|| file(&params["dest"]))
@@ -285,7 +286,11 @@ fn taken_out() -> EngineError {
 impl Item {
     fn new(n: u64, method: &str, params: Value, caller: Option<Caller>) -> Self {
         let of_voice = method.starts_with("voices.").then(|| &params["id"]);
-        let voice_id = params["voice_id"].as_str().or_else(|| of_voice?.as_str()).map(str::to_owned);
+        let voice_id = params["voice_id"]
+            .as_str()
+            .or_else(|| params["lines"][0]["voice_id"].as_str())
+            .or_else(|| of_voice?.as_str())
+            .map(str::to_owned);
         let added = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).unwrap_or_default().as_secs_f64();
         Self {
             n,
@@ -1501,5 +1506,15 @@ mod tests {
             drop(p);
             assert_eq!(events.try_recv().ok().and_then(|e| e.job.clone()), ends_meanwhile.then(|| "job-1".into()));
         }
+    }
+
+    #[test]
+    fn dialogue_queues_cancels_and_needs_license() {
+        assert_eq!(cancel_method("tts.dialogue"), Some("tts.cancel"));
+        assert!(queues("tts.dialogue"));
+        assert!(needs_license("tts.dialogue", &json!({})));
+        let item = Item::new(1, "tts.dialogue", json!({ "lines": [{ "voice_id": "v1", "text": "Hello Bob." }] }), None);
+        assert_eq!(item.title, "Hello Bob.");
+        assert_eq!(item.voice_id.as_deref(), Some("v1"));
     }
 }

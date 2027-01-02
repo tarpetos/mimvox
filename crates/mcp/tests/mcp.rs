@@ -22,11 +22,12 @@ use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
 const WAIT: Duration = Duration::from_secs(30);
-const TOOLS: [&str; 41] = [
+const TOOLS: [&str; 42] = [
     "engine_call",
     "list_voices",
     "list_models",
     "speak",
+    "dialogue",
     "design_voice",
     "list_design_takes",
     "keep_design_take",
@@ -1830,4 +1831,56 @@ async fn streamable_http() {
         (out.status.success(), out.stdout, String::from_utf8_lossy(&out.stderr).to_string())
     };
     assert!(!ok && err.contains("--http-allow-remote"), "{err}");
+}
+
+#[tokio::test]
+async fn dialogue_combined_and_per_speaker_tracks() {
+    let api = api(None).await;
+    let mut mcp = Mcp::start(&api.url, &api.data, &[], &[]).await;
+
+    let combined = mcp
+        .call(
+            "dialogue",
+            json!({
+                "lines": [
+                    { "voice": "FAKE VOICE", "text": "Hello." },
+                    { "voice": "fake-voice", "text": "World.", "pause_ms": 500 }
+                ],
+                "gap_ms": 200
+            }),
+        )
+        .await;
+    assert_eq!(combined["isError"], false, "{combined}");
+    let sc = &combined["structuredContent"];
+    assert_eq!(sc["tracks_mode"], "combined");
+    assert_eq!(sc["speakers"][0]["voice_id"], "fake-voice");
+    assert!(combined["content"].as_array().unwrap().iter().any(|c| c["type"] == "audio"));
+
+    let folder = mcp
+        .ok(
+            "dialogue",
+            json!({
+                "lines": [{ "voice": "fake-voice", "text": "Line one." }],
+                "tracks": "folder",
+                "include_audio": false
+            }),
+        )
+        .await;
+    assert_eq!(folder["tracks_mode"], "folder");
+    assert!(folder["folder"].as_str().is_some_and(|p| Path::new(p).is_dir()));
+    assert_eq!(folder["tracks"].as_array().unwrap().len(), 1);
+    assert!(folder["tracks"][0]["uri"].as_str().unwrap().starts_with("mimvox://file/"));
+
+    let multi = mcp
+        .ok(
+            "dialogue",
+            json!({
+                "lines": [{ "voice": "fake-voice", "text": "Channel one." }],
+                "tracks": "multichannel",
+                "include_audio": false
+            }),
+        )
+        .await;
+    assert_eq!(multi["tracks_mode"], "multichannel");
+    assert_eq!(multi["tracks"][0]["channel"], 1);
 }

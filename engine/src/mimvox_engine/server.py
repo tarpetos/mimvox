@@ -529,6 +529,7 @@ def _load_handlers() -> None:
         book,
         components,
         design,
+        dialogue,
         media,
         normox,
         receivers,

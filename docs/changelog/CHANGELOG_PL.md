@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* **Dialog przez API i MCP:** jedno wywołanie (`tts.dialogue`, MCP `dialogue`) przyjmuje teraz listę kwestii z głosami i zwraca jedno połączone nagranie lub zsynchronizowaną ścieżkę dla każdego mówcy (folder albo wielokanałowy plik WAV).
 * **Właściwy rozmiar w XFCE:** na pulpicie XFCE ze skalowaniem okien ustawionym na 2x, na przykład na ekranie 4K, Mimvox
   był o połowę za mały. Teraz stosuje się do tego ustawienia.
 * **Amerykańska pisownia:** angielskie teksty aplikacji, poradników i strony używają teraz tylko amerykańskiej

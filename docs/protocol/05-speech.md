@@ -29,6 +29,19 @@
 - Defaults: OmniVoice fp16, 32 steps (16 for `fast` and segment 0), guidance scale 2.0, reference cut to 7-12 s of
   whole sentences; RVC rmvpe, protect 0.33, pitch 0.
 - A `tts.chunk`'s `rtf < 1` means generation is faster than playback.
+
+## `tts.dialogue`
+- Speaks an ordered list of `{voice_id, text, ...}` lines (1-500) in one job on the generation slot (canceled with
+  `tts.cancel`), emitting `tts.chunk` per synthesized segment (with `line` and `voice_id`) and ending with `tts.done`
+  or `tts.error`.
+- Per-line voicing options (`language`, `model`, `expressiveness`, `voice_match`, `speed`, `quality`, `accent`,
+  `native_voice`, `exact_stress`, `normox`, `pause_ms`) override the top-level defaults; `gap_ms` sets the default
+  silence between lines (default 350 ms).
+- `tracks`: `"combined"` (default) writes one recording in `<data>/outputs/`; `"folder"` writes one time-aligned
+  file per speaker of identical duration in `<data>/outputs/dialogue_<stamp>/`; `"multichannel"` writes one
+  multichannel WAV with one channel per speaker in order of first appearance (requires `output_format: "wav"`).
+- Every unique voice is checked for Commercial mode before the job starts, and every saved file carries the AI tag
+  and license of the mode it was made in.
 - **App side (not part of the wire protocol).** Speak sends `tts.generate` from a queue the app keeps in
   `<data>/queue.json`. An item holds the request's `params` as they were when the user added it. Only a change of the
   item's model in the Queue tab, possible while the item waits, or after it failed or was stopped, builds them again:

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* **Dialoge über API und MCP:** ein einziger Aufruf (`tts.dialogue`, MCP `dialogue`) nimmt nun eine Liste von Zeilen mit Stimmen entgegen und liefert entweder eine gemeinsame Aufnahme oder eine zeitlich ausgerichtete Spur pro Sprecher (Ordner oder Mehrkanal-WAV).
 * **Die richtige Größe unter XFCE:** Auf einem XFCE-Desktop mit Fensterskalierung 2x, etwa an einem 4K-Bildschirm, wurde
   Mimvox nur halb so groß dargestellt. Jetzt richtet es sich nach dieser Einstellung.
 * **Amerikanische Schreibweise:** Die englischen Texte der App, der Anleitungen und der Website verwenden jetzt nur noch

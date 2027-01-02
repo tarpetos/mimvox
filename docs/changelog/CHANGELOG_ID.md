@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* **Dialog melalui API dan MCP:** satu panggilan (`tts.dialogue`, MCP `dialogue`) kini menerima daftar baris beserta suaranya dan menghasilkan satu rekaman gabungan atau satu trek tersinkronisasi per pembicara (folder atau WAV multikanal).
 * **Ukuran yang benar di XFCE:** pada desktop XFCE dengan penskalaan jendela 2x, misalnya di layar 4K, Mimvox tampil
   setengah dari ukuran seharusnya. Kini ia mengikuti setelan itu.
 * **Ejaan Amerika:** teks bahasa Inggris di aplikasi, panduan, dan situs web kini hanya memakai bahasa Inggris Amerika.
