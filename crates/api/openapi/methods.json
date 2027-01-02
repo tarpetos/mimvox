@@ -4155,7 +4155,10 @@
           "part",
           "summary"
         ]
-      }
+      },
+      "events": [
+        "voices.changed"
+      ]
     },
     {
       "name": "dataset.remove",
@@ -4374,7 +4377,10 @@
         "required": [
           "summary"
         ]
-      }
+      },
+      "events": [
+        "voices.changed"
+      ]
     },
     {
       "name": "dataset.summary",
@@ -5505,7 +5511,7 @@
     {
       "name": "outputs.delete",
       "summary": "Delete a saved result",
-      "description": "Deletes the result file, files of the same name with other extensions and its sidecar, and path_play when given. Any path outside <data>/outputs or <data>/tmp/play, relative or a folder refuses the whole request with bad_request; a file that cannot be removed is internal.",
+      "description": "Deletes the result file, files of the same name with other extensions and its sidecar, what is kept in <data>/takes for its parts, and path_play when given. Any path outside <data>/outputs or <data>/tmp/play, relative or a folder refuses the whole request with bad_request; a file that cannot be removed is internal, and the ones before it are gone. outputs.deleted tells every client which results went, before the answer.",
       "job": false,
       "params": {
         "type": "object",
@@ -5537,7 +5543,10 @@
         "required": [
           "deleted"
         ]
-      }
+      },
+      "events": [
+        "outputs.deleted"
+      ]
     },
     {
       "name": "outputs.list",
@@ -5632,7 +5641,7 @@
                     "number",
                     "null"
                   ],
-                  "description": "Time the job took; null for legacy entries"
+                  "description": "Time the job took; null for legacy entries and results of parts.save"
                 },
                 "format": {
                   "type": "string",
@@ -5651,6 +5660,26 @@
                     "null"
                   ],
                   "description": "Mimvox made its speech: from the sidecar, or true for a result from before sidecars, known by its name. True with licence null is a Personal result, which Commercial mode does not export. null for any other file without a sidecar"
+                },
+                "sha256": {
+                  "type": "string",
+                  "description": "Speak: SHA-256 (hex) of the file as it was saved, from the sidecar"
+                },
+                "parts": {
+                  "type": "string",
+                  "description": "Speak: whether the app can open the result as parts. no_record: no sidecar says how it was made, or it has a gap or is damaged, or the file is a link to another one; old_record: the cloud or an older Mimvox made it; personal_file: in Commercial mode, its sidecar names no license; personal_takes: in Commercial mode, one of its new takes was made without a license",
+                  "enum": [
+                    "ok",
+                    "no_record",
+                    "old_record",
+                    "personal_file",
+                    "personal_takes"
+                  ]
+                },
+                "takes": {
+                  "type": "integer",
+                  "description": "Speak: how many of its parts have new takes, made with parts.make",
+                  "minimum": 0
                 },
                 "voice_id": {
                   "type": "string",
@@ -5693,6 +5722,26 @@
                 "to": {
                   "type": "string",
                   "description": "Redub: the language spoken (from the sidecar)"
+                },
+                "made_again": {
+                  "type": "object",
+                  "description": "Speak: only of a result that parts.save made from another one, and how much of that one was made again",
+                  "properties": {
+                    "parts": {
+                      "type": "integer",
+                      "description": "How many of its parts the new result has from a new take",
+                      "minimum": 1
+                    },
+                    "of": {
+                      "type": "integer",
+                      "description": "How many parts it has",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "parts",
+                    "of"
+                  ]
                 }
               },
               "required": [
@@ -5725,7 +5774,7 @@
     {
       "name": "outputs.play",
       "summary": "Get a playable WAV for a saved result",
-      "description": "Returns path_play: path itself for a WAV, else a decoded copy in <data>/tmp/play, reused for the session unless the file changed since. path must be absolute and inside <data>/outputs (bad_request); a missing file is not_found; an undecodable one bad_request or internal.",
+      "description": "Returns path_play: path itself for a WAV, else a decoded copy in <data>/tmp/play, reused for the session unless the file changed since. path must be absolute and inside <data>/outputs (bad_request); a missing file is not_found, a missing <data>/outputs not_ready; an undecodable one bad_request or internal.",
       "job": false,
       "params": {
         "type": "object",
@@ -5754,6 +5803,888 @@
         "required": [
           "path",
           "path_play"
+        ]
+      }
+    },
+    {
+      "name": "parts.delete_take",
+      "summary": "Delete a take of a part",
+      "description": "For the app only: the HTTP API and MCP refuse it. Deletes one new take of a part with its sound. When it was the chosen one, the one before it is chosen and the unmade edit of the part goes; else both stay. A take that is gone already is no error and nothing changes. parts.make still answers the request that made it, and its number is not given again. It works in both modes, for a result that does not open and while parts.make runs. Refused as parts.note is; a part that the result does not have and the original take (1) are bad_request.",
+      "job": false,
+      "internal": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Absolute path of the saved result"
+          },
+          "sha256": {
+            "type": "string",
+            "description": "Which result is meant, as in parts.open"
+          },
+          "part": {
+            "type": "integer",
+            "description": "Number of the part in the result, from 1",
+            "minimum": 1
+          },
+          "take": {
+            "type": "integer",
+            "description": "Number of the take in the part; the original one, 1, cannot be deleted",
+            "minimum": 2
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "part",
+          "take"
+        ]
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "The requested path"
+          },
+          "sha256": {
+            "type": "string",
+            "description": "The requested sha256"
+          },
+          "parts": {
+            "type": "string",
+            "description": "Whether the result opens as parts, as in outputs.list",
+            "enum": [
+              "ok",
+              "old_record",
+              "no_record",
+              "personal_file",
+              "personal_takes"
+            ]
+          },
+          "takes": {
+            "type": "integer",
+            "description": "How many parts of the result have new takes, 0 without any",
+            "minimum": 0
+          },
+          "counted": {
+            "type": "integer",
+            "description": "Rises with every count of takes until the engine ends: of two answers or events about a result, the one with the higher number has the newer count",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "parts",
+          "takes",
+          "counted"
+        ]
+      }
+    },
+    {
+      "name": "parts.make",
+      "summary": "Make parts of a saved Speak result again",
+      "description": "For the app only: the HTTP API and MCP refuse it. Makes a new take of each part with the settings of the result, whatever Speak is set to, and answers {job} at once; parts.made follows for each part, or parts.skipped for one with nothing to say, then parts.done or parts.error. tts.cancel cancels it; the takes it made stay. Refused with a reason as in parts.open, then with what cannot_make of parts.open says: nothing takes the place of what is missing or, in Commercial mode, not allowed. After that voice_origin_unknown for the result's voice in Commercial mode, and not_ready while a model loads (loading) or a training has the card (paused). The voice, its origin and the model are checked again before each part is spoken and before its take is kept; what is not allowed anymore ends the job with parts.error. Only one generation at a time (busy). parts that do not fit the result are bad_request.",
+      "job": true,
+      "events": [
+        "parts.made",
+        "parts.skipped",
+        "parts.done",
+        "parts.error"
+      ],
+      "internal": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Absolute path of the saved result"
+          },
+          "sha256": {
+            "type": "string",
+            "description": "Which result is meant, as in parts.open"
+          },
+          "parts": {
+            "type": "array",
+            "description": "The parts to make again, at least one",
+            "items": {
+              "type": "object",
+              "description": "One part",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The app's own id of this request for the part; every one is different. One that was answered already gets the same answer again, and no other take is made"
+                },
+                "part": {
+                  "type": "integer",
+                  "description": "Number of the part in the result, from 1",
+                  "minimum": 1
+                },
+                "text": {
+                  "type": "string",
+                  "description": "What to say, as the user sees it, marks included, without white space around it and not empty. With the words of the result's own part it is spoken as that one was, else it is cut as a new text"
+                },
+                "pieces": {
+                  "type": "array",
+                  "description": "The text piece by piece, as text.normox answers pieces, when a place of it is read another way: every was (or text, without a was) together is text",
+                  "items": {
+                    "type": "object",
+                    "description": "A piece of the text",
+                    "properties": {
+                      "text": {
+                        "type": "string",
+                        "description": "The piece as it is said"
+                      },
+                      "was": {
+                        "type": "string",
+                        "description": "The piece as written, only where it is said differently"
+                      }
+                    },
+                    "required": [
+                      "text"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "part",
+                "text"
+              ]
+            }
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "parts"
+        ]
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "job": {
+            "type": "string",
+            "description": "Job id"
+          },
+          "path": {
+            "type": "string",
+            "description": "The requested path"
+          },
+          "sha256": {
+            "type": "string",
+            "description": "The requested sha256"
+          },
+          "parts": {
+            "type": "string",
+            "description": "Whether the result opens as parts, as in outputs.list",
+            "enum": [
+              "ok",
+              "old_record",
+              "no_record",
+              "personal_file",
+              "personal_takes"
+            ]
+          },
+          "takes": {
+            "type": "integer",
+            "description": "How many parts of the result have new takes, 0 without any",
+            "minimum": 0
+          },
+          "counted": {
+            "type": "integer",
+            "description": "Rises with every count of takes until the engine ends: of two answers or events about a result, the one with the higher number has the newer count",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "job",
+          "path",
+          "sha256",
+          "parts",
+          "takes",
+          "counted"
+        ]
+      }
+    },
+    {
+      "name": "parts.note",
+      "summary": "Keep what the user changed in a part",
+      "description": "For the app only: the HTTP API and MCP refuse it. Keeps the unmade edit of one part, which of its takes is the chosen one, or that a take was played, until the result is deleted; parts.open answers all three. Exactly one of edit, chosen and played is given; a choice takes the place of the edit, an edit leaves the choice, and played leaves both. A played take that is gone, or the original one, is no error and changes nothing. The same note twice does no harm. It works in both modes and for a result that does not open, and reads no sound. Refused with a reason: result_gone (not_found; the file is not there), no_record (only its sidecar is not there, or the file is a link) or result_changed (the sidecar has another sha256 or is damaged). What cannot be stored now can be sent again: not_ready while <data>/outputs is not there or holds no file, path.denied or internal. path as in parts.open; a part that the result does not have, an edit that is not whole and a chosen take that the part does not have are bad_request.",
+      "job": false,
+      "internal": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Absolute path of the saved result"
+          },
+          "sha256": {
+            "type": "string",
+            "description": "Which result is meant, as in parts.open"
+          },
+          "part": {
+            "type": "integer",
+            "description": "Number of the part in the result, from 1",
+            "minimum": 1
+          },
+          "edit": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "The whole unmade edit of the part, not a step of it; null when there is none anymore",
+            "properties": {
+              "text": {
+                "type": "string",
+                "description": "The text as the user sees it, marks included, without white space around it and not empty"
+              },
+              "pieces": {
+                "type": "array",
+                "description": "The text piece by piece, as text.normox answers pieces, when a place of it is read another way: every was (or text, without a was) together is text",
+                "items": {
+                  "type": "object",
+                  "description": "A piece of the text",
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "description": "The piece as it is said"
+                    },
+                    "was": {
+                      "type": "string",
+                      "description": "The piece as written, only where it is said differently"
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "text"
+            ]
+          },
+          "chosen": {
+            "type": "integer",
+            "description": "Number of the take that is the chosen one from now on; 1 is the original one",
+            "minimum": 1
+          },
+          "played": {
+            "type": "integer",
+            "description": "Number of a take that started to play, which is not new anymore",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "part"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "edit"
+            ]
+          },
+          {
+            "required": [
+              "chosen"
+            ]
+          },
+          {
+            "required": [
+              "played"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "The requested path"
+          },
+          "sha256": {
+            "type": "string",
+            "description": "The requested sha256"
+          },
+          "parts": {
+            "type": "string",
+            "description": "Whether the result opens as parts, as in outputs.list",
+            "enum": [
+              "ok",
+              "old_record",
+              "no_record",
+              "personal_file",
+              "personal_takes"
+            ]
+          },
+          "takes": {
+            "type": "integer",
+            "description": "How many parts of the result have new takes, 0 without any",
+            "minimum": 0
+          },
+          "counted": {
+            "type": "integer",
+            "description": "Rises with every count of takes until the engine ends: of two answers or events about a result, the one with the higher number has the newer count",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "parts",
+          "takes",
+          "counted"
+        ]
+      }
+    },
+    {
+      "name": "parts.open",
+      "summary": "Open a saved Speak result as parts",
+      "description": "For the app only: the HTTP API and MCP refuse it. Answers how each part of the result was made and what is kept for it. Refused with a reason: result_gone (not_found; path.missing, not_ready, while <data>/outputs is not there or holds no file), result_changed (the file was changed, or another result has the name now), no_record or old_record as in outputs.list, personal_file (in Commercial mode, a file made without a license: its own tag tells it, else its sidecar) or personal_takes (in Commercial mode, a new take made without one, chosen or not: save or delete it in Personal mode first). In both modes path.denied (bad_request) or internal while a parts.save of the result that was cut off can be neither ended nor undone. path must be absolute and in <data>/outputs itself (bad_request).",
+      "job": false,
+      "internal": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Absolute path of the saved result"
+          },
+          "sha256": {
+            "type": "string",
+            "description": "Which result is meant: its sha256 from outputs.list or tts.done, never one worked out from the file"
+          }
+        },
+        "required": [
+          "path",
+          "sha256"
+        ]
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "The requested path"
+          },
+          "sha256": {
+            "type": "string",
+            "description": "The requested sha256"
+          },
+          "parts": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "takes": {
+            "type": "integer",
+            "description": "How many parts of the result have new takes, 0 without any",
+            "minimum": 0
+          },
+          "counted": {
+            "type": "integer",
+            "description": "Rises with every count of takes until the engine ends: of two answers or events about a result, the one with the higher number has the newer count",
+            "minimum": 1
+          },
+          "record": {
+            "type": "object",
+            "description": "The sidecar without voice_created: the settings that the result was made with and, in segments, its parts in order"
+          },
+          "voice_changed": {
+            "type": "boolean",
+            "description": "The voice is not the one that every part was made with, or a part does not say which one that was"
+          },
+          "cannot_make": {
+            "type": "object",
+            "description": "Why parts.make would refuse to make new takes until the user changes something; left out when it would not, also for what passes by itself (loading, paused, busy), for a voice of unknown origin (voice_origin_unknown) and while the engine cannot tell",
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "That of the refusal: not_found (the voice or its recording is gone), not_ready (the model or the converter is gone or turned off, or the trained model or the native clip is gone) or bad_request (Commercial mode does not allow the voice or the model)",
+                "enum": [
+                  "not_found",
+                  "not_ready",
+                  "bad_request"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "description": "Human text"
+              },
+              "reason": {
+                "type": "string",
+                "description": "What Commercial mode does not allow: the voice (personal_voice) or the model (commercial)",
+                "enum": [
+                  "personal_voice",
+                  "commercial"
+                ]
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ]
+          },
+          "marks": {
+            "type": "array",
+            "description": "The speech marks that the model of the result uses, installed or not; left out for a model that the engine does not know",
+            "items": {
+              "type": "string",
+              "description": "A speech mark, written in the text in square brackets",
+              "enum": [
+                "laugh",
+                "sigh",
+                "oh",
+                "ah",
+                "hmm",
+                "whisper",
+                "shout",
+                "sad",
+                "happy",
+                "angry",
+                "slow",
+                "fast"
+              ]
+            }
+          },
+          "state": {
+            "type": "array",
+            "description": "What is kept for the parts, in their order; a part with nothing kept is left out",
+            "items": {
+              "type": "object",
+              "description": "One part",
+              "properties": {
+                "part": {
+                  "type": "integer",
+                  "description": "Number of the part in the result, from 1",
+                  "minimum": 1
+                },
+                "edit": {
+                  "type": "object",
+                  "description": "Its unmade edit: a text that is not made yet",
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "description": "The text as the user sees it, marks included, without white space around it and not empty"
+                    },
+                    "pieces": {
+                      "type": "array",
+                      "description": "The text piece by piece, as text.normox answers pieces, when a place of it is read another way: every was (or text, without a was) together is text",
+                      "items": {
+                        "type": "object",
+                        "description": "A piece of the text",
+                        "properties": {
+                          "text": {
+                            "type": "string",
+                            "description": "The piece as it is said"
+                          },
+                          "was": {
+                            "type": "string",
+                            "description": "The piece as written, only where it is said differently"
+                          }
+                        },
+                        "required": [
+                          "text"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ]
+                },
+                "takes": {
+                  "type": "array",
+                  "description": "Its takes, oldest first, without the original one, which is take 1; left out when there is none",
+                  "items": {
+                    "type": "object",
+                    "description": "One take",
+                    "properties": {
+                      "take": {
+                        "type": "integer",
+                        "description": "Its number in the part, which stays its own and is not given again when it is deleted",
+                        "minimum": 2
+                      },
+                      "text": {
+                        "type": "string",
+                        "description": "The text as the user sees it, marks included, without white space around it and not empty"
+                      },
+                      "pieces": {
+                        "type": "array",
+                        "description": "The text piece by piece, as text.normox answers pieces, when a place of it is read another way: every was (or text, without a was) together is text",
+                        "items": {
+                          "type": "object",
+                          "description": "A piece of the text",
+                          "properties": {
+                            "text": {
+                              "type": "string",
+                              "description": "The piece as it is said"
+                            },
+                            "was": {
+                              "type": "string",
+                              "description": "The piece as written, only where it is said differently"
+                            }
+                          },
+                          "required": [
+                            "text"
+                          ]
+                        }
+                      },
+                      "licence": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "The license it was made under; null for Personal"
+                      },
+                      "played": {
+                        "type": "boolean",
+                        "description": "It started to play since it was made"
+                      },
+                      "duration_s": {
+                        "type": "number",
+                        "description": "How long the take is by itself, seconds. Left out when its places in the sound are damaged"
+                      },
+                      "unsaid": {
+                        "type": "boolean",
+                        "description": "True when its speech is too short for its text, also after more tries: words may be missing. Left out otherwise"
+                      }
+                    },
+                    "required": [
+                      "take",
+                      "text",
+                      "licence",
+                      "played"
+                    ]
+                  }
+                },
+                "chosen": {
+                  "type": "integer",
+                  "description": "Number of the chosen take; left out while the original one is it",
+                  "minimum": 2
+                }
+              },
+              "required": [
+                "part"
+              ]
+            }
+          },
+          "answers": {
+            "type": "array",
+            "description": "What parts.make told of the parts of the result so far, for an app that did not get the event",
+            "items": {
+              "type": "object",
+              "description": "A parts.made with take, or a parts.skipped with code and message",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The app's id of the request for the part"
+                },
+                "part": {
+                  "type": "integer",
+                  "description": "Number of the part in the result, from 1",
+                  "minimum": 1
+                },
+                "take": {
+                  "type": "integer",
+                  "description": "Number of the take that was made, also when it is deleted by now",
+                  "minimum": 2
+                },
+                "duration_s": {
+                  "type": "number",
+                  "description": "How long the take is by itself, seconds. Left out when its places in the sound are damaged, and when it is deleted by now"
+                },
+                "unsaid": {
+                  "type": "boolean",
+                  "description": "True when its speech is too short for its text, also after more tries: words may be missing. Left out otherwise, and when the take is deleted by now"
+                },
+                "code": {
+                  "type": "string",
+                  "description": "Why no take was made, as a word",
+                  "enum": [
+                    "nothing_to_say"
+                  ]
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Human text"
+                }
+              },
+              "required": [
+                "id",
+                "part"
+              ],
+              "oneOf": [
+                {
+                  "required": [
+                    "take"
+                  ]
+                },
+                {
+                  "required": [
+                    "code",
+                    "message"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "parts",
+          "takes",
+          "counted",
+          "record",
+          "voice_changed",
+          "state",
+          "answers"
+        ]
+      }
+    },
+    {
+      "name": "parts.play",
+      "summary": "Make a WAV of parts to play",
+      "description": "For the app only: the HTTP API and MCP refuse it. Joins takes of parts to one WAV and says where each one is in it: one take by itself, or a run of consecutive parts, with the pauses of the result between them and none at the ends. The takes are those of the request, whatever is chosen. An original one is cut out of the result's file, a new one is played as it was made. For the original takes of all parts of a result that is a WAV no WAV is made: that file itself is the answer. The last two WAVs that were made stay, older ones are deleted. Refused with a reason as in parts.open, also when only new takes are asked for, and with no_record when the file does not hold a part as its record says or the take has no sound; then with take_gone (not_found; the part has no such take or its sound is not there) or take_changed (bad_request; its sound is damaged or another one, or its pieces do not fill it). Nothing plays in the place of such a take. parts that do not fit the result or do not follow each other are bad_request.",
+      "job": false,
+      "internal": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Absolute path of the saved result"
+          },
+          "sha256": {
+            "type": "string",
+            "description": "Which result is meant, as in parts.open"
+          },
+          "parts": {
+            "type": "array",
+            "description": "One take, or the takes of consecutive parts in their order",
+            "items": {
+              "type": "object",
+              "description": "One part",
+              "properties": {
+                "part": {
+                  "type": "integer",
+                  "description": "Number of the part in the result, from 1",
+                  "minimum": 1
+                },
+                "take": {
+                  "type": "integer",
+                  "description": "Number of the take of it that plays; 1 is the original one",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "part",
+                "take"
+              ]
+            }
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "parts"
+        ]
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "The requested path"
+          },
+          "sha256": {
+            "type": "string",
+            "description": "The requested sha256"
+          },
+          "parts": {
+            "type": "string",
+            "description": "Whether the result opens as parts, as in outputs.list",
+            "enum": [
+              "ok",
+              "old_record",
+              "no_record",
+              "personal_file",
+              "personal_takes"
+            ]
+          },
+          "takes": {
+            "type": "integer",
+            "description": "How many parts of the result have new takes, 0 without any",
+            "minimum": 0
+          },
+          "counted": {
+            "type": "integer",
+            "description": "Rises with every count of takes until the engine ends: of two answers or events about a result, the one with the higher number has the newer count",
+            "minimum": 1
+          },
+          "play": {
+            "type": "string",
+            "description": "Absolute path of a WAV with the parts in their order and nothing else: the requested path, or a file that stays until parts.play has made two others or a new engine starts"
+          },
+          "times": {
+            "type": "array",
+            "description": "Where each part is in the WAV, in the order of the request; between two of them is the pause that the result has there",
+            "items": {
+              "type": "object",
+              "description": "One part",
+              "properties": {
+                "part": {
+                  "type": "integer",
+                  "description": "Number of the part in the result, from 1",
+                  "minimum": 1
+                },
+                "take": {
+                  "type": "integer",
+                  "description": "Number of its take that plays, as it was requested",
+                  "minimum": 1
+                },
+                "start": {
+                  "type": "number",
+                  "description": "Seconds from the start of the WAV",
+                  "minimum": 0
+                },
+                "end": {
+                  "type": "number",
+                  "description": "Seconds from the start of the WAV",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "part",
+                "take",
+                "start",
+                "end"
+              ]
+            }
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "parts",
+          "takes",
+          "counted",
+          "play",
+          "times"
+        ]
+      }
+    },
+    {
+      "name": "parts.save",
+      "summary": "Save the chosen takes of a result as a new result",
+      "description": "For the app only: the HTTP API and MCP refuse it. Joins the chosen takes of all parts, with the pauses of the result between them, to a new result, and then deletes all that is kept for the first one: its takes, its unmade edits and its answers. The first result stays as it is. Nothing is spoken, so no voice or model is needed. The new one has the licenses of all its takes and none when one of them has none, in both modes. It is saved whole or not at all: an error changes nothing, except save_unsure, and no other format takes the place of the one asked for. Refused with a reason as in parts.open, and with path.denied (bad_request) or internal while what is kept for the result cannot be read; then with nothing_new (bad_request; no part has a new take chosen), take_gone (not_found) or take_changed (bad_request) as in parts.play, no_sound (bad_request; no chosen take has any sound), takes_changed (bad_request; a take was chosen, made or deleted or an unmade edit changed meanwhile), save_unsure (bad_request; the new result can be there or not, and the next parts.open of the first one ends or undoes the save) or, in Commercial mode, personal_file (the new result would have no license). bad_request without a reason when the encoder fails, and not_ready without one when this computer cannot write the format or read the file.",
+      "job": false,
+      "internal": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Absolute path of the saved result"
+          },
+          "sha256": {
+            "type": "string",
+            "description": "Which result is meant, as in parts.open"
+          },
+          "format": {
+            "type": "string",
+            "description": "Format of the new file, one of export of formats.list",
+            "enum": [
+              "wav",
+              "mp3",
+              "flac",
+              "ogg",
+              "opus",
+              "m4a",
+              "aiff"
+            ],
+            "default": "wav"
+          }
+        },
+        "required": [
+          "path",
+          "sha256"
+        ]
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "The requested path, that of the first result; the next four are about it too"
+          },
+          "sha256": {
+            "type": "string",
+            "description": "The requested sha256"
+          },
+          "parts": {
+            "type": "string",
+            "description": "Whether the result opens as parts, as in outputs.list",
+            "enum": [
+              "ok",
+              "old_record",
+              "no_record",
+              "personal_file",
+              "personal_takes"
+            ]
+          },
+          "takes": {
+            "type": "integer",
+            "description": "How many parts of the first result have new takes: 0, as they are deleted",
+            "minimum": 0
+          },
+          "counted": {
+            "type": "integer",
+            "description": "Rises with every count of takes until the engine ends: of two answers or events about a result, the one with the higher number has the newer count",
+            "minimum": 1
+          },
+          "result": {
+            "type": "object",
+            "description": "The new result, as outputs.list has it"
+          },
+          "made_again": {
+            "type": "object",
+            "description": "How much of the first result was made again",
+            "properties": {
+              "parts": {
+                "type": "integer",
+                "description": "How many of its parts the new result has from a new take",
+                "minimum": 1
+              },
+              "of": {
+                "type": "integer",
+                "description": "How many parts it has",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "parts",
+              "of"
+            ]
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "parts",
+          "takes",
+          "counted",
+          "result",
+          "made_again"
         ]
       }
     },
@@ -7686,6 +8617,31 @@
             "type": "string",
             "description": "Text to speak (non-empty). Speech marks in square brackets: [laugh] [sigh] [oh] [ah] [hmm] make a sound there; [whisper] [shout] [sad] [happy] [angry] [slow] [fast] act to the end of the sentence"
           },
+          "spoken": {
+            "type": "string",
+            "description": "The words to say in place of text, which stays the text of the result (default: text)"
+          },
+          "spoken_pieces": {
+            "type": "array",
+            "description": "text and spoken piece by piece, as text.normox answers pieces: every text together is spoken, every was (or text, without a was) together is text, character for character, else bad_request. With it the result's record keeps what was written beside what is said; with spoken alone it keeps the spoken words as the text of each part",
+            "items": {
+              "type": "object",
+              "description": "A piece of the text; other fields are ignored",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "description": "The piece as it is said"
+                },
+                "was": {
+                  "type": "string",
+                  "description": "The piece as written, only where it is said differently"
+                }
+              },
+              "required": [
+                "text"
+              ]
+            }
+          },
           "expressiveness": {
             "type": "number",
             "description": "Sampling freedom 0.1-1.5; out-of-range values are clamped",
@@ -8502,7 +9458,10 @@
           "duration_s",
           "references"
         ]
-      }
+      },
+      "events": [
+        "voices.changed"
+      ]
     },
     {
       "name": "voices.make_reference",
@@ -10002,7 +10961,10 @@
         "required": [
           "references"
         ]
-      }
+      },
+      "events": [
+        "voices.changed"
+      ]
     },
     {
       "name": "voices.rename",
@@ -10208,7 +11170,8 @@
       "description": "Cuts a 3-40 s range of a part (or of the media pool with source \"media\") into the reference as a manual choice, drops the conditioning cache and starts voices.warm. Errors: bad_request, not_found (voice, part or media pool), busy (a generation is running).",
       "job": false,
       "events": [
-        "voice.warm"
+        "voice.warm",
+        "voices.changed"
       ],
       "params": {
         "type": "object",
@@ -12352,9 +13315,30 @@
     {
       "name": "voices.changed",
       "job": false,
-      "description": "Sent after the answer of a voices.create, voices.import, voices.rename, voices.delete or dataset.add of any client: voices.list has news. A training, voices.reference_from_media and voices.make_reference end with events of their own.",
+      "description": "Sent after the answer of a voices.create, voices.import, voices.rename, voices.delete, voices.set_reference, voices.add_reference, voices.remove_reference, dataset.add, dataset.remove or dataset.clean of any client: voices.list has news, and so can parts.open have. A training, voices.reference_from_media and voices.make_reference end with events of their own.",
       "data": {
         "type": "object"
+      }
+    },
+    {
+      "name": "outputs.deleted",
+      "job": false,
+      "description": "Sent before the answer of an outputs.delete of any client that deleted a saved result, also when an error stopped it after that. Not sent when nothing went, for a playback WAV or for a file in a folder of <data>/outputs, and not for files that something else than the engine deletes.",
+      "data": {
+        "type": "object",
+        "properties": {
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Absolute paths of the sounds and videos that are gone, as outputs.list gives them: both for a result that has both"
+          }
+        },
+        "required": [
+          "paths"
+        ]
       }
     },
     {
@@ -13094,6 +14078,18 @@
             "type": "string",
             "description": "Format actually saved (wav when the encoder failed)"
           },
+          "sha256": {
+            "type": "string",
+            "description": "SHA-256 (hex) of the file as it was saved, as outputs.list gives it"
+          },
+          "parts": {
+            "type": "string",
+            "description": "Whether the app can open the result as parts, as in outputs.list; no_record also when its sidecar could not be written",
+            "enum": [
+              "ok",
+              "no_record"
+            ]
+          },
           "duration_s": {
             "type": "number",
             "description": "Speech duration in seconds"
@@ -13214,6 +14210,253 @@
           }
         },
         "required": [
+          "code",
+          "message"
+        ]
+      }
+    },
+    {
+      "name": "parts.made",
+      "job": true,
+      "description": "Sent when a part of a result has a new take, which is the chosen one from now on. Only the app starts such a job (parts.make).",
+      "data": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path of the result, as it was requested"
+          },
+          "sha256": {
+            "type": "string",
+            "description": "Its sha256, as it was requested"
+          },
+          "parts": {
+            "type": "string",
+            "description": "Whether the result opens as parts, as in outputs.list",
+            "enum": [
+              "ok",
+              "old_record",
+              "no_record",
+              "personal_file",
+              "personal_takes"
+            ]
+          },
+          "takes": {
+            "type": "integer",
+            "description": "How many parts of the result have new takes, 0 without any",
+            "minimum": 0
+          },
+          "counted": {
+            "type": "integer",
+            "description": "Rises with every count of takes until the engine ends: of two answers or events about a result, the one with the higher number has the newer count",
+            "minimum": 1
+          },
+          "id": {
+            "type": "string",
+            "description": "The app's id of the request for the part"
+          },
+          "part": {
+            "type": "integer",
+            "description": "Number of the part in the result, from 1",
+            "minimum": 1
+          },
+          "take": {
+            "type": "integer",
+            "description": "Number of the new take in the part; the original one is take 1",
+            "minimum": 2
+          },
+          "duration_s": {
+            "type": "number",
+            "description": "How long the take is by itself, seconds. Left out when its places in the sound are damaged, and when it is deleted by now"
+          },
+          "unsaid": {
+            "type": "boolean",
+            "description": "True when its speech is too short for its text, also after more tries: words may be missing. Left out otherwise, and when the take is deleted by now"
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "parts",
+          "takes",
+          "counted",
+          "id",
+          "part",
+          "take"
+        ]
+      }
+    },
+    {
+      "name": "parts.skipped",
+      "job": true,
+      "description": "Sent when a parts.make job makes no take of a part, as nothing of its text is left to say: [laugh] for a model without sounds. The job goes on with the next part.",
+      "data": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path of the result, as it was requested"
+          },
+          "sha256": {
+            "type": "string",
+            "description": "Its sha256, as it was requested"
+          },
+          "parts": {
+            "type": "string",
+            "description": "Whether the result opens as parts, as in outputs.list",
+            "enum": [
+              "ok",
+              "old_record",
+              "no_record",
+              "personal_file",
+              "personal_takes"
+            ]
+          },
+          "takes": {
+            "type": "integer",
+            "description": "How many parts of the result have new takes, 0 without any",
+            "minimum": 0
+          },
+          "counted": {
+            "type": "integer",
+            "description": "Rises with every count of takes until the engine ends: of two answers or events about a result, the one with the higher number has the newer count",
+            "minimum": 1
+          },
+          "id": {
+            "type": "string",
+            "description": "The app's id of the request for the part"
+          },
+          "part": {
+            "type": "integer",
+            "description": "Number of the part in the result, from 1",
+            "minimum": 1
+          },
+          "code": {
+            "type": "string",
+            "description": "Why, as a word",
+            "enum": [
+              "nothing_to_say"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "Human text"
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "parts",
+          "takes",
+          "counted",
+          "id",
+          "part",
+          "code",
+          "message"
+        ]
+      }
+    },
+    {
+      "name": "parts.done",
+      "job": true,
+      "description": "Sent when every part of a parts.make job has its new take or was skipped.",
+      "data": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path of the result, as it was requested"
+          },
+          "sha256": {
+            "type": "string",
+            "description": "Its sha256, as it was requested"
+          },
+          "parts": {
+            "type": "string",
+            "description": "Whether the result opens as parts, as in outputs.list",
+            "enum": [
+              "ok",
+              "old_record",
+              "no_record",
+              "personal_file",
+              "personal_takes"
+            ]
+          },
+          "takes": {
+            "type": "integer",
+            "description": "How many parts of the result have new takes, 0 without any",
+            "minimum": 0
+          },
+          "counted": {
+            "type": "integer",
+            "description": "Rises with every count of takes until the engine ends: of two answers or events about a result, the one with the higher number has the newer count",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "parts",
+          "takes",
+          "counted"
+        ]
+      }
+    },
+    {
+      "name": "parts.error",
+      "job": true,
+      "description": "Sent when a parts.make job fails or is canceled; the takes it made stay, and the generation slot is free again. With result_gone, result_changed or no_record nothing more can be made for this result. With personal_voice, voice_origin_unknown or commercial another program changed the voice meanwhile, and the take that was just spoken is not kept.",
+      "data": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path of the result, as it was requested"
+          },
+          "sha256": {
+            "type": "string",
+            "description": "Its sha256, as it was requested"
+          },
+          "parts": {
+            "type": "string",
+            "description": "Whether the result opens as parts, as in outputs.list",
+            "enum": [
+              "ok",
+              "old_record",
+              "no_record",
+              "personal_file",
+              "personal_takes"
+            ]
+          },
+          "takes": {
+            "type": "integer",
+            "description": "How many parts of the result have new takes, 0 without any",
+            "minimum": 0
+          },
+          "counted": {
+            "type": "integer",
+            "description": "Rises with every count of takes until the engine ends: of two answers or events about a result, the one with the higher number has the newer count",
+            "minimum": 1
+          },
+          "code": {
+            "type": "string",
+            "description": "Error code, as in an error answer: cancelled, bad_request, not_found, busy, not_ready, no_memory or internal"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human text"
+          },
+          "reason": {
+            "type": "string",
+            "description": "The cause as a word, where a client acts on it"
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "parts",
+          "takes",
+          "counted",
           "code",
           "message"
         ]

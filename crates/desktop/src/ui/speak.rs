@@ -14,6 +14,7 @@ use super::playbar;
 use super::queue::{self, QueueState, listen};
 use super::shell::{self, EngineStatus, VoiceInfo};
 use super::stress;
+use super::textbox::{Reading, TextBox, step_buttons, stress_button, with_tools};
 use super::theme::{self, Palette, motion, ty};
 use super::trash;
 use super::voicemodels;
@@ -50,6 +51,11 @@ pub struct Take {
     /// Unix seconds.
     pub created: f64,
     pub personal: bool,
+    /// The four of `protocol::OutputEntry`.
+    pub sha256: Option<String>,
+    pub parts: Option<String>,
+    pub takes: u32,
+    pub made_again: Option<protocol::MadeAgain>,
 }
 
 impl Take {
@@ -67,6 +73,10 @@ impl Take {
             elapsed_s: e.elapsed_s,
             created: e.created,
             personal,
+            sha256: e.sha256,
+            parts: e.parts,
+            takes: e.takes,
+            made_again: e.made_again,
         }
     }
 }
@@ -191,7 +201,7 @@ enum Gen {
 }
 
 pub struct SpeakState {
-    pub text: TextEdit,
+    pub text: TextBox,
     /// 0.4..=1.0, maps to OmniVoice's sampling temperatures.
     pub expressiveness: f32,
     /// 0.3..=1.0, maps to the RVC index rate.
@@ -208,8 +218,6 @@ pub struct SpeakState {
     pub cloud_model: String,
     model_dirty: bool,
     pub(crate) model_menu: bool,
-    pub(crate) marks_menu: bool,
-    pub(crate) guide: bool,
     pub chooser: Chooser,
     speed_loaded: bool,
     /// What `speak-text.txt` holds, so the text is written only when it changed.
@@ -239,7 +247,7 @@ impl Default for SpeakState {
         let mut text = TextEdit::new("");
         text.focused = true;
         SpeakState {
-            text,
+            text: TextBox::new(text),
             expressiveness: 0.8,
             voice_match: 1.0,
             quality: Quality::Best,
@@ -254,8 +262,6 @@ impl Default for SpeakState {
                 .unwrap_or_else(|| "auto".into()),
             model_dirty: false,
             model_menu: false,
-            marks_menu: false,
-            guide: false,
             chooser: Chooser::new("speak-where", chooser, generate).with_rules(RULES),
             speed_loaded: false,
             text_saved: None,
@@ -390,7 +396,11 @@ fn cannot_add(s: &AppState) -> Option<String> {
     active_is_grayed(s).then(|| t("license.choose_voice"))
 }
 
+/// The user's press; Speak's text is not on the screen while the parts of a result are.
 pub fn generate(s: &mut AppState) {
+    if s.parts.is_open() {
+        return;
+    }
     let Some(pressed) = chooser::pressed(s, chooser, s.speak.is_generating()) else { return };
     go_on(s, pressed);
     super::normox::says_it_reads(s);
@@ -398,7 +408,7 @@ pub fn generate(s: &mut AppState) {
 
 /// What a press on Generate does, now or once Normox has read the text.
 pub(super) fn go_on(s: &mut AppState, pressed: chooser::Pressed) {
-    if s.speak.text.text.trim().is_empty() {
+    if s.speak.text.edit.text.trim().is_empty() {
         return;
     }
     if let Some(why) = cannot_add(s) {
@@ -462,7 +472,7 @@ pub(super) fn read_in(s: &mut AppState, is_cloud: bool) {
 /// The text in the editor as a cloud job, else why it is none.
 fn cloud_job(s: &AppState) -> Result<(queue::New, pack::Draft), cloud::Lack> {
     cloud::check_mode(s)?;
-    let size = s.speak.text.text.trim().chars().count();
+    let size = s.speak.text.edit.text.trim().chars().count();
     if size < pack::MIN_PART {
         return Err(tf("cloud.text_short", &[("n", &grouped(pack::MIN_PART as u64))]).into());
     }
@@ -493,7 +503,7 @@ fn order(s: &AppState) -> Option<Order> {
 }
 
 fn lacks(s: &AppState) -> Option<cloud::Lack> {
-    let has_place = s.screen == Screen::Speak && shows_places(s) && !s.speak.is_generating();
+    let has_place = has_screen(s) && shows_places(s) && !s.speak.is_generating();
     has_place.then(|| priced(s).err())?
 }
 
@@ -504,8 +514,13 @@ fn followed(s: &AppState) -> Option<Order> {
 
 pub(super) fn follow_place(s: &mut AppState) -> bool {
     let order = followed(s).filter(|_| shows_places(s));
-    let is_shown = s.screen == Screen::Speak;
+    let is_shown = has_screen(s);
     chooser::follow(s, chooser, order.as_ref(), is_shown)
+}
+
+/// The parts of a result hide Speak's text and its bar, as another screen does.
+fn has_screen(s: &AppState) -> bool {
+    s.screen == Screen::Speak && !s.parts.is_open()
 }
 
 /// The bar of a book does not name the place and the credits.
@@ -516,7 +531,7 @@ fn shows_places(s: &AppState) -> bool {
 /// What Generate would send to the cloud or to this computer, and the model that would make it there. `None` when
 /// Generate would add nothing.
 fn request(s: &AppState, is_cloud: bool) -> Option<(queue::New, String)> {
-    let text = s.speak.text.text.trim().to_owned();
+    let text = s.speak.text.edit.text.trim().to_owned();
     let voice = shell::active_voice(s)?.clone();
     if text.is_empty() || cannot_add(s).is_some() || license::origin_open(s, &voice.id) {
         return None;
@@ -537,8 +552,10 @@ fn request(s: &AppState, is_cloud: bool) -> Option<(queue::New, String)> {
         exact_stress(s),
         &model,
     );
-    if let Some(spoken) = s.normox.spoken(&s.speak.text.text) {
-        params["spoken"] = json!(spoken.trim());
+    let (places, typed) = (&s.speak.text.normox, &s.speak.text.edit.text);
+    if let Some(spoken) = places.spoken(typed) {
+        params["spoken"] = json!(spoken);
+        params["spoken_pieces"] = json!(places.pieces(typed));
     }
     let new = queue::New {
         kind: queue::Kind::Speak,
@@ -704,10 +721,6 @@ pub(crate) fn toggle_take(s: &mut AppState, id: u64) {
     }
 }
 
-pub fn remove_take(s: &mut AppState, id: u64) {
-    s.speak.takes.retain(|t| t.id != id);
-}
-
 /// A rough segment count: sentences packed up to ~120 tokens (about 4 characters each).
 fn estimate_segments(text: &str) -> usize {
     let (mut segments, mut tokens) = (1usize, 0usize);
@@ -733,10 +746,13 @@ fn friendly_error(e: &EngineError) -> String {
 }
 
 fn ask_language(s: &mut AppState) {
-    if s.speak.lang_req.is_some() || s.speak.lang_asked.as_deref() == Some(s.speak.text.text.as_str()) {
+    if s.parts.is_open() {
         return;
     }
-    let text = s.speak.text.text.clone();
+    if s.speak.lang_req.is_some() || s.speak.lang_asked.as_deref() == Some(s.speak.text.edit.text.as_str()) {
+        return;
+    }
+    let text = s.speak.text.edit.text.clone();
     s.speak.lang_req = shell::request(s, "text.language", json!({ "text": text }));
     if s.speak.lang_req.is_some() {
         s.speak.lang_asked = Some(text);
@@ -806,6 +822,10 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
                     }),
                     created: super::history::now_unix(),
                     personal: license::makes_personal(s),
+                    sha256: done.sha256.clone(),
+                    parts: done.parts.clone(),
+                    takes: 0,
+                    made_again: None,
                 };
                 if let Some(e) = take.elapsed_s.filter(|_| done.duration_s >= SPEED_SAMPLE_S) {
                     super::book::note_speed(s, a.preset.clone(), e / done.duration_s);
@@ -821,7 +841,7 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
                     personal: take.personal,
                     made_by: ev.data["model"].as_str().map(str::to_owned),
                 };
-                s.speak.takes.insert(0, take);
+                super::history::add_made(s, take);
                 s.speak.gen_ = Gen::Idle;
                 end_item(s, a.item, |q| q.done(a.item, made));
                 queue::may_lack_words(s, Some(a.item), &done.unsaid);
@@ -898,23 +918,23 @@ const NORMOX_FILE: &str = "speak-normox.json";
 fn keep_text(s: &mut AppState) -> bool {
     let Some(saved) = s.speak.text_saved.as_ref() else {
         let text = kept_file(TEXT_FILE).and_then(|path| path.read_to_string().ok()).unwrap_or_default();
-        let restore = s.speak.text.text.is_empty() && !text.is_empty();
+        let restore = s.speak.text.edit.text.is_empty() && !text.is_empty();
         if restore {
-            s.speak.text = TextEdit::new(&text);
-            s.speak.text.focused = true;
+            s.speak.text.edit = TextEdit::new(&text);
+            s.speak.text.edit.focused = true;
             if let Some(marks) = kept_file(NORMOX_FILE).and_then(|path| path.read_to_string().ok()) {
-                s.normox.restore(&marks, &text);
+                s.speak.text.normox.restore(&marks, &text);
             }
         }
-        s.speak.text_saved = Some(if restore { text } else { s.speak.text.text.clone() });
+        s.speak.text_saved = Some(if restore { text } else { s.speak.text.edit.text.clone() });
         return restore;
     };
-    if !s.normox.take_unsaved() && *saved == s.speak.text.text {
+    if !s.speak.text.normox.take_unsaved() && *saved == s.speak.text.edit.text {
         return false;
     }
-    let text = s.speak.text.text.clone();
+    let text = s.speak.text.edit.text.clone();
     s.speak.text_saved = Some(text.clone());
-    let marks = s.normox.saved();
+    let marks = s.speak.text.normox.saved();
     std::thread::spawn(move || {
         let (Some(path), Some(beside)) = (kept_file(TEXT_FILE), kept_file(NORMOX_FILE)) else { return };
         let _ = match marks {
@@ -974,6 +994,11 @@ pub fn settle(s: &mut AppState) -> bool {
         }
     }
     changed
+}
+
+#[cfg(test)]
+pub(super) fn has_unsaved_settings(s: &AppState) -> bool {
+    s.speak.speed_dirty || s.speak.languages_dirty || s.speak.model_dirty || s.speak.accent_dirty
 }
 
 pub fn clock_origin(s: &AppState) -> Option<f64> {
@@ -1077,7 +1102,7 @@ pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
         let lists = |own_scroll| super::book::side_panel(s, p, own_scroll);
         return with_side(s, p, cx, super::book::panel(s, p), 1, lists).key("speak");
     }
-    let main = text_panel(s, p, cx);
+    let main = super::parts::view(s, p, cx).unwrap_or_else(|| text_panel(s, p, cx));
     with_side(s, p, cx, main, 1, |own_scroll| results_panel(s, p, own_scroll)).key("speak")
 }
 
@@ -1144,9 +1169,16 @@ fn side_column(s: &AppState, p: Palette, cx: &mut Cx<AppState>, lists: u8, resul
     let show_style = !super::redub::no_style(s);
     let style_h = if show_style { cx.layout_with("side-style", |r| r[3]).unwrap_or(0.0) } else { 0.0 };
     let cramped = side_h.is_some_and(|h| h < style_h + 16.0 + least);
-    let normox = (s.screen == Screen::Speak).then(|| super::normox::panel(s, p, &style_language(s))).flatten();
-    let style =
-        show_style.then(|| col().key("side-style").w_full().gap(16.0).child(style_panel(s, p)).children(normox));
+    let normox = (s.screen == Screen::Speak)
+        .then(|| {
+            let lang = if s.book.shown { style_language(s) } else { s.text_language() };
+            super::normox::panel(s, p, &lang)
+        })
+        .flatten();
+    let style = show_style.then(|| {
+        let style = super::parts::style_panel(s, p).unwrap_or_else(|| style_panel(s, p));
+        col().key("side-style").w_full().gap(16.0).child(style).children(normox)
+    });
     // One tree in both layouts: switching while the window resizes only changes sizes and the scroll, and nothing
     // remounts (it blinked).
     let list = col().key("side-results").w_full();
@@ -1154,20 +1186,24 @@ fn side_column(s: &AppState, p: Palette, cx: &mut Cx<AppState>, lists: u8, resul
     let inner = col().key("side-inner").w_full().gap(16.0).children(style).child(list.child(results(!cramped)));
     // The scroll cuts the panels' shadows at its edges, so those are at the main panel and the window.
     let side = col().key("side").w(352.0).px(16.0).h_full();
-    if cramped { side.scroll(ScrollSpec { stick_bottom: false }).child(inner) } else { side.child(inner.h_full()) }
+    if cramped {
+        side.scroll(ScrollSpec { stick_bottom: false }).scroll_anchor().child(inner)
+    } else {
+        side.child(inner.h_full())
+    }
 }
 
 pub(super) const UNDO_KEYS: &str = if cfg!(target_os = "macos") { "Cmd+Z" } else { "Ctrl+Z" };
 pub(super) const REDO_KEYS: &str = if cfg!(target_os = "macos") { "Cmd+Shift+Z" } else { "Ctrl+Shift+Z" };
 
 // Rune keeps the undo history but has no can_undo: try it on a copy (the history's snapshots are shared).
-fn can_undo(t: &TextEdit) -> bool {
+pub(super) fn can_undo(t: &TextEdit) -> bool {
     let mut probe = t.clone();
     probe.undo();
     probe.text != t.text
 }
 
-fn can_redo(t: &TextEdit) -> bool {
+pub(super) fn can_redo(t: &TextEdit) -> bool {
     let mut probe = t.clone();
     probe.redo();
     probe.text != t.text
@@ -1182,16 +1218,33 @@ pub fn replace_text(t: &mut TextEdit, text: &str) {
     t.focused = true;
 }
 
-/// Puts another text in the place of the one in Speak.
+/// Puts another text in the place of the one in Speak, and of the parts of a result.
 pub fn take_text(s: &mut AppState, text: &str) {
+    super::parts::close(s);
     super::normox::leave(s, text);
-    replace_text(&mut s.speak.text, text);
+    replace_text(&mut s.speak.text.edit, text);
 }
 
-/// The Stress action on the text box, as one undo step that keeps the caret and selection.
-pub(super) fn stress_vowel(t: &mut TextEdit) {
+/// The Stress action has a vowel to act on in this box.
+pub(super) fn can_stress(s: &AppState, shown: &Reading) -> bool {
+    let (start, end) = shown.input.edit.range();
+    let used = super::marks::used(s, shown.reader());
+    !shown.locked
+        && stress::applies(&shown.language)
+        && stress::target(&shown.input.edit.text, start..end, &used).is_some()
+}
+
+/// The Stress action on the box on the screen.
+pub(super) fn stress_on_screen(s: &mut AppState) {
+    let used = s.text_box().map_or_else(Vec::new, |shown| super::marks::used(s, shown.reader()));
+    s.with_text_box(|input| stress_vowel(&mut input.edit, &used));
+}
+
+/// The Stress action on a text box, as one undo step that keeps the caret and selection. `used` are the speech marks
+/// that the model of its text uses.
+fn stress_vowel(t: &mut TextEdit, used: &[&str]) {
     let (start, end) = t.range();
-    if let Some(edit) = stress::target(&t.text, start..end) {
+    if let Some(edit) = stress::target(&t.text, start..end, used) {
         let (anchor, focus) = (edit.map(t.anchor), edit.map(t.focus));
         t.undo_group(|t| {
             t.set_selection(edit.range.start, edit.range.end);
@@ -1203,27 +1256,30 @@ pub(super) fn stress_vowel(t: &mut TextEdit) {
 }
 
 /// The Stress shortcut, matched by where the key sits: layouts give it other characters, or none.
-fn stress_press(s: &mut AppState, ev: &PhysicalInput) -> bool {
+pub(super) fn stress_press(s: &mut AppState, ev: &PhysicalInput) -> bool {
     let PhysicalInput::Key { key: PhysicalKeyCode::Quote, mods, pressed: true, repeat, .. } = ev else {
         return false;
     };
     stress_shortcut(s, *mods, *repeat)
 }
 
-/// The press of a script or a host that sends no physical key.
-fn stress_key(s: &mut AppState, ev: &KeyEvent, tx: &mut Tx) -> bool {
-    tx.physical_key().is_none() && ev.key == Key::Command('\'') && stress_shortcut(s, ev.mods, tx.key_repeat())
+/// The press of a script or a host that sends no physical key, or in a part whose row is not built, where only this
+/// handler hears it.
+pub(super) fn stress_key(s: &mut AppState, ev: &KeyEvent, tx: &mut Tx) -> bool {
+    let quote = tx.physical_key().map_or(ev.key == Key::Command('\''), |key| key == PhysicalKeyCode::Quote);
+    quote && stress_shortcut(s, ev.mods, tx.key_repeat())
 }
 
 /// False leaves the key to the input method, or to the app in a language without stresses.
 fn stress_shortcut(s: &mut AppState, mods: Mods, repeat: bool) -> bool {
     let chord = mods.cmd && !mods.shift && !mods.alt;
-    if !chord || s.speak.text.is_composing() || !stress::applies(&language(s)) {
+    let takes = |on: &Reading| !on.input.edit.is_composing() && stress::applies(&on.language);
+    if !chord || !s.text_box().is_some_and(|on| takes(&on)) {
         return false;
     }
     // A held shortcut must not switch the accent on and off.
     if !repeat {
-        stress_vowel(&mut s.speak.text);
+        stress_on_screen(s);
     }
     true
 }
@@ -1241,7 +1297,7 @@ pub fn speech_estimate(text: &str) -> Option<String> {
         .then(|| tn("speak.estimate", words as u64, &[("time", &fmt_time((words as f32 / WORDS_PER_S).round()))]))
 }
 
-fn speech_s(text: &str, speed: f32) -> f32 {
+pub(super) fn speech_s(text: &str, speed: f32) -> f32 {
     super::design::speech_seconds(text) / speed.max(0.5)
 }
 
@@ -1280,7 +1336,7 @@ fn make_estimate(s: &AppState) -> Option<String> {
 
 /// How fast this computer makes the text, and the text's seconds of speech.
 fn make_rate(s: &AppState) -> Option<(super::speed::Rate, f32)> {
-    let speech_s = speech_s(&s.speak.text.text, s.speak.speed);
+    let speech_s = speech_s(&s.speak.text.edit.text, s.speak.speed);
     let rate = super::book::make_rate(s, super::book::Job::Speak).filter(|_| speech_s >= MAKE_HINT_S)?;
     Some((rate, speech_s))
 }
@@ -1290,37 +1346,16 @@ fn text_panel(s: &AppState, p: Palette, cx: &mut Cx<AppState>) -> El {
     let open_help = format!("{}: {}", t("speak.open_file").trim_end_matches(['…', '.']), t("speak.open_file_help"));
     let open =
         icon_button_if(p, "speak-open-file", &icons::FILE, &open_help, true, |s| super::book::choose_file(s, false));
-    let undo = icon_button_if(
-        p,
-        "speak-undo",
-        &icons::UNDO,
-        &tf("speak.undo", &[("keys", &UNDO_KEYS)]),
-        can_undo(&s.speak.text) || s.normox.can_step(true),
-        |s| super::normox::step(s, true),
-    );
-    let redo = icon_button_if(
-        p,
-        "speak-redo",
-        &icons::REDO,
-        &tf("speak.redo", &[("keys", &REDO_KEYS)]),
-        can_redo(&s.speak.text) || s.normox.can_step(false),
-        |s| super::normox::step(s, false),
-    );
     let clear =
-        icon_button_if(p, "speak-clear", &icons::TRASH, &t("speak.clear"), !s.speak.text.text.is_empty(), |s| {
+        icon_button_if(p, "speak-clear", &icons::TRASH, &t("speak.clear"), !s.speak.text.edit.text.is_empty(), |s| {
             take_text(s, "")
         });
     // The head is pinned over the panel's top edge: in a narrow window it stops short of the title.
     let width = |key: &str| cx.layout_with(key, |r| r[2]);
     let (panel_w, title_w) = (width("text-panel"), width("text-panel-title"));
     let others = [title_w, width("speak-marks"), width("speak-mode")].into_iter().sum::<Option<f32>>();
-    let lang = language(s);
-    let stress = stress::applies(&lang).then(|| {
-        let help = tf("speak.stress_button", &[("keys", &stress::stress_keys(s.platform))]);
-        let (start, end) = s.speak.text.range();
-        let aimed = stress::target(&s.speak.text.text, start..end).is_some();
-        icon_button_if(p, "speak-stress", &icons::STRESS, &help, aimed, |s| stress_vowel(&mut s.speak.text))
-    });
+    let shown = s.speak_box();
+    let stress = stress_button(s, p, &shown);
     // Beside them: the panel's padding, four round buttons and the gaps. The stress button takes its width and a gap,
     // and in the narrowest window 13 leaves the Text/Book switch 7 px outside the head (Polish, 1040 wide).
     let (fifth, tight) = if stress.is_some() { (48.0, 11.0) } else { (0.0, 13.0) };
@@ -1331,25 +1366,20 @@ fn text_panel(s: &AppState, p: Palette, cx: &mut Cx<AppState>) -> El {
         .gap(if room > 0.0 { 16.0 } else { tight })
         .center_y()
         .instant_changes()
-        .child(row().gap(8.0).center_y().child(undo).child(redo))
+        .child(row().gap(8.0).center_y().children(step_buttons(s, p, &s.speak_box())))
         .child(row().gap(8.0).center_y().child(clear).child(open))
         .children(stress)
-        .child(super::marks::button(p))
+        .child(super::marks::button(s, p))
         .child(super::book::mode_switch(s, p));
     let head = match (panel_w, title_w) {
         (Some(panel), Some(title)) => head.max_w((panel - 2.0 * 22.0 - title - 16.0).max(0.0)),
         _ => head,
     };
-    let editor = TextArea::new("speak-text", &s.speak.text, |s| &mut s.speak.text)
-        .placeholder(tf("speak.placeholder", &[("lang", &lang::name(&lang))]))
+    let editor = TextArea::new(shown.key, &s.speak.text.edit, |s| &mut s.speak.text.edit)
+        .placeholder(tf("speak.placeholder", &[("lang", &lang::name(&language(s)))]))
         .on_submit(generate)
-        .on_step(super::normox::step)
-        .on_menu(super::normox::ask_selected)
-        .on_physical(stress_press)
-        .on_key(stress_key)
-        .spans([super::marks::spans(s, p), super::normox::spans(s, p)].concat())
-        .links(super::normox::links(s), super::normox::open)
-        .build(p);
+        .on_key(stress_key);
+    let editor = with_tools(editor, s, p).build(p);
     let note = super::marks::note(s).map(|n| super::marks::warning(p, "speak-marks-note", n));
     glass_panel(p)
         .padding(22.0)
@@ -1362,7 +1392,7 @@ fn text_panel(s: &AppState, p: Palette, cx: &mut Cx<AppState>) -> El {
         .child(head)
         .child(editor)
         .children(note)
-        .children(super::nomodel::ways(s, p, super::nomodel::Work::Speech, &lang))
+        .children(super::nomodel::ways(s, p, super::nomodel::Work::Speech, &language(s)))
         .children(queue::view::sent_beside(s, p, queue::Kind::Speak))
         .child(action_bar(s, p))
 }
@@ -1381,7 +1411,7 @@ pub(super) fn progress(s: &AppState) -> Option<(usize, usize, Option<f32>)> {
 }
 
 fn action_bar(s: &AppState, p: Palette) -> El {
-    let empty = s.speak.text.text.trim().is_empty();
+    let empty = s.speak.text.edit.text.trim().is_empty();
     let block = cannot_add(s);
     let is_making = s.speak.is_generating();
     let chooser::Bar { chip, send } = s.speak.chooser.bar(s, p, order(s).as_ref(), is_making);
@@ -1544,10 +1574,10 @@ fn hint_line(s: &AppState, p: Palette, block: Option<&str>) -> El {
         return text(why).key("speak-not-here").font(ty::CAPTION).color(p.warn).wrap();
     }
     // Here, not in the head row: the head's buttons left it no room in a window of the default size.
-    let meta = speech_estimate(&s.speak.text.text);
+    let meta = speech_estimate(&s.speak.text.edit.text);
     if s.speak.chooser.place() != Where::Here {
         let meta = text(meta.unwrap_or_default()).font(ty::CAPTION).color(p.text_faint).wrap();
-        let dear = s.speak.chooser.warns(s, super::design::speech_seconds(&s.speak.text.text));
+        let dear = s.speak.chooser.warns(s, super::design::speech_seconds(&s.speak.text.edit.text));
         let dear = dear.map(|said| text(said).key("speak-dear").font(ty::CAPTION).color(p.warn).wrap());
         let again = is_on_its_way(s).then(|| t("cloud.on_its_way"));
         let no_card = s.speak.chooser.no_card(s).filter(|_| again.is_none());
@@ -1578,7 +1608,7 @@ pub(crate) fn exact_ukrainian(s: &AppState) -> bool {
     holos_reads(s, &lang, &model_for(s, &lang), s.speak.exact_stress)
 }
 
-fn holos_reads(s: &AppState, code: &str, model: &str, exact_stress: bool) -> bool {
+pub(super) fn holos_reads(s: &AppState, code: &str, model: &str, exact_stress: bool) -> bool {
     usable(s, "holos") && holos_chosen(s, code, model, exact_stress)
 }
 
@@ -1966,7 +1996,7 @@ pub fn model_overlay(s: &AppState, p: Palette) -> Option<El> {
 }
 
 pub fn where_overlay(s: &AppState, p: Palette) -> Option<El> {
-    if !s.speak.chooser.choosing || s.screen != Screen::Speak || !shows_places(s) {
+    if !s.speak.chooser.choosing || !has_screen(s) || !shows_places(s) {
         return None;
     }
     let here = make_rate(s).and_then(|(rate, speech_s)| super::speed::time_for(&[(Some(rate), speech_s)]));
@@ -2212,6 +2242,24 @@ fn pick_model(s: &mut AppState, id: &str) {
     }
 }
 
+/// How to write a stress in this language, or to correct one that HolosTTS places.
+pub(super) fn stress_hint(p: Palette, language: &str, exact_stress: bool) -> Option<El> {
+    let word = match language {
+        "uk" => "співак+ом",
+        "ru" => "м+ука",
+        "be" => "з+амак",
+        _ => return None,
+    };
+    let hint = if exact_stress { t("speak.stress_exact") } else { tf("speak.stress_hint", &[("word", &word)]) };
+    Some(text(hint).font(ty::CAPTION).color(p.text_faint).wrap())
+}
+
+/// How to use the Stress action on a text in this language.
+pub(super) fn stress_action_line(s: &AppState, p: Palette, language: &str) -> Option<El> {
+    let line = tf("speak.stress_action", &[("keys", &stress::stress_keys(s.platform))]);
+    stress::applies(language).then(|| text(line).font(ty::CAPTION).color(p.text_faint).wrap())
+}
+
 fn language_row(s: &AppState, p: Palette) -> El {
     let code = style_language(s);
     let voice = shell::active_voice(s);
@@ -2260,19 +2308,16 @@ fn language_row(s: &AppState, p: Palette) -> El {
                 ),
         );
     }
-    if exact_ukrainian(s) {
-        c = c.child(text(t("speak.stress_exact")).font(ty::CAPTION).color(p.text_faint).wrap());
-    } else if code == "uk" {
-        c = c.child(
-            text(tf("speak.stress_hint", &[("word", &"співак+ом")])).font(ty::CAPTION).color(p.text_faint).wrap(),
-        );
-    } else if code == "ru" || code == "be" {
-        let word = if code == "ru" { "м+ука" } else { "з+амак" };
-        c = c.child(text(tf("speak.stress_hint", &[("word", &word)])).font(ty::CAPTION).color(p.text_faint).wrap());
-    }
-    if stress::applies(&code) && !s.book.shown {
-        let line = tf("speak.stress_action", &[("keys", &stress::stress_keys(s.platform))]);
-        c = c.child(text(line).font(ty::CAPTION).color(p.text_faint).wrap());
+    // Book mode has no text box: the hint is then for the book.
+    let (stress_lang, exact) = if s.book.shown {
+        (code.clone(), exact_ukrainian(s))
+    } else {
+        let shown = s.speak_box();
+        (shown.language, shown.exact_stress)
+    };
+    c = c.children(stress_hint(p, &stress_lang, exact));
+    if !s.book.shown {
+        c = c.children(stress_action_line(s, p, &stress_lang));
     }
     if code == "uk" && !super::setuprun::has(s, "ukrainian") && usable(s, "holos") {
         c = c.child(super::setuprun::install_line(s, p, "ukrainian", &t("speak.exact_stress")));
@@ -2507,6 +2552,7 @@ fn results_panel(s: &AppState, p: Palette, own_scroll: bool) -> El {
                 .grow(1.0)
                 .min_h(0.0)
                 .scroll(ScrollSpec { stick_bottom: false })
+                .scroll_anchor()
                 .scroll_edge_fade(14.0)
                 .child(list)
         } else {
@@ -2549,9 +2595,11 @@ fn take_row(s: &AppState, p: Palette, take: &Take) -> El {
             shell::toast(s, Tone::Danger, e);
         }
     });
-    let meta = match take.elapsed_s {
-        Some(e) => tf("speak.take_meta", &[("length", &fmt_time(take.duration_s)), ("secs", &format!("{e:.1}"))]),
-        None => fmt_time(take.duration_s),
+    let length = fmt_time(take.duration_s);
+    let meta = match (take.made_again, take.elapsed_s) {
+        (Some(made), _) => tn("parts.made_again", made.of.into(), &[("length", &length), ("k", &made.parts)]),
+        (None, Some(e)) => tf("speak.take_meta", &[("length", &length), ("secs", &format!("{e:.1}"))]),
+        (None, None) => length,
     };
     let menu = super::formats::Menu {
         anchor: format!("export-take{id}"),
@@ -2562,8 +2610,9 @@ fn take_row(s: &AppState, p: Palette, take: &Take) -> El {
     };
     let why = license::personal_only(s, Item::Result { personal: take.personal });
     let export = super::formats::export_button(p, menu, true, why.clone());
-    glass_card(p)
-        .key(format!("take{id}"))
+    let card = glass_card(p);
+    let card = if s.parts.shows(take) { card.border(1.0, p.accent.alpha(0.55)) } else { card };
+    card.key(format!("take{id}"))
         .w_full()
         .padding(10.0)
         .gap(10.0)
@@ -2587,7 +2636,7 @@ fn take_row(s: &AppState, p: Palette, take: &Take) -> El {
                             .flex_wrap()
                             .gap(8.0)
                             .center_y()
-                            .child(text(meta).font(ty::CAPTION).color(p.text_faint))
+                            .child(text(meta).font(ty::CAPTION).color(p.text_faint).wrap().shrink())
                             .children(why.map(|why| license::personal_note(p, format!("take-personal{id}"), why))),
                     ),
             ),
@@ -2601,6 +2650,7 @@ fn take_row(s: &AppState, p: Palette, take: &Take) -> El {
                 id,
             ))
         })
+        .child(super::parts::card_row(s, p, take))
 }
 
 const SAMPLE: &str = "Welcome back. In a few seconds this paragraph will be read in my own voice, one sentence after another, \
@@ -2649,6 +2699,10 @@ fn demo_takes(s: &mut AppState) {
         elapsed_s: Some(e),
         created: 0.0,
         personal: true,
+        sha256: Some(format!("{id}")),
+        parts: Some("ok".into()),
+        takes: 0,
+        made_again: None,
     };
     s.speak.takes = vec![
         mk(
@@ -2673,7 +2727,7 @@ pub fn scene_idle_long_name(s: &mut AppState) {
 
 pub fn scene_typed(s: &mut AppState) {
     demo_voice(s, true);
-    s.speak.text = TextEdit::new(SAMPLE);
+    s.speak.text.edit = TextEdit::new(SAMPLE);
 }
 
 pub fn scene_idle_queue(s: &mut AppState) {
@@ -2697,13 +2751,13 @@ const SAMPLE_UK: &str = "Привіт! За хвилину цей абзац п�
 
 pub fn scene_language_uk(s: &mut AppState) {
     demo_voice(s, true);
-    s.speak.text = TextEdit::new(SAMPLE_UK);
+    s.speak.text.edit = TextEdit::new(SAMPLE_UK);
     s.speak.languages.insert("me".into(), "uk".into());
 }
 
 pub fn scene_text_language(s: &mut AppState) {
     demo_voice(s, true);
-    s.speak.text = TextEdit::new(SAMPLE_UK);
+    s.speak.text.edit = TextEdit::new(SAMPLE_UK);
     s.speak.text_language = Some("uk".into());
 }
 
@@ -2713,6 +2767,16 @@ fn demo_status(id: &str, lang: &str) -> &'static str {
         (_, "he") => "weak",
         _ => "good",
     }
+}
+
+/// The speech marks that a model uses, HolosTTS too.
+pub(super) fn demo_marks(id: &str) -> Option<&'static [&'static str]> {
+    Some(match id {
+        "omnivoice" => &["laugh", "sigh", "oh", "ah", "hmm", "slow", "fast"],
+        "voxcpm" | "zonos" => &["whisper", "shout", "sad", "happy", "angry", "slow", "fast"],
+        "chatterbox" | "dots" | "qwen" | "holos" => &["slow", "fast"],
+        _ => return None,
+    })
 }
 
 pub(crate) fn demo_models(s: &mut AppState) {
@@ -2738,14 +2802,7 @@ pub(crate) fn demo_models(s: &mut AppState) {
         },
         design_with: Default::default(),
         design_quality: Default::default(),
-        marks: match id {
-            "omnivoice" => ["laugh", "sigh", "oh", "ah", "hmm", "slow", "fast"].as_slice(),
-            "voxcpm" | "zonos" => &["whisper", "shout", "sad", "happy", "angry", "slow", "fast"],
-            _ => &["slow", "fast"],
-        }
-        .iter()
-        .map(|m| (*m).to_owned())
-        .collect(),
+        marks: demo_marks(id).unwrap_or_default().iter().map(|m| (*m).to_owned()).collect(),
     };
     s.shell.speech_models = vec![
         model("omnivoice", "OmniVoice", &["en", "uk", "de", "pl", "he"]),
@@ -2760,7 +2817,7 @@ pub(crate) fn demo_models(s: &mut AppState) {
 pub fn scene_models(s: &mut AppState) {
     demo_voice(s, true);
     demo_models(s);
-    s.speak.text = TextEdit::new(SAMPLE);
+    s.speak.text.edit = TextEdit::new(SAMPLE);
     s.speak.model = "voxcpm".into();
 }
 
@@ -2785,7 +2842,7 @@ pub(super) fn scene_where_lacks(s: &mut AppState, change: fn(&mut AppState)) {
 pub(super) fn scene_where_menu(s: &mut AppState) {
     scene_models(s);
     (s.speak.in_cloud, s.speak.cloud_model) = (true, "zonos".into());
-    s.speak.text = TextEdit::new(format!("{}\n", format!("{SAMPLE} ").repeat(2_000 / SAMPLE.len() + 1)).repeat(6));
+    s.speak.text.edit = TextEdit::new(format!("{}\n", format!("{SAMPLE} ").repeat(2_000 / SAMPLE.len() + 1)).repeat(6));
     cloud::demo(s);
     if let Some(prices) = &mut s.cloud.prices {
         prices.rows[0].per_million = vec![200_000, 400_000, 800_000];
@@ -2810,7 +2867,7 @@ fn choose_small(s: &mut AppState) {
 /// Where to make a text of about this many characters with a model that only the cloud can run.
 pub(super) fn scene_where_small(s: &mut AppState, chars: usize) {
     choose_small(s);
-    s.speak.text = TextEdit::new(format!("{SAMPLE}\n").repeat(chars / SAMPLE.len()));
+    s.speak.text.edit = TextEdit::new(format!("{SAMPLE}\n").repeat(chars / SAMPLE.len()));
     cloud::demo(s);
     s.speak.chooser.choosing = true;
 }
@@ -2826,13 +2883,13 @@ pub(super) fn scene_small_menu(s: &mut AppState, change: fn(&mut AppState)) {
 /// The cloud is closed, and the chosen model is not installed.
 pub(super) fn scene_small_chosen(s: &mut AppState) {
     choose_small(s);
-    s.speak.text = TextEdit::new(SAMPLE);
+    s.speak.text.edit = TextEdit::new(SAMPLE);
 }
 
 /// The text was sent to the cloud while it had no free graphics card.
 pub(super) fn scene_sent(s: &mut AppState, phase: queue::Phase) {
     scene_where_menu(s);
-    s.speak.text = TextEdit::new(format!("{SAMPLE} ").repeat(2_000 / SAMPLE.len() + 1));
+    s.speak.text.edit = TextEdit::new(format!("{SAMPLE} ").repeat(2_000 / SAMPLE.len() + 1));
     cloud::demo(s);
     cloud::demo_supply(s, Some(mimvox_license::cloud::Supply { workers: 0, usual_s: None }));
     pick_place(s, Where::Cloud { tier: 0 });
@@ -2866,7 +2923,7 @@ const SAMPLE_MARKS: &str = "Well [laugh] that went better than I thought. [whisp
 pub fn scene_marks(s: &mut AppState) {
     scene_models(s);
     s.speak.model = "chatterbox".into();
-    s.speak.text = TextEdit::new(SAMPLE_MARKS);
+    s.speak.text.edit = TextEdit::new(SAMPLE_MARKS);
 }
 
 pub fn scene_normox(s: &mut AppState) {
@@ -2897,7 +2954,7 @@ pub fn scene_normox_selected(s: &mut AppState) {
 pub fn scene_marks_menu(s: &mut AppState) {
     scene_marks(s);
     s.speak.model = "omnivoice".into();
-    s.speak.marks_menu = true;
+    s.speak.text.marks_menu = true;
 }
 
 pub fn scene_marks_menu_voxcpm(s: &mut AppState) {
@@ -2912,12 +2969,12 @@ pub fn scene_marks_menu_chatterbox(s: &mut AppState) {
 
 pub fn scene_guide(s: &mut AppState) {
     scene_marks(s);
-    s.speak.guide = true;
+    s.speak.text.guide = true;
 }
 
 pub fn scene_guide_uk(s: &mut AppState) {
     scene_language_uk(s);
-    s.speak.guide = true;
+    s.speak.text.guide = true;
 }
 
 pub fn scene_model_unsupported(s: &mut AppState) {
@@ -2961,7 +3018,7 @@ fn demo_voice_uk(s: &mut AppState, trained: bool) {
         v.language = "uk".into();
     }
     s.speak.languages.insert("me".into(), "en".into());
-    s.speak.text = TextEdit::new(SAMPLE);
+    s.speak.text.edit = TextEdit::new(SAMPLE);
 }
 
 pub fn scene_history(s: &mut AppState) {
@@ -2977,20 +3034,26 @@ pub fn scene_history(s: &mut AppState) {
         elapsed_s: Some(3.1),
         created: 1_794_582_062.0,
         personal: true,
+        sha256: Some("made-now".into()),
+        parts: Some("ok".into()),
+        takes: 0,
+        made_again: None,
     });
     let page = json!({ "more": true, "results": [
         { "id": "20261113_141500", "kind": "speak", "legacy": false, "name": "20261113_141500.mp3", "created": 1_794_578_900.5,
           "path": "/data/outputs/20261113_141500.mp3", "path_play": null, "video_path": null, "duration_s": 14.2, "elapsed_s": 9.1,
-          "format": "mp3", "voice_id": "me", "voice_name": "My voice", "language": "en", "accent": "own",
+          "format": "mp3", "voice_id": "me", "voice_name": "My voice", "language": "en", "accent": "own", "parts": "old_record",
           "text": "Welcome back. In a few seconds this paragraph will be read in my own voice.\n\nA second paragraph follows." },
         { "id": "20261113_101010", "kind": "speak", "legacy": false, "name": "20261113_101010.wav", "created": 1_794_564_610.0,
           "path": "/data/outputs/20261113_101010.wav", "path_play": "/data/outputs/20261113_101010.wav", "video_path": null,
           "duration_s": 3.8, "elapsed_s": 2.6, "format": "wav", "voice_id": "me", "voice_name": "My voice", "language": "uk",
-          "text": "Привіт! Це перевірка мого голосу." },
+          "sha256": "b2", "parts": "ok", "text": "Привіт! Це перевірка мого голосу." },
         { "id": "20261112_193613", "kind": "speak", "legacy": true, "name": "20261112_193613.mp3", "created": 1_794_512_173.0,
-          "path": "/data/outputs/20261112_193613.mp3", "path_play": null, "video_path": null, "duration_s": 81.37, "elapsed_s": null, "format": "mp3" },
+          "path": "/data/outputs/20261112_193613.mp3", "path_play": null, "video_path": null, "duration_s": 81.37, "elapsed_s": null,
+          "format": "mp3", "parts": "no_record" },
         { "id": "20261112_182807", "kind": "speak", "legacy": true, "name": "20261112_182807.mp3", "created": 1_794_508_087.0,
-          "path": "/data/outputs/20261112_182807.mp3", "path_play": null, "video_path": null, "duration_s": 81.41, "elapsed_s": null, "format": "mp3" }
+          "path": "/data/outputs/20261112_182807.mp3", "path_play": null, "video_path": null, "duration_s": 81.41, "elapsed_s": null,
+          "format": "mp3", "parts": "no_record" }
     ]});
     let page: protocol::OutputsPage = serde_json::from_value(page).expect("scene page");
     super::history::scene_page(s, trash::Kind::Speak, page.results, page.more);
@@ -3020,7 +3083,7 @@ pub fn scene_accent_foreign_ref(s: &mut AppState) {
     demo_voice(s, false);
     s.shell.voices[0].reference_language = Some("uk".into());
     s.shell.voices[0].references = vec!["uk".into()];
-    s.speak.text = TextEdit::new(SAMPLE);
+    s.speak.text.edit = TextEdit::new(SAMPLE);
 }
 
 pub fn scene_accent_foreign_ref_zero_shot(s: &mut AppState) {
@@ -3041,7 +3104,7 @@ pub fn scene_language_picker(s: &mut AppState) {
 
 pub fn scene_generating(s: &mut AppState) {
     demo_voice(s, true);
-    s.speak.text = TextEdit::new(SAMPLE);
+    s.speak.text.edit = TextEdit::new(SAMPLE);
     demo_takes(s);
     s.speak.takes.truncate(2);
     let mut a = Active::new(1, -6.6, SAMPLE.into(), "My voice".into());
@@ -3068,7 +3131,7 @@ pub fn scene_generating_silent(s: &mut AppState) {
 
 pub fn scene_buffering(s: &mut AppState) {
     demo_voice(s, true);
-    s.speak.text = TextEdit::new(SAMPLE);
+    s.speak.text.edit = TextEdit::new(SAMPLE);
     demo_takes(s);
     s.speak.takes.truncate(2);
     let mut a = Active::new(1, -4.2, SAMPLE.into(), "My voice".into());
@@ -3081,7 +3144,7 @@ pub fn scene_buffering(s: &mut AppState) {
 
 pub fn scene_preparing(s: &mut AppState) {
     demo_voice(s, true);
-    s.speak.text = TextEdit::new(SAMPLE);
+    s.speak.text.edit = TextEdit::new(SAMPLE);
     s.shell.preparing = Some("me".into());
 }
 
@@ -3092,7 +3155,7 @@ pub fn scene_preparing_volume(s: &mut AppState) {
 
 pub fn scene_done(s: &mut AppState) {
     demo_voice(s, true);
-    s.speak.text = TextEdit::new(SAMPLE);
+    s.speak.text.edit = TextEdit::new(SAMPLE);
     demo_takes(s);
 }
 
@@ -3125,7 +3188,7 @@ pub fn scene_toast_long(s: &mut AppState) {
 pub fn scene_export_menu(s: &mut AppState) {
     demo_voice(s, true);
     s.formats.scene_ready();
-    s.speak.text = TextEdit::new(SAMPLE);
+    s.speak.text.edit = TextEdit::new(SAMPLE);
     demo_takes(s);
     s.formats.menu = Some(super::formats::Menu {
         anchor: "export-take3".into(),
@@ -3145,7 +3208,7 @@ pub fn scene_export_video(s: &mut AppState) {
 pub fn scene_output_menu(s: &mut AppState) {
     demo_voice(s, true);
     s.formats.scene_ready();
-    s.speak.text = TextEdit::new(SAMPLE);
+    s.speak.text.edit = TextEdit::new(SAMPLE);
     demo_takes(s);
     s.formats.output = "mp3".into();
     s.formats.output_menu = Some("speak-outfmt".into());
@@ -3158,13 +3221,13 @@ pub fn scene_no_voice(s: &mut AppState) {
 
 pub fn scene_engine_starting(s: &mut AppState) {
     s.screen = Screen::Speak;
-    s.speak.text = TextEdit::new("Hello there.");
+    s.speak.text.edit = TextEdit::new("Hello there.");
     s.shell.set_engine(EngineStatus::Starting { since: 0.0 });
 }
 
 pub fn scene_engine_stopped(s: &mut AppState) {
     s.screen = Screen::Speak;
-    s.speak.text = TextEdit::new("Hello there.");
+    s.speak.text.edit = TextEdit::new("Hello there.");
     s.shell.set_engine(EngineStatus::Stopped { code: Some(1), detail: Said::default() });
 }
 
@@ -3187,7 +3250,7 @@ pub fn models_missing() -> EngineStatus {
 
 pub fn scene_engine_models_missing(s: &mut AppState) {
     demo_voice(s, true);
-    s.speak.text = TextEdit::new("Hello there.");
+    s.speak.text.edit = TextEdit::new("Hello there.");
     s.shell.set_engine(models_missing());
 }
 
@@ -3439,7 +3502,7 @@ mod load_tests {
         generate(&mut before);
         let item = before.queue.items.pop().unwrap();
         let mut s = fresh();
-        s.speak.text = TextEdit::new("What was typed.");
+        s.speak.text.edit = TextEdit::new("What was typed.");
         s.shell.active_voice = Some("pro".into());
         s.screen = Screen::Queue;
         s.book.shown = true;
@@ -3463,7 +3526,7 @@ mod load_tests {
         });
         load_item(&mut s, &item);
         assert_eq!((s.screen, s.book.shown), (Screen::Speak, false));
-        assert_eq!(s.speak.text.text, SAMPLE.trim());
+        assert_eq!(s.speak.text.edit.text, SAMPLE.trim());
         assert_eq!((shell::active_voice(&s).unwrap().id.as_str(), language(&s).as_str()), ("me", "de"));
         assert_eq!((s.speak.model.as_str(), s.speak.quality), ("voxcpm", Quality::Fast));
         assert_eq!((s.speak.speed, s.speak.expressiveness, s.speak.voice_match), (1.1, 0.55, 0.45));
@@ -3477,9 +3540,9 @@ mod load_tests {
     fn undo_brings_the_text_back_in_one_step() {
         let (mut s, item) = item_of(|_| {});
         load_item(&mut s, &item);
-        assert!(s.speak.text.focused);
-        s.speak.text.undo();
-        assert_eq!(s.speak.text.text, "What was typed.");
+        assert!(s.speak.text.edit.focused);
+        s.speak.text.edit.undo();
+        assert_eq!(s.speak.text.edit.text, "What was typed.");
     }
 
     #[test]
@@ -3492,7 +3555,7 @@ mod load_tests {
             let mut before = AppState::default();
             foreign(&mut before);
             (before.speak.native_accent, before.speak.native_voice) = (native, speaker);
-            before.speak.text = TextEdit::new("Hello.");
+            before.speak.text.edit = TextEdit::new("Hello.");
             generate(&mut before);
             let item = before.queue.items.pop().unwrap();
             assert_eq!(item.params["accent"] == "native-us", native);
@@ -3513,7 +3576,7 @@ mod load_tests {
             let mut s = AppState::default();
             scene_accent_native(&mut s);
             demo_models(&mut s);
-            s.speak.text = TextEdit::new("Hello.");
+            s.speak.text.edit = TextEdit::new("Hello.");
             (s.speak.native_accent, s.speak.native_voice) = (native, speaker);
             s
         };
@@ -3563,7 +3626,7 @@ mod load_tests {
         s.shell.voices.retain(|v| v.id != "me");
         load_item(&mut s, &item);
         assert_eq!((shell::active_voice(&s).unwrap().id.as_str(), s.speak.speed), ("pro", 1.2));
-        assert_eq!(s.speak.text.text, SAMPLE.trim());
+        assert_eq!(s.speak.text.edit.text, SAMPLE.trim());
         let said: Vec<_> = s.shell.toasts.iter().map(|n| n.text.clone()).collect();
         assert_eq!(said, [tf("queue.speak_keeps_voice", &[("voice", &"My voice")])]);
     }
@@ -3626,7 +3689,7 @@ mod load_tests {
     fn the_accent_is_that_of_the_voice_the_origin_question_is_about() {
         let foreign = |s: &mut AppState| {
             scene_accent_native(s);
-            s.speak.text = TextEdit::new("Hello.");
+            s.speak.text.edit = TextEdit::new("Hello.");
         };
         let mut before = AppState::default();
         foreign(&mut before);
@@ -3719,9 +3782,9 @@ mod load_tests {
         for engine in engines() {
             let (mut s, item) = before_the_list(engine, german);
             assert_eq!((s.speak.speed, s.speak.model.as_str()), (1.2, "voxcpm"), "these need no voice");
-            replace_text(&mut s.speak.text, "The text without its typo.");
+            replace_text(&mut s.speak.text.edit, "The text without its typo.");
             lists(&mut s, &["pro", "me"]);
-            assert_eq!(s.speak.text.text, "The text without its typo.");
+            assert_eq!(s.speak.text.edit.text, "The text without its typo.");
             assert_eq!((s.shell.active_voice.as_deref(), language(&s).as_str()), (Some("me"), "de"));
             s.shell.set_engine(EngineStatus::Ready { device: None, tts: None, rvc: None });
             let mut params = again(&mut s);
@@ -3733,7 +3796,7 @@ mod load_tests {
     #[test]
     fn a_missing_voice_is_said_after_the_text_was_edited_too() {
         let (mut s, _) = before_the_list(EngineStatus::Idle, german);
-        replace_text(&mut s.speak.text, "The text without its typo.");
+        replace_text(&mut s.speak.text.edit, "The text without its typo.");
         lists(&mut s, &["pro"]);
         assert_eq!((s.shell.active_voice.as_deref(), s.shell.toasts.len()), (Some("pro"), 1));
         assert_eq!((language(&s).as_str(), s.speak.languages.get("pro").map(String::as_str)), ("de", Some("de")));
@@ -3759,7 +3822,7 @@ mod load_tests {
     fn the_accent_waits_for_the_voice() {
         let foreign = |s: &mut AppState| {
             scene_accent_native(s);
-            s.speak.text = TextEdit::new("Hello.");
+            s.speak.text.edit = TextEdit::new("Hello.");
         };
         let mut before = AppState::default();
         foreign(&mut before);
@@ -3859,7 +3922,7 @@ mod queue_tests {
         let lang = language(&s);
         let (method, params) = protocol::tts_generate(
             &voice.id,
-            s.speak.text.text.trim(),
+            s.speak.text.edit.text.trim(),
             s.speak.expressiveness,
             s.speak.voice_match,
             s.speak.quality,
@@ -3911,7 +3974,7 @@ mod queue_tests {
 
     #[test]
     fn there_is_no_request_where_generate_adds_nothing() {
-        let empty: fn(&mut AppState) = |s| s.speak.text = TextEdit::new("  ");
+        let empty: fn(&mut AppState) = |s| s.speak.text.edit = TextEdit::new("  ");
         let no_voice: fn(&mut AppState) = |s| s.shell.active_voice = None;
         let no_engine: fn(&mut AppState) =
             |s| s.shell.set_engine(EngineStatus::Stopped { code: None, detail: Said::default() });
@@ -3949,7 +4012,7 @@ mod queue_tests {
         let mut s = typed();
         generate(&mut s);
         queue::pump(&mut s);
-        s.speak.text = TextEdit::new("Another text.");
+        s.speak.text.edit = TextEdit::new("Another text.");
         let text = rune::text::TextSystem::new(&[crate::NOTO_REGULAR, crate::NOTO_BOLD], ("Noto Sans", "Noto Sans"));
         let mut rt = Runtime::with_text(s, crate::ui::view, (1040.0, 620.0), Env::new(true, 1.0), text);
         rt.frame(0.0);
@@ -4007,14 +4070,14 @@ mod queue_tests {
         let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
         for in_text in [true, false] {
             let mut s = typed();
-            s.speak.text.focused = in_text;
-            let was = s.speak.text.text.clone();
+            s.speak.text.edit.focused = in_text;
+            let was = s.speak.text.edit.text.clone();
             let text =
                 rune::text::TextSystem::new(&[crate::NOTO_REGULAR, crate::NOTO_BOLD], ("Noto Sans", "Noto Sans"));
             let mut rt = Runtime::with_text(s, crate::ui::view, (1040.0, 620.0), Env::new(true, 1.0), text);
             rt.on_key = Some(crate::ui::on_key);
             rt.frame(0.0);
-            assert_eq!(rt.state.speak.text.focused, in_text);
+            assert_eq!(rt.state.speak.text.edit.focused, in_text);
             let enter = KeyEvent { key: Key::Enter, mods: rune::Mods { cmd: true, ..Default::default() } };
             rt.key(enter.clone());
             rt.frame(0.1);
@@ -4023,7 +4086,7 @@ mod queue_tests {
                 rt.frame(0.1);
             }
             assert_eq!(rt.state.queue.items.len(), 1, "focus in the text: {in_text}");
-            assert_eq!(rt.state.speak.text.text, was);
+            assert_eq!(rt.state.speak.text.edit.text, was);
             rt.key(enter);
             rt.frame(0.1);
             assert_eq!(rt.state.queue.items.len(), 2, "a second press adds it again");
@@ -4137,7 +4200,7 @@ pub(super) mod away_tests {
         scene_typed(&mut s);
         demo_models(&mut s);
         s.speak.model = "zonos".into();
-        s.speak.text = TextEdit::new(text);
+        s.speak.text.edit = TextEdit::new(text);
         s.shell.asked = Some(Vec::new());
         s
     }
@@ -4276,17 +4339,17 @@ pub(super) mod away_tests {
     fn the_menu_says_why_the_cloud_does_not_take_the_text() {
         let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
         type Change = fn(&mut AppState);
-        let long: Change = |s| s.speak.text = TextEdit::new(one_part(56_000));
+        let long: Change = |s| s.speak.text.edit = TextEdit::new(one_part(56_000));
         let cases: [(Change, &str, Change); 6] = [
             (
-                |s| s.speak.text = TextEdit::new("  "),
+                |s| s.speak.text.edit = TextEdit::new("  "),
                 "The cloud takes a text of 2,000 characters or more. Write or paste a longer one.",
                 long,
             ),
             (
-                |s| s.speak.text = TextEdit::new(one_part(1_999)),
+                |s| s.speak.text.edit = TextEdit::new(one_part(1_999)),
                 "The cloud takes a text of 2,000 characters or more. Write or paste a longer one.",
-                |s| s.speak.text = TextEdit::new(one_part(2_000)),
+                |s| s.speak.text.edit = TextEdit::new(one_part(2_000)),
             ),
             (
                 |s| s.shell.active_voice = None,
@@ -4657,7 +4720,7 @@ pub(super) mod away_tests {
         assert_eq!(rt.state.speak.cloud_model, "dots");
         rt.update(|s, _| {
             s.speak.cloud_model = "chatterbox".into();
-            s.speak.text = TextEdit::new("");
+            s.speak.text.edit = TextEdit::new("");
             s.speak.model_menu = true;
         });
         draw(&mut rt);
@@ -4754,7 +4817,11 @@ pub(super) mod away_tests {
         let credits = rt.state.queue.items[0].away.as_ref().unwrap().credits;
         assert_eq!(said(&rt, "generate").concat(), format!("Send again · {} credits", grouped(credits.into())));
         assert_eq!(said(&rt, "speak-again"), [t("cloud.on_its_way")]);
-        rt.update(|s, _| s.queue.items[0].params["spoken"] = json!("what Normox read"));
+        rt.update(|s, _| {
+            let params = &mut s.queue.items[0].params;
+            params["spoken"] = json!("what Normox read");
+            params["spoken_pieces"] = json!([{ "text": "what", "was": "What" }]);
+        });
         draw(&mut rt);
         assert!(has(&rt, "speak-again"));
 
@@ -4799,7 +4866,7 @@ pub(super) mod away_tests {
         let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
         let mut rt = window(chosen(&one_part(56_000)));
         click(&mut rt, "generate");
-        rt.update(|s, _| s.speak.text = TextEdit::new(one_part(55_000)));
+        rt.update(|s, _| s.speak.text.edit = TextEdit::new(one_part(55_000)));
         draw(&mut rt);
         assert!(said(&rt, "generate").concat().starts_with("Send to the cloud · ") && !has(&rt, "speak-again"));
         assert!(has(&rt, "sent"));
@@ -4817,7 +4884,7 @@ pub(super) mod away_tests {
         let dear = "Expensive for such a short text: starting the machine alone costs 63 credits. It pays off from about \
                     36\u{a0}min of speech.";
         assert_eq!(said(&rt, "speak-dear"), [dear]);
-        rt.update(|s, _| s.speak.text = TextEdit::new(one_part(28_000)));
+        rt.update(|s, _| s.speak.text.edit = TextEdit::new(one_part(28_000)));
         draw(&mut rt);
         assert_eq!(rt.state.speak.chooser.place(), Where::Cloud { tier: 0 });
         assert!(said(&rt, "speak-dear").is_empty());
@@ -4895,10 +4962,10 @@ pub(super) mod away_tests {
     fn where_only_the_cloud_can_read_an_edit_keeps_the_cloud_and_a_short_text_says_why_not() {
         let mut s = only_cloud(&one_part(56_000));
         settle(&mut s);
-        s.speak.text = TextEdit::new(one_part(58_000));
+        s.speak.text.edit = TextEdit::new(one_part(58_000));
         settle(&mut s);
         assert_eq!((s.speak.chooser.place(), toasts(&s).len()), (Where::Cloud { tier: 0 }, 0));
-        s.speak.text = TextEdit::new("Hello.");
+        s.speak.text.edit = TextEdit::new("Hello.");
         settle(&mut s);
         let why = "The cloud takes a text of 2,000 characters or more. Write or paste a longer one.";
         assert_eq!(s.speak.chooser.place(), Where::Here);
@@ -5047,7 +5114,7 @@ pub(super) mod away_tests {
             let mut rt = window(chosen(&one_part(58_434)));
             assert_eq!(said(&rt, "generate"), ["Send to the cloud · 1,169 credits"]);
             rt.update(|s, _| {
-                s.speak.text = TextEdit::new(one_part(58_435));
+                s.speak.text.edit = TextEdit::new(one_part(58_435));
                 shell::settle(s, &mut Tx::default());
             });
             if drawn {
@@ -5059,7 +5126,7 @@ pub(super) mod away_tests {
             assert_eq!((rt.state.speak.chooser.place(), rt.state.cloud.asked), (Where::Here, 0));
         }
         let mut s = chosen(&one_part(58_434));
-        s.speak.text = TextEdit::new(one_part(58_435));
+        s.speak.text.edit = TextEdit::new(one_part(58_435));
         generate(&mut s);
         assert!(s.queue.items.is_empty(), "before the place followed the text");
         assert_eq!(
@@ -5106,7 +5173,7 @@ pub(super) mod away_tests {
     fn what_generate_refuses_or_asks_comes_before_the_consent() {
         let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
         for (change, question) in [
-            ((|s| s.speak.text = TextEdit::new("  ")) as fn(&mut AppState), false),
+            ((|s| s.speak.text.edit = TextEdit::new("  ")) as fn(&mut AppState), false),
             (|s| s.shell.active_voice = None, false),
             (|s| s.shell.voices[0].not_commercial = true, false),
             (|s| s.shell.voices[0].origin_unknown = true, true),
@@ -5164,7 +5231,7 @@ pub(super) mod away_tests {
             assert!(!has(&rt, "cloud-consent"));
             assert!(rt.state.queue.items.is_empty());
             assert_eq!(rt.state.settings.agreed_to(cloud::Kind::Speak), None);
-            assert_eq!(rt.state.speak.text.text, one_part(56_000));
+            assert_eq!(rt.state.speak.text.edit.text, one_part(56_000));
         }
     }
 
@@ -5230,7 +5297,7 @@ pub(super) mod away_tests {
             s.cloud.asked = 0;
         });
         for n in 0..100 {
-            rt.update(|s, _| s.speak.text = TextEdit::new(one_part(56_000 + n)));
+            rt.update(|s, _| s.speak.text.edit = TextEdit::new(one_part(56_000 + n)));
             draw_once(&mut rt);
         }
         assert_eq!(rt.state.cloud.asked, 0);
@@ -5246,7 +5313,7 @@ pub(super) mod away_tests {
         for (change, has_place, items) in [
             ((|s| license::demo(s, true, false)) as fn(&mut AppState), true, vec!["here"]),
             (cloud::demo_closed, false, vec!["here"]),
-            (|s| s.speak.text = TextEdit::new(one_part(1_999)), true, vec![]),
+            (|s| s.speak.text.edit = TextEdit::new(one_part(1_999)), true, vec![]),
         ] {
             let mut s = unpriced(&one_part(56_000));
             change(&mut s);
@@ -5367,7 +5434,7 @@ pub(super) mod away_tests {
             for focused in [true, false] {
                 let mut s = long();
                 change(&mut s);
-                s.speak.text.focused = focused;
+                s.speak.text.edit.focused = focused;
                 let mut rt = window(s);
                 rt.on_key = Some(crate::ui::on_key);
                 rt.key(enter());
@@ -5426,7 +5493,7 @@ pub(super) mod away_tests {
             ("language", |s| set_language(s, "de")),
             ("expressiveness", |s| s.speak.expressiveness = 0.5),
             ("speed", |s| s.speak.speed = 1.1),
-            ("text", |s| s.speak.text = TextEdit::new(one_part(56_000).replace('b', "z"))),
+            ("text", |s| s.speak.text.edit = TextEdit::new(one_part(56_000).replace('b', "z"))),
         ];
         for (what, change) in changes {
             for drawn in [false, true] {
@@ -5471,7 +5538,7 @@ pub(super) mod away_tests {
         let (_, by_screen) = cloud_job(&s).unwrap();
         let (new, _) = request(&s, false).unwrap();
         let id = queue::add(&mut s, new);
-        s.speak.text = TextEdit::new("something else");
+        s.speak.text.edit = TextEdit::new("something else");
         let item = s.queue.get(id).unwrap();
         let by_row = queue::to_cloud::draft(&s, item, &by_screen.model).unwrap();
         assert_eq!((by_row.recipe, by_row.parts), (by_screen.recipe, by_screen.parts));
@@ -5672,7 +5739,7 @@ pub(super) mod away_tests {
         s.settings.cloud_consent.insert(cloud::Kind::Speak, 1);
         pick_place(&mut s, Where::Cloud { tier: 2 });
         seen(&mut s);
-        s.speak.text = TextEdit::new(one_part(56_000));
+        s.speak.text.edit = TextEdit::new(one_part(56_000));
         generate(&mut s);
         assert!(s.queue.items.is_empty(), "one part has one speed");
         assert_eq!((toasts(&s), s.speak.chooser.place()), (vec![ORDER_CHANGED], Where::Here));
@@ -5690,12 +5757,26 @@ pub(super) mod away_tests {
     fn a_text_that_is_edited_is_sent_for_its_new_price() {
         let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
         let mut rt = window(chosen(&one_part(56_000)));
-        rt.update(|s, _| s.speak.text = TextEdit::new(one_part(10_000)));
+        rt.update(|s, _| s.speak.text.edit = TextEdit::new(one_part(10_000)));
         draw(&mut rt);
         assert!(toasts(&rt.state).is_empty());
         assert_eq!(said(&rt, "generate"), ["Send to the cloud · 200 credits"]);
         click(&mut rt, "generate");
         assert_eq!(rt.state.queue.items[0].away.as_ref().unwrap().credits, 200);
+    }
+
+    #[test]
+    fn the_parts_of_a_result_close_the_menu_of_places_and_leave_the_place() {
+        let mut s = chosen(&one_part(56_000));
+        s.speak.chooser.choosing = true;
+        super::super::parts::demo(&mut s);
+        shell::settle(&mut s, &mut Tx::default());
+        assert!(!s.speak.chooser.choosing && toasts(&s).is_empty());
+        generate(&mut s);
+        assert!(s.queue.items.is_empty());
+        super::super::parts::close(&mut s);
+        shell::settle(&mut s, &mut Tx::default());
+        assert_eq!(s.speak.chooser.place(), Where::Cloud { tier: 0 });
     }
 
     #[test]
@@ -5801,6 +5882,30 @@ mod text_tests {
     }
 
     #[test]
+    fn the_language_of_a_text_that_the_parts_of_a_result_hide_is_asked_for_once_it_is_back() {
+        let mut s = AppState::default();
+        scene_typed(&mut s);
+        s.shell.asked = Some(Vec::new());
+        super::super::parts::demo(&mut s);
+        ask_language(&mut s);
+        assert_eq!(s.shell.asked, Some(vec![]));
+        super::super::parts::close(&mut s);
+        ask_language(&mut s);
+        assert_eq!(s.shell.asked, Some(vec![("text.language".into(), json!({ "text": SAMPLE }))]));
+    }
+
+    #[test]
+    fn the_language_of_the_text_that_an_open_part_hides_is_not_asked_for() {
+        let mut s = AppState::default();
+        scene_typed(&mut s);
+        s.shell.asked = Some(Vec::new());
+        super::super::parts::demo(&mut s);
+        super::super::parts::press(&mut s, 1);
+        ask_language(&mut s);
+        assert_eq!(s.shell.asked, Some(vec![]));
+    }
+
+    #[test]
     fn text_comes_back_after_a_restart() {
         let dir = std::env::temp_dir().join(format!("mimvox-speak-text-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
@@ -5809,8 +5914,8 @@ mod text_tests {
         std::fs::write(dir.join("speak-text.txt"), "Доброго ранку!").unwrap();
         let mut s = AppState::default();
         assert!(keep_text(&mut s));
-        assert_eq!(s.speak.text.text, "Доброго ранку!");
-        s.speak.text = TextEdit::new("Нічого");
+        assert_eq!(s.speak.text.edit.text, "Доброго ранку!");
+        s.speak.text.edit = TextEdit::new("Нічого");
         assert!(!keep_text(&mut s));
         for _ in 0..50 {
             if std::fs::read_to_string(dir.join("speak-text.txt")).ok().as_deref() == Some("Нічого") {
@@ -5903,6 +6008,21 @@ mod text_tests {
     }
 
     #[test]
+    fn in_book_mode_the_normox_switch_follows_the_books_language() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        let mut s = AppState::default();
+        crate::ui::book::scene_imported(&mut s);
+        // The book reads Ukrainian; the text box keeps the voice's English.
+        set_language(&mut s, "uk");
+        s.shell.normox_languages = vec!["uk".into()];
+        let font = rune::text::TextSystem::new(&[crate::NOTO_REGULAR, crate::NOTO_BOLD], ("Noto Sans", "Noto Sans"));
+        let env = rune::runtime::Env::new(true, 1.0);
+        let mut rt = rune::runtime::Runtime::with_text(s, super::super::view, (1320.0, 820.0), env, font);
+        rt.frame(0.0);
+        assert!(rt.elements().iter().any(|e| e.key.as_deref() == Some("style-normox-switch")));
+    }
+
+    #[test]
     fn a_language_without_stress_marks_shows_no_action_line() {
         let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
         crate::i18n::set_for_thread(crate::i18n::Lang::En);
@@ -5918,8 +6038,8 @@ mod text_tests {
     fn stress_grayed(text: &str, anchor: usize, focus: usize) -> bool {
         let mut s = AppState::default();
         scene_language_uk(&mut s);
-        s.speak.text = TextEdit::new(text);
-        s.speak.text.set_selection(anchor, focus);
+        s.speak.text.edit = TextEdit::new(text);
+        s.speak.text.edit.set_selection(anchor, focus);
         let font = rune::text::TextSystem::new(&[crate::NOTO_REGULAR, crate::NOTO_BOLD], ("Noto Sans", "Noto Sans"));
         let env = rune::runtime::Env::new(true, 1.0);
         let mut rt = rune::runtime::Runtime::with_text(s, super::super::view, (1320.0, 820.0), env, font);
@@ -6031,9 +6151,9 @@ mod shortcut_tests {
     fn speak() -> Runtime<AppState> {
         let mut s = AppState::default();
         scene_language_uk(&mut s);
-        s.speak.text = TextEdit::new("мука");
-        s.speak.text.set_selection(2, 2);
-        s.speak.text.focused = true;
+        s.speak.text.edit = TextEdit::new("мука");
+        s.speak.text.edit.set_selection(2, 2);
+        s.speak.text.edit.focused = true;
         let font = rune::text::TextSystem::new(&[crate::NOTO_REGULAR, crate::NOTO_BOLD], ("Noto Sans", "Noto Sans"));
         let mut rt = Runtime::with_text(s, super::super::view, (1320.0, 820.0), Env::new(true, 1.0), font);
         rt.frame(0.0);
@@ -6057,7 +6177,7 @@ mod shortcut_tests {
             let event = KeyEvent { key: Key::Command(typed), mods: primary() };
             rt.physical_key_input(quote(primary(), true), event, Some(typed));
             rt.frame(0.1);
-            assert_eq!(rt.state.speak.text.text, STRESSED, "Command({typed:?})");
+            assert_eq!(rt.state.speak.text.edit.text, STRESSED, "Command({typed:?})");
         }
     }
 
@@ -6067,18 +6187,18 @@ mod shortcut_tests {
         let mut rt = speak();
         rt.physical_input(quote(primary(), true));
         rt.frame(0.1);
-        assert_eq!(rt.state.speak.text.text, STRESSED);
+        assert_eq!(rt.state.speak.text.edit.text, STRESSED);
     }
 
     #[test]
     fn the_stress_shortcut_removes_the_mark_of_a_stressed_vowel() {
         let _heavy = heavy();
         let mut rt = speak();
-        rt.state.speak.text = TextEdit::new(STRESSED);
-        rt.state.speak.text.set_selection(2, 2);
+        rt.state.speak.text.edit = TextEdit::new(STRESSED);
+        rt.state.speak.text.edit.set_selection(2, 2);
         rt.physical_input(quote(primary(), true));
         rt.frame(0.1);
-        assert_eq!(rt.state.speak.text.text, "мука");
+        assert_eq!(rt.state.speak.text.edit.text, "мука");
     }
 
     #[test]
@@ -6087,13 +6207,13 @@ mod shortcut_tests {
         let mut rt = speak();
         rt.physical_input(quote(primary(), false));
         rt.frame(0.1);
-        assert_eq!(rt.state.speak.text.text, "мука");
+        assert_eq!(rt.state.speak.text.edit.text, "мука");
     }
 
     /// Writes `!` for any key the text box leaves to the app.
     fn mark_keys_left_to_the_app(rt: &mut Runtime<AppState>) {
         rt.on_key = Some(|s, _, _| {
-            s.speak.text.insert("!");
+            s.speak.text.edit.insert("!");
             true
         });
     }
@@ -6109,7 +6229,7 @@ mod shortcut_tests {
         }
         rt.physical_key_input(held, KeyEvent { key: Key::Command('э'), mods: primary() }, Some('э'));
         rt.frame(0.1);
-        assert_eq!(rt.state.speak.text.text, "мука");
+        assert_eq!(rt.state.speak.text.edit.text, "мука");
     }
 
     #[test]
@@ -6119,7 +6239,7 @@ mod shortcut_tests {
         mark_keys_left_to_the_app(&mut rt);
         rt.repeat_key(KeyEvent { key: Key::Command('\''), mods: primary() });
         rt.frame(0.1);
-        assert_eq!(rt.state.speak.text.text, "мука");
+        assert_eq!(rt.state.speak.text.edit.text, "мука");
     }
 
     #[test]
@@ -6130,7 +6250,7 @@ mod shortcut_tests {
             let mut rt = speak();
             rt.physical_input(quote(mods, true));
             rt.frame(0.1);
-            assert_eq!(rt.state.speak.text.text, "мука", "{mods:?}");
+            assert_eq!(rt.state.speak.text.edit.text, "мука", "{mods:?}");
         }
     }
 
@@ -6140,10 +6260,10 @@ mod shortcut_tests {
         let mut rt = speak();
         rt.ime(Ime::Preedit("あ".into(), Some((3, 3)), Vec::new()));
         rt.frame(0.1);
-        assert!(rt.state.speak.text.is_composing());
+        assert!(rt.state.speak.text.edit.is_composing());
         rt.physical_input(quote(primary(), true));
         rt.frame(0.2);
-        assert_eq!(rt.state.speak.text.text, "мука");
+        assert_eq!(rt.state.speak.text.edit.text, "мука");
     }
 
     #[test]
@@ -6153,27 +6273,27 @@ mod shortcut_tests {
         let voice = shell::active_voice(&rt.state).map(|v| v.id.clone()).unwrap();
         rt.state.speak.languages.insert(voice, "en".into());
         assert!(!stress_press(&mut rt.state, &quote(primary(), true)));
-        assert_eq!(rt.state.speak.text.text, "мука");
+        assert_eq!(rt.state.speak.text.edit.text, "мука");
     }
 
     #[test]
     fn the_stress_shortcut_claims_the_press_without_a_target_vowel() {
         let _heavy = heavy();
         let mut rt = speak();
-        rt.state.speak.text = TextEdit::new("мрк");
+        rt.state.speak.text.edit = TextEdit::new("мрк");
         assert!(stress_press(&mut rt.state, &quote(primary(), true)));
-        assert_eq!(rt.state.speak.text.text, "мрк");
+        assert_eq!(rt.state.speak.text.edit.text, "мрк");
     }
 
     #[test]
     fn the_stress_shortcut_changes_nothing_where_the_edit_would_read_wrong() {
         let _heavy = heavy();
         let mut rt = speak();
-        rt.state.speak.text = TextEdit::new("аˊ+о");
-        rt.state.speak.text.set_selection(0, 0);
+        rt.state.speak.text.edit = TextEdit::new("аˊ+о");
+        rt.state.speak.text.edit.set_selection(0, 0);
         assert!(stress_press(&mut rt.state, &quote(primary(), true)));
-        assert_eq!(rt.state.speak.text.text, "аˊ+о");
-        assert!(!can_undo(&rt.state.speak.text));
+        assert_eq!(rt.state.speak.text.edit.text, "аˊ+о");
+        assert!(!can_undo(&rt.state.speak.text.edit));
     }
 
     #[test]
@@ -6182,7 +6302,7 @@ mod shortcut_tests {
         let mut rt = speak();
         rt.key(KeyEvent { key: Key::Command('\''), mods: primary() });
         rt.frame(0.1);
-        assert_eq!(rt.state.speak.text.text, STRESSED);
+        assert_eq!(rt.state.speak.text.edit.text, STRESSED);
     }
 
     #[test]
@@ -6193,7 +6313,7 @@ mod shortcut_tests {
         let event = KeyEvent { key: Key::Command('\''), mods: primary() };
         rt.key_with(event, PhysicalKeyCode::Digit4, Some('\''));
         rt.frame(0.1);
-        assert_eq!(rt.state.speak.text.text, "мука");
+        assert_eq!(rt.state.speak.text.edit.text, "мука");
     }
 
     #[test]
@@ -6203,7 +6323,7 @@ mod shortcut_tests {
             let mut rt = speak();
             rt.key(KeyEvent { key: Key::Command('\''), mods });
             rt.frame(0.1);
-            assert_eq!(rt.state.speak.text.text, "мука", "{mods:?}");
+            assert_eq!(rt.state.speak.text.edit.text, "мука", "{mods:?}");
         }
     }
 }
@@ -6281,7 +6401,7 @@ mod undo_tests {
     fn stressed_muka() -> TextEdit {
         let mut t = TextEdit::new("мука");
         t.set_selection(4, 2);
-        stress_vowel(&mut t);
+        stress_vowel(&mut t, &[]);
         t
     }
 
@@ -6315,7 +6435,7 @@ mod undo_tests {
         // The `а` of `з+амОк`, selected backward, after a `+` that goes and before a capital that is lowercased.
         let mut t = TextEdit::new("з+амОк");
         t.set_selection(5, 3);
-        stress_vowel(&mut t);
+        stress_vowel(&mut t, &[]);
         assert_eq!((t.text.as_str(), t.anchor, t.focus), ("за\u{301}мок", 6, 2));
         t.undo();
         assert_eq!((t.text.as_str(), t.anchor, t.focus), ("з+амОк", 5, 3));
@@ -6330,7 +6450,7 @@ mod undo_tests {
         // Just after the accent of `му́ка`.
         let mut t = TextEdit::new("му\u{301}ка");
         t.set_selection(6, 6);
-        stress_vowel(&mut t);
+        stress_vowel(&mut t, &[]);
         assert_eq!((t.text.as_str(), t.anchor, t.focus), ("мука", 4, 4));
         t.undo();
         assert_eq!((t.text.as_str(), t.anchor, t.focus), ("му\u{301}ка", 6, 6));
@@ -6345,7 +6465,7 @@ mod undo_tests {
         // `+а́` selected backward, before a capital that is lowercased with it.
         let mut t = TextEdit::new("з+а\u{301}мОк");
         t.set_selection(7, 2);
-        stress_vowel(&mut t);
+        stress_vowel(&mut t, &[]);
         assert_eq!((t.text.as_str(), t.anchor, t.focus), ("замок", 4, 2));
         t.undo();
         assert_eq!((t.text.as_str(), t.anchor, t.focus), ("з+а\u{301}мОк", 7, 2));
@@ -6358,7 +6478,7 @@ mod undo_tests {
     #[test]
     fn a_stress_press_without_a_target_only_focuses_the_text_box() {
         let mut t = TextEdit::new("мрк");
-        stress_vowel(&mut t);
+        stress_vowel(&mut t, &[]);
         assert!(t.focused && !can_undo(&t));
         assert_eq!(t.text, "мрк");
     }

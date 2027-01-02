@@ -1,4 +1,5 @@
 import asyncio
+import functools
 import json
 
 import numpy as np
@@ -164,13 +165,17 @@ def test_a_voice_with_recordings_keeps_its_language(data):
     assert voices.read_meta(data, vid)["language"] == "es"
 
 
-def speech_like(path, seconds=8.0, sr=44100):
+@functools.cache
+def samples_like_speech(seconds, sr):
     rng = np.random.default_rng(1)
     t = np.arange(int(seconds * sr)) / sr
     tone = sum(np.sin(2 * np.pi * f * t) / k for k, f in enumerate((140.0, 280.0, 420.0, 700.0), start=1))
     gate = (np.sin(2 * np.pi * 3.0 * t) > -0.2).astype(np.float32)
-    y = 0.25 * tone * gate + 0.0005 * rng.standard_normal(len(t))
-    sf.write(path, y.astype(np.float32), sr, subtype="PCM_16")
+    return (0.25 * tone * gate + 0.0005 * rng.standard_normal(len(t))).astype(np.float32)
+
+
+def speech_like(path, seconds=8.0, sr=44100):
+    sf.write(path, samples_like_speech(seconds, sr), sr, subtype="PCM_16")
     return path
 
 

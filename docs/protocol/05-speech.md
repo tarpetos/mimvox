@@ -22,6 +22,15 @@
   the default is the active voice's `language`, a different choice is remembered per voice in `settings.json`
   (`speak_languages: {voice_id: code}`); a language the voice was not recorded in shows a hint and "Record a
   <language> reference".
+- `spoken` (optional) is what to say in place of `text`, which stays the result's text: Speak sends it for places that
+  [Normox](04-recording.md#textnormox) highlights. `spoken_pieces` (optional) gives both piece by piece, as
+  `text.normox` answers `pieces`: `[{"text": "До реки "}, {"text": "пять километров", "was": "5 км"}]`. Every `text`
+  joined must be `spoken`, and every `was` (or `text`, in a piece without one) joined must be `text`, character for
+  character, else `bad_request`; other fields of a piece are ignored. With it the result's record keeps what was written
+  beside what is said (see [Saved results](06-results.md#saved-results-output_format)). A program that sends `spoken`
+  without it gets `spoken`, as sent, as the text of the parts. When `normox` is `true` as well, Normox reads `spoken`, and
+  the record also keeps the places that Normox says differently: beside what `text` has there with `spoken_pieces` (one
+  place where the two overlap), beside what `spoken` has there without.
 - The text is cut into `segments` pieces: paragraphs are never merged, the first segment is the first sentence only
   (so audio starts fast), later ones are packed up to about 2.5 times the previous size (at most 70 tokens), and a
   paragraph never ends in a tiny segment. A style or speed mark starts a segment of its own (see
@@ -55,7 +64,9 @@
 
 ## One loudness
 Speak and books bring every segment to one loudness (`backends/even.py`), whichever model and computer made it: after the
-voice conversion and before the mark is put in, so the mark is not touched.
+voice conversion and before the mark is put in, so the mark is not touched. The new takes of
+[`parts.make`](06-results.md#partsmake-parts-of-a-saved-speak-result-made-again) get it too, so they fit the parts
+beside them; `parts.save` joins the takes as they are.
 - **Measured** on the steps of 10 ms that have a pitch, so pauses, breath and noise do not count: -20 dBFS (RMS). A step
   more than 20 dB below the speech around it is no speech.
 - **The gain** is worked out for each phrase (speech between pauses of 0.25 s) and follows the voice over about 2 s within
@@ -148,7 +159,8 @@ beside OmniVoice, which is optional as well. Each runs in a worker process with 
   or the pace of its clip if that is faster (`backends/whole.py`; a Chinese sign or a Korean syllable counts as two
   letters). When it stays below 68 %, it is read sentence by sentence. The longest take is kept. A worker makes at most 4 such
   takes and one more for every 10 pieces. What is still below 68 % is named in `unsaid` of `tts.done`, `redub.done` and the
-  result's sidecar: the list of these texts. A book makes such a piece again
+  result's sidecar: the list of these texts. A segment of a Speak result and a new take of a part say it of themselves
+  ([`parts.open`](06-results.md#partsopen-a-saved-speak-result-as-parts)). A book makes such a piece again
   too, but does not name it. OmniVoice and HolosTTS set the length of a piece before they speak, so they are not checked.
 - **dots.tts ends at 20 s in some languages**, counted from the start of the clip, whatever is left of the text: in
   Ukrainian and Finnish, with a clip in the same language. So its worker cuts a piece after a sentence, or else after a

@@ -7,6 +7,26 @@
 * **Amerykańska pisownia:** angielskie teksty aplikacji, poradników i strony używają teraz tylko amerykańskiej
   angielszczyzny. Polecenie, które wczytuje licencję na serwerze, to teraz `mimvox-server license`; dawna pisownia nadal
   działa.
+* **Ponowne generowanie jednej części wyniku:** gdy jedno zdanie się nie udało, naciśnij **Części** przy wyniku w
+  zakładce Mowa, zaznacz to, co brzmi źle, albo zmień tekst i naciśnij **Wygeneruj ponownie**. Od nowa powstaje tylko
+  to, z głosem, modelem i ustawieniami wyniku. Posłuchaj nowych ujęć, wybierz najlepsze i naciśnij **Zapisz jako nowy
+  wynik**; pierwszy wynik pozostaje bez zmian. Niezapisane ujęcia zostają także po ponownym uruchomieniu. Działa to z
+  wynikami utworzonymi na Twoim komputerze od tej wersji.
+* **Normox czyta też to, co wpisujesz, gdy on czyta:** przy włączonej opcji **Podczas pisania** liczba wpisana, gdy
+  Normox jeszcze czytał tekst, pozostawała bez zmian. Teraz też jest czytana.
+* **Mowa zostaje, gdy nie da się utworzyć jej pliku:** na komputerze bez FFmpeg wynik przepadał, gdy miał zostać
+  zapisany jako MP3 lub w innym formacie i to się nie udało. Teraz zostaje jako WAV.
+* **Wynik z zakładki Mowa usunięty przez inny program od razu znika z listy:** po usunięciu przez API lub MCP jego karta
+  zostawała do ponownego otwarcia tej zakładki. Teraz znika od razu.
+* **Dla programów i asystentów AI:** nowe zdarzenie `outputs.deleted` podaje wyniki właśnie usunięte w aplikacji lub
+  przez API, aby lista w programie była aktualna, a `voices.changed` przychodzi teraz także po zmianie nagrań lub próbki
+  referencyjnej głosu. Nowe `sha256` w `outputs.list` i `tts.done` mówi, czy plik wyniku z zakładki Mowa zmienił się od
+  utworzenia, a `takes` w `outputs.list`, ile jego części ma nowe ujęcia, które są usuwane razem z nim. `tts.generate`
+  przyjmuje obok `spoken` także `spoken_pieces`, czyli `pieces` z odpowiedzi `text.normox`: części wyniku pokazują wtedy
+  tekst tak, jak jest napisany, a nie jak jest wypowiadany.
+* **Tag „AI-generated” i tryb komercyjny:** w pliku WAV, który Mimvox tworzy po ponownym uruchomieniu, aby odtworzyć
+  wynik zapisany jako MP3 lub w innym formacie, mogło brakować tego tagu, a teraz jest on tam zawsze; tryb komercyjny
+  pyta, skąd pochodzi głos, gdy nie da się odczytać listy jego nagrań, zamiast uznawać je za Twoje własne.
 
 ## 0.15.0
 

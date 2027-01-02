@@ -6,8 +6,11 @@
 changes `language`, the language the voice was recorded in: the preset `preset` is looked up in that language (for the
 reference-clip part titles). `training_paused`: see [Pause and resume](04-recording.md#pause-and-resume).
 
-`voices.changed` follows the answer of every request that makes, changes or deletes a voice, whichever client sent it. The
-app asks for the list again on it, so a voice made over the API or MCP is in its menus at once.
+`voices.changed` follows the answer of every request that makes or deletes a voice or changes its name, its origin, its
+recordings or its samples, whichever client sent it: `voices.create`, `voices.import`, `voices.rename`, `voices.delete`,
+`voices.set_reference`, `voices.add_reference`, `voices.remove_reference`, `dataset.add`, `dataset.remove` and
+`dataset.clean`. The app asks for the list again on it, so a voice made over the API or MCP is in its menus at once. A
+training, `voices.reference_from_media` and `voices.make_reference` tell of the change with the event that ends them.
 
 ## Where a voice comes from
 The engine works it out itself when a sample or a recording comes in (`voices.import`, `into`, `dataset.add`,
@@ -33,6 +36,14 @@ The engine works it out itself when a sample or a recording comes in (`voices.im
   trained again, and `recordings_designed_by` until the sample is replaced.
 - `origin_unread` (in `voice.json` a list of `reference.wav`, `reference_<lang>.wav`, `dataset` and `rvc/model.pth`, true
   in a part) marks what came from a file whose tags could not be read, for example when ffprobe failed.
+- A `dataset/meta.json` that is there but is damaged, or that the system does not let the engine read, says of no
+  recording that it is the user's own: each one counts as `origin_unread`. A damaged one is written anew with the next
+  change or answer and keeps that. Over one that cannot be read nothing is written: `dataset.*`, `voices.set_reference`,
+  `voices.reference_candidates`, `voices.reference_from_media`, `voices.clear_media` and an answer with `designed_by`
+  refuse with `reason` `path.denied`. `voices.list` has the voice in both cases. Whatever is asked of a voice at once,
+  as `not_commercial` and `origin_unknown`, is judged on one reading of the list, so a refusal that ends a moment later
+  turns nothing unknown into the user's own. A refusal of a moment, as on Windows while a program replaces the list, is
+  waited out for less than 0.1 s.
 - `origin_unknown` is true with any `origin_unread`, and for a voice without `designed_by` that nothing shows to be
   recorded: no recordings, preset, training or media of its own. A language clip that is not in `clips_designed_by` does
   not set it: the app made such a clip only from a recording or a file the user chose. Personal mode uses it as any

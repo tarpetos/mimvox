@@ -145,7 +145,7 @@ Uvítám také nabídku práce: Rust, Python a strojové učení pro řeč. Poku
 | **Více hlasů** | Mějte víc než jeden hlas (například „Studio“ a „Doma“), přejmenovávejte je, mažte a sledujte, kolik má který dat. |
 | **Import modelu RVC** | Už máte model RVC nebo Applio (`.pth`, volitelně `.index`) svého hlasu, nebo někoho, kdo souhlasil? **Importovat hlasový model…** z něj a z krátké čisté nahrávky udělá natrénovaný hlas bez tréninku. |
 | **Dva posuvníky** | **Výraznost** a **Podobnost hlasu**. Ověřené výchozí hodnoty jsou už nastavené; na nic jiného nemusíte sahat. |
-| **Místní API a MCP** | Zapněte **Nastavení** > **API** a Mimvox mohou přes HTTP používat i jiné programy: endpointy pro řeč a přepis kompatibilní s OpenAI, všechny metody jádra, živý průběh a interaktivní dokumentace na `/docs`. Díky `mimvox-mcp` může Claude a další asistenti AI mluvit vaším hlasem a číst knihy. `mimvox-server` to vše spustí bez okna. Viz [Místní API a MCP](#místní-api-a-mcp). |
+| **Místní API a MCP** | Zapněte **Nastavení** > **API** a Mimvox mohou přes HTTP používat i jiné programy: endpointy pro řeč a přepis kompatibilní s OpenAI, téměř všechny metody jádra, živý průběh a interaktivní dokumentace na `/docs`. Díky `mimvox-mcp` může Claude a další asistenti AI mluvit vaším hlasem a číst knihy. `mimvox-server` to vše spustí bez okna. Viz [Místní API a MCP](#místní-api-a-mcp). |
 | **Soukromí od základu** | Žádný účet, žádná telemetrie a vše se vytváří na vašem vlastním počítači, pokud neodešlete úlohu do cloudu. Instalace jednou stáhne modely; potom aplikace funguje offline. První použití Normoxu stáhne jeho modely (27 MB) z Hugging Face a nová verze aplikace může při spuštění stáhnout novější. Kromě toho posílá sama od sebe jediný požadavek: po spuštění zjistí, zda je nová verze (lze vypnout). Jedna výjimka: s komerční licencí se aplikace ptá licenčního serveru, když zapnete komerční režim, když licenci načtete nebo přenesete a když se spustí v komerčním režimu. Posílá soubor s licencí (s vaším jménem a číslem licence), náhodný identifikátor počítače, verzi aplikace a to, zda chcete licenci přenést. Když přidáte další počítač na pomoc (vyžaduje komerční licenci), posílají se mu šifrovaným spojením texty k přečtení, ukázka hlasu a, pokud to nevypnete, natrénovaný hlas bez svých nahrávek. Náš server jen řekne oběma počítačům adresu toho druhého; žádný text ani řeč přes něj nejdou. Když odešlete úlohu do cloudu Mimvox (vyžaduje komerční licenci z našeho webu a předplacené kredity), jdou text, soubor nebo nahrávky této úlohy a její hlas na servery, které si pronajímáme, a soubor s licencí a identifikátor počítače na náš licenční server. Co bylo odesláno, se smaže, když úloha skončí ([soukromí](https://hevlich.com/mimvox/privacy)). |
 | **Označeno jako dílo AI** | Každý hlas, který Mimvox vygeneruje, nese ve zvuku značku a jeho soubory tag „AI-generated with Mimvox“, takže takovou řeč lze odlišit od skutečné nahrávky. **Nastavení** > **Zkontrolovat soubor** ji hledá ve zvukovém souboru nebo videu. |
 | **Přesný ukrajinský přízvuk** | Volitelný modul (1,9 GB) čte ukrajinštinu z fonémů s vyznačeným přízvukem: o každém slově rozhoduje slovník a gramatika věty a přesně to také zazní (HolosTTS). Bez něj ukrajinsky mluví OmniVoice jako dřív. |
@@ -310,11 +310,11 @@ Mimvox mohou používat i jiné programy a asistenti AI, na tomto počítači ne
 nezapnete, a všechno stále běží na vašem počítači.
 
 - **Místní HTTP API:** endpointy pro řeč a přepis kompatibilní s OpenAI (`POST /v1/audio/speech`, `POST
-  /v1/audio/transcriptions`), všechny metody jádra přes `POST /rpc` (hlasy, řeč, audioknihy, Úpravy, trénink), živý
-  průběh přes `GET /events` (Server-Sent Events) a nahrávání i stahování souborů přes `/files`.
+  /v1/audio/transcriptions`), téměř všechny metody jádra přes `POST /rpc` (hlasy, řeč, audioknihy, Úpravy, trénink),
+  živý průběh přes `GET /events` (Server-Sent Events) a nahrávání i stahování souborů přes `/files`.
 - **Server MCP:** díky `mimvox-mcp` mohou Claude Desktop, Claude Code a další klienti Model Context Protocol vypsat vaše
   hlasy, namluvit text a vrátit zvuk, přečíst dokument jako audioknihu, pozastavit ji a pokračovat, sledovat dlouhé
-  úlohy, přenášet soubory do API i z něj a volat kteroukoli metodu jádra.
+  úlohy, přenášet soubory do API i z něj a volat téměř kteroukoli metodu jádra.
 
 **Zapnutí.** Tlačítkem se stavem vpravo nahoře (*Připraveno*) otevřete **Nastavení**, rozbalte **API** a klikněte na
 **Zapnout API**: aplikace ho bude nabízet na `http://127.0.0.1:8765`, dokud je otevřená. Bez okna spusťte místo toho

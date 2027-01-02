@@ -290,7 +290,7 @@ mod tests {
     }
 
     fn generated(s: &mut AppState, lang: &str, model: &str) -> u64 {
-        s.speak.text = TextEdit::new("Hello there.");
+        s.speak.text.edit = TextEdit::new("Hello there.");
         speak::set_language(s, lang);
         s.speak.exact_stress = model == "holos";
         s.speak.model = if model == "holos" { "omnivoice".into() } else { model.into() };

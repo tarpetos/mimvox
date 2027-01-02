@@ -52,6 +52,10 @@ pub struct Now {
     /// The video this sound belongs to: its picture can show over the bar.
     pub video: Option<PathBuf>,
     pub item: Option<u64>,
+    /// It is the sound of these parts of a result.
+    pub parts: Option<super::parts::Track>,
+    /// The next chapter waits for sounds of parts that are on their way.
+    pub(super) next_waits: bool,
 }
 
 pub struct PlaybarState {
@@ -60,8 +64,8 @@ pub struct PlaybarState {
     /// is stale (the PC slept, the device changed) and the player is reopened once.
     watch: Option<(u64, f32, f64)>,
     retried: Option<u64>,
-    /// The seek knob is being dragged: whether the track was playing when it was grabbed.
-    scrub: Option<bool>,
+    /// The seek knob is being dragged.
+    scrub: Option<Scrub>,
     pub looped: bool,
     pub speed: f32,
     pub speed_menu: bool,
@@ -80,6 +84,13 @@ pub struct PlaybarState {
     /// The big picture took the window full screen; `video_full_seen`: the window has been full screen since.
     video_full: bool,
     video_full_seen: bool,
+}
+
+/// The track as the seek knob was grabbed.
+struct Scrub {
+    track: u64,
+    was_playing: bool,
+    pos_s: f32,
 }
 
 impl Default for PlaybarState {
@@ -149,8 +160,31 @@ fn append(s: &mut AppState, path: &Path) -> Result<(f32, f32), String> {
     player_call(s, |p| Ok((p.position_s(), p.enqueue(path)?)))
 }
 
-fn start(s: &mut AppState, path: &Path, title: Said, what: Said, source: Source, live: bool) -> Result<(), String> {
+/// The queue and the parts of a result are not to play what they asked the engine for.
+fn forget_asked(s: &mut AppState) {
     s.queue.play_req = None;
+    super::parts::drop_play(s);
+}
+
+/// The sound of parts was pressed last: nothing that was pressed before it plays when it comes.
+pub(super) fn forget_pressed(s: &mut AppState) {
+    forget_asked(s);
+    history::forget_play(s);
+    super::editor::forget_play(s);
+    // Between two chapters the next one only waits for what was pressed now.
+    let next_comes = super::book::forget_play(s);
+    if let Some(n) = s.playbar.now.as_mut() {
+        n.next_waits |= next_comes;
+    }
+}
+
+fn start(s: &mut AppState, path: &Path, title: Said, what: Said, source: Source, live: bool) -> Result<(), String> {
+    forget_asked(s);
+    count_played(s);
+    load(s, path, title, what, source, live)
+}
+
+fn load(s: &mut AppState, path: &Path, title: Said, what: Said, source: Source, live: bool) -> Result<(), String> {
     // A stream that reported an error (the device went away) cannot play: open the output again first.
     if s.player.as_ref().is_some_and(|p| shell::guard(|| p.error()).ok().flatten().is_some()) {
         shell::restart_audio(s);
@@ -171,6 +205,8 @@ fn start(s: &mut AppState, path: &Path, title: Said, what: Said, source: Source,
         track,
         video: None,
         item: None,
+        parts: None,
+        next_waits: false,
     });
     s.playbar.video_big = false;
     s.playbar.watch = Some((track, 0.0, shell::clock_now(s) + STALL_S));
@@ -183,7 +219,7 @@ fn restart_track(s: &mut AppState, n: &Now, at: f32) -> Result<(), String> {
     let parts = live_parts(s, n);
     match &parts {
         Some((id, parts)) => attach(s, *id, parts, n.title.get(), n.loaded)?,
-        None => start(s, &n.path, n.title.clone(), n.what.clone(), n.source, n.live)?,
+        None => load(s, &n.path, n.title.clone(), n.what.clone(), n.source, n.live)?,
     }
     if let Some(m) = s.playbar.now.as_mut() {
         (m.video, m.item) = (n.video.clone(), n.item);
@@ -194,6 +230,10 @@ fn restart_track(s: &mut AppState, n: &Now, at: f32) -> Result<(), String> {
         if let Some(m) = &s.playbar.now {
             s.playbar.watch = Some((m.track, m.pos_s, shell::clock_now(s) + STALL_S));
         }
+    }
+    // Only here: its parts did not play from the start to `at`.
+    if let Some(m) = s.playbar.now.as_mut() {
+        m.parts = n.parts.clone();
     }
     Ok(())
 }
@@ -433,11 +473,32 @@ pub fn finish_live(s: &mut AppState, take: Option<(&Path, String)>) {
     }
 }
 
+/// Where the player itself is in its track, a little ahead of what is heard. `None` when it has none.
+fn place_s(s: &AppState) -> Option<f32> {
+    let n = s.playbar.now.as_ref()?;
+    #[cfg(test)]
+    if s.playbar.opened.is_some() {
+        return Some(n.pos_s);
+    }
+    let Some(player) = &s.player else { return Some(n.pos_s) };
+    let (pos_s, len_s) = shell::guard(|| (player.position_s(), player.duration_s())).ok()?;
+    (len_s > 0.0).then_some(pos_s)
+}
+
+/// Parts of a result count as played by where the player is. It is called at each look at them, and before anything
+/// that ends a stretch of playing. Whether one of them is not new anymore.
+pub(super) fn count_played(s: &mut AppState) -> bool {
+    let playing = s.playbar.now.as_ref().filter(|n| n.status == Status::Playing);
+    let has_new = playing.and_then(|n| n.parts.as_ref()).is_some_and(super::parts::Track::has_new);
+    has_new && place_s(s).is_some_and(|pos_s| super::parts::plays_to(s, pos_s))
+}
+
 pub fn pause(s: &mut AppState) {
     if !s.playbar.now.as_ref().is_some_and(|n| n.status == Status::Playing) {
         return;
     }
     player_do(s, |p| p.pause());
+    count_played(s);
     let pos = s.player.as_ref().and_then(|p| shell::guard(|| p.position_s()).ok());
     s.playbar.watch = None;
     if let Some(n) = s.playbar.now.as_mut() {
@@ -454,7 +515,11 @@ pub fn resume(s: &mut AppState) {
     if n.status == Status::Playing {
         return;
     }
-    s.queue.play_req = None;
+    if n.parts.is_some() {
+        forget_pressed(s)
+    } else {
+        forget_asked(s)
+    }
     let from = if n.status == Status::Ended { 0.0 } else { n.pos_s };
     if s.shell.scripted() {
         if let Some(m) = s.playbar.now.as_mut() {
@@ -508,22 +573,34 @@ pub fn close(s: &mut AppState) {
 }
 
 pub fn stop(s: &mut AppState) {
+    unload(s);
+    forget_asked(s);
+}
+
+/// The player holds nothing anymore. What is on its way still plays.
+pub(super) fn unload(s: &mut AppState) {
+    count_played(s);
     player_do(s, |p| p.stop());
     s.playbar.now = None;
     s.playbar.watch = None;
     s.playbar.speed_menu = false;
+}
+
+/// Its track is over, not what the user pressed since: the sound of parts that is on its way still plays.
+pub(super) fn stop_this(s: &mut AppState) {
+    unload(s);
     s.queue.play_req = None;
 }
 
 pub fn stop_from(s: &mut AppState, source: Source) {
     if s.playbar.now.as_ref().is_some_and(|n| n.source == source) {
-        stop(s);
+        stop_this(s);
     }
 }
 
 pub fn stop_path(s: &mut AppState, paths: &[&Path]) {
     if s.playbar.now.as_ref().is_some_and(|n| paths.contains(&n.path.as_path())) {
-        stop(s);
+        stop_this(s);
     }
 }
 
@@ -532,15 +609,13 @@ fn begin_scrub(s: &mut AppState) {
         return;
     }
     let was_playing = s.playbar.now.as_ref().is_some_and(|n| n.status == Status::Playing);
-    if was_playing {
-        pause(s);
-    }
-    s.playbar.scrub = Some(was_playing);
+    pause(s);
+    s.playbar.scrub = s.playbar.now.as_ref().map(|n| Scrub { track: n.track, was_playing, pos_s: n.pos_s });
 }
 
 /// `at` is `None` when the drag was canceled.
 fn end_scrub(s: &mut AppState, at: Option<f32>) {
-    let Some(was_playing) = s.playbar.scrub.take() else {
+    let Some(grabbed) = s.playbar.scrub.take() else {
         if let Some(at) = at {
             seek(s, at); // a click without a drag
         }
@@ -548,8 +623,10 @@ fn end_scrub(s: &mut AppState, at: Option<f32>) {
     };
     if let Some(at) = at {
         seek(s, at);
+    } else if let Some(n) = s.playbar.now.as_mut().filter(|n| n.track == grabbed.track) {
+        n.pos_s = grabbed.pos_s;
     }
-    if was_playing {
+    if grabbed.was_playing {
         resume(s);
     }
 }
@@ -583,11 +660,15 @@ fn land_s(n: &Now, part: f32) -> f32 {
 pub fn seek(s: &mut AppState, pos_s: f32) {
     let Some(n) = s.playbar.now.as_ref() else { return };
     let pos = pos_s.clamp(0.0, n.len_s);
+    count_played(s);
     player_do(s, |p| p.seek(pos));
     if let Some(n) = s.playbar.now.as_mut() {
         n.pos_s = pos;
         if n.status == Status::Ended {
             n.status = Status::Paused;
+        }
+        if let Some(parts) = &mut n.parts {
+            parts.leaps(pos);
         }
         jump(n.track, pos, n.len_s);
         if let Some((t, from, _)) = &mut s.playbar.watch
@@ -910,6 +991,17 @@ pub(super) fn position(track: u64) -> Option<f32> {
     Some((h.pos_s + h.at.elapsed().as_secs_f32().min(1.0) * speed).min(h.len_s.max(h.pos_s)))
 }
 
+/// Where the player said last that its track is, so never ahead of the sound.
+pub(super) fn reported(s: &AppState) -> Option<f32> {
+    let n = s.playbar.now.as_ref()?;
+    #[cfg(test)]
+    if s.playbar.opened.is_some() {
+        return Some(n.pos_s);
+    }
+    let said = heard().filter(|h| n.status == Status::Playing && h.track == n.track && !s.shell.scripted());
+    Some(said.map_or(n.pos_s, |h| h.pos_s))
+}
+
 /// Where the track of `path` is now, playing or not; `None` when it is not loaded.
 pub(super) fn heard_at(s: &AppState, path: &Path) -> Option<f64> {
     let n = s.playbar.now.as_ref().filter(|n| n.path == path)?;
@@ -1063,12 +1155,41 @@ fn on_progress(s: &mut AppState, track: u64, pos_s: f32, len_s: f32) -> bool {
 }
 
 fn on_ended(s: &mut AppState, track: u64) -> bool {
+    let (waits, pressed) = (super::parts::fetching_play(s), super::book::fetching_chapter(s));
     let Some(n) = s.playbar.now.as_mut().filter(|n| n.track == track) else { return false };
     n.status = Status::Ended;
     n.pos_s = n.len_s;
-    super::book::on_track_ended(s);
+    let len_s = n.len_s;
+    n.next_waits = waits && !pressed;
+    super::parts::plays_to(s, len_s);
+    if !waits {
+        super::book::on_track_ended(s);
+    }
     listen::on_ended(s);
     true
+}
+
+/// What held the player is over: the next chapter goes on, else the queue.
+pub(super) fn go_on(s: &mut AppState) {
+    let next = |n: &mut Now| std::mem::take(&mut n.next_waits) && n.status == Status::Ended;
+    if !listen::held(s) && s.playbar.now.as_mut().is_some_and(next) {
+        super::book::on_track_ended(s);
+    }
+    listen::advance(s);
+}
+
+/// The output is stale, and the app opens it again.
+#[cfg(test)]
+pub(super) fn restarts(s: &mut AppState) {
+    let now = s.playbar.now.clone().expect("a track");
+    restart_track(s, &now, now.pos_s).unwrap();
+}
+
+/// The track plays to its end.
+#[cfg(test)]
+pub(super) fn ends(s: &mut AppState) {
+    let track = s.playbar.now.as_ref().expect("a track").track;
+    assert!(on_ended(s, track));
 }
 
 fn on_key(s: &mut AppState, ev: &rune::KeyEvent, tx: &mut rune::Tx) -> bool {
@@ -1767,6 +1888,8 @@ pub fn scene_now(
         track: 0,
         video: None,
         item: None,
+        parts: None,
+        next_waits: false,
     });
 }
 
@@ -1936,6 +2059,8 @@ mod tests {
             track: 1,
             video: None,
             item: None,
+            parts: None,
+            next_waits: false,
         }
     }
 
@@ -2158,6 +2283,8 @@ mod tests {
             track: 1,
             video: Some("/tmp/dub.mp4".into()),
             item: None,
+            parts: None,
+            next_waits: false,
         };
         s.playbar.now = Some(now);
         s.playbar.video_big = true;
@@ -2225,6 +2352,30 @@ mod tests {
         assert_eq!(land_s(n, 0.125), 10.0);
         assert_eq!(land_s(n, 0.75), 20.0);
         assert_eq!(land_s(&track(0.0, 20.0, false), 0.75), 15.0);
+    }
+
+    #[test]
+    fn a_canceled_drag_puts_the_knob_back_where_the_sound_is() {
+        for status in [Status::Playing, Status::Paused, Status::Ended] {
+            let mut s = AppState { screen: Screen::Speak, ..AppState::default() };
+            s.playbar.now = Some(Now { status, ..track(6.0, 10.0, false) });
+            for at in [4.0, 1.0] {
+                scrub(&mut s, Some(at), false);
+            }
+            scrub(&mut s, None, true);
+            let now = s.playbar.now.as_ref().unwrap();
+            assert_eq!((now.pos_s, now.status), (6.0, status));
+        }
+    }
+
+    #[test]
+    fn a_drag_that_is_canceled_over_another_track_leaves_that_one_where_it_is() {
+        let mut s = AppState::default();
+        s.playbar.now = Some(track(6.0, 10.0, false));
+        scrub(&mut s, Some(4.0), false);
+        s.playbar.now = Some(Now { track: 2, status: Status::Playing, ..track(1.0, 3.0, false) });
+        scrub(&mut s, None, true);
+        assert_eq!(s.playbar.now.as_ref().unwrap().pos_s, 1.0);
     }
 
     #[test]

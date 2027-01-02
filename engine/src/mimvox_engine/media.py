@@ -16,15 +16,16 @@ import time
 from collections.abc import Callable, Iterable
 from functools import cache
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, BinaryIO, Self
+from typing import TYPE_CHECKING, Any, BinaryIO, NamedTuple, Self
 
 import numpy as np
 import soundfile as sf
 from scipy.signal import resample_poly
 
-from . import aio, config, licensing, pathcheck
+from . import aio, config, licensing, naming, pathcheck
 from . import audio_util as au
 from .i18n import t
+from .naming import PLAY_DIR
 from .registry import EngineError, method
 
 if TYPE_CHECKING:
@@ -388,6 +389,42 @@ def read_audio(
     return decode_pcm(path, int(target), max_s, start_s=start_s), int(target)
 
 
+def cut(path: str | Path, sr: int, start: int, end: int) -> np.ndarray:
+    """Blocking. The samples from ``start`` to ``end`` of the first audio track as mono 16 bit at ``sr``, unchanged when
+    the file holds them so."""
+    with contextlib.suppress(sf.LibsndfileError), sf.SoundFile(path) as file:
+        if (file.subtype, file.channels, file.samplerate) == ("PCM_16", 1, sr):
+            file.seek(min(start, file.frames))
+            return file.read(end - start, dtype="int16")
+    # From the start of the file: libsndfile is silent for the first frames after a seek in an MP3.
+    if ffmpeg_path() is None:
+        with contextlib.suppress(sf.LibsndfileError):
+            return _as_16_bit(au.resample(*au.read_mono(path), sr)[start:end])
+    trim = f"aresample={sr},atrim=start_sample={start}:end_sample={end}"
+    head = [require_ffmpeg(), "-nostdin", "-v", "error", "-i", path, "-vn", "-map", "0:a:0"]
+    res = _run([*head, "-af", trim, "-ac", "1", "-f", "s16le", "pipe:1"])
+    if res.returncode != 0:
+        raise EngineError("bad_request", t("media.unreadable_audio"), _tail(res.stderr))
+    return np.frombuffer(res.stdout, dtype="<i2")
+
+
+def _as_16_bit(sound: np.ndarray) -> np.ndarray:
+    return np.clip(np.rint(sound * 32768), -32768, 32767).astype(np.int16)
+
+
+def decode_unchanged(src: Path, dst: Path, sr: int) -> Path:
+    """Blocking. A mono 16 bit WAV at ``sr`` with the samples that ``cut`` gives for the whole of ``src``. The memory
+    does not grow with the file, but for one that has another rate and no ffmpeg to read it."""
+    if ffmpeg_path():
+        return play_wav(src, dst, sr, channels=1)
+    with contextlib.suppress(sf.LibsndfileError), sf.SoundFile(src) as file:
+        if (file.channels, file.samplerate) == (1, sr):
+            au.write_wav(dst, map(_as_16_bit, file.blocks(2**18, dtype="float32")), sr)
+            return dst
+    au.write_wav(dst, cut(src, sr, 0, 2**48), sr)
+    return dst
+
+
 class Stretches:
     """The first audio track of a file, read from front to back a stretch at a time: the memory does not grow with the
     file, which need not say its length. ``check`` is called before each second or two of sound; what it raises ends
@@ -488,19 +525,18 @@ def _reads_natively(path: Path) -> bool:
 
 
 def decode_to_wav(src: str | Path, dst: str | Path, sr: int = 44100) -> float:
-    """Mono 16-bit WAV of the first audio track; returns its duration."""
+    """Mono 16-bit WAV of the first audio track, with the tag of ``src``; returns its duration."""
     y, rate = read_audio(src, sr=sr)
     if len(y) == 0:
         raise EngineError("bad_request", t("media.no_audio"))
-    Path(dst).parent.mkdir(parents=True, exist_ok=True)
-    sf.write(dst, np.clip(y, -1.0, 1.0), rate, subtype="PCM_16", format="WAV")
+    au.write_wav(dst, y, rate, ai_comment(src) or False)
     return len(y) / float(rate)
 
 
 def play_wav(src: str | Path, dst: str | Path, sr: int, channels: int | None = None) -> Path:
-    """Atomic 16-bit WAV of the first audio track, dated as ``src``, so one older than its file is of an earlier file;
-    ``channels=None`` keeps the file's own. ffmpeg streams it, without ffmpeg libsndfile reads it whole (mono).
-    Blocking: call it on the IO pool."""
+    """Atomic 16-bit WAV of the first audio track, with the tag of ``src``: other programs get it too. Dated as ``src``,
+    so one older than its file is of an earlier file; ``channels=None`` keeps the file's own. ffmpeg streams it, without
+    ffmpeg libsndfile reads it whole (mono). Blocking: call it on the IO pool."""
     dst = Path(dst)
     dated = Path(src).stat()
     dst.parent.mkdir(parents=True, exist_ok=True)
@@ -521,6 +557,9 @@ def play_wav(src: str | Path, dst: str | Path, sr: int, channels: int | None = N
                     "-vn",
                     "-map",
                     "0:a:0",
+                    "-map_metadata",
+                    "-1",
+                    *ai_tag_args(ai_comment(src) or False),
                     *mix,
                     "-ar",
                     str(int(sr)),
@@ -828,10 +867,7 @@ def export(
     # keeps the extension so ffmpeg picks the muxer
     tmp = dest.with_name(f"{dest.name}.part-{os.getpid()}.{spec['ext']}")
     try:
-        if ffmpeg_path():
-            _encode_ffmpeg(path, tmp, fmt, spec, quality, ai_generated)
-        else:
-            _encode_soundfile(path, tmp, fmt, ai_generated)
+        _encode(path, tmp, fmt, quality, ai_generated)
         tmp.replace(dest)
     finally:
         with contextlib.suppress(OSError):
@@ -902,6 +938,13 @@ def join_tags(found: Iterable[str | None]) -> str | None:
     return au.ai_tag(licensing.joined(au.tag_licenses(tag) for tag in tags)) if tags else None
 
 
+def _encode(src: Path, dst: Path, fmt: str, quality: str, ai_generated: bool | str) -> None:
+    if ffmpeg_path():
+        _encode_ffmpeg(src, dst, fmt, _EXPORT[fmt], quality, ai_generated)
+    else:
+        _encode_soundfile(src, dst, fmt, ai_generated)
+
+
 def _encode_ffmpeg(
     src: Path, dst: Path, fmt: str, spec: dict[str, Any], quality: str, ai_generated: bool | str
 ) -> None:
@@ -933,16 +976,18 @@ def _encode_soundfile(src: Path, dst: Path, fmt: str, ai_generated: bool | str) 
         raise EngineError(
             "not_ready", t("media.no_ffmpeg"), f"ffmpeg was not found and {fmt} cannot be written without it"
         )
-    data, sr = sf.read(src, dtype="float32", always_2d=True)
     sub = {"wav": "PCM_16", "flac": "PCM_16", "aiff": "PCM_16"}.get(fmt)
-    try:
-        with sf.SoundFile(dst, "w", sr, data.shape[1], sub, format=kinds[fmt]) as out:
-            if tag := au.tag_text(ai_generated):
-                out.comment = tag
-            out.write(data)
-    except sf.LibsndfileError as exc:
-        au.no_room(dst, data.size * 2, exc)
-        raise
+    dst.open("wb").close()  # libsndfile does not say why the system refuses a file
+    with sf.SoundFile(src) as sound:
+        try:
+            with sf.SoundFile(dst, "w", sound.samplerate, sound.channels, sub, format=kinds[fmt]) as out:
+                if tag := au.tag_text(ai_generated):
+                    out.comment = tag
+                for stretch in sound.blocks(2**18, dtype="float32", always_2d=True):
+                    out.write(stretch)
+        except sf.LibsndfileError as exc:
+            au.no_room(dst, sound.frames * sound.channels * 2, exc)
+            raise EngineError("bad_request", t("media.save_failed", format=fmt.upper()), str(exc)) from exc
 
 
 @method("audio.export")
@@ -950,9 +995,6 @@ def audio_export(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
     path = _check_file(params.get("path"))
     licensing.check_file(path)
     return export(path, params.get("format"), params.get("dest"), params.get("quality") or "standard")
-
-
-PLAY_DIR = "play"  # <data>/tmp/play: playback WAVs of results saved in another format (tmp is emptied at start)
 
 
 def output_format(params: dict[str, Any], key: str = "output_format") -> str:
@@ -975,52 +1017,80 @@ def output_format(params: dict[str, Any], key: str = "output_format") -> str:
 EDIT_PREFIX = "edit_"  # of the results of Edit; "redub_" until 0.13
 
 
+class Made(NamedTuple):
+    """The files of a result whose sound does not have its name yet: ``naming.give_first`` makes ``file`` ``path``."""
+
+    file: Path
+    path: Path
+    path_play: Path
+    format: str
+
+    def discard(self) -> None:
+        """Blocking, never raises."""
+        for file in {self.file, self.path_play} - {self.path}:
+            with contextlib.suppress(OSError):
+                file.unlink()
+
+
+def make_result(
+    data: config.DataDir,
+    name: str,
+    track: np.ndarray | Iterable[np.ndarray],
+    sr: int,
+    fmt: str,
+    ai_generated: bool | str = True,
+    or_wav: bool = False,
+) -> Made:
+    """Blocking, not while ``naming.LOCK`` is held: the encoder takes its time. Makes the result ``name``, of
+    ``naming.take``. The app plays WAV only, so another ``fmt`` also gets a playback WAV in ``<data>/tmp/play/``. When
+    the encoder fails, this raises, or the sound is kept as WAV with ``or_wav``. It leaves nothing when it raises."""
+    path = data.outputs / f"{name}.{_EXPORT[fmt]['ext']}"
+    made = Made(naming.temporary(path), path, path if fmt == "wav" else data.tmp / PLAY_DIR / f"{name}.wav", fmt)
+    data.outputs.mkdir(parents=True, exist_ok=True)
+    try:
+        if fmt == "wav":
+            au.write_wav(made.file, track, sr, ai_generated)
+            return made
+        au.write_wav(made.path_play, track, sr, ai_generated)
+        try:
+            _encode(made.path_play, made.file, fmt, "high", ai_generated)
+        except EngineError as exc:
+            if not or_wav:
+                raise
+            log.warning("saving %s as %s failed (%s): keeping it as WAV", name, fmt, exc.message)
+            made.file.unlink(missing_ok=True)
+            path = path.with_suffix(".wav")
+            made = Made(naming.temporary(path), path, made.path_play, "wav")
+            shutil.copyfile(made.path_play, made.file)
+        made.path_play.touch()  # written before ``file``, it would count as older
+    except BaseException:
+        made.discard()
+        raise
+    return made
+
+
 def save_result(
     data: config.DataDir,
     track: np.ndarray,
     sr: int,
     prefix: str,
     fmt: str,
-    also_free: tuple[str, ...] = (),
     ai_generated: bool | str = True,
 ) -> dict[str, Any]:
-    """The app plays WAV only, so another ``fmt`` also gets a playback WAV in ``<data>/tmp/play/``. ``also_free``: other
-    extensions the name must be free for. If the encoder fails, the result is kept as WAV (``format`` says so)."""
-    ext = _EXPORT[fmt]["ext"]
-    play_dir = data.tmp / PLAY_DIR
-    stamp = time.strftime("%Y%m%d_%H%M%S")
-    name, n = f"{prefix}{stamp}", 1
-
-    def taken(nm: str) -> bool:
-        return (
-            any((data.outputs / f"{nm}.{e}").exists() for e in (ext, *also_free)) or (play_dir / f"{nm}.wav").exists()
-        )
-
-    while taken(name):
-        n += 1
-        name = f"{prefix}{stamp}_{n}"
-    data.outputs.mkdir(parents=True, exist_ok=True)
-    path = data.outputs / f"{name}.{ext}"
-    if fmt == "wav":
-        au.write_wav(path, track, sr, ai_generated)
-        return {"path": path, "path_play": path, "format": "wav"}
-    play = play_dir / f"{name}.wav"
-    au.write_wav(play, track, sr, ai_generated)
-    try:
-        export(play, fmt, path, "high", ai_generated)
-    except aio.Stopped:
-        play.unlink(missing_ok=True)
-        raise
-    except EngineError as exc:
-        log.warning("saving %s as %s failed (%s): keeping it as WAV", name, fmt, exc.message)
-        path = data.outputs / f"{name}.wav"
-        while path.exists():
-            n += 1
-            path = data.outputs / f"{prefix}{stamp}_{n}.wav"
-        shutil.copyfile(play, path)
-        return {"path": path, "path_play": play, "format": "wav"}
-    play.touch()  # written before ``path``, it would count as older
-    return {"path": path, "path_play": play, "format": fmt}
+    """Blocking. As ``make_result``, with a name of its own at once: a result of Speak and Edit is kept also when its
+    record cannot be written. If the encoder fails, the result is kept as WAV (``format`` says so)."""
+    while True:
+        made = make_result(data, naming.take(data, prefix), track, sr, fmt, ai_generated, or_wav=True)
+        try:
+            with naming.LOCK:
+                naming.give_first(made.file, made.path)
+        except FileExistsError:
+            made.discard()
+        except OSError:
+            made.discard()
+            raise
+        else:
+            return {"path": made.path, "path_play": made.path_play, "format": made.format}
 
 
 def _inside(path: str | Path, folder: str | Path) -> bool:
@@ -1028,11 +1098,40 @@ def _inside(path: str | Path, folder: str | Path) -> bool:
     return pathcheck.within(path, folder) and not pathcheck.same(path, folder)
 
 
-def delete_outputs(data: config.DataDir, paths: list[Any]) -> dict[str, Any]:
+def _of_one_result(data: config.DataDir, path: Path) -> list[Path]:
+    """``path`` and the files that go with it, by the names that the folder has: a Redub of a video saves its audio and
+    video under one name, and every result has a .result.json sidecar."""
+    from . import results
+
+    if not pathcheck.within(path.parent, data.outputs):
+        return [path]
+    try:
+        files = list(path.parent.iterdir())
+    except OSError:
+        return [path]
+    names, stem = {file.name for file in files}, results.stem_of(path)
+
+    def found_by(name: str, file: Path) -> bool:
+        """Windows and macOS find ``file`` by another case of its name too. A file of that very name is another one."""
+        if file.name == name:
+            return True
+        if name in names or file.name.casefold() != name.casefold():
+            return False
+        return pathcheck.same(file, file.with_name(name))
+
+    asked = [file for file in files if found_by(path.name, file)] or [path]
+    beside = [file for file in files if found_by(stem + file.name[len(results.stem_of(file)) :], file)]
+    return asked + [file for file in beside if file.is_file()]
+
+
+def delete_outputs(ctx: Any, paths: list[Any]) -> dict[str, Any]:
     """Delete files in ``<data>/outputs`` and ``<data>/tmp/play`` only: one path outside them refuses the whole request
     (``bad_request``). A file already gone is not an error."""
+    from . import parts, results
+
+    data = config.data_dir(ctx)
     allowed = (data.outputs, data.tmp / PLAY_DIR)
-    checked: list[Path] = []
+    named: list[Path] = []
     for p in paths:
         if not isinstance(p, str) or not p or not Path(p).is_absolute():
             raise EngineError("bad_request", "'path' must be an absolute file path")
@@ -1041,27 +1140,21 @@ def delete_outputs(data: config.DataDir, paths: list[Any]) -> dict[str, Any]:
             raise EngineError("bad_request", t("media.only_results"), f"not a result: {real}")
         if real.is_dir():
             raise EngineError("bad_request", "'path' must be a file, not a folder")
-        checked.append(real)
-        # A Redub of a video saves its audio and video under one name, and every result has a .result.json sidecar: they
-        # are one result and go together.
-        if _inside(real, data.outputs):
-            stem = real.stem
-            try:
-                for sib in real.parent.iterdir():
-                    same = sib.stem == stem or sib.name == stem + ".result.json"
-                    if same and sib.is_file() and _inside(sib, data.outputs):
-                        checked.append(pathcheck.full(sib))
-            except OSError:
-                pass
+        named.append(real)
     deleted: list[Path] = []
-    for real in dict.fromkeys(checked):
-        try:
-            real.unlink()
-            deleted.append(real)
-        except FileNotFoundError:
-            pass
-        except OSError as exc:
-            raise EngineError("internal", t("media.delete_failed"), str(exc)) from exc
+    try:
+        with parts.deleting(data, named, deleted):
+            for real in dict.fromkeys([file for path in named for file in _of_one_result(data, path)]):
+                try:
+                    naming.delete(real)
+                    deleted.append(real)
+                except FileNotFoundError:
+                    pass
+                except OSError as exc:
+                    raise EngineError("internal", t("media.delete_failed"), str(exc)) from exc
+    finally:
+        if gone := results.as_listed(data, deleted):
+            ctx.emit("outputs.deleted", {"paths": gone})
     return {"deleted": deleted}
 
 
@@ -1070,4 +1163,4 @@ def outputs_delete(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
     paths = [params.get("path")]
     if params.get("path_play") not in (None, ""):
         paths.append(params.get("path_play"))
-    return delete_outputs(config.data_dir(ctx), paths)
+    return delete_outputs(ctx, paths)

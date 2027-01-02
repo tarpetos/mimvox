@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from . import components, config
+from . import components, config, pathcheck
 from .rvc import CONVERTING
 from .timing import TIMING
 from .workerproc import WorkerCanceled, WorkerClient, WorkerDied, WorkerError, child_env, for_want_of_memory, isolated
@@ -38,8 +38,12 @@ def model_dir(runtime: dict[str, Any], data_root: str | Path) -> Path:
 def installed(runtime: dict[str, Any], data_root: str | Path, honor_off: bool = True) -> bool:
     if honor_off and components.off("native_accent"):
         return False
+    return all(file.is_file() for file in _files(runtime, data_root))
+
+
+def _files(runtime: dict[str, Any], data_root: str | Path) -> list[Path]:
     model = model_dir(runtime, data_root)
-    return (model / STAMP).is_file() and (model / MODEL).is_file()
+    return [model / STAMP, model / MODEL]
 
 
 class ZsvcWorker:
@@ -247,16 +251,29 @@ _TEAM: ZsvcTeam | None = None
 _TURN: asyncio.Lock | None = None
 
 
+def available(runtime: dict[str, Any], data_root: str | Path, together: bool = False) -> bool:
+    """With the process that hosts it."""
+    from .backends.omnivoice import core_installed
+
+    worker = _TEAM if together else _WORKER
+    return installed(runtime, data_root) and (worker is not None or core_installed(runtime))
+
+
+def there(runtime: dict[str, Any], data_root: str | Path) -> bool:
+    """As ``available``, turned off or not. Raises when the system does not let the engine look."""
+    from .backends.omnivoice import omnivoice_python
+
+    return all(pathcheck.is_file(file) for file in (*_files(runtime, data_root), omnivoice_python(runtime)))
+
+
 def get(runtime: dict[str, Any], data_root: str | Path, together: bool = False) -> ZsvcWorker | None:
     """``together``: the one for a speech model that takes several blocks at once."""
     global _WORKER, _TEAM
-    if not installed(runtime, data_root):
+    if not available(runtime, data_root, together):
         return None
     if (_TEAM if together else _WORKER) is None:
-        from .backends.omnivoice import OMNIVOICE, core_installed, omnivoice_python
+        from .backends.omnivoice import OMNIVOICE, omnivoice_python
 
-        if not core_installed(runtime):
-            return None
         if together:
             python, device = omnivoice_python(runtime), config.torch_device(runtime)
             _TEAM = ZsvcTeam(model_dir(runtime, data_root), python, device)

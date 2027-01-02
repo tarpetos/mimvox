@@ -23,6 +23,8 @@ use mimvox_license::cloud::train_units;
 pub(in crate::ui) mod to_cloud;
 pub(in crate::ui) mod turn;
 
+/// How long quitting waits at most for the engine to store the last changes of parts.
+const QUIT_S: f64 = 2.0;
 const EPOCH_MIN: u32 = 25;
 const EPOCH_MAX: u32 = 1000;
 const EPOCH_STEP: u32 = 25;
@@ -138,6 +140,8 @@ pub struct TrainState {
     pub close_note: Option<Said>,
     /// Carried out when the event settles: the shell owns the `Tx` that can quit.
     pub(crate) quit_requested: bool,
+    /// See [`quit_waits_until`].
+    quit_by: Option<f64>,
     pub note: Option<Said>,
     pending: HashMap<u64, Tag>,
     /// How often the first list of voices was asked for since it failed.
@@ -182,6 +186,7 @@ impl Default for TrainState {
             close: CloseDialog::Hidden,
             close_note: None,
             quit_requested: false,
+            quit_by: None,
             note: None,
             pending: HashMap::new(),
             list_tries: 0,
@@ -348,13 +353,15 @@ pub fn on_close(s: &mut AppState, tx: &mut Tx) {
         }
         return;
     }
-    quit_now(s, tx);
+    s.train.quit_requested = true;
+    take_quit(s, tx);
 }
 
 /// Only asks the engine to exit: waiting here froze the window and Windows painted it white; `main` waits instead.
 fn quit_now(s: &mut AppState, tx: &mut Tx) {
     super::stats::write();
     turn::closing(s);
+    super::parts::keep_unsent(s);
     super::queue::save_now(s);
     super::api::save_line_now(s);
     if let Some(c) = super::api::detach(s) {
@@ -380,12 +387,23 @@ pub fn finish_closing() {
 }
 
 pub fn take_quit(s: &mut AppState, tx: &mut Tx) -> bool {
-    if s.train.quit_requested {
-        s.train.quit_requested = false;
-        quit_now(s, tx);
-        return true;
+    if !s.train.quit_requested {
+        return false;
     }
-    false
+    if let Some(due) = quit_waits_until(s) {
+        tx.wake_at(due);
+        return false;
+    }
+    // The request stays: Rune still runs the updates that wait, and nothing may start in them.
+    quit_now(s, tx);
+    true
+}
+
+/// When the app quits at the latest, as long as the engine still stores the last changes of parts.
+pub(super) fn quit_waits_until(s: &mut AppState) -> Option<f64> {
+    let now = shell::clock_now(s);
+    let by = *s.train.quit_by.get_or_insert(now + QUIT_S);
+    (!super::parts::store(s) && !rune::quitting() && now + 1e-3 < by).then_some(by)
 }
 
 fn level_ok(level: &str) -> bool {

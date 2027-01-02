@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 import soundfile as sf
-from mimvox_engine import aio, backends, block, config, licensing, normox, reflang, rvc, server, tts, zsvc
+from mimvox_engine import backends, block, config, licensing, normox, reflang, rvc, server, tts, zsvc
 from mimvox_engine.backends import SynthParams, clone, omnivoice_text
 from test_book import Backend
 
@@ -71,8 +71,6 @@ def run(tmp_path, monkeypatch):
     monkeypatch.setattr(tts, "WATCHERS", set())
     monkeypatch.setattr(block, "_FOLLOWED", [None])
     monkeypatch.setattr(block, "_TOLD", [None])
-    monkeypatch.setattr(aio, "_loop", None)
-    monkeypatch.setattr(aio, "_loop_thread", None)
 
     def go(body):
         async def main():

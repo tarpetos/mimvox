@@ -1,8 +1,11 @@
 import base64
 import errno
+import itertools
 import os
 import zipfile
 from pathlib import Path
+
+import pytest
 
 JPEG = b"\xff\xd8\xff\xe0" + b"JFIF-test-jpeg" * 10
 PNG = b"\x89PNG\r\n\x1a\n" + b"test-png" * 10
@@ -188,7 +191,7 @@ def disk_fills(monkeypatch, marker, room=8):
 
     def opened(self, mode="r", *args, **kwargs):
         handle = real(self, mode, *args, **kwargs)
-        return FullDisk(handle, room) if "w" in mode and marker in self.name else handle
+        return FullDisk(handle, room) if {"w", "x"} & set(mode) and marker in self.name else handle
 
     monkeypatch.setattr(Path, "open", opened)
 
@@ -205,3 +208,19 @@ def h264_encoder():
     have = media._ffmpeg_lists()[2]
     own = ("h264_videotoolbox",) if sys.platform == "darwin" else ()
     return next((n for n in ("libx264", *own) if n in have), None) if "aac" in have else None
+
+
+SUBSETS = list(itertools.product([False, True], repeat=3))
+SOME_READINGS = pytest.mark.parametrize("refused", SUBSETS, ids=str)
+
+
+def refuse_readings(monkeypatch, path, refused, why=errno.EIO):
+    """The system refuses those of the next readings of the file at ``path`` that ``refused`` says."""
+    real, left = Path.open, iter(refused)
+
+    def opened(self, *args, **kwargs):
+        if self == path and next(left, False):
+            raise OSError(why, os.strerror(why), str(path))
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", opened)

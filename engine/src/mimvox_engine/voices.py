@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 import shutil
 import threading
@@ -8,7 +9,7 @@ import time
 import unicodedata
 from collections.abc import Callable, Iterable
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 import soundfile as sf
 
@@ -17,6 +18,9 @@ from . import audio_util as au
 from .i18n import t
 from .registry import Context, EngineError, method
 
+log = logging.getLogger("mimvox.voices")
+
+_NAME_MAX = 80  # characters
 _LOCK = threading.RLock()
 _DURATIONS: dict[tuple[Path, int, int], float] = {}
 
@@ -226,25 +230,32 @@ def _kept_origin(data: config.DataDir, path: Path) -> tuple[bool, str | None]:
         meta = read_meta(data, vid)
     except EngineError:
         return True, None
-    recordings = store._load_meta(vdir)
+    recordings = _recordings(vdir)
     if part := _PART_COPY.fullmatch(name):
-        return True, part_origin(recordings["parts"].get(part[1], {}))
+        return True, part_origin(recordings.kept["parts"].get(part[1], {})) if recordings.kept else None
     if name == store.MEDIA_POOL:
-        pool = recordings.get("media")
+        pool = recordings.kept.get("media")
         return True, _text(pool.get("designed_by")) if isinstance(pool, dict) else None
     if name not in (SAMPLE, MODEL) and not _LANGUAGE_CLIP.fullmatch(name):
         return False, None
+    return True, _file_origin(data, vid, meta, recordings, name)
+
+
+def _file_origin(
+    data: config.DataDir, voice_id: str, meta: dict[str, Any], recordings: Recordings, name: str
+) -> str | None:
+    """Blocking. What the voice knows of its sample, a language clip or its model; None for nothing."""
     if name in _names(meta, "origin_unread"):
-        return True, None
+        return None
     if clip := _LANGUAGE_CLIP.fullmatch(name):
-        return True, _text(_clip_origins(meta).get(clip[1]))
+        return _text(_clip_origins(meta).get(clip[1]))
     known = _text(meta.get(_ORIGIN_KEYS[name]))
     if known is None and name == SAMPLE:
-        reference = recordings.get("reference")
+        reference = recordings.kept.get("reference")
         from_media = isinstance(reference, dict) and reference.get("source") == "media"
-        if from_media or origin_unknown(data, vid, meta):
-            return True, None
-    return True, known or licensing.RECORDED
+        if from_media or _origin_unknown(data, voice_id, meta, recordings):
+            return None
+    return known or licensing.RECORDED
 
 
 def _text(value: Any) -> str | None:
@@ -328,39 +339,73 @@ def part_fields(designed_by: str | None) -> dict[str, Any]:
     return {"designed_by": designed_by} if designed_by != licensing.RECORDED else {}
 
 
-def part_origins(vdir: Path) -> list[str | None]:
-    """Blocking."""
+class Recordings(NamedTuple):
+    """What one reading tells of the recordings of a voice."""
+
+    origins: list[str | None]  # of each one; None for all when the system does not let it be read
+    kept: dict[str, Any]  # nothing then
+
+
+def _recordings(vdir: Path) -> Recordings:
+    """Blocking. A second reading can tell something else: what belongs together is judged on one."""
     from .dataset import store
 
-    parts = store._load_meta(vdir)["parts"]
-    return [part_origin(parts.get(str(n), {})) for n in store._existing_parts(vdir)]
+    there: list[int] | None = None
+    try:
+        there = store._existing_parts(vdir)
+        return _told(there, store._load_meta(vdir))
+    except OSError as exc:
+        log.warning("cannot tell where the recordings in %s come from: %s", vdir, exc)
+        return Recordings([None] if there is None else [None for _ in there], {})
 
 
-def not_commercial(data: config.DataDir, voice_id: str, meta: dict[str, Any]) -> bool:
-    """Blocking. Its sample, a language clip, a recording or what its model learned from is known not to be."""
+def _told(there: list[int], kept: dict[str, Any]) -> Recordings:
+    return Recordings([part_origin(kept["parts"].get(str(n), {})) for n in there], kept)
+
+
+def part_origins(vdir: Path) -> list[str | None]:
+    """Blocking. None for all recordings when nobody can read what is kept of them."""
+    return _recordings(vdir).origins
+
+
+class Judgment(NamedTuple):
+    not_commercial: bool  # known of its sample, a language clip, a recording or what its model learned from
+    origin_unknown: bool
+
+
+def judge(data: config.DataDir, voice_id: str, meta: dict[str, Any]) -> Judgment:
+    """Blocking. ``meta``: its ``voice.json``."""
+    recordings = _recordings(data.voice(voice_id))
     made_by = [
         *(meta.get(key) for key in _ORIGIN_KEYS.values()),
         *_clip_origins(meta).values(),
-        *part_origins(data.voice(voice_id)),
+        *recordings.origins,
     ]
-    return any(licensing.not_commercial(o) for o in made_by)
+    return Judgment(
+        any(licensing.not_commercial(o) for o in made_by), _origin_unknown(data, voice_id, meta, recordings)
+    )
 
 
-def origin_unknown(data: config.DataDir, voice_id: str, meta: dict[str, Any]) -> bool:
+def _origin_unknown(data: config.DataDir, voice_id: str, meta: dict[str, Any], recordings: Recordings) -> bool:
     """Blocking. The tags of something it is made from could not be read, or it is from before ``designed_by`` and
     nothing shows that the user recorded it."""
-    from .dataset import store
-
-    vdir = data.voice(voice_id)
-    if _names(meta, "origin_unread") or None in part_origins(vdir):
+    if _names(meta, "origin_unread") or None in recordings.origins:
         return True
     return (
         _text(meta.get("designed_by")) is None
         and not _recorded(meta)
-        and data.reference(voice_id).is_file()
-        and not store._existing_parts(vdir)
-        and not isinstance(store._load_meta(vdir).get("reference"), dict)
+        and _may_be_there(data.reference(voice_id))
+        and not recordings.origins
+        and not isinstance(recordings.kept.get("reference"), dict)
     )
+
+
+def _may_be_there(path: Path) -> bool:
+    """Blocking. True also for a file that the system does not let the engine look at."""
+    try:
+        return pathcheck.is_file(path)
+    except OSError:
+        return True
 
 
 def _recorded(meta: dict[str, Any]) -> bool:
@@ -370,14 +415,14 @@ def _recorded(meta: dict[str, Any]) -> bool:
 
 def exported_origin(data: config.DataDir, voice_id: str, meta: dict[str, Any]) -> None:
     """Blocking. Adds to the ``voice.json`` of a bundle what only the recordings tell, which stay here."""
-    origins = part_origins(data.voice(voice_id))
-    found = shared_origin(origins)
+    recordings = _recordings(data.voice(voice_id))
+    found = shared_origin(recordings.origins)
     if found is None:
         _list_name(meta, "origin_unread", RECORDINGS, True)
     elif licensing.not_commercial(found):
         meta[_ORIGIN_KEYS[RECORDINGS]] = found
-    if origins and "designed_by" not in meta and not _recorded(meta):
-        kept = _kept_origin(data, data.reference(voice_id))[1]
+    if recordings.origins and "designed_by" not in meta and not _recorded(meta):
+        kept = _file_origin(data, voice_id, meta, recordings, SAMPLE)
         if kept == licensing.RECORDED:
             meta["designed_by"] = kept
 
@@ -386,15 +431,16 @@ def _answer_origin(data: config.DataDir, meta: dict[str, Any], designed_by: str)
     """The user's answer for all that is not known about the voice, and all that an earlier answer told."""
     from .dataset import store
 
-    vdir = data.voice(meta["id"])
-    recordings = store._load_meta(vdir)
-    media_pool = recordings.get("media")
-    sources = [*recordings["parts"].values(), *([media_pool] if isinstance(media_pool, dict) else [])]
+    voice_id, vdir = meta["id"], data.voice(meta["id"])
+    recordings = _told(store._existing_parts(vdir), store._load_meta(vdir))
+    media_pool = recordings.kept.get("media")
+    sources = [*recordings.kept["parts"].values(), *([media_pool] if isinstance(media_pool, dict) else [])]
     told = _names(meta, "designed_by_user")
-    if not told and not any(x.get("designed_by_user") for x in sources) and not origin_unknown(data, meta["id"], meta):
+    asked = _origin_unknown(data, voice_id, meta, recordings)
+    if not told and not any(x.get("designed_by_user") for x in sources) and not asked:
         raise EngineError("bad_request", "'designed_by' is only for a voice with origin_unknown")
-    clips = [p for p in vdir.glob("reference*.wav") if p.name == SAMPLE or _LANGUAGE_CLIP.fullmatch(p.name)]
-    unknown = [p.name for p in clips if _kept_origin(data, p)[1] is None]
+    clips = [p.name for p in vdir.glob("reference*.wav") if p.name == SAMPLE or _LANGUAGE_CLIP.fullmatch(p.name)]
+    unknown = [name for name in clips if _file_origin(data, voice_id, meta, recordings, name) is None]
     names = {*told, *_names(meta, "origin_unread"), *unknown}
     for name in names:
         if name in _ORIGIN_KEYS or _LANGUAGE_CLIP.fullmatch(name):
@@ -406,22 +452,40 @@ def _answer_origin(data: config.DataDir, meta: dict[str, Any], designed_by: str)
             x.pop("origin_unread", None)
             x.update(designed_by=designed_by, designed_by_user=True)
     if sources:
-        store._save_meta(vdir, recordings)
+        store._save_meta(vdir, recordings.kept)
+
+
+def in_a_line(*names: object) -> str:
+    """The first of ``names`` that has something to read, as a sentence takes it: one from a bundle or a record can hold
+    line breaks and have any length."""
+    lines = (" ".join(name.split()) for name in names if isinstance(name, str))
+    line = next(filter(None, lines), "")
+    return line if len(line) <= _NAME_MAX else line[:_NAME_MAX].rstrip() + "…"
+
+
+def check_origin(data: config.DataDir, voice_id: str) -> None:
+    """Blocking. Refuses, in Commercial mode, a voice known not to be commercial, and one whose origin nobody has
+    told."""
+    if not licensing.commercial():
+        return
+    meta = read_meta(data, voice_id)
+    judgment = judge(data, voice_id, meta)
+    if judgment.not_commercial:
+        raise EngineError("bad_request", t("license.voice"), reason="personal_voice")
+    if judgment.origin_unknown:
+        raise origin_question(voice_id, meta)
+
+
+def origin_question(voice_id: str, meta: dict[str, Any]) -> EngineError:
+    """The refusal after which the app asks where the voice comes from."""
+    said = t("voices.origin_unknown", voice=in_a_line(meta.get("name"), voice_id))
+    return EngineError("bad_request", said, voice_id, reason="voice_origin_unknown")
 
 
 async def check_commercial(data: config.DataDir, voice_id: str) -> None:
-    """Refuses, in Commercial mode, a voice known not to be commercial, and one whose origin nobody has told."""
-
-    def check() -> None:
-        meta = read_meta(data, voice_id)
-        if not_commercial(data, voice_id, meta):
-            raise EngineError("bad_request", t("license.voice"), reason="personal_voice")
-        if origin_unknown(data, voice_id, meta):
-            said = t("voices.origin_unknown", voice=meta.get("name") or voice_id)
-            raise EngineError("bad_request", said, voice_id, reason="voice_origin_unknown")
-
+    """As ``check_origin``."""
     if licensing.commercial():
-        await aio.run_io(check)
+        await aio.run_io(check_origin, data, voice_id)
 
 
 def paused_training(meta: dict[str, Any]) -> dict[str, Any] | None:
@@ -470,6 +534,7 @@ def describe(data: config.DataDir, voice_id: str) -> dict[str, Any]:
     parts = sorted((vdir / "dataset").glob("part*.wav"))
     pth, _ = data.rvc_model(voice_id)
     trained = pth.is_file()
+    judgment = judge(data, voice_id, meta)
     return {
         "id": meta["id"],
         "name": meta.get("name", voice_id),
@@ -485,8 +550,8 @@ def describe(data: config.DataDir, voice_id: str) -> dict[str, Any]:
         "references": _language_references(vdir),
         "book": meta.get("book"),
         "book_role": meta.get("book_role"),
-        "not_commercial": not_commercial(data, voice_id, meta),
-        "origin_unknown": origin_unknown(data, voice_id, meta),
+        "not_commercial": judgment.not_commercial,
+        "origin_unknown": judgment.origin_unknown,
         "designed": _text(meta.get("designed_by")) not in (None, licensing.RECORDED),
         **_reference_languages(vdir),
     }
@@ -519,7 +584,7 @@ def _clean_name(params: dict[str, Any]) -> str:
     name = params.get("name")
     if not isinstance(name, str) or not name.strip():
         raise EngineError("bad_request", "'name' must be a non-empty string")
-    return name.strip()[:80]
+    return name.strip()[:_NAME_MAX]
 
 
 def _clean_language(params: dict[str, Any]) -> str:

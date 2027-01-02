@@ -190,6 +190,11 @@
               "more": "results#find"
             },
             {
+              "sel": "~parts\\d+",
+              "what": "Opens the parts of the result, to make a single one again. Where it has none, the reason is beside it.",
+              "more": "results#parts"
+            },
+            {
               "sel": "~trash-take\\d+",
               "what": "Deletes the result. It asks first.",
               "go": "speak-delete"
@@ -1299,6 +1304,9 @@
         680,
         276,
         38
+      ],
+      "ignore": [
+        "play\\d+"
       ],
       "groups": [
         {

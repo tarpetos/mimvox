@@ -4,6 +4,7 @@ import json
 import logging
 import re
 import threading
+import time
 from pathlib import Path
 from typing import Any
 
@@ -92,15 +93,30 @@ def _meta_path(vdir: str | Path) -> Path:
     return _ddir(vdir) / "meta.json"
 
 
+def _read_list(path: Path) -> str:
+    for wait_s in (0.01, 0.02, 0.04):  # Windows denies it while another program replaces it; callers hold locks
+        try:
+            return path.read_text(encoding="utf-8")
+        except PermissionError:
+            time.sleep(wait_s)
+    return path.read_text(encoding="utf-8")
+
+
 def _load_meta(vdir: str | Path) -> dict[str, Any]:
+    """When it is damaged, nobody knows where the recordings come from. Raises when the system does not let it or the
+    recordings be looked at: read it before anything is written, or what it holds is lost."""
+    there = _existing_parts(vdir)
     try:
-        with _meta_path(vdir).open(encoding="utf-8") as f:
-            meta = json.load(f)
-        if isinstance(meta, dict) and isinstance(meta.get("parts"), dict):
-            return meta
-    except (OSError, ValueError):
-        pass
-    return {"version": 1, "parts": {}}
+        meta = json.loads(_read_list(_meta_path(vdir)))
+    except FileNotFoundError:
+        return {"version": 1, "parts": {}}
+    except (ValueError, RecursionError) as exc:
+        log.warning("%s is damaged: %s", _meta_path(vdir), exc)
+        meta = None
+    parts = meta.get("parts") if isinstance(meta, dict) else None
+    if isinstance(parts, dict) and all(isinstance(info, dict) for info in parts.values()):
+        return meta
+    return {"version": 1, "parts": {str(n): voices.part_fields(None) for n in there}}
 
 
 def _save_meta(vdir: str | Path, meta: dict[str, Any]) -> None:
@@ -115,7 +131,7 @@ def _save_meta(vdir: str | Path, meta: dict[str, Any]) -> None:
 def _existing_parts(vdir: str | Path) -> list[int]:
     try:
         names = [p.name for p in _ddir(vdir).iterdir()]
-    except OSError:
+    except (FileNotFoundError, NotADirectoryError):
         return []
     return sorted(int(m.group(1)) for n in names if (m := _PART_RE.match(n)))
 
@@ -306,14 +322,22 @@ def _analyze_stored(vdir: str | Path, n: int) -> dict[str, Any]:
     }
 
 
-def _summary(vdir: str | Path, meta: dict[str, Any]) -> dict[str, Any]:
+def _measure_new(vdir: str | Path, meta: dict[str, Any]) -> bool:
+    """Those that ``meta`` has no verdict on. True when it changed."""
     changed = False
+    for n in _existing_parts(vdir):
+        info = meta["parts"].setdefault(str(n), {})
+        if "verdict" not in info:
+            info.update(_analyze_stored(vdir, n))
+            changed = True
+    return changed
+
+
+def _summary(vdir: str | Path, meta: dict[str, Any]) -> dict[str, Any]:
+    changed = _measure_new(vdir, meta)
     parts = []
     for n in _existing_parts(vdir):
-        info = meta["parts"].get(str(n))
-        if info is None:
-            info = meta["parts"][str(n)] = _analyze_stored(vdir, n)
-            changed = True
+        info = meta["parts"][str(n)]
         try:
             dur = sf.info(_part_path(vdir, n)).duration
         except Exception:
@@ -419,7 +443,8 @@ def dataset_add(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
     with _LOCK:
         if params.get("start_over") is True:
             _start_over(vdir, params.get("language"))
-        elif isinstance(params.get("language"), str):
+        meta = _load_meta(vdir)
+        if isinstance(params.get("language"), str):
             _set_language(vdir, params["language"])
         _ddir(vdir).mkdir(parents=True, exist_ok=True)
         write_wav(_part_path(vdir, n), y, sr, voices.copy_tag(origin))
@@ -428,7 +453,6 @@ def dataset_add(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
         if cleaned is not None:
             _clean_path(vdir, n).parent.mkdir(exist_ok=True)
             write_wav(_clean_path(vdir, n), cleaned, sr, voices.copy_tag(origin))
-        meta = _load_meta(vdir)
         others = {k: v for k, v in meta["parts"].items() if k != str(n)}
         meta["parts"][str(n)] = {
             "verdict": verdict,
@@ -579,10 +603,10 @@ def dataset_remove(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
     vdir = _voice_dir(ctx, params)
     n = _part_index(params)
     with _LOCK:
+        meta = _load_meta(vdir)
         _part_path(vdir, n).unlink(missing_ok=True)
         _original_path(vdir, n).unlink(missing_ok=True)
         _clean_path(vdir, n).unlink(missing_ok=True)
-        meta = _load_meta(vdir)
         meta["parts"].pop(str(n), None)
         _refresh_reference(vdir, meta, changed_part=n)
         _save_meta(vdir, meta)

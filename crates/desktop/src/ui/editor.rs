@@ -504,6 +504,13 @@ pub(super) fn fetching_mix(s: &AppState) -> bool {
     s.redub.editor.asked.as_ref().is_some_and(|a| a.play)
 }
 
+/// Another sound was pressed since.
+pub(super) fn forget_play(s: &mut AppState) {
+    if let Some(asked) = &mut editor(s).asked {
+        asked.play = false;
+    }
+}
+
 fn toggle_play(s: &mut AppState) {
     listen(s, Heard::Mix);
 }
@@ -535,7 +542,11 @@ fn listen(s: &mut AppState, what: Heard) {
         _ if e.head >= total - 0.05 => e.head = 0.0,
         _ => {}
     }
-    if e.fresh().is_some() { play_from_head(s) } else { ask_preview(s, true) }
+    if e.fresh().is_some() {
+        return play_from_head(s);
+    }
+    super::parts::drop_play(s);
+    ask_preview(s, true);
 }
 
 fn play_picked(s: &mut AppState) {

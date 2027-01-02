@@ -1146,7 +1146,9 @@ pub fn scenes() -> &'static [super::Scene] {
         ("book-sent-waits", |s| super::book::scene_sent(s, queue::Phase::Starting)),
         ("book-no-card", |s| scene_no_card(s, super::book::scene_for_cloud)),
         ("book-no-card-begun", |s| scene_no_card(s, super::book::scene_begun_for_cloud)),
-        ("speak-where-text-short", |s| speak::scene_where_lacks(s, |s| s.speak.text = TextEdit::new("Hello there."))),
+        ("speak-where-text-short", |s| {
+            speak::scene_where_lacks(s, |s| s.speak.text.edit = TextEdit::new("Hello there."))
+        }),
         ("speak-where-personal", |s| speak::scene_where_lacks(s, |s| license::demo(s, true, false))),
         ("speak-where-origin", |s| speak::scene_where_lacks(s, |s| s.shell.voices[0].origin_unknown = true)),
         ("speak-where-no-voice", |s| speak::scene_where_lacks(s, |s| s.shell.active_voice = None)),
@@ -2012,11 +2014,11 @@ mod tests {
     fn a_new_version_of_the_text_asks_again() {
         let mut s = AppState::default();
         demo(&mut s);
-        let then: fn(&mut AppState) = |s| s.speak.guide = true;
+        let then: fn(&mut AppState) = |s| s.speak.text.guide = true;
         assert!(!agreed(&mut s, Kind::Speak, 1_120, then));
         s.shell.now += 1.0;
         answer(&mut s, true);
-        assert!(s.speak.guide, "what was asked for goes on");
+        assert!(s.speak.text.guide, "what was asked for goes on");
         assert!(agreed(&mut s, Kind::Speak, 1_120, then));
         s.cloud.prices.as_mut().unwrap().consent = 2;
         assert!(!agreed(&mut s, Kind::Speak, 1_120, then));

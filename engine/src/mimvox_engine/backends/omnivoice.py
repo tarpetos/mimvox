@@ -10,7 +10,7 @@ from collections import OrderedDict
 from pathlib import Path
 from typing import Any
 
-from .. import aio, components, config, gpu_fallback, marks
+from .. import aio, components, config, gpu_fallback, marks, pathcheck
 from ..i18n import t
 from ..registry import EngineError
 from ..workerproc import CardTaken, WorkerCanceled, WorkerClient, WorkerDied, WorkerError, child_env, isolated
@@ -179,6 +179,9 @@ class OmniVoiceBackend(CardBackend):
         self._runtime: dict[str, Any] | None = None
         self._absent = False
         self._paused = False
+
+    def installed(self, runtime: dict[str, Any], honor_off: bool = True) -> bool:
+        return installed(runtime, honor_off)
 
     def status(self) -> str:
         return "missing" if self.blocked() else self._status
@@ -475,10 +478,13 @@ class OmniVoiceBackend(CardBackend):
         self._warm.clear()
 
 
-def reference_for(reference: str | Path, lang: str) -> Path:
+def reference_for(reference: str | Path, lang: str, sure: bool = False) -> Path:
+    """The clip of the voice in ``lang``, else ``reference``. ``sure``: raises when the system does not let the engine
+    look whether there is one, which else counts as none."""
     reference = Path(reference)
     alt = reference.parent / f"reference_{(lang or '').lower()}.wav"
-    return alt if lang and alt.is_file() else reference
+    there = pathcheck.is_file if sure else Path.is_file
+    return alt if lang and there(alt) else reference
 
 
 def _sig(path: str | Path) -> tuple | None:

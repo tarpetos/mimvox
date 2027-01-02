@@ -1,5 +1,5 @@
 use super::books::{NewBook, Step};
-use super::jobs::Question;
+use super::jobs::{Again, Question};
 use super::{Ask, Away, Chapters, Item, Kind, Made, New, Phase, Status, Turn, jobs, listen, measure, models, rest};
 use crate::engine::path::FullPath;
 #[cfg(test)]
@@ -234,7 +234,7 @@ fn header(s: &AppState, p: Palette, clearable: bool) -> El {
         .on_press(|s| s.queue.set_paused(!s.queue.paused));
     let pause = if paused { pause } else { pause.help(t("queue.pause_help")) };
     let is_failed = |i: &Item| i.status == Status::Failed && i.away.is_none() && !i.is_refused();
-    let may_again = |i: &Item| is_failed(i) && jobs::not_again(s, i).is_none();
+    let may_again = |i: &Item| is_failed(i) && jobs::can_try_again(s, i);
     let failed = s.queue.items.iter().any(may_again);
     let again = Button::new(t("queue.retry_failed")).small().key("queue-try-failed").on_press(|s| {
         s.queue.asks = None;
@@ -811,7 +811,12 @@ fn job_row(s: &AppState, p: Palette, item: &Item, maker: &jobs::Maker) -> El {
                 .child(text(said).key(format!("queue-job-{id}")).font(ty::CAPTION).color(ink).wrap().shrink())
                 .children(why.map(|why| license::personal_note(p, format!("queue-personal{id}"), why))),
         );
-    let again = matches!(item.status, Status::Failed | Status::Stopped) || item.is_interrupted();
+    let ended = matches!(item.status, Status::Failed | Status::Stopped) || item.is_interrupted();
+    let again = match ended.then(|| jobs::again(s, item)) {
+        None | Some(Again::NotShown) => None,
+        Some(Again::Offered) => Some(retry_button(p, id, None)),
+        Some(Again::Refused(why)) => Some(retry_button(p, id, Some(why))),
+    };
     let end = match item.status {
         Status::Running => stop_button(p, id, move |s| ask_or_end(s, id)),
         _ => remove_button(s, p, item),
@@ -832,7 +837,7 @@ fn job_row(s: &AppState, p: Palette, item: &Item, maker: &jobs::Maker) -> El {
                 .children(part.map(|part| el().w(BOOK_BAR_W).child(progress_bar(p, Some(part)))))
                 .children(can_be_next(s, item).then(|| next_button(p, id)))
                 .children(buttons)
-                .children(again.then(|| retry_button(p, id, jobs::not_again(s, item))))
+                .children(again)
                 .children(maker.pauses.as_ref().and_then(|pauses| pause_or_resume(s, p, item, pauses)))
                 .children(rest::button(s, p, item))
                 .child(end),
@@ -2860,7 +2865,7 @@ mod tests {
         let was = rt.state.queue.items.clone();
         click(&mut rt, "queue-speak-2");
         let s = &rt.state;
-        assert_eq!((s.screen, s.speak.text.text.as_str()), (Screen::Speak, "A text that could not be made."));
+        assert_eq!((s.screen, s.speak.text.edit.text.as_str()), (Screen::Speak, "A text that could not be made."));
         assert_eq!((s.speak.model.as_str(), speak::language(s).as_str()), ("voxcpm", "pl"));
         assert_eq!((s.speak.speed, s.speak.quality), (1.2, crate::engine::protocol::Quality::Fast));
         assert_eq!(s.queue.items, was);

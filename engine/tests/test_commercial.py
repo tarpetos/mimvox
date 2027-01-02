@@ -1,4 +1,5 @@
 import asyncio
+import errno
 import hashlib
 import itertools
 import json
@@ -10,6 +11,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 import soundfile as sf
+from factories import SOME_READINGS, SUBSETS, refuse_readings
 from mimvox_engine import (
     audio_util,
     backends,
@@ -30,9 +32,9 @@ from mimvox_engine import (
 from mimvox_engine.backends import SynthParams, clone, holos, native
 from mimvox_engine.backends.holos import HOLOS
 from mimvox_engine.backends.omnivoice import OMNIVOICE
-from mimvox_engine.dataset import reference
+from mimvox_engine.dataset import quality, reference, store
 from mimvox_engine.redub import handlers
-from mimvox_engine.registry import EngineError
+from mimvox_engine.registry import EngineError, system_error
 from test_media_language import speech_like
 from test_speech_models import install
 
@@ -386,14 +388,14 @@ def test_serve_takes_the_license_number(args, number, monkeypatch):
 
 def clip(path, seconds=8.0, **tag):
     path.parent.mkdir(parents=True, exist_ok=True)
-    rate = 44100
+    rate = quality.MIN_SAMPLE_RATE  # each recording is measured several times, sample by sample
     speech_like(path, seconds, rate)
     if tag:
         audio_util.write_wav(path, sf.read(path, dtype="float32")[0], rate, **tag)
     return path
 
 
-LONG_S = 20.0  # a recording gives the voice its sample only with 15 s of speech
+LONG_S = 20.0  # a recording under 10 s gives the voice its sample only when no other is longer
 
 
 def personal_result(path, seconds=8.0):
@@ -437,6 +439,20 @@ def test_a_voice_designed_with_omnivoice_is_refused(ctx):
     check(ctx, voice)
     licensing.load(NUMBER)
     assert is_refused(ctx, voice)
+
+
+@pytest.mark.parametrize(
+    ("name", "said"),
+    [
+        ("a" * 80, "a" * 80),
+        ("a" * 81, "a" * 80 + "…"),
+        ("a" * 79 + " \n" + "b" * 80, "a" * 79 + "…"),
+        ("  " + "a" * 80 + "\t", "a" * 80),
+    ],
+    ids=["80", "81", "white space at the cut", "white space around"],
+)
+def test_a_name_has_80_characters_at_most_in_a_sentence(name, said):
+    assert voices.in_a_line(name) == said
 
 
 def test_a_voice_designed_with_voxcpm_is_allowed(ctx):
@@ -493,14 +509,10 @@ def test_a_designed_sample_put_into_a_voice_is_refused(ctx, tmp_path):
 
 
 def add(ctx, voice, n, path):
-    from mimvox_engine.dataset import store
-
     return store.dataset_add(ctx, {"voice_id": voice["id"], "part_index": n, "path": str(path)})
 
 
 def test_one_recording_that_is_not_commercial_refuses_the_voice_until_it_is_removed(ctx, tmp_path):
-    from mimvox_engine.dataset import store
-
     voice = voices.voices_create(ctx, {"name": "Me"})["voice"]
     add(ctx, voice, 1, clip(tmp_path / "me.wav"))
     add(ctx, voice, 2, personal_result(tmp_path / "result.wav"))
@@ -527,8 +539,6 @@ def test_own_recordings_replace_a_designed_sample(ctx, tmp_path):
 
 
 def test_recording_over_a_voice_forgets_where_it_came_from(ctx, tmp_path):
-    from mimvox_engine.dataset import store
-
     voice = voice_from(ctx, take(ctx, "omnivoice"))
     params = {"voice_id": voice["id"], "part_index": 1, "path": str(clip(tmp_path / "me.wav")), "start_over": True}
     store.dataset_add(ctx, params)
@@ -1089,8 +1099,6 @@ def test_copies_of_recordings_keep_their_own_origin(ctx, tmp_path):
 
 
 def test_a_recording_without_its_noise_keeps_its_origin(ctx, tmp_path):
-    from mimvox_engine.dataset import store
-
     _voice, vdir = mixed_voice(ctx, tmp_path)
     store._swap_clean(vdir, 2, clip(tmp_path / "denoised.wav", LONG_S))
     for folder in ("dataset", "original"):
@@ -1151,8 +1159,6 @@ def test_the_media_pool_and_what_is_cut_from_it_keep_their_origin(ctx, tmp_path)
 
 
 def test_an_older_media_pool_is_not_called_a_recording(ctx, tmp_path):
-    from mimvox_engine.dataset import store
-
     voice = voice_from(ctx, clip(tmp_path / "me.wav"))
     vdir = from_media(ctx, voice, clip(tmp_path / "long.wav", 12.0))
     assert meta_of(ctx, voice)["designed_by"] == "none"
@@ -1266,7 +1272,6 @@ def test_only_recordings_change_the_bundle_of_an_older_voice(ctx):
 
 def test_the_recordings_do_not_tell_for_a_sample_from_older_media(ctx):
     from mimvox_engine import voicebundle
-    from mimvox_engine.dataset import store
 
     old_voice(ctx)
     vdir = config.data_dir(ctx).voice("old")
@@ -1398,8 +1403,6 @@ def test_an_older_language_clip_is_not_called_a_recording_and_not_asked_about(ct
 
 
 def test_a_language_clip_from_an_older_media_pool_is_not_called_a_recording(ctx, tmp_path):
-    from mimvox_engine.dataset import store
-
     voice = voice_from(ctx, clip(tmp_path / "me.wav"))
     vdir = from_media(ctx, voice, clip(tmp_path / "long.wav", 12.0), language="pl")
     assert origin(ctx, vdir / "reference_pl.wav") == "none"
@@ -1409,6 +1412,264 @@ def test_a_language_clip_from_an_older_media_pool_is_not_called_a_recording(ctx,
     reference.set_reference(ctx, {"id": voice["id"], "source": "media", "start_s": 1.0, "end_s": 9.0})
     assert origin(ctx, vdir / "reference_pl.wav") is None
     assert described(ctx, voice)["origin_unknown"] is False
+
+
+# Recordings of which nobody can read what is kept
+
+
+@pytest.fixture
+def deny(monkeypatch):
+    """The system refuses to open a file or to list a folder."""
+
+    def refuse(name, denied):
+        call = getattr(Path, name)
+
+        def refused(path, *args, **kwargs):
+            if path == denied:
+                raise PermissionError(errno.EACCES, "Permission denied", str(path))
+            return call(path, *args, **kwargs)
+
+        monkeypatch.setattr(Path, name, refused)
+
+    return refuse
+
+
+def own_sample(ctx, tmp_path):
+    """The voice of ``mixed_voice`` with a sample that is the user's own, and what is kept of its recordings."""
+    voice, vdir = mixed_voice(ctx, tmp_path)
+    reference.set_reference(ctx, {"id": voice["id"], "part": 1, "start_s": 1.0, "end_s": 17.0})
+    return voice, vdir / "dataset" / "meta.json"
+
+
+DAMAGED = {
+    "empty": b"",
+    "cut off": b'{"version": 1, "parts": {"1": {',
+    "no text": b"\xff\xfe\x00",
+    "too deep": b"[" * 200_000,
+    "a list": b"[]",
+    "no recordings": b'{"version": 1}',
+    "a recording that is none": b'{"version": 1, "parts": {"1": {}, "2": 5}}',
+}
+UNREAD = {
+    **{why: lambda _deny, kept, bytes_=bytes_: kept.write_bytes(bytes_) for why, bytes_ in DAMAGED.items()},
+    "denied": lambda deny, kept: deny("open", kept),
+    "a folder that is denied": lambda deny, kept: deny("iterdir", kept.parent),
+}
+
+
+@pytest.mark.parametrize("why", UNREAD)
+def test_recordings_of_which_nothing_can_be_read_are_not_called_the_users_own(ctx, tmp_path, deny, why):
+    voice, kept = own_sample(ctx, tmp_path)
+    UNREAD[why](deny, kept)
+    licensing.load(NUMBER)
+    assert refusal(voices.check_commercial, config.data_dir(ctx), voice["id"]).reason == "voice_origin_unknown"
+
+
+@pytest.mark.parametrize("why", ["cut off", "a recording that is none", "denied", "a folder that is denied"])
+def test_a_voice_is_listed_when_nothing_can_be_read_of_its_recordings(ctx, tmp_path, deny, why):
+    _voice, kept = own_sample(ctx, tmp_path)
+    UNREAD[why](deny, kept)
+    assert [v["origin_unknown"] for v in voices.voices_list(ctx, {})["voices"]] == [True]
+
+
+@pytest.mark.parametrize("why", ["cut off", "denied", "a folder that is denied"])
+def test_a_bundle_keeps_that_nothing_could_be_read_of_the_recordings(ctx, tmp_path, deny, why):
+    voice, kept = own_sample(ctx, tmp_path)
+    UNREAD[why](deny, kept)
+    assert through_a_bundle(ctx, voice)["origin_unknown"] is True
+
+
+@pytest.mark.parametrize("why", ["cut off", "denied"])
+def test_a_copy_of_a_recording_of_which_nothing_can_be_read_is_not_called_the_users_own(ctx, tmp_path, deny, why):
+    _voice, kept = own_sample(ctx, tmp_path)
+    UNREAD[why](deny, kept)
+    assert origin(ctx, kept.with_name("part1.wav")) is None
+
+
+def old_sample_from_media(ctx):
+    """What is kept of its recordings tells it."""
+    voice = old_voice(ctx)
+    kept = config.data_dir(ctx).voice("old") / "dataset" / "meta.json"
+    kept.parent.mkdir()
+    kept.write_text(json.dumps({"version": 1, "parts": {}, "reference": {"source": "media", "manual": True}}))
+    return voice, kept
+
+
+@pytest.mark.parametrize("why", ["cut off", "denied"])
+def test_an_older_sample_is_asked_about_when_nothing_tells_that_it_is_from_media(ctx, deny, why):
+    voice, kept = old_sample_from_media(ctx)
+    assert described(ctx, voice)["origin_unknown"] is False
+    UNREAD[why](deny, kept)
+    assert described(ctx, voice)["origin_unknown"] is True
+
+
+@pytest.mark.parametrize("why", DAMAGED)
+@pytest.mark.parametrize(("value", "refused"), [("unknown", True), ("none", False)])
+def test_one_answer_settles_recordings_whose_list_is_damaged(ctx, tmp_path, deny, why, value, refused):
+    voice, kept = own_sample(ctx, tmp_path)
+    UNREAD[why](deny, kept)
+    voices.voices_rename(ctx, {"id": voice["id"], "designed_by": value})
+    store.dataset_summary(ctx, {"voice_id": voice["id"]})
+    told = described(ctx, voice)
+    assert (told["origin_unknown"], told["not_commercial"]) == (False, refused)
+
+
+def from_files(ctx, voice, new):
+    from mimvox_engine.dataset import media_ref
+
+    said = []
+    job_ctx = types.SimpleNamespace(**{**vars(ctx), "emit": lambda event, data, job=None: said.append(data)})
+    vdir = config.data_dir(ctx).voice(voice)
+    asyncio.run(media_ref._job(job_ctx, "job-1", voice, vdir, [new], None, False))
+    return said[-1]
+
+
+ASKS = {
+    "dataset.add": lambda ctx, v, new: store.dataset_add(ctx, {"voice_id": v, "part_index": 3, "path": str(new)}),
+    "dataset.remove": lambda ctx, v, _new: store.dataset_remove(ctx, {"voice_id": v, "part_index": 2}),
+    "dataset.clean": lambda ctx, v, new: store._swap_clean(config.data_dir(ctx).voice(v), 1, new),
+    "dataset.summary": lambda ctx, v, _new: store.dataset_summary(ctx, {"voice_id": v}),
+    "voices.reference_candidates": lambda ctx, v, _new: reference.reference_candidates(ctx, {"id": v}),
+    "voices.set_reference": lambda ctx, v, _new: reference.set_reference(
+        ctx, {"id": v, "part": 1, "start_s": 1.0, "end_s": 9.0}
+    ),
+    "voices.reference_from_media": from_files,
+}
+
+
+@pytest.mark.parametrize("ask", ASKS)
+def test_recordings_whose_list_was_damaged_stay_of_unknown_origin_when_it_is_written_anew(ctx, tmp_path, ask):
+    voice, kept = own_sample(ctx, tmp_path)
+    kept.write_bytes(DAMAGED["cut off"])
+    ASKS[ask](ctx, voice["id"], clip(tmp_path / "new.wav", LONG_S))
+    assert json.loads(kept.read_bytes())["parts"]
+    assert described(ctx, voice)["origin_unknown"] is True
+
+
+@pytest.mark.parametrize("ask", ["dataset.summary", "voices.reference_candidates"])
+def test_recordings_whose_list_was_damaged_are_measured_again(ctx, tmp_path, ask):
+    voice, kept = own_sample(ctx, tmp_path)
+    kept.write_bytes(DAMAGED["cut off"])
+    ASKS[ask](ctx, voice["id"], None)
+    parts = json.loads(kept.read_bytes())["parts"].values()
+    assert [(part["verdict"], part["issues"], len(part["cands"])) for part in parts] == [("ok", [], 1)] * 2
+
+
+@pytest.mark.parametrize("why", ["denied", "a folder that is denied"])
+@pytest.mark.parametrize("ask", ["an answer", *ASKS])
+def test_nothing_is_written_over_what_the_system_does_not_let_be_read(ctx, tmp_path, monkeypatch, deny, why, ask):
+    voice, kept = own_sample(ctx, tmp_path)
+    folder, new = config.data_dir(ctx).voice(voice["id"]), clip(tmp_path / "new.wav", LONG_S)
+    before = {path: path.read_bytes() for path in folder.rglob("*") if path.is_file()}
+    UNREAD[why](deny, kept)
+    asked = ASKS.get(ask, lambda ctx, v, _new: voices.voices_rename(ctx, {"id": v, "designed_by": "none"}))
+    try:
+        reason = asked(ctx, voice["id"], new).get("reason")
+    except PermissionError as refused:
+        reason = system_error(refused).reason
+    monkeypatch.undo()
+    assert reason == "path.denied"
+    assert {path: path.read_bytes() for path in folder.rglob("*") if path.is_file()} == before
+
+
+@SOME_READINGS
+def test_a_voice_is_judged_on_one_reading_of_its_recordings(ctx, tmp_path, monkeypatch, refused):
+    voice, kept = own_sample(ctx, tmp_path)
+    licensing.load(NUMBER)
+    refuse_readings(monkeypatch, kept, refused)
+    said = refusal(voices.check_commercial, config.data_dir(ctx), voice["id"]).reason
+    assert said == ("voice_origin_unknown" if refused[0] else "personal_voice")
+
+
+@SOME_READINGS
+def test_a_voice_is_listed_as_one_reading_of_its_recordings_says(ctx, tmp_path, monkeypatch, refused):
+    _voice, kept = own_sample(ctx, tmp_path)
+    refuse_readings(monkeypatch, kept, refused)
+    (listed,) = voices.voices_list(ctx, {})["voices"]
+    assert (listed["not_commercial"], listed["origin_unknown"]) == (not refused[0], refused[0])
+
+
+@SOME_READINGS
+def test_an_older_sample_is_judged_on_one_reading_of_its_recordings(ctx, monkeypatch, refused):
+    voice, kept = old_sample_from_media(ctx)
+    refuse_readings(monkeypatch, kept, refused)
+    assert described(ctx, voice)["origin_unknown"] is refused[0]
+
+
+@SOME_READINGS
+def test_a_copy_of_an_older_sample_from_media_is_never_called_the_users_own(ctx, monkeypatch, refused):
+    voice, kept = old_sample_from_media(ctx)
+    refuse_readings(monkeypatch, kept, refused)
+    assert origin(ctx, config.data_dir(ctx).reference(voice["id"])) is None
+
+
+@SOME_READINGS
+def test_a_bundle_tells_what_one_reading_of_the_recordings_says(ctx, monkeypatch, refused):
+    voice = old_voice(ctx)
+    kept = clip(config.data_dir(ctx).voice("old") / "dataset" / "part1.wav").with_name("meta.json")
+    kept.write_text(json.dumps({"version": 1, "parts": {"1": {}}}))
+    refuse_readings(monkeypatch, kept, refused)
+    assert through_a_bundle(ctx, voice)["origin_unknown"] is refused[0]
+
+
+@pytest.mark.parametrize("times", [1, 2, 3])
+def test_a_list_of_recordings_that_is_denied_for_a_moment_is_read_nevertheless(ctx, tmp_path, monkeypatch, times):
+    """As on Windows while another program replaces it."""
+    voice, kept = own_sample(ctx, tmp_path)
+    refuse_readings(monkeypatch, kept, [True] * times, errno.EACCES)
+    told = described(ctx, voice)
+    assert (told["not_commercial"], told["origin_unknown"]) == (True, False)
+
+
+def test_a_list_of_recordings_that_stays_denied_holds_nobody_up_for_long(ctx, tmp_path, monkeypatch, deny):
+    voice, kept = own_sample(ctx, tmp_path)
+    deny("open", kept)
+    waits = []
+    monkeypatch.setattr(store.time, "sleep", waits.append)
+    assert described(ctx, voice)["origin_unknown"] is True
+    assert sum(waits) < 0.1
+
+
+def test_a_voice_without_recordings_is_not_asked_about_when_their_list_is_denied(ctx, tmp_path, deny):
+    voice = voice_from(ctx, clip(tmp_path / "me.wav"))
+    kept = config.data_dir(ctx).voice(voice["id"]) / "dataset" / "meta.json"
+    kept.write_text('{"version": 1, "parts": {}}')
+    deny("open", kept)
+    assert described(ctx, voice)["origin_unknown"] is False
+
+
+def test_an_older_voice_is_refused_while_the_system_does_not_let_its_sample_be_looked_at(ctx, monkeypatch, deny):
+    voice, there = old_voice(ctx), Path.is_file
+    sample = config.data_dir(ctx).reference("old")
+    deny("stat", sample)
+    monkeypatch.setattr(Path, "is_file", lambda path: path != sample and there(path))  # it says so of what is denied
+    licensing.load(NUMBER)
+    assert refusal(voices.check_commercial, config.data_dir(ctx), voice["id"]).reason == "voice_origin_unknown"
+
+
+LATER_READINGS = pytest.mark.parametrize("refused", [which for which in SUBSETS if not which[0]], ids=str)
+
+
+@LATER_READINGS
+def test_an_answer_is_taken_only_for_what_one_reading_of_the_recordings_leaves_open(
+    ctx, tmp_path, monkeypatch, refused
+):
+    voice = voice_from(ctx, clip(tmp_path / "me.wav"))
+    add(ctx, voice, 1, clip(tmp_path / "part.wav", LONG_S))
+    refuse_readings(monkeypatch, config.data_dir(ctx).voice(voice["id"]) / "dataset" / "meta.json", refused)
+    error = refusal(voices.voices_rename, ctx, {"id": voice["id"], "designed_by": "unknown"})
+    assert error.message == "'designed_by' is only for a voice with origin_unknown"
+
+
+@LATER_READINGS
+def test_another_answer_leaves_a_sample_that_the_recordings_show_to_be_the_users_own(ctx, monkeypatch, refused):
+    voice = old_voice(ctx, designed_by_user=["reference_pl.wav"], clips_designed_by={"pl": "none"})
+    kept = clip(config.data_dir(ctx).voice("old") / "dataset" / "part1.wav").with_name("meta.json")
+    kept.write_text(json.dumps({"version": 1, "parts": {"1": {}}}))
+    refuse_readings(monkeypatch, kept, refused)
+    voices.voices_rename(ctx, {"id": "old", "designed_by": "unknown"})
+    known = meta_of(ctx, voice)
+    assert (known["clips_designed_by"], known.get("designed_by")) == ({"pl": "unknown"}, None)
 
 
 def test_a_path_in_another_case_finds_the_voice(ctx):
@@ -1431,7 +1692,6 @@ if args[0] == "train":
 
 
 def test_a_training_stores_what_the_model_learned_from(ctx, tmp_path):
-    from mimvox_engine.dataset import store
     from mimvox_engine.training import handlers as training
 
     voice, vdir = mixed_voice(ctx, tmp_path)

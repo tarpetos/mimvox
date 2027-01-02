@@ -19,7 +19,7 @@ changes the table, these files where they describe the behavior, and both sides.
 | [Voices](03-voices.md) | import, design, voice bundles, reference clips, media files |
 | [Recording and training](04-recording.md) | languages, reading texts, recorded parts, noise removal, training |
 | [Speech](05-speech.md) | `tts.generate`, the speech models, speech marks, native accent, reference language |
-| [Results and export](06-results.md) | saved results, the watermark, audio formats, video and subtitle export |
+| [Results and export](06-results.md) | saved results and their parts, the watermark, audio formats, video and subtitle export |
 | [Audiobooks](07-books.md) | documents, books, character voices, resuming |
 | [Redub](08-redub.md) | transcribing, translating, dubbing, the video result |
 | [HTTP API](09-http-api.md) | `mimvox-server`, the app's API, the token, endpoints |

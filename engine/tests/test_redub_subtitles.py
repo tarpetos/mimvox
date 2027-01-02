@@ -499,7 +499,7 @@ def test_burning_without_a_largest_size_runs_the_same_ffmpeg_as_ever(fake_ffmpeg
     video.mux(f.dir / "in.mp4", f.dir / "mix.wav", f.dir / "out.mp4", "mp4", "eng", plan)
     [cmd] = muxes(f)
     graph = f"[0:V:0]subtitles=filename={subtitles.filter_path(f.dir / 's.ass')}[v]"
-    assert cmd == [
+    assert cmd[:-1] == [
         *("ffmpeg", "-nostdin", "-v", "error", "-y", "-hwaccel", "auto"),
         *("-i", str(f.dir / "in.mp4"), "-i", str(f.dir / "mix.wav"), "-c", "copy"),
         *("-filter_complex", graph, "-map", "[v]", "-c:v", "libx264"),
@@ -508,8 +508,8 @@ def test_burning_without_a_largest_size_runs_the_same_ffmpeg_as_ever(fake_ffmpeg
         *media.ai_tag_args(True),
         *("-map_chapters", "0", "-c:a", "aac", "-b:a", "192k", "-ar", "48000"),
         *("-metadata:s:a:0", "language=eng", "-disposition:a:0", "default", "-movflags", "+faststart"),
-        str(f.dir / "out.mp4.part.mp4"),
     ]
+    assert cmd[-1].startswith(str(f.dir / "out.mp4.part-")) and cmd[-1].endswith(".mp4")
 
 
 def lasts(monkeypatch, seconds):
@@ -520,9 +520,9 @@ def test_a_largest_size_caps_the_burned_picture_and_nothing_else(fake_ffmpeg, mo
     f = fake_ffmpeg
     lasts(monkeypatch, {"in.mp4": 3598.0, "mix.wav": 3000.0})
     plan = subtitles.Plan([(0.5, 2.0, "Hello.")], "en", "bottom", f.dir / "s.ass")
-    for most in (None, GIB2):
-        video.mux(f.dir / "in.mp4", f.dir / "mix.wav", f.dir / "out.mp4", "mp4", "eng", plan, max_bytes=most)
-    free, capped = muxes(f)
+    for name, most in (("free.mp4", None), ("capped.mp4", GIB2)):
+        video.mux(f.dir / "in.mp4", f.dir / "mix.wav", f.dir / name, "mp4", "eng", plan, max_bytes=most)
+    free, capped = (cmd[:-1] for cmd in muxes(f))
     # (2 GiB less 3 % - 192 kbit/s of sound for 3598 s) over 3600 s: a full buffer is two seconds more.
     rate = int((GIB2 * 8 * 0.97 - 192_000 * 3598) / 3600)
     k = capped.index("-maxrate")
@@ -679,7 +679,7 @@ def test_a_picture_burned_under_a_largest_size_fits(tmp_path, monkeypatch, encod
     plan = subtitles.Plan([(0.5, 4.0, "Hello there.")], "en", "bottom", tmp_path / "s.ass")
     sizes = []
     for most in (None, 4_000_000):
-        dest = tmp_path / "out.mp4"
+        dest = tmp_path / f"{most}.mp4"
         info = video.mux(src, wav, dest, "mp4", "eng", plan, max_bytes=most)
         assert info["video_codec"] == encoder
         sizes.append(dest.stat().st_size)
@@ -703,7 +703,7 @@ def test_a_short_clip_under_a_largest_size_keeps_its_level(tmp_path, monkeypatch
     plan = subtitles.Plan([(0.1, 0.9, "Hello.")], "en", "bottom", tmp_path / "s.ass")
     show = [media.ffprobe_path(), "-v", "error", "-select_streams", "v", "-show_entries", "stream=level"]
     for most in (None, GIB2):
-        dest = tmp_path / "out.mp4"
+        dest = tmp_path / f"{most}.mp4"
         assert video.mux(src, wav, dest, "mp4", "eng", plan, max_bytes=most)["video_codec"] == "libx264"
         told = subprocess.run([*show, "-of", "csv=p=0", dest], check=True, capture_output=True, text=True)
         assert int(told.stdout) == level, most

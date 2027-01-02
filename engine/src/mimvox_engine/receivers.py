@@ -104,7 +104,7 @@ class VoiceFiles:
     async def of(self, voice: tuple, how: rvc.Conversion, folder: Path) -> AsyncIterator[Path]:
         if voice not in self._made:
             path = folder / f"{next(self._names)}{voicefile.SUFFIX}"
-            self._made[voice] = aio.spawn(self._make(how, path), name="voice-file")
+            self._made[voice] = aio.spawn(self._make(voice, how, path), name="voice-file")
         self._users[voice] = self._users.get(voice, 0) + 1
         try:
             making = self._made[voice]
@@ -120,10 +120,12 @@ class VoiceFiles:
                     await aio.run_io(making.result().unlink)
 
     @staticmethod
-    async def _make(how: rvc.Conversion, path: Path) -> Path:
+    async def _make(voice: tuple, how: rvc.Conversion, path: Path) -> Path:
         await aio.run_io(lambda: path.parent.mkdir(mode=0o700, parents=True, exist_ok=True))
         try:
             await how.worker.export(how.pth, how.index, path)
+            if await aio.run_io(how.voice) != voice:
+                raise rvc.RvcError("its files were replaced while they were read")
         except rvc.RvcError:
             await aio.run_io(lambda: path.unlink(missing_ok=True))
             raise

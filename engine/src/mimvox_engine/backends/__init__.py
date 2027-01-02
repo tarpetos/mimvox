@@ -81,6 +81,14 @@ class TtsBackend(abc.ABC):
         if self.blocked():
             raise EngineError("bad_request", t("license.model", model=self.label), reason="commercial")
 
+    def installed(self, runtime: dict[str, Any], honor_off: bool = True) -> bool:
+        """Blocking. By its files; not while it is turned off, unless ``honor_off`` is false."""
+        return True
+
+    def turned_off(self, runtime: dict[str, Any]) -> bool:
+        """Blocking. Installed, but left out."""
+        return components.off(self.component or self.name) and self.installed(runtime, honor_off=False)
+
     def status(self) -> str:
         """``missing`` for a blocked model too."""
         return "ready"

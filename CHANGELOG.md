@@ -6,6 +6,26 @@
   at half the size. It now follows that setting.
 * **American spelling:** the English texts of the app, the guides and the website now use American English only. The
   command that loads a license on a server is now `mimvox-server license`; the old spelling still works.
+* **Make one part of a result again:** when one sentence came out wrong, press **Parts** on the result in Speak,
+  select what sounds wrong or change its text, and press **Make again**. Only that is made again, with the voice, the
+  model and the settings of the result. Listen to the new takes, choose the best ones and press **Save as a new
+  result**; the first result stays as it was. Takes you have not saved yet are still there after a restart. It works
+  with results made on your computer from this version on.
+* **Normox also reads what you type while it reads:** with **While I type** on, a number you typed while Normox was
+  still reading the text stayed as it was. It is now read too.
+* **Speech is kept when its file cannot be made:** on a computer without FFmpeg, a result was lost when it was to be
+  saved as MP3 or in another format and that failed. It is now kept as WAV.
+* **A Speak result that another program deletes leaves the list at once:** after a delete through the API or MCP, its
+  card stayed until you opened Speak again. It now goes at once.
+* **For programs and AI assistants:** the new event `outputs.deleted` names results just deleted in the app or through
+  the API, so your list can follow, and `voices.changed` now also comes after a change to a voice's recordings or
+  reference clip. The new `sha256` in `outputs.list` and `tts.done` tells whether a Speak result's file was changed
+  since it was made, and `takes` in `outputs.list` how many of its parts have new takes, which are deleted with it.
+  `tts.generate` takes `spoken_pieces` beside `spoken`, the `pieces` that `text.normox` answers: the parts of the result
+  then show the text as written, not as said.
+* **The "AI-generated" tag and Commercial mode:** the WAV that Mimvox makes after a restart to play a result saved as
+  MP3 or in another format could lack this tag and now always has it, and Commercial mode asks where a voice comes from
+  when the list of its recordings cannot be read, instead of taking them for your own.
 
 ## 0.15.0
 

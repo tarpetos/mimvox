@@ -7,6 +7,26 @@
 * **Ortografia americana:** os textos em inglês do aplicativo, dos guias e do site agora usam somente o inglês
   americano. O comando que carrega uma licença em um servidor agora é `mimvox-server license`; a grafia antiga continua
   funcionando.
+* **Gerar de novo uma parte de um resultado:** quando uma frase sair errada, clique em **Partes** no resultado, em
+  Falar, marque o que soa errado ou mude o texto e clique em **Gerar de novo**. Só isso é refeito, com a voz, o modelo
+  e as configurações do resultado. Ouça as novas versões, escolha as melhores e clique em **Salvar como novo
+  resultado**; o primeiro resultado continua como estava. As versões que você ainda não salvou continuam lá depois de
+  reiniciar. Funciona com resultados criados no seu computador a partir desta versão.
+* **O Normox lê também o que você digita enquanto ele lê:** com **Enquanto digito** ativado, um número digitado enquanto
+  o Normox ainda lia o texto ficava como estava. Agora ele também é lido.
+* **A fala é mantida quando o arquivo não pode ser criado:** em um computador sem FFmpeg, um resultado se perdia quando
+  devia ser salvo em MP3 ou em outro formato e isso falhava. Agora ele é mantido em WAV.
+* **Um resultado de Falar excluído por outro programa some na hora:** depois de excluído pela API ou pelo MCP, o cartão
+  dele continuava lá até você abrir Falar de novo. Agora some na hora.
+* **Para programas e assistentes de IA:** o novo evento `outputs.deleted` informa os resultados que acabaram de ser
+  excluídos no aplicativo ou pela API, para a sua lista ficar em dia, e `voices.changed` agora chega também depois de
+  uma mudança nas gravações ou no clipe de referência de uma voz. O novo `sha256` em `outputs.list` e `tts.done` mostra
+  se o arquivo de um resultado de Falar mudou desde que foi criado, e `takes` em `outputs.list`, quantas das suas partes
+  têm novas versões, que são excluídas com ele. `tts.generate` aceita, ao lado de `spoken`, `spoken_pieces`, os `pieces`
+  que `text.normox` responde: as partes do resultado mostram então o texto como foi escrito, não como é falado.
+* **A etiqueta “AI-generated” e o modo comercial:** o WAV que o Mimvox cria depois de reiniciar para tocar um resultado
+  salvo em MP3 ou em outro formato podia ficar sem essa etiqueta e agora sempre a leva, e o modo comercial pergunta de
+  onde vem uma voz quando não dá para ler a lista das gravações dela, em vez de considerá-las suas.
 
 ## 0.15.0
 

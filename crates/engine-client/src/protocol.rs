@@ -28,6 +28,18 @@ mod de {
         })
     }
 
+    pub fn number_or_none<'de, D: Deserializer<'de>>(d: D) -> Result<Option<f32>, D::Error> {
+        Ok(Value::deserialize(d)?.as_f64().map(|n| n as f32))
+    }
+
+    pub fn number_or_zero<'de, D: Deserializer<'de>>(d: D) -> Result<f32, D::Error> {
+        Ok(number_or_none(d)?.unwrap_or(0.0))
+    }
+
+    pub fn is_true<'de, D: Deserializer<'de>>(d: D) -> Result<bool, D::Error> {
+        Ok(Value::deserialize(d)? == Value::Bool(true))
+    }
+
     /// Timestamps arrive as a string, a number or null.
     pub fn string_or_number<'de, D: Deserializer<'de>>(d: D) -> Result<String, D::Error> {
         Ok(match Value::deserialize(d)? {
@@ -915,6 +927,11 @@ pub struct TtsDone {
     /// The texts whose speech may lack words.
     #[serde(default)]
     pub unsaid: Vec<String>,
+    #[serde(default)]
+    pub sha256: Option<String>,
+    /// As in [`OutputEntry`].
+    #[serde(default)]
+    pub parts: Option<String>,
     #[serde(flatten)]
     pub reference: ReferenceUse,
 }
@@ -2048,6 +2065,25 @@ pub struct OutputEntry {
     /// `None` for a file that is not a result of Mimvox.
     #[serde(default)]
     pub ai_generated: Option<bool>,
+    /// Speak: of the file as it was saved; another result can have the path by now.
+    #[serde(default)]
+    pub sha256: Option<String>,
+    /// Speak: `ok` | `no_record` | `old_record` | `personal_file`: whether it opens as parts.
+    #[serde(default)]
+    pub parts: Option<String>,
+    /// Speak: how many of its parts have new takes.
+    #[serde(default)]
+    pub takes: u32,
+    /// Speak: of a result that was saved from the parts of another one.
+    #[serde(default)]
+    pub made_again: Option<MadeAgain>,
+}
+
+/// So many `parts` of these were new takes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MadeAgain {
+    pub parts: u32,
+    pub of: u32,
 }
 
 impl OutputEntry {
@@ -2072,6 +2108,176 @@ pub fn outputs_list(kind: &str, limit: u32, before: Option<f64>) -> Request {
         params["before"] = json!(b);
     }
     ("outputs.list", params)
+}
+
+/// The answer of `parts.open`: a Speak result as its parts.
+#[derive(Clone, Debug, Deserialize)]
+pub struct OpenedParts {
+    /// As the request had it, with `sha256`: they name the result.
+    pub path: PathBuf,
+    pub sha256: String,
+    pub record: PartsRecord,
+    /// The speech marks that the model of the result uses, `None` when the engine does not know the model.
+    #[serde(default)]
+    pub marks: Option<Vec<String>>,
+    /// The voice is not as it was when the result was made.
+    #[serde(default)]
+    pub voice_changed: bool,
+    /// Why `parts.make` would refuse now, unless that passes by itself.
+    #[serde(default)]
+    pub cannot_make: Option<EngineError>,
+    /// What the engine keeps for the parts, only for those with something kept.
+    #[serde(default)]
+    pub state: Vec<KeptPart>,
+    /// What the requests for new takes were answered so far, as the events `parts.made` and `parts.skipped` said it.
+    #[serde(default)]
+    pub answers: Vec<Value>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct KeptPart {
+    /// The number of the part, from 1.
+    pub part: usize,
+    #[serde(default)]
+    pub edit: Option<PartEdit>,
+    /// The new ones, without the original.
+    #[serde(default)]
+    pub takes: Vec<PartTake>,
+    /// The number of the chosen take, `None` for the original.
+    #[serde(default)]
+    pub chosen: Option<u32>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct PartTake {
+    pub take: u32,
+    /// What it says.
+    #[serde(flatten)]
+    pub says: PartEdit,
+    /// It began to play once.
+    #[serde(default)]
+    pub played: bool,
+    /// How long it is, when the engine knows it.
+    #[serde(default, deserialize_with = "de::number_or_none")]
+    pub duration_s: Option<f32>,
+    /// It may lack words.
+    #[serde(default, deserialize_with = "de::is_true")]
+    pub unsaid: bool,
+}
+
+/// A text of a part that no sound was made of yet, without white space around it and not empty.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct PartEdit {
+    pub text: String,
+    /// `text` in the pieces of `text.normox`, when a place of it is read another way.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pieces: Option<Value>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct PartsRecord {
+    #[serde(default, deserialize_with = "de::string_or_none")]
+    pub voice_id: Option<String>,
+    /// As it was called when the result was made.
+    #[serde(default, deserialize_with = "de::string_or_none")]
+    pub voice_name: Option<String>,
+    pub language: String,
+    pub settings: PartsSettings,
+    pub segments: Vec<PartsSegment>,
+}
+
+/// What the result was made with. The engine checks only `model` of these.
+#[derive(Clone, Debug, Deserialize)]
+pub struct PartsSettings {
+    /// The id of a speech model, or `holos`.
+    pub model: String,
+    /// `native-us` or `own`.
+    #[serde(default, deserialize_with = "de::string_or_none")]
+    pub accent: Option<String>,
+    #[serde(default, deserialize_with = "de::number_or_none")]
+    pub speed: Option<f32>,
+    #[serde(default, deserialize_with = "de::number_or_none")]
+    pub expressiveness: Option<f32>,
+    #[serde(default, deserialize_with = "de::number_or_none")]
+    pub voice_match: Option<f32>,
+    /// `best` or `fast`.
+    #[serde(default, deserialize_with = "de::string_or_none")]
+    pub quality: Option<String>,
+}
+
+/// The engine checks only `original` of these: a user can have changed the file of the record.
+#[derive(Clone, Debug, Deserialize)]
+pub struct PartsSegment {
+    pub original: String,
+    /// `original` in the pieces of `text.normox`, when a place of it is said in another way.
+    #[serde(default)]
+    pub pieces: Option<Value>,
+    /// In seconds, as `end`.
+    #[serde(default, deserialize_with = "de::number_or_zero")]
+    pub start: f32,
+    #[serde(default, deserialize_with = "de::number_or_zero")]
+    pub end: f32,
+    /// Its speech may lack words.
+    #[serde(default, deserialize_with = "de::is_true")]
+    pub unsaid: bool,
+}
+
+impl PartsSegment {
+    pub fn duration_s(&self) -> f32 {
+        self.end - self.start
+    }
+}
+
+/// `sha256` is the one that the result came with; it is never worked out from the file.
+pub fn parts_open(path: &std::path::Path, sha256: Option<&str>) -> Request {
+    ("parts.open", json!({ "path": path, "sha256": sha256 }))
+}
+
+/// `edit` is the whole unmade edit of the part; `None`: there is none anymore.
+pub fn parts_note(path: &std::path::Path, sha256: &str, part: usize, edit: Option<&PartEdit>) -> Request {
+    ("parts.note", json!({ "path": path, "sha256": sha256, "part": part, "edit": edit }))
+}
+
+/// `take` is the number of the take that is the chosen one from now on. It takes the place of the unmade edit.
+pub fn parts_choose(path: &std::path::Path, sha256: &str, part: usize, take: u32) -> Request {
+    ("parts.note", json!({ "path": path, "sha256": sha256, "part": part, "chosen": take }))
+}
+
+pub fn parts_delete_take(path: &std::path::Path, sha256: &str, part: usize, take: u32) -> Request {
+    ("parts.delete_take", json!({ "path": path, "sha256": sha256, "part": part, "take": take }))
+}
+
+/// `take` is the number of a take that began to play, which is not new from then on.
+pub fn parts_played(path: &std::path::Path, sha256: &str, part: usize, take: u32) -> Request {
+    ("parts.note", json!({ "path": path, "sha256": sha256, "part": part, "played": take }))
+}
+
+/// Asks for one sound of these takes: a part and the number of its take each, in the order of the parts, which follow one
+/// another.
+pub fn parts_play(path: &std::path::Path, sha256: &str, takes: &[(usize, u32)]) -> Request {
+    let parts: Vec<_> = takes.iter().map(|(part, take)| json!({ "part": part, "take": take })).collect();
+    ("parts.play", json!({ "path": path, "sha256": sha256, "parts": parts }))
+}
+
+/// Saves the chosen takes as a new result, with the first one as it is. `format` as in `tts.generate`.
+pub fn parts_save(path: &std::path::Path, sha256: &str, format: &str) -> Request {
+    ("parts.save", json!({ "path": path, "sha256": sha256, "format": format }))
+}
+
+/// The answer of `parts.play`.
+#[derive(Clone, Debug, Deserialize)]
+pub struct PartsSound {
+    pub play: PathBuf,
+    pub times: Vec<TakeTime>,
+}
+
+/// Where a take is in a sound, in seconds.
+#[derive(Clone, Debug, Deserialize)]
+pub struct TakeTime {
+    pub part: usize,
+    pub take: u32,
+    pub start: f32,
+    pub end: f32,
 }
 
 /// Another computer that makes speech for this one, or another card of this one.
@@ -2206,6 +2412,23 @@ mod tests {
         assert!(!small.fits && small.copies_accent && small.languages == ["en", "uk"]);
         assert!(dots.needs.is_none() && dots.fits && dots.styles == ["slow"]);
         assert!(serde_json::from_value::<Hello>(json!({})).unwrap().speech_models_missing.is_empty());
+    }
+
+    #[test]
+    fn an_entry_says_how_many_parts_have_new_takes() {
+        let entry = |more: Value| {
+            let mut entry = json!({ "id": "a", "kind": "speak", "path": "/o/a.wav" });
+            entry.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+            serde_json::from_value::<OutputEntry>(entry).unwrap().takes
+        };
+        assert_eq!((entry(json!({ "takes": 2 })), entry(json!({}))), (2, 0));
+    }
+
+    #[test]
+    fn an_entry_says_how_many_parts_of_a_saved_result_were_made_again() {
+        let entry = json!({ "id": "a", "kind": "speak", "path": "/o/a.wav", "made_again": { "parts": 3, "of": 24 } });
+        let entry: OutputEntry = serde_json::from_value(entry).unwrap();
+        assert_eq!(entry.made_again, Some(MadeAgain { parts: 3, of: 24 }));
     }
 
     #[test]

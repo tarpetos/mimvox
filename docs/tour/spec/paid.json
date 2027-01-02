@@ -957,6 +957,12 @@
        "more": "commercial-mode#left-out"
       },
       {
+       "sel": "parts1",
+       "name": "Parts, grayed out",
+       "what": "Grayed out: Commercial mode does not open the parts of what you made in Personal mode.",
+       "more": "results#parts"
+      },
+      {
        "sel": "export-take1",
        "name": "Export, grayed out",
        "what": "Grayed out: Commercial mode does not export what you made in Personal mode.",

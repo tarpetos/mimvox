@@ -25,15 +25,6 @@ def _vdir(ctx: Any, params: dict[str, Any]) -> tuple[str, Path]:
     return str(vid), vdir
 
 
-def _ensure_meta(vdir: str | Path, meta: dict[str, Any]) -> bool:
-    changed = False
-    for n in store._existing_parts(vdir):
-        if str(n) not in meta["parts"]:
-            meta["parts"][str(n)] = store._analyze_stored(vdir, n)
-            changed = True
-    return store._ensure_analyzed(vdir, meta) or changed
-
-
 def _public(c: dict[str, Any], title: str | None, median: float) -> dict[str, Any]:
     return {
         "source": c.get("source") or "part",
@@ -153,7 +144,8 @@ def reference_candidates(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
     vid, vdir = _vdir(ctx, params)
     with store._LOCK:
         meta = store._load_meta(vdir)
-        if _ensure_meta(vdir, meta):
+        measured = store._measure_new(vdir, meta)
+        if store._ensure_analyzed(vdir, meta) or measured:
             if not (vdir / "reference.wav").is_file():
                 store._refresh_reference(vdir, meta)
             store._save_meta(vdir, meta)

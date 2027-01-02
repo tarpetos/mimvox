@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import dataclasses
 import logging
 import os
 import re
@@ -549,12 +550,16 @@ def _allowed_model(model: Any) -> backends.TtsBackend:
     return backend
 
 
-def named_model(model: Any, lang: str, design: bool = False) -> backends.TtsBackend:
-    backend = _allowed_model(model)
+def check_model_installed(backend: backends.TtsBackend) -> None:
     if backend.failed():
         raise EngineError("not_ready", t("tts.model_not_started", model=backend.label))
     if backend.status() == "missing":
         raise EngineError("not_ready", t("tts.model_not_installed", model=backend.label))
+
+
+def named_model(model: Any, lang: str, design: bool = False) -> backends.TtsBackend:
+    backend = _allowed_model(model)
+    check_model_installed(backend)
     if not (backend.designers(lang) if design and backend.designs else lang in backend.languages):
         raise EngineError("bad_request", t("tts.model_wrong_language", model=backend.label, language=names.name(lang)))
     backend.ran_short = False
@@ -612,6 +617,17 @@ async def text_stress(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     return {"stressed": res.get("stressed", ""), "unsure": res.get("unsure", [])}
 
 
+def _spoken_pieces(params: dict[str, Any], text: str, spoken: str) -> list[dict[str, str]] | None:
+    """``text`` in pieces as ``text.normox`` answers them, which say ``spoken``; None when the request names none."""
+    given = params.get("spoken_pieces")
+    if given is None:
+        return None
+    out = marks.as_pieces(given)
+    if out is not None and "".join(p["text"] for p in out) == spoken and marks.as_written(out) == text:
+        return out
+    raise EngineError("bad_request", "'spoken_pieces' must give 'text' and what is spoken, piece by piece")
+
+
 @method("tts.generate")
 async def tts_generate(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     data = config.data_dir(ctx)
@@ -621,6 +637,7 @@ async def tts_generate(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     spoken = params.get("spoken") or text
     if not isinstance(spoken, str) or not spoken.strip():
         raise EngineError("bad_request", "'spoken' must be a non-empty string")
+    spoken_pieces = _spoken_pieces(params, text, spoken)
     voice_id = str(params.get("voice_id") or "")
     temperature = _num(params, "expressiveness", 0.8, 0.1, 1.5)
     index_rate = _num(params, "voice_match", 1.0, 0.0, 1.0)
@@ -658,7 +675,9 @@ async def tts_generate(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     # Before the cut: segment_text ends a segment at the period of "ca." and "ul.", and Normox needs what follows it.
     if with_normox:
         await normox.prepare(ctx, lang)
-    said = await normox.say(spoken, lang, with_normox)
+    heard = await normox.say_pieces(spoken, lang, with_normox)
+    said = "".join(p["text"] for p in heard)
+    pieces = marks.chained(spoken_pieces, heard) if spoken_pieces else heard
     segs = segment_text(said, backend.count_tokens, supported=backend.marks)
     if not segs:
         raise EngineError("bad_request", t("tts.nothing_to_say"))
@@ -669,6 +688,7 @@ async def tts_generate(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
         "kind": "speak",
         "voice_id": voice_id,
         "voice_name": str(meta.get("name") or voice_id),
+        **({"voice_created": meta["created"]} if isinstance(meta.get("created"), str) else {}),
         "text": text,
         "language": lang,
     }
@@ -688,12 +708,13 @@ async def tts_generate(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
             idx,
             rvc_rate,
             worker,
-            duration_factor_for(speed),
+            speed,
             out_fmt,
             choice,
             index_rate,
             zs,
             about,
+            pieces,
         ),
         "another generation is running",
     )
@@ -742,9 +763,16 @@ async def one_loudness(path: str | Path, text: str, style: str | None = None) ->
     await aio.run_io(work)
 
 
-def _chunk_from(src: str | Path, i: int, last: bool, pause: int, jobdir: Path) -> tuple[np.ndarray, Path, float, int]:
-    """IO thread: the final 44.1 kHz chunk ``i`` from a synthesized or converted WAV (pause appended), on disk, and
-    the number of its samples that are speech."""
+class Chunk(NamedTuple):
+    sound: np.ndarray  # with the pause after it
+    path: Path
+    duration_s: float
+    spoken: int  # how many of its samples are speech
+    unsaid: bool = False  # words may be missing
+
+
+def _chunk_from(src: str | Path, i: int, last: bool, pause: int, jobdir: Path) -> Chunk:
+    """IO thread: the final 44.1 kHz chunk ``i`` from a synthesized or converted WAV, on disk."""
     x, sr = au.read_mono(src)
     x = au.resample(x, sr, au.OUT_SR)
     spoken = len(x)
@@ -755,7 +783,7 @@ def _chunk_from(src: str | Path, i: int, last: bool, pause: int, jobdir: Path) -
     for p in (jobdir / f"s{i}_{k}.wav" for k in ("tts", "rvc", "vc")):
         with contextlib.suppress(OSError):
             p.unlink()
-    return x, path, au.duration_s(x), spoken
+    return Chunk(x, path, au.duration_s(x), spoken)
 
 
 def _timeline(texts: list[str], chunks: list[np.ndarray], spoken: list[int]) -> list[tuple[float, float, str]]:
@@ -767,11 +795,130 @@ def _timeline(texts: list[str], chunks: list[np.ndarray], spoken: list[int]) -> 
     return out
 
 
+def _recorded(
+    lines: list[tuple[float, float, str]],
+    segs: list[Segment],
+    chunks: list[Chunk],
+    originals: list[marks.Original] | None,
+    voice: str | None,
+) -> list[dict[str, Any]]:
+    """The segments as the record of a Speak result holds them; without ``original`` when none was found."""
+    out = results.segments(lines)
+    for part, seg, chunk, (start, end, _) in zip(out, segs, chunks, lines, strict=True):
+        samples = [round(start * au.OUT_SR), round(end * au.OUT_SR)]
+        part.update(style=seg.style, speed=seg.speed, paragraph=seg.pause == PAUSE_PARAGRAPH_MS, samples=samples)
+        if voice:
+            part["voice"] = voice
+        if chunk.unsaid:
+            part["unsaid"] = True
+    for part, original in zip(out, originals or [], strict=False):
+        part["original"] = original.text
+        part["paragraph"] |= original.paragraph
+        if original.pieces:
+            part["pieces"] = original.pieces
+        if original.added:
+            part["mark_added"] = list(original.added)
+    return out
+
+
 def _rtf(ready_at: list[float], spoken: list[int], lanes: int) -> float:
     """Seconds of work for a second of the speech of the last ``lanes`` chunks: that many are ready almost at once."""
     first = max(0, len(ready_at) - lanes)
     since = ready_at[first - 1] if first else 0.0
     return (ready_at[-1] - since) / max(sum(spoken[first : len(ready_at)]) / au.OUT_SR, 0.01)
+
+
+@dataclasses.dataclass(frozen=True)
+class Voice:
+    """What the segments of a result are spoken and converted with."""
+
+    data: config.DataDir
+    id: str | None
+    lang: str
+    settings: dict[str, Any]  # as the record of the result holds them
+    backend: backends.TtsBackend
+    ref: str | Path  # the clip that speaks
+    ref_text: str | None = None
+    conversion: Conversion | None = None  # each segment gets a copy
+    pitched: tuple[Any, ...] | None = None  # the user's clip as `results.stamps` saw it before its pitch was measured
+
+
+async def speak(
+    voice: Voice, segs: list[Segment], jobdir: Path, ready: Callable[[int, Chunk], None] | None = None
+) -> tuple[list[Chunk], str | None]:
+    """The marked sound of each segment and the voice fingerprint, None when no one is true of all of them. ``ready``
+    gets each chunk at once, for sound that plays meanwhile: the first segment is then made in fewer steps."""
+    data, lang, settings, backend = voice.data, voice.lang, voice.settings, voice.backend
+
+    def voice_stamps() -> tuple[Any, ...]:
+        return results.stamps(results.voice_files(data, voice.id, lang, settings)) if voice.id else ()
+
+    fingerprint = None
+    seen = {await aio.run_io(voice_stamps)}
+    if voice.id:
+        sample = await aio.run_io(results.stamps, [data.reference(voice.id)])
+        if voice.pitched in (None, sample):
+            fingerprint = await aio.run_io(results.voice_fingerprint, data, voice.id, lang, settings)
+
+    @contextlib.asynccontextmanager
+    async def watched() -> AsyncIterator[None]:
+        """Around what reads the voice's files: one that is there for a single part shows only then."""
+        seen.add(await aio.run_io(voice_stamps))
+        yield
+        seen.add(await aio.run_io(voice_stamps))
+
+    await speech.yield_gpu()  # Whisper (if warm) leaves the GPU to the speech model and RVC
+    zs = voice.conversion.bound if isinstance(voice.conversion, zsvc.Conversion) else None
+    turn = zs.turn if zs is not None else None
+    chunks: list[Chunk] = []
+    ahead: Ahead[tuple[int, str, Conversion | None, bool]] = Ahead(
+        lambda: LANES.width(backend, lang),
+        (lambda made: made[2] is not None and not made[2].done) if voice.conversion is not None else None,
+        deeper=lambda: LANES.deeper(backend),
+    )
+
+    async def make(i: int, seg: Segment) -> tuple[int, str, Conversion | None, bool]:
+        t0 = time.time()
+        conversion = dataclasses.replace(voice.conversion) if voice.conversion is not None else None
+        params = SynthParams(
+            out_path=jobdir / f"s{i}_tts.wav",
+            temperature=settings["expressiveness"],
+            quality=settings["quality"],
+            duration_factor=duration_factor_for(settings["speed"]) * marks.speed_factor(seg.speed),
+            first=(i == 0 and ready is not None),
+            reference_text=voice.ref_text,
+            style=seg.style,
+        )
+        backends.UNSAID.set(unsaid := [])
+        async with watched():
+            path = await LANES.synthesize(backend, seg.text, lang, voice.ref, params, turn, conversion=conversion)
+        log.info("job %s seg %d: %s %.2fs", jobdir.name, i, backend.name, time.time() - t0)
+        return i, path, conversion, bool(unsaid)
+
+    async def produce() -> None:
+        async with ahead:
+            for i, seg in enumerate(segs):
+                await ahead.ask(make(i, seg))
+
+    async def consume() -> None:
+        async for i, path, conversion, unsaid in ahead:
+            src: str | Path = path
+            if conversion is not None:
+                async with watched():
+                    src = await conversion.finish(path, jobdir / f"s{i}_{'rvc' if zs is None else 'vc'}.wav")
+            await one_loudness(src, segs[i].text, segs[i].style)
+            await watermark.mark(src)
+            last = i == len(segs) - 1
+            chunk = (await aio.run_io(_chunk_from, src, i, last, segs[i].pause, jobdir))._replace(unsaid=unsaid)
+            chunks.append(chunk)
+            LANES.count(path, chunk.duration_s)
+            if ready is not None:
+                ready(i, chunk)
+
+    await aio.gather_or_cancel(produce(), consume())
+    if len(seen) > 1:
+        fingerprint = None  # a file was replaced while it spoke: no one fingerprint is true of every part
+    return chunks, fingerprint
 
 
 async def _generate(
@@ -788,12 +935,13 @@ async def _generate(
     idx: str | Path,
     index_rate: float,
     worker: rvc.RvcWorker | None,
-    duration_factor: float,
+    speed: float,
     out_fmt: str,
     choice: accent.Choice | None = None,
     voice_match: float = 1.0,
     zs: zsvc.Bound | None = None,
     about: dict[str, Any] | None = None,
+    pieces: list[dict[str, str]] | None = None,
 ) -> None:
     """With a ``native-us`` ``choice`` OmniVoice speaks from the native clip and RVC (or ``zs``, for an untrained voice)
     gives each segment the timbre of ``ref``."""
@@ -807,15 +955,34 @@ async def _generate(
     jobdir = data.tmp / job
     try:
         await aio.run_io(_prepare_jobdir, data, jobdir)
+        pitched = await aio.run_io(results.stamps, [Path(ref)])  # accent.prepare measures its pitch
         native = await aio.run_io(accent.prepare, choice, ref, voice_match) if choice.accent == "native-us" else None
         if choice.accent == "native-us" and native is None:
             choice = accent.Choice("own", choice.native_voice, "unavailable")
-        if native is None and choice.converter == "zero-shot":
             zs = None
         synth_ref, ref_text, pitch = (native.ref.path, native.ref.text, native.pitch) if native else (ref, None, 0)
         if native is not None:
             index_rate = native.index_rate
-        await speech.yield_gpu()  # Whisper (if warm) leaves the GPU to the speech model and RVC
+        else:
+            pitched = None
+        converter = "zero-shot" if zs is not None else "rvc" if worker is not None else None
+        settings = {
+            "model": backend.name,
+            "speed": speed,
+            "expressiveness": temperature,
+            "quality": quality,
+            "voice_match": voice_match,
+            "accent": choice.accent,
+            "native_voice": native.ref.gender if native else None,
+            "converter": converter,
+            "index_rate": index_rate if converter == "rvc" else None,
+        }
+
+        conversion: Conversion | None = None
+        if zs is not None:
+            conversion = zsvc.Conversion(zs)
+        elif worker is not None:
+            conversion = rvc.Conversion(worker, pth, idx, index_rate, pitch)
         log.info(
             "job %s: %s (accent %s%s), %d segment(s), RVC index %s pitch %+d: %s",
             job,
@@ -827,108 +994,63 @@ async def _generate(
             pitch,
             [s.text for s in segs],
         )
-        turn = zs.turn if zs is not None else None
-        chunks: list[np.ndarray | None] = [None] * len(segs)
-        spoken = [0] * len(segs)
-        converts = zs is not None or worker is not None
-        ahead: Ahead[tuple[int, str, Conversion | None]] = Ahead(
-            lambda: LANES.width(backend, lang),
-            (lambda made: made[2] is not None and not made[2].done) if converts else None,
-            deeper=lambda: LANES.deeper(backend),
-        )
         first_chunk_at: list[float] = []
-        short: set[int] = set()
         ready_at: list[float] = []
+        spoken: list[int] = []
 
-        async def make(i: int, seg: Segment) -> tuple[int, str, Conversion | None]:
-            t0 = time.time()
-            conversion: Conversion | None = None
-            if zs is not None:
-                conversion = zsvc.Conversion(zs)
-            elif worker is not None:
-                conversion = rvc.Conversion(worker, pth, idx, index_rate, pitch)
-            backends.UNSAID.set(unsaid := [])
-            path = await LANES.synthesize(
-                backend,
-                seg.text,
-                lang,
-                synth_ref,
-                SynthParams(
-                    out_path=jobdir / f"s{i}_tts.wav",
-                    temperature=temperature,
-                    quality=quality,
-                    duration_factor=duration_factor * marks.speed_factor(seg.speed),
-                    first=(i == 0),
-                    reference_text=ref_text,
-                    style=seg.style,
-                ),
-                turn,
-                conversion=conversion,
+        def ready(i: int, chunk: Chunk) -> None:
+            now = time.time() - t_start
+            if not first_chunk_at:
+                first_chunk_at.append(now)
+            ready_at.append(now)
+            spoken.append(chunk.spoken)
+            rtf = _rtf(ready_at, spoken, max(1, LANES.width(backend, lang) - 1))
+            ctx.emit(
+                "tts.chunk",
+                {
+                    "index": i,
+                    "path": chunk.path,
+                    "duration_s": chunk.duration_s,
+                    "segments": len(segs),
+                    "ready_s": round(now, 2),
+                    "rtf": round(rtf, 2),
+                },
+                job=job,
             )
-            log.info("job %s seg %d: %s %.2fs", job, i, backend.name, time.time() - t0)
-            if unsaid:
-                short.add(i)
-            return i, path, conversion
 
-        async def produce() -> None:
-            async with ahead:
-                for i, seg in enumerate(segs):
-                    await ahead.ask(make(i, seg))
-
-        async def consume() -> None:
-            async for i, path, conversion in ahead:
-                src: str | Path = path
-                if conversion is not None:
-                    src = await conversion.finish(path, jobdir / f"s{i}_{'rvc' if zs is None else 'vc'}.wav")
-                await one_loudness(src, segs[i].text, segs[i].style)
-                await watermark.mark(src)
-                last = i == len(segs) - 1
-                x, chunk, dur, spoken[i] = await aio.run_io(_chunk_from, src, i, last, segs[i].pause, jobdir)
-                chunks[i] = x
-                LANES.count(path, dur)
-                now = time.time() - t_start
-                if not first_chunk_at:
-                    first_chunk_at.append(now)
-                ready_at.append(now)
-                rtf = _rtf(ready_at, spoken, max(1, LANES.width(backend, lang) - 1))
-                ctx.emit(
-                    "tts.chunk",
-                    {
-                        "index": i,
-                        "path": chunk,
-                        "duration_s": dur,
-                        "segments": len(segs),
-                        "ready_s": round(now, 2),
-                        "rtf": round(rtf, 2),
-                    },
-                    job=job,
-                )
-
-        await aio.gather_or_cancel(produce(), consume())
-        done = [c for c in chunks if c is not None]
+        voice_id = about["voice_id"] if about else None
+        voice = Voice(data, voice_id, lang, settings, backend, synth_ref, ref_text, conversion, pitched)
+        chunks, fingerprint = await speak(voice, segs, jobdir, ready)
+        done = [chunk.sound for chunk in chunks]
         full = np.concatenate(done)
         lines = _timeline([s.text for s in segs], done, spoken)
+        originals = None
+        if about:
+            originals = await aio.run_io(marks.originals, pieces or [{"text": about["text"]}], segs, backend.marks)
         saved = await aio.finish_or_stop(aio.run_io(media.save_result, data, full, au.OUT_SR, "", out_fmt))
         # Read again: the first synthesis from a new clip has just transcribed it (and detected its language).
         ref_fields = await aio.finish_or_stop(
             aio.run_io(reflang.fields, ref, lang, native is not None, backend.copies_accent)
         )
         duration_s, elapsed_s = au.duration_s(full), round(time.time() - t_start, 2)
-        unsaid = {"unsaid": [segs[i].text for i in sorted(short)]} if short else {}
+        short = [seg.text for seg, chunk in zip(segs, chunks, strict=True) if chunk.unsaid]
+        unsaid = {"unsaid": short} if short else {}
         about = {
             **(about or {"kind": "speak"}),
+            "settings": settings,
             "accent": choice.accent,
             "duration_s": duration_s,
             "elapsed_s": elapsed_s,
-            "segments": results.segments(lines),
+            "segments": _recorded(lines, segs, chunks, originals, fingerprint),
             **unsaid,
             "ai_generated": True,
         }
-        await aio.finish_or_stop(aio.run_io(results.record, saved, about))
+        recorded = await aio.finish_or_stop(aio.run_io(results.record, saved, about))
         finish(
             "tts.done",
             {
                 **saved,
+                **results.as_parts(recorded),
                 "duration_s": duration_s,
                 "elapsed_s": elapsed_s,
                 "model": backend.name,

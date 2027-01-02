@@ -75,6 +75,21 @@ def past(size):
     resource.setrlimit(resource.RLIMIT_FSIZE, (size, resource.getrlimit(resource.RLIMIT_FSIZE)[1]))
 
 
+def no_mp3(monkeypatch, folder):
+    """Libsndfile itself refuses every MP3: the format knows no sound of 96 kHz."""
+    real, sound = media._encode_soundfile, folder / "96khz.wav"
+
+    def encode(_src, dst, *how):
+        au.write_wav(sound, tone(), 96000)
+        try:
+            real(sound, dst, *how)
+        finally:
+            sound.unlink()
+
+    monkeypatch.setattr(media, "ffmpeg_path", lambda: None)
+    monkeypatch.setattr(media, "_encode_soundfile", encode)
+
+
 @contextlib.contextmanager
 def file_limit(size):
     """:func:`past` in this process while the block runs."""
@@ -156,6 +171,25 @@ def test_an_export_the_full_disk_cuts_short_keeps_the_earlier_file(data, tmp_pat
     assert refused(answer) == t("media.save_failed", format="FLAC")
     assert dest.read_bytes() == b"the export from yesterday"
     assert sorted(p.name for p in tmp_path.iterdir()) == ["data", "take.flac"]
+
+
+def test_an_export_that_libsndfile_refuses_says_which_format_failed(data, tmp_path, monkeypatch):
+    src = data.outputs / "take.wav"
+    au.write_wav(src, tone(), SR)
+    no_mp3(monkeypatch, data.tmp)
+    asked = {"path": str(src), "format": "mp3", "dest": str(tmp_path / "a.mp3")}
+    answer, _ = talk(data.root, "audio.export", asked)
+    assert (answer["error"]["code"], refused(answer)) == ("bad_request", t("media.save_failed", format="MP3"))
+    assert "sample rates" in answer["error"]["detail"]
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["data"]
+
+
+def test_a_file_that_the_system_does_not_let_libsndfile_write_is_no_fault_of_the_encoder(tmp_path):
+    src, dst = tmp_path / "take.wav", tmp_path / "a.flac"
+    au.write_wav(src, tone(), SR)
+    dst.mkdir()
+    with pytest.raises(OSError, match=r"a\.flac"):
+        media._encode_soundfile(src, dst, "flac", False)
 
 
 def test_subtitles_the_full_disk_cuts_short_leave_no_part_file(data, tmp_path, monkeypatch):

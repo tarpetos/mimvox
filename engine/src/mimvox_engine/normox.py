@@ -539,6 +539,20 @@ async def say(text: str, lang: str, on: bool) -> str:
     return await aio.run_io(read, text, lang) if on else text
 
 
+def _read_pieces(text: str, lang: str) -> list[dict[str, str]]:
+    if lang in languages():
+        try:
+            return [_answer(p._replace(sure=True)) for p in pieces(text, lang)]
+        except Exception:
+            log.exception("Normox could not read a text in %s", lang)
+    return [{"text": text}]
+
+
+async def say_pieces(text: str, lang: str, on: bool) -> list[dict[str, str]]:
+    """``say`` in the pieces that ``text.normox`` answers, without the doubts."""
+    return await aio.run_io(_read_pieces, text, lang) if on else [{"text": text}]
+
+
 def asked(params: dict[str, Any]) -> bool:
     on = params.get("normox", False)
     if not isinstance(on, bool):

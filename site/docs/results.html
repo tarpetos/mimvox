@@ -74,6 +74,7 @@
         <li><strong>Play</strong> plays it in the player bar. Press it again to pause.</li>
         <li><strong>Show in folder</strong> (the folder button) shows the file in your file manager.</li>
         <li><strong>Open file</strong> opens it in your default player.</li>
+        <li><strong>Parts</strong>, on a result of Speak, lets you <a href="#parts">make a part of it again</a>.</li>
         <li>The trash button <a href="#delete">deletes it</a>.</li>
       </ul>
       <p>The files are in the <code>outputs</code> folder of your <a href="data-folder">data folder</a>, named by date and time: <code>&lt;date&gt;_&lt;time&gt;.wav</code> from Speak and <code>edit_&lt;date&gt;_&lt;time&gt;.wav</code> from Edit. A small <code>.result.json</code> file beside each one remembers the text, the voice and the settings. Keep the two together.</p>
@@ -82,10 +83,26 @@
       <p>Audio and video files that you copy into the <code>outputs</code> folder appear in the list too: audio with Speak's results, a video on its own with Edit's. They have the file name as their title and no "made in" time. So do results of an old version of Mimvox.</p>
       <p>The round <strong>↻</strong> button next to the count reads the folder again, so files that you added, renamed or deleted show or leave at once. Opening Speak or Edit does the same. When you change a result's file in another program, Mimvox plays the changed file.</p>
 
+      <h2 id="parts">Make a part of a result again</h2>
+      <p>When one sentence of a result from Speak came out wrong and the rest is good, make only that part again. The parts are the pieces, of one sentence or a few, that Mimvox made the speech in.</p>
+      <ol class="steps">
+        <li>Press <strong>Parts</strong> on the result. Its parts take the place of Speak's text. The arrow at the top (<strong>Back to the text</strong>) closes them, and your text is there again.</li>
+        <li>Listen to the parts, each with its play button or all with <strong>Play all</strong>, and select what sounds wrong. A yellow warning sign marks a part that may lack some words. To change what a part says, click its text and edit it. The part is then selected by itself.</li>
+        <li>Press <strong>Make again</strong> at the bottom. The selected parts go to <a href="queue#parts">the queue</a>.</li>
+        <li>Open a part to compare its takes: <strong>Original</strong>, <strong>Take 2</strong>, <strong>Take 3</strong>. The newest one is chosen. To choose another one, press it.</li>
+        <li>Press <strong>Save as a new result</strong>. The chosen takes and the other parts become one new file, at the top of Results. The first result stays as it was.</li>
+      </ol>
+      <ul>
+        <li><strong>Voice and settings</strong> are those of the result, so that the new take fits the rest. If the voice was deleted or its model is not installed, you can only listen to the parts.</li>
+        <li><strong>When you stop halfway</strong>, new takes and changed texts stay, also after a restart, until you save or delete the result. The result then says, for example, <em>New takes in 1 part, not saved</em>.</li>
+        <li><strong>When you save</strong>, all new takes of the first result are deleted, also those you did not choose.</li>
+        <li><strong>Parts is grayed out</strong>, with the reason, when the cloud or an older version of Mimvox made the result. A result whose file was changed since does not open either: Mimvox says so when you press <strong>Parts</strong>. Results of Edit and Design have no parts.</li>
+      </ul>
+
       <h2 id="delete">Delete a result</h2>
       <p>Press the trash button, then <strong>Delete</strong>. If the result is playing, it stops.</p>
       <aside class="note stop">
-        <p><strong>This cannot be undone.</strong> The saved file is removed from the <code>outputs</code> folder. Copies that you exported elsewhere stay.</p>
+        <p><strong>This cannot be undone.</strong> The saved file is removed from the <code>outputs</code> folder, and the new takes of its parts are gone too. Copies that you exported elsewhere stay.</p>
       </aside>
       <p>If the file cannot be deleted, for example because another program has it open, a message says so and the result stays in the list.</p>
 

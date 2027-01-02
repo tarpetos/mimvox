@@ -16,9 +16,9 @@ def test_speak_timeline_leaves_out_the_pause_after_each_segment(tmp_path):
     for i, (seconds, last, pause) in enumerate(sizes):
         src = tmp_path / f"s{i}_tts.wav"
         au.write_wav(src, np.full(int(seconds * au.OUT_SR), 0.1, np.float32), au.OUT_SR)
-        x, _, _, n = tts._chunk_from(src, i, last, pause, tmp_path)
-        chunks.append(x)
-        spoken.append(n)
+        chunk = tts._chunk_from(src, i, last, pause, tmp_path)
+        chunks.append(chunk.sound)
+        spoken.append(chunk.spoken)
     lines = tts._timeline(["One.", "Two.", "Three."], chunks, spoken)
     assert results.segments(lines) == [
         {"start": 0.0, "end": 1.0, "text": "One."},
@@ -29,7 +29,7 @@ def test_speak_timeline_leaves_out_the_pause_after_each_segment(tmp_path):
 
 
 def test_segments_are_kept_in_the_sidecar_and_left_out_of_the_list(tmp_path):
-    data = types.SimpleNamespace(outputs=tmp_path / "outputs", tmp=tmp_path / "tmp")
+    data = config.DataDir(tmp_path)
     data.outputs.mkdir()
     path = data.outputs / "20260101_120000.wav"
     au.write_wav(path, np.zeros(au.OUT_SR, np.float32), au.OUT_SR)
@@ -68,7 +68,7 @@ def test_convert_sidecar_has_no_segments(tmp_path):
 
 
 def test_files_of_one_name_in_two_folders_are_each_played(tmp_path):
-    data = types.SimpleNamespace(outputs=tmp_path / "outputs", tmp=tmp_path / "tmp")
+    data = config.DataDir(tmp_path)
     files = [data.outputs / folder / "01 Chapter 1.flac" for folder in ("", "books/A", "books/B")]
     for seconds, path in enumerate(files, 1):
         path.parent.mkdir(parents=True, exist_ok=True)

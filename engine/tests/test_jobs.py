@@ -23,6 +23,7 @@ from mimvox_engine import (
     i18n,
     licensing,
     media,
+    parts,
     reflang,
     results,
     server,
@@ -35,16 +36,17 @@ from mimvox_engine import (
 )
 from mimvox_engine import cast as casting
 from mimvox_engine.backends import clone, holos, omnivoice
-from mimvox_engine.dataset import media_ref
+from mimvox_engine.dataset import media_ref, reference, store
 from mimvox_engine.redub import handlers as redub
 from mimvox_engine.redub import tracks, video
 from mimvox_engine.registry import EngineError
 from mimvox_engine.training import handlers as training
 from mimvox_engine.workerproc import WorkerClient
 from test_book import Backend, make, voice
+from test_dataset_clean import bursts
 
 TABLE = json.loads((Path(__file__).parents[2] / "crates/api/openapi/methods.json").read_text(encoding="utf-8"))
-ON_THE_WAY = {"tts.chunk", "book.chapter", "voice.warm"}
+ON_THE_WAY = {"tts.chunk", "parts.made", "parts.skipped", "book.chapter", "voice.warm"}
 
 
 class Engine(server.Server):
@@ -108,6 +110,21 @@ def tts_generate(srv, monkeypatch):
         return tts._generate(srv, job, data, backend, "en", "", segs, 0.8, "fast", "", "", 0.0, None, 1.0, "wav")
 
     return tts.start_exclusive(srv, body)
+
+
+def parts_make(srv, monkeypatch):
+    backend = Backend()
+    backend.synthesize = srv.block
+    data = config.data_dir(srv)
+    path = data.outputs / "20261113_141500.wav"
+    sf.write(path, np.zeros(4410, np.float32), 44_100)
+    made = {"text": "Hello.", "original": "Hello.", "style": None, "speed": None}
+    settings = {"speed": 1.0, "expressiveness": 0.8, "quality": "fast", "native_voice": None, "converter": None}
+    fields = {"voice_id": voices.voices_create(srv, {"name": "V"})["voice"]["id"], "language": "en"}
+    fields |= {"kind": "speak", "segments": [made], "settings": {"model": backend.name, **settings}}
+    record = results.record({"path": path}, fields)
+    voice, again = tts.Voice(data, None, "en", settings, backend, ""), [parts.Wanted("a1", 1, {"text": "Hello."})]
+    return tts.start_exclusive(srv, lambda j: parts._make(srv, j, path, record, voice, again, {}, {}))
 
 
 def book_start(srv, monkeypatch):
@@ -194,6 +211,7 @@ def _async(fn):
 
 JOBS = {
     "tts.generate": (tts_generate, "tts.error"),
+    "parts.make": (parts_make, "parts.error"),
     "book.start": (book_start, "book.paused"),
     "book.resume": (book_start, "book.paused"),
     "book.cast": (book_cast, "book.cast_error"),
@@ -2206,6 +2224,72 @@ def test_a_changed_list_of_voices_is_told_after_the_answer(root):
 
     told = "voices.changed"
     assert asyncio.run(run()) == [(0, True), told, (1, True), told, (2, True), (3, True), told, (4, False)]
+
+
+@pytest.fixture
+def recorded(root, monkeypatch):
+    """The voice ``anna`` with two recordings, of which its sample is cut, and a clip for Polish."""
+    monkeypatch.setattr(clone.CHATTERBOX, "_status", "idle")  # speaks Polish
+    sound, ctx = bursts(root / "me.wav", 0.0005), types.SimpleNamespace(data_dir=str(root), runtime={})
+    voices.voices_create(ctx, {"name": "Anna"})
+    for part in (1, 2):
+        store.dataset_add(ctx, {"voice_id": "anna", "part_index": part, "path": str(sound)})
+    reference.add_reference(ctx, {"id": "anna", "language": "pl", "path": str(sound)})
+    return sound
+
+
+@pytest.mark.parametrize(
+    ("method", "params"),
+    [
+        ("voices.set_reference", {"id": "anna", "part": 2, "start_s": 1.0, "end_s": 9.0}),
+        ("voices.add_reference", {"id": "anna", "language": "pl"}),
+        ("voices.remove_reference", {"id": "anna", "language": "pl"}),
+        ("dataset.remove", {"voice_id": "anna", "part_index": 1}),
+        ("dataset.clean", {"voice_id": "anna", "part_index": 1, "clean": False}),
+    ],
+)
+def test_a_changed_sample_or_recording_of_a_voice_is_told_after_the_answer(root, recorded, method, params):
+    async def run():
+        srv = Engine(root)
+        asked = {"id": 1, "client": "api", "method": method, "params": {"path": str(recorded), **params}}
+        srv.on_line(json.dumps(asked).encode())
+        await asyncio.wait_for(asyncio.gather(*srv._requests), 10)
+        return [m.get("event") or "result" in m for m in await srv.said()]
+
+    assert asyncio.run(run()) == [True, "voices.changed"]
+
+
+def test_the_table_has_the_event_of_a_changed_voice_at_every_request_that_the_engine_tells_of():
+    told = {method["name"] for method in TABLE["methods"] if "voices.changed" in method.get("events", ())}
+    (form,) = [event for event in TABLE["events"] if event["name"] == "voices.changed"]
+    assert told == server.CHANGE_VOICES == {name for name in told if name in form["description"]}
+
+
+def delete_a_result(root):
+    """Its path, and what the engine writes when the API asks for its deletion."""
+    path = config.DataDir(root).outputs / "take.wav"
+    path.touch()
+
+    async def run():
+        srv = Engine(root)
+        asked = {"id": 1, "client": "api", "method": "outputs.delete", "params": {"path": str(path)}}
+        srv.on_line(json.dumps(asked).encode())
+        await asyncio.wait_for(asyncio.gather(*srv._requests), 10)
+        return await srv.said()
+
+    return str(path), asyncio.run(run())
+
+
+def test_a_deleted_result_is_told_before_the_answer(root):
+    path, said = delete_a_result(root)
+    told = {"event": "outputs.deleted", "job": None, "data": {"paths": [path]}}
+    assert said == [told, {"id": 1, "result": {"deleted": [path]}}]
+
+
+def test_the_table_has_what_is_told_of_a_deleted_result(root):
+    told = delete_a_result(root)[1][0]
+    (form,) = [event for event in TABLE["events"] if event["name"] == told["event"]]
+    assert (form["job"], form["data"]["required"], [*form["data"]["properties"]]) == (False, ["paths"], [*told["data"]])
 
 
 def test_the_engine_knows_the_events_that_end_a_job():

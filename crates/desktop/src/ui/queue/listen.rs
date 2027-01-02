@@ -5,7 +5,7 @@ use crate::engine::protocol;
 use crate::i18n::{t, tf};
 use crate::state::AppState;
 use crate::ui::components::Tone;
-use crate::ui::{book, editor, errors, history, playbar, refclip, shell, speak};
+use crate::ui::{book, editor, errors, history, parts, playbar, refclip, shell, speak};
 use serde_json::Value;
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -63,13 +63,14 @@ pub fn follows(s: &AppState) -> bool {
     s.settings.autoplay && s.playbar.listening
 }
 
-/// A recording is being made, or the sound of a chapter, of a result or of Studio's mix that the user pressed is on its
-/// way.
+/// A recording is being made, or the sound of a chapter, of a result, of its parts or of Studio's mix that the user
+/// pressed is on its way.
 pub(in crate::ui) fn held(s: &AppState) -> bool {
     s.record.recording()
         || refclip::recording(s)
         || book::fetching_chapter(s)
         || history::fetching_play(s)
+        || parts::fetching_play(s)
         || editor::fetching_mix(s)
 }
 
@@ -170,6 +171,7 @@ fn play_file(s: &mut AppState, id: u64, picked: bool) -> bool {
         req.picked |= picked;
         return true;
     }
+    parts::drop_play(s);
     let (method, params) = protocol::outputs_play(&file);
     match shell::request(s, method, params) {
         Some(req) => s.queue.play_req = Some(PlayReq { id: req, item: id, picked }),
@@ -197,9 +199,34 @@ pub(super) fn file_or_drop(s: &mut AppState, id: u64) -> Option<PathBuf> {
     path
 }
 
+/// That of the item, when it is not there for sure.
+fn missing_file(s: &AppState, id: u64) -> Option<PathBuf> {
+    s.queue.get(id)?.path.clone().filter(|file| history::is_missing(s, file))
+}
+
 fn drop_deleted(s: &mut AppState, id: u64) {
+    let file = missing_file(s, id);
     s.queue.remove(id);
-    shell::toast(s, Tone::Warning, t("history.file_deleted"));
+    match file {
+        Some(file) => parts::gone(s, &[file], true),
+        None => shell::toast(s, Tone::Warning, t("history.file_deleted")),
+    }
+}
+
+/// The result of the item that is about to play ended: what is after it is next. True when the user picked the item.
+pub(in crate::ui) fn pass_by(s: &mut AppState, ended: &dyn Fn(&Path, Option<&str>) -> bool) -> bool {
+    let queue = &mut s.queue;
+    let file = |id| queue.items.iter().find(|item| item.id == id)?.path.as_deref();
+    let Some(req) = queue.play_req.take_if(|req| file(req.item).is_some_and(|file| ended(file, None))) else {
+        return false;
+    };
+    if req.picked {
+        s.queue.remove(req.item);
+    } else {
+        s.queue.cursor = Some(req.item);
+    }
+    advance(s);
+    req.picked
 }
 
 pub fn on_ended(s: &mut AppState) {
@@ -244,6 +271,9 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
                 drop_deleted(s, item);
             } else {
                 s.queue.cursor = Some(item);
+                if let Some(file) = missing_file(s, item) {
+                    parts::gone(s, &[file], false);
+                }
             }
             advance(s);
             return;
@@ -268,10 +298,12 @@ pub(in crate::ui) mod tests {
     use super::super::{QueueState, Status, add, pump, retry, retry_failed, store};
     use super::*;
     use crate::engine::protocol::{EngineError, Event};
+    use crate::ui::history::tests::Data;
+    use crate::ui::parts::turn::tests::task_of;
     use crate::ui::{license, settings, shell::EngineStatus};
     use serde_json::{Value, json};
 
-    fn item(id: u64, status: Status) -> Item {
+    pub fn item(id: u64, status: Status) -> Item {
         Item {
             id,
             kind: Default::default(),
@@ -301,9 +333,9 @@ pub(in crate::ui) mod tests {
         }
     }
 
-    fn file(items: Vec<Item>) -> store::File {
+    pub fn file(items: Vec<Item>) -> store::File {
         let next_id = items.iter().map(|i| i.id).max().unwrap_or(0) + 1;
-        store::File { version: 1, paused: false, paused_why: None, next_id, items, kept: Vec::new() }
+        store::File { version: 1, save: 0, paused: false, paused_why: None, next_id, items, kept: Vec::new() }
     }
 
     #[test]
@@ -500,12 +532,68 @@ pub(in crate::ui) mod tests {
         assert_eq!(s.shell.toasts.len(), 1);
     }
 
+    /// The result of item 1, compressed, is about to play. Its parts wait to be made again, and there is another result.
+    fn about_to_play(picked: bool) -> (Data, AppState) {
+        let data = Data::new("queue-goes-before-it-plays");
+        data.outputs().join("b.wav").write("").unwrap();
+        let mut s = app();
+        s.shell.data_dir = data.0.clone();
+        s.queue.load(file(vec![Item { path: Some(data.result().to_path_buf()), ..item(1, Status::Done) }]));
+        (s.queue.paused, s.queue.cursor) = (true, None);
+        let parts = json!([{ "id": "a", "part": 2, "text": "Dos." }]);
+        s.queue.add_job(task_of(data.result().to_str().unwrap(), "a1", parts), 1.0);
+        if picked {
+            pick(&mut s, 1)
+        } else {
+            advance(&mut s)
+        }
+        assert_eq!(s.queue.play_req.as_ref().map(|req| req.picked), Some(picked));
+        data.result().remove_file().unwrap();
+        (data, s)
+    }
+
+    /// What the queue has, the item it is at and the messages.
+    fn left(s: &AppState) -> (Vec<Kind>, Option<u64>, Vec<&str>) {
+        let toasts = s.shell.toasts.iter().map(|toast| toast.text.as_str()).collect();
+        (s.queue.items.iter().map(|item| item.kind).collect(), s.queue.cursor, toasts)
+    }
+
+    const GONE: &str = "The result was deleted, so its parts are gone too.";
+
+    #[test]
+    fn a_result_that_another_program_deletes_before_the_queue_plays_it_is_told_of_once() {
+        for (picked, kinds, cursor) in [(true, vec![], None), (false, vec![Kind::Speak], Some(1))] {
+            let (data, mut s) = about_to_play(picked);
+            let id = s.queue.play_req.as_ref().unwrap().id;
+            let deleted =
+                Event { event: "outputs.deleted".into(), job: None, data: json!({ "paths": [data.result()] }) };
+            shell::engine_says(&mut s, &EngineMsg::Event(deleted));
+            assert_eq!(left(&s), (kinds.clone(), cursor, vec![GONE]), "picked: {picked}");
+            shell::with_files(&mut s, |s| {
+                shell::engine_says(s, &EngineMsg::Response { id, result: Err(EngineError::new("not_found", "No.")) });
+            });
+            assert_eq!(left(&s), (kinds, cursor, vec![GONE]), "picked: {picked}");
+        }
+    }
+
+    #[test]
+    fn the_task_of_a_result_goes_when_the_queue_finds_no_file_to_play() {
+        for (picked, kinds, cursor) in [(true, vec![], None), (false, vec![Kind::Speak], Some(1))] {
+            let (_data, mut s) = about_to_play(picked);
+            let id = s.queue.play_req.as_ref().unwrap().id;
+            shell::with_files(&mut s, |s| {
+                shell::engine_says(s, &EngineMsg::Response { id, result: Err(EngineError::new("not_found", "No.")) });
+            });
+            assert_eq!(left(&s), (kinds, cursor, vec![GONE]), "picked: {picked}");
+        }
+    }
+
     /// An empty file on disk: the tests' player opens nothing.
     pub struct Made(pub std::path::PathBuf);
 
     impl Made {
         pub fn new(name: &str) -> Made {
-            let path = std::env::temp_dir().join(format!("mimvox-listen-{}-{name}", std::process::id()));
+            let path = std::env::temp_dir().join(format!("mimvox-listen-{}-{name}", store::one_more()));
             std::fs::write(&path, "").unwrap();
             Made(path)
         }
@@ -1154,6 +1242,23 @@ pub(in crate::ui) mod tests {
     }
 
     #[test]
+    fn an_answer_that_comes_after_the_track_before_it_was_stopped_plays_nothing() {
+        let (mix, a, wav) = (Made::new("stopped-mix.wav"), Made::new("stopped-a.mp3"), Made::new("stopped-a.wav"));
+        type Stop = fn(&mut AppState, &Path);
+        let stops: [Stop; 2] =
+            [|s, _| playbar::stop_from(s, playbar::Source::Redub), |s, mix| playbar::stop_path(s, &[mix])];
+        for stop in stops {
+            let mut s = app();
+            s.queue.load(file(vec![done(1, &a)]));
+            playbar::play(&mut s, &mix.0, "", "", playbar::Source::Redub).unwrap();
+            pick(&mut s, 1);
+            stop(&mut s, &mix.0);
+            answer(&mut s, Ok(json!({ "path_play": wav.0 })));
+            assert!(s.playbar.now.is_none());
+        }
+    }
+
+    #[test]
     fn an_item_removed_while_its_wav_is_made_is_passed() {
         let (a, wav, b) = (Made::new("removed-a.mp3"), Made::new("removed-a.wav"), Made::new("removed-b.wav"));
         let mut s = app();
@@ -1188,6 +1293,10 @@ pub(in crate::ui) mod tests {
             elapsed_s: None,
             created: 1.0,
             personal: false,
+            sha256: None,
+            parts: None,
+            takes: 0,
+            made_again: None,
         }
     }
 

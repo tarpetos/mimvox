@@ -66,6 +66,9 @@ class HolosBackend(CardBackend):
         self._warm: OrderedDict[tuple, None] = OrderedDict()
         self.last_load: dict[str, Any] = {}
 
+    def installed(self, runtime: dict[str, Any], honor_off: bool = True) -> bool:
+        return installed(runtime, honor_off)
+
     def status(self) -> str:
         return "missing" if self.blocked() else self._status
 

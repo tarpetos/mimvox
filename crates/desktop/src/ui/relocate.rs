@@ -1,8 +1,8 @@
 use super::components::{Button, Tone};
-use super::events;
 use super::shell::{self, EngineStatus};
 use super::theme::{Palette, radius, ty};
 use super::voices::kit::{self, BtnKind};
+use super::{events, parts};
 use crate::i18n::{t, tf};
 use crate::state::AppState;
 use rune::{El, col, el, row, text};
@@ -44,6 +44,8 @@ enum Phase {
 #[derive(Default)]
 pub struct RelocateState {
     phase: Phase,
+    /// The user confirmed the move, which waits until the engine has stored the last changes of parts.
+    confirmed: bool,
     /// (folder it was measured for, bytes free on its drive).
     free: Option<(FullPath, Option<u64>)>,
 }
@@ -125,7 +127,7 @@ fn begin_confirm(s: &mut AppState, chosen: PathBuf) {
 }
 
 fn cancel(s: &mut AppState) {
-    s.relocate.phase = Phase::Idle;
+    (s.relocate.phase, s.relocate.confirmed) = (Phase::Idle, false);
 }
 
 pub(super) fn blocked(s: &AppState, target: &Path) -> Option<String> {
@@ -145,8 +147,11 @@ pub(super) fn blocked(s: &AppState, target: &Path) -> Option<String> {
     if super::train::is_training(s) {
         return Some(t("data.training"));
     }
-    if s.speak.is_generating() {
+    if s.speak.is_generating() || parts::making(s) {
         return Some(t("data.speaking"));
+    }
+    if parts::saving(s) {
+        return Some(t("modules.busy_saving"));
     }
     if super::cloud::is_at_files(s) {
         return Some(t("data.cloud"));
@@ -157,12 +162,20 @@ pub(super) fn blocked(s: &AppState, target: &Path) -> Option<String> {
 fn run(s: &mut AppState) {
     let Phase::Confirm { target, .. } = &s.relocate.phase else { return };
     let target = target.clone();
-    if blocked(s, &target).is_some() {
+    s.relocate.confirmed = blocked(s, &target).is_none();
+    if !s.relocate.confirmed || !parts::store(s) {
         return;
     }
+    s.relocate.confirmed = false;
     let Ok(target) = target.plain() else { return };
+    // Not while setup moves the files.
+    parts::keep_unsent(s);
     // Not the data folder: it is what moves.
     let args: Vec<std::ffi::OsString> = vec!["--move-to".into(), target.into_os_string(), "--yes".into()];
+    if s.shell.scripted() {
+        s.relocate.phase = Phase::Running { shared: Shared::default() };
+        return;
+    }
     let mut cmd = match super::setuprun::command(&args) {
         Ok(c) => c,
         Err(e) => {
@@ -223,6 +236,14 @@ fn run(s: &mut AppState) {
     s.relocate.phase = Phase::Running { shared: Shared::default() };
 }
 
+pub(super) fn settle(s: &mut AppState) -> bool {
+    let waited = s.relocate.confirmed;
+    if waited {
+        run(s);
+    }
+    waited && !s.relocate.confirmed
+}
+
 /// `[move] 42% 8.1/19.3 GB` -> `(42.0, "8.1/19.3 GB")`.
 fn parse_progress(line: &str) -> Option<(f32, String)> {
     let rest = line.trim().strip_prefix("[move]")?.trim();
@@ -236,7 +257,18 @@ fn fail(s: &mut AppState, why: String) {
     shell::restart_engine(s);
     // Setup notes in location.toml where the data is after a failed move: almost always where it was.
     let still_there = super::onboarding::data_dir() == old;
+    if let Some(now) = super::onboarding::data_dir_in_use() {
+        moved(s, &old, &now);
+    }
     s.relocate.phase = Phase::Failed(why, still_there);
+}
+
+/// What the app holds names files in the data folder.
+fn moved(s: &mut AppState, from: &FullPath, to: &FullPath) {
+    if from != to {
+        s.queue.moved(from, to);
+        parts::moved(s, from, to);
+    }
 }
 
 fn on_line(s: &mut AppState, line: String) {
@@ -256,8 +288,11 @@ fn on_exit(s: &mut AppState, code: Option<i32>) {
     if code == Some(0) {
         // Success: the pointer file now names the new folder, so discover() finds it.
         s.relocate.phase = Phase::Idle;
+        let from = s.shell.data_dir.clone();
         super::onboarding::recheck(s);
         shell::restart_engine(s);
+        let to = s.shell.data_dir.clone();
+        moved(s, &from, &to);
         measure_free(s);
         shell::toast(s, Tone::Success, t("data.moved"));
         return;
@@ -428,6 +463,8 @@ pub fn scene_failed(s: &mut AppState) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::ui::queue::jobs::{NewJob, tests::job};
+    use crate::ui::queue::store::Folder;
 
     #[test]
     fn a_move_that_stops_half_way_leaves_mimvox_on_the_old_folder() {
@@ -457,5 +494,119 @@ mod tests {
             assert!(matches!(&s.relocate.phase, Phase::Failed(msg, true) if *msg == said), "{last}");
             assert_eq!(s.shell.data_dir, old);
         }
+    }
+
+    /// The result that a new engine is sent an edit for, which had no answer when the move from this folder failed.
+    fn noted_after_a_failed_move(from: &FullPath) -> PathBuf {
+        let mut s = AppState::default();
+        s.shell.data_dir = from.clone();
+        s.shell.set_engine(EngineStatus::Ready { device: None, tts: None, rvc: None });
+        parts::typed_in(&mut s, from);
+        assert!(!parts::store(&mut s));
+        s.relocate.phase = Phase::Running { shared: Shared::default() };
+        on_exit(&mut s, Some(1));
+        s.shell.asked = Some(Vec::new());
+        shell::engine_says(&mut s, &crate::engine::EngineMsg::Ready(Box::default()));
+        parts::store(&mut s);
+        let asked = s.shell.asked.unwrap();
+        let (_, note) = asked.iter().find(|(method, _)| method == "parts.note").expect("a note");
+        note["path"].as_str().unwrap().into()
+    }
+
+    /// Setup could not put the folder back, and noted the new one.
+    #[test]
+    fn a_job_goes_to_the_new_place_of_its_file_when_a_failed_move_leaves_the_data_there() {
+        let from = Folder::new("moved-job");
+        let [old, new] = [from.dir(), super::super::onboarding::data_dir()]
+            .map(|folder| folder.plain().unwrap().join("outputs").join("a.wav"));
+        let mut s = AppState::default();
+        s.shell.data_dir = from.dir();
+        s.queue.follow(&from.dir(), || Some(from.path()));
+        let id = s.queue.add_job(NewJob { params: serde_json::json!({ "path": old }), ..job("a.wav") }, 1.0);
+        s.relocate.phase = Phase::Running { shared: Shared::default() };
+        on_exit(&mut s, Some(1));
+        assert_eq!(s.queue.get(id).unwrap().params["path"], serde_json::json!(new));
+    }
+
+    /// Setup could not put the folder back, and noted the new one.
+    #[test]
+    fn an_edit_goes_to_the_new_place_of_its_result_when_a_failed_move_leaves_the_data_there() {
+        let from = FullPath::full(std::env::temp_dir().join("mimvox-moved-from")).unwrap();
+        let to = super::super::onboarding::data_dir();
+        assert_eq!(noted_after_a_failed_move(&from), to.plain().unwrap().join("outputs/a.wav"));
+    }
+
+    #[test]
+    fn an_edit_goes_to_the_old_place_of_its_result_when_a_failed_move_is_undone() {
+        let from = super::super::onboarding::data_dir();
+        assert_eq!(noted_after_a_failed_move(&from), from.plain().unwrap().join("outputs/a.wav"));
+    }
+
+    /// The user presses Move after typing in a part.
+    fn moving() -> AppState {
+        let mut s = AppState::default();
+        super::super::speak::scene_models(&mut s);
+        parts::typed(&mut s);
+        let target = FullPath::full(std::env::temp_dir().join("mimvox-moved")).unwrap();
+        s.relocate.phase = Phase::Confirm { target, facts: Facts::default() };
+        run(&mut s);
+        s
+    }
+
+    fn runs(s: &mut AppState) -> bool {
+        shell::settle(s, &mut rune::Tx::default());
+        matches!(s.relocate.phase, Phase::Running { .. })
+    }
+
+    #[test]
+    fn the_data_moves_once_the_engine_has_what_was_typed_in_a_part() {
+        let mut s = moving();
+        assert!(!runs(&mut s));
+        parts::answer_note(&mut s, Ok(serde_json::json!({})));
+        assert!(runs(&mut s));
+    }
+
+    #[test]
+    fn the_data_moves_at_once_when_no_engine_can_store_what_was_typed() {
+        let mut s = moving();
+        s.shell.set_engine(EngineStatus::Stopped { code: None, detail: crate::i18n::Said::default() });
+        assert!(runs(&mut s));
+    }
+
+    #[test]
+    fn a_change_that_the_engine_could_not_store_moves_with_the_data() {
+        let folder = Folder::new("moved-unsent");
+        let mut s = moving();
+        parts::kept_in(&mut s, &folder.dir());
+        assert!(!runs(&mut s));
+        parts::answer_note(&mut s, Err(crate::engine::protocol::EngineError::new("internal", "The disk is full.")));
+        assert!(runs(&mut s));
+        assert!(folder.dir().join("parts-unsent.json").exists(), "before setup lists the files");
+    }
+
+    #[test]
+    fn the_data_does_not_move_while_new_takes_are_made() {
+        let mut s = moving();
+        parts::answer_note(&mut s, Ok(serde_json::json!({})));
+        let takes = shell::all_asked().find(|asked| asked.what == "new takes of parts").unwrap();
+        (takes.ask)(&mut s);
+        assert_eq!(blocked(&s, &std::env::temp_dir().join("mimvox-moved")), Some(t("data.speaking")));
+    }
+
+    #[test]
+    fn the_data_does_not_move_while_parts_are_saved() {
+        let mut s = moving();
+        parts::answer_note(&mut s, Ok(serde_json::json!({})));
+        let save = shell::all_asked().find(|asked| asked.what == "a save of the chosen takes").unwrap();
+        (save.ask)(&mut s);
+        assert_eq!(blocked(&s, &std::env::temp_dir().join("mimvox-moved")), Some(t("modules.busy_saving")));
+    }
+
+    #[test]
+    fn a_move_that_the_user_cancels_does_not_start_later() {
+        let mut s = moving();
+        cancel(&mut s);
+        parts::answer_note(&mut s, Ok(serde_json::json!({})));
+        assert!(!runs(&mut s));
     }
 }

@@ -212,7 +212,7 @@ fn pack_again(s: &mut AppState, item: &Item, away: &Away) {
         Kind::Book => (rest_again(s, item.id, away), texts::failed("missing_input")),
         Kind::Dub => (dub_again(item, &away.model), t("cloud.media_changed")),
         Kind::Train => (training(s, item), texts::no_files(item.kind)),
-        Kind::Design | Kind::Cast | Kind::Role => (None, texts::failed("missing_input")),
+        Kind::Design | Kind::Cast | Kind::Role | Kind::Takes => (None, texts::failed("missing_input")),
     };
     match draft {
         Some(draft) => begin_packing(s, item.id, draft),

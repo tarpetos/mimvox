@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The local API | Mimvox docs</title>
-<meta name="description" content="Turn on the Mimvox API and use your voice from scripts and other programs: speech and transcription in OpenAI's format, every engine method, the queue and live progress.">
+<meta name="description" content="Turn on the Mimvox API and use your voice from scripts and other programs: speech and transcription in OpenAI's format, the engine's methods, the queue and live progress.">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="../icon.png">
 <link rel="canonical" href="https://hevlich.com/mimvox/docs/api">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Mimvox">
 <meta property="og:title" content="The local API">
-<meta property="og:description" content="Turn on the Mimvox API and use your voice from scripts and other programs: speech and transcription in OpenAI's format, every engine method, the queue and live progress.">
+<meta property="og:description" content="Turn on the Mimvox API and use your voice from scripts and other programs: speech and transcription in OpenAI's format, the engine's methods, the queue and live progress.">
 <meta property="og:url" content="https://hevlich.com/mimvox/docs/api">
 <meta property="og:image" content="https://hevlich.com/mimvox/social-preview.png">
 <link rel="stylesheet" href="docs.css">
@@ -37,7 +37,7 @@
   <main>
     <article>
       <h1>The local API</h1>
-      <p class="lede">Turn on the API and your scripts and other programs can use Mimvox over HTTP: make speech in your voice, transcribe files, start books and call every method of the engine. It is off until you turn it on.</p>
+      <p class="lede">Turn on the API and your scripts and other programs can use Mimvox over HTTP: make speech in your voice, transcribe files, start books and call almost every method of the engine. It is off until you turn it on.</p>
 
       <h2 id="turn-on">Turn on the API</h2>
       <ol class="steps">
@@ -111,7 +111,7 @@
       <p><code>GET /v1/models</code> lists <code>mimvox</code> and the installed voice models. <code>GET /v1/audio/voices</code> lists your voices.</p>
 
       <h2 id="docs">Try every endpoint in the browser</h2>
-      <p>The link next to <strong>API docs</strong> in Settings opens the interactive reference, <code>http://127.0.0.1:8765/docs</code>. It describes every endpoint and every method of the engine, with an example that you can send from the page. When a token is needed, paste it under Authentication. The page works without the internet.</p>
+      <p>The link next to <strong>API docs</strong> in Settings opens the interactive reference, <code>http://127.0.0.1:8765/docs</code>. It describes every endpoint and every method of the engine that you can call, with an example that you can send from the page. When a token is needed, paste it under Authentication. The page works without the internet.</p>
       <p><code>/openapi.json</code> is the same description as an OpenAPI 3.1 file, for other tools.</p>
 
       <h2 id="access">Choose who can connect</h2>
@@ -137,7 +137,7 @@
       <p>The token is kept in the file <code>api/token</code> in <a href="data-folder">your data folder</a>, and <code>mimvox-server</code> uses the same one. When the environment variable <code>MIMVOX_API_TOKEN</code> is set, that token is used and shown instead, and <strong>New token</strong> is off.</p>
 
       <h2 id="rpc">Call the engine's own methods</h2>
-      <p><code>POST /rpc</code> calls any method that the app itself uses: voices, speech, audiobooks, Edit, training. Send the name of the method, and its parameters in <code>params</code>. This lists your voices with their ids:</p>
+      <p><code>POST /rpc</code> calls almost any method that the app itself uses: voices, speech, audiobooks, Edit, training. Only in the app can you <a href="results#parts">make a part of a result again</a>. Send the name of the method, and its parameters in <code>params</code>. This lists your voices with their ids:</p>
       <pre><code>curl http://127.0.0.1:8765/rpc -H "Content-Type: application/json" -d '{"method": "voices.list"}'</code></pre>
       <p>The answer is the method's result. A method that starts long work answers with the id of a job, and you follow the job through its events. The parameters of each method are in <code>/docs</code>. For example, <code>tts.generate</code> takes the text as English unless you give <code>language</code>. A request can be up to 16 MiB.</p>
 

@@ -1,5 +1,9 @@
+mod pieces;
+
 use std::ops::Range;
 use std::rc::Rc;
+
+use pieces::{Piece, Stretch};
 
 use unicode_general_category::{GeneralCategory, get_general_category};
 use unicode_normalization::char::{canonical_combining_class, compose, decompose_canonical};
@@ -15,8 +19,6 @@ const PLUS: char = '\0';
 const HELD: char = '\u{e000}';
 /// Stored characters that are read as a grave, which is dropped, or not at all. NFC makes U+0340 a U+0300.
 const UNREAD: [char; 3] = [GRAVE, '\u{340}', HELD];
-/// `PIECE` of the engine's `omnivoice_text.py`, in characters.
-const PIECE: usize = 2000;
 
 pub fn applies(lang: &str) -> bool {
     matches!(lang, "uk" | "ru" | "be")
@@ -56,16 +58,11 @@ pub struct Word {
     run: Range<usize>,
 }
 
-#[cfg(test)]
-pub fn words(text: &str) -> Vec<Word> {
-    pieces(text).into_iter().flat_map(|piece| piece_words(text, piece)).collect()
-}
-
-fn piece_words(text: &str, piece: Range<usize>) -> Vec<Word> {
-    let read: Rc<[Char]> = engine_chars(text, piece.clone()).into();
+fn piece_words(text: &str, piece: &Piece) -> Vec<Word> {
+    let read: Rc<[Char]> = engine_chars(text, piece).into();
     let mut next = 0;
     // Where the previous word ends.
-    let mut taken = piece.start;
+    let mut taken = piece.range().start;
     read.split(|ch| !in_word(ch.c))
         .filter_map(|run| {
             let from = next;
@@ -183,24 +180,31 @@ fn starts_sentence(before: &[Char]) -> bool {
 
 /// Python's `\w`, by general category: std's predicates also take some marks and symbols.
 fn is_word(c: char) -> bool {
-    c == '_' || is_letter(c) || get_general_category(c) == GeneralCategory::DecimalNumber
+    c == '_' || is_letter(c) || is_digit(c)
+}
+
+/// Python's `\d`.
+fn is_digit(c: char) -> bool {
+    c.is_ascii_digit() || !c.is_ascii() && get_general_category(c) == GeneralCategory::DecimalNumber
 }
 
 /// Python's `[^\W\d_]`: a letter, or a number that is not a decimal digit.
 fn is_letter(c: char) -> bool {
     use GeneralCategory::*;
-    // Cyrillic skips the lookup, which in a dev build copies 50 KB of tables on each call.
+    // Cyrillic and ASCII skip the lookup, which in a dev build copies 50 KB of tables on each call.
     is_cyrillic(c)
-        || matches!(
-            get_general_category(c),
-            UppercaseLetter
-                | LowercaseLetter
-                | TitlecaseLetter
-                | ModifierLetter
-                | OtherLetter
-                | LetterNumber
-                | OtherNumber
-        )
+        || c.is_ascii_alphabetic()
+        || !c.is_ascii()
+            && matches!(
+                get_general_category(c),
+                UppercaseLetter
+                    | LowercaseLetter
+                    | TitlecaseLetter
+                    | ModifierLetter
+                    | OtherLetter
+                    | LetterNumber
+                    | OtherNumber
+            )
 }
 
 /// Python's whitespace, which `strip()` and `\s` use, also has U+001C to U+001F.
@@ -208,37 +212,21 @@ fn is_space(c: char) -> bool {
     c.is_whitespace() || matches!(c, '\u{1c}'..='\u{1f}')
 }
 
-/// The bytes the engine reads one by one: Generate's trim, then whole sentences up to `PIECE`, as `_pieces` cuts them.
-fn pieces(text: &str) -> Vec<Range<usize>> {
-    let start = text.len() - text.trim_start_matches(is_space).len();
-    let end = start + text[start..].trim_end_matches(is_space).len();
-    let mut pieces = Vec::new();
-    // Where the current piece and its last sentence begin, as byte and character offsets.
-    let (mut piece, mut sentence) = ((start, 0), (start, 0));
-    let mut before = [' '; 2];
-    let chars = text[start..end].char_indices().map(|(i, c)| (start + i, Some(c))).chain([(end, None)]);
-    for (n, (at, c)) in chars.enumerate() {
-        if c.is_none_or(|c| ".!?…".contains(before[0]) && is_space(before[1]) && is_letter(c)) {
-            if sentence.1 > piece.1 && n - piece.1 > PIECE {
-                pieces.push(piece.0..sentence.0);
-                piece = sentence;
-            }
-            sentence = (at, n);
-        }
-        if let Some(c) = c {
-            before = [before[1], c];
-        }
-    }
-    pieces.push(piece.0..end);
-    pieces
-}
-
 /// A piece as the engine's `take_marks` splits it: prepared, no graves, stress pluses as `PLUS`, acutes resolved.
-fn engine_chars(text: &str, piece: Range<usize>) -> Vec<Char> {
-    let mut chars = nfc(&text[piece.clone()]);
-    for ch in &mut chars {
-        ch.at = ch.at.start + piece.start..ch.at.end + piece.start;
+fn engine_chars(text: &str, piece: &Piece) -> Vec<Char> {
+    let mut chars: Vec<Char> = Vec::new();
+    for Stretch { at, apart } in &piece.0 {
+        if let Some(last) = chars.last().filter(|_| *apart) {
+            chars.push(Char { c: ' ', at: last.at.end..at.start, later: false });
+        }
+        chars.extend(
+            nfc(&text[at.clone()])
+                .into_iter()
+                .map(|ch| Char { at: at.start + ch.at.start..at.start + ch.at.end, ..ch }),
+        );
     }
+    // `segment_text` leaves one space of several.
+    chars.dedup_by(|next, ch| is_space(next.c) && is_space(ch.c));
     chars.retain(|ch| ch.c != HELD);
     chars = hold_phonemes(&chars);
     chars.retain(|ch| ch.c != GRAVE);
@@ -382,22 +370,15 @@ impl Vowel<'_> {
     }
 }
 
-/// The Stress action's edit on the target vowel of a selection, which an empty one has at its caret.
-pub fn target(text: &str, selection: Range<usize>) -> Option<Edit> {
-    let words = words_around(text, &selection);
+/// The Stress action's edit on the target vowel of a selection, which an empty one has at its caret. `used` are the
+/// speech marks that the model of the text uses.
+pub fn target(text: &str, selection: Range<usize>, used: &[&str]) -> Option<Edit> {
+    // Only the piece around the selection can hold its vowel. Reading all of 200 000 characters took 45 ms.
+    let piece = pieces::around(text, &selection, used)?;
+    let words = piece_words(text, &piece);
     let vowel = pointed(text, &words, selection)?;
     let edit = action(text, &vowel);
-    reads_as_meant(text, &words, &vowel, &edit).then_some(edit)
-}
-
-/// The words of the piece around the selection, the only one that can hold its vowel. Reading all of 200 000
-/// characters took 45 ms.
-fn words_around(text: &str, selection: &Range<usize>) -> Vec<Word> {
-    pieces(text)
-        .into_iter()
-        .filter(|piece| piece.start <= selection.start && selection.end <= piece.end)
-        .flat_map(|piece| piece_words(text, piece))
-        .collect()
+    reads_as_meant(text, &piece, &words, &vowel, &edit).then_some(edit)
 }
 
 /// The vowel the selection points at, if it takes an acute.
@@ -473,8 +454,8 @@ fn reading(word: &Word) -> (String, Vec<usize>) {
 }
 
 /// Whether the new text reads as meant: the same words, and the vowel's stress put or taken away with no other mark
-/// made or lost. `words` are those of the old text around the vowel.
-fn reads_as_meant(text: &str, words: &[Word], vowel: &Vowel, edit: &Edit) -> bool {
+/// made or lost. `words` are those of the piece.
+fn reads_as_meant(text: &str, piece: &Piece, words: &[Word], vowel: &Vowel, edit: &Edit) -> bool {
     // Nothing the edit changes is read across a space, so what lies between two reads as it does in the whole text.
     let start = text[..edit.range.start].trim_end_matches(|c| !is_space(c)).len();
     let end = text[edit.range.end..].find(is_space).map_or(text.len(), |i| edit.range.end + i);
@@ -494,7 +475,10 @@ fn reads_as_meant(text: &str, words: &[Word], vowel: &Vowel, edit: &Edit) -> boo
         }
         (letters, places)
     });
-    meant.eq(piece_words(&new, 0..new.len()).iter().map(reading))
+    let moved = |at| edit.map(at) - start;
+    let stretches = piece.within(&(start..end)).0.into_iter();
+    let stretches = stretches.map(|Stretch { at, apart }| Stretch { at: moved(at.start)..moved(at.end), apart });
+    meant.eq(piece_words(&new, &Piece(stretches.collect())).iter().map(reading))
 }
 
 /// The Stress action on a vowel: takes its mark away, or moves the word's stress to it.
@@ -642,6 +626,24 @@ mod tests {
     use unicode_normalization::UnicodeNormalization;
 
     use super::*;
+
+    fn words_for(used: &[&str], text: &str) -> Vec<Word> {
+        pieces::all(text, used).iter().flat_map(|piece| piece_words(text, piece)).collect()
+    }
+
+    /// Those of a text without speech marks.
+    fn words(text: &str) -> Vec<Word> {
+        words_for(&[], text)
+    }
+
+    /// In a text without speech marks.
+    fn target(text: &str, selection: Range<usize>) -> Option<Edit> {
+        super::target(text, selection, &[])
+    }
+
+    fn words_around(text: &str, selection: &Range<usize>) -> Vec<Word> {
+        pieces::around(text, selection, &[]).map_or_else(Vec::new, |piece| piece_words(text, &piece))
+    }
 
     /// Each word as its stored text and its letters.
     fn split(text: &str) -> Vec<(&str, String)> {
@@ -1322,6 +1324,24 @@ mod tests {
     }
 
     #[test]
+    fn a_vowel_beside_a_speech_mark_can_be_the_target() {
+        for marked in ["м|ука[slow]він", "він[slow]м|ука", "він[sad]м|ука", "він[laugh]м|ука"]
+        {
+            let (text, selection) = parse(marked);
+            let edit = super::target(&text, selection, &["laugh", "slow"]);
+            assert_eq!(edit.map(|edit| edit.word).as_deref(), Some("му\u{301}ка"), "{marked}");
+        }
+    }
+
+    #[test]
+    fn a_selection_across_a_speech_mark_gives_no_target() {
+        for marked in ["мук|а[slow]|він", "мук|а [slow]| він", "мук|а[sad]|він"] {
+            let (text, selection) = parse(marked);
+            assert!(super::target(&text, selection, &["slow"]).is_none(), "{marked}");
+        }
+    }
+
+    #[test]
     fn a_vowel_in_a_later_piece_can_be_the_target() {
         let first = format!("{}. ", "м".repeat(2000));
         assert_eq!(aimed(&format!("{first}м|ука")), Some(format!("{first}м{{у}}ка")));
@@ -1338,6 +1358,16 @@ mod tests {
                 assert!(target(&text, 2..2).is_some());
             }
         });
+    }
+
+    #[test]
+    fn finding_the_target_among_many_speech_marks_takes_linear_time() {
+        let texts = ["[slow] м+ука. ".repeat(20_000), "[slow] м+ука ".repeat(20_000), "[".repeat(1_000_000) + "]"];
+        for text in texts {
+            in_linear_time(|| {
+                super::target(&text, 0..0, &["slow"]);
+            });
+        }
     }
 
     #[test]
@@ -1891,6 +1921,9 @@ mod tests {
         struct Case {
             kind: String,
             text: String,
+            /// Those that the model uses, in a text that has some.
+            #[serde(default)]
+            marks: Vec<String>,
             words: Vec<Expected>,
         }
         #[derive(serde::Deserialize, Debug, PartialEq)]
@@ -1900,14 +1933,16 @@ mod tests {
         }
         let cases: Vec<Case> =
             serde_json::from_str(include_str!("../../../../engine/tests/stress_cases.json")).unwrap();
-        let read = |text: &str| -> Vec<Expected> {
+        let read = |case: &Case| -> Vec<Expected> {
             let lower = |w: &Word| w.letters.iter().map(|l| l.c).collect::<String>().to_lowercase();
-            words(text).iter().map(|w| Expected { word: lower(w), stressed: stressed(w).vowels() }).collect()
+            let used: Vec<_> = case.marks.iter().map(String::as_str).collect();
+            let words = words_for(&used, &case.text);
+            words.iter().map(|w| Expected { word: lower(w), stressed: stressed(w).vowels() }).collect()
         };
         let mismatches: Vec<String> = cases
             .iter()
             .filter_map(|case| {
-                let found = read(&case.text);
+                let found = read(case);
                 (found != case.words).then(|| format!("{}: read {found:?}, expected {:?}", case.kind, case.words))
             })
             .collect();

@@ -1,6 +1,7 @@
 use super::model::{Kind, SHORTEST_VOICE_S};
 use super::view::{RULER, WHEEL_KEY, job_key, mark_step, row_key};
 use super::*;
+use crate::ui::parts;
 use crate::ui::queue::{self, listen};
 use rune::runtime::{Env, Runtime};
 use serde_json::json;
@@ -99,6 +100,32 @@ fn a_mix_that_does_not_come_gives_the_player_to_the_queue() {
     let failed = Err(EngineError::new("internal", "No mix."));
     shell::engine_says(&mut s, &EngineMsg::Response { id, result: failed });
     assert_eq!(heard(&s), Some((text.0.as_path(), playbar::Status::Playing)));
+}
+
+#[test]
+fn a_press_on_the_mix_takes_the_sound_of_parts_back() {
+    let mut s = beside_the_queue("/p/mix.wav");
+    change(&mut s, |tracks| tracks.truncate(1));
+    parts::asks_to_play(&mut s);
+    toggle_play(&mut s);
+    assert!(fetching_mix(&s) && !parts::is_to_play(&s));
+}
+
+/// The mix that plays is made again after a change of it, and the user presses a part of a result meanwhile.
+#[test]
+fn a_mix_that_comes_after_the_parts_were_pressed_does_not_play_and_leaves_them_to_play() {
+    let mut s = beside_the_queue("/p/mix.wav");
+    toggle_play(&mut s);
+    change(&mut s, |tracks| tracks.truncate(1));
+    assert!(fetching_mix(&s));
+    playbar::forget_pressed(&mut s);
+    parts::asks_to_play(&mut s);
+    let id = s.redub.editor.asked.as_ref().unwrap().req;
+    let made = Ok(json!({ "path": "/p/changed.wav", "duration_s": 60.0 }));
+    shell::engine_says(&mut s, &EngineMsg::Response { id, result: made });
+    assert_eq!(heard(&s), None);
+    assert!(parts::is_to_play(&s));
+    assert!(s.redub.editor.fresh().is_some(), "a press on the mix plays it at once then");
 }
 
 #[test]

@@ -6,6 +6,28 @@
   setengah dari ukuran seharusnya. Kini ia mengikuti setelan itu.
 * **Ejaan Amerika:** teks bahasa Inggris di aplikasi, panduan, dan situs web kini hanya memakai bahasa Inggris Amerika.
   Perintah yang memuat lisensi di server kini `mimvox-server license`; ejaan lama tetap berfungsi.
+* **Buat lagi satu bagian dari sebuah hasil:** jika satu kalimat kurang baik, tekan **Bagian** pada hasil itu di
+  Bicara, centang yang terdengar salah atau ubah teksnya, lalu tekan **Buat lagi**. Hanya itu yang dibuat lagi, dengan
+  suara, model, dan pengaturan hasil tersebut. Dengarkan versi baru, pilih yang terbaik, lalu tekan **Simpan sebagai
+  hasil baru**; hasil pertama tetap seperti semula. Versi yang belum Anda simpan tetap ada setelah aplikasi dimulai
+  ulang. Ini berlaku untuk hasil yang dibuat di komputer Anda mulai versi ini.
+* **Normox juga membaca yang Anda ketik saat ia membaca:** dengan **Saat mengetik** aktif, angka yang Anda ketik ketika
+  Normox masih membaca teks tetap seperti semula. Kini angka itu juga dibaca.
+* **Ucapan tetap tersimpan saat berkasnya tidak bisa dibuat:** di komputer tanpa FFmpeg, sebuah hasil hilang jika harus
+  disimpan sebagai MP3 atau format lain dan itu gagal. Kini hasil itu disimpan sebagai WAV.
+* **Hasil Bicara yang dihapus program lain langsung hilang dari daftar:** setelah dihapus lewat API atau MCP, kartunya
+  masih ada sampai Anda membuka lagi Bicara. Kini kartu itu langsung hilang.
+* **Untuk program dan asisten AI:** peristiwa baru `outputs.deleted` menyebutkan hasil yang baru saja dihapus di
+  aplikasi atau lewat API agar daftar Anda bisa mengikuti, dan `voices.changed` kini juga datang setelah rekaman atau
+  klip referensi sebuah suara berubah. `sha256` yang baru di `outputs.list` dan `tts.done` menunjukkan apakah berkas
+  hasil Bicara telah berubah sejak dibuat, dan `takes` di `outputs.list` menunjukkan berapa bagiannya yang memiliki
+  versi baru, yang ikut terhapus bersamanya. `tts.generate` menerima `spoken_pieces` di samping `spoken`, yaitu `pieces`
+  dari jawaban `text.normox`: bagian-bagian hasil itu lalu menampilkan teks seperti yang ditulis, bukan seperti yang
+  diucapkan.
+* **Tag “AI-generated” dan mode Komersial:** WAV yang dibuat Mimvox setelah dimulai ulang untuk memutar hasil yang
+  disimpan sebagai MP3 atau format lain bisa saja tidak membawa tag itu dan kini selalu membawanya, dan mode Komersial
+  menanyakan asal sebuah suara ketika daftar rekamannya tidak bisa dibaca, alih-alih menganggap rekaman itu milik Anda
+  sendiri.
 
 ## 0.15.0
 

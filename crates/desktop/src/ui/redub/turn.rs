@@ -1,5 +1,5 @@
 use super::*;
-use crate::ui::queue::jobs::{self, Maker, NewJob, Question, Row};
+use crate::ui::queue::jobs::{self, Again, Maker, NewJob, Question, Row};
 use crate::ui::queue::{self, Kind, Status};
 use crate::ui::speed::Rate;
 use crate::ui::{book, design, history, receivers, setuprun, train};
@@ -24,7 +24,8 @@ pub(in crate::ui) static MAKER: Maker = Maker {
         item.needed().then(|| Question::remove(lost))
     },
     pauses: None,
-    not_again: |_, _| None,
+    by_itself: false,
+    again: |_, _| Again::Offered,
 };
 
 /// What the tab notes on its item.

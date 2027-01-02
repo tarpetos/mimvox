@@ -59,7 +59,7 @@ fn busy_with(s: &AppState, item: bool) -> Option<String> {
         Some(t("modules.busy_setup"))
     } else if s.book.running() {
         Some(t("modules.busy_book"))
-    } else if item || super::refclip::making(s) {
+    } else if item || super::refclip::making(s) || super::parts::making(s) {
         Some(t("modules.busy_speech"))
     } else if super::design::generating(s) {
         Some(t("modules.busy_design"))
@@ -107,6 +107,7 @@ fn saving(s: &AppState) -> bool {
         || super::train::saving(s)
         || super::book::saving(s)
         || super::trash::busy(s)
+        || super::parts::saving(s)
 }
 
 /// `id` is the last voice model, and someone with a license can do without one: the cloud makes speech.

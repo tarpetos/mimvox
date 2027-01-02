@@ -1,5 +1,6 @@
 import asyncio
 import json
+import shutil
 import stat
 import subprocess
 import sys
@@ -66,7 +67,9 @@ for line in sys.stdin:
         continue
     if msg["op"] == "voice":
         voices += 1
-        if not (data / "hold").exists():
+        if (data / "hold").exists():
+            say(**{**state, "name": "holds a voice"})
+        else:
             say(id=msg["id"], ok=True, result={"sha256": Path(msg["path"]).read_text(encoding="utf-8")})
         continue
     if msg["op"] == "forget":
@@ -76,6 +79,7 @@ for line in sys.stdin:
     blocks += 1
     if (data / "hold").exists() and blocks == 2 and not voices:  # the voice is sent beside the second block
         note(json.loads(sys.stdin.readline()))
+        say(**{**state, "name": "holds a voice"})
     if text == "die":
         sys.exit(1)
     if text == "third time":
@@ -142,8 +146,6 @@ def run(tmp_path, monkeypatch):
     monkeypatch.setenv("MIMVOX_LINK", str(program))
     monkeypatch.setattr(receivers, "TELL_S", 0.0)
     monkeypatch.setattr(receivers, "SETTLE_S", 0.0)
-    monkeypatch.setattr(aio, "_loop", None)
-    monkeypatch.setattr(aio, "_loop_thread", None)
     monkeypatch.setattr(receivers, "_argv", lambda p, d: [sys.executable, p, "--data-dir", str(d), "link"])
 
     def go(body):
@@ -847,6 +849,32 @@ def test_a_trained_voice_is_sent_once_and_the_blocks_come_converted(run, tmp_pat
     assert not any("convert" in m for m in asked if m.get("text") == "Three.")
 
 
+def test_a_voice_replaced_while_it_was_written_for_a_receiver_is_not_used_for_the_one_put_back(run, tmp_path):
+    (tmp_path / "converts").write_text("ready", encoding="utf-8")
+    pth, kept, worker = tmp_path / "model.pth", tmp_path / "kept.pth", Converter()
+    kept.write_bytes(b"anna")
+    shutil.copy2(kept, pth)
+    export = worker.export
+
+    async def replaced(*args):
+        pth.write_bytes(b"another voice")
+        await export(*args)
+
+    worker.export = replaced
+
+    async def body(ctx, where):
+        await receivers.receivers_add(ctx, {"address": LINE})
+        await ctx.until(connected)
+        lane = where.receivers[0]
+        keeps_sending(lane)
+        await two(where, tmp_path, "One.", worker)
+        await ctx.until(lambda _: worker.exported and not lane._sending)
+        kept.replace(pth)
+        return await two(where, tmp_path, "Two.", worker)
+
+    assert run(body) == [False, False]
+
+
 @pytest.mark.parametrize("state", [None, "missing"])
 def test_a_receiver_that_cannot_convert_gets_no_voice(run, tmp_path, state):
     if state:
@@ -914,6 +942,20 @@ def test_a_native_accent_gets_its_voice_where_the_block_is_made(run, tmp_path, r
     assert steps == [with_voice, with_voice, (None, None)]
 
 
+def none_waits():
+    """In ``Lanes.behind`` the work is not over between two blocks."""
+    return False
+
+
+def holds_a_voice(r):
+    """The link has the request for one, which it does not answer."""
+    return r["name"] == "holds a voice"
+
+
+def asked_beside_speech(tmp_path):
+    return [m for m in log(tmp_path) if m.get("op", "synth") != "synth"]
+
+
 def test_a_voice_that_is_not_needed_any_more_is_not_sent_on(run, tmp_path):
     (tmp_path / "converts").write_text("ready", encoding="utf-8")
     (tmp_path / "hold").touch()
@@ -922,12 +964,18 @@ def test_a_voice_that_is_not_needed_any_more_is_not_sent_on(run, tmp_path):
         await receivers.receivers_add(ctx, {"address": LINE})
         await ctx.until(connected)
         worker = Converter()
+        where.behind.add(none_waits)
         assert await two(where, tmp_path, "One.", worker) == [False, False]
+        await ctx.until(holds_a_voice)
+        where.behind.discard(none_waits)
+        assert await two(where, tmp_path, "Two.", worker) == [False, False]
         await ctx.until(converting("ready"))
         assert not worker.exported[0].exists()
 
     run(body)
-    assert [m["op"] for m in log(tmp_path) if "op" in m][-2:] == ["cancel", "quit"]
+    asked = asked_beside_speech(tmp_path)
+    assert [m["op"] for m in asked] == ["voice", "cancel", "quit"]
+    assert asked[0]["id"] == asked[1]["id"]
 
 
 def test_a_voice_is_sent_on_while_all_that_was_asked_for_waits_for_the_converter(run, tmp_path):
@@ -937,13 +985,11 @@ def test_a_voice_is_sent_on_while_all_that_was_asked_for_waits_for_the_converter
     async def body(ctx, where):
         await receivers.receivers_add(ctx, {"address": LINE})
         await ctx.until(connected)
-
-        def none_waits():
-            return False
-
         where.behind.add(none_waits)
         await two(where, tmp_path, "One.", Converter())
-        assert where.receivers[0]._sending
+        await ctx.until(holds_a_voice)
+        await two(where, tmp_path, "Two.", Converter())
+        assert [m["op"] for m in asked_beside_speech(tmp_path)] == ["voice"]
         where.behind.discard(none_waits)
         where.work_over()
         await ctx.until(converting("ready"))

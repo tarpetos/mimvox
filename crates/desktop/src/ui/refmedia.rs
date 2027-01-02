@@ -301,9 +301,6 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
                 let (applied, lang_code) = (o.applied, o.language.clone());
                 st.outcome = Some(o);
                 s.voices.refclip.mark_stale();
-                if lang_code.is_some() {
-                    shell::refresh_voices(s);
-                }
                 if applied {
                     let text = match lang_code {
                         Some(c) => tf("refmedia.lang_set", &[("lang", &lang::name(&c))]),
@@ -816,3 +813,22 @@ pub(super) const ASKED: &[shell::Asked] = &[
         waits: Some("modules.busy_saving"),
     },
 ];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::engine::protocol::Event;
+
+    #[test]
+    fn the_end_of_the_job_brings_the_list_of_voices_once() {
+        for language in [json!(null), json!("uk")] {
+            let mut s = AppState::default();
+            s.shell.asked = Some(Vec::new());
+            (m(&mut s).phase, m(&mut s).job) = (Phase::Running, Some("job-1".into()));
+            let data = json!({ "id": "me", "files": 1, "applied": true, "language": language });
+            let done = Event { event: "voices.media.done".into(), job: Some("job-1".into()), data };
+            shell::engine_says(&mut s, &EngineMsg::Event(done));
+            assert_eq!(s.shell.asked, Some(vec![("voices.list".into(), json!({}))]), "{language}");
+        }
+    }
+}

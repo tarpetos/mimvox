@@ -149,7 +149,7 @@
         56
       ],
       "ignore": [
-        "(play|export-take|reveal|open|trash-take)\\d+"
+        "(parts|play|export-take|reveal|open|trash-take)\\d+"
       ],
       "groups": [
         {

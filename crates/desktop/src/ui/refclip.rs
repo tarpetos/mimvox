@@ -304,18 +304,19 @@ pub(super) fn recording(s: &AppState) -> bool {
     s.voices.refclip.adding.as_ref().is_some_and(|a| a.phase == AddPhase::Recording)
 }
 
-fn toggle_capture(s: &mut AppState) {
+pub(super) fn toggle_capture(s: &mut AppState) {
     let recording = s.voices.refclip.adding.as_ref().is_some_and(|a| a.recorder.is_some());
     if recording {
         stop_capture(s)
     } else {
         start_capture(s)
     }
-    super::queue::listen::advance(s);
+    playbar::go_on(s);
 }
 
 fn start_capture(s: &mut AppState) {
     stop_preview(s);
+    super::parts::drop_play(s);
     s.voices.refclip.capture_seq += 1;
     let seq = s.voices.refclip.capture_seq;
     let device = s.record.input_device.clone();
@@ -558,7 +559,6 @@ fn made(s: &mut AppState, v: &Value) {
         cancel_adding(s);
     }
     shell::toast(s, Tone::Success, tf("refclip.lang_saved", &[("lang", &lang::name(&m.lang))]));
-    shell::refresh_voices(s);
 }
 
 fn not_made(s: &mut AppState, e: &crate::engine::protocol::EngineError) {
@@ -1449,7 +1449,7 @@ fn scene_none(s: &mut AppState) {
     super::voices::scene_list(s);
 }
 
-fn scene_langs(s: &mut AppState) {
+pub(super) fn scene_langs(s: &mut AppState) {
     demo(s);
     s.voices.refclip.more = Some(More::Languages);
     s.shell.voices[0].references = vec!["uk".into(), "de".into()];
@@ -1576,7 +1576,7 @@ mod made_clip_tests {
     }
 
     fn says(s: &mut AppState, event: &str, job: &str, data: Value) {
-        on_engine(s, &EngineMsg::Event(Event { event: event.into(), job: Some(job.into()), data }));
+        shell::engine_says(s, &EngineMsg::Event(Event { event: event.into(), job: Some(job.into()), data }));
     }
 
     fn asked(s: &AppState) -> Vec<(String, Value)> {
@@ -1598,11 +1598,12 @@ mod made_clip_tests {
         let done = json!({ "id": "me", "language": "ru", "duration_s": 7.4, "references": ["ru"] });
         says(&mut s, "voices.make_reference.done", "job-2", done.clone());
         assert!(making(&s) && s.shell.voices[0].references.is_empty(), "another job's end");
+        let before = asked(&s).len();
         says(&mut s, "voices.make_reference.done", "job-3", done);
         assert!(!making(&s));
         assert_eq!(s.shell.voices[0].references, ["ru"]);
         assert_eq!(toast(&s), tf("refclip.lang_saved", &[("lang", &lang::name("ru"))]));
-        assert_eq!(asked(&s).last().unwrap().0, "voices.list");
+        assert_eq!(asked(&s)[before..], [("voices.list".into(), json!({}))]);
     }
 
     #[test]
@@ -1659,7 +1660,7 @@ mod made_clip_tests {
         let mut s = designed();
         make_clip(&mut s, "ru");
         assert_eq!(super::super::modules::busy_job(&s), Some(t("modules.busy_speech")));
-        s.speak.text = rune::TextEdit::new("Привет.");
+        s.speak.text.edit = rune::TextEdit::new("Привет.");
         super::super::speak::generate(&mut s);
         assert!(!queue::pump(&mut s));
         assert_eq!(asked(&s).len(), 1);

@@ -4,6 +4,7 @@ use super::components::{
     Button, Tone, accent_glass, badge, glass_card, glass_edge, icon_button, icon_el, icons, status_dot, toast_stack,
 };
 use super::license::{self, Item};
+use super::parts::anew;
 use super::queue::listen;
 use super::theme::{self, Palette, motion, radius, ty};
 use crate::audio::Player;
@@ -125,6 +126,8 @@ impl VoiceInfo {
 
 pub struct ShellState {
     pub(super) work: super::awake::Work,
+    /// The id of the last request. Those of one engine rise.
+    pub(super) newest_request: u64,
     /// App clock at the last event; outside an event (a press handler) use [`clock_now`].
     pub now: f64,
     /// Wall-clock instant of app clock 0; headless runs keep a virtual clock.
@@ -236,6 +239,7 @@ impl Default for ShellState {
     fn default() -> Self {
         ShellState {
             work: super::awake::Work::default(),
+            newest_request: 0,
             now: 0.0,
             epoch: None,
             clock_due: None,
@@ -282,6 +286,14 @@ impl Default for ShellState {
             gpu: false,
         }
     }
+}
+
+/// `act` looks at the files as they are, as in the real app: in a scene and in most tests they are taken for there.
+#[cfg(test)]
+pub fn with_files(s: &mut AppState, act: impl FnOnce(&mut AppState)) {
+    s.shell.scripted = false;
+    act(s);
+    s.shell.scripted = true;
 }
 
 /// For start times stamped in press handlers, which get no `Tx`.
@@ -373,6 +385,7 @@ pub fn guard<T>(f: impl FnOnce() -> T) -> Result<T, String> {
 /// The answer comes to `on_engine` as `EngineMsg::Response`.
 pub fn request(s: &mut AppState, method: &str, params: Value) -> Option<u64> {
     let id = send_request(s, method, params)?;
+    s.shell.newest_request = id;
     s.shell.work.requested(method, id);
     Some(id)
 }
@@ -401,10 +414,6 @@ fn send_request(s: &mut AppState, method: &str, params: Value) -> Option<u64> {
 pub(super) struct Asked {
     pub what: &'static str,
     pub ask: fn(&mut AppState),
-    #[cfg_attr(
-        feature = "appstore",
-        expect(dead_code, reason = "read by the license tests, which this build leaves out")
-    )]
     pub asks: fn(&AppState) -> bool,
     pub waits: Option<&'static str>,
 }
@@ -437,6 +446,7 @@ pub(super) fn all_asked() -> impl Iterator<Item = &'static Asked> {
         super::formats::ASKED,
         super::trash::ASKED,
         super::history::ASKED,
+        super::parts::ASKED,
         listen::ASKED,
         super::check::ASKED,
         super::receivers::ASKED,
@@ -494,6 +504,11 @@ pub fn send_language(s: &mut AppState) {
     s.shell.language_req = request(s, method, params);
 }
 
+/// The engine has still to say that it writes in the app's language.
+pub(super) fn language_changes(s: &AppState) -> bool {
+    s.shell.language_req.is_some()
+}
+
 /// After a switch the engine answers in the new language; texts it sent before are asked again, and error lines
 /// written in the old language go.
 pub(super) fn language_changed(s: &mut AppState) {
@@ -547,6 +562,7 @@ pub const NOT_INSTALLED: &str = "not installed";
 /// Restarts the engine when it runs in another mode than the app; one not started yet starts in the right one.
 pub fn engine_follows_mode(s: &mut AppState) {
     if s.shell.engine_mode.is_some_and(|running| running != license::mode(s)) {
+        super::parts::stop_of(s, |_| true);
         restart_engine(s);
     }
 }
@@ -740,6 +756,12 @@ pub fn settle(s: &mut AppState, tx: &mut Tx) -> bool {
     if let Some(due) = due {
         tx.wake_at(due);
     }
+    let (heard, due) = super::parts::settle(s);
+    changed |= heard;
+    if let Some(due) = due {
+        tx.wake_at(due);
+    }
+    changed |= super::relocate::settle(s);
     changed |= super::speak::settle(s);
     changed |= super::design::settle(s);
     changed |= super::book::settle(s);
@@ -851,10 +873,11 @@ fn screens_hear(s: &mut AppState, m: &EngineMsg) {
     super::formats::on_engine(s, m);
     super::trash::on_engine(s, m);
     super::history::on_engine(s, m);
+    super::parts::on_engine(s, m);
     listen::on_engine(s, m);
     // Only at the end of a wait: after any other answer the queue would start again what a book or a recording stopped.
     if held && !listen::held(s) {
-        listen::advance(s);
+        super::playbar::go_on(s);
     }
     super::check::on_engine(s, m);
     super::receivers::on_engine(s, m);
@@ -913,7 +936,12 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
                 apply_voice_list(s, list);
             }
         }
-        EngineMsg::Event(ev) if ev.event == "voices.changed" => refresh_voices(s),
+        // No `voices.changed` follows the jobs, which can change where a voice comes from too.
+        EngineMsg::Event(ev)
+            if ["voices.changed", "voices.media.done", "voices.make_reference.done"].contains(&ev.event.as_str()) =>
+        {
+            refresh_voices(s)
+        }
         // Model status changes after `ready` (load finished, GPU handed over to training and back).
         EngineMsg::Event(ev) if ev.event == "models" => {
             let get = |k: &str| ev.data.get(k).and_then(Value::as_str).map(str::to_owned);
@@ -935,6 +963,7 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
         }
         EngineMsg::Response { id, result } if s.shell.language_req == Some(*id) => {
             s.shell.language_req = None;
+            anew::language_is_set(s);
             if let Err(e) = result {
                 eprintln!("mimvox: the engine kept its language: {e} ({})", e.detail.as_deref().unwrap_or(""));
             }
@@ -1030,6 +1059,7 @@ fn apply_voice_list(s: &mut AppState, list: Vec<VoiceInfo>) {
     s.shell.active_voice = keep.or_else(|| list.iter().find(|v| v.trained).or(list.first()).map(|v| v.id.clone()));
     let first = std::mem::replace(&mut s.shell.first_voice_list, false);
     s.shell.voices = list;
+    license::voices_listed(s);
     if first && s.screen == Screen::Onboarding && !s.shell.voices.is_empty() && !super::onboarding::needed(s) {
         set_screen(s, Screen::Speak);
     }
@@ -1136,6 +1166,7 @@ pub(super) fn overlays(s: &AppState, p: Palette) -> Vec<El> {
     overlays.extend(license::overlay(s, p));
     overlays.extend(license::origin_overlay(s, p));
     overlays.extend(super::cloud::overlay(s, p));
+    overlays.extend(super::parts::save::overlay(s, p));
     overlays.extend(super::relocate::overlay(s, &p));
     overlays.extend(super::record::over_dialog(s, &p));
     overlays.extend(super::train::close_overlay(s, &p));

@@ -406,7 +406,15 @@ mod tests {
 
     #[test]
     fn every_job_has_an_event_that_ends_it() {
-        let on_the_way = ["tts.chunk", "book.chapter", "voice.warm", "queue.waiting", "queue.started"];
+        let on_the_way = [
+            "tts.chunk",
+            "parts.made",
+            "parts.skipped",
+            "book.chapter",
+            "voice.warm",
+            "queue.waiting",
+            "queue.started",
+        ];
         let table: Value = serde_json::from_str(crate::docs::TABLE).unwrap();
         for event in table["events"].as_array().unwrap().iter().filter(|e| e["job"] == true) {
             let name = event["name"].as_str().unwrap();

@@ -328,8 +328,8 @@ knob, and seeking is off.
 ### Settings: the local API
 
 The **API** section lets scripts and other programs on your computer (or your local network) use Mimvox over HTTP while
-the app is open: generate speech, list voices, call any engine method. It is off by default and stops when the app
-closes. The app serves it with its own engine, so what the app does and what the API asks share one engine and wait
+the app is open: generate speech, list voices, call almost any engine method. It is off by default and stops when the
+app closes. The app serves it with its own engine, so what the app does and what the API asks share one engine and wait
 for each other. A job sent to the API with `"queue": true` waits for its turn while something else is being made;
 without it, the API refuses it as busy. Speech and transcription through `/v1` always wait. What was added first goes
 first, in the app's [queue](#the-queue) or through the API, and **Pause queue** holds both. What waits in the API's
@@ -375,7 +375,7 @@ With a token, add `-H "Authorization: Bearer <token>"`. `voice` is a voice's nam
 installed model for the language) or one of the installed models that `/v1/models` lists; `quality`, `accent`,
 `voice_match`, `expressiveness`, `exact_stress` and `normox` work as in the app. `/v1/audio/transcriptions` writes down the
 speech of a file (`-F file=@talk.mp3 -F language=de`, as OpenAI's, with `response_format` `json`, `text`, `srt`,
-`vtt` or `verbose_json`). The interactive reference at `/docs` lists every engine method with an example.
+`vtt` or `verbose_json`). The interactive reference at `/docs` lists every engine method you can call, with an example.
 
 In the Mac App Store version the engine can read only files that were chosen in the app or uploaded to it. A request
 that names another path on the Mac is refused with that reason; upload the file with `POST /files` and pass the path
@@ -505,8 +505,8 @@ OpenAI-compatible speech server, or an AI assistant.
 
 `mimvox-mcp` lets an AI assistant that speaks the Model Context Protocol (Claude Desktop, Claude Code and others) use
 Mimvox: make and train voices, speak text and get the audio back, read a document as an audiobook, dub and
-subtitle files, make videos, follow long jobs, and call any engine method. It only talks to the local API, so **turn
-on the API** above first (or run `mimvox serve` without the window). Consent and license as everywhere: only your own voice or one you have permission for, and
+subtitle files, make videos, follow long jobs, and call almost any engine method. It only talks to the local API, so
+**turn on the API** above first (or run `mimvox serve` without the window). Consent and license as everywhere: only your own voice or one you have permission for, and
 non-commercial use unless the app runs in [Commercial mode](#commercial-mode).
 
 It is installed next to the app:
@@ -588,7 +588,7 @@ The tools:
 | `list_results`, `export_audio`, `delete_result` | your saved results: list them, save one in another format, delete one |
 | `job_status`, `wait_job`, `cancel_job` | long jobs (books, training), with progress; what waits in the queue, and taking a job out of it |
 | `upload_file`, `download_file` | files to and from the computer that runs Mimvox |
-| `engine_call` | every other engine method, except adding [another computer](#more-computers-for-the-same-work) or turning one on: only you can do that |
+| `engine_call` | every other engine method, except adding [another computer](#more-computers-for-the-same-work) or turning one on, and [making parts of a result again](#make-a-part-of-a-result-again): only you can do that |
 
 - **Several things in a row.** While Mimvox makes one thing, the next ones the assistant asks for wait in a queue and
   start by themselves, so you can ask for a book, three texts and a new voice at once. They show in the
@@ -1251,7 +1251,7 @@ the model gets most words right by itself, and marking every word did not make w
 Chatterbox and HolosTTS read every letter in lower case, so they get each of these marks as an acute accent after the
 vowel (`му́ка`) instead of a capital. ZONOS3-Mini gets the acute accent too, because it often ignored a
 capital, and so does ZONOS3-Small, which was not tested. A capital counts as a stress when it is the only one inside the word; in a name such as `МінОборони` it does
-not, except at the start of a sentence.
+not, except at the start of a sentence, or right after a mark that changes the style or the speed, such as `[slow]`.
 
 **The Stress button.** In Text mode, with **Language** Ukrainian, Russian or Belarusian, Mimvox can place the stress for
 you, with exact Ukrainian stress too. Put the cursor just before a vowel (or select that one vowel) and press the **а́**
@@ -1288,12 +1288,12 @@ again, in about 10 seconds.
 
 ### The queue
 
-Every text you generate in Speak, every book you read in **Book**, every voice you train, every take you make in
-**Design** and every job you start in **Edit** is an item in the queue. Mimvox makes the items one after another, in the
-order you added them, unless you move one up with **Make next**, so you can add many of them and leave the computer to
-work, even overnight. An item keeps the voice, language, model, speed, format and other settings it was added with: what
-you change in Speak later applies only to what you add after that. Only a text's model can be changed later, in the
-Queue tab.
+Every text you generate in Speak, the parts of a result you make again, every book you read in **Book**, every voice you
+train, every take you make in **Design** and every job you start in **Edit** is an item in the queue. Mimvox makes the
+items one after another, in the order you added them, unless you move one up with **Make next**, so you can add many of
+them and leave the computer to work, even overnight. An item keeps the voice, language, model, speed, format and other
+settings it was added with: what you change in Speak later applies only to what you add after that. Only a text's model
+can be changed later, in the Queue tab.
 
 ![The Queue tab: a training, books, texts and takes](screenshots/queue.png)
 
@@ -1312,8 +1312,9 @@ The tab shows the texts in three sections:
 A book has the label **Book** and its own buttons, see [Books in the queue](#books-in-the-queue). A job from Edit has the
 label **Edit**, see [Edit jobs in the queue](#edit-jobs-in-the-queue). A training has the label **Train**, see
 [Trainings in the queue](#trainings-in-the-queue). A take from Design has the label **Design**, see
-[Design takes in the queue](#design-takes-in-the-queue). A job that another program put in line has the note *From the
-API*, see [Jobs of other programs in the queue](#jobs-of-other-programs-in-the-queue).
+[Design takes in the queue](#design-takes-in-the-queue). Parts of a result have the label **Parts**, see
+[Parts of a result in the queue](#parts-of-a-result-in-the-queue). A job that another program put in line has the note
+*From the API*, see [Jobs of other programs in the queue](#jobs-of-other-programs-in-the-queue).
 
 Some of these buttons are only an icon; point at one to see its name.
 
@@ -1358,13 +1359,14 @@ Some of these buttons are only an icon; point at one to see its name.
   queue** once the work runs, and the queue goes on after it.
 - **After a restart** the queue comes back, and the items that wait start by themselves, unless the queue was paused, by
   you or because a model did not fit in memory. A text that was being made when the app closed is made again from its
-  beginning. Any other item that was being made waits for you under **Paused**, and the next one starts: a book and a
-  training with a checkpoint have **Resume**. An Edit job, a Design take, a search for who speaks, a role's voice and a
-  training without a checkpoint say *Interrupted when the app closed*, and **Try again** makes them from their beginning,
-  before the others that wait. To keep the computer free after the next start, press **Pause queue** before you close
-  the app.
+  beginning, and parts of a result go on with those not made yet. Any other item that was being made waits for you under
+  **Paused**, and the next one starts: a book and a training with a checkpoint have **Resume**. An Edit job, a Design
+  take, a search for who speaks, a role's voice and a training without a checkpoint say *Interrupted when the app
+  closed*, and **Try again** makes them from their beginning, before the others that wait. To keep the computer free
+  after the next start, press **Pause queue** before you close the app.
 - **When the engine stops by itself** while the app is open, the item is made again without a press; after three such
-  starts it is marked as failed. A book, and a training with a checkpoint, are paused instead.
+  starts it is marked as failed. A book, and a training with a checkpoint, are paused instead. Parts of a result go on
+  with those not made yet, and fail only after three starts that made none.
 
 #### Books in the queue
 
@@ -1496,6 +1498,19 @@ the next take at once; the takes that wait are listed under the button, each wit
 - **Commercial mode:** a take is made in the mode that is on when its turn comes. When that mode does not allow its model,
   the take fails, and its row says why.
 
+#### Parts of a result in the queue
+
+The parts of a result that you [make again](#make-a-part-of-a-result-again) with one press are one item of the queue.
+Until it starts, further parts of the same result join it, unless the mode (Personal or Commercial) changed meanwhile.
+
+- **The row** has the label **Parts** and the start of the result's text, and says what is made: *Make parts 3–4, 8
+  again · part 1 of 3*. Its model and settings are those of the result and cannot be changed.
+- **Stop** keeps the takes that are made. The other parts are selected again, with the texts you gave them.
+- **Open parts** is on a finished, failed or stopped row and opens the first of its parts in Speak. There is no **Try
+  again**: press **Make again** in the parts.
+- **After a restart**, or when the engine stops by itself, the item goes on with the parts that are not made yet.
+- **The player** does not play new takes by itself, even with autoplay on. Play them in the parts.
+
 #### Jobs of other programs in the queue
 
 A program that uses the [API](#settings-the-local-api) can put its jobs in line instead of being told that Mimvox is
@@ -1564,11 +1579,13 @@ Each finished phrase appears under **Results** with its length and how long it t
 
 - the **play** button plays it in the [player bar](#the-player-bar) (press it again to pause);
 - **Export as…** saves a copy in another format (see below);
+- **Parts**, on Speak's results, opens the parts of the result, to
+  [make one of them again](#make-a-part-of-a-result-again);
 - the folder button shows the file in your file manager, and the other button opens it in your default player;
 - the **trash** button deletes the result. It asks first (*Delete this result?* **Delete** / **Cancel**); **Delete**
   stops it if it is playing, removes the saved file from `outputs` (and its temporary playback copy) and takes it off
-  the list. This cannot be undone. If the file cannot be deleted (for example it is open in another program), a
-  message says so and the result stays in the list.
+  the list. New takes of its parts are deleted with it. This cannot be undone. If the file cannot be deleted (for
+  example it is open in another program), a message says so and the result stays in the list.
 
 Every result is also saved automatically as one file in the `outputs` folder of your data folder
 (`outputs/<date>_<time>.wav`), with a small `<date>_<time>.result.json` next to it that remembers the text, the voice
@@ -1614,6 +1631,55 @@ those a video's subtitles would get (below), cut into the same lines of at most 
   (re-encoded when its streams do not fit the new container), and subtitles burn the text in.
 
 ![The Export as menu](screenshots/usage-export.png)
+
+### Make a part of a result again
+
+When one sentence came out wrong and the rest is good, make only that part again. Press **Parts** on the result, under
+**Results** in Speak. Its parts take the place of Speak's text: they are the pieces, of one sentence or a few, that
+Mimvox made the speech in. The arrow at the top (**Back to the text**) closes them, and the text you had in Speak is
+there again. This works in the app only, not through the API or MCP.
+
+1. **Listen.** Each part has a play button, and **Play all** plays them in a row. While a part is open, this button
+   reads **Play from here** and starts one part earlier, so that you hear how they join. A yellow warning sign marks a
+   part whose chosen take may lack some words: listen to it, and make it again if they are missing.
+2. **Select what sounds wrong.** To change what a part says, click its text: it opens, and you can edit it. A part whose
+   text you changed is selected by itself.
+3. Press **Make again** at the bottom, which says how many parts are selected (*Make again: 2 selected*), or **Make
+   again** in the open part for that one only. They go to [the queue](#parts-of-a-result-in-the-queue). Meanwhile you
+   can go on with other parts, or close them and work in Speak.
+4. **Compare the takes.** The new take of a part is chosen and marked **new** until you play it. Open the part to see
+   all of them: **Original**, **Take 2**, **Take 3**. Press one to choose it.
+5. Press **Save as a new result**. The chosen takes and the other parts become one new file, at the top of Results. The
+   first result stays as it was.
+
+- **Which results open:** those made on your computer with this version or a later one, in Speak or through the API. On
+  the others **Parts** is grayed out with the reason, for example when the cloud or an older version of Mimvox
+  made them. A file that was changed after it was made does not open either. Results of Edit and Design have no parts.
+- **Voice and settings** are those of the result, so that the new take fits the rest; **Style** shows them, locked. If
+  the voice was changed since, for example trained again, a line says that new takes can sound different. If the voice
+  was deleted, or its model is not installed or is turned off, you can still listen to the parts, but **Make again** is
+  grayed out with the reason.
+- **The text of a part** has the tools of Speak: **Undo** and **Redo**, the
+  [speech marks](#speech-marks-laugh-whisper-slow) of the result's model, the [**а́** button](#word-stress-ukrainian)
+  and its shortcut in Ukrainian, Russian and Belarusian, and [Normox](#numbers-dates-and-units-as-words-normox), where
+  **Replace**, **Highlight** and **While I type** work on the open part. While a part waits or is made, its text cannot
+  be changed.
+- **Choosing a take** also puts its text into the box, in place of a change you have not made yet. The trash button of a
+  take deletes it, after a question; **Original** has none.
+- **What is left to do** is on the line at the bottom: *24 parts · 1 changed · 1 not played yet*. Press *1 changed* or
+  *1 not played yet* to go to the next such part. In the list, such a part says **changed** or **new take**. The scale
+  beside a long list shows them in yellow, and in blue the parts that are selected, wait or are being made. Press a mark
+  to open its part.
+- **When you stop halfway,** new takes, your choice and changed texts stay, also after a restart, until you save or
+  delete the result. The result's card then says, for example, *New takes in 1 part, not saved*. When you close the
+  parts, only those with a changed text stay selected, and the steps of **Undo** are gone.
+- **Save as a new result** is grayed out until a new take is chosen, and while parts of the result are in the queue. The
+  file gets the format chosen in **Save as**. The new result can be exported, or opened as parts, like any other. All
+  new takes of the first result are deleted then, also those you did not choose. If a changed text was not made again,
+  the app asks first: **Go back**, or **Save without them**, and these changes are lost. If the file cannot be saved,
+  for example because the disk is full, everything stays and the app says why.
+- **Commercial mode** does not open the parts of what you made in Personal mode, see
+  [Commercial mode](#commercial-mode).
 
 ### Example: a Ukrainian paragraph with a voice recorded in English
 
@@ -2191,6 +2257,8 @@ Everything the app makes lives in one folder (the one you chose during setup; se
       rvc/model.pth, model.index the trained voice model (after training)
   outputs/                       every generated phrase and every result of Edit, one file each (WAV unless
                                  "Save as" says otherwise), each with a <name>.result.json that lets the Results lists come back after a restart
+  takes/                         new takes and changed texts of the parts of a result, one folder per result, until you
+                                 save or delete the result
   logs/engine.log                the engine log
   tmp/                           scratch files, emptied at every engine start (tmp/setup: setup's own)
   cache/uv/                      the Python package cache setup installs from (safe to delete; a move leaves it behind)
@@ -2198,6 +2266,9 @@ Everything the app makes lives in one folder (the one you chose during setup; se
                                  your recordings) until their rows are removed, and whether it is paused
   queue-books/                   the texts of the books, and of the searches for speakers, that wait in the queue
   queue.unreadable.json          a queue file the app could not read, kept aside
+  parts-unsent.json              changes to the parts of a result that the engine has not saved yet, for example because
+                                 it was not running; the file goes when it has
+  parts-unsent.unreadable.json   such a file the app could not read, kept aside
   api-queue.json                 the queue of the API: the jobs with their texts and settings
   api-queue.unreadable.json      a file of that queue which could not be read, kept aside
   settings.json                  your app settings (microphone, last choices, "Save as" format, "Remove background music",
@@ -2223,7 +2294,8 @@ The id of a voice folder is made from its name: lower case, with letters of othe
 To restore it, close the app and copy the folder back into `voices/`. It shows up in the list on the next start. A
 paused training is not part of this backup (its checkpoints live in the runtime folder); finish or discard it first.
 
-Your generated speech is in `outputs/`; copy that folder too if you want to keep it.
+Your generated speech is in `outputs/`; copy that folder too if you want to keep it. New takes of parts that you have
+not saved as a result yet are in `takes/`.
 
 If `queue.json` is damaged, or a newer version of Mimvox wrote it in a form this one cannot read, the app renames it to
 `queue.unreadable.json` and starts with an empty queue. The speech that was made is still in Results. Single items that
@@ -2311,8 +2383,8 @@ well each one speaks your language is in the [voice model benchmark](voice-bench
 - **Changing the mode** restarts the engine. Press the switch while a text of [the queue](#the-queue) is being made, and
   the mode changes when that text is done, before the next item starts: it waits only for that text, not for the whole
   queue. Press the switch again to take the change back. While other work runs, such as a book, an Edit job, a take in
-  Design or a training (also one that the queue started) or a program that uses the API, the mode does not change: the
-  switch says what is running. Press it again afterward.
+  Design, parts of a result or a training (also one that the queue started) or a program that uses the API, the mode
+  does not change: the switch says what is running. Press it again afterward.
 - **[Other computers](#more-computers-for-the-same-work)** can help with the work in Commercial mode only.
 - **Items in the queue** are made in the mode that you have on when each one is made, not the one that was on when you
   added it. An item that Commercial mode refuses fails with the reason, and the next one starts. A book that was already
@@ -2325,6 +2397,9 @@ well each one speaks your language is in the [voice model benchmark](voice-bench
   (HolosTTS), and what you made in Personal mode. You can still listen to these voices and results, and delete them.
 - **What you made in Personal mode stays non-commercial.** Make it again in Commercial mode. A book has **Make a
   commercial copy**: the same text as a new book, read again from the start. The old one stays.
+- **[Parts of a result](#make-a-part-of-a-result-again):** a result made in Commercial mode opens in both modes. A take
+  you make of it in Personal mode is non-commercial, and so is the new result you save with it. Until you save the new
+  result or delete the take in Personal mode, Commercial mode does not open the parts of the first result either.
 - **Voices:** one made from recordings of a person works in both modes. One made from speech that Mimvox generated in
   Personal mode does not work in Commercial mode; a voice designed with VoxCPM2 or Qwen3-TTS does, but not the sound file
   of the take itself. The app cannot recognize every such voice, for example when an older clip of it in another language

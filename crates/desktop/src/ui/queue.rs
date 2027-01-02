@@ -13,7 +13,7 @@ use super::cloud::chooser::Chooser;
 use super::components::Tone;
 use super::shell::{self, EngineStatus};
 use super::{
-    api, away, book, cloud, events, history, license, modules, playbar, receiver, redub, setuprun, speak, train,
+    api, away, book, cloud, events, history, license, modules, parts, playbar, receiver, redub, setuprun, speak, train,
     voicemodels,
 };
 use crate::engine::EngineMsg;
@@ -44,7 +44,7 @@ pub enum Status {
 }
 
 impl Status {
-    fn finished(self) -> bool {
+    pub fn finished(self) -> bool {
         matches!(self, Status::Done | Status::Failed | Status::Stopped)
     }
 }
@@ -64,6 +64,8 @@ pub enum Kind {
     Cast,
     /// A new voice for a role of a book.
     Role,
+    /// New takes of parts of a result.
+    Takes,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -307,6 +309,8 @@ pub struct QueueState {
     dirty: bool,
     /// Items that left the list or the cloud, whose work folders are to go.
     dropped: Vec<(u64, (away::Why, bool))>,
+    /// How many saves were taken in this run of the app: the number of the newest one.
+    pub(super) saves_taken: u64,
     place: Option<store::Place>,
     /// Items from this id on were added after the file was read.
     first_new: u64,
@@ -377,6 +381,7 @@ impl Default for QueueState {
             loaded: false,
             dirty: false,
             dropped: Vec::new(),
+            saves_taken: 0,
             place: None,
             first_new: 0,
             left_result: None,
@@ -579,7 +584,9 @@ impl QueueState {
         // What Normox read of the text is not known again after a restart.
         let asks = |params: &serde_json::Value| {
             let all = params.as_object().cloned().unwrap_or_default();
-            all.into_iter().filter(|(name, _)| name != "spoken").collect::<BTreeMap<_, _>>()
+            all.into_iter()
+                .filter(|(name, _)| !["spoken", "spoken_pieces"].contains(&name.as_str()))
+                .collect::<BTreeMap<_, _>>()
         };
         let is_same = |item: &Item| {
             (item.kind, &item.text, &item.voice_id) == (new.kind, &new.text, &new.voice_id)
@@ -918,6 +925,7 @@ impl QueueState {
     pub fn file(&self) -> store::File {
         store::File {
             version: store::VERSION,
+            save: self.saves_taken,
             paused: self.paused,
             paused_why: self.paused_why.clone(),
             next_id: self.next_id,
@@ -943,6 +951,7 @@ impl QueueState {
             loaded: true,
             dirty: false,
             dropped: std::mem::take(&mut self.dropped),
+            saves_taken: self.saves_taken,
             place: self.place.take(),
             first_new: self.first_new,
             left_result: self.left_result.take(),
@@ -978,6 +987,16 @@ impl QueueState {
         true
     }
 
+    /// The data folder `from`, with the file of the queue in it, is `to` now.
+    pub fn moved(&mut self, from: &FullPath, to: &FullPath) {
+        let Some(place) = self.place.as_mut().filter(|place| place.path.parent().as_ref() == Some(from)) else {
+            return;
+        };
+        place.path = to.join("queue.json");
+        store::moved(&mut self.items, from, to);
+        self.dirty = true;
+    }
+
     /// What to write and where; a change made while the folder is away or another one stays to be saved.
     fn take_save(&mut self, path: impl FnOnce() -> Option<FullPath>) -> Option<(store::Place, store::File)> {
         if !self.dirty {
@@ -986,6 +1005,7 @@ impl QueueState {
         let path = path()?;
         let place = self.place.clone().filter(|place| place.path == path)?;
         self.dirty = false;
+        self.saves_taken += 1;
         Some((place, self.file()))
     }
 
@@ -1016,6 +1036,10 @@ impl QueueState {
         self.look_for_left_result();
     }
 
+    pub fn save_again(&mut self) {
+        self.dirty = true;
+    }
+
     /// True when it is news that the disk is full.
     pub fn not_saved(&mut self, e: &io::Error) -> bool {
         self.dirty = true;
@@ -1039,6 +1063,11 @@ impl QueueState {
 
     pub(super) fn is_start_saved(&self, reference: &str) -> bool {
         self.on_disk.contains(&store::Fact::Starting(reference.to_owned()))
+    }
+
+    /// The item waits, and what is added now is made in its mode: Personal work would wait with it for a license.
+    pub fn takes_more(&self, item: &Item) -> bool {
+        item.status == Status::Waiting && item.commercial == self.commercial
     }
 
     /// Reads the queue of the data folder now in use.
@@ -1298,7 +1327,7 @@ pub(super) fn arrived(s: &mut AppState, id: u64, made: Made) {
 }
 
 pub fn retry(s: &mut AppState, id: u64) {
-    if !s.queue.get(id).is_some_and(|item| jobs::not_again(s, item).is_none()) {
+    if !s.queue.get(id).is_some_and(|item| jobs::can_try_again(s, item)) {
         return;
     }
     waits_again(s, id, |queue| queue.retry(id));
@@ -1313,7 +1342,7 @@ pub fn remove(s: &mut AppState, id: u64) {
 }
 
 pub fn make_here(s: &mut AppState, id: u64) {
-    if !s.queue.get(id).is_some_and(|item| jobs::not_again(s, item).is_none()) {
+    if !s.queue.get(id).is_some_and(|item| jobs::can_try_again(s, item)) {
         return;
     }
     waits_again(s, id, |queue| queue.make_here(id));
@@ -1476,12 +1505,61 @@ pub fn pump(s: &mut AppState) -> bool {
     changed
 }
 
+/// What to write now, and where. What waits for the file fails while there is no place for one.
+pub(super) fn to_save(
+    s: &mut AppState,
+    path: impl FnOnce() -> Option<FullPath>,
+) -> Option<(store::Place, store::File)> {
+    let save = s.queue.take_save(path);
+    if save.is_none() && s.queue.dirty {
+        parts::turn::not_saved(s);
+        parts::save::queue_has_no_place(s);
+    }
+    save
+}
+
+/// What became of a save. True when it let a task start or fail. One into a folder that is not in use anymore says
+/// nothing of the queue here.
+pub(super) fn saved(s: &mut AppState, written: store::Written) -> bool {
+    if s.queue.place.as_ref().is_none_or(|place| place.path != written.path) {
+        return false;
+    }
+    let failed = written.saved.is_err();
+    match written.saved {
+        Ok(facts) => s.queue.saved(facts),
+        Err(e) => _ = s.queue.not_saved(&e),
+    }
+    // A task that changed since is in the next save.
+    let as_now = written.running.as_ref().is_some_and(|item| s.queue.get(item.id) == Some(item));
+    let waits = as_now && parts::turn::began_before(s, written.save);
+    let begins = waits && if failed { parts::turn::not_saved(s) } else { parts::turn::saved(s) };
+    parts::save::queue_saved(s, written.save, failed) || begins
+}
+
+/// Saves the queue there, as the app does after a change.
+#[cfg(test)]
+pub(super) fn save_to(s: &mut AppState, folder: &store::Folder) {
+    s.queue.place = Some(store::Place::new(folder.path(), false));
+    if let Some((place, file)) = to_save(s, || Some(folder.path())) {
+        let written = store::write(&place, file);
+        saved(s, written);
+    }
+}
+
 /// Written before it returns: the app is about to close.
 pub fn save_now(s: &mut AppState) {
+    parts::turn::closing(s);
     let own = s.queue.place.as_ref().map(|place| place.path.clone());
-    let path = || if s.shell.scripted() { own } else { store::path() };
-    if let Some((place, file)) = s.queue.take_save(path) {
-        store::save_last(place, file);
+    let scripted = s.shell.scripted();
+    // Once more after a write that failed, also one that was under way.
+    for _ in 0..2 {
+        if let Some((place, file)) = s.queue.take_save(|| if scripted { own.clone() } else { store::path() }) {
+            store::save_next(place, file);
+        }
+        if store::finish() {
+            break;
+        }
+        s.queue.save_again();
     }
 }
 
@@ -1538,19 +1616,19 @@ pub(super) fn save(s: &mut AppState) {
         return;
     }
     if !s.shell.scripted()
-        && let Some((place, file)) = s.queue.take_save(store::path)
+        && let Some((place, file)) = to_save(s, store::path)
     {
-        store::save_in_background(place, file, |saved| match saved {
-            Ok(facts) if facts.is_empty() => events::post_quietly(|s| {
-                s.queue.saved(facts);
-                false
-            }),
+        store::save_in_background(place, file, |written| {
+            let has_facts = written.saved.as_ref().is_ok_and(|facts| !facts.is_empty());
+            let tell = move |s: &mut AppState| {
+                let was_full = s.queue.is_disk_full;
+                if saved(s, written) {
+                    events::post(|_| ());
+                }
+                s.queue.is_disk_full != was_full
+            };
             // Not quietly: `settle` goes to the server next.
-            Ok(facts) => events::post_if(|s| {
-                s.queue.saved(facts);
-                false
-            }),
-            Err(e) => events::post_quietly(move |s| s.queue.not_saved(&e)),
+            if has_facts { events::post_if(tell) } else { events::post_quietly(tell) }
         });
     }
 }
@@ -2185,6 +2263,30 @@ pub(super) mod tests {
         assert_eq!((texts(&q), q.dirty), (vec!["a"], true));
     }
 
+    /// An empty queue is in the file, which moves with the data folder before the first save with these jobs.
+    #[test]
+    fn a_job_that_the_file_does_not_have_yet_moves_with_the_data_folder() {
+        for (kind, method) in [(Kind::Takes, "parts.make"), (Kind::Dub, "redub.dub")] {
+            let (from, to) = (store::Folder::new("moves-from"), store::Folder::new("moves-to"));
+            let [old, new] = [&from, &to].map(|folder| folder.dir().plain().unwrap().join("outputs").join("a.wav"));
+            let empty = serde_json::to_string(&QueueState::default().file()).unwrap();
+            [&from, &to].iter().for_each(|folder| folder.write(&empty));
+            let mut q = QueueState::default();
+            q.follow(&from.dir(), || Some(from.path()));
+            let params = json!({ "path": old, "sha256": "a1" });
+            let id = q.add_job(
+                jobs::NewJob { kind, method, params, source: Some(old.clone()), ..jobs::tests::job("a") },
+                1.0,
+            );
+            q.moved(&from.dir(), &to.dir());
+            q.follow(&to.dir(), || Some(to.path()));
+            let item = q.get(id).unwrap();
+            assert_eq!((&item.params["path"], item.job.as_ref().unwrap().source.as_ref()), (&json!(new), Some(&new)));
+            let (place, file) = q.take_save(|| Some(to.path())).expect("the new folder has no file with it");
+            assert_eq!((place.path, file.items.len()), (to.path(), 1), "{method}");
+        }
+    }
+
     #[test]
     fn a_folder_without_a_readable_queue_takes_the_one_in_memory() {
         let (from, to, damaged) = (store::Folder::new("held"), store::Folder::new("none"), store::Folder::new("bad"));
@@ -2481,6 +2583,7 @@ mod run_tests {
             (Kind::Dub, "redub.dub", json!({}), true),
             (Kind::Design, "voices.design", json!({}), true),
             (Kind::Role, "voices.design", json!({}), true),
+            (Kind::Takes, "parts.make", json!({}), true),
         ] {
             let id = s.queue.add_job(job(kind, method, params), 1.0);
             assert_eq!(waits_for_license(&s, s.queue.get(id).unwrap()), waits, "{method}");

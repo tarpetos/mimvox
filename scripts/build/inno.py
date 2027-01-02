@@ -153,11 +153,13 @@ def uninstall_key(app_id: str) -> str:
     return f"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{app_id}_is1"
 
 
-# Never delete the data folder blindly: a folder the user chose may hold other files. A ".tmp" is a write cut short.
+# Never delete the data folder blindly: a folder the user chose may hold other files. A ".tmp" or a ".part" is a write
+# cut short.
 ENGINE_ENTRIES = ("runtime", "cache", "tmp", "runtime.toml", "runtime.toml.tmp", "engine.lock")
 USER_ENTRIES = (
     "voices",
     "outputs",
+    "takes",
     "books",
     "logs",
     "api",
@@ -169,6 +171,9 @@ USER_ENTRIES = (
     "book-draft.json.tmp",
     "speak-text.txt",
     "speak-text.txt.tmp",
+    "parts-unsent.json",
+    "parts-unsent.json.part",
+    "parts-unsent.unreadable.json",
 )
 # Restart Manager cannot close it when its client gave it no console; it is stateless and clients start it again.
 MCP_BINARY = "mimvox-mcp.exe"

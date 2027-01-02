@@ -334,3 +334,40 @@ async fn an_upload_counts_only_once_it_is_complete() {
     // Told only when the request still counted after its job.
     tokio::time::timeout(WAIT, h.freed.recv()).await.expect("the request did not count").unwrap();
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_listener_gets_of_the_parts_that_the_app_makes_only_what_the_engine_tells() {
+    let mut h = hosted().await;
+    h.listen("127.0.0.1:0", None);
+    let addr = h.listening().await;
+    let mut events = Events::open(addr).await;
+    let card = json!({ "path": "/outputs/a.wav", "sha256": "a1", "parts": "ok", "takes": 1 });
+    let with = |more: Value| {
+        let mut data = card.clone();
+        data.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        data
+    };
+    let made = json!({ "event": "parts.made", "data": with(json!({ "id": "p1", "part": 2, "take": 2 })) });
+    let says = "There is nothing to say in this text.";
+    let none = json!({ "id": "p1", "part": 2, "code": "nothing_to_say", "message": says });
+    let skipped = json!({ "event": "parts.skipped", "data": with(none) });
+    let done = json!({ "event": "parts.done", "data": card });
+    let why = json!({ "code": "bad_request", "message": "The system does not let Mimvox.", "reason": "path.denied" });
+    let denied = json!({ "event": "parts.error", "data": with(why) });
+
+    // The same request again gets the same answer, as from the engine.
+    for (text, told) in [
+        ("Dos.", vec![&made, &done]),
+        ("Dos.", vec![&made, &done]),
+        ("[laugh]", vec![&skipped, &done]),
+        ("Dos denied.", vec![&denied]),
+    ] {
+        let parts = json!([{ "id": "p1", "part": 2, "text": text, "pieces": [{ "text": text }] }]);
+        h.engine.request("parts.make", json!({ "path": "/outputs/a.wav", "sha256": "a1", "parts": parts }));
+        let mut seen = events.until(|e| ["parts.done", "parts.error"].contains(&e["event"].as_str().unwrap())).await;
+        for event in &mut seen {
+            assert!(event.as_object_mut().unwrap().remove("job").is_some_and(|job| job.is_string()));
+        }
+        assert_eq!(seen.iter().collect::<Vec<_>>(), told, "{text}");
+    }
+}
