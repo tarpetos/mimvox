@@ -2755,5 +2755,21 @@
   "normox.places.many": "{n} мест",
   "normox.to_check.one": "{n} на проверку",
   "normox.to_check.few": "{n} на проверку",
-  "normox.to_check.many": "{n} на проверку"
+  "normox.to_check.many": "{n} на проверку",
+  "speak.marks_pauses": "Паузы",
+  "speak.marks_pauses_help": "Тишина в этом месте (работает со всеми моделями)",
+  "speak.mark_pause": "Пауза (2 с)",
+  "speak.mark_pause_long": "Длинная пауза (5 с)",
+  "speak.guide_pauses": "Паузы вставляют тишину в этом месте. Напишите [pause] для 2 секунд или [pause 5s] для своей длительности. Работают со всеми моделями.",
+  "speak.guide_pauses_example": "Дверь закрылась. [pause] Затем раздались шаги.",
+  "book.scenes_title": "Паузы между сценами",
+  "book.scenes_none": "Разделителей сцен не найдено. Добавьте свой, если в книге используется другой знак.",
+  "book.scenes_add": "Добавить разделитель",
+  "book.scenes_save": "Добавить",
+  "book.scenes_placeholder": "напр. oOo",
+  "book.scenes_count.one": "Найдена {n} пауза между сценами",
+  "book.scenes_count.few": "Найдено {n} паузы между сценами",
+  "book.scenes_count.many": "Найдено {n} пауз между сценами",
+  "book.scenes_found_off": "Найденные ({n}) ×",
+  "book.scenes_found_on": "Использовать найденные ({n})"
 }

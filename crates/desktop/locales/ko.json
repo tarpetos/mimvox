@@ -2587,5 +2587,19 @@
   "normox.off": "끔",
   "normox.bring_back": "되돌리기",
   "normox.places.other": "{n}곳",
-  "normox.to_check.other": "확인할 곳 {n}"
+  "normox.to_check.other": "확인할 곳 {n}",
+  "speak.marks_pauses": "쉼표(무음)",
+  "speak.marks_pauses_help": "해당 위치에 무음을 넣습니다 (모든 모델 지원)",
+  "speak.mark_pause": "짧은 쉼 (2초)",
+  "speak.mark_pause_long": "긴 쉼 (5초)",
+  "speak.guide_pauses": "해당 위치에 무음을 넣습니다. 2초는 [pause], 원하는 길이는 [pause 5s]처럼 쓰세요. 모든 모델에서 작동합니다.",
+  "speak.guide_pauses_example": "문이 닫혔다. [pause] 그리고 발소리가 울렸다.",
+  "book.scenes_title": "장면 전환 쉼",
+  "book.scenes_none": "장면 구분 기호를 찾지 못했습니다. 책에 다른 기호가 있다면 추가하세요.",
+  "book.scenes_add": "구분 기호 추가",
+  "book.scenes_save": "추가",
+  "book.scenes_placeholder": "예: oOo",
+  "book.scenes_count.other": "장면 전환 쉼 {n}곳 발견",
+  "book.scenes_found_off": "자동 감지 ({n}) ×",
+  "book.scenes_found_on": "자동 감지 사용 ({n})"
 }

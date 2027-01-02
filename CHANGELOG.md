@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* **Pause marks and scene breaks:** write [pause] (2 seconds) or [pause 5s] (your own length) in **Speak** or **Book** to insert silence with any model. Books also turn scene separators into 2-second pauses automatically, show how many were found, and let you add custom separators the app missed.
 * **The right size on XFCE:** on an XFCE desktop with the window scaling set to 2x, as on a 4K screen, Mimvox was drawn
   at half the size. It now follows that setting.
 * **American spelling:** the English texts of the app, the guides and the website now use American English only. The

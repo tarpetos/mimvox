@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* **Tanda jeda dan pemisah adegan:** tulis [pause] (2 detik) atau [pause 5s] (durasi sendiri) di **Bicara** atau **Buku** untuk menyisipkan hening di semua model. Buku juga otomatis mengubah pemisah adegan menjadi jeda 2 detik, menampilkan jumlah yang ditemukan, dan memungkinkan penambahan pemisah kustom.
 * **Ukuran yang benar di XFCE:** pada desktop XFCE dengan penskalaan jendela 2x, misalnya di layar 4K, Mimvox tampil
   setengah dari ukuran seharusnya. Kini ia mengikuti setelan itu.
 * **Ejaan Amerika:** teks bahasa Inggris di aplikasi, panduan, dan situs web kini hanya memakai bahasa Inggris Amerika.

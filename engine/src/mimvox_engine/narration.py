@@ -3,11 +3,14 @@ from __future__ import annotations
 import math
 import re
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Any
 
 import numpy as np
 from scipy.signal import resample_poly, sosfilt, sosfilt_zi
+
+from . import marks
+from .dataset.text import count_words
 
 BUDGET_TOKENS = 90  # OmniVoice tokens: ~270 characters, ~15 s
 EXPRESSIVENESS = 0.6  # steadier than Speak's 0.8; the user's setting wins
@@ -23,6 +26,8 @@ PAUSES: dict[str, int] = {  # silence heard after a segment (ms), by how it ends
     "dialogue": 650,  # a paragraph end followed by a dialogue line
     "voice": 260,  # between the speech and the author's words of one paragraph, read by different voices
     "paragraph": 820,  # any other paragraph end
+    "scene": marks.PAUSE_DEFAULT_MS,  # scene break or [pause]
+    "pause": marks.PAUSE_DEFAULT_MS,  # explicit [pause] / [pause Ns]
     "title": 1200,  # after the chapter title
     "end": 700,  # the end of a chapter file (the next file starts with LEAD_MS)
 }
@@ -103,12 +108,14 @@ def voiced_segments(
     split: Split | None = None,
     supported: frozenset[str] | None = None,
     read: Callable[..., str] | None = None,
+    scene_separators: Sequence[str] | None = None,
+    scene_pauses: bool = True,
 ) -> list[Segment]:
     """``(segment, pause_after_ms, kind, voice, style, speed)``: ``read(piece, within=paragraph, where=origins)`` writes
     a piece as it is spoken, before it is cut (Normox needs what follows the period of "ca."), ``split(index,
     paragraph)`` gives a paragraph's pieces and the voice of each (``cast.pieces``); without it every segment is the
     narrator's. ``supported``: the speech marks the model uses (the others are dropped), all when None."""
-    return placed_segments(title, text, count, split, supported, read)[0]
+    return placed_segments(title, text, count, split, supported, read, scene_separators, scene_pauses)[0]
 
 
 def placed_segments(
@@ -118,13 +125,27 @@ def placed_segments(
     split: Split | None = None,
     supported: frozenset[str] | None = None,
     read: Callable[..., str] | None = None,
+    scene_separators: Sequence[str] | None = None,
+    scene_pauses: bool = True,
 ) -> tuple[list[Segment], list[tuple[int, int]]]:
     """``voiced_segments``, and the paragraph and piece each comes from; the title is paragraph -1."""
     pars = [p for p in clean_text(text).split("\n\n") if p.strip()]
+    custom_seps = {clean_text(s) for s in (scene_separators or ()) if s and s.strip()}
     from . import cast, tts
 
     out: list[Segment] = []
     places: list[tuple[int, int]] = []
+    explicit_last = False
+
+    def apply_pause(ms: int, kind: str) -> None:
+        nonlocal explicit_last
+        if not out:
+            return
+        prev = out[-1]
+        total = min(marks.PAUSE_MAX_MS, (prev[1] if explicit_last else 0) + ms)
+        out[-1] = (prev[0], total, "title" if prev[2] == "title" else kind, *prev[3:])
+        explicit_last = True
+
     if title and title.strip():
         t = clean_text(title).replace("\n\n", " ")
         if read:  # before the period is added: Normox says "Глава 2" and "Глава 2." differently
@@ -132,33 +153,65 @@ def placed_segments(
         if not re.search(r"[.!?…:;]$", t.rstrip(_CLOSERS)):
             t += "."
         out.extend(
-            (s.text, PAUSES["clause"], "clause", "narrator", s.style, s.speed)
+            (
+                s.text,
+                s.pause if s.explicit_pause else PAUSES["clause"],
+                "pause" if s.explicit_pause else "clause",
+                "narrator",
+                s.style,
+                s.speed,
+            )
             for s in tts.segment_text(t, count, fixed=BUDGET_TOKENS, supported=supported)
         )
         if out:
-            out[-1] = (out[-1][0], PAUSES["title"], "title", "narrator", *out[-1][4:])
+            explicit_last = out[-1][2] == "pause"
+            out[-1] = (
+                out[-1][0],
+                out[-1][1] if explicit_last else PAUSES["title"],
+                "title",
+                "narrator",
+                *out[-1][4:],
+            )
             places = [(-1, 0)] * len(out)
     for j, par in enumerate(pars):
+        pause_only = marks.is_pause_only(par)
+        if pause_only is not None:
+            if not scene_pauses and par.strip().lower() == "[pause]":
+                continue
+            apply_pause(pause_only, "scene")
+            continue
+        if custom_seps and par.strip() in custom_seps:
+            apply_pause(PAUSES["scene"], "scene")
+            continue
+        if not count_words(par):
+            continue
         parts = split(j, par) if split is not None else [(par, "narrator")]
         wheres = cast.origins(par, [piece for piece, _ in parts]) if read and split is not None else None
         for n, (piece, voice) in enumerate(parts):
             said = piece
             if read:
                 said = read(piece, within=par, where=wheres[n]) if wheres else read(piece)
+            lead = marks.leading_pause(said if supported is None else marks.keep(said, supported))
+            if lead is not None:
+                apply_pause(lead, "pause")
             segs = tts.segment_text(said, count, fixed=BUDGET_TOKENS, supported=supported)
             for i, s in enumerate(segs):
                 seg = s.text
-                if i < len(segs) - 1:
-                    kind = _end_kind(seg)
-                elif n < len(parts) - 1:
-                    kind = "voice"
-                elif j + 1 < len(pars):
-                    kind = "dialogue" if is_dialogue(pars[j + 1]) else "paragraph"
+                if s.explicit_pause:
+                    out.append((seg, s.pause, "pause", voice, s.style, s.speed))
                 else:
-                    kind = "end"
-                out.append((seg, PAUSES[kind], kind, voice, s.style, s.speed))
+                    if i < len(segs) - 1:
+                        kind = _end_kind(seg)
+                    elif n < len(parts) - 1:
+                        kind = "voice"
+                    elif j + 1 < len(pars):
+                        kind = "dialogue" if is_dialogue(pars[j + 1]) else "paragraph"
+                    else:
+                        kind = "end"
+                    out.append((seg, PAUSES[kind], kind, voice, s.style, s.speed))
+                explicit_last = s.explicit_pause
                 places.append((j, n))
-    if out and out[-1][2] != "end":
+    if out and not explicit_last and out[-1][2] not in ("end", "pause", "scene"):
         out[-1] = (out[-1][0], PAUSES["end"], "end", *out[-1][3:])
     return out, places
 

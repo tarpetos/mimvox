@@ -2671,5 +2671,20 @@
   "normox.places.one": "{n} जगह",
   "normox.places.other": "{n} जगहें",
   "normox.to_check.one": "{n} जाँचें",
-  "normox.to_check.other": "{n} जाँचें"
+  "normox.to_check.other": "{n} जाँचें",
+  "speak.marks_pauses": "विराम",
+  "speak.marks_pauses_help": "उस जगह पर सन्नाटा (हर मॉडल में काम करता है)",
+  "speak.mark_pause": "विराम (2 सेकंड)",
+  "speak.mark_pause_long": "लंबा विराम (5 सेकंड)",
+  "speak.guide_pauses": "विराम उस जगह पर सन्नाटा जोड़ते हैं। 2 सेकंड के लिए [pause] या अपनी अवधि के लिए [pause 5s] लिखें। हर मॉडल इनका उपयोग करता है।",
+  "speak.guide_pauses_example": "दरवाजा बंद हुआ। [pause] फिर कदमों की आवाज आई।",
+  "book.scenes_title": "दृश्य विराम",
+  "book.scenes_none": "कोई दृश्य विभाजक नहीं मिला। यदि पुस्तक में कोई अलग चिह्न है तो उसे जोड़ें।",
+  "book.scenes_add": "विभाजक जोड़ें",
+  "book.scenes_save": "जोड़ें",
+  "book.scenes_placeholder": "जैसे oOo",
+  "book.scenes_count.one": "{n} दृश्य विराम मिला",
+  "book.scenes_count.other": "{n} दृश्य विराम मिले",
+  "book.scenes_found_off": "मिले ({n}) ×",
+  "book.scenes_found_on": "मिले उपयोग करें ({n})"
 }

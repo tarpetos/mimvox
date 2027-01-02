@@ -2671,5 +2671,20 @@
   "normox.places.one": "{n} trecho",
   "normox.places.other": "{n} trechos",
   "normox.to_check.one": "{n} a conferir",
-  "normox.to_check.other": "{n} a conferir"
+  "normox.to_check.other": "{n} a conferir",
+  "speak.marks_pauses": "Pausas",
+  "speak.marks_pauses_help": "Silêncio nesse ponto (funciona com todos os modelos)",
+  "speak.mark_pause": "Pausa (2 s)",
+  "speak.mark_pause_long": "Pausa longa (5 s)",
+  "speak.guide_pauses": "As pausas inserem silêncio nesse ponto. Escreva [pause] para 2 segundos ou [pause 5s] para a duração desejada. Todos os modelos usam.",
+  "speak.guide_pauses_example": "A porta se fechou. [pause] Depois ecoaram passos.",
+  "book.scenes_title": "Pausas de cena",
+  "book.scenes_none": "Nenhum separador de cena encontrado. Adicione um se o livro usar outro símbolo.",
+  "book.scenes_add": "Adicionar separador",
+  "book.scenes_save": "Adicionar",
+  "book.scenes_placeholder": "ex. oOo",
+  "book.scenes_count.one": "{n} pausa de cena encontrada",
+  "book.scenes_count.other": "{n} pausas de cena encontradas",
+  "book.scenes_found_off": "Encontradas ({n}) ×",
+  "book.scenes_found_on": "Usar encontradas ({n})"
 }

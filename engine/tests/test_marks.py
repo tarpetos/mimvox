@@ -132,3 +132,122 @@ def test_voxcpm_styles_are_its_own_words():
 def test_text_in_decomposed_form_is_cut_into_the_same_sentences():
     text = "Navštivte města, např. Prahu nebo Brno, která jsou krásná."
     assert tts.segment_text(unicodedata.normalize("NFD", text), tokens) == tts.segment_text(text, tokens)
+
+
+def test_pause_marks_in_speak_and_book():
+    assert marks.is_pause_only("[pause]") == 2000
+    assert marks.is_pause_only("[Pause 5s]") == 5000
+    assert marks.is_pause_only("[pause 1.5s]") == 1500
+    assert marks.is_pause_only("[pause] [pause 3s]") == 5000
+    assert marks.is_pause_only("[pause] hello") is None
+    assert marks.keep("Wait [Pause 5s] now [laugh].", CHATTERBOX.marks) == "Wait [pause 5s] now."
+    assert marks.sounds("Wait [pause] [pause 5s] now.", SOUND_TAGS) == "Wait now."
+    assert marks.dropped("Wait [pause] [pause 5s] now.", CHATTERBOX.marks) == []
+
+    segs = tts.segment_text("First scene.\n\n[pause]\n\nSecond scene.", tokens)
+    assert [(s.text, s.pause, s.explicit_pause) for s in segs] == [
+        ("First scene.", 2000, True),
+        ("Second scene.", tts.PAUSE_PARAGRAPH_MS, False),
+    ]
+
+    inline = tts.segment_text("Wait [pause 5s] right here.", tokens, fixed=200)
+    assert [(s.text, s.pause, s.explicit_pause) for s in inline] == [
+        ("Wait", 5000, True),
+        ("right here.", tts.PAUSE_PARAGRAPH_MS, False),
+    ]
+
+    book_segs = narration.voiced_segments(
+        None, "First scene.\n\n[pause]\n\nSecond scene.\n\n[pause 4s]\n\nThird.", tokens
+    )
+    assert [(s[0], s[1], s[2]) for s in book_segs] == [
+        ("First scene.", 2000, "scene"),
+        ("Second scene.", 4000, "scene"),
+        ("Third.", narration.PAUSES["end"], "end"),
+    ]
+
+    custom = narration.voiced_segments(
+        None,
+        "Scene one.\n\noOo\n\nScene two.",
+        tokens,
+        scene_separators=["oOo"],
+    )
+    assert [(s[0], s[1], s[2]) for s in custom] == [
+        ("Scene one.", 2000, "scene"),
+        ("Scene two.", narration.PAUSES["end"], "end"),
+    ]
+
+
+def test_pause_between_sentences_and_after_another_voice():
+    text = "The door closed. [pause] Then footsteps echoed."
+    speak_segs = tts.segment_text(text, tokens)
+    assert [(s.text, s.pause, s.explicit_pause) for s in speak_segs] == [
+        ("The door closed.", 2000, True),
+        ("Then footsteps echoed.", tts.PAUSE_PARAGRAPH_MS, False),
+    ]
+    book_segs = narration.voiced_segments(None, text, tokens)
+    assert [(s[0], s[1], s[2]) for s in book_segs] == [
+        ("The door closed.", 2000, "pause"),
+        ("Then footsteps echoed.", narration.PAUSES["end"], "end"),
+    ]
+
+    def split(_j, _par):
+        return [('"Stop!"', "women"), ("[pause 3s] he muttered.", "narrator")]
+
+    voiced, _ = narration.placed_segments(None, '"Stop!" [pause 3s] he muttered.', tokens, split=split)
+    assert [(s[0], s[1], s[2], s[3]) for s in voiced] == [
+        ('"Stop!"', 3000, "pause", "women"),
+        ("he muttered.", narration.PAUSES["end"], "end", "narrator"),
+    ]
+
+
+def test_comma_decimal_pause_marks():
+    assert marks.is_pause_only("[pause 2,5s]") == 2500
+    assert marks.keep("Wait [pause 2,5s] now.", CHATTERBOX.marks) == "Wait [pause 2.5s] now."
+    segs = tts.segment_text("Wait [pause 2,5s] now.", tokens, fixed=200)
+    assert [(s.text, s.pause, s.explicit_pause) for s in segs] == [
+        ("Wait", 2500, True),
+        ("now.", tts.PAUSE_PARAGRAPH_MS, False),
+    ]
+
+
+def test_leading_pause_after_title_keeps_title_kind():
+    segs = narration.voiced_segments("Chapter 1", "[pause 4s]\n\nFirst line.", tokens)
+    assert [(s[0], s[1], s[2]) for s in segs] == [
+        ("Chapter 1.", 4000, "title"),
+        ("First line.", narration.PAUSES["end"], "end"),
+    ]
+    sep_segs = narration.voiced_segments("Chapter 1", "oOo\n\nFirst line.", tokens, scene_separators=["oOo"])
+    assert [(s[0], s[1], s[2]) for s in sep_segs] == [
+        ("Chapter 1.", 2000, "title"),
+        ("First line.", narration.PAUSES["end"], "end"),
+    ]
+
+
+def test_scene_pauses_off_skips_plain_pause_paragraphs_only():
+    segs = narration.voiced_segments(
+        None,
+        "One.\n\n[pause]\n\nTwo.\n\n[pause 4s]\n\nThree.\n\noOo\n\nFour.",
+        tokens,
+        scene_separators=["oOo"],
+        scene_pauses=False,
+    )
+    assert [(s[0], s[1], s[2]) for s in segs] == [
+        ("One.", narration.PAUSES["paragraph"], "paragraph"),
+        ("Two.", 4000, "scene"),
+        ("Three.", 2000, "scene"),
+        ("Four.", narration.PAUSES["end"], "end"),
+    ]
+
+
+def test_redub_join_uses_explicit_pause_length():
+    import numpy as np
+    from mimvox_engine.redub import render
+
+    sr = 1000
+    a = np.ones(100, dtype=np.float32)
+    b = np.ones(100, dtype=np.float32)
+    plain, _ = render._join([(a, sr), (b, sr)])
+    assert len(plain) == 100 + int(render.GAP_S * sr) + 100
+    paused, _ = render._join([(a, sr), (b, sr)], [2.5, None])
+    assert len(paused) == 100 + 2500 + 100
+    assert float(np.max(np.abs(paused[100:2600]))) == 0.0

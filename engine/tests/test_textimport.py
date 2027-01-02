@@ -299,3 +299,116 @@ def test_joining_characters_stay_where_they_are_spelling(raw, clean):
     from mimvox_engine import textimport
 
     assert textimport._clean(raw) == clean
+
+
+def test_scene_separators_become_pause_marks_across_formats(tmp_path, import_book):
+    txt = "Chapter 1\n\nFirst scene.\n\n* * *\n\nSecond scene.\n\n~~~\n\nThird scene.\n\n❖\n\nFourth scene."
+    r_txt = import_book(text_file(tmp_path / "scenes.txt", txt))
+    assert r_txt["scene_breaks"] == 3
+    assert r_txt["chapters"][0]["text"].count("[pause]") == 3
+
+    md = "# Chapter 1\n\nMorning scene.\n\n---\n\nEvening scene.\n"
+    r_md = import_book(text_file(tmp_path / "scenes.md", md))
+    assert r_md["scene_breaks"] == 1
+    assert "[pause]" in r_md["chapters"][0]["text"]
+
+    html_doc = "<html><body><h1>Chapter 1</h1><p>Before break.</p><hr><p>After break.</p></body></html>"
+    r_html = import_book(text_file(tmp_path / "scenes.html", html_doc))
+    assert r_html["scene_breaks"] == 1
+    assert "[pause]" in r_html["chapters"][0]["text"]
+
+    from pathlib import Path
+
+    fb2_path = Path(
+        fb2(
+            tmp_path / "scenes.fb2",
+            "<book-title>Scenes</book-title><lang>en</lang>",
+            [("Chapter 1", ["First scene."])],
+        )
+    )
+    xml = fb2_path.read_text(encoding="utf-8").replace(
+        "<p>First scene.</p>", "<p>First scene.</p><empty-line/><p>Second scene.</p>"
+    )
+    fb2_path.write_text(xml, encoding="utf-8")
+    r_fb2 = import_book(str(fb2_path))
+    assert r_fb2["scene_breaks"] == 1
+    assert "[pause]" in r_fb2["chapters"][0]["text"]
+
+
+def test_silent_dialogue_is_not_a_scene_break_and_unmatched_symbols_stay_for_custom_separators(tmp_path, import_book):
+    from mimvox_engine import narration
+
+    txt = (
+        "Chapter 1\n\n"
+        "First.\n\n?!\n\nSecond.\n\n— …\n\nThird.\n\n“...”\n\nFourth.\n\n「……」\n\nFifth.\n\n"
+        "---\n\nSixth.\n\n— — —\n\nSeventh.\n\n•\n\nEighth.\n\n—\n\nNinth.\n\n. . .\n\nTenth."
+    )
+    r = import_book(text_file(tmp_path / "dialogue.txt", txt))
+    text = r["chapters"][0]["text"]
+    assert r["scene_breaks"] == 2
+    assert text.count("[pause]") == 2
+    assert "\n\n•\n\n" in text
+    assert "\n\n—\n\n" in text
+    assert "\n\n. . .\n\n" in text
+    # Without adding • as a separator, wordless lines are not spoken; adding • turns it into a 2s scene pause.
+    plain_segs = narration.voiced_segments(None, text, lambda s: max(1, len(s) // 4))
+    assert all(s[0] not in ("•", "—", "…", "?!", "— …", "“...”", "「……」") for s in plain_segs)
+    custom_segs = narration.voiced_segments(
+        None, text, lambda s: max(1, len(s) // 4), scene_separators=["•", "—", ". . ."]
+    )
+    assert sum(1 for s in custom_segs if s[2] == "scene") == 5
+
+
+def test_fb2_empty_line_breaks_only_between_ordinary_paragraphs_and_not_in_annotation(tmp_path, import_book):
+    from pathlib import Path
+
+    xml = (
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0">'
+        "<description><title-info>"
+        "<book-title>Layout</book-title><lang>en</lang>"
+        "<annotation><p>About this book.</p><empty-line/><p>More description.</p></annotation>"
+        "</title-info></description>"
+        "<body><section><title><p>Chapter 1</p></title>"
+        "<p>First scene.</p><empty-line/><p>Second scene.</p>"
+        "<empty-line/><subtitle>Later</subtitle><empty-line/><p>After subtitle.</p>"
+        '<empty-line/><image href="#p1"/><empty-line/><p>After picture.</p>'
+        "<empty-line/><poem><stanza><v>Verse one.</v></stanza><empty-line/><stanza><v>Verse two.</v></stanza></poem>"
+        "<empty-line/><p>After poem.</p>"
+        "<empty-line/><cite><p>Dear friend.</p><empty-line/><p>Yours.</p></cite>"
+        "<empty-line/><p>After letter.</p>"
+        "</section></body></FictionBook>"
+    )
+    path = tmp_path / "layout.fb2"
+    Path(path).write_text(xml, encoding="utf-8")
+    r = import_book(str(path))
+    assert r["scene_breaks"] == 1
+    assert r["chapters"][0]["text"].count("[pause]") == 1
+    assert r["meta"]["description"] == "About this book. More description."
+
+
+def test_autoparts_preserves_custom_pause_duration():
+    from mimvox_engine import autoparts
+
+    long_scene = " ".join(["word"] * 900) + "."
+    short_tail = " ".join(["word"] * 200) + "."
+    parts = [
+        long_scene,
+        "[pause 8s]",
+        long_scene,
+        "[pause 5s]",
+        long_scene,
+        "[pause 4s]",
+        long_scene,
+        "[pause 6s]",
+        long_scene,
+        "[pause 9s]",
+        short_tail,
+    ]
+    ch = {"title": "Long", "text": "\n\n".join(parts)}
+    res = autoparts.suggest([ch], "en")
+    assert res is not None and res["how"] == "breaks"
+    joined_all = "\n\n".join(c["text"] for c in res["chapters"])
+    assert "[pause 8s]" in joined_all
+    assert "[pause 9s]" in joined_all
+    assert "[pause]\n" not in joined_all

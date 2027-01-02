@@ -2587,5 +2587,19 @@
   "normox.off": "Mati",
   "normox.bring_back": "Kembalikan",
   "normox.places.other": "{n} tempat",
-  "normox.to_check.other": "{n} perlu dicek"
+  "normox.to_check.other": "{n} perlu dicek",
+  "speak.marks_pauses": "Jeda",
+  "speak.marks_pauses_help": "Hening di posisi tersebut (berfungsi di semua model)",
+  "speak.mark_pause": "Jeda (2 dtk)",
+  "speak.mark_pause_long": "Jeda panjang (5 dtk)",
+  "speak.guide_pauses": "Jeda menyisipkan hening di posisi tersebut. Tulis [pause] untuk 2 detik atau [pause 5s] untuk durasi sendiri. Semua model mendukungnya.",
+  "speak.guide_pauses_example": "Pintu tertutup. [pause] Lalu terdengar langkah kaki.",
+  "book.scenes_title": "Jeda antaradegan",
+  "book.scenes_none": "Tidak ada pemisah adegan ditemukan. Tambahkan jika buku memakai tanda khusus.",
+  "book.scenes_add": "Tambah pemisah",
+  "book.scenes_save": "Tambah",
+  "book.scenes_placeholder": "mis. oOo",
+  "book.scenes_count.other": "{n} jeda antaradegan ditemukan",
+  "book.scenes_found_off": "Ditemukan ({n}) ×",
+  "book.scenes_found_on": "Gunakan yang ditemukan ({n})"
 }

@@ -2755,5 +2755,21 @@
   "normox.places.many": "{n} miejsc",
   "normox.to_check.one": "{n} do sprawdzenia",
   "normox.to_check.few": "{n} do sprawdzenia",
-  "normox.to_check.many": "{n} do sprawdzenia"
+  "normox.to_check.many": "{n} do sprawdzenia",
+  "speak.marks_pauses": "Pauzy",
+  "speak.marks_pauses_help": "Cisza w tym miejscu (działa z każdym modelem)",
+  "speak.mark_pause": "Pauza (2 s)",
+  "speak.mark_pause_long": "Długa pauza (5 s)",
+  "speak.guide_pauses": "Pauzy wstawiają ciszę w tym miejscu. Wpisz [pause] dla 2 sekund lub [pause 5s] dla własnej długości. Działają w każdym modelu.",
+  "speak.guide_pauses_example": "Drzwi się zamknęły. [pause] Potem rozległy się kroki.",
+  "book.scenes_title": "Pauzy między scenami",
+  "book.scenes_none": "Nie znaleziono separatorów scen. Dodaj własny, jeśli książka używa innego znaku.",
+  "book.scenes_add": "Dodaj separator",
+  "book.scenes_save": "Dodaj",
+  "book.scenes_placeholder": "np. oOo",
+  "book.scenes_count.one": "Znaleziono {n} pauzę między scenami",
+  "book.scenes_count.few": "Znaleziono {n} pauzy między scenami",
+  "book.scenes_count.many": "Znaleziono {n} pauz między scenami",
+  "book.scenes_found_off": "Znalezione ({n}) ×",
+  "book.scenes_found_on": "Użyj znalezionych ({n})"
 }

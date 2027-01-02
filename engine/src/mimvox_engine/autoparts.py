@@ -7,6 +7,7 @@ import math
 import re
 from collections import Counter
 
+from . import marks
 from .dataset.text import count_words
 
 LONG_WORDS = 4000  # ~28 min at 145 wpm
@@ -118,33 +119,47 @@ def _by_headings(paras: list[str]) -> list[tuple[str | None, list[str]]] | None:
     return out
 
 
-def _scenes(paras: list[str]) -> list[list[str]] | None:
-    cuts = [i for i, p in enumerate(paras) if _SEPARATOR.match(p) and any(not c.isspace() for c in p)]
+def _scenes(paras: list[str]) -> list[tuple[str | None, list[str]]] | None:
+    cuts = [
+        i
+        for i, p in enumerate(paras)
+        if marks.is_pause_only(p) is not None or (_SEPARATOR.match(p) and any(not c.isspace() for c in p))
+    ]
     if not cuts:
         return None
-    scenes, start = [], 0
+    scenes: list[tuple[str | None, list[str]]] = []
+    start = 0
+    sep: str | None = None
     for i in [*cuts, len(paras)]:
         body = paras[start:i]
         if body:
-            scenes.append(body)
+            scenes.append((sep, body))
+            sep = paras[i] if i < len(paras) else None
+        elif i < len(paras) and sep is None:
+            sep = paras[i]
         start = i + 1
     return scenes if len(scenes) >= 2 else None
 
 
-def _group(scenes: list[list[str]]) -> list[list[str]]:
+def _group(scenes: list[tuple[str | None, list[str]]]) -> list[list[str]]:
     parts: list[list[str]] = []
     cur: list[str] = []
+    cur_sep: str | None = None
     cur_w = 0
-    for sc in scenes:
+    for sep, sc in scenes:
         w = sum(_words(sc))
         if cur and cur_w >= MIN_WORDS and cur_w + w > TARGET_WORDS * 1.3:
             parts.append(cur)
-            cur, cur_w = [], 0
-        cur = cur + sc
+            cur, cur_w, cur_sep = [], 0, sep
+        if cur:
+            cur = [*cur, *([sep] if sep is not None else []), *sc]
+        else:
+            cur = list(sc)
+            cur_sep = sep
         cur_w += w
     if cur:
         if parts and cur_w < MIN_WORDS:
-            parts[-1] = parts[-1] + cur
+            parts[-1] = [*parts[-1], *([cur_sep] if cur_sep is not None else []), *cur]
         else:
             parts.append(cur)
     return parts

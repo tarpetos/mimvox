@@ -9,7 +9,7 @@ import contextlib
 import itertools
 import logging
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -229,12 +229,18 @@ def _load_trimmed(path: str | Path) -> tuple[np.ndarray, int]:
     return _trim_clip(y.astype(np.float32, copy=False), sr), sr
 
 
-def _join(clips: list[tuple[np.ndarray, int]]) -> tuple[np.ndarray, int]:
-    """The pieces of one line (cut at its marks) as one clip, a short gap between them."""
+def _join(clips: list[tuple[np.ndarray, int]], pauses_s: Sequence[float | None] = ()) -> tuple[np.ndarray, int]:
+    """The pieces of one line (cut at its marks) as one clip, with a short gap or explicit pause between them."""
     sr = clips[0][1]
-    parts = [au.resample(x, r, sr) for x, r in clips]
-    gap = np.zeros(int(GAP_S * sr), np.float32)
-    return np.concatenate([p for x in parts for p in (gap, x)][1:]), sr
+    out: list[np.ndarray] = []
+    for i, (x, r) in enumerate(clips):
+        out.append(au.resample(x, r, sr))
+        pause = pauses_s[i] if i < len(pauses_s) else None
+        if pause is not None:
+            out.append(np.zeros(int(pause * sr), np.float32))
+        elif i + 1 < len(clips):
+            out.append(np.zeros(int(GAP_S * sr), np.float32))
+    return np.concatenate(out), sr
 
 
 def segment_factor(est: float, own: float, room: float, user_factor: float) -> float:
@@ -417,9 +423,11 @@ async def respeak(
             )
             clips.append(await aio.run_io(_load_trimmed, path))
             LANES.count(path, len(clips[-1][0]) / float(clips[-1][1]))
-        clip, sr = _join(clips)
-        rate.update(len(clip) / float(sr) / factor, len(said[i]))
-        marked = any(part.style or part.speed for part in parts)
+        pauses_s = [part.pause / 1000.0 if part.explicit_pause else None for part in parts]
+        clip, sr = _join(clips, pauses_s)
+        pause_s = sum(p for p in pauses_s if p is not None)
+        rate.update(max(0.0, len(clip) / float(sr) - pause_s) / factor, len(said[i]))
+        marked = any(part.style or part.speed or part.explicit_pause for part in parts)
         return _Line(clip, sr, time.time() - t0, bool(unsaid), marked)
 
     asked: dict[int, _Asked] = {}

@@ -2587,5 +2587,19 @@
   "normox.off": "オフ",
   "normox.bring_back": "元に戻す",
   "normox.places.other": "{n} か所",
-  "normox.to_check.other": "要確認 {n}"
+  "normox.to_check.other": "要確認 {n}",
+  "speak.marks_pauses": "間（ポーズ）",
+  "speak.marks_pauses_help": "その位置に無音を挿入します（全モデル対応）",
+  "speak.mark_pause": "間（2秒）",
+  "speak.mark_pause_long": "長い間（5秒）",
+  "speak.guide_pauses": "その位置に無音を挿入します。2秒なら [pause]、任意の時間なら [pause 5s] のように書きます。すべてのモデルで使えます。",
+  "speak.guide_pauses_example": "ドアが閉まった。[pause] それから足音が響いた。",
+  "book.scenes_title": "シーンの区切り",
+  "book.scenes_none": "シーン区切りは見つかりませんでした。独自の記号がある場合は追加できます。",
+  "book.scenes_add": "区切りを追加",
+  "book.scenes_save": "追加",
+  "book.scenes_placeholder": "例: oOo",
+  "book.scenes_count.other": "シーン区切り {n}か所を検出",
+  "book.scenes_found_off": "自動検出 ({n}) ×",
+  "book.scenes_found_on": "自動検出を使う ({n})"
 }

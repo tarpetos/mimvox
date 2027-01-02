@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* **Indicatori di pausa e separatori di scena:** scrivi [pause] (2 secondi) o [pause 5s] (durata personalizzata) in **Parla** o **Libro** per inserire silenzio con qualsiasi modello. I libri trasformano automaticamente i separatori di scena in pause di 2 secondi, mostrano quanti ne sono stati trovati e permettono di aggiungere separatori personalizzati.
 * **La dimensione giusta su XFCE:** su un desktop XFCE con la scala delle finestre impostata a 2x, per esempio su uno
   schermo 4K, Mimvox appariva a metà della dimensione. Ora segue questa impostazione.
 * **Ortografia americana:** i testi inglesi dell'app, delle guide e del sito usano ora solo l'inglese americano. Il

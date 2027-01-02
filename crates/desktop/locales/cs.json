@@ -2755,5 +2755,21 @@
   "normox.places.other": "{n} míst",
   "normox.to_check.one": "{n} ke kontrole",
   "normox.to_check.few": "{n} ke kontrole",
-  "normox.to_check.other": "{n} ke kontrole"
+  "normox.to_check.other": "{n} ke kontrole",
+  "speak.marks_pauses": "Pauzy",
+  "speak.marks_pauses_help": "Ticho v tomto místě (funguje v každém modelu)",
+  "speak.mark_pause": "Pauza (2 s)",
+  "speak.mark_pause_long": "Dlouhá pauza (5 s)",
+  "speak.guide_pauses": "Pauzy vloží v tomto místě ticho. Napište [pause] pro 2 sekundy nebo [pause 5s] pro vlastní délku. Používá je každý model.",
+  "speak.guide_pauses_example": "Dveře se zavřely. [pause] Pak se ozvaly kroky.",
+  "book.scenes_title": "Pauzy mezi scénami",
+  "book.scenes_none": "Nebyly nalezeny žádné oddělovače scén. Přidejte vlastní, pokud kniha používá jiný znak.",
+  "book.scenes_add": "Přidat oddělovač",
+  "book.scenes_save": "Přidat",
+  "book.scenes_placeholder": "např. oOo",
+  "book.scenes_count.one": "Nalezena {n} pauza mezi scénami",
+  "book.scenes_count.few": "Nalezeny {n} pauzy mezi scénami",
+  "book.scenes_count.other": "Nalezeno {n} pauz mezi scénami",
+  "book.scenes_found_off": "Nalezené ({n}) ×",
+  "book.scenes_found_on": "Použít nalezené ({n})"
 }

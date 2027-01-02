@@ -211,6 +211,7 @@ class Segment(NamedTuple):
     pause: int  # ms of silence after it
     style: str | None = None
     speed: str | None = None
+    explicit_pause: bool = False
 
 
 def segment_text(
@@ -233,14 +234,14 @@ def segment_text(
         the next (generation runs at ~1.05-1.4x real time)."""
         return target[0]
 
-    def add(seg: str, pause: int) -> None:
+    def add(seg: str, pause: int, explicit: bool = False) -> None:
         if fixed is not None:
             pass
         elif not segs:
             target[0] = min(LATER_TOKENS, max(count(seg) + 6, round(count(seg) * GROWTH)))
         else:
             target[0] = min(LATER_TOKENS, max(target[0] + 6, round(target[0] * GROWTH)))
-        segs.append(Segment(seg, pause, *attr[0]))
+        segs.append(Segment(seg, pause, *attr[0], explicit))
 
     def words_split(words: list[str], parts: int) -> list[str]:
         """About equal runs, never an empty or one-word run when avoidable."""
@@ -328,13 +329,38 @@ def segment_text(
         return merged
 
     for par in paragraphs:
+        if (pause_only := marks.is_pause_only(par)) is not None:
+            if segs:
+                prev = segs[-1]
+                ms = min(marks.PAUSE_MAX_MS, (prev.pause if prev.explicit_pause else 0) + pause_only)
+                segs[-1] = prev._replace(pause=ms, explicit_pause=True)
+            continue
         cur = ""
         par_start = len(segs)
         for sent in _split_sentences(par):
+            if (pause_only := marks.is_pause_only(sent)) is not None:
+                if cur:
+                    add(cur, pause_only, explicit=True)
+                    cur = ""
+                elif segs:
+                    prev = segs[-1]
+                    ms = min(marks.PAUSE_MAX_MS, (prev.pause if prev.explicit_pause else 0) + pause_only)
+                    segs[-1] = prev._replace(pause=ms, explicit_pause=True)
+                continue
             if fixed is None and not segs and cur and count(cur) >= MIN_FIRST_TOKENS:  # segment 0: the first sentence
                 add(cur, PAUSE_SENTENCE_MS)
                 cur = ""
             for run in marks.runs(sent if supported is None else marks.keep(sent, supported)):
+                if not run.text:
+                    if run.pause_ms is not None:
+                        if cur:
+                            add(cur, run.pause_ms, explicit=True)
+                            cur = ""
+                        elif segs:
+                            prev = segs[-1]
+                            ms = min(marks.PAUSE_MAX_MS, (prev.pause if prev.explicit_pause else 0) + run.pause_ms)
+                            segs[-1] = prev._replace(pause=ms, explicit_pause=True)
+                    continue
                 if cur and (run.style, run.speed) != attr[0]:
                     add(cur, PAUSE_SENTENCE_MS)
                     cur = ""
@@ -349,9 +375,13 @@ def segment_text(
                         cur = piece
                     else:
                         cur = f"{cur} {piece}"
+                if run.pause_ms is not None and cur:
+                    add(cur, run.pause_ms, explicit=True)
+                    cur = ""
         if cur:
             if (
                 len(segs) > max(par_start, 1)
+                and not segs[-1].explicit_pause
                 and (segs[-1].style, segs[-1].speed) == attr[0]
                 and count(cur) < MIN_TAIL_TOKENS
                 and count(segs[-1].text) + count(cur) <= cap + MIN_TAIL_TOKENS

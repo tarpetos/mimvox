@@ -1151,6 +1151,7 @@ guide to marks, word stress and phonemes. The words are always English, whatever
 | `[laugh]` `[sigh]` `[oh]` `[ah]` `[hmm]` | A sound in that place: a laugh, a sigh, a surprised "oh" or "ah", a displeased "hmm". | OmniVoice |
 | `[whisper]` `[shout]` `[sad]` `[happy]` `[angry]` | Reads from the mark to the end of its sentence in that style. | VoxCPM2, ZONOS3-Mini |
 | `[slow]` `[fast]` | Reads from the mark to the end of its sentence slower or faster. | All |
+| `[pause]` `[pause 5s]` | Inserts silence at that place: 2 seconds for `[pause]`, or your own length (0.1 to 30 seconds). | All |
 
 For example: `Well [laugh] that went better than I thought. [whisper] Don't tell anyone yet.`
 

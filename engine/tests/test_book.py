@@ -2457,3 +2457,70 @@ def test_a_file_of_another_format_is_not_taken(licensed, tmp_path):
             take(licensed, bid, src, "The first text.")
         assert (refused.value.code, refused.value.reason) == ("bad_request", "other_format")
     assert take(licensed, bid, cloud_file(tmp_path / "away", "chapter.WAV"), "The first text.")["chapters_done"] == 1
+
+
+def test_book_scene_separators_setting_turns_custom_lines_into_scene_pauses(data):
+    chapters = [{"title": "Chapter 1", "text": "Scene one.\n\noOo\n\nScene two.", "words": 5}]
+    settings = {
+        "voice_id": "v",
+        "language": "en",
+        "read_titles": False,
+        "output_format": "wav",
+        "m4b": False,
+        "scene_separators": ["oOo"],
+    }
+    bid = book._create(data, "Scenes", None, None, chapters, settings)["id"]
+    b, st = book._load(data, bid)
+    segs = book._prepare_chapter_locked(data, bid, 0, b, st, Backend().count_tokens, None)
+    assert [(s[0], s[1], s[2]) for s in segs] == [
+        ("Scene one.", 2000, "scene"),
+        ("Scene two.", narration.PAUSES["end"], "end"),
+    ]
+    assert book._scene_separators({"scene_separators": ["  oOo  ", "", "oOo"]}) == ["oOo"]
+    with pytest.raises(EngineError):
+        book._scene_separators({"scene_separators": "oOo"})
+
+
+def test_changing_scene_separators_mid_chapter_updates_remaining_segments(data):
+    text = "Scene one.\n\noOo\n\nScene two.\n\noOo\n\nScene three."
+    chapters = [{"title": "Chapter 1", "text": text, "words": 8}]
+    settings = {
+        "voice_id": "v",
+        "language": "en",
+        "read_titles": False,
+        "output_format": "wav",
+        "m4b": False,
+        "scene_separators": [],
+    }
+    bid = book._create(data, "Scenes", None, None, chapters, settings)["id"]
+    b, st = book._load(data, bid)
+    first = book._prepare_chapter_locked(data, bid, 0, b, st, Backend().count_tokens, None)
+    assert [s[0] for s in first] == ["Scene one.", "oOo", "Scene two.", "oOo", "Scene three."]
+
+    # Pause after segment 0 ("Scene one.") and add "oOo" as a scene separator.
+    st["chapters"][0]["segment"] = 1
+    b["settings"]["scene_separators"] = ["oOo"]
+    added = book._prepare_chapter_locked(data, bid, 0, b, st, Backend().count_tokens, None)
+    assert [(s[0], s[1], s[2]) for s in added] == [
+        ("Scene one.", narration.PAUSES["paragraph"], "paragraph"),
+        ("Scene two.", 2000, "scene"),
+        ("Scene three.", narration.PAUSES["end"], "end"),
+    ]
+
+    # Pause again after segment 1 ("Scene two.") and remove "oOo": remaining separator is spoken again.
+    b["settings"]["scene_separators"] = []
+    removed = book._prepare_chapter_locked(data, bid, 0, b, st, Backend().count_tokens, None)
+    assert [s[0] for s in removed] == ["Scene one.", "Scene two.", "oOo", "Scene three."]
+
+
+def test_add_chapters_ignores_pause_only_paragraphs_for_existing_books(data):
+    old_chapters = [{"title": "Chapter 1", "text": "Scene one.\n\nScene two.", "words": 4}]
+    settings = {"voice_id": "v", "language": "en", "read_titles": False, "output_format": "wav", "m4b": False}
+    bid = book._create(data, "Compat", None, None, old_chapters, settings)["id"]
+    reimported = book._clean_chapters(
+        [
+            {"title": "Chapter 1", "text": "Scene one.\n\n[pause]\n\nScene two."},
+            {"title": "Chapter 2", "text": "Next chapter."},
+        ]
+    )
+    assert book._add_chapters(data, bid, reimported) == 1

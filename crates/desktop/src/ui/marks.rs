@@ -13,8 +13,35 @@ use rune::{Align, Color, El, Span, col, row, text};
 const SOUNDS: [&str; 5] = ["laugh", "sigh", "oh", "ah", "hmm"];
 const STYLES: [&str; 5] = ["whisper", "shout", "sad", "happy", "angry"];
 pub(super) const SPEEDS: [&str; 2] = ["slow", "fast"];
+const PAUSES: [&str; 2] = ["pause", "pause 5s"];
 const ALL: [&str; 12] =
     ["laugh", "sigh", "oh", "ah", "hmm", "whisper", "shout", "sad", "happy", "angry", "slow", "fast"];
+
+/// Whether the text inside `[...]` is a pause mark: `pause` or `pause <seconds>s`.
+pub fn is_pause_mark(word: &str) -> bool {
+    if word.eq_ignore_ascii_case("pause") {
+        return true;
+    }
+    let Some(rest) = word.get(..5).filter(|p| p.eq_ignore_ascii_case("pause")).and_then(|_| word.get(5..)) else {
+        return false;
+    };
+    if !rest.starts_with(char::is_whitespace) {
+        return false;
+    }
+    let rest = rest.trim_start();
+    let Some(num) = rest.strip_suffix(['s', 'S']).map(str::trim_end) else {
+        return false;
+    };
+    let mut parts = num.split(['.', ',']);
+    let Some(int) = parts.next() else { return false };
+    if int.is_empty() || !int.bytes().all(|b| b.is_ascii_digit()) {
+        return false;
+    }
+    match parts.next() {
+        None => true,
+        Some(frac) => parts.next().is_none() && !frac.is_empty() && frac.bytes().all(|b| b.is_ascii_digit()),
+    }
+}
 
 /// Each mark in `text`: its byte range and name.
 pub fn find(text: &str) -> Vec<(usize, usize, &'static str)> {
@@ -24,12 +51,14 @@ pub fn find(text: &str) -> Vec<(usize, usize, &'static str)> {
         let start = at + open;
         let Some(len) = text[start + 1..].find(']') else { break };
         let word = &text[start + 1..start + 1 + len];
-        match ALL.iter().find(|m| m.eq_ignore_ascii_case(word)) {
-            Some(name) => {
-                out.push((start, start + len + 2, *name));
-                at = start + len + 2;
-            }
-            None => at = start + 1,
+        if is_pause_mark(word) {
+            out.push((start, start + len + 2, "pause"));
+            at = start + len + 2;
+        } else if let Some(name) = ALL.iter().find(|m| m.eq_ignore_ascii_case(word)) {
+            out.push((start, start + len + 2, *name));
+            at = start + len + 2;
+        } else {
+            at = start + 1;
         }
     }
     out
@@ -49,6 +78,8 @@ fn label(mark: &str) -> String {
         "angry" => t("speak.mark_angry"),
         "slow" => t("speak.mark_slow"),
         "fast" => t("speak.mark_fast"),
+        "pause" => t("speak.mark_pause"),
+        "pause 5s" => t("speak.mark_pause_long"),
         _ => mark.to_owned(),
     }
 }
@@ -66,6 +97,9 @@ fn reader(s: &AppState) -> Option<(String, Vec<String>)> {
 }
 
 fn uses(s: &AppState, mark: &str) -> bool {
+    if is_pause_mark(mark) {
+        return true;
+    }
     reader(s).is_none_or(|(_, marks)| marks.iter().any(|m| m == mark))
 }
 
@@ -128,6 +162,9 @@ pub fn warning(p: Palette, key: &str, line: String) -> El {
 
 /// The line under a group's header when the model does not use its marks, naming a model that does.
 fn group_warning(s: &AppState, marks: &[&str]) -> Option<String> {
+    if marks.iter().all(|m| is_pause_mark(m)) {
+        return None;
+    }
     let (name, used) = reader(s)?;
     if marks.iter().any(|m| used.iter().any(|u| u == m)) {
         return None;
@@ -218,7 +255,8 @@ pub fn overlay(s: &AppState, p: Palette) -> Option<El> {
         .child(how)
         .child(group("sounds", t("speak.marks_sounds"), t("speak.marks_sounds_help"), &SOUNDS))
         .child(group("styles", t("speak.marks_styles"), t("speak.marks_sentence_help"), &STYLES))
-        .child(group("speeds", t("speak.marks_speeds"), t("speak.marks_sentence_help"), &SPEEDS));
+        .child(group("speeds", t("speak.marks_speeds"), t("speak.marks_sentence_help"), &SPEEDS))
+        .child(group("pauses", t("speak.marks_pauses"), t("speak.marks_pauses_help"), &PAUSES));
     Some(popover(p, "speak-marks-menu", "speak-marks", 260.0, Align::End, |s| s.speak.marks_menu = false, content))
 }
 
@@ -263,6 +301,8 @@ pub fn guide(s: &AppState, p: Palette) -> Option<El> {
                 example(t("speak.guide_styles_example")),
                 line(t("speak.guide_speeds")),
                 example(t("speak.guide_speeds_example")),
+                line(t("speak.guide_pauses")),
+                example(t("speak.guide_pauses_example")),
                 line(t("speak.guide_unused")),
             ],
         ))
@@ -291,9 +331,20 @@ mod tests {
 
     #[test]
     fn finds_only_the_listed_words() {
-        let text = "Hi [Laugh] [B EY1 S] [[whisper] (sad) [laughter] [ slow ] [fast]";
+        let text = "Hi [Laugh] [B EY1 S] [[whisper] (sad) [laughter] [ slow ] [fast] [pause] [Pause 5s] [pause 1.5s] [pause 2,5s] [pause 5m]";
         let names: Vec<_> = find(text).into_iter().map(|(a, b, m)| (&text[a..b], m)).collect();
-        assert_eq!(names, [("[Laugh]", "laugh"), ("[whisper]", "whisper"), ("[fast]", "fast")]);
+        assert_eq!(
+            names,
+            [
+                ("[Laugh]", "laugh"),
+                ("[whisper]", "whisper"),
+                ("[fast]", "fast"),
+                ("[pause]", "pause"),
+                ("[Pause 5s]", "pause"),
+                ("[pause 1.5s]", "pause"),
+                ("[pause 2,5s]", "pause"),
+            ]
+        );
     }
 
     #[test]
