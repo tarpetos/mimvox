@@ -1,5 +1,10 @@
 # Catatan perubahan
 
+## Unreleased
+
+* **Ukuran yang benar di XFCE:** pada desktop XFCE dengan penskalaan jendela 2x, misalnya di layar 4K, Mimvox tampil
+  setengah dari ukuran seharusnya. Kini ia mengikuti setelan itu.
+
 ## 0.15.0
 
 * **Cloud Mimvox:** kartu grafis sewaan kini bisa membuat teks panjang, buku, sulih suara, atau pelatihan suara untuk

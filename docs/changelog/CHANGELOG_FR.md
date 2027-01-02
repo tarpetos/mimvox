@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## Unreleased
+
+* **La bonne taille sous XFCE :** sur un bureau XFCE dont l'échelle des fenêtres est réglée sur 2x, par exemple avec un
+  écran 4K, Mimvox s'affichait deux fois trop petit. Il suit maintenant ce réglage.
+
 ## 0.15.0
 
 * **Le cloud de Mimvox :** des cartes graphiques louées peuvent maintenant créer pour vous un long texte, un livre, un

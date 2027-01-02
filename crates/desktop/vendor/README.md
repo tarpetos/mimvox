@@ -89,5 +89,7 @@ dev-dependencies, wired in with `[patch.crates-io]`. Patches, marked `PATCH`:
 - Ctrl+Tab and Ctrl+Esc reach `keyDown:` through `performKeyEquivalent:` instead of the private
   `_wantsKeyDownForEvent:`.
 - The cursors without a public NSCursor method come from the system's cursor images, as in Rune's Patch 6.
+- On X11 the scale counts `Gdk/WindowScalingFactor` too: XFCE set to 2x gives `Xft/DPI` 96 beside it, so the app was
+  drawn at half the size. Where `Gdk/UnscaledDPI` is given, as by GNOME, `Xft/DPI` has the factor in already.
 
 `scripts/build/check-mas.sh` refuses a binary that names any of these again.

@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## Unreleased
+
+* **Die richtige Größe unter XFCE:** Auf einem XFCE-Desktop mit Fensterskalierung 2x, etwa an einem 4K-Bildschirm, wurde
+  Mimvox nur halb so groß dargestellt. Jetzt richtet es sich nach dieser Einstellung.
+
 ## 0.15.0
 
 * **Die Mimvox-Cloud:** Gemietete Grafikkarten können jetzt einen langen Text, ein Buch, eine Vertonung oder das

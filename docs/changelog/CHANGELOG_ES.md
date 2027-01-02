@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## Unreleased
+
+* **El tamaño correcto en XFCE:** en un escritorio XFCE con el escalado de ventanas a 2x, como en una pantalla 4K,
+  Mimvox se mostraba a la mitad de su tamaño. Ahora sigue ese ajuste.
+
 ## 0.15.0
 
 * **La nube de Mimvox:** tarjetas gráficas alquiladas pueden crear ahora por ti un texto largo, un libro, un doblaje o

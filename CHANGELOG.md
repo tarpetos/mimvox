@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+* **The right size on XFCE:** on an XFCE desktop with the window scaling set to 2x, as on a 4K screen, Mimvox was drawn
+  at half the size. It now follows that setting.
+
 ## 0.15.0
 
 * **The Mimvox cloud:** rented graphics cards can now make a long text, a book, a dub or the training of a voice for
